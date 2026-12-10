@@ -21,15 +21,15 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-bool __cdecl WorldUpMp_IsWorldTransitionActive(playerState_s *param_1)
+bool __cdecl WorldUpMp_IsWorldTransitionActive(playerState_s *ps)
 
 {
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_world_up_mp.cpp",0x2c,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  return param_1->worldUpTransitionTarget == 0x7fe;
+  return ps->worldUpTransitionTarget == 0x7fe;
 }
 
 
@@ -49,17 +49,17 @@ bool __cdecl WorldUpMp_IsWorldTransitionActive(playerState_s *param_1)
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl WorldUpMp_UpdateViewRotation(pmove_t *param_1,pml_t *param_2,vec3_t *param_3)
+void __cdecl WorldUpMp_UpdateViewRotation(pmove_t *pm,pml_t *pml,vec3_t *targetNormal)
 
 {
-  playerState_s *ppVar1;
+  playerState_s *ps;
+  dvar_t *pdVar1;
   dvar_t *pdVar2;
-  dvar_t *pdVar3;
-  bool bVar4;
-  int iVar5;
-  float fVar6;
-  float fVar7;
-  float fVar8;
+  bool bVar3;
+  int iVar4;
+  float fVar5;
+  float accelWeight;
+  float deltaTime;
   undefined1 auStackY_218 [32];
   float local_1d8;
   float local_1d4;
@@ -78,77 +78,75 @@ void __cdecl WorldUpMp_UpdateViewRotation(pmove_t *param_1,pml_t *param_2,vec3_t
   ulonglong local_70;
   
   local_70 = __security_cookie ^ (ulonglong)auStackY_218;
-  if (param_1 == (pmove_t *)0x0) {
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_world_up_mp.cpp",0x4e,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  if (param_2 == (pml_t *)0x0) {
+  if (pml == (pml_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_world_up_mp.cpp",0x4f,
                        ASSERT_TYPE_ASSERT,"(pml)","%s");
   }
-  ppVar1 = param_1->ps;
-  if (*(char *)&param_1->refFrame == '\0') {
-    bVar4 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
-            TestFlagStrict(&ppVar1->otherFlags,WORLD_UP_LOGIC_ACTIVE);
-    if (bVar4) {
-      local_1a0.v[0] = (ppVar1->viewangles).v[0];
-      local_1a0.v[1] = (ppVar1->viewangles).v[1];
-      local_1a0.v[2] = (ppVar1->viewangles).v[2];
+  ps = pm->ps;
+  if (*(char *)&pm->refFrame == '\0') {
+    bVar3 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
+            TestFlagStrict(&ps->otherFlags,WORLD_UP_LOGIC_ACTIVE);
+    if (bVar3) {
+      local_1a0.v[0] = (ps->viewangles).v[0];
+      local_1a0.v[1] = (ps->viewangles).v[1];
+      local_1a0.v[2] = (ps->viewangles).v[2];
       WorldUpReferenceFrame::ApplyReferenceFrameToAngles
-                ((WorldUpReferenceFrame *)&param_1->refFrame,&local_1a0);
+                ((WorldUpReferenceFrame *)&pm->refFrame,&local_1a0);
       WorldUpReferenceFrame::SetAnglesAndNormalizeViewAngles
-                ((WorldUpReferenceFrame *)&param_1->refFrame,param_1->ps,param_1->m_bgHandler,
-                 &local_1a0);
-      param_1->m_flags = param_1->m_flags | 8;
+                ((WorldUpReferenceFrame *)&pm->refFrame,pm->ps,pm->m_bgHandler,&local_1a0);
+      pm->m_flags = pm->m_flags | 8;
     }
   }
-  local_1b0.v[0] = (ppVar1->viewangles).v[0];
-  local_1b0.v[1] = (ppVar1->viewangles).v[1];
-  local_1b0.v[2] = (ppVar1->viewangles).v[2];
+  local_1b0.v[0] = (ps->viewangles).v[0];
+  local_1b0.v[1] = (ps->viewangles).v[1];
+  local_1b0.v[2] = (ps->viewangles).v[2];
   WorldUpReferenceFrame::ApplyReferenceFrameToAngles
-            ((WorldUpReferenceFrame *)&param_1->refFrame,&local_1b0);
+            ((WorldUpReferenceFrame *)&pm->refFrame,&local_1b0);
   AnglesToAxis(&local_1b0,&local_160);
   BgSpaceshipPlayer::BuildAxisFromForward
-            (local_160.m,(tmat33_t<vec3_t> *)&(param_1->refFrame).field_0x4,&local_138);
-  GenerateAxisFromUpVector(param_3,&local_138,&local_110);
-  BgSpaceship::DeltaAxis((tmat33_t<vec3_t> *)&(param_1->refFrame).field_0x4,&local_110,&local_e8);
-  fVar6 = BgSpaceship::AxisToAxisAngle(&local_e8,&local_190);
-  pdVar3 = DCONST_DVARFLT_worldUpTransitionSpringOscillation;
-  fVar8 = param_2->frametime;
-  local_1d4 = fVar6;
+            (local_160.m,(tmat33_t<vec3_t> *)&(pm->refFrame).field_0x4,&local_138);
+  GenerateAxisFromUpVector(targetNormal,&local_138,&local_110);
+  BgSpaceship::DeltaAxis((tmat33_t<vec3_t> *)&(pm->refFrame).field_0x4,&local_110,&local_e8);
+  fVar5 = BgSpaceship::AxisToAxisAngle(&local_e8,&local_190);
+  pdVar2 = DCONST_DVARFLT_worldUpTransitionSpringOscillation;
+  deltaTime = pml->frametime;
+  local_1d4 = fVar5;
   if (DCONST_DVARFLT_worldUpTransitionSpringOscillation == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_worldUpTransitionSpringOscillation);
-  pdVar2 = DCONST_DVARFLT_worldUpTransitionSpringStrength;
-  fVar7 = (pdVar3->current).value;
+  pdVar1 = DCONST_DVARFLT_worldUpTransitionSpringStrength;
+  accelWeight = (pdVar2->current).value;
   if (DCONST_DVARFLT_worldUpTransitionSpringStrength == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_worldUpTransitionSpringStrength);
-  DampedSpring::DampedSpring(&local_1d0,(pdVar2->current).value,fVar7,fVar8);
-  if (ppVar1 == (playerState_s *)0x0) {
+  DampedSpring::DampedSpring(&local_1d0,(pdVar1->current).value,accelWeight,deltaTime);
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_playerstate.h",0x48b,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  local_1d8 = MSG_UnpackSignedFloat(ppVar1->worldUpAngularVelocity,500.0,0xc);
+  local_1d8 = MSG_UnpackSignedFloat(ps->worldUpAngularVelocity,500.0,0xc);
   DampedSpring::Update1DAngleSpring(&local_1d0,&local_1d4,0.0,&local_1d8);
-  iVar5 = MSG_PackSignedFloat(local_1d8,500.0,0xc);
-  ppVar1->worldUpAngularVelocity = iVar5;
-  BgSpaceship::AxisAngleToAngles(fVar6 - local_1d4,&local_190,&local_180);
+  iVar4 = MSG_PackSignedFloat(local_1d8,500.0,0xc);
+  ps->worldUpAngularVelocity = iVar4;
+  BgSpaceship::AxisAngleToAngles(fVar5 - local_1d4,&local_190,&local_180);
   AnglesToAxis(&local_180,&local_c0);
-  MatrixMultiply((tmat33_t<vec3_t> *)&(param_1->refFrame).field_0x4,&local_c0,&local_98);
+  MatrixMultiply((tmat33_t<vec3_t> *)&(pm->refFrame).field_0x4,&local_c0,&local_98);
   AxisToAngles(&local_98,&local_170);
   WorldUpReferenceFrame::SetAnglesAndViewAngles
-            ((WorldUpReferenceFrame *)&param_1->refFrame,ppVar1,param_1->m_bgHandler,&local_170,
-             &local_1b0);
+            ((WorldUpReferenceFrame *)&pm->refFrame,ps,pm->m_bgHandler,&local_170,&local_1b0);
   return;
 }
 
@@ -168,17 +166,18 @@ void __cdecl WorldUpMp_UpdateViewRotation(pmove_t *param_1,pml_t *param_2,vec3_t
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl WorldUpMp_GetWorldUpTriggerData(pmove_t *param_1,vec3_t *param_2,bool *param_3)
+bool __cdecl
+WorldUpMp_GetWorldUpTriggerData(pmove_t *pm,vec3_t *outWorldUpDir,bool *outHadValidTriggerData)
 
 {
   playerState_s *ppVar1;
   char cVar2;
-  Physics_WorldId PVar3;
+  Physics_WorldId worldId;
+  uint uVar3;
+  int ref;
   uint uVar4;
-  int iVar5;
-  uint uVar6;
   HavokPhysics_CollisionQueryResult *this;
-  uint uVar7;
+  uint hitId;
   undefined1 auStackY_f8 [32];
   Physics_QueryPointExtendedData local_a8;
   vec3_t local_88;
@@ -186,82 +185,82 @@ bool __cdecl WorldUpMp_GetWorldUpTriggerData(pmove_t *param_1,vec3_t *param_2,bo
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_f8;
-  if (param_1 == (pmove_t *)0x0) {
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_world_up_mp.cpp",0x94,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  if (param_3 == (bool *)0x0) {
+  if (outHadValidTriggerData == (bool *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_world_up_mp.cpp",0x95,
                        ASSERT_TYPE_ASSERT,"(outHadValidTriggerData)","%s");
   }
-  *param_3 = false;
-  if (param_1->ps == (playerState_s *)0x0) {
+  *outHadValidTriggerData = false;
+  if (pm->ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_world_up_mp.cpp",0x2c,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if (param_1->ps->worldUpTransitionTarget != 0x7fe) {
-    PVar3 = (**(code **)((longlong)*param_1->m_bgHandler + 0xf8))();
-    this = PhysicsQuery_GetAllResult(PVar3);
+  if (pm->ps->worldUpTransitionTarget != 0x7fe) {
+    worldId = (**(code **)((longlong)*pm->m_bgHandler + 0xf8))();
+    this = PhysicsQuery_GetAllResult(worldId);
     if (this == (HavokPhysics_CollisionQueryResult *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_world_up_mp.cpp",0xa1,
                          ASSERT_TYPE_ASSERT,"(results)","%s");
     }
     HavokPhysics_CollisionQueryResult::Reset(this,true);
-    uVar7 = 0;
+    hitId = 0;
     local_a8.collisionBuffer = 0.0;
     local_a8.ignoreBodies = (HavokPhysics_IgnoreBodies *)0x0;
     local_a8.phaseSelection = All;
     local_a8.simplify = false;
     local_a8.characterProxyType = PHYSICS_CHARACTERPROXY_TYPE_COLLISION;
     local_a8.contents = 0x40440008;
-    BG_GetPlayerEyePosition(param_1->weaponMap,param_1->ps,&local_88,param_1->m_bgHandler);
-    Physics_QueryPoint(PVar3,&local_88,0.0,&local_a8,this);
-    uVar4 = HavokPhysics_CollisionQueryResult::GetNumHits(this);
-    if (uVar4 != 0) {
+    BG_GetPlayerEyePosition(pm->weaponMap,pm->ps,&local_88,pm->m_bgHandler);
+    Physics_QueryPoint(worldId,&local_88,0.0,&local_a8,this);
+    uVar3 = HavokPhysics_CollisionQueryResult::GetNumHits(this);
+    if (uVar3 != 0) {
       do {
-        iVar5 = HavokPhysics_CollisionQueryResult::GetClosestPointHitRef(this,uVar7);
-        uVar6 = Physics_GetEntityNum(iVar5);
-        if (((int)uVar6 < 0) || (0xffff < uVar6)) {
+        ref = HavokPhysics_CollisionQueryResult::GetClosestPointHitRef(this,hitId);
+        uVar4 = Physics_GetEntityNum(ref);
+        if (((int)uVar4 < 0) || (0xffff < uVar4)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                              ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
         }
-        uVar6 = uVar6 & 0xffff;
-        if (0x7ff < uVar6) {
+        uVar4 = uVar4 & 0xffff;
+        if (0x7ff < uVar4) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_world_up_mp.cpp",0xb3,
                              ASSERT_TYPE_ASSERT,
                              "(unsigned)( triggerEntNum ) < (unsigned)( ( 2048 ) )",
                              "triggerEntNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
         }
-        cVar2 = (**(code **)(param_1->_padding_ + 0x10))(param_1,uVar6);
+        cVar2 = (**(code **)(pm->_padding_ + 0x10))(pm,uVar4);
         if (cVar2 != '\0') {
-          cVar2 = (**(code **)(param_1->_padding_ + 0x18))(param_1,uVar6);
+          cVar2 = (**(code **)(pm->_padding_ + 0x18))(pm,uVar4);
           if (cVar2 != '\0') {
-            AngleVectors(local_78,param_2,(vec3_t *)0x0,(vec3_t *)0x0);
-            param_2->v[0] = -param_2->v[0];
-            param_2->v[1] = -param_2->v[1];
-            param_2->v[2] = -param_2->v[2];
-            *param_3 = true;
+            AngleVectors(local_78,outWorldUpDir,(vec3_t *)0x0,(vec3_t *)0x0);
+            outWorldUpDir->v[0] = -outWorldUpDir->v[0];
+            outWorldUpDir->v[1] = -outWorldUpDir->v[1];
+            outWorldUpDir->v[2] = -outWorldUpDir->v[2];
+            *outHadValidTriggerData = true;
           }
-          ppVar1 = param_1->ps;
-          if (ppVar1->worldUpTransitionTarget != uVar6) {
+          ppVar1 = pm->ps;
+          if (ppVar1->worldUpTransitionTarget != uVar4) {
             if (ppVar1 == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_world_up_mp.cpp",
                                  0x2c,ASSERT_TYPE_ASSERT,"(ps)","%s");
             }
             if (ppVar1->worldUpTransitionTarget != 0x7fe) {
-              param_1->ps->worldUpTransitionTarget = uVar6;
-              param_1->ps->worldUpAngularVelocity = 0;
-              if (*param_3 != false) {
+              pm->ps->worldUpTransitionTarget = uVar4;
+              pm->ps->worldUpAngularVelocity = 0;
+              if (*outHadValidTriggerData != false) {
                 if (GameModeFlagValues::ms_mpValue == ACTIVE) {
                   GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>
-                  ::SetFlagInternal(&param_1->ps->otherFlags,ACTIVE,0x36);
+                  ::SetFlagInternal(&pm->ps->otherFlags,ACTIVE,0x36);
                   return true;
                 }
                     /* WARNING: Subroutine does not return */
@@ -276,13 +275,13 @@ bool __cdecl WorldUpMp_GetWorldUpTriggerData(pmove_t *param_1,vec3_t *param_2,bo
                                    "%s\n\tThis function must be used in a MP-only context");
               }
               GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>
-              ::ClearFlagInternal(&param_1->ps->otherFlags,ACTIVE,0x36);
+              ::ClearFlagInternal(&pm->ps->otherFlags,ACTIVE,0x36);
             }
           }
           return true;
         }
-        uVar7 = uVar7 + 1;
-      } while (uVar7 < uVar4);
+        hitId = hitId + 1;
+      } while (hitId < uVar3);
     }
   }
   return false;
@@ -294,7 +293,7 @@ bool __cdecl WorldUpMp_GetWorldUpTriggerData(pmove_t *param_1,vec3_t *param_2,bo
 
 void __thiscall
 GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
-ClearFlagStrict(void *this,POtherFlagsMP param_1)
+ClearFlagStrict(void *this,POtherFlagsMP index)
 
 {
   if (GameModeFlagValues::ms_mpValue != ACTIVE) {
@@ -303,7 +302,7 @@ ClearFlagStrict(void *this,POtherFlagsMP param_1)
                        ASSERT_TYPE_ASSERT,"(IsFlagActive( index ))",
                        "%s\n\tThis function must be used in a MP-only context");
   }
-  ClearFlagInternal(this,ACTIVE,param_1);
+  ClearFlagInternal(this,ACTIVE,index);
   return;
 }
 
@@ -332,24 +331,24 @@ ClearFlagStrict(void *this,POtherFlagsMP param_1)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 bool __cdecl
-WorldUpMp_CalculateNormalForGroundUpdate(pmove_t *param_1,vec3_t *param_2,bool *param_3)
+WorldUpMp_CalculateNormalForGroundUpdate(pmove_t *pm,vec3_t *outNormal,bool *outInTrigger)
 
 {
-  playerState_s *ppVar1;
-  undefined1 auVar2 [16];
+  playerState_s *ps;
+  undefined1 auVar1 [16];
+  float fVar2;
   float fVar3;
-  float fVar4;
-  dvar_t *pdVar5;
-  bool bVar6;
-  int iVar7;
-  uint uVar8;
-  float fVar9;
-  undefined1 auVar10 [16];
-  float fVar11;
-  uint uVar12;
-  undefined1 auVar13 [64];
-  float fVar14;
-  float fVar15;
+  dvar_t *pdVar4;
+  bool bVar5;
+  int iVar6;
+  uint uVar7;
+  float fVar8;
+  undefined1 auVar9 [16];
+  float fVar10;
+  uint uVar11;
+  undefined1 auVar12 [64];
+  float height;
+  float fVar13;
   undefined1 auStackY_1d8 [32];
   bool local_198 [8];
   vec3_t local_190;
@@ -362,133 +361,133 @@ WorldUpMp_CalculateNormalForGroundUpdate(pmove_t *param_1,vec3_t *param_2,bool *
   ulonglong local_b8;
   
   local_b8 = __security_cookie ^ (ulonglong)auStackY_1d8;
-  if (param_1 == (pmove_t *)0x0) {
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_world_up_mp.cpp",0xe1,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  if (param_3 == (bool *)0x0) {
+  if (outInTrigger == (bool *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_world_up_mp.cpp",0xe2,
                        ASSERT_TYPE_ASSERT,"(outInTrigger)","%s");
   }
-  ppVar1 = param_1->ps;
-  param_2->v[0] = 0.0;
-  param_2->v[1] = 0.0;
+  ps = pm->ps;
+  outNormal->v[0] = 0.0;
+  outNormal->v[1] = 0.0;
   local_198[0] = false;
-  param_2->v[2] = 1.0;
-  bVar6 = WorldUpMp_GetWorldUpTriggerData(param_1,param_2,local_198);
-  *param_3 = bVar6;
-  if (bVar6) {
+  outNormal->v[2] = 1.0;
+  bVar5 = WorldUpMp_GetWorldUpTriggerData(pm,outNormal,local_198);
+  *outInTrigger = bVar5;
+  if (bVar5) {
     if (local_198[0] == false) {
       if (WORLD_UP_MP_GROUND_SOLVER_RAY_COUNT != 1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_world_up_mp.cpp",0x120,
                            ASSERT_TYPE_ASSERT,"(WORLD_UP_MP_GROUND_SOLVER_RAY_COUNT == 1)","%s");
       }
-      fVar14 = WORLD_UP_MP_GROUND_SOLVER_RAY_START_SCALE * ppVar1->viewHeightCurrent;
-      fVar11 = 0.0;
-      fVar15 = 0.0;
-      uVar12 = 0x80000000;
-      auVar13 = ZEXT464(0x3f800000);
-      iVar7 = 0;
-      uVar8 = 0;
+      height = WORLD_UP_MP_GROUND_SOLVER_RAY_START_SCALE * ps->viewHeightCurrent;
+      fVar10 = 0.0;
+      fVar13 = 0.0;
+      uVar11 = 0x80000000;
+      auVar12 = ZEXT464(0x3f800000);
+      iVar6 = 0;
+      uVar7 = 0;
       do {
-        local_190.v[2] = (float)((uint)WORLD_UP_MP_GROUND_SOLVER_RAY_LENGTH ^ uVar12);
-        local_190.v[0] = fVar11;
-        local_190.v[1] = fVar11;
-        if (uVar8 != 0) {
+        local_190.v[2] = (float)((uint)WORLD_UP_MP_GROUND_SOLVER_RAY_LENGTH ^ uVar11);
+        local_190.v[0] = fVar10;
+        local_190.v[1] = fVar10;
+        if (uVar7 != 0) {
           local_160.v[0] = WORLD_UP_MP_GROUND_SOLVER_RAY_CONE_ANGLE;
-          local_160.v[1] = (float)uVar8 * fVar15;
-          local_160.v[2] = fVar11;
+          local_160.v[1] = (float)uVar7 * fVar13;
+          local_160.v[2] = fVar10;
           AnglesToAxis(&local_160,&local_140);
-          fVar3 = local_190.v[1] * (float)local_140._12_4_;
-          fVar9 = local_190.v[2] * (float)local_140._24_4_;
-          fVar4 = local_190.v[1] * (float)local_140._20_4_;
+          fVar2 = local_190.v[1] * (float)local_140._12_4_;
+          fVar8 = local_190.v[2] * (float)local_140._24_4_;
+          fVar3 = local_190.v[1] * (float)local_140._20_4_;
           local_190.v[1] =
                local_190.v[1] * (float)local_140._16_4_ + local_190.v[0] * (float)local_140._4_4_ +
                local_190.v[2] * (float)local_140._28_4_;
           local_190.v[2] =
-               fVar4 + local_190.v[0] * (float)local_140._8_4_ +
+               fVar3 + local_190.v[0] * (float)local_140._8_4_ +
                local_190.v[2] * (float)local_140._32_4_;
-          local_190.v[0] = fVar3 + local_190.v[0] * (float)local_140._0_4_ + fVar9;
+          local_190.v[0] = fVar2 + local_190.v[0] * (float)local_140._0_4_ + fVar8;
         }
         WorldUpReferenceFrame::ApplyReferenceFrameToVector
-                  ((WorldUpReferenceFrame *)&param_1->refFrame,&local_190);
-        local_180.v[0] = (ppVar1->origin).v[0];
-        local_180.v[1] = (ppVar1->origin).v[1];
-        local_180.v[2] = (ppVar1->origin).v[2];
+                  ((WorldUpReferenceFrame *)&pm->refFrame,&local_190);
+        local_180.v[0] = (ps->origin).v[0];
+        local_180.v[1] = (ps->origin).v[1];
+        local_180.v[2] = (ps->origin).v[2];
         WorldUpReferenceFrame::AddUpContribution
-                  ((WorldUpReferenceFrame *)&param_1->refFrame,fVar14,&local_180);
+                  ((WorldUpReferenceFrame *)&pm->refFrame,height,&local_180);
         local_150.v[0] = local_180.v[0] + local_190.v[0];
         local_150.v[1] = local_180.v[1] + local_190.v[1];
         local_150.v[2] = local_180.v[2] + local_190.v[2];
         BgTrace::LegacyTrace
-                  (param_1->m_trace,param_1,&local_118,&local_180,&local_150,&bounds_origin,
-                   ppVar1->clientNum,param_1->tracemask);
-        if (local_118.fraction < auVar13._0_4_) {
+                  (pm->m_trace,pm,&local_118,&local_180,&local_150,&bounds_origin,ps->clientNum,
+                   pm->tracemask);
+        if (local_118.fraction < auVar12._0_4_) {
           local_170.v[0] = local_118.normal.v[0];
           local_170.v[2] = local_118.normal.v[2];
           local_170.v[1] = local_118.normal.v[1];
           WorldUpReferenceFrame::RemoveReferenceFrameFromVector
-                    ((WorldUpReferenceFrame *)&param_1->refFrame,&local_170);
+                    ((WorldUpReferenceFrame *)&pm->refFrame,&local_170);
           if (WORLD_UP_MP_GROUND_SOLVER_RAY_WALL_NORMAL < local_170.v[2]) {
-            if (iVar7 == 0) {
-              param_2->v[0] = local_118.normal.v[0];
-              param_2->v[2] = local_118.normal.v[2];
-              param_2->v[1] = local_118.normal.v[1];
+            if (iVar6 == 0) {
+              outNormal->v[0] = local_118.normal.v[0];
+              outNormal->v[2] = local_118.normal.v[2];
+              outNormal->v[1] = local_118.normal.v[1];
             }
             else {
-              param_2->v[0] = local_118.normal.v[0] + param_2->v[0];
-              param_2->v[2] = local_118.normal.v[2] + param_2->v[2];
-              param_2->v[1] = local_118.normal.v[1] + param_2->v[1];
+              outNormal->v[0] = local_118.normal.v[0] + outNormal->v[0];
+              outNormal->v[2] = local_118.normal.v[2] + outNormal->v[2];
+              outNormal->v[1] = local_118.normal.v[1] + outNormal->v[1];
             }
-            iVar7 = iVar7 + 1;
+            iVar6 = iVar6 + 1;
           }
         }
-        uVar8 = uVar8 + 1;
-      } while (uVar8 < WORLD_UP_MP_GROUND_SOLVER_RAY_COUNT);
-      fVar11 = param_2->v[2];
-      fVar15 = param_2->v[1];
-      fVar3 = param_2->v[0];
-      auVar10 = ZEXT416((uint)SQRT(fVar15 * fVar15 + fVar3 * fVar3 + fVar11 * fVar11));
-      auVar2 = vcmpss_avx(auVar10,ZEXT416(0x80000000),2);
-      auVar2 = vblendvps_avx(auVar10,auVar13._0_16_,auVar2);
-      fVar9 = auVar13._0_4_ / auVar2._0_4_;
-      param_2->v[0] = fVar3 * fVar9;
-      param_2->v[2] = fVar11 * fVar9;
-      param_2->v[1] = fVar15 * fVar9;
-      if (iVar7 == 0) {
-        local_180.v[0] = (ppVar1->origin).v[0];
-        local_180.v[1] = (ppVar1->origin).v[1];
-        local_180.v[2] = (ppVar1->origin).v[2];
+        uVar7 = uVar7 + 1;
+      } while (uVar7 < WORLD_UP_MP_GROUND_SOLVER_RAY_COUNT);
+      fVar10 = outNormal->v[2];
+      fVar13 = outNormal->v[1];
+      fVar2 = outNormal->v[0];
+      auVar9 = ZEXT416((uint)SQRT(fVar13 * fVar13 + fVar2 * fVar2 + fVar10 * fVar10));
+      auVar1 = vcmpss_avx(auVar9,ZEXT416(0x80000000),2);
+      auVar1 = vblendvps_avx(auVar9,auVar12._0_16_,auVar1);
+      fVar8 = auVar12._0_4_ / auVar1._0_4_;
+      outNormal->v[0] = fVar2 * fVar8;
+      outNormal->v[2] = fVar10 * fVar8;
+      outNormal->v[1] = fVar13 * fVar8;
+      if (iVar6 == 0) {
+        local_180.v[0] = (ps->origin).v[0];
+        local_180.v[1] = (ps->origin).v[1];
+        local_180.v[2] = (ps->origin).v[2];
         WorldUpReferenceFrame::AddUpContribution
-                  ((WorldUpReferenceFrame *)&param_1->refFrame,fVar14,&local_180);
-        local_170.v[1] = (ppVar1->origin).v[1];
-        local_170.v[0] = (ppVar1->origin).v[0];
-        local_170.v[2] = (ppVar1->origin).v[2];
+                  ((WorldUpReferenceFrame *)&pm->refFrame,height,&local_180);
+        local_170.v[1] = (ps->origin).v[1];
+        local_170.v[0] = (ps->origin).v[0];
+        local_170.v[2] = (ps->origin).v[2];
         WorldUpReferenceFrame::AddUpContribution
-                  ((WorldUpReferenceFrame *)&param_1->refFrame,
-                   (float)((uint)ARBITRARY_UP_MP_GROUND_TRACE_HEIGHT ^ uVar12),&local_170);
+                  ((WorldUpReferenceFrame *)&pm->refFrame,
+                   (float)((uint)ARBITRARY_UP_MP_GROUND_TRACE_HEIGHT ^ uVar11),&local_170);
         BgTrace::LegacyTrace
-                  (param_1->m_trace,param_1,&local_118,&local_180,&local_170,&bounds_origin,
-                   ppVar1->clientNum,param_1->tracemask);
-        if (local_118.fraction < auVar13._0_4_) {
-          param_2->v[0] = local_118.normal.v[0];
-          param_2->v[2] = local_118.normal.v[2];
-          param_2->v[1] = local_118.normal.v[1];
+                  (pm->m_trace,pm,&local_118,&local_180,&local_170,&bounds_origin,ps->clientNum,
+                   pm->tracemask);
+        if (local_118.fraction < auVar12._0_4_) {
+          outNormal->v[0] = local_118.normal.v[0];
+          outNormal->v[2] = local_118.normal.v[2];
+          outNormal->v[1] = local_118.normal.v[1];
         }
       }
     }
-    bVar6 = true;
+    bVar5 = true;
   }
   else {
-    if ((ppVar1->worldUpTransitionTarget != 0) &&
-       (bVar6 = WorldUpMp_IsWorldTransitionActive(param_1->ps), !bVar6)) {
-      WorldUpReferenceFramePM::SetToWorldFallTransition(&param_1->refFrame,param_1);
+    if ((ps->worldUpTransitionTarget != 0) &&
+       (bVar5 = WorldUpMp_IsWorldTransitionActive(pm->ps), !bVar5)) {
+      WorldUpReferenceFramePM::SetToWorldFallTransition(&pm->refFrame,pm);
     }
-    pdVar5 = DCONST_DVARFLT_worldUpTransitionNormalCompare;
-    if (*(char *)&param_1->refFrame != '\0') {
+    pdVar4 = DCONST_DVARFLT_worldUpTransitionNormalCompare;
+    if (*(char *)&pm->refFrame != '\0') {
       if (DCONST_DVARFLT_worldUpTransitionNormalCompare == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -496,28 +495,28 @@ WorldUpMp_CalculateNormalForGroundUpdate(pmove_t *param_1,vec3_t *param_2,bool *
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARFLT_worldUpTransitionNormalCompare);
-      bVar6 = VecNCompareCustomEpsilon
-                        ((float *)&(param_1->refFrame).field_0x1c,
-                         WorldUpReferenceFrame::m_defaultUp.v,(pdVar5->current).value,3);
-      if (!bVar6) {
-        param_2->v[0] = 0.0;
-        param_2->v[1] = 0.0;
-        param_2->v[2] = 1.0;
+      bVar5 = VecNCompareCustomEpsilon
+                        ((float *)&(pm->refFrame).field_0x1c,WorldUpReferenceFrame::m_defaultUp.v,
+                         (pdVar4->current).value,3);
+      if (!bVar5) {
+        outNormal->v[0] = 0.0;
+        outNormal->v[1] = 0.0;
+        outNormal->v[2] = 1.0;
         return true;
       }
-      bVar6 = BG_IsInAir(ppVar1,false);
-      if (!bVar6) {
+      bVar5 = BG_IsInAir(ps,false);
+      if (!bVar5) {
         WorldUpReferenceFrame::SetAnglesAndNormalizeViewAngles
-                  ((WorldUpReferenceFrame *)&param_1->refFrame,param_1->ps,param_1->m_bgHandler,
+                  ((WorldUpReferenceFrame *)&pm->refFrame,pm->ps,pm->m_bgHandler,
                    &WorldUpReferenceFrame::m_defaultUp);
-        *(undefined8 *)&ppVar1->worldUpAngles = 0;
-        (ppVar1->worldUpAngles).v[2] = 0.0;
+        *(undefined8 *)&ps->worldUpAngles = 0;
+        (ps->worldUpAngles).v[2] = 0.0;
       }
     }
-    WorldUpReferenceFramePM::ClearAllTransitions(&param_1->refFrame,param_1);
-    bVar6 = false;
+    WorldUpReferenceFramePM::ClearAllTransitions(&pm->refFrame,pm);
+    bVar5 = false;
   }
-  return bVar6;
+  return bVar5;
 }
 
 
@@ -538,21 +537,21 @@ WorldUpMp_CalculateNormalForGroundUpdate(pmove_t *param_1,vec3_t *param_2,bool *
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl WorldUpMp_UpdateTransition(pmove_t *param_1,pml_t *param_2,vec3_t *param_3)
+bool __cdecl WorldUpMp_UpdateTransition(pmove_t *pm,pml_t *pml,vec3_t *outNormal)
 
 {
-  playerState_s *ppVar1;
-  dvar_t *pdVar2;
-  bool bVar3;
-  char cVar4;
+  playerState_s *ps;
+  dvar_t *pdVar1;
+  bool bVar2;
+  char cVar3;
+  float fVar4;
   float fVar5;
+  float max;
   float fVar6;
-  float fVar7;
-  float fVar8;
-  uint uVar9;
-  undefined1 auVar10 [64];
-  float fVar11;
-  float fVar12;
+  uint uVar7;
+  undefined1 auVar8 [64];
+  float fVar9;
+  float fVar10;
   undefined1 auStackY_128 [32];
   vec3_t local_e8;
   float local_d8;
@@ -562,50 +561,50 @@ bool __cdecl WorldUpMp_UpdateTransition(pmove_t *param_1,pml_t *param_2,vec3_t *
   ulonglong local_b8;
   
   local_b8 = __security_cookie ^ (ulonglong)auStackY_128;
-  if (param_1 == (pmove_t *)0x0) {
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_world_up_mp.cpp",0x182,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  if (param_2 == (pml_t *)0x0) {
+  if (pml == (pml_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_world_up_mp.cpp",0x183,
                        ASSERT_TYPE_ASSERT,"(pml)","%s");
   }
-  ppVar1 = param_1->ps;
-  bVar3 = WorldUpMp_IsLockedTransitionActive(ppVar1);
-  if ((bVar3) &&
-     (cVar4 = (**(code **)(param_1->_padding_ + 0x18))(param_1,ppVar1->worldUpTransitionTarget),
-     pdVar2 = DCONST_DVARFLT_worldUpTransitionFriction, cVar4 != '\0')) {
+  ps = pm->ps;
+  bVar2 = WorldUpMp_IsLockedTransitionActive(ps);
+  if ((bVar2) &&
+     (cVar3 = (**(code **)(pm->_padding_ + 0x18))(pm,ps->worldUpTransitionTarget),
+     pdVar1 = DCONST_DVARFLT_worldUpTransitionFriction, cVar3 != '\0')) {
     if (DCONST_DVARFLT_worldUpTransitionFriction == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_worldUpTransitionFriction);
-    fVar7 = 1.0;
-    fVar5 = I_fclamp((pdVar2->current).value * param_2->frametime,0.0,1.0);
-    (ppVar1->velocity).v[0] = (0.0 - (ppVar1->velocity).v[0]) * fVar5 + (ppVar1->velocity).v[0];
-    (ppVar1->velocity).v[1] = (0.0 - (ppVar1->velocity).v[1]) * fVar5 + (ppVar1->velocity).v[1];
-    (ppVar1->velocity).v[2] = (0.0 - (ppVar1->velocity).v[2]) * fVar5 + (ppVar1->velocity).v[2];
-    AngleVectors(&local_c8,param_3,(vec3_t *)0x0,(vec3_t *)0x0);
-    auVar10 = ZEXT464(0x80000000);
-    param_3->v[0] = -param_3->v[0];
-    param_3->v[1] = -param_3->v[1];
-    param_3->v[2] = -param_3->v[2];
-    WorldUpMp_UpdateViewRotation(param_1,param_2,param_3);
-    fVar6 = WorldUpReferenceFrame::GetEyePosition
-                      ((WorldUpReferenceFrame *)&param_1->refFrame,ppVar1,param_1->weaponMap,
-                       param_1->m_bgHandler,&local_e8);
-    pdVar2 = DCONST_DVARFLT_worldUpTransitionPosVelocity;
-    uVar9 = auVar10._0_4_;
-    fVar5 = fVar6 * param_3->v[0] + local_d8;
-    fVar11 = fVar6 * param_3->v[1] + local_d4;
-    fVar12 = fVar6 * param_3->v[2] + local_d0;
-    fVar8 = SQRT((fVar11 - local_e8.v[1]) * (fVar11 - local_e8.v[1]) +
-                 (fVar5 - local_e8.v[0]) * (fVar5 - local_e8.v[0]) +
-                 (fVar12 - local_e8.v[2]) * (fVar12 - local_e8.v[2]));
-    if (0.001 < fVar8) {
+    max = 1.0;
+    fVar4 = I_fclamp((pdVar1->current).value * pml->frametime,0.0,1.0);
+    (ps->velocity).v[0] = (0.0 - (ps->velocity).v[0]) * fVar4 + (ps->velocity).v[0];
+    (ps->velocity).v[1] = (0.0 - (ps->velocity).v[1]) * fVar4 + (ps->velocity).v[1];
+    (ps->velocity).v[2] = (0.0 - (ps->velocity).v[2]) * fVar4 + (ps->velocity).v[2];
+    AngleVectors(&local_c8,outNormal,(vec3_t *)0x0,(vec3_t *)0x0);
+    auVar8 = ZEXT464(0x80000000);
+    outNormal->v[0] = -outNormal->v[0];
+    outNormal->v[1] = -outNormal->v[1];
+    outNormal->v[2] = -outNormal->v[2];
+    WorldUpMp_UpdateViewRotation(pm,pml,outNormal);
+    fVar5 = WorldUpReferenceFrame::GetEyePosition
+                      ((WorldUpReferenceFrame *)&pm->refFrame,ps,pm->weaponMap,pm->m_bgHandler,
+                       &local_e8);
+    pdVar1 = DCONST_DVARFLT_worldUpTransitionPosVelocity;
+    uVar7 = auVar8._0_4_;
+    fVar4 = fVar5 * outNormal->v[0] + local_d8;
+    fVar9 = fVar5 * outNormal->v[1] + local_d4;
+    fVar10 = fVar5 * outNormal->v[2] + local_d0;
+    fVar6 = SQRT((fVar9 - local_e8.v[1]) * (fVar9 - local_e8.v[1]) +
+                 (fVar4 - local_e8.v[0]) * (fVar4 - local_e8.v[0]) +
+                 (fVar10 - local_e8.v[2]) * (fVar10 - local_e8.v[2]));
+    if (0.001 < fVar6) {
       if (DCONST_DVARFLT_worldUpTransitionPosVelocity == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -613,31 +612,29 @@ bool __cdecl WorldUpMp_UpdateTransition(pmove_t *param_1,pml_t *param_2,vec3_t *
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARFLT_worldUpTransitionPosVelocity);
-      fVar7 = I_fclamp(((pdVar2->current).value * param_2->frametime) / fVar8,0.0,fVar7);
-      uVar9 = auVar10._0_4_;
+      max = I_fclamp(((pdVar1->current).value * pml->frametime) / fVar6,0.0,max);
+      uVar7 = auVar8._0_4_;
     }
-    (ppVar1->origin).v[0] = (fVar5 - local_e8.v[0]) * fVar7 + local_e8.v[0];
-    (ppVar1->origin).v[1] = (fVar11 - local_e8.v[1]) * fVar7 + local_e8.v[1];
-    (ppVar1->origin).v[2] = (fVar12 - local_e8.v[2]) * fVar7 + local_e8.v[2];
+    (ps->origin).v[0] = (fVar4 - local_e8.v[0]) * max + local_e8.v[0];
+    (ps->origin).v[1] = (fVar9 - local_e8.v[1]) * max + local_e8.v[1];
+    (ps->origin).v[2] = (fVar10 - local_e8.v[2]) * max + local_e8.v[2];
     WorldUpReferenceFrame::AddUpContribution
-              ((WorldUpReferenceFrame *)&param_1->refFrame,(float)((uint)fVar6 ^ uVar9),
-               &ppVar1->origin);
-    pdVar2 = DCONST_DVARFLT_worldUpTransitionTriggerNormalCompare;
+              ((WorldUpReferenceFrame *)&pm->refFrame,(float)((uint)fVar5 ^ uVar7),&ps->origin);
+    pdVar1 = DCONST_DVARFLT_worldUpTransitionTriggerNormalCompare;
     if (DCONST_DVARFLT_worldUpTransitionTriggerNormalCompare == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_worldUpTransitionTriggerNormalCompare);
-    bVar3 = VecNCompareCustomEpsilon
-                      ((float *)&(param_1->refFrame).field_0x1c,param_3->v,(pdVar2->current).value,3
-                      );
-    if (!bVar3) {
+    bVar2 = VecNCompareCustomEpsilon
+                      ((float *)&(pm->refFrame).field_0x1c,outNormal->v,(pdVar1->current).value,3);
+    if (!bVar2) {
       return true;
     }
     GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
-    ClearFlagStrict(&ppVar1->otherFlags,WORLD_UP_TRANSITION);
-    ppVar1->worldUpAngularVelocity = 0;
+    ClearFlagStrict(&ps->otherFlags,WORLD_UP_TRANSITION);
+    ps->worldUpAngularVelocity = 0;
   }
   return false;
 }
@@ -658,7 +655,7 @@ bool __cdecl WorldUpMp_UpdateTransition(pmove_t *param_1,pml_t *param_2,vec3_t *
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 void __cdecl
-WorldUpMp_UpdateViewRotationLerp(pmove_t *param_1,pml_t *param_2,vec3_t *param_3,float param_4)
+WorldUpMp_UpdateViewRotationLerp(pmove_t *pm,pml_t *pml,vec3_t *targetNormal,float lerp)
 
 {
   undefined1 auStackY_c8 [32];
@@ -668,23 +665,21 @@ WorldUpMp_UpdateViewRotationLerp(pmove_t *param_1,pml_t *param_2,vec3_t *param_3
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_c8;
-  if (param_1 == (pmove_t *)0x0) {
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_world_up_mp.cpp",0x1c1,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  if (param_2 == (pml_t *)0x0) {
+  if (pml == (pml_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_world_up_mp.cpp",0x1c2,
                        ASSERT_TYPE_ASSERT,"(pml)","%s");
   }
-  GenerateAxisFromUpVector(param_3,(tmat33_t<vec3_t> *)&(param_1->refFrame).field_0x4,&local_88);
-  BgSpaceship::AxisLerp
-            ((tmat33_t<vec3_t> *)&(param_1->refFrame).field_0x4,&local_88,param_4,&local_60);
+  GenerateAxisFromUpVector(targetNormal,(tmat33_t<vec3_t> *)&(pm->refFrame).field_0x4,&local_88);
+  BgSpaceship::AxisLerp((tmat33_t<vec3_t> *)&(pm->refFrame).field_0x4,&local_88,lerp,&local_60);
   AxisToAngles(&local_60,&local_98);
   WorldUpReferenceFrame::SetAnglesAndNormalizeViewAngles
-            ((WorldUpReferenceFrame *)&param_1->refFrame,param_1->ps,param_1->m_bgHandler,&local_98)
-  ;
+            ((WorldUpReferenceFrame *)&pm->refFrame,pm->ps,pm->m_bgHandler,&local_98);
   return;
 }
 
@@ -709,20 +704,19 @@ WorldUpMp_UpdateViewRotationLerp(pmove_t *param_1,pml_t *param_2,vec3_t *param_3
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl
-WorldUpMp_UpdateArbitraryUpForGroundUpdate(pmove_t *param_1,pml_t *param_2,trace_t *param_3)
+void __cdecl WorldUpMp_UpdateArbitraryUpForGroundUpdate(pmove_t *pm,pml_t *pml,trace_t *trace)
 
 {
-  playerState_s *ppVar1;
-  bool bVar2;
-  int iVar3;
-  char cVar4;
+  playerState_s *ps;
+  bool bVar1;
+  int iVar2;
+  char cVar3;
+  float fVar4;
   float fVar5;
+  float max;
   float fVar6;
   float fVar7;
   float fVar8;
-  float fVar9;
-  float fVar10;
   undefined1 auStackY_238 [32];
   bool local_1e8 [8];
   vec3_t local_1e0;
@@ -737,136 +731,132 @@ WorldUpMp_UpdateArbitraryUpForGroundUpdate(pmove_t *param_1,pml_t *param_2,trace
   ulonglong local_b8;
   
   local_b8 = __security_cookie ^ (ulonglong)auStackY_238;
-  if (param_1 == (pmove_t *)0x0) {
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_world_up_mp.cpp",0x1d6,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  if (param_2 != (pml_t *)0x0) {
-    if (param_3 == (trace_t *)0x0) {
+  if (pml != (pml_t *)0x0) {
+    if (trace == (trace_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_world_up_mp.cpp",0x1d8,
                          ASSERT_TYPE_ASSERT,"(trace)","%s");
     }
-    ppVar1 = param_1->ps;
-    bVar2 = Com_GameMode_SupportsFeature(MP_PMOVE_PERFORMANCE);
-    if ((!bVar2) ||
-       (bVar2 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>
-                ::TestFlagStrict(&ppVar1->otherFlags,WORLD_UP_LOGIC_ACTIVE), bVar2)) {
-      if (ppVar1 == (playerState_s *)0x0) {
+    ps = pm->ps;
+    bVar1 = Com_GameMode_SupportsFeature(MP_PMOVE_PERFORMANCE);
+    if ((!bVar1) ||
+       (bVar1 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>
+                ::TestFlagStrict(&ps->otherFlags,WORLD_UP_LOGIC_ACTIVE), bVar1)) {
+      if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_public.h",0xa6f,
                            ASSERT_TYPE_ASSERT,"(ps)","%s");
       }
-      if ((((ppVar1->pm_type != 1) && (ppVar1->pm_type != 8)) &&
-          (((ppVar1->linkFlags).m_flags[0] >> 2 & 1) == 0)) &&
-         ((bVar2 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>
-                   ::TestFlagInternal(&ppVar1->otherFlags,ACTIVE,1), !bVar2 &&
-          (iVar3 = WorldUpReferenceFrame::HasValidWorldUpEnt(ppVar1), iVar3 == 0)))) {
+      if ((((ps->pm_type != 1) && (ps->pm_type != 8)) &&
+          (((ps->linkFlags).m_flags[0] >> 2 & 1) == 0)) &&
+         ((bVar1 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>
+                   ::TestFlagInternal(&ps->otherFlags,ACTIVE,1), !bVar1 &&
+          (iVar2 = WorldUpReferenceFrame::HasValidWorldUpEnt(ps), iVar2 == 0)))) {
         local_1e8[0] = false;
         local_1e0._0_8_ = 0;
         local_1e0.v[2] = 1.0;
-        bVar2 = WorldUpMp_IsLockedTransitionActive(ppVar1);
-        cVar4 = '\0';
-        if ((bVar2) ||
-           (bVar2 = WorldUpMp_CalculateNormalForGroundUpdate(param_1,&local_1e0,local_1e8),
-           cVar4 = local_1e8[0], bVar2)) {
-          WorldUpReferenceFrame::GetAngles((WorldUpReferenceFrame *)&param_1->refFrame,&local_1a0);
-          fVar8 = (ppVar1->origin).v[0];
-          fVar9 = (ppVar1->origin).v[1];
-          fVar10 = (ppVar1->origin).v[2];
-          bVar2 = WorldUpMp_UpdateTransition(param_1,param_2,&local_1e0);
-          if (!bVar2) {
-            fVar5 = BgSpaceship::AngleBetweenVectors
-                              ((vec3_t *)&(param_1->refFrame).field_0x1c,&local_1e0);
-            fVar6 = Dvar_GetFloat_Internal_DebugName
+        bVar1 = WorldUpMp_IsLockedTransitionActive(ps);
+        cVar3 = '\0';
+        if ((bVar1) ||
+           (bVar1 = WorldUpMp_CalculateNormalForGroundUpdate(pm,&local_1e0,local_1e8),
+           cVar3 = local_1e8[0], bVar1)) {
+          WorldUpReferenceFrame::GetAngles((WorldUpReferenceFrame *)&pm->refFrame,&local_1a0);
+          fVar6 = (ps->origin).v[0];
+          fVar7 = (ps->origin).v[1];
+          fVar8 = (ps->origin).v[2];
+          bVar1 = WorldUpMp_UpdateTransition(pm,pml,&local_1e0);
+          if (!bVar1) {
+            fVar4 = BgSpaceship::AngleBetweenVectors
+                              ((vec3_t *)&(pm->refFrame).field_0x1c,&local_1e0);
+            fVar5 = Dvar_GetFloat_Internal_DebugName
                               (DCONST_DVARFLT_worldUpTransitionNormalCompareFastBlend,
                                "worldUpTransitionNormalCompareFastBlend");
-            fVar6 = (float)(fVar5 < fVar6);
-            bVar2 = BG_IsInAir(ppVar1,false);
-            if (((bVar2) ||
-                (bVar2 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>
-                         ::TestFlagInternal(&ppVar1->pm_flags,ACTIVE,0x13), bVar2)) ||
-               (cVar4 == '\0')) {
-              if (fVar6 == 0.0) {
-                WorldUpMp_UpdateViewRotation(param_1,param_2,&local_1e0);
+            fVar5 = (float)(fVar4 < fVar5);
+            bVar1 = BG_IsInAir(ps,false);
+            if (((bVar1) ||
+                (bVar1 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>
+                         ::TestFlagInternal(&ps->pm_flags,ACTIVE,0x13), bVar1)) || (cVar3 == '\0'))
+            {
+              if (fVar5 == 0.0) {
+                WorldUpMp_UpdateViewRotation(pm,pml,&local_1e0);
               }
               else {
-                fVar7 = 1.0;
-                fVar6 = 1.0;
-                if (0.001 < fVar5) {
-                  fVar6 = Dvar_GetFloat_Internal_DebugName
+                max = 1.0;
+                fVar5 = 1.0;
+                if (0.001 < fVar4) {
+                  fVar5 = Dvar_GetFloat_Internal_DebugName
                                     (DCONST_DVARFLT_worldUpTransitionFastBlendSpeed,
                                      "worldUpTransitionFastBlendSpeed");
-                  fVar6 = I_fclamp((fVar6 * param_2->frametime) / fVar5,0.0,fVar7);
+                  fVar5 = I_fclamp((fVar5 * pml->frametime) / fVar4,0.0,max);
                 }
-                WorldUpMp_UpdateViewRotationLerp(param_1,param_2,&local_1e0,fVar6);
+                WorldUpMp_UpdateViewRotationLerp(pm,pml,&local_1e0,fVar5);
               }
-              fVar5 = local_1e0.v[1] * *(float *)&(param_1->refFrame).field_0x20 +
-                      local_1e0.v[0] * *(float *)&(param_1->refFrame).field_0x1c +
-                      local_1e0.v[2] * *(float *)&(param_1->refFrame).field_0x24;
-              fVar6 = Dvar_GetFloat_Internal_DebugName
+              fVar4 = local_1e0.v[1] * *(float *)&(pm->refFrame).field_0x20 +
+                      local_1e0.v[0] * *(float *)&(pm->refFrame).field_0x1c +
+                      local_1e0.v[2] * *(float *)&(pm->refFrame).field_0x24;
+              fVar5 = Dvar_GetFloat_Internal_DebugName
                                 (DCONST_DVARFLT_worldUpTransitionVelocityNormalCompare,
                                  "worldUpTransitionVelocityNormalCompare");
-              if (fVar5 < fVar6) {
-                fVar5 = WorldUpReferenceFrame::GetUpContribution
-                                  ((WorldUpReferenceFrame *)&param_1->refFrame,&ppVar1->velocity);
+              if (fVar4 < fVar5) {
+                fVar4 = WorldUpReferenceFrame::GetUpContribution
+                                  ((WorldUpReferenceFrame *)&pm->refFrame,&ps->velocity);
                 WorldUpReferenceFrame::SetUpContribution
-                          ((WorldUpReferenceFrame *)&param_1->refFrame,0.0,&ppVar1->velocity);
-                (ppVar1->velocity).v[2] = -ABS(fVar5);
+                          ((WorldUpReferenceFrame *)&pm->refFrame,0.0,&ps->velocity);
+                (ps->velocity).v[2] = -ABS(fVar4);
               }
             }
             else {
-              if (fVar6 != 0.0) {
-                AnglesToAxis(&ppVar1->viewangles,&local_190);
+              if (fVar5 != 0.0) {
+                AnglesToAxis(&ps->viewangles,&local_190);
                 WorldUpReferenceFrame::ApplyReferenceFrameToAxis
-                          ((WorldUpReferenceFrame *)&param_1->refFrame,&local_190);
+                          ((WorldUpReferenceFrame *)&pm->refFrame,&local_190);
                 BgSpaceshipPlayer::BuildAxisFromForward
-                          (local_190.m,(tmat33_t<vec3_t> *)&(param_1->refFrame).field_0x4,&local_168
-                          );
-                GenerateAxisFromUpVector
-                          ((vec3_t *)&(param_1->refFrame).field_0x1c,&local_168,&local_140);
+                          (local_190.m,(tmat33_t<vec3_t> *)&(pm->refFrame).field_0x4,&local_168);
+                GenerateAxisFromUpVector((vec3_t *)&(pm->refFrame).field_0x1c,&local_168,&local_140)
+                ;
                 AxisToAngles(&local_140,&local_1d0);
                 WorldUpReferenceFrame::SetAnglesAndNormalizeViewAngles
-                          ((WorldUpReferenceFrame *)&param_1->refFrame,ppVar1,param_1->m_bgHandler,
-                           &local_1d0);
+                          ((WorldUpReferenceFrame *)&pm->refFrame,ps,pm->m_bgHandler,&local_1d0);
               }
-              fVar5 = I_fclamp(WORLD_UP_MP_GROUND_SOLVER_BLEND_STRENGTH * param_2->frametime,0.0,1.0
-                              );
-              WorldUpMp_UpdateViewRotationLerp(param_1,param_2,&local_1e0,fVar5);
+              fVar4 = I_fclamp(WORLD_UP_MP_GROUND_SOLVER_BLEND_STRENGTH * pml->frametime,0.0,1.0);
+              WorldUpMp_UpdateViewRotationLerp(pm,pml,&local_1e0,fVar4);
             }
           }
-          local_1b0.v[0] = (ppVar1->origin).v[0];
-          local_1b0.v[1] = (ppVar1->origin).v[1];
-          local_1b0.v[2] = (ppVar1->origin).v[2];
+          local_1b0.v[0] = (ps->origin).v[0];
+          local_1b0.v[1] = (ps->origin).v[1];
+          local_1b0.v[2] = (ps->origin).v[2];
           WorldUpReferenceFrame::AddUpContribution
-                    ((WorldUpReferenceFrame *)&param_1->refFrame,WORLD_UP_MP_GROUND_SOLVER_TRACE_UP,
+                    ((WorldUpReferenceFrame *)&pm->refFrame,WORLD_UP_MP_GROUND_SOLVER_TRACE_UP,
                      &local_1b0);
-          local_1c0.v[0] = (ppVar1->origin).v[0];
-          local_1c0.v[1] = (ppVar1->origin).v[1];
-          local_1c0.v[2] = (ppVar1->origin).v[2];
+          local_1c0.v[0] = (ps->origin).v[0];
+          local_1c0.v[1] = (ps->origin).v[1];
+          local_1c0.v[2] = (ps->origin).v[2];
           WorldUpReferenceFrame::AddUpContribution
-                    ((WorldUpReferenceFrame *)&param_1->refFrame,
-                     WORLD_UP_MP_GROUND_SOLVER_TRACE_DOWN,&local_1c0);
+                    ((WorldUpReferenceFrame *)&pm->refFrame,WORLD_UP_MP_GROUND_SOLVER_TRACE_DOWN,
+                     &local_1c0);
           BgTrace::LegacyTrace
-                    (param_1->m_trace,param_1,&local_118,&local_1b0,&local_1c0,param_1->bounds,
-                     ppVar1->clientNum,param_1->tracemask);
+                    (pm->m_trace,pm,&local_118,&local_1b0,&local_1c0,pm->bounds,ps->clientNum,
+                     pm->tracemask);
           if (local_118.startsolid != false) {
-            bVar2 = PM_ResolvePlayerPenetration
-                              (param_1,&ppVar1->origin,(vec3_t *)0x0,param_1->bounds,(vec3_t *)0x0,
-                               param_1->tracemask,false,&local_1d0,(bool *)0x0);
-            if (bVar2) {
-              (ppVar1->origin).v[0] = local_1d0.v[0];
-              (ppVar1->origin).v[2] = local_1d0.v[2];
-              (ppVar1->origin).v[1] = local_1d0.v[1];
+            bVar1 = PM_ResolvePlayerPenetration
+                              (pm,&ps->origin,(vec3_t *)0x0,pm->bounds,(vec3_t *)0x0,pm->tracemask,
+                               false,&local_1d0,(bool *)0x0);
+            if (bVar1) {
+              (ps->origin).v[0] = local_1d0.v[0];
+              (ps->origin).v[2] = local_1d0.v[2];
+              (ps->origin).v[1] = local_1d0.v[1];
             }
             else {
               WorldUpReferenceFrame::SetAngles
-                        ((WorldUpReferenceFrame *)&param_1->refFrame,ppVar1,param_1->m_bgHandler,
-                         &local_1a0);
-              (ppVar1->origin).v[0] = fVar8;
-              (ppVar1->origin).v[1] = fVar9;
-              (ppVar1->origin).v[2] = fVar10;
+                        ((WorldUpReferenceFrame *)&pm->refFrame,ps,pm->m_bgHandler,&local_1a0);
+              (ps->origin).v[0] = fVar6;
+              (ps->origin).v[1] = fVar7;
+              (ps->origin).v[2] = fVar8;
             }
           }
         }
@@ -888,12 +878,12 @@ WorldUpMp_UpdateArbitraryUpForGroundUpdate(pmove_t *param_1,pml_t *param_2,trace
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-bool __cdecl WorldUpMp_IsLockedTransitionActive(playerState_s *param_1)
+bool __cdecl WorldUpMp_IsLockedTransitionActive(playerState_s *ps)
 
 {
   bool bVar1;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_world_up_mp.cpp",0x271,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
@@ -905,14 +895,14 @@ bool __cdecl WorldUpMp_IsLockedTransitionActive(playerState_s *param_1)
                        "%s\n\tThis function must be used in a MP-only context");
   }
   bVar1 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
-          TestFlagInternal(&param_1->otherFlags,ACTIVE,0x36);
+          TestFlagInternal(&ps->otherFlags,ACTIVE,0x36);
   if (bVar1) {
-    if (param_1 == (playerState_s *)0x0) {
+    if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_world_up_mp.cpp",0x2c,
                          ASSERT_TYPE_ASSERT,"(ps)","%s");
     }
-    if (param_1->worldUpTransitionTarget != 0x7fe) {
+    if (ps->worldUpTransitionTarget != 0x7fe) {
       return true;
     }
   }
@@ -928,12 +918,12 @@ bool __cdecl WorldUpMp_IsLockedTransitionActive(playerState_s *param_1)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-bool __cdecl WorldUpMp_IsUnlockedTransitionActive(playerState_s *param_1)
+bool __cdecl WorldUpMp_IsUnlockedTransitionActive(playerState_s *ps)
 
 {
   bool bVar1;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_world_up_mp.cpp",0x279,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
@@ -945,14 +935,14 @@ bool __cdecl WorldUpMp_IsUnlockedTransitionActive(playerState_s *param_1)
                        "%s\n\tThis function must be used in a MP-only context");
   }
   bVar1 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
-          TestFlagInternal(&param_1->otherFlags,ACTIVE,0x36);
+          TestFlagInternal(&ps->otherFlags,ACTIVE,0x36);
   if (bVar1) {
-    if (param_1 == (playerState_s *)0x0) {
+    if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_world_up_mp.cpp",0x2c,
                          ASSERT_TYPE_ASSERT,"(ps)","%s");
     }
-    if (param_1->worldUpTransitionTarget == 0x7fe) {
+    if (ps->worldUpTransitionTarget == 0x7fe) {
       return true;
     }
   }
@@ -975,36 +965,36 @@ bool __cdecl WorldUpMp_IsUnlockedTransitionActive(playerState_s *param_1)
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl WorldUpMp_GetCustomSlideMoveGravityDir(pmove_t *param_1,vec3_t *param_2)
+bool __cdecl WorldUpMp_GetCustomSlideMoveGravityDir(pmove_t *pm,vec3_t *outGravityDir)
 
 {
-  playerState_s *ppVar1;
-  bool bVar2;
-  char cVar3;
+  playerState_s *ps;
+  bool bVar1;
+  char cVar2;
   undefined1 auStackY_78 [32];
   vec3_t local_48 [2];
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_78;
-  if (param_1 == (pmove_t *)0x0) {
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_world_up_mp.cpp",0x281,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  ppVar1 = param_1->ps;
-  bVar2 = WorldUpMp_IsLockedTransitionActive(ppVar1);
-  if (bVar2) {
-    if (((ppVar1->worldUpTransitionTarget != 0) && (ppVar1->worldUpTransitionTarget != 0x7ff)) &&
-       (cVar3 = (**(code **)(param_1->_padding_ + 0x18))(param_1), cVar3 != '\0')) {
-      AngleVectors(local_48,param_2,(vec3_t *)0x0,(vec3_t *)0x0);
-      param_2->v[0] = -param_2->v[0];
-      param_2->v[1] = -param_2->v[1];
-      param_2->v[2] = -param_2->v[2];
+  ps = pm->ps;
+  bVar1 = WorldUpMp_IsLockedTransitionActive(ps);
+  if (bVar1) {
+    if (((ps->worldUpTransitionTarget != 0) && (ps->worldUpTransitionTarget != 0x7ff)) &&
+       (cVar2 = (**(code **)(pm->_padding_ + 0x18))(pm), cVar2 != '\0')) {
+      AngleVectors(local_48,outGravityDir,(vec3_t *)0x0,(vec3_t *)0x0);
+      outGravityDir->v[0] = -outGravityDir->v[0];
+      outGravityDir->v[1] = -outGravityDir->v[1];
+      outGravityDir->v[2] = -outGravityDir->v[2];
       return true;
     }
   }
   else {
-    if (ppVar1 == (playerState_s *)0x0) {
+    if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_world_up_mp.cpp",0x279,
                          ASSERT_TYPE_ASSERT,"(ps)","%s");
@@ -1015,18 +1005,18 @@ bool __cdecl WorldUpMp_GetCustomSlideMoveGravityDir(pmove_t *param_1,vec3_t *par
                          ASSERT_TYPE_ASSERT,"(IsFlagActive( index ))",
                          "%s\n\tThis function must be used in a MP-only context");
     }
-    bVar2 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
-            TestFlagInternal(&ppVar1->otherFlags,ACTIVE,0x36);
-    if (bVar2) {
-      if (ppVar1 == (playerState_s *)0x0) {
+    bVar1 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
+            TestFlagInternal(&ps->otherFlags,ACTIVE,0x36);
+    if (bVar1) {
+      if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_world_up_mp.cpp",0x2c,
                            ASSERT_TYPE_ASSERT,"(ps)","%s");
       }
-      if (ppVar1->worldUpTransitionTarget == 0x7fe) {
-        param_2->v[0] = 0.0;
-        param_2->v[1] = 0.0;
-        param_2->v[2] = 1.0;
+      if (ps->worldUpTransitionTarget == 0x7fe) {
+        outGravityDir->v[0] = 0.0;
+        outGravityDir->v[1] = 0.0;
+        outGravityDir->v[2] = 1.0;
         return true;
       }
     }

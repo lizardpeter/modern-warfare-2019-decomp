@@ -5,7 +5,7 @@
 // global g_streamPosGlob unique:100000b0 HighGlobal ulong64 (8)
 // global g_streamPosGlob 14c89a3a0 HighGlobal uint (4)
 
-void __cdecl DB_InitStreams(XArchiveBlocks *param_1)
+void __cdecl DB_InitStreams(XArchiveBlocks *archiveBlocks)
 
 {
   uchar *puVar1;
@@ -15,41 +15,41 @@ void __cdecl DB_InitStreams(XArchiveBlocks *param_1)
   uint *puVar5;
   uchar **ppuVar6;
   
-  if (param_1 == (XArchiveBlocks *)0x0) {
+  if (archiveBlocks == (XArchiveBlocks *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_stream.cpp",0x39,
                        ASSERT_TYPE_ASSERT,"(archiveBlocks)","%s");
   }
-  g_streamPosGlob.archiveBlocks.blocks[0].data = param_1->blocks[0].data;
-  g_streamPosGlob.archiveBlocks.blocks[0].size = param_1->blocks[0].size;
-  g_streamPosGlob.archiveBlocks.blocks[1].data = param_1->blocks[1].data;
-  g_streamPosGlob.archiveBlocks.blocks[1].size = param_1->blocks[1].size;
-  g_streamPosGlob.archiveBlocks.blocks[2].data = param_1->blocks[2].data;
-  g_streamPosGlob.archiveBlocks.blocks[2].size = param_1->blocks[2].size;
-  g_streamPosGlob.archiveBlocks.blocks[3].data = param_1->blocks[3].data;
-  g_streamPosGlob.archiveBlocks.blocks[3].size = param_1->blocks[3].size;
-  g_streamPosGlob.archiveBlocks.blocks[4].data = param_1->blocks[4].data;
-  g_streamPosGlob.archiveBlocks.blocks[4].size = param_1->blocks[4].size;
-  g_streamPosGlob.archiveBlocks.blocks[5].data = param_1->blocks[5].data;
-  g_streamPosGlob.archiveBlocks.blocks[5].size = param_1->blocks[5].size;
-  g_streamPosGlob.archiveBlocks.blocks[6].data = param_1->blocks[6].data;
-  g_streamPosGlob.archiveBlocks.blocks[6].size = param_1->blocks[6].size;
-  g_streamPosGlob.archiveBlocks.blocks[7].data = param_1->blocks[7].data;
-  g_streamPosGlob.archiveBlocks.blocks[7].size = param_1->blocks[7].size;
-  g_streamPosGlob.archiveBlocks.blocks[8].data = param_1->blocks[8].data;
-  g_streamPosGlob.archiveBlocks.blocks[8].size = param_1->blocks[8].size;
-  g_streamPosGlob.archiveBlocks.blocks[9].data = param_1->blocks[9].data;
-  g_streamPosGlob.archiveBlocks.blocks[9].size = param_1->blocks[9].size;
-  g_streamPosGlob.archiveBlocks.blocks[10].data = param_1->blocks[10].data;
-  g_streamPosGlob.archiveBlocks.blocks[10].size = param_1->blocks[10].size;
+  g_streamPosGlob.archiveBlocks.blocks[0].data = archiveBlocks->blocks[0].data;
+  g_streamPosGlob.archiveBlocks.blocks[0].size = archiveBlocks->blocks[0].size;
+  g_streamPosGlob.archiveBlocks.blocks[1].data = archiveBlocks->blocks[1].data;
+  g_streamPosGlob.archiveBlocks.blocks[1].size = archiveBlocks->blocks[1].size;
+  g_streamPosGlob.archiveBlocks.blocks[2].data = archiveBlocks->blocks[2].data;
+  g_streamPosGlob.archiveBlocks.blocks[2].size = archiveBlocks->blocks[2].size;
+  g_streamPosGlob.archiveBlocks.blocks[3].data = archiveBlocks->blocks[3].data;
+  g_streamPosGlob.archiveBlocks.blocks[3].size = archiveBlocks->blocks[3].size;
+  g_streamPosGlob.archiveBlocks.blocks[4].data = archiveBlocks->blocks[4].data;
+  g_streamPosGlob.archiveBlocks.blocks[4].size = archiveBlocks->blocks[4].size;
+  g_streamPosGlob.archiveBlocks.blocks[5].data = archiveBlocks->blocks[5].data;
+  g_streamPosGlob.archiveBlocks.blocks[5].size = archiveBlocks->blocks[5].size;
+  g_streamPosGlob.archiveBlocks.blocks[6].data = archiveBlocks->blocks[6].data;
+  g_streamPosGlob.archiveBlocks.blocks[6].size = archiveBlocks->blocks[6].size;
+  g_streamPosGlob.archiveBlocks.blocks[7].data = archiveBlocks->blocks[7].data;
+  g_streamPosGlob.archiveBlocks.blocks[7].size = archiveBlocks->blocks[7].size;
+  g_streamPosGlob.archiveBlocks.blocks[8].data = archiveBlocks->blocks[8].data;
+  g_streamPosGlob.archiveBlocks.blocks[8].size = archiveBlocks->blocks[8].size;
+  g_streamPosGlob.archiveBlocks.blocks[9].data = archiveBlocks->blocks[9].data;
+  g_streamPosGlob.archiveBlocks.blocks[9].size = archiveBlocks->blocks[9].size;
+  g_streamPosGlob.archiveBlocks.blocks[10].data = archiveBlocks->blocks[10].data;
+  g_streamPosGlob.archiveBlocks.blocks[10].size = archiveBlocks->blocks[10].size;
   g_streamPosGlob.posIndex = 1;
   ppuVar6 = g_streamPosGlob.posArray;
-  g_streamPosGlob.pos = param_1->blocks[1].data;
+  g_streamPosGlob.pos = archiveBlocks->blocks[1].data;
   puVar5 = DB_XFILE_ALIGNMENT;
   uVar3 = 0;
   g_streamPosGlob.posStackIndex = 0;
   do {
-    puVar1 = ((XBlock *)&param_1->blocks[0].data)->data;
+    puVar1 = ((XBlock *)&archiveBlocks->blocks[0].data)->data;
     puVar2 = (uchar *)0x0;
     if (puVar1 != (uchar *)0x0) {
       uVar4 = (ulonglong)*puVar5;
@@ -65,13 +65,13 @@ void __cdecl DB_InitStreams(XArchiveBlocks *param_1)
                            "( IsAligned( archiveBlocks->blocks[i].data, DB_XFILE_ALIGNMENT[i] ) )",
                            "stream %d has bad alignment, wanted %u");
       }
-      puVar2 = ((XBlock *)&param_1->blocks[0].data)->data;
+      puVar2 = ((XBlock *)&archiveBlocks->blocks[0].data)->data;
     }
     *ppuVar6 = puVar2;
     uVar3 = uVar3 + 1;
     ppuVar6 = ppuVar6 + 1;
     puVar5 = puVar5 + 1;
-    param_1 = (XArchiveBlocks *)((longlong)param_1 + 0x10);
+    archiveBlocks = (XArchiveBlocks *)((longlong)archiveBlocks + 0x10);
     if (10 < uVar3) {
       return;
     }
@@ -81,14 +81,14 @@ void __cdecl DB_InitStreams(XArchiveBlocks *param_1)
 
 // 1411B3E10  DB_RefreshStream  (database/db_stream.cpp:86)
 
-void __cdecl DB_RefreshStream(XArchiveBlocks *param_1,uint param_2)
+void __cdecl DB_RefreshStream(XArchiveBlocks *archiveBlocks,uint blockIndex)
 
 {
   ulong64 uVar1;
   StreamPosGlob *pSVar2;
   uint uVar3;
   
-  if (param_1 == (XArchiveBlocks *)0x0) {
+  if (archiveBlocks == (XArchiveBlocks *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_stream.cpp",0x57,
                        ASSERT_TYPE_ASSERT,"(archiveBlocks)","%s");
@@ -96,8 +96,8 @@ void __cdecl DB_RefreshStream(XArchiveBlocks *param_1,uint param_2)
   uVar3 = 0;
   pSVar2 = &g_streamPosGlob;
   do {
-    if (uVar3 != param_2) {
-      if (*(uchar **)((longlong)&param_1[-0x1e3b0ed].blocks[6].data + (longlong)pSVar2) !=
+    if (uVar3 != blockIndex) {
+      if (*(uchar **)((longlong)&archiveBlocks[-0x1e3b0ed].blocks[6].data + (longlong)pSVar2) !=
           (pSVar2->archiveBlocks).blocks[0].data) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_stream.cpp",0x5d,
@@ -105,7 +105,7 @@ void __cdecl DB_RefreshStream(XArchiveBlocks *param_1,uint param_2)
                            "(archiveBlocks->blocks[i].data == g_streamPosGlob.archiveBlocks.blocks[i].data)"
                            ,"%s");
       }
-      if (*(ulong64 *)((longlong)&param_1[-0x1e3b0ed].blocks[6].size + (longlong)pSVar2) !=
+      if (*(ulong64 *)((longlong)&archiveBlocks[-0x1e3b0ed].blocks[6].size + (longlong)pSVar2) !=
           (pSVar2->archiveBlocks).blocks[0].size) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_stream.cpp",0x5e,
@@ -117,10 +117,11 @@ void __cdecl DB_RefreshStream(XArchiveBlocks *param_1,uint param_2)
     uVar3 = uVar3 + 1;
     pSVar2 = (StreamPosGlob *)((pSVar2->archiveBlocks).blocks + 1);
     if (10 < uVar3) {
-      uVar1 = param_1->blocks[param_2].size;
-      g_streamPosGlob.archiveBlocks.blocks[param_2].data = param_1->blocks[param_2].data;
-      g_streamPosGlob.archiveBlocks.blocks[param_2].size = uVar1;
-      g_streamPosGlob.posArray[param_2] = param_1->blocks[param_2].data;
+      uVar1 = archiveBlocks->blocks[blockIndex].size;
+      g_streamPosGlob.archiveBlocks.blocks[blockIndex].data = archiveBlocks->blocks[blockIndex].data
+      ;
+      g_streamPosGlob.archiveBlocks.blocks[blockIndex].size = uVar1;
+      g_streamPosGlob.posArray[blockIndex] = archiveBlocks->blocks[blockIndex].data;
       return;
     }
   } while( true );
@@ -141,10 +142,10 @@ void __cdecl DB_CloseStreams(void)
 // global g_streamPosGlob 14c89a3a0 HighGlobal uint (4)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl DB_PushStreamPos(uint param_1)
+void __cdecl DB_PushStreamPos(uint index)
 
 {
-  if (10 < param_1) {
+  if (10 < index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_stream.cpp",0x79,
                        ASSERT_TYPE_ASSERT,
@@ -155,10 +156,10 @@ void __cdecl DB_PushStreamPos(uint param_1)
     if (g_streamPosGlob.posStackIndex < 0x40) {
       g_streamPosGlob.posStack[g_streamPosGlob.posStackIndex].index = g_streamPosGlob.posIndex;
       g_streamPosGlob.posStackIndex = g_streamPosGlob.posStackIndex + 1;
-      if (param_1 != g_streamPosGlob.posIndex) {
+      if (index != g_streamPosGlob.posIndex) {
         g_streamPosGlob.posArray[g_streamPosGlob.posIndex] = g_streamPosGlob.pos;
-        g_streamPosGlob.pos = g_streamPosGlob.posArray[param_1];
-        g_streamPosGlob.posIndex = param_1;
+        g_streamPosGlob.pos = g_streamPosGlob.posArray[index];
+        g_streamPosGlob.posIndex = index;
       }
       g_streamPosGlob.posStack[g_streamPosGlob.posStackIndex - 1].pos = g_streamPosGlob.pos;
       return;

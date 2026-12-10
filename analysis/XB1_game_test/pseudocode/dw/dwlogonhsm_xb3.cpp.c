@@ -2,10 +2,10 @@
 
 // 141FAC3D0  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdreference/bdwinrtptr.h:32)
 
-void __cdecl bdWinRTPtr::operator_delete(void *param_1)
+void __cdecl bdWinRTPtr::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
@@ -246,10 +246,10 @@ void __thiscall dwLogonHSM_xb3::Dev_FakeError(dwLogonHSM_xb3 *this)
 
 /* WARNING: Enum "eHSMStates": Some values do not have unique names */
 
-void __thiscall dwLogonHSM_xb3::Initialize(dwLogonHSM_xb3 *this,int param_1)
+void __thiscall dwLogonHSM_xb3::Initialize(dwLogonHSM_xb3 *this,int controllerIndex)
 
 {
-  this->m_controllerIndex = param_1;
+  this->m_controllerIndex = controllerIndex;
   this->m_connectInterval = 0;
   this->m_numLogOnAttempts = 0;
   this->m_lastLogOnAttemptTime = 0;
@@ -278,30 +278,30 @@ void __thiscall dwLogonHSM_xb3::Shutdown(dwLogonHSM_xb3 *this)
 
 /* WARNING: Enum "eHSMStates": Some values do not have unique names */
 
-void __thiscall dwLogonHSM_xb3::LogonHSMUpdate(dwLogonHSM_xb3 *this,int param_1)
+void __thiscall dwLogonHSM_xb3::LogonHSMUpdate(dwLogonHSM_xb3 *this,int dt)
 
 {
   int *piVar1;
-  eHSMEvents eVar2;
-  int iVar3;
-  longlong lVar4;
+  eHSMEvents event;
+  int iVar2;
+  longlong lVar3;
   
   if (*(int *)((longlong)&this->_padding_ + 4) != -1) {
-    iVar3 = *(int *)((longlong)&this->_padding_ + 4);
-    while (0 < iVar3) {
-      lVar4 = (longlong)(int)this->_padding_;
-      eVar2 = *(eHSMEvents *)((longlong)&this->_padding_ + lVar4 * 4 + 4);
-      *(undefined4 *)((longlong)&this->_padding_ + lVar4 * 4 + 4) = 0xffffffff;
+    iVar2 = *(int *)((longlong)&this->_padding_ + 4);
+    while (0 < iVar2) {
+      lVar3 = (longlong)(int)this->_padding_;
+      event = *(eHSMEvents *)((longlong)&this->_padding_ + lVar3 * 4 + 4);
+      *(undefined4 *)((longlong)&this->_padding_ + lVar3 * 4 + 4) = 0xffffffff;
       *(int *)&this->_padding_ = (int)this->_padding_ + 1;
-      iVar3 = (int)this->_padding_;
+      iVar2 = (int)this->_padding_;
       piVar1 = (int *)((longlong)&this->_padding_ + 4);
       *piVar1 = *piVar1 + -1;
-      if (0xf < iVar3) {
-        iVar3 = 0;
+      if (0xf < iVar2) {
+        iVar2 = 0;
       }
-      *(int *)&this->_padding_ = iVar3;
-      dwLogOnHSM_base::HSM_OnEvent((dwLogOnHSM_base *)this,eVar2);
-      iVar3 = *(int *)((longlong)&this->_padding_ + 4);
+      *(int *)&this->_padding_ = iVar2;
+      dwLogOnHSM_base::HSM_OnEvent((dwLogOnHSM_base *)this,event);
+      iVar2 = *(int *)((longlong)&this->_padding_ + 4);
     }
   }
   dwLogOnHSM_base::HSM_OnEvent((dwLogOnHSM_base *)this,HSM_EVENT_ON_UPDATE);
@@ -501,7 +501,7 @@ void __thiscall dwLogonHSM_xb3::StartCrossAuthentication(dwLogonHSM_xb3 *this)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bool __cdecl StartLogin(int param_1)
+bool __cdecl StartLogin(int controllerIndex)
 
 {
   longlong *plVar1;
@@ -509,9 +509,9 @@ bool __cdecl StartLogin(int param_1)
   bool bVar3;
   DWServicesAccess *this;
   DWLogin *this_00;
-  ulong64 uVar4;
+  ulong64 platformId;
   bdWinRTPtr *this_01;
-  bdWinRTPtr *pbVar5;
+  bdWinRTPtr *ptr;
   bdWinRTPtr *this_02;
   bdReference<bdWinRTPtr> local_res18;
   bdWinRTPtr *local_res20;
@@ -521,19 +521,19 @@ bool __cdecl StartLogin(int param_1)
   
   local_40 = 0xfffffffffffffffe;
   this = DWServicesAccess::GetInstance();
-  this_00 = DWServicesAccess::GetLogin(this,param_1);
+  this_00 = DWServicesAccess::GetLogin(this,controllerIndex);
   DWLogin::reset(this_00);
-  uVar4 = Live_GetPlatformUserId(param_1);
+  platformId = Live_GetPlatformUserId(controllerIndex);
   this_01 = bdMemory::allocate(0x18);
   local_48 = this_01;
   if (this_01 == (bdWinRTPtr *)0x0) {
     this_02 = (bdWinRTPtr *)0x0;
-    pbVar5 = local_res20;
+    ptr = local_res20;
   }
   else {
-    pbVar5 = (bdWinRTPtr *)Users_GetUserByPlatformId(uVar4);
-    local_res20 = pbVar5;
-    this_02 = bdWinRTPtr::bdWinRTPtr(this_01,(IUnknown *)pbVar5);
+    ptr = (bdWinRTPtr *)Users_GetUserByPlatformId(platformId);
+    local_res20 = ptr;
+    this_02 = bdWinRTPtr::bdWinRTPtr(this_01,(IUnknown *)ptr);
   }
   if (this_02 != (bdWinRTPtr *)0x0) {
     LOCK();
@@ -541,8 +541,8 @@ bool __cdecl StartLogin(int param_1)
     UNLOCK();
   }
   local_38 = this_02;
-  if ((this_01 != (bdWinRTPtr *)0x0) && (pbVar5 != (bdWinRTPtr *)0x0)) {
-    (**(code **)(pbVar5->_padding_ + 0x10))(pbVar5);
+  if ((this_01 != (bdWinRTPtr *)0x0) && (ptr != (bdWinRTPtr *)0x0)) {
+    (**(code **)(ptr->_padding_ + 0x10))(ptr);
   }
   bVar3 = bdWinRTPtr::isNull(this_02);
   if (bVar3) {
@@ -562,7 +562,7 @@ bool __cdecl StartLogin(int param_1)
     *(int *)&(local_res18.m_ptr)->_padding_ = (int)(local_res18.m_ptr)->_padding_ + 1;
     UNLOCK();
   }
-  bVar3 = DWLogin::initLogin(this_00,param_1,(bdPlatformUser)&local_48);
+  bVar3 = DWLogin::initLogin(this_00,controllerIndex,(bdPlatformUser)&local_48);
   if (bVar3) {
     bVar3 = DWLogin::start(this_00);
     if (!bVar3) goto LAB_141facc41;
@@ -608,7 +608,7 @@ void __thiscall dwLogonHSM_xb3::UpdateConsoleStartAuthorize(dwLogonHSM_xb3 *this
 
 {
   bool bVar1;
-  eHSMEvents eVar2;
+  eHSMEvents event;
   
   bVar1 = StartLogin(this->m_controllerIndex);
   Live_GetLocalClientName(this->m_controllerIndex);
@@ -616,14 +616,14 @@ void __thiscall dwLogonHSM_xb3::UpdateConsoleStartAuthorize(dwLogonHSM_xb3 *this
     Com_Printf(0x19,
                "Microsoft-Demonware attempting to cross-authenticate account for %s controller %d\n"
               );
-    eVar2 = CONSOLE_CROSS_AUTH_STARTED;
+    event = CONSOLE_CROSS_AUTH_STARTED;
   }
   else {
     Com_PrintError(0x19,"Microsoft-Demonware attempt to cross-authenticate account for %s failed \n"
                   );
-    eVar2 = AUTH_ERROR;
+    event = AUTH_ERROR;
   }
-  dwLogOnHSM_base::HSM_TriggerEvent((dwLogOnHSM_base *)this,eVar2);
+  dwLogOnHSM_base::HSM_TriggerEvent((dwLogOnHSM_base *)this,event);
   return;
 }
 
@@ -641,16 +641,16 @@ void __thiscall dwLogonHSM_xb3::UpdateConsoleWaitForAuthReply(dwLogonHSM_xb3 *th
   undefined8 uVar1;
   bool bVar2;
   bdLoginFailureCode bVar3;
-  bdLobbyErrorCode bVar4;
-  DWServicesAccess *pDVar5;
+  bdLobbyErrorCode errorCode;
+  DWServicesAccess *pDVar4;
   DWLogin *this_00;
-  bdLoginResult *pbVar6;
-  bdAuthTicket *pbVar7;
-  bdLoginFailure *pbVar8;
-  char *pcVar9;
+  bdLoginResult *pbVar5;
+  bdAuthTicket *pbVar6;
+  bdLoginFailure *pbVar7;
+  char *pcVar8;
   Online_AccountRegistration *this_01;
-  char *pcVar10;
-  longlong lVar11;
+  char *pcVar9;
+  longlong lVar10;
   undefined1 auStack_258 [32];
   undefined8 local_238;
   bdLoginFailure local_228;
@@ -658,56 +658,56 @@ void __thiscall dwLogonHSM_xb3::UpdateConsoleWaitForAuthReply(dwLogonHSM_xb3 *th
   
   local_238 = 0xfffffffffffffffe;
   local_18 = __security_cookie ^ (ulonglong)auStack_258;
-  pDVar5 = DWServicesAccess::GetInstance();
-  this_00 = DWServicesAccess::GetLogin(pDVar5,this->m_controllerIndex);
+  pDVar4 = DWServicesAccess::GetInstance();
+  this_00 = DWServicesAccess::GetLogin(pDVar4,this->m_controllerIndex);
   bVar2 = DWLogin::succeeded(this_00);
   if (bVar2) {
-    pDVar5 = DWServicesAccess::GetInstance();
-    DWServicesAccess::initLobby(pDVar5,this->m_controllerIndex);
+    pDVar4 = DWServicesAccess::GetInstance();
+    DWServicesAccess::initLobby(pDVar4,this->m_controllerIndex);
     Live_DWLoginComplete(this->m_controllerIndex);
-    pbVar6 = DWLogin::getResult(this_00);
-    pbVar7 = bdLoginResult::getAuthTicket(pbVar6);
-    Online_SetAuthTicketCreationTime((ulonglong)pbVar7->m_timeIssued);
+    pbVar5 = DWLogin::getResult(this_00);
+    pbVar6 = bdLoginResult::getAuthTicket(pbVar5);
+    Online_SetAuthTicketCreationTime((ulonglong)pbVar6->m_timeIssued);
     dwLogOnHSM_base::HSM_TriggerEvent((dwLogOnHSM_base *)this,DEMONWARE_LOGIN_COMPLETE);
   }
   else {
     bVar2 = DWLogin::isPending(this_00);
     if (!bVar2) {
-      pbVar8 = DWLogin::getFailure(this_00);
+      pbVar7 = DWLogin::getFailure(this_00);
       local_228._padding_ = (longlong)&bdLoginFailure::_vftable_;
-      local_228.m_loginFailureCode = pbVar8->m_loginFailureCode;
-      pcVar10 = pbVar8->m_loginFailureMessage;
-      lVar11 = 4;
-      pcVar9 = local_228.m_loginFailureMessage;
+      local_228.m_loginFailureCode = pbVar7->m_loginFailureCode;
+      pcVar9 = pbVar7->m_loginFailureMessage;
+      lVar10 = 4;
+      pcVar8 = local_228.m_loginFailureMessage;
       do {
-        uVar1 = *(undefined8 *)(pcVar10 + 8);
-        *(undefined8 *)pcVar9 = *(undefined8 *)pcVar10;
-        *(undefined8 *)(pcVar9 + 8) = uVar1;
-        uVar1 = *(undefined8 *)(pcVar10 + 0x18);
-        *(undefined8 *)(pcVar9 + 0x10) = *(undefined8 *)(pcVar10 + 0x10);
-        *(undefined8 *)(pcVar9 + 0x18) = uVar1;
-        uVar1 = *(undefined8 *)(pcVar10 + 0x28);
-        *(undefined8 *)(pcVar9 + 0x20) = *(undefined8 *)(pcVar10 + 0x20);
-        *(undefined8 *)(pcVar9 + 0x28) = uVar1;
-        uVar1 = *(undefined8 *)(pcVar10 + 0x38);
-        *(undefined8 *)(pcVar9 + 0x30) = *(undefined8 *)(pcVar10 + 0x30);
-        *(undefined8 *)(pcVar9 + 0x38) = uVar1;
-        uVar1 = *(undefined8 *)(pcVar10 + 0x48);
-        *(undefined8 *)(pcVar9 + 0x40) = *(undefined8 *)(pcVar10 + 0x40);
-        *(undefined8 *)(pcVar9 + 0x48) = uVar1;
-        uVar1 = *(undefined8 *)(pcVar10 + 0x58);
-        *(undefined8 *)(pcVar9 + 0x50) = *(undefined8 *)(pcVar10 + 0x50);
-        *(undefined8 *)(pcVar9 + 0x58) = uVar1;
-        uVar1 = *(undefined8 *)(pcVar10 + 0x68);
-        *(undefined8 *)(pcVar9 + 0x60) = *(undefined8 *)(pcVar10 + 0x60);
-        *(undefined8 *)(pcVar9 + 0x68) = uVar1;
-        uVar1 = *(undefined8 *)(pcVar10 + 0x78);
-        *(undefined8 *)(pcVar9 + 0x70) = *(undefined8 *)(pcVar10 + 0x70);
-        *(undefined8 *)(pcVar9 + 0x78) = uVar1;
-        pcVar10 = pcVar10 + 0x80;
-        lVar11 = lVar11 + -1;
+        uVar1 = *(undefined8 *)(pcVar9 + 8);
+        *(undefined8 *)pcVar8 = *(undefined8 *)pcVar9;
+        *(undefined8 *)(pcVar8 + 8) = uVar1;
+        uVar1 = *(undefined8 *)(pcVar9 + 0x18);
+        *(undefined8 *)(pcVar8 + 0x10) = *(undefined8 *)(pcVar9 + 0x10);
+        *(undefined8 *)(pcVar8 + 0x18) = uVar1;
+        uVar1 = *(undefined8 *)(pcVar9 + 0x28);
+        *(undefined8 *)(pcVar8 + 0x20) = *(undefined8 *)(pcVar9 + 0x20);
+        *(undefined8 *)(pcVar8 + 0x28) = uVar1;
+        uVar1 = *(undefined8 *)(pcVar9 + 0x38);
+        *(undefined8 *)(pcVar8 + 0x30) = *(undefined8 *)(pcVar9 + 0x30);
+        *(undefined8 *)(pcVar8 + 0x38) = uVar1;
+        uVar1 = *(undefined8 *)(pcVar9 + 0x48);
+        *(undefined8 *)(pcVar8 + 0x40) = *(undefined8 *)(pcVar9 + 0x40);
+        *(undefined8 *)(pcVar8 + 0x48) = uVar1;
+        uVar1 = *(undefined8 *)(pcVar9 + 0x58);
+        *(undefined8 *)(pcVar8 + 0x50) = *(undefined8 *)(pcVar9 + 0x50);
+        *(undefined8 *)(pcVar8 + 0x58) = uVar1;
+        uVar1 = *(undefined8 *)(pcVar9 + 0x68);
+        *(undefined8 *)(pcVar8 + 0x60) = *(undefined8 *)(pcVar9 + 0x60);
+        *(undefined8 *)(pcVar8 + 0x68) = uVar1;
+        uVar1 = *(undefined8 *)(pcVar9 + 0x78);
+        *(undefined8 *)(pcVar8 + 0x70) = *(undefined8 *)(pcVar9 + 0x70);
+        *(undefined8 *)(pcVar8 + 0x78) = uVar1;
         pcVar9 = pcVar9 + 0x80;
-      } while (lVar11 != 0);
+        lVar10 = lVar10 + -1;
+        pcVar8 = pcVar8 + 0x80;
+      } while (lVar10 != 0);
       bVar3 = bdLoginFailure::getLoginFailureCode(&local_228);
       if (bVar3 == NO_CROSSPLAY_ACCOUNT_FOUND) {
         this_01 = Online_AccountRegistration::GetInstance();
@@ -726,12 +726,12 @@ void __thiscall dwLogonHSM_xb3::UpdateConsoleWaitForAuthReply(dwLogonHSM_xb3 *th
         Com_PrintError(0x19,"Demonware login failed with error %d (%s)\n");
         Com_PrintError(0x19,"**************\n**************\n**************\n");
         dwLogOnHSM_base::HSM_TriggerEvent((dwLogOnHSM_base *)this,AUTH_ERROR);
-        pbVar6 = DWLogin::getResult(this_00);
-        bVar4 = bdLoginResult::getTaskErrorCode(pbVar6);
-        bVar2 = Live_HandleDWLoginError(this->m_controllerIndex,bVar4);
+        pbVar5 = DWLogin::getResult(this_00);
+        errorCode = bdLoginResult::getTaskErrorCode(pbVar5);
+        bVar2 = Live_HandleDWLoginError(this->m_controllerIndex,errorCode);
         if (bVar2) {
-          pbVar6 = DWLogin::getResult(this_00);
-          bdLoginResult::getTaskErrorCode(pbVar6);
+          pbVar5 = DWLogin::getResult(this_00);
+          bdLoginResult::getTaskErrorCode(pbVar5);
           Com_PrintError(0x19,"Demonware login failed with handled task error (%u)\n");
         }
       }
@@ -967,7 +967,7 @@ bool __thiscall dwLogonHSM_xb3::IsAnotherUserAuthenticating(dwLogonHSM_xb3 *this
 
 // 141FAC5E0  HSM_PrintDebugInfo  (dw/dwlogonhsm_xb3.cpp:623)
 
-void __thiscall dwLogonHSM_xb3::HSM_PrintDebugInfo(dwLogonHSM_xb3 *this,char *param_1)
+void __thiscall dwLogonHSM_xb3::HSM_PrintDebugInfo(dwLogonHSM_xb3 *this,char *pDebugString)
 
 {
   Com_Printf(0x10,"HSM DEBUG: controller id %d : %s");

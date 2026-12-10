@@ -7,26 +7,28 @@
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-hkWin32StreamWriter * __cdecl hkWin32StreamWriter::open(char *param_1,int param_2,bool param_3)
+hkWin32StreamWriter * __cdecl
+hkWin32StreamWriter::open(char *fname,int dwCreationDisposition,bool shared)
 
 {
   DWORD DVar1;
   WideFromUtf8 *pWVar2;
-  void *pvVar3;
-  hkMemoryRouter *phVar4;
-  hkWin32StreamWriter *phVar5;
-  int iVar6;
+  void *handle;
+  hkMemoryRouter *phVar3;
+  hkWin32StreamWriter *phVar4;
+  int iVar5;
   undefined1 auStack_278 [32];
   undefined8 local_258;
   WideFromUtf8 local_248;
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStack_278;
-  iVar6 = 1000;
+  iVar5 = 1000;
   do {
-    pWVar2 = hkUtf8::WideFromUtf8::WideFromUtf8(&local_248,param_1);
+    pWVar2 = hkUtf8::WideFromUtf8::WideFromUtf8(&local_248,fname);
     local_258 = 0;
-    pvVar3 = (void *)CreateFile2((pWVar2->m_wide)._padding_,0x40000000,param_3,param_2);
+    handle = (void *)CreateFile2((pWVar2->m_wide)._padding_,0x40000000,shared,dwCreationDisposition)
+    ;
     local_248.m_wide._padding_._0_4_ = 0;
     if (-1 < (int)local_248.m_wide._padding_._4_4_) {
       hkMemoryAllocator::bufFree2
@@ -34,16 +36,16 @@ hkWin32StreamWriter * __cdecl hkWin32StreamWriter::open(char *param_1,int param_
                  (void *)local_248.m_wide._padding_,2,local_248.m_wide._padding_._4_4_ & 0x3fffffff)
       ;
     }
-    if (pvVar3 != (void *)0xffffffffffffffff) {
-      phVar4 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-      if (phVar4 == (hkMemoryRouter *)0x0) {
-        phVar4 = hkMemoryRouter::s_fallbackRouter;
+    if (handle != (void *)0xffffffffffffffff) {
+      phVar3 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+      if (phVar3 == (hkMemoryRouter *)0x0) {
+        phVar3 = hkMemoryRouter::s_fallbackRouter;
       }
-      phVar5 = (hkWin32StreamWriter *)
-               (**(code **)((longlong)*phVar4->m_heap + 8))(phVar4->m_heap,0x20);
-      if (phVar5 != (hkWin32StreamWriter *)0x0) {
-        phVar5 = hkWin32StreamWriter(phVar5,pvVar3);
-        return phVar5;
+      phVar4 = (hkWin32StreamWriter *)
+               (**(code **)((longlong)*phVar3->m_heap + 8))(phVar3->m_heap,0x20);
+      if (phVar4 != (hkWin32StreamWriter *)0x0) {
+        phVar4 = hkWin32StreamWriter(phVar4,handle);
+        return phVar4;
       }
       return (hkWin32StreamWriter *)0x0;
     }
@@ -52,8 +54,8 @@ hkWin32StreamWriter * __cdecl hkWin32StreamWriter::open(char *param_1,int param_
       return (hkWin32StreamWriter *)0x0;
     }
     Sleep(100);
-    iVar6 = iVar6 + -1;
-  } while (-1 < iVar6);
+    iVar5 = iVar5 + -1;
+  } while (-1 < iVar5);
   return (hkWin32StreamWriter *)0x0;
 }
 
@@ -73,13 +75,13 @@ hkBool __thiscall hkWin32StreamWriter::seekTellSupported(hkWin32StreamWriter *th
 // 142C1B5C0  hkWin32StreamWriter  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/io/platform/win32/hkwin32streamwriter.cpp:50)
 
 hkWin32StreamWriter * __thiscall
-hkWin32StreamWriter::hkWin32StreamWriter(hkWin32StreamWriter *this,void *param_1)
+hkWin32StreamWriter::hkWin32StreamWriter(hkWin32StreamWriter *this,void *handle)
 
 {
   this->_padding_ = 0;
   this->_padding_ = (longlong)vftable;
   *(undefined4 *)&this->_padding_ = 0x1ffff;
-  this->m_handle = param_1;
+  this->m_handle = handle;
   return this;
 }
 
@@ -113,16 +115,16 @@ void __thiscall hkWin32StreamWriter::~hkWin32StreamWriter(hkWin32StreamWriter *t
 
 // 142C1B970  write  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/io/platform/win32/hkwin32streamwriter.cpp:67)
 
-int __thiscall hkWin32StreamWriter::write(hkWin32StreamWriter *this,void *param_1,int param_2)
+int __thiscall hkWin32StreamWriter::write(hkWin32StreamWriter *this,void *buf,int nbytes)
 
 {
   DWORD local_res8 [8];
   
-  if ((this->m_handle == (HANDLE)0xffffffffffffffff) || (param_2 < 1)) {
+  if ((this->m_handle == (HANDLE)0xffffffffffffffff) || (nbytes < 1)) {
     local_res8[0] = 0;
   }
   else {
-    WriteFile(this->m_handle,param_1,param_2,local_res8,(LPOVERLAPPED)0x0);
+    WriteFile(this->m_handle,buf,nbytes,local_res8,(LPOVERLAPPED)0x0);
     if (local_res8[0] == 0) {
       close(this);
       return local_res8[0];
@@ -165,7 +167,7 @@ hkBool __thiscall hkWin32StreamWriter::isOk(hkWin32StreamWriter *this)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 hkResult __thiscall
-hkWin32StreamWriter::seek(hkWin32StreamWriter *this,int param_1,SeekWhence param_2)
+hkWin32StreamWriter::seek(hkWin32StreamWriter *this,int offset,SeekWhence whence)
 
 {
   BOOL BVar1;
@@ -181,14 +183,14 @@ hkWin32StreamWriter::seek(hkWin32StreamWriter *this,int param_1,SeekWhence param
   local_38.s.LowPart = 0;
   local_38.s.HighPart = 1;
   local_30 = 2;
-  BVar1 = SetFilePointerEx(this->m_handle,(LARGE_INTEGER)(longlong)(int)param_2,&local_38,
+  BVar1 = SetFilePointerEx(this->m_handle,(LARGE_INTEGER)(longlong)(int)whence,&local_38,
                            *(DWORD *)((longlong)&local_38 + (longlong)in_R9D * 4));
   uVar2 = 0x80040200;
   if (BVar1 != 0) {
     uVar2 = 0;
   }
-  *(undefined4 *)CONCAT44(in_register_00000014,param_1) = uVar2;
-  return (hkResult)param_1;
+  *(undefined4 *)CONCAT44(in_register_00000014,offset) = uVar2;
+  return (hkResult)offset;
 }
 
 

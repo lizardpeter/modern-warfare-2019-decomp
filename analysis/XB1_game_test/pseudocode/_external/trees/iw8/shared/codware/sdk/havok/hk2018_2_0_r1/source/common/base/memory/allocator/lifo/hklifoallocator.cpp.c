@@ -15,14 +15,14 @@ hkLifoAllocator * __thiscall hkLifoAllocator::hkLifoAllocator(hkLifoAllocator *t
 
 void __thiscall
 hkLifoAllocator::init
-          (hkLifoAllocator *this,hkMemoryAllocator *param_1,hkMemoryAllocator *param_2,
-          hkMemoryAllocator *param_3,int param_4)
+          (hkLifoAllocator *this,hkMemoryAllocator *slabAllocator,hkMemoryAllocator *largeAllocator,
+          hkMemoryAllocator *internalAllocator,int slabSize)
 
 {
   Implementation *pIVar1;
   Implementation *pIVar2;
   
-  pIVar1 = hkMemoryAllocator::blockAlloc2(param_3,0x28,1);
+  pIVar1 = hkMemoryAllocator::blockAlloc2(internalAllocator,0x28,1);
   pIVar2 = (Implementation *)0x0;
   if (pIVar1 != (Implementation *)0x0) {
     (pIVar1->m_nonLifoFrees).m_data = (NonLifoFree *)0x0;
@@ -35,22 +35,21 @@ hkLifoAllocator::init
     pIVar2 = pIVar1;
   }
   this->m_impl = pIVar2;
-  this->m_slabAllocator = param_1;
-  this->m_largeAllocator = param_2;
-  this->m_slabSize = param_4;
+  this->m_slabAllocator = slabAllocator;
+  this->m_largeAllocator = largeAllocator;
+  this->m_slabSize = slabSize;
   this->m_cur = (void *)0x0;
   this->m_end = (void *)0x0;
   this->m_firstNonLifoEnd = (void *)0x0;
   this->m_cachedEmptySlab = (void *)0x0;
-  this->m_internalAllocator = param_3;
+  this->m_internalAllocator = internalAllocator;
   return;
 }
 
 
 // 142B4D000  getMemoryStatistics  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/allocator/lifo/hklifoallocator.h:48)
 
-void __thiscall
-hkLifoAllocator::getMemoryStatistics(hkLifoAllocator *this,MemoryStatistics *param_1)
+void __thiscall hkLifoAllocator::getMemoryStatistics(hkLifoAllocator *this,MemoryStatistics *u)
 
 {
   return;
@@ -59,16 +58,16 @@ hkLifoAllocator::getMemoryStatistics(hkLifoAllocator *this,MemoryStatistics *par
 
 // 142B4CFF0  getAllocatedSize  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/allocator/lifo/hklifoallocator.h:49)
 
-int __thiscall hkLifoAllocator::getAllocatedSize(hkLifoAllocator *this,void *param_1,int param_2)
+int __thiscall hkLifoAllocator::getAllocatedSize(hkLifoAllocator *this,void *obj,int nbytes)
 
 {
-  return param_2;
+  return nbytes;
 }
 
 
 // 142B4D4E0  quit  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/allocator/lifo/hklifoallocator.cpp:62)
 
-void __thiscall hkLifoAllocator::quit(hkLifoAllocator *this,hkMemoryAllocator **param_1)
+void __thiscall hkLifoAllocator::quit(hkLifoAllocator *this,hkMemoryAllocator **allocators)
 
 {
   uint uVar1;
@@ -103,10 +102,10 @@ void __thiscall hkLifoAllocator::quit(hkLifoAllocator *this,hkMemoryAllocator **
   (pIVar2->m_nonLifoFrees).m_capacityAndFlags = -0x80000000;
   hkMemoryAllocator::blockFree2(this->m_internalAllocator,this->m_impl,0x28,1);
   this->m_impl = (Implementation *)0x0;
-  if (param_1 != (hkMemoryAllocator **)0x0) {
-    *param_1 = this->m_slabAllocator;
-    param_1[1] = this->m_largeAllocator;
-    param_1[2] = this->m_internalAllocator;
+  if (allocators != (hkMemoryAllocator **)0x0) {
+    *allocators = this->m_slabAllocator;
+    allocators[1] = this->m_largeAllocator;
+    allocators[2] = this->m_internalAllocator;
   }
   return;
 }
@@ -114,81 +113,81 @@ void __thiscall hkLifoAllocator::quit(hkLifoAllocator *this,hkMemoryAllocator **
 
 // 142B4CE10  blockAlloc  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/allocator/lifo/hklifoallocator.cpp:96)
 
-void * __thiscall hkLifoAllocator::blockAlloc(hkLifoAllocator *this,int param_1)
+void * __thiscall hkLifoAllocator::blockAlloc(hkLifoAllocator *this,int numBytes)
 
 {
   void *pvVar1;
   void *pvVar2;
-  uint uVar3;
+  uint numBytes_00;
   
   pvVar1 = this->m_cur;
-  uVar3 = param_1 + 0xfU & 0xfffffff0;
-  pvVar2 = (void *)((longlong)(int)uVar3 + (longlong)pvVar1);
-  if (((int)uVar3 <= this->m_slabSize) && (pvVar2 <= this->m_end)) {
+  numBytes_00 = numBytes + 0xfU & 0xfffffff0;
+  pvVar2 = (void *)((longlong)(int)numBytes_00 + (longlong)pvVar1);
+  if (((int)numBytes_00 <= this->m_slabSize) && (pvVar2 <= this->m_end)) {
     this->m_cur = pvVar2;
     return pvVar1;
   }
-  pvVar1 = allocateFromNewSlab(this,uVar3);
+  pvVar1 = allocateFromNewSlab(this,numBytes_00);
   return pvVar1;
 }
 
 
 // 142B4CE50  blockFree  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/allocator/lifo/hklifoallocator.cpp:101)
 
-void __thiscall hkLifoAllocator::blockFree(hkLifoAllocator *this,void *param_1,int param_2)
+void __thiscall hkLifoAllocator::blockFree(hkLifoAllocator *this,void *p,int numBytesIn)
 
 {
-  uint uVar1;
+  uint numBytesIn_00;
   
-  uVar1 = param_2 + 0xfU & 0xfffffff0;
-  if (((param_2 <= this->m_slabSize) &&
-      ((void *)((longlong)(int)uVar1 + (longlong)param_1) == this->m_cur)) &&
-     (this->m_firstNonLifoEnd != param_1)) {
-    this->m_cur = param_1;
+  numBytesIn_00 = numBytesIn + 0xfU & 0xfffffff0;
+  if (((numBytesIn <= this->m_slabSize) &&
+      ((void *)((longlong)(int)numBytesIn_00 + (longlong)p) == this->m_cur)) &&
+     (this->m_firstNonLifoEnd != p)) {
+    this->m_cur = p;
     return;
   }
-  slowBlockFree(this,param_1,uVar1);
+  slowBlockFree(this,p,numBytesIn_00);
   return;
 }
 
 
 // 142B4CE90  bufAlloc  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/allocator/lifo/hklifoallocator.cpp:106)
 
-void * __thiscall hkLifoAllocator::bufAlloc(hkLifoAllocator *this,int *param_1)
+void * __thiscall hkLifoAllocator::bufAlloc(hkLifoAllocator *this,int *reqNumBytesInOut)
 
 {
   void *pvVar1;
   void *pvVar2;
-  uint uVar3;
+  uint numBytes;
   
-  uVar3 = *param_1 + 0xfU & 0xfffffff0;
-  *param_1 = uVar3;
+  numBytes = *reqNumBytesInOut + 0xfU & 0xfffffff0;
+  *reqNumBytesInOut = numBytes;
   pvVar1 = this->m_cur;
-  pvVar2 = (void *)((longlong)(int)uVar3 + (longlong)pvVar1);
-  if (((int)uVar3 <= this->m_slabSize) && (pvVar2 <= this->m_end)) {
+  pvVar2 = (void *)((longlong)(int)numBytes + (longlong)pvVar1);
+  if (((int)numBytes <= this->m_slabSize) && (pvVar2 <= this->m_end)) {
     this->m_cur = pvVar2;
     return pvVar1;
   }
-  pvVar1 = allocateFromNewSlab(this,uVar3);
+  pvVar1 = allocateFromNewSlab(this,numBytes);
   return pvVar1;
 }
 
 
 // 142B4CED0  bufFree  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/allocator/lifo/hklifoallocator.cpp:112)
 
-void __thiscall hkLifoAllocator::bufFree(hkLifoAllocator *this,void *param_1,int param_2)
+void __thiscall hkLifoAllocator::bufFree(hkLifoAllocator *this,void *p,int numBytes)
 
 {
-  uint uVar1;
+  uint numBytesIn;
   
-  uVar1 = param_2 + 0xfU & 0xfffffff0;
-  if (((param_2 <= this->m_slabSize) &&
-      ((void *)((longlong)(int)uVar1 + (longlong)param_1) == this->m_cur)) &&
-     (this->m_firstNonLifoEnd != param_1)) {
-    this->m_cur = param_1;
+  numBytesIn = numBytes + 0xfU & 0xfffffff0;
+  if (((numBytes <= this->m_slabSize) &&
+      ((void *)((longlong)(int)numBytesIn + (longlong)p) == this->m_cur)) &&
+     (this->m_firstNonLifoEnd != p)) {
+    this->m_cur = p;
     return;
   }
-  slowBlockFree(this,param_1,uVar1);
+  slowBlockFree(this,p,numBytesIn);
   return;
 }
 
@@ -196,7 +195,7 @@ void __thiscall hkLifoAllocator::bufFree(hkLifoAllocator *this,void *param_1,int
 // 142B4CF10  bufRealloc  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/allocator/lifo/hklifoallocator.cpp:117)
 
 void * __thiscall
-hkLifoAllocator::bufRealloc(hkLifoAllocator *this,void *param_1,int param_2,int *param_3)
+hkLifoAllocator::bufRealloc(hkLifoAllocator *this,void *pold,int oldNumBytes,int *reqNumBytesInOut)
 
 {
   undefined1 auVar1 [16];
@@ -204,19 +203,19 @@ hkLifoAllocator::bufRealloc(hkLifoAllocator *this,void *param_1,int param_2,int 
   uint uVar3;
   uint uVar4;
   
-  uVar4 = param_2 + 0xfU & 0xfffffff0;
-  uVar3 = *param_3 + 0xfU & 0xfffffff0;
-  *param_3 = uVar3;
-  if (((void *)((longlong)(int)uVar4 + (longlong)param_1) == this->m_cur) &&
-     (pvVar2 = (void *)((longlong)(int)uVar3 + (longlong)param_1), pvVar2 <= this->m_end)) {
+  uVar4 = oldNumBytes + 0xfU & 0xfffffff0;
+  uVar3 = *reqNumBytesInOut + 0xfU & 0xfffffff0;
+  *reqNumBytesInOut = uVar3;
+  if (((void *)((longlong)(int)uVar4 + (longlong)pold) == this->m_cur) &&
+     (pvVar2 = (void *)((longlong)(int)uVar3 + (longlong)pold), pvVar2 <= this->m_end)) {
     this->m_cur = pvVar2;
-    pvVar2 = param_1;
+    pvVar2 = pold;
   }
   else {
     pvVar2 = (void *)(**(code **)(this->_padding_ + 8))(this);
-    auVar1 = vpminsd_avx(ZEXT416(uVar4),ZEXT416((uint)*param_3));
-    hkMemUtil::memCpy(pvVar2,param_1,(longlong)auVar1._0_4_);
-    (**(code **)(this->_padding_ + 0x10))(this,param_1,uVar4);
+    auVar1 = vpminsd_avx(ZEXT416(uVar4),ZEXT416((uint)*reqNumBytesInOut));
+    hkMemUtil::memCpy(pvVar2,pold,(longlong)auVar1._0_4_);
+    (**(code **)(this->_padding_ + 0x10))(this,pold,uVar4);
   }
   return pvVar2;
 }
@@ -245,7 +244,7 @@ int __thiscall hkLifoAllocator::numExternalAllocations(hkLifoAllocator *this)
 
 // 142B4CC80  allocateFromNewSlab  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/allocator/lifo/hklifoallocator.cpp:148)
 
-void * __thiscall hkLifoAllocator::allocateFromNewSlab(hkLifoAllocator *this,int param_1)
+void * __thiscall hkLifoAllocator::allocateFromNewSlab(hkLifoAllocator *this,int numBytes)
 
 {
   int *piVar1;
@@ -257,13 +256,13 @@ void * __thiscall hkLifoAllocator::allocateFromNewSlab(hkLifoAllocator *this,int
   uint uVar7;
   
   iVar3 = this->m_slabSize;
-  if (iVar3 < param_1) {
+  if (iVar3 < numBytes) {
     piVar1 = &this->m_impl->m_numExternalAllocations;
     *piVar1 = *piVar1 + 1;
                     /* WARNING: Could not recover jumptable at 0x000142b4ccb1. Too many branches */
                     /* WARNING: Treating indirect jump as call */
     pvVar5 = (void *)(**(code **)((longlong)*this->m_largeAllocator + 8))
-                               (this->m_largeAllocator,param_1);
+                               (this->m_largeAllocator,numBytes);
     return pvVar5;
   }
   pvVar5 = this->m_cachedEmptySlab;
@@ -298,7 +297,7 @@ void * __thiscall hkLifoAllocator::allocateFromNewSlab(hkLifoAllocator *this,int
   }
   pIVar4 = this->m_impl;
   this->m_end = (void *)((longlong)this->m_slabSize + (longlong)pvVar5);
-  this->m_cur = (void *)((longlong)pvVar5 + (longlong)param_1);
+  this->m_cur = (void *)((longlong)pvVar5 + (longlong)numBytes);
   uVar7 = (pIVar4->m_slabPtrs).m_size;
   if (uVar7 == ((pIVar4->m_slabPtrs).m_capacityAndFlags & 0x3fffffffU)) {
     hkArrayUtil::_reserveMore(this->m_internalAllocator,&pIVar4->m_slabPtrs,8);
@@ -384,118 +383,118 @@ void __thiscall hkLifoAllocator::popNonLifoFrees(hkLifoAllocator *this)
 
 // 142B4D0E0  insertNonLifoFree  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/allocator/lifo/hklifoallocator.cpp:241)
 
-void __thiscall hkLifoAllocator::insertNonLifoFree(hkLifoAllocator *this,void *param_1,int param_2)
+void __thiscall hkLifoAllocator::insertNonLifoFree(hkLifoAllocator *this,void *pstart,int nbytes)
 
 {
   uint uVar1;
   int iVar2;
-  Implementation *pIVar3;
-  uint uVar4;
-  NonLifoFree *pNVar5;
-  void **ppvVar6;
-  int iVar7;
-  void *pvVar8;
-  int iVar9;
-  uint uVar10;
-  longlong lVar11;
-  int iVar12;
+  Implementation *array;
+  uint uVar3;
+  NonLifoFree *pNVar4;
+  void **ppvVar5;
+  int iVar6;
+  void *pvVar7;
+  int iVar8;
+  uint numElem;
+  longlong lVar9;
+  int iVar10;
   
-  pIVar3 = this->m_impl;
-  iVar12 = (pIVar3->m_slabPtrs).m_size + -1;
-  iVar9 = -1;
-  if (-1 < iVar12) {
-    lVar11 = (longlong)iVar12;
-    ppvVar6 = (pIVar3->m_slabPtrs).m_data + lVar11;
+  array = this->m_impl;
+  iVar10 = (array->m_slabPtrs).m_size + -1;
+  iVar8 = -1;
+  if (-1 < iVar10) {
+    lVar9 = (longlong)iVar10;
+    ppvVar5 = (array->m_slabPtrs).m_data + lVar9;
     do {
-      iVar9 = iVar12;
-      if ((ulonglong)((longlong)param_1 - (longlong)*ppvVar6) <
-          (ulonglong)(longlong)this->m_slabSize) break;
-      iVar12 = iVar12 + -1;
-      ppvVar6 = ppvVar6 + -1;
-      lVar11 = lVar11 + -1;
-      iVar9 = -1;
-    } while (-1 < lVar11);
+      iVar8 = iVar10;
+      if ((ulonglong)((longlong)pstart - (longlong)*ppvVar5) < (ulonglong)(longlong)this->m_slabSize
+         ) break;
+      iVar10 = iVar10 + -1;
+      ppvVar5 = ppvVar5 + -1;
+      lVar9 = lVar9 + -1;
+      iVar8 = -1;
+    } while (-1 < lVar9);
   }
-  iVar2 = (pIVar3->m_nonLifoFrees).m_size;
-  pvVar8 = (void *)((longlong)param_2 + (longlong)param_1);
-  iVar12 = iVar2 + -1;
-  iVar7 = 0;
-  if (-1 < iVar12) {
-    lVar11 = (longlong)iVar12;
-    pNVar5 = (pIVar3->m_nonLifoFrees).m_data + lVar11;
+  iVar2 = (array->m_nonLifoFrees).m_size;
+  pvVar7 = (void *)((longlong)nbytes + (longlong)pstart);
+  iVar10 = iVar2 + -1;
+  iVar6 = 0;
+  if (-1 < iVar10) {
+    lVar9 = (longlong)iVar10;
+    pNVar4 = (array->m_nonLifoFrees).m_data + lVar9;
     do {
-      if (pNVar5->slabIndex == iVar9) {
-        if (param_1 == pNVar5->end) {
-          pNVar5->end = pvVar8;
+      if (pNVar4->slabIndex == iVar8) {
+        if (pstart == pNVar4->end) {
+          pNVar4->end = pvVar7;
           goto LAB_142b4d233;
         }
-        if (pvVar8 == pNVar5->start) {
-          pNVar5->start = param_1;
+        if (pvVar7 == pNVar4->start) {
+          pNVar4->start = pstart;
           goto LAB_142b4d233;
         }
-        if (pNVar5->start < param_1) goto LAB_142b4d1a8;
+        if (pNVar4->start < pstart) goto LAB_142b4d1a8;
       }
-      else if (pNVar5->slabIndex < iVar9) {
+      else if (pNVar4->slabIndex < iVar8) {
 LAB_142b4d1a8:
-        iVar7 = iVar12 + 1;
+        iVar6 = iVar10 + 1;
         break;
       }
-      iVar12 = iVar12 + -1;
-      pNVar5 = pNVar5 + -1;
-      lVar11 = lVar11 + -1;
-      iVar7 = 0;
-    } while (-1 < lVar11);
+      iVar10 = iVar10 + -1;
+      pNVar4 = pNVar4 + -1;
+      lVar9 = lVar9 + -1;
+      iVar6 = 0;
+    } while (-1 < lVar9);
   }
-  uVar4 = (pIVar3->m_nonLifoFrees).m_capacityAndFlags & 0x3fffffff;
+  uVar3 = (array->m_nonLifoFrees).m_capacityAndFlags & 0x3fffffff;
   uVar1 = iVar2 + 1;
-  if ((int)uVar4 < (int)uVar1) {
-    uVar4 = uVar4 * 2;
-    if (0x3ffffffe < uVar4) {
-      uVar4 = 0x3ffffffe;
+  if ((int)uVar3 < (int)uVar1) {
+    uVar3 = uVar3 * 2;
+    if (0x3ffffffe < uVar3) {
+      uVar3 = 0x3ffffffe;
     }
-    uVar10 = uVar1;
-    if ((int)uVar1 < (int)uVar4) {
-      uVar10 = uVar4;
+    numElem = uVar1;
+    if ((int)uVar1 < (int)uVar3) {
+      numElem = uVar3;
     }
-    hkArrayUtil::_reserve(this->m_internalAllocator,pIVar3,uVar10,0x18);
+    hkArrayUtil::_reserve(this->m_internalAllocator,array,numElem,0x18);
   }
-  pNVar5 = (pIVar3->m_nonLifoFrees).m_data + iVar7;
-  hkMemUtil::memMove(pNVar5 + 1,pNVar5,(longlong)(iVar2 - iVar7) * 0x18);
-  pNVar5 = (pIVar3->m_nonLifoFrees).m_data;
-  (pIVar3->m_nonLifoFrees).m_size = uVar1;
-  pNVar5[iVar7].start = param_1;
-  pNVar5[iVar7].end = pvVar8;
-  pNVar5[iVar7].slabIndex = iVar9;
+  pNVar4 = (array->m_nonLifoFrees).m_data + iVar6;
+  hkMemUtil::memMove(pNVar4 + 1,pNVar4,(longlong)(iVar2 - iVar6) * 0x18);
+  pNVar4 = (array->m_nonLifoFrees).m_data;
+  (array->m_nonLifoFrees).m_size = uVar1;
+  pNVar4[iVar6].start = pstart;
+  pNVar4[iVar6].end = pvVar7;
+  pNVar4[iVar6].slabIndex = iVar8;
 LAB_142b4d233:
-  iVar9 = (this->m_impl->m_nonLifoFrees).m_size;
-  if (iVar9 == 0) {
+  iVar8 = (this->m_impl->m_nonLifoFrees).m_size;
+  if (iVar8 == 0) {
     this->m_firstNonLifoEnd = (void *)0x0;
     return;
   }
-  this->m_firstNonLifoEnd = (this->m_impl->m_nonLifoFrees).m_data[(longlong)iVar9 + -1].end;
+  this->m_firstNonLifoEnd = (this->m_impl->m_nonLifoFrees).m_data[(longlong)iVar8 + -1].end;
   return;
 }
 
 
 // 142B4D630  slowBlockFree  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/allocator/lifo/hklifoallocator.cpp:302)
 
-void __thiscall hkLifoAllocator::slowBlockFree(hkLifoAllocator *this,void *param_1,int param_2)
+void __thiscall hkLifoAllocator::slowBlockFree(hkLifoAllocator *this,void *p,int numBytesIn)
 
 {
   int *piVar1;
-  uint uVar2;
+  uint nbytes;
   
-  if (param_1 == (void *)0x0) {
+  if (p == (void *)0x0) {
     return;
   }
-  if (param_2 <= this->m_slabSize) {
-    uVar2 = param_2 + 0xfU & 0xfffffff0;
-    if ((void *)((longlong)(int)uVar2 + (longlong)param_1) == this->m_cur) {
-      this->m_cur = param_1;
+  if (numBytesIn <= this->m_slabSize) {
+    nbytes = numBytesIn + 0xfU & 0xfffffff0;
+    if ((void *)((longlong)(int)nbytes + (longlong)p) == this->m_cur) {
+      this->m_cur = p;
       popNonLifoFrees(this);
       return;
     }
-    insertNonLifoFree(this,param_1,uVar2);
+    insertNonLifoFree(this,p,nbytes);
     return;
   }
   piVar1 = &this->m_impl->m_numExternalAllocations;
@@ -510,80 +509,80 @@ void __thiscall hkLifoAllocator::slowBlockFree(hkLifoAllocator *this,void *param
 // 142B4CA90  addToSnapshot  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/allocator/lifo/hklifoallocator.cpp:331)
 
 int __thiscall
-hkLifoAllocator::addToSnapshot(hkLifoAllocator *this,hkMemorySnapshot *param_1,int param_2)
+hkLifoAllocator::addToSnapshot(hkLifoAllocator *this,hkMemorySnapshot *snap,int parentId)
 
 {
   NonLifoFree *pNVar1;
   void *pvVar2;
-  void *pvVar3;
-  int iVar4;
-  Implementation *pIVar5;
-  void *pvVar6;
-  int iVar7;
+  void *address;
+  int id;
+  Implementation *pIVar3;
+  void *pvVar4;
+  int iVar5;
+  longlong lVar6;
+  longlong lVar7;
   longlong lVar8;
-  longlong lVar9;
-  longlong lVar10;
   
-  iVar4 = hkMemorySnapshot::addProvider(param_1,"hkLifoAllocator(Stack)",param_2);
+  id = hkMemorySnapshot::addProvider(snap,"hkLifoAllocator(Stack)",parentId);
   if (this->m_cachedEmptySlab != (void *)0x0) {
     hkMemorySnapshot::addItem
-              (param_1,iVar4,(hkEnum<hkMemorySnapshot::StatusBits,signed_char>)0x2,
-               this->m_cachedEmptySlab,(longlong)this->m_slabSize);
+              (snap,id,(hkEnum<hkMemorySnapshot::StatusBits,signed_char>)0x2,this->m_cachedEmptySlab
+               ,(longlong)this->m_slabSize);
   }
-  pIVar5 = this->m_impl;
-  iVar7 = 0;
-  if ((pIVar5->m_nonLifoFrees).m_size < 0) {
-    lVar8 = 0;
+  pIVar3 = this->m_impl;
+  iVar5 = 0;
+  if ((pIVar3->m_nonLifoFrees).m_size < 0) {
+    lVar6 = 0;
     do {
-      pNVar1 = (pIVar5->m_nonLifoFrees).m_data;
-      pvVar2 = *(void **)((longlong)&pNVar1->start + lVar8);
+      pNVar1 = (pIVar3->m_nonLifoFrees).m_data;
+      pvVar2 = *(void **)((longlong)&pNVar1->start + lVar6);
       hkMemorySnapshot::addItem
-                (param_1,iVar4,(hkEnum<hkMemorySnapshot::StatusBits,signed_char>)0x0,pvVar2,
-                 *(longlong *)((longlong)&pNVar1->end + lVar8) - (longlong)pvVar2);
-      pIVar5 = this->m_impl;
-      lVar8 = lVar8 + 0x18;
-      iVar7 = iVar7 + 1;
-    } while ((pIVar5->m_nonLifoFrees).m_size < iVar7);
+                (snap,id,(hkEnum<hkMemorySnapshot::StatusBits,signed_char>)0x0,pvVar2,
+                 *(longlong *)((longlong)&pNVar1->end + lVar6) - (longlong)pvVar2);
+      pIVar3 = this->m_impl;
+      lVar6 = lVar6 + 0x18;
+      iVar5 = iVar5 + 1;
+    } while ((pIVar3->m_nonLifoFrees).m_size < iVar5);
   }
-  iVar7 = (pIVar5->m_slabPtrs).m_size + -1;
-  lVar8 = (longlong)iVar7;
-  if (-1 < iVar7) {
-    lVar9 = (longlong)((pIVar5->m_nonLifoFrees).m_size + -1);
+  iVar5 = (pIVar3->m_slabPtrs).m_size + -1;
+  lVar6 = (longlong)iVar5;
+  if (-1 < iVar5) {
+    lVar7 = (longlong)((pIVar3->m_nonLifoFrees).m_size + -1);
     do {
-      pvVar2 = (this->m_impl->m_slabPtrs).m_data[lVar8];
-      pvVar6 = (void *)((longlong)this->m_slabSize + (longlong)pvVar2);
-      if (this->m_end == pvVar6) {
+      pvVar2 = (this->m_impl->m_slabPtrs).m_data[lVar6];
+      pvVar4 = (void *)((longlong)this->m_slabSize + (longlong)pvVar2);
+      if (this->m_end == pvVar4) {
         hkMemorySnapshot::addItem
-                  (param_1,iVar4,(hkEnum<hkMemorySnapshot::StatusBits,signed_char>)0x2,this->m_cur,
+                  (snap,id,(hkEnum<hkMemorySnapshot::StatusBits,signed_char>)0x2,this->m_cur,
                    (longlong)this->m_end - (longlong)this->m_cur);
-        pvVar6 = this->m_cur;
+        pvVar4 = this->m_cur;
       }
-      if (-1 < lVar9) {
-        lVar10 = lVar9 * 0x18;
+      if (-1 < lVar7) {
+        lVar8 = lVar7 * 0x18;
         do {
           pNVar1 = (this->m_impl->m_nonLifoFrees).m_data;
-          if (*(int *)((longlong)&pNVar1->slabIndex + lVar10) != iVar7) break;
-          pvVar3 = *(void **)((longlong)&pNVar1->end + lVar10);
-          if (pvVar3 < pvVar6) {
+          if (*(int *)((longlong)&pNVar1->slabIndex + lVar8) != iVar5) break;
+          address = *(void **)((longlong)&pNVar1->end + lVar8);
+          if (address < pvVar4) {
             hkMemorySnapshot::addItem
-                      (param_1,iVar4,(hkEnum<hkMemorySnapshot::StatusBits,signed_char>)0x1,pvVar3,
-                       (longlong)pvVar6 - (longlong)pvVar3);
+                      (snap,id,(hkEnum<hkMemorySnapshot::StatusBits,signed_char>)0x1,address,
+                       (longlong)pvVar4 - (longlong)address);
           }
-          pvVar6 = *(void **)((longlong)&pNVar1->start + lVar10);
-          lVar10 = lVar10 + -0x18;
-          lVar9 = lVar9 + -1;
-        } while (-1 < lVar9);
+          pvVar4 = *(void **)((longlong)&pNVar1->start + lVar8);
+          lVar8 = lVar8 + -0x18;
+          lVar7 = lVar7 + -1;
+        } while (-1 < lVar7);
       }
-      if (pvVar2 < pvVar6) {
+      if (pvVar2 < pvVar4) {
         hkMemorySnapshot::addItem
-                  (param_1,iVar4,(hkEnum<hkMemorySnapshot::StatusBits,signed_char>)0x1,pvVar2,
-                   (longlong)pvVar6 - (longlong)pvVar2);
+                  (snap,id,(hkEnum<hkMemorySnapshot::StatusBits,signed_char>)0x1,pvVar2,
+                   (longlong)pvVar4 - (longlong)pvVar2);
       }
-      iVar7 = iVar7 + -1;
-      lVar8 = lVar8 + -1;
-    } while (-1 < lVar8);
+      iVar5 = iVar5 + -1;
+      lVar6 = lVar6 + -1;
+    } while (-1 < lVar6);
   }
-  return iVar4;
+  return id;
 }
 
 

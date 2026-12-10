@@ -55,10 +55,10 @@ void __cdecl _dynamic_initializer_for__s_scriptableSv_reservedFreeList__(void)
 void __cdecl ScriptableSv_InitReservedAllocators(void)
 
 {
+  undefined8 p_newNode;
   undefined8 uVar1;
-  undefined8 uVar2;
-  undefined8 *puVar3;
-  uint uVar4;
+  undefined8 *puVar2;
+  uint uVar3;
   
   ScriptableCommon_AssertCountsInitialized();
   if (0x800 < g_scriptableWorldCounts.runtimeInstanceCount) {
@@ -75,20 +75,20 @@ void __cdecl ScriptableSv_InitReservedAllocators(void)
             (&s_reservedPartAllocator,g_scriptableSv_replicatedLimits.partWorldLimits[1]);
   if (s_scriptableSv_reservedFreeList._49168_8_ != 0x14d92f5a8) {
     do {
-      puVar3 = (undefined8 *)s_scriptableSv_reservedFreeList._49168_8_;
-      *puVar3 = s_scriptableSv_reservedFreeList._49152_8_;
-      s_scriptableSv_reservedFreeList._49168_8_ = (undefined8 *)puVar3[1];
-      s_scriptableSv_reservedFreeList._49152_8_ = puVar3;
-    } while ((undefined8 *)puVar3[1] != (undefined8 *)&s_scriptableSv_reservedFreeList.field_0xc008)
+      puVar2 = (undefined8 *)s_scriptableSv_reservedFreeList._49168_8_;
+      *puVar2 = s_scriptableSv_reservedFreeList._49152_8_;
+      s_scriptableSv_reservedFreeList._49168_8_ = (undefined8 *)puVar2[1];
+      s_scriptableSv_reservedFreeList._49152_8_ = puVar2;
+    } while ((undefined8 *)puVar2[1] != (undefined8 *)&s_scriptableSv_reservedFreeList.field_0xc008)
     ;
   }
-  uVar4 = 0;
+  uVar3 = 0;
   s_scriptableSv_reservedFreeList._49160_8_ = 0x14d92f5a8;
   s_scriptableSv_reservedFreeList._49168_8_ = 0x14d92f5a8;
   ScriptableCommon_AssertCountsInitialized();
   if (g_scriptableWorldCounts.runtimeInstanceCount != 0) {
     do {
-      uVar1 = s_scriptableSv_reservedFreeList._49152_8_;
+      p_newNode = s_scriptableSv_reservedFreeList._49152_8_;
       if (s_scriptableSv_reservedFreeList._49152_8_ == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
@@ -101,19 +101,19 @@ void __cdecl ScriptableSv_InitReservedAllocators(void)
                            ,0x12a,ASSERT_TYPE_ASSERT,"( !empty() )",
                            "Pool out of elements to allocate (Elem size=%zu, Num elems=%zu)");
       }
-      uVar2 = *(undefined8 *)s_scriptableSv_reservedFreeList._49152_8_;
+      uVar1 = *(undefined8 *)s_scriptableSv_reservedFreeList._49152_8_;
       *(undefined8 *)s_scriptableSv_reservedFreeList._49152_8_ = 0;
-      s_scriptableSv_reservedFreeList._49152_8_ = uVar2;
-      *(undefined8 *)(uVar1 + 8) = 0;
-      *(uint *)(uVar1 + 0x10) = uVar4;
+      s_scriptableSv_reservedFreeList._49152_8_ = uVar1;
+      *(undefined8 *)(p_newNode + 8) = 0;
+      *(uint *)(p_newNode + 0x10) = uVar3;
       ntl::internal::list_head_base<ntl::internal::list_node<unsigned_int>_>::insert_before
                 ((list_head_base<ntl::internal::list_node<unsigned_int>_> *)
                  &s_scriptableSv_reservedFreeList.field_0xc008,
                  (list_node<unsigned_int> *)&s_scriptableSv_reservedFreeList.field_0xc008,
-                 (list_node<unsigned_int> *)uVar1);
-      uVar4 = uVar4 + 1;
+                 (list_node<unsigned_int> *)p_newNode);
+      uVar3 = uVar3 + 1;
       ScriptableCommon_AssertCountsInitialized();
-    } while (uVar4 < g_scriptableWorldCounts.runtimeInstanceCount);
+    } while (uVar3 < g_scriptableWorldCounts.runtimeInstanceCount);
   }
   return;
 }
@@ -149,19 +149,19 @@ void __cdecl ScriptableSV_ShutdownReservedAllocators(void)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl ScriptableSv_ArchiveReservedAllocators(MemoryFile *param_1,uchar param_2)
+void __cdecl ScriptableSv_ArchiveReservedAllocators(MemoryFile *memFile,uchar archiveVersion)
 
 {
   uint uVar1;
   uint uVar2;
   ushort uVar3;
+  undefined8 p_newNode;
   undefined8 uVar4;
-  undefined8 uVar5;
-  bool bVar6;
-  uint *puVar7;
-  undefined8 *puVar8;
-  ulonglong uVar9;
-  longlong lVar10;
+  bool bVar5;
+  uint *puVar6;
+  undefined8 *puVar7;
+  ulonglong uVar8;
+  longlong lVar9;
   undefined1 auStackY_1a8 [32];
   ushort local_158 [4];
   uchar local_150;
@@ -169,31 +169,31 @@ void __cdecl ScriptableSv_ArchiveReservedAllocators(MemoryFile *param_1,uchar pa
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_1a8;
-  uVar9 = 0;
-  lVar10 = 4;
-  puVar7 = local_148;
+  uVar8 = 0;
+  lVar9 = 4;
+  puVar6 = local_148;
   do {
-    puVar7[0] = 0;
-    puVar7[1] = 0;
-    puVar7[2] = 0;
-    puVar7[3] = 0;
-    puVar7[4] = 0;
-    puVar7[5] = 0;
-    puVar7[6] = 0;
-    puVar7[7] = 0;
-    puVar7[8] = 0;
-    puVar7[9] = 0;
-    puVar7[10] = 0;
-    puVar7[0xb] = 0;
-    puVar7[0xc] = 0;
-    puVar7[0xd] = 0;
-    puVar7[0xe] = 0;
-    puVar7[0xf] = 0;
-    lVar10 = lVar10 + -1;
-    puVar7 = puVar7 + 0x10;
-  } while (lVar10 != 0);
-  local_150 = param_2;
-  if (param_1 == (MemoryFile *)0x0) {
+    puVar6[0] = 0;
+    puVar6[1] = 0;
+    puVar6[2] = 0;
+    puVar6[3] = 0;
+    puVar6[4] = 0;
+    puVar6[5] = 0;
+    puVar6[6] = 0;
+    puVar6[7] = 0;
+    puVar6[8] = 0;
+    puVar6[9] = 0;
+    puVar6[10] = 0;
+    puVar6[0xb] = 0;
+    puVar6[0xc] = 0;
+    puVar6[0xd] = 0;
+    puVar6[0xe] = 0;
+    puVar6[0xf] = 0;
+    lVar9 = lVar9 + -1;
+    puVar6 = puVar6 + 0x10;
+  } while (lVar9 != 0);
+  local_150 = archiveVersion;
+  if (memFile == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_server_link.cpp"
                        ,100,ASSERT_TYPE_ASSERT,"( memFile )","%s");
@@ -209,12 +209,12 @@ void __cdecl ScriptableSv_ArchiveReservedAllocators(MemoryFile *param_1,uchar pa
                        "ScriptableCommon_GetReservedInstanceCount() <= SCRIPTABLE_MAX_RESERVED_INSTANCES\n\t%i, %i"
                       );
   }
-  bVar6 = MemFile_IsReading(param_1);
-  lVar10 = s_scriptableSv_reservedFreeList._49168_8_;
-  if (bVar6) {
-    MemFile_ReadData(param_1,2,local_158);
+  bVar5 = MemFile_IsReading(memFile);
+  lVar9 = s_scriptableSv_reservedFreeList._49168_8_;
+  if (bVar5) {
+    MemFile_ReadData(memFile,2,local_158);
     uVar3 = local_158[0];
-    uVar9 = (ulonglong)local_158[0];
+    uVar8 = (ulonglong)local_158[0];
     ScriptableCommon_AssertCountsInitialized();
     if (g_scriptableWorldCounts.runtimeInstanceCount < uVar3) {
       ScriptableCommon_AssertCountsInitialized();
@@ -222,19 +222,19 @@ void __cdecl ScriptableSv_ArchiveReservedAllocators(MemoryFile *param_1,uchar pa
     }
     if (s_scriptableSv_reservedFreeList._49168_8_ != 0x14d92f5a8) {
       do {
-        puVar8 = (undefined8 *)s_scriptableSv_reservedFreeList._49168_8_;
-        *puVar8 = s_scriptableSv_reservedFreeList._49152_8_;
-        s_scriptableSv_reservedFreeList._49168_8_ = (undefined8 *)puVar8[1];
-        s_scriptableSv_reservedFreeList._49152_8_ = puVar8;
-      } while ((undefined8 *)puVar8[1] !=
+        puVar7 = (undefined8 *)s_scriptableSv_reservedFreeList._49168_8_;
+        *puVar7 = s_scriptableSv_reservedFreeList._49152_8_;
+        s_scriptableSv_reservedFreeList._49168_8_ = (undefined8 *)puVar7[1];
+        s_scriptableSv_reservedFreeList._49152_8_ = puVar7;
+      } while ((undefined8 *)puVar7[1] !=
                (undefined8 *)&s_scriptableSv_reservedFreeList.field_0xc008);
     }
     s_scriptableSv_reservedFreeList._49160_8_ = 0x14d92f5a8;
     s_scriptableSv_reservedFreeList._49168_8_ = 0x14d92f5a8;
     if (uVar3 != 0) {
       do {
-        MemFile_ReadData(param_1,2,local_158);
-        uVar4 = s_scriptableSv_reservedFreeList._49152_8_;
+        MemFile_ReadData(memFile,2,local_158);
+        p_newNode = s_scriptableSv_reservedFreeList._49152_8_;
         if (0x7ff < local_158[0]) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
@@ -267,40 +267,40 @@ void __cdecl ScriptableSv_ArchiveReservedAllocators(MemoryFile *param_1,uchar pa
                              ,0x12a,ASSERT_TYPE_ASSERT,"( !empty() )",
                              "Pool out of elements to allocate (Elem size=%zu, Num elems=%zu)");
         }
-        uVar5 = *(undefined8 *)s_scriptableSv_reservedFreeList._49152_8_;
+        uVar4 = *(undefined8 *)s_scriptableSv_reservedFreeList._49152_8_;
         *(undefined8 *)s_scriptableSv_reservedFreeList._49152_8_ = 0;
-        s_scriptableSv_reservedFreeList._49152_8_ = uVar5;
-        *(undefined8 *)(uVar4 + 8) = 0;
-        *(uint *)(uVar4 + 0x10) = (uint)local_158[0];
+        s_scriptableSv_reservedFreeList._49152_8_ = uVar4;
+        *(undefined8 *)(p_newNode + 8) = 0;
+        *(uint *)(p_newNode + 0x10) = (uint)local_158[0];
         ntl::internal::list_head_base<ntl::internal::list_node<unsigned_int>_>::insert_before
                   ((list_head_base<ntl::internal::list_node<unsigned_int>_> *)
                    &s_scriptableSv_reservedFreeList.field_0xc008,
                    (list_node<unsigned_int> *)&s_scriptableSv_reservedFreeList.field_0xc008,
-                   (list_node<unsigned_int> *)uVar4);
-        uVar9 = uVar9 - 1;
-      } while (uVar9 != 0);
+                   (list_node<unsigned_int> *)p_newNode);
+        uVar8 = uVar8 - 1;
+      } while (uVar8 != 0);
     }
   }
   else {
-    for (; lVar10 != 0x14d92f5a8; lVar10 = *(longlong *)(lVar10 + 8)) {
-      uVar9 = uVar9 + 1;
+    for (; lVar9 != 0x14d92f5a8; lVar9 = *(longlong *)(lVar9 + 8)) {
+      uVar8 = uVar8 + 1;
     }
-    local_158[0] = (ushort)uVar9;
-    if (0xffff < uVar9) {
+    local_158[0] = (ushort)uVar8;
+    if (0xffff < uVar8) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                          ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
     }
-    MemFile_WriteData(param_1,2,local_158);
+    MemFile_WriteData(memFile,2,local_158);
     uVar3 = local_158[0];
-    for (lVar10 = s_scriptableSv_reservedFreeList._49168_8_; local_158[0] = uVar3,
-        lVar10 != 0x14d92f5a8; lVar10 = *(longlong *)(lVar10 + 8)) {
-      if (lVar10 == 0) {
+    for (lVar9 = s_scriptableSv_reservedFreeList._49168_8_; local_158[0] = uVar3,
+        lVar9 != 0x14d92f5a8; lVar9 = *(longlong *)(lVar9 + 8)) {
+      if (lVar9 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x61,
                            ASSERT_TYPE_ASSERT,"( mp_node )","%s");
       }
-      uVar1 = *(uint *)(lVar10 + 0x10);
+      uVar1 = *(uint *)(lVar9 + 0x10);
       if (0x7ff < uVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
@@ -312,14 +312,14 @@ void __cdecl ScriptableSv_ArchiveReservedAllocators(MemoryFile *param_1,uchar pa
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_server_link.cpp"
                            ,0x8d,ASSERT_TYPE_ASSERT,"( !reserveBitfield.testBit( *itr ) )","%s");
       }
-      uVar1 = *(uint *)(lVar10 + 0x10);
+      uVar1 = *(uint *)(lVar9 + 0x10);
       if (0x7ff < uVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x107,
                            ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                            "%s < %s\n\t%u, %u");
       }
-      uVar2 = *(uint *)(lVar10 + 0x10);
+      uVar2 = *(uint *)(lVar9 + 0x10);
       local_148[uVar1 >> 5] = local_148[uVar1 >> 5] | 0x80000000U >> ((byte)uVar1 & 0x1f);
       local_158[0] = (ushort)uVar2;
       if (0xffff < uVar2) {
@@ -328,11 +328,11 @@ void __cdecl ScriptableSv_ArchiveReservedAllocators(MemoryFile *param_1,uchar pa
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                            ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
       }
-      MemFile_WriteData(param_1,2,local_158);
+      MemFile_WriteData(memFile,2,local_158);
       uVar3 = local_158[0];
     }
   }
-  ScriptablePartAllocator::Archive(&s_reservedPartAllocator,param_1,local_150);
+  ScriptablePartAllocator::Archive(&s_reservedPartAllocator,memFile,local_150);
   return;
 }
 
@@ -360,7 +360,7 @@ uint __cdecl ScriptableSv_GetFreeReservedScriptableCount(void)
 void __thiscall
 ntl::internal::list_head_base<ntl::internal::list_node<unsigned_int>_>::remove
           (list_head_base<ntl::internal::list_node<unsigned_int>_> *this,
-          list_node<unsigned_int> *param_1)
+          list_node<unsigned_int> *p_node)
 
 {
   list_node_base *plVar1;
@@ -376,33 +376,33 @@ ntl::internal::list_head_base<ntl::internal::list_node<unsigned_int>_>::remove
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0x9e,
                        ASSERT_TYPE_ASSERT,"( empty() == false )","%s");
   }
-  if (param_1 == (list_node<unsigned_int> *)this) {
+  if (p_node == (list_node<unsigned_int> *)this) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xa1,
                        ASSERT_TYPE_ASSERT,"( p_node != end() )","%s");
   }
-  if (param_1->_padding_ == 0) {
+  if (p_node->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xa5,
                        ASSERT_TYPE_ASSERT,"( p_node->mp_prev )","%s");
   }
-  if (*(longlong *)(param_1->_padding_ + 8) == 0) {
+  if (*(longlong *)(p_node->_padding_ + 8) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xa6,
                        ASSERT_TYPE_ASSERT,"( p_node->mp_prev->mp_next )","%s");
   }
-  *(longlong *)(param_1->_padding_ + 8) = param_1->_padding_;
-  if (param_1->_padding_ == 0) {
+  *(longlong *)(p_node->_padding_ + 8) = p_node->_padding_;
+  if (p_node->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xaa,
                        ASSERT_TYPE_ASSERT,"( p_node->mp_next )","%s");
   }
-  if (*(longlong *)param_1->_padding_ == 0) {
+  if (*(longlong *)p_node->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xab,
                        ASSERT_TYPE_ASSERT,"( p_node->mp_next->mp_prev )","%s");
   }
-  *(longlong *)param_1->_padding_ = param_1->_padding_;
+  *(longlong *)p_node->_padding_ = p_node->_padding_;
   return;
 }
 
@@ -411,7 +411,8 @@ ntl::internal::list_head_base<ntl::internal::list_node<unsigned_int>_>::remove
 // global g_scriptableSv_reservedInstances 14d89a3b8 HighGlobal ScriptableReplicatedInstance * (8)
 // ptradd PTRADD 14d89a3b8 -1 32
 
-ScriptableReplicatedInstance * __cdecl ScriptableSv_GetReplicatedInstanceRefLocal(uint param_1)
+ScriptableReplicatedInstance * __cdecl
+ScriptableSv_GetReplicatedInstanceRefLocal(uint scriptableIndex)
 
 {
   uint uVar1;
@@ -422,7 +423,7 @@ ScriptableReplicatedInstance * __cdecl ScriptableSv_GetReplicatedInstanceRefLoca
                        ,0xa1,ASSERT_TYPE_ASSERT,"( g_scriptableSv_reservedInstances )","%s");
   }
   uVar1 = ScriptableSv_GetReplicatedInstanceLimit();
-  if (uVar1 <= param_1) {
+  if (uVar1 <= scriptableIndex) {
     ScriptableSv_GetReplicatedInstanceLimit();
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_server_link.cpp"
@@ -432,14 +433,14 @@ ScriptableReplicatedInstance * __cdecl ScriptableSv_GetReplicatedInstanceRefLoca
                        "scriptableIndex doesn\'t index ScriptableSv_GetReplicatedInstanceLimit()\n\t%i not in [0, %i)"
                       );
   }
-  return g_scriptableSv_reservedInstances + param_1;
+  return g_scriptableSv_reservedInstances + scriptableIndex;
 }
 
 
 // 141506780  ScriptableSv_AcquireFreeReservedScriptable  (scriptable/scriptable_server_link.cpp:168)
 // global s_scriptableSv_reservedFreeList 14d92f5b0 HighGlobal undefined8 (8)
 
-bool __cdecl ScriptableSv_AcquireFreeReservedScriptable(uint *param_1)
+bool __cdecl ScriptableSv_AcquireFreeReservedScriptable(uint *outScriptableIndex)
 
 {
   undefined8 uVar1;
@@ -452,7 +453,7 @@ bool __cdecl ScriptableSv_AcquireFreeReservedScriptable(uint *param_1)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0x5f,
                          ASSERT_TYPE_ASSERT,"( m_sentinel.mp_next == m_sentinel.mp_prev )","%s");
     }
-    *param_1 = 0xffffffff;
+    *outScriptableIndex = 0xffffffff;
     bVar2 = false;
   }
   else {
@@ -461,7 +462,7 @@ bool __cdecl ScriptableSv_AcquireFreeReservedScriptable(uint *param_1)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x164,
                          ASSERT_TYPE_ASSERT,"( p_node )","%s");
     }
-    *param_1 = *(uint *)(s_scriptableSv_reservedFreeList._49168_8_ + 0x10);
+    *outScriptableIndex = *(uint *)(s_scriptableSv_reservedFreeList._49168_8_ + 0x10);
     uVar1 = s_scriptableSv_reservedFreeList._49168_8_;
     if (s_scriptableSv_reservedFreeList._49168_8_ == 0x14d92f5a8) {
       if (s_scriptableSv_reservedFreeList._49160_8_ != 0x14d92f5a8) {
@@ -489,14 +490,14 @@ bool __cdecl ScriptableSv_AcquireFreeReservedScriptable(uint *param_1)
     }
     *(undefined8 *)uVar1 = s_scriptableSv_reservedFreeList._49152_8_;
     s_scriptableSv_reservedFreeList._49152_8_ = uVar1;
-    bVar2 = ScriptableSv_GetInstanceInUse(*param_1);
+    bVar2 = ScriptableSv_GetInstanceInUse(*outScriptableIndex);
     if (bVar2) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_server_link.cpp"
                          ,0xb3,ASSERT_TYPE_ASSERT,
                          "( !ScriptableSv_GetInstanceInUse( outScriptableIndex ) )","%s");
     }
-    pSVar3 = ScriptableSv_GetInstanceCommonContext(*param_1);
+    pSVar3 = ScriptableSv_GetInstanceCommonContext(*outScriptableIndex);
     if (pSVar3->field_0x5f != '\0') {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_server_link.cpp"
@@ -514,38 +515,38 @@ bool __cdecl ScriptableSv_AcquireFreeReservedScriptable(uint *param_1)
 void __thiscall
 ntl::internal::list_head_base<ntl::internal::list_node<unsigned_int>_>::insert_before
           (list_head_base<ntl::internal::list_node<unsigned_int>_> *this,
-          list_node<unsigned_int> *param_1,list_node<unsigned_int> *param_2)
+          list_node<unsigned_int> *p_posNode,list_node<unsigned_int> *p_newNode)
 
 {
-  if (param_2 == (list_node<unsigned_int> *)0x0) {
+  if (p_newNode == (list_node<unsigned_int> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xb4,
                        ASSERT_TYPE_ASSERT,"( p_newNode )","%s");
   }
-  if (param_2->_padding_ != 0) {
+  if (p_newNode->_padding_ != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xb5,
                        ASSERT_TYPE_ASSERT,"( p_newNode->mp_next == 0 )","%s");
   }
-  if (param_2->_padding_ != 0) {
+  if (p_newNode->_padding_ != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xb6,
                        ASSERT_TYPE_ASSERT,"( p_newNode->mp_prev == 0 )","%s");
   }
-  if (param_1 == (list_node<unsigned_int> *)0x0) {
+  if (p_posNode == (list_node<unsigned_int> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xb9,
                        ASSERT_TYPE_ASSERT,"( p_posNode )","%s");
   }
-  if (param_1->_padding_ == 0) {
+  if (p_posNode->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xba,
                        ASSERT_TYPE_ASSERT,"( p_posNode->mp_prev )","%s");
   }
-  param_2->_padding_ = param_1->_padding_;
-  param_2->_padding_ = (longlong)param_1;
-  param_1->_padding_ = (longlong)param_2;
-  *(list_node<unsigned_int> **)(param_2->_padding_ + 8) = param_2;
+  p_newNode->_padding_ = p_posNode->_padding_;
+  p_newNode->_padding_ = (longlong)p_posNode;
+  p_posNode->_padding_ = (longlong)p_newNode;
+  *(list_node<unsigned_int> **)(p_newNode->_padding_ + 8) = p_newNode;
   return;
 }
 
@@ -557,59 +558,59 @@ ntl::internal::list_head_base<ntl::internal::list_node<unsigned_int>_>::insert_b
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl ScriptableSv_ReleaseReservedScriptable(uint param_1)
+void __cdecl ScriptableSv_ReleaseReservedScriptable(uint scriptableIndex)
 
 {
   uint uVar1;
   longlong lVar2;
-  dvar_t *pdVar3;
-  undefined8 uVar4;
-  undefined8 uVar5;
-  bool bVar6;
-  uint *puVar7;
-  longlong lVar8;
-  list_node<unsigned_int> *plVar9;
+  dvar_t *dvar;
+  undefined8 p_newNode;
+  undefined8 uVar3;
+  bool bVar4;
+  uint *puVar5;
+  longlong lVar6;
+  list_node<unsigned_int> *p_posNode;
   undefined1 auStackY_188 [32];
   uint local_138 [64];
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_188;
-  lVar8 = 4;
-  puVar7 = local_138;
+  lVar6 = 4;
+  puVar5 = local_138;
   do {
-    puVar7[0] = 0;
-    puVar7[1] = 0;
-    puVar7[2] = 0;
-    puVar7[3] = 0;
-    puVar7[4] = 0;
-    puVar7[5] = 0;
-    puVar7[6] = 0;
-    puVar7[7] = 0;
-    puVar7[8] = 0;
-    puVar7[9] = 0;
-    puVar7[10] = 0;
-    puVar7[0xb] = 0;
-    puVar7[0xc] = 0;
-    puVar7[0xd] = 0;
-    puVar7[0xe] = 0;
-    puVar7[0xf] = 0;
-    lVar8 = lVar8 + -1;
-    puVar7 = puVar7 + 0x10;
-    pdVar3 = DVARBOOL_scriptable_sv_debug_reuse_instances;
+    puVar5[0] = 0;
+    puVar5[1] = 0;
+    puVar5[2] = 0;
+    puVar5[3] = 0;
+    puVar5[4] = 0;
+    puVar5[5] = 0;
+    puVar5[6] = 0;
+    puVar5[7] = 0;
+    puVar5[8] = 0;
+    puVar5[9] = 0;
+    puVar5[10] = 0;
+    puVar5[0xb] = 0;
+    puVar5[0xc] = 0;
+    puVar5[0xd] = 0;
+    puVar5[0xe] = 0;
+    puVar5[0xf] = 0;
+    lVar6 = lVar6 + -1;
+    puVar5 = puVar5 + 0x10;
+    dvar = DVARBOOL_scriptable_sv_debug_reuse_instances;
     lVar2 = s_scriptableSv_reservedFreeList._49168_8_;
-  } while (lVar8 != 0);
+  } while (lVar6 != 0);
   while( true ) {
-    DVARBOOL_scriptable_sv_debug_reuse_instances = pdVar3;
+    DVARBOOL_scriptable_sv_debug_reuse_instances = dvar;
     if (lVar2 == 0x14d92f5a8) {
-      if (pdVar3 == (dvar_t *)0x0) {
+      if (dvar == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                            ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration"
                           );
       }
-      Dvar_CheckFrontendServerThread(pdVar3);
-      uVar4 = s_scriptableSv_reservedFreeList._49152_8_;
-      if ((pdVar3->current).enabled == false) {
+      Dvar_CheckFrontendServerThread(dvar);
+      p_newNode = s_scriptableSv_reservedFreeList._49152_8_;
+      if ((dvar->current).enabled == false) {
         if (s_scriptableSv_reservedFreeList._49152_8_ == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
@@ -622,12 +623,12 @@ void __cdecl ScriptableSv_ReleaseReservedScriptable(uint param_1)
                              ,0x12a,ASSERT_TYPE_ASSERT,"( !empty() )",
                              "Pool out of elements to allocate (Elem size=%zu, Num elems=%zu)");
         }
-        plVar9 = (list_node<unsigned_int> *)&s_scriptableSv_reservedFreeList.field_0xc008;
-        uVar5 = *(undefined8 *)s_scriptableSv_reservedFreeList._49152_8_;
+        p_posNode = (list_node<unsigned_int> *)&s_scriptableSv_reservedFreeList.field_0xc008;
+        uVar3 = *(undefined8 *)s_scriptableSv_reservedFreeList._49152_8_;
         *(undefined8 *)s_scriptableSv_reservedFreeList._49152_8_ = 0;
-        s_scriptableSv_reservedFreeList._49152_8_ = uVar5;
-        *(undefined8 *)(uVar4 + 8) = 0;
-        *(uint *)(uVar4 + 0x10) = param_1;
+        s_scriptableSv_reservedFreeList._49152_8_ = uVar3;
+        *(undefined8 *)(p_newNode + 8) = 0;
+        *(uint *)(p_newNode + 0x10) = scriptableIndex;
       }
       else {
         if (s_scriptableSv_reservedFreeList._49152_8_ == 0) {
@@ -642,17 +643,17 @@ void __cdecl ScriptableSv_ReleaseReservedScriptable(uint param_1)
                              ,0x12a,ASSERT_TYPE_ASSERT,"( !empty() )",
                              "Pool out of elements to allocate (Elem size=%zu, Num elems=%zu)");
         }
-        uVar5 = *(undefined8 *)s_scriptableSv_reservedFreeList._49152_8_;
+        uVar3 = *(undefined8 *)s_scriptableSv_reservedFreeList._49152_8_;
         *(undefined8 *)s_scriptableSv_reservedFreeList._49152_8_ = 0;
-        s_scriptableSv_reservedFreeList._49152_8_ = uVar5;
-        *(undefined8 *)(uVar4 + 8) = 0;
-        *(uint *)(uVar4 + 0x10) = param_1;
-        plVar9 = (list_node<unsigned_int> *)s_scriptableSv_reservedFreeList._49168_8_;
+        s_scriptableSv_reservedFreeList._49152_8_ = uVar3;
+        *(undefined8 *)(p_newNode + 8) = 0;
+        *(uint *)(p_newNode + 0x10) = scriptableIndex;
+        p_posNode = (list_node<unsigned_int> *)s_scriptableSv_reservedFreeList._49168_8_;
       }
       ntl::internal::list_head_base<ntl::internal::list_node<unsigned_int>_>::insert_before
                 ((list_head_base<ntl::internal::list_node<unsigned_int>_> *)
-                 &s_scriptableSv_reservedFreeList.field_0xc008,plVar9,
-                 (list_node<unsigned_int> *)uVar4);
+                 &s_scriptableSv_reservedFreeList.field_0xc008,p_posNode,
+                 (list_node<unsigned_int> *)p_newNode);
       return;
     }
     if (lVar2 == 0) {
@@ -660,14 +661,14 @@ void __cdecl ScriptableSv_ReleaseReservedScriptable(uint param_1)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x61,
                          ASSERT_TYPE_ASSERT,"( mp_node )","%s");
     }
-    if (*(uint *)(lVar2 + 0x10) == param_1) {
+    if (*(uint *)(lVar2 + 0x10) == scriptableIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_server_link.cpp"
                          ,0xd3,ASSERT_TYPE_ASSERT,"( *itr != scriptableIndex )",
                          "Adding duplicate scriptable %i to the free list");
     }
-    bVar6 = ScriptableSv_GetInstanceInUse(*(uint *)(lVar2 + 0x10));
-    if (bVar6) {
+    bVar4 = ScriptableSv_GetInstanceInUse(*(uint *)(lVar2 + 0x10));
+    if (bVar4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_server_link.cpp"
                          ,0xd4,ASSERT_TYPE_ASSERT,"( !ScriptableSv_GetInstanceInUse( *itr ) )","%s")
@@ -690,7 +691,7 @@ void __cdecl ScriptableSv_ReleaseReservedScriptable(uint param_1)
     if (0x7ff < uVar1) break;
     lVar2 = *(longlong *)(lVar2 + 8);
     local_138[uVar1 >> 5] = local_138[uVar1 >> 5] | 0x80000000U >> ((byte)uVar1 & 0x1f);
-    pdVar3 = DVARBOOL_scriptable_sv_debug_reuse_instances;
+    dvar = DVARBOOL_scriptable_sv_debug_reuse_instances;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x107,
@@ -706,27 +707,27 @@ void __cdecl ScriptableSv_PrintReservedScriptables(void)
 {
   bool bVar1;
   ScriptableInstanceContext *pSVar2;
-  uint uVar3;
+  uint scriptableIndex;
   
   Com_Printf(0x2001d,"Reserved Scriptables:\n");
-  uVar3 = 0;
+  scriptableIndex = 0;
   ScriptableCommon_AssertCountsInitialized();
   if (g_scriptableWorldCounts.runtimeInstanceCount != 0) {
     do {
-      pSVar2 = ScriptableSv_GetInstanceCommonContext(uVar3);
+      pSVar2 = ScriptableSv_GetInstanceCommonContext(scriptableIndex);
       if (*(longlong *)pSVar2 != 0) {
-        bVar1 = ScriptableSv_GetInstanceHasEntity(uVar3);
+        bVar1 = ScriptableSv_GetInstanceHasEntity(scriptableIndex);
         if (bVar1) {
-          ScriptableSv_GetInstanceCommonContext(uVar3);
+          ScriptableSv_GetInstanceCommonContext(scriptableIndex);
           Com_Printf(0x2001d,"  Id %4i has %2d parts, def %s. Linked Ent %i.\n");
         }
         else {
           Com_Printf(0x2001d,"  Id %4i has %2d parts, def %s.\n");
         }
       }
-      uVar3 = uVar3 + 1;
+      scriptableIndex = scriptableIndex + 1;
       ScriptableCommon_AssertCountsInitialized();
-    } while (uVar3 < g_scriptableWorldCounts.runtimeInstanceCount);
+    } while (scriptableIndex < g_scriptableWorldCounts.runtimeInstanceCount);
   }
   ScriptableCommon_AssertCountsInitialized();
   Com_Printf(0x2001d,"  Total Instances: %3d / %3d\n");
@@ -779,8 +780,9 @@ void __cdecl ScriptableSv_PrintReservedScriptables(void)
 
 bool __cdecl
 ScriptableSv_LinkReservedScriptable_AssignInstance_Internal
-          (ScriptableDef *param_1,DObj *param_2,XCompositeModelDef *param_3,bool param_4,
-          vec3_t *param_5,vec3_t *param_6,ushort param_7,ushort param_8,uint *param_9)
+          (ScriptableDef *scriptableDef,DObj *obj,XCompositeModelDef *compositeModel,
+          bool isCharacterEntity,vec3_t *origin,vec3_t *angles,ushort payload,ushort extraPayload,
+          uint *inOutScriptableIndex)
 
 {
   longlong *plVar1;
@@ -789,14 +791,14 @@ ScriptableSv_LinkReservedScriptable_AssignInstance_Internal
   uchar *puVar4;
   ScriptableInstanceContext *pSVar5;
   uint uVar6;
-  char *pcVar7;
-  list_node<unsigned_int> *plVar8;
-  ulonglong uVar9;
-  uint uVar10;
-  uchar *puVar11;
-  uchar *puVar12;
+  char *fmt;
+  list_node<unsigned_int> *p_node;
+  ulonglong uVar7;
+  uint uVar8;
+  uchar *puVar9;
+  uchar *puVar10;
   
-  if (param_1 == (ScriptableDef *)0x0) {
+  if (scriptableDef == (ScriptableDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_server_link.cpp"
                        ,0x13a,ASSERT_TYPE_ASSERT,"( scriptableDef )","%s");
@@ -812,137 +814,138 @@ ScriptableSv_LinkReservedScriptable_AssignInstance_Internal
                   );
     return false;
   }
-  if ((param_1->flags & 2U) == 0) {
+  if ((scriptableDef->flags & 2U) == 0) {
     Com_PrintError(0xf,"Trying to link a reserved scriptable with a client only def (%s)\n");
     return false;
   }
-  if ((!param_4) && (((uint)param_1->flags >> 0xb & 1) != 0)) {
+  if ((!isCharacterEntity) && (((uint)scriptableDef->flags >> 0xb & 1) != 0)) {
     Com_PrintError(0xf,
                    "Trying to link a reserved scriptable with a character only def (%s) which is not a character."
                   );
     return false;
   }
-  puVar11 = (uchar *)0x0;
-  puVar4 = puVar11;
-  uVar10 = g_scriptableSVReservedPartRuntimeFreeHead;
-  if (param_1->serverInstancedPartCount != 0) {
+  puVar9 = (uchar *)0x0;
+  puVar4 = puVar9;
+  uVar8 = g_scriptableSVReservedPartRuntimeFreeHead;
+  if (scriptableDef->serverInstancedPartCount != 0) {
 LAB_141507e00:
-    if (uVar10 < g_scriptableSVReservedPartRuntimeCount) goto code_r0x000141507e04;
+    if (uVar8 < g_scriptableSVReservedPartRuntimeCount) goto code_r0x000141507e04;
     Com_Printf(0x1d,
                "ScriptableSv_LinkReservedScriptable: Reserved (GSC or code spawned) Scriptable %s needs %i parts and we\'ve hit the max of %i.  See below for current usage\n"
               );
     ScriptableCommon_AssertCountsInitialized();
-    puVar4 = puVar11;
+    puVar4 = puVar9;
     if (g_scriptableWorldCounts.runtimeInstanceCount != 0) {
       do {
-        uVar10 = (uint)puVar4;
-        pSVar5 = ScriptableSv_GetInstanceCommonContext(uVar10);
+        uVar8 = (uint)puVar4;
+        pSVar5 = ScriptableSv_GetInstanceCommonContext(uVar8);
         if ((pSVar5->field_0x5f != '\0') &&
-           (pSVar5 = ScriptableSv_GetInstanceCommonContext(uVar10), *(longlong *)pSVar5 != 0)) {
+           (pSVar5 = ScriptableSv_GetInstanceCommonContext(uVar8), *(longlong *)pSVar5 != 0)) {
           Com_Printf(0x1d,"Reserved Scriptable %i is %s and uses %i parts\n");
         }
-        puVar4 = (uchar *)(ulonglong)(uVar10 + 1);
+        puVar4 = (uchar *)(ulonglong)(uVar8 + 1);
         ScriptableCommon_AssertCountsInitialized();
-      } while (uVar10 + 1 < g_scriptableWorldCounts.runtimeInstanceCount);
+      } while (uVar8 + 1 < g_scriptableWorldCounts.runtimeInstanceCount);
     }
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x14408f960);
   }
 LAB_141507e9f:
-  if (*param_9 == 0xffffffff) {
-    bVar3 = ScriptableSv_AcquireFreeReservedScriptable(param_9);
+  if (*inOutScriptableIndex == 0xffffffff) {
+    bVar3 = ScriptableSv_AcquireFreeReservedScriptable(inOutScriptableIndex);
     if (bVar3) goto LAB_141507f5b;
     ScriptableSv_PrintReservedScriptables();
     ScriptableCommon_AssertCountsInitialized();
-    pcVar7 = 
+    fmt = 
     "\x1f(DEV ERROR %u) \x1fScriptableSv_LinkReservedScriptable: Could not acquire a reserved scriptable - limit is %i - try increasing the number in the worldspawn entity in Radiant"
     ;
   }
   else {
-    plVar8 = (list_node<unsigned_int> *)s_scriptableSv_reservedFreeList._49168_8_;
+    p_node = (list_node<unsigned_int> *)s_scriptableSv_reservedFreeList._49168_8_;
     if (s_scriptableSv_reservedFreeList._49168_8_ != 0x14d92f5a8) {
       do {
-        if (plVar8 == (list_node<unsigned_int> *)0x0) {
+        if (p_node == (list_node<unsigned_int> *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x61,
                              ASSERT_TYPE_ASSERT,"( mp_node )","%s");
         }
-        if (plVar8->m_data == *param_9) {
+        if (p_node->m_data == *inOutScriptableIndex) {
           ntl::internal::list_head_base<ntl::internal::list_node<unsigned_int>_>::remove
                     ((list_head_base<ntl::internal::list_node<unsigned_int>_> *)
-                     &s_scriptableSv_reservedFreeList.field_0xc008,plVar8);
-          plVar8->_padding_ = s_scriptableSv_reservedFreeList._49152_8_;
-          s_scriptableSv_reservedFreeList._49152_8_ = plVar8;
+                     &s_scriptableSv_reservedFreeList.field_0xc008,p_node);
+          p_node->_padding_ = s_scriptableSv_reservedFreeList._49152_8_;
+          s_scriptableSv_reservedFreeList._49152_8_ = p_node;
           goto LAB_141507f5b;
         }
-        plVar1 = &plVar8->_padding_;
-        plVar8 = (list_node<unsigned_int> *)*plVar1;
+        plVar1 = &p_node->_padding_;
+        p_node = (list_node<unsigned_int> *)*plVar1;
       } while ((list_node<unsigned_int> *)*plVar1 !=
                (list_node<unsigned_int> *)&s_scriptableSv_reservedFreeList.field_0xc008);
     }
-    pcVar7 = 
+    fmt = 
     "\x1f(DEV ERROR %u) \x1fScriptableSv_LinkReservedScriptable: Could not find a free slot for requested scriptable %i%i\n"
     ;
   }
-  Com_Error_impl(ERR_DROP,(ObfuscateErrorText)pcVar7);
+  Com_Error_impl(ERR_DROP,(ObfuscateErrorText)fmt);
 LAB_141507f5b:
-  puVar4 = puVar11;
-  if (param_1->eventStreamSizeRequiredServer != 0) {
+  puVar4 = puVar9;
+  if (scriptableDef->eventStreamSizeRequiredServer != 0) {
     puVar4 = Scriptable_Bg_AllocateEventStreamBuffer
-                       (param_4,true,LOCAL_CLIENT_0,(uint)param_1->eventStreamSizeRequiredServer);
+                       (isCharacterEntity,true,LOCAL_CLIENT_0,
+                        (uint)scriptableDef->eventStreamSizeRequiredServer);
     if (puVar4 == (uchar *)0x0) {
-      ScriptableSv_ReleaseReservedScriptable(*param_9);
+      ScriptableSv_ReleaseReservedScriptable(*inOutScriptableIndex);
       Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x14408fb80);
     }
-    memset(puVar4,0,(ulonglong)param_1->eventStreamSizeRequiredServer);
+    memset(puVar4,0,(ulonglong)scriptableDef->eventStreamSizeRequiredServer);
   }
-  if (g_scriptableSv_updatingIndex == *param_9) {
+  if (g_scriptableSv_updatingIndex == *inOutScriptableIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_server_link.cpp"
                        ,0x177,ASSERT_TYPE_ASSERT,
                        "( g_scriptableSv_updatingIndex ) != ( inOutScriptableIndex )",
                        "g_scriptableSv_updatingIndex != inOutScriptableIndex\n\t%i, %i");
   }
-  if (g_damageProcessingScriptable == *param_9) {
+  if (g_damageProcessingScriptable == *inOutScriptableIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_server_link.cpp"
                        ,0x178,ASSERT_TYPE_ASSERT,
                        "( g_damageProcessingScriptable ) != ( inOutScriptableIndex )",
                        "g_damageProcessingScriptable != inOutScriptableIndex\n\t%i, %i");
   }
-  pSVar5 = ScriptableSv_GetInstanceCommonContext(*param_9);
-  ScriptableSv_SetInitialOriginAndAngles(*param_9,param_5,param_6);
-  *(float *)&pSVar5->field_0x20 = param_5->v[0];
-  *(float *)&pSVar5->field_0x24 = param_5->v[1];
-  *(float *)&pSVar5->field_0x28 = param_5->v[2];
-  *(float *)&pSVar5->field_0x2c = param_6->v[0];
-  *(float *)&pSVar5->field_0x30 = param_6->v[1];
-  *(float *)&pSVar5->field_0x34 = param_6->v[2];
-  *(ushort *)&pSVar5->field_0x5a = param_7;
-  *(ushort *)&pSVar5->field_0x5c = param_8;
+  pSVar5 = ScriptableSv_GetInstanceCommonContext(*inOutScriptableIndex);
+  ScriptableSv_SetInitialOriginAndAngles(*inOutScriptableIndex,origin,angles);
+  *(float *)&pSVar5->field_0x20 = origin->v[0];
+  *(float *)&pSVar5->field_0x24 = origin->v[1];
+  *(float *)&pSVar5->field_0x28 = origin->v[2];
+  *(float *)&pSVar5->field_0x2c = angles->v[0];
+  *(float *)&pSVar5->field_0x30 = angles->v[1];
+  *(float *)&pSVar5->field_0x34 = angles->v[2];
+  *(ushort *)&pSVar5->field_0x5a = payload;
+  *(ushort *)&pSVar5->field_0x5c = extraPayload;
   *(undefined4 *)&pSVar5->field_0x38 = 0;
-  *(ScriptableDef **)pSVar5 = param_1;
+  *(ScriptableDef **)pSVar5 = scriptableDef;
   pSVar5->field_0x5f = 0;
   *(undefined4 *)&pSVar5->field_0x40 = 0;
   if ((pSVar5->field_0x3c & 0x20) == 0) {
-    ScriptableSv_SetDamageOwner(*param_9,(gentity_s *)0x0);
-    if ((param_2 == (DObj *)0x0) || (param_2->numModels == '\0')) {
+    ScriptableSv_SetDamageOwner(*inOutScriptableIndex,(gentity_s *)0x0);
+    if ((obj == (DObj *)0x0) || (obj->numModels == '\0')) {
       pSVar5->field_0x59 = 0;
-      param_3 = (XCompositeModelDef *)0x0;
+      compositeModel = (XCompositeModelDef *)0x0;
     }
-    else if (param_3 == (XCompositeModelDef *)0x0) {
+    else if (compositeModel == (XCompositeModelDef *)0x0) {
       pSVar5->field_0x59 = 1;
-      param_3 = (XCompositeModelDef *)*param_2->models;
+      compositeModel = (XCompositeModelDef *)*obj->models;
     }
     else {
       pSVar5->field_0x59 = 2;
     }
-    *(XCompositeModelDef **)&pSVar5->field_0x50 = param_3;
-    puVar12 = puVar11;
-    if (param_1->serverInstancedPartCount != 0) {
+    *(XCompositeModelDef **)&pSVar5->field_0x50 = compositeModel;
+    puVar10 = puVar9;
+    if (scriptableDef->serverInstancedPartCount != 0) {
       do {
-        uVar10 = g_scriptableSVReservedPartRuntimeFreeHead;
+        uVar8 = g_scriptableSVReservedPartRuntimeFreeHead;
         pSVar2 = g_scriptableSVReservedPartRuntimes;
-        uVar9 = (ulonglong)g_scriptableSVReservedPartRuntimeFreeHead;
+        uVar7 = (ulonglong)g_scriptableSVReservedPartRuntimeFreeHead;
         if (g_scriptableSVReservedPartRuntimeCount <= g_scriptableSVReservedPartRuntimeFreeHead) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_server_link.cpp"
@@ -952,17 +955,17 @@ LAB_141507f5b:
                              "newPartIndex doesn\'t index g_scriptableSVReservedPartRuntimeCount\n\t%i not in [0, %i)"
                             );
         }
-        uVar6 = (int)puVar12 + 1;
+        uVar6 = (int)puVar10 + 1;
         g_scriptableSVReservedPartRuntimeFreeHead =
-             g_scriptableSVReservedPartRuntimes[uVar9].nextRuntime;
-        g_scriptableSVReservedPartRuntimes[uVar9].stateId = 0;
-        pSVar2[uVar9].nextRuntime = *(uint *)&pSVar5->field_0x44;
-        *(uint *)&pSVar5->field_0x44 = uVar10;
-        puVar12 = (uchar *)(ulonglong)uVar6;
-      } while (uVar6 < param_1->serverInstancedPartCount);
+             g_scriptableSVReservedPartRuntimes[uVar7].nextRuntime;
+        g_scriptableSVReservedPartRuntimes[uVar7].stateId = 0;
+        pSVar2[uVar7].nextRuntime = *(uint *)&pSVar5->field_0x44;
+        *(uint *)&pSVar5->field_0x44 = uVar8;
+        puVar10 = (uchar *)(ulonglong)uVar6;
+      } while (uVar6 < scriptableDef->serverInstancedPartCount);
     }
-    *(ushort *)&pSVar5->field_0x3e = param_1->eventStreamSizeRequiredServer;
-    if (param_1->eventStreamSizeRequiredServer != 0) {
+    *(ushort *)&pSVar5->field_0x3e = scriptableDef->eventStreamSizeRequiredServer;
+    if (scriptableDef->eventStreamSizeRequiredServer != 0) {
       if (puVar4 == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_server_link.cpp"
@@ -970,24 +973,26 @@ LAB_141507f5b:
       }
       *(uchar **)&pSVar5->field_0x48 = puVar4;
     }
-    if (param_1->numParts != 0) {
+    if (scriptableDef->numParts != 0) {
       do {
-        ScriptableSv_SetPartStateFirst(*param_9,param_1,param_1->parts + (longlong)puVar11);
-        uVar10 = (int)puVar11 + 1;
-        puVar11 = (uchar *)(ulonglong)uVar10;
-      } while (uVar10 < param_1->numParts);
+        ScriptableSv_SetPartStateFirst
+                  (*inOutScriptableIndex,scriptableDef,scriptableDef->parts + (longlong)puVar9);
+        uVar8 = (int)puVar9 + 1;
+        puVar9 = (uchar *)(ulonglong)uVar8;
+      } while (uVar8 < scriptableDef->numParts);
     }
     Scriptable_Analytics_AddScriptableCount(Scriptable_Analytics_Zone_SC_Reserved_S,1);
     Scriptable_Analytics_AddPartCount
-              (Scriptable_Analytics_Zone_SC_Reserved_S,param_1->serverControlledPartCount);
+              (Scriptable_Analytics_Zone_SC_Reserved_S,scriptableDef->serverControlledPartCount);
     Scriptable_Analytics_AddRuntimeMemoryCount
-              (Scriptable_Analytics_Zone_SC_Reserved_S,(uint)param_1->eventStreamSizeRequiredServer)
-    ;
+              (Scriptable_Analytics_Zone_SC_Reserved_S,
+               (uint)scriptableDef->eventStreamSizeRequiredServer);
     Scriptable_Analytics_AddScriptableCount(Scriptable_Analytics_Zone_SC_Reserved_C,1);
-    Scriptable_Analytics_AddPartCount(Scriptable_Analytics_Zone_SC_Reserved_C,param_1->partCount);
+    Scriptable_Analytics_AddPartCount
+              (Scriptable_Analytics_Zone_SC_Reserved_C,scriptableDef->partCount);
     Scriptable_Analytics_AddRuntimeMemoryCount
-              (Scriptable_Analytics_Zone_SC_Reserved_C,(uint)param_1->eventStreamSizeRequiredClient)
-    ;
+              (Scriptable_Analytics_Zone_SC_Reserved_C,
+               (uint)scriptableDef->eventStreamSizeRequiredClient);
     return true;
   }
                     /* WARNING: Subroutine does not return */
@@ -997,8 +1002,8 @@ LAB_141507f5b:
 code_r0x000141507e04:
   uVar6 = (int)puVar4 + 1;
   puVar4 = (uchar *)(ulonglong)uVar6;
-  uVar10 = g_scriptableSVReservedPartRuntimes[uVar10].nextRuntime;
-  if (param_1->serverInstancedPartCount <= uVar6) goto LAB_141507e9f;
+  uVar8 = g_scriptableSVReservedPartRuntimes[uVar8].nextRuntime;
+  if (scriptableDef->serverInstancedPartCount <= uVar6) goto LAB_141507e9f;
   goto LAB_141507e00;
 }
 
@@ -1008,10 +1013,11 @@ code_r0x000141507e04:
 // global g_scriptableSv_partWorldState 14d89a398 HighGlobal ScriptablePartWorldGroupState (8)
 // ptradd PTRADD 14d89a398 -1 1
 
-void __cdecl ScriptableSv_ResetReservedParts(uint param_1,uchar param_2)
+void __cdecl ScriptableSv_ResetReservedParts(uint partFirstIndex,uchar serverControlledPartCount)
 
 {
-  if (g_scriptableSv_replicatedLimits.partWorldLimits[1] < param_1 + param_2) {
+  if (g_scriptableSv_replicatedLimits.partWorldLimits[1] <
+      partFirstIndex + serverControlledPartCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_server_link.cpp"
                        ,0x1ec,ASSERT_TYPE_ASSERT,
@@ -1020,7 +1026,8 @@ void __cdecl ScriptableSv_ResetReservedParts(uint param_1,uchar param_2)
                        "partFirstIndex + serverControlledPartCount <= g_scriptableSv_replicatedLimits.partWorldLimits[reservedWorldIndex]\n\t%i, %i"
                       );
   }
-  memset(g_scriptableSv_partWorldState.groups[1].partData + param_1,0,(ulonglong)param_2);
+  memset(g_scriptableSv_partWorldState.groups[1].partData + partFirstIndex,0,
+         (ulonglong)serverControlledPartCount);
   return;
 }
 
@@ -1044,33 +1051,33 @@ void __cdecl ScriptableSv_ResetReservedParts(uint param_1,uchar param_2)
 
 void __cdecl
 ScriptableSv_LinkReservedScriptable_AssignNetworkData
-          (ScriptableDef *param_1,uint param_2,ScriptableReplicatedType param_3,ushort param_4,
-          ushort param_5,ushort param_6)
+          (ScriptableDef *scriptableDef,uint scriptableIndex,ScriptableReplicatedType replicatedType
+          ,ushort defIndex,ushort payload,ushort extraPayload)
 
 {
   bool bVar1;
   ScriptableReplicatedInstance *pSVar2;
-  uchar uVar3;
+  uchar partCount;
   uint local_res8 [2];
   
-  if (param_1 == (ScriptableDef *)0x0) {
+  if (scriptableDef == (ScriptableDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_server_link.cpp"
                        ,499,ASSERT_TYPE_ASSERT,"( scriptableDef )","%s");
   }
-  if (0xff < param_1->serverControlledPartCount) {
+  if (0xff < scriptableDef->serverControlledPartCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                        ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
   }
-  uVar3 = (uchar)param_1->serverControlledPartCount;
-  if (uVar3 != '\0') {
-    bVar1 = ScriptablePartAllocator::AllocateParts(&s_reservedPartAllocator,uVar3,local_res8);
+  partCount = (uchar)scriptableDef->serverControlledPartCount;
+  if (partCount != '\0') {
+    bVar1 = ScriptablePartAllocator::AllocateParts(&s_reservedPartAllocator,partCount,local_res8);
     if (!bVar1) {
       ScriptableSv_PrintReservedScriptables();
       Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x14408ffc0);
     }
-    pSVar2 = ScriptableSv_GetReplicatedInstanceRefLocal(param_2);
+    pSVar2 = ScriptableSv_GetReplicatedInstanceRefLocal(scriptableIndex);
     if (pSVar2->instanceIndex != 0xffffffff) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_server_link.cpp"
@@ -1078,10 +1085,10 @@ ScriptableSv_LinkReservedScriptable_AssignNetworkData
                          "( r_instance.instanceIndex ) == ( SCRIPTABLE_INVALID_INSTANCE_INDEX )",
                          "r_instance.instanceIndex == SCRIPTABLE_INVALID_INSTANCE_INDEX\n\t%i, %i");
     }
-    pSVar2->instanceIndex = param_2;
+    pSVar2->instanceIndex = scriptableIndex;
     pSVar2->partIndex = local_res8[0];
-    pSVar2->partCount = uVar3;
-    if (STANDALONE < param_3) {
+    pSVar2->partCount = partCount;
+    if (STANDALONE < replicatedType) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_server_link.cpp"
                          ,0x210,ASSERT_TYPE_ASSERT,
@@ -1090,23 +1097,23 @@ ScriptableSv_LinkReservedScriptable_AssignNetworkData
                          "replicatedType doesn\'t index static_cast<int>( ScriptableReplicatedType::COUNT )\n\t%i not in [0, %i)"
                         );
     }
-    pSVar2->replicatedType = param_3;
-    if (0x1ff < param_4) {
+    pSVar2->replicatedType = replicatedType;
+    if (0x1ff < defIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_server_link.cpp"
                          ,0x213,ASSERT_TYPE_ASSERT,
                          "(unsigned)( defIndex ) < (unsigned)( SCRIPTABLE_NCS_DEF_LIMIT )",
                          "defIndex doesn\'t index SCRIPTABLE_NCS_DEF_LIMIT\n\t%i not in [0, %i)");
     }
-    pSVar2->payload = param_5;
-    pSVar2->extraPayload = param_6;
-    pSVar2->defIndex = param_4;
+    pSVar2->payload = payload;
+    pSVar2->extraPayload = extraPayload;
+    pSVar2->defIndex = defIndex;
     (pSVar2->angles).m_pitch = 0;
     (pSVar2->angles).m_yaw = 0;
     (pSVar2->angles).m_roll = 0;
     pSVar2->parent = 0;
     (pSVar2->origin).field0_0x0.m_data = 0;
-    ScriptableSv_ResetReservedParts(local_res8[0],uVar3);
+    ScriptableSv_ResetReservedParts(local_res8[0],partCount);
   }
   return;
 }
@@ -1143,52 +1150,53 @@ ScriptableSv_LinkReservedScriptable_AssignNetworkData
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
 bool __cdecl
-ScriptableSv_LinkReservedScriptableEntity(gentity_s *param_1,ScriptableDef *param_2,uint param_3)
+ScriptableSv_LinkReservedScriptableEntity
+          (gentity_s *entity,ScriptableDef *scriptableDef,uint scriptableIndex)
 
 {
-  vec3_t *pvVar1;
-  vec3_t *pvVar2;
-  ushort uVar3;
-  dvar_t *pdVar4;
-  uint uVar5;
-  bool bVar6;
-  uint uVar7;
-  int iVar8;
-  DObj *pDVar9;
-  XCompositeModelDef *pXVar10;
+  vec3_t *origin;
+  vec3_t *angles;
+  ushort payload;
+  dvar_t *pdVar1;
+  uint uVar2;
+  bool bVar3;
+  uint uVar4;
+  int compositeModelIndex;
+  DObj *obj;
+  XCompositeModelDef *compositeModel;
   uint local_res18 [4];
   
-  local_res18[0] = param_3;
-  if (param_1 == (gentity_s *)0x0) {
+  local_res18[0] = scriptableIndex;
+  if (entity == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_server_link.cpp"
                        ,0x223,ASSERT_TYPE_ASSERT,"( entity )","%s");
   }
   ScriptableCommon_AssertCountsInitialized();
-  uVar5 = g_scriptableWorldCounts.runtimeInstanceCount;
-  uVar7 = ScriptableSv_GetScriptableIndexForEntity(param_1);
-  if (uVar7 < uVar5) {
+  uVar2 = g_scriptableWorldCounts.runtimeInstanceCount;
+  uVar4 = ScriptableSv_GetScriptableIndexForEntity(entity);
+  if (uVar4 < uVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_server_link.cpp"
                        ,0x224,ASSERT_TYPE_ASSERT,
                        "( !ScriptableSv_IsReservedScriptableEntity( entity ) )","%s");
   }
-  if (param_2 == (ScriptableDef *)0x0) {
+  if (scriptableDef == (ScriptableDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_load_query.h",
                        0x16b,ASSERT_TYPE_ASSERT,"(def)","%s");
   }
-  if ((~(byte)((uint)param_2->flags >> 0xd) & 1) != 0) {
-    bVar6 = BG_IsCharacterEntityIndex((int)(param_1->s).number);
-    pDVar9 = Com_GetServerDObjForEnt(param_1);
-    pvVar1 = &(param_1->r).currentOrigin;
-    pvVar2 = &(param_1->r).currentAngles;
-    iVar8 = G_XCompositeModel_GetIndex(param_1);
-    if (iVar8 == 0) {
-      bVar6 = ScriptableSv_LinkReservedScriptable_AssignInstance_Internal
-                        (param_2,pDVar9,(XCompositeModelDef *)0x0,bVar6,pvVar1,pvVar2,0,0,
+  if ((~(byte)((uint)scriptableDef->flags >> 0xd) & 1) != 0) {
+    bVar3 = BG_IsCharacterEntityIndex((int)(entity->s).number);
+    obj = Com_GetServerDObjForEnt(entity);
+    origin = &(entity->r).currentOrigin;
+    angles = &(entity->r).currentAngles;
+    compositeModelIndex = G_XCompositeModel_GetIndex(entity);
+    if (compositeModelIndex == 0) {
+      bVar3 = ScriptableSv_LinkReservedScriptable_AssignInstance_Internal
+                        (scriptableDef,obj,(XCompositeModelDef *)0x0,bVar3,origin,angles,0,0,
                          local_res18);
-      if (!bVar6) {
+      if (!bVar3) {
         Com_PrintError(0xf,
                        "ScriptableSv_LinkReservedScriptable: Error assigning scriptable to entity %i\n"
                       );
@@ -1196,31 +1204,31 @@ ScriptableSv_LinkReservedScriptableEntity(gentity_s *param_1,ScriptableDef *para
       }
     }
     else {
-      pXVar10 = G_Utils_GetCompositeModel(iVar8);
-      bVar6 = ScriptableSv_LinkReservedScriptable_AssignInstance_Internal
-                        (param_2,pDVar9,pXVar10,false,pvVar1,pvVar2,0,0,local_res18);
-      if (!bVar6) {
+      compositeModel = G_Utils_GetCompositeModel(compositeModelIndex);
+      bVar3 = ScriptableSv_LinkReservedScriptable_AssignInstance_Internal
+                        (scriptableDef,obj,compositeModel,false,origin,angles,0,0,local_res18);
+      if (!bVar3) {
         Com_PrintError(0xf,
                        "ScriptableSv_LinkReservedScriptable: Error assigning composite model scriptable to entity %i\n"
                       );
         return false;
       }
     }
-    uVar5 = local_res18[0];
-    uVar3 = (param_1->s).number;
-    if (-1 < (short)uVar3) {
-      ScriptableSv_LinkReservedScriptable_AssignNetworkData(param_2,local_res18[0],ENTITY,0,uVar3,0)
-      ;
-      ScriptableSv_SetOriginAndAngles(uVar5,pvVar1,pvVar2);
-      ScriptableSv_SetScriptableIndexForEntity(uVar5,param_1);
-      ScriptableSv_AddToUpdateLists(uVar5,param_2);
-      if (param_2->networkLODRangeOverride != false) {
-        ScriptableSv_RegisterNetworkLODRangeOverrideEntity(param_1);
+    uVar2 = local_res18[0];
+    payload = (entity->s).number;
+    if (-1 < (short)payload) {
+      ScriptableSv_LinkReservedScriptable_AssignNetworkData
+                (scriptableDef,local_res18[0],ENTITY,0,payload,0);
+      ScriptableSv_SetOriginAndAngles(uVar2,origin,angles);
+      ScriptableSv_SetScriptableIndexForEntity(uVar2,entity);
+      ScriptableSv_AddToUpdateLists(uVar2,scriptableDef);
+      if (scriptableDef->networkLODRangeOverride != false) {
+        ScriptableSv_RegisterNetworkLODRangeOverrideEntity(entity);
       }
-      pdVar4 = DVARBOOL_scriptable_debugLinking;
+      pdVar1 = DVARBOOL_scriptable_debugLinking;
       if (DVARBOOL_scriptable_debugLinking != (dvar_t *)0x0) {
         Dvar_CheckFrontendServerThread(DVARBOOL_scriptable_debugLinking);
-        if ((pdVar4->current).enabled != false) {
+        if ((pdVar1->current).enabled != false) {
           Com_Printf(0x1d,"Server Scriptable Link Entity: index:%u ent:%i def:%s\n");
         }
         return true;
@@ -1260,32 +1268,32 @@ ScriptableSv_LinkReservedScriptableEntity(gentity_s *param_1,ScriptableDef *para
 
 bool __cdecl
 ScriptableSv_LinkReservedScriptableStandalone
-          (ScriptableDef *param_1,vec3_t *param_2,vec3_t *param_3,ushort param_4,ushort param_5,
-          ushort param_6,uint param_7,uint *param_8)
+          (ScriptableDef *scriptableDef,vec3_t *origin,vec3_t *angles,ushort payload,
+          ushort extraPayload,ushort defIndex,uint inScriptableIndex,uint *outScriptableIndex)
 
 {
   dvar_t *pdVar1;
   bool bVar2;
   
-  if (param_1 == (ScriptableDef *)0x0) {
+  if (scriptableDef == (ScriptableDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_server_link.cpp"
                        ,0x26b,ASSERT_TYPE_ASSERT,"( scriptableDef )","%s");
   }
-  if ((param_1->flags & 0x2000U) == 0) {
+  if ((scriptableDef->flags & 0x2000U) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_server_link.cpp"
                        ,0x26c,ASSERT_TYPE_ASSERT,"( scriptableDef->flags & (1 << 13) )","%s");
   }
-  *param_8 = param_7;
+  *outScriptableIndex = inScriptableIndex;
   bVar2 = ScriptableSv_LinkReservedScriptable_AssignInstance_Internal
-                    (param_1,(DObj *)0x0,(XCompositeModelDef *)0x0,false,param_2,param_3,param_4,
-                     param_5,param_8);
+                    (scriptableDef,(DObj *)0x0,(XCompositeModelDef *)0x0,false,origin,angles,payload
+                     ,extraPayload,outScriptableIndex);
   if (bVar2) {
     ScriptableSv_LinkReservedScriptable_AssignNetworkData
-              (param_1,*param_8,STANDALONE,param_6,param_4,param_5);
-    ScriptableSv_SetOriginAndAngles(*param_8,param_2,param_3);
-    ScriptableSv_AddToUpdateLists(*param_8,param_1);
+              (scriptableDef,*outScriptableIndex,STANDALONE,defIndex,payload,extraPayload);
+    ScriptableSv_SetOriginAndAngles(*outScriptableIndex,origin,angles);
+    ScriptableSv_AddToUpdateLists(*outScriptableIndex,scriptableDef);
     pdVar1 = DVARBOOL_scriptable_debugLinking;
     if (DVARBOOL_scriptable_debugLinking == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1301,7 +1309,7 @@ ScriptableSv_LinkReservedScriptableStandalone
   else {
     Com_PrintError(0xf,"ScriptableSv_LinkReservedScriptable: Error assigning standalone def %s\n");
     bVar2 = false;
-    *param_8 = 0xffffffff;
+    *outScriptableIndex = 0xffffffff;
   }
   return bVar2;
 }
@@ -1326,7 +1334,7 @@ ScriptableSv_LinkReservedScriptableStandalone
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl ScriptableSv_UnlinkInstance(uint param_1,bool param_2)
+void __cdecl ScriptableSv_UnlinkInstance(uint scriptableIndex,bool isCharacterEntity)
 
 {
   ScriptablePartRuntime *pSVar1;
@@ -1336,12 +1344,12 @@ void __cdecl ScriptableSv_UnlinkInstance(uint param_1,bool param_2)
   ScriptableInstanceContext *pSVar5;
   scrContext_t *psVar6;
   char *pcVar7;
-  ScriptableReplicatedInstance *pSVar8;
-  int iVar9;
-  uint uVar10;
+  ScriptableReplicatedInstance *instance;
+  int iVar8;
+  uint uVar9;
   
   ScriptableCommon_AssertCountsInitialized();
-  if (g_scriptableWorldCounts.runtimeInstanceCount <= param_1) {
+  if (g_scriptableWorldCounts.runtimeInstanceCount <= scriptableIndex) {
     ScriptableCommon_AssertCountsInitialized();
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_server_link.cpp"
@@ -1351,21 +1359,21 @@ void __cdecl ScriptableSv_UnlinkInstance(uint param_1,bool param_2)
                        "scriptableIndex doesn\'t index ScriptableCommon_GetReservedInstanceCount()\n\t%i not in [0, %i)"
                       );
   }
-  pSVar5 = ScriptableSv_GetInstanceCommonContext(param_1);
+  pSVar5 = ScriptableSv_GetInstanceCommonContext(scriptableIndex);
   lVar3 = *(longlong *)pSVar5;
   if (lVar3 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_server_link.cpp"
                        ,0x29a,ASSERT_TYPE_ASSERT,"( scriptableDef )","%s");
   }
-  if (g_scriptableSv_updatingIndex == param_1) {
+  if (g_scriptableSv_updatingIndex == scriptableIndex) {
     psVar6 = ScriptContext_Server();
     pcVar7 = va(
                "ScriptableSv_UnlinkReservedScriptable: Trying to unlink a scriptable %s that we are updating.  If the callstack shows the script VM and the scriptable update call, you should add a waitframe or similar."
                );
     Scr_Error(COM_ERR_1884,psVar6,pcVar7);
   }
-  if (g_damageProcessingScriptable == param_1) {
+  if (g_damageProcessingScriptable == scriptableIndex) {
     psVar6 = ScriptContext_Server();
     pcVar7 = va(
                "ScriptableSv_UnlinkReservedScriptable: Trying to unlink a scriptable %s that we are damaging.  If the callstack shows the script VM and the scriptable update call, you should add a waitframe or similar.  If not, this is probably a code bug."
@@ -1383,28 +1391,29 @@ void __cdecl ScriptableSv_UnlinkInstance(uint param_1,bool param_2)
     Com_Printf(0x1d,"Server Scriptable UnLink Index %i Def %s\n");
   }
   if (((pSVar5->field_0x3c & 0x20) != 0) &&
-     (ScriptableSv_StandaloneClearParentEntity(param_1), (pSVar5->field_0x3c & 0x20) != 0)) {
+     (ScriptableSv_StandaloneClearParentEntity(scriptableIndex), (pSVar5->field_0x3c & 0x20) != 0))
+  {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_server_link.cpp"
                        ,0x2b2,ASSERT_TYPE_ASSERT,"( ( !r_context.hasParentEntity ) )",
                        "%s\n\t( scriptableIndex ) = %i");
   }
-  ScriptableSv_ShutdownInstance(param_1);
-  uVar10 = 0;
+  ScriptableSv_ShutdownInstance(scriptableIndex);
+  uVar9 = 0;
   if (*(uchar **)&pSVar5->field_0x48 != (uchar *)0x0) {
     Scriptable_Bg_ReleaseEventStreamBuffer
-              (param_2,true,LOCAL_CLIENT_0,*(uchar **)&pSVar5->field_0x48);
+              (isCharacterEntity,true,LOCAL_CLIENT_0,*(uchar **)&pSVar5->field_0x48);
     *(undefined2 *)&pSVar5->field_0x3e = 0;
     *(undefined8 *)&pSVar5->field_0x48 = 0;
   }
-  iVar9 = *(int *)(lVar3 + 0x2c);
-  pSVar8 = ScriptableSv_GetReplicatedInstanceRefLocal(param_1);
-  if (iVar9 == 0) {
-    if (pSVar8->instanceIndex == 0xffffffff) goto LAB_1415091c6;
-    iVar9 = 0x2d5;
+  iVar8 = *(int *)(lVar3 + 0x2c);
+  instance = ScriptableSv_GetReplicatedInstanceRefLocal(scriptableIndex);
+  if (iVar8 == 0) {
+    if (instance->instanceIndex == 0xffffffff) goto LAB_1415091c6;
+    iVar8 = 0x2d5;
   }
   else {
-    if (pSVar8->instanceIndex == 0xffffffff) {
+    if (instance->instanceIndex == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_server_link.cpp"
                          ,0x2c3,ASSERT_TYPE_ASSERT,
@@ -1413,7 +1422,7 @@ void __cdecl ScriptableSv_UnlinkInstance(uint param_1,bool param_2)
                          "r_freedInstance.instanceIndex != SCRIPTABLE_INVALID_INSTANCE_INDEX\n\t%i, %i"
                         );
     }
-    if ((uint)pSVar8->partCount != *(uint *)(lVar3 + 0x2c)) {
+    if ((uint)instance->partCount != *(uint *)(lVar3 + 0x2c)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_server_link.cpp"
                          ,0x2c4,ASSERT_TYPE_ASSERT,
@@ -1422,12 +1431,13 @@ void __cdecl ScriptableSv_UnlinkInstance(uint param_1,bool param_2)
                          "r_freedInstance.partCount == scriptableDef->serverControlledPartCount\n\t%i, %i"
                         );
     }
-    ScriptableSv_InvalidateStatesEventTracking(RESERVED,pSVar8->partIndex,(uint)pSVar8->partCount);
-    ScriptableSv_ResetReservedParts(pSVar8->partIndex,pSVar8->partCount);
-    ScriptablePartAllocator::FreeParts(&s_reservedPartAllocator,pSVar8->partIndex,pSVar8->partCount)
-    ;
-    ScriptableCommon_ClearReplicatedInstance(pSVar8);
-    if (pSVar8->instanceIndex == 0xffffffff) {
+    ScriptableSv_InvalidateStatesEventTracking
+              (RESERVED,instance->partIndex,(uint)instance->partCount);
+    ScriptableSv_ResetReservedParts(instance->partIndex,instance->partCount);
+    ScriptablePartAllocator::FreeParts
+              (&s_reservedPartAllocator,instance->partIndex,instance->partCount);
+    ScriptableCommon_ClearReplicatedInstance(instance);
+    if (instance->instanceIndex == 0xffffffff) {
 LAB_1415091c6:
       if (*(int *)(lVar3 + 0x28) != 0) {
         do {
@@ -1441,15 +1451,15 @@ LAB_1415091c6:
                                "newPartIndex doesn\'t index g_scriptableSVReservedPartRuntimeCount\n\t%i not in [0, %i)"
                               );
           }
-          uVar10 = uVar10 + 1;
+          uVar9 = uVar9 + 1;
           pSVar1 = g_scriptableSVReservedPartRuntimes + uVar2;
           *(uint *)&pSVar5->field_0x44 = g_scriptableSVReservedPartRuntimes[uVar2].nextRuntime;
           pSVar1->stateId = 0;
           pSVar1->nextRuntime = g_scriptableSVReservedPartRuntimeFreeHead;
           g_scriptableSVReservedPartRuntimeFreeHead = uVar2;
-        } while (uVar10 < *(uint *)(lVar3 + 0x28));
+        } while (uVar9 < *(uint *)(lVar3 + 0x28));
       }
-      ScriptableSv_ClearLink(param_1);
+      ScriptableSv_ClearLink(scriptableIndex);
       Scriptable_Analytics_AddRuntimeMemoryCount
                 (Scriptable_Analytics_Zone_SC_Reserved_C,-(uint)*(ushort *)(lVar3 + 0x3a));
       Scriptable_Analytics_AddPartCount
@@ -1460,15 +1470,15 @@ LAB_1415091c6:
       Scriptable_Analytics_AddPartCount
                 (Scriptable_Analytics_Zone_SC_Reserved_S,-*(int *)(lVar3 + 0x2c));
       Scriptable_Analytics_AddScriptableCount(Scriptable_Analytics_Zone_SC_Reserved_S,-1);
-      ScriptableSv_ReleaseReservedScriptable(param_1);
+      ScriptableSv_ReleaseReservedScriptable(scriptableIndex);
       *(undefined8 *)pSVar5 = 0;
       return;
     }
-    iVar9 = 0x2cf;
+    iVar8 = 0x2cf;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_server_link.cpp",
-                     iVar9,ASSERT_TYPE_ASSERT,
+                     iVar8,ASSERT_TYPE_ASSERT,
                      "( r_freedInstance.instanceIndex ) == ( SCRIPTABLE_INVALID_INSTANCE_INDEX )",
                      "r_freedInstance.instanceIndex == SCRIPTABLE_INVALID_INSTANCE_INDEX\n\t%i, %i")
   ;
@@ -1495,14 +1505,14 @@ LAB_1415091c6:
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl ScriptableSv_UnlinkReservedScriptableEntity(gentity_s *param_1)
+void __cdecl ScriptableSv_UnlinkReservedScriptableEntity(gentity_s *entity)
 
 {
   dvar_t *pdVar1;
-  bool bVar2;
-  uint uVar3;
+  bool isCharacterEntity;
+  uint scriptableIndex;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (entity == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_server_link.cpp"
                        ,0x302,ASSERT_TYPE_ASSERT,"( entity )","%s");
@@ -1512,10 +1522,10 @@ void __cdecl ScriptableSv_UnlinkReservedScriptableEntity(gentity_s *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_server_link.cpp"
                        ,0x305,ASSERT_TYPE_ASSERT,"( s_svScriptablesLinkingEnabled )","%s");
   }
-  uVar3 = ScriptableSv_GetScriptableIndexForEntity(param_1);
+  scriptableIndex = ScriptableSv_GetScriptableIndexForEntity(entity);
   ScriptableCommon_AssertCountsInitialized();
   pdVar1 = DVARBOOL_scriptable_debugLinking;
-  if (g_scriptableWorldCounts.runtimeInstanceCount <= uVar3) {
+  if (g_scriptableWorldCounts.runtimeInstanceCount <= scriptableIndex) {
     Com_PrintError(0xf,
                    "Trying to unlink a reserved scriptable that has not been allocated (entity num %i, scriptableIndex %i)\n"
                   );
@@ -1530,11 +1540,11 @@ void __cdecl ScriptableSv_UnlinkReservedScriptableEntity(gentity_s *param_1)
   if ((pdVar1->current).enabled != false) {
     Com_Printf(0x1d,"Server Scriptable UnLink ent %i\n");
   }
-  bVar2 = BG_IsCharacterEntityIndex((int)(param_1->s).number);
-  ScriptableSv_UnregisterNetworkLODRangeOverrideEntity(param_1);
-  ScriptableSv_RemoveFromAllUpdateLists(uVar3);
-  ScriptableSv_ClearScriptableIndexForEntity(uVar3,param_1);
-  ScriptableSv_UnlinkInstance(uVar3,bVar2);
+  isCharacterEntity = BG_IsCharacterEntityIndex((int)(entity->s).number);
+  ScriptableSv_UnregisterNetworkLODRangeOverrideEntity(entity);
+  ScriptableSv_RemoveFromAllUpdateLists(scriptableIndex);
+  ScriptableSv_ClearScriptableIndexForEntity(scriptableIndex,entity);
+  ScriptableSv_UnlinkInstance(scriptableIndex,isCharacterEntity);
   return;
 }
 
@@ -1542,13 +1552,13 @@ void __cdecl ScriptableSv_UnlinkReservedScriptableEntity(gentity_s *param_1)
 // 1415095B0  ScriptableSv_UnlinkReservedScriptableStandalone  (scriptable/scriptable_server_link.cpp:804)
 // global g_scriptableWorldCounts 14d2d7818 HighGlobal uint (4)
 
-void __cdecl ScriptableSv_UnlinkReservedScriptableStandalone(uint param_1)
+void __cdecl ScriptableSv_UnlinkReservedScriptableStandalone(uint scriptableIndex)
 
 {
   bool bVar1;
   
   ScriptableCommon_AssertCountsInitialized();
-  if (g_scriptableWorldCounts.runtimeInstanceCount <= param_1) {
+  if (g_scriptableWorldCounts.runtimeInstanceCount <= scriptableIndex) {
     ScriptableCommon_AssertCountsInitialized();
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_server_link.cpp"
@@ -1558,7 +1568,7 @@ void __cdecl ScriptableSv_UnlinkReservedScriptableStandalone(uint param_1)
                        "scriptableIndex doesn\'t index ScriptableCommon_GetReservedInstanceCount()\n\t%i not in [0, %i)"
                       );
   }
-  bVar1 = ScriptableSv_GetInstanceHasEntity(param_1);
+  bVar1 = ScriptableSv_GetInstanceHasEntity(scriptableIndex);
   if (bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_server_link.cpp"
@@ -1567,9 +1577,9 @@ void __cdecl ScriptableSv_UnlinkReservedScriptableStandalone(uint param_1)
                        "Should not call ScriptableSv_UnlinkReservedScriptableStandalone for entity bindings, use ScriptableSv_UnlinkReservedScriptable (%i)"
                       );
   }
-  ScriptableSv_RemoveFromAllUpdateLists(param_1);
-  ScriptableSv_RemoveStandaloneInstance(param_1);
-  ScriptableSv_UnlinkInstance(param_1,false);
+  ScriptableSv_RemoveFromAllUpdateLists(scriptableIndex);
+  ScriptableSv_RemoveStandaloneInstance(scriptableIndex);
+  ScriptableSv_UnlinkInstance(scriptableIndex,false);
   return;
 }
 
@@ -1577,10 +1587,10 @@ void __cdecl ScriptableSv_UnlinkReservedScriptableStandalone(uint param_1)
 // 1415072B0  ScriptableSv_DisableLinking  (scriptable/scriptable_server_link.cpp:818)
 // global s_svScriptablesLinkingEnabled 14d92f5b8 HighGlobal bool (1)
 
-void __cdecl ScriptableSv_DisableLinking(bool param_1)
+void __cdecl ScriptableSv_DisableLinking(bool disable)
 
 {
-  s_svScriptablesLinkingEnabled = !param_1;
+  s_svScriptablesLinkingEnabled = !disable;
   return;
 }
 
@@ -1627,72 +1637,72 @@ bool __cdecl ScriptableSv_IsLinkingEnabled(void)
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
 void __cdecl
-ScriptableSv_UpdateReservedScriptableEntityBinding(gentity_s *param_1,ScriptableDef *param_2)
+ScriptableSv_UpdateReservedScriptableEntityBinding(gentity_s *entity,ScriptableDef *scriptableDef)
 
 {
   char *pcVar1;
   char cVar2;
   dvar_t *pdVar3;
-  bool bVar4;
-  uint uVar5;
-  uint uVar6;
-  ScriptableInstanceContext *pSVar7;
-  char *pcVar8;
-  longlong lVar9;
-  longlong lVar10;
+  bool isCharacterEntity;
+  uint scriptableIndex;
+  uint scriptableIndex_00;
+  ScriptableInstanceContext *pSVar4;
+  char *pcVar5;
+  longlong lVar6;
+  longlong lVar7;
   
   if (!s_svScriptablesLinkingEnabled) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_server_link.cpp"
                        ,0x340,ASSERT_TYPE_ASSERT,"( s_svScriptablesLinkingEnabled )","%s");
   }
-  uVar5 = ScriptableSv_GetScriptableIndexForEntity(param_1);
-  if (uVar5 != 0xffffffff) {
+  scriptableIndex = ScriptableSv_GetScriptableIndexForEntity(entity);
+  if (scriptableIndex != 0xffffffff) {
     ScriptableCommon_AssertCountsInitialized();
-    if (g_scriptableWorldCounts.runtimeInstanceCount <= uVar5) {
+    if (g_scriptableWorldCounts.runtimeInstanceCount <= scriptableIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_server_link.cpp"
                          ,0x348,ASSERT_TYPE_ASSERT,
                          "( scriptableIndex < ScriptableCommon_GetReservedInstanceCount() )",
                          "Trying to bind a reserved def to a non-reserved entity %i");
     }
-    if (param_2 != (ScriptableDef *)0x0) {
-      pSVar7 = ScriptableSv_GetInstanceCommonContext(uVar5);
-      if (*(longlong **)pSVar7 == (longlong *)0x0) {
+    if (scriptableDef != (ScriptableDef *)0x0) {
+      pSVar4 = ScriptableSv_GetInstanceCommonContext(scriptableIndex);
+      if (*(longlong **)pSVar4 == (longlong *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_server_link.cpp"
                            ,0x34e,ASSERT_TYPE_ASSERT,"( existingDef != nullptr )",
                            "The server should not have reserved links that don\'t have a def set");
       }
-      lVar10 = **(longlong **)pSVar7;
-      pcVar8 = param_2->name;
-      if (lVar10 == 0) {
+      lVar7 = **(longlong **)pSVar4;
+      pcVar5 = scriptableDef->name;
+      if (lVar7 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
                            ASSERT_TYPE_SANITY,"( s0 )","%s");
       }
-      if (pcVar8 == (char *)0x0) {
+      if (pcVar5 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb6,
                            ASSERT_TYPE_SANITY,"( s1 )","%s");
       }
-      lVar10 = lVar10 - (longlong)pcVar8;
-      lVar9 = 0x7fffffff;
+      lVar7 = lVar7 - (longlong)pcVar5;
+      lVar6 = 0x7fffffff;
       while( true ) {
-        pcVar1 = pcVar8 + lVar10;
-        cVar2 = *pcVar8;
-        pcVar8 = pcVar8 + 1;
-        if (lVar9 == 0) {
+        pcVar1 = pcVar5 + lVar7;
+        cVar2 = *pcVar5;
+        pcVar5 = pcVar5 + 1;
+        if (lVar6 == 0) {
           return;
         }
         if (*pcVar1 != cVar2) break;
-        lVar9 = lVar9 + -1;
+        lVar6 = lVar6 + -1;
         if (*pcVar1 == '\0') {
           return;
         }
       }
     }
-    if (param_1 == (gentity_s *)0x0) {
+    if (entity == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_server_link.cpp"
                          ,0x302,ASSERT_TYPE_ASSERT,"( entity )","%s");
@@ -1702,10 +1712,10 @@ ScriptableSv_UpdateReservedScriptableEntityBinding(gentity_s *param_1,Scriptable
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_server_link.cpp"
                          ,0x305,ASSERT_TYPE_ASSERT,"( s_svScriptablesLinkingEnabled )","%s");
     }
-    uVar6 = ScriptableSv_GetScriptableIndexForEntity(param_1);
+    scriptableIndex_00 = ScriptableSv_GetScriptableIndexForEntity(entity);
     ScriptableCommon_AssertCountsInitialized();
     pdVar3 = DVARBOOL_scriptable_debugLinking;
-    if (uVar6 < g_scriptableWorldCounts.runtimeInstanceCount) {
+    if (scriptableIndex_00 < g_scriptableWorldCounts.runtimeInstanceCount) {
       if (DVARBOOL_scriptable_debugLinking == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -1716,11 +1726,11 @@ ScriptableSv_UpdateReservedScriptableEntityBinding(gentity_s *param_1,Scriptable
       if ((pdVar3->current).enabled != false) {
         Com_Printf(0x1d,"Server Scriptable UnLink ent %i\n");
       }
-      bVar4 = BG_IsCharacterEntityIndex((int)(param_1->s).number);
-      ScriptableSv_UnregisterNetworkLODRangeOverrideEntity(param_1);
-      ScriptableSv_RemoveFromAllUpdateLists(uVar6);
-      ScriptableSv_ClearScriptableIndexForEntity(uVar6,param_1);
-      ScriptableSv_UnlinkInstance(uVar6,bVar4);
+      isCharacterEntity = BG_IsCharacterEntityIndex((int)(entity->s).number);
+      ScriptableSv_UnregisterNetworkLODRangeOverrideEntity(entity);
+      ScriptableSv_RemoveFromAllUpdateLists(scriptableIndex_00);
+      ScriptableSv_ClearScriptableIndexForEntity(scriptableIndex_00,entity);
+      ScriptableSv_UnlinkInstance(scriptableIndex_00,isCharacterEntity);
     }
     else {
       Com_PrintError(0xf,
@@ -1728,8 +1738,8 @@ ScriptableSv_UpdateReservedScriptableEntityBinding(gentity_s *param_1,Scriptable
                     );
     }
   }
-  if (param_2 != (ScriptableDef *)0x0) {
-    ScriptableSv_LinkReservedScriptableEntity(param_1,param_2,uVar5);
+  if (scriptableDef != (ScriptableDef *)0x0) {
+    ScriptableSv_LinkReservedScriptableEntity(entity,scriptableDef,scriptableIndex);
   }
   return;
 }

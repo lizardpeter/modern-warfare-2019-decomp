@@ -38,9 +38,9 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 void __cdecl
 Common_Asm::Register
-          (fixed_map<scr_string_t,ASM_*,32,ntl::less<scr_string_t,scr_string_t>_> *param_1,
-          fixed_map<scr_string_t,bool,32,ntl::less<scr_string_t,scr_string_t>_> *param_2,
-          ASM *param_3,bool param_4)
+          (fixed_map<scr_string_t,ASM_*,32,ntl::less<scr_string_t,scr_string_t>_> *asmMap,
+          fixed_map<scr_string_t,bool,32,ntl::less<scr_string_t,scr_string_t>_> *looseFileMap,
+          ASM *pASM,bool bLooseFile)
 
 {
   ASM_State *pAVar1;
@@ -57,22 +57,23 @@ Common_Asm::Register
   scr_string_t local_48 [2];
   ASM *local_40;
   
-  if (param_1 == (fixed_map<scr_string_t,ASM_*,32,ntl::less<scr_string_t,scr_string_t>_> *)0x0) {
+  if (asmMap == (fixed_map<scr_string_t,ASM_*,32,ntl::less<scr_string_t,scr_string_t>_> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\common_asm.cpp",0x25,
                        ASSERT_TYPE_ASSERT,"(asmMap)","%s");
   }
-  if (param_2 == (fixed_map<scr_string_t,bool,32,ntl::less<scr_string_t,scr_string_t>_> *)0x0) {
+  if (looseFileMap == (fixed_map<scr_string_t,bool,32,ntl::less<scr_string_t,scr_string_t>_> *)0x0)
+  {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\common_asm.cpp",0x27,
                        ASSERT_TYPE_ASSERT,"(looseFileMap)","%s");
   }
-  pAVar1 = (ASM_State *)&param_1->field_0x608;
+  pAVar1 = (ASM_State *)&asmMap->field_0x608;
   puVar5 = (undefined1 *)pAVar1;
-  if (*(undefined1 **)&param_1->field_0x610 != (undefined1 *)0x0) {
-    puVar3 = *(undefined1 **)&param_1->field_0x610;
+  if (*(undefined1 **)&asmMap->field_0x610 != (undefined1 *)0x0) {
+    puVar3 = *(undefined1 **)&asmMap->field_0x610;
     do {
-      if (*(int *)(puVar3 + 0x20) < (int)param_3->m_Name) {
+      if (*(int *)(puVar3 + 0x20) < (int)pASM->m_Name) {
         puVar4 = *(undefined1 **)(puVar3 + 0x18);
       }
       else {
@@ -82,13 +83,13 @@ Common_Asm::Register
       puVar3 = puVar4;
     } while (puVar4 != (undefined1 *)0x0);
   }
-  if ((((ASM_State *)puVar5 != pAVar1) && (*(int *)(puVar5 + 0x20) <= (int)param_3->m_Name)) &&
-     (*(ASM **)(puVar5 + 0x28) != param_3)) {
-    Release(param_1,param_2,*(ASM **)(puVar5 + 0x28),false);
+  if ((((ASM_State *)puVar5 != pAVar1) && (*(int *)(puVar5 + 0x20) <= (int)pASM->m_Name)) &&
+     (*(ASM **)(puVar5 + 0x28) != pASM)) {
+    Release(asmMap,looseFileMap,*(ASM **)(puVar5 + 0x28),false);
   }
   bVar10 = true;
-  local_48[0] = param_3->m_Name;
-  pAVar7 = *(ASM_State **)&param_1->field_0x610;
+  local_48[0] = pASM->m_Name;
+  pAVar7 = *(ASM_State **)&asmMap->field_0x610;
   while (pAVar7 != (ASM_State *)0x0) {
     bVar10 = (int)local_48[0] < pAVar7->m_LogicGroupID;
     pAVar1 = pAVar7;
@@ -100,9 +101,9 @@ Common_Asm::Register
     }
   }
   pAVar7 = pAVar1;
-  local_40 = param_3;
+  local_40 = pASM;
   if (bVar10) {
-    if (pAVar1 != (ASM_State *)*(pair<scr_string_t,ASM_*> **)&param_1->field_0x618) {
+    if (pAVar1 != (ASM_State *)*(pair<scr_string_t,ASM_*> **)&asmMap->field_0x618) {
       if (pAVar1 == (ASM_State *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h",0x6c,
@@ -139,7 +140,7 @@ Common_Asm::Register
 LAB_140290970:
     ntl::
     red_black_tree<enum_scr_string_t,ntl::pair<enum_scr_string_t,ASM_*>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<enum_scr_string_t,ASM_*>_>,32,8>,ntl::return_pair_first<enum_scr_string_t,ASM_*>,ntl::less<enum_scr_string_t,enum_scr_string_t>_>
-    ::insert_node(param_1,(red_black_tree_node_base *)local_res8,(pair<scr_string_t,ASM_*> *)pAVar1,
+    ::insert_node(asmMap,(red_black_tree_node_base *)local_res8,(pair<scr_string_t,ASM_*> *)pAVar1,
                   SUB81(local_48,0),bVar10);
   }
   else {
@@ -154,12 +155,12 @@ LAB_14029092d:
       goto LAB_140290970;
     }
   }
-  pVar9.first = *(scr_string_t *)&param_2->field_0x510;
-  pVar9.second = (bool)param_2->field_0x514;
-  pVar9._5_3_ = *(undefined3 *)&param_2->field_0x515;
-  local_res8[0] = param_3->m_Name;
+  pVar9.first = *(scr_string_t *)&looseFileMap->field_0x510;
+  pVar9.second = (bool)looseFileMap->field_0x514;
+  pVar9._5_3_ = *(undefined3 *)&looseFileMap->field_0x515;
+  local_res8[0] = pASM->m_Name;
   bVar10 = true;
-  pVar2 = (pair<scr_string_t,bool>)&param_2->field_0x508;
+  pVar2 = (pair<scr_string_t,bool>)&looseFileMap->field_0x508;
   while (pVar9 != (pair<scr_string_t,bool>)0x0) {
     bVar10 = (int)local_res8[0] < *(int *)((longlong)pVar9 + 0x20);
     pVar2 = pVar9;
@@ -171,9 +172,9 @@ LAB_14029092d:
     }
   }
   pVar9 = pVar2;
-  local_res8[1]._0_1_ = param_4;
+  local_res8[1]._0_1_ = bLooseFile;
   if (bVar10) {
-    if (pVar2 == (pair<scr_string_t,bool>)*(pair<scr_string_t,bool> **)&param_2->field_0x518) {
+    if (pVar2 == (pair<scr_string_t,bool>)*(pair<scr_string_t,bool> **)&looseFileMap->field_0x518) {
       bVar10 = true;
       goto LAB_140290ab0;
     }
@@ -222,7 +223,7 @@ LAB_14029092d:
 LAB_140290ab0:
   ntl::
   red_black_tree<enum_scr_string_t,ntl::pair<enum_scr_string_t,bool>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<enum_scr_string_t,bool>_>,32,8>,ntl::return_pair_first<enum_scr_string_t,bool>,ntl::less<enum_scr_string_t,enum_scr_string_t>_>
-  ::insert_node(param_2,(red_black_tree_node_base *)(local_res8 + 2),
+  ::insert_node(looseFileMap,(red_black_tree_node_base *)(local_res8 + 2),
                 (pair<scr_string_t,bool> *)pVar2,SUB81(local_res8,0),bVar10);
   return;
 }
@@ -230,20 +231,20 @@ LAB_140290ab0:
 
 // 14028E000  DerefFunctionParams  (bgame/asm/common_asm.cpp:57)
 
-void __cdecl Common_Asm::DerefFunctionParams(ASM_Function_Param *param_1,int param_2)
+void __cdecl Common_Asm::DerefFunctionParams(ASM_Function_Param *pParams,int numParams)
 
 {
   ASM_Function_Param_Type *pAVar1;
   ulonglong uVar2;
   
-  if (0 < param_2) {
-    pAVar1 = &param_1->m_Type;
-    uVar2 = (ulonglong)(uint)param_2;
+  if (0 < numParams) {
+    pAVar1 = &pParams->m_Type;
+    uVar2 = (ulonglong)(uint)numParams;
     do {
       if (*pAVar1 == ParamType_String) {
-        Scr_SetString((scr_string_t *)param_1,0);
+        Scr_SetString((scr_string_t *)pParams,0);
       }
-      param_1 = param_1 + 1;
+      pParams = pParams + 1;
       pAVar1 = pAVar1 + 2;
       uVar2 = uVar2 - 1;
     } while (uVar2 != 0);
@@ -254,7 +255,7 @@ void __cdecl Common_Asm::DerefFunctionParams(ASM_Function_Param *param_1,int par
 
 // 14028DAD0  Deref  (bgame/asm/common_asm.cpp:66)
 
-void __cdecl Common_Asm::Deref(ASM *param_1)
+void __cdecl Common_Asm::Deref(ASM *pASM)
 
 {
   ASM_LogicGroup *pAVar1;
@@ -269,13 +270,13 @@ void __cdecl Common_Asm::Deref(ASM *param_1)
   int local_res8;
   longlong local_res10;
   
-  Scr_SetString(&param_1->m_Name,0);
+  Scr_SetString(&pASM->m_Name,0);
   local_res8 = 0;
-  if (0 < param_1->m_NumStates) {
+  if (0 < pASM->m_NumStates) {
     local_res10 = 0;
     do {
-      puVar9 = (param_1->m_States->m_PlayAnim).padding + local_res10 + -0x4e;
-      if (param_1->m_Mode == ASM_MODE_AI) {
+      puVar9 = (pASM->m_States->m_PlayAnim).padding + local_res10 + -0x4e;
+      if (pASM->m_Mode == ASM_MODE_AI) {
         Scr_SetString((scr_string_t *)(*(longlong *)(puVar9 + 0xf0) + 0x10),0);
         Scr_SetString((scr_string_t *)(*(longlong *)(puVar9 + 0xf0) + 0x14),0);
         Scr_SetString((scr_string_t *)(*(longlong *)(puVar9 + 0xf0) + 0x18),0);
@@ -389,7 +390,7 @@ void __cdecl Common_Asm::Deref(ASM *param_1)
           lVar5 = lVar5 + -1;
         } while (lVar5 != 0);
       }
-      AVar2 = param_1->m_Mode;
+      AVar2 = pASM->m_Mode;
       if (AVar2 == ASM_MODE_AI) {
         iVar3 = 0;
         lVar5 = (longlong)*(int *)(*(longlong *)(puVar9 + 0xf0) + 4);
@@ -404,7 +405,7 @@ void __cdecl Common_Asm::Deref(ASM *param_1)
             piVar4 = piVar4 + 2;
             lVar5 = lVar5 + -1;
           } while (lVar5 != 0);
-          AVar2 = param_1->m_Mode;
+          AVar2 = pASM->m_Mode;
           goto LAB_14028dd6d;
         }
       }
@@ -467,13 +468,13 @@ LAB_14028dd6d:
       }
       local_res8 = local_res8 + 1;
       local_res10 = local_res10 + 0xf8;
-    } while (local_res8 < param_1->m_NumStates);
+    } while (local_res8 < pASM->m_NumStates);
   }
   iVar3 = 0;
-  if (0 < param_1->m_NumLogicGroups) {
+  if (0 < pASM->m_NumLogicGroups) {
     lVar8 = 0;
     do {
-      pAVar1 = param_1->m_LogicGroups;
+      pAVar1 = pASM->m_LogicGroups;
       iVar7 = 0;
       lVar6 = (longlong)*(int *)((pAVar1->m_InitFunc).padding + lVar8 + -0x12);
       lVar5 = *(longlong *)((pAVar1->m_InitFunc).padding + lVar8 + -0xe);
@@ -504,7 +505,7 @@ LAB_14028dd6d:
       }
       iVar3 = iVar3 + 1;
       lVar8 = lVar8 + 0x48;
-    } while (iVar3 < param_1->m_NumLogicGroups);
+    } while (iVar3 < pASM->m_NumLogicGroups);
   }
   return;
 }
@@ -513,9 +514,9 @@ LAB_14028dd6d:
 // 140290BE0  Release  (bgame/asm/common_asm.cpp:121)
 
 void __cdecl
-Common_Asm::Release(fixed_map<scr_string_t,ASM_*,32,ntl::less<scr_string_t,scr_string_t>_> *param_1,
-                   fixed_map<scr_string_t,bool,32,ntl::less<scr_string_t,scr_string_t>_> *param_2,
-                   ASM *param_3,bool param_4)
+Common_Asm::Release(fixed_map<scr_string_t,ASM_*,32,ntl::less<scr_string_t,scr_string_t>_> *asmMap,
+                   fixed_map<scr_string_t,bool,32,ntl::less<scr_string_t,scr_string_t>_>
+                   *looseFileMap,ASM *pASM,bool bUnlockPackfileData)
 
 {
   undefined1 *puVar1;
@@ -528,18 +529,18 @@ Common_Asm::Release(fixed_map<scr_string_t,ASM_*,32,ntl::less<scr_string_t,scr_s
   red_black_tree_node_base *prVar8;
   undefined1 *puVar9;
   
-  if (param_1 == (fixed_map<scr_string_t,ASM_*,32,ntl::less<scr_string_t,scr_string_t>_> *)0x0) {
+  if (asmMap == (fixed_map<scr_string_t,ASM_*,32,ntl::less<scr_string_t,scr_string_t>_> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\common_asm.cpp",0x7a,
                        ASSERT_TYPE_ASSERT,"(asmMap)","%s");
   }
-  prVar6 = *(red_black_tree_node_base **)&param_1->field_0x610;
-  puVar1 = &param_1->field_0x608;
+  prVar6 = *(red_black_tree_node_base **)&asmMap->field_0x610;
+  puVar1 = &asmMap->field_0x608;
   prVar8 = (red_black_tree_node_base *)puVar1;
   if (prVar6 != (red_black_tree_node_base *)0x0) {
     prVar7 = prVar6;
     do {
-      if ((int)prVar7[1].m_color < (int)param_3->m_Name) {
+      if ((int)prVar7[1].m_color < (int)pASM->m_Name) {
         prVar3 = prVar7->mp_right;
       }
       else {
@@ -550,14 +551,14 @@ Common_Asm::Release(fixed_map<scr_string_t,ASM_*,32,ntl::less<scr_string_t,scr_s
     } while (prVar3 != (red_black_tree_node_base *)0x0);
   }
   if (prVar8 != (red_black_tree_node_base *)puVar1) {
-    if ((int)param_3->m_Name < (int)prVar8[1].m_color) {
+    if ((int)pASM->m_Name < (int)prVar8[1].m_color) {
       prVar8 = (red_black_tree_node_base *)puVar1;
     }
     if (prVar8 != (red_black_tree_node_base *)puVar1) {
       prVar8 = (red_black_tree_node_base *)puVar1;
       if (prVar6 != (red_black_tree_node_base *)0x0) {
         do {
-          if ((int)prVar6[1].m_color < (int)param_3->m_Name) {
+          if ((int)prVar6[1].m_color < (int)pASM->m_Name) {
             prVar7 = prVar6->mp_right;
           }
           else {
@@ -569,11 +570,11 @@ Common_Asm::Release(fixed_map<scr_string_t,ASM_*,32,ntl::less<scr_string_t,scr_s
       }
       if (prVar8 != (red_black_tree_node_base *)puVar1) {
         prVar6 = (red_black_tree_node_base *)puVar1;
-        if ((int)prVar8[1].m_color <= (int)param_3->m_Name) {
+        if ((int)prVar8[1].m_color <= (int)pASM->m_Name) {
           prVar6 = prVar8;
         }
         if (prVar6 != (red_black_tree_node_base *)puVar1) {
-          if (*(longlong *)&param_1->field_0x628 == 0) {
+          if (*(longlong *)&asmMap->field_0x628 == 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h",
                                0x209,ASSERT_TYPE_ASSERT,"( !empty() )","%s");
@@ -595,32 +596,33 @@ Common_Asm::Release(fixed_map<scr_string_t,ASM_*,32,ntl::less<scr_string_t,scr_s
                                0x20f,ASSERT_TYPE_ASSERT,"( p_node != &m_endNodeBase )","%s");
           }
           ntl::red_black_tree_node_base::rebalance_for_erase
-                    (prVar6,(red_black_tree_node_base **)&param_1->field_0x610,
-                     (red_black_tree_node_base **)&param_1->field_0x618,
-                     (red_black_tree_node_base **)&param_1->field_0x620);
+                    (prVar6,(red_black_tree_node_base **)&asmMap->field_0x610,
+                     (red_black_tree_node_base **)&asmMap->field_0x618,
+                     (red_black_tree_node_base **)&asmMap->field_0x620);
           if (prVar6 == (red_black_tree_node_base *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
                                ,0x139,ASSERT_TYPE_ASSERT,"( p_ptr )","%s");
           }
-          uVar2 = *(undefined4 *)&param_1->field_0x604;
-          prVar6->m_color = *(undefined4 *)&param_1->field_0x600;
+          uVar2 = *(undefined4 *)&asmMap->field_0x604;
+          prVar6->m_color = *(undefined4 *)&asmMap->field_0x600;
           *(undefined4 *)&prVar6->field_0x4 = uVar2;
-          *(red_black_tree_node_base **)&param_1->field_0x600 = prVar6;
-          *(longlong *)&param_1->field_0x628 = *(longlong *)&param_1->field_0x628 + -1;
+          *(red_black_tree_node_base **)&asmMap->field_0x600 = prVar6;
+          *(longlong *)&asmMap->field_0x628 = *(longlong *)&asmMap->field_0x628 + -1;
         }
       }
-      if (param_2 == (fixed_map<scr_string_t,bool,32,ntl::less<scr_string_t,scr_string_t>_> *)0x0) {
+      if (looseFileMap ==
+          (fixed_map<scr_string_t,bool,32,ntl::less<scr_string_t,scr_string_t>_> *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\common_asm.cpp",0x80,
                            ASSERT_TYPE_ASSERT,"(looseFileMap)","%s");
       }
-      puVar1 = &param_2->field_0x508;
+      puVar1 = &looseFileMap->field_0x508;
       puVar9 = puVar1;
-      if (*(undefined1 **)&param_2->field_0x510 != (undefined1 *)0x0) {
-        puVar4 = *(undefined1 **)&param_2->field_0x510;
+      if (*(undefined1 **)&looseFileMap->field_0x510 != (undefined1 *)0x0) {
+        puVar4 = *(undefined1 **)&looseFileMap->field_0x510;
         do {
-          if (*(int *)(puVar4 + 0x20) < (int)param_3->m_Name) {
+          if (*(int *)(puVar4 + 0x20) < (int)pASM->m_Name) {
             puVar5 = *(undefined1 **)(puVar4 + 0x18);
           }
           else {
@@ -630,16 +632,17 @@ Common_Asm::Release(fixed_map<scr_string_t,ASM_*,32,ntl::less<scr_string_t,scr_s
           puVar4 = puVar5;
         } while (puVar5 != (undefined1 *)0x0);
       }
-      if ((puVar9 == puVar1) || ((int)param_3->m_Name < *(int *)(puVar9 + 0x20))) {
+      if ((puVar9 == puVar1) || ((int)pASM->m_Name < *(int *)(puVar9 + 0x20))) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\common_asm.cpp",0x82,
                            ASSERT_TYPE_ASSERT,"(looseFile != looseFileMap->end())","%s");
       }
-      if (*(red_black_tree_node_base **)&param_2->field_0x510 != (red_black_tree_node_base *)0x0) {
-        prVar6 = *(red_black_tree_node_base **)&param_2->field_0x510;
+      if (*(red_black_tree_node_base **)&looseFileMap->field_0x510 !=
+          (red_black_tree_node_base *)0x0) {
+        prVar6 = *(red_black_tree_node_base **)&looseFileMap->field_0x510;
         prVar8 = (red_black_tree_node_base *)puVar1;
         do {
-          if ((int)prVar6[1].m_color < (int)param_3->m_Name) {
+          if ((int)prVar6[1].m_color < (int)pASM->m_Name) {
             prVar7 = prVar6->mp_right;
           }
           else {
@@ -649,8 +652,8 @@ Common_Asm::Release(fixed_map<scr_string_t,ASM_*,32,ntl::less<scr_string_t,scr_s
           prVar6 = prVar7;
         } while (prVar7 != (red_black_tree_node_base *)0x0);
         if ((prVar8 != (red_black_tree_node_base *)puVar1) &&
-           ((int)prVar8[1].m_color <= (int)param_3->m_Name)) {
-          if (*(longlong *)&param_2->field_0x528 == 0) {
+           ((int)prVar8[1].m_color <= (int)pASM->m_Name)) {
+          if (*(longlong *)&looseFileMap->field_0x528 == 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h",
                                0x209,ASSERT_TYPE_ASSERT,"( !empty() )","%s");
@@ -672,19 +675,19 @@ Common_Asm::Release(fixed_map<scr_string_t,ASM_*,32,ntl::less<scr_string_t,scr_s
                                0x20f,ASSERT_TYPE_ASSERT,"( p_node != &m_endNodeBase )","%s");
           }
           ntl::red_black_tree_node_base::rebalance_for_erase
-                    (prVar8,(red_black_tree_node_base **)&param_2->field_0x510,
-                     (red_black_tree_node_base **)&param_2->field_0x518,
-                     (red_black_tree_node_base **)&param_2->field_0x520);
+                    (prVar8,(red_black_tree_node_base **)&looseFileMap->field_0x510,
+                     (red_black_tree_node_base **)&looseFileMap->field_0x518,
+                     (red_black_tree_node_base **)&looseFileMap->field_0x520);
           if (prVar8 == (red_black_tree_node_base *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
                                ,0x139,ASSERT_TYPE_ASSERT,"( p_ptr )","%s");
           }
-          uVar2 = *(undefined4 *)&param_2->field_0x504;
-          prVar8->m_color = *(undefined4 *)&param_2->field_0x500;
+          uVar2 = *(undefined4 *)&looseFileMap->field_0x504;
+          prVar8->m_color = *(undefined4 *)&looseFileMap->field_0x500;
           *(undefined4 *)&prVar8->field_0x4 = uVar2;
-          *(red_black_tree_node_base **)&param_2->field_0x500 = prVar8;
-          *(longlong *)&param_2->field_0x528 = *(longlong *)&param_2->field_0x528 + -1;
+          *(red_black_tree_node_base **)&looseFileMap->field_0x500 = prVar8;
+          *(longlong *)&looseFileMap->field_0x528 = *(longlong *)&looseFileMap->field_0x528 + -1;
         }
       }
       if (puVar9 == (undefined1 *)0x0) {
@@ -693,7 +696,7 @@ Common_Asm::Release(fixed_map<scr_string_t,ASM_*,32,ntl::less<scr_string_t,scr_s
                            ASSERT_TYPE_ASSERT,"( mp_node )","%s");
       }
       if (puVar9[0x24] != '\0') {
-        Deref(param_3);
+        Deref(pASM);
       }
     }
   }
@@ -735,166 +738,167 @@ Common_Asm::Release(fixed_map<scr_string_t,ASM_*,32,ntl::less<scr_string_t,scr_s
 
 void __cdecl
 Common_Asm::MyChanges_UpdateAssetMaps
-          (fixed_map<scr_string_t,ASM_*,32,ntl::less<scr_string_t,scr_string_t>_> *param_1,
-          fixed_map<scr_string_t,bool,32,ntl::less<scr_string_t,scr_string_t>_> *param_2)
+          (fixed_map<scr_string_t,ASM_*,32,ntl::less<scr_string_t,scr_string_t>_> *asmMap,
+          fixed_map<scr_string_t,bool,32,ntl::less<scr_string_t,scr_string_t>_> *looseFileMap)
 
 {
   scr_string_t sVar1;
-  ASM *pAVar2;
-  undefined4 uVar3;
+  ASM *pASM;
+  undefined4 uVar2;
   DB_AssetEntryPool *this;
+  undefined1 *puVar3;
   undefined1 *puVar4;
-  undefined1 *puVar5;
+  red_black_tree_node_base *prVar5;
   red_black_tree_node_base *prVar6;
-  red_black_tree_node_base *prVar7;
-  undefined1 *puVar8;
+  undefined1 *puVar7;
+  red_black_tree_node_base *prVar8;
   red_black_tree_node_base *prVar9;
-  red_black_tree_node_base *prVar10;
-  uint uVar11;
-  DB_AssetEntryFlags *pDVar13;
-  ulonglong uVar14;
-  longlong lVar15;
-  ulonglong uVar16;
+  uint uVar10;
+  DB_AssetEntryFlags *pDVar12;
+  ulonglong uVar13;
+  longlong lVar14;
+  ulonglong uVar15;
   undefined1 auStackY_198 [32];
   GetAllXAssetFunctor local_160;
   XAssetHeader local_148 [32];
   ulonglong local_48;
-  ulonglong uVar12;
+  ulonglong uVar11;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_198;
-  if (param_1 == (fixed_map<scr_string_t,ASM_*,32,ntl::less<scr_string_t,scr_string_t>_> *)0x0) {
+  if (asmMap == (fixed_map<scr_string_t,ASM_*,32,ntl::less<scr_string_t,scr_string_t>_> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\common_asm.cpp",0x94,
                        ASSERT_TYPE_ASSERT,"(asmMap)","%s");
   }
   local_160.assets = local_148;
   local_160.type = ASSET_TYPE_ASM;
-  uVar16 = 0;
+  uVar15 = 0;
   local_160.assetCount = 0;
   local_160.maxCount = 0x20;
   DB_LockHashRead();
   this = DB_GetAssetEntryPool();
-  pDVar13 = &s_assetManager.table.m_headEntries;
-  uVar12 = uVar16;
-  uVar14 = uVar16;
+  pDVar12 = &s_assetManager.table.m_headEntries;
+  uVar11 = uVar15;
+  uVar13 = uVar15;
   do {
     DB_AssetEntryPool::MutableForEachInBlock<GetAllXAssetFunctor>
-              (this,&s_assetManager.table.m_headEntries,(pDVar13->m_flags).m_data[0],(uint)uVar14,
+              (this,&s_assetManager.table.m_headEntries,(pDVar12->m_flags).m_data[0],(uint)uVar13,
                &local_160);
-    uVar14 = (ulonglong)((uint)uVar14 + 0x40);
-    uVar11 = (int)uVar12 + 1;
-    uVar12 = (ulonglong)uVar11;
-    pDVar13 = (DB_AssetEntryFlags *)((pDVar13->m_flags).m_data + 1);
-  } while (uVar11 < 0x1768);
+    uVar13 = (ulonglong)((uint)uVar13 + 0x40);
+    uVar10 = (int)uVar11 + 1;
+    uVar11 = (ulonglong)uVar10;
+    pDVar12 = (DB_AssetEntryFlags *)((pDVar12->m_flags).m_data + 1);
+  } while (uVar10 < 0x1768);
   DB_UnlockHashRead();
-  lVar15 = (longlong)local_160.assetCount;
-  if (0 < lVar15) {
+  lVar14 = (longlong)local_160.assetCount;
+  if (0 < lVar14) {
     do {
-      pAVar2 = local_148[uVar16].asmAsset;
-      if (pAVar2->m_Mode == ASM_MODE_AI) {
-        ((pAVar2->u).m_AIASM)->m_ScriptHandler = -1;
+      pASM = local_148[uVar15].asmAsset;
+      if (pASM->m_Mode == ASM_MODE_AI) {
+        ((pASM->u).m_AIASM)->m_ScriptHandler = -1;
       }
-      memset(pAVar2->m_FuncIDs,-1,(longlong)pAVar2->m_NumFuncIDs << 2);
-      if (param_2 == (fixed_map<scr_string_t,bool,32,ntl::less<scr_string_t,scr_string_t>_> *)0x0) {
+      memset(pASM->m_FuncIDs,-1,(longlong)pASM->m_NumFuncIDs << 2);
+      if (looseFileMap ==
+          (fixed_map<scr_string_t,bool,32,ntl::less<scr_string_t,scr_string_t>_> *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\common_asm.cpp",0xa4,
                            ASSERT_TYPE_ASSERT,"(looseFileMap)","%s");
       }
-      if (*(undefined1 **)&param_2->field_0x510 == (undefined1 *)0x0) {
+      if (*(undefined1 **)&looseFileMap->field_0x510 == (undefined1 *)0x0) {
 LAB_14028fcea:
-        prVar9 = *(red_black_tree_node_base **)&param_1->field_0x610;
-        puVar4 = &param_1->field_0x608;
-        prVar10 = (red_black_tree_node_base *)puVar4;
-        if (prVar9 != (red_black_tree_node_base *)0x0) {
-          prVar6 = prVar9;
+        prVar8 = *(red_black_tree_node_base **)&asmMap->field_0x610;
+        puVar3 = &asmMap->field_0x608;
+        prVar9 = (red_black_tree_node_base *)puVar3;
+        if (prVar8 != (red_black_tree_node_base *)0x0) {
+          prVar5 = prVar8;
           do {
-            if ((int)prVar6[1].m_color < (int)pAVar2->m_Name) {
-              prVar7 = prVar6->mp_right;
+            if ((int)prVar5[1].m_color < (int)pASM->m_Name) {
+              prVar6 = prVar5->mp_right;
             }
             else {
-              prVar7 = prVar6->mp_left;
-              prVar10 = prVar6;
+              prVar6 = prVar5->mp_left;
+              prVar9 = prVar5;
             }
-            prVar6 = prVar7;
-          } while (prVar7 != (red_black_tree_node_base *)0x0);
+            prVar5 = prVar6;
+          } while (prVar6 != (red_black_tree_node_base *)0x0);
         }
-        if ((prVar10 == (red_black_tree_node_base *)puVar4) ||
-           (sVar1 = pAVar2->m_Name, (int)sVar1 < (int)prVar10[1].m_color)) {
-          Register(param_1,param_2,pAVar2,false);
+        if ((prVar9 == (red_black_tree_node_base *)puVar3) ||
+           (sVar1 = pASM->m_Name, (int)sVar1 < (int)prVar9[1].m_color)) {
+          Register(asmMap,looseFileMap,pASM,false);
         }
-        else if (pAVar2 != (ASM *)prVar10[1].mp_parent) {
-          prVar10 = (red_black_tree_node_base *)puVar4;
-          if (prVar9 != (red_black_tree_node_base *)0x0) {
+        else if (pASM != (ASM *)prVar9[1].mp_parent) {
+          prVar9 = (red_black_tree_node_base *)puVar3;
+          if (prVar8 != (red_black_tree_node_base *)0x0) {
             do {
-              if ((int)prVar9[1].m_color < (int)sVar1) {
-                prVar6 = prVar9->mp_right;
+              if ((int)prVar8[1].m_color < (int)sVar1) {
+                prVar5 = prVar8->mp_right;
               }
               else {
-                prVar6 = prVar9->mp_left;
-                prVar10 = prVar9;
+                prVar5 = prVar8->mp_left;
+                prVar9 = prVar8;
               }
-              prVar9 = prVar6;
-            } while (prVar6 != (red_black_tree_node_base *)0x0);
-            if ((prVar10 != (red_black_tree_node_base *)puVar4) &&
-               ((int)prVar10[1].m_color <= (int)sVar1)) {
-              if (*(longlong *)&param_1->field_0x628 == 0) {
+              prVar8 = prVar5;
+            } while (prVar5 != (red_black_tree_node_base *)0x0);
+            if ((prVar9 != (red_black_tree_node_base *)puVar3) &&
+               ((int)prVar9[1].m_color <= (int)sVar1)) {
+              if (*(longlong *)&asmMap->field_0x628 == 0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h"
                                    ,0x209,ASSERT_TYPE_ASSERT,"( !empty() )","%s");
               }
-              if (prVar10 == (red_black_tree_node_base *)0x0) {
+              if (prVar9 == (red_black_tree_node_base *)0x0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h"
                                    ,100,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
               }
-              ntl::red_black_tree_node_base::get_next(prVar10);
-              if (prVar10 == (red_black_tree_node_base *)0x0) {
+              ntl::red_black_tree_node_base::get_next(prVar9);
+              if (prVar9 == (red_black_tree_node_base *)0x0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h"
                                    ,0x20c,ASSERT_TYPE_ASSERT,"( p_node )","%s");
               }
-              if (prVar10 == (red_black_tree_node_base *)puVar4) {
+              if (prVar9 == (red_black_tree_node_base *)puVar3) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h"
                                    ,0x20f,ASSERT_TYPE_ASSERT,"( p_node != &m_endNodeBase )","%s");
               }
               ntl::red_black_tree_node_base::rebalance_for_erase
-                        (prVar10,(red_black_tree_node_base **)&param_1->field_0x610,
-                         (red_black_tree_node_base **)&param_1->field_0x618,
-                         (red_black_tree_node_base **)&param_1->field_0x620);
-              if (prVar10 == (red_black_tree_node_base *)0x0) {
+                        (prVar9,(red_black_tree_node_base **)&asmMap->field_0x610,
+                         (red_black_tree_node_base **)&asmMap->field_0x618,
+                         (red_black_tree_node_base **)&asmMap->field_0x620);
+              if (prVar9 == (red_black_tree_node_base *)0x0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
                                    ,0x139,ASSERT_TYPE_ASSERT,"( p_ptr )","%s");
               }
-              uVar3 = *(undefined4 *)&param_1->field_0x604;
-              prVar10->m_color = *(undefined4 *)&param_1->field_0x600;
-              *(undefined4 *)&prVar10->field_0x4 = uVar3;
-              *(red_black_tree_node_base **)&param_1->field_0x600 = prVar10;
-              *(longlong *)&param_1->field_0x628 = *(longlong *)&param_1->field_0x628 + -1;
+              uVar2 = *(undefined4 *)&asmMap->field_0x604;
+              prVar9->m_color = *(undefined4 *)&asmMap->field_0x600;
+              *(undefined4 *)&prVar9->field_0x4 = uVar2;
+              *(red_black_tree_node_base **)&asmMap->field_0x600 = prVar9;
+              *(longlong *)&asmMap->field_0x628 = *(longlong *)&asmMap->field_0x628 + -1;
             }
           }
-          Register(param_1,param_2,pAVar2,false);
+          Register(asmMap,looseFileMap,pASM,false);
         }
       }
       else {
-        puVar4 = *(undefined1 **)&param_2->field_0x510;
-        puVar8 = &param_2->field_0x508;
+        puVar3 = *(undefined1 **)&looseFileMap->field_0x510;
+        puVar7 = &looseFileMap->field_0x508;
         do {
-          if (*(int *)(puVar4 + 0x20) < (int)pAVar2->m_Name) {
-            puVar5 = *(undefined1 **)(puVar4 + 0x18);
+          if (*(int *)(puVar3 + 0x20) < (int)pASM->m_Name) {
+            puVar4 = *(undefined1 **)(puVar3 + 0x18);
           }
           else {
-            puVar5 = *(undefined1 **)(puVar4 + 0x10);
-            puVar8 = puVar4;
+            puVar4 = *(undefined1 **)(puVar3 + 0x10);
+            puVar7 = puVar3;
           }
-          puVar4 = puVar5;
-        } while (puVar5 != (undefined1 *)0x0);
-        if (((puVar8 == &param_2->field_0x508) || ((int)pAVar2->m_Name < *(int *)(puVar8 + 0x20)))
-           || (puVar8[0x24] == '\0')) goto LAB_14028fcea;
+          puVar3 = puVar4;
+        } while (puVar4 != (undefined1 *)0x0);
+        if (((puVar7 == &looseFileMap->field_0x508) || ((int)pASM->m_Name < *(int *)(puVar7 + 0x20))
+            ) || (puVar7[0x24] == '\0')) goto LAB_14028fcea;
       }
-      uVar16 = uVar16 + 1;
-    } while ((longlong)uVar16 < lVar15);
+      uVar15 = uVar15 + 1;
+    } while ((longlong)uVar15 < lVar14);
   }
   return;
 }
@@ -904,8 +908,8 @@ LAB_14028fcea:
 
 void __cdecl
 Common_Asm::Shutdown
-          (fixed_map<scr_string_t,ASM_*,32,ntl::less<scr_string_t,scr_string_t>_> *param_1,
-          fixed_map<scr_string_t,bool,32,ntl::less<scr_string_t,scr_string_t>_> *param_2)
+          (fixed_map<scr_string_t,ASM_*,32,ntl::less<scr_string_t,scr_string_t>_> *asmMap,
+          fixed_map<scr_string_t,bool,32,ntl::less<scr_string_t,scr_string_t>_> *looseFileMap)
 
 {
   undefined1 *puVar1;
@@ -917,60 +921,62 @@ Common_Asm::Shutdown
   red_black_tree_node_base *this;
   undefined1 *puVar7;
   
-  if (param_1 == (fixed_map<scr_string_t,ASM_*,32,ntl::less<scr_string_t,scr_string_t>_> *)0x0) {
+  if (asmMap == (fixed_map<scr_string_t,ASM_*,32,ntl::less<scr_string_t,scr_string_t>_> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\common_asm.cpp",0xc1,
                        ASSERT_TYPE_ASSERT,"(asmMap)","%s");
   }
-  if (param_2 == (fixed_map<scr_string_t,bool,32,ntl::less<scr_string_t,scr_string_t>_> *)0x0) {
+  if (looseFileMap == (fixed_map<scr_string_t,bool,32,ntl::less<scr_string_t,scr_string_t>_> *)0x0)
+  {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\common_asm.cpp",0xc4,
                        ASSERT_TYPE_ASSERT,"(looseFileMap)","%s");
   }
-  this = *(red_black_tree_node_base **)&param_2->field_0x518;
-  puVar1 = &param_2->field_0x508;
+  this = *(red_black_tree_node_base **)&looseFileMap->field_0x518;
+  puVar1 = &looseFileMap->field_0x508;
   while( true ) {
     if (this == (red_black_tree_node_base *)puVar1) {
-      if (*(longlong *)&param_2->field_0x528 != 0) {
-        puVar4 = *(undefined8 **)&param_2->field_0x510;
+      if (*(longlong *)&looseFileMap->field_0x528 != 0) {
+        puVar4 = *(undefined8 **)&looseFileMap->field_0x510;
         while (puVar4 != (undefined8 *)0x0) {
           ntl::
           red_black_tree<enum_scr_string_t,ntl::pair<enum_scr_string_t,bool>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<enum_scr_string_t,bool>_>,32,8>,ntl::return_pair_first<enum_scr_string_t,bool>,ntl::less<enum_scr_string_t,enum_scr_string_t>_>
-          ::erase_tree(param_2,(red_black_tree_node<ntl::pair<scr_string_t,bool>_> *)puVar4[3]);
+          ::erase_tree(looseFileMap,(red_black_tree_node<ntl::pair<scr_string_t,bool>_> *)puVar4[3])
+          ;
           puVar3 = (undefined8 *)puVar4[2];
-          *puVar4 = *(undefined8 *)&param_2->field_0x500;
-          *(undefined8 **)&param_2->field_0x500 = puVar4;
+          *puVar4 = *(undefined8 *)&looseFileMap->field_0x500;
+          *(undefined8 **)&looseFileMap->field_0x500 = puVar4;
           puVar4 = puVar3;
         }
-        *(undefined8 *)&param_2->field_0x510 = 0;
-        *(undefined1 **)&param_2->field_0x518 = puVar1;
-        *(undefined1 **)&param_2->field_0x520 = puVar1;
-        *(undefined8 *)&param_2->field_0x528 = 0;
+        *(undefined8 *)&looseFileMap->field_0x510 = 0;
+        *(undefined1 **)&looseFileMap->field_0x518 = puVar1;
+        *(undefined1 **)&looseFileMap->field_0x520 = puVar1;
+        *(undefined8 *)&looseFileMap->field_0x528 = 0;
       }
-      if (*(longlong *)&param_1->field_0x628 != 0) {
-        puVar4 = *(undefined8 **)&param_1->field_0x610;
+      if (*(longlong *)&asmMap->field_0x628 != 0) {
+        puVar4 = *(undefined8 **)&asmMap->field_0x610;
         while (puVar4 != (undefined8 *)0x0) {
           ntl::
           red_black_tree<enum_scr_string_t,ntl::pair<enum_scr_string_t,ASM_*>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<enum_scr_string_t,ASM_*>_>,32,8>,ntl::return_pair_first<enum_scr_string_t,ASM_*>,ntl::less<enum_scr_string_t,enum_scr_string_t>_>
-          ::erase_tree(param_1,(red_black_tree_node<ntl::pair<scr_string_t,ASM_*>_> *)puVar4[3]);
+          ::erase_tree(asmMap,(red_black_tree_node<ntl::pair<scr_string_t,ASM_*>_> *)puVar4[3]);
           puVar3 = (undefined8 *)puVar4[2];
-          *puVar4 = *(undefined8 *)&param_1->field_0x600;
-          *(undefined8 **)&param_1->field_0x600 = puVar4;
+          *puVar4 = *(undefined8 *)&asmMap->field_0x600;
+          *(undefined8 **)&asmMap->field_0x600 = puVar4;
           puVar4 = puVar3;
         }
-        *(undefined8 *)&param_1->field_0x610 = 0;
-        *(undefined1 **)&param_1->field_0x618 = &param_1->field_0x608;
-        *(undefined1 **)&param_1->field_0x620 = &param_1->field_0x608;
-        *(undefined8 *)&param_1->field_0x628 = 0;
+        *(undefined8 *)&asmMap->field_0x610 = 0;
+        *(undefined1 **)&asmMap->field_0x618 = &asmMap->field_0x608;
+        *(undefined1 **)&asmMap->field_0x620 = &asmMap->field_0x608;
+        *(undefined8 *)&asmMap->field_0x628 = 0;
       }
       return;
     }
     if (this == (red_black_tree_node_base *)0x0) break;
     if (this[1].field_0x4 != '\0') {
-      puVar2 = &param_1->field_0x608;
+      puVar2 = &asmMap->field_0x608;
       puVar7 = puVar2;
-      if (*(undefined1 **)&param_1->field_0x610 != (undefined1 *)0x0) {
-        puVar5 = *(undefined1 **)&param_1->field_0x610;
+      if (*(undefined1 **)&asmMap->field_0x610 != (undefined1 *)0x0) {
+        puVar5 = *(undefined1 **)&asmMap->field_0x610;
         do {
           if (*(int *)(puVar5 + 0x20) < (int)this[1].m_color) {
             puVar6 = *(undefined1 **)(puVar5 + 0x18);
@@ -1011,26 +1017,26 @@ Common_Asm::Shutdown
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __thiscall Common_Asm::FreeEphemeralTableIndex(Common_Asm *this,ASM_Instance *param_1)
+void __thiscall Common_Asm::FreeEphemeralTableIndex(Common_Asm *this,ASM_Instance *pInst)
 
 {
   longlong lVar1;
-  scr_string_t *psVar2;
-  longlong lVar3;
+  scr_string_t *to;
+  longlong lVar2;
   
-  if (param_1 == (ASM_Instance *)0x0) {
+  if (pInst == (ASM_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\common_asm.cpp",0xd8,
                        ASSERT_TYPE_ASSERT,"(pInst)","%s");
   }
-  if (param_1->m_EphemeralTableIndex != 0xff) {
-    lVar1 = (**(code **)(this->_padding_ + 0x80))(this,param_1);
+  if (pInst->m_EphemeralTableIndex != 0xff) {
+    lVar1 = (**(code **)(this->_padding_ + 0x80))(this,pInst);
     if (lVar1 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\common_asm.cpp",0xe1,
                          ASSERT_TYPE_ASSERT,"(ephemeralEventTables)","%s");
     }
-    if ((uint)this->m_MaxEphemeralTables <= (uint)param_1->m_EphemeralTableIndex) {
+    if ((uint)this->m_MaxEphemeralTables <= (uint)pInst->m_EphemeralTableIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\common_asm.cpp",0xe2,
                          ASSERT_TYPE_ASSERT,
@@ -1039,15 +1045,15 @@ void __thiscall Common_Asm::FreeEphemeralTableIndex(Common_Asm *this,ASM_Instanc
                          "pInst->m_EphemeralTableIndex doesn\'t index m_MaxEphemeralTables\n\t%i not in [0, %i)"
                         );
     }
-    lVar3 = 6;
-    psVar2 = (scr_string_t *)((ulonglong)param_1->m_EphemeralTableIndex * 100 + lVar1);
+    lVar2 = 6;
+    to = (scr_string_t *)((ulonglong)pInst->m_EphemeralTableIndex * 100 + lVar1);
     do {
-      Scr_SetString(psVar2,0);
-      Scr_SetString(psVar2 + 1,0);
-      psVar2 = psVar2 + 4;
-      lVar3 = lVar3 + -1;
-    } while (lVar3 != 0);
-    *(undefined1 *)((ulonglong)param_1->m_EphemeralTableIndex * 100 + 0x60 + lVar1) = 0;
+      Scr_SetString(to,0);
+      Scr_SetString(to + 1,0);
+      to = to + 4;
+      lVar2 = lVar2 + -1;
+    } while (lVar2 != 0);
+    *(undefined1 *)((ulonglong)pInst->m_EphemeralTableIndex * 100 + 0x60 + lVar1) = 0;
   }
   return;
 }
@@ -1064,8 +1070,8 @@ void __thiscall Common_Asm::FreeEphemeralTableIndex(Common_Asm *this,ASM_Instanc
 
 void __thiscall
 Common_Asm::Instantiate
-          (Common_Asm *this,ASM_Context *param_1,int param_2,scr_string_t param_3,bool param_4,
-          scrContext_t *param_5)
+          (Common_Asm *this,ASM_Context *context,int entNum,scr_string_t asmName,bool reset,
+          scrContext_t *scrContext)
 
 {
   ASM *pAVar1;
@@ -1074,12 +1080,12 @@ Common_Asm::Instantiate
   longlong lVar4;
   uchar uVar5;
   longlong lVar6;
-  ASM_Instance *pAVar7;
+  ASM_Instance *pInst;
   
-  if ((param_4) && (lVar6 = (**(code **)(this->_padding_ + 0x28))(), lVar6 != 0)) {
-    (**(code **)(this->_padding_ + 0x50))(this,param_1,param_2);
+  if ((reset) && (lVar6 = (**(code **)(this->_padding_ + 0x28))(), lVar6 != 0)) {
+    (**(code **)(this->_padding_ + 0x50))(this,context,entNum);
   }
-  lVar6 = (**(code **)(this->_padding_ + 0x28))(this,param_1);
+  lVar6 = (**(code **)(this->_padding_ + 0x28))(this,context);
   if (lVar6 != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\common_asm.cpp",0xf8,
@@ -1095,7 +1101,7 @@ Common_Asm::Instantiate
   lVar4 = *(longlong *)(lVar6 + 0x610);
   lVar3 = lVar6 + 0x608;
   while (lVar2 = lVar4, lVar2 != 0) {
-    if (*(int *)(lVar2 + 0x20) < (int)param_3) {
+    if (*(int *)(lVar2 + 0x20) < (int)asmName) {
       lVar4 = *(longlong *)(lVar2 + 0x18);
     }
     else {
@@ -1103,24 +1109,24 @@ Common_Asm::Instantiate
       lVar3 = lVar2;
     }
   }
-  if ((lVar3 != lVar6 + 0x608) && (*(int *)(lVar3 + 0x20) <= (int)param_3)) {
-    pAVar7 = (ASM_Instance *)(**(code **)(this->_padding_ + 0x70))(this,param_1);
-    if (pAVar7 != (ASM_Instance *)0x0) {
+  if ((lVar3 != lVar6 + 0x608) && (*(int *)(lVar3 + 0x20) <= (int)asmName)) {
+    pInst = (ASM_Instance *)(**(code **)(this->_padding_ + 0x70))(this,context);
+    if (pInst != (ASM_Instance *)0x0) {
       pAVar1 = *(ASM **)(lVar3 + 0x28);
-      pAVar7->m_pASM = pAVar1;
-      pAVar7->m_EntNum = param_2;
-      pAVar7->m_bPrimary = true;
-      uVar5 = (**(code **)(this->_padding_ + 0x100))(this,pAVar7);
-      pAVar7->m_EphemeralTableIndex = uVar5;
-      pAVar7->m_pScrContext = param_5;
-      (**(code **)(this->_padding_ + 0x38))(this,pAVar7,param_2);
-      EnterState(this,param_1,pAVar7,pAVar1->m_StartState,(ASM_Transition *)0x0,0,
+      pInst->m_pASM = pAVar1;
+      pInst->m_EntNum = entNum;
+      pInst->m_bPrimary = true;
+      uVar5 = (**(code **)(this->_padding_ + 0x100))(this,pInst);
+      pInst->m_EphemeralTableIndex = uVar5;
+      pInst->m_pScrContext = scrContext;
+      (**(code **)(this->_padding_ + 0x38))(this,pInst,entNum);
+      EnterState(this,context,pInst,pAVar1->m_StartState,(ASM_Transition *)0x0,0,
                  (ASM_Function_Param *)0x0,(ASM_TransitionList *)0x0);
-      (**(code **)(this->_padding_ + 0x10))(this,param_1,pAVar7,pAVar1,param_2);
+      (**(code **)(this->_padding_ + 0x10))(this,context,pInst,pAVar1,entNum);
     }
     return;
   }
-  SL_ConvertToString(param_3);
+  SL_ConvertToString(asmName);
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\common_asm.cpp",0x100,
                      ASSERT_TYPE_ASSERT,"","Unable to find ASM \'%s\'");
@@ -1129,7 +1135,7 @@ Common_Asm::Instantiate
 
 // 14028F2E0  GetASM  (bgame/asm/common_asm.cpp:289)
 
-ASM * __thiscall Common_Asm::GetASM(Common_Asm *this,scr_string_t param_1)
+ASM * __thiscall Common_Asm::GetASM(Common_Asm *this,scr_string_t asmName)
 
 {
   longlong lVar1;
@@ -1146,7 +1152,7 @@ ASM * __thiscall Common_Asm::GetASM(Common_Asm *this,scr_string_t param_1)
   lVar3 = *(longlong *)(lVar4 + 0x610);
   lVar2 = lVar4 + 0x608;
   while (lVar1 = lVar3, lVar1 != 0) {
-    if (*(int *)(lVar1 + 0x20) < (int)param_1) {
+    if (*(int *)(lVar1 + 0x20) < (int)asmName) {
       lVar3 = *(longlong *)(lVar1 + 0x18);
     }
     else {
@@ -1154,7 +1160,7 @@ ASM * __thiscall Common_Asm::GetASM(Common_Asm *this,scr_string_t param_1)
       lVar2 = lVar1;
     }
   }
-  if ((lVar2 != lVar4 + 0x608) && (*(int *)(lVar2 + 0x20) <= (int)param_1)) {
+  if ((lVar2 != lVar4 + 0x608) && (*(int *)(lVar2 + 0x20) <= (int)asmName)) {
     return *(ASM **)(lVar2 + 0x28);
   }
   return (ASM *)0x0;
@@ -1163,7 +1169,7 @@ ASM * __thiscall Common_Asm::GetASM(Common_Asm *this,scr_string_t param_1)
 
 // 14028F3C0  GetASM  (bgame/asm/common_asm.cpp:302)
 
-ASM * __thiscall Common_Asm::GetASM(Common_Asm *this,scr_string_t param_1)
+ASM * __thiscall Common_Asm::GetASM(Common_Asm *this,scr_string_t asmName)
 
 {
   longlong lVar1;
@@ -1180,7 +1186,7 @@ ASM * __thiscall Common_Asm::GetASM(Common_Asm *this,scr_string_t param_1)
   lVar3 = *(longlong *)(lVar4 + 0x610);
   lVar2 = lVar4 + 0x608;
   while (lVar1 = lVar3, lVar1 != 0) {
-    if (*(int *)(lVar1 + 0x20) < (int)param_1) {
+    if (*(int *)(lVar1 + 0x20) < (int)asmName) {
       lVar3 = *(longlong *)(lVar1 + 0x18);
     }
     else {
@@ -1188,7 +1194,7 @@ ASM * __thiscall Common_Asm::GetASM(Common_Asm *this,scr_string_t param_1)
       lVar2 = lVar1;
     }
   }
-  if ((lVar2 != lVar4 + 0x608) && (*(int *)(lVar2 + 0x20) <= (int)param_1)) {
+  if ((lVar2 != lVar4 + 0x608) && (*(int *)(lVar2 + 0x20) <= (int)asmName)) {
     return *(ASM **)(lVar2 + 0x28);
   }
   return (ASM *)0x0;
@@ -1205,71 +1211,73 @@ ASM * __thiscall Common_Asm::GetASM(Common_Asm *this,scr_string_t param_1)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 bool __thiscall
-Common_Asm::Tick(Common_Asm *this,ASM_Context *param_1,ASM_Instance *param_2,bool param_3,
-                bool param_4)
+Common_Asm::Tick(Common_Asm *this,ASM_Context *context,ASM_Instance *pInst,
+                bool bCheckTransitionsOnly,bool bForceUpdateOnNewState)
 
 {
-  ASM *pAVar1;
-  char cVar2;
-  ASM_State *pAVar3;
-  char *pcVar4;
-  ASM_Transition *pAVar5;
-  ASM_Instance **ppAVar6;
-  bool bVar7;
-  bool bVar8;
-  int iVar9;
+  ASM *pASM;
+  char cVar1;
+  ASM_State *pAVar2;
+  char *str;
+  ASM_Transition *pTransitionIn;
+  ASM_Instance **ppAVar3;
+  bool bVar4;
+  bool bVar5;
+  int iVar6;
   ASM_TransitionList local_68;
   
   ASM_TransitionList::ASM_TransitionList(&local_68);
-  if (param_2 == (ASM_Instance *)0x0) {
+  if (pInst == (ASM_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\common_asm.cpp",0x13f,
                        ASSERT_TYPE_ASSERT,"(pInst)","%s");
   }
-  pAVar1 = param_2->m_pASM;
-  if (pAVar1 == (ASM *)0x0) {
+  pASM = pInst->m_pASM;
+  if (pASM == (ASM *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\common_asm.cpp",0x142,
                        ASSERT_TYPE_ASSERT,"(pASM)","%s");
   }
-  pAVar3 = Utils::GetState(pAVar1,param_2->m_CurState);
-  if (pAVar3 == (ASM_State *)0x0) {
+  pAVar2 = Utils::GetState(pASM,pInst->m_CurState);
+  if (pAVar2 == (ASM_State *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\common_asm.cpp",0x145,
                        ASSERT_TYPE_ASSERT,"(pCurState)","%s");
   }
-  SL_ConvertToString(pAVar3->m_Name);
-  pcVar4 = va("%s %s");
-  Sys_ProfBeginNamedEvent(0xffffffff,pcVar4);
-  pAVar5 = (ASM_Transition *)
-           (**(code **)(this->_padding_ + 0x118))(this,param_1,param_2,pAVar3,&local_68);
+  SL_ConvertToString(pAVar2->m_Name);
+  str = ::va("%s %s");
+  Sys_ProfBeginNamedEvent(0xffffffff,str);
+  pTransitionIn =
+       (ASM_Transition *)(**(code **)(this->_padding_ + 0x118))(this,context,pInst,pAVar2,&local_68)
+  ;
   Sys_ProfEndNamedEvent();
-  bVar7 = false;
-  iVar9 = 0;
-  if (pAVar5 != (ASM_Transition *)0x0) {
-    TerminateState(this,param_1,param_2,param_2->m_CurState,pAVar5->m_ToStateID,false);
-    EnterState(this,param_1,param_2,pAVar5->m_ToStateID,pAVar5,0,(ASM_Function_Param *)0x0,&local_68
-              );
-    bVar7 = true;
-    Utils::GetState(pAVar1,param_2->m_CurState);
-    bVar8 = true;
-    if (!param_4) goto LAB_1402924e5;
+  bVar4 = false;
+  iVar6 = 0;
+  if (pTransitionIn != (ASM_Transition *)0x0) {
+    TerminateState(this,context,pInst,pInst->m_CurState,pTransitionIn->m_ToStateID,false);
+    EnterState(this,context,pInst,pTransitionIn->m_ToStateID,pTransitionIn,0,
+               (ASM_Function_Param *)0x0,&local_68);
+    bVar4 = true;
+    Utils::GetState(pASM,pInst->m_CurState);
+    bVar5 = true;
+    if (!bForceUpdateOnNewState) goto LAB_1402924e5;
   }
-  cVar2 = (**(code **)(this->_padding_ + 0xf0))(this,param_1,param_2);
-  bVar8 = bVar7;
-  if (cVar2 != '\0') {
-    bVar8 = true;
+  cVar1 = (**(code **)(this->_padding_ + 0xf0))(this,context,pInst);
+  bVar5 = bVar4;
+  if (cVar1 != '\0') {
+    bVar5 = true;
   }
 LAB_1402924e5:
-  if (((!param_3) || (pAVar5 != (ASM_Transition *)0x0)) && (0 < param_2->m_NumSubtrees)) {
-    ppAVar6 = param_2->m_Subtrees;
+  if (((!bCheckTransitionsOnly) || (pTransitionIn != (ASM_Transition *)0x0)) &&
+     (0 < pInst->m_NumSubtrees)) {
+    ppAVar3 = pInst->m_Subtrees;
     do {
-      Tick(this,param_1,*ppAVar6,false,false);
-      iVar9 = iVar9 + 1;
-      ppAVar6 = ppAVar6 + 1;
-    } while (iVar9 < param_2->m_NumSubtrees);
+      Tick(this,context,*ppAVar3,false,false);
+      iVar6 = iVar6 + 1;
+      ppAVar3 = ppAVar3 + 1;
+    } while (iVar6 < pInst->m_NumSubtrees);
   }
-  return bVar8;
+  return bVar5;
 }
 
 
@@ -1283,19 +1291,20 @@ LAB_1402924e5:
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 bool __thiscall
-Common_Asm::Tick(Common_Asm *this,ASM_Context *param_1,int param_2,bool param_3,bool param_4)
+Common_Asm::Tick(Common_Asm *this,ASM_Context *context,int entNum,bool bCheckTransitionsOnly,
+                bool bForceUpdateOnNewState)
 
 {
   uint *puVar1;
   ulonglong *puVar2;
   undefined8 uVar3;
   bool bVar4;
-  ThreadContext TVar5;
-  void *pvVar6;
-  ASM_Instance *pAVar7;
+  ThreadContext threadContext;
+  void *pvVar5;
+  ASM_Instance *pInst;
   
-  pvVar6 = Sys_GetValue(0);
-  puVar1 = (uint *)((longlong)pvVar6 + 0x34e0);
+  pvVar5 = Sys_GetValue(0);
+  puVar1 = (uint *)((longlong)pvVar5 + 0x34e0);
   if (2 < *puVar1 + 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",0x5f,
@@ -1315,8 +1324,8 @@ Common_Asm::Tick(Common_Asm *this,ASM_Context *param_1,int param_2,bool param_3,
                        "p->write.nesting doesn\'t index ARRAY_COUNT( p->write.start )\n\t%i not in [0, %i)"
                       );
   }
-  puVar2 = (ulonglong *)((longlong)pvVar6 + 0x828);
-  if (*puVar2 < (longlong)pvVar6 + 0x28U) {
+  puVar2 = (ulonglong *)((longlong)pvVar5 + 0x828);
+  if (*puVar2 < (longlong)pvVar5 + 0x28U) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",99,
                        ASSERT_TYPE_ASSERT,"( prof_stack->prof_ppStack >= prof_stack->prof_pStack )",
@@ -1330,24 +1339,24 @@ Common_Asm::Tick(Common_Asm *this,ASM_Context *param_1,int param_2,bool param_3,
                        "( prof_stack->prof_ppStack < prof_stack->prof_pStack + 256 )","%s");
   }
   *(uint **)*puVar2 = puVar1;
-  if (*puVar2 <= (longlong)pvVar6 + 0x28U) {
+  if (*puVar2 <= (longlong)pvVar5 + 0x28U) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",0x67,
                        ASSERT_TYPE_ASSERT,"( prof_stack->prof_ppStack > prof_stack->prof_pStack )",
                        "%s");
   }
   uVar3 = rdtsc();
-  *(int *)((longlong)pvVar6 + (longlong)(int)*puVar1 * 4 + 0x34e8) = (int)uVar3;
+  *(int *)((longlong)pvVar5 + (longlong)(int)*puVar1 * 4 + 0x34e8) = (int)uVar3;
   bVar4 = Sys_HasValidCurrentThreadContext();
   if (bVar4) {
-    TVar5 = Sys_GetCurrentThreadContext();
+    threadContext = Sys_GetCurrentThreadContext();
   }
   else {
-    TVar5 = THREAD_CONTEXT_COUNT;
+    threadContext = THREAD_CONTEXT_COUNT;
   }
-  CPUTimelineProfiler::BeginSample(&g_cpuProfiler,TVar5,0x11e,(char *)0x0,0);
-  pAVar7 = (ASM_Instance *)(**(code **)(this->_padding_ + 0x18))(this,param_1,param_2);
-  bVar4 = Tick(this,param_1,pAVar7,param_3,param_4);
+  CPUTimelineProfiler::BeginSample(&g_cpuProfiler,threadContext,0x11e,(char *)0x0,0);
+  pInst = (ASM_Instance *)(**(code **)(this->_padding_ + 0x18))(this,context,entNum);
+  bVar4 = Tick(this,context,pInst,bCheckTransitionsOnly,bForceUpdateOnNewState);
   Profile_EndInternal((double *)0x0);
   return bVar4;
 }
@@ -1364,21 +1373,21 @@ Common_Asm::Tick(Common_Asm *this,ASM_Context *param_1,int param_2,bool param_3,
 
 void __thiscall
 Common_Asm::Terminate
-          (Common_Asm *this,ASM_Context *param_1,ASM_Instance *param_2,ASM_Instance *param_3,
-          bool param_4)
+          (Common_Asm *this,ASM_Context *context,ASM_Instance *pInst,ASM_Instance *pParentInst,
+          bool forceTerminateFunc)
 
 {
   int iVar1;
   
-  iVar1 = param_2->m_NumSubtrees;
+  iVar1 = pInst->m_NumSubtrees;
   while (0 < iVar1) {
-    Terminate(this,param_1,param_2->m_Subtrees[0],param_2,param_4);
-    iVar1 = param_2->m_NumSubtrees;
+    Terminate(this,context,pInst->m_Subtrees[0],pInst,forceTerminateFunc);
+    iVar1 = pInst->m_NumSubtrees;
   }
-  TerminateState(this,param_1,param_2,param_2->m_CurState,-1,param_4);
-  ClearEvents(this,param_2);
-  if (param_3 != (ASM_Instance *)0x0) {
-    ASM_Instance::RemoveSubtree(param_3,param_2);
+  TerminateState(this,context,pInst,pInst->m_CurState,-1,forceTerminateFunc);
+  ClearEvents(this,pInst);
+  if (pParentInst != (ASM_Instance *)0x0) {
+    ASM_Instance::RemoveSubtree(pParentInst,pInst);
   }
   return;
 }
@@ -1395,43 +1404,45 @@ Common_Asm::Terminate
 
 void __thiscall
 Common_Asm::ProcessLogicTerminates
-          (Common_Asm *this,ASM_Context *param_1,ASM_Instance *param_2,ASM_State *param_3,
-          ASM_State *param_4)
+          (Common_Asm *this,ASM_Context *context,ASM_Instance *pInst,ASM_State *pFromState,
+          ASM_State *pToState)
 
 {
-  int iVar1;
-  ASM *pAVar2;
-  bool bVar3;
-  ASM_LogicGroup *pAVar4;
-  int iVar5;
+  int possibleAncestorGroupID;
+  ASM *pASM;
+  bool bVar1;
+  ASM_LogicGroup *pAVar2;
+  int groupID;
   
-  if (param_2 == (ASM_Instance *)0x0) {
+  if (pInst == (ASM_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\common_asm.cpp",0x19a,
                        ASSERT_TYPE_ASSERT,"(pInst)","%s");
   }
-  if (param_3 != (ASM_State *)0x0) {
+  if (pFromState != (ASM_State *)0x0) {
     Sys_ProfBeginNamedEvent(0xffffffff,"ASM_LogicTerminates");
-    pAVar2 = param_2->m_pASM;
-    if (pAVar2 == (ASM *)0x0) {
+    pASM = pInst->m_pASM;
+    if (pASM == (ASM *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\common_asm.cpp",0x1a2,
                          ASSERT_TYPE_ASSERT,"(pASM)","%s");
     }
-    if (param_4 == (ASM_State *)0x0) {
-      iVar5 = -1;
+    if (pToState == (ASM_State *)0x0) {
+      groupID = -1;
     }
     else {
-      iVar5 = param_4->m_LogicGroupID;
+      groupID = pToState->m_LogicGroupID;
     }
-    iVar1 = param_3->m_LogicGroupID;
-    while ((iVar1 != -1 && (bVar3 = Utils::LogicGroup_IsAncestorOf(pAVar2,iVar1,iVar5), !bVar3))) {
-      pAVar4 = Utils::GetLogicGroup(pAVar2,iVar1);
-      if ((pAVar4->m_TerminateFunc).m_FuncID != -1) {
+    possibleAncestorGroupID = pFromState->m_LogicGroupID;
+    while ((possibleAncestorGroupID != -1 &&
+           (bVar1 = Utils::LogicGroup_IsAncestorOf(pASM,possibleAncestorGroupID,groupID), !bVar1)))
+    {
+      pAVar2 = Utils::GetLogicGroup(pASM,possibleAncestorGroupID);
+      if ((pAVar2->m_TerminateFunc).m_FuncID != -1) {
         (**(code **)(this->_padding_ + 0xa8))
-                  (this,param_1,param_2,pAVar2->m_Name,param_2->m_EntNum,&pAVar4->m_TerminateFunc);
+                  (this,context,pInst,pASM->m_Name,pInst->m_EntNum,&pAVar2->m_TerminateFunc);
       }
-      iVar1 = pAVar4->m_ParentID;
+      possibleAncestorGroupID = pAVar2->m_ParentID;
     }
     Sys_ProfEndNamedEvent();
   }
@@ -1450,36 +1461,36 @@ Common_Asm::ProcessLogicTerminates
 
 void __thiscall
 Common_Asm::LogicInit_r
-          (Common_Asm *this,ASM_Context *param_1,ASM_Instance *param_2,int param_3,int param_4)
+          (Common_Asm *this,ASM_Context *context,ASM_Instance *pInst,int fromGroupID,int toGroupID)
 
 {
-  ASM *pAVar1;
-  bool bVar2;
-  ASM_LogicGroup *pAVar3;
+  ASM *pASM;
+  bool bVar1;
+  ASM_LogicGroup *pAVar2;
   undefined8 in_stack_ffffffffffffffd8;
-  undefined4 uVar4;
+  undefined4 uVar3;
   
-  uVar4 = (undefined4)((ulonglong)in_stack_ffffffffffffffd8 >> 0x20);
-  if (param_2 == (ASM_Instance *)0x0) {
+  uVar3 = (undefined4)((ulonglong)in_stack_ffffffffffffffd8 >> 0x20);
+  if (pInst == (ASM_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\common_asm.cpp",0x1b8,
                        ASSERT_TYPE_ASSERT,"(pInst)","%s");
   }
-  pAVar1 = param_2->m_pASM;
-  if (pAVar1 == (ASM *)0x0) {
+  pASM = pInst->m_pASM;
+  if (pASM == (ASM *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\common_asm.cpp",0x1bb,
                        ASSERT_TYPE_ASSERT,"(pASM)","%s");
   }
-  if (param_4 != -1) {
-    bVar2 = Utils::LogicGroup_IsAncestorOf(pAVar1,param_4,param_3);
-    if (!bVar2) {
-      pAVar3 = Utils::GetLogicGroup(pAVar1,param_4);
-      LogicInit_r(this,param_1,param_2,param_3,pAVar3->m_ParentID);
-      if ((pAVar3->m_InitFunc).m_FuncID != -1) {
+  if (toGroupID != -1) {
+    bVar1 = Utils::LogicGroup_IsAncestorOf(pASM,toGroupID,fromGroupID);
+    if (!bVar1) {
+      pAVar2 = Utils::GetLogicGroup(pASM,toGroupID);
+      LogicInit_r(this,context,pInst,fromGroupID,pAVar2->m_ParentID);
+      if ((pAVar2->m_InitFunc).m_FuncID != -1) {
         (**(code **)(this->_padding_ + 0xa8))
-                  (this,param_1,param_2,pAVar1->m_Name,CONCAT44(uVar4,param_2->m_EntNum),
-                   &pAVar3->m_InitFunc);
+                  (this,context,pInst,pASM->m_Name,CONCAT44(uVar3,pInst->m_EntNum),
+                   &pAVar2->m_InitFunc);
       }
     }
   }
@@ -1498,18 +1509,18 @@ Common_Asm::LogicInit_r
 
 void __thiscall
 Common_Asm::ProcessLogicInits
-          (Common_Asm *this,ASM_Context *param_1,ASM_Instance *param_2,ASM_State *param_3,
-          ASM_State *param_4)
+          (Common_Asm *this,ASM_Context *context,ASM_Instance *pInst,ASM_State *pFromState,
+          ASM_State *pToState)
 
 {
-  if (param_3 != (ASM_State *)0x0) {
-    if (param_4 == (ASM_State *)0x0) {
+  if (pFromState != (ASM_State *)0x0) {
+    if (pToState == (ASM_State *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\common_asm.cpp",0x1cf,
                          ASSERT_TYPE_ASSERT,"(pToState)","%s");
     }
     Sys_ProfBeginNamedEvent(0xffffffff,"ASM_LogicInits");
-    LogicInit_r(this,param_1,param_2,param_3->m_LogicGroupID,param_4->m_LogicGroupID);
+    LogicInit_r(this,context,pInst,pFromState->m_LogicGroupID,pToState->m_LogicGroupID);
     Sys_ProfEndNamedEvent();
   }
   return;
@@ -1527,29 +1538,29 @@ Common_Asm::ProcessLogicInits
 
 void __thiscall
 Common_Asm::TerminateFunc
-          (Common_Asm *this,ASM_State *param_1,ASM_Context *param_2,ASM *param_3,
-          ASM_Instance *param_4,bool param_5)
+          (Common_Asm *this,ASM_State *pState,ASM_Context *context,ASM *pASM,ASM_Instance *pInst,
+          bool forceTerminateFunc)
 
 {
-  if (param_1 == (ASM_State *)0x0) {
+  if (pState == (ASM_State *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\common_asm.cpp",0x1dc,
                        ASSERT_TYPE_ASSERT,"(pState)","%s");
   }
-  if (param_3 == (ASM *)0x0) {
+  if (pASM == (ASM *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\common_asm.cpp",0x1dd,
                        ASSERT_TYPE_ASSERT,"(pASM)","%s");
   }
-  if (param_4 == (ASM_Instance *)0x0) {
+  if (pInst == (ASM_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\common_asm.cpp",0x1de,
                        ASSERT_TYPE_ASSERT,"(pInst)","%s");
   }
-  if ((param_1->m_TerminateFunc).m_FuncID != -1) {
+  if ((pState->m_TerminateFunc).m_FuncID != -1) {
     (**(code **)(this->_padding_ + 0xb0))
-              (this,param_2,param_4,param_3->m_Name,param_4->m_EntNum,param_1->m_Name,
-               &param_1->m_TerminateFunc);
+              (this,context,pInst,pASM->m_Name,pInst->m_EntNum,pState->m_Name,
+               &pState->m_TerminateFunc);
   }
   return;
 }
@@ -1567,56 +1578,57 @@ Common_Asm::TerminateFunc
 
 void __thiscall
 Common_Asm::TerminateState
-          (Common_Asm *this,ASM_Context *param_1,ASM_Instance *param_2,int param_3,int param_4,
-          bool param_5)
+          (Common_Asm *this,ASM_Context *context,ASM_Instance *pInst,int fromStateID,int toStateID,
+          bool forceTerminateFunc)
 
 {
-  int iVar1;
-  ASM *pAVar2;
-  bool bVar3;
+  int possibleAncestorGroupID;
+  ASM *pAVar1;
+  bool bVar2;
+  ASM_State *pAVar3;
+  char *str;
   ASM_State *pAVar4;
-  char *pcVar5;
-  ASM_State *pAVar6;
-  ASM_LogicGroup *pAVar7;
-  int iVar8;
+  ASM_LogicGroup *pAVar5;
+  int groupID;
   
-  pAVar2 = param_2->m_pASM;
-  if (pAVar2 == (ASM *)0x0) {
+  pAVar1 = pInst->m_pASM;
+  if (pAVar1 == (ASM *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\common_asm.cpp",0x1ea,
                        ASSERT_TYPE_ASSERT,"(pASM)","%s");
   }
-  pAVar4 = Utils::GetState(pAVar2,param_3);
-  SL_ConvertToString(pAVar4->m_Name);
-  pcVar5 = va("%s %s");
-  Sys_ProfBeginNamedEvent(0xffffffff,pcVar5);
-  (**(code **)(this->_padding_ + 0xd8))(this,param_2->m_EntNum,pAVar4->m_Name);
-  (**(code **)(this->_padding_ + 0x110))(this,pAVar4,param_1,pAVar2,param_2,param_5);
-  pAVar6 = (ASM_State *)0x0;
-  if (pAVar4->m_ExitNotify != 0) {
-    FireEphemeralEvent(this,param_1,param_2,pAVar4->m_ExitNotify,scr_const.end,(VariableValue *)0x0)
-    ;
+  pAVar3 = Utils::GetState(pAVar1,fromStateID);
+  SL_ConvertToString(pAVar3->m_Name);
+  str = ::va("%s %s");
+  Sys_ProfBeginNamedEvent(0xffffffff,str);
+  (**(code **)(this->_padding_ + 0xd8))(this,pInst->m_EntNum,pAVar3->m_Name);
+  (**(code **)(this->_padding_ + 0x110))(this,pAVar3,context,pAVar1,pInst,forceTerminateFunc);
+  pAVar4 = (ASM_State *)0x0;
+  if (pAVar3->m_ExitNotify != 0) {
+    FireEphemeralEvent(this,context,pInst,pAVar3->m_ExitNotify,scr_const.end,(VariableValue *)0x0);
   }
-  if (param_4 != -1) {
-    pAVar6 = Utils::GetState(pAVar2,param_4);
+  if (toStateID != -1) {
+    pAVar4 = Utils::GetState(pAVar1,toStateID);
   }
   Sys_ProfBeginNamedEvent(0xffffffff,"ASM_LogicTerminates");
-  pAVar2 = param_2->m_pASM;
-  if (pAVar2 != (ASM *)0x0) {
-    if (pAVar6 == (ASM_State *)0x0) {
-      iVar8 = -1;
+  pAVar1 = pInst->m_pASM;
+  if (pAVar1 != (ASM *)0x0) {
+    if (pAVar4 == (ASM_State *)0x0) {
+      groupID = -1;
     }
     else {
-      iVar8 = pAVar6->m_LogicGroupID;
+      groupID = pAVar4->m_LogicGroupID;
     }
-    iVar1 = pAVar4->m_LogicGroupID;
-    while ((iVar1 != -1 && (bVar3 = Utils::LogicGroup_IsAncestorOf(pAVar2,iVar1,iVar8), !bVar3))) {
-      pAVar7 = Utils::GetLogicGroup(pAVar2,iVar1);
-      if ((pAVar7->m_TerminateFunc).m_FuncID != -1) {
+    possibleAncestorGroupID = pAVar3->m_LogicGroupID;
+    while ((possibleAncestorGroupID != -1 &&
+           (bVar2 = Utils::LogicGroup_IsAncestorOf(pAVar1,possibleAncestorGroupID,groupID), !bVar2))
+          ) {
+      pAVar5 = Utils::GetLogicGroup(pAVar1,possibleAncestorGroupID);
+      if ((pAVar5->m_TerminateFunc).m_FuncID != -1) {
         (**(code **)(this->_padding_ + 0xa8))
-                  (this,param_1,param_2,pAVar2->m_Name,param_2->m_EntNum,&pAVar7->m_TerminateFunc);
+                  (this,context,pInst,pAVar1->m_Name,pInst->m_EntNum,&pAVar5->m_TerminateFunc);
       }
-      iVar1 = pAVar7->m_ParentID;
+      possibleAncestorGroupID = pAVar5->m_ParentID;
     }
     Sys_ProfEndNamedEvent();
     Sys_ProfEndNamedEvent();
@@ -1639,52 +1651,51 @@ Common_Asm::TerminateState
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-Common_Asm::TerminateAllStates(Common_Asm *this,ASM_Context *param_1,ASM_Instance *param_2)
+Common_Asm::TerminateAllStates(Common_Asm *this,ASM_Context *context,ASM_Instance *pInst)
 
 {
   ASM *pAVar1;
   bool bVar2;
   ASM_State *pAVar3;
-  char *pcVar4;
-  ASM_LogicGroup *pAVar5;
-  ASM_Instance **ppAVar6;
-  int iVar7;
+  char *str;
+  ASM_LogicGroup *pAVar4;
+  ASM_Instance **ppAVar5;
+  int iVar6;
   ulonglong in_stack_ffffffffffffffd0;
   
-  iVar7 = 0;
-  if (0 < param_2->m_NumSubtrees) {
-    ppAVar6 = param_2->m_Subtrees;
+  iVar6 = 0;
+  if (0 < pInst->m_NumSubtrees) {
+    ppAVar5 = pInst->m_Subtrees;
     do {
-      TerminateAllStates(this,param_1,*ppAVar6);
-      iVar7 = iVar7 + 1;
-      ppAVar6 = ppAVar6 + 1;
-    } while (iVar7 < param_2->m_NumSubtrees);
+      TerminateAllStates(this,context,*ppAVar5);
+      iVar6 = iVar6 + 1;
+      ppAVar5 = ppAVar5 + 1;
+    } while (iVar6 < pInst->m_NumSubtrees);
   }
-  pAVar1 = param_2->m_pASM;
+  pAVar1 = pInst->m_pASM;
   if (pAVar1 != (ASM *)0x0) {
-    pAVar3 = Utils::GetState(pAVar1,param_2->m_CurState);
+    pAVar3 = Utils::GetState(pAVar1,pInst->m_CurState);
     SL_ConvertToString(pAVar3->m_Name);
-    pcVar4 = va("%s %s");
-    Sys_ProfBeginNamedEvent(0xffffffff,pcVar4);
-    (**(code **)(this->_padding_ + 0xd8))(this,param_2->m_EntNum,pAVar3->m_Name);
+    str = ::va("%s %s");
+    Sys_ProfBeginNamedEvent(0xffffffff,str);
+    (**(code **)(this->_padding_ + 0xd8))(this,pInst->m_EntNum,pAVar3->m_Name);
     (**(code **)(this->_padding_ + 0x110))
-              (this,pAVar3,param_1,pAVar1,param_2,in_stack_ffffffffffffffd0 & 0xffffffffffffff00);
+              (this,pAVar3,context,pAVar1,pInst,in_stack_ffffffffffffffd0 & 0xffffffffffffff00);
     if (pAVar3->m_ExitNotify != 0) {
-      FireEphemeralEvent(this,param_1,param_2,pAVar3->m_ExitNotify,scr_const.end,
-                         (VariableValue *)0x0);
+      FireEphemeralEvent(this,context,pInst,pAVar3->m_ExitNotify,scr_const.end,(VariableValue *)0x0)
+      ;
     }
     Sys_ProfBeginNamedEvent(0xffffffff,"ASM_LogicTerminates");
-    pAVar1 = param_2->m_pASM;
+    pAVar1 = pInst->m_pASM;
     if (pAVar1 != (ASM *)0x0) {
-      iVar7 = pAVar3->m_LogicGroupID;
-      while ((iVar7 != -1 && (bVar2 = Utils::LogicGroup_IsAncestorOf(pAVar1,iVar7,-1), !bVar2))) {
-        pAVar5 = Utils::GetLogicGroup(pAVar1,iVar7);
-        if ((pAVar5->m_TerminateFunc).m_FuncID != -1) {
+      iVar6 = pAVar3->m_LogicGroupID;
+      while ((iVar6 != -1 && (bVar2 = Utils::LogicGroup_IsAncestorOf(pAVar1,iVar6,-1), !bVar2))) {
+        pAVar4 = Utils::GetLogicGroup(pAVar1,iVar6);
+        if ((pAVar4->m_TerminateFunc).m_FuncID != -1) {
           (**(code **)(this->_padding_ + 0xa8))
-                    (this,param_1,param_2,pAVar1->m_Name,param_2->m_EntNum,&pAVar5->m_TerminateFunc)
-          ;
+                    (this,context,pInst,pAVar1->m_Name,pInst->m_EntNum,&pAVar4->m_TerminateFunc);
         }
-        iVar7 = pAVar5->m_ParentID;
+        iVar6 = pAVar4->m_ParentID;
       }
       Sys_ProfEndNamedEvent();
       Sys_ProfEndNamedEvent();
@@ -1711,11 +1722,12 @@ Common_Asm::TerminateAllStates(Common_Asm *this,ASM_Context *param_1,ASM_Instanc
 
 void __thiscall
 Common_Asm::EnterState
-          (Common_Asm *this,ASM_Context *param_1,ASM_Instance *param_2,int param_3,
-          ASM_Transition *param_4,ASM_TransitionList *param_5)
+          (Common_Asm *this,ASM_Context *context,ASM_Instance *pInst,int toStateID,
+          ASM_Transition *pTransitionIn,ASM_TransitionList *pTransitionList)
 
 {
-  EnterState(this,param_1,param_2,param_3,param_4,0,(ASM_Function_Param *)0x0,param_5);
+  EnterState(this,context,pInst,toStateID,pTransitionIn,0,(ASM_Function_Param *)0x0,pTransitionList)
+  ;
   return;
 }
 
@@ -1731,9 +1743,9 @@ Common_Asm::EnterState
 
 void __thiscall
 Common_Asm::EnterState
-          (Common_Asm *this,ASM_Context *param_1,ASM_Instance *param_2,int param_3,
-          ASM_Transition *param_4,int param_5,ASM_Function_Param *param_6,
-          ASM_TransitionList *param_7)
+          (Common_Asm *this,ASM_Context *context,ASM_Instance *pInst,int toStateID,
+          ASM_Transition *pTransitionIn,int numParamsOverride,ASM_Function_Param *pParamsOverride,
+          ASM_TransitionList *pTransitionList)
 
 {
   longlong lVar1;
@@ -1741,166 +1753,166 @@ Common_Asm::EnterState
   scr_string_t *psVar3;
   bool bVar4;
   char cVar5;
-  int iVar6;
+  int time;
+  ASM_State *pState;
+  char *pcVar6;
   ASM_State *pAVar7;
-  char *pcVar8;
-  ASM_State *pAVar9;
   ASM_History *this_00;
-  longlong lVar10;
-  longlong lVar11;
-  ASM_Instance *pAVar12;
-  ASM_Instance **ppAVar13;
-  int iVar14;
-  longlong lVar15;
-  longlong lVar16;
+  longlong lVar8;
+  longlong lVar9;
+  ASM_Instance *pSubInst;
+  ASM_Instance **ppAVar10;
+  int iVar11;
+  longlong lVar12;
+  longlong lVar13;
   undefined8 in_stack_ffffffffffffffb8;
-  undefined4 uVar17;
+  undefined4 uVar14;
   
-  if (param_2 == (ASM_Instance *)0x0) {
+  if (pInst == (ASM_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\common_asm.cpp",0x216,
                        ASSERT_TYPE_ASSERT,"(pInst)","%s");
   }
-  pAVar2 = param_2->m_pASM;
+  pAVar2 = pInst->m_pASM;
   if (pAVar2 == (ASM *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\common_asm.cpp",0x219,
                        ASSERT_TYPE_ASSERT,"(pASM)","%s");
   }
-  pAVar7 = Utils::GetState(pAVar2,param_3);
-  if (pAVar7 == (ASM_State *)0x0) {
+  pState = Utils::GetState(pAVar2,toStateID);
+  if (pState == (ASM_State *)0x0) {
     SL_ConvertToString(pAVar2->m_Name);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\common_asm.cpp",0x21c,
                        ASSERT_TYPE_ASSERT,"(pState)","%s\n\tUnable to find state %d in ASM %s");
   }
-  if (3 < pAVar7->m_Type - 2U) {
-    SL_ConvertToString(pAVar7->m_Name);
-    pcVar8 = va("%s %s");
-    Sys_ProfBeginNamedEvent(0xffffffff,pcVar8);
-    iVar14 = param_2->m_CurState;
-    param_2->m_PrevState = iVar14;
-    if (iVar14 < 0) {
-      pAVar9 = (ASM_State *)0x0;
+  if (3 < pState->m_Type - 2U) {
+    SL_ConvertToString(pState->m_Name);
+    pcVar6 = ::va("%s %s");
+    Sys_ProfBeginNamedEvent(0xffffffff,pcVar6);
+    iVar11 = pInst->m_CurState;
+    pInst->m_PrevState = iVar11;
+    if (iVar11 < 0) {
+      pAVar7 = (ASM_State *)0x0;
     }
     else {
-      pAVar9 = Utils::GetState(pAVar2,iVar14);
+      pAVar7 = Utils::GetState(pAVar2,iVar11);
     }
-    param_2->m_CurState = param_3;
-    ClearEvents(this,param_2);
-    if ((param_2->m_bPrimary != false) &&
-       (this_00 = (ASM_History *)(**(code **)(this->_padding_ + 0x60))(this,param_2),
+    pInst->m_CurState = toStateID;
+    ClearEvents(this,pInst);
+    if ((pInst->m_bPrimary != false) &&
+       (this_00 = (ASM_History *)(**(code **)(this->_padding_ + 0x60))(this,pInst),
        this_00 != (ASM_History *)0x0)) {
-      iVar14 = param_2->m_PrevState;
-      iVar6 = (**(code **)(this->_padding_ + 8))(this);
-      ASM_History::AddEvent(this_00,iVar6,iVar14,param_7);
+      iVar11 = pInst->m_PrevState;
+      time = (**(code **)(this->_padding_ + 8))(this);
+      ASM_History::AddEvent(this_00,time,iVar11,pTransitionList);
     }
-    uVar17 = (undefined4)((ulonglong)in_stack_ffffffffffffffb8 >> 0x20);
-    iVar14 = 0;
-    if (0 < param_2->m_NumSubtrees) {
-      ppAVar13 = param_2->m_Subtrees;
+    uVar14 = (undefined4)((ulonglong)in_stack_ffffffffffffffb8 >> 0x20);
+    iVar11 = 0;
+    if (0 < pInst->m_NumSubtrees) {
+      ppAVar10 = pInst->m_Subtrees;
       do {
-        bVar4 = Utils::StateHasSubtree(pAVar7,(*ppAVar13)->m_pASM->m_Name);
+        bVar4 = Utils::StateHasSubtree(pState,(*ppAVar10)->m_pASM->m_Name);
         if ((bVar4) &&
-           (cVar5 = (**(code **)(this->_padding_ + 0xf8))(this,param_2,pAVar7), cVar5 == '\0')) {
-          iVar14 = iVar14 + 1;
-          ppAVar13 = ppAVar13 + 1;
+           (cVar5 = (**(code **)(this->_padding_ + 0xf8))(this,pInst,pState), cVar5 == '\0')) {
+          iVar11 = iVar11 + 1;
+          ppAVar10 = ppAVar10 + 1;
         }
         else {
-          Terminate(this,param_1,*ppAVar13,param_2,true);
+          Terminate(this,context,*ppAVar10,pInst,true);
         }
-        uVar17 = (undefined4)((ulonglong)in_stack_ffffffffffffffb8 >> 0x20);
-      } while (iVar14 < param_2->m_NumSubtrees);
+        uVar14 = (undefined4)((ulonglong)in_stack_ffffffffffffffb8 >> 0x20);
+      } while (iVar11 < pInst->m_NumSubtrees);
     }
-    (**(code **)(this->_padding_ + 0x90))(this,param_2,pAVar7);
-    if (pAVar9 != (ASM_State *)0x0) {
+    (**(code **)(this->_padding_ + 0x90))(this,pInst,pState);
+    if (pAVar7 != (ASM_State *)0x0) {
       Sys_ProfBeginNamedEvent(0xffffffff,"ASM_LogicInits");
-      LogicInit_r(this,param_1,param_2,pAVar9->m_LogicGroupID,pAVar7->m_LogicGroupID);
+      LogicInit_r(this,context,pInst,pAVar7->m_LogicGroupID,pState->m_LogicGroupID);
       Sys_ProfEndNamedEvent();
     }
-    SL_ConvertToString(pAVar7->m_Name);
-    pcVar8 = va("%s %s");
-    Sys_ProfBeginNamedEvent(0xffffffff,pcVar8);
-    if (param_5 == 0) {
+    SL_ConvertToString(pState->m_Name);
+    pcVar6 = ::va("%s %s");
+    Sys_ProfBeginNamedEvent(0xffffffff,pcVar6);
+    if (numParamsOverride == 0) {
       (**(code **)(this->_padding_ + 0xb0))
-                (this,param_1,param_2,pAVar2->m_Name,param_2->m_EntNum,pAVar7->m_Name,
-                 &pAVar7->m_PlayAnim);
+                (this,context,pInst,pAVar2->m_Name,pInst->m_EntNum,pState->m_Name,
+                 &pState->m_PlayAnim);
     }
     else {
       (**(code **)(this->_padding_ + 0xb8))
-                (this,param_1,param_2,pAVar2->m_Name,param_2->m_EntNum,pAVar7->m_Name,
-                 CONCAT44(uVar17,(pAVar7->m_PlayAnim).m_FuncID),param_5,param_6,
-                 (pAVar7->m_PlayAnim).m_bBuiltin);
+                (this,context,pInst,pAVar2->m_Name,pInst->m_EntNum,pState->m_Name,
+                 CONCAT44(uVar14,(pState->m_PlayAnim).m_FuncID),numParamsOverride,pParamsOverride,
+                 (pState->m_PlayAnim).m_bBuiltin);
     }
     Sys_ProfEndNamedEvent();
-    (**(code **)(this->_padding_ + 0x98))(this,param_2,pAVar7,pAVar9,param_4);
-    iVar14 = 0;
-    if (0 < pAVar7->m_NumSubtrees) {
-      lVar16 = 0;
+    (**(code **)(this->_padding_ + 0x98))(this,pInst,pState,pAVar7,pTransitionIn);
+    iVar11 = 0;
+    if (0 < pState->m_NumSubtrees) {
+      lVar13 = 0;
       do {
-        lVar10 = (**(code **)(this->_padding_ + 0x78))(this);
-        if (lVar10 == 0) {
+        lVar8 = (**(code **)(this->_padding_ + 0x78))(this);
+        if (lVar8 == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\common_asm.cpp",599,
                              ASSERT_TYPE_ASSERT,"(asmMap)","%s");
         }
-        lVar1 = lVar10 + 0x608;
-        psVar3 = pAVar7->m_Subtrees;
-        lVar15 = lVar1;
-        if (*(longlong *)(lVar10 + 0x610) != 0) {
-          lVar10 = *(longlong *)(lVar10 + 0x610);
+        lVar1 = lVar8 + 0x608;
+        psVar3 = pState->m_Subtrees;
+        lVar12 = lVar1;
+        if (*(longlong *)(lVar8 + 0x610) != 0) {
+          lVar8 = *(longlong *)(lVar8 + 0x610);
           do {
-            if (*(int *)(lVar10 + 0x20) < *(int *)((longlong)psVar3 + lVar16)) {
-              lVar11 = *(longlong *)(lVar10 + 0x18);
+            if (*(int *)(lVar8 + 0x20) < *(int *)((longlong)psVar3 + lVar13)) {
+              lVar9 = *(longlong *)(lVar8 + 0x18);
             }
             else {
-              lVar11 = *(longlong *)(lVar10 + 0x10);
-              lVar15 = lVar10;
+              lVar9 = *(longlong *)(lVar8 + 0x10);
+              lVar12 = lVar8;
             }
-            lVar10 = lVar11;
-          } while (lVar11 != 0);
+            lVar8 = lVar9;
+          } while (lVar9 != 0);
         }
-        if ((lVar15 == lVar1) || (*(int *)((longlong)psVar3 + lVar16) < *(int *)(lVar15 + 0x20))) {
-          SL_ConvertToString(*(scr_string_t *)((longlong)psVar3 + lVar16));
+        if ((lVar12 == lVar1) || (*(int *)((longlong)psVar3 + lVar13) < *(int *)(lVar12 + 0x20))) {
+          SL_ConvertToString(*(scr_string_t *)((longlong)psVar3 + lVar13));
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\common_asm.cpp",
                              0x25a,ASSERT_TYPE_ASSERT,"(subtreeIter != asmMap->end())",
                              "%s\n\tUnable to find asset for subtree %s");
         }
-        if (lVar15 == 0) {
+        if (lVar12 == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h",0x57
                              ,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
         }
-        pAVar2 = *(ASM **)(lVar15 + 0x28);
-        bVar4 = ASM_Instance::HasSubtree(param_2,pAVar2);
+        pAVar2 = *(ASM **)(lVar12 + 0x28);
+        bVar4 = ASM_Instance::HasSubtree(pInst,pAVar2);
         if (!bVar4) {
           if (pAVar2 == (ASM *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\common_asm.cpp",
                                0x26a,ASSERT_TYPE_ASSERT,"(pSubtree)","%s");
           }
-          if (param_2->m_NumSubtrees == this->m_MaxSubtreesPerInstance) {
+          if (pInst->m_NumSubtrees == this->m_MaxSubtreesPerInstance) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\common_asm.cpp",
                                0x26e,ASSERT_TYPE_ASSERT,"",
                                "Exceeded max number of subtrees (%d) for ent %d asm %s.");
           }
-          pAVar12 = (ASM_Instance *)(**(code **)(this->_padding_ + 0x70))(this,param_1);
-          if (pAVar12 == (ASM_Instance *)0x0) {
+          pSubInst = (ASM_Instance *)(**(code **)(this->_padding_ + 0x70))(this,context);
+          if (pSubInst == (ASM_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\common_asm.cpp",
                                0x273,ASSERT_TYPE_ASSERT,"(pSubInst)","%s");
           }
           ASM_Instance::AddSubtree
-                    (param_2,pAVar12,pAVar2,this->m_MaxSubtreesPerInstance,
+                    (pInst,pSubInst,pAVar2,this->m_MaxSubtreesPerInstance,
                      this->m_SupportsEventParamTableOffsets);
-          EnterState(this,param_1,pAVar12,pAVar2->m_StartState,(ASM_Transition *)0x0,0,
+          EnterState(this,context,pSubInst,pAVar2->m_StartState,(ASM_Transition *)0x0,0,
                      (ASM_Function_Param *)0x0,(ASM_TransitionList *)0x0);
         }
-        iVar14 = iVar14 + 1;
-        lVar16 = lVar16 + 4;
-      } while (iVar14 < pAVar7->m_NumSubtrees);
+        iVar11 = iVar11 + 1;
+        lVar13 = lVar13 + 4;
+      } while (iVar11 < pState->m_NumSubtrees);
     }
     Sys_ProfEndNamedEvent();
     return;
@@ -1921,37 +1933,37 @@ Common_Asm::EnterState
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 ASM_Instance * __thiscall
-Common_Asm::AddSubtree(Common_Asm *this,ASM_Context *param_1,ASM_Instance *param_2,ASM *param_3)
+Common_Asm::AddSubtree(Common_Asm *this,ASM_Context *context,ASM_Instance *pInst,ASM *pSubtree)
 
 {
-  ASM_Instance *pAVar1;
+  ASM_Instance *pSubInst;
   
-  if (param_2 == (ASM_Instance *)0x0) {
+  if (pInst == (ASM_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\common_asm.cpp",0x269,
                        ASSERT_TYPE_ASSERT,"(pInst)","%s");
   }
-  if (param_3 == (ASM *)0x0) {
+  if (pSubtree == (ASM *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\common_asm.cpp",0x26a,
                        ASSERT_TYPE_ASSERT,"(pSubtree)","%s");
   }
-  if (param_2->m_NumSubtrees == this->m_MaxSubtreesPerInstance) {
+  if (pInst->m_NumSubtrees == this->m_MaxSubtreesPerInstance) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\common_asm.cpp",0x26e,
                        ASSERT_TYPE_ASSERT,"",
                        "Exceeded max number of subtrees (%d) for ent %d asm %s.");
   }
-  pAVar1 = (ASM_Instance *)(**(code **)(this->_padding_ + 0x70))(this,param_1);
-  if (pAVar1 == (ASM_Instance *)0x0) {
+  pSubInst = (ASM_Instance *)(**(code **)(this->_padding_ + 0x70))(this,context);
+  if (pSubInst == (ASM_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\common_asm.cpp",0x273,
                        ASSERT_TYPE_ASSERT,"(pSubInst)","%s");
   }
   ASM_Instance::AddSubtree
-            (param_2,pAVar1,param_3,this->m_MaxSubtreesPerInstance,
+            (pInst,pSubInst,pSubtree,this->m_MaxSubtreesPerInstance,
              this->m_SupportsEventParamTableOffsets);
-  return pAVar1;
+  return pSubInst;
 }
 
 
@@ -1966,78 +1978,78 @@ Common_Asm::AddSubtree(Common_Asm *this,ASM_Context *param_1,ASM_Instance *param
 
 bool __thiscall
 Common_Asm::PreCheckTransitions
-          (Common_Asm *this,ASM_Context *param_1,ASM_Instance *param_2,ASM_State *param_3,
-          int param_4,int *param_5)
+          (Common_Asm *this,ASM_Context *context,ASM_Instance *pInst,ASM_State *pState,
+          int cMaxRandomTransitionsOut,int *outRandomizedTransitionIndices)
 
 {
   int iVar1;
   int iVar2;
   int iVar3;
-  char *pcVar4;
-  int *piVar5;
-  int iVar6;
+  char *str;
+  int *piVar4;
+  int iVar5;
   undefined8 in_stack_ffffffffffffffb8;
-  undefined4 uVar7;
+  undefined4 uVar6;
   undefined8 in_stack_ffffffffffffffc0;
-  undefined4 uVar8;
+  undefined4 uVar7;
   
-  uVar7 = (undefined4)((ulonglong)in_stack_ffffffffffffffb8 >> 0x20);
-  uVar8 = (undefined4)((ulonglong)in_stack_ffffffffffffffc0 >> 0x20);
-  if (param_2 == (ASM_Instance *)0x0) {
+  uVar6 = (undefined4)((ulonglong)in_stack_ffffffffffffffb8 >> 0x20);
+  uVar7 = (undefined4)((ulonglong)in_stack_ffffffffffffffc0 >> 0x20);
+  if (pInst == (ASM_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\common_asm.cpp",0x2b4,
                        ASSERT_TYPE_ASSERT,"(pInst)","%s");
   }
-  if (param_3 != (ASM_State *)0x0) {
-    if (param_5 == (int *)0x0) {
+  if (pState != (ASM_State *)0x0) {
+    if (outRandomizedTransitionIndices == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\common_asm.cpp",0x2b6,
                          ASSERT_TYPE_ASSERT,"(outRandomizedTransitionIndices)","%s");
     }
-    iVar1 = param_3->m_Type;
-    if ((iVar1 == 4) && ((param_3->m_PlayAnim).m_FuncID != -1)) {
-      pcVar4 = va("%s %d");
-      Sys_ProfBeginNamedEvent(0xffffffff,pcVar4);
+    iVar1 = pState->m_Type;
+    if ((iVar1 == 4) && ((pState->m_PlayAnim).m_FuncID != -1)) {
+      str = ::va("%s %d");
+      Sys_ProfBeginNamedEvent(0xffffffff,str);
       (**(code **)(this->_padding_ + 0xb0))
-                (this,param_1,param_2,param_2->m_pASM->m_Name,CONCAT44(uVar7,param_2->m_EntNum),
-                 CONCAT44(uVar8,param_3->m_Name),&param_3->m_PlayAnim);
+                (this,context,pInst,pInst->m_pASM->m_Name,CONCAT44(uVar6,pInst->m_EntNum),
+                 CONCAT44(uVar7,pState->m_Name),&pState->m_PlayAnim);
       Sys_ProfEndNamedEvent();
-      iVar1 = param_3->m_Type;
+      iVar1 = pState->m_Type;
     }
     if (iVar1 == 5) {
-      if (param_4 < param_3->m_NumTransitions) {
-        SL_ConvertToString(param_3->m_Name);
+      if (cMaxRandomTransitionsOut < pState->m_NumTransitions) {
+        SL_ConvertToString(pState->m_Name);
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\common_asm.cpp",0x2c3,
                            ASSERT_TYPE_ASSERT,
                            "(pState->m_NumTransitions <= cMaxRandomTransitionsOut)",
                            "%s\n\texceeded max number of randomized transitions (%d) in state %s");
       }
-      iVar3 = param_3->m_NumTransitions;
-      iVar6 = 0;
-      piVar5 = param_5;
-      iVar2 = iVar6;
+      iVar3 = pState->m_NumTransitions;
+      iVar5 = 0;
+      piVar4 = outRandomizedTransitionIndices;
+      iVar2 = iVar5;
       if (0 < iVar3) {
         do {
-          *piVar5 = iVar2;
-          iVar3 = param_3->m_NumTransitions;
+          *piVar4 = iVar2;
+          iVar3 = pState->m_NumTransitions;
           iVar2 = iVar2 + 1;
-          piVar5 = piVar5 + 1;
+          piVar4 = piVar4 + 1;
         } while (iVar2 < iVar3);
       }
-      piVar5 = param_5;
+      piVar4 = outRandomizedTransitionIndices;
       if (0 < iVar3 + -1) {
         do {
-          iVar3 = (**(code **)(this->_padding_ + 0x88))(this,param_2,iVar6,iVar3 + -1,0);
-          if (iVar3 != iVar6) {
-            iVar2 = *piVar5;
-            *piVar5 = param_5[iVar3];
-            param_5[iVar3] = iVar2;
+          iVar3 = (**(code **)(this->_padding_ + 0x88))(this,pInst,iVar5,iVar3 + -1,0);
+          if (iVar3 != iVar5) {
+            iVar2 = *piVar4;
+            *piVar4 = outRandomizedTransitionIndices[iVar3];
+            outRandomizedTransitionIndices[iVar3] = iVar2;
           }
-          iVar3 = param_3->m_NumTransitions;
-          iVar6 = iVar6 + 1;
-          piVar5 = piVar5 + 1;
-        } while (iVar6 < iVar3 + -1);
+          iVar3 = pState->m_NumTransitions;
+          iVar5 = iVar5 + 1;
+          piVar4 = piVar4 + 1;
+        } while (iVar5 < iVar3 + -1);
       }
     }
     return iVar1 == 5;
@@ -2054,22 +2066,22 @@ red_black_tree_iterator<scr_string_t,ntl::red_black_tree_node<ntl::pair<scr_stri
  __thiscall
 ntl::
 red_black_tree<enum_scr_string_t,ntl::pair<enum_scr_string_t,ASM_*>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<enum_scr_string_t,ASM_*>_>,32,8>,ntl::return_pair_first<enum_scr_string_t,ASM_*>,ntl::less<enum_scr_string_t,enum_scr_string_t>_>
-::insert_node(void *this,red_black_tree_node_base *param_1,pair<scr_string_t,ASM_*> *param_2,
-             bool param_3,bool param_4)
+::insert_node(void *this,red_black_tree_node_base *p_insert,pair<scr_string_t,ASM_*> *r_element,
+             bool hintElementLessInsert,bool hintInsertLessElement)
 
 {
   longlong *plVar1;
-  ASM *pAVar2;
-  ASM_LogicGroup *pAVar3;
+  ASM *p_node;
+  ASM_LogicGroup *pAVar2;
+  int iVar3;
   int iVar4;
-  int iVar5;
   undefined7 in_register_00000089;
-  int *piVar6;
+  int *piVar5;
   char in_stack_00000030;
   uint uStack_44;
   
-  piVar6 = (int *)CONCAT71(in_register_00000089,param_3);
-  if (param_2 == (pair<scr_string_t,ASM_*> *)0x0) {
+  piVar5 = (int *)CONCAT71(in_register_00000089,hintElementLessInsert);
+  if (r_element == (pair<scr_string_t,ASM_*> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h",0x2b6,
                        ASSERT_TYPE_ASSERT,"( p_insert != 0 )","%s");
@@ -2087,42 +2099,43 @@ red_black_tree<enum_scr_string_t,ntl::pair<enum_scr_string_t,ASM_*>,ntl::fixed_p
                        ,0x12a,ASSERT_TYPE_ASSERT,"( !empty() )",
                        "Pool out of elements to allocate (Elem size=%zu, Num elems=%zu)");
   }
-  pAVar2 = (ASM *)*plVar1;
-  *plVar1 = (longlong)pAVar2->m_szName;
-  pAVar3 = *(ASM_LogicGroup **)piVar6;
-  iVar4 = piVar6[2];
-  iVar5 = piVar6[3];
-  pAVar2->m_szName = (char *)((ulonglong)uStack_44 << 0x20);
-  *(pair<scr_string_t,ASM_*> **)&pAVar2->m_Name = param_2;
-  pAVar2->m_States = (ASM_State *)0x0;
-  *(red_black_tree_node_base **)&pAVar2->m_NumStates = (red_black_tree_node_base *)0x0;
-  pAVar2->m_LogicGroups = pAVar3;
-  pAVar2->m_NumLogicGroups = iVar4;
-  *(int *)&pAVar2->field_0x2c = iVar5;
-  if (param_2 == (pair<scr_string_t,ASM_*> *)((longlong)this + 0x608)) {
-    *(ASM **)((longlong)this + 0x618) = pAVar2;
-    *(ASM **)((longlong)this + 0x610) = pAVar2;
+  p_node = (ASM *)*plVar1;
+  *plVar1 = (longlong)p_node->m_szName;
+  pAVar2 = *(ASM_LogicGroup **)piVar5;
+  iVar3 = piVar5[2];
+  iVar4 = piVar5[3];
+  p_node->m_szName = (char *)((ulonglong)uStack_44 << 0x20);
+  *(pair<scr_string_t,ASM_*> **)&p_node->m_Name = r_element;
+  p_node->m_States = (ASM_State *)0x0;
+  *(red_black_tree_node_base **)&p_node->m_NumStates = (red_black_tree_node_base *)0x0;
+  p_node->m_LogicGroups = pAVar2;
+  p_node->m_NumLogicGroups = iVar3;
+  *(int *)&p_node->field_0x2c = iVar4;
+  if (r_element == (pair<scr_string_t,ASM_*> *)((longlong)this + 0x608)) {
+    *(ASM **)((longlong)this + 0x618) = p_node;
+    *(ASM **)((longlong)this + 0x610) = p_node;
   }
   else {
-    if ((in_stack_00000030 == '\0') && ((param_4 || (*piVar6 < (int)param_2[2].first)))) {
-      *(ASM **)(param_2 + 1) = pAVar2;
-      if (param_2 == *(pair<scr_string_t,ASM_*> **)((longlong)this + 0x618)) {
-        *(ASM **)((longlong)this + 0x618) = pAVar2;
+    if ((in_stack_00000030 == '\0') &&
+       ((hintInsertLessElement || (*piVar5 < (int)r_element[2].first)))) {
+      *(ASM **)(r_element + 1) = p_node;
+      if (r_element == *(pair<scr_string_t,ASM_*> **)((longlong)this + 0x618)) {
+        *(ASM **)((longlong)this + 0x618) = p_node;
       }
       goto LAB_140292829;
     }
-    param_2[1].second = pAVar2;
-    if (param_2 != *(pair<scr_string_t,ASM_*> **)((longlong)this + 0x620)) goto LAB_140292829;
+    r_element[1].second = p_node;
+    if (r_element != *(pair<scr_string_t,ASM_*> **)((longlong)this + 0x620)) goto LAB_140292829;
   }
-  *(ASM **)((longlong)this + 0x620) = pAVar2;
+  *(ASM **)((longlong)this + 0x620) = p_node;
 LAB_140292829:
   red_black_tree_node_base::rebalance
-            ((red_black_tree_node_base *)pAVar2,
+            ((red_black_tree_node_base *)p_node,
              (red_black_tree_node_base **)((longlong)this + 0x610));
   *(longlong *)((longlong)this + 0x628) = *(longlong *)((longlong)this + 0x628) + 1;
-  *(ASM **)param_1 = pAVar2;
+  *(ASM **)p_insert = p_node;
   return (red_black_tree_iterator<scr_string_t,ntl::red_black_tree_node<ntl::pair<scr_string_t,ASM_*>_>,ntl::pair<scr_string_t,ASM_*>_*,ntl::pair<scr_string_t,ASM_*>_&>
-          )(red_black_tree_node<ntl::pair<scr_string_t,ASM_*>_> *)param_1;
+          )(red_black_tree_node<ntl::pair<scr_string_t,ASM_*>_> *)p_insert;
 }
 
 
@@ -2132,21 +2145,21 @@ red_black_tree_iterator<scr_string_t,ntl::red_black_tree_node<ntl::pair<scr_stri
  __thiscall
 ntl::
 red_black_tree<enum_scr_string_t,ntl::pair<enum_scr_string_t,bool>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<enum_scr_string_t,bool>_>,32,8>,ntl::return_pair_first<enum_scr_string_t,bool>,ntl::less<enum_scr_string_t,enum_scr_string_t>_>
-::insert_node(void *this,red_black_tree_node_base *param_1,pair<scr_string_t,bool> *param_2,
-             bool param_3,bool param_4)
+::insert_node(void *this,red_black_tree_node_base *p_insert,pair<scr_string_t,bool> *r_element,
+             bool hintElementLessInsert,bool hintInsertLessElement)
 
 {
   pair<scr_string_t,bool> pVar1;
-  pair<scr_string_t,bool> pVar2;
+  pair<scr_string_t,bool> p_node;
+  int iVar2;
   int iVar3;
-  int iVar4;
   undefined7 in_register_00000089;
-  int *piVar5;
+  int *piVar4;
   char in_stack_00000030;
   uint uStack_44;
   
-  piVar5 = (int *)CONCAT71(in_register_00000089,param_3);
-  if (param_2 == (pair<scr_string_t,bool> *)0x0) {
+  piVar4 = (int *)CONCAT71(in_register_00000089,hintElementLessInsert);
+  if (r_element == (pair<scr_string_t,bool> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h",0x2b6,
                        ASSERT_TYPE_ASSERT,"( p_insert != 0 )","%s");
@@ -2164,42 +2177,43 @@ red_black_tree<enum_scr_string_t,ntl::pair<enum_scr_string_t,bool>,ntl::fixed_po
                        ,0x12a,ASSERT_TYPE_ASSERT,"( !empty() )",
                        "Pool out of elements to allocate (Elem size=%zu, Num elems=%zu)");
   }
-  pVar2 = *(pair<scr_string_t,bool> *)pVar1;
-  *(longlong *)pVar1 = *(longlong *)pVar2;
-  iVar3 = piVar5[0];
-  iVar4 = piVar5[1];
-  *(ulonglong *)pVar2 = (ulonglong)uStack_44 << 0x20;
-  *(pair<scr_string_t,bool> **)((longlong)pVar2 + 8) = param_2;
-  *(red_black_tree_node_base **)((longlong)pVar2 + 0x10) = (red_black_tree_node_base *)0x0;
-  *(red_black_tree_node_base **)((longlong)pVar2 + 0x18) = (red_black_tree_node_base *)0x0;
-  ((red_black_tree_node_base *)((longlong)pVar2 + 0x20))->m_color = iVar3;
-  *(int *)&((red_black_tree_node_base *)((longlong)pVar2 + 0x20))->field_0x4 = iVar4;
-  if (param_2 == (pair<scr_string_t,bool> *)((longlong)this + 0x508)) {
-    *(pair<scr_string_t,bool> *)((longlong)this + 0x518) = pVar2;
-    *(pair<scr_string_t,bool> *)((longlong)this + 0x510) = pVar2;
+  p_node = *(pair<scr_string_t,bool> *)pVar1;
+  *(longlong *)pVar1 = *(longlong *)p_node;
+  iVar2 = piVar4[0];
+  iVar3 = piVar4[1];
+  *(ulonglong *)p_node = (ulonglong)uStack_44 << 0x20;
+  *(pair<scr_string_t,bool> **)((longlong)p_node + 8) = r_element;
+  *(red_black_tree_node_base **)((longlong)p_node + 0x10) = (red_black_tree_node_base *)0x0;
+  *(red_black_tree_node_base **)((longlong)p_node + 0x18) = (red_black_tree_node_base *)0x0;
+  ((red_black_tree_node_base *)((longlong)p_node + 0x20))->m_color = iVar2;
+  *(int *)&((red_black_tree_node_base *)((longlong)p_node + 0x20))->field_0x4 = iVar3;
+  if (r_element == (pair<scr_string_t,bool> *)((longlong)this + 0x508)) {
+    *(pair<scr_string_t,bool> *)((longlong)this + 0x518) = p_node;
+    *(pair<scr_string_t,bool> *)((longlong)this + 0x510) = p_node;
   }
   else {
-    if ((in_stack_00000030 == '\0') && ((param_4 || (*piVar5 < (int)param_2[4].first)))) {
-      param_2[2] = pVar2;
-      if (param_2 == *(pair<scr_string_t,bool> **)((longlong)this + 0x518)) {
-        *(pair<scr_string_t,bool> *)((longlong)this + 0x518) = pVar2;
+    if ((in_stack_00000030 == '\0') &&
+       ((hintInsertLessElement || (*piVar4 < (int)r_element[4].first)))) {
+      r_element[2] = p_node;
+      if (r_element == *(pair<scr_string_t,bool> **)((longlong)this + 0x518)) {
+        *(pair<scr_string_t,bool> *)((longlong)this + 0x518) = p_node;
       }
       goto LAB_140292a83;
     }
-    param_2[3] = pVar2;
-    if (param_2 != *(pair<scr_string_t,bool> **)((longlong)this + 0x520)) goto LAB_140292a83;
+    r_element[3] = p_node;
+    if (r_element != *(pair<scr_string_t,bool> **)((longlong)this + 0x520)) goto LAB_140292a83;
   }
-  *(pair<scr_string_t,bool> *)((longlong)this + 0x520) = pVar2;
+  *(pair<scr_string_t,bool> *)((longlong)this + 0x520) = p_node;
 LAB_140292a83:
   red_black_tree_node_base::rebalance
-            ((red_black_tree_node_base *)pVar2,(red_black_tree_node_base **)((longlong)this + 0x510)
-            );
+            ((red_black_tree_node_base *)p_node,
+             (red_black_tree_node_base **)((longlong)this + 0x510));
   *(longlong *)((longlong)this + 0x528) = *(longlong *)((longlong)this + 0x528) + 1;
-  param_1->m_color = pVar2.first;
-  param_1->field_0x4 = pVar2.second;
-  *(int3 *)&param_1->field_0x5 = pVar2._5_3_;
+  p_insert->m_color = p_node.first;
+  p_insert->field_0x4 = p_node.second;
+  *(int3 *)&p_insert->field_0x5 = p_node._5_3_;
   return (red_black_tree_iterator<scr_string_t,ntl::red_black_tree_node<ntl::pair<scr_string_t,bool>_>,ntl::pair<scr_string_t,bool>_*,ntl::pair<scr_string_t,bool>_&>
-          )(red_black_tree_node<ntl::pair<scr_string_t,bool>_> *)param_1;
+          )(red_black_tree_node<ntl::pair<scr_string_t,bool>_> *)p_insert;
 }
 
 
@@ -2216,100 +2230,100 @@ LAB_140292a83:
 
 ASM_Transition * __thiscall
 Common_Asm::CheckTransitions
-          (Common_Asm *this,ASM_Context *param_1,ASM_Instance *param_2,ASM_State *param_3,
-          ASM_TransitionList *param_4)
+          (Common_Asm *this,ASM_Context *context,ASM_Instance *pInst,ASM_State *pState,
+          ASM_TransitionList *pOutTransitionList)
 
 {
-  ASM *pAVar1;
+  ASM *pASM;
+  bool bVar1;
   bool bVar2;
-  bool bVar3;
-  char cVar4;
-  int iVar5;
-  ASM_State *pAVar6;
+  char cVar3;
+  int iVar4;
+  ASM_State *pAVar5;
+  ASM_Transition *pAVar6;
   ASM_Transition *pAVar7;
-  ASM_Transition *pAVar8;
-  char *pcVar9;
-  ASM_Transition *pAVar10;
-  int *piVar11;
-  int iVar12;
-  uint uVar13;
+  char *str;
+  ASM_Transition *pTransition;
+  int *piVar8;
+  int iVar9;
+  uint uVar10;
   undefined1 auStackY_118 [32];
   int local_b8 [24];
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_118;
-  if (param_2 == (ASM_Instance *)0x0) {
+  if (pInst == (ASM_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\common_asm.cpp",0x2db,
                        ASSERT_TYPE_ASSERT,"(pInst)","%s");
   }
-  if (param_3 == (ASM_State *)0x0) {
+  if (pState == (ASM_State *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\common_asm.cpp",0x2dc,
                        ASSERT_TYPE_ASSERT,"(pState)","%s");
   }
-  bVar3 = PreCheckTransitions(this,param_1,param_2,param_3,0x18,local_b8);
-  pAVar7 = (ASM_Transition *)0x0;
-  Utils::GetState(param_2->m_pASM,param_2->m_CurState);
-  if (0 < param_3->m_NumTransitions) {
-    piVar11 = local_b8;
+  bVar2 = PreCheckTransitions(this,context,pInst,pState,0x18,local_b8);
+  pAVar6 = (ASM_Transition *)0x0;
+  Utils::GetState(pInst->m_pASM,pInst->m_CurState);
+  if (0 < pState->m_NumTransitions) {
+    piVar8 = local_b8;
     do {
-      iVar12 = (int)pAVar7;
-      iVar5 = iVar12;
-      if (bVar3) {
-        iVar5 = *piVar11;
+      iVar9 = (int)pAVar6;
+      iVar4 = iVar9;
+      if (bVar2) {
+        iVar4 = *piVar8;
       }
-      pAVar1 = param_2->m_pASM;
-      pAVar10 = param_3->m_Transitions + iVar5;
-      pAVar6 = Utils::GetState(pAVar1,pAVar10->m_ToStateID);
-      if (pAVar6 == (ASM_State *)0x0) {
+      pASM = pInst->m_pASM;
+      pTransition = pState->m_Transitions + iVar4;
+      pAVar5 = Utils::GetState(pASM,pTransition->m_ToStateID);
+      if (pAVar5 == (ASM_State *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\common_asm.cpp",0x27f,
                            ASSERT_TYPE_ASSERT,"(pToState)","%s");
       }
-      ASM_TransitionList::Push(param_4,pAVar10);
-      cVar4 = (**(code **)(this->_padding_ + 0xc0))(this,param_1,param_2,pAVar1->m_Name);
-      if ((pAVar10->m_FuncName).m_bNegate != false) {
-        cVar4 = cVar4 == '\0';
+      ASM_TransitionList::Push(pOutTransitionList,pTransition);
+      cVar3 = (**(code **)(this->_padding_ + 0xc0))(this,context,pInst,pASM->m_Name);
+      if ((pTransition->m_FuncName).m_bNegate != false) {
+        cVar3 = cVar3 == '\0';
       }
-      if (cVar4 == '\0') {
-        pAVar7 = ASM_TransitionList::Pop(param_4);
-        if (pAVar7 != pAVar10) {
+      if (cVar3 == '\0') {
+        pAVar6 = ASM_TransitionList::Pop(pOutTransitionList);
+        if (pAVar6 != pTransition) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\common_asm.cpp",
                              0x2a8,ASSERT_TYPE_ASSERT,"(pTransitionListTop == pTransition)","%s");
         }
-        bVar2 = false;
+        bVar1 = false;
       }
       else {
-        bVar2 = true;
-        pAVar7 = pAVar10;
-        if (((pAVar6->m_Type - 2U < 4) &&
-            (pAVar7 = (ASM_Transition *)
-                      (**(code **)(this->_padding_ + 0x118))(this,param_1,param_2,pAVar6),
-            pAVar7 == (ASM_Transition *)0x0)) &&
-           (pAVar8 = ASM_TransitionList::Pop(param_4), pAVar8 != pAVar10)) {
+        bVar1 = true;
+        pAVar6 = pTransition;
+        if (((pAVar5->m_Type - 2U < 4) &&
+            (pAVar6 = (ASM_Transition *)
+                      (**(code **)(this->_padding_ + 0x118))(this,context,pInst,pAVar5),
+            pAVar6 == (ASM_Transition *)0x0)) &&
+           (pAVar7 = ASM_TransitionList::Pop(pOutTransitionList), pAVar7 != pTransition)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\common_asm.cpp",
                              0x29a,ASSERT_TYPE_ASSERT,"(pTransitionListTop == pTransition)","%s");
         }
-        if (pAVar7 != (ASM_Transition *)0x0) goto LAB_14028d229;
+        if (pAVar6 != (ASM_Transition *)0x0) goto LAB_14028d229;
       }
-      if ((param_3->m_Type == 3) && (bVar2)) break;
-      uVar13 = iVar12 + 1;
-      pAVar7 = (ASM_Transition *)(ulonglong)uVar13;
-      piVar11 = piVar11 + 1;
-    } while ((int)uVar13 < param_3->m_NumTransitions);
-    pAVar7 = (ASM_Transition *)0x0;
+      if ((pState->m_Type == 3) && (bVar1)) break;
+      uVar10 = iVar9 + 1;
+      pAVar6 = (ASM_Transition *)(ulonglong)uVar10;
+      piVar8 = piVar8 + 1;
+    } while ((int)uVar10 < pState->m_NumTransitions);
+    pAVar6 = (ASM_Transition *)0x0;
   }
 LAB_14028d229:
-  if ((param_3->m_Type == 4) && ((param_3->m_TerminateFunc).m_FuncID != -1)) {
-    pcVar9 = va("%s %d");
-    Sys_ProfBeginNamedEvent(0xffffffff,pcVar9);
-    (**(code **)(this->_padding_ + 0xb0))(this,param_1,param_2,param_2->m_pASM->m_Name);
+  if ((pState->m_Type == 4) && ((pState->m_TerminateFunc).m_FuncID != -1)) {
+    str = ::va("%s %d");
+    Sys_ProfBeginNamedEvent(0xffffffff,str);
+    (**(code **)(this->_padding_ + 0xb0))(this,context,pInst,pInst->m_pASM->m_Name);
     Sys_ProfEndNamedEvent();
   }
-  return pAVar7;
+  return pAVar6;
 }
 
 
@@ -2318,17 +2332,17 @@ LAB_14028d229:
 void __thiscall
 ntl::
 red_black_tree<enum_scr_string_t,ntl::pair<enum_scr_string_t,ASM_*>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<enum_scr_string_t,ASM_*>_>,32,8>,ntl::return_pair_first<enum_scr_string_t,ASM_*>,ntl::less<enum_scr_string_t,enum_scr_string_t>_>
-::erase_tree(void *this,red_black_tree_node<ntl::pair<scr_string_t,ASM_*>_> *param_1)
+::erase_tree(void *this,red_black_tree_node<ntl::pair<scr_string_t,ASM_*>_> *p_node)
 
 {
   red_black_tree_node<ntl::pair<scr_string_t,ASM_*>_> *prVar1;
   
-  while (param_1 != (red_black_tree_node<ntl::pair<scr_string_t,ASM_*>_> *)0x0) {
-    erase_tree(this,(red_black_tree_node<ntl::pair<scr_string_t,ASM_*>_> *)param_1->_padding_);
-    prVar1 = (red_black_tree_node<ntl::pair<scr_string_t,ASM_*>_> *)param_1->_padding_;
-    param_1->_padding_ = *(longlong *)((longlong)this + 0x600);
-    *(red_black_tree_node<ntl::pair<scr_string_t,ASM_*>_> **)((longlong)this + 0x600) = param_1;
-    param_1 = prVar1;
+  while (p_node != (red_black_tree_node<ntl::pair<scr_string_t,ASM_*>_> *)0x0) {
+    erase_tree(this,(red_black_tree_node<ntl::pair<scr_string_t,ASM_*>_> *)p_node->_padding_);
+    prVar1 = (red_black_tree_node<ntl::pair<scr_string_t,ASM_*>_> *)p_node->_padding_;
+    p_node->_padding_ = *(longlong *)((longlong)this + 0x600);
+    *(red_black_tree_node<ntl::pair<scr_string_t,ASM_*>_> **)((longlong)this + 0x600) = p_node;
+    p_node = prVar1;
   }
   return;
 }
@@ -2339,17 +2353,17 @@ red_black_tree<enum_scr_string_t,ntl::pair<enum_scr_string_t,ASM_*>,ntl::fixed_p
 void __thiscall
 ntl::
 red_black_tree<enum_scr_string_t,ntl::pair<enum_scr_string_t,bool>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<enum_scr_string_t,bool>_>,32,8>,ntl::return_pair_first<enum_scr_string_t,bool>,ntl::less<enum_scr_string_t,enum_scr_string_t>_>
-::erase_tree(void *this,red_black_tree_node<ntl::pair<scr_string_t,bool>_> *param_1)
+::erase_tree(void *this,red_black_tree_node<ntl::pair<scr_string_t,bool>_> *p_node)
 
 {
   red_black_tree_node<ntl::pair<scr_string_t,bool>_> *prVar1;
   
-  while (param_1 != (red_black_tree_node<ntl::pair<scr_string_t,bool>_> *)0x0) {
-    erase_tree(this,(red_black_tree_node<ntl::pair<scr_string_t,bool>_> *)param_1->_padding_);
-    prVar1 = (red_black_tree_node<ntl::pair<scr_string_t,bool>_> *)param_1->_padding_;
-    param_1->_padding_ = *(longlong *)((longlong)this + 0x500);
-    *(red_black_tree_node<ntl::pair<scr_string_t,bool>_> **)((longlong)this + 0x500) = param_1;
-    param_1 = prVar1;
+  while (p_node != (red_black_tree_node<ntl::pair<scr_string_t,bool>_> *)0x0) {
+    erase_tree(this,(red_black_tree_node<ntl::pair<scr_string_t,bool>_> *)p_node->_padding_);
+    prVar1 = (red_black_tree_node<ntl::pair<scr_string_t,bool>_> *)p_node->_padding_;
+    p_node->_padding_ = *(longlong *)((longlong)this + 0x500);
+    *(red_black_tree_node<ntl::pair<scr_string_t,bool>_> **)((longlong)this + 0x500) = p_node;
+    p_node = prVar1;
   }
   return;
 }
@@ -2366,33 +2380,33 @@ red_black_tree<enum_scr_string_t,ntl::pair<enum_scr_string_t,bool>,ntl::fixed_po
 
 void __thiscall
 Common_Asm::PostCheckTransitions
-          (Common_Asm *this,ASM_Context *param_1,ASM_Instance *param_2,ASM_State *param_3)
+          (Common_Asm *this,ASM_Context *context,ASM_Instance *pInst,ASM_State *pState)
 
 {
-  char *pcVar1;
+  char *str;
   undefined8 in_stack_ffffffffffffffd8;
-  undefined4 uVar2;
+  undefined4 uVar1;
   undefined8 in_stack_ffffffffffffffe0;
-  undefined4 uVar3;
+  undefined4 uVar2;
   
-  uVar2 = (undefined4)((ulonglong)in_stack_ffffffffffffffd8 >> 0x20);
-  uVar3 = (undefined4)((ulonglong)in_stack_ffffffffffffffe0 >> 0x20);
-  if (param_2 == (ASM_Instance *)0x0) {
+  uVar1 = (undefined4)((ulonglong)in_stack_ffffffffffffffd8 >> 0x20);
+  uVar2 = (undefined4)((ulonglong)in_stack_ffffffffffffffe0 >> 0x20);
+  if (pInst == (ASM_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\common_asm.cpp",0x307,
                        ASSERT_TYPE_ASSERT,"(pInst)","%s");
   }
-  if (param_3 == (ASM_State *)0x0) {
+  if (pState == (ASM_State *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\common_asm.cpp",0x308,
                        ASSERT_TYPE_ASSERT,"(pState)","%s");
   }
-  if ((param_3->m_Type == 4) && ((param_3->m_TerminateFunc).m_FuncID != -1)) {
-    pcVar1 = va("%s %d");
-    Sys_ProfBeginNamedEvent(0xffffffff,pcVar1);
+  if ((pState->m_Type == 4) && ((pState->m_TerminateFunc).m_FuncID != -1)) {
+    str = ::va("%s %d");
+    Sys_ProfBeginNamedEvent(0xffffffff,str);
     (**(code **)(this->_padding_ + 0xb0))
-              (this,param_1,param_2,param_2->m_pASM->m_Name,CONCAT44(uVar2,param_2->m_EntNum),
-               CONCAT44(uVar3,param_3->m_Name),&param_3->m_TerminateFunc);
+              (this,context,pInst,pInst->m_pASM->m_Name,CONCAT44(uVar1,pInst->m_EntNum),
+               CONCAT44(uVar2,pState->m_Name),&pState->m_TerminateFunc);
     Sys_ProfEndNamedEvent();
   }
   return;
@@ -2401,31 +2415,30 @@ Common_Asm::PostCheckTransitions
 
 // 14028F600  GetStateByName  (bgame/asm/common_asm.cpp:788)
 
-ASM_State * __thiscall
-Common_Asm::GetStateByName(Common_Asm *this,ASM *param_1,scr_string_t param_2)
+ASM_State * __thiscall Common_Asm::GetStateByName(Common_Asm *this,ASM *pASM,scr_string_t stateName)
 
 {
   scr_string_t *psVar1;
   ulonglong uVar2;
   ulonglong uVar3;
   
-  if (param_1 == (ASM *)0x0) {
+  if (pASM == (ASM *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\common_asm.cpp",0x315,
                        ASSERT_TYPE_ASSERT,"(pASM)","%s");
   }
   uVar2 = 0;
-  if (0 < param_1->m_NumStates) {
-    psVar1 = &param_1->m_States->m_Name;
+  if (0 < pASM->m_NumStates) {
+    psVar1 = &pASM->m_States->m_Name;
     uVar3 = uVar2;
     do {
-      if (*psVar1 == param_2) {
-        return param_1->m_States + (int)uVar3;
+      if (*psVar1 == stateName) {
+        return pASM->m_States + (int)uVar3;
       }
       uVar3 = (ulonglong)((int)uVar3 + 1);
       uVar2 = uVar2 + 1;
       psVar1 = psVar1 + 0x3e;
-    } while ((longlong)uVar2 < (longlong)param_1->m_NumStates);
+    } while ((longlong)uVar2 < (longlong)pASM->m_NumStates);
   }
   return (ASM_State *)0x0;
 }
@@ -2442,34 +2455,34 @@ Common_Asm::GetStateByName(Common_Asm *this,ASM *param_1,scr_string_t param_2)
 
 ASM_Error __thiscall
 Common_Asm::ChooseAnim
-          (Common_Asm *this,ASM_Context *param_1,int param_2,scr_string_t param_3,
-          scr_string_t param_4,int *param_5)
+          (Common_Asm *this,ASM_Context *context,int entNum,scr_string_t asmName,
+          scr_string_t stateName,int *outEntryIndex)
 
 {
   ASM_Error AVar1;
-  ASM_Instance *pAVar2;
-  ASM_State *pAVar3;
+  ASM_Instance *pInst;
+  ASM_State *pAVar2;
   
-  pAVar2 = (ASM_Instance *)(**(code **)(this->_padding_ + 0x18))();
-  if (pAVar2 == (ASM_Instance *)0x0) {
+  pInst = (ASM_Instance *)(**(code **)(this->_padding_ + 0x18))();
+  if (pInst == (ASM_Instance *)0x0) {
     AVar1 = ASM_ERR_NO_INST;
   }
   else {
-    if ((pAVar2->m_pASM->m_Name != param_3) &&
-       (pAVar2 = Utils::GetSubtree(pAVar2,param_3), pAVar2 == (ASM_Instance *)0x0)) {
+    if ((pInst->m_pASM->m_Name != asmName) &&
+       (pInst = Utils::GetSubtree(pInst,asmName), pInst == (ASM_Instance *)0x0)) {
       return ASM_ERR_NO_SUBTREE;
     }
-    pAVar3 = Utils::GetState(pAVar2->m_pASM,pAVar2->m_CurState);
-    if ((param_4 != 0) && (pAVar3->m_Name != param_4)) {
-      pAVar3 = (ASM_State *)(**(code **)(this->_padding_ + 0x48))(this,pAVar2->m_pASM);
+    pAVar2 = Utils::GetState(pInst->m_pASM,pInst->m_CurState);
+    if ((stateName != 0) && (pAVar2->m_Name != stateName)) {
+      pAVar2 = (ASM_State *)(**(code **)(this->_padding_ + 0x48))(this,pInst->m_pASM);
     }
-    if (pAVar3 == (ASM_State *)0x0) {
+    if (pAVar2 == (ASM_State *)0x0) {
       AVar1 = ASM_ERR_NO_STATE;
     }
     else {
       (**(code **)(this->_padding_ + 200))
-                (this,param_1,pAVar2,pAVar2->m_pASM->m_Name,param_2,pAVar3->m_Name,
-                 &pAVar3->m_ChooseAnimFunc,param_5);
+                (this,context,pInst,pInst->m_pASM->m_Name,entNum,pAVar2->m_Name,
+                 &pAVar2->m_ChooseAnimFunc,outEntryIndex);
       AVar1 = ASM_ERR_NONE;
     }
   }
@@ -2488,35 +2501,36 @@ Common_Asm::ChooseAnim
 
 ASM_Error __thiscall
 Common_Asm::ChooseAnimWithParamOverride
-          (Common_Asm *this,ASM_Context *param_1,int param_2,scr_string_t param_3,
-          scr_string_t param_4,int param_5,ASM_Function_Param *param_6,int *param_7)
+          (Common_Asm *this,ASM_Context *context,int entNum,scr_string_t asmName,
+          scr_string_t stateName,int numParamsOverride,ASM_Function_Param *pParamsOverride,
+          int *outEntryIndex)
 
 {
   ASM_Error AVar1;
-  ASM_Instance *pAVar2;
-  ASM_State *pAVar3;
+  ASM_Instance *pInst;
+  ASM_State *pAVar2;
   
-  pAVar2 = (ASM_Instance *)(**(code **)(this->_padding_ + 0x18))();
-  if (pAVar2 == (ASM_Instance *)0x0) {
+  pInst = (ASM_Instance *)(**(code **)(this->_padding_ + 0x18))();
+  if (pInst == (ASM_Instance *)0x0) {
     AVar1 = ASM_ERR_NO_INST;
   }
   else {
-    if ((pAVar2->m_pASM->m_Name != param_3) &&
-       (pAVar2 = Utils::GetSubtree(pAVar2,param_3), pAVar2 == (ASM_Instance *)0x0)) {
+    if ((pInst->m_pASM->m_Name != asmName) &&
+       (pInst = Utils::GetSubtree(pInst,asmName), pInst == (ASM_Instance *)0x0)) {
       return ASM_ERR_NO_SUBTREE;
     }
-    pAVar3 = Utils::GetState(pAVar2->m_pASM,pAVar2->m_CurState);
-    if ((param_4 != 0) && (pAVar3->m_Name != param_4)) {
-      pAVar3 = (ASM_State *)(**(code **)(this->_padding_ + 0x48))(this,pAVar2->m_pASM,param_4);
+    pAVar2 = Utils::GetState(pInst->m_pASM,pInst->m_CurState);
+    if ((stateName != 0) && (pAVar2->m_Name != stateName)) {
+      pAVar2 = (ASM_State *)(**(code **)(this->_padding_ + 0x48))(this,pInst->m_pASM,stateName);
     }
-    if (pAVar3 == (ASM_State *)0x0) {
+    if (pAVar2 == (ASM_State *)0x0) {
       AVar1 = ASM_ERR_NO_STATE;
     }
     else {
       (**(code **)(this->_padding_ + 0xd0))
-                (this,param_1,pAVar2,pAVar2->m_pASM->m_Name,param_2,param_4,
-                 (pAVar3->m_ChooseAnimFunc).m_FuncID,param_5,param_6,
-                 (pAVar3->m_ChooseAnimFunc).m_bBuiltin,param_7);
+                (this,context,pInst,pInst->m_pASM->m_Name,entNum,stateName,
+                 (pAVar2->m_ChooseAnimFunc).m_FuncID,numParamsOverride,pParamsOverride,
+                 (pAVar2->m_ChooseAnimFunc).m_bBuiltin,outEntryIndex);
       AVar1 = ASM_ERR_NONE;
     }
   }
@@ -2535,30 +2549,32 @@ Common_Asm::ChooseAnimWithParamOverride
 
 ASM_Error __thiscall
 Common_Asm::SetState
-          (Common_Asm *this,ASM_Context *param_1,ASM_Instance *param_2,ASM_State *param_3,
-          int param_4,ASM_Function_Param *param_5)
+          (Common_Asm *this,ASM_Context *context,ASM_Instance *pInst,ASM_State *pState,
+          int numParamsOverrideEntry,ASM_Function_Param *pParamsOverrideEntry)
 
 {
-  ASM_Transition *pAVar1;
+  ASM_Transition *pTransitionIn;
   ASM_TransitionList local_48;
   
-  pAVar1 = (ASM_Transition *)0x0;
+  pTransitionIn = (ASM_Transition *)0x0;
   ASM_TransitionList::ASM_TransitionList(&local_48);
-  if (param_3->m_Type == 2) {
-    pAVar1 = (ASM_Transition *)
-             (**(code **)(this->_padding_ + 0x118))(this,param_1,param_2,param_3,&local_48);
-    if (pAVar1 == (ASM_Transition *)0x0) {
+  if (pState->m_Type == 2) {
+    pTransitionIn =
+         (ASM_Transition *)
+         (**(code **)(this->_padding_ + 0x118))(this,context,pInst,pState,&local_48);
+    if (pTransitionIn == (ASM_Transition *)0x0) {
       return ASM_ERR_NO_PASS;
     }
-    param_3 = Utils::GetState(param_2->m_pASM,pAVar1->m_ToStateID);
-    if (param_3->m_Type == 2) {
+    pState = Utils::GetState(pInst->m_pASM,pTransitionIn->m_ToStateID);
+    if (pState->m_Type == 2) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\common_asm.cpp",0x367,
                          ASSERT_TYPE_ASSERT,"(pState->m_Type != ASM_STATE_PASSTHROUGH)","%s");
     }
   }
-  TerminateState(this,param_1,param_2,param_2->m_CurState,param_3->m_ID,false);
-  EnterState(this,param_1,param_2,param_3->m_ID,pAVar1,param_4,param_5,&local_48);
+  TerminateState(this,context,pInst,pInst->m_CurState,pState->m_ID,false);
+  EnterState(this,context,pInst,pState->m_ID,pTransitionIn,numParamsOverrideEntry,
+             pParamsOverrideEntry,&local_48);
   return ASM_ERR_NONE;
 }
 
@@ -2574,18 +2590,18 @@ Common_Asm::SetState
 
 ASM_Error __thiscall
 Common_Asm::SetState
-          (Common_Asm *this,ASM_Context *param_1,ASM_Instance *param_2,scr_string_t param_3,
-          int param_4,ASM_Function_Param *param_5)
+          (Common_Asm *this,ASM_Context *context,ASM_Instance *pInst,scr_string_t stateName,
+          int numParamsOverrideEntry,ASM_Function_Param *pParamsOverrideEntry)
 
 {
   ASM_Error AVar1;
-  ASM_State *pAVar2;
+  ASM_State *pState;
   
-  pAVar2 = (ASM_State *)(**(code **)(this->_padding_ + 0x48))(this,param_2->m_pASM,param_3);
-  if (pAVar2 == (ASM_State *)0x0) {
+  pState = (ASM_State *)(**(code **)(this->_padding_ + 0x48))(this,pInst->m_pASM,stateName);
+  if (pState == (ASM_State *)0x0) {
     return ASM_ERR_NO_STATE;
   }
-  AVar1 = SetState(this,param_1,param_2,pAVar2,param_4,param_5);
+  AVar1 = SetState(this,context,pInst,pState,numParamsOverrideEntry,pParamsOverrideEntry);
   return AVar1;
 }
 
@@ -2599,39 +2615,39 @@ Common_Asm::SetState
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-ASM_Error __thiscall Common_Asm::Death(Common_Asm *this,ASM_Context *param_1,ASM_Instance *param_2)
+ASM_Error __thiscall Common_Asm::Death(Common_Asm *this,ASM_Context *context,ASM_Instance *pInst)
 
 {
-  ASM *pAVar1;
-  ASM_Error AVar2;
-  ASM_State *pAVar3;
-  ASM_State *pAVar4;
+  ASM *pASM;
+  ASM_Error AVar1;
+  ASM_State *pAVar2;
+  ASM_State *pState;
   
-  if (param_2 == (ASM_Instance *)0x0) {
+  if (pInst == (ASM_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\common_asm.cpp",0x37c,
                        ASSERT_TYPE_ASSERT,"(pInst)","%s");
   }
-  pAVar1 = param_2->m_pASM;
-  if (pAVar1 == (ASM *)0x0) {
+  pASM = pInst->m_pASM;
+  if (pASM == (ASM *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\common_asm.cpp",0x37f,
                        ASSERT_TYPE_ASSERT,"(pASM)","%s");
   }
-  pAVar3 = Utils::GetState(pAVar1,param_2->m_CurState);
-  if (pAVar3 == (ASM_State *)0x0) {
+  pAVar2 = Utils::GetState(pASM,pInst->m_CurState);
+  if (pAVar2 == (ASM_State *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\common_asm.cpp",0x382,
                        ASSERT_TYPE_ASSERT,"(pCurState)","%s");
   }
-  if ((param_2->m_bPrimary == false) || (pAVar3->m_DeathState == -1)) {
-    AVar2 = ASM_ERR_NONE;
+  if ((pInst->m_bPrimary == false) || (pAVar2->m_DeathState == -1)) {
+    AVar1 = ASM_ERR_NONE;
   }
   else {
-    pAVar4 = Utils::GetState(pAVar1,pAVar3->m_DeathState);
-    AVar2 = SetState(this,param_1,param_2,pAVar4,pAVar3->m_DeathNumParams,pAVar3->m_DeathParams);
+    pState = Utils::GetState(pASM,pAVar2->m_DeathState);
+    AVar1 = SetState(this,context,pInst,pState,pAVar2->m_DeathNumParams,pAVar2->m_DeathParams);
   }
-  return AVar2;
+  return AVar1;
 }
 
 
@@ -2646,50 +2662,50 @@ ASM_Error __thiscall Common_Asm::Death(Common_Asm *this,ASM_Context *param_1,ASM
 
 void __thiscall
 Common_Asm::DoTraverse
-          (Common_Asm *this,ASM_Context *param_1,ASM_Instance *param_2,scr_string_t param_3)
+          (Common_Asm *this,ASM_Context *context,ASM_Instance *pInst,scr_string_t stateName)
 
 {
   ASM *pAVar1;
+  ASM_State *pState;
   ASM_State *pAVar2;
-  ASM_State *pAVar3;
   
-  if (param_2 == (ASM_Instance *)0x0) {
+  if (pInst == (ASM_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\common_asm.cpp",0x39b,
                        ASSERT_TYPE_ASSERT,"(pInst)","%s");
   }
-  if (param_3 == 0) {
+  if (stateName == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\common_asm.cpp",0x39c,
                        ASSERT_TYPE_ASSERT,"(stateName != ( static_cast< scr_string_t >( 0 ) ))","%s"
                       );
   }
-  pAVar1 = param_2->m_pASM;
+  pAVar1 = pInst->m_pASM;
   if (pAVar1 == (ASM *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\common_asm.cpp",0x39f,
                        ASSERT_TYPE_ASSERT,"(pASM)","%s");
   }
-  if (0x7ff < (uint)param_2->m_EntNum) {
+  if (0x7ff < (uint)pInst->m_EntNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\common_asm.cpp",0x3a1,
                        ASSERT_TYPE_ASSERT,"(unsigned)( pInst->m_EntNum ) < (unsigned)( ( 2048 ) )",
                        "pInst->m_EntNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  pAVar2 = (ASM_State *)(**(code **)(this->_padding_ + 0x48))(this,pAVar1,param_3);
-  if (pAVar2 == (ASM_State *)0x0) {
-    pAVar2 = (ASM_State *)(**(code **)(this->_padding_ + 0x48))(this,pAVar1);
-    if (pAVar2 == (ASM_State *)0x0) {
-      SL_ConvertToString(param_3);
+  pState = (ASM_State *)(**(code **)(this->_padding_ + 0x48))(this,pAVar1,stateName);
+  if (pState == (ASM_State *)0x0) {
+    pState = (ASM_State *)(**(code **)(this->_padding_ + 0x48))(this,pAVar1);
+    if (pState == (ASM_State *)0x0) {
+      SL_ConvertToString(stateName);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\common_asm.cpp",0x3a5,
                          ASSERT_TYPE_ASSERT,"( pTraverseState )",
                          "Unable to find traverse state %s or traverse_external in asm %s");
     }
   }
-  pAVar3 = Utils::GetState(param_2->m_pASM,param_2->m_CurState);
-  if (pAVar3->m_Name != pAVar2->m_Name) {
-    SetState(this,param_1,param_2,pAVar2,0,(ASM_Function_Param *)0x0);
+  pAVar2 = Utils::GetState(pInst->m_pASM,pInst->m_CurState);
+  if (pAVar2->m_Name != pState->m_Name) {
+    SetState(this,context,pInst,pState,0,(ASM_Function_Param *)0x0);
   }
   return;
 }
@@ -2705,7 +2721,7 @@ Common_Asm::DoTraverse
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 ASM_EphemeralEvent * __thiscall
-Common_Asm::GetEphemeralEventTable(Common_Asm *this,ASM_Instance *param_1)
+Common_Asm::GetEphemeralEventTable(Common_Asm *this,ASM_Instance *pInst)
 
 {
   longlong lVar1;
@@ -2716,7 +2732,7 @@ Common_Asm::GetEphemeralEventTable(Common_Asm *this,ASM_Instance *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\common_asm.cpp",0x3b5,
                        ASSERT_TYPE_ASSERT,"(ephemeralEventTables)","%s");
   }
-  if ((uint)this->m_MaxEphemeralTables <= (uint)param_1->m_EphemeralTableIndex) {
+  if ((uint)this->m_MaxEphemeralTables <= (uint)pInst->m_EphemeralTableIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\common_asm.cpp",0x3b6,
                        ASSERT_TYPE_ASSERT,
@@ -2725,13 +2741,13 @@ Common_Asm::GetEphemeralEventTable(Common_Asm *this,ASM_Instance *param_1)
                        "pInst->m_EphemeralTableIndex doesn\'t index m_MaxEphemeralTables\n\t%i not in [0, %i)"
                       );
   }
-  if (*(char *)((ulonglong)param_1->m_EphemeralTableIndex * 100 + 0x60 + lVar1) == '\0') {
+  if (*(char *)((ulonglong)pInst->m_EphemeralTableIndex * 100 + 0x60 + lVar1) == '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\common_asm.cpp",0x3b7,
                        ASSERT_TYPE_ASSERT,
                        "(ephemeralEventTables[ pInst->m_EphemeralTableIndex ].m_bInUse)","%s");
   }
-  return (ASM_EphemeralEvent *)((ulonglong)param_1->m_EphemeralTableIndex * 100 + lVar1);
+  return (ASM_EphemeralEvent *)((ulonglong)pInst->m_EphemeralTableIndex * 100 + lVar1);
 }
 
 
@@ -2744,56 +2760,56 @@ Common_Asm::GetEphemeralEventTable(Common_Asm *this,ASM_Instance *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __thiscall Common_Asm::ClearEphemeralEventsByInstance(Common_Asm *this,ASM_Instance *param_1)
+void __thiscall Common_Asm::ClearEphemeralEventsByInstance(Common_Asm *this,ASM_Instance *pInst)
 
 {
-  scrContext_t *psVar1;
+  scrContext_t *scrContext;
+  uint uVar1;
   uint uVar2;
-  uint uVar3;
-  ASM_EphemeralEvent *pAVar4;
-  int *piVar5;
-  longlong lVar6;
+  ASM_EphemeralEvent *pAVar3;
+  int *piVar4;
+  longlong lVar5;
   
   Sys_ProfBeginNamedEvent(0xffffffff,"ASM_ClearEphemeralEvents");
-  uVar2 = (**(code **)(this->_padding_ + 0xe8))(this,param_1);
-  if (param_1->m_EphemeralTableIndex == 0xff) {
+  uVar1 = (**(code **)(this->_padding_ + 0xe8))(this,pInst);
+  if (pInst->m_EphemeralTableIndex == 0xff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\common_asm.cpp",0x3c5,
                        ASSERT_TYPE_ASSERT,
                        "(pInst->m_EphemeralTableIndex != INVALID_EPHEMERAL_TABLE_INDEX)","%s");
   }
-  pAVar4 = GetEphemeralEventTable(this,param_1);
-  lVar6 = 0;
-  piVar5 = &pAVar4->m_ParamID;
+  pAVar3 = GetEphemeralEventTable(this,pInst);
+  lVar5 = 0;
+  piVar4 = &pAVar3->m_ParamID;
   do {
-    if (piVar5[-1] == 0) break;
-    Scr_SetString((scr_string_t *)(piVar5 + -2),0);
-    Scr_SetString((scr_string_t *)(piVar5 + -1),0);
-    if (*piVar5 != 0xffffffff) {
-      psVar1 = param_1->m_pScrContext;
-      if (psVar1 == (scrContext_t *)0x0) {
+    if (piVar4[-1] == 0) break;
+    Scr_SetString((scr_string_t *)(piVar4 + -2),0);
+    Scr_SetString((scr_string_t *)(piVar4 + -1),0);
+    if (*piVar4 != 0xffffffff) {
+      scrContext = pInst->m_pScrContext;
+      if (scrContext == (scrContext_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\common_asm.cpp",0x3d3,
                            ASSERT_TYPE_ASSERT,"( pScrContext )","%s");
       }
-      uVar3 = FindArrayVariable(psVar1,uVar2,*piVar5);
-      if (uVar3 == 0) {
+      uVar2 = FindArrayVariable(scrContext,uVar1,*piVar4);
+      if (uVar2 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\common_asm.cpp",0x3d5,
                            ASSERT_TYPE_ASSERT,
                            "(FindArrayVariable( *pScrContext, paramTableID, pEvent->m_ParamID ))",
                            "%s");
       }
-      RemoveArrayVariable(psVar1,uVar2,*piVar5);
-      *piVar5 = 0xffffffff;
+      RemoveArrayVariable(scrContext,uVar1,*piVar4);
+      *piVar4 = 0xffffffff;
     }
-    lVar6 = lVar6 + 1;
-    piVar5 = piVar5 + 4;
-  } while (lVar6 < 6);
-  if (uVar2 != 0) {
-    if (param_1->m_pScrContext != (scrContext_t *)0x0) {
-      uVar2 = GetArraySize(param_1->m_pScrContext,uVar2);
-      if (uVar2 == 0) goto LAB_14028d7df;
+    lVar5 = lVar5 + 1;
+    piVar4 = piVar4 + 4;
+  } while (lVar5 < 6);
+  if (uVar1 != 0) {
+    if (pInst->m_pScrContext != (scrContext_t *)0x0) {
+      uVar1 = GetArraySize(pInst->m_pScrContext,uVar1);
+      if (uVar1 == 0) goto LAB_14028d7df;
     }
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\common_asm.cpp",0x3da,
@@ -2826,15 +2842,15 @@ ASM_Mode __thiscall Common_Asm::GetMode(Common_Asm *this)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 int __thiscall
-Common_Asm::AddEventData(Common_Asm *this,ASM_Instance *param_1,int param_2,VariableValue *param_3)
+Common_Asm::AddEventData(Common_Asm *this,ASM_Instance *pInst,int paramIndex,VariableValue *pData)
 
 {
-  uint uVar1;
-  int iVar2;
+  uint eventTableID;
+  int iVar1;
   
-  uVar1 = (**(code **)(this->_padding_ + 0xe0))();
-  iVar2 = Utils::AddEventData_Internal(param_1->m_pScrContext,uVar1,param_2,param_3);
-  return iVar2;
+  eventTableID = (**(code **)(this->_padding_ + 0xe0))();
+  iVar1 = Utils::AddEventData_Internal(pInst->m_pScrContext,eventTableID,paramIndex,pData);
+  return iVar1;
 }
 
 
@@ -2848,15 +2864,15 @@ Common_Asm::AddEventData(Common_Asm *this,ASM_Instance *param_1,int param_2,Vari
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 int __thiscall
-Common_Asm::AddEphemeralEventData(Common_Asm *this,ASM_Instance *param_1,VariableValue *param_2)
+Common_Asm::AddEphemeralEventData(Common_Asm *this,ASM_Instance *pInst,VariableValue *pData)
 
 {
-  uint uVar1;
-  int iVar2;
+  uint eventTableID;
+  int iVar1;
   
-  uVar1 = (**(code **)(this->_padding_ + 0xe8))();
-  iVar2 = Utils::AddEventData_Internal(param_1->m_pScrContext,uVar1,-1,param_2);
-  return iVar2;
+  eventTableID = (**(code **)(this->_padding_ + 0xe8))();
+  iVar1 = Utils::AddEventData_Internal(pInst->m_pScrContext,eventTableID,-1,pData);
+  return iVar1;
 }
 
 
@@ -2871,11 +2887,11 @@ Common_Asm::AddEphemeralEventData(Common_Asm *this,ASM_Instance *param_1,Variabl
 
 void __thiscall
 Common_Asm::FireEphemeralEvent
-          (Common_Asm *this,ASM_Context *param_1,ASM_Instance *param_2,scr_string_t param_3,
-          scr_string_t param_4)
+          (Common_Asm *this,ASM_Context *context,ASM_Instance *pInst,scr_string_t tagName,
+          scr_string_t eventName)
 
 {
-  FireEphemeralEvent(this,param_1,param_2,param_3,param_4,(VariableValue *)0x0);
+  FireEphemeralEvent(this,context,pInst,tagName,eventName,(VariableValue *)0x0);
   return;
 }
 
@@ -2891,36 +2907,36 @@ Common_Asm::FireEphemeralEvent
 
 void __thiscall
 Common_Asm::FireEphemeralEvent
-          (Common_Asm *this,ASM_Context *param_1,ASM_Instance *param_2,scr_string_t param_3,
-          scr_string_t param_4,VariableValue *param_5)
+          (Common_Asm *this,ASM_Context *context,ASM_Instance *pInst,scr_string_t tagName,
+          scr_string_t eventName,VariableValue *pParam)
 
 {
-  scrContext_t *psVar1;
+  scrContext_t *scrContext;
+  uint uVar1;
   uint uVar2;
-  uint uVar3;
-  ASM_EphemeralEvent *pAVar4;
-  scr_string_t *psVar5;
-  longlong lVar6;
-  int iVar7;
+  ASM_EphemeralEvent *pAVar3;
+  scr_string_t *psVar4;
+  longlong lVar5;
+  int iVar6;
   
-  if (param_2 == (ASM_Instance *)0x0) {
+  if (pInst == (ASM_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\common_asm.cpp",0x3fc,
                        ASSERT_TYPE_ASSERT,"(pInst)","%s");
   }
   Sys_ProfBeginNamedEvent(0xffffffff,"ASM_FireEphemeralEvent");
-  if (param_2->m_bPrimary == false) {
-    param_2 = (ASM_Instance *)(**(code **)(this->_padding_ + 0x18))(this,param_1,param_2->m_EntNum);
+  if (pInst->m_bPrimary == false) {
+    pInst = (ASM_Instance *)(**(code **)(this->_padding_ + 0x18))(this,context,pInst->m_EntNum);
   }
-  psVar1 = param_2->m_pScrContext;
-  pAVar4 = GetEphemeralEventTable(this,param_2);
-  iVar7 = 0;
-  lVar6 = 0;
-  psVar5 = &pAVar4->m_Name;
-  while ((((ASM_EphemeralEvent *)(psVar5 + -1))->m_Tag != param_3 || (*psVar5 != param_4))) {
-    if (*psVar5 == 0) {
-      pAVar4 = pAVar4 + iVar7;
-      if (pAVar4->m_Tag != 0) {
+  scrContext = pInst->m_pScrContext;
+  pAVar3 = GetEphemeralEventTable(this,pInst);
+  iVar6 = 0;
+  lVar5 = 0;
+  psVar4 = &pAVar3->m_Name;
+  while ((((ASM_EphemeralEvent *)(psVar4 + -1))->m_Tag != tagName || (*psVar4 != eventName))) {
+    if (*psVar4 == 0) {
+      pAVar3 = pAVar3 + iVar6;
+      if (pAVar3->m_Tag != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\common_asm.cpp",0x417,
                            ASSERT_TYPE_ASSERT,
@@ -2928,42 +2944,42 @@ Common_Asm::FireEphemeralEvent
       }
       goto LAB_14028ed92;
     }
-    iVar7 = iVar7 + 1;
-    lVar6 = lVar6 + 1;
-    psVar5 = psVar5 + 4;
-    if (5 < lVar6) {
+    iVar6 = iVar6 + 1;
+    lVar5 = lVar5 + 1;
+    psVar4 = psVar4 + 4;
+    if (5 < lVar5) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\common_asm.cpp",0x41c,
                          ASSERT_TYPE_ASSERT,"(pEvent)",
                          "%s\n\tExceeded max number of ephemeral events per frame. (%d)");
     }
   }
-  pAVar4 = pAVar4 + iVar7;
-  if (pAVar4->m_ParamID != -1) {
-    uVar3 = (**(code **)(this->_padding_ + 0xe8))(this,param_2);
-    uVar2 = FindArrayVariable(psVar1,uVar3,pAVar4->m_ParamID);
-    if (uVar2 == 0) {
+  pAVar3 = pAVar3 + iVar6;
+  if (pAVar3->m_ParamID != -1) {
+    uVar2 = (**(code **)(this->_padding_ + 0xe8))(this,pInst);
+    uVar1 = FindArrayVariable(scrContext,uVar2,pAVar3->m_ParamID);
+    if (uVar1 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\common_asm.cpp",0x40f,
                          ASSERT_TYPE_ASSERT,
                          "(FindArrayVariable( *pScrContext, paramTableID, pEvent->m_ParamID ))","%s"
                         );
     }
-    RemoveArrayVariable(psVar1,uVar3,pAVar4->m_ParamID);
+    RemoveArrayVariable(scrContext,uVar2,pAVar3->m_ParamID);
   }
 LAB_14028ed92:
-  Scr_SetString(&pAVar4->m_Tag,param_3);
-  Scr_SetString(&pAVar4->m_Name,param_4);
-  if (param_5 == (VariableValue *)0x0) {
-    iVar7 = -1;
+  Scr_SetString(&pAVar3->m_Tag,tagName);
+  Scr_SetString(&pAVar3->m_Name,eventName);
+  if (pParam == (VariableValue *)0x0) {
+    iVar6 = -1;
   }
   else {
-    uVar3 = (**(code **)(this->_padding_ + 0xe8))(this,param_2);
-    iVar7 = Utils::AddEventData_Internal(param_2->m_pScrContext,uVar3,-1,param_5);
+    uVar2 = (**(code **)(this->_padding_ + 0xe8))(this,pInst);
+    iVar6 = Utils::AddEventData_Internal(pInst->m_pScrContext,uVar2,-1,pParam);
   }
-  pAVar4->m_ParamID = iVar7;
-  iVar7 = (**(code **)(this->_padding_ + 8))(this);
-  pAVar4->m_Time = iVar7;
+  pAVar3->m_ParamID = iVar6;
+  iVar6 = (**(code **)(this->_padding_ + 8))(this);
+  pAVar3->m_Time = iVar6;
   Sys_ProfEndNamedEvent();
   return;
 }
@@ -2978,10 +2994,10 @@ LAB_14028ed92:
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __thiscall Common_Asm::FireEvent(Common_Asm *this,ASM_Instance *param_1,scr_string_t param_2)
+void __thiscall Common_Asm::FireEvent(Common_Asm *this,ASM_Instance *pInst,scr_string_t eventName)
 
 {
-  FireEvent(this,param_1,param_2,(VariableValue *)0x0);
+  FireEvent(this,pInst,eventName,(VariableValue *)0x0);
   return;
 }
 
@@ -2997,46 +3013,46 @@ void __thiscall Common_Asm::FireEvent(Common_Asm *this,ASM_Instance *param_1,scr
 
 void __thiscall
 Common_Asm::FireEvent
-          (Common_Asm *this,ASM_Instance *param_1,scr_string_t param_2,VariableValue *param_3)
+          (Common_Asm *this,ASM_Instance *pInst,scr_string_t eventName,VariableValue *pParam)
 
 {
   uint uVar1;
-  scrContext_t *psVar2;
-  uint uVar3;
-  uint uVar4;
-  int iVar5;
-  ASM_Event *pAVar6;
-  longlong lVar7;
+  scrContext_t *scrContext;
+  uint parentId;
+  uint uVar2;
+  int iVar3;
+  ASM_Event *to;
+  longlong lVar4;
   
-  if (param_1 == (ASM_Instance *)0x0) {
+  if (pInst == (ASM_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\common_asm.cpp",0x437,
                        ASSERT_TYPE_ASSERT,"(pInst)","%s");
   }
   Sys_ProfBeginNamedEvent(0xffffffff,"ASM_FireEvent");
-  pAVar6 = Utils::FindEventFor(param_1->m_EventTable,param_2);
-  if (pAVar6 != (ASM_Event *)0x0) {
-    psVar2 = param_1->m_pScrContext;
-    lVar7 = (longlong)pAVar6 + (-0x48 - (longlong)param_1);
-    lVar7 = lVar7 / 6 + (lVar7 >> 0x3f);
-    uVar1 = param_1->m_EventParamTableOffset;
-    if ((pAVar6->m_Name != 0) && (uVar4 = pAVar6->m_ParamID, uVar4 != 0xffffffff)) {
-      uVar3 = (**(code **)(this->_padding_ + 0xe0))(this,param_1);
-      RemoveArrayVariable(psVar2,uVar3,uVar4);
+  to = Utils::FindEventFor(pInst->m_EventTable,eventName);
+  if (to != (ASM_Event *)0x0) {
+    scrContext = pInst->m_pScrContext;
+    lVar4 = (longlong)to + (-0x48 - (longlong)pInst);
+    lVar4 = lVar4 / 6 + (lVar4 >> 0x3f);
+    uVar1 = pInst->m_EventParamTableOffset;
+    if ((to->m_Name != 0) && (uVar2 = to->m_ParamID, uVar2 != 0xffffffff)) {
+      parentId = (**(code **)(this->_padding_ + 0xe0))(this,pInst);
+      RemoveArrayVariable(scrContext,parentId,uVar2);
     }
-    Scr_SetString(&pAVar6->m_Name,param_2);
-    if (param_3 == (VariableValue *)0x0) {
-      iVar5 = -1;
+    Scr_SetString(&to->m_Name,eventName);
+    if (pParam == (VariableValue *)0x0) {
+      iVar3 = -1;
     }
     else {
-      uVar4 = (**(code **)(this->_padding_ + 0xe0))(this,param_1);
-      iVar5 = Utils::AddEventData_Internal
-                        (param_1->m_pScrContext,uVar4,
-                         ((int)(lVar7 >> 1) - (int)(lVar7 >> 0x3f)) + uVar1,param_3);
+      uVar2 = (**(code **)(this->_padding_ + 0xe0))(this,pInst);
+      iVar3 = Utils::AddEventData_Internal
+                        (pInst->m_pScrContext,uVar2,
+                         ((int)(lVar4 >> 1) - (int)(lVar4 >> 0x3f)) + uVar1,pParam);
     }
-    pAVar6->m_ParamID = iVar5;
-    iVar5 = (**(code **)(this->_padding_ + 8))(this);
-    pAVar6->m_Time = iVar5;
+    to->m_ParamID = iVar3;
+    iVar3 = (**(code **)(this->_padding_ + 8))(this);
+    to->m_Time = iVar3;
     Sys_ProfEndNamedEvent();
     return;
   }
@@ -3056,19 +3072,18 @@ Common_Asm::FireEvent
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-Common_Asm::FireEventWithVec3
-          (Common_Asm *this,ASM_Instance *param_1,scr_string_t param_2,vec3_t *param_3)
+Common_Asm::FireEventWithVec3(Common_Asm *this,ASM_Instance *pInst,scr_string_t eventName,vec3_t *v)
 
 {
-  scrContext_t *psVar1;
+  scrContext_t *scrContext;
   VariableUnion local_18;
   undefined1 local_10;
   
-  psVar1 = param_1->m_pScrContext;
+  scrContext = pInst->m_pScrContext;
   local_10 = 4;
-  local_18.vectorValue = Scr_AllocVector(psVar1,param_3->v);
-  FireEvent(this,param_1,param_2,(VariableValue *)&local_18);
-  RemoveRefToVector(psVar1,local_18.vectorValue);
+  local_18.vectorValue = Scr_AllocVector(scrContext,v->v);
+  FireEvent(this,pInst,eventName,(VariableValue *)&local_18);
+  RemoveRefToVector(scrContext,local_18.vectorValue);
   return;
 }
 
@@ -3084,15 +3099,15 @@ Common_Asm::FireEventWithVec3
 
 bool __thiscall
 Common_Asm::EphemeralEventFired
-          (Common_Asm *this,ASM_Instance *param_1,scr_string_t param_2,scr_string_t param_3)
+          (Common_Asm *this,ASM_Instance *pInst,scr_string_t tagName,scr_string_t eventName)
 
 {
   ASM_EphemeralEvent *pAVar1;
   longlong lVar2;
   
-  pAVar1 = GetEphemeralEventTable(this,param_1);
+  pAVar1 = GetEphemeralEventTable(this,pInst);
   lVar2 = 0;
-  while ((pAVar1->m_Tag != param_2 || (pAVar1->m_Name != param_3))) {
+  while ((pAVar1->m_Tag != tagName || (pAVar1->m_Name != eventName))) {
     lVar2 = lVar2 + 1;
     pAVar1 = pAVar1 + 1;
     if (5 < lVar2) {
@@ -3113,8 +3128,7 @@ Common_Asm::EphemeralEventFired
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 bool __thiscall
-Common_Asm::EventFiredWithin
-          (Common_Asm *this,ASM_Instance *param_1,scr_string_t param_2,int param_3)
+Common_Asm::EventFiredWithin(Common_Asm *this,ASM_Instance *pInst,scr_string_t eventName,int time)
 
 {
   int iVar1;
@@ -3122,18 +3136,18 @@ Common_Asm::EventFiredWithin
   ulonglong uVar3;
   ulonglong uVar4;
   
-  if (param_3 < 0) {
+  if (time < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\common_asm.cpp",0x476,
                        ASSERT_TYPE_ASSERT,"(time >= 0)","%s");
   }
   uVar3 = 0;
-  pAVar2 = param_1->m_EventTable;
+  pAVar2 = pInst->m_EventTable;
   uVar4 = uVar3;
   do {
-    if (pAVar2->m_Name == param_2) {
+    if (pAVar2->m_Name == eventName) {
       iVar1 = (**(code **)(this->_padding_ + 8))(this);
-      return iVar1 - param_1->m_EventTable[(int)uVar4].m_Time <= param_3;
+      return iVar1 - pInst->m_EventTable[(int)uVar4].m_Time <= time;
     }
     uVar4 = (ulonglong)((int)uVar4 + 1);
     uVar3 = uVar3 + 1;
@@ -3152,29 +3166,29 @@ Common_Asm::EventFiredWithin
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __thiscall Common_Asm::ClearEvents(Common_Asm *this,ASM_Instance *param_1)
+void __thiscall Common_Asm::ClearEvents(Common_Asm *this,ASM_Instance *pInst)
 
 {
-  scrContext_t *psVar1;
-  uint uVar2;
-  ASM_Event *pAVar3;
-  longlong lVar4;
+  scrContext_t *scrContext;
+  uint parentId;
+  ASM_Event *to;
+  longlong lVar1;
   
   Sys_ProfBeginNamedEvent(0xffffffff,"ASM_ClearEvents");
-  psVar1 = param_1->m_pScrContext;
-  uVar2 = (**(code **)(this->_padding_ + 0xe0))(this);
-  pAVar3 = param_1->m_EventTable;
-  lVar4 = 0;
+  scrContext = pInst->m_pScrContext;
+  parentId = (**(code **)(this->_padding_ + 0xe0))(this);
+  to = pInst->m_EventTable;
+  lVar1 = 0;
   do {
-    if (pAVar3->m_Name == 0) break;
-    Scr_SetString(&pAVar3->m_Name,0);
-    if (pAVar3->m_ParamID != 0xffffffff) {
-      RemoveArrayVariable(psVar1,uVar2,pAVar3->m_ParamID);
-      pAVar3->m_ParamID = -1;
+    if (to->m_Name == 0) break;
+    Scr_SetString(&to->m_Name,0);
+    if (to->m_ParamID != 0xffffffff) {
+      RemoveArrayVariable(scrContext,parentId,to->m_ParamID);
+      to->m_ParamID = -1;
     }
-    lVar4 = lVar4 + 1;
-    pAVar3 = pAVar3 + 1;
-  } while (lVar4 < 8);
+    lVar1 = lVar1 + 1;
+    to = to + 1;
+  } while (lVar1 < 8);
   Sys_ProfEndNamedEvent();
   return;
 }
@@ -3189,21 +3203,21 @@ void __thiscall Common_Asm::ClearEvents(Common_Asm *this,ASM_Instance *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __thiscall Common_Asm::Terminate(Common_Asm *this,ASM_Context *param_1,int param_2)
+void __thiscall Common_Asm::Terminate(Common_Asm *this,ASM_Context *context,int entNum)
 
 {
-  ASM_Instance *pAVar1;
+  ASM_Instance *pInst;
   
-  pAVar1 = (ASM_Instance *)(**(code **)(this->_padding_ + 0x18))();
-  if (pAVar1 == (ASM_Instance *)0x0) {
+  pInst = (ASM_Instance *)(**(code **)(this->_padding_ + 0x18))();
+  if (pInst == (ASM_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\common_asm.cpp",0x4a4,
                        ASSERT_TYPE_ASSERT,"(pInst)","%s");
   }
-  TerminateAllStates(this,param_1,pAVar1);
+  TerminateAllStates(this,context,pInst);
                     /* WARNING: Could not recover jumptable at 0x0001402919f1. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)(this->_padding_ + 0x50))(this,param_1,param_2);
+  (**(code **)(this->_padding_ + 0x50))(this,context,entNum);
   return;
 }
 
@@ -3218,7 +3232,7 @@ void __thiscall Common_Asm::Terminate(Common_Asm *this,ASM_Context *param_1,int 
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 bool __thiscall
-Common_Asm::StateInterruptsSubtrees(Common_Asm *this,ASM_Instance *param_1,ASM_State *param_2)
+Common_Asm::StateInterruptsSubtrees(Common_Asm *this,ASM_Instance *pInst,ASM_State *pCurState)
 
 {
   return false;

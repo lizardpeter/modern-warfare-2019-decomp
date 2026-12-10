@@ -2,7 +2,7 @@
 
 // 143809910  strscan_double  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_strscan.c:76)
 
-void __cdecl strscan_double(ulong64 param_1,TValue *param_2,int param_3,int param_4)
+void __cdecl strscan_double(ulong64 x,TValue *o,int ex2,int neg)
 
 {
   code *pcVar1;
@@ -14,32 +14,32 @@ void __cdecl strscan_double(ulong64 param_1,TValue *param_2,int param_3,int para
   undefined1 auVar6 [16];
   undefined1 auVar7 [16];
   
-  if ((param_3 < -0x432) && (param_1 != 0)) {
-    if (param_1 >> 0x20 == 0) {
+  if ((ex2 < -0x432) && (x != 0)) {
+    if (x >> 0x20 == 0) {
       iVar4 = 0x1f;
-      if ((uint)param_1 != 0) {
-        for (; (uint)param_1 >> iVar4 == 0; iVar4 = iVar4 + -1) {
+      if ((uint)x != 0) {
+        for (; (uint)x >> iVar4 == 0; iVar4 = iVar4 + -1) {
         }
       }
     }
     else {
       iVar4 = 0x1f;
-      uVar3 = (uint)(param_1 >> 0x20);
+      uVar3 = (uint)(x >> 0x20);
       if (uVar3 != 0) {
         for (; uVar3 >> iVar4 == 0; iVar4 = iVar4 + -1) {
         }
       }
       iVar4 = iVar4 + 0x20;
     }
-    if ((uint)(iVar4 + 0x433 + param_3) < 0x35) {
-      uVar5 = 1L << (-(char)param_3 - 0x33U & 0x3f);
-      if (((param_1 & uVar5) != 0) && ((param_1 & uVar5 * 3 - 1) != 0)) {
-        param_1 = param_1 + uVar5 * 2;
+    if ((uint)(iVar4 + 0x433 + ex2) < 0x35) {
+      uVar5 = 1L << (-(char)ex2 - 0x33U & 0x3f);
+      if (((x & uVar5) != 0) && ((x & uVar5 * 3 - 1) != 0)) {
+        x = x + uVar5 * 2;
       }
-      param_1 = param_1 & ~(uVar5 * 2 - 1);
+      x = x & ~(uVar5 * 2 - 1);
     }
   }
-  if (((longlong)param_1 < 0) &&
+  if (((longlong)x < 0) &&
      (iVar4 = CoreAssert_Handler_AssertTypeAssert
                         ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_strscan.c"
                          ,0x60,"(int64_t)x >= 0"), iVar4 != 0)) {
@@ -47,27 +47,25 @@ void __cdecl strscan_double(ulong64 param_1,TValue *param_2,int param_3,int para
     (*pcVar1)();
     return;
   }
-  auVar2 = vpcmpeqd_avx(ZEXT416((uint)param_4),ZEXT416(0));
-  auVar7._0_8_ = (double)(longlong)param_1;
+  auVar2 = vpcmpeqd_avx(ZEXT416((uint)neg),ZEXT416(0));
+  auVar7._0_8_ = (double)(longlong)x;
   auVar7._8_8_ = 0;
   auVar6._0_8_ = -auVar7._0_8_;
   auVar6._8_8_ = 0x8000000000000000;
   auVar2 = vshufps_avx(auVar2,auVar2,0);
   auVar2 = vblendvpd_avx(auVar6,auVar7,auVar2);
   _X = auVar2._0_8_;
-  if (param_3 != 0) {
-    _X = ldexp(_X,param_3);
+  if (ex2 != 0) {
+    _X = ldexp(_X,ex2);
   }
-  param_2->n = _X;
+  o->n = _X;
   return;
 }
 
 
 // 143809A50  strscan_hex  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_strscan.c:107)
 
-StrScanFmt __cdecl
-strscan_hex(uchar *param_1,TValue *param_2,StrScanFmt param_3,uint param_4,int param_5,int param_6,
-           uint param_7)
+StrScanFmt __cdecl strscan_hex(uchar *p,TValue *o,StrScanFmt fmt,uint opt,int ex2,int neg,uint dig)
 
 {
   byte bVar1;
@@ -76,89 +74,89 @@ strscan_hex(uchar *param_1,TValue *param_2,StrScanFmt param_3,uint param_4,int p
   ulong64 uVar4;
   ulonglong uVar5;
   uint uVar6;
-  ulonglong uVar7;
+  ulonglong x;
   
-  uVar7 = 0;
-  uVar6 = param_7;
-  if (0x10 < param_7) {
+  x = 0;
+  uVar6 = dig;
+  if (0x10 < dig) {
     uVar6 = 0x10;
   }
   for (; uVar6 != 0; uVar6 = uVar6 - 1) {
-    bVar1 = *param_1;
+    bVar1 = *p;
     bVar2 = bVar1;
     if (bVar1 == 0x2e) {
-      bVar2 = param_1[1];
+      bVar2 = p[1];
     }
     uVar3 = bVar2 + 9;
     if (bVar2 < 0x3a) {
       uVar3 = (uint)bVar2;
     }
-    uVar7 = uVar7 * 0x10 + (ulonglong)(uVar3 & 0xf);
+    x = x * 0x10 + (ulonglong)(uVar3 & 0xf);
     if (bVar1 == 0x2e) {
-      param_1 = param_1 + 1;
+      p = p + 1;
     }
-    param_1 = param_1 + 1;
+    p = p + 1;
   }
-  if (0x10 < param_7) {
-    uVar5 = (ulonglong)(param_7 - 0x10);
-    param_5 = param_5 + (param_7 - 0x10) * 4;
+  if (0x10 < dig) {
+    uVar5 = (ulonglong)(dig - 0x10);
+    ex2 = ex2 + (dig - 0x10) * 4;
     do {
-      bVar1 = *param_1;
+      bVar1 = *p;
       bVar2 = bVar1;
       if (bVar1 == 0x2e) {
-        bVar2 = param_1[1];
+        bVar2 = p[1];
       }
-      uVar7 = uVar7 | bVar2 != 0x30;
+      x = x | bVar2 != 0x30;
       if (bVar1 == 0x2e) {
-        param_1 = param_1 + 1;
+        p = p + 1;
       }
-      param_1 = param_1 + 1;
+      p = p + 1;
       uVar5 = uVar5 - 1;
     } while (uVar5 != 0);
   }
-  uVar6 = (uint)uVar7;
-  if (param_3 == STRSCAN_INT) {
-    if (((param_4 & 2) == 0) && (uVar7 < param_6 + 0x80000000)) {
+  uVar6 = (uint)x;
+  if (fmt == STRSCAN_INT) {
+    if (((opt & 2) == 0) && (x < neg + 0x80000000)) {
       uVar3 = -uVar6;
-      if (param_6 == 0) {
+      if (neg == 0) {
         uVar3 = uVar6;
       }
-      (param_2->_s_4).i = uVar3;
+      (o->_s_4).i = uVar3;
       return STRSCAN_INT;
     }
-    if ((param_4 & 0x10) == 0) {
-      param_3 = STRSCAN_NUM;
+    if ((opt & 0x10) == 0) {
+      fmt = STRSCAN_NUM;
       goto LAB_143809b87;
     }
   }
-  else if (param_3 != STRSCAN_U32) {
-    if (param_3 - STRSCAN_I64 < 2) {
-      if (0x10 < param_7) {
+  else if (fmt != STRSCAN_U32) {
+    if (fmt - STRSCAN_I64 < 2) {
+      if (0x10 < dig) {
         return STRSCAN_ERROR;
       }
-      uVar4 = -uVar7;
-      if (param_6 == 0) {
-        uVar4 = uVar7;
+      uVar4 = -x;
+      if (neg == 0) {
+        uVar4 = x;
       }
-      param_2->u64 = uVar4;
-      return param_3;
+      o->u64 = uVar4;
+      return fmt;
     }
 LAB_143809b87:
-    if ((uVar7 & 0xc000000000000000) != 0) {
-      uVar7 = uVar7 >> 2 | (ulonglong)(uVar6 & 3);
-      param_5 = param_5 + 2;
+    if ((x & 0xc000000000000000) != 0) {
+      x = x >> 2 | (ulonglong)(uVar6 & 3);
+      ex2 = ex2 + 2;
     }
-    strscan_double(uVar7,param_2,param_5,param_6);
-    return param_3;
+    strscan_double(x,o,ex2,neg);
+    return fmt;
   }
-  if (8 < param_7) {
+  if (8 < dig) {
     return STRSCAN_ERROR;
   }
   uVar3 = -uVar6;
-  if (param_6 == 0) {
+  if (neg == 0) {
     uVar3 = uVar6;
   }
-  (param_2->_s_4).i = uVar3;
+  (o->_s_4).i = uVar3;
   return STRSCAN_U32;
 }
 
@@ -168,9 +166,7 @@ LAB_143809b87:
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-StrScanFmt __cdecl
-strscan_dec(uchar *param_1,TValue *param_2,StrScanFmt param_3,uint param_4,int param_5,int param_6,
-           uint param_7)
+StrScanFmt __cdecl strscan_dec(uchar *p,TValue *o,StrScanFmt fmt,uint opt,int ex10,int neg,uint dig)
 
 {
   code *pcVar1;
@@ -201,8 +197,8 @@ strscan_dec(uchar *param_1,TValue *param_2,StrScanFmt param_3,uint param_4,int p
   
   local_38 = __security_cookie ^ (ulonglong)auStack_258;
   pbVar11 = local_238;
-  if (param_7 == 0) {
-    param_5 = 0;
+  if (dig == 0) {
+    ex10 = 0;
     local_238[0] = 0;
 LAB_14380936b:
     uVar16 = (ulonglong)local_238[0];
@@ -218,30 +214,30 @@ LAB_14380936b:
         uVar16 = uVar16 * 100 + (ulonglong)bVar4;
       } while ((ulonglong)((longlong)pbVar8 - (longlong)(local_238 + 1)) < uVar20);
     }
-    if ((param_7 == 0x14) && ((0x12 < local_238[0] || (-1 < (longlong)uVar16)))) goto LAB_14380930b;
+    if ((dig == 0x14) && ((0x12 < local_238[0] || (-1 < (longlong)uVar16)))) goto LAB_14380930b;
     iVar19 = (int)uVar16;
-    if (param_3 == STRSCAN_INT) {
-      if (((param_4 & 2) == 0) && (uVar16 < param_6 + 0x80000000)) {
+    if (fmt == STRSCAN_INT) {
+      if (((opt & 2) == 0) && (uVar16 < neg + 0x80000000)) {
         iVar13 = -iVar19;
-        if (param_6 == 0) {
+        if (neg == 0) {
           iVar13 = iVar19;
         }
-        (param_2->_s_4).i = iVar13;
+        (o->_s_4).i = iVar13;
         return STRSCAN_INT;
       }
-      if ((param_4 & 0x10) == 0) {
-        param_3 = STRSCAN_NUM;
+      if ((opt & 0x10) == 0) {
+        fmt = STRSCAN_NUM;
         goto LAB_14380944d;
       }
     }
-    else if (param_3 != STRSCAN_U32) {
-      if (param_3 - STRSCAN_I64 < 2) {
+    else if (fmt != STRSCAN_U32) {
+      if (fmt - STRSCAN_I64 < 2) {
         uVar7 = -uVar16;
-        if (param_6 == 0) {
+        if (neg == 0) {
           uVar7 = uVar16;
         }
-        param_2->u64 = uVar7;
-        return param_3;
+        o->u64 = uVar7;
+        return fmt;
       }
 LAB_14380944d:
       if (-1 < (longlong)uVar16) {
@@ -249,123 +245,123 @@ LAB_14380944d:
         auVar22._8_8_ = 0;
         auVar21._0_8_ = -auVar22._0_8_;
         auVar21._8_8_ = 0x8000000000000000;
-        auVar2 = vpcmpeqd_avx(ZEXT416((uint)param_6),ZEXT416(0));
+        auVar2 = vpcmpeqd_avx(ZEXT416((uint)neg),ZEXT416(0));
         auVar2 = vshufps_avx(auVar2,auVar2,0);
         auVar2 = vblendvpd_avx(auVar21,auVar22,auVar2);
-        param_2->u64 = auVar2._0_8_;
-        return param_3;
+        o->u64 = auVar2._0_8_;
+        return fmt;
       }
       goto LAB_14380930b;
     }
     if ((uVar16 & 0xffffffff00000000) == 0) {
       iVar13 = -iVar19;
-      if (param_6 == 0) {
+      if (neg == 0) {
         iVar13 = iVar19;
       }
-      (param_2->_s_4).i = iVar13;
+      (o->_s_4).i = iVar13;
       return STRSCAN_U32;
     }
 LAB_143809745:
-    param_3 = STRSCAN_ERROR;
+    fmt = STRSCAN_ERROR;
   }
   else {
-    if (800 < param_7) {
-      param_5 = param_5 + -800 + param_7;
+    if (800 < dig) {
+      ex10 = ex10 + -800 + dig;
     }
     pbVar8 = local_238;
     uVar12 = 800;
-    if (param_7 < 0x321) {
-      uVar12 = param_7;
+    if (dig < 0x321) {
+      uVar12 = dig;
     }
-    if (((uVar12 ^ param_5) & 1) != 0) {
-      bVar4 = *param_1;
+    if (((uVar12 ^ ex10) & 1) != 0) {
+      bVar4 = *p;
       bVar3 = bVar4;
       if (bVar4 == 0x2e) {
-        bVar3 = param_1[1];
+        bVar3 = p[1];
       }
       pbVar11 = local_238 + 1;
       uVar12 = uVar12 - 1;
       local_238[0] = bVar3 & 0xf;
       pbVar8 = local_238 + 1;
       if (bVar4 == 0x2e) {
-        param_1 = param_1 + 1;
+        p = p + 1;
       }
-      param_1 = param_1 + 1;
+      p = p + 1;
     }
     if (1 < uVar12) {
       uVar20 = (ulonglong)((uVar12 - 2 >> 1) + 1);
       do {
-        bVar4 = *param_1;
+        bVar4 = *p;
         if (bVar4 == 0x2e) {
-          bVar4 = param_1[1];
-          param_1 = param_1 + 1;
+          bVar4 = p[1];
+          p = p + 1;
         }
-        bVar3 = param_1[1];
+        bVar3 = p[1];
         bVar18 = bVar3;
         if (bVar3 == 0x2e) {
-          bVar18 = param_1[2];
+          bVar18 = p[2];
         }
         *pbVar11 = (bVar4 & 0xf) * '\n' + (bVar18 & 0xf);
         pbVar11 = pbVar11 + 1;
-        pbVar8 = param_1 + 1;
+        pbVar8 = p + 1;
         if (bVar3 == 0x2e) {
-          pbVar8 = param_1 + 2;
+          pbVar8 = p + 2;
         }
         uVar12 = uVar12 - 2;
-        param_1 = pbVar8 + 1;
+        p = pbVar8 + 1;
         uVar20 = uVar20 - 1;
         pbVar8 = pbVar11;
       } while (uVar20 != 0);
     }
     if (uVar12 != 0) {
-      bVar4 = *param_1;
+      bVar4 = *p;
       bVar3 = bVar4;
       if (bVar4 == 0x2e) {
-        bVar3 = param_1[1];
+        bVar3 = p[1];
       }
-      param_5 = param_5 - 1;
-      param_7 = param_7 + 1;
+      ex10 = ex10 - 1;
+      dig = dig + 1;
       *pbVar11 = (bVar3 & 0xf) * '\n';
       pbVar11 = pbVar8 + 1;
       if (bVar4 == 0x2e) {
-        param_1 = param_1 + 1;
+        p = p + 1;
       }
-      param_1 = param_1 + 1;
+      p = p + 1;
     }
-    if (param_7 < 0x321) {
-      for (; (0 < param_5 && (param_7 < 0x13)); param_7 = param_7 + 2) {
+    if (dig < 0x321) {
+      for (; (0 < ex10 && (dig < 0x13)); dig = dig + 2) {
         *pbVar11 = 0;
-        param_5 = param_5 - 2;
+        ex10 = ex10 - 2;
         pbVar11 = pbVar11 + 1;
       }
-      if ((param_7 < 0x15) && (param_5 == 0)) goto LAB_14380936b;
+      if ((dig < 0x15) && (ex10 == 0)) goto LAB_14380936b;
     }
     else {
       do {
-        bVar4 = *param_1;
+        bVar4 = *p;
         if (bVar4 == 0x2e) {
-          bVar4 = param_1[1];
-          param_1 = param_1 + 1;
+          bVar4 = p[1];
+          p = p + 1;
         }
         if (bVar4 != 0x30) {
           pbVar11[-1] = pbVar11[-1] | 1;
           break;
         }
-        param_7 = param_7 - 1;
-        param_1 = param_1 + 1;
-      } while (800 < param_7);
+        dig = dig - 1;
+        p = p + 1;
+      } while (800 < dig);
     }
 LAB_14380930b:
     iVar19 = 0;
-    if (param_3 == STRSCAN_INT) {
-      if ((param_4 & 0x10) != 0) goto LAB_143809745;
-      param_3 = STRSCAN_NUM;
+    if (fmt == STRSCAN_INT) {
+      if ((opt & 0x10) != 0) goto LAB_143809745;
+      fmt = STRSCAN_NUM;
     }
-    else if (3 < (int)param_3) goto LAB_143809745;
+    else if (3 < (int)fmt) goto LAB_143809745;
     uVar12 = (int)pbVar11 - (int)local_238;
-    iVar13 = (param_5 >> 1) + uVar12;
+    iVar13 = (ex10 >> 1) + uVar12;
     uVar20 = 0;
-    if (((uVar12 == 0) || ((param_5 & 1U) != 0)) &&
+    if (((uVar12 == 0) || ((ex10 & 1U) != 0)) &&
        (iVar5 = CoreAssert_Handler_AssertTypeAssert
                           ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_strscan.c"
                            ,0x109,"lo > 0 && (ex10 & 1) == 0"), iVar5 != 0)) {
@@ -376,7 +372,7 @@ LAB_14380930b:
     if (iVar13 < 0x9c) {
       uVar10 = uVar12;
       if (iVar13 < -0xa3) {
-        param_2->u64 = 0x8000000000000000;
+        o->u64 = 0x8000000000000000;
       }
       else {
         while ((iVar13 < 9 && (uVar14 = (uint)uVar20, iVar13 < (int)(uVar12 - uVar14 & 0x1ff)))) {
@@ -472,18 +468,18 @@ LAB_1438096d2:
             uVar16 = (ulonglong)uVar10;
           } while (uVar10 != uVar12);
         }
-        strscan_double(uVar20,param_2,iVar19,param_6);
+        strscan_double(uVar20,o,iVar19,neg);
       }
     }
     else {
       uVar7 = 0xfff0000000000000;
-      if (param_6 == 0) {
+      if (neg == 0) {
         uVar7 = 0x7ff0000000000000;
       }
-      param_2->u64 = uVar7;
+      o->u64 = uVar7;
     }
   }
-  return param_3;
+  return fmt;
 }
 
 
@@ -491,7 +487,7 @@ LAB_1438096d2:
 
 /* WARNING: Type propagation algorithm not settling */
 
-StrScanFmt __cdecl lj_strscan_scan(uchar *param_1,TValue *param_2,uint param_3)
+StrScanFmt __cdecl lj_strscan_scan(uchar *p,TValue *o,uint opt)
 
 {
   uint uVar1;
@@ -502,395 +498,391 @@ StrScanFmt __cdecl lj_strscan_scan(uchar *param_1,TValue *param_2,uint param_3)
   byte bVar6;
   byte *pbVar7;
   int iVar8;
-  StrScanFmt SVar9;
+  StrScanFmt fmt;
+  byte bVar9;
   byte bVar10;
-  byte bVar11;
-  int iVar12;
+  int iVar11;
+  uint uVar12;
   uint uVar13;
-  uint uVar14;
+  byte *pbVar14;
+  byte *p_00;
   byte *pbVar15;
-  byte *pbVar16;
-  byte *pbVar17;
-  StrScanFmt SVar18;
-  StrScanFmt SVar19;
-  uint uVar21;
+  StrScanFmt SVar16;
+  StrScanFmt SVar17;
+  uint neg;
   uint local_res8;
-  byte *pbVar20;
+  byte *pbVar18;
   
-  bVar6 = *param_1;
-  pbVar15 = (byte *)0x0;
-  iVar12 = 0;
+  bVar6 = *p;
+  pbVar14 = (byte *)0x0;
+  iVar11 = 0;
   local_res8 = 0;
-  bVar10 = ""[(ulonglong)bVar6 + 1];
-  uVar21 = local_res8;
-  if ((bVar10 & 8) == 0) {
-    while ((bVar10 & 2) != 0) {
-      pbVar5 = param_1 + 1;
-      param_1 = param_1 + 1;
-      bVar10 = ""[(ulonglong)*pbVar5 + 1];
+  bVar9 = ""[(ulonglong)bVar6 + 1];
+  neg = local_res8;
+  if ((bVar9 & 8) == 0) {
+    while ((bVar9 & 2) != 0) {
+      pbVar5 = p + 1;
+      p = p + 1;
+      bVar9 = ""[(ulonglong)*pbVar5 + 1];
     }
-    bVar6 = *param_1;
-    pbVar5 = pbVar15;
+    bVar6 = *p;
+    pbVar5 = pbVar14;
     if ((bVar6 - 0x2b & 0xfd) == 0) {
-      param_1 = param_1 + 1;
+      p = p + 1;
       pbVar5 = (byte *)0x0;
       if (bVar6 == 0x2d) {
         pbVar5 = (byte *)0x1;
       }
     }
-    uVar21 = (uint)pbVar5;
-    bVar6 = *param_1;
+    neg = (uint)pbVar5;
+    bVar6 = *p;
     if (0x40 < bVar6) {
       uVar3 = 0xfff8000000000000;
-      if ((((bVar6 | 0x20) == 0x69) && ((param_1[1] | 0x20) == 0x6e)) &&
-         ((param_1[2] | 0x20) == 0x66)) {
-        pbVar15 = param_1 + 3;
+      if ((((bVar6 | 0x20) == 0x69) && ((p[1] | 0x20) == 0x6e)) && ((p[2] | 0x20) == 0x66)) {
+        pbVar14 = p + 3;
         uVar3 = (-((ulonglong)pbVar5 ^ 1) << 0x3f) + 0xfff0000000000000;
-        if ((((*pbVar15 | 0x20) == 0x69) && ((param_1[4] | 0x20) == 0x6e)) &&
-           (((param_1[5] | 0x20) == 0x69 &&
-            (((param_1[6] | 0x20) == 0x74 && ((param_1[7] | 0x20) == 0x79)))))) {
-          pbVar15 = param_1 + 8;
+        if ((((*pbVar14 | 0x20) == 0x69) && ((p[4] | 0x20) == 0x6e)) &&
+           (((p[5] | 0x20) == 0x69 && (((p[6] | 0x20) == 0x74 && ((p[7] | 0x20) == 0x79)))))) {
+          pbVar14 = p + 8;
         }
       }
       else {
-        pbVar15 = param_1;
-        if ((((bVar6 | 0x20) == 0x6e) && ((param_1[1] | 0x20) == 0x61)) &&
-           ((param_1[2] | 0x20) == 0x6e)) {
-          pbVar15 = param_1 + 3;
+        pbVar14 = p;
+        if ((((bVar6 | 0x20) == 0x6e) && ((p[1] | 0x20) == 0x61)) && ((p[2] | 0x20) == 0x6e)) {
+          pbVar14 = p + 3;
         }
       }
-      bVar6 = ""[(ulonglong)*pbVar15 + 1];
+      bVar6 = ""[(ulonglong)*pbVar14 + 1];
       while ((bVar6 & 2) != 0) {
-        pbVar5 = pbVar15 + 1;
-        pbVar15 = pbVar15 + 1;
+        pbVar5 = pbVar14 + 1;
+        pbVar14 = pbVar14 + 1;
         bVar6 = ""[(ulonglong)*pbVar5 + 1];
       }
-      if (*pbVar15 != 0) {
+      if (*pbVar14 != 0) {
         return STRSCAN_ERROR;
       }
-      param_2->u64 = uVar3;
+      o->u64 = uVar3;
       return STRSCAN_NUM;
     }
   }
-  SVar9 = STRSCAN_INT;
-  uVar2 = param_3 & 0x10;
-  bVar10 = 8;
+  fmt = STRSCAN_INT;
+  uVar2 = opt & 0x10;
+  bVar9 = 8;
   if ((uVar2 == 0) || (bVar6 != 0x30)) {
     local_res8 = 10;
   }
-  SVar18 = STRSCAN_ERROR;
-  pbVar5 = pbVar15;
-  pbVar7 = pbVar15;
-  pbVar17 = pbVar15;
-  bVar11 = 8;
-  SVar19 = SVar18;
-  pbVar16 = param_1;
+  SVar16 = STRSCAN_ERROR;
+  pbVar5 = pbVar14;
+  pbVar7 = pbVar14;
+  pbVar15 = pbVar14;
+  bVar10 = 8;
+  SVar17 = SVar16;
+  p_00 = p;
   if (bVar6 < 0x31) {
-    pbVar20 = pbVar15;
+    pbVar18 = pbVar14;
     if (bVar6 == 0x30) {
-      pbVar20 = (byte *)0x0;
-      if ((param_1[1] | 0x20) == 0x78) {
-        bVar10 = 0x10;
+      pbVar18 = (byte *)0x0;
+      if ((p[1] | 0x20) == 0x78) {
+        bVar9 = 0x10;
         local_res8 = 0x10;
       }
       else {
         pbVar7 = (byte *)0x0;
-        if ((param_1[1] | 0x20) != 0x62) goto LAB_1438089af;
+        if ((p[1] | 0x20) != 0x62) goto LAB_1438089af;
         local_res8 = 2;
       }
-      pbVar7 = pbVar15;
-      param_1 = param_1 + 2;
+      pbVar7 = pbVar14;
+      p = p + 2;
     }
 LAB_1438089af:
     while( true ) {
       while( true ) {
-        SVar19 = (StrScanFmt)pbVar20;
-        if (*param_1 != 0x30) break;
-        param_1 = param_1 + 1;
-        pbVar20 = (byte *)0x1;
+        SVar17 = (StrScanFmt)pbVar18;
+        if (*p != 0x30) break;
+        p = p + 1;
+        pbVar18 = (byte *)0x1;
       }
-      bVar11 = bVar10;
-      pbVar16 = param_1;
-      if (*param_1 != 0x2e) break;
+      bVar10 = bVar9;
+      p_00 = p;
+      if (*p != 0x2e) break;
       if (pbVar7 != (byte *)0x0) {
         return STRSCAN_ERROR;
       }
-      pbVar7 = param_1;
-      param_1 = param_1 + 1;
+      pbVar7 = p;
+      p = p + 1;
     }
   }
   while( true ) {
     while( true ) {
-      uVar14 = (uint)pbVar17;
-      bVar6 = *param_1;
+      uVar13 = (uint)pbVar15;
+      bVar6 = *p;
       iVar8 = (int)pbVar5;
-      if ((""[(ulonglong)bVar6 + 1] & bVar11) == 0) break;
+      if ((""[(ulonglong)bVar6 + 1] & bVar10) == 0) break;
       pbVar5 = (byte *)(ulonglong)(iVar8 + 1);
-      param_1 = param_1 + 1;
-      pbVar17 = (byte *)(ulonglong)((bVar6 & 0xf) + uVar14 * 10);
+      p = p + 1;
+      pbVar15 = (byte *)(ulonglong)((bVar6 & 0xf) + uVar13 * 10);
     }
     if (bVar6 != 0x2e) break;
     if (pbVar7 != (byte *)0x0) {
       return STRSCAN_ERROR;
     }
-    pbVar7 = param_1;
-    param_1 = param_1 + 1;
+    pbVar7 = p;
+    p = p + 1;
   }
-  if (SVar19 == STRSCAN_ERROR && iVar8 == 0) {
+  if (SVar17 == STRSCAN_ERROR && iVar8 == 0) {
     return STRSCAN_ERROR;
   }
-  if ((pbVar7 == (byte *)0x0) || (SVar9 = STRSCAN_NUM, iVar8 == 0)) {
+  if ((pbVar7 == (byte *)0x0) || (fmt = STRSCAN_NUM, iVar8 == 0)) {
 LAB_143808a6f:
     if (9 < local_res8) goto LAB_143808a79;
   }
   else {
-    iVar12 = (int)pbVar7 - (int)param_1;
-    pbVar7 = param_1;
-    while ((iVar12 = iVar12 + 1, iVar12 < 0 && (pbVar7 = pbVar7 + -1, *pbVar7 == 0x30))) {
+    iVar11 = (int)pbVar7 - (int)p;
+    pbVar7 = p;
+    while ((iVar11 = iVar11 + 1, iVar11 < 0 && (pbVar7 = pbVar7 + -1, *pbVar7 == 0x30))) {
       pbVar5 = (byte *)(ulonglong)((int)pbVar5 - 1);
     }
     if (local_res8 != 0x10) goto LAB_143808a6f;
-    iVar12 = iVar12 * 4;
+    iVar11 = iVar11 * 4;
 LAB_143808a79:
     bVar6 = 0x65;
     if (local_res8 == 0x10) {
       bVar6 = 0x70;
     }
-    if ((*param_1 | 0x20) == bVar6) {
-      pbVar7 = param_1 + 1;
-      if (((param_1[1] - 0x2b & 0xfd) == 0) && (pbVar7 = param_1 + 2, param_1[1] == 0x2d)) {
-        SVar18 = STRSCAN_NUM;
+    if ((*p | 0x20) == bVar6) {
+      pbVar7 = p + 1;
+      if (((p[1] - 0x2b & 0xfd) == 0) && (pbVar7 = p + 2, p[1] == 0x2d)) {
+        SVar16 = STRSCAN_NUM;
       }
       if ((""[(ulonglong)*pbVar7 + 1] & 8) == 0) {
         return STRSCAN_ERROR;
       }
-      param_1 = pbVar7 + 1;
-      uVar13 = *pbVar7 & 0xf;
-      uVar4 = (ulonglong)*param_1;
+      p = pbVar7 + 1;
+      uVar12 = *pbVar7 & 0xf;
+      uVar4 = (ulonglong)*p;
       bVar6 = ""[uVar4 + 1];
       while ((bVar6 & 8) != 0) {
-        if (uVar13 < 0x10000) {
-          uVar13 = ((uint)uVar4 & 0xf) + uVar13 * 10;
+        if (uVar12 < 0x10000) {
+          uVar12 = ((uint)uVar4 & 0xf) + uVar12 * 10;
         }
-        uVar4 = (ulonglong)param_1[1];
-        param_1 = param_1 + 1;
+        uVar4 = (ulonglong)p[1];
+        p = p + 1;
         bVar6 = ""[uVar4 + 1];
       }
-      uVar1 = -uVar13;
-      if (SVar18 == STRSCAN_ERROR) {
-        uVar1 = uVar13;
+      uVar1 = -uVar12;
+      if (SVar16 == STRSCAN_ERROR) {
+        uVar1 = uVar12;
       }
-      iVar12 = iVar12 + uVar1;
-      SVar9 = STRSCAN_NUM;
+      iVar11 = iVar11 + uVar1;
+      fmt = STRSCAN_NUM;
     }
   }
-  if (*param_1 != 0) {
-    bVar6 = *param_1 | 0x20;
+  if (*p != 0) {
+    bVar6 = *p | 0x20;
     if (bVar6 == 0x69) {
-      if ((param_3 & 4) == 0) {
+      if ((opt & 4) == 0) {
         return STRSCAN_ERROR;
       }
-      SVar9 = STRSCAN_IMAG;
-      param_1 = param_1 + 1;
+      fmt = STRSCAN_IMAG;
+      p = p + 1;
     }
-    else if (SVar9 == STRSCAN_INT) {
-      pbVar7 = param_1 + 1;
-      SVar19 = STRSCAN_U32;
+    else if (fmt == STRSCAN_INT) {
+      pbVar7 = p + 1;
+      SVar17 = STRSCAN_U32;
       if (bVar6 != 0x75) {
-        pbVar7 = param_1;
-        SVar19 = SVar9;
+        pbVar7 = p;
+        SVar17 = fmt;
       }
-      SVar9 = SVar19;
-      param_1 = pbVar7;
+      fmt = SVar17;
+      p = pbVar7;
       if ((*pbVar7 | 0x20) == 0x6c) {
-        param_1 = pbVar7 + 1;
+        p = pbVar7 + 1;
         if ((pbVar7[1] | 0x20) == 0x6c) {
-          param_1 = pbVar7 + 2;
-          SVar9 = SVar9 + STRSCAN_IMAG;
+          p = pbVar7 + 2;
+          fmt = fmt + STRSCAN_IMAG;
         }
         else if (uVar2 == 0) {
           return STRSCAN_ERROR;
         }
       }
-      if (((*param_1 | 0x20) == 0x75) && ((SVar9 - STRSCAN_INT & 0xfffffffd) == 0)) {
-        param_1 = param_1 + 1;
-        SVar9 = SVar9 + STRSCAN_NUM;
+      if (((*p | 0x20) == 0x75) && ((fmt - STRSCAN_INT & 0xfffffffd) == 0)) {
+        p = p + 1;
+        fmt = fmt + STRSCAN_NUM;
       }
-      uVar13 = uVar2;
-      if (SVar9 != STRSCAN_U32) {
-        if (SVar9 < STRSCAN_I64) goto LAB_143808bcc;
-        uVar13 = param_3 & 8;
+      uVar12 = uVar2;
+      if (fmt != STRSCAN_U32) {
+        if (fmt < STRSCAN_I64) goto LAB_143808bcc;
+        uVar12 = opt & 8;
       }
-      if (uVar13 == 0) {
+      if (uVar12 == 0) {
         return STRSCAN_ERROR;
       }
     }
 LAB_143808bcc:
-    bVar6 = ""[(ulonglong)*param_1 + 1];
+    bVar6 = ""[(ulonglong)*p + 1];
     while ((bVar6 & 2) != 0) {
-      pbVar7 = param_1 + 1;
-      param_1 = param_1 + 1;
+      pbVar7 = p + 1;
+      p = p + 1;
       bVar6 = ""[(ulonglong)*pbVar7 + 1];
     }
-    if (*param_1 != 0) {
+    if (*p != 0) {
       return STRSCAN_ERROR;
     }
   }
-  uVar13 = (uint)pbVar5;
-  if ((SVar9 == STRSCAN_INT) && (local_res8 == 10)) {
-    if ((uVar13 < 10) || (((uVar13 == 10 && (*pbVar16 < 0x33)) && (uVar14 < uVar21 + 0x80000000))))
-    {
-      uVar2 = -uVar14;
-      if (uVar21 == 0) {
-        uVar2 = uVar14;
+  uVar12 = (uint)pbVar5;
+  if ((fmt == STRSCAN_INT) && (local_res8 == 10)) {
+    if ((uVar12 < 10) || (((uVar12 == 10 && (*p_00 < 0x33)) && (uVar13 < neg + 0x80000000)))) {
+      uVar2 = -uVar13;
+      if (neg == 0) {
+        uVar2 = uVar13;
       }
-      if ((param_3 & 2) != 0) {
-        param_2->n = (double)(int)uVar2;
+      if ((opt & 2) != 0) {
+        o->n = (double)(int)uVar2;
         return STRSCAN_NUM;
       }
       goto LAB_143808c8d;
     }
 LAB_143808e90:
-    SVar9 = strscan_dec(pbVar16,param_2,SVar9,param_3,iVar12,uVar21,uVar13);
+    fmt = strscan_dec(p_00,o,fmt,opt,iVar11,neg,uVar12);
   }
   else {
     if (local_res8 == 0) {
-      if (1 < SVar9 - STRSCAN_NUM) {
+      if (1 < fmt - STRSCAN_NUM) {
         pbVar7 = (byte *)0x0;
-        if (uVar13 < 0x17) {
-          if (uVar13 != 0x16) goto joined_r0x000143808ccc;
-          pbVar7 = pbVar15;
-          if (*pbVar16 < 0x32) {
+        if (uVar12 < 0x17) {
+          if (uVar12 != 0x16) goto joined_r0x000143808ccc;
+          pbVar7 = pbVar14;
+          if (*p_00 < 0x32) {
             do {
-              bVar6 = *pbVar16;
-              uVar13 = (int)pbVar5 - 1;
-              pbVar5 = (byte *)(ulonglong)uVar13;
+              bVar6 = *p_00;
+              uVar12 = (int)pbVar5 - 1;
+              pbVar5 = (byte *)(ulonglong)uVar12;
               if (7 < (byte)(bVar6 - 0x30)) goto LAB_143808d58;
-              pbVar16 = pbVar16 + 1;
+              p_00 = p_00 + 1;
               pbVar7 = (byte *)((ulonglong)(bVar6 & 7) + (longlong)pbVar7 * 8);
 joined_r0x000143808ccc:
-            } while (uVar13 != 0);
-            if (SVar9 == STRSCAN_INT) {
-              if ((byte *)(ulonglong)(uVar21 + 0x80000000) <= pbVar7) {
-                SVar9 = STRSCAN_U32;
+            } while (uVar12 != 0);
+            if (fmt == STRSCAN_INT) {
+              if ((byte *)(ulonglong)(neg + 0x80000000) <= pbVar7) {
+                fmt = STRSCAN_U32;
               }
             }
-            else if (SVar9 != STRSCAN_U32) {
-              pbVar15 = (byte *)-(longlong)pbVar7;
-              if (uVar21 == 0) {
-                pbVar15 = pbVar7;
+            else if (fmt != STRSCAN_U32) {
+              pbVar14 = (byte *)-(longlong)pbVar7;
+              if (neg == 0) {
+                pbVar14 = pbVar7;
               }
-              param_2->u64 = (ulong64)pbVar15;
-              return SVar9;
+              o->u64 = (ulong64)pbVar14;
+              return fmt;
             }
-            pbVar15 = (byte *)0x0;
+            pbVar14 = (byte *)0x0;
             if (((ulonglong)pbVar7 & 0xffffffff00000000) == 0) {
-              pbVar15 = (byte *)(ulonglong)SVar9;
-              iVar12 = -(int)pbVar7;
-              if (uVar21 == 0) {
-                iVar12 = (int)pbVar7;
+              pbVar14 = (byte *)(ulonglong)fmt;
+              iVar11 = -(int)pbVar7;
+              if (neg == 0) {
+                iVar11 = (int)pbVar7;
               }
-              (param_2->_s_4).i = iVar12;
+              (o->_s_4).i = iVar11;
             }
           }
         }
 LAB_143808d58:
-        return (StrScanFmt)pbVar15;
+        return (StrScanFmt)pbVar14;
       }
       goto LAB_143808e90;
     }
     if (local_res8 == 0x10) {
-      SVar9 = strscan_hex(pbVar16,param_2,SVar9,param_3,iVar12,uVar21,uVar13);
+      fmt = strscan_hex(p_00,o,fmt,opt,iVar11,neg,uVar12);
     }
     else {
       if (local_res8 != 2) goto LAB_143808e90;
-      if (iVar12 != 0) {
+      if (iVar11 != 0) {
         return STRSCAN_ERROR;
       }
-      uVar14 = uVar13;
-      if (0x40 < uVar13) {
+      uVar13 = uVar12;
+      if (0x40 < uVar12) {
         return STRSCAN_ERROR;
       }
-      while (uVar14 != 0) {
-        bVar6 = *pbVar16;
+      while (uVar13 != 0) {
+        bVar6 = *p_00;
         if ((bVar6 & 0xfe) != 0x30) {
           return STRSCAN_ERROR;
         }
-        pbVar16 = pbVar16 + 1;
-        pbVar15 = (byte *)((ulonglong)(bVar6 & 1) | (longlong)pbVar15 * 2);
-        uVar14 = (int)pbVar5 - 1;
-        pbVar5 = (byte *)(ulonglong)uVar14;
+        p_00 = p_00 + 1;
+        pbVar14 = (byte *)((ulonglong)(bVar6 & 1) | (longlong)pbVar14 * 2);
+        uVar13 = (int)pbVar5 - 1;
+        pbVar5 = (byte *)(ulonglong)uVar13;
       }
-      uVar14 = (uint)pbVar15;
-      if (SVar9 == STRSCAN_INT) {
-        if (((param_3 & 2) == 0) && (pbVar15 < (byte *)(ulonglong)(uVar21 + 0x80000000))) {
-          uVar2 = -uVar14;
-          if (uVar21 == 0) {
-            uVar2 = uVar14;
+      uVar13 = (uint)pbVar14;
+      if (fmt == STRSCAN_INT) {
+        if (((opt & 2) == 0) && (pbVar14 < (byte *)(ulonglong)(neg + 0x80000000))) {
+          uVar2 = -uVar13;
+          if (neg == 0) {
+            uVar2 = uVar13;
           }
-          (param_2->_s_4).i = uVar2;
+          (o->_s_4).i = uVar2;
           return STRSCAN_INT;
         }
         if (uVar2 != 0) goto LAB_143808e6f;
-        SVar9 = STRSCAN_NUM;
+        fmt = STRSCAN_NUM;
       }
       else {
-        if (SVar9 == STRSCAN_U32) {
+        if (fmt == STRSCAN_U32) {
 LAB_143808e6f:
-          if (uVar13 < 0x21) {
-            uVar2 = -uVar14;
-            if (uVar21 == 0) {
-              uVar2 = uVar14;
+          if (uVar12 < 0x21) {
+            uVar2 = -uVar13;
+            if (neg == 0) {
+              uVar2 = uVar13;
             }
-            (param_2->_s_4).i = uVar2;
+            (o->_s_4).i = uVar2;
             return STRSCAN_U32;
           }
           return STRSCAN_ERROR;
         }
-        if (SVar9 - STRSCAN_I64 < 2) {
-          pbVar5 = (byte *)-(longlong)pbVar15;
-          if (uVar21 == 0) {
-            pbVar5 = pbVar15;
+        if (fmt - STRSCAN_I64 < 2) {
+          pbVar5 = (byte *)-(longlong)pbVar14;
+          if (neg == 0) {
+            pbVar5 = pbVar14;
           }
-          param_2->u64 = (ulong64)pbVar5;
+          o->u64 = (ulong64)pbVar5;
           goto LAB_143808eb0;
         }
       }
-      iVar12 = 0;
-      if (((ulonglong)pbVar15 & 0xc000000000000000) != 0) {
-        iVar12 = 2;
-        pbVar15 = (byte *)((ulonglong)pbVar15 >> 2 | (ulonglong)(uVar14 & 3));
+      iVar11 = 0;
+      if (((ulonglong)pbVar14 & 0xc000000000000000) != 0) {
+        iVar11 = 2;
+        pbVar14 = (byte *)((ulonglong)pbVar14 >> 2 | (ulonglong)(uVar13 & 3));
       }
-      strscan_double((ulong64)pbVar15,param_2,iVar12,uVar21);
+      strscan_double((ulong64)pbVar14,o,iVar11,neg);
     }
   }
 LAB_143808eb0:
-  if (SVar9 != STRSCAN_NUM) {
-    return SVar9;
+  if (fmt != STRSCAN_NUM) {
+    return fmt;
   }
-  if ((param_3 & 1) == 0) {
+  if ((opt & 1) == 0) {
     return STRSCAN_NUM;
   }
-  uVar2 = (uint)param_2->n;
-  if (param_2->n != (double)(int)uVar2) {
+  uVar2 = (uint)o->n;
+  if (o->n != (double)(int)uVar2) {
     return STRSCAN_NUM;
   }
 LAB_143808c8d:
-  (param_2->_s_4).i = uVar2;
+  (o->_s_4).i = uVar2;
   return STRSCAN_INT;
 }
 
 
 // 143808F00  lj_strscan_num  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_strscan.c:526)
 
-int __cdecl lj_strscan_num(GCstr *param_1,TValue *param_2)
+int __cdecl lj_strscan_num(GCstr *str,TValue *o)
 
 {
   code *pcVar1;
   StrScanFmt SVar2;
   int iVar3;
   
-  SVar2 = lj_strscan_scan((uchar *)(param_1 + 1),param_2,2);
+  SVar2 = lj_strscan_scan((uchar *)(str + 1),o,2);
   if (STRSCAN_NUM < SVar2) {
     iVar3 = CoreAssert_Handler_AssertTypeAssert
                       ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_strscan.c"

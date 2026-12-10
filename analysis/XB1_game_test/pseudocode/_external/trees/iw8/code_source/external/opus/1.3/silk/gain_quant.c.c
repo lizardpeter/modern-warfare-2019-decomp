@@ -2,7 +2,7 @@
 
 // 143523610  silk_gains_quant  (<external>/trees/iw8/code_source/external/opus/1.3/silk/gain_quant.c:46)
 
-void __cdecl silk_gains_quant(char *param_1,int *param_2,char *param_3,int param_4,int param_5)
+void __cdecl silk_gains_quant(char *ind,int *gain_Q16,char *prev_ind,int conditional,int nb_subfr)
 
 {
   char cVar1;
@@ -11,13 +11,13 @@ void __cdecl silk_gains_quant(char *param_1,int *param_2,char *param_3,int param
   int iVar4;
   longlong lVar5;
   
-  if (0 < (longlong)param_5) {
+  if (0 < (longlong)nb_subfr) {
     lVar5 = 0;
     do {
-      iVar2 = silk_lin2log(param_2[lVar5]);
+      iVar2 = silk_lin2log(gain_Q16[lVar5]);
       cVar3 = (char)((ulonglong)((longlong)(short)((short)iVar2 + -0x82a) * 0x8cb) >> 0x10);
-      param_1[lVar5] = cVar3;
-      if (cVar3 < *param_3) {
+      ind[lVar5] = cVar3;
+      if (cVar3 < *prev_ind) {
         cVar3 = cVar3 + '\x01';
       }
       if (cVar3 < '@') {
@@ -28,9 +28,9 @@ void __cdecl silk_gains_quant(char *param_1,int *param_2,char *param_3,int param
       else {
         cVar3 = '?';
       }
-      param_1[lVar5] = cVar3;
-      if ((lVar5 == 0) && (param_4 == 0)) {
-        iVar2 = *param_3 + -4;
+      ind[lVar5] = cVar3;
+      if ((lVar5 == 0) && (conditional == 0)) {
+        iVar2 = *prev_ind + -4;
         if (iVar2 < 0x40) {
           if (cVar3 < '@') {
             iVar4 = (int)cVar3;
@@ -39,8 +39,8 @@ void __cdecl silk_gains_quant(char *param_1,int *param_2,char *param_3,int param
             }
             goto LAB_1435236d8;
           }
-          *param_1 = '?';
-          *param_3 = '?';
+          *ind = '?';
+          *prev_ind = '?';
           cVar3 = '?';
         }
         else {
@@ -48,25 +48,25 @@ void __cdecl silk_gains_quant(char *param_1,int *param_2,char *param_3,int param
           if (iVar2 < cVar3) {
 LAB_1435236d8:
             cVar3 = (char)iVar4;
-            *param_1 = cVar3;
-            *param_3 = cVar3;
+            *ind = cVar3;
+            *prev_ind = cVar3;
           }
           else {
             if (cVar3 < '?') {
               cVar3 = '?';
             }
-            *param_1 = cVar3;
-            *param_3 = cVar3;
+            *ind = cVar3;
+            *prev_ind = cVar3;
           }
         }
       }
       else {
-        cVar3 = cVar3 - *param_3;
-        param_1[lVar5] = cVar3;
-        iVar2 = *param_3 + 8;
+        cVar3 = cVar3 - *prev_ind;
+        ind[lVar5] = cVar3;
+        iVar2 = *prev_ind + 8;
         if (iVar2 < cVar3) {
           cVar3 = (char)((cVar3 - iVar2) + 1 >> 1) + (char)iVar2;
-          param_1[lVar5] = cVar3;
+          ind[lVar5] = cVar3;
         }
         if (cVar3 < '%') {
           if (cVar3 < -4) {
@@ -76,20 +76,20 @@ LAB_1435236d8:
         else {
           cVar3 = '$';
         }
-        param_1[lVar5] = cVar3;
+        ind[lVar5] = cVar3;
         if (iVar2 < cVar3) {
-          cVar1 = (cVar3 * '\x02' - (char)iVar2) + *param_3;
+          cVar1 = (cVar3 * '\x02' - (char)iVar2) + *prev_ind;
           cVar3 = '?';
           if (cVar1 < '?') {
             cVar3 = cVar1;
           }
         }
         else {
-          cVar3 = *param_3 + cVar3;
+          cVar3 = *prev_ind + cVar3;
         }
-        *param_3 = cVar3;
-        param_1[lVar5] = param_1[lVar5] + '\x04';
-        cVar3 = *param_3;
+        *prev_ind = cVar3;
+        ind[lVar5] = ind[lVar5] + '\x04';
+        cVar3 = *prev_ind;
       }
       iVar4 = (int)((ulonglong)((longlong)cVar3 * 0x1d1c71) >> 0x10) + 0x82a;
       iVar2 = 0xf7f;
@@ -97,9 +97,9 @@ LAB_1435236d8:
         iVar2 = iVar4;
       }
       iVar2 = silk_log2lin(iVar2);
-      param_2[lVar5] = iVar2;
+      gain_Q16[lVar5] = iVar2;
       lVar5 = lVar5 + 1;
-    } while (lVar5 < param_5);
+    } while (lVar5 < nb_subfr);
   }
   return;
 }
@@ -107,7 +107,7 @@ LAB_1435236d8:
 
 // 1435234F0  silk_gains_dequant  (<external>/trees/iw8/code_source/external/opus/1.3/silk/gain_quant.c:101)
 
-void __cdecl silk_gains_dequant(int *param_1,char *param_2,char *param_3,int param_4,int param_5)
+void __cdecl silk_gains_dequant(int *gain_Q16,char *ind,char *prev_ind,int conditional,int nb_subfr)
 
 {
   uint uVar1;
@@ -116,22 +116,22 @@ void __cdecl silk_gains_dequant(int *param_1,char *param_2,char *param_3,int par
   longlong lVar4;
   char cVar5;
   
-  if (0 < (longlong)param_5) {
+  if (0 < (longlong)nb_subfr) {
     lVar4 = 0;
     do {
-      if ((lVar4 == 0) && (param_4 == 0)) {
-        cVar5 = (char)(*param_3 + -0x10);
-        if (*param_3 + -0x10 < (int)*param_2) {
-          cVar5 = *param_2;
+      if ((lVar4 == 0) && (conditional == 0)) {
+        cVar5 = (char)(*prev_ind + -0x10);
+        if (*prev_ind + -0x10 < (int)*ind) {
+          cVar5 = *ind;
         }
       }
       else {
-        uVar1 = (int)param_2[lVar4] - 4;
-        iVar2 = *param_3 + 8;
+        uVar1 = (int)ind[lVar4] - 4;
+        iVar2 = *prev_ind + 8;
         if (iVar2 < (int)uVar1) {
           uVar1 = (uint)(byte)((char)uVar1 * '\x02' - (char)iVar2);
         }
-        cVar5 = (char)uVar1 + *param_3;
+        cVar5 = (char)uVar1 + *prev_ind;
       }
       if (cVar5 < '@') {
         if (cVar5 < '\0') {
@@ -141,16 +141,16 @@ void __cdecl silk_gains_dequant(int *param_1,char *param_2,char *param_3,int par
       else {
         cVar5 = '?';
       }
-      *param_3 = cVar5;
+      *prev_ind = cVar5;
       iVar3 = (int)((ulonglong)((longlong)cVar5 * 0x1d1c71) >> 0x10) + 0x82a;
       iVar2 = 0xf7f;
       if (iVar3 < 0xf7f) {
         iVar2 = iVar3;
       }
       iVar2 = silk_log2lin(iVar2);
-      param_1[lVar4] = iVar2;
+      gain_Q16[lVar4] = iVar2;
       lVar4 = lVar4 + 1;
-    } while (lVar4 < param_5);
+    } while (lVar4 < nb_subfr);
   }
   return;
 }
@@ -158,7 +158,7 @@ void __cdecl silk_gains_dequant(int *param_1,char *param_2,char *param_3,int par
 
 // 1435234C0  silk_gains_ID  (<external>/trees/iw8/code_source/external/opus/1.3/silk/gain_quant.c:132)
 
-int __cdecl silk_gains_ID(char *param_1,int param_2)
+int __cdecl silk_gains_ID(char *ind,int nb_subfr)
 
 {
   char *pcVar1;
@@ -166,13 +166,13 @@ int __cdecl silk_gains_ID(char *param_1,int param_2)
   longlong lVar3;
   
   iVar2 = 0;
-  if (0 < param_2) {
+  if (0 < nb_subfr) {
     lVar3 = 0;
     do {
-      pcVar1 = param_1 + lVar3;
+      pcVar1 = ind + lVar3;
       lVar3 = lVar3 + 1;
       iVar2 = iVar2 * 0x100 + (int)*pcVar1;
-    } while (lVar3 < param_2);
+    } while (lVar3 < nb_subfr);
   }
   return iVar2;
 }

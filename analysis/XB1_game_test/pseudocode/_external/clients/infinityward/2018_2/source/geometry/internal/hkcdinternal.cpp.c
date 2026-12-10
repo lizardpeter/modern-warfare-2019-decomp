@@ -2,10 +2,10 @@
 
 // 142DCDA30  hkcProcessFlyingColors  (<external>/clients/infinityward/2018_2/source/geometry/internal/hkcdinternal.cpp:15)
 
-int __cdecl hkcProcessFlyingColors(hkBool *param_1)
+int __cdecl hkcProcessFlyingColors(hkBool *flyingColors)
 
 {
-  param_1->m_bool = '\x01';
+  flyingColors->m_bool = '\x01';
   return 0;
 }
 

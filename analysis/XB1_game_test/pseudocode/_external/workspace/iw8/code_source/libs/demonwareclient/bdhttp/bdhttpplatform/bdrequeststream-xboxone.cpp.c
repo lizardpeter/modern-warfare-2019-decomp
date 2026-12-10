@@ -56,26 +56,27 @@ void __thiscall bdRequestStream::~bdRequestStream(bdRequestStream *this)
 // 14356E550  setupHandler  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdhttp/bdhttpplatform/bdrequeststream-xboxone.cpp:26)
 
 void __thiscall
-bdRequestStream::setupHandler(bdRequestStream *this,bdUploadInterceptor *param_1,uint param_2)
+bdRequestStream::setupHandler
+          (bdRequestStream *this,bdUploadInterceptor *uploadHandler,uint uploadSize)
 
 {
-  this->m_uploadHandler = param_1;
-  this->m_uploadSize = param_2;
+  this->m_uploadHandler = uploadHandler;
+  this->m_uploadSize = uploadSize;
   return;
 }
 
 
 // 14356E290  Open  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdhttp/bdhttpplatform/bdrequeststream-xboxone.cpp:32)
 
-undefined4 __thiscall bdRequestStream::Open(bdRequestStream *this,char *param_1,ulong param_2)
+undefined4 __thiscall bdRequestStream::Open(bdRequestStream *this,char *buffer,ulong bufferSize)
 
 {
-  if (param_1 == (char *)0x0) {
+  if (buffer == (char *)0x0) {
     return 0x80070057;
   }
-  this->m_buffSize = (ulonglong)param_2;
+  this->m_buffSize = (ulonglong)bufferSize;
   this->m_buffSeekIndex = 0;
-  this->m_buffer = param_1;
+  this->m_buffer = buffer;
   return 0;
 }
 
@@ -95,7 +96,7 @@ ulong64 __thiscall bdRequestStream::Size(bdRequestStream *this)
 // 14356E3C0  Read  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdhttp/bdhttpplatform/bdrequeststream-xboxone.cpp:63)
 
 undefined4 __thiscall
-bdRequestStream::Read(bdRequestStream *this,void *param_1,ulong param_2,ulong *param_3)
+bdRequestStream::Read(bdRequestStream *this,void *outBuffer,ulong outBufferSize,ulong *numBytesRead)
 
 {
   char *pcVar1;
@@ -105,12 +106,12 @@ bdRequestStream::Read(bdRequestStream *this,void *param_1,ulong param_2,ulong *p
   
   uVar4 = 0;
   if (this->m_uploadHandler == (bdUploadInterceptor *)0x0) {
-    if (param_1 == (void *)0x0) {
+    if (outBuffer == (void *)0x0) {
       return 0x80070057;
     }
     pcVar1 = this->m_buffer;
     uVar2 = 0;
-    if (param_2 != 0) {
+    if (outBufferSize != 0) {
       uVar3 = this->m_buffSeekIndex;
       uVar2 = 0;
       do {
@@ -119,11 +120,11 @@ bdRequestStream::Read(bdRequestStream *this,void *param_1,ulong param_2,ulong *p
           break;
         }
         uVar2 = uVar2 + 1;
-        *(char *)param_1 = pcVar1[uVar3];
-        param_1 = (void *)((longlong)param_1 + 1);
+        *(char *)outBuffer = pcVar1[uVar3];
+        outBuffer = (void *)((longlong)outBuffer + 1);
         this->m_buffSeekIndex = this->m_buffSeekIndex + 1;
         uVar3 = this->m_buffSeekIndex;
-      } while (uVar2 < param_2);
+      } while (uVar2 < outBufferSize);
     }
   }
   else {
@@ -131,7 +132,7 @@ bdRequestStream::Read(bdRequestStream *this,void *param_1,ulong param_2,ulong *p
     uVar4 = 0;
   }
   this->m_bytesUploaded = this->m_bytesUploaded + uVar2;
-  *param_3 = uVar2;
+  *numBytesRead = uVar2;
   return uVar4;
 }
 
@@ -139,7 +140,7 @@ bdRequestStream::Read(bdRequestStream *this,void *param_1,ulong param_2,ulong *p
 // 14356E500  Write  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdhttp/bdhttpplatform/bdrequeststream-xboxone.cpp:101)
 
 undefined4 __thiscall
-bdRequestStream::Write(bdRequestStream *this,void *param_1,ulong param_2,ulong *param_3)
+bdRequestStream::Write(bdRequestStream *this,void *outBuffer,ulong outBufferSize,ulong *written)
 
 {
   return 0x80004001;
@@ -149,7 +150,7 @@ bdRequestStream::Write(bdRequestStream *this,void *param_1,ulong param_2,ulong *
 // 14356E2C0  QueryInterface  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdhttp/bdhttpplatform/bdrequeststream-xboxone.cpp:111)
 
 undefined4 __thiscall
-bdRequestStream::QueryInterface(bdRequestStream *this,_GUID *param_1,void **param_2)
+bdRequestStream::QueryInterface(bdRequestStream *this,_GUID *interfaceID,void **interfaceObj)
 
 {
   longlong lVar1;
@@ -157,22 +158,23 @@ bdRequestStream::QueryInterface(bdRequestStream *this,_GUID *param_1,void **para
   longlong lVar3;
   longlong *plVar4;
   
-  if (param_2 == (void **)0x0) {
+  if (interfaceObj == (void **)0x0) {
     return 0x80070057;
   }
-  *param_2 = (void *)0x0;
-  lVar1._0_4_ = param_1->Data1;
-  lVar1._4_2_ = param_1->Data2;
-  lVar1._6_2_ = param_1->Data3;
-  if (((lVar1 != 0) || (*&param_1->Data4 != (uchar  [8])0x46000000000000c0)) &&
-     ((lVar2._0_4_ = param_1->Data1, lVar2._4_2_ = param_1->Data2, lVar2._6_2_ = param_1->Data3,
-      lVar2 != 0x20400 || (*&param_1->Data4 != (uchar  [8])0x46000000000000c0)))) {
-    lVar3._0_4_ = param_1->Data1;
-    lVar3._4_2_ = param_1->Data2;
-    lVar3._6_2_ = param_1->Data3;
-    if ((lVar3 == 0x11ce2a1c0c733a30) && (*&param_1->Data4 == (uchar  [8])0x3d774400aa00e5ad)) {
+  *interfaceObj = (void *)0x0;
+  lVar1._0_4_ = interfaceID->Data1;
+  lVar1._4_2_ = interfaceID->Data2;
+  lVar1._6_2_ = interfaceID->Data3;
+  if (((lVar1 != 0) || (*&interfaceID->Data4 != (uchar  [8])0x46000000000000c0)) &&
+     ((lVar2._0_4_ = interfaceID->Data1, lVar2._4_2_ = interfaceID->Data2,
+      lVar2._6_2_ = interfaceID->Data3, lVar2 != 0x20400 ||
+      (*&interfaceID->Data4 != (uchar  [8])0x46000000000000c0)))) {
+    lVar3._0_4_ = interfaceID->Data1;
+    lVar3._4_2_ = interfaceID->Data2;
+    lVar3._6_2_ = interfaceID->Data3;
+    if ((lVar3 == 0x11ce2a1c0c733a30) && (*&interfaceID->Data4 == (uchar  [8])0x3d774400aa00e5ad)) {
       (**(code **)(this->_padding_ + 8))();
-      *param_2 = this;
+      *interfaceObj = this;
       return 0;
     }
     return 0x80004002;
@@ -182,7 +184,7 @@ bdRequestStream::QueryInterface(bdRequestStream *this,_GUID *param_1,void **para
     plVar4 = (longlong *)0x0;
   }
   (**(code **)(this->_padding_ + 8))();
-  *param_2 = plVar4;
+  *interfaceObj = plVar4;
   return 0;
 }
 
@@ -228,10 +230,10 @@ ulong __thiscall bdRequestStream::Release(bdRequestStream *this)
 
 // 14356E270  GetTypeInfoCount  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdhttp/bdhttpplatform/bdrequeststream-xboxone.cpp:165)
 
-undefined4 __thiscall bdRequestStream::GetTypeInfoCount(bdRequestStream *this,uint *param_1)
+undefined4 __thiscall bdRequestStream::GetTypeInfoCount(bdRequestStream *this,uint *pctinfo)
 
 {
-  *param_1 = 0;
+  *pctinfo = 0;
   return 0x80004001;
 }
 
@@ -239,11 +241,11 @@ undefined4 __thiscall bdRequestStream::GetTypeInfoCount(bdRequestStream *this,ui
 // 14356E250  GetTypeInfo  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdhttp/bdhttpplatform/bdrequeststream-xboxone.cpp:173)
 
 undefined4 __thiscall
-bdRequestStream::GetTypeInfo(bdRequestStream *this,uint param_1,ulong param_2,ITypeInfo **param_3)
+bdRequestStream::GetTypeInfo(bdRequestStream *this,uint iTInfo,ulong lcid,ITypeInfo **ppTInfo)
 
 {
-  if (param_3 != (ITypeInfo **)0x0) {
-    *param_3 = (ITypeInfo *)0x0;
+  if (ppTInfo != (ITypeInfo **)0x0) {
+    *ppTInfo = (ITypeInfo *)0x0;
   }
   return 0x80004001;
 }
@@ -253,8 +255,8 @@ bdRequestStream::GetTypeInfo(bdRequestStream *this,uint param_1,ulong param_2,IT
 
 undefined4 __thiscall
 bdRequestStream::GetIDsOfNames
-          (bdRequestStream *this,_GUID *param_1,wchar_t **param_2,uint param_3,ulong param_4,
-          long *param_5)
+          (bdRequestStream *this,_GUID *riid,wchar_t **rgszNames,uint cNames,ulong lcid,
+          long *rgDispId)
 
 {
   return 0x80020006;
@@ -265,8 +267,8 @@ bdRequestStream::GetIDsOfNames
 
 undefined4 __thiscall
 bdRequestStream::Invoke
-          (bdRequestStream *this,long param_1,_GUID *param_2,ulong param_3,ushort param_4,
-          tagDISPPARAMS *param_5,tagVARIANT *param_6,tagEXCEPINFO *param_7,uint *param_8)
+          (bdRequestStream *this,long dispIdMember,_GUID *riid,ulong lcid,ushort wFlags,
+          tagDISPPARAMS *pDispParams,tagVARIANT *pVarResult,tagEXCEPINFO *pExcepInfo,uint *puArgErr)
 
 {
   return 0;
@@ -284,23 +286,23 @@ uint __thiscall bdRequestStream::getBytesUploaded(bdRequestStream *this)
 
 // 14356E540  setBytesUploaded  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdhttp/bdhttpplatform/bdrequeststream-xboxone.cpp:227)
 
-void __thiscall bdRequestStream::setBytesUploaded(bdRequestStream *this,uint param_1)
+void __thiscall bdRequestStream::setBytesUploaded(bdRequestStream *this,uint val)
 
 {
-  this->m_bytesUploaded = param_1;
+  this->m_bytesUploaded = val;
   return;
 }
 
 
 // 14356E520  setBufSeekIndex  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdhttp/bdhttpplatform/bdrequeststream-xboxone.cpp:232)
 
-undefined4 __thiscall bdRequestStream::setBufSeekIndex(bdRequestStream *this,long64 param_1)
+undefined4 __thiscall bdRequestStream::setBufSeekIndex(bdRequestStream *this,long64 val)
 
 {
-  if (param_1 < 0) {
+  if (val < 0) {
     return 0x80030001;
   }
-  this->m_buffSeekIndex = param_1;
+  this->m_buffSeekIndex = val;
   return 0;
 }
 

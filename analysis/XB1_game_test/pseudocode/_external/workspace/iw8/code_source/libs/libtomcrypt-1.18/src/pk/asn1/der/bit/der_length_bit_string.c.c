@@ -2,22 +2,22 @@
 
 // 1437B2FB0  der_length_bit_string  (<external>/workspace/iw8/code_source/libs/libtomcrypt-1.18/src/pk/asn1/der/bit/der_length_bit_string.c:24)
 
-int __cdecl der_length_bit_string(ulong param_1,ulong *param_2)
+int __cdecl der_length_bit_string(ulong nbits,ulong *outlen)
 
 {
   uint uVar1;
   
-  uVar1 = ((param_1 & 7) != 0) + 1 + (param_1 >> 3);
+  uVar1 = ((nbits & 7) != 0) + 1 + (nbits >> 3);
   if (uVar1 < 0x80) {
-    *param_2 = uVar1 + 2;
+    *outlen = uVar1 + 2;
     return 0;
   }
   if (uVar1 < 0x100) {
-    *param_2 = uVar1 + 3;
+    *outlen = uVar1 + 3;
     return 0;
   }
   if (uVar1 < 0x10000) {
-    *param_2 = uVar1 + 4;
+    *outlen = uVar1 + 4;
     return 0;
   }
   return 0x10;

@@ -25,8 +25,9 @@ xbox::services::presence::presence_data::presence_data(presence_data *this)
 presence_data * __thiscall
 xbox::services::presence::presence_data::presence_data
           (presence_data *this,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_1,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_2)
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
+          *serviceConfigurationId,
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *presenceId)
 
 {
   void *pvVar1;
@@ -39,35 +40,35 @@ xbox::services::presence::presence_data::presence_data
   
   *(undefined8 *)&(this->m_serviceConfigurationId).field_0x10 = 0;
   *(undefined8 *)&(this->m_serviceConfigurationId).field_0x18 = 0;
-  uVar3 = *(undefined8 *)&param_1->field_0x8;
-  uVar4 = *(undefined8 *)&param_1->field_0x10;
-  uVar5 = *(undefined8 *)&param_1->field_0x18;
-  *(undefined8 *)&this->m_serviceConfigurationId = *(undefined8 *)param_1;
+  uVar3 = *(undefined8 *)&serviceConfigurationId->field_0x8;
+  uVar4 = *(undefined8 *)&serviceConfigurationId->field_0x10;
+  uVar5 = *(undefined8 *)&serviceConfigurationId->field_0x18;
+  *(undefined8 *)&this->m_serviceConfigurationId = *(undefined8 *)serviceConfigurationId;
   *(undefined8 *)&(this->m_serviceConfigurationId).field_0x8 = uVar3;
   *(undefined8 *)&(this->m_serviceConfigurationId).field_0x10 = uVar4;
   *(undefined8 *)&(this->m_serviceConfigurationId).field_0x18 = uVar5;
-  *(undefined8 *)&param_1->field_0x10 = 0;
-  *(undefined8 *)&param_1->field_0x18 = 7;
-  *(undefined2 *)param_1 = 0;
+  *(undefined8 *)&serviceConfigurationId->field_0x10 = 0;
+  *(undefined8 *)&serviceConfigurationId->field_0x18 = 7;
+  *(undefined2 *)serviceConfigurationId = 0;
   *(undefined8 *)&(this->m_presenceId).field_0x10 = 0;
   *(undefined8 *)&(this->m_presenceId).field_0x18 = 0;
-  uVar3 = *(undefined8 *)&param_2->field_0x8;
-  uVar4 = *(undefined8 *)&param_2->field_0x10;
-  uVar5 = *(undefined8 *)&param_2->field_0x18;
-  *(undefined8 *)&this->m_presenceId = *(undefined8 *)param_2;
+  uVar3 = *(undefined8 *)&presenceId->field_0x8;
+  uVar4 = *(undefined8 *)&presenceId->field_0x10;
+  uVar5 = *(undefined8 *)&presenceId->field_0x18;
+  *(undefined8 *)&this->m_presenceId = *(undefined8 *)presenceId;
   *(undefined8 *)&(this->m_presenceId).field_0x8 = uVar3;
   *(undefined8 *)&(this->m_presenceId).field_0x10 = uVar4;
   *(undefined8 *)&(this->m_presenceId).field_0x18 = uVar5;
-  *(undefined8 *)&param_2->field_0x10 = 0;
-  *(undefined8 *)&param_2->field_0x18 = 7;
-  *(undefined2 *)param_2 = 0;
+  *(undefined8 *)&presenceId->field_0x10 = 0;
+  *(undefined8 *)&presenceId->field_0x18 = 7;
+  *(undefined2 *)presenceId = 0;
   this->m_shouldSerialize = true;
   *(undefined8 *)&this->m_presenceTokenIds = 0;
   *(undefined8 *)&(this->m_presenceTokenIds).field_0x8 = 0;
   *(undefined8 *)&(this->m_presenceTokenIds).field_0x10 = 0;
-  if (7 < *(ulonglong *)&param_1->field_0x18) {
-    pvVar1 = *(void **)param_1;
-    lVar2 = *(ulonglong *)&param_1->field_0x18 * 2;
+  if (7 < *(ulonglong *)&serviceConfigurationId->field_0x18) {
+    pvVar1 = *(void **)serviceConfigurationId;
+    lVar2 = *(ulonglong *)&serviceConfigurationId->field_0x18 * 2;
     uVar7 = lVar2 + 2;
     pvVar6 = pvVar1;
     if (0xfff < uVar7) {
@@ -77,12 +78,12 @@ xbox::services::presence::presence_data::presence_data
     }
     ::operator_delete(pvVar6,uVar7);
   }
-  *(undefined8 *)&param_1->field_0x10 = 0;
-  *(undefined8 *)&param_1->field_0x18 = 7;
-  *(undefined2 *)param_1 = 0;
-  if (7 < *(ulonglong *)&param_2->field_0x18) {
-    pvVar1 = *(void **)param_2;
-    lVar2 = *(ulonglong *)&param_2->field_0x18 * 2;
+  *(undefined8 *)&serviceConfigurationId->field_0x10 = 0;
+  *(undefined8 *)&serviceConfigurationId->field_0x18 = 7;
+  *(undefined2 *)serviceConfigurationId = 0;
+  if (7 < *(ulonglong *)&presenceId->field_0x18) {
+    pvVar1 = *(void **)presenceId;
+    lVar2 = *(ulonglong *)&presenceId->field_0x18 * 2;
     uVar7 = lVar2 + 2;
     pvVar6 = pvVar1;
     if (0xfff < uVar7) {
@@ -96,9 +97,9 @@ LAB_143478875:
     }
     ::operator_delete(pvVar6,uVar7);
   }
-  *(undefined8 *)&param_2->field_0x10 = 0;
-  *(undefined8 *)&param_2->field_0x18 = 7;
-  *(undefined2 *)param_2 = 0;
+  *(undefined8 *)&presenceId->field_0x10 = 0;
+  *(undefined8 *)&presenceId->field_0x18 = 7;
+  *(undefined2 *)presenceId = 0;
   return this;
 }
 
@@ -108,10 +109,11 @@ LAB_143478875:
 presence_data * __thiscall
 xbox::services::presence::presence_data::presence_data
           (presence_data *this,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_1,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_2,
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
+          *serviceConfigurationId,
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *presenceId,
           vector<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::allocator<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>
-          *param_3)
+          *presenceTokenIds)
 
 {
   void *pvVar1;
@@ -124,41 +126,43 @@ xbox::services::presence::presence_data::presence_data
   
   *(undefined8 *)&(this->m_serviceConfigurationId).field_0x10 = 0;
   *(undefined8 *)&(this->m_serviceConfigurationId).field_0x18 = 0;
-  uVar3 = *(undefined8 *)&param_1->field_0x8;
-  uVar4 = *(undefined8 *)&param_1->field_0x10;
-  uVar5 = *(undefined8 *)&param_1->field_0x18;
-  *(undefined8 *)&this->m_serviceConfigurationId = *(undefined8 *)param_1;
+  uVar3 = *(undefined8 *)&serviceConfigurationId->field_0x8;
+  uVar4 = *(undefined8 *)&serviceConfigurationId->field_0x10;
+  uVar5 = *(undefined8 *)&serviceConfigurationId->field_0x18;
+  *(undefined8 *)&this->m_serviceConfigurationId = *(undefined8 *)serviceConfigurationId;
   *(undefined8 *)&(this->m_serviceConfigurationId).field_0x8 = uVar3;
   *(undefined8 *)&(this->m_serviceConfigurationId).field_0x10 = uVar4;
   *(undefined8 *)&(this->m_serviceConfigurationId).field_0x18 = uVar5;
-  *(undefined8 *)&param_1->field_0x10 = 0;
-  *(undefined8 *)&param_1->field_0x18 = 7;
-  *(undefined2 *)param_1 = 0;
+  *(undefined8 *)&serviceConfigurationId->field_0x10 = 0;
+  *(undefined8 *)&serviceConfigurationId->field_0x18 = 7;
+  *(undefined2 *)serviceConfigurationId = 0;
   *(undefined8 *)&(this->m_presenceId).field_0x10 = 0;
   *(undefined8 *)&(this->m_presenceId).field_0x18 = 0;
-  uVar3 = *(undefined8 *)&param_2->field_0x8;
-  uVar4 = *(undefined8 *)&param_2->field_0x10;
-  uVar5 = *(undefined8 *)&param_2->field_0x18;
-  *(undefined8 *)&this->m_presenceId = *(undefined8 *)param_2;
+  uVar3 = *(undefined8 *)&presenceId->field_0x8;
+  uVar4 = *(undefined8 *)&presenceId->field_0x10;
+  uVar5 = *(undefined8 *)&presenceId->field_0x18;
+  *(undefined8 *)&this->m_presenceId = *(undefined8 *)presenceId;
   *(undefined8 *)&(this->m_presenceId).field_0x8 = uVar3;
   *(undefined8 *)&(this->m_presenceId).field_0x10 = uVar4;
   *(undefined8 *)&(this->m_presenceId).field_0x18 = uVar5;
-  *(undefined8 *)&param_2->field_0x10 = 0;
-  *(undefined8 *)&param_2->field_0x18 = 7;
-  *(undefined2 *)param_2 = 0;
+  *(undefined8 *)&presenceId->field_0x10 = 0;
+  *(undefined8 *)&presenceId->field_0x18 = 7;
+  *(undefined2 *)presenceId = 0;
   this->m_shouldSerialize = true;
   *(undefined8 *)&this->m_presenceTokenIds = 0;
   *(undefined8 *)&(this->m_presenceTokenIds).field_0x8 = 0;
   *(undefined8 *)&(this->m_presenceTokenIds).field_0x10 = 0;
-  *(undefined8 *)&this->m_presenceTokenIds = *(undefined8 *)param_3;
-  *(undefined8 *)&(this->m_presenceTokenIds).field_0x8 = *(undefined8 *)&param_3->field_0x8;
-  *(undefined8 *)&(this->m_presenceTokenIds).field_0x10 = *(undefined8 *)&param_3->field_0x10;
-  *(undefined8 *)param_3 = 0;
-  *(undefined8 *)&param_3->field_0x8 = 0;
-  *(undefined8 *)&param_3->field_0x10 = 0;
-  if (7 < *(ulonglong *)&param_1->field_0x18) {
-    pvVar1 = *(void **)param_1;
-    lVar2 = *(ulonglong *)&param_1->field_0x18 * 2;
+  *(undefined8 *)&this->m_presenceTokenIds = *(undefined8 *)presenceTokenIds;
+  *(undefined8 *)&(this->m_presenceTokenIds).field_0x8 = *(undefined8 *)&presenceTokenIds->field_0x8
+  ;
+  *(undefined8 *)&(this->m_presenceTokenIds).field_0x10 =
+       *(undefined8 *)&presenceTokenIds->field_0x10;
+  *(undefined8 *)presenceTokenIds = 0;
+  *(undefined8 *)&presenceTokenIds->field_0x8 = 0;
+  *(undefined8 *)&presenceTokenIds->field_0x10 = 0;
+  if (7 < *(ulonglong *)&serviceConfigurationId->field_0x18) {
+    pvVar1 = *(void **)serviceConfigurationId;
+    lVar2 = *(ulonglong *)&serviceConfigurationId->field_0x18 * 2;
     uVar7 = lVar2 + 2;
     pvVar6 = pvVar1;
     if (0xfff < uVar7) {
@@ -168,12 +172,12 @@ xbox::services::presence::presence_data::presence_data
     }
     ::operator_delete(pvVar6,uVar7);
   }
-  *(undefined8 *)&param_1->field_0x10 = 0;
-  *(undefined8 *)&param_1->field_0x18 = 7;
-  *(undefined2 *)param_1 = 0;
-  if (7 < *(ulonglong *)&param_2->field_0x18) {
-    pvVar1 = *(void **)param_2;
-    lVar2 = *(ulonglong *)&param_2->field_0x18 * 2;
+  *(undefined8 *)&serviceConfigurationId->field_0x10 = 0;
+  *(undefined8 *)&serviceConfigurationId->field_0x18 = 7;
+  *(undefined2 *)serviceConfigurationId = 0;
+  if (7 < *(ulonglong *)&presenceId->field_0x18) {
+    pvVar1 = *(void **)presenceId;
+    lVar2 = *(ulonglong *)&presenceId->field_0x18 * 2;
     uVar7 = lVar2 + 2;
     pvVar6 = pvVar1;
     if (0xfff < uVar7) {
@@ -187,12 +191,12 @@ LAB_143478a14:
     }
     ::operator_delete(pvVar6,uVar7);
   }
-  *(undefined8 *)&param_2->field_0x10 = 0;
-  *(undefined8 *)&param_2->field_0x18 = 7;
-  *(undefined2 *)param_2 = 0;
+  *(undefined8 *)&presenceId->field_0x10 = 0;
+  *(undefined8 *)&presenceId->field_0x18 = 7;
+  *(undefined2 *)presenceId = 0;
   std::
   vector<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::allocator<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>
-  ::_Tidy(param_3);
+  ::_Tidy(presenceTokenIds);
   return this;
 }
 

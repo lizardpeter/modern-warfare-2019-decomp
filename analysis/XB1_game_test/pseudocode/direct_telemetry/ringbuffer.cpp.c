@@ -3,69 +3,69 @@
 // 14097B590  Com_Memcpy_ToRing  (direct_telemetry/ringbuffer.cpp:5)
 
 ulong64 __cdecl
-Com_Memcpy_ToRing(void *param_1,ulong64 param_2,ulong64 param_3,void *param_4,ulong64 param_5)
+Com_Memcpy_ToRing(void *_dest,ulong64 destSize,ulong64 destOffset,void *_src,ulong64 count)
 
 {
   ulonglong uVar1;
   size_t sVar2;
   
-  if (param_2 < param_5) {
+  if (destSize < count) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\direct_telemetry\\ringbuffer.cpp",9,
                        ASSERT_TYPE_ASSERT,"(count <= destSize)","%s");
   }
-  uVar1 = param_3 % param_2;
-  if (param_2 < uVar1 + param_5) {
-    sVar2 = param_2 - uVar1;
+  uVar1 = destOffset % destSize;
+  if (destSize < uVar1 + count) {
+    sVar2 = destSize - uVar1;
     if (sVar2 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\direct_telemetry\\ringbuffer.cpp",
                          0x10,ASSERT_TYPE_ASSERT,"(firstBlockSize > 0)","%s");
     }
-    memcpy((void *)(uVar1 + (longlong)param_1),param_4,sVar2);
-    param_4 = (void *)(sVar2 + (longlong)param_4);
-    sVar2 = param_5 - sVar2;
+    memcpy((void *)(uVar1 + (longlong)_dest),_src,sVar2);
+    _src = (void *)(sVar2 + (longlong)_src);
+    sVar2 = count - sVar2;
   }
   else {
-    param_1 = (void *)(uVar1 + (longlong)param_1);
-    sVar2 = param_5;
+    _dest = (void *)(uVar1 + (longlong)_dest);
+    sVar2 = count;
   }
-  memcpy(param_1,param_4,sVar2);
-  return param_3 + param_5;
+  memcpy(_dest,_src,sVar2);
+  return destOffset + count;
 }
 
 
 // 14097B440  Com_Memcpy_FromRing  (direct_telemetry/ringbuffer.cpp:29)
 
 ulong64 __cdecl
-Com_Memcpy_FromRing(void *param_1,void *param_2,ulong64 param_3,ulong64 param_4,ulong64 param_5)
+Com_Memcpy_FromRing(void *_dest,void *_src,ulong64 srcSize,ulong64 srcOffset,ulong64 count)
 
 {
   ulonglong uVar1;
   size_t sVar2;
   
-  if (param_3 < param_5) {
+  if (srcSize < count) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\direct_telemetry\\ringbuffer.cpp",0x21
                        ,ASSERT_TYPE_ASSERT,"(count <= srcSize)","%s");
   }
-  uVar1 = param_4 % param_3;
-  if (param_3 < uVar1 + param_5) {
-    sVar2 = param_3 - uVar1;
+  uVar1 = srcOffset % srcSize;
+  if (srcSize < uVar1 + count) {
+    sVar2 = srcSize - uVar1;
     if (sVar2 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\direct_telemetry\\ringbuffer.cpp",
                          0x28,ASSERT_TYPE_ASSERT,"(firstBlockSize > 0)","%s");
     }
-    memcpy(param_1,(void *)(uVar1 + (longlong)param_2),sVar2);
-    param_1 = (void *)(sVar2 + (longlong)param_1);
-    sVar2 = param_5 - sVar2;
+    memcpy(_dest,(void *)(uVar1 + (longlong)_src),sVar2);
+    _dest = (void *)(sVar2 + (longlong)_dest);
+    sVar2 = count - sVar2;
   }
   else {
-    param_2 = (void *)(uVar1 + (longlong)param_2);
-    sVar2 = param_5;
+    _src = (void *)(uVar1 + (longlong)_src);
+    sVar2 = count;
   }
-  memcpy(param_1,param_2,sVar2);
-  return param_4 + param_5;
+  memcpy(_dest,_src,sVar2);
+  return srcOffset + count;
 }
 

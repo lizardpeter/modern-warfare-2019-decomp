@@ -2,19 +2,19 @@
 
 // 1424245E0  LuaShared_LuaCall_IsAliensMode  (luashared/luashared_engine.cpp:23)
 
-int __cdecl LuaShared_LuaCall_IsAliensMode(lua_State *param_1)
+int __cdecl LuaShared_LuaCall_IsAliensMode(lua_State *luaVM)
 
 {
   GameModeType GVar1;
   int iVar2;
   
   GVar1 = Com_GameMode_GetActiveGameMode();
-  lua_pushboolean(param_1,(uint)(GVar1 == CP));
-  iVar2 = lua_gettop(param_1);
+  lua_pushboolean(luaVM,(uint)(GVar1 == CP));
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -24,21 +24,21 @@ int __cdecl LuaShared_LuaCall_IsAliensMode(lua_State *param_1)
 
 // 142424650  LuaShared_LuaCall_IsMultiplayer  (luashared/luashared_engine.cpp:39)
 
-int __cdecl LuaShared_LuaCall_IsMultiplayer(lua_State *param_1)
+int __cdecl LuaShared_LuaCall_IsMultiplayer(lua_State *luaVM)
 
 {
-  GameModeType GVar1;
-  bool bVar2;
-  int iVar3;
+  GameModeType gameMode;
+  bool bVar1;
+  int iVar2;
   
-  GVar1 = Com_GameMode_GetActiveGameMode();
-  bVar2 = BG_GameInterface_GameModeIsOnline(GVar1);
-  lua_pushboolean(param_1,(uint)bVar2);
-  iVar3 = lua_gettop(param_1);
-  if (iVar3 < 1) {
-    lua_gettop(param_1);
+  gameMode = Com_GameMode_GetActiveGameMode();
+  bVar1 = BG_GameInterface_GameModeIsOnline(gameMode);
+  lua_pushboolean(luaVM,(uint)bVar1);
+  iVar2 = lua_gettop(luaVM);
+  if (iVar2 < 1) {
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -48,19 +48,19 @@ int __cdecl LuaShared_LuaCall_IsMultiplayer(lua_State *param_1)
 
 // 1424246C0  LuaShared_LuaCall_IsSingleplayer  (luashared/luashared_engine.cpp:57)
 
-int __cdecl LuaShared_LuaCall_IsSingleplayer(lua_State *param_1)
+int __cdecl LuaShared_LuaCall_IsSingleplayer(lua_State *luaVM)
 
 {
   GameModeType GVar1;
   int iVar2;
   
   GVar1 = Com_GameMode_GetActiveGameMode();
-  lua_pushboolean(param_1,(uint)(GVar1 == SP));
-  iVar2 = lua_gettop(param_1);
+  lua_pushboolean(luaVM,(uint)(GVar1 == SP));
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -70,21 +70,21 @@ int __cdecl LuaShared_LuaCall_IsSingleplayer(lua_State *param_1)
 
 // 142424730  LuaShared_LuaCall_IsCoreMode  (luashared/luashared_engine.cpp:73)
 
-int __cdecl LuaShared_LuaCall_IsCoreMode(lua_State *param_1)
+int __cdecl LuaShared_LuaCall_IsCoreMode(lua_State *luaVM)
 
 {
-  GameModeType GVar1;
-  bool bVar2;
-  int iVar3;
+  GameModeType gameMode;
+  bool bVar1;
+  int iVar2;
   
-  GVar1 = Com_GameMode_GetActiveGameMode();
-  bVar2 = BG_GameInterface_GameModeIsMP(GVar1);
-  lua_pushboolean(param_1,(uint)bVar2);
-  iVar3 = lua_gettop(param_1);
-  if (iVar3 < 1) {
-    lua_gettop(param_1);
+  gameMode = Com_GameMode_GetActiveGameMode();
+  bVar1 = BG_GameInterface_GameModeIsMP(gameMode);
+  lua_pushboolean(luaVM,(uint)bVar1);
+  iVar2 = lua_gettop(luaVM);
+  if (iVar2 < 1) {
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -94,17 +94,17 @@ int __cdecl LuaShared_LuaCall_IsCoreMode(lua_State *param_1)
 
 // 1424247A0  LuaShared_LuaCall_IsReplay  (luashared/luashared_engine.cpp:89)
 
-int __cdecl LuaShared_LuaCall_IsReplay(lua_State *param_1)
+int __cdecl LuaShared_LuaCall_IsReplay(lua_State *luaVM)
 
 {
   int iVar1;
   
-  lua_pushboolean(param_1,0);
-  iVar1 = lua_gettop(param_1);
+  lua_pushboolean(luaVM,0);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -114,17 +114,17 @@ int __cdecl LuaShared_LuaCall_IsReplay(lua_State *param_1)
 
 // 142424800  LuaShared_LuaCall_IsDevelopmentBuild  (luashared/luashared_engine.cpp:105)
 
-int __cdecl LuaShared_LuaCall_IsDevelopmentBuild(lua_State *param_1)
+int __cdecl LuaShared_LuaCall_IsDevelopmentBuild(lua_State *luaVM)
 
 {
   int iVar1;
   
-  lua_pushboolean(param_1,1);
-  iVar1 = lua_gettop(param_1);
+  lua_pushboolean(luaVM,1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -134,17 +134,17 @@ int __cdecl LuaShared_LuaCall_IsDevelopmentBuild(lua_State *param_1)
 
 // 142424860  LuaShared_LuaCall_IsDemoBuild  (luashared/luashared_engine.cpp:125)
 
-int __cdecl LuaShared_LuaCall_IsDemoBuild(lua_State *param_1)
+int __cdecl LuaShared_LuaCall_IsDemoBuild(lua_State *luaVM)
 
 {
   int iVar1;
   
-  lua_pushboolean(param_1,0);
-  iVar1 = lua_gettop(param_1);
+  lua_pushboolean(luaVM,0);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -154,22 +154,22 @@ int __cdecl LuaShared_LuaCall_IsDemoBuild(lua_State *param_1)
 
 // 1424248C0  LuaShared_LuaCall_IsConsoleGame  (luashared/luashared_engine.cpp:145)
 
-int __cdecl LuaShared_LuaCall_IsConsoleGame(lua_State *param_1)
+int __cdecl LuaShared_LuaCall_IsConsoleGame(lua_State *luaVM)
 
 {
   int iVar1;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Engine.IsConsoleGame()\n");
+    luaL_error(luaVM,"USAGE: Engine.IsConsoleGame()\n");
   }
-  lua_pushboolean(param_1,1);
-  iVar1 = lua_gettop(param_1);
+  lua_pushboolean(luaVM,1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -179,22 +179,22 @@ int __cdecl LuaShared_LuaCall_IsConsoleGame(lua_State *param_1)
 
 // 142424940  LuaShared_LuaCall_GetCurrentPlatform  (luashared/luashared_engine.cpp:167)
 
-int __cdecl LuaShared_LuaCall_GetCurrentPlatform(lua_State *param_1)
+int __cdecl LuaShared_LuaCall_GetCurrentPlatform(lua_State *luaVM)
 
 {
   int iVar1;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Engine.GetCurrentPlatform()\n");
+    luaL_error(luaVM,"USAGE: Engine.GetCurrentPlatform()\n");
   }
-  lua_pushinteger(param_1,1);
-  iVar1 = lua_gettop(param_1);
+  lua_pushinteger(luaVM,1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -207,7 +207,7 @@ int __cdecl LuaShared_LuaCall_GetCurrentPlatform(lua_State *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl LUI_CoD_LuaCall_MobDebugInDebugger(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_MobDebugInDebugger(lua_State *luaVM)
 
 {
   char *pcVar1;
@@ -222,15 +222,15 @@ int __cdecl LUI_CoD_LuaCall_MobDebugInDebugger(lua_State *param_1)
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_168;
-  iVar3 = lua_getstack(param_1,1,&local_b8);
+  iVar3 = lua_getstack(luaVM,1,&local_b8);
   if (iVar3 != 0) {
-    iVar3 = lua_getinfo(param_1,"S",&local_b8);
+    iVar3 = lua_getinfo(luaVM,"S",&local_b8);
     if (iVar3 != 0) {
       iVar3 = 2;
       do {
-        iVar4 = lua_getstack(param_1,iVar3,&local_138);
+        iVar4 = lua_getstack(luaVM,iVar3,&local_138);
         if (iVar4 == 0) break;
-        iVar4 = lua_getinfo(param_1,"S",&local_138);
+        iVar4 = lua_getinfo(luaVM,"S",&local_138);
         if (iVar4 == 0) break;
         if (local_b8.source == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -256,12 +256,12 @@ LAB_142424b00:
   }
   iVar3 = 0;
 LAB_142424b32:
-  lua_pushboolean(param_1,iVar3);
-  iVar3 = lua_gettop(param_1);
+  lua_pushboolean(luaVM,iVar3);
+  iVar3 = lua_gettop(luaVM);
   if (iVar3 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -282,39 +282,39 @@ LAB_142424b1e:
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl LUI_CoD_LuaCall_MobDebugStackDepth(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_MobDebugStackDepth(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
   int iVar3;
-  int iVar4;
+  int level;
   undefined1 auStack_b8 [32];
   lua_Debug local_98;
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_b8;
-  iVar2 = lua_tointeger32(param_1,-1);
-  iVar4 = iVar2;
+  iVar2 = lua_tointeger32(luaVM,-1);
+  level = iVar2;
   if (-1 < iVar2) {
     do {
-      iVar3 = lua_getstack(param_1,iVar4,&local_98);
-      if ((iVar3 != 0) && (iVar3 = lua_getinfo(param_1,"l",&local_98), iVar3 != 0)) {
-        iVar2 = iVar4 + 1;
+      iVar3 = lua_getstack(luaVM,level,&local_98);
+      if ((iVar3 != 0) && (iVar3 = lua_getinfo(luaVM,"l",&local_98), iVar3 != 0)) {
+        iVar2 = level + 1;
         break;
       }
-      bVar1 = 0 < iVar4;
-      iVar4 = iVar4 + -1;
+      bVar1 = 0 < level;
+      level = level + -1;
     } while (bVar1);
   }
-  lua_pushinteger(param_1,(longlong)iVar2);
-  iVar2 = lua_gettop(param_1);
+  lua_pushinteger(luaVM,(longlong)iVar2);
+  iVar2 = lua_gettop(luaVM);
   if (0 < iVar2) {
     return 1;
   }
-  lua_gettop(param_1);
+  lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
             );
 }
@@ -322,19 +322,19 @@ int __cdecl LUI_CoD_LuaCall_MobDebugStackDepth(lua_State *param_1)
 
 // 142424D70  LuaShared_LuaCall_InFrontend  (luashared/luashared_engine.cpp:261)
 
-int __cdecl LuaShared_LuaCall_InFrontend(lua_State *param_1)
+int __cdecl LuaShared_LuaCall_InFrontend(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
   
   bVar1 = Com_FrontEnd_IsInFrontEnd();
-  lua_pushboolean(param_1,(uint)bVar1);
-  iVar2 = lua_gettop(param_1);
+  lua_pushboolean(luaVM,(uint)bVar1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -344,11 +344,11 @@ int __cdecl LuaShared_LuaCall_InFrontend(lua_State *param_1)
 
 // 142424DE0  LuaShared_RegisterEngineFunctions  (luashared/luashared_engine.cpp:291)
 
-void __cdecl LuaShared_RegisterEngineFunctions(lua_State *param_1)
+void __cdecl LuaShared_RegisterEngineFunctions(lua_State *luaVM)
 
 {
-  luaL_register(param_1,"Engine",s_engineFunctions);
-  lua_settop(param_1,-2);
+  luaL_register(luaVM,"Engine",s_engineFunctions);
+  lua_settop(luaVM,-2);
   return;
 }
 

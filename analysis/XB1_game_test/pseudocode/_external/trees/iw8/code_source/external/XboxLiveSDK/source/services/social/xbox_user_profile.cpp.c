@@ -32,13 +32,13 @@ xbox::services::social::xbox_user_profile::xbox_user_profile(xbox_user_profile *
 xbox_user_profile * __thiscall
 xbox::services::social::xbox_user_profile::xbox_user_profile
           (xbox_user_profile *this,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_1,
-          uri *param_2,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_3,
-          uri *param_4,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_5,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_6,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_7)
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *appDisplayName,
+          uri *appDisplayPictureResizeUri,
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *gameDisplayName,
+          uri *gameDisplayPictureResizeUri,
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *gamerscore,
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *gamertag,
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *xboxUserId)
 
 {
   void *pvVar1;
@@ -51,69 +51,69 @@ xbox::services::social::xbox_user_profile::xbox_user_profile
   
   *(undefined8 *)&(this->m_appDisplayName).field_0x10 = 0;
   *(undefined8 *)&(this->m_appDisplayName).field_0x18 = 0;
-  uVar3 = *(undefined8 *)&param_1->field_0x8;
-  uVar4 = *(undefined8 *)&param_1->field_0x10;
-  uVar5 = *(undefined8 *)&param_1->field_0x18;
-  *(undefined8 *)&this->m_appDisplayName = *(undefined8 *)param_1;
+  uVar3 = *(undefined8 *)&appDisplayName->field_0x8;
+  uVar4 = *(undefined8 *)&appDisplayName->field_0x10;
+  uVar5 = *(undefined8 *)&appDisplayName->field_0x18;
+  *(undefined8 *)&this->m_appDisplayName = *(undefined8 *)appDisplayName;
   *(undefined8 *)&(this->m_appDisplayName).field_0x8 = uVar3;
   *(undefined8 *)&(this->m_appDisplayName).field_0x10 = uVar4;
   *(undefined8 *)&(this->m_appDisplayName).field_0x18 = uVar5;
-  *(undefined8 *)&param_1->field_0x10 = 0;
-  *(undefined8 *)&param_1->field_0x18 = 7;
-  *(undefined2 *)param_1 = 0;
-  web::uri::uri(&this->m_appDisplayPictureResizeUri,param_2);
+  *(undefined8 *)&appDisplayName->field_0x10 = 0;
+  *(undefined8 *)&appDisplayName->field_0x18 = 7;
+  *(undefined2 *)appDisplayName = 0;
+  web::uri::uri(&this->m_appDisplayPictureResizeUri,appDisplayPictureResizeUri);
   *(undefined8 *)&(this->m_gameDisplayName).field_0x10 = 0;
   *(undefined8 *)&(this->m_gameDisplayName).field_0x18 = 0;
-  uVar3 = *(undefined8 *)&param_3->field_0x8;
-  uVar4 = *(undefined8 *)&param_3->field_0x10;
-  uVar5 = *(undefined8 *)&param_3->field_0x18;
-  *(undefined8 *)&this->m_gameDisplayName = *(undefined8 *)param_3;
+  uVar3 = *(undefined8 *)&gameDisplayName->field_0x8;
+  uVar4 = *(undefined8 *)&gameDisplayName->field_0x10;
+  uVar5 = *(undefined8 *)&gameDisplayName->field_0x18;
+  *(undefined8 *)&this->m_gameDisplayName = *(undefined8 *)gameDisplayName;
   *(undefined8 *)&(this->m_gameDisplayName).field_0x8 = uVar3;
   *(undefined8 *)&(this->m_gameDisplayName).field_0x10 = uVar4;
   *(undefined8 *)&(this->m_gameDisplayName).field_0x18 = uVar5;
-  *(undefined8 *)&param_3->field_0x10 = 0;
-  *(undefined8 *)&param_3->field_0x18 = 7;
-  *(undefined2 *)param_3 = 0;
-  web::uri::uri(&this->m_gameDisplayPictureResizeUri,param_4);
+  *(undefined8 *)&gameDisplayName->field_0x10 = 0;
+  *(undefined8 *)&gameDisplayName->field_0x18 = 7;
+  *(undefined2 *)gameDisplayName = 0;
+  web::uri::uri(&this->m_gameDisplayPictureResizeUri,gameDisplayPictureResizeUri);
   *(undefined8 *)&(this->m_gamerscore).field_0x10 = 0;
   *(undefined8 *)&(this->m_gamerscore).field_0x18 = 0;
-  uVar3 = *(undefined8 *)&param_5->field_0x8;
-  uVar4 = *(undefined8 *)&param_5->field_0x10;
-  uVar5 = *(undefined8 *)&param_5->field_0x18;
-  *(undefined8 *)&this->m_gamerscore = *(undefined8 *)param_5;
+  uVar3 = *(undefined8 *)&gamerscore->field_0x8;
+  uVar4 = *(undefined8 *)&gamerscore->field_0x10;
+  uVar5 = *(undefined8 *)&gamerscore->field_0x18;
+  *(undefined8 *)&this->m_gamerscore = *(undefined8 *)gamerscore;
   *(undefined8 *)&(this->m_gamerscore).field_0x8 = uVar3;
   *(undefined8 *)&(this->m_gamerscore).field_0x10 = uVar4;
   *(undefined8 *)&(this->m_gamerscore).field_0x18 = uVar5;
-  *(undefined8 *)&param_5->field_0x10 = 0;
-  *(undefined8 *)&param_5->field_0x18 = 7;
-  *(undefined2 *)param_5 = 0;
+  *(undefined8 *)&gamerscore->field_0x10 = 0;
+  *(undefined8 *)&gamerscore->field_0x18 = 7;
+  *(undefined2 *)gamerscore = 0;
   *(undefined8 *)&(this->m_gamertag).field_0x10 = 0;
   *(undefined8 *)&(this->m_gamertag).field_0x18 = 0;
-  uVar3 = *(undefined8 *)&param_6->field_0x8;
-  uVar4 = *(undefined8 *)&param_6->field_0x10;
-  uVar5 = *(undefined8 *)&param_6->field_0x18;
-  *(undefined8 *)&this->m_gamertag = *(undefined8 *)param_6;
+  uVar3 = *(undefined8 *)&gamertag->field_0x8;
+  uVar4 = *(undefined8 *)&gamertag->field_0x10;
+  uVar5 = *(undefined8 *)&gamertag->field_0x18;
+  *(undefined8 *)&this->m_gamertag = *(undefined8 *)gamertag;
   *(undefined8 *)&(this->m_gamertag).field_0x8 = uVar3;
   *(undefined8 *)&(this->m_gamertag).field_0x10 = uVar4;
   *(undefined8 *)&(this->m_gamertag).field_0x18 = uVar5;
-  *(undefined8 *)&param_6->field_0x10 = 0;
-  *(undefined8 *)&param_6->field_0x18 = 7;
-  *(undefined2 *)param_6 = 0;
+  *(undefined8 *)&gamertag->field_0x10 = 0;
+  *(undefined8 *)&gamertag->field_0x18 = 7;
+  *(undefined2 *)gamertag = 0;
   *(undefined8 *)&(this->m_xboxUserId).field_0x10 = 0;
   *(undefined8 *)&(this->m_xboxUserId).field_0x18 = 0;
-  uVar3 = *(undefined8 *)&param_7->field_0x8;
-  uVar4 = *(undefined8 *)&param_7->field_0x10;
-  uVar5 = *(undefined8 *)&param_7->field_0x18;
-  *(undefined8 *)&this->m_xboxUserId = *(undefined8 *)param_7;
+  uVar3 = *(undefined8 *)&xboxUserId->field_0x8;
+  uVar4 = *(undefined8 *)&xboxUserId->field_0x10;
+  uVar5 = *(undefined8 *)&xboxUserId->field_0x18;
+  *(undefined8 *)&this->m_xboxUserId = *(undefined8 *)xboxUserId;
   *(undefined8 *)&(this->m_xboxUserId).field_0x8 = uVar3;
   *(undefined8 *)&(this->m_xboxUserId).field_0x10 = uVar4;
   *(undefined8 *)&(this->m_xboxUserId).field_0x18 = uVar5;
-  *(undefined8 *)&param_7->field_0x10 = 0;
-  *(undefined8 *)&param_7->field_0x18 = 7;
-  *(undefined2 *)param_7 = 0;
-  if (7 < *(ulonglong *)&param_1->field_0x18) {
-    pvVar1 = *(void **)param_1;
-    lVar2 = *(ulonglong *)&param_1->field_0x18 * 2;
+  *(undefined8 *)&xboxUserId->field_0x10 = 0;
+  *(undefined8 *)&xboxUserId->field_0x18 = 7;
+  *(undefined2 *)xboxUserId = 0;
+  if (7 < *(ulonglong *)&appDisplayName->field_0x18) {
+    pvVar1 = *(void **)appDisplayName;
+    lVar2 = *(ulonglong *)&appDisplayName->field_0x18 * 2;
     uVar7 = lVar2 + 2;
     pvVar6 = pvVar1;
     if (0xfff < uVar7) {
@@ -123,13 +123,13 @@ xbox::services::social::xbox_user_profile::xbox_user_profile
     }
     ::operator_delete(pvVar6,uVar7);
   }
-  *(undefined8 *)&param_1->field_0x10 = 0;
-  *(undefined8 *)&param_1->field_0x18 = 7;
-  *(undefined2 *)param_1 = 0;
-  web::uri::~uri(param_2);
-  if (7 < *(ulonglong *)&param_3->field_0x18) {
-    pvVar1 = *(void **)param_3;
-    lVar2 = *(ulonglong *)&param_3->field_0x18 * 2;
+  *(undefined8 *)&appDisplayName->field_0x10 = 0;
+  *(undefined8 *)&appDisplayName->field_0x18 = 7;
+  *(undefined2 *)appDisplayName = 0;
+  web::uri::~uri(appDisplayPictureResizeUri);
+  if (7 < *(ulonglong *)&gameDisplayName->field_0x18) {
+    pvVar1 = *(void **)gameDisplayName;
+    lVar2 = *(ulonglong *)&gameDisplayName->field_0x18 * 2;
     uVar7 = lVar2 + 2;
     pvVar6 = pvVar1;
     if (0xfff < uVar7) {
@@ -139,13 +139,13 @@ xbox::services::social::xbox_user_profile::xbox_user_profile
     }
     ::operator_delete(pvVar6,uVar7);
   }
-  *(undefined8 *)&param_3->field_0x18 = 7;
-  *(undefined8 *)&param_3->field_0x10 = 0;
-  *(undefined2 *)param_3 = 0;
-  web::uri::~uri(param_4);
-  if (7 < *(ulonglong *)&param_5->field_0x18) {
-    pvVar1 = *(void **)param_5;
-    lVar2 = *(ulonglong *)&param_5->field_0x18 * 2;
+  *(undefined8 *)&gameDisplayName->field_0x18 = 7;
+  *(undefined8 *)&gameDisplayName->field_0x10 = 0;
+  *(undefined2 *)gameDisplayName = 0;
+  web::uri::~uri(gameDisplayPictureResizeUri);
+  if (7 < *(ulonglong *)&gamerscore->field_0x18) {
+    pvVar1 = *(void **)gamerscore;
+    lVar2 = *(ulonglong *)&gamerscore->field_0x18 * 2;
     uVar7 = lVar2 + 2;
     pvVar6 = pvVar1;
     if (0xfff < uVar7) {
@@ -155,12 +155,12 @@ xbox::services::social::xbox_user_profile::xbox_user_profile
     }
     ::operator_delete(pvVar6,uVar7);
   }
-  *(undefined8 *)&param_5->field_0x10 = 0;
-  *(undefined8 *)&param_5->field_0x18 = 7;
-  *(undefined2 *)param_5 = 0;
-  if (7 < *(ulonglong *)&param_6->field_0x18) {
-    pvVar1 = *(void **)param_6;
-    lVar2 = *(ulonglong *)&param_6->field_0x18 * 2;
+  *(undefined8 *)&gamerscore->field_0x10 = 0;
+  *(undefined8 *)&gamerscore->field_0x18 = 7;
+  *(undefined2 *)gamerscore = 0;
+  if (7 < *(ulonglong *)&gamertag->field_0x18) {
+    pvVar1 = *(void **)gamertag;
+    lVar2 = *(ulonglong *)&gamertag->field_0x18 * 2;
     uVar7 = lVar2 + 2;
     pvVar6 = pvVar1;
     if (0xfff < uVar7) {
@@ -170,12 +170,12 @@ xbox::services::social::xbox_user_profile::xbox_user_profile
     }
     ::operator_delete(pvVar6,uVar7);
   }
-  *(undefined8 *)&param_6->field_0x10 = 0;
-  *(undefined8 *)&param_6->field_0x18 = 7;
-  *(undefined2 *)param_6 = 0;
-  if (7 < *(ulonglong *)&param_7->field_0x18) {
-    pvVar1 = *(void **)param_7;
-    lVar2 = *(ulonglong *)&param_7->field_0x18 * 2;
+  *(undefined8 *)&gamertag->field_0x10 = 0;
+  *(undefined8 *)&gamertag->field_0x18 = 7;
+  *(undefined2 *)gamertag = 0;
+  if (7 < *(ulonglong *)&xboxUserId->field_0x18) {
+    pvVar1 = *(void **)xboxUserId;
+    lVar2 = *(ulonglong *)&xboxUserId->field_0x18 * 2;
     uVar7 = lVar2 + 2;
     pvVar6 = pvVar1;
     if (0xfff < uVar7) {
@@ -189,9 +189,9 @@ LAB_14341aa38:
     }
     ::operator_delete(pvVar6,uVar7);
   }
-  *(undefined8 *)&param_7->field_0x10 = 0;
-  *(undefined8 *)&param_7->field_0x18 = 7;
-  *(undefined2 *)param_7 = 0;
+  *(undefined8 *)&xboxUserId->field_0x10 = 0;
+  *(undefined8 *)&xboxUserId->field_0x18 = 7;
+  *(undefined2 *)xboxUserId = 0;
   return this;
 }
 
@@ -284,15 +284,15 @@ xbox::services::social::xbox_user_profile::_Deserialize
   ulonglong uVar5;
   value_type vVar6;
   error_category *peVar7;
-  vector<web::json::value,std::allocator<web::json::value>_> *pvVar8;
-  uri *puVar9;
-  uri *puVar10;
-  wchar_t *pwVar11;
-  void *pvVar12;
-  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar13;
-  ulonglong uVar14;
-  longlong lVar15;
-  value *pvVar16;
+  vector<web::json::value,std::allocator<web::json::value>_> *_Right;
+  uri *gameDisplayPictureResizeUri;
+  uri *appDisplayPictureResizeUri;
+  wchar_t *pwVar8;
+  void *pvVar9;
+  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar10;
+  ulonglong uVar11;
+  longlong lVar12;
+  value *pvVar13;
   undefined1 auStackY_a28 [32];
   error_code local_9d8;
   value local_9c8;
@@ -402,25 +402,25 @@ xbox::services::social::xbox_user_profile::_Deserialize
                (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)param_1,
                (error_code *)local_6e8,SUB81(&local_9d8,0));
     if (7 < uStack_6d0) {
-      uVar14 = uStack_6d0 * 2 + 2;
-      pvVar12 = (void *)local_6e8._0_8_;
-      if (0xfff < uVar14) {
-        uVar14 = uStack_6d0 * 2 + 0x29;
-        pvVar12 = *(void **)(local_6e8._0_8_ + -8);
-        if (0x1f < (ulonglong)(local_6e8._0_8_ + (-8 - (longlong)pvVar12))) {
+      uVar11 = uStack_6d0 * 2 + 2;
+      pvVar9 = (void *)local_6e8._0_8_;
+      if (0xfff < uVar11) {
+        uVar11 = uStack_6d0 * 2 + 0x29;
+        pvVar9 = *(void **)(local_6e8._0_8_ + -8);
+        if (0x1f < (ulonglong)(local_6e8._0_8_ + (-8 - (longlong)pvVar9))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar12,uVar14);
+      ::operator_delete(pvVar9,uVar11);
     }
     uStack_6d8 = 0;
     uStack_6d0 = 7;
     local_6e8._0_8_ = local_6e8._0_8_ & 0xffffffffffff0000;
-    pvVar8 = &web::json::value::as_array(&local_9c8)->m_elements;
+    _Right = &web::json::value::as_array(&local_9c8)->m_elements;
     std::vector<web::json::value,std::allocator<web::json::value>_>::
     vector<web::json::value,std::allocator<web::json::value>_>
-              ((vector<web::json::value,std::allocator<web::json::value>_> *)&local_9c0,pvVar8);
+              ((vector<web::json::value,std::allocator<web::json::value>_> *)&local_9c0,_Right);
     uStack_598 = 0;
     uStack_590 = 7;
     local_5a8 = (void *)((ulonglong)local_5a8 & 0xffffffffffff0000);
@@ -454,54 +454,54 @@ xbox::services::social::xbox_user_profile::_Deserialize
                (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)local_6c8
               );
     if (7 < uStack_650) {
-      uVar14 = uStack_650 * 2 + 2;
-      pvVar12 = local_668;
-      if (0xfff < uVar14) {
-        uVar14 = uStack_650 * 2 + 0x29;
-        pvVar12 = *(void **)((longlong)local_668 + -8);
-        if (0x1f < (ulonglong)((longlong)local_668 + (-8 - (longlong)pvVar12))) {
+      uVar11 = uStack_650 * 2 + 2;
+      pvVar9 = local_668;
+      if (0xfff < uVar11) {
+        uVar11 = uStack_650 * 2 + 0x29;
+        pvVar9 = *(void **)((longlong)local_668 + -8);
+        if (0x1f < (ulonglong)((longlong)local_668 + (-8 - (longlong)pvVar9))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar12,uVar14);
+      ::operator_delete(pvVar9,uVar11);
     }
     uStack_658 = 0;
     uStack_650 = 7;
     local_668 = (void *)((ulonglong)local_668 & 0xffffffffffff0000);
     if (7 < uStack_6b0) {
-      uVar14 = uStack_6b0 * 2 + 2;
-      pvVar12 = local_6c8[0];
-      if (0xfff < uVar14) {
-        uVar14 = uStack_6b0 * 2 + 0x29;
-        pvVar12 = *(void **)((longlong)local_6c8[0] + -8);
-        if (0x1f < (ulonglong)((longlong)local_6c8[0] + (-8 - (longlong)pvVar12))) {
+      uVar11 = uStack_6b0 * 2 + 2;
+      pvVar9 = local_6c8[0];
+      if (0xfff < uVar11) {
+        uVar11 = uStack_6b0 * 2 + 0x29;
+        pvVar9 = *(void **)((longlong)local_6c8[0] + -8);
+        if (0x1f < (ulonglong)((longlong)local_6c8[0] + (-8 - (longlong)pvVar9))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar12,uVar14);
+      ::operator_delete(pvVar9,uVar11);
     }
     uStack_6b8 = 0;
     uStack_6b0 = 7;
     local_6c8[0] = (void *)((ulonglong)local_6c8[0] & 0xffffffffffff0000);
-    pvVar12 = local_608;
+    pvVar9 = local_608;
     peStack_660 = peStack_600;
     uVar3 = uStack_5f8;
-    uVar14 = uStack_5f0;
+    uVar11 = uStack_5f0;
     pvVar1 = local_5e8;
     local_6e8._8_8_ = peStack_5e0;
     uVar4 = uStack_5d8;
     uVar5 = uStack_5d0;
-    for (pvVar16 = local_9c0; peStack_600 = peStack_660,
-        peStack_5e0 = (error_category *)local_6e8._8_8_, pvVar16 != local_9b8; pvVar16 = pvVar16 + 1
+    for (pvVar13 = local_9c0; peStack_600 = peStack_660,
+        peStack_5e0 = (error_category *)local_6e8._8_8_, pvVar13 != local_9b8; pvVar13 = pvVar13 + 1
         ) {
       uStack_698 = 0;
       uStack_690 = 7;
       local_6a8 = (void *)((ulonglong)local_6a8 & 0xffffffffffff0000);
-      local_608 = pvVar12;
+      local_608 = pvVar9;
       uStack_5f8 = uVar3;
-      uStack_5f0 = uVar14;
+      uStack_5f0 = uVar11;
       local_5e8 = pvVar1;
       uStack_5d8 = uVar4;
       uStack_5d0 = uVar5;
@@ -515,38 +515,38 @@ xbox::services::social::xbox_user_profile::_Deserialize
                 (&local_648,L"id");
       utils::extract_json_string
                 ((basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
-                 local_708,pvVar16,&local_648,&local_9d8,true,
+                 local_708,pvVar13,&local_648,&local_9d8,true,
                  (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
                  &local_6a8);
       if (7 < (ulonglong)local_648._24_8_) {
-        uVar14 = local_648._24_8_ * 2 + 2;
+        uVar11 = local_648._24_8_ * 2 + 2;
         pvVar1 = (void *)CONCAT62(local_648._2_6_,local_648._0_2_);
-        pvVar12 = pvVar1;
-        if (0xfff < uVar14) {
-          uVar14 = local_648._24_8_ * 2 + 0x29;
-          pvVar12 = *(void **)((longlong)pvVar1 + -8);
-          if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar12))) {
+        pvVar9 = pvVar1;
+        if (0xfff < uVar11) {
+          uVar11 = local_648._24_8_ * 2 + 0x29;
+          pvVar9 = *(void **)((longlong)pvVar1 + -8);
+          if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar9))) {
                     /* WARNING: Subroutine does not return */
             _invalid_parameter_noinfo_noreturn();
           }
         }
-        ::operator_delete(pvVar12,uVar14);
+        ::operator_delete(pvVar9,uVar11);
       }
       local_648._16_8_ = 0;
       local_648._24_8_ = 7;
       local_648._0_2_ = 0;
       if (7 < uStack_690) {
-        uVar14 = uStack_690 * 2 + 2;
-        pvVar12 = local_6a8;
-        if (0xfff < uVar14) {
-          uVar14 = uStack_690 * 2 + 0x29;
-          pvVar12 = *(void **)((longlong)local_6a8 + -8);
-          if (0x1f < (ulonglong)((longlong)local_6a8 + (-8 - (longlong)pvVar12))) {
+        uVar11 = uStack_690 * 2 + 2;
+        pvVar9 = local_6a8;
+        if (0xfff < uVar11) {
+          uVar11 = uStack_690 * 2 + 0x29;
+          pvVar9 = *(void **)((longlong)local_6a8 + -8);
+          if (0x1f < (ulonglong)((longlong)local_6a8 + (-8 - (longlong)pvVar9))) {
                     /* WARNING: Subroutine does not return */
             _invalid_parameter_noinfo_noreturn();
           }
         }
-        ::operator_delete(pvVar12,uVar14);
+        ::operator_delete(pvVar9,uVar11);
       }
       uStack_698 = 0;
       uStack_690 = 7;
@@ -565,57 +565,57 @@ xbox::services::social::xbox_user_profile::_Deserialize
                  &local_688,L"value");
       utils::extract_json_string
                 ((basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
-                 local_728,pvVar16,
+                 local_728,pvVar13,
                  (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
                  &local_688,&local_9d8,true,
                  (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
                  local_6e8);
       if (7 < uStack_670) {
-        uVar14 = uStack_670 * 2 + 2;
-        pvVar12 = local_688;
-        if (0xfff < uVar14) {
-          uVar14 = uStack_670 * 2 + 0x29;
-          pvVar12 = *(void **)((longlong)local_688 + -8);
-          if (0x1f < (ulonglong)((longlong)local_688 + (-8 - (longlong)pvVar12))) {
+        uVar11 = uStack_670 * 2 + 2;
+        pvVar9 = local_688;
+        if (0xfff < uVar11) {
+          uVar11 = uStack_670 * 2 + 0x29;
+          pvVar9 = *(void **)((longlong)local_688 + -8);
+          if (0x1f < (ulonglong)((longlong)local_688 + (-8 - (longlong)pvVar9))) {
                     /* WARNING: Subroutine does not return */
             _invalid_parameter_noinfo_noreturn();
           }
         }
-        ::operator_delete(pvVar12,uVar14);
+        ::operator_delete(pvVar9,uVar11);
       }
       uStack_678 = 0;
       uStack_670 = 7;
       local_688 = (void *)((ulonglong)local_688 & 0xffffffffffff0000);
       if (7 < uStack_6d0) {
-        uVar14 = uStack_6d0 * 2 + 2;
-        pvVar12 = (void *)local_6e8._0_8_;
-        if (0xfff < uVar14) {
-          uVar14 = uStack_6d0 * 2 + 0x29;
-          pvVar12 = *(void **)(local_6e8._0_8_ + -8);
-          if (0x1f < (ulonglong)(local_6e8._0_8_ + (-8 - (longlong)pvVar12))) {
+        uVar11 = uStack_6d0 * 2 + 2;
+        pvVar9 = (void *)local_6e8._0_8_;
+        if (0xfff < uVar11) {
+          uVar11 = uStack_6d0 * 2 + 0x29;
+          pvVar9 = *(void **)(local_6e8._0_8_ + -8);
+          if (0x1f < (ulonglong)(local_6e8._0_8_ + (-8 - (longlong)pvVar9))) {
                     /* WARNING: Subroutine does not return */
             _invalid_parameter_noinfo_noreturn();
           }
         }
-        ::operator_delete(pvVar12,uVar14);
+        ::operator_delete(pvVar9,uVar11);
       }
       uStack_6d8 = 0;
       uStack_6d0 = 7;
       local_6e8._0_8_ = local_6e8._0_8_ & 0xffffffffffff0000;
-      pbVar13 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
+      pbVar10 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
                 local_708;
       if (7 < local_6f0) {
-        pbVar13 = local_708[0];
+        pbVar10 = local_708[0];
       }
       if (local_6f8 == 0xe) {
-        pwVar11 = L"AppDisplayName";
-        lVar15 = 0xe;
+        pwVar8 = L"AppDisplayName";
+        lVar12 = 0xe;
         do {
-          if (*(wchar_t *)((longlong)pwVar11 + (longlong)&pbVar13[-0xa2331e0].field_0x8) != *pwVar11
-             ) goto LAB_14341b2c5;
-          pwVar11 = pwVar11 + 1;
-          lVar15 = lVar15 + -1;
-        } while (lVar15 != 0);
+          if (*(wchar_t *)((longlong)pwVar8 + (longlong)&pbVar10[-0xa2331e0].field_0x8) != *pwVar8)
+          goto LAB_14341b2c5;
+          pwVar8 = pwVar8 + 1;
+          lVar12 = lVar12 + -1;
+        } while (lVar12 != 0);
         std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
         _Tidy_deallocate((basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *
                          )&local_5a8);
@@ -630,20 +630,20 @@ LAB_14341b573:
       }
       else {
 LAB_14341b2c5:
-        pbVar13 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
+        pbVar10 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
                   local_708;
         if (7 < local_6f0) {
-          pbVar13 = local_708[0];
+          pbVar10 = local_708[0];
         }
         if (local_6f8 == 0x10) {
-          pwVar11 = L"AppDisplayPicRaw";
-          lVar15 = 0x10;
+          pwVar8 = L"AppDisplayPicRaw";
+          lVar12 = 0x10;
           do {
-            if (*(wchar_t *)((longlong)&pbVar13[-0xa2331e1].field_0x0 + (longlong)pwVar11) !=
-                *pwVar11) goto LAB_14341b303;
-            pwVar11 = pwVar11 + 1;
-            lVar15 = lVar15 + -1;
-          } while (lVar15 != 0);
+            if (*(wchar_t *)((longlong)&pbVar10[-0xa2331e1].field_0x0 + (longlong)pwVar8) != *pwVar8
+               ) goto LAB_14341b303;
+            pwVar8 = pwVar8 + 1;
+            lVar12 = lVar12 + -1;
+          } while (lVar12 != 0);
           bVar2 = true;
         }
         else {
@@ -651,20 +651,20 @@ LAB_14341b303:
           bVar2 = false;
         }
         if (!bVar2) {
-          pbVar13 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
+          pbVar10 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
                     local_708;
           if (7 < local_6f0) {
-            pbVar13 = local_708[0];
+            pbVar10 = local_708[0];
           }
           if (local_6f8 == 0xf) {
-            pwVar11 = L"GameDisplayName";
-            lVar15 = 0xf;
+            pwVar8 = L"GameDisplayName";
+            lVar12 = 0xf;
             do {
-              if (*(wchar_t *)(&pbVar13[-0xa2331e3].field_0x18 + (longlong)pwVar11) != *pwVar11)
+              if (*(wchar_t *)(&pbVar10[-0xa2331e3].field_0x18 + (longlong)pwVar8) != *pwVar8)
               goto LAB_14341b3f5;
-              pwVar11 = pwVar11 + 1;
-              lVar15 = lVar15 + -1;
-            } while (lVar15 != 0);
+              pwVar8 = pwVar8 + 1;
+              lVar12 = lVar12 + -1;
+            } while (lVar12 != 0);
             std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
             _Tidy_deallocate((basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
                               *)&local_5c8);
@@ -675,20 +675,20 @@ LAB_14341b303:
           }
           else {
 LAB_14341b3f5:
-            pbVar13 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
+            pbVar10 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
                       local_708;
             if (7 < local_6f0) {
-              pbVar13 = local_708[0];
+              pbVar10 = local_708[0];
             }
             if (local_6f8 == 0x11) {
-              pwVar11 = L"GameDisplayPicRaw";
-              lVar15 = 0x11;
+              pwVar8 = L"GameDisplayPicRaw";
+              lVar12 = 0x11;
               do {
-                if (*(wchar_t *)(&pbVar13[-0xa2331e4].field_0x10 + (longlong)pwVar11) != *pwVar11)
+                if (*(wchar_t *)(&pbVar10[-0xa2331e4].field_0x10 + (longlong)pwVar8) != *pwVar8)
                 goto LAB_14341b43a;
-                pwVar11 = pwVar11 + 1;
-                lVar15 = lVar15 + -1;
-              } while (lVar15 != 0);
+                pwVar8 = pwVar8 + 1;
+                lVar12 = lVar12 + -1;
+              } while (lVar12 != 0);
               bVar2 = true;
             }
             else {
@@ -702,34 +702,34 @@ LAB_14341b43a:
               web::uri::operator=(&local_498,(uri *)local_588);
               web::details::uri_components::~uri_components(&local_568);
               if (7 < local_570) {
-                uVar14 = local_570 * 2 + 2;
-                pvVar12 = local_588[0];
-                if (0xfff < uVar14) {
-                  uVar14 = local_570 * 2 + 0x29;
-                  pvVar12 = *(void **)((longlong)local_588[0] + -8);
-                  if (0x1f < (ulonglong)((longlong)local_588[0] + (-8 - (longlong)pvVar12))) {
+                uVar11 = local_570 * 2 + 2;
+                pvVar9 = local_588[0];
+                if (0xfff < uVar11) {
+                  uVar11 = local_570 * 2 + 0x29;
+                  pvVar9 = *(void **)((longlong)local_588[0] + -8);
+                  if (0x1f < (ulonglong)((longlong)local_588[0] + (-8 - (longlong)pvVar9))) {
                     /* WARNING: Subroutine does not return */
                     _invalid_parameter_noinfo_noreturn();
                   }
                 }
-                ::operator_delete(pvVar12,uVar14);
+                ::operator_delete(pvVar9,uVar11);
               }
               goto LAB_14341b58c;
             }
-            pbVar13 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
+            pbVar10 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
                       local_708;
             if (7 < local_6f0) {
-              pbVar13 = local_708[0];
+              pbVar10 = local_708[0];
             }
             if (local_6f8 == 10) {
-              pwVar11 = L"Gamerscore";
-              lVar15 = 10;
+              pwVar8 = L"Gamerscore";
+              lVar12 = 10;
               do {
-                if (*(wchar_t *)((longlong)&pbVar13[-0xa2331e5].field_0x0 + (longlong)pwVar11) !=
-                    *pwVar11) goto LAB_14341b51d;
-                pwVar11 = pwVar11 + 1;
-                lVar15 = lVar15 + -1;
-              } while (lVar15 != 0);
+                if (*(wchar_t *)((longlong)&pbVar10[-0xa2331e5].field_0x0 + (longlong)pwVar8) !=
+                    *pwVar8) goto LAB_14341b51d;
+                pwVar8 = pwVar8 + 1;
+                lVar12 = lVar12 + -1;
+              } while (lVar12 != 0);
               std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
               _Tidy_deallocate((basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
                                 *)&local_5e8);
@@ -740,20 +740,20 @@ LAB_14341b43a:
             }
             else {
 LAB_14341b51d:
-              pbVar13 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
+              pbVar10 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
                         local_708;
               if (7 < local_6f0) {
-                pbVar13 = local_708[0];
+                pbVar10 = local_708[0];
               }
               if (local_6f8 != 8) goto LAB_14341b58c;
-              pwVar11 = L"Gamertag";
-              lVar15 = 8;
+              pwVar8 = L"Gamertag";
+              lVar12 = 8;
               do {
-                if (*(wchar_t *)((longlong)&pbVar13[-0xa2331e6].field_0x0 + (longlong)pwVar11) !=
-                    *pwVar11) goto LAB_14341b58c;
-                pwVar11 = pwVar11 + 1;
-                lVar15 = lVar15 + -1;
-              } while (lVar15 != 0);
+                if (*(wchar_t *)((longlong)&pbVar10[-0xa2331e6].field_0x0 + (longlong)pwVar8) !=
+                    *pwVar8) goto LAB_14341b58c;
+                pwVar8 = pwVar8 + 1;
+                lVar12 = lVar12 + -1;
+              } while (lVar12 != 0);
               std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
               _Tidy_deallocate((basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
                                 *)&local_608);
@@ -771,54 +771,54 @@ LAB_14341b51d:
         web::uri::operator=(&local_3a8,(uri *)local_588);
         web::details::uri_components::~uri_components(&local_568);
         if (7 < local_570) {
-          uVar14 = local_570 * 2 + 2;
-          pvVar12 = local_588[0];
-          if (0xfff < uVar14) {
-            uVar14 = local_570 * 2 + 0x29;
-            pvVar12 = *(void **)((longlong)local_588[0] + -8);
-            if (0x1f < (ulonglong)((longlong)local_588[0] + (-8 - (longlong)pvVar12))) {
+          uVar11 = local_570 * 2 + 2;
+          pvVar9 = local_588[0];
+          if (0xfff < uVar11) {
+            uVar11 = local_570 * 2 + 0x29;
+            pvVar9 = *(void **)((longlong)local_588[0] + -8);
+            if (0x1f < (ulonglong)((longlong)local_588[0] + (-8 - (longlong)pvVar9))) {
                     /* WARNING: Subroutine does not return */
               _invalid_parameter_noinfo_noreturn();
             }
           }
-          ::operator_delete(pvVar12,uVar14);
+          ::operator_delete(pvVar9,uVar11);
         }
       }
 LAB_14341b58c:
       if (7 < uStack_710) {
-        uVar14 = uStack_710 * 2 + 2;
-        pvVar12 = (void *)local_728._0_8_;
-        if (0xfff < uVar14) {
-          uVar14 = uStack_710 * 2 + 0x29;
-          pvVar12 = *(void **)(local_728._0_8_ - 8);
-          if (0x1f < (ulonglong)(local_728._0_8_ + (-8 - (longlong)pvVar12))) {
+        uVar11 = uStack_710 * 2 + 2;
+        pvVar9 = (void *)local_728._0_8_;
+        if (0xfff < uVar11) {
+          uVar11 = uStack_710 * 2 + 0x29;
+          pvVar9 = *(void **)(local_728._0_8_ - 8);
+          if (0x1f < (ulonglong)(local_728._0_8_ + (-8 - (longlong)pvVar9))) {
                     /* WARNING: Subroutine does not return */
             _invalid_parameter_noinfo_noreturn();
           }
         }
-        ::operator_delete(pvVar12,uVar14);
+        ::operator_delete(pvVar9,uVar11);
       }
       uStack_718 = 0;
       uStack_710 = 7;
       local_728._0_8_ = local_728._0_8_ & 0xffffffffffff0000;
       if (7 < local_6f0) {
-        uVar14 = local_6f0 * 2 + 2;
-        pbVar13 = local_708[0];
-        if (0xfff < uVar14) {
-          uVar14 = local_6f0 * 2 + 0x29;
-          pbVar13 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)
+        uVar11 = local_6f0 * 2 + 2;
+        pbVar10 = local_708[0];
+        if (0xfff < uVar11) {
+          uVar11 = local_6f0 * 2 + 0x29;
+          pbVar10 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)
                      &local_708[0][-1].field_0x18;
-          if (0x1f < (ulonglong)((longlong)local_708[0] + (-8 - (longlong)pbVar13))) {
+          if (0x1f < (ulonglong)((longlong)local_708[0] + (-8 - (longlong)pbVar10))) {
                     /* WARNING: Subroutine does not return */
             _invalid_parameter_noinfo_noreturn();
           }
         }
-        ::operator_delete(pbVar13,uVar14);
+        ::operator_delete(pbVar10,uVar11);
       }
-      pvVar12 = local_608;
+      pvVar9 = local_608;
       peStack_660 = peStack_600;
       uVar3 = uStack_5f8;
-      uVar14 = uStack_5f0;
+      uVar11 = uStack_5f0;
       pvVar1 = local_5e8;
       local_6e8._8_8_ = peStack_5e0;
       uVar4 = uStack_5d8;
@@ -830,17 +830,17 @@ LAB_14341b58c:
     local_628._0_2_ = 0;
     uStack_5f8 = 0;
     uStack_5f0 = 7;
-    local_608 = (void *)((ulonglong)pvVar12 & 0xffffffffffff0000);
+    local_608 = (void *)((ulonglong)pvVar9 & 0xffffffffffff0000);
     uStack_5d8 = 0;
     uStack_5d0 = 7;
     local_5e8 = (void *)((ulonglong)pvVar1 & 0xffffffffffff0000);
     local_6e8._0_8_ = pvVar1;
     uStack_6d8 = uVar4;
     uStack_6d0 = uVar5;
-    local_668 = pvVar12;
+    local_668 = pvVar9;
     uStack_658 = uVar3;
-    uStack_650 = uVar14;
-    puVar9 = web::uri::uri((uri *)local_588,&local_498);
+    uStack_650 = uVar11;
+    gameDisplayPictureResizeUri = web::uri::uri((uri *)local_588,&local_498);
     local_688 = local_5c8;
     peStack_680 = peStack_5c0;
     uStack_678 = uStack_5b8;
@@ -848,7 +848,7 @@ LAB_14341b58c:
     uStack_5b8 = 0;
     uStack_5b0 = 7;
     local_5c8 = (void *)((ulonglong)local_5c8 & 0xffffffffffff0000);
-    puVar10 = web::uri::uri((uri *)&local_998,&local_3a8);
+    appDisplayPictureResizeUri = web::uri::uri((uri *)&local_998,&local_3a8);
     local_6a8 = local_5a8;
     peStack_6a0 = peStack_5a0;
     uStack_698 = uStack_598;
@@ -858,9 +858,9 @@ LAB_14341b58c:
     local_5a8 = (void *)((ulonglong)local_5a8 & 0xffffffffffff0000);
     xbox_user_profile(&local_2b8,
                       (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
-                      &local_6a8,puVar10,
+                      &local_6a8,appDisplayPictureResizeUri,
                       (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
-                      &local_688,puVar9,
+                      &local_688,gameDisplayPictureResizeUri,
                       (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
                       local_6e8,
                       (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
@@ -897,18 +897,18 @@ LAB_14341b58c:
                (basic_string<char,std::char_traits<char>,std::allocator<char>_> *)local_6c8);
     ~xbox_user_profile(&local_2b8);
     if (7 < (ulonglong)local_628._24_8_) {
-      uVar14 = local_628._24_8_ * 2 + 2;
+      uVar11 = local_628._24_8_ * 2 + 2;
       pvVar1 = (void *)CONCAT62(local_628._2_6_,local_628._0_2_);
-      pvVar12 = pvVar1;
-      if (0xfff < uVar14) {
-        uVar14 = local_628._24_8_ * 2 + 0x29;
-        pvVar12 = *(void **)((longlong)pvVar1 + -8);
-        if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar12))) {
+      pvVar9 = pvVar1;
+      if (0xfff < uVar11) {
+        uVar11 = local_628._24_8_ * 2 + 0x29;
+        pvVar9 = *(void **)((longlong)pvVar1 + -8);
+        if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar9))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar12,uVar14);
+      ::operator_delete(pvVar9,uVar11);
     }
     local_628._16_8_ = 0;
     local_628._24_8_ = 7;

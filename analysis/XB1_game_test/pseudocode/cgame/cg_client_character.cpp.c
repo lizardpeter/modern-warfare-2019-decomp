@@ -16,19 +16,19 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 141BF73E0  IWString_AnyUpper  (universal/string_util.h:35)
 
-bool __cdecl IWString_AnyUpper(char *param_1)
+bool __cdecl IWString_AnyUpper(char *text)
 
 {
   char cVar1;
   
-  cVar1 = *param_1;
+  cVar1 = *text;
   while( true ) {
     if (cVar1 == '\0') {
       return false;
     }
     if ((int)cVar1 - 0x41U < 0x1a) break;
-    cVar1 = param_1[1];
-    param_1 = param_1 + 1;
+    cVar1 = text[1];
+    text = text + 1;
   }
   return true;
 }
@@ -59,29 +59,29 @@ void __cdecl _dynamic_initializer_for__s_characterAnimTreeData__(void)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 CGCharacterState * __cdecl
-CG_ClientCharacter_GetCharacterState(LocalClientNum_t param_1,centity_t *param_2)
+CG_ClientCharacter_GetCharacterState(LocalClientNum_t localClientNum,centity_t *cent)
 
 {
   uint uVar1;
   
-  if (param_2 == (centity_t *)0x0) {
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",0x91,
                        ASSERT_TYPE_ASSERT,"(cent)","%s");
   }
-  if ((param_2->flags & 1) == 0) {
+  if ((cent->flags & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",0x92,
                        ASSERT_TYPE_ASSERT,"(CENextValid( cent ))","%s");
   }
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",0x93,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  uVar1 = (param_2->nextState).lerp.u.primaryLight.packedColorRG;
+  uVar1 = (cent->nextState).lerp.u.primaryLight.packedColorRG;
   if (0x13 < uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",0x96,
@@ -90,7 +90,7 @@ CG_ClientCharacter_GetCharacterState(LocalClientNum_t param_1,centity_t *param_2
                        "currentCharacterIndex doesn\'t index MAX_CLIENT_CHARACTERS\n\t%i not in [0, %i)"
                       );
   }
-  return s_characterState[(int)param_1] + uVar1;
+  return s_characterState[(int)localClientNum] + uVar1;
 }
 
 
@@ -103,29 +103,29 @@ CG_ClientCharacter_GetCharacterState(LocalClientNum_t param_1,centity_t *param_2
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 UICharacterState * __cdecl
-CG_ClientCharacter_GetCurrentState(LocalClientNum_t param_1,centity_t *param_2)
+CG_ClientCharacter_GetCurrentState(LocalClientNum_t localClientNum,centity_t *cent)
 
 {
   uint uVar1;
   
-  if (param_2 == (centity_t *)0x0) {
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",0x9e,
                        ASSERT_TYPE_ASSERT,"(cent)","%s");
   }
-  if ((param_2->flags & 1) == 0) {
+  if ((cent->flags & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",0x9f,
                        ASSERT_TYPE_ASSERT,"(CENextValid( cent ))","%s");
   }
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",0xa0,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  uVar1 = (param_2->nextState).lerp.u.primaryLight.packedColorRG;
+  uVar1 = (cent->nextState).lerp.u.primaryLight.packedColorRG;
   if (0x13 < uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",0xa3,
@@ -134,7 +134,7 @@ CG_ClientCharacter_GetCurrentState(LocalClientNum_t param_1,centity_t *param_2)
                        "currentCharacterIndex doesn\'t index MAX_CLIENT_CHARACTERS\n\t%i not in [0, %i)"
                       );
   }
-  return &s_characterState[(int)param_1][uVar1].currentState;
+  return &s_characterState[(int)localClientNum][uVar1].currentState;
 }
 
 
@@ -145,23 +145,23 @@ CG_ClientCharacter_GetCurrentState(LocalClientNum_t param_1,centity_t *param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-CharacterAnimData * __cdecl CG_ClientCharacter_GetCharacterAnimData(centity_t *param_1)
+CharacterAnimData * __cdecl CG_ClientCharacter_GetCharacterAnimData(centity_t *cent)
 
 {
   uint uVar1;
   int iVar2;
   
-  if (param_1 == (centity_t *)0x0) {
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",0xab,
                        ASSERT_TYPE_ASSERT,"(cent)","%s");
   }
-  if ((param_1->flags & 1) == 0) {
+  if ((cent->flags & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",0xac,
                        ASSERT_TYPE_ASSERT,"(CENextValid( cent ))","%s");
   }
-  uVar1 = (param_1->nextState).lerp.u.primaryLight.packedColorB_Fov;
+  uVar1 = (cent->nextState).lerp.u.primaryLight.packedColorB_Fov;
   if (0x1f < uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",0xaf,
@@ -191,29 +191,29 @@ CharacterAnimData * __cdecl CG_ClientCharacter_GetCharacterAnimData(centity_t *p
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 XAnimTree * __cdecl
-CG_ClientCharacter_GetCurrentAnimTree(LocalClientNum_t param_1,centity_t *param_2)
+CG_ClientCharacter_GetCurrentAnimTree(LocalClientNum_t localClientNum,centity_t *cent)
 
 {
   uint uVar1;
   
-  if (param_2 == (centity_t *)0x0) {
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",0xe6,
                        ASSERT_TYPE_ASSERT,"(cent)","%s");
   }
-  if ((param_2->flags & 1) == 0) {
+  if ((cent->flags & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",0xe7,
                        ASSERT_TYPE_ASSERT,"(CENextValid( cent ))","%s");
   }
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",0xe8,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  uVar1 = (param_2->nextState).lerp.u.primaryLight.packedColorRG;
+  uVar1 = (cent->nextState).lerp.u.primaryLight.packedColorRG;
   if (0x13 < uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",0xeb,
@@ -222,7 +222,7 @@ CG_ClientCharacter_GetCurrentAnimTree(LocalClientNum_t param_1,centity_t *param_
                        "currentCharacterIndex doesn\'t index MAX_CLIENT_CHARACTERS\n\t%i not in [0, %i)"
                       );
   }
-  return s_characterState[(int)param_1][uVar1].animTree;
+  return s_characterState[(int)localClientNum][uVar1].animTree;
 }
 
 
@@ -236,8 +236,8 @@ CG_ClientCharacter_GetCurrentAnimTree(LocalClientNum_t param_1,centity_t *param_
 
 bool __cdecl
 CG_ClientCharacter_IsDObjDirty
-          (LocalClientNum_t param_1,centity_t *param_2,CharacterDObjLoadedFlags param_3,
-          uchar param_4)
+          (LocalClientNum_t localClientNum,centity_t *cent,CharacterDObjLoadedFlags loadState,
+          uchar dObjFlags)
 
 {
   int iVar1;
@@ -247,26 +247,26 @@ CG_ClientCharacter_IsDObjDirty
   uint uVar5;
   ulonglong uVar6;
   
-  if (param_2 == (centity_t *)0x0) {
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",0xf3,
                        ASSERT_TYPE_ASSERT,"(cent)","%s");
   }
-  if ((param_2->flags & 1) == 0) {
+  if ((cent->flags & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",0xf4,
                        ASSERT_TYPE_ASSERT,"(CENextValid( cent ))","%s");
   }
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",0xf5,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if ((param_4 & 1) == 0) {
-    pUVar2 = CL_UICharacter_GetState(param_1,(param_2->nextState).clientNum);
-    pUVar3 = CG_ClientCharacter_GetCurrentState(param_1,param_2);
+  if ((dObjFlags & 1) == 0) {
+    pUVar2 = CL_UICharacter_GetState(localClientNum,(cent->nextState).clientNum);
+    pUVar3 = CG_ClientCharacter_GetCurrentState(localClientNum,cent);
     if (((((pUVar2->modelState).useAkimbo == (pUVar3->modelState).useAkimbo) &&
          (iVar1 = I_strcmp((pUVar2->modelState).heldWeapon,(pUVar3->modelState).heldWeapon),
          iVar1 == 0)) &&
@@ -289,26 +289,26 @@ CG_ClientCharacter_IsDObjDirty
           uVar6 = (ulonglong)uVar5;
         } while (uVar5 < (pUVar2->modelState).bodyPartModelCount);
       }
-      if ((param_2->flags & 1) == 0) {
+      if ((cent->flags & 1) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",
                            0xc0,ASSERT_TYPE_ASSERT,"(CENextValid( cent ))","%s");
       }
-      if (LOCAL_CLIENT_1 < param_1) {
+      if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",
                            0xc1,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                            "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                           );
       }
-      pCVar4 = CG_ClientCharacter_GetCharacterState(param_1,param_2);
+      pCVar4 = CG_ClientCharacter_GetCharacterState(localClientNum,cent);
       if (pCVar4 == (CGCharacterState *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",
                            0xc4,ASSERT_TYPE_ASSERT,"( ( characterState != nullptr ) )",
                            "( characterState ) = %p");
       }
-      if (param_3 == pCVar4->loadState) {
+      if (loadState == pCVar4->loadState) {
         return false;
       }
     }
@@ -342,9 +342,10 @@ CG_ClientCharacter_IsDObjDirty
 
 void __cdecl
 CG_ClientCharacter_AttachIKTarget
-          (LocalClientNum_t param_1,XAnimIKType param_2,Weapon *param_3,bool param_4,bool param_5,
-          DObjModel *param_6,CharacterModelType (*param_7) [128],ushort *param_8,ushort *param_9,
-          ushort *param_10,XAnimWeaponIKModelsContainer *param_11)
+          (LocalClientNum_t localClientNum,XAnimIKType targetType,Weapon *r_heldWeapon,
+          bool useDefaultModel,bool isDualWielding,DObjModel *models,
+          CharacterModelType (*dobjModelTypes) [128],ushort *modelCount,ushort *heldWeapIndex,
+          ushort *stowWeapIndex,XAnimWeaponIKModelsContainer *weaponIKModels)
 
 {
   ushort uVar1;
@@ -353,41 +354,41 @@ CG_ClientCharacter_AttachIKTarget
   XAnimIKTagRequest *pXVar4;
   undefined7 in_register_00000011;
   longlong lVar5;
-  XModel *pXVar6;
+  XModel *tagIKTargetModel;
   undefined1 auStackY_118 [32];
   XAnimIKTagRequest local_c8;
   XAnimIKTagRequest local_88;
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_118;
-  if (param_6 == (DObjModel *)0x0) {
+  if (models == (DObjModel *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",0x131,
                        ASSERT_TYPE_ASSERT,"(models)","%s");
   }
-  if (param_8 == (ushort *)0x0) {
+  if (modelCount == (ushort *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",0x132,
                        ASSERT_TYPE_ASSERT,"(modelCount)","%s");
   }
-  if (param_9 == (ushort *)0x0) {
+  if (heldWeapIndex == (ushort *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",0x133,
                        ASSERT_TYPE_ASSERT,"(heldWeapIndex)","%s");
   }
-  if (param_10 == (ushort *)0x0) {
+  if (stowWeapIndex == (ushort *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",0x134,
                        ASSERT_TYPE_ASSERT,"(stowWeapIndex)","%s");
   }
-  if (param_11 == (XAnimWeaponIKModelsContainer *)0x0) {
+  if (weaponIKModels == (XAnimWeaponIKModelsContainer *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",0x135,
                        ASSERT_TYPE_ASSERT,"(weaponIKModels)","%s");
   }
-  iVar3 = (int)CONCAT71(in_register_00000011,param_2);
+  iVar3 = (int)CONCAT71(in_register_00000011,targetType);
   if (iVar3 == 0) {
-    pXVar6 = s_characterAnimDataShared[(int)param_1].ikTargetLeft;
+    tagIKTargetModel = s_characterAnimDataShared[(int)localClientNum].ikTargetLeft;
   }
   else {
     if (iVar3 != 1) {
@@ -395,18 +396,18 @@ CG_ClientCharacter_AttachIKTarget
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",
                          0x142,ASSERT_TYPE_ASSERT,"","Invalid IK target specified for character");
     }
-    pXVar6 = s_characterAnimDataShared[(int)param_1].ikTargetRight;
+    tagIKTargetModel = s_characterAnimDataShared[(int)localClientNum].ikTargetRight;
   }
-  if (pXVar6 == (XModel *)0x0) {
+  if (tagIKTargetModel == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",0x146,
                        ASSERT_TYPE_ASSERT,"(targetModel != 0)",
                        "%s\n\tTrying to attach IK targets to client character but the IK target models have not been loaded."
                       );
   }
-  iVar3 = XAnimWeaponIKModelsContainer::GetXModelCount(param_11);
+  iVar3 = XAnimWeaponIKModelsContainer::GetXModelCount(weaponIKModels);
   if (0 < iVar3) {
-    pXVar4 = XAnimIKSetupTagRequest(&local_c8,param_3,false,false,false,param_5);
+    pXVar4 = XAnimIKSetupTagRequest(&local_c8,r_heldWeapon,false,false,false,isDualWielding);
     local_88.weapon.weaponIdx = (pXVar4->weapon).weaponIdx;
     local_88.weapon.stickerIndices[0] = (pXVar4->weapon).stickerIndices[0];
     local_88.weapon.stickerIndices[1] = (pXVar4->weapon).stickerIndices[1];
@@ -422,24 +423,26 @@ CG_ClientCharacter_AttachIKTarget
     local_88.weapon.attachmentVariationIndices._21_8_ =
          *(undefined8 *)((pXVar4->weapon).attachmentVariationIndices + 0x15);
     local_88._56_8_ = *(undefined8 *)&(pXVar4->weapon).weaponCamo;
-    iVar3 = XAnimIKAttachTargetToWeapon(param_2,pXVar6,param_11,&local_88,param_6,param_8,param_7);
+    iVar3 = XAnimIKAttachTargetToWeapon
+                      (targetType,tagIKTargetModel,weaponIKModels,&local_88,models,modelCount,
+                       dobjModelTypes);
     if (-1 < iVar3) {
       lVar5 = 2;
       do {
-        if (*param_9 != 0xffff) {
-          uVar1 = *param_9;
+        if (*heldWeapIndex != 0xffff) {
+          uVar1 = *heldWeapIndex;
           uVar2 = truncate_cast<unsigned_short,int>(iVar3);
           if (uVar2 < uVar1) {
-            *param_9 = uVar1 + 1;
+            *heldWeapIndex = uVar1 + 1;
           }
         }
-        param_9 = param_9 + 1;
+        heldWeapIndex = heldWeapIndex + 1;
         lVar5 = lVar5 + -1;
       } while (lVar5 != 0);
-      uVar1 = *param_10;
+      uVar1 = *stowWeapIndex;
       uVar2 = truncate_cast<unsigned_short,int>(iVar3);
       if (uVar2 < uVar1) {
-        *param_10 = uVar1 + 1;
+        *stowWeapIndex = uVar1 + 1;
       }
     }
   }
@@ -468,69 +471,70 @@ CG_ClientCharacter_AttachIKTarget
 
 void __cdecl
 CG_ClientCharacter_SetHidePartBits
-          (DObj *param_1,Weapon *param_2,CharacterModelType (*param_3) [128],
-          CharacterModelType param_4,int param_5,int param_6)
+          (DObj *obj,Weapon *weapon,CharacterModelType (*dobjModelTypes) [128],
+          CharacterModelType modelTypeToApply,int searchRangeStart,int searchRangeFinish)
 
 {
-  int iVar1;
+  int lastModelInclusive;
+  int startModel;
+  bool bVar1;
   int iVar2;
-  bool bVar3;
-  int iVar4;
   int local_res8 [2];
   int local_res18 [4];
   
-  if (param_1 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",0x16d,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  if (param_3 == (CharacterModelType (*) [128])0x0) {
+  if (dobjModelTypes == (CharacterModelType (*) [128])0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",0x16e,
                        ASSERT_TYPE_ASSERT,"(dobjModelTypes)","%s");
   }
   local_res18[0] = -1;
   local_res8[0] = -1;
-  iVar4 = DObjGetNumModels(param_1);
-  if ((param_5 < 0) || (iVar4 + -1 < param_5)) {
+  iVar2 = DObjGetNumModels(obj);
+  if ((searchRangeStart < 0) || (iVar2 + -1 < searchRangeStart)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",0x174,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( searchRangeStart ) && ( searchRangeStart ) <= ( (numModels - 1) )"
                        ,"searchRangeStart not in [0, (numModels - 1)]\n\t%i not in [%i, %i]");
   }
-  if ((-1 < param_6) && (param_6 <= iVar4 + -1)) {
-    bVar3 = BG_GetCharacterModelRangeByType
-                      (param_1,param_3,param_4,param_5,param_6,local_res18,local_res8);
-    if (bVar3) {
+  if ((-1 < searchRangeFinish) && (searchRangeFinish <= iVar2 + -1)) {
+    bVar1 = BG_GetCharacterModelRangeByType
+                      (obj,dobjModelTypes,modelTypeToApply,searchRangeStart,searchRangeFinish,
+                       local_res18,local_res8);
+    if (bVar1) {
       do {
-        if (param_6 < local_res8[0]) {
+        if (searchRangeFinish < local_res8[0]) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",
                              0x17b,ASSERT_TYPE_ASSERT,"( lastModel ) <= ( searchRangeFinish )",
                              "%s <= %s\n\t%i, %i");
         }
         BG_UpdateWeaponHidePartBitsForDObjByModelRange
-                  (param_1,param_2,false,local_res18[0],local_res8[0]);
-        BG_UpdatedWeaponBonesByModelRange(param_2,param_1,local_res18[0],local_res8[0]);
-        iVar2 = local_res18[0];
-        iVar1 = local_res8[0];
-        if (param_1 == (DObj *)0x0) {
+                  (obj,weapon,false,local_res18[0],local_res8[0]);
+        BG_UpdatedWeaponBonesByModelRange(weapon,obj,local_res18[0],local_res8[0]);
+        startModel = local_res18[0];
+        lastModelInclusive = local_res8[0];
+        if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",
                              0x163,ASSERT_TYPE_ASSERT,"(obj)","%s");
         }
         BG_HideBoneByModelRange
-                  (scr_const.tag_zerog_off,param_1,&param_1->hidePartBits,local_res18[0],
-                   local_res8[0]);
-        BG_HideBoneByModelRange(scr_const.tag_zerog_off2,param_1,&param_1->hidePartBits,iVar2,iVar1)
-        ;
-        BG_HideBoneByModelRange(scr_const.j_loose_round,param_1,&param_1->hidePartBits,iVar2,iVar1);
-        BG_HideSlingBonesForDObj(param_1,true);
-      } while ((local_res8[0] + 1 < iVar4) &&
-              (bVar3 = BG_GetCharacterModelRangeByType
-                                 (param_1,param_3,param_4,local_res8[0] + 1,param_6,local_res18,
-                                  local_res8), bVar3));
+                  (scr_const.tag_zerog_off,obj,&obj->hidePartBits,local_res18[0],local_res8[0]);
+        BG_HideBoneByModelRange
+                  (scr_const.tag_zerog_off2,obj,&obj->hidePartBits,startModel,lastModelInclusive);
+        BG_HideBoneByModelRange
+                  (scr_const.j_loose_round,obj,&obj->hidePartBits,startModel,lastModelInclusive);
+        BG_HideSlingBonesForDObj(obj,true);
+      } while ((local_res8[0] + 1 < iVar2) &&
+              (bVar1 = BG_GetCharacterModelRangeByType
+                                 (obj,dobjModelTypes,modelTypeToApply,local_res8[0] + 1,
+                                  searchRangeFinish,local_res18,local_res8), bVar1));
     }
     return;
   }
@@ -579,40 +583,40 @@ CG_ClientCharacter_SetHidePartBits
 
 void __cdecl
 CG_ClientCharacter_BuildDObj
-          (LocalClientNum_t param_1,centity_t *param_2,Weapon *param_3,Weapon *param_4,
-          Weapon *param_5,CharacterDObjLoadedFlags param_6)
+          (LocalClientNum_t localClientNum,centity_t *cent,Weapon *r_heldWeapon,Weapon *r_stowWeapon
+          ,Weapon *r_weaponAccessory,CharacterDObjLoadedFlags loadState)
 
 {
-  entityState_t *peVar1;
-  CGCharacterState *pCVar2;
-  char (*pacVar3) [64];
-  short sVar4;
-  CGCharacterState *pCVar5;
-  LocalClientNum_t LVar6;
-  centity_t *pcVar7;
-  ushort uVar8;
-  Weapon *pWVar9;
-  Weapon *pWVar10;
-  bool bVar11;
-  int iVar12;
-  scr_string_t sVar13;
-  UICharacterState *pUVar14;
-  XModel *pXVar15;
-  XAnimWeaponIKModelsContainer *pXVar16;
-  ulonglong uVar17;
-  XAnimTree *pXVar18;
-  DObj *pDVar19;
-  DObjStickerSlotList *pDVar20;
-  ushort uVar21;
-  undefined4 uVar22;
-  longlong lVar23;
-  bool bVar24;
-  uint uVar25;
-  PlayerHandIndex PVar26;
-  CharacterModelType *pCVar27;
-  ushort *puVar28;
-  CGCharacterState *pCVar29;
-  ulonglong uVar30;
+  entityState_t *es;
+  CGCharacterState *pCVar1;
+  char (*name) [64];
+  short sVar2;
+  CGCharacterState *pCVar3;
+  LocalClientNum_t LVar4;
+  centity_t *cent_00;
+  ushort uVar5;
+  Weapon *pWVar6;
+  Weapon *r_heldWeapon_00;
+  bool bVar7;
+  int iVar8;
+  scr_string_t sVar9;
+  UICharacterState *pUVar10;
+  XModel *pXVar11;
+  XAnimWeaponIKModelsContainer *outWeaponIKModels;
+  ulonglong uVar12;
+  XAnimTree *tree;
+  DObj *obj;
+  DObjStickerSlotList *pDVar13;
+  ushort uVar14;
+  undefined4 uVar15;
+  longlong lVar16;
+  bool bVar17;
+  uint uVar18;
+  PlayerHandIndex hand;
+  CharacterModelType *pCVar19;
+  ushort *puVar20;
+  CGCharacterState *name_00;
+  ulonglong uVar21;
   undefined1 auStackY_d68 [32];
   ushort local_d08 [2];
   ushort local_d04 [2];
@@ -633,61 +637,61 @@ CG_ClientCharacter_BuildDObj
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_d68;
-  local_cc8 = param_5;
-  local_d00[0] = param_1;
-  local_ce0 = param_2;
-  local_cd8 = param_3;
-  local_cd0 = param_4;
-  if (param_2 == (centity_t *)0x0) {
+  local_cc8 = r_weaponAccessory;
+  local_d00[0] = localClientNum;
+  local_ce0 = cent;
+  local_cd8 = r_heldWeapon;
+  local_cd0 = r_stowWeapon;
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",0x195,
                        ASSERT_TYPE_ASSERT,"(cent)","%s");
   }
-  if ((param_2->flags & 1) == 0) {
+  if ((cent->flags & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",0x196,
                        ASSERT_TYPE_ASSERT,"(CENextValid( cent ))","%s");
   }
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",0x197,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  peVar1 = &param_2->nextState;
-  local_cc0 = peVar1;
-  if (0x9e4 < (uint)(int)peVar1->number) {
+  es = &cent->nextState;
+  local_cc0 = es;
+  if (0x9e4 < (uint)(int)es->number) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.h",0x37,
                        ASSERT_TYPE_ASSERT,
                        "( ( handle >= 0 && handle < ((((((((((((( 2048 ) + 0)) + NUM_WEAPON_HANDS) + 64 - 1) + 1) + 1) + 1) + 1) + CLIENT_MODEL_MAX_COUNT - 1) + 1) + ( 32 ) - 1) + 1) ) )"
                        ,"%s\n\t( handle ) = %i");
   }
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.h",0x3a,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientIndex ) < (unsigned)( (2) )",
                        "localClientIndex doesn\'t index MAX_DOBJ_CLIENTS\n\t%i not in [0, %i)");
   }
-  uVar25 = (int)peVar1->number + param_1 * 0x9e5;
-  if (0x13c9 < uVar25) {
+  uVar18 = (int)es->number + localClientNum * 0x9e5;
+  if (0x13c9 < uVar18) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.h",0x3e,
                        ASSERT_TYPE_ASSERT,
                        "( ( (unsigned)handle < ( sizeof( *array_counter( clientObjMap ) ) + 0 ) ) )"
                        ,"%s\n\t( handle ) = %i");
   }
-  sVar4 = clientObjMap[(int)uVar25];
-  if (sVar4 != 0) {
-    if (s_objCount <= (uint)(int)sVar4) {
+  sVar2 = clientObjMap[(int)uVar18];
+  if (sVar2 != 0) {
+    if (s_objCount <= (uint)(int)sVar2) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.h",0x40,
                          ASSERT_TYPE_ASSERT,
                          "( ( !objIndex || ( (unsigned)objIndex < s_objCount ) ) )",
                          "%s\n\t( objIndex ) = %i");
     }
-    if (s_objBuf + (uint)(int)sVar4 != (char (*) [336])0x0) {
+    if (s_objBuf + (uint)(int)sVar2 != (char (*) [336])0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",
                          0x198,ASSERT_TYPE_ASSERT,
@@ -695,272 +699,270 @@ CG_ClientCharacter_BuildDObj
     }
   }
   memset(local_ad8,0,0x80);
-  pUVar14 = CL_UICharacter_GetState(param_1,(param_2->nextState).clientNum);
-  local_ce8 = pUVar14;
-  if (CgWeaponMap::ms_instance[(int)param_1] == (CgWeaponMap *)0x0) {
+  pUVar10 = CL_UICharacter_GetState(localClientNum,(cent->nextState).clientNum);
+  local_ce8 = pUVar10;
+  if (CgWeaponMap::ms_instance[(int)localClientNum] == (CgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapon_map.h",0x3c,
                        ASSERT_TYPE_ASSERT,"(ms_instance[localClientNum])","%s");
   }
-  bVar11 = BG_PlayerOrEntityDualWielding
-                     ((BgWeaponMap *)CgWeaponMap::ms_instance[(int)param_1],(playerState_s *)0x0,
-                      peVar1,(characterInfo_t *)0x0);
-  uVar25 = 0;
+  bVar7 = BG_PlayerOrEntityDualWielding
+                    ((BgWeaponMap *)CgWeaponMap::ms_instance[(int)localClientNum],
+                     (playerState_s *)0x0,es,(characterInfo_t *)0x0);
+  uVar18 = 0;
   local_d08[0] = 0;
-  if ((param_6 & CHARACTER_DOBJ_LOADED_BODY_PARTS) != CHARACTER_DOBJ_LOADED_NONE) {
-    if ((pUVar14->modelState).bodyPartModelCount == 0) {
+  if ((loadState & CHARACTER_DOBJ_LOADED_BODY_PARTS) != CHARACTER_DOBJ_LOADED_NONE) {
+    if ((pUVar10->modelState).bodyPartModelCount == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",
                          0x1a5,ASSERT_TYPE_ASSERT,
                          "(requestedState->modelState.bodyPartModelCount > 0)","%s");
     }
     do {
-      pacVar3 = (pUVar14->modelState).bodyPartModels + uVar25;
-      if ((*pacVar3)[0] == '\0') {
+      name = (pUVar10->modelState).bodyPartModels + uVar18;
+      if ((*name)[0] == '\0') {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",
                            0x1a9,ASSERT_TYPE_ASSERT,"(bodyPartModelName[0])",
                            "%s\n\tShould not have empty string for body part");
       }
-      pXVar15 = R_RegisterModel(*pacVar3);
-      DObjInitModel(pXVar15,0,true,false,(DObjCamoParams *)0x0,local_a58 + local_d08[0]);
+      pXVar11 = R_RegisterModel(*name);
+      DObjInitModel(pXVar11,0,true,false,(DObjCamoParams *)0x0,local_a58 + local_d08[0]);
       local_d08[0] = local_d08[0] + 1;
-      uVar25 = uVar25 + 1;
-      param_3 = local_cd8;
-    } while (uVar25 < (pUVar14->modelState).bodyPartModelCount);
+      uVar18 = uVar18 + 1;
+      r_heldWeapon = local_cd8;
+    } while (uVar18 < (pUVar10->modelState).bodyPartModelCount);
   }
   local_cf8 = (CGCharacterState *)CONCAT44(local_cf8._4_4_,0xffffffff);
   XAnimWeaponIKModelsContainer::XAnimWeaponIKModelsContainer(&local_b78);
-  pWVar9 = local_cd8;
-  if (((pUVar14->modelState).isHeldWeaponHidden == false) && (param_3->weaponIdx != 0)) {
-    PVar26 = WEAPON_HAND_DEFAULT;
-    bVar24 = (pUVar14->modelState).useAkimbo;
+  pWVar6 = local_cd8;
+  if (((pUVar10->modelState).isHeldWeaponHidden == false) && (r_heldWeapon->weaponIdx != 0)) {
+    hand = WEAPON_HAND_DEFAULT;
+    bVar17 = (pUVar10->modelState).useAkimbo;
     local_d04[0] = local_d08[0];
-    lVar23 = 0;
+    lVar16 = 0;
     do {
-      *(ushort *)((longlong)&local_cf8 + lVar23 * 2) = local_d08[0];
-      pXVar16 = &local_b78;
-      sVar13 = scr_const.tag_weapon_right;
-      if (PVar26 != WEAPON_HAND_DEFAULT) {
-        pXVar16 = (XAnimWeaponIKModelsContainer *)0x0;
-        sVar13 = scr_const.tag_weapon_left;
+      *(ushort *)((longlong)&local_cf8 + lVar16 * 2) = local_d08[0];
+      outWeaponIKModels = &local_b78;
+      sVar9 = scr_const.tag_weapon_right;
+      if (hand != WEAPON_HAND_DEFAULT) {
+        outWeaponIKModels = (XAnimWeaponIKModelsContainer *)0x0;
+        sVar9 = scr_const.tag_weapon_left;
       }
       CG_Weapons_BuildDObj
-                (PVar26,pWVar9,false,false,(bool)(~(param_6 >> 1) & 1),bVar11,sVar13,0x20,local_a58,
-                 local_d08,pXVar16);
-      PVar26 = PVar26 + WEAPON_HAND_LEFT;
-      lVar23 = lVar23 + 1;
-    } while (lVar23 <= (longlong)(ulonglong)(bVar24 != false));
+                (hand,pWVar6,false,false,(bool)(~(loadState >> 1) & 1),bVar7,sVar9,0x20,local_a58,
+                 local_d08,outWeaponIKModels);
+      hand = hand + WEAPON_HAND_LEFT;
+      lVar16 = lVar16 + 1;
+    } while (lVar16 <= (longlong)(ulonglong)(bVar17 != false));
     if ((ushort)(local_d08[0] - local_d04[0]) != 0) {
-      uVar30 = (ulonglong)(ushort)(local_d08[0] - local_d04[0]);
+      uVar21 = (ulonglong)(ushort)(local_d08[0] - local_d04[0]);
       do {
-        uVar22 = CHAR_MODEL_WEAPON_HELD;
+        uVar15 = CHAR_MODEL_WEAPON_HELD;
         if ((local_cf8._2_2_ != 0xffff) &&
-           (uVar22 = CHAR_MODEL_WEAPON_HELD, local_cf8._2_2_ <= local_d04[0])) {
-          uVar22 = CHAR_MODEL_WEAPON_HELD_LEFT;
+           (uVar15 = CHAR_MODEL_WEAPON_HELD, local_cf8._2_2_ <= local_d04[0])) {
+          uVar15 = CHAR_MODEL_WEAPON_HELD_LEFT;
         }
-        uVar17 = (ulonglong)local_d04[0];
+        uVar12 = (ulonglong)local_d04[0];
         local_d04[0] = local_d04[0] + 1;
-        *(undefined4 *)(local_ad8 + uVar17 * 4) = uVar22;
-        uVar30 = uVar30 - 1;
-      } while (uVar30 != 0);
+        *(undefined4 *)(local_ad8 + uVar12 * 4) = uVar15;
+        uVar21 = uVar21 - 1;
+      } while (uVar21 != 0);
     }
   }
-  uVar8 = local_d08[0];
+  uVar5 = local_d08[0];
   local_d04[0] = local_d08[0];
-  uVar21 = local_cd0->weaponIdx;
-  if (uVar21 != 0) {
-    if (bg_lastParsedWeaponIndex < uVar21) {
+  uVar14 = local_cd0->weaponIdx;
+  if (uVar14 != 0) {
+    if (bg_lastParsedWeaponIndex < uVar14) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_util.h",0x4b3,
                          ASSERT_TYPE_ASSERT,"( weaponIdx ) <= ( bg_lastParsedWeaponIndex )",
                          "weaponIdx not in [0, bg_lastParsedWeaponIndex]\n\t%u not in [0, %u]");
     }
-    if (bg_weaponDefs[uVar21] == (WeaponDef *)0x0) {
+    if (bg_weaponDefs[uVar14] == (WeaponDef *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_util.h",0x4b4,
                          ASSERT_TYPE_ASSERT,"(bg_weaponDefs[weaponIdx])","%s");
     }
     CG_Weapons_BuildDObj
-              (WEAPON_HAND_DEFAULT,local_cd0,false,true,(bool)(~(param_6 >> 2) & 1),bVar11,
-               bg_weaponDefs[uVar21]->stowOffsetAttachTag,0x20,local_a58,local_d08,
+              (WEAPON_HAND_DEFAULT,local_cd0,false,true,(bool)(~(loadState >> 2) & 1),bVar7,
+               bg_weaponDefs[uVar14]->stowOffsetAttachTag,0x20,local_a58,local_d08,
                (XAnimWeaponIKModelsContainer *)0x0);
-    uVar21 = local_d08[0] - uVar8;
-    if (uVar21 != 0) {
-      pCVar27 = local_ad8 + (ulonglong)uVar8 * 4;
-      for (uVar30 = (ulonglong)uVar21; uVar30 != 0; uVar30 = uVar30 - 1) {
-        pCVar27[0] = CHAR_MODEL_WEAPON_STOWED;
-        pCVar27[1] = CHAR_MODEL_UNKNOWN;
-        pCVar27[2] = CHAR_MODEL_UNKNOWN;
-        pCVar27[3] = CHAR_MODEL_UNKNOWN;
-        pCVar27 = pCVar27 + 4;
+    uVar14 = local_d08[0] - uVar5;
+    if (uVar14 != 0) {
+      pCVar19 = local_ad8 + (ulonglong)uVar5 * 4;
+      for (uVar21 = (ulonglong)uVar14; uVar21 != 0; uVar21 = uVar21 - 1) {
+        pCVar19[0] = CHAR_MODEL_WEAPON_STOWED;
+        pCVar19[1] = CHAR_MODEL_UNKNOWN;
+        pCVar19[2] = CHAR_MODEL_UNKNOWN;
+        pCVar19[3] = CHAR_MODEL_UNKNOWN;
+        pCVar19 = pCVar19 + 4;
       }
     }
   }
-  pWVar9 = local_cd0;
-  pUVar14 = local_ce8;
-  LVar6 = local_d00[0];
-  uVar21 = local_d08[0];
-  puVar28 = (ushort *)&local_cf8;
+  pWVar6 = local_cd0;
+  pUVar10 = local_ce8;
+  LVar4 = local_d00[0];
+  uVar14 = local_d08[0];
+  puVar20 = (ushort *)&local_cf8;
   local_cf0 = local_d08[0];
-  lVar23 = 2;
+  lVar16 = 2;
   do {
-    if ((*puVar28 != 0xffff) && (local_d08[0] <= *puVar28)) {
+    if ((*puVar20 != 0xffff) && (local_d08[0] <= *puVar20)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",
                          0x202,ASSERT_TYPE_ASSERT,
                          "( accessoryWeaponModelIndex ) > ( heldWeaponModelIndex[hand] )",
                          "%s > %s\n\t%i, %i");
     }
-    puVar28 = puVar28 + 1;
-    lVar23 = lVar23 + -1;
-  } while (lVar23 != 0);
+    puVar20 = puVar20 + 1;
+    lVar16 = lVar16 + -1;
+  } while (lVar16 != 0);
   if (local_cc8->weaponIdx != 0) {
     CG_Weapons_BuildDObj
-              (WEAPON_HAND_LEFT,local_cc8,false,false,(bool)(~(param_6 >> 3) & 1),bVar11,0,0x20,
+              (WEAPON_HAND_LEFT,local_cc8,false,false,(bool)(~(loadState >> 3) & 1),bVar7,0,0x20,
                local_a58,local_d08,(XAnimWeaponIKModelsContainer *)0x0);
   }
-  pWVar10 = local_cd8;
-  if ((((pUVar14->modelState).isHeldWeaponHidden == false) && (local_cd8->weaponIdx != 0)) &&
-     (iVar12 = memcmp(local_cd8,pWVar9,0x3c), iVar12 != 0)) {
-    bVar24 = (bool)(~(param_6 >> 1) & 1);
+  r_heldWeapon_00 = local_cd8;
+  if ((((pUVar10->modelState).isHeldWeaponHidden == false) && (local_cd8->weaponIdx != 0)) &&
+     (iVar8 = memcmp(local_cd8,pWVar6,0x3c), iVar8 != 0)) {
+    bVar17 = (bool)(~(loadState >> 1) & 1);
     CG_ClientCharacter_AttachIKTarget
-              (LVar6,XANIM_IK_ACTOR_LEFT_HAND,pWVar10,bVar24,bVar11,local_a58,&local_ad8,local_d08,
-               (ushort *)&local_cf8,local_d04,&local_b78);
+              (LVar4,XANIM_IK_ACTOR_LEFT_HAND,r_heldWeapon_00,bVar17,bVar7,local_a58,&local_ad8,
+               local_d08,(ushort *)&local_cf8,local_d04,&local_b78);
     CG_ClientCharacter_AttachIKTarget
-              (LVar6,XANIM_IK_ACTOR_RIGHT_HAND,pWVar10,bVar24,bVar11,local_a58,&local_ad8,local_d08,
-               (ushort *)&local_cf8,local_d04,&local_b78);
-    bVar11 = true;
+              (LVar4,XANIM_IK_ACTOR_RIGHT_HAND,r_heldWeapon_00,bVar17,bVar7,local_a58,&local_ad8,
+               local_d08,(ushort *)&local_cf8,local_d04,&local_b78);
+    bVar7 = true;
   }
   else {
-    bVar11 = false;
+    bVar7 = false;
   }
-  pcVar7 = local_ce0;
-  local_cf8 = CG_ClientCharacter_GetCharacterState(LVar6,local_ce0);
+  cent_00 = local_ce0;
+  local_cf8 = CG_ClientCharacter_GetCharacterState(LVar4,local_ce0);
   if (local_cf8 != (CGCharacterState *)0x0) {
-    pCVar2 = local_cf8 + 1;
-    pCVar5 = local_cf8;
-    LVar6 = local_d00[0];
-    for (pCVar29 = (CGCharacterState *)local_cf8->noteTrackModels; local_d00[0] = LVar6,
-        local_cf8 = pCVar5, pCVar29 != pCVar2;
-        pCVar29 = (CGCharacterState *)
-                  ((pCVar29->currentState).animState.animQueue[3].startNoteName + 0x10)) {
-      if (*(XAnimParts **)((pCVar29->currentState).animState.animQueue[3].startNoteName + 8) !=
+    pCVar1 = local_cf8 + 1;
+    pCVar3 = local_cf8;
+    LVar4 = local_d00[0];
+    for (name_00 = (CGCharacterState *)local_cf8->noteTrackModels; local_d00[0] = LVar4,
+        local_cf8 = pCVar3, name_00 != pCVar1;
+        name_00 = (CGCharacterState *)
+                  ((name_00->currentState).animState.animQueue[3].startNoteName + 0x10)) {
+      if (*(XAnimParts **)((name_00->currentState).animState.animQueue[3].startNoteName + 8) !=
           (XAnimParts *)0x0) {
-        pXVar15 = R_RegisterModel((char *)pCVar29);
-        if (pXVar15 == (XModel *)0x0) {
-          if (*(XAnimParts **)((pCVar29->currentState).animState.animQueue[3].startNoteName + 8) ==
+        pXVar11 = R_RegisterModel((char *)name_00);
+        if (pXVar11 == (XModel *)0x0) {
+          if (*(XAnimParts **)((name_00->currentState).animState.animQueue[3].startNoteName + 8) ==
               (XAnimParts *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp"
                                ,0x235,ASSERT_TYPE_ASSERT,"(itr->animParts)","%s");
           }
           Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x144277d80);
-          pCVar29 = (CGCharacterState *)
-                    ((pCVar29->currentState).animState.animQueue[3].startNoteName + 0x10);
+          name_00 = (CGCharacterState *)
+                    ((name_00->currentState).animState.animQueue[3].startNoteName + 0x10);
         }
-        sVar13 = SL_GetString((pCVar29->currentState).animState.animQueue[1].startNoteName + 0x14,0)
-        ;
-        if (sVar13 == 0) {
+        sVar9 = SL_GetString((name_00->currentState).animState.animQueue[1].startNoteName + 0x14,0);
+        if (sVar9 == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",
                              0x23b,ASSERT_TYPE_ASSERT,
                              "(attachTag != ( static_cast< scr_string_t >( 0 ) ))","%s");
         }
-        DObjInitModel(pXVar15,sVar13,true,false,(DObjCamoParams *)0x0,local_a58 + local_d08[0]);
-        SL_RemoveRefToString(sVar13);
+        DObjInitModel(pXVar11,sVar9,true,false,(DObjCamoParams *)0x0,local_a58 + local_d08[0]);
+        SL_RemoveRefToString(sVar9);
         local_d08[0] = local_d08[0] + 1;
       }
-      pCVar5 = local_cf8;
-      uVar21 = local_cf0;
-      LVar6 = local_d00[0];
-      pUVar14 = local_ce8;
-      pcVar7 = local_ce0;
+      pCVar3 = local_cf8;
+      uVar14 = local_cf0;
+      LVar4 = local_d00[0];
+      pUVar10 = local_ce8;
+      cent_00 = local_ce0;
     }
     if (local_d08[0] != 0) {
-      pXVar18 = CG_ClientCharacter_GetCurrentAnimTree(LVar6,pcVar7);
-      if (pXVar18 == (XAnimTree *)0x0) {
+      tree = CG_ClientCharacter_GetCurrentAnimTree(LVar4,cent_00);
+      if (tree == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",
                            0x247,ASSERT_TYPE_ASSERT,"(tree)","%s");
       }
-      iVar12 = (int)(pcVar7->nextState).number;
-      pDVar19 = Com_ClientDObjCreate(local_a58,local_d08[0],pXVar18,iVar12,LVar6,bVar11,iVar12);
-      if (pDVar19 == (DObj *)0x0) {
+      iVar8 = (int)(cent_00->nextState).number;
+      obj = Com_ClientDObjCreate(local_a58,local_d08[0],tree,iVar8,LVar4,bVar7,iVar8);
+      if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",
                            0x24a,ASSERT_TYPE_ASSERT,"(obj)","%s");
       }
-      DObjSetCamoMaterialOverride(pDVar19,local_a58,(uint)local_d08[0]);
-      pWVar9 = local_cd8;
-      if (((pUVar14->modelState).isHeldWeaponHidden == false) &&
-         ((param_6 & CHARACTER_DOBJ_LOADED_HELD_WEAP) != CHARACTER_DOBJ_LOADED_NONE)) {
-        iVar12 = uVar21 - 1;
+      DObjSetCamoMaterialOverride(obj,local_a58,(uint)local_d08[0]);
+      pWVar6 = local_cd8;
+      if (((pUVar10->modelState).isHeldWeaponHidden == false) &&
+         ((loadState & CHARACTER_DOBJ_LOADED_HELD_WEAP) != CHARACTER_DOBJ_LOADED_NONE)) {
+        iVar8 = uVar14 - 1;
+        CG_ClientCharacter_SetHidePartBits(obj,local_cd8,&local_ad8,CHAR_MODEL_WEAPON_HELD,0,iVar8);
         CG_ClientCharacter_SetHidePartBits
-                  (pDVar19,local_cd8,&local_ad8,CHAR_MODEL_WEAPON_HELD,0,iVar12);
-        CG_ClientCharacter_SetHidePartBits
-                  (pDVar19,pWVar9,&local_ad8,CHAR_MODEL_WEAPON_HELD_LEFT,0,iVar12);
+                  (obj,pWVar6,&local_ad8,CHAR_MODEL_WEAPON_HELD_LEFT,0,iVar8);
         local_ce0 = (centity_t *)0xd0000000c;
-        pDVar20 = CG_Weapons_BuildStickerSlotList
-                            (&local_cb8,LVar6,(CharacterModelType *)&local_ce0,2,pWVar9);
-        local_c18.modelTypeToApply._0_8_ = *(undefined8 *)pDVar20->modelTypeToApply;
-        local_c18.modelTypeToApply._8_8_ = *(undefined8 *)(pDVar20->modelTypeToApply + 8);
-        local_c18.modelTypeToApply._16_8_ = *(undefined8 *)(pDVar20->modelTypeToApply + 0x10);
-        local_c18.modelTypeToApply._24_8_ = *(undefined8 *)(pDVar20->modelTypeToApply + 0x18);
-        local_c18.modelTypeToApply._32_8_ = *(undefined8 *)(pDVar20->modelTypeToApply + 0x20);
-        local_c18.modelTypeToApply._40_8_ = *(undefined8 *)(pDVar20->modelTypeToApply + 0x28);
-        local_c18.modelTypeToApply._48_8_ = *(undefined8 *)(pDVar20->modelTypeToApply + 0x30);
-        local_c18.modelTypeToApply._56_8_ = *(undefined8 *)(pDVar20->modelTypeToApply + 0x38);
-        local_c18.modelTypeToApply._64_8_ = *(undefined8 *)(pDVar20->modelTypeToApply + 0x40);
-        local_c18.modelTypeToApply._72_8_ = *(undefined8 *)(pDVar20->modelTypeToApply + 0x48);
-        local_c18._80_8_ = *(undefined8 *)(pDVar20->modelTypeToApply + 0x50);
-        local_c18.slots[0].blankMaterial = pDVar20->slots[0].blankMaterial;
-        local_c18.slots[0].overrideMaterial = pDVar20->slots[0].overrideMaterial;
-        local_c18.slots[1].blankMaterial = pDVar20->slots[1].blankMaterial;
-        local_c18.slots[1].overrideMaterial = pDVar20->slots[1].overrideMaterial;
-        local_c18.slots[2].blankMaterial = pDVar20->slots[2].blankMaterial;
-        local_c18.slots[2].overrideMaterial = pDVar20->slots[2].overrideMaterial;
-        local_c18.slots[3].blankMaterial = pDVar20->slots[3].blankMaterial;
-        local_c18.slots[3].overrideMaterial = pDVar20->slots[3].overrideMaterial;
-        DObjSetStickerMaterialOverrides(pDVar19,local_ad8,&local_c18);
+        pDVar13 = CG_Weapons_BuildStickerSlotList
+                            (&local_cb8,LVar4,(CharacterModelType *)&local_ce0,2,pWVar6);
+        local_c18.modelTypeToApply._0_8_ = *(undefined8 *)pDVar13->modelTypeToApply;
+        local_c18.modelTypeToApply._8_8_ = *(undefined8 *)(pDVar13->modelTypeToApply + 8);
+        local_c18.modelTypeToApply._16_8_ = *(undefined8 *)(pDVar13->modelTypeToApply + 0x10);
+        local_c18.modelTypeToApply._24_8_ = *(undefined8 *)(pDVar13->modelTypeToApply + 0x18);
+        local_c18.modelTypeToApply._32_8_ = *(undefined8 *)(pDVar13->modelTypeToApply + 0x20);
+        local_c18.modelTypeToApply._40_8_ = *(undefined8 *)(pDVar13->modelTypeToApply + 0x28);
+        local_c18.modelTypeToApply._48_8_ = *(undefined8 *)(pDVar13->modelTypeToApply + 0x30);
+        local_c18.modelTypeToApply._56_8_ = *(undefined8 *)(pDVar13->modelTypeToApply + 0x38);
+        local_c18.modelTypeToApply._64_8_ = *(undefined8 *)(pDVar13->modelTypeToApply + 0x40);
+        local_c18.modelTypeToApply._72_8_ = *(undefined8 *)(pDVar13->modelTypeToApply + 0x48);
+        local_c18._80_8_ = *(undefined8 *)(pDVar13->modelTypeToApply + 0x50);
+        local_c18.slots[0].blankMaterial = pDVar13->slots[0].blankMaterial;
+        local_c18.slots[0].overrideMaterial = pDVar13->slots[0].overrideMaterial;
+        local_c18.slots[1].blankMaterial = pDVar13->slots[1].blankMaterial;
+        local_c18.slots[1].overrideMaterial = pDVar13->slots[1].overrideMaterial;
+        local_c18.slots[2].blankMaterial = pDVar13->slots[2].blankMaterial;
+        local_c18.slots[2].overrideMaterial = pDVar13->slots[2].overrideMaterial;
+        local_c18.slots[3].blankMaterial = pDVar13->slots[3].blankMaterial;
+        local_c18.slots[3].overrideMaterial = pDVar13->slots[3].overrideMaterial;
+        DObjSetStickerMaterialOverrides(obj,local_ad8,&local_c18);
       }
-      pWVar9 = local_cd0;
-      if ((param_6 & CHARACTER_DOBJ_LOADED_STOW_WEAP) != CHARACTER_DOBJ_LOADED_NONE) {
+      pWVar6 = local_cd0;
+      if ((loadState & CHARACTER_DOBJ_LOADED_STOW_WEAP) != CHARACTER_DOBJ_LOADED_NONE) {
         CG_ClientCharacter_SetHidePartBits
-                  (pDVar19,local_cd0,&local_ad8,CHAR_MODEL_WEAPON_STOWED,0,local_d08[0] - 1);
+                  (obj,local_cd0,&local_ad8,CHAR_MODEL_WEAPON_STOWED,0,local_d08[0] - 1);
         local_d00[0] = 0xf;
-        pDVar20 = CG_Weapons_BuildStickerSlotList
-                            (&local_cb8,LVar6,(CharacterModelType *)local_d00,1,pWVar9);
-        local_c18.modelTypeToApply._0_8_ = *(undefined8 *)pDVar20->modelTypeToApply;
-        local_c18.modelTypeToApply._8_8_ = *(undefined8 *)(pDVar20->modelTypeToApply + 8);
-        local_c18.modelTypeToApply._16_8_ = *(undefined8 *)(pDVar20->modelTypeToApply + 0x10);
-        local_c18.modelTypeToApply._24_8_ = *(undefined8 *)(pDVar20->modelTypeToApply + 0x18);
-        local_c18.modelTypeToApply._32_8_ = *(undefined8 *)(pDVar20->modelTypeToApply + 0x20);
-        local_c18.modelTypeToApply._40_8_ = *(undefined8 *)(pDVar20->modelTypeToApply + 0x28);
-        local_c18.modelTypeToApply._48_8_ = *(undefined8 *)(pDVar20->modelTypeToApply + 0x30);
-        local_c18.modelTypeToApply._56_8_ = *(undefined8 *)(pDVar20->modelTypeToApply + 0x38);
-        local_c18.modelTypeToApply._64_8_ = *(undefined8 *)(pDVar20->modelTypeToApply + 0x40);
-        local_c18.modelTypeToApply._72_8_ = *(undefined8 *)(pDVar20->modelTypeToApply + 0x48);
-        local_c18._80_8_ = *(undefined8 *)(pDVar20->modelTypeToApply + 0x50);
-        local_c18.slots[0].blankMaterial = pDVar20->slots[0].blankMaterial;
-        local_c18.slots[0].overrideMaterial = pDVar20->slots[0].overrideMaterial;
-        local_c18.slots[1].blankMaterial = pDVar20->slots[1].blankMaterial;
-        local_c18.slots[1].overrideMaterial = pDVar20->slots[1].overrideMaterial;
-        local_c18.slots[2].blankMaterial = pDVar20->slots[2].blankMaterial;
-        local_c18.slots[2].overrideMaterial = pDVar20->slots[2].overrideMaterial;
-        local_c18.slots[3].blankMaterial = pDVar20->slots[3].blankMaterial;
-        local_c18.slots[3].overrideMaterial = pDVar20->slots[3].overrideMaterial;
-        DObjSetStickerMaterialOverrides(pDVar19,local_ad8,&local_c18);
+        pDVar13 = CG_Weapons_BuildStickerSlotList
+                            (&local_cb8,LVar4,(CharacterModelType *)local_d00,1,pWVar6);
+        local_c18.modelTypeToApply._0_8_ = *(undefined8 *)pDVar13->modelTypeToApply;
+        local_c18.modelTypeToApply._8_8_ = *(undefined8 *)(pDVar13->modelTypeToApply + 8);
+        local_c18.modelTypeToApply._16_8_ = *(undefined8 *)(pDVar13->modelTypeToApply + 0x10);
+        local_c18.modelTypeToApply._24_8_ = *(undefined8 *)(pDVar13->modelTypeToApply + 0x18);
+        local_c18.modelTypeToApply._32_8_ = *(undefined8 *)(pDVar13->modelTypeToApply + 0x20);
+        local_c18.modelTypeToApply._40_8_ = *(undefined8 *)(pDVar13->modelTypeToApply + 0x28);
+        local_c18.modelTypeToApply._48_8_ = *(undefined8 *)(pDVar13->modelTypeToApply + 0x30);
+        local_c18.modelTypeToApply._56_8_ = *(undefined8 *)(pDVar13->modelTypeToApply + 0x38);
+        local_c18.modelTypeToApply._64_8_ = *(undefined8 *)(pDVar13->modelTypeToApply + 0x40);
+        local_c18.modelTypeToApply._72_8_ = *(undefined8 *)(pDVar13->modelTypeToApply + 0x48);
+        local_c18._80_8_ = *(undefined8 *)(pDVar13->modelTypeToApply + 0x50);
+        local_c18.slots[0].blankMaterial = pDVar13->slots[0].blankMaterial;
+        local_c18.slots[0].overrideMaterial = pDVar13->slots[0].overrideMaterial;
+        local_c18.slots[1].blankMaterial = pDVar13->slots[1].blankMaterial;
+        local_c18.slots[1].overrideMaterial = pDVar13->slots[1].overrideMaterial;
+        local_c18.slots[2].blankMaterial = pDVar13->slots[2].blankMaterial;
+        local_c18.slots[2].overrideMaterial = pDVar13->slots[2].overrideMaterial;
+        local_c18.slots[3].blankMaterial = pDVar13->slots[3].blankMaterial;
+        local_c18.slots[3].overrideMaterial = pDVar13->slots[3].overrideMaterial;
+        DObjSetStickerMaterialOverrides(obj,local_ad8,&local_c18);
       }
-      if ((param_6 & CHARACTER_DOBJ_LOADED_ACCESSORY_WEAP) != CHARACTER_DOBJ_LOADED_NONE) {
+      if ((loadState & CHARACTER_DOBJ_LOADED_ACCESSORY_WEAP) != CHARACTER_DOBJ_LOADED_NONE) {
         CG_ClientCharacter_SetHidePartBits
-                  (pDVar19,local_cc8,&local_ad8,CHAR_MODEL_WEAPON_HELD_LEFT,(uint)uVar21,
+                  (obj,local_cc8,&local_ad8,CHAR_MODEL_WEAPON_HELD_LEFT,(uint)uVar14,
                    local_d08[0] - 1);
       }
-      CG_Entity_CreateCloth(LVar6,(int)local_cc0->number);
+      CG_Entity_CreateCloth(LVar4,(int)local_cc0->number);
     }
-    pCVar5->flags = pCVar5->flags & 0xfe;
-    pCVar5->flags = pCVar5->flags | 6;
+    pCVar3->flags = pCVar3->flags & 0xfe;
+    pCVar3->flags = pCVar3->flags | 6;
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -977,8 +979,9 @@ CG_ClientCharacter_BuildDObj
 
 bool __cdecl
 CG_ClientCharacter_UpdateCharacterLoadedFlags
-          (LocalClientNum_t param_1,UICharacterState *param_2,Weapon *param_3,Weapon *param_4,
-          Weapon *param_5,CharacterDObjLoadedFlags *param_6,bool param_7)
+          (LocalClientNum_t localClientNum,UICharacterState *character,Weapon *r_heldWeapon,
+          Weapon *r_stowWeapon,Weapon *r_weaponAccessory,CharacterDObjLoadedFlags *outLoadedFlags,
+          bool isVerbosePrint)
 
 {
   char (*pacVar1) [64];
@@ -990,7 +993,7 @@ CG_ClientCharacter_UpdateCharacterLoadedFlags
   bool bVar7;
   CharacterDObjLoadedFlags CVar8;
   
-  if (param_2 == (UICharacterState *)0x0) {
+  if (character == (UICharacterState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",0x27b,
                        ASSERT_TYPE_ASSERT,"(character)","%s");
@@ -1003,27 +1006,27 @@ CG_ClientCharacter_UpdateCharacterLoadedFlags
                        "%s\n\tTrying to access the weapon system for localClientNum %d but the weapon system type is not known\n"
                       );
   }
-  if ((uint)CgWeaponSystem::ms_allocatedCount <= param_1) {
+  if ((uint)CgWeaponSystem::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapons.h",0x213,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( localClientNum ) < (unsigned)( ms_allocatedCount )",
                        "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)");
   }
-  if (CgWeaponSystem::ms_weaponSystemArray[(int)param_1] == (CgWeaponSystem *)0x0) {
+  if (CgWeaponSystem::ms_weaponSystemArray[(int)localClientNum] == (CgWeaponSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapons.h",0x214,
                        ASSERT_TYPE_ASSERT,"(ms_weaponSystemArray[localClientNum])",
                        "%s\n\tTrying to access unallocated weapon system for localClientNum %d\n");
   }
-  pCVar2 = CgWeaponSystem::ms_weaponSystemArray[(int)param_1];
+  pCVar2 = CgWeaponSystem::ms_weaponSystemArray[(int)localClientNum];
   bVar7 = true;
   CVar8 = CHARACTER_DOBJ_LOADED_NONE;
-  if ((param_2->modelState).bodyPartModelCount != 0) {
+  if ((character->modelState).bodyPartModelCount != 0) {
     CVar8 = CHARACTER_DOBJ_LOADED_BODY_PARTS;
     uVar6 = 0;
     do {
-      pacVar1 = (param_2->modelState).bodyPartModels + uVar6;
+      pacVar1 = (character->modelState).bodyPartModels + uVar6;
       if ((*pacVar1)[0] == '\0') {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",
@@ -1032,7 +1035,7 @@ CG_ClientCharacter_UpdateCharacterLoadedFlags
       }
       cVar3 = (**(code **)((longlong)*pCVar4 + 0xd0))(pCVar4,pacVar1);
       if (cVar3 == '\0') {
-        if (param_7) {
+        if (isVerbosePrint) {
           Com_Printf(0xe,"Client Character Missing Body: %s\n");
         }
         CVar8 = CHARACTER_DOBJ_LOADED_NONE;
@@ -1041,13 +1044,13 @@ CG_ClientCharacter_UpdateCharacterLoadedFlags
       }
       uVar5 = (int)uVar6 + 1;
       uVar6 = (ulonglong)uVar5;
-    } while (uVar5 < (param_2->modelState).bodyPartModelCount);
+    } while (uVar5 < (character->modelState).bodyPartModelCount);
   }
-  if (param_3->weaponIdx != 0) {
+  if (r_heldWeapon->weaponIdx != 0) {
     cVar3 = (**(code **)(pCVar2->_padding_ + 0xb8))(pCVar2);
     if (cVar3 == '\0') {
-      if (param_7) {
-        BG_GetWeaponBaseName(param_3,false);
+      if (isVerbosePrint) {
+        BG_GetWeaponBaseName(r_heldWeapon,false);
         Com_Printf(0xe,"Client Character Missing Held Weapon: %s\n");
       }
       bVar7 = false;
@@ -1056,11 +1059,11 @@ CG_ClientCharacter_UpdateCharacterLoadedFlags
       CVar8 = CVar8 | CHARACTER_DOBJ_LOADED_HELD_WEAP;
     }
   }
-  if (param_4->weaponIdx != 0) {
+  if (r_stowWeapon->weaponIdx != 0) {
     cVar3 = (**(code **)(pCVar2->_padding_ + 0xb8))(pCVar2);
     if (cVar3 == '\0') {
-      if (param_7) {
-        BG_GetWeaponBaseName(param_4,false);
+      if (isVerbosePrint) {
+        BG_GetWeaponBaseName(r_stowWeapon,false);
         Com_Printf(0xe,"Client Character Missing Stow Weapon: %s\n");
       }
       bVar7 = false;
@@ -1069,11 +1072,11 @@ CG_ClientCharacter_UpdateCharacterLoadedFlags
       CVar8 = CVar8 | CHARACTER_DOBJ_LOADED_STOW_WEAP;
     }
   }
-  if (param_5->weaponIdx != 0) {
+  if (r_weaponAccessory->weaponIdx != 0) {
     cVar3 = (**(code **)(pCVar2->_padding_ + 0xb8))(pCVar2);
     if (cVar3 == '\0') {
-      if (param_7) {
-        BG_GetWeaponBaseName(param_5,false);
+      if (isVerbosePrint) {
+        BG_GetWeaponBaseName(r_weaponAccessory,false);
         Com_Printf(0xe,"Client Character Missing Accessory Weapon: %s\n");
       }
       bVar7 = false;
@@ -1082,8 +1085,8 @@ CG_ClientCharacter_UpdateCharacterLoadedFlags
       CVar8 = CVar8 | CHARACTER_DOBJ_LOADED_ACCESSORY_WEAP;
     }
   }
-  if (param_6 != (CharacterDObjLoadedFlags *)0x0) {
-    *param_6 = CVar8;
+  if (outLoadedFlags != (CharacterDObjLoadedFlags *)0x0) {
+    *outLoadedFlags = CVar8;
   }
   return bVar7;
 }
@@ -1100,7 +1103,7 @@ CG_ClientCharacter_UpdateCharacterLoadedFlags
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 uint __cdecl
-CG_ClientCharacter_GetAnimIndex(LocalClientNum_t param_1,centity_t *param_2,char *param_3)
+CG_ClientCharacter_GetAnimIndex(LocalClientNum_t localClientNum,centity_t *cent,char *animName)
 
 {
   undefined1 *puVar1;
@@ -1118,22 +1121,22 @@ CG_ClientCharacter_GetAnimIndex(LocalClientNum_t param_1,centity_t *param_2,char
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_c8;
-  if (param_2 == (centity_t *)0x0) {
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",0x2e6,
                        ASSERT_TYPE_ASSERT,"(cent)","%s");
   }
-  if ((param_2->flags & 1) == 0) {
+  if ((cent->flags & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",0x2e7,
                        ASSERT_TYPE_ASSERT,"(CENextValid( cent ))","%s");
   }
-  if (param_3 == (char *)0x0) {
+  if (animName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",0x2e8,
                        ASSERT_TYPE_ASSERT,"(animName)","%s");
   }
-  bVar6 = IWString_AnyUpper(param_3);
+  bVar6 = IWString_AnyUpper(animName);
   if (bVar6) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",0x2e9,
@@ -1141,7 +1144,7 @@ CG_ClientCharacter_GetAnimIndex(LocalClientNum_t param_1,centity_t *param_2,char
                        "%s\n\tClientCharacter_GetAnimIndex() internal error: animName (%s) has uppercase character"
                       );
   }
-  pCVar7 = CG_ClientCharacter_GetCharacterAnimData(param_2);
+  pCVar7 = CG_ClientCharacter_GetCharacterAnimData(cent);
   if (pCVar7 == (CharacterAnimData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",0x2ec,
@@ -1152,12 +1155,12 @@ CG_ClientCharacter_GetAnimIndex(LocalClientNum_t param_1,centity_t *param_2,char
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",0x2ed,
                        ASSERT_TYPE_ASSERT,"(animData->parsedTree)","%s");
   }
-  if (param_3 == (char *)0x0) {
+  if (animName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\string\\string_storage.h",
                        0x29,ASSERT_TYPE_ASSERT,"( p_constString != 0 )","%s");
   }
-  ntl::internal::string_assign((char *)local_78,0x40,param_3);
+  ntl::internal::string_assign((char *)local_78,0x40,animName);
   puVar1 = &(pCVar7->animData).anims.field_0xf3c8;
   puVar5 = *(undefined1 **)&(pCVar7->animData).anims.field_0xf3d0;
   puVar4 = puVar1;
@@ -1215,60 +1218,61 @@ CG_ClientCharacter_GetAnimIndex(LocalClientNum_t param_1,centity_t *param_2,char
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __cdecl
-CG_ClientCharacter_ValidateNoteModels(LocalClientNum_t param_1,centity_t *param_2,uchar *param_3)
+CG_ClientCharacter_ValidateNoteModels
+          (LocalClientNum_t localClientNum,centity_t *cent,uchar *outDObjFlags)
 
 {
   XAnimParts *pXVar1;
   bool bVar2;
-  uint uVar3;
-  CGCharacterState *pCVar4;
-  XAnimTree *pXVar5;
+  uint animIndex;
+  CGCharacterState *pCVar3;
+  XAnimTree *tree;
   CGCharacterState *_Dst;
   
-  if (param_2 == (centity_t *)0x0) {
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",0x300,
                        ASSERT_TYPE_ASSERT,"(cent)","%s");
   }
-  if ((param_2->flags & 1) == 0) {
+  if ((cent->flags & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",0x301,
                        ASSERT_TYPE_ASSERT,"(CENextValid( cent ))","%s");
   }
-  if (param_3 == (uchar *)0x0) {
+  if (outDObjFlags == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",0x302,
                        ASSERT_TYPE_ASSERT,"(outDObjFlags)","%s");
   }
-  pCVar4 = CG_ClientCharacter_GetCharacterState(param_1,param_2);
-  if (pCVar4 == (CGCharacterState *)0x0) {
+  pCVar3 = CG_ClientCharacter_GetCharacterState(localClientNum,cent);
+  if (pCVar3 == (CGCharacterState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",0x305,
                        ASSERT_TYPE_ASSERT,"(characterState)","%s");
   }
-  pXVar5 = CG_ClientCharacter_GetCurrentAnimTree(param_1,param_2);
-  if (pXVar5 != (XAnimTree *)0x0) {
-    for (_Dst = (CGCharacterState *)pCVar4->noteTrackModels; _Dst != pCVar4 + 1;
+  tree = CG_ClientCharacter_GetCurrentAnimTree(localClientNum,cent);
+  if (tree != (XAnimTree *)0x0) {
+    for (_Dst = (CGCharacterState *)pCVar3->noteTrackModels; _Dst != pCVar3 + 1;
         _Dst = (CGCharacterState *)
                ((_Dst->currentState).animState.animQueue[3].startNoteName + 0x10)) {
       pXVar1 = *(XAnimParts **)((_Dst->currentState).animState.animQueue[3].startNoteName + 8);
       if (pXVar1 != (XAnimParts *)0x0) {
-        uVar3 = CG_ClientCharacter_GetAnimIndex(param_1,param_2,pXVar1->name);
-        if (uVar3 == 0) {
+        animIndex = CG_ClientCharacter_GetAnimIndex(localClientNum,cent,pXVar1->name);
+        if (animIndex == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",
                              0x319,ASSERT_TYPE_ASSERT,"(animIndex != 0)",
                              "%s\n\tClientCharacter_ValidateNoteTrackModels(): encountered XModel (%s) spawned by an animation (%s) not found in this entity\'s anim tree."
                             );
         }
-        bVar2 = XAnimHasFinished(pXVar5,0,XANIM_SUBTREE_DEFAULT,uVar3);
+        bVar2 = XAnimHasFinished(tree,0,XANIM_SUBTREE_DEFAULT,animIndex);
         if (bVar2) {
           memset(_Dst,0,0x210);
-          pCVar4->flags = pCVar4->flags | 1;
+          pCVar3->flags = pCVar3->flags | 1;
         }
       }
     }
-    *param_3 = pCVar4->flags;
+    *outDObjFlags = pCVar3->flags;
   }
   return;
 }
@@ -1280,8 +1284,8 @@ CG_ClientCharacter_ValidateNoteModels(LocalClientNum_t param_1,centity_t *param_
 
 void __cdecl
 CG_ClientCharacter_ResolveRequestedWeapons
-          (LocalClientNum_t param_1,UICharacterState *param_2,Weapon *param_3,Weapon *param_4,
-          Weapon *param_5)
+          (LocalClientNum_t localClientNum,UICharacterState *character,Weapon *outHeldWeapon,
+          Weapon *outStowWeapon,Weapon *outAccessoryWeapon)
 
 {
   char *pcVar1;
@@ -1301,62 +1305,62 @@ CG_ClientCharacter_ResolveRequestedWeapons
   Weapon *pWVar15;
   Weapon local_48;
   
-  if (param_2 == (UICharacterState *)0x0) {
+  if (character == (UICharacterState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",0x32a,
                        ASSERT_TYPE_ASSERT,"(character)","%s");
   }
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",0x32b,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  pcVar1 = (param_2->modelState).heldWeapon;
+  pcVar1 = (character->modelState).heldWeapon;
   if (*pcVar1 == '\0') {
-    param_3->weaponIdx = 0;
-    param_3->stickerIndices[0] = 0;
-    param_3->stickerIndices[1] = 0;
-    param_3->stickerIndices[2] = 0;
-    *(undefined8 *)(param_3->stickerIndices + 3) = 0;
-    param_3->weaponAttachments[2] = '\0';
-    param_3->weaponAttachments[3] = '\0';
-    param_3->weaponAttachments[4] = '\0';
-    param_3->weaponAttachments[5] = '\0';
-    param_3->weaponAttachments[6] = '\0';
-    param_3->weaponAttachments[7] = '\0';
-    param_3->weaponAttachments[8] = '\0';
-    param_3->weaponAttachments[9] = '\0';
-    *(undefined8 *)(param_3->weaponAttachments + 10) = 0;
-    param_3->attachmentVariationIndices[5] = '\0';
-    param_3->attachmentVariationIndices[6] = '\0';
-    param_3->attachmentVariationIndices[7] = '\0';
-    param_3->attachmentVariationIndices[8] = '\0';
-    param_3->attachmentVariationIndices[9] = '\0';
-    param_3->attachmentVariationIndices[10] = '\0';
-    param_3->attachmentVariationIndices[0xb] = '\0';
-    param_3->attachmentVariationIndices[0xc] = '\0';
-    param_3->attachmentVariationIndices[0xd] = '\0';
-    param_3->attachmentVariationIndices[0xe] = '\0';
-    param_3->attachmentVariationIndices[0xf] = '\0';
-    param_3->attachmentVariationIndices[0x10] = '\0';
-    param_3->attachmentVariationIndices[0x11] = '\0';
-    param_3->attachmentVariationIndices[0x12] = '\0';
-    param_3->attachmentVariationIndices[0x13] = '\0';
-    param_3->attachmentVariationIndices[0x14] = '\0';
-    param_3->attachmentVariationIndices[0x15] = '\0';
-    param_3->attachmentVariationIndices[0x16] = '\0';
-    param_3->attachmentVariationIndices[0x17] = '\0';
-    param_3->attachmentVariationIndices[0x18] = '\0';
-    param_3->attachmentVariationIndices[0x19] = '\0';
-    param_3->attachmentVariationIndices[0x1a] = '\0';
-    param_3->attachmentVariationIndices[0x1b] = '\0';
-    param_3->attachmentVariationIndices[0x1c] = '\0';
-    param_3->weaponCamo = '\0';
-    param_3->weaponLootId = '\0';
-    param_3->scopeVariation = '\0';
-    param_3->visualAttachmentHighAddr = '\0';
+    outHeldWeapon->weaponIdx = 0;
+    outHeldWeapon->stickerIndices[0] = 0;
+    outHeldWeapon->stickerIndices[1] = 0;
+    outHeldWeapon->stickerIndices[2] = 0;
+    *(undefined8 *)(outHeldWeapon->stickerIndices + 3) = 0;
+    outHeldWeapon->weaponAttachments[2] = '\0';
+    outHeldWeapon->weaponAttachments[3] = '\0';
+    outHeldWeapon->weaponAttachments[4] = '\0';
+    outHeldWeapon->weaponAttachments[5] = '\0';
+    outHeldWeapon->weaponAttachments[6] = '\0';
+    outHeldWeapon->weaponAttachments[7] = '\0';
+    outHeldWeapon->weaponAttachments[8] = '\0';
+    outHeldWeapon->weaponAttachments[9] = '\0';
+    *(undefined8 *)(outHeldWeapon->weaponAttachments + 10) = 0;
+    outHeldWeapon->attachmentVariationIndices[5] = '\0';
+    outHeldWeapon->attachmentVariationIndices[6] = '\0';
+    outHeldWeapon->attachmentVariationIndices[7] = '\0';
+    outHeldWeapon->attachmentVariationIndices[8] = '\0';
+    outHeldWeapon->attachmentVariationIndices[9] = '\0';
+    outHeldWeapon->attachmentVariationIndices[10] = '\0';
+    outHeldWeapon->attachmentVariationIndices[0xb] = '\0';
+    outHeldWeapon->attachmentVariationIndices[0xc] = '\0';
+    outHeldWeapon->attachmentVariationIndices[0xd] = '\0';
+    outHeldWeapon->attachmentVariationIndices[0xe] = '\0';
+    outHeldWeapon->attachmentVariationIndices[0xf] = '\0';
+    outHeldWeapon->attachmentVariationIndices[0x10] = '\0';
+    outHeldWeapon->attachmentVariationIndices[0x11] = '\0';
+    outHeldWeapon->attachmentVariationIndices[0x12] = '\0';
+    outHeldWeapon->attachmentVariationIndices[0x13] = '\0';
+    outHeldWeapon->attachmentVariationIndices[0x14] = '\0';
+    outHeldWeapon->attachmentVariationIndices[0x15] = '\0';
+    outHeldWeapon->attachmentVariationIndices[0x16] = '\0';
+    outHeldWeapon->attachmentVariationIndices[0x17] = '\0';
+    outHeldWeapon->attachmentVariationIndices[0x18] = '\0';
+    outHeldWeapon->attachmentVariationIndices[0x19] = '\0';
+    outHeldWeapon->attachmentVariationIndices[0x1a] = '\0';
+    outHeldWeapon->attachmentVariationIndices[0x1b] = '\0';
+    outHeldWeapon->attachmentVariationIndices[0x1c] = '\0';
+    outHeldWeapon->weaponCamo = '\0';
+    outHeldWeapon->weaponLootId = '\0';
+    outHeldWeapon->scopeVariation = '\0';
+    outHeldWeapon->visualAttachmentHighAddr = '\0';
   }
   else {
     pWVar15 = CG_Weapons_GetWeaponForName(&local_48,pcVar1);
@@ -1373,65 +1377,65 @@ CG_ClientCharacter_ResolveRequestedWeapons
     uVar12 = pWVar15->weaponLootId;
     uVar13 = pWVar15->scopeVariation;
     uVar14 = pWVar15->visualAttachmentHighAddr;
-    param_3->weaponIdx = pWVar15->weaponIdx;
-    param_3->stickerIndices[0] = uVar8;
-    param_3->stickerIndices[1] = uVar9;
-    param_3->stickerIndices[2] = uVar10;
-    *(undefined8 *)(param_3->stickerIndices + 3) = uVar5;
-    *(undefined8 *)(param_3->weaponAttachments + 2) = uVar6;
-    *(undefined8 *)(param_3->weaponAttachments + 10) = uVar7;
-    *(undefined8 *)(param_3->attachmentVariationIndices + 5) = uVar3;
-    *(undefined8 *)(param_3->attachmentVariationIndices + 0xd) = uVar4;
-    *(undefined8 *)(param_3->attachmentVariationIndices + 0x15) = uVar2;
-    param_3->weaponCamo = uVar11;
-    param_3->weaponLootId = uVar12;
-    param_3->scopeVariation = uVar13;
-    param_3->visualAttachmentHighAddr = uVar14;
+    outHeldWeapon->weaponIdx = pWVar15->weaponIdx;
+    outHeldWeapon->stickerIndices[0] = uVar8;
+    outHeldWeapon->stickerIndices[1] = uVar9;
+    outHeldWeapon->stickerIndices[2] = uVar10;
+    *(undefined8 *)(outHeldWeapon->stickerIndices + 3) = uVar5;
+    *(undefined8 *)(outHeldWeapon->weaponAttachments + 2) = uVar6;
+    *(undefined8 *)(outHeldWeapon->weaponAttachments + 10) = uVar7;
+    *(undefined8 *)(outHeldWeapon->attachmentVariationIndices + 5) = uVar3;
+    *(undefined8 *)(outHeldWeapon->attachmentVariationIndices + 0xd) = uVar4;
+    *(undefined8 *)(outHeldWeapon->attachmentVariationIndices + 0x15) = uVar2;
+    outHeldWeapon->weaponCamo = uVar11;
+    outHeldWeapon->weaponLootId = uVar12;
+    outHeldWeapon->scopeVariation = uVar13;
+    outHeldWeapon->visualAttachmentHighAddr = uVar14;
   }
-  pcVar1 = (param_2->modelState).stowedWeapon;
+  pcVar1 = (character->modelState).stowedWeapon;
   if (*pcVar1 == '\0') {
-    param_4->weaponIdx = 0;
-    param_4->stickerIndices[0] = 0;
-    param_4->stickerIndices[1] = 0;
-    param_4->stickerIndices[2] = 0;
-    *(undefined8 *)(param_4->stickerIndices + 3) = 0;
-    param_4->weaponAttachments[2] = '\0';
-    param_4->weaponAttachments[3] = '\0';
-    param_4->weaponAttachments[4] = '\0';
-    param_4->weaponAttachments[5] = '\0';
-    param_4->weaponAttachments[6] = '\0';
-    param_4->weaponAttachments[7] = '\0';
-    param_4->weaponAttachments[8] = '\0';
-    param_4->weaponAttachments[9] = '\0';
-    *(undefined8 *)(param_4->weaponAttachments + 10) = 0;
-    param_4->attachmentVariationIndices[5] = '\0';
-    param_4->attachmentVariationIndices[6] = '\0';
-    param_4->attachmentVariationIndices[7] = '\0';
-    param_4->attachmentVariationIndices[8] = '\0';
-    param_4->attachmentVariationIndices[9] = '\0';
-    param_4->attachmentVariationIndices[10] = '\0';
-    param_4->attachmentVariationIndices[0xb] = '\0';
-    param_4->attachmentVariationIndices[0xc] = '\0';
-    param_4->attachmentVariationIndices[0xd] = '\0';
-    param_4->attachmentVariationIndices[0xe] = '\0';
-    param_4->attachmentVariationIndices[0xf] = '\0';
-    param_4->attachmentVariationIndices[0x10] = '\0';
-    param_4->attachmentVariationIndices[0x11] = '\0';
-    param_4->attachmentVariationIndices[0x12] = '\0';
-    param_4->attachmentVariationIndices[0x13] = '\0';
-    param_4->attachmentVariationIndices[0x14] = '\0';
-    param_4->attachmentVariationIndices[0x15] = '\0';
-    param_4->attachmentVariationIndices[0x16] = '\0';
-    param_4->attachmentVariationIndices[0x17] = '\0';
-    param_4->attachmentVariationIndices[0x18] = '\0';
-    param_4->attachmentVariationIndices[0x19] = '\0';
-    param_4->attachmentVariationIndices[0x1a] = '\0';
-    param_4->attachmentVariationIndices[0x1b] = '\0';
-    param_4->attachmentVariationIndices[0x1c] = '\0';
-    param_4->weaponCamo = '\0';
-    param_4->weaponLootId = '\0';
-    param_4->scopeVariation = '\0';
-    param_4->visualAttachmentHighAddr = '\0';
+    outStowWeapon->weaponIdx = 0;
+    outStowWeapon->stickerIndices[0] = 0;
+    outStowWeapon->stickerIndices[1] = 0;
+    outStowWeapon->stickerIndices[2] = 0;
+    *(undefined8 *)(outStowWeapon->stickerIndices + 3) = 0;
+    outStowWeapon->weaponAttachments[2] = '\0';
+    outStowWeapon->weaponAttachments[3] = '\0';
+    outStowWeapon->weaponAttachments[4] = '\0';
+    outStowWeapon->weaponAttachments[5] = '\0';
+    outStowWeapon->weaponAttachments[6] = '\0';
+    outStowWeapon->weaponAttachments[7] = '\0';
+    outStowWeapon->weaponAttachments[8] = '\0';
+    outStowWeapon->weaponAttachments[9] = '\0';
+    *(undefined8 *)(outStowWeapon->weaponAttachments + 10) = 0;
+    outStowWeapon->attachmentVariationIndices[5] = '\0';
+    outStowWeapon->attachmentVariationIndices[6] = '\0';
+    outStowWeapon->attachmentVariationIndices[7] = '\0';
+    outStowWeapon->attachmentVariationIndices[8] = '\0';
+    outStowWeapon->attachmentVariationIndices[9] = '\0';
+    outStowWeapon->attachmentVariationIndices[10] = '\0';
+    outStowWeapon->attachmentVariationIndices[0xb] = '\0';
+    outStowWeapon->attachmentVariationIndices[0xc] = '\0';
+    outStowWeapon->attachmentVariationIndices[0xd] = '\0';
+    outStowWeapon->attachmentVariationIndices[0xe] = '\0';
+    outStowWeapon->attachmentVariationIndices[0xf] = '\0';
+    outStowWeapon->attachmentVariationIndices[0x10] = '\0';
+    outStowWeapon->attachmentVariationIndices[0x11] = '\0';
+    outStowWeapon->attachmentVariationIndices[0x12] = '\0';
+    outStowWeapon->attachmentVariationIndices[0x13] = '\0';
+    outStowWeapon->attachmentVariationIndices[0x14] = '\0';
+    outStowWeapon->attachmentVariationIndices[0x15] = '\0';
+    outStowWeapon->attachmentVariationIndices[0x16] = '\0';
+    outStowWeapon->attachmentVariationIndices[0x17] = '\0';
+    outStowWeapon->attachmentVariationIndices[0x18] = '\0';
+    outStowWeapon->attachmentVariationIndices[0x19] = '\0';
+    outStowWeapon->attachmentVariationIndices[0x1a] = '\0';
+    outStowWeapon->attachmentVariationIndices[0x1b] = '\0';
+    outStowWeapon->attachmentVariationIndices[0x1c] = '\0';
+    outStowWeapon->weaponCamo = '\0';
+    outStowWeapon->weaponLootId = '\0';
+    outStowWeapon->scopeVariation = '\0';
+    outStowWeapon->visualAttachmentHighAddr = '\0';
   }
   else {
     pWVar15 = CG_Weapons_GetWeaponForName(&local_48,pcVar1);
@@ -1448,65 +1452,65 @@ CG_ClientCharacter_ResolveRequestedWeapons
     uVar12 = pWVar15->weaponLootId;
     uVar13 = pWVar15->scopeVariation;
     uVar14 = pWVar15->visualAttachmentHighAddr;
-    param_4->weaponIdx = pWVar15->weaponIdx;
-    param_4->stickerIndices[0] = uVar8;
-    param_4->stickerIndices[1] = uVar9;
-    param_4->stickerIndices[2] = uVar10;
-    *(undefined8 *)(param_4->stickerIndices + 3) = uVar5;
-    *(undefined8 *)(param_4->weaponAttachments + 2) = uVar6;
-    *(undefined8 *)(param_4->weaponAttachments + 10) = uVar7;
-    *(undefined8 *)(param_4->attachmentVariationIndices + 5) = uVar3;
-    *(undefined8 *)(param_4->attachmentVariationIndices + 0xd) = uVar4;
-    *(undefined8 *)(param_4->attachmentVariationIndices + 0x15) = uVar2;
-    param_4->weaponCamo = uVar11;
-    param_4->weaponLootId = uVar12;
-    param_4->scopeVariation = uVar13;
-    param_4->visualAttachmentHighAddr = uVar14;
+    outStowWeapon->weaponIdx = pWVar15->weaponIdx;
+    outStowWeapon->stickerIndices[0] = uVar8;
+    outStowWeapon->stickerIndices[1] = uVar9;
+    outStowWeapon->stickerIndices[2] = uVar10;
+    *(undefined8 *)(outStowWeapon->stickerIndices + 3) = uVar5;
+    *(undefined8 *)(outStowWeapon->weaponAttachments + 2) = uVar6;
+    *(undefined8 *)(outStowWeapon->weaponAttachments + 10) = uVar7;
+    *(undefined8 *)(outStowWeapon->attachmentVariationIndices + 5) = uVar3;
+    *(undefined8 *)(outStowWeapon->attachmentVariationIndices + 0xd) = uVar4;
+    *(undefined8 *)(outStowWeapon->attachmentVariationIndices + 0x15) = uVar2;
+    outStowWeapon->weaponCamo = uVar11;
+    outStowWeapon->weaponLootId = uVar12;
+    outStowWeapon->scopeVariation = uVar13;
+    outStowWeapon->visualAttachmentHighAddr = uVar14;
   }
-  pcVar1 = (param_2->modelState).accessoryWeapon;
+  pcVar1 = (character->modelState).accessoryWeapon;
   if (*pcVar1 == '\0') {
-    param_5->weaponIdx = 0;
-    param_5->stickerIndices[0] = 0;
-    param_5->stickerIndices[1] = 0;
-    param_5->stickerIndices[2] = 0;
-    *(undefined8 *)(param_5->stickerIndices + 3) = 0;
-    param_5->weaponAttachments[2] = '\0';
-    param_5->weaponAttachments[3] = '\0';
-    param_5->weaponAttachments[4] = '\0';
-    param_5->weaponAttachments[5] = '\0';
-    param_5->weaponAttachments[6] = '\0';
-    param_5->weaponAttachments[7] = '\0';
-    param_5->weaponAttachments[8] = '\0';
-    param_5->weaponAttachments[9] = '\0';
-    *(undefined8 *)(param_5->weaponAttachments + 10) = 0;
-    param_5->attachmentVariationIndices[5] = '\0';
-    param_5->attachmentVariationIndices[6] = '\0';
-    param_5->attachmentVariationIndices[7] = '\0';
-    param_5->attachmentVariationIndices[8] = '\0';
-    param_5->attachmentVariationIndices[9] = '\0';
-    param_5->attachmentVariationIndices[10] = '\0';
-    param_5->attachmentVariationIndices[0xb] = '\0';
-    param_5->attachmentVariationIndices[0xc] = '\0';
-    param_5->attachmentVariationIndices[0xd] = '\0';
-    param_5->attachmentVariationIndices[0xe] = '\0';
-    param_5->attachmentVariationIndices[0xf] = '\0';
-    param_5->attachmentVariationIndices[0x10] = '\0';
-    param_5->attachmentVariationIndices[0x11] = '\0';
-    param_5->attachmentVariationIndices[0x12] = '\0';
-    param_5->attachmentVariationIndices[0x13] = '\0';
-    param_5->attachmentVariationIndices[0x14] = '\0';
-    param_5->attachmentVariationIndices[0x15] = '\0';
-    param_5->attachmentVariationIndices[0x16] = '\0';
-    param_5->attachmentVariationIndices[0x17] = '\0';
-    param_5->attachmentVariationIndices[0x18] = '\0';
-    param_5->attachmentVariationIndices[0x19] = '\0';
-    param_5->attachmentVariationIndices[0x1a] = '\0';
-    param_5->attachmentVariationIndices[0x1b] = '\0';
-    param_5->attachmentVariationIndices[0x1c] = '\0';
-    param_5->weaponCamo = '\0';
-    param_5->weaponLootId = '\0';
-    param_5->scopeVariation = '\0';
-    param_5->visualAttachmentHighAddr = '\0';
+    outAccessoryWeapon->weaponIdx = 0;
+    outAccessoryWeapon->stickerIndices[0] = 0;
+    outAccessoryWeapon->stickerIndices[1] = 0;
+    outAccessoryWeapon->stickerIndices[2] = 0;
+    *(undefined8 *)(outAccessoryWeapon->stickerIndices + 3) = 0;
+    outAccessoryWeapon->weaponAttachments[2] = '\0';
+    outAccessoryWeapon->weaponAttachments[3] = '\0';
+    outAccessoryWeapon->weaponAttachments[4] = '\0';
+    outAccessoryWeapon->weaponAttachments[5] = '\0';
+    outAccessoryWeapon->weaponAttachments[6] = '\0';
+    outAccessoryWeapon->weaponAttachments[7] = '\0';
+    outAccessoryWeapon->weaponAttachments[8] = '\0';
+    outAccessoryWeapon->weaponAttachments[9] = '\0';
+    *(undefined8 *)(outAccessoryWeapon->weaponAttachments + 10) = 0;
+    outAccessoryWeapon->attachmentVariationIndices[5] = '\0';
+    outAccessoryWeapon->attachmentVariationIndices[6] = '\0';
+    outAccessoryWeapon->attachmentVariationIndices[7] = '\0';
+    outAccessoryWeapon->attachmentVariationIndices[8] = '\0';
+    outAccessoryWeapon->attachmentVariationIndices[9] = '\0';
+    outAccessoryWeapon->attachmentVariationIndices[10] = '\0';
+    outAccessoryWeapon->attachmentVariationIndices[0xb] = '\0';
+    outAccessoryWeapon->attachmentVariationIndices[0xc] = '\0';
+    outAccessoryWeapon->attachmentVariationIndices[0xd] = '\0';
+    outAccessoryWeapon->attachmentVariationIndices[0xe] = '\0';
+    outAccessoryWeapon->attachmentVariationIndices[0xf] = '\0';
+    outAccessoryWeapon->attachmentVariationIndices[0x10] = '\0';
+    outAccessoryWeapon->attachmentVariationIndices[0x11] = '\0';
+    outAccessoryWeapon->attachmentVariationIndices[0x12] = '\0';
+    outAccessoryWeapon->attachmentVariationIndices[0x13] = '\0';
+    outAccessoryWeapon->attachmentVariationIndices[0x14] = '\0';
+    outAccessoryWeapon->attachmentVariationIndices[0x15] = '\0';
+    outAccessoryWeapon->attachmentVariationIndices[0x16] = '\0';
+    outAccessoryWeapon->attachmentVariationIndices[0x17] = '\0';
+    outAccessoryWeapon->attachmentVariationIndices[0x18] = '\0';
+    outAccessoryWeapon->attachmentVariationIndices[0x19] = '\0';
+    outAccessoryWeapon->attachmentVariationIndices[0x1a] = '\0';
+    outAccessoryWeapon->attachmentVariationIndices[0x1b] = '\0';
+    outAccessoryWeapon->attachmentVariationIndices[0x1c] = '\0';
+    outAccessoryWeapon->weaponCamo = '\0';
+    outAccessoryWeapon->weaponLootId = '\0';
+    outAccessoryWeapon->scopeVariation = '\0';
+    outAccessoryWeapon->visualAttachmentHighAddr = '\0';
   }
   else {
     pWVar15 = CG_Weapons_GetWeaponForName(&local_48,pcVar1);
@@ -1523,20 +1527,20 @@ CG_ClientCharacter_ResolveRequestedWeapons
     uVar12 = pWVar15->weaponLootId;
     uVar13 = pWVar15->scopeVariation;
     uVar14 = pWVar15->visualAttachmentHighAddr;
-    param_5->weaponIdx = pWVar15->weaponIdx;
-    param_5->stickerIndices[0] = uVar8;
-    param_5->stickerIndices[1] = uVar9;
-    param_5->stickerIndices[2] = uVar10;
-    *(undefined8 *)(param_5->stickerIndices + 3) = uVar5;
-    *(undefined8 *)(param_5->weaponAttachments + 2) = uVar6;
-    *(undefined8 *)(param_5->weaponAttachments + 10) = uVar7;
-    *(undefined8 *)(param_5->attachmentVariationIndices + 5) = uVar3;
-    *(undefined8 *)(param_5->attachmentVariationIndices + 0xd) = uVar4;
-    *(undefined8 *)(param_5->attachmentVariationIndices + 0x15) = uVar2;
-    param_5->weaponCamo = uVar11;
-    param_5->weaponLootId = uVar12;
-    param_5->scopeVariation = uVar13;
-    param_5->visualAttachmentHighAddr = uVar14;
+    outAccessoryWeapon->weaponIdx = pWVar15->weaponIdx;
+    outAccessoryWeapon->stickerIndices[0] = uVar8;
+    outAccessoryWeapon->stickerIndices[1] = uVar9;
+    outAccessoryWeapon->stickerIndices[2] = uVar10;
+    *(undefined8 *)(outAccessoryWeapon->stickerIndices + 3) = uVar5;
+    *(undefined8 *)(outAccessoryWeapon->weaponAttachments + 2) = uVar6;
+    *(undefined8 *)(outAccessoryWeapon->weaponAttachments + 10) = uVar7;
+    *(undefined8 *)(outAccessoryWeapon->attachmentVariationIndices + 5) = uVar3;
+    *(undefined8 *)(outAccessoryWeapon->attachmentVariationIndices + 0xd) = uVar4;
+    *(undefined8 *)(outAccessoryWeapon->attachmentVariationIndices + 0x15) = uVar2;
+    outAccessoryWeapon->weaponCamo = uVar11;
+    outAccessoryWeapon->weaponLootId = uVar12;
+    outAccessoryWeapon->scopeVariation = uVar13;
+    outAccessoryWeapon->visualAttachmentHighAddr = uVar14;
   }
   return;
 }
@@ -1564,8 +1568,8 @@ CG_ClientCharacter_ResolveRequestedWeapons
 
 void __cdecl
 CG_ClientCharacter_ProcessDObj
-          (LocalClientNum_t param_1,centity_t *param_2,UICharacterState *param_3,Weapon *param_4,
-          Weapon *param_5,Weapon *param_6)
+          (LocalClientNum_t localClientNum,centity_t *cent,UICharacterState *requestedState,
+          Weapon *r_heldWeapon,Weapon *r_stowWeapon,Weapon *r_weaponAccessory)
 
 {
   bool bVar1;
@@ -1575,22 +1579,22 @@ CG_ClientCharacter_ProcessDObj
   uchar local_res8 [8];
   CharacterDObjLoadedFlags local_res10 [8];
   
-  if (param_2 == (centity_t *)0x0) {
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",0x343,
                        ASSERT_TYPE_ASSERT,"(cent)","%s");
   }
-  if ((param_2->flags & 1) == 0) {
+  if ((cent->flags & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",0x344,
                        ASSERT_TYPE_ASSERT,"(CENextValid( cent ))","%s");
   }
-  if (param_3 == (UICharacterState *)0x0) {
+  if (requestedState == (UICharacterState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",0x345,
                        ASSERT_TYPE_ASSERT,"(requestedState)","%s");
   }
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",0x346,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
@@ -1598,40 +1602,42 @@ CG_ClientCharacter_ProcessDObj
                       );
   }
   CG_ClientCharacter_UpdateCharacterLoadedFlags
-            (param_1,param_3,param_4,param_5,param_6,local_res10,false);
-  CG_ClientCharacter_ValidateNoteModels(param_1,param_2,local_res8);
-  bVar1 = CG_ClientCharacter_IsDObjDirty(param_1,param_2,local_res10[0],local_res8[0]);
+            (localClientNum,requestedState,r_heldWeapon,r_stowWeapon,r_weaponAccessory,local_res10,
+             false);
+  CG_ClientCharacter_ValidateNoteModels(localClientNum,cent,local_res8);
+  bVar1 = CG_ClientCharacter_IsDObjDirty(localClientNum,cent,local_res10[0],local_res8[0]);
   if (bVar1) {
-    pDVar2 = Com_GetClientDObj((int)(param_2->nextState).number,param_1);
+    pDVar2 = Com_GetClientDObj((int)(cent->nextState).number,localClientNum);
     if (pDVar2 != (DObj *)0x0) {
-      Com_SafeClientDObjFree((int)(param_2->nextState).number,param_1);
-      CG_Entity_DestroyCloth(param_1,(int)(param_2->nextState).number);
+      Com_SafeClientDObjFree((int)(cent->nextState).number,localClientNum);
+      CG_Entity_DestroyCloth(localClientNum,(int)(cent->nextState).number);
     }
     if ((local_res10[0] & CHARACTER_DOBJ_LOADED_BODY_PARTS) == CHARACTER_DOBJ_LOADED_NONE) {
       if ((local_res10[0] != CHARACTER_DOBJ_LOADED_NONE) &&
-         ((param_3->modelState).bodyPartModelCount != 0)) {
+         ((requestedState->modelState).bodyPartModelCount != 0)) {
         Com_PrintWarning(0xd,
                          "CG_ClientCharacter_ProcessDObj: Tried to add weapon models when body \'%s\' xmodel is not loaded yet.\n"
                         );
       }
     }
     else {
-      CG_ClientCharacter_BuildDObj(param_1,param_2,param_4,param_5,param_6,local_res10[0]);
+      CG_ClientCharacter_BuildDObj
+                (localClientNum,cent,r_heldWeapon,r_stowWeapon,r_weaponAccessory,local_res10[0]);
     }
   }
-  if ((param_2->flags & 1) == 0) {
+  if ((cent->flags & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",0xcd,
                        ASSERT_TYPE_ASSERT,"(CENextValid( cent ))","%s");
   }
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",0xce,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  pCVar3 = CG_ClientCharacter_GetCharacterState(param_1,param_2);
+  pCVar3 = CG_ClientCharacter_GetCharacterState(localClientNum,cent);
   if (pCVar3 == (CGCharacterState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",0xd1,
@@ -1639,20 +1645,20 @@ CG_ClientCharacter_ProcessDObj
                        "( characterState ) = %p");
   }
   pCVar3->loadState = local_res10[0];
-  bVar1 = CG_Ents_TouchModelFrontEndScene(param_1,param_2);
-  if ((param_2->flags & 1) == 0) {
+  bVar1 = CG_Ents_TouchModelFrontEndScene(localClientNum,cent);
+  if ((cent->flags & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",0xda,
                        ASSERT_TYPE_ASSERT,"(CENextValid( cent ))","%s");
   }
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",0xdb,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  pCVar3 = CG_ClientCharacter_GetCharacterState(param_1,param_2);
+  pCVar3 = CG_ClientCharacter_GetCharacterState(localClientNum,cent);
   if (pCVar3 == (CGCharacterState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",0xde,
@@ -1660,8 +1666,8 @@ CG_ClientCharacter_ProcessDObj
                        "( characterState ) = %p");
   }
   pCVar3->streamState = bVar1;
-  pUVar4 = CG_ClientCharacter_GetCurrentState(param_1,param_2);
-  memcpy(&pUVar4->modelState,&param_3->modelState,0xe08);
+  pUVar4 = CG_ClientCharacter_GetCurrentState(localClientNum,cent);
+  memcpy(&pUVar4->modelState,&requestedState->modelState,0xe08);
   return;
 }
 
@@ -1678,7 +1684,7 @@ CG_ClientCharacter_ProcessDObj
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_ClientCharacter_ProcessPose(LocalClientNum_t param_1,centity_t *param_2)
+void __cdecl CG_ClientCharacter_ProcessPose(LocalClientNum_t localClientNum,centity_t *cent)
 
 {
   float fVar1;
@@ -1703,20 +1709,20 @@ void __cdecl CG_ClientCharacter_ProcessPose(LocalClientNum_t param_1,centity_t *
   local_104[1] = -NAN;
   local_104[2] = -NAN;
   local_70 = __security_cookie ^ (ulonglong)auStackY_158;
-  if (param_2 == (centity_t *)0x0) {
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",0x37b,
                        ASSERT_TYPE_ASSERT,"(cent)","%s");
   }
-  if ((param_2->flags & 1) == 0) {
+  if ((cent->flags & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",0x37c,
                        ASSERT_TYPE_ASSERT,"(CENextValid( cent ))","%s");
   }
-  pUVar6 = CL_UICharacter_GetState(param_1,(param_2->nextState).clientNum);
-  pUVar7 = CG_ClientCharacter_GetCurrentState(param_1,param_2);
+  pUVar6 = CL_UICharacter_GetState(localClientNum,(cent->nextState).clientNum);
+  pUVar7 = CG_ClientCharacter_GetCurrentState(localClientNum,cent);
   FastSinCos((pUVar6->poseState).rotation.v[1] * -0.017453292,&local_108,local_104);
-  CG_GetPoseOrigin(&param_2->pose,&local_118);
+  CG_GetPoseOrigin(&cent->pose,&local_118);
   pdVar5 = DVARBOOL_rc_draw_axis;
   if (DVARBOOL_rc_draw_axis == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1756,11 +1762,11 @@ void __cdecl CG_ClientCharacter_ProcessPose(LocalClientNum_t param_1,centity_t *
     local_118.v[1] = (fVar2 * local_104[0] - fVar1 * local_108) + (local_118.v[1] - fVar2);
   }
   local_118.v[2] = local_118.v[2] + fVar3;
-  CG_SetPoseOrigin(&param_2->pose,&local_118);
-  AnglesToAxis(&(param_2->pose).angles,&local_c0);
+  CG_SetPoseOrigin(&cent->pose,&local_118);
+  AnglesToAxis(&(cent->pose).angles,&local_c0);
   AnglesToAxis(&(pUVar6->poseState).rotation,&local_e8);
   MatrixMultiply(&local_c0,&local_e8,&local_98);
-  AxisToAngles(&local_98,&(param_2->pose).angles);
+  AxisToAngles(&local_98,&(cent->pose).angles);
   uVar4 = *(undefined8 *)((longlong)&(pUVar6->poseState).offset + 8);
   *(undefined8 *)&(pUVar7->poseState).offset = *(undefined8 *)&(pUVar6->poseState).offset;
   *(undefined8 *)((longlong)&(pUVar7->poseState).offset + 8) = uVar4;
@@ -1795,70 +1801,70 @@ void __cdecl CG_ClientCharacter_ProcessPose(LocalClientNum_t param_1,centity_t *
 
 void __cdecl
 CG_ClientCharacter_SetAnimationTime
-          (LocalClientNum_t param_1,uint param_2,DObj *param_3,XAnimTree *param_4,uint param_5,
-          float param_6)
+          (LocalClientNum_t localClientNum,uint entityIndex,DObj *dobj,XAnimTree *animTree,
+          uint animIndex,float time)
 
 {
-  XAnim_s *pXVar1;
-  XAnimParts *pXVar2;
-  ulonglong uVar3;
+  XAnim_s *anims;
+  XAnimParts *pXVar1;
+  ulonglong uVar2;
+  float fVar3;
   float fVar4;
-  float fVar5;
   XAnimNotify local_88 [4];
   
-  if (param_3 == (DObj *)0x0) {
+  if (dobj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",0x3b1,
                        ASSERT_TYPE_ASSERT,"(dobj)","%s");
   }
-  if (param_4 == (XAnimTree *)0x0) {
+  if (animTree == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",0x3b2,
                        ASSERT_TYPE_ASSERT,"(animTree)","%s");
   }
-  if (param_5 == 0) {
+  if (animIndex == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",0x3b3,
                        ASSERT_TYPE_ASSERT,"(animIndex != 0)","%s");
   }
-  fVar5 = 0.0;
-  if ((0.0 <= param_6) && (param_6 <= 1.0)) {
-    fVar4 = XAnimGetTime(param_4,0,XANIM_SUBTREE_DEFAULT,param_5);
-    if ((fVar4 < fVar5) || (1.0 < fVar4)) {
+  fVar4 = 0.0;
+  if ((0.0 <= time) && (time <= 1.0)) {
+    fVar3 = XAnimGetTime(animTree,0,XANIM_SUBTREE_DEFAULT,animIndex);
+    if ((fVar3 < fVar4) || (1.0 < fVar3)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",
                          0x3b7,ASSERT_TYPE_ASSERT,
                          "( 0.0f ) <= ( currentTime ) && ( currentTime ) <= ( 1.0f )",
                          "currentTime not in [0.0f, 1.0f]\n\t%g not in [%g, %g]");
     }
-    XAnimSetTime(param_4,0,XANIM_SUBTREE_DEFAULT,param_5,param_6);
-    if (fVar4 < param_6) {
-      pXVar1 = XAnimGetAnims(param_4);
-      if (pXVar1 == (XAnim_s *)0x0) {
+    XAnimSetTime(animTree,0,XANIM_SUBTREE_DEFAULT,animIndex,time);
+    if (fVar3 < time) {
+      anims = XAnimGetAnims(animTree);
+      if (anims == (XAnim_s *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",
                            0x3c3,ASSERT_TYPE_ASSERT,"(anims)","%s");
       }
-      pXVar2 = XAnimGetParts(pXVar1,param_5);
-      if (pXVar2 == (XAnimParts *)0x0) {
+      pXVar1 = XAnimGetParts(anims,animIndex);
+      if (pXVar1 == (XAnimParts *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",
                            0x3c5,ASSERT_TYPE_ASSERT,"(animParts)","%s");
       }
-      uVar3 = 0;
-      if (pXVar2->notifyCount != '\0') {
+      uVar2 = 0;
+      if (pXVar1->notifyCount != '\0') {
         do {
-          fVar5 = pXVar2->notify[uVar3].time;
-          if ((fVar4 <= fVar5) && (fVar5 <= param_6)) {
-            local_88[0].noteName = pXVar2->notify[uVar3].name;
+          fVar4 = pXVar1->notify[uVar2].time;
+          if ((fVar3 <= fVar4) && (fVar4 <= time)) {
+            local_88[0].noteName = pXVar1->notify[uVar2].name;
             local_88[0].notifyName = 0;
             local_88[0].notifyType = 5;
-            local_88[0].timeFrac = param_6;
-            local_88[0].animParts = pXVar2;
-            CG_ClientCharacter_ProcessNoteTrack(param_1,param_2,local_88);
+            local_88[0].timeFrac = time;
+            local_88[0].animParts = pXVar1;
+            CG_ClientCharacter_ProcessNoteTrack(localClientNum,entityIndex,local_88);
           }
-          uVar3 = uVar3 + 1;
-        } while (uVar3 < pXVar2->notifyCount);
+          uVar2 = uVar2 + 1;
+        } while (uVar2 < pXVar1->notifyCount);
       }
     }
     return;
@@ -1896,21 +1902,22 @@ CG_ClientCharacter_SetAnimationTime
 
 void __cdecl
 CG_ClientCharacter_PlayAnimation
-          (LocalClientNum_t param_1,centity_t *param_2,char *param_3,float param_4,float param_5)
+          (LocalClientNum_t localClientNum,centity_t *cent,char *animName,float blendTime,
+          float startTime)
 
 {
   bool bVar1;
+  uint animIndex;
   uint uVar2;
-  uint uVar3;
-  DObj *pDVar4;
-  CGCharacterState *pCVar5;
-  XAnimTree *pXVar6;
-  uint *puVar7;
-  longlong lVar8;
-  char **ppcVar9;
-  float fVar10;
-  float fVar11;
-  float fVar12;
+  DObj *obj;
+  CGCharacterState *pCVar3;
+  XAnimTree *tree;
+  uint *puVar4;
+  longlong lVar5;
+  char **ppcVar6;
+  float rate;
+  float goalWeight;
+  float goalTime;
   undefined1 auStackY_158 [32];
   char *local_e0 [4];
   char *local_c0;
@@ -1919,13 +1926,13 @@ CG_ClientCharacter_PlayAnimation
   ulonglong local_98;
   
   local_98 = __security_cookie ^ (ulonglong)auStackY_158;
-  if (param_2 == (centity_t *)0x0) {
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",0x3df,
                        ASSERT_TYPE_ASSERT,"(cent)","%s");
   }
-  if (param_3 != (char *)0x0) {
-    if ((param_2->flags & 1) == 0) {
+  if (animName != (char *)0x0) {
+    if ((cent->flags & 1) == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",
                          0x3e1,ASSERT_TYPE_ASSERT,"(CENextValid( cent ))","%s");
@@ -1936,65 +1943,65 @@ CG_ClientCharacter_PlayAnimation
     local_e0[3] = "ik_fingers_r";
     local_c0 = "add_weapon_placement";
     local_b8 = "clothnode";
-    pDVar4 = Com_GetClientDObj((int)(param_2->nextState).number,param_1);
-    if (pDVar4 != (DObj *)0x0) {
-      pCVar5 = CG_ClientCharacter_GetCharacterState(param_1,param_2);
-      uVar2 = CG_ClientCharacter_GetAnimIndex(param_1,param_2,param_3);
-      pXVar6 = CG_ClientCharacter_GetCurrentAnimTree(param_1,param_2);
-      if (pXVar6 == (XAnimTree *)0x0) {
+    obj = Com_GetClientDObj((int)(cent->nextState).number,localClientNum);
+    if (obj != (DObj *)0x0) {
+      pCVar3 = CG_ClientCharacter_GetCharacterState(localClientNum,cent);
+      animIndex = CG_ClientCharacter_GetAnimIndex(localClientNum,cent,animName);
+      tree = CG_ClientCharacter_GetCurrentAnimTree(localClientNum,cent);
+      if (tree == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",
                            0x3f4,ASSERT_TYPE_ASSERT,"(animTree)","%s");
       }
-      puVar7 = local_b0;
-      ppcVar9 = local_e0;
-      lVar8 = 6;
+      puVar4 = local_b0;
+      ppcVar6 = local_e0;
+      lVar5 = 6;
       do {
-        uVar3 = CG_ClientCharacter_GetAnimIndex(param_1,param_2,*ppcVar9);
-        if (uVar3 == 0) {
+        uVar2 = CG_ClientCharacter_GetAnimIndex(localClientNum,cent,*ppcVar6);
+        if (uVar2 == 0) {
           Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x1442782c8);
         }
-        *puVar7 = uVar3;
-        ppcVar9 = ppcVar9 + 1;
-        puVar7 = puVar7 + 1;
-        lVar8 = lVar8 + -1;
-      } while (lVar8 != 0);
-      fVar10 = 1.0;
-      lVar8 = 6;
-      fVar11 = 0.0;
-      fVar12 = 0.0;
-      if (pCVar5->animIndex != 0) {
-        bVar1 = XAnimIsLooped(pXVar6->anims,pCVar5->animIndex);
+        *puVar4 = uVar2;
+        ppcVar6 = ppcVar6 + 1;
+        puVar4 = puVar4 + 1;
+        lVar5 = lVar5 + -1;
+      } while (lVar5 != 0);
+      rate = 1.0;
+      lVar5 = 6;
+      goalWeight = 0.0;
+      goalTime = 0.0;
+      if (pCVar3->animIndex != 0) {
+        bVar1 = XAnimIsLooped(tree->anims,pCVar3->animIndex);
         if ((bVar1) ||
-           (bVar1 = XAnimHasFinished(pXVar6,0,XANIM_SUBTREE_DEFAULT,pCVar5->animIndex), !bVar1)) {
-          fVar12 = param_4;
+           (bVar1 = XAnimHasFinished(tree,0,XANIM_SUBTREE_DEFAULT,pCVar3->animIndex), !bVar1)) {
+          goalTime = blendTime;
         }
         XAnimSetCompleteGoalWeight
-                  (pDVar4,0,XANIM_SUBTREE_DEFAULT,pCVar5->animIndex,fVar11,fVar12,fVar10,0,0,0,
+                  (obj,0,XANIM_SUBTREE_DEFAULT,pCVar3->animIndex,goalWeight,goalTime,rate,0,0,0,
                    DEFAULT,(XModelNameMap *)0x0);
       }
-      if (uVar2 != 0) {
+      if (animIndex != 0) {
         XAnimSetCompleteGoalWeight
-                  (pDVar4,0,XANIM_SUBTREE_DEFAULT,uVar2,fVar10,fVar12,fVar10,0,5,0,DEFAULT,
+                  (obj,0,XANIM_SUBTREE_DEFAULT,animIndex,rate,goalTime,rate,0,5,0,DEFAULT,
                    (XModelNameMap *)0x0);
-        if (param_5 <= fVar11) {
-          pCVar5->animIndex = uVar2;
+        if (startTime <= goalWeight) {
+          pCVar3->animIndex = animIndex;
         }
         else {
           CG_ClientCharacter_SetAnimationTime
-                    (param_1,(int)(param_2->nextState).number,pDVar4,pXVar6,uVar2,param_5);
-          pCVar5->animIndex = uVar2;
+                    (localClientNum,(int)(cent->nextState).number,obj,tree,animIndex,startTime);
+          pCVar3->animIndex = animIndex;
         }
       }
-      puVar7 = local_b0;
+      puVar4 = local_b0;
       do {
         XAnimSetCompleteGoalWeight
-                  (pDVar4,0,XANIM_SUBTREE_DEFAULT,*puVar7,fVar10,fVar11,fVar10,0,0,0,DEFAULT,
+                  (obj,0,XANIM_SUBTREE_DEFAULT,*puVar4,rate,goalWeight,rate,0,0,0,DEFAULT,
                    (XModelNameMap *)0x0);
-        puVar7 = puVar7 + 1;
-        lVar8 = lVar8 + -1;
-      } while (lVar8 != 0);
-      XAnimSetByteGameParameterByName(pDVar4,scr_const.xanimClothLCN,(uchar)param_1);
+        puVar4 = puVar4 + 1;
+        lVar5 = lVar5 + -1;
+      } while (lVar5 != 0);
+      XAnimSetByteGameParameterByName(obj,scr_const.xanimClothLCN,(uchar)localClientNum);
     }
     return;
   }
@@ -2025,7 +2032,7 @@ CG_ClientCharacter_PlayAnimation
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl CG_ClientCharacter_ProcessAnimation(LocalClientNum_t param_1,centity_t *param_2)
+void __cdecl CG_ClientCharacter_ProcessAnimation(LocalClientNum_t localClientNum,centity_t *cent)
 
 {
   UICharacterAnimItem *pUVar1;
@@ -2040,34 +2047,34 @@ void __cdecl CG_ClientCharacter_ProcessAnimation(LocalClientNum_t param_1,centit
   float fVar10;
   bool bVar11;
   uint uVar12;
-  XAnimTree *pXVar13;
-  DObj *pDVar14;
-  CGCharacterState *pCVar15;
-  UICharacterState *pUVar16;
+  XAnimTree *tree;
+  DObj *pDVar13;
+  CGCharacterState *pCVar14;
+  UICharacterState *pUVar15;
+  uint uVar16;
   uint uVar17;
-  uint uVar18;
   
-  if (param_2 == (centity_t *)0x0) {
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",0x42e,
                        ASSERT_TYPE_ASSERT,"(cent)","%s");
   }
-  if ((param_2->flags & 1) == 0) {
+  if ((cent->flags & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",0x42f,
                        ASSERT_TYPE_ASSERT,"(CENextValid( cent ))","%s");
   }
-  pXVar13 = CG_ClientCharacter_GetCurrentAnimTree(param_1,param_2);
-  if (pXVar13 == (XAnimTree *)0x0) {
+  tree = CG_ClientCharacter_GetCurrentAnimTree(localClientNum,cent);
+  if (tree == (XAnimTree *)0x0) {
     return;
   }
-  pDVar14 = Com_GetClientDObj((int)(param_2->nextState).number,param_1);
-  if (pDVar14 == (DObj *)0x0) {
+  pDVar13 = Com_GetClientDObj((int)(cent->nextState).number,localClientNum);
+  if (pDVar13 == (DObj *)0x0) {
     return;
   }
-  pCVar15 = CG_ClientCharacter_GetCharacterState(param_1,param_2);
-  pUVar16 = CL_UICharacter_GetState(param_1,(param_2->nextState).clientNum);
-  if ((pUVar16->animState).animQueueEnd < (pCVar15->currentState).animState.animQueueEnd) {
+  pCVar14 = CG_ClientCharacter_GetCharacterState(localClientNum,cent);
+  pUVar15 = CL_UICharacter_GetState(localClientNum,(cent->nextState).clientNum);
+  if ((pUVar15->animState).animQueueEnd < (pCVar14->currentState).animState.animQueueEnd) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",0x441,
                        ASSERT_TYPE_ASSERT,
@@ -2076,59 +2083,59 @@ void __cdecl CG_ClientCharacter_ProcessAnimation(LocalClientNum_t param_1,centit
                        "currentState->animState.animQueueEnd not in [0, requestedState->animState.animQueueEnd]\n\t%u not in [0, %u]"
                       );
   }
-  uVar12 = (pCVar15->currentState).animState.animQueueEnd;
-  uVar17 = (pUVar16->animState).animQueueEnd;
-  if (uVar12 < uVar17) {
+  uVar12 = (pCVar14->currentState).animState.animQueueEnd;
+  uVar16 = (pUVar15->animState).animQueueEnd;
+  if (uVar12 < uVar16) {
     do {
-      uVar18 = uVar12 + 1;
+      uVar17 = uVar12 + 1;
       uVar12 = uVar12 & 7;
-      pUVar1 = (pUVar16->animState).animQueue + uVar12;
+      pUVar1 = (pUVar15->animState).animQueue + uVar12;
       uVar3 = *(undefined8 *)(pUVar1->animName + 8);
       uVar4 = *(undefined8 *)(pUVar1->animName + 0x10);
       uVar5 = *(undefined8 *)(pUVar1->animName + 0x18);
-      pUVar2 = (pCVar15->currentState).animState.animQueue + uVar12;
+      pUVar2 = (pCVar14->currentState).animState.animQueue + uVar12;
       *(undefined8 *)pUVar2->animName = *(undefined8 *)pUVar1->animName;
       *(undefined8 *)(pUVar2->animName + 8) = uVar3;
       *(undefined8 *)(pUVar2->animName + 0x10) = uVar4;
       *(undefined8 *)(pUVar2->animName + 0x18) = uVar5;
-      pcVar8 = (pUVar16->animState).animQueue[uVar12].animName;
+      pcVar8 = (pUVar15->animState).animQueue[uVar12].animName;
       uVar3 = *(undefined8 *)(pcVar8 + 0x28);
       uVar4 = *(undefined8 *)(pcVar8 + 0x30);
       uVar5 = *(undefined8 *)(pcVar8 + 0x38);
-      pcVar9 = (pCVar15->currentState).animState.animQueue[uVar12].animName;
+      pcVar9 = (pCVar14->currentState).animState.animQueue[uVar12].animName;
       *(undefined8 *)(pcVar9 + 0x20) = *(undefined8 *)(pcVar8 + 0x20);
       *(undefined8 *)(pcVar9 + 0x28) = uVar3;
       *(undefined8 *)(pcVar9 + 0x30) = uVar4;
       *(undefined8 *)(pcVar9 + 0x38) = uVar5;
-      pcVar8 = (pUVar16->animState).animQueue[uVar12].startNoteName;
+      pcVar8 = (pUVar15->animState).animQueue[uVar12].startNoteName;
       uVar3 = *(undefined8 *)(pcVar8 + 8);
       uVar4 = *(undefined8 *)(pcVar8 + 0x10);
       uVar5 = *(undefined8 *)(pcVar8 + 0x18);
-      pcVar9 = (pCVar15->currentState).animState.animQueue[uVar12].startNoteName;
+      pcVar9 = (pCVar14->currentState).animState.animQueue[uVar12].startNoteName;
       *(undefined8 *)pcVar9 = *(undefined8 *)pcVar8;
       *(undefined8 *)(pcVar9 + 8) = uVar3;
       *(undefined8 *)(pcVar9 + 0x10) = uVar4;
       *(undefined8 *)(pcVar9 + 0x18) = uVar5;
-      pcVar8 = (pUVar16->animState).animQueue[uVar12].startNoteName;
+      pcVar8 = (pUVar15->animState).animQueue[uVar12].startNoteName;
       uVar3 = *(undefined8 *)(pcVar8 + 0x28);
       uVar4 = *(undefined8 *)(pcVar8 + 0x30);
       uVar5 = *(undefined8 *)(pcVar8 + 0x38);
-      pcVar9 = (pCVar15->currentState).animState.animQueue[uVar12].startNoteName;
+      pcVar9 = (pCVar14->currentState).animState.animQueue[uVar12].startNoteName;
       *(undefined8 *)(pcVar9 + 0x20) = *(undefined8 *)(pcVar8 + 0x20);
       *(undefined8 *)(pcVar9 + 0x28) = uVar3;
       *(undefined8 *)(pcVar9 + 0x30) = uVar4;
       *(undefined8 *)(pcVar9 + 0x38) = uVar5;
-      pUVar1 = (pUVar16->animState).animQueue + uVar12;
+      pUVar1 = (pUVar15->animState).animQueue + uVar12;
       fVar10 = pUVar1->startTime;
-      pUVar2 = (pCVar15->currentState).animState.animQueue + uVar12;
+      pUVar2 = (pCVar14->currentState).animState.animQueue + uVar12;
       pUVar2->blendTime = pUVar1->blendTime;
       pUVar2->startTime = fVar10;
-      uVar17 = (pUVar16->animState).animQueueEnd;
-      uVar12 = uVar18;
-    } while (uVar18 < uVar17);
+      uVar16 = (pUVar15->animState).animQueueEnd;
+      uVar12 = uVar17;
+    } while (uVar17 < uVar16);
   }
-  if ((pCVar15->animIndex == 0) ||
-     ((pCVar15->currentState).animState.animQueueStart != (pUVar16->animState).animQueueStart)) {
+  if ((pCVar14->animIndex == 0) ||
+     ((pCVar14->currentState).animState.animQueueStart != (pUVar15->animState).animQueueStart)) {
     bVar6 = true;
 LAB_141bf384b:
     bVar7 = false;
@@ -2139,12 +2146,12 @@ LAB_141bf387d:
   }
   else {
     bVar6 = false;
-    if (uVar17 - pCVar15->currentQueueIndex < 9) goto LAB_141bf384b;
+    if (uVar16 - pCVar14->currentQueueIndex < 9) goto LAB_141bf384b;
     bVar7 = true;
 LAB_141bf3853:
-    bVar11 = XAnimIsLooped(pXVar13->anims,pCVar15->animIndex);
+    bVar11 = XAnimIsLooped(tree->anims,pCVar14->animIndex);
     if ((bVar11) ||
-       (bVar11 = XAnimHasFinished(pXVar13,0,XANIM_SUBTREE_DEFAULT,pCVar15->animIndex), !bVar11))
+       (bVar11 = XAnimHasFinished(tree,0,XANIM_SUBTREE_DEFAULT,pCVar14->animIndex), !bVar11))
     goto LAB_141bf387d;
     bVar11 = true;
 LAB_141bf3885:
@@ -2155,45 +2162,45 @@ LAB_141bf3885:
   }
   bVar7 = true;
 LAB_141bf3895:
-  uVar12 = (pUVar16->animState).animQueueEnd;
-  (pCVar15->currentState).animState.animQueueEnd = uVar12;
-  uVar17 = (pUVar16->animState).animQueueStart;
-  (pCVar15->currentState).animState.animQueueStart = uVar17;
+  uVar12 = (pUVar15->animState).animQueueEnd;
+  (pCVar14->currentState).animState.animQueueEnd = uVar12;
+  uVar16 = (pUVar15->animState).animQueueStart;
+  (pCVar14->currentState).animState.animQueueStart = uVar16;
   if ((bVar7) && (uVar12 != 0)) {
     if (bVar6) {
-      pCVar15->currentQueueIndex = uVar17;
+      pCVar14->currentQueueIndex = uVar16;
     }
     else {
-      uVar17 = pCVar15->currentQueueIndex;
+      uVar16 = pCVar14->currentQueueIndex;
     }
-    if (uVar12 - uVar17 < 9) {
+    if (uVar12 - uVar16 < 9) {
       if (bVar11) {
-        if (uVar17 == uVar12 - 1) {
+        if (uVar16 == uVar12 - 1) {
           Com_PrintError(0x10,
                          "UI Character animation has finished but there are no additional animations to play. This will cause the non-looping animation to play again.\n"
                         );
-          uVar17 = pCVar15->currentQueueIndex;
+          uVar16 = pCVar14->currentQueueIndex;
         }
         else {
-          uVar17 = uVar17 + 1;
-          pCVar15->currentQueueIndex = uVar17;
+          uVar16 = uVar16 + 1;
+          pCVar14->currentQueueIndex = uVar16;
         }
       }
     }
     else {
       Com_PrintError(0x10,"UI Character animation queue overflow\n");
-      if (pCVar15->currentQueueIndex < (pCVar15->currentState).animState.animQueueStart) {
+      if (pCVar14->currentQueueIndex < (pCVar14->currentState).animState.animQueueStart) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",
                            0x462,ASSERT_TYPE_ASSERT,
                            "(characterState->currentQueueIndex >= currentState->animState.animQueueStart)"
                            ,"%s");
       }
-      uVar17 = (pCVar15->currentState).animState.animQueueEnd - 8;
-      pCVar15->currentQueueIndex = uVar17;
+      uVar16 = (pCVar14->currentState).animState.animQueueEnd - 8;
+      pCVar14->currentQueueIndex = uVar16;
     }
-    if ((uVar17 < (pCVar15->currentState).animState.animQueueStart) ||
-       ((pCVar15->currentState).animState.animQueueEnd - 1 < uVar17)) {
+    if ((uVar16 < (pCVar14->currentState).animState.animQueueStart) ||
+       ((pCVar14->currentState).animState.animQueueEnd - 1 < uVar16)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",
                          0x473,ASSERT_TYPE_ASSERT,
@@ -2202,11 +2209,11 @@ LAB_141bf3895:
                          "characterState->currentQueueIndex not in [currentState->animState.animQueueStart, currentState->animState.animQueueEnd - 1]\n\t%i not in [%i, %i]"
                         );
     }
-    pUVar1 = (pCVar15->currentState).animState.animQueue + (pCVar15->currentQueueIndex & 7);
+    pUVar1 = (pCVar14->currentState).animState.animQueue + (pCVar14->currentQueueIndex & 7);
     CG_ClientCharacter_PlayAnimation
-              (param_1,param_2,pUVar1->animName,pUVar1->blendTime,pUVar1->startTime);
+              (localClientNum,cent,pUVar1->animName,pUVar1->blendTime,pUVar1->startTime);
     CL_UICharacter_SetCurrentQueueIndex
-              (param_1,(param_2->nextState).clientNum,pCVar15->currentQueueIndex);
+              (localClientNum,(cent->nextState).clientNum,pCVar14->currentQueueIndex);
   }
   return;
 }
@@ -2236,7 +2243,7 @@ LAB_141bf3895:
 
 void __cdecl
 CG_ClientCharacter_ProcessFingerPoseAnimation
-          (LocalClientNum_t param_1,centity_t *param_2,Weapon *param_3,bool param_4)
+          (LocalClientNum_t localClientNum,centity_t *cent,Weapon *r_heldWeapon,bool isDualWield)
 
 {
   uint *puVar1;
@@ -2244,12 +2251,12 @@ CG_ClientCharacter_ProcessFingerPoseAnimation
   bool bVar3;
   uint uVar4;
   CGCharacterState *pCVar5;
-  DObj *pDVar6;
-  XAnimInfo *pXVar7;
-  uint *puVar8;
-  longlong lVar9;
-  float fVar10;
-  float fVar11;
+  DObj *obj;
+  XAnimInfo *info;
+  uint *puVar6;
+  longlong lVar7;
+  float goalWeight;
+  float rate;
   undefined8 local_res10;
   undefined8 local_78;
   XAnimParts *local_70;
@@ -2258,21 +2265,21 @@ CG_ClientCharacter_ProcessFingerPoseAnimation
   XAnimParts *local_58;
   XAnimTree *local_50;
   
-  if (param_2 == (centity_t *)0x0) {
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",0x482,
                        ASSERT_TYPE_ASSERT,"(cent)","%s");
   }
-  if ((param_2->flags & 1) != 0) {
-    pCVar5 = CG_ClientCharacter_GetCharacterState(param_1,param_2);
+  if ((cent->flags & 1) != 0) {
+    pCVar5 = CG_ClientCharacter_GetCharacterState(localClientNum,cent);
     if (pCVar5 == (CGCharacterState *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",
                          0x486,ASSERT_TYPE_ASSERT,"(characterState)","%s");
     }
-    pDVar6 = Com_GetClientDObj((int)(param_2->nextState).number,param_1);
+    obj = Com_GetClientDObj((int)(cent->nextState).number,localClientNum);
     pdVar2 = DCONST_DVARBOOL_xanim_finger_pose_disable;
-    if (((pDVar6 != (DObj *)0x0) && (local_50 = pCVar5->animTree, local_50 != (XAnimTree *)0x0)) &&
+    if (((obj != (DObj *)0x0) && (local_50 = pCVar5->animTree, local_50 != (XAnimTree *)0x0)) &&
        (local_50->children != 0)) {
       local_78 = 0;
       if (DCONST_DVARBOOL_xanim_finger_pose_disable == (dvar_t *)0x0) {
@@ -2282,8 +2289,8 @@ CG_ClientCharacter_ProcessFingerPoseAnimation
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_xanim_finger_pose_disable);
-      if (((pdVar2->current).enabled == false) && (param_3->weaponIdx != 0)) {
-        if (s_characterAnimDataShared[(int)param_1].checkAnimPackagesLoaded == false) {
+      if (((pdVar2->current).enabled == false) && (r_heldWeapon->weaponIdx != 0)) {
+        if (s_characterAnimDataShared[(int)localClientNum].checkAnimPackagesLoaded == false) {
           if ((pCVar5->flags & 2) == 0) {
             local_78 = *(undefined8 *)pCVar5->fingerPoseAnimIndex;
           }
@@ -2293,7 +2300,7 @@ CG_ClientCharacter_ProcessFingerPoseAnimation
             local_res10 = (XAnimParts *)0x0;
             local_68 = (XAnimParts *)0x0;
             local_58 = (XAnimParts *)0x0;
-            bVar3 = BG_Get3PWeaponAnims(param_3,param_4,false,&local_70,&local_60,
+            bVar3 = BG_Get3PWeaponAnims(r_heldWeapon,isDualWield,false,&local_70,&local_60,
                                         (XAnimParts **)&local_res10,&local_68,&local_58);
             if (bVar3) {
               if (local_68 != (XAnimParts *)0x0) {
@@ -2303,7 +2310,7 @@ CG_ClientCharacter_ProcessFingerPoseAnimation
                 local_70 = local_60;
               }
               if (local_70 != (XAnimParts *)0x0) {
-                uVar4 = CG_ClientCharacter_GetAnimIndex(param_1,param_2,local_70->name);
+                uVar4 = CG_ClientCharacter_GetAnimIndex(localClientNum,cent,local_70->name);
                 local_78 = CONCAT44(uVar4,(undefined4)local_78);
                 if (uVar4 == 0) {
                   Com_PrintWarning(0x10,
@@ -2312,7 +2319,7 @@ CG_ClientCharacter_ProcessFingerPoseAnimation
                 }
               }
               if (local_res10 != (XAnimParts *)0x0) {
-                uVar4 = CG_ClientCharacter_GetAnimIndex(param_1,param_2,local_res10->name);
+                uVar4 = CG_ClientCharacter_GetAnimIndex(localClientNum,cent,local_res10->name);
                 local_78 = CONCAT44(local_78._4_4_,uVar4);
                 if (uVar4 == 0) {
                   Com_PrintWarning(0x10,
@@ -2332,19 +2339,19 @@ CG_ClientCharacter_ProcessFingerPoseAnimation
         pCVar5->flags = pCVar5->flags | 2;
       }
       puVar1 = pCVar5->fingerPoseAnimIndex;
-      lVar9 = 2;
-      fVar10 = 0.0;
-      puVar8 = puVar1;
+      lVar7 = 2;
+      goalWeight = 0.0;
+      puVar6 = puVar1;
       do {
-        uVar4 = *(uint *)(((longlong)&local_78 - (longlong)puVar1) + (longlong)puVar8);
-        if (*puVar8 != uVar4) {
-          XAnimSetGoalWeight(pDVar6,0,XANIM_SUBTREE_DEFAULT,*puVar8,fVar10,fVar10,fVar10,0,0,0,
-                             DEFAULT,(XModelNameMap *)0x0);
-          *puVar8 = uVar4;
+        uVar4 = *(uint *)(((longlong)&local_78 - (longlong)puVar1) + (longlong)puVar6);
+        if (*puVar6 != uVar4) {
+          XAnimSetGoalWeight(obj,0,XANIM_SUBTREE_DEFAULT,*puVar6,goalWeight,goalWeight,goalWeight,0,
+                             0,0,DEFAULT,(XModelNameMap *)0x0);
+          *puVar6 = uVar4;
         }
-        puVar8 = puVar8 + 1;
-        lVar9 = lVar9 + -1;
-      } while (lVar9 != 0);
+        puVar6 = puVar6 + 1;
+        lVar7 = lVar7 + -1;
+      } while (lVar7 != 0);
       if ((pCVar5->fingerPoseAnimIndex[1] != 0) || (*puVar1 != 0)) {
         local_res10 = (XAnimParts *)0x0;
         local_58 = (XAnimParts *)0x0;
@@ -2353,18 +2360,18 @@ CG_ClientCharacter_ProcessFingerPoseAnimation
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",
                              0x4e0,ASSERT_TYPE_ASSERT,"(animTree->children)","%s");
         }
-        pXVar7 = GetAnimInfo(local_50->children);
-        BG_CalcFingerPoseWeights(pXVar7,(float *)&local_res10,(float *)&local_58);
-        fVar11 = 1.0;
+        info = GetAnimInfo(local_50->children);
+        BG_CalcFingerPoseWeights(info,(float *)&local_res10,(float *)&local_58);
+        rate = 1.0;
         if (pCVar5->fingerPoseAnimIndex[1] != 0) {
-          fVar11 = 1.0;
+          rate = 1.0;
           XAnimSetCompleteGoalWeight
-                    (pDVar6,0,XANIM_SUBTREE_DEFAULT,pCVar5->fingerPoseAnimIndex[1],local_res10._4_4_
-                     ,fVar10,1.0,0,0,0,DEFAULT,(XModelNameMap *)0x0);
+                    (obj,0,XANIM_SUBTREE_DEFAULT,pCVar5->fingerPoseAnimIndex[1],local_res10._4_4_,
+                     goalWeight,1.0,0,0,0,DEFAULT,(XModelNameMap *)0x0);
         }
         if (*puVar1 != 0) {
           XAnimSetCompleteGoalWeight
-                    (pDVar6,0,XANIM_SUBTREE_DEFAULT,*puVar1,(float)local_res10,fVar10,fVar11,0,0,0,
+                    (obj,0,XANIM_SUBTREE_DEFAULT,*puVar1,(float)local_res10,goalWeight,rate,0,0,0,
                      DEFAULT,(XModelNameMap *)0x0);
         }
       }
@@ -2401,37 +2408,37 @@ CG_ClientCharacter_ProcessFingerPoseAnimation
 
 void __cdecl
 CG_ClientCharacter_PlayAnimFromWeaponTable
-          (LocalClientNum_t param_1,centity_t *param_2,Weapon *param_3)
+          (LocalClientNum_t localClientNum,centity_t *cent,Weapon *r_heldWeapon)
 
 {
-  uint uVar1;
-  uint uVar2;
-  CGCharacterState *pCVar3;
-  DObj *pDVar4;
+  uint animIndex;
+  uint animIndex_00;
+  CGCharacterState *pCVar1;
+  DObj *obj;
+  char *pcVar2;
+  char *pcVar3;
+  WeaponAttachment *pWVar4;
   char *pcVar5;
-  char *pcVar6;
-  WeaponAttachment *pWVar7;
-  char *pcVar8;
-  longlong lVar9;
-  longlong lVar10;
-  AttachmentSlot AVar11;
-  float fVar12;
+  longlong lVar6;
+  longlong lVar7;
+  AttachmentSlot attachment;
+  float goalTime;
   StringTable *local_res10 [2];
   int local_res20 [2];
   char *local_60;
   char *local_58;
   
-  pCVar3 = CG_ClientCharacter_GetCharacterState(param_1,param_2);
-  if (pCVar3 == (CGCharacterState *)0x0) {
+  pCVar1 = CG_ClientCharacter_GetCharacterState(localClientNum,cent);
+  if (pCVar1 == (CGCharacterState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",0x51f,
                        ASSERT_TYPE_ASSERT,"(characterState)","%s");
   }
-  pDVar4 = Com_GetClientDObj((int)(param_2->nextState).number,param_1);
-  if ((((pDVar4 != (DObj *)0x0) && (pCVar3->animTree != (XAnimTree *)0x0)) &&
-      (pCVar3->animTree->children != 0)) &&
-     ((param_3->weaponIdx != 0 && ((pCVar3->flags & 4) != 0)))) {
-    pcVar5 = BG_GetWeaponBaseName(param_3,false);
+  obj = Com_GetClientDObj((int)(cent->nextState).number,localClientNum);
+  if ((((obj != (DObj *)0x0) && (pCVar1->animTree != (XAnimTree *)0x0)) &&
+      (pCVar1->animTree->children != 0)) &&
+     ((r_heldWeapon->weaponIdx != 0 && ((pCVar1->flags & 4) != 0)))) {
+    pcVar2 = BG_GetWeaponBaseName(r_heldWeapon,false);
     if (PTR_s_mp_fe_charAnimsForWeapon_csv_147f9f6d8 == (undefined *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",
@@ -2443,61 +2450,62 @@ CG_ClientCharacter_PlayAnimFromWeaponTable
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",
                          0x4fe,ASSERT_TYPE_SANITY,"( table )","%s");
     }
-    pcVar6 = StringTable_Lookup(local_res10[0],0,pcVar5,1);
-    AVar11 = ATT_SLOT_RECEIVER;
+    pcVar3 = StringTable_Lookup(local_res10[0],0,pcVar2,1);
+    attachment = ATT_SLOT_RECEIVER;
     local_res20[0] = 0;
     local_res20[1] = 2;
-    lVar10 = -1;
+    lVar7 = -1;
     do {
-      pWVar7 = BG_GetWeaponPrimaryAttachment(param_3,AVar11);
-      if (pWVar7 != (WeaponAttachment *)0x0) {
-        local_58 = pWVar7->szInternalName;
-        local_60 = pcVar5;
-        pcVar8 = StringTable_MultipleKeyLookup(local_res10[0],local_res20,&local_60,2,1);
-        lVar9 = lVar10;
+      pWVar4 = BG_GetWeaponPrimaryAttachment(r_heldWeapon,attachment);
+      if (pWVar4 != (WeaponAttachment *)0x0) {
+        local_58 = pWVar4->szInternalName;
+        local_60 = pcVar2;
+        pcVar5 = StringTable_MultipleKeyLookup(local_res10[0],local_res20,&local_60,2,1);
+        lVar6 = lVar7;
         do {
-          lVar9 = lVar9 + 1;
-        } while (pcVar8[lVar9] != '\0');
-        if (lVar9 != 0) break;
+          lVar6 = lVar6 + 1;
+        } while (pcVar5[lVar6] != '\0');
+        if (lVar6 != 0) break;
       }
-      AVar11 = AVar11 + ATT_SLOT_FRONT_PIECE;
-      pcVar8 = pcVar6;
-    } while (AVar11 < ATT_SLOT_OTHER);
-    if (pcVar8 == (char *)0x0) {
+      attachment = attachment + ATT_SLOT_FRONT_PIECE;
+      pcVar5 = pcVar3;
+    } while (attachment < ATT_SLOT_OTHER);
+    if (pcVar5 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",
                          0x512,ASSERT_TYPE_SANITY,"( animName )","%s");
     }
     do {
-      lVar10 = lVar10 + 1;
-    } while (pcVar8[lVar10] != '\0');
-    uVar2 = 0;
-    pcVar5 = (char *)0x0;
-    if (lVar10 != 0) {
-      pcVar5 = pcVar8;
+      lVar7 = lVar7 + 1;
+    } while (pcVar5[lVar7] != '\0');
+    animIndex_00 = 0;
+    pcVar2 = (char *)0x0;
+    if (lVar7 != 0) {
+      pcVar2 = pcVar5;
     }
-    if ((pcVar5 == (char *)0x0) ||
-       (uVar2 = CG_ClientCharacter_GetAnimIndex(param_1,param_2,pcVar5), uVar2 == 0)) {
+    if ((pcVar2 == (char *)0x0) ||
+       (animIndex_00 = CG_ClientCharacter_GetAnimIndex(localClientNum,cent,pcVar2),
+       animIndex_00 == 0)) {
       Com_PrintWarning(0x10,
                        "PlayAnimFromWeaponTable - No anim specified for weapon ( %s ) in fe_charAnimsForWeapon.csv"
                       );
     }
-    uVar1 = pCVar3->weaponTableAnimIndex;
-    if (uVar1 != uVar2) {
-      fVar12 = 0.0;
-      if (uVar1 != 0) {
-        fVar12 = 0.0;
-        XAnimSetGoalWeight(pDVar4,0,XANIM_SUBTREE_DEFAULT,uVar1,0.0,0.0,0.0,0,0,0,DEFAULT,
+    animIndex = pCVar1->weaponTableAnimIndex;
+    if (animIndex != animIndex_00) {
+      goalTime = 0.0;
+      if (animIndex != 0) {
+        goalTime = 0.0;
+        XAnimSetGoalWeight(obj,0,XANIM_SUBTREE_DEFAULT,animIndex,0.0,0.0,0.0,0,0,0,DEFAULT,
                            (XModelNameMap *)0x0);
       }
-      if (uVar2 != 0) {
+      if (animIndex_00 != 0) {
         XAnimSetCompleteGoalWeight
-                  (pDVar4,0,XANIM_SUBTREE_DEFAULT,uVar2,1.0,fVar12,1.0,0,0,0,DEFAULT,
+                  (obj,0,XANIM_SUBTREE_DEFAULT,animIndex_00,1.0,goalTime,1.0,0,0,0,DEFAULT,
                    (XModelNameMap *)0x0);
       }
-      pCVar3->weaponTableAnimIndex = uVar2;
+      pCVar1->weaponTableAnimIndex = animIndex_00;
     }
-    pCVar3->flags = pCVar3->flags & 0xfb;
+    pCVar1->flags = pCVar1->flags & 0xfb;
   }
   return;
 }
@@ -2526,75 +2534,76 @@ CG_ClientCharacter_PlayAnimFromWeaponTable
 
 uint __cdecl
 CG_ClientCharacter_PlayFacialAnimation
-          (LocalClientNum_t param_1,centity_t *param_2,char *param_3,float param_4,float param_5)
+          (LocalClientNum_t localClientNum,centity_t *cent,char *animName,float blendTime,
+          float startTime)
 
 {
   bool bVar1;
-  uint uVar2;
-  DObj *pDVar3;
-  CGCharacterState *pCVar4;
-  XAnimTree *pXVar5;
-  float fVar6;
-  float fVar7;
-  float fVar8;
+  uint animIndex;
+  DObj *obj;
+  CGCharacterState *pCVar2;
+  XAnimTree *tree;
+  float goalTime;
+  float goalWeight;
+  float rate;
   
-  if (param_2 == (centity_t *)0x0) {
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",0x562,
                        ASSERT_TYPE_ASSERT,"(cent)","%s");
   }
-  if (param_3 != (char *)0x0) {
-    if ((param_2->flags & 1) == 0) {
+  if (animName != (char *)0x0) {
+    if ((cent->flags & 1) == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",
                          0x564,ASSERT_TYPE_ASSERT,"(CENextValid( cent ))","%s");
     }
-    pDVar3 = Com_GetClientDObj((int)(param_2->nextState).number,param_1);
-    uVar2 = 0;
-    if (pDVar3 != (DObj *)0x0) {
-      pCVar4 = CG_ClientCharacter_GetCharacterState(param_1,param_2);
-      uVar2 = CG_ClientCharacter_GetAnimIndex(param_1,param_2,param_3);
-      pXVar5 = CG_ClientCharacter_GetCurrentAnimTree(param_1,param_2);
-      if (pXVar5 == (XAnimTree *)0x0) {
+    obj = Com_GetClientDObj((int)(cent->nextState).number,localClientNum);
+    animIndex = 0;
+    if (obj != (DObj *)0x0) {
+      pCVar2 = CG_ClientCharacter_GetCharacterState(localClientNum,cent);
+      animIndex = CG_ClientCharacter_GetAnimIndex(localClientNum,cent,animName);
+      tree = CG_ClientCharacter_GetCurrentAnimTree(localClientNum,cent);
+      if (tree == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",
                            0x56e,ASSERT_TYPE_ASSERT,"(animTree)","%s");
       }
-      fVar8 = 1.0;
-      fVar7 = 0.0;
-      fVar6 = 0.0;
-      if (pCVar4->facialAnimIndex != 0) {
-        bVar1 = XAnimIsLooped(pXVar5->anims,pCVar4->facialAnimIndex);
+      rate = 1.0;
+      goalWeight = 0.0;
+      goalTime = 0.0;
+      if (pCVar2->facialAnimIndex != 0) {
+        bVar1 = XAnimIsLooped(tree->anims,pCVar2->facialAnimIndex);
         if ((bVar1) ||
-           (bVar1 = XAnimHasFinished(pXVar5,0,XANIM_SUBTREE_DEFAULT,pCVar4->facialAnimIndex), !bVar1
-           )) {
-          fVar6 = param_4;
-          param_4 = fVar6;
+           (bVar1 = XAnimHasFinished(tree,0,XANIM_SUBTREE_DEFAULT,pCVar2->facialAnimIndex), !bVar1))
+        {
+          goalTime = blendTime;
+          blendTime = goalTime;
         }
         XAnimSetCompleteGoalWeight
-                  (pDVar3,0,XANIM_SUBTREE_DEFAULT,pCVar4->facialAnimIndex,fVar7,fVar6,fVar8,0,0,0,
-                   DEFAULT,(XModelNameMap *)0x0);
-      }
-      if (pCVar4->noteFacialAnimIndex != 0) {
-        bVar1 = XAnimIsLooped(pXVar5->anims,pCVar4->noteFacialAnimIndex);
-        if ((bVar1) ||
-           (bVar1 = XAnimHasFinished(pXVar5,0,XANIM_SUBTREE_DEFAULT,pCVar4->noteFacialAnimIndex),
-           !bVar1)) {
-          fVar6 = param_4;
-        }
-        XAnimSetCompleteGoalWeight
-                  (pDVar3,0,XANIM_SUBTREE_DEFAULT,pCVar4->noteFacialAnimIndex,fVar7,fVar6,fVar8,0,0,
+                  (obj,0,XANIM_SUBTREE_DEFAULT,pCVar2->facialAnimIndex,goalWeight,goalTime,rate,0,0,
                    0,DEFAULT,(XModelNameMap *)0x0);
       }
-      if ((uVar2 != 0) &&
+      if (pCVar2->noteFacialAnimIndex != 0) {
+        bVar1 = XAnimIsLooped(tree->anims,pCVar2->noteFacialAnimIndex);
+        if ((bVar1) ||
+           (bVar1 = XAnimHasFinished(tree,0,XANIM_SUBTREE_DEFAULT,pCVar2->noteFacialAnimIndex),
+           !bVar1)) {
+          goalTime = blendTime;
+        }
+        XAnimSetCompleteGoalWeight
+                  (obj,0,XANIM_SUBTREE_DEFAULT,pCVar2->noteFacialAnimIndex,goalWeight,goalTime,rate,
+                   0,0,0,DEFAULT,(XModelNameMap *)0x0);
+      }
+      if ((animIndex != 0) &&
          (XAnimSetCompleteGoalWeight
-                    (pDVar3,0,XANIM_SUBTREE_DEFAULT,uVar2,fVar8,fVar6,fVar8,0,5,0,DEFAULT,
-                     (XModelNameMap *)0x0), fVar7 < param_5)) {
+                    (obj,0,XANIM_SUBTREE_DEFAULT,animIndex,rate,goalTime,rate,0,5,0,DEFAULT,
+                     (XModelNameMap *)0x0), goalWeight < startTime)) {
         CG_ClientCharacter_SetAnimationTime
-                  (param_1,(int)(param_2->nextState).number,pDVar3,pXVar5,uVar2,param_5);
+                  (localClientNum,(int)(cent->nextState).number,obj,tree,animIndex,startTime);
       }
     }
-    return uVar2;
+    return animIndex;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",0x563,
@@ -2623,7 +2632,8 @@ CG_ClientCharacter_PlayFacialAnimation
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 
-void __cdecl CG_ClientCharacter_ProcessFacialAnimation(LocalClientNum_t param_1,centity_t *param_2)
+void __cdecl
+CG_ClientCharacter_ProcessFacialAnimation(LocalClientNum_t localClientNum,centity_t *cent)
 
 {
   UICharacterAnimItem *pUVar1;
@@ -2634,75 +2644,75 @@ void __cdecl CG_ClientCharacter_ProcessFacialAnimation(LocalClientNum_t param_1,
   bool bVar6;
   int iVar7;
   uint uVar8;
-  XAnimTree *pXVar9;
-  CGCharacterState *pCVar10;
-  UICharacterState *pUVar11;
-  DObj *pDVar12;
-  float fVar13;
-  float fVar14;
+  XAnimTree *tree;
+  CGCharacterState *pCVar9;
+  UICharacterState *pUVar10;
+  DObj *obj;
+  float fVar11;
+  float goalTime;
   
-  if (param_2 == (centity_t *)0x0) {
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",0x59e,
                        ASSERT_TYPE_ASSERT,"(cent)","%s");
   }
-  if ((param_2->flags & 1) != 0) {
-    pXVar9 = CG_ClientCharacter_GetCurrentAnimTree(param_1,param_2);
-    if (pXVar9 != (XAnimTree *)0x0) {
-      pCVar10 = CG_ClientCharacter_GetCharacterState(param_1,param_2);
-      pUVar11 = CL_UICharacter_GetState(param_1,(param_2->nextState).clientNum);
-      pUVar1 = &(pUVar11->animState).facialAnim;
-      iVar7 = memcmp(&(pCVar10->currentState).animState.facialAnim,pUVar1,0x88);
+  if ((cent->flags & 1) != 0) {
+    tree = CG_ClientCharacter_GetCurrentAnimTree(localClientNum,cent);
+    if (tree != (XAnimTree *)0x0) {
+      pCVar9 = CG_ClientCharacter_GetCharacterState(localClientNum,cent);
+      pUVar10 = CL_UICharacter_GetState(localClientNum,(cent->nextState).clientNum);
+      pUVar1 = &(pUVar10->animState).facialAnim;
+      iVar7 = memcmp(&(pCVar9->currentState).animState.facialAnim,pUVar1,0x88);
       if (iVar7 != 0) {
-        uVar3 = *(undefined8 *)((pUVar11->animState).facialAnim.animName + 8);
-        uVar4 = *(undefined8 *)((pUVar11->animState).facialAnim.animName + 0x10);
-        uVar5 = *(undefined8 *)((pUVar11->animState).facialAnim.animName + 0x18);
-        *(undefined8 *)(pCVar10->currentState).animState.facialAnim.animName =
+        uVar3 = *(undefined8 *)((pUVar10->animState).facialAnim.animName + 8);
+        uVar4 = *(undefined8 *)((pUVar10->animState).facialAnim.animName + 0x10);
+        uVar5 = *(undefined8 *)((pUVar10->animState).facialAnim.animName + 0x18);
+        *(undefined8 *)(pCVar9->currentState).animState.facialAnim.animName =
              *(undefined8 *)pUVar1->animName;
-        *(undefined8 *)((pCVar10->currentState).animState.facialAnim.animName + 8) = uVar3;
-        *(undefined8 *)((pCVar10->currentState).animState.facialAnim.animName + 0x10) = uVar4;
-        *(undefined8 *)((pCVar10->currentState).animState.facialAnim.animName + 0x18) = uVar5;
-        uVar3 = *(undefined8 *)((pUVar11->animState).facialAnim.animName + 0x28);
-        uVar4 = *(undefined8 *)((pUVar11->animState).facialAnim.animName + 0x30);
-        uVar5 = *(undefined8 *)((pUVar11->animState).facialAnim.animName + 0x38);
-        *(undefined8 *)((pCVar10->currentState).animState.facialAnim.animName + 0x20) =
-             *(undefined8 *)((pUVar11->animState).facialAnim.animName + 0x20);
-        *(undefined8 *)((pCVar10->currentState).animState.facialAnim.animName + 0x28) = uVar3;
-        *(undefined8 *)((pCVar10->currentState).animState.facialAnim.animName + 0x30) = uVar4;
-        *(undefined8 *)((pCVar10->currentState).animState.facialAnim.animName + 0x38) = uVar5;
-        uVar3 = *(undefined8 *)((pUVar11->animState).facialAnim.startNoteName + 8);
-        uVar4 = *(undefined8 *)((pUVar11->animState).facialAnim.startNoteName + 0x10);
-        uVar5 = *(undefined8 *)((pUVar11->animState).facialAnim.startNoteName + 0x18);
-        *(undefined8 *)(pCVar10->currentState).animState.facialAnim.startNoteName =
-             *(undefined8 *)(pUVar11->animState).facialAnim.startNoteName;
-        *(undefined8 *)((pCVar10->currentState).animState.facialAnim.startNoteName + 8) = uVar3;
-        *(undefined8 *)((pCVar10->currentState).animState.facialAnim.startNoteName + 0x10) = uVar4;
-        *(undefined8 *)((pCVar10->currentState).animState.facialAnim.startNoteName + 0x18) = uVar5;
-        uVar3 = *(undefined8 *)((pUVar11->animState).facialAnim.startNoteName + 0x28);
-        uVar4 = *(undefined8 *)((pUVar11->animState).facialAnim.startNoteName + 0x30);
-        uVar5 = *(undefined8 *)((pUVar11->animState).facialAnim.startNoteName + 0x38);
-        *(undefined8 *)((pCVar10->currentState).animState.facialAnim.startNoteName + 0x20) =
-             *(undefined8 *)((pUVar11->animState).facialAnim.startNoteName + 0x20);
-        *(undefined8 *)((pCVar10->currentState).animState.facialAnim.startNoteName + 0x28) = uVar3;
-        *(undefined8 *)((pCVar10->currentState).animState.facialAnim.startNoteName + 0x30) = uVar4;
-        *(undefined8 *)((pCVar10->currentState).animState.facialAnim.startNoteName + 0x38) = uVar5;
-        fVar13 = (pUVar11->animState).facialAnim.startTime;
-        (pCVar10->currentState).animState.facialAnim.blendTime =
-             (pUVar11->animState).facialAnim.blendTime;
-        (pCVar10->currentState).animState.facialAnim.startTime = fVar13;
+        *(undefined8 *)((pCVar9->currentState).animState.facialAnim.animName + 8) = uVar3;
+        *(undefined8 *)((pCVar9->currentState).animState.facialAnim.animName + 0x10) = uVar4;
+        *(undefined8 *)((pCVar9->currentState).animState.facialAnim.animName + 0x18) = uVar5;
+        uVar3 = *(undefined8 *)((pUVar10->animState).facialAnim.animName + 0x28);
+        uVar4 = *(undefined8 *)((pUVar10->animState).facialAnim.animName + 0x30);
+        uVar5 = *(undefined8 *)((pUVar10->animState).facialAnim.animName + 0x38);
+        *(undefined8 *)((pCVar9->currentState).animState.facialAnim.animName + 0x20) =
+             *(undefined8 *)((pUVar10->animState).facialAnim.animName + 0x20);
+        *(undefined8 *)((pCVar9->currentState).animState.facialAnim.animName + 0x28) = uVar3;
+        *(undefined8 *)((pCVar9->currentState).animState.facialAnim.animName + 0x30) = uVar4;
+        *(undefined8 *)((pCVar9->currentState).animState.facialAnim.animName + 0x38) = uVar5;
+        uVar3 = *(undefined8 *)((pUVar10->animState).facialAnim.startNoteName + 8);
+        uVar4 = *(undefined8 *)((pUVar10->animState).facialAnim.startNoteName + 0x10);
+        uVar5 = *(undefined8 *)((pUVar10->animState).facialAnim.startNoteName + 0x18);
+        *(undefined8 *)(pCVar9->currentState).animState.facialAnim.startNoteName =
+             *(undefined8 *)(pUVar10->animState).facialAnim.startNoteName;
+        *(undefined8 *)((pCVar9->currentState).animState.facialAnim.startNoteName + 8) = uVar3;
+        *(undefined8 *)((pCVar9->currentState).animState.facialAnim.startNoteName + 0x10) = uVar4;
+        *(undefined8 *)((pCVar9->currentState).animState.facialAnim.startNoteName + 0x18) = uVar5;
+        uVar3 = *(undefined8 *)((pUVar10->animState).facialAnim.startNoteName + 0x28);
+        uVar4 = *(undefined8 *)((pUVar10->animState).facialAnim.startNoteName + 0x30);
+        uVar5 = *(undefined8 *)((pUVar10->animState).facialAnim.startNoteName + 0x38);
+        *(undefined8 *)((pCVar9->currentState).animState.facialAnim.startNoteName + 0x20) =
+             *(undefined8 *)((pUVar10->animState).facialAnim.startNoteName + 0x20);
+        *(undefined8 *)((pCVar9->currentState).animState.facialAnim.startNoteName + 0x28) = uVar3;
+        *(undefined8 *)((pCVar9->currentState).animState.facialAnim.startNoteName + 0x30) = uVar4;
+        *(undefined8 *)((pCVar9->currentState).animState.facialAnim.startNoteName + 0x38) = uVar5;
+        fVar11 = (pUVar10->animState).facialAnim.startTime;
+        (pCVar9->currentState).animState.facialAnim.blendTime =
+             (pUVar10->animState).facialAnim.blendTime;
+        (pCVar9->currentState).animState.facialAnim.startTime = fVar11;
       }
-      cVar2 = (pCVar10->noteFacialAnim).animName[0];
-      fVar14 = 0.2;
-      fVar13 = 0.0;
+      cVar2 = (pCVar9->noteFacialAnim).animName[0];
+      goalTime = 0.2;
+      fVar11 = 0.0;
       if (cVar2 != '\0') {
         uVar8 = CG_ClientCharacter_PlayFacialAnimation
-                          (param_1,param_2,(pCVar10->noteFacialAnim).animName,0.2,0.0);
-        pCVar10->noteFacialAnimIndex = uVar8;
-        (pCVar10->noteFacialAnim).animName[0] = '\0';
+                          (localClientNum,cent,(pCVar9->noteFacialAnim).animName,0.2,0.0);
+        pCVar9->noteFacialAnimIndex = uVar8;
+        (pCVar9->noteFacialAnim).animName[0] = '\0';
       }
-      if ((pCVar10->noteFacialAnimIndex == 0) ||
-         (bVar6 = XAnimHasFinished(pXVar9,0,XANIM_SUBTREE_DEFAULT,pCVar10->noteFacialAnimIndex),
-         !bVar6)) {
+      if ((pCVar9->noteFacialAnimIndex == 0) ||
+         (bVar6 = XAnimHasFinished(tree,0,XANIM_SUBTREE_DEFAULT,pCVar9->noteFacialAnimIndex), !bVar6
+         )) {
         bVar6 = false;
       }
       else {
@@ -2710,47 +2720,48 @@ void __cdecl CG_ClientCharacter_ProcessFacialAnimation(LocalClientNum_t param_1,
       }
       if (iVar7 == 0) {
         if (bVar6) {
-          if ((pCVar10->facialAnimIndex == 0) ||
-             (bVar6 = XAnimIsLooped(pXVar9->anims,pCVar10->facialAnimIndex), !bVar6)) {
+          if ((pCVar9->facialAnimIndex == 0) ||
+             (bVar6 = XAnimIsLooped(tree->anims,pCVar9->facialAnimIndex), !bVar6)) {
             Com_PrintWarning(0x10,
                              "ProcessFacialAnimation - Blending out of a notetrack triggered anim but there is nothing to blend back to ( this will cause a pop ). To fix - Play a facial idle anim using lua function PlayCharacterFacialAnim on the character that triggering facial anims from their taunt anim notetrack."
                             );
-            uVar8 = pCVar10->noteFacialAnimIndex;
-            if ((param_2->flags & 1) == 0) {
+            uVar8 = pCVar9->noteFacialAnimIndex;
+            if ((cent->flags & 1) == 0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp"
                                  ,0x551,ASSERT_TYPE_ASSERT,"(CENextValid( cent ))","%s");
             }
-            pDVar12 = Com_GetClientDObj((int)(param_2->nextState).number,param_1);
-            if ((pDVar12 != (DObj *)0x0) && (uVar8 != 0)) {
+            obj = Com_GetClientDObj((int)(cent->nextState).number,localClientNum);
+            if ((obj != (DObj *)0x0) && (uVar8 != 0)) {
               XAnimSetCompleteGoalWeight
-                        (pDVar12,0,XANIM_SUBTREE_DEFAULT,uVar8,fVar13,fVar14,1.0,0,0,1,DEFAULT,
+                        (obj,0,XANIM_SUBTREE_DEFAULT,uVar8,fVar11,goalTime,1.0,0,0,1,DEFAULT,
                          (XModelNameMap *)0x0);
             }
           }
           else {
             uVar8 = CG_ClientCharacter_PlayFacialAnimation
-                              (param_1,param_2,(pCVar10->currentState).animState.facialAnim.animName
-                               ,(pCVar10->currentState).animState.facialAnim.blendTime,
-                               (pCVar10->currentState).animState.facialAnim.startTime);
-            pCVar10->facialAnimIndex = uVar8;
+                              (localClientNum,cent,
+                               (pCVar9->currentState).animState.facialAnim.animName,
+                               (pCVar9->currentState).animState.facialAnim.blendTime,
+                               (pCVar9->currentState).animState.facialAnim.startTime);
+            pCVar9->facialAnimIndex = uVar8;
           }
-          pCVar10->noteFacialAnimIndex = 0;
+          pCVar9->noteFacialAnimIndex = 0;
         }
       }
       else {
-        pUVar1 = &(pCVar10->currentState).animState.facialAnim;
+        pUVar1 = &(pCVar9->currentState).animState.facialAnim;
         if (cVar2 == '\0') {
           uVar8 = CG_ClientCharacter_PlayFacialAnimation
-                            (param_1,param_2,pUVar1->animName,
-                             (pCVar10->currentState).animState.facialAnim.blendTime,
-                             (pCVar10->currentState).animState.facialAnim.startTime);
-          pCVar10->noteFacialAnimIndex = 0;
-          pCVar10->facialAnimIndex = uVar8;
+                            (localClientNum,cent,pUVar1->animName,
+                             (pCVar9->currentState).animState.facialAnim.blendTime,
+                             (pCVar9->currentState).animState.facialAnim.startTime);
+          pCVar9->noteFacialAnimIndex = 0;
+          pCVar9->facialAnimIndex = uVar8;
         }
         else {
-          uVar8 = CG_ClientCharacter_GetAnimIndex(param_1,param_2,pUVar1->animName);
-          pCVar10->facialAnimIndex = uVar8;
+          uVar8 = CG_ClientCharacter_GetAnimIndex(localClientNum,cent,pUVar1->animName);
+          pCVar9->facialAnimIndex = uVar8;
         }
       }
     }
@@ -2764,15 +2775,15 @@ void __cdecl CG_ClientCharacter_ProcessFacialAnimation(LocalClientNum_t param_1,
 
 // 141BEF330  CG_ClientCharacter_AllocXAnim  (cgame/cg_client_character.cpp:1502)
 
-void * __cdecl CG_ClientCharacter_AllocXAnim(ulong64 param_1)
+void * __cdecl CG_ClientCharacter_AllocXAnim(ulong64 size)
 
 {
-  HunkUser *pHVar1;
-  void *pvVar2;
+  HunkUser *user;
+  void *pvVar1;
   
-  pHVar1 = CL_Main_GetHunkUser();
-  pvVar2 = Mem_HunkUser_AllocInternal(pHVar1,param_1,8,"CG_ClientCharacter_AllocXAnim");
-  return pvVar2;
+  user = CL_Main_GetHunkUser();
+  pvVar1 = Mem_HunkUser_AllocInternal(user,size,8,"CG_ClientCharacter_AllocXAnim");
+  return pvVar1;
 }
 
 
@@ -2796,7 +2807,7 @@ void * __cdecl CG_ClientCharacter_AllocXAnim(ulong64 param_1)
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl CG_ClientCharacter_Reset(LocalClientNum_t param_1)
+void __cdecl CG_ClientCharacter_Reset(LocalClientNum_t localClientNum)
 
 {
   undefined8 *puVar1;
@@ -2832,11 +2843,11 @@ void __cdecl CG_ClientCharacter_Reset(LocalClientNum_t param_1)
     lVar5 = lVar5 + -1;
   } while (lVar5 != 0);
   s_characterAnimTreeData.numEntries = 0;
-  s_characterAnimDataShared[(int)param_1].ikTargetLeft = (XModel *)0x0;
+  s_characterAnimDataShared[(int)localClientNum].ikTargetLeft = (XModel *)0x0;
   lVar3 = 0x14;
-  s_characterAnimDataShared[(int)param_1].ikTargetRight = (XModel *)0x0;
-  s_characterAnimDataShared[(int)param_1].checkAnimPackagesLoaded = false;
-  ppXVar4 = &s_characterState[(int)param_1][0].animTree;
+  s_characterAnimDataShared[(int)localClientNum].ikTargetRight = (XModel *)0x0;
+  s_characterAnimDataShared[(int)localClientNum].checkAnimPackagesLoaded = false;
+  ppXVar4 = &s_characterState[(int)localClientNum][0].animTree;
   s_characterAnimDataInstance[0].treeDataIndex = -1;
   s_characterAnimDataInstance[1].treeDataIndex = -1;
   s_characterAnimDataInstance[2].treeDataIndex = -1;
@@ -2899,17 +2910,17 @@ void __cdecl CG_ClientCharacter_Reset(LocalClientNum_t param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl CG_ClientCharacter_Init(LocalClientNum_t param_1)
+void __cdecl CG_ClientCharacter_Init(LocalClientNum_t localClientNum)
 
 {
   XModel *pXVar1;
   
-  CG_ClientCharacter_Reset(param_1);
+  CG_ClientCharacter_Reset(localClientNum);
   pXVar1 = R_RegisterModel("tag_ik_target_left");
-  s_characterAnimDataShared[(int)param_1].ikTargetLeft = pXVar1;
+  s_characterAnimDataShared[(int)localClientNum].ikTargetLeft = pXVar1;
   pXVar1 = R_RegisterModel("tag_ik_target_right");
-  s_characterAnimDataShared[(int)param_1].ikTargetRight = pXVar1;
-  s_characterAnimDataShared[(int)param_1].checkAnimPackagesLoaded = true;
+  s_characterAnimDataShared[(int)localClientNum].ikTargetRight = pXVar1;
+  s_characterAnimDataShared[(int)localClientNum].checkAnimPackagesLoaded = true;
   return;
 }
 
@@ -2934,7 +2945,7 @@ void __cdecl CG_ClientCharacter_Init(LocalClientNum_t param_1)
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl CG_ClientCharacter_Shutdown(LocalClientNum_t param_1)
+void __cdecl CG_ClientCharacter_Shutdown(LocalClientNum_t localClientNum)
 
 {
   undefined8 *puVar1;
@@ -2970,11 +2981,11 @@ void __cdecl CG_ClientCharacter_Shutdown(LocalClientNum_t param_1)
     lVar5 = lVar5 + -1;
   } while (lVar5 != 0);
   s_characterAnimTreeData.numEntries = 0;
-  s_characterAnimDataShared[(int)param_1].ikTargetLeft = (XModel *)0x0;
+  s_characterAnimDataShared[(int)localClientNum].ikTargetLeft = (XModel *)0x0;
   lVar3 = 0x14;
-  s_characterAnimDataShared[(int)param_1].ikTargetRight = (XModel *)0x0;
-  s_characterAnimDataShared[(int)param_1].checkAnimPackagesLoaded = false;
-  ppXVar4 = &s_characterState[(int)param_1][0].animTree;
+  s_characterAnimDataShared[(int)localClientNum].ikTargetRight = (XModel *)0x0;
+  s_characterAnimDataShared[(int)localClientNum].checkAnimPackagesLoaded = false;
+  ppXVar4 = &s_characterState[(int)localClientNum][0].animTree;
   s_characterAnimDataInstance[0].treeDataIndex = -1;
   s_characterAnimDataInstance[1].treeDataIndex = -1;
   s_characterAnimDataInstance[2].treeDataIndex = -1;
@@ -3025,7 +3036,7 @@ void __cdecl CG_ClientCharacter_Shutdown(LocalClientNum_t param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-int __cdecl CG_ClientCharacter_FindAnimTreeData(char *param_1)
+int __cdecl CG_ClientCharacter_FindAnimTreeData(char *atrTreeName)
 
 {
   byte bVar1;
@@ -3036,7 +3047,7 @@ int __cdecl CG_ClientCharacter_FindAnimTreeData(char *param_1)
   int iVar6;
   longlong lVar7;
   
-  if ((param_1 == (char *)0x0) || (*param_1 == '\0')) {
+  if ((atrTreeName == (char *)0x0) || (*atrTreeName == '\0')) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",0x622,
                        ASSERT_TYPE_ASSERT,"(atrTreeName && atrTreeName[0])","%s");
@@ -3051,15 +3062,15 @@ LAB_141bf0d84:
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
   }
-  if (param_1 == (char *)0x0) {
+  if (atrTreeName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd5,
                        ASSERT_TYPE_SANITY,"( s1 )","%s");
   }
-  pbVar5 = (byte *)param_1;
+  pbVar5 = (byte *)atrTreeName;
   lVar7 = 0x104;
   do {
-    bVar1 = pbVar5[((longlong)iVar6 * 0xf508 - (longlong)param_1) + 0x150e32e61];
+    bVar1 = pbVar5[((longlong)iVar6 * 0xf508 - (longlong)atrTreeName) + 0x150e32e61];
     uVar3 = (uint)bVar1;
     bVar2 = *pbVar5;
     pbVar5 = pbVar5 + 1;
@@ -3133,14 +3144,14 @@ void __cdecl CG_ClientCharacter_FindAnims(void)
   uint uVar8;
   byte *pbVar9;
   int iVar10;
-  uint uVar11;
-  CharacterAnimDataInstance *pCVar12;
+  uint index;
+  CharacterAnimDataInstance *pCVar11;
   char *local_res8;
   
-  uVar11 = 0;
-  pCVar12 = s_characterAnimDataInstance;
+  index = 0;
+  pCVar11 = s_characterAnimDataInstance;
   do {
-    bVar4 = NetConstStrings_GetClientCharacterName(uVar11,&local_res8);
+    bVar4 = NetConstStrings_GetClientCharacterName(index,&local_res8);
     if (bVar4) {
       XVar6 = DB_FindXAssetHeader(ASSET_TYPE_CLIENTCHARACTER,local_res8,0);
       if (XVar6.physicsLibrary == (PhysicsLibrary *)0x0) {
@@ -3194,7 +3205,7 @@ LAB_141bf128b:
                   if (uVar5 == 0) {
 LAB_141bf128f:
                     if (iVar10 < 0) goto LAB_141bf12b5;
-                    pCVar12->treeDataIndex = iVar10;
+                    pCVar11->treeDataIndex = iVar10;
                     goto LAB_141bf132f;
                   }
                 }
@@ -3206,7 +3217,7 @@ LAB_141bf12b5:
               Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x144278a40);
             }
             iVar10 = s_characterAnimTreeData.numEntries;
-            pCVar12->treeDataIndex = s_characterAnimTreeData.numEntries;
+            pCVar11->treeDataIndex = s_characterAnimTreeData.numEntries;
             BG_FindAnimsInAtr((XVar6.physicsLibrary)->havokData,(XVar6.physicsFXShape)->soundAlias,
                               &s_characterAnimTreeData.entry[iVar10].animData,600,0);
             Core_strcpy_and_fill_zero
@@ -3218,9 +3229,9 @@ LAB_141bf12b5:
       }
     }
 LAB_141bf132f:
-    uVar11 = uVar11 + 1;
-    pCVar12 = pCVar12 + 1;
-    if (0x1f < uVar11) {
+    index = index + 1;
+    pCVar11 = pCVar11 + 1;
+    if (0x1f < index) {
       return;
     }
   } while( true );
@@ -3263,15 +3274,15 @@ void __cdecl CG_ClientCharacter_FindAnimTrees(void)
   int iVar1;
   bool bVar2;
   XAssetHeader XVar3;
-  uint uVar4;
-  CharacterAnimDataInstance *pCVar5;
+  uint index;
+  CharacterAnimDataInstance *pCVar4;
   char *local_res8;
   
-  pCVar5 = s_characterAnimDataInstance;
-  uVar4 = 0;
+  pCVar4 = s_characterAnimDataInstance;
+  index = 0;
   do {
-    if (-1 < pCVar5->treeDataIndex) {
-      if ((uint)s_characterAnimTreeData.numEntries <= (uint)pCVar5->treeDataIndex) {
+    if (-1 < pCVar4->treeDataIndex) {
+      if ((uint)s_characterAnimTreeData.numEntries <= (uint)pCVar4->treeDataIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",
                            0x66d,ASSERT_TYPE_ASSERT,
@@ -3280,9 +3291,9 @@ void __cdecl CG_ClientCharacter_FindAnimTrees(void)
                            "s_characterAnimDataInstance[assetIdx].treeDataIndex doesn\'t index s_characterAnimTreeData.numEntries\n\t%i not in [0, %i)"
                           );
       }
-      iVar1 = pCVar5->treeDataIndex;
+      iVar1 = pCVar4->treeDataIndex;
       if (s_characterAnimTreeData.entry[iVar1].parsedTree == false) {
-        bVar2 = NetConstStrings_GetClientCharacterName(uVar4,&local_res8);
+        bVar2 = NetConstStrings_GetClientCharacterName(index,&local_res8);
         if (!bVar2) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",
@@ -3302,9 +3313,9 @@ void __cdecl CG_ClientCharacter_FindAnimTrees(void)
         s_characterAnimTreeData.entry[iVar1].parsedTree = true;
       }
     }
-    uVar4 = uVar4 + 1;
-    pCVar5 = pCVar5 + 1;
-    if (0x1f < uVar4) {
+    index = index + 1;
+    pCVar4 = pCVar4 + 1;
+    if (0x1f < index) {
       return;
     }
   } while( true );
@@ -3319,14 +3330,14 @@ void __cdecl CG_ClientCharacter_FindAnimTrees(void)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_ClientCharacter_CreateAnimTree(LocalClientNum_t param_1,centity_t *param_2)
+void __cdecl CG_ClientCharacter_CreateAnimTree(LocalClientNum_t localClientNum,centity_t *cent)
 
 {
   CharacterAnimData *pCVar1;
   CGCharacterState *pCVar2;
   XAnimTree *pXVar3;
   
-  pCVar1 = CG_ClientCharacter_GetCharacterAnimData(param_2);
+  pCVar1 = CG_ClientCharacter_GetCharacterAnimData(cent);
   if (pCVar1 == (CharacterAnimData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",0x68c,
@@ -3338,7 +3349,7 @@ void __cdecl CG_ClientCharacter_CreateAnimTree(LocalClientNum_t param_1,centity_
                        ASSERT_TYPE_ASSERT,"(characterAnimData->parsedTree)","%s");
   }
   if (*(longlong *)&(pCVar1->animData).anims.field_0xf3e8 != 0) {
-    pCVar2 = CG_ClientCharacter_GetCharacterState(param_1,param_2);
+    pCVar2 = CG_ClientCharacter_GetCharacterState(localClientNum,cent);
     if (pCVar2 == (CGCharacterState *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",
@@ -3377,24 +3388,24 @@ void __cdecl CG_ClientCharacter_CreateAnimTree(LocalClientNum_t param_1,centity_
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl CG_ClientCharacter_ShutdownEntity(LocalClientNum_t param_1,centity_t *param_2)
+void __cdecl CG_ClientCharacter_ShutdownEntity(LocalClientNum_t localClientNum,centity_t *cent)
 
 {
   int iVar1;
   DObj *pDVar2;
   
-  if (param_2 == (centity_t *)0x0) {
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",0x69d,
                        ASSERT_TYPE_ASSERT,"(cent)","%s");
   }
-  pDVar2 = Com_GetClientDObj((int)(param_2->nextState).number,param_1);
+  pDVar2 = Com_GetClientDObj((int)(cent->nextState).number,localClientNum);
   if (pDVar2 != (DObj *)0x0) {
-    Com_SafeClientDObjFree((int)(param_2->nextState).number,param_1);
+    Com_SafeClientDObjFree((int)(cent->nextState).number,localClientNum);
   }
-  iVar1 = ScriptableCl_IsReservedScriptableEntity(param_1,(int)(param_2->nextState).number);
+  iVar1 = ScriptableCl_IsReservedScriptableEntity(localClientNum,(int)(cent->nextState).number);
   if (iVar1 != 0) {
-    ScriptableCl_UnbindEntityReservedDef(param_1,(int)(param_2->nextState).number);
+    ScriptableCl_UnbindEntityReservedDef(localClientNum,(int)(cent->nextState).number);
   }
   return;
 }
@@ -3408,31 +3419,31 @@ void __cdecl CG_ClientCharacter_ShutdownEntity(LocalClientNum_t param_1,centity_
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_ClientCharacter_ResetEntity(LocalClientNum_t param_1,centity_t *param_2)
+void __cdecl CG_ClientCharacter_ResetEntity(LocalClientNum_t localClientNum,centity_t *cent)
 
 {
   CGCharacterState *_Dst;
   
-  if (param_2 == (centity_t *)0x0) {
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",0x6ad,
                        ASSERT_TYPE_ASSERT,"(cent)","%s");
   }
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",0x6ae,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if ((param_2->flags & 1) != 0) {
-    if ((param_2->nextState).eType != ET_CLIENT_CHARACTER) {
+  if ((cent->flags & 1) != 0) {
+    if ((cent->nextState).eType != ET_CLIENT_CHARACTER) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",
                          0x6b2,ASSERT_TYPE_ASSERT,"(cent->nextState.eType == ET_CLIENT_CHARACTER)",
                          "%s");
     }
-    _Dst = CG_ClientCharacter_GetCharacterState(param_1,param_2);
+    _Dst = CG_ClientCharacter_GetCharacterState(localClientNum,cent);
     memset(_Dst,0,0x12f8);
     if (_Dst->animTree != (XAnimTree *)0x0) {
       XAnimClearTreeNoObj(_Dst->animTree);
@@ -3465,28 +3476,28 @@ void __cdecl CG_ClientCharacter_ResetEntity(LocalClientNum_t param_1,centity_t *
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl CG_ClientCharacter_UpdateCheckAnimPackages(LocalClientNum_t param_1)
+void __cdecl CG_ClientCharacter_UpdateCheckAnimPackages(LocalClientNum_t localClientNum)
 
 {
-  char *pcVar1;
-  GameModeType GVar2;
-  DB_FastfileState DVar3;
-  longlong lVar4;
+  char *zoneName;
+  GameModeType GVar1;
+  DB_FastfileState DVar2;
+  longlong lVar3;
   
-  lVar4 = (longlong)(int)param_1;
-  GVar2 = Com_GameMode_GetActiveGameMode();
-  if (GVar2 == NONE) {
+  lVar3 = (longlong)(int)localClientNum;
+  GVar1 = Com_GameMode_GetActiveGameMode();
+  if (GVar1 == NONE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",0x6d6,
                        ASSERT_TYPE_ASSERT,"(activeGameMode)","%s");
   }
-  pcVar1 = s_fastfileNames[GVar2];
-  if (pcVar1 == (char *)0x0) {
-    s_characterAnimDataShared[lVar4].checkAnimPackagesLoaded = false;
+  zoneName = s_fastfileNames[GVar1];
+  if (zoneName == (char *)0x0) {
+    s_characterAnimDataShared[lVar3].checkAnimPackagesLoaded = false;
   }
-  if (s_characterAnimDataShared[lVar4].checkAnimPackagesLoaded != false) {
-    DVar3 = DB_PollFastfileState(pcVar1);
-    *(bool *)(lVar4 * 0x18 + 0x150e42488) = DVar3 != LOADED;
+  if (s_characterAnimDataShared[lVar3].checkAnimPackagesLoaded != false) {
+    DVar2 = DB_PollFastfileState(zoneName);
+    *(bool *)(lVar3 * 0x18 + 0x150e42488) = DVar2 != LOADED;
   }
   return;
 }
@@ -3529,22 +3540,22 @@ void __cdecl CG_ClientCharacter_UpdateCheckAnimPackages(LocalClientNum_t param_1
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl CG_ClientCharacter_ProcessEntity(LocalClientNum_t param_1,centity_t *param_2)
+void __cdecl CG_ClientCharacter_ProcessEntity(LocalClientNum_t localClientNum,centity_t *cent)
 
 {
-  entityState_t *peVar1;
-  uint uVar2;
-  char *pcVar3;
-  GameModeType GVar4;
-  bool bVar5;
-  short sVar6;
-  DB_FastfileState DVar7;
-  UICharacterState *pUVar8;
-  CGCharacterState *pCVar9;
-  DObj *pDVar10;
-  XAssetHeader XVar11;
-  longlong lVar12;
-  vec3_t *pvVar13;
+  entityState_t *es;
+  uint clientIndex;
+  char *zoneName;
+  GameModeType GVar1;
+  bool bVar2;
+  short sVar3;
+  DB_FastfileState DVar4;
+  UICharacterState *character;
+  CGCharacterState *pCVar5;
+  DObj *obj;
+  XAssetHeader XVar6;
+  longlong lVar7;
+  vec3_t *pvVar8;
   undefined1 auStackY_1d8 [32];
   uint local_188 [2];
   vec3_t local_180;
@@ -3559,62 +3570,63 @@ void __cdecl CG_ClientCharacter_ProcessEntity(LocalClientNum_t param_1,centity_t
   
   local_168 = 0xfffffffffffffffe;
   local_38 = __security_cookie ^ (ulonglong)auStackY_1d8;
-  lVar12 = (longlong)(int)param_1;
-  if (param_2 == (centity_t *)0x0) {
+  lVar7 = (longlong)(int)localClientNum;
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",0x6ee,
                        ASSERT_TYPE_ASSERT,"(cent)","%s");
   }
-  if ((param_2->flags & 1) == 0) {
+  if ((cent->flags & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",0x6ef,
                        ASSERT_TYPE_ASSERT,"(CENextValid( cent ))","%s");
   }
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",0x2d8,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  uVar2 = (param_2->nextState).clientNum;
-  sVar6 = CL_UICharacter_GetEntityNum(param_1,uVar2);
-  peVar1 = &param_2->nextState;
-  if (sVar6 != peVar1->number) {
-    CL_UICharacter_SetEntityNum(param_1,uVar2,peVar1->number);
+  clientIndex = (cent->nextState).clientNum;
+  sVar3 = CL_UICharacter_GetEntityNum(localClientNum,clientIndex);
+  es = &cent->nextState;
+  if (sVar3 != es->number) {
+    CL_UICharacter_SetEntityNum(localClientNum,clientIndex,es->number);
   }
-  pUVar8 = CL_UICharacter_GetState(param_1,(param_2->nextState).clientNum);
-  pCVar9 = CG_ClientCharacter_GetCharacterState(param_1,param_2);
-  if (pCVar9->animTree == (XAnimTree *)0x0) {
-    CG_ClientCharacter_CreateAnimTree(param_1,param_2);
+  character = CL_UICharacter_GetState(localClientNum,(cent->nextState).clientNum);
+  pCVar5 = CG_ClientCharacter_GetCharacterState(localClientNum,cent);
+  if (pCVar5->animTree == (XAnimTree *)0x0) {
+    CG_ClientCharacter_CreateAnimTree(localClientNum,cent);
   }
-  CG_ClientCharacter_ProcessPose(param_1,param_2);
-  CG_ClientCharacter_ResolveRequestedWeapons(param_1,pUVar8,&local_f8,&local_78,&local_b8);
-  CG_ClientCharacter_ProcessDObj(param_1,param_2,pUVar8,&local_f8,&local_78,&local_b8);
-  CG_ClientCharacter_ProcessAnimation(param_1,param_2);
-  GVar4 = Com_GameMode_GetActiveGameMode();
-  if (GVar4 == NONE) {
+  CG_ClientCharacter_ProcessPose(localClientNum,cent);
+  CG_ClientCharacter_ResolveRequestedWeapons(localClientNum,character,&local_f8,&local_78,&local_b8)
+  ;
+  CG_ClientCharacter_ProcessDObj(localClientNum,cent,character,&local_f8,&local_78,&local_b8);
+  CG_ClientCharacter_ProcessAnimation(localClientNum,cent);
+  GVar1 = Com_GameMode_GetActiveGameMode();
+  if (GVar1 == NONE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",0x6d6,
                        ASSERT_TYPE_ASSERT,"(activeGameMode)","%s");
   }
-  pcVar3 = s_fastfileNames[GVar4];
-  if (pcVar3 == (char *)0x0) {
-    s_characterAnimDataShared[lVar12].checkAnimPackagesLoaded = false;
+  zoneName = s_fastfileNames[GVar1];
+  if (zoneName == (char *)0x0) {
+    s_characterAnimDataShared[lVar7].checkAnimPackagesLoaded = false;
   }
-  if (s_characterAnimDataShared[lVar12].checkAnimPackagesLoaded != false) {
-    DVar7 = DB_PollFastfileState(pcVar3);
-    *(bool *)(lVar12 * 0x18 + 0x150e42488) = DVar7 != LOADED;
+  if (s_characterAnimDataShared[lVar7].checkAnimPackagesLoaded != false) {
+    DVar4 = DB_PollFastfileState(zoneName);
+    *(bool *)(lVar7 * 0x18 + 0x150e42488) = DVar4 != LOADED;
   }
   CG_ClientCharacter_ProcessFingerPoseAnimation
-            (param_1,param_2,&local_f8,(pUVar8->modelState).useAkimbo);
-  CG_ClientCharacter_PlayAnimFromWeaponTable(param_1,param_2,&local_f8);
-  CG_ClientCharacter_ProcessFacialAnimation(param_1,param_2);
-  bVar5 = CG_Entity_IsNoDraw(param_1,peVar1,(playerState_s *)0x0);
-  if ((!bVar5) && ((pUVar8->modelState).isHidden == false)) {
-    pDVar10 = Com_GetClientDObj((int)peVar1->number,param_1);
-    if (pDVar10 != (DObj *)0x0) {
-      CG_GetPoseOrigin(&param_2->pose,&local_180);
+            (localClientNum,cent,&local_f8,(character->modelState).useAkimbo);
+  CG_ClientCharacter_PlayAnimFromWeaponTable(localClientNum,cent,&local_f8);
+  CG_ClientCharacter_ProcessFacialAnimation(localClientNum,cent);
+  bVar2 = CG_Entity_IsNoDraw(localClientNum,es,(playerState_s *)0x0);
+  if ((!bVar2) && ((character->modelState).isHidden == false)) {
+    obj = Com_GetClientDObj((int)es->number,localClientNum);
+    if (obj != (DObj *)0x0) {
+      CG_GetPoseOrigin(&cent->pose,&local_180);
       local_180.v[2] = local_180.v[2] + 32.0;
       local_158.color = 0;
       local_158.scopeStencil = 0.0;
@@ -3642,38 +3654,39 @@ void __cdecl CG_ClientCharacter_ProcessEntity(LocalClientNum_t param_1,centity_t
       local_128.emissive = 0.0;
       local_128.atlasTime = 0.0;
       CG_Entity_AddDObjToScene
-                (param_1,pDVar10,&param_2->pose,(int)peVar1->number,0,&local_128,&local_158,
-                 &local_180,0.0,0);
-      pvVar13 = &local_180;
-      for (lVar12 = 0xc; lVar12 != 0; lVar12 = lVar12 + -1) {
-        *(undefined1 *)pvVar13 = 0;
-        pvVar13 = (vec3_t *)((longlong)&(pvVar13->_s_1).x + 1);
+                (localClientNum,obj,&cent->pose,(int)es->number,0,&local_128,&local_158,&local_180,
+                 0.0,0);
+      pvVar8 = &local_180;
+      for (lVar7 = 0xc; lVar7 != 0; lVar7 = lVar7 + -1) {
+        *(undefined1 *)pvVar8 = 0;
+        pvVar8 = (vec3_t *)((longlong)&(pvVar8->_s_1).x + 1);
       }
     }
-    bVar5 = ScriptableCl_GetIndexForEntity(param_1,param_2,local_188);
-    if (bVar5) {
-      ScriptableCl_UpdatePosition(param_1,local_188[0],param_2);
-      ScriptableCl_UpdateSharedInstance(param_1,local_188[0],(int)peVar1->number);
+    bVar2 = ScriptableCl_GetIndexForEntity(localClientNum,cent,local_188);
+    if (bVar2) {
+      ScriptableCl_UpdatePosition(localClientNum,local_188[0],cent);
+      ScriptableCl_UpdateSharedInstance(localClientNum,local_188[0],(int)es->number);
     }
     else {
-      bVar5 = Com_GameMode_SupportsFeature(CLIENT_CHARACTER_SCRIPTABLE);
-      if (bVar5) {
-        bVar5 = ScriptableCl_GetReservedIndexForEntity(param_1,(int)peVar1->number,local_170);
-        if (bVar5) {
-          bVar5 = NetConstStrings_GetClientCharacterName
-                            ((param_2->nextState).lerp.u.primaryLight.packedColorB_Fov,
+      bVar2 = Com_GameMode_SupportsFeature(CLIENT_CHARACTER_SCRIPTABLE);
+      if (bVar2) {
+        bVar2 = ScriptableCl_GetReservedIndexForEntity(localClientNum,(int)es->number,local_170);
+        if (bVar2) {
+          bVar2 = NetConstStrings_GetClientCharacterName
+                            ((cent->nextState).lerp.u.primaryLight.packedColorB_Fov,
                              (char **)&local_180);
-          if (!bVar5) {
+          if (!bVar2) {
             Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x144278de0);
           }
-          XVar11 = DB_FindXAssetHeader(ASSET_TYPE_CLIENTCHARACTER,(char *)local_180._0_8_,0);
-          if (XVar11.physicsLibrary == (PhysicsLibrary *)0x0) {
+          XVar6 = DB_FindXAssetHeader(ASSET_TYPE_CLIENTCHARACTER,(char *)local_180._0_8_,0);
+          if (XVar6.physicsLibrary == (PhysicsLibrary *)0x0) {
             Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143e1b9d8);
           }
-          if ((XVar11.scriptable)->nextScriptableDef != (ScriptableDef *)0x0) {
-            bVar5 = ScriptableCl_BindEntityReservedDef
-                              (param_1,(int)peVar1->number,(XVar11.scriptable)->nextScriptableDef);
-            if (!bVar5) {
+          if ((XVar6.scriptable)->nextScriptableDef != (ScriptableDef *)0x0) {
+            bVar2 = ScriptableCl_BindEntityReservedDef
+                              (localClientNum,(int)es->number,(XVar6.scriptable)->nextScriptableDef)
+            ;
+            if (!bVar2) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp"
                                  ,0x755,ASSERT_TYPE_ASSERT,"",
@@ -3699,8 +3712,8 @@ void __cdecl CG_ClientCharacter_ProcessEntity(LocalClientNum_t param_1,centity_t
 
 void __cdecl
 CG_ClientCharacter_CreateNoteModel
-          (LocalClientNum_t param_1,centity_t *param_2,CGCharacterState *param_3,char *param_4,
-          char *param_5,XAnimParts *param_6)
+          (LocalClientNum_t localClientNum,centity_t *cent,CGCharacterState *characterState,
+          char *modelName,char *attachTag,XAnimParts *animParts)
 
 {
   char *pcVar1;
@@ -3710,56 +3723,55 @@ CG_ClientCharacter_CreateNoteModel
   uint uVar5;
   CGCharacterState *_Dest;
   char *pcVar6;
+  CGCharacterState *s0;
   CGCharacterState *pCVar7;
-  CGCharacterState *pCVar8;
   
-  if (param_3 == (CGCharacterState *)0x0) {
+  if (characterState == (CGCharacterState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",0x761,
                        ASSERT_TYPE_ASSERT,"(characterState)","%s");
   }
-  if (param_4 == (char *)0x0) {
+  if (modelName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",0x762,
                        ASSERT_TYPE_ASSERT,"(modelName)","%s");
   }
-  if (param_5 == (char *)0x0) {
+  if (attachTag == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",0x763,
                        ASSERT_TYPE_ASSERT,"(attachTag)","%s");
   }
-  if (param_6 == (XAnimParts *)0x0) {
+  if (animParts == (XAnimParts *)0x0) {
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x144278ed0);
   }
   else {
-    pCVar7 = (CGCharacterState *)param_3->noteTrackModels;
-    pCVar8 = (CGCharacterState *)0x0;
-    if (pCVar7 != param_3 + 1) {
+    s0 = (CGCharacterState *)characterState->noteTrackModels;
+    pCVar7 = (CGCharacterState *)0x0;
+    if (s0 != characterState + 1) {
       do {
-        if (((*(XAnimParts **)((pCVar7->currentState).animState.animQueue[3].startNoteName + 8) ==
-              param_6) &&
-            (iVar4 = I_strnicmp((pCVar7->currentState).animState.animQueue[1].startNoteName + 0x14,
-                                param_5,0x7fffffff), iVar4 == 0)) &&
-           (iVar4 = I_strnicmp((char *)pCVar7,param_4,0x7fffffff), iVar4 == 0)) {
+        if (((*(XAnimParts **)((s0->currentState).animState.animQueue[3].startNoteName + 8) ==
+              animParts) &&
+            (iVar4 = I_strnicmp((s0->currentState).animState.animQueue[1].startNoteName + 0x14,
+                                attachTag,0x7fffffff), iVar4 == 0)) &&
+           (iVar4 = I_strnicmp((char *)s0,modelName,0x7fffffff), iVar4 == 0)) {
           return;
         }
-        if ((*(XAnimParts **)((pCVar7->currentState).animState.animQueue[3].startNoteName + 8) ==
-             (XAnimParts *)0x0) && (pCVar8 == (CGCharacterState *)0x0)) {
+        if ((*(XAnimParts **)((s0->currentState).animState.animQueue[3].startNoteName + 8) ==
+             (XAnimParts *)0x0) && (pCVar7 == (CGCharacterState *)0x0)) {
           bVar3 = true;
         }
         else {
           bVar3 = false;
         }
-        _Dest = pCVar7;
+        _Dest = s0;
         if (!bVar3) {
-          _Dest = pCVar8;
+          _Dest = pCVar7;
         }
-        pCVar7 = (CGCharacterState *)
-                 ((pCVar7->currentState).animState.animQueue[3].startNoteName + 0x10);
-        pCVar8 = _Dest;
-      } while (pCVar7 != param_3 + 1);
+        s0 = (CGCharacterState *)((s0->currentState).animState.animQueue[3].startNoteName + 0x10);
+        pCVar7 = _Dest;
+      } while (s0 != characterState + 1);
       if (_Dest != (CGCharacterState *)0x0) {
-        pcVar6 = param_6->name;
+        pcVar6 = animParts->name;
         cVar2 = *pcVar6;
         while (cVar2 != '\0') {
           if ((int)cVar2 - 0x41U < 0x1a) {
@@ -3773,13 +3785,14 @@ CG_ClientCharacter_CreateNoteModel
           pcVar6 = pcVar6 + 1;
           cVar2 = *pcVar1;
         }
-        uVar5 = CG_ClientCharacter_GetAnimIndex(param_1,param_2,param_6->name);
+        uVar5 = CG_ClientCharacter_GetAnimIndex(localClientNum,cent,animParts->name);
         if (uVar5 != 0) {
-          strncpy((char *)_Dest,param_4,0x104);
-          strncpy((_Dest->currentState).animState.animQueue[1].startNoteName + 0x14,param_5,0x104);
-          *(XAnimParts **)((_Dest->currentState).animState.animQueue[3].startNoteName + 8) = param_6
+          strncpy((char *)_Dest,modelName,0x104);
+          strncpy((_Dest->currentState).animState.animQueue[1].startNoteName + 0x14,attachTag,0x104)
           ;
-          param_3->flags = param_3->flags | 1;
+          *(XAnimParts **)((_Dest->currentState).animState.animQueue[3].startNoteName + 8) =
+               animParts;
+          characterState->flags = characterState->flags | 1;
           return;
         }
                     /* WARNING: Subroutine does not return */
@@ -3818,25 +3831,26 @@ CG_ClientCharacter_CreateNoteModel
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
 void __cdecl
-CG_ClientCharacter_ProcessNoteTrack(LocalClientNum_t param_1,uint param_2,XAnimNotify *param_3)
+CG_ClientCharacter_ProcessNoteTrack
+          (LocalClientNum_t localClientNum,uint entityIndex,XAnimNotify *notify)
 
 {
-  centity_t *pcVar1;
-  UICharacterAnimItem *pUVar2;
-  byte bVar3;
-  byte bVar4;
-  XAnimParts *pXVar5;
+  centity_t *cent;
+  UICharacterAnimItem *animName;
+  byte bVar1;
+  byte bVar2;
+  XAnimParts *pXVar3;
+  char *s1;
+  int iVar4;
+  CgEntitySystem *pCVar5;
+  CGCharacterState *characterState;
   char *pcVar6;
-  int iVar7;
-  CgEntitySystem *pCVar8;
-  CGCharacterState *pCVar9;
-  char *pcVar10;
-  DObj *pDVar11;
-  uint uVar12;
-  uint uVar13;
-  char *pcVar14;
-  CGCharacterState *_Dst;
-  longlong lVar15;
+  DObj *obj;
+  uint uVar7;
+  uint uVar8;
+  char *pcVar9;
+  CGCharacterState *s0;
+  longlong lVar10;
   undefined1 auStackY_3d8 [32];
   char *local_398;
   char *local_390;
@@ -3848,46 +3862,46 @@ CG_ClientCharacter_ProcessNoteTrack(LocalClientNum_t param_1,uint param_2,XAnimN
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_3d8;
-  local_380 = param_3;
-  if (LOCAL_CLIENT_1 < param_1) {
+  local_380 = notify;
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",0x7d7,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (0x7ff < param_2) {
+  if (0x7ff < entityIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",0x7d8,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entityIndex ) < (unsigned)( ( 2048 ) )",
                        "entityIndex doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  if (param_3 == (XAnimNotify *)0x0) {
+  if (notify == (XAnimNotify *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",0x7d9,
                        ASSERT_TYPE_ASSERT,"(notify)","%s");
   }
-  pCVar8 = CgEntitySystem::GetEntitySystem(param_1);
-  if (0x7ff < param_2) {
+  pCVar5 = CgEntitySystem::GetEntitySystem(localClientNum);
+  if (0x7ff < entityIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x206,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entityIndex ) < (unsigned)( (( 2048 ) + 0) )"
                        ,"entityIndex doesn\'t index MAX_LOCAL_CENTITIES\n\t%i not in [0, %i)");
   }
-  pcVar1 = pCVar8->m_entities + (int)param_2;
-  if ((pcVar1->flags & 1) == 0) {
+  cent = pCVar5->m_entities + (int)entityIndex;
+  if ((cent->flags & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",0x7dc,
                        ASSERT_TYPE_ASSERT,"(CENextValid( cent ))","%s");
   }
-  if ((pcVar1->nextState).eType != ET_CLIENT_CHARACTER) {
+  if ((cent->nextState).eType != ET_CLIENT_CHARACTER) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",0x7dd,
                        ASSERT_TYPE_ASSERT,"(cent->nextState.eType == ET_CLIENT_CHARACTER)","%s");
   }
-  pCVar9 = CG_ClientCharacter_GetCharacterState(param_1,pcVar1);
-  if (pCVar9->animTree == (XAnimTree *)0x0) {
-    CG_ClientCharacter_CreateAnimTree(param_1,pcVar1);
+  characterState = CG_ClientCharacter_GetCharacterState(localClientNum,cent);
+  if (characterState->animTree == (XAnimTree *)0x0) {
+    CG_ClientCharacter_CreateAnimTree(localClientNum,cent);
   }
   memset(local_158,0,0x104);
   memset(local_268,0,0x104);
@@ -3895,202 +3909,201 @@ CG_ClientCharacter_ProcessNoteTrack(LocalClientNum_t param_1,uint param_2,XAnimN
   local_398 = (char *)0x0;
   local_390 = (char *)0x0;
   local_388 = (char *)0x0;
-  pcVar10 = SL_ConvertToString(param_3->noteName);
-  iVar7 = Com_ParseNoteTrack(pcVar10,local_158,local_268,local_378,&local_398,&local_390,&local_388)
-  ;
-  pcVar6 = local_388;
-  pcVar10 = local_390;
-  if (iVar7 != 3) {
-    if (iVar7 != 2) {
-      if (iVar7 != 1) {
+  pcVar6 = SL_ConvertToString(notify->noteName);
+  iVar4 = Com_ParseNoteTrack(pcVar6,local_158,local_268,local_378,&local_398,&local_390,&local_388);
+  s1 = local_388;
+  pcVar6 = local_390;
+  if (iVar4 != 3) {
+    if (iVar4 != 2) {
+      if (iVar4 != 1) {
         return;
       }
-      pcVar10 = "cc_weapon_unhide";
+      pcVar6 = "cc_weapon_unhide";
       if (local_398 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                            ASSERT_TYPE_SANITY,"( s0 )","%s");
       }
-      lVar15 = 0x7fffffff;
+      lVar10 = 0x7fffffff;
       do {
-        bVar3 = pcVar10[(longlong)(local_398 + -0x144279180)];
-        uVar13 = (uint)bVar3;
-        bVar4 = *pcVar10;
-        pcVar10 = pcVar10 + 1;
-        if (lVar15 == 0) break;
-        if ((uint)bVar3 != (uint)bVar4) {
-          uVar13 = bVar3 + 0x20;
-          if (0x19 < bVar3 - 0x41) {
-            uVar13 = (uint)bVar3;
+        bVar1 = pcVar6[(longlong)(local_398 + -0x144279180)];
+        uVar8 = (uint)bVar1;
+        bVar2 = *pcVar6;
+        pcVar6 = pcVar6 + 1;
+        if (lVar10 == 0) break;
+        if ((uint)bVar1 != (uint)bVar2) {
+          uVar8 = bVar1 + 0x20;
+          if (0x19 < bVar1 - 0x41) {
+            uVar8 = (uint)bVar1;
           }
-          uVar12 = bVar4 + 0x20;
-          if (0x19 < bVar4 - 0x41) {
-            uVar12 = (uint)bVar4;
+          uVar7 = bVar2 + 0x20;
+          if (0x19 < bVar2 - 0x41) {
+            uVar7 = (uint)bVar2;
           }
-          if (uVar13 != uVar12) {
-            pcVar10 = "cc_sling_hide";
+          if (uVar8 != uVar7) {
+            pcVar6 = "cc_sling_hide";
             if (local_398 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                                  ASSERT_TYPE_SANITY,"( s0 )","%s");
             }
-            lVar15 = 0x7fffffff;
+            lVar10 = 0x7fffffff;
             goto LAB_141bf5658;
           }
         }
-        lVar15 = lVar15 + -1;
-      } while (uVar13 != 0);
-      CL_UICharacter_SetCharacterWeaponVisible(param_1,(pcVar1->nextState).clientNum,true);
+        lVar10 = lVar10 + -1;
+      } while (uVar8 != 0);
+      CL_UICharacter_SetCharacterWeaponVisible(localClientNum,(cent->nextState).clientNum,true);
       return;
     }
-    pcVar10 = "cc_xa_facial";
+    pcVar6 = "cc_xa_facial";
     if (local_398 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                          ASSERT_TYPE_SANITY,"( s0 )","%s");
     }
-    lVar15 = 0x7fffffff;
+    lVar10 = 0x7fffffff;
     do {
-      bVar3 = (local_398 + -0x144279170)[(longlong)pcVar10];
-      uVar13 = (uint)bVar3;
-      bVar4 = *pcVar10;
-      pcVar10 = pcVar10 + 1;
-      if (lVar15 == 0) break;
-      if ((uint)bVar3 != (uint)bVar4) {
-        uVar13 = bVar3 + 0x20;
-        if (0x19 < bVar3 - 0x41) {
-          uVar13 = (uint)bVar3;
+      bVar1 = (local_398 + -0x144279170)[(longlong)pcVar6];
+      uVar8 = (uint)bVar1;
+      bVar2 = *pcVar6;
+      pcVar6 = pcVar6 + 1;
+      if (lVar10 == 0) break;
+      if ((uint)bVar1 != (uint)bVar2) {
+        uVar8 = bVar1 + 0x20;
+        if (0x19 < bVar1 - 0x41) {
+          uVar8 = (uint)bVar1;
         }
-        uVar12 = bVar4 + 0x20;
-        if (0x19 < bVar4 - 0x41) {
-          uVar12 = (uint)bVar4;
+        uVar7 = bVar2 + 0x20;
+        if (0x19 < bVar2 - 0x41) {
+          uVar7 = (uint)bVar2;
         }
-        if (uVar13 != uVar12) {
+        if (uVar8 != uVar7) {
           return;
         }
       }
-      lVar15 = lVar15 + -1;
-    } while (uVar13 != 0);
+      lVar10 = lVar10 + -1;
+    } while (uVar8 != 0);
     if (local_390 != (char *)0x0) {
-      Core_strcpy((pCVar9->noteFacialAnim).animName,0x104,local_390);
+      Core_strcpy((characterState->noteFacialAnim).animName,0x104,local_390);
       return;
     }
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",0x7bb,
                        ASSERT_TYPE_ASSERT,"(animName)","%s");
   }
-  pcVar14 = "cc_xm_createontag";
+  pcVar9 = "cc_xm_createontag";
   if (local_398 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
   }
-  lVar15 = 0x7fffffff;
+  lVar10 = 0x7fffffff;
   do {
-    bVar3 = pcVar14[(longlong)(local_398 + -0x144279140)];
-    uVar13 = (uint)bVar3;
-    bVar4 = *pcVar14;
-    pcVar14 = pcVar14 + 1;
-    if (lVar15 == 0) break;
-    if ((uint)bVar3 != (uint)bVar4) {
-      uVar13 = bVar3 + 0x20;
-      if (0x19 < bVar3 - 0x41) {
-        uVar13 = (uint)bVar3;
+    bVar1 = pcVar9[(longlong)(local_398 + -0x144279140)];
+    uVar8 = (uint)bVar1;
+    bVar2 = *pcVar9;
+    pcVar9 = pcVar9 + 1;
+    if (lVar10 == 0) break;
+    if ((uint)bVar1 != (uint)bVar2) {
+      uVar8 = bVar1 + 0x20;
+      if (0x19 < bVar1 - 0x41) {
+        uVar8 = (uint)bVar1;
       }
-      uVar12 = bVar4 + 0x20;
-      if (0x19 < bVar4 - 0x41) {
-        uVar12 = (uint)bVar4;
+      uVar7 = bVar2 + 0x20;
+      if (0x19 < bVar2 - 0x41) {
+        uVar7 = (uint)bVar2;
       }
-      if (uVar13 != uVar12) {
-        pcVar14 = "cc_xm_destroyontag";
+      if (uVar8 != uVar7) {
+        pcVar9 = "cc_xm_destroyontag";
         if (local_398 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                              ASSERT_TYPE_SANITY,"( s0 )","%s");
         }
-        lVar15 = 0x7fffffff;
+        lVar10 = 0x7fffffff;
         goto LAB_141bf5305;
       }
     }
-    lVar15 = lVar15 + -1;
-  } while (uVar13 != 0);
-  CG_ClientCharacter_CreateNoteModel(param_1,pcVar1,pCVar9,local_390,local_388,local_380->animParts)
-  ;
+    lVar10 = lVar10 + -1;
+  } while (uVar8 != 0);
+  CG_ClientCharacter_CreateNoteModel
+            (localClientNum,cent,characterState,local_390,local_388,local_380->animParts);
   return;
   while( true ) {
-    if ((uint)bVar3 != (uint)bVar4) {
-      uVar13 = bVar3 + 0x20;
-      if (0x19 < bVar3 - 0x41) {
-        uVar13 = (uint)bVar3;
+    if ((uint)bVar1 != (uint)bVar2) {
+      uVar8 = bVar1 + 0x20;
+      if (0x19 < bVar1 - 0x41) {
+        uVar8 = (uint)bVar1;
       }
-      uVar12 = bVar4 + 0x20;
-      if (0x19 < bVar4 - 0x41) {
-        uVar12 = (uint)bVar4;
+      uVar7 = bVar2 + 0x20;
+      if (0x19 < bVar2 - 0x41) {
+        uVar7 = (uint)bVar2;
       }
-      if (uVar13 != uVar12) {
-        uVar13 = pCVar9->currentQueueIndex + 1;
-        if (pCVar9->currentQueueIndex == 0) {
+      if (uVar8 != uVar7) {
+        uVar8 = characterState->currentQueueIndex + 1;
+        if (characterState->currentQueueIndex == 0) {
           return;
         }
-        if (uVar13 == (pCVar9->currentState).animState.animQueueEnd) {
+        if (uVar8 == (characterState->currentState).animState.animQueueEnd) {
           return;
         }
-        pUVar2 = (pCVar9->currentState).animState.animQueue + (uVar13 & 7);
-        pcVar10 = SL_ConvertToString(local_380->noteName);
-        iVar7 = I_strcmp(pcVar10,pUVar2->startNoteName);
-        if (iVar7 != 0) {
+        animName = (characterState->currentState).animState.animQueue + (uVar8 & 7);
+        pcVar6 = SL_ConvertToString(local_380->noteName);
+        iVar4 = I_strcmp(pcVar6,animName->startNoteName);
+        if (iVar4 != 0) {
           return;
         }
         CG_ClientCharacter_PlayAnimation
-                  (param_1,pcVar1,pUVar2->animName,pUVar2->blendTime,pUVar2->startTime);
-        pCVar9->currentQueueIndex = pCVar9->currentQueueIndex + 1;
+                  (localClientNum,cent,animName->animName,animName->blendTime,animName->startTime);
+        characterState->currentQueueIndex = characterState->currentQueueIndex + 1;
         return;
       }
     }
-    lVar15 = lVar15 + -1;
-    if (uVar13 == 0) break;
+    lVar10 = lVar10 + -1;
+    if (uVar8 == 0) break;
 LAB_141bf5658:
-    bVar3 = (local_398 + -0x144279198)[(longlong)pcVar10];
-    uVar13 = (uint)bVar3;
-    bVar4 = *pcVar10;
-    pcVar10 = pcVar10 + 1;
-    if (lVar15 == 0) break;
+    bVar1 = (local_398 + -0x144279198)[(longlong)pcVar6];
+    uVar8 = (uint)bVar1;
+    bVar2 = *pcVar6;
+    pcVar6 = pcVar6 + 1;
+    if (lVar10 == 0) break;
   }
-  if ((pcVar1->flags & 1) == 0) {
+  if ((cent->flags & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",0x7c8,
                        ASSERT_TYPE_ASSERT,"(CENextValid( cent ))","%s");
   }
-  pDVar11 = Com_GetClientDObj((int)(pcVar1->nextState).number,param_1);
-  if (pDVar11 == (DObj *)0x0) {
+  obj = Com_GetClientDObj((int)(cent->nextState).number,localClientNum);
+  if (obj == (DObj *)0x0) {
     return;
   }
-  BG_HideSlingBonesForDObj(pDVar11,true);
+  BG_HideSlingBonesForDObj(obj,true);
   return;
   while( true ) {
-    if ((uint)bVar3 != (uint)bVar4) {
-      uVar13 = bVar3 + 0x20;
-      if (0x19 < bVar3 - 0x41) {
-        uVar13 = (uint)bVar3;
+    if ((uint)bVar1 != (uint)bVar2) {
+      uVar8 = bVar1 + 0x20;
+      if (0x19 < bVar1 - 0x41) {
+        uVar8 = (uint)bVar1;
       }
-      uVar12 = bVar4 + 0x20;
-      if (0x19 < bVar4 - 0x41) {
-        uVar12 = (uint)bVar4;
+      uVar7 = bVar2 + 0x20;
+      if (0x19 < bVar2 - 0x41) {
+        uVar7 = (uint)bVar2;
       }
-      if (uVar13 != uVar12) {
+      if (uVar8 != uVar7) {
         return;
       }
     }
-    lVar15 = lVar15 + -1;
-    if (uVar13 == 0) break;
+    lVar10 = lVar10 + -1;
+    if (uVar8 == 0) break;
 LAB_141bf5305:
-    bVar3 = pcVar14[(longlong)(local_398 + -0x144279158)];
-    uVar13 = (uint)bVar3;
-    bVar4 = *pcVar14;
-    pcVar14 = pcVar14 + 1;
-    if (lVar15 == 0) break;
+    bVar1 = pcVar9[(longlong)(local_398 + -0x144279158)];
+    uVar8 = (uint)bVar1;
+    bVar2 = *pcVar9;
+    pcVar9 = pcVar9 + 1;
+    if (lVar10 == 0) break;
   }
-  pXVar5 = local_380->animParts;
+  pXVar3 = local_380->animParts;
   if (local_390 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",0x799,
@@ -4101,22 +4114,22 @@ LAB_141bf5305:
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",0x79a,
                        ASSERT_TYPE_ASSERT,"(attachTag)","%s");
   }
-  _Dst = (CGCharacterState *)pCVar9->noteTrackModels;
+  s0 = (CGCharacterState *)characterState->noteTrackModels;
   while( true ) {
-    if (_Dst == pCVar9 + 1) {
+    if (s0 == characterState + 1) {
       return;
     }
-    if (((*(XAnimParts **)((_Dst->currentState).animState.animQueue[3].startNoteName + 8) == pXVar5)
-        && (iVar7 = I_strnicmp((_Dst->currentState).animState.animQueue[1].startNoteName + 0x14,
-                               pcVar6,0x7fffffff), iVar7 == 0)) &&
-       (iVar7 = I_strnicmp((char *)_Dst,pcVar10,0x7fffffff), iVar7 == 0)) break;
-    _Dst = (CGCharacterState *)((_Dst->currentState).animState.animQueue[3].startNoteName + 0x10);
+    if (((*(XAnimParts **)((s0->currentState).animState.animQueue[3].startNoteName + 8) == pXVar3)
+        && (iVar4 = I_strnicmp((s0->currentState).animState.animQueue[1].startNoteName + 0x14,s1,
+                               0x7fffffff), iVar4 == 0)) &&
+       (iVar4 = I_strnicmp((char *)s0,pcVar6,0x7fffffff), iVar4 == 0)) break;
+    s0 = (CGCharacterState *)((s0->currentState).animState.animQueue[3].startNoteName + 0x10);
   }
-  if (_Dst == pCVar9 + 1) {
+  if (s0 == characterState + 1) {
     return;
   }
-  memset(_Dst,0,0x210);
-  pCVar9->flags = pCVar9->flags | 1;
+  memset(s0,0,0x210);
+  characterState->flags = characterState->flags | 1;
   return;
 }
 
@@ -4125,40 +4138,40 @@ LAB_141bf5305:
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl CG_ClientCharacter_HasCharacterModels(LocalClientNum_t param_1,uint param_2)
+bool __cdecl CG_ClientCharacter_HasCharacterModels(LocalClientNum_t localClientNum,uint clientIndex)
 
 {
   UICharacterState *pUVar1;
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",0x81c,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (0x13 < param_2) {
+  if (0x13 < clientIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",0x81d,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( clientIndex ) < (unsigned)( MAX_CLIENT_CHARACTERS )",
                        "clientIndex doesn\'t index MAX_CLIENT_CHARACTERS\n\t%i not in [0, %i)");
   }
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",0xae,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (clientUIActives[(int)param_1].connectionState != CA_ACTIVE) {
+  if (clientUIActives[(int)localClientNum].connectionState != CA_ACTIVE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",0x81e,
                        ASSERT_TYPE_ASSERT,
                        "(CL_IsLocalClientConnectionActiveForAnyServer( localClientNum ))",
                        "%s\n\tShould not call this outside of an active game session");
   }
-  pUVar1 = CL_UICharacter_GetState(param_1,param_2);
+  pUVar1 = CL_UICharacter_GetState(localClientNum,clientIndex);
   return (pUVar1->modelState).bodyPartModelCount != 0;
 }
 
@@ -4170,11 +4183,12 @@ bool __cdecl CG_ClientCharacter_HasCharacterModels(LocalClientNum_t param_1,uint
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 bool __cdecl
-CG_ClientCharacter_GetCharacterLoadedInternal(LocalClientNum_t param_1,uint param_2,bool param_3)
+CG_ClientCharacter_GetCharacterLoadedInternal
+          (LocalClientNum_t localClientNum,uint clientIndex,bool isVerbosePrint)
 
 {
   bool bVar1;
-  UICharacterState *pUVar2;
+  UICharacterState *character;
   undefined1 auStackY_128 [32];
   Weapon local_e8;
   Weapon local_a8;
@@ -4182,39 +4196,40 @@ CG_ClientCharacter_GetCharacterLoadedInternal(LocalClientNum_t param_1,uint para
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_128;
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",0x82c,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (0x13 < param_2) {
+  if (0x13 < clientIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",0x82d,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( clientIndex ) < (unsigned)( MAX_CLIENT_CHARACTERS )",
                        "clientIndex doesn\'t index MAX_CLIENT_CHARACTERS\n\t%i not in [0, %i)");
   }
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",0xae,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (clientUIActives[(int)param_1].connectionState != CA_ACTIVE) {
+  if (clientUIActives[(int)localClientNum].connectionState != CA_ACTIVE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",0x82e,
                        ASSERT_TYPE_ASSERT,
                        "(CL_IsLocalClientConnectionActiveForAnyServer( localClientNum ))",
                        "%s\n\tShould not call this outside of an active game session");
   }
-  pUVar2 = CL_UICharacter_GetState(param_1,param_2);
-  CG_ClientCharacter_ResolveRequestedWeapons(param_1,pUVar2,&local_68,&local_a8,&local_e8);
+  character = CL_UICharacter_GetState(localClientNum,clientIndex);
+  CG_ClientCharacter_ResolveRequestedWeapons(localClientNum,character,&local_68,&local_a8,&local_e8)
+  ;
   bVar1 = CG_ClientCharacter_UpdateCharacterLoadedFlags
-                    (param_1,pUVar2,&local_68,&local_a8,&local_e8,(CharacterDObjLoadedFlags *)0x0,
-                     param_3);
+                    (localClientNum,character,&local_68,&local_a8,&local_e8,
+                     (CharacterDObjLoadedFlags *)0x0,isVerbosePrint);
   return bVar1;
 }
 
@@ -4223,12 +4238,12 @@ CG_ClientCharacter_GetCharacterLoadedInternal(LocalClientNum_t param_1,uint para
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl CG_ClientCharacter_GetCharacterLoaded(LocalClientNum_t param_1,uint param_2)
+bool __cdecl CG_ClientCharacter_GetCharacterLoaded(LocalClientNum_t localClientNum,uint clientIndex)
 
 {
   bool bVar1;
   
-  bVar1 = CG_ClientCharacter_GetCharacterLoadedInternal(param_1,param_2,false);
+  bVar1 = CG_ClientCharacter_GetCharacterLoadedInternal(localClientNum,clientIndex,false);
   return bVar1;
 }
 
@@ -4241,76 +4256,77 @@ bool __cdecl CG_ClientCharacter_GetCharacterLoaded(LocalClientNum_t param_1,uint
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl CG_ClientCharacter_GetCharacterStreamed(LocalClientNum_t param_1,uint param_2)
+bool __cdecl
+CG_ClientCharacter_GetCharacterStreamed(LocalClientNum_t localClientNum,uint clientIndex)
 
 {
-  centity_t *pcVar1;
-  bool bVar2;
-  ushort uVar3;
-  CgEntitySystem *pCVar4;
-  CGCharacterState *pCVar5;
+  centity_t *cent;
+  bool bVar1;
+  ushort uVar2;
+  CgEntitySystem *pCVar3;
+  CGCharacterState *pCVar4;
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",0x841,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (0x13 < param_2) {
+  if (0x13 < clientIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",0x842,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( clientIndex ) < (unsigned)( MAX_CLIENT_CHARACTERS )",
                        "clientIndex doesn\'t index MAX_CLIENT_CHARACTERS\n\t%i not in [0, %i)");
   }
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",0xae,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (clientUIActives[(int)param_1].connectionState != CA_ACTIVE) {
+  if (clientUIActives[(int)localClientNum].connectionState != CA_ACTIVE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",0x843,
                        ASSERT_TYPE_ASSERT,
                        "(CL_IsLocalClientConnectionActiveForAnyServer( localClientNum ))",
                        "%s\n\tShould not call this outside of an active game session");
   }
-  uVar3 = CL_UICharacter_GetEntityNum(param_1,param_2);
-  if (uVar3 < 0x800) {
-    pCVar4 = CgEntitySystem::GetEntitySystem(param_1);
-    if (pCVar4 == (CgEntitySystem *)0x0) {
+  uVar2 = CL_UICharacter_GetEntityNum(localClientNum,clientIndex);
+  if (uVar2 < 0x800) {
+    pCVar3 = CgEntitySystem::GetEntitySystem(localClientNum);
+    if (pCVar3 == (CgEntitySystem *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",
                          0x84c,ASSERT_TYPE_ASSERT,"( ( cgEntitySystem != nullptr ) )",
                          "( cgEntitySystem ) = %p");
     }
-    if (0x7ff < uVar3) {
+    if (0x7ff < uVar2) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x216,
                          ASSERT_TYPE_ASSERT,
                          "(unsigned)( entityIndex ) < (unsigned)( (( 2048 ) + 0) )",
                          "entityIndex doesn\'t index MAX_LOCAL_CENTITIES\n\t%i not in [0, %i)");
     }
-    pcVar1 = pCVar4->m_entities + (short)uVar3;
-    if (pcVar1 == (centity_t *)0x0) {
+    cent = pCVar3->m_entities + (short)uVar2;
+    if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",
                          0x84f,ASSERT_TYPE_ASSERT,"( ( cent != nullptr ) )","( cent ) = %p");
     }
-    if ((pcVar1->flags & 1) != 0) {
-      pCVar5 = CG_ClientCharacter_GetCharacterState(param_1,pcVar1);
-      if (pCVar5 == (CGCharacterState *)0x0) {
+    if ((cent->flags & 1) != 0) {
+      pCVar4 = CG_ClientCharacter_GetCharacterState(localClientNum,cent);
+      if (pCVar4 == (CGCharacterState *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_character.cpp",
                            0x857,ASSERT_TYPE_ASSERT,"( ( characterState != nullptr ) )",
                            "( characterState ) = %p");
       }
-      bVar2 = CG_ClientCharacter_IsDObjDirty(param_1,pcVar1,pCVar5->loadState,pCVar5->flags);
-      if (!bVar2) {
-        return pCVar5->streamState;
+      bVar1 = CG_ClientCharacter_IsDObjDirty(localClientNum,cent,pCVar4->loadState,pCVar4->flags);
+      if (!bVar1) {
+        return pCVar4->streamState;
       }
     }
   }
@@ -4322,10 +4338,11 @@ bool __cdecl CG_ClientCharacter_GetCharacterStreamed(LocalClientNum_t param_1,ui
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_ClientCharacter_PrintCharacterNotLoadedModels(LocalClientNum_t param_1,uint param_2)
+void __cdecl
+CG_ClientCharacter_PrintCharacterNotLoadedModels(LocalClientNum_t localClientNum,uint clientIndex)
 
 {
-  CG_ClientCharacter_GetCharacterLoadedInternal(param_1,param_2,true);
+  CG_ClientCharacter_GetCharacterLoadedInternal(localClientNum,clientIndex,true);
   return;
 }
 

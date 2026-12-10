@@ -3,11 +3,11 @@
 // 142FF2850  registerViewer  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/extensions/viewers/innersphere/hknpinnersphereviewer.cpp:22)
 // global s_tag register:00000000 HighGlobal int (4)
 
-void __cdecl hknpInnerSphereViewer::registerViewer(hkProcessFactory *param_1)
+void __cdecl hknpInnerSphereViewer::registerViewer(hkProcessFactory *factory)
 
 {
   s_tag = hkProcessFactory::registerProcess
-                    (param_1,"Physics/Rigid Bodies/Advanced/Inner Spheres",create,
+                    (factory,"Physics/Rigid Bodies/Advanced/Inner Spheres",create,
                      (hkProcessRegisterFlags)0x0);
   return;
 }
@@ -18,7 +18,7 @@ void __cdecl hknpInnerSphereViewer::registerViewer(hkProcessFactory *param_1)
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
 hkProcess * __cdecl
-hknpInnerSphereViewer::create(hkArray<hkProcessContext_*,hkContainerHeapAllocator> *param_1)
+hknpInnerSphereViewer::create(hkArray<hkProcessContext_*,hkContainerHeapAllocator> *contexts)
 
 {
   hkMemoryRouter *phVar1;
@@ -33,7 +33,7 @@ hknpInnerSphereViewer::create(hkArray<hkProcessContext_*,hkContainerHeapAllocato
            (**(code **)((longlong)*phVar1->m_heap + 8))(phVar1->m_heap,0x68);
   phVar3 = (hknpInnerSphereViewer *)0x0;
   if (phVar2 != (hknpInnerSphereViewer *)0x0) {
-    phVar3 = hknpInnerSphereViewer(phVar2,param_1);
+    phVar3 = hknpInnerSphereViewer(phVar2,contexts);
   }
   phVar2 = (hknpInnerSphereViewer *)&phVar3->field_0x18;
   if (phVar3 == (hknpInnerSphereViewer *)0x0) {
@@ -47,14 +47,14 @@ hknpInnerSphereViewer::create(hkArray<hkProcessContext_*,hkContainerHeapAllocato
 
 hknpInnerSphereViewer * __thiscall
 hknpInnerSphereViewer::hknpInnerSphereViewer
-          (hknpInnerSphereViewer *this,hkArray<hkProcessContext_*,hkContainerHeapAllocator> *param_1
-          )
+          (hknpInnerSphereViewer *this,
+          hkArray<hkProcessContext_*,hkContainerHeapAllocator> *contexts)
 
 {
   hkArrayView<hkProcessContext_*> local_18;
   
-  local_18.m_begin = *(hkProcessContext ***)param_1;
-  local_18.m_end = local_18.m_begin + *(int *)&param_1->field_0x8;
+  local_18.m_begin = *(hkProcessContext ***)contexts;
+  local_18.m_end = local_18.m_begin + *(int *)&contexts->field_0x8;
   hknpViewer::hknpViewer((hknpViewer *)this,&local_18);
   *(undefined ***)this = vftable_for_hkReferencedObject_;
   *(undefined ***)&this->field_0x18 = vftable_for_hkProcess_;
@@ -78,7 +78,7 @@ int __thiscall hknpInnerSphereViewer::getProcessTag(hknpInnerSphereViewer *this)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __thiscall hknpInnerSphereViewer::step(hknpInnerSphereViewer *this,float param_1)
+void __thiscall hknpInnerSphereViewer::step(hknpInnerSphereViewer *this,float deltaTime)
 
 {
   longlong lVar1;
@@ -92,11 +92,11 @@ void __thiscall hknpInnerSphereViewer::step(hknpInnerSphereViewer *this,float pa
   uint uVar8;
   uint uVar9;
   ulonglong uVar10;
-  hkTransformf *phVar11;
-  longlong lVar12;
+  hkTransformf *a;
+  longlong lVar11;
   undefined1 in_register_00001244 [60];
-  float fVar13;
-  undefined1 auVar14 [64];
+  float deltaTime_00;
+  undefined1 auVar12 [64];
   undefined1 auStackY_188 [32];
   uint local_148;
   float local_144;
@@ -110,25 +110,25 @@ void __thiscall hknpInnerSphereViewer::step(hknpInnerSphereViewer *this,float pa
   hkDisplaySphere local_f8;
   ulonglong local_58;
   
-  auVar14._4_60_ = in_register_00001244;
-  auVar14._0_4_ = param_1;
+  auVar12._4_60_ = in_register_00001244;
+  auVar12._0_4_ = deltaTime;
   local_58 = __security_cookie ^ (ulonglong)auStackY_188;
-  auVar14 = ZEXT1664(auVar14._0_16_);
+  auVar12 = ZEXT1664(auVar12._0_16_);
   local_130 = this;
   this_00 = (hkPackInt<4>)TlsGetValue(hkMonitorStream__m_instance.m_slotID);
-  fVar13 = auVar14._0_4_;
+  deltaTime_00 = auVar12._0_4_;
   local_140 = this_00;
   if (this_00 != (hkPackInt<4>)0x0) {
     hkMonitorStream::timerBegin((hkMonitorStream *)this_00,"TtInnerSphereViewer");
-    fVar13 = auVar14._0_4_;
+    deltaTime_00 = auVar12._0_4_;
   }
-  hknpViewer::step((hknpViewer *)this,fVar13);
-  lVar12 = *(longlong *)&this->field_0x40;
-  local_120 = lVar12;
-  if (lVar12 != 0) {
+  hknpViewer::step((hknpViewer *)this,deltaTime_00);
+  lVar11 = *(longlong *)&this->field_0x40;
+  local_120 = lVar11;
+  if (lVar11 != 0) {
     local_148 = 0;
-    if (0 < *(int *)(lVar12 + 0x30)) {
-      lVar5 = *(longlong *)(lVar12 + 0x28);
+    if (0 < *(int *)(lVar11 + 0x30)) {
+      lVar5 = *(longlong *)(lVar11 + 0x28);
       do {
         if (*(longlong *)(lVar5 + (longlong)(int)local_148 * 0x10) != 0) {
           hVar7 = local_140;
@@ -136,7 +136,7 @@ void __thiscall hknpInnerSphereViewer::step(hknpInnerSphereViewer *this,float pa
           break;
         }
         local_148 = local_148 + 1;
-      } while ((int)local_148 < *(int *)(lVar12 + 0x30));
+      } while ((int)local_148 < *(int *)(lVar11 + 0x30));
     }
   }
 LAB_142ff2bd5:
@@ -165,18 +165,18 @@ LAB_142ff298f:
 joined_r0x000142ff29e8:
   while (uVar9 != 0xffffffff) {
 LAB_142ff29fa:
-    phVar11 = (hkTransformf *)(uVar10 * 0xb0 + lVar1);
-    if (phVar11[1].m_translation.m_quad.m128_i32[1] != -1) {
-      plVar6 = *(longlong **)&phVar11[1].m_rotation.field_0x20;
+    a = (hkTransformf *)(uVar10 * 0xb0 + lVar1);
+    if (a[1].m_translation.m_quad.m128_i32[1] != -1) {
+      plVar6 = *(longlong **)&a[1].m_rotation.field_0x20;
       if ((*(byte *)(plVar6 + 3) & 1) == 0) {
         plVar6 = (longlong *)0x0;
       }
       if (plVar6 != (longlong *)0x0) {
         (**(code **)(*plVar6 + 0xf8))(plVar6,&local_118);
-        hkVector4f::setTransformedPos((hkVector4f *)&local_108,phVar11,(hkVector4f *)&local_118);
+        hkVector4f::setTransformedPos((hkVector4f *)&local_108,a,(hkVector4f *)&local_118);
         local_118.m128_f32 = (float  [4])vblendps_avx(local_108.m128_f32,local_118.m128_f32,8);
         hVar7 = (hkPackInt<4>)((ulonglong)hVar7 ^ (ulonglong)((local_148 ^ hVar7.m_value) & 0xf));
-        local_144 = phVar11[1].m_translation.m_quad.m128_f32[0];
+        local_144 = a[1].m_translation.m_quad.m128_f32[0];
         local_128 = hVar7;
         bVar3 = hkServerObjectSerializer::getOrCreateTypeStreamId
                           (*(hkServerObjectSerializer **)(*(longlong *)&phVar2->field_0x20 + 0x38),
@@ -194,7 +194,7 @@ LAB_142ff29fa:
     uVar9 = (uint)uVar10;
     do {
       uVar9 = uVar9 + 1;
-      lVar12 = local_120;
+      lVar11 = local_120;
       if (uVar8 <= uVar9) goto LAB_142ff2b4f;
       uVar10 = (ulonglong)uVar9;
     } while ((*(byte *)(uVar10 * 0xb0 + 0x44 + lVar1) & 0xf) == 0);
@@ -202,11 +202,11 @@ LAB_142ff29fa:
 LAB_142ff2b4f:
   local_148 = local_148 + 1;
   this_00 = local_140;
-  if (*(int *)(lVar12 + 0x30) <= (int)local_148) goto LAB_142ff2bd5;
-  lVar5 = *(longlong *)(lVar12 + 0x28);
+  if (*(int *)(lVar11 + 0x30) <= (int)local_148) goto LAB_142ff2bd5;
+  lVar5 = *(longlong *)(lVar11 + 0x28);
   while (*(longlong *)(lVar5 + (longlong)(int)local_148 * 0x10) == 0) {
     local_148 = local_148 + 1;
-    if (*(int *)(lVar12 + 0x30) <= (int)local_148) goto LAB_142ff2bd5;
+    if (*(int *)(lVar11 + 0x30) <= (int)local_148) goto LAB_142ff2bd5;
   }
   if (local_148 == 0xffffffff) goto LAB_142ff2bd5;
   goto LAB_142ff298f;

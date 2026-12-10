@@ -4,16 +4,15 @@
 
 void __thiscall
 xbox::services::debug_output::write
-          (debug_output *this,
-          basic_string<char,std::char_traits<char>,std::allocator<char>_> *param_1)
+          (debug_output *this,basic_string<char,std::char_traits<char>,std::allocator<char>_> *msg)
 
 {
-  if (0xf < *(ulonglong *)&param_1->field_0x18) {
-    param_1 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)param_1;
+  if (0xf < *(ulonglong *)&msg->field_0x18) {
+    msg = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)msg;
   }
                     /* WARNING: Could not recover jumptable at 0x00014326592d. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  OutputDebugStringA((LPCSTR)param_1);
+  OutputDebugStringA((LPCSTR)msg);
   return;
 }
 

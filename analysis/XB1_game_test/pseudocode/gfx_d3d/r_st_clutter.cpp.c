@@ -103,10 +103,10 @@ void __cdecl R_ST_ResetClutterLayers(void)
 // 140AE00D0  R_ST_SelectClutterCollection  (gfx_d3d/r_st_clutter.cpp:74)
 // global s_selectedClutterCollection 145088910 HighGlobal int (4)
 
-void __cdecl R_ST_SelectClutterCollection(int param_1)
+void __cdecl R_ST_SelectClutterCollection(int clutterCollectionIndex)
 
 {
-  s_selectedClutterCollection = param_1;
+  s_selectedClutterCollection = clutterCollectionIndex;
   return;
 }
 
@@ -125,10 +125,10 @@ void __thiscall PMem_ScopedBeginEndAlloc::~PMem_ScopedBeginEndAlloc(PMem_ScopedB
 // global s_clutterCollectionToggles 1495a9428 HighGlobal bool * (8)
 // ptradd PTRADD 1495a9428 -1 1
 
-bool __cdecl R_ST_ClutterCollectionEnabled(uint param_1)
+bool __cdecl R_ST_ClutterCollectionEnabled(uint clutterCollectionIndex)
 
 {
-  return s_clutterCollectionToggles[param_1];
+  return s_clutterCollectionToggles[clutterCollectionIndex];
 }
 
 
@@ -163,30 +163,30 @@ bool __cdecl R_ST_ClutterCollectionEnabled(uint param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl RB_ST_ClutterUpdateStats(ComputeCmdBufState *param_1,GfxBackEndData *param_2)
+void __cdecl RB_ST_ClutterUpdateStats(ComputeCmdBufState *state,GfxBackEndData *data)
 
 {
+  uint dataSize;
   uint uVar1;
-  uint uVar2;
-  int iVar3;
-  uint uVar4;
+  int iVar2;
+  uint uVar3;
   
   if (((rgp.world)->smodels).clutterCollectionCount != 0) {
-    iVar3 = Dvar_GetInt_Internal_DebugName(DVARINT_cg_drawClutterInfo,"cg_drawClutterInfo");
-    uVar2 = s_clutterReadBackRing.cpuIndex;
-    uVar4 = s_clutterReadBackRing.readbackIndex;
-    uVar1 = s_clutterReadBackRing.instanceCountBufferSize;
-    if (iVar3 != 0) {
-      R_CopyBufferData(param_1,s_clutterReadBackRing.clutterCollectionGPUDataReadback +
-                               s_clutterReadBackRing.readbackIndex,0,
+    iVar2 = Dvar_GetInt_Internal_DebugName(DVARINT_cg_drawClutterInfo,"cg_drawClutterInfo");
+    uVar1 = s_clutterReadBackRing.cpuIndex;
+    uVar3 = s_clutterReadBackRing.readbackIndex;
+    dataSize = s_clutterReadBackRing.instanceCountBufferSize;
+    if (iVar2 != 0) {
+      R_CopyBufferData(state,s_clutterReadBackRing.clutterCollectionGPUDataReadback +
+                             s_clutterReadBackRing.readbackIndex,0,
                        (GfxWrappedBuffer *)&((rgp.world)->smodels).clutterCollectionGPUDataBuffer,0,
                        s_clutterReadBackRing.instanceCountBufferSize);
-      s_clutterReadBackRing.readbackIndex = (uVar4 + 1) % 3;
-      uVar4 = (uVar2 + 1) % 3;
+      s_clutterReadBackRing.readbackIndex = (uVar3 + 1) % 3;
+      uVar3 = (uVar1 + 1) % 3;
       R_ReadbackGfxWrappedBuffer
-                (s_clutterReadBackRing.clutterCollectionGPUDataReadback + uVar2,
-                 s_clutterReadBackRing.clutterCollectionGPUDataCPU[uVar4],uVar1);
-      s_clutterReadBackRing.cpuIndex = uVar4;
+                (s_clutterReadBackRing.clutterCollectionGPUDataReadback + uVar1,
+                 s_clutterReadBackRing.clutterCollectionGPUDataCPU[uVar3],dataSize);
+      s_clutterReadBackRing.cpuIndex = uVar3;
     }
   }
   return;
@@ -205,10 +205,10 @@ GfxClutterCollectionGPUData * __cdecl R_ST_GetClutterCollectionGPUDataBuffer(voi
 
 // 140ADF810  R_ST_GetClutterLayerBitmaskSizeBytes  (gfx_d3d/r_st_clutter.cpp:194)
 
-uint __cdecl R_ST_GetClutterLayerBitmaskSizeBytes(StTerrainClutterLayer *param_1)
+uint __cdecl R_ST_GetClutterLayerBitmaskSizeBytes(StTerrainClutterLayer *layer)
 
 {
-  return ((param_1->tileCount).v[1] * (param_1->tileCount).v[0] & 0x1fffff) << 8;
+  return ((layer->tileCount).v[1] * (layer->tileCount).v[0] & 0x1fffff) << 8;
 }
 
 
@@ -266,13 +266,13 @@ void __cdecl R_ST_ClutterRegisterDvars(void)
 
 // 140ADEC90  R_ST_ClutterBitmask_StreamKeyLoadedFrontend  (gfx_d3d/r_st_clutter.cpp:230)
 
-void __cdecl R_ST_ClutterBitmask_StreamKeyLoadedFrontend(StreamKey *param_1)
+void __cdecl R_ST_ClutterBitmask_StreamKeyLoadedFrontend(StreamKey *streamKey)
 
 {
   ulong64 uVar1;
-  uchar *puVar2;
+  uchar *data;
   
-  uVar1 = (param_1->field3_0x30).assetHash;
+  uVar1 = (streamKey->field3_0x30).assetHash;
   if (*(int *)(uVar1 + 8) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_st_clutter.cpp",0xe8,
@@ -288,15 +288,15 @@ void __cdecl R_ST_ClutterBitmask_StreamKeyLoadedFrontend(StreamKey *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_st_clutter.cpp",0xea,
                        ASSERT_TYPE_ASSERT,"(bitmask->bitmaskBuffer.IsNull())","%s");
   }
-  if ((param_1->flags & 2) == 0) {
-    puVar2 = Stream_AddressSpace_ResolveHandle(&(param_1->data).dataHandle);
+  if ((streamKey->flags & 2) == 0) {
+    data = Stream_AddressSpace_ResolveHandle(&(streamKey->data).dataHandle);
   }
   else {
-    puVar2 = (param_1->data).residentData;
+    data = (streamKey->data).residentData;
   }
-  *(uchar **)(uVar1 + 0x10) = puVar2;
+  *(uchar **)(uVar1 + 0x10) = data;
   Load_GfxWrappedBuffer
-            ((GfxWrappedBuffer *)(uVar1 + 0x18),GfxWrappedBuffer_Raw,4,*(uint *)(uVar1 + 8),puVar2,
+            ((GfxWrappedBuffer *)(uVar1 + 0x18),GfxWrappedBuffer_Raw,4,*(uint *)(uVar1 + 8),data,
              "clutter sample bitmasks",0);
   return;
 }
@@ -304,10 +304,10 @@ void __cdecl R_ST_ClutterBitmask_StreamKeyLoadedFrontend(StreamKey *param_1)
 
 // 140ADEF00  R_ST_ClutterBitmask_StreamKeyUnloadedFrontend  (gfx_d3d/r_st_clutter.cpp:242)
 
-void __cdecl R_ST_ClutterBitmask_StreamKeyUnloadedFrontend(StreamKey *param_1)
+void __cdecl R_ST_ClutterBitmask_StreamKeyUnloadedFrontend(StreamKey *streamKey)
 
 {
-  *(undefined8 *)((param_1->field3_0x30).assetHash + 0x10) = 0;
+  *(undefined8 *)((streamKey->field3_0x30).assetHash + 0x10) = 0;
   return;
 }
 
@@ -317,7 +317,7 @@ void __cdecl R_ST_ClutterBitmask_StreamKeyUnloadedFrontend(StreamKey *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl R_ST_ClutterBitmask_StreamKeyUnloadedBackend(StreamKey *param_1)
+void __cdecl R_ST_ClutterBitmask_StreamKeyUnloadedBackend(StreamKey *streamKey)
 
 {
   ulong64 uVar1;
@@ -330,7 +330,7 @@ void __cdecl R_ST_ClutterBitmask_StreamKeyUnloadedBackend(StreamKey *param_1)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_58;
-  uVar1 = (param_1->field3_0x30).assetHash;
+  uVar1 = (streamKey->field3_0x30).assetHash;
   if ((*(longlong *)(uVar1 + 0x30) != 0) && (1 < *(uint *)(uVar1 + 0x28))) {
     R_ShutdownGfxWrappedBuffer((GfxWrappedBuffer *)(uVar1 + 0x18));
   }
@@ -348,30 +348,30 @@ void __cdecl R_ST_ClutterBitmask_StreamKeyUnloadedBackend(StreamKey *param_1)
 
 // 140ADEE10  R_ST_ClutterBitmask_StreamKeyPtrFixupRelocateBackend  (gfx_d3d/r_st_clutter.cpp:260)
 
-void __cdecl R_ST_ClutterBitmask_StreamKeyPtrFixupRelocateBackend(StreamKey *param_1)
+void __cdecl R_ST_ClutterBitmask_StreamKeyPtrFixupRelocateBackend(StreamKey *streamKey)
 
 {
   ulong64 uVar1;
   longlong lVar2;
-  uchar *puVar3;
+  uchar *data;
   
-  uVar1 = (param_1->field3_0x30).assetHash;
+  uVar1 = (streamKey->field3_0x30).assetHash;
   if (*(longlong *)(uVar1 + 0x10) != 0) {
-    if ((param_1->flags & 2) == 0) {
-      puVar3 = Stream_AddressSpace_ResolveHandle(&(param_1->data).dataHandle);
+    if ((streamKey->flags & 2) == 0) {
+      data = Stream_AddressSpace_ResolveHandle(&(streamKey->data).dataHandle);
     }
     else {
-      puVar3 = (param_1->data).residentData;
+      data = (streamKey->data).residentData;
     }
     lVar2 = ((GfxWrappedBuffer *)(uVar1 + 0x18))->_padding_;
-    *(uchar **)(uVar1 + 0x10) = puVar3;
+    *(uchar **)(uVar1 + 0x10) = data;
     *(longlong *)(uVar1 + 0x38) = lVar2;
     *(undefined8 *)(uVar1 + 0x40) = *(undefined8 *)(uVar1 + 0x20);
     *(undefined8 *)(uVar1 + 0x48) = *(undefined8 *)(uVar1 + 0x28);
     *(undefined8 *)(uVar1 + 0x50) = *(undefined8 *)(uVar1 + 0x30);
     Load_GfxWrappedBuffer
-              ((GfxWrappedBuffer *)(uVar1 + 0x18),GfxWrappedBuffer_Raw,4,*(uint *)(uVar1 + 8),puVar3
-               ,"clutter sample bitmasks",0);
+              ((GfxWrappedBuffer *)(uVar1 + 0x18),GfxWrappedBuffer_Raw,4,*(uint *)(uVar1 + 8),data,
+               "clutter sample bitmasks",0);
   }
   return;
 }
@@ -382,7 +382,7 @@ void __cdecl R_ST_ClutterBitmask_StreamKeyPtrFixupRelocateBackend(StreamKey *par
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl R_ST_ClutterBitmask_StreamKeyUnmapOldAddressBackend(StreamKey *param_1)
+void __cdecl R_ST_ClutterBitmask_StreamKeyUnmapOldAddressBackend(StreamKey *streamKey)
 
 {
   ulong64 uVar1;
@@ -395,7 +395,7 @@ void __cdecl R_ST_ClutterBitmask_StreamKeyUnmapOldAddressBackend(StreamKey *para
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_58;
-  uVar1 = (param_1->field3_0x30).assetHash;
+  uVar1 = (streamKey->field3_0x30).assetHash;
   if ((*(longlong *)(uVar1 + 0x50) != 0) && (1 < *(uint *)(uVar1 + 0x48))) {
     R_ShutdownGfxWrappedBuffer((GfxWrappedBuffer *)(uVar1 + 0x38));
     pGVar5 = R_GetNullGfxWrappedBuffer(&local_38);
@@ -642,12 +642,12 @@ void __cdecl R_ST_Clutter_ShutdownWorld(void)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl R_ST_ClutterSetSceneConstants(GfxViewInfo *param_1)
+void __cdecl R_ST_ClutterSetSceneConstants(GfxViewInfo *viewInfo)
 
 {
-  (param_1->input).sceneConstants.drawDistanceFlatteningPercent =
+  (viewInfo->input).sceneConstants.drawDistanceFlatteningPercent =
        (float)(r_st_clutterFlattenPercentage->current).integer;
-  (param_1->input).sceneConstants.clutterFirstInstanceIndex =
+  (viewInfo->input).sceneConstants.clutterFirstInstanceIndex =
        ((rgp.world)->smodels).clutterInstancePool.start;
   return;
 }
@@ -664,7 +664,7 @@ void __cdecl R_ST_ClutterSetSceneConstants(GfxViewInfo *param_1)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-StTerrainClutterLayer * __cdecl R_ST_GetClutterLayerForCollection(GfxClutterCollection *param_1)
+StTerrainClutterLayer * __cdecl R_ST_GetClutterLayerForCollection(GfxClutterCollection *collection)
 
 {
   if (s_stGlob.terrain == (StTerrain *)0x0) {
@@ -672,7 +672,7 @@ StTerrainClutterLayer * __cdecl R_ST_GetClutterLayerForCollection(GfxClutterColl
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_st_clutter.cpp",0x166,
                        ASSERT_TYPE_ASSERT,"(terrain)","%s");
   }
-  if ((s_stGlob.terrain)->surfaceCount <= (uint)param_1->terrainSurfaceIndex) {
+  if ((s_stGlob.terrain)->surfaceCount <= (uint)collection->terrainSurfaceIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_st_clutter.cpp",0x168,
                        ASSERT_TYPE_ASSERT,
@@ -681,8 +681,8 @@ StTerrainClutterLayer * __cdecl R_ST_GetClutterLayerForCollection(GfxClutterColl
                        "collection.terrainSurfaceIndex doesn\'t index terrain->surfaceCount\n\t%i not in [0, %i)"
                       );
   }
-  if ((s_stGlob.terrain)->surfaces[param_1->terrainSurfaceIndex].clutterLayerCount <=
-      (uint)param_1->clutterLayerIndex) {
+  if ((s_stGlob.terrain)->surfaces[collection->terrainSurfaceIndex].clutterLayerCount <=
+      (uint)collection->clutterLayerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_st_clutter.cpp",0x16b,
                        ASSERT_TYPE_ASSERT,
@@ -691,8 +691,8 @@ StTerrainClutterLayer * __cdecl R_ST_GetClutterLayerForCollection(GfxClutterColl
                        "collection.clutterLayerIndex doesn\'t index surface.clutterLayerCount\n\t%i not in [0, %i)"
                       );
   }
-  return (s_stGlob.terrain)->surfaces[param_1->terrainSurfaceIndex].clutterLayers +
-         param_1->clutterLayerIndex;
+  return (s_stGlob.terrain)->surfaces[collection->terrainSurfaceIndex].clutterLayers +
+         collection->clutterLayerIndex;
 }
 
 
@@ -701,7 +701,7 @@ StTerrainClutterLayer * __cdecl R_ST_GetClutterLayerForCollection(GfxClutterColl
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-vec2_t __cdecl R_ST_GetCameraCoords(vec3_t *param_1,GfxPlacement *param_2)
+vec2_t __cdecl R_ST_GetCameraCoords(vec3_t *cameraPos,GfxPlacement *surfacePlacement)
 
 {
   vec2_t vVar1;
@@ -712,13 +712,13 @@ vec2_t __cdecl R_ST_GetCameraCoords(vec3_t *param_1,GfxPlacement *param_2)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_68;
-  local_48.v[0] = param_1->v[0] - (param_2->origin).v[0];
-  local_48.v[1] = param_1->v[1] - (param_2->origin).v[1];
-  local_48.v[2] = param_1->v[2] - (param_2->origin).v[2];
-  local_38.v[0] = -(param_2->quat).v[0];
-  local_38.v[1] = -(param_2->quat).v[1];
-  local_38.v[3] = (param_2->quat).v[3];
-  local_38.v[2] = -(param_2->quat).v[2];
+  local_48.v[0] = cameraPos->v[0] - (surfacePlacement->origin).v[0];
+  local_48.v[1] = cameraPos->v[1] - (surfacePlacement->origin).v[1];
+  local_48.v[2] = cameraPos->v[2] - (surfacePlacement->origin).v[2];
+  local_38.v[0] = -(surfacePlacement->quat).v[0];
+  local_38.v[1] = -(surfacePlacement->quat).v[1];
+  local_38.v[3] = (surfacePlacement->quat).v[3];
+  local_38.v[2] = -(surfacePlacement->quat).v[2];
   QuatTransform(&local_38,&local_48,&local_28);
   vVar1.v[1] = local_28.v[1];
   vVar1.v[0] = local_28.v[0];
@@ -730,8 +730,8 @@ vec2_t __cdecl R_ST_GetCameraCoords(vec3_t *param_1,GfxPlacement *param_2)
 
 bool __cdecl
 R_ST_GetClutterTilesCovered
-          (vec2_t *param_1,vec2_t *param_2,float param_3,vec2_t *param_4,
-          base_vec2_t<unsigned_int> *param_5,base_vec2_t<unsigned_int> *param_6)
+          (vec2_t *coords,vec2_t *layerWorldSize,float drawDistance,vec2_t *tileSizeUV,
+          base_vec2_t<unsigned_int> *tileStart,base_vec2_t<unsigned_int> *tileCount)
 
 {
   float fVar1;
@@ -745,31 +745,31 @@ R_ST_GetClutterTilesCovered
   undefined1 auVar9 [16];
   undefined1 auVar10 [16];
   
-  fVar1 = (1.0 / param_2->v[0]) * param_1->v[0] + 0.5;
-  fVar5 = 0.5 - (1.0 / param_2->v[1]) * param_1->v[1];
-  fVar3 = (1.0 / param_2->v[0]) * param_3;
-  fVar4 = (1.0 / param_2->v[1]) * param_3;
+  fVar1 = (1.0 / layerWorldSize->v[0]) * coords->v[0] + 0.5;
+  fVar5 = 0.5 - (1.0 / layerWorldSize->v[1]) * coords->v[1];
+  fVar3 = (1.0 / layerWorldSize->v[0]) * drawDistance;
+  fVar4 = (1.0 / layerWorldSize->v[1]) * drawDistance;
   fVar6 = fVar1 - fVar3;
   if ((fVar6 <= 1.0) && (fVar7 = fVar5 - fVar4, fVar7 <= 1.0)) {
     fVar3 = fVar3 + fVar1;
     auVar9 = ZEXT816(0);
     if ((0.0 <= fVar3) && (fVar4 = fVar4 + fVar5, 0.0 <= fVar4)) {
-      fVar1 = param_4->v[0];
-      fVar5 = param_4->v[1];
+      fVar1 = tileSizeUV->v[0];
+      fVar5 = tileSizeUV->v[1];
       auVar10 = SUB6416(ZEXT464(0x3f800000),0);
       auVar2 = vminss_avx(ZEXT416((uint)fVar6),auVar10);
       auVar2 = vmaxss_avx(auVar2,auVar9);
       uVar8 = (uint)(longlong)(auVar2._0_4_ * (1.0 / fVar1));
-      param_5->v[0] = uVar8;
+      tileStart->v[0] = uVar8;
       auVar2 = vminss_avx(ZEXT416((uint)fVar7),auVar10);
       auVar2 = vmaxss_avx(auVar2,auVar9);
-      param_5->v[1] = (uint)(longlong)(auVar2._0_4_ * (1.0 / fVar5));
+      tileStart->v[1] = (uint)(longlong)(auVar2._0_4_ * (1.0 / fVar5));
       auVar2 = vminss_avx(ZEXT416((uint)fVar3),auVar10);
       auVar2 = vmaxss_avx(auVar2,auVar9);
       auVar10 = vminss_avx(ZEXT416((uint)fVar4),auVar10);
       auVar9 = vmaxss_avx(auVar10,auVar9);
-      param_6->v[0] = ((int)(longlong)(auVar2._0_4_ * (1.0 / fVar1)) - uVar8) + 1;
-      param_6->v[1] = ((int)(longlong)(auVar9._0_4_ * (1.0 / fVar5)) - param_5->v[1]) + 1;
+      tileCount->v[0] = ((int)(longlong)(auVar2._0_4_ * (1.0 / fVar1)) - uVar8) + 1;
+      tileCount->v[1] = ((int)(longlong)(auVar9._0_4_ * (1.0 / fVar5)) - tileStart->v[1]) + 1;
       return true;
     }
   }
@@ -806,8 +806,8 @@ R_ST_GetClutterTilesCovered
 
 bool __cdecl
 R_ST_GetClutterTilesCoveredForCollection
-          (vec3_t *param_1,GfxClutterCollection *param_2,base_vec2_t<unsigned_int> *param_3,
-          base_vec2_t<unsigned_int> *param_4)
+          (vec3_t *cameraPos,GfxClutterCollection *collection,base_vec2_t<unsigned_int> *tileStart,
+          base_vec2_t<unsigned_int> *tileCount)
 
 {
   ushort uVar1;
@@ -837,15 +837,15 @@ R_ST_GetClutterTilesCoveredForCollection
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_st_clutter.cpp",0x199,
                        ASSERT_TYPE_ASSERT,"(terrain)","%s");
   }
-  uVar1 = param_2->terrainSurfaceIndex;
-  uVar2 = param_2->clutterLayerIndex;
+  uVar1 = collection->terrainSurfaceIndex;
+  uVar2 = collection->clutterLayerIndex;
   pSVar3 = (s_stGlob.terrain)->surfaces;
   pSVar4 = pSVar3[uVar1].clutterLayers;
   fVar11 = rg.correctedLodParms.clutterRamp.biasWithoutFovScale;
   fVar15 = rg.correctedLodParms.clutterRamp.scaleWithoutFovScale;
   fVar9 = XModelGetLodOutDist(((rgp.world)->smodels).models
-                              [((rgp.world)->smodels).collections[param_2->smodelCollectionIndex].
-                               smodelIndex].model);
+                              [((rgp.world)->smodels).collections[collection->smodelCollectionIndex]
+                               .smodelIndex].model);
   fVar15 = (fVar9 - fVar11) / fVar15;
   local_98.v[0] = rg.correctedLodParms.origin.v[0] - pSVar3[uVar1].objToWld.origin.v[0];
   local_98.v[1] = rg.correctedLodParms.origin.v[1] - pSVar3[uVar1].objToWld.origin.v[1];
@@ -873,15 +873,15 @@ R_ST_GetClutterTilesCoveredForCollection
       auVar5 = vmaxss_avx(auVar5,auVar13);
       auVar6 = vminss_avx(ZEXT416((uint)fVar7),auVar14);
       auVar6 = vmaxss_avx(auVar6,auVar13);
-      param_3->v[1] = (uint)(longlong)(auVar6._0_4_ * fVar12);
+      tileStart->v[1] = (uint)(longlong)(auVar6._0_4_ * fVar12);
       auVar6 = vminss_avx(ZEXT416((uint)fVar9),auVar14);
       auVar6 = vmaxss_avx(auVar6,auVar13);
       uVar8 = (uint)(longlong)(auVar5._0_4_ * fVar11);
-      param_3->v[0] = uVar8;
-      param_4->v[0] = ((int)(longlong)(auVar6._0_4_ * fVar11) - uVar8) + 1;
+      tileStart->v[0] = uVar8;
+      tileCount->v[0] = ((int)(longlong)(auVar6._0_4_ * fVar11) - uVar8) + 1;
       auVar5 = vminss_avx(ZEXT416((uint)fVar10),auVar14);
       auVar13 = vmaxss_avx(auVar5,auVar13);
-      param_4->v[1] = ((int)(longlong)(auVar13._0_4_ * fVar12) - param_3->v[1]) + 1;
+      tileCount->v[1] = ((int)(longlong)(auVar13._0_4_ * fVar12) - tileStart->v[1]) + 1;
       return true;
     }
   }
@@ -899,8 +899,8 @@ R_ST_GetClutterTilesCoveredForCollection
 
 uint __cdecl
 R_ST_GetClutterTilesInstanceCount
-          (StDiskTerrainSurface *param_1,StTerrainClutterLayer *param_2,
-          base_vec2_t<unsigned_int> *param_3,base_vec2_t<unsigned_int> *param_4)
+          (StDiskTerrainSurface *surface,StTerrainClutterLayer *layer,
+          base_vec2_t<unsigned_int> *tileStart,base_vec2_t<unsigned_int> *tileCount)
 
 {
   uint uVar1;
@@ -908,31 +908,31 @@ R_ST_GetClutterTilesInstanceCount
   uint uVar3;
   uint uVar4;
   
-  if ((param_2->tileCount).v[0] <= param_3->v[0]) {
+  if ((layer->tileCount).v[0] <= tileStart->v[0]) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_st_clutter.cpp",0x1aa,
                        ASSERT_TYPE_ASSERT,"(tileStart.x < layer.tileCount.x)","%s");
   }
-  if ((param_2->tileCount).v[1] <= param_3->v[1]) {
+  if ((layer->tileCount).v[1] <= tileStart->v[1]) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_st_clutter.cpp",0x1ab,
                        ASSERT_TYPE_ASSERT,"(tileStart.y < layer.tileCount.y)","%s");
   }
-  if ((param_2->tileCount).v[0] < param_3->v[0] + param_4->v[0]) {
+  if ((layer->tileCount).v[0] < tileStart->v[0] + tileCount->v[0]) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_st_clutter.cpp",0x1ac,
                        ASSERT_TYPE_ASSERT,"(tileStart.x + tileCount.x <= layer.tileCount.x)","%s");
   }
-  if (param_3->v[1] + param_4->v[1] <= (param_2->tileCount).v[1]) {
+  if (tileStart->v[1] + tileCount->v[1] <= (layer->tileCount).v[1]) {
     uVar2 = 0;
     uVar4 = 0;
-    if (param_4->v[1] != 0) {
+    if (tileCount->v[1] != 0) {
       do {
         uVar3 = 0;
-        if (param_4->v[0] != 0) {
+        if (tileCount->v[0] != 0) {
           do {
-            uVar1 = (param_3->v[1] + uVar4) * (param_2->tileCount).v[0] + param_3->v[0] + uVar3;
-            if (param_1->clutterTileCount <= uVar1) {
+            uVar1 = (tileStart->v[1] + uVar4) * (layer->tileCount).v[0] + tileStart->v[0] + uVar3;
+            if (surface->clutterTileCount <= uVar1) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_st_clutter.cpp",
                                  0x1b8,ASSERT_TYPE_ASSERT,
@@ -940,13 +940,13 @@ R_ST_GetClutterTilesInstanceCount
                                  "index doesn\'t index surface.clutterTileCount\n\t%i not in [0, %i)"
                                 );
             }
-            uVar2 = uVar2 + param_1->clutterTileInstanceCounts
-                            [(ulonglong)param_2->tileInstanceCountOffset + (ulonglong)uVar1];
+            uVar2 = uVar2 + surface->clutterTileInstanceCounts
+                            [(ulonglong)layer->tileInstanceCountOffset + (ulonglong)uVar1];
             uVar3 = uVar3 + 1;
-          } while (uVar3 < param_4->v[0]);
+          } while (uVar3 < tileCount->v[0]);
         }
         uVar4 = uVar4 + 1;
-      } while (uVar4 < param_4->v[1]);
+      } while (uVar4 < tileCount->v[1]);
     }
     return uVar2;
   }

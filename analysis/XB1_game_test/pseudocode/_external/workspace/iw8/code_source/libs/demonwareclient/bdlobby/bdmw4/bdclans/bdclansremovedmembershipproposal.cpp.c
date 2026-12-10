@@ -30,18 +30,18 @@ bdClansRemovedMembershipProposal::bdClansRemovedMembershipProposal
 
 bool __thiscall
 bdStructBufferSerializer::writeOptionalObject<bdStructUserDetails>
-          (bdStructBufferSerializer *this,uint param_1,
-          bdStructOptionalObject<bdStructUserDetails> *param_2)
+          (bdStructBufferSerializer *this,uint tag,
+          bdStructOptionalObject<bdStructUserDetails> *object)
 
 {
   bool bVar1;
   
-  if (param_2->m_hasValue != false) {
-    bdHandleAssert(param_2->m_hasValue,"m_hasValue",
+  if (object->m_hasValue != false) {
+    bdHandleAssert(object->m_hasValue,"m_hasValue",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructoptionalobject.inl"
                    ,"bdStructOptionalObject<class bdStructUserDetails>::getValue",0x3c,
                    "Has no value");
-    bVar1 = writeObject(this,param_1,(bdStructBufferSerializable *)&(param_2->m_value).field_0x80);
+    bVar1 = writeObject(this,tag,(bdStructBufferSerializable *)&(object->m_value).field_0x80);
     return bVar1;
   }
   return true;
@@ -52,7 +52,7 @@ bdStructBufferSerializer::writeOptionalObject<bdStructUserDetails>
 
 bdClansRemovedMembershipProposal * __thiscall
 bdClansRemovedMembershipProposal::bdClansRemovedMembershipProposal
-          (bdClansRemovedMembershipProposal *this,bdClansGroupIdentifier *param_1)
+          (bdClansRemovedMembershipProposal *this,bdClansGroupIdentifier *group)
 
 {
   int in_R8D;
@@ -68,11 +68,11 @@ bdClansRemovedMembershipProposal::bdClansRemovedMembershipProposal
        &_vftable__for__bdReferencable__;
   (this->m_targetUser).m_hasValue = false;
   bdStructUserDetails::bdStructUserDetails(&(this->m_targetUser).m_value);
-  bdClansGroupIdentifier::bdClansGroupIdentifier(&this->m_group,param_1);
+  bdClansGroupIdentifier::bdClansGroupIdentifier(&this->m_group,group);
   this->m_cooldown = 0;
   bdStructBufferSerializable::~bdStructBufferSerializable
-            ((bdStructBufferSerializable *)&param_1->m_kind);
-  bdReferencable::~bdReferencable((bdReferencable *)&param_1->field_0x30);
+            ((bdStructBufferSerializable *)&group->m_kind);
+  bdReferencable::~bdReferencable((bdReferencable *)&group->field_0x30);
   return this;
 }
 
@@ -111,7 +111,7 @@ bdClansRemovedMembershipProposal::getTargetUser
           (bdClansRemovedMembershipProposal *this,bdUserAccountID *__return_storage_ptr__)
 
 {
-  char *pcVar1;
+  char *accountType;
   bdUserAccountID *local_res10;
   
   local_res10 = __return_storage_ptr__;
@@ -119,14 +119,14 @@ bdClansRemovedMembershipProposal::getTargetUser
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructoptionalobject.inl"
                  ,"bdStructOptionalObject<class bdStructUserDetails>::getValue",0x3c,"Has no value")
   ;
-  pcVar1 = bdUserDetails::getAccountType((bdUserDetails *)&(this->m_targetUser).m_value);
+  accountType = bdUserDetails::getAccountType((bdUserDetails *)&(this->m_targetUser).m_value);
   bdHandleAssert((this->m_targetUser).m_hasValue,"m_hasValue",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructoptionalobject.inl"
                  ,"bdStructOptionalObject<class bdStructUserDetails>::getValue",0x3c,"Has no value")
   ;
   local_res10 = (bdUserAccountID *)
                 bdUserDetails::getUserID((bdUserDetails *)&(this->m_targetUser).m_value);
-  bdUserAccountID::bdUserAccountID(__return_storage_ptr__,(ulong64 *)&local_res10,pcVar1);
+  bdUserAccountID::bdUserAccountID(__return_storage_ptr__,(ulong64 *)&local_res10,accountType);
   return __return_storage_ptr__;
 }
 
@@ -160,11 +160,11 @@ bdClansRemovedMembershipProposal::getCooldown(bdClansRemovedMembershipProposal *
 
 void __thiscall
 bdClansRemovedMembershipProposal::setTargetUser
-          (bdClansRemovedMembershipProposal *this,bdUserAccountID *param_1)
+          (bdClansRemovedMembershipProposal *this,bdUserAccountID *targetUser)
 
 {
   bdStructOptionalObject<bdStructUserDetails> *pbVar1;
-  char *pcVar2;
+  char *accountType;
   undefined1 auStack_1a8 [32];
   ulong64 local_188 [2];
   bdUserAccountID *local_178;
@@ -177,11 +177,11 @@ bdClansRemovedMembershipProposal::setTargetUser
   
   local_188[1] = 0xfffffffffffffffe;
   local_28._16_8_ = __security_cookie ^ (ulonglong)auStack_1a8;
-  local_178 = param_1;
-  pcVar2 = bdUserAccountID::getAccountType(param_1);
-  local_188[0] = bdUserAccountID::getUserID(param_1);
+  local_178 = targetUser;
+  accountType = bdUserAccountID::getAccountType(targetUser);
+  local_188[0] = bdUserAccountID::getUserID(targetUser);
   bdStructUserDetails::bdStructUserDetails
-            ((bdStructUserDetails *)(local_d0 + 0x18),local_188,pcVar2);
+            ((bdStructUserDetails *)(local_d0 + 0x18),local_188,accountType);
   local_168[0] = true;
   bdStructUserDetails::bdStructUserDetails
             ((bdStructUserDetails *)local_160,(bdStructUserDetails *)(local_d0 + 0x18));
@@ -203,8 +203,8 @@ bdClansRemovedMembershipProposal::setTargetUser
             ((bdStructBufferSerializable *)(local_38 + 0x10));
   bdUserDetails::~bdUserDetails((bdUserDetails *)local_38);
   bdReferencable::~bdReferencable((bdReferencable *)(local_38 + 0x10));
-  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&param_1->field_0x38);
-  bdReferencable::~bdReferencable((bdReferencable *)&param_1->field_0x38);
+  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&targetUser->field_0x38);
+  bdReferencable::~bdReferencable((bdReferencable *)&targetUser->field_0x38);
   return;
 }
 
@@ -213,21 +213,20 @@ bdClansRemovedMembershipProposal::setTargetUser
 
 void __thiscall
 bdClansRemovedMembershipProposal::setGroup
-          (bdClansRemovedMembershipProposal *this,bdClansGroupIdentifier *param_1)
+          (bdClansRemovedMembershipProposal *this,bdClansGroupIdentifier *group)
 
 {
   bdReferencable::operator=
             ((bdReferencable *)
              (&(this->m_group).field_0x8 + *(int *)(*(longlong *)&(this->m_group).field_0x8 + 4)),
-             (bdReferencable *)
-             (&param_1->field_0x8 + *(int *)(*(longlong *)&param_1->field_0x8 + 4)));
-  (this->m_group).m_kind = param_1->m_kind;
-  (this->m_group).m_id = param_1->m_id;
-  (this->m_group).m_rootKind = param_1->m_rootKind;
-  (this->m_group).m_rootID = param_1->m_rootID;
+             (bdReferencable *)(&group->field_0x8 + *(int *)(*(longlong *)&group->field_0x8 + 4)));
+  (this->m_group).m_kind = group->m_kind;
+  (this->m_group).m_id = group->m_id;
+  (this->m_group).m_rootKind = group->m_rootKind;
+  (this->m_group).m_rootID = group->m_rootID;
   bdStructBufferSerializable::~bdStructBufferSerializable
-            ((bdStructBufferSerializable *)&param_1->m_kind);
-  bdReferencable::~bdReferencable((bdReferencable *)&param_1->field_0x30);
+            ((bdStructBufferSerializable *)&group->m_kind);
+  bdReferencable::~bdReferencable((bdReferencable *)&group->field_0x30);
   return;
 }
 
@@ -235,10 +234,10 @@ bdClansRemovedMembershipProposal::setGroup
 // 1435C5450  setCooldown  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdmw4/bdclans/bdclansremovedmembershipproposal.cpp:60)
 
 void __thiscall
-bdClansRemovedMembershipProposal::setCooldown(bdClansRemovedMembershipProposal *this,uint param_1)
+bdClansRemovedMembershipProposal::setCooldown(bdClansRemovedMembershipProposal *this,uint cooldown)
 
 {
-  this->m_cooldown = param_1;
+  this->m_cooldown = cooldown;
   return;
 }
 
@@ -247,7 +246,7 @@ bdClansRemovedMembershipProposal::setCooldown(bdClansRemovedMembershipProposal *
 
 bool __thiscall
 bdClansRemovedMembershipProposal::serialize
-          (bdClansRemovedMembershipProposal *this,bdStructBufferSerializer *param_1)
+          (bdClansRemovedMembershipProposal *this,bdStructBufferSerializer *serializer)
 
 {
   bool bVar1;
@@ -259,16 +258,16 @@ bdClansRemovedMembershipProposal::serialize
                    ,"bdStructOptionalObject<class bdStructUserDetails>::getValue",0x3c,
                    "Has no value");
     bVar1 = bdStructBufferSerializer::writeObject
-                      (param_1,1,
+                      (serializer,1,
                        (bdStructBufferSerializable *)&(this->m_targetUser).m_value.field_0x80);
     if (!bVar1) {
       return false;
     }
   }
   bVar1 = bdStructBufferSerializer::writeObject
-                    (param_1,2,(bdStructBufferSerializable *)&this->m_group);
-  if ((bVar1) && (bVar1 = bdStructBufferSerializer::writeUInt32(param_1,3,this->m_cooldown), bVar1))
-  {
+                    (serializer,2,(bdStructBufferSerializable *)&this->m_group);
+  if ((bVar1) &&
+     (bVar1 = bdStructBufferSerializer::writeUInt32(serializer,3,this->m_cooldown), bVar1)) {
     return true;
   }
   return false;
@@ -282,7 +281,7 @@ bdClansRemovedMembershipProposal::serialize
 
 bool __thiscall
 bdClansRemovedMembershipProposal::deserialize
-          (bdClansRemovedMembershipProposal *this,bdStructBufferDeserializer *param_1)
+          (bdClansRemovedMembershipProposal *this,bdStructBufferDeserializer *deserializer)
 
 {
   bool bVar1;
@@ -297,10 +296,11 @@ bdClansRemovedMembershipProposal::deserialize
   local_38._16_8_ = __security_cookie ^ (ulonglong)auStack_f8;
   (this->m_targetUser).m_hasValue = false;
   bdStructUserDetails::bdStructUserDetails((bdStructUserDetails *)local_c8);
-  bVar1 = bdStructBufferDeserializer::readObject(param_1,1,(bdStructBufferSerializable *)local_48);
+  bVar1 = bdStructBufferDeserializer::readObject
+                    (deserializer,1,(bdStructBufferSerializable *)local_48);
   if (bVar1) {
     bVar1 = true;
-    bVar2 = bdStructBufferDeserializer::getLastReadResult(param_1);
+    bVar2 = bdStructBufferDeserializer::getLastReadResult(deserializer);
     if (bVar2 != BD_READ_SUCCESS_TAG_NOT_FOUND) {
       (this->m_targetUser).m_hasValue = true;
       bdUserDetails::operator=
@@ -320,8 +320,8 @@ bdClansRemovedMembershipProposal::deserialize
   bdReferencable::~bdReferencable((bdReferencable *)&local_38);
   if (((bVar1) &&
       (bVar1 = bdStructBufferDeserializer::readObject
-                         (param_1,2,(bdStructBufferSerializable *)&this->m_group), bVar1)) &&
-     (bVar1 = bdStructBufferDeserializer::readUInt32(param_1,3,&this->m_cooldown), bVar1)) {
+                         (deserializer,2,(bdStructBufferSerializable *)&this->m_group), bVar1)) &&
+     (bVar1 = bdStructBufferDeserializer::readUInt32(deserializer,3,&this->m_cooldown), bVar1)) {
     return true;
   }
   return false;
@@ -335,8 +335,8 @@ bdClansRemovedMembershipProposal::deserialize
 
 bool __thiscall
 bdStructBufferDeserializer::readOptionalObject<bdStructUserDetails>
-          (bdStructBufferDeserializer *this,uint param_1,
-          bdStructOptionalObject<bdStructUserDetails> *param_2)
+          (bdStructBufferDeserializer *this,uint tag,
+          bdStructOptionalObject<bdStructUserDetails> *object)
 
 {
   bool bVar1;
@@ -349,19 +349,19 @@ bdStructBufferDeserializer::readOptionalObject<bdStructUserDetails>
   
   local_d8 = 0xfffffffffffffffe;
   local_38._16_8_ = __security_cookie ^ (ulonglong)auStack_f8;
-  param_2->m_hasValue = false;
+  object->m_hasValue = false;
   bdStructUserDetails::bdStructUserDetails((bdStructUserDetails *)local_c8);
-  bVar1 = readObject(this,param_1,(bdStructBufferSerializable *)local_48);
+  bVar1 = readObject(this,tag,(bdStructBufferSerializable *)local_48);
   if (bVar1) {
     bVar1 = true;
     bVar2 = getLastReadResult(this);
     if (bVar2 != BD_READ_SUCCESS_TAG_NOT_FOUND) {
-      param_2->m_hasValue = true;
-      bdUserDetails::operator=((bdUserDetails *)&param_2->m_value,(bdUserDetails *)local_c8);
+      object->m_hasValue = true;
+      bdUserDetails::operator=((bdUserDetails *)&object->m_value,(bdUserDetails *)local_c8);
       bdReferencable::operator=
                 ((bdReferencable *)
-                 (&(param_2->m_value).field_0x88 +
-                 *(int *)(*(longlong *)&(param_2->m_value).field_0x88 + 4)),
+                 (&(object->m_value).field_0x88 +
+                 *(int *)(*(longlong *)&(object->m_value).field_0x88 + 4)),
                  (bdReferencable *)(local_48 + (longlong)*(int *)(local_48._8_8_ + 4) + 8));
     }
   }

@@ -2,8 +2,7 @@
 
 // 142BCAC40  hkObjectResource  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/serialize/resource/hkobjectresource.cpp:14)
 
-hkObjectResource * __thiscall
-hkObjectResource::hkObjectResource(hkObjectResource *this,Var *param_1)
+hkObjectResource * __thiscall hkObjectResource::hkObjectResource(hkObjectResource *this,Var *v)
 
 {
   ImplPtr IVar1;
@@ -11,9 +10,9 @@ hkObjectResource::hkObjectResource(hkObjectResource *this,Var *param_1)
   this->_padding_ = 0;
   this->_padding_ = (longlong)vftable;
   *(undefined4 *)&this->_padding_ = 0x1ffff;
-  (this->m_topLevelObject).m_addr = param_1->m_addr;
-  (this->m_topLevelObject).m_type.m_type = (param_1->m_type).m_type;
-  IVar1 = param_1->m_impl;
+  (this->m_topLevelObject).m_addr = v->m_addr;
+  (this->m_topLevelObject).m_type.m_type = (v->m_type).m_type;
+  IVar1 = v->m_impl;
   (this->m_topLevelObject).m_impl = IVar1;
   if (((ulonglong)IVar1 & 1) != 0) {
     hkReflect::Detail::Impl::addReference((Impl *)((ulonglong)IVar1 & 0xfffffffffffffffe));
@@ -67,8 +66,8 @@ char * __thiscall hkObjectResource::getName(hkObjectResource *this)
 
 void __thiscall
 hkObjectResource::getImportsExports
-          (hkObjectResource *this,hkArray<hkResource::Import,hkContainerHeapAllocator> *param_1,
-          hkArray<hkResource::Export,hkContainerHeapAllocator> *param_2)
+          (hkObjectResource *this,hkArray<hkResource::Import,hkContainerHeapAllocator> *impOut,
+          hkArray<hkResource::Export,hkContainerHeapAllocator> *expOut)
 
 {
   return;
@@ -77,7 +76,7 @@ hkObjectResource::getImportsExports
 
 // 142BCAE40  stealContentsPointer  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/serialize/resource/hkobjectresource.cpp:43)
 
-void * __thiscall hkObjectResource::stealContentsPointer(hkObjectResource *this,char *param_1)
+void * __thiscall hkObjectResource::stealContentsPointer(hkObjectResource *this,char *typeName)
 
 {
   void *pvVar1;

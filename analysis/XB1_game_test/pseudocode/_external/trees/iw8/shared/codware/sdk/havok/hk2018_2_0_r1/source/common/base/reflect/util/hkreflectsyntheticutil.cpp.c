@@ -2,55 +2,54 @@
 
 // 142BAC4C0  reflectConstruct  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/util/hkreflectsyntheticutil.cpp:21)
 
-void __cdecl
-hkReflect::Detail::SyntheticUtil::reflectConstruct(void *param_1,Type *param_2,int param_3)
+void __cdecl hkReflect::Detail::SyntheticUtil::reflectConstruct(void *addr,Type *type,int num)
 
 {
   Decl *pDVar1;
   bool bVar2;
   int iVar3;
   DeclFlags DVar4;
-  Type *pTVar5;
-  FieldDecl FVar6;
-  ulonglong uVar7;
+  Type *type_00;
+  FieldDecl FVar5;
+  ulonglong uVar6;
   undefined4 extraout_var;
-  _func___cdecl_void_void_ptr_Type_ptr_int *p_Var8;
-  void *pvVar9;
-  undefined8 *puVar10;
-  longlong lVar11;
+  _func___cdecl_void_void_ptr_Type_ptr_int *p_Var7;
+  void *pvVar8;
+  undefined8 *puVar9;
+  longlong lVar10;
   char local_res20 [8];
   Decl local_58;
   DataFieldDecl local_50;
   DeclIterAll local_48;
   
-  pTVar5 = Type::getValueAttribute<hk::SyntheticBase>(param_2,(Type *)0x0);
-  TypeDetail::reflectConstruct(param_1,pTVar5,param_3);
-  iVar3 = Type::getSizeOf(param_2);
-  lVar11 = (longlong)iVar3;
-  FVar6 = Type::findField(param_2,local_res20,true);
-  DataFieldDecl::DataFieldDecl(&local_50,*(Type **)FVar6);
+  type_00 = Type::getValueAttribute<hk::SyntheticBase>(type,(Type *)0x0);
+  TypeDetail::reflectConstruct(addr,type_00,num);
+  iVar3 = Type::getSizeOf(type);
+  lVar10 = (longlong)iVar3;
+  FVar5 = Type::findField(type,local_res20,true);
+  DataFieldDecl::DataFieldDecl(&local_50,*(Type **)FVar5);
   if (1 < (ulonglong)local_50) {
-    if (0 < param_3) {
-      uVar7 = (ulonglong)(uint)param_3;
-      pvVar9 = param_1;
+    if (0 < num) {
+      uVar6 = (ulonglong)(uint)num;
+      pvVar8 = addr;
       do {
-        *(short *)((longlong)pvVar9 + 0x10) = (short)iVar3;
-        *(undefined2 *)((longlong)pvVar9 + 0x12) = 1;
-        pvVar9 = (void *)((longlong)pvVar9 + lVar11);
-        uVar7 = uVar7 - 1;
-      } while (uVar7 != 0);
+        *(short *)((longlong)pvVar8 + 0x10) = (short)iVar3;
+        *(undefined2 *)((longlong)pvVar8 + 0x12) = 1;
+        pvVar8 = (void *)((longlong)pvVar8 + lVar10);
+        uVar6 = uVar6 - 1;
+      } while (uVar6 != 0);
     }
     iVar3 = FieldDecl::getOffset((FieldDecl *)&local_50);
-    puVar10 = (undefined8 *)((longlong)iVar3 + (longlong)param_1);
-    uVar7 = (ulonglong)(uint)param_3;
-    if (0 < param_3) {
+    puVar9 = (undefined8 *)((longlong)iVar3 + (longlong)addr);
+    uVar6 = (ulonglong)(uint)num;
+    if (0 < num) {
       do {
-        *puVar10 = param_2;
-        puVar10 = (undefined8 *)((longlong)puVar10 + lVar11);
-        uVar7 = uVar7 - 1;
-      } while (uVar7 != 0);
+        *puVar9 = type;
+        puVar9 = (undefined8 *)((longlong)puVar9 + lVar10);
+        uVar6 = uVar6 - 1;
+      } while (uVar6 != 0);
     }
-    DeclIterAll::DeclIterAll(&local_48,param_2,pTVar5->m_parent);
+    DeclIterAll::DeclIterAll(&local_48,type,type_00->m_parent);
     while ((pDVar1 = local_48.m_declCur + 1, local_48.m_declCur + 1 < local_48.m_declEnd ||
            (bVar2 = DeclIterAll::advance2(&local_48), pDVar1 = local_48.m_declCur, bVar2))) {
       local_48.m_declCur = pDVar1;
@@ -60,15 +59,15 @@ hkReflect::Detail::SyntheticUtil::reflectConstruct(void *param_1,Type *param_2,i
         bVar2 = DataFieldDecl::operator==((DataFieldDecl *)&local_58,&local_50);
         if (!bVar2) {
           iVar3 = FieldDecl::getOffset((FieldDecl *)&local_58);
-          pvVar9 = (void *)((longlong)iVar3 + (longlong)param_1);
-          p_Var8 = TypeDetail::getDefaultConstructionFunction((Type *)local_58.m_type.m_type);
-          if ((p_Var8 != (_func___cdecl_void_void_ptr_Type_ptr_int *)0x0) &&
-             (uVar7 = (ulonglong)(uint)param_3, 0 < param_3)) {
+          pvVar8 = (void *)((longlong)iVar3 + (longlong)addr);
+          p_Var7 = TypeDetail::getDefaultConstructionFunction((Type *)local_58.m_type.m_type);
+          if ((p_Var7 != (_func___cdecl_void_void_ptr_Type_ptr_int *)0x0) &&
+             (uVar6 = (ulonglong)(uint)num, 0 < num)) {
             do {
-              (*p_Var8)(pvVar9,(Type *)local_58.m_type.m_type,1);
-              pvVar9 = (void *)((longlong)pvVar9 + lVar11);
-              uVar7 = uVar7 - 1;
-            } while (uVar7 != 0);
+              (*p_Var7)(pvVar8,(Type *)local_58.m_type.m_type,1);
+              pvVar8 = (void *)((longlong)pvVar8 + lVar10);
+              uVar6 = uVar6 - 1;
+            } while (uVar6 != 0);
           }
         }
       }
@@ -168,47 +167,47 @@ void __thiscall hkReflect::Detail::SyntheticUtil::~SyntheticUtil(SyntheticUtil *
 
 // 142BAC750  s_findSuitableBase  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/util/hkreflectsyntheticutil.cpp:99)
 
-bool __cdecl s_findSuitableBase(Type *param_1,Type **param_2,Type **param_3)
+bool __cdecl s_findSuitableBase(Type *srcTypeIn,Type **stemOut,Type **nativeOut)
 
 {
-  Type *pTVar1;
-  undefined8 *puVar2;
-  hkFlags<hkReflect::Type::FlagBits,unsigned_int> hVar3;
+  Type *type;
+  undefined8 *puVar1;
+  hkFlags<hkReflect::Type::FlagBits,unsigned_int> hVar2;
   Type *this;
   undefined4 extraout_var;
-  Var *pVVar4;
+  Var *pVVar3;
   Var local_28;
   
-  pTVar1 = param_1->m_parent;
+  type = srcTypeIn->m_parent;
   do {
-    if (pTVar1 == (Type *)0x0) {
+    if (type == (Type *)0x0) {
       return false;
     }
-    this = hkReflect::typeFromType(pTVar1);
+    this = hkReflect::typeFromType(type);
     if ((this != (Type *)0x0) &&
-       (hVar3 = hkReflect::Type::getTypeFlags(this),
-       (*(uint *)CONCAT44(extraout_var,hVar3.m_storage) >> 5 & 1) == 0)) {
-      pVVar4 = hkReflect::TypeDetail::localFindAttribute
+       (hVar2 = hkReflect::Type::getTypeFlags(this),
+       (*(uint *)CONCAT44(extraout_var,hVar2.m_storage) >> 5 & 1) == 0)) {
+      pVVar3 = hkReflect::TypeDetail::localFindAttribute
                          (&local_28,this,(Type *)&hk::SyntheticBase::typeData);
-      puVar2 = pVVar4->m_addr;
+      puVar1 = pVVar3->m_addr;
       if (((ulonglong)local_28.m_impl & 1) != 0) {
         hkReflect::Detail::Impl::removeReference
                   ((Impl *)((ulonglong)local_28.m_impl & 0xfffffffffffffffe));
       }
-      if (puVar2 != (undefined8 *)0x0) {
-        *param_2 = pTVar1;
-        *param_3 = (Type *)*puVar2;
+      if (puVar1 != (undefined8 *)0x0) {
+        *stemOut = type;
+        *nativeOut = (Type *)*puVar1;
         return true;
       }
     }
-    pTVar1 = pTVar1->m_parent;
+    type = type->m_parent;
   } while( true );
 }
 
 
 // 142BABDE0  getValueAttribute<hk::SyntheticBase>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/core/hkreflecttype.inl:102)
 
-Type * __thiscall hkReflect::Type::getValueAttribute<hk::SyntheticBase>(Type *this,Type *param_1)
+Type * __thiscall hkReflect::Type::getValueAttribute<hk::SyntheticBase>(Type *this,Type *ifNotFound)
 
 {
   undefined8 *puVar1;
@@ -223,20 +222,20 @@ Type * __thiscall hkReflect::Type::getValueAttribute<hk::SyntheticBase>(Type *th
   if (puVar1 != (undefined8 *)0x0) {
     return (Type *)*puVar1;
   }
-  return param_1;
+  return ifNotFound;
 }
 
 
 // 142BAC6F0  s_deleteTypeAndName  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/util/hkreflectsyntheticutil.cpp:130)
 
-void __cdecl s_deleteTypeAndName(Type *param_1,hkMemoryAllocator *param_2,ulong64 param_3)
+void __cdecl s_deleteTypeAndName(Type *type,hkMemoryAllocator *allocator,ulong64 data)
 
 {
-  char *pcVar1;
+  char *s;
   
-  pcVar1 = hkReflect::Type::getName(param_1);
-  hkString::strFree(pcVar1);
-  hkReflect::TypeBuilder::deallocateType(param_1,param_2,param_3);
+  s = hkReflect::Type::getName(type);
+  hkString::strFree(s);
+  hkReflect::TypeBuilder::deallocateType(type,allocator,data);
   return;
 }
 
@@ -247,10 +246,10 @@ void __cdecl s_deleteTypeAndName(Type *param_1,hkMemoryAllocator *param_2,ulong6
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-Type * __cdecl hkReflect::Detail::SyntheticUtil::build(Type *param_1)
+Type * __cdecl hkReflect::Detail::SyntheticUtil::build(Type *typeIn)
 
 {
-  Decl this;
+  Decl type;
   hkEnum<hkLog::Level::Enum,unsigned_char> *phVar1;
   bool bVar2;
   DeclFlags DVar3;
@@ -262,9 +261,9 @@ Type * __cdecl hkReflect::Detail::SyntheticUtil::build(Type *param_1)
   undefined4 extraout_var;
   undefined4 extraout_var_00;
   Type *pTVar9;
-  hkMemoryAllocator *phVar10;
-  byte bVar11;
-  uint uVar12;
+  hkMemoryAllocator *allocator;
+  byte bVar10;
+  uint uVar11;
   undefined1 auStackY_2d8 [32];
   Decl local_2a8 [2];
   Type *local_298;
@@ -276,33 +275,33 @@ Type * __cdecl hkReflect::Detail::SyntheticUtil::build(Type *param_1)
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_2d8;
-  puVar4 = Type::addressGlobal(param_1,FORMAT);
+  puVar4 = Type::addressGlobal(typeIn,FORMAT);
   pTVar9 = (Type *)0x0;
-  bVar11 = 0;
+  bVar10 = 0;
   if (puVar4 != (ulong64 *)0x0) {
-    bVar11 = (byte)*puVar4;
+    bVar10 = (byte)*puVar4;
   }
   pTVar5 = pTVar9;
-  if ((bVar11 & 0xf) == 7) {
-    pTVar5 = param_1;
+  if ((bVar10 & 0xf) == 7) {
+    pTVar5 = typeIn;
   }
   if (pTVar5 != (Type *)0x0) {
-    bVar2 = s_findSuitableBase(param_1,&local_298,(Type **)local_2a8);
+    bVar2 = s_findSuitableBase(typeIn,&local_298,(Type **)local_2a8);
     if (bVar2) {
       TypeBuilder::TypeBuilder(&local_208);
-      this.m_type.m_type = local_2a8[0].m_type.m_type;
+      type.m_type.m_type = local_2a8[0].m_type.m_type;
       pTVar5 = *(Type **)((longlong)local_2a8[0].m_type.m_type + 8);
-      pcVar7 = Type::getName(param_1);
+      pcVar7 = Type::getName(typeIn);
       pcVar7 = hkString::strDup(pcVar7);
       TypeBuilder::beginRecord(&local_208,pcVar7,pTVar5);
-      pIVar8 = TypeDetail::getInheritance((Type *)this.m_type.m_type);
+      pIVar8 = TypeDetail::getInheritance((Type *)type.m_type.m_type);
       local_208.m_optData[0xf] = pIVar8->m_data;
       local_208.m_optMask = local_208.m_optMask | 0x1408040;
       local_208.m_optData[6] = (ulong64)reflectConstruct;
       local_208.m_optData[0x16] = (ulong64)&s_allocImpl;
       local_208.m_flags.m_storage = local_208.m_flags.m_storage | 0x420;
       local_208.m_optData[0x18] = (ulong64)local_208.m_flags.m_storage;
-      Type::getDataFields((Type *)this.m_type.m_type,&local_290);
+      Type::getDataFields((Type *)type.m_type.m_type,&local_290);
       if (0 < (int)((longlong)local_290.m_end - (longlong)local_290.m_begin >> 3)) {
         do {
           Decl::Decl(local_2a8,*(Type **)(local_290.m_begin + (int)pTVar9));
@@ -311,11 +310,11 @@ Type * __cdecl hkReflect::Detail::SyntheticUtil::build(Type *param_1)
           pcVar7 = Decl::getName(local_2a8);
           TypeBuilder::addMember
                     (&local_208,pcVar7,0,*(DeclFlags *)CONCAT44(extraout_var,DVar3),pTVar5);
-          uVar12 = (int)pTVar9 + 1;
-          pTVar9 = (Type *)(ulonglong)uVar12;
-        } while ((int)uVar12 < (int)((longlong)local_290.m_end - (longlong)local_290.m_begin >> 3));
+          uVar11 = (int)pTVar9 + 1;
+          pTVar9 = (Type *)(ulonglong)uVar11;
+        } while ((int)uVar11 < (int)((longlong)local_290.m_end - (longlong)local_290.m_begin >> 3));
       }
-      DeclIterAll::DeclIterAll((DeclIterAll *)local_278,param_1,local_298);
+      DeclIterAll::DeclIterAll((DeclIterAll *)local_278,typeIn,local_298);
       while ((phVar1 = (hkEnum<hkLog::Level::Enum,unsigned_char> *)(local_278._0_8_ + 8),
              (hkEnum<hkLog::Level::Enum,unsigned_char> *)(local_278._0_8_ + 8) <
              (ulonglong)local_278._8_8_ ||
@@ -352,14 +351,14 @@ Type * __cdecl hkReflect::Detail::SyntheticUtil::build(Type *param_1)
         }
       }
       TypeBuilder::addDeleteInfo(&local_208,s_deleteTypeAndName);
-      phVar10 = hkMemHeapAllocator();
-      pTVar9 = TypeBuilder::allocate(&local_208,phVar10);
+      allocator = hkMemHeapAllocator();
+      pTVar9 = TypeBuilder::allocate(&local_208,allocator);
       RecordLayout::recomputeNative(pTVar9);
       TypeBuilder::~TypeBuilder(&local_208);
       return pTVar9;
     }
     if (1 < (byte)::s_debugLog._padding_) {
-      local_2a8[0].m_type.m_type = (QualifiedType<hkReflect::Type>)Type::getName(param_1);
+      local_2a8[0].m_type.m_type = (QualifiedType<hkReflect::Type>)Type::getName(typeIn);
       hkLog::Message::Message((Message *)local_278,(Origin *)&::s_debugLog,Warning);
       pMVar6 = hkLog::Message::setText
                          ((Message *)local_278,
@@ -379,16 +378,16 @@ Type * __cdecl hkReflect::Detail::SyntheticUtil::build(Type *param_1)
 
 // 142BAC830  updateMemSize  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/util/hkreflectsyntheticutil.cpp:197)
 
-void __cdecl updateMemSize(void *param_1,Type *param_2)
+void __cdecl updateMemSize(void *address,Type *type)
 
 {
   ushort uVar1;
   uint uVar2;
   
-  uVar1 = *(ushort *)((longlong)param_1 + 0x10);
-  uVar2 = hkReflect::Type::getSizeOf(param_2);
+  uVar1 = *(ushort *)((longlong)address + 0x10);
+  uVar2 = hkReflect::Type::getSizeOf(type);
   if (uVar1 != uVar2) {
-    *(short *)((longlong)param_1 + 0x10) = (short)uVar2;
+    *(short *)((longlong)address + 0x10) = (short)uVar2;
   }
   return;
 }

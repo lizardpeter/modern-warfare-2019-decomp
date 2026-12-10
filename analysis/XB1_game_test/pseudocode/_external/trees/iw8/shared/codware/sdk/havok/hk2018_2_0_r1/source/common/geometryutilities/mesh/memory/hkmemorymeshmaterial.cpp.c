@@ -4,13 +4,13 @@
 // global g_vectorfConstants 1486ecee0 HighGlobal __m128 (16)
 
 hkMemoryMeshMaterial * __thiscall
-hkMemoryMeshMaterial::hkMemoryMeshMaterial(hkMemoryMeshMaterial *this,char *param_1)
+hkMemoryMeshMaterial::hkMemoryMeshMaterial(hkMemoryMeshMaterial *this,char *name)
 
 {
   this->_padding_ = 0;
   *(undefined4 *)&this->_padding_ = 0x1ffff;
   this->_padding_ = (longlong)vftable;
-  hkStringPtr::hkStringPtr(&this->m_materialName,param_1);
+  hkStringPtr::hkStringPtr(&this->m_materialName,name);
   *(undefined8 *)&this->m_textures = 0;
   *(undefined4 *)&(this->m_textures).field_0x8 = 0;
   *(undefined4 *)&(this->m_textures).field_0xc = 0x80000000;
@@ -68,17 +68,17 @@ void __thiscall hkMemoryMeshMaterial::~hkMemoryMeshMaterial(hkMemoryMeshMaterial
 
 hkResult __thiscall
 hkMemoryMeshMaterial::createCompatibleVertexFormat
-          (hkMemoryMeshMaterial *this,hkVertexFormat *param_1,hkVertexFormat *param_2)
+          (hkMemoryMeshMaterial *this,hkVertexFormat *format,hkVertexFormat *compatibleFormat)
 
 {
   hkVertexFormat *in_R9;
   
-  hkVertexFormat::operator=(in_R9,param_2);
-  param_1->m_elements[0].m_dataType = '\0';
-  param_1->m_elements[0].m_numValues = '\0';
-  param_1->m_elements[0].m_usage = '\0';
-  param_1->m_elements[0].m_subUsage = '\0';
-  return (hkResult)(int)param_1;
+  hkVertexFormat::operator=(in_R9,compatibleFormat);
+  format->m_elements[0].m_dataType = '\0';
+  format->m_elements[0].m_numValues = '\0';
+  format->m_elements[0].m_usage = '\0';
+  format->m_elements[0].m_subUsage = '\0';
+  return (hkResult)(int)format;
 }
 
 
@@ -86,33 +86,33 @@ hkMemoryMeshMaterial::createCompatibleVertexFormat
 
 hkMeshVertexBuffer * __thiscall
 hkMemoryMeshMaterial::createCompatibleVertexBuffer
-          (hkMemoryMeshMaterial *this,hkMeshVertexBuffer *param_1)
+          (hkMemoryMeshMaterial *this,hkMeshVertexBuffer *buffer)
 
 {
-  hkReferencedObject::addReference((hkReferencedObject *)param_1);
-  return param_1;
+  hkReferencedObject::addReference((hkReferencedObject *)buffer);
+  return buffer;
 }
 
 
 // 142DF8370  isCompatible  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/geometryutilities/mesh/memory/hkmemorymeshmaterial.cpp:46)
 
 bool __thiscall
-hkMemoryMeshMaterial::isCompatible(hkMemoryMeshMaterial *this,hkMeshVertexBuffer *param_1)
+hkMemoryMeshMaterial::isCompatible(hkMemoryMeshMaterial *this,hkMeshVertexBuffer *buffer)
 
 {
   hkMemoryMeshVertexBuffer *phVar1;
   
-  phVar1 = hkReflect::exactMatchDynCast<hkMemoryMeshVertexBuffer,hkMeshVertexBuffer>(param_1);
+  phVar1 = hkReflect::exactMatchDynCast<hkMemoryMeshVertexBuffer,hkMeshVertexBuffer>(buffer);
   return phVar1 != (hkMemoryMeshVertexBuffer *)0x0;
 }
 
 
 // 142DF85F0  setName  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/geometryutilities/mesh/memory/hkmemorymeshmaterial.cpp:51)
 
-void __thiscall hkMemoryMeshMaterial::setName(hkMemoryMeshMaterial *this,char *param_1)
+void __thiscall hkMemoryMeshMaterial::setName(hkMemoryMeshMaterial *this,char *name)
 
 {
-  hkStringPtr::operator=(&this->m_materialName,param_1);
+  hkStringPtr::operator=(&this->m_materialName,name);
   return;
 }
 
@@ -137,175 +137,174 @@ int __thiscall hkMemoryMeshMaterial::getNumTextures(hkMemoryMeshMaterial *this)
 
 // 142DF8360  getTexture  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/geometryutilities/mesh/memory/hkmemorymeshmaterial.cpp:66)
 
-hkMeshTexture * __thiscall hkMemoryMeshMaterial::getTexture(hkMemoryMeshMaterial *this,int param_1)
+hkMeshTexture * __thiscall hkMemoryMeshMaterial::getTexture(hkMemoryMeshMaterial *this,int index)
 
 {
-  return *(hkMeshTexture **)(*(longlong *)&this->m_textures + (longlong)param_1 * 8);
+  return *(hkMeshTexture **)(*(longlong *)&this->m_textures + (longlong)index * 8);
 }
 
 
 // 142DF83A0  reserveTextureSlot  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/geometryutilities/mesh/memory/hkmemorymeshmaterial.cpp:74)
 
 int __thiscall
-hkMemoryMeshMaterial::reserveTextureSlot(hkMemoryMeshMaterial *this,hkMeshTexture *param_1)
+hkMemoryMeshMaterial::reserveTextureSlot(hkMemoryMeshMaterial *this,hkMeshTexture *newTex)
 
 {
-  hkArray<hkRefPtr<hkMeshTexture>,hkContainerHeapAllocator> *phVar1;
+  hkArray<hkRefPtr<hkMeshTexture>,hkContainerHeapAllocator> *array;
   hkReferencedObject *this_00;
+  int iVar1;
   int iVar2;
-  int iVar3;
-  uint uVar4;
-  hkMemoryAllocator *phVar5;
-  undefined8 *puVar6;
-  int iVar7;
+  uint uVar3;
+  hkMemoryAllocator *mem;
+  undefined8 *puVar4;
+  int iVar5;
+  longlong lVar6;
+  void *src;
+  ulonglong uVar7;
   longlong lVar8;
-  void *pvVar9;
-  ulonglong uVar10;
-  longlong lVar11;
+  uint uVar9;
+  uint uVar10;
+  ulonglong uVar11;
   uint uVar12;
-  uint uVar13;
-  ulonglong uVar14;
-  uint uVar15;
   
-  iVar2 = (**(code **)(*(longlong *)param_1 + 0x68))(param_1);
-  iVar7 = *(int *)&(this->m_textures).field_0x8;
+  iVar1 = (**(code **)(*(longlong *)newTex + 0x68))(newTex);
+  iVar5 = *(int *)&(this->m_textures).field_0x8;
+  uVar7 = 0;
   uVar10 = 0;
-  uVar13 = 0;
-  uVar14 = uVar10;
-  if (0 < iVar7) {
+  uVar11 = uVar7;
+  if (0 < iVar5) {
     do {
-      uVar13 = (uint)uVar14;
-      iVar3 = (**(code **)(**(longlong **)(*(longlong *)&this->m_textures + uVar10 * 8) + 0x68))();
-      if (iVar2 < iVar3) break;
-      uVar13 = uVar13 + 1;
+      uVar10 = (uint)uVar11;
+      iVar2 = (**(code **)(**(longlong **)(*(longlong *)&this->m_textures + uVar7 * 8) + 0x68))();
+      if (iVar1 < iVar2) break;
       uVar10 = uVar10 + 1;
-      uVar14 = (ulonglong)uVar13;
-    } while ((longlong)uVar10 < (longlong)iVar7);
+      uVar7 = uVar7 + 1;
+      uVar11 = (ulonglong)uVar10;
+    } while ((longlong)uVar7 < (longlong)iVar5);
   }
-  phVar1 = &this->m_textures;
-  phVar5 = hkMemHeapAllocator();
-  uVar4 = *(uint *)&(this->m_textures).field_0xc;
-  if ((int)uVar13 < iVar7) {
-    iVar7 = *(int *)&(this->m_textures).field_0x8;
-    uVar4 = uVar4 & 0x3fffffff;
-    uVar12 = iVar7 + 1;
-    if ((int)uVar4 < (int)uVar12) {
-      uVar4 = uVar4 * 2;
-      if (0x3ffffffe < uVar4) {
-        uVar4 = 0x3ffffffe;
+  array = &this->m_textures;
+  mem = hkMemHeapAllocator();
+  uVar3 = *(uint *)&(this->m_textures).field_0xc;
+  if ((int)uVar10 < iVar5) {
+    iVar5 = *(int *)&(this->m_textures).field_0x8;
+    uVar3 = uVar3 & 0x3fffffff;
+    uVar9 = iVar5 + 1;
+    if ((int)uVar3 < (int)uVar9) {
+      uVar3 = uVar3 * 2;
+      if (0x3ffffffe < uVar3) {
+        uVar3 = 0x3ffffffe;
       }
-      uVar15 = uVar12;
-      if ((int)uVar12 < (int)uVar4) {
-        uVar15 = uVar4;
+      uVar12 = uVar9;
+      if ((int)uVar9 < (int)uVar3) {
+        uVar12 = uVar3;
       }
-      hkArrayUtil::_reserve(phVar5,phVar1,uVar15,8);
+      hkArrayUtil::_reserve(mem,array,uVar12,8);
     }
-    pvVar9 = (void *)(*(longlong *)phVar1 + (longlong)(int)uVar13 * 8);
-    hkMemUtil::memMove((void *)((longlong)pvVar9 + 8),pvVar9,(longlong)(int)(iVar7 - uVar13) << 3);
-    puVar6 = (undefined8 *)(*(longlong *)phVar1 + (longlong)(int)uVar13 * 8);
-    if (puVar6 != (undefined8 *)0x0) {
-      *puVar6 = 0;
+    src = (void *)(*(longlong *)array + (longlong)(int)uVar10 * 8);
+    hkMemUtil::memMove((void *)((longlong)src + 8),src,(longlong)(int)(iVar5 - uVar10) << 3);
+    puVar4 = (undefined8 *)(*(longlong *)array + (longlong)(int)uVar10 * 8);
+    if (puVar4 != (undefined8 *)0x0) {
+      *puVar4 = 0;
     }
-    *(uint *)&(this->m_textures).field_0x8 = uVar12;
+    *(uint *)&(this->m_textures).field_0x8 = uVar9;
   }
   else {
-    uVar12 = uVar13 + 1;
-    uVar4 = uVar4 & 0x3fffffff;
-    if ((int)uVar4 < (int)uVar12) {
-      uVar4 = uVar4 * 2;
-      if (0x3ffffffe < uVar4) {
-        uVar4 = 0x3ffffffe;
+    uVar9 = uVar10 + 1;
+    uVar3 = uVar3 & 0x3fffffff;
+    if ((int)uVar3 < (int)uVar9) {
+      uVar3 = uVar3 * 2;
+      if (0x3ffffffe < uVar3) {
+        uVar3 = 0x3ffffffe;
       }
-      uVar15 = uVar12;
-      if ((int)uVar12 < (int)uVar4) {
-        uVar15 = uVar4;
+      uVar12 = uVar9;
+      if ((int)uVar9 < (int)uVar3) {
+        uVar12 = uVar3;
       }
-      hkArrayUtil::_reserve(phVar5,phVar1,uVar15,8);
+      hkArrayUtil::_reserve(mem,array,uVar12,8);
     }
-    lVar8 = *(longlong *)phVar1;
-    iVar7 = *(int *)&(this->m_textures).field_0x8;
-    iVar2 = (iVar7 - uVar12) + -1;
-    lVar11 = (longlong)iVar2;
-    if (-1 < iVar2) {
+    lVar6 = *(longlong *)array;
+    iVar5 = *(int *)&(this->m_textures).field_0x8;
+    iVar1 = (iVar5 - uVar9) + -1;
+    lVar8 = (longlong)iVar1;
+    if (-1 < iVar1) {
       do {
-        this_00 = *(hkReferencedObject **)(lVar8 + (longlong)(int)uVar12 * 8 + lVar11 * 8);
+        this_00 = *(hkReferencedObject **)(lVar6 + (longlong)(int)uVar9 * 8 + lVar8 * 8);
         if (this_00 != (hkReferencedObject *)0x0) {
           hkReferencedObject::removeReference(this_00);
         }
-        lVar11 = lVar11 + -1;
-      } while (-1 < lVar11);
-      iVar7 = *(int *)&(this->m_textures).field_0x8;
-      lVar8 = *(longlong *)phVar1;
-    }
-    puVar6 = (undefined8 *)(lVar8 + (longlong)iVar7 * 8);
-    lVar8 = (longlong)(int)(uVar12 - iVar7);
-    if (0 < (int)(uVar12 - iVar7)) {
-      do {
-        if (puVar6 != (undefined8 *)0x0) {
-          *puVar6 = 0;
-        }
-        puVar6 = puVar6 + 1;
         lVar8 = lVar8 + -1;
-      } while (lVar8 != 0);
+      } while (-1 < lVar8);
+      iVar5 = *(int *)&(this->m_textures).field_0x8;
+      lVar6 = *(longlong *)array;
     }
-    *(uint *)&(this->m_textures).field_0x8 = uVar12;
+    puVar4 = (undefined8 *)(lVar6 + (longlong)iVar5 * 8);
+    lVar6 = (longlong)(int)(uVar9 - iVar5);
+    if (0 < (int)(uVar9 - iVar5)) {
+      do {
+        if (puVar4 != (undefined8 *)0x0) {
+          *puVar4 = 0;
+        }
+        puVar4 = puVar4 + 1;
+        lVar6 = lVar6 + -1;
+      } while (lVar6 != 0);
+    }
+    *(uint *)&(this->m_textures).field_0x8 = uVar9;
   }
-  return uVar13;
+  return uVar10;
 }
 
 
 // 142DF7C60  exactMatchDynCast<hkMemoryMeshMaterial,hkMeshMaterial>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/core/hkreflectfuncs.inl:90)
 
 hkMemoryMeshMaterial * __cdecl
-hkReflect::exactMatchDynCast<hkMemoryMeshMaterial,hkMeshMaterial>(hkMeshMaterial *param_1)
+hkReflect::exactMatchDynCast<hkMemoryMeshMaterial,hkMeshMaterial>(hkMeshMaterial *from)
 
 {
   bool bVar1;
-  Type *pTVar2;
-  hkMemoryMeshMaterial *phVar3;
+  Type *t;
+  hkMemoryMeshMaterial *phVar2;
   
-  pTVar2 = exactTypeOf<hkMeshMaterial_const_>(param_1);
-  bVar1 = Type::equals((Type *)&hkMemoryMeshMaterial::typeData,pTVar2);
-  phVar3 = (hkMemoryMeshMaterial *)0x0;
+  t = exactTypeOf<hkMeshMaterial_const_>(from);
+  bVar1 = Type::equals((Type *)&hkMemoryMeshMaterial::typeData,t);
+  phVar2 = (hkMemoryMeshMaterial *)0x0;
   if (bVar1) {
-    phVar3 = (hkMemoryMeshMaterial *)param_1;
+    phVar2 = (hkMemoryMeshMaterial *)from;
   }
-  return phVar3;
+  return phVar2;
 }
 
 
 // 142DF7CA0  exactMatchDynCast<hkMemoryMeshVertexBuffer,hkMeshVertexBuffer>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/core/hkreflectfuncs.inl:90)
 
 hkMemoryMeshVertexBuffer * __cdecl
-hkReflect::exactMatchDynCast<hkMemoryMeshVertexBuffer,hkMeshVertexBuffer>
-          (hkMeshVertexBuffer *param_1)
+hkReflect::exactMatchDynCast<hkMemoryMeshVertexBuffer,hkMeshVertexBuffer>(hkMeshVertexBuffer *from)
 
 {
   bool bVar1;
-  Type *pTVar2;
-  hkMemoryMeshVertexBuffer *phVar3;
+  Type *t;
+  hkMemoryMeshVertexBuffer *phVar2;
   
-  pTVar2 = exactTypeOf<hkMeshVertexBuffer_const_>(param_1);
-  bVar1 = Type::equals((Type *)&hkMemoryMeshVertexBuffer::typeData,pTVar2);
-  phVar3 = (hkMemoryMeshVertexBuffer *)0x0;
+  t = exactTypeOf<hkMeshVertexBuffer_const_>(from);
+  bVar1 = Type::equals((Type *)&hkMemoryMeshVertexBuffer::typeData,t);
+  phVar2 = (hkMemoryMeshVertexBuffer *)0x0;
   if (bVar1) {
-    phVar3 = (hkMemoryMeshVertexBuffer *)param_1;
+    phVar2 = (hkMemoryMeshVertexBuffer *)from;
   }
-  return phVar3;
+  return phVar2;
 }
 
 
 // 142DF80E0  addTexture  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/geometryutilities/mesh/memory/hkmemorymeshmaterial.cpp:105)
 
-void __thiscall hkMemoryMeshMaterial::addTexture(hkMemoryMeshMaterial *this,hkMeshTexture *param_1)
+void __thiscall hkMemoryMeshMaterial::addTexture(hkMemoryMeshMaterial *this,hkMeshTexture *texture)
 
 {
   int iVar1;
   
-  iVar1 = reserveTextureSlot(this,param_1);
+  iVar1 = reserveTextureSlot(this,texture);
                     /* WARNING: Could not recover jumptable at 0x000142df810a. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)(this->_padding_ + 0x60))(this,iVar1,param_1);
+  (**(code **)(this->_padding_ + 0x60))(this,iVar1,texture);
   return;
 }
 
@@ -313,21 +312,21 @@ void __thiscall hkMemoryMeshMaterial::addTexture(hkMemoryMeshMaterial *this,hkMe
 // 142DF8600  setTexture  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/geometryutilities/mesh/memory/hkmemorymeshmaterial.cpp:114)
 
 void __thiscall
-hkMemoryMeshMaterial::setTexture(hkMemoryMeshMaterial *this,int param_1,hkMeshTexture *param_2)
+hkMemoryMeshMaterial::setTexture(hkMemoryMeshMaterial *this,int i,hkMeshTexture *texture)
 
 {
   undefined8 *puVar1;
   hkReferencedObject *this_00;
   
-  puVar1 = (undefined8 *)(*(longlong *)&this->m_textures + (longlong)param_1 * 8);
-  if (param_2 != (hkMeshTexture *)0x0) {
-    hkReferencedObject::addReference((hkReferencedObject *)param_2);
+  puVar1 = (undefined8 *)(*(longlong *)&this->m_textures + (longlong)i * 8);
+  if (texture != (hkMeshTexture *)0x0) {
+    hkReferencedObject::addReference((hkReferencedObject *)texture);
   }
   this_00 = (hkReferencedObject *)*puVar1;
   if (this_00 != (hkReferencedObject *)0x0) {
     hkReferencedObject::removeReference(this_00);
   }
-  *puVar1 = param_2;
+  *puVar1 = texture;
   return;
 }
 
@@ -336,24 +335,24 @@ hkMemoryMeshMaterial::setTexture(hkMemoryMeshMaterial *this,int param_1,hkMeshTe
 
 void __thiscall
 hkMemoryMeshMaterial::getColors
-          (hkMemoryMeshMaterial *this,hkVector4f *param_1,hkVector4f *param_2,hkVector4f *param_3,
-          hkVector4f *param_4)
+          (hkMemoryMeshMaterial *this,hkVector4f *diffuse,hkVector4f *ambient,hkVector4f *specular,
+          hkVector4f *emissive)
 
 {
   ulong64 uVar1;
   
   uVar1 = (this->m_diffuseColor).m_quad.m128_u64[1];
-  (param_1->m_quad).m128_u64[0] = (this->m_diffuseColor).m_quad.m128_u64[0];
-  (param_1->m_quad).m128_u64[1] = uVar1;
+  (diffuse->m_quad).m128_u64[0] = (this->m_diffuseColor).m_quad.m128_u64[0];
+  (diffuse->m_quad).m128_u64[1] = uVar1;
   uVar1 = (this->m_ambientColor).m_quad.m128_u64[1];
-  (param_2->m_quad).m128_u64[0] = (this->m_ambientColor).m_quad.m128_u64[0];
-  (param_2->m_quad).m128_u64[1] = uVar1;
+  (ambient->m_quad).m128_u64[0] = (this->m_ambientColor).m_quad.m128_u64[0];
+  (ambient->m_quad).m128_u64[1] = uVar1;
   uVar1 = (this->m_specularColor).m_quad.m128_u64[1];
-  (param_3->m_quad).m128_u64[0] = (this->m_specularColor).m_quad.m128_u64[0];
-  (param_3->m_quad).m128_u64[1] = uVar1;
+  (specular->m_quad).m128_u64[0] = (this->m_specularColor).m_quad.m128_u64[0];
+  (specular->m_quad).m128_u64[1] = uVar1;
   uVar1 = (this->m_emissiveColor).m_quad.m128_u64[1];
-  (param_4->m_quad).m128_u64[0] = (this->m_emissiveColor).m_quad.m128_u64[0];
-  (param_4->m_quad).m128_u64[1] = uVar1;
+  (emissive->m_quad).m128_u64[0] = (this->m_emissiveColor).m_quad.m128_u64[0];
+  (emissive->m_quad).m128_u64[1] = uVar1;
   return;
 }
 
@@ -362,23 +361,23 @@ hkMemoryMeshMaterial::getColors
 
 void __thiscall
 hkMemoryMeshMaterial::setColors
-          (hkMemoryMeshMaterial *this,hkVector4f *param_1,hkVector4f *param_2,hkVector4f *param_3,
-          hkVector4f *param_4)
+          (hkMemoryMeshMaterial *this,hkVector4f *diffuse,hkVector4f *ambient,hkVector4f *specular,
+          hkVector4f *emissive)
 
 {
   ulong64 uVar1;
   
-  uVar1 = (param_1->m_quad).m128_u64[1];
-  (this->m_diffuseColor).m_quad.m128_u64[0] = (param_1->m_quad).m128_u64[0];
+  uVar1 = (diffuse->m_quad).m128_u64[1];
+  (this->m_diffuseColor).m_quad.m128_u64[0] = (diffuse->m_quad).m128_u64[0];
   (this->m_diffuseColor).m_quad.m128_u64[1] = uVar1;
-  uVar1 = (param_2->m_quad).m128_u64[1];
-  (this->m_ambientColor).m_quad.m128_u64[0] = (param_2->m_quad).m128_u64[0];
+  uVar1 = (ambient->m_quad).m128_u64[1];
+  (this->m_ambientColor).m_quad.m128_u64[0] = (ambient->m_quad).m128_u64[0];
   (this->m_ambientColor).m_quad.m128_u64[1] = uVar1;
-  uVar1 = (param_3->m_quad).m128_u64[1];
-  (this->m_specularColor).m_quad.m128_u64[0] = (param_3->m_quad).m128_u64[0];
+  uVar1 = (specular->m_quad).m128_u64[1];
+  (this->m_specularColor).m_quad.m128_u64[0] = (specular->m_quad).m128_u64[0];
   (this->m_specularColor).m_quad.m128_u64[1] = uVar1;
-  uVar1 = (param_4->m_quad).m128_u64[1];
-  (this->m_emissiveColor).m_quad.m128_u64[0] = (param_4->m_quad).m128_u64[0];
+  uVar1 = (emissive->m_quad).m128_u64[1];
+  (this->m_emissiveColor).m_quad.m128_u64[0] = (emissive->m_quad).m128_u64[0];
   (this->m_emissiveColor).m_quad.m128_u64[1] = uVar1;
   return;
 }
@@ -386,7 +385,7 @@ hkMemoryMeshMaterial::setColors
 
 // 142DF8170  equals  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/geometryutilities/mesh/memory/hkmemorymeshmaterial.cpp:138)
 
-bool __thiscall hkMemoryMeshMaterial::equals(hkMemoryMeshMaterial *this,hkMeshMaterial *param_1)
+bool __thiscall hkMemoryMeshMaterial::equals(hkMemoryMeshMaterial *this,hkMeshMaterial *other)
 
 {
   longlong *plVar1;
@@ -397,62 +396,61 @@ bool __thiscall hkMemoryMeshMaterial::equals(hkMemoryMeshMaterial *this,hkMeshMa
   char cVar6;
   int iVar7;
   hkMemoryMeshMaterial *phVar8;
-  char *pcVar9;
-  char *pcVar10;
-  longlong lVar11;
-  float fVar12;
-  undefined1 auVar13 [16];
+  char *b;
+  char *a;
+  longlong lVar9;
+  float fVar10;
+  undefined1 auVar11 [16];
   
-  phVar8 = hkReflect::exactMatchDynCast<hkMemoryMeshMaterial,hkMeshMaterial>(param_1);
+  phVar8 = hkReflect::exactMatchDynCast<hkMemoryMeshMaterial,hkMeshMaterial>(other);
   if (((phVar8 != (hkMemoryMeshMaterial *)0x0) &&
-      (fVar12 = (float)(**(code **)(*(longlong *)param_1 + 0x98))(param_1),
-      fVar12 == this->m_displacementAmount)) &&
-     (fVar12 = (float)(**(code **)(*(longlong *)param_1 + 0x88))(param_1),
-     fVar12 == this->m_tesselationFactor)) {
-    pcVar9 = (char *)(*(ulonglong *)(param_1 + 1) & 0xfffffffffffffffe);
-    pcVar10 = (char *)((ulonglong)(this->m_materialName).m_stringAndFlag & 0xfffffffffffffffe);
-    if (pcVar10 == (char *)0x0) {
-      iVar7 = -(uint)(pcVar9 != (char *)0x0);
+      (fVar10 = (float)(**(code **)(*(longlong *)other + 0x98))(other),
+      fVar10 == this->m_displacementAmount)) &&
+     (fVar10 = (float)(**(code **)(*(longlong *)other + 0x88))(other),
+     fVar10 == this->m_tesselationFactor)) {
+    b = (char *)(*(ulonglong *)(other + 1) & 0xfffffffffffffffe);
+    a = (char *)((ulonglong)(this->m_materialName).m_stringAndFlag & 0xfffffffffffffffe);
+    if (a == (char *)0x0) {
+      iVar7 = -(uint)(b != (char *)0x0);
     }
     else {
-      if (pcVar9 == (char *)0x0) {
+      if (b == (char *)0x0) {
         return false;
       }
-      iVar7 = hkString::strCmp(pcVar10,pcVar9);
+      iVar7 = hkString::strCmp(a,b);
     }
     if ((iVar7 == 0) &&
-       (iVar7 = *(int *)&(this->m_textures).field_0x8, iVar7 == *(int *)&param_1[1].field_0x10)) {
+       (iVar7 = *(int *)&(this->m_textures).field_0x8, iVar7 == *(int *)&other[1].field_0x10)) {
       iVar7 = iVar7 + -1;
-      lVar11 = (longlong)iVar7;
+      lVar9 = (longlong)iVar7;
       if (-1 < iVar7) {
         do {
-          plVar1 = *(longlong **)(*(longlong *)&this->m_textures + lVar11 * 8);
+          plVar1 = *(longlong **)(*(longlong *)&this->m_textures + lVar9 * 8);
           if (((plVar1 == (longlong *)0x0) ||
               (iVar7 = (**(code **)(*plVar1 + 0x68))(), iVar7 != 0xc)) &&
-             (plVar1 = *(longlong **)(*(longlong *)&this->m_textures + lVar11 * 8),
+             (plVar1 = *(longlong **)(*(longlong *)&this->m_textures + lVar9 * 8),
              cVar6 = (**(code **)(*plVar1 + 0x90))
-                               (plVar1,*(undefined8 *)
-                                        (*(longlong *)&param_1[1].field_0x8 + lVar11 * 8)),
-             cVar6 == '\0')) {
+                               (plVar1,*(undefined8 *)(*(longlong *)&other[1].field_0x8 + lVar9 * 8)
+                               ), cVar6 == '\0')) {
             return false;
           }
-          lVar11 = lVar11 + -1;
-        } while (-1 < lVar11);
+          lVar9 = lVar9 + -1;
+        } while (-1 < lVar9);
       }
-      auVar2 = vcmpps_avx(*(undefined1 (*) [16])(param_1 + 4),
+      auVar2 = vcmpps_avx(*(undefined1 (*) [16])(other + 4),
                           (undefined1  [16])(this->m_emissiveColor).m_quad,0);
-      auVar3 = vcmpps_avx(*(undefined1 (*) [16])&param_1[3].field_0x8,
+      auVar3 = vcmpps_avx(*(undefined1 (*) [16])&other[3].field_0x8,
                           (undefined1  [16])(this->m_specularColor).m_quad,0);
-      auVar4 = vcmpps_avx(*(undefined1 (*) [16])&param_1[2].field_0x10,
+      auVar4 = vcmpps_avx(*(undefined1 (*) [16])&other[2].field_0x10,
                           (undefined1  [16])(this->m_ambientColor).m_quad,0);
-      auVar5 = vcmpps_avx(*(undefined1 (*) [16])(param_1 + 2),
+      auVar5 = vcmpps_avx(*(undefined1 (*) [16])(other + 2),
                           (undefined1  [16])(this->m_diffuseColor).m_quad,0);
-      auVar13._0_4_ = auVar2._0_4_ & auVar3._0_4_ & auVar4._0_4_ & auVar5._0_4_;
-      auVar13._4_4_ = auVar2._4_4_ & auVar3._4_4_ & auVar4._4_4_ & auVar5._4_4_;
-      auVar13._8_4_ = auVar2._8_4_ & auVar3._8_4_ & auVar4._8_4_ & auVar5._8_4_;
-      auVar13._12_4_ = auVar2._12_4_ & auVar3._12_4_ & auVar4._12_4_ & auVar5._12_4_;
-      auVar2 = vpcmpeqd_avx(auVar13,auVar13);
-      return (auVar2 & ~auVar13) == (undefined1  [16])0x0;
+      auVar11._0_4_ = auVar2._0_4_ & auVar3._0_4_ & auVar4._0_4_ & auVar5._0_4_;
+      auVar11._4_4_ = auVar2._4_4_ & auVar3._4_4_ & auVar4._4_4_ & auVar5._4_4_;
+      auVar11._8_4_ = auVar2._8_4_ & auVar3._8_4_ & auVar4._8_4_ & auVar5._8_4_;
+      auVar11._12_4_ = auVar2._12_4_ & auVar3._12_4_ & auVar4._12_4_ & auVar5._12_4_;
+      auVar2 = vpcmpeqd_avx(auVar11,auVar11);
+      return (auVar2 & ~auVar11) == (undefined1  [16])0x0;
     }
   }
   return false;
@@ -462,112 +460,112 @@ bool __thiscall hkMemoryMeshMaterial::equals(hkMemoryMeshMaterial *this,hkMeshMa
 // 142DF7F00  operator=  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/geometryutilities/mesh/memory/hkmemorymeshmaterial.cpp:193)
 
 hkMemoryMeshMaterial * __thiscall
-hkMemoryMeshMaterial::operator=(hkMemoryMeshMaterial *this,hkMemoryMeshMaterial *param_1)
+hkMemoryMeshMaterial::operator=(hkMemoryMeshMaterial *this,hkMemoryMeshMaterial *other)
 
 {
   hkReferencedObject *phVar1;
-  uint uVar2;
-  ulong64 uVar3;
-  longlong lVar4;
-  hkMemoryAllocator *phVar5;
-  uint uVar6;
-  undefined8 *puVar7;
-  int iVar8;
-  int iVar9;
-  longlong lVar10;
-  uint uVar11;
+  uint numElem;
+  ulong64 uVar2;
+  longlong lVar3;
+  hkMemoryAllocator *mem;
+  uint uVar4;
+  undefined8 *puVar5;
+  int iVar6;
+  int iVar7;
+  longlong lVar8;
+  uint uVar9;
   
-  hkStringPtr::operator=(&this->m_materialName,&param_1->m_materialName);
-  uVar3 = (param_1->m_diffuseColor).m_quad.m128_u64[1];
-  (this->m_diffuseColor).m_quad.m128_u64[0] = (param_1->m_diffuseColor).m_quad.m128_u64[0];
-  (this->m_diffuseColor).m_quad.m128_u64[1] = uVar3;
-  uVar3 = (param_1->m_ambientColor).m_quad.m128_u64[1];
-  (this->m_ambientColor).m_quad.m128_u64[0] = (param_1->m_ambientColor).m_quad.m128_u64[0];
-  (this->m_ambientColor).m_quad.m128_u64[1] = uVar3;
-  uVar3 = (param_1->m_specularColor).m_quad.m128_u64[1];
-  (this->m_specularColor).m_quad.m128_u64[0] = (param_1->m_specularColor).m_quad.m128_u64[0];
-  (this->m_specularColor).m_quad.m128_u64[1] = uVar3;
-  uVar3 = (param_1->m_emissiveColor).m_quad.m128_u64[1];
-  (this->m_emissiveColor).m_quad.m128_u64[0] = (param_1->m_emissiveColor).m_quad.m128_u64[0];
-  (this->m_emissiveColor).m_quad.m128_u64[1] = uVar3;
-  this->m_displacementAmount = param_1->m_displacementAmount;
-  this->m_tesselationFactor = param_1->m_tesselationFactor;
+  hkStringPtr::operator=(&this->m_materialName,&other->m_materialName);
+  uVar2 = (other->m_diffuseColor).m_quad.m128_u64[1];
+  (this->m_diffuseColor).m_quad.m128_u64[0] = (other->m_diffuseColor).m_quad.m128_u64[0];
+  (this->m_diffuseColor).m_quad.m128_u64[1] = uVar2;
+  uVar2 = (other->m_ambientColor).m_quad.m128_u64[1];
+  (this->m_ambientColor).m_quad.m128_u64[0] = (other->m_ambientColor).m_quad.m128_u64[0];
+  (this->m_ambientColor).m_quad.m128_u64[1] = uVar2;
+  uVar2 = (other->m_specularColor).m_quad.m128_u64[1];
+  (this->m_specularColor).m_quad.m128_u64[0] = (other->m_specularColor).m_quad.m128_u64[0];
+  (this->m_specularColor).m_quad.m128_u64[1] = uVar2;
+  uVar2 = (other->m_emissiveColor).m_quad.m128_u64[1];
+  (this->m_emissiveColor).m_quad.m128_u64[0] = (other->m_emissiveColor).m_quad.m128_u64[0];
+  (this->m_emissiveColor).m_quad.m128_u64[1] = uVar2;
+  this->m_displacementAmount = other->m_displacementAmount;
+  this->m_tesselationFactor = other->m_tesselationFactor;
   hkMemHeapAllocator();
-  iVar8 = *(int *)&(this->m_textures).field_0x8;
-  lVar4 = *(longlong *)&this->m_textures;
-  lVar10 = (longlong)(iVar8 + -1);
-  if (-1 < iVar8 + -1) {
+  iVar6 = *(int *)&(this->m_textures).field_0x8;
+  lVar3 = *(longlong *)&this->m_textures;
+  lVar8 = (longlong)(iVar6 + -1);
+  if (-1 < iVar6 + -1) {
     do {
-      phVar1 = *(hkReferencedObject **)(lVar4 + lVar10 * 8);
+      phVar1 = *(hkReferencedObject **)(lVar3 + lVar8 * 8);
       if (phVar1 != (hkReferencedObject *)0x0) {
         hkReferencedObject::removeReference(phVar1);
       }
-      lVar10 = lVar10 + -1;
-    } while (-1 < lVar10);
-    iVar8 = *(int *)&(this->m_textures).field_0x8;
-    lVar4 = *(longlong *)&this->m_textures;
+      lVar8 = lVar8 + -1;
+    } while (-1 < lVar8);
+    iVar6 = *(int *)&(this->m_textures).field_0x8;
+    lVar3 = *(longlong *)&this->m_textures;
   }
-  puVar7 = (undefined8 *)(lVar4 + (longlong)iVar8 * 8);
-  lVar4 = (longlong)-iVar8;
-  if (0 < lVar4) {
+  puVar5 = (undefined8 *)(lVar3 + (longlong)iVar6 * 8);
+  lVar3 = (longlong)-iVar6;
+  if (0 < lVar3) {
     do {
-      if (puVar7 != (undefined8 *)0x0) {
-        *puVar7 = 0;
+      if (puVar5 != (undefined8 *)0x0) {
+        *puVar5 = 0;
       }
-      puVar7 = puVar7 + 1;
-      lVar4 = lVar4 + -1;
-    } while (lVar4 != 0);
+      puVar5 = puVar5 + 1;
+      lVar3 = lVar3 + -1;
+    } while (lVar3 != 0);
   }
   *(undefined4 *)&(this->m_textures).field_0x8 = 0;
-  iVar8 = *(int *)&(param_1->m_textures).field_0x8;
-  lVar10 = (longlong)iVar8;
-  lVar4 = *(longlong *)&param_1->m_textures;
-  phVar5 = hkMemHeapAllocator();
-  iVar9 = *(int *)&(this->m_textures).field_0x8;
-  uVar6 = *(uint *)&(this->m_textures).field_0xc & 0x3fffffff;
-  uVar11 = iVar9 + iVar8;
-  if ((int)uVar6 < (int)uVar11) {
-    uVar6 = uVar6 * 2;
-    if (0x3ffffffe < uVar6) {
-      uVar6 = 0x3ffffffe;
+  iVar6 = *(int *)&(other->m_textures).field_0x8;
+  lVar8 = (longlong)iVar6;
+  lVar3 = *(longlong *)&other->m_textures;
+  mem = hkMemHeapAllocator();
+  iVar7 = *(int *)&(this->m_textures).field_0x8;
+  uVar4 = *(uint *)&(this->m_textures).field_0xc & 0x3fffffff;
+  uVar9 = iVar7 + iVar6;
+  if ((int)uVar4 < (int)uVar9) {
+    uVar4 = uVar4 * 2;
+    if (0x3ffffffe < uVar4) {
+      uVar4 = 0x3ffffffe;
     }
-    uVar2 = uVar11;
-    if ((int)uVar11 < (int)uVar6) {
-      uVar2 = uVar6;
+    numElem = uVar9;
+    if ((int)uVar9 < (int)uVar4) {
+      numElem = uVar4;
     }
-    hkArrayUtil::_reserve(phVar5,&this->m_textures,uVar2,8);
-    iVar9 = *(int *)&(this->m_textures).field_0x8;
+    hkArrayUtil::_reserve(mem,&this->m_textures,numElem,8);
+    iVar7 = *(int *)&(this->m_textures).field_0x8;
   }
-  puVar7 = (undefined8 *)(*(longlong *)&this->m_textures + (longlong)iVar9 * 8);
-  if (0 < lVar10) {
-    lVar4 = lVar4 - (longlong)puVar7;
+  puVar5 = (undefined8 *)(*(longlong *)&this->m_textures + (longlong)iVar7 * 8);
+  if (0 < lVar8) {
+    lVar3 = lVar3 - (longlong)puVar5;
     do {
-      if (puVar7 != (undefined8 *)0x0) {
-        phVar1 = *(hkReferencedObject **)(lVar4 + (longlong)puVar7);
-        *puVar7 = phVar1;
+      if (puVar5 != (undefined8 *)0x0) {
+        phVar1 = *(hkReferencedObject **)(lVar3 + (longlong)puVar5);
+        *puVar5 = phVar1;
         if (phVar1 != (hkReferencedObject *)0x0) {
           hkReferencedObject::addReference(phVar1);
         }
       }
-      puVar7 = puVar7 + 1;
-      lVar10 = lVar10 + -1;
-    } while (lVar10 != 0);
+      puVar5 = puVar5 + 1;
+      lVar8 = lVar8 + -1;
+    } while (lVar8 != 0);
   }
-  *(uint *)&(this->m_textures).field_0x8 = uVar11;
+  *(uint *)&(this->m_textures).field_0x8 = uVar9;
   return this;
 }
 
 
 // 142DF7CE0  exactTypeOf<hkMeshMaterial_const_>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/core/hkreflectfuncs.inl:200)
 
-Type * __cdecl hkReflect::exactTypeOf<hkMeshMaterial_const_>(hkMeshMaterial *param_1)
+Type * __cdecl hkReflect::exactTypeOf<hkMeshMaterial_const_>(hkMeshMaterial *ptr)
 
 {
   longlong lVar1;
   undefined1 local_18 [24];
   
-  if (param_1 != (hkMeshMaterial *)0x0) {
-    lVar1 = (*(code *)**(undefined8 **)param_1)(param_1,local_18);
+  if (ptr != (hkMeshMaterial *)0x0) {
+    lVar1 = (*(code *)**(undefined8 **)ptr)(ptr,local_18);
     return *(Type **)(lVar1 + 8);
   }
   return (Type *)0x0;
@@ -576,14 +574,14 @@ Type * __cdecl hkReflect::exactTypeOf<hkMeshMaterial_const_>(hkMeshMaterial *par
 
 // 142DF7D30  exactTypeOf<hkMeshVertexBuffer_const_>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/core/hkreflectfuncs.inl:200)
 
-Type * __cdecl hkReflect::exactTypeOf<hkMeshVertexBuffer_const_>(hkMeshVertexBuffer *param_1)
+Type * __cdecl hkReflect::exactTypeOf<hkMeshVertexBuffer_const_>(hkMeshVertexBuffer *ptr)
 
 {
   longlong lVar1;
   undefined1 local_18 [24];
   
-  if (param_1 != (hkMeshVertexBuffer *)0x0) {
-    lVar1 = (*(code *)**(undefined8 **)param_1)(param_1,local_18);
+  if (ptr != (hkMeshVertexBuffer *)0x0) {
+    lVar1 = (*(code *)**(undefined8 **)ptr)(ptr,local_18);
     return *(Type **)(lVar1 + 8);
   }
   return (Type *)0x0;

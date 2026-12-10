@@ -2,29 +2,29 @@
 
 // 140F495C0  DenseGridKeyCompare  (qcommon/com_dense_grid.cpp:84)
 
-int __cdecl DenseGridKeyCompare(void *param_1,void *param_2)
+int __cdecl DenseGridKeyCompare(void *left,void *right)
 
 {
-  if (*(uint *)param_1 < *(uint *)param_2) {
+  if (*(uint *)left < *(uint *)right) {
     return -1;
   }
-  return (int)(*(uint *)param_2 < *(uint *)param_1);
+  return (int)(*(uint *)right < *(uint *)left);
 }
 
 
 // 140F49820  DenseGrid_ComputeCellColumn  (qcommon/com_dense_grid.cpp:98)
 
-ushort __cdecl DenseGrid_ComputeCellColumn(DenseGridImpl *param_1,float param_2)
+ushort __cdecl DenseGrid_ComputeCellColumn(DenseGridImpl *impl,float x)
 
 {
   ushort uVar1;
   int iVar2;
   int iVar3;
   
-  uVar1 = param_1->numColumns;
+  uVar1 = impl->numColumns;
   iVar3 = uVar1 - 1;
-  iVar2 = float_to_integral_cast<int,float>(param_2 - (param_1->config).worldMin.v[0]);
-  iVar2 = iVar2 >> ((byte)param_1->powerOfTwo & 0x1f);
+  iVar2 = float_to_integral_cast<int,float>(x - (impl->config).worldMin.v[0]);
+  iVar2 = iVar2 >> ((byte)impl->powerOfTwo & 0x1f);
   if (iVar3 < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vector.h",799,
@@ -37,7 +37,7 @@ ushort __cdecl DenseGrid_ComputeCellColumn(DenseGridImpl *param_1,float param_2)
     iVar2 = 0;
   }
   uVar1 = truncate_cast<unsigned_short,int>(iVar2);
-  if (param_1->numColumns <= uVar1) {
+  if (impl->numColumns <= uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dense_grid.cpp",100,
                        ASSERT_TYPE_ASSERT,"( column ) < ( impl.numColumns )","%s < %s\n\t%i, %i");
@@ -48,17 +48,17 @@ ushort __cdecl DenseGrid_ComputeCellColumn(DenseGridImpl *param_1,float param_2)
 
 // 140F49A40  DenseGrid_ComputeCellRow  (qcommon/com_dense_grid.cpp:112)
 
-ushort __cdecl DenseGrid_ComputeCellRow(DenseGridImpl *param_1,float param_2)
+ushort __cdecl DenseGrid_ComputeCellRow(DenseGridImpl *impl,float y)
 
 {
   ushort uVar1;
   int iVar2;
   int iVar3;
   
-  uVar1 = param_1->numRows;
+  uVar1 = impl->numRows;
   iVar3 = uVar1 - 1;
-  iVar2 = float_to_integral_cast<int,float>(param_2 - (param_1->config).worldMin.v[1]);
-  iVar2 = iVar2 >> ((byte)param_1->powerOfTwo & 0x1f);
+  iVar2 = float_to_integral_cast<int,float>(y - (impl->config).worldMin.v[1]);
+  iVar2 = iVar2 >> ((byte)impl->powerOfTwo & 0x1f);
   if (iVar3 < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vector.h",799,
@@ -71,7 +71,7 @@ ushort __cdecl DenseGrid_ComputeCellRow(DenseGridImpl *param_1,float param_2)
     iVar2 = 0;
   }
   uVar1 = truncate_cast<unsigned_short,int>(iVar2);
-  if (param_1->numRows <= uVar1) {
+  if (impl->numRows <= uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dense_grid.cpp",0x72,
                        ASSERT_TYPE_ASSERT,"( row ) < ( impl.numRows )","%s < %s\n\t%i, %i");
@@ -82,16 +82,16 @@ ushort __cdecl DenseGrid_ComputeCellRow(DenseGridImpl *param_1,float param_2)
 
 // 140F49960  DenseGrid_ComputeCellForPos  (qcommon/com_dense_grid.cpp:120)
 
-ushort __cdecl DenseGrid_ComputeCellForPos(DenseGridImpl *param_1,vec2_t *param_2)
+ushort __cdecl DenseGrid_ComputeCellForPos(DenseGridImpl *impl,vec2_t *pos)
 
 {
   ushort uVar1;
   ushort uVar2;
   
-  uVar1 = DenseGrid_ComputeCellColumn(param_1,param_2->v[0]);
-  uVar2 = DenseGrid_ComputeCellRow(param_1,param_2->v[1]);
-  uVar1 = param_1->numColumns * uVar2 + uVar1;
-  if (param_1->numCells <= uVar1) {
+  uVar1 = DenseGrid_ComputeCellColumn(impl,pos->v[0]);
+  uVar2 = DenseGrid_ComputeCellRow(impl,pos->v[1]);
+  uVar1 = impl->numColumns * uVar2 + uVar1;
+  if (impl->numCells <= uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dense_grid.cpp",0x7c,
                        ASSERT_TYPE_ASSERT,"( cellIndex ) < ( impl.numCells )","%s < %s\n\t%i, %i");
@@ -102,44 +102,44 @@ ushort __cdecl DenseGrid_ComputeCellForPos(DenseGridImpl *param_1,vec2_t *param_
 
 // 140F495E0  DenseGrid_AllocPageForCell  (qcommon/com_dense_grid.cpp:170)
 
-DenseGridPage * __cdecl DenseGrid_AllocPageForCell(DenseGridImpl *param_1,DenseGridCell *param_2)
+DenseGridPage * __cdecl DenseGrid_AllocPageForCell(DenseGridImpl *impl,DenseGridCell *cell)
 
 {
   ushort uVar1;
   ushort uVar2;
   DenseGridPage *pDVar3;
   
-  uVar1 = param_1->firstFreePageIndex;
+  uVar1 = impl->firstFreePageIndex;
   if (uVar1 == 0xffff) {
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143ed6d80);
     return (DenseGridPage *)0x0;
   }
-  pDVar3 = param_1->pages + uVar1;
+  pDVar3 = impl->pages + uVar1;
   uVar2 = pDVar3->nextPageIndex;
-  param_1->firstFreePageIndex = uVar2;
-  param_1->pages[uVar2].prevPageIndex = 0xffff;
+  impl->firstFreePageIndex = uVar2;
+  impl->pages[uVar2].prevPageIndex = 0xffff;
   pDVar3->nextPageIndex = 0xffff;
-  if ((param_2->tail == 0xffff) || (param_1->pages + param_2->tail == (DenseGridPage *)0x0)) {
-    if (param_2->head != 0xffff) {
+  if ((cell->tail == 0xffff) || (impl->pages + cell->tail == (DenseGridPage *)0x0)) {
+    if (cell->head != 0xffff) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dense_grid.cpp",0xba,
                          ASSERT_TYPE_ASSERT,"( cell.head ) == ( DenseGrid::INVALID_PAGE_INDEX )",
                          "%s == %s\n\t%i, %i");
     }
-    if (param_2->tail != 0xffff) {
+    if (cell->tail != 0xffff) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dense_grid.cpp",0xbb,
                          ASSERT_TYPE_ASSERT,"( cell.tail ) == ( DenseGrid::INVALID_PAGE_INDEX )",
                          "%s == %s\n\t%i, %i");
     }
     pDVar3->prevPageIndex = 0xffff;
-    param_2->head = uVar1;
+    cell->head = uVar1;
   }
   else {
-    param_1->pages[param_2->tail].nextPageIndex = uVar1;
-    pDVar3->prevPageIndex = param_2->tail;
+    impl->pages[cell->tail].nextPageIndex = uVar1;
+    pDVar3->prevPageIndex = cell->tail;
   }
-  param_2->tail = uVar1;
+  cell->tail = uVar1;
   if (pDVar3->pageSize != '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dense_grid.cpp",199,
@@ -153,8 +153,8 @@ DenseGridPage * __cdecl DenseGrid_AllocPageForCell(DenseGridImpl *param_1,DenseG
 
 bool __cdecl
 DenseGrid_FindKeyInCell
-          (DenseGridImpl *param_1,DenseGridCell *param_2,uint *param_3,ushort *param_4,
-          ushort *param_5)
+          (DenseGridImpl *impl,DenseGridCell *cell,uint *key,ushort *outPageIndex,
+          ushort *outKeyIndex)
 
 {
   ushort uVar1;
@@ -164,32 +164,32 @@ DenseGrid_FindKeyInCell
   ulonglong uVar5;
   DenseGridPage *pDVar6;
   
-  uVar1 = param_2->head;
-  *param_4 = uVar1;
+  uVar1 = cell->head;
+  *outPageIndex = uVar1;
   while( true ) {
     if (uVar1 == 0xffff) {
       return false;
     }
-    pDVar6 = param_1->pages + uVar1;
+    pDVar6 = impl->pages + uVar1;
     puVar4 = pDVar6->keys;
     lVar2 = (longlong)(pDVar6->keys + pDVar6->pageSize) - (longlong)puVar4 >> 2;
     if (0 < lVar2) {
       do {
         lVar3 = lVar2 >> 1;
-        if (puVar4[lVar3] < *param_3) {
+        if (puVar4[lVar3] < *key) {
           puVar4 = puVar4 + lVar3 + 1;
           lVar3 = lVar2 + (-1 - lVar3);
         }
         lVar2 = lVar3;
       } while (0 < lVar3);
     }
-    if ((puVar4 != pDVar6->keys + pDVar6->pageSize) && (*puVar4 == *param_3)) break;
+    if ((puVar4 != pDVar6->keys + pDVar6->pageSize) && (*puVar4 == *key)) break;
     uVar1 = pDVar6->nextPageIndex;
-    *param_4 = uVar1;
+    *outPageIndex = uVar1;
   }
   uVar5 = (longlong)puVar4 + (-8 - (longlong)pDVar6) >> 2;
   if ((-1 < (longlong)uVar5) && (uVar5 < 0x10000)) {
-    *param_5 = (ushort)uVar5;
+    *outKeyIndex = (ushort)uVar5;
     return true;
   }
                     /* WARNING: Subroutine does not return */
@@ -202,7 +202,7 @@ DenseGrid_FindKeyInCell
 
 /* WARNING: Removing unreachable block (ram,0x000140f49dc0) */
 
-void __cdecl DenseGrid_Initialize(DenseGridConfig *param_1,DenseGridImpl *param_2)
+void __cdecl DenseGrid_Initialize(DenseGridConfig *config,DenseGridImpl *outImpl)
 
 {
   float fVar1;
@@ -224,21 +224,21 @@ void __cdecl DenseGrid_Initialize(DenseGridConfig *param_1,DenseGridImpl *param_
   float fVar17;
   
   uVar9 = 0;
-  (param_2->config).worldMin.v[0] = (param_1->worldMin).v[0];
-  (param_2->config).worldMin.v[1] = (param_1->worldMin).v[1];
-  fVar17 = (param_1->worldMax).v[0];
+  (outImpl->config).worldMin.v[0] = (config->worldMin).v[0];
+  (outImpl->config).worldMin.v[1] = (config->worldMin).v[1];
+  fVar17 = (config->worldMax).v[0];
   uVar11 = 0x7fffffff;
   fVar13 = 262144.0;
   auVar15 = ZEXT464(0xc8000000);
   auVar16 = ZEXT464(0x48000000);
-  (param_2->config).worldMax.v[0] = fVar17;
-  (param_2->config).worldMax.v[1] = (param_1->worldMax).v[1];
-  (param_2->worldSize).v[0] = fVar17 - (param_2->config).worldMin.v[0];
-  (param_2->worldSize).v[1] = (param_2->config).worldMax.v[1] - (param_2->config).worldMin.v[1];
+  (outImpl->config).worldMax.v[0] = fVar17;
+  (outImpl->config).worldMax.v[1] = (config->worldMax).v[1];
+  (outImpl->worldSize).v[0] = fVar17 - (outImpl->config).worldMin.v[0];
+  (outImpl->worldSize).v[1] = (outImpl->config).worldMax.v[1] - (outImpl->config).worldMin.v[1];
   fVar17 = 0.0;
   do {
     lVar12 = (longlong)(int)uVar9;
-    if (fVar17 < *(float *)((longlong)&param_2->worldSize + lVar12 * 4)) {
+    if (fVar17 < *(float *)((longlong)&outImpl->worldSize + lVar12 * 4)) {
       if (1 < uVar9) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x15,
@@ -246,7 +246,7 @@ void __cdecl DenseGrid_Initialize(DenseGridConfig *param_1,DenseGridImpl *param_
                            "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                            ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
       }
-      if (fVar13 < (float)(*(uint *)((longlong)&param_2->worldSize + lVar12 * 4) & uVar11)) {
+      if (fVar13 < (float)(*(uint *)((longlong)&outImpl->worldSize + lVar12 * 4) & uVar11)) {
         if (1 < uVar9) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x10,
@@ -271,7 +271,7 @@ void __cdecl DenseGrid_Initialize(DenseGridConfig *param_1,DenseGridImpl *param_
                              "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                              ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
         }
-        auVar14 = vmaxss_avx(ZEXT416(*(uint *)((longlong)&(param_2->config).worldMin + lVar12 * 4)),
+        auVar14 = vmaxss_avx(ZEXT416(*(uint *)((longlong)&(outImpl->config).worldMin + lVar12 * 4)),
                              auVar15._0_16_);
         if (1 < uVar9) {
                     /* WARNING: Subroutine does not return */
@@ -280,7 +280,7 @@ void __cdecl DenseGrid_Initialize(DenseGridConfig *param_1,DenseGridImpl *param_
                              "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                              ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
         }
-        *(int *)((longlong)&(param_2->config).worldMin + lVar12 * 4) = auVar14._0_4_;
+        *(int *)((longlong)&(outImpl->config).worldMin + lVar12 * 4) = auVar14._0_4_;
         if (1 < uVar9) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x15,
@@ -288,7 +288,7 @@ void __cdecl DenseGrid_Initialize(DenseGridConfig *param_1,DenseGridImpl *param_
                              "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                              ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
         }
-        auVar14 = vminss_avx(ZEXT416(*(uint *)((longlong)&(param_2->config).worldMax + lVar12 * 4)),
+        auVar14 = vminss_avx(ZEXT416(*(uint *)((longlong)&(outImpl->config).worldMax + lVar12 * 4)),
                              auVar16._0_16_);
         if (1 < uVar9) {
                     /* WARNING: Subroutine does not return */
@@ -297,7 +297,7 @@ void __cdecl DenseGrid_Initialize(DenseGridConfig *param_1,DenseGridImpl *param_
                              "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                              ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
         }
-        *(int *)((longlong)&(param_2->config).worldMax + lVar12 * 4) = auVar14._0_4_;
+        *(int *)((longlong)&(outImpl->config).worldMax + lVar12 * 4) = auVar14._0_4_;
       }
     }
     else {
@@ -311,7 +311,7 @@ void __cdecl DenseGrid_Initialize(DenseGridConfig *param_1,DenseGridImpl *param_
                            "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                            ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
       }
-      *(undefined4 *)((longlong)&(param_2->config).worldMin + lVar12 * 4) = 0xc8000000;
+      *(undefined4 *)((longlong)&(outImpl->config).worldMin + lVar12 * 4) = 0xc8000000;
       if (1 < uVar9) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x15,
@@ -319,7 +319,7 @@ void __cdecl DenseGrid_Initialize(DenseGridConfig *param_1,DenseGridImpl *param_
                            "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                            ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
       }
-      *(undefined4 *)((longlong)&(param_2->config).worldMax + lVar12 * 4) = 0x48000000;
+      *(undefined4 *)((longlong)&(outImpl->config).worldMax + lVar12 * 4) = 0x48000000;
     }
     if (1 < uVar9) {
                     /* WARNING: Subroutine does not return */
@@ -336,21 +336,21 @@ void __cdecl DenseGrid_Initialize(DenseGridConfig *param_1,DenseGridImpl *param_
                          "idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
     }
     uVar9 = uVar9 + 1;
-    *(float *)((longlong)&param_2->worldSize + lVar12 * 4) =
-         *(float *)((longlong)&(param_2->config).worldMax + lVar12 * 4) -
-         *(float *)((longlong)&(param_2->config).worldMin + lVar12 * 4);
+    *(float *)((longlong)&outImpl->worldSize + lVar12 * 4) =
+         *(float *)((longlong)&(outImpl->config).worldMax + lVar12 * 4) -
+         *(float *)((longlong)&(outImpl->config).worldMin + lVar12 * 4);
   } while (uVar9 < 2);
-  if ((param_2->worldSize).v[0] <= fVar17) {
+  if ((outImpl->worldSize).v[0] <= fVar17) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dense_grid.cpp",0x115,
                        ASSERT_TYPE_ASSERT,"( outImpl.worldSize.x ) > ( 0.f )","%s > %s\n\t%g, %g");
   }
-  if ((param_2->worldSize).v[1] <= fVar17) {
+  if ((outImpl->worldSize).v[1] <= fVar17) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dense_grid.cpp",0x116,
                        ASSERT_TYPE_ASSERT,"( outImpl.worldSize.y ) > ( 0.f )","%s > %s\n\t%g, %g");
   }
-  (param_2->config).populationMax = param_1->populationMax;
+  (outImpl->config).populationMax = config->populationMax;
   uVar9 = 7;
   auVar14._0_12_ = ZEXT812(0);
   auVar14._12_4_ = 0;
@@ -358,11 +358,11 @@ void __cdecl DenseGrid_Initialize(DenseGridConfig *param_1,DenseGridImpl *param_
     fVar13 = (float)(1 << ((byte)(uVar9 + 1) & 0x1f));
     vVar3.v[1] = fVar13;
     vVar3.v[0] = fVar13;
-    param_2->cellSize = vVar3;
-    auVar2 = vroundss_avx(auVar14,ZEXT416((uint)((param_2->worldSize).v[0] /
-                                                (param_2->cellSize).v[0])),2);
+    outImpl->cellSize = vVar3;
+    auVar2 = vroundss_avx(auVar14,ZEXT416((uint)((outImpl->worldSize).v[0] /
+                                                (outImpl->cellSize).v[0])),2);
     fVar13 = auVar2._0_4_;
-    param_2->powerOfTwo = uVar9 + 1;
+    outImpl->powerOfTwo = uVar9 + 1;
     uVar11 = (uint)fVar13;
     bVar5 = true;
     if ((fVar13 < fVar17) || (bVar4 = bVar5, 16777216.0 < fVar13)) {
@@ -376,10 +376,10 @@ void __cdecl DenseGrid_Initialize(DenseGridConfig *param_1,DenseGridImpl *param_
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x1b5,
                          ASSERT_TYPE_ASSERT,"","%s (IntegralType) 0x%jx == (FloatType) %f");
     }
-    auVar2 = vroundss_avx(auVar14,ZEXT416((uint)((param_2->worldSize).v[1] /
-                                                (param_2->cellSize).v[1])),2);
+    auVar2 = vroundss_avx(auVar14,ZEXT416((uint)((outImpl->worldSize).v[1] /
+                                                (outImpl->cellSize).v[1])),2);
     fVar13 = auVar2._0_4_;
-    param_2->numColumns = (ushort)uVar11;
+    outImpl->numColumns = (ushort)uVar11;
     uVar10 = (uint)fVar13;
     if ((fVar13 < fVar17) || (bVar4 = bVar5, 16777216.0 < fVar13)) {
       bVar4 = false;
@@ -392,44 +392,44 @@ void __cdecl DenseGrid_Initialize(DenseGridConfig *param_1,DenseGridImpl *param_
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x1b5,
                          ASSERT_TYPE_ASSERT,"","%s (IntegralType) 0x%jx == (FloatType) %f");
     }
-    param_2->numRows = (ushort)uVar10;
+    outImpl->numRows = (ushort)uVar10;
   } while ((0x4000 < (uVar10 & 0xffff) * (uVar11 & 0xffff)) &&
-          (uVar9 = param_2->powerOfTwo, uVar9 < 0x12));
+          (uVar9 = outImpl->powerOfTwo, uVar9 < 0x12));
   uVar7 = truncate_cast<unsigned_short,int>((uVar10 & 0xffff) * (uVar11 & 0xffff));
-  param_2->numCells = uVar7;
+  outImpl->numCells = uVar7;
   if (0x4000 < uVar7) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dense_grid.cpp",0x132,
                        ASSERT_TYPE_ASSERT,"( outImpl.numCells ) <= ( DENSE_GRID_MAX_NUM_CELLS )",
                        "%s <= %s\n\t%u, %u");
   }
-  if (param_2->numRows == 0) {
+  if (outImpl->numRows == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dense_grid.cpp",0x134,
                        ASSERT_TYPE_ASSERT,"( outImpl.numRows ) > ( 0 )","%s > %s\n\t%i, %i");
   }
-  if (param_2->numColumns == 0) {
+  if (outImpl->numColumns == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dense_grid.cpp",0x135,
                        ASSERT_TYPE_ASSERT,"( outImpl.numColumns ) > ( 0 )","%s > %s\n\t%i, %i");
   }
-  if (param_2->numCells == 0) {
+  if (outImpl->numCells == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dense_grid.cpp",0x136,
                        ASSERT_TYPE_ASSERT,"( outImpl.numCells ) > ( 0 )","%s > %s\n\t%i, %i");
   }
-  if ((param_2->cellSize).v[0] <= fVar17) {
+  if ((outImpl->cellSize).v[0] <= fVar17) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dense_grid.cpp",0x137,
                        ASSERT_TYPE_ASSERT,"( outImpl.cellSize.x ) > ( 0.f )","%s > %s\n\t%g, %g");
   }
-  if ((param_2->cellSize).v[1] <= fVar17) {
+  if ((outImpl->cellSize).v[1] <= fVar17) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dense_grid.cpp",0x138,
                        ASSERT_TYPE_ASSERT,"( outImpl.cellSize.y ) > ( 0.f )","%s > %s\n\t%g, %g");
   }
   iVar8 = float_to_integral_cast<int,float>(fVar17);
-  if (iVar8 >> ((byte)param_2->powerOfTwo & 0x1f) != 0) {
+  if (iVar8 >> ((byte)outImpl->powerOfTwo & 0x1f) != 0) {
     float_to_integral_cast<int,float>(fVar17);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dense_grid.cpp",0x13e,
@@ -438,9 +438,9 @@ void __cdecl DenseGrid_Initialize(DenseGridConfig *param_1,DenseGridImpl *param_
                        ,"%s == %s\n\t%i, %i");
   }
   iVar8 = float_to_integral_cast<int,float>
-                    ((param_2->config).worldMax.v[0] - (param_2->config).worldMin.v[0]);
-  uVar9 = iVar8 >> ((byte)param_2->powerOfTwo & 0x1f);
-  if ((uVar9 != param_2->numColumns) && (uVar9 != param_2->numColumns - 1)) {
+                    ((outImpl->config).worldMax.v[0] - (outImpl->config).worldMin.v[0]);
+  uVar9 = iVar8 >> ((byte)outImpl->powerOfTwo & 0x1f);
+  if ((uVar9 != outImpl->numColumns) && (uVar9 != outImpl->numColumns - 1)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dense_grid.cpp",0x140,
                        ASSERT_TYPE_ASSERT,
@@ -448,7 +448,7 @@ void __cdecl DenseGrid_Initialize(DenseGridConfig *param_1,DenseGridImpl *param_
                        ,"DenseGrid_Init validation failed. worldMaxXColumn (%i), numColumns (%i)");
   }
   iVar8 = float_to_integral_cast<int,float>(fVar17);
-  if (iVar8 >> ((byte)param_2->powerOfTwo & 0x1f) != 0) {
+  if (iVar8 >> ((byte)outImpl->powerOfTwo & 0x1f) != 0) {
     float_to_integral_cast<int,float>(fVar17);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dense_grid.cpp",0x142,
@@ -457,34 +457,34 @@ void __cdecl DenseGrid_Initialize(DenseGridConfig *param_1,DenseGridImpl *param_
                        ,"%s == %s\n\t%i, %i");
   }
   iVar8 = float_to_integral_cast<int,float>
-                    ((param_2->config).worldMax.v[1] - (param_2->config).worldMin.v[1]);
-  uVar9 = iVar8 >> ((byte)param_2->powerOfTwo & 0x1f);
-  if ((uVar9 != param_2->numRows) && (uVar9 != param_2->numRows - 1)) {
+                    ((outImpl->config).worldMax.v[1] - (outImpl->config).worldMin.v[1]);
+  uVar9 = iVar8 >> ((byte)outImpl->powerOfTwo & 0x1f);
+  if ((uVar9 != outImpl->numRows) && (uVar9 != outImpl->numRows - 1)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dense_grid.cpp",0x144,
                        ASSERT_TYPE_ASSERT,
                        "( worldMaxYRow == outImpl.numRows || worldMaxYRow == outImpl.numRows - 1 )",
                        "DenseGrid_Init validation failed. worldMaxYRow (%i), numRows (%i)");
   }
-  if ((float)param_2->numColumns * (param_2->cellSize).v[0] < (param_2->worldSize).v[0]) {
+  if ((float)outImpl->numColumns * (outImpl->cellSize).v[0] < (outImpl->worldSize).v[0]) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dense_grid.cpp",0x148,
                        ASSERT_TYPE_ASSERT,
                        "( outImpl.worldSize.x ) <= ( outImpl.cellSize.x * outImpl.numColumns )",
                        "%s <= %s\n\t%g, %g");
   }
-  if ((float)param_2->numRows * (param_2->cellSize).v[1] < (param_2->worldSize).v[1]) {
+  if ((float)outImpl->numRows * (outImpl->cellSize).v[1] < (outImpl->worldSize).v[1]) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dense_grid.cpp",0x149,
                        ASSERT_TYPE_ASSERT,
                        "( outImpl.worldSize.y ) <= ( outImpl.cellSize.y * outImpl.numRows )",
                        "%s <= %s\n\t%g, %g");
   }
-  fVar17 = (param_2->config).worldMax.v[0];
-  fVar1 = (float)param_2->numColumns * (param_2->cellSize).v[0];
-  fVar13 = (param_2->config).worldMin.v[0];
-  (param_2->worldSize).v[1] = (float)param_2->numRows * (param_2->cellSize).v[1];
-  (param_2->worldSize).v[0] = fVar1;
+  fVar17 = (outImpl->config).worldMax.v[0];
+  fVar1 = (float)outImpl->numColumns * (outImpl->cellSize).v[0];
+  fVar13 = (outImpl->config).worldMin.v[0];
+  (outImpl->worldSize).v[1] = (float)outImpl->numRows * (outImpl->cellSize).v[1];
+  (outImpl->worldSize).v[0] = fVar1;
   if (fVar1 + fVar13 < fVar17) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dense_grid.cpp",0x14c,
@@ -492,7 +492,7 @@ void __cdecl DenseGrid_Initialize(DenseGridConfig *param_1,DenseGridImpl *param_
                        "( outImpl.config.worldMax.x ) <= ( outImpl.config.worldMin.x + outImpl.worldSize.x )"
                        ,"%s <= %s\n\t%g, %g");
   }
-  if ((param_2->worldSize).v[1] + (param_2->config).worldMin.v[1] < (param_2->config).worldMax.v[1])
+  if ((outImpl->worldSize).v[1] + (outImpl->config).worldMin.v[1] < (outImpl->config).worldMax.v[1])
   {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dense_grid.cpp",0x14d,
@@ -500,22 +500,22 @@ void __cdecl DenseGrid_Initialize(DenseGridConfig *param_1,DenseGridImpl *param_
                        "( outImpl.config.worldMax.y ) <= ( outImpl.config.worldMin.y + outImpl.worldSize.y )"
                        ,"%s <= %s\n\t%g, %g");
   }
-  (param_2->config).worldMax.v[0] = (param_2->config).worldMin.v[0] + (param_2->worldSize).v[0];
-  (param_2->config).worldMax.v[1] = (param_2->config).worldMin.v[1] + (param_2->worldSize).v[1];
-  uVar9 = param_1->populationMax;
-  if (param_2->numCells <= uVar9) {
-    uVar9 = (uVar9 + 0x1f >> 5) + (uint)param_2->numCells;
+  (outImpl->config).worldMax.v[0] = (outImpl->config).worldMin.v[0] + (outImpl->worldSize).v[0];
+  (outImpl->config).worldMax.v[1] = (outImpl->config).worldMin.v[1] + (outImpl->worldSize).v[1];
+  uVar9 = config->populationMax;
+  if (outImpl->numCells <= uVar9) {
+    uVar9 = (uVar9 + 0x1f >> 5) + (uint)outImpl->numCells;
   }
   if ((int)uVar9 < 1) {
     uVar9 = 1;
   }
   uVar7 = truncate_cast<unsigned_short,int>(uVar9);
-  param_2->numPages = uVar7;
-  param_2->firstFreePageIndex = 0;
-  param_2->cells = (DenseGridCell *)0x0;
-  param_2->pages = (DenseGridPage *)0x0;
-  param_2->lastAABBQueryMin = (vec2_t)0x0;
-  param_2->lastAABBQueryMax = (vec2_t)0x0;
+  outImpl->numPages = uVar7;
+  outImpl->firstFreePageIndex = 0;
+  outImpl->cells = (DenseGridCell *)0x0;
+  outImpl->pages = (DenseGridPage *)0x0;
+  outImpl->lastAABBQueryMin = (vec2_t)0x0;
+  outImpl->lastAABBQueryMax = (vec2_t)0x0;
   return;
 }
 
@@ -524,7 +524,7 @@ void __cdecl DenseGrid_Initialize(DenseGridConfig *param_1,DenseGridImpl *param_
 
 /* WARNING: Removing unreachable block (ram,0x000140f4ad4b) */
 
-void __cdecl DenseGrid_Initialize_OldVersion(DenseGridConfig *param_1,DenseGridImpl *param_2)
+void __cdecl DenseGrid_Initialize_OldVersion(DenseGridConfig *config,DenseGridImpl *outImpl)
 
 {
   undefined1 auVar1 [16];
@@ -540,21 +540,21 @@ void __cdecl DenseGrid_Initialize_OldVersion(DenseGridConfig *param_1,DenseGridI
   float fVar11;
   
   uVar3 = 0;
-  (param_2->config).worldMin.v[0] = (param_1->worldMin).v[0];
-  (param_2->config).worldMin.v[1] = (param_1->worldMin).v[1];
-  fVar11 = (param_1->worldMax).v[0];
+  (outImpl->config).worldMin.v[0] = (config->worldMin).v[0];
+  (outImpl->config).worldMin.v[1] = (config->worldMin).v[1];
+  fVar11 = (config->worldMax).v[0];
   uVar5 = 0x7fffffff;
   fVar8 = 262144.0;
   auVar9 = ZEXT464(0xc8000000);
   auVar10 = ZEXT464(0x48000000);
-  (param_2->config).worldMax.v[0] = fVar11;
-  (param_2->config).worldMax.v[1] = (param_1->worldMax).v[1];
-  (param_2->worldSize).v[0] = fVar11 - (param_2->config).worldMin.v[0];
-  (param_2->worldSize).v[1] = (param_2->config).worldMax.v[1] - (param_2->config).worldMin.v[1];
+  (outImpl->config).worldMax.v[0] = fVar11;
+  (outImpl->config).worldMax.v[1] = (config->worldMax).v[1];
+  (outImpl->worldSize).v[0] = fVar11 - (outImpl->config).worldMin.v[0];
+  (outImpl->worldSize).v[1] = (outImpl->config).worldMax.v[1] - (outImpl->config).worldMin.v[1];
   fVar11 = 0.0;
   do {
     lVar6 = (longlong)(int)uVar3;
-    if (fVar11 == *(float *)((longlong)&param_2->worldSize + lVar6 * 4)) {
+    if (fVar11 == *(float *)((longlong)&outImpl->worldSize + lVar6 * 4)) {
       Com_PrintWarning(0xf,
                        "DenseGrid_Initialize: Initialized to zero length world bounds for Axis:%d. Fallback behavior will default to use +/- 128K (map limits). This will likely take much more memory than requried  Check the broadphase brush.\n"
                       );
@@ -565,7 +565,7 @@ void __cdecl DenseGrid_Initialize_OldVersion(DenseGridConfig *param_1,DenseGridI
                            "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                            ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
       }
-      *(undefined4 *)((longlong)&(param_2->config).worldMin + lVar6 * 4) = 0xc8000000;
+      *(undefined4 *)((longlong)&(outImpl->config).worldMin + lVar6 * 4) = 0xc8000000;
       if (1 < uVar3) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x15,
@@ -573,7 +573,7 @@ void __cdecl DenseGrid_Initialize_OldVersion(DenseGridConfig *param_1,DenseGridI
                            "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                            ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
       }
-      *(undefined4 *)((longlong)&(param_2->config).worldMax + lVar6 * 4) = 0x48000000;
+      *(undefined4 *)((longlong)&(outImpl->config).worldMax + lVar6 * 4) = 0x48000000;
     }
     else {
       if (1 < uVar3) {
@@ -583,7 +583,7 @@ void __cdecl DenseGrid_Initialize_OldVersion(DenseGridConfig *param_1,DenseGridI
                            "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                            ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
       }
-      if (fVar8 < (float)(*(uint *)((longlong)&param_2->worldSize + lVar6 * 4) & uVar5)) {
+      if (fVar8 < (float)(*(uint *)((longlong)&outImpl->worldSize + lVar6 * 4) & uVar5)) {
         if (1 < uVar3) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x10,
@@ -608,7 +608,7 @@ void __cdecl DenseGrid_Initialize_OldVersion(DenseGridConfig *param_1,DenseGridI
                              "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                              ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
         }
-        auVar1 = vmaxss_avx(ZEXT416(*(uint *)((longlong)&(param_2->config).worldMin + lVar6 * 4)),
+        auVar1 = vmaxss_avx(ZEXT416(*(uint *)((longlong)&(outImpl->config).worldMin + lVar6 * 4)),
                             auVar9._0_16_);
         if (1 < uVar3) {
                     /* WARNING: Subroutine does not return */
@@ -617,7 +617,7 @@ void __cdecl DenseGrid_Initialize_OldVersion(DenseGridConfig *param_1,DenseGridI
                              "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                              ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
         }
-        *(int *)((longlong)&(param_2->config).worldMin + lVar6 * 4) = auVar1._0_4_;
+        *(int *)((longlong)&(outImpl->config).worldMin + lVar6 * 4) = auVar1._0_4_;
         if (1 < uVar3) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x15,
@@ -625,7 +625,7 @@ void __cdecl DenseGrid_Initialize_OldVersion(DenseGridConfig *param_1,DenseGridI
                              "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                              ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
         }
-        auVar1 = vminss_avx(ZEXT416(*(uint *)((longlong)&(param_2->config).worldMax + lVar6 * 4)),
+        auVar1 = vminss_avx(ZEXT416(*(uint *)((longlong)&(outImpl->config).worldMax + lVar6 * 4)),
                             auVar10._0_16_);
         if (1 < uVar3) {
                     /* WARNING: Subroutine does not return */
@@ -634,7 +634,7 @@ void __cdecl DenseGrid_Initialize_OldVersion(DenseGridConfig *param_1,DenseGridI
                              "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                              ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
         }
-        *(int *)((longlong)&(param_2->config).worldMax + lVar6 * 4) = auVar1._0_4_;
+        *(int *)((longlong)&(outImpl->config).worldMax + lVar6 * 4) = auVar1._0_4_;
       }
     }
     if (1 < uVar3) {
@@ -652,22 +652,22 @@ void __cdecl DenseGrid_Initialize_OldVersion(DenseGridConfig *param_1,DenseGridI
                          "idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
     }
     uVar3 = uVar3 + 1;
-    *(float *)((longlong)&param_2->worldSize + lVar6 * 4) =
-         *(float *)((longlong)&(param_2->config).worldMax + lVar6 * 4) -
-         *(float *)((longlong)&(param_2->config).worldMin + lVar6 * 4);
+    *(float *)((longlong)&outImpl->worldSize + lVar6 * 4) =
+         *(float *)((longlong)&(outImpl->config).worldMax + lVar6 * 4) -
+         *(float *)((longlong)&(outImpl->config).worldMin + lVar6 * 4);
   } while (uVar3 < 2);
-  if ((param_2->worldSize).v[0] <= fVar11) {
+  if ((outImpl->worldSize).v[0] <= fVar11) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dense_grid.cpp",0x17d,
                        ASSERT_TYPE_ASSERT,"( outImpl.worldSize.x ) > ( 0.f )","%s > %s\n\t%g, %g");
   }
-  if ((param_2->worldSize).v[1] <= fVar11) {
+  if ((outImpl->worldSize).v[1] <= fVar11) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dense_grid.cpp",0x17e,
                        ASSERT_TYPE_ASSERT,"( outImpl.worldSize.y ) > ( 0.f )","%s > %s\n\t%g, %g");
   }
   uVar5 = 7;
-  (param_2->config).populationMax = param_1->populationMax;
+  (outImpl->config).populationMax = config->populationMax;
   uVar3 = 0x80;
   do {
     if (((int)uVar3 < 0) || (0xffff < uVar3)) {
@@ -676,10 +676,10 @@ void __cdecl DenseGrid_Initialize_OldVersion(DenseGridConfig *param_1,DenseGridI
                          ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
     }
     fVar7 = 1.0 / (float)(uVar3 & 0xffff);
-    fVar8 = fVar7 * (param_2->worldSize).v[0];
-    (param_2->cellSize).v[0] = fVar8;
-    fVar7 = fVar7 * (param_2->worldSize).v[1];
-    (param_2->cellSize).v[1] = fVar7;
+    fVar8 = fVar7 * (outImpl->worldSize).v[0];
+    (outImpl->cellSize).v[0] = fVar8;
+    fVar7 = fVar7 * (outImpl->worldSize).v[1];
+    (outImpl->cellSize).v[1] = fVar7;
     if ((256.0 <= fVar8) && (256.0 <= fVar7)) break;
     uVar3 = uVar3 >> 1 | (uint)((uVar3 & 1) != 0) << 0x1f;
     uVar5 = uVar5 - 1;
@@ -692,45 +692,45 @@ void __cdecl DenseGrid_Initialize_OldVersion(DenseGridConfig *param_1,DenseGridI
   }
   iVar4 = 1 << ((byte)uVar5 & 0x1f);
   uVar2 = truncate_cast<unsigned_short,int>(iVar4);
-  param_2->numColumns = uVar2;
+  outImpl->numColumns = uVar2;
   uVar2 = truncate_cast<unsigned_short,int>(iVar4);
-  param_2->numRows = uVar2;
-  (param_2->cellSize).v[0] = (param_2->worldSize).v[0] / (float)param_2->numColumns;
-  (param_2->cellSize).v[1] = (param_2->worldSize).v[1] / (float)uVar2;
-  param_2->numCells = param_2->numColumns * param_2->numRows;
-  iVar4 = float_to_integral_cast<int,float>((param_2->cellSize).v[0]);
+  outImpl->numRows = uVar2;
+  (outImpl->cellSize).v[0] = (outImpl->worldSize).v[0] / (float)outImpl->numColumns;
+  (outImpl->cellSize).v[1] = (outImpl->worldSize).v[1] / (float)uVar2;
+  outImpl->numCells = outImpl->numColumns * outImpl->numRows;
+  iVar4 = float_to_integral_cast<int,float>((outImpl->cellSize).v[0]);
   if (iVar4 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.h",0xcc,
                        ASSERT_TYPE_ASSERT,"(value > 0)","%s");
   }
-  param_2->powerOfTwo = 0x1f - LZCOUNT(iVar4);
-  if (param_2->numRows == 0) {
+  outImpl->powerOfTwo = 0x1f - LZCOUNT(iVar4);
+  if (outImpl->numRows == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dense_grid.cpp",0x1a2,
                        ASSERT_TYPE_ASSERT,"( outImpl.numRows ) > ( 0 )","%s > %s\n\t%i, %i");
   }
-  if (param_2->numColumns != 0) {
-    if ((param_2->cellSize).v[0] <= fVar11) {
+  if (outImpl->numColumns != 0) {
+    if ((outImpl->cellSize).v[0] <= fVar11) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dense_grid.cpp",0x1a4,
                          ASSERT_TYPE_ASSERT,"( outImpl.cellSize.x ) > ( 0.f )","%s > %s\n\t%g, %g");
     }
-    if (fVar11 < (param_2->cellSize).v[1]) {
-      uVar3 = param_1->populationMax;
-      if (param_2->numCells <= uVar3) {
-        uVar3 = (uVar3 >> 5) + (uint)param_2->numCells;
+    if (fVar11 < (outImpl->cellSize).v[1]) {
+      uVar3 = config->populationMax;
+      if (outImpl->numCells <= uVar3) {
+        uVar3 = (uVar3 >> 5) + (uint)outImpl->numCells;
       }
       if ((int)uVar3 < 1) {
         uVar3 = 1;
       }
       uVar2 = truncate_cast<unsigned_short,int>(uVar3);
-      param_2->numPages = uVar2;
-      param_2->firstFreePageIndex = 0;
-      param_2->cells = (DenseGridCell *)0x0;
-      param_2->pages = (DenseGridPage *)0x0;
-      param_2->lastAABBQueryMin = (vec2_t)0x0;
-      param_2->lastAABBQueryMax = (vec2_t)0x0;
+      outImpl->numPages = uVar2;
+      outImpl->firstFreePageIndex = 0;
+      outImpl->cells = (DenseGridCell *)0x0;
+      outImpl->pages = (DenseGridPage *)0x0;
+      outImpl->lastAABBQueryMin = (vec2_t)0x0;
+      outImpl->lastAABBQueryMax = (vec2_t)0x0;
       return;
     }
                     /* WARNING: Subroutine does not return */
@@ -745,7 +745,7 @@ void __cdecl DenseGrid_Initialize_OldVersion(DenseGridConfig *param_1,DenseGridI
 
 // 140F4B750  DenseGrid_Reset  (qcommon/com_dense_grid.cpp:440)
 
-void __cdecl DenseGrid_Reset(DenseGridImpl *param_1)
+void __cdecl DenseGrid_Reset(DenseGridImpl *impl)
 
 {
   ushort uVar1;
@@ -754,25 +754,25 @@ void __cdecl DenseGrid_Reset(DenseGridImpl *param_1)
   ushort uVar4;
   ushort uVar5;
   
-  memset(param_1->cells,0xffff,(ulonglong)param_1->numCells << 2);
-  param_1->firstFreePageIndex = 0;
+  memset(impl->cells,0xffff,(ulonglong)impl->numCells << 2);
+  impl->firstFreePageIndex = 0;
   uVar4 = 0xffff;
   uVar2 = 0;
   uVar1 = 0;
-  if (param_1->numPages != 0) {
+  if (impl->numPages != 0) {
     do {
       uVar5 = uVar1;
       uVar1 = uVar5 + 1;
-      pDVar3 = param_1->pages + uVar5;
+      pDVar3 = impl->pages + uVar5;
       pDVar3->prevPageIndex = uVar4;
       pDVar3->nextPageIndex = uVar1;
       pDVar3->pageSize = '\0';
       DebugWipe(pDVar3->keys,0x80);
-      uVar2 = param_1->numPages;
+      uVar2 = impl->numPages;
       uVar4 = uVar5;
     } while (uVar1 < uVar2);
   }
-  param_1->pages[(ulonglong)uVar2 - 1].nextPageIndex = 0xffff;
+  impl->pages[(ulonglong)uVar2 - 1].nextPageIndex = 0xffff;
   return;
 }
 
@@ -790,7 +790,7 @@ DenseGrid * __thiscall DenseGrid::DenseGrid(DenseGrid *this)
 // 140F4BF80  Init  (qcommon/com_dense_grid.cpp:592)
 
 void __thiscall
-DenseGrid::Init(DenseGrid *this,DenseGridConfig *param_1,bool param_2,HunkUser *param_3)
+DenseGrid::Init(DenseGrid *this,DenseGridConfig *config,bool useOldCellSizeCalc,HunkUser *hunkUser)
 
 {
   undefined8 uVar1;
@@ -803,23 +803,23 @@ DenseGrid::Init(DenseGrid *this,DenseGridConfig *param_1,bool param_2,HunkUser *
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dense_grid.cpp",0x253,
                        ASSERT_TYPE_ASSERT,"( ( m_impl == nullptr ) )","( m_impl ) = %p");
   }
-  pDVar2 = Mem_HunkUser_AllocInternal(param_3,0x58,8,"DenseGrid::Init");
+  pDVar2 = Mem_HunkUser_AllocInternal(hunkUser,0x58,8,"DenseGrid::Init");
   this->m_impl = pDVar2;
-  uVar1 = *(undefined8 *)((longlong)&param_1->worldMin + 4);
-  *(undefined8 *)&pDVar2->config = *(undefined8 *)param_1;
+  uVar1 = *(undefined8 *)((longlong)&config->worldMin + 4);
+  *(undefined8 *)&pDVar2->config = *(undefined8 *)config;
   *(undefined8 *)((longlong)&(pDVar2->config).worldMin + 4) = uVar1;
-  (pDVar2->config).worldMax.v[1] = (param_1->worldMax).v[1];
-  if (param_2) {
-    DenseGrid_Initialize_OldVersion(param_1,this->m_impl);
+  (pDVar2->config).worldMax.v[1] = (config->worldMax).v[1];
+  if (useOldCellSizeCalc) {
+    DenseGrid_Initialize_OldVersion(config,this->m_impl);
   }
   else {
-    DenseGrid_Initialize(param_1,this->m_impl);
+    DenseGrid_Initialize(config,this->m_impl);
   }
   pDVar3 = Mem_HunkUser_AllocInternal
-                     (param_3,(ulonglong)this->m_impl->numCells << 2,2,"DenseGrid::Init");
+                     (hunkUser,(ulonglong)this->m_impl->numCells << 2,2,"DenseGrid::Init");
   this->m_impl->cells = pDVar3;
   pDVar4 = Mem_HunkUser_AllocInternal
-                     (param_3,(ulonglong)this->m_impl->numPages * 0x88,4,"DenseGrid::Init");
+                     (hunkUser,(ulonglong)this->m_impl->numPages * 0x88,4,"DenseGrid::Init");
   this->m_impl->pages = pDVar4;
   DenseGrid_Reset(this->m_impl);
   return;
@@ -924,55 +924,55 @@ DenseGridConfig * __thiscall DenseGrid::Config(DenseGrid *this)
 
 // 140F4C1E0  Insert  (qcommon/com_dense_grid.cpp:675)
 
-ushort __thiscall DenseGrid::Insert(DenseGrid *this,uint param_1,vec2_t *param_2)
+ushort __thiscall DenseGrid::Insert(DenseGrid *this,uint key,vec2_t *pos)
 
 {
-  DenseGridCell *pDVar1;
-  bool bVar2;
-  ushort uVar3;
-  DenseGridPage *pDVar4;
+  DenseGridCell *cell;
+  bool bVar1;
+  ushort uVar2;
+  DenseGridPage *pDVar3;
   ushort local_res8 [4];
   uint local_res10 [2];
   ushort local_res20 [4];
   
-  local_res10[0] = param_1;
+  local_res10[0] = key;
   if (this->m_impl == (DenseGridImpl *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dense_grid.cpp",0x2a4,
                        ASSERT_TYPE_ASSERT,"( ( m_impl != nullptr ) )","( m_impl ) = %p");
   }
-  uVar3 = DenseGrid_ComputeCellForPos(this->m_impl,param_2);
-  pDVar1 = this->m_impl->cells + uVar3;
-  bVar2 = DenseGrid_FindKeyInCell(this->m_impl,pDVar1,local_res10,local_res20,local_res8);
-  if (!bVar2) {
-    if (((pDVar1->tail == 0xffff) ||
-        (pDVar4 = this->m_impl->pages + pDVar1->tail, pDVar4 == (DenseGridPage *)0x0)) ||
-       (pDVar4->pageSize == ' ')) {
-      pDVar4 = DenseGrid_AllocPageForCell(this->m_impl,pDVar1);
+  uVar2 = DenseGrid_ComputeCellForPos(this->m_impl,pos);
+  cell = this->m_impl->cells + uVar2;
+  bVar1 = DenseGrid_FindKeyInCell(this->m_impl,cell,local_res10,local_res20,local_res8);
+  if (!bVar1) {
+    if (((cell->tail == 0xffff) ||
+        (pDVar3 = this->m_impl->pages + cell->tail, pDVar3 == (DenseGridPage *)0x0)) ||
+       (pDVar3->pageSize == ' ')) {
+      pDVar3 = DenseGrid_AllocPageForCell(this->m_impl,cell);
     }
-    if (0x1f < pDVar4->pageSize) {
+    if (0x1f < pDVar3->pageSize) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dense_grid.cpp",0x2b8,
                          ASSERT_TYPE_ASSERT,"( lastPage->pageSize ) < ( KEYS_PER_PAGE )",
                          "%s < %s\n\t%u, %u");
     }
-    pDVar4->keys[pDVar4->pageSize] = param_1;
-    pDVar4->pageSize = pDVar4->pageSize + '\x01';
-    qsort(pDVar4->keys,(ulonglong)pDVar4->pageSize,4,DenseGridKeyCompare);
+    pDVar3->keys[pDVar3->pageSize] = key;
+    pDVar3->pageSize = pDVar3->pageSize + '\x01';
+    qsort(pDVar3->keys,(ulonglong)pDVar3->pageSize,4,DenseGridKeyCompare);
   }
-  return uVar3;
+  return uVar2;
 }
 
 
 // 140F4D0D0  Update  (qcommon/com_dense_grid.cpp:710)
 
-ushort __thiscall DenseGrid::Update(DenseGrid *this,uint param_1,ushort param_2,vec2_t *param_3)
+ushort __thiscall DenseGrid::Update(DenseGrid *this,uint key,ushort cellIndex,vec2_t *pos)
 
 {
-  DenseGridCell *pDVar1;
-  bool bVar2;
-  ushort uVar3;
-  DenseGridPage *pDVar4;
+  DenseGridCell *cell;
+  bool bVar1;
+  ushort uVar2;
+  DenseGridPage *pDVar3;
   ushort local_res8 [4];
   ushort local_res18 [4];
   uint local_38 [4];
@@ -982,98 +982,98 @@ ushort __thiscall DenseGrid::Update(DenseGrid *this,uint param_1,ushort param_2,
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dense_grid.cpp",0x2c7,
                        ASSERT_TYPE_ASSERT,"( ( m_impl != nullptr ) )","( m_impl ) = %p");
   }
-  if (param_2 == 0xffff) {
+  if (cellIndex == 0xffff) {
     Com_PrintWarning(0xf,
                      "DenseGrid::Update: Attempted to remove key %d from INVALID_CELL_INDEX in DenseGrid"
                     );
-    param_2 = 0xffff;
+    cellIndex = 0xffff;
   }
   else {
-    if (this->m_impl->numCells <= param_2) {
+    if (this->m_impl->numCells <= cellIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dense_grid.cpp",0x2cf,
                          ASSERT_TYPE_ASSERT,"( cellIndex ) < ( m_impl->numCells )",
                          "%s < %s\n\t%i, %i");
     }
-    uVar3 = DenseGrid_ComputeCellForPos(this->m_impl,param_3);
-    if (this->m_impl->numCells <= uVar3) {
+    uVar2 = DenseGrid_ComputeCellForPos(this->m_impl,pos);
+    if (this->m_impl->numCells <= uVar2) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dense_grid.cpp",0x2d2,
                          ASSERT_TYPE_ASSERT,"( computedCellIndex ) < ( m_impl->numCells )",
                          "%s < %s\n\t%i, %i");
     }
-    if (param_2 != uVar3) {
-      Remove(this,param_1,param_2);
-      local_38[0] = param_1;
+    if (cellIndex != uVar2) {
+      Remove(this,key,cellIndex);
+      local_38[0] = key;
       if (this->m_impl == (DenseGridImpl *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dense_grid.cpp",0x2a4
                            ,ASSERT_TYPE_ASSERT,"( ( m_impl != nullptr ) )","( m_impl ) = %p");
       }
-      param_2 = DenseGrid_ComputeCellForPos(this->m_impl,param_3);
-      pDVar1 = this->m_impl->cells + param_2;
-      bVar2 = DenseGrid_FindKeyInCell(this->m_impl,pDVar1,local_38,local_res8,local_res18);
-      if (!bVar2) {
-        if (((pDVar1->tail == 0xffff) ||
-            (pDVar4 = this->m_impl->pages + pDVar1->tail, pDVar4 == (DenseGridPage *)0x0)) ||
-           (pDVar4->pageSize == ' ')) {
-          pDVar4 = DenseGrid_AllocPageForCell(this->m_impl,pDVar1);
+      cellIndex = DenseGrid_ComputeCellForPos(this->m_impl,pos);
+      cell = this->m_impl->cells + cellIndex;
+      bVar1 = DenseGrid_FindKeyInCell(this->m_impl,cell,local_38,local_res8,local_res18);
+      if (!bVar1) {
+        if (((cell->tail == 0xffff) ||
+            (pDVar3 = this->m_impl->pages + cell->tail, pDVar3 == (DenseGridPage *)0x0)) ||
+           (pDVar3->pageSize == ' ')) {
+          pDVar3 = DenseGrid_AllocPageForCell(this->m_impl,cell);
         }
-        if (0x1f < pDVar4->pageSize) {
+        if (0x1f < pDVar3->pageSize) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dense_grid.cpp",
                              0x2b8,ASSERT_TYPE_ASSERT,"( lastPage->pageSize ) < ( KEYS_PER_PAGE )",
                              "%s < %s\n\t%u, %u");
         }
-        pDVar4->keys[pDVar4->pageSize] = param_1;
-        pDVar4->pageSize = pDVar4->pageSize + '\x01';
-        qsort(pDVar4->keys,(ulonglong)pDVar4->pageSize,4,DenseGridKeyCompare);
+        pDVar3->keys[pDVar3->pageSize] = key;
+        pDVar3->pageSize = pDVar3->pageSize + '\x01';
+        qsort(pDVar3->keys,(ulonglong)pDVar3->pageSize,4,DenseGridKeyCompare);
       }
     }
   }
-  return param_2;
+  return cellIndex;
 }
 
 
 // 140F4CB00  Remove  (qcommon/com_dense_grid.cpp:734)
 
-void __thiscall DenseGrid::Remove(DenseGrid *this,uint param_1,ushort param_2)
+void __thiscall DenseGrid::Remove(DenseGrid *this,uint key,ushort cellIndex)
 
 {
   uchar *puVar1;
-  DenseGridCell *pDVar2;
-  byte bVar3;
-  ushort uVar4;
-  uint uVar5;
-  DenseGridPage *pDVar6;
-  DenseGridImpl *pDVar7;
-  bool bVar8;
-  DenseGridPage *pDVar9;
+  DenseGridCell *cell;
+  byte bVar2;
+  ushort uVar3;
+  uint uVar4;
+  DenseGridPage *pDVar5;
+  DenseGridImpl *pDVar6;
+  bool bVar7;
+  DenseGridPage *pDVar8;
   ushort local_res8 [4];
   uint local_res10 [2];
   ushort local_res18 [4];
   
-  local_res10[0] = param_1;
+  local_res10[0] = key;
   if (this->m_impl == (DenseGridImpl *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dense_grid.cpp",0x2df,
                        ASSERT_TYPE_ASSERT,"( ( m_impl != nullptr ) )","( m_impl ) = %p");
   }
-  if (param_2 == 0xffff) {
+  if (cellIndex == 0xffff) {
     Com_PrintWarning(0xf,
                      "DenseGrid::Remove: Attempted to remove key %d from INVALID_CELL_INDEX in DenseGrid"
                     );
     return;
   }
-  if (this->m_impl->numCells <= param_2) {
+  if (this->m_impl->numCells <= cellIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dense_grid.cpp",0x2e7,
                        ASSERT_TYPE_ASSERT,"( cellIndex ) < ( m_impl->numCells )","%s < %s\n\t%i, %i"
                       );
   }
-  pDVar2 = this->m_impl->cells + param_2;
-  bVar8 = DenseGrid_FindKeyInCell(this->m_impl,pDVar2,local_res10,local_res8,local_res18);
-  if (!bVar8) {
+  cell = this->m_impl->cells + cellIndex;
+  bVar7 = DenseGrid_FindKeyInCell(this->m_impl,cell,local_res10,local_res8,local_res18);
+  if (!bVar7) {
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143ed7ce0);
   }
   if (this->m_impl->numPages <= local_res8[0]) {
@@ -1093,48 +1093,48 @@ void __thiscall DenseGrid::Remove(DenseGrid *this,uint param_1,ushort param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dense_grid.cpp",0x2f4,
                        ASSERT_TYPE_ASSERT,"( keyIndex ) < ( KEYS_PER_PAGE )","%s < %s\n\t%i, %i");
   }
-  if ((pDVar2->tail == 0xffff) ||
-     (pDVar9 = this->m_impl->pages + pDVar2->tail, pDVar9 == (DenseGridPage *)0x0)) {
+  if ((cell->tail == 0xffff) ||
+     (pDVar8 = this->m_impl->pages + cell->tail, pDVar8 == (DenseGridPage *)0x0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dense_grid.cpp",0x2f8,
                        ASSERT_TYPE_ASSERT,"( ( lastPage != nullptr ) )","( lastPage ) = %p");
   }
-  if (pDVar9->pageSize == '\0') {
+  if (pDVar8->pageSize == '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dense_grid.cpp",0x2f9,
                        ASSERT_TYPE_ASSERT,"(!DenseGrid_IsPageEmpty( *lastPage ))","%s");
   }
-  bVar3 = pDVar9->pageSize;
-  if (bVar3 < 0x21) {
-    if (bVar3 == 0) {
+  bVar2 = pDVar8->pageSize;
+  if (bVar2 < 0x21) {
+    if (bVar2 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dense_grid.cpp",0x2fd,
                          ASSERT_TYPE_ASSERT,"( lastPageSize ) > ( 0 )","%s > %s\n\t%i, %i");
     }
-    pDVar6 = this->m_impl->pages;
-    uVar5 = pDVar6[local_res8[0]].keys[local_res18[0]];
-    pDVar6[local_res8[0]].keys[local_res18[0]] = pDVar9->keys[(ulonglong)bVar3 - 1];
-    pDVar9->keys[(ulonglong)bVar3 - 1] = uVar5;
-    puVar1 = &pDVar9->pageSize;
+    pDVar5 = this->m_impl->pages;
+    uVar4 = pDVar5[local_res8[0]].keys[local_res18[0]];
+    pDVar5[local_res8[0]].keys[local_res18[0]] = pDVar8->keys[(ulonglong)bVar2 - 1];
+    pDVar8->keys[(ulonglong)bVar2 - 1] = uVar4;
+    puVar1 = &pDVar8->pageSize;
     *puVar1 = *puVar1 + 0xff;
     if (*puVar1 == '\0') {
-      uVar4 = pDVar2->tail;
-      pDVar7 = this->m_impl;
-      if (pDVar9->prevPageIndex != 0xffff) {
-        pDVar7->pages[pDVar9->prevPageIndex].nextPageIndex = 0xffff;
+      uVar3 = cell->tail;
+      pDVar6 = this->m_impl;
+      if (pDVar8->prevPageIndex != 0xffff) {
+        pDVar6->pages[pDVar8->prevPageIndex].nextPageIndex = 0xffff;
       }
-      if (uVar4 == pDVar2->head) {
-        pDVar2->head = pDVar9->nextPageIndex;
+      if (uVar3 == cell->head) {
+        cell->head = pDVar8->nextPageIndex;
       }
-      pDVar2->tail = pDVar9->prevPageIndex;
-      pDVar9->prevPageIndex = 0xffff;
-      pDVar9->nextPageIndex = pDVar7->firstFreePageIndex;
-      pDVar7->firstFreePageIndex = uVar4;
+      cell->tail = pDVar8->prevPageIndex;
+      pDVar8->prevPageIndex = 0xffff;
+      pDVar8->nextPageIndex = pDVar6->firstFreePageIndex;
+      pDVar6->firstFreePageIndex = uVar3;
     }
-    if (pDVar6[local_res8[0]].pageSize < 0x21) {
+    if (pDVar5[local_res8[0]].pageSize < 0x21) {
                     /* WARNING: Could not recover jumptable at 0x000140f4cf9d. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-      qsort(pDVar6[local_res8[0]].keys,(ulonglong)pDVar6[local_res8[0]].pageSize,4,
+      qsort(pDVar5[local_res8[0]].keys,(ulonglong)pDVar5[local_res8[0]].pageSize,4,
             DenseGridKeyCompare);
       return;
     }
@@ -1152,8 +1152,7 @@ void __thiscall DenseGrid::Remove(DenseGrid *this,uint param_1,ushort param_2)
 
 // 140F4B830  FindInAABB  (qcommon/com_dense_grid.cpp:787)
 
-void __thiscall
-DenseGrid::FindInAABB(DenseGrid *this,vec2_t *param_1,vec2_t *param_2,CellIterator *param_3)
+void __thiscall DenseGrid::FindInAABB(DenseGrid *this,vec2_t *min,vec2_t *max,CellIterator *outIter)
 
 {
   ushort uVar1;
@@ -1161,36 +1160,36 @@ DenseGrid::FindInAABB(DenseGrid *this,vec2_t *param_1,vec2_t *param_2,CellIterat
   ushort uVar3;
   ushort uVar4;
   
-  if (param_2->v[0] < param_1->v[0]) {
+  if (max->v[0] < min->v[0]) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dense_grid.cpp",0x314,
                        ASSERT_TYPE_ASSERT,"( min.x ) <= ( max.x )","%s <= %s\n\t%g, %g");
   }
-  if (param_2->v[1] < param_1->v[1]) {
+  if (max->v[1] < min->v[1]) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dense_grid.cpp",0x315,
                        ASSERT_TYPE_ASSERT,"( min.y ) <= ( max.y )","%s <= %s\n\t%g, %g");
   }
   Sys_ProfBeginNamedEvent(0xff808080,"DenseGrid_FindNInAABB");
-  uVar1 = DenseGrid_ComputeCellRow(this->m_impl,param_1->v[1]);
-  uVar2 = DenseGrid_ComputeCellColumn(this->m_impl,param_1->v[0]);
-  uVar3 = DenseGrid_ComputeCellRow(this->m_impl,param_2->v[1]);
-  uVar4 = DenseGrid_ComputeCellColumn(this->m_impl,param_2->v[0]);
-  if (param_3 == (CellIterator *)0x0) {
+  uVar1 = DenseGrid_ComputeCellRow(this->m_impl,min->v[1]);
+  uVar2 = DenseGrid_ComputeCellColumn(this->m_impl,min->v[0]);
+  uVar3 = DenseGrid_ComputeCellRow(this->m_impl,max->v[1]);
+  uVar4 = DenseGrid_ComputeCellColumn(this->m_impl,max->v[0]);
+  if (outIter == (CellIterator *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dense_grid.cpp",0x366,
                        ASSERT_TYPE_ASSERT,"( ( iter != nullptr ) )","( iter ) = %p");
   }
-  param_3->m_grid = this;
-  param_3->m_currentRowIndex = 0;
-  param_3->m_currentColumnIndex = 0;
-  param_3->m_rowOffset = uVar1;
-  param_3->m_columnOffset = uVar2;
-  param_3->m_numRows = (uVar3 - uVar1) + 1;
-  param_3->m_numColumns = (uVar4 - uVar2) + 1;
-  param_3->m_currentCellIndex = 0xffff;
-  this->m_impl->lastAABBQueryMin = *param_1;
-  this->m_impl->lastAABBQueryMax = *param_2;
+  outIter->m_grid = this;
+  outIter->m_currentRowIndex = 0;
+  outIter->m_currentColumnIndex = 0;
+  outIter->m_rowOffset = uVar1;
+  outIter->m_columnOffset = uVar2;
+  outIter->m_numRows = (uVar3 - uVar1) + 1;
+  outIter->m_numColumns = (uVar4 - uVar2) + 1;
+  outIter->m_currentCellIndex = 0xffff;
+  this->m_impl->lastAABBQueryMin = *min;
+  this->m_impl->lastAABBQueryMax = *max;
   Sys_ProfEndNamedEvent();
   return;
 }
@@ -1198,52 +1197,52 @@ DenseGrid::FindInAABB(DenseGrid *this,vec2_t *param_1,vec2_t *param_2,CellIterat
 
 // 140F4C0D0  Init  (qcommon/com_dense_grid.cpp:811)
 
-void __cdecl DenseGrid::PageIterator::Init(PageIterator *param_1,DenseGrid *param_2,ushort param_3)
+void __cdecl DenseGrid::PageIterator::Init(PageIterator *iter,DenseGrid *grid,ushort cellIndex)
 
 {
   DenseGridCell *pDVar1;
   
-  if (param_1 == (PageIterator *)0x0) {
+  if (iter == (PageIterator *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dense_grid.cpp",0x32c,
                        ASSERT_TYPE_ASSERT,"( ( iter != nullptr ) )","( iter ) = %p");
   }
-  if (param_2 == (DenseGrid *)0x0) {
+  if (grid == (DenseGrid *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dense_grid.cpp",0x32d,
                        ASSERT_TYPE_ASSERT,"( ( grid != nullptr ) )","( grid ) = %p");
   }
-  param_1->m_grid = param_2;
-  param_1->m_cellIndex = param_3;
-  if (param_3 != 0xffff) {
-    pDVar1 = param_2->m_impl->cells;
-    param_1->m_currentPageIndex = pDVar1[param_3].head;
-    param_1->m_nextPageIndex = pDVar1[param_3].head;
+  iter->m_grid = grid;
+  iter->m_cellIndex = cellIndex;
+  if (cellIndex != 0xffff) {
+    pDVar1 = grid->m_impl->cells;
+    iter->m_currentPageIndex = pDVar1[cellIndex].head;
+    iter->m_nextPageIndex = pDVar1[cellIndex].head;
     return;
   }
-  param_1->m_nextPageIndex = 0xffff;
-  param_1->m_currentPageIndex = 0xffff;
+  iter->m_nextPageIndex = 0xffff;
+  iter->m_currentPageIndex = 0xffff;
   return;
 }
 
 
 // 140F49430  Advance  (qcommon/com_dense_grid.cpp:833)
 
-bool __cdecl DenseGrid::PageIterator::Advance(PageIterator *param_1)
+bool __cdecl DenseGrid::PageIterator::Advance(PageIterator *iter)
 
 {
   ushort uVar1;
   
-  if (param_1 == (PageIterator *)0x0) {
+  if (iter == (PageIterator *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dense_grid.cpp",0x342,
                        ASSERT_TYPE_ASSERT,"( ( iter != nullptr ) )","( iter ) = %p");
   }
-  if ((param_1->m_cellIndex != 0xffff) && (param_1->m_currentPageIndex != 0xffff)) {
-    uVar1 = param_1->m_nextPageIndex;
-    param_1->m_currentPageIndex = uVar1;
+  if ((iter->m_cellIndex != 0xffff) && (iter->m_currentPageIndex != 0xffff)) {
+    uVar1 = iter->m_nextPageIndex;
+    iter->m_currentPageIndex = uVar1;
     if (uVar1 != 0xffff) {
-      param_1->m_nextPageIndex = param_1->m_grid->m_impl->pages[uVar1].nextPageIndex;
+      iter->m_nextPageIndex = iter->m_grid->m_impl->pages[uVar1].nextPageIndex;
       return true;
     }
   }
@@ -1253,7 +1252,7 @@ bool __cdecl DenseGrid::PageIterator::Advance(PageIterator *param_1)
 
 // 140F4BC70  GetKeys  (qcommon/com_dense_grid.cpp:856)
 
-uint __thiscall DenseGrid::PageIterator::GetKeys(PageIterator *this,uint param_1,uint *param_2)
+uint __thiscall DenseGrid::PageIterator::GetKeys(PageIterator *this,uint maxOutKeys,uint *outKeys)
 
 {
   byte bVar1;
@@ -1265,7 +1264,7 @@ uint __thiscall DenseGrid::PageIterator::GetKeys(PageIterator *this,uint param_1
                        ASSERT_TYPE_ASSERT,"( m_currentPageIndex ) != ( INVALID_PAGE_INDEX )",
                        "%s != %s\n\t%i, %i");
   }
-  if (param_1 < 0x20) {
+  if (maxOutKeys < 0x20) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dense_grid.cpp",0x35a,
                        ASSERT_TYPE_ASSERT,"( maxOutKeys ) >= ( DenseGrid::KEYS_PER_PAGE )",
@@ -1273,7 +1272,7 @@ uint __thiscall DenseGrid::PageIterator::GetKeys(PageIterator *this,uint param_1
   }
   pDVar2 = this->m_grid->m_impl->pages;
   bVar1 = pDVar2[this->m_currentPageIndex].pageSize;
-  memcpy(param_2,pDVar2[this->m_currentPageIndex].keys,(ulonglong)((uint)bVar1 * 4));
+  memcpy(outKeys,pDVar2[this->m_currentPageIndex].keys,(ulonglong)((uint)bVar1 * 4));
   return (uint)bVar1;
 }
 
@@ -1282,35 +1281,35 @@ uint __thiscall DenseGrid::PageIterator::GetKeys(PageIterator *this,uint param_1
 
 void __cdecl
 DenseGrid::CellIterator::Init
-          (CellIterator *param_1,DenseGrid *param_2,ushort param_3,ushort param_4,ushort param_5,
-          ushort param_6)
+          (CellIterator *iter,DenseGrid *grid,ushort rowOffset,ushort columnOffset,ushort numRows,
+          ushort numColumns)
 
 {
-  if (param_1 == (CellIterator *)0x0) {
+  if (iter == (CellIterator *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dense_grid.cpp",0x366,
                        ASSERT_TYPE_ASSERT,"( ( iter != nullptr ) )","( iter ) = %p");
   }
-  if (param_2 == (DenseGrid *)0x0) {
+  if (grid == (DenseGrid *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dense_grid.cpp",0x367,
                        ASSERT_TYPE_ASSERT,"( ( grid != nullptr ) )","( grid ) = %p");
   }
-  param_1->m_numRows = param_5;
-  param_1->m_numColumns = param_6;
-  param_1->m_grid = param_2;
-  param_1->m_rowOffset = param_3;
-  param_1->m_columnOffset = param_4;
-  param_1->m_currentCellIndex = 0xffff;
-  param_1->m_currentRowIndex = 0;
-  param_1->m_currentColumnIndex = 0;
+  iter->m_numRows = numRows;
+  iter->m_numColumns = numColumns;
+  iter->m_grid = grid;
+  iter->m_rowOffset = rowOffset;
+  iter->m_columnOffset = columnOffset;
+  iter->m_currentCellIndex = 0xffff;
+  iter->m_currentRowIndex = 0;
+  iter->m_currentColumnIndex = 0;
   return;
 }
 
 
 // 140F49330  Advance  (qcommon/com_dense_grid.cpp:885)
 
-bool __cdecl DenseGrid::CellIterator::Advance(CellIterator *param_1)
+bool __cdecl DenseGrid::CellIterator::Advance(CellIterator *iter)
 
 {
   ushort uVar1;
@@ -1319,27 +1318,27 @@ bool __cdecl DenseGrid::CellIterator::Advance(CellIterator *param_1)
   ushort uVar4;
   ushort uVar5;
   
-  if (param_1 == (CellIterator *)0x0) {
+  if (iter == (CellIterator *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dense_grid.cpp",0x376,
                        ASSERT_TYPE_ASSERT,"( ( iter != nullptr ) )","( iter ) = %p");
   }
-  uVar1 = param_1->m_currentRowIndex;
-  if (param_1->m_numRows <= uVar1) {
-    param_1->m_currentCellIndex = 0xffff;
+  uVar1 = iter->m_currentRowIndex;
+  if (iter->m_numRows <= uVar1) {
+    iter->m_currentCellIndex = 0xffff;
     return false;
   }
-  uVar3 = param_1->m_rowOffset + uVar1;
-  uVar4 = param_1->m_columnOffset + param_1->m_currentColumnIndex;
-  param_1->m_currentRow = uVar3;
-  param_1->m_currentColumn = uVar4;
-  uVar5 = param_1->m_currentColumnIndex + 1;
-  uVar2 = param_1->m_grid->m_impl->numColumns;
-  param_1->m_currentColumnIndex = uVar5;
-  param_1->m_currentCellIndex = uVar2 * uVar3 + uVar4;
-  if (param_1->m_numColumns <= uVar5) {
-    param_1->m_currentColumnIndex = 0;
-    param_1->m_currentRowIndex = uVar1 + 1;
+  uVar3 = iter->m_rowOffset + uVar1;
+  uVar4 = iter->m_columnOffset + iter->m_currentColumnIndex;
+  iter->m_currentRow = uVar3;
+  iter->m_currentColumn = uVar4;
+  uVar5 = iter->m_currentColumnIndex + 1;
+  uVar2 = iter->m_grid->m_impl->numColumns;
+  iter->m_currentColumnIndex = uVar5;
+  iter->m_currentCellIndex = uVar2 * uVar3 + uVar4;
+  if (iter->m_numColumns <= uVar5) {
+    iter->m_currentColumnIndex = 0;
+    iter->m_currentRowIndex = uVar1 + 1;
   }
   return true;
 }
@@ -1350,7 +1349,7 @@ bool __cdecl DenseGrid::CellIterator::Advance(CellIterator *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-uint __cdecl DenseGrid::GetAllocationSize(DenseGridConfig *param_1,bool param_2)
+uint __cdecl DenseGrid::GetAllocationSize(DenseGridConfig *config,bool useOldCellSizeCalc)
 
 {
   undefined1 auStack_98 [32];
@@ -1358,11 +1357,11 @@ uint __cdecl DenseGrid::GetAllocationSize(DenseGridConfig *param_1,bool param_2)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_98;
-  if (param_2) {
-    DenseGrid_Initialize_OldVersion(param_1,&local_78);
+  if (useOldCellSizeCalc) {
+    DenseGrid_Initialize_OldVersion(config,&local_78);
   }
   else {
-    DenseGrid_Initialize(param_1,&local_78);
+    DenseGrid_Initialize(config,&local_78);
   }
   return ((uint)local_78.numPages * 0x22 + (uint)local_78.numCells) * 4 + 0x58;
 }
@@ -1370,7 +1369,7 @@ uint __cdecl DenseGrid::GetAllocationSize(DenseGridConfig *param_1,bool param_2)
 
 // 140F4D440  Write  (qcommon/com_dense_grid.cpp:952)
 
-void __thiscall DenseGrid::Write(DenseGrid *this,MemoryFile *param_1)
+void __thiscall DenseGrid::Write(DenseGrid *this,MemoryFile *memFile)
 
 {
   DenseGridCell *pDVar1;
@@ -1388,9 +1387,9 @@ void __thiscall DenseGrid::Write(DenseGrid *this,MemoryFile *param_1)
                        ASSERT_TYPE_ASSERT,"( ( m_impl != nullptr ) )","( m_impl ) = %p");
   }
   local_res8[0] = this->m_impl->numCells;
-  MemFile_WriteData(param_1,2,local_res8);
+  MemFile_WriteData(memFile,2,local_res8);
   local_res8[0] = this->m_impl->numPages;
-  MemFile_WriteData(param_1,2,local_res8);
+  MemFile_WriteData(memFile,2,local_res8);
   pDVar5 = this->m_impl;
   uVar7 = 0;
   uVar6 = 0;
@@ -1406,7 +1405,7 @@ void __thiscall DenseGrid::Write(DenseGrid *this,MemoryFile *param_1)
           uVar3 = pDVar5->pages[uVar3].nextPageIndex;
         } while (uVar3 != 0xffff);
       }
-      MemFile_WriteData(param_1,2,local_res8);
+      MemFile_WriteData(memFile,2,local_res8);
       uVar3 = pDVar1[uVar4].head;
       if (uVar3 != 0xffff) {
         do {
@@ -1420,8 +1419,8 @@ void __thiscall DenseGrid::Write(DenseGrid *this,MemoryFile *param_1)
                               );
           }
           local_res8[0] = CONCAT11(local_res8[0]._1_1_,pDVar2[uVar3].pageSize);
-          MemFile_WriteData(param_1,1,local_res8);
-          MemFile_WriteData(param_1,(ulonglong)pDVar2[uVar3].pageSize << 2,pDVar2[uVar3].keys);
+          MemFile_WriteData(memFile,1,local_res8);
+          MemFile_WriteData(memFile,(ulonglong)pDVar2[uVar3].pageSize << 2,pDVar2[uVar3].keys);
           uVar3 = pDVar2[uVar3].nextPageIndex;
           uVar6 = uVar6 + 1;
         } while (uVar3 != 0xffff);
@@ -1433,16 +1432,16 @@ void __thiscall DenseGrid::Write(DenseGrid *this,MemoryFile *param_1)
     } while (uVar3 < pDVar5->numCells);
   }
   local_res8[0] = uVar7;
-  MemFile_WriteData(param_1,2,local_res8);
+  MemFile_WriteData(memFile,2,local_res8);
   local_res8[0] = uVar6;
-  MemFile_WriteData(param_1,2,local_res8);
+  MemFile_WriteData(memFile,2,local_res8);
   return;
 }
 
 
 // 140F4C540  Read  (qcommon/com_dense_grid.cpp:1002)
 
-void __thiscall DenseGrid::Read(DenseGrid *this,MemoryFile *param_1)
+void __thiscall DenseGrid::Read(DenseGrid *this,MemoryFile *memFile)
 
 {
   DenseGridCell *pDVar1;
@@ -1472,8 +1471,8 @@ void __thiscall DenseGrid::Read(DenseGrid *this,MemoryFile *param_1)
     pDVar4 = this->m_impl;
   }
   DenseGrid_Reset(pDVar4);
-  MemFile_ReadData(param_1,2,local_54);
-  MemFile_ReadData(param_1,2,local_58);
+  MemFile_ReadData(memFile,2,local_54);
+  MemFile_ReadData(memFile,2,local_58);
   pDVar4 = this->m_impl;
   local_4a = local_58[0];
   if (pDVar4->numCells != local_54[0]) {
@@ -1494,7 +1493,7 @@ void __thiscall DenseGrid::Read(DenseGrid *this,MemoryFile *param_1)
   if (pDVar4->numCells != 0) {
     do {
       pDVar1 = pDVar4->cells + uVar10;
-      MemFile_ReadData(param_1,2,local_50);
+      MemFile_ReadData(memFile,2,local_50);
       uVar2 = local_50[0];
       if (uVar9 < local_50[0]) {
         Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143ed8300);
@@ -1548,14 +1547,14 @@ void __thiscall DenseGrid::Read(DenseGrid *this,MemoryFile *param_1)
                                    "%s == %s\n\t%u, %u");
               }
             }
-            MemFile_ReadData(param_1,1,local_res8);
+            MemFile_ReadData(memFile,1,local_res8);
             pDVar5->pageSize = local_res8[0];
             bVar3 = local_res8[0];
             if (0x20 < local_res8[0]) {
               Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143ed8360);
               bVar3 = pDVar5->pageSize;
             }
-            MemFile_ReadData(param_1,(ulonglong)bVar3 << 2,pDVar5->keys);
+            MemFile_ReadData(memFile,(ulonglong)bVar3 << 2,pDVar5->keys);
             uVar10 = uVar10 - 1;
           } while (uVar10 != 0);
           uVar10 = (ulonglong)local_res20;
@@ -1572,11 +1571,11 @@ void __thiscall DenseGrid::Read(DenseGrid *this,MemoryFile *param_1)
       sVar7 = sVar6;
     } while (local_res20 < pDVar4->numCells);
   }
-  MemFile_ReadData(param_1,2,local_48);
+  MemFile_ReadData(memFile,2,local_48);
   if (sVar8 != local_48[0]) {
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143ed83c0);
   }
-  MemFile_ReadData(param_1,2,local_44);
+  MemFile_ReadData(memFile,2,local_44);
   if (sVar6 != local_44[0]) {
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143ed8430);
   }
@@ -1586,7 +1585,7 @@ void __thiscall DenseGrid::Read(DenseGrid *this,MemoryFile *param_1)
 
 // 140F4BDC0  GetLastAABBQuery  (qcommon/com_dense_grid.cpp:1108)
 
-void __thiscall DenseGrid::GetLastAABBQuery(DenseGrid *this,vec2_t *param_1,vec2_t *param_2)
+void __thiscall DenseGrid::GetLastAABBQuery(DenseGrid *this,vec2_t *outMin,vec2_t *outMax)
 
 {
   if (this->m_impl == (DenseGridImpl *)0x0) {
@@ -1594,8 +1593,8 @@ void __thiscall DenseGrid::GetLastAABBQuery(DenseGrid *this,vec2_t *param_1,vec2
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dense_grid.cpp",0x455,
                        ASSERT_TYPE_ASSERT,"( ( m_impl != nullptr ) )","( m_impl ) = %p");
   }
-  *param_1 = this->m_impl->lastAABBQueryMin;
-  *param_2 = this->m_impl->lastAABBQueryMax;
+  *outMin = this->m_impl->lastAABBQueryMin;
+  *outMax = this->m_impl->lastAABBQueryMax;
   return;
 }
 
@@ -1603,7 +1602,7 @@ void __thiscall DenseGrid::GetLastAABBQuery(DenseGrid *this,vec2_t *param_1,vec2
 // 140F4BB20  GetCellBounds  (qcommon/com_dense_grid.cpp:1116)
 
 void __thiscall
-DenseGrid::GetCellBounds(DenseGrid *this,ushort param_1,vec2_t *param_2,vec2_t *param_3)
+DenseGrid::GetCellBounds(DenseGrid *this,ushort cellIndex,vec2_t *outMin,vec2_t *outMax)
 
 {
   ushort uVar1;
@@ -1619,19 +1618,16 @@ DenseGrid::GetCellBounds(DenseGrid *this,ushort param_1,vec2_t *param_2,vec2_t *
   }
   pDVar2 = this->m_impl;
   uVar1 = pDVar2->numColumns;
-  uVar5 = (uint)param_1 % (uint)uVar1;
+  uVar5 = (uint)cellIndex % (uint)uVar1;
   bVar3 = (byte)pDVar2->powerOfTwo & 0x1f;
-  param_2->v[0] = (float)(int)(uVar5 << bVar3) + (pDVar2->config).worldMin.v[0];
-  uVar4 = (uint)(CONCAT44(0 << bVar3,(uint)param_1) / (ulonglong)uVar1) & 0xffff;
-  param_2->v[1] =
-       (float)(int)(uVar4 << ((byte)this->m_impl->powerOfTwo & 0x1f)) +
-       (this->m_impl->config).worldMin.v[1];
-  param_3->v[0] =
-       (float)(int)(uVar5 + 1 << ((byte)this->m_impl->powerOfTwo & 0x1f)) +
-       (this->m_impl->config).worldMin.v[0];
-  param_3->v[1] =
-       (float)(int)(uVar4 + 1 << ((byte)this->m_impl->powerOfTwo & 0x1f)) +
-       (this->m_impl->config).worldMin.v[1];
+  outMin->v[0] = (float)(int)(uVar5 << bVar3) + (pDVar2->config).worldMin.v[0];
+  uVar4 = (uint)(CONCAT44(0 << bVar3,(uint)cellIndex) / (ulonglong)uVar1) & 0xffff;
+  outMin->v[1] = (float)(int)(uVar4 << ((byte)this->m_impl->powerOfTwo & 0x1f)) +
+                 (this->m_impl->config).worldMin.v[1];
+  outMax->v[0] = (float)(int)(uVar5 + 1 << ((byte)this->m_impl->powerOfTwo & 0x1f)) +
+                 (this->m_impl->config).worldMin.v[0];
+  outMax->v[1] = (float)(int)(uVar4 + 1 << ((byte)this->m_impl->powerOfTwo & 0x1f)) +
+                 (this->m_impl->config).worldMin.v[1];
   return;
 }
 

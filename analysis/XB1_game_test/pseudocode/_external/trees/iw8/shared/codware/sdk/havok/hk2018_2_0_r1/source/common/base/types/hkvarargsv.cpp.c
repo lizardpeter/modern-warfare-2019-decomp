@@ -2,8 +2,7 @@
 
 // 142B0A0C0  unpack  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/types/hkvarargsv.cpp:13)
 
-ulong64 __thiscall
-hkVarArgs::Vector::unpack(Vector *this,VarArgsTypeArray<0> *param_1,char **param_2)
+ulong64 __thiscall hkVarArgs::Vector::unpack(Vector *this,VarArgsTypeArray<0> *types,char **args)
 
 {
   ulonglong uVar1;
@@ -15,11 +14,11 @@ hkVarArgs::Vector::unpack(Vector *this,VarArgsTypeArray<0> *param_1,char **param
   ulonglong uVar7;
   AddrAndType *pAVar8;
   
-  if (param_1 == (VarArgsTypeArray<0> *)0x0) {
+  if (types == (VarArgsTypeArray<0> *)0x0) {
     return 0;
   }
   uVar7 = 0;
-  uVar1 = param_1->m_numTypes;
+  uVar1 = types->m_numTypes;
   if (this->m_end < this->m_begin) {
     bVar4 = hkAssert::Detail::assertFailed
                       (0,
@@ -40,11 +39,11 @@ hkVarArgs::Vector::unpack(Vector *this,VarArgsTypeArray<0> *param_1,char **param
   pAVar8 = this->m_begin;
   if (uVar6 != 0) {
     do {
-      *param_2 = *param_2 + 8;
-      pAVar8->m_addr = *(void **)(*param_2 + -8);
+      *args = *args + 8;
+      pAVar8->m_addr = *(void **)(*args + -8);
       lVar3 = uVar7 + 1;
       uVar7 = uVar7 + 1;
-      pAVar8->m_type = (Type *)param_1[lVar3].m_numTypes;
+      pAVar8->m_type = (Type *)types[lVar3].m_numTypes;
       pAVar8 = pAVar8 + 1;
     } while (uVar7 < uVar6);
   }

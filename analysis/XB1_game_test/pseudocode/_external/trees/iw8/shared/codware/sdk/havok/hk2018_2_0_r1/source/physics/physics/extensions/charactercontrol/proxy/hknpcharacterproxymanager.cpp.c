@@ -6,51 +6,51 @@
 
 hkResult __thiscall
 hknpCharacterProxyManager::addCharacterProxy
-          (hknpCharacterProxyManager *this,hknpCharacterProxy *param_1)
+          (hknpCharacterProxyManager *this,hknpCharacterProxy *characterProxy)
 
 {
   undefined1 *puVar1;
   int iVar2;
   longlong *plVar3;
-  hkMemoryAllocator *phVar4;
-  uint uVar5;
+  hkMemoryAllocator *mem;
+  uint uVar4;
   hknpCharacterProxy *in_R8;
-  longlong lVar6;
-  int iVar7;
+  longlong lVar5;
+  int iVar6;
   
   iVar2 = *(int *)&(this->m_characterProxies).field_0x8;
-  iVar7 = 0;
+  iVar6 = 0;
   if (0 < iVar2) {
-    lVar6 = 0;
+    lVar5 = 0;
     plVar3 = *(longlong **)&this->m_characterProxies;
     do {
       if ((hknpCharacterProxy *)*plVar3 == in_R8) {
-        if (iVar7 != -1) {
-          *(undefined4 *)param_1 = 0x80040200;
-          return (hkResult)(int)param_1;
+        if (iVar6 != -1) {
+          *(undefined4 *)characterProxy = 0x80040200;
+          return (hkResult)(int)characterProxy;
         }
         break;
       }
-      iVar7 = iVar7 + 1;
-      lVar6 = lVar6 + 1;
+      iVar6 = iVar6 + 1;
+      lVar5 = lVar5 + 1;
       plVar3 = plVar3 + 1;
-    } while (lVar6 < iVar2);
+    } while (lVar5 < iVar2);
   }
-  phVar4 = hkMemHeapAllocator();
-  uVar5 = *(uint *)&(this->m_characterProxies).field_0x8;
-  if (uVar5 == (*(uint *)&(this->m_characterProxies).field_0xc & 0x3fffffff)) {
-    hkArrayUtil::_reserveMore(phVar4,this,8);
-    uVar5 = *(uint *)&(this->m_characterProxies).field_0x8;
+  mem = hkMemHeapAllocator();
+  uVar4 = *(uint *)&(this->m_characterProxies).field_0x8;
+  if (uVar4 == (*(uint *)&(this->m_characterProxies).field_0xc & 0x3fffffff)) {
+    hkArrayUtil::_reserveMore(mem,this,8);
+    uVar4 = *(uint *)&(this->m_characterProxies).field_0x8;
   }
-  *(hknpCharacterProxy **)(*(longlong *)&this->m_characterProxies + (longlong)(int)uVar5 * 8) =
+  *(hknpCharacterProxy **)(*(longlong *)&this->m_characterProxies + (longlong)(int)uVar4 * 8) =
        in_R8;
   puVar1 = &(this->m_characterProxies).field_0x8;
   *(int *)puVar1 = *(int *)puVar1 + 1;
   hkSignal2<hknpWorld_const_*,hknpCharacterProxy_*>::fire
             ((hkSignal2<hknpWorld_const_*,hknpCharacterProxy_*> *)&this->m_signals,this->m_world,
              in_R8);
-  *(undefined4 *)param_1 = 0;
-  return (hkResult)(int)param_1;
+  *(undefined4 *)characterProxy = 0;
+  return (hkResult)(int)characterProxy;
 }
 
 
@@ -60,7 +60,7 @@ hknpCharacterProxyManager::addCharacterProxy
 
 hkResult __thiscall
 hknpCharacterProxyManager::characterProxyDestroyed
-          (hknpCharacterProxyManager *this,hknpCharacterProxy *param_1)
+          (hknpCharacterProxyManager *this,hknpCharacterProxy *characterProxy)
 
 {
   int iVar1;
@@ -88,8 +88,8 @@ hknpCharacterProxyManager::characterProxyDestroyed
             *(undefined8 *)(*(longlong *)&this->m_characterProxies + (longlong)iVar4 * 8) =
                  *(undefined8 *)(*(longlong *)&this->m_characterProxies + -8 + (longlong)iVar1 * 8);
           }
-          *(undefined4 *)param_1 = 0;
-          return (hkResult)(int)param_1;
+          *(undefined4 *)characterProxy = 0;
+          return (hkResult)(int)characterProxy;
         }
         break;
       }
@@ -98,8 +98,8 @@ hknpCharacterProxyManager::characterProxyDestroyed
       plVar3 = plVar3 + 1;
     } while (lVar5 < iVar1);
   }
-  *(undefined4 *)param_1 = 0x80040200;
-  return (hkResult)(int)param_1;
+  *(undefined4 *)characterProxy = 0x80040200;
+  return (hkResult)(int)characterProxy;
 }
 
 
@@ -109,8 +109,8 @@ hknpCharacterProxyManager::characterProxyDestroyed
 
 void __thiscall
 hkSignal2<hknpWorld_const_*,hknpCharacterProxy_*>::fire
-          (hkSignal2<hknpWorld_const_*,hknpCharacterProxy_*> *this,hknpWorld *param_1,
-          hknpCharacterProxy *param_2)
+          (hkSignal2<hknpWorld_const_*,hknpCharacterProxy_*> *this,hknpWorld *p0,
+          hknpCharacterProxy *p1)
 
 {
   hkSignal2<hknpWorld_const_*,hknpCharacterProxy_*> hVar1;
@@ -131,7 +131,7 @@ hkSignal2<hknpWorld_const_*,hknpCharacterProxy_*>::fire
       phVar6 = (hkSignal2<hknpWorld_const_*,hknpCharacterProxy_*> *)(plVar3 + 1);
       plVar4 = (longlong *)(plVar3[1] & 0xfffffffffffffffc);
       if ((plVar3[1] & 3U) == 0) {
-        (*(code *)((undefined8 *)*plVar3)[2])(plVar3,param_1,param_2);
+        (*(code *)((undefined8 *)*plVar3)[2])(plVar3,p0,p1);
       }
       else {
         (**(code **)*plVar3)(plVar3,1);

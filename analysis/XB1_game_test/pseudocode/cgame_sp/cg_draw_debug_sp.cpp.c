@@ -56,18 +56,18 @@ CgDrawDebugSP * __thiscall CgDrawDebugSP::CgDrawDebugSP(CgDrawDebugSP *this)
 
 void __thiscall
 CgDrawDebugSP::PrintUpperRightDebugInfo
-          (CgDrawDebugSP *this,LocalClientNum_t param_1,ScreenPlacement *param_2)
+          (CgDrawDebugSP *this,LocalClientNum_t localClientNum,ScreenPlacement *scrPlace)
 
 {
   dvar_t *pdVar1;
   bool bVar2;
   cg_t *pcVar3;
-  char *pcVar4;
+  char *text;
+  float fVar4;
   float fVar5;
-  float fVar6;
-  float fVar7;
+  float labelWidth;
   
-  pcVar3 = CG_GetLocalClientGlobals(param_1);
+  pcVar3 = CG_GetLocalClientGlobals(localClientNum);
   pdVar1 = DVARVEC2_cg_debugInfoCornerOffsetSP;
   if ((pcVar3->predictedPlayerState).pm_type != 4) {
     if (DVARVEC2_cg_debugInfoCornerOffsetSP == (dvar_t *)0x0) {
@@ -76,36 +76,37 @@ CgDrawDebugSP::PrintUpperRightDebugInfo
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARVEC2_cg_debugInfoCornerOffsetSP);
-    fVar5 = CgDrawDebug::PrintCinematicInfo
-                      ((CgDrawDebug *)this,param_1,param_2,
+    fVar4 = CgDrawDebug::PrintCinematicInfo
+                      ((CgDrawDebug *)this,localClientNum,scrPlace,
                        *(float *)((longlong)&pdVar1->current + 4));
-    fVar5 = CgDrawDebug::PrintPerformanceInfo((CgDrawDebug *)this,param_1,param_2,fVar5);
-    fVar5 = CgDrawDebug::PrintBuildName((CgDrawDebug *)this,param_1,param_2,fVar5);
-    fVar5 = CgDrawDebug::PrintFastfileDebugInfo((CgDrawDebug *)this,param_1,param_2,fVar5);
-    fVar5 = CgDrawDebug::PrintScriptableDebugInfo((CgDrawDebug *)this,param_1,param_2,fVar5);
-    fVar5 = CgDrawDebug::PrintWallRunDebugInfo((CgDrawDebug *)this,param_1,param_2,fVar5);
-    fVar5 = CgDrawDebug::PrintEventProfile((CgDrawDebug *)this,param_1,param_2,fVar5);
-    fVar5 = CgDrawDebug::PrintReplayTime((CgDrawDebug *)this,param_1,param_2,fVar5);
-    fVar5 = CgDrawDebug::PrintViewpos((CgDrawDebug *)this,param_1,param_2,fVar5);
+    fVar4 = CgDrawDebug::PrintPerformanceInfo((CgDrawDebug *)this,localClientNum,scrPlace,fVar4);
+    fVar4 = CgDrawDebug::PrintBuildName((CgDrawDebug *)this,localClientNum,scrPlace,fVar4);
+    fVar4 = CgDrawDebug::PrintFastfileDebugInfo((CgDrawDebug *)this,localClientNum,scrPlace,fVar4);
+    fVar4 = CgDrawDebug::PrintScriptableDebugInfo((CgDrawDebug *)this,localClientNum,scrPlace,fVar4)
+    ;
+    fVar4 = CgDrawDebug::PrintWallRunDebugInfo((CgDrawDebug *)this,localClientNum,scrPlace,fVar4);
+    fVar4 = CgDrawDebug::PrintEventProfile((CgDrawDebug *)this,localClientNum,scrPlace,fVar4);
+    fVar4 = CgDrawDebug::PrintReplayTime((CgDrawDebug *)this,localClientNum,scrPlace,fVar4);
+    fVar4 = CgDrawDebug::PrintViewpos((CgDrawDebug *)this,localClientNum,scrPlace,fVar4);
     if (cls.m_activeGameMapName[0] == '\0') {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_static.h",0x127,
                          ASSERT_TYPE_ASSERT,"(m_activeGameMapName[0])",
                          "%s\n\tRequested mapname before it was set");
     }
-    fVar6 = CgDrawDebug::GetCornerFarRight((CgDrawDebug *)this,param_2);
-    fVar7 = CgDrawDebug::GetCornerLabelWidth((CgDrawDebug *)this,cls.m_activeGameMapName);
-    bVar2 = CL_StreamViews_IsManualViewSet(SCRIPT0,param_1);
+    fVar5 = CgDrawDebug::GetCornerFarRight((CgDrawDebug *)this,scrPlace);
+    labelWidth = CgDrawDebug::GetCornerLabelWidth((CgDrawDebug *)this,cls.m_activeGameMapName);
+    bVar2 = CL_StreamViews_IsManualViewSet(SCRIPT0,localClientNum);
     if (bVar2) {
-      CL_StreamViews_GetManualViewOrigin(SCRIPT0,param_1);
-      pcVar4 = va("PlayerSetStreamOrigin (%.0f %.0f %.0f) \n");
-      fVar6 = CgDrawDebug::CornerPrint
-                        ((CgDrawDebug *)this,param_2,fVar6,fVar5,fVar7,pcVar4,
+      CL_StreamViews_GetManualViewOrigin(SCRIPT0,localClientNum);
+      text = ::va("PlayerSetStreamOrigin (%.0f %.0f %.0f) \n");
+      fVar5 = CgDrawDebug::CornerPrint
+                        ((CgDrawDebug *)this,scrPlace,fVar5,fVar4,labelWidth,text,
                          cls.m_activeGameMapName,&colorRed);
-      fVar5 = fVar5 + fVar6;
+      fVar4 = fVar4 + fVar5;
     }
-    fVar5 = CgDrawDebug::PrintSystemTime((CgDrawDebug *)this,param_1,param_2,fVar5);
-    CgDrawDebug::PrintCamAndMovementInfo((CgDrawDebug *)this,param_1,param_2,fVar5);
+    fVar4 = CgDrawDebug::PrintSystemTime((CgDrawDebug *)this,localClientNum,scrPlace,fVar4);
+    CgDrawDebug::PrintCamAndMovementInfo((CgDrawDebug *)this,localClientNum,scrPlace,fVar4);
   }
   return;
 }
@@ -117,10 +118,10 @@ CgDrawDebugSP::PrintUpperRightDebugInfo
 
 float __thiscall
 CgDrawDebugSP::DrawClientNetPerf
-          (CgDrawDebugSP *this,LocalClientNum_t param_1,ScreenPlacement *param_2,float param_3)
+          (CgDrawDebugSP *this,LocalClientNum_t localClientNum,ScreenPlacement *scrPlace,float y)
 
 {
-  return param_3;
+  return y;
 }
 
 
@@ -145,7 +146,7 @@ CgDrawDebugSP::DrawClientNetPerf
 
 void __thiscall
 CgDrawDebugSP::DrawGameMsgWindows
-          (CgDrawDebugSP *this,LocalClientNum_t param_1,ScreenPlacement *param_2)
+          (CgDrawDebugSP *this,LocalClientNum_t localClientNum,ScreenPlacement *scrPlace)
 
 {
   undefined1 auStackY_98 [32];
@@ -155,29 +156,31 @@ CgDrawDebugSP::DrawGameMsgWindows
   local_28 = __security_cookie ^ (ulonglong)auStackY_98;
   local_38._0_8_ = 0x3f8000003f800000;
   local_38._8_8_ = 0x3f8000003f800000;
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",0x9e,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if ((clientUIActives[(int)param_1].frontEndSceneState == INACTIVE) &&
-     (clientUIActives[(int)param_1].cgameInitialized != false)) {
+  if ((clientUIActives[(int)localClientNum].frontEndSceneState == INACTIVE) &&
+     (clientUIActives[(int)localClientNum].cgameInitialized != false)) {
     Con_DrawGameMessageWindow
-              (param_1,0,6,10,8,8,cls.smallDevFont,0.36,&local_38,6,4,MWM_BOTTOMUP_ALIGN_TOP);
+              (localClientNum,0,6,10,8,8,cls.smallDevFont,0.36,&local_38,6,4,MWM_BOTTOMUP_ALIGN_TOP)
+    ;
   }
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",0x9e,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if ((clientUIActives[(int)param_1].frontEndSceneState == INACTIVE) &&
-     (clientUIActives[(int)param_1].cgameInitialized != false)) {
+  if ((clientUIActives[(int)localClientNum].frontEndSceneState == INACTIVE) &&
+     (clientUIActives[(int)localClientNum].cgameInitialized != false)) {
     Con_DrawGameMessageWindow
-              (param_1,1,0,0xb4,9,8,cls.smallDevFont,0.417,&local_38,3,5,MWM_BOTTOMUP_ALIGN_BOTTOM);
+              (localClientNum,1,0,0xb4,9,8,cls.smallDevFont,0.417,&local_38,3,5,
+               MWM_BOTTOMUP_ALIGN_BOTTOM);
   }
   return;
 }
@@ -214,30 +217,30 @@ CgDrawDebugSP::DrawGameMsgWindows
 
 float __cdecl
 CG_DrawDebugSP_DrawAIAnimTreeRecurse
-          (ScreenPlacement *param_1,float param_2,float param_3,float param_4,DObj *param_5,
-          XAnimTree *param_6,ushort param_7,int param_8)
+          (ScreenPlacement *scrPlace,float x,float y,float scale,DObj *obj,XAnimTree *tree,
+          ushort infoIndex,int depth)
 
 {
-  XAnimCurveID XVar1;
-  uint uVar2;
-  scr_string_t sVar3;
-  float fVar4;
-  GfxFont *pGVar5;
-  DObj *pDVar6;
-  bool bVar7;
-  XAnimInfo *pXVar8;
-  XAnim_s *pXVar9;
-  XAnimNodeTypeInfo *pXVar10;
-  ushort uVar11;
-  int iVar12;
-  longlong lVar13;
-  vec4_t *pvVar14;
-  char *pcVar15;
-  XAnimTree *pXVar16;
-  float fVar17;
-  undefined1 auVar18 [16];
-  undefined1 auVar19 [64];
-  undefined1 auVar20 [64];
+  XAnimCurveID curveID;
+  uint uVar1;
+  scr_string_t sVar2;
+  float fVar3;
+  GfxFont *pGVar4;
+  DObj *obj_00;
+  bool bVar5;
+  XAnimInfo *pXVar6;
+  XAnim_s *anims;
+  XAnimNodeTypeInfo *pXVar7;
+  ushort uVar8;
+  int iVar9;
+  longlong lVar10;
+  vec4_t *color;
+  char *pcVar11;
+  XAnimTree *tree_00;
+  float fVar12;
+  undefined1 auVar13 [16];
+  undefined1 auVar14 [64];
+  undefined1 auVar15 [64];
   undefined1 auStackY_428 [32];
   int local_3c8 [2];
   char *local_3c0;
@@ -270,17 +273,17 @@ CG_DrawDebugSP_DrawAIAnimTreeRecurse
   ulonglong local_b8;
   
   local_b8 = __security_cookie ^ (ulonglong)auStackY_428;
-  local_3a8 = param_5;
-  local_3b0 = param_6;
+  local_3a8 = obj;
+  local_3b0 = tree;
   local_3c8[0] = 0;
-  if (param_6 == (XAnimTree *)0x0) {
+  if (tree == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_draw_debug_sp.cpp",0xde,
                        ASSERT_TYPE_ASSERT,"(tree)","%s");
   }
-  pXVar8 = GetAnimInfo(param_7);
-  pXVar9 = XAnimGetSubTreeAnims(param_6,pXVar8->subTreeID);
-  if (pXVar9 == (XAnim_s *)0x0) {
+  pXVar6 = GetAnimInfo(infoIndex);
+  anims = XAnimGetSubTreeAnims(tree,pXVar6->subTreeID);
+  if (anims == (XAnim_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_draw_debug_sp.cpp",0xe4,
                        ASSERT_TYPE_ASSERT,"(anims)","%s");
@@ -298,175 +301,175 @@ CG_DrawDebugSP_DrawAIAnimTreeRecurse
   local_310 = 0;
   local_308 = 0;
   local_300 = 0;
-  XAnimIKGetWeights(param_5,pXVar8,(float *)&local_3a0,(float *)&local_390);
-  auVar20 = ZEXT464(0x3f800000);
-  lVar13 = 0;
-  auVar19 = ZEXT1264(ZEXT812(0));
+  XAnimIKGetWeights(obj,pXVar6,(float *)&local_3a0,(float *)&local_390);
+  auVar15 = ZEXT464(0x3f800000);
+  lVar10 = 0;
+  auVar14 = ZEXT1264(ZEXT812(0));
   do {
-    auVar18 = vmaxss_avx(ZEXT416(*(uint *)((longlong)&local_3a0 + lVar13 * 4)),auVar19._0_16_);
-    vminss_avx(auVar18,auVar20._0_16_);
-    if (lVar13 != 0) {
+    auVar13 = vmaxss_avx(ZEXT416(*(uint *)((longlong)&local_3a0 + lVar10 * 4)),auVar14._0_16_);
+    vminss_avx(auVar13,auVar15._0_16_);
+    if (lVar10 != 0) {
       Com_sprintfPos_truncate((char *)&local_338,0x40,&local_3b8,", ");
     }
     Com_sprintfPos_truncate((char *)&local_338,0x40,&local_3b8,"%.3f");
-    lVar13 = lVar13 + 1;
-  } while (lVar13 < 4);
-  if ((pXVar8->state).weight < auVar19._0_4_) {
+    lVar10 = lVar10 + 1;
+  } while (lVar10 < 4);
+  if ((pXVar6->state).weight < auVar14._0_4_) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_draw_debug_sp.cpp",0xff,
                        ASSERT_TYPE_ASSERT,"(state->weight >= 0)","%s");
   }
-  fVar17 = (pXVar8->state).weight;
-  if (fVar17 == auVar19._0_4_) {
-    pvVar14 = &colorMdGrey;
+  fVar12 = (pXVar6->state).weight;
+  if (fVar12 == auVar14._0_4_) {
+    color = &colorMdGrey;
   }
   else {
-    fVar4 = (pXVar8->state).goalWeight;
-    if (fVar4 <= fVar17) {
-      pvVar14 = &colorRedFaded;
-      if (fVar17 <= fVar4) {
-        pvVar14 = &colorWhite;
+    fVar3 = (pXVar6->state).goalWeight;
+    if (fVar3 <= fVar12) {
+      color = &colorRedFaded;
+      if (fVar12 <= fVar3) {
+        color = &colorWhite;
       }
     }
     else {
-      pvVar14 = &colorLtBlue;
+      color = &colorLtBlue;
     }
   }
-  iVar12 = 0;
+  iVar9 = 0;
   local_360 = 0;
   local_358 = 0;
   local_350 = 0;
   local_348 = 0;
-  if (0 < param_8) {
+  if (0 < depth) {
     do {
-      if (0xf < iVar12) break;
+      if (0xf < iVar9) break;
       Com_sprintf((char *)&local_360,0x20,"%s  ");
-      iVar12 = iVar12 + 1;
-    } while (iVar12 < param_8);
+      iVar9 = iVar9 + 1;
+    } while (iVar9 < depth);
   }
-  uVar11 = pXVar8->animIndex;
-  if (pXVar9->size <= (uint)uVar11) {
+  uVar8 = pXVar6->animIndex;
+  if (anims->size <= (uint)uVar8) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_draw_debug_sp.cpp",0x11a,
                        ASSERT_TYPE_ASSERT,"(animIndex < anims->size)","%s");
   }
-  local_3c0 = XAnimGetAnimDebugName(pXVar9,(uint)uVar11);
+  local_3c0 = XAnimGetAnimDebugName(anims,(uint)uVar8);
   local_380 = 0;
   local_378 = 0;
   local_370 = 0;
   local_368 = 0;
-  if (pXVar8->animToModel == (XAnimToXModel *)0x0) {
-    uVar2 = (pXVar8->field12_0x20).animParent.flags;
-    if ((uVar2 >> 8 & 1) == 0) {
-      if ((uVar2 >> 9 & 1) == 0) {
-        if ((uVar2 & 0x210) == 0) {
-          bVar7 = XAnimIsCustomNode(pXVar9,pXVar8);
-          if (bVar7) {
-            pXVar10 = XAnimGetCustomNodeTypeInfo(pXVar9,pXVar8);
-            if (pXVar10 == (XAnimNodeTypeInfo *)0x0) {
+  if (pXVar6->animToModel == (XAnimToXModel *)0x0) {
+    uVar1 = (pXVar6->field12_0x20).animParent.flags;
+    if ((uVar1 >> 8 & 1) == 0) {
+      if ((uVar1 >> 9 & 1) == 0) {
+        if ((uVar1 & 0x210) == 0) {
+          bVar5 = XAnimIsCustomNode(anims,pXVar6);
+          if (bVar5) {
+            pXVar7 = XAnimGetCustomNodeTypeInfo(anims,pXVar6);
+            if (pXVar7 == (XAnimNodeTypeInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_draw_debug_sp.cpp"
                                  ,0x131,ASSERT_TYPE_ASSERT,"(nodeTypeInfo)","%s");
             }
-            SL_ConvertToString(*pXVar10->name);
+            SL_ConvertToString(*pXVar7->name);
             Com_sprintfPos_truncate((char *)&local_380,0x20,local_3c8,"(%s)");
           }
           goto LAB_141f2c82d;
         }
-        pcVar15 = "(additive)";
+        pcVar11 = "(additive)";
       }
       else {
-        pcVar15 = "(additive mul)";
+        pcVar11 = "(additive mul)";
       }
     }
     else {
-      pcVar15 = "(overlay)";
+      pcVar11 = "(overlay)";
     }
-    Com_sprintfPos_truncate((char *)&local_380,0x20,local_3c8,pcVar15);
+    Com_sprintfPos_truncate((char *)&local_380,0x20,local_3c8,pcVar11);
   }
 LAB_141f2c82d:
-  auVar18 = auVar19._0_16_;
-  fVar17 = auVar20._0_4_;
+  auVar13 = auVar14._0_16_;
+  fVar12 = auVar15._0_4_;
   local_2f8[0] = '\0';
-  XVar1 = (pXVar8->state).curveID;
-  if (((XVar1 != CURVE_ASSET_END) && (XVar1 != DEFAULT)) &&
-     (auVar19._0_4_ < (pXVar8->state).goalTime)) {
-    XAnimCurve_GetNameFromID(XVar1);
+  curveID = (pXVar6->state).curveID;
+  if (((curveID != CURVE_ASSET_END) && (curveID != DEFAULT)) &&
+     (auVar14._0_4_ < (pXVar6->state).goalTime)) {
+    XAnimCurve_GetNameFromID(curveID);
     Com_sprintf_truncate<64>(&local_2f8,", C: %s");
-    auVar18 = auVar19._0_16_;
-    fVar17 = auVar20._0_4_;
+    auVar13 = auVar14._0_16_;
+    fVar12 = auVar15._0_4_;
   }
-  pGVar5 = cls.smallDevFont;
-  if (pXVar8->animToModel == (XAnimToXModel *)0x0) {
-    sVar3 = pXVar8->notifyName;
-    bVar7 = XAnimHasTime(pXVar9,(uint)uVar11);
-    pGVar5 = cls.smallDevFont;
-    if (sVar3 == 0) {
-      if (bVar7) {
-        pcVar15 = va("%s%s: %s W %.3f -> %.3f, T %.3f -> %.3f, R %.3f, IK %s%s");
+  pGVar4 = cls.smallDevFont;
+  if (pXVar6->animToModel == (XAnimToXModel *)0x0) {
+    sVar2 = pXVar6->notifyName;
+    bVar5 = XAnimHasTime(anims,(uint)uVar8);
+    pGVar4 = cls.smallDevFont;
+    if (sVar2 == 0) {
+      if (bVar5) {
+        pcVar11 = va("%s%s: %s W %.3f -> %.3f, T %.3f -> %.3f, R %.3f, IK %s%s");
       }
       else {
-        pcVar15 = va("%s%s: %s W %.3f -> %.3f, IK %s%s");
+        pcVar11 = va("%s%s: %s W %.3f -> %.3f, IK %s%s");
       }
     }
-    else if (bVar7) {
-      SL_ConvertToString(pXVar8->notifyName);
-      pcVar15 = va("%s%s: %s W %.3f -> %.3f, T %.3f -> %.3f, R %.3f, IK %s \'%s\'%s");
+    else if (bVar5) {
+      SL_ConvertToString(pXVar6->notifyName);
+      pcVar11 = va("%s%s: %s W %.3f -> %.3f, T %.3f -> %.3f, R %.3f, IK %s \'%s\'%s");
     }
     else {
-      SL_ConvertToString(pXVar8->notifyName);
-      pcVar15 = va("%s%s: %s W %.3f -> %.3f, IK %s, \'%s\'%s");
+      SL_ConvertToString(pXVar6->notifyName);
+      pcVar11 = va("%s%s: %s W %.3f -> %.3f, IK %s, \'%s\'%s");
     }
-    iVar12 = CG_DrawDevString(param_1,param_2,param_3,param_4,param_4,pcVar15,pvVar14,5,pGVar5);
-    pXVar16 = local_3b0;
+    iVar9 = CG_DrawDevString(scrPlace,x,y,scale,scale,pcVar11,color,5,pGVar4);
+    tree_00 = local_3b0;
     local_3b4 = 0;
-    fVar17 = param_3 + (float)iVar12;
-    XAnimCustomNodePrintDebugInfo(local_3b0,pXVar9,pXVar8,local_2b8,0x200,param_8,&local_3b4);
+    fVar12 = y + (float)iVar9;
+    XAnimCustomNodePrintDebugInfo(local_3b0,anims,pXVar6,local_2b8,0x200,depth,&local_3b4);
     if (0 < local_3b4) {
-      pcVar15 = strtok(local_2b8,"\n");
-      pGVar5 = cls.smallDevFont;
-      while (cls.smallDevFont = pGVar5, pcVar15 != (char *)0x0) {
-        pcVar15 = va("%s");
-        iVar12 = CG_DrawDevString(param_1,param_2,fVar17,param_4,param_4,pcVar15,pvVar14,5,pGVar5);
-        fVar17 = fVar17 + (float)iVar12;
-        pcVar15 = strtok((char *)0x0,"\n");
-        pGVar5 = cls.smallDevFont;
-        pXVar16 = local_3b0;
+      pcVar11 = strtok(local_2b8,"\n");
+      pGVar4 = cls.smallDevFont;
+      while (cls.smallDevFont = pGVar4, pcVar11 != (char *)0x0) {
+        pcVar11 = va("%s");
+        iVar9 = CG_DrawDevString(scrPlace,x,fVar12,scale,scale,pcVar11,color,5,pGVar4);
+        fVar12 = fVar12 + (float)iVar9;
+        pcVar11 = strtok((char *)0x0,"\n");
+        pGVar4 = cls.smallDevFont;
+        tree_00 = local_3b0;
       }
     }
-    pDVar6 = local_3a8;
-    uVar11 = pXVar8->children;
-    if (uVar11 != 0) {
+    obj_00 = local_3a8;
+    uVar8 = pXVar6->children;
+    if (uVar8 != 0) {
       do {
-        fVar17 = CG_DrawDebugSP_DrawAIAnimTreeRecurse
-                           (param_1,param_2,fVar17,param_4,pDVar6,pXVar16,uVar11,param_8 + 1);
-        pXVar8 = GetAnimInfo(uVar11);
-        uVar11 = pXVar8->next;
-      } while (uVar11 != 0);
+        fVar12 = CG_DrawDebugSP_DrawAIAnimTreeRecurse
+                           (scrPlace,x,fVar12,scale,obj_00,tree_00,uVar8,depth + 1);
+        pXVar6 = GetAnimInfo(uVar8);
+        uVar8 = pXVar6->next;
+      } while (uVar8 != 0);
     }
   }
   else {
-    if ((pXVar8->field12_0x20).parts == (XAnimParts *)0x0) {
+    if ((pXVar6->field12_0x20).parts == (XAnimParts *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_draw_debug_sp.cpp",
                          0x142,ASSERT_TYPE_ASSERT,"(parts)","%s");
     }
-    fVar4 = (pXVar8->state).currentAnimTime - (pXVar8->state).oldTime;
-    if (((pXVar8->field12_0x20).parts)->frequency != auVar18._0_4_) {
-      auVar18 = vcmpss_avx(ZEXT416((uint)fVar4),auVar18,1);
-      vblendvps_avx(ZEXT416((uint)fVar4),ZEXT416((uint)(fVar4 + fVar17)),auVar18);
+    fVar3 = (pXVar6->state).currentAnimTime - (pXVar6->state).oldTime;
+    if (((pXVar6->field12_0x20).parts)->frequency != auVar13._0_4_) {
+      auVar13 = vcmpss_avx(ZEXT416((uint)fVar3),auVar13,1);
+      vblendvps_avx(ZEXT416((uint)fVar3),ZEXT416((uint)(fVar3 + fVar12)),auVar13);
     }
-    if (pXVar8->notifyName == 0) {
-      pcVar15 = va("%s%s: W %.3f -> %.3f, T %.3f -> %.3f, D %.3f, R %.3f, IK %s%s");
+    if (pXVar6->notifyName == 0) {
+      pcVar11 = va("%s%s: W %.3f -> %.3f, T %.3f -> %.3f, D %.3f, R %.3f, IK %s%s");
     }
     else {
-      SL_ConvertToString(pXVar8->notifyName);
-      pcVar15 = va("%s%s: W %.3f -> %.3f, T %.3f -> %.3f, D %.3f, R %.3f, IK %s, \'%s\'%s");
+      SL_ConvertToString(pXVar6->notifyName);
+      pcVar11 = va("%s%s: W %.3f -> %.3f, T %.3f -> %.3f, D %.3f, R %.3f, IK %s, \'%s\'%s");
     }
-    iVar12 = CG_DrawDevString(param_1,param_2,param_3,param_4,param_4,pcVar15,pvVar14,5,pGVar5);
-    fVar17 = param_3 + (float)iVar12;
+    iVar9 = CG_DrawDevString(scrPlace,x,y,scale,scale,pcVar11,color,5,pGVar4);
+    fVar12 = y + (float)iVar9;
   }
-  return fVar17;
+  return fVar12;
 }
 
 
@@ -506,102 +509,103 @@ LAB_141f2c82d:
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __thiscall CgDrawDebugSP::DrawAnimationOverlays(CgDrawDebugSP *this,LocalClientNum_t param_1)
+void __thiscall
+CgDrawDebugSP::DrawAnimationOverlays(CgDrawDebugSP *this,LocalClientNum_t localClientNum)
 
 {
-  XAnimTree *pXVar1;
+  XAnimTree *tree;
+  dvar_t *pdVar1;
   dvar_t *pdVar2;
   dvar_t *pdVar3;
-  dvar_t *pdVar4;
-  GfxFont *pGVar5;
-  bool bVar6;
-  int iVar7;
-  ScreenPlacement *pSVar8;
-  char *pcVar9;
-  DObj *pDVar10;
+  GfxFont *pGVar4;
+  bool bVar5;
+  int iVar6;
+  ScreenPlacement *pSVar7;
+  char *pcVar8;
+  DObj *pDVar9;
+  float fVar10;
   float fVar11;
-  float fVar12;
-  float fVar13;
+  float y;
   float local_res18 [2];
   
   local_res18[0] = 0.0;
-  CG_DrawDebug_DrawScriptedAnims(param_1,local_res18);
-  pdVar2 = DVARINT_cg_drawBoneVisibility;
+  CG_DrawDebug_DrawScriptedAnims(localClientNum,local_res18);
+  pdVar1 = DVARINT_cg_drawBoneVisibility;
   if (DVARINT_cg_drawBoneVisibility == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARINT_cg_drawBoneVisibility);
-  pdVar3 = DVARINT_cg_drawBoneVisibility;
-  if (-1 < (pdVar2->current).integer) {
+  pdVar2 = DVARINT_cg_drawBoneVisibility;
+  if (-1 < (pdVar1->current).integer) {
     if (DVARINT_cg_drawBoneVisibility == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARINT_cg_drawBoneVisibility);
-    CG_DrawDebug_DrawBoneVisibility(param_1,(pdVar3->current).integer,local_res18);
+    CG_DrawDebug_DrawBoneVisibility(localClientNum,(pdVar2->current).integer,local_res18);
   }
-  pdVar2 = DVARINT_cg_debugCharacterController;
+  pdVar1 = DVARINT_cg_debugCharacterController;
   if (DVARINT_cg_debugCharacterController == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARINT_cg_debugCharacterController);
-  pdVar3 = DVARINT_cg_debugCharacterController;
-  if (-1 < (pdVar2->current).integer) {
+  pdVar2 = DVARINT_cg_debugCharacterController;
+  if (-1 < (pdVar1->current).integer) {
     if (DVARINT_cg_debugCharacterController == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARINT_cg_debugCharacterController);
-    CG_DrawDebug_CharacterController(param_1,(pdVar3->current).integer,local_res18);
+    CG_DrawDebug_CharacterController(localClientNum,(pdVar2->current).integer,local_res18);
   }
-  pdVar2 = DVARBOOL_ai_debugOverlay;
+  pdVar1 = DVARBOOL_ai_debugOverlay;
   if (DVARBOOL_ai_debugOverlay == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_ai_debugOverlay);
-  if ((pdVar2->current).enabled != false) {
-    pSVar8 = ScrPlace_GetActivePlacement(param_1);
-    pGVar5 = cls.smallDevFont;
+  if ((pdVar1->current).enabled != false) {
+    pSVar7 = ScrPlace_GetActivePlacement(localClientNum);
+    pGVar4 = cls.smallDevFont;
     G_GetAICount();
-    pcVar9 = va("AI: %d");
-    fVar12 = 0.7;
-    iVar7 = CG_DrawDevString(pSVar8,0.0,0.0,0.7,0.7,pcVar9,&colorWhite,5,pGVar5);
-    pGVar5 = cls.smallDevFont;
-    fVar11 = (float)iVar7;
+    pcVar8 = ::va("AI: %d");
+    fVar11 = 0.7;
+    iVar6 = CG_DrawDevString(pSVar7,0.0,0.0,0.7,0.7,pcVar8,&colorWhite,5,pGVar4);
+    pGVar4 = cls.smallDevFont;
+    fVar10 = (float)iVar6;
     G_GetSentientCount();
-    pcVar9 = va("Sentient: %d");
-    CG_DrawDevString(pSVar8,0.0,fVar11,fVar12,fVar12,pcVar9,&colorWhite,5,pGVar5);
+    pcVar8 = ::va("Sentient: %d");
+    CG_DrawDevString(pSVar7,0.0,fVar10,fVar11,fVar11,pcVar8,&colorWhite,5,pGVar4);
   }
-  pdVar2 = DVARINT_bg_entinfo;
+  pdVar1 = DVARINT_bg_entinfo;
   if (DVARINT_bg_entinfo == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARINT_bg_entinfo);
-  pdVar4 = DVARINT_bg_entinfo;
-  pdVar3 = DVARINT_ai_debugEntIndex;
-  fVar11 = 200.0;
-  if ((pdVar2->current).integer == 7) {
+  pdVar3 = DVARINT_bg_entinfo;
+  pdVar2 = DVARINT_ai_debugEntIndex;
+  fVar10 = 200.0;
+  if ((pdVar1->current).integer == 7) {
     if (DVARINT_ai_debugEntIndex == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARINT_ai_debugEntIndex);
-    if (-1 < (pdVar3->current).integer) {
-      pSVar8 = ScrPlace_GetActivePlacement(param_1);
-      pdVar2 = DVARINT_ai_debugEntIndex;
-      fVar12 = (pSVar8->virtualViewableMin).v[0];
-      fVar13 = (pSVar8->virtualViewableMin).v[1];
+    if (-1 < (pdVar2->current).integer) {
+      pSVar7 = ScrPlace_GetActivePlacement(localClientNum);
+      pdVar1 = DVARINT_ai_debugEntIndex;
+      fVar11 = (pSVar7->virtualViewableMin).v[0];
+      y = (pSVar7->virtualViewableMin).v[1];
       if (DVARINT_ai_debugEntIndex == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -609,11 +613,10 @@ void __thiscall CgDrawDebugSP::DrawAnimationOverlays(CgDrawDebugSP *this,LocalCl
                           );
       }
       Dvar_CheckFrontendServerThread(DVARINT_ai_debugEntIndex);
-      pDVar10 = Com_GetClientDObj((pdVar2->current).integer,param_1);
-      if (((pDVar10 != (DObj *)0x0) && (pXVar1 = pDVar10->tree, pXVar1 != (XAnimTree *)0x0)) &&
-         (pXVar1->children != 0)) {
-        CG_DrawDebugSP_DrawAIAnimTreeRecurse
-                  (pSVar8,fVar12,fVar13,0.55,pDVar10,pXVar1,pXVar1->children,0);
+      pDVar9 = Com_GetClientDObj((pdVar1->current).integer,localClientNum);
+      if (((pDVar9 != (DObj *)0x0) && (tree = pDVar9->tree, tree != (XAnimTree *)0x0)) &&
+         (tree->children != 0)) {
+        CG_DrawDebugSP_DrawAIAnimTreeRecurse(pSVar7,fVar11,y,0.55,pDVar9,tree,tree->children,0);
       }
     }
   }
@@ -624,16 +627,16 @@ void __thiscall CgDrawDebugSP::DrawAnimationOverlays(CgDrawDebugSP *this,LocalCl
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARINT_bg_entinfo);
-    pdVar2 = DVARINT_ai_debugEntIndex;
-    if ((pdVar4->current).integer != 8) goto LAB_141f2f1eb;
+    pdVar1 = DVARINT_ai_debugEntIndex;
+    if ((pdVar3->current).integer != 8) goto LAB_141f2f1eb;
     if (DVARINT_ai_debugEntIndex == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARINT_ai_debugEntIndex);
-    pdVar3 = DVARINT_ai_debugEntIndex;
-    if (-1 < (pdVar2->current).integer) {
+    pdVar2 = DVARINT_ai_debugEntIndex;
+    if (-1 < (pdVar1->current).integer) {
       if (DVARINT_ai_debugEntIndex == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -641,9 +644,9 @@ void __thiscall CgDrawDebugSP::DrawAnimationOverlays(CgDrawDebugSP *this,LocalCl
                           );
       }
       Dvar_CheckFrontendServerThread(DVARINT_ai_debugEntIndex);
-      pDVar10 = Com_GetClientDObj((pdVar3->current).integer,param_1);
-      pdVar2 = DVARINT_ai_debugEntIndex;
-      if (pDVar10 != (DObj *)0x0) {
+      pDVar9 = Com_GetClientDObj((pdVar2->current).integer,localClientNum);
+      pdVar1 = DVARINT_ai_debugEntIndex;
+      if (pDVar9 != (DObj *)0x0) {
         if (DVARINT_ai_debugEntIndex == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -651,8 +654,8 @@ void __thiscall CgDrawDebugSP::DrawAnimationOverlays(CgDrawDebugSP *this,LocalCl
                              "%s\n\tDvar %s accessed after deregistration");
         }
         Dvar_CheckFrontendServerThread(DVARINT_ai_debugEntIndex);
-        pdVar3 = DVARBOOL_cg_drawDebugBonesBind;
-        iVar7 = (pdVar2->current).integer;
+        pdVar2 = DVARBOOL_cg_drawDebugBonesBind;
+        iVar6 = (pdVar1->current).integer;
         if (DVARBOOL_cg_drawDebugBonesBind == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -661,64 +664,64 @@ void __thiscall CgDrawDebugSP::DrawAnimationOverlays(CgDrawDebugSP *this,LocalCl
         }
         Dvar_CheckFrontendServerThread(DVARBOOL_cg_drawDebugBonesBind);
         CG_DrawDebug_DrawBones
-                  (param_1,(pdVar3->current).enabled,CG_DEBUG_DRAW_BONES_SHARED_ONLY,(char *)0x0,
-                   iVar7);
+                  (localClientNum,(pdVar2->current).enabled,CG_DEBUG_DRAW_BONES_SHARED_ONLY,
+                   (char *)0x0,iVar6);
       }
     }
   }
-  local_res18[0] = fVar11 + local_res18[0];
+  local_res18[0] = fVar10 + local_res18[0];
 LAB_141f2f1eb:
-  pdVar2 = DVARINT_cg_dumpAnimsToScreen;
+  pdVar1 = DVARINT_cg_dumpAnimsToScreen;
   if (DVARINT_cg_dumpAnimsToScreen == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARINT_cg_dumpAnimsToScreen);
-  pdVar3 = DVARINT_cg_dumpAnimsToScreen;
-  if (-1 < (pdVar2->current).integer) {
+  pdVar2 = DVARINT_cg_dumpAnimsToScreen;
+  if (-1 < (pdVar1->current).integer) {
     if (DVARINT_cg_dumpAnimsToScreen == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
-    fVar12 = local_res18[0];
+    fVar11 = local_res18[0];
     Dvar_CheckFrontendServerThread(DVARINT_cg_dumpAnimsToScreen);
-    bVar6 = CG_DrawDebug_DrawAnims(param_1,(pdVar3->current).integer,fVar12);
-    if (bVar6) {
-      local_res18[0] = fVar11 + local_res18[0];
+    bVar5 = CG_DrawDebug_DrawAnims(localClientNum,(pdVar2->current).integer,fVar11);
+    if (bVar5) {
+      local_res18[0] = fVar10 + local_res18[0];
     }
   }
-  pdVar2 = DVARINT_cg_dumpAnimsToScreen2;
+  pdVar1 = DVARINT_cg_dumpAnimsToScreen2;
   if (DVARINT_cg_dumpAnimsToScreen2 == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARINT_cg_dumpAnimsToScreen2);
-  pdVar3 = DVARINT_cg_dumpAnimsToScreen2;
-  if (-1 < (pdVar2->current).integer) {
+  pdVar2 = DVARINT_cg_dumpAnimsToScreen2;
+  if (-1 < (pdVar1->current).integer) {
     if (DVARINT_cg_dumpAnimsToScreen2 == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
-    fVar12 = local_res18[0];
+    fVar11 = local_res18[0];
     Dvar_CheckFrontendServerThread(DVARINT_cg_dumpAnimsToScreen2);
-    bVar6 = CG_DrawDebug_DrawAnims(param_1,(pdVar3->current).integer,fVar12);
-    if (bVar6) {
-      local_res18[0] = fVar11 + local_res18[0];
+    bVar5 = CG_DrawDebug_DrawAnims(localClientNum,(pdVar2->current).integer,fVar11);
+    if (bVar5) {
+      local_res18[0] = fVar10 + local_res18[0];
     }
   }
-  pdVar2 = DVARINT_animscript_debug;
+  pdVar1 = DVARINT_animscript_debug;
   if (DVARINT_animscript_debug == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARINT_animscript_debug);
-  pdVar3 = DVARINT_animscript_debug;
-  if (-1 < (pdVar2->current).integer) {
+  pdVar2 = DVARINT_animscript_debug;
+  if (-1 < (pdVar1->current).integer) {
     if (DVARINT_animscript_debug == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -726,34 +729,34 @@ LAB_141f2f1eb:
     }
     Dvar_CheckFrontendServerThread(DVARINT_animscript_debug);
     CG_DrawDebug_PlayerAnimScriptInfo_Client
-              (param_1,local_res18[0],(pdVar3->current).integer,ANIM_SCRIPT_DEBUG_MODE_BOTH);
-    local_res18[0] = fVar11 + local_res18[0];
+              (localClientNum,local_res18[0],(pdVar2->current).integer,ANIM_SCRIPT_DEBUG_MODE_BOTH);
+    local_res18[0] = fVar10 + local_res18[0];
   }
-  pdVar2 = DVARINT_cg_dumpBlendSpaces;
+  pdVar1 = DVARINT_cg_dumpBlendSpaces;
   if (DVARINT_cg_dumpBlendSpaces == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARINT_cg_dumpBlendSpaces);
-  pdVar3 = DVARBOOL_cg_dumpblendspaces_coverage;
-  if (-1 < (pdVar2->current).integer) {
+  pdVar2 = DVARBOOL_cg_dumpblendspaces_coverage;
+  if (-1 < (pdVar1->current).integer) {
     if (DVARBOOL_cg_dumpblendspaces_coverage == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARBOOL_cg_dumpblendspaces_coverage);
-    pdVar2 = DVARINT_cg_dumpBlendSpaces;
-    bVar6 = (pdVar3->current).enabled;
+    pdVar1 = DVARINT_cg_dumpBlendSpaces;
+    bVar5 = (pdVar2->current).enabled;
     if (DVARINT_cg_dumpBlendSpaces == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
-    fVar11 = local_res18[0];
+    fVar10 = local_res18[0];
     Dvar_CheckFrontendServerThread(DVARINT_cg_dumpBlendSpaces);
-    CG_DrawDebug_DrawBlendSpaces(param_1,(pdVar2->current).integer,10.0,fVar11,bVar6);
+    CG_DrawDebug_DrawBlendSpaces(localClientNum,(pdVar1->current).integer,10.0,fVar10,bVar5);
   }
   return;
 }
@@ -770,7 +773,8 @@ LAB_141f2f1eb:
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __thiscall CgDrawDebugSP::DrawTransientOverlays(CgDrawDebugSP *this,LocalClientNum_t param_1)
+void __thiscall
+CgDrawDebugSP::DrawTransientOverlays(CgDrawDebugSP *this,LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
@@ -779,19 +783,19 @@ void __thiscall CgDrawDebugSP::DrawTransientOverlays(CgDrawDebugSP *this,LocalCl
   bool bVar4;
   TransientSPZoneState TVar5;
   uint uVar6;
-  ScreenPlacement *pSVar7;
-  GfxFont *pGVar8;
-  longlong lVar9;
-  uint uVar10;
-  char *pcVar11;
-  longlong lVar12;
-  float fVar13;
-  float fVar14;
-  undefined1 auVar15 [64];
-  float fVar16;
-  float fVar17;
-  float fVar18;
-  undefined1 auVar19 [64];
+  ScreenPlacement *scrPlace;
+  GfxFont *font;
+  longlong lVar7;
+  uint uVar8;
+  char *pcVar9;
+  longlong lVar10;
+  float y;
+  float width;
+  undefined1 auVar11 [64];
+  float scale;
+  float x;
+  float fVar12;
+  undefined1 auVar13 [64];
   undefined1 auStackY_328 [32];
   vec4_t local_2c0;
   vec4_t local_2b0;
@@ -831,22 +835,22 @@ void __thiscall CgDrawDebugSP::DrawTransientOverlays(CgDrawDebugSP *this,LocalCl
     }
     Dvar_CheckFrontendServerThread(DVARBOOL_cg_drawCommonTransients);
     bVar1 = (pdVar2->current).enabled;
-    fVar13 = 425.0;
+    y = 425.0;
     local_2c0._0_8_ = 0x3f3333333ecccccd;
     local_2c0._8_8_ = 0x3f3333333f800000;
     local_2b0 = ___xmm_3f3333333e4ccccd3e4ccccd3f800000;
-    pSVar7 = ScrPlace_GetActivePlacement(param_1);
-    pGVar8 = UI_GetFontHandle(pSVar7,0,0.5833333);
-    auVar15 = ZEXT464(0x40e00000);
-    auVar19 = ZEXT464(0xc1840000);
-    fVar16 = 0.18;
-    fVar17 = -7.5;
-    fVar18 = -7.0;
-    uVar10 = 0;
-    lVar12 = 0;
-    lVar9 = 0;
+    scrPlace = ScrPlace_GetActivePlacement(localClientNum);
+    font = UI_GetFontHandle(scrPlace,0,0.5833333);
+    auVar11 = ZEXT464(0x40e00000);
+    auVar13 = ZEXT464(0xc1840000);
+    scale = 0.18;
+    x = -7.5;
+    fVar12 = -7.0;
+    uVar8 = 0;
+    lVar10 = 0;
+    lVar7 = 0;
     do {
-      TVar5 = CL_TransientsSP_GetZoneModeByIndex(uVar10);
+      TVar5 = CL_TransientsSP_GetZoneModeByIndex(uVar8);
       if (CANCELLED_LOAD < TVar5) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_draw_debug_sp.cpp",
@@ -856,74 +860,74 @@ void __thiscall CgDrawDebugSP::DrawTransientOverlays(CgDrawDebugSP *this,LocalCl
                           );
       }
       if (TVar5 != EMPTY) {
-        DB_Transients_GetSPTransientName(uVar10);
-        uVar6 = DB_Transients_GetSPTransientZoneFlags(uVar10);
+        DB_Transients_GetSPTransientName(uVar8);
+        uVar6 = DB_Transients_GetSPTransientZoneFlags(uVar8);
         if ((uVar6 >> 0xe & 1) == 0) {
           if (bVar1 != false) goto LAB_141f2fcbe;
-          lVar12 = lVar12 + 1;
+          lVar10 = lVar10 + 1;
         }
         else if (bVar4 == false) {
-          lVar9 = lVar9 + 1;
+          lVar7 = lVar7 + 1;
         }
         else {
 LAB_141f2fcbe:
           if (TVar5 != LOADED) {
-            fVar14 = auVar15._0_4_;
-            UI_FillRect(pSVar7,auVar19._0_4_,fVar13 - fVar14,fVar14,fVar14,1,1,&local_2b0);
+            width = auVar11._0_4_;
+            UI_FillRect(scrPlace,auVar13._0_4_,y - width,width,width,1,1,&local_2b0);
           }
           Com_sprintf(local_298,0x200,"%s : %s");
-          UI_DrawText(pSVar7,local_298,0x200,pGVar8,fVar17,fVar13,1,1,fVar16,&local_2c0,3);
-          fVar13 = fVar13 + fVar18;
+          UI_DrawText(scrPlace,local_298,0x200,font,x,y,1,1,scale,&local_2c0,3);
+          y = y + fVar12;
         }
       }
-      uVar10 = uVar10 + 1;
-    } while (uVar10 < 0x20);
-    uVar10 = 0;
-    if (lVar9 != 0) {
-      pcVar11 = "%zu Level Transients";
-      if (lVar9 == 1) {
-        pcVar11 = "%zu Level Transient";
+      uVar8 = uVar8 + 1;
+    } while (uVar8 < 0x20);
+    uVar8 = 0;
+    if (lVar7 != 0) {
+      pcVar9 = "%zu Level Transients";
+      if (lVar7 == 1) {
+        pcVar9 = "%zu Level Transient";
       }
-      Com_sprintf(local_298,0x200,pcVar11);
-      UI_DrawText(pSVar7,local_298,0x200,pGVar8,fVar17,fVar13,1,1,fVar16,&local_2c0,3);
-      fVar13 = fVar13 + fVar18;
+      Com_sprintf(local_298,0x200,pcVar9);
+      UI_DrawText(scrPlace,local_298,0x200,font,x,y,1,1,scale,&local_2c0,3);
+      y = y + fVar12;
     }
-    if (lVar12 != 0) {
-      pcVar11 = "%zu Weapon Transients";
-      if (lVar12 == 1) {
-        pcVar11 = "%zu Weapon Transient";
+    if (lVar10 != 0) {
+      pcVar9 = "%zu Weapon Transients";
+      if (lVar10 == 1) {
+        pcVar9 = "%zu Weapon Transient";
       }
-      Com_sprintf(local_298,0x200,pcVar11);
-      UI_DrawText(pSVar7,local_298,0x200,pGVar8,fVar17,fVar13,1,1,fVar16,&local_2c0,3);
-      fVar13 = fVar13 + fVar18;
+      Com_sprintf(local_298,0x200,pcVar9);
+      UI_DrawText(scrPlace,local_298,0x200,font,x,y,1,1,scale,&local_2c0,3);
+      y = y + fVar12;
     }
     do {
-      bVar4 = DB_Zones_IsValidZoneIndex(uVar10);
-      if ((bVar4) && (uVar6 = DB_Zones_GetZoneFlagsFromIndex(uVar10), (uVar6 & 0x600000) != 0)) {
-        DB_Zones_GetZoneNameFromIndex(uVar10);
-        DB_Zones_IsFinishedLoadingByIndex(uVar10);
+      bVar4 = DB_Zones_IsValidZoneIndex(uVar8);
+      if ((bVar4) && (uVar6 = DB_Zones_GetZoneFlagsFromIndex(uVar8), (uVar6 & 0x600000) != 0)) {
+        DB_Zones_GetZoneNameFromIndex(uVar8);
+        DB_Zones_IsFinishedLoadingByIndex(uVar8);
         Com_sprintf(local_298,0x200,"%s : Preload : %s");
-        UI_DrawText(pSVar7,local_298,0x200,pGVar8,fVar17,fVar13,1,1,fVar16,&local_2c0,3);
-        fVar13 = fVar13 + fVar18;
+        UI_DrawText(scrPlace,local_298,0x200,font,x,y,1,1,scale,&local_2c0,3);
+        y = y + fVar12;
       }
-      uVar10 = uVar10 + 1;
-    } while (uVar10 < 0x7a4);
+      uVar8 = uVar8 + 1;
+    } while (uVar8 < 0x7a4);
     bVar4 = CL_PreloadSP_IsBusy();
     if (bVar4) {
       bVar4 = CL_PreloadSP_IsYieldingForStreaming();
       if (!bVar4) {
         return;
       }
-      pcVar11 = "Yielding Preload (Streamer)";
+      pcVar9 = "Yielding Preload (Streamer)";
     }
     else {
       bVar4 = CL_TransientsSP_IsYieldingForStreaming();
       if (!bVar4) {
         return;
       }
-      pcVar11 = "Yielding Transients (Streamer)";
+      pcVar9 = "Yielding Transients (Streamer)";
     }
-    UI_DrawText(pSVar7,pcVar11,0x200,pGVar8,fVar17,fVar13,1,1,fVar16,&local_2c0,3);
+    UI_DrawText(scrPlace,pcVar9,0x200,font,x,y,1,1,scale,&local_2c0,3);
   }
                     /* WARNING: Read-only address (ram,0x0001443127b0) is written */
   return;
@@ -934,7 +938,7 @@ LAB_141f2fcbe:
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __thiscall CgDrawDebugSP::DrawEntitiesLoD(CgDrawDebugSP *this,LocalClientNum_t param_1)
+void __thiscall CgDrawDebugSP::DrawEntitiesLoD(CgDrawDebugSP *this,LocalClientNum_t localClientNum)
 
 {
   return;
@@ -960,27 +964,27 @@ void __thiscall CgDrawDebugSP::DrawEntitiesLoD(CgDrawDebugSP *this,LocalClientNu
 
 float __thiscall
 CgDrawDebugSP::PrintStreamingPos
-          (CgDrawDebugSP *this,LocalClientNum_t param_1,ScreenPlacement *param_2,float param_3)
+          (CgDrawDebugSP *this,LocalClientNum_t localClientNum,ScreenPlacement *scrPlace,float posY)
 
 {
   bool bVar1;
-  char *pcVar2;
-  float fVar3;
-  float fVar4;
+  char *text;
+  float fVar2;
+  float labelWidth;
   
   if (cls.m_activeGameMapName[0] != '\0') {
-    fVar3 = CgDrawDebug::GetCornerFarRight((CgDrawDebug *)this,param_2);
-    fVar4 = CgDrawDebug::GetCornerLabelWidth((CgDrawDebug *)this,cls.m_activeGameMapName);
-    bVar1 = CL_StreamViews_IsManualViewSet(SCRIPT0,param_1);
+    fVar2 = CgDrawDebug::GetCornerFarRight((CgDrawDebug *)this,scrPlace);
+    labelWidth = CgDrawDebug::GetCornerLabelWidth((CgDrawDebug *)this,cls.m_activeGameMapName);
+    bVar1 = CL_StreamViews_IsManualViewSet(SCRIPT0,localClientNum);
     if (bVar1) {
-      CL_StreamViews_GetManualViewOrigin(SCRIPT0,param_1);
-      pcVar2 = va("PlayerSetStreamOrigin (%.0f %.0f %.0f) \n");
-      fVar3 = CgDrawDebug::CornerPrint
-                        ((CgDrawDebug *)this,param_2,fVar3,param_3,fVar4,pcVar2,
+      CL_StreamViews_GetManualViewOrigin(SCRIPT0,localClientNum);
+      text = ::va("PlayerSetStreamOrigin (%.0f %.0f %.0f) \n");
+      fVar2 = CgDrawDebug::CornerPrint
+                        ((CgDrawDebug *)this,scrPlace,fVar2,posY,labelWidth,text,
                          cls.m_activeGameMapName,&colorRed);
-      param_3 = param_3 + fVar3;
+      posY = posY + fVar2;
     }
-    return param_3;
+    return posY;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_static.h",0x127,
@@ -997,25 +1001,25 @@ CgDrawDebugSP::PrintStreamingPos
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-int __cdecl CG_DrawDebugSP_GetPWFlags(playerState_s *param_1,char *param_2,int param_3)
+int __cdecl CG_DrawDebugSP_GetPWFlags(playerState_s *ps,char *outBuffer,int bufferSize)
 
 {
   GameModeFlagContainer<PWeaponFlagsCommon,PWeaponFlagsSP,PWeaponFlagsMP,64> *this;
   int iVar1;
   int iVar2;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_draw_debug_sp.cpp",0x2de,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if (param_2 == (char *)0x0) {
+  if (outBuffer == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_draw_debug_sp.cpp",0x2df,
                        ASSERT_TYPE_ASSERT,"(outBuffer)","%s");
   }
-  iVar1 = CG_DrawDebug_GetSharedPWFlags(param_1,param_2,param_3);
-  this = &(param_1->weapCommon).weapFlags;
+  iVar1 = CG_DrawDebug_GetSharedPWFlags(ps,outBuffer,bufferSize);
+  this = &(ps->weapCommon).weapFlags;
   if (GameModeFlagValues::ms_spValue != ACTIVE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_gamemode_flags.h",0x7f,
@@ -1024,7 +1028,7 @@ int __cdecl CG_DrawDebugSP_GetPWFlags(playerState_s *param_1,char *param_2,int p
   }
   GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>::
   TestFlagInternal(this,ACTIVE,0x35);
-  iVar2 = Com_sprintf(param_2 + iVar1,(longlong)(param_3 - iVar1),"^%cFRIENDLY_NOT_USABLE\n");
+  iVar2 = Com_sprintf(outBuffer + iVar1,(longlong)(bufferSize - iVar1),"^%cFRIENDLY_NOT_USABLE\n");
   iVar1 = iVar1 + iVar2;
   if (GameModeFlagValues::ms_spValue != ACTIVE) {
                     /* WARNING: Subroutine does not return */
@@ -1034,7 +1038,7 @@ int __cdecl CG_DrawDebugSP_GetPWFlags(playerState_s *param_1,char *param_2,int p
   }
   GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>::
   TestFlagInternal(this,ACTIVE,0x36);
-  iVar2 = Com_sprintf(param_2 + iVar1,(longlong)(param_3 - iVar1),"^%cFORCE_VIEWMODEL_ANIM\n");
+  iVar2 = Com_sprintf(outBuffer + iVar1,(longlong)(bufferSize - iVar1),"^%cFORCE_VIEWMODEL_ANIM\n");
   iVar1 = iVar1 + iVar2;
   if (GameModeFlagValues::ms_spValue != ACTIVE) {
                     /* WARNING: Subroutine does not return */
@@ -1044,7 +1048,7 @@ int __cdecl CG_DrawDebugSP_GetPWFlags(playerState_s *param_1,char *param_2,int p
   }
   GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>::
   TestFlagInternal(this,ACTIVE,0x37);
-  iVar2 = Com_sprintf(param_2 + iVar1,(longlong)(param_3 - iVar1),
+  iVar2 = Com_sprintf(outBuffer + iVar1,(longlong)(bufferSize - iVar1),
                       "^%cDISABLE_EMPTY_CLIP_WEAPON_SWITCH\n");
   iVar1 = iVar1 + iVar2;
   if (GameModeFlagValues::ms_spValue != ACTIVE) {
@@ -1055,7 +1059,7 @@ int __cdecl CG_DrawDebugSP_GetPWFlags(playerState_s *param_1,char *param_2,int p
   }
   GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>::
   TestFlagInternal(this,ACTIVE,0x38);
-  iVar2 = Com_sprintf(param_2 + iVar1,(longlong)(param_3 - iVar1),"^%cNAMEPLATE_IS_ENEMY\n");
+  iVar2 = Com_sprintf(outBuffer + iVar1,(longlong)(bufferSize - iVar1),"^%cNAMEPLATE_IS_ENEMY\n");
   iVar1 = iVar1 + iVar2;
   if (GameModeFlagValues::ms_spValue != ACTIVE) {
                     /* WARNING: Subroutine does not return */
@@ -1065,7 +1069,8 @@ int __cdecl CG_DrawDebugSP_GetPWFlags(playerState_s *param_1,char *param_2,int p
   }
   GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>::
   TestFlagInternal(this,ACTIVE,0x39);
-  iVar2 = Com_sprintf(param_2 + iVar1,(longlong)(param_3 - iVar1),"^%cNAMEPLATE_IS_CIVILIAN\n");
+  iVar2 = Com_sprintf(outBuffer + iVar1,(longlong)(bufferSize - iVar1),"^%cNAMEPLATE_IS_CIVILIAN\n")
+  ;
   return iVar2 + iVar1;
 }
 
@@ -1078,25 +1083,25 @@ int __cdecl CG_DrawDebugSP_GetPWFlags(playerState_s *param_1,char *param_2,int p
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-int __cdecl CG_DrawDebugSP_GetPOFlags(playerState_s *param_1,char *param_2,int param_3)
+int __cdecl CG_DrawDebugSP_GetPOFlags(playerState_s *ps,char *outBuffer,int bufferSize)
 
 {
   GameModeFlagContainer<POtherFlagsCommon,POtherFlagsSP,POtherFlagsMP,64> *this;
   int iVar1;
   int iVar2;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_draw_debug_sp.cpp",0x2f6,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if (param_2 == (char *)0x0) {
+  if (outBuffer == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_draw_debug_sp.cpp",0x2f7,
                        ASSERT_TYPE_ASSERT,"(outBuffer)","%s");
   }
-  iVar1 = CG_DrawDebug_GetSharedPOFlags(param_1,param_2,param_3);
-  this = &param_1->otherFlags;
+  iVar1 = CG_DrawDebug_GetSharedPOFlags(ps,outBuffer,bufferSize);
+  this = &ps->otherFlags;
   if (GameModeFlagValues::ms_spValue != ACTIVE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_gamemode_flags.h",0x7f,
@@ -1105,7 +1110,7 @@ int __cdecl CG_DrawDebugSP_GetPOFlags(playerState_s *param_1,char *param_2,int p
   }
   GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
   TestFlagInternal(this,ACTIVE,0x21);
-  iVar2 = Com_sprintf(param_2 + iVar1,(longlong)(param_3 - iVar1),"^%cBREACHING\n");
+  iVar2 = Com_sprintf(outBuffer + iVar1,(longlong)(bufferSize - iVar1),"^%cBREACHING\n");
   iVar1 = iVar1 + iVar2;
   if (GameModeFlagValues::ms_spValue != ACTIVE) {
                     /* WARNING: Subroutine does not return */
@@ -1115,7 +1120,7 @@ int __cdecl CG_DrawDebugSP_GetPOFlags(playerState_s *param_1,char *param_2,int p
   }
   GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
   TestFlagInternal(this,ACTIVE,0x22);
-  iVar2 = Com_sprintf(param_2 + iVar1,(longlong)(param_3 - iVar1),"^%cHUD_HIDDEN\n");
+  iVar2 = Com_sprintf(outBuffer + iVar1,(longlong)(bufferSize - iVar1),"^%cHUD_HIDDEN\n");
   iVar1 = iVar1 + iVar2;
   if (GameModeFlagValues::ms_spValue != ACTIVE) {
                     /* WARNING: Subroutine does not return */
@@ -1125,7 +1130,7 @@ int __cdecl CG_DrawDebugSP_GetPOFlags(playerState_s *param_1,char *param_2,int p
   }
   GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
   TestFlagInternal(this,ACTIVE,0x23);
-  iVar2 = Com_sprintf(param_2 + iVar1,(longlong)(param_3 - iVar1),"^%cUSE_HINTS_IN_VEHICLE\n");
+  iVar2 = Com_sprintf(outBuffer + iVar1,(longlong)(bufferSize - iVar1),"^%cUSE_HINTS_IN_VEHICLE\n");
   iVar1 = iVar1 + iVar2;
   if (GameModeFlagValues::ms_spValue != ACTIVE) {
                     /* WARNING: Subroutine does not return */
@@ -1135,7 +1140,7 @@ int __cdecl CG_DrawDebugSP_GetPOFlags(playerState_s *param_1,char *param_2,int p
   }
   GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
   TestFlagInternal(this,ACTIVE,0x24);
-  iVar2 = Com_sprintf(param_2 + iVar1,(longlong)(param_3 - iVar1),"^%cMOUSE_VEHICLE_STEER\n");
+  iVar2 = Com_sprintf(outBuffer + iVar1,(longlong)(bufferSize - iVar1),"^%cMOUSE_VEHICLE_STEER\n");
   iVar1 = iVar1 + iVar2;
   if (GameModeFlagValues::ms_spValue != ACTIVE) {
                     /* WARNING: Subroutine does not return */
@@ -1145,7 +1150,7 @@ int __cdecl CG_DrawDebugSP_GetPOFlags(playerState_s *param_1,char *param_2,int p
   }
   GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
   TestFlagInternal(this,ACTIVE,0x25);
-  iVar2 = Com_sprintf(param_2 + iVar1,(longlong)(param_3 - iVar1),"^%cENABLE_MOUSE_STEER\n");
+  iVar2 = Com_sprintf(outBuffer + iVar1,(longlong)(bufferSize - iVar1),"^%cENABLE_MOUSE_STEER\n");
   iVar1 = iVar1 + iVar2;
   if (GameModeFlagValues::ms_spValue != ACTIVE) {
                     /* WARNING: Subroutine does not return */
@@ -1155,7 +1160,7 @@ int __cdecl CG_DrawDebugSP_GetPOFlags(playerState_s *param_1,char *param_2,int p
   }
   GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
   TestFlagInternal(this,ACTIVE,0x26);
-  iVar2 = Com_sprintf(param_2 + iVar1,(longlong)(param_3 - iVar1),"^%cSPRING_CAM\n");
+  iVar2 = Com_sprintf(outBuffer + iVar1,(longlong)(bufferSize - iVar1),"^%cSPRING_CAM\n");
   iVar1 = iVar1 + iVar2;
   if (GameModeFlagValues::ms_spValue != ACTIVE) {
                     /* WARNING: Subroutine does not return */
@@ -1165,7 +1170,7 @@ int __cdecl CG_DrawDebugSP_GetPOFlags(playerState_s *param_1,char *param_2,int p
   }
   GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
   TestFlagInternal(this,ACTIVE,0x28);
-  iVar2 = Com_sprintf(param_2 + iVar1,(longlong)(param_3 - iVar1),"^%cFORCE_VIEWMODEL_DOF\n");
+  iVar2 = Com_sprintf(outBuffer + iVar1,(longlong)(bufferSize - iVar1),"^%cFORCE_VIEWMODEL_DOF\n");
   iVar1 = iVar1 + iVar2;
   if (GameModeFlagValues::ms_spValue != ACTIVE) {
                     /* WARNING: Subroutine does not return */
@@ -1175,7 +1180,7 @@ int __cdecl CG_DrawDebugSP_GetPOFlags(playerState_s *param_1,char *param_2,int p
   }
   GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
   TestFlagInternal(this,ACTIVE,0x29);
-  iVar2 = Com_sprintf(param_2 + iVar1,(longlong)(param_3 - iVar1),"^%cQUICK_WEAPON_SWITCH\n");
+  iVar2 = Com_sprintf(outBuffer + iVar1,(longlong)(bufferSize - iVar1),"^%cQUICK_WEAPON_SWITCH\n");
   iVar1 = iVar1 + iVar2;
   if (GameModeFlagValues::ms_spValue != ACTIVE) {
                     /* WARNING: Subroutine does not return */
@@ -1185,7 +1190,7 @@ int __cdecl CG_DrawDebugSP_GetPOFlags(playerState_s *param_1,char *param_2,int p
   }
   GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
   TestFlagInternal(this,ACTIVE,0x2a);
-  iVar2 = Com_sprintf(param_2 + iVar1,(longlong)(param_3 - iVar1),"^%cDISABLE_TRIGGERS\n");
+  iVar2 = Com_sprintf(outBuffer + iVar1,(longlong)(bufferSize - iVar1),"^%cDISABLE_TRIGGERS\n");
   iVar1 = iVar1 + iVar2;
   if (GameModeFlagValues::ms_spValue != ACTIVE) {
                     /* WARNING: Subroutine does not return */
@@ -1195,7 +1200,7 @@ int __cdecl CG_DrawDebugSP_GetPOFlags(playerState_s *param_1,char *param_2,int p
   }
   GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
   TestFlagInternal(this,ACTIVE,0x2b);
-  iVar2 = Com_sprintf(param_2 + iVar1,(longlong)(param_3 - iVar1),"^%cLEGS_HIDDEN\n");
+  iVar2 = Com_sprintf(outBuffer + iVar1,(longlong)(bufferSize - iVar1),"^%cLEGS_HIDDEN\n");
   iVar1 = iVar1 + iVar2;
   if (GameModeFlagValues::ms_spValue != ACTIVE) {
                     /* WARNING: Subroutine does not return */
@@ -1205,7 +1210,7 @@ int __cdecl CG_DrawDebugSP_GetPOFlags(playerState_s *param_1,char *param_2,int p
   }
   GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
   TestFlagInternal(this,ACTIVE,0x2c);
-  iVar2 = Com_sprintf(param_2 + iVar1,(longlong)(param_3 - iVar1),"^%cSHADOW_HIDDEN\n");
+  iVar2 = Com_sprintf(outBuffer + iVar1,(longlong)(bufferSize - iVar1),"^%cSHADOW_HIDDEN\n");
   iVar1 = iVar1 + iVar2;
   if (GameModeFlagValues::ms_spValue != ACTIVE) {
                     /* WARNING: Subroutine does not return */
@@ -1215,7 +1220,7 @@ int __cdecl CG_DrawDebugSP_GetPOFlags(playerState_s *param_1,char *param_2,int p
   }
   GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
   TestFlagInternal(this,ACTIVE,0x2d);
-  iVar2 = Com_sprintf(param_2 + iVar1,(longlong)(param_3 - iVar1),"^%cAUTO_LEVEL_IMMEDIATE\n");
+  iVar2 = Com_sprintf(outBuffer + iVar1,(longlong)(bufferSize - iVar1),"^%cAUTO_LEVEL_IMMEDIATE\n");
   iVar1 = iVar1 + iVar2;
   if (GameModeFlagValues::ms_spValue != ACTIVE) {
                     /* WARNING: Subroutine does not return */
@@ -1225,7 +1230,8 @@ int __cdecl CG_DrawDebugSP_GetPOFlags(playerState_s *param_1,char *param_2,int p
   }
   GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
   TestFlagInternal(this,ACTIVE,0x2e);
-  iVar2 = Com_sprintf(param_2 + iVar1,(longlong)(param_3 - iVar1),"^%cCURSOR_HINT_CONTROL_LOCK\n");
+  iVar2 = Com_sprintf(outBuffer + iVar1,(longlong)(bufferSize - iVar1),
+                      "^%cCURSOR_HINT_CONTROL_LOCK\n");
   iVar1 = iVar1 + iVar2;
   if (GameModeFlagValues::ms_spValue != ACTIVE) {
                     /* WARNING: Subroutine does not return */
@@ -1235,7 +1241,8 @@ int __cdecl CG_DrawDebugSP_GetPOFlags(playerState_s *param_1,char *param_2,int p
   }
   GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
   TestFlagInternal(this,ACTIVE,0x2f);
-  iVar2 = Com_sprintf(param_2 + iVar1,(longlong)(param_3 - iVar1),"^%cSCRIPTED_MELEE_ACTIVE\n");
+  iVar2 = Com_sprintf(outBuffer + iVar1,(longlong)(bufferSize - iVar1),"^%cSCRIPTED_MELEE_ACTIVE\n")
+  ;
   iVar1 = iVar1 + iVar2;
   if (GameModeFlagValues::ms_spValue != ACTIVE) {
                     /* WARNING: Subroutine does not return */
@@ -1245,7 +1252,7 @@ int __cdecl CG_DrawDebugSP_GetPOFlags(playerState_s *param_1,char *param_2,int p
   }
   GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
   TestFlagInternal(this,ACTIVE,0x30);
-  iVar2 = Com_sprintf(param_2 + iVar1,(longlong)(param_3 - iVar1),"^%cHANDS_OCCUPIED\n");
+  iVar2 = Com_sprintf(outBuffer + iVar1,(longlong)(bufferSize - iVar1),"^%cHANDS_OCCUPIED\n");
   iVar1 = iVar1 + iVar2;
   if (GameModeFlagValues::ms_spValue != ACTIVE) {
                     /* WARNING: Subroutine does not return */
@@ -1255,7 +1262,8 @@ int __cdecl CG_DrawDebugSP_GetPOFlags(playerState_s *param_1,char *param_2,int p
   }
   GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
   TestFlagInternal(this,ACTIVE,0x31);
-  iVar2 = Com_sprintf(param_2 + iVar1,(longlong)(param_3 - iVar1),"^%cNEXT_BULLET_IS_DRY_FIRE\n");
+  iVar2 = Com_sprintf(outBuffer + iVar1,(longlong)(bufferSize - iVar1),
+                      "^%cNEXT_BULLET_IS_DRY_FIRE\n");
   iVar1 = iVar1 + iVar2;
   if (GameModeFlagValues::ms_spValue != ACTIVE) {
                     /* WARNING: Subroutine does not return */
@@ -1265,7 +1273,7 @@ int __cdecl CG_DrawDebugSP_GetPOFlags(playerState_s *param_1,char *param_2,int p
   }
   GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
   TestFlagInternal(this,ACTIVE,0x32);
-  iVar2 = Com_sprintf(param_2 + iVar1,(longlong)(param_3 - iVar1),"^%cUSE_HINTS_ON_TURRET\n");
+  iVar2 = Com_sprintf(outBuffer + iVar1,(longlong)(bufferSize - iVar1),"^%cUSE_HINTS_ON_TURRET\n");
   return iVar2 + iVar1;
 }
 
@@ -1276,92 +1284,92 @@ int __cdecl CG_DrawDebugSP_GetPOFlags(playerState_s *param_1,char *param_2,int p
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-int __cdecl CG_DrawDebugSP_GetPEFlags(entityState_t *param_1,char *param_2,int param_3)
+int __cdecl CG_DrawDebugSP_GetPEFlags(entityState_t *es,char *outBuffer,int bufferSize)
 
 {
   int iVar1;
   int iVar2;
   LerpEntityState *this;
   
-  if (param_1 == (entityState_t *)0x0) {
+  if (es == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_draw_debug_sp.cpp",0x332,
                        ASSERT_TYPE_ASSERT,"(es)","%s");
   }
-  if (param_2 == (char *)0x0) {
+  if (outBuffer == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_draw_debug_sp.cpp",0x333,
                        ASSERT_TYPE_ASSERT,"(outBuffer)","%s");
   }
-  iVar1 = Com_sprintf(param_2,(longlong)param_3,"EntityStateFlags\n");
-  this = &param_1->lerp;
+  iVar1 = Com_sprintf(outBuffer,(longlong)bufferSize,"EntityStateFlags\n");
+  this = &es->lerp;
   GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
   ::TestFlagInternal(this,ACTIVE,0);
-  iVar2 = Com_sprintf(param_2 + iVar1,(longlong)(param_3 - iVar1),"^%cNONSOLID\n");
+  iVar2 = Com_sprintf(outBuffer + iVar1,(longlong)(bufferSize - iVar1),"^%cNONSOLID\n");
   iVar1 = iVar1 + iVar2;
   GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
   ::TestFlagInternal(this,ACTIVE,2);
-  iVar2 = Com_sprintf(param_2 + iVar1,(longlong)(param_3 - iVar1),"^%cTELEPORT_BIT\n");
+  iVar2 = Com_sprintf(outBuffer + iVar1,(longlong)(bufferSize - iVar1),"^%cTELEPORT_BIT\n");
   iVar1 = iVar1 + iVar2;
   GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
   ::TestFlagInternal(this,ACTIVE,3);
-  iVar2 = Com_sprintf(param_2 + iVar1,(longlong)(param_3 - iVar1),"^%cCROUCHING\n");
+  iVar2 = Com_sprintf(outBuffer + iVar1,(longlong)(bufferSize - iVar1),"^%cCROUCHING\n");
   iVar1 = iVar1 + iVar2;
   GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
   ::TestFlagInternal(this,ACTIVE,4);
-  iVar2 = Com_sprintf(param_2 + iVar1,(longlong)(param_3 - iVar1),"^%cPRONE\n");
+  iVar2 = Com_sprintf(outBuffer + iVar1,(longlong)(bufferSize - iVar1),"^%cPRONE\n");
   iVar1 = iVar1 + iVar2;
   GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
   ::TestFlagInternal(this,ACTIVE,0xc);
-  iVar2 = Com_sprintf(param_2 + iVar1,(longlong)(param_3 - iVar1),"^%cNODRAW\n");
+  iVar2 = Com_sprintf(outBuffer + iVar1,(longlong)(bufferSize - iVar1),"^%cNODRAW\n");
   iVar1 = iVar1 + iVar2;
   GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
   ::TestFlagInternal(this,ACTIVE,10);
-  iVar2 = Com_sprintf(param_2 + iVar1,(longlong)(param_3 - iVar1),"^%cFIRING\n");
+  iVar2 = Com_sprintf(outBuffer + iVar1,(longlong)(bufferSize - iVar1),"^%cFIRING\n");
   iVar1 = iVar1 + iVar2;
   GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
   ::TestFlagInternal(this,ACTIVE,5);
-  iVar2 = Com_sprintf(param_2 + iVar1,(longlong)(param_3 - iVar1),"^%cTURRET_ACTIVE_PRONE\n");
+  iVar2 = Com_sprintf(outBuffer + iVar1,(longlong)(bufferSize - iVar1),"^%cTURRET_ACTIVE_PRONE\n");
   iVar1 = iVar1 + iVar2;
   GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
   ::TestFlagInternal(this,ACTIVE,6);
-  iVar2 = Com_sprintf(param_2 + iVar1,(longlong)(param_3 - iVar1),"^%cTURRET_ACTIVE_DUCK\n");
+  iVar2 = Com_sprintf(outBuffer + iVar1,(longlong)(bufferSize - iVar1),"^%cTURRET_ACTIVE_DUCK\n");
   iVar1 = iVar1 + iVar2;
   GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
   ::TestFlagInternal(this,ACTIVE,8);
-  iVar2 = Com_sprintf(param_2 + iVar1,(longlong)(param_3 - iVar1),"^%cAIM_ASSIST\n");
+  iVar2 = Com_sprintf(outBuffer + iVar1,(longlong)(bufferSize - iVar1),"^%cAIM_ASSIST\n");
   iVar1 = iVar1 + iVar2;
   GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
   ::TestFlagInternal(this,ACTIVE,9);
-  iVar2 = Com_sprintf(param_2 + iVar1,(longlong)(param_3 - iVar1),"^%cLASER_SIGHT\n");
+  iVar2 = Com_sprintf(outBuffer + iVar1,(longlong)(bufferSize - iVar1),"^%cLASER_SIGHT\n");
   iVar1 = iVar1 + iVar2;
   GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
   ::TestFlagInternal(this,ACTIVE,0xb);
-  iVar2 = Com_sprintf(param_2 + iVar1,(longlong)(param_3 - iVar1),"^%cVEHICLE_ACTIVE\n");
+  iVar2 = Com_sprintf(outBuffer + iVar1,(longlong)(bufferSize - iVar1),"^%cVEHICLE_ACTIVE\n");
   iVar1 = iVar1 + iVar2;
   GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
   ::TestFlagInternal(this,ACTIVE,0xe);
-  iVar2 = Com_sprintf(param_2 + iVar1,(longlong)(param_3 - iVar1),"^%cTHERMAL_DRAW\n");
+  iVar2 = Com_sprintf(outBuffer + iVar1,(longlong)(bufferSize - iVar1),"^%cTHERMAL_DRAW\n");
   iVar1 = iVar1 + iVar2;
   GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
   ::TestFlagInternal(this,GameModeFlagValues::ms_spValue,0x1b);
-  iVar2 = Com_sprintf(param_2 + iVar1,(longlong)(param_3 - iVar1),"^%cVEHICLE_TANK\n");
+  iVar2 = Com_sprintf(outBuffer + iVar1,(longlong)(bufferSize - iVar1),"^%cVEHICLE_TANK\n");
   iVar1 = iVar1 + iVar2;
   GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
   ::TestFlagInternal(this,GameModeFlagValues::ms_spValue,0x1c);
-  iVar2 = Com_sprintf(param_2 + iVar1,(longlong)(param_3 - iVar1),"^%cVEHICLE_VIEWLOCK\n");
+  iVar2 = Com_sprintf(outBuffer + iVar1,(longlong)(bufferSize - iVar1),"^%cVEHICLE_VIEWLOCK\n");
   iVar1 = iVar1 + iVar2;
   GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
   ::TestFlagInternal(this,GameModeFlagValues::ms_spValue,0x14);
-  iVar2 = Com_sprintf(param_2 + iVar1,(longlong)(param_3 - iVar1),"^%cDONT_CAST_SHADOWS\n");
+  iVar2 = Com_sprintf(outBuffer + iVar1,(longlong)(bufferSize - iVar1),"^%cDONT_CAST_SHADOWS\n");
   iVar1 = iVar1 + iVar2;
   GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
   ::TestFlagInternal(this,GameModeFlagValues::ms_spValue,0x13);
-  iVar2 = Com_sprintf(param_2 + iVar1,(longlong)(param_3 - iVar1),"^%cLASER_FORCE_SIGHT\n");
+  iVar2 = Com_sprintf(outBuffer + iVar1,(longlong)(bufferSize - iVar1),"^%cLASER_FORCE_SIGHT\n");
   iVar1 = iVar1 + iVar2;
   GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
   ::TestFlagInternal(this,GameModeFlagValues::ms_spValue,0x15);
-  iVar2 = Com_sprintf(param_2 + iVar1,(longlong)(param_3 - iVar1),"^%cUSE_HERO_LIGHTING\n");
+  iVar2 = Com_sprintf(outBuffer + iVar1,(longlong)(bufferSize - iVar1),"^%cUSE_HERO_LIGHTING\n");
   return iVar2 + iVar1;
 }
 
@@ -1396,46 +1404,46 @@ int __cdecl CG_DrawDebugSP_GetPEFlags(entityState_t *param_1,char *param_2,int p
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_DrawDebugSP_DrawPSFlags(LocalClientNum_t param_1)
+void __cdecl CG_DrawDebugSP_DrawPSFlags(LocalClientNum_t localClientNum)
 
 {
-  playerState_s *ppVar1;
-  centity_t *pcVar2;
+  playerState_s *ps;
+  centity_t *pcVar1;
+  int iVar2;
   int iVar3;
-  int iVar4;
-  cg_t *pcVar5;
-  ScreenPlacement *pSVar6;
-  GfxFont *pGVar7;
-  GfxFont *pGVar8;
-  float fVar9;
-  float fVar10;
-  float fVar11;
-  float fVar12;
+  cg_t *pcVar4;
+  ScreenPlacement *scrPlace;
+  GfxFont *font;
+  GfxFont *font_00;
+  float fVar5;
+  float x;
+  float scale;
+  float x_00;
   undefined1 auStackY_8d8 [32];
   char local_878 [2048];
   ulonglong local_78;
   
   local_78 = __security_cookie ^ (ulonglong)auStackY_8d8;
-  pcVar5 = CG_GetLocalClientGlobals(param_1);
-  if (pcVar5->predictedPlayerEntity == (centity_t *)0x0) {
+  pcVar4 = CG_GetLocalClientGlobals(localClientNum);
+  if (pcVar4->predictedPlayerEntity == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_draw_debug_sp.cpp",0x35e,
                        ASSERT_TYPE_ASSERT,"(cgameGlob->predictedPlayerEntity)","%s");
   }
-  pcVar2 = pcVar5->predictedPlayerEntity;
-  ppVar1 = &pcVar5->predictedPlayerState;
-  pSVar6 = ScrPlace_GetActivePlacement(param_1);
-  fVar11 = 0.18;
-  pGVar7 = UI_GetFontHandle(pSVar6,6,0.18);
-  fVar9 = 0.5;
-  pGVar8 = UI_GetFontHandle(pSVar6,6,0.5);
-  UI_DrawText(pSVar6,"Client View of Flags",0x800,pGVar8,-120.0,0.0,2,1,fVar9,&colorWhite,3);
-  if (ppVar1 == (playerState_s *)0x0) {
+  pcVar1 = pcVar4->predictedPlayerEntity;
+  ps = &pcVar4->predictedPlayerState;
+  scrPlace = ScrPlace_GetActivePlacement(localClientNum);
+  scale = 0.18;
+  font = UI_GetFontHandle(scrPlace,6,0.18);
+  fVar5 = 0.5;
+  font_00 = UI_GetFontHandle(scrPlace,6,0.5);
+  UI_DrawText(scrPlace,"Client View of Flags",0x800,font_00,-120.0,0.0,2,1,fVar5,&colorWhite,3);
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_draw_debug_sp.cpp",0x2c9,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  iVar3 = CG_DrawDebug_GetSharedPMFlags(ppVar1,local_878,0x800);
+  iVar2 = CG_DrawDebug_GetSharedPMFlags(ps,local_878,0x800);
   if (GameModeFlagValues::ms_spValue != ACTIVE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_gamemode_flags.h",0x7f,
@@ -1443,8 +1451,8 @@ void __cdecl CG_DrawDebugSP_DrawPSFlags(LocalClientNum_t param_1)
                        "%s\n\tThis function must be used in a SP-only context");
   }
   GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-  TestFlagInternal(&(pcVar5->predictedPlayerState).pm_flags,ACTIVE,0x3a);
-  iVar4 = Com_sprintf(local_878 + iVar3,(longlong)(0x800 - iVar3),"^%cSWIMMING\n");
+  TestFlagInternal(&(pcVar4->predictedPlayerState).pm_flags,ACTIVE,0x3a);
+  iVar3 = Com_sprintf(local_878 + iVar2,(longlong)(0x800 - iVar2),"^%cSWIMMING\n");
   if (GameModeFlagValues::ms_spValue != ACTIVE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_gamemode_flags.h",0x7f,
@@ -1452,21 +1460,21 @@ void __cdecl CG_DrawDebugSP_DrawPSFlags(LocalClientNum_t param_1)
                        "%s\n\tThis function must be used in a SP-only context");
   }
   GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-  TestFlagInternal(&(pcVar5->predictedPlayerState).pm_flags,ACTIVE,0x3b);
-  Com_sprintf(local_878 + (iVar3 + iVar4),(longlong)(0x800 - (iVar3 + iVar4)),"^%cNO_WALK\n");
-  fVar9 = 20.0;
-  fVar12 = 30.0;
-  UI_DrawText(pSVar6,local_878,0x800,pGVar7,30.0,20.0,1,1,fVar11,&colorWhite,3);
-  if (ppVar1 == (playerState_s *)0x0) {
+  TestFlagInternal(&(pcVar4->predictedPlayerState).pm_flags,ACTIVE,0x3b);
+  Com_sprintf(local_878 + (iVar2 + iVar3),(longlong)(0x800 - (iVar2 + iVar3)),"^%cNO_WALK\n");
+  fVar5 = 20.0;
+  x_00 = 30.0;
+  UI_DrawText(scrPlace,local_878,0x800,font,30.0,20.0,1,1,scale,&colorWhite,3);
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_draw_debug_sp.cpp",0x319,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  iVar3 = CG_DrawDebug_GetSharedPLFlags(ppVar1,local_878,0x800);
+  iVar2 = CG_DrawDebug_GetSharedPLFlags(ps,local_878,0x800);
   if (GameModeFlagValues::ms_spValue == ACTIVE) {
     GameModeFlagContainer<enum_PLinkFlagsCommon,enum_PLinkFlagsSP,enum_PLinkFlagsMP,32>::
-    TestFlagInternal(&(pcVar5->predictedPlayerState).linkFlags,ACTIVE,7);
-    iVar4 = Com_sprintf(local_878 + iVar3,(longlong)(0x800 - iVar3),"^%cTURRET_LINK_ANGLES\n");
+    TestFlagInternal(&(pcVar4->predictedPlayerState).linkFlags,ACTIVE,7);
+    iVar3 = Com_sprintf(local_878 + iVar2,(longlong)(0x800 - iVar2),"^%cTURRET_LINK_ANGLES\n");
     if (GameModeFlagValues::ms_spValue != ACTIVE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_gamemode_flags.h",0x7f,
@@ -1474,17 +1482,17 @@ void __cdecl CG_DrawDebugSP_DrawPSFlags(LocalClientNum_t param_1)
                          "%s\n\tThis function must be used in a SP-only context");
     }
     GameModeFlagContainer<enum_PLinkFlagsCommon,enum_PLinkFlagsSP,enum_PLinkFlagsMP,32>::
-    TestFlagInternal(&(pcVar5->predictedPlayerState).linkFlags,ACTIVE,8);
-    Com_sprintf(local_878 + (iVar3 + iVar4),(longlong)(0x800 - (iVar3 + iVar4)),
+    TestFlagInternal(&(pcVar4->predictedPlayerState).linkFlags,ACTIVE,8);
+    Com_sprintf(local_878 + (iVar2 + iVar3),(longlong)(0x800 - (iVar2 + iVar3)),
                 "^%cTRACK_VELOCITY\n");
-    fVar10 = 350.0;
-    UI_DrawText(pSVar6,local_878,0x800,pGVar7,fVar12,350.0,1,1,fVar11,&colorWhite,3);
-    CG_DrawDebugSP_GetPWFlags(ppVar1,local_878,0x800);
-    UI_DrawText(pSVar6,local_878,0x800,pGVar7,175.0,fVar9,1,1,fVar11,&colorWhite,3);
-    CG_DrawDebugSP_GetPOFlags(ppVar1,local_878,0x800);
-    UI_DrawText(pSVar6,local_878,0x800,pGVar7,fVar10,fVar9,1,1,fVar11,&colorWhite,3);
-    CG_DrawDebugSP_GetPEFlags(&pcVar2->nextState,local_878,0x800);
-    UI_DrawText(pSVar6,local_878,0x800,pGVar7,550.0,80.0,1,1,fVar11,&colorWhite,3);
+    x = 350.0;
+    UI_DrawText(scrPlace,local_878,0x800,font,x_00,350.0,1,1,scale,&colorWhite,3);
+    CG_DrawDebugSP_GetPWFlags(ps,local_878,0x800);
+    UI_DrawText(scrPlace,local_878,0x800,font,175.0,fVar5,1,1,scale,&colorWhite,3);
+    CG_DrawDebugSP_GetPOFlags(ps,local_878,0x800);
+    UI_DrawText(scrPlace,local_878,0x800,font,x,fVar5,1,1,scale,&colorWhite,3);
+    CG_DrawDebugSP_GetPEFlags(&pcVar1->nextState,local_878,0x800);
+    UI_DrawText(scrPlace,local_878,0x800,font,550.0,80.0,1,1,scale,&colorWhite,3);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -1498,13 +1506,13 @@ void __cdecl CG_DrawDebugSP_DrawPSFlags(LocalClientNum_t param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_DrawDebugSP_DrawFullScreenDebugOverlays(LocalClientNum_t param_1)
+void __cdecl CG_DrawDebugSP_DrawFullScreenDebugOverlays(LocalClientNum_t localClientNum)
 
 {
   CgDrawDebug local_res10 [3];
   
   local_res10[0] = (CgDrawDebug)&CgDrawDebugSP::_vftable_;
-  CgDrawDebug::DrawFullScreenDebugOverlays(local_res10,param_1);
+  CgDrawDebug::DrawFullScreenDebugOverlays(local_res10,localClientNum);
   return;
 }
 
@@ -1513,13 +1521,13 @@ void __cdecl CG_DrawDebugSP_DrawFullScreenDebugOverlays(LocalClientNum_t param_1
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_DrawDebugSP_DrawDebugOverlays(LocalClientNum_t param_1)
+void __cdecl CG_DrawDebugSP_DrawDebugOverlays(LocalClientNum_t localClientNum)
 
 {
   CgDrawDebug local_res10 [3];
   
   local_res10[0] = (CgDrawDebug)&CgDrawDebugSP::_vftable_;
-  CgDrawDebug::DrawDebugOverlays(local_res10,param_1);
+  CgDrawDebug::DrawDebugOverlays(local_res10,localClientNum);
   return;
 }
 
@@ -1528,13 +1536,13 @@ void __cdecl CG_DrawDebugSP_DrawDebugOverlays(LocalClientNum_t param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_DrawDebugSP_DrawFrontendOverlays(LocalClientNum_t param_1)
+void __cdecl CG_DrawDebugSP_DrawFrontendOverlays(LocalClientNum_t localClientNum)
 
 {
   CgDrawDebug local_res10 [3];
   
   local_res10[0] = (CgDrawDebug)&CgDrawDebugSP::_vftable_;
-  CgDrawDebug::PrintFrontendUpperRightDebugInfo(local_res10,param_1,0.0);
+  CgDrawDebug::PrintFrontendUpperRightDebugInfo(local_res10,localClientNum,0.0);
   return;
 }
 
@@ -1543,13 +1551,13 @@ void __cdecl CG_DrawDebugSP_DrawFrontendOverlays(LocalClientNum_t param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_DrawDebugSP_DrawNoGameModeOverlays(LocalClientNum_t param_1)
+void __cdecl CG_DrawDebugSP_DrawNoGameModeOverlays(LocalClientNum_t localClientNum)
 
 {
   CgDrawDebug local_res10 [3];
   
   local_res10[0] = (CgDrawDebug)&CgDrawDebugSP::_vftable_;
-  CgDrawDebug::PrintNoGameModeUpperRightDebugInfo(local_res10,param_1,0.0);
+  CgDrawDebug::PrintNoGameModeUpperRightDebugInfo(local_res10,localClientNum,0.0);
   return;
 }
 
@@ -1560,24 +1568,24 @@ void __cdecl CG_DrawDebugSP_DrawNoGameModeOverlays(LocalClientNum_t param_1)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_DrawDebugSP_DrawSaveInfo(LocalClientNum_t param_1)
+void __cdecl CG_DrawDebugSP_DrawSaveInfo(LocalClientNum_t localClientNum)
 
 {
   int iVar1;
-  ScreenPlacement *pSVar2;
-  GfxFont *pGVar3;
-  float fVar4;
+  ScreenPlacement *scrPlace;
+  GfxFont *font;
+  float scale;
   undefined1 auStackY_888 [32];
   char local_828 [2048];
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_888;
-  pSVar2 = ScrPlace_GetActivePlacement(param_1);
-  fVar4 = 0.25;
-  pGVar3 = UI_GetFontHandle(pSVar2,6,0.25);
+  scrPlace = ScrPlace_GetActivePlacement(localClientNum);
+  scale = 0.25;
+  font = UI_GetFontHandle(scrPlace,6,0.25);
   iVar1 = SaveMemory_WriteInfoToBuffer(local_828,0x800);
   PendingSaveList_WriteInfoToBuffer(local_828 + iVar1,0x800 - iVar1);
-  UI_DrawText(pSVar2,local_828,0x800,pGVar3,40.0,20.0,1,1,fVar4,&colorWhite,3);
+  UI_DrawText(scrPlace,local_828,0x800,font,40.0,20.0,1,1,scale,&colorWhite,3);
   return;
 }
 

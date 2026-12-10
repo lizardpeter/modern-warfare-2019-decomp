@@ -2,7 +2,7 @@
 
 // 140B6F6E0  MocapStreaming_XAnimNode_Link_Read  (mocap/mocapxanimnode.cpp:24)
 
-void __cdecl MocapStreaming_XAnimNode_Link_Read(void *param_1,MemoryFile *param_2)
+void __cdecl MocapStreaming_XAnimNode_Link_Read(void *nodeData,MemoryFile *memFile)
 
 {
   return;
@@ -11,7 +11,7 @@ void __cdecl MocapStreaming_XAnimNode_Link_Read(void *param_1,MemoryFile *param_
 
 // 140B6F6F0  MocapStreaming_XAnimNode_Link_Write  (mocap/mocapxanimnode.cpp:25)
 
-void __cdecl MocapStreaming_XAnimNode_Link_Write(void *param_1,MemoryFile *param_2)
+void __cdecl MocapStreaming_XAnimNode_Link_Write(void *nodeData,MemoryFile *memFile)
 
 {
   return;

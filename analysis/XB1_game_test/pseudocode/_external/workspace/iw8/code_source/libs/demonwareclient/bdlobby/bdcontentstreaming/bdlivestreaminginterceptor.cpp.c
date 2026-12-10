@@ -4,15 +4,15 @@
 
 bdLiveStreamingInterceptor * __thiscall
 bdLiveStreamingInterceptor::bdLiveStreamingInterceptor
-          (bdLiveStreamingInterceptor *this,bdCSHTTPWrapper *param_1,StreamData *param_2)
+          (bdLiveStreamingInterceptor *this,bdCSHTTPWrapper *http,StreamData *streamData)
 
 {
   bdUploadInterceptor::bdUploadInterceptor((bdUploadInterceptor *)this);
   bdDownloadInterceptor::bdDownloadInterceptor((bdDownloadInterceptor *)&this->_padding_);
   this->_padding_ = (longlong)&_vftable__for__bdUploadInterceptor__;
   this->_padding_ = (longlong)&_vftable__for__bdDownloadInterceptor__;
-  this->m_http = param_1;
-  this->m_streamData = param_2;
+  this->m_http = http;
+  this->m_streamData = streamData;
   this->m_numParts = 0;
   this->m_totalFileSize = 0;
   this->m_clientUploadInterceptor = (bdUploadInterceptor *)0x0;
@@ -39,7 +39,7 @@ bdLiveStreamingInterceptor::~bdLiveStreamingInterceptor(bdLiveStreamingIntercept
 
 uint __thiscall
 bdLiveStreamingInterceptor::handleUpload
-          (bdLiveStreamingInterceptor *this,void *param_1,uint param_2,uint param_3)
+          (bdLiveStreamingInterceptor *this,void *uploadBuffer,uint bufferSize,uint bytesUploaded)
 
 {
   bdUploadInterceptor *pbVar1;
@@ -50,8 +50,8 @@ bdLiveStreamingInterceptor::handleUpload
   pbVar1 = this->m_clientUploadInterceptor;
   if (pbVar1 != (bdUploadInterceptor *)0x0) {
     uVar2 = (**(code **)((longlong)*pbVar1 + 8))
-                      (pbVar1,param_1,CONCAT44(in_register_00000084,param_2),
-                       CONCAT44(in_register_0000008c,param_3));
+                      (pbVar1,uploadBuffer,CONCAT44(in_register_00000084,bufferSize),
+                       CONCAT44(in_register_0000008c,bytesUploaded));
     this->m_totalFileSize = this->m_totalFileSize + uVar2;
     if (uVar2 == 0) {
       bdLogMessage(BD_LOG_INFO,"info/","bdLiveStreamingInterceptor",
@@ -70,7 +70,7 @@ bdLiveStreamingInterceptor::handleUpload
 
 uint __thiscall
 bdLiveStreamingInterceptor::handleDownload
-          (bdLiveStreamingInterceptor *this,void *param_1,uint param_2)
+          (bdLiveStreamingInterceptor *this,void *data,uint dataSize)
 
 {
   int *piVar1;
@@ -86,7 +86,7 @@ bdLiveStreamingInterceptor::handleDownload
     iVar2 = (**(code **)(*(longlong *)this->_padding_ + 0x70))();
     if (iVar2 < 300) {
       uVar3 = (**(code **)((longlong)*this->m_clientUploadInterceptor + 0x10))
-                        (this->m_clientUploadInterceptor,param_1,param_2);
+                        (this->m_clientUploadInterceptor,data,dataSize);
       piVar1 = (int *)((longlong)&this->m_streamData + 4);
       *piVar1 = *piVar1 + uVar3;
     }

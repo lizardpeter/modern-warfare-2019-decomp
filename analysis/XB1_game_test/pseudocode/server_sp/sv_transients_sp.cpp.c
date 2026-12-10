@@ -42,10 +42,10 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl SV_TransientsSP_BeginUnloadingInternal(int param_1)
+void __cdecl SV_TransientsSP_BeginUnloadingInternal(int transientIndex)
 
 {
-  if (0x1f < (uint)param_1) {
+  if (0x1f < (uint)transientIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_transients_sp.cpp",0x60,
                        ASSERT_TYPE_ASSERT,
@@ -53,13 +53,13 @@ void __cdecl SV_TransientsSP_BeginUnloadingInternal(int param_1)
                        "transientIndex doesn\'t index MAX_TRANSIENT_SP_FASTFILES\n\t%i not in [0, %i)"
                       );
   }
-  if (level.transientLoaded[param_1] == false) {
+  if (level.transientLoaded[transientIndex] == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_transients_sp.cpp",0x62,
                        ASSERT_TYPE_ASSERT,"(level.transientLoaded[transientIndex])","%s");
   }
-  s_svTransients.clientBusyFlags[param_1] = true;
-  level.transientLoaded[param_1] = false;
+  s_svTransients.clientBusyFlags[transientIndex] = true;
+  level.transientLoaded[transientIndex] = false;
   return;
 }
 
@@ -92,17 +92,17 @@ void __cdecl SV_TransientsSP_BeginUnloadingInternal(int param_1)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl SV_TransientsSP_UnloadAllInternal(bool param_1)
+void __cdecl SV_TransientsSP_UnloadAllInternal(bool sync)
 
 {
   bool bVar1;
   int iVar2;
-  char *pcVar3;
-  uint uVar4;
-  bool *pbVar5;
+  char *cmd;
+  uint transientIndex;
+  bool *pbVar3;
   
   iVar2 = SV_MainSP_DemoPlaybackForwardFrame();
-  if ((param_1) || (iVar2 != 0)) {
+  if ((sync) || (iVar2 != 0)) {
     bVar1 = Sys_IsMainThread();
     if (!bVar1) {
                     /* WARNING: Subroutine does not return */
@@ -112,33 +112,33 @@ void __cdecl SV_TransientsSP_UnloadAllInternal(bool param_1)
     CL_TransientsSP_QueueUnloadAll();
   }
   else {
-    pcVar3 = va("transient unloadall");
-    SV_Game_BroadcastServerCommand(SV_CMD_RELIABLE,pcVar3);
+    cmd = va("transient unloadall");
+    SV_Game_BroadcastServerCommand(SV_CMD_RELIABLE,cmd);
   }
-  uVar4 = 0;
-  pbVar5 = level.transientLoaded;
+  transientIndex = 0;
+  pbVar3 = level.transientLoaded;
   do {
-    if (*pbVar5 != false) {
-      SV_TransientsSP_BeginUnloadingInternal(uVar4);
+    if (*pbVar3 != false) {
+      SV_TransientsSP_BeginUnloadingInternal(transientIndex);
     }
-    uVar4 = uVar4 + 1;
-    pbVar5 = pbVar5 + 1;
-  } while (uVar4 < 0x20);
+    transientIndex = transientIndex + 1;
+    pbVar3 = pbVar3 + 1;
+  } while (transientIndex < 0x20);
   return;
 }
 
 
 // 1426E4AD0  SV_TransientsSP_UnloadInternal  (server_sp/sv_transients_sp.cpp:193)
 
-void __cdecl SV_TransientsSP_UnloadInternal(bool param_1,int param_2)
+void __cdecl SV_TransientsSP_UnloadInternal(bool sync,int transientIndex)
 
 {
   bool bVar1;
   int iVar2;
-  char *pcVar3;
+  char *cmd;
   
   iVar2 = SV_MainSP_DemoPlaybackForwardFrame();
-  if (0x1f < (uint)param_2) {
+  if (0x1f < (uint)transientIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_transients_sp.cpp",200,
                        ASSERT_TYPE_ASSERT,
@@ -146,7 +146,7 @@ void __cdecl SV_TransientsSP_UnloadInternal(bool param_1,int param_2)
                        "transientIndex doesn\'t index MAX_TRANSIENT_SP_FASTFILES\n\t%i not in [0, %i)"
                       );
   }
-  if ((param_1) || (iVar2 != 0)) {
+  if ((sync) || (iVar2 != 0)) {
     bVar1 = Sys_IsMainThread();
     if (!bVar1) {
                     /* WARNING: Subroutine does not return */
@@ -157,17 +157,17 @@ void __cdecl SV_TransientsSP_UnloadInternal(bool param_1,int param_2)
     if (bVar1) {
       Com_Printf(0,"SV_TransientsSP_UnloadInternal: %d (CL_TransientsSP_QueueUnload)\n");
     }
-    CL_TransientsSP_QueueUnload(param_2);
+    CL_TransientsSP_QueueUnload(transientIndex);
   }
   else {
     bVar1 = DB_Transients_VerbosePrint();
     if (bVar1) {
       Com_Printf(0,"SV_TransientsSP_UnloadInternal: %d (SendServerCommand)\n");
     }
-    pcVar3 = va("transient unload %d");
-    SV_Game_BroadcastServerCommand(SV_CMD_RELIABLE,pcVar3);
+    cmd = va("transient unload %d");
+    SV_Game_BroadcastServerCommand(SV_CMD_RELIABLE,cmd);
   }
-  SV_TransientsSP_BeginUnloadingInternal(param_2);
+  SV_TransientsSP_BeginUnloadingInternal(transientIndex);
   return;
 }
 
@@ -200,15 +200,15 @@ void __cdecl SV_TransientsSP_UnloadInternal(bool param_1,int param_2)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl SV_TransientsSP_LoadInternal(bool param_1,int param_2)
+void __cdecl SV_TransientsSP_LoadInternal(bool sync,int transientIndex)
 
 {
   bool bVar1;
   int iVar2;
-  char *pcVar3;
+  char *cmd;
   
   iVar2 = SV_MainSP_DemoPlaybackForwardFrame();
-  if (0x1f < (uint)param_2) {
+  if (0x1f < (uint)transientIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_transients_sp.cpp",0xef,
                        ASSERT_TYPE_ASSERT,
@@ -216,20 +216,20 @@ void __cdecl SV_TransientsSP_LoadInternal(bool param_1,int param_2)
                        "transientIndex doesn\'t index MAX_TRANSIENT_SP_FASTFILES\n\t%i not in [0, %i)"
                       );
   }
-  if ((param_1) || (iVar2 != 0)) {
+  if ((sync) || (iVar2 != 0)) {
     bVar1 = Sys_IsMainThread();
     if (!bVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_transients_sp.cpp",
                          0xf3,ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
     }
-    CL_TransientsSP_QueueLoad(param_2);
+    CL_TransientsSP_QueueLoad(transientIndex);
   }
   else {
-    pcVar3 = va("transient load %d");
-    SV_Game_BroadcastServerCommand(SV_CMD_RELIABLE,pcVar3);
+    cmd = va("transient load %d");
+    SV_Game_BroadcastServerCommand(SV_CMD_RELIABLE,cmd);
   }
-  if (0x1f < (uint)param_2) {
+  if (0x1f < (uint)transientIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_transients_sp.cpp",0x52,
                        ASSERT_TYPE_ASSERT,
@@ -237,14 +237,14 @@ void __cdecl SV_TransientsSP_LoadInternal(bool param_1,int param_2)
                        "transientIndex doesn\'t index MAX_TRANSIENT_SP_FASTFILES\n\t%i not in [0, %i)"
                       );
   }
-  if (level.transientLoaded[param_2] != false) {
+  if (level.transientLoaded[transientIndex] != false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_transients_sp.cpp",0x54,
                        ASSERT_TYPE_ASSERT,"(!level.transientLoaded[transientIndex])","%s");
   }
-  s_svTransients.clientBusyFlags[param_2] = true;
-  s_svTransients.isDevLoad[param_2] = false;
-  level.transientLoaded[param_2] = true;
+  s_svTransients.clientBusyFlags[transientIndex] = true;
+  s_svTransients.isDevLoad[transientIndex] = false;
+  level.transientLoaded[transientIndex] = true;
   return;
 }
 
@@ -466,9 +466,9 @@ void __cdecl SV_TransientsSP_ResetState(void)
 
 {
   bool bVar1;
-  uint uVar2;
-  bool *pbVar3;
-  longlong lVar4;
+  uint transientIndex;
+  bool *pbVar2;
+  longlong lVar3;
   
   bVar1 = Sys_IsMainThread();
   if (!bVar1) {
@@ -476,25 +476,25 @@ void __cdecl SV_TransientsSP_ResetState(void)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_transients_sp.cpp",0x180
                        ,ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
   }
-  pbVar3 = level.transientLoaded;
-  lVar4 = 0x20;
+  pbVar2 = level.transientLoaded;
+  lVar3 = 0x20;
   do {
-    if (*pbVar3 != false) {
+    if (*pbVar2 != false) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_transients_sp.cpp",
                          0x186,ASSERT_TYPE_ASSERT,"(!level.transientLoaded[i])","%s");
     }
-    pbVar3 = pbVar3 + 1;
-    lVar4 = lVar4 + -1;
-  } while (lVar4 != 0);
-  uVar2 = 0;
-  pbVar3 = level.transientVisibility;
+    pbVar2 = pbVar2 + 1;
+    lVar3 = lVar3 + -1;
+  } while (lVar3 != 0);
+  transientIndex = 0;
+  pbVar2 = level.transientVisibility;
   do {
-    *pbVar3 = true;
-    CL_TransientsWorld_SetVisibility(LOCAL_CLIENT_0,uVar2,true);
-    uVar2 = uVar2 + 1;
-    pbVar3 = pbVar3 + 1;
-  } while (uVar2 < 0x20);
+    *pbVar2 = true;
+    CL_TransientsWorld_SetVisibility(LOCAL_CLIENT_0,transientIndex,true);
+    transientIndex = transientIndex + 1;
+    pbVar2 = pbVar2 + 1;
+  } while (transientIndex < 0x20);
   memset(&s_svTransients,0,0x16c);
   return;
 }
@@ -533,37 +533,37 @@ void __cdecl SV_TransientsSP_ResetLevelState(void)
 
 {
   uint uVar1;
-  uint uVar2;
-  uint uVar3;
-  longlong lVar4;
-  bool *pbVar5;
+  uint transientIndex;
+  uint transientIndex_00;
+  longlong lVar2;
+  bool *pbVar3;
   
-  uVar2 = 0;
-  uVar3 = 0;
-  lVar4 = 0;
+  transientIndex = 0;
+  transientIndex_00 = 0;
+  lVar2 = 0;
   do {
-    if (s_svTransients.clientBusyFlags[lVar4] != false) {
-      uVar1 = DB_Transients_GetSPTransientZoneFlags(uVar3);
+    if (s_svTransients.clientBusyFlags[lVar2] != false) {
+      uVar1 = DB_Transients_GetSPTransientZoneFlags(transientIndex_00);
       if ((uVar1 >> 0xe & 1) != 0) {
-        if (level.transientLoaded[lVar4] != false) {
+        if (level.transientLoaded[lVar2] != false) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_transients_sp.cpp"
                              ,0x19c,ASSERT_TYPE_ASSERT,"(!level.transientLoaded[i])","%s");
         }
-        s_svTransients.clientBusyFlags[lVar4] = false;
+        s_svTransients.clientBusyFlags[lVar2] = false;
       }
     }
-    s_svTransients.isDependency[lVar4] = false;
-    uVar3 = uVar3 + 1;
-    lVar4 = lVar4 + 1;
-  } while (uVar3 < 0x20);
-  pbVar5 = level.transientVisibility;
+    s_svTransients.isDependency[lVar2] = false;
+    transientIndex_00 = transientIndex_00 + 1;
+    lVar2 = lVar2 + 1;
+  } while (transientIndex_00 < 0x20);
+  pbVar3 = level.transientVisibility;
   do {
-    *pbVar5 = true;
-    CL_TransientsWorld_SetVisibility(LOCAL_CLIENT_0,uVar2,true);
-    uVar2 = uVar2 + 1;
-    pbVar5 = pbVar5 + 1;
-  } while (uVar2 < 0x20);
+    *pbVar3 = true;
+    CL_TransientsWorld_SetVisibility(LOCAL_CLIENT_0,transientIndex,true);
+    transientIndex = transientIndex + 1;
+    pbVar3 = pbVar3 + 1;
+  } while (transientIndex < 0x20);
   return;
 }
 
@@ -652,8 +652,8 @@ void __cdecl SV_TransientsSP_ShutdownLevel(void)
 {
   bool bVar1;
   uint uVar2;
-  uint uVar3;
-  bool *pbVar4;
+  uint transientIndex;
+  bool *pbVar3;
   
   bVar1 = Sys_IsMainThread();
   if (!bVar1) {
@@ -672,18 +672,18 @@ void __cdecl SV_TransientsSP_ShutdownLevel(void)
                          0xa8,ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
     }
     CL_TransientsSP_QueueUnloadLevel();
-    uVar3 = 0;
-    pbVar4 = level.transientLoaded;
+    transientIndex = 0;
+    pbVar3 = level.transientLoaded;
     do {
-      if (*pbVar4 != false) {
-        uVar2 = DB_Transients_GetSPTransientZoneFlags(uVar3);
+      if (*pbVar3 != false) {
+        uVar2 = DB_Transients_GetSPTransientZoneFlags(transientIndex);
         if ((uVar2 >> 0xe & 1) != 0) {
-          SV_TransientsSP_BeginUnloadingInternal(uVar3);
+          SV_TransientsSP_BeginUnloadingInternal(transientIndex);
         }
       }
-      uVar3 = uVar3 + 1;
-      pbVar4 = pbVar4 + 1;
-    } while (uVar3 < 0x20);
+      transientIndex = transientIndex + 1;
+      pbVar3 = pbVar3 + 1;
+    } while (transientIndex < 0x20);
     SV_TransientsSP_ResetLevelState();
     CL_TransientsSP_GameSystemsShutdown();
     s_svTransients.usedTransientSetCount = 0;
@@ -725,8 +725,8 @@ void __cdecl SV_TransientsSP_ShutdownAll(void)
 
 {
   bool bVar1;
-  uint uVar2;
-  bool *pbVar3;
+  uint transientIndex;
+  bool *pbVar2;
   
   bVar1 = Sys_IsMainThread();
   if (!bVar1) {
@@ -745,15 +745,15 @@ void __cdecl SV_TransientsSP_ShutdownAll(void)
                          0x8c,ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
     }
     CL_TransientsSP_QueueUnloadAll();
-    uVar2 = 0;
-    pbVar3 = level.transientLoaded;
+    transientIndex = 0;
+    pbVar2 = level.transientLoaded;
     do {
-      if (*pbVar3 != false) {
-        SV_TransientsSP_BeginUnloadingInternal(uVar2);
+      if (*pbVar2 != false) {
+        SV_TransientsSP_BeginUnloadingInternal(transientIndex);
       }
-      uVar2 = uVar2 + 1;
-      pbVar3 = pbVar3 + 1;
-    } while (uVar2 < 0x20);
+      transientIndex = transientIndex + 1;
+      pbVar2 = pbVar2 + 1;
+    } while (transientIndex < 0x20);
     SV_TransientsSP_ResetState();
     CL_TransientsSP_GameSystemsShutdown();
   }
@@ -794,8 +794,8 @@ void __cdecl SV_TransientsSP_ErrorCleanup(void)
 
 {
   bool bVar1;
-  uint uVar2;
-  bool *pbVar3;
+  uint transientIndex;
+  bool *pbVar2;
   
   if (s_svTransients.inited) {
     bVar1 = Sys_IsMainThread();
@@ -815,15 +815,15 @@ void __cdecl SV_TransientsSP_ErrorCleanup(void)
                            0x8c,ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
       }
       CL_TransientsSP_QueueUnloadAll();
-      uVar2 = 0;
-      pbVar3 = level.transientLoaded;
+      transientIndex = 0;
+      pbVar2 = level.transientLoaded;
       do {
-        if (*pbVar3 != false) {
-          SV_TransientsSP_BeginUnloadingInternal(uVar2);
+        if (*pbVar2 != false) {
+          SV_TransientsSP_BeginUnloadingInternal(transientIndex);
         }
-        uVar2 = uVar2 + 1;
-        pbVar3 = pbVar3 + 1;
-      } while (uVar2 < 0x20);
+        transientIndex = transientIndex + 1;
+        pbVar2 = pbVar2 + 1;
+      } while (transientIndex < 0x20);
       SV_TransientsSP_ResetState();
       CL_TransientsSP_GameSystemsShutdown();
     }
@@ -863,20 +863,20 @@ void __cdecl SV_TransientsSP_ErrorCleanup(void)
 void __cdecl SV_TransientsSP_Print(void)
 
 {
-  uint uVar1;
-  longlong lVar2;
+  uint transientIndex;
+  longlong lVar1;
   
   Com_Printf(0xf,"Server: Currently loaded fastfiles:\n");
-  uVar1 = 0;
-  lVar2 = 0;
+  transientIndex = 0;
+  lVar1 = 0;
   do {
-    if (level.transientLoaded[lVar2] != false) {
-      DB_Transients_GetSPTransientName(uVar1);
+    if (level.transientLoaded[lVar1] != false) {
+      DB_Transients_GetSPTransientName(transientIndex);
       Com_Printf(0xf,"[%d] %s (%s)\n");
     }
-    uVar1 = uVar1 + 1;
-    lVar2 = lVar2 + 1;
-  } while (uVar1 < 0x20);
+    transientIndex = transientIndex + 1;
+    lVar1 = lVar1 + 1;
+  } while (transientIndex < 0x20);
   return;
 }
 
@@ -915,15 +915,15 @@ void __cdecl SV_TransientsSP_UpdateStateFromClient(void)
   bool bVar1;
   TransientSPZoneState TVar2;
   ulonglong uVar3;
-  uint uVar4;
-  ulonglong uVar5;
+  uint index;
+  ulonglong uVar4;
   
   uVar3 = 0;
-  uVar5 = uVar3;
+  uVar4 = uVar3;
   do {
     bVar1 = s_svTransients.clientBusyFlags[uVar3];
-    uVar4 = (uint)uVar5;
-    TVar2 = CL_TransientsSP_GetZoneModeByIndex(uVar4);
+    index = (uint)uVar4;
+    TVar2 = CL_TransientsSP_GetZoneModeByIndex(index);
     if (bVar1 == false) {
       if ((TVar2 & ~LOADED) != EMPTY) {
                     /* WARNING: Subroutine does not return */
@@ -933,7 +933,7 @@ void __cdecl SV_TransientsSP_UpdateStateFromClient(void)
     }
     else if (TVar2 == EMPTY) {
       if (level.transientLoaded[uVar3] == false) {
-        if (0x1f < uVar4) {
+        if (0x1f < index) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_transients_sp.cpp"
                              ,0x76,ASSERT_TYPE_ASSERT,
@@ -959,7 +959,7 @@ void __cdecl SV_TransientsSP_UpdateStateFromClient(void)
       }
     }
     else if ((TVar2 == LOADED) && (level.transientLoaded[uVar3] != false)) {
-      if (0x1f < uVar4) {
+      if (0x1f < index) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_transients_sp.cpp",
                            0x6b,ASSERT_TYPE_ASSERT,
@@ -981,9 +981,9 @@ void __cdecl SV_TransientsSP_UpdateStateFromClient(void)
       }
       s_svTransients.clientBusyFlags[uVar3] = false;
     }
-    uVar5 = (ulonglong)(uVar4 + 1);
+    uVar4 = (ulonglong)(index + 1);
     uVar3 = uVar3 + 1;
-    if (0x1f < uVar4 + 1) {
+    if (0x1f < index + 1) {
       return;
     }
   } while( true );
@@ -1267,19 +1267,19 @@ bool __cdecl SV_TransientsSP_IsSafeToSave(void)
 void __cdecl SV_TransientsSP_DumpBusyTransients(void)
 
 {
-  uint uVar1;
-  bool *pbVar2;
+  uint transientIndex;
+  bool *pbVar1;
   
-  uVar1 = 0;
-  pbVar2 = s_svTransients.clientBusyFlags;
+  transientIndex = 0;
+  pbVar1 = s_svTransients.clientBusyFlags;
   do {
-    if (*pbVar2 != false) {
-      DB_Transients_GetSPTransientName(uVar1);
+    if (*pbVar1 != false) {
+      DB_Transients_GetSPTransientName(transientIndex);
       Com_Printf(0xf,"Busy transient: %s\n");
     }
-    uVar1 = uVar1 + 1;
-    pbVar2 = pbVar2 + 1;
-  } while (uVar1 < 0x20);
+    transientIndex = transientIndex + 1;
+    pbVar1 = pbVar1 + 1;
+  } while (transientIndex < 0x20);
   return;
 }
 
@@ -1288,7 +1288,7 @@ void __cdecl SV_TransientsSP_DumpBusyTransients(void)
 
 /* WARNING: Removing unreachable block (ram,0x0001426e3fc3) */
 
-void __cdecl SV_TransientsSP_SetSavegameTransientState(bitarray<32> *param_1)
+void __cdecl SV_TransientsSP_SetSavegameTransientState(bitarray<32> *state)
 
 {
   byte bVar1;
@@ -1302,7 +1302,7 @@ void __cdecl SV_TransientsSP_SetSavegameTransientState(bitarray<32> *param_1)
   do {
     bVar1 = (byte)uVar2;
     uVar2 = uVar2 + 1;
-    *pbVar4 = (param_1[uVar3 >> 5].array[0] & 0x80000000U >> (bVar1 & 0x1f)) != 0;
+    *pbVar4 = (state[uVar3 >> 5].array[0] & 0x80000000U >> (bVar1 & 0x1f)) != 0;
     uVar3 = uVar3 + 1;
     pbVar4 = pbVar4 + 1;
   } while (uVar2 < 0x20);
@@ -1361,7 +1361,7 @@ void __cdecl SV_TransientsSP_LoadTransientDependencies(void)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl SV_TransientsSP_SwitchTransientSet(char *param_1,bool param_2)
+void __cdecl SV_TransientsSP_SwitchTransientSet(char *setName,bool sync)
 
 {
   byte bVar1;
@@ -1377,7 +1377,7 @@ void __cdecl SV_TransientsSP_SwitchTransientSet(char *param_1,bool param_2)
   uint uVar11;
   ulonglong uVar12;
   
-  if (param_1 == (char *)0x0) {
+  if (setName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_transients_sp.cpp",0x3a5
                        ,ASSERT_TYPE_ASSERT,"(setName)","%s");
@@ -1427,7 +1427,7 @@ LAB_1426e4471:
               DB_Transients_GetSPTransientName(uVar9);
               Com_Printf(0xf,"TRANSIENT_SV: Queueing transient load of \'%s\'.\n");
             }
-            SV_TransientsSP_LoadInternal(param_2,uVar9);
+            SV_TransientsSP_LoadInternal(sync,uVar9);
           }
         }
         else if (uVar5 == 0) {
@@ -1436,7 +1436,7 @@ LAB_1426e4471:
             DB_Transients_GetSPTransientName(uVar9);
             Com_Printf(0xf,"TRANSIENT_SV: Queueing transient unload of \'%s\'.\n");
           }
-          SV_TransientsSP_UnloadInternal(param_2,uVar9);
+          SV_TransientsSP_UnloadInternal(sync,uVar9);
         }
         uVar10 = (ulonglong)(uVar9 + 1);
         uVar12 = uVar12 + 1;
@@ -1455,15 +1455,15 @@ LAB_1426e4395:
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
   }
-  if (param_1 == (char *)0x0) {
+  if (setName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd5,
                        ASSERT_TYPE_SANITY,"( s1 )","%s");
   }
-  pbVar6 = (byte *)param_1;
+  pbVar6 = (byte *)setName;
   lVar8 = 0x7fffffff;
   do {
-    bVar1 = pbVar6[(longlong)pTVar4->names[uVar10] - (longlong)param_1];
+    bVar1 = pbVar6[(longlong)pTVar4->names[uVar10] - (longlong)setName];
     uVar9 = (uint)bVar1;
     bVar2 = *pbVar6;
     pbVar6 = pbVar6 + 1;
@@ -1522,19 +1522,19 @@ LAB_1426e4395:
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl Scr_TransientsSP_SwitchTransientSet(scrContext_t *param_1)
+void __cdecl Scr_TransientsSP_SwitchTransientSet(scrContext_t *scrContext)
 
 {
   bool bVar1;
   uint uVar2;
-  char *pcVar3;
+  char *setName;
   
-  uVar2 = Scr_GetNumParam(param_1);
+  uVar2 = Scr_GetNumParam(scrContext);
   if (uVar2 != 1) {
-    Scr_Error(COM_ERR_1581,param_1,"Incorrect switchtransientset() call.");
+    Scr_Error(COM_ERR_1581,scrContext,"Incorrect switchtransientset() call.");
   }
-  pcVar3 = Scr_GetString(param_1,0);
-  if (pcVar3 == (char *)0x0) {
+  setName = Scr_GetString(scrContext,0);
+  if (setName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_transients_sp.cpp",0x409
                        ,ASSERT_TYPE_ASSERT,"(setName)","%s");
@@ -1543,29 +1543,29 @@ void __cdecl Scr_TransientsSP_SwitchTransientSet(scrContext_t *param_1)
   if ((bVar1) && (level.initializing != 0)) {
     bVar1 = SV_IsDemoPlaying();
     if (!bVar1) {
-      Scr_Error(COM_ERR_1582,param_1,
+      Scr_Error(COM_ERR_1582,scrContext,
                 "Cannot use switchtransientset() in the first frame of a level script. Use add_start() to setup start transient(s) instead."
                );
     }
   }
-  SV_TransientsSP_SwitchTransientSet(pcVar3,false);
+  SV_TransientsSP_SwitchTransientSet(setName,false);
   return;
 }
 
 
 // 1426E50D0  SV_TransientsSP_WaitForTransientInternal  (server_sp/sv_transients_sp.cpp:1052)
 
-void __cdecl SV_TransientsSP_WaitForTransientInternal(int param_1,char *param_2)
+void __cdecl SV_TransientsSP_WaitForTransientInternal(int transientIndex,char *filename)
 
 {
   bool bVar1;
   int iVar2;
-  char *pcVar3;
+  char *cmd;
   
   iVar2 = SV_MainSP_DemoPlaybackForwardFrame();
   bVar1 = DB_Transients_VerbosePrint();
   if (bVar1) {
-    if (param_1 == -1) {
+    if (transientIndex == -1) {
       Com_Printf(0xf,
                  "TRANSIENT_SV: Script requested pausing the game until all transients are loaded.\n"
                 );
@@ -1583,11 +1583,11 @@ void __cdecl SV_TransientsSP_WaitForTransientInternal(int param_1,char *param_2)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_transients_sp.cpp",
                          0x431,ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
     }
-    CL_TransientsSP_PauseGameWaitFor(param_1);
+    CL_TransientsSP_PauseGameWaitFor(transientIndex);
     return;
   }
-  pcVar3 = va("transient pausegame %d");
-  SV_Game_BroadcastServerCommand(SV_CMD_RELIABLE,pcVar3);
+  cmd = va("transient pausegame %d");
+  SV_Game_BroadcastServerCommand(SV_CMD_RELIABLE,cmd);
   return;
 }
 
@@ -1626,7 +1626,7 @@ void __cdecl SV_TransientsSP_WaitForTransientInternal(int param_1,char *param_2)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl Scr_TransientsSP_WaitForAllTransients(scrContext_t *param_1)
+void __cdecl Scr_TransientsSP_WaitForAllTransients(scrContext_t *scrContext)
 
 {
   dvar_t *pdVar1;
@@ -1641,15 +1641,15 @@ void __cdecl Scr_TransientsSP_WaitForAllTransients(scrContext_t *param_1)
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_transient_auto_pause);
   if ((pdVar1->current).enabled != false) {
-    uVar3 = Scr_GetNumParam(param_1);
+    uVar3 = Scr_GetNumParam(scrContext);
     if (uVar3 != 0) {
-      Scr_Error(COM_ERR_1583,param_1,"Incorrect WaitForAllTransients() call.");
+      Scr_Error(COM_ERR_1583,scrContext,"Incorrect WaitForAllTransients() call.");
     }
     bVar2 = Sys_IsMainThread();
     if ((bVar2) && (level.initializing != 0)) {
       bVar2 = SV_IsDemoPlaying();
       if (!bVar2) {
-        Scr_Error(COM_ERR_1584,param_1,
+        Scr_Error(COM_ERR_1584,scrContext,
                   "Cannot use WaitForAllTransients() in the first frame of a level script.");
       }
     }
@@ -1693,14 +1693,14 @@ void __cdecl Scr_TransientsSP_WaitForAllTransients(scrContext_t *param_1)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl Scr_TransientsSP_WaitForTransient(scrContext_t *param_1)
+void __cdecl Scr_TransientsSP_WaitForTransient(scrContext_t *scrContext)
 
 {
   dvar_t *pdVar1;
   bool bVar2;
   uint uVar3;
   char *pcVar4;
-  char *pcVar5;
+  char *error;
   
   pdVar1 = DVARBOOL_transient_auto_pause;
   if (DVARBOOL_transient_auto_pause == (dvar_t *)0x0) {
@@ -1710,11 +1710,11 @@ void __cdecl Scr_TransientsSP_WaitForTransient(scrContext_t *param_1)
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_transient_auto_pause);
   if ((pdVar1->current).enabled != false) {
-    uVar3 = Scr_GetNumParam(param_1);
+    uVar3 = Scr_GetNumParam(scrContext);
     if (uVar3 != 1) {
-      Scr_Error(COM_ERR_1585,param_1,"Incorrect WaitForTransient() call.");
+      Scr_Error(COM_ERR_1585,scrContext,"Incorrect WaitForTransient() call.");
     }
-    pcVar4 = Scr_GetString(param_1,0);
+    pcVar4 = Scr_GetString(scrContext,0);
     if (pcVar4 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_transients_sp.cpp",
@@ -1723,21 +1723,21 @@ void __cdecl Scr_TransientsSP_WaitForTransient(scrContext_t *param_1)
     bVar2 = DB_Zones_IsTransientZoneName(pcVar4);
     if (!bVar2) {
       Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x1444d95b0);
-      pcVar5 = va("WaitForTransient: Bad transient name \'%s\'");
-      Scr_Error(COM_ERR_1586,param_1,pcVar5);
+      error = va("WaitForTransient: Bad transient name \'%s\'");
+      Scr_Error(COM_ERR_1586,scrContext,error);
     }
     bVar2 = Sys_IsMainThread();
     if ((bVar2) && (level.initializing != 0)) {
       bVar2 = SV_IsDemoPlaying();
       if (!bVar2) {
-        Scr_Error(COM_ERR_1587,param_1,
+        Scr_Error(COM_ERR_1587,scrContext,
                   "Cannot use WaitForTransient() in the first frame of a level script.");
       }
     }
     uVar3 = DB_Transients_GetSPTransientIndex(pcVar4);
     if (0x1f < uVar3) {
       pcVar4 = va("WaitForTransient: Unknown transient \'%s\'");
-      Scr_Error(COM_ERR_1588,param_1,pcVar4);
+      Scr_Error(COM_ERR_1588,scrContext,pcVar4);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_transients_sp.cpp",
                          0x496,ASSERT_TYPE_ASSERT,
@@ -1784,37 +1784,37 @@ void __cdecl Scr_TransientsSP_WaitForTransient(scrContext_t *param_1)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl Scr_TransientsSP_LoadTransient(scrContext_t *param_1)
+void __cdecl Scr_TransientsSP_LoadTransient(scrContext_t *scrContext)
 
 {
   bool bVar1;
   uint uVar2;
   char *pcVar3;
-  char *pcVar4;
-  int iVar5;
+  char *error;
+  int value;
   
-  uVar2 = Scr_GetNumParam(param_1);
+  uVar2 = Scr_GetNumParam(scrContext);
   if (uVar2 != 1) {
-    Scr_Error(COM_ERR_1589,param_1,"Incorrect loadtransient() call.");
+    Scr_Error(COM_ERR_1589,scrContext,"Incorrect loadtransient() call.");
   }
-  pcVar3 = Scr_GetString(param_1,0);
+  pcVar3 = Scr_GetString(scrContext,0);
   if (pcVar3 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_transients_sp.cpp",0x4b2
                        ,ASSERT_TYPE_ASSERT,"(filename)","%s");
   }
   bVar1 = DB_Zones_IsTransientZoneName(pcVar3);
-  iVar5 = 1;
+  value = 1;
   if (!bVar1) {
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x1444d95b0);
-    pcVar4 = va("Bad transient name \'%s\'");
-    Scr_Error(COM_ERR_1590,param_1,pcVar4);
+    error = va("Bad transient name \'%s\'");
+    Scr_Error(COM_ERR_1590,scrContext,error);
   }
   bVar1 = Sys_IsMainThread();
   if ((bVar1) && (level.initializing != 0)) {
     bVar1 = SV_IsDemoPlaying();
     if (!bVar1) {
-      Scr_Error(COM_ERR_1591,param_1,
+      Scr_Error(COM_ERR_1591,scrContext,
                 "Cannot use loadtransient() in the first frame of a level script. Use add_start() to setup start transient(s) instead."
                );
     }
@@ -1822,7 +1822,7 @@ void __cdecl Scr_TransientsSP_LoadTransient(scrContext_t *param_1)
   uVar2 = DB_Transients_GetSPTransientIndex(pcVar3);
   if (0x1f < uVar2) {
     pcVar3 = va("Unknown transient \'%s\'");
-    Scr_Error(COM_ERR_1592,param_1,pcVar3);
+    Scr_Error(COM_ERR_1592,scrContext,pcVar3);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_transients_sp.cpp",0x4c8
                        ,ASSERT_TYPE_ASSERT,
@@ -1837,7 +1837,7 @@ void __cdecl Scr_TransientsSP_LoadTransient(scrContext_t *param_1)
   else if (s_svTransients.isDevLoad[(int)uVar2] == false) {
     SV_TransientsSP_Print();
     Com_PrintError(0x18,"Fastfile \'%s\' is already loaded, or loading.\n");
-    iVar5 = 0;
+    value = 0;
   }
   else {
     bVar1 = DB_Transients_VerbosePrint();
@@ -1846,7 +1846,7 @@ void __cdecl Scr_TransientsSP_LoadTransient(scrContext_t *param_1)
     }
     s_svTransients.isDevLoad[(int)uVar2] = false;
   }
-  Scr_AddBool(param_1,iVar5);
+  Scr_AddBool(scrContext,value);
   return;
 }
 
@@ -1883,36 +1883,36 @@ void __cdecl Scr_TransientsSP_LoadTransient(scrContext_t *param_1)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl Scr_TransientsSP_UnloadTransient(scrContext_t *param_1)
+void __cdecl Scr_TransientsSP_UnloadTransient(scrContext_t *scrContext)
 
 {
   bool bVar1;
   uint uVar2;
   char *pcVar3;
-  char *pcVar4;
-  int iVar5;
+  char *error;
+  int value;
   
-  uVar2 = Scr_GetNumParam(param_1);
+  uVar2 = Scr_GetNumParam(scrContext);
   if (uVar2 != 1) {
-    Scr_Error(COM_ERR_1593,param_1,"Incorrect unloadtransient() call.");
+    Scr_Error(COM_ERR_1593,scrContext,"Incorrect unloadtransient() call.");
   }
-  pcVar3 = Scr_GetString(param_1,0);
+  pcVar3 = Scr_GetString(scrContext,0);
   if (pcVar3 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_transients_sp.cpp",0x4fd
                        ,ASSERT_TYPE_ASSERT,"(filename)","%s");
   }
   bVar1 = DB_Zones_IsTransientZoneName(pcVar3);
-  iVar5 = 1;
+  value = 1;
   if (!bVar1) {
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x1444d95b0);
-    pcVar4 = va("Bad transient name \'%s\'");
-    Scr_Error(COM_ERR_1594,param_1,pcVar4);
+    error = va("Bad transient name \'%s\'");
+    Scr_Error(COM_ERR_1594,scrContext,error);
   }
   uVar2 = DB_Transients_GetSPTransientIndex(pcVar3);
   if (0x1f < uVar2) {
     pcVar3 = va("Unknown transient \'%s\'");
-    Scr_Error(COM_ERR_1595,param_1,pcVar3);
+    Scr_Error(COM_ERR_1595,scrContext,pcVar3);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_transients_sp.cpp",0x509
                        ,ASSERT_TYPE_ASSERT,
@@ -1924,7 +1924,7 @@ void __cdecl Scr_TransientsSP_UnloadTransient(scrContext_t *param_1)
     if (level.transientLoaded[(int)uVar2] == false) {
       SV_TransientsSP_Print();
       Com_PrintError(0x18,"Fastfile \'%s\' is already unloaded, or unloading.\n");
-      iVar5 = 0;
+      value = 0;
     }
     else if (s_svTransients.isDependency[(int)uVar2] == false) {
       Com_Printf(0xf,"TRANSIENT_SV: Queuing transient unload of \'%s\'.\n");
@@ -1934,16 +1934,16 @@ void __cdecl Scr_TransientsSP_UnloadTransient(scrContext_t *param_1)
       SV_TransientsSP_Print();
       Com_PrintError(0x18,"Fastfile \'%s\' cannot be unloaded because level assets depend on it.\n")
       ;
-      iVar5 = 0;
+      value = 0;
     }
   }
   else {
     Com_PrintError(0x18,
                    "Fastfile \'%s\' cannot be unloaded because it was loaded by the developer console.\n"
                   );
-    iVar5 = 0;
+    value = 0;
   }
-  Scr_AddBool(param_1,iVar5);
+  Scr_AddBool(scrContext,value);
   return;
 }
 
@@ -1980,7 +1980,7 @@ void __cdecl Scr_TransientsSP_UnloadTransient(scrContext_t *param_1)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl Scr_TransientsSP_UnloadAllTransients(scrContext_t *param_1)
+void __cdecl Scr_TransientsSP_UnloadAllTransients(scrContext_t *scrContext)
 
 {
   bool bVar1;
@@ -1989,16 +1989,16 @@ void __cdecl Scr_TransientsSP_UnloadAllTransients(scrContext_t *param_1)
   ulonglong uVar4;
   ulonglong uVar5;
   ulonglong uVar6;
-  int iVar7;
+  int value;
   
-  uVar3 = Scr_GetNumParam(param_1);
+  uVar3 = Scr_GetNumParam(scrContext);
   if (uVar3 != 0) {
-    Scr_Error(COM_ERR_1596,param_1,"Incorrect unloadalltransients() call.");
+    Scr_Error(COM_ERR_1596,scrContext,"Incorrect unloadalltransients() call.");
   }
   bVar1 = false;
   bVar2 = false;
   uVar6 = 0;
-  iVar7 = 0;
+  value = 0;
   uVar4 = uVar6;
   uVar5 = uVar6;
   do {
@@ -2275,17 +2275,17 @@ void __cdecl Scr_TransientsSP_UnloadAllTransients(scrContext_t *param_1)
         uVar6 = uVar6 + 1;
         uVar4 = (ulonglong)uVar3;
       } while (uVar3 < 0x20);
-      iVar7 = 1;
+      value = 1;
     }
     else {
       SV_TransientsSP_UnloadAllInternal(false);
-      iVar7 = 1;
+      value = 1;
     }
   }
   else {
     Com_Printf(0xf,"TRANSIENT_SV: All transients are already unloaded\n");
   }
-  Scr_AddBool(param_1,iVar7);
+  Scr_AddBool(scrContext,value);
   return;
 }
 
@@ -2300,25 +2300,25 @@ void __cdecl Scr_TransientsSP_UnloadAllTransients(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_TransientsSP_SyncTransients(scrContext_t *param_1)
+void __cdecl Scr_TransientsSP_SyncTransients(scrContext_t *scrContext)
 
 {
   bool bVar1;
   uint uVar2;
   int iVar3;
   bool *pbVar4;
-  char *pcVar5;
-  int iVar6;
+  char *cmd;
+  int value;
   
   bVar1 = DB_Transients_VerbosePrint();
   if (bVar1) {
     Com_Printf(0xf,"TRANSIENT_SV: Queuing transient sync.\n");
   }
-  uVar2 = Scr_GetNumParam(param_1);
+  uVar2 = Scr_GetNumParam(scrContext);
   if (1 < uVar2) {
-    Scr_Error(COM_ERR_1597,param_1,"Incorrect synctransients() call.");
+    Scr_Error(COM_ERR_1597,scrContext,"Incorrect synctransients() call.");
   }
-  iVar6 = 0;
+  value = 0;
   pbVar4 = s_svTransients.clientBusyFlags;
   uVar2 = 0;
   do {
@@ -2329,12 +2329,12 @@ void __cdecl Scr_TransientsSP_SyncTransients(scrContext_t *param_1)
       }
       iVar3 = SV_MainSP_DemoPlaybackForwardFrame();
       if (iVar3 == 0) {
-        pcVar5 = va("transient sync");
-        SV_Game_BroadcastServerCommand(SV_CMD_RELIABLE,pcVar5);
+        cmd = va("transient sync");
+        SV_Game_BroadcastServerCommand(SV_CMD_RELIABLE,cmd);
       }
       else {
         CL_TransientsSP_QueueSoftSync();
-        iVar6 = 0;
+        value = 0;
       }
       goto LAB_1426e6b39;
     }
@@ -2342,9 +2342,9 @@ void __cdecl Scr_TransientsSP_SyncTransients(scrContext_t *param_1)
     pbVar4 = pbVar4 + 1;
   } while (uVar2 < 0x20);
   s_svTransients.syncStallWarningShown = false;
-  iVar6 = 1;
+  value = 1;
 LAB_1426e6b39:
-  Scr_AddBool(param_1,iVar6);
+  Scr_AddBool(scrContext,value);
   return;
 }
 
@@ -2381,29 +2381,29 @@ LAB_1426e6b39:
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl Scr_TransientsSP_IsTransientQueued(scrContext_t *param_1)
+void __cdecl Scr_TransientsSP_IsTransientQueued(scrContext_t *scrContext)
 
 {
   uint uVar1;
-  char *pcVar2;
-  uint uVar3;
+  char *name;
+  uint value;
   
-  uVar1 = Scr_GetNumParam(param_1);
+  uVar1 = Scr_GetNumParam(scrContext);
   if (uVar1 != 1) {
-    Scr_Error(COM_ERR_1598,param_1,"Incorrect istransientqueued() call.");
+    Scr_Error(COM_ERR_1598,scrContext,"Incorrect istransientqueued() call.");
   }
-  pcVar2 = Scr_GetString(param_1,0);
-  if (pcVar2 == (char *)0x0) {
+  name = Scr_GetString(scrContext,0);
+  if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_transients_sp.cpp",0x5c1
                        ,ASSERT_TYPE_ASSERT,"(filename)","%s");
   }
-  uVar1 = DB_Transients_GetSPTransientIndex(pcVar2);
-  uVar3 = 0;
+  uVar1 = DB_Transients_GetSPTransientIndex(name);
+  value = 0;
   if (uVar1 < 0x20) {
-    uVar3 = (uint)(level.transientLoaded[(int)uVar1] != false);
+    value = (uint)(level.transientLoaded[(int)uVar1] != false);
   }
-  Scr_AddBool(param_1,uVar3);
+  Scr_AddBool(scrContext,value);
   return;
 }
 
@@ -2440,18 +2440,18 @@ void __cdecl Scr_TransientsSP_IsTransientQueued(scrContext_t *param_1)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl Scr_TransientsSP_IsTransientLoaded(scrContext_t *param_1)
+void __cdecl Scr_TransientsSP_IsTransientLoaded(scrContext_t *scrContext)
 
 {
   uint uVar1;
   char *pcVar2;
-  uint uVar3;
+  uint value;
   
-  uVar1 = Scr_GetNumParam(param_1);
+  uVar1 = Scr_GetNumParam(scrContext);
   if (uVar1 != 1) {
-    Scr_Error(COM_ERR_1599,param_1,"Incorrect istransientqueued() call.");
+    Scr_Error(COM_ERR_1599,scrContext,"Incorrect istransientqueued() call.");
   }
-  pcVar2 = Scr_GetString(param_1,0);
+  pcVar2 = Scr_GetString(scrContext,0);
   if (pcVar2 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_transients_sp.cpp",0x5e1
@@ -2459,16 +2459,16 @@ void __cdecl Scr_TransientsSP_IsTransientLoaded(scrContext_t *param_1)
   }
   uVar1 = DB_Transients_GetSPTransientIndex(pcVar2);
   if ((uVar1 < 0x20) && (level.transientLoaded[(int)uVar1] != false)) {
-    uVar3 = (uint)(s_svTransients.clientBusyFlags[(int)uVar1] == false);
+    value = (uint)(s_svTransients.clientBusyFlags[(int)uVar1] == false);
   }
   else {
-    uVar3 = 0;
+    value = 0;
     if (0x1f < uVar1) {
       pcVar2 = va("Transient zone \'%s\' does not exist\n");
-      Scr_Error(COM_ERR_1600,param_1,pcVar2);
+      Scr_Error(COM_ERR_1600,scrContext,pcVar2);
     }
   }
-  Scr_AddBool(param_1,uVar3);
+  Scr_AddBool(scrContext,value);
   return;
 }
 
@@ -2482,7 +2482,7 @@ void __cdecl Scr_TransientsSP_IsTransientLoaded(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_TransientsSP_IsLoadingAnyTransients(scrContext_t *param_1)
+void __cdecl Scr_TransientsSP_IsLoadingAnyTransients(scrContext_t *scrContext)
 
 {
   bool *pbVar1;
@@ -2492,13 +2492,13 @@ void __cdecl Scr_TransientsSP_IsLoadingAnyTransients(scrContext_t *param_1)
   uVar2 = 0;
   do {
     if (*pbVar1 != false) {
-      Scr_AddBool(param_1,1);
+      Scr_AddBool(scrContext,1);
       return;
     }
     uVar2 = uVar2 + 1;
     pbVar1 = pbVar1 + 1;
   } while (uVar2 < 0x20);
-  Scr_AddBool(param_1,0);
+  Scr_AddBool(scrContext,0);
   return;
 }
 
@@ -2536,26 +2536,26 @@ void __cdecl Scr_TransientsSP_IsLoadingAnyTransients(scrContext_t *param_1)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl Scr_TransientsSP_LoadStartPointTransientSet(scrContext_t *param_1)
+void __cdecl Scr_TransientsSP_LoadStartPointTransientSet(scrContext_t *scrContext)
 
 {
   bool bVar1;
   uint uVar2;
-  char *pcVar3;
-  bool *pbVar4;
+  char *setName;
+  bool *pbVar3;
   
   bVar1 = Sys_IsMainThread();
   if ((!bVar1) || (level.initializing == 0)) {
-    Scr_Error(COM_ERR_1601,param_1,
+    Scr_Error(COM_ERR_1601,scrContext,
               "LoadStartPointTransientSet should only be called on a MapRestart. Talk to a coder before adding anything to call this."
              );
   }
-  uVar2 = Scr_GetNumParam(param_1);
+  uVar2 = Scr_GetNumParam(scrContext);
   if (uVar2 != 1) {
-    Scr_Error(COM_ERR_1602,param_1,"Incorrect LoadStartPointTransientSet() call.");
+    Scr_Error(COM_ERR_1602,scrContext,"Incorrect LoadStartPointTransientSet() call.");
   }
-  pcVar3 = Scr_GetString(param_1,0);
-  if (pcVar3 == (char *)0x0) {
+  setName = Scr_GetString(scrContext,0);
+  if (setName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_transients_sp.cpp",0x623
                        ,ASSERT_TYPE_ASSERT,"(setName)","%s");
@@ -2569,15 +2569,15 @@ void __cdecl Scr_TransientsSP_LoadStartPointTransientSet(scrContext_t *param_1)
   }
   CL_TransientsSP_QueueUnloadAll();
   uVar2 = 0;
-  pbVar4 = level.transientLoaded;
+  pbVar3 = level.transientLoaded;
   do {
-    if (*pbVar4 != false) {
+    if (*pbVar3 != false) {
       SV_TransientsSP_BeginUnloadingInternal(uVar2);
     }
     uVar2 = uVar2 + 1;
-    pbVar4 = pbVar4 + 1;
+    pbVar3 = pbVar3 + 1;
   } while (uVar2 < 0x20);
-  SV_TransientsSP_SwitchTransientSet(pcVar3,true);
+  SV_TransientsSP_SwitchTransientSet(setName,true);
   bVar1 = Sys_IsMainThread();
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
@@ -2593,7 +2593,7 @@ void __cdecl Scr_TransientsSP_LoadStartPointTransientSet(scrContext_t *param_1)
     SV_PreloadSP_DumpDBPreloadZoneNames();
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x1444d9920);
   }
-  Scr_AddBool(param_1,1);
+  Scr_AddBool(scrContext,1);
   return;
 }
 
@@ -2631,7 +2631,7 @@ void __cdecl Scr_TransientsSP_LoadStartPointTransientSet(scrContext_t *param_1)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl Scr_TransientsSP_LoadStartPointTransients(scrContext_t *param_1)
+void __cdecl Scr_TransientsSP_LoadStartPointTransients(scrContext_t *scrContext)
 
 {
   bool bVar1;
@@ -2640,23 +2640,23 @@ void __cdecl Scr_TransientsSP_LoadStartPointTransients(scrContext_t *param_1)
   uint uVar4;
   VariableUnion *pVVar5;
   char *pcVar6;
-  char *pcVar7;
-  uint uVar8;
-  uint uVar9;
-  bool *pbVar10;
+  char *error;
+  uint uVar7;
+  uint unsignedValue;
+  bool *pbVar8;
   
   bVar1 = Sys_IsMainThread();
   if ((!bVar1) || (level.initializing == 0)) {
-    Scr_Error(COM_ERR_1603,param_1,
+    Scr_Error(COM_ERR_1603,scrContext,
               "LoadStartPointTransients should only be called on a MapRestart. Talk to a coder before adding anything to call this."
              );
   }
-  uVar3 = Scr_GetNumParam(param_1);
+  uVar3 = Scr_GetNumParam(scrContext);
   if (uVar3 != 1) {
-    Scr_Error(COM_ERR_1604,param_1,"Incorrect LoadStartPointTransients() call.");
+    Scr_Error(COM_ERR_1604,scrContext,"Incorrect LoadStartPointTransients() call.");
   }
-  uVar3 = BGScr_Main_GetArrayObject(param_1,0);
-  uVar4 = GetArraySize(param_1,uVar3);
+  uVar3 = BGScr_Main_GetArrayObject(scrContext,0);
+  uVar4 = GetArraySize(scrContext,uVar3);
   SV_MainSP_DemoPlaybackForwardFrame();
   bVar1 = Sys_IsMainThread();
   if (!bVar1) {
@@ -2665,24 +2665,25 @@ void __cdecl Scr_TransientsSP_LoadStartPointTransients(scrContext_t *param_1)
                        ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
   }
   CL_TransientsSP_QueueUnloadAll();
-  uVar9 = 0;
-  uVar8 = 0;
-  pbVar10 = level.transientLoaded;
+  unsignedValue = 0;
+  uVar7 = 0;
+  pbVar8 = level.transientLoaded;
   do {
-    if (*pbVar10 != false) {
-      SV_TransientsSP_BeginUnloadingInternal(uVar8);
+    if (*pbVar8 != false) {
+      SV_TransientsSP_BeginUnloadingInternal(uVar7);
     }
-    uVar8 = uVar8 + 1;
-    pbVar10 = pbVar10 + 1;
-  } while (uVar8 < 0x20);
+    uVar7 = uVar7 + 1;
+    pbVar8 = pbVar8 + 1;
+  } while (uVar7 < 0x20);
   if (uVar4 != 0) {
     do {
-      uVar8 = GetArrayVariable(param_1,uVar3,uVar9);
-      VVar2 = GetValueType(param_1,uVar8);
+      uVar7 = GetArrayVariable(scrContext,uVar3,unsignedValue);
+      VVar2 = GetValueType(scrContext,uVar7);
       if (VVar2 != VAR_STRING) {
-        Scr_ParamError(COM_ERR_1605,param_1,uVar9,"All array elements need to be strings.");
+        Scr_ParamError(COM_ERR_1605,scrContext,unsignedValue,
+                       "All array elements need to be strings.");
       }
-      pVVar5 = GetVariableValueAddress(param_1,uVar8);
+      pVVar5 = GetVariableValueAddress(scrContext,uVar7);
       pcVar6 = SL_ConvertToString(pVVar5->uintValue);
       if (pcVar6 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -2692,13 +2693,13 @@ void __cdecl Scr_TransientsSP_LoadStartPointTransients(scrContext_t *param_1)
       bVar1 = DB_Zones_IsTransientZoneName(pcVar6);
       if (!bVar1) {
         Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x1444d95b0);
-        pcVar7 = va("Bad transient name \'%s\'");
-        Scr_Error(COM_ERR_1606,param_1,pcVar7);
+        error = va("Bad transient name \'%s\'");
+        Scr_Error(COM_ERR_1606,scrContext,error);
       }
-      uVar8 = DB_Transients_GetSPTransientIndex(pcVar6);
-      if (0x1f < uVar8) {
+      uVar7 = DB_Transients_GetSPTransientIndex(pcVar6);
+      if (0x1f < uVar7) {
         pcVar6 = va("Unknown transient \'%s\'");
-        Scr_Error(COM_ERR_1607,param_1,pcVar6);
+        Scr_Error(COM_ERR_1607,scrContext,pcVar6);
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_transients_sp.cpp",
                            0x66d,ASSERT_TYPE_ASSERT,
@@ -2707,17 +2708,17 @@ void __cdecl Scr_TransientsSP_LoadStartPointTransients(scrContext_t *param_1)
                            "transientSlot doesn\'t index ARRAY_COUNT( level.transientLoaded )\n\t%i not in [0, %i)"
                           );
       }
-      if (level.transientLoaded[(int)uVar8] != false) {
+      if (level.transientLoaded[(int)uVar7] != false) {
         pcVar6 = va("Transient \'%s\' listed twice in LoadStartPointTransients() call");
-        Scr_Error(COM_ERR_1608,param_1,pcVar6);
+        Scr_Error(COM_ERR_1608,scrContext,pcVar6);
       }
       bVar1 = DB_Transients_VerbosePrint();
       if (bVar1) {
         Com_Printf(0xf,"TRANSIENT_SV: Hard-load of transient \'%s\'.\n");
       }
-      SV_TransientsSP_LoadInternal(true,uVar8);
-      uVar9 = uVar9 + 1;
-    } while (uVar9 < uVar4);
+      SV_TransientsSP_LoadInternal(true,uVar7);
+      unsignedValue = unsignedValue + 1;
+    } while (unsignedValue < uVar4);
   }
   bVar1 = Sys_IsMainThread();
   if (bVar1) {
@@ -2730,7 +2731,7 @@ void __cdecl Scr_TransientsSP_LoadStartPointTransients(scrContext_t *param_1)
       SV_PreloadSP_DumpDBPreloadZoneNames();
       Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x1444d9920);
     }
-    Scr_AddBool(param_1,1);
+    Scr_AddBool(scrContext,1);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -2772,7 +2773,7 @@ void __cdecl Scr_TransientsSP_LoadStartPointTransients(scrContext_t *param_1)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl Scr_TransientsSP_ClearStartPointTransients(scrContext_t *param_1)
+void __cdecl Scr_TransientsSP_ClearStartPointTransients(scrContext_t *scrContext)
 
 {
   bool bVar1;
@@ -2781,13 +2782,13 @@ void __cdecl Scr_TransientsSP_ClearStartPointTransients(scrContext_t *param_1)
   
   bVar1 = Sys_IsMainThread();
   if ((!bVar1) || (level.initializing == 0)) {
-    Scr_Error(COM_ERR_1609,param_1,
+    Scr_Error(COM_ERR_1609,scrContext,
               "ClearStartPointTransients should only be called on a MapRestart. Talk to a coder before adding anything to call this."
              );
   }
-  uVar2 = Scr_GetNumParam(param_1);
+  uVar2 = Scr_GetNumParam(scrContext);
   if (uVar2 != 0) {
-    Scr_Error(COM_ERR_1610,param_1,"Incorrect ClearStartPointTransients() call.");
+    Scr_Error(COM_ERR_1610,scrContext,"Incorrect ClearStartPointTransients() call.");
   }
   SV_MainSP_DemoPlaybackForwardFrame();
   bVar1 = Sys_IsMainThread();
@@ -2821,7 +2822,7 @@ void __cdecl Scr_TransientsSP_ClearStartPointTransients(scrContext_t *param_1)
     SV_PreloadSP_DumpDBPreloadZoneNames();
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x1444d9920);
   }
-  Scr_AddBool(param_1,1);
+  Scr_AddBool(scrContext,1);
   return;
 }
 
@@ -2860,7 +2861,7 @@ void __cdecl Scr_TransientsSP_ClearStartPointTransients(scrContext_t *param_1)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl Scr_TransientsSP_IsLoadingSavegame(scrContext_t *param_1)
+void __cdecl Scr_TransientsSP_IsLoadingSavegame(scrContext_t *scrContext)
 
 {
   bool bVar1;
@@ -2868,15 +2869,15 @@ void __cdecl Scr_TransientsSP_IsLoadingSavegame(scrContext_t *param_1)
   
   bVar1 = Sys_IsMainThread();
   if ((!bVar1) || (level.initializing == 0)) {
-    Scr_Error(COM_ERR_1611,param_1,
+    Scr_Error(COM_ERR_1611,scrContext,
               "GetSavegameTransients should only be called on a MapRestart. Talk to a coder before adding anything to call this."
              );
   }
-  uVar2 = Scr_GetNumParam(param_1);
+  uVar2 = Scr_GetNumParam(scrContext);
   if (uVar2 != 0) {
-    Scr_Error(COM_ERR_1612,param_1,"Incorrect GetSavegameTransients() call.");
+    Scr_Error(COM_ERR_1612,scrContext,"Incorrect GetSavegameTransients() call.");
   }
-  Scr_AddBool(param_1,(uint)(level.loading == LOADING_SAVEGAME));
+  Scr_AddBool(scrContext,(uint)(level.loading == LOADING_SAVEGAME));
   return;
 }
 
@@ -2915,52 +2916,52 @@ void __cdecl Scr_TransientsSP_IsLoadingSavegame(scrContext_t *param_1)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl Scr_TransientsSP_GetSavegameTransients(scrContext_t *param_1)
+void __cdecl Scr_TransientsSP_GetSavegameTransients(scrContext_t *scrContext)
 
 {
   bool bVar1;
   uint uVar2;
-  char *pcVar3;
-  bool *pbVar4;
+  char *buffer;
+  bool *pbVar3;
   
   bVar1 = Sys_IsMainThread();
   if ((!bVar1) || (level.initializing == 0)) {
-    Scr_Error(COM_ERR_1613,param_1,
+    Scr_Error(COM_ERR_1613,scrContext,
               "GetSavegameTransients should only be called on a MapRestart. Talk to a coder before adding anything to call this."
              );
   }
-  uVar2 = Scr_GetNumParam(param_1);
+  uVar2 = Scr_GetNumParam(scrContext);
   if (uVar2 != 0) {
-    Scr_Error(COM_ERR_1614,param_1,"Incorrect GetSavegameTransients() call.");
+    Scr_Error(COM_ERR_1614,scrContext,"Incorrect GetSavegameTransients() call.");
   }
   if (level.loading != LOADING_SAVEGAME) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_transients_sp.cpp",0x6db
                        ,ASSERT_TYPE_ASSERT,"(level.loading == LOADING_SAVEGAME)","%s");
   }
-  Scr_MakeArray(param_1);
+  Scr_MakeArray(scrContext);
   uVar2 = 0;
-  pbVar4 = s_svTransientSavegameState;
+  pbVar3 = s_svTransientSavegameState;
   do {
     bVar1 = SV_IsDemoPlaying();
     if (bVar1) {
-      pcVar3 = SV_Demo_GetString();
+      buffer = SV_Demo_GetString();
     }
     else {
-      if (*pbVar4 == false) {
-        pcVar3 = "";
+      if (*pbVar3 == false) {
+        buffer = "";
       }
       else {
-        pcVar3 = DB_Transients_GetSPTransientName(uVar2);
+        buffer = DB_Transients_GetSPTransientName(uVar2);
       }
-      SV_Record_GetString(pcVar3);
+      SV_Record_GetString(buffer);
     }
-    if (*pcVar3 != '\0') {
-      Scr_AddString(param_1,pcVar3);
-      Scr_AddArray(param_1);
+    if (*buffer != '\0') {
+      Scr_AddString(scrContext,buffer);
+      Scr_AddArray(scrContext);
     }
     uVar2 = uVar2 + 1;
-    pbVar4 = pbVar4 + 1;
+    pbVar3 = pbVar3 + 1;
   } while (uVar2 < 0x20);
   return;
 }
@@ -2998,24 +2999,24 @@ void __cdecl Scr_TransientsSP_GetSavegameTransients(scrContext_t *param_1)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl Scr_TransientsSP_SetTransientVisibility(scrContext_t *param_1)
+void __cdecl Scr_TransientsSP_SetTransientVisibility(scrContext_t *scrContext)
 
 {
   uint uVar1;
   int iVar2;
   char *pcVar3;
   
-  uVar1 = Scr_GetNumParam(param_1);
+  uVar1 = Scr_GetNumParam(scrContext);
   if (uVar1 != 2) {
-    Scr_Error(COM_ERR_1615,param_1,"Incorrect SetTransientVisibility() call.");
+    Scr_Error(COM_ERR_1615,scrContext,"Incorrect SetTransientVisibility() call.");
   }
-  pcVar3 = Scr_GetString(param_1,0);
+  pcVar3 = Scr_GetString(scrContext,0);
   if (pcVar3 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_transients_sp.cpp",0x717
                        ,ASSERT_TYPE_ASSERT,"(filename)","%s");
   }
-  iVar2 = Scr_GetInt(param_1,1);
+  iVar2 = Scr_GetInt(scrContext,1);
   uVar1 = DB_Transients_GetSPTransientIndex(pcVar3);
   if (uVar1 < 0x20) {
     if (level.transientLoaded[(int)uVar1] != false) {
@@ -3030,7 +3031,7 @@ void __cdecl Scr_TransientsSP_SetTransientVisibility(scrContext_t *param_1)
     }
   }
   pcVar3 = va("Transient \'%s\' does not exist\n");
-  Scr_Error(COM_ERR_1616,param_1,pcVar3);
+  Scr_Error(COM_ERR_1616,scrContext,pcVar3);
   return;
 }
 
@@ -3044,20 +3045,20 @@ void __cdecl Scr_TransientsSP_SetTransientVisibility(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_TransientsSP_IsSPLevelTransient(scrContext_t *param_1)
+void __cdecl Scr_TransientsSP_IsSPLevelTransient(scrContext_t *scrContext)
 
 {
   uint uVar1;
-  char *pcVar2;
+  char *name;
   
-  pcVar2 = Scr_GetString(param_1,0);
-  if (pcVar2 == (char *)0x0) {
+  name = Scr_GetString(scrContext,0);
+  if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_transients_sp.cpp",0x73f
                        ,ASSERT_TYPE_ASSERT,"(filename)","%s");
   }
-  uVar1 = DB_Transients_GetSPTransientIndex(pcVar2);
-  Scr_AddBool(param_1,(uint)(uVar1 < 0x20));
+  uVar1 = DB_Transients_GetSPTransientIndex(name);
+  Scr_AddBool(scrContext,(uint)(uVar1 < 0x20));
   return;
 }
 
@@ -3095,28 +3096,28 @@ void __cdecl Scr_TransientsSP_IsSPLevelTransient(scrContext_t *param_1)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl Scr_TransientsSP_GetQueuedSPLevelTransients(scrContext_t *param_1)
+void __cdecl Scr_TransientsSP_GetQueuedSPLevelTransients(scrContext_t *scrContext)
 
 {
   uint uVar1;
-  char *pcVar2;
-  bool *pbVar3;
+  char *value;
+  bool *pbVar2;
   
-  uVar1 = Scr_GetNumParam(param_1);
+  uVar1 = Scr_GetNumParam(scrContext);
   if (uVar1 != 0) {
-    Scr_Error(COM_ERR_1618,param_1,"Incorrect number of parameters\n");
+    Scr_Error(COM_ERR_1618,scrContext,"Incorrect number of parameters\n");
   }
-  Scr_MakeArray(param_1);
+  Scr_MakeArray(scrContext);
   uVar1 = 0;
-  pbVar3 = level.transientLoaded;
+  pbVar2 = level.transientLoaded;
   do {
-    if (*pbVar3 != false) {
-      pcVar2 = DB_Transients_GetSPTransientName(uVar1);
-      Scr_AddString(param_1,pcVar2);
-      Scr_AddArray(param_1);
+    if (*pbVar2 != false) {
+      value = DB_Transients_GetSPTransientName(uVar1);
+      Scr_AddString(scrContext,value);
+      Scr_AddArray(scrContext);
     }
     uVar1 = uVar1 + 1;
-    pbVar3 = pbVar3 + 1;
+    pbVar2 = pbVar2 + 1;
   } while (uVar1 < 0x20);
   return;
 }
@@ -3154,29 +3155,29 @@ void __cdecl Scr_TransientsSP_GetQueuedSPLevelTransients(scrContext_t *param_1)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl Scr_TransientsSP_GetLoadedSPLevelTransients(scrContext_t *param_1)
+void __cdecl Scr_TransientsSP_GetLoadedSPLevelTransients(scrContext_t *scrContext)
 
 {
   uint uVar1;
-  char *pcVar2;
-  longlong lVar3;
+  char *value;
+  longlong lVar2;
   
-  uVar1 = Scr_GetNumParam(param_1);
+  uVar1 = Scr_GetNumParam(scrContext);
   if (uVar1 != 0) {
-    Scr_Error(COM_ERR_1619,param_1,"Incorrect number of parameters\n");
+    Scr_Error(COM_ERR_1619,scrContext,"Incorrect number of parameters\n");
   }
-  Scr_MakeArray(param_1);
+  Scr_MakeArray(scrContext);
   uVar1 = 0;
-  lVar3 = 0;
+  lVar2 = 0;
   do {
-    if ((level.transientLoaded[lVar3] != false) && (s_svTransients.clientBusyFlags[lVar3] == false))
+    if ((level.transientLoaded[lVar2] != false) && (s_svTransients.clientBusyFlags[lVar2] == false))
     {
-      pcVar2 = DB_Transients_GetSPTransientName(uVar1);
-      Scr_AddString(param_1,pcVar2);
-      Scr_AddArray(param_1);
+      value = DB_Transients_GetSPTransientName(uVar1);
+      Scr_AddString(scrContext,value);
+      Scr_AddArray(scrContext);
     }
     uVar1 = uVar1 + 1;
-    lVar3 = lVar3 + 1;
+    lVar2 = lVar2 + 1;
   } while (uVar1 < 0x20);
   return;
 }
@@ -3191,23 +3192,23 @@ void __cdecl Scr_TransientsSP_GetLoadedSPLevelTransients(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_TransientsSP_GetAllSPLevelTransients(scrContext_t *param_1)
+void __cdecl Scr_TransientsSP_GetAllSPLevelTransients(scrContext_t *scrContext)
 
 {
   uint uVar1;
-  char *pcVar2;
+  char *value;
   
-  uVar1 = Scr_GetNumParam(param_1);
+  uVar1 = Scr_GetNumParam(scrContext);
   if (uVar1 != 0) {
-    Scr_Error(COM_ERR_1620,param_1,"Incorrect number of parameters\n");
+    Scr_Error(COM_ERR_1620,scrContext,"Incorrect number of parameters\n");
   }
-  Scr_MakeArray(param_1);
+  Scr_MakeArray(scrContext);
   uVar1 = 0;
   do {
-    pcVar2 = DB_Transients_GetSPTransientName(uVar1);
-    if (pcVar2 != (char *)0x0) {
-      Scr_AddString(param_1,pcVar2);
-      Scr_AddArray(param_1);
+    value = DB_Transients_GetSPTransientName(uVar1);
+    if (value != (char *)0x0) {
+      Scr_AddString(scrContext,value);
+      Scr_AddArray(scrContext);
     }
     uVar1 = uVar1 + 1;
   } while (uVar1 < 0x20);
@@ -3224,7 +3225,7 @@ void __cdecl Scr_TransientsSP_GetAllSPLevelTransients(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_TransientsSP_GetTransientsInSet(scrContext_t *param_1)
+void __cdecl Scr_TransientsSP_GetTransientsInSet(scrContext_t *scrContext)
 
 {
   byte bVar1;
@@ -3240,11 +3241,11 @@ void __cdecl Scr_TransientsSP_GetTransientsInSet(scrContext_t *param_1)
   ulonglong uVar11;
   longlong lVar12;
   
-  uVar3 = Scr_GetNumParam(param_1);
+  uVar3 = Scr_GetNumParam(scrContext);
   if (uVar3 != 1) {
-    Scr_Error(COM_ERR_1621,param_1,"Incorrect number of parameters\n");
+    Scr_Error(COM_ERR_1621,scrContext,"Incorrect number of parameters\n");
   }
-  pcVar4 = Scr_GetString(param_1,0);
+  pcVar4 = Scr_GetString(scrContext,0);
   if (pcVar4 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_transients_sp.cpp",0x7c9
@@ -3261,7 +3262,7 @@ void __cdecl Scr_TransientsSP_GetTransientsInSet(scrContext_t *param_1)
   if (pTVar5->count == 0) {
 LAB_1426e5ac8:
     pcVar4 = va("Unknown transient set \'%s\'\n");
-    Scr_Error(COM_ERR_1622,param_1,pcVar4);
+    Scr_Error(COM_ERR_1622,scrContext,pcVar4);
     return;
   }
 LAB_1426e5911:
@@ -3303,7 +3304,7 @@ LAB_1426e5911:
     lVar10 = lVar10 + -1;
     if (uVar3 == 0) {
 LAB_1426e5a27:
-      Scr_MakeArray(param_1);
+      Scr_MakeArray(scrContext);
       uVar11 = uVar8;
       do {
         uVar3 = (uint)uVar11;
@@ -3316,8 +3317,8 @@ LAB_1426e5a27:
         if ((pTVar5->masks[uVar9 + (uVar8 >> 5)].array[0] & 0x80000000U >> ((byte)uVar11 & 0x1f)) !=
             0) {
           pcVar4 = DB_Transients_GetSPTransientName(uVar3);
-          Scr_AddString(param_1,pcVar4);
-          Scr_AddArray(param_1);
+          Scr_AddString(scrContext,pcVar4);
+          Scr_AddArray(scrContext);
         }
         uVar11 = (ulonglong)(uVar3 + 1);
         uVar8 = uVar8 + 1;
@@ -3341,18 +3342,18 @@ LAB_1426e5a27:
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_TransientsSP_GetTransientSetNames(scrContext_t *param_1)
+void __cdecl Scr_TransientsSP_GetTransientSetNames(scrContext_t *scrContext)
 
 {
   uint uVar1;
   TransientSets *pTVar2;
   ulonglong uVar3;
   
-  uVar1 = Scr_GetNumParam(param_1);
+  uVar1 = Scr_GetNumParam(scrContext);
   if (uVar1 != 0) {
-    Scr_Error(COM_ERR_1623,param_1,"Incorrect number of parameters\n");
+    Scr_Error(COM_ERR_1623,scrContext,"Incorrect number of parameters\n");
   }
-  Scr_MakeArray(param_1);
+  Scr_MakeArray(scrContext);
   pTVar2 = DB_Transients_GetSPTransientSets();
   if ((pTVar2 != (TransientSets *)0x0) && (uVar3 = 0, pTVar2->count != 0)) {
     do {
@@ -3361,8 +3362,8 @@ void __cdecl Scr_TransientsSP_GetTransientSetNames(scrContext_t *param_1)
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_transients_sp.cpp",
                            0x80c,ASSERT_TYPE_ASSERT,"(setName)","%s");
       }
-      Scr_AddString(param_1,pTVar2->names[uVar3]);
-      Scr_AddArray(param_1);
+      Scr_AddString(scrContext,pTVar2->names[uVar3]);
+      Scr_AddArray(scrContext);
       uVar1 = (int)uVar3 + 1;
       uVar3 = (ulonglong)uVar1;
     } while (uVar1 < pTVar2->count);
@@ -3403,34 +3404,34 @@ void __cdecl SV_TransientsSP_LoadWeaponTransient_f(void)
 
 {
   bool bVar1;
+  uint transientIndex;
   uint uVar2;
-  uint uVar3;
-  char *pcVar4;
+  char *zoneName;
   
-  pcVar4 = SV_Cmd_Argv(1);
-  if (pcVar4 == (char *)0x0) {
+  zoneName = SV_Cmd_Argv(1);
+  if (zoneName == (char *)0x0) {
     Com_PrintError(1,"No weapon transient specified");
     return;
   }
-  bVar1 = DB_Zones_IsTransientZoneName(pcVar4);
+  bVar1 = DB_Zones_IsTransientZoneName(zoneName);
   if (!bVar1) {
     Com_PrintError(1,
                    "Bad weapon transient name \'%s\'. Make sure you are using the name of the transient fastfile."
                   );
     return;
   }
-  uVar2 = DB_Transients_GetSPTransientIndex(pcVar4);
-  if (0x1f < uVar2) {
+  transientIndex = DB_Transients_GetSPTransientIndex(zoneName);
+  if (0x1f < transientIndex) {
     Com_PrintError(1,"Unknown weapon transient \'%s\'");
     return;
   }
-  uVar3 = DB_Transients_GetSPTransientZoneFlags(uVar2);
-  if ((uVar3 >> 0xc & 1) == 0) {
+  uVar2 = DB_Transients_GetSPTransientZoneFlags(transientIndex);
+  if ((uVar2 >> 0xc & 1) == 0) {
     Com_PrintError(1,"Weapon transient \'%s\' is not a weapon transient");
     return;
   }
-  uVar3 = DB_Transients_GetSPTransientIndex(pcVar4);
-  if ((uVar3 < 0x20) && (level.transientLoaded[(int)uVar3] != false)) {
+  uVar2 = DB_Transients_GetSPTransientIndex(zoneName);
+  if ((uVar2 < 0x20) && (level.transientLoaded[(int)uVar2] != false)) {
     Com_PrintError(1,"Weapon transient \'%s\' already loaded");
     return;
   }
@@ -3438,8 +3439,8 @@ void __cdecl SV_TransientsSP_LoadWeaponTransient_f(void)
   if (bVar1) {
     Com_Printf(0xf,"TRANSIENT_SV: Dev-load of transient \'%s\'.\n");
   }
-  SV_TransientsSP_LoadInternal(true,uVar2);
-  s_svTransients.isDevLoad[(int)uVar2] = true;
+  SV_TransientsSP_LoadInternal(true,transientIndex);
+  s_svTransients.isDevLoad[(int)transientIndex] = true;
   SV_TransientsSP_HardSyncInternal();
   CL_TransientsSP_GameSystemsInit();
   return;
@@ -3478,23 +3479,23 @@ void __cdecl SV_TransientsSP_UnloadWeaponTransient_f(void)
 
 {
   bool bVar1;
-  uint uVar2;
-  char *pcVar3;
+  uint transientIndex;
+  char *zoneName;
   
-  pcVar3 = SV_Cmd_Argv(1);
-  if (pcVar3 == (char *)0x0) {
+  zoneName = SV_Cmd_Argv(1);
+  if (zoneName == (char *)0x0) {
     Com_PrintError(1,"No weapon transient specified");
     return;
   }
-  bVar1 = DB_Zones_IsTransientZoneName(pcVar3);
+  bVar1 = DB_Zones_IsTransientZoneName(zoneName);
   if (!bVar1) {
     Com_PrintError(1,
                    "Bad weapon transient name \'%s\'. Make sure you are using the name of the transient fastfile."
                   );
     return;
   }
-  uVar2 = DB_Transients_GetSPTransientIndex(pcVar3);
-  if (0x1f < uVar2) {
+  transientIndex = DB_Transients_GetSPTransientIndex(zoneName);
+  if (0x1f < transientIndex) {
     Com_PrintError(1,"Unknown weapon transient \'%s\'");
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_transients_sp.cpp",0x861
@@ -3503,18 +3504,18 @@ void __cdecl SV_TransientsSP_UnloadWeaponTransient_f(void)
                        "transientSlot doesn\'t index MAX_TRANSIENT_SP_FASTFILES\n\t%i not in [0, %i)"
                       );
   }
-  if (s_svTransients.isDevLoad[(int)uVar2] == false) {
+  if (s_svTransients.isDevLoad[(int)transientIndex] == false) {
     Com_PrintError(1,
                    "Weapon transient \'%s\' was loaded by script and cannot be unloaded by console command.\n"
                   );
     return;
   }
-  if (level.transientLoaded[(int)uVar2] == false) {
+  if (level.transientLoaded[(int)transientIndex] == false) {
     SV_TransientsSP_Print();
     Com_PrintError(1,"Weapon transient \'%s\' is already unloaded, or unloading.\n");
     return;
   }
-  if (s_svTransients.isDependency[(int)uVar2] != false) {
+  if (s_svTransients.isDependency[(int)transientIndex] != false) {
     Com_PrintError(0x18,
                    "Weapon transient \'%s\' cannot be unloaded because level assets depend on it.\n"
                   );
@@ -3524,7 +3525,7 @@ void __cdecl SV_TransientsSP_UnloadWeaponTransient_f(void)
   if (bVar1) {
     Com_Printf(0xf,"TRANSIENT_SV: Queuing transient unload of \'%s\'.\n");
   }
-  SV_TransientsSP_UnloadInternal(false,uVar2);
+  SV_TransientsSP_UnloadInternal(false,transientIndex);
   return;
 }
 

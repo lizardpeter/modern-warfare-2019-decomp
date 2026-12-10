@@ -8,14 +8,16 @@
 
 int __cdecl
 set_ltc_memory_functions
-          (_func___cdecl_void_ptr_ulong64 *param_1,_func___cdecl_void_ptr_void_ptr_ulong64 *param_2,
-          _func___cdecl_void_ptr_ulong64_ulong64 *param_3,_func___cdecl_void_void_ptr *param_4)
+          (_func___cdecl_void_ptr_ulong64 *malloc_func,
+          _func___cdecl_void_ptr_void_ptr_ulong64 *realloc_func,
+          _func___cdecl_void_ptr_ulong64_ulong64 *calloc_func,_func___cdecl_void_void_ptr *free_func
+          )
 
 {
-  ltc_malloc = param_1;
-  ltc_realloc = param_2;
-  ltc_calloc = param_3;
-  ltc_free = param_4;
+  ltc_malloc = malloc_func;
+  ltc_realloc = realloc_func;
+  ltc_calloc = calloc_func;
+  ltc_free = free_func;
   return 0;
 }
 

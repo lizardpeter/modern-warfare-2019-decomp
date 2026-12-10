@@ -4,23 +4,23 @@
 
 hknpMaskedCompoundShape * __thiscall
 hknpMaskedCompoundShape::hknpMaskedCompoundShape
-          (hknpMaskedCompoundShape *this,hknpCompoundShape *param_1)
+          (hknpMaskedCompoundShape *this,hknpCompoundShape *shape)
 
 {
   ulong64 uVar1;
   
-  hknpMaskedShape::hknpMaskedShape((hknpMaskedShape *)this,(hknpShape *)param_1);
+  hknpMaskedShape::hknpMaskedShape((hknpMaskedShape *)this,(hknpShape *)shape);
   *(undefined ***)this = vftable;
   *(undefined8 *)&this->m_enabledInstanceCache = 0;
   *(undefined4 *)&(this->m_enabledInstanceCache).field_0x8 = 0;
   *(undefined4 *)&(this->m_enabledInstanceCache).field_0xc = 0x80000000;
   this->field_0x1a = 0x13;
   (this->m_isEnabledInstanceCacheEnabled).m_bool = '\0';
-  uVar1 = (param_1->m_aabb).m_min.m_quad.m128_u64[1];
-  (this->m_aabb).m_min.m_quad.m128_u64[0] = (param_1->m_aabb).m_min.m_quad.m128_u64[0];
+  uVar1 = (shape->m_aabb).m_min.m_quad.m128_u64[1];
+  (this->m_aabb).m_min.m_quad.m128_u64[0] = (shape->m_aabb).m_min.m_quad.m128_u64[0];
   (this->m_aabb).m_min.m_quad.m128_u64[1] = uVar1;
-  uVar1 = (param_1->m_aabb).m_max.m_quad.m128_u64[1];
-  (this->m_aabb).m_max.m_quad.m128_u64[0] = (param_1->m_aabb).m_max.m_quad.m128_u64[0];
+  uVar1 = (shape->m_aabb).m_max.m_quad.m128_u64[1];
+  (this->m_aabb).m_max.m_quad.m128_u64[0] = (shape->m_aabb).m_max.m_quad.m128_u64[0];
   (this->m_aabb).m_max.m_quad.m128_u64[1] = uVar1;
   return this;
 }
@@ -63,7 +63,7 @@ void __thiscall hknpMaskedCompoundShape::~hknpMaskedCompoundShape(hknpMaskedComp
 
 void __thiscall
 hknpMaskedCompoundShape::onCoreShapeMutated
-          (hknpMaskedCompoundShape *this,hknpShape *param_1,uchar param_2)
+          (hknpMaskedCompoundShape *this,hknpShape *shape,uchar mutationFlags)
 
 {
   longlong lVar1;
@@ -76,7 +76,7 @@ hknpMaskedCompoundShape::onCoreShapeMutated
   uVar2 = *(ulong64 *)(lVar1 + 0x88);
   (this->m_aabb).m_max.m_quad.m128_u64[0] = *(ulong64 *)(lVar1 + 0x80);
   (this->m_aabb).m_max.m_quad.m128_u64[1] = uVar2;
-  hknpMaskedShape::onCoreShapeMutated((hknpMaskedShape *)this,param_1,param_2);
+  hknpMaskedShape::onCoreShapeMutated((hknpMaskedShape *)this,shape,mutationFlags);
   return;
 }
 
@@ -98,21 +98,21 @@ bool __thiscall hknpMaskedCompoundShape::commitChanges(hknpMaskedCompoundShape *
   int iVar6;
   undefined1 uVar7;
   int iVar8;
-  hkMemoryAllocator *phVar9;
+  hkMemoryAllocator *mem;
   hkSignal2<hknpShape_const_*,unsigned_char> *this_00;
-  uint uVar10;
-  ulonglong uVar11;
-  longlong lVar12;
-  uchar uVar13;
+  uint uVar9;
+  ulonglong uVar10;
+  longlong lVar11;
+  uchar p1;
   hknpShapeInstance *this_01;
-  uint uVar14;
-  undefined1 auVar15 [16];
+  uint uVar12;
+  undefined1 auVar13 [16];
+  __m128 _Var14;
+  undefined1 auVar15 [64];
   __m128 _Var16;
   undefined1 auVar17 [64];
-  __m128 _Var18;
+  undefined1 auVar18 [16];
   undefined1 auVar19 [64];
-  undefined1 auVar20 [16];
-  undefined1 auVar21 [64];
   undefined1 auStack_b8 [40];
   int local_90;
   __m128 local_88;
@@ -123,25 +123,25 @@ bool __thiscall hknpMaskedCompoundShape::commitChanges(hknpMaskedCompoundShape *
   plVar2 = *(longlong **)&this->field_0x40;
   lVar3 = *(longlong *)&this->field_0x38;
   uVar7 = (**(code **)(*plVar2 + 0x18))(plVar2);
-  auVar17 = ZEXT1664((undefined1  [16])g_vectorfConstants[0x24]);
+  auVar15 = ZEXT1664((undefined1  [16])g_vectorfConstants[0x24]);
   local_90 = 0;
-  uVar10 = 0;
-  auVar21 = ZEXT1664((undefined1  [16])0x0);
-  auVar20 = vpinsrw_avx((undefined1  [16])0x0,0x8000,1);
-  auVar20 = vpshufd_avx(auVar20,0);
-  auVar19 = ZEXT1664(CONCAT412(g_vectorfConstants[0x24].m128_u32[3] ^ auVar20._12_4_,
-                               CONCAT48(g_vectorfConstants[0x24].m128_u32[2] ^ auVar20._8_4_,
+  uVar9 = 0;
+  auVar19 = ZEXT1664((undefined1  [16])0x0);
+  auVar18 = vpinsrw_avx((undefined1  [16])0x0,0x8000,1);
+  auVar18 = vpshufd_avx(auVar18,0);
+  auVar17 = ZEXT1664(CONCAT412(g_vectorfConstants[0x24].m128_u32[3] ^ auVar18._12_4_,
+                               CONCAT48(g_vectorfConstants[0x24].m128_u32[2] ^ auVar18._8_4_,
                                         CONCAT44(g_vectorfConstants[0x24].m128_u32[1] ^
-                                                 auVar20._4_4_,
+                                                 auVar18._4_4_,
                                                  g_vectorfConstants[0x24].m128_u32[0] ^
-                                                 auVar20._0_4_))));
-  uVar14 = uVar10;
+                                                 auVar18._0_4_))));
+  uVar12 = uVar9;
   if (0 < *(int *)(lVar3 + 0x50)) {
-    lVar12 = *(longlong *)(lVar3 + 0x48);
+    lVar11 = *(longlong *)(lVar3 + 0x48);
     do {
-      uVar11 = (ulonglong)(ushort)local_90;
-      uVar14 = 0;
-      if (*(char *)(uVar11 * 0x70 + 0x5c + lVar12) == '\0') {
+      uVar10 = (ulonglong)(ushort)local_90;
+      uVar12 = 0;
+      if (*(char *)(uVar10 * 0x70 + 0x5c + lVar11) == '\0') {
         if (local_90 != -1) goto LAB_142fca4ac;
         break;
       }
@@ -149,34 +149,34 @@ bool __thiscall hknpMaskedCompoundShape::commitChanges(hknpMaskedCompoundShape *
     } while (local_90 < *(int *)(lVar3 + 0x50));
   }
 LAB_142fca525:
-  auVar20 = auVar21._0_16_;
-  _Var18 = auVar19._0_16_;
+  auVar18 = auVar19._0_16_;
   _Var16 = auVar17._0_16_;
+  _Var14 = auVar15._0_16_;
   *(undefined4 *)&(this->m_enabledInstanceCache).field_0x8 = 0;
   (this->m_isEnabledInstanceCacheEnabled).m_bool = '\0';
-  if ((int)(uVar14 * 4) < *(int *)(lVar3 + 0x5c)) {
+  if ((int)(uVar12 * 4) < *(int *)(lVar3 + 0x5c)) {
     (this->m_isEnabledInstanceCacheEnabled).m_bool = '\x01';
-    phVar9 = hkMemHeapAllocator();
-    uVar10 = *(uint *)&(this->m_enabledInstanceCache).field_0xc & 0x3fffffff;
-    if ((int)uVar10 < (int)uVar14) {
-      uVar10 = uVar10 * 2;
-      if (0x3ffffffe < uVar10) {
-        uVar10 = 0x3ffffffe;
+    mem = hkMemHeapAllocator();
+    uVar9 = *(uint *)&(this->m_enabledInstanceCache).field_0xc & 0x3fffffff;
+    if ((int)uVar9 < (int)uVar12) {
+      uVar9 = uVar9 * 2;
+      if (0x3ffffffe < uVar9) {
+        uVar9 = 0x3ffffffe;
       }
-      if ((int)uVar14 < (int)uVar10) {
-        uVar14 = uVar10;
+      if ((int)uVar12 < (int)uVar9) {
+        uVar12 = uVar9;
       }
-      hkArrayUtil::_reserve(phVar9,&this->m_enabledInstanceCache,uVar14,2);
+      hkArrayUtil::_reserve(mem,&this->m_enabledInstanceCache,uVar12,2);
     }
-    auVar20 = auVar21._0_16_;
-    _Var18 = auVar19._0_16_;
+    auVar18 = auVar19._0_16_;
     _Var16 = auVar17._0_16_;
+    _Var14 = auVar15._0_16_;
     local_90 = 0;
     if (0 < *(int *)(lVar3 + 0x50)) {
-      lVar12 = *(longlong *)(lVar3 + 0x48);
+      lVar11 = *(longlong *)(lVar3 + 0x48);
       do {
-        uVar11 = (ulonglong)(ushort)local_90;
-        if (*(char *)(uVar11 * 0x70 + 0x5c + lVar12) == '\0') {
+        uVar10 = (ulonglong)(ushort)local_90;
+        if (*(char *)(uVar10 * 0x70 + 0x5c + lVar11) == '\0') {
           if (local_90 != -1) goto LAB_142fca5ec;
           break;
         }
@@ -185,44 +185,44 @@ LAB_142fca525:
     }
   }
 LAB_142fca665:
-  auVar4 = vcmpps_avx((undefined1  [16])(this->m_aabb).m_min.m_quad,(undefined1  [16])_Var16,0);
-  auVar5 = vcmpps_avx((undefined1  [16])(this->m_aabb).m_max.m_quad,(undefined1  [16])_Var18,0);
-  auVar20 = vpcmpeqd_avx(auVar20,auVar20);
-  auVar15._0_4_ = auVar5._0_4_ & auVar4._0_4_;
-  auVar15._4_4_ = auVar5._4_4_ & auVar4._4_4_;
-  auVar15._8_4_ = auVar5._8_4_ & auVar4._8_4_;
-  auVar15._12_4_ = auVar5._12_4_ & auVar4._12_4_;
-  auVar20 = vblendps_avx(ZEXT816(0) << 0x20,auVar20,7);
-  auVar4 = vpand_avx(auVar15,auVar20);
-  (this->m_aabb).m_min.m_quad = _Var16;
-  uVar13 = '\n';
-  if ((auVar20 & ~auVar4) != (undefined1  [16])0x0) {
-    uVar13 = '\v';
+  auVar4 = vcmpps_avx((undefined1  [16])(this->m_aabb).m_min.m_quad,(undefined1  [16])_Var14,0);
+  auVar5 = vcmpps_avx((undefined1  [16])(this->m_aabb).m_max.m_quad,(undefined1  [16])_Var16,0);
+  auVar18 = vpcmpeqd_avx(auVar18,auVar18);
+  auVar13._0_4_ = auVar5._0_4_ & auVar4._0_4_;
+  auVar13._4_4_ = auVar5._4_4_ & auVar4._4_4_;
+  auVar13._8_4_ = auVar5._8_4_ & auVar4._8_4_;
+  auVar13._12_4_ = auVar5._12_4_ & auVar4._12_4_;
+  auVar18 = vblendps_avx(ZEXT816(0) << 0x20,auVar18,7);
+  auVar4 = vpand_avx(auVar13,auVar18);
+  (this->m_aabb).m_min.m_quad = _Var14;
+  p1 = '\n';
+  if ((auVar18 & ~auVar4) != (undefined1  [16])0x0) {
+    p1 = '\v';
   }
-  (this->m_aabb).m_max.m_quad = _Var18;
+  (this->m_aabb).m_max.m_quad = _Var16;
   this_00 = (hkSignal2<hknpShape_const_*,unsigned_char> *)
             (**(code **)(*(longlong *)this + 0x18))(this);
-  hkSignal2<hknpShape_const_*,unsigned_char>::fire(this_00,(hknpShape *)this,uVar13);
+  hkSignal2<hknpShape_const_*,unsigned_char>::fire(this_00,(hknpShape *)this,p1);
   return (bool)uVar7;
 LAB_142fca4ac:
   iVar6 = local_90;
-  this_01 = (hknpShapeInstance *)(uVar11 * 0x70 + lVar12);
+  this_01 = (hknpShapeInstance *)(uVar10 * 0x70 + lVar11);
   if ((((this_01->m_transform).m_rotation.field_0xc & 0x40) != 0) &&
      (iVar8 = (**(code **)(*plVar2 + 0x28))(plVar2), iVar8 != 0)) {
     hknpShapeInstance::calculateAabb(this_01,(hkAabb *)&local_88);
-    auVar20 = vminps_avx(auVar17._0_16_,(undefined1  [16])local_88);
-    auVar17 = ZEXT1664(auVar20);
-    auVar20 = vmaxps_avx(auVar19._0_16_,local_78);
-    auVar19 = ZEXT1664(auVar20);
-    uVar10 = uVar10 + 1;
+    auVar18 = vminps_avx(auVar15._0_16_,(undefined1  [16])local_88);
+    auVar15 = ZEXT1664(auVar18);
+    auVar18 = vmaxps_avx(auVar17._0_16_,local_78);
+    auVar17 = ZEXT1664(auVar18);
+    uVar9 = uVar9 + 1;
   }
   local_90 = iVar6 + 1;
-  uVar14 = uVar10;
+  uVar12 = uVar9;
   if (*(int *)(lVar3 + 0x50) <= local_90) goto LAB_142fca525;
-  lVar12 = *(longlong *)(lVar3 + 0x48);
+  lVar11 = *(longlong *)(lVar3 + 0x48);
   while( true ) {
-    uVar11 = (ulonglong)(ushort)local_90;
-    if (*(char *)(uVar11 * 0x70 + 0x5c + lVar12) == '\0') break;
+    uVar10 = (ulonglong)(ushort)local_90;
+    if (*(char *)(uVar10 * 0x70 + 0x5c + lVar11) == '\0') break;
     local_90 = local_90 + 1;
     if (*(int *)(lVar3 + 0x50) <= local_90) goto LAB_142fca525;
   }
@@ -230,22 +230,22 @@ LAB_142fca4ac:
   goto LAB_142fca4ac;
 LAB_142fca5ec:
   iVar6 = local_90;
-  if (((*(byte *)(uVar11 * 0x70 + 0xc + lVar12) & 0x40) != 0) &&
-     (iVar8 = (**(code **)(*plVar2 + 0x28))(plVar2,uVar11), iVar8 != 0)) {
+  if (((*(byte *)(uVar10 * 0x70 + 0xc + lVar11) & 0x40) != 0) &&
+     (iVar8 = (**(code **)(*plVar2 + 0x28))(plVar2,uVar10), iVar8 != 0)) {
     *(short *)(*(longlong *)&this->m_enabledInstanceCache +
-              (longlong)*(int *)&(this->m_enabledInstanceCache).field_0x8 * 2) = (short)uVar11;
+              (longlong)*(int *)&(this->m_enabledInstanceCache).field_0x8 * 2) = (short)uVar10;
     puVar1 = &(this->m_enabledInstanceCache).field_0x8;
     *(int *)puVar1 = *(int *)puVar1 + 1;
   }
-  auVar20 = auVar21._0_16_;
-  _Var18 = auVar19._0_16_;
+  auVar18 = auVar19._0_16_;
   _Var16 = auVar17._0_16_;
+  _Var14 = auVar15._0_16_;
   local_90 = iVar6 + 1;
   if (*(int *)(lVar3 + 0x50) <= local_90) goto LAB_142fca665;
-  lVar12 = *(longlong *)(lVar3 + 0x48);
+  lVar11 = *(longlong *)(lVar3 + 0x48);
   while( true ) {
-    uVar11 = (ulonglong)(ushort)local_90;
-    if (*(char *)(uVar11 * 0x70 + 0x5c + lVar12) == '\0') break;
+    uVar10 = (ulonglong)(ushort)local_90;
+    if (*(char *)(uVar10 * 0x70 + 0x5c + lVar11) == '\0') break;
     local_90 = local_90 + 1;
     if (*(int *)(lVar3 + 0x50) <= local_90) goto LAB_142fca665;
   }
@@ -261,9 +261,9 @@ LAB_142fca5ec:
 int __thiscall
 hknpMaskedCompoundShape::getShapeKeys
           (hknpMaskedCompoundShape *this,
-          hkHandle<unsigned_int,4294967295,hknpShapeKeyDiscriminant> *param_1,int param_2,
-          hkHandle<unsigned_int,4294967295,hknpShapeKeyDiscriminant> param_3,
-          GetShapeKeysConfig *param_4)
+          hkHandle<unsigned_int,4294967295,hknpShapeKeyDiscriminant> *shapeKeysOut,int capacity,
+          hkHandle<unsigned_int,4294967295,hknpShapeKeyDiscriminant> previousKey,
+          GetShapeKeysConfig *config)
 
 {
   ushort uVar1;
@@ -281,16 +281,16 @@ hknpMaskedCompoundShape::getShapeKeys
   
   iVar9 = 0;
   lVar2 = *(longlong *)&this->field_0x38;
-  local_58 = param_4->m_parentShapeKeyPath;
-  phStack_50 = param_4->m_mask;
-  local_48 = *(undefined8 *)&param_4->m_levelOfDetail;
-  if (param_3.m_value == 0xffffffff) {
+  local_58 = config->m_parentShapeKeyPath;
+  phStack_50 = config->m_mask;
+  local_48 = *(undefined8 *)&config->m_levelOfDetail;
+  if (previousKey.m_value == 0xffffffff) {
     uVar7 = 0;
     iVar5 = -1;
   }
   else {
-    uVar7 = param_3.m_value >> (0x20U - *(char *)(lVar2 + 0x1b) & 0x1f);
-    iVar5 = (param_3.m_value + 1 << (*(byte *)(lVar2 + 0x1b) & 0x1f)) + -1;
+    uVar7 = previousKey.m_value >> (0x20U - *(char *)(lVar2 + 0x1b) & 0x1f);
+    iVar5 = (previousKey.m_value + 1 << (*(byte *)(lVar2 + 0x1b) & 0x1f)) + -1;
   }
   if ((this->m_isEnabledInstanceCacheEnabled).m_bool == '\0') {
     iVar6 = *(int *)(lVar2 + 0x50);
@@ -299,19 +299,19 @@ hknpMaskedCompoundShape::getShapeKeys
       lVar8 = (ulonglong)(uVar7 & 0xffff) * 0x70 + *(longlong *)(lVar2 + 0x48);
       if (((*(char *)(lVar8 + 0x5c) == '\0') && ((*(byte *)(lVar8 + 0xc) & 0x40) != 0)) &&
          (iVar4 = (**(code **)(**(longlong **)&this->field_0x40 + 0x28))(), iVar4 != 0)) {
-        iVar4 = (param_4->m_parentShapeKeyPath).m_size;
+        iVar4 = (config->m_parentShapeKeyPath).m_size;
         local_58.m_size = (uint)*(byte *)(lVar2 + 0x1b) + iVar4;
         phStack_50 = (hknpShapeKeyMask *)0x0;
         local_58.m_key.m_value =
              (uVar7 + 1 << (0x20U - (char)local_58.m_size & 0x1f)) - 1 |
              hknpShapeKeyPath_usedBitsMaskTable[iVar4] &
-             (param_4->m_parentShapeKeyPath).m_key.m_value;
+             (config->m_parentShapeKeyPath).m_key.m_value;
         iVar5 = (**(code **)(**(longlong **)(lVar8 + 0x50) + 0xa8))
-                          (*(longlong **)(lVar8 + 0x50),param_1 + iVar9,param_2 - iVar9,iVar5,
+                          (*(longlong **)(lVar8 + 0x50),shapeKeysOut + iVar9,capacity - iVar9,iVar5,
                            &local_58);
         iVar9 = iVar9 + iVar5;
-        if (iVar9 == param_2) {
-          return param_2;
+        if (iVar9 == capacity) {
+          return capacity;
         }
       }
       iVar5 = -1;
@@ -324,16 +324,16 @@ hknpMaskedCompoundShape::getShapeKeys
       do {
         uVar1 = *(ushort *)(lVar8 + *(longlong *)&this->m_enabledInstanceCache);
         if ((int)uVar7 <= (int)(uint)uVar1) {
-          iVar4 = (param_4->m_parentShapeKeyPath).m_size;
+          iVar4 = (config->m_parentShapeKeyPath).m_size;
           local_58.m_size = (uint)*(byte *)(lVar2 + 0x1b) + iVar4;
           phStack_50 = (hknpShapeKeyMask *)0x0;
           local_58.m_key.m_value =
                (uVar1 + 1 << (0x20U - (char)local_58.m_size & 0x1f)) - 1 |
                hknpShapeKeyPath_usedBitsMaskTable[iVar4] &
-               (param_4->m_parentShapeKeyPath).m_key.m_value;
+               (config->m_parentShapeKeyPath).m_key.m_value;
           plVar3 = *(longlong **)((ulonglong)uVar1 * 0x70 + 0x50 + *(longlong *)(lVar2 + 0x48));
           iVar4 = (**(code **)(*plVar3 + 0xa8))
-                            (plVar3,param_1 + iVar9,param_2 - iVar9,iVar5,&local_58);
+                            (plVar3,shapeKeysOut + iVar9,capacity - iVar9,iVar5,&local_58);
           iVar9 = iVar9 + iVar4;
         }
         iVar6 = iVar6 + 1;
@@ -349,10 +349,10 @@ hknpMaskedCompoundShape::getShapeKeys
 
 void __thiscall
 hknpMaskedCompoundShape::calcAabb
-          (hknpMaskedCompoundShape *this,hkTransformf *param_1,hkAabb *param_2)
+          (hknpMaskedCompoundShape *this,hkTransformf *transform,hkAabb *aabbOut)
 
 {
-  hkAabbUtil::calcAabb(param_1,&this->m_aabb,param_2);
+  hkAabbUtil::calcAabb(transform,&this->m_aabb,aabbOut);
   return;
 }
 
@@ -364,22 +364,23 @@ hknpMaskedCompoundShape::calcAabb
 
 void __thiscall
 hknpMaskedCompoundShape::buildMassProperties
-          (hknpMaskedCompoundShape *this,MassConfig *param_1,hkDiagonalizedMassProperties *param_2)
+          (hknpMaskedCompoundShape *this,MassConfig *massConfig,
+          hkDiagonalizedMassProperties *massPropertiesOut)
 
 {
   undefined1 auStack_58 [32];
   hkAabb hStack_38;
   ulonglong uStack_18;
   
-  if (param_1->m_quality != QUALITY_LOW) {
+  if (massConfig->m_quality != QUALITY_LOW) {
     hknpCompoundShape::buildMassPropertiesMasked
-              (*(hknpCompoundShape **)&this->field_0x38,param_1,
-               *(hknpCompoundShapeKeyMask **)&this->field_0x40,param_2);
+              (*(hknpCompoundShape **)&this->field_0x38,massConfig,
+               *(hknpCompoundShapeKeyMask **)&this->field_0x40,massPropertiesOut);
     return;
   }
   uStack_18 = __security_cookie ^ (ulonglong)auStack_58;
   (**(code **)(*(longlong *)this + 0x20))(this,0x1486ed080,&hStack_38);
-  hknpShapeUtil::buildAabbMassProperties(param_1,&hStack_38,param_2);
+  hknpShapeUtil::buildAabbMassProperties(massConfig,&hStack_38,massPropertiesOut);
   return;
 }
 
@@ -390,66 +391,69 @@ void __thiscall
 hknpMaskedCompoundShape::getAllEnabledInstanceIds
           (hknpMaskedCompoundShape *this,
           hkArray<hkHandle<unsigned_short,65535,hknpShapeInstanceIdDiscriminant>,hkContainerHeapAllocator>
-          *param_1)
+          *instancesIdsOut)
 
 {
   uint uVar1;
   longlong lVar2;
   longlong *plVar3;
-  uint uVar4;
-  int iVar5;
-  hkMemoryAllocator *phVar6;
-  uint uVar7;
-  ulonglong uVar8;
-  ulonglong uVar9;
-  int iVar10;
+  uint numElem;
+  int iVar4;
+  hkMemoryAllocator *mem;
+  uint uVar5;
+  ulonglong uVar6;
+  ulonglong uVar7;
+  int iVar8;
   
   lVar2 = *(longlong *)&this->field_0x38;
   uVar1 = *(uint *)(lVar2 + 0x50);
-  phVar6 = hkMemHeapAllocator();
-  uVar7 = *(uint *)&param_1->field_0xc & 0x3fffffff;
-  if ((int)uVar7 < (int)uVar1) {
-    uVar7 = uVar7 * 2;
-    if (0x3ffffffe < uVar7) {
-      uVar7 = 0x3ffffffe;
+  mem = hkMemHeapAllocator();
+  uVar5 = *(uint *)&instancesIdsOut->field_0xc & 0x3fffffff;
+  if ((int)uVar5 < (int)uVar1) {
+    uVar5 = uVar5 * 2;
+    if (0x3ffffffe < uVar5) {
+      uVar5 = 0x3ffffffe;
     }
-    uVar4 = uVar1;
-    if ((int)uVar1 < (int)uVar7) {
-      uVar4 = uVar7;
+    numElem = uVar1;
+    if ((int)uVar1 < (int)uVar5) {
+      numElem = uVar5;
     }
-    hkArrayUtil::_reserve(phVar6,param_1,uVar4,2);
+    hkArrayUtil::_reserve(mem,instancesIdsOut,numElem,2);
   }
-  uVar9 = 0;
-  uVar8 = uVar9;
+  uVar7 = 0;
+  uVar6 = uVar7;
   if (0 < (int)uVar1) {
     do {
-      if (*(char *)((uVar8 & 0xffff) * 0x70 + 0x5c + *(longlong *)(lVar2 + 0x48)) == '\0') {
-        *(short *)(*(longlong *)param_1 + (longlong)*(int *)&param_1->field_0x8 * 2) = (short)uVar8;
-        *(int *)&param_1->field_0x8 = *(int *)&param_1->field_0x8 + 1;
+      if (*(char *)((uVar6 & 0xffff) * 0x70 + 0x5c + *(longlong *)(lVar2 + 0x48)) == '\0') {
+        *(short *)(*(longlong *)instancesIdsOut + (longlong)*(int *)&instancesIdsOut->field_0x8 * 2)
+             = (short)uVar6;
+        *(int *)&instancesIdsOut->field_0x8 = *(int *)&instancesIdsOut->field_0x8 + 1;
       }
-      uVar7 = (int)uVar8 + 1;
-      uVar8 = (ulonglong)uVar7;
-    } while ((int)uVar7 < (int)uVar1);
+      uVar5 = (int)uVar6 + 1;
+      uVar6 = (ulonglong)uVar5;
+    } while ((int)uVar5 < (int)uVar1);
   }
   plVar3 = *(longlong **)&this->field_0x40;
-  uVar8 = uVar9;
-  if (0 < *(int *)&param_1->field_0x8) {
+  uVar6 = uVar7;
+  if (0 < *(int *)&instancesIdsOut->field_0x8) {
     do {
-      iVar10 = (int)uVar8;
-      iVar5 = (**(code **)(*plVar3 + 0x28))
-                        (plVar3,*(undefined2 *)(*(longlong *)param_1 + (longlong)iVar10 * 2));
-      if (iVar5 == 0) {
-        *(int *)&param_1->field_0x8 = *(int *)&param_1->field_0x8 + -1;
-        if (*(int *)&param_1->field_0x8 != iVar10) {
-          *(undefined2 *)(uVar9 + *(longlong *)param_1) =
-               *(undefined2 *)(*(longlong *)param_1 + (longlong)*(int *)&param_1->field_0x8 * 2);
+      iVar8 = (int)uVar6;
+      iVar4 = (**(code **)(*plVar3 + 0x28))
+                        (plVar3,*(undefined2 *)(*(longlong *)instancesIdsOut + (longlong)iVar8 * 2))
+      ;
+      if (iVar4 == 0) {
+        *(int *)&instancesIdsOut->field_0x8 = *(int *)&instancesIdsOut->field_0x8 + -1;
+        if (*(int *)&instancesIdsOut->field_0x8 != iVar8) {
+          *(undefined2 *)(uVar7 + *(longlong *)instancesIdsOut) =
+               *(undefined2 *)
+                (*(longlong *)instancesIdsOut + (longlong)*(int *)&instancesIdsOut->field_0x8 * 2);
         }
-        iVar10 = iVar10 + -1;
-        uVar9 = uVar9 - 2;
+        iVar8 = iVar8 + -1;
+        uVar7 = uVar7 - 2;
       }
-      uVar9 = uVar9 + 2;
-      uVar8 = (ulonglong)(iVar10 + 1U);
-    } while ((int)(iVar10 + 1U) < *(int *)&param_1->field_0x8);
+      uVar7 = uVar7 + 2;
+      uVar6 = (ulonglong)(iVar8 + 1U);
+    } while ((int)(iVar8 + 1U) < *(int *)&instancesIdsOut->field_0x8);
   }
   return;
 }

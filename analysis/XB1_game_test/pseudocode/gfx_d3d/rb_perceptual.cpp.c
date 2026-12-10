@@ -15,8 +15,8 @@
 void __cdecl R_Perceptual_Init(void)
 
 {
-  float fVar1;
-  float fVar2;
+  float max;
+  float min;
   
   Dvar_BeginPermanentRegistration();
   DCONST_DVARBOOL_r_veilUseTweaks =
@@ -28,18 +28,18 @@ void __cdecl R_Perceptual_Init(void)
                         );
   DCONST_DVARBOOL_r_veil =
        Dvar_RegisterBool("r_veil",true,0x40004,"Apply veiling luminance (HDR glow)");
-  fVar2 = 0.0;
+  min = 0.0;
   DCONST_DVARFLT_r_veilStrength =
        Dvar_RegisterFloat("r_veilStrength",0.0,0.0,1.0,0x40004,
                           "Strength of veiling luminance (HDR glow). Value 0.087 is the physically correct value"
                          );
-  fVar1 = 10.0;
+  max = 10.0;
   DCONST_DVARVEC3_r_veilFalloffWeight1 =
-       Dvar_RegisterVec3("r_veilFalloffWeight1",0.25,0.75,1.5,fVar2,10.0,0x40004,
+       Dvar_RegisterVec3("r_veilFalloffWeight1",0.25,0.75,1.5,min,10.0,0x40004,
                          "Controls the weight of individual Gaussians (Gaussians 1-3 in XYZ, where Gaussian 1 is the narrower one)"
                         );
   DCONST_DVARVEC3_r_veilFalloffWeight2 =
-       Dvar_RegisterVec3("r_veilFalloffWeight2",2.0,2.5,3.0,fVar2,fVar1,0x40004,
+       Dvar_RegisterVec3("r_veilFalloffWeight2",2.0,2.5,3.0,min,max,0x40004,
                          "Controls the weight of individual Gaussians (Gaussians 4-6 in XYZ, where Gaussian 6 is the wider one)"
                         );
   DCONST_DVARBOOL_r_nvg_veil =
@@ -48,11 +48,11 @@ void __cdecl R_Perceptual_Init(void)
        Dvar_RegisterFloat("r_nvg_veilStrength",0.03,0.0,1.0,0x40004,
                           "NVG - Strength of veiling luminance (HDR glow)");
   DCONST_DVARVEC3_r_nvg_veilFalloffWeight1 =
-       Dvar_RegisterVec3("r_nvg_veilFalloffWeight1",0.25,0.75,1.5,fVar2,fVar1,0x40004,
+       Dvar_RegisterVec3("r_nvg_veilFalloffWeight1",0.25,0.75,1.5,min,max,0x40004,
                          "NVG - Controls the weight of individual Gaussians (Gaussians 1-3 in XYZ, where Gaussian 1 is the narrower one)"
                         );
   DCONST_DVARVEC3_r_nvg_veilFalloffWeight2 =
-       Dvar_RegisterVec3("r_nvg_veilFalloffWeight2",2.0,2.5,3.0,fVar2,fVar1,0x40004,
+       Dvar_RegisterVec3("r_nvg_veilFalloffWeight2",2.0,2.5,3.0,min,max,0x40004,
                          "NVG - Controls the weight of individual Gaussians (Gaussians 4-6 in XYZ, where Gaussian 6 is the wider one)"
                         );
   Dvar_EndPermanentRegistration();
@@ -71,14 +71,14 @@ void __cdecl R_Perceptual_Shutdown(void)
 
 // 1420DD650  R_Perceptual_GetSceneDownsampleVeilMip  (gfx_d3d/rb_perceptual.cpp:72)
 
-uint __cdecl R_Perceptual_GetSceneDownsampleVeilMip(uint param_1)
+uint __cdecl R_Perceptual_GetSceneDownsampleVeilMip(uint maxMip)
 
 {
   uint uVar1;
   
   uVar1 = 2;
-  if (param_1 < 2) {
-    uVar1 = param_1;
+  if (maxMip < 2) {
+    uVar1 = maxMip;
   }
   return uVar1;
 }
@@ -86,34 +86,34 @@ uint __cdecl R_Perceptual_GetSceneDownsampleVeilMip(uint param_1)
 
 // 1420DD660  R_Perceptual_GetSceneDownsampleVeilMipCount  (gfx_d3d/rb_perceptual.cpp:79)
 
-uint __cdecl R_Perceptual_GetSceneDownsampleVeilMipCount(uint param_1,uint param_2,uint param_3)
+uint __cdecl R_Perceptual_GetSceneDownsampleVeilMipCount(uint srcWidth,uint srcHeight,uint veilMip)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (param_1 < param_2) {
-    param_2 = param_1;
+  if (srcWidth < srcHeight) {
+    srcHeight = srcWidth;
   }
-  if (param_2 == 0) {
+  if (srcHeight == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.h",0xcc,
                        ASSERT_TYPE_ASSERT,"(value > 0)","%s");
   }
-  if (9 < (int)param_3) {
+  if (9 < (int)veilMip) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vector.h",799,
                        ASSERT_TYPE_SANITY,"( min ) <= ( max )","min <= max\n\t%i, %i");
   }
-  uVar2 = 0x1fU - LZCOUNT(param_2);
-  if (9 < (int)(0x1fU - LZCOUNT(param_2))) {
+  uVar2 = 0x1fU - LZCOUNT(srcHeight);
+  if (9 < (int)(0x1fU - LZCOUNT(srcHeight))) {
     uVar2 = 9;
   }
-  if ((int)uVar2 < (int)param_3) {
-    uVar2 = param_3;
+  if ((int)uVar2 < (int)veilMip) {
+    uVar2 = veilMip;
   }
-  uVar1 = uVar2 - param_3;
-  if (7 < (int)(uVar2 - param_3)) {
+  uVar1 = uVar2 - veilMip;
+  if (7 < (int)(uVar2 - veilMip)) {
     uVar1 = 7;
   }
   return uVar1;
@@ -122,19 +122,20 @@ uint __cdecl R_Perceptual_GetSceneDownsampleVeilMipCount(uint param_1,uint param
 
 // 1420DD5C0  R_Perceptual_GetSceneDownsampleTotalMipCount  (gfx_d3d/rb_perceptual.cpp:87)
 
-uint __cdecl R_Perceptual_GetSceneDownsampleTotalMipCount(uint param_1,uint param_2,uint param_3)
+uint __cdecl
+R_Perceptual_GetSceneDownsampleTotalMipCount(uint exposureMip,uint veilMip,uint mipCount)
 
 {
   uint uVar1;
   
-  if (param_1 < param_2) {
+  if (exposureMip < veilMip) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_perceptual.cpp",0x58,
                        ASSERT_TYPE_ASSERT,"(exposureMip >= veilMip)","%s");
   }
-  uVar1 = (param_2 - 1) + param_3;
-  if (uVar1 < param_1) {
-    uVar1 = param_1;
+  uVar1 = (veilMip - 1) + mipCount;
+  if (uVar1 < exposureMip) {
+    uVar1 = exposureMip;
   }
   return uVar1;
 }
@@ -171,8 +172,8 @@ uint __cdecl R_Perceptual_GetSceneDownsampleTotalMipCount(uint param_1,uint para
 
 void __cdecl
 R_Perceptual_Downsample
-          (GfxCmdBufContext *param_1,GfxViewInfo *param_2,R_RT_ColorHandle *param_3,
-          VeilTonemapMode param_4)
+          (GfxCmdBufContext *gfxContext,GfxViewInfo *viewInfo,R_RT_ColorHandle *srcColorRt,
+          VeilTonemapMode tonemapMode)
 
 {
   GfxPixelFormat GVar1;
@@ -184,7 +185,7 @@ R_Perceptual_Downsample
   GfxCmdBufContext local_48;
   
   uVar4 = (ulonglong)vidConfig.displayHeight;
-  pGVar2 = param_1->source;
+  pGVar2 = gfxContext->source;
   lVar6 = 0;
   auVar3 = vmaxss_avx(ZEXT416((uint)(((float)uVar4 * 0.0009259259) / vidConfig.aspectRatioScenePixel
                                     )),ZEXT416(0x3f800000));
@@ -193,7 +194,7 @@ R_Perceptual_Downsample
   *(int *)((longlong)(pGVar2->input).consts + 0x63c) = auVar3._0_4_;
   *(undefined8 *)((pGVar2->input).consts + 99) = 0;
   pGVar2->constVersions[99] = pGVar2->constVersions[99] + 1;
-  pRVar5 = R_RT_Handle::GetSurface((R_RT_Handle *)param_3);
+  pRVar5 = R_RT_Handle::GetSurface((R_RT_Handle *)srcColorRt);
   if (pGVar2 == (GfxCmdBufSourceState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x629,
@@ -205,7 +206,7 @@ R_Perceptual_Downsample
                        ASSERT_TYPE_ASSERT,"(input)","%s");
   }
   (pGVar2->input).codeImages[6] = &(pRVar5->m_image).m_base;
-  pRVar5 = R_RT_Handle::GetSurface((R_RT_Handle *)param_3);
+  pRVar5 = R_RT_Handle::GetSurface((R_RT_Handle *)srcColorRt);
   GVar1 = (pRVar5->m_image).m_base.format;
   if ((GVar1 == GFX_PF_R16F) || (GVar1 == GFX_PF_R32F)) {
     lVar6 = 1;
@@ -213,10 +214,10 @@ R_Perceptual_Downsample
   else if (GVar1 == GFX_PF_R8G8B8A8) {
     lVar6 = 2;
   }
-  local_48.source = param_1->source;
-  local_48.state = param_1->state;
+  local_48.source = gfxContext->source;
+  local_48.state = gfxContext->state;
   RB_FullScreenFilterInternal
-            (&local_48,rgp.veilDownsampleMaterials[(int)param_4][lVar6],
+            (&local_48,rgp.veilDownsampleMaterials[(int)tonemapMode][lVar6],
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_perceptual.cpp(135)");
   return;
 }
@@ -258,8 +259,9 @@ R_Perceptual_Downsample
 
 void __cdecl
 R_Perceptual_DownsampleCS
-          (ComputeCmdBufState *param_1,GfxViewInfo *param_2,R_RT_ColorHandle *param_3,
-          R_RT_ColorHandle *param_4,R_RT_ColorHandle *param_5,VeilTonemapMode param_6,bool param_7)
+          (ComputeCmdBufState *computeState,GfxViewInfo *viewInfo,R_RT_ColorHandle *srcColorRt,
+          R_RT_ColorHandle *srcColorVRSMask,R_RT_ColorHandle *dstColorRt,VeilTonemapMode tonemapMode
+          ,bool vrsInlineResolve)
 
 {
   uint *puVar1;
@@ -271,20 +273,20 @@ R_Perceptual_DownsampleCS
   R_RT_Handle *pRVar7;
   R_RT_Surface *pRVar8;
   longlong lVar9;
-  int iVar10;
-  ComputeShader *pCVar11;
-  ushort uVar12;
-  ushort uVar13;
-  uint uVar14;
-  longlong lVar15;
-  char *pcVar16;
-  undefined4 uVar17;
-  undefined4 uVar18;
-  float fVar19;
+  int line;
+  ComputeShader *computeShader;
+  ushort uVar10;
+  ushort uVar11;
+  uint uVar12;
+  longlong lVar13;
+  char *expr;
+  undefined4 uVar14;
+  undefined4 uVar15;
+  float fVar16;
+  undefined1 auVar17 [64];
+  undefined1 auVar18 [64];
+  undefined1 auVar19 [64];
   undefined1 auVar20 [64];
-  undefined1 auVar21 [64];
-  undefined1 auVar22 [64];
-  undefined1 auVar23 [64];
   undefined1 auStackY_188 [32];
   R_RT_Handle local_148;
   ComputeCmdBufState *local_128;
@@ -304,24 +306,24 @@ R_Perceptual_DownsampleCS
   ulonglong local_a8;
   
   local_a8 = __security_cookie ^ (ulonglong)auStackY_188;
-  auVar20 = ZEXT464(0x3f800000);
-  local_f8.m_surfaceID = *(ushort *)&param_5->field_0x0;
-  local_f8._2_6_ = *(undefined6 *)&param_5->field_0x2;
-  local_f8.m_tracking.m_allocCounter = *(uint *)&param_5->field_0x8;
-  local_f8.m_tracking._4_4_ = *(undefined4 *)&param_5->field_0xc;
-  local_f8.m_tracking.m_name = *(char **)&param_5->field_0x10;
-  local_f8.m_tracking.m_location = *(char **)&param_5->field_0x18;
-  local_120 = (R_RT_Handle *)param_5;
+  auVar17 = ZEXT464(0x3f800000);
+  local_f8.m_surfaceID = *(ushort *)&dstColorRt->field_0x0;
+  local_f8._2_6_ = *(undefined6 *)&dstColorRt->field_0x2;
+  local_f8.m_tracking.m_allocCounter = *(uint *)&dstColorRt->field_0x8;
+  local_f8.m_tracking._4_4_ = *(undefined4 *)&dstColorRt->field_0xc;
+  local_f8.m_tracking.m_name = *(char **)&dstColorRt->field_0x10;
+  local_f8.m_tracking.m_location = *(char **)&dstColorRt->field_0x18;
+  local_120 = (R_RT_Handle *)dstColorRt;
   auVar3 = vmaxss_avx(ZEXT416((uint)(((float)vidConfig.displayHeight * 0.0009259259) /
-                                    vidConfig.aspectRatioScenePixel)),auVar20._0_16_);
-  auVar22 = ZEXT1664(auVar3);
-  auVar3 = vmaxss_avx(ZEXT416((uint)((float)vidConfig.displayHeight * 0.0009259259)),auVar20._0_16_)
+                                    vidConfig.aspectRatioScenePixel)),auVar17._0_16_);
+  auVar19 = ZEXT1664(auVar3);
+  auVar3 = vmaxss_avx(ZEXT416((uint)((float)vidConfig.displayHeight * 0.0009259259)),auVar17._0_16_)
   ;
-  auVar23 = ZEXT1664(auVar3);
-  local_128 = param_1;
+  auVar20 = ZEXT1664(auVar3);
+  local_128 = computeState;
   pRVar7 = R_RT_GetViewInternal(&local_118,&local_f8,0,0);
-  uVar17._0_2_ = pRVar7->m_surfaceID;
-  uVar17._2_2_ = *(undefined2 *)&pRVar7->field_0x2;
+  uVar14._0_2_ = pRVar7->m_surfaceID;
+  uVar14._2_2_ = *(undefined2 *)&pRVar7->field_0x2;
   local_148.m_surfaceID = pRVar7->m_surfaceID;
   local_148._2_6_ = *(undefined6 *)&pRVar7->field_0x2;
   local_f8.m_surfaceID = pRVar7->m_surfaceID;
@@ -340,9 +342,9 @@ R_Perceptual_DownsampleCS
   local_148.m_tracking.m_location._4_4_ =
        *(undefined4 *)((longlong)&(pRVar7->m_tracking).m_location + 4);
   local_f8.m_tracking.m_location = *ppcVar6;
-  if ((ushort)uVar17 == 0) {
-    uVar12 = 0;
-    uVar18 = *(undefined4 *)&pRVar7->field_0x4;
+  if ((ushort)uVar14 == 0) {
+    uVar10 = 0;
+    uVar15 = *(undefined4 *)&pRVar7->field_0x4;
     if (local_148.m_tracking.m_allocCounter != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_handle.h",100,
@@ -359,18 +361,18 @@ R_Perceptual_DownsampleCS
                          ASSERT_TYPE_ASSERT,"(!unionHandle.IsValid() || unionHandle.IsColor())","%s"
                         );
     }
-    uVar12 = local_148.m_surfaceID;
-    uVar17 = local_148._0_4_;
-    uVar18 = local_148._4_4_;
+    uVar10 = local_148.m_surfaceID;
+    uVar14 = local_148._0_4_;
+    uVar15 = local_148._4_4_;
   }
-  local_f8._4_4_ = uVar18;
-  local_f8.m_surfaceID = (ushort)uVar17;
-  local_f8._2_2_ = SUB42(uVar17,2);
-  uVar12 = uVar12 & 0x7fff;
-  if (uVar12 == 0) {
-    uVar12 = 0;
+  local_f8._4_4_ = uVar15;
+  local_f8.m_surfaceID = (ushort)uVar14;
+  local_f8._2_2_ = SUB42(uVar14,2);
+  uVar10 = uVar10 & 0x7fff;
+  if (uVar10 == 0) {
+    uVar10 = 0;
   }
-  local_f8.m_surfaceID = uVar12;
+  local_f8.m_surfaceID = uVar10;
   local_f8.m_tracking._4_4_ = local_148.m_tracking._4_4_;
   local_f8.m_tracking.m_allocCounter = local_148.m_tracking.m_allocCounter;
   local_f8.m_tracking.m_name =
@@ -378,7 +380,7 @@ R_Perceptual_DownsampleCS
   local_f8.m_tracking.m_location =
        (char *)CONCAT44(local_148.m_tracking.m_location._4_4_,local_148.m_tracking.m_location._0_4_)
   ;
-  if (uVar12 == 0) {
+  if (uVar10 == 0) {
     if (local_148.m_tracking.m_allocCounter != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_handle.h",100,
@@ -398,16 +400,16 @@ R_Perceptual_DownsampleCS
   }
   pRVar8 = R_RT_Handle::GetSurface(&local_f8);
   local_148._0_8_ = R_Texture_GetResident((pRVar8->m_image).m_base.textureId);
-  R_SetComputeRWTextures(param_1,0,1,(GfxTexture **)&local_148);
-  local_f8.m_surfaceID = *(ushort *)&param_3->field_0x0;
-  local_f8._2_6_ = *(undefined6 *)&param_3->field_0x2;
-  local_f8.m_tracking.m_allocCounter = *(uint *)&param_3->field_0x8;
-  local_f8.m_tracking._4_4_ = *(undefined4 *)&param_3->field_0xc;
-  local_f8.m_tracking.m_name = *(char **)&param_3->field_0x10;
-  local_f8.m_tracking.m_location = *(char **)&param_3->field_0x18;
+  R_SetComputeRWTextures(computeState,0,1,(GfxTexture **)&local_148);
+  local_f8.m_surfaceID = *(ushort *)&srcColorRt->field_0x0;
+  local_f8._2_6_ = *(undefined6 *)&srcColorRt->field_0x2;
+  local_f8.m_tracking.m_allocCounter = *(uint *)&srcColorRt->field_0x8;
+  local_f8.m_tracking._4_4_ = *(undefined4 *)&srcColorRt->field_0xc;
+  local_f8.m_tracking.m_name = *(char **)&srcColorRt->field_0x10;
+  local_f8.m_tracking.m_location = *(char **)&srcColorRt->field_0x18;
   pRVar7 = R_RT_GetViewInternal(&local_118,&local_f8,0,0);
-  uVar18._0_2_ = pRVar7->m_surfaceID;
-  uVar18._2_2_ = *(undefined2 *)&pRVar7->field_0x2;
+  uVar15._0_2_ = pRVar7->m_surfaceID;
+  uVar15._2_2_ = *(undefined2 *)&pRVar7->field_0x2;
   local_148.m_surfaceID = pRVar7->m_surfaceID;
   local_148._2_6_ = *(undefined6 *)&pRVar7->field_0x2;
   local_f8.m_surfaceID = pRVar7->m_surfaceID;
@@ -426,9 +428,9 @@ R_Perceptual_DownsampleCS
   local_148.m_tracking.m_location._4_4_ =
        *(undefined4 *)((longlong)&(pRVar7->m_tracking).m_location + 4);
   local_f8.m_tracking.m_location = *ppcVar6;
-  if ((ushort)uVar18 == 0) {
-    uVar12 = 0;
-    uVar17 = *(undefined4 *)&pRVar7->field_0x4;
+  if ((ushort)uVar15 == 0) {
+    uVar10 = 0;
+    uVar14 = *(undefined4 *)&pRVar7->field_0x4;
     if (local_148.m_tracking.m_allocCounter != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_handle.h",100,
@@ -445,20 +447,20 @@ R_Perceptual_DownsampleCS
                          ASSERT_TYPE_ASSERT,"(!unionHandle.IsValid() || unionHandle.IsColor())","%s"
                         );
     }
-    uVar12 = local_148.m_surfaceID;
-    uVar18 = local_148._0_4_;
-    uVar17 = local_148._4_4_;
+    uVar10 = local_148.m_surfaceID;
+    uVar15 = local_148._0_4_;
+    uVar14 = local_148._4_4_;
   }
-  local_f8._4_4_ = uVar17;
-  local_f8.m_surfaceID = (ushort)uVar18;
-  local_f8._2_2_ = SUB42(uVar18,2);
-  if ((uVar12 & 0x7fff) == 0) {
-    uVar13 = 0;
+  local_f8._4_4_ = uVar14;
+  local_f8.m_surfaceID = (ushort)uVar15;
+  local_f8._2_2_ = SUB42(uVar15,2);
+  if ((uVar10 & 0x7fff) == 0) {
+    uVar11 = 0;
     local_f8._0_8_ = (ulonglong)(uint6)local_f8._2_6_ << 0x10;
   }
   else {
-    uVar13 = uVar12 & 0x7fff | 0x8000;
-    local_f8._0_8_ = CONCAT62(local_f8._2_6_,uVar12) & 0xffffffffffff7fff | 0x8000;
+    uVar11 = uVar10 & 0x7fff | 0x8000;
+    local_f8._0_8_ = CONCAT62(local_f8._2_6_,uVar10) & 0xffffffffffff7fff | 0x8000;
   }
   local_f8.m_tracking._4_4_ = local_148.m_tracking._4_4_;
   local_f8.m_tracking.m_allocCounter = local_148.m_tracking.m_allocCounter;
@@ -467,50 +469,50 @@ R_Perceptual_DownsampleCS
   local_f8.m_tracking.m_location =
        (char *)CONCAT44(local_148.m_tracking.m_location._4_4_,local_148.m_tracking.m_location._0_4_)
   ;
-  if (uVar13 == 0) {
+  if (uVar11 == 0) {
     if (local_148.m_tracking.m_allocCounter == 0) {
 LAB_1420dd0f2:
       pRVar8 = R_RT_Handle::GetSurface(&local_f8);
       local_148._0_8_ = R_Texture_GetResident((pRVar8->m_image).m_base.textureId);
-      R_SetComputeTextures(param_1,0,1,(GfxTexture **)&local_148);
-      if (param_7) {
-        pRVar8 = R_RT_Handle::GetSurface((R_RT_Handle *)param_4);
+      R_SetComputeTextures(computeState,0,1,(GfxTexture **)&local_148);
+      if (vrsInlineResolve) {
+        pRVar8 = R_RT_Handle::GetSurface((R_RT_Handle *)srcColorVRSMask);
         local_148._0_8_ = R_Texture_GetResident((pRVar8->m_image).m_base.textureId);
-        R_SetComputeTextures(param_1,2,1,(GfxTexture **)&local_148);
-        pCVar11 = rgp.veilDownsampleComputeShaderVrsInlineResolve[(int)param_6];
+        R_SetComputeTextures(computeState,2,1,(GfxTexture **)&local_148);
+        computeShader = rgp.veilDownsampleComputeShaderVrsInlineResolve[(int)tonemapMode];
       }
       else {
-        pCVar11 = rgp.veilDownsampleComputeShader[(int)param_6];
+        computeShader = rgp.veilDownsampleComputeShader[(int)tonemapMode];
       }
-      R_SetComputeShader(param_1,pCVar11);
+      R_SetComputeShader(computeState,computeShader);
       pRVar7 = local_120;
       pRVar8 = R_RT_Handle::GetSurface(local_120);
-      auVar21 = ZEXT1664(CONCAT124(auVar20._4_12_,
-                                   auVar20._0_4_ / (float)(pRVar8->m_image).m_base.height));
+      auVar18 = ZEXT1664(CONCAT124(auVar17._4_12_,
+                                   auVar17._0_4_ / (float)(pRVar8->m_image).m_base.height));
       pRVar8 = R_RT_Handle::GetSurface(pRVar7);
-      auVar20 = ZEXT1664(CONCAT124(auVar20._4_12_,
-                                   auVar20._0_4_ / (float)(pRVar8->m_image).m_base.width));
+      auVar17 = ZEXT1664(CONCAT124(auVar17._4_12_,
+                                   auVar17._0_4_ / (float)(pRVar8->m_image).m_base.width));
       pRVar8 = R_RT_Handle::GetSurface(pRVar7);
-      fVar19 = (float)(pRVar8->m_image).m_base.height;
+      fVar16 = (float)(pRVar8->m_image).m_base.height;
       pRVar8 = R_RT_Handle::GetSurface(pRVar7);
       local_d8 = (float)(pRVar8->m_image).m_base.width;
       local_c8 = 0;
       local_c4 = 0;
-      local_d0 = auVar20._0_4_;
-      local_cc = auVar21._0_4_;
-      local_c0 = auVar22._0_4_;
-      local_bc = auVar23._0_4_;
-      local_d4 = fVar19;
-      if (param_7) {
-        uVar2 = ((param_2->input).data)->frameCount;
-        uVar14 = 0;
-        lVar15 = 0;
+      local_d0 = auVar17._0_4_;
+      local_cc = auVar18._0_4_;
+      local_c0 = auVar19._0_4_;
+      local_bc = auVar20._0_4_;
+      local_d4 = fVar16;
+      if (vrsInlineResolve) {
+        uVar2 = ((viewInfo->input).data)->frameCount;
+        uVar12 = 0;
+        lVar13 = 0;
         do {
           uVar4 = uVar2 & 3;
           if ((r_vrsDebugFrameSamplePattern->current).integer != -1) {
             uVar4 = (r_vrsDebugFrameSamplePattern->current).unsignedInt;
           }
-          if (3 < uVar14) {
+          if (3 < uVar12) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_variable_rate_shading.h"
                                ,0x4b,ASSERT_TYPE_ASSERT,"(unsigned)( pixelIndex ) < (unsigned)( 4 )"
@@ -523,47 +525,47 @@ LAB_1420dd0f2:
                                "(unsigned)( samplePattern ) < (unsigned)( 4 )",
                                "samplePattern doesn\'t index VRS_MAX_SAMPLES\n\t%i not in [0, %i)");
           }
-          puVar1 = s_VRSPixelToSampleOrdered[uVar4] + lVar15;
-          if (3 < uVar14) {
+          puVar1 = s_VRSPixelToSampleOrdered[uVar4] + lVar13;
+          if (3 < uVar12) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_vec_types.h",
                                0x3d,ASSERT_TYPE_SANITY,
                                "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                                ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
           }
-          lVar9 = (longlong)(int)uVar14;
-          lVar15 = lVar15 + 1;
-          uVar14 = uVar14 + 1;
+          lVar9 = (longlong)(int)uVar12;
+          lVar13 = lVar13 + 1;
+          uVar12 = uVar12 + 1;
           *(uint *)(&local_148.m_surfaceID + lVar9 * 2) = *puVar1;
-        } while (uVar14 < 4);
+        } while (uVar12 < 4);
         uStack_b0 = CONCAT44(local_148.m_tracking._4_4_,local_148.m_tracking.m_allocCounter);
         local_b8 = (GfxTexture *)local_148._0_8_;
         pRVar7 = local_120;
-        param_1 = local_128;
+        computeState = local_128;
       }
-      R_UploadAndSetComputeConstants(param_1,0,&local_d8,0x30,(void *)0x0);
-      local_128 = (ComputeCmdBufState *)param_1->data->globalSceneConstantBuffer->_padding_;
-      R_SetComputeConstantBuffers(param_1,7,1,(ID3D12Resource **)&local_128);
+      R_UploadAndSetComputeConstants(computeState,0,&local_d8,0x30,(void *)0x0);
+      local_128 = (ComputeCmdBufState *)computeState->data->globalSceneConstantBuffer->_padding_;
+      R_SetComputeConstantBuffers(computeState,7,1,(ID3D12Resource **)&local_128);
       pRVar8 = R_RT_Handle::GetSurface(pRVar7);
-      uVar12 = (pRVar8->m_image).m_base.width;
+      uVar10 = (pRVar8->m_image).m_base.width;
       pRVar8 = R_RT_Handle::GetSurface(pRVar7);
-      R_Dispatch(param_1,uVar12 + 7 >> 3,(pRVar8->m_image).m_base.height + 7 >> 3,1);
+      R_Dispatch(computeState,uVar10 + 7 >> 3,(pRVar8->m_image).m_base.height + 7 >> 3,1);
       return;
     }
-    pcVar16 = "(!this->m_tracking.m_allocCounter)";
-    iVar10 = 100;
+    expr = "(!this->m_tracking.m_allocCounter)";
+    line = 100;
   }
   else {
     R_RT_Handle::GetSurface(&local_f8);
     pRVar8 = R_RT_Handle::GetSurface(&local_f8);
     if ((pRVar8->m_rtFlagsInternal & (R_RT_FlagInternal_Depth|R_RT_FlagInternal_Buffer)) ==
         R_RT_FlagInternal_None) goto LAB_1420dd0f2;
-    iVar10 = 0xd9;
-    pcVar16 = "(!unionHandle.IsValid() || unionHandle.IsColor())";
+    line = 0xd9;
+    expr = "(!unionHandle.IsValid() || unionHandle.IsColor())";
   }
                     /* WARNING: Subroutine does not return */
-  CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_handle.h",iVar10,
-                     ASSERT_TYPE_ASSERT,pcVar16,"%s");
+  CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_handle.h",line,
+                     ASSERT_TYPE_ASSERT,expr,"%s");
 }
 
 
@@ -599,103 +601,103 @@ LAB_1420dd0f2:
 
 void __cdecl
 RB_Perceptual_Downsample
-          (GfxCmdBufContext *param_1,GfxViewInfo *param_2,R_RT_ColorHandle *param_3,
-          R_RT_ColorHandle *param_4,VeilTonemapMode param_5)
+          (GfxCmdBufContext *gfxContext,GfxViewInfo *viewInfo,R_RT_ColorHandle *srcColorRt,
+          R_RT_ColorHandle *dstColorRt,VeilTonemapMode tonemapMode)
 
 {
   ushort uVar1;
   GfxPixelFormat GVar2;
-  GfxCmdBufSourceState *pGVar3;
-  undefined1 auVar4 [16];
-  GfxCmdBufSourceState *pGVar5;
-  R_RT_Surface *pRVar6;
-  ulonglong uVar7;
-  longlong lVar8;
-  GfxCmdBufSourceState *pGVar9;
-  GfxCmdBufState *pGVar10;
+  GfxCmdBufSourceState *source;
+  undefined1 auVar3 [16];
+  GfxCmdBufSourceState *pGVar4;
+  R_RT_Surface *pRVar5;
+  ulonglong uVar6;
+  longlong lVar7;
+  GfxCmdBufSourceState *pGVar8;
+  GfxCmdBufState *pGVar9;
   undefined1 local_88 [16];
   char *pcStack_78;
   char *pcStack_70;
   R_RT_ColorHandle local_68;
   
-  R_ProfBeginNamedEvent((CmdBufState *)param_1->state,"Downsample Filter");
-  local_88._0_8_ = *(undefined8 *)param_4;
-  local_88._8_8_ = *(undefined8 *)&param_4->field_0x8;
-  pcStack_78 = *(char **)&param_4->field_0x10;
-  pcStack_70 = *(char **)&param_4->field_0x18;
-  pRVar6 = R_RT_Handle::GetSurface((R_RT_Handle *)local_88);
-  uVar1 = (pRVar6->m_image).m_base.height;
-  pRVar6 = R_RT_Handle::GetSurface((R_RT_Handle *)local_88);
-  pGVar3 = param_1->source;
+  R_ProfBeginNamedEvent((CmdBufState *)gfxContext->state,"Downsample Filter");
+  local_88._0_8_ = *(undefined8 *)dstColorRt;
+  local_88._8_8_ = *(undefined8 *)&dstColorRt->field_0x8;
+  pcStack_78 = *(char **)&dstColorRt->field_0x10;
+  pcStack_70 = *(char **)&dstColorRt->field_0x18;
+  pRVar5 = R_RT_Handle::GetSurface((R_RT_Handle *)local_88);
+  uVar1 = (pRVar5->m_image).m_base.height;
+  pRVar5 = R_RT_Handle::GetSurface((R_RT_Handle *)local_88);
+  source = gfxContext->source;
   R_SetRenderTargetSize
-            (pGVar3,(uint)(pRVar6->m_image).m_base.width,(uint)uVar1,GFX_USE_VIEWPORT_FULL);
-  local_68._0_8_ = *(undefined8 *)param_4;
-  local_68._8_8_ = *(undefined8 *)&param_4->field_0x8;
-  local_68._16_8_ = *(undefined8 *)&param_4->field_0x10;
-  local_68._24_8_ = *(undefined8 *)&param_4->field_0x18;
-  local_88._0_8_ = param_1->source;
-  local_88._8_8_ = param_1->state;
+            (source,(uint)(pRVar5->m_image).m_base.width,(uint)uVar1,GFX_USE_VIEWPORT_FULL);
+  local_68._0_8_ = *(undefined8 *)dstColorRt;
+  local_68._8_8_ = *(undefined8 *)&dstColorRt->field_0x8;
+  local_68._16_8_ = *(undefined8 *)&dstColorRt->field_0x10;
+  local_68._24_8_ = *(undefined8 *)&dstColorRt->field_0x18;
+  local_88._0_8_ = gfxContext->source;
+  local_88._8_8_ = gfxContext->state;
   R_SetRenderTargetsInternal_ColorOnly
             ((GfxCmdBufContext *)local_88,&local_68,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_perceptual.cpp(188)");
-  uVar7 = (ulonglong)vidConfig.displayHeight;
-  local_88._0_8_ = *(undefined8 *)param_3;
-  local_88._8_8_ = *(undefined8 *)&param_3->field_0x8;
-  pcStack_78 = *(char **)&param_3->field_0x10;
-  pcStack_70 = *(char **)&param_3->field_0x18;
-  pGVar5 = param_1->source;
-  pGVar10 = param_1->state;
-  auVar4 = vmaxss_avx(ZEXT416((uint)(((float)uVar7 * 0.0009259259) / vidConfig.aspectRatioScenePixel
+  uVar6 = (ulonglong)vidConfig.displayHeight;
+  local_88._0_8_ = *(undefined8 *)srcColorRt;
+  local_88._8_8_ = *(undefined8 *)&srcColorRt->field_0x8;
+  pcStack_78 = *(char **)&srcColorRt->field_0x10;
+  pcStack_70 = *(char **)&srcColorRt->field_0x18;
+  pGVar4 = gfxContext->source;
+  pGVar9 = gfxContext->state;
+  auVar3 = vmaxss_avx(ZEXT416((uint)(((float)uVar6 * 0.0009259259) / vidConfig.aspectRatioScenePixel
                                     )),ZEXT416(0x3f800000));
-  *(int *)((longlong)(pGVar5->input).consts + 0x638) = auVar4._0_4_;
-  auVar4 = vmaxss_avx(ZEXT416((uint)((float)uVar7 * 0.0009259259)),ZEXT416(0x3f800000));
-  *(int *)((longlong)(pGVar5->input).consts + 0x63c) = auVar4._0_4_;
-  *(undefined8 *)((pGVar5->input).consts + 99) = 0;
-  pGVar5->constVersions[99] = pGVar5->constVersions[99] + 1;
-  pGVar9 = pGVar5;
-  pRVar6 = R_RT_Handle::GetSurface((R_RT_Handle *)local_88);
-  if (pGVar5 == (GfxCmdBufSourceState *)0xfffffffffffff900) {
+  *(int *)((longlong)(pGVar4->input).consts + 0x638) = auVar3._0_4_;
+  auVar3 = vmaxss_avx(ZEXT416((uint)((float)uVar6 * 0.0009259259)),ZEXT416(0x3f800000));
+  *(int *)((longlong)(pGVar4->input).consts + 0x63c) = auVar3._0_4_;
+  *(undefined8 *)((pGVar4->input).consts + 99) = 0;
+  pGVar4->constVersions[99] = pGVar4->constVersions[99] + 1;
+  pGVar8 = pGVar4;
+  pRVar5 = R_RT_Handle::GetSurface((R_RT_Handle *)local_88);
+  if (pGVar4 == (GfxCmdBufSourceState *)0xfffffffffffff900) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x5be,
                        ASSERT_TYPE_ASSERT,"(input)","%s");
   }
-  (pGVar5->input).codeImages[6] = &(pRVar6->m_image).m_base;
-  pRVar6 = R_RT_Handle::GetSurface((R_RT_Handle *)local_88);
-  GVar2 = (pRVar6->m_image).m_base.format;
+  (pGVar4->input).codeImages[6] = &(pRVar5->m_image).m_base;
+  pRVar5 = R_RT_Handle::GetSurface((R_RT_Handle *)local_88);
+  GVar2 = (pRVar5->m_image).m_base.format;
   if ((GVar2 == GFX_PF_R16F) || (GVar2 == GFX_PF_R32F)) {
-    lVar8 = 1;
+    lVar7 = 1;
   }
   else {
-    lVar8 = 0;
+    lVar7 = 0;
     if (GVar2 == GFX_PF_R8G8B8A8) {
-      lVar8 = 2;
+      lVar7 = 2;
     }
   }
-  local_88._0_8_ = pGVar9;
-  local_88._8_8_ = pGVar10;
+  local_88._0_8_ = pGVar8;
+  local_88._8_8_ = pGVar9;
   RB_FullScreenFilterInternal
-            ((GfxCmdBufContext *)local_88,rgp.veilDownsampleMaterials[(int)param_5][lVar8],
+            ((GfxCmdBufContext *)local_88,rgp.veilDownsampleMaterials[(int)tonemapMode][lVar7],
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_perceptual.cpp(135)");
-  if (pGVar3 == (GfxCmdBufSourceState *)0x0) {
+  if (source == (GfxCmdBufSourceState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x629,
                        ASSERT_TYPE_ASSERT,"(source)","%s");
   }
-  if (pGVar3 == (GfxCmdBufSourceState *)0xfffffffffffff900) {
+  if (source == (GfxCmdBufSourceState *)0xfffffffffffff900) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x5be,
                        ASSERT_TYPE_ASSERT,"(input)","%s");
   }
-  local_68._0_8_ = *(undefined8 *)param_4;
-  local_68._8_8_ = *(undefined8 *)&param_4->field_0x8;
-  local_68._16_8_ = *(undefined8 *)&param_4->field_0x10;
-  local_68._24_8_ = *(undefined8 *)&param_4->field_0x18;
-  pGVar10 = param_1->state;
-  (pGVar3->input).codeImages[6] = (GfxImage *)0x0;
+  local_68._0_8_ = *(undefined8 *)dstColorRt;
+  local_68._8_8_ = *(undefined8 *)&dstColorRt->field_0x8;
+  local_68._16_8_ = *(undefined8 *)&dstColorRt->field_0x10;
+  local_68._24_8_ = *(undefined8 *)&dstColorRt->field_0x18;
+  pGVar9 = gfxContext->state;
+  (source->input).codeImages[6] = (GfxImage *)0x0;
   R_AddRenderTargetTransition
-            (pGVar10,&local_68,RENDERTARGET_TRANSITION_MODE_READ,D3D12_RESOURCE_BARRIER_FLAG_NONE);
-  R_FlushResourceTransitions((CmdBufState *)pGVar10);
-  R_ProfEndNamedEvent((CmdBufState *)pGVar10);
+            (pGVar9,&local_68,RENDERTARGET_TRANSITION_MODE_READ,D3D12_RESOURCE_BARRIER_FLAG_NONE);
+  R_FlushResourceTransitions((CmdBufState *)pGVar9);
+  R_ProfEndNamedEvent((CmdBufState *)pGVar9);
   return;
 }
 
@@ -732,8 +734,8 @@ RB_Perceptual_Downsample
 
 void __cdecl
 R_Perceptual_Upsample
-          (GfxCmdBufContext *param_1,GfxViewInfo *param_2,R_RT_ColorHandle *param_3,
-          R_RT_ColorHandle *param_4,float param_5,float param_6)
+          (GfxCmdBufContext *gfxContext,GfxViewInfo *viewInfo,R_RT_ColorHandle *srcColorRt,
+          R_RT_ColorHandle *addColorRt,float weightInput,float weightOutput)
 
 {
   GfxPixelFormat GVar1;
@@ -747,16 +749,16 @@ R_Perceptual_Upsample
   GfxCmdBufContext local_58 [2];
   
   uVar5 = (ulonglong)vidConfig.displayHeight;
-  pGVar2 = param_1->source;
+  pGVar2 = gfxContext->source;
   auVar3 = vmaxss_avx(ZEXT416((uint)(((float)uVar5 * 0.0009259259) / vidConfig.aspectRatioScenePixel
                                     )),ZEXT416(0x3f800000));
-  (pGVar2->input).consts[99].v[0] = param_5;
+  (pGVar2->input).consts[99].v[0] = weightInput;
   auVar4 = vmaxss_avx(ZEXT416((uint)((float)uVar5 * 0.0009259259)),ZEXT416(0x3f800000));
   *(int *)((longlong)(pGVar2->input).consts + 0x638) = auVar3._0_4_;
   *(int *)((longlong)(pGVar2->input).consts + 0x63c) = auVar4._0_4_;
-  *(float *)((longlong)(pGVar2->input).consts + 0x634) = param_6;
+  *(float *)((longlong)(pGVar2->input).consts + 0x634) = weightOutput;
   pGVar2->constVersions[99] = pGVar2->constVersions[99] + 1;
-  pRVar6 = R_RT_Handle::GetSurface((R_RT_Handle *)param_3);
+  pRVar6 = R_RT_Handle::GetSurface((R_RT_Handle *)srcColorRt);
   if (pGVar2 == (GfxCmdBufSourceState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x629,
@@ -765,15 +767,15 @@ R_Perceptual_Upsample
   if (pGVar2 != (GfxCmdBufSourceState *)0xfffffffffffff900) {
     (pGVar2->input).codeImages[6] = &(pRVar6->m_image).m_base;
     pGVar8 = rgp.blackImage;
-    if (0.0 < param_6) {
-      pRVar6 = R_RT_Handle::GetSurface((R_RT_Handle *)param_4);
+    if (0.0 < weightOutput) {
+      pRVar6 = R_RT_Handle::GetSurface((R_RT_Handle *)addColorRt);
       pGVar8 = &(pRVar6->m_image).m_base;
     }
-    pGVar2 = param_1->source;
+    pGVar2 = gfxContext->source;
     if (pGVar2 != (GfxCmdBufSourceState *)0x0) {
       if (pGVar2 != (GfxCmdBufSourceState *)0xfffffffffffff900) {
         (pGVar2->input).codeImages[4] = pGVar8;
-        pRVar6 = R_RT_Handle::GetSurface((R_RT_Handle *)param_3);
+        pRVar6 = R_RT_Handle::GetSurface((R_RT_Handle *)srcColorRt);
         GVar1 = (pRVar6->m_image).m_base.format;
         if ((GVar1 == GFX_PF_R16F) || (GVar1 == GFX_PF_R32F)) {
           lVar7 = 1;
@@ -784,8 +786,8 @@ R_Perceptual_Upsample
             lVar7 = 2;
           }
         }
-        local_58[0].source = param_1->source;
-        local_58[0].state = param_1->state;
+        local_58[0].source = gfxContext->source;
+        local_58[0].state = gfxContext->state;
         RB_FullScreenFilterInternal
                   (local_58,rgp.veilUpsampleMaterials[lVar7],
                    "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_perceptual.cpp(211)");
@@ -825,83 +827,85 @@ R_Perceptual_Upsample
 
 void __cdecl
 RB_Perceptual_Upsample
-          (GfxCmdBufContext *param_1,GfxViewInfo *param_2,R_RT_ColorHandle *param_3,
-          R_RT_ColorHandle *param_4,R_RT_ColorHandle *param_5,float param_6,float param_7)
+          (GfxCmdBufContext *gfxContext,GfxViewInfo *viewInfo,R_RT_ColorHandle *srcColorRt,
+          R_RT_ColorHandle *addColorRt,R_RT_ColorHandle *dstColorRt,float weightInput,
+          float weightOutput)
 
 {
   ushort uVar1;
-  GfxCmdBufSourceState *pGVar2;
-  GfxCmdBufState *pGVar3;
-  R_RT_Surface *pRVar4;
+  GfxCmdBufSourceState *source;
+  GfxCmdBufState *state;
+  R_RT_Surface *pRVar2;
   undefined1 local_78 [16];
   char *pcStack_68;
   char *pcStack_60;
   R_RT_ColorHandle local_58;
   R_RT_ColorHandle local_38;
   
-  R_ProfBeginNamedEvent((CmdBufState *)param_1->state,"Upsample Filter");
-  local_78._0_8_ = *(undefined8 *)param_5;
-  local_78._8_8_ = *(undefined8 *)&param_5->field_0x8;
-  pcStack_68 = *(char **)&param_5->field_0x10;
-  pcStack_60 = *(char **)&param_5->field_0x18;
-  pRVar4 = R_RT_Handle::GetSurface((R_RT_Handle *)local_78);
-  uVar1 = (pRVar4->m_image).m_base.height;
-  pRVar4 = R_RT_Handle::GetSurface((R_RT_Handle *)local_78);
-  pGVar2 = param_1->source;
+  R_ProfBeginNamedEvent((CmdBufState *)gfxContext->state,"Upsample Filter");
+  local_78._0_8_ = *(undefined8 *)dstColorRt;
+  local_78._8_8_ = *(undefined8 *)&dstColorRt->field_0x8;
+  pcStack_68 = *(char **)&dstColorRt->field_0x10;
+  pcStack_60 = *(char **)&dstColorRt->field_0x18;
+  pRVar2 = R_RT_Handle::GetSurface((R_RT_Handle *)local_78);
+  uVar1 = (pRVar2->m_image).m_base.height;
+  pRVar2 = R_RT_Handle::GetSurface((R_RT_Handle *)local_78);
+  source = gfxContext->source;
   R_SetRenderTargetSize
-            (pGVar2,(uint)(pRVar4->m_image).m_base.width,(uint)uVar1,GFX_USE_VIEWPORT_FULL);
-  local_58._0_8_ = *(undefined8 *)param_5;
-  local_58._8_8_ = *(undefined8 *)&param_5->field_0x8;
-  local_58._16_8_ = *(undefined8 *)&param_5->field_0x10;
-  local_58._24_8_ = *(undefined8 *)&param_5->field_0x18;
-  local_78._0_8_ = param_1->source;
-  local_78._8_8_ = param_1->state;
+            (source,(uint)(pRVar2->m_image).m_base.width,(uint)uVar1,GFX_USE_VIEWPORT_FULL);
+  local_58._0_8_ = *(undefined8 *)dstColorRt;
+  local_58._8_8_ = *(undefined8 *)&dstColorRt->field_0x8;
+  local_58._16_8_ = *(undefined8 *)&dstColorRt->field_0x10;
+  local_58._24_8_ = *(undefined8 *)&dstColorRt->field_0x18;
+  local_78._0_8_ = gfxContext->source;
+  local_78._8_8_ = gfxContext->state;
   R_SetRenderTargetsInternal_ColorOnly
             ((GfxCmdBufContext *)local_78,&local_58,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_perceptual.cpp(220)");
-  local_58._0_8_ = *(undefined8 *)param_4;
-  local_58._8_8_ = *(undefined8 *)&param_4->field_0x8;
-  local_58._16_8_ = *(undefined8 *)&param_4->field_0x10;
-  local_58._24_8_ = *(undefined8 *)&param_4->field_0x18;
-  local_38._0_8_ = *(undefined8 *)param_3;
-  local_38._8_8_ = *(undefined8 *)&param_3->field_0x8;
-  local_38._16_8_ = *(undefined8 *)&param_3->field_0x10;
-  local_38._24_8_ = *(undefined8 *)&param_3->field_0x18;
-  local_78._0_8_ = param_1->source;
-  local_78._8_8_ = param_1->state;
-  R_Perceptual_Upsample((GfxCmdBufContext *)local_78,param_2,&local_38,&local_58,param_6,param_7);
-  local_38._0_8_ = *(undefined8 *)param_5;
-  local_38._8_8_ = *(undefined8 *)&param_5->field_0x8;
-  local_38._16_8_ = *(undefined8 *)&param_5->field_0x10;
-  local_38._24_8_ = *(undefined8 *)&param_5->field_0x18;
+  local_58._0_8_ = *(undefined8 *)addColorRt;
+  local_58._8_8_ = *(undefined8 *)&addColorRt->field_0x8;
+  local_58._16_8_ = *(undefined8 *)&addColorRt->field_0x10;
+  local_58._24_8_ = *(undefined8 *)&addColorRt->field_0x18;
+  local_38._0_8_ = *(undefined8 *)srcColorRt;
+  local_38._8_8_ = *(undefined8 *)&srcColorRt->field_0x8;
+  local_38._16_8_ = *(undefined8 *)&srcColorRt->field_0x10;
+  local_38._24_8_ = *(undefined8 *)&srcColorRt->field_0x18;
+  local_78._0_8_ = gfxContext->source;
+  local_78._8_8_ = gfxContext->state;
+  R_Perceptual_Upsample
+            ((GfxCmdBufContext *)local_78,viewInfo,&local_38,&local_58,weightInput,weightOutput);
+  local_38._0_8_ = *(undefined8 *)dstColorRt;
+  local_38._8_8_ = *(undefined8 *)&dstColorRt->field_0x8;
+  local_38._16_8_ = *(undefined8 *)&dstColorRt->field_0x10;
+  local_38._24_8_ = *(undefined8 *)&dstColorRt->field_0x18;
   R_AddRenderTargetTransition
-            (param_1->state,&local_38,RENDERTARGET_TRANSITION_MODE_READ,
+            (gfxContext->state,&local_38,RENDERTARGET_TRANSITION_MODE_READ,
              D3D12_RESOURCE_BARRIER_FLAG_NONE);
-  R_FlushResourceTransitions((CmdBufState *)param_1->state);
-  if (pGVar2 == (GfxCmdBufSourceState *)0x0) {
+  R_FlushResourceTransitions((CmdBufState *)gfxContext->state);
+  if (source == (GfxCmdBufSourceState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x629,
                        ASSERT_TYPE_ASSERT,"(source)","%s");
   }
-  if (pGVar2 == (GfxCmdBufSourceState *)0xfffffffffffff900) {
+  if (source == (GfxCmdBufSourceState *)0xfffffffffffff900) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x5be,
                        ASSERT_TYPE_ASSERT,"(input)","%s");
   }
-  (pGVar2->input).codeImages[6] = (GfxImage *)0x0;
-  if (pGVar2 == (GfxCmdBufSourceState *)0x0) {
+  (source->input).codeImages[6] = (GfxImage *)0x0;
+  if (source == (GfxCmdBufSourceState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x629,
                        ASSERT_TYPE_ASSERT,"(source)","%s");
   }
-  if (pGVar2 == (GfxCmdBufSourceState *)0xfffffffffffff900) {
+  if (source == (GfxCmdBufSourceState *)0xfffffffffffff900) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x5be,
                        ASSERT_TYPE_ASSERT,"(input)","%s");
   }
-  pGVar3 = param_1->state;
-  (pGVar2->input).codeImages[4] = (GfxImage *)0x0;
-  R_ProfEndNamedEvent((CmdBufState *)pGVar3);
+  state = gfxContext->state;
+  (source->input).codeImages[4] = (GfxImage *)0x0;
+  R_ProfEndNamedEvent((CmdBufState *)state);
   return;
 }
 
@@ -942,8 +946,9 @@ RB_Perceptual_Upsample
 
 void __cdecl
 R_Perceptual_UpsampleCS
-          (ComputeCmdBufState *param_1,GfxViewInfo *param_2,R_RT_ColorHandle *param_3,
-          R_RT_ColorHandle *param_4,R_RT_ColorHandle *param_5,float param_6,float param_7)
+          (ComputeCmdBufState *computeState,GfxViewInfo *viewInfo,R_RT_ColorHandle *srcColorRt,
+          R_RT_ColorHandle *dstColorRt,R_RT_ColorHandle *addColorRt,float weightInput,
+          float weightOutput)
 
 {
   undefined1 auVar1 [16];
@@ -977,12 +982,12 @@ R_Perceptual_UpsampleCS
   
   local_a8 = __security_cookie ^ (ulonglong)auStackY_178;
   auVar11 = ZEXT464(0x3f800000);
-  local_f8.m_surfaceID = *(ushort *)&param_4->field_0x0;
-  local_f8._2_6_ = *(undefined6 *)&param_4->field_0x2;
-  local_f8.m_tracking.m_allocCounter = *(uint *)&param_4->field_0x8;
-  local_f8.m_tracking._4_4_ = *(undefined4 *)&param_4->field_0xc;
-  local_f8.m_tracking.m_name = *(char **)&param_4->field_0x10;
-  local_f8.m_tracking.m_location = *(char **)&param_4->field_0x18;
+  local_f8.m_surfaceID = *(ushort *)&dstColorRt->field_0x0;
+  local_f8._2_6_ = *(undefined6 *)&dstColorRt->field_0x2;
+  local_f8.m_tracking.m_allocCounter = *(uint *)&dstColorRt->field_0x8;
+  local_f8.m_tracking._4_4_ = *(undefined4 *)&dstColorRt->field_0xc;
+  local_f8.m_tracking.m_name = *(char **)&dstColorRt->field_0x10;
+  local_f8.m_tracking.m_location = *(char **)&dstColorRt->field_0x18;
   auVar1 = vmaxss_avx(ZEXT416((uint)(((float)vidConfig.displayHeight * 0.0009259259) /
                                     vidConfig.aspectRatioScenePixel)),auVar11._0_16_);
   auVar13 = ZEXT1664(auVar1);
@@ -1067,13 +1072,13 @@ R_Perceptual_UpsampleCS
   }
   pRVar5 = R_RT_Handle::GetSurface(&local_f8);
   local_128 = R_Texture_GetResident((pRVar5->m_image).m_base.textureId);
-  R_SetComputeRWTextures(param_1,0,1,&local_128);
-  local_f8.m_surfaceID = *(ushort *)&param_3->field_0x0;
-  local_f8._2_6_ = *(undefined6 *)&param_3->field_0x2;
-  local_f8.m_tracking.m_allocCounter = *(uint *)&param_3->field_0x8;
-  local_f8.m_tracking._4_4_ = *(undefined4 *)&param_3->field_0xc;
-  local_f8.m_tracking.m_name = *(char **)&param_3->field_0x10;
-  local_f8.m_tracking.m_location = *(char **)&param_3->field_0x18;
+  R_SetComputeRWTextures(computeState,0,1,&local_128);
+  local_f8.m_surfaceID = *(ushort *)&srcColorRt->field_0x0;
+  local_f8._2_6_ = *(undefined6 *)&srcColorRt->field_0x2;
+  local_f8.m_tracking.m_allocCounter = *(uint *)&srcColorRt->field_0x8;
+  local_f8.m_tracking._4_4_ = *(undefined4 *)&srcColorRt->field_0xc;
+  local_f8.m_tracking.m_name = *(char **)&srcColorRt->field_0x10;
+  local_f8.m_tracking.m_location = *(char **)&srcColorRt->field_0x18;
   pRVar4 = R_RT_GetViewInternal(&local_120,&local_f8,0,0);
   local_148.m_surfaceID = pRVar4->m_surfaceID;
   local_148._2_2_ = *(undefined2 *)&pRVar4->field_0x2;
@@ -1154,13 +1159,13 @@ LAB_1420de62a:
   }
   pRVar5 = R_RT_Handle::GetSurface(&local_f8);
   local_128 = R_Texture_GetResident((pRVar5->m_image).m_base.textureId);
-  R_SetComputeTextures(param_1,0,1,&local_128);
-  local_f8.m_surfaceID = *(ushort *)&param_5->field_0x0;
-  local_f8._2_6_ = *(undefined6 *)&param_5->field_0x2;
-  local_f8.m_tracking.m_allocCounter = *(uint *)&param_5->field_0x8;
-  local_f8.m_tracking._4_4_ = *(undefined4 *)&param_5->field_0xc;
-  local_f8.m_tracking.m_name = *(char **)&param_5->field_0x10;
-  local_f8.m_tracking.m_location = *(char **)&param_5->field_0x18;
+  R_SetComputeTextures(computeState,0,1,&local_128);
+  local_f8.m_surfaceID = *(ushort *)&addColorRt->field_0x0;
+  local_f8._2_6_ = *(undefined6 *)&addColorRt->field_0x2;
+  local_f8.m_tracking.m_allocCounter = *(uint *)&addColorRt->field_0x8;
+  local_f8.m_tracking._4_4_ = *(undefined4 *)&addColorRt->field_0xc;
+  local_f8.m_tracking.m_name = *(char **)&addColorRt->field_0x10;
+  local_f8.m_tracking.m_location = *(char **)&addColorRt->field_0x18;
   pRVar4 = R_RT_GetViewInternal(&local_120,&local_f8,0,0);
   local_148.m_surfaceID = pRVar4->m_surfaceID;
   local_148._2_2_ = *(undefined2 *)&pRVar4->field_0x2;
@@ -1221,39 +1226,39 @@ LAB_1420de62a:
   if (uVar8 == 0) {
     if (local_148.m_tracking.m_allocCounter == 0) {
 LAB_1420de801:
-      if (param_7 <= 0.0) {
-        local_128 = R_Texture_Get(param_1->data,(rgp.blackImage)->textureId);
+      if (weightOutput <= 0.0) {
+        local_128 = R_Texture_Get(computeState->data,(rgp.blackImage)->textureId);
       }
       else {
         pRVar5 = R_RT_Handle::GetSurface(&local_f8);
         local_128 = R_Texture_GetResident((pRVar5->m_image).m_base.textureId);
       }
-      R_SetComputeTextures(param_1,1,1,&local_128);
-      R_SetComputeShader(param_1,rgp.veilUpsampleComputeShader);
-      pRVar5 = R_RT_Handle::GetSurface((R_RT_Handle *)param_4);
+      R_SetComputeTextures(computeState,1,1,&local_128);
+      R_SetComputeShader(computeState,rgp.veilUpsampleComputeShader);
+      pRVar5 = R_RT_Handle::GetSurface((R_RT_Handle *)dstColorRt);
       auVar12 = ZEXT1664(CONCAT124(auVar11._4_12_,
                                    auVar11._0_4_ / (float)(pRVar5->m_image).m_base.height));
-      pRVar5 = R_RT_Handle::GetSurface((R_RT_Handle *)param_4);
+      pRVar5 = R_RT_Handle::GetSurface((R_RT_Handle *)dstColorRt);
       auVar11 = ZEXT1664(CONCAT124(auVar11._4_12_,
                                    auVar11._0_4_ / (float)(pRVar5->m_image).m_base.width));
-      pRVar5 = R_RT_Handle::GetSurface((R_RT_Handle *)param_4);
+      pRVar5 = R_RT_Handle::GetSurface((R_RT_Handle *)dstColorRt);
       fVar10 = (float)(pRVar5->m_image).m_base.height;
-      pRVar5 = R_RT_Handle::GetSurface((R_RT_Handle *)param_4);
+      pRVar5 = R_RT_Handle::GetSurface((R_RT_Handle *)dstColorRt);
       local_d8 = (float)(pRVar5->m_image).m_base.width;
-      local_c8 = param_6;
+      local_c8 = weightInput;
       local_d0 = auVar11._0_4_;
       local_cc = auVar12._0_4_;
       local_c0 = auVar13._0_4_;
       local_bc = auVar14._0_4_;
       local_d4 = fVar10;
-      local_c4 = param_7;
-      R_UploadAndSetComputeConstants(param_1,0,&local_d8,0x30,(void *)0x0);
-      local_128 = (GfxTexture *)param_1->data->globalSceneConstantBuffer->_padding_;
-      R_SetComputeConstantBuffers(param_1,7,1,(ID3D12Resource **)&local_128);
-      pRVar5 = R_RT_Handle::GetSurface((R_RT_Handle *)param_4);
+      local_c4 = weightOutput;
+      R_UploadAndSetComputeConstants(computeState,0,&local_d8,0x30,(void *)0x0);
+      local_128 = (GfxTexture *)computeState->data->globalSceneConstantBuffer->_padding_;
+      R_SetComputeConstantBuffers(computeState,7,1,(ID3D12Resource **)&local_128);
+      pRVar5 = R_RT_Handle::GetSurface((R_RT_Handle *)dstColorRt);
       uVar8 = (pRVar5->m_image).m_base.width;
-      pRVar5 = R_RT_Handle::GetSurface((R_RT_Handle *)param_4);
-      R_Dispatch(param_1,uVar8 + 7 >> 3,(pRVar5->m_image).m_base.height + 7 >> 3,1);
+      pRVar5 = R_RT_Handle::GetSurface((R_RT_Handle *)dstColorRt);
+      R_Dispatch(computeState,uVar8 + 7 >> 3,(pRVar5->m_image).m_base.height + 7 >> 3,1);
       return;
     }
     pcVar9 = "(!this->m_tracking.m_allocCounter)";
@@ -1283,7 +1288,7 @@ LAB_1420de801:
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl R_Perceptual_UpdateVeilWeights(bool param_1)
+void __cdecl R_Perceptual_UpdateVeilWeights(bool useNightAndThermalVisionCombo)
 
 {
   undefined1 auVar1 [16];
@@ -1302,7 +1307,7 @@ void __cdecl R_Perceptual_UpdateVeilWeights(bool param_1)
   pdVar3 = DCONST_DVARVEC3_r_nvg_veilFalloffWeight1;
   pdVar2 = DCONST_DVARVEC3_r_veilFalloffWeight1;
   local_38 = __security_cookie ^ (ulonglong)auStackY_98;
-  if (param_1) {
+  if (useNightAndThermalVisionCombo) {
     if (DCONST_DVARVEC3_r_nvg_veilFalloffWeight1 == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2de,
@@ -1488,18 +1493,18 @@ RB_Perceptual_CommitMipChain
   uint uVar5;
   R_RT_Handle *pRVar6;
   R_RT_Surface *pRVar7;
-  GfxCmdBufState *pGVar8;
-  uint uVar9;
+  GfxCmdBufState *state;
+  uint uVar8;
+  R_RT_Flags RVar9;
   R_RT_Flags RVar10;
-  R_RT_Flags RVar11;
   R_RT_Handle local_88;
   R_RT_ColorHandle local_68;
   R_RT_Handle local_48;
   
   memset(__return_storage_ptr__,0,0x128);
   pdVar3 = r_deviceDebug;
-  uVar9 = (param_2 - 1) + param_3;
-  if (9 < uVar9) {
+  uVar8 = (param_2 - 1) + param_3;
+  if (9 < uVar8) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_perceptual.cpp",0x147,
                        ASSERT_TYPE_ASSERT,
@@ -1521,11 +1526,11 @@ RB_Perceptual_CommitMipChain
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_r_esramPostFX);
     if ((pdVar2->current).enabled != false) {
-      RVar10 = R_RT_Flag_PreferESRAM;
+      RVar9 = R_RT_Flag_PreferESRAM;
       goto LAB_1420db80f;
     }
   }
-  RVar10 = R_RT_Flag_MaskBaseOnly;
+  RVar9 = R_RT_Flag_MaskBaseOnly;
 LAB_1420db80f:
   pdVar3 = DCONST_DVARINT_r_dccPostFX;
   if (DCONST_DVARINT_r_dccPostFX == (dvar_t *)0x0) {
@@ -1534,31 +1539,31 @@ LAB_1420db80f:
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARINT_r_dccPostFX);
-  RVar11 = R_RT_Flag_RTView;
+  RVar10 = R_RT_Flag_RTView;
   if ((pdVar3->current).integer == 1) {
-    RVar11 = R_RT_Flag_RTView|R_RT_Flag_Dcc;
+    RVar10 = R_RT_Flag_RTView|R_RT_Flag_Dcc;
   }
   __return_storage_ptr__->mipBegin = param_2;
-  __return_storage_ptr__->mipEnd = uVar9;
-  if (uVar9 < param_2) {
-    pGVar8 = param_1->state;
+  __return_storage_ptr__->mipEnd = uVar8;
+  if (uVar8 < param_2) {
+    state = param_1->state;
   }
   else {
     do {
       uVar4 = param_4 >> ((byte)param_2 & 0x1f);
-      uVar9 = 1;
+      uVar8 = 1;
       if (1 < (int)uVar4) {
-        uVar9 = uVar4;
+        uVar8 = uVar4;
       }
       uVar5 = param_5 >> ((byte)param_2 & 0x1f);
       uVar4 = 1;
       if (1 < (int)uVar5) {
         uVar4 = uVar5;
       }
-      pRVar6 = R_RT_CreateInternal(&local_48,uVar9,uVar4,uVar9,uVar4,1,1,1,
+      pRVar6 = R_RT_CreateInternal(&local_48,uVar8,uVar4,uVar8,uVar4,1,1,1,
                                    *(GfxPixelFormat *)
                                     (&g_R_RT_renderTargetFmts + (ulonglong)param_6 * 4),
-                                   RVar11 | RVar10,R_RT_FlagInternal_None,&colorBlack,
+                                   RVar10 | RVar9,R_RT_FlagInternal_None,&colorBlack,
                                    D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE|
                                    D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,
                                    (*param_7)[param_2],0,(R_RT_Placement *)0x0,
@@ -1611,7 +1616,7 @@ LAB_1420db80f:
       *(undefined4 *)&pRVar1->field_0x14 = local_88.m_tracking.m_name._4_4_;
       *(undefined4 *)&pRVar1->field_0x18 = local_88.m_tracking.m_location._0_4_;
       *(undefined4 *)&pRVar1->field_0x1c = local_88.m_tracking.m_location._4_4_;
-      pGVar8 = param_1->state;
+      state = param_1->state;
       local_68._0_4_ = local_88._0_4_;
       local_68._4_4_ = local_88._4_4_;
       local_68._8_4_ = local_88.m_tracking.m_allocCounter;
@@ -1621,12 +1626,12 @@ LAB_1420db80f:
       local_68._24_4_ = local_88.m_tracking.m_location._0_4_;
       local_68._28_4_ = local_88.m_tracking.m_location._4_4_;
       R_AddRenderTargetTransition
-                (pGVar8,&local_68,RENDERTARGET_TRANSITION_MODE_WRITE,
-                 D3D12_RESOURCE_BARRIER_FLAG_NONE);
+                (state,&local_68,RENDERTARGET_TRANSITION_MODE_WRITE,D3D12_RESOURCE_BARRIER_FLAG_NONE
+                );
       param_2 = param_2 + 1;
     } while (param_2 <= __return_storage_ptr__->mipEnd);
   }
-  R_FlushResourceTransitions((CmdBufState *)pGVar8);
+  R_FlushResourceTransitions((CmdBufState *)state);
   return __return_storage_ptr__;
 }
 
@@ -1649,22 +1654,22 @@ LAB_1420db80f:
 
 void __cdecl
 RB_Perceptual_DecommitMipChain
-          (GfxCmdBufContext *param_1,RB_Perceptual_MipChain *param_2,uint param_3,uint param_4)
+          (GfxCmdBufContext *gfxContext,RB_Perceptual_MipChain *mipChain,uint mipBegin,uint mipEnd)
 
 {
   R_RT_ColorHandle *pRVar1;
   GfxCmdBufContext local_38;
   R_RT_ColorHandle local_28;
   
-  if (param_4 < param_3) {
+  if (mipEnd < mipBegin) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_perceptual.cpp",0x15e,
                        ASSERT_TYPE_ASSERT,"(mipBegin <= mipEnd)","%s");
   }
-  for (; param_3 <= param_4; param_3 = param_3 + 1) {
-    local_38.source = param_1->source;
-    local_38.state = param_1->state;
-    pRVar1 = param_2->colorRts + param_3;
+  for (; mipBegin <= mipEnd; mipBegin = mipBegin + 1) {
+    local_38.source = gfxContext->source;
+    local_38.state = gfxContext->state;
+    pRVar1 = mipChain->colorRts + mipBegin;
     local_28._0_8_ = *(undefined8 *)pRVar1;
     local_28._8_8_ = *(undefined8 *)&pRVar1->field_0x8;
     local_28._16_8_ = *(undefined8 *)&pRVar1->field_0x10;
@@ -1696,66 +1701,66 @@ RB_Perceptual_DecommitMipChain
 
 void __cdecl
 RB_Perceptual_DownsampleScene
-          (GfxCmdBufContext *param_1,RB_Perceptual_MipChain *param_2,GfxViewInfo *param_3,
-          R_RT_ColorHandle *param_4,VeilTonemapMode param_5,uint param_6)
+          (GfxCmdBufContext *gfxContext,RB_Perceptual_MipChain *dstMipChain,GfxViewInfo *viewInfo,
+          R_RT_ColorHandle *srcRt,VeilTonemapMode tonemapMode,uint mipTonemapCutoff)
 
 {
   R_RT_ColorHandle *pRVar1;
-  VeilTonemapMode VVar2;
-  uint uVar3;
+  VeilTonemapMode tonemapMode_00;
+  uint uVar2;
+  undefined8 uVar3;
   undefined8 uVar4;
   undefined8 uVar5;
   undefined8 uVar6;
-  undefined8 uVar7;
   GfxCmdBufContext local_88;
   R_RT_ColorHandle local_78;
   R_RT_ColorHandle local_58;
   R_RT_ColorHandle local_38;
   
-  R_ProfBeginNamedEvent((CmdBufState *)param_1->state,"RB_Perceptual_DownsampleScene");
+  R_ProfBeginNamedEvent((CmdBufState *)gfxContext->state,"RB_Perceptual_DownsampleScene");
   R_GPU_BeginTimer(GPU_TIMER_DOWNSAMPLE);
-  R_Set2D(param_1->source);
-  if (param_6 <= param_2->mipEnd) {
-    uVar4 = *(undefined8 *)param_4;
-    uVar5 = *(undefined8 *)&param_4->field_0x8;
-    uVar6 = *(undefined8 *)&param_4->field_0x10;
-    uVar7 = *(undefined8 *)&param_4->field_0x18;
-    uVar3 = param_2->mipBegin;
-    if (uVar3 <= param_2->mipEnd) {
+  R_Set2D(gfxContext->source);
+  if (mipTonemapCutoff <= dstMipChain->mipEnd) {
+    uVar3 = *(undefined8 *)srcRt;
+    uVar4 = *(undefined8 *)&srcRt->field_0x8;
+    uVar5 = *(undefined8 *)&srcRt->field_0x10;
+    uVar6 = *(undefined8 *)&srcRt->field_0x18;
+    uVar2 = dstMipChain->mipBegin;
+    if (uVar2 <= dstMipChain->mipEnd) {
       do {
-        pRVar1 = param_2->colorRts + uVar3;
+        pRVar1 = dstMipChain->colorRts + uVar2;
         local_78._0_8_ = *(undefined8 *)pRVar1;
         local_78._8_8_ = *(undefined8 *)&pRVar1->field_0x8;
         local_78._16_8_ = *(undefined8 *)&pRVar1->field_0x10;
         local_78._24_8_ = *(undefined8 *)&pRVar1->field_0x18;
-        local_88.source = param_1->source;
-        local_88.state = param_1->state;
-        VVar2 = R_VEIL_TONEMAP_DISABLED;
-        if (uVar3 < param_6) {
-          VVar2 = param_5;
+        local_88.source = gfxContext->source;
+        local_88.state = gfxContext->state;
+        tonemapMode_00 = R_VEIL_TONEMAP_DISABLED;
+        if (uVar2 < mipTonemapCutoff) {
+          tonemapMode_00 = tonemapMode;
         }
-        local_58._0_8_ = uVar4;
-        local_58._8_8_ = uVar5;
-        local_58._16_8_ = uVar6;
-        local_58._24_8_ = uVar7;
+        local_58._0_8_ = uVar3;
+        local_58._8_8_ = uVar4;
+        local_58._16_8_ = uVar5;
+        local_58._24_8_ = uVar6;
         local_38._0_8_ = local_78._0_8_;
         local_38._8_8_ = local_78._8_8_;
         local_38._16_8_ = local_78._16_8_;
         local_38._24_8_ = local_78._24_8_;
-        RB_Perceptual_Downsample(&local_88,param_3,&local_58,&local_78,VVar2);
-        uVar3 = uVar3 + 1;
-        uVar4 = local_38._0_8_;
-        uVar5 = local_38._8_8_;
-        uVar6 = local_38._16_8_;
-        uVar7 = local_38._24_8_;
-      } while (uVar3 <= param_2->mipEnd);
+        RB_Perceptual_Downsample(&local_88,viewInfo,&local_58,&local_78,tonemapMode_00);
+        uVar2 = uVar2 + 1;
+        uVar3 = local_38._0_8_;
+        uVar4 = local_38._8_8_;
+        uVar5 = local_38._16_8_;
+        uVar6 = local_38._24_8_;
+      } while (uVar2 <= dstMipChain->mipEnd);
     }
-    local_88.source = param_1->source;
-    local_88.state = param_1->state;
+    local_88.source = gfxContext->source;
+    local_88.state = gfxContext->state;
     R_SetRenderTargetsInternal_None
               (&local_88,"c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_perceptual.cpp(385)");
     R_GPU_EndTimer();
-    R_ProfEndNamedEvent((CmdBufState *)param_1->state);
+    R_ProfEndNamedEvent((CmdBufState *)gfxContext->state);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -1784,54 +1789,54 @@ RB_Perceptual_DownsampleScene
 
 void __cdecl
 RB_Perceptual_UpsampleScene
-          (GfxCmdBufContext *param_1,GfxViewInfo *param_2,uint param_3,uint param_4,
-          RB_Perceptual_MipChain *param_5,RB_Perceptual_MipChain *param_6,float *param_7)
+          (GfxCmdBufContext *gfxContext,GfxViewInfo *viewInfo,uint baseMip,uint mipCount,
+          RB_Perceptual_MipChain *srcMipChain,RB_Perceptual_MipChain *dstMipChain,float *weights)
 
 {
   R_RT_ColorHandle *pRVar1;
   int iVar2;
   longlong lVar3;
   int iVar4;
-  GfxCmdBufState *pGVar5;
-  float fVar6;
-  float fVar7;
+  GfxCmdBufState *state;
+  float weightInput;
+  float fVar5;
   GfxCmdBufContext local_c8;
   R_RT_ColorHandle local_b8;
   R_RT_ColorHandle local_98;
   R_RT_ColorHandle local_78;
   R_RT_ColorHandle local_58;
   
-  pGVar5 = param_1->state;
-  R_ProfBeginNamedEvent((CmdBufState *)pGVar5,"RB_Perceptual_UpsampleScene");
+  state = gfxContext->state;
+  R_ProfBeginNamedEvent((CmdBufState *)state,"RB_Perceptual_UpsampleScene");
   R_GPU_BeginTimer(GPU_TIMER_VEIL);
-  R_Set2D(param_1->source);
-  iVar2 = param_4 - 1;
-  pRVar1 = param_5->colorRts + ((param_3 - 1) + param_4);
+  R_Set2D(gfxContext->source);
+  iVar2 = mipCount - 1;
+  pRVar1 = srcMipChain->colorRts + ((baseMip - 1) + mipCount);
   if (0 < iVar2) {
-    iVar4 = iVar2 + param_3;
-    fVar7 = 1.0;
+    iVar4 = iVar2 + baseMip;
+    fVar5 = 1.0;
     lVar3 = (longlong)iVar2;
     local_58._0_8_ = *(undefined8 *)pRVar1;
     local_58._8_8_ = *(undefined8 *)&pRVar1->field_0x8;
     local_58._16_8_ = *(undefined8 *)&pRVar1->field_0x10;
     local_58._24_8_ = *(undefined8 *)&pRVar1->field_0x18;
     do {
-      fVar6 = fVar7;
+      weightInput = fVar5;
       if (lVar3 == iVar2) {
-        fVar6 = param_7[lVar3];
+        weightInput = weights[lVar3];
       }
-      pRVar1 = param_6->colorRts + (iVar4 - 1U);
+      pRVar1 = dstMipChain->colorRts + (iVar4 - 1U);
       local_b8._0_8_ = *(undefined8 *)pRVar1;
       local_b8._8_8_ = *(undefined8 *)&pRVar1->field_0x8;
       local_b8._16_8_ = *(undefined8 *)&pRVar1->field_0x10;
       local_b8._24_8_ = *(undefined8 *)&pRVar1->field_0x18;
-      pRVar1 = param_5->colorRts + (iVar4 - 1U);
+      pRVar1 = srcMipChain->colorRts + (iVar4 - 1U);
       local_98._0_8_ = *(undefined8 *)pRVar1;
       local_98._8_8_ = *(undefined8 *)&pRVar1->field_0x8;
       local_98._16_8_ = *(undefined8 *)&pRVar1->field_0x10;
       local_98._24_8_ = *(undefined8 *)&pRVar1->field_0x18;
-      local_c8.source = param_1->source;
-      local_c8.state = param_1->state;
+      local_c8.source = gfxContext->source;
+      local_c8.state = gfxContext->state;
       local_78._0_8_ = local_58._0_8_;
       local_78._8_8_ = local_58._8_8_;
       local_78._16_8_ = local_58._16_8_;
@@ -1841,18 +1846,18 @@ RB_Perceptual_UpsampleScene
       local_58._16_8_ = local_b8._16_8_;
       local_58._24_8_ = local_b8._24_8_;
       RB_Perceptual_Upsample
-                (&local_c8,param_2,&local_78,&local_98,&local_b8,fVar6,param_7[lVar3 + -1]);
+                (&local_c8,viewInfo,&local_78,&local_98,&local_b8,weightInput,weights[lVar3 + -1]);
       iVar4 = iVar4 + -1;
       lVar3 = lVar3 + -1;
     } while (0 < lVar3);
-    pGVar5 = param_1->state;
+    state = gfxContext->state;
   }
-  local_c8.source = param_1->source;
-  local_c8.state = param_1->state;
+  local_c8.source = gfxContext->source;
+  local_c8.state = gfxContext->state;
   R_SetRenderTargetsInternal_None
             (&local_c8,"c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_perceptual.cpp(420)");
   R_GPU_EndTimer();
-  R_ProfEndNamedEvent((CmdBufState *)pGVar5);
+  R_ProfEndNamedEvent((CmdBufState *)state);
   return;
 }
 
@@ -1880,8 +1885,8 @@ RB_Perceptual_UpsampleScene
 
 void __cdecl
 RB_Perceptual_ScatterBlurScene
-          (GfxCmdBufContext *param_1,GfxViewInfo *param_2,R_RT_ColorHandle *param_3,
-          R_RT_ColorHandle *param_4,bool param_5)
+          (GfxCmdBufContext *gfxContext,GfxViewInfo *viewInfo,R_RT_ColorHandle *sceneColorSrcRt,
+          R_RT_ColorHandle *sceneColorDstRt,bool glossy)
 
 {
   ushort uVar1;
@@ -1896,18 +1901,18 @@ RB_Perceptual_ScatterBlurScene
   uint uVar10;
   uint uVar11;
   uint uVar12;
-  GfxCmdBufSourceState *pGVar13;
-  R_RT_Surface *pRVar14;
-  R_RT_Handle *pRVar15;
-  ulonglong *puVar16;
-  uint uVar17;
-  ulonglong *puVar18;
-  uint *puVar19;
-  uint uVar20;
-  ulonglong uVar21;
-  float fVar22;
-  undefined1 auVar23 [64];
-  float fVar24;
+  GfxCmdBufSourceState *viewInfo_00;
+  R_RT_Surface *pRVar13;
+  R_RT_Handle *pRVar14;
+  ulonglong *puVar15;
+  uint uVar16;
+  ulonglong *puVar17;
+  uint *puVar18;
+  uint uVar19;
+  ulonglong uVar20;
+  float fVar21;
+  undefined1 auVar22 [64];
+  float fVar23;
   undefined1 auStackY_228 [32];
   undefined8 local_1c8;
   undefined8 uStack_1c0;
@@ -1932,55 +1937,55 @@ RB_Perceptual_ScatterBlurScene
   ulonglong local_78;
   
   local_78 = __security_cookie ^ (ulonglong)auStackY_228;
-  local_188.source = (GfxCmdBufSourceState *)param_2;
-  local_168 = (R_RT_Handle *)param_4;
-  pRVar14 = R_RT_Handle::GetSurface((R_RT_Handle *)param_4);
-  if ((pRVar14->m_image).m_base.format != DAT_148003a2c) {
+  local_188.source = (GfxCmdBufSourceState *)viewInfo;
+  local_168 = (R_RT_Handle *)sceneColorDstRt;
+  pRVar13 = R_RT_Handle::GetSurface((R_RT_Handle *)sceneColorDstRt);
+  if ((pRVar13->m_image).m_base.format != DAT_148003a2c) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_perceptual.cpp",0x1b0,
                        ASSERT_TYPE_ASSERT,
                        "(sceneColorDstRt.GetFormat() == R_RT_PixelFormatFromRenderTargetFormat( GFX_RENDERTARGET_FORMAT_SCENEBUFFER ))"
                        ,"%s");
   }
-  local_118[0] = *(ulonglong *)param_3;
-  local_118[1] = *(ulonglong *)&param_3->field_0x8;
-  local_118[2] = *(ulonglong *)&param_3->field_0x10;
-  local_118[3] = *(ulonglong *)&param_3->field_0x18;
-  auVar23 = ZEXT1264(ZEXT812(0));
-  uVar17 = 0;
-  puVar19 = (uint *)&local_f8;
+  local_118[0] = *(ulonglong *)sceneColorSrcRt;
+  local_118[1] = *(ulonglong *)&sceneColorSrcRt->field_0x8;
+  local_118[2] = *(ulonglong *)&sceneColorSrcRt->field_0x10;
+  local_118[3] = *(ulonglong *)&sceneColorSrcRt->field_0x18;
+  auVar22 = ZEXT1264(ZEXT812(0));
+  uVar16 = 0;
+  puVar18 = (uint *)&local_f8;
   do {
-    local_1a8._0_2_ = *(ushort *)&param_4->field_0x0;
-    local_1a8._2_6_ = *(undefined6 *)&param_4->field_0x2;
-    uStack_1a0._0_4_ = *(uint *)&param_4->field_0x8;
-    uStack_1a0._4_4_ = *(undefined4 *)&param_4->field_0xc;
-    uStack_198 = *(char **)&param_4->field_0x10;
-    uStack_190 = *(char **)&param_4->field_0x18;
-    pRVar15 = R_RT_GetViewInternal((R_RT_Handle *)&local_158,(R_RT_Handle *)&local_1a8,-1,uVar17);
-    local_1c8._0_2_ = pRVar15->m_surfaceID;
-    local_1c8._2_6_ = *(undefined6 *)&pRVar15->field_0x2;
-    local_1a8._0_2_ = pRVar15->m_surfaceID;
-    local_1a8._2_6_ = *(undefined6 *)&pRVar15->field_0x2;
-    pRVar3 = &pRVar15->m_tracking;
+    local_1a8._0_2_ = *(ushort *)&sceneColorDstRt->field_0x0;
+    local_1a8._2_6_ = *(undefined6 *)&sceneColorDstRt->field_0x2;
+    uStack_1a0._0_4_ = *(uint *)&sceneColorDstRt->field_0x8;
+    uStack_1a0._4_4_ = *(undefined4 *)&sceneColorDstRt->field_0xc;
+    uStack_198 = *(char **)&sceneColorDstRt->field_0x10;
+    uStack_190 = *(char **)&sceneColorDstRt->field_0x18;
+    pRVar14 = R_RT_GetViewInternal((R_RT_Handle *)&local_158,(R_RT_Handle *)&local_1a8,-1,uVar16);
+    local_1c8._0_2_ = pRVar14->m_surfaceID;
+    local_1c8._2_6_ = *(undefined6 *)&pRVar14->field_0x2;
+    local_1a8._0_2_ = pRVar14->m_surfaceID;
+    local_1a8._2_6_ = *(undefined6 *)&pRVar14->field_0x2;
+    pRVar3 = &pRVar14->m_tracking;
     uStack_1c0._0_4_ = pRVar3->m_allocCounter;
     uStack_1c0._4_4_ = *(uint *)&pRVar3->field_0x4;
     uStack_1a0._0_4_ = pRVar3->m_allocCounter;
     uStack_1a0._4_4_ = *(undefined4 *)&pRVar3->field_0x4;
-    ppcVar4 = &(pRVar15->m_tracking).m_name;
+    ppcVar4 = &(pRVar14->m_tracking).m_name;
     uStack_198 = *ppcVar4;
-    ppcVar5 = &(pRVar15->m_tracking).m_location;
-    auStack_1b8._0_8_ = (pRVar15->m_tracking).m_name;
-    auStack_1b8._8_8_ = (pRVar15->m_tracking).m_location;
+    ppcVar5 = &(pRVar14->m_tracking).m_location;
+    auStack_1b8._0_8_ = (pRVar14->m_tracking).m_name;
+    auStack_1b8._8_8_ = (pRVar14->m_tracking).m_location;
     uStack_190 = *ppcVar5;
-    if ((*(uint *)pRVar15 & 0xffff) == 0) {
-      uVar20 = *(uint *)pRVar15;
-      uVar6 = *(uint *)&pRVar15->field_0x4;
+    if ((*(uint *)pRVar14 & 0xffff) == 0) {
+      uVar19 = *(uint *)pRVar14;
+      uVar6 = *(uint *)&pRVar14->field_0x4;
       uVar7 = 0;
-      uVar8 = *(uint *)&(pRVar15->m_tracking).field_0x4;
+      uVar8 = *(uint *)&(pRVar14->m_tracking).field_0x4;
       uVar9 = *(uint *)ppcVar4;
-      uVar10 = *(uint *)((longlong)&(pRVar15->m_tracking).m_name + 4);
+      uVar10 = *(uint *)((longlong)&(pRVar14->m_tracking).m_name + 4);
       uVar11 = *(uint *)ppcVar5;
-      uVar12 = *(uint *)((longlong)&(pRVar15->m_tracking).m_location + 4);
+      uVar12 = *(uint *)((longlong)&(pRVar14->m_tracking).m_location + 4);
       if (pRVar3->m_allocCounter != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_handle.h",100,
@@ -1989,15 +1994,15 @@ RB_Perceptual_ScatterBlurScene
     }
     else {
       R_RT_Handle::GetSurface((R_RT_Handle *)&local_1c8);
-      pRVar14 = R_RT_Handle::GetSurface((R_RT_Handle *)&local_1c8);
-      if ((pRVar14->m_rtFlagsInternal & (R_RT_FlagInternal_Depth|R_RT_FlagInternal_Buffer)) !=
+      pRVar13 = R_RT_Handle::GetSurface((R_RT_Handle *)&local_1c8);
+      if ((pRVar13->m_rtFlagsInternal & (R_RT_FlagInternal_Depth|R_RT_FlagInternal_Buffer)) !=
           R_RT_FlagInternal_None) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_handle.h",0xd9,
                            ASSERT_TYPE_ASSERT,"(!unionHandle.IsValid() || unionHandle.IsColor())",
                            "%s");
       }
-      uVar20 = (uint)local_1c8;
+      uVar19 = (uint)local_1c8;
       uVar6 = local_1c8._4_4_;
       uVar7 = (uint)uStack_1c0;
       uVar8 = uStack_1c0._4_4_;
@@ -2006,17 +2011,17 @@ RB_Perceptual_ScatterBlurScene
       uVar11 = auStack_1b8._8_4_;
       uVar12 = auStack_1b8._12_4_;
     }
-    pGVar2 = param_1->state;
-    *puVar19 = uVar20;
-    puVar19[1] = uVar6;
-    puVar19[2] = uVar7;
-    puVar19[3] = uVar8;
-    puVar19[4] = uVar9;
-    puVar19[5] = uVar10;
-    puVar19[6] = uVar11;
-    puVar19[7] = uVar12;
+    pGVar2 = gfxContext->state;
+    *puVar18 = uVar19;
+    puVar18[1] = uVar6;
+    puVar18[2] = uVar7;
+    puVar18[3] = uVar8;
+    puVar18[4] = uVar9;
+    puVar18[5] = uVar10;
+    puVar18[6] = uVar11;
+    puVar18[7] = uVar12;
     local_1a8._4_4_ = uVar6;
-    local_1a8._0_4_ = uVar20;
+    local_1a8._0_4_ = uVar19;
     uStack_1a0._4_4_ = uVar8;
     uStack_1a0._0_4_ = uVar7;
     uStack_198 = (char *)CONCAT44(uVar10,uVar9);
@@ -2024,55 +2029,55 @@ RB_Perceptual_ScatterBlurScene
     R_AddRenderTargetTransition
               (pGVar2,(R_RT_ColorHandle *)&local_1a8,RENDERTARGET_TRANSITION_MODE_WRITE,
                D3D12_RESOURCE_BARRIER_FLAG_NONE);
-    uVar17 = uVar17 + 1;
-    puVar19 = puVar19 + 8;
-  } while (uVar17 < 4);
+    uVar16 = uVar16 + 1;
+    puVar18 = puVar18 + 8;
+  } while (uVar16 < 4);
   R_FlushResourceTransitions((CmdBufState *)pGVar2);
-  pRVar15 = local_168;
-  pGVar13 = local_188.source;
-  puVar18 = &local_f8;
-  fVar24 = 0.5;
-  uVar17 = 1;
-  if (param_5) {
-    uVar17 = 4;
+  pRVar14 = local_168;
+  viewInfo_00 = local_188.source;
+  puVar17 = &local_f8;
+  fVar23 = 0.5;
+  uVar16 = 1;
+  if (glossy) {
+    uVar16 = 4;
   }
-  uVar20 = 0;
+  uVar19 = 0;
   do {
-    if (uVar20 == 0) {
-      puVar16 = local_118;
+    if (uVar19 == 0) {
+      puVar15 = local_118;
     }
     else {
-      puVar16 = &local_f8 + (ulonglong)(uVar20 - 1) * 4;
+      puVar15 = &local_f8 + (ulonglong)(uVar19 - 1) * 4;
     }
-    local_1c8 = (GfxCmdBufSourceState *)*puVar18;
-    uStack_1c0 = (GfxCmdBufState *)puVar18[1];
-    uStack_198 = *(char **)*(undefined1 (*) [16])(puVar18 + 2);
-    uStack_190 = (char *)puVar18[3];
-    auStack_1b8 = *(undefined1 (*) [16])(puVar18 + 2);
-    local_138._0_8_ = *puVar16;
-    local_138._8_8_ = puVar16[1];
-    local_138._16_8_ = puVar16[2];
-    local_138._24_8_ = puVar16[3];
-    local_188.source = param_1->source;
-    local_188.state = param_1->state;
+    local_1c8 = (GfxCmdBufSourceState *)*puVar17;
+    uStack_1c0 = (GfxCmdBufState *)puVar17[1];
+    uStack_198 = *(char **)*(undefined1 (*) [16])(puVar17 + 2);
+    uStack_190 = (char *)puVar17[3];
+    auStack_1b8 = *(undefined1 (*) [16])(puVar17 + 2);
+    local_138._0_8_ = *puVar15;
+    local_138._8_8_ = puVar15[1];
+    local_138._16_8_ = puVar15[2];
+    local_138._24_8_ = puVar15[3];
+    local_188.source = gfxContext->source;
+    local_188.state = gfxContext->state;
     local_1a8 = local_1c8;
     uStack_1a0 = uStack_1c0;
     RB_Perceptual_Downsample
-              (&local_188,(GfxViewInfo *)pGVar13,&local_138,(R_RT_ColorHandle *)&local_1c8,
+              (&local_188,(GfxViewInfo *)viewInfo_00,&local_138,(R_RT_ColorHandle *)&local_1c8,
                R_VEIL_TONEMAP_ENABLED);
-    fVar22 = auVar23._0_4_;
-    if (uVar20 != 0) {
-      pRVar14 = R_RT_Handle::GetSurface(pRVar15);
-      if ((pRVar14->m_image).m_base.format != DAT_148003a2c) {
+    fVar21 = auVar22._0_4_;
+    if (uVar19 != 0) {
+      pRVar13 = R_RT_Handle::GetSurface(pRVar14);
+      if ((pRVar13->m_image).m_base.format != DAT_148003a2c) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_perceptual.cpp",0x1cc,
                            ASSERT_TYPE_ASSERT,
                            "(sceneColorDstRt.GetFormat() == R_RT_PixelFormatFromRenderTargetFormat( GFX_RENDERTARGET_FORMAT_SCENEBUFFER ))"
                            ,"%s");
       }
-      pRVar14 = R_RT_Handle::GetSurface((R_RT_Handle *)&local_1a8);
-      uVar1 = (pRVar14->m_image).m_base.height;
-      pRVar14 = R_RT_Handle::GetSurface((R_RT_Handle *)&local_1a8);
+      pRVar13 = R_RT_Handle::GetSurface((R_RT_Handle *)&local_1a8);
+      uVar1 = (pRVar13->m_image).m_base.height;
+      pRVar13 = R_RT_Handle::GetSurface((R_RT_Handle *)&local_1a8);
       local_1c8 = (GfxCmdBufSourceState *)((ulonglong)local_1c8 & 0xffffffffffff0000);
       uStack_1c0 = (GfxCmdBufState *)((ulonglong)uStack_1c0 & 0xffffffff00000000);
       local_188.source = (GfxCmdBufSourceState *)((ulonglong)local_188.source & 0xffffffffffff0000);
@@ -2082,45 +2087,45 @@ RB_Perceptual_ScatterBlurScene
       local_138._8_8_ = uStack_1c0;
       local_138._16_8_ = 0;
       local_138._24_8_ = 0;
-      local_1c8 = (GfxCmdBufSourceState *)*puVar18;
-      uStack_1c0 = (GfxCmdBufState *)puVar18[1];
-      pcStack_148 = *(char **)*(undefined1 (*) [16])(puVar18 + 2);
-      pcStack_140 = (char *)puVar18[3];
-      auStack_1b8 = *(undefined1 (*) [16])(puVar18 + 2);
+      local_1c8 = (GfxCmdBufSourceState *)*puVar17;
+      uStack_1c0 = (GfxCmdBufState *)puVar17[1];
+      pcStack_148 = *(char **)*(undefined1 (*) [16])(puVar17 + 2);
+      pcStack_140 = (char *)puVar17[3];
+      auStack_1b8 = *(undefined1 (*) [16])(puVar17 + 2);
       local_1a8 = local_188.source;
       uStack_1a0 = local_188.state;
       uStack_198 = (char *)0x0;
       uStack_190 = (char *)0x0;
-      local_188.source = param_1->source;
-      local_188.state = param_1->state;
+      local_188.source = gfxContext->source;
+      local_188.state = gfxContext->state;
       local_158 = local_1c8;
       pGStack_150 = uStack_1c0;
       RB_GaussianFilterHdrImage
-                (&local_188,uVar20,auVar23._0_4_,(R_RT_ColorHandle *)&local_158,
+                (&local_188,uVar19,auVar22._0_4_,(R_RT_ColorHandle *)&local_158,
                  (R_RT_ColorHandle *)&local_1c8,(R_RT_ColorHandle *)&local_1a8,&local_138,
-                 (uint)(pRVar14->m_image).m_base.width,(uint)uVar1,
-                 GFX_RENDERTARGET_FORMAT_SCENEBUFFER,7,(GfxViewInfo *)pGVar13);
-      fVar22 = auVar23._0_4_;
+                 (uint)(pRVar13->m_image).m_base.width,(uint)uVar1,
+                 GFX_RENDERTARGET_FORMAT_SCENEBUFFER,7,(GfxViewInfo *)viewInfo_00);
+      fVar21 = auVar22._0_4_;
     }
-    uVar20 = uVar20 + 1;
-    puVar18 = puVar18 + 4;
-    auVar23 = ZEXT464((uint)(fVar22 + fVar24));
-  } while (uVar20 < uVar17);
-  pGVar2 = param_1->state;
-  if (!param_5) {
-    uVar21 = (ulonglong)(4 - uVar17);
-    puVar18 = &local_f8 + (ulonglong)uVar17 * 4;
+    uVar19 = uVar19 + 1;
+    puVar17 = puVar17 + 4;
+    auVar22 = ZEXT464((uint)(fVar21 + fVar23));
+  } while (uVar19 < uVar16);
+  pGVar2 = gfxContext->state;
+  if (!glossy) {
+    uVar20 = (ulonglong)(4 - uVar16);
+    puVar17 = &local_f8 + (ulonglong)uVar16 * 4;
     do {
-      local_158 = (GfxCmdBufSourceState *)*puVar18;
-      pGStack_150 = (GfxCmdBufState *)puVar18[1];
-      pcStack_148 = (char *)puVar18[2];
-      pcStack_140 = (char *)puVar18[3];
+      local_158 = (GfxCmdBufSourceState *)*puVar17;
+      pGStack_150 = (GfxCmdBufState *)puVar17[1];
+      pcStack_148 = (char *)puVar17[2];
+      pcStack_140 = (char *)puVar17[3];
       R_AddRenderTargetTransition
                 (pGVar2,(R_RT_ColorHandle *)&local_158,RENDERTARGET_TRANSITION_MODE_READ,
                  D3D12_RESOURCE_BARRIER_FLAG_NONE);
-      puVar18 = puVar18 + 4;
-      uVar21 = uVar21 - 1;
-    } while (uVar21 != 0);
+      puVar17 = puVar17 + 4;
+      uVar20 = uVar20 - 1;
+    } while (uVar20 != 0);
   }
   R_FlushResourceTransitions((CmdBufState *)pGVar2);
   return;
@@ -2145,7 +2150,7 @@ RB_Perceptual_ScatterBlurScene
 /* WARNING: Enum "GfxViewStatsTarget": Some values do not have unique names */
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 
-void __cdecl R_SetRenderTargetsInternal_None(GfxCmdBufContext *param_1,char *param_2)
+void __cdecl R_SetRenderTargetsInternal_None(GfxCmdBufContext *context,char *location)
 
 {
   undefined1 auStack_1e8 [32];
@@ -2176,15 +2181,15 @@ void __cdecl R_SetRenderTargetsInternal_None(GfxCmdBufContext *param_1,char *par
   local_e8._0_8_ = (ulonglong)uStack_1b7 << 8;
   local_e8.m_depthRt._0_8_ = (ulonglong)uStack_12e << 0x10;
   local_e8.m_depthRt._8_8_ = (ulonglong)uStack_124 << 0x20;
-  local_1c8.source = param_1->source;
-  local_1c8.state = param_1->state;
+  local_1c8.source = context->source;
+  local_1c8.state = context->state;
   local_e8.m_depthRt._16_8_ = 0;
   local_e8.m_vrsRt._0_8_ = (ulonglong)uStack_10e << 0x10;
   local_e8.m_vrsRt._8_8_ = (ulonglong)uStack_104 << 0x20;
   local_e8.m_depthRt._24_8_ = 0;
   local_e8.m_vrsRt._16_8_ = 0;
   local_e8.m_vrsRt._24_8_ = 0;
-  R_SetRenderTargetsInternal(&local_1c8,&local_e8,param_2);
+  R_SetRenderTargetsInternal(&local_1c8,&local_e8,location);
   return;
 }
 

@@ -6,7 +6,7 @@
 // global ltc_mp 156674700 HighGlobal _func___cdecl_int_void_ptr_void_ptr_void_ptr_void_ptr * (8)
 // global ltc_mp 156674658 HighGlobal _func___cdecl_int_void_ptr_ulong * (8)
 
-int __cdecl ltc_ecc_map(ecc_point *param_1,void *param_2,void *param_3)
+int __cdecl ltc_ecc_map(ecc_point *P,void *modulus,void *mp)
 
 {
   int iVar1;
@@ -15,27 +15,27 @@ int __cdecl ltc_ecc_map(ecc_point *param_1,void *param_2,void *param_3)
   
   iVar1 = ltc_init_multi(&local_res20);
   if (iVar1 == 0) {
-    iVar1 = (*ltc_mp.montgomery_reduce)(param_1->z,param_2,param_3);
+    iVar1 = (*ltc_mp.montgomery_reduce)(P->z,modulus,mp);
     if (iVar1 == 0) {
-      iVar1 = (*ltc_mp.invmod)(param_1->z,param_2,local_res20);
+      iVar1 = (*ltc_mp.invmod)(P->z,modulus,local_res20);
       if (iVar1 == 0) {
         iVar1 = (*ltc_mp.sqr)(local_res20,local_18);
         if (iVar1 == 0) {
-          iVar1 = (*ltc_mp.mpdiv)(local_18,param_2,(void *)0x0,local_18);
+          iVar1 = (*ltc_mp.mpdiv)(local_18,modulus,(void *)0x0,local_18);
           if (iVar1 == 0) {
             iVar1 = (*ltc_mp.mul)(local_res20,local_18,local_res20);
             if (iVar1 == 0) {
-              iVar1 = (*ltc_mp.mpdiv)(local_res20,param_2,(void *)0x0,local_res20);
+              iVar1 = (*ltc_mp.mpdiv)(local_res20,modulus,(void *)0x0,local_res20);
               if (iVar1 == 0) {
-                iVar1 = (*ltc_mp.mul)(param_1->x,local_18,param_1->x);
+                iVar1 = (*ltc_mp.mul)(P->x,local_18,P->x);
                 if (iVar1 == 0) {
-                  iVar1 = (*ltc_mp.montgomery_reduce)(param_1->x,param_2,param_3);
+                  iVar1 = (*ltc_mp.montgomery_reduce)(P->x,modulus,mp);
                   if (iVar1 == 0) {
-                    iVar1 = (*ltc_mp.mul)(param_1->y,local_res20,param_1->y);
+                    iVar1 = (*ltc_mp.mul)(P->y,local_res20,P->y);
                     if (iVar1 == 0) {
-                      iVar1 = (*ltc_mp.montgomery_reduce)(param_1->y,param_2,param_3);
+                      iVar1 = (*ltc_mp.montgomery_reduce)(P->y,modulus,mp);
                       if (iVar1 == 0) {
-                        iVar1 = (*ltc_mp.set_int)(param_1->z,1);
+                        iVar1 = (*ltc_mp.set_int)(P->z,1);
                       }
                     }
                   }

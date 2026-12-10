@@ -2,9 +2,7 @@
 
 // 143536160  silk_LPC_analysis_filter  (<external>/trees/iw8/code_source/external/opus/1.3/silk/lpc_analysis_filter.c:57)
 
-void __cdecl
-silk_LPC_analysis_filter
-          (short *param_1,short *param_2,short *param_3,int param_4,int param_5,int param_6)
+void __cdecl silk_LPC_analysis_filter(short *out,short *in,short *B,int len,int d,int arch)
 
 {
   short *psVar1;
@@ -18,24 +16,23 @@ silk_LPC_analysis_filter
   int iVar9;
   short *psVar10;
   
-  lVar5 = (longlong)param_5;
-  if (lVar5 < param_4) {
-    psVar10 = param_2 + lVar5 + -6;
-    lVar6 = param_4 - lVar5;
+  lVar5 = (longlong)d;
+  if (lVar5 < len) {
+    psVar10 = in + lVar5 + -6;
+    lVar6 = len - lVar5;
     do {
       uVar7 = 6;
-      iVar9 = (int)psVar10[4] * (int)param_3[1] + (int)psVar10[3] * (int)param_3[2] +
-              (int)psVar10[2] * (int)param_3[3] + (int)param_3[5] * (int)*psVar10 +
-              (int)psVar10[1] * (int)param_3[4] + (int)*param_3 * (int)psVar10[5];
+      iVar9 = (int)psVar10[4] * (int)B[1] + (int)psVar10[3] * (int)B[2] +
+              (int)psVar10[2] * (int)B[3] + (int)B[5] * (int)*psVar10 + (int)psVar10[1] * (int)B[4]
+              + (int)*B * (int)psVar10[5];
       if (6 < lVar5) {
         psVar8 = psVar10 + -1;
         do {
-          psVar1 = param_3 + uVar7;
+          psVar1 = B + uVar7;
           uVar4 = ~uVar7;
           lVar2 = uVar7 + 1;
           uVar7 = uVar7 + 2;
-          iVar9 = iVar9 + (int)*psVar1 * (int)*psVar8 +
-                  (int)psVar10[uVar4 + 5] * (int)param_3[lVar2];
+          iVar9 = iVar9 + (int)*psVar1 * (int)*psVar8 + (int)psVar10[uVar4 + 5] * (int)B[lVar2];
           psVar8 = psVar8 + -2;
         } while ((longlong)uVar7 < lVar5);
       }
@@ -49,12 +46,12 @@ silk_LPC_analysis_filter
       else {
         uVar3 = 0x7fff;
       }
-      *(undefined2 *)((longlong)psVar10 + (longlong)param_1 + (0xc - (longlong)param_2)) = uVar3;
+      *(undefined2 *)((longlong)psVar10 + (longlong)out + (0xc - (longlong)in)) = uVar3;
       psVar10 = psVar10 + 1;
       lVar6 = lVar6 + -1;
     } while (lVar6 != 0);
   }
-  memset(param_1,0,lVar5 * 2);
+  memset(out,0,lVar5 * 2);
   return;
 }
 

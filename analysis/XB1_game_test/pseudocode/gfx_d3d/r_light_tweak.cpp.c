@@ -2,18 +2,18 @@
 
 // 1422D9F90  ColorNormalizeLuminance  (<external>/workspace/iw8/shared/codware/core/core_color.h:14)
 
-float __cdecl ColorNormalizeLuminance(vec3_t *param_1)
+float __cdecl ColorNormalizeLuminance(vec3_t *color)
 
 {
   float fVar1;
   float fVar2;
   
-  fVar1 = param_1->v[0] * 0.2126 + param_1->v[1] * 0.7152 + param_1->v[2] * 0.0722;
+  fVar1 = color->v[0] * 0.2126 + color->v[1] * 0.7152 + color->v[2] * 0.0722;
   if (0.0 < fVar1) {
     fVar2 = 1.0 / fVar1;
-    param_1->v[0] = param_1->v[0] * fVar2;
-    param_1->v[2] = param_1->v[2] * fVar2;
-    param_1->v[1] = param_1->v[1] * fVar2;
+    color->v[0] = color->v[0] * fVar2;
+    color->v[2] = color->v[2] * fVar2;
+    color->v[1] = color->v[1] * fVar2;
   }
   return fVar1;
 }
@@ -21,7 +21,7 @@ float __cdecl ColorNormalizeLuminance(vec3_t *param_1)
 
 // 1422DA020  R_GetVec3FromByteArray  (gfx_d3d/r_light_tweak.cpp:37)
 
-void __cdecl R_GetVec3FromByteArray(uchar *param_1,vec3_t *param_2)
+void __cdecl R_GetVec3FromByteArray(uchar *color,vec3_t *outVec)
 
 {
   uint uVar1;
@@ -35,10 +35,10 @@ void __cdecl R_GetVec3FromByteArray(uchar *param_1,vec3_t *param_2)
                          "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )",
                          "idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
     }
-    param_2->v[0] = (float)*param_1 * 0.003921569;
-    param_2 = (vec3_t *)(param_2->v + 1);
+    outVec->v[0] = (float)*color * 0.003921569;
+    outVec = (vec3_t *)(outVec->v + 1);
     uVar1 = uVar1 + 1;
-    param_1 = param_1 + 1;
+    color = color + 1;
   } while (uVar1 != 3);
   return;
 }
@@ -56,7 +56,7 @@ void __cdecl R_GetVec3FromByteArray(uchar *param_1,vec3_t *param_2)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl R_SetSunLightFromDvars(GfxLight *param_1)
+void __cdecl R_SetSunLightFromDvars(GfxLight *primaryLight)
 
 {
   dvar_t *pdVar1;
@@ -65,20 +65,20 @@ void __cdecl R_SetSunLightFromDvars(GfxLight *param_1)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_58;
-  if (param_1->type != '\x01') {
+  if (primaryLight->type != '\x01') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_light_tweak.cpp",0x38,
                        ASSERT_TYPE_ASSERT,"(primaryLight->type == 1)","%s");
   }
-  R_GetVec3FromByteArray((r_lightTweakSunColor->current).color,&param_1->colorLinearSrgb);
-  GammaToLinearColor_Srgb(&param_1->colorLinearSrgb);
-  ColorNormalizeLuminance(&param_1->colorLinearSrgb);
+  R_GetVec3FromByteArray((r_lightTweakSunColor->current).color,&primaryLight->colorLinearSrgb);
+  GammaToLinearColor_Srgb(&primaryLight->colorLinearSrgb);
+  ColorNormalizeLuminance(&primaryLight->colorLinearSrgb);
   pdVar1 = r_lightTweakSunPitch;
-  param_1->intensity = (r_lightTweakSunLight->current).value * 0.31830987;
+  primaryLight->intensity = (r_lightTweakSunLight->current).value * 0.31830987;
   local_28.v[0] = (float)(pdVar1->current).integer;
   local_28.v[2] = 0.0;
   local_28.v[1] = (float)(r_lightTweakSunHeading->current).integer;
-  AngleVectors(&local_28,&param_1->dir,(vec3_t *)0x0,(vec3_t *)0x0);
+  AngleVectors(&local_28,&primaryLight->dir,(vec3_t *)0x0,(vec3_t *)0x0);
   return;
 }
 
@@ -129,7 +129,7 @@ bool __cdecl R_LightTweak_Enabled(void)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl R_LightTweak_UpdateSun(GfxLight *param_1,GfxStageInfo *param_2)
+void __cdecl R_LightTweak_UpdateSun(GfxLight *primaryLights,GfxStageInfo *stageInfo)
 
 {
   float fVar1;
@@ -151,19 +151,19 @@ void __cdecl R_LightTweak_UpdateSun(GfxLight *param_1,GfxStageInfo *param_2)
   undefined1 auVar17 [64];
   undefined1 auVar18 [64];
   undefined1 auVar19 [64];
-  float fVar20;
+  float a;
   undefined1 auStackY_d8 [32];
   DvarValue local_98;
   vec3_t local_88;
   ulonglong local_78;
   
   local_78 = __security_cookie ^ (ulonglong)auStackY_d8;
-  uVar9 = R_GetActivePrimarySunLight(param_2);
+  uVar9 = R_GetActivePrimarySunLight(stageInfo);
   uVar10 = (ulonglong)g_tweakPrimaryLightIndex;
   auVar19 = ZEXT1264(ZEXT812(0));
   if (g_tweakPrimaryLightIndex != uVar9) {
     if (g_tweakPrimaryLightIndex != 0) {
-      if (param_1[uVar10].type != '\x01') {
+      if (primaryLights[uVar10].type != '\x01') {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_light_tweak.cpp",0x80,
                            ASSERT_TYPE_ASSERT,"(primaryLight->type == 1)","%s");
@@ -172,10 +172,10 @@ void __cdecl R_LightTweak_UpdateSun(GfxLight *param_1,GfxStageInfo *param_2)
       Dvar_Reset(r_lightTweakSunColor,DVAR_SOURCE_INTERNAL);
       Dvar_Reset(r_lightTweakSunPitch,DVAR_SOURCE_INTERNAL);
       Dvar_Reset(r_lightTweakSunHeading,DVAR_SOURCE_INTERNAL);
-      R_SetSunLightFromDvars(param_1 + uVar10);
+      R_SetSunLightFromDvars(primaryLights + uVar10);
     }
     if (uVar9 != 0) {
-      pGVar11 = param_1 + uVar9;
+      pGVar11 = primaryLights + uVar9;
       if (pGVar11->type != '\x01') {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_light_tweak.cpp",0x8e,
@@ -186,7 +186,7 @@ void __cdecl R_LightTweak_UpdateSun(GfxLight *param_1,GfxStageInfo *param_2)
       fVar15 = (pGVar11->colorLinearSrgb).v[1];
       fVar14 = (pGVar11->colorLinearSrgb).v[0];
       fVar1 = (pGVar11->colorLinearSrgb).v[2];
-      fVar20 = 1.0;
+      a = 1.0;
       auVar2 = vcmpss_avx(auVar19._0_16_,ZEXT416((uint)(fVar14 - fVar15)),2);
       auVar2 = vblendvps_avx(ZEXT416((uint)fVar15),ZEXT416((uint)fVar14),auVar2);
       auVar3 = vcmpss_avx(auVar19._0_16_,ZEXT416((uint)(auVar2._0_4_ - fVar1)),2);
@@ -231,7 +231,7 @@ void __cdecl R_LightTweak_UpdateSun(GfxLight *param_1,GfxStageInfo *param_2)
       else {
         fVar15 = fVar15 * 12.92;
       }
-      Dvar_SetColor_Internal(r_lightTweakSunColor,fVar14,fVar16,fVar15,fVar20);
+      Dvar_SetColor_Internal(r_lightTweakSunColor,fVar14,fVar16,fVar15,a);
       vectosignedangles(&pGVar11->dir,&local_88);
       Dvar_SetFloat_Internal(r_lightTweakSunPitch,local_88.v[0]);
       Dvar_SetFloat_Internal(r_lightTweakSunHeading,local_88.v[1]);
@@ -290,7 +290,7 @@ void __cdecl R_LightTweak_UpdateSun(GfxLight *param_1,GfxStageInfo *param_2)
     }
     if ((r_lightTweakEnable->current).enabled == false) {
       if (g_tweakLightsReset == false) {
-        pGVar11 = param_1 + uVar9;
+        pGVar11 = primaryLights + uVar9;
         if (pGVar11->type != '\x01') {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_light_tweak.cpp",0x46
@@ -310,7 +310,7 @@ void __cdecl R_LightTweak_UpdateSun(GfxLight *param_1,GfxStageInfo *param_2)
     }
     else {
       g_tweakLightsReset = false;
-      R_SetSunLightFromDvars(param_1 + uVar9);
+      R_SetSunLightFromDvars(primaryLights + uVar9);
     }
   }
   return;
@@ -326,7 +326,7 @@ void __cdecl R_LightTweak_UpdateSun(GfxLight *param_1,GfxStageInfo *param_2)
 // ptradd PTRSUB 152ae7968 40 1
 // ptradd PTRSUB 152ae7968 40 1
 
-void __cdecl R_LightTweak_Update(GfxLight *param_1,GfxStageInfo *param_2)
+void __cdecl R_LightTweak_Update(GfxLight *primaryLights,GfxStageInfo *stageInfo)
 
 {
   float fVar1;
@@ -338,25 +338,25 @@ void __cdecl R_LightTweak_Update(GfxLight *param_1,GfxStageInfo *param_2)
   undefined1 auVar7 [16];
   DvarValue local_38 [3];
   
-  if (param_2 == (GfxStageInfo *)0x0) {
+  if (stageInfo == (GfxStageInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_light_tweak.cpp",0xda,
                        ASSERT_TYPE_ASSERT,"(stageInfo)","%s");
   }
-  R_LightTweak_UpdateSun(param_1,param_2);
+  R_LightTweak_UpdateSun(primaryLights,stageInfo);
   if (r_lightTweakSkyRotationAngles == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_light_tweak.cpp",0xc9,
                        ASSERT_TYPE_ASSERT,"(r_lightTweakSkyRotationAngles)","%s");
   }
-  fVar1 = (param_2->activeStage).skyRotationAngles.v[0];
+  fVar1 = (stageInfo->activeStage).skyRotationAngles.v[0];
   if (((fVar1 != (r_lightTweakSkyRotationAngles->reset).value) ||
       (*(float *)((longlong)&r_lightTweakSkyRotationAngles->reset + 4) !=
-       (param_2->activeStage).skyRotationAngles.v[1])) ||
+       (stageInfo->activeStage).skyRotationAngles.v[1])) ||
      (*(float *)((longlong)&r_lightTweakSkyRotationAngles->reset + 8) !=
-      (param_2->activeStage).skyRotationAngles.v[2])) {
-    fVar2 = (param_2->activeStage).skyRotationAngles.v[2] * 0.0027777778;
-    fVar3 = (param_2->activeStage).skyRotationAngles.v[1] * 0.0027777778;
+      (stageInfo->activeStage).skyRotationAngles.v[2])) {
+    fVar2 = (stageInfo->activeStage).skyRotationAngles.v[2] * 0.0027777778;
+    fVar3 = (stageInfo->activeStage).skyRotationAngles.v[1] * 0.0027777778;
     fVar1 = fVar1 * 0.0027777778;
     auVar7._0_12_ = ZEXT812(0);
     auVar7._12_4_ = 0;
@@ -372,10 +372,10 @@ void __cdecl R_LightTweak_Update(GfxLight *param_1,GfxStageInfo *param_2)
     Dvar_ClearModified(r_lightTweakSkyRotationAngles);
   }
   pdVar6 = r_lightTweakSkyRotationAngles;
-  (param_2->activeStage).skyRotationAngles.v[0] =
+  (stageInfo->activeStage).skyRotationAngles.v[0] =
        (float)(r_lightTweakSkyRotationAngles->current).integer;
-  (param_2->activeStage).skyRotationAngles.v[1] = *(float *)((longlong)&pdVar6->current + 4);
-  (param_2->activeStage).skyRotationAngles.v[2] = *(float *)((longlong)&pdVar6->current + 8);
+  (stageInfo->activeStage).skyRotationAngles.v[1] = *(float *)((longlong)&pdVar6->current + 4);
+  (stageInfo->activeStage).skyRotationAngles.v[2] = *(float *)((longlong)&pdVar6->current + 8);
   return;
 }
 
@@ -392,7 +392,7 @@ void __cdecl R_LightTweak_InitDvars(void)
 
 {
   float fVar1;
-  float fVar2;
+  float min;
   
   r_lightTweakEnable =
        Dvar_RegisterBool("NPRKOOLRPL",false,0x44,"Apply sun tweaks to the active sun");
@@ -404,11 +404,11 @@ void __cdecl R_LightTweak_InitDvars(void)
   r_lightTweakSunPitch =
        Dvar_RegisterFloat("NTTSPKPRPQ",0.0,-90.0,90.0,0x4044,"Sun pitch in degrees -90 is noon.");
   fVar1 = 180.0;
-  fVar2 = -180.0;
+  min = -180.0;
   r_lightTweakSunHeading =
        Dvar_RegisterFloat("NNNMKNQNTK",0.0,-180.0,180.0,0x4044,"Sun heading in degrees");
   r_lightTweakSkyRotationAngles =
-       Dvar_RegisterVec3("LQRNQTTST",0.0,0.0,0.0,fVar2,fVar1,0x4045,
+       Dvar_RegisterVec3("LQRNQTTST",0.0,0.0,0.0,min,fVar1,0x4045,
                          "Rotation angles to apply to the sky (pitch, yaw, roll).  These can be copied to spawnarg of \"skyrotation\" for either worldspawn or light stages."
                         );
   return;
@@ -425,7 +425,7 @@ void __cdecl R_LightTweak_InitDvars(void)
 // ptradd PTRSUB 152ae7958 40 1
 // ptradd PTRSUB 152ae7958 72 1
 
-bool __cdecl R_LightTweak_AngleChanged(float param_1)
+bool __cdecl R_LightTweak_AngleChanged(float tolerance)
 
 {
   float fVar1;
@@ -438,10 +438,10 @@ bool __cdecl R_LightTweak_AngleChanged(float param_1)
     fVar1 = ((r_lightTweakSunPitch->current).value - (r_lightTweakSunPitch->reset).value) *
             0.0027777778;
     auVar2 = vroundss_avx(auVar3,ZEXT416((uint)(fVar1 + 0.5)),1);
-    if ((param_1 < ABS((fVar1 - auVar2._0_4_) * 360.0)) ||
+    if ((tolerance < ABS((fVar1 - auVar2._0_4_) * 360.0)) ||
        (fVar1 = ((r_lightTweakSunHeading->current).value - (r_lightTweakSunHeading->reset).value) *
                 0.0027777778, auVar2 = vroundss_avx(auVar3,ZEXT416((uint)(fVar1 + 0.5)),1),
-       param_1 < ABS((fVar1 - auVar2._0_4_) * 360.0))) {
+       tolerance < ABS((fVar1 - auVar2._0_4_) * 360.0))) {
       return true;
     }
   }
@@ -453,10 +453,10 @@ bool __cdecl R_LightTweak_AngleChanged(float param_1)
 // global r_lightTweakSunColor 152ae7948 HighGlobal dvar_t * (8)
 // ptradd PTRSUB 152ae7948 40 1
 
-void __cdecl R_LightTweak_GetSunColorGammaSrgb(vec3_t *param_1)
+void __cdecl R_LightTweak_GetSunColorGammaSrgb(vec3_t *outSunColorGammaSrgb)
 
 {
-  R_GetVec3FromByteArray((r_lightTweakSunColor->current).color,param_1);
+  R_GetVec3FromByteArray((r_lightTweakSunColor->current).color,outSunColorGammaSrgb);
   return;
 }
 

@@ -4,7 +4,7 @@
 
 Entry * __thiscall
 hkHashBase<`anonymous_namespace'::Synthetic>::_findEntry
-          (hkHashBase<_anonymous_namespace_::Synthetic> *this,Synthetic *param_1)
+          (hkHashBase<_anonymous_namespace_::Synthetic> *this,Synthetic *item)
 
 {
   int iVar1;
@@ -14,7 +14,7 @@ hkHashBase<`anonymous_namespace'::Synthetic>::_findEntry
   uint uVar5;
   ulonglong uVar6;
   
-  uVar5 = `anonymous_namespace'::hkHashValue((Synthetic)param_1->m_type);
+  uVar5 = `anonymous_namespace'::hkHashValue((Synthetic)item->m_type);
   uVar6 = (ulonglong)((this->m_index).m_hashMod & uVar5);
   pEVar2 = (this->m_index).m_entries;
   pEVar3 = pEVar2 + uVar6;
@@ -25,7 +25,7 @@ hkHashBase<`anonymous_namespace'::Synthetic>::_findEntry
     }
     bVar4 = `anonymous_namespace'::operator==
                       (*(Type **)(*(longlong *)&this->m_items + (longlong)iVar1 * 8),
-                       (Synthetic)param_1->m_type);
+                       (Synthetic)item->m_type);
     if (bVar4) break;
     pEVar2 = (this->m_index).m_entries;
     uVar6 = (ulonglong)((int)uVar6 + 1U & (this->m_index).m_hashMod);
@@ -40,53 +40,53 @@ hkHashBase<`anonymous_namespace'::Synthetic>::_findEntry
 
 bool __thiscall
 hkHashSet<`anonymous_namespace'::Synthetic>::insert
-          (hkHashSet<_anonymous_namespace_::Synthetic> *this,Synthetic *param_1)
+          (hkHashSet<_anonymous_namespace_::Synthetic> *this,Synthetic *key)
 
 {
   uint *puVar1;
   undefined8 *puVar2;
   bool bVar3;
   uint uVar4;
-  hkMemoryAllocator *phVar5;
-  int iVar6;
-  uint uVar7;
-  ulonglong uVar8;
+  hkMemoryAllocator *mem;
+  int n;
+  uint uVar5;
+  ulonglong uVar6;
   
-  iVar6 = *(int *)&this->field_0x8 + 1;
-  if (*(int *)&this->field_0x18 * 2 < iVar6 * 3) {
-    hkHashMapDetail::Index::reserve2((Index *)&this->field_0x10,iVar6);
+  n = *(int *)&this->field_0x8 + 1;
+  if (*(int *)&this->field_0x18 * 2 < n * 3) {
+    hkHashMapDetail::Index::reserve2((Index *)&this->field_0x10,n);
   }
-  uVar4 = `anonymous_namespace'::hkHashValue((Synthetic)param_1->m_type);
-  uVar8 = (ulonglong)(*(uint *)&this->field_0x18 & uVar4);
-  puVar1 = (uint *)(*(longlong *)&this->field_0x10 + uVar8 * 8);
-  uVar7 = *(uint *)(*(longlong *)&this->field_0x10 + 4 + uVar8 * 8);
+  uVar4 = `anonymous_namespace'::hkHashValue((Synthetic)key->m_type);
+  uVar6 = (ulonglong)(*(uint *)&this->field_0x18 & uVar4);
+  puVar1 = (uint *)(*(longlong *)&this->field_0x10 + uVar6 * 8);
+  uVar5 = *(uint *)(*(longlong *)&this->field_0x10 + 4 + uVar6 * 8);
   while( true ) {
-    if ((int)uVar7 < 0) {
-      uVar7 = *(uint *)&this->field_0x8;
+    if ((int)uVar5 < 0) {
+      uVar5 = *(uint *)&this->field_0x8;
       *puVar1 = uVar4;
-      puVar1[1] = uVar7;
-      phVar5 = hkMemHeapAllocator();
-      uVar7 = *(uint *)&this->field_0x8;
-      if (uVar7 == (*(uint *)&this->field_0xc & 0x3fffffff)) {
-        hkArrayUtil::_reserveMore(phVar5,this,8);
-        uVar7 = *(uint *)&this->field_0x8;
+      puVar1[1] = uVar5;
+      mem = hkMemHeapAllocator();
+      uVar5 = *(uint *)&this->field_0x8;
+      if (uVar5 == (*(uint *)&this->field_0xc & 0x3fffffff)) {
+        hkArrayUtil::_reserveMore(mem,this,8);
+        uVar5 = *(uint *)&this->field_0x8;
       }
-      puVar2 = (undefined8 *)(*(longlong *)this + (longlong)(int)uVar7 * 8);
+      puVar2 = (undefined8 *)(*(longlong *)this + (longlong)(int)uVar5 * 8);
       if (puVar2 != (undefined8 *)0x0) {
-        *puVar2 = param_1->m_type;
-        uVar7 = *(uint *)&this->field_0x8;
+        *puVar2 = key->m_type;
+        uVar5 = *(uint *)&this->field_0x8;
       }
-      *(uint *)&this->field_0x8 = uVar7 + 1;
+      *(uint *)&this->field_0x8 = uVar5 + 1;
       return true;
     }
     bVar3 = `anonymous_namespace'::operator==
-                      (*(Type **)(*(longlong *)this + (longlong)(int)uVar7 * 8),
-                       (Synthetic)param_1->m_type);
+                      (*(Type **)(*(longlong *)this + (longlong)(int)uVar5 * 8),
+                       (Synthetic)key->m_type);
     if (bVar3) break;
     puVar1 = (uint *)(*(longlong *)&this->field_0x10 +
                      (((longlong)puVar1 - *(longlong *)&this->field_0x10 >> 3) + 1U &
                      (longlong)*(int *)&this->field_0x18) * 8);
-    uVar7 = puVar1[1];
+    uVar5 = puVar1[1];
   }
   return false;
 }
@@ -96,8 +96,8 @@ hkHashSet<`anonymous_namespace'::Synthetic>::insert
 
 Var * __thiscall
 hkReflect::Var::Var<hkArray<hkRefPtr<UnitTest::Interface>,hkContainerHeapAllocator>_const_>
-          (Var *this,hkArray<hkRefPtr<UnitTest::Interface>,hkContainerHeapAllocator> *param_1,
-          UnusedType param_2)
+          (Var *this,hkArray<hkRefPtr<UnitTest::Interface>,hkContainerHeapAllocator> *addr,
+          UnusedType __formal)
 
 {
   void *pvVar1;
@@ -109,13 +109,13 @@ hkReflect::Var::Var<hkArray<hkRefPtr<UnitTest::Interface>,hkContainerHeapAllocat
   IVar3 = (ImplPtr)0x0;
   (this->m_type).m_type = (Type *)0x0;
   this->m_impl = (ImplPtr)0x0;
-  if (param_1 == (hkArray<hkRefPtr<UnitTest::Interface>,hkContainerHeapAllocator> *)0x0) {
+  if (addr == (hkArray<hkRefPtr<UnitTest::Interface>,hkContainerHeapAllocator> *)0x0) {
     local_18.m_addr = (void *)0x0;
     local_18.m_type = (Type *)0x0;
     pAVar2 = &local_18;
   }
   else {
-    pAVar2 = exactObj(&local_18,param_1,
+    pAVar2 = exactObj(&local_18,addr,
                       (Type *)ReflectionOf<hkArray<hkRefPtr<UnitTest::Interface>,hkContainerHeapAllocator>_>
                               ::typeData);
   }
@@ -152,25 +152,25 @@ UnitTest::InterfaceSynthetic::getExactType
 
 // 142B88B80  hkHashValue  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/unittest/serialize/unregistered/unregisteredtype.cpp:30)
 
-uint __cdecl `anonymous_namespace'::hkHashValue(Synthetic param_1)
+uint __cdecl `anonymous_namespace'::hkHashValue(Synthetic s)
 
 {
   uint uVar1;
   
-  uVar1 = hkReflect::TypeHasher::_addTypeName(0,param_1.m_type);
-  uVar1 = hkReflect::TypeHasher::_addTypeTemplate(uVar1,param_1.m_type);
+  uVar1 = hkReflect::TypeHasher::_addTypeName(0,s.m_type);
+  uVar1 = hkReflect::TypeHasher::_addTypeTemplate(uVar1,s.m_type);
   return uVar1;
 }
 
 
 // 142B88240  operator==  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/unittest/serialize/unregistered/unregisteredtype.cpp:35)
 
-bool __cdecl `anonymous_namespace'::operator==(Synthetic param_1,Synthetic param_2)
+bool __cdecl `anonymous_namespace'::operator==(Synthetic a,Synthetic b)
 
 {
   int iVar1;
   
-  iVar1 = hkReflect::Type::compareName(param_1.m_type,param_2.m_type);
+  iVar1 = hkReflect::Type::compareName(a.m_type,b.m_type);
   return iVar1 != 0;
 }
 
@@ -214,12 +214,12 @@ void __thiscall _anon_09920399::PlaceholderTypeReg::~PlaceholderTypeReg(Placehol
 // 142B87E40  typeFromName  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/unittest/serialize/unregistered/unregisteredtype.cpp:50)
 
 Type * __thiscall
-_anon_09920399::PlaceholderTypeReg::typeFromName(PlaceholderTypeReg *this,char *param_1)
+_anon_09920399::PlaceholderTypeReg::typeFromName(PlaceholderTypeReg *this,char *name)
 
 {
   Type *pTVar1;
   
-  pTVar1 = hkReflect::typeFromName(param_1);
+  pTVar1 = hkReflect::typeFromName(name);
   return pTVar1;
 }
 
@@ -227,7 +227,7 @@ _anon_09920399::PlaceholderTypeReg::typeFromName(PlaceholderTypeReg *this,char *
 // 142B87E50  typeFromType  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/unittest/serialize/unregistered/unregisteredtype.cpp:59)
 
 Type * __thiscall
-_anon_09920399::PlaceholderTypeReg::typeFromType(PlaceholderTypeReg *this,Type *param_1)
+_anon_09920399::PlaceholderTypeReg::typeFromType(PlaceholderTypeReg *this,Type *type)
 
 {
   int iVar1;
@@ -235,9 +235,9 @@ _anon_09920399::PlaceholderTypeReg::typeFromType(PlaceholderTypeReg *this,Type *
   Entry *pEVar3;
   Synthetic local_res18 [2];
   
-  pTVar2 = hkReflect::typeFromType(param_1);
+  pTVar2 = hkReflect::typeFromType(type);
   if (pTVar2 == (Type *)0x0) {
-    local_res18[0].m_type = param_1;
+    local_res18[0].m_type = type;
     pEVar3 = hkHashBase<`anonymous_namespace'::Synthetic>::_findEntry
                        ((hkHashBase<_anonymous_namespace_::Synthetic> *)&this->m_synthetics,
                         local_res18);
@@ -250,7 +250,7 @@ _anon_09920399::PlaceholderTypeReg::typeFromType(PlaceholderTypeReg *this,Type *
     if (-1 < iVar1) {
       return *(Type **)(*(longlong *)&this->m_synthetics + (longlong)iVar1 * 8);
     }
-    pTVar2 = hkReflect::Detail::SyntheticUtil::build(param_1);
+    pTVar2 = hkReflect::Detail::SyntheticUtil::build(type);
     local_res18[0].m_type = pTVar2;
     hkHashSet<`anonymous_namespace'::Synthetic>::insert(&this->m_synthetics,local_res18);
   }
@@ -260,7 +260,7 @@ _anon_09920399::PlaceholderTypeReg::typeFromType(PlaceholderTypeReg *this,Type *
 
 // 142B88D10  loadWithNull  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/unittest/serialize/unregistered/unregisteredtype.cpp:80)
 
-void __cdecl loadWithNull(hkArrayView<char> *param_1)
+void __cdecl loadWithNull(hkArrayView<char> *buf)
 
 {
   hkBool hVar1;
@@ -276,8 +276,8 @@ void __cdecl loadWithNull(hkArrayView<char> *param_1)
   Var local_60;
   Load local_48;
   
-  local_78.m_data = param_1->m_begin;
-  local_78.m_dataSize = (long64)(*(int *)&param_1->m_end - (int)local_78.m_data);
+  local_78.m_data = buf->m_begin;
+  local_78.m_dataSize = (long64)(*(int *)&buf->m_end - (int)local_78.m_data);
   pcVar5 = (code *)0x0;
   local_78.m_impl.m_object = (ReadBufferImpl *)0x0;
   pLVar2 = hkSerialize::Load::Load(&local_48);
@@ -357,12 +357,12 @@ hkReflect::Var::dynCast<hkArray<hkRefPtr<UnitTest::Interface>,hkContainerHeapAll
 
 hkArray<hkRefPtr<UnitTest::Interface>,hkContainerHeapAllocator> * __cdecl
 hkReflect::upCast<hkArray<hkRefPtr<UnitTest::Interface>,hkContainerHeapAllocator>,void>
-          (void *param_1,Type *param_2)
+          (void *object,Type *srcType)
 
 {
   hkArray<hkRefPtr<UnitTest::Interface>,hkContainerHeapAllocator> *phVar1;
   
-  phVar1 = upCast<void>(param_1,param_2,
+  phVar1 = upCast<void>(object,srcType,
                         (Type *)ReflectionOf<hkArray<hkRefPtr<UnitTest::Interface>,hkContainerHeapAllocator>_>
                                 ::typeData);
   return phVar1;
@@ -371,7 +371,7 @@ hkReflect::upCast<hkArray<hkRefPtr<UnitTest::Interface>,hkContainerHeapAllocator
 
 // 142B88FD0  loadWithPlaceholder  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/unittest/serialize/unregistered/unregisteredtype.cpp:105)
 
-void __cdecl loadWithPlaceholder(hkArrayView<char> *param_1)
+void __cdecl loadWithPlaceholder(hkArrayView<char> *buf)
 
 {
   int iVar1;
@@ -405,12 +405,12 @@ void __cdecl loadWithPlaceholder(hkArrayView<char> *param_1)
   local_98 = 0;
   local_94 = 0x80000000;
   hkHashMapDetail::Index::setSentinel(&local_90);
-  iVar5 = *(int *)&param_1->m_end;
-  iVar1 = *(int *)&param_1->m_begin;
+  iVar5 = *(int *)&buf->m_end;
+  iVar1 = *(int *)&buf->m_begin;
   pLVar3 = hkSerialize::Load::Load(&local_68);
   pLVar3 = hkSerialize::Load::withTypeReg(pLVar3,(TypeReg *)&local_b8);
   hkSerialize::Load::toVar
-            (pLVar3,&local_80,param_1->m_begin,(longlong)(iVar5 - iVar1),
+            (pLVar3,&local_80,buf->m_begin,(longlong)(iVar5 - iVar1),
              (QualifiedType<hkReflect::Type>)0x0,(ulong64 *)0x0);
   hkSerialize::Load::~Load(&local_68);
   pcVar4 = pcVar6;
@@ -529,10 +529,10 @@ int __cdecl TestUnregisteredType(void)
   hkMemoryAllocator *phVar3;
   hkReferencedObject *this;
   Save *this_00;
-  WriteBufferAdapter *pWVar4;
-  int iVar5;
-  longlong lVar6;
-  hkStringPtr *phVar7;
+  WriteBufferAdapter *wba;
+  int iVar4;
+  longlong lVar5;
+  hkStringPtr *phVar6;
   undefined1 auStack_178 [32];
   hkArrayView<char> local_158;
   UnusedType local_148;
@@ -594,9 +594,9 @@ int __cdecl TestUnregisteredType(void)
   if (local_30 == (local_2c & 0x3fffffff)) {
     hkArrayUtil::_reserveMore(phVar3,&local_38,8);
   }
-  phVar7 = (hkStringPtr *)((longlong)local_38 + (longlong)(int)local_30 * 8);
-  if (phVar7 != (hkStringPtr *)0x0) {
-    hkStringPtr::hkStringPtr(phVar7,(hkStringPtr *)local_140);
+  phVar6 = (hkStringPtr *)((longlong)local_38 + (longlong)(int)local_30 * 8);
+  if (phVar6 != (hkStringPtr *)0x0) {
+    hkStringPtr::hkStringPtr(phVar6,(hkStringPtr *)local_140);
   }
   local_30 = local_30 + 1;
   hkStringPtr::~hkStringPtr((hkStringPtr *)local_140);
@@ -605,9 +605,9 @@ int __cdecl TestUnregisteredType(void)
   if (local_30 == (local_2c & 0x3fffffff)) {
     hkArrayUtil::_reserveMore(phVar3,&local_38,8);
   }
-  phVar7 = (hkStringPtr *)((longlong)local_38 + (longlong)(int)local_30 * 8);
-  if (phVar7 != (hkStringPtr *)0x0) {
-    hkStringPtr::hkStringPtr(phVar7,(hkStringPtr *)local_140);
+  phVar6 = (hkStringPtr *)((longlong)local_38 + (longlong)(int)local_30 * 8);
+  if (phVar6 != (hkStringPtr *)0x0) {
+    hkStringPtr::hkStringPtr(phVar6,(hkStringPtr *)local_140);
   }
   local_30 = local_30 + 1;
   hkStringPtr::~hkStringPtr((hkStringPtr *)local_140);
@@ -679,13 +679,12 @@ int __cdecl TestUnregisteredType(void)
   local_b8 = 0;
   local_d0 = this;
   this_00 = hkSerialize::Save::Save(&local_98);
-  pWVar4 = (WriteBufferAdapter *)
-           hkReflect::Var::
-           Var<hkArray<hkRefPtr<UnitTest::Interface>,hkContainerHeapAllocator>_const_>
-                     (&local_b0,
-                      (hkArray<hkRefPtr<UnitTest::Interface>,hkContainerHeapAllocator> *)&local_158,
-                      local_148);
-  hkSerialize::Save::contentsVar(this_00,(Var *)local_140,pWVar4);
+  wba = (WriteBufferAdapter *)
+        hkReflect::Var::Var<hkArray<hkRefPtr<UnitTest::Interface>,hkContainerHeapAllocator>_const_>
+                  (&local_b0,
+                   (hkArray<hkRefPtr<UnitTest::Interface>,hkContainerHeapAllocator> *)&local_158,
+                   local_148);
+  hkSerialize::Save::contentsVar(this_00,(Var *)local_140,wba);
   if (((ulonglong)local_b0.m_impl & 1) != 0) {
     hkReflect::Detail::Impl::removeReference
               ((Impl *)((ulonglong)local_b0.m_impl & 0xfffffffffffffffe));
@@ -696,14 +695,14 @@ int __cdecl TestUnregisteredType(void)
   }
   phVar3 = hkMemHeapAllocator();
   pcVar1 = local_158.m_begin;
-  lVar6 = (longlong)(int)((uint)local_158.m_end + -1);
+  lVar5 = (longlong)(int)((uint)local_158.m_end + -1);
   if (-1 < (int)((uint)local_158.m_end + -1)) {
     do {
-      if (*(hkReferencedObject **)(pcVar1 + lVar6 * 8) != (hkReferencedObject *)0x0) {
-        hkReferencedObject::removeReference(*(hkReferencedObject **)(pcVar1 + lVar6 * 8));
+      if (*(hkReferencedObject **)(pcVar1 + lVar5 * 8) != (hkReferencedObject *)0x0) {
+        hkReferencedObject::removeReference(*(hkReferencedObject **)(pcVar1 + lVar5 * 8));
       }
-      lVar6 = lVar6 + -1;
-    } while (-1 < lVar6);
+      lVar5 = lVar5 + -1;
+    } while (-1 < lVar5);
   }
   pcVar1 = local_158.m_end;
   uVar2 = local_158.m_end._4_4_;
@@ -714,14 +713,14 @@ int __cdecl TestUnregisteredType(void)
   local_158.m_begin = (char *)0x0;
   local_158.m_end = (char *)CONCAT44(0x80000000,(uint)local_158.m_end);
   phVar3 = hkMemHeapAllocator();
-  iVar5 = local_30 + -1;
-  if (-1 < iVar5) {
-    phVar7 = (hkStringPtr *)((longlong)local_38 + (longlong)iVar5 * 8);
+  iVar4 = local_30 + -1;
+  if (-1 < iVar4) {
+    phVar6 = (hkStringPtr *)((longlong)local_38 + (longlong)iVar4 * 8);
     do {
-      hkStringPtr::~hkStringPtr(phVar7);
-      phVar7 = phVar7 + -1;
-      iVar5 = iVar5 + -1;
-    } while (-1 < iVar5);
+      hkStringPtr::~hkStringPtr(phVar6);
+      phVar6 = phVar6 + -1;
+      iVar4 = iVar4 + -1;
+    } while (-1 < iVar4);
   }
   local_30 = 0;
   if (-1 < (int)local_2c) {
@@ -781,18 +780,18 @@ void __cdecl _dynamic_initializer_for__hkTestRegister_TestUnregisteredType__(voi
 
 void __cdecl
 hkReflect::Detail::ExplicitWrapper<64,hkRefPtr<UnitTest::Interface>_>::func
-          (void *param_1,Type *param_2,int param_3)
+          (void *p,Type *__formal,int num)
 
 {
   longlong lVar1;
   
-  lVar1 = (longlong)param_3;
-  if (0 < param_3) {
+  lVar1 = (longlong)num;
+  if (0 < num) {
     do {
-      if (param_1 != (undefined8 *)0x0) {
-        *(undefined8 *)param_1 = 0;
+      if (p != (undefined8 *)0x0) {
+        *(undefined8 *)p = 0;
       }
-      param_1 = (void *)((longlong)param_1 + 8);
+      p = (void *)((longlong)p + 8);
       lVar1 = lVar1 + -1;
     } while (lVar1 != 0);
   }
@@ -804,25 +803,25 @@ hkReflect::Detail::ExplicitWrapper<64,hkRefPtr<UnitTest::Interface>_>::func
 
 void __cdecl
 hkReflect::Detail::ExplicitWrapper<128,hkRefPtr<UnitTest::Interface>_>::func
-          (void *param_1,void *param_2,Type *param_3,int param_4)
+          (void *target,void *source,Type *__formal,int num)
 
 {
   hkReferencedObject *this;
   longlong lVar1;
   longlong lVar2;
   
-  if (0 < param_4) {
-    lVar2 = (longlong)param_4;
-    lVar1 = (longlong)param_2 - (longlong)param_1;
+  if (0 < num) {
+    lVar2 = (longlong)num;
+    lVar1 = (longlong)source - (longlong)target;
     do {
-      if (param_1 != (undefined8 *)0x0) {
-        this = *(hkReferencedObject **)(lVar1 + (longlong)param_1);
-        *(hkReferencedObject **)param_1 = this;
+      if (target != (undefined8 *)0x0) {
+        this = *(hkReferencedObject **)(lVar1 + (longlong)target);
+        *(hkReferencedObject **)target = this;
         if (this != (hkReferencedObject *)0x0) {
           hkReferencedObject::addReference(this);
         }
       }
-      param_1 = (void *)((longlong)param_1 + 8);
+      target = (void *)((longlong)target + 8);
       lVar2 = lVar2 + -1;
     } while (lVar2 != 0);
   }
@@ -834,16 +833,16 @@ hkReflect::Detail::ExplicitWrapper<128,hkRefPtr<UnitTest::Interface>_>::func
 
 void __cdecl
 hkReflect::Detail::ExplicitWrapper<512,hkRefPtr<UnitTest::Interface>_>::func
-          (void *param_1,Type *param_2,int param_3)
+          (void *p,Type *__formal,int num)
 
 {
   hkReferencedObject *this;
   longlong lVar1;
   
-  lVar1 = (longlong)(param_3 + -1);
-  if (-1 < param_3 + -1) {
+  lVar1 = (longlong)(num + -1);
+  if (-1 < num + -1) {
     do {
-      this = *(hkReferencedObject **)((longlong)param_1 + lVar1 * 8);
+      this = *(hkReferencedObject **)((longlong)p + lVar1 * 8);
       if (this != (hkReferencedObject *)0x0) {
         hkReferencedObject::removeReference(this);
       }
@@ -858,26 +857,26 @@ hkReflect::Detail::ExplicitWrapper<512,hkRefPtr<UnitTest::Interface>_>::func
 
 void __cdecl
 hkReflect::Detail::ExplicitWrapper<1024,hkRefPtr<UnitTest::Interface>_>::func
-          (void *param_1,void *param_2,Type *param_3,int param_4)
+          (void *target,void *source,Type *__formal,int num)
 
 {
   hkReferencedObject *this;
   longlong lVar1;
   longlong lVar2;
   
-  if (0 < param_4) {
-    lVar2 = (longlong)param_4;
-    lVar1 = (longlong)param_2 - (longlong)param_1;
+  if (0 < num) {
+    lVar2 = (longlong)num;
+    lVar1 = (longlong)source - (longlong)target;
     do {
-      this = *(hkReferencedObject **)(lVar1 + (longlong)param_1);
+      this = *(hkReferencedObject **)(lVar1 + (longlong)target);
       if (this != (hkReferencedObject *)0x0) {
         hkReferencedObject::addReference(this);
       }
-      if (*(hkReferencedObject **)param_1 != (hkReferencedObject *)0x0) {
-        hkReferencedObject::removeReference(*(hkReferencedObject **)param_1);
+      if (*(hkReferencedObject **)target != (hkReferencedObject *)0x0) {
+        hkReferencedObject::removeReference(*(hkReferencedObject **)target);
       }
-      *(undefined8 *)param_1 = *(undefined8 *)(lVar1 + (longlong)param_1);
-      param_1 = (void *)((longlong)param_1 + 8);
+      *(undefined8 *)target = *(undefined8 *)(lVar1 + (longlong)target);
+      target = (void *)((longlong)target + 8);
       lVar2 = lVar2 + -1;
     } while (lVar2 != 0);
   }
@@ -916,7 +915,7 @@ void __cdecl
 
 void __cdecl
 hkReflect::Tracker::hkArrayHandler<hkRefPtr<UnitTest::Interface>,hkContainerHeapAllocator>::func
-          (Var *param_1,hkMemoryTrackerSnapshot *param_2)
+          (Var *var,hkMemoryTrackerSnapshot *snapshot)
 
 {
   return;

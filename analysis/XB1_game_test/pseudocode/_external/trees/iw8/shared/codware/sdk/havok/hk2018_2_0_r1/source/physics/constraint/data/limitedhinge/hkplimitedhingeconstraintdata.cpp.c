@@ -112,8 +112,8 @@ hkpLimitedHingeConstraintData::~hkpLimitedHingeConstraintData(hkpLimitedHingeCon
 
 void __thiscall
 hkpLimitedHingeConstraintData::setInWorldSpace
-          (hkpLimitedHingeConstraintData *this,hkTransformf *param_1,hkTransformf *param_2,
-          hkVector4f *param_3,hkVector4f *param_4)
+          (hkpLimitedHingeConstraintData *this,hkTransformf *bodyATransform,
+          hkTransformf *bodyBTransform,hkVector4f *pivot,hkVector4f *axisIn)
 
 {
   undefined1 auVar1 [16];
@@ -137,7 +137,7 @@ hkpLimitedHingeConstraintData::setInWorldSpace
   local_78 = __security_cookie ^ (ulonglong)auStack_c8;
   auVar12._0_12_ = ZEXT812(0);
   auVar12._12_4_ = 0;
-  auVar1 = *(undefined1 (*) [16])(param_4->m_quad).m128_f32;
+  auVar1 = *(undefined1 (*) [16])(axisIn->m_quad).m128_f32;
   auVar10 = vdpps_avx(auVar1,auVar1,0x7f);
   auVar11 = vrsqrtps_avx(auVar10);
   auVar5 = vcmpps_avx(auVar10,auVar12,2);
@@ -209,26 +209,26 @@ hkpLimitedHingeConstraintData::setInWorldSpace
   local_88 = (__m128)vshufps_avx(auVar1,auVar1,0xc9);
   hkVector4f::setRotatedInverseDir
             ((hkVector4f *)&(this->m_atoms).m_transforms.m_transformA,
-             (hkMatrix3Impl<float> *)param_1,(hkVector4f *)&local_a8);
+             (hkMatrix3Impl<float> *)bodyATransform,(hkVector4f *)&local_a8);
   hkVector4f::setRotatedInverseDir
             ((hkVector4f *)&(this->m_atoms).m_transforms.m_transformA.m_rotation.field_0x10,
-             (hkMatrix3Impl<float> *)param_1,(hkVector4f *)&local_98);
+             (hkMatrix3Impl<float> *)bodyATransform,(hkVector4f *)&local_98);
   hkVector4f::setRotatedInverseDir
             ((hkVector4f *)&(this->m_atoms).m_transforms.m_transformA.m_rotation.field_0x20,
-             (hkMatrix3Impl<float> *)param_1,(hkVector4f *)&local_88);
+             (hkMatrix3Impl<float> *)bodyATransform,(hkVector4f *)&local_88);
   hkVector4f::setTransformedInversePos
-            (&(this->m_atoms).m_transforms.m_transformA.m_translation,param_1,param_3);
+            (&(this->m_atoms).m_transforms.m_transformA.m_translation,bodyATransform,pivot);
   hkVector4f::setRotatedInverseDir
             ((hkVector4f *)&(this->m_atoms).m_transforms.m_transformB,
-             (hkMatrix3Impl<float> *)param_2,(hkVector4f *)&local_a8);
+             (hkMatrix3Impl<float> *)bodyBTransform,(hkVector4f *)&local_a8);
   hkVector4f::setRotatedInverseDir
             ((hkVector4f *)&(this->m_atoms).m_transforms.m_transformB.m_rotation.field_0x10,
-             (hkMatrix3Impl<float> *)param_2,(hkVector4f *)&local_98);
+             (hkMatrix3Impl<float> *)bodyBTransform,(hkVector4f *)&local_98);
   hkVector4f::setRotatedInverseDir
             ((hkVector4f *)&(this->m_atoms).m_transforms.m_transformB.m_rotation.field_0x20,
-             (hkMatrix3Impl<float> *)param_2,(hkVector4f *)&local_88);
+             (hkMatrix3Impl<float> *)bodyBTransform,(hkVector4f *)&local_88);
   hkVector4f::setTransformedInversePos
-            (&(this->m_atoms).m_transforms.m_transformB.m_translation,param_2,param_3);
+            (&(this->m_atoms).m_transforms.m_transformB.m_translation,bodyBTransform,pivot);
   return;
 }
 
@@ -240,8 +240,8 @@ hkpLimitedHingeConstraintData::setInWorldSpace
 
 void __thiscall
 hkpLimitedHingeConstraintData::setInBodySpace
-          (hkpLimitedHingeConstraintData *this,hkVector4f *param_1,hkVector4f *param_2,
-          hkVector4f *param_3,hkVector4f *param_4,hkVector4f *param_5,hkVector4f *param_6)
+          (hkpLimitedHingeConstraintData *this,hkVector4f *pivotA,hkVector4f *pivotB,
+          hkVector4f *axisA,hkVector4f *axisB,hkVector4f *axisAPerp,hkVector4f *axisBPerp)
 
 {
   undefined1 auVar1 [16];
@@ -262,7 +262,7 @@ hkpLimitedHingeConstraintData::setInBodySpace
   undefined1 auVar13 [16];
   undefined1 auVar17 [16];
   
-  auVar1 = *(undefined1 (*) [16])(param_3->m_quad).m128_f32;
+  auVar1 = *(undefined1 (*) [16])(axisA->m_quad).m128_f32;
   *(undefined1 (*) [16])&(this->m_atoms).m_transforms.m_transformA.m_rotation = auVar1;
   auVar8 = vdpps_avx(auVar1,auVar1,0x7f);
   auVar3 = vrsqrtps_avx(auVar8);
@@ -286,7 +286,7 @@ hkpLimitedHingeConstraintData::setInBodySpace
        (float)(~auVar5._8_4_ & (uint)(auVar8._8_4_ * fVar15 * (float)0x3f000000)) * auVar1._8_4_;
   *(float *)&(this->m_atoms).m_transforms.m_transformA.m_rotation.field_0xc =
        (float)(~auVar5._12_4_ & (uint)(auVar8._12_4_ * fVar16 * (float)0x3f000000)) * auVar1._12_4_;
-  auVar1 = *(undefined1 (*) [16])(param_5->m_quad).m128_f32;
+  auVar1 = *(undefined1 (*) [16])(axisAPerp->m_quad).m128_f32;
   *(undefined1 (*) [16])&(this->m_atoms).m_transforms.m_transformA.m_rotation.field_0x10 = auVar1;
   auVar8 = vdpps_avx(auVar1,auVar1,0x7f);
   auVar3 = vrsqrtps_avx(auVar8);
@@ -323,11 +323,11 @@ hkpLimitedHingeConstraintData::setInBodySpace
   auVar1 = vsubps_avx(auVar9,auVar5);
   auVar1 = vshufps_avx(auVar1,auVar1,0xc9);
   *(undefined1 (*) [16])&(this->m_atoms).m_transforms.m_transformA.m_rotation.field_0x20 = auVar1;
-  uVar2 = (param_1->m_quad).m128_u64[1];
+  uVar2 = (pivotA->m_quad).m128_u64[1];
   (this->m_atoms).m_transforms.m_transformA.m_translation.m_quad.m128_u64[0] =
-       (param_1->m_quad).m128_u64[0];
+       (pivotA->m_quad).m128_u64[0];
   (this->m_atoms).m_transforms.m_transformA.m_translation.m_quad.m128_u64[1] = uVar2;
-  auVar1 = *(undefined1 (*) [16])(param_4->m_quad).m128_f32;
+  auVar1 = *(undefined1 (*) [16])(axisB->m_quad).m128_f32;
   *(undefined1 (*) [16])&(this->m_atoms).m_transforms.m_transformB.m_rotation = auVar1;
   auVar8 = vdpps_avx(auVar1,auVar1,0x7f);
   auVar3 = vrsqrtps_avx(auVar8);
@@ -349,7 +349,7 @@ hkpLimitedHingeConstraintData::setInBodySpace
        (float)(~auVar5._8_4_ & (uint)(auVar8._8_4_ * fVar15 * (float)0x3f000000)) * auVar1._8_4_;
   *(float *)&(this->m_atoms).m_transforms.m_transformB.m_rotation.field_0xc =
        (float)(~auVar5._12_4_ & (uint)(auVar8._12_4_ * fVar16 * (float)0x3f000000)) * auVar1._12_4_;
-  auVar1 = *(undefined1 (*) [16])(param_6->m_quad).m128_f32;
+  auVar1 = *(undefined1 (*) [16])(axisBPerp->m_quad).m128_f32;
   *(undefined1 (*) [16])&(this->m_atoms).m_transforms.m_transformB.m_rotation.field_0x10 = auVar1;
   auVar8 = vdpps_avx(auVar1,auVar1,0x7f);
   auVar3 = vrsqrtps_avx(auVar8);
@@ -386,9 +386,9 @@ hkpLimitedHingeConstraintData::setInBodySpace
   auVar1 = vsubps_avx(auVar10,auVar8);
   auVar1 = vshufps_avx(auVar1,auVar1,0xc9);
   *(undefined1 (*) [16])&(this->m_atoms).m_transforms.m_transformB.m_rotation.field_0x20 = auVar1;
-  uVar2 = (param_2->m_quad).m128_u64[1];
+  uVar2 = (pivotB->m_quad).m128_u64[1];
   (this->m_atoms).m_transforms.m_transformB.m_translation.m_quad.m128_u64[0] =
-       (param_2->m_quad).m128_u64[0];
+       (pivotB->m_quad).m128_u64[0];
   (this->m_atoms).m_transforms.m_transformB.m_translation.m_quad.m128_u64[1] = uVar2;
   return;
 }
@@ -397,10 +397,11 @@ hkpLimitedHingeConstraintData::setInBodySpace
 // 1430883D0  setBreachImpulse  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/constraint/data/limitedhinge/hkplimitedhingeconstraintdata.cpp:122)
 
 void __thiscall
-hkpLimitedHingeConstraintData::setBreachImpulse(hkpLimitedHingeConstraintData *this,float param_1)
+hkpLimitedHingeConstraintData::setBreachImpulse
+          (hkpLimitedHingeConstraintData *this,float breachImpulse)
 
 {
-  (this->m_atoms).m_ballSocket.m_breachImpulse = param_1;
+  (this->m_atoms).m_ballSocket.m_breachImpulse = breachImpulse;
   return;
 }
 
@@ -418,10 +419,10 @@ hkpLimitedHingeConstraintData::getBreachImpulse(hkpLimitedHingeConstraintData *t
 // 1430883B0  setBodyToNotify  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/constraint/data/limitedhinge/hkplimitedhingeconstraintdata.cpp:132)
 
 void __thiscall
-hkpLimitedHingeConstraintData::setBodyToNotify(hkpLimitedHingeConstraintData *this,int param_1)
+hkpLimitedHingeConstraintData::setBodyToNotify(hkpLimitedHingeConstraintData *this,int bodyIdx)
 
 {
-  (this->m_atoms).m_ballSocket.m_bodiesToNotify = '\x01' << ((byte)param_1 & 0x1f);
+  (this->m_atoms).m_ballSocket.m_bodiesToNotify = '\x01' << ((byte)bodyIdx & 0x1f);
   return;
 }
 
@@ -440,16 +441,16 @@ hkpLimitedHingeConstraintData::getNotifiedBodyIndex(hkpLimitedHingeConstraintDat
 
 void __thiscall
 hkpLimitedHingeConstraintData::setMotorEnabled
-          (hkpLimitedHingeConstraintData *this,hkpConstraintRuntime *param_1,hkBool param_2)
+          (hkpLimitedHingeConstraintData *this,hkpConstraintRuntime *runtimeIn,hkBool isEnabled)
 
 {
-  (this->m_atoms).m_angMotor.m_isEnabled.m_bool = param_2.m_bool;
-  (this->m_atoms).m_angFriction.m_isEnabled = param_2.m_bool == '\0';
-  if (param_1 != (hkpConstraintRuntime *)0x0) {
-    *(undefined8 *)param_1 = 0;
-    *(undefined8 *)(param_1 + 8) = 0;
-    *(undefined8 *)(param_1 + 0x10) = 0;
-    *(undefined8 *)(param_1 + 0x18) = 0;
+  (this->m_atoms).m_angMotor.m_isEnabled.m_bool = isEnabled.m_bool;
+  (this->m_atoms).m_angFriction.m_isEnabled = isEnabled.m_bool == '\0';
+  if (runtimeIn != (hkpConstraintRuntime *)0x0) {
+    *(undefined8 *)runtimeIn = 0;
+    *(undefined8 *)(runtimeIn + 8) = 0;
+    *(undefined8 *)(runtimeIn + 0x10) = 0;
+    *(undefined8 *)(runtimeIn + 0x18) = 0;
   }
   return;
 }
@@ -459,19 +460,19 @@ hkpLimitedHingeConstraintData::setMotorEnabled
 
 void __thiscall
 hkpLimitedHingeConstraintData::setMotor
-          (hkpLimitedHingeConstraintData *this,hkpConstraintMotor *param_1)
+          (hkpLimitedHingeConstraintData *this,hkpConstraintMotor *motor)
 
 {
   hkpConstraintMotor *this_00;
   
-  if (param_1 != (hkpConstraintMotor *)0x0) {
-    hkReferencedObject::addReference((hkReferencedObject *)param_1);
+  if (motor != (hkpConstraintMotor *)0x0) {
+    hkReferencedObject::addReference((hkReferencedObject *)motor);
   }
   this_00 = (this->m_atoms).m_angMotor.m_motor;
   if (this_00 != (hkpConstraintMotor *)0x0) {
     hkReferencedObject::removeReference((hkReferencedObject *)this_00);
   }
-  (this->m_atoms).m_angMotor.m_motor = param_1;
+  (this->m_atoms).m_angMotor.m_motor = motor;
   return;
 }
 
@@ -480,10 +481,10 @@ hkpLimitedHingeConstraintData::setMotor
 
 void __thiscall
 hkpLimitedHingeConstraintData::getConstraintInfo
-          (hkpLimitedHingeConstraintData *this,ConstraintInfo *param_1)
+          (hkpLimitedHingeConstraintData *this,ConstraintInfo *infoOut)
 
 {
-  hkpConstraintData::getConstraintInfoUtil((hkpConstraintAtom *)&this->m_atoms,0x120,param_1);
+  hkpConstraintData::getConstraintInfoUtil((hkpConstraintAtom *)&this->m_atoms,0x120,infoOut);
   return;
 }
 
@@ -492,11 +493,11 @@ hkpLimitedHingeConstraintData::getConstraintInfo
 
 void __thiscall
 hkpLimitedHingeConstraintData::getRuntimeInfo
-          (hkpLimitedHingeConstraintData *this,hkBool param_1,RuntimeInfo *param_2)
+          (hkpLimitedHingeConstraintData *this,hkBool wantRuntime,RuntimeInfo *infoOut)
 
 {
-  param_2->m_numSolverResults = 10;
-  param_2->m_sizeOfExternalRuntime = 0x60;
+  infoOut->m_numSolverResults = 10;
+  infoOut->m_sizeOfExternalRuntime = 0x60;
   return;
 }
 
@@ -546,14 +547,14 @@ int __thiscall hkpLimitedHingeConstraintData::getType(hkpLimitedHingeConstraintD
 
 void __thiscall
 hkpLimitedHingeConstraintData::setSolvingMethod
-          (hkpLimitedHingeConstraintData *this,SolvingMethod param_1)
+          (hkpLimitedHingeConstraintData *this,SolvingMethod method)
 
 {
-  if (param_1 == METHOD_STABILIZED) {
+  if (method == METHOD_STABILIZED) {
     (this->m_atoms).m_setupStabilization.m_enabled.m_bool = '\x01';
     (this->m_atoms).m_ballSocket.m_solvingMethod.m_storage = '\0';
   }
-  else if (param_1 == METHOD_OLD) {
+  else if (method == METHOD_OLD) {
     (this->m_atoms).m_setupStabilization.m_enabled.m_bool = '\0';
     (this->m_atoms).m_ballSocket.m_solvingMethod.m_storage = '\x01';
     return;
@@ -566,14 +567,14 @@ hkpLimitedHingeConstraintData::setSolvingMethod
 
 hkResult __thiscall
 hkpLimitedHingeConstraintData::getInertiaStabilizationFactor
-          (hkpLimitedHingeConstraintData *this,float *param_1)
+          (hkpLimitedHingeConstraintData *this,float *inertiaStabilizationFactorOut)
 
 {
   float *in_R8;
   
   *in_R8 = (this->m_atoms).m_ballSocket.m_inertiaStabilizationFactor;
-  *param_1 = 0.0;
-  return (hkResult)(int)param_1;
+  *inertiaStabilizationFactorOut = 0.0;
+  return (hkResult)(int)inertiaStabilizationFactorOut;
 }
 
 
@@ -581,7 +582,7 @@ hkpLimitedHingeConstraintData::getInertiaStabilizationFactor
 
 hkResult __thiscall
 hkpLimitedHingeConstraintData::setInertiaStabilizationFactor
-          (hkpLimitedHingeConstraintData *this,float param_1)
+          (hkpLimitedHingeConstraintData *this,float inertiaStabilizationFactorIn)
 
 {
   undefined4 *in_RDX;
@@ -606,8 +607,8 @@ hkpLimitedHingeConstraintData::setInertiaStabilizationFactor
 
 void __thiscall
 hkpLimitedHingeConstraintData::getAppliedLinearImpulse
-          (hkpLimitedHingeConstraintData *this,hkTransformf *param_1,hkTransformf *param_2,
-          hkpConstraintRuntime *param_3,hkVector4f *param_4)
+          (hkpLimitedHingeConstraintData *this,hkTransformf *worldFromBodyA,
+          hkTransformf *worldFromBodyB,hkpConstraintRuntime *runtimeIn,hkVector4f *impulseOut)
 
 {
   __m128 _Var1;
@@ -615,10 +616,10 @@ hkpLimitedHingeConstraintData::getAppliedLinearImpulse
   
   auVar2._0_12_ = ZEXT812(0);
   auVar2._12_4_ = 0;
-  auVar2 = vinsertps_avx(auVar2,ZEXT416(*(uint *)(param_3 + 0x38)),0);
-  auVar2 = vinsertps_avx(auVar2,ZEXT416(*(uint *)(param_3 + 0x40)),0x10);
-  _Var1 = (__m128)vinsertps_avx(auVar2,ZEXT416(*(uint *)(param_3 + 0x48)),0x20);
-  param_4->m_quad = _Var1;
+  auVar2 = vinsertps_avx(auVar2,ZEXT416(*(uint *)(runtimeIn + 0x38)),0);
+  auVar2 = vinsertps_avx(auVar2,ZEXT416(*(uint *)(runtimeIn + 0x40)),0x10);
+  _Var1 = (__m128)vinsertps_avx(auVar2,ZEXT416(*(uint *)(runtimeIn + 0x48)),0x20);
+  impulseOut->m_quad = _Var1;
   return;
 }
 
@@ -627,8 +628,8 @@ hkpLimitedHingeConstraintData::getAppliedLinearImpulse
 
 void __thiscall
 hkpLimitedHingeConstraintData::getAppliedImpulsesInSolverSpace
-          (hkpLimitedHingeConstraintData *this,hkpConstraintRuntime *param_1,
-          AppliedImpulses *param_2)
+          (hkpLimitedHingeConstraintData *this,hkpConstraintRuntime *runtime,
+          AppliedImpulses *impulseOut)
 
 {
   undefined1 auVar1 [16];
@@ -637,25 +638,25 @@ hkpLimitedHingeConstraintData::getAppliedImpulsesInSolverSpace
   
   auVar1._0_12_ = ZEXT812(0);
   auVar1._12_4_ = 0;
-  param_2->m_homolitic = (Impulse)ZEXT1632(auVar1);
-  param_2->m_friction = (Impulse)ZEXT1632(auVar1);
-  param_2->m_motor = (Impulse)ZEXT1632(auVar1);
-  param_2->m_limit = (Impulse)ZEXT1632(auVar1);
+  impulseOut->m_homolitic = (Impulse)ZEXT1632(auVar1);
+  impulseOut->m_friction = (Impulse)ZEXT1632(auVar1);
+  impulseOut->m_motor = (Impulse)ZEXT1632(auVar1);
+  impulseOut->m_limit = (Impulse)ZEXT1632(auVar1);
   hkpConstraintDataUtils::getSolverImpulsesInSolverSpaceFromAtom
-            ((hkpConstraintAtom *)&(this->m_atoms).m_ballSocket,(hkpSolverResults *)(param_1 + 0x38)
-             ,param_2,local_res10,local_res8);
+            ((hkpConstraintAtom *)&(this->m_atoms).m_ballSocket,(hkpSolverResults *)(runtime + 0x38)
+             ,impulseOut,local_res10,local_res8);
   hkpConstraintDataUtils::getSolverImpulsesInSolverSpaceFromAtom
-            ((hkpConstraintAtom *)&(this->m_atoms).m_angLimit,(hkpSolverResults *)(param_1 + 0x20),
-             param_2,local_res10,local_res8);
+            ((hkpConstraintAtom *)&(this->m_atoms).m_angLimit,(hkpSolverResults *)(runtime + 0x20),
+             impulseOut,local_res10,local_res8);
   hkpConstraintDataUtils::getSolverImpulsesInSolverSpaceFromAtom
-            ((hkpConstraintAtom *)&(this->m_atoms).m_2dAng,(hkpSolverResults *)(param_1 + 0x28),
-             param_2,local_res10,local_res8);
+            ((hkpConstraintAtom *)&(this->m_atoms).m_2dAng,(hkpSolverResults *)(runtime + 0x28),
+             impulseOut,local_res10,local_res8);
   hkpConstraintDataUtils::getSolverImpulsesInSolverSpaceFromAtom
-            ((hkpConstraintAtom *)&(this->m_atoms).m_angMotor,(hkpSolverResults *)param_1,param_2,
-             local_res10,local_res8);
+            ((hkpConstraintAtom *)&(this->m_atoms).m_angMotor,(hkpSolverResults *)runtime,impulseOut
+             ,local_res10,local_res8);
   hkpConstraintDataUtils::getSolverImpulsesInSolverSpaceFromAtom
             ((hkpConstraintAtom *)&(this->m_atoms).m_angFriction,
-             (hkpSolverResults *)(param_1 + 0x10),param_2,local_res10,local_res8);
+             (hkpSolverResults *)(runtime + 0x10),impulseOut,local_res10,local_res8);
   return;
 }
 

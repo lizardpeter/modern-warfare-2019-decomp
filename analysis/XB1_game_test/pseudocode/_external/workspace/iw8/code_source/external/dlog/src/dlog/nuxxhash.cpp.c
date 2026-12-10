@@ -2,7 +2,7 @@
 
 // 143788540  XXHash_Hash64  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/nuxxhash.cpp:10)
 
-ulong64 __cdecl XXHash_Hash64(void *param_1,ulong64 param_2,ulong64 param_3)
+ulong64 __cdecl XXHash_Hash64(void *data,ulong64 dataSize,ulong64 seed)
 
 {
   ulonglong uVar1;
@@ -11,42 +11,42 @@ ulong64 __cdecl XXHash_Hash64(void *param_1,ulong64 param_2,ulong64 param_3)
   ulonglong uVar4;
   ulonglong uVar5;
   
-  lVar3 = param_3 + 0x60ea27eeadc0b5d6;
-  uVar1 = param_3 + 0x61c8864e7a143579;
-  uVar5 = param_3 + 0xc2b2ae3d27d4eb4f;
-  puVar2 = param_1;
-  if (param_2 < 0x20) {
-    uVar5 = param_2 + 0x27d4eb2f165667c5 + param_3;
+  lVar3 = seed + 0x60ea27eeadc0b5d6;
+  uVar1 = seed + 0x61c8864e7a143579;
+  uVar5 = seed + 0xc2b2ae3d27d4eb4f;
+  puVar2 = data;
+  if (dataSize < 0x20) {
+    uVar5 = dataSize + 0x27d4eb2f165667c5 + seed;
   }
   else {
-    if (param_1 != (void *)0x0) {
+    if (data != (void *)0x0) {
       do {
-        if ((uint *)((longlong)param_1 + (param_2 - 0x20)) < puVar2) break;
+        if ((uint *)((longlong)data + (dataSize - 0x20)) < puVar2) break;
         uVar4 = lVar3 + *(longlong *)puVar2 * -0x3d4d51c2d82b14b1;
         uVar5 = uVar5 + *(longlong *)(puVar2 + 2) * -0x3d4d51c2d82b14b1;
         lVar3 = (uVar4 * 0x80000000 | uVar4 >> 0x21) * -0x61c8864e7a143579;
-        uVar4 = param_3 + *(longlong *)(puVar2 + 4) * -0x3d4d51c2d82b14b1;
+        uVar4 = seed + *(longlong *)(puVar2 + 4) * -0x3d4d51c2d82b14b1;
         uVar5 = (uVar5 * 0x80000000 | uVar5 >> 0x21) * -0x61c8864e7a143579;
         uVar1 = uVar1 + *(longlong *)(puVar2 + 6) * -0x3d4d51c2d82b14b1;
         uVar1 = (uVar1 * 0x80000000 | uVar1 >> 0x21) * -0x61c8864e7a143579;
-        param_3 = (uVar4 * 0x80000000 | uVar4 >> 0x21) * -0x61c8864e7a143579;
+        seed = (uVar4 * 0x80000000 | uVar4 >> 0x21) * -0x61c8864e7a143579;
         puVar2 = puVar2 + 8;
       } while (puVar2 != (uint *)0x0);
     }
-    uVar5 = (((((uVar1 << 0x12 | uVar1 >> 0x2e) + (param_3 << 0xc | param_3 >> 0x34) +
+    uVar5 = (((((uVar1 << 0x12 | uVar1 >> 0x2e) + (seed << 0xc | seed >> 0x34) +
                 (uVar5 << 7 | uVar5 >> 0x39) + (lVar3 << 1 | (ulonglong)(lVar3 < 0)) ^
                (lVar3 * -0x6c158a5880000000 | (ulonglong)(lVar3 * -0x3d4d51c2d82b14b1) >> 0x21) *
                -0x61c8864e7a143579) * -0x61c8864e7a143579 + 0x85ebca77c2b2ae63 ^
               (uVar5 * -0x6c158a5880000000 | uVar5 * -0x3d4d51c2d82b14b1 >> 0x21) *
               -0x61c8864e7a143579) * -0x61c8864e7a143579 + 0x85ebca77c2b2ae63 ^
-             (param_3 * -0x6c158a5880000000 | param_3 * -0x3d4d51c2d82b14b1 >> 0x21) *
-             -0x61c8864e7a143579) * -0x61c8864e7a143579 + 0x85ebca77c2b2ae63 ^
+             (seed * -0x6c158a5880000000 | seed * -0x3d4d51c2d82b14b1 >> 0x21) * -0x61c8864e7a143579
+             ) * -0x61c8864e7a143579 + 0x85ebca77c2b2ae63 ^
             (uVar1 * -0x6c158a5880000000 | uVar1 * -0x3d4d51c2d82b14b1 >> 0x21) *
-            -0x61c8864e7a143579) * -0x61c8864e7a143579 + -0x7a1435883d4d519d + param_2;
+            -0x61c8864e7a143579) * -0x61c8864e7a143579 + -0x7a1435883d4d519d + dataSize;
   }
   if (puVar2 != (uint *)0x0) {
     do {
-      if ((uint *)((longlong)param_1 + (param_2 - 8)) < puVar2) {
+      if ((uint *)((longlong)data + (dataSize - 8)) < puVar2) {
         if (puVar2 != (uint *)0x0) {
           goto LAB_143788700;
         }
@@ -66,7 +66,7 @@ ulong64 __cdecl XXHash_Hash64(void *param_1,ulong64 param_2,ulong64 param_3)
     puVar2 = puVar2 + 1;
     if (puVar2 == (uint *)0x0) break;
 LAB_143788700:
-    if ((uint *)((longlong)param_1 + (param_2 - 4)) < puVar2) {
+    if ((uint *)((longlong)data + (dataSize - 4)) < puVar2) {
       if (puVar2 != (uint *)0x0) {
         goto LAB_143788740;
       }
@@ -80,7 +80,7 @@ LAB_143788700:
     puVar2 = (uint *)((longlong)puVar2 + 1);
     if (puVar2 == (uint *)0x0) break;
 LAB_143788740:
-    if ((uint *)((longlong)param_1 + (param_2 - 1)) < puVar2) break;
+    if ((uint *)((longlong)data + (dataSize - 1)) < puVar2) break;
   }
 LAB_14378875e:
   uVar5 = (uVar5 >> 0x21 ^ uVar5) * -0x3d4d51c2d82b14b1;

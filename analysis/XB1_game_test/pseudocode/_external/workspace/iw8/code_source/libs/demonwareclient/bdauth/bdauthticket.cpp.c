@@ -28,20 +28,20 @@ bdAuthTicket * __thiscall bdAuthTicket::bdAuthTicket(bdAuthTicket *this)
 
 bdAuthTicket * __thiscall
 bdAuthTicket::bdAuthTicket
-          (bdAuthTicket *this,uchar param_1,uint param_2,uint param_3,uint param_4,ulong64 param_5,
-          ulong64 param_6,char *param_7,uchar *param_8)
+          (bdAuthTicket *this,uchar type,uint titleID,uint timeIssued,uint timeExpires,
+          ulong64 licenseID,ulong64 userID,char *username,uchar *sessionKey)
 
 {
   undefined8 uVar1;
   
   this->m_magicNumber = 0xefbdadde;
-  this->m_timeExpires = param_4;
-  this->m_type = param_1;
-  this->m_licenseID = param_5;
-  this->m_userID = param_6;
-  this->m_titleID = param_2;
-  this->m_timeIssued = param_3;
-  if (param_7 == (char *)0x0) {
+  this->m_timeExpires = timeExpires;
+  this->m_type = type;
+  this->m_licenseID = licenseID;
+  this->m_userID = userID;
+  this->m_titleID = titleID;
+  this->m_timeIssued = timeIssued;
+  if (username == (char *)0x0) {
     this->m_username[0] = '\0';
     this->m_username[1] = '\0';
     this->m_username[2] = '\0';
@@ -108,9 +108,9 @@ bdAuthTicket::bdAuthTicket
     this->m_username[0x3f] = '\0';
   }
   else {
-    bdStrlcpy(this->m_username,param_7,0x40);
+    bdStrlcpy(this->m_username,username,0x40);
   }
-  if (param_8 == (uchar *)0x0) {
+  if (sessionKey == (uchar *)0x0) {
     this->m_sessionKey[0] = '\0';
     this->m_sessionKey[1] = '\0';
     this->m_sessionKey[2] = '\0';
@@ -137,10 +137,10 @@ bdAuthTicket::bdAuthTicket
     this->m_sessionKey[0x17] = '\0';
   }
   else {
-    uVar1 = *(undefined8 *)(param_8 + 8);
-    *(undefined8 *)this->m_sessionKey = *(undefined8 *)param_8;
+    uVar1 = *(undefined8 *)(sessionKey + 8);
+    *(undefined8 *)this->m_sessionKey = *(undefined8 *)sessionKey;
     *(undefined8 *)(this->m_sessionKey + 8) = uVar1;
-    *(undefined8 *)(this->m_sessionKey + 0x10) = *(undefined8 *)(param_8 + 0x10);
+    *(undefined8 *)(this->m_sessionKey + 0x10) = *(undefined8 *)(sessionKey + 0x10);
   }
   this->m_usingHashMagicNumber[0] = 'U';
   this->m_usingHashMagicNumber[1] = '3';
@@ -157,32 +157,32 @@ bdAuthTicket::bdAuthTicket
 
 bool __cdecl
 bdBytePacker::appendBasicType<unsigned___int64>
-          (void *param_1,uint param_2,uint param_3,uint *param_4,ulong64 *param_5)
+          (void *buffer,uint bufferSize,uint offset,uint *newOffset,ulong64 *var)
 
 {
-  bool bVar1;
-  uint uVar2;
+  bool expr;
+  uint uVar1;
   
-  uVar2 = param_3 + 8;
-  *param_4 = uVar2;
-  if ((param_2 < uVar2) && (param_1 != (void *)0x0)) {
-    bVar1 = false;
+  uVar1 = offset + 8;
+  *newOffset = uVar1;
+  if ((bufferSize < uVar1) && (buffer != (void *)0x0)) {
+    expr = false;
   }
   else {
-    bVar1 = true;
+    expr = true;
   }
-  bdHandleAssert(bVar1,"ok || (buffer == BD_NULL)",
+  bdHandleAssert(expr,"ok || (buffer == BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.h"
                  ,"bdBytePacker::appendBasicType",0x37,"Not enough room left to write %u bytes.");
-  if (param_1 != (void *)0x0) {
-    if (param_2 < uVar2) goto LAB_1435809b3;
-    *(ulong64 *)((longlong)param_1 + (ulonglong)param_3) = *param_5;
+  if (buffer != (void *)0x0) {
+    if (bufferSize < uVar1) goto LAB_1435809b3;
+    *(ulong64 *)((longlong)buffer + (ulonglong)offset) = *var;
   }
-  if (uVar2 <= param_2) {
+  if (uVar1 <= bufferSize) {
     return true;
   }
 LAB_1435809b3:
-  if (param_1 == (void *)0x0) {
+  if (buffer == (void *)0x0) {
     return true;
   }
   return false;
@@ -203,7 +203,7 @@ void __thiscall bdAuthTicket::~bdAuthTicket(bdAuthTicket *this)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __thiscall bdAuthTicket::serialize(bdAuthTicket *this,void *param_1)
+void __thiscall bdAuthTicket::serialize(bdAuthTicket *this,void *buffer)
 
 {
   bool bVar1;
@@ -222,12 +222,12 @@ void __thiscall bdAuthTicket::serialize(bdAuthTicket *this,void *param_1)
   bdHandleAssert(true,"ok || (buffer == BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.h"
                  ,"bdBytePacker::appendBasicType",0x37,"Not enough room left to write %u bytes.");
-  if (param_1 != (void *)0x0) {
-    *(uint *)param_1 = this->m_magicNumber;
+  if (buffer != (void *)0x0) {
+    *(uint *)buffer = this->m_magicNumber;
   }
   uVar3 = (ulonglong)local_68[0];
   uVar2 = local_68[0] + 1;
-  if ((uVar2 < 0x81) || (param_1 == (void *)0x0)) {
+  if ((uVar2 < 0x81) || (buffer == (void *)0x0)) {
     bVar1 = true;
   }
   else {
@@ -237,13 +237,13 @@ void __thiscall bdAuthTicket::serialize(bdAuthTicket *this,void *param_1)
   bdHandleAssert(bVar1,"ok || (buffer == BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.h"
                  ,"bdBytePacker::appendBasicType",0x37,"Not enough room left to write %u bytes.");
-  if (param_1 == (void *)0x0) {
+  if (buffer == (void *)0x0) {
 LAB_143580f3a:
     if (0x80 < uVar2) goto LAB_143580f42;
 LAB_143580f4b:
     uVar3 = (ulonglong)local_68[0];
     uVar2 = local_68[0] + 4;
-    if ((uVar2 < 0x81) || (param_1 == (void *)0x0)) {
+    if ((uVar2 < 0x81) || (buffer == (void *)0x0)) {
       bVar1 = true;
     }
     else {
@@ -253,21 +253,21 @@ LAB_143580f4b:
     bdHandleAssert(bVar1,"ok || (buffer == BD_NULL)",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.h"
                    ,"bdBytePacker::appendBasicType",0x37,"Not enough room left to write %u bytes.");
-    if (param_1 == (void *)0x0) {
+    if (buffer == (void *)0x0) {
 LAB_143580fb2:
       if (0x80 < uVar2) goto LAB_143580fba;
     }
     else {
       if (uVar2 < 0x81) {
-        *(uint *)((longlong)param_1 + uVar3) = this->m_titleID;
+        *(uint *)((longlong)buffer + uVar3) = this->m_titleID;
         goto LAB_143580fb2;
       }
 LAB_143580fba:
-      if (param_1 != (void *)0x0) goto LAB_143581183;
+      if (buffer != (void *)0x0) goto LAB_143581183;
     }
     uVar3 = (ulonglong)local_68[0];
     uVar2 = local_68[0] + 4;
-    if ((uVar2 < 0x81) || (param_1 == (void *)0x0)) {
+    if ((uVar2 < 0x81) || (buffer == (void *)0x0)) {
       bVar1 = true;
     }
     else {
@@ -277,21 +277,21 @@ LAB_143580fba:
     bdHandleAssert(bVar1,"ok || (buffer == BD_NULL)",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.h"
                    ,"bdBytePacker::appendBasicType",0x37,"Not enough room left to write %u bytes.");
-    if (param_1 == (void *)0x0) {
+    if (buffer == (void *)0x0) {
 LAB_14358102a:
       if (0x80 < uVar2) goto LAB_143581032;
     }
     else {
       if (uVar2 < 0x81) {
-        *(uint *)((longlong)param_1 + uVar3) = this->m_timeIssued;
+        *(uint *)((longlong)buffer + uVar3) = this->m_timeIssued;
         goto LAB_14358102a;
       }
 LAB_143581032:
-      if (param_1 != (void *)0x0) goto LAB_143581183;
+      if (buffer != (void *)0x0) goto LAB_143581183;
     }
     uVar3 = (ulonglong)local_68[0];
     uVar2 = local_68[0] + 4;
-    if ((uVar2 < 0x81) || (param_1 == (void *)0x0)) {
+    if ((uVar2 < 0x81) || (buffer == (void *)0x0)) {
       bVar1 = true;
     }
     else {
@@ -301,49 +301,49 @@ LAB_143581032:
     bdHandleAssert(bVar1,"ok || (buffer == BD_NULL)",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.h"
                    ,"bdBytePacker::appendBasicType",0x37,"Not enough room left to write %u bytes.");
-    if (param_1 == (void *)0x0) {
+    if (buffer == (void *)0x0) {
 LAB_1435810a0:
       if (0x80 < uVar2) goto LAB_1435810a8;
     }
     else {
       if (uVar2 < 0x81) {
-        *(uint *)(uVar3 + (longlong)param_1) = this->m_timeExpires;
+        *(uint *)(uVar3 + (longlong)buffer) = this->m_timeExpires;
         goto LAB_1435810a0;
       }
 LAB_1435810a8:
-      if (param_1 != (void *)0x0) goto LAB_143581183;
+      if (buffer != (void *)0x0) goto LAB_143581183;
     }
     bVar1 = bdBytePacker::appendBasicType<unsigned___int64>
-                      (param_1,0x80,local_68[0],local_68,&this->m_licenseID);
+                      (buffer,0x80,local_68[0],local_68,&this->m_licenseID);
     if (!bVar1) goto LAB_143581183;
     bVar1 = bdBytePacker::appendBasicType<unsigned___int64>
-                      (param_1,0x80,local_68[0],local_68,&this->m_userID);
+                      (buffer,0x80,local_68[0],local_68,&this->m_userID);
     if (!bVar1) goto LAB_143581183;
-    bVar1 = bdBytePacker::appendBuffer(param_1,0x80,local_68[0],local_68,this->m_username,0x40);
+    bVar1 = bdBytePacker::appendBuffer(buffer,0x80,local_68[0],local_68,this->m_username,0x40);
     if (!bVar1) goto LAB_143581183;
-    bVar1 = bdBytePacker::appendBuffer(param_1,0x80,local_68[0],local_68,this->m_sessionKey,0x18);
+    bVar1 = bdBytePacker::appendBuffer(buffer,0x80,local_68[0],local_68,this->m_sessionKey,0x18);
     if (!bVar1) goto LAB_143581183;
     bVar1 = bdBytePacker::appendBuffer
-                      (param_1,0x80,local_68[0],local_68,this->m_usingHashMagicNumber,3);
+                      (buffer,0x80,local_68[0],local_68,this->m_usingHashMagicNumber,3);
     if (!bVar1) goto LAB_143581183;
     bVar1 = true;
   }
   else {
     if (uVar2 < 0x81) {
-      *(uchar *)((longlong)param_1 + uVar3) = this->m_type;
+      *(uchar *)((longlong)buffer + uVar3) = this->m_type;
       goto LAB_143580f3a;
     }
 LAB_143580f42:
-    if (param_1 == (void *)0x0) goto LAB_143580f4b;
+    if (buffer == (void *)0x0) goto LAB_143580f4b;
 LAB_143581183:
     bVar1 = false;
   }
   bdHashTiger192::bdHashTiger192(&local_60);
   local_68[1] = 0x18;
-  bdHashTiger192::hash(&local_60,param_1,0x79,(uchar *)local_48,local_68 + 1);
+  bdHashTiger192::hash(&local_60,buffer,0x79,(uchar *)local_48,local_68 + 1);
   *(undefined4 *)this->m_hash = local_48[0];
   if (bVar1) {
-    bVar1 = bdBytePacker::appendBuffer(param_1,0x80,local_68[0],local_68,this->m_hash,4);
+    bVar1 = bdBytePacker::appendBuffer(buffer,0x80,local_68[0],local_68,this->m_hash,4);
     if (bVar1) {
       bVar1 = true;
       goto LAB_1435811f3;
@@ -364,39 +364,38 @@ LAB_1435811f3:
 
 // 143580C60  deserialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdauth/bdauthticket.cpp:112)
 
-void __thiscall bdAuthTicket::deserialize(bdAuthTicket *this,void *param_1)
+void __thiscall bdAuthTicket::deserialize(bdAuthTicket *this,void *buffer)
 
 {
   bool bVar1;
   uint local_res18 [4];
   
-  if (param_1 != (void *)0x0) {
-    this->m_magicNumber = *(uint *)param_1;
-    this->m_type = *(uchar *)((longlong)param_1 + 4);
-    this->m_titleID = *(uint *)((longlong)param_1 + 5);
-    this->m_timeIssued = *(uint *)((longlong)param_1 + 9);
+  if (buffer != (void *)0x0) {
+    this->m_magicNumber = *(uint *)buffer;
+    this->m_type = *(uchar *)((longlong)buffer + 4);
+    this->m_titleID = *(uint *)((longlong)buffer + 5);
+    this->m_timeIssued = *(uint *)((longlong)buffer + 9);
   }
   local_res18[0] = 0x11;
-  if (param_1 != (void *)0x0) {
-    this->m_timeExpires = *(uint *)((longlong)param_1 + 0xd);
+  if (buffer != (void *)0x0) {
+    this->m_timeExpires = *(uint *)((longlong)buffer + 0xd);
   }
   bVar1 = bdBytePacker::removeBasicType<unsigned___int64>
-                    (param_1,0x80,0x11,local_res18,&this->m_licenseID);
+                    (buffer,0x80,0x11,local_res18,&this->m_licenseID);
   if (bVar1) {
     bVar1 = bdBytePacker::removeBasicType<unsigned___int64>
-                      (param_1,0x80,local_res18[0],local_res18,&this->m_userID);
+                      (buffer,0x80,local_res18[0],local_res18,&this->m_userID);
     if (bVar1) {
       bVar1 = bdBytePacker::removeBuffer
-                        (param_1,0x80,local_res18[0],local_res18,this->m_username,0x40);
+                        (buffer,0x80,local_res18[0],local_res18,this->m_username,0x40);
       if (bVar1) {
         bVar1 = bdBytePacker::removeBuffer
-                          (param_1,0x80,local_res18[0],local_res18,this->m_sessionKey,0x18);
+                          (buffer,0x80,local_res18[0],local_res18,this->m_sessionKey,0x18);
         if (bVar1) {
           bVar1 = bdBytePacker::removeBuffer
-                            (param_1,0x80,local_res18[0],local_res18,this->m_usingHashMagicNumber,3)
-          ;
+                            (buffer,0x80,local_res18[0],local_res18,this->m_usingHashMagicNumber,3);
           if (bVar1) {
-            bdBytePacker::removeBuffer(param_1,0x80,local_res18[0],local_res18,this->m_hash,4);
+            bdBytePacker::removeBuffer(buffer,0x80,local_res18[0],local_res18,this->m_hash,4);
           }
         }
       }
@@ -413,24 +412,24 @@ void __thiscall bdAuthTicket::deserialize(bdAuthTicket *this,void *param_1)
 
 bool __cdecl
 bdBytePacker::removeBasicType<unsigned___int64>
-          (void *param_1,uint param_2,uint param_3,uint *param_4,ulong64 *param_5)
+          (void *buffer,uint bufferSize,uint offset,uint *newOffset,ulong64 *var)
 
 {
   uint uVar1;
   
-  uVar1 = param_3 + 8;
-  *param_4 = uVar1;
-  if (param_1 != (void *)0x0) {
-    if (param_2 < uVar1) {
+  uVar1 = offset + 8;
+  *newOffset = uVar1;
+  if (buffer != (void *)0x0) {
+    if (bufferSize < uVar1) {
       bdLogMessage(BD_LOG_WARNING,"warn/","byte packer",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.h"
                    ,"bdBytePacker::removeBasicType",0xa2,"Not enough data left to read %u bytes.");
     }
     else {
-      *param_5 = *(ulong64 *)((ulonglong)param_3 + (longlong)param_1);
+      *var = *(ulong64 *)((ulonglong)offset + (longlong)buffer);
     }
   }
-  if ((param_2 < uVar1) && (param_1 != (void *)0x0)) {
+  if ((bufferSize < uVar1) && (buffer != (void *)0x0)) {
     return false;
   }
   return true;

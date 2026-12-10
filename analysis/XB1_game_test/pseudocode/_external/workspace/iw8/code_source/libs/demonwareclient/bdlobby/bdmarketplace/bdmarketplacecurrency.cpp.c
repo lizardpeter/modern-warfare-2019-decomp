@@ -29,7 +29,8 @@ bdMarketplaceCurrency::bdMarketplaceCurrency(bdMarketplaceCurrency *this)
 // 1436CE490  bdMarketplaceCurrency  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdmarketplace/bdmarketplacecurrency.cpp:25)
 
 bdMarketplaceCurrency * __thiscall
-bdMarketplaceCurrency::bdMarketplaceCurrency(bdMarketplaceCurrency *this,uchar param_1,uint param_2)
+bdMarketplaceCurrency::bdMarketplaceCurrency
+          (bdMarketplaceCurrency *this,uchar currencyId,uint value)
 
 {
   int in_R9D;
@@ -46,22 +47,22 @@ bdMarketplaceCurrency::bdMarketplaceCurrency(bdMarketplaceCurrency *this,uchar p
   *(undefined ***)&this->field_0x10 = vftable_for_bdSerializable_;
   *(undefined ***)(&this->field_0x8 + *(int *)(*(longlong *)&this->field_0x8 + 4)) =
        vftable_for_bdReferencable_;
-  this->m_currencyId = param_1;
-  this->m_value = param_2;
+  this->m_currencyId = currencyId;
+  this->m_value = value;
   return this;
 }
 
 
 // 1436CE7B0  serialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdmarketplace/bdmarketplacecurrency.cpp:29)
 
-bool __thiscall bdMarketplaceCurrency::serialize(bdMarketplaceCurrency *this,bdByteBuffer *param_1)
+bool __thiscall bdMarketplaceCurrency::serialize(bdMarketplaceCurrency *this,bdByteBuffer *buffer)
 
 {
   bool bVar1;
   
-  bVar1 = bdByteBuffer::writeUByte8(param_1,this->field_0x10);
+  bVar1 = bdByteBuffer::writeUByte8(buffer,this->field_0x10);
   if (bVar1) {
-    bVar1 = bdByteBuffer::writeUInt32(param_1,*(uint *)&this->field_0x14);
+    bVar1 = bdByteBuffer::writeUInt32(buffer,*(uint *)&this->field_0x14);
     if (bVar1) {
       return true;
     }
@@ -73,7 +74,7 @@ bool __thiscall bdMarketplaceCurrency::serialize(bdMarketplaceCurrency *this,bdB
 // 1436CE6F0  deserialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdmarketplace/bdmarketplacecurrency.cpp:38)
 
 bool __thiscall
-bdMarketplaceCurrency::deserialize(bdMarketplaceCurrency *this,bdReference<bdByteBuffer> param_1)
+bdMarketplaceCurrency::deserialize(bdMarketplaceCurrency *this,bdReference<bdByteBuffer> buffer)
 
 {
   int *piVar1;
@@ -84,9 +85,9 @@ bdMarketplaceCurrency::deserialize(bdMarketplaceCurrency *this,bdReference<bdByt
   undefined8 uVar5;
   
   uVar5 = 0xfffffffffffffffe;
-  bVar4 = bdByteBuffer::readUByte8((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->m_currencyId);
+  bVar4 = bdByteBuffer::readUByte8((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_currencyId);
   if (bVar4) {
-    bVar4 = bdByteBuffer::readUInt32((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->m_value);
+    bVar4 = bdByteBuffer::readUInt32((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_value);
     if (bVar4) {
       bVar4 = true;
       goto LAB_1436ce734;
@@ -94,18 +95,18 @@ bdMarketplaceCurrency::deserialize(bdMarketplaceCurrency *this,bdReference<bdByt
   }
   bVar4 = false;
 LAB_1436ce734:
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((buffer.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((buffer.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(buffer.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1,(undefined8 *)*puVar3,in_R9,uVar5);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (buffer.m_ptr)->_padding_ = 0;
     }
   }
   return bVar4;

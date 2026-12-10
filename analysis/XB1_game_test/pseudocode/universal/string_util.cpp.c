@@ -2,7 +2,7 @@
 
 // 1418AB490  IWString_FindText  (universal/string_util.cpp:39)
 
-char * __cdecl IWString_FindText(char *param_1,ulong64 param_2,char *param_3,ulong64 param_4)
+char * __cdecl IWString_FindText(char *text,ulong64 textLen,char *key,ulong64 keyLen)
 
 {
   char *_Buf1;
@@ -10,31 +10,31 @@ char * __cdecl IWString_FindText(char *param_1,ulong64 param_2,char *param_3,ulo
   char cVar2;
   int iVar3;
   
-  if (param_4 == 0) {
-    return param_1;
+  if (keyLen == 0) {
+    return text;
   }
-  if (param_2 != 0) {
-    cVar2 = *param_3;
-    pcVar1 = param_1 + param_2;
+  if (textLen != 0) {
+    cVar2 = *key;
+    pcVar1 = text + textLen;
     while( true ) {
-      if (param_2 < param_4) {
+      if (textLen < keyLen) {
         return (char *)0x0;
       }
       while( true ) {
-        if (param_1 == pcVar1) {
+        if (text == pcVar1) {
           return (char *)0x0;
         }
-        if (*param_1 == cVar2) break;
-        param_1 = param_1 + 1;
+        if (*text == cVar2) break;
+        text = text + 1;
       }
-      if (param_1 == (char *)0x0) break;
-      _Buf1 = param_1 + 1;
-      iVar3 = memcmp(_Buf1,param_3 + 1,param_4 - 1);
+      if (text == (char *)0x0) break;
+      _Buf1 = text + 1;
+      iVar3 = memcmp(_Buf1,key + 1,keyLen - 1);
       if (iVar3 == 0) {
-        return param_1;
+        return text;
       }
-      param_2 = (longlong)pcVar1 - (longlong)_Buf1;
-      param_1 = _Buf1;
+      textLen = (longlong)pcVar1 - (longlong)_Buf1;
+      text = _Buf1;
     }
     return (char *)0x0;
   }
@@ -44,7 +44,7 @@ char * __cdecl IWString_FindText(char *param_1,ulong64 param_2,char *param_3,ulo
 
 // 1418AB580  IWString_FindToLowerText  (universal/string_util.cpp:49)
 
-char * __cdecl IWString_FindToLowerText(char *param_1,ulong64 param_2,char *param_3,ulong64 param_4)
+char * __cdecl IWString_FindToLowerText(char *text,ulong64 textLen,char *key,ulong64 keyLen)
 
 {
   char *_Buf1;
@@ -52,31 +52,31 @@ char * __cdecl IWString_FindToLowerText(char *param_1,ulong64 param_2,char *para
   char cVar2;
   int iVar3;
   
-  if (param_4 == 0) {
-    return param_1;
+  if (keyLen == 0) {
+    return text;
   }
-  if (param_2 != 0) {
-    cVar2 = *param_3;
-    pcVar1 = param_1 + param_2;
+  if (textLen != 0) {
+    cVar2 = *key;
+    pcVar1 = text + textLen;
     while( true ) {
-      if (param_2 < param_4) {
+      if (textLen < keyLen) {
         return (char *)0x0;
       }
       while( true ) {
-        if (param_1 == pcVar1) {
+        if (text == pcVar1) {
           return (char *)0x0;
         }
-        if ((-(uint)((int)*param_1 - 0x41U < 0x1a) & 0x20) + (int)*param_1 == (int)cVar2) break;
-        param_1 = param_1 + 1;
+        if ((-(uint)((int)*text - 0x41U < 0x1a) & 0x20) + (int)*text == (int)cVar2) break;
+        text = text + 1;
       }
-      if (param_1 == (char *)0x0) break;
-      _Buf1 = param_1 + 1;
-      iVar3 = memcmp(_Buf1,param_3 + 1,param_4 - 1);
+      if (text == (char *)0x0) break;
+      _Buf1 = text + 1;
+      iVar3 = memcmp(_Buf1,key + 1,keyLen - 1);
       if (iVar3 == 0) {
-        return param_1;
+        return text;
       }
-      param_2 = (longlong)pcVar1 - (longlong)_Buf1;
-      param_1 = _Buf1;
+      textLen = (longlong)pcVar1 - (longlong)_Buf1;
+      text = _Buf1;
     }
     return (char *)0x0;
   }
@@ -86,7 +86,7 @@ char * __cdecl IWString_FindToLowerText(char *param_1,ulong64 param_2,char *para
 
 // 1418AD5E0  IWString_UnescapeCString  (universal/string_util.cpp:66)
 
-ulong64 __cdecl IWString_UnescapeCString(char *param_1,char *param_2,ulong64 param_3)
+ulong64 __cdecl IWString_UnescapeCString(char *outText,char *inText,ulong64 inTextLen)
 
 {
   char *pcVar1;
@@ -94,17 +94,17 @@ ulong64 __cdecl IWString_UnescapeCString(char *param_1,char *param_2,ulong64 par
   char *pcVar3;
   char *pcVar4;
   
-  pcVar4 = param_1;
-  pcVar1 = param_2;
+  pcVar4 = outText;
+  pcVar1 = inText;
   do {
-    if (pcVar1 == param_2 + param_3) {
+    if (pcVar1 == inText + inTextLen) {
       *pcVar4 = '\0';
-      return (longlong)pcVar4 - (longlong)param_1;
+      return (longlong)pcVar4 - (longlong)outText;
     }
     cVar2 = *pcVar1;
     pcVar3 = pcVar1 + 1;
     if (cVar2 == '\\') {
-      if (pcVar3 == param_2 + param_3) {
+      if (pcVar3 == inText + inTextLen) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\string_util.cpp",0x4b,
                            ASSERT_TYPE_ASSERT,"(inIt != inEnd)","%s");
@@ -122,7 +122,7 @@ ulong64 __cdecl IWString_UnescapeCString(char *param_1,char *param_2,ulong64 par
 
 // 1418AB3B0  IWString_EscapeCString  (universal/string_util.cpp:96)
 
-ulong64 __cdecl IWString_EscapeCString(char *param_1,char *param_2,ulong64 param_3)
+ulong64 __cdecl IWString_EscapeCString(char *outText,char *inText,ulong64 inTextLen)
 
 {
   byte *pbVar1;
@@ -130,17 +130,17 @@ ulong64 __cdecl IWString_EscapeCString(char *param_1,char *param_2,ulong64 param
   byte bVar3;
   byte *pbVar4;
   
-  pbVar1 = (byte *)(param_2 + param_3);
-  pbVar4 = (byte *)param_1;
-  if ((param_1 < pbVar1) && (param_2 <= param_1 + param_3)) {
+  pbVar1 = (byte *)(inText + inTextLen);
+  pbVar4 = (byte *)outText;
+  if ((outText < pbVar1) && (inText <= outText + inTextLen)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\string_util.cpp",0x61,
                        ASSERT_TYPE_ASSERT,
                        "(outText >= inText + inTextLen || outText + inTextLen < inText)","%s");
   }
-  while ((byte *)param_2 != pbVar1) {
-    bVar2 = *param_2;
-    param_2 = param_2 + 1;
+  while ((byte *)inText != pbVar1) {
+    bVar2 = *inText;
+    inText = inText + 1;
     if ((bVar2 < 0x60) && (bVar3 = "0"[(char)bVar2], bVar3 != 0)) {
       *pbVar4 = 0x5c;
       pbVar4 = pbVar4 + 1;
@@ -152,29 +152,29 @@ ulong64 __cdecl IWString_EscapeCString(char *param_1,char *param_2,ulong64 param
     pbVar4 = pbVar4 + 1;
   }
   *pbVar4 = 0;
-  return (longlong)pbVar4 - (longlong)param_1;
+  return (longlong)pbVar4 - (longlong)outText;
 }
 
 
 // 1418AC6F0  IWString_GetUnsignedDecimalLength  (universal/string_util.cpp:122)
 
-uint __cdecl IWString_GetUnsignedDecimalLength(uint param_1)
+uint __cdecl IWString_GetUnsignedDecimalLength(uint value)
 
 {
-  if (param_1 < 100000) {
-    if (param_1 < 100) {
-      return 2 - (param_1 < 10);
+  if (value < 100000) {
+    if (value < 100) {
+      return 2 - (value < 10);
     }
-    if (999 < param_1) {
-      return 5 - (param_1 < 10000);
+    if (999 < value) {
+      return 5 - (value < 10000);
     }
     return 3;
   }
-  if (param_1 < 10000000) {
-    return 7 - (param_1 < 1000000);
+  if (value < 10000000) {
+    return 7 - (value < 1000000);
   }
-  if (99999999 < param_1) {
-    return 10 - (param_1 < 1000000000);
+  if (99999999 < value) {
+    return 10 - (value < 1000000000);
   }
   return 8;
 }
@@ -182,41 +182,41 @@ uint __cdecl IWString_GetUnsignedDecimalLength(uint param_1)
 
 // 1418AC770  IWString_GetUnsignedDecimalLength  (universal/string_util.cpp:128)
 
-uint __cdecl IWString_GetUnsignedDecimalLength(ulong64 param_1)
+uint __cdecl IWString_GetUnsignedDecimalLength(ulong64 value)
 
 {
-  if (param_1 < 10000000000) {
-    if (param_1 < 100000) {
-      if (param_1 < 100) {
-        return 2 - (param_1 < 10);
+  if (value < 10000000000) {
+    if (value < 100000) {
+      if (value < 100) {
+        return 2 - (value < 10);
       }
-      if (999 < param_1) {
-        return 5 - (param_1 < 10000);
+      if (999 < value) {
+        return 5 - (value < 10000);
       }
       return 3;
     }
-    if (param_1 < 10000000) {
-      return 7 - (param_1 < 1000000);
+    if (value < 10000000) {
+      return 7 - (value < 1000000);
     }
-    if (99999999 < param_1) {
-      return 10 - (param_1 < 1000000000);
+    if (99999999 < value) {
+      return 10 - (value < 1000000000);
     }
     return 8;
   }
-  if (param_1 < 1000000000000000) {
-    if (param_1 < 1000000000000) {
-      return 0xc - (param_1 < 100000000000);
+  if (value < 1000000000000000) {
+    if (value < 1000000000000) {
+      return 0xc - (value < 100000000000);
     }
-    if (9999999999999 < param_1) {
-      return 0xf - (param_1 < 100000000000000);
+    if (9999999999999 < value) {
+      return 0xf - (value < 100000000000000);
     }
     return 0xd;
   }
-  if (param_1 < 100000000000000000) {
-    return 0x11 - (param_1 < 10000000000000000);
+  if (value < 100000000000000000) {
+    return 0x11 - (value < 10000000000000000);
   }
-  if (999999999999999999 < param_1) {
-    return 0x14 - (param_1 < 10000000000000000000);
+  if (999999999999999999 < value) {
+    return 0x14 - (value < 10000000000000000000);
   }
   return 0x12;
 }
@@ -224,16 +224,16 @@ uint __cdecl IWString_GetUnsignedDecimalLength(ulong64 param_1)
 
 // 1418AC480  IWString_GetSignedDecimalLength  (universal/string_util.cpp:134)
 
-uint __cdecl IWString_GetSignedDecimalLength(int param_1)
+uint __cdecl IWString_GetSignedDecimalLength(int value)
 
 {
   uint uVar1;
   int iVar2;
   
-  iVar2 = -(param_1 >> 0x1f);
-  uVar1 = -param_1;
-  if (-1 < param_1) {
-    uVar1 = param_1;
+  iVar2 = -(value >> 0x1f);
+  uVar1 = -value;
+  if (-1 < value) {
+    uVar1 = value;
   }
   if (uVar1 < 100000) {
     if (uVar1 < 100) {
@@ -256,17 +256,17 @@ uint __cdecl IWString_GetSignedDecimalLength(int param_1)
 
 // 1418AC530  IWString_GetSignedDecimalLength  (universal/string_util.cpp:142)
 
-uint __cdecl IWString_GetSignedDecimalLength(long64 param_1)
+uint __cdecl IWString_GetSignedDecimalLength(long64 value)
 
 {
   int iVar1;
   ulonglong uVar2;
   
-  uVar2 = -param_1;
-  if (-1 < param_1) {
-    uVar2 = param_1;
+  uVar2 = -value;
+  if (-1 < value) {
+    uVar2 = value;
   }
-  iVar1 = (int)(param_1 >> 0x3f);
+  iVar1 = (int)(value >> 0x3f);
   if (uVar2 < 10000000000) {
     if (uVar2 < 100000) {
       if (uVar2 < 100) {
@@ -306,29 +306,29 @@ uint __cdecl IWString_GetSignedDecimalLength(long64 param_1)
 
 // 1418AAB10  IWString_ToUnsignedDecimalT<unsigned_int>  (universal/string_util.cpp:151)
 
-void __cdecl IWString_ToUnsignedDecimalT<unsigned_int>(char *param_1,uint param_2,uint param_3)
+void __cdecl IWString_ToUnsignedDecimalT<unsigned_int>(char *outText,uint valueTextLen,uint value)
 
 {
   uint uVar1;
   char *pcVar2;
   
-  if (param_3 == 0) {
-    if (param_2 != 1) {
+  if (value == 0) {
+    if (valueTextLen != 1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\string_util.cpp",0xa6,
                          ASSERT_TYPE_ASSERT,"(valueTextLen == 1)","%s");
     }
-    *param_1 = '0';
+    *outText = '0';
   }
   else {
-    pcVar2 = param_1 + param_2;
+    pcVar2 = outText + valueTextLen;
     do {
       pcVar2 = pcVar2 + -1;
-      uVar1 = (uint)((ulonglong)param_3 / 10);
-      *pcVar2 = (char)param_3 + (char)((ulonglong)param_3 / 10) * -10 + '0';
-      param_3 = uVar1;
+      uVar1 = (uint)((ulonglong)value / 10);
+      *pcVar2 = (char)value + (char)((ulonglong)value / 10) * -10 + '0';
+      value = uVar1;
     } while (uVar1 != 0);
-    if (pcVar2 != param_1) {
+    if (pcVar2 != outText) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\string_util.cpp",0xa2,
                          ASSERT_TYPE_ASSERT,"(s == outText)","%s");
@@ -341,29 +341,29 @@ void __cdecl IWString_ToUnsignedDecimalT<unsigned_int>(char *param_1,uint param_
 // 1418AAC10  IWString_ToUnsignedDecimalT<unsigned___int64>  (universal/string_util.cpp:151)
 
 void __cdecl
-IWString_ToUnsignedDecimalT<unsigned___int64>(char *param_1,uint param_2,ulong64 param_3)
+IWString_ToUnsignedDecimalT<unsigned___int64>(char *outText,uint valueTextLen,ulong64 value)
 
 {
   ulonglong uVar1;
   char *pcVar2;
   
-  if (param_3 == 0) {
-    if (param_2 != 1) {
+  if (value == 0) {
+    if (valueTextLen != 1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\string_util.cpp",0xa6,
                          ASSERT_TYPE_ASSERT,"(valueTextLen == 1)","%s");
     }
-    *param_1 = '0';
+    *outText = '0';
   }
   else {
-    pcVar2 = param_1 + param_2;
+    pcVar2 = outText + valueTextLen;
     do {
       pcVar2 = pcVar2 + -1;
-      uVar1 = param_3 / 10;
-      *pcVar2 = (char)param_3 + (char)uVar1 * -10 + '0';
-      param_3 = uVar1;
+      uVar1 = value / 10;
+      *pcVar2 = (char)value + (char)uVar1 * -10 + '0';
+      value = uVar1;
     } while (uVar1 != 0);
-    if (pcVar2 != param_1) {
+    if (pcVar2 != outText) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\string_util.cpp",0xa2,
                          ASSERT_TYPE_ASSERT,"(s == outText)","%s");
@@ -375,29 +375,29 @@ IWString_ToUnsignedDecimalT<unsigned___int64>(char *param_1,uint param_2,ulong64
 
 // 1418AD5C0  IWString_ToUnsignedDecimal  (universal/string_util.cpp:173)
 
-void __cdecl IWString_ToUnsignedDecimal(char *param_1,uint param_2,uint param_3)
+void __cdecl IWString_ToUnsignedDecimal(char *outText,uint valueTextLen,uint value)
 
 {
   uint uVar1;
   char *pcVar2;
   
-  if (param_3 == 0) {
-    if (param_2 != 1) {
+  if (value == 0) {
+    if (valueTextLen != 1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\string_util.cpp",0xa6,
                          ASSERT_TYPE_ASSERT,"(valueTextLen == 1)","%s");
     }
-    *param_1 = '0';
+    *outText = '0';
   }
   else {
-    pcVar2 = param_1 + param_2;
+    pcVar2 = outText + valueTextLen;
     do {
       pcVar2 = pcVar2 + -1;
-      uVar1 = (uint)((ulonglong)param_3 / 10);
-      *pcVar2 = (char)param_3 + (char)((ulonglong)param_3 / 10) * -10 + '0';
-      param_3 = uVar1;
+      uVar1 = (uint)((ulonglong)value / 10);
+      *pcVar2 = (char)value + (char)((ulonglong)value / 10) * -10 + '0';
+      value = uVar1;
     } while (uVar1 != 0);
-    if (pcVar2 != param_1) {
+    if (pcVar2 != outText) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\string_util.cpp",0xa2,
                          ASSERT_TYPE_ASSERT,"(s == outText)","%s");
@@ -409,29 +409,29 @@ void __cdecl IWString_ToUnsignedDecimal(char *param_1,uint param_2,uint param_3)
 
 // 1418AD5D0  IWString_ToUnsignedDecimal  (universal/string_util.cpp:179)
 
-void __cdecl IWString_ToUnsignedDecimal(char *param_1,uint param_2,ulong64 param_3)
+void __cdecl IWString_ToUnsignedDecimal(char *outText,uint valueTextLen,ulong64 value)
 
 {
   ulonglong uVar1;
   char *pcVar2;
   
-  if (param_3 == 0) {
-    if (param_2 != 1) {
+  if (value == 0) {
+    if (valueTextLen != 1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\string_util.cpp",0xa6,
                          ASSERT_TYPE_ASSERT,"(valueTextLen == 1)","%s");
     }
-    *param_1 = '0';
+    *outText = '0';
   }
   else {
-    pcVar2 = param_1 + param_2;
+    pcVar2 = outText + valueTextLen;
     do {
       pcVar2 = pcVar2 + -1;
-      uVar1 = param_3 / 10;
-      *pcVar2 = (char)param_3 + (char)uVar1 * -10 + '0';
-      param_3 = uVar1;
+      uVar1 = value / 10;
+      *pcVar2 = (char)value + (char)uVar1 * -10 + '0';
+      value = uVar1;
     } while (uVar1 != 0);
-    if (pcVar2 != param_1) {
+    if (pcVar2 != outText) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\string_util.cpp",0xa2,
                          ASSERT_TYPE_ASSERT,"(s == outText)","%s");
@@ -443,227 +443,223 @@ void __cdecl IWString_ToUnsignedDecimal(char *param_1,uint param_2,ulong64 param
 
 // 1418AD540  IWString_ToSignedDecimal  (universal/string_util.cpp:197)
 
-void __cdecl IWString_ToSignedDecimal(char *param_1,uint param_2,int param_3)
+void __cdecl IWString_ToSignedDecimal(char *outText,uint valueTextLen,int value)
 
 {
-  uint uVar1;
+  uint value_00;
   
-  if (param_3 < 0) {
-    *param_1 = '-';
+  if (value < 0) {
+    *outText = '-';
   }
-  uVar1 = -param_3;
-  if (-1 < param_3) {
-    uVar1 = param_3;
+  value_00 = -value;
+  if (-1 < value) {
+    value_00 = value;
   }
   IWString_ToUnsignedDecimalT<unsigned_int>
-            (param_1 + (uint)-(param_3 >> 0x1f),param_2 + (param_3 >> 0x1f),uVar1);
+            (outText + (uint)-(value >> 0x1f),valueTextLen + (value >> 0x1f),value_00);
   return;
 }
 
 
 // 1418AD580  IWString_ToSignedDecimal  (universal/string_util.cpp:203)
 
-void __cdecl IWString_ToSignedDecimal(char *param_1,uint param_2,long64 param_3)
+void __cdecl IWString_ToSignedDecimal(char *outText,uint valueTextLen,long64 value)
 
 {
-  ulong64 uVar1;
+  ulong64 value_00;
   
-  if (param_3 < 0) {
-    *param_1 = '-';
+  if (value < 0) {
+    *outText = '-';
   }
-  uVar1 = -param_3;
-  if (-1 < param_3) {
-    uVar1 = param_3;
+  value_00 = -value;
+  if (-1 < value) {
+    value_00 = value;
   }
   IWString_ToUnsignedDecimalT<unsigned___int64>
-            (param_1 + -(param_3 >> 0x3f),param_2 + (int)(param_3 >> 0x3f),uVar1);
+            (outText + -(value >> 0x3f),valueTextLen + (int)(value >> 0x3f),value_00);
   return;
 }
 
 
 // 1418AA180  IWString_AppendUnsignedDecimalT<unsigned_int>  (universal/string_util.cpp:210)
 
-char * __cdecl
-IWString_AppendUnsignedDecimalT<unsigned_int>(char *param_1,uint param_2,uint param_3)
+char * __cdecl IWString_AppendUnsignedDecimalT<unsigned_int>(char *outText,uint value,uint len)
 
 {
   uint uVar1;
   char *pcVar2;
   
-  pcVar2 = param_1 + param_3;
+  pcVar2 = outText + len;
   do {
     pcVar2 = pcVar2 + -1;
-    uVar1 = (uint)((ulonglong)param_2 / 10);
-    *pcVar2 = (char)param_2 + (char)((ulonglong)param_2 / 10) * -10 + '0';
-    param_2 = uVar1;
+    uVar1 = (uint)((ulonglong)value / 10);
+    *pcVar2 = (char)value + (char)((ulonglong)value / 10) * -10 + '0';
+    value = uVar1;
   } while (uVar1 != 0);
-  if (pcVar2 != param_1) {
+  if (pcVar2 != outText) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\string_util.cpp",0xdc,
                        ASSERT_TYPE_ASSERT,"(s == outText)","%s");
   }
-  return param_1 + param_3;
+  return outText + len;
 }
 
 
 // 1418AA220  IWString_AppendUnsignedDecimalT<unsigned___int64>  (universal/string_util.cpp:210)
 
 char * __cdecl
-IWString_AppendUnsignedDecimalT<unsigned___int64>(char *param_1,ulong64 param_2,uint param_3)
+IWString_AppendUnsignedDecimalT<unsigned___int64>(char *outText,ulong64 value,uint len)
 
 {
   ulonglong uVar1;
   char *pcVar2;
   
-  pcVar2 = param_1 + param_3;
+  pcVar2 = outText + len;
   do {
     pcVar2 = pcVar2 + -1;
-    uVar1 = param_2 / 10;
-    *pcVar2 = (char)param_2 + (char)uVar1 * -10 + '0';
-    param_2 = uVar1;
+    uVar1 = value / 10;
+    *pcVar2 = (char)value + (char)uVar1 * -10 + '0';
+    value = uVar1;
   } while (uVar1 != 0);
-  if (pcVar2 != param_1) {
+  if (pcVar2 != outText) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\string_util.cpp",0xdc,
                        ASSERT_TYPE_ASSERT,"(s == outText)","%s");
   }
-  return param_1 + param_3;
+  return outText + len;
 }
 
 
 // 1418AAE70  IWString_AppendUnsignedDecimal  (universal/string_util.cpp:226)
 
-char * __cdecl IWString_AppendUnsignedDecimal(char *param_1,uint param_2)
+char * __cdecl IWString_AppendUnsignedDecimal(char *outText,uint value)
 
 {
   char *pcVar1;
   
-  if (param_2 < 100000) {
-    if (param_2 < 100) {
-      pcVar1 = IWString_AppendUnsignedDecimalT<unsigned_int>(param_1,param_2,2 - (param_2 < 10));
+  if (value < 100000) {
+    if (value < 100) {
+      pcVar1 = IWString_AppendUnsignedDecimalT<unsigned_int>(outText,value,2 - (value < 10));
       return pcVar1;
     }
-    if (999 < param_2) {
-      pcVar1 = IWString_AppendUnsignedDecimalT<unsigned_int>(param_1,param_2,5 - (param_2 < 10000));
+    if (999 < value) {
+      pcVar1 = IWString_AppendUnsignedDecimalT<unsigned_int>(outText,value,5 - (value < 10000));
       return pcVar1;
     }
-    pcVar1 = IWString_AppendUnsignedDecimalT<unsigned_int>(param_1,param_2,3);
+    pcVar1 = IWString_AppendUnsignedDecimalT<unsigned_int>(outText,value,3);
     return pcVar1;
   }
-  if (param_2 < 10000000) {
-    pcVar1 = IWString_AppendUnsignedDecimalT<unsigned_int>(param_1,param_2,7 - (param_2 < 1000000));
+  if (value < 10000000) {
+    pcVar1 = IWString_AppendUnsignedDecimalT<unsigned_int>(outText,value,7 - (value < 1000000));
     return pcVar1;
   }
-  if (99999999 < param_2) {
-    pcVar1 = IWString_AppendUnsignedDecimalT<unsigned_int>
-                       (param_1,param_2,10 - (param_2 < 1000000000));
+  if (99999999 < value) {
+    pcVar1 = IWString_AppendUnsignedDecimalT<unsigned_int>(outText,value,10 - (value < 1000000000));
     return pcVar1;
   }
-  pcVar1 = IWString_AppendUnsignedDecimalT<unsigned_int>(param_1,param_2,8);
+  pcVar1 = IWString_AppendUnsignedDecimalT<unsigned_int>(outText,value,8);
   return pcVar1;
 }
 
 
 // 1418AAF10  IWString_AppendUnsignedDecimal  (universal/string_util.cpp:233)
 
-char * __cdecl IWString_AppendUnsignedDecimal(char *param_1,ulong64 param_2)
+char * __cdecl IWString_AppendUnsignedDecimal(char *outText,ulong64 value)
 
 {
   char *pcVar1;
   
-  if (param_2 < 10000000000) {
-    if (param_2 < 100000) {
-      if (param_2 < 100) {
-        pcVar1 = IWString_AppendUnsignedDecimalT<unsigned___int64>
-                           (param_1,param_2,2 - (param_2 < 10));
+  if (value < 10000000000) {
+    if (value < 100000) {
+      if (value < 100) {
+        pcVar1 = IWString_AppendUnsignedDecimalT<unsigned___int64>(outText,value,2 - (value < 10));
         return pcVar1;
       }
-      if (999 < param_2) {
+      if (999 < value) {
         pcVar1 = IWString_AppendUnsignedDecimalT<unsigned___int64>
-                           (param_1,param_2,5 - (param_2 < 10000));
+                           (outText,value,5 - (value < 10000));
         return pcVar1;
       }
-      pcVar1 = IWString_AppendUnsignedDecimalT<unsigned___int64>(param_1,param_2,3);
+      pcVar1 = IWString_AppendUnsignedDecimalT<unsigned___int64>(outText,value,3);
       return pcVar1;
     }
-    if (param_2 < 10000000) {
+    if (value < 10000000) {
       pcVar1 = IWString_AppendUnsignedDecimalT<unsigned___int64>
-                         (param_1,param_2,7 - (param_2 < 1000000));
+                         (outText,value,7 - (value < 1000000));
       return pcVar1;
     }
-    if (99999999 < param_2) {
+    if (99999999 < value) {
       pcVar1 = IWString_AppendUnsignedDecimalT<unsigned___int64>
-                         (param_1,param_2,10 - (param_2 < 1000000000));
+                         (outText,value,10 - (value < 1000000000));
       return pcVar1;
     }
-    pcVar1 = IWString_AppendUnsignedDecimalT<unsigned___int64>(param_1,param_2,8);
+    pcVar1 = IWString_AppendUnsignedDecimalT<unsigned___int64>(outText,value,8);
     return pcVar1;
   }
-  if (param_2 < 1000000000000000) {
-    if (param_2 < 1000000000000) {
+  if (value < 1000000000000000) {
+    if (value < 1000000000000) {
       pcVar1 = IWString_AppendUnsignedDecimalT<unsigned___int64>
-                         (param_1,param_2,0xc - (param_2 < 100000000000));
+                         (outText,value,0xc - (value < 100000000000));
       return pcVar1;
     }
-    if (9999999999999 < param_2) {
+    if (9999999999999 < value) {
       pcVar1 = IWString_AppendUnsignedDecimalT<unsigned___int64>
-                         (param_1,param_2,0xf - (param_2 < 100000000000000));
+                         (outText,value,0xf - (value < 100000000000000));
       return pcVar1;
     }
-    pcVar1 = IWString_AppendUnsignedDecimalT<unsigned___int64>(param_1,param_2,0xd);
+    pcVar1 = IWString_AppendUnsignedDecimalT<unsigned___int64>(outText,value,0xd);
     return pcVar1;
   }
-  if (param_2 < 100000000000000000) {
+  if (value < 100000000000000000) {
     pcVar1 = IWString_AppendUnsignedDecimalT<unsigned___int64>
-                       (param_1,param_2,0x11 - (param_2 < 10000000000000000));
+                       (outText,value,0x11 - (value < 10000000000000000));
     return pcVar1;
   }
-  if (999999999999999999 < param_2) {
+  if (999999999999999999 < value) {
     pcVar1 = IWString_AppendUnsignedDecimalT<unsigned___int64>
-                       (param_1,param_2,0x14 - (param_2 < 10000000000000000000));
+                       (outText,value,0x14 - (value < 10000000000000000000));
     return pcVar1;
   }
-  pcVar1 = IWString_AppendUnsignedDecimalT<unsigned___int64>(param_1,param_2,0x12);
+  pcVar1 = IWString_AppendUnsignedDecimalT<unsigned___int64>(outText,value,0x12);
   return pcVar1;
 }
 
 
 // 1418AB0D0  IWString_AppendUnsignedDecimalWithLeadingZeros  (universal/string_util.cpp:240)
 
-char * __cdecl
-IWString_AppendUnsignedDecimalWithLeadingZeros(char *param_1,uint param_2,uint param_3)
+char * __cdecl IWString_AppendUnsignedDecimalWithLeadingZeros(char *outText,uint value,uint lenMin)
 
 {
   char *pcVar1;
-  uint uVar2;
-  int iVar3;
+  uint len;
+  int iVar2;
   
-  if (param_2 < 100000) {
-    if (param_2 < 100) {
-      uVar2 = 2 - (param_2 < 10);
+  if (value < 100000) {
+    if (value < 100) {
+      len = 2 - (value < 10);
     }
-    else if (param_2 < 1000) {
-      uVar2 = 3;
+    else if (value < 1000) {
+      len = 3;
     }
     else {
-      uVar2 = 5 - (param_2 < 10000);
+      len = 5 - (value < 10000);
     }
   }
-  else if (param_2 < 10000000) {
-    uVar2 = 7 - (param_2 < 1000000);
+  else if (value < 10000000) {
+    len = 7 - (value < 1000000);
   }
-  else if (param_2 < 100000000) {
-    uVar2 = 8;
+  else if (value < 100000000) {
+    len = 8;
   }
   else {
-    uVar2 = 10 - (param_2 < 1000000000);
+    len = 10 - (value < 1000000000);
   }
-  iVar3 = param_3 - uVar2;
-  if (0 < iVar3) {
-    memset(param_1,0x30,(longlong)iVar3);
-    param_1 = param_1 + iVar3;
+  iVar2 = lenMin - len;
+  if (0 < iVar2) {
+    memset(outText,0x30,(longlong)iVar2);
+    outText = outText + iVar2;
   }
-  pcVar1 = IWString_AppendUnsignedDecimalT<unsigned_int>(param_1,param_2,uVar2);
+  pcVar1 = IWString_AppendUnsignedDecimalT<unsigned_int>(outText,value,len);
   return pcVar1;
 }
 
@@ -671,168 +667,168 @@ IWString_AppendUnsignedDecimalWithLeadingZeros(char *param_1,uint param_2,uint p
 // 1418AB1C0  IWString_AppendUnsignedDecimalWithLeadingZeros  (universal/string_util.cpp:253)
 
 char * __cdecl
-IWString_AppendUnsignedDecimalWithLeadingZeros(char *param_1,ulong64 param_2,uint param_3)
+IWString_AppendUnsignedDecimalWithLeadingZeros(char *outText,ulong64 value,uint lenMin)
 
 {
   char *pcVar1;
-  uint uVar2;
-  int iVar3;
+  uint len;
+  int iVar2;
   
-  if (param_2 < 10000000000) {
-    if (param_2 < 100000) {
-      if (param_2 < 100) {
-        uVar2 = 2 - (param_2 < 10);
+  if (value < 10000000000) {
+    if (value < 100000) {
+      if (value < 100) {
+        len = 2 - (value < 10);
       }
-      else if (param_2 < 1000) {
-        uVar2 = 3;
+      else if (value < 1000) {
+        len = 3;
       }
       else {
-        uVar2 = 5 - (param_2 < 10000);
+        len = 5 - (value < 10000);
       }
     }
-    else if (param_2 < 10000000) {
-      uVar2 = 7 - (param_2 < 1000000);
+    else if (value < 10000000) {
+      len = 7 - (value < 1000000);
     }
-    else if (param_2 < 100000000) {
-      uVar2 = 8;
-    }
-    else {
-      uVar2 = 10 - (param_2 < 1000000000);
-    }
-  }
-  else if (param_2 < 1000000000000000) {
-    if (param_2 < 1000000000000) {
-      uVar2 = 0xc - (param_2 < 100000000000);
-    }
-    else if (param_2 < 10000000000000) {
-      uVar2 = 0xd;
+    else if (value < 100000000) {
+      len = 8;
     }
     else {
-      uVar2 = 0xf - (param_2 < 100000000000000);
+      len = 10 - (value < 1000000000);
     }
   }
-  else if (param_2 < 100000000000000000) {
-    uVar2 = 0x11 - (param_2 < 10000000000000000);
+  else if (value < 1000000000000000) {
+    if (value < 1000000000000) {
+      len = 0xc - (value < 100000000000);
+    }
+    else if (value < 10000000000000) {
+      len = 0xd;
+    }
+    else {
+      len = 0xf - (value < 100000000000000);
+    }
   }
-  else if (param_2 < 1000000000000000000) {
-    uVar2 = 0x12;
+  else if (value < 100000000000000000) {
+    len = 0x11 - (value < 10000000000000000);
+  }
+  else if (value < 1000000000000000000) {
+    len = 0x12;
   }
   else {
-    uVar2 = 0x14 - (param_2 < 10000000000000000000);
+    len = 0x14 - (value < 10000000000000000000);
   }
-  iVar3 = param_3 - uVar2;
-  if (0 < iVar3) {
-    memset(param_1,0x30,(longlong)iVar3);
-    param_1 = param_1 + iVar3;
+  iVar2 = lenMin - len;
+  if (0 < iVar2) {
+    memset(outText,0x30,(longlong)iVar2);
+    outText = outText + iVar2;
   }
-  pcVar1 = IWString_AppendUnsignedDecimalT<unsigned___int64>(param_1,param_2,uVar2);
+  pcVar1 = IWString_AppendUnsignedDecimalT<unsigned___int64>(outText,value,len);
   return pcVar1;
 }
 
 
 // 1418AAD10  IWString_AppendSignedDecimal  (universal/string_util.cpp:280)
 
-char * __cdecl IWString_AppendSignedDecimal(char *param_1,int param_2)
+char * __cdecl IWString_AppendSignedDecimal(char *outText,int value)
 
 {
-  uint uVar1;
-  char *pcVar2;
-  uint uVar3;
+  uint value_00;
+  char *pcVar1;
+  uint len;
   
-  uVar1 = -param_2;
-  if (-1 < param_2) {
-    uVar1 = param_2;
+  value_00 = -value;
+  if (-1 < value) {
+    value_00 = value;
   }
-  if (uVar1 < 100000) {
-    if (uVar1 < 100) {
-      uVar3 = 2 - (uVar1 < 10);
+  if (value_00 < 100000) {
+    if (value_00 < 100) {
+      len = 2 - (value_00 < 10);
     }
-    else if (uVar1 < 1000) {
-      uVar3 = 3;
+    else if (value_00 < 1000) {
+      len = 3;
     }
     else {
-      uVar3 = 5 - (uVar1 < 10000);
+      len = 5 - (value_00 < 10000);
     }
   }
-  else if (uVar1 < 10000000) {
-    uVar3 = 7 - (uVar1 < 1000000);
+  else if (value_00 < 10000000) {
+    len = 7 - (value_00 < 1000000);
   }
-  else if (uVar1 < 100000000) {
-    uVar3 = 8;
+  else if (value_00 < 100000000) {
+    len = 8;
   }
   else {
-    uVar3 = 10 - (uVar1 < 1000000000);
+    len = 10 - (value_00 < 1000000000);
   }
-  if (param_2 < 0) {
-    *param_1 = '-';
-    param_1 = param_1 + 1;
+  if (value < 0) {
+    *outText = '-';
+    outText = outText + 1;
   }
-  pcVar2 = IWString_AppendUnsignedDecimalT<unsigned_int>(param_1,uVar1,uVar3);
-  return pcVar2;
+  pcVar1 = IWString_AppendUnsignedDecimalT<unsigned_int>(outText,value_00,len);
+  return pcVar1;
 }
 
 
 // 1418AADC0  IWString_AppendSignedDecimal  (universal/string_util.cpp:286)
 
-char * __cdecl IWString_AppendSignedDecimal(char *param_1,long64 param_2)
+char * __cdecl IWString_AppendSignedDecimal(char *outText,long64 value)
 
 {
-  ulong64 uVar1;
-  char *pcVar2;
-  uint uVar3;
+  ulong64 value_00;
+  char *pcVar1;
+  uint uVar2;
   
-  uVar1 = -param_2;
-  if (-1 < param_2) {
-    uVar1 = param_2;
+  value_00 = -value;
+  if (-1 < value) {
+    value_00 = value;
   }
-  uVar3 = (uint)uVar1;
-  if (uVar3 < 100000) {
-    if (uVar3 < 100) {
-      uVar3 = 2 - (uVar3 < 10);
+  uVar2 = (uint)value_00;
+  if (uVar2 < 100000) {
+    if (uVar2 < 100) {
+      uVar2 = 2 - (uVar2 < 10);
     }
-    else if (uVar3 < 1000) {
-      uVar3 = 3;
+    else if (uVar2 < 1000) {
+      uVar2 = 3;
     }
     else {
-      uVar3 = 5 - (uVar3 < 10000);
+      uVar2 = 5 - (uVar2 < 10000);
     }
   }
-  else if (uVar3 < 10000000) {
-    uVar3 = 7 - (uVar3 < 1000000);
+  else if (uVar2 < 10000000) {
+    uVar2 = 7 - (uVar2 < 1000000);
   }
-  else if (uVar3 < 100000000) {
-    uVar3 = 8;
+  else if (uVar2 < 100000000) {
+    uVar2 = 8;
   }
   else {
-    uVar3 = 10 - (uVar3 < 1000000000);
+    uVar2 = 10 - (uVar2 < 1000000000);
   }
-  if (param_2 < 0) {
-    *param_1 = '-';
-    param_1 = param_1 + 1;
+  if (value < 0) {
+    *outText = '-';
+    outText = outText + 1;
   }
-  pcVar2 = IWString_AppendUnsignedDecimalT<unsigned___int64>(param_1,uVar1,uVar3);
-  return pcVar2;
+  pcVar1 = IWString_AppendUnsignedDecimalT<unsigned___int64>(outText,value_00,uVar2);
+  return pcVar1;
 }
 
 
 // 1418AC420  IWString_FromUnsignedDecimal  (universal/string_util.cpp:292)
 
-char * __cdecl IWString_FromUnsignedDecimal(uint *param_1,char *param_2,char *param_3)
+char * __cdecl IWString_FromUnsignedDecimal(uint *outValue,char *text,char *textEnd)
 
 {
   char cVar1;
   char *pcVar2;
   uint uVar3;
   
-  if ((param_2 != param_3) && (uVar3 = (int)*param_2 - 0x30, uVar3 < 10)) {
-    pcVar2 = param_2 + 1;
-    cVar1 = param_2[1];
+  if ((text != textEnd) && (uVar3 = (int)*text - 0x30, uVar3 < 10)) {
+    pcVar2 = text + 1;
+    cVar1 = text[1];
     while ((int)cVar1 - 0x30U < 10) {
       pcVar2 = pcVar2 + 1;
       uVar3 = ((int)cVar1 - 0x30U) + uVar3 * 10;
       cVar1 = *pcVar2;
     }
-    *param_1 = uVar3;
+    *outValue = uVar3;
     return pcVar2;
   }
   return (char *)0x0;
@@ -841,7 +837,7 @@ char * __cdecl IWString_FromUnsignedDecimal(uint *param_1,char *param_2,char *pa
 
 // 1418AD280  IWString_ToHex2  (universal/string_util.cpp:315)
 
-void __cdecl IWString_ToHex2(char *param_1,uint param_2)
+void __cdecl IWString_ToHex2(char *outText,uint value)
 
 {
   char cVar1;
@@ -850,22 +846,22 @@ void __cdecl IWString_ToHex2(char *param_1,uint param_2)
   
   cVar3 = 'W';
   cVar1 = 'W';
-  uVar2 = param_2 >> 4 & 0xf;
+  uVar2 = value >> 4 & 0xf;
   if (uVar2 < 10) {
     cVar1 = '0';
   }
-  *param_1 = cVar1 + (char)uVar2;
-  if ((param_2 & 0xf) < 10) {
+  *outText = cVar1 + (char)uVar2;
+  if ((value & 0xf) < 10) {
     cVar3 = '0';
   }
-  param_1[1] = cVar3 + (char)(param_2 & 0xf);
+  outText[1] = cVar3 + (char)(value & 0xf);
   return;
 }
 
 
 // 1418AC010  IWString_FromHex2  (universal/string_util.cpp:322)
 
-bool __cdecl IWString_FromHex2(uchar *param_1,char *param_2)
+bool __cdecl IWString_FromHex2(uchar *outValue,char *text)
 
 {
   int iVar1;
@@ -875,25 +871,25 @@ bool __cdecl IWString_FromHex2(uchar *param_1,char *param_2)
   
   iVar3 = 0x57;
   iVar1 = 0x57;
-  if ((int)*param_2 - 0x30U < 10) {
+  if ((int)*text - 0x30U < 10) {
     iVar1 = 0x30;
   }
-  uVar4 = *param_2 - iVar1;
-  if ((int)param_2[1] - 0x30U < 10) {
+  uVar4 = *text - iVar1;
+  if ((int)text[1] - 0x30U < 10) {
     iVar3 = 0x30;
   }
-  uVar2 = param_2[1] - iVar3;
+  uVar2 = text[1] - iVar3;
   if (0xf < (uVar2 | uVar4)) {
     return false;
   }
-  *param_1 = (char)uVar4 << 4 | (byte)uVar2;
+  *outValue = (char)uVar4 << 4 | (byte)uVar2;
   return true;
 }
 
 
 // 1418AD2D0  IWString_ToHex4  (universal/string_util.cpp:337)
 
-void __cdecl IWString_ToHex4(char *param_1,uint param_2)
+void __cdecl IWString_ToHex4(char *outText,uint value)
 
 {
   char cVar1;
@@ -901,36 +897,36 @@ void __cdecl IWString_ToHex4(char *param_1,uint param_2)
   uint uVar3;
   char cVar4;
   
-  uVar3 = param_2 >> 0xc & 0xf;
+  uVar3 = value >> 0xc & 0xf;
   cVar1 = 'W';
   if (uVar3 < 10) {
     cVar1 = '0';
   }
-  *param_1 = cVar1 + (char)uVar3;
-  uVar3 = param_2 >> 8 & 0xf;
+  *outText = cVar1 + (char)uVar3;
+  uVar3 = value >> 8 & 0xf;
   cVar1 = 'W';
   if (uVar3 < 10) {
     cVar1 = '0';
   }
-  uVar2 = param_2 >> 4 & 0xf;
-  param_1[1] = cVar1 + (char)uVar3;
+  uVar2 = value >> 4 & 0xf;
+  outText[1] = cVar1 + (char)uVar3;
   cVar4 = 'W';
   cVar1 = 'W';
   if (uVar2 < 10) {
     cVar1 = '0';
   }
-  param_1[2] = cVar1 + (char)uVar2;
-  if ((param_2 & 0xf) < 10) {
+  outText[2] = cVar1 + (char)uVar2;
+  if ((value & 0xf) < 10) {
     cVar4 = '0';
   }
-  param_1[3] = cVar4 + (char)(param_2 & 0xf);
+  outText[3] = cVar4 + (char)(value & 0xf);
   return;
 }
 
 
 // 1418AC080  IWString_FromHex4  (universal/string_util.cpp:346)
 
-bool __cdecl IWString_FromHex4(ushort *param_1,char *param_2)
+bool __cdecl IWString_FromHex4(ushort *outValue,char *text)
 
 {
   uint uVar1;
@@ -941,36 +937,36 @@ bool __cdecl IWString_FromHex4(ushort *param_1,char *param_2)
   uint uVar6;
   
   iVar2 = 0x57;
-  if ((int)*param_2 - 0x30U < 10) {
+  if ((int)*text - 0x30U < 10) {
     iVar2 = 0x30;
   }
-  uVar5 = *param_2 - iVar2;
+  uVar5 = *text - iVar2;
   iVar2 = 0x57;
-  if ((int)param_2[1] - 0x30U < 10) {
+  if ((int)text[1] - 0x30U < 10) {
     iVar2 = 0x30;
   }
-  uVar3 = param_2[1] - iVar2;
+  uVar3 = text[1] - iVar2;
   iVar4 = 0x57;
   iVar2 = 0x57;
-  if ((int)param_2[2] - 0x30U < 10) {
+  if ((int)text[2] - 0x30U < 10) {
     iVar2 = 0x30;
   }
-  uVar6 = param_2[2] - iVar2;
-  if ((int)param_2[3] - 0x30U < 10) {
+  uVar6 = text[2] - iVar2;
+  if ((int)text[3] - 0x30U < 10) {
     iVar4 = 0x30;
   }
-  uVar1 = param_2[3] - iVar4;
+  uVar1 = text[3] - iVar4;
   if (0xf < (uVar1 | uVar6 | uVar3 | uVar5)) {
     return false;
   }
-  *param_1 = (((short)uVar5 << 4 | (ushort)uVar3) << 4 | (ushort)uVar6) << 4 | (ushort)uVar1;
+  *outValue = (((short)uVar5 << 4 | (ushort)uVar3) << 4 | (ushort)uVar6) << 4 | (ushort)uVar1;
   return true;
 }
 
 
 // 1418AD360  IWString_ToHex6  (universal/string_util.cpp:365)
 
-void __cdecl IWString_ToHex6(char *param_1,uint param_2)
+void __cdecl IWString_ToHex6(char *outText,uint value)
 
 {
   char cVar1;
@@ -978,48 +974,48 @@ void __cdecl IWString_ToHex6(char *param_1,uint param_2)
   uint uVar3;
   char cVar4;
   
-  uVar3 = param_2 >> 0x14 & 0xf;
+  uVar3 = value >> 0x14 & 0xf;
   cVar1 = 'W';
   if (uVar3 < 10) {
     cVar1 = '0';
   }
-  *param_1 = cVar1 + (char)uVar3;
-  uVar3 = param_2 >> 0x10 & 0xf;
+  *outText = cVar1 + (char)uVar3;
+  uVar3 = value >> 0x10 & 0xf;
   cVar1 = 'W';
   if (uVar3 < 10) {
     cVar1 = '0';
   }
-  uVar2 = param_2 >> 0xc & 0xf;
-  param_1[1] = cVar1 + (char)uVar3;
+  uVar2 = value >> 0xc & 0xf;
+  outText[1] = cVar1 + (char)uVar3;
   cVar4 = 'W';
   cVar1 = 'W';
   if (uVar2 < 10) {
     cVar1 = '0';
   }
-  uVar3 = param_2 >> 8 & 0xf;
-  param_1[2] = cVar1 + (char)uVar2;
+  uVar3 = value >> 8 & 0xf;
+  outText[2] = cVar1 + (char)uVar2;
   cVar1 = 'W';
   if (uVar3 < 10) {
     cVar1 = '0';
   }
-  uVar2 = param_2 >> 4 & 0xf;
-  param_1[3] = cVar1 + (char)uVar3;
+  uVar2 = value >> 4 & 0xf;
+  outText[3] = cVar1 + (char)uVar3;
   cVar1 = 'W';
   if (uVar2 < 10) {
     cVar1 = '0';
   }
-  param_1[4] = cVar1 + (char)uVar2;
-  if ((param_2 & 0xf) < 10) {
+  outText[4] = cVar1 + (char)uVar2;
+  if ((value & 0xf) < 10) {
     cVar4 = '0';
   }
-  param_1[5] = cVar4 + (char)(param_2 & 0xf);
+  outText[5] = cVar4 + (char)(value & 0xf);
   return;
 }
 
 
 // 1418AC160  IWString_FromHex6  (universal/string_util.cpp:376)
 
-bool __cdecl IWString_FromHex6(uint *param_1,char *param_2)
+bool __cdecl IWString_FromHex6(uint *outValue,char *text)
 
 {
   bool bVar1;
@@ -1033,38 +1029,38 @@ bool __cdecl IWString_FromHex6(uint *param_1,char *param_2)
   uint uVar9;
   
   iVar5 = 0x57;
-  if ((int)*param_2 - 0x30U < 10) {
+  if ((int)*text - 0x30U < 10) {
     iVar5 = 0x30;
   }
-  uVar8 = *param_2 - iVar5;
+  uVar8 = *text - iVar5;
   iVar5 = 0x57;
-  if ((int)param_2[1] - 0x30U < 10) {
+  if ((int)text[1] - 0x30U < 10) {
     iVar5 = 0x30;
   }
-  uVar6 = param_2[1] - iVar5;
+  uVar6 = text[1] - iVar5;
   iVar7 = 0x57;
   iVar5 = 0x57;
-  if ((int)param_2[2] - 0x30U < 10) {
+  if ((int)text[2] - 0x30U < 10) {
     iVar5 = 0x30;
   }
-  uVar9 = param_2[2] - iVar5;
+  uVar9 = text[2] - iVar5;
   iVar5 = 0x57;
-  if ((int)param_2[3] - 0x30U < 10) {
+  if ((int)text[3] - 0x30U < 10) {
     iVar5 = 0x30;
   }
-  uVar3 = param_2[3] - iVar5;
+  uVar3 = text[3] - iVar5;
   iVar5 = 0x57;
-  if ((int)param_2[4] - 0x30U < 10) {
+  if ((int)text[4] - 0x30U < 10) {
     iVar5 = 0x30;
   }
-  uVar4 = param_2[4] - iVar5;
-  if ((int)param_2[5] - 0x30U < 10) {
+  uVar4 = text[4] - iVar5;
+  if ((int)text[5] - 0x30U < 10) {
     iVar7 = 0x30;
   }
-  uVar2 = param_2[5] - iVar7;
+  uVar2 = text[5] - iVar7;
   bVar1 = (uVar2 | uVar4 | uVar3 | uVar9 | uVar6 | uVar8) < 0x10;
   if (bVar1) {
-    *param_1 = ((((uVar8 * 0x10 | uVar6) << 4 | uVar9) << 4 | uVar3) << 4 | uVar4) << 4 | uVar2;
+    *outValue = ((((uVar8 * 0x10 | uVar6) << 4 | uVar9) << 4 | uVar3) << 4 | uVar4) << 4 | uVar2;
   }
   return bVar1;
 }
@@ -1072,7 +1068,7 @@ bool __cdecl IWString_FromHex6(uint *param_1,char *param_2)
 
 // 1418AD430  IWString_ToHex8  (universal/string_util.cpp:398)
 
-void __cdecl IWString_ToHex8(char *param_1,uint param_2)
+void __cdecl IWString_ToHex8(char *outText,uint value)
 
 {
   char cVar1;
@@ -1081,58 +1077,58 @@ void __cdecl IWString_ToHex8(char *param_1,uint param_2)
   char cVar4;
   
   cVar1 = 'W';
-  if (param_2 >> 0x1c < 10) {
+  if (value >> 0x1c < 10) {
     cVar1 = '0';
   }
-  uVar3 = param_2 >> 0x18 & 0xf;
-  *param_1 = cVar1 + (byte)(param_2 >> 0x1c);
+  uVar3 = value >> 0x18 & 0xf;
+  *outText = cVar1 + (byte)(value >> 0x1c);
   cVar1 = 'W';
   if (uVar3 < 10) {
     cVar1 = '0';
   }
-  param_1[1] = cVar1 + (char)uVar3;
-  uVar3 = param_2 >> 0x14 & 0xf;
+  outText[1] = cVar1 + (char)uVar3;
+  uVar3 = value >> 0x14 & 0xf;
   cVar1 = 'W';
   if (uVar3 < 10) {
     cVar1 = '0';
   }
-  uVar2 = param_2 >> 0x10 & 0xf;
-  param_1[2] = cVar1 + (char)uVar3;
+  uVar2 = value >> 0x10 & 0xf;
+  outText[2] = cVar1 + (char)uVar3;
   cVar1 = 'W';
   if (uVar2 < 10) {
     cVar1 = '0';
   }
-  uVar3 = param_2 >> 0xc & 0xf;
-  param_1[3] = cVar1 + (char)uVar2;
+  uVar3 = value >> 0xc & 0xf;
+  outText[3] = cVar1 + (char)uVar2;
   cVar1 = 'W';
   if (uVar3 < 10) {
     cVar1 = '0';
   }
-  uVar2 = param_2 >> 8 & 0xf;
-  param_1[4] = cVar1 + (char)uVar3;
+  uVar2 = value >> 8 & 0xf;
+  outText[4] = cVar1 + (char)uVar3;
   cVar1 = 'W';
   if (uVar2 < 10) {
     cVar1 = '0';
   }
-  uVar3 = param_2 >> 4 & 0xf;
-  param_1[5] = cVar1 + (char)uVar2;
+  uVar3 = value >> 4 & 0xf;
+  outText[5] = cVar1 + (char)uVar2;
   cVar4 = 'W';
   cVar1 = 'W';
   if (uVar3 < 10) {
     cVar1 = '0';
   }
-  param_1[6] = cVar1 + (char)uVar3;
-  if ((param_2 & 0xf) < 10) {
+  outText[6] = cVar1 + (char)uVar3;
+  if ((value & 0xf) < 10) {
     cVar4 = '0';
   }
-  param_1[7] = cVar4 + (char)(param_2 & 0xf);
+  outText[7] = cVar4 + (char)(value & 0xf);
   return;
 }
 
 
 // 1418AC290  IWString_FromHex8  (universal/string_util.cpp:411)
 
-bool __cdecl IWString_FromHex8(uint *param_1,char *param_2)
+bool __cdecl IWString_FromHex8(uint *outValue,char *text)
 
 {
   bool bVar1;
@@ -1148,49 +1144,49 @@ bool __cdecl IWString_FromHex8(uint *param_1,char *param_2)
   uint uVar11;
   
   iVar7 = 0x57;
-  if ((int)*param_2 - 0x30U < 10) {
+  if ((int)*text - 0x30U < 10) {
     iVar7 = 0x30;
   }
-  uVar10 = *param_2 - iVar7;
+  uVar10 = *text - iVar7;
   iVar7 = 0x57;
-  if ((int)param_2[1] - 0x30U < 10) {
+  if ((int)text[1] - 0x30U < 10) {
     iVar7 = 0x30;
   }
-  uVar8 = param_2[1] - iVar7;
+  uVar8 = text[1] - iVar7;
   iVar7 = 0x57;
-  if ((int)param_2[2] - 0x30U < 10) {
+  if ((int)text[2] - 0x30U < 10) {
     iVar7 = 0x30;
   }
-  uVar11 = param_2[2] - iVar7;
+  uVar11 = text[2] - iVar7;
   iVar7 = 0x57;
-  if ((int)param_2[3] - 0x30U < 10) {
+  if ((int)text[3] - 0x30U < 10) {
     iVar7 = 0x30;
   }
-  uVar3 = param_2[3] - iVar7;
+  uVar3 = text[3] - iVar7;
   iVar7 = 0x57;
-  if ((int)param_2[4] - 0x30U < 10) {
+  if ((int)text[4] - 0x30U < 10) {
     iVar7 = 0x30;
   }
-  uVar6 = param_2[4] - iVar7;
+  uVar6 = text[4] - iVar7;
   iVar7 = 0x57;
-  if ((int)param_2[5] - 0x30U < 10) {
+  if ((int)text[5] - 0x30U < 10) {
     iVar7 = 0x30;
   }
-  uVar5 = param_2[5] - iVar7;
+  uVar5 = text[5] - iVar7;
   iVar9 = 0x57;
   iVar7 = 0x57;
-  if ((int)param_2[6] - 0x30U < 10) {
+  if ((int)text[6] - 0x30U < 10) {
     iVar7 = 0x30;
   }
-  uVar4 = param_2[6] - iVar7;
-  if ((int)param_2[7] - 0x30U < 10) {
+  uVar4 = text[6] - iVar7;
+  if ((int)text[7] - 0x30U < 10) {
     iVar9 = 0x30;
   }
-  uVar2 = param_2[7] - iVar9;
+  uVar2 = text[7] - iVar9;
   bVar1 = (uVar2 | uVar4 | uVar5 | uVar6 | uVar3 | uVar11 | uVar8 | uVar10) < 0x10;
   if (bVar1) {
-    *param_1 = ((((((uVar10 * 0x10 | uVar8) << 4 | uVar11) << 4 | uVar3) << 4 | uVar6) << 4 | uVar5)
-                << 4 | uVar4) << 4 | uVar2;
+    *outValue = ((((((uVar10 * 0x10 | uVar8) << 4 | uVar11) << 4 | uVar3) << 4 | uVar6) << 4 | uVar5
+                 ) << 4 | uVar4) << 4 | uVar2;
   }
   return bVar1;
 }
@@ -1198,7 +1194,7 @@ bool __cdecl IWString_FromHex8(uint *param_1,char *param_2)
 
 // 1418AD070  IWString_ToHex16  (universal/string_util.cpp:437)
 
-void __cdecl IWString_ToHex16(char *param_1,ulong64 param_2)
+void __cdecl IWString_ToHex16(char *outText,ulong64 value)
 
 {
   byte bVar1;
@@ -1211,108 +1207,108 @@ void __cdecl IWString_ToHex16(char *param_1,ulong64 param_2)
   char cVar8;
   
   cVar2 = 'W';
-  uVar6 = (uint)(param_2 >> 0x20);
+  uVar6 = (uint)(value >> 0x20);
   if (uVar6 >> 0x1c < 10) {
     cVar2 = '0';
   }
-  bVar1 = (byte)(param_2 >> 0x38);
+  bVar1 = (byte)(value >> 0x38);
   bVar7 = bVar1 & 0xf;
-  *param_1 = cVar2 + (bVar1 >> 4);
+  *outText = cVar2 + (bVar1 >> 4);
   cVar2 = 'W';
   if (bVar7 < 10) {
     cVar2 = '0';
   }
-  param_1[1] = cVar2 + bVar7;
+  outText[1] = cVar2 + bVar7;
   uVar4 = uVar6 >> 0x14 & 0xf;
   cVar2 = 'W';
   if (uVar4 < 10) {
     cVar2 = '0';
   }
-  uVar3 = (ushort)(param_2 >> 0x30) & 0xf;
-  param_1[2] = cVar2 + (char)uVar4;
+  uVar3 = (ushort)(value >> 0x30) & 0xf;
+  outText[2] = cVar2 + (char)uVar4;
   cVar2 = 'W';
   if (uVar3 < 10) {
     cVar2 = '0';
   }
   uVar4 = uVar6 >> 0xc & 0xf;
-  param_1[3] = cVar2 + (char)uVar3;
+  outText[3] = cVar2 + (char)uVar3;
   cVar2 = 'W';
   if (uVar4 < 10) {
     cVar2 = '0';
   }
   uVar5 = uVar6 >> 8 & 0xf;
-  param_1[4] = cVar2 + (char)uVar4;
+  outText[4] = cVar2 + (char)uVar4;
   cVar2 = 'W';
   if (uVar5 < 10) {
     cVar2 = '0';
   }
   uVar4 = uVar6 >> 4 & 0xf;
-  param_1[5] = cVar2 + (char)uVar5;
+  outText[5] = cVar2 + (char)uVar5;
   cVar2 = 'W';
   if (uVar4 < 10) {
     cVar2 = '0';
   }
-  param_1[6] = cVar2 + (char)uVar4;
+  outText[6] = cVar2 + (char)uVar4;
   cVar2 = 'W';
   if ((uVar6 & 0xf) < 10) {
     cVar2 = '0';
   }
-  uVar4 = (uint)(param_2 >> 0x1c) & 0xf;
-  param_1[7] = cVar2 + (char)(uVar6 & 0xf);
+  uVar4 = (uint)(value >> 0x1c) & 0xf;
+  outText[7] = cVar2 + (char)(uVar6 & 0xf);
   cVar2 = 'W';
   if (uVar4 < 10) {
     cVar2 = '0';
   }
-  param_1[8] = cVar2 + (char)uVar4;
-  uVar6 = (uint)(param_2 >> 0x18) & 0xf;
+  outText[8] = cVar2 + (char)uVar4;
+  uVar6 = (uint)(value >> 0x18) & 0xf;
   cVar2 = 'W';
   if (uVar6 < 10) {
     cVar2 = '0';
   }
-  param_1[9] = cVar2 + (char)uVar6;
-  uVar6 = (uint)(param_2 >> 0x14) & 0xf;
+  outText[9] = cVar2 + (char)uVar6;
+  uVar6 = (uint)(value >> 0x14) & 0xf;
   cVar2 = 'W';
   if (uVar6 < 10) {
     cVar2 = '0';
   }
-  uVar4 = (uint)(param_2 >> 0x10) & 0xf;
-  param_1[10] = cVar2 + (char)uVar6;
+  uVar4 = (uint)(value >> 0x10) & 0xf;
+  outText[10] = cVar2 + (char)uVar6;
   cVar2 = 'W';
   if (uVar4 < 10) {
     cVar2 = '0';
   }
-  uVar6 = (uint)(param_2 >> 0xc) & 0xf;
-  param_1[0xb] = cVar2 + (char)uVar4;
+  uVar6 = (uint)(value >> 0xc) & 0xf;
+  outText[0xb] = cVar2 + (char)uVar4;
   cVar2 = 'W';
   if (uVar6 < 10) {
     cVar2 = '0';
   }
-  uVar4 = (uint)(param_2 >> 8) & 0xf;
-  param_1[0xc] = cVar2 + (char)uVar6;
+  uVar4 = (uint)(value >> 8) & 0xf;
+  outText[0xc] = cVar2 + (char)uVar6;
   cVar2 = 'W';
   if (uVar4 < 10) {
     cVar2 = '0';
   }
-  uVar6 = (uint)(param_2 >> 4) & 0xf;
-  param_1[0xd] = cVar2 + (char)uVar4;
+  uVar6 = (uint)(value >> 4) & 0xf;
+  outText[0xd] = cVar2 + (char)uVar4;
   cVar8 = 'W';
   cVar2 = 'W';
   if (uVar6 < 10) {
     cVar2 = '0';
   }
-  uVar4 = (uint)param_2 & 0xf;
-  param_1[0xe] = cVar2 + (char)uVar6;
+  uVar4 = (uint)value & 0xf;
+  outText[0xe] = cVar2 + (char)uVar6;
   if (uVar4 < 10) {
     cVar8 = '0';
   }
-  param_1[0xf] = cVar8 + (char)uVar4;
+  outText[0xf] = cVar8 + (char)uVar4;
   return;
 }
 
 
 // 1418ABCE0  IWString_FromHex16  (universal/string_util.cpp:458)
 
-bool __cdecl IWString_FromHex16(ulong64 *param_1,char *param_2)
+bool __cdecl IWString_FromHex16(ulong64 *outValue,char *text)
 
 {
   bool bVar1;
@@ -1335,93 +1331,92 @@ bool __cdecl IWString_FromHex16(ulong64 *param_1,char *param_2)
   uint uVar18;
   
   iVar11 = 0x57;
-  if ((int)*param_2 - 0x30U < 10) {
+  if ((int)*text - 0x30U < 10) {
     iVar11 = 0x30;
   }
-  uVar13 = *param_2 - iVar11;
+  uVar13 = *text - iVar11;
   iVar11 = 0x57;
-  if ((int)param_2[1] - 0x30U < 10) {
+  if ((int)text[1] - 0x30U < 10) {
     iVar11 = 0x30;
   }
-  uVar10 = param_2[1] - iVar11;
+  uVar10 = text[1] - iVar11;
   iVar11 = 0x57;
-  if ((int)param_2[2] - 0x30U < 10) {
+  if ((int)text[2] - 0x30U < 10) {
     iVar11 = 0x30;
   }
-  uVar14 = param_2[2] - iVar11;
+  uVar14 = text[2] - iVar11;
   iVar11 = 0x57;
-  if ((int)param_2[3] - 0x30U < 10) {
+  if ((int)text[3] - 0x30U < 10) {
     iVar11 = 0x30;
   }
-  uVar6 = param_2[3] - iVar11;
+  uVar6 = text[3] - iVar11;
   iVar11 = 0x57;
-  if ((int)param_2[4] - 0x30U < 10) {
+  if ((int)text[4] - 0x30U < 10) {
     iVar11 = 0x30;
   }
-  uVar9 = param_2[4] - iVar11;
+  uVar9 = text[4] - iVar11;
   iVar11 = 0x57;
-  if ((int)param_2[5] - 0x30U < 10) {
+  if ((int)text[5] - 0x30U < 10) {
     iVar11 = 0x30;
   }
-  uVar8 = param_2[5] - iVar11;
+  uVar8 = text[5] - iVar11;
   iVar11 = 0x57;
   iVar3 = 0x57;
-  if ((int)param_2[6] - 0x30U < 10) {
+  if ((int)text[6] - 0x30U < 10) {
     iVar3 = 0x30;
   }
-  uVar7 = param_2[6] - iVar3;
+  uVar7 = text[6] - iVar3;
   iVar3 = 0x57;
-  if ((int)param_2[7] - 0x30U < 10) {
+  if ((int)text[7] - 0x30U < 10) {
     iVar3 = 0x30;
   }
-  uVar17 = param_2[7] - iVar3;
+  uVar17 = text[7] - iVar3;
   iVar3 = 0x57;
-  if ((int)param_2[8] - 0x30U < 10) {
+  if ((int)text[8] - 0x30U < 10) {
     iVar3 = 0x30;
   }
-  uVar18 = param_2[8] - iVar3;
+  uVar18 = text[8] - iVar3;
   iVar3 = iVar11;
-  if ((int)param_2[9] - 0x30U < 10) {
+  if ((int)text[9] - 0x30U < 10) {
     iVar3 = 0x30;
   }
-  uVar16 = param_2[9] - iVar3;
+  uVar16 = text[9] - iVar3;
   iVar3 = iVar11;
-  if ((int)param_2[10] - 0x30U < 10) {
+  if ((int)text[10] - 0x30U < 10) {
     iVar3 = 0x30;
   }
-  uVar15 = param_2[10] - iVar3;
+  uVar15 = text[10] - iVar3;
   iVar3 = iVar11;
-  if ((int)param_2[0xb] - 0x30U < 10) {
+  if ((int)text[0xb] - 0x30U < 10) {
     iVar3 = 0x30;
   }
   iVar2 = iVar11;
-  if ((int)param_2[0xc] - 0x30U < 10) {
+  if ((int)text[0xc] - 0x30U < 10) {
     iVar2 = 0x30;
   }
-  if ((int)param_2[0xd] - 0x30U < 10) {
+  if ((int)text[0xd] - 0x30U < 10) {
     iVar11 = 0x30;
   }
   iVar12 = 0x57;
   iVar4 = 0x57;
-  if ((int)param_2[0xe] - 0x30U < 10) {
+  if ((int)text[0xe] - 0x30U < 10) {
     iVar4 = 0x30;
   }
-  if ((int)param_2[0xf] - 0x30U < 10) {
+  if ((int)text[0xf] - 0x30U < 10) {
     iVar12 = 0x30;
   }
-  uVar5 = param_2[0xf] - iVar12;
-  bVar1 = (uVar5 | param_2[0xe] - iVar4 | param_2[0xd] - iVar11 | param_2[0xc] - iVar2 |
-           param_2[0xb] - iVar3 | uVar15 | uVar16 | uVar18 | uVar17 | uVar7 | uVar8 | uVar9 | uVar6
-           | uVar14 | uVar10 | uVar13) < 0x10;
+  uVar5 = text[0xf] - iVar12;
+  bVar1 = (uVar5 | text[0xe] - iVar4 | text[0xd] - iVar11 | text[0xc] - iVar2 | text[0xb] - iVar3 |
+           uVar15 | uVar16 | uVar18 | uVar17 | uVar7 | uVar8 | uVar9 | uVar6 | uVar14 | uVar10 |
+          uVar13) < 0x10;
   if (bVar1) {
-    *param_1 = (((((((((((((((ulonglong)uVar13 << 4 | (ulonglong)uVar10) << 4 | (ulonglong)uVar14)
-                           << 4 | (ulonglong)uVar6) << 4 | (ulonglong)uVar9) << 4 | (ulonglong)uVar8
-                        ) << 4 | (ulonglong)uVar7) << 4 | (ulonglong)uVar17) << 4 |
-                     (ulonglong)uVar18) << 4 | (ulonglong)uVar16) << 4 | (ulonglong)uVar15) << 4 |
-                  (ulonglong)(uint)(param_2[0xb] - iVar3)) << 4 |
-                 (ulonglong)(uint)(param_2[0xc] - iVar2)) << 4 |
-                (ulonglong)(uint)(param_2[0xd] - iVar11)) << 4 |
-               (ulonglong)(uint)(param_2[0xe] - iVar4)) << 4 | (ulonglong)uVar5;
+    *outValue = (((((((((((((((ulonglong)uVar13 << 4 | (ulonglong)uVar10) << 4 | (ulonglong)uVar14)
+                            << 4 | (ulonglong)uVar6) << 4 | (ulonglong)uVar9) << 4 |
+                         (ulonglong)uVar8) << 4 | (ulonglong)uVar7) << 4 | (ulonglong)uVar17) << 4 |
+                      (ulonglong)uVar18) << 4 | (ulonglong)uVar16) << 4 | (ulonglong)uVar15) << 4 |
+                   (ulonglong)(uint)(text[0xb] - iVar3)) << 4 | (ulonglong)(uint)(text[0xc] - iVar2)
+                  ) << 4 | (ulonglong)(uint)(text[0xd] - iVar11)) << 4 |
+                (ulonglong)(uint)(text[0xe] - iVar4)) << 4 | (ulonglong)uVar5;
   }
   return bVar1;
 }
@@ -1429,7 +1424,7 @@ bool __cdecl IWString_FromHex16(ulong64 *param_1,char *param_2)
 
 // 1418ACA20  IWString_NormalizePath  (universal/string_util.cpp:500)
 
-ulong64 __cdecl IWString_NormalizePath(char *param_1,char *param_2,ulong64 param_3,int param_4)
+ulong64 __cdecl IWString_NormalizePath(char *outPath,char *path,ulong64 pathLen,int slash)
 
 {
   byte *pbVar1;
@@ -1440,23 +1435,23 @@ ulong64 __cdecl IWString_NormalizePath(char *param_1,char *param_2,ulong64 param
   size_t _Size;
   byte *pbVar5;
   
-  if (param_1 == param_2) {
+  if (outPath == path) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\string_util.cpp",0x1f5,
                        ASSERT_TYPE_ASSERT,"(outPath != path)","%s");
   }
-  bVar3 = IWString_IsUNCPath(param_2,param_3);
+  bVar3 = IWString_IsUNCPath(path,pathLen);
   if (bVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\string_util.cpp",0x1f6,
                        ASSERT_TYPE_ASSERT,"(!IWString_IsUNCPath( path, pathLen ))","%s");
   }
-  if (param_3 == 0) {
+  if (pathLen == 0) {
     return 0;
   }
-  pbVar1 = (byte *)(param_2 + param_3);
-  pbVar5 = (byte *)param_2;
-  while (((_Dst = param_1, pbVar5 != pbVar1 && (*pbVar5 < 0x21)) &&
+  pbVar1 = (byte *)(path + pathLen);
+  pbVar5 = (byte *)path;
+  while (((_Dst = outPath, pbVar5 != pbVar1 && (*pbVar5 < 0x21)) &&
          ((0x100002200U >> ((longlong)(char)*pbVar5 & 0x3fU) & 1) != 0))) {
     pbVar5 = pbVar5 + 1;
   }
@@ -1468,114 +1463,116 @@ ulong64 __cdecl IWString_NormalizePath(char *param_1,char *param_2,ulong64 param
       bVar4 = *pbVar5;
     }
     if ((pbVar5 == pbVar1) || (bVar4 == 0x5c || bVar4 == 0x2f)) {
-      _Size = (longlong)pbVar5 - (longlong)param_2;
+      _Size = (longlong)pbVar5 - (longlong)path;
       if (_Size != 0) {
         if (_Size == 1) {
-          if (*param_2 != 0x2e) {
+          if (*path != 0x2e) {
 LAB_1418acb43:
-            memcpy(_Dst,param_2,_Size);
+            memcpy(_Dst,path,_Size);
             _Dst = _Dst + _Size;
             if ((bVar4 == 0x5c || bVar4 == 0x2f) && (pbVar5 + 1 != pbVar1)) {
-              *_Dst = (char)param_4;
+              *_Dst = (char)slash;
               _Dst = _Dst + 1;
             }
           }
         }
         else {
-          if (((_Size != 2) || (*param_2 != 0x2e)) || (param_2[1] != 0x2e)) goto LAB_1418acb43;
-          if (_Dst != param_1) {
+          if (((_Size != 2) || (*path != 0x2e)) || (path[1] != 0x2e)) goto LAB_1418acb43;
+          if (_Dst != outPath) {
             do {
               _Dst = _Dst + -1;
-              if (_Dst == param_1) break;
-            } while (_Dst[-1] != param_4);
+              if (_Dst == outPath) break;
+            } while (_Dst[-1] != slash);
           }
         }
       }
       if (pbVar5 == pbVar1) break;
-      param_2 = (char *)(pbVar5 + 1);
+      path = (char *)(pbVar5 + 1);
     }
     pbVar5 = pbVar5 + 1;
   } while( true );
-  if (_Dst < param_1) {
+  if (_Dst < outPath) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\string_util.h",0x259,
                        ASSERT_TYPE_ASSERT,"(begin <= end)","%s");
   }
-  while (pcVar2 = _Dst, param_1 != pcVar2) {
+  while (pcVar2 = _Dst, outPath != pcVar2) {
     if ((0x20 < (byte)pcVar2[-1]) ||
        (_Dst = pcVar2 + -1, (0x100002200U >> ((longlong)pcVar2[-1] & 0x3fU) & 1) == 0)) break;
   }
   *pcVar2 = '\0';
-  return (longlong)pcVar2 - (longlong)param_1;
+  return (longlong)pcVar2 - (longlong)outPath;
 }
 
 
 // 1418ACCE0  IWString_NormalizePathPossiblyUNC  (universal/string_util.cpp:562)
 
 ulong64 __cdecl
-IWString_NormalizePathPossiblyUNC(char *param_1,char *param_2,ulong64 param_3,int param_4)
+IWString_NormalizePathPossiblyUNC(char *outPath,char *path,ulong64 pathLen,int slash)
 
 {
   ulong64 uVar1;
-  char *pcVar2;
+  char *outPath_00;
   
-  pcVar2 = param_1;
-  if (((1 < param_3) && (*param_2 == '\\' || *param_2 == '/')) &&
-     (param_2[1] == '\\' || param_2[1] == '/')) {
-    *param_1 = (char)param_4;
-    param_1[1] = (char)param_4;
-    param_2 = param_2 + 2;
-    pcVar2 = param_1 + 2;
-    param_3 = param_3 - 2;
+  outPath_00 = outPath;
+  if (((1 < pathLen) && (*path == '\\' || *path == '/')) && (path[1] == '\\' || path[1] == '/')) {
+    *outPath = (char)slash;
+    outPath[1] = (char)slash;
+    path = path + 2;
+    outPath_00 = outPath + 2;
+    pathLen = pathLen - 2;
   }
-  uVar1 = IWString_NormalizePath(pcVar2,param_2,param_3,param_4);
-  return (ulong64)(pcVar2 + (uVar1 - (longlong)param_1));
+  uVar1 = IWString_NormalizePath(outPath_00,path,pathLen,slash);
+  return (ulong64)(outPath_00 + (uVar1 - (longlong)outPath));
 }
 
 
 // 1418AC920  IWString_MatchWildcardCI  (universal/string_util.cpp:577)
 
-bool __cdecl IWString_MatchWildcardCI(char *param_1,ulong64 param_2,char *param_3,ulong64 param_4)
+bool __cdecl
+IWString_MatchWildcardCI
+          (char *text,ulong64 textLen,char *wildcardExpression,ulong64 wildcardExpressionLen)
 
 {
   char *pcVar1;
   char *pcVar2;
   bool bVar3;
-  ulong64 uVar4;
-  int iVar5;
+  ulong64 wildcardExpressionLen_00;
+  int iVar4;
   
-  pcVar1 = param_3 + param_4;
-  pcVar2 = param_1 + param_2;
+  pcVar1 = wildcardExpression + wildcardExpressionLen;
+  pcVar2 = text + textLen;
   while( true ) {
-    if (param_3 == pcVar1) {
-      return param_1 == pcVar2;
+    if (wildcardExpression == pcVar1) {
+      return text == pcVar2;
     }
-    iVar5 = (int)*param_3;
-    if (iVar5 == 0x2a) {
-      uVar4 = (longlong)pcVar1 - (longlong)(param_3 + 1);
+    iVar4 = (int)*wildcardExpression;
+    if (iVar4 == 0x2a) {
+      wildcardExpressionLen_00 = (longlong)pcVar1 - (longlong)(wildcardExpression + 1);
       pcVar1 = pcVar2;
-      if (uVar4 == 0) {
+      if (wildcardExpressionLen_00 == 0) {
         return true;
       }
       while( true ) {
-        if (pcVar1 < param_1) {
+        if (pcVar1 < text) {
           return false;
         }
         bVar3 = IWString_MatchWildcardCI
-                          (pcVar1,(longlong)pcVar2 - (longlong)pcVar1,param_3 + 1,uVar4);
+                          (pcVar1,(longlong)pcVar2 - (longlong)pcVar1,wildcardExpression + 1,
+                           wildcardExpressionLen_00);
         if (bVar3) break;
         pcVar1 = pcVar1 + -1;
       }
       return true;
     }
-    if (param_1 == pcVar2) {
+    if (text == pcVar2) {
       return false;
     }
-    if ((iVar5 != 0x3f) &&
-       ((-(uint)((int)*param_1 - 0x41U < 0x1a) & 0x20) + (int)*param_1 !=
-        (-(uint)(iVar5 - 0x41U < 0x1a) & 0x20) + iVar5)) break;
-    param_1 = param_1 + 1;
-    param_3 = param_3 + 1;
+    if ((iVar4 != 0x3f) &&
+       ((-(uint)((int)*text - 0x41U < 0x1a) & 0x20) + (int)*text !=
+        (-(uint)(iVar4 - 0x41U < 0x1a) & 0x20) + iVar4)) break;
+    text = text + 1;
+    wildcardExpression = wildcardExpression + 1;
   }
   return false;
 }
@@ -1583,7 +1580,7 @@ bool __cdecl IWString_MatchWildcardCI(char *param_1,ulong64 param_2,char *param_
 
 // 1418ACD70  IWString_ParseFloat64  (universal/string_util.cpp:617)
 
-char * __cdecl IWString_ParseFloat64(double *param_1,char *param_2,ulong64 param_3)
+char * __cdecl IWString_ParseFloat64(double *outValue,char *text,ulong64 textLen)
 
 {
   char *pcVar1;
@@ -1599,10 +1596,10 @@ char * __cdecl IWString_ParseFloat64(double *param_1,char *param_2,ulong64 param
   double dVar11;
   undefined1 auVar12 [16];
   
-  if (param_3 != 0) {
-    pcVar1 = param_2 + param_3;
+  if (textLen != 0) {
+    pcVar1 = text + textLen;
     lVar4 = 0;
-    pcVar2 = param_2 + ((*param_2 - 0x2bU & 0xfd) == 0);
+    pcVar2 = text + ((*text - 0x2bU & 0xfd) == 0);
     uVar6 = 0;
     uVar5 = 0;
     pcVar3 = (char *)0x0;
@@ -1632,7 +1629,7 @@ char * __cdecl IWString_ParseFloat64(double *param_1,char *param_2,ulong64 param
            ((-(uint)((int)*pcVar2 - 0x41U < 0x1a) & 0x20) + (int)*pcVar2 != 0x65)) {
 LAB_1418acea4:
           if (lVar4 == 0) {
-            *param_1 = 0.0;
+            *outValue = 0.0;
             return pcVar2;
           }
           dVar11 = (double)lVar4;
@@ -1643,26 +1640,26 @@ LAB_1418acea4:
           auVar12._0_8_ = dVar11;
           auVar10._0_8_ = -dVar11;
           auVar10._8_8_ = 0x8000000000000000;
-          auVar9._0_8_ = -(ulonglong)(*param_2 == '-');
+          auVar9._0_8_ = -(ulonglong)(*text == '-');
           auVar9._8_8_ = 0xffffffffffffffff;
           auVar9 = vblendvpd_avx(auVar12,auVar10,auVar9);
           dVar11 = auVar9._0_8_;
           if (uVar6 != 0) {
             if ((int)uVar6 < 0) {
               if (0x135 < -uVar6) {
-                *param_1 = dVar11 * 0.0;
+                *outValue = dVar11 * 0.0;
                 return pcVar2;
               }
-              *param_1 = dVar11 * s_powersOfOneOver10[-(longlong)(int)uVar6];
+              *outValue = dVar11 * s_powersOfOneOver10[-(longlong)(int)uVar6];
               return pcVar2;
             }
             if (0x135 < uVar6) {
-              *param_1 = dVar11 * INFINITY;
+              *outValue = dVar11 * INFINITY;
               return pcVar2;
             }
             dVar11 = dVar11 * s_powersOf10[(int)uVar6];
           }
-          *param_1 = dVar11;
+          *outValue = dVar11;
           return pcVar2;
         }
         pcVar3 = pcVar2 + 1;
@@ -1693,29 +1690,29 @@ LAB_1418acea4:
 // 1418ABBF0  IWString_FormatTable_GetJustifyOffset  (universal/string_util.cpp:799)
 
 uint __cdecl
-IWString_FormatTable_GetJustifyOffset(uint param_1,uint param_2,IWString_Justify param_3)
+IWString_FormatTable_GetJustifyOffset(uint columnWidth,uint textLen,IWString_Justify justify)
 
 {
   uint uVar1;
   
-  if (param_1 < param_2) {
+  if (columnWidth < textLen) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\string_util.cpp",800,
                        ASSERT_TYPE_ASSERT,"(textLen <= columnWidth)","%s");
   }
-  if (param_3 == IWString_Justify_Left) {
+  if (justify == IWString_Justify_Left) {
     uVar1 = 0;
   }
-  else if (param_3 == IWString_Justify_Center) {
-    uVar1 = param_1 - param_2 >> 1;
+  else if (justify == IWString_Justify_Center) {
+    uVar1 = columnWidth - textLen >> 1;
   }
   else {
-    if (param_3 != IWString_Justify_Right) {
+    if (justify != IWString_Justify_Right) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\string_util.cpp",0x32a,
                          ASSERT_TYPE_ASSERT,"(( 0, ( 0 ) ))","%s");
     }
-    uVar1 = param_1 - param_2;
+    uVar1 = columnWidth - textLen;
   }
   return uVar1;
 }
@@ -1725,8 +1722,9 @@ IWString_FormatTable_GetJustifyOffset(uint param_1,uint param_2,IWString_Justify
 
 void __cdecl
 IWString_FormatTable_GetColumnWidths
-          (uint *param_1,char *param_2,ulong64 param_3,IWString_FormatTable_Column *param_4,
-          uint param_5,uint param_6,void *param_7,bool param_8)
+          (uint *outColumnWidths,char *tempRowText,ulong64 tempRowTextSize,
+          IWString_FormatTable_Column *columns,uint columnCount,uint rowCount,void *userContext,
+          bool printHeader)
 
 {
   _func___cdecl_uint_char_ptr_uint_uint_void_ptr *p_Var1;
@@ -1737,45 +1735,45 @@ IWString_FormatTable_GetColumnWidths
   uint uVar6;
   
   uVar5 = 0;
-  if (param_5 != 0) {
+  if (columnCount != 0) {
     do {
-      if (param_8) {
+      if (printHeader) {
         uVar4 = 0xffffffffffffffff;
         do {
           uVar4 = uVar4 + 1;
-        } while (param_4[uVar5].headerName[uVar4] != '\0');
+        } while (columns[uVar5].headerName[uVar4] != '\0');
       }
       else {
         uVar4 = 0;
       }
       uVar3 = (uint)uVar4;
-      p_Var1 = param_4[uVar5].GetText;
+      p_Var1 = columns[uVar5].GetText;
       if (p_Var1 == (_func___cdecl_uint_char_ptr_uint_uint_void_ptr *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\string_util.cpp",0x338,
                            ASSERT_TYPE_ASSERT,"(GetText)","%s");
       }
       uVar6 = 0;
-      if (param_6 != 0) {
+      if (rowCount != 0) {
         do {
-          uVar2 = (*p_Var1)(param_2,(uint)uVar5,uVar6,param_7);
+          uVar2 = (*p_Var1)(tempRowText,(uint)uVar5,uVar6,userContext);
           uVar3 = uVar2;
           if (uVar2 < (uint)uVar4) {
             uVar3 = (uint)uVar4;
           }
           uVar4 = (ulonglong)uVar3;
-          if (param_3 <= uVar2) {
+          if (tempRowTextSize <= uVar2) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\string_util.cpp",
                                0x33d,ASSERT_TYPE_ASSERT,"(cellTextLen < tempRowTextSize)","%s");
           }
           uVar6 = uVar6 + 1;
-        } while (uVar6 != param_6);
+        } while (uVar6 != rowCount);
       }
       uVar6 = (uint)uVar5 + 1;
-      param_1[uVar5] = uVar3;
+      outColumnWidths[uVar5] = uVar3;
       uVar5 = (ulonglong)uVar6;
-    } while (uVar6 != param_5);
+    } while (uVar6 != columnCount);
   }
   return;
 }
@@ -1785,76 +1783,76 @@ IWString_FormatTable_GetColumnWidths
 
 void __cdecl
 IWString_FormatTable_EmitLine<IWString_FormatTable_BorderCellAccessor>
-          (char *param_1,char *param_2,IWString_FormatTable_Column *param_3,uint param_4,
-          void *param_5,uint *param_6,char *param_7,char *param_8,char *param_9,
-          _func___cdecl_void_char_ptr_uint_void_ptr *param_10,IWString_Justify param_11,
-          IWString_FormatTable_BorderCellAccessor param_12)
+          (char *tempRowText,char *tempRowTextEnd,IWString_FormatTable_Column *columns,
+          uint columnCount,void *userContext,uint *columnWidths,char *columnSeparator,
+          char *linePrefix,char *lineSuffix,_func___cdecl_void_char_ptr_uint_void_ptr *EmitLine,
+          IWString_Justify uniformJustify,IWString_FormatTable_BorderCellAccessor cellAccessor)
 
 {
+  uint columnWidth;
   uint uVar1;
-  uint uVar2;
-  char cVar3;
-  char *pcVar4;
-  longlong lVar5;
-  char *pcVar6;
-  uint uVar7;
-  ulonglong uVar8;
-  IWString_Justify IVar9;
+  char cVar2;
+  char *pcVar3;
+  longlong lVar4;
+  char *pcVar5;
+  uint uVar6;
+  ulonglong uVar7;
+  IWString_Justify justify;
   
-  if (param_10 == (_func___cdecl_void_char_ptr_uint_void_ptr *)0x0) {
+  if (EmitLine == (_func___cdecl_void_char_ptr_uint_void_ptr *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\string_util.cpp",0x349,
                        ASSERT_TYPE_ASSERT,"(EmitLine)","%s");
   }
-  uVar8 = 0;
-  pcVar6 = param_1;
-  if (param_4 != 0) {
+  uVar7 = 0;
+  pcVar5 = tempRowText;
+  if (columnCount != 0) {
     do {
-      uVar1 = param_6[uVar8];
-      IVar9 = param_11;
-      if (param_11 == IWString_Justify_INVALID) {
-        IVar9 = param_3[uVar8].justify;
+      columnWidth = columnWidths[uVar7];
+      justify = uniformJustify;
+      if (uniformJustify == IWString_Justify_INVALID) {
+        justify = columns[uVar7].justify;
       }
-      uVar2 = IWString_FormatTable_GetJustifyOffset(uVar1,uVar1,IVar9);
-      pcVar4 = param_7;
-      if ((int)uVar8 == 0) {
-        pcVar4 = param_8;
+      uVar1 = IWString_FormatTable_GetJustifyOffset(columnWidth,columnWidth,justify);
+      pcVar3 = columnSeparator;
+      if ((int)uVar7 == 0) {
+        pcVar3 = linePrefix;
       }
-      cVar3 = *pcVar4;
-      if (cVar3 != '\0') {
-        lVar5 = (longlong)pcVar4 - (longlong)pcVar6;
+      cVar2 = *pcVar3;
+      if (cVar2 != '\0') {
+        lVar4 = (longlong)pcVar3 - (longlong)pcVar5;
         do {
-          *pcVar6 = cVar3;
-          pcVar6 = pcVar6 + 1;
-          cVar3 = pcVar6[lVar5];
-        } while (cVar3 != '\0');
+          *pcVar5 = cVar2;
+          pcVar5 = pcVar5 + 1;
+          cVar2 = pcVar5[lVar4];
+        } while (cVar2 != '\0');
       }
-      memset(pcVar6,0x20,(ulonglong)uVar2);
-      memset(pcVar6 + uVar2,(int)param_12.borderChar,(ulonglong)uVar1);
-      uVar7 = (int)uVar8 + 1;
-      uVar8 = (ulonglong)uVar7;
-      pcVar6 = pcVar6 + uVar2 + uVar1;
-      if ((uVar7 != param_4) || (*param_9 != '\0')) {
-        memset(pcVar6,0x20,(ulonglong)-uVar2);
-        pcVar6 = pcVar6 + -uVar2;
+      memset(pcVar5,0x20,(ulonglong)uVar1);
+      memset(pcVar5 + uVar1,(int)cellAccessor.borderChar,(ulonglong)columnWidth);
+      uVar6 = (int)uVar7 + 1;
+      uVar7 = (ulonglong)uVar6;
+      pcVar5 = pcVar5 + uVar1 + columnWidth;
+      if ((uVar6 != columnCount) || (*lineSuffix != '\0')) {
+        memset(pcVar5,0x20,(ulonglong)-uVar1);
+        pcVar5 = pcVar5 + -uVar1;
       }
-      if ((uVar7 == param_4) && (cVar3 = *param_9, cVar3 != '\0')) {
-        lVar5 = (longlong)param_9 - (longlong)pcVar6;
+      if ((uVar6 == columnCount) && (cVar2 = *lineSuffix, cVar2 != '\0')) {
+        lVar4 = (longlong)lineSuffix - (longlong)pcVar5;
         do {
-          *pcVar6 = cVar3;
-          pcVar6 = pcVar6 + 1;
-          cVar3 = pcVar6[lVar5];
-        } while (cVar3 != '\0');
+          *pcVar5 = cVar2;
+          pcVar5 = pcVar5 + 1;
+          cVar2 = pcVar5[lVar4];
+        } while (cVar2 != '\0');
       }
-    } while (uVar7 != param_4);
+    } while (uVar6 != columnCount);
   }
-  *pcVar6 = '\n';
-  pcVar6 = pcVar6 + 1;
-  if (pcVar6 < param_2) {
-    *pcVar6 = '\0';
+  *pcVar5 = '\n';
+  pcVar5 = pcVar5 + 1;
+  if (pcVar5 < tempRowTextEnd) {
+    *pcVar5 = '\0';
                     /* WARNING: Could not recover jumptable at 0x0001418aa4e5. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    (*param_10)(param_1,(int)pcVar6 - (int)param_1,param_5);
+    (*EmitLine)(tempRowText,(int)pcVar5 - (int)tempRowText,userContext);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -1867,10 +1865,10 @@ IWString_FormatTable_EmitLine<IWString_FormatTable_BorderCellAccessor>
 
 void __cdecl
 IWString_FormatTable_EmitLine<IWString_FormatTable_HeaderCellAccessor>
-          (char *param_1,char *param_2,IWString_FormatTable_Column *param_3,uint param_4,
-          void *param_5,uint *param_6,char *param_7,char *param_8,char *param_9,
-          _func___cdecl_void_char_ptr_uint_void_ptr *param_10,IWString_Justify param_11,
-          IWString_FormatTable_HeaderCellAccessor param_12)
+          (char *tempRowText,char *tempRowTextEnd,IWString_FormatTable_Column *columns,
+          uint columnCount,void *userContext,uint *columnWidths,char *columnSeparator,
+          char *linePrefix,char *lineSuffix,_func___cdecl_void_char_ptr_uint_void_ptr *EmitLine,
+          IWString_Justify uniformJustify,IWString_FormatTable_HeaderCellAccessor cellAccessor)
 
 {
   IWString_FormatTable_Column *pIVar1;
@@ -1882,32 +1880,32 @@ IWString_FormatTable_EmitLine<IWString_FormatTable_HeaderCellAccessor>
   uint uVar7;
   ulonglong uVar8;
   longlong lVar9;
-  IWString_Justify IVar10;
-  uint uVar11;
+  IWString_Justify justify;
+  uint uVar10;
   
-  if (param_10 == (_func___cdecl_void_char_ptr_uint_void_ptr *)0x0) {
+  if (EmitLine == (_func___cdecl_void_char_ptr_uint_void_ptr *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\string_util.cpp",0x349,
                        ASSERT_TYPE_ASSERT,"(EmitLine)","%s");
   }
   uVar8 = 0;
-  pcVar6 = param_1;
-  if (param_4 != 0) {
+  pcVar6 = tempRowText;
+  if (columnCount != 0) {
     do {
       lVar9 = -1;
-      pIVar1 = param_3 + uVar8;
-      uVar11 = param_6[uVar8];
+      pIVar1 = columns + uVar8;
+      uVar10 = columnWidths[uVar8];
       do {
         lVar9 = lVar9 + 1;
       } while (pIVar1->headerName[lVar9] != '\0');
-      IVar10 = param_11;
-      if (param_11 == IWString_Justify_INVALID) {
-        IVar10 = pIVar1->justify;
+      justify = uniformJustify;
+      if (uniformJustify == IWString_Justify_INVALID) {
+        justify = pIVar1->justify;
       }
-      uVar2 = IWString_FormatTable_GetJustifyOffset(uVar11,(uint)lVar9,IVar10);
-      pcVar3 = param_7;
+      uVar2 = IWString_FormatTable_GetJustifyOffset(uVar10,(uint)lVar9,justify);
+      pcVar3 = columnSeparator;
       if ((int)uVar8 == 0) {
-        pcVar3 = param_8;
+        pcVar3 = linePrefix;
       }
       cVar4 = *pcVar3;
       if (cVar4 != '\0') {
@@ -1930,24 +1928,24 @@ IWString_FormatTable_EmitLine<IWString_FormatTable_HeaderCellAccessor>
       }
       uVar7 = (int)uVar8 + 1;
       uVar8 = (ulonglong)uVar7;
-      if ((uVar7 != param_4) || (*param_9 != '\0')) {
-        uVar11 = (uVar11 - uVar2) - (uint)lVar9;
-        memset(pcVar6,0x20,(ulonglong)uVar11);
-        pcVar6 = pcVar6 + uVar11;
+      if ((uVar7 != columnCount) || (*lineSuffix != '\0')) {
+        uVar10 = (uVar10 - uVar2) - (uint)lVar9;
+        memset(pcVar6,0x20,(ulonglong)uVar10);
+        pcVar6 = pcVar6 + uVar10;
       }
-      if ((uVar7 == param_4) && (cVar4 = *param_9, cVar4 != '\0')) {
-        lVar9 = (longlong)param_9 - (longlong)pcVar6;
+      if ((uVar7 == columnCount) && (cVar4 = *lineSuffix, cVar4 != '\0')) {
+        lVar9 = (longlong)lineSuffix - (longlong)pcVar6;
         do {
           *pcVar6 = cVar4;
           pcVar6 = pcVar6 + 1;
           cVar4 = pcVar6[lVar9];
         } while (cVar4 != '\0');
       }
-    } while (uVar7 != param_4);
+    } while (uVar7 != columnCount);
   }
   *pcVar6 = '\n';
   pcVar6 = pcVar6 + 1;
-  if (param_2 <= pcVar6) {
+  if (tempRowTextEnd <= pcVar6) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\string_util.cpp",0x35c,
                        ASSERT_TYPE_ASSERT,"(lineEnd < tempRowTextEnd)","%s");
@@ -1955,7 +1953,7 @@ IWString_FormatTable_EmitLine<IWString_FormatTable_HeaderCellAccessor>
   *pcVar6 = '\0';
                     /* WARNING: Could not recover jumptable at 0x0001418aa79d. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (*param_10)(param_1,(int)pcVar6 - (int)param_1,param_5);
+  (*EmitLine)(tempRowText,(int)pcVar6 - (int)tempRowText,userContext);
   return;
 }
 
@@ -1964,83 +1962,83 @@ IWString_FormatTable_EmitLine<IWString_FormatTable_HeaderCellAccessor>
 
 void __cdecl
 IWString_FormatTable_EmitLine<IWString_FormatTable_RowCellAccessor>
-          (char *param_1,char *param_2,IWString_FormatTable_Column *param_3,uint param_4,
-          void *param_5,uint *param_6,char *param_7,char *param_8,char *param_9,
-          _func___cdecl_void_char_ptr_uint_void_ptr *param_10,IWString_Justify param_11,
-          IWString_FormatTable_RowCellAccessor param_12)
+          (char *tempRowText,char *tempRowTextEnd,IWString_FormatTable_Column *columns,
+          uint columnCount,void *userContext,uint *columnWidths,char *columnSeparator,
+          char *linePrefix,char *lineSuffix,_func___cdecl_void_char_ptr_uint_void_ptr *EmitLine,
+          IWString_Justify uniformJustify,IWString_FormatTable_RowCellAccessor cellAccessor)
 
 {
   IWString_FormatTable_Column *pIVar1;
+  uint columnWidth;
   uint uVar2;
   uint uVar3;
   uint uVar4;
-  uint uVar5;
-  char cVar6;
-  char *pcVar7;
-  longlong lVar8;
-  uint uVar9;
-  ulonglong uVar10;
-  char *pcVar11;
-  IWString_Justify IVar12;
+  char cVar5;
+  char *pcVar6;
+  longlong lVar7;
+  uint uVar8;
+  ulonglong uVar9;
+  char *pcVar10;
+  IWString_Justify justify;
   
-  if (param_10 == (_func___cdecl_void_char_ptr_uint_void_ptr *)0x0) {
+  if (EmitLine == (_func___cdecl_void_char_ptr_uint_void_ptr *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\string_util.cpp",0x349,
                        ASSERT_TYPE_ASSERT,"(EmitLine)","%s");
   }
-  uVar10 = 0;
-  pcVar11 = param_1;
-  if (param_4 != 0) {
+  uVar9 = 0;
+  pcVar10 = tempRowText;
+  if (columnCount != 0) {
     do {
-      pIVar1 = param_3 + uVar10;
-      uVar9 = (uint)uVar10;
-      uVar2 = param_6[uVar10];
-      uVar3 = (*pIVar1->GetText)(pcVar11,uVar9,param_12.rowIndex,param_5);
-      IVar12 = param_11;
-      if (param_11 == IWString_Justify_INVALID) {
-        IVar12 = pIVar1->justify;
+      pIVar1 = columns + uVar9;
+      uVar8 = (uint)uVar9;
+      columnWidth = columnWidths[uVar9];
+      uVar2 = (*pIVar1->GetText)(pcVar10,uVar8,cellAccessor.rowIndex,userContext);
+      justify = uniformJustify;
+      if (uniformJustify == IWString_Justify_INVALID) {
+        justify = pIVar1->justify;
       }
-      uVar4 = IWString_FormatTable_GetJustifyOffset(uVar2,uVar3,IVar12);
-      pcVar7 = param_7;
-      if (uVar9 == 0) {
-        pcVar7 = param_8;
+      uVar3 = IWString_FormatTable_GetJustifyOffset(columnWidth,uVar2,justify);
+      pcVar6 = columnSeparator;
+      if (uVar8 == 0) {
+        pcVar6 = linePrefix;
       }
-      cVar6 = *pcVar7;
-      if (cVar6 != '\0') {
-        lVar8 = (longlong)pcVar7 - (longlong)pcVar11;
+      cVar5 = *pcVar6;
+      if (cVar5 != '\0') {
+        lVar7 = (longlong)pcVar6 - (longlong)pcVar10;
         do {
-          *pcVar11 = cVar6;
-          pcVar11 = pcVar11 + 1;
-          cVar6 = pcVar11[lVar8];
-        } while (cVar6 != '\0');
+          *pcVar10 = cVar5;
+          pcVar10 = pcVar10 + 1;
+          cVar5 = pcVar10[lVar7];
+        } while (cVar5 != '\0');
       }
-      memset(pcVar11,0x20,(ulonglong)uVar4);
-      uVar5 = (*pIVar1->GetText)(pcVar11 + uVar4,uVar9,param_12.rowIndex,param_5);
-      pcVar11 = pcVar11 + uVar4 + uVar5;
-      uVar9 = uVar9 + 1;
-      uVar10 = (ulonglong)uVar9;
-      if ((uVar9 != param_4) || (*param_9 != '\0')) {
-        uVar3 = (uVar2 - uVar4) - uVar3;
-        memset(pcVar11,0x20,(ulonglong)uVar3);
-        pcVar11 = pcVar11 + uVar3;
+      memset(pcVar10,0x20,(ulonglong)uVar3);
+      uVar4 = (*pIVar1->GetText)(pcVar10 + uVar3,uVar8,cellAccessor.rowIndex,userContext);
+      pcVar10 = pcVar10 + uVar3 + uVar4;
+      uVar8 = uVar8 + 1;
+      uVar9 = (ulonglong)uVar8;
+      if ((uVar8 != columnCount) || (*lineSuffix != '\0')) {
+        uVar2 = (columnWidth - uVar3) - uVar2;
+        memset(pcVar10,0x20,(ulonglong)uVar2);
+        pcVar10 = pcVar10 + uVar2;
       }
-      if ((uVar9 == param_4) && (cVar6 = *param_9, cVar6 != '\0')) {
-        lVar8 = (longlong)param_9 - (longlong)pcVar11;
+      if ((uVar8 == columnCount) && (cVar5 = *lineSuffix, cVar5 != '\0')) {
+        lVar7 = (longlong)lineSuffix - (longlong)pcVar10;
         do {
-          *pcVar11 = cVar6;
-          pcVar11 = pcVar11 + 1;
-          cVar6 = pcVar11[lVar8];
-        } while (cVar6 != '\0');
+          *pcVar10 = cVar5;
+          pcVar10 = pcVar10 + 1;
+          cVar5 = pcVar10[lVar7];
+        } while (cVar5 != '\0');
       }
-    } while (uVar9 != param_4);
+    } while (uVar8 != columnCount);
   }
-  *pcVar11 = '\n';
-  pcVar11 = pcVar11 + 1;
-  if (pcVar11 < param_2) {
-    *pcVar11 = '\0';
+  *pcVar10 = '\n';
+  pcVar10 = pcVar10 + 1;
+  if (pcVar10 < tempRowTextEnd) {
+    *pcVar10 = '\0';
                     /* WARNING: Could not recover jumptable at 0x0001418aaa73. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    (*param_10)(param_1,(int)pcVar11 - (int)param_1,param_5);
+    (*EmitLine)(tempRowText,(int)pcVar10 - (int)tempRowText,userContext);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -2053,65 +2051,67 @@ IWString_FormatTable_EmitLine<IWString_FormatTable_RowCellAccessor>
 
 void __cdecl
 IWString_FormatTable
-          (char *param_1,ulong64 param_2,IWString_FormatTable_Column *param_3,uint param_4,
-          uint param_5,void *param_6,IWString_FormatTable_Config *param_7,uint *param_8,
-          uint *param_9)
+          (char *tempRowText,ulong64 tempRowTextSize,IWString_FormatTable_Column *columns,
+          uint columnCount,uint rowCount,void *userContext,
+          IWString_FormatTable_Config *formatTableConfig,uint *columnWidths,uint *optionalRowOrder)
 
 {
-  char *pcVar1;
-  _func___cdecl_void_char_ptr_uint_void_ptr *p_Var2;
-  char *pcVar3;
-  char *pcVar4;
-  char *pcVar5;
-  uint uVar6;
-  ulonglong uVar7;
-  IWString_FormatTable_RowCellAccessor IVar8;
+  char *tempRowTextEnd;
+  _func___cdecl_void_char_ptr_uint_void_ptr *EmitLine;
+  char *columnSeparator;
+  char *linePrefix;
+  char *lineSuffix;
+  uint uVar1;
+  ulonglong uVar2;
+  IWString_FormatTable_RowCellAccessor cellAccessor;
   
-  p_Var2 = param_7->EmitLine;
-  pcVar3 = param_7->columnSeparator;
-  pcVar4 = param_7->linePrefix;
-  pcVar5 = param_7->lineSuffix;
-  if (p_Var2 == (_func___cdecl_void_char_ptr_uint_void_ptr *)0x0) {
+  EmitLine = formatTableConfig->EmitLine;
+  columnSeparator = formatTableConfig->columnSeparator;
+  linePrefix = formatTableConfig->linePrefix;
+  lineSuffix = formatTableConfig->lineSuffix;
+  if (EmitLine == (_func___cdecl_void_char_ptr_uint_void_ptr *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\string_util.cpp",0x396,
                        ASSERT_TYPE_ASSERT,"(EmitLine)","%s");
   }
-  pcVar1 = param_1 + param_2;
-  if (param_7->printHeader != false) {
+  tempRowTextEnd = tempRowText + tempRowTextSize;
+  if (formatTableConfig->printHeader != false) {
     IWString_FormatTable_EmitLine<IWString_FormatTable_HeaderCellAccessor>
-              (param_1,pcVar1,param_3,param_4,param_6,param_8,pcVar3,pcVar4,pcVar5,p_Var2,
-               param_7->headerJustify,param_5._0_1_);
+              (tempRowText,tempRowTextEnd,columns,columnCount,userContext,columnWidths,
+               columnSeparator,linePrefix,lineSuffix,EmitLine,formatTableConfig->headerJustify,
+               rowCount._0_1_);
   }
-  if (param_7->topBorderChar != '\0') {
+  if (formatTableConfig->topBorderChar != '\0') {
     IWString_FormatTable_EmitLine<IWString_FormatTable_BorderCellAccessor>
-              (param_1,pcVar1,param_3,param_4,param_6,param_8,pcVar3,pcVar4,pcVar5,p_Var2,
-               IWString_Justify_Left,(IWString_FormatTable_BorderCellAccessor)param_7->topBorderChar
-              );
+              (tempRowText,tempRowTextEnd,columns,columnCount,userContext,columnWidths,
+               columnSeparator,linePrefix,lineSuffix,EmitLine,IWString_Justify_Left,
+               (IWString_FormatTable_BorderCellAccessor)formatTableConfig->topBorderChar);
   }
-  uVar7 = 0;
-  if (param_5 != 0) {
+  uVar2 = 0;
+  if (rowCount != 0) {
     do {
-      IVar8.rowIndex = (uint)uVar7;
-      if (param_9 != (uint *)0x0) {
-        IVar8.rowIndex = param_9[uVar7];
+      cellAccessor.rowIndex = (uint)uVar2;
+      if (optionalRowOrder != (uint *)0x0) {
+        cellAccessor.rowIndex = optionalRowOrder[uVar2];
       }
-      if (param_5 <= IVar8.rowIndex) {
+      if (rowCount <= cellAccessor.rowIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\string_util.cpp",0x3a6,
                            ASSERT_TYPE_ASSERT,"(reorderedRowIndex < rowCount)","%s");
       }
       IWString_FormatTable_EmitLine<IWString_FormatTable_RowCellAccessor>
-                (param_1,pcVar1,param_3,param_4,param_6,param_8,pcVar3,pcVar4,pcVar5,p_Var2,
-                 IWString_Justify_INVALID,IVar8);
-      uVar6 = (uint)uVar7 + 1;
-      uVar7 = (ulonglong)uVar6;
-    } while (uVar6 != param_5);
+                (tempRowText,tempRowTextEnd,columns,columnCount,userContext,columnWidths,
+                 columnSeparator,linePrefix,lineSuffix,EmitLine,IWString_Justify_INVALID,
+                 cellAccessor);
+      uVar1 = (uint)uVar2 + 1;
+      uVar2 = (ulonglong)uVar1;
+    } while (uVar1 != rowCount);
   }
-  if (param_7->bottomBorderChar != '\0') {
+  if (formatTableConfig->bottomBorderChar != '\0') {
     IWString_FormatTable_EmitLine<IWString_FormatTable_BorderCellAccessor>
-              (param_1,pcVar1,param_3,param_4,param_6,param_8,pcVar3,pcVar4,pcVar5,p_Var2,
-               IWString_Justify_Left,
-               (IWString_FormatTable_BorderCellAccessor)param_7->bottomBorderChar);
+              (tempRowText,tempRowTextEnd,columns,columnCount,userContext,columnWidths,
+               columnSeparator,linePrefix,lineSuffix,EmitLine,IWString_Justify_Left,
+               (IWString_FormatTable_BorderCellAccessor)formatTableConfig->bottomBorderChar);
   }
   return;
 }
@@ -2119,11 +2119,10 @@ IWString_FormatTable
 
 // 1418AC8E0  IWString_IsUNCPath  (universal/string_util.h:1020)
 
-bool __cdecl IWString_IsUNCPath(char *param_1,ulong64 param_2)
+bool __cdecl IWString_IsUNCPath(char *path,ulong64 pathLen)
 
 {
-  if (((1 < param_2) && (*param_1 == '\\' || *param_1 == '/')) &&
-     (param_1[1] == '\\' || param_1[1] == '/')) {
+  if (((1 < pathLen) && (*path == '\\' || *path == '/')) && (path[1] == '\\' || path[1] == '/')) {
     return true;
   }
   return false;

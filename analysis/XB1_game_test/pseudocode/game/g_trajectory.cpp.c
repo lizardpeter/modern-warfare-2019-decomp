@@ -17,18 +17,18 @@
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-GTrajectory * __thiscall GTrajectory::GTrajectory(GTrajectory *this,gentity_s *param_1)
+GTrajectory * __thiscall GTrajectory::GTrajectory(GTrajectory *this,gentity_s *ent)
 
 {
   BgTrajectory::BgTrajectory((BgTrajectory *)this);
-  this->m_ent = param_1;
+  this->m_ent = ent;
   this->_padding_ = (longlong)&_vftable_;
-  if (param_1 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_trajectory.cpp",0x1a,
                        ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  this->_padding_ = (longlong)&(param_1->s).lerp;
+  this->_padding_ = (longlong)&(ent->s).lerp;
   return this;
 }
 
@@ -187,7 +187,7 @@ int __thiscall GTrajectory::GetPhysicsWorld(GTrajectory *this)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __thiscall GTrajectory::GetTargetPos(GTrajectory *this,vec3_t *param_1)
+bool __thiscall GTrajectory::GetTargetPos(GTrajectory *this,vec3_t *outPos)
 
 {
   uint uVar1;
@@ -211,13 +211,13 @@ bool __thiscall GTrajectory::GetTargetPos(GTrajectory *this,vec3_t *param_1)
                         );
     }
     iVar2 = (this->m_ent->s).lerp.u.anonymous.data[5];
-    param_1->v[0] = g_entities[iVar2].r.currentOrigin.v[0];
-    param_1->v[1] = pgVar3[iVar2].r.currentOrigin.v[1];
-    param_1->v[2] = pgVar3[iVar2].r.currentOrigin.v[2];
+    outPos->v[0] = g_entities[iVar2].r.currentOrigin.v[0];
+    outPos->v[1] = pgVar3[iVar2].r.currentOrigin.v[1];
+    outPos->v[2] = pgVar3[iVar2].r.currentOrigin.v[2];
     return true;
   }
-  *(undefined8 *)param_1 = 0;
-  param_1->v[2] = 0.0;
+  *(undefined8 *)outPos = 0;
+  outPos->v[2] = 0.0;
   return false;
 }
 

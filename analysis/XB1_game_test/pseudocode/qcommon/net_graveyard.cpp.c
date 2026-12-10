@@ -86,7 +86,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-bool __thiscall NetGraveyard::Add(NetGraveyard *this,NetEndpoint *param_1)
+bool __thiscall NetGraveyard::Add(NetGraveyard *this,NetEndpoint *endpoint)
 
 {
   int iVar1;
@@ -94,7 +94,7 @@ bool __thiscall NetGraveyard::Add(NetGraveyard *this,NetEndpoint *param_1)
   int iVar3;
   NetGraveyard *pNVar4;
   
-  if (param_1 == (NetEndpoint *)0x0) {
+  if (endpoint == (NetEndpoint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_graveyard.cpp",0x24,
                        ASSERT_TYPE_ASSERT,"(endpoint != 0)","%s");
@@ -115,7 +115,7 @@ bool __thiscall NetGraveyard::Add(NetGraveyard *this,NetEndpoint *param_1)
   pNVar4 = this;
   if (0 < iVar1) {
     do {
-      if (pNVar4->m_buffer[0] == param_1) {
+      if (pNVar4->m_buffer[0] == endpoint) {
         if (-1 < iVar3) {
           return true;
         }
@@ -125,13 +125,13 @@ bool __thiscall NetGraveyard::Add(NetGraveyard *this,NetEndpoint *param_1)
       pNVar4 = (NetGraveyard *)pNVar4->m_buffer;
     } while (iVar3 < iVar1);
   }
-  NetEndpoint::GetString(param_1);
+  NetEndpoint::GetString(endpoint);
   if (iVar1 != 0x18) {
     Com_Printf(0x19,"[NET] Adding endpoint %s to graveyard\n");
-    NetEndpoint::AddReference(param_1);
-    NetEndpoint::Connect(param_1);
-    NetEndpoint::Graveyard(param_1,true);
-    this->m_buffer[this->m_size] = param_1;
+    NetEndpoint::AddReference(endpoint);
+    NetEndpoint::Connect(endpoint);
+    NetEndpoint::Graveyard(endpoint,true);
+    this->m_buffer[this->m_size] = endpoint;
     this->m_size = this->m_size + 1;
     return true;
   }
@@ -144,7 +144,7 @@ bool __thiscall NetGraveyard::Add(NetGraveyard *this,NetEndpoint *param_1)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __thiscall NetGraveyard::Remove(NetGraveyard *this,NetEndpoint *param_1,bool param_2)
+void __thiscall NetGraveyard::Remove(NetGraveyard *this,NetEndpoint *endpoint,bool keepOpen)
 
 {
   NetEndpoint **_Dst;
@@ -155,7 +155,7 @@ void __thiscall NetGraveyard::Remove(NetGraveyard *this,NetEndpoint *param_1,boo
   uVar3 = 0;
   pNVar1 = this;
   if (0 < this->m_size) {
-    while (pNVar1->m_buffer[0] != param_1) {
+    while (pNVar1->m_buffer[0] != endpoint) {
       uVar3 = uVar3 + 1;
       pNVar1 = (NetGraveyard *)pNVar1->m_buffer;
       if (this->m_size <= (int)uVar3) {
@@ -185,7 +185,7 @@ void __thiscall NetGraveyard::Remove(NetGraveyard *this,NetEndpoint *param_1,boo
     Com_Printf(0x19,"[NET] Removing endpoint %s from graveyard\n");
     NetEndpoint::Graveyard(*_Dst,false);
     NetEndpoint::Disconnect(*_Dst);
-    NetEndpoint::RemoveReference(*_Dst,param_2);
+    NetEndpoint::RemoveReference(*_Dst,keepOpen);
     *_Dst = (NetEndpoint *)0x0;
     this->m_size = this->m_size + -1;
     if (0 < (int)(0x17 - uVar3)) {
@@ -212,8 +212,8 @@ void __thiscall NetGraveyard::Frame(NetGraveyard *this)
   int iVar2;
   int iVar3;
   NetAddress *this_01;
-  int iVar4;
-  NetEndpoint **ppNVar5;
+  int graveyardIndex;
+  NetEndpoint **ppNVar4;
   undefined1 auStackY_68 [32];
   netadr_t local_38;
   ulonglong local_20;
@@ -221,24 +221,24 @@ void __thiscall NetGraveyard::Frame(NetGraveyard *this)
   local_20 = __security_cookie ^ (ulonglong)auStackY_68;
   bVar1 = Sys_IsMainThread();
   if (bVar1) {
-    iVar4 = 0;
+    graveyardIndex = 0;
     if (0 < this->m_size) {
-      ppNVar5 = this->m_buffer;
+      ppNVar4 = this->m_buffer;
       do {
-        this_00 = *ppNVar5;
+        this_00 = *ppNVar4;
         this_01 = NetEndpoint::GetAddress(this_00);
         NetAddress::GetNetadr(this_01,&local_38);
         bVar1 = RMsg_IsActiveAddr(&local_38,true);
         iVar2 = NetEndpoint::GetLastRecv(this_00);
         iVar3 = Sys_Milliseconds();
         if ((bVar1) || (iVar3 - iVar2 <= (net_graveyard_expiry->current).integer)) {
-          iVar4 = iVar4 + 1;
-          ppNVar5 = ppNVar5 + 1;
+          graveyardIndex = graveyardIndex + 1;
+          ppNVar4 = ppNVar4 + 1;
         }
         else {
-          Remove(this,iVar4,false);
+          Remove(this,graveyardIndex,false);
         }
-      } while (iVar4 < this->m_size);
+      } while (graveyardIndex < this->m_size);
     }
     return;
   }
@@ -252,21 +252,21 @@ void __thiscall NetGraveyard::Frame(NetGraveyard *this)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __thiscall NetGraveyard::Remove(NetGraveyard *this,int param_1,bool param_2)
+void __thiscall NetGraveyard::Remove(NetGraveyard *this,int graveyardIndex,bool keepOpen)
 
 {
   NetEndpoint **_Dst;
   bool bVar1;
   
-  if (0x17 < (uint)param_1) {
+  if (0x17 < (uint)graveyardIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_graveyard.cpp",99,
                        ASSERT_TYPE_ASSERT,"(unsigned)( graveyardIndex ) < (unsigned)( 24 )",
                        "graveyardIndex doesn\'t index NET_GRAVEYARD_BUFFER_SIZE\n\t%i not in [0, %i)"
                       );
   }
-  _Dst = this->m_buffer + param_1;
-  if (this->m_buffer[param_1] == (NetEndpoint *)0x0) {
+  _Dst = this->m_buffer + graveyardIndex;
+  if (this->m_buffer[graveyardIndex] == (NetEndpoint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_graveyard.cpp",100,
                        ASSERT_TYPE_ASSERT,"(m_buffer[graveyardIndex] != 0)","%s");
@@ -281,11 +281,11 @@ void __thiscall NetGraveyard::Remove(NetGraveyard *this,int param_1,bool param_2
   Com_Printf(0x19,"[NET] Removing endpoint %s from graveyard\n");
   NetEndpoint::Graveyard(*_Dst,false);
   NetEndpoint::Disconnect(*_Dst);
-  NetEndpoint::RemoveReference(*_Dst,param_2);
+  NetEndpoint::RemoveReference(*_Dst,keepOpen);
   *_Dst = (NetEndpoint *)0x0;
   this->m_size = this->m_size + -1;
-  if (0 < 0x17 - param_1) {
-    memmove(_Dst,this->m_buffer + (param_1 + 1),(longlong)(0x17 - param_1) << 3);
+  if (0 < 0x17 - graveyardIndex) {
+    memmove(_Dst,this->m_buffer + (graveyardIndex + 1),(longlong)(0x17 - graveyardIndex) << 3);
   }
   return;
 }
@@ -295,7 +295,7 @@ void __thiscall NetGraveyard::Remove(NetGraveyard *this,int param_1,bool param_2
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-int __thiscall NetGraveyard::Find(NetGraveyard *this,NetEndpoint *param_1)
+int __thiscall NetGraveyard::Find(NetGraveyard *this,NetEndpoint *endpoint)
 
 {
   int *piVar1;
@@ -308,7 +308,7 @@ int __thiscall NetGraveyard::Find(NetGraveyard *this,NetEndpoint *param_1)
   if (0 < (longlong)*piVar1) {
     do {
       this = (NetGraveyard *)this->m_buffer;
-      if (*(NetEndpoint **)this == param_1) {
+      if (*(NetEndpoint **)this == endpoint) {
         return (int)uVar3;
       }
       uVar2 = uVar2 + 1;
@@ -327,7 +327,7 @@ int __thiscall NetGraveyard::Find(NetGraveyard *this,NetEndpoint *param_1)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-bool __thiscall NetGraveyard::CanRemove(NetGraveyard *this,NetEndpoint *param_1)
+bool __thiscall NetGraveyard::CanRemove(NetGraveyard *this,NetEndpoint *endpoint)
 
 {
   bool bVar1;
@@ -339,10 +339,10 @@ bool __thiscall NetGraveyard::CanRemove(NetGraveyard *this,NetEndpoint *param_1)
   ulonglong local_10;
   
   local_10 = __security_cookie ^ (ulonglong)auStack_48;
-  this_00 = NetEndpoint::GetAddress(param_1);
+  this_00 = NetEndpoint::GetAddress(endpoint);
   NetAddress::GetNetadr(this_00,&local_28);
   bVar1 = RMsg_IsActiveAddr(&local_28,true);
-  iVar2 = NetEndpoint::GetLastRecv(param_1);
+  iVar2 = NetEndpoint::GetLastRecv(endpoint);
   iVar3 = Sys_Milliseconds();
   if ((bVar1) || (iVar3 - iVar2 <= (net_graveyard_expiry->current).integer)) {
     bVar1 = false;

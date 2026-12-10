@@ -891,9 +891,9 @@ web::http::`anonymous_namespace'::convert_utf16le_to_string_t
   undefined8 uVar4;
   undefined8 uVar5;
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *_Dst;
-  void *pvVar6;
-  ulonglong uVar7;
-  longlong lVar8;
+  void *ptr;
+  ulonglong size;
+  longlong lVar6;
   undefined1 auStack_48 [32];
   undefined8 local_28;
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *local_20;
@@ -907,9 +907,9 @@ web::http::`anonymous_namespace'::convert_utf16le_to_string_t
     if (7 < *(ulonglong *)&param_1->field_0x18) {
       _Dst = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)param_1;
     }
-    lVar8 = lVar1 - (ulonglong)(lVar1 != 0);
-    *(longlong *)&param_1->field_0x10 = lVar8;
-    memmove(_Dst,(void *)((longlong)&_Dst->field_0x0 + (ulonglong)(lVar1 != 0) * 2),lVar8 * 2 + 2);
+    lVar6 = lVar1 - (ulonglong)(lVar1 != 0);
+    *(longlong *)&param_1->field_0x10 = lVar6;
+    memmove(_Dst,(void *)((longlong)&_Dst->field_0x0 + (ulonglong)(lVar1 != 0) * 2),lVar6 * 2 + 2);
   }
   *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
   *(undefined8 *)&__return_storage_ptr__->field_0x18 = 0;
@@ -925,18 +925,18 @@ web::http::`anonymous_namespace'::convert_utf16le_to_string_t
   *(undefined2 *)param_1 = 0;
   if (7 < *(ulonglong *)&param_1->field_0x18) {
     lVar1 = *(ulonglong *)&param_1->field_0x18 * 2;
-    uVar7 = lVar1 + 2;
+    size = lVar1 + 2;
     pvVar2 = *(void **)param_1;
-    pvVar6 = pvVar2;
-    if (0xfff < uVar7) {
-      uVar7 = lVar1 + 0x29;
-      pvVar6 = *(void **)((longlong)pvVar2 + -8);
-      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar6))) {
+    ptr = pvVar2;
+    if (0xfff < size) {
+      size = lVar1 + 0x29;
+      ptr = *(void **)((longlong)pvVar2 + -8);
+      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar6,uVar7);
+    ::operator_delete(ptr,size);
   }
   *(undefined8 *)&param_1->field_0x10 = 0;
   *(undefined8 *)&param_1->field_0x18 = 7;
@@ -1114,7 +1114,7 @@ void __cdecl `dynamic_initializer_for_'web::http::header_names::transfer_encodin
 
 ulong64 __thiscall
 Concurrency::streams::details::basic_producer_consumer_buffer<unsigned_char>::buffer_size
-          (basic_producer_consumer_buffer<unsigned_char> *this,int param_1)
+          (basic_producer_consumer_buffer<unsigned_char> *this,int __formal)
 
 {
   return 0;
@@ -1184,11 +1184,11 @@ web::http::`anonymous_namespace'::big_endian_to_little_endian
   undefined8 uVar6;
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar7;
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar8;
-  void *pvVar9;
-  ulonglong uVar10;
-  longlong lVar11;
-  ulonglong uVar12;
-  bool bVar13;
+  void *ptr;
+  ulonglong uVar9;
+  longlong lVar10;
+  ulonglong uVar11;
+  bool bVar12;
   undefined1 auStack_48 [32];
   undefined8 local_28;
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *local_20;
@@ -1203,14 +1203,14 @@ web::http::`anonymous_namespace'::big_endian_to_little_endian
       pbVar7 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)param_1
       ;
     }
-    lVar11 = lVar2 - (ulonglong)(lVar2 != 0);
-    *(longlong *)&param_1->field_0x10 = lVar11;
+    lVar10 = lVar2 - (ulonglong)(lVar2 != 0);
+    *(longlong *)&param_1->field_0x10 = lVar10;
     memmove(pbVar7,(void *)((longlong)&pbVar7->field_0x0 + (ulonglong)(lVar2 != 0) * 2),
-            lVar11 * 2 + 2);
+            lVar10 * 2 + 2);
   }
-  uVar10 = *(ulonglong *)&param_1->field_0x10;
-  uVar12 = 0;
-  if (uVar10 == 0) {
+  uVar9 = *(ulonglong *)&param_1->field_0x10;
+  uVar11 = 0;
+  if (uVar9 == 0) {
     *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
     *(undefined8 *)&__return_storage_ptr__->field_0x18 = 0;
     uVar4 = *(undefined8 *)&param_1->field_0x8;
@@ -1227,21 +1227,21 @@ web::http::`anonymous_namespace'::big_endian_to_little_endian
     ~basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>(param_1);
   }
   else {
-    if (uVar10 != 0) {
+    if (uVar9 != 0) {
       do {
-        bVar13 = 7 < *(ulonglong *)&param_1->field_0x18;
+        bVar12 = 7 < *(ulonglong *)&param_1->field_0x18;
         pbVar7 = param_1;
-        if (bVar13) {
+        if (bVar12) {
           pbVar7 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)
                     param_1;
         }
-        uVar1 = *(ushort *)(&pbVar7->field_0x0 + uVar12 * 2);
+        uVar1 = *(ushort *)(&pbVar7->field_0x0 + uVar11 * 2);
         pbVar7 = param_1;
-        if (bVar13) {
+        if (bVar12) {
           pbVar7 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)
                     param_1;
         }
-        *(ushort *)(&pbVar7->field_0x0 + uVar12 * 2) = uVar1 << 8;
+        *(ushort *)(&pbVar7->field_0x0 + uVar11 * 2) = uVar1 << 8;
         pbVar8 = param_1;
         pbVar7 = param_1;
         if (7 < *(ulonglong *)&param_1->field_0x18) {
@@ -1250,10 +1250,10 @@ web::http::`anonymous_namespace'::big_endian_to_little_endian
           pbVar8 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)
                     param_1;
         }
-        *(ushort *)(&pbVar8->field_0x0 + uVar12 * 2) =
-             *(ushort *)(&pbVar7->field_0x0 + uVar12 * 2) | uVar1 >> 8;
-        uVar12 = uVar12 + 1;
-      } while (uVar12 < uVar10);
+        *(ushort *)(&pbVar8->field_0x0 + uVar11 * 2) =
+             *(ushort *)(&pbVar7->field_0x0 + uVar11 * 2) | uVar1 >> 8;
+        uVar11 = uVar11 + 1;
+      } while (uVar11 < uVar9);
     }
     *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
     *(undefined8 *)&__return_storage_ptr__->field_0x18 = 0;
@@ -1269,18 +1269,18 @@ web::http::`anonymous_namespace'::big_endian_to_little_endian
     *(undefined2 *)param_1 = 0;
     if (7 < *(ulonglong *)&param_1->field_0x18) {
       lVar2 = *(ulonglong *)&param_1->field_0x18 * 2;
-      uVar10 = lVar2 + 2;
+      uVar9 = lVar2 + 2;
       pvVar3 = *(void **)param_1;
-      pvVar9 = pvVar3;
-      if (0xfff < uVar10) {
-        uVar10 = lVar2 + 0x29;
-        pvVar9 = *(void **)((longlong)pvVar3 + -8);
-        if (0x1f < (ulonglong)((longlong)pvVar3 + (-8 - (longlong)pvVar9))) {
+      ptr = pvVar3;
+      if (0xfff < uVar9) {
+        uVar9 = lVar2 + 0x29;
+        ptr = *(void **)((longlong)pvVar3 + -8);
+        if (0x1f < (ulonglong)((longlong)pvVar3 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar9,uVar10);
+      ::operator_delete(ptr,uVar9);
     }
     *(undefined8 *)&param_1->field_0x10 = 0;
     *(undefined8 *)&param_1->field_0x18 = 7;
@@ -1364,7 +1364,7 @@ void __cdecl `dynamic_initializer_for_'web::http::details::mime_types::applicati
 
 void __thiscall
 Concurrency::streams::details::basic_producer_consumer_buffer<unsigned_char>::set_buffer_size
-          (basic_producer_consumer_buffer<unsigned_char> *this,ulong64 param_1,int param_2)
+          (basic_producer_consumer_buffer<unsigned_char> *this,ulong64 __formal,int __formal_2)
 
 {
   return;
@@ -1743,8 +1743,8 @@ web::http::`anonymous_namespace'::convert_utf16be_to_utf16le
 {
   void *pvVar1;
   longlong lVar2;
-  void *pvVar3;
-  ulonglong uVar4;
+  void *ptr;
+  ulonglong size;
   undefined1 auStack_78 [32];
   undefined8 local_58;
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> local_48;
@@ -1764,18 +1764,18 @@ web::http::`anonymous_namespace'::convert_utf16be_to_utf16le
   big_endian_to_little_endian(__return_storage_ptr__,&local_48,param_2);
   if (7 < *(ulonglong *)&param_1->field_0x18) {
     lVar2 = *(ulonglong *)&param_1->field_0x18 * 2;
-    uVar4 = lVar2 + 2;
+    size = lVar2 + 2;
     pvVar1 = *(void **)param_1;
-    pvVar3 = pvVar1;
-    if (0xfff < uVar4) {
-      uVar4 = lVar2 + 0x29;
-      pvVar3 = *(void **)((longlong)pvVar1 + -8);
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar3))) {
+    ptr = pvVar1;
+    if (0xfff < size) {
+      size = lVar2 + 0x29;
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar3,uVar4);
+    ::operator_delete(ptr,size);
   }
   *(undefined8 *)&param_1->field_0x10 = 0;
   *(undefined8 *)&param_1->field_0x18 = 7;
@@ -1867,8 +1867,8 @@ web::http::`anonymous_namespace'::convert_utf16be_to_string_t
 {
   void *pvVar1;
   longlong lVar2;
-  void *pvVar3;
-  ulonglong uVar4;
+  void *ptr;
+  ulonglong size;
   undefined1 auStack_78 [32];
   undefined8 local_58;
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> local_48;
@@ -1888,18 +1888,18 @@ web::http::`anonymous_namespace'::convert_utf16be_to_string_t
   convert_utf16be_to_utf16le(__return_storage_ptr__,&local_48,param_2);
   if (7 < *(ulonglong *)&param_1->field_0x18) {
     lVar2 = *(ulonglong *)&param_1->field_0x18 * 2;
-    uVar4 = lVar2 + 2;
+    size = lVar2 + 2;
     pvVar1 = *(void **)param_1;
-    pvVar3 = pvVar1;
-    if (0xfff < uVar4) {
-      uVar4 = lVar2 + 0x29;
-      pvVar3 = *(void **)((longlong)pvVar1 + -8);
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar3))) {
+    ptr = pvVar1;
+    if (0xfff < size) {
+      size = lVar2 + 0x29;
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar3,uVar4);
+    ::operator_delete(ptr,size);
   }
   *(undefined8 *)&param_1->field_0x10 = 0;
   *(undefined8 *)&param_1->field_0x18 = 7;
@@ -2006,10 +2006,10 @@ web::http::`anonymous_namespace'::convert_utf16_to_utf8
   void *pvVar1;
   longlong lVar2;
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar3;
-  void *pvVar4;
-  int iVar5;
-  ulonglong uVar6;
-  bool bVar7;
+  void *ptr;
+  int iVar4;
+  ulonglong uVar5;
+  bool bVar6;
   undefined1 auStack_68 [32];
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> local_48;
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **local_28;
@@ -2019,7 +2019,7 @@ web::http::`anonymous_namespace'::convert_utf16_to_utf8
   
   local_20 = 0xfffffffffffffffe;
   local_10 = __security_cookie ^ (ulonglong)auStack_68;
-  iVar5 = 1;
+  iVar4 = 1;
   if (*(longlong *)&param_1->field_0x10 != 0) {
     pbVar3 = param_1;
     if (7 < *(ulonglong *)&param_1->field_0x18) {
@@ -2027,12 +2027,12 @@ web::http::`anonymous_namespace'::convert_utf16_to_utf8
       ;
     }
     if ((*(char *)pbVar3 == -1) && (pbVar3->field_0x1 == -2)) {
-      iVar5 = 0;
+      iVar4 = 0;
       goto LAB_143a53282;
     }
     if ((*(char *)pbVar3 == -2) && (pbVar3->field_0x1 == -1)) goto LAB_143a53282;
   }
-  iVar5 = 2;
+  iVar4 = 2;
 LAB_143a53282:
   local_48._0_8_ = *(undefined8 *)param_1;
   local_48._8_8_ = *(undefined8 *)&param_1->field_0x8;
@@ -2042,27 +2042,27 @@ LAB_143a53282:
   *(undefined8 *)&param_1->field_0x18 = 7;
   *(undefined2 *)param_1 = 0;
   local_18 = param_1;
-  if (iVar5 == 0) {
+  if (iVar4 == 0) {
     local_28 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)
                &local_48;
     if (local_48._16_8_ != 0) {
-      bVar7 = local_48._16_8_ != 0;
+      bVar6 = local_48._16_8_ != 0;
       pbVar3 = &local_48;
       if (7 < (ulonglong)local_48._24_8_) {
         pbVar3 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
                  local_48._0_8_;
       }
-      local_48._16_8_ = local_48._16_8_ - (ulonglong)bVar7;
-      memmove(pbVar3,(void *)((longlong)&pbVar3->field_0x0 + (ulonglong)bVar7 * 2),
+      local_48._16_8_ = local_48._16_8_ - (ulonglong)bVar6;
+      memmove(pbVar3,(void *)((longlong)&pbVar3->field_0x0 + (ulonglong)bVar6 * 2),
               local_48._16_8_ * 2 + 2);
     }
     utility::conversions::utf16_to_utf8(__return_storage_ptr__,&local_48);
     if (7 < (ulonglong)local_48._24_8_) {
-      uVar6 = local_48._24_8_ * 2 + 2;
+      uVar5 = local_48._24_8_ * 2 + 2;
       pbVar3 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
                local_48._0_8_;
-      if (0xfff < uVar6) {
-        uVar6 = local_48._24_8_ * 2 + 0x29;
+      if (0xfff < uVar5) {
+        uVar5 = local_48._24_8_ * 2 + 0x29;
         pbVar3 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)
                   &((basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
                    (local_48._0_8_ + -0x20))->field_0x18;
@@ -2071,32 +2071,32 @@ LAB_143a53282:
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pbVar3,uVar6);
+      ::operator_delete(pbVar3,uVar5);
     }
     local_48._16_8_ = 0;
     local_48._24_8_ = 7;
     local_48._0_8_ = local_48._0_8_ & 0xffffffffffff0000;
     if (7 < *(ulonglong *)&param_1->field_0x18) {
       lVar2 = *(ulonglong *)&param_1->field_0x18 * 2;
-      uVar6 = lVar2 + 2;
+      uVar5 = lVar2 + 2;
       pvVar1 = *(void **)param_1;
-      pvVar4 = pvVar1;
-      if (0xfff < uVar6) {
-        uVar6 = lVar2 + 0x29;
-        pvVar4 = *(void **)((longlong)pvVar1 + -8);
-        if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar4))) {
+      ptr = pvVar1;
+      if (0xfff < uVar5) {
+        uVar5 = lVar2 + 0x29;
+        ptr = *(void **)((longlong)pvVar1 + -8);
+        if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar4,uVar6);
+      ::operator_delete(ptr,uVar5);
     }
     *(undefined8 *)&param_1->field_0x10 = 0;
     *(undefined8 *)&param_1->field_0x18 = 7;
     *(undefined2 *)param_1 = 0;
   }
   else {
-    convert_utf16be_to_utf8(__return_storage_ptr__,&local_48,iVar5 == 1);
+    convert_utf16be_to_utf8(__return_storage_ptr__,&local_48,iVar4 == 1);
     std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
     ~basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>(param_1);
   }
@@ -2286,7 +2286,7 @@ Concurrency::streams::basic_ostream<unsigned_char>::close
 
 uchar * __thiscall
 Concurrency::streams::details::basic_producer_consumer_buffer<unsigned_char>::_alloc
-          (basic_producer_consumer_buffer<unsigned_char> *this,ulong64 param_1)
+          (basic_producer_consumer_buffer<unsigned_char> *this,ulong64 count)
 
 {
   longlong *plVar1;
@@ -2316,8 +2316,8 @@ Concurrency::streams::details::basic_producer_consumer_buffer<unsigned_char>::_a
                 ::vftable;
     local_18[2] = 0;
     local_18[3] = 0;
-    local_18[4] = param_1;
-    pvVar7 = ::operator_new__(param_1);
+    local_18[4] = count;
+    pvVar7 = ::operator_new__(count);
     local_18[5] = (longlong)pvVar7;
   }
   local_20 = local_18 + 2;
@@ -2594,7 +2594,7 @@ LAB_143a53105:
 http_exception * __thiscall
 web::http::http_exception::http_exception
           (http_exception *this,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_1)
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *whatArg)
 
 {
   int iVar1;
@@ -2617,7 +2617,7 @@ web::http::http_exception::http_exception
         ::__l2::_Storage;
   utility::conversions::to_utf8string
             ((basic_string<char,std::char_traits<char>,std::allocator<char>_> *)
-             &(this->m_msg).field_0x8,param_1);
+             &(this->m_msg).field_0x8,whatArg);
   return this;
 }
 
@@ -2626,7 +2626,7 @@ web::http::http_exception::http_exception
 
 void __thiscall
 Concurrency::streams::details::basic_producer_consumer_buffer<unsigned_char>::_commit
-          (basic_producer_consumer_buffer<unsigned_char> *this,ulong64 param_1)
+          (basic_producer_consumer_buffer<unsigned_char> *this,ulong64 count)
 
 {
   longlong *plVar1;
@@ -2645,7 +2645,7 @@ Concurrency::streams::details::basic_producer_consumer_buffer<unsigned_char>::_c
     std::_Throw_C_error(iVar7);
   }
   plVar1 = (longlong *)(*(longlong *)&this->m_allocBlock + 8);
-  *plVar1 = *plVar1 + param_1;
+  *plVar1 = *plVar1 + count;
   uVar9 = *(ulonglong *)&(this->m_blocks).field_0x10;
   if (uVar9 <= *(longlong *)&(this->m_blocks).field_0x20 + 1U) {
     std::
@@ -2699,8 +2699,8 @@ Concurrency::streams::details::basic_producer_consumer_buffer<unsigned_char>::_c
       }
     }
   }
-  this->m_total = this->m_total + param_1;
-  this->m_total_written = this->m_total_written + param_1;
+  this->m_total = this->m_total + count;
+  this->m_total_written = this->m_total_written + count;
   fulfill_outstanding(this);
   iVar7 = _Mtx_unlock(&this->m_lock);
   if (iVar7 != 0) {
@@ -2724,8 +2724,8 @@ web::http::`anonymous_namespace'::convert_utf16_to_string_t
 {
   void *pvVar1;
   longlong lVar2;
-  void *pvVar3;
-  ulonglong uVar4;
+  void *ptr;
+  ulonglong size;
   undefined1 auStack_68 [32];
   undefined8 local_48;
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> local_38;
@@ -2745,18 +2745,18 @@ web::http::`anonymous_namespace'::convert_utf16_to_string_t
   convert_utf16_to_utf16(__return_storage_ptr__,&local_38);
   if (7 < *(ulonglong *)&param_1->field_0x18) {
     lVar2 = *(ulonglong *)&param_1->field_0x18 * 2;
-    uVar4 = lVar2 + 2;
+    size = lVar2 + 2;
     pvVar1 = *(void **)param_1;
-    pvVar3 = pvVar1;
-    if (0xfff < uVar4) {
-      uVar4 = lVar2 + 0x29;
-      pvVar3 = *(void **)((longlong)pvVar1 + -8);
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar3))) {
+    ptr = pvVar1;
+    if (0xfff < size) {
+      size = lVar2 + 0x29;
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar3,uVar4);
+    ::operator_delete(ptr,size);
   }
   *(undefined8 *)&param_1->field_0x10 = 0;
   *(undefined8 *)&param_1->field_0x18 = 7;
@@ -2931,7 +2931,7 @@ utility::conversions::print_string<unsigned___int64>
 void __thiscall
 web::http::http_headers::set_content_type
           (http_headers *this,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_1)
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *type)
 
 {
   void *pvVar1;
@@ -2940,8 +2940,8 @@ web::http::http_headers::set_content_type
   undefined8 uVar4;
   undefined8 uVar5;
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *this_00;
-  void *pvVar6;
-  ulonglong uVar7;
+  void *ptr;
+  ulonglong size;
   undefined1 auStack_48 [32];
   undefined8 local_28;
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *local_20;
@@ -2949,45 +2949,45 @@ web::http::http_headers::set_content_type
   
   local_28 = 0xfffffffffffffffe;
   local_18 = __security_cookie ^ (ulonglong)auStack_48;
-  local_20 = param_1;
+  local_20 = type;
   this_00 = std::
             map<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,web::http::http_headers::_case_insensitive_cmp,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>_>
             ::operator[](&this->m_headers,
                          &
                          _content_type_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                         );
-  if (this_00 != param_1) {
+  if (this_00 != type) {
     std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::_Tidy_deallocate
               (this_00);
-    uVar3 = *(undefined8 *)&param_1->field_0x8;
-    uVar4 = *(undefined8 *)&param_1->field_0x10;
-    uVar5 = *(undefined8 *)&param_1->field_0x18;
-    *(undefined8 *)this_00 = *(undefined8 *)param_1;
+    uVar3 = *(undefined8 *)&type->field_0x8;
+    uVar4 = *(undefined8 *)&type->field_0x10;
+    uVar5 = *(undefined8 *)&type->field_0x18;
+    *(undefined8 *)this_00 = *(undefined8 *)type;
     *(undefined8 *)&this_00->field_0x8 = uVar3;
     *(undefined8 *)&this_00->field_0x10 = uVar4;
     *(undefined8 *)&this_00->field_0x18 = uVar5;
-    *(undefined8 *)&param_1->field_0x10 = 0;
-    *(undefined8 *)&param_1->field_0x18 = 7;
-    *(undefined2 *)param_1 = 0;
+    *(undefined8 *)&type->field_0x10 = 0;
+    *(undefined8 *)&type->field_0x18 = 7;
+    *(undefined2 *)type = 0;
   }
-  if (7 < *(ulonglong *)&param_1->field_0x18) {
-    lVar2 = *(ulonglong *)&param_1->field_0x18 * 2;
-    uVar7 = lVar2 + 2;
-    pvVar1 = *(void **)param_1;
-    pvVar6 = pvVar1;
-    if (0xfff < uVar7) {
-      uVar7 = lVar2 + 0x29;
-      pvVar6 = *(void **)((longlong)pvVar1 + -8);
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar6))) {
+  if (7 < *(ulonglong *)&type->field_0x18) {
+    lVar2 = *(ulonglong *)&type->field_0x18 * 2;
+    size = lVar2 + 2;
+    pvVar1 = *(void **)type;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      size = lVar2 + 0x29;
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar6,uVar7);
+    ::operator_delete(ptr,size);
   }
-  *(undefined8 *)&param_1->field_0x10 = 0;
-  *(undefined8 *)&param_1->field_0x18 = 7;
-  *(undefined2 *)param_1 = 0;
+  *(undefined8 *)&type->field_0x10 = 0;
+  *(undefined8 *)&type->field_0x18 = 7;
+  *(undefined2 *)type = 0;
   return;
 }
 
@@ -3107,13 +3107,13 @@ utility::conversions::print_string<wchar_t_[8]>
 void __thiscall
 web::http::http_headers::set_cache_control
           (http_headers *this,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_1)
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *control)
 
 {
   void *pvVar1;
   longlong lVar2;
-  void *pvVar3;
-  ulonglong uVar4;
+  void *ptr;
+  ulonglong size;
   undefined1 auStack_48 [32];
   undefined8 local_28;
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *local_20;
@@ -3121,29 +3121,29 @@ web::http::http_headers::set_cache_control
   
   local_28 = 0xfffffffffffffffe;
   local_18 = __security_cookie ^ (ulonglong)auStack_48;
-  local_20 = param_1;
+  local_20 = control;
   add<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>
             (this,&
                   _cache_control_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-             ,param_1);
-  if (7 < *(ulonglong *)&param_1->field_0x18) {
-    lVar2 = *(ulonglong *)&param_1->field_0x18 * 2;
-    uVar4 = lVar2 + 2;
-    pvVar1 = *(void **)param_1;
-    pvVar3 = pvVar1;
-    if (0xfff < uVar4) {
-      uVar4 = lVar2 + 0x29;
-      pvVar3 = *(void **)((longlong)pvVar1 + -8);
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar3))) {
+             ,control);
+  if (7 < *(ulonglong *)&control->field_0x18) {
+    lVar2 = *(ulonglong *)&control->field_0x18 * 2;
+    size = lVar2 + 2;
+    pvVar1 = *(void **)control;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      size = lVar2 + 0x29;
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar3,uVar4);
+    ::operator_delete(ptr,size);
   }
-  *(undefined8 *)&param_1->field_0x10 = 0;
-  *(undefined8 *)&param_1->field_0x18 = 7;
-  *(undefined2 *)param_1 = 0;
+  *(undefined8 *)&control->field_0x10 = 0;
+  *(undefined8 *)&control->field_0x18 = 7;
+  *(undefined2 *)control = 0;
   return;
 }
 
@@ -3152,7 +3152,7 @@ web::http::http_headers::set_cache_control
 
 bool __thiscall
 Concurrency::streams::details::basic_producer_consumer_buffer<unsigned_char>::acquire
-          (basic_producer_consumer_buffer<unsigned_char> *this,uchar **param_1,ulong64 *param_2)
+          (basic_producer_consumer_buffer<unsigned_char> *this,uchar **ptr,ulong64 *count)
 
 {
   int *piVar1;
@@ -3164,8 +3164,8 @@ Concurrency::streams::details::basic_producer_consumer_buffer<unsigned_char>::ac
   bool bVar7;
   
   lVar6 = 0;
-  *param_2 = 0;
-  *param_1 = (uchar *)0x0;
+  *count = 0;
+  *ptr = (uchar *)0x0;
   cVar3 = (**(code **)(this->_padding_ + 8))();
   bVar7 = false;
   if (cVar3 != '\0') {
@@ -3194,8 +3194,8 @@ Concurrency::streams::details::basic_producer_consumer_buffer<unsigned_char>::ac
         plVar5 = (longlong *)plVar2[1];
       }
       plVar2 = (longlong *)*plVar2;
-      *param_2 = plVar2[1] - *plVar2;
-      *param_1 = (uchar *)(plVar2[3] + *plVar2);
+      *count = plVar2[1] - *plVar2;
+      *ptr = (uchar *)(plVar2[3] + *plVar2);
       bVar7 = true;
       if (plVar5 != (longlong *)0x0) {
         LOCK();
@@ -3250,7 +3250,7 @@ web::http::http_headers::date
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __thiscall web::http::http_headers::set_date(http_headers *this,datetime *param_1)
+void __thiscall web::http::http_headers::set_date(http_headers *this,datetime *date)
 
 {
   undefined8 uVar1;
@@ -3258,8 +3258,8 @@ void __thiscall web::http::http_headers::set_date(http_headers *this,datetime *p
   undefined8 uVar3;
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar4;
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *this_00;
-  void *pvVar5;
-  ulonglong uVar6;
+  void *ptr;
+  ulonglong size;
   undefined1 auStack_58 [32];
   undefined8 local_38;
   void *local_30 [3];
@@ -3269,8 +3269,8 @@ void __thiscall web::http::http_headers::set_date(http_headers *this,datetime *p
   local_38 = 0xfffffffffffffffe;
   local_10 = __security_cookie ^ (ulonglong)auStack_58;
   pbVar4 = utility::datetime::to_string
-                     (param_1,(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-                               *)local_30,RFC_1123);
+                     (date,(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
+                            *)local_30,RFC_1123);
   this_00 = std::
             map<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,web::http::http_headers::_case_insensitive_cmp,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>_>
             ::operator[](&this->m_headers,
@@ -3292,17 +3292,17 @@ void __thiscall web::http::http_headers::set_date(http_headers *this,datetime *p
     *(undefined2 *)pbVar4 = 0;
   }
   if (7 < local_18) {
-    uVar6 = local_18 * 2 + 2;
-    pvVar5 = local_30[0];
-    if (0xfff < uVar6) {
-      uVar6 = local_18 * 2 + 0x29;
-      pvVar5 = *(void **)((longlong)local_30[0] + -8);
-      if (0x1f < (ulonglong)((longlong)local_30[0] + (-8 - (longlong)pvVar5))) {
+    size = local_18 * 2 + 2;
+    ptr = local_30[0];
+    if (0xfff < size) {
+      size = local_18 * 2 + 0x29;
+      ptr = *(void **)((longlong)local_30[0] + -8);
+      if (0x1f < (ulonglong)((longlong)local_30[0] + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar5,uVar6);
+    ::operator_delete(ptr,size);
   }
   return;
 }
@@ -3391,7 +3391,7 @@ LAB_143a51f1e:
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __thiscall web::http::http_headers::set_content_length(http_headers *this,ulong64 param_1)
+void __thiscall web::http::http_headers::set_content_length(http_headers *this,ulong64 length)
 
 {
   void *pvVar1;
@@ -3399,11 +3399,11 @@ void __thiscall web::http::http_headers::set_content_length(http_headers *this,u
   locale *plVar3;
   undefined8 *puVar4;
   wchar_t *pwVar5;
-  wchar_t *pwVar6;
+  wchar_t *_Ptr;
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *this_00;
-  void *pvVar7;
-  ulonglong uVar8;
-  ulonglong uVar9;
+  void *ptr;
+  ulonglong uVar6;
+  ulonglong size;
   undefined1 auStack_1a8 [32];
   undefined4 local_188;
   locale local_180;
@@ -3453,7 +3453,7 @@ void __thiscall web::http::http_headers::set_content_length(http_headers *this,u
     (**(code **)*puVar4)(puVar4,1);
   }
   std::basic_ostream<wchar_t,std::char_traits<wchar_t>_>::operator<<
-            ((basic_ostream<wchar_t,std::char_traits<wchar_t>_> *)local_168,param_1);
+            ((basic_ostream<wchar_t,std::char_traits<wchar_t>_> *)local_168,length);
   bVar2 = std::ios_base::bad((ios_base *)(local_168 + *(int *)((longlong)local_168 + 4)));
   if (bVar2) {
     std::bad_cast::bad_cast(&local_70);
@@ -3468,8 +3468,8 @@ void __thiscall web::http::http_headers::set_content_length(http_headers *this,u
      (pwVar5 = std::basic_streambuf<wchar_t,std::char_traits<wchar_t>_>::pptr
                          ((basic_streambuf<wchar_t,std::char_traits<wchar_t>_> *)local_160),
      pwVar5 != (wchar_t *)0x0)) {
-    pwVar6 = std::basic_streambuf<wchar_t,std::char_traits<wchar_t>_>::pbase
-                       ((basic_streambuf<wchar_t,std::char_traits<wchar_t>_> *)local_160);
+    _Ptr = std::basic_streambuf<wchar_t,std::char_traits<wchar_t>_>::pbase
+                     ((basic_streambuf<wchar_t,std::char_traits<wchar_t>_> *)local_160);
     pwVar5 = std::basic_streambuf<wchar_t,std::char_traits<wchar_t>_>::pptr
                        ((basic_streambuf<wchar_t,std::char_traits<wchar_t>_> *)local_160);
     if (pwVar5 < local_f8) {
@@ -3481,13 +3481,13 @@ void __thiscall web::http::http_headers::set_content_length(http_headers *this,u
        (pwVar5 = std::basic_streambuf<wchar_t,std::char_traits<wchar_t>_>::gptr
                            ((basic_streambuf<wchar_t,std::char_traits<wchar_t>_> *)local_160),
        pwVar5 == (wchar_t *)0x0)) goto LAB_143a5a68d;
-    pwVar6 = std::basic_streambuf<wchar_t,std::char_traits<wchar_t>_>::eback
-                       ((basic_streambuf<wchar_t,std::char_traits<wchar_t>_> *)local_160);
+    _Ptr = std::basic_streambuf<wchar_t,std::char_traits<wchar_t>_>::eback
+                     ((basic_streambuf<wchar_t,std::char_traits<wchar_t>_> *)local_160);
     pwVar5 = std::basic_streambuf<wchar_t,std::char_traits<wchar_t>_>::egptr
                        ((basic_streambuf<wchar_t,std::char_traits<wchar_t>_> *)local_160);
   }
   std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
-            (&local_58,pwVar6,(longlong)pwVar5 - (longlong)pwVar6 >> 1);
+            (&local_58,_Ptr,(longlong)pwVar5 - (longlong)_Ptr >> 1);
 LAB_143a5a68d:
   *(undefined ***)(local_168 + *(int *)((longlong)local_168 + 4)) =
        std::basic_ostringstream<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::vftable
@@ -3509,7 +3509,7 @@ LAB_143a5a68d:
                          &
                          _content_length_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                         );
-  uVar8 = local_58._24_8_;
+  uVar6 = local_58._24_8_;
   if (this_00 != &local_58) {
     std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::_Tidy_deallocate
               (this_00);
@@ -3518,21 +3518,21 @@ LAB_143a5a68d:
     *(undefined8 *)&this_00->field_0x10 = local_58._16_8_;
     *(undefined8 *)&this_00->field_0x18 = local_58._24_8_;
     local_58._0_2_ = 0;
-    uVar8 = 7;
+    uVar6 = 7;
   }
-  if (7 < uVar8) {
-    uVar9 = uVar8 * 2 + 2;
+  if (7 < uVar6) {
+    size = uVar6 * 2 + 2;
     pvVar1 = (void *)CONCAT62(local_58._2_6_,local_58._0_2_);
-    pvVar7 = pvVar1;
-    if (0xfff < uVar9) {
-      uVar9 = uVar8 * 2 + 0x29;
-      pvVar7 = *(void **)((longlong)pvVar1 + -8);
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar7))) {
+    ptr = pvVar1;
+    if (0xfff < size) {
+      size = uVar6 * 2 + 0x29;
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar7,uVar9);
+    ::operator_delete(ptr,size);
   }
   return;
 }
@@ -3543,7 +3543,7 @@ LAB_143a5a68d:
 _Func_impl_no_alloc<<lambda_3aee8a83a0c85de1fa59046df8a048fd>,unsigned_char,Concurrency::task<long>_>
 * __cdecl std::
           _Global_new<std::_Func_impl_no_alloc<<lambda_3aee8a83a0c85de1fa59046df8a048fd>,unsigned_char,Concurrency::task<long>_>,<lambda_3aee8a83a0c85de1fa59046df8a048fd>_const_&>
-                    (<lambda_3aee8a83a0c85de1fa59046df8a048fd>_conflict *param_1)
+                    (<lambda_3aee8a83a0c85de1fa59046df8a048fd>_conflict *<_Args_0>)
 
 {
   undefined8 *puVar1;
@@ -3560,7 +3560,7 @@ _Func_impl_no_alloc<<lambda_3aee8a83a0c85de1fa59046df8a048fd>,unsigned_char,Conc
        _Func_impl_no_alloc<<lambda_3aee8a83a0c85de1fa59046df8a048fd>,unsigned_char,Concurrency::task<long>_>
        ::vftable;
   *(undefined8 *)&(p_Var2->_Callee)._Func.field_0x38 = 0;
-  puVar1 = *(undefined8 **)(param_1 + 0x38);
+  puVar1 = *(undefined8 **)(<_Args_0> + 0x38);
   if (puVar1 != (undefined8 *)0x0) {
     uVar3 = (**(code **)*puVar1)(puVar1,&p_Var2->_Callee,in_R8,in_R9,uVar3);
     *(undefined8 *)&(p_Var2->_Callee)._Func.field_0x38 = uVar3;
@@ -3574,7 +3574,7 @@ _Func_impl_no_alloc<<lambda_3aee8a83a0c85de1fa59046df8a048fd>,unsigned_char,Conc
 _Func_impl_no_alloc<<lambda_3aee8a83a0c85de1fa59046df8a048fd>,unsigned_char,Concurrency::task<long>_>
 * __cdecl std::
           _Global_new<std::_Func_impl_no_alloc<<lambda_3aee8a83a0c85de1fa59046df8a048fd>,unsigned_char,Concurrency::task<long>_>,<lambda_3aee8a83a0c85de1fa59046df8a048fd>_>
-                    (<lambda_3aee8a83a0c85de1fa59046df8a048fd>_conflict *param_1)
+                    (<lambda_3aee8a83a0c85de1fa59046df8a048fd>_conflict *<_Args_0>)
 
 {
   undefined8 *puVar1;
@@ -3591,7 +3591,7 @@ _Func_impl_no_alloc<<lambda_3aee8a83a0c85de1fa59046df8a048fd>,unsigned_char,Conc
        _Func_impl_no_alloc<<lambda_3aee8a83a0c85de1fa59046df8a048fd>,unsigned_char,Concurrency::task<long>_>
        ::vftable;
   *(undefined8 *)&(p_Var2->_Callee)._Func.field_0x38 = 0;
-  puVar1 = *(undefined8 **)(param_1 + 0x38);
+  puVar1 = *(undefined8 **)(<_Args_0> + 0x38);
   if (puVar1 != (undefined8 *)0x0) {
     uVar3 = (**(code **)*puVar1)(puVar1,&p_Var2->_Callee,in_R8,in_R9,uVar3);
     *(undefined8 *)&(p_Var2->_Callee)._Func.field_0x38 = uVar3;
@@ -3605,7 +3605,7 @@ _Func_impl_no_alloc<<lambda_3aee8a83a0c85de1fa59046df8a048fd>,unsigned_char,Conc
 _Func_impl_no_alloc<<lambda_5a4667110779bd1ae2b44e6997b1a865>,unsigned_char,bool> * __cdecl
 std::
 _Global_new<std::_Func_impl_no_alloc<<lambda_5a4667110779bd1ae2b44e6997b1a865>,unsigned_char,bool>,<lambda_5a4667110779bd1ae2b44e6997b1a865>_const_&>
-          (<lambda_5a4667110779bd1ae2b44e6997b1a865>_conflict *param_1)
+          (<lambda_5a4667110779bd1ae2b44e6997b1a865>_conflict *<_Args_0>)
 
 {
   undefined8 *puVar1;
@@ -3620,7 +3620,7 @@ _Global_new<std::_Func_impl_no_alloc<<lambda_5a4667110779bd1ae2b44e6997b1a865>,u
        (longlong)
        _Func_impl_no_alloc<<lambda_5a4667110779bd1ae2b44e6997b1a865>,unsigned_char,bool>::vftable;
   *(undefined8 *)&(p_Var2->_Callee)._Func.field_0x38 = 0;
-  puVar1 = *(undefined8 **)(param_1 + 0x38);
+  puVar1 = *(undefined8 **)(<_Args_0> + 0x38);
   if (puVar1 != (undefined8 *)0x0) {
     uVar3 = (**(code **)*puVar1)(puVar1,&p_Var2->_Callee,in_R8,in_R9,uVar3);
     *(undefined8 *)&(p_Var2->_Callee)._Func.field_0x38 = uVar3;
@@ -3634,7 +3634,7 @@ _Global_new<std::_Func_impl_no_alloc<<lambda_5a4667110779bd1ae2b44e6997b1a865>,u
 _Func_impl_no_alloc<<lambda_5a4667110779bd1ae2b44e6997b1a865>,unsigned_char,bool> * __cdecl
 std::
 _Global_new<std::_Func_impl_no_alloc<<lambda_5a4667110779bd1ae2b44e6997b1a865>,unsigned_char,bool>,<lambda_5a4667110779bd1ae2b44e6997b1a865>_>
-          (<lambda_5a4667110779bd1ae2b44e6997b1a865>_conflict *param_1)
+          (<lambda_5a4667110779bd1ae2b44e6997b1a865>_conflict *<_Args_0>)
 
 {
   undefined8 *puVar1;
@@ -3649,7 +3649,7 @@ _Global_new<std::_Func_impl_no_alloc<<lambda_5a4667110779bd1ae2b44e6997b1a865>,u
        (longlong)
        _Func_impl_no_alloc<<lambda_5a4667110779bd1ae2b44e6997b1a865>,unsigned_char,bool>::vftable;
   *(undefined8 *)&(p_Var2->_Callee)._Func.field_0x38 = 0;
-  puVar1 = *(undefined8 **)(param_1 + 0x38);
+  puVar1 = *(undefined8 **)(<_Args_0> + 0x38);
   if (puVar1 != (undefined8 *)0x0) {
     uVar3 = (**(code **)*puVar1)(puVar1,&p_Var2->_Callee,in_R8,in_R9,uVar3);
     *(undefined8 *)&(p_Var2->_Callee)._Func.field_0x38 = uVar3;
@@ -3663,7 +3663,7 @@ _Global_new<std::_Func_impl_no_alloc<<lambda_5a4667110779bd1ae2b44e6997b1a865>,u
 _Func_impl_no_alloc<<lambda_8558535bcfb0a01ad3a8b60ebd831bac>,unsigned_char,unsigned_char> * __cdecl
 std::
 _Global_new<std::_Func_impl_no_alloc<<lambda_8558535bcfb0a01ad3a8b60ebd831bac>,unsigned_char,unsigned_char>,<lambda_8558535bcfb0a01ad3a8b60ebd831bac>_const_&>
-          (<lambda_8558535bcfb0a01ad3a8b60ebd831bac>_conflict *param_1)
+          (<lambda_8558535bcfb0a01ad3a8b60ebd831bac>_conflict *<_Args_0>)
 
 {
   undefined8 *puVar1;
@@ -3680,7 +3680,7 @@ _Global_new<std::_Func_impl_no_alloc<<lambda_8558535bcfb0a01ad3a8b60ebd831bac>,u
        _Func_impl_no_alloc<<lambda_8558535bcfb0a01ad3a8b60ebd831bac>,unsigned_char,unsigned_char>::
        vftable;
   *(undefined8 *)&(p_Var2->_Callee)._Func.field_0x38 = 0;
-  puVar1 = *(undefined8 **)(param_1 + 0x38);
+  puVar1 = *(undefined8 **)(<_Args_0> + 0x38);
   if (puVar1 != (undefined8 *)0x0) {
     uVar3 = (**(code **)*puVar1)(puVar1,&p_Var2->_Callee,in_R8,in_R9,uVar3);
     *(undefined8 *)&(p_Var2->_Callee)._Func.field_0x38 = uVar3;
@@ -3694,7 +3694,7 @@ _Global_new<std::_Func_impl_no_alloc<<lambda_8558535bcfb0a01ad3a8b60ebd831bac>,u
 _Func_impl_no_alloc<<lambda_8558535bcfb0a01ad3a8b60ebd831bac>,unsigned_char,unsigned_char> * __cdecl
 std::
 _Global_new<std::_Func_impl_no_alloc<<lambda_8558535bcfb0a01ad3a8b60ebd831bac>,unsigned_char,unsigned_char>,<lambda_8558535bcfb0a01ad3a8b60ebd831bac>_>
-          (<lambda_8558535bcfb0a01ad3a8b60ebd831bac>_conflict *param_1)
+          (<lambda_8558535bcfb0a01ad3a8b60ebd831bac>_conflict *<_Args_0>)
 
 {
   undefined8 *puVar1;
@@ -3711,7 +3711,7 @@ _Global_new<std::_Func_impl_no_alloc<<lambda_8558535bcfb0a01ad3a8b60ebd831bac>,u
        _Func_impl_no_alloc<<lambda_8558535bcfb0a01ad3a8b60ebd831bac>,unsigned_char,unsigned_char>::
        vftable;
   *(undefined8 *)&(p_Var2->_Callee)._Func.field_0x38 = 0;
-  puVar1 = *(undefined8 **)(param_1 + 0x38);
+  puVar1 = *(undefined8 **)(<_Args_0> + 0x38);
   if (puVar1 != (undefined8 *)0x0) {
     uVar3 = (**(code **)*puVar1)(puVar1,&p_Var2->_Callee,in_R8,in_R9,uVar3);
     *(undefined8 *)&(p_Var2->_Callee)._Func.field_0x38 = uVar3;
@@ -3725,7 +3725,7 @@ _Global_new<std::_Func_impl_no_alloc<<lambda_8558535bcfb0a01ad3a8b60ebd831bac>,u
 _Func_impl_no_alloc<<lambda_99255b27bf82c0a64b5c4788ebe21be2>,Concurrency::task<void>,unsigned_char>
 * __cdecl std::
           _Global_new<std::_Func_impl_no_alloc<<lambda_99255b27bf82c0a64b5c4788ebe21be2>,Concurrency::task<void>,unsigned_char>,<lambda_99255b27bf82c0a64b5c4788ebe21be2>_const_&>
-                    (<lambda_99255b27bf82c0a64b5c4788ebe21be2>_conflict *param_1)
+                    (<lambda_99255b27bf82c0a64b5c4788ebe21be2>_conflict *<_Args_0>)
 
 {
   undefined8 *puVar1;
@@ -3742,7 +3742,7 @@ _Func_impl_no_alloc<<lambda_99255b27bf82c0a64b5c4788ebe21be2>,Concurrency::task<
        _Func_impl_no_alloc<<lambda_99255b27bf82c0a64b5c4788ebe21be2>,Concurrency::task<void>,unsigned_char>
        ::vftable;
   *(undefined8 *)&(p_Var2->_Callee)._Func.field_0x38 = 0;
-  puVar1 = *(undefined8 **)(param_1 + 0x38);
+  puVar1 = *(undefined8 **)(<_Args_0> + 0x38);
   if (puVar1 != (undefined8 *)0x0) {
     uVar3 = (**(code **)*puVar1)(puVar1,&p_Var2->_Callee,in_R8,in_R9,uVar3);
     *(undefined8 *)&(p_Var2->_Callee)._Func.field_0x38 = uVar3;
@@ -3756,7 +3756,7 @@ _Func_impl_no_alloc<<lambda_99255b27bf82c0a64b5c4788ebe21be2>,Concurrency::task<
 _Func_impl_no_alloc<<lambda_99255b27bf82c0a64b5c4788ebe21be2>,Concurrency::task<void>,unsigned_char>
 * __cdecl std::
           _Global_new<std::_Func_impl_no_alloc<<lambda_99255b27bf82c0a64b5c4788ebe21be2>,Concurrency::task<void>,unsigned_char>,<lambda_99255b27bf82c0a64b5c4788ebe21be2>_>
-                    (<lambda_99255b27bf82c0a64b5c4788ebe21be2>_conflict *param_1)
+                    (<lambda_99255b27bf82c0a64b5c4788ebe21be2>_conflict *<_Args_0>)
 
 {
   undefined8 *puVar1;
@@ -3773,7 +3773,7 @@ _Func_impl_no_alloc<<lambda_99255b27bf82c0a64b5c4788ebe21be2>,Concurrency::task<
        _Func_impl_no_alloc<<lambda_99255b27bf82c0a64b5c4788ebe21be2>,Concurrency::task<void>,unsigned_char>
        ::vftable;
   *(undefined8 *)&(p_Var2->_Callee)._Func.field_0x38 = 0;
-  puVar1 = *(undefined8 **)(param_1 + 0x38);
+  puVar1 = *(undefined8 **)(<_Args_0> + 0x38);
   if (puVar1 != (undefined8 *)0x0) {
     uVar3 = (**(code **)*puVar1)(puVar1,&p_Var2->_Callee,in_R8,in_R9,uVar3);
     *(undefined8 *)&(p_Var2->_Callee)._Func.field_0x38 = uVar3;
@@ -3787,7 +3787,7 @@ _Func_impl_no_alloc<<lambda_99255b27bf82c0a64b5c4788ebe21be2>,Concurrency::task<
 _Func_impl_no_alloc<<lambda_b9b32c14a665f9984e55ee2972daec15>,unsigned_char,Concurrency::task<unsigned___int64>_>
 * __cdecl std::
           _Global_new<std::_Func_impl_no_alloc<<lambda_b9b32c14a665f9984e55ee2972daec15>,unsigned_char,Concurrency::task<unsigned___int64>_>,<lambda_b9b32c14a665f9984e55ee2972daec15>_const_&>
-                    (<lambda_b9b32c14a665f9984e55ee2972daec15>_conflict *param_1)
+                    (<lambda_b9b32c14a665f9984e55ee2972daec15>_conflict *<_Args_0>)
 
 {
   undefined8 *puVar1;
@@ -3804,7 +3804,7 @@ _Func_impl_no_alloc<<lambda_b9b32c14a665f9984e55ee2972daec15>,unsigned_char,Conc
        _Func_impl_no_alloc<<lambda_b9b32c14a665f9984e55ee2972daec15>,unsigned_char,Concurrency::task<unsigned___int64>_>
        ::vftable;
   *(undefined8 *)&(p_Var2->_Callee)._Func.field_0x38 = 0;
-  puVar1 = *(undefined8 **)(param_1 + 0x38);
+  puVar1 = *(undefined8 **)(<_Args_0> + 0x38);
   if (puVar1 != (undefined8 *)0x0) {
     uVar3 = (**(code **)*puVar1)(puVar1,&p_Var2->_Callee,in_R8,in_R9,uVar3);
     *(undefined8 *)&(p_Var2->_Callee)._Func.field_0x38 = uVar3;
@@ -3818,7 +3818,7 @@ _Func_impl_no_alloc<<lambda_b9b32c14a665f9984e55ee2972daec15>,unsigned_char,Conc
 _Func_impl_no_alloc<<lambda_b9b32c14a665f9984e55ee2972daec15>,unsigned_char,Concurrency::task<unsigned___int64>_>
 * __cdecl std::
           _Global_new<std::_Func_impl_no_alloc<<lambda_b9b32c14a665f9984e55ee2972daec15>,unsigned_char,Concurrency::task<unsigned___int64>_>,<lambda_b9b32c14a665f9984e55ee2972daec15>_>
-                    (<lambda_b9b32c14a665f9984e55ee2972daec15>_conflict *param_1)
+                    (<lambda_b9b32c14a665f9984e55ee2972daec15>_conflict *<_Args_0>)
 
 {
   undefined8 *puVar1;
@@ -3835,7 +3835,7 @@ _Func_impl_no_alloc<<lambda_b9b32c14a665f9984e55ee2972daec15>,unsigned_char,Conc
        _Func_impl_no_alloc<<lambda_b9b32c14a665f9984e55ee2972daec15>,unsigned_char,Concurrency::task<unsigned___int64>_>
        ::vftable;
   *(undefined8 *)&(p_Var2->_Callee)._Func.field_0x38 = 0;
-  puVar1 = *(undefined8 **)(param_1 + 0x38);
+  puVar1 = *(undefined8 **)(<_Args_0> + 0x38);
   if (puVar1 != (undefined8 *)0x0) {
     uVar3 = (**(code **)*puVar1)(puVar1,&p_Var2->_Callee,in_R8,in_R9,uVar3);
     *(undefined8 *)&(p_Var2->_Callee)._Func.field_0x38 = uVar3;
@@ -3849,7 +3849,7 @@ _Func_impl_no_alloc<<lambda_b9b32c14a665f9984e55ee2972daec15>,unsigned_char,Conc
 _Func_impl_no_alloc<<lambda_dfadb08385c0ecb100cd522a7df6a8ea>,unsigned_char,Concurrency::task<void>_>
 * __cdecl std::
           _Global_new<std::_Func_impl_no_alloc<<lambda_dfadb08385c0ecb100cd522a7df6a8ea>,unsigned_char,Concurrency::task<void>_>,<lambda_dfadb08385c0ecb100cd522a7df6a8ea>_const_&>
-                    (<lambda_dfadb08385c0ecb100cd522a7df6a8ea>_conflict *param_1)
+                    (<lambda_dfadb08385c0ecb100cd522a7df6a8ea>_conflict *<_Args_0>)
 
 {
   undefined8 *puVar1;
@@ -3866,7 +3866,7 @@ _Func_impl_no_alloc<<lambda_dfadb08385c0ecb100cd522a7df6a8ea>,unsigned_char,Conc
        _Func_impl_no_alloc<<lambda_dfadb08385c0ecb100cd522a7df6a8ea>,unsigned_char,Concurrency::task<void>_>
        ::vftable;
   *(undefined8 *)&(p_Var2->_Callee)._Func.field_0x38 = 0;
-  puVar1 = *(undefined8 **)(param_1 + 0x38);
+  puVar1 = *(undefined8 **)(<_Args_0> + 0x38);
   if (puVar1 != (undefined8 *)0x0) {
     uVar3 = (**(code **)*puVar1)(puVar1,&p_Var2->_Callee,in_R8,in_R9,uVar3);
     *(undefined8 *)&(p_Var2->_Callee)._Func.field_0x38 = uVar3;
@@ -3880,7 +3880,7 @@ _Func_impl_no_alloc<<lambda_dfadb08385c0ecb100cd522a7df6a8ea>,unsigned_char,Conc
 _Func_impl_no_alloc<<lambda_dfadb08385c0ecb100cd522a7df6a8ea>,unsigned_char,Concurrency::task<void>_>
 * __cdecl std::
           _Global_new<std::_Func_impl_no_alloc<<lambda_dfadb08385c0ecb100cd522a7df6a8ea>,unsigned_char,Concurrency::task<void>_>,<lambda_dfadb08385c0ecb100cd522a7df6a8ea>_>
-                    (<lambda_dfadb08385c0ecb100cd522a7df6a8ea>_conflict *param_1)
+                    (<lambda_dfadb08385c0ecb100cd522a7df6a8ea>_conflict *<_Args_0>)
 
 {
   undefined8 *puVar1;
@@ -3897,7 +3897,7 @@ _Func_impl_no_alloc<<lambda_dfadb08385c0ecb100cd522a7df6a8ea>,unsigned_char,Conc
        _Func_impl_no_alloc<<lambda_dfadb08385c0ecb100cd522a7df6a8ea>,unsigned_char,Concurrency::task<void>_>
        ::vftable;
   *(undefined8 *)&(p_Var2->_Callee)._Func.field_0x38 = 0;
-  puVar1 = *(undefined8 **)(param_1 + 0x38);
+  puVar1 = *(undefined8 **)(<_Args_0> + 0x38);
   if (puVar1 != (undefined8 *)0x0) {
     uVar3 = (**(code **)*puVar1)(puVar1,&p_Var2->_Callee,in_R8,in_R9,uVar3);
     *(undefined8 *)&(p_Var2->_Callee)._Func.field_0x38 = uVar3;
@@ -3911,7 +3911,7 @@ _Func_impl_no_alloc<<lambda_dfadb08385c0ecb100cd522a7df6a8ea>,unsigned_char,Conc
 _Func_impl_no_alloc<<lambda_f29621112cb61d54fa7d920aa1c0b80f>,unsigned_char,Concurrency::task<bool>_>
 * __cdecl std::
           _Global_new<std::_Func_impl_no_alloc<<lambda_f29621112cb61d54fa7d920aa1c0b80f>,unsigned_char,Concurrency::task<bool>_>,<lambda_f29621112cb61d54fa7d920aa1c0b80f>_const_&>
-                    (<lambda_f29621112cb61d54fa7d920aa1c0b80f>_conflict *param_1)
+                    (<lambda_f29621112cb61d54fa7d920aa1c0b80f>_conflict *<_Args_0>)
 
 {
   undefined8 *puVar1;
@@ -3928,7 +3928,7 @@ _Func_impl_no_alloc<<lambda_f29621112cb61d54fa7d920aa1c0b80f>,unsigned_char,Conc
        _Func_impl_no_alloc<<lambda_f29621112cb61d54fa7d920aa1c0b80f>,unsigned_char,Concurrency::task<bool>_>
        ::vftable;
   *(undefined8 *)&(p_Var2->_Callee)._Func.field_0x38 = 0;
-  puVar1 = *(undefined8 **)(param_1 + 0x38);
+  puVar1 = *(undefined8 **)(<_Args_0> + 0x38);
   if (puVar1 != (undefined8 *)0x0) {
     uVar3 = (**(code **)*puVar1)(puVar1,&p_Var2->_Callee,in_R8,in_R9,uVar3);
     *(undefined8 *)&(p_Var2->_Callee)._Func.field_0x38 = uVar3;
@@ -3942,7 +3942,7 @@ _Func_impl_no_alloc<<lambda_f29621112cb61d54fa7d920aa1c0b80f>,unsigned_char,Conc
 _Func_impl_no_alloc<<lambda_f29621112cb61d54fa7d920aa1c0b80f>,unsigned_char,Concurrency::task<bool>_>
 * __cdecl std::
           _Global_new<std::_Func_impl_no_alloc<<lambda_f29621112cb61d54fa7d920aa1c0b80f>,unsigned_char,Concurrency::task<bool>_>,<lambda_f29621112cb61d54fa7d920aa1c0b80f>_>
-                    (<lambda_f29621112cb61d54fa7d920aa1c0b80f>_conflict *param_1)
+                    (<lambda_f29621112cb61d54fa7d920aa1c0b80f>_conflict *<_Args_0>)
 
 {
   undefined8 *puVar1;
@@ -3959,7 +3959,7 @@ _Func_impl_no_alloc<<lambda_f29621112cb61d54fa7d920aa1c0b80f>,unsigned_char,Conc
        _Func_impl_no_alloc<<lambda_f29621112cb61d54fa7d920aa1c0b80f>,unsigned_char,Concurrency::task<bool>_>
        ::vftable;
   *(undefined8 *)&(p_Var2->_Callee)._Func.field_0x38 = 0;
-  puVar1 = *(undefined8 **)(param_1 + 0x38);
+  puVar1 = *(undefined8 **)(<_Args_0> + 0x38);
   if (puVar1 != (undefined8 *)0x0) {
     uVar3 = (**(code **)*puVar1)(puVar1,&p_Var2->_Callee,in_R8,in_R9,uVar3);
     *(undefined8 *)&(p_Var2->_Callee)._Func.field_0x38 = uVar3;
@@ -3974,8 +3974,8 @@ bool __thiscall
 web::http::http_headers::
 match<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>
           (http_headers *this,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_1,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_2)
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *name,
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *value)
 
 {
   bool bVar1;
@@ -3986,13 +3986,13 @@ match<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t
   *p_Var4;
   pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>
   *_Str2;
-  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar5;
+  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *_Ptr;
   
   p_Var3 = std::
            _Tree<std::_Tmap_traits<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,web::http::http_headers::_case_insensitive_cmp,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>,0>_>
            ::_Lbound<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>
                      ((_Tree<std::_Tmap_traits<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,web::http::http_headers::_case_insensitive_cmp,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>,0>_>
-                       *)this,param_1);
+                       *)this,name);
   if (p_Var3 != *(_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,void_*>
                   **)&this->m_headers) {
     _Str2 = &p_Var3->_Myval;
@@ -4000,11 +4000,10 @@ match<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t
       _Str2 = *(pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>
                 **)&_Str2->first;
     }
-    if (7 < *(ulonglong *)&param_1->field_0x18) {
-      param_1 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)
-                 param_1;
+    if (7 < *(ulonglong *)&name->field_0x18) {
+      name = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)name;
     }
-    iVar2 = _wcsicmp((wchar_t *)param_1,(wchar_t *)_Str2);
+    iVar2 = _wcsicmp((wchar_t *)name,(wchar_t *)_Str2);
     if (-1 < iVar2) {
       p_Var4 = *(_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,void_*>
                  **)&this->m_headers;
@@ -4019,14 +4018,13 @@ LAB_143a48a4b:
     bVar1 = false;
   }
   else {
-    pbVar5 = &(p_Var3->_Myval).second;
-    if (param_2 != pbVar5) {
+    _Ptr = &(p_Var3->_Myval).second;
+    if (value != _Ptr) {
       if (7 < *(ulonglong *)&(p_Var3->_Myval).second.field_0x18) {
-        pbVar5 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)
-                  pbVar5;
+        _Ptr = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)_Ptr;
       }
       std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
-                (param_2,(wchar_t *)pbVar5,*(ulong64 *)&(p_Var3->_Myval).second.field_0x10);
+                (value,(wchar_t *)_Ptr,*(ulong64 *)&(p_Var3->_Myval).second.field_0x10);
     }
     bVar1 = true;
   }
@@ -4234,8 +4232,8 @@ web::http::details::flatten_http_headers
   wchar_t *pwVar7;
   ulonglong uVar8;
   longlong *plVar9;
-  void *pvVar10;
-  ulonglong uVar11;
+  void *ptr;
+  ulonglong uVar10;
   
   *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
   *(undefined8 *)&__return_storage_ptr__->field_0x18 = 7;
@@ -4265,25 +4263,25 @@ web::http::details::flatten_http_headers
                     /* WARNING: Subroutine does not return */
           std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::_Xlen();
         }
-        uVar11 = uVar8 + 1 | 7;
-        if (uVar11 < 0x7fffffffffffffff) {
+        uVar10 = uVar8 + 1 | 7;
+        if (uVar10 < 0x7fffffffffffffff) {
           if (0x7ffffffffffffffe - (uVar3 >> 1) < uVar3) {
-            uVar11 = 0x7ffffffffffffffe;
+            uVar10 = 0x7ffffffffffffffe;
           }
           else {
             uVar1 = (uVar3 >> 1) + uVar3;
-            if (uVar11 < uVar1) {
-              uVar11 = uVar1;
+            if (uVar10 < uVar1) {
+              uVar10 = uVar1;
             }
           }
         }
         else {
-          uVar11 = 0x7ffffffffffffffe;
+          uVar10 = 0x7ffffffffffffffe;
         }
         pwVar7 = std::allocator<wchar_t>::allocate
-                           ((allocator<wchar_t> *)__return_storage_ptr__,uVar11 + 1);
+                           ((allocator<wchar_t> *)__return_storage_ptr__,uVar10 + 1);
         *(ulonglong *)&__return_storage_ptr__->field_0x10 = uVar8 + 1;
-        *(ulonglong *)&__return_storage_ptr__->field_0x18 = uVar11;
+        *(ulonglong *)&__return_storage_ptr__->field_0x18 = uVar10;
         if (uVar3 < 8) {
           memcpy(pwVar7,__return_storage_ptr__,uVar8 * 2);
           (pwVar7 + uVar8)[0] = L':';
@@ -4295,16 +4293,16 @@ web::http::details::flatten_http_headers
           (pwVar7 + uVar8)[0] = L':';
           (pwVar7 + uVar8)[1] = L'\0';
           uVar8 = uVar3 * 2 + 2;
-          pvVar10 = _Src;
+          ptr = _Src;
           if (0xfff < uVar8) {
             uVar8 = uVar3 * 2 + 0x29;
-            pvVar10 = *(void **)((longlong)_Src + -8);
-            if (0x1f < (ulonglong)((longlong)_Src + (-8 - (longlong)pvVar10))) {
+            ptr = *(void **)((longlong)_Src + -8);
+            if (0x1f < (ulonglong)((longlong)_Src + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
               _invalid_parameter_noinfo_noreturn();
             }
           }
-          ::operator_delete(pvVar10,uVar8);
+          ::operator_delete(ptr,uVar8);
         }
         *(wchar_t **)__return_storage_ptr__ = pwVar7;
       }
@@ -4347,7 +4345,7 @@ web::http::details::flatten_http_headers
 
 void __thiscall
 Concurrency::streams::details::basic_producer_consumer_buffer<unsigned_char>::release
-          (basic_producer_consumer_buffer<unsigned_char> *this,uchar *param_1,ulong64 param_2)
+          (basic_producer_consumer_buffer<unsigned_char> *this,uchar *ptr,ulong64 count)
 
 {
   int *piVar1;
@@ -4357,7 +4355,7 @@ Concurrency::streams::details::basic_producer_consumer_buffer<unsigned_char>::re
   longlong lVar5;
   longlong *plVar6;
   
-  if (param_1 != (uchar *)0x0) {
+  if (ptr != (uchar *)0x0) {
     iVar4 = _Mtx_lock(&this->m_lock);
     if (iVar4 != 0) {
       std::_Throw_C_error(iVar4);
@@ -4377,8 +4375,8 @@ Concurrency::streams::details::basic_producer_consumer_buffer<unsigned_char>::re
       UNLOCK();
       plVar6 = (longlong *)puVar3[1];
     }
-    *(longlong *)*puVar3 = *(longlong *)*puVar3 + param_2;
-    update_read_head(this,param_2);
+    *(longlong *)*puVar3 = *(longlong *)*puVar3 + count;
+    update_read_head(this,count);
     if (plVar6 != (longlong *)0x0) {
       LOCK();
       plVar2 = plVar6 + 1;
@@ -4411,7 +4409,7 @@ Concurrency::streams::details::basic_producer_consumer_buffer<unsigned_char>::re
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl web::http::details::parse_headers_string(wchar_t *param_1,http_headers *param_2)
+void __cdecl web::http::details::parse_headers_string(wchar_t *headersStr,http_headers *headers)
 
 {
   undefined8 *puVar1;
@@ -4431,8 +4429,8 @@ void __cdecl web::http::details::parse_headers_string(wchar_t *param_1,http_head
   ulonglong uVar15;
   undefined8 *puVar16;
   undefined8 *puVar17;
-  ulong64 uVar18;
-  ulonglong uVar19;
+  ulong64 _Count;
+  ulonglong uVar18;
   undefined1 auStack_1f8 [32];
   wchar_t *local_1d8;
   undefined8 local_1d0;
@@ -4448,7 +4446,7 @@ void __cdecl web::http::details::parse_headers_string(wchar_t *param_1,http_head
   local_1d0 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStack_1f8;
   local_1d8 = (wchar_t *)0x0;
-  pwVar5 = wcstok_s(param_1,L"\r\n",&local_1d8);
+  pwVar5 = wcstok_s(headersStr,L"\r\n",&local_1d8);
 joined_r0x000143a59740:
   if (pwVar5 == (wchar_t *)0x0) {
     return;
@@ -4456,12 +4454,12 @@ joined_r0x000143a59740:
   local_168._16_8_ = 0;
   local_168._24_8_ = 7;
   local_168._0_2_ = 0;
-  uVar18 = 0xffffffffffffffff;
+  _Count = 0xffffffffffffffff;
   do {
-    uVar18 = uVar18 + 1;
-  } while (pwVar5[uVar18] != L'\0');
+    _Count = _Count + 1;
+  } while (pwVar5[_Count] != L'\0');
   std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
-            (&local_168,pwVar5,uVar18);
+            (&local_168,pwVar5,_Count);
   uVar3 = local_168._24_8_;
   uVar2 = local_168._16_8_;
   pbVar8 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
@@ -4510,16 +4508,16 @@ LAB_143a5983f:
   local_188._16_8_ = 0;
   local_188._24_8_ = 7;
   local_188._0_2_ = 0;
-  uVar19 = uVar15;
+  uVar18 = uVar15;
   if ((ulonglong)uVar2 < uVar15) {
-    uVar19 = uVar2;
+    uVar18 = uVar2;
   }
   pbVar7 = &local_168;
   if (7 < (ulonglong)uVar3) {
     pbVar7 = pbVar8;
   }
   std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
-            (&local_188,(wchar_t *)pbVar7,uVar19);
+            (&local_188,(wchar_t *)pbVar7,uVar18);
   local_1a8._16_8_ = 0;
   local_1a8._24_8_ = 7;
   local_1a8._0_2_ = 0;
@@ -4527,10 +4525,10 @@ LAB_143a5983f:
                     /* WARNING: Subroutine does not return */
     std::_String_val<std::_Simple_types<wchar_t>_>::_Xran();
   }
-  uVar19 = (local_168._16_8_ - uVar15) - 1;
+  uVar18 = (local_168._16_8_ - uVar15) - 1;
   uVar12 = local_168._16_8_ - (uVar15 + 1);
-  if (uVar12 < uVar19) {
-    uVar19 = uVar12;
+  if (uVar12 < uVar18) {
+    uVar18 = uVar12;
   }
   pbVar8 = &local_168;
   if (7 < (ulonglong)local_168._24_8_) {
@@ -4538,10 +4536,10 @@ LAB_143a5983f:
              CONCAT62(local_168._2_6_,local_168._0_2_);
   }
   std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
-            (&local_1a8,(wchar_t *)(&pbVar8->field_0x2 + uVar15 * 2),uVar19);
+            (&local_1a8,(wchar_t *)(&pbVar8->field_0x2 + uVar15 * 2),uVar18);
   trim_whitespace(&local_188);
   trim_whitespace(&local_1a8);
-  puVar1 = *(undefined8 **)&param_2->m_headers;
+  puVar1 = *(undefined8 **)&headers->m_headers;
   puVar6 = puVar1;
   puVar16 = puVar1;
   puVar17 = (undefined8 *)puVar1[1];
@@ -4567,11 +4565,11 @@ LAB_143a5983f:
       }
       puVar6 = puVar16;
     } while (*(char *)((longlong)puVar17 + 0x19) == '\0');
-    puVar6 = *(undefined8 **)&param_2->m_headers;
+    puVar6 = *(undefined8 **)&headers->m_headers;
   }
   if (puVar16 == puVar6) {
 LAB_143a59968:
-    puVar16 = *(undefined8 **)&param_2->m_headers;
+    puVar16 = *(undefined8 **)&headers->m_headers;
   }
   else {
     pwVar5 = (wchar_t *)(puVar16 + 4);
@@ -4615,7 +4613,7 @@ LAB_143a59968:
     uStack_1b8 = uVar2;
     pbVar8 = std::
              map<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,web::http::http_headers::_case_insensitive_cmp,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>_>
-             ::operator[](&param_2->m_headers,&local_188);
+             ::operator[](&headers->m_headers,&local_188);
     if (pbVar8 != (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
                   local_1c8) {
       if (7 < *(ulonglong *)&pbVar8->field_0x18) {
@@ -4645,10 +4643,10 @@ LAB_143a59968:
       pbVar7 = local_1c8[0];
     }
     if (7 < uVar15) {
-      uVar19 = uVar15 * 2 + 2;
+      uVar18 = uVar15 * 2 + 2;
       pbVar8 = pbVar7;
-      if (0xfff < uVar19) {
-        uVar19 = uVar15 * 2 + 0x29;
+      if (0xfff < uVar18) {
+        uVar18 = uVar15 * 2 + 0x29;
         pbVar8 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)
                   &pbVar7[-1].field_0x18;
         if (0x1f < (ulonglong)((longlong)pbVar7 + (-8 - (longlong)pbVar8))) {
@@ -4687,7 +4685,7 @@ LAB_143a59968:
     uStack_1b8 = uVar2;
     pbVar8 = std::
              map<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,web::http::http_headers::_case_insensitive_cmp,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>_>
-             ::operator[](&param_2->m_headers,&local_188);
+             ::operator[](&headers->m_headers,&local_188);
     pbVar9 = std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::append
                        (pbVar8,L", ",2);
     pbVar8 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)local_1c8;
@@ -4697,10 +4695,10 @@ LAB_143a59968:
     std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::append
               (pbVar9,(wchar_t *)pbVar8,uVar2);
     if (7 < uStack_1b0) {
-      uVar19 = uStack_1b0 * 2 + 2;
+      uVar18 = uStack_1b0 * 2 + 2;
       pbVar8 = local_1c8[0];
-      if (0xfff < uVar19) {
-        uVar19 = uStack_1b0 * 2 + 0x29;
+      if (0xfff < uVar18) {
+        uVar18 = uStack_1b0 * 2 + 0x29;
         pbVar8 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)
                   &local_1c8[0][-1].field_0x18;
         if (0x1f < (ulonglong)
@@ -4713,7 +4711,7 @@ LAB_143a59968:
         }
       }
 LAB_143a59ba3:
-      ::operator_delete(pbVar8,uVar19);
+      ::operator_delete(pbVar8,uVar18);
     }
   }
   if (7 < (ulonglong)local_1a8._24_8_) {
@@ -5461,7 +5459,7 @@ void __thiscall web::http::details::http_msg_base::_prepare_to_receive_data(http
 
 ulong64 __thiscall
 Concurrency::streams::details::basic_producer_consumer_buffer<unsigned_char>::_sgetn
-          (basic_producer_consumer_buffer<unsigned_char> *this,uchar *param_1,ulong64 param_2)
+          (basic_producer_consumer_buffer<unsigned_char> *this,uchar *ptr,ulong64 count)
 
 {
   char cVar1;
@@ -5475,7 +5473,7 @@ Concurrency::streams::details::basic_producer_consumer_buffer<unsigned_char>::_s
   }
   if (this->m_synced == 0) {
     uVar3 = (**(code **)(this->_padding_ + 0x40))(this);
-    if (uVar3 < param_2) {
+    if (uVar3 < count) {
       cVar1 = (**(code **)(this->_padding_ + 0x10))(this);
       if (cVar1 != '\0') {
         uVar4 = 0xfffffffffffffffe;
@@ -5483,7 +5481,7 @@ Concurrency::streams::details::basic_producer_consumer_buffer<unsigned_char>::_s
       }
     }
   }
-  uVar4 = read(this,param_1,param_2,true);
+  uVar4 = read(this,ptr,count,true);
 LAB_143a50f37:
   iVar2 = _Mtx_unlock(&this->m_lock);
   if (iVar2 != 0) {
@@ -5497,7 +5495,7 @@ LAB_143a50f37:
 
 ulong64 __thiscall
 Concurrency::streams::details::basic_producer_consumer_buffer<unsigned_char>::_scopy
-          (basic_producer_consumer_buffer<unsigned_char> *this,uchar *param_1,ulong64 param_2)
+          (basic_producer_consumer_buffer<unsigned_char> *this,uchar *ptr,ulong64 count)
 
 {
   char cVar1;
@@ -5511,7 +5509,7 @@ Concurrency::streams::details::basic_producer_consumer_buffer<unsigned_char>::_s
   }
   if (this->m_synced == 0) {
     uVar3 = (**(code **)(this->_padding_ + 0x40))(this);
-    if (uVar3 < param_2) {
+    if (uVar3 < count) {
       cVar1 = (**(code **)(this->_padding_ + 0x10))(this);
       if (cVar1 != '\0') {
         uVar4 = 0xfffffffffffffffe;
@@ -5519,7 +5517,7 @@ Concurrency::streams::details::basic_producer_consumer_buffer<unsigned_char>::_s
       }
     }
   }
-  uVar4 = read(this,param_1,param_2,false);
+  uVar4 = read(this,ptr,count,false);
 LAB_143a50d87:
   iVar2 = _Mtx_unlock(&this->m_lock);
   if (iVar2 != 0) {
@@ -6014,7 +6012,7 @@ Concurrency::streams::details::basic_producer_consumer_buffer<unsigned_char>::_b
 
 void __thiscall
 web::http::details::http_msg_base::set_instream
-          (http_msg_base *this,basic_istream<unsigned_char> *param_1)
+          (http_msg_base *this,basic_istream<unsigned_char> *instream)
 
 {
   int *piVar1;
@@ -6024,16 +6022,16 @@ web::http::details::http_msg_base::set_instream
   longlong *plVar5;
   undefined8 uVar6;
   
-  lVar4 = *(longlong *)&(param_1->m_helper).field_0x8;
+  lVar4 = *(longlong *)&(instream->m_helper).field_0x8;
   uVar6 = 0;
   if (lVar4 != 0) {
     LOCK();
     piVar1 = (int *)(lVar4 + 8);
     *piVar1 = *piVar1 + 1;
     UNLOCK();
-    uVar6 = *(undefined8 *)&(param_1->m_helper).field_0x8;
+    uVar6 = *(undefined8 *)&(instream->m_helper).field_0x8;
   }
-  *(undefined8 *)&(this->m_inStream).m_helper = *(undefined8 *)&param_1->m_helper;
+  *(undefined8 *)&(this->m_inStream).m_helper = *(undefined8 *)&instream->m_helper;
   plVar5 = *(longlong **)&(this->m_inStream).m_helper.field_0x8;
   *(undefined8 *)&(this->m_inStream).m_helper.field_0x8 = uVar6;
   if (plVar5 != (longlong *)0x0) {
@@ -6105,8 +6103,8 @@ LAB_143a50ca8:
 bool __thiscall
 web::http::http_headers::bind_impl<unsigned___int64>
           (http_headers *this,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_1,
-          ulong64 *param_2)
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *text,
+          ulong64 *ref)
 
 {
   bool bVar1;
@@ -6119,7 +6117,7 @@ web::http::http_headers::bind_impl<unsigned___int64>
   std::basic_istringstream<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_istringstream<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
             ((basic_istringstream<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
-             local_f8,param_1,1);
+             local_f8,text,1);
   plVar2 = std::locale::classic();
   std::basic_ios<wchar_t,std::char_traits<wchar_t>_>::imbue
             ((basic_ios<wchar_t,std::char_traits<wchar_t>_> *)
@@ -6131,7 +6129,7 @@ web::http::http_headers::bind_impl<unsigned___int64>
     }
   }
   std::basic_istream<wchar_t,std::char_traits<wchar_t>_>::operator>>
-            ((basic_istream<wchar_t,std::char_traits<wchar_t>_> *)local_f8,param_2);
+            ((basic_istream<wchar_t,std::char_traits<wchar_t>_> *)local_f8,ref);
   bVar1 = std::ios_base::fail((ios_base *)(local_f8 + *(int *)(local_f8._0_8_ + 4)));
   if (!bVar1) {
     bVar1 = std::ios_base::eof((ios_base *)(local_f8 + *(int *)(local_f8._0_8_ + 4)));
@@ -6604,7 +6602,7 @@ Concurrency::streams::details::basic_producer_consumer_buffer<unsigned_char>::_u
 
 void __thiscall
 web::http::details::http_msg_base::_complete
-          (http_msg_base *this,ulong64 param_1,exception_ptr *param_2)
+          (http_msg_base *this,ulong64 body_size,exception_ptr *exceptionPtr)
 
 {
   int *piVar1;
@@ -6677,7 +6675,7 @@ web::http::details::http_msg_base::_complete
   Concurrency::task_from_result((task<void> *)local_260,(task_options *)local_210);
   Concurrency::task_options::~task_options((task_options *)local_210);
   __ExceptionPtrCreate(local_230);
-  bVar5 = __ExceptionPtrCompare(param_2,local_230);
+  bVar5 = __ExceptionPtrCompare(exceptionPtr,local_230);
   __ExceptionPtrDestroy(local_230);
   if (bVar5) {
     if (this->m_default_outstream != false) {
@@ -6723,7 +6721,7 @@ web::http::details::http_msg_base::_complete
     }
     local_150 = local_178;
     local_148 = plVar10;
-    local_140 = param_1;
+    local_140 = body_size;
     local_120 = &local_158;
     if (plVar10 != (longlong *)0x0) {
       LOCK();
@@ -6757,7 +6755,7 @@ web::http::details::http_msg_base::_complete
   else {
     lVar4 = *(longlong *)&(this->m_outStream).m_helper;
     if ((lVar4 != 0) && (*(longlong *)(lVar4 + 8) != 0)) {
-      __ExceptionPtrCopy(&local_220,param_2);
+      __ExceptionPtrCopy(&local_220,exceptionPtr);
       ptVar7 = Concurrency::streams::basic_ostream<unsigned_char>::close
                          (&this->m_outStream,(task<void> *)local_188,&local_220);
       Concurrency::task<void>::operator=((task<void> *)local_260,ptVar7);
@@ -6791,7 +6789,7 @@ web::http::details::http_msg_base::_complete
            *(undefined8 *)&(this->m_data_available)._M_Impl.field_0x8;
     }
     local_250.completionEvent._M_Impl._0_8_ = *(undefined8 *)&(this->m_data_available)._M_Impl;
-    __ExceptionPtrCopy(&local_250.exceptionPtr,param_2);
+    __ExceptionPtrCopy(&local_250.exceptionPtr,exceptionPtr);
     local_e0 = (undefined ***)0x0;
     local_118 = std::
                 _Func_impl_no_alloc<<lambda_4f7e70a015fcec8c9a601523a8a3623b>,void,Concurrency::task<void>_>
@@ -6913,7 +6911,7 @@ Concurrency::streams::details::basic_producer_consumer_buffer<unsigned_char>::_c
 
 void __thiscall
 <lambda_8624ad1804d99e369d4a99d6f5cd3b69>::operator()
-          (<lambda_8624ad1804d99e369d4a99d6f5cd3b69> *this,task<void> *param_1)
+          (<lambda_8624ad1804d99e369d4a99d6f5cd3b69> *this,task<void> *t)
 
 {
   longlong *plVar1;
@@ -6925,7 +6923,7 @@ void __thiscall
   task_group_status tVar6;
   task_canceled local_90 [8];
   
-  this_00 = *(_Task_impl_base **)&(param_1->_M_unitTask)._M_Impl;
+  this_00 = *(_Task_impl_base **)&(t->_M_unitTask)._M_Impl;
   if (this_00 == (_Task_impl_base *)0x0) {
                     /* WARNING: Subroutine does not return */
     Concurrency::details::_DefaultTaskHelper::_NoCallOnDefaultTask_ErrorImpl();
@@ -6934,7 +6932,7 @@ void __thiscall
   if (tVar6 != canceled) {
     Concurrency::task_completion_event<unsigned___int64>::set
               (&this->completionEvent,this->body_size);
-    plVar4 = *(longlong **)&(param_1->_M_unitTask)._M_Impl.field_0x8;
+    plVar4 = *(longlong **)&(t->_M_unitTask)._M_Impl.field_0x8;
     if (plVar4 != (longlong *)0x0) {
       LOCK();
       plVar1 = plVar4 + 1;
@@ -6974,15 +6972,15 @@ undefined *
   task_completion_event<unsigned___int64> *this;
   longlong lVar4;
   longlong *plVar5;
-  exception_ptr *peVar6;
-  task_options *ptVar7;
+  exception_ptr *_ExceptionPtr;
+  task_options *ptVar6;
   task<unsigned___int64> *this_00;
   
-  peVar6 = std::current_exception((exception_ptr *)(param_2 + 0x38));
+  _ExceptionPtr = std::current_exception((exception_ptr *)(param_2 + 0x38));
   this = *(task_completion_event<unsigned___int64> **)(param_2 + 0x100);
-  Concurrency::task_completion_event<unsigned___int64>::set_exception(this,peVar6);
+  Concurrency::task_completion_event<unsigned___int64>::set_exception(this,_ExceptionPtr);
   *(undefined1 *)(param_2 + 0x110) = 0;
-  ptVar7 = Concurrency::task_options::task_options((task_options *)(param_2 + 0x80));
+  ptVar6 = Concurrency::task_options::task_options((task_options *)(param_2 + 0x80));
   *(undefined1 (*) [16])(param_2 + 0x20) = (undefined1  [16])0x0;
   lVar4 = *(longlong *)&(this->_M_Impl).field_0x8;
   if (lVar4 != 0) {
@@ -6995,7 +6993,7 @@ undefined *
   *(undefined8 *)(param_2 + 0x28) = *(undefined8 *)&(this->_M_Impl).field_0x8;
   this_00 = Concurrency::create_task<Concurrency::task_completion_event<unsigned___int64>_>
                       ((task<unsigned___int64> *)(param_2 + 0x58),
-                       (task_completion_event<unsigned___int64> *)(param_2 + 0x20),ptVar7);
+                       (task_completion_event<unsigned___int64> *)(param_2 + 0x20),ptVar6);
   Concurrency::task<unsigned___int64>::then<<lambda_e2d28645d4244854c42f0fe35eb8be8a>_>
             (this_00,(task<void> *)(param_2 + 0x48),
              (<lambda_e2d28645d4244854c42f0fe35eb8be8a> *)(param_2 + 0x110));
@@ -7045,7 +7043,7 @@ undefined *
 
 void __thiscall
 <lambda_e2d28645d4244854c42f0fe35eb8be8a>::operator()
-          (<lambda_e2d28645d4244854c42f0fe35eb8be8a> *this,task<unsigned___int64> *param_1)
+          (<lambda_e2d28645d4244854c42f0fe35eb8be8a> *this,task<unsigned___int64> *t)
 
 {
   longlong *plVar1;
@@ -7056,13 +7054,13 @@ void __thiscall
   task_group_status tVar6;
   task_canceled local_20;
   
-  if (*(_Task_impl_base **)&param_1->_M_Impl == (_Task_impl_base *)0x0) {
+  if (*(_Task_impl_base **)&t->_M_Impl == (_Task_impl_base *)0x0) {
                     /* WARNING: Subroutine does not return */
     Concurrency::details::_DefaultTaskHelper::_NoCallOnDefaultTask_ErrorImpl();
   }
-  tVar6 = Concurrency::details::_Task_impl_base::_Wait(*(_Task_impl_base **)&param_1->_M_Impl);
+  tVar6 = Concurrency::details::_Task_impl_base::_Wait(*(_Task_impl_base **)&t->_M_Impl);
   if (tVar6 != canceled) {
-    plVar4 = *(longlong **)&(param_1->_M_Impl).field_0x8;
+    plVar4 = *(longlong **)&(t->_M_Impl).field_0x8;
     if (plVar4 != (longlong *)0x0) {
       LOCK();
       plVar1 = plVar4 + 1;
@@ -7102,7 +7100,7 @@ undefined * `<lambda_e2d28645d4244854c42f0fe35eb8be8a>::operator()'::__l1::catch
 
 ulong64 __thiscall
 Concurrency::streams::details::basic_producer_consumer_buffer<unsigned_char>::write
-          (basic_producer_consumer_buffer<unsigned_char> *this,uchar *param_1,ulong64 param_2)
+          (basic_producer_consumer_buffer<unsigned_char> *this,uchar *ptr,ulong64 count)
 
 {
   undefined1 *puVar1;
@@ -7123,8 +7121,8 @@ Concurrency::streams::details::basic_producer_consumer_buffer<unsigned_char>::wr
   longlong *plVar13;
   
   cVar5 = (**(code **)(this->_padding_ + 0x10))();
-  if ((cVar5 == '\0') || (param_2 == 0)) {
-    param_2 = 0;
+  if ((cVar5 == '\0') || (count == 0)) {
+    count = 0;
   }
   else {
     cVar5 = (**(code **)(this->_padding_ + 8))(this);
@@ -7140,10 +7138,10 @@ Concurrency::streams::details::basic_producer_consumer_buffer<unsigned_char>::wr
                    ::back(this_00),
          (ulonglong)
          (*(longlong *)(*(longlong *)psVar7 + 0x10) - *(longlong *)(*(longlong *)psVar7 + 8)) <
-         param_2)) {
+         count)) {
         uVar12 = (this->m_alloc_size).m_int;
-        if (uVar12 < param_2) {
-          uVar12 = param_2;
+        if (uVar12 < count) {
+          uVar12 = count;
         }
         puVar8 = ::operator_new(0x30);
         if (puVar8 == (undefined8 *)0x0) {
@@ -7199,22 +7197,22 @@ Concurrency::streams::details::basic_producer_consumer_buffer<unsigned_char>::wr
       lVar4 = *(longlong *)psVar7;
       uVar11 = *(longlong *)(lVar4 + 0x10) - *(longlong *)(lVar4 + 8);
       uVar12 = uVar11;
-      if (param_2 < uVar11) {
-        uVar12 = param_2;
+      if (count < uVar11) {
+        uVar12 = count;
       }
-      param_2 = uVar12;
-      if (((longlong)param_2 < 0) && (param_2 != 0)) {
+      count = uVar12;
+      if (((longlong)count < 0) && (count != 0)) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
-      if ((0 < (longlong)param_2) && (uVar11 < param_2)) {
+      if ((0 < (longlong)count) && (uVar11 < count)) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
-      memmove((void *)(*(longlong *)(lVar4 + 0x18) + *(longlong *)(lVar4 + 8)),param_1,param_2);
-      *(longlong *)(lVar4 + 8) = *(longlong *)(lVar4 + 8) + param_2;
-      this->m_total = this->m_total + param_2;
-      this->m_total_written = this->m_total_written + param_2;
+      memmove((void *)(*(longlong *)(lVar4 + 0x18) + *(longlong *)(lVar4 + 8)),ptr,count);
+      *(longlong *)(lVar4 + 8) = *(longlong *)(lVar4 + 8) + count;
+      this->m_total = this->m_total + count;
+      this->m_total_written = this->m_total_written + count;
       fulfill_outstanding(this);
       if (plVar13 != (longlong *)0x0) {
         LOCK();
@@ -7240,7 +7238,7 @@ Concurrency::streams::details::basic_producer_consumer_buffer<unsigned_char>::wr
       }
     }
   }
-  return param_2;
+  return count;
 }
 
 
@@ -7248,7 +7246,7 @@ Concurrency::streams::details::basic_producer_consumer_buffer<unsigned_char>::wr
 
 void __thiscall
 <lambda_4f7e70a015fcec8c9a601523a8a3623b>::operator()
-          (<lambda_4f7e70a015fcec8c9a601523a8a3623b> *this,task<void> *param_1)
+          (<lambda_4f7e70a015fcec8c9a601523a8a3623b> *this,task<void> *t)
 
 {
   int *piVar1;
@@ -7280,7 +7278,7 @@ void __thiscall
   task_canceled local_30;
   
   local_68 = 0xfffffffffffffffe;
-  this_00 = *(_Task_impl_base **)&(param_1->_M_unitTask)._M_Impl;
+  this_00 = *(_Task_impl_base **)&(t->_M_unitTask)._M_Impl;
   if (this_00 == (_Task_impl_base *)0x0) {
                     /* WARNING: Subroutine does not return */
     Concurrency::details::_DefaultTaskHelper::_NoCallOnDefaultTask_ErrorImpl();
@@ -7362,7 +7360,7 @@ void __thiscall
         }
       }
     }
-    plVar5 = *(longlong **)&(param_1->_M_unitTask)._M_Impl.field_0x8;
+    plVar5 = *(longlong **)&(t->_M_unitTask)._M_Impl.field_0x8;
     if (plVar5 != (longlong *)0x0) {
       LOCK();
       plVar2 = plVar5 + 1;
@@ -7402,7 +7400,7 @@ undefined * `<lambda_4f7e70a015fcec8c9a601523a8a3623b>::operator()'::__l1::catch
 
 void __thiscall
 <lambda_afbda56201a3f73071c9b895c9f35945>::operator()
-          (<lambda_afbda56201a3f73071c9b895c9f35945> *this,task<unsigned___int64> *param_1)
+          (<lambda_afbda56201a3f73071c9b895c9f35945> *this,task<unsigned___int64> *t)
 
 {
   longlong *plVar1;
@@ -7413,13 +7411,13 @@ void __thiscall
   task_group_status tVar6;
   task_canceled local_20;
   
-  if (*(_Task_impl_base **)&param_1->_M_Impl == (_Task_impl_base *)0x0) {
+  if (*(_Task_impl_base **)&t->_M_Impl == (_Task_impl_base *)0x0) {
                     /* WARNING: Subroutine does not return */
     Concurrency::details::_DefaultTaskHelper::_NoCallOnDefaultTask_ErrorImpl();
   }
-  tVar6 = Concurrency::details::_Task_impl_base::_Wait(*(_Task_impl_base **)&param_1->_M_Impl);
+  tVar6 = Concurrency::details::_Task_impl_base::_Wait(*(_Task_impl_base **)&t->_M_Impl);
   if (tVar6 != canceled) {
-    plVar4 = *(longlong **)&(param_1->_M_Impl).field_0x8;
+    plVar4 = *(longlong **)&(t->_M_Impl).field_0x8;
     if (plVar4 != (longlong *)0x0) {
       LOCK();
       plVar1 = plVar4 + 1;
@@ -7459,9 +7457,9 @@ undefined * `<lambda_afbda56201a3f73071c9b895c9f35945>::operator()'::__l1::catch
 
 bool __cdecl
 web::http::is_content_type_one_of
-          (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_1,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_2,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_3)
+          (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *first,
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *last,
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *value)
 
 {
   int iVar1;
@@ -7469,20 +7467,20 @@ web::http::is_content_type_one_of
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *_Str2;
   
   while( true ) {
-    if (param_1 == param_2) {
+    if (first == last) {
       return false;
     }
-    _Str2 = param_3;
-    if (7 < *(ulonglong *)&param_3->field_0x18) {
-      _Str2 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)param_3;
+    _Str2 = value;
+    if (7 < *(ulonglong *)&value->field_0x18) {
+      _Str2 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)value;
     }
-    _Str1 = param_1;
-    if (7 < *(ulonglong *)&param_1->field_0x18) {
-      _Str1 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)param_1;
+    _Str1 = first;
+    if (7 < *(ulonglong *)&first->field_0x18) {
+      _Str1 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)first;
     }
     iVar1 = _wcsicmp((wchar_t *)_Str1,(wchar_t *)_Str2);
     if (iVar1 == 0) break;
-    param_1 = param_1 + 1;
+    first = first + 1;
   }
   return true;
 }
@@ -7582,7 +7580,7 @@ Concurrency::streams::details::basic_producer_consumer_buffer<unsigned_char>::fu
 
 void __thiscall
 Concurrency::streams::basic_ostream<unsigned_char>::_verify_and_throw
-          (basic_ostream<unsigned_char> *this,char *param_1)
+          (basic_ostream<unsigned_char> *this,char *msg)
 
 {
   int *piVar1;
@@ -7592,9 +7590,9 @@ Concurrency::streams::basic_ostream<unsigned_char>::_verify_and_throw
   longlong *plVar5;
   bool bVar6;
   char cVar7;
-  exception_ptr *peVar8;
-  longlong *plVar9;
-  longlong lVar10;
+  exception_ptr *_Ptr;
+  longlong *plVar8;
+  longlong lVar9;
   undefined1 local_98 [24];
   undefined1 local_80 [16];
   undefined8 local_70;
@@ -7604,48 +7602,48 @@ Concurrency::streams::basic_ostream<unsigned_char>::_verify_and_throw
   runtime_error local_28 [2];
   
   local_70 = 0xfffffffffffffffe;
-  lVar10 = *(longlong *)&this->m_helper;
-  if (lVar10 == 0) {
+  lVar9 = *(longlong *)&this->m_helper;
+  if (lVar9 == 0) {
     std::logic_error::logic_error(&local_58,"uninitialized stream object");
                     /* WARNING: Subroutine does not return */
     _CxxThrowException(&local_58,(ThrowInfo *)&_TI2_AVlogic_error_std__);
   }
   lVar4 = *(longlong *)&(this->m_helper).field_0x8;
-  plVar9 = (longlong *)0x0;
+  plVar8 = (longlong *)0x0;
   if (lVar4 != 0) {
     LOCK();
     piVar1 = (int *)(lVar4 + 8);
     *piVar1 = *piVar1 + 1;
     UNLOCK();
-    lVar10 = *(longlong *)&this->m_helper;
-    plVar9 = *(longlong **)&(this->m_helper).field_0x8;
+    lVar9 = *(longlong *)&this->m_helper;
+    plVar8 = *(longlong **)&(this->m_helper).field_0x8;
   }
   local_98._0_8_ = streambuf<unsigned_char>::vftable;
   local_98._16_8_ = 0;
-  if (*(longlong *)(lVar10 + 0x10) != 0) {
+  if (*(longlong *)(lVar9 + 0x10) != 0) {
     LOCK();
-    piVar1 = (int *)(*(longlong *)(lVar10 + 0x10) + 8);
+    piVar1 = (int *)(*(longlong *)(lVar9 + 0x10) + 8);
     *piVar1 = *piVar1 + 1;
     UNLOCK();
-    local_98._16_8_ = *(undefined8 *)(lVar10 + 0x10);
+    local_98._16_8_ = *(undefined8 *)(lVar9 + 0x10);
   }
-  plVar5 = *(longlong **)(lVar10 + 8);
+  plVar5 = *(longlong **)(lVar9 + 8);
   local_98._8_8_ = plVar5;
-  if (plVar9 != (longlong *)0x0) {
+  if (plVar8 != (longlong *)0x0) {
     LOCK();
-    plVar2 = plVar9 + 1;
-    lVar10 = *plVar2;
+    plVar2 = plVar8 + 1;
+    lVar9 = *plVar2;
     *(int *)plVar2 = (int)*plVar2 + -1;
     UNLOCK();
-    if ((int)lVar10 == 1) {
-      (**(code **)*plVar9)(plVar9);
+    if ((int)lVar9 == 1) {
+      (**(code **)*plVar8)(plVar8);
       LOCK();
-      piVar1 = (int *)((longlong)plVar9 + 0xc);
+      piVar1 = (int *)((longlong)plVar8 + 0xc);
       iVar3 = *piVar1;
       *piVar1 = *piVar1 + -1;
       UNLOCK();
       if (iVar3 == 1) {
-        (**(code **)(*plVar9 + 8))(plVar9);
+        (**(code **)(*plVar8 + 8))(plVar8);
       }
     }
   }
@@ -7658,16 +7656,16 @@ Concurrency::streams::basic_ostream<unsigned_char>::_verify_and_throw
   bVar6 = __ExceptionPtrToBool(local_80);
   __ExceptionPtrDestroy(local_80);
   if (bVar6) {
-    peVar8 = streambuf<unsigned_char>::exception((streambuf<unsigned_char> *)local_98,&local_68);
+    _Ptr = streambuf<unsigned_char>::exception((streambuf<unsigned_char> *)local_98,&local_68);
                     /* WARNING: Subroutine does not return */
-    std::rethrow_exception(peVar8);
+    std::rethrow_exception(_Ptr);
   }
   cVar7 = (**(code **)(*plVar5 + 0x10))(plVar5);
   if (cVar7 != '\0') {
     streambuf<unsigned_char>::~streambuf<unsigned_char>((streambuf<unsigned_char> *)local_98);
     return;
   }
-  std::runtime_error::runtime_error(local_28,param_1);
+  std::runtime_error::runtime_error(local_28,msg);
                     /* WARNING: Subroutine does not return */
   _CxxThrowException(local_28,(ThrowInfo *)&_TI2_AVruntime_error_std__);
 }
@@ -7691,7 +7689,7 @@ Concurrency::streams::basic_ostream<unsigned_char>::_verify_and_throw
 
 bool __cdecl
 web::http::is_content_type_textual
-          (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_1)
+          (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *content_type)
 
 {
   void *pvVar1;
@@ -7704,8 +7702,8 @@ web::http::is_content_type_textual
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *_Str1;
   void *pvVar8;
   ulonglong uVar9;
-  ulong64 uVar10;
-  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar11;
+  ulong64 _Count;
+  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar10;
   undefined1 auStack_a8 [32];
   undefined4 local_88;
   undefined8 local_80;
@@ -7724,21 +7722,21 @@ web::http::is_content_type_textual
     uVar5 = _message_http_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
             ._16_8_;
     if (DAT_1567854c8 == -1) {
-      pbVar11 = &
+      pbVar10 = &
                 _message_http_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
       ;
       if (7 < (ulonglong)
               _message_http_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
               ._24_8_) {
-        pbVar11 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
+        pbVar10 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
                   _message_http_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                   ._0_8_;
       }
       if ((ulonglong)
           _message_http_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
           ._16_8_ < 8) {
-        textual_types[0]._0_8_ = *(undefined8 *)pbVar11;
-        textual_types[0]._8_8_ = *(undefined8 *)&pbVar11->field_0x8;
+        textual_types[0]._0_8_ = *(undefined8 *)pbVar10;
+        textual_types[0]._8_8_ = *(undefined8 *)&pbVar10->field_0x8;
         textual_types[0]._24_8_ = 7;
       }
       else {
@@ -7749,28 +7747,28 @@ web::http::is_content_type_textual
         }
         textual_types[0]._0_8_ =
              std::allocator<wchar_t>::allocate((allocator<wchar_t> *)textual_types,uVar9 + 1);
-        memcpy((void *)textual_types[0]._0_8_,pbVar11,uVar5 * 2 + 2);
+        memcpy((void *)textual_types[0]._0_8_,pbVar10,uVar5 * 2 + 2);
         textual_types[0]._24_8_ = uVar9;
       }
       uVar4 = _application_json_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
               ._16_8_;
       textual_types[0]._16_8_ = uVar5;
       textual_types[1]._16_16_ = (undefined1  [16])0x0;
-      pbVar11 = &
+      pbVar10 = &
                 _application_json_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
       ;
       if (7 < (ulonglong)
               _application_json_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
               ._24_8_) {
-        pbVar11 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
+        pbVar10 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
                   _application_json_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                   ._0_8_;
       }
       if ((ulonglong)
           _application_json_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
           ._16_8_ < 8) {
-        textual_types[1]._0_8_ = *(undefined8 *)pbVar11;
-        textual_types[1]._8_8_ = *(undefined8 *)&pbVar11->field_0x8;
+        textual_types[1]._0_8_ = *(undefined8 *)pbVar10;
+        textual_types[1]._8_8_ = *(undefined8 *)&pbVar10->field_0x8;
         textual_types[1]._24_8_ = 7;
       }
       else {
@@ -7781,28 +7779,28 @@ web::http::is_content_type_textual
         }
         textual_types[1]._0_8_ =
              std::allocator<wchar_t>::allocate((allocator<wchar_t> *)(textual_types + 1),uVar9 + 1);
-        memcpy((void *)textual_types[1]._0_8_,pbVar11,uVar4 * 2 + 2);
+        memcpy((void *)textual_types[1]._0_8_,pbVar10,uVar4 * 2 + 2);
         textual_types[1]._24_8_ = uVar9;
       }
       uVar5 = _application_xml_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
               ._16_8_;
       textual_types[1]._16_8_ = uVar4;
       textual_types[2]._16_16_ = (undefined1  [16])0x0;
-      pbVar11 = &
+      pbVar10 = &
                 _application_xml_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
       ;
       if (7 < (ulonglong)
               _application_xml_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
               ._24_8_) {
-        pbVar11 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
+        pbVar10 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
                   _application_xml_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                   ._0_8_;
       }
       if ((ulonglong)
           _application_xml_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
           ._16_8_ < 8) {
-        textual_types[2]._0_8_ = *(undefined8 *)pbVar11;
-        textual_types[2]._8_8_ = *(undefined8 *)&pbVar11->field_0x8;
+        textual_types[2]._0_8_ = *(undefined8 *)pbVar10;
+        textual_types[2]._8_8_ = *(undefined8 *)&pbVar10->field_0x8;
         textual_types[2]._24_8_ = 7;
       }
       else {
@@ -7813,28 +7811,28 @@ web::http::is_content_type_textual
         }
         textual_types[2]._0_8_ =
              std::allocator<wchar_t>::allocate((allocator<wchar_t> *)(textual_types + 2),uVar9 + 1);
-        memcpy((void *)textual_types[2]._0_8_,pbVar11,uVar5 * 2 + 2);
+        memcpy((void *)textual_types[2]._0_8_,pbVar10,uVar5 * 2 + 2);
         textual_types[2]._24_8_ = uVar9;
       }
       uVar4 = _application_atom_xml_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
               ._16_8_;
       textual_types[2]._16_8_ = uVar5;
       textual_types[3]._16_16_ = (undefined1  [16])0x0;
-      pbVar11 = &
+      pbVar10 = &
                 _application_atom_xml_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
       ;
       if (7 < (ulonglong)
               _application_atom_xml_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
               ._24_8_) {
-        pbVar11 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
+        pbVar10 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
                   _application_atom_xml_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                   ._0_8_;
       }
       if ((ulonglong)
           _application_atom_xml_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
           ._16_8_ < 8) {
-        textual_types[3]._0_8_ = *(undefined8 *)pbVar11;
-        textual_types[3]._8_8_ = *(undefined8 *)&pbVar11->field_0x8;
+        textual_types[3]._0_8_ = *(undefined8 *)pbVar10;
+        textual_types[3]._8_8_ = *(undefined8 *)&pbVar10->field_0x8;
         textual_types[3]._24_8_ = 7;
       }
       else {
@@ -7845,28 +7843,28 @@ web::http::is_content_type_textual
         }
         textual_types[3]._0_8_ =
              std::allocator<wchar_t>::allocate((allocator<wchar_t> *)(textual_types + 3),uVar9 + 1);
-        memcpy((void *)textual_types[3]._0_8_,pbVar11,uVar4 * 2 + 2);
+        memcpy((void *)textual_types[3]._0_8_,pbVar10,uVar4 * 2 + 2);
         textual_types[3]._24_8_ = uVar9;
       }
       uVar5 = _application_http_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
               ._16_8_;
       textual_types[3]._16_8_ = uVar4;
       textual_types[4]._16_16_ = (undefined1  [16])0x0;
-      pbVar11 = &
+      pbVar10 = &
                 _application_http_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
       ;
       if (7 < (ulonglong)
               _application_http_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
               ._24_8_) {
-        pbVar11 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
+        pbVar10 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
                   _application_http_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                   ._0_8_;
       }
       if ((ulonglong)
           _application_http_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
           ._16_8_ < 8) {
-        textual_types[4]._0_8_ = *(undefined8 *)pbVar11;
-        textual_types[4]._8_8_ = *(undefined8 *)&pbVar11->field_0x8;
+        textual_types[4]._0_8_ = *(undefined8 *)pbVar10;
+        textual_types[4]._8_8_ = *(undefined8 *)&pbVar10->field_0x8;
         textual_types[4]._24_8_ = 7;
       }
       else {
@@ -7877,28 +7875,28 @@ web::http::is_content_type_textual
         }
         textual_types[4]._0_8_ =
              std::allocator<wchar_t>::allocate((allocator<wchar_t> *)(textual_types + 4),uVar9 + 1);
-        memcpy((void *)textual_types[4]._0_8_,pbVar11,uVar5 * 2 + 2);
+        memcpy((void *)textual_types[4]._0_8_,pbVar10,uVar5 * 2 + 2);
         textual_types[4]._24_8_ = uVar9;
       }
       uVar4 = _application_x_www_form_urlencoded_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
               ._16_8_;
       textual_types[4]._16_8_ = uVar5;
       textual_types[5]._16_16_ = (undefined1  [16])0x0;
-      pbVar11 = &
+      pbVar10 = &
                 _application_x_www_form_urlencoded_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
       ;
       if (7 < (ulonglong)
               _application_x_www_form_urlencoded_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
               ._24_8_) {
-        pbVar11 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
+        pbVar10 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
                   _application_x_www_form_urlencoded_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                   ._0_8_;
       }
       if ((ulonglong)
           _application_x_www_form_urlencoded_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
           ._16_8_ < 8) {
-        textual_types[5]._0_8_ = *(undefined8 *)pbVar11;
-        textual_types[5]._8_8_ = *(undefined8 *)&pbVar11->field_0x8;
+        textual_types[5]._0_8_ = *(undefined8 *)pbVar10;
+        textual_types[5]._8_8_ = *(undefined8 *)&pbVar10->field_0x8;
         textual_types[5]._24_8_ = 7;
       }
       else {
@@ -7909,7 +7907,7 @@ web::http::is_content_type_textual
         }
         textual_types[5]._0_8_ =
              std::allocator<wchar_t>::allocate((allocator<wchar_t> *)(textual_types + 5),uVar9 + 1);
-        memcpy((void *)textual_types[5]._0_8_,pbVar11,uVar4 * 2 + 2);
+        memcpy((void *)textual_types[5]._0_8_,pbVar10,uVar4 * 2 + 2);
         textual_types[5]._24_8_ = uVar9;
       }
       textual_types[5]._16_8_ = uVar4;
@@ -7918,7 +7916,7 @@ web::http::is_content_type_textual
       _Init_thread_footer(&DAT_1567854c8);
     }
   }
-  if (3 < *(ulonglong *)&param_1->field_0x10) {
+  if (3 < *(ulonglong *)&content_type->field_0x10) {
     local_58._16_8_ = 0;
     local_58._24_8_ = 7;
     local_58._0_2_ = 0;
@@ -7928,22 +7926,22 @@ web::http::is_content_type_textual
     local_78._16_8_ = 0;
     local_78._24_8_ = 7;
     local_78._0_2_ = 0;
-    uVar10 = 4;
-    if (*(ulonglong *)&param_1->field_0x10 < 4) {
-      uVar10 = *(ulong64 *)&param_1->field_0x10;
+    _Count = 4;
+    if (*(ulonglong *)&content_type->field_0x10 < 4) {
+      _Count = *(ulong64 *)&content_type->field_0x10;
     }
-    pbVar11 = param_1;
-    if (7 < *(ulonglong *)&param_1->field_0x18) {
-      pbVar11 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)
-                 param_1;
+    pbVar10 = content_type;
+    if (7 < *(ulonglong *)&content_type->field_0x18) {
+      pbVar10 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)
+                 content_type;
     }
     std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
-              (&local_78,(wchar_t *)pbVar11,uVar10);
+              (&local_78,(wchar_t *)pbVar10,_Count);
     bVar2 = true;
     bVar6 = true;
-    pbVar11 = &local_58;
+    pbVar10 = &local_58;
     if (7 < (ulonglong)local_58._24_8_) {
-      pbVar11 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
+      pbVar10 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
                 CONCAT62(local_58._2_6_,local_58._0_2_);
     }
     _Str1 = &local_78;
@@ -7951,7 +7949,7 @@ web::http::is_content_type_textual
       _Str1 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
               CONCAT62(local_78._2_6_,local_78._0_2_);
     }
-    iVar7 = _wcsicmp((wchar_t *)_Str1,(wchar_t *)pbVar11);
+    iVar7 = _wcsicmp((wchar_t *)_Str1,(wchar_t *)pbVar10);
     if (iVar7 == 0) {
       bVar3 = true;
       goto LAB_143a581b7;
@@ -7999,7 +7997,7 @@ LAB_143a581b7:
     bVar6 = is_content_type_one_of
                       (textual_types,
                        (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
-                       &DAT_1567854a0,param_1);
+                       &DAT_1567854a0,content_type);
   }
   return bVar6;
 }
@@ -8022,7 +8020,7 @@ LAB_143a581b7:
 
 bool __cdecl
 web::http::is_content_type_json
-          (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_1)
+          (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *content_type)
 
 {
   undefined8 uVar1;
@@ -8297,7 +8295,7 @@ web::http::is_content_type_json
   bVar3 = is_content_type_one_of
                     (json_types,
                      (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
-                     &DAT_1567855d0,param_1);
+                     &DAT_1567855d0,content_type);
   return bVar3;
 }
 
@@ -8312,9 +8310,9 @@ web::http::is_content_type_json
 
 void __cdecl
 web::http::parse_content_type_and_charset
-          (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_1,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_2,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_3)
+          (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *content_type,
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *content,
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *charset)
 
 {
   wchar_t wVar1;
@@ -8339,19 +8337,19 @@ web::http::parse_content_type_and_charset
   local_a8 = 0xfffffffffffffffe;
   local_40 = __security_cookie ^ (ulonglong)auStack_c8;
   uVar4 = std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
-          find_first_of(param_1,L";",0);
+          find_first_of(content_type,L";",0);
   if (uVar4 == 0xffffffffffffffff) {
-    if (param_2 != param_1) {
-      pbVar11 = param_1;
-      if (7 < *(ulonglong *)&param_1->field_0x18) {
+    if (content != content_type) {
+      pbVar11 = content_type;
+      if (7 < *(ulonglong *)&content_type->field_0x18) {
         pbVar11 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)
-                   param_1;
+                   content_type;
       }
       std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
-                (param_2,(wchar_t *)pbVar11,*(ulong64 *)&param_1->field_0x10);
+                (content,(wchar_t *)pbVar11,*(ulong64 *)&content_type->field_0x10);
     }
-    details::trim_whitespace(param_2);
-    bVar2 = is_content_type_json(param_2);
+    details::trim_whitespace(content);
+    bVar2 = is_content_type_json(content);
     if (bVar2) {
       pbVar11 = &
                 _utf8_charset_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
@@ -8399,13 +8397,13 @@ web::http::parse_content_type_and_charset
     }
     local_a0._16_8_ = uVar9;
     local_a0._24_8_ = uVar10;
-    if (param_3 != &local_a0) {
+    if (charset != &local_a0) {
       std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
-      _Tidy_deallocate(param_3);
-      *(undefined8 *)param_3 = local_a0._0_8_;
-      *(undefined8 *)&param_3->field_0x8 = local_a0._8_8_;
-      *(undefined8 *)&param_3->field_0x10 = local_a0._16_8_;
-      *(undefined8 *)&param_3->field_0x18 = local_a0._24_8_;
+      _Tidy_deallocate(charset);
+      *(undefined8 *)charset = local_a0._0_8_;
+      *(undefined8 *)&charset->field_0x8 = local_a0._8_8_;
+      *(undefined8 *)&charset->field_0x10 = local_a0._16_8_;
+      *(undefined8 *)&charset->field_0x18 = local_a0._24_8_;
       return;
     }
     if (uVar10 < 8) {
@@ -8428,17 +8426,17 @@ web::http::parse_content_type_and_charset
     local_a0._24_8_ = 7;
     local_a0._0_8_ = local_a0._0_8_ & 0xffffffffffff0000;
     uVar12 = uVar4;
-    if (*(ulonglong *)&param_1->field_0x10 < uVar4) {
-      uVar12 = *(ulong64 *)&param_1->field_0x10;
+    if (*(ulonglong *)&content_type->field_0x10 < uVar4) {
+      uVar12 = *(ulong64 *)&content_type->field_0x10;
     }
-    pbVar11 = param_1;
-    if (7 < *(ulonglong *)&param_1->field_0x18) {
+    pbVar11 = content_type;
+    if (7 < *(ulonglong *)&content_type->field_0x18) {
       pbVar11 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)
-                 param_1;
+                 content_type;
     }
     std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
               (&local_a0,(wchar_t *)pbVar11,uVar12);
-    if (param_2 == &local_a0) {
+    if (content == &local_a0) {
       if (7 < (ulonglong)local_a0._24_8_) {
         uVar9 = local_a0._24_8_ * 2 + 2;
         pbVar11 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
@@ -8458,36 +8456,36 @@ web::http::parse_content_type_and_charset
     }
     else {
       std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
-      _Tidy_deallocate(param_2);
-      *(undefined8 *)param_2 = local_a0._0_8_;
-      *(undefined8 *)&param_2->field_0x8 = local_a0._8_8_;
-      *(undefined8 *)&param_2->field_0x10 = local_a0._16_8_;
-      *(undefined8 *)&param_2->field_0x18 = local_a0._24_8_;
+      _Tidy_deallocate(content);
+      *(undefined8 *)content = local_a0._0_8_;
+      *(undefined8 *)&content->field_0x8 = local_a0._8_8_;
+      *(undefined8 *)&content->field_0x10 = local_a0._16_8_;
+      *(undefined8 *)&content->field_0x18 = local_a0._24_8_;
     }
-    details::trim_whitespace(param_2);
+    details::trim_whitespace(content);
     local_80._16_8_ = 0;
     local_80._24_8_ = 7;
     local_80._0_2_ = 0;
-    if (*(ulonglong *)&param_1->field_0x10 < uVar4 + 1) {
+    if (*(ulonglong *)&content_type->field_0x10 < uVar4 + 1) {
                     /* WARNING: Subroutine does not return */
       std::_String_val<std::_Simple_types<wchar_t>_>::_Xran();
     }
-    uVar6 = *(ulonglong *)&param_1->field_0x10 - (uVar4 + 1);
+    uVar6 = *(ulonglong *)&content_type->field_0x10 - (uVar4 + 1);
     uVar12 = 0xffffffffffffffff;
     if (uVar6 != 0xffffffffffffffff) {
       uVar12 = uVar6;
     }
-    if (7 < *(ulonglong *)&param_1->field_0x18) {
-      param_1 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)
-                 param_1;
+    if (7 < *(ulonglong *)&content_type->field_0x18) {
+      content_type = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)
+                      content_type;
     }
     std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
-              (&local_80,(wchar_t *)(&param_1->field_0x2 + uVar4 * 2),uVar12);
+              (&local_80,(wchar_t *)(&content_type->field_0x2 + uVar4 * 2),uVar12);
     details::trim_whitespace(&local_80);
     uVar4 = std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
             find_first_of(&local_80,L"=",0);
     if (uVar4 == 0xffffffffffffffff) {
-      bVar2 = is_content_type_json(param_2);
+      bVar2 = is_content_type_json(content);
       if (bVar2) {
         pbVar11 = &
                   _utf8_charset_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
@@ -8535,7 +8533,7 @@ web::http::parse_content_type_and_charset
       }
       local_a0._16_8_ = uVar9;
       local_a0._24_8_ = uVar10;
-      if (param_3 == &local_a0) {
+      if (charset == &local_a0) {
         if (7 < uVar10) {
           uVar9 = uVar10 * 2 + 2;
           pbVar11 = pbVar5;
@@ -8553,11 +8551,11 @@ web::http::parse_content_type_and_charset
       }
       else {
         std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
-        _Tidy_deallocate(param_3);
-        *(undefined8 *)param_3 = local_a0._0_8_;
-        *(undefined8 *)&param_3->field_0x8 = local_a0._8_8_;
-        *(undefined8 *)&param_3->field_0x10 = local_a0._16_8_;
-        *(undefined8 *)&param_3->field_0x18 = local_a0._24_8_;
+        _Tidy_deallocate(charset);
+        *(undefined8 *)charset = local_a0._0_8_;
+        *(undefined8 *)&charset->field_0x8 = local_a0._8_8_;
+        *(undefined8 *)&charset->field_0x10 = local_a0._16_8_;
+        *(undefined8 *)&charset->field_0x18 = local_a0._24_8_;
       }
     }
     else {
@@ -8630,7 +8628,7 @@ web::http::parse_content_type_and_charset
         std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
                   (&local_a0,(wchar_t *)(&pbVar11->field_0x2 + uVar4 * 2),uVar12);
         std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::operator=
-                  (param_3,&local_a0);
+                  (charset,&local_a0);
         if (7 < (ulonglong)local_a0._24_8_) {
           uVar9 = local_a0._24_8_ * 2 + 2;
           pbVar11 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
@@ -8648,35 +8646,35 @@ web::http::parse_content_type_and_charset
           ::operator_delete(pbVar11,uVar9);
         }
         pwVar7 = std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::back
-                           (param_3);
+                           (charset);
         wVar1 = *pwVar7;
         while (wVar1 == L';') {
-          lVar8 = *(longlong *)&param_3->field_0x10 + -1;
-          *(longlong *)&param_3->field_0x10 = lVar8;
-          pbVar11 = param_3;
-          if (7 < *(ulonglong *)&param_3->field_0x18) {
+          lVar8 = *(longlong *)&charset->field_0x10 + -1;
+          *(longlong *)&charset->field_0x10 = lVar8;
+          pbVar11 = charset;
+          if (7 < *(ulonglong *)&charset->field_0x18) {
             pbVar11 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)
-                       param_3;
+                       charset;
           }
           *(undefined2 *)((longlong)pbVar11 + lVar8 * 2) = 0;
           pwVar7 = std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
-                   back(param_3);
+                   back(charset);
           wVar1 = *pwVar7;
         }
-        details::trim_whitespace(param_3);
-        uVar9 = *(ulonglong *)&param_3->field_0x18;
-        pbVar11 = param_3;
+        details::trim_whitespace(charset);
+        uVar9 = *(ulonglong *)&charset->field_0x18;
+        pbVar11 = charset;
         if (7 < uVar9) {
           pbVar11 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)
-                     param_3;
+                     charset;
         }
         if (*(short *)pbVar11 == 0x22) {
-          pbVar11 = param_3;
+          pbVar11 = charset;
           if (7 < uVar9) {
             pbVar11 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)
-                       param_3;
+                       charset;
           }
-          lVar8 = *(longlong *)&param_3->field_0x10;
+          lVar8 = *(longlong *)&charset->field_0x10;
           if (*(short *)((longlong)pbVar11 + lVar8 * 2 + -2) == 0x22) {
             local_a0._16_8_ = 0;
             local_a0._24_8_ = 7;
@@ -8685,24 +8683,24 @@ web::http::parse_content_type_and_charset
                     /* WARNING: Subroutine does not return */
               std::_String_val<std::_Simple_types<wchar_t>_>::_Xran();
             }
-            pbVar11 = param_3;
+            pbVar11 = charset;
             if (7 < uVar9) {
               pbVar11 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-                          **)param_3;
+                          **)charset;
             }
             std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
                       (&local_a0,(wchar_t *)&pbVar11->field_0x2,
                        (ulonglong)(lVar8 - 1U < lVar8 - 2U) + lVar8 + -2);
             std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::operator=
-                      (param_3,&local_a0);
+                      (charset,&local_a0);
             std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
             ~basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>(&local_a0);
-            details::trim_whitespace(param_3);
+            details::trim_whitespace(charset);
           }
         }
       }
       else {
-        bVar2 = is_content_type_json(param_2);
+        bVar2 = is_content_type_json(content);
         if (bVar2) {
           pbVar11 = &
                     _utf8_charset_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
@@ -8747,7 +8745,7 @@ web::http::parse_content_type_and_charset
         local_a0._16_8_ = uVar10;
         local_a0._24_8_ = uVar9;
         std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::operator=
-                  (param_3,&local_a0);
+                  (charset,&local_a0);
         if (7 < (ulonglong)local_a0._24_8_) {
           uVar9 = local_a0._24_8_ * 2 + 2;
           pbVar11 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
@@ -8799,7 +8797,7 @@ web::http::parse_content_type_and_charset
 
 void __cdecl
 Concurrency::details::_ScheduleFuncWithAutoInline
-          (function<void___cdecl(void)> *param_1,_TaskInliningMode param_2)
+          (function<void___cdecl(void)> *_Func,_TaskInliningMode _InliningMode)
 
 {
   int *piVar1;
@@ -8825,14 +8823,14 @@ Concurrency::details::_ScheduleFuncWithAutoInline
   }
   else {
     ppuVar7[7] = (undefined *)0x0;
-    puVar4 = *(undefined8 **)&param_1->field_0x38;
+    puVar4 = *(undefined8 **)&_Func->field_0x38;
     local_res20 = ppuVar7;
     if (puVar4 != (undefined8 *)0x0) {
       puVar8 = (undefined *)(**(code **)*puVar4)(puVar4,ppuVar7);
       ppuVar7[7] = puVar8;
     }
   }
-  if (param_2 != _ForceInline) {
+  if (_InliningMode != _ForceInline) {
     psVar9 = get_ambient_scheduler();
     plVar10 = (longlong *)0x0;
     if (*(longlong *)&psVar9->field_0x8 != 0) {
@@ -8890,7 +8888,7 @@ Concurrency::details::_ScheduleFuncWithAutoInline
 
 void __thiscall
 Concurrency::streams::details::basic_producer_consumer_buffer<unsigned_char>::enqueue_request
-          (basic_producer_consumer_buffer<unsigned_char> *this,_request *param_1)
+          (basic_producer_consumer_buffer<unsigned_char> *this,_request *req)
 
 {
   undefined1 *puVar1;
@@ -8910,7 +8908,7 @@ Concurrency::streams::details::basic_producer_consumer_buffer<unsigned_char>::en
   if (iVar7 != 0) {
     std::_Throw_C_error(iVar7);
   }
-  uVar12 = param_1->m_count;
+  uVar12 = req->m_count;
   if (this->m_synced == 0) {
     uVar8 = (**(code **)(this->_padding_ + 0x40))(this);
     if (uVar8 < uVar12) {
@@ -8936,19 +8934,19 @@ Concurrency::streams::details::basic_producer_consumer_buffer<unsigned_char>::en
         }
         lVar2 = *(longlong *)(lVar2 + lVar10);
         *(undefined8 *)(lVar2 + 0x38) = 0;
-        puVar3 = *(undefined8 **)&(param_1->m_func).field_0x38;
+        puVar3 = *(undefined8 **)&(req->m_func).field_0x38;
         if (puVar3 != (undefined8 *)0x0) {
           uVar11 = (**(code **)*puVar3)(puVar3,lVar2);
           *(undefined8 *)(lVar2 + 0x38) = uVar11;
         }
-        *(ulong64 *)(lVar2 + 0x40) = param_1->m_count;
+        *(ulong64 *)(lVar2 + 0x40) = req->m_count;
         puVar1 = &(this->m_requests).c.field_0x20;
         *(longlong *)puVar1 = *(longlong *)puVar1 + 1;
         goto LAB_143a53ab0;
       }
     }
   }
-  plVar4 = *(longlong **)&(param_1->m_func).field_0x38;
+  plVar4 = *(longlong **)&(req->m_func).field_0x38;
   if (plVar4 == (longlong *)0x0) {
     std::_Xbad_function_call();
     return;
@@ -8959,10 +8957,10 @@ LAB_143a53ab0:
   if (iVar7 != 0) {
     std::_Throw_C_error(iVar7);
   }
-  p_Var5 = *(_request **)&(param_1->m_func).field_0x38;
+  p_Var5 = *(_request **)&(req->m_func).field_0x38;
   if (p_Var5 != (_request *)0x0) {
-    (**(code **)(*(longlong *)&p_Var5->m_func + 0x20))(p_Var5,p_Var5 != param_1);
-    *(undefined8 *)&(param_1->m_func).field_0x38 = 0;
+    (**(code **)(*(longlong *)&p_Var5->m_func + 0x20))(p_Var5,p_Var5 != req);
+    *(undefined8 *)&(req->m_func).field_0x38 = 0;
   }
   return;
 }
@@ -9003,7 +9001,7 @@ web::http::details::http_msg_base::parse_and_check_content_type
   undefined8 *puVar14;
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar15;
   undefined8 *puVar16;
-  ulong64 uVar17;
+  ulong64 _Count;
   undefined1 auStack_138 [32];
   undefined4 local_118;
   function<bool___cdecl(std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_&)>
@@ -9126,19 +9124,19 @@ LAB_143a58944:
       if (iVar7 < 0) goto LAB_143a58944;
     }
     if (puVar16 != puVar8) {
-      uVar17 = puVar16[10];
+      _Count = puVar16[10];
       pbVar15 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
                 (puVar16 + 8);
-      if (uVar17 == 0) {
+      if (_Count == 0) {
         if (&local_d8 != pbVar15) {
           if (7 < (ulonglong)puVar16[0xb]) {
             pbVar15 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)
                        pbVar15;
           }
-          uVar17 = 0;
+          _Count = 0;
 LAB_143a58980:
           std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
-                    (&local_d8,(wchar_t *)pbVar15,uVar17);
+                    (&local_d8,(wchar_t *)pbVar15,_Count);
         }
       }
       else if (&local_d8 != pbVar15) {
@@ -9324,7 +9322,7 @@ web::http::details::http_msg_base::extract_utf8string
   basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar10;
   ulonglong uVar11;
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar12;
-  ulonglong _Size;
+  ulonglong _Size_increase;
   undefined1 auStack_318 [32];
   undefined1 local_2e8 [24];
   undefined1 local_2d0 [16];
@@ -9906,11 +9904,12 @@ web::http::details::http_msg_base::extract_utf8string
     }
     uVar11 = (**(code **)(*(longlong *)local_2e8._8_8_ + 0x40))(local_2e8._8_8_);
     if ((ulonglong)local_148._16_8_ < uVar11) {
-      _Size = uVar11 - local_148._16_8_;
-      if ((ulonglong)(local_148._24_8_ - local_148._16_8_) < _Size) {
+      _Size_increase = uVar11 - local_148._16_8_;
+      if ((ulonglong)(local_148._24_8_ - local_148._16_8_) < _Size_increase) {
         std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::
         _Reallocate_grow_by<<lambda_e1befb086ad3257e3f042a63030725f7>,unsigned___int64,char>
-                  (&local_148,_Size,(<lambda_e1befb086ad3257e3f042a63030725f7>)0x0,_Size,'\0');
+                  (&local_148,_Size_increase,(<lambda_e1befb086ad3257e3f042a63030725f7>)0x0,
+                   _Size_increase,'\0');
       }
       else {
         pbVar10 = &local_148;
@@ -9920,8 +9919,8 @@ web::http::details::http_msg_base::extract_utf8string
         }
         pvVar9 = &pbVar10->field_0x0 + local_148._16_8_;
         local_148._16_8_ = uVar11;
-        memset(pvVar9,0,_Size);
-        *(undefined1 *)((longlong)pvVar9 + _Size) = 0;
+        memset(pvVar9,0,_Size_increase);
+        *(undefined1 *)((longlong)pvVar9 + _Size_increase) = 0;
       }
     }
     else {
@@ -10002,8 +10001,8 @@ LAB_143a56798:
 
 ulong64 __thiscall
 Concurrency::streams::details::basic_producer_consumer_buffer<unsigned_char>::read
-          (basic_producer_consumer_buffer<unsigned_char> *this,uchar *param_1,ulong64 param_2,
-          bool param_3)
+          (basic_producer_consumer_buffer<unsigned_char> *this,uchar *ptr,ulong64 count,bool advance
+          )
 
 {
   int *piVar1;
@@ -10016,10 +10015,10 @@ Concurrency::streams::details::basic_producer_consumer_buffer<unsigned_char>::re
   ulonglong uVar8;
   ulonglong _Size;
   ulonglong uVar9;
-  ulong64 uVar10;
+  ulong64 count_00;
   
   uVar8 = *(ulonglong *)&(this->m_blocks).field_0x18;
-  uVar10 = 0;
+  count_00 = 0;
   plVar3 = *(longlong **)&this->m_blocks;
   if (uVar8 != *(longlong *)&(this->m_blocks).field_0x20 + uVar8) {
     do {
@@ -10040,7 +10039,7 @@ Concurrency::streams::details::basic_producer_consumer_buffer<unsigned_char>::re
         plVar7 = (longlong *)puVar4[1];
       }
       plVar5 = (longlong *)*puVar4;
-      uVar9 = param_2 - uVar10;
+      uVar9 = count - count_00;
       _Size = uVar9;
       if ((ulonglong)(plVar5[1] - *plVar5) <= uVar9) {
         _Size = plVar5[1] - *plVar5;
@@ -10049,12 +10048,12 @@ Concurrency::streams::details::basic_producer_consumer_buffer<unsigned_char>::re
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
-      memmove(param_1 + uVar10,(void *)(plVar5[3] + *plVar5),_Size);
-      if (param_3) {
+      memmove(ptr + count_00,(void *)(plVar5[3] + *plVar5),_Size);
+      if (advance) {
         *plVar5 = *plVar5 + _Size;
       }
-      uVar10 = uVar10 + _Size;
-      if (uVar10 == param_2) {
+      count_00 = count_00 + _Size;
+      if (count_00 == count) {
         if (plVar7 != (longlong *)0x0) {
           LOCK();
           plVar3 = plVar7 + 1;
@@ -10097,10 +10096,10 @@ Concurrency::streams::details::basic_producer_consumer_buffer<unsigned_char>::re
     } while (uVar8 != *(longlong *)&(this->m_blocks).field_0x18 +
                       *(longlong *)&(this->m_blocks).field_0x20);
   }
-  if (param_3) {
-    update_read_head(this,uVar10);
+  if (advance) {
+    update_read_head(this,count_00);
   }
-  return uVar10;
+  return count_00;
 }
 
 
@@ -10108,7 +10107,7 @@ Concurrency::streams::details::basic_producer_consumer_buffer<unsigned_char>::re
 
 void __thiscall
 Concurrency::streams::details::basic_producer_consumer_buffer<unsigned_char>::update_read_head
-          (basic_producer_consumer_buffer<unsigned_char> *this,ulong64 param_1)
+          (basic_producer_consumer_buffer<unsigned_char> *this,ulong64 count)
 
 {
   longlong *plVar1;
@@ -10120,12 +10119,12 @@ Concurrency::streams::details::basic_producer_consumer_buffer<unsigned_char>::up
   longlong *plVar7;
   ulong64 uVar8;
   
-  this->m_total = this->m_total - param_1;
-  this->m_total_read = this->m_total_read + param_1;
+  this->m_total = this->m_total - count;
+  this->m_total_read = this->m_total_read + count;
   uVar5 = this->m_synced;
   if (uVar5 != 0) {
-    uVar8 = uVar5 - param_1;
-    if (uVar5 <= param_1) {
+    uVar8 = uVar5 - count;
+    if (uVar5 <= count) {
       uVar8 = 0;
     }
     this->m_synced = uVar8;
@@ -10212,7 +10211,7 @@ web::http::details::http_msg_base::extract_utf16string
   basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar9;
   ulonglong uVar10;
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar11;
-  ulonglong _Size;
+  ulonglong _Size_increase;
   undefined1 auStack_308 [32];
   undefined1 local_2d8 [24];
   undefined1 local_2c0 [16];
@@ -10777,11 +10776,12 @@ web::http::details::http_msg_base::extract_utf16string
       }
       uVar10 = (**(code **)(*(longlong *)local_2d8._8_8_ + 0x40))(local_2d8._8_8_);
       if ((ulonglong)local_190._16_8_ < uVar10) {
-        _Size = uVar10 - local_190._16_8_;
-        if ((ulonglong)(local_190._24_8_ - local_190._16_8_) < _Size) {
+        _Size_increase = uVar10 - local_190._16_8_;
+        if ((ulonglong)(local_190._24_8_ - local_190._16_8_) < _Size_increase) {
           std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::
           _Reallocate_grow_by<<lambda_e1befb086ad3257e3f042a63030725f7>,unsigned___int64,char>
-                    (&local_190,_Size,(<lambda_e1befb086ad3257e3f042a63030725f7>)0x0,_Size,'\0');
+                    (&local_190,_Size_increase,(<lambda_e1befb086ad3257e3f042a63030725f7>)0x0,
+                     _Size_increase,'\0');
         }
         else {
           pbVar9 = &local_190;
@@ -10791,8 +10791,8 @@ web::http::details::http_msg_base::extract_utf16string
           }
           pvVar8 = &pbVar9->field_0x0 + local_190._16_8_;
           local_190._16_8_ = uVar10;
-          memset(pvVar8,0,_Size);
-          *(undefined1 *)((longlong)pvVar8 + _Size) = 0;
+          memset(pvVar8,0,_Size_increase);
+          *(undefined1 *)((longlong)pvVar8 + _Size_increase) = 0;
         }
       }
       else {
@@ -10904,7 +10904,7 @@ web::http::details::http_msg_base::extract_string
   basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar10;
   ulonglong uVar11;
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar12;
-  ulonglong _Size;
+  ulonglong _Size_increase;
   undefined1 auStack_3a8 [32];
   undefined1 local_378 [24];
   undefined1 local_360 [16];
@@ -11595,11 +11595,12 @@ web::http::details::http_msg_base::extract_string
     }
     uVar11 = (**(code **)(*(longlong *)local_378._8_8_ + 0x40))(local_378._8_8_);
     if ((ulonglong)local_1d0._16_8_ < uVar11) {
-      _Size = uVar11 - local_1d0._16_8_;
-      if ((ulonglong)(local_1d0._24_8_ - local_1d0._16_8_) < _Size) {
+      _Size_increase = uVar11 - local_1d0._16_8_;
+      if ((ulonglong)(local_1d0._24_8_ - local_1d0._16_8_) < _Size_increase) {
         std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::
         _Reallocate_grow_by<<lambda_e1befb086ad3257e3f042a63030725f7>,unsigned___int64,char>
-                  (&local_1d0,_Size,(<lambda_e1befb086ad3257e3f042a63030725f7>)0x0,_Size,'\0');
+                  (&local_1d0,_Size_increase,(<lambda_e1befb086ad3257e3f042a63030725f7>)0x0,
+                   _Size_increase,'\0');
       }
       else {
         pbVar10 = &local_1d0;
@@ -11609,8 +11610,8 @@ web::http::details::http_msg_base::extract_string
         }
         pvVar9 = &pbVar10->field_0x0 + local_1d0._16_8_;
         local_1d0._16_8_ = uVar11;
-        memset(pvVar9,0,_Size);
-        *(undefined1 *)((longlong)pvVar9 + _Size) = 0;
+        memset(pvVar9,0,_Size_increase);
+        *(undefined1 *)((longlong)pvVar9 + _Size_increase) = 0;
       }
     }
     else {
@@ -11711,7 +11712,8 @@ LAB_143a548ea:
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-value __thiscall web::http::details::http_msg_base::_extract_json(http_msg_base *this,bool param_1)
+value __thiscall
+web::http::details::http_msg_base::_extract_json(http_msg_base *this,bool ignore_content_type)
 
 {
   longlong *plVar1;
@@ -11776,7 +11778,7 @@ value __thiscall web::http::details::http_msg_base::_extract_json(http_msg_base 
   ulonglong local_30;
   
   this_00._1_7_ = in_register_00000011;
-  this_00._0_1_ = param_1;
+  this_00._0_1_ = ignore_content_type;
   local_380 = 0xfffffffffffffffe;
   local_30 = __security_cookie ^ (ulonglong)auStack_408;
   local_108._0_8_ =
@@ -11799,7 +11801,7 @@ value __thiscall web::http::details::http_msg_base::_extract_json(http_msg_base 
   }
   if (local_260 == 0) {
     pbVar6 = extract_string(this,&local_290,in_R8B);
-    json::value::value((value *)this_00,pbVar6);
+    web::json::value::value((value *)this_00,pbVar6);
     if (local_258 < 8) {
       return (value)this_00;
     }
@@ -11906,8 +11908,9 @@ value __thiscall web::http::details::http_msg_base::_extract_json(http_msg_base 
                 (&local_190,
                  (basic_string<wchar_t,struct_std::char_traits<wchar_t>,class_std::allocator<wchar_t>_>
                   *)pbVar6);
-      json::value::parse((basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *
-                         )this_00);
+      web::json::value::parse
+                ((basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)this_00
+                );
       if (7 < (ulonglong)local_190._24_8_) {
         uVar10 = local_190._24_8_ * 2 + 2;
         pvVar3 = (void *)CONCAT62(local_190._2_6_,local_190._0_2_);
@@ -12106,8 +12109,9 @@ value __thiscall web::http::details::http_msg_base::_extract_json(http_msg_base 
               local_210._24_8_ = 7;
               local_210._0_2_ = 0;
               `anonymous_namespace'::convert_utf16_to_string_t(&local_150,&local_348);
-              json::value::parse((basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-                                  *)this_00);
+              web::json::value::parse
+                        ((basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *
+                         )this_00);
               if (7 < (ulonglong)local_150._24_8_) {
                 uVar10 = local_150._24_8_ * 2 + 2;
                 pvVar3 = (void *)CONCAT62(local_150._2_6_,local_150._0_2_);
@@ -12234,8 +12238,9 @@ value __thiscall web::http::details::http_msg_base::_extract_json(http_msg_base 
                     local_1d0._24_8_ = 7;
                     local_1d0._0_2_ = 0;
                     `anonymous_namespace'::convert_utf16be_to_string_t(&local_c8,&local_328,false);
-                    json::value::parse((basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-                                        *)this_00);
+                    web::json::value::parse
+                              ((basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
+                                *)this_00);
                     std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
                     ~basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
                               (&local_c8);
@@ -12320,8 +12325,9 @@ value __thiscall web::http::details::http_msg_base::_extract_json(http_msg_base 
               uStack_390 = 0;
               uStack_388 = 7;
               local_3a0 = (ulonglong)(uint6)local_1f0._2_6_ << 0x10;
-              json::value::parse((basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-                                  *)this_00);
+              web::json::value::parse
+                        ((basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *
+                         )this_00);
               if (7 < uStack_198) {
                 uVar10 = uStack_198 * 2 + 2;
                 pvVar7 = local_1b0;
@@ -12444,8 +12450,9 @@ value __thiscall web::http::details::http_msg_base::_extract_json(http_msg_base 
         }
       }
       utility::conversions::to_string_t(&local_130,&local_230);
-      json::value::parse((basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *
-                         )this_00);
+      web::json::value::parse
+                ((basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)this_00
+                );
       if (7 < (ulonglong)local_130._24_8_) {
         uVar10 = local_130._24_8_ * 2 + 2;
         pvVar3 = (void *)CONCAT62(local_130._2_6_,local_130._0_2_);
@@ -12551,7 +12558,7 @@ web::http::details::http_msg_base::_extract_vector
   int iVar3;
   longlong lVar4;
   task_group_status tVar5;
-  ulong64 uVar6;
+  ulong64 _Newsize;
   undefined1 auStack_118 [32];
   undefined4 local_f8;
   _Task_impl_base *local_f0;
@@ -12589,13 +12596,13 @@ web::http::details::http_msg_base::_extract_vector
                     /* WARNING: Subroutine does not return */
     _CxxThrowException(&local_b8,(ThrowInfo *)&_TI3_AVinvalid_argument_std__);
   }
-  uVar6 = (**(code **)(*(longlong *)local_d0._8_8_ + 0x40))(local_d0._8_8_);
+  _Newsize = (**(code **)(*(longlong *)local_d0._8_8_ + 0x40))(local_d0._8_8_);
   std::vector<unsigned_char,std::allocator<unsigned_char>_>::
   _Resize<<lambda_2b51424039c320f102fd798e073c89b2>_>
-            (__return_storage_ptr__,uVar6,
+            (__return_storage_ptr__,_Newsize,
              (<lambda_2b51424039c320f102fd798e073c89b2>)__return_storage_ptr__);
   (**(code **)(*(longlong *)local_d0._8_8_ + 0xa8))
-            (local_d0._8_8_,&local_f0,*(undefined8 *)__return_storage_ptr__,uVar6);
+            (local_d0._8_8_,&local_f0,*(undefined8 *)__return_storage_ptr__,_Newsize);
   local_f8 = 3;
   if (local_f0 != (_Task_impl_base *)0x0) {
     tVar5 = Concurrency::details::_Task_impl_base::_Wait(local_f0);
@@ -13423,7 +13430,7 @@ web::http::http_headers_body_to_string
   undefined8 *puVar16;
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar17;
   undefined8 *puVar18;
-  ulong64 uVar19;
+  ulong64 _Count;
   undefined1 auStack_1d8 [32];
   undefined4 local_1b8;
   basic_istream<unsigned_char> local_1b0;
@@ -13576,19 +13583,19 @@ LAB_143a57689:
     if (iVar9 < 0) goto LAB_143a57689;
   }
   if (puVar18 == puVar11) goto LAB_143a5776c;
-  uVar19 = puVar18[10];
+  _Count = puVar18[10];
   pbVar17 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
             (puVar18 + 8);
-  if (uVar19 == 0) {
+  if (_Count == 0) {
     if (&local_88 != pbVar17) {
       if (7 < (ulonglong)puVar18[0xb]) {
         pbVar17 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)
                    pbVar17;
       }
-      uVar19 = 0;
+      _Count = 0;
 LAB_143a576c9:
       std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
-                (&local_88,(wchar_t *)pbVar17,uVar19);
+                (&local_88,(wchar_t *)pbVar17,_Count);
     }
   }
   else if (&local_88 != pbVar17) {
@@ -13725,19 +13732,19 @@ web::http::details::http_msg_base::to_string
 
 void __cdecl
 web::http::set_content_type_if_not_present
-          (http_headers *param_1,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_2)
+          (http_headers *headers,
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *content_type)
 
 {
   void *pvVar1;
   int iVar2;
   undefined8 *puVar3;
   wchar_t *pwVar4;
-  void *pvVar5;
-  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar6;
-  ulonglong uVar7;
-  undefined8 *puVar8;
-  undefined8 *puVar9;
+  void *ptr;
+  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar5;
+  ulonglong size;
+  undefined8 *puVar6;
+  undefined8 *puVar7;
   undefined1 auStack_68 [32];
   undefined8 local_48;
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> local_40;
@@ -13748,100 +13755,100 @@ web::http::set_content_type_if_not_present
   local_40._16_8_ = 0;
   local_40._24_8_ = 7;
   local_40._0_2_ = 0;
-  puVar3 = *(undefined8 **)&param_1->m_headers;
-  puVar8 = (undefined8 *)puVar3[1];
-  puVar9 = puVar3;
+  puVar3 = *(undefined8 **)&headers->m_headers;
+  puVar6 = (undefined8 *)puVar3[1];
+  puVar7 = puVar3;
   if (*(char *)((longlong)puVar3[1] + 0x19) == '\0') {
     do {
-      pbVar6 = &
+      pbVar5 = &
                _content_type_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
       ;
       if (7 < (ulonglong)
               _content_type_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
               ._24_8_) {
-        pbVar6 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
+        pbVar5 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
                  _content_type_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                  ._0_8_;
       }
-      pwVar4 = (wchar_t *)(puVar8 + 4);
-      if (7 < (ulonglong)puVar8[7]) {
+      pwVar4 = (wchar_t *)(puVar6 + 4);
+      if (7 < (ulonglong)puVar6[7]) {
         pwVar4 = *(wchar_t **)pwVar4;
       }
-      iVar2 = _wcsicmp(pwVar4,(wchar_t *)pbVar6);
+      iVar2 = _wcsicmp(pwVar4,(wchar_t *)pbVar5);
       if (iVar2 < 0) {
-        puVar3 = (undefined8 *)puVar8[2];
+        puVar3 = (undefined8 *)puVar6[2];
       }
       else {
-        puVar3 = (undefined8 *)*puVar8;
-        puVar9 = puVar8;
+        puVar3 = (undefined8 *)*puVar6;
+        puVar7 = puVar6;
       }
-      puVar8 = puVar3;
+      puVar6 = puVar3;
     } while (*(char *)((longlong)puVar3 + 0x19) == '\0');
-    puVar3 = *(undefined8 **)&param_1->m_headers;
+    puVar3 = *(undefined8 **)&headers->m_headers;
   }
-  if (puVar9 != puVar3) {
-    pwVar4 = (wchar_t *)(puVar9 + 4);
-    if (7 < (ulonglong)puVar9[7]) {
+  if (puVar7 != puVar3) {
+    pwVar4 = (wchar_t *)(puVar7 + 4);
+    if (7 < (ulonglong)puVar7[7]) {
       pwVar4 = *(wchar_t **)pwVar4;
     }
-    pbVar6 = &
+    pbVar5 = &
              _content_type_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
     ;
     if (7 < (ulonglong)
             _content_type_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
             ._24_8_) {
-      pbVar6 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
+      pbVar5 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
                _content_type_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                ._0_8_;
     }
-    iVar2 = _wcsicmp((wchar_t *)pbVar6,pwVar4);
-    puVar3 = *(undefined8 **)&param_1->m_headers;
+    iVar2 = _wcsicmp((wchar_t *)pbVar5,pwVar4);
+    puVar3 = *(undefined8 **)&headers->m_headers;
     if (-1 < iVar2) goto LAB_143a5aa22;
   }
-  puVar9 = puVar3;
+  puVar7 = puVar3;
 LAB_143a5aa22:
-  if (puVar9 == puVar3) {
+  if (puVar7 == puVar3) {
     http_headers::
     add<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>
-              (param_1,&
+              (headers,&
                        _content_type_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-               ,param_2);
+               ,content_type);
   }
   else {
-    pbVar6 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
-             (puVar9 + 8);
-    if (puVar9[10] == 0) {
-      if (&local_40 != pbVar6) {
-        if (7 < (ulonglong)puVar9[0xb]) {
-          pbVar6 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)
-                    pbVar6;
+    pbVar5 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
+             (puVar7 + 8);
+    if (puVar7[10] == 0) {
+      if (&local_40 != pbVar5) {
+        if (7 < (ulonglong)puVar7[0xb]) {
+          pbVar5 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)
+                    pbVar5;
         }
         std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
-                  (&local_40,(wchar_t *)pbVar6,0);
+                  (&local_40,(wchar_t *)pbVar5,0);
       }
     }
-    else if (&local_40 != pbVar6) {
-      if (7 < (ulonglong)puVar9[0xb]) {
-        pbVar6 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)
-                  pbVar6;
+    else if (&local_40 != pbVar5) {
+      if (7 < (ulonglong)puVar7[0xb]) {
+        pbVar5 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)
+                  pbVar5;
       }
       std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
-                (&local_40,(wchar_t *)pbVar6,puVar9[10]);
+                (&local_40,(wchar_t *)pbVar5,puVar7[10]);
     }
   }
   if (7 < (ulonglong)local_40._24_8_) {
-    uVar7 = local_40._24_8_ * 2 + 2;
+    size = local_40._24_8_ * 2 + 2;
     pvVar1 = (void *)CONCAT62(local_40._2_6_,local_40._0_2_);
-    pvVar5 = pvVar1;
-    if (0xfff < uVar7) {
-      uVar7 = local_40._24_8_ * 2 + 0x29;
-      pvVar5 = *(void **)((longlong)pvVar1 + -8);
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar5))) {
+    ptr = pvVar1;
+    if (0xfff < size) {
+      size = local_40._24_8_ * 2 + 0x29;
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar5,uVar7);
+    ::operator_delete(ptr,size);
   }
   return;
 }
@@ -13854,13 +13861,13 @@ LAB_143a5aa22:
 
 void __thiscall
 web::http::details::http_msg_base::set_body
-          (http_msg_base *this,basic_istream<unsigned_char> *param_1,
-          basic_string<char,std::char_traits<char>,std::allocator<char>_> *param_2)
+          (http_msg_base *this,basic_istream<unsigned_char> *instream,
+          basic_string<char,std::char_traits<char>,std::allocator<char>_> *contentType)
 
 {
-  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar1;
-  void *pvVar2;
-  ulonglong uVar3;
+  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *content_type;
+  void *ptr;
+  ulonglong size;
   undefined1 auStack_58 [32];
   undefined8 local_38;
   void *local_30 [3];
@@ -13869,24 +13876,24 @@ web::http::details::http_msg_base::set_body
   
   local_38 = 0xfffffffffffffffe;
   local_10 = __security_cookie ^ (ulonglong)auStack_58;
-  pbVar1 = utility::conversions::utf8_to_utf16
-                     ((basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
-                      local_30,param_2);
-  set_content_type_if_not_present(&this->m_headers,pbVar1);
+  content_type = utility::conversions::utf8_to_utf16
+                           ((basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
+                             *)local_30,contentType);
+  set_content_type_if_not_present(&this->m_headers,content_type);
   if (7 < local_18) {
-    uVar3 = local_18 * 2 + 2;
-    pvVar2 = local_30[0];
-    if (0xfff < uVar3) {
-      uVar3 = local_18 * 2 + 0x29;
-      pvVar2 = *(void **)((longlong)local_30[0] + -8);
-      if (0x1f < (ulonglong)((longlong)local_30[0] + (-8 - (longlong)pvVar2))) {
+    size = local_18 * 2 + 2;
+    ptr = local_30[0];
+    if (0xfff < size) {
+      size = local_18 * 2 + 0x29;
+      ptr = *(void **)((longlong)local_30[0] + -8);
+      if (0x1f < (ulonglong)((longlong)local_30[0] + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
   }
-  set_instream(this,param_1);
+  set_instream(this,instream);
   return;
 }
 
@@ -13895,12 +13902,12 @@ web::http::details::http_msg_base::set_body
 
 void __thiscall
 web::http::details::http_msg_base::set_body
-          (http_msg_base *this,basic_istream<unsigned_char> *param_1,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_2)
+          (http_msg_base *this,basic_istream<unsigned_char> *instream,
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *contentType)
 
 {
-  set_content_type_if_not_present(&this->m_headers,param_2);
-  set_instream(this,param_1);
+  set_content_type_if_not_present(&this->m_headers,contentType);
+  set_instream(this,instream);
   return;
 }
 
@@ -13909,13 +13916,13 @@ web::http::details::http_msg_base::set_body
 
 void __thiscall
 web::http::details::http_msg_base::set_body
-          (http_msg_base *this,basic_istream<unsigned_char> *param_1,ulong64 param_2,
-          basic_string<char,std::char_traits<char>,std::allocator<char>_> *param_3)
+          (http_msg_base *this,basic_istream<unsigned_char> *instream,ulong64 contentLength,
+          basic_string<char,std::char_traits<char>,std::allocator<char>_> *contentType)
 
 {
-  http_headers::set_content_length(&this->m_headers,param_2);
-  set_body(this,param_1,param_3);
-  Concurrency::task_completion_event<unsigned___int64>::set(&this->m_data_available,param_2);
+  http_headers::set_content_length(&this->m_headers,contentLength);
+  set_body(this,instream,contentType);
+  Concurrency::task_completion_event<unsigned___int64>::set(&this->m_data_available,contentLength);
   return;
 }
 
@@ -13924,14 +13931,14 @@ web::http::details::http_msg_base::set_body
 
 void __thiscall
 web::http::details::http_msg_base::set_body
-          (http_msg_base *this,basic_istream<unsigned_char> *param_1,ulong64 param_2,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_3)
+          (http_msg_base *this,basic_istream<unsigned_char> *instream,ulong64 contentLength,
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *contentType)
 
 {
-  http_headers::set_content_length(&this->m_headers,param_2);
-  set_content_type_if_not_present(&this->m_headers,param_3);
-  set_instream(this,param_1);
-  Concurrency::task_completion_event<unsigned___int64>::set(&this->m_data_available,param_2);
+  http_headers::set_content_length(&this->m_headers,contentLength);
+  set_content_type_if_not_present(&this->m_headers,contentType);
+  set_instream(this,instream);
+  Concurrency::task_completion_event<unsigned___int64>::set(&this->m_data_available,contentLength);
   return;
 }
 
@@ -13944,7 +13951,7 @@ web::http::details::http_msg_base::set_body
 _http_request * __thiscall
 web::http::details::_http_request::_http_request
           (_http_request *this,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_1)
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *mtd)
 
 {
   undefined8 uVar1;
@@ -13960,30 +13967,30 @@ web::http::details::_http_request::_http_request
   local_48 = 0xfffffffffffffffe;
   local_18 = __security_cookie ^ (ulonglong)auStack_68;
   local_40 = this;
-  local_20 = param_1;
+  local_20 = mtd;
   http_msg_base::http_msg_base((http_msg_base *)this);
   this->_padding_ = 0;
   this->_padding_ = 0;
   this->_padding_ = (longlong)vftable;
   *(undefined8 *)&(this->m_method).field_0x10 = 0;
   *(undefined8 *)&(this->m_method).field_0x18 = 0;
-  uVar1 = *(undefined8 *)&param_1->field_0x8;
-  uVar2 = *(undefined8 *)&param_1->field_0x10;
-  uVar3 = *(undefined8 *)&param_1->field_0x18;
-  *(undefined8 *)&this->m_method = *(undefined8 *)param_1;
+  uVar1 = *(undefined8 *)&mtd->field_0x8;
+  uVar2 = *(undefined8 *)&mtd->field_0x10;
+  uVar3 = *(undefined8 *)&mtd->field_0x18;
+  *(undefined8 *)&this->m_method = *(undefined8 *)mtd;
   *(undefined8 *)&(this->m_method).field_0x8 = uVar1;
   *(undefined8 *)&(this->m_method).field_0x10 = uVar2;
   *(undefined8 *)&(this->m_method).field_0x18 = uVar3;
-  *(undefined8 *)&param_1->field_0x10 = 0;
-  *(undefined8 *)&param_1->field_0x18 = 7;
-  *(undefined2 *)param_1 = 0;
+  *(undefined8 *)&mtd->field_0x10 = 0;
+  *(undefined8 *)&mtd->field_0x18 = 7;
+  *(undefined2 *)mtd = 0;
   this->m_initiated_response = (atomic<long>)0x0;
   this->m_server_context =
        (unique_ptr<web::http::details::_http_server_context,std::default_delete<web::http::details::_http_server_context>_>
         )0x0;
   (this->m_cancellationToken)._M_Impl = (_CancellationTokenState *)0x0;
-  uri::uri(&this->m_base_uri);
-  uri::uri(&this->m_uri);
+  web::uri::uri(&this->m_base_uri);
+  web::uri::uri(&this->m_uri);
   *(undefined8 *)&(this->m_listener_path).field_0x10 = 0;
   *(undefined8 *)&(this->m_listener_path).field_0x18 = 7;
   *(undefined2 *)&this->m_listener_path = 0;
@@ -14007,7 +14014,7 @@ web::http::details::_http_request::_http_request
   *(undefined8 *)&(this->m_bodyVector).field_0x10 = 0;
   if (*(longlong *)&(this->m_method).field_0x10 != 0) {
     std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
-    ~basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>(param_1);
+    ~basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>(mtd);
     return this;
   }
   std::invalid_argument::invalid_argument
@@ -14022,8 +14029,8 @@ web::http::details::_http_request::_http_request
 void __cdecl
 std::
 _Enable_shared_from_this1<Concurrency::streams::details::basic_ostream_helper<unsigned_char>,Concurrency::streams::details::basic_ostream_helper<unsigned_char>_>
-          (shared_ptr<Concurrency::streams::details::basic_ostream_helper<unsigned_char>_> *param_1,
-          basic_ostream_helper<unsigned_char> *param_2,integral_constant<bool,0> param_3)
+          (shared_ptr<Concurrency::streams::details::basic_ostream_helper<unsigned_char>_> *__formal
+          ,basic_ostream_helper<unsigned_char> *__formal_2,integral_constant<bool,0> __formal_3)
 
 {
   return;
@@ -14036,7 +14043,7 @@ void __cdecl
 std::
 _Enable_shared_from_this1<Concurrency::streams::details::basic_producer_consumer_buffer<unsigned_char>::_block,Concurrency::streams::details::basic_producer_consumer_buffer<unsigned_char>::_block>
           (shared_ptr<Concurrency::streams::details::basic_producer_consumer_buffer<unsigned_char>::_block>
-           *param_1,_block *param_2,integral_constant<bool,0> param_3)
+           *__formal,_block *__formal_2,integral_constant<bool,0> __formal_3)
 
 {
   return;
@@ -14049,7 +14056,7 @@ _http_request * __thiscall
 web::http::details::_http_request::_http_request
           (_http_request *this,
           unique_ptr<web::http::details::_http_server_context,std::default_delete<web::http::details::_http_server_context>_>
-          param_1)
+          server_context)
 
 {
   unique_ptr<web::http::details::_http_server_context,std::default_delete<web::http::details::_http_server_context>_>
@@ -14069,12 +14076,12 @@ web::http::details::_http_request::_http_request
   *(undefined2 *)&this->m_method = 0;
   this->m_initiated_response = (atomic<long>)0x0;
   uVar1 = *(unique_ptr<web::http::details::_http_server_context,std::default_delete<web::http::details::_http_server_context>_>
-            *)param_1;
-  *(undefined8 *)param_1 = 0;
+            *)server_context;
+  *(undefined8 *)server_context = 0;
   this->m_server_context = uVar1;
   (this->m_cancellationToken)._M_Impl = (_CancellationTokenState *)0x0;
-  uri::uri(&this->m_base_uri);
-  uri::uri(&this->m_uri);
+  web::uri::uri(&this->m_base_uri);
+  web::uri::uri(&this->m_uri);
   *(undefined8 *)&(this->m_listener_path).field_0x10 = 0;
   *(undefined8 *)&(this->m_listener_path).field_0x18 = 7;
   *(undefined2 *)&this->m_listener_path = 0;
@@ -14096,7 +14103,7 @@ web::http::details::_http_request::_http_request
   *(undefined8 *)&this->m_bodyVector = 0;
   *(undefined8 *)&(this->m_bodyVector).field_0x8 = 0;
   *(undefined8 *)&(this->m_bodyVector).field_0x10 = 0;
-  puVar2 = *(undefined8 **)param_1;
+  puVar2 = *(undefined8 **)server_context;
   if (puVar2 != (undefined8 *)0x0) {
     (**(code **)*puVar2)(puVar2,1,in_R8,in_R9,uVar3);
   }
@@ -14109,8 +14116,8 @@ web::http::details::_http_request::_http_request
 void __cdecl
 std::
 _Enable_shared_from_this<Concurrency::streams::details::basic_ostream_helper<unsigned_char>,Concurrency::streams::details::basic_ostream_helper<unsigned_char>_>
-          (shared_ptr<Concurrency::streams::details::basic_ostream_helper<unsigned_char>_> *param_1,
-          basic_ostream_helper<unsigned_char> *param_2)
+          (shared_ptr<Concurrency::streams::details::basic_ostream_helper<unsigned_char>_> *_This,
+          basic_ostream_helper<unsigned_char> *_Ptr)
 
 {
   return;
@@ -14123,7 +14130,7 @@ void __cdecl
 std::
 _Enable_shared_from_this<Concurrency::streams::details::basic_producer_consumer_buffer<unsigned_char>,Concurrency::streams::details::basic_producer_consumer_buffer<unsigned_char>_>
           (shared_ptr<Concurrency::streams::details::basic_producer_consumer_buffer<unsigned_char>_>
-           *param_1,basic_producer_consumer_buffer<unsigned_char> *param_2)
+           *_This,basic_producer_consumer_buffer<unsigned_char> *_Ptr)
 
 {
   int *piVar1;
@@ -14132,24 +14139,24 @@ _Enable_shared_from_this<Concurrency::streams::details::basic_producer_consumer_
   longlong lVar4;
   longlong *plVar5;
   
-  if ((param_2 != (basic_producer_consumer_buffer<unsigned_char> *)0x0) &&
-     ((param_2->_padding_ == 0 || (*(int *)(param_2->_padding_ + 8) == 0)))) {
+  if ((_Ptr != (basic_producer_consumer_buffer<unsigned_char> *)0x0) &&
+     ((_Ptr->_padding_ == 0 || (*(int *)(_Ptr->_padding_ + 8) == 0)))) {
     plVar5 = (longlong *)0x0;
-    if (*(longlong *)&param_1->field_0x8 != 0) {
+    if (*(longlong *)&_This->field_0x8 != 0) {
       LOCK();
-      piVar1 = (int *)(*(longlong *)&param_1->field_0x8 + 8);
+      piVar1 = (int *)(*(longlong *)&_This->field_0x8 + 8);
       *piVar1 = *piVar1 + 1;
       UNLOCK();
-      plVar5 = *(longlong **)&param_1->field_0x8;
+      plVar5 = *(longlong **)&_This->field_0x8;
       if (plVar5 != (longlong *)0x0) {
         LOCK();
         *(int *)((longlong)plVar5 + 0xc) = *(int *)((longlong)plVar5 + 0xc) + 1;
         UNLOCK();
       }
     }
-    param_2->_padding_ = (longlong)param_2;
-    plVar3 = (longlong *)param_2->_padding_;
-    param_2->_padding_ = (longlong)plVar5;
+    _Ptr->_padding_ = (longlong)_Ptr;
+    plVar3 = (longlong *)_Ptr->_padding_;
+    _Ptr->_padding_ = (longlong)plVar5;
     if (plVar3 != (longlong *)0x0) {
       LOCK();
       piVar1 = (int *)((longlong)plVar3 + 0xc);
@@ -14189,7 +14196,7 @@ void __cdecl
 std::
 _Enable_shared_from_this<Concurrency::streams::details::basic_producer_consumer_buffer<unsigned_char>::_block,Concurrency::streams::details::basic_producer_consumer_buffer<unsigned_char>::_block>
           (shared_ptr<Concurrency::streams::details::basic_producer_consumer_buffer<unsigned_char>::_block>
-           *param_1,_block *param_2)
+           *_This,_block *_Ptr)
 
 {
   return;
@@ -14293,15 +14300,15 @@ deque<Concurrency::streams::details::basic_producer_consumer_buffer<unsigned_cha
   longlong *plVar2;
   longlong *plVar3;
   void *pvVar4;
-  void *pvVar5;
-  ulong64 uVar6;
-  longlong lVar7;
+  void *ptr;
+  ulong64 size;
+  longlong lVar5;
   
-  lVar7 = *(longlong *)&this->field_0x20;
-  while (lVar7 != 0) {
+  lVar5 = *(longlong *)&this->field_0x20;
+  while (lVar5 != 0) {
     plVar2 = *(longlong **)
               (*(longlong *)&this->field_0x8 +
-              (*(longlong *)&this->field_0x18 + -1 + lVar7 & *(longlong *)&this->field_0x10 - 1U) *
+              (*(longlong *)&this->field_0x18 + -1 + lVar5 & *(longlong *)&this->field_0x10 - 1U) *
               8);
     plVar3 = (longlong *)plVar2[7];
     if (plVar3 != (longlong *)0x0) {
@@ -14313,29 +14320,29 @@ deque<Concurrency::streams::details::basic_producer_consumer_buffer<unsigned_cha
     if (*(longlong *)puVar1 == 0) {
       *(undefined8 *)&this->field_0x18 = 0;
     }
-    lVar7 = *(longlong *)&this->field_0x20;
+    lVar5 = *(longlong *)&this->field_0x20;
   }
-  lVar7 = *(longlong *)&this->field_0x10;
-  while (lVar7 != 0) {
-    lVar7 = lVar7 + -1;
-    pvVar4 = *(void **)(*(longlong *)&this->field_0x8 + lVar7 * 8);
+  lVar5 = *(longlong *)&this->field_0x10;
+  while (lVar5 != 0) {
+    lVar5 = lVar5 + -1;
+    pvVar4 = *(void **)(*(longlong *)&this->field_0x8 + lVar5 * 8);
     if (pvVar4 != (void *)0x0) {
       ::operator_delete(pvVar4,0x48);
     }
   }
   pvVar4 = *(void **)&this->field_0x8;
   if (pvVar4 != (void *)0x0) {
-    uVar6 = *(longlong *)&this->field_0x10 * 8;
-    pvVar5 = pvVar4;
-    if (0xfff < uVar6) {
-      pvVar5 = *(void **)((longlong)pvVar4 + -8);
-      uVar6 = uVar6 + 0x27;
-      if (0x1f < (ulonglong)((longlong)pvVar4 + (-8 - (longlong)pvVar5))) {
+    size = *(longlong *)&this->field_0x10 * 8;
+    ptr = pvVar4;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar4 + -8);
+      size = size + 0x27;
+      if (0x1f < (ulonglong)((longlong)pvVar4 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar5,uVar6);
+    ::operator_delete(ptr,size);
   }
   *(undefined8 *)&this->field_0x10 = 0;
   *(undefined8 *)&this->field_0x8 = 0;
@@ -14352,15 +14359,15 @@ _Func_base<bool,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocat
 std::
 _Func_impl_no_alloc<bool_(__cdecl*)(std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_&),bool,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_&>
 ::_Copy(_Func_impl_no_alloc<bool_(__cdecl*)(std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_&),bool,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_&>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
-  *(undefined ***)param_1 =
+  *(undefined ***)_Where =
        _Func_impl_no_alloc<bool_(__cdecl*)(std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const&___ptr64),bool,std::basic_string<wchar_t,struct_std::char_traits<wchar_t>,class_std::allocator<wchar_t>_>_const&___ptr64>
        ::vftable;
   *(_func___cdecl_bool_basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_ptr
-    **)((longlong)param_1 + 8) = this->_Callee;
-  return param_1;
+    **)((longlong)_Where + 8) = this->_Callee;
+  return _Where;
 }
 
 
@@ -14368,17 +14375,17 @@ _Func_impl_no_alloc<bool_(__cdecl*)(std::basic_string<wchar_t,std::char_traits<w
 
 _Func_base<void> * __thiscall
 std::_Func_impl_no_alloc<<lambda_180c92586fbf1c3d2a7c63ff701bc372>,void>::_Copy
-          (_Func_impl_no_alloc<<lambda_180c92586fbf1c3d2a7c63ff701bc372>,void> *this,void *param_1)
+          (_Func_impl_no_alloc<<lambda_180c92586fbf1c3d2a7c63ff701bc372>,void> *this,void *_Where)
 
 {
   int *piVar1;
   longlong lVar2;
   
-  *(undefined ***)param_1 = vftable;
-  *(basic_producer_consumer_buffer<unsigned_char> **)((longlong)param_1 + 8) =
-       (this->_Callee).__this;
-  *(undefined8 *)((longlong)param_1 + 0x10) = 0;
-  *(undefined8 *)((longlong)param_1 + 0x18) = 0;
+  *(undefined ***)_Where = vftable;
+  *(basic_producer_consumer_buffer<unsigned_char> **)((longlong)_Where + 8) = (this->_Callee).__this
+  ;
+  *(undefined8 *)((longlong)_Where + 0x10) = 0;
+  *(undefined8 *)((longlong)_Where + 0x18) = 0;
   lVar2 = *(longlong *)&(this->_Callee).tce._M_Impl.field_0x8;
   if (lVar2 != 0) {
     LOCK();
@@ -14386,9 +14393,9 @@ std::_Func_impl_no_alloc<<lambda_180c92586fbf1c3d2a7c63ff701bc372>,void>::_Copy
     *piVar1 = *piVar1 + 1;
     UNLOCK();
   }
-  *(undefined8 *)((longlong)param_1 + 0x10) = *(undefined8 *)&(this->_Callee).tce._M_Impl;
-  *(undefined8 *)((longlong)param_1 + 0x18) = *(undefined8 *)&(this->_Callee).tce._M_Impl.field_0x8;
-  return param_1;
+  *(undefined8 *)((longlong)_Where + 0x10) = *(undefined8 *)&(this->_Callee).tce._M_Impl;
+  *(undefined8 *)((longlong)_Where + 0x18) = *(undefined8 *)&(this->_Callee).tce._M_Impl.field_0x8;
+  return _Where;
 }
 
 
@@ -14396,19 +14403,19 @@ std::_Func_impl_no_alloc<<lambda_180c92586fbf1c3d2a7c63ff701bc372>,void>::_Copy
 
 _Func_base<void> * __thiscall
 std::_Func_impl_no_alloc<<lambda_31ad7c0ac25ce9e9ea236b41e72283c3>,void>::_Copy
-          (_Func_impl_no_alloc<<lambda_31ad7c0ac25ce9e9ea236b41e72283c3>,void> *this,void *param_1)
+          (_Func_impl_no_alloc<<lambda_31ad7c0ac25ce9e9ea236b41e72283c3>,void> *this,void *_Where)
 
 {
   int *piVar1;
   longlong lVar2;
   
-  *(undefined ***)param_1 = vftable;
-  *(basic_producer_consumer_buffer<unsigned_char> **)((longlong)param_1 + 8) =
-       (this->_Callee).__this;
-  *(uchar **)((longlong)param_1 + 0x10) = (this->_Callee).ptr;
-  *(ulong64 *)((longlong)param_1 + 0x18) = (this->_Callee).count;
-  *(undefined8 *)((longlong)param_1 + 0x20) = 0;
-  *(undefined8 *)((longlong)param_1 + 0x28) = 0;
+  *(undefined ***)_Where = vftable;
+  *(basic_producer_consumer_buffer<unsigned_char> **)((longlong)_Where + 8) = (this->_Callee).__this
+  ;
+  *(uchar **)((longlong)_Where + 0x10) = (this->_Callee).ptr;
+  *(ulong64 *)((longlong)_Where + 0x18) = (this->_Callee).count;
+  *(undefined8 *)((longlong)_Where + 0x20) = 0;
+  *(undefined8 *)((longlong)_Where + 0x28) = 0;
   lVar2 = *(longlong *)&(this->_Callee).tce._M_Impl.field_0x8;
   if (lVar2 != 0) {
     LOCK();
@@ -14416,9 +14423,9 @@ std::_Func_impl_no_alloc<<lambda_31ad7c0ac25ce9e9ea236b41e72283c3>,void>::_Copy
     *piVar1 = *piVar1 + 1;
     UNLOCK();
   }
-  *(undefined8 *)((longlong)param_1 + 0x20) = *(undefined8 *)&(this->_Callee).tce._M_Impl;
-  *(undefined8 *)((longlong)param_1 + 0x28) = *(undefined8 *)&(this->_Callee).tce._M_Impl.field_0x8;
-  return param_1;
+  *(undefined8 *)((longlong)_Where + 0x20) = *(undefined8 *)&(this->_Callee).tce._M_Impl;
+  *(undefined8 *)((longlong)_Where + 0x28) = *(undefined8 *)&(this->_Callee).tce._M_Impl.field_0x8;
+  return _Where;
 }
 
 
@@ -14428,7 +14435,7 @@ _Func_base<unsigned_char,Concurrency::task<long>_> * __thiscall
 std::
 _Func_impl_no_alloc<<lambda_3aee8a83a0c85de1fa59046df8a048fd>,unsigned_char,Concurrency::task<long>_>
 ::_Copy(_Func_impl_no_alloc<<lambda_3aee8a83a0c85de1fa59046df8a048fd>,unsigned_char,Concurrency::task<long>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
   _Func_impl_no_alloc<<lambda_3aee8a83a0c85de1fa59046df8a048fd>,unsigned_char,Concurrency::task<long>_>
@@ -14445,15 +14452,15 @@ _Func_impl_no_alloc<<lambda_3aee8a83a0c85de1fa59046df8a048fd>,unsigned_char,Conc
 _Func_base<void,Concurrency::task<void>_> * __thiscall
 std::_Func_impl_no_alloc<<lambda_4f7e70a015fcec8c9a601523a8a3623b>,void,Concurrency::task<void>_>::
 _Copy(_Func_impl_no_alloc<<lambda_4f7e70a015fcec8c9a601523a8a3623b>,void,Concurrency::task<void>_>
-      *this,void *param_1)
+      *this,void *_Where)
 
 {
   int *piVar1;
   longlong lVar2;
   
-  *(undefined ***)param_1 = vftable;
-  *(undefined8 *)((longlong)param_1 + 8) = 0;
-  *(undefined8 *)((longlong)param_1 + 0x10) = 0;
+  *(undefined ***)_Where = vftable;
+  *(undefined8 *)((longlong)_Where + 8) = 0;
+  *(undefined8 *)((longlong)_Where + 0x10) = 0;
   lVar2 = *(longlong *)&(this->_Callee).completionEvent._M_Impl.field_0x8;
   if (lVar2 != 0) {
     LOCK();
@@ -14461,11 +14468,11 @@ _Copy(_Func_impl_no_alloc<<lambda_4f7e70a015fcec8c9a601523a8a3623b>,void,Concurr
     *piVar1 = *piVar1 + 1;
     UNLOCK();
   }
-  *(undefined8 *)((longlong)param_1 + 8) = *(undefined8 *)&(this->_Callee).completionEvent._M_Impl;
-  *(undefined8 *)((longlong)param_1 + 0x10) =
+  *(undefined8 *)((longlong)_Where + 8) = *(undefined8 *)&(this->_Callee).completionEvent._M_Impl;
+  *(undefined8 *)((longlong)_Where + 0x10) =
        *(undefined8 *)&(this->_Callee).completionEvent._M_Impl.field_0x8;
-  __ExceptionPtrCopy((void *)((longlong)param_1 + 0x18),&(this->_Callee).exceptionPtr);
-  return param_1;
+  __ExceptionPtrCopy((void *)((longlong)_Where + 0x18),&(this->_Callee).exceptionPtr);
+  return _Where;
 }
 
 
@@ -14474,7 +14481,7 @@ _Copy(_Func_impl_no_alloc<<lambda_4f7e70a015fcec8c9a601523a8a3623b>,void,Concurr
 _Func_base<unsigned_char,bool> * __thiscall
 std::_Func_impl_no_alloc<<lambda_5a4667110779bd1ae2b44e6997b1a865>,unsigned_char,bool>::_Copy
           (_Func_impl_no_alloc<<lambda_5a4667110779bd1ae2b44e6997b1a865>,unsigned_char,bool> *this,
-          void *param_1)
+          void *_Where)
 
 {
   _Func_impl_no_alloc<<lambda_5a4667110779bd1ae2b44e6997b1a865>,unsigned_char,bool> *p_Var1;
@@ -14490,7 +14497,7 @@ std::_Func_impl_no_alloc<<lambda_5a4667110779bd1ae2b44e6997b1a865>,unsigned_char
 _Func_base<unsigned_char,unsigned_char> * __thiscall
 std::_Func_impl_no_alloc<<lambda_8558535bcfb0a01ad3a8b60ebd831bac>,unsigned_char,unsigned_char>::
 _Copy(_Func_impl_no_alloc<<lambda_8558535bcfb0a01ad3a8b60ebd831bac>,unsigned_char,unsigned_char>
-      *this,void *param_1)
+      *this,void *_Where)
 
 {
   _Func_impl_no_alloc<<lambda_8558535bcfb0a01ad3a8b60ebd831bac>,unsigned_char,unsigned_char> *p_Var1
@@ -14507,15 +14514,15 @@ _Copy(_Func_impl_no_alloc<<lambda_8558535bcfb0a01ad3a8b60ebd831bac>,unsigned_cha
 _Func_base<void,Concurrency::task<void>_> * __thiscall
 std::_Func_impl_no_alloc<<lambda_8624ad1804d99e369d4a99d6f5cd3b69>,void,Concurrency::task<void>_>::
 _Copy(_Func_impl_no_alloc<<lambda_8624ad1804d99e369d4a99d6f5cd3b69>,void,Concurrency::task<void>_>
-      *this,void *param_1)
+      *this,void *_Where)
 
 {
   int *piVar1;
   longlong lVar2;
   
-  *(undefined ***)param_1 = vftable;
-  *(undefined8 *)((longlong)param_1 + 8) = 0;
-  *(undefined8 *)((longlong)param_1 + 0x10) = 0;
+  *(undefined ***)_Where = vftable;
+  *(undefined8 *)((longlong)_Where + 8) = 0;
+  *(undefined8 *)((longlong)_Where + 0x10) = 0;
   lVar2 = *(longlong *)&(this->_Callee).completionEvent._M_Impl.field_0x8;
   if (lVar2 != 0) {
     LOCK();
@@ -14523,11 +14530,11 @@ _Copy(_Func_impl_no_alloc<<lambda_8624ad1804d99e369d4a99d6f5cd3b69>,void,Concurr
     *piVar1 = *piVar1 + 1;
     UNLOCK();
   }
-  *(undefined8 *)((longlong)param_1 + 8) = *(undefined8 *)&(this->_Callee).completionEvent._M_Impl;
-  *(undefined8 *)((longlong)param_1 + 0x10) =
+  *(undefined8 *)((longlong)_Where + 8) = *(undefined8 *)&(this->_Callee).completionEvent._M_Impl;
+  *(undefined8 *)((longlong)_Where + 0x10) =
        *(undefined8 *)&(this->_Callee).completionEvent._M_Impl.field_0x8;
-  *(ulong64 *)((longlong)param_1 + 0x18) = (this->_Callee).body_size;
-  return param_1;
+  *(ulong64 *)((longlong)_Where + 0x18) = (this->_Callee).body_size;
+  return _Where;
 }
 
 
@@ -14535,17 +14542,17 @@ _Copy(_Func_impl_no_alloc<<lambda_8624ad1804d99e369d4a99d6f5cd3b69>,void,Concurr
 
 _Func_base<void> * __thiscall
 std::_Func_impl_no_alloc<<lambda_96efcf7ca8c5d3613156e7bfa7e45a56>,void>::_Copy
-          (_Func_impl_no_alloc<<lambda_96efcf7ca8c5d3613156e7bfa7e45a56>,void> *this,void *param_1)
+          (_Func_impl_no_alloc<<lambda_96efcf7ca8c5d3613156e7bfa7e45a56>,void> *this,void *_Where)
 
 {
   int *piVar1;
   longlong lVar2;
   
-  *(undefined ***)param_1 = vftable;
-  *(basic_producer_consumer_buffer<unsigned_char> **)((longlong)param_1 + 8) =
-       (this->_Callee).__this;
-  *(undefined8 *)((longlong)param_1 + 0x10) = 0;
-  *(undefined8 *)((longlong)param_1 + 0x18) = 0;
+  *(undefined ***)_Where = vftable;
+  *(basic_producer_consumer_buffer<unsigned_char> **)((longlong)_Where + 8) = (this->_Callee).__this
+  ;
+  *(undefined8 *)((longlong)_Where + 0x10) = 0;
+  *(undefined8 *)((longlong)_Where + 0x18) = 0;
   lVar2 = *(longlong *)&(this->_Callee).tce._M_Impl.field_0x8;
   if (lVar2 != 0) {
     LOCK();
@@ -14553,9 +14560,9 @@ std::_Func_impl_no_alloc<<lambda_96efcf7ca8c5d3613156e7bfa7e45a56>,void>::_Copy
     *piVar1 = *piVar1 + 1;
     UNLOCK();
   }
-  *(undefined8 *)((longlong)param_1 + 0x10) = *(undefined8 *)&(this->_Callee).tce._M_Impl;
-  *(undefined8 *)((longlong)param_1 + 0x18) = *(undefined8 *)&(this->_Callee).tce._M_Impl.field_0x8;
-  return param_1;
+  *(undefined8 *)((longlong)_Where + 0x10) = *(undefined8 *)&(this->_Callee).tce._M_Impl;
+  *(undefined8 *)((longlong)_Where + 0x18) = *(undefined8 *)&(this->_Callee).tce._M_Impl.field_0x8;
+  return _Where;
 }
 
 
@@ -14565,7 +14572,7 @@ _Func_base<Concurrency::task<void>,unsigned_char> * __thiscall
 std::
 _Func_impl_no_alloc<<lambda_99255b27bf82c0a64b5c4788ebe21be2>,Concurrency::task<void>,unsigned_char>
 ::_Copy(_Func_impl_no_alloc<<lambda_99255b27bf82c0a64b5c4788ebe21be2>,Concurrency::task<void>,unsigned_char>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
   _Func_impl_no_alloc<<lambda_99255b27bf82c0a64b5c4788ebe21be2>,Concurrency::task<void>,unsigned_char>
@@ -14581,17 +14588,17 @@ _Func_impl_no_alloc<<lambda_99255b27bf82c0a64b5c4788ebe21be2>,Concurrency::task<
 
 _Func_base<void> * __thiscall
 std::_Func_impl_no_alloc<<lambda_a596c2d2c8019f5c1cc7fda2ce6dfc54>,void>::_Copy
-          (_Func_impl_no_alloc<<lambda_a596c2d2c8019f5c1cc7fda2ce6dfc54>,void> *this,void *param_1)
+          (_Func_impl_no_alloc<<lambda_a596c2d2c8019f5c1cc7fda2ce6dfc54>,void> *this,void *_Where)
 
 {
   int *piVar1;
   longlong lVar2;
   
-  *(undefined ***)param_1 = vftable;
-  *(basic_producer_consumer_buffer<unsigned_char> **)((longlong)param_1 + 8) =
-       (this->_Callee).__this;
-  *(undefined8 *)((longlong)param_1 + 0x10) = 0;
-  *(undefined8 *)((longlong)param_1 + 0x18) = 0;
+  *(undefined ***)_Where = vftable;
+  *(basic_producer_consumer_buffer<unsigned_char> **)((longlong)_Where + 8) = (this->_Callee).__this
+  ;
+  *(undefined8 *)((longlong)_Where + 0x10) = 0;
+  *(undefined8 *)((longlong)_Where + 0x18) = 0;
   lVar2 = *(longlong *)&(this->_Callee).tce._M_Impl.field_0x8;
   if (lVar2 != 0) {
     LOCK();
@@ -14599,9 +14606,9 @@ std::_Func_impl_no_alloc<<lambda_a596c2d2c8019f5c1cc7fda2ce6dfc54>,void>::_Copy
     *piVar1 = *piVar1 + 1;
     UNLOCK();
   }
-  *(undefined8 *)((longlong)param_1 + 0x10) = *(undefined8 *)&(this->_Callee).tce._M_Impl;
-  *(undefined8 *)((longlong)param_1 + 0x18) = *(undefined8 *)&(this->_Callee).tce._M_Impl.field_0x8;
-  return param_1;
+  *(undefined8 *)((longlong)_Where + 0x10) = *(undefined8 *)&(this->_Callee).tce._M_Impl;
+  *(undefined8 *)((longlong)_Where + 0x18) = *(undefined8 *)&(this->_Callee).tce._M_Impl.field_0x8;
+  return _Where;
 }
 
 
@@ -14611,11 +14618,11 @@ _Func_base<void,Concurrency::task<unsigned___int64>_> * __thiscall
 std::
 _Func_impl_no_alloc<<lambda_afbda56201a3f73071c9b895c9f35945>,void,Concurrency::task<unsigned___int64>_>
 ::_Copy(_Func_impl_no_alloc<<lambda_afbda56201a3f73071c9b895c9f35945>,void,Concurrency::task<unsigned___int64>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = vftable;
-  return param_1;
+  *(undefined ***)_Where = vftable;
+  return _Where;
 }
 
 
@@ -14625,7 +14632,7 @@ _Func_base<unsigned_char,Concurrency::task<unsigned___int64>_> * __thiscall
 std::
 _Func_impl_no_alloc<<lambda_b9b32c14a665f9984e55ee2972daec15>,unsigned_char,Concurrency::task<unsigned___int64>_>
 ::_Copy(_Func_impl_no_alloc<<lambda_b9b32c14a665f9984e55ee2972daec15>,unsigned_char,Concurrency::task<unsigned___int64>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
   _Func_impl_no_alloc<<lambda_b9b32c14a665f9984e55ee2972daec15>,unsigned_char,Concurrency::task<unsigned___int64>_>
@@ -14643,7 +14650,7 @@ _Func_base<unsigned_char,Concurrency::task<void>_> * __thiscall
 std::
 _Func_impl_no_alloc<<lambda_dfadb08385c0ecb100cd522a7df6a8ea>,unsigned_char,Concurrency::task<void>_>
 ::_Copy(_Func_impl_no_alloc<<lambda_dfadb08385c0ecb100cd522a7df6a8ea>,unsigned_char,Concurrency::task<void>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
   _Func_impl_no_alloc<<lambda_dfadb08385c0ecb100cd522a7df6a8ea>,unsigned_char,Concurrency::task<void>_>
@@ -14661,11 +14668,11 @@ _Func_base<void,Concurrency::task<unsigned___int64>_> * __thiscall
 std::
 _Func_impl_no_alloc<<lambda_e2d28645d4244854c42f0fe35eb8be8a>,void,Concurrency::task<unsigned___int64>_>
 ::_Copy(_Func_impl_no_alloc<<lambda_e2d28645d4244854c42f0fe35eb8be8a>,void,Concurrency::task<unsigned___int64>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = vftable;
-  return param_1;
+  *(undefined ***)_Where = vftable;
+  return _Where;
 }
 
 
@@ -14675,7 +14682,7 @@ _Func_base<unsigned_char,Concurrency::task<bool>_> * __thiscall
 std::
 _Func_impl_no_alloc<<lambda_f29621112cb61d54fa7d920aa1c0b80f>,unsigned_char,Concurrency::task<bool>_>
 ::_Copy(_Func_impl_no_alloc<<lambda_f29621112cb61d54fa7d920aa1c0b80f>,unsigned_char,Concurrency::task<bool>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
   _Func_impl_no_alloc<<lambda_f29621112cb61d54fa7d920aa1c0b80f>,unsigned_char,Concurrency::task<bool>_>
@@ -14694,15 +14701,15 @@ _Func_base<bool,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocat
 std::
 _Func_impl_no_alloc<bool_(__cdecl*)(std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_&),bool,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_&>
 ::_Move(_Func_impl_no_alloc<bool_(__cdecl*)(std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_&),bool,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_&>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
-  *(undefined ***)param_1 =
+  *(undefined ***)_Where =
        _Func_impl_no_alloc<bool_(__cdecl*)(std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const&___ptr64),bool,std::basic_string<wchar_t,struct_std::char_traits<wchar_t>,class_std::allocator<wchar_t>_>_const&___ptr64>
        ::vftable;
   *(_func___cdecl_bool_basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_ptr
-    **)((longlong)param_1 + 8) = this->_Callee;
-  return param_1;
+    **)((longlong)_Where + 8) = this->_Callee;
+  return _Where;
 }
 
 
@@ -14710,19 +14717,19 @@ _Func_impl_no_alloc<bool_(__cdecl*)(std::basic_string<wchar_t,std::char_traits<w
 
 _Func_base<void> * __thiscall
 std::_Func_impl_no_alloc<<lambda_180c92586fbf1c3d2a7c63ff701bc372>,void>::_Move
-          (_Func_impl_no_alloc<<lambda_180c92586fbf1c3d2a7c63ff701bc372>,void> *this,void *param_1)
+          (_Func_impl_no_alloc<<lambda_180c92586fbf1c3d2a7c63ff701bc372>,void> *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = vftable;
-  *(basic_producer_consumer_buffer<unsigned_char> **)((longlong)param_1 + 8) =
-       (this->_Callee).__this;
-  *(undefined8 *)((longlong)param_1 + 0x10) = 0;
-  *(undefined8 *)((longlong)param_1 + 0x18) = 0;
-  *(undefined8 *)((longlong)param_1 + 0x10) = *(undefined8 *)&(this->_Callee).tce._M_Impl;
-  *(undefined8 *)((longlong)param_1 + 0x18) = *(undefined8 *)&(this->_Callee).tce._M_Impl.field_0x8;
+  *(undefined ***)_Where = vftable;
+  *(basic_producer_consumer_buffer<unsigned_char> **)((longlong)_Where + 8) = (this->_Callee).__this
+  ;
+  *(undefined8 *)((longlong)_Where + 0x10) = 0;
+  *(undefined8 *)((longlong)_Where + 0x18) = 0;
+  *(undefined8 *)((longlong)_Where + 0x10) = *(undefined8 *)&(this->_Callee).tce._M_Impl;
+  *(undefined8 *)((longlong)_Where + 0x18) = *(undefined8 *)&(this->_Callee).tce._M_Impl.field_0x8;
   *(undefined8 *)&(this->_Callee).tce._M_Impl = 0;
   *(undefined8 *)&(this->_Callee).tce._M_Impl.field_0x8 = 0;
-  return param_1;
+  return _Where;
 }
 
 
@@ -14730,21 +14737,21 @@ std::_Func_impl_no_alloc<<lambda_180c92586fbf1c3d2a7c63ff701bc372>,void>::_Move
 
 _Func_base<void> * __thiscall
 std::_Func_impl_no_alloc<<lambda_31ad7c0ac25ce9e9ea236b41e72283c3>,void>::_Move
-          (_Func_impl_no_alloc<<lambda_31ad7c0ac25ce9e9ea236b41e72283c3>,void> *this,void *param_1)
+          (_Func_impl_no_alloc<<lambda_31ad7c0ac25ce9e9ea236b41e72283c3>,void> *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = vftable;
-  *(basic_producer_consumer_buffer<unsigned_char> **)((longlong)param_1 + 8) =
-       (this->_Callee).__this;
-  *(uchar **)((longlong)param_1 + 0x10) = (this->_Callee).ptr;
-  *(ulong64 *)((longlong)param_1 + 0x18) = (this->_Callee).count;
-  *(undefined8 *)((longlong)param_1 + 0x20) = 0;
-  *(undefined8 *)((longlong)param_1 + 0x28) = 0;
-  *(undefined8 *)((longlong)param_1 + 0x20) = *(undefined8 *)&(this->_Callee).tce._M_Impl;
-  *(undefined8 *)((longlong)param_1 + 0x28) = *(undefined8 *)&(this->_Callee).tce._M_Impl.field_0x8;
+  *(undefined ***)_Where = vftable;
+  *(basic_producer_consumer_buffer<unsigned_char> **)((longlong)_Where + 8) = (this->_Callee).__this
+  ;
+  *(uchar **)((longlong)_Where + 0x10) = (this->_Callee).ptr;
+  *(ulong64 *)((longlong)_Where + 0x18) = (this->_Callee).count;
+  *(undefined8 *)((longlong)_Where + 0x20) = 0;
+  *(undefined8 *)((longlong)_Where + 0x28) = 0;
+  *(undefined8 *)((longlong)_Where + 0x20) = *(undefined8 *)&(this->_Callee).tce._M_Impl;
+  *(undefined8 *)((longlong)_Where + 0x28) = *(undefined8 *)&(this->_Callee).tce._M_Impl.field_0x8;
   *(undefined8 *)&(this->_Callee).tce._M_Impl = 0;
   *(undefined8 *)&(this->_Callee).tce._M_Impl.field_0x8 = 0;
-  return param_1;
+  return _Where;
 }
 
 
@@ -14754,7 +14761,7 @@ _Func_base<unsigned_char,Concurrency::task<long>_> * __thiscall
 std::
 _Func_impl_no_alloc<<lambda_3aee8a83a0c85de1fa59046df8a048fd>,unsigned_char,Concurrency::task<long>_>
 ::_Move(_Func_impl_no_alloc<<lambda_3aee8a83a0c85de1fa59046df8a048fd>,unsigned_char,Concurrency::task<long>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
   undefined8 *puVar1;
@@ -14762,14 +14769,14 @@ _Func_impl_no_alloc<<lambda_3aee8a83a0c85de1fa59046df8a048fd>,unsigned_char,Conc
   undefined8 in_R8;
   undefined8 in_R9;
   
-  *(undefined ***)param_1 = vftable;
-  *(undefined8 *)((longlong)param_1 + 0x40) = 0;
+  *(undefined ***)_Where = vftable;
+  *(undefined8 *)((longlong)_Where + 0x40) = 0;
   puVar1 = *(undefined8 **)&(this->_Callee)._Func.field_0x38;
   if (puVar1 != (undefined8 *)0x0) {
-    uVar2 = (**(code **)*puVar1)(puVar1,(longlong)param_1 + 8,in_R8,in_R9,0xfffffffffffffffe);
-    *(undefined8 *)((longlong)param_1 + 0x40) = uVar2;
+    uVar2 = (**(code **)*puVar1)(puVar1,(longlong)_Where + 8,in_R8,in_R9,0xfffffffffffffffe);
+    *(undefined8 *)((longlong)_Where + 0x40) = uVar2;
   }
-  return param_1;
+  return _Where;
 }
 
 
@@ -14778,15 +14785,15 @@ _Func_impl_no_alloc<<lambda_3aee8a83a0c85de1fa59046df8a048fd>,unsigned_char,Conc
 _Func_base<void,Concurrency::task<void>_> * __thiscall
 std::_Func_impl_no_alloc<<lambda_4f7e70a015fcec8c9a601523a8a3623b>,void,Concurrency::task<void>_>::
 _Move(_Func_impl_no_alloc<<lambda_4f7e70a015fcec8c9a601523a8a3623b>,void,Concurrency::task<void>_>
-      *this,void *param_1)
+      *this,void *_Where)
 
 {
   int *piVar1;
   longlong lVar2;
   
-  *(undefined ***)param_1 = vftable;
-  *(undefined8 *)((longlong)param_1 + 8) = 0;
-  *(undefined8 *)((longlong)param_1 + 0x10) = 0;
+  *(undefined ***)_Where = vftable;
+  *(undefined8 *)((longlong)_Where + 8) = 0;
+  *(undefined8 *)((longlong)_Where + 0x10) = 0;
   lVar2 = *(longlong *)&(this->_Callee).completionEvent._M_Impl.field_0x8;
   if (lVar2 != 0) {
     LOCK();
@@ -14794,11 +14801,11 @@ _Move(_Func_impl_no_alloc<<lambda_4f7e70a015fcec8c9a601523a8a3623b>,void,Concurr
     *piVar1 = *piVar1 + 1;
     UNLOCK();
   }
-  *(undefined8 *)((longlong)param_1 + 8) = *(undefined8 *)&(this->_Callee).completionEvent._M_Impl;
-  *(undefined8 *)((longlong)param_1 + 0x10) =
+  *(undefined8 *)((longlong)_Where + 8) = *(undefined8 *)&(this->_Callee).completionEvent._M_Impl;
+  *(undefined8 *)((longlong)_Where + 0x10) =
        *(undefined8 *)&(this->_Callee).completionEvent._M_Impl.field_0x8;
-  __ExceptionPtrCopy((void *)((longlong)param_1 + 0x18),&(this->_Callee).exceptionPtr);
-  return param_1;
+  __ExceptionPtrCopy((void *)((longlong)_Where + 0x18),&(this->_Callee).exceptionPtr);
+  return _Where;
 }
 
 
@@ -14807,7 +14814,7 @@ _Move(_Func_impl_no_alloc<<lambda_4f7e70a015fcec8c9a601523a8a3623b>,void,Concurr
 _Func_base<unsigned_char,bool> * __thiscall
 std::_Func_impl_no_alloc<<lambda_5a4667110779bd1ae2b44e6997b1a865>,unsigned_char,bool>::_Move
           (_Func_impl_no_alloc<<lambda_5a4667110779bd1ae2b44e6997b1a865>,unsigned_char,bool> *this,
-          void *param_1)
+          void *_Where)
 
 {
   undefined8 *puVar1;
@@ -14815,14 +14822,14 @@ std::_Func_impl_no_alloc<<lambda_5a4667110779bd1ae2b44e6997b1a865>,unsigned_char
   undefined8 in_R8;
   undefined8 in_R9;
   
-  *(undefined ***)param_1 = vftable;
-  *(undefined8 *)((longlong)param_1 + 0x40) = 0;
+  *(undefined ***)_Where = vftable;
+  *(undefined8 *)((longlong)_Where + 0x40) = 0;
   puVar1 = *(undefined8 **)&(this->_Callee)._Func.field_0x38;
   if (puVar1 != (undefined8 *)0x0) {
-    uVar2 = (**(code **)*puVar1)(puVar1,(longlong)param_1 + 8,in_R8,in_R9,0xfffffffffffffffe);
-    *(undefined8 *)((longlong)param_1 + 0x40) = uVar2;
+    uVar2 = (**(code **)*puVar1)(puVar1,(longlong)_Where + 8,in_R8,in_R9,0xfffffffffffffffe);
+    *(undefined8 *)((longlong)_Where + 0x40) = uVar2;
   }
-  return param_1;
+  return _Where;
 }
 
 
@@ -14831,7 +14838,7 @@ std::_Func_impl_no_alloc<<lambda_5a4667110779bd1ae2b44e6997b1a865>,unsigned_char
 _Func_base<unsigned_char,unsigned_char> * __thiscall
 std::_Func_impl_no_alloc<<lambda_8558535bcfb0a01ad3a8b60ebd831bac>,unsigned_char,unsigned_char>::
 _Move(_Func_impl_no_alloc<<lambda_8558535bcfb0a01ad3a8b60ebd831bac>,unsigned_char,unsigned_char>
-      *this,void *param_1)
+      *this,void *_Where)
 
 {
   undefined8 *puVar1;
@@ -14839,14 +14846,14 @@ _Move(_Func_impl_no_alloc<<lambda_8558535bcfb0a01ad3a8b60ebd831bac>,unsigned_cha
   undefined8 in_R8;
   undefined8 in_R9;
   
-  *(undefined ***)param_1 = vftable;
-  *(undefined8 *)((longlong)param_1 + 0x40) = 0;
+  *(undefined ***)_Where = vftable;
+  *(undefined8 *)((longlong)_Where + 0x40) = 0;
   puVar1 = *(undefined8 **)&(this->_Callee)._Func.field_0x38;
   if (puVar1 != (undefined8 *)0x0) {
-    uVar2 = (**(code **)*puVar1)(puVar1,(longlong)param_1 + 8,in_R8,in_R9,0xfffffffffffffffe);
-    *(undefined8 *)((longlong)param_1 + 0x40) = uVar2;
+    uVar2 = (**(code **)*puVar1)(puVar1,(longlong)_Where + 8,in_R8,in_R9,0xfffffffffffffffe);
+    *(undefined8 *)((longlong)_Where + 0x40) = uVar2;
   }
-  return param_1;
+  return _Where;
 }
 
 
@@ -14855,15 +14862,15 @@ _Move(_Func_impl_no_alloc<<lambda_8558535bcfb0a01ad3a8b60ebd831bac>,unsigned_cha
 _Func_base<void,Concurrency::task<void>_> * __thiscall
 std::_Func_impl_no_alloc<<lambda_8624ad1804d99e369d4a99d6f5cd3b69>,void,Concurrency::task<void>_>::
 _Move(_Func_impl_no_alloc<<lambda_8624ad1804d99e369d4a99d6f5cd3b69>,void,Concurrency::task<void>_>
-      *this,void *param_1)
+      *this,void *_Where)
 
 {
   int *piVar1;
   longlong lVar2;
   
-  *(undefined ***)param_1 = vftable;
-  *(undefined8 *)((longlong)param_1 + 8) = 0;
-  *(undefined8 *)((longlong)param_1 + 0x10) = 0;
+  *(undefined ***)_Where = vftable;
+  *(undefined8 *)((longlong)_Where + 8) = 0;
+  *(undefined8 *)((longlong)_Where + 0x10) = 0;
   lVar2 = *(longlong *)&(this->_Callee).completionEvent._M_Impl.field_0x8;
   if (lVar2 != 0) {
     LOCK();
@@ -14871,11 +14878,11 @@ _Move(_Func_impl_no_alloc<<lambda_8624ad1804d99e369d4a99d6f5cd3b69>,void,Concurr
     *piVar1 = *piVar1 + 1;
     UNLOCK();
   }
-  *(undefined8 *)((longlong)param_1 + 8) = *(undefined8 *)&(this->_Callee).completionEvent._M_Impl;
-  *(undefined8 *)((longlong)param_1 + 0x10) =
+  *(undefined8 *)((longlong)_Where + 8) = *(undefined8 *)&(this->_Callee).completionEvent._M_Impl;
+  *(undefined8 *)((longlong)_Where + 0x10) =
        *(undefined8 *)&(this->_Callee).completionEvent._M_Impl.field_0x8;
-  *(ulong64 *)((longlong)param_1 + 0x18) = (this->_Callee).body_size;
-  return param_1;
+  *(ulong64 *)((longlong)_Where + 0x18) = (this->_Callee).body_size;
+  return _Where;
 }
 
 
@@ -14883,19 +14890,19 @@ _Move(_Func_impl_no_alloc<<lambda_8624ad1804d99e369d4a99d6f5cd3b69>,void,Concurr
 
 _Func_base<void> * __thiscall
 std::_Func_impl_no_alloc<<lambda_96efcf7ca8c5d3613156e7bfa7e45a56>,void>::_Move
-          (_Func_impl_no_alloc<<lambda_96efcf7ca8c5d3613156e7bfa7e45a56>,void> *this,void *param_1)
+          (_Func_impl_no_alloc<<lambda_96efcf7ca8c5d3613156e7bfa7e45a56>,void> *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = vftable;
-  *(basic_producer_consumer_buffer<unsigned_char> **)((longlong)param_1 + 8) =
-       (this->_Callee).__this;
-  *(undefined8 *)((longlong)param_1 + 0x10) = 0;
-  *(undefined8 *)((longlong)param_1 + 0x18) = 0;
-  *(undefined8 *)((longlong)param_1 + 0x10) = *(undefined8 *)&(this->_Callee).tce._M_Impl;
-  *(undefined8 *)((longlong)param_1 + 0x18) = *(undefined8 *)&(this->_Callee).tce._M_Impl.field_0x8;
+  *(undefined ***)_Where = vftable;
+  *(basic_producer_consumer_buffer<unsigned_char> **)((longlong)_Where + 8) = (this->_Callee).__this
+  ;
+  *(undefined8 *)((longlong)_Where + 0x10) = 0;
+  *(undefined8 *)((longlong)_Where + 0x18) = 0;
+  *(undefined8 *)((longlong)_Where + 0x10) = *(undefined8 *)&(this->_Callee).tce._M_Impl;
+  *(undefined8 *)((longlong)_Where + 0x18) = *(undefined8 *)&(this->_Callee).tce._M_Impl.field_0x8;
   *(undefined8 *)&(this->_Callee).tce._M_Impl = 0;
   *(undefined8 *)&(this->_Callee).tce._M_Impl.field_0x8 = 0;
-  return param_1;
+  return _Where;
 }
 
 
@@ -14905,7 +14912,7 @@ _Func_base<Concurrency::task<void>,unsigned_char> * __thiscall
 std::
 _Func_impl_no_alloc<<lambda_99255b27bf82c0a64b5c4788ebe21be2>,Concurrency::task<void>,unsigned_char>
 ::_Move(_Func_impl_no_alloc<<lambda_99255b27bf82c0a64b5c4788ebe21be2>,Concurrency::task<void>,unsigned_char>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
   undefined8 *puVar1;
@@ -14913,14 +14920,14 @@ _Func_impl_no_alloc<<lambda_99255b27bf82c0a64b5c4788ebe21be2>,Concurrency::task<
   undefined8 in_R8;
   undefined8 in_R9;
   
-  *(undefined ***)param_1 = vftable;
-  *(undefined8 *)((longlong)param_1 + 0x40) = 0;
+  *(undefined ***)_Where = vftable;
+  *(undefined8 *)((longlong)_Where + 0x40) = 0;
   puVar1 = *(undefined8 **)&(this->_Callee)._Func.field_0x38;
   if (puVar1 != (undefined8 *)0x0) {
-    uVar2 = (**(code **)*puVar1)(puVar1,(longlong)param_1 + 8,in_R8,in_R9,0xfffffffffffffffe);
-    *(undefined8 *)((longlong)param_1 + 0x40) = uVar2;
+    uVar2 = (**(code **)*puVar1)(puVar1,(longlong)_Where + 8,in_R8,in_R9,0xfffffffffffffffe);
+    *(undefined8 *)((longlong)_Where + 0x40) = uVar2;
   }
-  return param_1;
+  return _Where;
 }
 
 
@@ -14928,19 +14935,19 @@ _Func_impl_no_alloc<<lambda_99255b27bf82c0a64b5c4788ebe21be2>,Concurrency::task<
 
 _Func_base<void> * __thiscall
 std::_Func_impl_no_alloc<<lambda_a596c2d2c8019f5c1cc7fda2ce6dfc54>,void>::_Move
-          (_Func_impl_no_alloc<<lambda_a596c2d2c8019f5c1cc7fda2ce6dfc54>,void> *this,void *param_1)
+          (_Func_impl_no_alloc<<lambda_a596c2d2c8019f5c1cc7fda2ce6dfc54>,void> *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = vftable;
-  *(basic_producer_consumer_buffer<unsigned_char> **)((longlong)param_1 + 8) =
-       (this->_Callee).__this;
-  *(undefined8 *)((longlong)param_1 + 0x10) = 0;
-  *(undefined8 *)((longlong)param_1 + 0x18) = 0;
-  *(undefined8 *)((longlong)param_1 + 0x10) = *(undefined8 *)&(this->_Callee).tce._M_Impl;
-  *(undefined8 *)((longlong)param_1 + 0x18) = *(undefined8 *)&(this->_Callee).tce._M_Impl.field_0x8;
+  *(undefined ***)_Where = vftable;
+  *(basic_producer_consumer_buffer<unsigned_char> **)((longlong)_Where + 8) = (this->_Callee).__this
+  ;
+  *(undefined8 *)((longlong)_Where + 0x10) = 0;
+  *(undefined8 *)((longlong)_Where + 0x18) = 0;
+  *(undefined8 *)((longlong)_Where + 0x10) = *(undefined8 *)&(this->_Callee).tce._M_Impl;
+  *(undefined8 *)((longlong)_Where + 0x18) = *(undefined8 *)&(this->_Callee).tce._M_Impl.field_0x8;
   *(undefined8 *)&(this->_Callee).tce._M_Impl = 0;
   *(undefined8 *)&(this->_Callee).tce._M_Impl.field_0x8 = 0;
-  return param_1;
+  return _Where;
 }
 
 
@@ -14950,11 +14957,11 @@ _Func_base<void,Concurrency::task<unsigned___int64>_> * __thiscall
 std::
 _Func_impl_no_alloc<<lambda_afbda56201a3f73071c9b895c9f35945>,void,Concurrency::task<unsigned___int64>_>
 ::_Move(_Func_impl_no_alloc<<lambda_afbda56201a3f73071c9b895c9f35945>,void,Concurrency::task<unsigned___int64>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = vftable;
-  return param_1;
+  *(undefined ***)_Where = vftable;
+  return _Where;
 }
 
 
@@ -14964,7 +14971,7 @@ _Func_base<unsigned_char,Concurrency::task<unsigned___int64>_> * __thiscall
 std::
 _Func_impl_no_alloc<<lambda_b9b32c14a665f9984e55ee2972daec15>,unsigned_char,Concurrency::task<unsigned___int64>_>
 ::_Move(_Func_impl_no_alloc<<lambda_b9b32c14a665f9984e55ee2972daec15>,unsigned_char,Concurrency::task<unsigned___int64>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
   undefined8 *puVar1;
@@ -14972,14 +14979,14 @@ _Func_impl_no_alloc<<lambda_b9b32c14a665f9984e55ee2972daec15>,unsigned_char,Conc
   undefined8 in_R8;
   undefined8 in_R9;
   
-  *(undefined ***)param_1 = vftable;
-  *(undefined8 *)((longlong)param_1 + 0x40) = 0;
+  *(undefined ***)_Where = vftable;
+  *(undefined8 *)((longlong)_Where + 0x40) = 0;
   puVar1 = *(undefined8 **)&(this->_Callee)._Func.field_0x38;
   if (puVar1 != (undefined8 *)0x0) {
-    uVar2 = (**(code **)*puVar1)(puVar1,(longlong)param_1 + 8,in_R8,in_R9,0xfffffffffffffffe);
-    *(undefined8 *)((longlong)param_1 + 0x40) = uVar2;
+    uVar2 = (**(code **)*puVar1)(puVar1,(longlong)_Where + 8,in_R8,in_R9,0xfffffffffffffffe);
+    *(undefined8 *)((longlong)_Where + 0x40) = uVar2;
   }
-  return param_1;
+  return _Where;
 }
 
 
@@ -14989,7 +14996,7 @@ _Func_base<unsigned_char,Concurrency::task<void>_> * __thiscall
 std::
 _Func_impl_no_alloc<<lambda_dfadb08385c0ecb100cd522a7df6a8ea>,unsigned_char,Concurrency::task<void>_>
 ::_Move(_Func_impl_no_alloc<<lambda_dfadb08385c0ecb100cd522a7df6a8ea>,unsigned_char,Concurrency::task<void>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
   undefined8 *puVar1;
@@ -14997,14 +15004,14 @@ _Func_impl_no_alloc<<lambda_dfadb08385c0ecb100cd522a7df6a8ea>,unsigned_char,Conc
   undefined8 in_R8;
   undefined8 in_R9;
   
-  *(undefined ***)param_1 = vftable;
-  *(undefined8 *)((longlong)param_1 + 0x40) = 0;
+  *(undefined ***)_Where = vftable;
+  *(undefined8 *)((longlong)_Where + 0x40) = 0;
   puVar1 = *(undefined8 **)&(this->_Callee)._Func.field_0x38;
   if (puVar1 != (undefined8 *)0x0) {
-    uVar2 = (**(code **)*puVar1)(puVar1,(longlong)param_1 + 8,in_R8,in_R9,0xfffffffffffffffe);
-    *(undefined8 *)((longlong)param_1 + 0x40) = uVar2;
+    uVar2 = (**(code **)*puVar1)(puVar1,(longlong)_Where + 8,in_R8,in_R9,0xfffffffffffffffe);
+    *(undefined8 *)((longlong)_Where + 0x40) = uVar2;
   }
-  return param_1;
+  return _Where;
 }
 
 
@@ -15014,11 +15021,11 @@ _Func_base<void,Concurrency::task<unsigned___int64>_> * __thiscall
 std::
 _Func_impl_no_alloc<<lambda_e2d28645d4244854c42f0fe35eb8be8a>,void,Concurrency::task<unsigned___int64>_>
 ::_Move(_Func_impl_no_alloc<<lambda_e2d28645d4244854c42f0fe35eb8be8a>,void,Concurrency::task<unsigned___int64>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = vftable;
-  return param_1;
+  *(undefined ***)_Where = vftable;
+  return _Where;
 }
 
 
@@ -15028,7 +15035,7 @@ _Func_base<unsigned_char,Concurrency::task<bool>_> * __thiscall
 std::
 _Func_impl_no_alloc<<lambda_f29621112cb61d54fa7d920aa1c0b80f>,unsigned_char,Concurrency::task<bool>_>
 ::_Move(_Func_impl_no_alloc<<lambda_f29621112cb61d54fa7d920aa1c0b80f>,unsigned_char,Concurrency::task<bool>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
   undefined8 *puVar1;
@@ -15036,14 +15043,14 @@ _Func_impl_no_alloc<<lambda_f29621112cb61d54fa7d920aa1c0b80f>,unsigned_char,Conc
   undefined8 in_R8;
   undefined8 in_R9;
   
-  *(undefined ***)param_1 = vftable;
-  *(undefined8 *)((longlong)param_1 + 0x40) = 0;
+  *(undefined ***)_Where = vftable;
+  *(undefined8 *)((longlong)_Where + 0x40) = 0;
   puVar1 = *(undefined8 **)&(this->_Callee)._Func.field_0x38;
   if (puVar1 != (undefined8 *)0x0) {
-    uVar2 = (**(code **)*puVar1)(puVar1,(longlong)param_1 + 8,in_R8,in_R9,0xfffffffffffffffe);
-    *(undefined8 *)((longlong)param_1 + 0x40) = uVar2;
+    uVar2 = (**(code **)*puVar1)(puVar1,(longlong)_Where + 8,in_R8,in_R9,0xfffffffffffffffe);
+    *(undefined8 *)((longlong)_Where + 0x40) = uVar2;
   }
-  return param_1;
+  return _Where;
 }
 
 
@@ -15445,10 +15452,10 @@ void __thiscall
 std::
 _Func_impl_no_alloc<bool_(__cdecl*)(std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_&),bool,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_&>
 ::_Delete_this(_Func_impl_no_alloc<bool_(__cdecl*)(std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_&),bool,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_&>
-               *this,bool param_1)
+               *this,bool _Dealloc)
 
 {
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x10);
     return;
   }
@@ -15460,7 +15467,7 @@ _Func_impl_no_alloc<bool_(__cdecl*)(std::basic_string<wchar_t,std::char_traits<w
 
 void __thiscall
 std::_Func_impl_no_alloc<<lambda_180c92586fbf1c3d2a7c63ff701bc372>,void>::_Delete_this
-          (_Func_impl_no_alloc<<lambda_180c92586fbf1c3d2a7c63ff701bc372>,void> *this,bool param_1)
+          (_Func_impl_no_alloc<<lambda_180c92586fbf1c3d2a7c63ff701bc372>,void> *this,bool _Dealloc)
 
 {
   longlong *plVar1;
@@ -15488,7 +15495,7 @@ std::_Func_impl_no_alloc<<lambda_180c92586fbf1c3d2a7c63ff701bc372>,void>::_Delet
       }
     }
   }
-  if (!param_1) {
+  if (!_Dealloc) {
     return;
   }
   ::operator_delete(this,0x20);
@@ -15500,7 +15507,7 @@ std::_Func_impl_no_alloc<<lambda_180c92586fbf1c3d2a7c63ff701bc372>,void>::_Delet
 
 void __thiscall
 std::_Func_impl_no_alloc<<lambda_31ad7c0ac25ce9e9ea236b41e72283c3>,void>::_Delete_this
-          (_Func_impl_no_alloc<<lambda_31ad7c0ac25ce9e9ea236b41e72283c3>,void> *this,bool param_1)
+          (_Func_impl_no_alloc<<lambda_31ad7c0ac25ce9e9ea236b41e72283c3>,void> *this,bool _Dealloc)
 
 {
   longlong *plVar1;
@@ -15528,7 +15535,7 @@ std::_Func_impl_no_alloc<<lambda_31ad7c0ac25ce9e9ea236b41e72283c3>,void>::_Delet
       }
     }
   }
-  if (!param_1) {
+  if (!_Dealloc) {
     return;
   }
   ::operator_delete(this,0x30);
@@ -15542,7 +15549,7 @@ void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_3aee8a83a0c85de1fa59046df8a048fd>,unsigned_char,Concurrency::task<long>_>
 ::_Delete_this(_Func_impl_no_alloc<<lambda_3aee8a83a0c85de1fa59046df8a048fd>,unsigned_char,Concurrency::task<long>_>
-               *this,bool param_1)
+               *this,bool _Dealloc)
 
 {
   longlong *plVar1;
@@ -15556,7 +15563,7 @@ _Func_impl_no_alloc<<lambda_3aee8a83a0c85de1fa59046df8a048fd>,unsigned_char,Conc
                               ));
     *(undefined8 *)&(this->_Callee)._Func.field_0x38 = 0;
   }
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x48);
   }
   return;
@@ -15568,12 +15575,12 @@ _Func_impl_no_alloc<<lambda_3aee8a83a0c85de1fa59046df8a048fd>,unsigned_char,Conc
 void __thiscall
 std::_Func_impl_no_alloc<<lambda_4f7e70a015fcec8c9a601523a8a3623b>,void,Concurrency::task<void>_>::
 _Delete_this(_Func_impl_no_alloc<<lambda_4f7e70a015fcec8c9a601523a8a3623b>,void,Concurrency::task<void>_>
-             *this,bool param_1)
+             *this,bool _Dealloc)
 
 {
   <lambda_4f7e70a015fcec8c9a601523a8a3623b>::~<lambda_4f7e70a015fcec8c9a601523a8a3623b>
             (&this->_Callee);
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x28);
   }
   return;
@@ -15585,7 +15592,7 @@ _Delete_this(_Func_impl_no_alloc<<lambda_4f7e70a015fcec8c9a601523a8a3623b>,void,
 void __thiscall
 std::_Func_impl_no_alloc<<lambda_5a4667110779bd1ae2b44e6997b1a865>,unsigned_char,bool>::_Delete_this
           (_Func_impl_no_alloc<<lambda_5a4667110779bd1ae2b44e6997b1a865>,unsigned_char,bool> *this,
-          bool param_1)
+          bool _Dealloc)
 
 {
   longlong *plVar1;
@@ -15599,7 +15606,7 @@ std::_Func_impl_no_alloc<<lambda_5a4667110779bd1ae2b44e6997b1a865>,unsigned_char
                               ));
     *(undefined8 *)&(this->_Callee)._Func.field_0x38 = 0;
   }
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x48);
   }
   return;
@@ -15611,7 +15618,7 @@ std::_Func_impl_no_alloc<<lambda_5a4667110779bd1ae2b44e6997b1a865>,unsigned_char
 void __thiscall
 std::_Func_impl_no_alloc<<lambda_8558535bcfb0a01ad3a8b60ebd831bac>,unsigned_char,unsigned_char>::
 _Delete_this(_Func_impl_no_alloc<<lambda_8558535bcfb0a01ad3a8b60ebd831bac>,unsigned_char,unsigned_char>
-             *this,bool param_1)
+             *this,bool _Dealloc)
 
 {
   longlong *plVar1;
@@ -15625,7 +15632,7 @@ _Delete_this(_Func_impl_no_alloc<<lambda_8558535bcfb0a01ad3a8b60ebd831bac>,unsig
                               ));
     *(undefined8 *)&(this->_Callee)._Func.field_0x38 = 0;
   }
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x48);
   }
   return;
@@ -15637,7 +15644,7 @@ _Delete_this(_Func_impl_no_alloc<<lambda_8558535bcfb0a01ad3a8b60ebd831bac>,unsig
 void __thiscall
 std::_Func_impl_no_alloc<<lambda_8624ad1804d99e369d4a99d6f5cd3b69>,void,Concurrency::task<void>_>::
 _Delete_this(_Func_impl_no_alloc<<lambda_8624ad1804d99e369d4a99d6f5cd3b69>,void,Concurrency::task<void>_>
-             *this,bool param_1)
+             *this,bool _Dealloc)
 
 {
   longlong *plVar1;
@@ -15665,7 +15672,7 @@ _Delete_this(_Func_impl_no_alloc<<lambda_8624ad1804d99e369d4a99d6f5cd3b69>,void,
       }
     }
   }
-  if (!param_1) {
+  if (!_Dealloc) {
     return;
   }
   ::operator_delete(this,0x20);
@@ -15677,7 +15684,7 @@ _Delete_this(_Func_impl_no_alloc<<lambda_8624ad1804d99e369d4a99d6f5cd3b69>,void,
 
 void __thiscall
 std::_Func_impl_no_alloc<<lambda_96efcf7ca8c5d3613156e7bfa7e45a56>,void>::_Delete_this
-          (_Func_impl_no_alloc<<lambda_96efcf7ca8c5d3613156e7bfa7e45a56>,void> *this,bool param_1)
+          (_Func_impl_no_alloc<<lambda_96efcf7ca8c5d3613156e7bfa7e45a56>,void> *this,bool _Dealloc)
 
 {
   longlong *plVar1;
@@ -15705,7 +15712,7 @@ std::_Func_impl_no_alloc<<lambda_96efcf7ca8c5d3613156e7bfa7e45a56>,void>::_Delet
       }
     }
   }
-  if (!param_1) {
+  if (!_Dealloc) {
     return;
   }
   ::operator_delete(this,0x20);
@@ -15719,7 +15726,7 @@ void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_99255b27bf82c0a64b5c4788ebe21be2>,Concurrency::task<void>,unsigned_char>
 ::_Delete_this(_Func_impl_no_alloc<<lambda_99255b27bf82c0a64b5c4788ebe21be2>,Concurrency::task<void>,unsigned_char>
-               *this,bool param_1)
+               *this,bool _Dealloc)
 
 {
   longlong *plVar1;
@@ -15733,7 +15740,7 @@ _Func_impl_no_alloc<<lambda_99255b27bf82c0a64b5c4788ebe21be2>,Concurrency::task<
                               ));
     *(undefined8 *)&(this->_Callee)._Func.field_0x38 = 0;
   }
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x48);
   }
   return;
@@ -15744,7 +15751,7 @@ _Func_impl_no_alloc<<lambda_99255b27bf82c0a64b5c4788ebe21be2>,Concurrency::task<
 
 void __thiscall
 std::_Func_impl_no_alloc<<lambda_a596c2d2c8019f5c1cc7fda2ce6dfc54>,void>::_Delete_this
-          (_Func_impl_no_alloc<<lambda_a596c2d2c8019f5c1cc7fda2ce6dfc54>,void> *this,bool param_1)
+          (_Func_impl_no_alloc<<lambda_a596c2d2c8019f5c1cc7fda2ce6dfc54>,void> *this,bool _Dealloc)
 
 {
   longlong *plVar1;
@@ -15772,7 +15779,7 @@ std::_Func_impl_no_alloc<<lambda_a596c2d2c8019f5c1cc7fda2ce6dfc54>,void>::_Delet
       }
     }
   }
-  if (!param_1) {
+  if (!_Dealloc) {
     return;
   }
   ::operator_delete(this,0x20);
@@ -15786,10 +15793,10 @@ void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_afbda56201a3f73071c9b895c9f35945>,void,Concurrency::task<unsigned___int64>_>
 ::_Delete_this(_Func_impl_no_alloc<<lambda_afbda56201a3f73071c9b895c9f35945>,void,Concurrency::task<unsigned___int64>_>
-               *this,bool param_1)
+               *this,bool _Dealloc)
 
 {
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x10);
     return;
   }
@@ -15803,7 +15810,7 @@ void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_b9b32c14a665f9984e55ee2972daec15>,unsigned_char,Concurrency::task<unsigned___int64>_>
 ::_Delete_this(_Func_impl_no_alloc<<lambda_b9b32c14a665f9984e55ee2972daec15>,unsigned_char,Concurrency::task<unsigned___int64>_>
-               *this,bool param_1)
+               *this,bool _Dealloc)
 
 {
   longlong *plVar1;
@@ -15817,7 +15824,7 @@ _Func_impl_no_alloc<<lambda_b9b32c14a665f9984e55ee2972daec15>,unsigned_char,Conc
                               ));
     *(undefined8 *)&(this->_Callee)._Func.field_0x38 = 0;
   }
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x48);
   }
   return;
@@ -15830,7 +15837,7 @@ void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_dfadb08385c0ecb100cd522a7df6a8ea>,unsigned_char,Concurrency::task<void>_>
 ::_Delete_this(_Func_impl_no_alloc<<lambda_dfadb08385c0ecb100cd522a7df6a8ea>,unsigned_char,Concurrency::task<void>_>
-               *this,bool param_1)
+               *this,bool _Dealloc)
 
 {
   longlong *plVar1;
@@ -15844,7 +15851,7 @@ _Func_impl_no_alloc<<lambda_dfadb08385c0ecb100cd522a7df6a8ea>,unsigned_char,Conc
                               ));
     *(undefined8 *)&(this->_Callee)._Func.field_0x38 = 0;
   }
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x48);
   }
   return;
@@ -15857,10 +15864,10 @@ void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_e2d28645d4244854c42f0fe35eb8be8a>,void,Concurrency::task<unsigned___int64>_>
 ::_Delete_this(_Func_impl_no_alloc<<lambda_e2d28645d4244854c42f0fe35eb8be8a>,void,Concurrency::task<unsigned___int64>_>
-               *this,bool param_1)
+               *this,bool _Dealloc)
 
 {
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x10);
     return;
   }
@@ -15874,7 +15881,7 @@ void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_f29621112cb61d54fa7d920aa1c0b80f>,unsigned_char,Concurrency::task<bool>_>
 ::_Delete_this(_Func_impl_no_alloc<<lambda_f29621112cb61d54fa7d920aa1c0b80f>,unsigned_char,Concurrency::task<bool>_>
-               *this,bool param_1)
+               *this,bool _Dealloc)
 
 {
   longlong *plVar1;
@@ -15888,7 +15895,7 @@ _Func_impl_no_alloc<<lambda_f29621112cb61d54fa7d920aa1c0b80f>,unsigned_char,Conc
                               ));
     *(undefined8 *)&(this->_Callee)._Func.field_0x38 = 0;
   }
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x48);
   }
   return;
@@ -16018,7 +16025,7 @@ std::
 shared_ptr<Concurrency::streams::details::basic_producer_consumer_buffer<unsigned_char>::_block>::
 operator=(shared_ptr<Concurrency::streams::details::basic_producer_consumer_buffer<unsigned_char>::_block>
           *this,shared_ptr<Concurrency::streams::details::basic_producer_consumer_buffer<unsigned_char>::_block>
-                *param_1)
+                *_Right)
 
 {
   longlong *plVar1;
@@ -16029,10 +16036,10 @@ operator=(shared_ptr<Concurrency::streams::details::basic_producer_consumer_buff
   longlong *plVar6;
   longlong lVar7;
   
-  uVar4 = *(undefined8 *)&param_1->field_0x8;
-  uVar5 = *(undefined8 *)param_1;
-  *(undefined8 *)param_1 = 0;
-  *(undefined8 *)&param_1->field_0x8 = 0;
+  uVar4 = *(undefined8 *)&_Right->field_0x8;
+  uVar5 = *(undefined8 *)_Right;
+  *(undefined8 *)_Right = 0;
+  *(undefined8 *)&_Right->field_0x8 = 0;
   *(undefined8 *)this = uVar5;
   plVar6 = *(longlong **)&this->field_0x8;
   *(undefined8 *)&this->field_0x8 = uVar4;
@@ -16095,11 +16102,11 @@ deque<std::shared_ptr<Concurrency::streams::details::basic_producer_consumer_buf
 
 bool __cdecl
 std::operator!=<Concurrency::streams::details::basic_ostream_helper<unsigned_char>_>
-          (shared_ptr<Concurrency::streams::details::basic_ostream_helper<unsigned_char>_> *param_1,
-          void *param_2)
+          (shared_ptr<Concurrency::streams::details::basic_ostream_helper<unsigned_char>_> *_Left,
+          void *__formal)
 
 {
-  return *(longlong *)param_1 != 0;
+  return *(longlong *)_Left != 0;
 }
 
 
@@ -16137,47 +16144,47 @@ void __thiscall
 std::
 deque<std::shared_ptr<Concurrency::streams::details::basic_producer_consumer_buffer<unsigned_char>::_block>,std::allocator<std::shared_ptr<Concurrency::streams::details::basic_producer_consumer_buffer<unsigned_char>::_block>_>_>
 ::_Growmap(deque<std::shared_ptr<Concurrency::streams::details::basic_producer_consumer_buffer<unsigned_char>::_block>,std::allocator<std::shared_ptr<Concurrency::streams::details::basic_producer_consumer_buffer<unsigned_char>::_block>_>_>
-           *this,ulong64 param_1)
+           *this,ulong64 _Count)
 
 {
   ulonglong uVar1;
   void *pvVar2;
   ulonglong uVar3;
-  void *pvVar4;
-  ulonglong uVar5;
-  ulong64 uVar6;
-  size_t sVar7;
-  size_t sVar8;
-  ulonglong uVar9;
+  void *ptr;
+  ulonglong uVar4;
+  ulong64 size;
+  size_t sVar5;
+  size_t sVar6;
+  ulonglong uVar7;
   void *_Dst;
   
-  uVar5 = *(ulonglong *)&this->field_0x10;
+  uVar4 = *(ulonglong *)&this->field_0x10;
   uVar3 = 1;
-  if (uVar5 != 0) {
-    uVar3 = uVar5;
+  if (uVar4 != 0) {
+    uVar3 = uVar4;
   }
-  for (; (uVar9 = uVar3 - uVar5, uVar9 < param_1 || (uVar3 < 8)); uVar3 = uVar3 * 2) {
+  for (; (uVar7 = uVar3 - uVar4, uVar7 < _Count || (uVar3 < 8)); uVar3 = uVar3 * 2) {
     if (0xfffffffffffffff - uVar3 < uVar3) {
                     /* WARNING: Subroutine does not return */
       _Xlen(this);
     }
   }
-  uVar5 = uVar3 * 8;
+  uVar4 = uVar3 * 8;
   uVar1 = *(ulonglong *)&this->field_0x18;
   if (uVar3 < 0x2000000000000000) {
-    if (0xfff < uVar5) goto LAB_143a4c933;
-    if (uVar5 == 0) {
+    if (0xfff < uVar4) goto LAB_143a4c933;
+    if (uVar4 == 0) {
       _Dst = (void *)0x0;
     }
     else {
-      _Dst = ::operator_new(uVar5);
+      _Dst = ::operator_new(uVar4);
     }
   }
   else {
-    uVar5 = 0xffffffffffffffff;
+    uVar4 = 0xffffffffffffffff;
 LAB_143a4c933:
-    uVar3 = uVar5 + 0x27;
-    if (uVar3 <= uVar5) {
+    uVar3 = uVar4 + 0x27;
+    if (uVar3 <= uVar4) {
       uVar3 = 0xffffffffffffffff;
     }
     pvVar2 = ::operator_new(uVar3);
@@ -16185,43 +16192,43 @@ LAB_143a4c933:
     _Dst = (void *)((longlong)pvVar2 + 0x27U & 0xffffffffffffffe0);
     *(void **)((longlong)_Dst - 8) = pvVar2;
   }
-  sVar8 = uVar1 * 8;
-  pvVar2 = (void *)(*(longlong *)&this->field_0x8 + sVar8);
-  sVar7 = (*(longlong *)&this->field_0x10 * 8 - (longlong)pvVar2) + *(longlong *)&this->field_0x8;
-  memmove((void *)(sVar8 + (longlong)_Dst),pvVar2,sVar7);
-  pvVar2 = (void *)(sVar7 + (longlong)(sVar8 + (longlong)_Dst));
-  if (uVar9 < uVar1) {
-    sVar7 = uVar9 * 8;
-    memmove(pvVar2,*(void **)&this->field_0x8,sVar7);
-    pvVar2 = (void *)(sVar7 + *(longlong *)&this->field_0x8);
-    sVar8 = (*(longlong *)&this->field_0x8 - (longlong)pvVar2) + sVar8;
-    memmove(_Dst,pvVar2,sVar8);
-    pvVar2 = (void *)(sVar8 + (longlong)_Dst);
+  sVar6 = uVar1 * 8;
+  pvVar2 = (void *)(*(longlong *)&this->field_0x8 + sVar6);
+  sVar5 = (*(longlong *)&this->field_0x10 * 8 - (longlong)pvVar2) + *(longlong *)&this->field_0x8;
+  memmove((void *)(sVar6 + (longlong)_Dst),pvVar2,sVar5);
+  pvVar2 = (void *)(sVar5 + (longlong)(sVar6 + (longlong)_Dst));
+  if (uVar7 < uVar1) {
+    sVar5 = uVar7 * 8;
+    memmove(pvVar2,*(void **)&this->field_0x8,sVar5);
+    pvVar2 = (void *)(sVar5 + *(longlong *)&this->field_0x8);
+    sVar6 = (*(longlong *)&this->field_0x8 - (longlong)pvVar2) + sVar6;
+    memmove(_Dst,pvVar2,sVar6);
+    pvVar2 = (void *)(sVar6 + (longlong)_Dst);
   }
   else {
-    memmove(pvVar2,*(void **)&this->field_0x8,sVar8);
-    memset((void *)(sVar8 + (longlong)pvVar2),0,(uVar9 - uVar1) * 8);
+    memmove(pvVar2,*(void **)&this->field_0x8,sVar6);
+    memset((void *)(sVar6 + (longlong)pvVar2),0,(uVar7 - uVar1) * 8);
     pvVar2 = _Dst;
-    sVar7 = sVar8;
+    sVar5 = sVar6;
   }
-  memset(pvVar2,0,sVar7);
+  memset(pvVar2,0,sVar5);
   pvVar2 = *(void **)&this->field_0x8;
   if (pvVar2 != (void *)0x0) {
-    uVar6 = *(longlong *)&this->field_0x10 * 8;
-    pvVar4 = pvVar2;
-    if (0xfff < uVar6) {
-      pvVar4 = *(void **)((longlong)pvVar2 + -8);
-      uVar6 = uVar6 + 0x27;
-      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar4))) {
+    size = *(longlong *)&this->field_0x10 * 8;
+    ptr = pvVar2;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar2 + -8);
+      size = size + 0x27;
+      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)ptr))) {
 LAB_143a4ca75:
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar4,uVar6);
+    ::operator_delete(ptr,size);
   }
   *(void **)&this->field_0x8 = _Dst;
-  *(ulonglong *)&this->field_0x10 = *(longlong *)&this->field_0x10 + uVar9;
+  *(ulonglong *)&this->field_0x10 = *(longlong *)&this->field_0x10 + uVar7;
   return;
 }
 
@@ -16232,47 +16239,47 @@ void __thiscall
 std::
 deque<Concurrency::streams::details::basic_producer_consumer_buffer<unsigned_char>::_request,std::allocator<Concurrency::streams::details::basic_producer_consumer_buffer<unsigned_char>::_request>_>
 ::_Growmap(deque<Concurrency::streams::details::basic_producer_consumer_buffer<unsigned_char>::_request,std::allocator<Concurrency::streams::details::basic_producer_consumer_buffer<unsigned_char>::_request>_>
-           *this,ulong64 param_1)
+           *this,ulong64 _Count)
 
 {
   ulonglong uVar1;
   void *pvVar2;
   ulonglong uVar3;
-  void *pvVar4;
-  ulonglong uVar5;
-  ulong64 uVar6;
-  size_t sVar7;
-  size_t sVar8;
-  ulonglong uVar9;
+  void *ptr;
+  ulonglong uVar4;
+  ulong64 size;
+  size_t sVar5;
+  size_t sVar6;
+  ulonglong uVar7;
   void *_Dst;
   
-  uVar5 = *(ulonglong *)&this->field_0x10;
+  uVar4 = *(ulonglong *)&this->field_0x10;
   uVar3 = 1;
-  if (uVar5 != 0) {
-    uVar3 = uVar5;
+  if (uVar4 != 0) {
+    uVar3 = uVar4;
   }
-  for (; (uVar9 = uVar3 - uVar5, uVar9 < param_1 || (uVar3 < 8)); uVar3 = uVar3 * 2) {
+  for (; (uVar7 = uVar3 - uVar4, uVar7 < _Count || (uVar3 < 8)); uVar3 = uVar3 * 2) {
     if (0x38e38e38e38e38e - uVar3 < uVar3) {
                     /* WARNING: Subroutine does not return */
       _Xlen(this);
     }
   }
-  uVar5 = uVar3 * 8;
+  uVar4 = uVar3 * 8;
   uVar1 = *(ulonglong *)&this->field_0x18;
   if (uVar3 < 0x2000000000000000) {
-    if (0xfff < uVar5) goto LAB_143a4cb83;
-    if (uVar5 == 0) {
+    if (0xfff < uVar4) goto LAB_143a4cb83;
+    if (uVar4 == 0) {
       _Dst = (void *)0x0;
     }
     else {
-      _Dst = ::operator_new(uVar5);
+      _Dst = ::operator_new(uVar4);
     }
   }
   else {
-    uVar5 = 0xffffffffffffffff;
+    uVar4 = 0xffffffffffffffff;
 LAB_143a4cb83:
-    uVar3 = uVar5 + 0x27;
-    if (uVar3 <= uVar5) {
+    uVar3 = uVar4 + 0x27;
+    if (uVar3 <= uVar4) {
       uVar3 = 0xffffffffffffffff;
     }
     pvVar2 = ::operator_new(uVar3);
@@ -16280,43 +16287,43 @@ LAB_143a4cb83:
     _Dst = (void *)((longlong)pvVar2 + 0x27U & 0xffffffffffffffe0);
     *(void **)((longlong)_Dst - 8) = pvVar2;
   }
-  sVar8 = uVar1 * 8;
-  pvVar2 = (void *)(*(longlong *)&this->field_0x8 + sVar8);
-  sVar7 = (*(longlong *)&this->field_0x10 * 8 - (longlong)pvVar2) + *(longlong *)&this->field_0x8;
-  memmove((void *)(sVar8 + (longlong)_Dst),pvVar2,sVar7);
-  pvVar2 = (void *)(sVar7 + (longlong)(sVar8 + (longlong)_Dst));
-  if (uVar9 < uVar1) {
-    sVar7 = uVar9 * 8;
-    memmove(pvVar2,*(void **)&this->field_0x8,sVar7);
-    pvVar2 = (void *)(sVar7 + *(longlong *)&this->field_0x8);
-    sVar8 = (*(longlong *)&this->field_0x8 - (longlong)pvVar2) + sVar8;
-    memmove(_Dst,pvVar2,sVar8);
-    pvVar2 = (void *)(sVar8 + (longlong)_Dst);
+  sVar6 = uVar1 * 8;
+  pvVar2 = (void *)(*(longlong *)&this->field_0x8 + sVar6);
+  sVar5 = (*(longlong *)&this->field_0x10 * 8 - (longlong)pvVar2) + *(longlong *)&this->field_0x8;
+  memmove((void *)(sVar6 + (longlong)_Dst),pvVar2,sVar5);
+  pvVar2 = (void *)(sVar5 + (longlong)(sVar6 + (longlong)_Dst));
+  if (uVar7 < uVar1) {
+    sVar5 = uVar7 * 8;
+    memmove(pvVar2,*(void **)&this->field_0x8,sVar5);
+    pvVar2 = (void *)(sVar5 + *(longlong *)&this->field_0x8);
+    sVar6 = (*(longlong *)&this->field_0x8 - (longlong)pvVar2) + sVar6;
+    memmove(_Dst,pvVar2,sVar6);
+    pvVar2 = (void *)(sVar6 + (longlong)_Dst);
   }
   else {
-    memmove(pvVar2,*(void **)&this->field_0x8,sVar8);
-    memset((void *)(sVar8 + (longlong)pvVar2),0,(uVar9 - uVar1) * 8);
+    memmove(pvVar2,*(void **)&this->field_0x8,sVar6);
+    memset((void *)(sVar6 + (longlong)pvVar2),0,(uVar7 - uVar1) * 8);
     pvVar2 = _Dst;
-    sVar7 = sVar8;
+    sVar5 = sVar6;
   }
-  memset(pvVar2,0,sVar7);
+  memset(pvVar2,0,sVar5);
   pvVar2 = *(void **)&this->field_0x8;
   if (pvVar2 != (void *)0x0) {
-    uVar6 = *(longlong *)&this->field_0x10 * 8;
-    pvVar4 = pvVar2;
-    if (0xfff < uVar6) {
-      pvVar4 = *(void **)((longlong)pvVar2 + -8);
-      uVar6 = uVar6 + 0x27;
-      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar4))) {
+    size = *(longlong *)&this->field_0x10 * 8;
+    ptr = pvVar2;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar2 + -8);
+      size = size + 0x27;
+      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)ptr))) {
 LAB_143a4ccc5:
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar4,uVar6);
+    ::operator_delete(ptr,size);
   }
   *(void **)&this->field_0x8 = _Dst;
-  *(ulonglong *)&this->field_0x10 = *(longlong *)&this->field_0x10 + uVar9;
+  *(ulonglong *)&this->field_0x10 = *(longlong *)&this->field_0x10 + uVar7;
   return;
 }
 
@@ -16557,24 +16564,24 @@ deque<std::shared_ptr<Concurrency::streams::details::basic_producer_consumer_buf
   int iVar4;
   longlong *plVar5;
   void *pvVar6;
-  void *pvVar7;
-  ulong64 uVar8;
-  longlong lVar9;
+  void *ptr;
+  ulong64 size;
+  longlong lVar7;
   
-  lVar9 = *(longlong *)&this->field_0x20;
-  while (lVar9 != 0) {
+  lVar7 = *(longlong *)&this->field_0x20;
+  while (lVar7 != 0) {
     plVar5 = *(longlong **)
               (*(longlong *)
                 (*(longlong *)&this->field_0x8 +
-                (*(longlong *)&this->field_0x18 + -1 + lVar9 & *(longlong *)&this->field_0x10 - 1U)
+                (*(longlong *)&this->field_0x18 + -1 + lVar7 & *(longlong *)&this->field_0x10 - 1U)
                 * 8) + 8);
     if (plVar5 != (longlong *)0x0) {
       LOCK();
       plVar1 = plVar5 + 1;
-      lVar9 = *plVar1;
+      lVar7 = *plVar1;
       *(int *)plVar1 = (int)*plVar1 + -1;
       UNLOCK();
-      if ((int)lVar9 == 1) {
+      if ((int)lVar7 == 1) {
         (**(code **)*plVar5)(plVar5);
         LOCK();
         piVar2 = (int *)((longlong)plVar5 + 0xc);
@@ -16591,29 +16598,29 @@ deque<std::shared_ptr<Concurrency::streams::details::basic_producer_consumer_buf
     if (*(longlong *)puVar3 == 0) {
       *(undefined8 *)&this->field_0x18 = 0;
     }
-    lVar9 = *(longlong *)&this->field_0x20;
+    lVar7 = *(longlong *)&this->field_0x20;
   }
-  lVar9 = *(longlong *)&this->field_0x10;
-  while (lVar9 != 0) {
-    lVar9 = lVar9 + -1;
-    pvVar6 = *(void **)(*(longlong *)&this->field_0x8 + lVar9 * 8);
+  lVar7 = *(longlong *)&this->field_0x10;
+  while (lVar7 != 0) {
+    lVar7 = lVar7 + -1;
+    pvVar6 = *(void **)(*(longlong *)&this->field_0x8 + lVar7 * 8);
     if (pvVar6 != (void *)0x0) {
       ::operator_delete(pvVar6,0x10);
     }
   }
   pvVar6 = *(void **)&this->field_0x8;
   if (pvVar6 != (void *)0x0) {
-    uVar8 = *(longlong *)&this->field_0x10 * 8;
-    pvVar7 = pvVar6;
-    if (0xfff < uVar8) {
-      pvVar7 = *(void **)((longlong)pvVar6 + -8);
-      uVar8 = uVar8 + 0x27;
-      if (0x1f < (ulonglong)((longlong)pvVar6 + (-8 - (longlong)pvVar7))) {
+    size = *(longlong *)&this->field_0x10 * 8;
+    ptr = pvVar6;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar6 + -8);
+      size = size + 0x27;
+      if (0x1f < (ulonglong)((longlong)pvVar6 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar7,uVar8);
+    ::operator_delete(ptr,size);
   }
   *(undefined8 *)&this->field_0x10 = 0;
   *(undefined8 *)&this->field_0x8 = 0;
@@ -16652,25 +16659,25 @@ unique_ptr<web::http::details::_http_server_context,std::default_delete<web::htt
 basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> * __thiscall
 std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::operator=
           (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *this,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_1)
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *_Right)
 
 {
   undefined8 uVar1;
   undefined8 uVar2;
   undefined8 uVar3;
   
-  if (this != param_1) {
+  if (this != _Right) {
     _Tidy_deallocate(this);
-    uVar1 = *(undefined8 *)&param_1->field_0x8;
-    uVar2 = *(undefined8 *)&param_1->field_0x10;
-    uVar3 = *(undefined8 *)&param_1->field_0x18;
-    *(undefined8 *)this = *(undefined8 *)param_1;
+    uVar1 = *(undefined8 *)&_Right->field_0x8;
+    uVar2 = *(undefined8 *)&_Right->field_0x10;
+    uVar3 = *(undefined8 *)&_Right->field_0x18;
+    *(undefined8 *)this = *(undefined8 *)_Right;
     *(undefined8 *)&this->field_0x8 = uVar1;
     *(undefined8 *)&this->field_0x10 = uVar2;
     *(undefined8 *)&this->field_0x18 = uVar3;
-    *(undefined8 *)&param_1->field_0x18 = 7;
-    *(undefined8 *)&param_1->field_0x10 = 0;
-    *(undefined2 *)param_1 = 0;
+    *(undefined8 *)&_Right->field_0x18 = 7;
+    *(undefined8 *)&_Right->field_0x10 = 0;
+    *(undefined2 *)_Right = 0;
   }
   return this;
 }
@@ -17169,7 +17176,7 @@ ulong64 __thiscall Concurrency::task<unsigned___int64>::get(task<unsigned___int6
 ulong64 __thiscall
 std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::find_first_of
           (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *this,
-          wchar_t *param_1,ulong64 param_2)
+          wchar_t *_Ptr,ulong64 _Off)
 
 {
   ulonglong uVar1;
@@ -17187,23 +17194,23 @@ std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::f
   lVar6 = -1;
   do {
     lVar6 = lVar6 + 1;
-  } while (param_1[lVar6] != L'\0');
+  } while (_Ptr[lVar6] != L'\0');
   pbVar7 = this;
   if (7 < *(ulonglong *)&this->field_0x18) {
     pbVar7 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)this;
   }
   uVar1 = *(ulonglong *)&this->field_0x10;
-  if ((lVar6 != 0) && (param_2 < uVar1)) {
+  if ((lVar6 != 0) && (_Off < uVar1)) {
     memset(local_128,0,0x100);
-    for (pwVar3 = param_1; pwVar3 != param_1 + lVar6; pwVar3 = pwVar3 + 1) {
+    for (pwVar3 = _Ptr; pwVar3 != _Ptr + lVar6; pwVar3 = pwVar3 + 1) {
       if (0xff < (ushort)*pwVar3) {
-        pwVar3 = (wchar_t *)(&pbVar7->field_0x0 + param_2 * 2);
+        pwVar3 = (wchar_t *)(&pbVar7->field_0x0 + _Off * 2);
         do {
           if (&pbVar7->field_0x0 + uVar1 * 2 <= pwVar3) {
             return 0xffffffffffffffff;
           }
           if (lVar6 != 0) {
-            pwVar2 = param_1;
+            pwVar2 = _Ptr;
             lVar5 = lVar6;
             do {
               if (*pwVar2 == *pwVar3) {
@@ -17218,8 +17225,8 @@ std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::f
       }
       local_128[(byte)*pwVar3] = '\x01';
     }
-    for (puVar4 = (ushort *)(&pbVar7->field_0x0 + param_2 * 2);
-        puVar4 < &pbVar7->field_0x0 + uVar1 * 2; puVar4 = puVar4 + 1) {
+    for (puVar4 = (ushort *)(&pbVar7->field_0x0 + _Off * 2); puVar4 < &pbVar7->field_0x0 + uVar1 * 2
+        ; puVar4 = puVar4 + 1) {
       if ((*puVar4 < 0x100) && (local_128[*puVar4] != '\0')) {
         return (longlong)puVar4 - (longlong)pbVar7 >> 1;
       }
@@ -17385,10 +17392,10 @@ bool __cdecl
 msl::safeint3::operator><unsigned___int64,unsigned___int64,msl::safeint3::SafeIntInternal::
 SafeIntExceptionHandler<msl::safeint3::SafeIntException>_>
           (SafeInt<unsigned___int64,msl::safeint3::SafeIntInternal::SafeIntExceptionHandler<msl::safeint3::SafeIntException>_>
-           param_1,ulong64 param_2)
+           lhs,ulong64 rhs)
 
 {
-  return param_2 < param_1.m_int;
+  return rhs < lhs.m_int;
 }
 
 
@@ -17644,7 +17651,7 @@ Concurrency::streams::details::basic_producer_consumer_buffer<unsigned_char>::_r
 
 void __thiscall
 std::_Func_class<void,Concurrency::task<void>_>::operator()
-          (_Func_class<void,Concurrency::task<void>_> *this,task<void> *param_1)
+          (_Func_class<void,Concurrency::task<void>_> *this,task<void> *<_Args_0>)
 
 {
   longlong *plVar1;
@@ -17655,7 +17662,7 @@ std::_Func_class<void,Concurrency::task<void>_>::operator()
   
   if ((this->_Mystorage)._Ptrs[7] != (_Func_base<void,Concurrency::task<void>_> *)0x0) {
     (**(code **)((longlong)*(this->_Mystorage)._Ptrs[7] + 0x10))();
-    plVar4 = *(longlong **)&(param_1->_M_unitTask)._M_Impl.field_0x8;
+    plVar4 = *(longlong **)&(<_Args_0>->_M_unitTask)._M_Impl.field_0x8;
     if (plVar4 != (longlong *)0x0) {
       LOCK();
       plVar1 = plVar4 + 1;
@@ -17766,14 +17773,15 @@ bool __thiscall
 std::
 _Func_impl_no_alloc<bool_(__cdecl*)(std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_&),bool,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_&>
 ::_Do_call(_Func_impl_no_alloc<bool_(__cdecl*)(std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_&),bool,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_&>
-           *this,basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_1)
+           *this,basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *<_Args_0>
+          )
 
 {
   bool bVar1;
   
                     /* WARNING: Could not recover jumptable at 0x000143a4c007. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  bVar1 = (*this->_Callee)(param_1);
+  bVar1 = (*this->_Callee)(<_Args_0>);
   return bVar1;
 }
 
@@ -17786,16 +17794,16 @@ std::_Func_impl_no_alloc<<lambda_180c92586fbf1c3d2a7c63ff701bc372>,void>::_Do_ca
 
 {
   ulong64 uVar1;
-  uint uVar2;
+  uint _Result;
   byte local_res8 [32];
   
   uVar1 = Concurrency::streams::details::basic_producer_consumer_buffer<unsigned_char>::read
                     ((this->_Callee).__this,local_res8,1,false);
-  uVar2 = (uint)local_res8[0];
+  _Result = (uint)local_res8[0];
   if (uVar1 != 1) {
-    uVar2 = 0xffffffff;
+    _Result = 0xffffffff;
   }
-  Concurrency::task_completion_event<long>::set(&(this->_Callee).tce,uVar2);
+  Concurrency::task_completion_event<long>::set(&(this->_Callee).tce,_Result);
   return;
 }
 
@@ -17807,11 +17815,11 @@ std::_Func_impl_no_alloc<<lambda_31ad7c0ac25ce9e9ea236b41e72283c3>,void>::_Do_ca
           (_Func_impl_no_alloc<<lambda_31ad7c0ac25ce9e9ea236b41e72283c3>,void> *this)
 
 {
-  ulong64 uVar1;
+  ulong64 _Result;
   
-  uVar1 = Concurrency::streams::details::basic_producer_consumer_buffer<unsigned_char>::read
-                    ((this->_Callee).__this,(this->_Callee).ptr,(this->_Callee).count,true);
-  Concurrency::task_completion_event<unsigned___int64>::set(&(this->_Callee).tce,uVar1);
+  _Result = Concurrency::streams::details::basic_producer_consumer_buffer<unsigned_char>::read
+                      ((this->_Callee).__this,(this->_Callee).ptr,(this->_Callee).count,true);
+  Concurrency::task_completion_event<unsigned___int64>::set(&(this->_Callee).tce,_Result);
   return;
 }
 
@@ -17822,7 +17830,7 @@ uchar __thiscall
 std::
 _Func_impl_no_alloc<<lambda_3aee8a83a0c85de1fa59046df8a048fd>,unsigned_char,Concurrency::task<long>_>
 ::_Do_call(_Func_impl_no_alloc<<lambda_3aee8a83a0c85de1fa59046df8a048fd>,unsigned_char,Concurrency::task<long>_>
-           *this,task<long> *param_1)
+           *this,task<long> *<_Args_0>)
 
 {
   longlong *plVar1;
@@ -17836,10 +17844,10 @@ _Func_impl_no_alloc<<lambda_3aee8a83a0c85de1fa59046df8a048fd>,unsigned_char,Conc
   undefined8 local_20;
   longlong *local_18;
   
-  local_20 = *(undefined8 *)&param_1->_M_Impl;
-  local_18 = *(longlong **)&(param_1->_M_Impl).field_0x8;
-  *(undefined8 *)&param_1->_M_Impl = 0;
-  *(undefined8 *)&(param_1->_M_Impl).field_0x8 = 0;
+  local_20 = *(undefined8 *)&<_Args_0>->_M_Impl;
+  local_18 = *(longlong **)&(<_Args_0>->_M_Impl).field_0x8;
+  *(undefined8 *)&<_Args_0>->_M_Impl = 0;
+  *(undefined8 *)&(<_Args_0>->_M_Impl).field_0x8 = 0;
   if (local_18 != (longlong *)0x0) {
     LOCK();
     *(int *)(local_18 + 1) = (int)local_18[1] + 1;
@@ -17900,15 +17908,15 @@ _Func_impl_no_alloc<<lambda_3aee8a83a0c85de1fa59046df8a048fd>,unsigned_char,Conc
 void __thiscall
 std::_Func_impl_no_alloc<<lambda_4f7e70a015fcec8c9a601523a8a3623b>,void,Concurrency::task<void>_>::
 _Do_call(_Func_impl_no_alloc<<lambda_4f7e70a015fcec8c9a601523a8a3623b>,void,Concurrency::task<void>_>
-         *this,task<void> *param_1)
+         *this,task<void> *<_Args_0>)
 
 {
   task<void> local_18;
   
-  local_18._M_unitTask._M_Impl._0_8_ = *(undefined8 *)&(param_1->_M_unitTask)._M_Impl;
-  local_18._M_unitTask._M_Impl._8_8_ = *(undefined8 *)&(param_1->_M_unitTask)._M_Impl.field_0x8;
-  *(undefined8 *)&(param_1->_M_unitTask)._M_Impl = 0;
-  *(undefined8 *)&(param_1->_M_unitTask)._M_Impl.field_0x8 = 0;
+  local_18._M_unitTask._M_Impl._0_8_ = *(undefined8 *)&(<_Args_0>->_M_unitTask)._M_Impl;
+  local_18._M_unitTask._M_Impl._8_8_ = *(undefined8 *)&(<_Args_0>->_M_unitTask)._M_Impl.field_0x8;
+  *(undefined8 *)&(<_Args_0>->_M_unitTask)._M_Impl = 0;
+  *(undefined8 *)&(<_Args_0>->_M_unitTask)._M_Impl.field_0x8 = 0;
   <lambda_4f7e70a015fcec8c9a601523a8a3623b>::operator()(&this->_Callee,&local_18);
   return;
 }
@@ -17919,7 +17927,7 @@ _Do_call(_Func_impl_no_alloc<<lambda_4f7e70a015fcec8c9a601523a8a3623b>,void,Conc
 uchar __thiscall
 std::_Func_impl_no_alloc<<lambda_5a4667110779bd1ae2b44e6997b1a865>,unsigned_char,bool>::_Do_call
           (_Func_impl_no_alloc<<lambda_5a4667110779bd1ae2b44e6997b1a865>,unsigned_char,bool> *this,
-          bool *param_1)
+          bool *<_Args_0>)
 
 {
   longlong *plVar1;
@@ -17927,7 +17935,7 @@ std::_Func_impl_no_alloc<<lambda_5a4667110779bd1ae2b44e6997b1a865>,unsigned_char
   undefined1 local_res8 [32];
   
   plVar1 = *(longlong **)&(this->_Callee)._Func.field_0x38;
-  local_res8[0] = *param_1;
+  local_res8[0] = *<_Args_0>;
   if (plVar1 != (longlong *)0x0) {
     (**(code **)(*plVar1 + 0x10))(plVar1,local_res8);
     return '\0';
@@ -17942,7 +17950,7 @@ std::_Func_impl_no_alloc<<lambda_5a4667110779bd1ae2b44e6997b1a865>,unsigned_char
 uchar __thiscall
 std::_Func_impl_no_alloc<<lambda_8558535bcfb0a01ad3a8b60ebd831bac>,unsigned_char,unsigned_char>::
 _Do_call(_Func_impl_no_alloc<<lambda_8558535bcfb0a01ad3a8b60ebd831bac>,unsigned_char,unsigned_char>
-         *this,uchar *param_1)
+         *this,uchar *<_Args_0>)
 
 {
   longlong *plVar1;
@@ -17950,7 +17958,7 @@ _Do_call(_Func_impl_no_alloc<<lambda_8558535bcfb0a01ad3a8b60ebd831bac>,unsigned_
   uchar local_res8 [32];
   
   plVar1 = *(longlong **)&(this->_Callee)._Func.field_0x38;
-  local_res8[0] = *param_1;
+  local_res8[0] = *<_Args_0>;
   if (plVar1 != (longlong *)0x0) {
     (**(code **)(*plVar1 + 0x10))(plVar1,local_res8);
     return '\0';
@@ -17965,15 +17973,15 @@ _Do_call(_Func_impl_no_alloc<<lambda_8558535bcfb0a01ad3a8b60ebd831bac>,unsigned_
 void __thiscall
 std::_Func_impl_no_alloc<<lambda_8624ad1804d99e369d4a99d6f5cd3b69>,void,Concurrency::task<void>_>::
 _Do_call(_Func_impl_no_alloc<<lambda_8624ad1804d99e369d4a99d6f5cd3b69>,void,Concurrency::task<void>_>
-         *this,task<void> *param_1)
+         *this,task<void> *<_Args_0>)
 
 {
   task<void> local_18;
   
-  local_18._M_unitTask._M_Impl._0_8_ = *(undefined8 *)&(param_1->_M_unitTask)._M_Impl;
-  local_18._M_unitTask._M_Impl._8_8_ = *(undefined8 *)&(param_1->_M_unitTask)._M_Impl.field_0x8;
-  *(undefined8 *)&(param_1->_M_unitTask)._M_Impl = 0;
-  *(undefined8 *)&(param_1->_M_unitTask)._M_Impl.field_0x8 = 0;
+  local_18._M_unitTask._M_Impl._0_8_ = *(undefined8 *)&(<_Args_0>->_M_unitTask)._M_Impl;
+  local_18._M_unitTask._M_Impl._8_8_ = *(undefined8 *)&(<_Args_0>->_M_unitTask)._M_Impl.field_0x8;
+  *(undefined8 *)&(<_Args_0>->_M_unitTask)._M_Impl = 0;
+  *(undefined8 *)&(<_Args_0>->_M_unitTask)._M_Impl.field_0x8 = 0;
   <lambda_8624ad1804d99e369d4a99d6f5cd3b69>::operator()(&this->_Callee,&local_18);
   return;
 }
@@ -17987,16 +17995,16 @@ std::_Func_impl_no_alloc<<lambda_96efcf7ca8c5d3613156e7bfa7e45a56>,void>::_Do_ca
 
 {
   ulong64 uVar1;
-  uint uVar2;
+  uint _Result;
   byte local_res8 [32];
   
   uVar1 = Concurrency::streams::details::basic_producer_consumer_buffer<unsigned_char>::read
                     ((this->_Callee).__this,local_res8,1,true);
-  uVar2 = (uint)local_res8[0];
+  _Result = (uint)local_res8[0];
   if (uVar1 != 1) {
-    uVar2 = 0xffffffff;
+    _Result = 0xffffffff;
   }
-  Concurrency::task_completion_event<long>::set(&(this->_Callee).tce,uVar2);
+  Concurrency::task_completion_event<long>::set(&(this->_Callee).tce,_Result);
   return;
 }
 
@@ -18031,18 +18039,18 @@ std::_Func_impl_no_alloc<<lambda_a596c2d2c8019f5c1cc7fda2ce6dfc54>,void>::_Do_ca
 
 {
   ulong64 uVar1;
-  uint uVar2;
+  uint _Result;
   byte local_res8 [32];
   
   Concurrency::streams::details::basic_producer_consumer_buffer<unsigned_char>::read
             ((this->_Callee).__this,local_res8,1,true);
   uVar1 = Concurrency::streams::details::basic_producer_consumer_buffer<unsigned_char>::read
                     ((this->_Callee).__this,local_res8,1,false);
-  uVar2 = (uint)local_res8[0];
+  _Result = (uint)local_res8[0];
   if (uVar1 != 1) {
-    uVar2 = 0xffffffff;
+    _Result = 0xffffffff;
   }
-  Concurrency::task_completion_event<long>::set(&(this->_Callee).tce,uVar2);
+  Concurrency::task_completion_event<long>::set(&(this->_Callee).tce,_Result);
   return;
 }
 
@@ -18053,15 +18061,15 @@ void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_afbda56201a3f73071c9b895c9f35945>,void,Concurrency::task<unsigned___int64>_>
 ::_Do_call(_Func_impl_no_alloc<<lambda_afbda56201a3f73071c9b895c9f35945>,void,Concurrency::task<unsigned___int64>_>
-           *this,task<unsigned___int64> *param_1)
+           *this,task<unsigned___int64> *<_Args_0>)
 
 {
   task<unsigned___int64> local_18;
   
-  local_18._M_Impl._0_8_ = *(undefined8 *)&param_1->_M_Impl;
-  local_18._M_Impl._8_8_ = *(undefined8 *)&(param_1->_M_Impl).field_0x8;
-  *(undefined8 *)&param_1->_M_Impl = 0;
-  *(undefined8 *)&(param_1->_M_Impl).field_0x8 = 0;
+  local_18._M_Impl._0_8_ = *(undefined8 *)&<_Args_0>->_M_Impl;
+  local_18._M_Impl._8_8_ = *(undefined8 *)&(<_Args_0>->_M_Impl).field_0x8;
+  *(undefined8 *)&<_Args_0>->_M_Impl = 0;
+  *(undefined8 *)&(<_Args_0>->_M_Impl).field_0x8 = 0;
   <lambda_afbda56201a3f73071c9b895c9f35945>::operator()(&this->_Callee,&local_18);
   return;
 }
@@ -18073,7 +18081,7 @@ uchar __thiscall
 std::
 _Func_impl_no_alloc<<lambda_b9b32c14a665f9984e55ee2972daec15>,unsigned_char,Concurrency::task<unsigned___int64>_>
 ::_Do_call(_Func_impl_no_alloc<<lambda_b9b32c14a665f9984e55ee2972daec15>,unsigned_char,Concurrency::task<unsigned___int64>_>
-           *this,task<unsigned___int64> *param_1)
+           *this,task<unsigned___int64> *<_Args_0>)
 
 {
   longlong *plVar1;
@@ -18087,10 +18095,10 @@ _Func_impl_no_alloc<<lambda_b9b32c14a665f9984e55ee2972daec15>,unsigned_char,Conc
   undefined8 local_20;
   longlong *local_18;
   
-  local_20 = *(undefined8 *)&param_1->_M_Impl;
-  local_18 = *(longlong **)&(param_1->_M_Impl).field_0x8;
-  *(undefined8 *)&param_1->_M_Impl = 0;
-  *(undefined8 *)&(param_1->_M_Impl).field_0x8 = 0;
+  local_20 = *(undefined8 *)&<_Args_0>->_M_Impl;
+  local_18 = *(longlong **)&(<_Args_0>->_M_Impl).field_0x8;
+  *(undefined8 *)&<_Args_0>->_M_Impl = 0;
+  *(undefined8 *)&(<_Args_0>->_M_Impl).field_0x8 = 0;
   if (local_18 != (longlong *)0x0) {
     LOCK();
     *(int *)(local_18 + 1) = (int)local_18[1] + 1;
@@ -18152,7 +18160,7 @@ uchar __thiscall
 std::
 _Func_impl_no_alloc<<lambda_dfadb08385c0ecb100cd522a7df6a8ea>,unsigned_char,Concurrency::task<void>_>
 ::_Do_call(_Func_impl_no_alloc<<lambda_dfadb08385c0ecb100cd522a7df6a8ea>,unsigned_char,Concurrency::task<void>_>
-           *this,task<void> *param_1)
+           *this,task<void> *<_Args_0>)
 
 {
   longlong *plVar1;
@@ -18162,10 +18170,10 @@ _Func_impl_no_alloc<<lambda_dfadb08385c0ecb100cd522a7df6a8ea>,unsigned_char,Conc
   longlong lVar5;
   task<unsigned_char> local_20;
   
-  plVar4 = *(longlong **)&(param_1->_M_unitTask)._M_Impl.field_0x8;
-  local_20._M_Impl = (param_1->_M_unitTask)._M_Impl;
-  *(undefined8 *)&(param_1->_M_unitTask)._M_Impl = 0;
-  *(undefined8 *)&(param_1->_M_unitTask)._M_Impl.field_0x8 = 0;
+  plVar4 = *(longlong **)&(<_Args_0>->_M_unitTask)._M_Impl.field_0x8;
+  local_20._M_Impl = (<_Args_0>->_M_unitTask)._M_Impl;
+  *(undefined8 *)&(<_Args_0>->_M_unitTask)._M_Impl = 0;
+  *(undefined8 *)&(<_Args_0>->_M_unitTask)._M_Impl.field_0x8 = 0;
   if (plVar4 != (longlong *)0x0) {
     LOCK();
     *(int *)(plVar4 + 1) = (int)plVar4[1] + 1;
@@ -18201,15 +18209,15 @@ void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_e2d28645d4244854c42f0fe35eb8be8a>,void,Concurrency::task<unsigned___int64>_>
 ::_Do_call(_Func_impl_no_alloc<<lambda_e2d28645d4244854c42f0fe35eb8be8a>,void,Concurrency::task<unsigned___int64>_>
-           *this,task<unsigned___int64> *param_1)
+           *this,task<unsigned___int64> *<_Args_0>)
 
 {
   task<unsigned___int64> local_18;
   
-  local_18._M_Impl._0_8_ = *(undefined8 *)&param_1->_M_Impl;
-  local_18._M_Impl._8_8_ = *(undefined8 *)&(param_1->_M_Impl).field_0x8;
-  *(undefined8 *)&param_1->_M_Impl = 0;
-  *(undefined8 *)&(param_1->_M_Impl).field_0x8 = 0;
+  local_18._M_Impl._0_8_ = *(undefined8 *)&<_Args_0>->_M_Impl;
+  local_18._M_Impl._8_8_ = *(undefined8 *)&(<_Args_0>->_M_Impl).field_0x8;
+  *(undefined8 *)&<_Args_0>->_M_Impl = 0;
+  *(undefined8 *)&(<_Args_0>->_M_Impl).field_0x8 = 0;
   <lambda_e2d28645d4244854c42f0fe35eb8be8a>::operator()(&this->_Callee,&local_18);
   return;
 }
@@ -18221,7 +18229,7 @@ uchar __thiscall
 std::
 _Func_impl_no_alloc<<lambda_f29621112cb61d54fa7d920aa1c0b80f>,unsigned_char,Concurrency::task<bool>_>
 ::_Do_call(_Func_impl_no_alloc<<lambda_f29621112cb61d54fa7d920aa1c0b80f>,unsigned_char,Concurrency::task<bool>_>
-           *this,task<bool> *param_1)
+           *this,task<bool> *<_Args_0>)
 
 {
   longlong *plVar1;
@@ -18235,10 +18243,10 @@ _Func_impl_no_alloc<<lambda_f29621112cb61d54fa7d920aa1c0b80f>,unsigned_char,Conc
   undefined8 local_20;
   longlong *local_18;
   
-  local_20 = *(undefined8 *)&param_1->_M_Impl;
-  local_18 = *(longlong **)&(param_1->_M_Impl).field_0x8;
-  *(undefined8 *)&param_1->_M_Impl = 0;
-  *(undefined8 *)&(param_1->_M_Impl).field_0x8 = 0;
+  local_20 = *(undefined8 *)&<_Args_0>->_M_Impl;
+  local_18 = *(longlong **)&(<_Args_0>->_M_Impl).field_0x8;
+  *(undefined8 *)&<_Args_0>->_M_Impl = 0;
+  *(undefined8 *)&(<_Args_0>->_M_Impl).field_0x8 = 0;
   if (local_18 != (longlong *)0x0) {
     LOCK();
     *(int *)(local_18 + 1) = (int)local_18[1] + 1;
@@ -22043,8 +22051,8 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::methods::CONNECT__(void)
 
 {
   void *pvVar1;
-  void *pvVar2;
-  ulonglong uVar3;
+  void *ptr;
+  ulonglong size;
   
   if (7 < (ulonglong)
           _CONNECT_methods_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
@@ -22052,19 +22060,19 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::methods::CONNECT__(void)
     pvVar1 = (void *)CONCAT62(_CONNECT_methods_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                               ._2_6_,_CONNECT_methods_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                                      ._0_2_);
-    uVar3 = _CONNECT_methods_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-            ._24_8_ * 2 + 2;
-    pvVar2 = pvVar1;
-    if (0xfff < uVar3) {
-      pvVar2 = *(void **)((longlong)pvVar1 + -8);
-      uVar3 = _CONNECT_methods_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-              ._24_8_ * 2 + 0x29;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar2))) {
+    size = _CONNECT_methods_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+           ._24_8_ * 2 + 2;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = _CONNECT_methods_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+             ._24_8_ * 2 + 0x29;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
   }
   _CONNECT_methods_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B.
   _16_8_ = 0;
@@ -22085,8 +22093,8 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::methods::DEL__(void)
 
 {
   void *pvVar1;
-  void *pvVar2;
-  ulonglong uVar3;
+  void *ptr;
+  ulonglong size;
   
   if (7 < (ulonglong)
           _DEL_methods_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
@@ -22094,19 +22102,19 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::methods::DEL__(void)
     pvVar1 = (void *)CONCAT62(_DEL_methods_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                               ._2_6_,_DEL_methods_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                                      ._0_2_);
-    uVar3 = _DEL_methods_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-            ._24_8_ * 2 + 2;
-    pvVar2 = pvVar1;
-    if (0xfff < uVar3) {
-      pvVar2 = *(void **)((longlong)pvVar1 + -8);
-      uVar3 = _DEL_methods_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-              ._24_8_ * 2 + 0x29;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar2))) {
+    size = _DEL_methods_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+           ._24_8_ * 2 + 2;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = _DEL_methods_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+             ._24_8_ * 2 + 0x29;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
   }
   _DEL_methods_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B._16_8_
        = 0;
@@ -22127,8 +22135,8 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::methods::GET__(void)
 
 {
   void *pvVar1;
-  void *pvVar2;
-  ulonglong uVar3;
+  void *ptr;
+  ulonglong size;
   
   if (7 < (ulonglong)
           _GET_methods_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
@@ -22136,19 +22144,19 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::methods::GET__(void)
     pvVar1 = (void *)CONCAT62(_GET_methods_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                               ._2_6_,_GET_methods_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                                      ._0_2_);
-    uVar3 = _GET_methods_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-            ._24_8_ * 2 + 2;
-    pvVar2 = pvVar1;
-    if (0xfff < uVar3) {
-      pvVar2 = *(void **)((longlong)pvVar1 + -8);
-      uVar3 = _GET_methods_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-              ._24_8_ * 2 + 0x29;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar2))) {
+    size = _GET_methods_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+           ._24_8_ * 2 + 2;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = _GET_methods_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+             ._24_8_ * 2 + 0x29;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
   }
   _GET_methods_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B._16_8_
        = 0;
@@ -22169,8 +22177,8 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::methods::HEAD__(void)
 
 {
   void *pvVar1;
-  void *pvVar2;
-  ulonglong uVar3;
+  void *ptr;
+  ulonglong size;
   
   if (7 < (ulonglong)
           _HEAD_methods_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
@@ -22178,19 +22186,19 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::methods::HEAD__(void)
     pvVar1 = (void *)CONCAT62(_HEAD_methods_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                               ._2_6_,_HEAD_methods_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                                      ._0_2_);
-    uVar3 = _HEAD_methods_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-            ._24_8_ * 2 + 2;
-    pvVar2 = pvVar1;
-    if (0xfff < uVar3) {
-      pvVar2 = *(void **)((longlong)pvVar1 + -8);
-      uVar3 = _HEAD_methods_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-              ._24_8_ * 2 + 0x29;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar2))) {
+    size = _HEAD_methods_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+           ._24_8_ * 2 + 2;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = _HEAD_methods_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+             ._24_8_ * 2 + 0x29;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
   }
   _HEAD_methods_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B._16_8_
        = 0;
@@ -22211,8 +22219,8 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::methods::MERGE__(void)
 
 {
   void *pvVar1;
-  void *pvVar2;
-  ulonglong uVar3;
+  void *ptr;
+  ulonglong size;
   
   if (7 < (ulonglong)
           _MERGE_methods_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
@@ -22220,19 +22228,19 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::methods::MERGE__(void)
     pvVar1 = (void *)CONCAT62(_MERGE_methods_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                               ._2_6_,_MERGE_methods_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                                      ._0_2_);
-    uVar3 = _MERGE_methods_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-            ._24_8_ * 2 + 2;
-    pvVar2 = pvVar1;
-    if (0xfff < uVar3) {
-      pvVar2 = *(void **)((longlong)pvVar1 + -8);
-      uVar3 = _MERGE_methods_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-              ._24_8_ * 2 + 0x29;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar2))) {
+    size = _MERGE_methods_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+           ._24_8_ * 2 + 2;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = _MERGE_methods_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+             ._24_8_ * 2 + 0x29;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
   }
   _MERGE_methods_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B.
   _16_8_ = 0;
@@ -22253,8 +22261,8 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::methods::OPTIONS__(void)
 
 {
   void *pvVar1;
-  void *pvVar2;
-  ulonglong uVar3;
+  void *ptr;
+  ulonglong size;
   
   if (7 < (ulonglong)
           _OPTIONS_methods_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
@@ -22262,19 +22270,19 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::methods::OPTIONS__(void)
     pvVar1 = (void *)CONCAT62(_OPTIONS_methods_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                               ._2_6_,_OPTIONS_methods_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                                      ._0_2_);
-    uVar3 = _OPTIONS_methods_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-            ._24_8_ * 2 + 2;
-    pvVar2 = pvVar1;
-    if (0xfff < uVar3) {
-      pvVar2 = *(void **)((longlong)pvVar1 + -8);
-      uVar3 = _OPTIONS_methods_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-              ._24_8_ * 2 + 0x29;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar2))) {
+    size = _OPTIONS_methods_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+           ._24_8_ * 2 + 2;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = _OPTIONS_methods_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+             ._24_8_ * 2 + 0x29;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
   }
   _OPTIONS_methods_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B.
   _16_8_ = 0;
@@ -22295,8 +22303,8 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::methods::PATCH__(void)
 
 {
   void *pvVar1;
-  void *pvVar2;
-  ulonglong uVar3;
+  void *ptr;
+  ulonglong size;
   
   if (7 < (ulonglong)
           _PATCH_methods_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
@@ -22304,19 +22312,19 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::methods::PATCH__(void)
     pvVar1 = (void *)CONCAT62(_PATCH_methods_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                               ._2_6_,_PATCH_methods_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                                      ._0_2_);
-    uVar3 = _PATCH_methods_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-            ._24_8_ * 2 + 2;
-    pvVar2 = pvVar1;
-    if (0xfff < uVar3) {
-      pvVar2 = *(void **)((longlong)pvVar1 + -8);
-      uVar3 = _PATCH_methods_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-              ._24_8_ * 2 + 0x29;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar2))) {
+    size = _PATCH_methods_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+           ._24_8_ * 2 + 2;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = _PATCH_methods_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+             ._24_8_ * 2 + 0x29;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
   }
   _PATCH_methods_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B.
   _16_8_ = 0;
@@ -22337,8 +22345,8 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::methods::POST__(void)
 
 {
   void *pvVar1;
-  void *pvVar2;
-  ulonglong uVar3;
+  void *ptr;
+  ulonglong size;
   
   if (7 < (ulonglong)
           _POST_methods_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
@@ -22346,19 +22354,19 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::methods::POST__(void)
     pvVar1 = (void *)CONCAT62(_POST_methods_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                               ._2_6_,_POST_methods_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                                      ._0_2_);
-    uVar3 = _POST_methods_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-            ._24_8_ * 2 + 2;
-    pvVar2 = pvVar1;
-    if (0xfff < uVar3) {
-      pvVar2 = *(void **)((longlong)pvVar1 + -8);
-      uVar3 = _POST_methods_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-              ._24_8_ * 2 + 0x29;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar2))) {
+    size = _POST_methods_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+           ._24_8_ * 2 + 2;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = _POST_methods_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+             ._24_8_ * 2 + 0x29;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
   }
   _POST_methods_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B._16_8_
        = 0;
@@ -22379,8 +22387,8 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::methods::PUT__(void)
 
 {
   void *pvVar1;
-  void *pvVar2;
-  ulonglong uVar3;
+  void *ptr;
+  ulonglong size;
   
   if (7 < (ulonglong)
           _PUT_methods_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
@@ -22388,19 +22396,19 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::methods::PUT__(void)
     pvVar1 = (void *)CONCAT62(_PUT_methods_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                               ._2_6_,_PUT_methods_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                                      ._0_2_);
-    uVar3 = _PUT_methods_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-            ._24_8_ * 2 + 2;
-    pvVar2 = pvVar1;
-    if (0xfff < uVar3) {
-      pvVar2 = *(void **)((longlong)pvVar1 + -8);
-      uVar3 = _PUT_methods_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-              ._24_8_ * 2 + 0x29;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar2))) {
+    size = _PUT_methods_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+           ._24_8_ * 2 + 2;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = _PUT_methods_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+             ._24_8_ * 2 + 0x29;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
   }
   _PUT_methods_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B._16_8_
        = 0;
@@ -22421,8 +22429,8 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::methods::TRCE__(void)
 
 {
   void *pvVar1;
-  void *pvVar2;
-  ulonglong uVar3;
+  void *ptr;
+  ulonglong size;
   
   if (7 < (ulonglong)
           _TRCE_methods_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
@@ -22430,19 +22438,19 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::methods::TRCE__(void)
     pvVar1 = (void *)CONCAT62(_TRCE_methods_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                               ._2_6_,_TRCE_methods_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                                      ._0_2_);
-    uVar3 = _TRCE_methods_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-            ._24_8_ * 2 + 2;
-    pvVar2 = pvVar1;
-    if (0xfff < uVar3) {
-      pvVar2 = *(void **)((longlong)pvVar1 + -8);
-      uVar3 = _TRCE_methods_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-              ._24_8_ * 2 + 0x29;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar2))) {
+    size = _TRCE_methods_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+           ._24_8_ * 2 + 2;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = _TRCE_methods_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+             ._24_8_ * 2 + 0x29;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
   }
   _TRCE_methods_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B._16_8_
        = 0;
@@ -22463,8 +22471,8 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::header_names::accept__(v
 
 {
   void *pvVar1;
-  void *pvVar2;
-  ulonglong uVar3;
+  void *ptr;
+  ulonglong size;
   
   if (7 < (ulonglong)
           _accept_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
@@ -22472,19 +22480,19 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::header_names::accept__(v
     pvVar1 = (void *)CONCAT62(_accept_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                               ._2_6_,_accept_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                                      ._0_2_);
-    uVar3 = _accept_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-            ._24_8_ * 2 + 2;
-    pvVar2 = pvVar1;
-    if (0xfff < uVar3) {
-      pvVar2 = *(void **)((longlong)pvVar1 + -8);
-      uVar3 = _accept_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-              ._24_8_ * 2 + 0x29;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar2))) {
+    size = _accept_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+           ._24_8_ * 2 + 2;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = _accept_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+             ._24_8_ * 2 + 0x29;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
   }
   _accept_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
   ._16_8_ = 0;
@@ -22505,8 +22513,8 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::header_names::accept_cha
 
 {
   void *pvVar1;
-  void *pvVar2;
-  ulonglong uVar3;
+  void *ptr;
+  ulonglong size;
   
   if (7 < (ulonglong)
           _accept_charset_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
@@ -22514,19 +22522,19 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::header_names::accept_cha
     pvVar1 = (void *)CONCAT62(_accept_charset_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                               ._2_6_,_accept_charset_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                                      ._0_2_);
-    uVar3 = _accept_charset_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-            ._24_8_ * 2 + 2;
-    pvVar2 = pvVar1;
-    if (0xfff < uVar3) {
-      pvVar2 = *(void **)((longlong)pvVar1 + -8);
-      uVar3 = _accept_charset_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-              ._24_8_ * 2 + 0x29;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar2))) {
+    size = _accept_charset_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+           ._24_8_ * 2 + 2;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = _accept_charset_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+             ._24_8_ * 2 + 0x29;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
   }
   _accept_charset_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
   ._16_8_ = 0;
@@ -22547,8 +22555,8 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::header_names::accept_enc
 
 {
   void *pvVar1;
-  void *pvVar2;
-  ulonglong uVar3;
+  void *ptr;
+  ulonglong size;
   
   if (7 < (ulonglong)
           _accept_encoding_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
@@ -22556,19 +22564,19 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::header_names::accept_enc
     pvVar1 = (void *)CONCAT62(_accept_encoding_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                               ._2_6_,_accept_encoding_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                                      ._0_2_);
-    uVar3 = _accept_encoding_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-            ._24_8_ * 2 + 2;
-    pvVar2 = pvVar1;
-    if (0xfff < uVar3) {
-      pvVar2 = *(void **)((longlong)pvVar1 + -8);
-      uVar3 = _accept_encoding_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-              ._24_8_ * 2 + 0x29;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar2))) {
+    size = _accept_encoding_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+           ._24_8_ * 2 + 2;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = _accept_encoding_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+             ._24_8_ * 2 + 0x29;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
   }
   _accept_encoding_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
   ._16_8_ = 0;
@@ -22589,8 +22597,8 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::header_names::accept_lan
 
 {
   void *pvVar1;
-  void *pvVar2;
-  ulonglong uVar3;
+  void *ptr;
+  ulonglong size;
   
   if (7 < (ulonglong)
           _accept_language_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
@@ -22598,19 +22606,19 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::header_names::accept_lan
     pvVar1 = (void *)CONCAT62(_accept_language_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                               ._2_6_,_accept_language_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                                      ._0_2_);
-    uVar3 = _accept_language_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-            ._24_8_ * 2 + 2;
-    pvVar2 = pvVar1;
-    if (0xfff < uVar3) {
-      pvVar2 = *(void **)((longlong)pvVar1 + -8);
-      uVar3 = _accept_language_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-              ._24_8_ * 2 + 0x29;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar2))) {
+    size = _accept_language_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+           ._24_8_ * 2 + 2;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = _accept_language_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+             ._24_8_ * 2 + 0x29;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
   }
   _accept_language_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
   ._16_8_ = 0;
@@ -22631,8 +22639,8 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::header_names::accept_ran
 
 {
   void *pvVar1;
-  void *pvVar2;
-  ulonglong uVar3;
+  void *ptr;
+  ulonglong size;
   
   if (7 < (ulonglong)
           _accept_ranges_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
@@ -22640,19 +22648,19 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::header_names::accept_ran
     pvVar1 = (void *)CONCAT62(_accept_ranges_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                               ._2_6_,_accept_ranges_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                                      ._0_2_);
-    uVar3 = _accept_ranges_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-            ._24_8_ * 2 + 2;
-    pvVar2 = pvVar1;
-    if (0xfff < uVar3) {
-      pvVar2 = *(void **)((longlong)pvVar1 + -8);
-      uVar3 = _accept_ranges_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-              ._24_8_ * 2 + 0x29;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar2))) {
+    size = _accept_ranges_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+           ._24_8_ * 2 + 2;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = _accept_ranges_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+             ._24_8_ * 2 + 0x29;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
   }
   _accept_ranges_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
   ._16_8_ = 0;
@@ -22674,8 +22682,8 @@ void __cdecl
 
 {
   void *pvVar1;
-  void *pvVar2;
-  ulonglong uVar3;
+  void *ptr;
+  ulonglong size;
   
   if (7 < (ulonglong)
           _access_control_allow_origin_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
@@ -22683,19 +22691,19 @@ void __cdecl
     pvVar1 = (void *)CONCAT62(_access_control_allow_origin_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                               ._2_6_,_access_control_allow_origin_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                                      ._0_2_);
-    uVar3 = _access_control_allow_origin_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-            ._24_8_ * 2 + 2;
-    pvVar2 = pvVar1;
-    if (0xfff < uVar3) {
-      pvVar2 = *(void **)((longlong)pvVar1 + -8);
-      uVar3 = _access_control_allow_origin_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-              ._24_8_ * 2 + 0x29;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar2))) {
+    size = _access_control_allow_origin_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+           ._24_8_ * 2 + 2;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = _access_control_allow_origin_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+             ._24_8_ * 2 + 0x29;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
   }
   _access_control_allow_origin_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
   ._16_8_ = 0;
@@ -22716,8 +22724,8 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::header_names::age__(void
 
 {
   void *pvVar1;
-  void *pvVar2;
-  ulonglong uVar3;
+  void *ptr;
+  ulonglong size;
   
   if (7 < (ulonglong)
           _age_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
@@ -22725,19 +22733,19 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::header_names::age__(void
     pvVar1 = (void *)CONCAT62(_age_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                               ._2_6_,_age_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                                      ._0_2_);
-    uVar3 = _age_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-            ._24_8_ * 2 + 2;
-    pvVar2 = pvVar1;
-    if (0xfff < uVar3) {
-      pvVar2 = *(void **)((longlong)pvVar1 + -8);
-      uVar3 = _age_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-              ._24_8_ * 2 + 0x29;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar2))) {
+    size = _age_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+           ._24_8_ * 2 + 2;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = _age_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+             ._24_8_ * 2 + 0x29;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
   }
   _age_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B.
   _16_8_ = 0;
@@ -22758,8 +22766,8 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::header_names::allow__(vo
 
 {
   void *pvVar1;
-  void *pvVar2;
-  ulonglong uVar3;
+  void *ptr;
+  ulonglong size;
   
   if (7 < (ulonglong)
           _allow_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
@@ -22767,19 +22775,19 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::header_names::allow__(vo
     pvVar1 = (void *)CONCAT62(_allow_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                               ._2_6_,_allow_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                                      ._0_2_);
-    uVar3 = _allow_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-            ._24_8_ * 2 + 2;
-    pvVar2 = pvVar1;
-    if (0xfff < uVar3) {
-      pvVar2 = *(void **)((longlong)pvVar1 + -8);
-      uVar3 = _allow_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-              ._24_8_ * 2 + 0x29;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar2))) {
+    size = _allow_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+           ._24_8_ * 2 + 2;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = _allow_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+             ._24_8_ * 2 + 0x29;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
   }
   _allow_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B.
   _16_8_ = 0;
@@ -22801,8 +22809,8 @@ void __cdecl
 
 {
   void *pvVar1;
-  void *pvVar2;
-  ulonglong uVar3;
+  void *ptr;
+  ulonglong size;
   
   if (7 < (ulonglong)
           _application_atom_xml_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
@@ -22810,19 +22818,19 @@ void __cdecl
     pvVar1 = (void *)CONCAT62(_application_atom_xml_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                               ._2_6_,_application_atom_xml_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                                      ._0_2_);
-    uVar3 = _application_atom_xml_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-            ._24_8_ * 2 + 2;
-    pvVar2 = pvVar1;
-    if (0xfff < uVar3) {
-      pvVar2 = *(void **)((longlong)pvVar1 + -8);
-      uVar3 = _application_atom_xml_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-              ._24_8_ * 2 + 0x29;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar2))) {
+    size = _application_atom_xml_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+           ._24_8_ * 2 + 2;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = _application_atom_xml_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+             ._24_8_ * 2 + 0x29;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
   }
   _application_atom_xml_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
   ._16_8_ = 0;
@@ -22844,8 +22852,8 @@ void __cdecl
 
 {
   void *pvVar1;
-  void *pvVar2;
-  ulonglong uVar3;
+  void *ptr;
+  ulonglong size;
   
   if (7 < (ulonglong)
           _application_http_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
@@ -22853,19 +22861,19 @@ void __cdecl
     pvVar1 = (void *)CONCAT62(_application_http_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                               ._2_6_,_application_http_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                                      ._0_2_);
-    uVar3 = _application_http_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-            ._24_8_ * 2 + 2;
-    pvVar2 = pvVar1;
-    if (0xfff < uVar3) {
-      pvVar2 = *(void **)((longlong)pvVar1 + -8);
-      uVar3 = _application_http_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-              ._24_8_ * 2 + 0x29;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar2))) {
+    size = _application_http_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+           ._24_8_ * 2 + 2;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = _application_http_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+             ._24_8_ * 2 + 0x29;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
   }
   _application_http_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
   ._16_8_ = 0;
@@ -22887,8 +22895,8 @@ void __cdecl
 
 {
   void *pvVar1;
-  void *pvVar2;
-  ulonglong uVar3;
+  void *ptr;
+  ulonglong size;
   
   if (7 < (ulonglong)
           _application_javascript_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
@@ -22896,19 +22904,19 @@ void __cdecl
     pvVar1 = (void *)CONCAT62(_application_javascript_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                               ._2_6_,_application_javascript_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                                      ._0_2_);
-    uVar3 = _application_javascript_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-            ._24_8_ * 2 + 2;
-    pvVar2 = pvVar1;
-    if (0xfff < uVar3) {
-      pvVar2 = *(void **)((longlong)pvVar1 + -8);
-      uVar3 = _application_javascript_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-              ._24_8_ * 2 + 0x29;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar2))) {
+    size = _application_javascript_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+           ._24_8_ * 2 + 2;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = _application_javascript_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+             ._24_8_ * 2 + 0x29;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
   }
   _application_javascript_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
   ._16_8_ = 0;
@@ -22930,8 +22938,8 @@ void __cdecl
 
 {
   void *pvVar1;
-  void *pvVar2;
-  ulonglong uVar3;
+  void *ptr;
+  ulonglong size;
   
   if (7 < (ulonglong)
           _application_json_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
@@ -22939,19 +22947,19 @@ void __cdecl
     pvVar1 = (void *)CONCAT62(_application_json_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                               ._2_6_,_application_json_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                                      ._0_2_);
-    uVar3 = _application_json_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-            ._24_8_ * 2 + 2;
-    pvVar2 = pvVar1;
-    if (0xfff < uVar3) {
-      pvVar2 = *(void **)((longlong)pvVar1 + -8);
-      uVar3 = _application_json_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-              ._24_8_ * 2 + 0x29;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar2))) {
+    size = _application_json_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+           ._24_8_ * 2 + 2;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = _application_json_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+             ._24_8_ * 2 + 0x29;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
   }
   _application_json_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
   ._16_8_ = 0;
@@ -22973,8 +22981,8 @@ void __cdecl
 
 {
   void *pvVar1;
-  void *pvVar2;
-  ulonglong uVar3;
+  void *ptr;
+  ulonglong size;
   
   if (7 < (ulonglong)
           _application_octetstream_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
@@ -22982,19 +22990,19 @@ void __cdecl
     pvVar1 = (void *)CONCAT62(_application_octetstream_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                               ._2_6_,_application_octetstream_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                                      ._0_2_);
-    uVar3 = _application_octetstream_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-            ._24_8_ * 2 + 2;
-    pvVar2 = pvVar1;
-    if (0xfff < uVar3) {
-      pvVar2 = *(void **)((longlong)pvVar1 + -8);
-      uVar3 = _application_octetstream_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-              ._24_8_ * 2 + 0x29;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar2))) {
+    size = _application_octetstream_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+           ._24_8_ * 2 + 2;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = _application_octetstream_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+             ._24_8_ * 2 + 0x29;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
   }
   _application_octetstream_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
   ._16_8_ = 0;
@@ -23017,8 +23025,8 @@ void __cdecl
 
 {
   void *pvVar1;
-  void *pvVar2;
-  ulonglong uVar3;
+  void *ptr;
+  ulonglong size;
   
   if (7 < (ulonglong)
           _application_x_www_form_urlencoded_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
@@ -23026,19 +23034,19 @@ void __cdecl
     pvVar1 = (void *)CONCAT62(_application_x_www_form_urlencoded_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                               ._2_6_,_application_x_www_form_urlencoded_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                                      ._0_2_);
-    uVar3 = _application_x_www_form_urlencoded_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-            ._24_8_ * 2 + 2;
-    pvVar2 = pvVar1;
-    if (0xfff < uVar3) {
-      pvVar2 = *(void **)((longlong)pvVar1 + -8);
-      uVar3 = _application_x_www_form_urlencoded_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-              ._24_8_ * 2 + 0x29;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar2))) {
+    size = _application_x_www_form_urlencoded_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+           ._24_8_ * 2 + 2;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = _application_x_www_form_urlencoded_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+             ._24_8_ * 2 + 0x29;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
   }
   _application_x_www_form_urlencoded_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
   ._16_8_ = 0;
@@ -23060,8 +23068,8 @@ void __cdecl
 
 {
   void *pvVar1;
-  void *pvVar2;
-  ulonglong uVar3;
+  void *ptr;
+  ulonglong size;
   
   if (7 < (ulonglong)
           _application_xjavascript_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
@@ -23069,19 +23077,19 @@ void __cdecl
     pvVar1 = (void *)CONCAT62(_application_xjavascript_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                               ._2_6_,_application_xjavascript_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                                      ._0_2_);
-    uVar3 = _application_xjavascript_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-            ._24_8_ * 2 + 2;
-    pvVar2 = pvVar1;
-    if (0xfff < uVar3) {
-      pvVar2 = *(void **)((longlong)pvVar1 + -8);
-      uVar3 = _application_xjavascript_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-              ._24_8_ * 2 + 0x29;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar2))) {
+    size = _application_xjavascript_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+           ._24_8_ * 2 + 2;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = _application_xjavascript_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+             ._24_8_ * 2 + 0x29;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
   }
   _application_xjavascript_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
   ._16_8_ = 0;
@@ -23103,8 +23111,8 @@ void __cdecl
 
 {
   void *pvVar1;
-  void *pvVar2;
-  ulonglong uVar3;
+  void *ptr;
+  ulonglong size;
   
   if (7 < (ulonglong)
           _application_xjson_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
@@ -23112,19 +23120,19 @@ void __cdecl
     pvVar1 = (void *)CONCAT62(_application_xjson_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                               ._2_6_,_application_xjson_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                                      ._0_2_);
-    uVar3 = _application_xjson_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-            ._24_8_ * 2 + 2;
-    pvVar2 = pvVar1;
-    if (0xfff < uVar3) {
-      pvVar2 = *(void **)((longlong)pvVar1 + -8);
-      uVar3 = _application_xjson_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-              ._24_8_ * 2 + 0x29;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar2))) {
+    size = _application_xjson_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+           ._24_8_ * 2 + 2;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = _application_xjson_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+             ._24_8_ * 2 + 0x29;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
   }
   _application_xjson_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
   ._16_8_ = 0;
@@ -23145,8 +23153,8 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::details::mime_types::app
 
 {
   void *pvVar1;
-  void *pvVar2;
-  ulonglong uVar3;
+  void *ptr;
+  ulonglong size;
   
   if (7 < (ulonglong)
           _application_xml_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
@@ -23154,19 +23162,19 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::details::mime_types::app
     pvVar1 = (void *)CONCAT62(_application_xml_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                               ._2_6_,_application_xml_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                                      ._0_2_);
-    uVar3 = _application_xml_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-            ._24_8_ * 2 + 2;
-    pvVar2 = pvVar1;
-    if (0xfff < uVar3) {
-      pvVar2 = *(void **)((longlong)pvVar1 + -8);
-      uVar3 = _application_xml_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-              ._24_8_ * 2 + 0x29;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar2))) {
+    size = _application_xml_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+           ._24_8_ * 2 + 2;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = _application_xml_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+             ._24_8_ * 2 + 0x29;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
   }
   _application_xml_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
   ._16_8_ = 0;
@@ -23187,8 +23195,8 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::details::charset_types::
 
 {
   void *pvVar1;
-  void *pvVar2;
-  ulonglong uVar3;
+  void *ptr;
+  ulonglong size;
   
   if (7 < (ulonglong)
           _ascii_charset_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
@@ -23196,19 +23204,19 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::details::charset_types::
     pvVar1 = (void *)CONCAT62(_ascii_charset_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                               ._2_6_,_ascii_charset_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                                      ._0_2_);
-    uVar3 = _ascii_charset_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-            ._24_8_ * 2 + 2;
-    pvVar2 = pvVar1;
-    if (0xfff < uVar3) {
-      pvVar2 = *(void **)((longlong)pvVar1 + -8);
-      uVar3 = _ascii_charset_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-              ._24_8_ * 2 + 0x29;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar2))) {
+    size = _ascii_charset_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+           ._24_8_ * 2 + 2;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = _ascii_charset_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+             ._24_8_ * 2 + 0x29;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
   }
   _ascii_charset_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
   ._16_8_ = 0;
@@ -23229,8 +23237,8 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::header_names::authorizat
 
 {
   void *pvVar1;
-  void *pvVar2;
-  ulonglong uVar3;
+  void *ptr;
+  ulonglong size;
   
   if (7 < (ulonglong)
           _authorization_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
@@ -23238,19 +23246,19 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::header_names::authorizat
     pvVar1 = (void *)CONCAT62(_authorization_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                               ._2_6_,_authorization_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                                      ._0_2_);
-    uVar3 = _authorization_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-            ._24_8_ * 2 + 2;
-    pvVar2 = pvVar1;
-    if (0xfff < uVar3) {
-      pvVar2 = *(void **)((longlong)pvVar1 + -8);
-      uVar3 = _authorization_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-              ._24_8_ * 2 + 0x29;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar2))) {
+    size = _authorization_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+           ._24_8_ * 2 + 2;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = _authorization_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+             ._24_8_ * 2 + 0x29;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
   }
   _authorization_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
   ._16_8_ = 0;
@@ -23271,8 +23279,8 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::details::mime_types::bou
 
 {
   void *pvVar1;
-  void *pvVar2;
-  ulonglong uVar3;
+  void *ptr;
+  ulonglong size;
   
   if (7 < (ulonglong)
           _boundary_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
@@ -23280,19 +23288,19 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::details::mime_types::bou
     pvVar1 = (void *)CONCAT62(_boundary_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                               ._2_6_,_boundary_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                                      ._0_2_);
-    uVar3 = _boundary_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-            ._24_8_ * 2 + 2;
-    pvVar2 = pvVar1;
-    if (0xfff < uVar3) {
-      pvVar2 = *(void **)((longlong)pvVar1 + -8);
-      uVar3 = _boundary_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-              ._24_8_ * 2 + 0x29;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar2))) {
+    size = _boundary_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+           ._24_8_ * 2 + 2;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = _boundary_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+             ._24_8_ * 2 + 0x29;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
   }
   _boundary_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
   ._16_8_ = 0;
@@ -23313,8 +23321,8 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::header_names::cache_cont
 
 {
   void *pvVar1;
-  void *pvVar2;
-  ulonglong uVar3;
+  void *ptr;
+  ulonglong size;
   
   if (7 < (ulonglong)
           _cache_control_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
@@ -23322,19 +23330,19 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::header_names::cache_cont
     pvVar1 = (void *)CONCAT62(_cache_control_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                               ._2_6_,_cache_control_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                                      ._0_2_);
-    uVar3 = _cache_control_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-            ._24_8_ * 2 + 2;
-    pvVar2 = pvVar1;
-    if (0xfff < uVar3) {
-      pvVar2 = *(void **)((longlong)pvVar1 + -8);
-      uVar3 = _cache_control_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-              ._24_8_ * 2 + 0x29;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar2))) {
+    size = _cache_control_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+           ._24_8_ * 2 + 2;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = _cache_control_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+             ._24_8_ * 2 + 0x29;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
   }
   _cache_control_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
   ._16_8_ = 0;
@@ -23355,8 +23363,8 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::header_names::connection
 
 {
   void *pvVar1;
-  void *pvVar2;
-  ulonglong uVar3;
+  void *ptr;
+  ulonglong size;
   
   if (7 < (ulonglong)
           _connection_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
@@ -23364,19 +23372,19 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::header_names::connection
     pvVar1 = (void *)CONCAT62(_connection_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                               ._2_6_,_connection_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                                      ._0_2_);
-    uVar3 = _connection_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-            ._24_8_ * 2 + 2;
-    pvVar2 = pvVar1;
-    if (0xfff < uVar3) {
-      pvVar2 = *(void **)((longlong)pvVar1 + -8);
-      uVar3 = _connection_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-              ._24_8_ * 2 + 0x29;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar2))) {
+    size = _connection_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+           ._24_8_ * 2 + 2;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = _connection_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+             ._24_8_ * 2 + 0x29;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
   }
   _connection_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
   ._16_8_ = 0;
@@ -23397,8 +23405,8 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::header_names::content_di
 
 {
   void *pvVar1;
-  void *pvVar2;
-  ulonglong uVar3;
+  void *ptr;
+  ulonglong size;
   
   if (7 < (ulonglong)
           _content_disposition_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
@@ -23406,19 +23414,19 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::header_names::content_di
     pvVar1 = (void *)CONCAT62(_content_disposition_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                               ._2_6_,_content_disposition_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                                      ._0_2_);
-    uVar3 = _content_disposition_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-            ._24_8_ * 2 + 2;
-    pvVar2 = pvVar1;
-    if (0xfff < uVar3) {
-      pvVar2 = *(void **)((longlong)pvVar1 + -8);
-      uVar3 = _content_disposition_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-              ._24_8_ * 2 + 0x29;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar2))) {
+    size = _content_disposition_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+           ._24_8_ * 2 + 2;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = _content_disposition_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+             ._24_8_ * 2 + 0x29;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
   }
   _content_disposition_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
   ._16_8_ = 0;
@@ -23439,8 +23447,8 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::header_names::content_en
 
 {
   void *pvVar1;
-  void *pvVar2;
-  ulonglong uVar3;
+  void *ptr;
+  ulonglong size;
   
   if (7 < (ulonglong)
           _content_encoding_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
@@ -23448,19 +23456,19 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::header_names::content_en
     pvVar1 = (void *)CONCAT62(_content_encoding_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                               ._2_6_,_content_encoding_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                                      ._0_2_);
-    uVar3 = _content_encoding_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-            ._24_8_ * 2 + 2;
-    pvVar2 = pvVar1;
-    if (0xfff < uVar3) {
-      pvVar2 = *(void **)((longlong)pvVar1 + -8);
-      uVar3 = _content_encoding_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-              ._24_8_ * 2 + 0x29;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar2))) {
+    size = _content_encoding_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+           ._24_8_ * 2 + 2;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = _content_encoding_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+             ._24_8_ * 2 + 0x29;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
   }
   _content_encoding_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
   ._16_8_ = 0;
@@ -23481,8 +23489,8 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::header_names::content_la
 
 {
   void *pvVar1;
-  void *pvVar2;
-  ulonglong uVar3;
+  void *ptr;
+  ulonglong size;
   
   if (7 < (ulonglong)
           _content_language_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
@@ -23490,19 +23498,19 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::header_names::content_la
     pvVar1 = (void *)CONCAT62(_content_language_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                               ._2_6_,_content_language_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                                      ._0_2_);
-    uVar3 = _content_language_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-            ._24_8_ * 2 + 2;
-    pvVar2 = pvVar1;
-    if (0xfff < uVar3) {
-      pvVar2 = *(void **)((longlong)pvVar1 + -8);
-      uVar3 = _content_language_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-              ._24_8_ * 2 + 0x29;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar2))) {
+    size = _content_language_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+           ._24_8_ * 2 + 2;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = _content_language_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+             ._24_8_ * 2 + 0x29;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
   }
   _content_language_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
   ._16_8_ = 0;
@@ -23523,8 +23531,8 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::header_names::content_le
 
 {
   void *pvVar1;
-  void *pvVar2;
-  ulonglong uVar3;
+  void *ptr;
+  ulonglong size;
   
   if (7 < (ulonglong)
           _content_length_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
@@ -23532,19 +23540,19 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::header_names::content_le
     pvVar1 = (void *)CONCAT62(_content_length_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                               ._2_6_,_content_length_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                                      ._0_2_);
-    uVar3 = _content_length_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-            ._24_8_ * 2 + 2;
-    pvVar2 = pvVar1;
-    if (0xfff < uVar3) {
-      pvVar2 = *(void **)((longlong)pvVar1 + -8);
-      uVar3 = _content_length_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-              ._24_8_ * 2 + 0x29;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar2))) {
+    size = _content_length_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+           ._24_8_ * 2 + 2;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = _content_length_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+             ._24_8_ * 2 + 0x29;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
   }
   _content_length_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
   ._16_8_ = 0;
@@ -23565,8 +23573,8 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::header_names::content_lo
 
 {
   void *pvVar1;
-  void *pvVar2;
-  ulonglong uVar3;
+  void *ptr;
+  ulonglong size;
   
   if (7 < (ulonglong)
           _content_location_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
@@ -23574,19 +23582,19 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::header_names::content_lo
     pvVar1 = (void *)CONCAT62(_content_location_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                               ._2_6_,_content_location_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                                      ._0_2_);
-    uVar3 = _content_location_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-            ._24_8_ * 2 + 2;
-    pvVar2 = pvVar1;
-    if (0xfff < uVar3) {
-      pvVar2 = *(void **)((longlong)pvVar1 + -8);
-      uVar3 = _content_location_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-              ._24_8_ * 2 + 0x29;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar2))) {
+    size = _content_location_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+           ._24_8_ * 2 + 2;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = _content_location_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+             ._24_8_ * 2 + 0x29;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
   }
   _content_location_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
   ._16_8_ = 0;
@@ -23607,8 +23615,8 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::header_names::content_md
 
 {
   void *pvVar1;
-  void *pvVar2;
-  ulonglong uVar3;
+  void *ptr;
+  ulonglong size;
   
   if (7 < (ulonglong)
           _content_md5_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
@@ -23616,19 +23624,19 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::header_names::content_md
     pvVar1 = (void *)CONCAT62(_content_md5_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                               ._2_6_,_content_md5_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                                      ._0_2_);
-    uVar3 = _content_md5_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-            ._24_8_ * 2 + 2;
-    pvVar2 = pvVar1;
-    if (0xfff < uVar3) {
-      pvVar2 = *(void **)((longlong)pvVar1 + -8);
-      uVar3 = _content_md5_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-              ._24_8_ * 2 + 0x29;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar2))) {
+    size = _content_md5_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+           ._24_8_ * 2 + 2;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = _content_md5_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+             ._24_8_ * 2 + 0x29;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
   }
   _content_md5_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
   ._16_8_ = 0;
@@ -23649,8 +23657,8 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::header_names::content_ra
 
 {
   void *pvVar1;
-  void *pvVar2;
-  ulonglong uVar3;
+  void *ptr;
+  ulonglong size;
   
   if (7 < (ulonglong)
           _content_range_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
@@ -23658,19 +23666,19 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::header_names::content_ra
     pvVar1 = (void *)CONCAT62(_content_range_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                               ._2_6_,_content_range_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                                      ._0_2_);
-    uVar3 = _content_range_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-            ._24_8_ * 2 + 2;
-    pvVar2 = pvVar1;
-    if (0xfff < uVar3) {
-      pvVar2 = *(void **)((longlong)pvVar1 + -8);
-      uVar3 = _content_range_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-              ._24_8_ * 2 + 0x29;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar2))) {
+    size = _content_range_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+           ._24_8_ * 2 + 2;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = _content_range_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+             ._24_8_ * 2 + 0x29;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
   }
   _content_range_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
   ._16_8_ = 0;
@@ -23691,8 +23699,8 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::header_names::content_ty
 
 {
   void *pvVar1;
-  void *pvVar2;
-  ulonglong uVar3;
+  void *ptr;
+  ulonglong size;
   
   if (7 < (ulonglong)
           _content_type_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
@@ -23700,19 +23708,19 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::header_names::content_ty
     pvVar1 = (void *)CONCAT62(_content_type_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                               ._2_6_,_content_type_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                                      ._0_2_);
-    uVar3 = _content_type_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-            ._24_8_ * 2 + 2;
-    pvVar2 = pvVar1;
-    if (0xfff < uVar3) {
-      pvVar2 = *(void **)((longlong)pvVar1 + -8);
-      uVar3 = _content_type_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-              ._24_8_ * 2 + 0x29;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar2))) {
+    size = _content_type_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+           ._24_8_ * 2 + 2;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = _content_type_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+             ._24_8_ * 2 + 0x29;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
   }
   _content_type_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
   ._16_8_ = 0;
@@ -23733,8 +23741,8 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::header_names::date__(voi
 
 {
   void *pvVar1;
-  void *pvVar2;
-  ulonglong uVar3;
+  void *ptr;
+  ulonglong size;
   
   if (7 < (ulonglong)
           _date_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
@@ -23742,19 +23750,19 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::header_names::date__(voi
     pvVar1 = (void *)CONCAT62(_date_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                               ._2_6_,_date_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                                      ._0_2_);
-    uVar3 = _date_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-            ._24_8_ * 2 + 2;
-    pvVar2 = pvVar1;
-    if (0xfff < uVar3) {
-      pvVar2 = *(void **)((longlong)pvVar1 + -8);
-      uVar3 = _date_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-              ._24_8_ * 2 + 0x29;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar2))) {
+    size = _date_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+           ._24_8_ * 2 + 2;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = _date_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+             ._24_8_ * 2 + 0x29;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
   }
   _date_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B.
   _16_8_ = 0;
@@ -23775,8 +23783,8 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::header_names::etag__(voi
 
 {
   void *pvVar1;
-  void *pvVar2;
-  ulonglong uVar3;
+  void *ptr;
+  ulonglong size;
   
   if (7 < (ulonglong)
           _etag_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
@@ -23784,19 +23792,19 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::header_names::etag__(voi
     pvVar1 = (void *)CONCAT62(_etag_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                               ._2_6_,_etag_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                                      ._0_2_);
-    uVar3 = _etag_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-            ._24_8_ * 2 + 2;
-    pvVar2 = pvVar1;
-    if (0xfff < uVar3) {
-      pvVar2 = *(void **)((longlong)pvVar1 + -8);
-      uVar3 = _etag_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-              ._24_8_ * 2 + 0x29;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar2))) {
+    size = _etag_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+           ._24_8_ * 2 + 2;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = _etag_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+             ._24_8_ * 2 + 0x29;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
   }
   _etag_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B.
   _16_8_ = 0;
@@ -23817,8 +23825,8 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::header_names::expect__(v
 
 {
   void *pvVar1;
-  void *pvVar2;
-  ulonglong uVar3;
+  void *ptr;
+  ulonglong size;
   
   if (7 < (ulonglong)
           _expect_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
@@ -23826,19 +23834,19 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::header_names::expect__(v
     pvVar1 = (void *)CONCAT62(_expect_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                               ._2_6_,_expect_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                                      ._0_2_);
-    uVar3 = _expect_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-            ._24_8_ * 2 + 2;
-    pvVar2 = pvVar1;
-    if (0xfff < uVar3) {
-      pvVar2 = *(void **)((longlong)pvVar1 + -8);
-      uVar3 = _expect_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-              ._24_8_ * 2 + 0x29;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar2))) {
+    size = _expect_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+           ._24_8_ * 2 + 2;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = _expect_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+             ._24_8_ * 2 + 0x29;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
   }
   _expect_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
   ._16_8_ = 0;
@@ -23859,8 +23867,8 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::header_names::expires__(
 
 {
   void *pvVar1;
-  void *pvVar2;
-  ulonglong uVar3;
+  void *ptr;
+  ulonglong size;
   
   if (7 < (ulonglong)
           _expires_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
@@ -23868,19 +23876,19 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::header_names::expires__(
     pvVar1 = (void *)CONCAT62(_expires_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                               ._2_6_,_expires_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                                      ._0_2_);
-    uVar3 = _expires_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-            ._24_8_ * 2 + 2;
-    pvVar2 = pvVar1;
-    if (0xfff < uVar3) {
-      pvVar2 = *(void **)((longlong)pvVar1 + -8);
-      uVar3 = _expires_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-              ._24_8_ * 2 + 0x29;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar2))) {
+    size = _expires_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+           ._24_8_ * 2 + 2;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = _expires_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+             ._24_8_ * 2 + 0x29;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
   }
   _expires_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
   ._16_8_ = 0;
@@ -23901,8 +23909,8 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::details::mime_types::for
 
 {
   void *pvVar1;
-  void *pvVar2;
-  ulonglong uVar3;
+  void *ptr;
+  ulonglong size;
   
   if (7 < (ulonglong)
           _form_data_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
@@ -23910,19 +23918,19 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::details::mime_types::for
     pvVar1 = (void *)CONCAT62(_form_data_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                               ._2_6_,_form_data_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                                      ._0_2_);
-    uVar3 = _form_data_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-            ._24_8_ * 2 + 2;
-    pvVar2 = pvVar1;
-    if (0xfff < uVar3) {
-      pvVar2 = *(void **)((longlong)pvVar1 + -8);
-      uVar3 = _form_data_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-              ._24_8_ * 2 + 0x29;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar2))) {
+    size = _form_data_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+           ._24_8_ * 2 + 2;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = _form_data_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+             ._24_8_ * 2 + 0x29;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
   }
   _form_data_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
   ._16_8_ = 0;
@@ -23943,8 +23951,8 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::header_names::from__(voi
 
 {
   void *pvVar1;
-  void *pvVar2;
-  ulonglong uVar3;
+  void *ptr;
+  ulonglong size;
   
   if (7 < (ulonglong)
           _from_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
@@ -23952,19 +23960,19 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::header_names::from__(voi
     pvVar1 = (void *)CONCAT62(_from_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                               ._2_6_,_from_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                                      ._0_2_);
-    uVar3 = _from_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-            ._24_8_ * 2 + 2;
-    pvVar2 = pvVar1;
-    if (0xfff < uVar3) {
-      pvVar2 = *(void **)((longlong)pvVar1 + -8);
-      uVar3 = _from_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-              ._24_8_ * 2 + 0x29;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar2))) {
+    size = _from_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+           ._24_8_ * 2 + 2;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = _from_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+             ._24_8_ * 2 + 0x29;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
   }
   _from_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B.
   _16_8_ = 0;
@@ -23985,8 +23993,8 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::header_names::host__(voi
 
 {
   void *pvVar1;
-  void *pvVar2;
-  ulonglong uVar3;
+  void *ptr;
+  ulonglong size;
   
   if (7 < (ulonglong)
           _host_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
@@ -23994,19 +24002,19 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::header_names::host__(voi
     pvVar1 = (void *)CONCAT62(_host_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                               ._2_6_,_host_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                                      ._0_2_);
-    uVar3 = _host_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-            ._24_8_ * 2 + 2;
-    pvVar2 = pvVar1;
-    if (0xfff < uVar3) {
-      pvVar2 = *(void **)((longlong)pvVar1 + -8);
-      uVar3 = _host_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-              ._24_8_ * 2 + 0x29;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar2))) {
+    size = _host_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+           ._24_8_ * 2 + 2;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = _host_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+             ._24_8_ * 2 + 0x29;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
   }
   _host_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B.
   _16_8_ = 0;
@@ -24027,8 +24035,8 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::header_names::if_match__
 
 {
   void *pvVar1;
-  void *pvVar2;
-  ulonglong uVar3;
+  void *ptr;
+  ulonglong size;
   
   if (7 < (ulonglong)
           _if_match_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
@@ -24036,19 +24044,19 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::header_names::if_match__
     pvVar1 = (void *)CONCAT62(_if_match_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                               ._2_6_,_if_match_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                                      ._0_2_);
-    uVar3 = _if_match_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-            ._24_8_ * 2 + 2;
-    pvVar2 = pvVar1;
-    if (0xfff < uVar3) {
-      pvVar2 = *(void **)((longlong)pvVar1 + -8);
-      uVar3 = _if_match_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-              ._24_8_ * 2 + 0x29;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar2))) {
+    size = _if_match_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+           ._24_8_ * 2 + 2;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = _if_match_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+             ._24_8_ * 2 + 0x29;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
   }
   _if_match_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
   ._16_8_ = 0;
@@ -24069,8 +24077,8 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::header_names::if_modifie
 
 {
   void *pvVar1;
-  void *pvVar2;
-  ulonglong uVar3;
+  void *ptr;
+  ulonglong size;
   
   if (7 < (ulonglong)
           _if_modified_since_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
@@ -24078,19 +24086,19 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::header_names::if_modifie
     pvVar1 = (void *)CONCAT62(_if_modified_since_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                               ._2_6_,_if_modified_since_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                                      ._0_2_);
-    uVar3 = _if_modified_since_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-            ._24_8_ * 2 + 2;
-    pvVar2 = pvVar1;
-    if (0xfff < uVar3) {
-      pvVar2 = *(void **)((longlong)pvVar1 + -8);
-      uVar3 = _if_modified_since_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-              ._24_8_ * 2 + 0x29;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar2))) {
+    size = _if_modified_since_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+           ._24_8_ * 2 + 2;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = _if_modified_since_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+             ._24_8_ * 2 + 0x29;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
   }
   _if_modified_since_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
   ._16_8_ = 0;
@@ -24111,8 +24119,8 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::header_names::if_none_ma
 
 {
   void *pvVar1;
-  void *pvVar2;
-  ulonglong uVar3;
+  void *ptr;
+  ulonglong size;
   
   if (7 < (ulonglong)
           _if_none_match_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
@@ -24120,19 +24128,19 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::header_names::if_none_ma
     pvVar1 = (void *)CONCAT62(_if_none_match_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                               ._2_6_,_if_none_match_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                                      ._0_2_);
-    uVar3 = _if_none_match_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-            ._24_8_ * 2 + 2;
-    pvVar2 = pvVar1;
-    if (0xfff < uVar3) {
-      pvVar2 = *(void **)((longlong)pvVar1 + -8);
-      uVar3 = _if_none_match_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-              ._24_8_ * 2 + 0x29;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar2))) {
+    size = _if_none_match_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+           ._24_8_ * 2 + 2;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = _if_none_match_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+             ._24_8_ * 2 + 0x29;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
   }
   _if_none_match_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
   ._16_8_ = 0;
@@ -24153,8 +24161,8 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::header_names::if_range__
 
 {
   void *pvVar1;
-  void *pvVar2;
-  ulonglong uVar3;
+  void *ptr;
+  ulonglong size;
   
   if (7 < (ulonglong)
           _if_range_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
@@ -24162,19 +24170,19 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::header_names::if_range__
     pvVar1 = (void *)CONCAT62(_if_range_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                               ._2_6_,_if_range_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                                      ._0_2_);
-    uVar3 = _if_range_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-            ._24_8_ * 2 + 2;
-    pvVar2 = pvVar1;
-    if (0xfff < uVar3) {
-      pvVar2 = *(void **)((longlong)pvVar1 + -8);
-      uVar3 = _if_range_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-              ._24_8_ * 2 + 0x29;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar2))) {
+    size = _if_range_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+           ._24_8_ * 2 + 2;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = _if_range_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+             ._24_8_ * 2 + 0x29;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
   }
   _if_range_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
   ._16_8_ = 0;
@@ -24195,8 +24203,8 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::header_names::if_unmodif
 
 {
   void *pvVar1;
-  void *pvVar2;
-  ulonglong uVar3;
+  void *ptr;
+  ulonglong size;
   
   if (7 < (ulonglong)
           _if_unmodified_since_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
@@ -24204,19 +24212,19 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::header_names::if_unmodif
     pvVar1 = (void *)CONCAT62(_if_unmodified_since_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                               ._2_6_,_if_unmodified_since_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                                      ._0_2_);
-    uVar3 = _if_unmodified_since_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-            ._24_8_ * 2 + 2;
-    pvVar2 = pvVar1;
-    if (0xfff < uVar3) {
-      pvVar2 = *(void **)((longlong)pvVar1 + -8);
-      uVar3 = _if_unmodified_since_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-              ._24_8_ * 2 + 0x29;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar2))) {
+    size = _if_unmodified_since_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+           ._24_8_ * 2 + 2;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = _if_unmodified_since_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+             ._24_8_ * 2 + 0x29;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
   }
   _if_unmodified_since_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
   ._16_8_ = 0;
@@ -24237,8 +24245,8 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::header_names::last_modif
 
 {
   void *pvVar1;
-  void *pvVar2;
-  ulonglong uVar3;
+  void *ptr;
+  ulonglong size;
   
   if (7 < (ulonglong)
           _last_modified_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
@@ -24246,19 +24254,19 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::header_names::last_modif
     pvVar1 = (void *)CONCAT62(_last_modified_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                               ._2_6_,_last_modified_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                                      ._0_2_);
-    uVar3 = _last_modified_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-            ._24_8_ * 2 + 2;
-    pvVar2 = pvVar1;
-    if (0xfff < uVar3) {
-      pvVar2 = *(void **)((longlong)pvVar1 + -8);
-      uVar3 = _last_modified_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-              ._24_8_ * 2 + 0x29;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar2))) {
+    size = _last_modified_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+           ._24_8_ * 2 + 2;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = _last_modified_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+             ._24_8_ * 2 + 0x29;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
   }
   _last_modified_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
   ._16_8_ = 0;
@@ -24279,8 +24287,8 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::details::charset_types::
 
 {
   void *pvVar1;
-  void *pvVar2;
-  ulonglong uVar3;
+  void *ptr;
+  ulonglong size;
   
   if (7 < (ulonglong)
           _latin1_charset_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
@@ -24288,19 +24296,19 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::details::charset_types::
     pvVar1 = (void *)CONCAT62(_latin1_charset_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                               ._2_6_,_latin1_charset_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                                      ._0_2_);
-    uVar3 = _latin1_charset_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-            ._24_8_ * 2 + 2;
-    pvVar2 = pvVar1;
-    if (0xfff < uVar3) {
-      pvVar2 = *(void **)((longlong)pvVar1 + -8);
-      uVar3 = _latin1_charset_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-              ._24_8_ * 2 + 0x29;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar2))) {
+    size = _latin1_charset_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+           ._24_8_ * 2 + 2;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = _latin1_charset_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+             ._24_8_ * 2 + 0x29;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
   }
   _latin1_charset_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
   ._16_8_ = 0;
@@ -24321,8 +24329,8 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::header_names::location__
 
 {
   void *pvVar1;
-  void *pvVar2;
-  ulonglong uVar3;
+  void *ptr;
+  ulonglong size;
   
   if (7 < (ulonglong)
           _location_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
@@ -24330,19 +24338,19 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::header_names::location__
     pvVar1 = (void *)CONCAT62(_location_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                               ._2_6_,_location_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                                      ._0_2_);
-    uVar3 = _location_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-            ._24_8_ * 2 + 2;
-    pvVar2 = pvVar1;
-    if (0xfff < uVar3) {
-      pvVar2 = *(void **)((longlong)pvVar1 + -8);
-      uVar3 = _location_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-              ._24_8_ * 2 + 0x29;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar2))) {
+    size = _location_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+           ._24_8_ * 2 + 2;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = _location_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+             ._24_8_ * 2 + 0x29;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
   }
   _location_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
   ._16_8_ = 0;
@@ -24363,8 +24371,8 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::header_names::max_forwar
 
 {
   void *pvVar1;
-  void *pvVar2;
-  ulonglong uVar3;
+  void *ptr;
+  ulonglong size;
   
   if (7 < (ulonglong)
           _max_forwards_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
@@ -24372,19 +24380,19 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::header_names::max_forwar
     pvVar1 = (void *)CONCAT62(_max_forwards_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                               ._2_6_,_max_forwards_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                                      ._0_2_);
-    uVar3 = _max_forwards_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-            ._24_8_ * 2 + 2;
-    pvVar2 = pvVar1;
-    if (0xfff < uVar3) {
-      pvVar2 = *(void **)((longlong)pvVar1 + -8);
-      uVar3 = _max_forwards_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-              ._24_8_ * 2 + 0x29;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar2))) {
+    size = _max_forwards_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+           ._24_8_ * 2 + 2;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = _max_forwards_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+             ._24_8_ * 2 + 0x29;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
   }
   _max_forwards_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
   ._16_8_ = 0;
@@ -24405,8 +24413,8 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::details::mime_types::mes
 
 {
   void *pvVar1;
-  void *pvVar2;
-  ulonglong uVar3;
+  void *ptr;
+  ulonglong size;
   
   if (7 < (ulonglong)
           _message_http_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
@@ -24414,19 +24422,19 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::details::mime_types::mes
     pvVar1 = (void *)CONCAT62(_message_http_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                               ._2_6_,_message_http_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                                      ._0_2_);
-    uVar3 = _message_http_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-            ._24_8_ * 2 + 2;
-    pvVar2 = pvVar1;
-    if (0xfff < uVar3) {
-      pvVar2 = *(void **)((longlong)pvVar1 + -8);
-      uVar3 = _message_http_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-              ._24_8_ * 2 + 0x29;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar2))) {
+    size = _message_http_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+           ._24_8_ * 2 + 2;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = _message_http_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+             ._24_8_ * 2 + 0x29;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
   }
   _message_http_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
   ._16_8_ = 0;
@@ -24448,8 +24456,8 @@ void __cdecl
 
 {
   void *pvVar1;
-  void *pvVar2;
-  ulonglong uVar3;
+  void *ptr;
+  ulonglong size;
   
   if (7 < (ulonglong)
           _multipart_form_data_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
@@ -24457,19 +24465,19 @@ void __cdecl
     pvVar1 = (void *)CONCAT62(_multipart_form_data_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                               ._2_6_,_multipart_form_data_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                                      ._0_2_);
-    uVar3 = _multipart_form_data_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-            ._24_8_ * 2 + 2;
-    pvVar2 = pvVar1;
-    if (0xfff < uVar3) {
-      pvVar2 = *(void **)((longlong)pvVar1 + -8);
-      uVar3 = _multipart_form_data_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-              ._24_8_ * 2 + 0x29;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar2))) {
+    size = _multipart_form_data_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+           ._24_8_ * 2 + 2;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = _multipart_form_data_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+             ._24_8_ * 2 + 0x29;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
   }
   _multipart_form_data_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
   ._16_8_ = 0;
@@ -24490,8 +24498,8 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::header_names::pragma__(v
 
 {
   void *pvVar1;
-  void *pvVar2;
-  ulonglong uVar3;
+  void *ptr;
+  ulonglong size;
   
   if (7 < (ulonglong)
           _pragma_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
@@ -24499,19 +24507,19 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::header_names::pragma__(v
     pvVar1 = (void *)CONCAT62(_pragma_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                               ._2_6_,_pragma_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                                      ._0_2_);
-    uVar3 = _pragma_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-            ._24_8_ * 2 + 2;
-    pvVar2 = pvVar1;
-    if (0xfff < uVar3) {
-      pvVar2 = *(void **)((longlong)pvVar1 + -8);
-      uVar3 = _pragma_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-              ._24_8_ * 2 + 0x29;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar2))) {
+    size = _pragma_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+           ._24_8_ * 2 + 2;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = _pragma_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+             ._24_8_ * 2 + 0x29;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
   }
   _pragma_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
   ._16_8_ = 0;
@@ -24532,8 +24540,8 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::header_names::proxy_auth
 
 {
   void *pvVar1;
-  void *pvVar2;
-  ulonglong uVar3;
+  void *ptr;
+  ulonglong size;
   
   if (7 < (ulonglong)
           _proxy_authenticate_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
@@ -24541,19 +24549,19 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::header_names::proxy_auth
     pvVar1 = (void *)CONCAT62(_proxy_authenticate_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                               ._2_6_,_proxy_authenticate_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                                      ._0_2_);
-    uVar3 = _proxy_authenticate_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-            ._24_8_ * 2 + 2;
-    pvVar2 = pvVar1;
-    if (0xfff < uVar3) {
-      pvVar2 = *(void **)((longlong)pvVar1 + -8);
-      uVar3 = _proxy_authenticate_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-              ._24_8_ * 2 + 0x29;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar2))) {
+    size = _proxy_authenticate_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+           ._24_8_ * 2 + 2;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = _proxy_authenticate_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+             ._24_8_ * 2 + 0x29;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
   }
   _proxy_authenticate_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
   ._16_8_ = 0;
@@ -24574,8 +24582,8 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::header_names::proxy_auth
 
 {
   void *pvVar1;
-  void *pvVar2;
-  ulonglong uVar3;
+  void *ptr;
+  ulonglong size;
   
   if (7 < (ulonglong)
           _proxy_authorization_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
@@ -24583,19 +24591,19 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::header_names::proxy_auth
     pvVar1 = (void *)CONCAT62(_proxy_authorization_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                               ._2_6_,_proxy_authorization_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                                      ._0_2_);
-    uVar3 = _proxy_authorization_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-            ._24_8_ * 2 + 2;
-    pvVar2 = pvVar1;
-    if (0xfff < uVar3) {
-      pvVar2 = *(void **)((longlong)pvVar1 + -8);
-      uVar3 = _proxy_authorization_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-              ._24_8_ * 2 + 0x29;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar2))) {
+    size = _proxy_authorization_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+           ._24_8_ * 2 + 2;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = _proxy_authorization_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+             ._24_8_ * 2 + 0x29;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
   }
   _proxy_authorization_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
   ._16_8_ = 0;
@@ -24616,8 +24624,8 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::header_names::range__(vo
 
 {
   void *pvVar1;
-  void *pvVar2;
-  ulonglong uVar3;
+  void *ptr;
+  ulonglong size;
   
   if (7 < (ulonglong)
           _range_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
@@ -24625,19 +24633,19 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::header_names::range__(vo
     pvVar1 = (void *)CONCAT62(_range_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                               ._2_6_,_range_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                                      ._0_2_);
-    uVar3 = _range_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-            ._24_8_ * 2 + 2;
-    pvVar2 = pvVar1;
-    if (0xfff < uVar3) {
-      pvVar2 = *(void **)((longlong)pvVar1 + -8);
-      uVar3 = _range_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-              ._24_8_ * 2 + 0x29;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar2))) {
+    size = _range_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+           ._24_8_ * 2 + 2;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = _range_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+             ._24_8_ * 2 + 0x29;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
   }
   _range_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B.
   _16_8_ = 0;
@@ -24658,8 +24666,8 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::header_names::referer__(
 
 {
   void *pvVar1;
-  void *pvVar2;
-  ulonglong uVar3;
+  void *ptr;
+  ulonglong size;
   
   if (7 < (ulonglong)
           _referer_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
@@ -24667,19 +24675,19 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::header_names::referer__(
     pvVar1 = (void *)CONCAT62(_referer_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                               ._2_6_,_referer_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                                      ._0_2_);
-    uVar3 = _referer_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-            ._24_8_ * 2 + 2;
-    pvVar2 = pvVar1;
-    if (0xfff < uVar3) {
-      pvVar2 = *(void **)((longlong)pvVar1 + -8);
-      uVar3 = _referer_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-              ._24_8_ * 2 + 0x29;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar2))) {
+    size = _referer_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+           ._24_8_ * 2 + 2;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = _referer_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+             ._24_8_ * 2 + 0x29;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
   }
   _referer_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
   ._16_8_ = 0;
@@ -24700,8 +24708,8 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::header_names::retry_afte
 
 {
   void *pvVar1;
-  void *pvVar2;
-  ulonglong uVar3;
+  void *ptr;
+  ulonglong size;
   
   if (7 < (ulonglong)
           _retry_after_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
@@ -24709,19 +24717,19 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::header_names::retry_afte
     pvVar1 = (void *)CONCAT62(_retry_after_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                               ._2_6_,_retry_after_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                                      ._0_2_);
-    uVar3 = _retry_after_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-            ._24_8_ * 2 + 2;
-    pvVar2 = pvVar1;
-    if (0xfff < uVar3) {
-      pvVar2 = *(void **)((longlong)pvVar1 + -8);
-      uVar3 = _retry_after_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-              ._24_8_ * 2 + 0x29;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar2))) {
+    size = _retry_after_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+           ._24_8_ * 2 + 2;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = _retry_after_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+             ._24_8_ * 2 + 0x29;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
   }
   _retry_after_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
   ._16_8_ = 0;
@@ -24742,8 +24750,8 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::header_names::server__(v
 
 {
   void *pvVar1;
-  void *pvVar2;
-  ulonglong uVar3;
+  void *ptr;
+  ulonglong size;
   
   if (7 < (ulonglong)
           _server_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
@@ -24751,19 +24759,19 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::header_names::server__(v
     pvVar1 = (void *)CONCAT62(_server_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                               ._2_6_,_server_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                                      ._0_2_);
-    uVar3 = _server_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-            ._24_8_ * 2 + 2;
-    pvVar2 = pvVar1;
-    if (0xfff < uVar3) {
-      pvVar2 = *(void **)((longlong)pvVar1 + -8);
-      uVar3 = _server_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-              ._24_8_ * 2 + 0x29;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar2))) {
+    size = _server_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+           ._24_8_ * 2 + 2;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = _server_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+             ._24_8_ * 2 + 0x29;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
   }
   _server_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
   ._16_8_ = 0;
@@ -24784,8 +24792,8 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::header_names::te__(void)
 
 {
   void *pvVar1;
-  void *pvVar2;
-  ulonglong uVar3;
+  void *ptr;
+  ulonglong size;
   
   if (7 < (ulonglong)
           _te_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
@@ -24793,19 +24801,19 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::header_names::te__(void)
     pvVar1 = (void *)CONCAT62(_te_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                               ._2_6_,_te_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                                      ._0_2_);
-    uVar3 = _te_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-            ._24_8_ * 2 + 2;
-    pvVar2 = pvVar1;
-    if (0xfff < uVar3) {
-      pvVar2 = *(void **)((longlong)pvVar1 + -8);
-      uVar3 = _te_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-              ._24_8_ * 2 + 0x29;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar2))) {
+    size = _te_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+           ._24_8_ * 2 + 2;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = _te_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+             ._24_8_ * 2 + 0x29;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
   }
   _te_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B.
   _16_8_ = 0;
@@ -24826,8 +24834,8 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::details::mime_types::tex
 
 {
   void *pvVar1;
-  void *pvVar2;
-  ulonglong uVar3;
+  void *ptr;
+  ulonglong size;
   
   if (7 < (ulonglong)
           _text_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
@@ -24835,19 +24843,19 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::details::mime_types::tex
     pvVar1 = (void *)CONCAT62(_text_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                               ._2_6_,_text_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                                      ._0_2_);
-    uVar3 = _text_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-            ._24_8_ * 2 + 2;
-    pvVar2 = pvVar1;
-    if (0xfff < uVar3) {
-      pvVar2 = *(void **)((longlong)pvVar1 + -8);
-      uVar3 = _text_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-              ._24_8_ * 2 + 0x29;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar2))) {
+    size = _text_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+           ._24_8_ * 2 + 2;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = _text_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+             ._24_8_ * 2 + 0x29;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
   }
   _text_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
   ._16_8_ = 0;
@@ -24868,8 +24876,8 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::details::mime_types::tex
 
 {
   void *pvVar1;
-  void *pvVar2;
-  ulonglong uVar3;
+  void *ptr;
+  ulonglong size;
   
   if (7 < (ulonglong)
           _text_javascript_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
@@ -24877,19 +24885,19 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::details::mime_types::tex
     pvVar1 = (void *)CONCAT62(_text_javascript_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                               ._2_6_,_text_javascript_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                                      ._0_2_);
-    uVar3 = _text_javascript_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-            ._24_8_ * 2 + 2;
-    pvVar2 = pvVar1;
-    if (0xfff < uVar3) {
-      pvVar2 = *(void **)((longlong)pvVar1 + -8);
-      uVar3 = _text_javascript_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-              ._24_8_ * 2 + 0x29;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar2))) {
+    size = _text_javascript_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+           ._24_8_ * 2 + 2;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = _text_javascript_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+             ._24_8_ * 2 + 0x29;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
   }
   _text_javascript_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
   ._16_8_ = 0;
@@ -24910,8 +24918,8 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::details::mime_types::tex
 
 {
   void *pvVar1;
-  void *pvVar2;
-  ulonglong uVar3;
+  void *ptr;
+  ulonglong size;
   
   if (7 < (ulonglong)
           _text_json_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
@@ -24919,19 +24927,19 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::details::mime_types::tex
     pvVar1 = (void *)CONCAT62(_text_json_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                               ._2_6_,_text_json_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                                      ._0_2_);
-    uVar3 = _text_json_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-            ._24_8_ * 2 + 2;
-    pvVar2 = pvVar1;
-    if (0xfff < uVar3) {
-      pvVar2 = *(void **)((longlong)pvVar1 + -8);
-      uVar3 = _text_json_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-              ._24_8_ * 2 + 0x29;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar2))) {
+    size = _text_json_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+           ._24_8_ * 2 + 2;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = _text_json_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+             ._24_8_ * 2 + 0x29;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
   }
   _text_json_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
   ._16_8_ = 0;
@@ -24952,8 +24960,8 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::details::mime_types::tex
 
 {
   void *pvVar1;
-  void *pvVar2;
-  ulonglong uVar3;
+  void *ptr;
+  ulonglong size;
   
   if (7 < (ulonglong)
           _text_plain_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
@@ -24961,19 +24969,19 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::details::mime_types::tex
     pvVar1 = (void *)CONCAT62(_text_plain_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                               ._2_6_,_text_plain_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                                      ._0_2_);
-    uVar3 = _text_plain_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-            ._24_8_ * 2 + 2;
-    pvVar2 = pvVar1;
-    if (0xfff < uVar3) {
-      pvVar2 = *(void **)((longlong)pvVar1 + -8);
-      uVar3 = _text_plain_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-              ._24_8_ * 2 + 0x29;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar2))) {
+    size = _text_plain_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+           ._24_8_ * 2 + 2;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = _text_plain_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+             ._24_8_ * 2 + 0x29;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
   }
   _text_plain_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
   ._16_8_ = 0;
@@ -24995,8 +25003,8 @@ void __cdecl
 
 {
   void *pvVar1;
-  void *pvVar2;
-  ulonglong uVar3;
+  void *ptr;
+  ulonglong size;
   
   if (7 < (ulonglong)
           _text_plain_utf16_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
@@ -25004,19 +25012,19 @@ void __cdecl
     pvVar1 = (void *)CONCAT62(_text_plain_utf16_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                               ._2_6_,_text_plain_utf16_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                                      ._0_2_);
-    uVar3 = _text_plain_utf16_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-            ._24_8_ * 2 + 2;
-    pvVar2 = pvVar1;
-    if (0xfff < uVar3) {
-      pvVar2 = *(void **)((longlong)pvVar1 + -8);
-      uVar3 = _text_plain_utf16_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-              ._24_8_ * 2 + 0x29;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar2))) {
+    size = _text_plain_utf16_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+           ._24_8_ * 2 + 2;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = _text_plain_utf16_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+             ._24_8_ * 2 + 0x29;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
   }
   _text_plain_utf16_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
   ._16_8_ = 0;
@@ -25038,8 +25046,8 @@ void __cdecl
 
 {
   void *pvVar1;
-  void *pvVar2;
-  ulonglong uVar3;
+  void *ptr;
+  ulonglong size;
   
   if (7 < (ulonglong)
           _text_plain_utf16le_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
@@ -25047,19 +25055,19 @@ void __cdecl
     pvVar1 = (void *)CONCAT62(_text_plain_utf16le_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                               ._2_6_,_text_plain_utf16le_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                                      ._0_2_);
-    uVar3 = _text_plain_utf16le_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-            ._24_8_ * 2 + 2;
-    pvVar2 = pvVar1;
-    if (0xfff < uVar3) {
-      pvVar2 = *(void **)((longlong)pvVar1 + -8);
-      uVar3 = _text_plain_utf16le_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-              ._24_8_ * 2 + 0x29;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar2))) {
+    size = _text_plain_utf16le_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+           ._24_8_ * 2 + 2;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = _text_plain_utf16le_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+             ._24_8_ * 2 + 0x29;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
   }
   _text_plain_utf16le_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
   ._16_8_ = 0;
@@ -25080,8 +25088,8 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::details::mime_types::tex
 
 {
   void *pvVar1;
-  void *pvVar2;
-  ulonglong uVar3;
+  void *ptr;
+  ulonglong size;
   
   if (7 < (ulonglong)
           _text_plain_utf8_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
@@ -25089,19 +25097,19 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::details::mime_types::tex
     pvVar1 = (void *)CONCAT62(_text_plain_utf8_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                               ._2_6_,_text_plain_utf8_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                                      ._0_2_);
-    uVar3 = _text_plain_utf8_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-            ._24_8_ * 2 + 2;
-    pvVar2 = pvVar1;
-    if (0xfff < uVar3) {
-      pvVar2 = *(void **)((longlong)pvVar1 + -8);
-      uVar3 = _text_plain_utf8_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-              ._24_8_ * 2 + 0x29;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar2))) {
+    size = _text_plain_utf8_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+           ._24_8_ * 2 + 2;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = _text_plain_utf8_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+             ._24_8_ * 2 + 0x29;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
   }
   _text_plain_utf8_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
   ._16_8_ = 0;
@@ -25123,8 +25131,8 @@ void __cdecl
 
 {
   void *pvVar1;
-  void *pvVar2;
-  ulonglong uVar3;
+  void *ptr;
+  ulonglong size;
   
   if (7 < (ulonglong)
           _text_xjavascript_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
@@ -25132,19 +25140,19 @@ void __cdecl
     pvVar1 = (void *)CONCAT62(_text_xjavascript_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                               ._2_6_,_text_xjavascript_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                                      ._0_2_);
-    uVar3 = _text_xjavascript_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-            ._24_8_ * 2 + 2;
-    pvVar2 = pvVar1;
-    if (0xfff < uVar3) {
-      pvVar2 = *(void **)((longlong)pvVar1 + -8);
-      uVar3 = _text_xjavascript_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-              ._24_8_ * 2 + 0x29;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar2))) {
+    size = _text_xjavascript_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+           ._24_8_ * 2 + 2;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = _text_xjavascript_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+             ._24_8_ * 2 + 0x29;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
   }
   _text_xjavascript_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
   ._16_8_ = 0;
@@ -25165,8 +25173,8 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::details::mime_types::tex
 
 {
   void *pvVar1;
-  void *pvVar2;
-  ulonglong uVar3;
+  void *ptr;
+  ulonglong size;
   
   if (7 < (ulonglong)
           _text_xjson_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
@@ -25174,19 +25182,19 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::details::mime_types::tex
     pvVar1 = (void *)CONCAT62(_text_xjson_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                               ._2_6_,_text_xjson_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                                      ._0_2_);
-    uVar3 = _text_xjson_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-            ._24_8_ * 2 + 2;
-    pvVar2 = pvVar1;
-    if (0xfff < uVar3) {
-      pvVar2 = *(void **)((longlong)pvVar1 + -8);
-      uVar3 = _text_xjson_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-              ._24_8_ * 2 + 0x29;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar2))) {
+    size = _text_xjson_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+           ._24_8_ * 2 + 2;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = _text_xjson_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+             ._24_8_ * 2 + 0x29;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
   }
   _text_xjson_mime_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
   ._16_8_ = 0;
@@ -25207,8 +25215,8 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::header_names::trailer__(
 
 {
   void *pvVar1;
-  void *pvVar2;
-  ulonglong uVar3;
+  void *ptr;
+  ulonglong size;
   
   if (7 < (ulonglong)
           _trailer_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
@@ -25216,19 +25224,19 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::header_names::trailer__(
     pvVar1 = (void *)CONCAT62(_trailer_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                               ._2_6_,_trailer_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                                      ._0_2_);
-    uVar3 = _trailer_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-            ._24_8_ * 2 + 2;
-    pvVar2 = pvVar1;
-    if (0xfff < uVar3) {
-      pvVar2 = *(void **)((longlong)pvVar1 + -8);
-      uVar3 = _trailer_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-              ._24_8_ * 2 + 0x29;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar2))) {
+    size = _trailer_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+           ._24_8_ * 2 + 2;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = _trailer_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+             ._24_8_ * 2 + 0x29;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
   }
   _trailer_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
   ._16_8_ = 0;
@@ -25249,8 +25257,8 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::header_names::transfer_e
 
 {
   void *pvVar1;
-  void *pvVar2;
-  ulonglong uVar3;
+  void *ptr;
+  ulonglong size;
   
   if (7 < (ulonglong)
           _transfer_encoding_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
@@ -25258,19 +25266,19 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::header_names::transfer_e
     pvVar1 = (void *)CONCAT62(_transfer_encoding_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                               ._2_6_,_transfer_encoding_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                                      ._0_2_);
-    uVar3 = _transfer_encoding_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-            ._24_8_ * 2 + 2;
-    pvVar2 = pvVar1;
-    if (0xfff < uVar3) {
-      pvVar2 = *(void **)((longlong)pvVar1 + -8);
-      uVar3 = _transfer_encoding_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-              ._24_8_ * 2 + 0x29;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar2))) {
+    size = _transfer_encoding_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+           ._24_8_ * 2 + 2;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = _transfer_encoding_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+             ._24_8_ * 2 + 0x29;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
   }
   _transfer_encoding_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
   ._16_8_ = 0;
@@ -25291,8 +25299,8 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::header_names::upgrade__(
 
 {
   void *pvVar1;
-  void *pvVar2;
-  ulonglong uVar3;
+  void *ptr;
+  ulonglong size;
   
   if (7 < (ulonglong)
           _upgrade_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
@@ -25300,19 +25308,19 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::header_names::upgrade__(
     pvVar1 = (void *)CONCAT62(_upgrade_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                               ._2_6_,_upgrade_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                                      ._0_2_);
-    uVar3 = _upgrade_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-            ._24_8_ * 2 + 2;
-    pvVar2 = pvVar1;
-    if (0xfff < uVar3) {
-      pvVar2 = *(void **)((longlong)pvVar1 + -8);
-      uVar3 = _upgrade_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-              ._24_8_ * 2 + 0x29;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar2))) {
+    size = _upgrade_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+           ._24_8_ * 2 + 2;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = _upgrade_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+             ._24_8_ * 2 + 0x29;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
   }
   _upgrade_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
   ._16_8_ = 0;
@@ -25333,8 +25341,8 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::details::charset_types::
 
 {
   void *pvVar1;
-  void *pvVar2;
-  ulonglong uVar3;
+  void *ptr;
+  ulonglong size;
   
   if (7 < (ulonglong)
           _usascii_charset_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
@@ -25342,19 +25350,19 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::details::charset_types::
     pvVar1 = (void *)CONCAT62(_usascii_charset_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                               ._2_6_,_usascii_charset_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                                      ._0_2_);
-    uVar3 = _usascii_charset_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-            ._24_8_ * 2 + 2;
-    pvVar2 = pvVar1;
-    if (0xfff < uVar3) {
-      pvVar2 = *(void **)((longlong)pvVar1 + -8);
-      uVar3 = _usascii_charset_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-              ._24_8_ * 2 + 0x29;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar2))) {
+    size = _usascii_charset_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+           ._24_8_ * 2 + 2;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = _usascii_charset_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+             ._24_8_ * 2 + 0x29;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
   }
   _usascii_charset_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
   ._16_8_ = 0;
@@ -25375,8 +25383,8 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::header_names::user_agent
 
 {
   void *pvVar1;
-  void *pvVar2;
-  ulonglong uVar3;
+  void *ptr;
+  ulonglong size;
   
   if (7 < (ulonglong)
           _user_agent_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
@@ -25384,19 +25392,19 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::header_names::user_agent
     pvVar1 = (void *)CONCAT62(_user_agent_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                               ._2_6_,_user_agent_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                                      ._0_2_);
-    uVar3 = _user_agent_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-            ._24_8_ * 2 + 2;
-    pvVar2 = pvVar1;
-    if (0xfff < uVar3) {
-      pvVar2 = *(void **)((longlong)pvVar1 + -8);
-      uVar3 = _user_agent_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-              ._24_8_ * 2 + 0x29;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar2))) {
+    size = _user_agent_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+           ._24_8_ * 2 + 2;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = _user_agent_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+             ._24_8_ * 2 + 0x29;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
   }
   _user_agent_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
   ._16_8_ = 0;
@@ -25417,8 +25425,8 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::details::charset_types::
 
 {
   void *pvVar1;
-  void *pvVar2;
-  ulonglong uVar3;
+  void *ptr;
+  ulonglong size;
   
   if (7 < (ulonglong)
           _utf16_charset_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
@@ -25426,19 +25434,19 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::details::charset_types::
     pvVar1 = (void *)CONCAT62(_utf16_charset_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                               ._2_6_,_utf16_charset_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                                      ._0_2_);
-    uVar3 = _utf16_charset_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-            ._24_8_ * 2 + 2;
-    pvVar2 = pvVar1;
-    if (0xfff < uVar3) {
-      pvVar2 = *(void **)((longlong)pvVar1 + -8);
-      uVar3 = _utf16_charset_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-              ._24_8_ * 2 + 0x29;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar2))) {
+    size = _utf16_charset_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+           ._24_8_ * 2 + 2;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = _utf16_charset_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+             ._24_8_ * 2 + 0x29;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
   }
   _utf16_charset_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
   ._16_8_ = 0;
@@ -25459,8 +25467,8 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::details::charset_types::
 
 {
   void *pvVar1;
-  void *pvVar2;
-  ulonglong uVar3;
+  void *ptr;
+  ulonglong size;
   
   if (7 < (ulonglong)
           _utf16be_charset_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
@@ -25468,19 +25476,19 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::details::charset_types::
     pvVar1 = (void *)CONCAT62(_utf16be_charset_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                               ._2_6_,_utf16be_charset_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                                      ._0_2_);
-    uVar3 = _utf16be_charset_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-            ._24_8_ * 2 + 2;
-    pvVar2 = pvVar1;
-    if (0xfff < uVar3) {
-      pvVar2 = *(void **)((longlong)pvVar1 + -8);
-      uVar3 = _utf16be_charset_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-              ._24_8_ * 2 + 0x29;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar2))) {
+    size = _utf16be_charset_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+           ._24_8_ * 2 + 2;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = _utf16be_charset_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+             ._24_8_ * 2 + 0x29;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
   }
   _utf16be_charset_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
   ._16_8_ = 0;
@@ -25501,8 +25509,8 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::details::charset_types::
 
 {
   void *pvVar1;
-  void *pvVar2;
-  ulonglong uVar3;
+  void *ptr;
+  ulonglong size;
   
   if (7 < (ulonglong)
           _utf16le_charset_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
@@ -25510,19 +25518,19 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::details::charset_types::
     pvVar1 = (void *)CONCAT62(_utf16le_charset_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                               ._2_6_,_utf16le_charset_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                                      ._0_2_);
-    uVar3 = _utf16le_charset_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-            ._24_8_ * 2 + 2;
-    pvVar2 = pvVar1;
-    if (0xfff < uVar3) {
-      pvVar2 = *(void **)((longlong)pvVar1 + -8);
-      uVar3 = _utf16le_charset_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-              ._24_8_ * 2 + 0x29;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar2))) {
+    size = _utf16le_charset_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+           ._24_8_ * 2 + 2;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = _utf16le_charset_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+             ._24_8_ * 2 + 0x29;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
   }
   _utf16le_charset_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
   ._16_8_ = 0;
@@ -25543,8 +25551,8 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::details::charset_types::
 
 {
   void *pvVar1;
-  void *pvVar2;
-  ulonglong uVar3;
+  void *ptr;
+  ulonglong size;
   
   if (7 < (ulonglong)
           _utf8_charset_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
@@ -25552,19 +25560,19 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::details::charset_types::
     pvVar1 = (void *)CONCAT62(_utf8_charset_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                               ._2_6_,_utf8_charset_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                                      ._0_2_);
-    uVar3 = _utf8_charset_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-            ._24_8_ * 2 + 2;
-    pvVar2 = pvVar1;
-    if (0xfff < uVar3) {
-      pvVar2 = *(void **)((longlong)pvVar1 + -8);
-      uVar3 = _utf8_charset_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-              ._24_8_ * 2 + 0x29;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar2))) {
+    size = _utf8_charset_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+           ._24_8_ * 2 + 2;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = _utf8_charset_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+             ._24_8_ * 2 + 0x29;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
   }
   _utf8_charset_types_details_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
   ._16_8_ = 0;
@@ -25585,8 +25593,8 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::header_names::vary__(voi
 
 {
   void *pvVar1;
-  void *pvVar2;
-  ulonglong uVar3;
+  void *ptr;
+  ulonglong size;
   
   if (7 < (ulonglong)
           _vary_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
@@ -25594,19 +25602,19 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::header_names::vary__(voi
     pvVar1 = (void *)CONCAT62(_vary_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                               ._2_6_,_vary_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                                      ._0_2_);
-    uVar3 = _vary_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-            ._24_8_ * 2 + 2;
-    pvVar2 = pvVar1;
-    if (0xfff < uVar3) {
-      pvVar2 = *(void **)((longlong)pvVar1 + -8);
-      uVar3 = _vary_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-              ._24_8_ * 2 + 0x29;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar2))) {
+    size = _vary_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+           ._24_8_ * 2 + 2;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = _vary_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+             ._24_8_ * 2 + 0x29;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
   }
   _vary_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B.
   _16_8_ = 0;
@@ -25627,8 +25635,8 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::header_names::via__(void
 
 {
   void *pvVar1;
-  void *pvVar2;
-  ulonglong uVar3;
+  void *ptr;
+  ulonglong size;
   
   if (7 < (ulonglong)
           _via_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
@@ -25636,19 +25644,19 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::header_names::via__(void
     pvVar1 = (void *)CONCAT62(_via_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                               ._2_6_,_via_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                                      ._0_2_);
-    uVar3 = _via_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-            ._24_8_ * 2 + 2;
-    pvVar2 = pvVar1;
-    if (0xfff < uVar3) {
-      pvVar2 = *(void **)((longlong)pvVar1 + -8);
-      uVar3 = _via_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-              ._24_8_ * 2 + 0x29;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar2))) {
+    size = _via_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+           ._24_8_ * 2 + 2;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = _via_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+             ._24_8_ * 2 + 0x29;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
   }
   _via_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B.
   _16_8_ = 0;
@@ -25669,8 +25677,8 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::header_names::warning__(
 
 {
   void *pvVar1;
-  void *pvVar2;
-  ulonglong uVar3;
+  void *ptr;
+  ulonglong size;
   
   if (7 < (ulonglong)
           _warning_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
@@ -25678,19 +25686,19 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::header_names::warning__(
     pvVar1 = (void *)CONCAT62(_warning_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                               ._2_6_,_warning_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                                      ._0_2_);
-    uVar3 = _warning_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-            ._24_8_ * 2 + 2;
-    pvVar2 = pvVar1;
-    if (0xfff < uVar3) {
-      pvVar2 = *(void **)((longlong)pvVar1 + -8);
-      uVar3 = _warning_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-              ._24_8_ * 2 + 0x29;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar2))) {
+    size = _warning_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+           ._24_8_ * 2 + 2;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = _warning_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+             ._24_8_ * 2 + 0x29;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
   }
   _warning_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
   ._16_8_ = 0;
@@ -25711,8 +25719,8 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::header_names::www_authen
 
 {
   void *pvVar1;
-  void *pvVar2;
-  ulonglong uVar3;
+  void *ptr;
+  ulonglong size;
   
   if (7 < (ulonglong)
           _www_authenticate_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
@@ -25720,19 +25728,19 @@ void __cdecl `dynamic_atexit_destructor_for_'web::http::header_names::www_authen
     pvVar1 = (void *)CONCAT62(_www_authenticate_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                               ._2_6_,_www_authenticate_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
                                      ._0_2_);
-    uVar3 = _www_authenticate_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-            ._24_8_ * 2 + 2;
-    pvVar2 = pvVar1;
-    if (0xfff < uVar3) {
-      pvVar2 = *(void **)((longlong)pvVar1 + -8);
-      uVar3 = _www_authenticate_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
-              ._24_8_ * 2 + 0x29;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar2))) {
+    size = _www_authenticate_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+           ._24_8_ * 2 + 2;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = _www_authenticate_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
+             ._24_8_ * 2 + 0x29;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
   }
   _www_authenticate_header_names_http_web__2V__basic_string__WU__char_traits__W_std__V__allocator__W_2__std__B
   ._16_8_ = 0;

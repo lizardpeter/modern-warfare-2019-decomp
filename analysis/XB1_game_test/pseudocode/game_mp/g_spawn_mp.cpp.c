@@ -21,10 +21,10 @@
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl Scr_ReadOnlyField(scrContext_t *param_1,gentity_s *param_2,int param_3)
+void __cdecl Scr_ReadOnlyField(scrContext_t *scrContext,gentity_s *ent,int offset)
 
 {
-  Scr_Error(COM_ERR_3683,param_1,"Tried to set a read only entity field");
+  Scr_Error(COM_ERR_3683,scrContext,"Tried to set a read only entity field");
   return;
 }
 

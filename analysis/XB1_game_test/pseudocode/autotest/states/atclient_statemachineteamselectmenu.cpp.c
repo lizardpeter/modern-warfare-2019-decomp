@@ -6,7 +6,7 @@
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl ATClient_StateMachineTeamSelectMenuEnter(LocalClientNum_t param_1)
+void __cdecl ATClient_StateMachineTeamSelectMenuEnter(LocalClientNum_t localClientNum)
 
 {
   undefined1 auStack_68 [32];
@@ -25,7 +25,7 @@ void __cdecl ATClient_StateMachineTeamSelectMenuEnter(LocalClientNum_t param_1)
   local_48._4_4_ = 0.0;
   local_48._28_4_ = 0;
   local_48._32_4_ = 0;
-  CL_Input_AddAutomatedSequence(param_1,(AutomatedInput_Record *)local_48,1);
+  CL_Input_AddAutomatedSequence(localClientNum,(AutomatedInput_Record *)local_48,1);
   return;
 }
 
@@ -48,10 +48,11 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl ATClient_StateMachineTeamSelectMenuTransition(LocalClientNum_t param_1,uint *param_2)
+bool __cdecl
+ATClient_StateMachineTeamSelectMenuTransition(LocalClientNum_t localClientNum,uint *outNewState)
 
 {
-  *param_2 = 0;
+  *outNewState = 0;
   return true;
 }
 

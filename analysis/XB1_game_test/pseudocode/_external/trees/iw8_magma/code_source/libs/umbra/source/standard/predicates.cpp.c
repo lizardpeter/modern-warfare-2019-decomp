@@ -3,8 +3,7 @@
 // 1438C1950  fast_expansion_sum_zeroelim  (<external>/trees/iw8_magma/code_source/libs/umbra/source/standard/predicates.cpp:300)
 
 int __thiscall
-Umbra::Pred::fast_expansion_sum_zeroelim
-          (Pred *this,int param_1,double *param_2,int param_3,double *param_4,double *param_5)
+Umbra::Pred::fast_expansion_sum_zeroelim(Pred *this,int elen,double *e,int flen,double *f,double *h)
 
 {
   double dVar1;
@@ -31,61 +30,61 @@ Umbra::Pred::fast_expansion_sum_zeroelim
   undefined1 auVar23 [16];
   undefined1 auVar22 [64];
   
-  dVar13 = *param_2;
+  dVar13 = *e;
   auVar17._8_8_ = 0;
   auVar17._0_8_ = dVar13;
-  dVar14 = *param_4;
+  dVar14 = *f;
   auVar23._8_8_ = 0;
   auVar23._0_8_ = dVar14;
-  lVar11 = (longlong)param_1;
+  lVar11 = (longlong)elen;
   bVar2 = -dVar13 < dVar14;
   bVar3 = dVar13 < dVar14;
   if (bVar3 == bVar2) {
     auVar21._8_8_ = 0;
-    auVar21._0_8_ = param_2[1];
+    auVar21._0_8_ = e[1];
     auVar19 = auVar23;
   }
   else {
     auVar19._8_8_ = 0;
-    auVar19._0_8_ = param_4[1];
+    auVar19._0_8_ = f[1];
     auVar21 = auVar17;
   }
   auVar22 = ZEXT1664(auVar21);
   auVar20 = ZEXT1664(auVar19);
   uVar4 = 0;
   uVar10 = (uint)(bVar2 != bVar3);
-  lVar5 = (longlong)param_3;
+  lVar5 = (longlong)flen;
   auVar15._0_8_ = -(ulonglong)(bVar3 == bVar2);
   auVar15._8_8_ = 0xffffffffffffffff;
   auVar17 = vblendvpd_avx(auVar23,auVar17,auVar15);
   uVar6 = uVar10 ^ 1;
   dVar13 = auVar17._0_8_;
   auVar16 = ZEXT1664(auVar17);
-  if (((int)uVar6 < param_1) && ((int)uVar10 < param_3)) {
+  if (((int)uVar6 < elen) && ((int)uVar10 < flen)) {
     dVar14 = auVar21._0_8_;
     dVar18 = auVar19._0_8_;
     if (dVar14 < dVar18 == -dVar14 < dVar18) {
       dVar1 = dVar13 + dVar14;
       uVar6 = uVar6 + 1;
       dVar14 = dVar1 - dVar14;
-      auVar22 = ZEXT864((ulonglong)param_2[(int)uVar6]);
+      auVar22 = ZEXT864((ulonglong)e[(int)uVar6]);
     }
     else {
       dVar1 = dVar13 + dVar18;
       uVar10 = uVar10 + 1;
       dVar14 = dVar1 - dVar18;
-      auVar20 = ZEXT864((ulonglong)param_4[(int)uVar10]);
+      auVar20 = ZEXT864((ulonglong)f[(int)uVar10]);
     }
     dVar13 = dVar13 - dVar14;
     auVar16 = ZEXT864((ulonglong)dVar1);
     if (dVar13 != 0.0) {
-      *param_5 = dVar13;
+      *h = dVar13;
     }
     uVar4 = (uint)(dVar13 != 0.0);
     lVar7 = (longlong)(int)uVar6;
     if (lVar7 < lVar11) {
       lVar9 = (longlong)(int)uVar10;
-      pdVar8 = param_5 + uVar4;
+      pdVar8 = h + uVar4;
       do {
         if (lVar5 <= lVar9) break;
         dVar13 = auVar22._0_8_;
@@ -97,7 +96,7 @@ Umbra::Pred::fast_expansion_sum_zeroelim
           lVar7 = lVar7 + 1;
           dVar12 = dVar1 - (dVar1 - dVar14);
           dVar13 = dVar13 - (dVar1 - dVar14);
-          auVar22 = ZEXT864((ulonglong)param_2[lVar7]);
+          auVar22 = ZEXT864((ulonglong)e[lVar7]);
         }
         else {
           dVar1 = dVar1 + dVar18;
@@ -105,7 +104,7 @@ Umbra::Pred::fast_expansion_sum_zeroelim
           lVar9 = lVar9 + 1;
           dVar12 = dVar1 - (dVar1 - dVar14);
           dVar13 = dVar18 - (dVar1 - dVar14);
-          auVar20 = ZEXT864((ulonglong)param_4[lVar9]);
+          auVar20 = ZEXT864((ulonglong)f[lVar9]);
         }
         dVar13 = (dVar14 - dVar12) + dVar13;
         auVar16 = ZEXT864((ulonglong)dVar1);
@@ -119,12 +118,12 @@ Umbra::Pred::fast_expansion_sum_zeroelim
   }
   lVar7 = (longlong)(int)uVar6;
   if (lVar7 < lVar11) {
-    pdVar8 = param_5 + (int)uVar4;
+    pdVar8 = h + (int)uVar4;
     do {
       dVar14 = auVar16._0_8_;
       dVar18 = auVar22._0_8_;
       dVar13 = dVar14 + dVar18;
-      auVar22 = ZEXT864((ulonglong)param_2[lVar7 + 1]);
+      auVar22 = ZEXT864((ulonglong)e[lVar7 + 1]);
       lVar7 = lVar7 + 1;
       dVar14 = (dVar14 - (dVar13 - (dVar13 - dVar14))) + (dVar18 - (dVar13 - dVar14));
       auVar16 = ZEXT864((ulonglong)dVar13);
@@ -138,12 +137,12 @@ Umbra::Pred::fast_expansion_sum_zeroelim
   dVar13 = auVar16._0_8_;
   lVar11 = (longlong)(int)uVar10;
   if (lVar11 < lVar5) {
-    pdVar8 = param_5 + (int)uVar4;
+    pdVar8 = h + (int)uVar4;
     do {
       dVar14 = auVar16._0_8_;
       dVar18 = auVar20._0_8_;
       dVar13 = dVar14 + dVar18;
-      auVar20 = ZEXT864((ulonglong)param_4[lVar11 + 1]);
+      auVar20 = ZEXT864((ulonglong)f[lVar11 + 1]);
       lVar11 = lVar11 + 1;
       dVar14 = (dVar14 - (dVar13 - (dVar13 - dVar14))) + (dVar18 - (dVar13 - dVar14));
       auVar16 = ZEXT864((ulonglong)dVar13);
@@ -155,7 +154,7 @@ Umbra::Pred::fast_expansion_sum_zeroelim
     } while (lVar11 < lVar5);
   }
   if ((dVar13 != 0.0) || (uVar4 == 0)) {
-    param_5[(int)uVar4] = dVar13;
+    h[(int)uVar4] = dVar13;
     uVar4 = uVar4 + 1;
   }
   return uVar4;
@@ -165,8 +164,7 @@ Umbra::Pred::fast_expansion_sum_zeroelim
 // 1438C3F00  scale_expansion_zeroelim  (<external>/trees/iw8_magma/code_source/libs/umbra/source/standard/predicates.cpp:388)
 
 int __thiscall
-Umbra::Pred::scale_expansion_zeroelim
-          (Pred *this,int param_1,double *param_2,double param_3,double *param_4)
+Umbra::Pred::scale_expansion_zeroelim(Pred *this,int elen,double *e,double b,double *h)
 
 {
   double *pdVar1;
@@ -178,40 +176,40 @@ Umbra::Pred::scale_expansion_zeroelim
   double dVar7;
   double dVar8;
   
-  dVar8 = param_3 * *param_2;
+  dVar8 = b * *e;
   iVar2 = 0;
-  lVar6 = (longlong)param_1;
+  lVar6 = (longlong)elen;
   if (1 < lVar6) {
     lVar4 = 1;
     if (4 < lVar6) {
       lVar5 = (lVar6 - 5U >> 2) + 1;
-      pdVar1 = param_2 + 3;
+      pdVar1 = e + 3;
       lVar4 = lVar5 * 4 + 1;
-      pdVar3 = param_4;
+      pdVar3 = h;
       do {
-        dVar7 = dVar8 + param_3 * pdVar1[-2];
-        dVar8 = dVar8 - (dVar7 - param_3 * pdVar1[-2]);
+        dVar7 = dVar8 + b * pdVar1[-2];
+        dVar8 = dVar8 - (dVar7 - b * pdVar1[-2]);
         if (dVar8 != 0.0) {
           iVar2 = iVar2 + 1;
           *pdVar3 = dVar8;
           pdVar3 = pdVar3 + 1;
         }
-        dVar8 = dVar7 + param_3 * pdVar1[-1];
-        dVar7 = dVar7 - (dVar8 - param_3 * pdVar1[-1]);
+        dVar8 = dVar7 + b * pdVar1[-1];
+        dVar7 = dVar7 - (dVar8 - b * pdVar1[-1]);
         if (dVar7 != 0.0) {
           iVar2 = iVar2 + 1;
           *pdVar3 = dVar7;
           pdVar3 = pdVar3 + 1;
         }
-        dVar7 = dVar8 + param_3 * *pdVar1;
-        dVar8 = dVar8 - (dVar7 - param_3 * *pdVar1);
+        dVar7 = dVar8 + b * *pdVar1;
+        dVar8 = dVar8 - (dVar7 - b * *pdVar1);
         if (dVar8 != 0.0) {
           iVar2 = iVar2 + 1;
           *pdVar3 = dVar8;
           pdVar3 = pdVar3 + 1;
         }
-        dVar8 = dVar7 + param_3 * pdVar1[1];
-        dVar7 = dVar7 - (dVar8 - param_3 * pdVar1[1]);
+        dVar8 = dVar7 + b * pdVar1[1];
+        dVar7 = dVar7 - (dVar8 - b * pdVar1[1]);
         if (dVar7 != 0.0) {
           iVar2 = iVar2 + 1;
           *pdVar3 = dVar7;
@@ -222,11 +220,11 @@ Umbra::Pred::scale_expansion_zeroelim
       } while (lVar5 != 0);
     }
     if (lVar4 < lVar6) {
-      pdVar1 = param_4 + iVar2;
+      pdVar1 = h + iVar2;
       dVar7 = dVar8;
       do {
-        dVar8 = dVar7 + param_3 * param_2[lVar4];
-        dVar7 = dVar7 - (dVar8 - param_3 * param_2[lVar4]);
+        dVar8 = dVar7 + b * e[lVar4];
+        dVar7 = dVar7 - (dVar8 - b * e[lVar4]);
         if (dVar7 != 0.0) {
           iVar2 = iVar2 + 1;
           *pdVar1 = dVar7;
@@ -240,7 +238,7 @@ Umbra::Pred::scale_expansion_zeroelim
   if ((dVar8 == 0.0) && (iVar2 != 0)) {
     return iVar2;
   }
-  param_4[iVar2] = dVar8;
+  h[iVar2] = dVar8;
   return iVar2 + 1;
 }
 
@@ -254,8 +252,7 @@ Umbra::Pred::scale_expansion_zeroelim
 
 float __cdecl
 Umbra::orient2dExact
-          (Matrix<float,2,1,0,2,1> *param_1,Matrix<float,2,1,0,2,1> *param_2,
-          Matrix<float,2,1,0,2,1> *param_3)
+          (Matrix<float,2,1,0,2,1> *a,Matrix<float,2,1,0,2,1> *b,Matrix<float,2,1,0,2,1> *c)
 
 {
   double dVar1;
@@ -320,13 +317,13 @@ Umbra::orient2dExact
     g_predInitialized = true;
   }
   uVar17 = 0x8000000000000000;
-  dVar6 = (double)*(float *)&param_2->field_0x4;
-  dVar5 = (double)*(float *)param_1;
-  dVar8 = (double)*(float *)&param_1->field_0x4;
-  dVar19 = (double)*(float *)param_3;
-  dVar21 = (double)*(float *)&param_3->field_0x4;
+  dVar6 = (double)*(float *)&b->field_0x4;
+  dVar5 = (double)*(float *)a;
+  dVar8 = (double)*(float *)&a->field_0x4;
+  dVar19 = (double)*(float *)c;
+  dVar21 = (double)*(float *)&c->field_0x4;
   dVar13 = (dVar5 - dVar19) * (dVar6 - dVar21);
-  dVar10 = (double)*(float *)param_2;
+  dVar10 = (double)*(float *)b;
   auVar14 = ZEXT816(0);
   auVar15 = ZEXT1664(auVar14);
   local_1b0 = (dVar10 - dVar19) * (dVar8 - dVar21);
@@ -426,8 +423,8 @@ LAB_1438c219d:
 
 float __cdecl
 Umbra::orient3dExact
-          (Matrix<float,3,1,0,3,1> *param_1,Matrix<float,3,1,0,3,1> *param_2,
-          Matrix<float,3,1,0,3,1> *param_3,Matrix<float,3,1,0,3,1> *param_4)
+          (Matrix<float,3,1,0,3,1> *a,Matrix<float,3,1,0,3,1> *b,Matrix<float,3,1,0,3,1> *c,
+          Matrix<float,3,1,0,3,1> *d)
 
 {
   float fVar1;
@@ -457,24 +454,25 @@ Umbra::orient3dExact
   longlong lVar25;
   double *pdVar26;
   double *pdVar27;
+  double *h;
   double *pdVar28;
-  double *pdVar29;
-  float fVar30;
+  float fVar29;
+  double dVar30;
   double dVar31;
   double dVar32;
   double dVar33;
   double dVar34;
   double dVar35;
-  double dVar36;
+  undefined1 auVar36 [16];
+  double dVar38;
   undefined1 auVar37 [16];
-  double dVar39;
-  undefined1 auVar38 [16];
-  undefined1 auVar40 [64];
+  undefined1 auVar39 [64];
+  double dVar40;
   double dVar41;
-  double dVar42;
-  undefined1 auVar43 [64];
-  undefined1 auVar44 [16];
-  ulonglong uVar45;
+  undefined1 auVar42 [64];
+  undefined1 auVar43 [16];
+  ulonglong uVar44;
+  double dVar45;
   double dVar46;
   double dVar47;
   double dVar48;
@@ -482,7 +480,6 @@ Umbra::orient3dExact
   double dVar50;
   double dVar51;
   double dVar52;
-  double dVar53;
   undefined1 auStackY_1038 [32];
   double local_f50;
   double dStack_f48;
@@ -529,22 +526,22 @@ Umbra::orient3dExact
   local_c8 = __security_cookie ^ (ulonglong)auStackY_1038;
   iVar21 = 1;
   if (!g_predInitialized) {
-    auVar37 = ZEXT816(0x3ff0000000000000);
-    auVar40 = ZEXT1664(auVar37);
+    auVar36 = ZEXT816(0x3ff0000000000000);
+    auVar39 = ZEXT1664(auVar36);
     bVar16 = true;
-    auVar43 = ZEXT1664(auVar37);
+    auVar42 = ZEXT1664(auVar36);
     do {
-      g_pred.epsilon = auVar37._0_8_ * 0.5;
-      auVar37._8_8_ = g_pred.epsilon;
-      auVar37._0_8_ = g_pred.epsilon;
+      g_pred.epsilon = auVar36._0_8_ * 0.5;
+      auVar36._8_8_ = g_pred.epsilon;
+      auVar36._0_8_ = g_pred.epsilon;
       if (bVar16) {
-        auVar40 = ZEXT864((ulonglong)(auVar40._0_8_ * 2.0));
+        auVar39 = ZEXT864((ulonglong)(auVar39._0_8_ * 2.0));
       }
       bVar16 = (bool)(bVar16 ^ 1);
-      dVar42 = g_pred.epsilon + 1.0;
-    } while ((dVar42 != 1.0) &&
-            (dVar41 = auVar43._0_8_, auVar43 = ZEXT864((ulonglong)dVar42), dVar42 != dVar41));
-    g_pred.splitter = auVar40._0_8_ + 1.0;
+      dVar41 = g_pred.epsilon + 1.0;
+    } while ((dVar41 != 1.0) &&
+            (dVar40 = auVar42._0_8_, auVar42 = ZEXT864((ulonglong)dVar41), dVar41 != dVar40));
+    g_pred.splitter = auVar39._0_8_ + 1.0;
     g_pred.resulterrbound = (g_pred.epsilon * 8.0 + 3.0) * g_pred.epsilon;
     g_pred.ccwerrboundA = (g_pred.epsilon * 16.0 + 3.0) * g_pred.epsilon;
     g_pred.ccwerrboundB = (g_pred.epsilon * 12.0 + 2.0) * g_pred.epsilon;
@@ -554,226 +551,226 @@ Umbra::orient3dExact
     g_pred.o3derrboundC = (g_pred.epsilon * 288.0 + 26.0) * g_pred.epsilon * g_pred.epsilon;
     g_predInitialized = true;
   }
-  fVar30 = *(float *)&param_1->field_0x4;
-  fVar1 = *(float *)param_2;
-  fVar2 = *(float *)&param_2->field_0x4;
-  fVar3 = *(float *)param_3;
-  fVar4 = *(float *)param_1;
-  fVar5 = *(float *)&param_3->field_0x4;
-  dVar31 = (double)*(float *)&param_3->field_0x8;
-  dVar32 = (double)*(float *)&param_4->field_0x8;
-  dVar51 = (double)*(float *)&param_4->field_0x4;
-  dVar7 = (double)fVar2 - dVar51;
-  dVar50 = (double)*(float *)param_4;
-  dVar8 = (double)fVar3 - dVar50;
-  dVar9 = (double)fVar1 - dVar50;
-  dVar10 = (double)fVar5 - dVar51;
-  dVar34 = dVar10 * dVar9;
-  dVar11 = (double)fVar30 - dVar51;
-  dVar46 = (double)*(float *)&param_1->field_0x8;
-  dVar12 = (double)fVar4 - dVar50;
-  dVar48 = (double)*(float *)&param_2->field_0x8;
+  fVar29 = *(float *)&a->field_0x4;
+  fVar1 = *(float *)b;
+  fVar2 = *(float *)&b->field_0x4;
+  fVar3 = *(float *)c;
+  fVar4 = *(float *)a;
+  fVar5 = *(float *)&c->field_0x4;
+  dVar30 = (double)*(float *)&c->field_0x8;
+  dVar31 = (double)*(float *)&d->field_0x8;
+  dVar50 = (double)*(float *)&d->field_0x4;
+  dVar7 = (double)fVar2 - dVar50;
+  dVar49 = (double)*(float *)d;
+  dVar8 = (double)fVar3 - dVar49;
+  dVar9 = (double)fVar1 - dVar49;
+  dVar10 = (double)fVar5 - dVar50;
+  dVar33 = dVar10 * dVar9;
+  dVar11 = (double)fVar29 - dVar50;
+  dVar45 = (double)*(float *)&a->field_0x8;
+  dVar12 = (double)fVar4 - dVar49;
+  dVar47 = (double)*(float *)&b->field_0x8;
   dVar13 = dVar12 * dVar7 - dVar11 * dVar9;
-  dVar49 = dVar46 - dVar32;
-  dVar47 = dVar31 - dVar32;
+  dVar48 = dVar45 - dVar31;
+  dVar46 = dVar30 - dVar31;
   dVar14 = dVar11 * dVar8 - dVar12 * dVar10;
-  dVar33 = dVar48 - dVar32;
-  dVar15 = dVar34 - dVar7 * dVar8;
-  dVar42 = dVar14 * dVar33 + dVar15 * dVar49 + dVar47 * dVar13;
-  auVar44._8_8_ = 0;
-  auVar44._0_8_ = dVar42;
-  dVar41 = ABS(dVar33 * dVar12 * dVar10) + ABS(dVar33 * dVar11 * dVar8) +
-           ABS(dVar49 * dVar7 * dVar8) + ABS(dVar49 * dVar34) +
-           ABS(dVar47 * dVar9 * dVar11) + ABS(dVar47 * dVar12 * dVar7);
-  auVar37 = ZEXT816(0);
-  auVar43 = ZEXT1664(auVar37);
-  if (dVar41 * g_pred.o3derrboundA < ABS(dVar42)) goto LAB_1438c38bc;
-  uVar45 = 0x8000000000000000;
-  dVar42 = -(dVar8 * dVar7);
-  local_dd0 = dVar34 + dVar42;
-  local_de0 = -dVar42 - dVar8 * dVar7;
-  local_dd8 = (dVar34 - (local_dd0 - (local_dd0 - dVar34))) + (dVar42 - (local_dd0 - dVar34));
+  dVar32 = dVar47 - dVar31;
+  dVar15 = dVar33 - dVar7 * dVar8;
+  dVar41 = dVar14 * dVar32 + dVar15 * dVar48 + dVar46 * dVar13;
+  auVar43._8_8_ = 0;
+  auVar43._0_8_ = dVar41;
+  dVar40 = ABS(dVar32 * dVar12 * dVar10) + ABS(dVar32 * dVar11 * dVar8) +
+           ABS(dVar48 * dVar7 * dVar8) + ABS(dVar48 * dVar33) +
+           ABS(dVar46 * dVar9 * dVar11) + ABS(dVar46 * dVar12 * dVar7);
+  auVar36 = ZEXT816(0);
+  auVar42 = ZEXT1664(auVar36);
+  if (dVar40 * g_pred.o3derrboundA < ABS(dVar41)) goto LAB_1438c38bc;
+  uVar44 = 0x8000000000000000;
+  dVar41 = -(dVar8 * dVar7);
+  local_dd0 = dVar33 + dVar41;
+  local_de0 = -dVar41 - dVar8 * dVar7;
+  local_dd8 = (dVar33 - (local_dd0 - (local_dd0 - dVar33))) + (dVar41 - (local_dd0 - dVar33));
   local_de8 = 0.0;
-  dVar34 = dVar8;
-  dVar53 = g_pred.o3derrboundB;
-  dVar52 = dVar51;
-  iVar17 = Pred::scale_expansion_zeroelim(&g_pred,4,&local_de8,dVar49,&local_e48);
-  dVar42 = dVar10 * dVar12;
-  dVar34 = dVar34 * dVar11;
-  local_db0 = dVar34 + (double)((ulonglong)dVar42 ^ uVar45);
-  local_dc0 = dVar42 - dVar42;
-  local_db8 = (dVar34 - (local_db0 - (local_db0 - dVar34))) +
-              ((double)((ulonglong)dVar42 ^ uVar45) - (local_db0 - dVar34));
-  local_dc8 = auVar43._0_8_;
-  iVar18 = Pred::scale_expansion_zeroelim(&g_pred,4,&local_dc8,dVar33,local_d08);
-  dVar42 = dVar9 * dVar11;
-  dVar34 = dVar12 * dVar7;
-  local_d90 = dVar34 + (double)((ulonglong)dVar42 ^ uVar45);
-  local_da0 = dVar42 - dVar42;
-  local_d98 = (dVar34 - (local_d90 - (local_d90 - dVar34))) +
-              ((double)((ulonglong)dVar42 ^ uVar45) - (local_d90 - dVar34));
-  local_da8 = auVar43._0_8_;
-  dVar42 = dVar9;
-  dVar34 = dVar12;
-  iVar19 = Pred::scale_expansion_zeroelim(&g_pred,4,&local_da8,dVar47,&local_e88);
+  dVar33 = dVar8;
+  dVar52 = g_pred.o3derrboundB;
+  dVar51 = dVar50;
+  iVar17 = Pred::scale_expansion_zeroelim(&g_pred,4,&local_de8,dVar48,&local_e48);
+  dVar41 = dVar10 * dVar12;
+  dVar33 = dVar33 * dVar11;
+  local_db0 = dVar33 + (double)((ulonglong)dVar41 ^ uVar44);
+  local_dc0 = dVar41 - dVar41;
+  local_db8 = (dVar33 - (local_db0 - (local_db0 - dVar33))) +
+              ((double)((ulonglong)dVar41 ^ uVar44) - (local_db0 - dVar33));
+  local_dc8 = auVar42._0_8_;
+  iVar18 = Pred::scale_expansion_zeroelim(&g_pred,4,&local_dc8,dVar32,local_d08);
+  dVar41 = dVar9 * dVar11;
+  dVar33 = dVar12 * dVar7;
+  local_d90 = dVar33 + (double)((ulonglong)dVar41 ^ uVar44);
+  local_da0 = dVar41 - dVar41;
+  local_d98 = (dVar33 - (local_d90 - (local_d90 - dVar33))) +
+              ((double)((ulonglong)dVar41 ^ uVar44) - (local_d90 - dVar33));
+  local_da8 = auVar42._0_8_;
+  dVar41 = dVar9;
+  dVar33 = dVar12;
+  iVar19 = Pred::scale_expansion_zeroelim(&g_pred,4,&local_da8,dVar46,&local_e88);
   iVar17 = Pred::fast_expansion_sum_zeroelim(&g_pred,iVar17,&local_e48,iVar18,local_d08,local_d88);
   iVar18 = Pred::fast_expansion_sum_zeroelim(&g_pred,iVar17,local_d88,iVar19,&local_e88,local_cc8);
-  auVar37 = auVar43._0_16_;
-  auVar40 = ZEXT864((ulonglong)local_cc8[0]);
+  auVar36 = auVar42._0_16_;
+  auVar39 = ZEXT864((ulonglong)local_cc8[0]);
   lVar25 = (longlong)iVar18;
   iVar22 = 1;
   iVar19 = 1;
   iVar17 = iVar19;
   if ((1 < iVar18) && (iVar17 = 1, 3 < iVar18 - 1U)) {
-    dVar33 = 0.0;
+    dVar32 = 0.0;
+    dVar34 = 0.0;
     dVar35 = 0.0;
-    dVar36 = 0.0;
-    dVar39 = 0.0;
+    dVar38 = 0.0;
     uVar24 = iVar18 - 1U & 0x80000003;
     if ((int)uVar24 < 0) {
       uVar24 = (uVar24 - 1 | 0xfffffffc) + 1;
     }
     lVar23 = 1;
     do {
-      dVar33 = dVar33 + local_cc8[lVar23];
-      dVar35 = dVar35 + local_cc8[lVar23 + 1];
-      dVar36 = dVar36 + local_cc8[lVar23 + 2];
-      dVar39 = dVar39 + local_cc8[lVar23 + 3];
+      dVar32 = dVar32 + local_cc8[lVar23];
+      dVar34 = dVar34 + local_cc8[lVar23 + 1];
+      dVar35 = dVar35 + local_cc8[lVar23 + 2];
+      dVar38 = dVar38 + local_cc8[lVar23 + 3];
       lVar23 = lVar23 + 4;
       iVar19 = iVar19 + 4;
     } while (lVar23 < (int)(iVar18 - uVar24));
-    auVar38._0_8_ = dVar33 + dVar36;
-    auVar38._8_8_ = dVar35 + dVar39;
-    auVar44 = vunpckhpd_avx(auVar38,auVar38);
-    auVar40 = ZEXT864((ulonglong)(auVar38._0_8_ + auVar44._0_8_ + local_cc8[0]));
+    auVar37._0_8_ = dVar32 + dVar35;
+    auVar37._8_8_ = dVar34 + dVar38;
+    auVar43 = vunpckhpd_avx(auVar37,auVar37);
+    auVar39 = ZEXT864((ulonglong)(auVar37._0_8_ + auVar43._0_8_ + local_cc8[0]));
     iVar17 = iVar19;
   }
-  auVar44 = auVar40._0_16_;
+  auVar43 = auVar39._0_16_;
   lVar23 = (longlong)iVar17;
   if (lVar23 < lVar25) {
     if (3 < lVar25 - lVar23) {
       do {
-        auVar40 = ZEXT864((ulonglong)
-                          (auVar40._0_8_ + local_cc8[lVar23] + local_cc8[lVar23 + 1] +
+        auVar39 = ZEXT864((ulonglong)
+                          (auVar39._0_8_ + local_cc8[lVar23] + local_cc8[lVar23 + 1] +
                            local_cc8[lVar23 + 2] + local_cc8[lVar23 + 3]));
         lVar23 = lVar23 + 4;
       } while (lVar23 < lVar25 + -3);
     }
-    auVar44 = auVar40._0_16_;
+    auVar43 = auVar39._0_16_;
     for (; lVar23 < lVar25; lVar23 = lVar23 + 1) {
-      dVar33 = auVar40._0_8_ + local_cc8[lVar23];
-      auVar40 = ZEXT864((ulonglong)dVar33);
-      auVar44._8_8_ = 0;
-      auVar44._0_8_ = dVar33;
+      dVar32 = auVar39._0_8_ + local_cc8[lVar23];
+      auVar39 = ZEXT864((ulonglong)dVar32);
+      auVar43._8_8_ = 0;
+      auVar43._0_8_ = dVar32;
     }
   }
-  dVar33 = auVar44._0_8_;
-  if ((dVar53 * dVar41 <= dVar33) || (dVar53 * dVar41 <= (double)((ulonglong)dVar33 ^ uVar45)))
+  dVar32 = auVar43._0_8_;
+  if ((dVar52 * dVar40 <= dVar32) || (dVar52 * dVar40 <= (double)((ulonglong)dVar32 ^ uVar44)))
   goto LAB_1438c38bc;
-  dVar34 = ((double)fVar4 - dVar34) - dVar50;
-  local_f50 = auVar43._0_8_;
-  dVar53 = ((double)fVar3 - dVar8) - dVar50;
-  dVar50 = ((double)fVar1 - dVar42) - dVar50;
-  dVar42 = ((double)fVar2 - dVar7) - dVar51;
-  dVar52 = ((double)fVar30 - dVar11) - dVar52;
-  dVar49 = (dVar46 - dVar49) - dVar32;
-  dVar51 = ((double)fVar5 - dVar10) - dVar51;
-  dVar47 = (dVar31 - dVar47) - dVar32;
-  dVar35 = (dVar48 - (dVar48 - dVar32)) - dVar32;
-  if ((((dVar34 == local_f50) &&
-       ((((dVar50 == local_f50 && (dVar53 == local_f50)) && (dVar52 == local_f50)) &&
-        ((dVar42 == local_f50 && (dVar51 == local_f50)))))) && (dVar49 == local_f50)) &&
-     ((dVar35 == local_f50 && (dVar47 == local_f50)))) goto LAB_1438c38bc;
-  dVar41 = ABS(dVar33) * g_pred.resulterrbound + dVar41 * g_pred.o3derrboundC;
-  dVar36 = dVar34 * dVar10;
-  dVar39 = dVar34 * dVar7;
-  dVar6 = dVar50 * dVar11;
-  dVar33 = ((dVar52 * dVar8 + dVar53 * dVar11) - (dVar51 * dVar12 + dVar36)) * (dVar48 - dVar32) +
-           dVar35 * dVar14 +
-           ((dVar51 * dVar9 + dVar50 * dVar10) - (dVar42 * dVar8 + dVar53 * dVar7)) *
-           (dVar46 - dVar32) + dVar49 * dVar15 +
-           ((dVar42 * dVar12 + dVar39) - (dVar52 * dVar9 + dVar6)) * (dVar31 - dVar32) +
-           dVar47 * dVar13 + dVar33;
-  auVar44._8_8_ = 0;
-  auVar44._0_8_ = dVar33;
-  if ((dVar41 <= dVar33) || (dVar41 <= (double)((ulonglong)dVar33 ^ uVar45))) goto LAB_1438c38bc;
-  if (dVar34 == local_f50) {
+  dVar33 = ((double)fVar4 - dVar33) - dVar49;
+  local_f50 = auVar42._0_8_;
+  dVar52 = ((double)fVar3 - dVar8) - dVar49;
+  dVar49 = ((double)fVar1 - dVar41) - dVar49;
+  dVar41 = ((double)fVar2 - dVar7) - dVar50;
+  dVar51 = ((double)fVar29 - dVar11) - dVar51;
+  dVar48 = (dVar45 - dVar48) - dVar31;
+  dVar50 = ((double)fVar5 - dVar10) - dVar50;
+  dVar46 = (dVar30 - dVar46) - dVar31;
+  dVar34 = (dVar47 - (dVar47 - dVar31)) - dVar31;
+  if ((((dVar33 == local_f50) &&
+       ((((dVar49 == local_f50 && (dVar52 == local_f50)) && (dVar51 == local_f50)) &&
+        ((dVar41 == local_f50 && (dVar50 == local_f50)))))) && (dVar48 == local_f50)) &&
+     ((dVar34 == local_f50 && (dVar46 == local_f50)))) goto LAB_1438c38bc;
+  dVar40 = ABS(dVar32) * g_pred.resulterrbound + dVar40 * g_pred.o3derrboundC;
+  dVar35 = dVar33 * dVar10;
+  dVar38 = dVar33 * dVar7;
+  dVar6 = dVar49 * dVar11;
+  dVar32 = ((dVar51 * dVar8 + dVar52 * dVar11) - (dVar50 * dVar12 + dVar35)) * (dVar47 - dVar31) +
+           dVar34 * dVar14 +
+           ((dVar50 * dVar9 + dVar49 * dVar10) - (dVar41 * dVar8 + dVar52 * dVar7)) *
+           (dVar45 - dVar31) + dVar48 * dVar15 +
+           ((dVar41 * dVar12 + dVar38) - (dVar51 * dVar9 + dVar6)) * (dVar30 - dVar31) +
+           dVar46 * dVar13 + dVar32;
+  auVar43._8_8_ = 0;
+  auVar43._0_8_ = dVar32;
+  if ((dVar40 <= dVar32) || (dVar40 <= (double)((ulonglong)dVar32 ^ uVar44))) goto LAB_1438c38bc;
+  if (dVar33 == local_f50) {
     iVar17 = iVar22;
-    if (dVar52 != local_f50) {
-      local_f28 = dVar52 * dVar8;
-      iVar17 = 2;
-      local_e40 = (double)((ulonglong)dVar52 ^ uVar45) * dVar9;
-    }
-  }
-  else if (dVar52 == local_f50) {
-    local_f28 = (double)((ulonglong)dVar34 ^ uVar45) * dVar10;
-    iVar17 = 2;
-    local_e40 = dVar39;
-  }
-  else {
-    dVar41 = dVar52 * dVar9;
-    local_e40 = dVar41 - dVar41;
-    local_e30 = dVar39 + (double)((ulonglong)dVar41 ^ uVar45);
-    local_e38 = (dVar39 - (local_e30 - (local_e30 - dVar39))) +
-                ((double)((ulonglong)dVar41 ^ uVar45) - (local_e30 - dVar39));
-    local_f28 = dVar36 - dVar36;
-    dVar41 = dVar52 * dVar8;
-    local_f18 = dVar41 + (double)((ulonglong)dVar36 ^ uVar45);
-    local_f20 = (dVar41 - (local_f18 - (local_f18 - dVar41))) +
-                ((double)((ulonglong)dVar36 ^ uVar45) - (local_f18 - dVar41));
-    iVar17 = 4;
-  }
-  if (dVar50 == local_f50) {
-    if (dVar42 != local_f50) {
-      local_f00 = (double)((ulonglong)dVar42 ^ uVar45) * dVar8;
-      local_e80 = dVar42 * dVar12;
-      iVar22 = 2;
-    }
-  }
-  else if (dVar42 == local_f50) {
-    local_f00 = dVar50 * dVar10;
-    local_e80 = (double)((ulonglong)dVar50 ^ uVar45) * dVar11;
-    iVar22 = 2;
-  }
-  else {
-    dVar8 = dVar42 * dVar8;
-    local_f00 = dVar8 - dVar8;
-    dVar10 = dVar50 * dVar10;
-    local_ef0 = dVar10 + (double)((ulonglong)dVar8 ^ uVar45);
-    local_ef8 = (dVar10 - (local_ef0 - (local_ef0 - dVar10))) +
-                ((double)((ulonglong)dVar8 ^ uVar45) - (local_ef0 - dVar10));
-    local_e80 = dVar6 - dVar6;
-    dVar41 = dVar42 * dVar12;
-    local_e70 = dVar41 + (double)((ulonglong)dVar6 ^ uVar45);
-    local_e78 = (dVar41 - (local_e70 - (local_e70 - dVar41))) +
-                ((double)((ulonglong)dVar6 ^ uVar45) - (local_e70 - dVar41));
-    iVar22 = 4;
-  }
-  if (dVar53 == local_f50) {
     if (dVar51 != local_f50) {
-      local_ec0 = (double)((ulonglong)dVar51 ^ uVar45) * dVar12;
-      dStack_f48 = dVar51 * dVar9;
-      iVar21 = 2;
+      local_f28 = dVar51 * dVar8;
+      iVar17 = 2;
+      local_e40 = (double)((ulonglong)dVar51 ^ uVar44) * dVar9;
     }
   }
   else if (dVar51 == local_f50) {
-    local_ec0 = dVar53 * dVar11;
-    dStack_f48 = (double)((ulonglong)dVar53 ^ uVar45) * dVar7;
+    local_f28 = (double)((ulonglong)dVar33 ^ uVar44) * dVar10;
+    iVar17 = 2;
+    local_e40 = dVar38;
+  }
+  else {
+    dVar40 = dVar51 * dVar9;
+    local_e40 = dVar40 - dVar40;
+    local_e30 = dVar38 + (double)((ulonglong)dVar40 ^ uVar44);
+    local_e38 = (dVar38 - (local_e30 - (local_e30 - dVar38))) +
+                ((double)((ulonglong)dVar40 ^ uVar44) - (local_e30 - dVar38));
+    local_f28 = dVar35 - dVar35;
+    dVar40 = dVar51 * dVar8;
+    local_f18 = dVar40 + (double)((ulonglong)dVar35 ^ uVar44);
+    local_f20 = (dVar40 - (local_f18 - (local_f18 - dVar40))) +
+                ((double)((ulonglong)dVar35 ^ uVar44) - (local_f18 - dVar40));
+    iVar17 = 4;
+  }
+  if (dVar49 == local_f50) {
+    if (dVar41 != local_f50) {
+      local_f00 = (double)((ulonglong)dVar41 ^ uVar44) * dVar8;
+      local_e80 = dVar41 * dVar12;
+      iVar22 = 2;
+    }
+  }
+  else if (dVar41 == local_f50) {
+    local_f00 = dVar49 * dVar10;
+    local_e80 = (double)((ulonglong)dVar49 ^ uVar44) * dVar11;
+    iVar22 = 2;
+  }
+  else {
+    dVar8 = dVar41 * dVar8;
+    local_f00 = dVar8 - dVar8;
+    dVar10 = dVar49 * dVar10;
+    local_ef0 = dVar10 + (double)((ulonglong)dVar8 ^ uVar44);
+    local_ef8 = (dVar10 - (local_ef0 - (local_ef0 - dVar10))) +
+                ((double)((ulonglong)dVar8 ^ uVar44) - (local_ef0 - dVar10));
+    local_e80 = dVar6 - dVar6;
+    dVar40 = dVar41 * dVar12;
+    local_e70 = dVar40 + (double)((ulonglong)dVar6 ^ uVar44);
+    local_e78 = (dVar40 - (local_e70 - (local_e70 - dVar40))) +
+                ((double)((ulonglong)dVar6 ^ uVar44) - (local_e70 - dVar40));
+    iVar22 = 4;
+  }
+  if (dVar52 == local_f50) {
+    if (dVar50 != local_f50) {
+      local_ec0 = (double)((ulonglong)dVar50 ^ uVar44) * dVar12;
+      dStack_f48 = dVar50 * dVar9;
+      iVar21 = 2;
+    }
+  }
+  else if (dVar50 == local_f50) {
+    local_ec0 = dVar52 * dVar11;
+    dStack_f48 = (double)((ulonglong)dVar52 ^ uVar44) * dVar7;
     iVar21 = 2;
   }
   else {
-    dVar12 = dVar51 * dVar12;
+    dVar12 = dVar50 * dVar12;
     local_ec0 = dVar12 - dVar12;
-    dVar11 = dVar53 * dVar11;
-    local_eb0 = dVar11 + (double)((ulonglong)dVar12 ^ uVar45);
+    dVar11 = dVar52 * dVar11;
+    local_eb0 = dVar11 + (double)((ulonglong)dVar12 ^ uVar44);
     local_eb8 = (dVar11 - (local_eb0 - (local_eb0 - dVar11))) +
-                ((double)((ulonglong)dVar12 ^ uVar45) - (local_eb0 - dVar11));
-    dVar7 = dVar53 * dVar7;
+                ((double)((ulonglong)dVar12 ^ uVar44) - (local_eb0 - dVar11));
+    dVar7 = dVar52 * dVar7;
     dStack_f48 = dVar7 - dVar7;
-    dVar9 = dVar51 * dVar9;
-    local_f38 = dVar9 + (double)((ulonglong)dVar7 ^ uVar45);
+    dVar9 = dVar50 * dVar9;
+    local_f38 = dVar9 + (double)((ulonglong)dVar7 ^ uVar44);
     local_f40 = (dVar9 - (local_f38 - (local_f38 - dVar9))) +
-                ((double)((ulonglong)dVar7 ^ uVar45) - (local_f38 - dVar9));
+                ((double)((ulonglong)dVar7 ^ uVar44) - (local_f38 - dVar9));
     iVar21 = 4;
   }
   local_f30 = local_f50;
@@ -782,228 +779,228 @@ Umbra::orient3dExact
   local_e88 = local_f50;
   local_e48 = local_f50;
   iVar19 = Pred::fast_expansion_sum_zeroelim(&g_pred,iVar22,&local_f08,iVar21,&local_f50,local_d08);
-  iVar20 = Pred::scale_expansion_zeroelim(&g_pred,iVar19,local_d08,dVar46 - dVar32,local_d88);
+  iVar20 = Pred::scale_expansion_zeroelim(&g_pred,iVar19,local_d08,dVar45 - dVar31,local_d88);
   iVar18 = Pred::fast_expansion_sum_zeroelim(&g_pred,iVar18,local_cc8,iVar20,local_d88,local_6c8);
   iVar21 = Pred::fast_expansion_sum_zeroelim(&g_pred,iVar21,&local_ec8,iVar17,&local_f30,&local_f08)
   ;
-  iVar20 = Pred::scale_expansion_zeroelim(&g_pred,iVar21,&local_f08,dVar48 - dVar32,local_d88);
+  iVar20 = Pred::scale_expansion_zeroelim(&g_pred,iVar21,&local_f08,dVar47 - dVar31,local_d88);
   iVar18 = Pred::fast_expansion_sum_zeroelim(&g_pred,iVar18,local_6c8,iVar20,local_d88,local_cc8);
   iVar17 = Pred::fast_expansion_sum_zeroelim(&g_pred,iVar17,&local_e48,iVar22,&local_e88,&local_ec8)
   ;
-  iVar22 = Pred::scale_expansion_zeroelim(&g_pred,iVar17,&local_ec8,dVar31 - dVar32,local_d88);
+  iVar22 = Pred::scale_expansion_zeroelim(&g_pred,iVar17,&local_ec8,dVar30 - dVar31,local_d88);
   iVar18 = Pred::fast_expansion_sum_zeroelim(&g_pred,iVar18,local_cc8,iVar22,local_d88,local_6c8);
   pdVar26 = local_6c8;
-  pdVar28 = local_cc8;
-  if (dVar49 != auVar43._0_8_) {
-    iVar22 = Pred::scale_expansion_zeroelim(&g_pred,4,&local_de8,dVar49,&local_e48);
+  h = local_cc8;
+  if (dVar48 != auVar42._0_8_) {
+    iVar22 = Pred::scale_expansion_zeroelim(&g_pred,4,&local_de8,dVar48,&local_e48);
     iVar18 = Pred::fast_expansion_sum_zeroelim(&g_pred,iVar18,local_6c8,iVar22,&local_e48,local_cc8)
     ;
     pdVar26 = local_cc8;
-    pdVar28 = local_6c8;
+    h = local_6c8;
   }
   pdVar27 = pdVar26;
-  if (dVar35 != auVar43._0_8_) {
-    iVar22 = Pred::scale_expansion_zeroelim(&g_pred,4,&local_dc8,dVar35,&local_e48);
-    iVar18 = Pred::fast_expansion_sum_zeroelim(&g_pred,iVar18,pdVar26,iVar22,&local_e48,pdVar28);
-    pdVar27 = pdVar28;
-    pdVar28 = pdVar26;
+  if (dVar34 != auVar42._0_8_) {
+    iVar22 = Pred::scale_expansion_zeroelim(&g_pred,4,&local_dc8,dVar34,&local_e48);
+    iVar18 = Pred::fast_expansion_sum_zeroelim(&g_pred,iVar18,pdVar26,iVar22,&local_e48,h);
+    pdVar27 = h;
+    h = pdVar26;
   }
   pdVar26 = pdVar27;
-  if (dVar47 != auVar43._0_8_) {
-    iVar22 = Pred::scale_expansion_zeroelim(&g_pred,4,&local_da8,dVar47,&local_e48);
-    iVar18 = Pred::fast_expansion_sum_zeroelim(&g_pred,iVar18,pdVar27,iVar22,&local_e48,pdVar28);
-    pdVar26 = pdVar28;
-    pdVar28 = pdVar27;
+  if (dVar46 != auVar42._0_8_) {
+    iVar22 = Pred::scale_expansion_zeroelim(&g_pred,4,&local_da8,dVar46,&local_e48);
+    iVar18 = Pred::fast_expansion_sum_zeroelim(&g_pred,iVar18,pdVar27,iVar22,&local_e48,h);
+    pdVar26 = h;
+    h = pdVar27;
   }
-  dVar41 = auVar43._0_8_;
-  if (dVar34 != dVar41) {
+  dVar40 = auVar42._0_8_;
+  if (dVar33 != dVar40) {
     pdVar27 = pdVar26;
-    pdVar29 = pdVar28;
-    if (dVar42 != dVar41) {
-      dVar8 = dVar42 * dVar34;
+    pdVar28 = h;
+    if (dVar41 != dVar40) {
+      dVar8 = dVar41 * dVar33;
       local_f50 = 0.0;
       dStack_f48 = 0.0;
-      local_f38 = (dVar31 - dVar32) * dVar8;
-      local_f40 = dVar41;
-      iVar18 = Pred::fast_expansion_sum_zeroelim(&g_pred,iVar18,pdVar26,4,&local_f50,pdVar28);
-      pdVar27 = pdVar28;
-      pdVar29 = pdVar26;
-      if (dVar47 != auVar43._0_8_) {
-        local_f38 = dVar47 * dVar8;
+      local_f38 = (dVar30 - dVar31) * dVar8;
+      local_f40 = dVar40;
+      iVar18 = Pred::fast_expansion_sum_zeroelim(&g_pred,iVar18,pdVar26,4,&local_f50,h);
+      pdVar27 = h;
+      pdVar28 = pdVar26;
+      if (dVar46 != auVar42._0_8_) {
+        local_f38 = dVar46 * dVar8;
         local_f50 = 0.0;
         dStack_f48 = 0.0;
-        local_f40 = auVar43._0_8_;
-        iVar18 = Pred::fast_expansion_sum_zeroelim(&g_pred,iVar18,pdVar28,4,&local_f50,pdVar26);
+        local_f40 = auVar42._0_8_;
+        iVar18 = Pred::fast_expansion_sum_zeroelim(&g_pred,iVar18,h,4,&local_f50,pdVar26);
         pdVar27 = pdVar26;
-        pdVar29 = pdVar28;
+        pdVar28 = h;
       }
     }
-    dVar41 = auVar43._0_8_;
+    dVar40 = auVar42._0_8_;
     pdVar26 = pdVar27;
-    pdVar28 = pdVar29;
-    if (dVar51 != dVar41) {
-      dVar8 = dVar48 - dVar32;
-      dVar34 = (double)((ulonglong)(dVar34 * dVar51) ^ uVar45);
-      local_f38 = (dVar41 + dVar34) * dVar8;
-      local_f40 = dVar8 * dVar41 - (local_f38 - dVar8 * dVar34);
-      local_f50 = dVar41;
-      dStack_f48 = dVar41;
-      iVar18 = Pred::fast_expansion_sum_zeroelim(&g_pred,iVar18,pdVar27,4,&local_f50,pdVar29);
-      dVar41 = auVar43._0_8_;
-      pdVar26 = pdVar29;
-      pdVar28 = pdVar27;
-      if (dVar35 != dVar41) {
-        local_f38 = dVar35 * dVar34 + dVar35 * dVar41;
-        local_f40 = dVar35 * dVar41 - (local_f38 - dVar35 * dVar34);
-        local_f50 = dVar41;
-        dStack_f48 = dVar41;
-        iVar18 = Pred::fast_expansion_sum_zeroelim(&g_pred,iVar18,pdVar29,4,&local_f50,pdVar27);
+    h = pdVar28;
+    if (dVar50 != dVar40) {
+      dVar8 = dVar47 - dVar31;
+      dVar33 = (double)((ulonglong)(dVar33 * dVar50) ^ uVar44);
+      local_f38 = (dVar40 + dVar33) * dVar8;
+      local_f40 = dVar8 * dVar40 - (local_f38 - dVar8 * dVar33);
+      local_f50 = dVar40;
+      dStack_f48 = dVar40;
+      iVar18 = Pred::fast_expansion_sum_zeroelim(&g_pred,iVar18,pdVar27,4,&local_f50,pdVar28);
+      dVar40 = auVar42._0_8_;
+      pdVar26 = pdVar28;
+      h = pdVar27;
+      if (dVar34 != dVar40) {
+        local_f38 = dVar34 * dVar33 + dVar34 * dVar40;
+        local_f40 = dVar34 * dVar40 - (local_f38 - dVar34 * dVar33);
+        local_f50 = dVar40;
+        dStack_f48 = dVar40;
+        iVar18 = Pred::fast_expansion_sum_zeroelim(&g_pred,iVar18,pdVar28,4,&local_f50,pdVar27);
         pdVar26 = pdVar27;
-        pdVar28 = pdVar29;
+        h = pdVar28;
       }
     }
   }
-  dVar41 = auVar43._0_8_;
-  if (dVar50 != dVar41) {
+  dVar40 = auVar42._0_8_;
+  if (dVar49 != dVar40) {
     pdVar27 = pdVar26;
-    pdVar29 = pdVar28;
-    if (dVar51 != dVar41) {
+    pdVar28 = h;
+    if (dVar50 != dVar40) {
       local_f50 = 0.0;
       dStack_f48 = 0.0;
-      dVar51 = dVar51 * dVar50;
-      local_f38 = (dVar46 - dVar32) * dVar51;
-      local_f40 = dVar41;
-      iVar18 = Pred::fast_expansion_sum_zeroelim(&g_pred,iVar18,pdVar26,4,&local_f50,pdVar28);
-      pdVar27 = pdVar28;
-      pdVar29 = pdVar26;
-      if (dVar49 != auVar43._0_8_) {
-        local_f38 = dVar49 * dVar51;
+      dVar50 = dVar50 * dVar49;
+      local_f38 = (dVar45 - dVar31) * dVar50;
+      local_f40 = dVar40;
+      iVar18 = Pred::fast_expansion_sum_zeroelim(&g_pred,iVar18,pdVar26,4,&local_f50,h);
+      pdVar27 = h;
+      pdVar28 = pdVar26;
+      if (dVar48 != auVar42._0_8_) {
+        local_f38 = dVar48 * dVar50;
         local_f50 = 0.0;
         dStack_f48 = 0.0;
-        local_f40 = auVar43._0_8_;
-        iVar18 = Pred::fast_expansion_sum_zeroelim(&g_pred,iVar18,pdVar28,4,&local_f50,pdVar26);
+        local_f40 = auVar42._0_8_;
+        iVar18 = Pred::fast_expansion_sum_zeroelim(&g_pred,iVar18,h,4,&local_f50,pdVar26);
         pdVar27 = pdVar26;
-        pdVar29 = pdVar28;
+        pdVar28 = h;
       }
     }
-    dVar41 = auVar43._0_8_;
+    dVar40 = auVar42._0_8_;
     pdVar26 = pdVar27;
-    pdVar28 = pdVar29;
-    if (dVar52 != dVar41) {
-      dVar34 = (double)((ulonglong)(dVar50 * dVar52) ^ uVar45);
-      dVar31 = dVar31 - dVar32;
-      local_f38 = (dVar41 + dVar34) * dVar31;
-      local_f40 = dVar31 * dVar41 - (local_f38 - dVar31 * dVar34);
-      local_f50 = dVar41;
-      dStack_f48 = dVar41;
-      iVar18 = Pred::fast_expansion_sum_zeroelim(&g_pred,iVar18,pdVar27,4,&local_f50,pdVar29);
-      dVar41 = auVar43._0_8_;
-      pdVar26 = pdVar29;
-      pdVar28 = pdVar27;
-      if (dVar47 != dVar41) {
-        local_f38 = dVar47 * dVar34 + dVar47 * dVar41;
-        local_f40 = dVar47 * dVar41 - (local_f38 - dVar47 * dVar34);
-        local_f50 = dVar41;
-        dStack_f48 = dVar41;
-        iVar18 = Pred::fast_expansion_sum_zeroelim(&g_pred,iVar18,pdVar29,4,&local_f50,pdVar27);
+    h = pdVar28;
+    if (dVar51 != dVar40) {
+      dVar33 = (double)((ulonglong)(dVar49 * dVar51) ^ uVar44);
+      dVar30 = dVar30 - dVar31;
+      local_f38 = (dVar40 + dVar33) * dVar30;
+      local_f40 = dVar30 * dVar40 - (local_f38 - dVar30 * dVar33);
+      local_f50 = dVar40;
+      dStack_f48 = dVar40;
+      iVar18 = Pred::fast_expansion_sum_zeroelim(&g_pred,iVar18,pdVar27,4,&local_f50,pdVar28);
+      dVar40 = auVar42._0_8_;
+      pdVar26 = pdVar28;
+      h = pdVar27;
+      if (dVar46 != dVar40) {
+        local_f38 = dVar46 * dVar33 + dVar46 * dVar40;
+        local_f40 = dVar46 * dVar40 - (local_f38 - dVar46 * dVar33);
+        local_f50 = dVar40;
+        dStack_f48 = dVar40;
+        iVar18 = Pred::fast_expansion_sum_zeroelim(&g_pred,iVar18,pdVar28,4,&local_f50,pdVar27);
         pdVar26 = pdVar27;
-        pdVar28 = pdVar29;
+        h = pdVar28;
       }
     }
   }
-  dVar41 = auVar43._0_8_;
-  if (dVar53 == dVar41) {
+  dVar40 = auVar42._0_8_;
+  if (dVar52 == dVar40) {
 LAB_1438c3778:
     pdVar27 = pdVar26;
-    pdVar29 = pdVar28;
-    if (dVar49 != auVar43._0_8_) {
-      iVar19 = Pred::scale_expansion_zeroelim(&g_pred,iVar19,local_d08,dVar49,local_d88);
-      iVar18 = Pred::fast_expansion_sum_zeroelim(&g_pred,iVar18,pdVar26,iVar19,local_d88,pdVar28);
-      pdVar27 = pdVar28;
-      pdVar29 = pdVar26;
+    pdVar28 = h;
+    if (dVar48 != auVar42._0_8_) {
+      iVar19 = Pred::scale_expansion_zeroelim(&g_pred,iVar19,local_d08,dVar48,local_d88);
+      iVar18 = Pred::fast_expansion_sum_zeroelim(&g_pred,iVar18,pdVar26,iVar19,local_d88,h);
+      pdVar27 = h;
+      pdVar28 = pdVar26;
     }
   }
   else {
     pdVar27 = pdVar26;
-    pdVar29 = pdVar28;
-    if (dVar52 != dVar41) {
+    pdVar28 = h;
+    if (dVar51 != dVar40) {
       local_f50 = 0.0;
       dStack_f48 = 0.0;
-      dVar52 = dVar52 * dVar53;
-      local_f38 = (dVar48 - dVar32) * dVar52;
-      local_f40 = dVar41;
-      iVar18 = Pred::fast_expansion_sum_zeroelim(&g_pred,iVar18,pdVar26,4,&local_f50,pdVar28);
-      pdVar27 = pdVar28;
-      pdVar29 = pdVar26;
-      if (dVar35 != auVar43._0_8_) {
-        local_f38 = dVar35 * dVar52;
+      dVar51 = dVar51 * dVar52;
+      local_f38 = (dVar47 - dVar31) * dVar51;
+      local_f40 = dVar40;
+      iVar18 = Pred::fast_expansion_sum_zeroelim(&g_pred,iVar18,pdVar26,4,&local_f50,h);
+      pdVar27 = h;
+      pdVar28 = pdVar26;
+      if (dVar34 != auVar42._0_8_) {
+        local_f38 = dVar34 * dVar51;
         local_f50 = 0.0;
         dStack_f48 = 0.0;
-        local_f40 = auVar43._0_8_;
-        iVar18 = Pred::fast_expansion_sum_zeroelim(&g_pred,iVar18,pdVar28,4,&local_f50,pdVar26);
+        local_f40 = auVar42._0_8_;
+        iVar18 = Pred::fast_expansion_sum_zeroelim(&g_pred,iVar18,h,4,&local_f50,pdVar26);
         pdVar27 = pdVar26;
-        pdVar29 = pdVar28;
+        pdVar28 = h;
       }
     }
-    pdVar28 = pdVar29;
+    h = pdVar28;
     pdVar26 = pdVar27;
-    dVar41 = auVar43._0_8_;
-    if (dVar42 == dVar41) goto LAB_1438c3778;
-    dVar34 = (double)((ulonglong)(dVar53 * dVar42) ^ uVar45);
-    dVar46 = dVar46 - dVar32;
-    local_f38 = (dVar41 + dVar34) * dVar46;
-    local_f40 = dVar46 * dVar41 - (local_f38 - dVar46 * dVar34);
-    local_f50 = dVar41;
-    dStack_f48 = dVar41;
-    iVar18 = Pred::fast_expansion_sum_zeroelim(&g_pred,iVar18,pdVar26,4,&local_f50,pdVar28);
-    dVar42 = auVar43._0_8_;
-    pdVar27 = pdVar28;
-    pdVar29 = pdVar26;
-    if (dVar49 != dVar42) {
-      local_f38 = dVar49 * dVar34 + dVar49 * dVar42;
-      local_f40 = dVar49 * dVar42 - (local_f38 - dVar49 * dVar34);
-      local_f50 = dVar42;
-      dStack_f48 = dVar42;
-      iVar18 = Pred::fast_expansion_sum_zeroelim(&g_pred,iVar18,pdVar28,4,&local_f50,pdVar26);
+    dVar40 = auVar42._0_8_;
+    if (dVar41 == dVar40) goto LAB_1438c3778;
+    dVar33 = (double)((ulonglong)(dVar52 * dVar41) ^ uVar44);
+    dVar45 = dVar45 - dVar31;
+    local_f38 = (dVar40 + dVar33) * dVar45;
+    local_f40 = dVar45 * dVar40 - (local_f38 - dVar45 * dVar33);
+    local_f50 = dVar40;
+    dStack_f48 = dVar40;
+    iVar18 = Pred::fast_expansion_sum_zeroelim(&g_pred,iVar18,pdVar26,4,&local_f50,h);
+    dVar41 = auVar42._0_8_;
+    pdVar27 = h;
+    pdVar28 = pdVar26;
+    if (dVar48 != dVar41) {
+      local_f38 = dVar48 * dVar33 + dVar48 * dVar41;
+      local_f40 = dVar48 * dVar41 - (local_f38 - dVar48 * dVar33);
+      local_f50 = dVar41;
+      dStack_f48 = dVar41;
+      iVar18 = Pred::fast_expansion_sum_zeroelim(&g_pred,iVar18,h,4,&local_f50,pdVar26);
       goto LAB_1438c3778;
     }
   }
   pdVar26 = pdVar27;
-  if (dVar35 != auVar43._0_8_) {
-    iVar21 = Pred::scale_expansion_zeroelim(&g_pred,iVar21,&local_f08,dVar35,local_d88);
-    iVar18 = Pred::fast_expansion_sum_zeroelim(&g_pred,iVar18,pdVar27,iVar21,local_d88,pdVar29);
-    pdVar26 = pdVar29;
-    pdVar29 = pdVar27;
+  if (dVar34 != auVar42._0_8_) {
+    iVar21 = Pred::scale_expansion_zeroelim(&g_pred,iVar21,&local_f08,dVar34,local_d88);
+    iVar18 = Pred::fast_expansion_sum_zeroelim(&g_pred,iVar18,pdVar27,iVar21,local_d88,pdVar28);
+    pdVar26 = pdVar28;
+    pdVar28 = pdVar27;
   }
-  auVar37 = auVar43._0_16_;
-  if (dVar47 != auVar43._0_8_) {
-    iVar21 = Pred::scale_expansion_zeroelim(&g_pred,iVar17,&local_ec8,dVar47,local_d88);
-    iVar18 = Pred::fast_expansion_sum_zeroelim(&g_pred,iVar18,pdVar26,iVar21,local_d88,pdVar29);
-    auVar37 = auVar43._0_16_;
-    pdVar26 = pdVar29;
+  auVar36 = auVar42._0_16_;
+  if (dVar46 != auVar42._0_8_) {
+    iVar21 = Pred::scale_expansion_zeroelim(&g_pred,iVar17,&local_ec8,dVar46,local_d88);
+    iVar18 = Pred::fast_expansion_sum_zeroelim(&g_pred,iVar18,pdVar26,iVar21,local_d88,pdVar28);
+    auVar36 = auVar42._0_16_;
+    pdVar26 = pdVar28;
   }
-  auVar44._8_8_ = 0;
-  auVar44._0_8_ = pdVar26[(longlong)iVar18 + -1];
+  auVar43._8_8_ = 0;
+  auVar43._0_8_ = pdVar26[(longlong)iVar18 + -1];
 LAB_1438c38bc:
-  dVar42 = auVar44._0_8_;
-  if (ABS(dVar42) < 3.4028234663852886e+38) {
-    if (1.1754943508222875e-38 < ABS(dVar42)) {
-      fVar30 = (float)dVar42;
+  dVar41 = auVar43._0_8_;
+  if (ABS(dVar41) < 3.4028234663852886e+38) {
+    if (1.1754943508222875e-38 < ABS(dVar41)) {
+      fVar29 = (float)dVar41;
     }
-    else if (dVar42 == auVar37._0_8_) {
-      fVar30 = 0.0;
+    else if (dVar41 == auVar36._0_8_) {
+      fVar29 = 0.0;
     }
     else {
-      auVar37 = vcmpsd_avx(auVar44,auVar37,1);
-      auVar37 = vblendvps_avx(SUB6416(ZEXT464(0x800000),0),SUB6416(ZEXT464(0x80800000),0),auVar37);
-      fVar30 = auVar37._0_4_;
+      auVar36 = vcmpsd_avx(auVar43,auVar36,1);
+      auVar36 = vblendvps_avx(SUB6416(ZEXT464(0x800000),0),SUB6416(ZEXT464(0x80800000),0),auVar36);
+      fVar29 = auVar36._0_4_;
     }
   }
   else {
-    auVar37 = vcmpsd_avx(auVar37,auVar44,2);
-    auVar37 = vblendvps_avx(SUB6416(ZEXT464(0xff7fffff),0),SUB6416(ZEXT464(0x7f7fffff),0),auVar37);
-    fVar30 = auVar37._0_4_;
+    auVar36 = vcmpsd_avx(auVar36,auVar43,2);
+    auVar36 = vblendvps_avx(SUB6416(ZEXT464(0xff7fffff),0),SUB6416(ZEXT464(0x7f7fffff),0),auVar36);
+    fVar29 = auVar36._0_4_;
   }
-  return fVar30;
+  return fVar29;
 }
 

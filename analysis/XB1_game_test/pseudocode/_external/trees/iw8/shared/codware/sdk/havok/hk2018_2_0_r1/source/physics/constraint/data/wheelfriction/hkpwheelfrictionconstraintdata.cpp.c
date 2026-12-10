@@ -3,12 +3,11 @@
 // 143094E60  init  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/constraint/data/wheelfriction/hkpwheelfrictionconstraintdata.cpp:15)
 
 void __thiscall
-hkpWheelFrictionConstraintData::init
-          (hkpWheelFrictionConstraintData *this,Axle *param_1,float param_2)
+hkpWheelFrictionConstraintData::init(hkpWheelFrictionConstraintData *this,Axle *axle,float radius)
 
 {
-  (this->m_atoms).m_friction.m_radius = param_2;
-  (this->m_atoms).m_friction.m_axle = param_1;
+  (this->m_atoms).m_friction.m_radius = radius;
+  (this->m_atoms).m_friction.m_axle = axle;
   (this->m_atoms).m_friction.m_forwardAxis = '\x01';
   (this->m_atoms).m_friction.m_sideAxis = '\x02';
   (this->m_atoms).m_friction.m_maxFrictionForce = 3.40282e+38;
@@ -42,11 +41,11 @@ int __thiscall hkpWheelFrictionConstraintData::getType(hkpWheelFrictionConstrain
 
 void __thiscall
 hkpWheelFrictionConstraintData::getRuntimeInfo
-          (hkpWheelFrictionConstraintData *this,hkBool param_1,RuntimeInfo *param_2)
+          (hkpWheelFrictionConstraintData *this,hkBool wantRuntime,RuntimeInfo *infoOut)
 
 {
-  param_2->m_numSolverResults = 0;
-  param_2->m_sizeOfExternalRuntime = (uint)(param_1.m_bool != '\0');
+  infoOut->m_numSolverResults = 0;
+  infoOut->m_sizeOfExternalRuntime = (uint)(wantRuntime.m_bool != '\0');
   return;
 }
 
@@ -55,10 +54,10 @@ hkpWheelFrictionConstraintData::getRuntimeInfo
 
 void __thiscall
 hkpWheelFrictionConstraintData::getConstraintInfo
-          (hkpWheelFrictionConstraintData *this,ConstraintInfo *param_1)
+          (hkpWheelFrictionConstraintData *this,ConstraintInfo *infoOut)
 
 {
-  hkpConstraintData::getConstraintInfoUtil((hkpConstraintAtom *)&this->m_atoms,0xc0,param_1);
+  hkpConstraintData::getConstraintInfoUtil((hkpConstraintAtom *)&this->m_atoms,0xc0,infoOut);
   return;
 }
 
@@ -70,8 +69,8 @@ hkpWheelFrictionConstraintData::getConstraintInfo
 
 void __thiscall
 hkpWheelFrictionConstraintData::setInWorldSpace
-          (hkpWheelFrictionConstraintData *this,hkTransformf *param_1,hkTransformf *param_2,
-          hkVector4f *param_3,hkVector4f *param_4,hkVector4f *param_5)
+          (hkpWheelFrictionConstraintData *this,hkTransformf *bodyATransform,
+          hkTransformf *bodyBTransform,hkVector4f *contact,hkVector4f *forward,hkVector4f *side)
 
 {
   undefined1 auVar1 [16];
@@ -83,8 +82,8 @@ hkpWheelFrictionConstraintData::setInWorldSpace
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStack_78;
-  auVar1 = *(undefined1 (*) [16])(param_4->m_quad).m128_f32;
-  auVar2 = *(undefined1 (*) [16])(param_5->m_quad).m128_f32;
+  auVar1 = *(undefined1 (*) [16])(forward->m_quad).m128_f32;
+  auVar2 = *(undefined1 (*) [16])(side->m_quad).m128_f32;
   auVar3 = vshufps_avx(auVar1,auVar1,0xc9);
   auVar4._0_4_ = auVar3._0_4_ * auVar2._0_4_;
   auVar4._4_4_ = auVar3._4_4_ * auVar2._4_4_;
@@ -99,26 +98,26 @@ hkpWheelFrictionConstraintData::setInWorldSpace
   local_58 = (__m128)vshufps_avx(auVar1,auVar1,0xc9);
   hkVector4f::setRotatedInverseDir
             ((hkVector4f *)&(this->m_atoms).m_transforms.m_transformA,
-             (hkMatrix3Impl<float> *)param_1,(hkVector4f *)&local_58);
+             (hkMatrix3Impl<float> *)bodyATransform,(hkVector4f *)&local_58);
   hkVector4f::setRotatedInverseDir
             ((hkVector4f *)&(this->m_atoms).m_transforms.m_transformA.m_rotation.field_0x10,
-             (hkMatrix3Impl<float> *)param_1,param_4);
+             (hkMatrix3Impl<float> *)bodyATransform,forward);
   hkVector4f::setRotatedInverseDir
             ((hkVector4f *)&(this->m_atoms).m_transforms.m_transformA.m_rotation.field_0x20,
-             (hkMatrix3Impl<float> *)param_1,param_5);
+             (hkMatrix3Impl<float> *)bodyATransform,side);
   hkVector4f::setTransformedInversePos
-            (&(this->m_atoms).m_transforms.m_transformA.m_translation,param_1,param_3);
+            (&(this->m_atoms).m_transforms.m_transformA.m_translation,bodyATransform,contact);
   hkVector4f::setRotatedInverseDir
             ((hkVector4f *)&(this->m_atoms).m_transforms.m_transformB,
-             (hkMatrix3Impl<float> *)param_2,(hkVector4f *)&local_58);
+             (hkMatrix3Impl<float> *)bodyBTransform,(hkVector4f *)&local_58);
   hkVector4f::setRotatedInverseDir
             ((hkVector4f *)&(this->m_atoms).m_transforms.m_transformB.m_rotation.field_0x10,
-             (hkMatrix3Impl<float> *)param_2,param_4);
+             (hkMatrix3Impl<float> *)bodyBTransform,forward);
   hkVector4f::setRotatedInverseDir
             ((hkVector4f *)&(this->m_atoms).m_transforms.m_transformB.m_rotation.field_0x20,
-             (hkMatrix3Impl<float> *)param_2,param_5);
+             (hkMatrix3Impl<float> *)bodyBTransform,side);
   hkVector4f::setTransformedInversePos
-            (&(this->m_atoms).m_transforms.m_transformB.m_translation,param_2,param_3);
+            (&(this->m_atoms).m_transforms.m_transformB.m_translation,bodyBTransform,contact);
   return;
 }
 
@@ -127,10 +126,10 @@ hkpWheelFrictionConstraintData::setInWorldSpace
 
 void __thiscall
 hkpWheelFrictionConstraintData::setMaxFrictionForce
-          (hkpWheelFrictionConstraintData *this,float param_1)
+          (hkpWheelFrictionConstraintData *this,float maxFrictionForce)
 
 {
-  (this->m_atoms).m_friction.m_maxFrictionForce = param_1;
+  (this->m_atoms).m_friction.m_maxFrictionForce = maxFrictionForce;
   return;
 }
 
@@ -138,10 +137,10 @@ hkpWheelFrictionConstraintData::setMaxFrictionForce
 // 1430950A0  setTorque  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/constraint/data/wheelfriction/hkpwheelfrictionconstraintdata.cpp:88)
 
 void __thiscall
-hkpWheelFrictionConstraintData::setTorque(hkpWheelFrictionConstraintData *this,float param_1)
+hkpWheelFrictionConstraintData::setTorque(hkpWheelFrictionConstraintData *this,float torque)
 
 {
-  (this->m_atoms).m_friction.m_torque = param_1;
+  (this->m_atoms).m_friction.m_torque = torque;
   return;
 }
 
@@ -159,10 +158,11 @@ hkpWheelFrictionConstraintData::getSpinVelocity(hkpWheelFrictionConstraintData *
 // 143095090  setSpinVelocity  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/constraint/data/wheelfriction/hkpwheelfrictionconstraintdata.cpp:98)
 
 void __thiscall
-hkpWheelFrictionConstraintData::setSpinVelocity(hkpWheelFrictionConstraintData *this,float param_1)
+hkpWheelFrictionConstraintData::setSpinVelocity
+          (hkpWheelFrictionConstraintData *this,float spinVelocity)
 
 {
-  ((this->m_atoms).m_friction.m_axle)->m_spinVelocity = param_1;
+  ((this->m_atoms).m_friction.m_axle)->m_spinVelocity = spinVelocity;
   return;
 }
 
@@ -170,18 +170,18 @@ hkpWheelFrictionConstraintData::setSpinVelocity(hkpWheelFrictionConstraintData *
 // 143095040  setInvInertia  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/constraint/data/wheelfriction/hkpwheelfrictionconstraintdata.cpp:103)
 
 void __thiscall
-hkpWheelFrictionConstraintData::setInvInertia(hkpWheelFrictionConstraintData *this,float param_1)
+hkpWheelFrictionConstraintData::setInvInertia(hkpWheelFrictionConstraintData *this,float invInertia)
 
 {
   Axle *pAVar1;
   
   pAVar1 = (this->m_atoms).m_friction.m_axle;
-  pAVar1->m_invInertia = param_1;
-  if (param_1 == 0.0) {
+  pAVar1->m_invInertia = invInertia;
+  if (invInertia == 0.0) {
     pAVar1->m_inertia = 0.0;
     return;
   }
-  pAVar1->m_inertia = 1.0 / param_1;
+  pAVar1->m_inertia = 1.0 / invInertia;
   return;
 }
 
@@ -190,14 +190,14 @@ hkpWheelFrictionConstraintData::setInvInertia(hkpWheelFrictionConstraintData *th
 
 void __thiscall
 hkpWheelFrictionConstraintData::setImpulseScaling
-          (hkpWheelFrictionConstraintData *this,float param_1,float param_2)
+          (hkpWheelFrictionConstraintData *this,float impulseScaling,float impulseMax)
 
 {
   Axle *pAVar1;
   
   pAVar1 = (this->m_atoms).m_friction.m_axle;
-  pAVar1->m_impulseScaling = param_1;
-  pAVar1->m_impulseMax = param_2;
+  pAVar1->m_impulseScaling = impulseScaling;
+  pAVar1->m_impulseMax = impulseMax;
   return;
 }
 
@@ -260,8 +260,8 @@ hkpWheelFrictionConstraintData::resetSolverData(hkpWheelFrictionConstraintData *
 
 void __thiscall
 hkpWheelFrictionConstraintData::getAppliedLinearImpulse
-          (hkpWheelFrictionConstraintData *this,hkTransformf *param_1,hkTransformf *param_2,
-          hkpConstraintRuntime *param_3,hkVector4f *param_4)
+          (hkpWheelFrictionConstraintData *this,hkTransformf *worldFromBodyA,
+          hkTransformf *worldFromBodyB,hkpConstraintRuntime *runtime,hkVector4f *impulseOut)
 
 {
   undefined1 auVar1 [16];
@@ -290,31 +290,31 @@ hkpWheelFrictionConstraintData::getAppliedLinearImpulse
   auVar7 = *(undefined1 (*) [16])&(this->m_atoms).m_transforms.m_transformA.m_rotation.field_0x20;
   auVar4 = vshufps_avx(auVar7,auVar7,0);
   auVar5 = vshufps_avx(auVar7,auVar7,0xaa);
-  fVar15 = auVar1._0_4_ * *(float *)&param_1->m_rotation +
-           auVar2._0_4_ * *(float *)&(param_1->m_rotation).field_0x10 +
-           auVar3._0_4_ * *(float *)&(param_1->m_rotation).field_0x20;
-  fVar16 = auVar1._4_4_ * *(float *)&(param_1->m_rotation).field_0x4 +
-           auVar2._4_4_ * *(float *)&(param_1->m_rotation).field_0x14 +
-           auVar3._4_4_ * *(float *)&(param_1->m_rotation).field_0x24;
-  fVar17 = auVar1._8_4_ * *(float *)&(param_1->m_rotation).field_0x8 +
-           auVar2._8_4_ * *(float *)&(param_1->m_rotation).field_0x18 +
-           auVar3._8_4_ * *(float *)&(param_1->m_rotation).field_0x28;
-  fVar18 = auVar1._12_4_ * *(float *)&(param_1->m_rotation).field_0xc +
-           auVar2._12_4_ * *(float *)&(param_1->m_rotation).field_0x1c +
-           auVar3._12_4_ * *(float *)&(param_1->m_rotation).field_0x2c;
+  fVar15 = auVar1._0_4_ * *(float *)&worldFromBodyA->m_rotation +
+           auVar2._0_4_ * *(float *)&(worldFromBodyA->m_rotation).field_0x10 +
+           auVar3._0_4_ * *(float *)&(worldFromBodyA->m_rotation).field_0x20;
+  fVar16 = auVar1._4_4_ * *(float *)&(worldFromBodyA->m_rotation).field_0x4 +
+           auVar2._4_4_ * *(float *)&(worldFromBodyA->m_rotation).field_0x14 +
+           auVar3._4_4_ * *(float *)&(worldFromBodyA->m_rotation).field_0x24;
+  fVar17 = auVar1._8_4_ * *(float *)&(worldFromBodyA->m_rotation).field_0x8 +
+           auVar2._8_4_ * *(float *)&(worldFromBodyA->m_rotation).field_0x18 +
+           auVar3._8_4_ * *(float *)&(worldFromBodyA->m_rotation).field_0x28;
+  fVar18 = auVar1._12_4_ * *(float *)&(worldFromBodyA->m_rotation).field_0xc +
+           auVar2._12_4_ * *(float *)&(worldFromBodyA->m_rotation).field_0x1c +
+           auVar3._12_4_ * *(float *)&(worldFromBodyA->m_rotation).field_0x2c;
   auVar7 = vshufps_avx(auVar7,auVar7,0x55);
-  fVar11 = auVar4._0_4_ * *(float *)&param_1->m_rotation +
-           auVar7._0_4_ * *(float *)&(param_1->m_rotation).field_0x10 +
-           auVar5._0_4_ * *(float *)&(param_1->m_rotation).field_0x20;
-  fVar12 = auVar4._4_4_ * *(float *)&(param_1->m_rotation).field_0x4 +
-           auVar7._4_4_ * *(float *)&(param_1->m_rotation).field_0x14 +
-           auVar5._4_4_ * *(float *)&(param_1->m_rotation).field_0x24;
-  fVar13 = auVar4._8_4_ * *(float *)&(param_1->m_rotation).field_0x8 +
-           auVar7._8_4_ * *(float *)&(param_1->m_rotation).field_0x18 +
-           auVar5._8_4_ * *(float *)&(param_1->m_rotation).field_0x28;
-  fVar14 = auVar4._12_4_ * *(float *)&(param_1->m_rotation).field_0xc +
-           auVar7._12_4_ * *(float *)&(param_1->m_rotation).field_0x1c +
-           auVar5._12_4_ * *(float *)&(param_1->m_rotation).field_0x2c;
+  fVar11 = auVar4._0_4_ * *(float *)&worldFromBodyA->m_rotation +
+           auVar7._0_4_ * *(float *)&(worldFromBodyA->m_rotation).field_0x10 +
+           auVar5._0_4_ * *(float *)&(worldFromBodyA->m_rotation).field_0x20;
+  fVar12 = auVar4._4_4_ * *(float *)&(worldFromBodyA->m_rotation).field_0x4 +
+           auVar7._4_4_ * *(float *)&(worldFromBodyA->m_rotation).field_0x14 +
+           auVar5._4_4_ * *(float *)&(worldFromBodyA->m_rotation).field_0x24;
+  fVar13 = auVar4._8_4_ * *(float *)&(worldFromBodyA->m_rotation).field_0x8 +
+           auVar7._8_4_ * *(float *)&(worldFromBodyA->m_rotation).field_0x18 +
+           auVar5._8_4_ * *(float *)&(worldFromBodyA->m_rotation).field_0x28;
+  fVar14 = auVar4._12_4_ * *(float *)&(worldFromBodyA->m_rotation).field_0xc +
+           auVar7._12_4_ * *(float *)&(worldFromBodyA->m_rotation).field_0x1c +
+           auVar5._12_4_ * *(float *)&(worldFromBodyA->m_rotation).field_0x2c;
   fVar6 = getForwardFrictionImpulse(this);
   auVar10 = ZEXT1264(CONCAT84(SUB128(ZEXT812(0),4),fVar6));
   fVar6 = getSideFrictionImpulse(this);
@@ -329,16 +329,16 @@ hkpWheelFrictionConstraintData::getAppliedLinearImpulse
   auVar1 = vshufps_avx(auVar8._0_16_,auVar8._0_16_,0);
   auVar2 = vshufps_avx(auVar10._0_16_,auVar10._0_16_,0);
   auVar3 = vshufps_avx(auVar9._0_16_,auVar9._0_16_,0);
-  (param_4->m_quad).m128_f32[0] =
+  (impulseOut->m_quad).m128_f32[0] =
        auVar1._0_4_ * fVar15 + auVar7._0_4_ * fVar11 + auVar2._0_4_ * fVar15 + auVar3._0_4_ * fVar11
   ;
-  (param_4->m_quad).m128_f32[1] =
+  (impulseOut->m_quad).m128_f32[1] =
        auVar1._4_4_ * fVar16 + auVar7._4_4_ * fVar12 + auVar2._4_4_ * fVar16 + auVar3._4_4_ * fVar12
   ;
-  (param_4->m_quad).m128_f32[2] =
+  (impulseOut->m_quad).m128_f32[2] =
        auVar1._8_4_ * fVar17 + auVar7._8_4_ * fVar13 + auVar2._8_4_ * fVar17 + auVar3._8_4_ * fVar13
   ;
-  (param_4->m_quad).m128_f32[3] =
+  (impulseOut->m_quad).m128_f32[3] =
        auVar1._12_4_ * fVar18 + auVar7._12_4_ * fVar14 +
        auVar2._12_4_ * fVar18 + auVar3._12_4_ * fVar14;
   return;
@@ -349,8 +349,8 @@ hkpWheelFrictionConstraintData::getAppliedLinearImpulse
 
 void __thiscall
 hkpWheelFrictionConstraintData::getAppliedImpulsesInSolverSpace
-          (hkpWheelFrictionConstraintData *this,hkpConstraintRuntime *param_1,
-          AppliedImpulses *param_2)
+          (hkpWheelFrictionConstraintData *this,hkpConstraintRuntime *runtime,
+          AppliedImpulses *impulseOut)
 
 {
   float fVar1;
@@ -358,18 +358,18 @@ hkpWheelFrictionConstraintData::getAppliedImpulsesInSolverSpace
   
   auVar2._0_12_ = ZEXT812(0);
   auVar2._12_4_ = 0;
-  param_2->m_homolitic = (Impulse)ZEXT1632(auVar2);
-  param_2->m_friction = (Impulse)ZEXT1632(auVar2);
-  param_2->m_motor = (Impulse)ZEXT1632(auVar2);
-  param_2->m_limit = (Impulse)ZEXT1632(auVar2);
+  impulseOut->m_homolitic = (Impulse)ZEXT1632(auVar2);
+  impulseOut->m_friction = (Impulse)ZEXT1632(auVar2);
+  impulseOut->m_motor = (Impulse)ZEXT1632(auVar2);
+  impulseOut->m_limit = (Impulse)ZEXT1632(auVar2);
   fVar1 = getForwardFrictionImpulse(this);
-  (param_2->m_friction).m_linear.m_quad.m128_f32[0] = fVar1;
+  (impulseOut->m_friction).m_linear.m_quad.m128_f32[0] = fVar1;
   fVar1 = getSideFrictionImpulse(this);
-  (param_2->m_friction).m_linear.m_quad.m128_f32[1] = fVar1;
+  (impulseOut->m_friction).m_linear.m_quad.m128_f32[1] = fVar1;
   fVar1 = getForwardSlipImpulse(this);
-  (param_2->m_motor).m_linear.m_quad.m128_f32[0] = fVar1;
+  (impulseOut->m_motor).m_linear.m_quad.m128_f32[0] = fVar1;
   fVar1 = getSideSlipImpulse(this);
-  (param_2->m_motor).m_linear.m_quad.m128_f32[1] = fVar1;
+  (impulseOut->m_motor).m_linear.m_quad.m128_f32[1] = fVar1;
   return;
 }
 

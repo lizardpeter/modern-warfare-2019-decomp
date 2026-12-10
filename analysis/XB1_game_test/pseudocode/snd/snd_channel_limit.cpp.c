@@ -2,7 +2,8 @@
 
 // 142755C00  SND_LimitNoNewInitialize  (snd/snd_channel_limit.cpp:12)
 
-bool __cdecl SND_LimitNoNewInitialize(SndStartAliasInfo *param_1,float *param_2,vec3_t *param_3)
+bool __cdecl
+SND_LimitNoNewInitialize(SndStartAliasInfo *startAliasInfo,float *value,vec3_t *outListenerOrigin)
 
 {
   return false;
@@ -12,13 +13,14 @@ bool __cdecl SND_LimitNoNewInitialize(SndStartAliasInfo *param_1,float *param_2,
 // 142755E80  SND_LimitReplaceQuieterInitialize  (snd/snd_channel_limit.cpp:18)
 
 bool __cdecl
-SND_LimitReplaceQuieterInitialize(SndStartAliasInfo *param_1,float *param_2,vec3_t *param_3)
+SND_LimitReplaceQuieterInitialize
+          (SndStartAliasInfo *startAliasInfo,float *value,vec3_t *outListenerOrigin)
 
 {
   float fVar1;
   
-  fVar1 = param_1->priorityAttenuation * param_1->priorityVolume;
-  *param_2 = fVar1;
+  fVar1 = startAliasInfo->priorityAttenuation * startAliasInfo->priorityVolume;
+  *value = fVar1;
   return 0.0001 < fVar1;
 }
 
@@ -31,10 +33,11 @@ SND_LimitReplaceQuieterInitialize(SndStartAliasInfo *param_1,float *param_2,vec3
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
 bool __cdecl
-SND_LimitReplaceOldestInitialize(SndStartAliasInfo *param_1,float *param_2,vec3_t *param_3)
+SND_LimitReplaceOldestInitialize
+          (SndStartAliasInfo *startAliasInfo,float *value,vec3_t *outListenerOrigin)
 
 {
-  *param_2 = (float)g_snd.time;
+  *value = (float)g_snd.time;
   return true;
 }
 
@@ -42,18 +45,19 @@ SND_LimitReplaceOldestInitialize(SndStartAliasInfo *param_1,float *param_2,vec3_
 // 142755C70  SND_LimitReplaceFarthestInitialize  (snd/snd_channel_limit.cpp:37)
 
 bool __cdecl
-SND_LimitReplaceFarthestInitialize(SndStartAliasInfo *param_1,float *param_2,vec3_t *param_3)
+SND_LimitReplaceFarthestInitialize
+          (SndStartAliasInfo *startAliasInfo,float *value,vec3_t *outListenerOrigin)
 
 {
   float fVar1;
   float fVar2;
   float fVar3;
   
-  SND_GetNearestListenerOrigin(&param_1->org,param_3);
-  fVar1 = param_3->v[0] - (param_1->org).v[0];
-  fVar2 = param_3->v[1] - (param_1->org).v[1];
-  fVar3 = param_3->v[2] - (param_1->org).v[2];
-  *param_2 = fVar2 * fVar2 + fVar1 * fVar1 + fVar3 * fVar3;
+  SND_GetNearestListenerOrigin(&startAliasInfo->org,outListenerOrigin);
+  fVar1 = outListenerOrigin->v[0] - (startAliasInfo->org).v[0];
+  fVar2 = outListenerOrigin->v[1] - (startAliasInfo->org).v[1];
+  fVar3 = outListenerOrigin->v[2] - (startAliasInfo->org).v[2];
+  *value = fVar2 * fVar2 + fVar1 * fVar1 + fVar3 * fVar3;
   return true;
 }
 
@@ -61,7 +65,8 @@ SND_LimitReplaceFarthestInitialize(SndStartAliasInfo *param_1,float *param_2,vec
 // 142755C10  SND_LimitNoNewProcess  (snd/snd_channel_limit.cpp:45)
 
 bool __cdecl
-SND_LimitNoNewProcess(SndVoice *param_1,int param_2,vec3_t *param_3,float *param_4,int *param_5)
+SND_LimitNoNewProcess
+          (SndVoice *voice,int voiceIndex,vec3_t *listenerOrigin,float *value,int *replaceableIndex)
 
 {
                     /* WARNING: Subroutine does not return */
@@ -78,13 +83,13 @@ SND_LimitNoNewProcess(SndVoice *param_1,int param_2,vec3_t *param_3,float *param
 
 bool __cdecl
 SND_LimitReplaceQuieterProcess
-          (SndVoice *param_1,int param_2,vec3_t *param_3,float *param_4,int *param_5)
+          (SndVoice *voice,int voiceIndex,vec3_t *listenerOrigin,float *value,int *replaceableIndex)
 
 {
-  if (g_snd.chaninfoUnweightedPriority[param_2] < *param_4) {
-    *param_4 = g_snd.chaninfoUnweightedPriority[param_2];
-    *param_5 = param_2;
-    if (g_snd.chaninfoUnweightedPriority[param_2] <= 0.0001) {
+  if (g_snd.chaninfoUnweightedPriority[voiceIndex] < *value) {
+    *value = g_snd.chaninfoUnweightedPriority[voiceIndex];
+    *replaceableIndex = voiceIndex;
+    if (g_snd.chaninfoUnweightedPriority[voiceIndex] <= 0.0001) {
       return false;
     }
   }
@@ -96,12 +101,12 @@ SND_LimitReplaceQuieterProcess
 
 bool __cdecl
 SND_LimitReplaceOldestProcess
-          (SndVoice *param_1,int param_2,vec3_t *param_3,float *param_4,int *param_5)
+          (SndVoice *voice,int voiceIndex,vec3_t *listenerOrigin,float *value,int *replaceableIndex)
 
 {
-  if ((float)param_1->startTimeMSec <= *param_4) {
-    *param_4 = (float)param_1->startTimeMSec;
-    *param_5 = param_2;
+  if ((float)voice->startTimeMSec <= *value) {
+    *value = (float)voice->startTimeMSec;
+    *replaceableIndex = voiceIndex;
   }
   return true;
 }
@@ -114,7 +119,7 @@ SND_LimitReplaceOldestProcess
 
 bool __cdecl
 SND_LimitReplaceFarthestProcess
-          (SndVoice *param_1,int param_2,vec3_t *param_3,float *param_4,int *param_5)
+          (SndVoice *voice,int voiceIndex,vec3_t *listenerOrigin,float *value,int *replaceableIndex)
 
 {
   float fVar1;
@@ -124,19 +129,19 @@ SND_LimitReplaceFarthestProcess
   undefined8 local_28;
   
   local_28 = 0xfffffffffffffffe;
-  if (param_1 == (SndVoice *)0x0) {
+  if (voice == (SndVoice *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd.h",0x399,ASSERT_TYPE_ASSERT,
                        "(sndVoice)","%s");
   }
-  GetSecureSndVec3(&(param_1->org).origin,&local_38,s_soundvoiceorg_aab_X,s_soundvoiceorg_aab_Y,
+  GetSecureSndVec3(&(voice->org).origin,&local_38,s_soundvoiceorg_aab_X,s_soundvoiceorg_aab_Y,
                    s_soundvoiceorg_aab_Z);
-  fVar1 = (param_3->v[1] - local_38.v[1]) * (param_3->v[1] - local_38.v[1]) +
-          (param_3->v[0] - local_38.v[0]) * (param_3->v[0] - local_38.v[0]) +
-          (param_3->v[2] - local_38.v[2]) * (param_3->v[2] - local_38.v[2]);
-  if (*param_4 < fVar1) {
-    *param_4 = fVar1;
-    *param_5 = param_2;
+  fVar1 = (listenerOrigin->v[1] - local_38.v[1]) * (listenerOrigin->v[1] - local_38.v[1]) +
+          (listenerOrigin->v[0] - local_38.v[0]) * (listenerOrigin->v[0] - local_38.v[0]) +
+          (listenerOrigin->v[2] - local_38.v[2]) * (listenerOrigin->v[2] - local_38.v[2]);
+  if (*value < fVar1) {
+    *value = fVar1;
+    *replaceableIndex = voiceIndex;
   }
   pvVar3 = &local_38;
   for (lVar2 = 0xc; lVar2 != 0; lVar2 = lVar2 + -1) {
@@ -159,18 +164,19 @@ SND_LimitReplaceFarthestProcess
 
 int __cdecl
 SND_FindReplaceableVoiceWithEntChannel
-          (SndStartAliasInfo *param_1,uint param_2,int param_3,int param_4,SndLimitBehavior param_5)
+          (SndStartAliasInfo *startAliasInfo,uint entchannel,int first,int count,
+          SndLimitBehavior limitBehavior)
 
 {
   char *pcVar1;
   SndAlias *pSVar2;
   bool bVar3;
-  int iVar4;
-  ulonglong uVar5;
-  uint *puVar6;
-  SndVoice *pSVar7;
+  int index;
+  ulonglong uVar4;
+  uint *puVar5;
+  SndVoice *pSVar6;
+  float fVar7;
   float fVar8;
-  float fVar9;
   undefined1 auStackY_e8 [32];
   int local_a8;
   float local_a4 [3];
@@ -179,71 +185,72 @@ SND_FindReplaceableVoiceWithEntChannel
   ulonglong local_78;
   
   local_78 = __security_cookie ^ (ulonglong)auStackY_e8;
-  uVar5 = (ulonglong)param_3;
-  if (param_1 == (SndStartAliasInfo *)0x0) {
+  uVar4 = (ulonglong)first;
+  if (startAliasInfo == (SndStartAliasInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_channel_limit.cpp",0x62,
                        ASSERT_TYPE_ASSERT,"(startAliasInfo)","%s");
   }
-  if (0x62 < (uint)param_3) {
+  if (0x62 < (uint)first) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_channel_limit.cpp",99,
                        ASSERT_TYPE_ASSERT,
                        "( ( first >= 0 && first < ( 48 + ( SND_TRACK_COUNT + 10 ) + 32 + 5 ) ) )",
                        "( first ) = %i");
   }
-  if ((param_4 < 0) || (99 - param_3 < param_4)) {
+  if ((count < 0) || (99 - first < count)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_channel_limit.cpp",100,
                        ASSERT_TYPE_ASSERT,
                        "( ( count >= 0 && count <= ( 48 + ( SND_TRACK_COUNT + 10 ) + 32 + 5 ) - first ) )"
                        ,"( count ) = %i");
   }
-  if ((g_snd.globals)->entchannelCount <= param_2) {
+  if ((g_snd.globals)->entchannelCount <= entchannel) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_channel_limit.cpp",0x65,
                        ASSERT_TYPE_ASSERT,
                        "( ( entchannel >= 0 && entchannel < g_snd.globals->entchannelCount ) )",
                        "( entchannel ) = %i");
   }
-  if (param_1->alias != (SndAlias *)0x0) {
-    fVar9 = 1.0;
-    if ((param_1->priorityVolume < 0.0) || (1.0 < param_1->priorityVolume)) {
+  if (startAliasInfo->alias != (SndAlias *)0x0) {
+    fVar8 = 1.0;
+    if ((startAliasInfo->priorityVolume < 0.0) || (1.0 < startAliasInfo->priorityVolume)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_channel_limit.cpp",0x67,
                          ASSERT_TYPE_ASSERT,
                          "(startAliasInfo->priorityVolume >= 0.0f && startAliasInfo->priorityVolume <= 1.0f)"
                          ,"%s\n\talias %s has priorityVolume %f which is not in [0, 1]");
     }
-    if ((0.0 <= param_1->priorityAttenuation) && (param_1->priorityAttenuation <= 1.0)) {
-      pcVar1 = param_1->alias->subtitle;
+    if ((0.0 <= startAliasInfo->priorityAttenuation) && (startAliasInfo->priorityAttenuation <= 1.0)
+       ) {
+      pcVar1 = startAliasInfo->alias->subtitle;
       local_a8 = -1;
-      bVar3 = (*init[(int)param_5])(param_1,local_a4,&local_88);
+      bVar3 = (*init[(int)limitBehavior])(startAliasInfo,local_a4,&local_88);
       if (bVar3) {
-        if (param_3 < param_4 + param_3) {
-          pSVar7 = g_snd.voices + uVar5;
-          puVar6 = g_snd.chaninfoEntchannel + uVar5;
+        if (first < count + first) {
+          pSVar6 = g_snd.voices + uVar4;
+          puVar5 = g_snd.chaninfoEntchannel + uVar4;
           do {
-            pSVar2 = pSVar7->alias;
-            iVar4 = (int)uVar5;
-            if ((((*puVar6 == param_2) && (pSVar2 != (SndAlias *)0x0)) &&
-                (bVar3 = SND_IsVoiceFree(iVar4), !bVar3)) &&
+            pSVar2 = pSVar6->alias;
+            index = (int)uVar4;
+            if ((((*puVar5 == entchannel) && (pSVar2 != (SndAlias *)0x0)) &&
+                (bVar3 = SND_IsVoiceFree(index), !bVar3)) &&
                ((pcVar1 != (char *)0x0 || (pSVar2->subtitle == (char *)0x0)))) {
               if (((pSVar2->flags & 1) == 0) &&
-                 (fVar8 = SND_GetVoiceFractionPlayed(iVar4,false), fVar9 <= fVar8)) {
-                return iVar4;
+                 (fVar7 = SND_GetVoiceFractionPlayed(index,false), fVar8 <= fVar7)) {
+                return index;
               }
               local_98.v[2] = local_88.v[2];
               local_98._0_8_ = local_88._0_8_;
-              bVar3 = (*process[(int)param_5])(pSVar7,iVar4,&local_98,local_a4,&local_a8);
+              bVar3 = (*process[(int)limitBehavior])(pSVar6,index,&local_98,local_a4,&local_a8);
               if (!bVar3) {
                 return local_a8;
               }
             }
-            uVar5 = (ulonglong)(iVar4 + 1U);
-            pSVar7 = pSVar7 + 1;
-            puVar6 = puVar6 + 1;
-          } while ((int)(iVar4 + 1U) < param_4 + param_3);
+            uVar4 = (ulonglong)(index + 1U);
+            pSVar6 = pSVar6 + 1;
+            puVar5 = puVar5 + 1;
+          } while ((int)(index + 1U) < count + first);
         }
       }
       else {

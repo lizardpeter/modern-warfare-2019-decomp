@@ -55,7 +55,7 @@ LUICache<int,float,20,ntl::hash<int>_>::LUICache<int,float,20,ntl::hash<int>_>
 
 void __thiscall
 LUICache<int,float,20,ntl::hash<int>_>::store
-          (LUICache<int,float,20,ntl::hash<int>_> *this,int param_1,float param_2)
+          (LUICache<int,float,20,ntl::hash<int>_> *this,int key,float value)
 
 {
   undefined1 *this_00;
@@ -72,11 +72,11 @@ LUICache<int,float,20,ntl::hash<int>_>::store
   ulonglong uVar11;
   uint local_res10 [2];
   
-  uVar11 = CONCAT44(0,param_1);
+  uVar11 = CONCAT44(0,key);
   auVar3._8_8_ = 0;
   auVar3._0_8_ = uVar11;
   lVar8 = SUB168(ZEXT816(0x3521cfb2b78c1353) * auVar3,8);
-  uVar9 = (ulonglong)(uint)param_1 + ((uVar11 - lVar8 >> 1) + lVar8 >> 5) * -0x35;
+  uVar9 = (ulonglong)(uint)key + ((uVar11 - lVar8 >> 1) + lVar8 >> 5) * -0x35;
   if (0x34 < uVar9) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\array\\fixed_array.h",0x57,
@@ -89,7 +89,7 @@ LUICache<int,float,20,ntl::hash<int>_>::store
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\slist\\intrusive_slist.h"
                          ,0x4e,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
     }
-    if (*(int *)(puVar10 + 1) == param_1) goto LAB_1425deb3f;
+    if (*(int *)(puVar10 + 1) == key) goto LAB_1425deb3f;
   }
   puVar10 = (undefined8 *)0x0;
 LAB_1425deb3f:
@@ -193,7 +193,7 @@ LAB_1425deb3f:
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\slist\\intrusive_slist.h"
                          ,0x4e,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
     }
-    if (*(int *)(puVar10 + 1) == param_1) goto LAB_1425def93;
+    if (*(int *)(puVar10 + 1) == key) goto LAB_1425def93;
   }
   puVar6 = &(this->storage).field_0x140;
   if (*(longlong *)puVar6 == 0) {
@@ -211,7 +211,7 @@ LAB_1425deb3f:
   puVar10 = *(undefined8 **)puVar6;
   *(undefined8 *)puVar6 = *puVar10;
   *puVar10 = 0;
-  puVar10[1] = CONCAT44(param_2,param_1);
+  puVar10[1] = CONCAT44(value,key);
   *puVar10 = *puVar1;
   *puVar1 = puVar10;
   puVar6 = &(this->storage).field_0x2f0;
@@ -229,7 +229,7 @@ LAB_1425def93:
     *(longlong *)puVar6 = plVar2->_padding_;
     plVar2->_padding_ = 0;
     plVar2->_padding_ = 0;
-    plVar2->m_data = param_1;
+    plVar2->m_data = key;
     ntl::internal::list_head_base<ntl::internal::list_node<int>_>::insert_before
               ((list_head_base<ntl::internal::list_node<int>_> *)this_00,
                *(list_node<int> **)&(this->keysInCache).field_0x1f0,plVar2);
@@ -266,28 +266,28 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
 LUIGridData * __cdecl
-LUI_LUIElement_AllocateCustomElementData<LUIGridData>(LUIElement *param_1,lua_State *param_2)
+LUI_LUIElement_AllocateCustomElementData<LUIGridData>(LUIElement *element,lua_State *luaVM)
 
 {
   bool bVar1;
   LUIGridData *_Dst;
   
-  bVar1 = LUI_ElementHasWeakTableEntry(param_1,param_2);
+  bVar1 = LUI_ElementHasWeakTableEntry(element,luaVM);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x30,
                        ASSERT_TYPE_ASSERT,"(LUI_ElementHasWeakTableEntry( element, luaVM ))","%s");
   }
-  LUI_PutElementOnTopOfStack(param_1,param_2);
-  _Dst = lua_newuserdata(param_2,0xaf8);
-  lua_setfield(param_2,-2,"_customElementData");
-  lua_settop(param_2,-2);
-  if (param_1->customElementData != (void *)0x0) {
+  LUI_PutElementOnTopOfStack(element,luaVM);
+  _Dst = lua_newuserdata(luaVM,0xaf8);
+  lua_setfield(luaVM,-2,"_customElementData");
+  lua_settop(luaVM,-2);
+  if (element->customElementData != (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x36,
                        ASSERT_TYPE_ASSERT,"(element->customElementData == 0)","%s");
   }
-  param_1->customElementData = _Dst;
+  element->customElementData = _Dst;
   memset(_Dst,0,0xaf8);
   return _Dst;
 }
@@ -297,7 +297,7 @@ LUI_LUIElement_AllocateCustomElementData<LUIGridData>(LUIElement *param_1,lua_St
 
 bool __thiscall
 LUICache<int,float,20,ntl::hash<int>_>::retrieve
-          (LUICache<int,float,20,ntl::hash<int>_> *this,int param_1,float *param_2)
+          (LUICache<int,float,20,ntl::hash<int>_> *this,int key,float *outValue)
 
 {
   undefined8 *puVar1;
@@ -308,9 +308,9 @@ LUICache<int,float,20,ntl::hash<int>_>::retrieve
   undefined8 *puVar6;
   
   auVar2._8_8_ = 0;
-  auVar2._0_8_ = CONCAT44(0,param_1);
+  auVar2._0_8_ = CONCAT44(0,key);
   lVar4 = SUB168(ZEXT816(0x3521cfb2b78c1353) * auVar2,8);
-  uVar5 = (ulonglong)(uint)param_1 + ((CONCAT44(0,param_1) - lVar4 >> 1) + lVar4 >> 5) * -0x35;
+  uVar5 = (ulonglong)(uint)key + ((CONCAT44(0,key) - lVar4 >> 1) + lVar4 >> 5) * -0x35;
   if (0x34 < uVar5) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\array\\fixed_array.h",0x57,
@@ -323,7 +323,7 @@ LUICache<int,float,20,ntl::hash<int>_>::retrieve
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\slist\\intrusive_slist.h"
                          ,0x4e,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
     }
-    if (*(int *)(puVar6 + 1) == param_1) goto LAB_1425de9b9;
+    if (*(int *)(puVar6 + 1) == key) goto LAB_1425de9b9;
   }
   puVar6 = (undefined8 *)0x0;
 LAB_1425de9b9:
@@ -334,7 +334,7 @@ LAB_1425de9b9:
   if (puVar6 == (undefined8 *)0x0) {
     pfVar3 = (float *)&DAT_00000004;
   }
-  *param_2 = *pfVar3;
+  *outValue = *pfVar3;
   return true;
 }
 
@@ -349,15 +349,15 @@ LAB_1425de9b9:
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
 LUIGridData * __cdecl
-LUI_LUIElement_RetrieveCustomElementData<LUIGridData>(LUIElement *param_1,lua_State *param_2)
+LUI_LUIElement_RetrieveCustomElementData<LUIGridData>(LUIElement *element,lua_State *luaVM)
 
 {
-  if (param_1->customElementData == (void *)0x0) {
+  if (element->customElementData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x57,
                        ASSERT_TYPE_ASSERT,"(element->customElementData != 0)","%s");
   }
-  return param_1->customElementData;
+  return element->customElementData;
 }
 
 
@@ -370,7 +370,7 @@ LUI_LUIElement_RetrieveCustomElementData<LUIGridData>(LUIElement *param_1,lua_St
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-void __cdecl LUIElement_SetGridChildDynamicSize(lua_State *param_1)
+void __cdecl LUIElement_SetGridChildDynamicSize(lua_State *luaVM)
 
 {
   int iVar1;
@@ -378,29 +378,29 @@ void __cdecl LUIElement_SetGridChildDynamicSize(lua_State *param_1)
   long64 lVar3;
   LUIElementUsageFlag LVar4;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 3) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  iVar1 = lua_isuserdata(param_1,1);
+  iVar1 = lua_isuserdata(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  iVar1 = lua_type(param_1,2);
+  iVar1 = lua_type(luaVM,2);
   if (iVar1 != 1) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  iVar1 = lua_isnumber(param_1,3);
+  iVar1 = lua_isnumber(luaVM,3);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  pLVar2 = LUI_ToElement(param_1,1);
-  iVar1 = lua_toboolean(param_1,2);
-  lVar3 = lua_tointeger(param_1,3);
+  pLVar2 = LUI_ToElement(luaVM,1);
+  iVar1 = lua_toboolean(luaVM,2);
+  lVar3 = lua_tointeger(luaVM,3);
   LVar4 = GRID_CHILD_DYNAMIC_HEIGHT;
   if ((char)lVar3 == '\0') {
     LVar4 = GRID_CHILD_DYNAMIC_WIDTH;
@@ -418,7 +418,7 @@ void __cdecl LUIElement_SetGridChildDynamicSize(lua_State *param_1)
 
 void __thiscall
 ntl::internal::list_head_base<ntl::internal::list_node<int>_>::remove
-          (list_head_base<ntl::internal::list_node<int>_> *this,list_node<int> *param_1)
+          (list_head_base<ntl::internal::list_node<int>_> *this,list_node<int> *p_node)
 
 {
   list_node_base *plVar1;
@@ -434,33 +434,33 @@ ntl::internal::list_head_base<ntl::internal::list_node<int>_>::remove
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0x9e,
                        ASSERT_TYPE_ASSERT,"( empty() == false )","%s");
   }
-  if (param_1 == (list_node<int> *)this) {
+  if (p_node == (list_node<int> *)this) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xa1,
                        ASSERT_TYPE_ASSERT,"( p_node != end() )","%s");
   }
-  if (param_1->_padding_ == 0) {
+  if (p_node->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xa5,
                        ASSERT_TYPE_ASSERT,"( p_node->mp_prev )","%s");
   }
-  if (*(longlong *)(param_1->_padding_ + 8) == 0) {
+  if (*(longlong *)(p_node->_padding_ + 8) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xa6,
                        ASSERT_TYPE_ASSERT,"( p_node->mp_prev->mp_next )","%s");
   }
-  *(longlong *)(param_1->_padding_ + 8) = param_1->_padding_;
-  if (param_1->_padding_ == 0) {
+  *(longlong *)(p_node->_padding_ + 8) = p_node->_padding_;
+  if (p_node->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xaa,
                        ASSERT_TYPE_ASSERT,"( p_node->mp_next )","%s");
   }
-  if (*(longlong *)param_1->_padding_ == 0) {
+  if (*(longlong *)p_node->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xab,
                        ASSERT_TYPE_ASSERT,"( p_node->mp_next->mp_prev )","%s");
   }
-  *(longlong *)param_1->_padding_ = param_1->_padding_;
+  *(longlong *)p_node->_padding_ = p_node->_padding_;
   return;
 }
 
@@ -477,7 +477,7 @@ ntl::internal::list_head_base<ntl::internal::list_node<int>_>::remove
 void __thiscall
 ntl::internal::list_head_base<ntl::internal::list_node<LUIElement_*>_>::remove
           (list_head_base<ntl::internal::list_node<LUIElement_*>_> *this,
-          list_node<LUIElement_*> *param_1)
+          list_node<LUIElement_*> *p_node)
 
 {
   list_node_base *plVar1;
@@ -493,33 +493,33 @@ ntl::internal::list_head_base<ntl::internal::list_node<LUIElement_*>_>::remove
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0x9e,
                        ASSERT_TYPE_ASSERT,"( empty() == false )","%s");
   }
-  if (param_1 == (list_node<LUIElement_*> *)this) {
+  if (p_node == (list_node<LUIElement_*> *)this) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xa1,
                        ASSERT_TYPE_ASSERT,"( p_node != end() )","%s");
   }
-  if (param_1->_padding_ == 0) {
+  if (p_node->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xa5,
                        ASSERT_TYPE_ASSERT,"( p_node->mp_prev )","%s");
   }
-  if (*(longlong *)(param_1->_padding_ + 8) == 0) {
+  if (*(longlong *)(p_node->_padding_ + 8) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xa6,
                        ASSERT_TYPE_ASSERT,"( p_node->mp_prev->mp_next )","%s");
   }
-  *(longlong *)(param_1->_padding_ + 8) = param_1->_padding_;
-  if (param_1->_padding_ == 0) {
+  *(longlong *)(p_node->_padding_ + 8) = p_node->_padding_;
+  if (p_node->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xaa,
                        ASSERT_TYPE_ASSERT,"( p_node->mp_next )","%s");
   }
-  if (*(longlong *)param_1->_padding_ == 0) {
+  if (*(longlong *)p_node->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xab,
                        ASSERT_TYPE_ASSERT,"( p_node->mp_next->mp_prev )","%s");
   }
-  *(longlong *)param_1->_padding_ = param_1->_padding_;
+  *(longlong *)p_node->_padding_ = p_node->_padding_;
   return;
 }
 
@@ -531,7 +531,7 @@ ntl::internal::
 list_head_base<ntl::internal::list_node<ntl::list<LUIElement_*,ntl::pool_allocator<ntl::internal::list_node<LUIElement_*>,ntl::solitary_buffer_allocator>_>_>_>
 ::remove(list_head_base<ntl::internal::list_node<ntl::list<LUIElement_*,ntl::pool_allocator<ntl::internal::list_node<LUIElement_*>,ntl::solitary_buffer_allocator>_>_>_>
          *this,list_node<ntl::list<LUIElement_*,ntl::pool_allocator<ntl::internal::list_node<LUIElement_*>,ntl::solitary_buffer_allocator>_>_>
-               *param_1)
+               *p_node)
 
 {
   list_node_base *plVar1;
@@ -547,35 +547,34 @@ list_head_base<ntl::internal::list_node<ntl::list<LUIElement_*,ntl::pool_allocat
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0x9e,
                        ASSERT_TYPE_ASSERT,"( empty() == false )","%s");
   }
-  if (param_1 ==
-      (list_node<ntl::list<LUIElement_*,ntl::pool_allocator<ntl::internal::list_node<LUIElement_*>,ntl::solitary_buffer_allocator>_>_>
-       *)this) {
+  if (p_node == (list_node<ntl::list<LUIElement_*,ntl::pool_allocator<ntl::internal::list_node<LUIElement_*>,ntl::solitary_buffer_allocator>_>_>
+                 *)this) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xa1,
                        ASSERT_TYPE_ASSERT,"( p_node != end() )","%s");
   }
-  if (param_1->_padding_ == 0) {
+  if (p_node->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xa5,
                        ASSERT_TYPE_ASSERT,"( p_node->mp_prev )","%s");
   }
-  if (*(longlong *)(param_1->_padding_ + 8) == 0) {
+  if (*(longlong *)(p_node->_padding_ + 8) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xa6,
                        ASSERT_TYPE_ASSERT,"( p_node->mp_prev->mp_next )","%s");
   }
-  *(longlong *)(param_1->_padding_ + 8) = param_1->_padding_;
-  if (param_1->_padding_ == 0) {
+  *(longlong *)(p_node->_padding_ + 8) = p_node->_padding_;
+  if (p_node->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xaa,
                        ASSERT_TYPE_ASSERT,"( p_node->mp_next )","%s");
   }
-  if (*(longlong *)param_1->_padding_ == 0) {
+  if (*(longlong *)p_node->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xab,
                        ASSERT_TYPE_ASSERT,"( p_node->mp_next->mp_prev )","%s");
   }
-  *(longlong *)param_1->_padding_ = param_1->_padding_;
+  *(longlong *)p_node->_padding_ = p_node->_padding_;
   return;
 }
 
@@ -585,7 +584,7 @@ list_head_base<ntl::internal::list_node<ntl::list<LUIElement_*,ntl::pool_allocat
 void __thiscall
 ntl::internal::slist_head_base<ntl::internal::hash_table_node<int,float>_>::remove_after
           (slist_head_base<ntl::internal::hash_table_node<int,float>_> *this,
-          hash_table_node<int,float> *param_1,hash_table_node<int,float> *param_2)
+          hash_table_node<int,float> *p_nodePrev,hash_table_node<int,float> *p_deleteNode)
 
 {
   if ((slist_head_base<ntl::internal::hash_table_node<int,float>_> *)(this->m_sentinel).mp_next ==
@@ -594,22 +593,22 @@ ntl::internal::slist_head_base<ntl::internal::hash_table_node<int,float>_>::remo
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\slist\\slist_base.h",0x9f,
                        ASSERT_TYPE_ASSERT,"( empty() == false )","%s");
   }
-  if (param_1 == (hash_table_node<int,float> *)0x0) {
+  if (p_nodePrev == (hash_table_node<int,float> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\slist\\slist_base.h",0xa0,
                        ASSERT_TYPE_ASSERT,"( p_nodePrev )","%s");
   }
-  if (param_2 == (hash_table_node<int,float> *)0x0) {
+  if (p_deleteNode == (hash_table_node<int,float> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\slist\\slist_base.h",0xa1,
                        ASSERT_TYPE_ASSERT,"( p_deleteNode )","%s");
   }
-  if (*(hash_table_node<int,float> **)param_1 != param_2) {
+  if (*(hash_table_node<int,float> **)p_nodePrev != p_deleteNode) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\slist\\slist_base.h",0xa4,
                        ASSERT_TYPE_ASSERT,"( p_nodePrev->mp_next == p_deleteNode )","%s");
   }
-  *(undefined8 *)param_1 = *(undefined8 *)param_2;
+  *(undefined8 *)p_nodePrev = *(undefined8 *)p_deleteNode;
   return;
 }
 
@@ -618,39 +617,39 @@ ntl::internal::slist_head_base<ntl::internal::hash_table_node<int,float>_>::remo
 
 void __thiscall
 ntl::internal::list_head_base<ntl::internal::list_node<int>_>::insert_before
-          (list_head_base<ntl::internal::list_node<int>_> *this,list_node<int> *param_1,
-          list_node<int> *param_2)
+          (list_head_base<ntl::internal::list_node<int>_> *this,list_node<int> *p_posNode,
+          list_node<int> *p_newNode)
 
 {
-  if (param_2 == (list_node<int> *)0x0) {
+  if (p_newNode == (list_node<int> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xb4,
                        ASSERT_TYPE_ASSERT,"( p_newNode )","%s");
   }
-  if (param_2->_padding_ != 0) {
+  if (p_newNode->_padding_ != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xb5,
                        ASSERT_TYPE_ASSERT,"( p_newNode->mp_next == 0 )","%s");
   }
-  if (param_2->_padding_ != 0) {
+  if (p_newNode->_padding_ != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xb6,
                        ASSERT_TYPE_ASSERT,"( p_newNode->mp_prev == 0 )","%s");
   }
-  if (param_1 == (list_node<int> *)0x0) {
+  if (p_posNode == (list_node<int> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xb9,
                        ASSERT_TYPE_ASSERT,"( p_posNode )","%s");
   }
-  if (param_1->_padding_ == 0) {
+  if (p_posNode->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xba,
                        ASSERT_TYPE_ASSERT,"( p_posNode->mp_prev )","%s");
   }
-  param_2->_padding_ = param_1->_padding_;
-  param_2->_padding_ = (longlong)param_1;
-  param_1->_padding_ = (longlong)param_2;
-  *(list_node<int> **)(param_2->_padding_ + 8) = param_2;
+  p_newNode->_padding_ = p_posNode->_padding_;
+  p_newNode->_padding_ = (longlong)p_posNode;
+  p_posNode->_padding_ = (longlong)p_newNode;
+  *(list_node<int> **)(p_newNode->_padding_ + 8) = p_newNode;
   return;
 }
 
@@ -667,38 +666,38 @@ ntl::internal::list_head_base<ntl::internal::list_node<int>_>::insert_before
 void __thiscall
 ntl::internal::list_head_base<ntl::internal::list_node<LUIElement_*>_>::insert_before
           (list_head_base<ntl::internal::list_node<LUIElement_*>_> *this,
-          list_node<LUIElement_*> *param_1,list_node<LUIElement_*> *param_2)
+          list_node<LUIElement_*> *p_posNode,list_node<LUIElement_*> *p_newNode)
 
 {
-  if (param_2 == (list_node<LUIElement_*> *)0x0) {
+  if (p_newNode == (list_node<LUIElement_*> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xb4,
                        ASSERT_TYPE_ASSERT,"( p_newNode )","%s");
   }
-  if (param_2->_padding_ != 0) {
+  if (p_newNode->_padding_ != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xb5,
                        ASSERT_TYPE_ASSERT,"( p_newNode->mp_next == 0 )","%s");
   }
-  if (param_2->_padding_ != 0) {
+  if (p_newNode->_padding_ != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xb6,
                        ASSERT_TYPE_ASSERT,"( p_newNode->mp_prev == 0 )","%s");
   }
-  if (param_1 == (list_node<LUIElement_*> *)0x0) {
+  if (p_posNode == (list_node<LUIElement_*> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xb9,
                        ASSERT_TYPE_ASSERT,"( p_posNode )","%s");
   }
-  if (param_1->_padding_ == 0) {
+  if (p_posNode->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xba,
                        ASSERT_TYPE_ASSERT,"( p_posNode->mp_prev )","%s");
   }
-  param_2->_padding_ = param_1->_padding_;
-  param_2->_padding_ = (longlong)param_1;
-  param_1->_padding_ = (longlong)param_2;
-  *(list_node<LUIElement_*> **)(param_2->_padding_ + 8) = param_2;
+  p_newNode->_padding_ = p_posNode->_padding_;
+  p_newNode->_padding_ = (longlong)p_posNode;
+  p_posNode->_padding_ = (longlong)p_newNode;
+  *(list_node<LUIElement_*> **)(p_newNode->_padding_ + 8) = p_newNode;
   return;
 }
 
@@ -710,45 +709,45 @@ ntl::internal::
 list_head_base<ntl::internal::list_node<ntl::list<LUIElement_*,ntl::pool_allocator<ntl::internal::list_node<LUIElement_*>,ntl::solitary_buffer_allocator>_>_>_>
 ::insert_before(list_head_base<ntl::internal::list_node<ntl::list<LUIElement_*,ntl::pool_allocator<ntl::internal::list_node<LUIElement_*>,ntl::solitary_buffer_allocator>_>_>_>
                 *this,list_node<ntl::list<LUIElement_*,ntl::pool_allocator<ntl::internal::list_node<LUIElement_*>,ntl::solitary_buffer_allocator>_>_>
-                      *param_1,
+                      *p_posNode,
                list_node<ntl::list<LUIElement_*,ntl::pool_allocator<ntl::internal::list_node<LUIElement_*>,ntl::solitary_buffer_allocator>_>_>
-               *param_2)
+               *p_newNode)
 
 {
-  if (param_2 ==
+  if (p_newNode ==
       (list_node<ntl::list<LUIElement_*,ntl::pool_allocator<ntl::internal::list_node<LUIElement_*>,ntl::solitary_buffer_allocator>_>_>
        *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xb4,
                        ASSERT_TYPE_ASSERT,"( p_newNode )","%s");
   }
-  if (param_2->_padding_ != 0) {
+  if (p_newNode->_padding_ != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xb5,
                        ASSERT_TYPE_ASSERT,"( p_newNode->mp_next == 0 )","%s");
   }
-  if (param_2->_padding_ != 0) {
+  if (p_newNode->_padding_ != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xb6,
                        ASSERT_TYPE_ASSERT,"( p_newNode->mp_prev == 0 )","%s");
   }
-  if (param_1 ==
+  if (p_posNode ==
       (list_node<ntl::list<LUIElement_*,ntl::pool_allocator<ntl::internal::list_node<LUIElement_*>,ntl::solitary_buffer_allocator>_>_>
        *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xb9,
                        ASSERT_TYPE_ASSERT,"( p_posNode )","%s");
   }
-  if (param_1->_padding_ == 0) {
+  if (p_posNode->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xba,
                        ASSERT_TYPE_ASSERT,"( p_posNode->mp_prev )","%s");
   }
-  param_2->_padding_ = param_1->_padding_;
-  param_2->_padding_ = (longlong)param_1;
-  param_1->_padding_ = (longlong)param_2;
+  p_newNode->_padding_ = p_posNode->_padding_;
+  p_newNode->_padding_ = (longlong)p_posNode;
+  p_posNode->_padding_ = (longlong)p_newNode;
   *(list_node<ntl::list<LUIElement_*,ntl::pool_allocator<ntl::internal::list_node<LUIElement_*>,ntl::solitary_buffer_allocator>_>_>
-    **)(param_2->_padding_ + 8) = param_2;
+    **)(p_newNode->_padding_ + 8) = p_newNode;
   return;
 }
 
@@ -762,15 +761,15 @@ list_head_base<ntl::internal::list_node<ntl::list<LUIElement_*,ntl::pool_allocat
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-LUIGridData * __cdecl LUIElement_Grid_GetGridData(LUIElement *param_1,lua_State *param_2)
+LUIGridData * __cdecl LUIElement_Grid_GetGridData(LUIElement *element,lua_State *luaVM)
 
 {
-  if (param_1->customElementData == (void *)0x0) {
+  if (element->customElementData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x57,
                        ASSERT_TYPE_ASSERT,"(element->customElementData != 0)","%s");
   }
-  return param_1->customElementData;
+  return element->customElementData;
 }
 
 
@@ -789,7 +788,8 @@ intrusive_slist<ntl::internal::hash_table_node<int,float>_>
 
 // 1425D5C40  LUIElement_Grid_IsPositionInDataSet  (lui/lui_customelement_grid.cpp:239)
 
-bool __cdecl LUIElement_Grid_IsPositionInDataSet(LUIGridData *param_1,int param_2,int param_3)
+bool __cdecl
+LUIElement_Grid_IsPositionInDataSet(LUIGridData *gridData,int primaryPosition,int secondaryPosition)
 
 {
   int iVar1;
@@ -799,25 +799,25 @@ bool __cdecl LUIElement_Grid_IsPositionInDataSet(LUIGridData *param_1,int param_
   
   lVar4 = 0x1c;
   uVar3 = 0x1c;
-  if (param_1->primaryAxis != HORIZONTAL) {
+  if (gridData->primaryAxis != HORIZONTAL) {
     uVar3 = 0x54c;
   }
-  iVar1 = *(int *)((longlong)&param_1->buildChildFunction + (ulonglong)uVar3);
-  if ((iVar1 < 0) || ((-1 < param_2 && (param_2 < iVar1)))) {
-    if (param_1->secondaryAxis != HORIZONTAL) {
+  iVar1 = *(int *)((longlong)&gridData->buildChildFunction + (ulonglong)uVar3);
+  if ((iVar1 < 0) || ((-1 < primaryPosition && (primaryPosition < iVar1)))) {
+    if (gridData->secondaryAxis != HORIZONTAL) {
       lVar4 = 0x54c;
     }
-    iVar2 = *(int *)((longlong)&param_1->buildChildFunction + lVar4);
-    if ((iVar2 < 0) || ((-1 < param_3 && (param_3 < iVar2)))) {
+    iVar2 = *(int *)((longlong)&gridData->buildChildFunction + lVar4);
+    if ((iVar2 < 0) || ((-1 < secondaryPosition && (secondaryPosition < iVar2)))) {
       if ((-1 < iVar1) && (-1 < iVar2)) {
-        if (param_1->numChildren < 0) {
+        if (gridData->numChildren < 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_grid.cpp"
                              ,0x102,ASSERT_TYPE_ASSERT,"(gridData->numChildren >= 0)","%s");
         }
-        if (param_1->numChildren + -1 <
-            *(int *)((longlong)&param_1->buildChildFunction + (ulonglong)uVar3) * param_3 + param_2)
-        {
+        if (gridData->numChildren + -1 <
+            *(int *)((longlong)&gridData->buildChildFunction + (ulonglong)uVar3) * secondaryPosition
+            + primaryPosition) {
           return false;
         }
       }
@@ -865,8 +865,7 @@ ntl::intrusive_slist<ntl::internal::hash_table_node<int,float>_>::
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-void __cdecl
-LUIElement_Grid_SetDimensions(LUIElement *param_1,LUIGridData *param_2,lua_State *param_3)
+void __cdecl LUIElement_Grid_SetDimensions(LUIElement *grid,LUIGridData *gridData,lua_State *luaVM)
 
 {
   LUIGridAxis LVar1;
@@ -884,22 +883,22 @@ LUIElement_Grid_SetDimensions(LUIElement *param_1,LUIGridData *param_2,lua_State
   undefined1 auVar13 [16];
   undefined1 auVar14 [16];
   
-  iVar7 = param_2->requestedNumChildren;
-  LVar1 = param_2->primaryAxis;
-  LVar2 = param_2->secondaryAxis;
+  iVar7 = gridData->requestedNumChildren;
+  LVar1 = gridData->primaryAxis;
+  LVar2 = gridData->secondaryAxis;
   if (iVar7 != 0) {
     lVar9 = 0x18;
     if (LVar1 != HORIZONTAL) {
       lVar9 = 0x548;
     }
-    iVar3 = *(int *)((longlong)&param_2->buildChildFunction + lVar9);
+    iVar3 = *(int *)((longlong)&gridData->buildChildFunction + lVar9);
     if (iVar3 != 0) {
       uVar5 = 0x18;
       if (LVar2 != HORIZONTAL) {
         uVar5 = 0x548;
       }
       uVar11 = (ulonglong)uVar5;
-      iVar4 = *(int *)((longlong)&param_2->buildChildFunction + uVar11);
+      iVar4 = *(int *)((longlong)&gridData->buildChildFunction + uVar11);
       if (iVar4 != 0) {
         if (iVar7 < 0) {
 LAB_1425d9c59:
@@ -912,10 +911,10 @@ LAB_1425d9c59:
             if (LVar2 != HORIZONTAL) {
               uVar5 = 0x54c;
             }
-            *(int *)((longlong)&param_2->buildChildFunction + lVar9) = iVar3;
-            iVar7 = *(int *)((longlong)&param_2->buildChildFunction + uVar11);
-            *(int *)((longlong)&param_2->buildChildFunction + (ulonglong)uVar5) = iVar7;
-            iVar7 = *(int *)((longlong)&param_2->buildChildFunction + lVar9) * iVar7;
+            *(int *)((longlong)&gridData->buildChildFunction + lVar9) = iVar3;
+            iVar7 = *(int *)((longlong)&gridData->buildChildFunction + uVar11);
+            *(int *)((longlong)&gridData->buildChildFunction + (ulonglong)uVar5) = iVar7;
+            iVar7 = *(int *)((longlong)&gridData->buildChildFunction + lVar9) * iVar7;
             goto LAB_1425d9e84;
           }
         }
@@ -923,11 +922,11 @@ LAB_1425d9c59:
           if (-1 < iVar4) {
             if (iVar7 <= (iVar4 + -1) * iVar3) {
                     /* WARNING: Subroutine does not return */
-              luaL_error(param_3,"%s");
+              luaL_error(luaVM,"%s");
             }
             if (iVar3 * iVar4 < iVar7) {
                     /* WARNING: Subroutine does not return */
-              luaL_error(param_3,"%s");
+              luaL_error(luaVM,"%s");
             }
             lVar9 = 0x1c;
             if (LVar1 != HORIZONTAL) {
@@ -937,10 +936,10 @@ LAB_1425d9c59:
             if (LVar2 != HORIZONTAL) {
               uVar5 = 0x54c;
             }
-            *(int *)((longlong)&param_2->buildChildFunction + lVar9) = iVar3;
-            *(undefined4 *)((longlong)&param_2->buildChildFunction + (ulonglong)uVar5) =
-                 *(undefined4 *)((longlong)&param_2->buildChildFunction + uVar11);
-            iVar7 = param_2->requestedNumChildren;
+            *(int *)((longlong)&gridData->buildChildFunction + lVar9) = iVar3;
+            *(undefined4 *)((longlong)&gridData->buildChildFunction + (ulonglong)uVar5) =
+                 *(undefined4 *)((longlong)&gridData->buildChildFunction + uVar11);
+            iVar7 = gridData->requestedNumChildren;
             goto LAB_1425d9e84;
           }
           goto LAB_1425d9c59;
@@ -961,19 +960,19 @@ LAB_1425d9d45:
             if (iVar3 < 0) {
               if (iVar4 < 0) {
                 iVar7 = -1;
-                *(undefined4 *)((longlong)&param_2->buildChildFunction + uVar10) = 0xffffffff;
-                *(undefined4 *)((longlong)&param_2->buildChildFunction + uVar11) = 0xffffffff;
+                *(undefined4 *)((longlong)&gridData->buildChildFunction + uVar10) = 0xffffffff;
+                *(undefined4 *)((longlong)&gridData->buildChildFunction + uVar11) = 0xffffffff;
               }
               else {
-                *(int *)((longlong)&param_2->buildChildFunction + uVar11) = iVar4;
-                *(undefined4 *)((longlong)&param_2->buildChildFunction + uVar10) = 0xffffffff;
-                iVar7 = -(uint)(*(int *)((longlong)&param_2->buildChildFunction + uVar11) != 0);
+                *(int *)((longlong)&gridData->buildChildFunction + uVar11) = iVar4;
+                *(undefined4 *)((longlong)&gridData->buildChildFunction + uVar10) = 0xffffffff;
+                iVar7 = -(uint)(*(int *)((longlong)&gridData->buildChildFunction + uVar11) != 0);
               }
             }
             else {
-              *(int *)((longlong)&param_2->buildChildFunction + uVar10) = iVar3;
-              *(undefined4 *)((longlong)&param_2->buildChildFunction + uVar11) = 0xffffffff;
-              iVar7 = -(uint)(*(int *)((longlong)&param_2->buildChildFunction + uVar10) != 0);
+              *(int *)((longlong)&gridData->buildChildFunction + uVar10) = iVar3;
+              *(undefined4 *)((longlong)&gridData->buildChildFunction + uVar11) = 0xffffffff;
+              iVar7 = -(uint)(*(int *)((longlong)&gridData->buildChildFunction + uVar10) != 0);
             }
           }
           else {
@@ -982,38 +981,38 @@ LAB_1425d9d45:
             if (LVar1 != HORIZONTAL) {
               lVar9 = 0x550;
             }
-            iVar3 = *(int *)((longlong)&param_2->buildChildFunction + lVar9);
+            iVar3 = *(int *)((longlong)&gridData->buildChildFunction + lVar9);
             if (iVar3 == 1) {
-              *(undefined4 *)((longlong)&param_2->buildChildFunction + uVar10) = 1;
-              *(int *)((longlong)&param_2->buildChildFunction + uVar11) =
-                   param_2->requestedNumChildren;
-              iVar7 = param_2->requestedNumChildren;
+              *(undefined4 *)((longlong)&gridData->buildChildFunction + uVar10) = 1;
+              *(int *)((longlong)&gridData->buildChildFunction + uVar11) =
+                   gridData->requestedNumChildren;
+              iVar7 = gridData->requestedNumChildren;
             }
             else {
               if (LVar2 != HORIZONTAL) {
                 lVar8 = 0x550;
               }
-              if (*(int *)((longlong)&param_2->buildChildFunction + lVar8) == 1) {
-                *(int *)((longlong)&param_2->buildChildFunction + uVar10) = iVar7;
-                *(undefined4 *)((longlong)&param_2->buildChildFunction + uVar11) = 1;
-                iVar7 = param_2->requestedNumChildren;
+              if (*(int *)((longlong)&gridData->buildChildFunction + lVar8) == 1) {
+                *(int *)((longlong)&gridData->buildChildFunction + uVar10) = iVar7;
+                *(undefined4 *)((longlong)&gridData->buildChildFunction + uVar11) = 1;
+                iVar7 = gridData->requestedNumChildren;
               }
               else {
                 if (iVar3 < iVar7) {
                   iVar7 = iVar3;
                 }
-                *(int *)((longlong)&param_2->buildChildFunction + uVar10) = iVar7;
+                *(int *)((longlong)&gridData->buildChildFunction + uVar10) = iVar7;
                 if (iVar7 == 0) {
-                  *(undefined4 *)((longlong)&param_2->buildChildFunction + uVar11) = 0;
-                  iVar7 = param_2->requestedNumChildren;
+                  *(undefined4 *)((longlong)&gridData->buildChildFunction + uVar11) = 0;
+                  iVar7 = gridData->requestedNumChildren;
                 }
                 else {
-                  auVar14._0_4_ = (float)param_2->requestedNumChildren / (float)iVar7;
+                  auVar14._0_4_ = (float)gridData->requestedNumChildren / (float)iVar7;
                   auVar14._4_8_ = SUB128(ZEXT812(0),4);
                   auVar14._12_4_ = 0;
                   auVar14 = vroundss_avx(ZEXT816(0),auVar14,2);
-                  *(int *)((longlong)&param_2->buildChildFunction + uVar11) = (int)auVar14._0_4_;
-                  iVar7 = param_2->requestedNumChildren;
+                  *(int *)((longlong)&gridData->buildChildFunction + uVar11) = (int)auVar14._0_4_;
+                  iVar7 = gridData->requestedNumChildren;
                 }
               }
             }
@@ -1029,15 +1028,15 @@ LAB_1425d9d45:
             if (LVar2 != HORIZONTAL) {
               lVar9 = 0x54c;
             }
-            *(int *)((longlong)&param_2->buildChildFunction + lVar9) = iVar7;
+            *(int *)((longlong)&gridData->buildChildFunction + lVar9) = iVar7;
             uVar5 = 0x1c;
             if (LVar1 != HORIZONTAL) {
               uVar5 = 0x54c;
             }
             uVar11 = (ulonglong)uVar5;
             if (iVar7 == 0) {
-              *(undefined4 *)((longlong)&param_2->buildChildFunction + uVar11) = 0;
-              iVar7 = param_2->requestedNumChildren;
+              *(undefined4 *)((longlong)&gridData->buildChildFunction + uVar11) = 0;
+              iVar7 = gridData->requestedNumChildren;
               goto LAB_1425d9e84;
             }
           }
@@ -1049,24 +1048,24 @@ LAB_1425d9d45:
             if (LVar1 != HORIZONTAL) {
               lVar9 = 0x54c;
             }
-            *(int *)((longlong)&param_2->buildChildFunction + lVar9) = iVar7;
+            *(int *)((longlong)&gridData->buildChildFunction + lVar9) = iVar7;
             uVar5 = 0x1c;
             if (LVar2 != HORIZONTAL) {
               uVar5 = 0x54c;
             }
             uVar11 = (ulonglong)uVar5;
             if (iVar7 == 0) {
-              *(undefined4 *)((longlong)&param_2->buildChildFunction + uVar11) = 0;
-              iVar7 = param_2->requestedNumChildren;
+              *(undefined4 *)((longlong)&gridData->buildChildFunction + uVar11) = 0;
+              iVar7 = gridData->requestedNumChildren;
               goto LAB_1425d9e84;
             }
           }
-          auVar13._0_4_ = (float)param_2->requestedNumChildren / (float)iVar7;
+          auVar13._0_4_ = (float)gridData->requestedNumChildren / (float)iVar7;
           auVar13._4_8_ = SUB128(ZEXT812(0),4);
           auVar13._12_4_ = 0;
           auVar14 = vroundss_avx(ZEXT816(0),auVar13,2);
-          *(int *)((longlong)&param_2->buildChildFunction + uVar11) = (int)auVar14._0_4_;
-          iVar7 = param_2->requestedNumChildren;
+          *(int *)((longlong)&gridData->buildChildFunction + uVar11) = (int)auVar14._0_4_;
+          iVar7 = gridData->requestedNumChildren;
         }
         goto LAB_1425d9e84;
       }
@@ -1077,17 +1076,17 @@ LAB_1425d9d45:
     lVar9 = 0x54c;
   }
   iVar7 = 0;
-  *(undefined4 *)((longlong)&param_2->buildChildFunction + lVar9) = 0;
+  *(undefined4 *)((longlong)&gridData->buildChildFunction + lVar9) = 0;
   uVar5 = 0x1c;
   if (LVar2 != HORIZONTAL) {
     uVar5 = 0x54c;
   }
-  *(undefined4 *)((longlong)&param_2->buildChildFunction + (ulonglong)uVar5) = 0;
+  *(undefined4 *)((longlong)&gridData->buildChildFunction + (ulonglong)uVar5) = 0;
 LAB_1425d9e84:
   lVar9 = 0x1c;
-  param_2->numChildren = iVar7;
-  param_2->pendingDimensionUpdate = true;
-  if (param_2->buildChildFunction == -2) {
+  gridData->numChildren = iVar7;
+  gridData->pendingDimensionUpdate = true;
+  if (gridData->buildChildFunction == -2) {
     lVar12 = 0x24;
     lVar8 = 0x24;
     lVar6 = 0x1c;
@@ -1095,19 +1094,19 @@ LAB_1425d9e84:
       lVar8 = 0x554;
       lVar6 = 0x54c;
     }
-    if (*(int *)((longlong)&param_2->buildChildFunction + lVar8) <
-        *(int *)((longlong)&param_2->buildChildFunction + lVar6)) {
+    if (*(int *)((longlong)&gridData->buildChildFunction + lVar8) <
+        *(int *)((longlong)&gridData->buildChildFunction + lVar6)) {
                     /* WARNING: Subroutine does not return */
-      luaL_error(param_3,"%s");
+      luaL_error(luaVM,"%s");
     }
     if (LVar2 != HORIZONTAL) {
       lVar12 = 0x554;
       lVar9 = 0x54c;
     }
-    if (*(int *)((longlong)&param_2->buildChildFunction + lVar12) <
-        *(int *)((longlong)&param_2->buildChildFunction + lVar9)) {
+    if (*(int *)((longlong)&gridData->buildChildFunction + lVar12) <
+        *(int *)((longlong)&gridData->buildChildFunction + lVar9)) {
                     /* WARNING: Subroutine does not return */
-      luaL_error(param_3,"%s");
+      luaL_error(luaVM,"%s");
     }
   }
   return;
@@ -1118,7 +1117,8 @@ LAB_1425d9e84:
 
 void __cdecl
 LUIElement_Grid_ComputeAxisBoundaries
-          (LUIGridData *param_1,LUIGridAxisData *param_2,float param_3,int *param_4,int *param_5)
+          (LUIGridData *gridData,LUIGridAxisData *axisData,float referenceLinePosition,
+          int *outFirstElementIndex,int *outLastElementIndex)
 
 {
   LUIGridAxisAlignment LVar1;
@@ -1129,30 +1129,31 @@ LUIElement_Grid_ComputeAxisBoundaries
   undefined1 auVar6 [16];
   undefined1 auVar7 [16];
   
-  if (param_4 == (int *)0x0) {
+  if (outFirstElementIndex == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_grid.cpp",0x189
                        ,ASSERT_TYPE_ASSERT,"(outFirstElementIndex)","%s");
   }
-  if (param_5 == (int *)0x0) {
+  if (outLastElementIndex == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_grid.cpp",0x18a
                        ,ASSERT_TYPE_ASSERT,"(outLastElementIndex)","%s");
   }
-  if (param_1->numChildren == 0) {
+  if (gridData->numChildren == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_grid.cpp",0x18b
                        ,ASSERT_TYPE_ASSERT,"(gridData->numChildren != 0)","%s");
   }
-  LVar1 = param_2->alignment;
+  LVar1 = axisData->alignment;
   if (LVar1 == ORIGIN) {
     auVar5._4_8_ = SUB128(ZEXT812(0),4);
-    auVar5._0_4_ = param_3;
+    auVar5._0_4_ = referenceLinePosition;
     auVar5._12_4_ = 0;
     auVar5 = vroundss_avx(ZEXT816(0),auVar5,1);
-    *param_4 = (int)auVar5._0_4_;
-    auVar5 = vcvtdq2ps_avx(ZEXT416((uint)param_2->maxVisibleLines));
-    auVar5 = vroundss_avx(ZEXT816(0),ZEXT416((uint)((auVar5._0_4_ + param_3) - 1.0)),2);
+    *outFirstElementIndex = (int)auVar5._0_4_;
+    auVar5 = vcvtdq2ps_avx(ZEXT416((uint)axisData->maxVisibleLines));
+    auVar5 = vroundss_avx(ZEXT816(0),ZEXT416((uint)((auVar5._0_4_ + referenceLinePosition) - 1.0)),2
+                         );
     fVar3 = auVar5._0_4_;
   }
   else {
@@ -1163,34 +1164,35 @@ LUIElement_Grid_ComputeAxisBoundaries
                            0x1a2,ASSERT_TYPE_ASSERT,"","Unexpected alignment");
       }
       auVar4._4_8_ = SUB128(ZEXT812(0),4);
-      auVar4._0_4_ = param_3 - 1.0;
+      auVar4._0_4_ = referenceLinePosition - 1.0;
       auVar4._12_4_ = 0;
       auVar7._0_12_ = ZEXT812(0);
       auVar7._12_4_ = 0;
       auVar5 = vroundss_avx(auVar7,auVar4,2);
-      *param_5 = (int)auVar5._0_4_;
-      auVar5 = vcvtdq2ps_avx(ZEXT416((uint)param_2->maxVisibleLines));
-      auVar5 = vroundss_avx(auVar7,ZEXT416((uint)(param_3 - auVar5._0_4_)),1);
-      *param_4 = (int)auVar5._0_4_;
+      *outLastElementIndex = (int)auVar5._0_4_;
+      auVar5 = vcvtdq2ps_avx(ZEXT416((uint)axisData->maxVisibleLines));
+      auVar5 = vroundss_avx(auVar7,ZEXT416((uint)(referenceLinePosition - auVar5._0_4_)),1);
+      *outFirstElementIndex = (int)auVar5._0_4_;
       goto LAB_1425d35fa;
     }
-    auVar5 = vcvtdq2ps_avx(ZEXT416((uint)param_2->maxVisibleLines));
+    auVar5 = vcvtdq2ps_avx(ZEXT416((uint)axisData->maxVisibleLines));
     auVar6._4_8_ = SUB128(ZEXT812(0),4);
-    auVar6._0_4_ = param_3 - auVar5._0_4_ * 0.5;
+    auVar6._0_4_ = referenceLinePosition - auVar5._0_4_ * 0.5;
     auVar6._12_4_ = 0;
     auVar5 = vroundss_avx(ZEXT816(0),auVar6,1);
-    *param_4 = (int)auVar5._0_4_;
-    auVar5 = vcvtdq2ps_avx(ZEXT416((uint)param_2->maxVisibleLines));
-    auVar5 = vroundss_avx(ZEXT816(0),ZEXT416((uint)((auVar5._0_4_ * 0.5 + param_3) - 1.0)),2);
+    *outFirstElementIndex = (int)auVar5._0_4_;
+    auVar5 = vcvtdq2ps_avx(ZEXT416((uint)axisData->maxVisibleLines));
+    auVar5 = vroundss_avx(ZEXT816(0),
+                          ZEXT416((uint)((auVar5._0_4_ * 0.5 + referenceLinePosition) - 1.0)),2);
     fVar3 = auVar5._0_4_;
   }
-  *param_5 = (int)fVar3;
+  *outLastElementIndex = (int)fVar3;
 LAB_1425d35fa:
-  if (-1 < param_2->numLines) {
-    iVar2 = I_clamp(*param_4,0,param_2->numLines + -1);
-    *param_4 = iVar2;
-    iVar2 = I_clamp(*param_5,0,param_2->numLines + -1);
-    *param_5 = iVar2;
+  if (-1 < axisData->numLines) {
+    iVar2 = I_clamp(*outFirstElementIndex,0,axisData->numLines + -1);
+    *outFirstElementIndex = iVar2;
+    iVar2 = I_clamp(*outLastElementIndex,0,axisData->numLines + -1);
+    *outLastElementIndex = iVar2;
   }
   return;
 }
@@ -1201,7 +1203,7 @@ LAB_1425d35fa:
 void __thiscall
 ntl::pool_allocator<ntl::internal::list_node<LUIElement_*>,ntl::solitary_buffer_allocator>::reserve
           (pool_allocator<ntl::internal::list_node<LUIElement_*>,ntl::solitary_buffer_allocator>
-           *this,ulong64 param_1)
+           *this,ulong64 num_elements)
 
 {
   longlong *plVar1;
@@ -1213,13 +1215,13 @@ ntl::pool_allocator<ntl::internal::list_node<LUIElement_*>,ntl::solitary_buffer_
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
                        ,0x1ca,ASSERT_TYPE_ASSERT,"( base_type::m_data.begin() == 0 )","%s");
   }
-  if (*(ulonglong *)&this->field_0x20 < param_1 * 0x18) {
+  if (*(ulonglong *)&this->field_0x20 < num_elements * 0x18) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\buffer_allocator.h"
                        ,0x38,ASSERT_TYPE_ASSERT,"( size_bytes <= m_data.size_in_bytes() )","%s");
   }
   *(undefined8 *)this = *(undefined8 *)&this->field_0x18;
-  *(ulong64 *)&this->field_0x8 = param_1;
+  *(ulong64 *)&this->field_0x8 = num_elements;
   plVar1 = *(longlong **)this;
   if (*(longlong *)&this->field_0x8 == 0) {
                     /* WARNING: Subroutine does not return */
@@ -1254,7 +1256,8 @@ ntl::pool_allocator<ntl::internal::list_node<LUIElement_*>,ntl::solitary_buffer_
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
 LUIElement * __cdecl
-LUIElement_Grid_GetElementAtPosition_Internal(LUIGridData *param_1,int param_2,int param_3)
+LUIElement_Grid_GetElementAtPosition_Internal
+          (LUIGridData *gridData,int primaryPosition,int secondaryPosition)
 
 {
   list_head_base<ntl::internal::list_node<ntl::list<LUIElement_*,ntl::pool_allocator<ntl::internal::list_node<LUIElement_*>,ntl::solitary_buffer_allocator>_>_>_>
@@ -1273,19 +1276,19 @@ LUIElement_Grid_GetElementAtPosition_Internal(LUIGridData *param_1,int param_2,i
   ulonglong uVar13;
   longlong lVar14;
   
-  LVar2 = param_1->primaryAxis;
-  iVar4 = param_1->buildChildFunction;
-  LVar3 = param_1->secondaryAxis;
-  uVar13 = (ulonglong)(uint)param_3;
-  bVar7 = LUIElement_Grid_IsPositionInDataSet(param_1,param_2,param_3);
+  LVar2 = gridData->primaryAxis;
+  iVar4 = gridData->buildChildFunction;
+  LVar3 = gridData->secondaryAxis;
+  uVar13 = (ulonglong)(uint)secondaryPosition;
+  bVar7 = LUIElement_Grid_IsPositionInDataSet(gridData,primaryPosition,secondaryPosition);
   lVar14 = 0x30;
   if (iVar4 == -2) {
     if (bVar7) {
 LAB_1425d4ef1:
-      plVar12 = (param_1->gridContent).m_listHead.m_sentinel.mp_next;
-      plVar1 = &(param_1->gridContent).m_listHead;
+      plVar12 = (gridData->gridContent).m_listHead.m_sentinel.mp_next;
+      plVar1 = &(gridData->gridContent).m_listHead;
       iVar11 = 0;
-      for (plVar5 = (param_1->gridContent).m_listHead.m_sentinel.mp_next;
+      for (plVar5 = (gridData->gridContent).m_listHead.m_sentinel.mp_next;
           plVar5 != &plVar1->m_sentinel; plVar5 = plVar5->mp_next) {
         iVar11 = iVar11 + 1;
       }
@@ -1295,8 +1298,8 @@ LAB_1425d4ef1:
           lVar8 = 0x560;
         }
         uVar13 = (longlong)
-                 ((iVar11 - *(int *)((longlong)&param_1->buildChildFunction + lVar8)) + param_3) %
-                 (longlong)iVar11;
+                 ((iVar11 - *(int *)((longlong)&gridData->buildChildFunction + lVar8)) +
+                 secondaryPosition) % (longlong)iVar11;
       }
       uVar9 = uVar13 & 0xffffffff;
       if (0 < (int)uVar13) {
@@ -1331,11 +1334,12 @@ LAB_1425d4ef1:
         if (LVar2 != HORIZONTAL) {
           lVar14 = 0x560;
         }
-        param_2 = ((iVar11 - *(int *)((longlong)&param_1->buildChildFunction + lVar14)) + param_2) %
-                  iVar11;
+        primaryPosition =
+             ((iVar11 - *(int *)((longlong)&gridData->buildChildFunction + lVar14)) +
+             primaryPosition) % iVar11;
       }
-      if (0 < param_2) {
-        uVar13 = (ulonglong)(uint)param_2;
+      if (0 < primaryPosition) {
+        uVar13 = (ulonglong)(uint)primaryPosition;
         do {
           if (plVar10 == (list_node_base *)&plVar12[3].mp_next) {
                     /* WARNING: Subroutine does not return */
@@ -1364,22 +1368,24 @@ LAB_1425d4ef1:
     if (LVar2 != HORIZONTAL) {
       lVar8 = 0x560;
     }
-    if (*(int *)((longlong)&param_1->buildChildFunction + lVar8) <= param_2) {
+    if (*(int *)((longlong)&gridData->buildChildFunction + lVar8) <= primaryPosition) {
       uVar6 = 0x30;
       if (LVar3 != HORIZONTAL) {
         uVar6 = 0x560;
       }
-      if (*(int *)((longlong)&param_1->buildChildFunction + (ulonglong)uVar6) <= param_3) {
+      if (*(int *)((longlong)&gridData->buildChildFunction + (ulonglong)uVar6) <= secondaryPosition)
+      {
         lVar8 = 0x34;
         if (LVar2 != HORIZONTAL) {
           lVar8 = 0x564;
         }
-        if (param_2 <= *(int *)((longlong)&param_1->buildChildFunction + lVar8)) {
+        if (primaryPosition <= *(int *)((longlong)&gridData->buildChildFunction + lVar8)) {
           uVar6 = 0x34;
           if (LVar3 != HORIZONTAL) {
             uVar6 = 0x564;
           }
-          if (param_3 <= *(int *)((longlong)&param_1->buildChildFunction + (ulonglong)uVar6))
+          if (secondaryPosition <=
+              *(int *)((longlong)&gridData->buildChildFunction + (ulonglong)uVar6))
           goto LAB_1425d4ef1;
         }
       }
@@ -1398,7 +1404,7 @@ list<LUIElement_*,ntl::pool_allocator<ntl::internal::list_node<LUIElement_*>,ntl
 assign<ntl::pool_allocator<ntl::internal::list_node<LUIElement_*>,ntl::solitary_buffer_allocator>_>
           (list<LUIElement_*,ntl::pool_allocator<ntl::internal::list_node<LUIElement_*>,ntl::solitary_buffer_allocator>_>
            *this,list<LUIElement_*,ntl::pool_allocator<ntl::internal::list_node<LUIElement_*>,ntl::solitary_buffer_allocator>_>
-                 *param_1)
+                 *r_rhs)
 
 {
   list_head_base<ntl::internal::list_node<LUIElement_*>_> *plVar1;
@@ -1416,8 +1422,8 @@ assign<ntl::pool_allocator<ntl::internal::list_node<LUIElement_*>,ntl::solitary_
   }
   (plVar1->m_sentinel).mp_prev = &plVar1->m_sentinel;
   (this->m_listHead).m_sentinel.mp_next = &plVar1->m_sentinel;
-  plVar4 = (param_1->m_listHead).m_sentinel.mp_next;
-  if (plVar4 != &(param_1->m_listHead).m_sentinel) {
+  plVar4 = (r_rhs->m_listHead).m_sentinel.mp_next;
+  if (plVar4 != &(r_rhs->m_listHead).m_sentinel) {
     plVar2 = &this->_padding_;
     do {
       if (plVar4 == (list_node_base *)0x0) {
@@ -1462,7 +1468,7 @@ assign<ntl::pool_allocator<ntl::internal::list_node<LUIElement_*>,ntl::solitary_
       (plVar1->m_sentinel).mp_prev = plVar3;
       plVar3->mp_prev->mp_next = plVar3;
       plVar4 = plVar4->mp_next;
-    } while (plVar4 != &(param_1->m_listHead).m_sentinel);
+    } while (plVar4 != &(r_rhs->m_listHead).m_sentinel);
   }
   return;
 }
@@ -1477,13 +1483,13 @@ assign<ntl::pool_allocator<ntl::internal::list_node<LUIElement_*>,ntl::solitary_
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-void __cdecl LUIElement_Grid_MoveLineFromStartToEnd(LUIGridData *param_1,LUIGridAxisData *param_2)
+void __cdecl LUIElement_Grid_MoveLineFromStartToEnd(LUIGridData *gridData,LUIGridAxisData *axisData)
 
 {
   list_head_base<ntl::internal::list_node<LUIElement_*>_> *plVar1;
-  list_node_base **this;
+  list_node_base **p_posNode;
   list_head_base<ntl::internal::list_node<ntl::list<LUIElement_*,ntl::pool_allocator<ntl::internal::list_node<LUIElement_*>,ntl::solitary_buffer_allocator>_>_>_>
-  *this_00;
+  *p_posNode_00;
   longlong *plVar2;
   LUIGridAxis LVar3;
   int iVar4;
@@ -1498,15 +1504,15 @@ void __cdecl LUIElement_Grid_MoveLineFromStartToEnd(LUIGridData *param_1,LUIGrid
   int *piVar12;
   
   lVar10 = 0x10;
-  if (param_1->secondaryAxis != HORIZONTAL) {
+  if (gridData->secondaryAxis != HORIZONTAL) {
     lVar10 = 0x540;
   }
-  this_00 = &(param_1->gridContent).m_listHead;
-  if (param_2 == (LUIGridAxisData *)((longlong)&param_1->buildChildFunction + lVar10)) {
-    LVar3 = param_1->primaryAxis;
-    plVar11 = (param_1->gridContent).m_listHead.m_sentinel.mp_next;
-    if (plVar11 == &this_00->m_sentinel) {
-      if (plVar11 != (this_00->m_sentinel).mp_prev) {
+  p_posNode_00 = &(gridData->gridContent).m_listHead;
+  if (axisData == (LUIGridAxisData *)((longlong)&gridData->buildChildFunction + lVar10)) {
+    LVar3 = gridData->primaryAxis;
+    plVar11 = (gridData->gridContent).m_listHead.m_sentinel.mp_next;
+    if (plVar11 == &p_posNode_00->m_sentinel) {
+      if (plVar11 != (p_posNode_00->m_sentinel).mp_prev) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0x5f
                            ,ASSERT_TYPE_ASSERT,"( m_sentinel.mp_next == m_sentinel.mp_prev )","%s");
@@ -1515,16 +1521,16 @@ void __cdecl LUIElement_Grid_MoveLineFromStartToEnd(LUIGridData *param_1,LUIGrid
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0x89,
                          ASSERT_TYPE_ASSERT,"( empty() == false )","%s");
     }
-    plVar11 = (param_1->gridContent).m_listHead.m_sentinel.mp_next;
+    plVar11 = (gridData->gridContent).m_listHead.m_sentinel.mp_next;
     if (plVar11 == (list_node_base *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x164,
                          ASSERT_TYPE_ASSERT,"( p_node )","%s");
     }
     plVar11 = plVar11[2].mp_next;
-    plVar5 = (param_1->gridContent).m_listHead.m_sentinel.mp_next;
-    if (plVar5 == &this_00->m_sentinel) {
-      if (plVar5 != (this_00->m_sentinel).mp_prev) {
+    plVar5 = (gridData->gridContent).m_listHead.m_sentinel.mp_next;
+    if (plVar5 == &p_posNode_00->m_sentinel) {
+      if (plVar5 != (p_posNode_00->m_sentinel).mp_prev) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0x5f
                            ,ASSERT_TYPE_ASSERT,"( m_sentinel.mp_next == m_sentinel.mp_prev )","%s");
@@ -1533,7 +1539,7 @@ void __cdecl LUIElement_Grid_MoveLineFromStartToEnd(LUIGridData *param_1,LUIGrid
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0x89,
                          ASSERT_TYPE_ASSERT,"( empty() == false )","%s");
     }
-    plVar5 = (param_1->gridContent).m_listHead.m_sentinel.mp_next;
+    plVar5 = (gridData->gridContent).m_listHead.m_sentinel.mp_next;
     if (plVar5 == (list_node_base *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x164,
@@ -1543,12 +1549,12 @@ void __cdecl LUIElement_Grid_MoveLineFromStartToEnd(LUIGridData *param_1,LUIGrid
     list<LUIElement_*,ntl::pool_allocator<ntl::internal::list_node<LUIElement_*>,ntl::solitary_buffer_allocator>_>
     ::
     assign<ntl::pool_allocator<ntl::internal::list_node<LUIElement_*>,ntl::solitary_buffer_allocator>_>
-              (&param_1->scratch,
+              (&gridData->scratch,
                (list<LUIElement_*,ntl::pool_allocator<ntl::internal::list_node<LUIElement_*>,ntl::solitary_buffer_allocator>_>
                 *)(plVar5 + 1));
-    plVar5 = (param_1->gridContent).m_listHead.m_sentinel.mp_next;
-    if (plVar5 == &this_00->m_sentinel) {
-      if (plVar5 != (this_00->m_sentinel).mp_prev) {
+    plVar5 = (gridData->gridContent).m_listHead.m_sentinel.mp_next;
+    if (plVar5 == &p_posNode_00->m_sentinel) {
+      if (plVar5 != (p_posNode_00->m_sentinel).mp_prev) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0x5f
                            ,ASSERT_TYPE_ASSERT,"( m_sentinel.mp_next == m_sentinel.mp_prev )","%s");
@@ -1558,7 +1564,7 @@ void __cdecl LUIElement_Grid_MoveLineFromStartToEnd(LUIGridData *param_1,LUIGrid
                          ASSERT_TYPE_ASSERT,"( empty() == false )","%s");
     }
     plVar6 = (list_node<ntl::list<LUIElement_*,ntl::pool_allocator<ntl::internal::list_node<LUIElement_*>,ntl::solitary_buffer_allocator>_>_>
-              *)(param_1->gridContent).m_listHead.m_sentinel.mp_next;
+              *)(gridData->gridContent).m_listHead.m_sentinel.mp_next;
     if (plVar6 == (list_node<ntl::list<LUIElement_*,ntl::pool_allocator<ntl::internal::list_node<LUIElement_*>,ntl::solitary_buffer_allocator>_>_>
                    *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1567,7 +1573,7 @@ void __cdecl LUIElement_Grid_MoveLineFromStartToEnd(LUIGridData *param_1,LUIGrid
     }
     ntl::internal::
     list_head_base<ntl::internal::list_node<ntl::list<LUIElement_*,ntl::pool_allocator<ntl::internal::list_node<LUIElement_*>,ntl::solitary_buffer_allocator>_>_>_>
-    ::remove(this_00,plVar6);
+    ::remove(p_posNode_00,plVar6);
     plVar1 = &(plVar6->m_data).m_listHead;
     plVar5 = (plVar6->m_data).m_listHead.m_sentinel.mp_next;
     while (plVar5 != &plVar1->m_sentinel) {
@@ -1590,7 +1596,7 @@ void __cdecl LUIElement_Grid_MoveLineFromStartToEnd(LUIGridData *param_1,LUIGrid
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
                          ,0x139,ASSERT_TYPE_ASSERT,"( p_ptr )","%s");
     }
-    plVar2 = &(param_1->gridContent)._padding_;
+    plVar2 = &(gridData->gridContent)._padding_;
     plVar6->_padding_ = *plVar2;
     *plVar2 = (longlong)plVar6;
     if (plVar6 == (list_node<ntl::list<LUIElement_*,ntl::pool_allocator<ntl::internal::list_node<LUIElement_*>,ntl::solitary_buffer_allocator>_>_>
@@ -1614,8 +1620,9 @@ void __cdecl LUIElement_Grid_MoveLineFromStartToEnd(LUIGridData *param_1,LUIGrid
     (plVar6->m_data).m_listHead.m_sentinel.mp_next = &plVar1->m_sentinel;
     ntl::internal::
     list_head_base<ntl::internal::list_node<ntl::list<LUIElement_*,ntl::pool_allocator<ntl::internal::list_node<LUIElement_*>,ntl::solitary_buffer_allocator>_>_>_>
-    ::insert_before(this_00,(list_node<ntl::list<LUIElement_*,ntl::pool_allocator<ntl::internal::list_node<LUIElement_*>,ntl::solitary_buffer_allocator>_>_>
-                             *)this_00,plVar6);
+    ::insert_before(p_posNode_00,
+                    (list_node<ntl::list<LUIElement_*,ntl::pool_allocator<ntl::internal::list_node<LUIElement_*>,ntl::solitary_buffer_allocator>_>_>
+                     *)p_posNode_00,plVar6);
     (plVar6->m_data)._padding_ = 0;
     (plVar6->m_data)._padding_ = 0;
     (plVar6->m_data)._padding_ = 0;
@@ -1627,7 +1634,7 @@ void __cdecl LUIElement_Grid_MoveLineFromStartToEnd(LUIGridData *param_1,LUIGrid
     if (LVar3 != HORIZONTAL) {
       lVar10 = 0x554;
     }
-    piVar12 = (int *)((longlong)&param_1->buildChildFunction + lVar10);
+    piVar12 = (int *)((longlong)&gridData->buildChildFunction + lVar10);
     iVar4 = *piVar12;
     if (plVar11 == (list_node_base *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1643,13 +1650,13 @@ void __cdecl LUIElement_Grid_MoveLineFromStartToEnd(LUIGridData *param_1,LUIGrid
     list<LUIElement_*,ntl::pool_allocator<ntl::internal::list_node<LUIElement_*>,ntl::solitary_buffer_allocator>_>
     ::
     assign<ntl::pool_allocator<ntl::internal::list_node<LUIElement_*>,ntl::solitary_buffer_allocator>_>
-              (&plVar6->m_data,&param_1->scratch);
-    param_2->firstVisibleLine = param_2->firstVisibleLine + 1;
+              (&plVar6->m_data,&gridData->scratch);
+    axisData->firstVisibleLine = axisData->firstVisibleLine + 1;
   }
   else {
-    plVar11 = (param_1->gridContent).m_listHead.m_sentinel.mp_next;
-    if (plVar11 == &this_00->m_sentinel) {
-      param_2->firstVisibleLine = param_2->firstVisibleLine + 1;
+    plVar11 = (gridData->gridContent).m_listHead.m_sentinel.mp_next;
+    if (plVar11 == &p_posNode_00->m_sentinel) {
+      axisData->firstVisibleLine = axisData->firstVisibleLine + 1;
     }
     else {
       do {
@@ -1658,9 +1665,9 @@ void __cdecl LUIElement_Grid_MoveLineFromStartToEnd(LUIGridData *param_1,LUIGrid
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x67,
                              ASSERT_TYPE_ASSERT,"( mp_node )","%s");
         }
-        this = &plVar11[3].mp_next;
-        if (plVar11[4].mp_prev == (list_node_base *)this) {
-          if (plVar11[4].mp_prev != *this) {
+        p_posNode = &plVar11[3].mp_next;
+        if (plVar11[4].mp_prev == (list_node_base *)p_posNode) {
+          if (plVar11[4].mp_prev != *p_posNode) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",
                                0x5f,ASSERT_TYPE_ASSERT,
@@ -1673,8 +1680,8 @@ void __cdecl LUIElement_Grid_MoveLineFromStartToEnd(LUIGridData *param_1,LUIGrid
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x67,
                                ASSERT_TYPE_ASSERT,"( mp_node )","%s");
           }
-          if (plVar11[4].mp_prev == (list_node_base *)this) {
-            if (plVar11[4].mp_prev != *this) {
+          if (plVar11[4].mp_prev == (list_node_base *)p_posNode) {
+            if (plVar11[4].mp_prev != *p_posNode) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h"
                                  ,0x5f,ASSERT_TYPE_ASSERT,
@@ -1695,8 +1702,8 @@ void __cdecl LUIElement_Grid_MoveLineFromStartToEnd(LUIGridData *param_1,LUIGrid
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x67,
                                ASSERT_TYPE_ASSERT,"( mp_node )","%s");
           }
-          if (plVar11[4].mp_prev == (list_node_base *)this) {
-            if (plVar11[4].mp_prev != *this) {
+          if (plVar11[4].mp_prev == (list_node_base *)p_posNode) {
+            if (plVar11[4].mp_prev != *p_posNode) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h"
                                  ,0x5f,ASSERT_TYPE_ASSERT,
@@ -1713,7 +1720,7 @@ void __cdecl LUIElement_Grid_MoveLineFromStartToEnd(LUIGridData *param_1,LUIGrid
                                ,ASSERT_TYPE_ASSERT,"( p_node )","%s");
           }
           ntl::internal::list_head_base<ntl::internal::list_node<LUIElement_*>_>::remove
-                    ((list_head_base<ntl::internal::list_node<LUIElement_*>_> *)this,plVar9);
+                    ((list_head_base<ntl::internal::list_node<LUIElement_*>_> *)p_posNode,plVar9);
           if (plVar9 == (list_node<LUIElement_*> *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
@@ -1746,8 +1753,8 @@ void __cdecl LUIElement_Grid_MoveLineFromStartToEnd(LUIGridData *param_1,LUIGrid
           plVar9->_padding_ = 0;
           plVar9->m_data = pLVar8;
           ntl::internal::list_head_base<ntl::internal::list_node<LUIElement_*>_>::insert_before
-                    ((list_head_base<ntl::internal::list_node<LUIElement_*>_> *)this,
-                     (list_node<LUIElement_*> *)this,plVar9);
+                    ((list_head_base<ntl::internal::list_node<LUIElement_*>_> *)p_posNode,
+                     (list_node<LUIElement_*> *)p_posNode,plVar9);
         }
         if (plVar11 == (list_node_base *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1755,8 +1762,8 @@ void __cdecl LUIElement_Grid_MoveLineFromStartToEnd(LUIGridData *param_1,LUIGrid
                              ASSERT_TYPE_ASSERT,"( mp_node )","%s");
         }
         plVar11 = plVar11->mp_next;
-      } while (plVar11 != &this_00->m_sentinel);
-      param_2->firstVisibleLine = param_2->firstVisibleLine + 1;
+      } while (plVar11 != &p_posNode_00->m_sentinel);
+      axisData->firstVisibleLine = axisData->firstVisibleLine + 1;
     }
   }
   return;
@@ -1770,19 +1777,19 @@ ntl::internal::
 hash_table<int,float,ntl::fixed_pool_allocator<ntl::internal::hash_table_node<int,float>,20,8>,ntl::fixed_array<ntl::intrusive_slist<ntl::internal::hash_table_node<int,float>_>,53>,ntl::hash<int>,ntl::equal_to<int>,ntl::integral_constant<bool,1>_>
 ::find_and_remove_nodes
           (hash_table<int,float,ntl::fixed_pool_allocator<ntl::internal::hash_table_node<int,float>,20,8>,ntl::fixed_array<ntl::intrusive_slist<ntl::internal::hash_table_node<int,float>_>,53>,ntl::hash<int>,ntl::equal_to<int>,ntl::integral_constant<bool,1>_>
-           *this,intrusive_slist<ntl::internal::hash_table_node<int,float>_> *param_1,int *param_2,
-          integral_constant<bool,1> param_3)
+           *this,intrusive_slist<ntl::internal::hash_table_node<int,float>_> *r_bucket,int *r_keyVal
+          ,integral_constant<bool,1> __formal)
 
 {
   hash_table_node<int,float> *phVar1;
   hash_table_node<int,float> *phVar2;
-  hash_table_node<int,float> *phVar3;
+  hash_table_node<int,float> *p_nodePrev;
   
-  phVar1 = (hash_table_node<int,float> *)(param_1->m_listHead).m_sentinel.mp_next;
-  phVar3 = (hash_table_node<int,float> *)param_1;
+  phVar1 = (hash_table_node<int,float> *)(r_bucket->m_listHead).m_sentinel.mp_next;
+  p_nodePrev = (hash_table_node<int,float> *)r_bucket;
   while( true ) {
     phVar2 = phVar1;
-    if (phVar2 == (hash_table_node<int,float> *)param_1) {
+    if (phVar2 == (hash_table_node<int,float> *)r_bucket) {
       return 0;
     }
     if (phVar2 == (hash_table_node<int,float> *)0x0) {
@@ -1790,16 +1797,16 @@ hash_table<int,float,ntl::fixed_pool_allocator<ntl::internal::hash_table_node<in
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\slist\\intrusive_slist.h"
                          ,0x4e,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
     }
-    if (*(int *)&phVar2->field_0x8 == *param_2) break;
+    if (*(int *)&phVar2->field_0x8 == *r_keyVal) break;
     phVar1 = *(hash_table_node<int,float> **)phVar2;
-    phVar3 = phVar2;
+    p_nodePrev = phVar2;
   }
-  if (phVar3 == (hash_table_node<int,float> *)0x0) {
+  if (p_nodePrev == (hash_table_node<int,float> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\slist\\intrusive_slist.h",
                        0x16a,ASSERT_TYPE_ASSERT,"( p_thisNode )","%s");
   }
-  phVar1 = *(hash_table_node<int,float> **)&phVar3->field_0x0;
+  phVar1 = *(hash_table_node<int,float> **)&p_nodePrev->field_0x0;
   if (phVar1 != (hash_table_node<int,float> *)0x0) {
     if (*(longlong *)&phVar1->field_0x0 == 0) {
                     /* WARNING: Subroutine does not return */
@@ -1807,7 +1814,7 @@ hash_table<int,float,ntl::fixed_pool_allocator<ntl::internal::hash_table_node<in
                          ,0x16e,ASSERT_TYPE_ASSERT,"( p_afterDeleted )","%s");
     }
     slist_head_base<ntl::internal::hash_table_node<int,float>_>::remove_after
-              (&param_1->m_listHead,phVar3,phVar1);
+              (&r_bucket->m_listHead,p_nodePrev,phVar1);
     *(undefined8 *)&phVar1->field_0x0 = 0;
     if (phVar2 != (hash_table_node<int,float> *)0x0) {
       *(longlong *)phVar2 = this->_padding_;
@@ -1833,7 +1840,7 @@ hash_table<int,float,ntl::fixed_pool_allocator<ntl::internal::hash_table_node<in
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-void __cdecl LUIElement_Grid_MoveLineFromEndToStart(LUIGridData *param_1,LUIGridAxisData *param_2)
+void __cdecl LUIElement_Grid_MoveLineFromEndToStart(LUIGridData *gridData,LUIGridAxisData *axisData)
 
 {
   list_head_base<ntl::internal::list_node<LUIElement_*>_> *plVar1;
@@ -1854,13 +1861,13 @@ void __cdecl LUIElement_Grid_MoveLineFromEndToStart(LUIGridData *param_1,LUIGrid
   int *piVar13;
   
   lVar11 = 0x10;
-  if (param_1->secondaryAxis != HORIZONTAL) {
+  if (gridData->secondaryAxis != HORIZONTAL) {
     lVar11 = 0x540;
   }
-  if (param_2 == (LUIGridAxisData *)((longlong)&param_1->buildChildFunction + lVar11)) {
-    LVar4 = param_1->primaryAxis;
-    plVar2 = &(param_1->gridContent).m_listHead;
-    plVar12 = (param_1->gridContent).m_listHead.m_sentinel.mp_next;
+  if (axisData == (LUIGridAxisData *)((longlong)&gridData->buildChildFunction + lVar11)) {
+    LVar4 = gridData->primaryAxis;
+    plVar2 = &(gridData->gridContent).m_listHead;
+    plVar12 = (gridData->gridContent).m_listHead.m_sentinel.mp_next;
     if (plVar12 == &plVar2->m_sentinel) {
       if (plVar12 != (plVar2->m_sentinel).mp_prev) {
                     /* WARNING: Subroutine does not return */
@@ -1878,7 +1885,7 @@ void __cdecl LUIElement_Grid_MoveLineFromEndToStart(LUIGridData *param_1,LUIGrid
                          ASSERT_TYPE_ASSERT,"( p_node )","%s");
     }
     plVar12 = plVar12[2].mp_next;
-    plVar6 = (param_1->gridContent).m_listHead.m_sentinel.mp_next;
+    plVar6 = (gridData->gridContent).m_listHead.m_sentinel.mp_next;
     if (plVar6 == &plVar2->m_sentinel) {
       if (plVar6 != (plVar2->m_sentinel).mp_prev) {
                     /* WARNING: Subroutine does not return */
@@ -1899,10 +1906,10 @@ void __cdecl LUIElement_Grid_MoveLineFromEndToStart(LUIGridData *param_1,LUIGrid
     list<LUIElement_*,ntl::pool_allocator<ntl::internal::list_node<LUIElement_*>,ntl::solitary_buffer_allocator>_>
     ::
     assign<ntl::pool_allocator<ntl::internal::list_node<LUIElement_*>,ntl::solitary_buffer_allocator>_>
-              (&param_1->scratch,
+              (&gridData->scratch,
                (list<LUIElement_*,ntl::pool_allocator<ntl::internal::list_node<LUIElement_*>,ntl::solitary_buffer_allocator>_>
                 *)(plVar6 + 1));
-    plVar6 = (param_1->gridContent).m_listHead.m_sentinel.mp_next;
+    plVar6 = (gridData->gridContent).m_listHead.m_sentinel.mp_next;
     if (plVar6 == &plVar2->m_sentinel) {
       if (plVar6 != (plVar2->m_sentinel).mp_prev) {
                     /* WARNING: Subroutine does not return */
@@ -1946,7 +1953,7 @@ void __cdecl LUIElement_Grid_MoveLineFromEndToStart(LUIGridData *param_1,LUIGrid
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
                          ,0x139,ASSERT_TYPE_ASSERT,"( p_ptr )","%s");
     }
-    plVar3 = &(param_1->gridContent)._padding_;
+    plVar3 = &(gridData->gridContent)._padding_;
     plVar7->_padding_ = *plVar3;
     *plVar3 = (longlong)plVar7;
     if (plVar7 == (list_node<ntl::list<LUIElement_*,ntl::pool_allocator<ntl::internal::list_node<LUIElement_*>,ntl::solitary_buffer_allocator>_>_>
@@ -1971,7 +1978,7 @@ void __cdecl LUIElement_Grid_MoveLineFromEndToStart(LUIGridData *param_1,LUIGrid
     ntl::internal::
     list_head_base<ntl::internal::list_node<ntl::list<LUIElement_*,ntl::pool_allocator<ntl::internal::list_node<LUIElement_*>,ntl::solitary_buffer_allocator>_>_>_>
     ::insert_before(plVar2,(list_node<ntl::list<LUIElement_*,ntl::pool_allocator<ntl::internal::list_node<LUIElement_*>,ntl::solitary_buffer_allocator>_>_>
-                            *)(param_1->gridContent).m_listHead.m_sentinel.mp_next,plVar7);
+                            *)(gridData->gridContent).m_listHead.m_sentinel.mp_next,plVar7);
     (plVar7->m_data)._padding_ = 0;
     (plVar7->m_data)._padding_ = 0;
     (plVar7->m_data)._padding_ = 0;
@@ -1983,7 +1990,7 @@ void __cdecl LUIElement_Grid_MoveLineFromEndToStart(LUIGridData *param_1,LUIGrid
     if (LVar4 != HORIZONTAL) {
       lVar11 = 0x554;
     }
-    piVar13 = (int *)((longlong)&param_1->buildChildFunction + lVar11);
+    piVar13 = (int *)((longlong)&gridData->buildChildFunction + lVar11);
     iVar5 = *piVar13;
     if (plVar12 == (list_node_base *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1999,14 +2006,14 @@ void __cdecl LUIElement_Grid_MoveLineFromEndToStart(LUIGridData *param_1,LUIGrid
     list<LUIElement_*,ntl::pool_allocator<ntl::internal::list_node<LUIElement_*>,ntl::solitary_buffer_allocator>_>
     ::
     assign<ntl::pool_allocator<ntl::internal::list_node<LUIElement_*>,ntl::solitary_buffer_allocator>_>
-              (&plVar7->m_data,&param_1->scratch);
-    param_2->firstVisibleLine = param_2->firstVisibleLine + -1;
+              (&plVar7->m_data,&gridData->scratch);
+    axisData->firstVisibleLine = axisData->firstVisibleLine + -1;
   }
   else {
-    plVar12 = (param_1->gridContent).m_listHead.m_sentinel.mp_next;
-    plVar2 = &(param_1->gridContent).m_listHead;
+    plVar12 = (gridData->gridContent).m_listHead.m_sentinel.mp_next;
+    plVar2 = &(gridData->gridContent).m_listHead;
     if (plVar12 == &plVar2->m_sentinel) {
-      param_2->firstVisibleLine = param_2->firstVisibleLine + -1;
+      axisData->firstVisibleLine = axisData->firstVisibleLine + -1;
     }
     else {
       do {
@@ -2113,7 +2120,7 @@ void __cdecl LUIElement_Grid_MoveLineFromEndToStart(LUIGridData *param_1,LUIGrid
         }
         plVar12 = plVar12->mp_next;
       } while (plVar12 != &plVar2->m_sentinel);
-      param_2->firstVisibleLine = param_2->firstVisibleLine + -1;
+      axisData->firstVisibleLine = axisData->firstVisibleLine + -1;
     }
   }
   return;
@@ -2131,57 +2138,57 @@ void __cdecl LUIElement_Grid_MoveLineFromEndToStart(LUIGridData *param_1,LUIGrid
 
 void __cdecl
 LUIElement_Grid_LineUpElements
-          (LUIGridData *param_1,LUIElement *param_2,LUIElement *param_3,lua_State *param_4)
+          (LUIGridData *gridData,LUIElement *addChild,LUIElement *removeChild,lua_State *luaVM)
 
 {
   list_node_base **pplVar1;
-  list_head_base<ntl::internal::list_node<LUIElement_*>_> *this;
+  list_head_base<ntl::internal::list_node<LUIElement_*>_> *p_posNode;
   longlong *plVar2;
   LUIGridAxis LVar3;
   list_node<LUIElement_*> *plVar4;
   list_node_base *plVar5;
-  LUIElement *pLVar6;
-  int iVar7;
-  char *pcVar8;
-  list_node_base *plVar9;
-  list_node_base *plVar10;
-  int iVar11;
-  int iVar12;
-  char *pcVar13;
-  longlong lVar14;
+  LUIElement *element;
+  int iVar6;
+  char *filename;
+  list_node_base *plVar7;
+  list_node_base *plVar8;
+  int iVar9;
+  int iVar10;
+  char *expr;
+  longlong lVar11;
   
-  if (param_1->buildChildFunction != -2) {
+  if (gridData->buildChildFunction != -2) {
     return;
   }
-  this = &(param_1->scratch).m_listHead;
-  plVar10 = (param_1->scratch).m_listHead.m_sentinel.mp_next;
-  while (plVar10 != &this->m_sentinel) {
-    plVar9 = plVar10->mp_next;
-    plVar10->mp_prev = (list_node_base *)(param_1->scratch)._padding_;
-    (param_1->scratch)._padding_ = (longlong)plVar10;
-    plVar10 = plVar9;
+  p_posNode = &(gridData->scratch).m_listHead;
+  plVar8 = (gridData->scratch).m_listHead.m_sentinel.mp_next;
+  while (plVar8 != &p_posNode->m_sentinel) {
+    plVar7 = plVar8->mp_next;
+    plVar8->mp_prev = (list_node_base *)(gridData->scratch)._padding_;
+    (gridData->scratch)._padding_ = (longlong)plVar8;
+    plVar8 = plVar7;
   }
-  (this->m_sentinel).mp_prev = &this->m_sentinel;
-  (param_1->scratch).m_listHead.m_sentinel.mp_next = &this->m_sentinel;
-  plVar10 = (param_1->gridContent).m_listHead.m_sentinel.mp_next;
-  iVar11 = 0;
-  if (plVar10 != &(param_1->gridContent).m_listHead.m_sentinel) {
+  (p_posNode->m_sentinel).mp_prev = &p_posNode->m_sentinel;
+  (gridData->scratch).m_listHead.m_sentinel.mp_next = &p_posNode->m_sentinel;
+  plVar8 = (gridData->gridContent).m_listHead.m_sentinel.mp_next;
+  iVar9 = 0;
+  if (plVar8 != &(gridData->gridContent).m_listHead.m_sentinel) {
     do {
-      if (plVar10 == (list_node_base *)0x0) {
+      if (plVar8 == (list_node_base *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x67,
                            ASSERT_TYPE_ASSERT,"( mp_node )","%s");
       }
-      pplVar1 = &plVar10[3].mp_next;
-      for (plVar9 = plVar10[4].mp_prev; plVar9 != (list_node_base *)pplVar1;
-          plVar9 = plVar9->mp_next) {
-        if (plVar9 == (list_node_base *)0x0) {
+      pplVar1 = &plVar8[3].mp_next;
+      for (plVar7 = plVar8[4].mp_prev; plVar7 != (list_node_base *)pplVar1; plVar7 = plVar7->mp_next
+          ) {
+        if (plVar7 == (list_node_base *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x61,
                              ASSERT_TYPE_ASSERT,"( mp_node )","%s");
         }
-        if ((LUIElement *)plVar9[1].mp_prev != param_3) {
-          plVar2 = &(param_1->scratch)._padding_;
+        if ((LUIElement *)plVar7[1].mp_prev != removeChild) {
+          plVar2 = &(gridData->scratch)._padding_;
           if (*plVar2 == 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
@@ -2198,26 +2205,26 @@ LUIElement_Grid_LineUpElements
           *plVar2 = plVar4->_padding_;
           plVar4->_padding_ = 0;
           plVar4->_padding_ = 0;
-          plVar4->m_data = (LUIElement *)plVar9[1].mp_prev;
+          plVar4->m_data = (LUIElement *)plVar7[1].mp_prev;
           ntl::internal::list_head_base<ntl::internal::list_node<LUIElement_*>_>::insert_before
-                    (this,(list_node<LUIElement_*> *)this,plVar4);
-          iVar11 = iVar11 + 1;
+                    (p_posNode,(list_node<LUIElement_*> *)p_posNode,plVar4);
+          iVar9 = iVar9 + 1;
         }
       }
-      plVar9 = plVar10[4].mp_prev;
-      while (plVar9 != (list_node_base *)pplVar1) {
-        plVar5 = plVar9->mp_next;
-        plVar9->mp_prev = plVar10[2].mp_prev;
-        plVar10[2].mp_prev = plVar9;
-        plVar9 = plVar5;
+      plVar7 = plVar8[4].mp_prev;
+      while (plVar7 != (list_node_base *)pplVar1) {
+        plVar5 = plVar7->mp_next;
+        plVar7->mp_prev = plVar8[2].mp_prev;
+        plVar8[2].mp_prev = plVar7;
+        plVar7 = plVar5;
       }
       *pplVar1 = (list_node_base *)pplVar1;
-      plVar10[4].mp_prev = (list_node_base *)pplVar1;
-      plVar10 = plVar10->mp_next;
-    } while (plVar10 != &(param_1->gridContent).m_listHead.m_sentinel);
+      plVar8[4].mp_prev = (list_node_base *)pplVar1;
+      plVar8 = plVar8->mp_next;
+    } while (plVar8 != &(gridData->gridContent).m_listHead.m_sentinel);
   }
-  if (param_2 != (LUIElement *)0x0) {
-    plVar2 = &(param_1->scratch)._padding_;
+  if (addChild != (LUIElement *)0x0) {
+    plVar2 = &(gridData->scratch)._padding_;
     if (*plVar2 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
@@ -2234,73 +2241,73 @@ LUIElement_Grid_LineUpElements
     *plVar2 = plVar4->_padding_;
     plVar4->_padding_ = 0;
     plVar4->_padding_ = 0;
-    plVar4->m_data = param_2;
+    plVar4->m_data = addChild;
     ntl::internal::list_head_base<ntl::internal::list_node<LUIElement_*>_>::insert_before
-              (this,(list_node<LUIElement_*> *)this,plVar4);
-    iVar11 = iVar11 + 1;
+              (p_posNode,(list_node<LUIElement_*> *)p_posNode,plVar4);
+    iVar9 = iVar9 + 1;
   }
-  if (iVar11 != param_1->requestedNumChildren) {
+  if (iVar9 != gridData->requestedNumChildren) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_grid.cpp",0x25c
                        ,ASSERT_TYPE_ASSERT,"(numElements == gridData->requestedNumChildren)","%s");
   }
-  plVar10 = (param_1->gridContent).m_listHead.m_sentinel.mp_next;
-  if (plVar10 != &(param_1->gridContent).m_listHead.m_sentinel) {
-    lVar14 = 0x1c;
-    iVar11 = 0;
-    if (param_1->primaryAxis != HORIZONTAL) {
-      lVar14 = 0x54c;
-      iVar11 = 0;
+  plVar8 = (gridData->gridContent).m_listHead.m_sentinel.mp_next;
+  if (plVar8 != &(gridData->gridContent).m_listHead.m_sentinel) {
+    lVar11 = 0x1c;
+    iVar9 = 0;
+    if (gridData->primaryAxis != HORIZONTAL) {
+      lVar11 = 0x54c;
+      iVar9 = 0;
     }
     do {
-      iVar12 = 0;
-      if (0 < *(int *)((longlong)&param_1->buildChildFunction + lVar14)) {
+      iVar10 = 0;
+      if (0 < *(int *)((longlong)&gridData->buildChildFunction + lVar11)) {
         do {
-          plVar9 = (param_1->scratch).m_listHead.m_sentinel.mp_next;
-          if (plVar9 == &this->m_sentinel) {
-            if (plVar9 == (this->m_sentinel).mp_prev) {
+          plVar7 = (gridData->scratch).m_listHead.m_sentinel.mp_next;
+          if (plVar7 == &p_posNode->m_sentinel) {
+            if (plVar7 == (p_posNode->m_sentinel).mp_prev) {
               return;
             }
-            iVar11 = 0x5f;
-            pcVar13 = "( m_sentinel.mp_next == m_sentinel.mp_prev )";
-            pcVar8 = "c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h";
+            iVar9 = 0x5f;
+            expr = "( m_sentinel.mp_next == m_sentinel.mp_prev )";
+            filename = "c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h";
             goto LAB_1425d6fc3;
           }
-          if (plVar9 == (list_node_base *)0x0) {
+          if (plVar7 == (list_node_base *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x164
                                ,ASSERT_TYPE_ASSERT,"( p_node )","%s");
           }
-          pLVar6 = (LUIElement *)plVar9[1].mp_prev;
-          if (plVar10 == (list_node_base *)0x0) {
+          element = (LUIElement *)plVar7[1].mp_prev;
+          if (plVar8 == (list_node_base *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x67,
                                ASSERT_TYPE_ASSERT,"( mp_node )","%s");
           }
-          plVar9 = plVar10 + 2;
-          if (plVar10[2].mp_prev == (list_node_base *)0x0) {
+          plVar7 = plVar8 + 2;
+          if (plVar8[2].mp_prev == (list_node_base *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
                                ,0x70,ASSERT_TYPE_ASSERT,"( m_head.mp_next != 0 )",
                                "This container was memset to zero");
           }
-          if (plVar9->mp_prev == plVar9) {
+          if (plVar7->mp_prev == plVar7) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
                                ,0x12a,ASSERT_TYPE_ASSERT,"( !empty() )",
                                "Pool out of elements to allocate (Elem size=%zu, Num elems=%zu)");
           }
-          plVar4 = (list_node<LUIElement_*> *)plVar9->mp_prev;
-          plVar9->mp_prev = (list_node_base *)plVar4->_padding_;
+          plVar4 = (list_node<LUIElement_*> *)plVar7->mp_prev;
+          plVar7->mp_prev = (list_node_base *)plVar4->_padding_;
           plVar4->_padding_ = 0;
           plVar4->_padding_ = 0;
-          plVar4->m_data = pLVar6;
+          plVar4->m_data = element;
           ntl::internal::list_head_base<ntl::internal::list_node<LUIElement_*>_>::insert_before
-                    ((list_head_base<ntl::internal::list_node<LUIElement_*>_> *)&plVar10[3].mp_next,
-                     (list_node<LUIElement_*> *)&plVar10[3].mp_next,plVar4);
-          plVar9 = (param_1->scratch).m_listHead.m_sentinel.mp_next;
-          if (plVar9 == &this->m_sentinel) {
-            if (plVar9 == (this->m_sentinel).mp_prev) {
+                    ((list_head_base<ntl::internal::list_node<LUIElement_*>_> *)&plVar8[3].mp_next,
+                     (list_node<LUIElement_*> *)&plVar8[3].mp_next,plVar4);
+          plVar7 = (gridData->scratch).m_listHead.m_sentinel.mp_next;
+          if (plVar7 == &p_posNode->m_sentinel) {
+            if (plVar7 == (p_posNode->m_sentinel).mp_prev) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h"
                                  ,0x89,ASSERT_TYPE_ASSERT,"( empty() == false )","%s");
@@ -2310,71 +2317,71 @@ LUIElement_Grid_LineUpElements
                                0x5f,ASSERT_TYPE_ASSERT,
                                "( m_sentinel.mp_next == m_sentinel.mp_prev )","%s");
           }
-          plVar4 = (list_node<LUIElement_*> *)(param_1->scratch).m_listHead.m_sentinel.mp_next;
+          plVar4 = (list_node<LUIElement_*> *)(gridData->scratch).m_listHead.m_sentinel.mp_next;
           if (plVar4 == (list_node<LUIElement_*> *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x13f
                                ,ASSERT_TYPE_ASSERT,"( p_node )","%s");
           }
           ntl::internal::list_head_base<ntl::internal::list_node<LUIElement_*>_>::remove
-                    (this,plVar4);
+                    (p_posNode,plVar4);
           if (plVar4 == (list_node<LUIElement_*> *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
                                ,0x139,ASSERT_TYPE_ASSERT,"( p_ptr )","%s");
           }
-          plVar4->_padding_ = (param_1->scratch)._padding_;
-          (param_1->scratch)._padding_ = (longlong)plVar4;
-          LVar3 = param_1->primaryAxis;
-          LUI_PutElementOnTopOfStack(pLVar6,param_4);
-          iVar7 = iVar11;
+          plVar4->_padding_ = (gridData->scratch)._padding_;
+          (gridData->scratch)._padding_ = (longlong)plVar4;
+          LVar3 = gridData->primaryAxis;
+          LUI_PutElementOnTopOfStack(element,luaVM);
+          iVar6 = iVar9;
           if (LVar3 == VERTICAL) {
-            iVar7 = iVar12;
+            iVar6 = iVar10;
           }
-          lua_pushinteger(param_4,(longlong)iVar7);
-          lua_setfield(param_4,-2,"_gridContentRowIndex");
-          iVar7 = iVar11;
+          lua_pushinteger(luaVM,(longlong)iVar6);
+          lua_setfield(luaVM,-2,"_gridContentRowIndex");
+          iVar6 = iVar9;
           if (LVar3 == HORIZONTAL) {
-            iVar7 = iVar12;
+            iVar6 = iVar10;
           }
-          lua_pushinteger(param_4,(longlong)iVar7);
-          lua_setfield(param_4,-2,"_gridContentColumnIndex");
-          lua_settop(param_4,-2);
-          iVar12 = iVar12 + 1;
-        } while (iVar12 < *(int *)((longlong)&param_1->buildChildFunction + lVar14));
+          lua_pushinteger(luaVM,(longlong)iVar6);
+          lua_setfield(luaVM,-2,"_gridContentColumnIndex");
+          lua_settop(luaVM,-2);
+          iVar10 = iVar10 + 1;
+        } while (iVar10 < *(int *)((longlong)&gridData->buildChildFunction + lVar11));
       }
-      iVar11 = iVar11 + 1;
-      if (plVar10 == (list_node_base *)0x0) {
+      iVar9 = iVar9 + 1;
+      if (plVar8 == (list_node_base *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x74,
                            ASSERT_TYPE_ASSERT,"( mp_node )","%s");
       }
-      plVar10 = plVar10->mp_next;
-    } while (plVar10 != &(param_1->gridContent).m_listHead.m_sentinel);
+      plVar8 = plVar8->mp_next;
+    } while (plVar8 != &(gridData->gridContent).m_listHead.m_sentinel);
   }
-  plVar10 = (param_1->scratch).m_listHead.m_sentinel.mp_next;
-  if (plVar10 == &this->m_sentinel) {
-    if (plVar10 == (this->m_sentinel).mp_prev) {
+  plVar8 = (gridData->scratch).m_listHead.m_sentinel.mp_next;
+  if (plVar8 == &p_posNode->m_sentinel) {
+    if (plVar8 == (p_posNode->m_sentinel).mp_prev) {
       return;
     }
-    pcVar13 = "( m_sentinel.mp_next == m_sentinel.mp_prev )";
-    iVar11 = 0x5f;
-    pcVar8 = "c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h";
+    expr = "( m_sentinel.mp_next == m_sentinel.mp_prev )";
+    iVar9 = 0x5f;
+    filename = "c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h";
   }
   else {
-    iVar11 = 0x27e;
-    pcVar13 = "(gridData->scratch.empty())";
-    pcVar8 = "c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_grid.cpp";
+    iVar9 = 0x27e;
+    expr = "(gridData->scratch.empty())";
+    filename = "c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_grid.cpp";
   }
 LAB_1425d6fc3:
                     /* WARNING: Subroutine does not return */
-  CoreAssert_Handler(pcVar8,iVar11,ASSERT_TYPE_ASSERT,pcVar13,"%s");
+  CoreAssert_Handler(filename,iVar9,ASSERT_TYPE_ASSERT,expr,"%s");
 }
 
 
 // 1425DB4D0  LUIElement_Grid_ShuffleLines  (lui/lui_customelement_grid.cpp:643)
 
-void __cdecl LUIElement_Grid_ShuffleLines(LUIGridData *param_1,LUIGridAxisData *param_2)
+void __cdecl LUIElement_Grid_ShuffleLines(LUIGridData *gridData,LUIGridAxisData *axisData)
 
 {
   int iVar1;
@@ -2385,15 +2392,15 @@ void __cdecl LUIElement_Grid_ShuffleLines(LUIGridData *param_1,LUIGridAxisData *
   int local_res8 [2];
   int local_res18 [4];
   
-  if (param_1->numChildren != 0) {
+  if (gridData->numChildren != 0) {
     LUIElement_Grid_ComputeAxisBoundaries
-              (param_1,param_2,param_2->currentPosition,local_res8,local_res18);
-    if (param_1->buildChildFunction == -2) {
-      param_2->firstVisibleLine = local_res8[0];
-      param_2->lastVisibleLine = local_res18[0];
+              (gridData,axisData,axisData->currentPosition,local_res8,local_res18);
+    if (gridData->buildChildFunction == -2) {
+      axisData->firstVisibleLine = local_res8[0];
+      axisData->lastVisibleLine = local_res18[0];
       return;
     }
-    iVar1 = param_2->firstVisibleLine;
+    iVar1 = axisData->firstVisibleLine;
     iVar3 = 0;
     iVar4 = 0;
     uVar2 = iVar1 - local_res8[0] >> 0x1f;
@@ -2404,9 +2411,9 @@ void __cdecl LUIElement_Grid_ShuffleLines(LUIGridData *param_1,LUIGridAxisData *
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_grid.cpp",
                            0x29e,ASSERT_TYPE_ASSERT,"(numIterations < maxIterations)","%s");
       }
-      LUIElement_Grid_MoveLineFromStartToEnd(param_1,param_2);
+      LUIElement_Grid_MoveLineFromStartToEnd(gridData,axisData);
       iVar4 = iVar4 + 1;
-      iVar1 = param_2->firstVisibleLine;
+      iVar1 = axisData->firstVisibleLine;
     }
     while (local_res8[0] < iVar1) {
       if (iVar5 <= iVar3) {
@@ -2414,16 +2421,16 @@ void __cdecl LUIElement_Grid_ShuffleLines(LUIGridData *param_1,LUIGridAxisData *
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_grid.cpp",
                            0x2ac,ASSERT_TYPE_ASSERT,"(numIterations < maxIterations)","%s");
       }
-      LUIElement_Grid_MoveLineFromEndToStart(param_1,param_2);
+      LUIElement_Grid_MoveLineFromEndToStart(gridData,axisData);
       iVar3 = iVar3 + 1;
-      iVar1 = param_2->firstVisibleLine;
+      iVar1 = axisData->firstVisibleLine;
     }
     if (iVar1 != local_res8[0]) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_grid.cpp",
                          0x2b5,ASSERT_TYPE_ASSERT,"(axisData->firstVisibleLine == start)","%s");
     }
-    param_2->lastVisibleLine = local_res18[0];
+    axisData->lastVisibleLine = local_res18[0];
   }
   return;
 }
@@ -2438,21 +2445,21 @@ void __cdecl LUIElement_Grid_ShuffleLines(LUIGridData *param_1,LUIGridAxisData *
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-float __cdecl LUIElement_Grid_GetAxisLength(LUIElement *param_1,LUIGridAxis param_2)
+float __cdecl LUIElement_Grid_GetAxisLength(LUIElement *grid,LUIGridAxis axis)
 
 {
   float fVar1;
   LUIElementAxisPosition local_28;
   
-  if (param_2 == HORIZONTAL) {
-    local_28.offsets = *&(param_1->currentAnimationState).position.x.offsets;
-    local_28.global = *&(param_1->currentAnimationState).position.x.global;
-    local_28.anchors = *&(param_1->currentAnimationState).position.x.anchors;
+  if (axis == HORIZONTAL) {
+    local_28.offsets = *&(grid->currentAnimationState).position.x.offsets;
+    local_28.global = *&(grid->currentAnimationState).position.x.global;
+    local_28.anchors = *&(grid->currentAnimationState).position.x.anchors;
   }
   else {
-    local_28.offsets = *&(param_1->currentAnimationState).position.y.offsets;
-    local_28.global = *&(param_1->currentAnimationState).position.y.global;
-    local_28.anchors = *&(param_1->currentAnimationState).position.y.anchors;
+    local_28.offsets = *&(grid->currentAnimationState).position.y.offsets;
+    local_28.global = *&(grid->currentAnimationState).position.y.global;
+    local_28.anchors = *&(grid->currentAnimationState).position.y.anchors;
   }
   fVar1 = LUI_Measure(&local_28);
   return fVar1;
@@ -2471,8 +2478,7 @@ float __cdecl LUIElement_Grid_GetAxisLength(LUIElement *param_1,LUIGridAxis para
 
 float __cdecl
 LUIElement_Grid_MeasureLine
-          (LUIElement *param_1,LUIGridData *param_2,LUIGridAxis param_3,int param_4,
-          lua_State *param_5)
+          (LUIElement *grid,LUIGridData *gridData,LUIGridAxis axis,int lineNumber,lua_State *luaVM)
 
 {
   undefined8 *puVar1;
@@ -2484,95 +2490,95 @@ LUIElement_Grid_MeasureLine
   int iVar7;
   longlong lVar8;
   LUIElement *pLVar9;
-  LUIElementAxisPosition *pLVar10;
-  longlong lVar11;
-  ulonglong uVar12;
-  undefined8 *puVar13;
-  int iVar14;
-  undefined8 *puVar15;
-  longlong lVar16;
-  undefined1 auVar17 [64];
+  LUIElementAxisPosition *axisPosition;
+  longlong lVar10;
+  ulonglong uVar11;
+  undefined8 *puVar12;
+  int iVar13;
+  undefined8 *puVar14;
+  longlong lVar15;
+  undefined1 auVar16 [64];
   undefined1 extraout_var_00 [60];
-  float fVar18;
-  undefined1 auVar19 [64];
+  float fVar17;
+  undefined1 auVar18 [64];
   LUIElementAxisPosition local_78;
   LUIElementAxisPosition local_58 [2];
   undefined1 extraout_var [60];
   
-  lVar16 = 0x1c;
-  uVar12 = CONCAT44(0,param_4);
+  lVar15 = 0x1c;
+  uVar11 = CONCAT44(0,lineNumber);
   lVar8 = 0x1c;
-  if (param_3 != HORIZONTAL) {
+  if (axis != HORIZONTAL) {
     lVar8 = 0x54c;
   }
-  if (-1 < *(int *)((longlong)&param_2->buildChildFunction + lVar8)) {
-    if (param_4 < 0) {
+  if (-1 < *(int *)((longlong)&gridData->buildChildFunction + lVar8)) {
+    if (lineNumber < 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_grid.cpp",
                          0x2c7,ASSERT_TYPE_ASSERT,"(lineNumber >= 0)","%s");
     }
-    if (*(int *)((longlong)&param_2->buildChildFunction + lVar8) <= param_4) {
+    if (*(int *)((longlong)&gridData->buildChildFunction + lVar8) <= lineNumber) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_grid.cpp",
                          0x2c8,ASSERT_TYPE_ASSERT,"(lineNumber < axisData->numLines)","%s");
     }
   }
   lVar8 = 0x3c;
-  if (param_3 != HORIZONTAL) {
+  if (axis != HORIZONTAL) {
     lVar8 = 0x56c;
   }
-  auVar19 = ZEXT1264(ZEXT812(0));
-  fVar18 = *(float *)((longlong)&param_2->buildChildFunction + lVar8);
-  if (0.0 < fVar18) {
-    return fVar18;
+  auVar18 = ZEXT1264(ZEXT812(0));
+  fVar17 = *(float *)((longlong)&gridData->buildChildFunction + lVar8);
+  if (0.0 < fVar17) {
+    return fVar17;
   }
   LVar6 = GRID_CHILD_DYNAMIC_HEIGHT;
-  if (param_3 == HORIZONTAL) {
+  if (axis == HORIZONTAL) {
     LVar6 = GRID_CHILD_DYNAMIC_WIDTH;
   }
   lVar8 = 0x380;
-  if (param_3 != HORIZONTAL) {
+  if (axis != HORIZONTAL) {
     lVar8 = 0x8b0;
   }
   auVar4._8_8_ = 0;
-  auVar4._0_8_ = uVar12;
-  lVar11 = SUB168(ZEXT816(0x3521cfb2b78c1353) * auVar4,8);
-  uVar12 = uVar12 + ((uVar12 - lVar11 >> 1) + lVar11 >> 5) * -0x35;
-  if (0x34 < uVar12) {
+  auVar4._0_8_ = uVar11;
+  lVar10 = SUB168(ZEXT816(0x3521cfb2b78c1353) * auVar4,8);
+  uVar11 = uVar11 + ((uVar11 - lVar10 >> 1) + lVar10 >> 5) * -0x35;
+  if (0x34 < uVar11) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\array\\fixed_array.h",0x57,
                        ASSERT_TYPE_ASSERT,"( index < size() )","%s");
   }
-  puVar1 = (undefined8 *)((longlong)param_2 + uVar12 * 8 + lVar8);
-  puVar15 = (undefined8 *)0x0;
-  for (puVar2 = (undefined8 *)*puVar1; puVar13 = puVar15, puVar2 != puVar1;
+  puVar1 = (undefined8 *)((longlong)gridData + uVar11 * 8 + lVar8);
+  puVar14 = (undefined8 *)0x0;
+  for (puVar2 = (undefined8 *)*puVar1; puVar12 = puVar14, puVar2 != puVar1;
       puVar2 = (undefined8 *)*puVar2) {
     if (puVar2 == (undefined8 *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\slist\\intrusive_slist.h"
                          ,0x4e,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
     }
-    puVar13 = puVar2;
-    if (*(int *)(puVar2 + 1) == param_4) break;
+    puVar12 = puVar2;
+    if (*(int *)(puVar2 + 1) == lineNumber) break;
   }
-  if (puVar13 != (undefined8 *)0x0) {
-    fVar18 = *(float *)((longlong)puVar13 + 0xc);
+  if (puVar12 != (undefined8 *)0x0) {
+    fVar17 = *(float *)((longlong)puVar12 + 0xc);
     goto LAB_1425d76ff;
   }
   bVar5 = false;
-  if (param_2->buildChildFunction == -2) {
-    if (param_3 == HORIZONTAL) {
-      lVar16 = 0x54c;
+  if (gridData->buildChildFunction == -2) {
+    if (axis == HORIZONTAL) {
+      lVar15 = 0x54c;
     }
-    if (0 < *(int *)((longlong)&param_2->buildChildFunction + lVar16)) {
+    if (0 < *(int *)((longlong)&gridData->buildChildFunction + lVar15)) {
       do {
-        iVar14 = (int)puVar15;
-        iVar7 = iVar14;
-        if (param_3 == param_2->primaryAxis) {
-          iVar7 = param_4;
+        iVar13 = (int)puVar14;
+        iVar7 = iVar13;
+        if (axis == gridData->primaryAxis) {
+          iVar7 = lineNumber;
         }
         pLVar9 = LUIElement_Grid_GetElementAtPosition_Internal
-                           (param_2,iVar7,(iVar14 - iVar7) + param_4);
+                           (gridData,iVar7,(iVar13 - iVar7) + lineNumber);
         if (pLVar9 != (LUIElement *)0x0) {
           if (((pLVar9->currentAnimationState).flags & 1) == 0) {
                     /* WARNING: Subroutine does not return */
@@ -2580,67 +2586,67 @@ LUIElement_Grid_MeasureLine
                                ,0x2df,ASSERT_TYPE_ASSERT,
                                "(child->currentAnimationState.flags & ( 1 << 0 ))","%s");
           }
-          if (param_3 == HORIZONTAL) {
+          if (axis == HORIZONTAL) {
             local_78.offsets = *&(pLVar9->currentAnimationState).position.x.offsets;
             local_78.global = *&(pLVar9->currentAnimationState).position.x.global;
             local_78.anchors = *&(pLVar9->currentAnimationState).position.x.anchors;
-            pLVar10 = &local_78;
+            axisPosition = &local_78;
           }
           else {
             local_58[0].offsets = *&(pLVar9->currentAnimationState).position.y.offsets;
             local_58[0].global = *&(pLVar9->currentAnimationState).position.y.global;
             local_58[0].anchors = *&(pLVar9->currentAnimationState).position.y.anchors;
-            pLVar10 = local_58;
+            axisPosition = local_58;
           }
-          auVar17._0_4_ = LUI_Measure(pLVar10);
-          auVar17._4_60_ = extraout_var;
-          auVar4 = vmaxss_avx(auVar17._0_16_,auVar19._0_16_);
-          auVar19 = ZEXT1664(auVar4);
+          auVar16._0_4_ = LUI_Measure(axisPosition);
+          auVar16._4_60_ = extraout_var;
+          auVar4 = vmaxss_avx(auVar16._0_16_,auVar18._0_16_);
+          auVar18 = ZEXT1664(auVar4);
           bVar5 = (bool)(bVar5 | (pLVar9->usageFlags & LVar6) != NONE);
         }
-        puVar15 = (undefined8 *)(ulonglong)(iVar14 + 1U);
-      } while ((int)(iVar14 + 1U) < *(int *)((longlong)&param_2->buildChildFunction + lVar16));
+        puVar14 = (undefined8 *)(ulonglong)(iVar13 + 1U);
+      } while ((int)(iVar13 + 1U) < *(int *)((longlong)&gridData->buildChildFunction + lVar15));
       goto LAB_1425d76db;
     }
   }
   else {
     lVar8 = 0x538;
-    if (param_3 != HORIZONTAL) {
+    if (axis != HORIZONTAL) {
       lVar8 = 0xa68;
     }
-    if (*(int *)((longlong)&param_2->buildChildFunction + lVar8) == 0) {
+    if (*(int *)((longlong)&gridData->buildChildFunction + lVar8) == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_grid.cpp",
                          0x2ea,ASSERT_TYPE_ASSERT,"(axisData->measureLineFunction)","%s");
     }
-    bVar5 = LUI_ElementHasWeakTableEntry(param_1,param_5);
+    bVar5 = LUI_ElementHasWeakTableEntry(grid,luaVM);
     if (!bVar5) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_grid.cpp",
                          0x2eb,ASSERT_TYPE_ASSERT,"(LUI_ElementHasWeakTableEntry( grid, luaVM ))",
                          "%s");
     }
-    LUI_PutElementOnTopOfStack(param_1,param_5);
-    lua_getfield(param_5,-1,"_gridFunctionRefs");
-    lua_rawgeti(param_5,-1,*(int *)((longlong)&param_2->buildChildFunction + lVar8));
-    lua_remove(param_5,-2);
-    lua_remove(param_5,-2);
-    lua_pushnumber(param_5,(double)param_4);
-    LUI_PutElementOnTopOfStack(param_1,param_5);
-    iVar7 = LuaShared_PCall(param_5,2,1);
+    LUI_PutElementOnTopOfStack(grid,luaVM);
+    lua_getfield(luaVM,-1,"_gridFunctionRefs");
+    lua_rawgeti(luaVM,-1,*(int *)((longlong)&gridData->buildChildFunction + lVar8));
+    lua_remove(luaVM,-2);
+    lua_remove(luaVM,-2);
+    lua_pushnumber(luaVM,(double)lineNumber);
+    LUI_PutElementOnTopOfStack(grid,luaVM);
+    iVar7 = LuaShared_PCall(luaVM,2,1);
     if (iVar7 != 0) {
-      LUI_ReportError("Error while measuring UI grid content.\n",param_5);
+      LUI_ReportError("Error while measuring UI grid content.\n",luaVM);
       LUI_HandleLuaError(iVar7);
     }
-    iVar7 = lua_isnumber(param_5,-1);
+    iVar7 = lua_isnumber(luaVM,-1);
     if (iVar7 == 0) {
-      LUI_ReportError("Invalid grid element measurements.\n",param_5);
+      LUI_ReportError("Invalid grid element measurements.\n",luaVM);
     }
-    auVar19._0_4_ = lui_tonumber32(param_5,-1);
-    auVar19._4_60_ = extraout_var_00;
-    auVar19 = ZEXT1664(auVar19._0_16_);
-    lua_settop(param_5,-2);
-    plVar3 = (param_2->gridContent).m_listHead.m_sentinel.mp_next;
+    auVar18._0_4_ = lui_tonumber32(luaVM,-1);
+    auVar18._4_60_ = extraout_var_00;
+    auVar18 = ZEXT1664(auVar18._0_16_);
+    lua_settop(luaVM,-2);
+    plVar3 = (gridData->gridContent).m_listHead.m_sentinel.mp_next;
     if (plVar3 == (list_node_base *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x67,
@@ -2655,20 +2661,20 @@ LUIElement_Grid_MeasureLine
     bVar5 = (*(LUIElementUsageFlag *)((longlong)&plVar3[1].mp_prev[0x13].mp_next + 4) & LVar6) !=
             NONE;
 LAB_1425d76db:
-    fVar18 = auVar19._0_4_;
+    fVar17 = auVar18._0_4_;
     if (bVar5) goto LAB_1425d76ff;
   }
   lVar8 = 0x40;
-  if (param_3 != HORIZONTAL) {
+  if (axis != HORIZONTAL) {
     lVar8 = 0x570;
   }
   LUICache<int,float,20,ntl::hash<int>_>::store
             ((LUICache<int,float,20,ntl::hash<int>_> *)
-             ((longlong)&param_2->buildChildFunction + lVar8),param_4,auVar19._0_4_);
-  fVar18 = auVar19._0_4_;
+             ((longlong)&gridData->buildChildFunction + lVar8),lineNumber,auVar18._0_4_);
+  fVar17 = auVar18._0_4_;
 LAB_1425d76ff:
-  if (1.0 <= fVar18) {
-    return fVar18;
+  if (1.0 <= fVar17) {
+    return fVar17;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_grid.cpp",0x30c,
@@ -2687,112 +2693,112 @@ LAB_1425d76ff:
 
 float __cdecl
 LUIElement_Grid_ConvertLineDistanceToPixels
-          (LUIElement *param_1,LUIGridData *param_2,LUIGridAxis param_3,float param_4,float param_5,
-          lua_State *param_6)
+          (LUIElement *grid,LUIGridData *gridData,LUIGridAxis axis,float lineStart,float lineEnd,
+          lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
-  int iVar3;
-  longlong lVar4;
-  float fVar5;
+  int lineNumber;
+  longlong lVar3;
+  float fVar4;
+  undefined1 auVar5 [16];
   undefined1 auVar6 [16];
   undefined1 auVar7 [16];
-  undefined1 auVar8 [16];
   undefined1 in_register_000012c4 [60];
+  undefined1 auVar8 [64];
   undefined1 auVar9 [64];
-  undefined1 auVar10 [64];
+  undefined1 auVar10 [16];
   undefined1 auVar11 [16];
-  undefined1 auVar12 [16];
-  undefined1 auVar14 [64];
-  undefined1 auVar15 [64];
-  undefined1 auVar16 [16];
-  undefined1 auVar18 [64];
-  undefined1 auVar19 [64];
   undefined1 auVar13 [64];
+  undefined1 auVar14 [64];
+  undefined1 auVar15 [16];
   undefined1 auVar17 [64];
+  undefined1 auVar18 [64];
+  undefined1 auVar12 [64];
+  undefined1 auVar16 [64];
   
-  auVar19._4_60_ = in_register_000012c4;
-  auVar19._0_4_ = param_4;
-  lVar4 = 0x10;
-  if (param_3 != HORIZONTAL) {
-    lVar4 = 0x540;
+  auVar18._4_60_ = in_register_000012c4;
+  auVar18._0_4_ = lineStart;
+  lVar3 = 0x10;
+  if (axis != HORIZONTAL) {
+    lVar3 = 0x540;
   }
-  auVar7 = auVar19._0_16_;
-  auVar19 = ZEXT1664(auVar7);
-  auVar6 = vminss_avx(auVar7,ZEXT416((uint)param_5));
+  auVar6 = auVar18._0_16_;
   auVar18 = ZEXT1664(auVar6);
-  auVar7 = vmaxss_avx(auVar7,ZEXT416((uint)param_5));
-  auVar15 = ZEXT1664(auVar7);
-  auVar16._0_12_ = ZEXT812(0);
-  auVar16._12_4_ = 0;
-  auVar17 = ZEXT1664(auVar16);
-  auVar11._0_12_ = ZEXT812(0);
-  auVar13 = ZEXT1264(auVar11._0_12_);
-  auVar11._12_4_ = 0;
-  fVar5 = 0.0;
-  if (param_4 != param_5) {
-    auVar8._0_12_ = ZEXT412(0);
-    auVar8._12_4_ = 0;
+  auVar5 = vminss_avx(auVar6,ZEXT416((uint)lineEnd));
+  auVar17 = ZEXT1664(auVar5);
+  auVar6 = vmaxss_avx(auVar6,ZEXT416((uint)lineEnd));
+  auVar14 = ZEXT1664(auVar6);
+  auVar15._0_12_ = ZEXT812(0);
+  auVar15._12_4_ = 0;
+  auVar16 = ZEXT1664(auVar15);
+  auVar10._0_12_ = ZEXT812(0);
+  auVar12 = ZEXT1264(auVar10._0_12_);
+  auVar10._12_4_ = 0;
+  fVar4 = 0.0;
+  if (lineStart != lineEnd) {
+    auVar7._0_12_ = ZEXT412(0);
+    auVar7._12_4_ = 0;
+    auVar5._4_8_ = SUB128(ZEXT812(0),4);
+    auVar5._12_4_ = 0;
+    auVar5 = vroundss_avx(auVar7,auVar5,1);
+    lineNumber = (int)auVar5._0_4_;
     auVar6._4_8_ = SUB128(ZEXT812(0),4);
     auVar6._12_4_ = 0;
-    auVar6 = vroundss_avx(auVar8,auVar6,1);
-    iVar3 = (int)auVar6._0_4_;
-    auVar7._4_8_ = SUB128(ZEXT812(0),4);
-    auVar7._12_4_ = 0;
-    auVar7 = vroundss_avx(auVar8,auVar7,2);
-    auVar14 = ZEXT464(0x3f800000);
-    auVar6 = auVar14._0_16_;
-    iVar2 = iVar3;
-    for (; iVar3 < (int)auVar7._0_4_; iVar3 = iVar3 + 1) {
+    auVar6 = vroundss_avx(auVar7,auVar6,2);
+    auVar13 = ZEXT464(0x3f800000);
+    auVar5 = auVar13._0_16_;
+    iVar2 = lineNumber;
+    for (; lineNumber < (int)auVar6._0_4_; lineNumber = lineNumber + 1) {
       iVar2 = iVar2 + 1;
-      fVar5 = (float)iVar3;
-      if (auVar18._0_4_ <= fVar5) {
-        if ((float)iVar2 <= auVar15._0_4_) {
-          auVar9 = ZEXT1664(auVar14._0_16_);
+      fVar4 = (float)lineNumber;
+      if (auVar17._0_4_ <= fVar4) {
+        if ((float)iVar2 <= auVar14._0_4_) {
+          auVar8 = ZEXT1664(auVar13._0_16_);
         }
         else {
-          auVar9 = ZEXT464((uint)(auVar15._0_4_ - fVar5));
+          auVar8 = ZEXT464((uint)(auVar14._0_4_ - fVar4));
         }
       }
       else {
-        auVar9 = ZEXT464((uint)(auVar14._0_4_ - (auVar18._0_4_ - fVar5)));
+        auVar8 = ZEXT464((uint)(auVar13._0_4_ - (auVar17._0_4_ - fVar4)));
       }
-      iVar1 = *(int *)((longlong)&param_2->maxVelocity + lVar4);
-      if ((iVar1 < 1) || (iVar3 != iVar1 + -1)) {
-        auVar10 = ZEXT464(*(uint *)((longlong)&param_2->refreshChildFunction + lVar4));
+      iVar1 = *(int *)((longlong)&gridData->maxVelocity + lVar3);
+      if ((iVar1 < 1) || (lineNumber != iVar1 + -1)) {
+        auVar9 = ZEXT464(*(uint *)((longlong)&gridData->refreshChildFunction + lVar3));
       }
       else {
-        auVar10 = ZEXT1664(auVar17._0_16_);
+        auVar9 = ZEXT1664(auVar16._0_16_);
       }
-      fVar5 = LUIElement_Grid_MeasureLine(param_1,param_2,param_3,iVar3,param_6);
-      auVar6 = auVar14._0_16_;
-      auVar16 = auVar17._0_16_;
-      param_4 = auVar19._0_4_;
-      fVar5 = auVar13._0_4_ + (fVar5 + auVar10._0_4_) * auVar9._0_4_;
-      auVar13 = ZEXT464((uint)fVar5);
-      auVar11 = ZEXT416((uint)fVar5);
+      fVar4 = LUIElement_Grid_MeasureLine(grid,gridData,axis,lineNumber,luaVM);
+      auVar5 = auVar13._0_16_;
+      auVar15 = auVar16._0_16_;
+      lineStart = auVar18._0_4_;
+      fVar4 = auVar12._0_4_ + (fVar4 + auVar9._0_4_) * auVar8._0_4_;
+      auVar12 = ZEXT464((uint)fVar4);
+      auVar10 = ZEXT416((uint)fVar4);
     }
-    auVar12 = auVar11;
-    if (param_5 < param_4) {
-      auVar12._0_4_ = auVar11._0_4_ ^ 0x80000000;
-      auVar12._4_4_ = 0x80000000;
-      auVar12._8_4_ = auVar11._8_4_ ^ 0x80000000;
-      auVar12._12_4_ = auVar11._12_4_ ^ 0x80000000;
+    auVar11 = auVar10;
+    if (lineEnd < lineStart) {
+      auVar11._0_4_ = auVar10._0_4_ ^ 0x80000000;
+      auVar11._4_4_ = 0x80000000;
+      auVar11._8_4_ = auVar10._8_4_ ^ 0x80000000;
+      auVar11._12_4_ = auVar10._12_4_ ^ 0x80000000;
     }
-    auVar7 = vcmpss_avx(auVar16,auVar12,2);
-    auVar7 = vblendvps_avx(SUB6416(ZEXT464(0xbf800000),0),auVar6,auVar7);
-    auVar16 = vcmpss_avx(auVar16,ZEXT416((uint)(param_5 - param_4)),2);
-    auVar6 = vblendvps_avx(SUB6416(ZEXT464(0xbf800000),0),auVar6,auVar16);
-    if (auVar7._0_4_ != auVar6._0_4_) {
+    auVar6 = vcmpss_avx(auVar15,auVar11,2);
+    auVar6 = vblendvps_avx(SUB6416(ZEXT464(0xbf800000),0),auVar5,auVar6);
+    auVar15 = vcmpss_avx(auVar15,ZEXT416((uint)(lineEnd - lineStart)),2);
+    auVar5 = vblendvps_avx(SUB6416(ZEXT464(0xbf800000),0),auVar5,auVar15);
+    if (auVar6._0_4_ != auVar5._0_4_) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_grid.cpp",
                          0x337,ASSERT_TYPE_ASSERT,
                          "(I_fsign( pixelDistance ) == I_fsign( lineEnd - lineStart ))","%s");
     }
-    fVar5 = auVar12._0_4_;
+    fVar4 = auVar11._0_4_;
   }
-  return fVar5;
+  return fVar4;
 }
 
 
@@ -2807,92 +2813,92 @@ LUIElement_Grid_ConvertLineDistanceToPixels
 
 float __cdecl
 LUIElement_Grid_ConvertPixelDistanceToLines
-          (LUIElement *param_1,LUIGridData *param_2,LUIGridAxis param_3,float param_4,float param_5,
-          lua_State *param_6)
+          (LUIElement *grid,LUIGridData *gridData,LUIGridAxis axis,float linePosition,
+          float pixelOffset,lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   bool bVar3;
   bool bVar4;
-  int iVar5;
-  longlong lVar6;
-  float fVar7;
-  undefined1 auVar8 [16];
-  float fVar9;
-  undefined1 auVar10 [16];
-  float fVar11;
-  undefined1 auVar12 [16];
+  int lineNumber;
+  longlong lVar5;
+  float fVar6;
+  undefined1 auVar7 [16];
+  float fVar8;
+  undefined1 auVar9 [16];
+  float fVar10;
+  undefined1 auVar11 [16];
   undefined1 in_register_000012c4 [60];
+  undefined1 auVar12 [64];
   undefined1 auVar13 [64];
-  undefined1 auVar14 [64];
+  undefined1 auVar14 [16];
   undefined1 auVar15 [16];
-  undefined1 auVar16 [16];
-  undefined1 auVar17 [64];
-  undefined1 auVar18 [16];
-  undefined1 auVar19 [64];
+  undefined1 auVar16 [64];
+  undefined1 auVar17 [16];
+  undefined1 auVar18 [64];
+  float fVar19;
   float fVar20;
-  float fVar21;
-  undefined1 auVar22 [64];
-  float fVar23;
+  undefined1 auVar21 [64];
+  float fVar22;
+  undefined1 auVar23 [64];
   undefined1 auVar24 [64];
-  undefined1 auVar25 [64];
   
-  auVar13._4_60_ = in_register_000012c4;
-  auVar13._0_4_ = param_4;
-  lVar6 = 0x10;
-  if (param_3 != HORIZONTAL) {
-    lVar6 = 0x540;
+  auVar12._4_60_ = in_register_000012c4;
+  auVar12._0_4_ = linePosition;
+  lVar5 = 0x10;
+  if (axis != HORIZONTAL) {
+    lVar5 = 0x540;
   }
-  auVar22 = ZEXT464((uint)param_5);
-  fVar23 = ABS(param_5);
-  auVar12._0_12_ = ZEXT812(0);
-  auVar12._12_4_ = 0;
-  auVar19 = ZEXT1664(auVar12);
-  auVar25 = ZEXT464(0x3f800000);
-  auVar12 = vcmpss_avx(auVar12,ZEXT416((uint)param_5),2);
-  auVar12 = vblendvps_avx(SUB6416(ZEXT464(0xbf800000),0),auVar25._0_16_,auVar12);
-  fVar9 = auVar12._0_4_;
-  auVar12 = auVar13._0_16_;
-  auVar13 = ZEXT1664(auVar12);
-  fVar20 = 0.0;
-  if (0.0 < fVar23) {
-    auVar24 = ZEXT1264(ZEXT812(0));
+  auVar21 = ZEXT464((uint)pixelOffset);
+  fVar22 = ABS(pixelOffset);
+  auVar11._0_12_ = ZEXT812(0);
+  auVar11._12_4_ = 0;
+  auVar18 = ZEXT1664(auVar11);
+  auVar24 = ZEXT464(0x3f800000);
+  auVar11 = vcmpss_avx(auVar11,ZEXT416((uint)pixelOffset),2);
+  auVar11 = vblendvps_avx(SUB6416(ZEXT464(0xbf800000),0),auVar24._0_16_,auVar11);
+  fVar8 = auVar11._0_4_;
+  auVar11 = auVar12._0_16_;
+  auVar12 = ZEXT1664(auVar11);
+  fVar19 = 0.0;
+  if (0.0 < fVar22) {
+    auVar23 = ZEXT1264(ZEXT812(0));
     do {
-      auVar15._0_4_ = (float)*(int *)((longlong)&param_2->maxVelocity + lVar6);
-      auVar15._4_8_ = SUB128(ZEXT812(0),4);
-      auVar15._12_4_ = 0;
-      fVar7 = auVar19._0_4_;
-      if (auVar15._0_4_ < fVar7) {
+      auVar14._0_4_ = (float)*(int *)((longlong)&gridData->maxVelocity + lVar5);
+      auVar14._4_8_ = SUB128(ZEXT812(0),4);
+      auVar14._12_4_ = 0;
+      fVar6 = auVar18._0_4_;
+      if (auVar14._0_4_ < fVar6) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vector.h",0x2c9,
                            ASSERT_TYPE_SANITY,"( min ) <= ( max )","min <= max\n\t%g, %g");
       }
-      iVar1 = *(int *)((longlong)&param_2->maxVelocity + lVar6);
-      auVar18 = auVar19._0_16_;
-      auVar12 = vmaxss_avx(auVar13._0_16_,auVar18);
-      auVar12 = vminss_avx(auVar12,auVar15);
-      auVar13 = ZEXT1664(auVar12);
-      fVar11 = auVar12._0_4_;
-      auVar8._4_8_ = SUB128(ZEXT812(0),4);
-      auVar8._0_4_ = fVar11;
-      auVar8._12_4_ = 0;
-      auVar12 = vroundss_avx(auVar24._0_16_,auVar8,1);
-      fVar21 = fVar11 - auVar12._0_4_;
-      if (fVar21 == fVar7) {
-        auVar12 = vroundss_avx(auVar24._0_16_,ZEXT416((uint)(fVar11 + 0.5)),1);
-        iVar5 = (int)auVar12._0_4_;
-        auVar12 = ZEXT416((uint)(float)iVar5);
-        auVar13 = ZEXT1664(auVar12);
-        fVar21 = auVar22._0_4_;
+      iVar1 = *(int *)((longlong)&gridData->maxVelocity + lVar5);
+      auVar17 = auVar18._0_16_;
+      auVar11 = vmaxss_avx(auVar12._0_16_,auVar17);
+      auVar11 = vminss_avx(auVar11,auVar14);
+      auVar12 = ZEXT1664(auVar11);
+      fVar10 = auVar11._0_4_;
+      auVar7._4_8_ = SUB128(ZEXT812(0),4);
+      auVar7._0_4_ = fVar10;
+      auVar7._12_4_ = 0;
+      auVar11 = vroundss_avx(auVar23._0_16_,auVar7,1);
+      fVar20 = fVar10 - auVar11._0_4_;
+      if (fVar20 == fVar6) {
+        auVar11 = vroundss_avx(auVar23._0_16_,ZEXT416((uint)(fVar10 + 0.5)),1);
+        lineNumber = (int)auVar11._0_4_;
+        auVar11 = ZEXT416((uint)(float)lineNumber);
+        auVar12 = ZEXT1664(auVar11);
+        fVar20 = auVar21._0_4_;
         if (-1 < iVar1) {
-          if ((iVar5 != 0) || (fVar7 < fVar21)) {
+          if ((lineNumber != 0) || (fVar6 < fVar20)) {
             bVar3 = false;
           }
           else {
             bVar3 = true;
           }
-          if ((iVar5 != iVar1) || (fVar21 < fVar7)) {
+          if ((lineNumber != iVar1) || (fVar20 < fVar6)) {
             bVar4 = false;
           }
           else {
@@ -2900,77 +2906,77 @@ LUIElement_Grid_ConvertPixelDistanceToLines
           }
           if ((bVar3) || (bVar4)) goto LAB_1425d482f;
         }
-        auVar17 = ZEXT1664(auVar25._0_16_);
-        if (fVar21 < fVar7) {
-          iVar5 = iVar5 + -1;
+        auVar16 = ZEXT1664(auVar24._0_16_);
+        if (fVar20 < fVar6) {
+          lineNumber = lineNumber + -1;
         }
       }
       else {
-        auVar15 = vcmpss_avx(auVar18,auVar22._0_16_,1);
-        auVar15 = vblendvps_avx(ZEXT416((uint)fVar21),ZEXT416((uint)(auVar25._0_4_ - fVar21)),
-                                auVar15);
-        auVar17 = ZEXT1664(auVar15);
-        iVar5 = (int)auVar12._0_4_;
+        auVar14 = vcmpss_avx(auVar17,auVar21._0_16_,1);
+        auVar14 = vblendvps_avx(ZEXT416((uint)fVar20),ZEXT416((uint)(auVar24._0_4_ - fVar20)),
+                                auVar14);
+        auVar16 = ZEXT1664(auVar14);
+        lineNumber = (int)auVar11._0_4_;
       }
       if (iVar1 < 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vector.h",799,
                            ASSERT_TYPE_SANITY,"( min ) <= ( max )","min <= max\n\t%i, %i");
       }
-      iVar2 = *(int *)((longlong)&param_2->maxVelocity + lVar6);
-      if (iVar1 < iVar5) {
-        iVar5 = iVar1;
+      iVar2 = *(int *)((longlong)&gridData->maxVelocity + lVar5);
+      if (iVar1 < lineNumber) {
+        lineNumber = iVar1;
       }
-      if (iVar5 < 0) {
-        iVar5 = 0;
+      if (lineNumber < 0) {
+        lineNumber = 0;
       }
-      if ((iVar2 < 1) || (iVar5 != iVar2 + -1)) {
-        auVar14 = ZEXT464(*(uint *)((longlong)&param_2->refreshChildFunction + lVar6));
+      if ((iVar2 < 1) || (lineNumber != iVar2 + -1)) {
+        auVar13 = ZEXT464(*(uint *)((longlong)&gridData->refreshChildFunction + lVar5));
       }
       else {
-        auVar14 = ZEXT1664(auVar18);
+        auVar13 = ZEXT1664(auVar17);
       }
-      fVar7 = LUIElement_Grid_MeasureLine(param_1,param_2,param_3,iVar5,param_6);
-      fVar7 = fVar7 + auVar14._0_4_;
-      fVar21 = fVar7 * auVar17._0_4_;
-      fVar11 = auVar13._0_4_;
-      if (0.01 <= fVar21) {
-        if (fVar23 - fVar20 <= fVar21) {
-          auVar13 = ZEXT464((uint)(fVar11 + ((fVar23 - fVar20) / fVar7) * fVar9));
-          fVar20 = fVar23;
+      fVar6 = LUIElement_Grid_MeasureLine(grid,gridData,axis,lineNumber,luaVM);
+      fVar6 = fVar6 + auVar13._0_4_;
+      fVar20 = fVar6 * auVar16._0_4_;
+      fVar10 = auVar12._0_4_;
+      if (0.01 <= fVar20) {
+        if (fVar22 - fVar19 <= fVar20) {
+          auVar12 = ZEXT464((uint)(fVar10 + ((fVar22 - fVar19) / fVar6) * fVar8));
+          fVar19 = fVar22;
         }
         else {
-          auVar13 = ZEXT464((uint)(fVar11 + auVar17._0_4_ * fVar9));
-          fVar20 = fVar20 + fVar21;
+          auVar12 = ZEXT464((uint)(fVar10 + auVar16._0_4_ * fVar8));
+          fVar19 = fVar19 + fVar20;
         }
       }
       else {
-        auVar18._8_8_ = 0;
-        auVar18._0_8_ = SUB648(ZEXT6064((undefined1  [60])0x0),4);
-        auVar10._4_12_ = SUB1612(auVar18 << 0x40,4);
-        auVar10._0_4_ = fVar11 + 0.5;
-        auVar12 = vroundss_avx(auVar24._0_16_,auVar10,1);
-        auVar13 = ZEXT1264(CONCAT84(SUB128(ZEXT812(0),4),(float)(int)auVar12._0_4_));
+        auVar17._8_8_ = 0;
+        auVar17._0_8_ = SUB648(ZEXT6064((undefined1  [60])0x0),4);
+        auVar9._4_12_ = SUB1612(auVar17 << 0x40,4);
+        auVar9._0_4_ = fVar10 + 0.5;
+        auVar11 = vroundss_avx(auVar23._0_16_,auVar9,1);
+        auVar12 = ZEXT1264(CONCAT84(SUB128(ZEXT812(0),4),(float)(int)auVar11._0_4_));
       }
-      iVar1 = *(int *)((longlong)&param_2->maxVelocity + lVar6);
+      iVar1 = *(int *)((longlong)&gridData->maxVelocity + lVar5);
       if (-1 < iVar1) {
-        auVar16._0_4_ = (float)iVar1;
-        auVar16._4_8_ = SUB128(ZEXT812(0),4);
-        auVar16._12_4_ = 0;
-        if (auVar16._0_4_ < auVar19._0_4_) {
+        auVar15._0_4_ = (float)iVar1;
+        auVar15._4_8_ = SUB128(ZEXT812(0),4);
+        auVar15._12_4_ = 0;
+        if (auVar15._0_4_ < auVar18._0_4_) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vector.h",0x2c9,
                              ASSERT_TYPE_SANITY,"( min ) <= ( max )","min <= max\n\t%g, %g");
         }
-        auVar12 = vmaxss_avx(auVar13._0_16_,auVar19._0_16_);
-        auVar12 = vminss_avx(auVar12,auVar16);
-        auVar13 = ZEXT1664(auVar12);
+        auVar11 = vmaxss_avx(auVar12._0_16_,auVar18._0_16_);
+        auVar11 = vminss_avx(auVar11,auVar15);
+        auVar12 = ZEXT1664(auVar11);
       }
-    } while (fVar20 < fVar23);
-    auVar12 = auVar13._0_16_;
+    } while (fVar19 < fVar22);
+    auVar11 = auVar12._0_16_;
   }
 LAB_1425d482f:
-  return auVar12._0_4_;
+  return auVar11._0_4_;
 }
 
 
@@ -2985,100 +2991,105 @@ LAB_1425d482f:
 
 void __cdecl
 LUIElement_Grid_ComputeAxisFloatingBoundaries
-          (LUIElement *param_1,LUIGridData *param_2,LUIGridAxis param_3,float param_4,float *param_5
-          ,float *param_6,lua_State *param_7)
+          (LUIElement *grid,LUIGridData *gridData,LUIGridAxis axis,float referenceLinePosition,
+          float *outFirstElementLinePosition,float *outLastElementLinePosition,lua_State *luaVM)
 
 {
   char cVar1;
   uint uVar2;
   int iVar3;
   longlong lVar4;
-  LUIElementAxisPosition *pLVar5;
-  longlong lVar6;
+  LUIElementAxisPosition *axisPosition;
+  longlong lVar5;
+  float fVar6;
   float fVar7;
-  float fVar8;
   LUIElementAxisPosition local_88;
   LUIElementAxisPosition local_68 [2];
   
-  if (param_5 == (float *)0x0) {
+  if (outFirstElementLinePosition == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_grid.cpp",0x392
                        ,ASSERT_TYPE_ASSERT,"(outFirstElementLinePosition)","%s");
   }
-  if (param_6 == (float *)0x0) {
+  if (outLastElementLinePosition == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_grid.cpp",0x393
                        ,ASSERT_TYPE_ASSERT,"(outLastElementLinePosition)","%s");
   }
-  if (param_2->numChildren == 0) {
+  if (gridData->numChildren == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_grid.cpp",0x394
                        ,ASSERT_TYPE_ASSERT,"(gridData->numChildren != 0)","%s");
   }
-  if (param_3 == HORIZONTAL) {
-    local_88.offsets = *&(param_1->currentAnimationState).position.x.offsets;
-    local_88.global = *&(param_1->currentAnimationState).position.x.global;
-    local_88.anchors = *&(param_1->currentAnimationState).position.x.anchors;
-    pLVar5 = &local_88;
+  if (axis == HORIZONTAL) {
+    local_88.offsets = *&(grid->currentAnimationState).position.x.offsets;
+    local_88.global = *&(grid->currentAnimationState).position.x.global;
+    local_88.anchors = *&(grid->currentAnimationState).position.x.anchors;
+    axisPosition = &local_88;
   }
   else {
-    local_68[0].offsets = *&(param_1->currentAnimationState).position.y.offsets;
-    local_68[0].global = *&(param_1->currentAnimationState).position.y.global;
-    local_68[0].anchors = *&(param_1->currentAnimationState).position.y.anchors;
-    pLVar5 = local_68;
+    local_68[0].offsets = *&(grid->currentAnimationState).position.y.offsets;
+    local_68[0].global = *&(grid->currentAnimationState).position.y.global;
+    local_68[0].anchors = *&(grid->currentAnimationState).position.y.anchors;
+    axisPosition = local_68;
   }
-  fVar7 = LUI_Measure(pLVar5);
-  lVar6 = 0x1c;
+  fVar6 = LUI_Measure(axisPosition);
+  lVar5 = 0x1c;
   lVar4 = 0x53c;
-  if (param_3 != HORIZONTAL) {
+  if (axis != HORIZONTAL) {
     lVar4 = 0xa6c;
   }
-  cVar1 = *(char *)((longlong)&param_2->buildChildFunction + lVar4);
+  cVar1 = *(char *)((longlong)&gridData->buildChildFunction + lVar4);
   if (cVar1 == '\0') {
-    *param_5 = param_4;
-    uVar2 = (param_1->currentAnimationState).flags;
-    if ((((uVar2 & 2) != 0) && (param_2->pendingDimensionUpdate == false)) && ((uVar2 & 1) != 0)) {
+    *outFirstElementLinePosition = referenceLinePosition;
+    uVar2 = (grid->currentAnimationState).flags;
+    if ((((uVar2 & 2) != 0) && (gridData->pendingDimensionUpdate == false)) && ((uVar2 & 1) != 0)) {
       lVar4 = 0x1c;
-      if (param_3 != HORIZONTAL) {
+      if (axis != HORIZONTAL) {
         lVar4 = 0x54c;
       }
-      if (-1 < *(int *)((longlong)&param_2->buildChildFunction + lVar4)) {
-        fVar7 = LUIElement_Grid_ConvertPixelDistanceToLines
-                          (param_1,param_2,param_3,param_4,fVar7,param_7);
-        *param_6 = fVar7;
+      if (-1 < *(int *)((longlong)&gridData->buildChildFunction + lVar4)) {
+        fVar6 = LUIElement_Grid_ConvertPixelDistanceToLines
+                          (grid,gridData,axis,referenceLinePosition,fVar6,luaVM);
+        *outLastElementLinePosition = fVar6;
         goto LAB_1425d3a5e;
       }
     }
     lVar4 = 0x20;
-    if (param_3 != HORIZONTAL) {
+    if (axis != HORIZONTAL) {
       lVar4 = 0x550;
     }
-    *param_6 = (float)*(int *)((longlong)&param_2->buildChildFunction + lVar4) + param_4;
+    *outLastElementLinePosition =
+         (float)*(int *)((longlong)&gridData->buildChildFunction + lVar4) + referenceLinePosition;
   }
   else if (cVar1 == '\x01') {
-    uVar2 = (param_1->currentAnimationState).flags;
-    fVar7 = fVar7 * 0.5;
-    if ((((uVar2 & 2) != 0) && (param_2->pendingDimensionUpdate == false)) && ((uVar2 & 1) != 0)) {
+    uVar2 = (grid->currentAnimationState).flags;
+    fVar6 = fVar6 * 0.5;
+    if ((((uVar2 & 2) != 0) && (gridData->pendingDimensionUpdate == false)) && ((uVar2 & 1) != 0)) {
       lVar4 = 0x1c;
-      if (param_3 != HORIZONTAL) {
+      if (axis != HORIZONTAL) {
         lVar4 = 0x54c;
       }
-      if (-1 < *(int *)((longlong)&param_2->buildChildFunction + lVar4)) {
-        fVar8 = LUIElement_Grid_ConvertPixelDistanceToLines
-                          (param_1,param_2,param_3,param_4,-fVar7,param_7);
-        *param_5 = fVar8;
+      if (-1 < *(int *)((longlong)&gridData->buildChildFunction + lVar4)) {
         fVar7 = LUIElement_Grid_ConvertPixelDistanceToLines
-                          (param_1,param_2,param_3,param_4,fVar7,param_7);
-        *param_6 = fVar7;
+                          (grid,gridData,axis,referenceLinePosition,-fVar6,luaVM);
+        *outFirstElementLinePosition = fVar7;
+        fVar6 = LUIElement_Grid_ConvertPixelDistanceToLines
+                          (grid,gridData,axis,referenceLinePosition,fVar6,luaVM);
+        *outLastElementLinePosition = fVar6;
         goto LAB_1425d3a5e;
       }
     }
     lVar4 = 0x20;
-    if (param_3 != HORIZONTAL) {
+    if (axis != HORIZONTAL) {
       lVar4 = 0x550;
     }
-    *param_5 = param_4 - (float)*(int *)((longlong)&param_2->buildChildFunction + lVar4) * 0.5;
-    *param_6 = (float)*(int *)((longlong)&param_2->buildChildFunction + lVar4) * 0.5 + param_4;
+    *outFirstElementLinePosition =
+         referenceLinePosition -
+         (float)*(int *)((longlong)&gridData->buildChildFunction + lVar4) * 0.5;
+    *outLastElementLinePosition =
+         (float)*(int *)((longlong)&gridData->buildChildFunction + lVar4) * 0.5 +
+         referenceLinePosition;
   }
   else {
     if (cVar1 != '\x02') {
@@ -3086,36 +3097,38 @@ LUIElement_Grid_ComputeAxisFloatingBoundaries
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_grid.cpp",
                          0x3c5,ASSERT_TYPE_ASSERT,"","Unexpected alignment");
     }
-    *param_6 = param_4;
-    uVar2 = (param_1->currentAnimationState).flags;
-    if ((((uVar2 & 2) != 0) && (param_2->pendingDimensionUpdate == false)) && ((uVar2 & 1) != 0)) {
+    *outLastElementLinePosition = referenceLinePosition;
+    uVar2 = (grid->currentAnimationState).flags;
+    if ((((uVar2 & 2) != 0) && (gridData->pendingDimensionUpdate == false)) && ((uVar2 & 1) != 0)) {
       lVar4 = 0x1c;
-      if (param_3 != HORIZONTAL) {
+      if (axis != HORIZONTAL) {
         lVar4 = 0x54c;
       }
-      if (-1 < *(int *)((longlong)&param_2->buildChildFunction + lVar4)) {
-        fVar7 = LUIElement_Grid_ConvertPixelDistanceToLines
-                          (param_1,param_2,param_3,param_4,-fVar7,param_7);
-        *param_5 = fVar7;
+      if (-1 < *(int *)((longlong)&gridData->buildChildFunction + lVar4)) {
+        fVar6 = LUIElement_Grid_ConvertPixelDistanceToLines
+                          (grid,gridData,axis,referenceLinePosition,-fVar6,luaVM);
+        *outFirstElementLinePosition = fVar6;
         goto LAB_1425d3a5e;
       }
     }
     lVar4 = 0x20;
-    if (param_3 != HORIZONTAL) {
+    if (axis != HORIZONTAL) {
       lVar4 = 0x550;
     }
-    *param_5 = param_4 - (float)*(int *)((longlong)&param_2->buildChildFunction + lVar4);
+    *outFirstElementLinePosition =
+         referenceLinePosition - (float)*(int *)((longlong)&gridData->buildChildFunction + lVar4);
   }
 LAB_1425d3a5e:
-  if (param_3 != HORIZONTAL) {
-    lVar6 = 0x54c;
+  if (axis != HORIZONTAL) {
+    lVar5 = 0x54c;
   }
-  iVar3 = *(int *)((longlong)&param_2->buildChildFunction + lVar6);
+  iVar3 = *(int *)((longlong)&gridData->buildChildFunction + lVar5);
   if (-1 < iVar3) {
-    fVar7 = I_fclamp(*param_5,0.0,(float)iVar3);
-    *param_5 = fVar7;
-    fVar7 = I_fclamp(*param_6,0.0,(float)*(int *)((longlong)&param_2->buildChildFunction + lVar6));
-    *param_6 = fVar7;
+    fVar6 = I_fclamp(*outFirstElementLinePosition,0.0,(float)iVar3);
+    *outFirstElementLinePosition = fVar6;
+    fVar6 = I_fclamp(*outLastElementLinePosition,0.0,
+                     (float)*(int *)((longlong)&gridData->buildChildFunction + lVar5));
+    *outLastElementLinePosition = fVar6;
   }
   return;
 }
@@ -3130,80 +3143,80 @@ LAB_1425d3a5e:
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUIElement_Grid_ConvertPixelToLine(LUIGridAxis param_1,lua_State *param_2)
+int __cdecl LUIElement_Grid_ConvertPixelToLine(LUIGridAxis axis,lua_State *luaVM)
 
 {
   int iVar1;
-  LUIElement *pLVar2;
-  LUIGridData *pLVar3;
-  longlong lVar4;
-  float fVar5;
-  float fVar6;
-  double dVar7;
+  LUIElement *element;
+  LUIGridData *gridData;
+  longlong lVar2;
+  float fVar3;
+  float pixelOffset;
+  double n;
   
-  iVar1 = lua_gettop(param_2);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 3) {
 LAB_1425d49ae:
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_2,
+    luaL_error(luaVM,
                "USAGE: element:Convert[Row|Column]PixelToLine( <starting_line>, <pixelOffset> )");
   }
-  iVar1 = lua_isuserdata(param_2,1);
+  iVar1 = lua_isuserdata(luaVM,1);
   if (iVar1 == 0) goto LAB_1425d49ae;
-  iVar1 = lua_isnumber(param_2,2);
+  iVar1 = lua_isnumber(luaVM,2);
   if (iVar1 == 0) goto LAB_1425d49ae;
-  iVar1 = lua_isnumber(param_2,3);
+  iVar1 = lua_isnumber(luaVM,3);
   if (iVar1 == 0) goto LAB_1425d49ae;
-  iVar1 = lua_gettop(param_2);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 3) {
 LAB_1425d4acc:
-    lua_pushnil(param_2);
+    lua_pushnil(luaVM);
     return 1;
   }
-  iVar1 = lua_isuserdata(param_2,1);
+  iVar1 = lua_isuserdata(luaVM,1);
   if (iVar1 == 0) goto LAB_1425d4acc;
-  iVar1 = lua_isnumber(param_2,2);
+  iVar1 = lua_isnumber(luaVM,2);
   if (iVar1 == 0) goto LAB_1425d4acc;
-  iVar1 = lua_isnumber(param_2,3);
+  iVar1 = lua_isnumber(luaVM,3);
   if (iVar1 == 0) goto LAB_1425d4acc;
-  pLVar2 = LUI_ToElement(param_2,1);
-  pLVar3 = LUIElement_Grid_GetGridData(pLVar2,param_2);
-  if ((pLVar3->pendingDimensionUpdate == false) &&
-     (((pLVar2->currentAnimationState).flags & 1) != 0)) {
-    lVar4 = 0x1c;
-    if (param_1 != HORIZONTAL) {
-      lVar4 = 0x54c;
+  element = LUI_ToElement(luaVM,1);
+  gridData = LUIElement_Grid_GetGridData(element,luaVM);
+  if ((gridData->pendingDimensionUpdate == false) &&
+     (((element->currentAnimationState).flags & 1) != 0)) {
+    lVar2 = 0x1c;
+    if (axis != HORIZONTAL) {
+      lVar2 = 0x54c;
     }
-    if (-1 < *(int *)((longlong)&pLVar3->buildChildFunction + lVar4)) {
-      fVar5 = lua_tonumber32(param_2,2);
-      fVar6 = lua_tonumber32(param_2,3);
-      fVar5 = LUIElement_Grid_ConvertPixelDistanceToLines(pLVar2,pLVar3,param_1,fVar5,fVar6,param_2)
-      ;
-      dVar7 = (double)fVar5;
+    if (-1 < *(int *)((longlong)&gridData->buildChildFunction + lVar2)) {
+      fVar3 = lua_tonumber32(luaVM,2);
+      pixelOffset = lua_tonumber32(luaVM,3);
+      fVar3 = LUIElement_Grid_ConvertPixelDistanceToLines
+                        (element,gridData,axis,fVar3,pixelOffset,luaVM);
+      n = (double)fVar3;
       goto LAB_1425d4aaa;
     }
   }
-  dVar7 = 0.0;
+  n = 0.0;
 LAB_1425d4aaa:
-  lua_pushnumber(param_2,dVar7);
+  lua_pushnumber(luaVM,n);
   return 1;
 }
 
 
 // 1425D0000  LUIElement_Grid_ConvertRowPixelToLine  (lui/lui_customelement_grid.cpp:1007)
 
-int __cdecl LUIElement_Grid_ConvertRowPixelToLine(lua_State *param_1)
+int __cdecl LUIElement_Grid_ConvertRowPixelToLine(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUIElement_Grid_ConvertPixelToLine(VERTICAL,param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUIElement_Grid_ConvertPixelToLine(VERTICAL,luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -3213,18 +3226,18 @@ int __cdecl LUIElement_Grid_ConvertRowPixelToLine(lua_State *param_1)
 
 // 1425D0070  LUIElement_Grid_ConvertColumnPixelToLine  (lui/lui_customelement_grid.cpp:1013)
 
-int __cdecl LUIElement_Grid_ConvertColumnPixelToLine(lua_State *param_1)
+int __cdecl LUIElement_Grid_ConvertColumnPixelToLine(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUIElement_Grid_ConvertPixelToLine(HORIZONTAL,param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUIElement_Grid_ConvertPixelToLine(HORIZONTAL,luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -3241,71 +3254,70 @@ int __cdecl LUIElement_Grid_ConvertColumnPixelToLine(lua_State *param_1)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUIElement_Grid_ComputeLineMinFromMax(LUIGridAxis param_1,lua_State *param_2)
+int __cdecl LUIElement_Grid_ComputeLineMinFromMax(LUIGridAxis axis,lua_State *luaVM)
 
 {
   uint uVar1;
   int iVar2;
-  LUIElement *pLVar3;
-  LUIGridData *pLVar4;
-  longlong lVar5;
-  longlong lVar6;
-  float fVar7;
-  float fVar8;
+  LUIElement *element;
+  LUIGridData *gridData;
+  longlong lVar3;
+  longlong lVar4;
+  float fVar5;
+  float fVar6;
   
-  iVar2 = lua_gettop(param_2);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 != 2) {
 LAB_1425d3e3a:
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_2,
+    luaL_error(luaVM,
                "USAGE: element:ComputeRowTopFromBottom( bottom ) or element:ComputeColumnLeftFromRight( right )"
               );
   }
-  iVar2 = lua_isuserdata(param_2,1);
+  iVar2 = lua_isuserdata(luaVM,1);
   if (iVar2 == 0) goto LAB_1425d3e3a;
-  iVar2 = lua_isnumber(param_2,2);
+  iVar2 = lua_isnumber(luaVM,2);
   if (iVar2 == 0) goto LAB_1425d3e3a;
-  iVar2 = lua_gettop(param_2);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 != 2) {
 LAB_1425d3fa0:
-    lua_pushnil(param_2);
+    lua_pushnil(luaVM);
     return 1;
   }
-  iVar2 = lua_isuserdata(param_2,1);
+  iVar2 = lua_isuserdata(luaVM,1);
   if (iVar2 == 0) goto LAB_1425d3fa0;
-  iVar2 = lua_isnumber(param_2,2);
+  iVar2 = lua_isnumber(luaVM,2);
   if (iVar2 == 0) goto LAB_1425d3fa0;
-  pLVar3 = LUI_ToElement(param_2,1);
-  pLVar4 = LUIElement_Grid_GetGridData(pLVar3,param_2);
-  fVar7 = lua_tonumber32(param_2,2);
-  lVar6 = 0x1c;
-  lVar5 = 0x1c;
-  if (param_1 != HORIZONTAL) {
-    lVar5 = 0x54c;
+  element = LUI_ToElement(luaVM,1);
+  gridData = LUIElement_Grid_GetGridData(element,luaVM);
+  fVar5 = lua_tonumber32(luaVM,2);
+  lVar4 = 0x1c;
+  lVar3 = 0x1c;
+  if (axis != HORIZONTAL) {
+    lVar3 = 0x54c;
   }
-  iVar2 = *(int *)((longlong)&pLVar4->buildChildFunction + lVar5);
+  iVar2 = *(int *)((longlong)&gridData->buildChildFunction + lVar3);
   if (-1 < iVar2) {
-    fVar7 = I_fclamp(fVar7,0.0,(float)iVar2);
+    fVar5 = I_fclamp(fVar5,0.0,(float)iVar2);
   }
-  if ((pLVar4->pendingDimensionUpdate == false) &&
-     (uVar1 = (pLVar3->currentAnimationState).flags, (uVar1 & 1) != 0)) {
-    if (param_1 != HORIZONTAL) {
-      lVar6 = 0x54c;
+  if ((gridData->pendingDimensionUpdate == false) &&
+     (uVar1 = (element->currentAnimationState).flags, (uVar1 & 1) != 0)) {
+    if (axis != HORIZONTAL) {
+      lVar4 = 0x54c;
     }
-    if ((-1 < *(int *)((longlong)&pLVar4->buildChildFunction + lVar6)) && ((uVar1 & 2) != 0)) {
-      fVar8 = LUIElement_Grid_GetAxisLength(pLVar3,param_1);
-      fVar7 = LUIElement_Grid_ConvertPixelDistanceToLines
-                        (pLVar3,pLVar4,param_1,fVar7,-fVar8,param_2);
+    if ((-1 < *(int *)((longlong)&gridData->buildChildFunction + lVar4)) && ((uVar1 & 2) != 0)) {
+      fVar6 = LUIElement_Grid_GetAxisLength(element,axis);
+      fVar5 = LUIElement_Grid_ConvertPixelDistanceToLines(element,gridData,axis,fVar5,-fVar6,luaVM);
       goto LAB_1425d3f6e;
     }
   }
-  lVar5 = 0x20;
-  if (param_1 != HORIZONTAL) {
-    lVar5 = 0x550;
+  lVar3 = 0x20;
+  if (axis != HORIZONTAL) {
+    lVar3 = 0x550;
   }
-  fVar7 = fVar7 - (float)*(int *)((longlong)&pLVar4->buildChildFunction + lVar5);
+  fVar5 = fVar5 - (float)*(int *)((longlong)&gridData->buildChildFunction + lVar3);
 LAB_1425d3f6e:
-  lua_pushnumber(param_2,(double)fVar7);
+  lua_pushnumber(luaVM,(double)fVar5);
   return 1;
 }
 
@@ -3319,89 +3331,89 @@ LAB_1425d3f6e:
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUIElement_Grid_ComputeLineMaxFromMin(LUIGridAxis param_1,lua_State *param_2)
+int __cdecl LUIElement_Grid_ComputeLineMaxFromMin(LUIGridAxis axis,lua_State *luaVM)
 
 {
   uint uVar1;
   int iVar2;
-  LUIElement *pLVar3;
-  LUIGridData *pLVar4;
-  longlong lVar5;
-  longlong lVar6;
-  float fVar7;
-  float fVar8;
+  LUIElement *element;
+  LUIGridData *gridData;
+  longlong lVar3;
+  longlong lVar4;
+  float fVar5;
+  float pixelOffset;
   
-  iVar2 = lua_gettop(param_2);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 != 2) {
 LAB_1425d3c1a:
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_2,
+    luaL_error(luaVM,
                "USAGE: element:ComputeRowBottomFromTop( top ) or element:ComputeColumnRightFromLeft( left )"
               );
   }
-  iVar2 = lua_isuserdata(param_2,1);
+  iVar2 = lua_isuserdata(luaVM,1);
   if (iVar2 == 0) goto LAB_1425d3c1a;
-  iVar2 = lua_isnumber(param_2,2);
+  iVar2 = lua_isnumber(luaVM,2);
   if (iVar2 == 0) goto LAB_1425d3c1a;
-  iVar2 = lua_gettop(param_2);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 != 2) {
 LAB_1425d3d78:
-    lua_pushnil(param_2);
+    lua_pushnil(luaVM);
     return 1;
   }
-  iVar2 = lua_isuserdata(param_2,1);
+  iVar2 = lua_isuserdata(luaVM,1);
   if (iVar2 == 0) goto LAB_1425d3d78;
-  iVar2 = lua_isnumber(param_2,2);
+  iVar2 = lua_isnumber(luaVM,2);
   if (iVar2 == 0) goto LAB_1425d3d78;
-  pLVar3 = LUI_ToElement(param_2,1);
-  pLVar4 = LUIElement_Grid_GetGridData(pLVar3,param_2);
-  fVar7 = lua_tonumber32(param_2,2);
-  lVar6 = 0x1c;
-  lVar5 = 0x1c;
-  if (param_1 != HORIZONTAL) {
-    lVar5 = 0x54c;
+  element = LUI_ToElement(luaVM,1);
+  gridData = LUIElement_Grid_GetGridData(element,luaVM);
+  fVar5 = lua_tonumber32(luaVM,2);
+  lVar4 = 0x1c;
+  lVar3 = 0x1c;
+  if (axis != HORIZONTAL) {
+    lVar3 = 0x54c;
   }
-  iVar2 = *(int *)((longlong)&pLVar4->buildChildFunction + lVar5);
+  iVar2 = *(int *)((longlong)&gridData->buildChildFunction + lVar3);
   if (-1 < iVar2) {
-    fVar7 = I_fclamp(fVar7,0.0,(float)iVar2);
+    fVar5 = I_fclamp(fVar5,0.0,(float)iVar2);
   }
-  if ((pLVar4->pendingDimensionUpdate == false) &&
-     (uVar1 = (pLVar3->currentAnimationState).flags, (uVar1 & 1) != 0)) {
-    if (param_1 != HORIZONTAL) {
-      lVar6 = 0x54c;
+  if ((gridData->pendingDimensionUpdate == false) &&
+     (uVar1 = (element->currentAnimationState).flags, (uVar1 & 1) != 0)) {
+    if (axis != HORIZONTAL) {
+      lVar4 = 0x54c;
     }
-    if ((-1 < *(int *)((longlong)&pLVar4->buildChildFunction + lVar6)) && ((uVar1 & 2) != 0)) {
-      fVar8 = LUIElement_Grid_GetAxisLength(pLVar3,param_1);
-      fVar7 = LUIElement_Grid_ConvertPixelDistanceToLines(pLVar3,pLVar4,param_1,fVar7,fVar8,param_2)
-      ;
+    if ((-1 < *(int *)((longlong)&gridData->buildChildFunction + lVar4)) && ((uVar1 & 2) != 0)) {
+      pixelOffset = LUIElement_Grid_GetAxisLength(element,axis);
+      fVar5 = LUIElement_Grid_ConvertPixelDistanceToLines
+                        (element,gridData,axis,fVar5,pixelOffset,luaVM);
       goto LAB_1425d3d46;
     }
   }
-  lVar5 = 0x20;
-  if (param_1 != HORIZONTAL) {
-    lVar5 = 0x550;
+  lVar3 = 0x20;
+  if (axis != HORIZONTAL) {
+    lVar3 = 0x550;
   }
-  fVar7 = (float)*(int *)((longlong)&pLVar4->buildChildFunction + lVar5) + fVar7;
+  fVar5 = (float)*(int *)((longlong)&gridData->buildChildFunction + lVar3) + fVar5;
 LAB_1425d3d46:
-  lua_pushnumber(param_2,(double)fVar7);
+  lua_pushnumber(luaVM,(double)fVar5);
   return 1;
 }
 
 
 // 1425D00E0  LUIElement_Grid_ComputeRowBottomFromTop  (lui/lui_customelement_grid.cpp:1089)
 
-int __cdecl LUIElement_Grid_ComputeRowBottomFromTop(lua_State *param_1)
+int __cdecl LUIElement_Grid_ComputeRowBottomFromTop(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUIElement_Grid_ComputeLineMaxFromMin(VERTICAL,param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUIElement_Grid_ComputeLineMaxFromMin(VERTICAL,luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -3411,18 +3423,18 @@ int __cdecl LUIElement_Grid_ComputeRowBottomFromTop(lua_State *param_1)
 
 // 1425D0150  LUIElement_Grid_ComputeRowTopFromBottom  (lui/lui_customelement_grid.cpp:1095)
 
-int __cdecl LUIElement_Grid_ComputeRowTopFromBottom(lua_State *param_1)
+int __cdecl LUIElement_Grid_ComputeRowTopFromBottom(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUIElement_Grid_ComputeLineMinFromMax(VERTICAL,param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUIElement_Grid_ComputeLineMinFromMax(VERTICAL,luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -3432,18 +3444,18 @@ int __cdecl LUIElement_Grid_ComputeRowTopFromBottom(lua_State *param_1)
 
 // 1425D01C0  LUIElement_Grid_ComputeColumnRightFromLeft  (lui/lui_customelement_grid.cpp:1101)
 
-int __cdecl LUIElement_Grid_ComputeColumnRightFromLeft(lua_State *param_1)
+int __cdecl LUIElement_Grid_ComputeColumnRightFromLeft(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUIElement_Grid_ComputeLineMaxFromMin(HORIZONTAL,param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUIElement_Grid_ComputeLineMaxFromMin(HORIZONTAL,luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -3453,18 +3465,18 @@ int __cdecl LUIElement_Grid_ComputeColumnRightFromLeft(lua_State *param_1)
 
 // 1425D0230  LUIElement_Grid_ComputeColumnLeftFromRight  (lui/lui_customelement_grid.cpp:1107)
 
-int __cdecl LUIElement_Grid_ComputeColumnLeftFromRight(lua_State *param_1)
+int __cdecl LUIElement_Grid_ComputeColumnLeftFromRight(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUIElement_Grid_ComputeLineMinFromMax(HORIZONTAL,param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUIElement_Grid_ComputeLineMinFromMax(HORIZONTAL,luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -3481,48 +3493,48 @@ int __cdecl LUIElement_Grid_ComputeColumnLeftFromRight(lua_State *param_1)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-void __cdecl LUIElement_Grid_InvalidateChildrenContent(LUIGridData *param_1,lua_State *param_2)
+void __cdecl LUIElement_Grid_InvalidateChildrenContent(LUIGridData *gridData,lua_State *luaVM)
 
 {
   list_node_base *plVar1;
-  LUIElement *pLVar2;
-  bool bVar3;
-  list_node_base *plVar4;
+  LUIElement *element;
+  bool bVar2;
+  list_node_base *plVar3;
   
-  if (param_1->buildChildFunction != -2) {
-    for (plVar1 = (param_1->gridContent).m_listHead.m_sentinel.mp_next;
-        plVar1 != &(param_1->gridContent).m_listHead.m_sentinel; plVar1 = plVar1->mp_next) {
+  if (gridData->buildChildFunction != -2) {
+    for (plVar1 = (gridData->gridContent).m_listHead.m_sentinel.mp_next;
+        plVar1 != &(gridData->gridContent).m_listHead.m_sentinel; plVar1 = plVar1->mp_next) {
       if (plVar1 == (list_node_base *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x67,
                            ASSERT_TYPE_ASSERT,"( mp_node )","%s");
       }
-      for (plVar4 = plVar1[4].mp_prev; plVar4 != (list_node_base *)&plVar1[3].mp_next;
-          plVar4 = plVar4->mp_next) {
-        if (plVar4 == (list_node_base *)0x0) {
+      for (plVar3 = plVar1[4].mp_prev; plVar3 != (list_node_base *)&plVar1[3].mp_next;
+          plVar3 = plVar3->mp_next) {
+        if (plVar3 == (list_node_base *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x61,
                              ASSERT_TYPE_ASSERT,"( mp_node )","%s");
         }
-        pLVar2 = (LUIElement *)plVar4[1].mp_prev;
-        if (pLVar2 == (LUIElement *)0x0) {
+        element = (LUIElement *)plVar3[1].mp_prev;
+        if (element == (LUIElement *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_grid.cpp"
                              ,0x45b,ASSERT_TYPE_ASSERT,"(child != nullptr)","%s");
         }
-        bVar3 = LUI_ElementHasWeakTableEntry(pLVar2,param_2);
-        if (!bVar3) {
+        bVar2 = LUI_ElementHasWeakTableEntry(element,luaVM);
+        if (!bVar2) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_grid.cpp"
                              ,0x45c,ASSERT_TYPE_ASSERT,
                              "(LUI_ElementHasWeakTableEntry( child, luaVM ))","%s");
         }
-        LUI_PutElementOnTopOfStack(pLVar2,param_2);
-        lua_pushnil(param_2);
-        lua_setfield(param_2,-2,"_gridContentRowIndex");
-        lua_pushnil(param_2);
-        lua_setfield(param_2,-2,"_gridContentColumnIndex");
-        lua_settop(param_2,-2);
+        LUI_PutElementOnTopOfStack(element,luaVM);
+        lua_pushnil(luaVM);
+        lua_setfield(luaVM,-2,"_gridContentRowIndex");
+        lua_pushnil(luaVM);
+        lua_setfield(luaVM,-2,"_gridContentColumnIndex");
+        lua_settop(luaVM,-2);
       }
     }
   }
@@ -3539,38 +3551,38 @@ void __cdecl LUIElement_Grid_InvalidateChildrenContent(LUIGridData *param_1,lua_
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUIElement_Grid_GetPrimaryAxis(lua_State *param_1)
+int __cdecl LUIElement_Grid_GetPrimaryAxis(lua_State *luaVM)
 
 {
   int iVar1;
-  LUIElement *pLVar2;
-  LUIGridData *pLVar3;
+  LUIElement *element;
+  LUIGridData *pLVar2;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 1) {
 LAB_1425d02c1:
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: element:GetPrimaryAxis()");
+    luaL_error(luaVM,"USAGE: element:GetPrimaryAxis()");
   }
-  iVar1 = lua_isuserdata(param_1,1);
+  iVar1 = lua_isuserdata(luaVM,1);
   if (iVar1 == 0) goto LAB_1425d02c1;
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 1) {
-    iVar1 = lua_isuserdata(param_1,1);
+    iVar1 = lua_isuserdata(luaVM,1);
     if (iVar1 != 0) {
-      pLVar2 = LUI_ToElement(param_1,1);
-      pLVar3 = LUIElement_Grid_GetGridData(pLVar2,param_1);
-      lua_pushinteger(param_1,(longlong)(char)pLVar3->primaryAxis);
+      element = LUI_ToElement(luaVM,1);
+      pLVar2 = LUIElement_Grid_GetGridData(element,luaVM);
+      lua_pushinteger(luaVM,(longlong)(char)pLVar2->primaryAxis);
       goto LAB_1425d031d;
     }
   }
-  lua_pushnil(param_1);
+  lua_pushnil(luaVM);
 LAB_1425d031d:
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -3589,89 +3601,88 @@ LAB_1425d031d:
 
 void __cdecl
 LUIElement_Grid_SetTargetPosition
-          (LUIElement *param_1,LUIGridData *param_2,LUIGridAxis param_3,float param_4,bool param_5,
-          bool param_6,lua_State *param_7)
+          (LUIElement *grid,LUIGridData *gridData,LUIGridAxis axis,float targetPosition,bool clamp,
+          bool snap,lua_State *luaVM)
 
 {
   LUIGridAxisAlignment LVar1;
   uint uVar2;
   longlong lVar3;
-  LUIGridAxisData *pLVar4;
-  float fVar5;
-  undefined1 auVar7 [16];
-  undefined1 auVar9 [64];
+  LUIGridAxisData *axisData;
+  float pixelOffset;
+  undefined1 auVar5 [16];
+  undefined1 auVar7 [64];
+  undefined1 auVar8 [64];
+  undefined1 auVar9 [16];
+  undefined1 in_register_000012c4 [60];
   undefined1 auVar10 [64];
   undefined1 auVar11 [16];
-  undefined1 in_register_000012c4 [60];
-  undefined1 auVar12 [64];
-  undefined1 auVar13 [16];
-  undefined1 auVar14 [16];
+  undefined1 auVar12 [16];
   LUIElementAxisPosition local_68 [4];
+  undefined1 auVar4 [16];
   undefined1 auVar6 [16];
-  undefined1 auVar8 [16];
   undefined1 extraout_var [60];
   undefined1 extraout_var_00 [60];
-  undefined1 auVar15 [64];
+  undefined1 auVar13 [64];
   
-  auVar12._4_60_ = in_register_000012c4;
-  auVar12._0_4_ = param_4;
+  auVar10._4_60_ = in_register_000012c4;
+  auVar10._0_4_ = targetPosition;
   lVar3 = 0x10;
-  if (param_3 != HORIZONTAL) {
+  if (axis != HORIZONTAL) {
     lVar3 = 0x540;
   }
-  pLVar4 = (LUIGridAxisData *)((longlong)&param_2->buildChildFunction + lVar3);
-  auVar11 = auVar12._0_16_;
-  auVar12 = ZEXT1664(auVar11);
-  if (pLVar4->numLines < 0) goto LAB_1425daff7;
-  auVar14._0_12_ = ZEXT812(0);
-  auVar14._12_4_ = 0;
-  auVar15 = ZEXT1664(auVar14);
-  if (param_5) {
-    if (param_3 == HORIZONTAL) {
-      local_68[0].offsets = *&(param_1->currentAnimationState).position.x.offsets;
-      local_68[0].global = *&(param_1->currentAnimationState).position.x.global;
-      local_68[0].anchors = *&(param_1->currentAnimationState).position.x.anchors;
+  axisData = (LUIGridAxisData *)((longlong)&gridData->buildChildFunction + lVar3);
+  auVar9 = auVar10._0_16_;
+  auVar10 = ZEXT1664(auVar9);
+  if (axisData->numLines < 0) goto LAB_1425daff7;
+  auVar12._0_12_ = ZEXT812(0);
+  auVar12._12_4_ = 0;
+  auVar13 = ZEXT1664(auVar12);
+  if (clamp) {
+    if (axis == HORIZONTAL) {
+      local_68[0].offsets = *&(grid->currentAnimationState).position.x.offsets;
+      local_68[0].global = *&(grid->currentAnimationState).position.x.global;
+      local_68[0].anchors = *&(grid->currentAnimationState).position.x.anchors;
     }
     else {
-      local_68[0].offsets = *&(param_1->currentAnimationState).position.y.offsets;
-      local_68[0].global = *&(param_1->currentAnimationState).position.y.global;
-      local_68[0].anchors = *&(param_1->currentAnimationState).position.y.anchors;
+      local_68[0].offsets = *&(grid->currentAnimationState).position.y.offsets;
+      local_68[0].global = *&(grid->currentAnimationState).position.y.global;
+      local_68[0].anchors = *&(grid->currentAnimationState).position.y.anchors;
     }
-    fVar5 = LUI_Measure(local_68);
-    auVar14 = auVar15._0_16_;
-    auVar11 = auVar12._0_16_;
-    LVar1 = pLVar4->alignment;
+    pixelOffset = LUI_Measure(local_68);
+    auVar12 = auVar13._0_16_;
+    auVar9 = auVar10._0_16_;
+    LVar1 = axisData->alignment;
     if (LVar1 == ORIGIN) {
-      uVar2 = (param_1->currentAnimationState).flags;
-      auVar11 = vmaxss_avx(auVar11,auVar14);
-      auVar12 = ZEXT1664(auVar11);
-      if ((((uVar2 & 2) == 0) || (param_2->pendingDimensionUpdate != false)) || ((uVar2 & 1) == 0))
+      uVar2 = (grid->currentAnimationState).flags;
+      auVar9 = vmaxss_avx(auVar9,auVar12);
+      auVar10 = ZEXT1664(auVar9);
+      if ((((uVar2 & 2) == 0) || (gridData->pendingDimensionUpdate != false)) || ((uVar2 & 1) == 0))
       {
 LAB_1425daf0e:
-        auVar8._0_4_ = (float)(pLVar4->numLines - pLVar4->maxVisibleLines);
-        auVar8._4_8_ = SUB128(ZEXT812(0),4);
-        auVar8._12_4_ = 0;
+        auVar6._0_4_ = (float)(axisData->numLines - axisData->maxVisibleLines);
+        auVar6._4_8_ = SUB128(ZEXT812(0),4);
+        auVar6._12_4_ = 0;
       }
       else {
         lVar3 = 0x1c;
-        if (param_3 != HORIZONTAL) {
+        if (axis != HORIZONTAL) {
           lVar3 = 0x54c;
         }
-        if (*(int *)((longlong)&param_2->buildChildFunction + lVar3) < 0) goto LAB_1425daf0e;
-        auVar10._0_4_ =
-             LUIElement_Grid_ConvertPixelDistanceToLines
-                       (param_1,param_2,param_3,(float)pLVar4->numLines,-fVar5,param_7);
-        auVar14 = auVar15._0_16_;
-        auVar11 = auVar12._0_16_;
-        auVar10._4_60_ = extraout_var_00;
-        auVar8 = auVar10._0_16_;
+        if (*(int *)((longlong)&gridData->buildChildFunction + lVar3) < 0) goto LAB_1425daf0e;
+        auVar8._0_4_ = LUIElement_Grid_ConvertPixelDistanceToLines
+                                 (grid,gridData,axis,(float)axisData->numLines,-pixelOffset,luaVM);
+        auVar12 = auVar13._0_16_;
+        auVar9 = auVar10._0_16_;
+        auVar8._4_60_ = extraout_var_00;
+        auVar6 = auVar8._0_16_;
       }
-      auVar11 = vminss_avx(auVar8,auVar11);
+      auVar9 = vminss_avx(auVar6,auVar9);
     }
     else {
       if (LVar1 == CENTER) {
-        auVar11 = vmaxss_avx(auVar11,ZEXT416(0x3f000000));
-        auVar11 = vminss_avx(ZEXT416((uint)((float)pLVar4->numLines - 0.5)),auVar11);
+        auVar9 = vmaxss_avx(auVar9,ZEXT416(0x3f000000));
+        auVar9 = vminss_avx(ZEXT416((uint)((float)axisData->numLines - 0.5)),auVar9);
         goto LAB_1425daf20;
       }
       if (LVar1 != END) {
@@ -3679,47 +3690,47 @@ LAB_1425daf0e:
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_grid.cpp",
                            0x4b6,ASSERT_TYPE_ASSERT,"","Unexpected alignment");
       }
-      uVar2 = (param_1->currentAnimationState).flags;
-      if ((((uVar2 & 2) == 0) || (param_2->pendingDimensionUpdate != false)) || ((uVar2 & 1) == 0))
+      uVar2 = (grid->currentAnimationState).flags;
+      if ((((uVar2 & 2) == 0) || (gridData->pendingDimensionUpdate != false)) || ((uVar2 & 1) == 0))
       {
 LAB_1425dae6c:
-        auVar6._0_4_ = (float)pLVar4->maxVisibleLines;
-        auVar6._4_8_ = SUB128(ZEXT812(0),4);
-        auVar6._12_4_ = 0;
+        auVar4._0_4_ = (float)axisData->maxVisibleLines;
+        auVar4._4_8_ = SUB128(ZEXT812(0),4);
+        auVar4._12_4_ = 0;
       }
       else {
         lVar3 = 0x1c;
-        if (param_3 != HORIZONTAL) {
+        if (axis != HORIZONTAL) {
           lVar3 = 0x54c;
         }
-        if (*(int *)((longlong)&param_2->buildChildFunction + lVar3) < 0) goto LAB_1425dae6c;
-        auVar9._0_4_ = LUIElement_Grid_ConvertPixelDistanceToLines
-                                 (param_1,param_2,param_3,0.0,fVar5,param_7);
-        auVar14 = auVar15._0_16_;
-        auVar11 = auVar12._0_16_;
-        auVar9._4_60_ = extraout_var;
-        auVar6 = auVar9._0_16_;
+        if (*(int *)((longlong)&gridData->buildChildFunction + lVar3) < 0) goto LAB_1425dae6c;
+        auVar7._0_4_ = LUIElement_Grid_ConvertPixelDistanceToLines
+                                 (grid,gridData,axis,0.0,pixelOffset,luaVM);
+        auVar12 = auVar13._0_16_;
+        auVar9 = auVar10._0_16_;
+        auVar7._4_60_ = extraout_var;
+        auVar4 = auVar7._0_16_;
       }
-      auVar11 = vmaxss_avx(auVar6,auVar11);
-      auVar7._0_4_ = (float)pLVar4->numLines;
-      auVar7._4_8_ = SUB128(ZEXT812(0),4);
-      auVar7._12_4_ = 0;
-      auVar11 = vminss_avx(auVar11,auVar7);
+      auVar9 = vmaxss_avx(auVar4,auVar9);
+      auVar5._0_4_ = (float)axisData->numLines;
+      auVar5._4_8_ = SUB128(ZEXT812(0),4);
+      auVar5._12_4_ = 0;
+      auVar9 = vminss_avx(auVar9,auVar5);
     }
   }
 LAB_1425daf20:
-  auVar13._0_4_ = (float)pLVar4->numLines;
-  auVar13._4_8_ = SUB128(ZEXT812(0),4);
-  auVar13._12_4_ = 0;
-  if (auVar13._0_4_ < auVar14._0_4_) {
+  auVar11._0_4_ = (float)axisData->numLines;
+  auVar11._4_8_ = SUB128(ZEXT812(0),4);
+  auVar11._12_4_ = 0;
+  if (auVar11._0_4_ < auVar12._0_4_) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vector.h",0x2c9,
                        ASSERT_TYPE_SANITY,"( min ) <= ( max )","min <= max\n\t%g, %g");
   }
-  auVar11 = vmaxss_avx(auVar11,auVar14);
-  auVar11 = vminss_avx(auVar11,auVar13);
-  auVar12 = ZEXT1664(auVar11);
-  if ((auVar11._0_4_ < auVar14._0_4_) || ((float)pLVar4->numLines < auVar11._0_4_)) {
+  auVar9 = vmaxss_avx(auVar9,auVar12);
+  auVar9 = vminss_avx(auVar9,auVar11);
+  auVar10 = ZEXT1664(auVar9);
+  if ((auVar9._0_4_ < auVar12._0_4_) || ((float)axisData->numLines < auVar9._0_4_)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_grid.cpp",0x4bb
                        ,ASSERT_TYPE_ASSERT,
@@ -3727,11 +3738,11 @@ LAB_1425daf20:
                        ,"targetPosition not in [0.f, axisData->numLines]\n\t%g not in [%g, %g]");
   }
 LAB_1425daff7:
-  pLVar4->targetPosition = auVar12._0_4_;
-  if (param_6) {
-    pLVar4->velocity = 0.0;
-    pLVar4->currentPosition = auVar12._0_4_;
-    LUIElement_Grid_ShuffleLines(param_2,pLVar4);
+  axisData->targetPosition = auVar10._0_4_;
+  if (snap) {
+    axisData->velocity = 0.0;
+    axisData->currentPosition = auVar10._0_4_;
+    LUIElement_Grid_ShuffleLines(gridData,axisData);
   }
   return;
 }
@@ -3748,27 +3759,27 @@ LAB_1425daff7:
 
 void __cdecl
 LUIElement_Grid_SetDefaultTargetPosition
-          (LUIElement *param_1,LUIGridData *param_2,LUIGridAxis param_3,lua_State *param_4)
+          (LUIElement *grid,LUIGridData *gridData,LUIGridAxis axis,lua_State *luaVM)
 
 {
   char cVar1;
   longlong lVar2;
-  float fVar3;
+  float targetPosition;
   
   lVar2 = 0x53c;
-  if (param_3 != HORIZONTAL) {
+  if (axis != HORIZONTAL) {
     lVar2 = 0xa6c;
   }
-  cVar1 = *(char *)((longlong)&param_2->buildChildFunction + lVar2);
+  cVar1 = *(char *)((longlong)&gridData->buildChildFunction + lVar2);
   if (cVar1 == '\0') {
-    fVar3 = 0.0;
+    targetPosition = 0.0;
   }
   else if (cVar1 == '\x01') {
     lVar2 = 0x20;
-    if (param_3 != HORIZONTAL) {
+    if (axis != HORIZONTAL) {
       lVar2 = 0x550;
     }
-    fVar3 = (float)*(int *)((longlong)&param_2->buildChildFunction + lVar2) * 0.5;
+    targetPosition = (float)*(int *)((longlong)&gridData->buildChildFunction + lVar2) * 0.5;
   }
   else {
     if (cVar1 != '\x02') {
@@ -3777,12 +3788,12 @@ LUIElement_Grid_SetDefaultTargetPosition
                          0x4d9,ASSERT_TYPE_ASSERT,"","Unexpected alignment");
     }
     lVar2 = 0x20;
-    if (param_3 != HORIZONTAL) {
+    if (axis != HORIZONTAL) {
       lVar2 = 0x550;
     }
-    fVar3 = (float)*(int *)((longlong)&param_2->buildChildFunction + lVar2);
+    targetPosition = (float)*(int *)((longlong)&gridData->buildChildFunction + lVar2);
   }
-  LUIElement_Grid_SetTargetPosition(param_1,param_2,param_3,fVar3,true,true,param_4);
+  LUIElement_Grid_SetTargetPosition(grid,gridData,axis,targetPosition,true,true,luaVM);
   return;
 }
 
@@ -3796,55 +3807,55 @@ LUIElement_Grid_SetDefaultTargetPosition
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUIElement_Grid_GetTargetLine(LUIGridAxis param_1,lua_State *param_2)
+int __cdecl LUIElement_Grid_GetTargetLine(LUIGridAxis axis,lua_State *luaVM)
 
 {
   int iVar1;
-  LUIElement *pLVar2;
-  LUIGridData *pLVar3;
-  longlong lVar4;
+  LUIElement *element;
+  LUIGridData *pLVar2;
+  longlong lVar3;
   
-  iVar1 = lua_gettop(param_2);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 1) {
-    iVar1 = lua_isuserdata(param_2,1);
+    iVar1 = lua_isuserdata(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_gettop(param_2);
+      iVar1 = lua_gettop(luaVM);
       if (iVar1 == 1) {
-        iVar1 = lua_isuserdata(param_2,1);
+        iVar1 = lua_isuserdata(luaVM,1);
         if (iVar1 != 0) {
-          pLVar2 = LUI_ToElement(param_2,1);
-          pLVar3 = LUIElement_Grid_GetGridData(pLVar2,param_2);
-          lVar4 = 0x28;
-          if (param_1 != HORIZONTAL) {
-            lVar4 = 0x558;
+          element = LUI_ToElement(luaVM,1);
+          pLVar2 = LUIElement_Grid_GetGridData(element,luaVM);
+          lVar3 = 0x28;
+          if (axis != HORIZONTAL) {
+            lVar3 = 0x558;
           }
-          lua_pushnumber(param_2,(double)*(float *)((longlong)&pLVar3->buildChildFunction + lVar4));
+          lua_pushnumber(luaVM,(double)*(float *)((longlong)&pLVar2->buildChildFunction + lVar3));
           return 1;
         }
       }
-      lua_pushnil(param_2);
+      lua_pushnil(luaVM);
       return 1;
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_2,"USAGE: element:GetTargetRow() or element:GetTargetColumn()");
+  luaL_error(luaVM,"USAGE: element:GetTargetRow() or element:GetTargetColumn()");
 }
 
 
 // 1425D0390  LUIElement_Grid_GetTargetColumn  (lui/lui_customelement_grid.cpp:1270)
 
-int __cdecl LUIElement_Grid_GetTargetColumn(lua_State *param_1)
+int __cdecl LUIElement_Grid_GetTargetColumn(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUIElement_Grid_GetTargetLine(HORIZONTAL,param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUIElement_Grid_GetTargetLine(HORIZONTAL,luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -3854,18 +3865,18 @@ int __cdecl LUIElement_Grid_GetTargetColumn(lua_State *param_1)
 
 // 1425D0400  LUIElement_Grid_GetTargetRow  (lui/lui_customelement_grid.cpp:1277)
 
-int __cdecl LUIElement_Grid_GetTargetRow(lua_State *param_1)
+int __cdecl LUIElement_Grid_GetTargetRow(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUIElement_Grid_GetTargetLine(VERTICAL,param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUIElement_Grid_GetTargetLine(VERTICAL,luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -3882,43 +3893,43 @@ int __cdecl LUIElement_Grid_GetTargetRow(lua_State *param_1)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUIElement_Grid_SetTargetLine(LUIGridAxis param_1,lua_State *param_2)
+int __cdecl LUIElement_Grid_SetTargetLine(LUIGridAxis axis,lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
-  LUIElement *pLVar3;
-  LUIGridData *pLVar4;
-  float fVar5;
+  LUIElement *element;
+  LUIGridData *gridData;
+  float targetPosition;
   
-  iVar1 = lua_gettop(param_2);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 4) {
-    iVar1 = lua_isuserdata(param_2,1);
+    iVar1 = lua_isuserdata(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_isnumber(param_2,2);
+      iVar1 = lua_isnumber(luaVM,2);
       if (iVar1 != 0) {
-        iVar1 = lua_type(param_2,3);
+        iVar1 = lua_type(luaVM,3);
         if (iVar1 == 1) {
-          iVar1 = lua_type(param_2,4);
+          iVar1 = lua_type(luaVM,4);
           if (iVar1 == 1) {
-            iVar1 = lua_gettop(param_2);
+            iVar1 = lua_gettop(luaVM);
             if (iVar1 == 4) {
-              iVar1 = lua_isuserdata(param_2,1);
+              iVar1 = lua_isuserdata(luaVM,1);
               if (iVar1 != 0) {
-                iVar1 = lua_isnumber(param_2,2);
+                iVar1 = lua_isnumber(luaVM,2);
                 if (iVar1 != 0) {
-                  iVar1 = lua_type(param_2,3);
+                  iVar1 = lua_type(luaVM,3);
                   if (iVar1 == 1) {
-                    iVar1 = lua_type(param_2,4);
+                    iVar1 = lua_type(luaVM,4);
                     if (iVar1 == 1) {
-                      pLVar3 = LUI_ToElement(param_2,1);
-                      pLVar4 = LUIElement_Grid_GetGridData(pLVar3,param_2);
-                      fVar5 = lui_tonumber32(param_2,2);
-                      iVar1 = lua_toboolean(param_2,3);
-                      iVar2 = lua_toboolean(param_2,4);
+                      element = LUI_ToElement(luaVM,1);
+                      gridData = LUIElement_Grid_GetGridData(element,luaVM);
+                      targetPosition = lui_tonumber32(luaVM,2);
+                      iVar1 = lua_toboolean(luaVM,3);
+                      iVar2 = lua_toboolean(luaVM,4);
                       LUIElement_Grid_SetTargetPosition
-                                (pLVar3,pLVar4,param_1,fVar5,0 < iVar1,0 < iVar2,param_2);
-                      LUI_LUIElement_InvalidateLayout(pLVar3);
+                                (element,gridData,axis,targetPosition,0 < iVar1,0 < iVar2,luaVM);
+                      LUI_LUIElement_InvalidateLayout(element);
                     }
                   }
                 }
@@ -3931,7 +3942,7 @@ int __cdecl LUIElement_Grid_SetTargetLine(LUIGridAxis param_1,lua_State *param_2
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_2,
+  luaL_error(luaVM,
              "USAGE: element:SetTargetRow( <row_index>, <clamp>, <snap> ) or element:SetTargetColumn( <column_index>, <clamp>, <snap> )"
             );
 }
@@ -3939,18 +3950,18 @@ int __cdecl LUIElement_Grid_SetTargetLine(LUIGridAxis param_1,lua_State *param_2
 
 // 1425D0470  LUIElement_Grid_SetTargetRow  (lui/lui_customelement_grid.cpp:1311)
 
-int __cdecl LUIElement_Grid_SetTargetRow(lua_State *param_1)
+int __cdecl LUIElement_Grid_SetTargetRow(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUIElement_Grid_SetTargetLine(VERTICAL,param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUIElement_Grid_SetTargetLine(VERTICAL,luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -3960,18 +3971,18 @@ int __cdecl LUIElement_Grid_SetTargetRow(lua_State *param_1)
 
 // 1425D04E0  LUIElement_Grid_SetTargetColumn  (lui/lui_customelement_grid.cpp:1318)
 
-int __cdecl LUIElement_Grid_SetTargetColumn(lua_State *param_1)
+int __cdecl LUIElement_Grid_SetTargetColumn(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUIElement_Grid_SetTargetLine(HORIZONTAL,param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUIElement_Grid_SetTargetLine(HORIZONTAL,luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -3988,50 +3999,49 @@ int __cdecl LUIElement_Grid_SetTargetColumn(lua_State *param_1)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUIElement_Grid_SetTargetLineToDefault(LUIGridAxis param_1,lua_State *param_2)
+int __cdecl LUIElement_Grid_SetTargetLineToDefault(LUIGridAxis axis,lua_State *luaVM)
 
 {
   int iVar1;
-  LUIElement *pLVar2;
-  LUIGridData *pLVar3;
+  LUIElement *element;
+  LUIGridData *gridData;
   
-  iVar1 = lua_gettop(param_2);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 1) {
-    iVar1 = lua_isuserdata(param_2,1);
+    iVar1 = lua_isuserdata(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_gettop(param_2);
+      iVar1 = lua_gettop(luaVM);
       if (iVar1 == 1) {
-        iVar1 = lua_isuserdata(param_2,1);
+        iVar1 = lua_isuserdata(luaVM,1);
         if (iVar1 != 0) {
-          pLVar2 = LUI_ToElement(param_2,1);
-          pLVar3 = LUIElement_Grid_GetGridData(pLVar2,param_2);
-          LUIElement_Grid_SetDefaultTargetPosition(pLVar2,pLVar3,param_1,param_2);
-          LUI_LUIElement_InvalidateLayout(pLVar2);
+          element = LUI_ToElement(luaVM,1);
+          gridData = LUIElement_Grid_GetGridData(element,luaVM);
+          LUIElement_Grid_SetDefaultTargetPosition(element,gridData,axis,luaVM);
+          LUI_LUIElement_InvalidateLayout(element);
         }
       }
       return 0;
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_2,"USAGE: element:SetTargetRowToDefault() or element:SetTargetColumnToDefault()")
-  ;
+  luaL_error(luaVM,"USAGE: element:SetTargetRowToDefault() or element:SetTargetColumnToDefault()");
 }
 
 
 // 1425D0550  LUIElement_Grid_SetTargetRowToDefault  (lui/lui_customelement_grid.cpp:1341)
 
-int __cdecl LUIElement_Grid_SetTargetRowToDefault(lua_State *param_1)
+int __cdecl LUIElement_Grid_SetTargetRowToDefault(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUIElement_Grid_SetTargetLineToDefault(VERTICAL,param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUIElement_Grid_SetTargetLineToDefault(VERTICAL,luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -4041,18 +4051,18 @@ int __cdecl LUIElement_Grid_SetTargetRowToDefault(lua_State *param_1)
 
 // 1425D05C0  LUIElement_Grid_SetTargetColumnToDefault  (lui/lui_customelement_grid.cpp:1348)
 
-int __cdecl LUIElement_Grid_SetTargetColumnToDefault(lua_State *param_1)
+int __cdecl LUIElement_Grid_SetTargetColumnToDefault(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUIElement_Grid_SetTargetLineToDefault(HORIZONTAL,param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUIElement_Grid_SetTargetLineToDefault(HORIZONTAL,luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -4069,58 +4079,58 @@ int __cdecl LUIElement_Grid_SetTargetColumnToDefault(lua_State *param_1)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUIElement_Grid_GetPixelBoundaries(LUIGridAxis param_1,lua_State *param_2)
+int __cdecl LUIElement_Grid_GetPixelBoundaries(LUIGridAxis axis,lua_State *luaVM)
 
 {
   char cVar1;
   int iVar2;
-  LUIElement *pLVar3;
-  LUIGridData *pLVar4;
-  longlong lVar5;
+  LUIElement *element;
+  LUIGridData *gridData;
+  longlong lVar3;
+  float fVar4;
+  float fVar5;
   float fVar6;
-  float fVar7;
-  float fVar8;
   LUIElementAxisPosition local_48 [2];
   
-  iVar2 = lua_gettop(param_2);
-  if ((iVar2 != 1) || (iVar2 = lua_isuserdata(param_2,1), iVar2 == 0)) {
+  iVar2 = lua_gettop(luaVM);
+  if ((iVar2 != 1) || (iVar2 = lua_isuserdata(luaVM,1), iVar2 == 0)) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_2,"USAGE: element:GetRowBoundaries() or element:GetColumnBoundaries()");
+    luaL_error(luaVM,"USAGE: element:GetRowBoundaries() or element:GetColumnBoundaries()");
   }
-  iVar2 = lua_gettop(param_2);
-  if ((iVar2 != 1) || (iVar2 = lua_isuserdata(param_2,1), iVar2 == 0)) {
+  iVar2 = lua_gettop(luaVM);
+  if ((iVar2 != 1) || (iVar2 = lua_isuserdata(luaVM,1), iVar2 == 0)) {
 LAB_1425d5755:
-    lua_pushnil(param_2);
-    lua_pushnil(param_2);
+    lua_pushnil(luaVM);
+    lua_pushnil(luaVM);
     return 2;
   }
-  pLVar3 = LUI_ToElement(param_2,1);
-  pLVar4 = LUIElement_Grid_GetGridData(pLVar3,param_2);
-  if (pLVar4->numChildren == 0) goto LAB_1425d5755;
-  lVar5 = 0x28;
-  if (param_1 != HORIZONTAL) {
-    lVar5 = 0x558;
+  element = LUI_ToElement(luaVM,1);
+  gridData = LUIElement_Grid_GetGridData(element,luaVM);
+  if (gridData->numChildren == 0) goto LAB_1425d5755;
+  lVar3 = 0x28;
+  if (axis != HORIZONTAL) {
+    lVar3 = 0x558;
   }
-  fVar6 = LUIElement_Grid_ConvertLineDistanceToPixels
-                    (pLVar3,pLVar4,param_1,0.0,
-                     *(float *)((longlong)&pLVar4->buildChildFunction + lVar5),param_2);
-  if (param_1 == HORIZONTAL) {
-    local_48[0].offsets = *&(pLVar3->currentAnimationState).position.x.offsets;
-    local_48[0].global = *&(pLVar3->currentAnimationState).position.x.global;
-    local_48[0].anchors = *&(pLVar3->currentAnimationState).position.x.anchors;
+  fVar4 = LUIElement_Grid_ConvertLineDistanceToPixels
+                    (element,gridData,axis,0.0,
+                     *(float *)((longlong)&gridData->buildChildFunction + lVar3),luaVM);
+  if (axis == HORIZONTAL) {
+    local_48[0].offsets = *&(element->currentAnimationState).position.x.offsets;
+    local_48[0].global = *&(element->currentAnimationState).position.x.global;
+    local_48[0].anchors = *&(element->currentAnimationState).position.x.anchors;
   }
   else {
-    local_48[0].offsets = *&(pLVar3->currentAnimationState).position.y.offsets;
-    local_48[0].global = *&(pLVar3->currentAnimationState).position.y.global;
-    local_48[0].anchors = *&(pLVar3->currentAnimationState).position.y.anchors;
+    local_48[0].offsets = *&(element->currentAnimationState).position.y.offsets;
+    local_48[0].global = *&(element->currentAnimationState).position.y.global;
+    local_48[0].anchors = *&(element->currentAnimationState).position.y.anchors;
   }
-  fVar7 = LUI_Measure(local_48);
-  lVar5 = 0x53c;
-  if (param_1 != HORIZONTAL) {
-    lVar5 = 0xa6c;
+  fVar5 = LUI_Measure(local_48);
+  lVar3 = 0x53c;
+  if (axis != HORIZONTAL) {
+    lVar3 = 0xa6c;
   }
-  cVar1 = *(char *)((longlong)&pLVar4->buildChildFunction + lVar5);
-  fVar8 = fVar6;
+  cVar1 = *(char *)((longlong)&gridData->buildChildFunction + lVar3);
+  fVar6 = fVar4;
   if (cVar1 != '\0') {
     if (cVar1 != '\x01') {
       if (cVar1 != '\x02') {
@@ -4128,34 +4138,34 @@ LAB_1425d5755:
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_grid.cpp",
                            0x575,ASSERT_TYPE_ASSERT,"","Unexpected alignment");
       }
-      fVar8 = fVar6 - fVar7;
+      fVar6 = fVar4 - fVar5;
       goto LAB_1425d572f;
     }
-    fVar7 = fVar7 * 0.5;
-    fVar8 = fVar6 - fVar7;
+    fVar5 = fVar5 * 0.5;
+    fVar6 = fVar4 - fVar5;
   }
-  fVar6 = fVar7 + fVar6;
+  fVar4 = fVar5 + fVar4;
 LAB_1425d572f:
-  lua_pushnumber(param_2,(double)fVar8);
-  lua_pushnumber(param_2,(double)fVar6);
+  lua_pushnumber(luaVM,(double)fVar6);
+  lua_pushnumber(luaVM,(double)fVar4);
   return 2;
 }
 
 
 // 1425D0630  LUIElement_Grid_GetColumnPixelBoundaries  (lui/lui_customelement_grid.cpp:1410)
 
-int __cdecl LUIElement_Grid_GetColumnPixelBoundaries(lua_State *param_1)
+int __cdecl LUIElement_Grid_GetColumnPixelBoundaries(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUIElement_Grid_GetPixelBoundaries(HORIZONTAL,param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUIElement_Grid_GetPixelBoundaries(HORIZONTAL,luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -4165,18 +4175,18 @@ int __cdecl LUIElement_Grid_GetColumnPixelBoundaries(lua_State *param_1)
 
 // 1425D06A0  LUIElement_Grid_GetRowPixelBoundaries  (lui/lui_customelement_grid.cpp:1417)
 
-int __cdecl LUIElement_Grid_GetRowPixelBoundaries(lua_State *param_1)
+int __cdecl LUIElement_Grid_GetRowPixelBoundaries(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUIElement_Grid_GetPixelBoundaries(VERTICAL,param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUIElement_Grid_GetPixelBoundaries(VERTICAL,luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -4193,58 +4203,58 @@ int __cdecl LUIElement_Grid_GetRowPixelBoundaries(lua_State *param_1)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUIElement_Grid_GetBoundaries(LUIGridAxis param_1,lua_State *param_2)
+int __cdecl LUIElement_Grid_GetBoundaries(LUIGridAxis axis,lua_State *luaVM)
 
 {
   int iVar1;
-  LUIElement *pLVar2;
-  LUIGridData *pLVar3;
-  longlong lVar4;
+  LUIElement *element;
+  LUIGridData *gridData;
+  longlong lVar2;
   float local_res18 [2];
   float local_res20 [2];
   
-  iVar1 = lua_gettop(param_2);
-  if ((iVar1 == 1) && (iVar1 = lua_isuserdata(param_2,1), iVar1 != 0)) {
-    iVar1 = lua_gettop(param_2);
-    if ((iVar1 == 1) && (iVar1 = lua_isuserdata(param_2,1), iVar1 != 0)) {
-      pLVar2 = LUI_ToElement(param_2,1);
-      pLVar3 = LUIElement_Grid_GetGridData(pLVar2,param_2);
-      if (pLVar3->numChildren != 0) {
-        lVar4 = 0x28;
-        if (param_1 != HORIZONTAL) {
-          lVar4 = 0x558;
+  iVar1 = lua_gettop(luaVM);
+  if ((iVar1 == 1) && (iVar1 = lua_isuserdata(luaVM,1), iVar1 != 0)) {
+    iVar1 = lua_gettop(luaVM);
+    if ((iVar1 == 1) && (iVar1 = lua_isuserdata(luaVM,1), iVar1 != 0)) {
+      element = LUI_ToElement(luaVM,1);
+      gridData = LUIElement_Grid_GetGridData(element,luaVM);
+      if (gridData->numChildren != 0) {
+        lVar2 = 0x28;
+        if (axis != HORIZONTAL) {
+          lVar2 = 0x558;
         }
         LUIElement_Grid_ComputeAxisFloatingBoundaries
-                  (pLVar2,pLVar3,param_1,*(float *)((longlong)&pLVar3->buildChildFunction + lVar4),
-                   local_res18,local_res20,param_2);
-        lua_pushnumber(param_2,(double)local_res18[0]);
-        lua_pushnumber(param_2,(double)local_res20[0]);
+                  (element,gridData,axis,*(float *)((longlong)&gridData->buildChildFunction + lVar2)
+                   ,local_res18,local_res20,luaVM);
+        lua_pushnumber(luaVM,(double)local_res18[0]);
+        lua_pushnumber(luaVM,(double)local_res20[0]);
         return 2;
       }
     }
-    lua_pushnil(param_2);
-    lua_pushnil(param_2);
+    lua_pushnil(luaVM);
+    lua_pushnil(luaVM);
     return 2;
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_2,"USAGE: element:GetRowBoundaries() or element:GetColumnBoundaries()");
+  luaL_error(luaVM,"USAGE: element:GetRowBoundaries() or element:GetColumnBoundaries()");
 }
 
 
 // 1425D0710  LUIElement_Grid_GetColumnBoundaries  (lui/lui_customelement_grid.cpp:1453)
 
-int __cdecl LUIElement_Grid_GetColumnBoundaries(lua_State *param_1)
+int __cdecl LUIElement_Grid_GetColumnBoundaries(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUIElement_Grid_GetBoundaries(HORIZONTAL,param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUIElement_Grid_GetBoundaries(HORIZONTAL,luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -4254,18 +4264,18 @@ int __cdecl LUIElement_Grid_GetColumnBoundaries(lua_State *param_1)
 
 // 1425D0780  LUIElement_Grid_GetRowBoundaries  (lui/lui_customelement_grid.cpp:1460)
 
-int __cdecl LUIElement_Grid_GetRowBoundaries(lua_State *param_1)
+int __cdecl LUIElement_Grid_GetRowBoundaries(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUIElement_Grid_GetBoundaries(VERTICAL,param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUIElement_Grid_GetBoundaries(VERTICAL,luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -4282,64 +4292,64 @@ int __cdecl LUIElement_Grid_GetRowBoundaries(lua_State *param_1)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUIElement_Grid_GetContentPixelSize(LUIGridAxis param_1,lua_State *param_2)
+int __cdecl LUIElement_Grid_GetContentPixelSize(LUIGridAxis axis,lua_State *luaVM)
 
 {
   uint uVar1;
   int iVar2;
-  LUIElement *pLVar3;
-  LUIGridData *pLVar4;
-  longlong lVar5;
-  float fVar6;
+  LUIElement *element;
+  LUIGridData *gridData;
+  longlong lVar3;
+  float fVar4;
   
-  iVar2 = lua_gettop(param_2);
-  if ((iVar2 != 1) || (iVar2 = lua_isuserdata(param_2,1), iVar2 == 0)) {
+  iVar2 = lua_gettop(luaVM);
+  if ((iVar2 != 1) || (iVar2 = lua_isuserdata(luaVM,1), iVar2 == 0)) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_2,"USAGE: element:GetVerticalPixelSize() or element:GetHorizontalPixelSize()");
+    luaL_error(luaVM,"USAGE: element:GetVerticalPixelSize() or element:GetHorizontalPixelSize()");
   }
-  iVar2 = lua_gettop(param_2);
-  if ((iVar2 == 1) && (iVar2 = lua_isuserdata(param_2,1), iVar2 != 0)) {
-    pLVar3 = LUI_ToElement(param_2,1);
-    pLVar4 = LUIElement_Grid_GetGridData(pLVar3,param_2);
-    if ((pLVar4->pendingDimensionUpdate == false) &&
-       (((pLVar3->currentAnimationState).flags & 1) != 0)) {
-      lVar5 = 0x1c;
-      if (param_1 != HORIZONTAL) {
-        lVar5 = 0x54c;
+  iVar2 = lua_gettop(luaVM);
+  if ((iVar2 == 1) && (iVar2 = lua_isuserdata(luaVM,1), iVar2 != 0)) {
+    element = LUI_ToElement(luaVM,1);
+    gridData = LUIElement_Grid_GetGridData(element,luaVM);
+    if ((gridData->pendingDimensionUpdate == false) &&
+       (((element->currentAnimationState).flags & 1) != 0)) {
+      lVar3 = 0x1c;
+      if (axis != HORIZONTAL) {
+        lVar3 = 0x54c;
       }
-      if (-1 < *(int *)((longlong)&pLVar4->buildChildFunction + lVar5)) {
+      if (-1 < *(int *)((longlong)&gridData->buildChildFunction + lVar3)) {
         uVar1 = 0x1c;
-        if (param_1 != HORIZONTAL) {
+        if (axis != HORIZONTAL) {
           uVar1 = 0x54c;
         }
-        fVar6 = LUIElement_Grid_ConvertLineDistanceToPixels
-                          (pLVar3,pLVar4,param_1,0.0,
-                           (float)*(int *)((longlong)&pLVar4->buildChildFunction + (ulonglong)uVar1)
-                           ,param_2);
-        lua_pushnumber(param_2,(double)fVar6);
+        fVar4 = LUIElement_Grid_ConvertLineDistanceToPixels
+                          (element,gridData,axis,0.0,
+                           (float)*(int *)((longlong)&gridData->buildChildFunction +
+                                          (ulonglong)uVar1),luaVM);
+        lua_pushnumber(luaVM,(double)fVar4);
         return 1;
       }
     }
   }
-  lua_pushnil(param_2);
+  lua_pushnil(luaVM);
   return 1;
 }
 
 
 // 1425D07F0  LUIElement_Grid_GetVerticalContentSize  (lui/lui_customelement_grid.cpp:1494)
 
-int __cdecl LUIElement_Grid_GetVerticalContentSize(lua_State *param_1)
+int __cdecl LUIElement_Grid_GetVerticalContentSize(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUIElement_Grid_GetContentPixelSize(VERTICAL,param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUIElement_Grid_GetContentPixelSize(VERTICAL,luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -4349,18 +4359,18 @@ int __cdecl LUIElement_Grid_GetVerticalContentSize(lua_State *param_1)
 
 // 1425D0860  LUIElement_Grid_GetHorizontalContentSize  (lui/lui_customelement_grid.cpp:1500)
 
-int __cdecl LUIElement_Grid_GetHorizontalContentSize(lua_State *param_1)
+int __cdecl LUIElement_Grid_GetHorizontalContentSize(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUIElement_Grid_GetContentPixelSize(HORIZONTAL,param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUIElement_Grid_GetContentPixelSize(HORIZONTAL,luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -4377,52 +4387,52 @@ int __cdecl LUIElement_Grid_GetHorizontalContentSize(lua_State *param_1)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUIElement_Grid_GetNumLines(LUIGridAxis param_1,lua_State *param_2)
+int __cdecl LUIElement_Grid_GetNumLines(LUIGridAxis axis,lua_State *luaVM)
 
 {
   int iVar1;
-  LUIElement *pLVar2;
-  LUIGridData *pLVar3;
-  longlong lVar4;
+  LUIElement *element;
+  LUIGridData *pLVar2;
+  longlong lVar3;
   
-  iVar1 = lua_gettop(param_2);
-  if ((iVar1 != 1) || (iVar1 = lua_isuserdata(param_2,1), iVar1 == 0)) {
+  iVar1 = lua_gettop(luaVM);
+  if ((iVar1 != 1) || (iVar1 = lua_isuserdata(luaVM,1), iVar1 == 0)) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_2,"USAGE: element:GetNumRows() or element:GetNumColumns()");
+    luaL_error(luaVM,"USAGE: element:GetNumRows() or element:GetNumColumns()");
   }
-  iVar1 = lua_gettop(param_2);
-  if ((iVar1 == 1) && (iVar1 = lua_isuserdata(param_2,1), iVar1 != 0)) {
-    pLVar2 = LUI_ToElement(param_2,1);
-    pLVar3 = LUIElement_Grid_GetGridData(pLVar2,param_2);
-    lVar4 = 0x1c;
-    if (param_1 != HORIZONTAL) {
-      lVar4 = 0x54c;
+  iVar1 = lua_gettop(luaVM);
+  if ((iVar1 == 1) && (iVar1 = lua_isuserdata(luaVM,1), iVar1 != 0)) {
+    element = LUI_ToElement(luaVM,1);
+    pLVar2 = LUIElement_Grid_GetGridData(element,luaVM);
+    lVar3 = 0x1c;
+    if (axis != HORIZONTAL) {
+      lVar3 = 0x54c;
     }
-    iVar1 = *(int *)((longlong)&pLVar3->buildChildFunction + lVar4);
+    iVar1 = *(int *)((longlong)&pLVar2->buildChildFunction + lVar3);
     if (-1 < iVar1) {
-      lua_pushinteger(param_2,(longlong)iVar1);
+      lua_pushinteger(luaVM,(longlong)iVar1);
       return 1;
     }
   }
-  lua_pushnil(param_2);
+  lua_pushnil(luaVM);
   return 1;
 }
 
 
 // 1425D08D0  LUIElement_Grid_GetNumRows  (lui/lui_customelement_grid.cpp:1538)
 
-int __cdecl LUIElement_Grid_GetNumRows(lua_State *param_1)
+int __cdecl LUIElement_Grid_GetNumRows(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUIElement_Grid_GetNumLines(VERTICAL,param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUIElement_Grid_GetNumLines(VERTICAL,luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -4432,18 +4442,18 @@ int __cdecl LUIElement_Grid_GetNumRows(lua_State *param_1)
 
 // 1425D0940  LUIElement_Grid_GetNumColumns  (lui/lui_customelement_grid.cpp:1545)
 
-int __cdecl LUIElement_Grid_GetNumColumns(lua_State *param_1)
+int __cdecl LUIElement_Grid_GetNumColumns(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUIElement_Grid_GetNumLines(HORIZONTAL,param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUIElement_Grid_GetNumLines(HORIZONTAL,luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -4460,64 +4470,64 @@ int __cdecl LUIElement_Grid_GetNumColumns(lua_State *param_1)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-void __cdecl LUIElement_Grid_SetSpacing(LUIGridAxis param_1,lua_State *param_2)
+void __cdecl LUIElement_Grid_SetSpacing(LUIGridAxis axis,lua_State *luaVM)
 
 {
   void *pvVar1;
   int iVar2;
-  LUIElement *pLVar3;
-  longlong lVar4;
-  float fVar5;
+  LUIElement *self;
+  longlong lVar3;
+  float fVar4;
   
-  iVar2 = lua_gettop(param_2);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 != 2) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_2,
+    luaL_error(luaVM,
                "USAGE: element:SetRowSpacing( spacing ) or element:SetColumnSpacing( spacing )");
   }
-  iVar2 = lua_isuserdata(param_2,1);
+  iVar2 = lua_isuserdata(luaVM,1);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_2,
+    luaL_error(luaVM,
                "USAGE: element:SetRowSpacing( spacing ) or element:SetColumnSpacing( spacing )");
   }
-  iVar2 = lua_isnumber(param_2,2);
+  iVar2 = lua_isnumber(luaVM,2);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_2,
+    luaL_error(luaVM,
                "USAGE: element:SetRowSpacing( spacing ) or element:SetColumnSpacing( spacing )");
   }
-  pLVar3 = LUI_ToElement(param_2,1);
-  if (pLVar3->customElementData == (void *)0x0) {
+  self = LUI_ToElement(luaVM,1);
+  if (self->customElementData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x57,
                        ASSERT_TYPE_ASSERT,"(element->customElementData != 0)","%s");
   }
-  pvVar1 = pLVar3->customElementData;
-  fVar5 = lui_tonumber32(param_2,2);
-  lVar4 = 0x14;
-  if (param_1 != HORIZONTAL) {
-    lVar4 = 0x544;
+  pvVar1 = self->customElementData;
+  fVar4 = lui_tonumber32(luaVM,2);
+  lVar3 = 0x14;
+  if (axis != HORIZONTAL) {
+    lVar3 = 0x544;
   }
-  *(float *)(lVar4 + (longlong)pvVar1) = fVar5;
-  LUI_LUIElement_InvalidateLayout(pLVar3);
+  *(float *)(lVar3 + (longlong)pvVar1) = fVar4;
+  LUI_LUIElement_InvalidateLayout(self);
   return;
 }
 
 
 // 1425D09B0  LUIElement_Grid_SetColumnSpacing  (lui/lui_customelement_grid.cpp:1600)
 
-int __cdecl LUIElement_Grid_SetColumnSpacing(lua_State *param_1)
+int __cdecl LUIElement_Grid_SetColumnSpacing(lua_State *luaVM)
 
 {
   int iVar1;
   
-  LUIElement_Grid_SetSpacing(HORIZONTAL,param_1);
-  iVar1 = lua_gettop(param_1);
+  LUIElement_Grid_SetSpacing(HORIZONTAL,luaVM);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -4527,17 +4537,17 @@ int __cdecl LUIElement_Grid_SetColumnSpacing(lua_State *param_1)
 
 // 1425D0A10  LUIElement_Grid_SetRowSpacing  (lui/lui_customelement_grid.cpp:1607)
 
-int __cdecl LUIElement_Grid_SetRowSpacing(lua_State *param_1)
+int __cdecl LUIElement_Grid_SetRowSpacing(lua_State *luaVM)
 
 {
   int iVar1;
   
-  LUIElement_Grid_SetSpacing(VERTICAL,param_1);
-  iVar1 = lua_gettop(param_1);
+  LUIElement_Grid_SetSpacing(VERTICAL,luaVM);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -4554,42 +4564,42 @@ int __cdecl LUIElement_Grid_SetRowSpacing(lua_State *param_1)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUIElement_Grid_SetMeasureLineFunction(LUIGridAxis param_1,lua_State *param_2)
+int __cdecl LUIElement_Grid_SetMeasureLineFunction(LUIGridAxis axis,lua_State *luaVM)
 
 {
   int iVar1;
-  LUIElement *pLVar2;
-  LUIGridData *pLVar3;
-  longlong lVar4;
+  LUIElement *element;
+  LUIGridData *pLVar2;
+  longlong lVar3;
   
-  iVar1 = lua_gettop(param_2);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 2) {
-    iVar1 = lua_isuserdata(param_2,1);
+    iVar1 = lua_isuserdata(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_type(param_2,2);
+      iVar1 = lua_type(luaVM,2);
       if (iVar1 == 6) {
-        iVar1 = lua_gettop(param_2);
+        iVar1 = lua_gettop(luaVM);
         if (iVar1 == 2) {
-          iVar1 = lua_isuserdata(param_2,1);
+          iVar1 = lua_isuserdata(luaVM,1);
           if (iVar1 != 0) {
-            iVar1 = lua_type(param_2,2);
+            iVar1 = lua_type(luaVM,2);
             if (iVar1 == 6) {
-              pLVar2 = LUI_ToElement(param_2,1);
-              pLVar3 = LUIElement_Grid_GetGridData(pLVar2,param_2);
-              lua_getfield(param_2,1,"_gridFunctionRefs");
-              lua_insert(param_2,2);
-              iVar1 = luaL_ref(param_2,-2);
-              lVar4 = 0x538;
-              if (param_1 != HORIZONTAL) {
-                lVar4 = 0xa68;
+              element = LUI_ToElement(luaVM,1);
+              pLVar2 = LUIElement_Grid_GetGridData(element,luaVM);
+              lua_getfield(luaVM,1,"_gridFunctionRefs");
+              lua_insert(luaVM,2);
+              iVar1 = luaL_ref(luaVM,-2);
+              lVar3 = 0x538;
+              if (axis != HORIZONTAL) {
+                lVar3 = 0xa68;
               }
-              *(int *)((longlong)&pLVar3->buildChildFunction + lVar4) = iVar1;
-              lua_settop(param_2,-2);
-              lVar4 = 0x3c;
-              if (param_1 != HORIZONTAL) {
-                lVar4 = 0x56c;
+              *(int *)((longlong)&pLVar2->buildChildFunction + lVar3) = iVar1;
+              lua_settop(luaVM,-2);
+              lVar3 = 0x3c;
+              if (axis != HORIZONTAL) {
+                lVar3 = 0x56c;
               }
-              *(undefined4 *)((longlong)&pLVar3->buildChildFunction + lVar4) = 0;
+              *(undefined4 *)((longlong)&pLVar2->buildChildFunction + lVar3) = 0;
             }
           }
         }
@@ -4598,7 +4608,7 @@ int __cdecl LUIElement_Grid_SetMeasureLineFunction(LUIGridAxis param_1,lua_State
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_2,
+  luaL_error(luaVM,
              "USAGE: element:SetMeasureRowFunction( measureRow ) or element:SetMeasureColumnFunction( measureColumn )"
             );
 }
@@ -4606,18 +4616,18 @@ int __cdecl LUIElement_Grid_SetMeasureLineFunction(LUIGridAxis param_1,lua_State
 
 // 1425D0A70  LUIElement_Grid_SetMeasureRowFunction  (lui/lui_customelement_grid.cpp:1641)
 
-int __cdecl LUIElement_Grid_SetMeasureRowFunction(lua_State *param_1)
+int __cdecl LUIElement_Grid_SetMeasureRowFunction(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUIElement_Grid_SetMeasureLineFunction(VERTICAL,param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUIElement_Grid_SetMeasureLineFunction(VERTICAL,luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -4627,18 +4637,18 @@ int __cdecl LUIElement_Grid_SetMeasureRowFunction(lua_State *param_1)
 
 // 1425D0AE0  LUIElement_Grid_SetMeasureColumnFunction  (lui/lui_customelement_grid.cpp:1647)
 
-int __cdecl LUIElement_Grid_SetMeasureColumnFunction(lua_State *param_1)
+int __cdecl LUIElement_Grid_SetMeasureColumnFunction(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUIElement_Grid_SetMeasureLineFunction(HORIZONTAL,param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUIElement_Grid_SetMeasureLineFunction(HORIZONTAL,luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -4655,55 +4665,55 @@ int __cdecl LUIElement_Grid_SetMeasureColumnFunction(lua_State *param_1)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUIElement_Grid_GetSpacing(LUIGridAxis param_1,lua_State *param_2)
+int __cdecl LUIElement_Grid_GetSpacing(LUIGridAxis axis,lua_State *luaVM)
 
 {
   int iVar1;
-  LUIElement *pLVar2;
-  LUIGridData *pLVar3;
-  longlong lVar4;
+  LUIElement *element;
+  LUIGridData *pLVar2;
+  longlong lVar3;
   
-  iVar1 = lua_gettop(param_2);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 1) {
-    iVar1 = lua_isuserdata(param_2,1);
+    iVar1 = lua_isuserdata(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_gettop(param_2);
+      iVar1 = lua_gettop(luaVM);
       if (iVar1 == 1) {
-        iVar1 = lua_isuserdata(param_2,1);
+        iVar1 = lua_isuserdata(luaVM,1);
         if (iVar1 != 0) {
-          pLVar2 = LUI_ToElement(param_2,1);
-          pLVar3 = LUIElement_Grid_GetGridData(pLVar2,param_2);
-          lVar4 = 0x14;
-          if (param_1 != HORIZONTAL) {
-            lVar4 = 0x544;
+          element = LUI_ToElement(luaVM,1);
+          pLVar2 = LUIElement_Grid_GetGridData(element,luaVM);
+          lVar3 = 0x14;
+          if (axis != HORIZONTAL) {
+            lVar3 = 0x544;
           }
-          lua_pushnumber(param_2,(double)*(float *)((longlong)&pLVar3->buildChildFunction + lVar4));
+          lua_pushnumber(luaVM,(double)*(float *)((longlong)&pLVar2->buildChildFunction + lVar3));
           return 1;
         }
       }
-      lua_pushnil(param_2);
+      lua_pushnil(luaVM);
       return 1;
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_2,"USAGE: element:GetHorizontalSpacing() or element:GetVerticalSpacing()");
+  luaL_error(luaVM,"USAGE: element:GetHorizontalSpacing() or element:GetVerticalSpacing()");
 }
 
 
 // 1425D0B50  LUIElement_Grid_GetHorizontalSpacing  (lui/lui_customelement_grid.cpp:1678)
 
-int __cdecl LUIElement_Grid_GetHorizontalSpacing(lua_State *param_1)
+int __cdecl LUIElement_Grid_GetHorizontalSpacing(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUIElement_Grid_GetSpacing(HORIZONTAL,param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUIElement_Grid_GetSpacing(HORIZONTAL,luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -4713,18 +4723,18 @@ int __cdecl LUIElement_Grid_GetHorizontalSpacing(lua_State *param_1)
 
 // 1425D0BC0  LUIElement_Grid_GetVerticalSpacing  (lui/lui_customelement_grid.cpp:1684)
 
-int __cdecl LUIElement_Grid_GetVerticalSpacing(lua_State *param_1)
+int __cdecl LUIElement_Grid_GetVerticalSpacing(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUIElement_Grid_GetSpacing(VERTICAL,param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUIElement_Grid_GetSpacing(VERTICAL,luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -4741,56 +4751,55 @@ int __cdecl LUIElement_Grid_GetVerticalSpacing(lua_State *param_1)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUIElement_Grid_GetMaxVisible(LUIGridAxis param_1,lua_State *param_2)
+int __cdecl LUIElement_Grid_GetMaxVisible(LUIGridAxis axis,lua_State *luaVM)
 
 {
   int iVar1;
-  LUIElement *pLVar2;
-  LUIGridData *pLVar3;
-  longlong lVar4;
+  LUIElement *element;
+  LUIGridData *pLVar2;
+  longlong lVar3;
   
-  iVar1 = lua_gettop(param_2);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 1) {
-    iVar1 = lua_isuserdata(param_2,1);
+    iVar1 = lua_isuserdata(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_gettop(param_2);
+      iVar1 = lua_gettop(luaVM);
       if (iVar1 == 1) {
-        iVar1 = lua_isuserdata(param_2,1);
+        iVar1 = lua_isuserdata(luaVM,1);
         if (iVar1 != 0) {
-          pLVar2 = LUI_ToElement(param_2,1);
-          pLVar3 = LUIElement_Grid_GetGridData(pLVar2,param_2);
-          lVar4 = 0x20;
-          if (param_1 != HORIZONTAL) {
-            lVar4 = 0x550;
+          element = LUI_ToElement(luaVM,1);
+          pLVar2 = LUIElement_Grid_GetGridData(element,luaVM);
+          lVar3 = 0x20;
+          if (axis != HORIZONTAL) {
+            lVar3 = 0x550;
           }
-          lua_pushinteger(param_2,(longlong)*(int *)((longlong)&pLVar3->buildChildFunction + lVar4))
-          ;
+          lua_pushinteger(luaVM,(longlong)*(int *)((longlong)&pLVar2->buildChildFunction + lVar3));
           return 1;
         }
       }
-      lua_pushnil(param_2);
+      lua_pushnil(luaVM);
       return 1;
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_2,"USAGE: element:GetMaxVisibleRows() or element:GetMaxVisibleColumns()");
+  luaL_error(luaVM,"USAGE: element:GetMaxVisibleRows() or element:GetMaxVisibleColumns()");
 }
 
 
 // 1425D0C30  LUIElement_Grid_GetMaxVisibleRows  (lui/lui_customelement_grid.cpp:1715)
 
-int __cdecl LUIElement_Grid_GetMaxVisibleRows(lua_State *param_1)
+int __cdecl LUIElement_Grid_GetMaxVisibleRows(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUIElement_Grid_GetMaxVisible(VERTICAL,param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUIElement_Grid_GetMaxVisible(VERTICAL,luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -4800,18 +4809,18 @@ int __cdecl LUIElement_Grid_GetMaxVisibleRows(lua_State *param_1)
 
 // 1425D0CA0  LUIElement_Grid_GetMaxVisibleColumns  (lui/lui_customelement_grid.cpp:1722)
 
-int __cdecl LUIElement_Grid_GetMaxVisibleColumns(lua_State *param_1)
+int __cdecl LUIElement_Grid_GetMaxVisibleColumns(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUIElement_Grid_GetMaxVisible(HORIZONTAL,param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUIElement_Grid_GetMaxVisible(HORIZONTAL,luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -4828,45 +4837,45 @@ int __cdecl LUIElement_Grid_GetMaxVisibleColumns(lua_State *param_1)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUIElement_Grid_SetMaxVisible(LUIGridAxis param_1,lua_State *param_2)
+int __cdecl LUIElement_Grid_SetMaxVisible(LUIGridAxis axis,lua_State *luaVM)
 
 {
   int iVar1;
-  LUIElement *pLVar2;
-  LUIGridData *pLVar3;
-  longlong lVar4;
+  LUIElement *element;
+  LUIGridData *pLVar2;
+  longlong lVar3;
   
-  iVar1 = lua_gettop(param_2);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 2) {
 LAB_1425da04d:
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_2,
+    luaL_error(luaVM,
                "USAGE: element:SetMaxVisibleRows( numRows ) or element:SetMaxVisibleColumns( numColumns )"
               );
   }
-  iVar1 = lua_isuserdata(param_2,1);
+  iVar1 = lua_isuserdata(luaVM,1);
   if (iVar1 == 0) goto LAB_1425da04d;
-  iVar1 = lua_isnumber(param_2,2);
+  iVar1 = lua_isnumber(luaVM,2);
   if (iVar1 == 0) goto LAB_1425da04d;
-  iVar1 = lua_gettop(param_2);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 2) {
-    iVar1 = lua_isuserdata(param_2,1);
+    iVar1 = lua_isuserdata(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_isnumber(param_2,2);
+      iVar1 = lua_isnumber(luaVM,2);
       if (iVar1 != 0) {
-        pLVar2 = LUI_ToElement(param_2,1);
-        pLVar3 = LUIElement_Grid_GetGridData(pLVar2,param_2);
-        iVar1 = lui_tointeger32(param_2,2);
-        lVar4 = 0x20;
-        if (param_1 != HORIZONTAL) {
-          lVar4 = 0x550;
+        element = LUI_ToElement(luaVM,1);
+        pLVar2 = LUIElement_Grid_GetGridData(element,luaVM);
+        iVar1 = lui_tointeger32(luaVM,2);
+        lVar3 = 0x20;
+        if (axis != HORIZONTAL) {
+          lVar3 = 0x550;
         }
-        *(int *)((longlong)&pLVar3->buildChildFunction + lVar4) = iVar1;
-        lVar4 = 0x24;
-        if (param_1 != HORIZONTAL) {
-          lVar4 = 0x554;
+        *(int *)((longlong)&pLVar2->buildChildFunction + lVar3) = iVar1;
+        lVar3 = 0x24;
+        if (axis != HORIZONTAL) {
+          lVar3 = 0x554;
         }
-        *(int *)((longlong)&pLVar3->buildChildFunction + lVar4) = iVar1 + 1;
+        *(int *)((longlong)&pLVar2->buildChildFunction + lVar3) = iVar1 + 1;
         iVar1 = 1;
         goto LAB_1425da0ea;
       }
@@ -4874,25 +4883,25 @@ LAB_1425da04d:
   }
   iVar1 = 0;
 LAB_1425da0ea:
-  lua_pushboolean(param_2,iVar1);
+  lua_pushboolean(luaVM,iVar1);
   return 1;
 }
 
 
 // 1425D0D10  LUIElement_Grid_SetMaxVisibleRows  (lui/lui_customelement_grid.cpp:1756)
 
-int __cdecl LUIElement_Grid_SetMaxVisibleRows(lua_State *param_1)
+int __cdecl LUIElement_Grid_SetMaxVisibleRows(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUIElement_Grid_SetMaxVisible(VERTICAL,param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUIElement_Grid_SetMaxVisible(VERTICAL,luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -4902,18 +4911,18 @@ int __cdecl LUIElement_Grid_SetMaxVisibleRows(lua_State *param_1)
 
 // 1425D0D80  LUIElement_Grid_SetMaxVisibleColumns  (lui/lui_customelement_grid.cpp:1762)
 
-int __cdecl LUIElement_Grid_SetMaxVisibleColumns(lua_State *param_1)
+int __cdecl LUIElement_Grid_SetMaxVisibleColumns(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUIElement_Grid_SetMaxVisible(HORIZONTAL,param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUIElement_Grid_SetMaxVisible(HORIZONTAL,luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -4930,49 +4939,47 @@ int __cdecl LUIElement_Grid_SetMaxVisibleColumns(lua_State *param_1)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUIElement_Grid_IsPositionInDataSet(lua_State *param_1)
+int __cdecl LUIElement_Grid_IsPositionInDataSet(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
   int iVar3;
-  int iVar4;
-  LUIElement *pLVar5;
-  LUIGridData *pLVar6;
+  int primaryPosition;
+  LUIElement *element;
+  LUIGridData *gridData;
   
-  iVar2 = lua_gettop(param_1);
-  if ((((iVar2 != 3) || (iVar2 = lua_isuserdata(param_1,1), iVar2 == 0)) ||
-      (iVar2 = lua_isnumber(param_1,2), iVar2 == 0)) ||
-     (iVar2 = lua_isnumber(param_1,3), iVar2 == 0)) {
+  iVar2 = lua_gettop(luaVM);
+  if ((((iVar2 != 3) || (iVar2 = lua_isuserdata(luaVM,1), iVar2 == 0)) ||
+      (iVar2 = lua_isnumber(luaVM,2), iVar2 == 0)) || (iVar2 = lua_isnumber(luaVM,3), iVar2 == 0)) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: element:IsPositionInDataSet( column, row )");
+    luaL_error(luaVM,"USAGE: element:IsPositionInDataSet( column, row )");
   }
-  iVar2 = lua_gettop(param_1);
-  if (((iVar2 == 3) && (iVar2 = lua_isuserdata(param_1,1), iVar2 != 0)) &&
-     ((iVar2 = lua_isnumber(param_1,2), iVar2 != 0 && (iVar2 = lua_isnumber(param_1,3), iVar2 != 0))
-     )) {
-    pLVar5 = LUI_ToElement(param_1,1);
-    pLVar6 = LUIElement_Grid_GetGridData(pLVar5,param_1);
-    iVar3 = lui_tointeger32(param_1,2);
-    iVar4 = lui_tointeger32(param_1,3);
+  iVar2 = lua_gettop(luaVM);
+  if (((iVar2 == 3) && (iVar2 = lua_isuserdata(luaVM,1), iVar2 != 0)) &&
+     ((iVar2 = lua_isnumber(luaVM,2), iVar2 != 0 && (iVar2 = lua_isnumber(luaVM,3), iVar2 != 0)))) {
+    element = LUI_ToElement(luaVM,1);
+    gridData = LUIElement_Grid_GetGridData(element,luaVM);
+    iVar3 = lui_tointeger32(luaVM,2);
+    primaryPosition = lui_tointeger32(luaVM,3);
     iVar2 = iVar3;
-    if (pLVar6->primaryAxis == HORIZONTAL) {
-      iVar2 = iVar4;
-      iVar4 = iVar3;
+    if (gridData->primaryAxis == HORIZONTAL) {
+      iVar2 = primaryPosition;
+      primaryPosition = iVar3;
     }
-    bVar1 = LUIElement_Grid_IsPositionInDataSet(pLVar6,iVar4,iVar2);
-    lua_pushboolean(param_1,(uint)bVar1);
+    bVar1 = LUIElement_Grid_IsPositionInDataSet(gridData,primaryPosition,iVar2);
+    lua_pushboolean(luaVM,(uint)bVar1);
   }
   else {
-    lua_pushnil(param_1);
+    lua_pushnil(luaVM);
   }
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (0 < iVar2) {
     return 1;
   }
-  lua_gettop(param_1);
+  lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
             );
 }
@@ -4987,45 +4994,45 @@ int __cdecl LUIElement_Grid_IsPositionInDataSet(lua_State *param_1)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUIElement_Grid_NotifyWhenPositionIsVisible(lua_State *param_1)
+int __cdecl LUIElement_Grid_NotifyWhenPositionIsVisible(lua_State *luaVM)
 
 {
   int iVar1;
-  LUIElement *pLVar2;
-  LUIGridData *pLVar3;
+  LUIElement *element;
+  LUIGridData *pLVar2;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 3) {
-    iVar1 = lua_isuserdata(param_1,1);
+    iVar1 = lua_isuserdata(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_isnumber(param_1,2);
+      iVar1 = lua_isnumber(luaVM,2);
       if (iVar1 != 0) {
-        iVar1 = lua_isnumber(param_1,3);
+        iVar1 = lua_isnumber(luaVM,3);
         if (iVar1 != 0) {
-          iVar1 = lua_gettop(param_1);
+          iVar1 = lua_gettop(luaVM);
           if (iVar1 == 3) {
-            iVar1 = lua_isuserdata(param_1,1);
+            iVar1 = lua_isuserdata(luaVM,1);
             if (iVar1 != 0) {
-              iVar1 = lua_isnumber(param_1,2);
+              iVar1 = lua_isnumber(luaVM,2);
               if (iVar1 != 0) {
-                iVar1 = lua_isnumber(param_1,3);
+                iVar1 = lua_isnumber(luaVM,3);
                 if (iVar1 != 0) {
-                  pLVar2 = LUI_ToElement(param_1,1);
-                  pLVar3 = LUIElement_Grid_GetGridData(pLVar2,param_1);
-                  pLVar3->pendingNotify = true;
-                  iVar1 = lui_tointeger32(param_1,2);
-                  (pLVar3->xData).notifyWhenLineVisible = iVar1;
-                  iVar1 = lui_tointeger32(param_1,3);
-                  (pLVar3->yData).notifyWhenLineVisible = iVar1;
+                  element = LUI_ToElement(luaVM,1);
+                  pLVar2 = LUIElement_Grid_GetGridData(element,luaVM);
+                  pLVar2->pendingNotify = true;
+                  iVar1 = lui_tointeger32(luaVM,2);
+                  (pLVar2->xData).notifyWhenLineVisible = iVar1;
+                  iVar1 = lui_tointeger32(luaVM,3);
+                  (pLVar2->yData).notifyWhenLineVisible = iVar1;
                 }
               }
             }
           }
-          iVar1 = lua_gettop(param_1);
+          iVar1 = lua_gettop(luaVM);
           if (iVar1 < 0) {
-            lua_gettop(param_1);
+            lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-            luaL_error(param_1,
+            luaL_error(luaVM,
                        "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                       );
           }
@@ -5035,7 +5042,7 @@ int __cdecl LUIElement_Grid_NotifyWhenPositionIsVisible(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: element:NotifyWhenPositionIsVisible( column, row )");
+  luaL_error(luaVM,"USAGE: element:NotifyWhenPositionIsVisible( column, row )");
 }
 
 
@@ -5048,50 +5055,53 @@ int __cdecl LUIElement_Grid_NotifyWhenPositionIsVisible(lua_State *param_1)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUIElement_Grid_GetElementAtPosition(lua_State *param_1)
+int __cdecl LUIElement_Grid_GetElementAtPosition(lua_State *luaVM)
 
 {
   LUIGridAxis LVar1;
   bool bVar2;
   int iVar3;
-  int iVar4;
-  LUIElement *pLVar5;
-  LUIGridData *pLVar6;
-  LUIElement *pLVar7;
+  int secondaryPosition;
+  LUIElement *element;
+  LUIGridData *gridData;
+  LUIElement *element_00;
   
-  iVar3 = lua_gettop(param_1);
+  iVar3 = lua_gettop(luaVM);
   if (iVar3 != 3) {
 LAB_1425d1144:
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: element:GetElementAtPosition( column, row )");
+    luaL_error(luaVM,"USAGE: element:GetElementAtPosition( column, row )");
   }
-  iVar3 = lua_isuserdata(param_1,1);
+  iVar3 = lua_isuserdata(luaVM,1);
   if (iVar3 == 0) goto LAB_1425d1144;
-  iVar3 = lua_isnumber(param_1,2);
+  iVar3 = lua_isnumber(luaVM,2);
   if (iVar3 == 0) goto LAB_1425d1144;
-  iVar3 = lua_isnumber(param_1,3);
+  iVar3 = lua_isnumber(luaVM,3);
   if (iVar3 == 0) goto LAB_1425d1144;
-  iVar3 = lua_gettop(param_1);
+  iVar3 = lua_gettop(luaVM);
   if (iVar3 == 3) {
-    iVar3 = lua_isuserdata(param_1,1);
+    iVar3 = lua_isuserdata(luaVM,1);
     if (iVar3 != 0) {
-      iVar3 = lua_isnumber(param_1,2);
+      iVar3 = lua_isnumber(luaVM,2);
       if (iVar3 != 0) {
-        iVar3 = lua_isnumber(param_1,3);
+        iVar3 = lua_isnumber(luaVM,3);
         if (iVar3 != 0) {
-          pLVar5 = LUI_ToElement(param_1,1);
-          pLVar6 = LUIElement_Grid_GetGridData(pLVar5,param_1);
-          LVar1 = pLVar6->primaryAxis;
-          iVar3 = lui_tointeger32(param_1,(LVar1 != HORIZONTAL) + 2);
-          iVar4 = lui_tointeger32(param_1,3 - (uint)(LVar1 != HORIZONTAL));
-          pLVar7 = LUIElement_Grid_GetElementAtPosition_Internal(pLVar6,iVar3,iVar4);
-          if (pLVar7 != (LUIElement *)0x0) {
-            bVar2 = LUI_ElementHasWeakTableEntry(pLVar7,param_1);
+          element = LUI_ToElement(luaVM,1);
+          gridData = LUIElement_Grid_GetGridData(element,luaVM);
+          LVar1 = gridData->primaryAxis;
+          iVar3 = lui_tointeger32(luaVM,(LVar1 != HORIZONTAL) + 2);
+          secondaryPosition = lui_tointeger32(luaVM,3 - (uint)(LVar1 != HORIZONTAL));
+          element_00 = LUIElement_Grid_GetElementAtPosition_Internal
+                                 (gridData,iVar3,secondaryPosition);
+          if (element_00 != (LUIElement *)0x0) {
+            bVar2 = LUI_ElementHasWeakTableEntry(element_00,luaVM);
             if (bVar2) {
-              if ((pLVar6->buildChildFunction != -2) && (pLVar6->pendingDimensionUpdate != false)) {
-                LUIElement_Grid_RefreshChildContent(pLVar5,pLVar7,iVar3,iVar4,param_1);
+              if ((gridData->buildChildFunction != -2) &&
+                 (gridData->pendingDimensionUpdate != false)) {
+                LUIElement_Grid_RefreshChildContent
+                          (element,element_00,iVar3,secondaryPosition,luaVM);
               }
-              LUI_PutElementOnTopOfStack(pLVar7,param_1);
+              LUI_PutElementOnTopOfStack(element_00,luaVM);
               goto LAB_1425d1264;
             }
           }
@@ -5099,13 +5109,13 @@ LAB_1425d1144:
       }
     }
   }
-  lua_pushnil(param_1);
+  lua_pushnil(luaVM);
 LAB_1425d1264:
-  iVar3 = lua_gettop(param_1);
+  iVar3 = lua_gettop(luaVM);
   if (iVar3 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -5122,44 +5132,44 @@ LAB_1425d1264:
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUIElement_Grid_GetNumChildren(lua_State *param_1)
+int __cdecl LUIElement_Grid_GetNumChildren(lua_State *luaVM)
 
 {
   int iVar1;
-  LUIElement *pLVar2;
-  LUIGridData *pLVar3;
-  int iVar4;
+  LUIElement *element;
+  LUIGridData *pLVar2;
+  int iVar3;
   
-  iVar1 = lua_gettop(param_1);
-  iVar4 = 1;
+  iVar1 = lua_gettop(luaVM);
+  iVar3 = 1;
   if (iVar1 != 1) {
 LAB_1425d1359:
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: element:GetNumChildren()");
+    luaL_error(luaVM,"USAGE: element:GetNumChildren()");
   }
-  iVar1 = lua_isuserdata(param_1,1);
+  iVar1 = lua_isuserdata(luaVM,1);
   if (iVar1 == 0) goto LAB_1425d1359;
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 1) {
-    iVar1 = lua_isuserdata(param_1,1);
+    iVar1 = lua_isuserdata(luaVM,1);
     if (iVar1 != 0) {
-      pLVar2 = LUI_ToElement(param_1,1);
-      pLVar3 = LUIElement_Grid_GetGridData(pLVar2,param_1);
-      lua_pushinteger(param_1,(longlong)pLVar3->numChildren);
+      element = LUI_ToElement(luaVM,1);
+      pLVar2 = LUIElement_Grid_GetGridData(element,luaVM);
+      lua_pushinteger(luaVM,(longlong)pLVar2->numChildren);
       goto LAB_1425d13aa;
     }
   }
-  iVar4 = 0;
+  iVar3 = 0;
 LAB_1425d13aa:
-  iVar1 = lua_gettop(param_1);
-  if (iVar1 < iVar4) {
-    lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
+  if (iVar1 < iVar3) {
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
-  return iVar4;
+  return iVar3;
 }
 
 
@@ -5173,37 +5183,37 @@ LAB_1425d13aa:
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
 void __cdecl
-LUIElement_Grid_RemoveExcessChildren(LUIElement *param_1,LUIGridData *param_2,lua_State *param_3)
+LUIElement_Grid_RemoveExcessChildren(LUIElement *grid,LUIGridData *gridData,lua_State *luaVM)
 
 {
   list_node_base *plVar1;
-  LUIElement *pLVar2;
-  list_node<LUIElement_*> *plVar3;
-  list_node_base *plVar4;
-  list_node_base **pplVar5;
-  int iVar6;
+  LUIElement *child;
+  list_node<LUIElement_*> *p_node;
+  list_node_base *plVar2;
+  list_node_base **pplVar3;
+  int iVar4;
   
-  iVar6 = param_2->maxNumChildren - param_2->requestedNumChildren;
-  if (iVar6 < 1) {
+  iVar4 = gridData->maxNumChildren - gridData->requestedNumChildren;
+  if (iVar4 < 1) {
     return;
   }
-  plVar4 = &(param_2->gridContent).m_listHead.m_sentinel;
-  if (plVar4 != (param_2->gridContent).m_listHead.m_sentinel.mp_next) {
+  plVar2 = &(gridData->gridContent).m_listHead.m_sentinel;
+  if (plVar2 != (gridData->gridContent).m_listHead.m_sentinel.mp_next) {
     do {
-      if (plVar4 == (list_node_base *)0x0) {
+      if (plVar2 == (list_node_base *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x7c,
                            ASSERT_TYPE_ASSERT,"( mp_node )","%s");
       }
-      plVar1 = ((list_node_base *)&plVar4->mp_prev)->mp_prev;
+      plVar1 = ((list_node_base *)&plVar2->mp_prev)->mp_prev;
       if (plVar1 == (list_node_base *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x61,
                            ASSERT_TYPE_ASSERT,"( mp_node )","%s");
       }
-      pplVar5 = &plVar1[3].mp_next;
-      if (plVar1[4].mp_prev == (list_node_base *)pplVar5) {
-        if (plVar1[4].mp_prev == *pplVar5) {
+      pplVar3 = &plVar1[3].mp_next;
+      if (plVar1[4].mp_prev == (list_node_base *)pplVar3) {
+        if (plVar1[4].mp_prev == *pplVar3) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",
                              0x97,ASSERT_TYPE_ASSERT,"( empty() == false )","%s");
@@ -5212,29 +5222,29 @@ LUIElement_Grid_RemoveExcessChildren(LUIElement *param_1,LUIGridData *param_2,lu
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0x5f
                            ,ASSERT_TYPE_ASSERT,"( m_sentinel.mp_next == m_sentinel.mp_prev )","%s");
       }
-      if (*pplVar5 == (list_node_base *)0x0) {
+      if (*pplVar3 == (list_node_base *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x174,
                            ASSERT_TYPE_ASSERT,"( p_node )","%s");
       }
-      pLVar2 = (LUIElement *)(*pplVar5)[1].mp_prev;
-      while (pLVar2 != (LUIElement *)0x0) {
-        LUI_LUIElement_RemoveStrongReference(param_1,pLVar2,param_3);
-        pLVar2->parent = (LUIElement *)0x0;
-        if (plVar4 == (list_node_base *)0x0) {
+      child = (LUIElement *)(*pplVar3)[1].mp_prev;
+      while (child != (LUIElement *)0x0) {
+        LUI_LUIElement_RemoveStrongReference(grid,child,luaVM);
+        child->parent = (LUIElement *)0x0;
+        if (plVar2 == (list_node_base *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x7c,
                              ASSERT_TYPE_ASSERT,"( mp_node )","%s");
         }
-        plVar1 = ((list_node_base *)&plVar4->mp_prev)->mp_prev;
+        plVar1 = ((list_node_base *)&plVar2->mp_prev)->mp_prev;
         if (plVar1 == (list_node_base *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x61,
                              ASSERT_TYPE_ASSERT,"( mp_node )","%s");
         }
-        pplVar5 = &plVar1[3].mp_next;
-        if (plVar1[4].mp_prev == (list_node_base *)pplVar5) {
-          if (plVar1[4].mp_prev == *pplVar5) {
+        pplVar3 = &plVar1[3].mp_next;
+        if (plVar1[4].mp_prev == (list_node_base *)pplVar3) {
+          if (plVar1[4].mp_prev == *pplVar3) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",
                                0x97,ASSERT_TYPE_ASSERT,"( empty() == false )","%s");
@@ -5244,40 +5254,40 @@ LUIElement_Grid_RemoveExcessChildren(LUIElement *param_1,LUIGridData *param_2,lu
                              0x5f,ASSERT_TYPE_ASSERT,"( m_sentinel.mp_next == m_sentinel.mp_prev )",
                              "%s");
         }
-        plVar3 = (list_node<LUIElement_*> *)*pplVar5;
-        if (plVar3 == (list_node<LUIElement_*> *)0x0) {
+        p_node = (list_node<LUIElement_*> *)*pplVar3;
+        if (p_node == (list_node<LUIElement_*> *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x159,
                              ASSERT_TYPE_ASSERT,"( p_node )","%s");
         }
         ntl::internal::list_head_base<ntl::internal::list_node<LUIElement_*>_>::remove
-                  ((list_head_base<ntl::internal::list_node<LUIElement_*>_> *)pplVar5,plVar3);
-        if (plVar3 == (list_node<LUIElement_*> *)0x0) {
+                  ((list_head_base<ntl::internal::list_node<LUIElement_*>_> *)pplVar3,p_node);
+        if (p_node == (list_node<LUIElement_*> *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
                              ,0x139,ASSERT_TYPE_ASSERT,"( p_ptr )","%s");
         }
-        iVar6 = iVar6 + -1;
-        plVar3->_padding_ = (longlong)plVar1[2].mp_prev;
-        plVar1[2].mp_prev = (list_node_base *)plVar3;
-        if (iVar6 < 1) {
-          param_2->maxNumChildren = param_2->requestedNumChildren;
+        iVar4 = iVar4 + -1;
+        p_node->_padding_ = (longlong)plVar1[2].mp_prev;
+        plVar1[2].mp_prev = (list_node_base *)p_node;
+        if (iVar4 < 1) {
+          gridData->maxNumChildren = gridData->requestedNumChildren;
           return;
         }
-        if (plVar4 == (list_node_base *)0x0) {
+        if (plVar2 == (list_node_base *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x7c,
                              ASSERT_TYPE_ASSERT,"( mp_node )","%s");
         }
-        plVar1 = ((list_node_base *)&plVar4->mp_prev)->mp_prev;
+        plVar1 = ((list_node_base *)&plVar2->mp_prev)->mp_prev;
         if (plVar1 == (list_node_base *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x61,
                              ASSERT_TYPE_ASSERT,"( mp_node )","%s");
         }
-        pplVar5 = &plVar1[3].mp_next;
-        if (plVar1[4].mp_prev == (list_node_base *)pplVar5) {
-          if (plVar1[4].mp_prev == *pplVar5) {
+        pplVar3 = &plVar1[3].mp_next;
+        if (plVar1[4].mp_prev == (list_node_base *)pplVar3) {
+          if (plVar1[4].mp_prev == *pplVar3) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",
                                0x97,ASSERT_TYPE_ASSERT,"( empty() == false )","%s");
@@ -5287,20 +5297,20 @@ LUIElement_Grid_RemoveExcessChildren(LUIElement *param_1,LUIGridData *param_2,lu
                              0x5f,ASSERT_TYPE_ASSERT,"( m_sentinel.mp_next == m_sentinel.mp_prev )",
                              "%s");
         }
-        if (*pplVar5 == (list_node_base *)0x0) {
+        if (*pplVar3 == (list_node_base *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x174,
                              ASSERT_TYPE_ASSERT,"( p_node )","%s");
         }
-        pLVar2 = (LUIElement *)(*pplVar5)[1].mp_prev;
+        child = (LUIElement *)(*pplVar3)[1].mp_prev;
       }
-      if (plVar4 == (list_node_base *)0x0) {
+      if (plVar2 == (list_node_base *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x7c,
                            ASSERT_TYPE_ASSERT,"( mp_node )","%s");
       }
-      plVar4 = ((list_node_base *)&plVar4->mp_prev)->mp_prev;
-    } while (plVar4 != (param_2->gridContent).m_listHead.m_sentinel.mp_next);
+      plVar2 = ((list_node_base *)&plVar2->mp_prev)->mp_prev;
+    } while (plVar2 != (gridData->gridContent).m_listHead.m_sentinel.mp_next);
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_grid.cpp",0x77e,
@@ -5310,18 +5320,18 @@ LUIElement_Grid_RemoveExcessChildren(LUIElement *param_1,LUIGridData *param_2,lu
 
 // 1425D1410  LUIElement_Grid_SetNumChildrenInC  (lui/lui_customelement_grid.cpp:1923)
 
-int __cdecl LUIElement_Grid_SetNumChildrenInC(lua_State *param_1)
+int __cdecl LUIElement_Grid_SetNumChildrenInC(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUIElement_Grid_SetNumChildrenInC_impl(param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUIElement_Grid_SetNumChildrenInC_impl(luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -5338,78 +5348,77 @@ int __cdecl LUIElement_Grid_SetNumChildrenInC(lua_State *param_1)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUIElement_Grid_SetNumChildrenInC_impl(lua_State *param_1)
+int __cdecl LUIElement_Grid_SetNumChildrenInC_impl(lua_State *luaVM)
 
 {
   int iVar1;
-  LUIElement *pLVar2;
-  LUIGridData *pLVar3;
+  LUIElement *element;
+  LUIGridData *gridData;
   
-  iVar1 = lua_gettop(param_1);
-  if ((((iVar1 != 2) || (iVar1 = lua_isuserdata(param_1,1), iVar1 == 0)) ||
-      (iVar1 = lua_isnumber(param_1,2), iVar1 == 0)) &&
-     (((iVar1 = lua_gettop(param_1), iVar1 != 3 || (iVar1 = lua_isuserdata(param_1,1), iVar1 == 0))
-      || ((iVar1 = lua_isnumber(param_1,2), iVar1 == 0 || (iVar1 = lua_type(param_1,3), iVar1 != 1))
-         )))) {
+  iVar1 = lua_gettop(luaVM);
+  if ((((iVar1 != 2) || (iVar1 = lua_isuserdata(luaVM,1), iVar1 == 0)) ||
+      (iVar1 = lua_isnumber(luaVM,2), iVar1 == 0)) &&
+     (((iVar1 = lua_gettop(luaVM), iVar1 != 3 || (iVar1 = lua_isuserdata(luaVM,1), iVar1 == 0)) ||
+      ((iVar1 = lua_isnumber(luaVM,2), iVar1 == 0 || (iVar1 = lua_type(luaVM,3), iVar1 != 1)))))) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "USAGE: element:SetNumChildrenInC( numChildren, optional:shouldRemoveExcessChildren )"
               );
   }
-  iVar1 = lua_gettop(param_1);
-  if (((iVar1 != 2) || (iVar1 = lua_isuserdata(param_1,1), iVar1 == 0)) ||
-     (iVar1 = lua_isnumber(param_1,2), iVar1 == 0)) {
-    iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
+  if (((iVar1 != 2) || (iVar1 = lua_isuserdata(luaVM,1), iVar1 == 0)) ||
+     (iVar1 = lua_isnumber(luaVM,2), iVar1 == 0)) {
+    iVar1 = lua_gettop(luaVM);
     if (iVar1 != 3) {
       return 0;
     }
-    iVar1 = lua_isuserdata(param_1,1);
+    iVar1 = lua_isuserdata(luaVM,1);
     if (iVar1 == 0) {
       return 0;
     }
-    iVar1 = lua_isnumber(param_1,2);
+    iVar1 = lua_isnumber(luaVM,2);
     if (iVar1 == 0) {
       return 0;
     }
-    iVar1 = lua_type(param_1,3);
+    iVar1 = lua_type(luaVM,3);
     if (iVar1 != 1) {
       return 0;
     }
   }
-  pLVar2 = LUI_ToElement(param_1,1);
-  pLVar3 = LUIElement_Grid_GetGridData(pLVar2,param_1);
-  if (pLVar3->buildChildFunction != -2) {
-    iVar1 = lui_tointeger32(param_1,2);
-    pLVar3->requestedNumChildren = iVar1;
-    iVar1 = lua_toboolean(param_1,3);
+  element = LUI_ToElement(luaVM,1);
+  gridData = LUIElement_Grid_GetGridData(element,luaVM);
+  if (gridData->buildChildFunction != -2) {
+    iVar1 = lui_tointeger32(luaVM,2);
+    gridData->requestedNumChildren = iVar1;
+    iVar1 = lua_toboolean(luaVM,3);
     if (iVar1 != 0) {
-      LUIElement_Grid_RemoveExcessChildren(pLVar2,pLVar3,param_1);
+      LUIElement_Grid_RemoveExcessChildren(element,gridData,luaVM);
     }
-    LUIElement_Grid_SetDimensions(pLVar2,pLVar3,param_1);
-    LUIElement_Grid_ShuffleLines(pLVar3,&pLVar3->xData);
-    LUIElement_Grid_ShuffleLines(pLVar3,&pLVar3->yData);
-    LUI_LUIElement_InvalidateLayout(pLVar2);
+    LUIElement_Grid_SetDimensions(element,gridData,luaVM);
+    LUIElement_Grid_ShuffleLines(gridData,&gridData->xData);
+    LUIElement_Grid_ShuffleLines(gridData,&gridData->yData);
+    LUI_LUIElement_InvalidateLayout(element);
     return 0;
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"%s");
+  luaL_error(luaVM,"%s");
 }
 
 
 // 1425D1470  LUIElement_Grid_SetNumColumnsInC  (lui/lui_customelement_grid.cpp:1959)
 
-int __cdecl LUIElement_Grid_SetNumColumnsInC(lua_State *param_1)
+int __cdecl LUIElement_Grid_SetNumColumnsInC(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUIElement_Grid_SetNumColumnsInC_impl(param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUIElement_Grid_SetNumColumnsInC_impl(luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -5426,53 +5435,54 @@ int __cdecl LUIElement_Grid_SetNumColumnsInC(lua_State *param_1)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUIElement_Grid_SetNumColumnsInC_impl(lua_State *param_1)
+int __cdecl LUIElement_Grid_SetNumColumnsInC_impl(lua_State *luaVM)
 
 {
   int iVar1;
-  LUIElement *pLVar2;
-  LUIGridData *pLVar3;
+  LUIElement *element;
+  LUIGridData *gridData;
   
-  iVar1 = lua_gettop(param_1);
-  if (((iVar1 != 2) || (iVar1 = lua_isuserdata(param_1,1), iVar1 == 0)) ||
-     ((iVar1 = lua_isnumber(param_1,2), iVar1 == 0 && (iVar1 = lua_type(param_1,2), iVar1 != 0)))) {
+  iVar1 = lua_gettop(luaVM);
+  if (((iVar1 != 2) || (iVar1 = lua_isuserdata(luaVM,1), iVar1 == 0)) ||
+     ((iVar1 = lua_isnumber(luaVM,2), iVar1 == 0 && (iVar1 = lua_type(luaVM,2), iVar1 != 0)))) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: element:SetNumColumnsInC( numChildren )");
+    luaL_error(luaVM,"USAGE: element:SetNumColumnsInC( numChildren )");
   }
-  iVar1 = lua_gettop(param_1);
-  if ((iVar1 == 2) && (iVar1 = lua_isuserdata(param_1,1), iVar1 != 0)) {
-    iVar1 = lua_isnumber(param_1,2);
-    if ((iVar1 == 0) && (iVar1 = lua_type(param_1,2), iVar1 != 0)) {
+  iVar1 = lua_gettop(luaVM);
+  if ((iVar1 == 2) && (iVar1 = lua_isuserdata(luaVM,1), iVar1 != 0)) {
+    iVar1 = lua_isnumber(luaVM,2);
+    if ((iVar1 == 0) && (iVar1 = lua_type(luaVM,2), iVar1 != 0)) {
       return 0;
     }
-    pLVar2 = LUI_ToElement(param_1,1);
-    pLVar3 = LUIElement_Grid_GetGridData(pLVar2,param_1);
-    iVar1 = lua_type(param_1,2);
+    element = LUI_ToElement(luaVM,1);
+    gridData = LUIElement_Grid_GetGridData(element,luaVM);
+    iVar1 = lua_type(luaVM,2);
     if (iVar1 == 0) {
       iVar1 = -1;
     }
     else {
-      iVar1 = lui_tointeger32(param_1,2);
-      if (pLVar3->buildChildFunction == -2) {
-        if ((pLVar3->xData).managedLines < iVar1) {
+      iVar1 = lui_tointeger32(luaVM,2);
+      if (gridData->buildChildFunction == -2) {
+        if ((gridData->xData).managedLines < iVar1) {
                     /* WARNING: Subroutine does not return */
-          luaL_error(param_1,"%s");
+          luaL_error(luaVM,"%s");
         }
       }
-      else if (((pLVar3->forcePrimaryAxisScrolling != false) && (pLVar3->primaryAxis != HORIZONTAL))
-              && ((pLVar3->xData).maxVisibleLines < iVar1)) {
+      else if (((gridData->forcePrimaryAxisScrolling != false) &&
+               (gridData->primaryAxis != HORIZONTAL)) && ((gridData->xData).maxVisibleLines < iVar1)
+              ) {
                     /* WARNING: Subroutine does not return */
-        luaL_error(param_1,
+        luaL_error(luaVM,
                    "Attempting to set number of columns to %d in a grid with max visible columns %d and force 1D scrolling set."
                   );
       }
     }
-    (pLVar3->xData).requestedNumLines = iVar1;
-    LUIElement_Grid_SetDimensions(pLVar2,pLVar3,param_1);
-    LUIElement_Grid_LineUpElements(pLVar3,(LUIElement *)0x0,(LUIElement *)0x0,param_1);
-    LUIElement_Grid_ShuffleLines(pLVar3,&pLVar3->xData);
-    LUIElement_Grid_ShuffleLines(pLVar3,&pLVar3->yData);
-    LUI_LUIElement_InvalidateLayout(pLVar2);
+    (gridData->xData).requestedNumLines = iVar1;
+    LUIElement_Grid_SetDimensions(element,gridData,luaVM);
+    LUIElement_Grid_LineUpElements(gridData,(LUIElement *)0x0,(LUIElement *)0x0,luaVM);
+    LUIElement_Grid_ShuffleLines(gridData,&gridData->xData);
+    LUIElement_Grid_ShuffleLines(gridData,&gridData->yData);
+    LUI_LUIElement_InvalidateLayout(element);
   }
   return 0;
 }
@@ -5480,18 +5490,18 @@ int __cdecl LUIElement_Grid_SetNumColumnsInC_impl(lua_State *param_1)
 
 // 1425D14D0  LUIElement_Grid_SetNumRowsInC  (lui/lui_customelement_grid.cpp:2002)
 
-int __cdecl LUIElement_Grid_SetNumRowsInC(lua_State *param_1)
+int __cdecl LUIElement_Grid_SetNumRowsInC(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUIElement_Grid_SetNumRowsInC_impl(param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUIElement_Grid_SetNumRowsInC_impl(luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -5508,53 +5518,54 @@ int __cdecl LUIElement_Grid_SetNumRowsInC(lua_State *param_1)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUIElement_Grid_SetNumRowsInC_impl(lua_State *param_1)
+int __cdecl LUIElement_Grid_SetNumRowsInC_impl(lua_State *luaVM)
 
 {
   int iVar1;
-  LUIElement *pLVar2;
-  LUIGridData *pLVar3;
+  LUIElement *element;
+  LUIGridData *gridData;
   
-  iVar1 = lua_gettop(param_1);
-  if (((iVar1 != 2) || (iVar1 = lua_isuserdata(param_1,1), iVar1 == 0)) ||
-     ((iVar1 = lua_isnumber(param_1,2), iVar1 == 0 && (iVar1 = lua_type(param_1,2), iVar1 != 0)))) {
+  iVar1 = lua_gettop(luaVM);
+  if (((iVar1 != 2) || (iVar1 = lua_isuserdata(luaVM,1), iVar1 == 0)) ||
+     ((iVar1 = lua_isnumber(luaVM,2), iVar1 == 0 && (iVar1 = lua_type(luaVM,2), iVar1 != 0)))) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: element:SetNumRowsInC( numChildren )");
+    luaL_error(luaVM,"USAGE: element:SetNumRowsInC( numChildren )");
   }
-  iVar1 = lua_gettop(param_1);
-  if ((iVar1 == 2) && (iVar1 = lua_isuserdata(param_1,1), iVar1 != 0)) {
-    iVar1 = lua_isnumber(param_1,2);
-    if ((iVar1 == 0) && (iVar1 = lua_type(param_1,2), iVar1 != 0)) {
+  iVar1 = lua_gettop(luaVM);
+  if ((iVar1 == 2) && (iVar1 = lua_isuserdata(luaVM,1), iVar1 != 0)) {
+    iVar1 = lua_isnumber(luaVM,2);
+    if ((iVar1 == 0) && (iVar1 = lua_type(luaVM,2), iVar1 != 0)) {
       return 0;
     }
-    pLVar2 = LUI_ToElement(param_1,1);
-    pLVar3 = LUIElement_Grid_GetGridData(pLVar2,param_1);
-    iVar1 = lua_type(param_1,2);
+    element = LUI_ToElement(luaVM,1);
+    gridData = LUIElement_Grid_GetGridData(element,luaVM);
+    iVar1 = lua_type(luaVM,2);
     if (iVar1 == 0) {
       iVar1 = -1;
     }
     else {
-      iVar1 = lui_tointeger32(param_1,2);
-      if (pLVar3->buildChildFunction == -2) {
-        if ((pLVar3->yData).managedLines < iVar1) {
+      iVar1 = lui_tointeger32(luaVM,2);
+      if (gridData->buildChildFunction == -2) {
+        if ((gridData->yData).managedLines < iVar1) {
                     /* WARNING: Subroutine does not return */
-          luaL_error(param_1,"%s");
+          luaL_error(luaVM,"%s");
         }
       }
-      else if (((pLVar3->forcePrimaryAxisScrolling != false) && (pLVar3->primaryAxis != VERTICAL))
-              && ((pLVar3->yData).maxVisibleLines < iVar1)) {
+      else if (((gridData->forcePrimaryAxisScrolling != false) &&
+               (gridData->primaryAxis != VERTICAL)) && ((gridData->yData).maxVisibleLines < iVar1))
+      {
                     /* WARNING: Subroutine does not return */
-        luaL_error(param_1,
+        luaL_error(luaVM,
                    "Attempting to set number of rows to %d in a grid with max visible rows %d and force 1D scrolling set."
                   );
       }
     }
-    (pLVar3->yData).requestedNumLines = iVar1;
-    LUIElement_Grid_SetDimensions(pLVar2,pLVar3,param_1);
-    LUIElement_Grid_LineUpElements(pLVar3,(LUIElement *)0x0,(LUIElement *)0x0,param_1);
-    LUIElement_Grid_ShuffleLines(pLVar3,&pLVar3->xData);
-    LUIElement_Grid_ShuffleLines(pLVar3,&pLVar3->yData);
-    LUI_LUIElement_InvalidateLayout(pLVar2);
+    (gridData->yData).requestedNumLines = iVar1;
+    LUIElement_Grid_SetDimensions(element,gridData,luaVM);
+    LUIElement_Grid_LineUpElements(gridData,(LUIElement *)0x0,(LUIElement *)0x0,luaVM);
+    LUIElement_Grid_ShuffleLines(gridData,&gridData->xData);
+    LUIElement_Grid_ShuffleLines(gridData,&gridData->yData);
+    LUI_LUIElement_InvalidateLayout(element);
   }
   return 0;
 }
@@ -5569,46 +5580,46 @@ int __cdecl LUIElement_Grid_SetNumRowsInC_impl(lua_State *param_1)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUIElement_Grid_GetBuiltChildren(lua_State *param_1)
+int __cdecl LUIElement_Grid_GetBuiltChildren(lua_State *luaVM)
 
 {
   list_node_base *plVar1;
   bool bVar2;
   int iVar3;
   int iVar4;
-  LUIElement *pLVar5;
-  LUIGridData *pLVar6;
-  list_node_base *plVar7;
+  LUIElement *element;
+  LUIGridData *pLVar5;
+  list_node_base *plVar6;
   
-  iVar3 = lua_gettop(param_1);
-  if ((iVar3 != 1) || (iVar3 = lua_isuserdata(param_1,1), iVar3 == 0)) {
+  iVar3 = lua_gettop(luaVM);
+  if ((iVar3 != 1) || (iVar3 = lua_isuserdata(luaVM,1), iVar3 == 0)) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: element:GetBuiltChildren()");
+    luaL_error(luaVM,"USAGE: element:GetBuiltChildren()");
   }
-  iVar3 = lua_gettop(param_1);
-  if ((iVar3 == 1) && (iVar3 = lua_isuserdata(param_1,1), iVar3 != 0)) {
-    pLVar5 = LUI_ToElement(param_1,1);
-    pLVar6 = LUIElement_Grid_GetGridData(pLVar5,param_1);
+  iVar3 = lua_gettop(luaVM);
+  if ((iVar3 == 1) && (iVar3 = lua_isuserdata(luaVM,1), iVar3 != 0)) {
+    element = LUI_ToElement(luaVM,1);
+    pLVar5 = LUIElement_Grid_GetGridData(element,luaVM);
     iVar3 = 0;
-    lua_createtable(param_1,0,0);
-    for (plVar1 = (pLVar6->gridContent).m_listHead.m_sentinel.mp_next;
-        plVar1 != &(pLVar6->gridContent).m_listHead.m_sentinel; plVar1 = plVar1->mp_next) {
+    lua_createtable(luaVM,0,0);
+    for (plVar1 = (pLVar5->gridContent).m_listHead.m_sentinel.mp_next;
+        plVar1 != &(pLVar5->gridContent).m_listHead.m_sentinel; plVar1 = plVar1->mp_next) {
       if (plVar1 == (list_node_base *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x67,
                            ASSERT_TYPE_ASSERT,"( mp_node )","%s");
       }
-      for (plVar7 = plVar1[4].mp_prev; plVar7 != (list_node_base *)&plVar1[3].mp_next;
-          plVar7 = plVar7->mp_next) {
-        if (plVar7 == (list_node_base *)0x0) {
+      for (plVar6 = plVar1[4].mp_prev; plVar6 != (list_node_base *)&plVar1[3].mp_next;
+          plVar6 = plVar6->mp_next) {
+        if (plVar6 == (list_node_base *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x61,
                              ASSERT_TYPE_ASSERT,"( mp_node )","%s");
         }
-        bVar2 = LUI_ElementHasWeakTableEntry((LUIElement *)plVar7[1].mp_prev,param_1);
+        bVar2 = LUI_ElementHasWeakTableEntry((LUIElement *)plVar6[1].mp_prev,luaVM);
         if (bVar2) {
           iVar3 = iVar3 + 1;
-          LUI_SetTableElement((longlong)iVar3,(LUIElement *)plVar7[1].mp_prev,param_1);
+          LUI_SetTableElement((longlong)iVar3,(LUIElement *)plVar6[1].mp_prev,luaVM);
         }
       }
     }
@@ -5617,11 +5628,11 @@ int __cdecl LUIElement_Grid_GetBuiltChildren(lua_State *param_1)
   else {
     iVar3 = 0;
   }
-  iVar4 = lua_gettop(param_1);
+  iVar4 = lua_gettop(luaVM);
   if (iVar4 < iVar3) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -5638,37 +5649,37 @@ int __cdecl LUIElement_Grid_GetBuiltChildren(lua_State *param_1)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUIElement_Grid_RefreshContent(lua_State *param_1)
+int __cdecl LUIElement_Grid_RefreshContent(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
-  LUIElement *pLVar3;
-  LUIGridData *pLVar4;
+  LUIElement *element;
+  LUIGridData *gridData;
   
-  iVar2 = lua_gettop(param_1);
-  if ((iVar2 != 1) || (iVar2 = lua_isuserdata(param_1,1), iVar2 == 0)) {
+  iVar2 = lua_gettop(luaVM);
+  if ((iVar2 != 1) || (iVar2 = lua_isuserdata(luaVM,1), iVar2 == 0)) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: element:RefreshContent()");
+    luaL_error(luaVM,"USAGE: element:RefreshContent()");
   }
-  iVar2 = lua_gettop(param_1);
-  if ((iVar2 == 1) && (iVar2 = lua_isuserdata(param_1,1), iVar2 != 0)) {
-    pLVar3 = LUI_ToElement(param_1,1);
-    bVar1 = LUI_ElementHasWeakTableEntry(pLVar3,param_1);
+  iVar2 = lua_gettop(luaVM);
+  if ((iVar2 == 1) && (iVar2 = lua_isuserdata(luaVM,1), iVar2 != 0)) {
+    element = LUI_ToElement(luaVM,1);
+    bVar1 = LUI_ElementHasWeakTableEntry(element,luaVM);
     if (bVar1) {
-      pLVar4 = LUIElement_Grid_GetGridData(pLVar3,param_1);
-      LUIElement_Grid_InvalidateChildrenContent(pLVar4,param_1);
-      LUIElement_Grid_PopulateChildren(pLVar3,pLVar4,param_1);
-      LUI_LUIElement_InvalidateLayout(pLVar3);
+      gridData = LUIElement_Grid_GetGridData(element,luaVM);
+      LUIElement_Grid_InvalidateChildrenContent(gridData,luaVM);
+      LUIElement_Grid_PopulateChildren(element,gridData,luaVM);
+      LUI_LUIElement_InvalidateLayout(element);
     }
   }
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (-1 < iVar2) {
     return 0;
   }
-  lua_gettop(param_1);
+  lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
             );
 }
@@ -5683,48 +5694,48 @@ int __cdecl LUIElement_Grid_RefreshContent(lua_State *param_1)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUIElement_Grid_SetRefreshChildInC(lua_State *param_1)
+int __cdecl LUIElement_Grid_SetRefreshChildInC(lua_State *luaVM)
 
 {
   int iVar1;
-  LUIElement *pLVar2;
-  LUIGridData *pLVar3;
+  LUIElement *element;
+  LUIGridData *gridData;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 2) {
-    iVar1 = lua_isuserdata(param_1,1);
+    iVar1 = lua_isuserdata(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_type(param_1,2);
+      iVar1 = lua_type(luaVM,2);
       if (iVar1 == 6) {
-        iVar1 = lua_gettop(param_1);
+        iVar1 = lua_gettop(luaVM);
         if (iVar1 == 2) {
-          iVar1 = lua_isuserdata(param_1,1);
+          iVar1 = lua_isuserdata(luaVM,1);
           if (iVar1 != 0) {
-            iVar1 = lua_type(param_1,2);
+            iVar1 = lua_type(luaVM,2);
             if (iVar1 == 6) {
-              pLVar2 = LUI_ToElement(param_1,1);
-              pLVar3 = LUIElement_Grid_GetGridData(pLVar2,param_1);
-              if (pLVar3->refreshChildFunction != -2) {
-                lua_getfield(param_1,1,"_gridFunctionRefs");
-                luaL_unref(param_1,-1,pLVar3->refreshChildFunction);
-                pLVar3->refreshChildFunction = -2;
-                lua_settop(param_1,-2);
+              element = LUI_ToElement(luaVM,1);
+              gridData = LUIElement_Grid_GetGridData(element,luaVM);
+              if (gridData->refreshChildFunction != -2) {
+                lua_getfield(luaVM,1,"_gridFunctionRefs");
+                luaL_unref(luaVM,-1,gridData->refreshChildFunction);
+                gridData->refreshChildFunction = -2;
+                lua_settop(luaVM,-2);
               }
-              lua_getfield(param_1,1,"_gridFunctionRefs");
-              lua_pushvalue(param_1,2);
-              iVar1 = luaL_ref(param_1,-2);
-              pLVar3->refreshChildFunction = iVar1;
-              lua_settop(param_1,-2);
-              LUIElement_Grid_InvalidateChildrenContent(pLVar3,param_1);
-              LUI_LUIElement_InvalidateLayout(pLVar2);
+              lua_getfield(luaVM,1,"_gridFunctionRefs");
+              lua_pushvalue(luaVM,2);
+              iVar1 = luaL_ref(luaVM,-2);
+              gridData->refreshChildFunction = iVar1;
+              lua_settop(luaVM,-2);
+              LUIElement_Grid_InvalidateChildrenContent(gridData,luaVM);
+              LUI_LUIElement_InvalidateLayout(element);
             }
           }
         }
-        iVar1 = lua_gettop(param_1);
+        iVar1 = lua_gettop(luaVM);
         if (iVar1 < 0) {
-          lua_gettop(param_1);
+          lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-          luaL_error(param_1,
+          luaL_error(luaVM,
                      "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                     );
         }
@@ -5733,7 +5744,7 @@ int __cdecl LUIElement_Grid_SetRefreshChildInC(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: element:SetRefreshChildInC( refreshFunction )");
+  luaL_error(luaVM,"USAGE: element:SetRefreshChildInC( refreshFunction )");
 }
 
 
@@ -5746,44 +5757,44 @@ int __cdecl LUIElement_Grid_SetRefreshChildInC(lua_State *param_1)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUIElement_Grid_SetMaxVelocity(lua_State *param_1)
+int __cdecl LUIElement_Grid_SetMaxVelocity(lua_State *luaVM)
 
 {
   int iVar1;
-  LUIElement *pLVar2;
-  LUIGridData *pLVar3;
-  undefined1 auVar4 [64];
-  undefined1 auVar5 [16];
+  LUIElement *element;
+  LUIGridData *pLVar2;
+  undefined1 auVar3 [64];
+  undefined1 auVar4 [16];
   undefined1 extraout_var [60];
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 2) {
-    iVar1 = lua_isuserdata(param_1,1);
+    iVar1 = lua_isuserdata(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_isnumber(param_1,2);
+      iVar1 = lua_isnumber(luaVM,2);
       if (iVar1 != 0) {
-        iVar1 = lua_gettop(param_1);
+        iVar1 = lua_gettop(luaVM);
         if (iVar1 == 2) {
-          iVar1 = lua_isuserdata(param_1,1);
+          iVar1 = lua_isuserdata(luaVM,1);
           if (iVar1 != 0) {
-            iVar1 = lua_isnumber(param_1,2);
+            iVar1 = lua_isnumber(luaVM,2);
             if (iVar1 != 0) {
-              pLVar2 = LUI_ToElement(param_1,1);
-              pLVar3 = LUIElement_Grid_GetGridData(pLVar2,param_1);
-              auVar4._0_4_ = lui_tonumber32(param_1,-1);
-              auVar4._4_60_ = extraout_var;
-              auVar5._0_12_ = ZEXT812(0);
-              auVar5._12_4_ = 0;
-              auVar5 = vmaxss_avx(auVar4._0_16_,auVar5);
-              pLVar3->maxVelocity = auVar5._0_4_;
+              element = LUI_ToElement(luaVM,1);
+              pLVar2 = LUIElement_Grid_GetGridData(element,luaVM);
+              auVar3._0_4_ = lui_tonumber32(luaVM,-1);
+              auVar3._4_60_ = extraout_var;
+              auVar4._0_12_ = ZEXT812(0);
+              auVar4._12_4_ = 0;
+              auVar4 = vmaxss_avx(auVar3._0_16_,auVar4);
+              pLVar2->maxVelocity = auVar4._0_4_;
             }
           }
         }
-        iVar1 = lua_gettop(param_1);
+        iVar1 = lua_gettop(luaVM);
         if (iVar1 < 0) {
-          lua_gettop(param_1);
+          lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-          luaL_error(param_1,
+          luaL_error(luaVM,
                      "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                     );
         }
@@ -5792,7 +5803,7 @@ int __cdecl LUIElement_Grid_SetMaxVelocity(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: element:SetMaxVelocity( maxVelocity )");
+  luaL_error(luaVM,"USAGE: element:SetMaxVelocity( maxVelocity )");
 }
 
 
@@ -5805,44 +5816,44 @@ int __cdecl LUIElement_Grid_SetMaxVelocity(lua_State *param_1)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUIElement_Grid_SetSpringCoefficient(lua_State *param_1)
+int __cdecl LUIElement_Grid_SetSpringCoefficient(lua_State *luaVM)
 
 {
   int iVar1;
-  LUIElement *pLVar2;
-  LUIGridData *pLVar3;
-  undefined1 auVar4 [64];
-  undefined1 auVar5 [16];
+  LUIElement *element;
+  LUIGridData *pLVar2;
+  undefined1 auVar3 [64];
+  undefined1 auVar4 [16];
   undefined1 extraout_var [60];
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 2) {
-    iVar1 = lua_isuserdata(param_1,1);
+    iVar1 = lua_isuserdata(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_isnumber(param_1,2);
+      iVar1 = lua_isnumber(luaVM,2);
       if (iVar1 != 0) {
-        iVar1 = lua_gettop(param_1);
+        iVar1 = lua_gettop(luaVM);
         if (iVar1 == 2) {
-          iVar1 = lua_isuserdata(param_1,1);
+          iVar1 = lua_isuserdata(luaVM,1);
           if (iVar1 != 0) {
-            iVar1 = lua_isnumber(param_1,2);
+            iVar1 = lua_isnumber(luaVM,2);
             if (iVar1 != 0) {
-              pLVar2 = LUI_ToElement(param_1,1);
-              pLVar3 = LUIElement_Grid_GetGridData(pLVar2,param_1);
-              auVar4._0_4_ = lui_tonumber32(param_1,-1);
-              auVar4._4_60_ = extraout_var;
-              auVar5._0_12_ = ZEXT812(0);
-              auVar5._12_4_ = 0;
-              auVar5 = vmaxss_avx(auVar4._0_16_,auVar5);
-              pLVar3->springCoefficient = auVar5._0_4_;
+              element = LUI_ToElement(luaVM,1);
+              pLVar2 = LUIElement_Grid_GetGridData(element,luaVM);
+              auVar3._0_4_ = lui_tonumber32(luaVM,-1);
+              auVar3._4_60_ = extraout_var;
+              auVar4._0_12_ = ZEXT812(0);
+              auVar4._12_4_ = 0;
+              auVar4 = vmaxss_avx(auVar3._0_16_,auVar4);
+              pLVar2->springCoefficient = auVar4._0_4_;
             }
           }
         }
-        iVar1 = lua_gettop(param_1);
+        iVar1 = lua_gettop(luaVM);
         if (iVar1 < 0) {
-          lua_gettop(param_1);
+          lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-          luaL_error(param_1,
+          luaL_error(luaVM,
                      "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                     );
         }
@@ -5851,7 +5862,7 @@ int __cdecl LUIElement_Grid_SetSpringCoefficient(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: element:SetSpringCoefficient( springCoefficient )");
+  luaL_error(luaVM,"USAGE: element:SetSpringCoefficient( springCoefficient )");
 }
 
 
@@ -5864,59 +5875,59 @@ int __cdecl LUIElement_Grid_SetSpringCoefficient(lua_State *param_1)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUIElement_Grid_AddElement(lua_State *param_1)
+int __cdecl LUIElement_Grid_AddElement(lua_State *luaVM)
 
 {
-  LUIGridData *pLVar1;
-  int iVar2;
-  LUIElement *pLVar3;
-  LUIElement *pLVar4;
+  LUIGridData *gridData;
+  int iVar1;
+  LUIElement *self;
+  LUIElement *child;
   
-  iVar2 = lua_gettop(param_1);
-  if (iVar2 != 2) {
+  iVar1 = lua_gettop(luaVM);
+  if (iVar1 != 2) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: grid:AddElement( child )");
+    luaL_error(luaVM,"USAGE: grid:AddElement( child )");
   }
-  iVar2 = lua_isuserdata(param_1,1);
-  if (iVar2 == 0) {
+  iVar1 = lua_isuserdata(luaVM,1);
+  if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: grid:AddElement( child )");
+    luaL_error(luaVM,"USAGE: grid:AddElement( child )");
   }
-  iVar2 = lua_isuserdata(param_1,2);
-  if (iVar2 == 0) {
+  iVar1 = lua_isuserdata(luaVM,2);
+  if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: grid:AddElement( child )");
+    luaL_error(luaVM,"USAGE: grid:AddElement( child )");
   }
-  pLVar3 = LUI_ToElement(param_1,1);
-  pLVar4 = LUI_ToElement(param_1,2);
-  if (pLVar4->parent != (LUIElement *)0x0) {
+  self = LUI_ToElement(luaVM,1);
+  child = LUI_ToElement(luaVM,2);
+  if (child->parent != (LUIElement *)0x0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  if (pLVar3->customElementData == (void *)0x0) {
+  if (self->customElementData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x57,
                        ASSERT_TYPE_ASSERT,"(element->customElementData != 0)","%s");
   }
-  pLVar1 = pLVar3->customElementData;
-  if (pLVar1->buildChildFunction != -2) {
+  gridData = self->customElementData;
+  if (gridData->buildChildFunction != -2) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  pLVar4->priority = 0;
-  pLVar4->parent = pLVar3;
-  LUI_LUIElement_AddStrongReference(pLVar3,pLVar4,param_1);
-  pLVar1->requestedNumChildren = pLVar1->requestedNumChildren + 1;
-  LUIElement_Grid_SetDimensions(pLVar3,pLVar1,param_1);
-  LUIElement_Grid_LineUpElements(pLVar1,pLVar4,(LUIElement *)0x0,param_1);
-  LUIElement_Grid_ShuffleLines(pLVar1,&pLVar1->xData);
-  LUIElement_Grid_ShuffleLines(pLVar1,&pLVar1->yData);
-  LUI_LUIElement_InvalidateLayout(pLVar3);
-  iVar2 = lua_gettop(param_1);
-  if (iVar2 < 0) {
-    lua_gettop(param_1);
+  child->priority = 0;
+  child->parent = self;
+  LUI_LUIElement_AddStrongReference(self,child,luaVM);
+  gridData->requestedNumChildren = gridData->requestedNumChildren + 1;
+  LUIElement_Grid_SetDimensions(self,gridData,luaVM);
+  LUIElement_Grid_LineUpElements(gridData,child,(LUIElement *)0x0,luaVM);
+  LUIElement_Grid_ShuffleLines(gridData,&gridData->xData);
+  LUIElement_Grid_ShuffleLines(gridData,&gridData->yData);
+  LUI_LUIElement_InvalidateLayout(self);
+  iVar1 = lua_gettop(luaVM);
+  if (iVar1 < 0) {
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -5933,62 +5944,62 @@ int __cdecl LUIElement_Grid_AddElement(lua_State *param_1)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUIElement_Grid_RemoveElement(lua_State *param_1)
+int __cdecl LUIElement_Grid_RemoveElement(lua_State *luaVM)
 
 {
-  LUIGridData *pLVar1;
-  int iVar2;
-  LUIElement *pLVar3;
-  LUIElement *pLVar4;
+  LUIGridData *gridData;
+  int iVar1;
+  LUIElement *self;
+  LUIElement *child;
   
-  iVar2 = lua_gettop(param_1);
-  if (iVar2 != 2) {
+  iVar1 = lua_gettop(luaVM);
+  if (iVar1 != 2) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: grid:RemoveElement( child )");
+    luaL_error(luaVM,"USAGE: grid:RemoveElement( child )");
   }
-  iVar2 = lua_isuserdata(param_1,1);
-  if (iVar2 == 0) {
+  iVar1 = lua_isuserdata(luaVM,1);
+  if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: grid:RemoveElement( child )");
+    luaL_error(luaVM,"USAGE: grid:RemoveElement( child )");
   }
-  iVar2 = lua_isuserdata(param_1,2);
-  if (iVar2 == 0) {
+  iVar1 = lua_isuserdata(luaVM,2);
+  if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: grid:RemoveElement( child )");
+    luaL_error(luaVM,"USAGE: grid:RemoveElement( child )");
   }
-  pLVar3 = LUI_ToElement(param_1,1);
-  pLVar4 = LUI_ToElement(param_1,2);
-  if (pLVar4->parent != pLVar3) {
+  self = LUI_ToElement(luaVM,1);
+  child = LUI_ToElement(luaVM,2);
+  if (child->parent != self) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  if (pLVar3->customElementData == (void *)0x0) {
+  if (self->customElementData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x57,
                        ASSERT_TYPE_ASSERT,"(element->customElementData != 0)","%s");
   }
-  pLVar1 = pLVar3->customElementData;
-  if (pLVar1->buildChildFunction == -2) {
-    if (pLVar4->strongLuaReference != -2) {
-      LUI_LUIElement_RemoveStrongReference(pLVar3,pLVar4,param_1);
+  gridData = self->customElementData;
+  if (gridData->buildChildFunction == -2) {
+    if (child->strongLuaReference != -2) {
+      LUI_LUIElement_RemoveStrongReference(self,child,luaVM);
     }
-    if (pLVar1->requestedNumChildren < 1) {
+    if (gridData->requestedNumChildren < 1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_grid.cpp",
                          0x8a6,ASSERT_TYPE_ASSERT,"(gridData->requestedNumChildren > 0)","%s");
     }
-    pLVar1->requestedNumChildren = pLVar1->requestedNumChildren + -1;
-    LUIElement_Grid_SetDimensions(pLVar3,pLVar1,param_1);
-    LUIElement_Grid_LineUpElements(pLVar1,(LUIElement *)0x0,pLVar4,param_1);
-    LUIElement_Grid_ShuffleLines(pLVar1,&pLVar1->xData);
-    LUIElement_Grid_ShuffleLines(pLVar1,&pLVar1->yData);
-    LUI_LUIElement_InvalidateLayout(pLVar3);
+    gridData->requestedNumChildren = gridData->requestedNumChildren + -1;
+    LUIElement_Grid_SetDimensions(self,gridData,luaVM);
+    LUIElement_Grid_LineUpElements(gridData,(LUIElement *)0x0,child,luaVM);
+    LUIElement_Grid_ShuffleLines(gridData,&gridData->xData);
+    LUIElement_Grid_ShuffleLines(gridData,&gridData->yData);
+    LUI_LUIElement_InvalidateLayout(self);
   }
-  iVar2 = lua_gettop(param_1);
-  if (iVar2 < 0) {
-    lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
+  if (iVar1 < 0) {
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -6005,76 +6016,76 @@ int __cdecl LUIElement_Grid_RemoveElement(lua_State *param_1)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUIElement_Grid_GetLineVisibleSize(LUIGridAxis param_1,lua_State *param_2)
+int __cdecl LUIElement_Grid_GetLineVisibleSize(LUIGridAxis axis,lua_State *luaVM)
 
 {
   uint uVar1;
   int iVar2;
-  LUIElement *pLVar3;
-  LUIGridData *pLVar4;
-  float fVar5;
-  double dVar6;
+  LUIElement *element;
+  LUIGridData *gridData;
+  float fVar3;
+  double n;
   LUIElementAxisPosition local_28;
   
-  iVar2 = lua_gettop(param_2);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 == 1) {
-    iVar2 = lua_isuserdata(param_2,1);
+    iVar2 = lua_isuserdata(luaVM,1);
     if (iVar2 != 0) {
-      iVar2 = lua_gettop(param_2);
+      iVar2 = lua_gettop(luaVM);
       if (iVar2 == 1) {
-        iVar2 = lua_isuserdata(param_2,1);
+        iVar2 = lua_isuserdata(luaVM,1);
         if (iVar2 != 0) {
-          pLVar3 = LUI_ToElement(param_2,1);
-          pLVar4 = LUIElement_Grid_GetGridData(pLVar3,param_2);
-          uVar1 = (pLVar3->currentAnimationState).flags;
+          element = LUI_ToElement(luaVM,1);
+          gridData = LUIElement_Grid_GetGridData(element,luaVM);
+          uVar1 = (element->currentAnimationState).flags;
           if ((uVar1 & 1) == 0) {
-            dVar6 = 0.0;
+            n = 0.0;
           }
           else {
-            if ((pLVar4->adjustSizeToContent == false) && ((uVar1 & 2) != 0)) {
-              if (param_1 == HORIZONTAL) {
-                local_28.offsets = *&(pLVar3->currentAnimationState).position.x.offsets;
-                local_28.global = *&(pLVar3->currentAnimationState).position.x.global;
-                local_28.anchors = *&(pLVar3->currentAnimationState).position.x.anchors;
-                fVar5 = LUI_Measure(&local_28);
+            if ((gridData->adjustSizeToContent == false) && ((uVar1 & 2) != 0)) {
+              if (axis == HORIZONTAL) {
+                local_28.offsets = *&(element->currentAnimationState).position.x.offsets;
+                local_28.global = *&(element->currentAnimationState).position.x.global;
+                local_28.anchors = *&(element->currentAnimationState).position.x.anchors;
+                fVar3 = LUI_Measure(&local_28);
               }
               else {
-                local_28.offsets = *&(pLVar3->currentAnimationState).position.y.offsets;
-                local_28.global = *&(pLVar3->currentAnimationState).position.y.global;
-                local_28.anchors = *&(pLVar3->currentAnimationState).position.y.anchors;
-                fVar5 = LUI_Measure(&local_28);
+                local_28.offsets = *&(element->currentAnimationState).position.y.offsets;
+                local_28.global = *&(element->currentAnimationState).position.y.global;
+                local_28.anchors = *&(element->currentAnimationState).position.y.anchors;
+                fVar3 = LUI_Measure(&local_28);
               }
             }
             else {
-              fVar5 = LUIElement_Grid_MeasureRequestedVisibleContent(pLVar3,pLVar4,param_1,param_2);
+              fVar3 = LUIElement_Grid_MeasureRequestedVisibleContent(element,gridData,axis,luaVM);
             }
-            dVar6 = (double)fVar5;
+            n = (double)fVar3;
           }
-          lua_pushnumber(param_2,dVar6);
+          lua_pushnumber(luaVM,n);
         }
       }
       return 1;
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_2,"USAGE: element:GetColumnVisibleSize() or element:GetRowVisibleSize()");
+  luaL_error(luaVM,"USAGE: element:GetColumnVisibleSize() or element:GetRowVisibleSize()");
 }
 
 
 // 1425D2130  LUIElement_Grid_GetColumnVisibleSize  (lui/lui_customelement_grid.cpp:2262)
 
-int __cdecl LUIElement_Grid_GetColumnVisibleSize(lua_State *param_1)
+int __cdecl LUIElement_Grid_GetColumnVisibleSize(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUIElement_Grid_GetLineVisibleSize(HORIZONTAL,param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUIElement_Grid_GetLineVisibleSize(HORIZONTAL,luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -6084,18 +6095,18 @@ int __cdecl LUIElement_Grid_GetColumnVisibleSize(lua_State *param_1)
 
 // 1425D21A0  LUIElement_Grid_GetRowVisibleSize  (lui/lui_customelement_grid.cpp:2268)
 
-int __cdecl LUIElement_Grid_GetRowVisibleSize(lua_State *param_1)
+int __cdecl LUIElement_Grid_GetRowVisibleSize(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUIElement_Grid_GetLineVisibleSize(VERTICAL,param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUIElement_Grid_GetLineVisibleSize(VERTICAL,luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -6114,84 +6125,85 @@ int __cdecl LUIElement_Grid_GetRowVisibleSize(lua_State *param_1)
 
 void __cdecl
 LUIElement_Grid_RefreshChildContent
-          (LUIElement *param_1,LUIElement *param_2,int param_3,int param_4,lua_State *param_5)
+          (LUIElement *grid,LUIElement *child,int primaryPosition,int secondaryPosition,
+          lua_State *luaVM)
 
 {
-  LUIGridData *pLVar1;
-  bool bVar2;
+  LUIGridData *gridData;
+  bool bVar1;
+  int iVar2;
   int iVar3;
-  int iVar4;
   
-  if (param_1->customElementData == (void *)0x0) {
+  if (grid->customElementData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x57,
                        ASSERT_TYPE_ASSERT,"(element->customElementData != 0)","%s");
   }
-  pLVar1 = param_1->customElementData;
-  if (pLVar1->buildChildFunction == -2) {
+  gridData = grid->customElementData;
+  if (gridData->buildChildFunction == -2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_grid.cpp",0x92a
                        ,ASSERT_TYPE_ASSERT,"(!LUIElement_Grid_UserSuppliesChildren( gridData ))",
                        "%s");
   }
-  bVar2 = LUIElement_Grid_IsPositionInDataSet(pLVar1,param_3,param_4);
-  if (!bVar2) {
+  bVar1 = LUIElement_Grid_IsPositionInDataSet(gridData,primaryPosition,secondaryPosition);
+  if (!bVar1) {
     return;
   }
-  iVar4 = param_3;
-  if (pLVar1->primaryAxis != HORIZONTAL) {
-    iVar4 = param_4;
-    param_4 = param_3;
+  iVar3 = primaryPosition;
+  if (gridData->primaryAxis != HORIZONTAL) {
+    iVar3 = secondaryPosition;
+    secondaryPosition = primaryPosition;
   }
-  bVar2 = LUI_ElementHasWeakTableEntry(param_2,param_5);
-  if ((!bVar2) || (bVar2 = LUI_ElementHasWeakTableEntry(param_1,param_5), !bVar2)) {
+  bVar1 = LUI_ElementHasWeakTableEntry(child,luaVM);
+  if ((!bVar1) || (bVar1 = LUI_ElementHasWeakTableEntry(grid,luaVM), !bVar1)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_grid.cpp",0x93c
                        ,ASSERT_TYPE_ASSERT,
                        "(LUI_ElementHasWeakTableEntry( child, luaVM ) && LUI_ElementHasWeakTableEntry( grid, luaVM ))"
                        ,"%s");
   }
-  LUI_PutElementOnTopOfStack(param_2,param_5);
-  lua_getfield(param_5,-1,"_gridContentRowIndex");
-  iVar3 = lua_isnumber(param_5,-1);
-  if (iVar3 == 0) {
-    bVar2 = true;
+  LUI_PutElementOnTopOfStack(child,luaVM);
+  lua_getfield(luaVM,-1,"_gridContentRowIndex");
+  iVar2 = lua_isnumber(luaVM,-1);
+  if (iVar2 == 0) {
+    bVar1 = true;
   }
   else {
-    iVar3 = lui_tointeger32(param_5,-1);
-    bVar2 = iVar3 != param_4;
+    iVar2 = lui_tointeger32(luaVM,-1);
+    bVar1 = iVar2 != secondaryPosition;
   }
-  lua_settop(param_5,-2);
-  lua_getfield(param_5,-1,"_gridContentColumnIndex");
-  iVar3 = lua_isnumber(param_5,-1);
-  if ((iVar3 != 0) && (!bVar2)) {
-    iVar3 = lui_tointeger32(param_5,-1);
-    bVar2 = false;
-    if (iVar3 == iVar4) goto LAB_1425d9207;
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,-1,"_gridContentColumnIndex");
+  iVar2 = lua_isnumber(luaVM,-1);
+  if ((iVar2 != 0) && (!bVar1)) {
+    iVar2 = lui_tointeger32(luaVM,-1);
+    bVar1 = false;
+    if (iVar2 == iVar3) goto LAB_1425d9207;
   }
-  bVar2 = true;
+  bVar1 = true;
 LAB_1425d9207:
-  lua_settop(param_5,-2);
-  lua_settop(param_5,-2);
-  if ((bVar2) && (pLVar1->refreshChildFunction != -2)) {
-    LUI_PutElementOnTopOfStack(param_2,param_5);
-    lua_pushinteger(param_5,(longlong)param_4);
-    lua_setfield(param_5,-2,"_gridContentRowIndex");
-    lua_pushinteger(param_5,(longlong)iVar4);
-    lua_setfield(param_5,-2,"_gridContentColumnIndex");
-    lua_settop(param_5,-2);
-    LUI_PutElementOnTopOfStack(param_1,param_5);
-    lua_getfield(param_5,-1,"_gridFunctionRefs");
-    lua_rawgeti(param_5,-1,pLVar1->refreshChildFunction);
-    lua_remove(param_5,-2);
-    lua_remove(param_5,-2);
-    LUI_PutElementOnTopOfStack(param_2,param_5);
-    lua_pushnumber(param_5,(double)iVar4);
-    lua_pushnumber(param_5,(double)param_4);
-    iVar4 = LuaShared_PCall(param_5,3,0);
-    if (iVar4 != 0) {
-      LUI_ReportError("Error while updating UI grid content.\n",param_5);
-      LUI_HandleLuaError(iVar4);
+  lua_settop(luaVM,-2);
+  lua_settop(luaVM,-2);
+  if ((bVar1) && (gridData->refreshChildFunction != -2)) {
+    LUI_PutElementOnTopOfStack(child,luaVM);
+    lua_pushinteger(luaVM,(longlong)secondaryPosition);
+    lua_setfield(luaVM,-2,"_gridContentRowIndex");
+    lua_pushinteger(luaVM,(longlong)iVar3);
+    lua_setfield(luaVM,-2,"_gridContentColumnIndex");
+    lua_settop(luaVM,-2);
+    LUI_PutElementOnTopOfStack(grid,luaVM);
+    lua_getfield(luaVM,-1,"_gridFunctionRefs");
+    lua_rawgeti(luaVM,-1,gridData->refreshChildFunction);
+    lua_remove(luaVM,-2);
+    lua_remove(luaVM,-2);
+    LUI_PutElementOnTopOfStack(child,luaVM);
+    lua_pushnumber(luaVM,(double)iVar3);
+    lua_pushnumber(luaVM,(double)secondaryPosition);
+    iVar3 = LuaShared_PCall(luaVM,3,0);
+    if (iVar3 != 0) {
+      LUI_ReportError("Error while updating UI grid content.\n",luaVM);
+      LUI_HandleLuaError(iVar3);
     }
   }
   return;
@@ -6209,45 +6221,45 @@ LAB_1425d9207:
 
 void __cdecl
 LUIElement_Grid_OverrideAnimationState
-          (LUIGridAxis param_1,LUIElement *param_2,LUIAnimationState *param_3,float param_4)
+          (LUIGridAxis axis,LUIElement *child,LUIAnimationState *state,float position)
 
 {
   float fVar1;
   LUIElementAxisPosition local_38 [2];
   
-  if (param_1 == HORIZONTAL) {
-    local_38[0].offsets = *&(param_2->currentAnimationState).position.x.offsets;
-    local_38[0].global = *&(param_2->currentAnimationState).position.x.global;
-    local_38[0].anchors = *&(param_2->currentAnimationState).position.x.anchors;
+  if (axis == HORIZONTAL) {
+    local_38[0].offsets = *&(child->currentAnimationState).position.x.offsets;
+    local_38[0].global = *&(child->currentAnimationState).position.x.global;
+    local_38[0].anchors = *&(child->currentAnimationState).position.x.anchors;
   }
   else {
-    local_38[0].offsets = *&(param_2->currentAnimationState).position.y.offsets;
-    local_38[0].global = *&(param_2->currentAnimationState).position.y.global;
-    local_38[0].anchors = *&(param_2->currentAnimationState).position.y.anchors;
+    local_38[0].offsets = *&(child->currentAnimationState).position.y.offsets;
+    local_38[0].global = *&(child->currentAnimationState).position.y.global;
+    local_38[0].anchors = *&(child->currentAnimationState).position.y.anchors;
   }
   fVar1 = LUI_Measure(local_38);
-  if (param_1 == HORIZONTAL) {
-    (param_3->position).x.offsets[0] = param_4;
-    (param_3->position).x.offsets[1] = ABS(fVar1) + param_4;
-    (param_3->position).x.anchors[0] = 0.0;
-    (param_3->position).x.anchors[1] = 1.0;
+  if (axis == HORIZONTAL) {
+    (state->position).x.offsets[0] = position;
+    (state->position).x.offsets[1] = ABS(fVar1) + position;
+    (state->position).x.anchors[0] = 0.0;
+    (state->position).x.anchors[1] = 1.0;
   }
   else {
-    (param_3->position).y.offsets[0] = param_4;
-    (param_3->position).y.offsets[1] = ABS(fVar1) + param_4;
-    (param_3->position).y.anchors[0] = 0.0;
-    (param_3->position).y.anchors[1] = 1.0;
+    (state->position).y.offsets[0] = position;
+    (state->position).y.offsets[1] = ABS(fVar1) + position;
+    (state->position).y.anchors[0] = 0.0;
+    (state->position).y.anchors[1] = 1.0;
   }
   if (fVar1 < 0.0) {
-    if (param_1 == HORIZONTAL) {
-      fVar1 = (param_3->position).x.offsets[1];
-      (param_3->position).x.offsets[1] = (param_3->position).x.offsets[0];
-      (param_3->position).x.offsets[0] = fVar1;
+    if (axis == HORIZONTAL) {
+      fVar1 = (state->position).x.offsets[1];
+      (state->position).x.offsets[1] = (state->position).x.offsets[0];
+      (state->position).x.offsets[0] = fVar1;
       return;
     }
-    fVar1 = (param_3->position).y.offsets[1];
-    (param_3->position).y.offsets[1] = (param_3->position).y.offsets[0];
-    (param_3->position).y.offsets[0] = fVar1;
+    fVar1 = (state->position).y.offsets[1];
+    (state->position).y.offsets[1] = (state->position).y.offsets[0];
+    (state->position).y.offsets[0] = fVar1;
   }
   return;
 }
@@ -6264,8 +6276,8 @@ LUIElement_Grid_OverrideAnimationState
 
 void __cdecl
 LUIElement_Grid_ApplyPhysics
-          (LUIElement *param_1,LUIGridData *param_2,LUIGridAxis param_3,float param_4,int param_5,
-          lua_State *param_6)
+          (LUIElement *element,LUIGridData *gridData,LUIGridAxis axis,float unitScale,int deltaTime,
+          lua_State *luaVM)
 
 {
   int iVar1;
@@ -6282,63 +6294,63 @@ LUIElement_Grid_ApplyPhysics
   undefined1 auVar12 [64];
   
   lVar6 = 0x28;
-  if (param_3 != HORIZONTAL) {
+  if (axis != HORIZONTAL) {
     lVar6 = 0x558;
   }
-  auVar3 = vminss_avx(ZEXT416((uint)((float)param_5 * 0.001)),ZEXT416(0x42480000));
+  auVar3 = vminss_avx(ZEXT416((uint)((float)deltaTime * 0.001)),ZEXT416(0x42480000));
   auVar12 = ZEXT1664(auVar3);
   lVar5 = 0x2c;
-  if (param_3 != HORIZONTAL) {
+  if (axis != HORIZONTAL) {
     lVar5 = 0x55c;
   }
   fVar7 = LUIElement_Grid_ConvertLineDistanceToPixels
-                    (param_1,param_2,param_3,
-                     *(float *)((longlong)&param_2->buildChildFunction + lVar5),
-                     *(float *)((longlong)&param_2->buildChildFunction + lVar6),param_6);
+                    (element,gridData,axis,
+                     *(float *)((longlong)&gridData->buildChildFunction + lVar5),
+                     *(float *)((longlong)&gridData->buildChildFunction + lVar6),luaVM);
   fVar11 = ABS(fVar7);
   lVar4 = 0x38;
-  if (param_3 != HORIZONTAL) {
+  if (axis != HORIZONTAL) {
     lVar4 = 0x568;
   }
   if (fVar11 < 0.01) {
-    *(undefined4 *)((longlong)&param_2->buildChildFunction + lVar5) =
-         *(undefined4 *)((longlong)&param_2->buildChildFunction + lVar6);
-    *(undefined4 *)((longlong)&param_2->buildChildFunction + lVar4) = 0;
+    *(undefined4 *)((longlong)&gridData->buildChildFunction + lVar5) =
+         *(undefined4 *)((longlong)&gridData->buildChildFunction + lVar6);
+    *(undefined4 *)((longlong)&gridData->buildChildFunction + lVar4) = 0;
     return;
   }
-  fVar9 = *(float *)((longlong)&param_2->buildChildFunction + lVar4);
-  fVar8 = (param_2->springCoefficient * fVar7 - SQRT(param_2->springCoefficient) * 2.0 * fVar9) *
+  fVar9 = *(float *)((longlong)&gridData->buildChildFunction + lVar4);
+  fVar8 = (gridData->springCoefficient * fVar7 - SQRT(gridData->springCoefficient) * 2.0 * fVar9) *
           auVar12._0_4_ + fVar9;
-  *(float *)((longlong)&param_2->buildChildFunction + lVar4) = fVar8;
-  fVar8 = I_fclamp(fVar8,-param_2->maxVelocity,param_2->maxVelocity);
+  *(float *)((longlong)&gridData->buildChildFunction + lVar4) = fVar8;
+  fVar8 = I_fclamp(fVar8,-gridData->maxVelocity,gridData->maxVelocity);
   fVar10 = 0.0;
   bVar2 = 0.0 <= fVar8 * fVar7;
-  *(float *)((longlong)&param_2->buildChildFunction + lVar4) = fVar8;
+  *(float *)((longlong)&gridData->buildChildFunction + lVar4) = fVar8;
   fVar8 = fVar8 * auVar12._0_4_;
   if (fVar9 * fVar7 < 0.0) {
     if (bVar2) goto LAB_1425d2d9d;
 LAB_1425d2dac:
     fVar7 = LUIElement_Grid_ConvertPixelDistanceToLines
-                      (param_1,param_2,param_3,
-                       *(float *)((longlong)&param_2->buildChildFunction + lVar5),fVar8,param_6);
+                      (element,gridData,axis,
+                       *(float *)((longlong)&gridData->buildChildFunction + lVar5),fVar8,luaVM);
     if ((!bVar2) ||
-       (fVar11 = *(float *)((longlong)&param_2->buildChildFunction + lVar6),
-       fVar10 < (*(float *)((longlong)&param_2->buildChildFunction + lVar5) - fVar11) *
+       (fVar11 = *(float *)((longlong)&gridData->buildChildFunction + lVar6),
+       fVar10 < (*(float *)((longlong)&gridData->buildChildFunction + lVar5) - fVar11) *
                 (fVar7 - fVar11))) {
       lVar6 = 0x1c;
-      if (param_3 != HORIZONTAL) {
+      if (axis != HORIZONTAL) {
         lVar6 = 0x54c;
       }
-      *(float *)((longlong)&param_2->buildChildFunction + lVar5) = fVar7;
-      iVar1 = *(int *)((longlong)&param_2->buildChildFunction + lVar6);
+      *(float *)((longlong)&gridData->buildChildFunction + lVar5) = fVar7;
+      iVar1 = *(int *)((longlong)&gridData->buildChildFunction + lVar6);
       if (-1 < iVar1) {
         fVar7 = I_fclamp(fVar7,0.0,(float)iVar1);
-        *(float *)((longlong)&param_2->buildChildFunction + lVar5) = fVar7;
+        *(float *)((longlong)&gridData->buildChildFunction + lVar5) = fVar7;
       }
     }
     else {
-      *(float *)((longlong)&param_2->buildChildFunction + lVar5) = fVar11;
-      *(undefined4 *)((longlong)&param_2->buildChildFunction + lVar4) = 0;
+      *(float *)((longlong)&gridData->buildChildFunction + lVar5) = fVar11;
+      *(undefined4 *)((longlong)&gridData->buildChildFunction + lVar4) = 0;
     }
   }
   else {
@@ -6346,9 +6358,9 @@ LAB_1425d2dac:
 LAB_1425d2d9d:
       if (ABS(fVar8) < fVar11) goto LAB_1425d2dac;
     }
-    *(undefined4 *)((longlong)&param_2->buildChildFunction + lVar5) =
-         *(undefined4 *)((longlong)&param_2->buildChildFunction + lVar6);
-    *(undefined4 *)((longlong)&param_2->buildChildFunction + lVar4) = 0;
+    *(undefined4 *)((longlong)&gridData->buildChildFunction + lVar5) =
+         *(undefined4 *)((longlong)&gridData->buildChildFunction + lVar6);
+    *(undefined4 *)((longlong)&gridData->buildChildFunction + lVar4) = 0;
   }
   return;
 }
@@ -6363,7 +6375,7 @@ LAB_1425d2d9d:
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-void __cdecl LUIElement_Grid_SetupDisplayList(LUIElement *param_1,LUIGridData *param_2)
+void __cdecl LUIElement_Grid_SetupDisplayList(LUIElement *element,LUIGridData *gridData)
 
 {
   int iVar1;
@@ -6376,33 +6388,34 @@ void __cdecl LUIElement_Grid_SetupDisplayList(LUIElement *param_1,LUIGridData *p
   int iVar8;
   
   plVar7 = (list_node_base *)0x0;
-  param_1->firstChild = (LUIElement *)0x0;
-  param_1->lastChild = (LUIElement *)0x0;
-  if (param_2->numChildren != 0) {
+  element->firstChild = (LUIElement *)0x0;
+  element->lastChild = (LUIElement *)0x0;
+  if (gridData->numChildren != 0) {
     uVar3 = 0x10;
-    if (param_2->primaryAxis != HORIZONTAL) {
+    if (gridData->primaryAxis != HORIZONTAL) {
       uVar3 = 0x540;
     }
     uVar4 = 0x10;
-    if (param_2->secondaryAxis != HORIZONTAL) {
+    if (gridData->secondaryAxis != HORIZONTAL) {
       uVar4 = 0x540;
     }
-    iVar1 = param_2->buildChildFunction;
+    iVar1 = gridData->buildChildFunction;
     plVar5 = plVar7;
     if (iVar1 != -2) {
       plVar5 = (list_node_base *)
-               (ulonglong)*(uint *)((longlong)&(param_2->xData).maxVisibleLines + (ulonglong)uVar4);
+               (ulonglong)*(uint *)((longlong)&(gridData->xData).maxVisibleLines + (ulonglong)uVar4)
+      ;
     }
-    for (plVar2 = (param_2->gridContent).m_listHead.m_sentinel.mp_next;
-        plVar2 != &(param_2->gridContent).m_listHead.m_sentinel; plVar2 = plVar2->mp_next) {
+    for (plVar2 = (gridData->gridContent).m_listHead.m_sentinel.mp_next;
+        plVar2 != &(gridData->gridContent).m_listHead.m_sentinel; plVar2 = plVar2->mp_next) {
       iVar6 = 0;
       iVar8 = (int)plVar5;
-      if (*(int *)((longlong)&(param_2->xData).maxVisibleLines + (ulonglong)uVar4) <= iVar8) {
-        if (*(int *)((longlong)&(param_2->xData).managedLines + (ulonglong)uVar4) < iVar8) {
+      if (*(int *)((longlong)&(gridData->xData).maxVisibleLines + (ulonglong)uVar4) <= iVar8) {
+        if (*(int *)((longlong)&(gridData->xData).managedLines + (ulonglong)uVar4) < iVar8) {
           return;
         }
         if (iVar1 != -2) {
-          iVar6 = *(int *)((longlong)&(param_2->xData).maxVisibleLines + (ulonglong)uVar3);
+          iVar6 = *(int *)((longlong)&(gridData->xData).maxVisibleLines + (ulonglong)uVar3);
         }
         if (plVar2 == (list_node_base *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -6411,26 +6424,26 @@ void __cdecl LUIElement_Grid_SetupDisplayList(LUIElement *param_1,LUIGridData *p
         }
         for (plVar5 = plVar2[4].mp_prev; plVar5 != (list_node_base *)&plVar2[3].mp_next;
             plVar5 = plVar5->mp_next) {
-          if (*(int *)((longlong)&(param_2->xData).maxVisibleLines + (ulonglong)uVar3) <= iVar6) {
-            if ((*(int *)((longlong)&(param_2->xData).managedLines + (ulonglong)uVar3) < iVar6) ||
-               ((-1 < param_2->numChildren &&
-                (param_2->numChildren <=
-                 *(int *)((longlong)&param_2->maxVelocity + (ulonglong)uVar3) * iVar8 + iVar6))))
+          if (*(int *)((longlong)&(gridData->xData).maxVisibleLines + (ulonglong)uVar3) <= iVar6) {
+            if ((*(int *)((longlong)&(gridData->xData).managedLines + (ulonglong)uVar3) < iVar6) ||
+               ((-1 < gridData->numChildren &&
+                (gridData->numChildren <=
+                 *(int *)((longlong)&gridData->maxVelocity + (ulonglong)uVar3) * iVar8 + iVar6))))
             break;
-            if (param_1->firstChild == (LUIElement *)0x0) {
+            if (element->firstChild == (LUIElement *)0x0) {
               if (plVar5 == (list_node_base *)0x0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",
                                    0x61,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
               }
-              param_1->firstChild = (LUIElement *)plVar5[1].mp_prev;
+              element->firstChild = (LUIElement *)plVar5[1].mp_prev;
             }
             if (plVar5 == (list_node_base *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",
                                  0x61,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
             }
-            param_1->lastChild = (LUIElement *)plVar5[1].mp_prev;
+            element->lastChild = (LUIElement *)plVar5[1].mp_prev;
             plVar5[1].mp_prev[6].mp_next = (list_node_base *)0x0;
             if (plVar7 == (list_node_base *)0x0) {
               plVar5[1].mp_prev[6].mp_prev = (list_node_base *)0x0;
@@ -6463,7 +6476,8 @@ void __cdecl LUIElement_Grid_SetupDisplayList(LUIElement *param_1,LUIGridData *p
 
 // 1425D4030  LUIElement_Grid_ComputeTransitionStep  (lui/lui_customelement_grid.cpp:2693)
 
-float __cdecl LUIElement_Grid_ComputeTransitionStep(LUIGridAxisData *param_1,int param_2)
+float __cdecl
+LUIElement_Grid_ComputeTransitionStep(LUIGridAxisData *axisData,int elementPositionOnAxis)
 
 {
   LUIGridAxisAlignment LVar1;
@@ -6472,25 +6486,25 @@ float __cdecl LUIElement_Grid_ComputeTransitionStep(LUIGridAxisData *param_1,int
   float fVar4;
   float fVar5;
   
-  LVar1 = param_1->alignment;
+  LVar1 = axisData->alignment;
   fVar4 = 1.0;
   if (LVar1 == ORIGIN) {
-    fVar3 = param_1->currentPosition;
-    if (fVar3 <= (float)param_2) {
-      fVar3 = (float)param_1->maxVisibleLines + fVar3;
-      if ((float)(param_2 + 1) <= fVar3) goto LAB_1425d4163;
-      fVar3 = (float)(param_2 + 1) - fVar3;
+    fVar3 = axisData->currentPosition;
+    if (fVar3 <= (float)elementPositionOnAxis) {
+      fVar3 = (float)axisData->maxVisibleLines + fVar3;
+      if ((float)(elementPositionOnAxis + 1) <= fVar3) goto LAB_1425d4163;
+      fVar3 = (float)(elementPositionOnAxis + 1) - fVar3;
     }
     else {
-      fVar3 = fVar3 - (float)param_2;
+      fVar3 = fVar3 - (float)elementPositionOnAxis;
     }
   }
   else if (LVar1 == CENTER) {
-    fVar2 = (float)param_1->maxVisibleLines * 0.5;
-    fVar3 = param_1->currentPosition - fVar2;
-    fVar5 = (float)param_2;
+    fVar2 = (float)axisData->maxVisibleLines * 0.5;
+    fVar3 = axisData->currentPosition - fVar2;
+    fVar5 = (float)elementPositionOnAxis;
     if (fVar3 <= fVar5) {
-      fVar3 = (fVar2 + param_1->currentPosition) - 1.0;
+      fVar3 = (fVar2 + axisData->currentPosition) - 1.0;
       if (fVar5 <= fVar3) goto LAB_1425d4163;
       fVar3 = fVar5 - fVar3;
     }
@@ -6504,14 +6518,14 @@ float __cdecl LUIElement_Grid_ComputeTransitionStep(LUIGridAxisData *param_1,int
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_grid.cpp",
                          0xaaa,ASSERT_TYPE_ASSERT,"","Unexpected alignment");
     }
-    fVar3 = param_1->currentPosition;
-    if ((float)(param_2 + 1) <= fVar3) {
-      fVar3 = fVar3 - (float)param_1->maxVisibleLines;
-      if (fVar3 <= (float)param_2) goto LAB_1425d4163;
-      fVar3 = fVar3 - (float)param_2;
+    fVar3 = axisData->currentPosition;
+    if ((float)(elementPositionOnAxis + 1) <= fVar3) {
+      fVar3 = fVar3 - (float)axisData->maxVisibleLines;
+      if (fVar3 <= (float)elementPositionOnAxis) goto LAB_1425d4163;
+      fVar3 = fVar3 - (float)elementPositionOnAxis;
     }
     else {
-      fVar3 = (float)(param_2 + 1) - fVar3;
+      fVar3 = (float)(elementPositionOnAxis + 1) - fVar3;
     }
   }
   fVar4 = 1.0 - fVar3;
@@ -6532,79 +6546,80 @@ LAB_1425d4163:
 
 void __cdecl
 LUIElement_Grid_UpdateChildrenTransitions
-          (LocalClientNum_t param_1,LUIElement *param_2,LUIGridData *param_3,lua_State *param_4)
+          (LocalClientNum_t localClientNum,LUIElement *element,LUIGridData *gridData,
+          lua_State *luaVM)
 
 {
   LUIGridAxis LVar1;
   bool bVar2;
   bool bVar3;
   int iVar4;
-  LUIGridAxisData *pLVar5;
-  LUIElement *pLVar6;
-  longlong lVar7;
-  LUIGridAxisData *pLVar8;
-  int iVar9;
-  int iVar10;
-  int iVar11;
-  float fVar12;
+  LUIGridAxisData *axisData;
+  LUIElement *element_00;
+  longlong lVar5;
+  LUIGridAxisData *axisData_00;
+  int elementPositionOnAxis;
+  int iVar6;
+  int elementPositionOnAxis_00;
+  float fVar7;
   undefined1 extraout_var [60];
-  undefined1 auVar13 [64];
-  undefined1 auVar14 [16];
-  undefined1 auVar15 [64];
-  uint uVar16;
-  float fVar17;
+  undefined1 auVar8 [64];
+  undefined1 auVar9 [16];
+  undefined1 auVar10 [64];
+  uint uVar11;
+  float fVar12;
   undefined1 extraout_var_00 [60];
   
-  pLVar6 = param_2->firstChild;
-  lVar7 = 0x10;
-  if (param_3->primaryAxis != HORIZONTAL) {
-    lVar7 = 0x540;
+  element_00 = element->firstChild;
+  lVar5 = 0x10;
+  if (gridData->primaryAxis != HORIZONTAL) {
+    lVar5 = 0x540;
   }
-  pLVar8 = (LUIGridAxisData *)((longlong)&param_3->buildChildFunction + lVar7);
-  lVar7 = 0x10;
-  if (param_3->secondaryAxis != HORIZONTAL) {
-    lVar7 = 0x540;
+  axisData_00 = (LUIGridAxisData *)((longlong)&gridData->buildChildFunction + lVar5);
+  lVar5 = 0x10;
+  if (gridData->secondaryAxis != HORIZONTAL) {
+    lVar5 = 0x540;
   }
-  pLVar5 = (LUIGridAxisData *)((longlong)&param_3->buildChildFunction + lVar7);
-  if (pLVar6 != (LUIElement *)0x0) {
-    uVar16 = 0x7fffffff;
-    fVar17 = 0.01;
-    iVar9 = pLVar8->firstVisibleLine;
-    iVar4 = pLVar5->firstVisibleLine;
+  axisData = (LUIGridAxisData *)((longlong)&gridData->buildChildFunction + lVar5);
+  if (element_00 != (LUIElement *)0x0) {
+    uVar11 = 0x7fffffff;
+    fVar12 = 0.01;
+    elementPositionOnAxis = axisData_00->firstVisibleLine;
+    iVar4 = axisData->firstVisibleLine;
     while( true ) {
-      iVar11 = iVar4;
-      bVar2 = LUI_ElementHasWeakTableEntry(pLVar6,param_4);
+      elementPositionOnAxis_00 = iVar4;
+      bVar2 = LUI_ElementHasWeakTableEntry(element_00,luaVM);
       if (!bVar2) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_grid.cpp",
                            0xae8,ASSERT_TYPE_ASSERT,"(LUI_ElementHasWeakTableEntry( child, luaVM ))"
                            ,"%s");
       }
-      auVar15._0_4_ = LUIElement_Grid_ComputeTransitionStep(pLVar8,iVar9);
-      auVar15._4_60_ = extraout_var;
-      auVar15 = ZEXT1664(auVar15._0_16_);
-      auVar13._0_4_ = LUIElement_Grid_ComputeTransitionStep(pLVar5,iVar11);
-      auVar13._4_60_ = extraout_var_00;
-      auVar14 = vminss_avx(auVar13._0_16_,auVar15._0_16_);
-      auVar15 = ZEXT1664(auVar14);
+      auVar10._0_4_ = LUIElement_Grid_ComputeTransitionStep(axisData_00,elementPositionOnAxis);
+      auVar10._4_60_ = extraout_var;
+      auVar10 = ZEXT1664(auVar10._0_16_);
+      auVar8._0_4_ = LUIElement_Grid_ComputeTransitionStep(axisData,elementPositionOnAxis_00);
+      auVar8._4_60_ = extraout_var_00;
+      auVar9 = vminss_avx(auVar8._0_16_,auVar10._0_16_);
+      auVar10 = ZEXT1664(auVar9);
       bVar2 = true;
-      bVar3 = LUI_ElementHasWeakTableEntry(pLVar6,param_4);
+      bVar3 = LUI_ElementHasWeakTableEntry(element_00,luaVM);
       if (!bVar3) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_grid.cpp",
                            0x97f,ASSERT_TYPE_ASSERT,"(LUI_ElementHasWeakTableEntry( child, luaVM ))"
                            ,"%s");
       }
-      LUI_PutElementOnTopOfStack(pLVar6,param_4);
-      lua_getfield(param_4,-1,"_gridTransitionStep");
-      iVar4 = lua_isnumber(param_4,-1);
+      LUI_PutElementOnTopOfStack(element_00,luaVM);
+      lua_getfield(luaVM,-1,"_gridTransitionStep");
+      iVar4 = lua_isnumber(luaVM,-1);
       if (iVar4 != 0) {
-        auVar14._0_12_ = ZEXT812(0);
-        auVar14._12_4_ = 0;
-        auVar14 = vroundss_avx(auVar14,auVar15._0_16_,1);
-        if (auVar15._0_4_ == auVar14._0_4_) {
-          iVar4 = lui_tointeger32(param_4,-1);
-          if ((float)iVar4 == auVar15._0_4_) {
+        auVar9._0_12_ = ZEXT812(0);
+        auVar9._12_4_ = 0;
+        auVar9 = vroundss_avx(auVar9,auVar10._0_16_,1);
+        if (auVar10._0_4_ == auVar9._0_4_) {
+          iVar4 = lui_tointeger32(luaVM,-1);
+          if ((float)iVar4 == auVar10._0_4_) {
             bVar2 = false;
           }
           else {
@@ -6612,72 +6627,73 @@ LUIElement_Grid_UpdateChildrenTransitions
           }
         }
         else {
-          fVar12 = lui_tonumber32(param_4,-1);
-          bVar2 = fVar17 < (float)((uint)(fVar12 - auVar15._0_4_) & uVar16);
+          fVar7 = lui_tonumber32(luaVM,-1);
+          bVar2 = fVar12 < (float)((uint)(fVar7 - auVar10._0_4_) & uVar11);
         }
       }
-      lua_settop(param_4,-3);
+      lua_settop(luaVM,-3);
       if (bVar2) {
-        auVar15 = ZEXT1664(CONCAT88(auVar15._8_8_,(double)auVar15._0_4_));
-        bVar2 = LUI_BeginEventWithElement(param_1,pLVar6,"grid_anim",param_4);
+        auVar10 = ZEXT1664(CONCAT88(auVar10._8_8_,(double)auVar10._0_4_));
+        bVar2 = LUI_BeginEventWithElement(localClientNum,element_00,"grid_anim",luaVM);
         if (bVar2) {
-          LUI_SetTableNumber("value",auVar15._0_8_,param_4);
-          LUI_EndEventWithElement(param_4);
+          LUI_SetTableNumber("value",auVar10._0_8_,luaVM);
+          LUI_EndEventWithElement(luaVM);
         }
-        LUI_PutElementOnTopOfStack(pLVar6,param_4);
-        lua_pushnumber(param_4,auVar15._0_8_);
-        lua_setfield(param_4,-2,"_gridTransitionStep");
-        lua_settop(param_4,-2);
+        LUI_PutElementOnTopOfStack(element_00,luaVM);
+        lua_pushnumber(luaVM,auVar10._0_8_);
+        lua_setfield(luaVM,-2,"_gridTransitionStep");
+        lua_settop(luaVM,-2);
       }
-      if (param_3->pendingNotify != false) {
-        lVar7 = 0x10;
-        if (param_3->primaryAxis != HORIZONTAL) {
-          lVar7 = 0x540;
+      if (gridData->pendingNotify != false) {
+        lVar5 = 0x10;
+        if (gridData->primaryAxis != HORIZONTAL) {
+          lVar5 = 0x540;
         }
-        if (*(int *)((longlong)&param_3->buildChildFunction + lVar7) == iVar9) {
-          lVar7 = 0x10;
-          if (param_3->secondaryAxis != HORIZONTAL) {
-            lVar7 = 0x540;
+        if (*(int *)((longlong)&gridData->buildChildFunction + lVar5) == elementPositionOnAxis) {
+          lVar5 = 0x10;
+          if (gridData->secondaryAxis != HORIZONTAL) {
+            lVar5 = 0x540;
           }
-          if (*(int *)((longlong)&param_3->buildChildFunction + lVar7) == iVar11) {
-            param_3->pendingNotify = false;
-            bVar2 = LUI_BeginEventWithElement(param_1,param_2,"position_visible",param_4);
+          if (*(int *)((longlong)&gridData->buildChildFunction + lVar5) == elementPositionOnAxis_00)
+          {
+            gridData->pendingNotify = false;
+            bVar2 = LUI_BeginEventWithElement(localClientNum,element,"position_visible",luaVM);
             if (bVar2) {
-              LVar1 = param_3->primaryAxis;
-              iVar4 = iVar11;
+              LVar1 = gridData->primaryAxis;
+              iVar4 = elementPositionOnAxis_00;
               if (LVar1 != HORIZONTAL) {
-                iVar4 = iVar9;
+                iVar4 = elementPositionOnAxis;
               }
-              LUI_SetTableNumber("row",(double)iVar4,param_4);
-              iVar4 = iVar9;
+              LUI_SetTableNumber("row",(double)iVar4,luaVM);
+              iVar4 = elementPositionOnAxis;
               if (LVar1 != HORIZONTAL) {
-                iVar4 = iVar11;
+                iVar4 = elementPositionOnAxis_00;
               }
-              LUI_SetTableNumber("column",(double)iVar4,param_4);
-              LUI_SetTableElement("child",pLVar6,param_4);
-              LUI_EndEventWithElement(param_4);
+              LUI_SetTableNumber("column",(double)iVar4,luaVM);
+              LUI_SetTableElement("child",element_00,luaVM);
+              LUI_EndEventWithElement(luaVM);
             }
           }
         }
       }
-      pLVar6 = pLVar6->nextSibling;
-      if (pLVar6 == (LUIElement *)0x0) break;
-      iVar4 = pLVar8->lastVisibleLine;
-      if (iVar9 == iVar4) {
-        bVar2 = iVar9 != iVar4;
-        iVar9 = pLVar8->firstVisibleLine;
-        iVar4 = iVar11 + 1;
+      element_00 = element_00->nextSibling;
+      if (element_00 == (LUIElement *)0x0) break;
+      iVar4 = axisData_00->lastVisibleLine;
+      if (elementPositionOnAxis == iVar4) {
+        bVar2 = elementPositionOnAxis != iVar4;
+        elementPositionOnAxis = axisData_00->firstVisibleLine;
+        iVar4 = elementPositionOnAxis_00 + 1;
         if (bVar2) {
-          iVar4 = iVar11;
+          iVar4 = elementPositionOnAxis_00;
         }
       }
       else {
-        iVar10 = iVar9 + 1;
-        bVar2 = iVar9 != iVar4;
-        iVar9 = iVar10;
-        iVar4 = iVar11 + 1;
+        iVar6 = elementPositionOnAxis + 1;
+        bVar2 = elementPositionOnAxis != iVar4;
+        elementPositionOnAxis = iVar6;
+        iVar4 = elementPositionOnAxis_00 + 1;
         if (bVar2) {
-          iVar4 = iVar11;
+          iVar4 = elementPositionOnAxis_00;
         }
       }
     }
@@ -6697,8 +6713,8 @@ LUIElement_Grid_UpdateChildrenTransitions
 
 float __cdecl
 LUIElement_Grid_CalculateChildrenSize
-          (LUIElement *param_1,LUIGridData *param_2,LUIGridAxis param_3,int param_4,int param_5,
-          lua_State *param_6)
+          (LUIElement *grid,LUIGridData *gridData,LUIGridAxis axis,int lineStart,int lineEnd,
+          lua_State *luaVM)
 
 {
   longlong lVar1;
@@ -6706,26 +6722,26 @@ LUIElement_Grid_CalculateChildrenSize
   float fVar3;
   float fVar4;
   
-  if (param_5 < param_4) {
+  if (lineEnd < lineStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_grid.cpp",0xb09
                        ,ASSERT_TYPE_ASSERT,"(lineStart <= lineEnd)","%s");
   }
   fVar4 = 0.0;
   fVar3 = 0.0;
-  if (param_5 < param_4) {
+  if (lineEnd < lineStart) {
     fVar3 = 0.0;
   }
   else {
     lVar1 = 0x14;
-    if (param_3 != HORIZONTAL) {
+    if (axis != HORIZONTAL) {
       lVar1 = 0x544;
     }
     do {
-      fVar2 = LUIElement_Grid_MeasureLine(param_1,param_2,param_3,param_4,param_6);
-      param_4 = param_4 + 1;
-      fVar3 = fVar3 + fVar2 + *(float *)((longlong)&param_2->buildChildFunction + lVar1);
-    } while (param_4 <= param_5);
+      fVar2 = LUIElement_Grid_MeasureLine(grid,gridData,axis,lineStart,luaVM);
+      lineStart = lineStart + 1;
+      fVar3 = fVar3 + fVar2 + *(float *)((longlong)&gridData->buildChildFunction + lVar1);
+    } while (lineStart <= lineEnd);
     if (fVar3 < fVar4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_grid.cpp",
@@ -6747,8 +6763,7 @@ LUIElement_Grid_CalculateChildrenSize
 
 float __cdecl
 LUIElement_Grid_CalculateAlignmentOffset
-          (LUIElement *param_1,LUIGridData *param_2,LUIGridAxis param_3,float param_4,
-          lua_State *param_5)
+          (LUIElement *grid,LUIGridData *gridData,LUIGridAxis axis,float gridSize,lua_State *luaVM)
 
 {
   char cVar1;
@@ -6761,55 +6776,55 @@ LUIElement_Grid_CalculateAlignmentOffset
   undefined1 auVar8 [16];
   
   lVar2 = 0x53c;
-  if (param_3 != HORIZONTAL) {
+  if (axis != HORIZONTAL) {
     lVar2 = 0xa6c;
   }
-  cVar1 = *(char *)((longlong)&param_2->buildChildFunction + lVar2);
+  cVar1 = *(char *)((longlong)&gridData->buildChildFunction + lVar2);
   if (cVar1 == '\0') {
     lVar2 = 0x30;
-    if (param_3 != HORIZONTAL) {
+    if (axis != HORIZONTAL) {
       lVar2 = 0x560;
     }
     fVar6 = LUIElement_Grid_MeasureLine
-                      (param_1,param_2,param_3,
-                       *(int *)((longlong)&param_2->buildChildFunction + lVar2),param_5);
+                      (grid,gridData,axis,*(int *)((longlong)&gridData->buildChildFunction + lVar2),
+                       luaVM);
     lVar5 = 0x14;
-    if (param_3 != HORIZONTAL) {
+    if (axis != HORIZONTAL) {
       lVar5 = 0x544;
     }
     lVar3 = 0x2c;
-    if (param_3 != HORIZONTAL) {
+    if (axis != HORIZONTAL) {
       lVar3 = 0x55c;
     }
-    fVar6 = -((*(float *)((longlong)&param_2->buildChildFunction + lVar3) -
-              (float)*(int *)((longlong)&param_2->buildChildFunction + lVar2)) *
-             (fVar6 + *(float *)((longlong)&param_2->buildChildFunction + lVar5)));
+    fVar6 = -((*(float *)((longlong)&gridData->buildChildFunction + lVar3) -
+              (float)*(int *)((longlong)&gridData->buildChildFunction + lVar2)) *
+             (fVar6 + *(float *)((longlong)&gridData->buildChildFunction + lVar5)));
   }
   else if (cVar1 == '\x01') {
     auVar8._0_12_ = ZEXT812(0);
     auVar8._12_4_ = 0;
     lVar2 = 0x2c;
-    if (param_3 != HORIZONTAL) {
+    if (axis != HORIZONTAL) {
       lVar2 = 0x55c;
     }
     lVar5 = 0x30;
-    if (param_3 != HORIZONTAL) {
+    if (axis != HORIZONTAL) {
       lVar5 = 0x560;
     }
-    auVar8 = vroundss_avx(auVar8,ZEXT416(*(uint *)((longlong)&param_2->buildChildFunction + lVar2)),
-                          1);
+    auVar8 = vroundss_avx(auVar8,ZEXT416(*(uint *)((longlong)&gridData->buildChildFunction + lVar2))
+                          ,1);
     iVar4 = (int)auVar8._0_4_;
     fVar6 = LUIElement_Grid_CalculateChildrenSize
-                      (param_1,param_2,param_3,
-                       *(int *)((longlong)&param_2->buildChildFunction + lVar5),iVar4,param_5);
-    fVar7 = LUIElement_Grid_CalculateChildrenSize(param_1,param_2,param_3,iVar4,iVar4,param_5);
+                      (grid,gridData,axis,*(int *)((longlong)&gridData->buildChildFunction + lVar5),
+                       iVar4,luaVM);
+    fVar7 = LUIElement_Grid_CalculateChildrenSize(grid,gridData,axis,iVar4,iVar4,luaVM);
     lVar5 = 0x14;
-    if (param_3 != HORIZONTAL) {
+    if (axis != HORIZONTAL) {
       lVar5 = 0x544;
     }
-    fVar6 = (1.0 - (*(float *)((longlong)&param_2->buildChildFunction + lVar2) - (float)iVar4)) *
-            fVar7 + ((param_4 + *(float *)((longlong)&param_2->buildChildFunction + lVar5)) * 0.5 -
-                    fVar6);
+    fVar6 = (1.0 - (*(float *)((longlong)&gridData->buildChildFunction + lVar2) - (float)iVar4)) *
+            fVar7 + ((gridSize + *(float *)((longlong)&gridData->buildChildFunction + lVar5)) * 0.5
+                    - fVar6);
   }
   else {
     if (cVar1 != '\x02') {
@@ -6818,30 +6833,29 @@ LUIElement_Grid_CalculateAlignmentOffset
                          0xb34,ASSERT_TYPE_ASSERT,"","Unexpected alignment");
     }
     lVar2 = 0x34;
-    if (param_3 != HORIZONTAL) {
+    if (axis != HORIZONTAL) {
       lVar2 = 0x564;
     }
     lVar5 = 0x30;
-    if (param_3 != HORIZONTAL) {
+    if (axis != HORIZONTAL) {
       lVar5 = 0x560;
     }
     fVar6 = LUIElement_Grid_CalculateChildrenSize
-                      (param_1,param_2,param_3,
-                       *(int *)((longlong)&param_2->buildChildFunction + lVar5),
-                       *(int *)((longlong)&param_2->buildChildFunction + lVar2),param_5);
-    iVar4 = *(int *)((longlong)&param_2->buildChildFunction + lVar2);
-    fVar7 = LUIElement_Grid_CalculateChildrenSize(param_1,param_2,param_3,iVar4,iVar4,param_5);
+                      (grid,gridData,axis,*(int *)((longlong)&gridData->buildChildFunction + lVar5),
+                       *(int *)((longlong)&gridData->buildChildFunction + lVar2),luaVM);
+    iVar4 = *(int *)((longlong)&gridData->buildChildFunction + lVar2);
+    fVar7 = LUIElement_Grid_CalculateChildrenSize(grid,gridData,axis,iVar4,iVar4,luaVM);
     lVar5 = 0x2c;
-    if (param_3 != HORIZONTAL) {
+    if (axis != HORIZONTAL) {
       lVar5 = 0x55c;
     }
     lVar3 = 0x14;
-    if (param_3 != HORIZONTAL) {
+    if (axis != HORIZONTAL) {
       lVar3 = 0x544;
     }
-    fVar6 = ((float)(*(int *)((longlong)&param_2->buildChildFunction + lVar2) + 1) -
-            *(float *)((longlong)&param_2->buildChildFunction + lVar5)) * fVar7 +
-            (param_4 - fVar6) + *(float *)((longlong)&param_2->buildChildFunction + lVar3);
+    fVar6 = ((float)(*(int *)((longlong)&gridData->buildChildFunction + lVar2) + 1) -
+            *(float *)((longlong)&gridData->buildChildFunction + lVar5)) * fVar7 +
+            (gridSize - fVar6) + *(float *)((longlong)&gridData->buildChildFunction + lVar3);
   }
   return fVar6;
 }
@@ -6858,38 +6872,38 @@ LUIElement_Grid_CalculateAlignmentOffset
 
 float __cdecl
 LUIElement_Grid_MeasureRequestedVisibleContent
-          (LUIElement *param_1,LUIGridData *param_2,LUIGridAxis param_3,lua_State *param_4)
+          (LUIElement *element,LUIGridData *gridData,LUIGridAxis axis,lua_State *luaVM)
 
 {
   longlong lVar1;
-  LUIGridAxisData *pLVar2;
+  LUIGridAxisData *axisData;
+  float fVar2;
   float fVar3;
   float fVar4;
-  float fVar5;
   int local_res10 [2];
   int local_58 [12];
   
-  if (param_2->numChildren == 0) {
+  if (gridData->numChildren == 0) {
     return 0.0;
   }
   lVar1 = 0x10;
-  if (param_3 != HORIZONTAL) {
+  if (axis != HORIZONTAL) {
     lVar1 = 0x540;
   }
-  pLVar2 = (LUIGridAxisData *)((longlong)&param_2->buildChildFunction + lVar1);
-  LUIElement_Grid_ComputeAxisBoundaries(param_2,pLVar2,0.0,local_res10,local_58);
-  fVar5 = 0.0;
+  axisData = (LUIGridAxisData *)((longlong)&gridData->buildChildFunction + lVar1);
+  LUIElement_Grid_ComputeAxisBoundaries(gridData,axisData,0.0,local_res10,local_58);
+  fVar4 = 0.0;
   for (; local_res10[0] <= local_58[0]; local_res10[0] = local_res10[0] + 1) {
     if (local_res10[0] == local_58[0]) {
-      fVar4 = 0.0;
+      fVar3 = 0.0;
     }
     else {
-      fVar4 = pLVar2->spacing;
+      fVar3 = axisData->spacing;
     }
-    fVar3 = LUIElement_Grid_MeasureLine(param_1,param_2,param_3,local_res10[0],param_4);
-    fVar5 = fVar5 + fVar3 + fVar4;
+    fVar2 = LUIElement_Grid_MeasureLine(element,gridData,axis,local_res10[0],luaVM);
+    fVar4 = fVar4 + fVar2 + fVar3;
   }
-  return fVar5;
+  return fVar4;
 }
 
 
@@ -6904,7 +6918,7 @@ LUIElement_Grid_MeasureRequestedVisibleContent
 
 void __cdecl
 LUIElement_Grid_AdjustBoundingBox
-          (LUIElement *param_1,LUIGridData *param_2,LUIGridAxis param_3,lua_State *param_4)
+          (LUIElement *element,LUIGridData *gridData,LUIGridAxis axis,lua_State *luaVM)
 
 {
   float fVar1;
@@ -6917,23 +6931,23 @@ LUIElement_Grid_AdjustBoundingBox
   LUIElement *pLVar8;
   float fVar9;
   
-  fVar9 = LUIElement_Grid_MeasureRequestedVisibleContent(param_1,param_2,param_3,param_4);
-  if (param_1->parent == (LUIElement *)0x0) {
+  fVar9 = LUIElement_Grid_MeasureRequestedVisibleContent(element,gridData,axis,luaVM);
+  if (element->parent == (LUIElement *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_grid.cpp",0xb57
                        ,ASSERT_TYPE_ASSERT,"(element->parent)","%s");
   }
-  pLVar8 = param_1;
-  pLVar6 = param_1->parent;
-  if (param_3 != HORIZONTAL) {
-    pLVar8 = (LUIElement *)&(param_1->currentAnimationState).position.y;
-    pLVar6 = (LUIElement *)&(param_1->parent->currentAnimationState).position.y;
+  pLVar8 = element;
+  pLVar6 = element->parent;
+  if (axis != HORIZONTAL) {
+    pLVar8 = (LUIElement *)&(element->currentAnimationState).position.y;
+    pLVar6 = (LUIElement *)&(element->parent->currentAnimationState).position.y;
   }
   lVar7 = 0x53c;
-  if (param_3 != HORIZONTAL) {
+  if (axis != HORIZONTAL) {
     lVar7 = 0xa6c;
   }
-  cVar4 = *(char *)((longlong)&param_2->buildChildFunction + lVar7);
+  cVar4 = *(char *)((longlong)&gridData->buildChildFunction + lVar7);
   if (cVar4 == '\0') {
     fVar1 = (pLVar8->currentAnimationState).position.x.offsets[0];
     (pLVar8->currentAnimationState).position.x.anchors[1] =
@@ -6979,54 +6993,54 @@ LUIElement_Grid_AdjustBoundingBox
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
 void __cdecl
-LUIElement_Grid_PopulateChildren(LUIElement *param_1,LUIGridData *param_2,lua_State *param_3)
+LUIElement_Grid_PopulateChildren(LUIElement *element,LUIGridData *gridData,lua_State *luaVM)
 
 {
   int iVar1;
   longlong lVar2;
+  int primaryPosition;
   int iVar3;
-  int iVar4;
-  longlong lVar5;
-  LUIElement *pLVar6;
-  int iVar7;
-  bool bVar8;
+  longlong lVar4;
+  LUIElement *child;
+  int secondaryPosition;
+  bool bVar5;
   
-  LUIElement_Grid_SetupDisplayList(param_1,param_2);
-  if (param_2->buildChildFunction != -2) {
-    lVar5 = 0x10;
-    if (param_2->primaryAxis != HORIZONTAL) {
-      lVar5 = 0x540;
+  LUIElement_Grid_SetupDisplayList(element,gridData);
+  if (gridData->buildChildFunction != -2) {
+    lVar4 = 0x10;
+    if (gridData->primaryAxis != HORIZONTAL) {
+      lVar4 = 0x540;
     }
-    pLVar6 = param_1->firstChild;
+    child = element->firstChild;
     lVar2 = 0x30;
-    if (param_2->secondaryAxis != HORIZONTAL) {
+    if (gridData->secondaryAxis != HORIZONTAL) {
       lVar2 = 0x560;
     }
-    iVar3 = *(int *)((longlong)&(param_2->xData).maxVisibleLines + lVar5);
-    iVar1 = *(int *)((longlong)&param_2->buildChildFunction + lVar2);
-    if (pLVar6 != (LUIElement *)0x0) {
+    primaryPosition = *(int *)((longlong)&(gridData->xData).maxVisibleLines + lVar4);
+    iVar1 = *(int *)((longlong)&gridData->buildChildFunction + lVar2);
+    if (child != (LUIElement *)0x0) {
       while( true ) {
-        iVar7 = iVar1;
-        LUIElement_Grid_RefreshChildContent(param_1,pLVar6,iVar3,iVar7,param_3);
-        pLVar6 = pLVar6->nextSibling;
-        if (pLVar6 == (LUIElement *)0x0) break;
-        iVar1 = *(int *)((longlong)&(param_2->xData).managedLines + lVar5);
-        if (iVar3 == iVar1) {
-          iVar4 = *(int *)((longlong)&(param_2->xData).maxVisibleLines + lVar5);
-          bVar8 = iVar3 != iVar1;
-          iVar3 = iVar4;
-          iVar1 = iVar7 + 1;
-          if (bVar8) {
-            iVar1 = iVar7;
+        secondaryPosition = iVar1;
+        LUIElement_Grid_RefreshChildContent(element,child,primaryPosition,secondaryPosition,luaVM);
+        child = child->nextSibling;
+        if (child == (LUIElement *)0x0) break;
+        iVar1 = *(int *)((longlong)&(gridData->xData).managedLines + lVar4);
+        if (primaryPosition == iVar1) {
+          iVar3 = *(int *)((longlong)&(gridData->xData).maxVisibleLines + lVar4);
+          bVar5 = primaryPosition != iVar1;
+          primaryPosition = iVar3;
+          iVar1 = secondaryPosition + 1;
+          if (bVar5) {
+            iVar1 = secondaryPosition;
           }
         }
         else {
-          iVar4 = iVar3 + 1;
-          bVar8 = iVar3 != iVar1;
-          iVar3 = iVar4;
-          iVar1 = iVar7 + 1;
-          if (bVar8) {
-            iVar1 = iVar7;
+          iVar3 = primaryPosition + 1;
+          bVar5 = primaryPosition != iVar1;
+          primaryPosition = iVar3;
+          iVar1 = secondaryPosition + 1;
+          if (bVar5) {
+            iVar1 = secondaryPosition;
           }
         }
       }
@@ -7047,8 +7061,8 @@ LUIElement_Grid_PopulateChildren(LUIElement *param_1,LUIGridData *param_2,lua_St
 
 void __cdecl
 LUIElement_Grid_LayoutChildren
-          (LocalClientNum_t param_1,LUIElement *param_2,float param_3,int param_4,
-          LUIGridData *param_5,lua_State *param_6)
+          (LocalClientNum_t localClientNum,LUIElement *element,float unitScale,int deltaTime,
+          LUIGridData *gridData,lua_State *luaVM)
 
 {
   list_head_base<ntl::internal::list_node<ntl::list<LUIElement_*,ntl::pool_allocator<ntl::internal::list_node<LUIElement_*>,ntl::solitary_buffer_allocator>_>_>_>
@@ -7064,45 +7078,45 @@ LUIElement_Grid_LayoutChildren
   list_node_base *plVar10;
   LUIElement *pLVar11;
   longlong lVar12;
-  int iVar13;
-  list_node_base *plVar14;
-  int iVar15;
+  int lineNumber;
+  list_node_base *plVar13;
+  int lineNumber_00;
+  float fVar14;
+  float fVar15;
   float fVar16;
   float fVar17;
-  float fVar18;
-  float fVar19;
   undefined1 extraout_var [60];
   undefined1 extraout_var_00 [60];
+  undefined1 auVar18 [64];
+  undefined1 auVar19 [64];
   undefined1 auVar20 [64];
-  undefined1 auVar21 [64];
+  uint uVar21;
   undefined1 auVar22 [64];
-  uint uVar23;
-  undefined1 auVar24 [64];
   LUIElementAxisPosition local_c8;
   undefined1 local_a8 [16];
   float local_98 [2];
   undefined1 extraout_var_01 [60];
   
-  LUIElement_Grid_PopulateChildren(param_2,param_5,param_6);
-  LUIElement_Grid_UpdateChildrenTransitions(param_1,param_2,param_5,param_6);
-  plVar14 = (param_5->gridContent).m_listHead.m_sentinel.mp_next;
-  plVar1 = &(param_5->gridContent).m_listHead;
+  LUIElement_Grid_PopulateChildren(element,gridData,luaVM);
+  LUIElement_Grid_UpdateChildrenTransitions(localClientNum,element,gridData,luaVM);
+  plVar13 = (gridData->gridContent).m_listHead.m_sentinel.mp_next;
+  plVar1 = &(gridData->gridContent).m_listHead;
   bVar8 = false;
   bVar9 = false;
-  if (plVar14 != &plVar1->m_sentinel) {
-    uVar23 = 0x7fffffff;
-    fVar19 = 0.01;
+  if (plVar13 != &plVar1->m_sentinel) {
+    uVar21 = 0x7fffffff;
+    fVar17 = 0.01;
     bVar8 = false;
     do {
-      if (plVar14 == (list_node_base *)0x0) {
+      if (plVar13 == (list_node_base *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x67,
                            ASSERT_TYPE_ASSERT,"( mp_node )","%s");
       }
-      for (plVar10 = plVar14[4].mp_prev; plVar10 != (list_node_base *)&plVar14[3].mp_next;
+      for (plVar10 = plVar13[4].mp_prev; plVar10 != (list_node_base *)&plVar13[3].mp_next;
           plVar10 = plVar10->mp_next) {
-        fVar16 = 0.0;
-        fVar17 = 0.0;
+        fVar14 = 0.0;
+        fVar15 = 0.0;
         if (plVar10 == (list_node_base *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x61,
@@ -7114,52 +7128,52 @@ LUIElement_Grid_LayoutChildren
           local_c8.offsets = *&(pLVar11->currentAnimationState).position.x.offsets;
           local_c8.global = *&(pLVar11->currentAnimationState).position.x.global;
           local_c8.anchors = *&(pLVar11->currentAnimationState).position.x.anchors;
-          fVar16 = LUI_Measure(&local_c8);
+          fVar14 = LUI_Measure(&local_c8);
           local_a8._0_4_ = (pLVar11->currentAnimationState).position.y.offsets[0];
           local_a8._4_4_ = (pLVar11->currentAnimationState).position.y.offsets[1];
           local_a8._8_4_ = (pLVar11->currentAnimationState).position.y.global[0];
           local_a8._12_4_ = (pLVar11->currentAnimationState).position.y.global[1];
           local_98 = *&(pLVar11->currentAnimationState).position.y.anchors;
-          fVar17 = LUI_Measure((LUIElementAxisPosition *)local_a8);
+          fVar15 = LUI_Measure((LUIElementAxisPosition *)local_a8);
         }
-        LUIElement_Layout(param_1,pLVar11,param_3,param_4,param_6);
+        LUIElement_Layout(localClientNum,pLVar11,unitScale,deltaTime,luaVM);
         if ((pLVar11->usageFlags & GRID_CHILD_DYNAMIC_SIZE) != NONE) {
           local_a8._0_4_ = (pLVar11->currentAnimationState).position.x.offsets[0];
           local_a8._4_4_ = (pLVar11->currentAnimationState).position.x.offsets[1];
           local_a8._8_4_ = (pLVar11->currentAnimationState).position.x.global[0];
           local_a8._12_4_ = (pLVar11->currentAnimationState).position.x.global[1];
           local_98 = *&(pLVar11->currentAnimationState).position.x.anchors;
-          fVar18 = LUI_Measure((LUIElementAxisPosition *)local_a8);
+          fVar16 = LUI_Measure((LUIElementAxisPosition *)local_a8);
           local_c8.offsets = *&(pLVar11->currentAnimationState).position.y.offsets;
           local_c8.global = *&(pLVar11->currentAnimationState).position.y.global;
           local_c8.anchors = *&(pLVar11->currentAnimationState).position.y.anchors;
-          bVar9 = (bool)(bVar9 | fVar19 < (float)((uint)(fVar16 - fVar18) & uVar23));
-          fVar16 = LUI_Measure(&local_c8);
-          bVar8 = (bool)(bVar8 | fVar19 < (float)((uint)(fVar17 - fVar16) & uVar23));
+          bVar9 = (bool)(bVar9 | fVar17 < (float)((uint)(fVar14 - fVar16) & uVar21));
+          fVar14 = LUI_Measure(&local_c8);
+          bVar8 = (bool)(bVar8 | fVar17 < (float)((uint)(fVar15 - fVar14) & uVar21));
         }
       }
-      plVar14 = plVar14->mp_next;
-    } while (plVar14 != &plVar1->m_sentinel);
+      plVar13 = plVar13->mp_next;
+    } while (plVar13 != &plVar1->m_sentinel);
   }
-  bVar2 = param_5->pendingDimensionUpdate;
+  bVar2 = gridData->pendingDimensionUpdate;
   if (bVar2 != false) {
-    if ((param_5->adjustSizeToContent != false) &&
-       (((param_2->currentAnimationState).flags & 1) != 0)) {
-      LUIElement_Grid_AdjustBoundingBox(param_2,param_5,HORIZONTAL,param_6);
-      LUIElement_Grid_AdjustBoundingBox(param_2,param_5,VERTICAL,param_6);
+    if ((gridData->adjustSizeToContent != false) &&
+       (((element->currentAnimationState).flags & 1) != 0)) {
+      LUIElement_Grid_AdjustBoundingBox(element,gridData,HORIZONTAL,luaVM);
+      LUIElement_Grid_AdjustBoundingBox(element,gridData,VERTICAL,luaVM);
     }
-    LUIElement_CalculateGlobalRectangle(param_2,&param_2->currentAnimationState);
-    LUIElement_SetDimensions(param_2,param_3);
-    param_5->pendingDimensionUpdate = false;
+    LUIElement_CalculateGlobalRectangle(element,&element->currentAnimationState);
+    LUIElement_SetDimensions(element,unitScale);
+    gridData->pendingDimensionUpdate = false;
   }
-  LVar3 = param_5->primaryAxis;
+  LVar3 = gridData->primaryAxis;
   lVar12 = 0x10;
   if (LVar3 != HORIZONTAL) {
     lVar12 = 0x540;
   }
-  uVar23 = 0x10;
-  if (param_5->secondaryAxis != HORIZONTAL) {
-    uVar23 = 0x540;
+  uVar21 = 0x10;
+  if (gridData->secondaryAxis != HORIZONTAL) {
+    uVar21 = 0x540;
   }
   if (bVar2 == false) {
     bVar6 = bVar8;
@@ -7170,7 +7184,7 @@ LUIElement_Grid_LayoutChildren
     bVar6 = false;
     bVar7 = false;
 LAB_1425d633e:
-    if (param_5->secondaryAxis == HORIZONTAL) {
+    if (gridData->secondaryAxis == HORIZONTAL) {
       bVar8 = bVar9;
     }
     if (!bVar8) {
@@ -7186,91 +7200,93 @@ LAB_1425d6331:
   }
   bVar9 = true;
 LAB_1425d6354:
-  if ((bVar6) && (param_5->ensureClampedTargetLineOnDimensionsUpdate != false)) {
-    fVar19 = *(float *)((longlong)&(param_5->xData).requestedNumLines + lVar12);
-    LUIElement_Grid_SetTargetPosition(param_2,param_5,LVar3,fVar19,true,false,param_6);
-    fVar16 = *(float *)((longlong)&(param_5->xData).requestedNumLines + lVar12);
-    if (fVar19 != fVar16) {
-      *(float *)((longlong)&(param_5->xData).numLines + lVar12) = fVar16;
-      *(undefined4 *)((longlong)&(param_5->xData).targetPosition + lVar12) = 0;
-      param_2->canCacheLayout = false;
+  if ((bVar6) && (gridData->ensureClampedTargetLineOnDimensionsUpdate != false)) {
+    fVar17 = *(float *)((longlong)&(gridData->xData).requestedNumLines + lVar12);
+    LUIElement_Grid_SetTargetPosition(element,gridData,LVar3,fVar17,true,false,luaVM);
+    fVar14 = *(float *)((longlong)&(gridData->xData).requestedNumLines + lVar12);
+    if (fVar17 != fVar14) {
+      *(float *)((longlong)&(gridData->xData).numLines + lVar12) = fVar14;
+      *(undefined4 *)((longlong)&(gridData->xData).targetPosition + lVar12) = 0;
+      element->canCacheLayout = false;
     }
   }
-  if ((bVar9) && (param_5->ensureClampedTargetLineOnDimensionsUpdate != false)) {
-    fVar19 = *(float *)((longlong)&(param_5->xData).requestedNumLines + (ulonglong)uVar23);
+  if ((bVar9) && (gridData->ensureClampedTargetLineOnDimensionsUpdate != false)) {
+    fVar17 = *(float *)((longlong)&(gridData->xData).requestedNumLines + (ulonglong)uVar21);
     LUIElement_Grid_SetTargetPosition
-              (param_2,param_5,param_5->secondaryAxis,fVar19,true,false,param_6);
-    fVar16 = *(float *)((longlong)&(param_5->xData).requestedNumLines + (ulonglong)uVar23);
-    if (fVar19 != fVar16) {
-      *(float *)((longlong)&(param_5->xData).numLines + (ulonglong)uVar23) = fVar16;
-      *(undefined4 *)((longlong)&(param_5->xData).targetPosition + (ulonglong)uVar23) = 0;
-      param_2->canCacheLayout = false;
+              (element,gridData,gridData->secondaryAxis,fVar17,true,false,luaVM);
+    fVar14 = *(float *)((longlong)&(gridData->xData).requestedNumLines + (ulonglong)uVar21);
+    if (fVar17 != fVar14) {
+      *(float *)((longlong)&(gridData->xData).numLines + (ulonglong)uVar21) = fVar14;
+      *(undefined4 *)((longlong)&(gridData->xData).targetPosition + (ulonglong)uVar21) = 0;
+      element->canCacheLayout = false;
     }
   }
-  if (param_5->numChildren != 0) {
-    local_a8._0_8_ = *(undefined8 *)(param_2->currentAnimationState).position.x.offsets;
-    local_a8._8_8_ = *(undefined8 *)(param_2->currentAnimationState).position.x.global;
-    local_98 = *&(param_2->currentAnimationState).position.x.anchors;
-    iVar4 = *(int *)((longlong)&(param_5->xData).managedLines + lVar12);
-    iVar13 = *(int *)((longlong)&(param_5->xData).maxVisibleLines + lVar12);
-    iVar15 = *(int *)((longlong)&(param_5->xData).maxVisibleLines + (ulonglong)uVar23);
-    auVar21._0_4_ = LUI_Measure((LUIElementAxisPosition *)local_a8);
-    auVar21._4_60_ = extraout_var;
-    local_a8._0_4_ = (param_2->currentAnimationState).position.y.offsets[0];
-    local_a8._4_4_ = (param_2->currentAnimationState).position.y.offsets[1];
-    local_a8._8_4_ = (param_2->currentAnimationState).position.y.global[0];
-    local_a8._12_4_ = (param_2->currentAnimationState).position.y.global[1];
-    local_98 = *&(param_2->currentAnimationState).position.y.anchors;
-    auVar22 = ZEXT1664(auVar21._0_16_);
-    auVar24._0_4_ = LUI_Measure((LUIElementAxisPosition *)local_a8);
-    auVar24._4_60_ = extraout_var_00;
-    LVar3 = param_5->primaryAxis;
+  if (gridData->numChildren != 0) {
+    local_a8._0_8_ = *(undefined8 *)(element->currentAnimationState).position.x.offsets;
+    local_a8._8_8_ = *(undefined8 *)(element->currentAnimationState).position.x.global;
+    local_98 = *&(element->currentAnimationState).position.x.anchors;
+    iVar4 = *(int *)((longlong)&(gridData->xData).managedLines + lVar12);
+    lineNumber = *(int *)((longlong)&(gridData->xData).maxVisibleLines + lVar12);
+    lineNumber_00 = *(int *)((longlong)&(gridData->xData).maxVisibleLines + (ulonglong)uVar21);
+    auVar19._0_4_ = LUI_Measure((LUIElementAxisPosition *)local_a8);
+    auVar19._4_60_ = extraout_var;
+    local_a8._0_4_ = (element->currentAnimationState).position.y.offsets[0];
+    local_a8._4_4_ = (element->currentAnimationState).position.y.offsets[1];
+    local_a8._8_4_ = (element->currentAnimationState).position.y.global[0];
+    local_a8._12_4_ = (element->currentAnimationState).position.y.global[1];
+    local_98 = *&(element->currentAnimationState).position.y.anchors;
+    auVar20 = ZEXT1664(auVar19._0_16_);
+    auVar22._0_4_ = LUI_Measure((LUIElementAxisPosition *)local_a8);
+    auVar22._4_60_ = extraout_var_00;
+    LVar3 = gridData->primaryAxis;
     auVar5 = vpcmpeqd_avx(ZEXT416((uint)(int)(char)LVar3),ZEXT416(0));
-    auVar21 = ZEXT1664(auVar24._0_16_);
-    auVar5 = vblendvps_avx(auVar24._0_16_,auVar22._0_16_,auVar5);
-    auVar20._0_4_ =
-         LUIElement_Grid_CalculateAlignmentOffset(param_2,param_5,LVar3,auVar5._0_4_,param_6);
-    auVar20._4_60_ = extraout_var_01;
+    auVar19 = ZEXT1664(auVar22._0_16_);
+    auVar5 = vblendvps_avx(auVar22._0_16_,auVar20._0_16_,auVar5);
+    auVar18._0_4_ =
+         LUIElement_Grid_CalculateAlignmentOffset(element,gridData,LVar3,auVar5._0_4_,luaVM);
+    auVar18._4_60_ = extraout_var_01;
     auVar5 = vpcmpeqd_avx(ZEXT416((uint)(int)(char)LVar3),ZEXT416(0));
-    auVar5 = vblendvps_avx(auVar22._0_16_,auVar21._0_16_,auVar5);
-    auVar24 = ZEXT1664(auVar20._0_16_);
-    auVar21 = ZEXT1664(auVar20._0_16_);
-    fVar19 = LUIElement_Grid_CalculateAlignmentOffset
-                       (param_2,param_5,param_5->secondaryAxis,auVar5._0_4_,param_6);
-    pLVar11 = param_2->firstChild;
+    auVar5 = vblendvps_avx(auVar20._0_16_,auVar19._0_16_,auVar5);
+    auVar22 = ZEXT1664(auVar18._0_16_);
+    auVar19 = ZEXT1664(auVar18._0_16_);
+    fVar17 = LUIElement_Grid_CalculateAlignmentOffset
+                       (element,gridData,gridData->secondaryAxis,auVar5._0_4_,luaVM);
+    pLVar11 = element->firstChild;
     if (pLVar11 != (LUIElement *)0x0) {
       while( true ) {
         LUIElement_Grid_OverrideAnimationState
-                  (param_5->primaryAxis,pLVar11,&pLVar11->currentAnimationState,auVar21._0_4_);
+                  (gridData->primaryAxis,pLVar11,&pLVar11->currentAnimationState,auVar19._0_4_);
         LUIElement_Grid_OverrideAnimationState
-                  (param_5->secondaryAxis,pLVar11,&pLVar11->currentAnimationState,fVar19);
+                  (gridData->secondaryAxis,pLVar11,&pLVar11->currentAnimationState,fVar17);
         pLVar11->layoutCached = false;
-        LUIElement_Layout(param_1,pLVar11,param_3,0,param_6);
-        param_2->layoutDeeplyCached =
-             (bool)(param_2->layoutDeeplyCached & pLVar11->layoutDeeplyCached);
-        fVar16 = LUIElement_Grid_MeasureLine(param_2,param_5,param_5->primaryAxis,iVar13,param_6);
-        fVar17 = LUIElement_Grid_MeasureLine(param_2,param_5,param_5->secondaryAxis,iVar15,param_6);
+        LUIElement_Layout(localClientNum,pLVar11,unitScale,0,luaVM);
+        element->layoutDeeplyCached =
+             (bool)(element->layoutDeeplyCached & pLVar11->layoutDeeplyCached);
+        fVar14 = LUIElement_Grid_MeasureLine
+                           (element,gridData,gridData->primaryAxis,lineNumber,luaVM);
+        fVar15 = LUIElement_Grid_MeasureLine
+                           (element,gridData,gridData->secondaryAxis,lineNumber_00,luaVM);
         pLVar11 = pLVar11->nextSibling;
         if (pLVar11 == (LUIElement *)0x0) break;
-        if (iVar13 == iVar4) {
-          iVar13 = *(int *)((longlong)&(param_5->xData).maxVisibleLines + lVar12);
-          iVar15 = iVar15 + 1;
-          fVar19 = fVar19 + fVar17 + *(float *)((longlong)&param_5->refreshChildFunction +
-                                               (ulonglong)uVar23);
-          auVar21 = ZEXT1664(auVar24._0_16_);
+        if (lineNumber == iVar4) {
+          lineNumber = *(int *)((longlong)&(gridData->xData).maxVisibleLines + lVar12);
+          lineNumber_00 = lineNumber_00 + 1;
+          fVar17 = fVar17 + fVar15 + *(float *)((longlong)&gridData->refreshChildFunction +
+                                               (ulonglong)uVar21);
+          auVar19 = ZEXT1664(auVar22._0_16_);
         }
         else {
-          auVar21 = ZEXT464((uint)(auVar21._0_4_ +
-                                  fVar16 + *(float *)((longlong)&param_5->refreshChildFunction +
+          auVar19 = ZEXT464((uint)(auVar19._0_4_ +
+                                  fVar14 + *(float *)((longlong)&gridData->refreshChildFunction +
                                                      lVar12)));
-          iVar13 = iVar13 + 1;
+          lineNumber = lineNumber + 1;
         }
       }
     }
   }
   if (((bVar7) || (bVar9)) &&
-     (bVar9 = LUI_BeginEventWithElement(param_1,param_2,"grid_size_updated",param_6), bVar9)) {
-    LUI_EndEventWithElement(param_6);
+     (bVar9 = LUI_BeginEventWithElement(localClientNum,element,"grid_size_updated",luaVM), bVar9)) {
+    LUI_EndEventWithElement(luaVM);
   }
   return;
 }
@@ -7287,53 +7303,53 @@ LAB_1425d6354:
 
 void __cdecl
 LUIElement_Grid_Layout
-          (LocalClientNum_t param_1,LUIElement *param_2,float param_3,int param_4,lua_State *param_5
-          )
+          (LocalClientNum_t localClientNum,LUIElement *element,float unitScale,int deltaTime,
+          lua_State *luaVM)
 
 {
-  LUIGridData *pLVar1;
-  bool bVar2;
+  LUIGridData *gridData;
+  bool bVar1;
   
-  if (param_2->customElementData == (void *)0x0) {
+  if (element->customElementData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x57,
                        ASSERT_TYPE_ASSERT,"(element->customElementData != 0)","%s");
   }
-  pLVar1 = param_2->customElementData;
-  if ((0 < (pLVar1->yData).maxVisibleLines) && (0 < (pLVar1->xData).maxVisibleLines)) {
-    LUIElement_UpdateLayout(param_2,param_3,param_4,param_5);
-    if (pLVar1->numChildren != 0) {
-      LUIElement_Grid_ApplyPhysics(param_2,pLVar1,HORIZONTAL,param_3,param_4,param_5);
-      LUIElement_Grid_ShuffleLines(pLVar1,&pLVar1->xData);
-      if (pLVar1->numChildren == 0) {
+  gridData = element->customElementData;
+  if ((0 < (gridData->yData).maxVisibleLines) && (0 < (gridData->xData).maxVisibleLines)) {
+    LUIElement_UpdateLayout(element,unitScale,deltaTime,luaVM);
+    if (gridData->numChildren != 0) {
+      LUIElement_Grid_ApplyPhysics(element,gridData,HORIZONTAL,unitScale,deltaTime,luaVM);
+      LUIElement_Grid_ShuffleLines(gridData,&gridData->xData);
+      if (gridData->numChildren == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_grid.cpp",
                            0xa35,ASSERT_TYPE_ASSERT,"(gridData->numChildren != 0)","%s");
       }
-      LUIElement_Grid_ApplyPhysics(param_2,pLVar1,VERTICAL,param_3,param_4,param_5);
-      LUIElement_Grid_ShuffleLines(pLVar1,&pLVar1->yData);
+      LUIElement_Grid_ApplyPhysics(element,gridData,VERTICAL,unitScale,deltaTime,luaVM);
+      LUIElement_Grid_ShuffleLines(gridData,&gridData->yData);
     }
-    param_2->layoutDeeplyCached = param_2->canCacheLayout;
-    LUIElement_Grid_LayoutChildren(param_1,param_2,param_3,param_4,pLVar1,param_5);
-    LUI_Tween_InvalidateCache(param_2);
-    LUI_QuadCache_Element_Invalidate(param_2);
-    if ((((0.01 <= ABS((pLVar1->xData).targetPosition - (pLVar1->xData).currentPosition)) ||
-         (0.01 <= ABS((pLVar1->xData).velocity))) ||
-        (0.01 <= ABS((pLVar1->yData).targetPosition - (pLVar1->yData).currentPosition))) ||
-       (0.01 <= ABS((pLVar1->yData).velocity))) {
-      bVar2 = false;
-    }
-    else {
-      bVar2 = true;
-    }
-    if ((param_2->canCacheLayout == false) || (!bVar2)) {
-      bVar2 = false;
+    element->layoutDeeplyCached = element->canCacheLayout;
+    LUIElement_Grid_LayoutChildren(localClientNum,element,unitScale,deltaTime,gridData,luaVM);
+    LUI_Tween_InvalidateCache(element);
+    LUI_QuadCache_Element_Invalidate(element);
+    if ((((0.01 <= ABS((gridData->xData).targetPosition - (gridData->xData).currentPosition)) ||
+         (0.01 <= ABS((gridData->xData).velocity))) ||
+        (0.01 <= ABS((gridData->yData).targetPosition - (gridData->yData).currentPosition))) ||
+       (0.01 <= ABS((gridData->yData).velocity))) {
+      bVar1 = false;
     }
     else {
-      bVar2 = true;
+      bVar1 = true;
     }
-    param_2->layoutDeeplyCached = (bool)(param_2->layoutDeeplyCached & bVar2);
-    param_2->layoutCached = bVar2;
+    if ((element->canCacheLayout == false) || (!bVar1)) {
+      bVar1 = false;
+    }
+    else {
+      bVar1 = true;
+    }
+    element->layoutDeeplyCached = (bool)(element->layoutDeeplyCached & bVar1);
+    element->layoutCached = bVar1;
   }
   return;
 }
@@ -7354,18 +7370,18 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUIElement_SetupUIGrid__(void)
 
 // 1425DBCA0  LUI_LuaCall_LUIElement_SetupUIGrid  (lui/lui_customelement_grid.cpp:3118)
 
-int __cdecl LUI_LuaCall_LUIElement_SetupUIGrid(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIElement_SetupUIGrid(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUI_LuaCall_LUIElement_SetupUIGrid_impl(param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUI_LuaCall_LUIElement_SetupUIGrid_impl(luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -7382,7 +7398,7 @@ int __cdecl LUI_LuaCall_LUIElement_SetupUIGrid(lua_State *param_1)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_LUIElement_SetupUIGrid_impl(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIElement_SetupUIGrid_impl(lua_State *luaVM)
 
 {
   list_head_base<ntl::internal::list_node<LUIElement_*>_> *plVar1;
@@ -7390,445 +7406,445 @@ int __cdecl LUI_LuaCall_LUIElement_SetupUIGrid_impl(lua_State *param_1)
   LUIGridAxis LVar3;
   LUIGridAxisAlignment LVar4;
   list_node<ntl::list<LUIElement_*,ntl::pool_allocator<ntl::internal::list_node<LUIElement_*>,ntl::solitary_buffer_allocator>_>_>
-  *plVar5;
-  list_node<LUIElement_*> *plVar6;
-  bool bVar7;
-  char cVar8;
+  *p_newNode;
+  list_node<LUIElement_*> *p_newNode_00;
+  bool bVar5;
+  char cVar6;
+  int iVar7;
+  int iVar8;
   int iVar9;
-  int iVar10;
-  int iVar11;
-  LUIElement *pLVar12;
-  LUIGridData *_Dst;
-  longlong lVar13;
-  void *pvVar14;
-  LUIElement *pLVar15;
+  LUIElement *element;
+  LUIGridData *gridData;
+  longlong lVar10;
+  void *pvVar11;
+  LUIElement *child;
+  longlong *plVar12;
+  longlong *plVar13;
+  longlong *plVar14;
+  longlong *plVar15;
   longlong *plVar16;
-  longlong *plVar17;
-  longlong *plVar18;
-  longlong *plVar19;
-  longlong *plVar20;
+  longlong lVar17;
+  longlong lVar18;
+  int *piVar19;
+  int *piVar20;
   longlong lVar21;
-  longlong lVar22;
-  int *piVar23;
-  int *piVar24;
-  longlong lVar25;
   list_head_base<ntl::internal::list_node<ntl::list<LUIElement_*,ntl::pool_allocator<ntl::internal::list_node<LUIElement_*>,ntl::solitary_buffer_allocator>_>_>_>
-  *plVar26;
+  *plVar22;
   undefined1 extraout_var [60];
+  undefined1 auVar23 [64];
+  undefined1 auVar24 [64];
+  undefined1 auVar25 [64];
+  undefined1 auVar26 [64];
   undefined1 auVar27 [64];
-  undefined1 auVar28 [64];
-  undefined1 auVar29 [64];
-  undefined1 auVar30 [64];
-  undefined1 auVar31 [64];
-  undefined1 auVar32 [16];
-  float fVar34;
-  float fVar35;
-  undefined1 auVar36 [64];
+  undefined1 auVar28 [16];
+  float fVar30;
+  float fVar31;
+  undefined1 auVar32 [64];
   int local_res10;
   undefined1 extraout_var_00 [60];
   undefined1 extraout_var_01 [60];
   undefined1 extraout_var_02 [60];
   undefined1 extraout_var_03 [60];
   undefined1 extraout_var_04 [60];
-  undefined1 auVar33 [64];
+  undefined1 auVar29 [64];
   
-  iVar9 = lua_gettop(param_1);
-  if (iVar9 != 2) {
+  iVar7 = lua_gettop(luaVM);
+  if (iVar7 != 2) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  iVar9 = lua_isuserdata(param_1,1);
-  if (iVar9 == 0) {
+  iVar7 = lua_isuserdata(luaVM,1);
+  if (iVar7 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  iVar9 = lua_type(param_1,2);
-  if (iVar9 != 5) {
+  iVar7 = lua_type(luaVM,2);
+  if (iVar7 != 5) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  pLVar12 = LUI_ToElement(param_1,1);
-  pLVar12->layoutFunction = LUIElement_Grid_Layout;
-  LUI_LUIElement_RegisterMethods(pLVar12,param_1,s_gridMethods);
-  bVar7 = LUI_ElementHasWeakTableEntry(pLVar12,param_1);
-  if (!bVar7) {
+  element = LUI_ToElement(luaVM,1);
+  element->layoutFunction = LUIElement_Grid_Layout;
+  LUI_LUIElement_RegisterMethods(element,luaVM,s_gridMethods);
+  bVar5 = LUI_ElementHasWeakTableEntry(element,luaVM);
+  if (!bVar5) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x30,
                        ASSERT_TYPE_ASSERT,"(LUI_ElementHasWeakTableEntry( element, luaVM ))","%s");
   }
-  LUI_PutElementOnTopOfStack(pLVar12,param_1);
-  _Dst = lua_newuserdata(param_1,0xaf8);
-  lua_setfield(param_1,-2,"_customElementData");
-  lua_settop(param_1,-2);
-  if (pLVar12->customElementData != (void *)0x0) {
+  LUI_PutElementOnTopOfStack(element,luaVM);
+  gridData = lua_newuserdata(luaVM,0xaf8);
+  lua_setfield(luaVM,-2,"_customElementData");
+  lua_settop(luaVM,-2);
+  if (element->customElementData != (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x36,
                        ASSERT_TYPE_ASSERT,"(element->customElementData == 0)","%s");
   }
-  pLVar12->customElementData = _Dst;
-  memset(_Dst,0,0xaf8);
+  element->customElementData = gridData;
+  memset(gridData,0,0xaf8);
   LUICache<int,float,20,ntl::hash<int>_>::LUICache<int,float,20,ntl::hash<int>_>
-            (&(_Dst->xData).sizesCache);
+            (&(gridData->xData).sizesCache);
   LUICache<int,float,20,ntl::hash<int>_>::LUICache<int,float,20,ntl::hash<int>_>
-            (&(_Dst->yData).sizesCache);
-  lua_pushlstring(param_1,"_gridFunctionRefs",0x11);
-  lua_createtable(param_1,0,2);
-  lua_settable(param_1,1);
-  lua_getfield(param_1,1,"_gridFunctionRefs");
-  lua_getfield(param_1,2,"buildChild");
-  iVar9 = lua_type(param_1,-1);
-  if (iVar9 == 6) {
-    iVar9 = luaL_ref(param_1,-2);
-    _Dst->buildChildFunction = iVar9;
+            (&(gridData->yData).sizesCache);
+  lua_pushlstring(luaVM,"_gridFunctionRefs",0x11);
+  lua_createtable(luaVM,0,2);
+  lua_settable(luaVM,1);
+  lua_getfield(luaVM,1,"_gridFunctionRefs");
+  lua_getfield(luaVM,2,"buildChild");
+  iVar7 = lua_type(luaVM,-1);
+  if (iVar7 == 6) {
+    iVar7 = luaL_ref(luaVM,-2);
+    gridData->buildChildFunction = iVar7;
   }
   else {
-    _Dst->buildChildFunction = -2;
-    lua_settop(param_1,-2);
+    gridData->buildChildFunction = -2;
+    lua_settop(luaVM,-2);
   }
-  lua_settop(param_1,-2);
-  iVar9 = _Dst->buildChildFunction;
-  lua_getfield(param_1,1,"_gridFunctionRefs");
-  lua_getfield(param_1,2,"refreshChild");
-  iVar10 = lua_type(param_1,-1);
-  if (iVar10 == 6) {
-    iVar10 = luaL_ref(param_1,-2);
-    _Dst->refreshChildFunction = iVar10;
-  }
-  else {
-    _Dst->refreshChildFunction = -2;
-    lua_settop(param_1,-2);
-  }
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,1,"_gridFunctionRefs");
-  lua_getfield(param_1,2,"measureRow");
-  iVar10 = lua_type(param_1,-1);
-  if (iVar10 == 6) {
-    iVar10 = luaL_ref(param_1,-2);
-    (_Dst->yData).measureLineFunction = iVar10;
+  lua_settop(luaVM,-2);
+  iVar7 = gridData->buildChildFunction;
+  lua_getfield(luaVM,1,"_gridFunctionRefs");
+  lua_getfield(luaVM,2,"refreshChild");
+  iVar8 = lua_type(luaVM,-1);
+  if (iVar8 == 6) {
+    iVar8 = luaL_ref(luaVM,-2);
+    gridData->refreshChildFunction = iVar8;
   }
   else {
-    lua_settop(param_1,-2);
+    gridData->refreshChildFunction = -2;
+    lua_settop(luaVM,-2);
   }
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,1,"_gridFunctionRefs");
-  lua_getfield(param_1,2,"measureColumn");
-  iVar10 = lua_type(param_1,-1);
-  if (iVar10 == 6) {
-    iVar10 = luaL_ref(param_1,-2);
-    (_Dst->xData).measureLineFunction = iVar10;
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,1,"_gridFunctionRefs");
+  lua_getfield(luaVM,2,"measureRow");
+  iVar8 = lua_type(luaVM,-1);
+  if (iVar8 == 6) {
+    iVar8 = luaL_ref(luaVM,-2);
+    (gridData->yData).measureLineFunction = iVar8;
   }
   else {
-    lua_settop(param_1,-2);
+    lua_settop(luaVM,-2);
   }
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"maxVisibleRows");
-  iVar10 = lua_isnumber(param_1,-1);
-  if (iVar10 == 0) {
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,1,"_gridFunctionRefs");
+  lua_getfield(luaVM,2,"measureColumn");
+  iVar8 = lua_type(luaVM,-1);
+  if (iVar8 == 6) {
+    iVar8 = luaL_ref(luaVM,-2);
+    (gridData->xData).measureLineFunction = iVar8;
+  }
+  else {
+    lua_settop(luaVM,-2);
+  }
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"maxVisibleRows");
+  iVar8 = lua_isnumber(luaVM,-1);
+  if (iVar8 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_grid.cpp",0xc7c
                        ,ASSERT_TYPE_ASSERT,"(lua_isnumber( luaVM, -1 ))","%s");
   }
-  iVar10 = lui_tointeger32(param_1,-1);
-  iVar11 = 0;
-  if (iVar10 < 0) {
-    iVar10 = 0;
+  iVar8 = lui_tointeger32(luaVM,-1);
+  iVar9 = 0;
+  if (iVar8 < 0) {
+    iVar8 = 0;
   }
-  (_Dst->yData).maxVisibleLines = iVar10;
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"maxVisibleColumns");
-  iVar10 = lua_isnumber(param_1,-1);
-  if (iVar10 == 0) {
+  (gridData->yData).maxVisibleLines = iVar8;
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"maxVisibleColumns");
+  iVar8 = lua_isnumber(luaVM,-1);
+  if (iVar8 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_grid.cpp",0xc81
                        ,ASSERT_TYPE_ASSERT,"(lua_isnumber( luaVM, -1 ))","%s");
   }
-  iVar10 = lui_tointeger32(param_1,-1);
-  if (iVar10 < 0) {
-    iVar10 = 0;
+  iVar8 = lui_tointeger32(luaVM,-1);
+  if (iVar8 < 0) {
+    iVar8 = 0;
   }
-  (_Dst->xData).maxVisibleLines = iVar10;
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"adjustSizeToContent");
-  iVar10 = lua_type(param_1,-1);
-  if (iVar10 != 1) {
+  (gridData->xData).maxVisibleLines = iVar8;
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"adjustSizeToContent");
+  iVar8 = lua_type(luaVM,-1);
+  if (iVar8 != 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_grid.cpp",0xc86
                        ,ASSERT_TYPE_ASSERT,"((lua_type(luaVM, (-1)) == 1))","%s");
   }
-  iVar10 = lua_toboolean(param_1,-1);
-  _Dst->adjustSizeToContent = iVar10 != 0;
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"forcePrimaryAxisScrolling");
-  iVar10 = lua_type(param_1,-1);
-  if (iVar10 == 1) {
-    iVar10 = lua_toboolean(param_1,-1);
-    bVar7 = iVar10 != 0;
+  iVar8 = lua_toboolean(luaVM,-1);
+  gridData->adjustSizeToContent = iVar8 != 0;
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"forcePrimaryAxisScrolling");
+  iVar8 = lua_type(luaVM,-1);
+  if (iVar8 == 1) {
+    iVar8 = lua_toboolean(luaVM,-1);
+    bVar5 = iVar8 != 0;
   }
   else {
-    bVar7 = false;
+    bVar5 = false;
   }
-  _Dst->forcePrimaryAxisScrolling = bVar7;
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"spacingX");
-  iVar10 = lua_isnumber(param_1,-1);
-  if (iVar10 == 0) {
+  gridData->forcePrimaryAxisScrolling = bVar5;
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"spacingX");
+  iVar8 = lua_isnumber(luaVM,-1);
+  if (iVar8 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_grid.cpp",0xc96
                        ,ASSERT_TYPE_ASSERT,"(lua_isnumber( luaVM, -1 ))","%s");
   }
-  auVar36._0_4_ = lui_tonumber32(param_1,-1);
-  auVar36._4_60_ = extraout_var;
-  auVar32._0_12_ = ZEXT812(0);
-  auVar32._12_4_ = 0;
-  auVar33 = ZEXT1664(auVar32);
-  auVar32 = vmaxss_avx(auVar36._0_16_,auVar32);
-  (_Dst->xData).spacing = auVar32._0_4_;
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"spacingY");
-  iVar10 = lua_isnumber(param_1,-1);
-  if (iVar10 == 0) {
+  auVar32._0_4_ = lui_tonumber32(luaVM,-1);
+  auVar32._4_60_ = extraout_var;
+  auVar28._0_12_ = ZEXT812(0);
+  auVar28._12_4_ = 0;
+  auVar29 = ZEXT1664(auVar28);
+  auVar28 = vmaxss_avx(auVar32._0_16_,auVar28);
+  (gridData->xData).spacing = auVar28._0_4_;
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"spacingY");
+  iVar8 = lua_isnumber(luaVM,-1);
+  if (iVar8 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_grid.cpp",0xc9b
                        ,ASSERT_TYPE_ASSERT,"(lua_isnumber( luaVM, -1 ))","%s");
   }
-  auVar27._0_4_ = lui_tonumber32(param_1,-1);
-  auVar27._4_60_ = extraout_var_00;
-  auVar32 = vmaxss_avx(auVar27._0_16_,auVar33._0_16_);
-  (_Dst->yData).spacing = auVar32._0_4_;
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"maxVelocity");
-  iVar10 = lua_isnumber(param_1,-1);
-  if (iVar10 == 0) {
+  auVar23._0_4_ = lui_tonumber32(luaVM,-1);
+  auVar23._4_60_ = extraout_var_00;
+  auVar28 = vmaxss_avx(auVar23._0_16_,auVar29._0_16_);
+  (gridData->yData).spacing = auVar28._0_4_;
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"maxVelocity");
+  iVar8 = lua_isnumber(luaVM,-1);
+  if (iVar8 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_grid.cpp",0xca0
                        ,ASSERT_TYPE_ASSERT,"(lua_isnumber( luaVM, -1 ))","%s");
   }
-  auVar28._0_4_ = lui_tonumber32(param_1,-1);
-  auVar28._4_60_ = extraout_var_01;
-  auVar32 = vmaxss_avx(auVar28._0_16_,auVar33._0_16_);
-  _Dst->maxVelocity = auVar32._0_4_;
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"springCoefficient");
-  iVar10 = lua_isnumber(param_1,-1);
-  if (iVar10 == 0) {
+  auVar24._0_4_ = lui_tonumber32(luaVM,-1);
+  auVar24._4_60_ = extraout_var_01;
+  auVar28 = vmaxss_avx(auVar24._0_16_,auVar29._0_16_);
+  gridData->maxVelocity = auVar28._0_4_;
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"springCoefficient");
+  iVar8 = lua_isnumber(luaVM,-1);
+  if (iVar8 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_grid.cpp",0xca5
                        ,ASSERT_TYPE_ASSERT,"(lua_isnumber( luaVM, -1 ))","%s");
   }
-  auVar29._0_4_ = lui_tonumber32(param_1,-1);
-  auVar29._4_60_ = extraout_var_02;
-  auVar32 = vmaxss_avx(auVar29._0_16_,auVar33._0_16_);
-  _Dst->springCoefficient = auVar32._0_4_;
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"primaryAxis");
-  iVar10 = lua_isnumber(param_1,-1);
-  if (iVar10 == 0) {
+  auVar25._0_4_ = lui_tonumber32(luaVM,-1);
+  auVar25._4_60_ = extraout_var_02;
+  auVar28 = vmaxss_avx(auVar25._0_16_,auVar29._0_16_);
+  gridData->springCoefficient = auVar28._0_4_;
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"primaryAxis");
+  iVar8 = lua_isnumber(luaVM,-1);
+  if (iVar8 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_grid.cpp",0xcaa
                        ,ASSERT_TYPE_ASSERT,"(lua_isnumber( luaVM, -1 ))","%s");
   }
-  iVar10 = lui_tointeger32(param_1,-1);
-  _Dst->primaryAxis = (LUIGridAxis)iVar10;
-  if (VERTICAL < (LUIGridAxis)iVar10) {
+  iVar8 = lui_tointeger32(luaVM,-1);
+  gridData->primaryAxis = (LUIGridAxis)iVar8;
+  if (VERTICAL < (LUIGridAxis)iVar8) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_grid.cpp",0xcac
                        ,ASSERT_TYPE_ASSERT,
                        "(gridData->primaryAxis == LUIGridAxis::HORIZONTAL || gridData->primaryAxis == LUIGridAxis::VERTICAL)"
                        ,"%s");
   }
-  lua_settop(param_1,-2);
-  LVar2 = _Dst->primaryAxis;
-  _Dst->secondaryAxis = LVar2 == HORIZONTAL;
-  lua_getfield(param_1,2,"columnWidth");
-  iVar10 = lua_isnumber(param_1,-1);
-  auVar36 = ZEXT464(0xbf800000);
-  if (iVar10 == 0) {
-    fVar34 = -1.0;
+  lua_settop(luaVM,-2);
+  LVar2 = gridData->primaryAxis;
+  gridData->secondaryAxis = LVar2 == HORIZONTAL;
+  lua_getfield(luaVM,2,"columnWidth");
+  iVar8 = lua_isnumber(luaVM,-1);
+  auVar32 = ZEXT464(0xbf800000);
+  if (iVar8 == 0) {
+    fVar30 = -1.0;
   }
   else {
-    auVar30._0_4_ = lui_tonumber32(param_1,-1);
-    auVar30._4_60_ = extraout_var_03;
-    auVar32 = vmaxss_avx(auVar30._0_16_,auVar33._0_16_);
-    fVar34 = auVar32._0_4_;
+    auVar26._0_4_ = lui_tonumber32(luaVM,-1);
+    auVar26._4_60_ = extraout_var_03;
+    auVar28 = vmaxss_avx(auVar26._0_16_,auVar29._0_16_);
+    fVar30 = auVar28._0_4_;
   }
-  (_Dst->xData).fixedSize = fVar34;
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"rowHeight");
-  iVar10 = lua_isnumber(param_1,-1);
-  fVar34 = auVar36._0_4_;
-  if (iVar10 != 0) {
-    auVar31._0_4_ = lui_tonumber32(param_1,-1);
-    auVar31._4_60_ = extraout_var_04;
-    auVar32 = vmaxss_avx(auVar31._0_16_,auVar33._0_16_);
-    fVar34 = auVar32._0_4_;
+  (gridData->xData).fixedSize = fVar30;
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"rowHeight");
+  iVar8 = lua_isnumber(luaVM,-1);
+  fVar30 = auVar32._0_4_;
+  if (iVar8 != 0) {
+    auVar27._0_4_ = lui_tonumber32(luaVM,-1);
+    auVar27._4_60_ = extraout_var_04;
+    auVar28 = vmaxss_avx(auVar27._0_16_,auVar29._0_16_);
+    fVar30 = auVar28._0_4_;
   }
-  (_Dst->yData).fixedSize = fVar34;
-  lua_settop(param_1,-2);
-  if (iVar9 == -2) {
-    _Dst->requestedNumChildren = 0;
+  (gridData->yData).fixedSize = fVar30;
+  lua_settop(luaVM,-2);
+  if (iVar7 == -2) {
+    gridData->requestedNumChildren = 0;
   }
   else {
-    lua_getfield(param_1,2,"numChildren");
-    iVar10 = lua_isnumber(param_1,-1);
-    if (iVar10 == 0) {
-      iVar10 = -1;
+    lua_getfield(luaVM,2,"numChildren");
+    iVar8 = lua_isnumber(luaVM,-1);
+    if (iVar8 == 0) {
+      iVar8 = -1;
     }
     else {
-      iVar10 = lui_tointeger32(param_1,-1);
-      if (iVar10 < 0) {
-        iVar10 = iVar11;
+      iVar8 = lui_tointeger32(luaVM,-1);
+      if (iVar8 < 0) {
+        iVar8 = iVar9;
       }
     }
-    _Dst->requestedNumChildren = iVar10;
-    lua_settop(param_1,-2);
+    gridData->requestedNumChildren = iVar8;
+    lua_settop(luaVM,-2);
   }
-  lua_getfield(param_1,2,"numRows");
-  iVar10 = lua_isnumber(param_1,-1);
-  if (iVar10 == 0) {
-    iVar10 = -1;
+  lua_getfield(luaVM,2,"numRows");
+  iVar8 = lua_isnumber(luaVM,-1);
+  if (iVar8 == 0) {
+    iVar8 = -1;
   }
   else {
-    iVar10 = lui_tointeger32(param_1,-1);
-    if (iVar10 < 0) {
-      iVar10 = iVar11;
+    iVar8 = lui_tointeger32(luaVM,-1);
+    if (iVar8 < 0) {
+      iVar8 = iVar9;
     }
   }
-  (_Dst->yData).requestedNumLines = iVar10;
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"numColumns");
-  iVar10 = lua_isnumber(param_1,-1);
-  if (iVar10 == 0) {
-    iVar10 = -1;
+  (gridData->yData).requestedNumLines = iVar8;
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"numColumns");
+  iVar8 = lua_isnumber(luaVM,-1);
+  if (iVar8 == 0) {
+    iVar8 = -1;
   }
   else {
-    iVar10 = lui_tointeger32(param_1,-1);
-    if (iVar10 < 0) {
-      iVar10 = iVar11;
+    iVar8 = lui_tointeger32(luaVM,-1);
+    if (iVar8 < 0) {
+      iVar8 = iVar9;
     }
   }
-  (_Dst->xData).requestedNumLines = iVar10;
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"ensureClampedTargetLineOnDimensionsUpdate");
-  iVar10 = lua_type(param_1,-1);
-  if (iVar10 == 1) {
-    iVar10 = lua_toboolean(param_1,-1);
-    bVar7 = iVar10 != 0;
+  (gridData->xData).requestedNumLines = iVar8;
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"ensureClampedTargetLineOnDimensionsUpdate");
+  iVar8 = lua_type(luaVM,-1);
+  if (iVar8 == 1) {
+    iVar8 = lua_toboolean(luaVM,-1);
+    bVar5 = iVar8 != 0;
   }
   else {
-    bVar7 = true;
+    bVar5 = true;
   }
-  _Dst->ensureClampedTargetLineOnDimensionsUpdate = bVar7;
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"horizontalAlignment");
-  iVar10 = lua_isnumber(param_1,-1);
-  if (iVar10 == 0) {
+  gridData->ensureClampedTargetLineOnDimensionsUpdate = bVar5;
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"horizontalAlignment");
+  iVar8 = lua_isnumber(luaVM,-1);
+  if (iVar8 == 0) {
 LAB_1425dc718:
-    (_Dst->xData).alignment = ORIGIN;
+    (gridData->xData).alignment = ORIGIN;
   }
   else {
-    iVar10 = lui_tointeger32(param_1,-1);
-    cVar8 = (char)iVar10;
-    if (cVar8 == '\0') goto LAB_1425dc718;
-    if (cVar8 == '\x01') {
-      (_Dst->xData).alignment = CENTER;
+    iVar8 = lui_tointeger32(luaVM,-1);
+    cVar6 = (char)iVar8;
+    if (cVar6 == '\0') goto LAB_1425dc718;
+    if (cVar6 == '\x01') {
+      (gridData->xData).alignment = CENTER;
     }
     else {
-      if (cVar8 != '\x02') {
+      if (cVar6 != '\x02') {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_grid.cpp",
                            0xd0b,ASSERT_TYPE_ASSERT,"","Unexpected horizontal alignment value");
       }
-      (_Dst->xData).alignment = END;
+      (gridData->xData).alignment = END;
     }
   }
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"verticalAlignment");
-  iVar10 = lua_isnumber(param_1,-1);
-  if (iVar10 == 0) {
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"verticalAlignment");
+  iVar8 = lua_isnumber(luaVM,-1);
+  if (iVar8 == 0) {
 LAB_1425dc7af:
-    (_Dst->yData).alignment = ORIGIN;
+    (gridData->yData).alignment = ORIGIN;
   }
   else {
-    iVar10 = lui_tointeger32(param_1,-1);
-    cVar8 = (char)iVar10;
-    if (cVar8 == '\0') goto LAB_1425dc7af;
-    if (cVar8 == '\x01') {
-      (_Dst->yData).alignment = CENTER;
+    iVar8 = lui_tointeger32(luaVM,-1);
+    cVar6 = (char)iVar8;
+    if (cVar6 == '\0') goto LAB_1425dc7af;
+    if (cVar6 == '\x01') {
+      (gridData->yData).alignment = CENTER;
     }
     else {
-      if (cVar8 != '\x02') {
+      if (cVar6 != '\x02') {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_grid.cpp",
                            0xd23,ASSERT_TYPE_ASSERT,"","Unexpected vertical alignment value");
       }
-      (_Dst->yData).alignment = END;
+      (gridData->yData).alignment = END;
     }
   }
-  lua_settop(param_1,-2);
-  iVar10 = (_Dst->xData).maxVisibleLines;
-  piVar24 = &(_Dst->xData).managedLines;
-  if (iVar9 == -2) {
-    iVar11 = (_Dst->xData).requestedNumLines;
-    if (iVar11 < iVar10) {
-      iVar11 = iVar10;
+  lua_settop(luaVM,-2);
+  iVar8 = (gridData->xData).maxVisibleLines;
+  piVar20 = &(gridData->xData).managedLines;
+  if (iVar7 == -2) {
+    iVar9 = (gridData->xData).requestedNumLines;
+    if (iVar9 < iVar8) {
+      iVar9 = iVar8;
     }
-    *piVar24 = iVar11;
-    lua_getfield(param_1,2,"maxColumns");
-    iVar10 = lua_isnumber(param_1,-1);
-    if (iVar10 != 0) {
-      iVar10 = *piVar24;
-      iVar11 = lui_tointeger32(param_1,-1);
-      if (iVar10 < iVar11) {
-        iVar10 = iVar11;
+    *piVar20 = iVar9;
+    lua_getfield(luaVM,2,"maxColumns");
+    iVar8 = lua_isnumber(luaVM,-1);
+    if (iVar8 != 0) {
+      iVar8 = *piVar20;
+      iVar9 = lui_tointeger32(luaVM,-1);
+      if (iVar8 < iVar9) {
+        iVar8 = iVar9;
       }
-      *piVar24 = iVar10;
+      *piVar20 = iVar8;
     }
-    lua_settop(param_1,-2);
-    iVar10 = (_Dst->yData).requestedNumLines;
-    piVar23 = &(_Dst->yData).managedLines;
-    iVar11 = (_Dst->yData).maxVisibleLines;
-    if (iVar10 < iVar11) {
-      iVar10 = iVar11;
+    lua_settop(luaVM,-2);
+    iVar8 = (gridData->yData).requestedNumLines;
+    piVar19 = &(gridData->yData).managedLines;
+    iVar9 = (gridData->yData).maxVisibleLines;
+    if (iVar8 < iVar9) {
+      iVar8 = iVar9;
     }
-    *piVar23 = iVar10;
-    lua_getfield(param_1,2,"maxRows");
-    iVar10 = lua_isnumber(param_1,-1);
-    if (iVar10 != 0) {
-      iVar10 = *piVar23;
-      iVar11 = lui_tointeger32(param_1,-1);
-      if (iVar10 < iVar11) {
-        iVar10 = iVar11;
+    *piVar19 = iVar8;
+    lua_getfield(luaVM,2,"maxRows");
+    iVar8 = lua_isnumber(luaVM,-1);
+    if (iVar8 != 0) {
+      iVar8 = *piVar19;
+      iVar9 = lui_tointeger32(luaVM,-1);
+      if (iVar8 < iVar9) {
+        iVar8 = iVar9;
       }
-      *piVar23 = iVar10;
+      *piVar19 = iVar8;
     }
-    lua_settop(param_1,-2);
+    lua_settop(luaVM,-2);
   }
   else {
-    piVar23 = &(_Dst->yData).managedLines;
-    iVar11 = (_Dst->yData).maxVisibleLines;
-    if (_Dst->forcePrimaryAxisScrolling == false) {
-      *piVar24 = iVar10 + 1;
+    piVar19 = &(gridData->yData).managedLines;
+    iVar9 = (gridData->yData).maxVisibleLines;
+    if (gridData->forcePrimaryAxisScrolling == false) {
+      *piVar20 = iVar8 + 1;
     }
     else {
-      LVar3 = _Dst->primaryAxis;
-      *piVar24 = iVar10;
-      *piVar23 = iVar11;
+      LVar3 = gridData->primaryAxis;
+      *piVar20 = iVar8;
+      *piVar19 = iVar9;
       if (LVar3 == HORIZONTAL) {
-        *piVar24 = iVar10 + 1;
+        *piVar20 = iVar8 + 1;
         goto LAB_1425dc8c4;
       }
     }
-    *piVar23 = iVar11 + 1;
+    *piVar19 = iVar9 + 1;
   }
 LAB_1425dc8c4:
-  LUIElement_Grid_SetDimensions(pLVar12,_Dst,param_1);
-  LVar4 = (_Dst->xData).alignment;
-  fVar34 = 0.5;
+  LUIElement_Grid_SetDimensions(element,gridData,luaVM);
+  LVar4 = (gridData->xData).alignment;
+  fVar30 = 0.5;
   if (LVar4 == ORIGIN) {
-    fVar35 = 0.0;
+    fVar31 = 0.0;
   }
   else if (LVar4 == CENTER) {
-    fVar35 = (float)(_Dst->xData).maxVisibleLines * 0.5;
+    fVar31 = (float)(gridData->xData).maxVisibleLines * 0.5;
   }
   else {
     if (LVar4 != END) {
@@ -7836,14 +7852,14 @@ LAB_1425dc8c4:
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_grid.cpp",
                          0x4d9,ASSERT_TYPE_ASSERT,"","Unexpected alignment");
     }
-    fVar35 = (float)(_Dst->xData).maxVisibleLines;
+    fVar31 = (float)(gridData->xData).maxVisibleLines;
   }
-  LUIElement_Grid_SetTargetPosition(pLVar12,_Dst,HORIZONTAL,fVar35,true,true,param_1);
-  fVar35 = auVar33._0_4_;
-  LVar4 = (_Dst->yData).alignment;
+  LUIElement_Grid_SetTargetPosition(element,gridData,HORIZONTAL,fVar31,true,true,luaVM);
+  fVar31 = auVar29._0_4_;
+  LVar4 = (gridData->yData).alignment;
   if (LVar4 != ORIGIN) {
     if (LVar4 == CENTER) {
-      fVar35 = (float)(_Dst->yData).maxVisibleLines * fVar34;
+      fVar31 = (float)(gridData->yData).maxVisibleLines * fVar30;
     }
     else {
       if (LVar4 != END) {
@@ -7851,251 +7867,251 @@ LAB_1425dc8c4:
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_grid.cpp",
                            0x4d9,ASSERT_TYPE_ASSERT,"","Unexpected alignment");
       }
-      fVar35 = (float)(_Dst->yData).maxVisibleLines;
+      fVar31 = (float)(gridData->yData).maxVisibleLines;
     }
   }
-  LUIElement_Grid_SetTargetPosition(pLVar12,_Dst,VERTICAL,fVar35,true,true,param_1);
-  lVar22 = 0x24;
+  LUIElement_Grid_SetTargetPosition(element,gridData,VERTICAL,fVar31,true,true,luaVM);
+  lVar18 = 0x24;
   if (LVar2 != HORIZONTAL) {
-    lVar22 = 0x554;
+    lVar18 = 0x554;
   }
-  piVar23 = (int *)((longlong)&_Dst->buildChildFunction + lVar22);
-  lVar22 = (longlong)*piVar23 * 0x18;
+  piVar19 = (int *)((longlong)&gridData->buildChildFunction + lVar18);
+  lVar18 = (longlong)*piVar19 * 0x18;
   if (LVar2 == HORIZONTAL) {
-    piVar24 = &(_Dst->yData).managedLines;
+    piVar20 = &(gridData->yData).managedLines;
   }
-  lVar13 = (longlong)*piVar24;
-  lVar21 = lVar13 * 0x48;
-  lVar25 = lVar13 * *piVar23 * 0x18;
-  LUI_PutElementOnTopOfStack(pLVar12,param_1);
-  pvVar14 = lua_newuserdata(param_1,lVar25 + lVar13 * lVar22 + lVar21);
-  lua_setfield(param_1,-2,"_gridContentBuffer");
-  lua_settop(param_1,-2);
-  (_Dst->scratch)._padding_ = 0;
-  (_Dst->scratch)._padding_ = 0;
-  (_Dst->scratch)._padding_ = 0;
-  (_Dst->scratch)._padding_ = 0;
-  plVar1 = &(_Dst->scratch).m_listHead;
+  lVar10 = (longlong)*piVar20;
+  lVar17 = lVar10 * 0x48;
+  lVar21 = lVar10 * *piVar19 * 0x18;
+  LUI_PutElementOnTopOfStack(element,luaVM);
+  pvVar11 = lua_newuserdata(luaVM,lVar21 + lVar10 * lVar18 + lVar17);
+  lua_setfield(luaVM,-2,"_gridContentBuffer");
+  lua_settop(luaVM,-2);
+  (gridData->scratch)._padding_ = 0;
+  (gridData->scratch)._padding_ = 0;
+  (gridData->scratch)._padding_ = 0;
+  (gridData->scratch)._padding_ = 0;
+  plVar1 = &(gridData->scratch).m_listHead;
   (plVar1->m_sentinel).mp_prev = &plVar1->m_sentinel;
-  (_Dst->scratch).m_listHead.m_sentinel.mp_next = &plVar1->m_sentinel;
-  lVar13 = (longlong)pvVar14 + lVar21 + lVar13 * lVar22;
-  if (lVar13 == 0) {
+  (gridData->scratch).m_listHead.m_sentinel.mp_next = &plVar1->m_sentinel;
+  lVar10 = (longlong)pvVar11 + lVar17 + lVar10 * lVar18;
+  if (lVar10 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\buffer_allocator.h"
                        ,0x47,ASSERT_TYPE_ASSERT,"( p_buffer_start )","%s");
   }
-  (_Dst->scratch)._padding_ = lVar13;
-  (_Dst->scratch)._padding_ = lVar25;
+  (gridData->scratch)._padding_ = lVar10;
+  (gridData->scratch)._padding_ = lVar21;
   ntl::pool_allocator<ntl::internal::list_node<LUIElement_*>,ntl::solitary_buffer_allocator>::
   reserve((pool_allocator<ntl::internal::list_node<LUIElement_*>,ntl::solitary_buffer_allocator> *)
-          &_Dst->scratch,(longlong)(*piVar24 * *piVar23));
-  (_Dst->gridContent)._padding_ = 0;
-  (_Dst->gridContent)._padding_ = 0;
-  (_Dst->gridContent)._padding_ = 0;
-  (_Dst->gridContent)._padding_ = 0;
-  plVar26 = &(_Dst->gridContent).m_listHead;
-  (plVar26->m_sentinel).mp_prev = &plVar26->m_sentinel;
-  (_Dst->gridContent).m_listHead.m_sentinel.mp_next = &plVar26->m_sentinel;
-  if (pvVar14 == (void *)0x0) {
+          &gridData->scratch,(longlong)(*piVar20 * *piVar19));
+  (gridData->gridContent)._padding_ = 0;
+  (gridData->gridContent)._padding_ = 0;
+  (gridData->gridContent)._padding_ = 0;
+  (gridData->gridContent)._padding_ = 0;
+  plVar22 = &(gridData->gridContent).m_listHead;
+  (plVar22->m_sentinel).mp_prev = &plVar22->m_sentinel;
+  (gridData->gridContent).m_listHead.m_sentinel.mp_next = &plVar22->m_sentinel;
+  if (pvVar11 == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\buffer_allocator.h"
                        ,0x47,ASSERT_TYPE_ASSERT,"( p_buffer_start )","%s");
   }
-  (_Dst->gridContent)._padding_ = lVar21;
-  (_Dst->gridContent)._padding_ = (longlong)pvVar14;
-  iVar10 = *piVar24;
-  if ((_Dst->gridContent)._padding_ != 0) {
+  (gridData->gridContent)._padding_ = lVar17;
+  (gridData->gridContent)._padding_ = (longlong)pvVar11;
+  iVar8 = *piVar20;
+  if ((gridData->gridContent)._padding_ != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
                        ,0x1ca,ASSERT_TYPE_ASSERT,"( base_type::m_data.begin() == 0 )","%s");
   }
-  if ((ulonglong)(_Dst->gridContent)._padding_ < (ulonglong)((longlong)iVar10 * 0x48)) {
+  if ((ulonglong)(gridData->gridContent)._padding_ < (ulonglong)((longlong)iVar8 * 0x48)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\buffer_allocator.h"
                        ,0x38,ASSERT_TYPE_ASSERT,"( size_bytes <= m_data.size_in_bytes() )","%s");
   }
-  (_Dst->gridContent)._padding_ = (_Dst->gridContent)._padding_;
-  (_Dst->gridContent)._padding_ = (longlong)iVar10;
-  lVar13 = (_Dst->gridContent)._padding_;
-  plVar20 = (longlong *)(_Dst->gridContent)._padding_;
-  if (lVar13 == 0) {
+  (gridData->gridContent)._padding_ = (gridData->gridContent)._padding_;
+  (gridData->gridContent)._padding_ = (longlong)iVar8;
+  lVar10 = (gridData->gridContent)._padding_;
+  plVar16 = (longlong *)(gridData->gridContent)._padding_;
+  if (lVar10 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
                        ,0x34,ASSERT_TYPE_ASSERT,"( num_elements > 0 )","%s");
   }
-  plVar16 = plVar20 + lVar13 * 9;
-  plVar18 = &(_Dst->gridContent)._padding_;
+  plVar12 = plVar16 + lVar10 * 9;
+  plVar14 = &(gridData->gridContent)._padding_;
   do {
-    plVar19 = plVar16;
-    plVar16 = plVar19 + -9;
-    *plVar16 = (longlong)plVar18;
-    plVar18 = plVar16;
-  } while (plVar20 < plVar16);
-  (_Dst->gridContent)._padding_ = (longlong)plVar16;
-  if (plVar16 == (longlong *)0x0) {
+    plVar15 = plVar12;
+    plVar12 = plVar15 + -9;
+    *plVar12 = (longlong)plVar14;
+    plVar14 = plVar12;
+  } while (plVar16 < plVar12);
+  (gridData->gridContent)._padding_ = (longlong)plVar12;
+  if (plVar12 == (longlong *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
-                       ,(int)plVar19 + 0x28,ASSERT_TYPE_ASSERT,"( m_head.mp_next != 0 )",
+                       ,(int)plVar15 + 0x28,ASSERT_TYPE_ASSERT,"( m_head.mp_next != 0 )",
                        "This container was memset to zero");
   }
-  iVar10 = (_Dst->yData).maxVisibleLines;
-  _Dst->maxNumChildren = -1;
-  if ((0 < iVar10) && (0 < (_Dst->xData).maxVisibleLines)) {
-    _Dst->maxNumChildren = 0;
+  iVar8 = (gridData->yData).maxVisibleLines;
+  gridData->maxNumChildren = -1;
+  if ((0 < iVar8) && (0 < (gridData->xData).maxVisibleLines)) {
+    gridData->maxNumChildren = 0;
     local_res10 = 0;
-    if (0 < *piVar24) {
+    if (0 < *piVar20) {
       do {
-        plVar26 = &(_Dst->gridContent).m_listHead;
-        plVar20 = &(_Dst->gridContent)._padding_;
-        if (*plVar20 == 0) {
+        plVar22 = &(gridData->gridContent).m_listHead;
+        plVar16 = &(gridData->gridContent)._padding_;
+        if (*plVar16 == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
                              ,0x70,ASSERT_TYPE_ASSERT,"( m_head.mp_next != 0 )",
                              "This container was memset to zero");
         }
-        if ((longlong *)*plVar20 == plVar20) {
+        if ((longlong *)*plVar16 == plVar16) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
                              ,0x12a,ASSERT_TYPE_ASSERT,"( !empty() )",
                              "Pool out of elements to allocate (Elem size=%zu, Num elems=%zu)");
         }
-        plVar5 = (list_node<ntl::list<LUIElement_*,ntl::pool_allocator<ntl::internal::list_node<LUIElement_*>,ntl::solitary_buffer_allocator>_>_>
-                  *)*plVar20;
-        *plVar20 = plVar5->_padding_;
-        plVar5->_padding_ = 0;
-        plVar1 = &(plVar5->m_data).m_listHead;
-        plVar5->_padding_ = 0;
-        (plVar5->m_data)._padding_ = 0;
-        (plVar5->m_data)._padding_ = 0;
-        (plVar5->m_data)._padding_ = 0;
-        (plVar5->m_data)._padding_ = 0;
+        p_newNode = (list_node<ntl::list<LUIElement_*,ntl::pool_allocator<ntl::internal::list_node<LUIElement_*>,ntl::solitary_buffer_allocator>_>_>
+                     *)*plVar16;
+        *plVar16 = p_newNode->_padding_;
+        p_newNode->_padding_ = 0;
+        plVar1 = &(p_newNode->m_data).m_listHead;
+        p_newNode->_padding_ = 0;
+        (p_newNode->m_data)._padding_ = 0;
+        (p_newNode->m_data)._padding_ = 0;
+        (p_newNode->m_data)._padding_ = 0;
+        (p_newNode->m_data)._padding_ = 0;
         (plVar1->m_sentinel).mp_prev = &plVar1->m_sentinel;
-        (plVar5->m_data).m_listHead.m_sentinel.mp_next = &plVar1->m_sentinel;
+        (p_newNode->m_data).m_listHead.m_sentinel.mp_next = &plVar1->m_sentinel;
         ntl::internal::
         list_head_base<ntl::internal::list_node<ntl::list<LUIElement_*,ntl::pool_allocator<ntl::internal::list_node<LUIElement_*>,ntl::solitary_buffer_allocator>_>_>_>
-        ::insert_before(plVar26,(list_node<ntl::list<LUIElement_*,ntl::pool_allocator<ntl::internal::list_node<LUIElement_*>,ntl::solitary_buffer_allocator>_>_>
-                                 *)plVar26,plVar5);
-        (plVar5->m_data)._padding_ = 0;
-        plVar1 = &(plVar5->m_data).m_listHead;
-        (plVar5->m_data)._padding_ = 0;
-        (plVar5->m_data)._padding_ = 0;
-        (plVar5->m_data)._padding_ = 0;
+        ::insert_before(plVar22,(list_node<ntl::list<LUIElement_*,ntl::pool_allocator<ntl::internal::list_node<LUIElement_*>,ntl::solitary_buffer_allocator>_>_>
+                                 *)plVar22,p_newNode);
+        (p_newNode->m_data)._padding_ = 0;
+        plVar1 = &(p_newNode->m_data).m_listHead;
+        (p_newNode->m_data)._padding_ = 0;
+        (p_newNode->m_data)._padding_ = 0;
+        (p_newNode->m_data)._padding_ = 0;
         (plVar1->m_sentinel).mp_prev = &plVar1->m_sentinel;
-        (plVar5->m_data).m_listHead.m_sentinel.mp_next = &plVar1->m_sentinel;
-        lVar13 = (longlong)pvVar14 + lVar21 + local_res10 * lVar22;
-        if (lVar13 == 0) {
+        (p_newNode->m_data).m_listHead.m_sentinel.mp_next = &plVar1->m_sentinel;
+        lVar10 = (longlong)pvVar11 + lVar17 + local_res10 * lVar18;
+        if (lVar10 == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\buffer_allocator.h"
                              ,0x47,ASSERT_TYPE_ASSERT,"( p_buffer_start )","%s");
         }
-        (plVar5->m_data)._padding_ = lVar13;
-        (plVar5->m_data)._padding_ = lVar22;
-        iVar10 = *piVar23;
-        if ((plVar5->m_data)._padding_ != 0) {
+        (p_newNode->m_data)._padding_ = lVar10;
+        (p_newNode->m_data)._padding_ = lVar18;
+        iVar8 = *piVar19;
+        if ((p_newNode->m_data)._padding_ != 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
                              ,0x1ca,ASSERT_TYPE_ASSERT,"( base_type::m_data.begin() == 0 )","%s");
         }
-        if ((ulonglong)(plVar5->m_data)._padding_ < (ulonglong)((longlong)iVar10 * 0x18)) {
+        if ((ulonglong)(p_newNode->m_data)._padding_ < (ulonglong)((longlong)iVar8 * 0x18)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\buffer_allocator.h"
                              ,0x38,ASSERT_TYPE_ASSERT,"( size_bytes <= m_data.size_in_bytes() )",
                              "%s");
         }
-        plVar20 = &(plVar5->m_data)._padding_;
-        (plVar5->m_data)._padding_ = (plVar5->m_data)._padding_;
-        (plVar5->m_data)._padding_ = (longlong)iVar10;
-        lVar13 = (plVar5->m_data)._padding_;
-        plVar16 = (longlong *)(plVar5->m_data)._padding_;
-        if (lVar13 == 0) {
+        plVar16 = &(p_newNode->m_data)._padding_;
+        (p_newNode->m_data)._padding_ = (p_newNode->m_data)._padding_;
+        (p_newNode->m_data)._padding_ = (longlong)iVar8;
+        lVar10 = (p_newNode->m_data)._padding_;
+        plVar12 = (longlong *)(p_newNode->m_data)._padding_;
+        if (lVar10 == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
                              ,0x34,ASSERT_TYPE_ASSERT,"( num_elements > 0 )","%s");
         }
-        plVar18 = plVar16 + lVar13 * 3;
-        plVar19 = plVar20;
+        plVar14 = plVar12 + lVar10 * 3;
+        plVar15 = plVar16;
         do {
-          plVar17 = plVar18;
-          plVar18 = plVar17 + -3;
-          *plVar18 = (longlong)plVar19;
-          plVar19 = plVar18;
-        } while (plVar16 < plVar18);
-        *plVar20 = (longlong)plVar18;
-        if (plVar18 == (longlong *)0x0) {
+          plVar13 = plVar14;
+          plVar14 = plVar13 + -3;
+          *plVar14 = (longlong)plVar15;
+          plVar15 = plVar14;
+        } while (plVar12 < plVar14);
+        *plVar16 = (longlong)plVar14;
+        if (plVar14 == (longlong *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
-                             ,(int)plVar17 + 0x58,ASSERT_TYPE_ASSERT,"( m_head.mp_next != 0 )",
+                             ,(int)plVar13 + 0x58,ASSERT_TYPE_ASSERT,"( m_head.mp_next != 0 )",
                              "This container was memset to zero");
         }
-        if ((iVar9 != -2) && (iVar10 = 0, 0 < *piVar23)) {
+        if ((iVar7 != -2) && (iVar8 = 0, 0 < *piVar19)) {
           do {
-            if (_Dst->buildChildFunction == -2) {
+            if (gridData->buildChildFunction == -2) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_grid.cpp"
                                  ,0x1af,ASSERT_TYPE_ASSERT,
                                  "(!LUIElement_Grid_UserSuppliesChildren( gridData ))","%s");
             }
-            bVar7 = LUI_ElementHasWeakTableEntry(pLVar12,param_1);
-            if (!bVar7) {
+            bVar5 = LUI_ElementHasWeakTableEntry(element,luaVM);
+            if (!bVar5) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_grid.cpp"
                                  ,0x1b0,ASSERT_TYPE_ASSERT,
                                  "(LUI_ElementHasWeakTableEntry( grid, luaVM ))","%s");
             }
-            LUI_PutElementOnTopOfStack(pLVar12,param_1);
-            lua_getfield(param_1,-1,"_gridFunctionRefs");
-            lua_rawgeti(param_1,-1,_Dst->buildChildFunction);
-            lua_remove(param_1,-2);
-            lua_remove(param_1,-2);
-            iVar11 = LuaShared_PCall(param_1,0,1);
-            if (iVar11 == 0) {
-              iVar11 = lua_isuserdata(param_1,-1);
-              if (iVar11 == 0) {
+            LUI_PutElementOnTopOfStack(element,luaVM);
+            lua_getfield(luaVM,-1,"_gridFunctionRefs");
+            lua_rawgeti(luaVM,-1,gridData->buildChildFunction);
+            lua_remove(luaVM,-2);
+            lua_remove(luaVM,-2);
+            iVar9 = LuaShared_PCall(luaVM,0,1);
+            if (iVar9 == 0) {
+              iVar9 = lua_isuserdata(luaVM,-1);
+              if (iVar9 == 0) {
                     /* WARNING: Subroutine does not return */
-                luaL_error(param_1,"%s");
+                luaL_error(luaVM,"%s");
               }
-              pLVar15 = LUI_ToElement(param_1,-1);
-              lua_settop(param_1,-2);
-              pLVar15->priority = 0;
-              pLVar15->parent = pLVar12;
-              LUI_LUIElement_AddStrongReference(pLVar12,pLVar15,param_1);
+              child = LUI_ToElement(luaVM,-1);
+              lua_settop(luaVM,-2);
+              child->priority = 0;
+              child->parent = element;
+              LUI_LUIElement_AddStrongReference(element,child,luaVM);
             }
             else {
-              LUI_ReportError("Error while creating UI grid content.\n",param_1);
-              LUI_HandleLuaError(iVar11);
-              pLVar15 = (LUIElement *)0x0;
+              LUI_ReportError("Error while creating UI grid content.\n",luaVM);
+              LUI_HandleLuaError(iVar9);
+              child = (LUIElement *)0x0;
             }
-            if (*plVar20 == 0) {
+            if (*plVar16 == 0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
                                  ,0x70,ASSERT_TYPE_ASSERT,"( m_head.mp_next != 0 )",
                                  "This container was memset to zero");
             }
-            if ((longlong *)*plVar20 == plVar20) {
+            if ((longlong *)*plVar16 == plVar16) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
                                  ,0x12a,ASSERT_TYPE_ASSERT,"( !empty() )",
                                  "Pool out of elements to allocate (Elem size=%zu, Num elems=%zu)");
             }
-            plVar6 = (list_node<LUIElement_*> *)*plVar20;
-            *plVar20 = plVar6->_padding_;
-            plVar6->_padding_ = 0;
-            plVar6->_padding_ = 0;
-            plVar6->m_data = pLVar15;
+            p_newNode_00 = (list_node<LUIElement_*> *)*plVar16;
+            *plVar16 = p_newNode_00->_padding_;
+            p_newNode_00->_padding_ = 0;
+            p_newNode_00->_padding_ = 0;
+            p_newNode_00->m_data = child;
             ntl::internal::list_head_base<ntl::internal::list_node<LUIElement_*>_>::insert_before
-                      (&(plVar5->m_data).m_listHead,
-                       (list_node<LUIElement_*> *)&(plVar5->m_data).m_listHead,plVar6);
-            iVar10 = iVar10 + 1;
-            _Dst->maxNumChildren = _Dst->maxNumChildren + 1;
-          } while (iVar10 < *piVar23);
+                      (&(p_newNode->m_data).m_listHead,
+                       (list_node<LUIElement_*> *)&(p_newNode->m_data).m_listHead,p_newNode_00);
+            iVar8 = iVar8 + 1;
+            gridData->maxNumChildren = gridData->maxNumChildren + 1;
+          } while (iVar8 < *piVar19);
         }
         local_res10 = local_res10 + 1;
-      } while (local_res10 < *piVar24);
+      } while (local_res10 < *piVar20);
     }
   }
-  LUIElement_Grid_ShuffleLines(_Dst,&_Dst->xData);
-  LUIElement_Grid_ShuffleLines(_Dst,&_Dst->yData);
-  LUIElement_Grid_PopulateChildren(pLVar12,_Dst,param_1);
+  LUIElement_Grid_ShuffleLines(gridData,&gridData->xData);
+  LUIElement_Grid_ShuffleLines(gridData,&gridData->yData);
+  LUIElement_Grid_PopulateChildren(element,gridData,luaVM);
   return 0;
 }
 

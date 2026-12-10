@@ -5,15 +5,15 @@
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl silk_resampler_down2_3(int *param_1,short *param_2,short *param_3,int param_4)
+void __cdecl silk_resampler_down2_3(int *S,short *out,short *in,int inLen)
 
 {
   longlong lVar1;
   short sVar2;
   int iVar3;
-  int iVar4;
-  int *piVar5;
-  ulonglong uVar6;
+  int len;
+  int *piVar4;
+  ulonglong uVar5;
   undefined8 local_7c8;
   undefined8 uStack_7c0;
   int iStack_7bc;
@@ -22,23 +22,23 @@ void __cdecl silk_resampler_down2_3(int *param_1,short *param_2,short *param_3,i
   ulonglong local_30;
   
   local_30 = __security_cookie ^ (ulonglong)&local_38;
-  local_7c8 = *(undefined8 *)param_1;
-  uStack_7c0 = *(undefined8 *)(param_1 + 2);
-  local_38 = param_1;
+  local_7c8 = *(undefined8 *)S;
+  uStack_7c0 = *(undefined8 *)(S + 2);
+  local_38 = S;
   do {
-    iVar4 = 0x1e0;
-    if (param_4 < 0x1e0) {
-      iVar4 = param_4;
+    len = 0x1e0;
+    if (inLen < 0x1e0) {
+      len = inLen;
     }
-    silk_resampler_private_AR2(param_1 + 4,local_7b8,param_3,silk_Resampler_2_3_COEFS_LQ,iVar4);
-    if (2 < iVar4) {
-      piVar5 = &iStack_7bc;
-      uVar6 = (ulonglong)((iVar4 - 3U) / 3 + 1);
+    silk_resampler_private_AR2(S + 4,local_7b8,in,silk_Resampler_2_3_COEFS_LQ,len);
+    if (2 < len) {
+      piVar4 = &iStack_7bc;
+      uVar5 = (ulonglong)((len - 3U) / 3 + 1);
       do {
-        iVar3 = ((int)((ulonglong)((longlong)piVar5[-3] * 0x1259) >> 0x10) +
-                 (int)((ulonglong)((longlong)*piVar5 * 0x61f) >> 0x10) +
-                 (int)((ulonglong)((longlong)piVar5[-2] * 0x29f3) >> 0x10) +
-                 (int)((ulonglong)((longlong)piVar5[-1] * 0x2054) >> 0x10) >> 5) + 1 >> 1;
+        iVar3 = ((int)((ulonglong)((longlong)piVar4[-3] * 0x1259) >> 0x10) +
+                 (int)((ulonglong)((longlong)*piVar4 * 0x61f) >> 0x10) +
+                 (int)((ulonglong)((longlong)piVar4[-2] * 0x29f3) >> 0x10) +
+                 (int)((ulonglong)((longlong)piVar4[-1] * 0x2054) >> 0x10) >> 5) + 1 >> 1;
         if (iVar3 < 0x8000) {
           sVar2 = (short)iVar3;
           if (iVar3 < -0x8000) {
@@ -48,11 +48,11 @@ void __cdecl silk_resampler_down2_3(int *param_1,short *param_2,short *param_3,i
         else {
           sVar2 = 0x7fff;
         }
-        *param_2 = sVar2;
-        iVar3 = ((int)((ulonglong)((longlong)piVar5[1] * 0x1259) >> 0x10) +
-                 (int)((ulonglong)((longlong)*piVar5 * 0x29f3) >> 0x10) +
-                 (int)((ulonglong)((longlong)piVar5[-1] * 0x2054) >> 0x10) +
-                 (int)((ulonglong)((longlong)piVar5[-2] * 0x61f) >> 0x10) >> 5) + 1 >> 1;
+        *out = sVar2;
+        iVar3 = ((int)((ulonglong)((longlong)piVar4[1] * 0x1259) >> 0x10) +
+                 (int)((ulonglong)((longlong)*piVar4 * 0x29f3) >> 0x10) +
+                 (int)((ulonglong)((longlong)piVar4[-1] * 0x2054) >> 0x10) +
+                 (int)((ulonglong)((longlong)piVar4[-2] * 0x61f) >> 0x10) >> 5) + 1 >> 1;
         if (iVar3 < 0x8000) {
           sVar2 = (short)iVar3;
           if (iVar3 < -0x8000) {
@@ -62,18 +62,18 @@ void __cdecl silk_resampler_down2_3(int *param_1,short *param_2,short *param_3,i
         else {
           sVar2 = 0x7fff;
         }
-        param_2[1] = sVar2;
-        piVar5 = piVar5 + 3;
-        param_2 = param_2 + 2;
-        uVar6 = uVar6 - 1;
-      } while (uVar6 != 0);
+        out[1] = sVar2;
+        piVar4 = piVar4 + 3;
+        out = out + 2;
+        uVar5 = uVar5 - 1;
+      } while (uVar5 != 0);
     }
-    lVar1 = (longlong)iVar4;
-    param_4 = param_4 - iVar4;
-    param_3 = param_3 + lVar1;
+    lVar1 = (longlong)len;
+    inLen = inLen - len;
+    in = in + lVar1;
     local_7c8 = *(undefined8 *)((longlong)&local_7c8 + lVar1 * 4);
     uStack_7c0 = *(undefined8 *)(local_7b8 + lVar1 + -2);
-  } while (0 < param_4);
+  } while (0 < inLen);
   *(undefined8 *)local_38 = local_7c8;
   *(undefined8 *)(local_38 + 2) = uStack_7c0;
   return;

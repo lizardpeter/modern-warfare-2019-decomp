@@ -38,13 +38,13 @@ void __thiscall bdExtendedAuthInfo::~bdExtendedAuthInfo(bdExtendedAuthInfo *this
 
 // 1435E2F50  serialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdanticheat/bdextendedauthinfo.cpp:24)
 
-bool __thiscall bdExtendedAuthInfo::serialize(bdExtendedAuthInfo *this,bdByteBuffer *param_1)
+bool __thiscall bdExtendedAuthInfo::serialize(bdExtendedAuthInfo *this,bdByteBuffer *buffer)
 
 {
   bool bVar1;
   
   if (this->m_initialized != false) {
-    bVar1 = bdByteBuffer::writeString(param_1,this->m_data,0x1001);
+    bVar1 = bdByteBuffer::writeString(buffer,this->m_data,0x1001);
     if (!bVar1) {
       bdLogMessage(BD_LOG_ERROR,"err/","bdAntiCheat/bdExtendedAuthInfo",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdanticheat\\bdextendedauthinfo.cpp"
@@ -86,21 +86,21 @@ char * __thiscall bdExtendedAuthInfo::getData(bdExtendedAuthInfo *this)
 
 // 1435E3040  setData  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdanticheat/bdextendedauthinfo.cpp:59)
 
-bool __thiscall bdExtendedAuthInfo::setData(bdExtendedAuthInfo *this,char *param_1)
+bool __thiscall bdExtendedAuthInfo::setData(bdExtendedAuthInfo *this,char *data)
 
 {
   ulong64 uVar1;
   ulonglong uVar2;
   
-  bdHandleAssert(param_1 != (char *)0x0,"s != BD_NULL",
+  bdHandleAssert(data != (char *)0x0,"s != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                  ,"bdStrlen",0x110,"null ptr in bdStrlen");
   uVar2 = 0xffffffffffffffff;
   do {
     uVar2 = uVar2 + 1;
-  } while (param_1[uVar2] != '\0');
+  } while (data[uVar2] != '\0');
   if (uVar2 < 0x1001) {
-    uVar1 = bdStrlcpy(this->m_data,param_1,0x1001);
+    uVar1 = bdStrlcpy(this->m_data,data,0x1001);
     if (uVar1 == uVar2) {
       this->m_initialized = true;
       return true;

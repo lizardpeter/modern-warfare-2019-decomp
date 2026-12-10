@@ -4,10 +4,11 @@
 
 social_service * __thiscall
 xbox::services::social::social_service::social_service
-          (social_service *this,shared_ptr<xbox::services::user_context> *param_1,
-          shared_ptr<xbox::services::xbox_live_context_settings> *param_2,
-          shared_ptr<xbox::services::xbox_live_app_config> *param_3,
-          shared_ptr<xbox::services::real_time_activity::real_time_activity_service> *param_4)
+          (social_service *this,shared_ptr<xbox::services::user_context> *userContext,
+          shared_ptr<xbox::services::xbox_live_context_settings> *xboxLiveContextSettings,
+          shared_ptr<xbox::services::xbox_live_app_config> *appConfig,
+          shared_ptr<xbox::services::real_time_activity::real_time_activity_service>
+          *realTimeActivityService)
 
 {
   int *piVar1;
@@ -18,28 +19,30 @@ xbox::services::social::social_service::social_service
   
   *(undefined8 *)&this->m_userContext = 0;
   *(undefined8 *)&(this->m_userContext).field_0x8 = 0;
-  if (*(longlong *)&param_1->field_0x8 != 0) {
+  if (*(longlong *)&userContext->field_0x8 != 0) {
     LOCK();
-    piVar1 = (int *)(*(longlong *)&param_1->field_0x8 + 8);
+    piVar1 = (int *)(*(longlong *)&userContext->field_0x8 + 8);
     *piVar1 = *piVar1 + 1;
     UNLOCK();
   }
-  *(undefined8 *)&this->m_userContext = *(undefined8 *)param_1;
-  *(undefined8 *)&(this->m_userContext).field_0x8 = *(undefined8 *)&param_1->field_0x8;
+  *(undefined8 *)&this->m_userContext = *(undefined8 *)userContext;
+  *(undefined8 *)&(this->m_userContext).field_0x8 = *(undefined8 *)&userContext->field_0x8;
   *(undefined8 *)&this->m_xboxLiveContextSettings = 0;
   *(undefined8 *)&(this->m_xboxLiveContextSettings).field_0x8 = 0;
-  if (*(longlong *)&param_2->field_0x8 != 0) {
+  if (*(longlong *)&xboxLiveContextSettings->field_0x8 != 0) {
     LOCK();
-    piVar1 = (int *)(*(longlong *)&param_2->field_0x8 + 8);
+    piVar1 = (int *)(*(longlong *)&xboxLiveContextSettings->field_0x8 + 8);
     *piVar1 = *piVar1 + 1;
     UNLOCK();
   }
-  *(undefined8 *)&this->m_xboxLiveContextSettings = *(undefined8 *)param_2;
-  *(undefined8 *)&(this->m_xboxLiveContextSettings).field_0x8 = *(undefined8 *)&param_2->field_0x8;
+  *(undefined8 *)&this->m_xboxLiveContextSettings = *(undefined8 *)xboxLiveContextSettings;
+  *(undefined8 *)&(this->m_xboxLiveContextSettings).field_0x8 =
+       *(undefined8 *)&xboxLiveContextSettings->field_0x8;
   std::
   make_shared<xbox::services::social::social_service_impl,std::shared_ptr<xbox::services::user_context>_&,std::shared_ptr<xbox::services::xbox_live_context_settings>_&,std::shared_ptr<xbox::services::xbox_live_app_config>_&,std::shared_ptr<xbox::services::real_time_activity::real_time_activity_service>_&>
-            (&this->m_socialServiceImpl,param_1,param_2,param_3,param_4);
-  plVar4 = *(longlong **)&param_1->field_0x8;
+            (&this->m_socialServiceImpl,userContext,xboxLiveContextSettings,appConfig,
+             realTimeActivityService);
+  plVar4 = *(longlong **)&userContext->field_0x8;
   if (plVar4 != (longlong *)0x0) {
     LOCK();
     plVar2 = plVar4 + 1;
@@ -58,7 +61,7 @@ xbox::services::social::social_service::social_service
       }
     }
   }
-  plVar4 = *(longlong **)&param_2->field_0x8;
+  plVar4 = *(longlong **)&xboxLiveContextSettings->field_0x8;
   if (plVar4 != (longlong *)0x0) {
     LOCK();
     plVar2 = plVar4 + 1;
@@ -77,7 +80,7 @@ xbox::services::social::social_service::social_service
       }
     }
   }
-  plVar4 = *(longlong **)&param_3->field_0x8;
+  plVar4 = *(longlong **)&appConfig->field_0x8;
   if (plVar4 != (longlong *)0x0) {
     LOCK();
     plVar2 = plVar4 + 1;
@@ -96,7 +99,7 @@ xbox::services::social::social_service::social_service
       }
     }
   }
-  plVar4 = *(longlong **)&param_4->field_0x8;
+  plVar4 = *(longlong **)&realTimeActivityService->field_0x8;
   if (plVar4 != (longlong *)0x0) {
     LOCK();
     plVar2 = plVar4 + 1;
@@ -285,7 +288,7 @@ int __thiscall
 xbox::services::social::social_service::add_social_relationship_changed_handler
           (social_service *this,
           function<void___cdecl(xbox::services::social::social_relationship_change_event_args)>
-          *param_1)
+          *handler)
 
 {
   function<void___cdecl(xbox::services::social::social_relationship_change_event_args)> *pfVar1;
@@ -298,23 +301,23 @@ xbox::services::social::social_service::add_social_relationship_changed_handler
   local_18 = (function<void___cdecl(xbox::services::social::social_relationship_change_event_args)>
               *)0x0;
   pfVar1 = *(function<void___cdecl(xbox::services::social::social_relationship_change_event_args)>
-             **)&param_1->field_0x38;
+             **)&handler->field_0x38;
   if (pfVar1 != (function<void___cdecl(xbox::services::social::social_relationship_change_event_args)>
                  *)0x0) {
-    if (pfVar1 == param_1) {
+    if (pfVar1 == handler) {
       local_18 = (function<void___cdecl(xbox::services::social::social_relationship_change_event_args)>
                   *)(**(code **)(*(longlong *)pfVar1 + 8))
                               (pfVar1,local_50,in_R8,in_R9,0xfffffffffffffffe);
       pfVar1 = *(function<void___cdecl(xbox::services::social::social_relationship_change_event_args)>
-                 **)&param_1->field_0x38;
+                 **)&handler->field_0x38;
       if (pfVar1 != (function<void___cdecl(xbox::services::social::social_relationship_change_event_args)>
                      *)0x0) {
-        (**(code **)(*(longlong *)pfVar1 + 0x20))(pfVar1,pfVar1 != param_1);
-        *(undefined8 *)&param_1->field_0x38 = 0;
+        (**(code **)(*(longlong *)pfVar1 + 0x20))(pfVar1,pfVar1 != handler);
+        *(undefined8 *)&handler->field_0x38 = 0;
       }
     }
     else {
-      *(undefined8 *)&param_1->field_0x38 = 0;
+      *(undefined8 *)&handler->field_0x38 = 0;
       local_18 = pfVar1;
     }
   }
@@ -323,11 +326,11 @@ xbox::services::social::social_service::add_social_relationship_changed_handler
                      (function<void___cdecl(xbox::services::social::social_relationship_change_event_args)>
                       *)local_50);
   pfVar1 = *(function<void___cdecl(xbox::services::social::social_relationship_change_event_args)>
-             **)&param_1->field_0x38;
+             **)&handler->field_0x38;
   if (pfVar1 != (function<void___cdecl(xbox::services::social::social_relationship_change_event_args)>
                  *)0x0) {
-    (**(code **)(*(longlong *)pfVar1 + 0x20))(pfVar1,pfVar1 != param_1);
-    *(undefined8 *)&param_1->field_0x38 = 0;
+    (**(code **)(*(longlong *)pfVar1 + 0x20))(pfVar1,pfVar1 != handler);
+    *(undefined8 *)&handler->field_0x38 = 0;
   }
   return iVar2;
 }
@@ -337,11 +340,11 @@ xbox::services::social::social_service::add_social_relationship_changed_handler
 
 void __thiscall
 xbox::services::social::social_service::remove_social_relationship_changed_handler
-          (social_service *this,int param_1)
+          (social_service *this,int context)
 
 {
   social_service_impl::remove_social_relationship_changed_handler
-            (*(social_service_impl **)&this->m_socialServiceImpl,param_1);
+            (*(social_service_impl **)&this->m_socialServiceImpl,context);
   return;
 }
 
@@ -351,8 +354,7 @@ xbox::services::social::social_service::remove_social_relationship_changed_handl
 void __cdecl
 std::
 _Enable_shared_from_this<xbox::services::social::social_service_impl,xbox::services::social::social_service_impl>
-          (shared_ptr<xbox::services::social::social_service_impl> *param_1,
-          social_service_impl *param_2)
+          (shared_ptr<xbox::services::social::social_service_impl> *_This,social_service_impl *_Ptr)
 
 {
   int *piVar1;
@@ -361,24 +363,24 @@ _Enable_shared_from_this<xbox::services::social::social_service_impl,xbox::servi
   longlong lVar4;
   longlong *plVar5;
   
-  if ((param_2 != (social_service_impl *)0x0) &&
-     ((param_2->_padding_ == 0 || (*(int *)(param_2->_padding_ + 8) == 0)))) {
+  if ((_Ptr != (social_service_impl *)0x0) &&
+     ((_Ptr->_padding_ == 0 || (*(int *)(_Ptr->_padding_ + 8) == 0)))) {
     plVar5 = (longlong *)0x0;
-    if (*(longlong *)&param_1->field_0x8 != 0) {
+    if (*(longlong *)&_This->field_0x8 != 0) {
       LOCK();
-      piVar1 = (int *)(*(longlong *)&param_1->field_0x8 + 8);
+      piVar1 = (int *)(*(longlong *)&_This->field_0x8 + 8);
       *piVar1 = *piVar1 + 1;
       UNLOCK();
-      plVar5 = *(longlong **)&param_1->field_0x8;
+      plVar5 = *(longlong **)&_This->field_0x8;
       if (plVar5 != (longlong *)0x0) {
         LOCK();
         *(int *)((longlong)plVar5 + 0xc) = *(int *)((longlong)plVar5 + 0xc) + 1;
         UNLOCK();
       }
     }
-    param_2->_padding_ = (longlong)param_2;
-    plVar3 = (longlong *)param_2->_padding_;
-    param_2->_padding_ = (longlong)plVar5;
+    _Ptr->_padding_ = (longlong)_Ptr;
+    plVar3 = (longlong *)_Ptr->_padding_;
+    _Ptr->_padding_ = (longlong)plVar5;
     if (plVar3 != (longlong *)0x0) {
       LOCK();
       piVar1 = (int *)((longlong)plVar3 + 0xc);
@@ -658,136 +660,136 @@ xbox::services::social::social_service_impl::~social_service_impl(social_service
   void *pvVar3;
   longlong *plVar4;
   longlong lVar5;
-  void *pvVar6;
+  void *ptr;
+  longlong *plVar6;
+  ulong64 size;
   longlong *plVar7;
-  ulong64 uVar8;
-  longlong *plVar9;
   
-  plVar7 = *(longlong **)&(this->m_realTimeActivityService).field_0x8;
-  if (plVar7 != (longlong *)0x0) {
+  plVar6 = *(longlong **)&(this->m_realTimeActivityService).field_0x8;
+  if (plVar6 != (longlong *)0x0) {
     LOCK();
-    plVar9 = plVar7 + 1;
-    lVar5 = *plVar9;
-    *(int *)plVar9 = (int)*plVar9 + -1;
+    plVar7 = plVar6 + 1;
+    lVar5 = *plVar7;
+    *(int *)plVar7 = (int)*plVar7 + -1;
     UNLOCK();
     if ((int)lVar5 == 1) {
-      (**(code **)*plVar7)(plVar7);
+      (**(code **)*plVar6)(plVar6);
       LOCK();
-      piVar1 = (int *)((longlong)plVar7 + 0xc);
+      piVar1 = (int *)((longlong)plVar6 + 0xc);
       iVar2 = *piVar1;
       *piVar1 = *piVar1 + -1;
       UNLOCK();
       if (iVar2 == 1) {
-        (**(code **)(*plVar7 + 8))(plVar7);
+        (**(code **)(*plVar6 + 8))(plVar6);
       }
     }
   }
   _Mtx_destroy_in_situ(&this->m_socialRelationshipChangeHandlerLock);
   pvVar3 = *(void **)&(this->m_socialRelationshipChangeHandler).field_0x18;
   if (pvVar3 != (void *)0x0) {
-    uVar8 = *(longlong *)&(this->m_socialRelationshipChangeHandler).field_0x28 - (longlong)pvVar3 &
-            0xfffffffffffffff8;
-    pvVar6 = pvVar3;
-    if (0xfff < uVar8) {
-      pvVar6 = *(void **)((longlong)pvVar3 + -8);
-      uVar8 = uVar8 + 0x27;
-      if (0x1f < (ulonglong)((longlong)pvVar3 + (-8 - (longlong)pvVar6))) {
+    size = *(longlong *)&(this->m_socialRelationshipChangeHandler).field_0x28 - (longlong)pvVar3 &
+           0xfffffffffffffff8;
+    ptr = pvVar3;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar3 + -8);
+      size = size + 0x27;
+      if (0x1f < (ulonglong)((longlong)pvVar3 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar6,uVar8);
+    ::operator_delete(ptr,size);
     *(undefined8 *)&(this->m_socialRelationshipChangeHandler).field_0x18 = 0;
     *(undefined8 *)&(this->m_socialRelationshipChangeHandler).field_0x20 = 0;
     *(undefined8 *)&(this->m_socialRelationshipChangeHandler).field_0x28 = 0;
   }
-  plVar7 = *(longlong **)&(this->m_socialRelationshipChangeHandler).field_0x8;
-  plVar9 = (longlong *)*plVar7;
-  *plVar7 = (longlong)plVar7;
+  plVar6 = *(longlong **)&(this->m_socialRelationshipChangeHandler).field_0x8;
+  plVar7 = (longlong *)*plVar6;
+  *plVar6 = (longlong)plVar6;
   lVar5 = *(longlong *)&(this->m_socialRelationshipChangeHandler).field_0x8;
   *(longlong *)(lVar5 + 8) = lVar5;
   *(undefined8 *)&(this->m_socialRelationshipChangeHandler).field_0x10 = 0;
-  plVar7 = *(longlong **)&(this->m_socialRelationshipChangeHandler).field_0x8;
-  if (plVar9 != plVar7) {
+  plVar6 = *(longlong **)&(this->m_socialRelationshipChangeHandler).field_0x8;
+  if (plVar7 != plVar6) {
     do {
-      plVar7 = (longlong *)plVar9[10];
-      plVar4 = (longlong *)*plVar9;
-      if (plVar7 != (longlong *)0x0) {
-        (**(code **)(*plVar7 + 0x20))(plVar7,plVar7 != plVar9 + 3);
-        plVar9[10] = 0;
+      plVar6 = (longlong *)plVar7[10];
+      plVar4 = (longlong *)*plVar7;
+      if (plVar6 != (longlong *)0x0) {
+        (**(code **)(*plVar6 + 0x20))(plVar6,plVar6 != plVar7 + 3);
+        plVar7[10] = 0;
       }
-      ::operator_delete(plVar9,0x58);
-      plVar7 = *(longlong **)&(this->m_socialRelationshipChangeHandler).field_0x8;
-      plVar9 = plVar4;
-    } while (plVar4 != plVar7);
+      ::operator_delete(plVar7,0x58);
+      plVar6 = *(longlong **)&(this->m_socialRelationshipChangeHandler).field_0x8;
+      plVar7 = plVar4;
+    } while (plVar4 != plVar6);
   }
-  ::operator_delete(plVar7,0x58);
-  plVar7 = *(longlong **)&(this->m_appConfig).field_0x8;
-  if (plVar7 != (longlong *)0x0) {
+  ::operator_delete(plVar6,0x58);
+  plVar6 = *(longlong **)&(this->m_appConfig).field_0x8;
+  if (plVar6 != (longlong *)0x0) {
     LOCK();
-    plVar9 = plVar7 + 1;
-    lVar5 = *plVar9;
-    *(int *)plVar9 = (int)*plVar9 + -1;
+    plVar7 = plVar6 + 1;
+    lVar5 = *plVar7;
+    *(int *)plVar7 = (int)*plVar7 + -1;
     UNLOCK();
     if ((int)lVar5 == 1) {
-      (**(code **)*plVar7)(plVar7);
+      (**(code **)*plVar6)(plVar6);
       LOCK();
-      piVar1 = (int *)((longlong)plVar7 + 0xc);
+      piVar1 = (int *)((longlong)plVar6 + 0xc);
       iVar2 = *piVar1;
       *piVar1 = *piVar1 + -1;
       UNLOCK();
       if (iVar2 == 1) {
-        (**(code **)(*plVar7 + 8))(plVar7);
+        (**(code **)(*plVar6 + 8))(plVar6);
       }
     }
   }
-  plVar7 = *(longlong **)&(this->m_xboxLiveContextSettings).field_0x8;
-  if (plVar7 != (longlong *)0x0) {
+  plVar6 = *(longlong **)&(this->m_xboxLiveContextSettings).field_0x8;
+  if (plVar6 != (longlong *)0x0) {
     LOCK();
-    plVar9 = plVar7 + 1;
-    lVar5 = *plVar9;
-    *(int *)plVar9 = (int)*plVar9 + -1;
+    plVar7 = plVar6 + 1;
+    lVar5 = *plVar7;
+    *(int *)plVar7 = (int)*plVar7 + -1;
     UNLOCK();
     if ((int)lVar5 == 1) {
-      (**(code **)*plVar7)(plVar7);
+      (**(code **)*plVar6)(plVar6);
       LOCK();
-      piVar1 = (int *)((longlong)plVar7 + 0xc);
+      piVar1 = (int *)((longlong)plVar6 + 0xc);
       iVar2 = *piVar1;
       *piVar1 = *piVar1 + -1;
       UNLOCK();
       if (iVar2 == 1) {
-        (**(code **)(*plVar7 + 8))(plVar7);
+        (**(code **)(*plVar6 + 8))(plVar6);
       }
     }
   }
-  plVar7 = *(longlong **)&(this->m_userContext).field_0x8;
-  if (plVar7 != (longlong *)0x0) {
+  plVar6 = *(longlong **)&(this->m_userContext).field_0x8;
+  if (plVar6 != (longlong *)0x0) {
     LOCK();
-    plVar9 = plVar7 + 1;
-    lVar5 = *plVar9;
-    *(int *)plVar9 = (int)*plVar9 + -1;
+    plVar7 = plVar6 + 1;
+    lVar5 = *plVar7;
+    *(int *)plVar7 = (int)*plVar7 + -1;
     UNLOCK();
     if ((int)lVar5 == 1) {
-      (**(code **)*plVar7)(plVar7);
+      (**(code **)*plVar6)(plVar6);
       LOCK();
-      piVar1 = (int *)((longlong)plVar7 + 0xc);
+      piVar1 = (int *)((longlong)plVar6 + 0xc);
       iVar2 = *piVar1;
       *piVar1 = *piVar1 + -1;
       UNLOCK();
       if (iVar2 == 1) {
-        (**(code **)(*plVar7 + 8))(plVar7);
+        (**(code **)(*plVar6 + 8))(plVar6);
       }
     }
   }
-  plVar7 = (longlong *)this->_padding_;
-  if (plVar7 != (longlong *)0x0) {
+  plVar6 = (longlong *)this->_padding_;
+  if (plVar6 != (longlong *)0x0) {
     LOCK();
-    piVar1 = (int *)((longlong)plVar7 + 0xc);
+    piVar1 = (int *)((longlong)plVar6 + 0xc);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      (**(code **)(*plVar7 + 8))();
+      (**(code **)(*plVar6 + 8))();
     }
   }
   return;

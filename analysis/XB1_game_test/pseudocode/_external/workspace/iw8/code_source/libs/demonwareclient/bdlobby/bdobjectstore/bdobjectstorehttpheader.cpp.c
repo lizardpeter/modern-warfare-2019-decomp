@@ -35,14 +35,15 @@ void __thiscall bdObjectStoreHTTPHeader::reset(bdObjectStoreHTTPHeader *this)
 // 1436B7690  serialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdobjectstore/bdobjectstorehttpheader.cpp:24)
 
 bool __thiscall
-bdObjectStoreHTTPHeader::serialize(bdObjectStoreHTTPHeader *this,bdStructBufferSerializer *param_1)
+bdObjectStoreHTTPHeader::serialize
+          (bdObjectStoreHTTPHeader *this,bdStructBufferSerializer *serializer)
 
 {
   bool bVar1;
   
-  bVar1 = bdStructBufferSerializer::writeString(param_1,1,this->m_key,100);
+  bVar1 = bdStructBufferSerializer::writeString(serializer,1,this->m_key,100);
   if (bVar1) {
-    bVar1 = bdStructBufferSerializer::writeString(param_1,2,this->m_value,0x1000);
+    bVar1 = bdStructBufferSerializer::writeString(serializer,2,this->m_value,0x1000);
     if (bVar1) {
       return true;
     }
@@ -55,14 +56,14 @@ bdObjectStoreHTTPHeader::serialize(bdObjectStoreHTTPHeader *this,bdStructBufferS
 
 bool __thiscall
 bdObjectStoreHTTPHeader::deserialize
-          (bdObjectStoreHTTPHeader *this,bdStructBufferDeserializer *param_1)
+          (bdObjectStoreHTTPHeader *this,bdStructBufferDeserializer *deserializer)
 
 {
   bool bVar1;
   
-  bVar1 = bdStructBufferDeserializer::readString(param_1,1,this->m_key,100);
+  bVar1 = bdStructBufferDeserializer::readString(deserializer,1,this->m_key,100);
   if (bVar1) {
-    bVar1 = bdStructBufferDeserializer::readString(param_1,2,this->m_value,0x1000);
+    bVar1 = bdStructBufferDeserializer::readString(deserializer,2,this->m_value,0x1000);
     if (bVar1) {
       return true;
     }

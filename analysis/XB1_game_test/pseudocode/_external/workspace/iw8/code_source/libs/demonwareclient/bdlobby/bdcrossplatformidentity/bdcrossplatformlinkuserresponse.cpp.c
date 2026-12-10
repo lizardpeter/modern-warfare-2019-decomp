@@ -24,13 +24,13 @@ bdCrossPlatformLinkUserResponse::bdCrossPlatformLinkUserResponse
 
 bdHandleStatus __thiscall
 bdCrossPlatformLinkUserResponse::handleReplyError
-          (bdCrossPlatformLinkUserResponse *this,bdRESTResponseMessage *param_1)
+          (bdCrossPlatformLinkUserResponse *this,bdRESTResponseMessage *reply)
 
 {
   bool bVar1;
   uint uVar2;
-  uint uVar3;
-  bdLobbyErrorCode bVar4;
+  uint index;
+  bdLobbyErrorCode bVar3;
   bdJSONDeserializer local_a8;
   bdJSONDeserializer local_88;
   bdJSONDeserializer local_68;
@@ -39,11 +39,11 @@ bdCrossPlatformLinkUserResponse::handleReplyError
   
   local_28 = 0xfffffffffffffffe;
   bdJSONDeserializer::bdJSONDeserializer(&local_48);
-  bVar1 = bdRESTResponseMessage::getBodyAsJSON(param_1,&local_48);
+  bVar1 = bdRESTResponseMessage::getBodyAsJSON(reply,&local_48);
   if (bVar1) {
     bVar1 = bdJSONDeserializer::isObject(&local_48);
     if (bVar1) {
-      bVar4 = BD_NO_ERROR;
+      bVar3 = BD_NO_ERROR;
       uVar2 = 0;
       bdJSONDeserializer::bdJSONDeserializer(&local_a8);
       bVar1 = bdJSONDeserializer::getObject(&local_48,"error",&local_a8);
@@ -58,17 +58,17 @@ bdCrossPlatformLinkUserResponse::handleReplyError
           bdJSONDeserializer::getArray(&local_a8,"context",&local_88);
           bVar1 = bdJSONDeserializer::isArray(&local_88);
           if (bVar1) {
-            uVar3 = 0;
+            index = 0;
             if (local_88.m_count != 0) {
               do {
                 bdJSONDeserializer::bdJSONDeserializer(&local_68);
-                bdJSONDeserializer::getObject(&local_88,uVar3,&local_68);
+                bdJSONDeserializer::getObject(&local_88,index,&local_68);
                 if (local_68.m_type == BD_JSON_OBJECT) {
                   uVar2 = bdLoginUtils::parseSingleError(&local_68);
                 }
                 bdJSONDeserializer::~bdJSONDeserializer(&local_68);
-                uVar3 = uVar3 + 1;
-              } while (uVar3 < local_88.m_count);
+                index = index + 1;
+              } while (index < local_88.m_count);
             }
           }
           bdJSONDeserializer::~bdJSONDeserializer(&local_88);
@@ -79,22 +79,22 @@ bdCrossPlatformLinkUserResponse::handleReplyError
         if (uVar2 < 0x35b61) {
           if (uVar2 == 220000) {
 LAB_1436f763c:
-            bVar4 = BD_UMBRELLA_INVALID_TOKEN;
+            bVar3 = BD_UMBRELLA_INVALID_TOKEN;
             goto LAB_1436f754d;
           }
           if (0x34008 < uVar2) {
             if (uVar2 == 0x343f0) {
-              bVar4 = BD_UMBRELLA_FIELD_INVALID;
+              bVar3 = BD_UMBRELLA_FIELD_INVALID;
               goto LAB_1436f754d;
             }
             if (uVar2 == 0x34454) {
-              bVar4 = BD_UMBRELLA_MISSING_FIELD;
+              bVar3 = BD_UMBRELLA_MISSING_FIELD;
               goto LAB_1436f754d;
             }
             goto LAB_1436f75c7;
           }
           if (uVar2 == 0x34008) {
-            bVar4 = BD_UMBRELLA_INVALID_DATA;
+            bVar3 = BD_UMBRELLA_INVALID_DATA;
             goto LAB_1436f754d;
           }
           if (uVar2 == 0) goto LAB_1436f754d;
@@ -106,19 +106,19 @@ LAB_1436f763c:
         else {
           if (uVar2 == 0x36330) goto LAB_1436f763c;
           if (uVar2 == 0x36394) {
-            bVar4 = BD_UMBRELLA_EXPIRED_TOKEN;
+            bVar3 = BD_UMBRELLA_EXPIRED_TOKEN;
             goto LAB_1436f754d;
           }
           if (uVar2 == 0x38e28) {
-            bVar4 = BD_UMBRELLA_ACCOUNT_NOT_FOUND;
+            bVar3 = BD_UMBRELLA_ACCOUNT_NOT_FOUND;
             goto LAB_1436f754d;
           }
           if (uVar2 == 0x3ad68) {
-            bVar4 = BD_UMBRELLA_MERGE_CONFLICT;
+            bVar3 = BD_UMBRELLA_MERGE_CONFLICT;
             goto LAB_1436f754d;
           }
           if (uVar2 == 0x3e418) {
-            bVar4 = BD_UMBRELLA_PLAYER_BAN;
+            bVar3 = BD_UMBRELLA_PLAYER_BAN;
             goto LAB_1436f754d;
           }
 LAB_1436f75c7:
@@ -128,15 +128,15 @@ LAB_1436f75c7:
                        "Got unexpected code: [%u] during mapping of login error code to lobbyErrorCode in bdLoginUtils."
                       );
         }
-        bVar4 = BD_LOGIN_UNKOWN_ERROR;
+        bVar3 = BD_LOGIN_UNKOWN_ERROR;
         goto LAB_1436f754d;
       }
     }
   }
 LAB_1436f7548:
-  bVar4 = BD_UMBRELLA_ERROR;
+  bVar3 = BD_UMBRELLA_ERROR;
 LAB_1436f754d:
-  this->m_errorCode = bVar4;
+  this->m_errorCode = bVar3;
   bdJSONDeserializer::~bdJSONDeserializer(&local_48);
   return BD_HANDLED_FAIL;
 }
@@ -149,7 +149,7 @@ LAB_1436f754d:
 
 bdHandleStatus __thiscall
 bdCrossPlatformLinkUserResponse::handleReplySuccess
-          (bdCrossPlatformLinkUserResponse *this,bdRESTResponseMessage *param_1)
+          (bdCrossPlatformLinkUserResponse *this,bdRESTResponseMessage *reply)
 
 {
   bool bVar1;
@@ -157,7 +157,7 @@ bdCrossPlatformLinkUserResponse::handleReplySuccess
   bdJSONDeserializer local_30;
   
   bdJSONDeserializer::bdJSONDeserializer(&local_30);
-  bVar1 = bdRESTResponseMessage::getBodyAsJSON(param_1,&local_30);
+  bVar1 = bdRESTResponseMessage::getBodyAsJSON(reply,&local_30);
   if (bVar1) {
     bVar1 = bdJSONDeserializer::getUInt64(&local_30,"umbrellaID",&this->m_umbrellaID);
     if (bVar1) {

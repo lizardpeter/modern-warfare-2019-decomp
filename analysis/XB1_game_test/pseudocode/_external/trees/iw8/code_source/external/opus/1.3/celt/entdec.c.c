@@ -2,7 +2,7 @@
 
 // 1435075D0  ec_dec_normalize  (<external>/trees/iw8/code_source/external/opus/1.3/celt/entdec.c:102)
 
-void __cdecl ec_dec_normalize(ec_ctx *param_1)
+void __cdecl ec_dec_normalize(ec_ctx *_this)
 
 {
   ulonglong uVar1;
@@ -13,29 +13,29 @@ void __cdecl ec_dec_normalize(ec_ctx *param_1)
   uint uVar6;
   uint uVar7;
   
-  uVar4 = param_1->rng;
+  uVar4 = _this->rng;
   if (uVar4 < 0x800001) {
-    uVar5 = param_1->offs;
-    iVar2 = param_1->nbits_total;
-    uVar3 = param_1->val;
-    uVar7 = param_1->rem;
+    uVar5 = _this->offs;
+    iVar2 = _this->nbits_total;
+    uVar3 = _this->val;
+    uVar7 = _this->rem;
     do {
       iVar2 = iVar2 + 8;
       uVar4 = uVar4 << 8;
-      param_1->nbits_total = iVar2;
-      param_1->rng = uVar4;
-      if (uVar5 < param_1->storage) {
+      _this->nbits_total = iVar2;
+      _this->rng = uVar4;
+      if (uVar5 < _this->storage) {
         uVar1 = (ulonglong)uVar5;
         uVar5 = uVar5 + 1;
-        uVar6 = (uint)param_1->buf[uVar1];
-        param_1->offs = uVar5;
+        uVar6 = (uint)_this->buf[uVar1];
+        _this->offs = uVar5;
       }
       else {
         uVar6 = 0;
       }
-      param_1->rem = uVar6;
+      _this->rem = uVar6;
       uVar3 = uVar3 * 0x100 + (~((int)(uVar7 << 8 | uVar6) >> 1) & 0xffU) & 0x7fffffff;
-      param_1->val = uVar3;
+      _this->val = uVar3;
       uVar7 = uVar6;
     } while (uVar4 < 0x800001);
   }
@@ -45,65 +45,65 @@ void __cdecl ec_dec_normalize(ec_ctx *param_1)
 
 // 143507570  ec_dec_init  (<external>/trees/iw8/code_source/external/opus/1.3/celt/entdec.c:119)
 
-void __cdecl ec_dec_init(ec_ctx *param_1,uchar *param_2,uint param_3)
+void __cdecl ec_dec_init(ec_ctx *_this,uchar *_buf,uint _storage)
 
 {
   uint uVar1;
   
-  param_1->buf = param_2;
-  param_1->storage = param_3;
-  param_1->end_offs = 0;
-  param_1->end_window = 0;
+  _this->buf = _buf;
+  _this->storage = _storage;
+  _this->end_offs = 0;
+  _this->end_window = 0;
   uVar1 = 0;
-  param_1->nend_bits = 0;
-  param_1->nbits_total = 9;
-  param_1->offs = 0;
-  param_1->rng = 0x80;
-  if (param_3 != 0) {
-    uVar1 = (uint)*param_2;
-    param_1->offs = 1;
+  _this->nend_bits = 0;
+  _this->nbits_total = 9;
+  _this->offs = 0;
+  _this->rng = 0x80;
+  if (_storage != 0) {
+    uVar1 = (uint)*_buf;
+    _this->offs = 1;
   }
-  param_1->rem = uVar1;
-  param_1->error = 0;
-  param_1->val = 0x7f - (uVar1 >> 1);
-  ec_dec_normalize(param_1);
+  _this->rem = uVar1;
+  _this->error = 0;
+  _this->val = 0x7f - (uVar1 >> 1);
+  ec_dec_normalize(_this);
   return;
 }
 
 
 // 1435078C0  ec_decode  (<external>/trees/iw8/code_source/external/opus/1.3/celt/entdec.c:139)
 
-uint __cdecl ec_decode(ec_ctx *param_1,uint param_2)
+uint __cdecl ec_decode(ec_ctx *_this,uint _ft)
 
 {
   ulonglong uVar1;
   int iVar2;
   int iVar3;
   
-  uVar1 = (ulonglong)param_1->rng / (ulonglong)param_2;
-  param_1->ext = (uint)uVar1;
-  iVar2 = (int)(param_1->val / uVar1);
+  uVar1 = (ulonglong)_this->rng / (ulonglong)_ft;
+  _this->ext = (uint)uVar1;
+  iVar2 = (int)(_this->val / uVar1);
   iVar3 = 0;
-  if (param_2 < iVar2 + 1U) {
-    iVar3 = (param_2 - iVar2) + -1;
+  if (_ft < iVar2 + 1U) {
+    iVar3 = (_ft - iVar2) + -1;
   }
-  return ((param_2 - iVar3) - iVar2) - 1;
+  return ((_ft - iVar3) - iVar2) - 1;
 }
 
 
 // 143507910  ec_decode_bin  (<external>/trees/iw8/code_source/external/opus/1.3/celt/entdec.c:146)
 
-uint __cdecl ec_decode_bin(ec_ctx *param_1,uint param_2)
+uint __cdecl ec_decode_bin(ec_ctx *_this,uint _bits)
 
 {
   int iVar1;
   uint uVar2;
   uint uVar3;
   
-  uVar3 = 1 << ((byte)param_2 & 0x1f);
-  uVar2 = param_1->rng >> ((byte)param_2 & 0x1f);
-  param_1->ext = uVar2;
-  uVar2 = param_1->val / uVar2;
+  uVar3 = 1 << ((byte)_bits & 0x1f);
+  uVar2 = _this->rng >> ((byte)_bits & 0x1f);
+  _this->ext = uVar2;
+  uVar2 = _this->val / uVar2;
   iVar1 = 0;
   if (uVar3 < uVar2 + 1) {
     iVar1 = (uVar3 - uVar2) + -1;
@@ -114,51 +114,51 @@ uint __cdecl ec_decode_bin(ec_ctx *param_1,uint param_2)
 
 // 143507880  ec_dec_update  (<external>/trees/iw8/code_source/external/opus/1.3/celt/entdec.c:153)
 
-void __cdecl ec_dec_update(ec_ctx *param_1,uint param_2,uint param_3,uint param_4)
+void __cdecl ec_dec_update(ec_ctx *_this,uint _fl,uint _fh,uint _ft)
 
 {
   int iVar1;
   
-  iVar1 = (param_4 - param_3) * param_1->ext;
-  param_1->val = param_1->val - iVar1;
-  if (param_2 != 0) {
-    param_1->rng = (param_3 - param_2) * param_1->ext;
-    ec_dec_normalize(param_1);
+  iVar1 = (_ft - _fh) * _this->ext;
+  _this->val = _this->val - iVar1;
+  if (_fl != 0) {
+    _this->rng = (_fh - _fl) * _this->ext;
+    ec_dec_normalize(_this);
     return;
   }
-  param_1->rng = param_1->rng - iVar1;
-  ec_dec_normalize(param_1);
+  _this->rng = _this->rng - iVar1;
+  ec_dec_normalize(_this);
   return;
 }
 
 
 // 143507400  ec_dec_bit_logp  (<external>/trees/iw8/code_source/external/opus/1.3/celt/entdec.c:162)
 
-int __cdecl ec_dec_bit_logp(ec_ctx *param_1,uint param_2)
+int __cdecl ec_dec_bit_logp(ec_ctx *_this,uint _logp)
 
 {
   uint uVar1;
   uint uVar2;
   uint uVar3;
   
-  uVar1 = param_1->val;
-  uVar2 = param_1->rng >> ((byte)param_2 & 0x1f);
+  uVar1 = _this->val;
+  uVar2 = _this->rng >> ((byte)_logp & 0x1f);
   if (uVar1 >= uVar2) {
-    param_1->val = uVar1 - uVar2;
+    _this->val = uVar1 - uVar2;
   }
   uVar3 = uVar2;
   if (uVar2 <= uVar1) {
-    uVar3 = param_1->rng - uVar2;
+    uVar3 = _this->rng - uVar2;
   }
-  param_1->rng = uVar3;
-  ec_dec_normalize(param_1);
+  _this->rng = uVar3;
+  ec_dec_normalize(_this);
   return (int)(uVar1 < uVar2);
 }
 
 
 // 143507500  ec_dec_icdf  (<external>/trees/iw8/code_source/external/opus/1.3/celt/entdec.c:177)
 
-int __cdecl ec_dec_icdf(ec_ctx *param_1,uchar *param_2,uint param_3)
+int __cdecl ec_dec_icdf(ec_ctx *_this,uchar *_icdf,uint _ftb)
 
 {
   uint uVar1;
@@ -167,24 +167,24 @@ int __cdecl ec_dec_icdf(ec_ctx *param_1,uchar *param_2,uint param_3)
   int iVar4;
   
   iVar4 = -1;
-  pbVar3 = param_2 + -1;
-  uVar2 = param_1->rng;
+  pbVar3 = _icdf + -1;
+  uVar2 = _this->rng;
   do {
     uVar1 = uVar2;
     pbVar3 = pbVar3 + 1;
     iVar4 = iVar4 + 1;
-    uVar2 = (uint)*pbVar3 * (param_1->rng >> ((byte)param_3 & 0x1f));
-  } while (param_1->val < uVar2);
-  param_1->rng = uVar1 - uVar2;
-  param_1->val = param_1->val - uVar2;
-  ec_dec_normalize(param_1);
+    uVar2 = (uint)*pbVar3 * (_this->rng >> ((byte)_ftb & 0x1f));
+  } while (_this->val < uVar2);
+  _this->rng = uVar1 - uVar2;
+  _this->val = _this->val - uVar2;
+  ec_dec_normalize(_this);
   return iVar4;
 }
 
 
 // 1435076A0  ec_dec_uint  (<external>/trees/iw8/code_source/external/opus/1.3/celt/entdec.c:198)
 
-uint __cdecl ec_dec_uint(ec_ctx *param_1,uint param_2)
+uint __cdecl ec_dec_uint(ec_ctx *_this,uint _ft)
 
 {
   uint uVar1;
@@ -198,38 +198,38 @@ uint __cdecl ec_dec_uint(ec_ctx *param_1,uint param_2)
   uint uVar9;
   int iVar10;
   
-  uVar7 = param_1->rng;
-  uVar5 = param_2 - 1;
-  uVar8 = param_1->val;
+  uVar7 = _this->rng;
+  uVar5 = _ft - 1;
+  uVar8 = _this->val;
   iVar3 = 0x1f;
   if (uVar5 != 0) {
     for (; uVar5 >> iVar3 == 0; iVar3 = iVar3 + -1) {
     }
   }
   if (iVar3 + 1 < 9) {
-    uVar5 = (uint)((ulonglong)uVar7 / (ulonglong)param_2);
-    param_1->ext = uVar5;
-    iVar10 = (int)((ulonglong)uVar8 / ((ulonglong)uVar7 / (ulonglong)param_2));
+    uVar5 = (uint)((ulonglong)uVar7 / (ulonglong)_ft);
+    _this->ext = uVar5;
+    iVar10 = (int)((ulonglong)uVar8 / ((ulonglong)uVar7 / (ulonglong)_ft));
     iVar3 = 0;
-    if (param_2 < iVar10 + 1U) {
-      iVar3 = (param_2 - iVar10) + -1;
+    if (_ft < iVar10 + 1U) {
+      iVar3 = (_ft - iVar10) + -1;
     }
-    iVar10 = (param_2 - iVar3) - iVar10;
-    iVar3 = (param_2 - iVar10) * uVar5;
+    iVar10 = (_ft - iVar3) - iVar10;
+    iVar3 = (_ft - iVar10) * uVar5;
     uVar4 = iVar10 - 1;
-    param_1->val = uVar8 - iVar3;
+    _this->val = uVar8 - iVar3;
     if (uVar4 == 0) {
       uVar5 = uVar7 - iVar3;
     }
-    param_1->rng = uVar5;
-    ec_dec_normalize(param_1);
+    _this->rng = uVar5;
+    ec_dec_normalize(_this);
   }
   else {
     uVar6 = iVar3 - 7;
     bVar2 = (byte)uVar6;
     uVar9 = (uVar5 >> (bVar2 & 0x1f)) + 1;
     uVar4 = (uint)((ulonglong)uVar7 / (ulonglong)uVar9);
-    param_1->ext = uVar4;
+    _this->ext = uVar4;
     iVar3 = (int)((ulonglong)uVar8 / ((ulonglong)uVar7 / (ulonglong)uVar9));
     iVar10 = 0;
     if (uVar9 < iVar3 + 1U) {
@@ -238,22 +238,22 @@ uint __cdecl ec_dec_uint(ec_ctx *param_1,uint param_2)
     iVar3 = (uVar9 - iVar10) - iVar3;
     iVar10 = (uVar9 - iVar3) * uVar4;
     iVar3 = iVar3 + -1;
-    param_1->val = uVar8 - iVar10;
+    _this->val = uVar8 - iVar10;
     if (iVar3 == 0) {
       uVar4 = uVar7 - iVar10;
     }
-    param_1->rng = uVar4;
-    ec_dec_normalize(param_1);
-    uVar7 = param_1->nend_bits;
-    uVar8 = param_1->end_window;
+    _this->rng = uVar4;
+    ec_dec_normalize(_this);
+    uVar7 = _this->nend_bits;
+    uVar8 = _this->end_window;
     if (uVar7 < uVar6) {
-      uVar4 = param_1->end_offs;
+      uVar4 = _this->end_offs;
       uVar9 = uVar7;
       do {
-        if (uVar4 < param_1->storage) {
+        if (uVar4 < _this->storage) {
           uVar4 = uVar4 + 1;
-          param_1->end_offs = uVar4;
-          uVar1 = (uint)param_1->buf[param_1->storage - uVar4];
+          _this->end_offs = uVar4;
+          uVar1 = (uint)_this->buf[_this->storage - uVar4];
         }
         else {
           uVar1 = 0;
@@ -263,12 +263,12 @@ uint __cdecl ec_dec_uint(ec_ctx *param_1,uint param_2)
         uVar9 = uVar7;
       } while ((int)uVar7 < 0x19);
     }
-    param_1->nbits_total = param_1->nbits_total + uVar6;
-    param_1->nend_bits = uVar7 - uVar6;
-    param_1->end_window = uVar8 >> (bVar2 & 0x1f);
+    _this->nbits_total = _this->nbits_total + uVar6;
+    _this->nend_bits = uVar7 - uVar6;
+    _this->end_window = uVar8 >> (bVar2 & 0x1f);
     uVar4 = (1 << (bVar2 & 0x1f)) - 1U & uVar8 | iVar3 << (bVar2 & 0x1f);
     if (uVar5 < uVar4) {
-      param_1->error = 1;
+      _this->error = 1;
       uVar4 = uVar5;
     }
   }
@@ -278,7 +278,7 @@ uint __cdecl ec_dec_uint(ec_ctx *param_1,uint param_2)
 
 // 143507460  ec_dec_bits  (<external>/trees/iw8/code_source/external/opus/1.3/celt/entdec.c:225)
 
-uint __cdecl ec_dec_bits(ec_ctx *param_1,uint param_2)
+uint __cdecl ec_dec_bits(ec_ctx *_this,uint _bits)
 
 {
   uint uVar1;
@@ -287,16 +287,16 @@ uint __cdecl ec_dec_bits(ec_ctx *param_1,uint param_2)
   uint uVar4;
   uint uVar5;
   
-  uVar3 = param_1->nend_bits;
-  uVar5 = param_1->end_window;
-  if (uVar3 < param_2) {
-    uVar4 = param_1->end_offs;
+  uVar3 = _this->nend_bits;
+  uVar5 = _this->end_window;
+  if (uVar3 < _bits) {
+    uVar4 = _this->end_offs;
     uVar2 = uVar3;
     do {
-      if (uVar4 < param_1->storage) {
+      if (uVar4 < _this->storage) {
         uVar4 = uVar4 + 1;
-        param_1->end_offs = uVar4;
-        uVar1 = (uint)param_1->buf[param_1->storage - uVar4];
+        _this->end_offs = uVar4;
+        uVar1 = (uint)_this->buf[_this->storage - uVar4];
       }
       else {
         uVar1 = 0;
@@ -306,9 +306,9 @@ uint __cdecl ec_dec_bits(ec_ctx *param_1,uint param_2)
       uVar2 = uVar3;
     } while ((int)uVar3 < 0x19);
   }
-  param_1->nbits_total = param_1->nbits_total + param_2;
-  param_1->end_window = uVar5 >> ((byte)param_2 & 0x1f);
-  param_1->nend_bits = uVar3 - param_2;
-  return (1 << ((byte)param_2 & 0x1f)) - 1U & uVar5;
+  _this->nbits_total = _this->nbits_total + _bits;
+  _this->end_window = uVar5 >> ((byte)_bits & 0x1f);
+  _this->nend_bits = uVar3 - _bits;
+  return (1 << ((byte)_bits & 0x1f)) - 1U & uVar5;
 }
 

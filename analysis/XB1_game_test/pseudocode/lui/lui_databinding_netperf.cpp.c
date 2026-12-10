@@ -61,12 +61,12 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_Ping__(void)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-int __cdecl s_LUI_DataBinding_Get_Ping(LocalClientNum_t param_1)
+int __cdecl s_LUI_DataBinding_Get_Ping(LocalClientNum_t localClientNum)
 
 {
   playerState_s *ppVar1;
   
-  ppVar1 = CG_GetPredictedPlayerState(param_1);
+  ppVar1 = CG_GetPredictedPlayerState(localClientNum);
   if (ppVar1 == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_databinding_netperf.cpp",0x17
@@ -98,12 +98,12 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_MaxExtrapolation__(void
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-int __cdecl s_LUI_DataBinding_Get_MaxExtrapolation(LocalClientNum_t param_1)
+int __cdecl s_LUI_DataBinding_Get_MaxExtrapolation(LocalClientNum_t localClientNum)
 
 {
   playerState_s *ppVar1;
   
-  ppVar1 = CG_GetPredictedPlayerState(param_1);
+  ppVar1 = CG_GetPredictedPlayerState(localClientNum);
   if (ppVar1 == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_databinding_netperf.cpp",0x1f
@@ -149,12 +149,12 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_MaxInterpolation__(void
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-int __cdecl s_LUI_DataBinding_Get_MaxInterpolation(LocalClientNum_t param_1)
+int __cdecl s_LUI_DataBinding_Get_MaxInterpolation(LocalClientNum_t localClientNum)
 
 {
   playerState_s *ppVar1;
   
-  ppVar1 = CG_GetPredictedPlayerState(param_1);
+  ppVar1 = CG_GetPredictedPlayerState(localClientNum);
   if (ppVar1 == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_databinding_netperf.cpp",0x28
@@ -186,12 +186,12 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_MaxCmdReceived__(void)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-int __cdecl s_LUI_DataBinding_Get_MaxCmdReceived(LocalClientNum_t param_1)
+int __cdecl s_LUI_DataBinding_Get_MaxCmdReceived(LocalClientNum_t localClientNum)
 
 {
   playerState_s *ppVar1;
   
-  ppVar1 = CG_GetPredictedPlayerState(param_1);
+  ppVar1 = CG_GetPredictedPlayerState(localClientNum);
   if (ppVar1 == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_databinding_netperf.cpp",0x31
@@ -223,12 +223,12 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_MaxCmdQueued__(void)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-int __cdecl s_LUI_DataBinding_Get_MaxCmdQueued(LocalClientNum_t param_1)
+int __cdecl s_LUI_DataBinding_Get_MaxCmdQueued(LocalClientNum_t localClientNum)
 
 {
   playerState_s *ppVar1;
   
-  ppVar1 = CG_GetPredictedPlayerState(param_1);
+  ppVar1 = CG_GetPredictedPlayerState(localClientNum);
   if (ppVar1 == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_databinding_netperf.cpp",0x39
@@ -260,12 +260,12 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_MaxCmdDropped__(void)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-int __cdecl s_LUI_DataBinding_Get_MaxCmdDropped(LocalClientNum_t param_1)
+int __cdecl s_LUI_DataBinding_Get_MaxCmdDropped(LocalClientNum_t localClientNum)
 
 {
   playerState_s *ppVar1;
   
-  ppVar1 = CG_GetPredictedPlayerState(param_1);
+  ppVar1 = CG_GetPredictedPlayerState(localClientNum);
   if (ppVar1 == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_databinding_netperf.cpp",0x41
@@ -279,17 +279,17 @@ int __cdecl s_LUI_DataBinding_Get_MaxCmdDropped(LocalClientNum_t param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl LUI_DataBinding_NetPerf_FrameUpdate(LocalClientNum_t param_1)
+void __cdecl LUI_DataBinding_NetPerf_FrameUpdate(LocalClientNum_t localClientNum)
 
 {
   Sys_ProfBeginNamedEvent(0xff808080,"LUI_DataBinding_NetPerf_FrameUpdate");
   LUIBinding::PushBool(&s_LUI_DataBinding_NetPerfIsEnabled);
-  LUIBinding::PushInt(&s_LUI_DataBinding_Ping,param_1);
-  LUIBinding::PushInt(&s_LUI_DataBinding_MaxExtrapolation,param_1);
-  LUIBinding::PushInt(&s_LUI_DataBinding_MaxInterpolation,param_1);
-  LUIBinding::PushInt(&s_LUI_DataBinding_MaxCmdReceived,param_1);
-  LUIBinding::PushInt(&s_LUI_DataBinding_MaxCmdQueued,param_1);
-  LUIBinding::PushInt(&s_LUI_DataBinding_MaxCmdDropped,param_1);
+  LUIBinding::PushInt(&s_LUI_DataBinding_Ping,localClientNum);
+  LUIBinding::PushInt(&s_LUI_DataBinding_MaxExtrapolation,localClientNum);
+  LUIBinding::PushInt(&s_LUI_DataBinding_MaxInterpolation,localClientNum);
+  LUIBinding::PushInt(&s_LUI_DataBinding_MaxCmdReceived,localClientNum);
+  LUIBinding::PushInt(&s_LUI_DataBinding_MaxCmdQueued,localClientNum);
+  LUIBinding::PushInt(&s_LUI_DataBinding_MaxCmdDropped,localClientNum);
   Sys_ProfEndNamedEvent();
   return;
 }
@@ -324,10 +324,10 @@ void __cdecl LUI_DataBinding_NetPerf_FrameUpdate(LocalClientNum_t param_1)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-playerState_s * __cdecl CG_GetPredictedPlayerState(LocalClientNum_t param_1)
+playerState_s * __cdecl CG_GetPredictedPlayerState(LocalClientNum_t localClientNum)
 
 {
-  if ((uint)cg_t::ms_allocatedCount <= param_1) {
+  if ((uint)cg_t::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_globals.h",0x48e,
                        ASSERT_TYPE_ASSERT,
@@ -335,7 +335,7 @@ playerState_s * __cdecl CG_GetPredictedPlayerState(LocalClientNum_t param_1)
                        "localClientNum doesn\'t index cg_t::ms_allocatedCount\n\t%i not in [0, %i)")
     ;
   }
-  if (cg_t::ms_cgArray[(int)param_1] == (cg_t *)0x0) {
+  if (cg_t::ms_cgArray[(int)localClientNum] == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_globals.h",0x48f,
                        ASSERT_TYPE_ASSERT,"(cg_t::ms_cgArray[localClientNum])",
@@ -349,7 +349,7 @@ playerState_s * __cdecl CG_GetPredictedPlayerState(LocalClientNum_t param_1)
                        "%s\n\tTrying to access client globals for localClientNum %d but the client global type is not known\n"
                       );
   }
-  return &cg_t::ms_cgArray[(int)param_1]->predictedPlayerState;
+  return &cg_t::ms_cgArray[(int)localClientNum]->predictedPlayerState;
 }
 
 

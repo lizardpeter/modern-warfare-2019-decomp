@@ -42,7 +42,7 @@ void __thiscall bdProfileInfo::~bdProfileInfo(bdProfileInfo *this)
 
 // 1436A8990  serialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdprofiles/bdprofileinfo.cpp:24)
 
-bool __thiscall bdProfileInfo::serialize(bdProfileInfo *this,bdByteBuffer *param_1)
+bool __thiscall bdProfileInfo::serialize(bdProfileInfo *this,bdByteBuffer *__formal)
 
 {
   return true;
@@ -51,7 +51,7 @@ bool __thiscall bdProfileInfo::serialize(bdProfileInfo *this,bdByteBuffer *param
 
 // 1436A88A0  deserialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdprofiles/bdprofileinfo.cpp:29)
 
-bool __thiscall bdProfileInfo::deserialize(bdProfileInfo *this,bdReference<bdByteBuffer> param_1)
+bool __thiscall bdProfileInfo::deserialize(bdProfileInfo *this,bdReference<bdByteBuffer> buffer)
 
 {
   int *piVar1;
@@ -59,24 +59,24 @@ bool __thiscall bdProfileInfo::deserialize(bdProfileInfo *this,bdReference<bdByt
   undefined8 *puVar3;
   bool bVar4;
   
-  bVar4 = bdByteBuffer::readUInt64((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->m_entityID);
+  bVar4 = bdByteBuffer::readUInt64((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_entityID);
   if (!bVar4) {
     bdLogMessage(BD_LOG_ERROR,"err/","profilesInfo",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdprofiles\\bdprofileinfo.cpp"
                  ,"bdProfileInfo::deserialize",0x21,"Deserialization failed");
   }
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((buffer.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((buffer.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(buffer.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (buffer.m_ptr)->_padding_ = 0;
     }
   }
   return bVar4;

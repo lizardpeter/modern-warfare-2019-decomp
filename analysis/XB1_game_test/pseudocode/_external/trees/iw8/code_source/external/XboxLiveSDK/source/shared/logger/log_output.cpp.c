@@ -4,12 +4,12 @@
 
 log_output * __thiscall
 xbox::services::log_output::log_output
-          (log_output *this,log_output_level_setting param_1,log_level param_2)
+          (log_output *this,log_output_level_setting setting,log_level level)
 
 {
-  this->m_levelSetting = param_1;
+  this->m_levelSetting = setting;
   this->_padding_ = (longlong)vftable;
-  this->m_logLevel = param_2;
+  this->m_logLevel = level;
   _Mtx_init_in_situ(&this->m_mutex,2);
   return this;
 }
@@ -20,13 +20,13 @@ xbox::services::log_output::log_output
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __thiscall xbox::services::log_output::add_log(log_output *this,log_entry *param_1)
+void __thiscall xbox::services::log_output::add_log(log_output *this,log_entry *entry)
 
 {
   mutex *pmVar1;
   int iVar2;
-  void *pvVar3;
-  ulong64 uVar4;
+  void *ptr;
+  ulong64 size;
   undefined1 auStack_68 [32];
   undefined8 local_48;
   mutex *local_40;
@@ -36,7 +36,7 @@ void __thiscall xbox::services::log_output::add_log(log_output *this,log_entry *
   
   local_48 = 0xfffffffffffffffe;
   local_18 = __security_cookie ^ (ulonglong)auStack_68;
-  (**(code **)(this->_padding_ + 0x10))(this,local_38,param_1);
+  (**(code **)(this->_padding_ + 0x10))(this,local_38,entry);
   pmVar1 = &this->m_mutex;
   local_40 = pmVar1;
   iVar2 = _Mtx_lock(pmVar1);
@@ -49,17 +49,17 @@ void __thiscall xbox::services::log_output::add_log(log_output *this,log_entry *
     std::_Throw_C_error(iVar2);
   }
   if (0xf < local_20) {
-    uVar4 = local_20 + 1;
-    pvVar3 = local_38[0];
-    if (0xfff < uVar4) {
-      uVar4 = local_20 + 0x28;
-      pvVar3 = *(void **)((longlong)local_38[0] + -8);
-      if (0x1f < (ulonglong)((longlong)local_38[0] + (-8 - (longlong)pvVar3))) {
+    size = local_20 + 1;
+    ptr = local_38[0];
+    if (0xfff < size) {
+      size = local_20 + 0x28;
+      ptr = *(void **)((longlong)local_38[0] + -8);
+      if (0x1f < (ulonglong)((longlong)local_38[0] + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar3,uVar4);
+    ::operator_delete(ptr,size);
   }
   return;
 }
@@ -69,8 +69,7 @@ void __thiscall xbox::services::log_output::add_log(log_output *this,log_entry *
 
 void __thiscall
 xbox::services::log_output::write
-          (log_output *this,basic_string<char,std::char_traits<char>,std::allocator<char>_> *param_1
-          )
+          (log_output *this,basic_string<char,std::char_traits<char>,std::allocator<char>_> *msg)
 
 {
   return;
@@ -90,11 +89,11 @@ xbox::services::log_output::format_log
 
 {
   undefined1 *puVar1;
-  uint uVar2;
-  basic_ostream<char,std::char_traits<char>_> *pbVar3;
-  basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar4;
-  tm *ptVar5;
-  ulong64 uVar6;
+  uint _Id;
+  basic_ostream<char,std::char_traits<char>_> *pbVar2;
+  basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar3;
+  tm *ptVar4;
+  ulong64 uVar5;
   undefined1 auStack_1a8 [32];
   undefined4 local_188;
   basic_string<char,std::char_traits<char>,std::allocator<char>_> *local_180;
@@ -140,75 +139,75 @@ xbox::services::log_output::format_log
   local_180 = (basic_string<char,std::char_traits<char>,std::allocator<char>_> *)
               _time64((__time64_t *)0x0);
   _localtime64_s(&local_48,(__time64_t *)&local_180);
-  uVar2 = _Thrd_id();
+  _Id = _Thrd_id();
   local_68._0_8_ = &local_48;
   local_58 = "%c";
   local_68._8_8_ = &s__c;
   do {
     local_58 = local_58 + 1;
   } while (*local_58 != '\0');
-  pbVar3 = std::operator<<<char,std::char_traits<char>_char>
+  pbVar2 = std::operator<<<char,std::char_traits<char>_char>
                      ((basic_ostream<char,std::char_traits<char>_> *)local_158,
                       (_Timeobj<char,tm_const_*> *)local_68);
-  pbVar3 = std::operator<<<std::char_traits<char>_>(pbVar3," [");
-  pbVar3 = (basic_ostream<char,std::char_traits<char>_> *)
-           std::basic_ostream<char,std::char_traits<char>_>::operator<<(pbVar3,uVar2);
-  std::operator<<<std::char_traits<char>_>(pbVar3,"] ");
-  pbVar4 = log_entry::level_to_string
+  pbVar2 = std::operator<<<std::char_traits<char>_>(pbVar2," [");
+  pbVar2 = (basic_ostream<char,std::char_traits<char>_> *)
+           std::basic_ostream<char,std::char_traits<char>_>::operator<<(pbVar2,_Id);
+  std::operator<<<std::char_traits<char>_>(pbVar2,"] ");
+  pbVar3 = log_entry::level_to_string
                      (param_1,(basic_string<char,std::char_traits<char>,std::allocator<char>_> *)
                               local_68);
-  puVar1 = &pbVar4->field_0x10;
-  if (0xf < *(ulonglong *)&pbVar4->field_0x18) {
-    pbVar4 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)pbVar4;
+  puVar1 = &pbVar3->field_0x10;
+  if (0xf < *(ulonglong *)&pbVar3->field_0x18) {
+    pbVar3 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)pbVar3;
   }
-  pbVar3 = std::_Insert_string<char,std::char_traits<char>,unsigned___int64>
-                     ((basic_ostream<char,std::char_traits<char>_> *)local_158,(char *)pbVar4,
+  pbVar2 = std::_Insert_string<char,std::char_traits<char>,unsigned___int64>
+                     ((basic_ostream<char,std::char_traits<char>_> *)local_158,(char *)pbVar3,
                       *(ulong64 *)puVar1);
-  pbVar4 = &param_1->m_category;
-  pbVar3 = std::operator<<<std::char_traits<char>_>(pbVar3," ");
+  pbVar3 = &param_1->m_category;
+  pbVar2 = std::operator<<<std::char_traits<char>_>(pbVar2," ");
   if (0xf < *(ulonglong *)&(param_1->m_category).field_0x18) {
-    pbVar4 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)pbVar4;
+    pbVar3 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)pbVar3;
   }
-  pbVar3 = std::_Insert_string<char,std::char_traits<char>,unsigned___int64>
-                     (pbVar3,(char *)pbVar4,*(ulong64 *)&(param_1->m_category).field_0x10);
-  std::operator<<<std::char_traits<char>_>(pbVar3," - ");
+  pbVar2 = std::_Insert_string<char,std::char_traits<char>,unsigned___int64>
+                     (pbVar2,(char *)pbVar3,*(ulong64 *)&(param_1->m_category).field_0x10);
+  std::operator<<<std::char_traits<char>_>(pbVar2," - ");
   if (0xf < local_50) {
-    uVar6 = local_50 + 1;
-    ptVar5 = (tm *)local_68._0_8_;
-    if (0xfff < uVar6) {
-      uVar6 = local_50 + 0x28;
-      ptVar5 = *(tm **)&((tm *)(local_68._0_8_ + -0x24))->tm_yday;
-      if (0x1f < (ulonglong)(local_68._0_8_ + (-8 - (longlong)ptVar5))) {
+    uVar5 = local_50 + 1;
+    ptVar4 = (tm *)local_68._0_8_;
+    if (0xfff < uVar5) {
+      uVar5 = local_50 + 0x28;
+      ptVar4 = *(tm **)&((tm *)(local_68._0_8_ + -0x24))->tm_yday;
+      if (0x1f < (ulonglong)(local_68._0_8_ + (-8 - (longlong)ptVar4))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(ptVar5,uVar6);
+    ::operator_delete(ptVar4,uVar5);
   }
-  pbVar4 = std::basic_stringstream<char,std::char_traits<char>,std::allocator<char>_>::str
+  pbVar3 = std::basic_stringstream<char,std::char_traits<char>,std::allocator<char>_>::str
                      (&param_1->m_message,
                       (basic_string<char,std::char_traits<char>,std::allocator<char>_> *)local_68);
-  puVar1 = &pbVar4->field_0x10;
-  if (0xf < *(ulonglong *)&pbVar4->field_0x18) {
-    pbVar4 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)pbVar4;
+  puVar1 = &pbVar3->field_0x10;
+  if (0xf < *(ulonglong *)&pbVar3->field_0x18) {
+    pbVar3 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)pbVar3;
   }
-  pbVar3 = std::_Insert_string<char,std::char_traits<char>,unsigned___int64>
-                     ((basic_ostream<char,std::char_traits<char>_> *)local_158,(char *)pbVar4,
+  pbVar2 = std::_Insert_string<char,std::char_traits<char>,unsigned___int64>
+                     ((basic_ostream<char,std::char_traits<char>_> *)local_158,(char *)pbVar3,
                       *(ulong64 *)puVar1);
   std::basic_ostream<char,std::char_traits<char>_>::operator<<
-            (pbVar3,std::endl<char,std::char_traits<char>_>);
+            (pbVar2,std::endl<char,std::char_traits<char>_>);
   if (0xf < local_50) {
-    uVar6 = local_50 + 1;
-    ptVar5 = (tm *)local_68._0_8_;
-    if (0xfff < uVar6) {
-      uVar6 = local_50 + 0x28;
-      ptVar5 = *(tm **)&((tm *)(local_68._0_8_ + -0x24))->tm_yday;
-      if (0x1f < (ulonglong)(local_68._0_8_ + (-8 - (longlong)ptVar5))) {
+    uVar5 = local_50 + 1;
+    ptVar4 = (tm *)local_68._0_8_;
+    if (0xfff < uVar5) {
+      uVar5 = local_50 + 0x28;
+      ptVar4 = *(tm **)&((tm *)(local_68._0_8_ + -0x24))->tm_yday;
+      if (0x1f < (ulonglong)(local_68._0_8_ + (-8 - (longlong)ptVar4))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(ptVar5,uVar6);
+    ::operator_delete(ptVar4,uVar5);
   }
   std::basic_stringstream<char,std::char_traits<char>,std::allocator<char>_>::str
             ((basic_stringstream<char,std::char_traits<char>,std::allocator<char>_> *)local_168,
@@ -232,7 +231,7 @@ xbox::services::log_output::format_log
 
 basic_ostream<char,std::char_traits<char>_> * __cdecl
 std::operator<<<char,std::char_traits<char>_char>
-          (basic_ostream<char,std::char_traits<char>_> *param_1,_Timeobj<char,tm_const_*> *param_2)
+          (basic_ostream<char,std::char_traits<char>_> *_Ostr,_Timeobj<char,tm_const_*> *_Manip)
 
 {
   char cVar1;
@@ -257,12 +256,11 @@ std::operator<<<char,std::char_traits<char>_char>
   
   local_68 = 0xfffffffffffffffe;
   ptVar9 = (time_put<char,std::ostreambuf_iterator<char,std::char_traits<char>_>_> *)0x0;
-  basic_ostream<char,std::char_traits<char>_>::sentry::sentry(&local_78,param_1);
+  basic_ostream<char,std::char_traits<char>_>::sentry::sentry(&local_78,_Ostr);
   iVar10 = 0;
   if (local_78._Ok == false) goto LAB_143265291;
   plVar3 = std::ios_base::getloc
-                     ((ios_base *)(&param_1->field_0x0 + *(int *)(*(longlong *)param_1 + 4)),
-                      &local_60);
+                     ((ios_base *)(&_Ostr->field_0x0 + *(int *)(*(longlong *)_Ostr + 4)),&local_60);
   std::_Lockit::_Lockit(local_res20,0);
   local_98[0] = (time_put<char,std::ostreambuf_iterator<char,std::char_traits<char>_>_> *)
                 _Facetptr<std::time_put<char,std::ostreambuf_iterator<char,std::char_traits<char>_>_>_>
@@ -314,16 +312,15 @@ LAB_1432651c1:
   }
   pbStack_80 = std::basic_ios<char,std::char_traits<char>_>::rdbuf
                          ((basic_ios<char,std::char_traits<char>_> *)
-                          (&param_1->field_0x0 + *(int *)(*(longlong *)param_1 + 4)));
+                          (&_Ostr->field_0x0 + *(int *)(*(longlong *)_Ostr + 4)));
   local_88 = (time_put<char,std::ostreambuf_iterator<char,std::char_traits<char>_>_> *)
              ((ulonglong)local_88 & 0xffffffffffffff00);
   cVar1 = std::basic_ios<char,std::char_traits<char>_>::fill
                     ((basic_ios<char,std::char_traits<char>_> *)
-                     (&param_1->field_0x0 + *(int *)(*(longlong *)param_1 + 4)));
+                     (&_Ostr->field_0x0 + *(int *)(*(longlong *)_Ostr + 4)));
   poVar7 = std::time_put<char,std::ostreambuf_iterator<char,std::char_traits<char>_>_>::put
-                     (ptVar9,local_38,&local_88,
-                      &param_1->field_0x0 + *(int *)(*(longlong *)param_1 + 4),cVar1,param_2->_Tptr,
-                      param_2->_Fmtfirst,param_2->_Fmtlast);
+                     (ptVar9,local_38,&local_88,&_Ostr->field_0x0 + *(int *)(*(longlong *)_Ostr + 4)
+                      ,cVar1,_Manip->_Tptr,_Manip->_Fmtfirst,_Manip->_Fmtlast);
   iVar10 = 0;
   if (poVar7->_Failed != false) {
     iVar10 = 4;
@@ -331,7 +328,7 @@ LAB_1432651c1:
 LAB_143265291:
   std::basic_ios<char,std::char_traits<char>_>::setstate
             ((basic_ios<char,std::char_traits<char>_> *)
-             (&param_1->field_0x0 + *(int *)(*(longlong *)param_1 + 4)),iVar10,false);
+             (&_Ostr->field_0x0 + *(int *)(*(longlong *)_Ostr + 4)),iVar10,false);
   bVar2 = uncaught_exception();
   if (!bVar2) {
     std::basic_ostream<char,std::char_traits<char>_>::_Osfx
@@ -348,7 +345,7 @@ LAB_143265291:
                         (longlong)*(int *)(*(longlong *)local_78._padding_ + 4)));
     (**(code **)(pbVar8->_padding_ + 0x10))(pbVar8);
   }
-  return param_1;
+  return _Ostr;
 }
 
 
@@ -370,17 +367,17 @@ undefined *
 // 1432653E0  endl<char,std::char_traits<char>_>  (<external>/program files (x86)/microsoft durango xdk/180711/xdk/vs2017/vc/include/ostream:1019)
 
 basic_ostream<char,std::char_traits<char>_> * __cdecl
-std::endl<char,std::char_traits<char>_>(basic_ostream<char,std::char_traits<char>_> *param_1)
+std::endl<char,std::char_traits<char>_>(basic_ostream<char,std::char_traits<char>_> *_Ostr)
 
 {
   char cVar1;
   
   cVar1 = std::basic_ios<char,std::char_traits<char>_>::widen
                     ((basic_ios<char,std::char_traits<char>_> *)
-                     (&param_1->field_0x0 + *(int *)(*(longlong *)param_1 + 4)),'\n');
-  std::basic_ostream<char,std::char_traits<char>_>::put(param_1,cVar1);
-  std::basic_ostream<char,std::char_traits<char>_>::flush(param_1);
-  return param_1;
+                     (&_Ostr->field_0x0 + *(int *)(*(longlong *)_Ostr + 4)),'\n');
+  std::basic_ostream<char,std::char_traits<char>_>::put(_Ostr,cVar1);
+  std::basic_ostream<char,std::char_traits<char>_>::flush(_Ostr);
+  return _Ostr;
 }
 
 

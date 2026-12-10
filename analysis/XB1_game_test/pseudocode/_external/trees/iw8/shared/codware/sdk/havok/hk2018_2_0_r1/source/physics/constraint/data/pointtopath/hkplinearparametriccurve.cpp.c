@@ -26,7 +26,7 @@ hkpLinearParametricCurve::hkpLinearParametricCurve(hkpLinearParametricCurve *thi
 // 143091160  getPoint  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/constraint/data/pointtopath/hkplinearparametriccurve.cpp:22)
 
 void __thiscall
-hkpLinearParametricCurve::getPoint(hkpLinearParametricCurve *this,float param_1,hkVector4f *param_2)
+hkpLinearParametricCurve::getPoint(hkpLinearParametricCurve *this,float t,hkVector4f *pointOnCurve)
 
 {
   ulong64 *puVar1;
@@ -38,7 +38,7 @@ hkpLinearParametricCurve::getPoint(hkpLinearParametricCurve *this,float param_1,
   undefined1 auVar7 [16];
   
   lVar2 = *(longlong *)&this->m_points;
-  auVar3 = vpmaxsd_avx(ZEXT416(0),ZEXT416((uint)(int)param_1));
+  auVar3 = vpmaxsd_avx(ZEXT416(0),ZEXT416((uint)(int)t));
   iVar6 = auVar3._0_4_;
   auVar3._8_8_ = 0;
   auVar3._0_8_ = SUB648(ZEXT6064((undefined1  [60])0x0),4);
@@ -47,19 +47,19 @@ hkpLinearParametricCurve::getPoint(hkpLinearParametricCurve *this,float param_1,
   if (iVar6 + 1 < *(int *)&(this->m_points).field_0x8) {
     auVar3 = *(undefined1 (*) [16])(lVar2 + (longlong)iVar6 * 0x10);
     auVar7 = vshufps_avx(auVar7,auVar7,0);
-    auVar4 = vshufps_avx(ZEXT416((uint)param_1),ZEXT416((uint)param_1),0);
+    auVar4 = vshufps_avx(ZEXT416((uint)t),ZEXT416((uint)t),0);
     auVar7 = vsubps_avx(auVar4,auVar7);
     auVar4 = vsubps_avx(*(undefined1 (*) [16])(lVar2 + (longlong)(iVar6 + 1) * 0x10),auVar3);
-    (param_2->m_quad).m128_f32[0] = auVar7._0_4_ * auVar4._0_4_ + auVar3._0_4_;
-    (param_2->m_quad).m128_f32[1] = auVar7._4_4_ * auVar4._4_4_ + auVar3._4_4_;
-    (param_2->m_quad).m128_f32[2] = auVar7._8_4_ * auVar4._8_4_ + auVar3._8_4_;
-    (param_2->m_quad).m128_f32[3] = auVar7._12_4_ * auVar4._12_4_ + auVar3._12_4_;
+    (pointOnCurve->m_quad).m128_f32[0] = auVar7._0_4_ * auVar4._0_4_ + auVar3._0_4_;
+    (pointOnCurve->m_quad).m128_f32[1] = auVar7._4_4_ * auVar4._4_4_ + auVar3._4_4_;
+    (pointOnCurve->m_quad).m128_f32[2] = auVar7._8_4_ * auVar4._8_4_ + auVar3._8_4_;
+    (pointOnCurve->m_quad).m128_f32[3] = auVar7._12_4_ * auVar4._12_4_ + auVar3._12_4_;
     return;
   }
   puVar1 = (ulong64 *)(lVar2 + (longlong)iVar6 * 0x10);
   uVar5 = puVar1[1];
-  (param_2->m_quad).m128_u64[0] = *puVar1;
-  (param_2->m_quad).m128_u64[1] = uVar5;
+  (pointOnCurve->m_quad).m128_u64[0] = *puVar1;
+  (pointOnCurve->m_quad).m128_u64[1] = uVar5;
   return;
 }
 
@@ -67,10 +67,10 @@ hkpLinearParametricCurve::getPoint(hkpLinearParametricCurve *this,float param_1,
 // 143091680  setClosedLoop  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/constraint/data/pointtopath/hkplinearparametriccurve.cpp:41)
 
 void __thiscall
-hkpLinearParametricCurve::setClosedLoop(hkpLinearParametricCurve *this,hkBool param_1)
+hkpLinearParametricCurve::setClosedLoop(hkpLinearParametricCurve *this,hkBool closeLoop)
 
 {
-  (this->m_closedLoop).m_bool = param_1.m_bool;
+  (this->m_closedLoop).m_bool = closeLoop.m_bool;
   return;
 }
 
@@ -93,7 +93,7 @@ hkBool __thiscall hkpLinearParametricCurve::isClosedLoop(hkpLinearParametricCurv
 
 float __thiscall
 hkpLinearParametricCurve::getNearestPoint
-          (hkpLinearParametricCurve *this,float param_1,hkVector4f *param_2,hkVector4f *param_3)
+          (hkpLinearParametricCurve *this,float t,hkVector4f *nearPoint,hkVector4f *pointOnCurve)
 
 {
   undefined1 (*pauVar1) [16];
@@ -121,7 +121,7 @@ hkpLinearParametricCurve::getNearestPoint
   undefined1 auVar23 [16];
   
   iVar3 = *(int *)&(this->m_points).field_0x8;
-  auVar23 = vpmaxsd_avx(ZEXT416(0),ZEXT416((uint)(int)param_1));
+  auVar23 = vpmaxsd_avx(ZEXT416(0),ZEXT416((uint)(int)t));
   uVar9 = auVar23._0_4_;
   iVar8 = uVar9 + 1;
   if (iVar3 <= iVar8) {
@@ -148,14 +148,14 @@ hkpLinearParametricCurve::getNearestPoint
       auVar13._8_4_ = auVar17._8_4_ * auVar5._8_4_;
       auVar13._12_4_ = auVar17._12_4_ * auVar5._12_4_;
       auVar7 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatTwo,auVar13);
-      auVar13 = vsubps_avx((undefined1  [16])param_2->m_quad,*pauVar12);
+      auVar13 = vsubps_avx((undefined1  [16])nearPoint->m_quad,*pauVar12);
       auVar13 = vdpps_avx(auVar6,auVar13,0x7f);
       fVar19 = auVar7._0_4_ * auVar5._0_4_ * auVar13._0_4_;
       fVar20 = auVar7._4_4_ * auVar5._4_4_ * auVar13._4_4_;
       fVar21 = auVar7._8_4_ * auVar5._8_4_ * auVar13._8_4_;
       fVar22 = auVar7._12_4_ * auVar5._12_4_ * auVar13._12_4_;
       if (fVar19 < 0.0) break;
-      auVar5 = vsubps_avx((undefined1  [16])param_2->m_quad,auVar14);
+      auVar5 = vsubps_avx((undefined1  [16])nearPoint->m_quad,auVar14);
       auVar13 = vdpps_avx(auVar6,auVar5,0x7f);
       if ((auVar13._0_4_ <= 0.0) || (iVar3 <= iVar8)) goto LAB_143090fc7;
       pauVar1 = pauVar10 + 1;
@@ -244,18 +244,18 @@ LAB_143090fc7:
       _Var18._4_4_ = auVar23._4_4_ * fVar20 + pfVar2[1];
       _Var18._8_4_ = auVar23._8_4_ * fVar21 + pfVar2[2];
       _Var18._12_4_ = auVar23._12_4_ * fVar22 + pfVar2[3];
-      param_3->m_quad = _Var18;
+      pointOnCurve->m_quad = _Var18;
       auVar23 = vcvtdq2ps_avx(ZEXT416(uVar9));
       fVar19 = fVar19 + auVar23._0_4_;
       if ((this->m_closedLoop).m_bool != '\0') {
         fVar20 = (float)(*(int *)&(this->m_points).field_0x8 + -1);
         if (fVar19 < 0.25) {
           fVar19 = (float)(**(code **)(this->_padding_ + 0x20))
-                                    (this,fVar20 - (1.0 - fVar19),param_2,param_3);
+                                    (this,fVar20 - (1.0 - fVar19),nearPoint,pointOnCurve);
         }
         else if (fVar20 - 0.25 < fVar19) {
           fVar19 = (float)(**(code **)(this->_padding_ + 0x20))
-                                    (this,1.0 - (fVar20 - fVar19),param_2,param_3);
+                                    (this,1.0 - (fVar20 - fVar19),nearPoint,pointOnCurve);
         }
       }
       return fVar19;
@@ -274,8 +274,7 @@ LAB_143090fc7:
 // global hkSse_floatThree 144575c60 HighGlobal uint[4] (16)
 
 void __thiscall
-hkpLinearParametricCurve::getTangent
-          (hkpLinearParametricCurve *this,float param_1,hkVector4f *param_2)
+hkpLinearParametricCurve::getTangent(hkpLinearParametricCurve *this,float t,hkVector4f *tangent)
 
 {
   int iVar1;
@@ -323,7 +322,7 @@ hkpLinearParametricCurve::getTangent
   fVar27 = auVar8._4_4_ * auVar6._4_4_;
   fVar28 = auVar8._8_4_ * auVar6._8_4_;
   fVar29 = auVar8._12_4_ * auVar6._12_4_;
-  auVar8 = vshufps_avx(ZEXT416((uint)param_1),ZEXT416((uint)param_1),0);
+  auVar8 = vshufps_avx(ZEXT416((uint)t),ZEXT416((uint)t),0);
   iVar2 = *(int *)&(this->m_points).field_0x8;
   auVar6 = vpmaxsd_avx(ZEXT416(0),ZEXT416((uint)(int)auVar8._0_4_));
   iVar7 = auVar6._0_4_;
@@ -341,7 +340,7 @@ hkpLinearParametricCurve::getTangent
   auVar24._12_4_ = 0;
   auVar11 = vsubps_avx(*(undefined1 (*) [16])(*(longlong *)&this->m_points + lVar3),
                        *(undefined1 (*) [16])(lVar4 + *(longlong *)&this->m_points));
-  *(undefined1 (*) [16])(param_2->m_quad).m128_f32 = auVar11;
+  *(undefined1 (*) [16])(tangent->m_quad).m128_f32 = auVar11;
   auVar12 = vdpps_avx(auVar11,auVar11,0x7f);
   auVar9 = vrsqrtps_avx(auVar12);
   auVar6 = vcmpps_avx(auVar12,auVar24,2);
@@ -365,7 +364,7 @@ hkpLinearParametricCurve::getTangent
        (float)(~auVar6._12_4_ & (uint)(auVar9._12_4_ * fVar20 * (float)0x3f000000)) * auVar11._12_4_
   ;
   auVar6 = vsubps_avx(auVar8,auVar12);
-  *(undefined1 (*) [16])(param_2->m_quad).m128_f32 = auVar25;
+  *(undefined1 (*) [16])(tangent->m_quad).m128_f32 = auVar25;
   if ((auVar6._0_4_ < fVar17) && (0 < iVar7)) {
     iVar5 = iVar5 + -1;
     lVar3 = (longlong)iVar5 * 0x10;
@@ -410,7 +409,7 @@ hkpLinearParametricCurve::getTangent
     auVar12 = vdpps_avx((undefined1  [16])_Var21,(undefined1  [16])_Var21,0x7f);
     auVar9 = vrsqrtps_avx(auVar12);
     auVar6 = vcmpps_avx(auVar12,auVar24,2);
-    param_2->m_quad = _Var21;
+    tangent->m_quad = _Var21;
     fVar16 = auVar9._0_4_;
     fVar18 = auVar9._4_4_;
     fVar19 = auVar9._8_4_;
@@ -429,7 +428,7 @@ hkpLinearParametricCurve::getTangent
     auVar25._12_4_ =
          (float)(~auVar6._12_4_ & (uint)(auVar12._12_4_ * fVar20 * (float)0x3f000000)) *
          _Var21._12_4_;
-    *(undefined1 (*) [16])(param_2->m_quad).m128_f32 = auVar25;
+    *(undefined1 (*) [16])(tangent->m_quad).m128_f32 = auVar25;
   }
   auVar6._0_4_ = (float)iVar5;
   auVar6._4_8_ = SUB128(ZEXT812(0),4);
@@ -474,7 +473,7 @@ hkpLinearParametricCurve::getTangent
     auVar8 = vdpps_avx((undefined1  [16])_Var22,(undefined1  [16])_Var22,0x7f);
     auVar23 = vrsqrtps_avx(auVar8);
     auVar6 = vcmpps_avx(auVar8,auVar24,2);
-    param_2->m_quad = _Var22;
+    tangent->m_quad = _Var22;
     fVar17 = auVar23._0_4_;
     fVar26 = auVar23._4_4_;
     fVar27 = auVar23._8_4_;
@@ -484,13 +483,13 @@ hkpLinearParametricCurve::getTangent
     auVar13._8_4_ = fVar27 * auVar8._8_4_ * fVar27;
     auVar13._12_4_ = fVar28 * auVar8._12_4_ * fVar28;
     auVar8 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatThree,auVar13);
-    (param_2->m_quad).m128_f32[0] =
+    (tangent->m_quad).m128_f32[0] =
          (float)(~auVar6._0_4_ & (uint)(auVar8._0_4_ * fVar17 * (float)0x3f000000)) * _Var22._0_4_;
-    (param_2->m_quad).m128_f32[1] =
+    (tangent->m_quad).m128_f32[1] =
          (float)(~auVar6._4_4_ & (uint)(auVar8._4_4_ * fVar26 * (float)0x3f000000)) * _Var22._4_4_;
-    (param_2->m_quad).m128_f32[2] =
+    (tangent->m_quad).m128_f32[2] =
          (float)(~auVar6._8_4_ & (uint)(auVar8._8_4_ * fVar27 * (float)0x3f000000)) * _Var22._8_4_;
-    (param_2->m_quad).m128_f32[3] =
+    (tangent->m_quad).m128_f32[3] =
          (float)(~auVar6._12_4_ & (uint)(auVar8._12_4_ * fVar28 * (float)0x3f000000)) *
          _Var22._12_4_;
   }
@@ -519,7 +518,7 @@ float __thiscall hkpLinearParametricCurve::getEnd(hkpLinearParametricCurve *this
 // 143090D50  getLengthFromStart  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/constraint/data/pointtopath/hkplinearparametriccurve.cpp:255)
 
 float __thiscall
-hkpLinearParametricCurve::getLengthFromStart(hkpLinearParametricCurve *this,float param_1)
+hkpLinearParametricCurve::getLengthFromStart(hkpLinearParametricCurve *this,float t)
 
 {
   int iVar1;
@@ -532,7 +531,7 @@ hkpLinearParametricCurve::getLengthFromStart(hkpLinearParametricCurve *this,floa
   
   iVar1 = *(int *)&(this->m_points).field_0x8;
   lVar2 = *(longlong *)&this->m_distance;
-  auVar3 = vpmaxsd_avx(ZEXT416(0),ZEXT416((uint)(int)param_1));
+  auVar3 = vpmaxsd_avx(ZEXT416(0),ZEXT416((uint)(int)t));
   iVar6 = auVar3._0_4_;
   iVar4 = iVar1 + -1;
   if (iVar6 < iVar4) {
@@ -544,7 +543,7 @@ hkpLinearParametricCurve::getLengthFromStart(hkpLinearParametricCurve *this,floa
     fVar7 = *(float *)(lVar5 + lVar2) - *(float *)(lVar2 + -8 + (longlong)iVar1 * 4);
     iVar6 = iVar4;
   }
-  return (param_1 - (float)iVar6) * fVar7 + *(float *)(lVar5 + lVar2);
+  return (t - (float)iVar6) * fVar7 + *(float *)(lVar5 + lVar2);
 }
 
 
@@ -556,8 +555,7 @@ hkpLinearParametricCurve::getLengthFromStart(hkpLinearParametricCurve *this,floa
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __thiscall
-hkpLinearParametricCurve::getBinormal
-          (hkpLinearParametricCurve *this,float param_1,hkVector4f *param_2)
+hkpLinearParametricCurve::getBinormal(hkpLinearParametricCurve *this,float t,hkVector4f *up)
 
 {
   undefined1 auVar1 [16];
@@ -578,7 +576,7 @@ hkpLinearParametricCurve::getBinormal
   ulonglong local_28;
   
   auVar3._4_60_ = in_register_00001244;
-  auVar3._0_4_ = param_1;
+  auVar3._0_4_ = t;
   local_28 = __security_cookie ^ (ulonglong)auStack_58;
   (**(code **)(this->_padding_ + 0x28))(this,auVar3._0_8_,local_38);
   auVar2 = vdpps_avx(local_38,(undefined1  [16])g_vectorfConstants[0x21],0x7f);
@@ -619,7 +617,7 @@ hkpLinearParametricCurve::getBinormal
   auVar1 = vdpps_avx(auVar2,auVar2,0x7f);
   auVar4 = vcmpps_avx(auVar1,ZEXT816(0) << 0x20,2);
   auVar8 = vrsqrtps_avx(auVar1);
-  *(undefined1 (*) [16])(param_2->m_quad).m128_f32 = auVar2;
+  *(undefined1 (*) [16])(up->m_quad).m128_f32 = auVar2;
   fVar9 = auVar8._0_4_;
   fVar10 = auVar8._4_4_;
   fVar11 = auVar8._8_4_;
@@ -629,13 +627,13 @@ hkpLinearParametricCurve::getBinormal
   auVar5._8_4_ = fVar11 * auVar1._8_4_ * fVar11;
   auVar5._12_4_ = fVar12 * auVar1._12_4_ * fVar12;
   auVar1 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatThree,auVar5);
-  (param_2->m_quad).m128_f32[0] =
+  (up->m_quad).m128_f32[0] =
        (float)(~auVar4._0_4_ & (uint)(auVar1._0_4_ * fVar9 * (float)0x3f000000)) * auVar2._0_4_;
-  (param_2->m_quad).m128_f32[1] =
+  (up->m_quad).m128_f32[1] =
        (float)(~auVar4._4_4_ & (uint)(auVar1._4_4_ * fVar10 * (float)0x3f000000)) * auVar2._4_4_;
-  (param_2->m_quad).m128_f32[2] =
+  (up->m_quad).m128_f32[2] =
        (float)(~auVar4._8_4_ & (uint)(auVar1._8_4_ * fVar11 * (float)0x3f000000)) * auVar2._8_4_;
-  (param_2->m_quad).m128_f32[3] =
+  (up->m_quad).m128_f32[3] =
        (float)(~auVar4._12_4_ & (uint)(auVar1._12_4_ * fVar12 * (float)0x3f000000)) * auVar2._12_4_;
   return;
 }
@@ -644,8 +642,7 @@ hkpLinearParametricCurve::getBinormal
 // 1430908D0  addPoint  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/constraint/data/pointtopath/hkplinearparametriccurve.cpp:298)
 // global hkSse_floatThree 144575c60 HighGlobal uint[4] (16)
 
-void __thiscall
-hkpLinearParametricCurve::addPoint(hkpLinearParametricCurve *this,hkVector4f *param_1)
+void __thiscall hkpLinearParametricCurve::addPoint(hkpLinearParametricCurve *this,hkVector4f *p)
 
 {
   undefined1 *puVar1;
@@ -665,9 +662,9 @@ hkpLinearParametricCurve::addPoint(hkpLinearParametricCurve *this,hkVector4f *pa
     hkArrayUtil::_reserveMore(phVar6,&this->m_points,0x10);
     uVar8 = *(uint *)&(this->m_points).field_0x8;
   }
-  uVar5 = (param_1->m_quad).m128_u64[1];
+  uVar5 = (p->m_quad).m128_u64[1];
   puVar7 = (ulong64 *)((longlong)(int)uVar8 * 0x10 + *(longlong *)&this->m_points);
-  *puVar7 = (param_1->m_quad).m128_u64[0];
+  *puVar7 = (p->m_quad).m128_u64[0];
   puVar7[1] = uVar5;
   puVar1 = &(this->m_points).field_0x8;
   *(int *)puVar1 = *(int *)puVar1 + 1;
@@ -684,7 +681,7 @@ hkpLinearParametricCurve::addPoint(hkpLinearParametricCurve *this,hkVector4f *pa
     *(int *)puVar1 = *(int *)puVar1 + 1;
   }
   else {
-    auVar4 = vsubps_avx((undefined1  [16])param_1->m_quad,
+    auVar4 = vsubps_avx((undefined1  [16])p->m_quad,
                         *(undefined1 (*) [16])
                          (*(longlong *)&this->m_points + ((longlong)iVar2 + -2) * 0x10));
     auVar3 = vdpps_avx(auVar4,auVar4,0x7f);
@@ -726,10 +723,10 @@ float __thiscall hkpLinearParametricCurve::getSmoothingFactor(hkpLinearParametri
 // 143091690  setSmoothingFactor  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/constraint/data/pointtopath/hkplinearparametriccurve.cpp:329)
 
 void __thiscall
-hkpLinearParametricCurve::setSmoothingFactor(hkpLinearParametricCurve *this,float param_1)
+hkpLinearParametricCurve::setSmoothingFactor(hkpLinearParametricCurve *this,float smooth)
 
 {
-  this->m_smoothingFactor = param_1;
+  this->m_smoothingFactor = smooth;
   return;
 }
 
@@ -738,21 +735,21 @@ hkpLinearParametricCurve::setSmoothingFactor(hkpLinearParametricCurve *this,floa
 
 void __thiscall
 hkpLinearParametricCurve::getPointsToDraw
-          (hkpLinearParametricCurve *this,hkArray<hkVector4f,hkContainerHeapAllocator> *param_1)
+          (hkpLinearParametricCurve *this,hkArray<hkVector4f,hkContainerHeapAllocator> *pathPoints)
 
 {
-  int iVar1;
-  hkVector4f *phVar2;
-  hkMemoryAllocator *phVar3;
+  int numElem;
+  hkVector4f *src;
+  hkMemoryAllocator *mem;
   
-  iVar1 = *(int *)&(this->m_points).field_0x8;
-  phVar2 = *(hkVector4f **)&this->m_points;
-  phVar3 = hkMemHeapAllocator();
-  if ((int)(*(uint *)&param_1->field_0xc & 0x3fffffff) < iVar1) {
-    hkArrayUtil::_reserve(phVar3,param_1,iVar1,0x10);
+  numElem = *(int *)&(this->m_points).field_0x8;
+  src = *(hkVector4f **)&this->m_points;
+  mem = hkMemHeapAllocator();
+  if ((int)(*(uint *)&pathPoints->field_0xc & 0x3fffffff) < numElem) {
+    hkArrayUtil::_reserve(mem,pathPoints,numElem,0x10);
   }
-  hkArrayBase<hkVector4f>::copy<hkVector4f>(*(hkVector4f **)param_1,phVar2,iVar1);
-  *(int *)&param_1->field_0x8 = iVar1;
+  hkArrayBase<hkVector4f>::copy<hkVector4f>(*(hkVector4f **)pathPoints,src,numElem);
+  *(int *)&pathPoints->field_0x8 = numElem;
   return;
 }
 
@@ -760,7 +757,8 @@ hkpLinearParametricCurve::getPointsToDraw
 // 1430916A0  transformPoints  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/constraint/data/pointtopath/hkplinearparametriccurve.cpp:348)
 
 void __thiscall
-hkpLinearParametricCurve::transformPoints(hkpLinearParametricCurve *this,hkTransformf *param_1)
+hkpLinearParametricCurve::transformPoints
+          (hkpLinearParametricCurve *this,hkTransformf *transformation)
 
 {
   float *pfVar1;
@@ -788,25 +786,25 @@ hkpLinearParametricCurve::transformPoints(hkpLinearParametricCurve *this,hkTrans
     do {
       auVar2 = *(undefined1 (*) [16])(lVar18 + *(longlong *)&this->m_points);
       auVar3 = vshufps_avx(auVar2,auVar2,0x55);
-      fVar5 = *(float *)&(param_1->m_rotation).field_0x14;
-      fVar6 = *(float *)&(param_1->m_rotation).field_0x18;
-      fVar7 = *(float *)&(param_1->m_rotation).field_0x1c;
+      fVar5 = *(float *)&(transformation->m_rotation).field_0x14;
+      fVar6 = *(float *)&(transformation->m_rotation).field_0x18;
+      fVar7 = *(float *)&(transformation->m_rotation).field_0x1c;
       auVar4 = vshufps_avx(auVar2,auVar2,0);
-      fVar8 = *(float *)&(param_1->m_rotation).field_0x4;
-      fVar9 = *(float *)&(param_1->m_rotation).field_0x8;
-      fVar10 = *(float *)&(param_1->m_rotation).field_0xc;
+      fVar8 = *(float *)&(transformation->m_rotation).field_0x4;
+      fVar9 = *(float *)&(transformation->m_rotation).field_0x8;
+      fVar10 = *(float *)&(transformation->m_rotation).field_0xc;
       auVar2 = vshufps_avx(auVar2,auVar2,0xaa);
-      fVar11 = *(float *)&(param_1->m_rotation).field_0x24;
-      fVar12 = *(float *)&(param_1->m_rotation).field_0x28;
-      fVar13 = *(float *)&(param_1->m_rotation).field_0x2c;
-      fVar14 = (param_1->m_translation).m_quad.m128_f32[1];
-      fVar15 = (param_1->m_translation).m_quad.m128_f32[2];
-      fVar16 = (param_1->m_translation).m_quad.m128_f32[3];
+      fVar11 = *(float *)&(transformation->m_rotation).field_0x24;
+      fVar12 = *(float *)&(transformation->m_rotation).field_0x28;
+      fVar13 = *(float *)&(transformation->m_rotation).field_0x2c;
+      fVar14 = (transformation->m_translation).m_quad.m128_f32[1];
+      fVar15 = (transformation->m_translation).m_quad.m128_f32[2];
+      fVar16 = (transformation->m_translation).m_quad.m128_f32[3];
       pfVar1 = (float *)(lVar18 + *(longlong *)&this->m_points);
-      *pfVar1 = auVar3._0_4_ * *(float *)&(param_1->m_rotation).field_0x10 +
-                auVar4._0_4_ * *(float *)&param_1->m_rotation +
-                auVar2._0_4_ * *(float *)&(param_1->m_rotation).field_0x20 +
-                (param_1->m_translation).m_quad.m128_f32[0];
+      *pfVar1 = auVar3._0_4_ * *(float *)&(transformation->m_rotation).field_0x10 +
+                auVar4._0_4_ * *(float *)&transformation->m_rotation +
+                auVar2._0_4_ * *(float *)&(transformation->m_rotation).field_0x20 +
+                (transformation->m_translation).m_quad.m128_f32[0];
       pfVar1[1] = auVar3._4_4_ * fVar5 + auVar4._4_4_ * fVar8 + auVar2._4_4_ * fVar11 + fVar14;
       pfVar1[2] = auVar3._8_4_ * fVar6 + auVar4._8_4_ * fVar9 + auVar2._8_4_ * fVar12 + fVar15;
       pfVar1[3] = auVar3._12_4_ * fVar7 + auVar4._12_4_ * fVar10 + auVar2._12_4_ * fVar13 + fVar16;
@@ -826,49 +824,49 @@ hkpParametricCurve * __thiscall hkpLinearParametricCurve::clone(hkpLinearParamet
 
 {
   uint uVar1;
-  int iVar2;
-  float *pfVar3;
-  hkMemoryRouter *phVar4;
+  int numElem;
+  float *src;
+  hkMemoryRouter *phVar2;
   hkpLinearParametricCurve *this_00;
   hkpLinearParametricCurve *this_01;
-  hkMemoryAllocator *phVar5;
-  hkpLinearParametricCurve *phVar6;
-  ulonglong uVar7;
-  undefined1 auVar8 [16];
-  __m128 _Var9;
+  hkMemoryAllocator *mem;
+  hkpLinearParametricCurve *phVar3;
+  ulonglong uVar4;
+  undefined1 auVar5 [16];
+  __m128 _Var6;
   
-  phVar4 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-  if (phVar4 == (hkMemoryRouter *)0x0) {
-    phVar4 = hkMemoryRouter::s_fallbackRouter;
+  phVar2 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+  if (phVar2 == (hkMemoryRouter *)0x0) {
+    phVar2 = hkMemoryRouter::s_fallbackRouter;
   }
   this_00 = (hkpLinearParametricCurve *)
-            (**(code **)((longlong)*phVar4->m_heap + 8))(phVar4->m_heap,0x50);
-  phVar6 = (hkpLinearParametricCurve *)0x0;
-  this_01 = phVar6;
+            (**(code **)((longlong)*phVar2->m_heap + 8))(phVar2->m_heap,0x50);
+  phVar3 = (hkpLinearParametricCurve *)0x0;
+  this_01 = phVar3;
   if (this_00 != (hkpLinearParametricCurve *)0x0) {
     this_01 = hkpLinearParametricCurve(this_00);
   }
   uVar1 = *(uint *)&(this->m_points).field_0x8;
   if (0 < (int)uVar1) {
-    uVar7 = (ulonglong)uVar1;
+    uVar4 = (ulonglong)uVar1;
     do {
-      addPoint(this_01,(hkVector4f *)((longlong)&phVar6->_padding_ + *(longlong *)&this->m_points));
-      phVar6 = (hkpLinearParametricCurve *)&phVar6->_padding_;
-      uVar7 = uVar7 - 1;
-    } while (uVar7 != 0);
+      addPoint(this_01,(hkVector4f *)((longlong)&phVar3->_padding_ + *(longlong *)&this->m_points));
+      phVar3 = (hkpLinearParametricCurve *)&phVar3->_padding_;
+      uVar4 = uVar4 - 1;
+    } while (uVar4 != 0);
   }
   (this_01->m_closedLoop).m_bool = (this->m_closedLoop).m_bool;
-  auVar8 = vpslldq_avx((undefined1  [16])(this->m_dirNotParallelToTangentAlongWholePath).m_quad,4);
-  _Var9 = (__m128)vpsrldq_avx(auVar8,4);
-  (this_01->m_dirNotParallelToTangentAlongWholePath).m_quad = _Var9;
-  iVar2 = *(int *)&(this->m_distance).field_0x8;
-  pfVar3 = *(float **)&this->m_distance;
-  phVar5 = hkMemHeapAllocator();
-  if ((int)(*(uint *)&(this_01->m_distance).field_0xc & 0x3fffffff) < iVar2) {
-    hkArrayUtil::_reserve(phVar5,&this_01->m_distance,iVar2,4);
+  auVar5 = vpslldq_avx((undefined1  [16])(this->m_dirNotParallelToTangentAlongWholePath).m_quad,4);
+  _Var6 = (__m128)vpsrldq_avx(auVar5,4);
+  (this_01->m_dirNotParallelToTangentAlongWholePath).m_quad = _Var6;
+  numElem = *(int *)&(this->m_distance).field_0x8;
+  src = *(float **)&this->m_distance;
+  mem = hkMemHeapAllocator();
+  if ((int)(*(uint *)&(this_01->m_distance).field_0xc & 0x3fffffff) < numElem) {
+    hkArrayUtil::_reserve(mem,&this_01->m_distance,numElem,4);
   }
-  hkArrayBase<float>::copy<float>(*(float **)&this_01->m_distance,pfVar3,iVar2);
-  *(int *)&(this_01->m_distance).field_0x8 = iVar2;
+  hkArrayBase<float>::copy<float>(*(float **)&this_01->m_distance,src,numElem);
+  *(int *)&(this_01->m_distance).field_0x8 = numElem;
   this_01->m_smoothingFactor = this->m_smoothingFactor;
   return (hkpParametricCurve *)this_01;
 }

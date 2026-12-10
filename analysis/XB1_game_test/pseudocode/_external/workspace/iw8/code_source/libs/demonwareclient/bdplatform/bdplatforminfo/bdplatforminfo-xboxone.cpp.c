@@ -37,13 +37,13 @@ void __cdecl bdPlatformInfo::reset(void)
 // global s_deviceIDInitialized 1564c5cc0 HighGlobal bool (1)
 // global s_deviceID 1564c5cd8 HighGlobal undefined4 (4)
 
-uint __cdecl bdPlatformInfo::getConsoleId(uchar *param_1,uint param_2)
+uint __cdecl bdPlatformInfo::getConsoleId(uchar *id,uint size)
 
 {
   undefined8 uVar1;
   
   uVar1 = s_deviceID._8_8_;
-  if (param_1 != (uchar *)0x0) {
+  if (id != (uchar *)0x0) {
     if (!s_deviceIDInitialized) {
       bdLogMessage(BD_LOG_WARNING,"warn/","bdPlatform",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatforminfo\\bdplatforminfo-xboxone.cpp"
@@ -51,16 +51,16 @@ uint __cdecl bdPlatformInfo::getConsoleId(uchar *param_1,uint param_2)
                    "Cannot retrieve XboxOne ConsoleID before authentication");
       return 0;
     }
-    if (param_2 < 0x14) {
+    if (size < 0x14) {
       bdLogMessage(BD_LOG_WARNING,"warn/","bdPlatform",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatforminfo\\bdplatforminfo-xboxone.cpp"
                    ,"bdPlatformInfo::getConsoleId",0x2e,
                    "id[%u] is too small to write %u byte console ID to");
       return 0;
     }
-    *(undefined8 *)param_1 = s_deviceID._0_8_;
-    *(undefined8 *)(param_1 + 8) = uVar1;
-    *(undefined4 *)(param_1 + 0x10) = s_deviceID._16_4_;
+    *(undefined8 *)id = s_deviceID._0_8_;
+    *(undefined8 *)(id + 8) = uVar1;
+    *(undefined4 *)(id + 0x10) = s_deviceID._16_4_;
   }
   return 0x14;
 }

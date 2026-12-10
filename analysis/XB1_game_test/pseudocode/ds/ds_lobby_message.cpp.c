@@ -8,11 +8,11 @@
 
 void __cdecl
 DsLobbyMessage::AddHandler
-          (DsLobbyMessageId param_1,_func___cdecl_void_DsLobbyMessage_ptr_void_ptr *param_2,
-          void *param_3)
+          (DsLobbyMessageId messageId,_func___cdecl_void_DsLobbyMessage_ptr_void_ptr *messageHandler
+          ,void *userData)
 
 {
-  if (param_1 != DS_LOBBY_MESSAGE_CLIENT_TASK) {
+  if (messageId != DS_LOBBY_MESSAGE_CLIENT_TASK) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ds\\ds_lobby_message.cpp",0x13,
                        ASSERT_TYPE_ASSERT,
@@ -24,8 +24,8 @@ DsLobbyMessage::AddHandler
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ds\\ds_lobby_message.cpp",0x14,
                        ASSERT_TYPE_ASSERT,"(s_handlers[messageId].func == nullptr)","%s");
   }
-  s_handlers[0].func = param_2;
-  s_handlers[0].userData = param_3;
+  s_handlers[0].func = messageHandler;
+  s_handlers[0].userData = userData;
   return;
 }
 
@@ -39,7 +39,7 @@ DsLobbyMessage::AddHandler
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl DsLobbyMessage::Handle(char *param_1,netadr_t *param_2,msg_t *param_3)
+bool __cdecl DsLobbyMessage::Handle(char *cmd,netadr_t *from,msg_t *stream)
 
 {
   char *pcVar1;
@@ -55,14 +55,14 @@ bool __cdecl DsLobbyMessage::Handle(char *param_1,netadr_t *param_2,msg_t *param
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_568;
   pcVar6 = "dslobby";
-  if (param_1 == (char *)0x0) {
+  if (cmd == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
   }
   lVar7 = 0x7fffffff;
   do {
-    pcVar1 = param_1 + -0x143d62628 + (longlong)pcVar6;
+    pcVar1 = cmd + -0x143d62628 + (longlong)pcVar6;
     cVar2 = *pcVar6;
     pcVar6 = pcVar6 + 1;
     if (lVar7 == 0) break;
@@ -73,19 +73,19 @@ bool __cdecl DsLobbyMessage::Handle(char *param_1,netadr_t *param_2,msg_t *param
   } while (*pcVar1 != '\0');
   local_518.m_id = DS_LOBBY_MESSAGE_INVALID;
   memset(local_518.m_buffer,0,0x4c0);
-  local_518.m_stream.overflowed = param_3->overflowed;
-  local_518.m_stream.readOnly = param_3->readOnly;
-  local_518.m_stream.data = param_3->data;
-  local_518.m_stream.splitData = param_3->splitData;
-  local_518.m_stream.maxsize = param_3->maxsize;
-  local_518.m_stream.cursize = param_3->cursize;
-  local_518.m_stream.splitSize = param_3->splitSize;
-  local_518.m_stream.readcount = param_3->readcount;
-  local_518.m_stream.bit = param_3->bit;
-  local_518.m_stream.lastEntityRef = param_3->lastEntityRef;
-  local_518.m_stream.targetLocalNetID = param_3->targetLocalNetID;
-  local_518.m_stream._49_3_ = *(undefined3 *)&param_3->field_0x31;
-  local_518.m_stream.compressionFlags = param_3->compressionFlags;
+  local_518.m_stream.overflowed = stream->overflowed;
+  local_518.m_stream.readOnly = stream->readOnly;
+  local_518.m_stream.data = stream->data;
+  local_518.m_stream.splitData = stream->splitData;
+  local_518.m_stream.maxsize = stream->maxsize;
+  local_518.m_stream.cursize = stream->cursize;
+  local_518.m_stream.splitSize = stream->splitSize;
+  local_518.m_stream.readcount = stream->readcount;
+  local_518.m_stream.bit = stream->bit;
+  local_518.m_stream.lastEntityRef = stream->lastEntityRef;
+  local_518.m_stream.targetLocalNetID = stream->targetLocalNetID;
+  local_518.m_stream._49_3_ = *(undefined3 *)&stream->field_0x31;
+  local_518.m_stream.compressionFlags = stream->compressionFlags;
   pPVar3 = Lobby_GetPartyData();
   if (pPVar3->inParty != 0) {
     lVar4 = MSG_ReadBits(&local_518.m_stream,1);
@@ -124,7 +124,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-DsLobbyMessage * __thiscall DsLobbyMessage::DsLobbyMessage(DsLobbyMessage *this,msg_t *param_1)
+DsLobbyMessage * __thiscall DsLobbyMessage::DsLobbyMessage(DsLobbyMessage *this,msg_t *stream)
 
 {
   uchar *puVar1;
@@ -150,27 +150,27 @@ DsLobbyMessage * __thiscall DsLobbyMessage::DsLobbyMessage(DsLobbyMessage *this,
   (this->m_stream).targetLocalNetID = NS_CLIENT1;
   *(undefined3 *)&(this->m_stream).field_0x31 = 0;
   (this->m_stream).compressionFlags = 0;
-  iVar3 = param_1->readOnly;
-  puVar1 = param_1->data;
-  puVar2 = param_1->splitData;
-  iVar4 = param_1->maxsize;
-  iVar5 = param_1->cursize;
-  (this->m_stream).overflowed = param_1->overflowed;
+  iVar3 = stream->readOnly;
+  puVar1 = stream->data;
+  puVar2 = stream->splitData;
+  iVar4 = stream->maxsize;
+  iVar5 = stream->cursize;
+  (this->m_stream).overflowed = stream->overflowed;
   (this->m_stream).readOnly = iVar3;
   (this->m_stream).data = puVar1;
   (this->m_stream).splitData = puVar2;
   (this->m_stream).maxsize = iVar4;
   (this->m_stream).cursize = iVar5;
-  iVar3 = param_1->readcount;
-  iVar4 = param_1->bit;
-  iVar5 = param_1->lastEntityRef;
-  (this->m_stream).splitSize = param_1->splitSize;
+  iVar3 = stream->readcount;
+  iVar4 = stream->bit;
+  iVar5 = stream->lastEntityRef;
+  (this->m_stream).splitSize = stream->splitSize;
   (this->m_stream).readcount = iVar3;
   (this->m_stream).bit = iVar4;
   (this->m_stream).lastEntityRef = iVar5;
-  uVar6 = *(undefined3 *)&param_1->field_0x31;
-  uVar7 = param_1->compressionFlags;
-  (this->m_stream).targetLocalNetID = param_1->targetLocalNetID;
+  uVar6 = *(undefined3 *)&stream->field_0x31;
+  uVar7 = stream->compressionFlags;
+  (this->m_stream).targetLocalNetID = stream->targetLocalNetID;
   *(undefined3 *)&(this->m_stream).field_0x31 = uVar6;
   (this->m_stream).compressionFlags = uVar7;
   return this;
@@ -181,17 +181,16 @@ DsLobbyMessage * __thiscall DsLobbyMessage::DsLobbyMessage(DsLobbyMessage *this,
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-DsLobbyMessage * __thiscall
-DsLobbyMessage::DsLobbyMessage(DsLobbyMessage *this,DsLobbyMessageId param_1)
+DsLobbyMessage * __thiscall DsLobbyMessage::DsLobbyMessage(DsLobbyMessage *this,DsLobbyMessageId id)
 
 {
-  msg_t *pmVar1;
+  msg_t *buf;
   
-  this->m_id = param_1;
+  this->m_id = id;
   memset(this->m_buffer,0,0x4c0);
-  pmVar1 = &this->m_stream;
-  pmVar1->overflowed = 0;
-  pmVar1->readOnly = 0;
+  buf = &this->m_stream;
+  buf->overflowed = 0;
+  buf->readOnly = 0;
   (this->m_stream).data = (uchar *)0x0;
   (this->m_stream).splitData = (uchar *)0x0;
   (this->m_stream).maxsize = 0;
@@ -203,7 +202,7 @@ DsLobbyMessage::DsLobbyMessage(DsLobbyMessage *this,DsLobbyMessageId param_1)
   (this->m_stream).targetLocalNetID = NS_CLIENT1;
   *(undefined3 *)&(this->m_stream).field_0x31 = 0;
   (this->m_stream).compressionFlags = 0;
-  MSG_Init(pmVar1,this->m_buffer,0x4c0);
+  MSG_Init(buf,this->m_buffer,0x4c0);
   return this;
 }
 
@@ -277,7 +276,7 @@ msg_t * __thiscall DsLobbyMessage::GetStream(DsLobbyMessage *this)
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl DsLobbyMessage::Dispatch(DsLobbyMessage *param_1)
+void __cdecl DsLobbyMessage::Dispatch(DsLobbyMessage *message)
 
 {
   PartyData *pPVar1;
@@ -286,7 +285,7 @@ void __cdecl DsLobbyMessage::Dispatch(DsLobbyMessage *param_1)
   
   pPVar1 = Lobby_GetPartyData();
   if (pPVar1->inParty != 0) {
-    lVar2 = MSG_ReadBits(&param_1->m_stream,1);
+    lVar2 = MSG_ReadBits(&message->m_stream,1);
     DVar3 = (DsLobbyMessageId)lVar2;
     if (0xffffffff < lVar2 + 0x80000000U) {
                     /* WARNING: Subroutine does not return */
@@ -294,9 +293,9 @@ void __cdecl DsLobbyMessage::Dispatch(DsLobbyMessage *param_1)
                          ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
     }
     if (DVar3 < 2) {
-      param_1->m_id = DVar3;
+      message->m_id = DVar3;
       if (s_handlers[(int)DVar3].func != (_func___cdecl_void_DsLobbyMessage_ptr_void_ptr *)0x0) {
-        (*s_handlers[(int)DVar3].func)(param_1,s_handlers[(int)DVar3].userData);
+        (*s_handlers[(int)DVar3].func)(message,s_handlers[(int)DVar3].userData);
       }
     }
   }

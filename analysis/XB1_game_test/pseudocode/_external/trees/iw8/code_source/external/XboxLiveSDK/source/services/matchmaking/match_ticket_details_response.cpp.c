@@ -20,10 +20,10 @@ xbox::services::matchmaking::match_ticket_details_response::match_ticket_details
 
 match_ticket_details_response * __thiscall
 xbox::services::matchmaking::match_ticket_details_response::match_ticket_details_response
-          (match_ticket_details_response *this,ticket_status param_1,
-          duration<__int64,std::ratio<1,1>_> param_2,preserve_session_mode param_3,
-          multiplayer_session_reference *param_4,multiplayer_session_reference *param_5,
-          value param_6)
+          (match_ticket_details_response *this,ticket_status matchStatus,
+          duration<__int64,std::ratio<1,1>_> estimatedWaitTime,preserve_session_mode preserveSession
+          ,multiplayer_session_reference *ticketSession,multiplayer_session_reference *targetSession
+          ,value ticketAttributes)
 
 {
   longlong *plVar1;
@@ -31,89 +31,91 @@ xbox::services::matchmaking::match_ticket_details_response::match_ticket_details
   undefined8 uVar3;
   undefined8 uVar4;
   
-  this->m_matchStatus = param_1;
-  (this->m_estimatedWaitTime)._MyRep = param_2._MyRep;
-  this->m_preserveSession = param_3;
+  this->m_matchStatus = matchStatus;
+  (this->m_estimatedWaitTime)._MyRep = estimatedWaitTime._MyRep;
+  this->m_preserveSession = preserveSession;
   *(undefined8 *)&(this->m_ticketSession).m_serviceConfigurationId.field_0x10 = 0;
   *(undefined8 *)&(this->m_ticketSession).m_serviceConfigurationId.field_0x18 = 0;
-  uVar2 = *(undefined8 *)&(param_4->m_serviceConfigurationId).field_0x8;
-  uVar3 = *(undefined8 *)&(param_4->m_serviceConfigurationId).field_0x10;
-  uVar4 = *(undefined8 *)&(param_4->m_serviceConfigurationId).field_0x18;
+  uVar2 = *(undefined8 *)&(ticketSession->m_serviceConfigurationId).field_0x8;
+  uVar3 = *(undefined8 *)&(ticketSession->m_serviceConfigurationId).field_0x10;
+  uVar4 = *(undefined8 *)&(ticketSession->m_serviceConfigurationId).field_0x18;
   *(undefined8 *)&(this->m_ticketSession).m_serviceConfigurationId =
-       *(undefined8 *)&param_4->m_serviceConfigurationId;
+       *(undefined8 *)&ticketSession->m_serviceConfigurationId;
   *(undefined8 *)&(this->m_ticketSession).m_serviceConfigurationId.field_0x8 = uVar2;
   *(undefined8 *)&(this->m_ticketSession).m_serviceConfigurationId.field_0x10 = uVar3;
   *(undefined8 *)&(this->m_ticketSession).m_serviceConfigurationId.field_0x18 = uVar4;
-  *(undefined8 *)&(param_4->m_serviceConfigurationId).field_0x10 = 0;
-  *(undefined8 *)&(param_4->m_serviceConfigurationId).field_0x18 = 7;
-  *(undefined2 *)&param_4->m_serviceConfigurationId = 0;
+  *(undefined8 *)&(ticketSession->m_serviceConfigurationId).field_0x10 = 0;
+  *(undefined8 *)&(ticketSession->m_serviceConfigurationId).field_0x18 = 7;
+  *(undefined2 *)&ticketSession->m_serviceConfigurationId = 0;
   *(undefined8 *)&(this->m_ticketSession).m_sessionTemplateName.field_0x10 = 0;
   *(undefined8 *)&(this->m_ticketSession).m_sessionTemplateName.field_0x18 = 0;
-  uVar2 = *(undefined8 *)&(param_4->m_sessionTemplateName).field_0x8;
-  uVar3 = *(undefined8 *)&(param_4->m_sessionTemplateName).field_0x10;
-  uVar4 = *(undefined8 *)&(param_4->m_sessionTemplateName).field_0x18;
+  uVar2 = *(undefined8 *)&(ticketSession->m_sessionTemplateName).field_0x8;
+  uVar3 = *(undefined8 *)&(ticketSession->m_sessionTemplateName).field_0x10;
+  uVar4 = *(undefined8 *)&(ticketSession->m_sessionTemplateName).field_0x18;
   *(undefined8 *)&(this->m_ticketSession).m_sessionTemplateName =
-       *(undefined8 *)&param_4->m_sessionTemplateName;
+       *(undefined8 *)&ticketSession->m_sessionTemplateName;
   *(undefined8 *)&(this->m_ticketSession).m_sessionTemplateName.field_0x8 = uVar2;
   *(undefined8 *)&(this->m_ticketSession).m_sessionTemplateName.field_0x10 = uVar3;
   *(undefined8 *)&(this->m_ticketSession).m_sessionTemplateName.field_0x18 = uVar4;
-  *(undefined8 *)&(param_4->m_sessionTemplateName).field_0x10 = 0;
-  *(undefined8 *)&(param_4->m_sessionTemplateName).field_0x18 = 7;
-  *(undefined2 *)&param_4->m_sessionTemplateName = 0;
+  *(undefined8 *)&(ticketSession->m_sessionTemplateName).field_0x10 = 0;
+  *(undefined8 *)&(ticketSession->m_sessionTemplateName).field_0x18 = 7;
+  *(undefined2 *)&ticketSession->m_sessionTemplateName = 0;
   *(undefined8 *)&(this->m_ticketSession).m_sessionName.field_0x10 = 0;
   *(undefined8 *)&(this->m_ticketSession).m_sessionName.field_0x18 = 0;
-  uVar2 = *(undefined8 *)&(param_4->m_sessionName).field_0x8;
-  uVar3 = *(undefined8 *)&(param_4->m_sessionName).field_0x10;
-  uVar4 = *(undefined8 *)&(param_4->m_sessionName).field_0x18;
-  *(undefined8 *)&(this->m_ticketSession).m_sessionName = *(undefined8 *)&param_4->m_sessionName;
+  uVar2 = *(undefined8 *)&(ticketSession->m_sessionName).field_0x8;
+  uVar3 = *(undefined8 *)&(ticketSession->m_sessionName).field_0x10;
+  uVar4 = *(undefined8 *)&(ticketSession->m_sessionName).field_0x18;
+  *(undefined8 *)&(this->m_ticketSession).m_sessionName =
+       *(undefined8 *)&ticketSession->m_sessionName;
   *(undefined8 *)&(this->m_ticketSession).m_sessionName.field_0x8 = uVar2;
   *(undefined8 *)&(this->m_ticketSession).m_sessionName.field_0x10 = uVar3;
   *(undefined8 *)&(this->m_ticketSession).m_sessionName.field_0x18 = uVar4;
-  *(undefined8 *)&(param_4->m_sessionName).field_0x10 = 0;
-  *(undefined8 *)&(param_4->m_sessionName).field_0x18 = 7;
-  *(undefined2 *)&param_4->m_sessionName = 0;
+  *(undefined8 *)&(ticketSession->m_sessionName).field_0x10 = 0;
+  *(undefined8 *)&(ticketSession->m_sessionName).field_0x18 = 7;
+  *(undefined2 *)&ticketSession->m_sessionName = 0;
   *(undefined8 *)&(this->m_targetSession).m_serviceConfigurationId.field_0x10 = 0;
   *(undefined8 *)&(this->m_targetSession).m_serviceConfigurationId.field_0x18 = 0;
-  uVar2 = *(undefined8 *)&(param_5->m_serviceConfigurationId).field_0x8;
-  uVar3 = *(undefined8 *)&(param_5->m_serviceConfigurationId).field_0x10;
-  uVar4 = *(undefined8 *)&(param_5->m_serviceConfigurationId).field_0x18;
+  uVar2 = *(undefined8 *)&(targetSession->m_serviceConfigurationId).field_0x8;
+  uVar3 = *(undefined8 *)&(targetSession->m_serviceConfigurationId).field_0x10;
+  uVar4 = *(undefined8 *)&(targetSession->m_serviceConfigurationId).field_0x18;
   *(undefined8 *)&(this->m_targetSession).m_serviceConfigurationId =
-       *(undefined8 *)&param_5->m_serviceConfigurationId;
+       *(undefined8 *)&targetSession->m_serviceConfigurationId;
   *(undefined8 *)&(this->m_targetSession).m_serviceConfigurationId.field_0x8 = uVar2;
   *(undefined8 *)&(this->m_targetSession).m_serviceConfigurationId.field_0x10 = uVar3;
   *(undefined8 *)&(this->m_targetSession).m_serviceConfigurationId.field_0x18 = uVar4;
-  *(undefined8 *)&(param_5->m_serviceConfigurationId).field_0x10 = 0;
-  *(undefined8 *)&(param_5->m_serviceConfigurationId).field_0x18 = 7;
-  *(undefined2 *)&param_5->m_serviceConfigurationId = 0;
+  *(undefined8 *)&(targetSession->m_serviceConfigurationId).field_0x10 = 0;
+  *(undefined8 *)&(targetSession->m_serviceConfigurationId).field_0x18 = 7;
+  *(undefined2 *)&targetSession->m_serviceConfigurationId = 0;
   *(undefined8 *)&(this->m_targetSession).m_sessionTemplateName.field_0x10 = 0;
   *(undefined8 *)&(this->m_targetSession).m_sessionTemplateName.field_0x18 = 0;
-  uVar2 = *(undefined8 *)&(param_5->m_sessionTemplateName).field_0x8;
-  uVar3 = *(undefined8 *)&(param_5->m_sessionTemplateName).field_0x10;
-  uVar4 = *(undefined8 *)&(param_5->m_sessionTemplateName).field_0x18;
+  uVar2 = *(undefined8 *)&(targetSession->m_sessionTemplateName).field_0x8;
+  uVar3 = *(undefined8 *)&(targetSession->m_sessionTemplateName).field_0x10;
+  uVar4 = *(undefined8 *)&(targetSession->m_sessionTemplateName).field_0x18;
   *(undefined8 *)&(this->m_targetSession).m_sessionTemplateName =
-       *(undefined8 *)&param_5->m_sessionTemplateName;
+       *(undefined8 *)&targetSession->m_sessionTemplateName;
   *(undefined8 *)&(this->m_targetSession).m_sessionTemplateName.field_0x8 = uVar2;
   *(undefined8 *)&(this->m_targetSession).m_sessionTemplateName.field_0x10 = uVar3;
   *(undefined8 *)&(this->m_targetSession).m_sessionTemplateName.field_0x18 = uVar4;
-  *(undefined8 *)&(param_5->m_sessionTemplateName).field_0x10 = 0;
-  *(undefined8 *)&(param_5->m_sessionTemplateName).field_0x18 = 7;
-  *(undefined2 *)&param_5->m_sessionTemplateName = 0;
+  *(undefined8 *)&(targetSession->m_sessionTemplateName).field_0x10 = 0;
+  *(undefined8 *)&(targetSession->m_sessionTemplateName).field_0x18 = 7;
+  *(undefined2 *)&targetSession->m_sessionTemplateName = 0;
   *(undefined8 *)&(this->m_targetSession).m_sessionName.field_0x10 = 0;
   *(undefined8 *)&(this->m_targetSession).m_sessionName.field_0x18 = 0;
-  uVar2 = *(undefined8 *)&(param_5->m_sessionName).field_0x8;
-  uVar3 = *(undefined8 *)&(param_5->m_sessionName).field_0x10;
-  uVar4 = *(undefined8 *)&(param_5->m_sessionName).field_0x18;
-  *(undefined8 *)&(this->m_targetSession).m_sessionName = *(undefined8 *)&param_5->m_sessionName;
+  uVar2 = *(undefined8 *)&(targetSession->m_sessionName).field_0x8;
+  uVar3 = *(undefined8 *)&(targetSession->m_sessionName).field_0x10;
+  uVar4 = *(undefined8 *)&(targetSession->m_sessionName).field_0x18;
+  *(undefined8 *)&(this->m_targetSession).m_sessionName =
+       *(undefined8 *)&targetSession->m_sessionName;
   *(undefined8 *)&(this->m_targetSession).m_sessionName.field_0x8 = uVar2;
   *(undefined8 *)&(this->m_targetSession).m_sessionName.field_0x10 = uVar3;
   *(undefined8 *)&(this->m_targetSession).m_sessionName.field_0x18 = uVar4;
-  *(undefined8 *)&(param_5->m_sessionName).field_0x10 = 0;
-  *(undefined8 *)&(param_5->m_sessionName).field_0x18 = 7;
-  *(undefined2 *)&param_5->m_sessionName = 0;
-  web::json::value::value(&this->m_ticketAttributes,(value *)param_6.m_value);
-  multiplayer::multiplayer_session_reference::~multiplayer_session_reference(param_4);
-  multiplayer::multiplayer_session_reference::~multiplayer_session_reference(param_5);
-  plVar1 = *(longlong **)param_6.m_value;
+  *(undefined8 *)&(targetSession->m_sessionName).field_0x10 = 0;
+  *(undefined8 *)&(targetSession->m_sessionName).field_0x18 = 7;
+  *(undefined2 *)&targetSession->m_sessionName = 0;
+  web::json::value::value(&this->m_ticketAttributes,(value *)ticketAttributes.m_value);
+  multiplayer::multiplayer_session_reference::~multiplayer_session_reference(ticketSession);
+  multiplayer::multiplayer_session_reference::~multiplayer_session_reference(targetSession);
+  plVar1 = *(longlong **)ticketAttributes.m_value;
   if (plVar1 != (longlong *)0x0) {
     (**(code **)(*plVar1 + 0xc0))(plVar1,1);
   }
@@ -205,11 +207,11 @@ xbox::services::matchmaking::match_ticket_details_response::_Deserialize
   preserve_session_mode pVar5;
   error_category *peVar6;
   value vVar7;
-  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar8;
-  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar9;
-  void *pvVar10;
-  ulonglong uVar11;
-  ulong64 uVar12;
+  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *value;
+  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *value_00;
+  void *pvVar8;
+  ulonglong uVar9;
+  ulong64 uVar10;
   undefined1 auStackY_578 [32];
   unique_ptr<web::json::details::_Value,std::default_delete<web::json::details::_Value>_> local_548;
   error_category *peStack_540;
@@ -290,18 +292,18 @@ xbox::services::matchmaking::match_ticket_details_response::_Deserialize
       (**(code **)(*(longlong *)local_528._0_8_ + 0xc0))(local_528._0_8_,1);
     }
     if (7 < (ulonglong)local_360._24_8_) {
-      uVar11 = local_360._24_8_ * 2 + 2;
+      uVar9 = local_360._24_8_ * 2 + 2;
       pvVar2 = (void *)CONCAT62(local_360._2_6_,local_360._0_2_);
-      pvVar10 = pvVar2;
-      if (0xfff < uVar11) {
-        uVar11 = local_360._24_8_ * 2 + 0x29;
-        pvVar10 = *(void **)((longlong)pvVar2 + -8);
-        if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar10))) {
+      pvVar8 = pvVar2;
+      if (0xfff < uVar9) {
+        uVar9 = local_360._24_8_ * 2 + 0x29;
+        pvVar8 = *(void **)((longlong)pvVar2 + -8);
+        if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar8))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar10,uVar11);
+      ::operator_delete(pvVar8,uVar9);
     }
     local_360._16_8_ = 0;
     local_360._24_8_ = 7;
@@ -322,18 +324,18 @@ xbox::services::matchmaking::match_ticket_details_response::_Deserialize
       (**(code **)(*(longlong *)local_538[0].m_value + 0xc0))(local_538[0].m_value,1);
     }
     if (7 < (ulonglong)local_320._24_8_) {
-      uVar11 = local_320._24_8_ * 2 + 2;
+      uVar9 = local_320._24_8_ * 2 + 2;
       pvVar2 = (void *)CONCAT62(local_320._2_6_,local_320._0_2_);
-      pvVar10 = pvVar2;
-      if (0xfff < uVar11) {
-        uVar11 = local_320._24_8_ * 2 + 0x29;
-        pvVar10 = *(void **)((longlong)pvVar2 + -8);
-        if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar10))) {
+      pvVar8 = pvVar2;
+      if (0xfff < uVar9) {
+        uVar9 = local_320._24_8_ * 2 + 0x29;
+        pvVar8 = *(void **)((longlong)pvVar2 + -8);
+        if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar8))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar10,uVar11);
+      ::operator_delete(pvVar8,uVar9);
     }
     local_320._16_8_ = 0;
     local_320._24_8_ = 7;
@@ -400,12 +402,12 @@ xbox::services::matchmaking::match_ticket_details_response::_Deserialize
     std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
     basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
               (&local_508.m_sessionName,&local_c8.m_payload.m_sessionName);
-    pbVar8 = utils::extract_json_string
-                       (&local_340,param_1,&local_2c0,(error_code *)&local_548,false,&local_2a0);
-    pbVar9 = utils::extract_json_string
-                       (&local_260,param_1,&local_360,(error_code *)&local_548,true,&local_300);
-    pVar5 = convert_string_to_preserve_session_mode(pbVar8);
-    local_238 = convert_string_to_ticket_status(pbVar9);
+    value = utils::extract_json_string
+                      (&local_340,param_1,&local_2c0,(error_code *)&local_548,false,&local_2a0);
+    value_00 = utils::extract_json_string
+                         (&local_260,param_1,&local_360,(error_code *)&local_548,true,&local_300);
+    pVar5 = convert_string_to_preserve_session_mode(value);
+    local_238 = convert_string_to_ticket_status(value_00);
     local_220.m_serviceConfigurationId._8_8_ = local_508.m_serviceConfigurationId._8_8_;
     local_220.m_serviceConfigurationId._16_8_ = local_508.m_serviceConfigurationId._16_8_;
     local_220.m_serviceConfigurationId._24_8_ = local_508.m_serviceConfigurationId._24_8_;
@@ -452,138 +454,138 @@ xbox::services::matchmaking::match_ticket_details_response::_Deserialize
       (**(code **)(*plVar1 + 0xc0))(plVar1,1);
     }
     if (7 < (ulonglong)local_260._24_8_) {
-      uVar11 = local_260._24_8_ * 2 + 2;
+      uVar9 = local_260._24_8_ * 2 + 2;
       pvVar2 = (void *)CONCAT62(local_260._2_6_,local_260._0_2_);
-      pvVar10 = pvVar2;
-      if (0xfff < uVar11) {
-        uVar11 = local_260._24_8_ * 2 + 0x29;
-        pvVar10 = *(void **)((longlong)pvVar2 + -8);
-        if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar10))) {
+      pvVar8 = pvVar2;
+      if (0xfff < uVar9) {
+        uVar9 = local_260._24_8_ * 2 + 0x29;
+        pvVar8 = *(void **)((longlong)pvVar2 + -8);
+        if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar8))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar10,uVar11);
+      ::operator_delete(pvVar8,uVar9);
     }
     local_260._16_8_ = 0;
     local_260._24_8_ = 7;
     local_260._0_2_ = 0;
     if (7 < (ulonglong)local_340._24_8_) {
-      uVar11 = local_340._24_8_ * 2 + 2;
+      uVar9 = local_340._24_8_ * 2 + 2;
       pvVar2 = (void *)CONCAT62(local_340._2_6_,CONCAT11(local_340._1_1_,local_340._0_1_));
-      pvVar10 = pvVar2;
-      if (0xfff < uVar11) {
-        uVar11 = local_340._24_8_ * 2 + 0x29;
-        pvVar10 = *(void **)((longlong)pvVar2 + -8);
-        if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar10))) {
+      pvVar8 = pvVar2;
+      if (0xfff < uVar9) {
+        uVar9 = local_340._24_8_ * 2 + 0x29;
+        pvVar8 = *(void **)((longlong)pvVar2 + -8);
+        if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar8))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar10,uVar11);
+      ::operator_delete(pvVar8,uVar9);
     }
     local_340._16_8_ = 0;
     local_340._24_8_ = 7;
     local_340._0_1_ = 0;
     local_340._1_1_ = 0;
     if (7 < (ulonglong)local_360._24_8_) {
-      uVar11 = local_360._24_8_ * 2 + 2;
+      uVar9 = local_360._24_8_ * 2 + 2;
       pvVar2 = (void *)CONCAT62(local_360._2_6_,local_360._0_2_);
-      pvVar10 = pvVar2;
-      if (0xfff < uVar11) {
-        uVar11 = local_360._24_8_ * 2 + 0x29;
-        pvVar10 = *(void **)((longlong)pvVar2 + -8);
-        if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar10))) {
+      pvVar8 = pvVar2;
+      if (0xfff < uVar9) {
+        uVar9 = local_360._24_8_ * 2 + 0x29;
+        pvVar8 = *(void **)((longlong)pvVar2 + -8);
+        if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar8))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar10,uVar11);
+      ::operator_delete(pvVar8,uVar9);
     }
     local_360._16_8_ = 0;
     local_360._24_8_ = 7;
     local_360._0_2_ = 0;
     if (7 < (ulonglong)local_300._24_8_) {
-      uVar11 = local_300._24_8_ * 2 + 2;
+      uVar9 = local_300._24_8_ * 2 + 2;
       pvVar2 = (void *)CONCAT62(local_300._2_6_,local_300._0_2_);
-      pvVar10 = pvVar2;
-      if (0xfff < uVar11) {
-        uVar11 = local_300._24_8_ * 2 + 0x29;
-        pvVar10 = *(void **)((longlong)pvVar2 + -8);
-        if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar10))) {
+      pvVar8 = pvVar2;
+      if (0xfff < uVar9) {
+        uVar9 = local_300._24_8_ * 2 + 0x29;
+        pvVar8 = *(void **)((longlong)pvVar2 + -8);
+        if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar8))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar10,uVar11);
+      ::operator_delete(pvVar8,uVar9);
     }
     local_300._16_8_ = 0;
     local_300._24_8_ = 7;
     local_300._0_2_ = 0;
     if (7 < (ulonglong)local_2e0._24_8_) {
-      uVar11 = local_2e0._24_8_ * 2 + 2;
+      uVar9 = local_2e0._24_8_ * 2 + 2;
       pvVar2 = (void *)CONCAT62(local_2e0._2_6_,local_2e0._0_2_);
-      pvVar10 = pvVar2;
-      if (0xfff < uVar11) {
-        uVar11 = local_2e0._24_8_ * 2 + 0x29;
-        pvVar10 = *(void **)((longlong)pvVar2 + -8);
-        if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar10))) {
+      pvVar8 = pvVar2;
+      if (0xfff < uVar9) {
+        uVar9 = local_2e0._24_8_ * 2 + 0x29;
+        pvVar8 = *(void **)((longlong)pvVar2 + -8);
+        if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar8))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar10,uVar11);
+      ::operator_delete(pvVar8,uVar9);
     }
     local_2e0._16_8_ = 0;
     local_2e0._24_8_ = 7;
     local_2e0._0_2_ = 0;
     if (7 < (ulonglong)local_2c0._24_8_) {
-      uVar11 = local_2c0._24_8_ * 2 + 2;
+      uVar9 = local_2c0._24_8_ * 2 + 2;
       pvVar2 = (void *)CONCAT62(local_2c0._2_6_,local_2c0._0_2_);
-      pvVar10 = pvVar2;
-      if (0xfff < uVar11) {
-        uVar11 = local_2c0._24_8_ * 2 + 0x29;
-        pvVar10 = *(void **)((longlong)pvVar2 + -8);
-        if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar10))) {
+      pvVar8 = pvVar2;
+      if (0xfff < uVar9) {
+        uVar9 = local_2c0._24_8_ * 2 + 0x29;
+        pvVar8 = *(void **)((longlong)pvVar2 + -8);
+        if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar8))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar10,uVar11);
+      ::operator_delete(pvVar8,uVar9);
     }
     local_2c0._16_8_ = 0;
     local_2c0._24_8_ = 7;
     local_2c0._0_2_ = 0;
     if (7 < (ulonglong)local_2a0._24_8_) {
-      uVar11 = local_2a0._24_8_ * 2 + 2;
+      uVar9 = local_2a0._24_8_ * 2 + 2;
       pvVar2 = (void *)CONCAT62(local_2a0._2_6_,local_2a0._0_2_);
-      pvVar10 = pvVar2;
-      if (0xfff < uVar11) {
-        uVar11 = local_2a0._24_8_ * 2 + 0x29;
-        pvVar10 = *(void **)((longlong)pvVar2 + -8);
-        if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar10))) {
+      pvVar8 = pvVar2;
+      if (0xfff < uVar9) {
+        uVar9 = local_2a0._24_8_ * 2 + 0x29;
+        pvVar8 = *(void **)((longlong)pvVar2 + -8);
+        if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar8))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar10,uVar11);
+      ::operator_delete(pvVar8,uVar9);
     }
     local_2a0._16_8_ = 0;
     local_2a0._24_8_ = 7;
     local_2a0._0_2_ = 0;
     if (7 < (ulonglong)local_280._24_8_) {
-      uVar11 = local_280._24_8_ * 2 + 2;
+      uVar9 = local_280._24_8_ * 2 + 2;
       pvVar2 = (void *)CONCAT62(local_280._2_6_,local_280._0_2_);
-      pvVar10 = pvVar2;
-      if (0xfff < uVar11) {
-        uVar11 = local_280._24_8_ * 2 + 0x29;
-        pvVar10 = *(void **)((longlong)pvVar2 + -8);
-        if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar10))) {
+      pvVar8 = pvVar2;
+      if (0xfff < uVar9) {
+        uVar9 = local_280._24_8_ * 2 + 0x29;
+        pvVar8 = *(void **)((longlong)pvVar2 + -8);
+        if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar8))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar10,uVar11);
+      ::operator_delete(pvVar8,uVar9);
     }
     local_510 = (multiplayer_session_reference *)&local_340;
     local_518 = &local_440;
@@ -634,18 +636,18 @@ xbox::services::matchmaking::match_ticket_details_response::_Deserialize
     multiplayer::multiplayer_session_reference::~multiplayer_session_reference(&local_1c0);
     multiplayer::multiplayer_session_reference::~multiplayer_session_reference(&local_220);
     if (0xf < (ulonglong)local_158.m_errorMessage._24_8_) {
-      uVar12 = local_158.m_errorMessage._24_8_ + 1;
+      uVar10 = local_158.m_errorMessage._24_8_ + 1;
       pvVar2 = (void *)CONCAT71(local_158.m_errorMessage._1_7_,local_158.m_errorMessage._0_1_);
-      pvVar10 = pvVar2;
-      if (0xfff < uVar12) {
-        uVar12 = local_158.m_errorMessage._24_8_ + 0x28;
-        pvVar10 = *(void **)((longlong)pvVar2 + -8);
-        if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar10))) {
+      pvVar8 = pvVar2;
+      if (0xfff < uVar10) {
+        uVar10 = local_158.m_errorMessage._24_8_ + 0x28;
+        pvVar8 = *(void **)((longlong)pvVar2 + -8);
+        if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar8))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar10,uVar12);
+      ::operator_delete(pvVar8,uVar10);
     }
     local_158.m_errorMessage._16_8_ = 0;
     local_158.m_errorMessage._24_8_ = 0xf;
@@ -653,18 +655,18 @@ xbox::services::matchmaking::match_ticket_details_response::_Deserialize
     multiplayer::multiplayer_session_reference::~multiplayer_session_reference(&local_158.m_payload)
     ;
     if (0xf < (ulonglong)local_c8.m_errorMessage._24_8_) {
-      uVar12 = local_c8.m_errorMessage._24_8_ + 1;
+      uVar10 = local_c8.m_errorMessage._24_8_ + 1;
       pvVar2 = (void *)CONCAT71(local_c8.m_errorMessage._1_7_,local_c8.m_errorMessage._0_1_);
-      pvVar10 = pvVar2;
-      if (0xfff < uVar12) {
-        uVar12 = local_c8.m_errorMessage._24_8_ + 0x28;
-        pvVar10 = *(void **)((longlong)pvVar2 + -8);
-        if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar10))) {
+      pvVar8 = pvVar2;
+      if (0xfff < uVar10) {
+        uVar10 = local_c8.m_errorMessage._24_8_ + 0x28;
+        pvVar8 = *(void **)((longlong)pvVar2 + -8);
+        if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar8))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar10,uVar12);
+      ::operator_delete(pvVar8,uVar10);
     }
     local_c8.m_errorMessage._16_8_ = 0;
     local_c8.m_errorMessage._24_8_ = 0xf;
@@ -682,7 +684,7 @@ xbox::services::matchmaking::match_ticket_details_response::_Deserialize
 
 ticket_status __cdecl
 xbox::services::matchmaking::match_ticket_details_response::convert_string_to_ticket_status
-          (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_1)
+          (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *value)
 
 {
   void *pvVar1;
@@ -698,7 +700,7 @@ xbox::services::matchmaking::match_ticket_details_response::convert_string_to_ti
   
   local_18 = __security_cookie ^ (ulonglong)auStack_58;
   tVar7 = unknown;
-  if (*(longlong *)&param_1->field_0x10 != 0) {
+  if (*(longlong *)&value->field_0x10 != 0) {
     local_38._0_2_ = 0;
     local_38._16_8_ = 0;
     local_38._24_8_ = 7;
@@ -709,10 +711,9 @@ xbox::services::matchmaking::match_ticket_details_response::convert_string_to_ti
       pbVar6 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
                CONCAT62(local_38._2_6_,local_38._0_2_);
     }
-    pbVar3 = param_1;
-    if (7 < *(ulonglong *)&param_1->field_0x18) {
-      pbVar3 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)param_1
-      ;
+    pbVar3 = value;
+    if (7 < *(ulonglong *)&value->field_0x18) {
+      pbVar3 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)value;
     }
     iVar2 = _wcsicmp((wchar_t *)pbVar3,(wchar_t *)pbVar6);
     if (7 < (ulonglong)local_38._24_8_) {
@@ -743,10 +744,10 @@ xbox::services::matchmaking::match_ticket_details_response::convert_string_to_ti
         pbVar6 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
                  CONCAT62(local_38._2_6_,local_38._0_2_);
       }
-      pbVar3 = param_1;
-      if (7 < *(ulonglong *)&param_1->field_0x18) {
-        pbVar3 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)
-                  param_1;
+      pbVar3 = value;
+      if (7 < *(ulonglong *)&value->field_0x18) {
+        pbVar3 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)value
+        ;
       }
       iVar2 = _wcsicmp((wchar_t *)pbVar3,(wchar_t *)pbVar6);
       if (7 < (ulonglong)local_38._24_8_) {
@@ -777,10 +778,10 @@ xbox::services::matchmaking::match_ticket_details_response::convert_string_to_ti
           pbVar6 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
                    CONCAT62(local_38._2_6_,local_38._0_2_);
         }
-        pbVar3 = param_1;
-        if (7 < *(ulonglong *)&param_1->field_0x18) {
+        pbVar3 = value;
+        if (7 < *(ulonglong *)&value->field_0x18) {
           pbVar3 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)
-                    param_1;
+                    value;
         }
         iVar2 = _wcsicmp((wchar_t *)pbVar3,(wchar_t *)pbVar6);
         if (7 < (ulonglong)local_38._24_8_) {
@@ -811,11 +812,11 @@ xbox::services::matchmaking::match_ticket_details_response::convert_string_to_ti
             pbVar6 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
                      CONCAT62(local_38._2_6_,local_38._0_2_);
           }
-          if (7 < *(ulonglong *)&param_1->field_0x18) {
-            param_1 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)
-                       param_1;
+          if (7 < *(ulonglong *)&value->field_0x18) {
+            value = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)
+                     value;
           }
-          iVar2 = _wcsicmp((wchar_t *)param_1,(wchar_t *)pbVar6);
+          iVar2 = _wcsicmp((wchar_t *)value,(wchar_t *)pbVar6);
           if (7 < (ulonglong)local_38._24_8_) {
             pvVar1 = (void *)CONCAT62(local_38._2_6_,local_38._0_2_);
             uVar5 = local_38._24_8_ * 2 + 2;
@@ -848,7 +849,7 @@ xbox::services::matchmaking::match_ticket_details_response::convert_string_to_ti
 
 preserve_session_mode __cdecl
 xbox::services::matchmaking::match_ticket_details_response::convert_string_to_preserve_session_mode
-          (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_1)
+          (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *value)
 
 {
   void *pvVar1;
@@ -864,7 +865,7 @@ xbox::services::matchmaking::match_ticket_details_response::convert_string_to_pr
   
   local_18 = __security_cookie ^ (ulonglong)auStack_58;
   pVar6 = unknown;
-  if (*(longlong *)&param_1->field_0x10 != 0) {
+  if (*(longlong *)&value->field_0x10 != 0) {
     local_38._0_2_ = 0;
     local_38._16_8_ = 0;
     local_38._24_8_ = 7;
@@ -875,9 +876,9 @@ xbox::services::matchmaking::match_ticket_details_response::convert_string_to_pr
       pbVar5 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
                CONCAT62(local_38._2_6_,local_38._0_2_);
     }
-    _Str1 = param_1;
-    if (7 < *(ulonglong *)&param_1->field_0x18) {
-      _Str1 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)param_1;
+    _Str1 = value;
+    if (7 < *(ulonglong *)&value->field_0x18) {
+      _Str1 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)value;
     }
     iVar2 = _wcsicmp((wchar_t *)_Str1,(wchar_t *)pbVar5);
     if (7 < (ulonglong)local_38._24_8_) {
@@ -908,11 +909,10 @@ xbox::services::matchmaking::match_ticket_details_response::convert_string_to_pr
         pbVar5 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
                  CONCAT62(local_38._2_6_,local_38._0_2_);
       }
-      if (7 < *(ulonglong *)&param_1->field_0x18) {
-        param_1 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)
-                   param_1;
+      if (7 < *(ulonglong *)&value->field_0x18) {
+        value = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)value;
       }
-      iVar2 = _wcsicmp((wchar_t *)param_1,(wchar_t *)pbVar5);
+      iVar2 = _wcsicmp((wchar_t *)value,(wchar_t *)pbVar5);
       if (7 < (ulonglong)local_38._24_8_) {
         pvVar1 = (void *)CONCAT62(local_38._2_6_,local_38._0_2_);
         uVar4 = local_38._24_8_ * 2 + 2;
@@ -942,8 +942,8 @@ xbox_live_result<xbox::services::matchmaking::match_ticket_details_response> * _
 xbox::services::xbox_live_result<xbox::services::matchmaking::match_ticket_details_response>::
 xbox_live_result<xbox::services::matchmaking::match_ticket_details_response>
           (xbox_live_result<xbox::services::matchmaking::match_ticket_details_response> *this,
-          match_ticket_details_response *param_1,error_code *param_2,
-          basic_string<char,std::char_traits<char>,std::allocator<char>_> *param_3)
+          match_ticket_details_response *payload,error_code *errorCode,
+          basic_string<char,std::char_traits<char>,std::allocator<char>_> *errorMessage)
 
 {
   multiplayer_session_reference *this_00;
@@ -956,135 +956,135 @@ xbox_live_result<xbox::services::matchmaking::match_ticket_details_response>
   undefined8 uVar6;
   error_category *peVar7;
   undefined4 uVar8;
-  void *pvVar9;
-  ulong64 uVar10;
+  void *ptr;
+  ulong64 size;
   
-  this_00 = &param_1->m_ticketSession;
-  (this->m_payload).m_matchStatus = param_1->m_matchStatus;
-  this_01 = &param_1->m_targetSession;
-  (this->m_payload).m_estimatedWaitTime._MyRep = (param_1->m_estimatedWaitTime)._MyRep;
-  (this->m_payload).m_preserveSession = param_1->m_preserveSession;
+  this_00 = &payload->m_ticketSession;
+  (this->m_payload).m_matchStatus = payload->m_matchStatus;
+  this_01 = &payload->m_targetSession;
+  (this->m_payload).m_estimatedWaitTime._MyRep = (payload->m_estimatedWaitTime)._MyRep;
+  (this->m_payload).m_preserveSession = payload->m_preserveSession;
   *(undefined8 *)&(this->m_payload).m_ticketSession.m_serviceConfigurationId.field_0x10 = 0;
   *(undefined8 *)&(this->m_payload).m_ticketSession.m_serviceConfigurationId.field_0x18 = 0;
-  uVar4 = *(undefined8 *)&(param_1->m_ticketSession).m_serviceConfigurationId.field_0x8;
-  uVar5 = *(undefined8 *)&(param_1->m_ticketSession).m_serviceConfigurationId.field_0x10;
-  uVar6 = *(undefined8 *)&(param_1->m_ticketSession).m_serviceConfigurationId.field_0x18;
+  uVar4 = *(undefined8 *)&(payload->m_ticketSession).m_serviceConfigurationId.field_0x8;
+  uVar5 = *(undefined8 *)&(payload->m_ticketSession).m_serviceConfigurationId.field_0x10;
+  uVar6 = *(undefined8 *)&(payload->m_ticketSession).m_serviceConfigurationId.field_0x18;
   *(undefined8 *)&(this->m_payload).m_ticketSession.m_serviceConfigurationId =
        *(undefined8 *)&this_00->m_serviceConfigurationId;
   *(undefined8 *)&(this->m_payload).m_ticketSession.m_serviceConfigurationId.field_0x8 = uVar4;
   *(undefined8 *)&(this->m_payload).m_ticketSession.m_serviceConfigurationId.field_0x10 = uVar5;
   *(undefined8 *)&(this->m_payload).m_ticketSession.m_serviceConfigurationId.field_0x18 = uVar6;
-  *(undefined8 *)&(param_1->m_ticketSession).m_serviceConfigurationId.field_0x10 = 0;
-  *(undefined8 *)&(param_1->m_ticketSession).m_serviceConfigurationId.field_0x18 = 7;
+  *(undefined8 *)&(payload->m_ticketSession).m_serviceConfigurationId.field_0x10 = 0;
+  *(undefined8 *)&(payload->m_ticketSession).m_serviceConfigurationId.field_0x18 = 7;
   *(undefined2 *)&this_00->m_serviceConfigurationId = 0;
   *(undefined8 *)&(this->m_payload).m_ticketSession.m_sessionTemplateName.field_0x10 = 0;
   *(undefined8 *)&(this->m_payload).m_ticketSession.m_sessionTemplateName.field_0x18 = 0;
-  uVar4 = *(undefined8 *)&(param_1->m_ticketSession).m_sessionTemplateName.field_0x8;
-  uVar5 = *(undefined8 *)&(param_1->m_ticketSession).m_sessionTemplateName.field_0x10;
-  uVar6 = *(undefined8 *)&(param_1->m_ticketSession).m_sessionTemplateName.field_0x18;
+  uVar4 = *(undefined8 *)&(payload->m_ticketSession).m_sessionTemplateName.field_0x8;
+  uVar5 = *(undefined8 *)&(payload->m_ticketSession).m_sessionTemplateName.field_0x10;
+  uVar6 = *(undefined8 *)&(payload->m_ticketSession).m_sessionTemplateName.field_0x18;
   *(undefined8 *)&(this->m_payload).m_ticketSession.m_sessionTemplateName =
-       *(undefined8 *)&(param_1->m_ticketSession).m_sessionTemplateName;
+       *(undefined8 *)&(payload->m_ticketSession).m_sessionTemplateName;
   *(undefined8 *)&(this->m_payload).m_ticketSession.m_sessionTemplateName.field_0x8 = uVar4;
   *(undefined8 *)&(this->m_payload).m_ticketSession.m_sessionTemplateName.field_0x10 = uVar5;
   *(undefined8 *)&(this->m_payload).m_ticketSession.m_sessionTemplateName.field_0x18 = uVar6;
-  *(undefined8 *)&(param_1->m_ticketSession).m_sessionTemplateName.field_0x10 = 0;
-  *(undefined8 *)&(param_1->m_ticketSession).m_sessionTemplateName.field_0x18 = 7;
-  *(undefined2 *)&(param_1->m_ticketSession).m_sessionTemplateName = 0;
+  *(undefined8 *)&(payload->m_ticketSession).m_sessionTemplateName.field_0x10 = 0;
+  *(undefined8 *)&(payload->m_ticketSession).m_sessionTemplateName.field_0x18 = 7;
+  *(undefined2 *)&(payload->m_ticketSession).m_sessionTemplateName = 0;
   *(undefined8 *)&(this->m_payload).m_ticketSession.m_sessionName.field_0x10 = 0;
   *(undefined8 *)&(this->m_payload).m_ticketSession.m_sessionName.field_0x18 = 0;
-  uVar4 = *(undefined8 *)&(param_1->m_ticketSession).m_sessionName.field_0x8;
-  uVar5 = *(undefined8 *)&(param_1->m_ticketSession).m_sessionName.field_0x10;
-  uVar6 = *(undefined8 *)&(param_1->m_ticketSession).m_sessionName.field_0x18;
+  uVar4 = *(undefined8 *)&(payload->m_ticketSession).m_sessionName.field_0x8;
+  uVar5 = *(undefined8 *)&(payload->m_ticketSession).m_sessionName.field_0x10;
+  uVar6 = *(undefined8 *)&(payload->m_ticketSession).m_sessionName.field_0x18;
   *(undefined8 *)&(this->m_payload).m_ticketSession.m_sessionName =
-       *(undefined8 *)&(param_1->m_ticketSession).m_sessionName;
+       *(undefined8 *)&(payload->m_ticketSession).m_sessionName;
   *(undefined8 *)&(this->m_payload).m_ticketSession.m_sessionName.field_0x8 = uVar4;
   *(undefined8 *)&(this->m_payload).m_ticketSession.m_sessionName.field_0x10 = uVar5;
   *(undefined8 *)&(this->m_payload).m_ticketSession.m_sessionName.field_0x18 = uVar6;
-  *(undefined8 *)&(param_1->m_ticketSession).m_sessionName.field_0x10 = 0;
-  *(undefined8 *)&(param_1->m_ticketSession).m_sessionName.field_0x18 = 7;
-  *(undefined2 *)&(param_1->m_ticketSession).m_sessionName = 0;
+  *(undefined8 *)&(payload->m_ticketSession).m_sessionName.field_0x10 = 0;
+  *(undefined8 *)&(payload->m_ticketSession).m_sessionName.field_0x18 = 7;
+  *(undefined2 *)&(payload->m_ticketSession).m_sessionName = 0;
   *(undefined8 *)&(this->m_payload).m_targetSession.m_serviceConfigurationId.field_0x10 = 0;
   *(undefined8 *)&(this->m_payload).m_targetSession.m_serviceConfigurationId.field_0x18 = 0;
-  uVar4 = *(undefined8 *)&(param_1->m_targetSession).m_serviceConfigurationId.field_0x8;
-  uVar5 = *(undefined8 *)&(param_1->m_targetSession).m_serviceConfigurationId.field_0x10;
-  uVar6 = *(undefined8 *)&(param_1->m_targetSession).m_serviceConfigurationId.field_0x18;
+  uVar4 = *(undefined8 *)&(payload->m_targetSession).m_serviceConfigurationId.field_0x8;
+  uVar5 = *(undefined8 *)&(payload->m_targetSession).m_serviceConfigurationId.field_0x10;
+  uVar6 = *(undefined8 *)&(payload->m_targetSession).m_serviceConfigurationId.field_0x18;
   *(undefined8 *)&(this->m_payload).m_targetSession.m_serviceConfigurationId =
        *(undefined8 *)&this_01->m_serviceConfigurationId;
   *(undefined8 *)&(this->m_payload).m_targetSession.m_serviceConfigurationId.field_0x8 = uVar4;
   *(undefined8 *)&(this->m_payload).m_targetSession.m_serviceConfigurationId.field_0x10 = uVar5;
   *(undefined8 *)&(this->m_payload).m_targetSession.m_serviceConfigurationId.field_0x18 = uVar6;
-  *(undefined8 *)&(param_1->m_targetSession).m_serviceConfigurationId.field_0x10 = 0;
-  *(undefined8 *)&(param_1->m_targetSession).m_serviceConfigurationId.field_0x18 = 7;
+  *(undefined8 *)&(payload->m_targetSession).m_serviceConfigurationId.field_0x10 = 0;
+  *(undefined8 *)&(payload->m_targetSession).m_serviceConfigurationId.field_0x18 = 7;
   *(undefined2 *)&this_01->m_serviceConfigurationId = 0;
   *(undefined8 *)&(this->m_payload).m_targetSession.m_sessionTemplateName.field_0x10 = 0;
   *(undefined8 *)&(this->m_payload).m_targetSession.m_sessionTemplateName.field_0x18 = 0;
-  uVar4 = *(undefined8 *)&(param_1->m_targetSession).m_sessionTemplateName.field_0x8;
-  uVar5 = *(undefined8 *)&(param_1->m_targetSession).m_sessionTemplateName.field_0x10;
-  uVar6 = *(undefined8 *)&(param_1->m_targetSession).m_sessionTemplateName.field_0x18;
+  uVar4 = *(undefined8 *)&(payload->m_targetSession).m_sessionTemplateName.field_0x8;
+  uVar5 = *(undefined8 *)&(payload->m_targetSession).m_sessionTemplateName.field_0x10;
+  uVar6 = *(undefined8 *)&(payload->m_targetSession).m_sessionTemplateName.field_0x18;
   *(undefined8 *)&(this->m_payload).m_targetSession.m_sessionTemplateName =
-       *(undefined8 *)&(param_1->m_targetSession).m_sessionTemplateName;
+       *(undefined8 *)&(payload->m_targetSession).m_sessionTemplateName;
   *(undefined8 *)&(this->m_payload).m_targetSession.m_sessionTemplateName.field_0x8 = uVar4;
   *(undefined8 *)&(this->m_payload).m_targetSession.m_sessionTemplateName.field_0x10 = uVar5;
   *(undefined8 *)&(this->m_payload).m_targetSession.m_sessionTemplateName.field_0x18 = uVar6;
-  *(undefined8 *)&(param_1->m_targetSession).m_sessionTemplateName.field_0x10 = 0;
-  *(undefined8 *)&(param_1->m_targetSession).m_sessionTemplateName.field_0x18 = 7;
-  *(undefined2 *)&(param_1->m_targetSession).m_sessionTemplateName = 0;
+  *(undefined8 *)&(payload->m_targetSession).m_sessionTemplateName.field_0x10 = 0;
+  *(undefined8 *)&(payload->m_targetSession).m_sessionTemplateName.field_0x18 = 7;
+  *(undefined2 *)&(payload->m_targetSession).m_sessionTemplateName = 0;
   *(undefined8 *)&(this->m_payload).m_targetSession.m_sessionName.field_0x10 = 0;
   *(undefined8 *)&(this->m_payload).m_targetSession.m_sessionName.field_0x18 = 0;
-  uVar4 = *(undefined8 *)&(param_1->m_targetSession).m_sessionName.field_0x8;
-  uVar5 = *(undefined8 *)&(param_1->m_targetSession).m_sessionName.field_0x10;
-  uVar6 = *(undefined8 *)&(param_1->m_targetSession).m_sessionName.field_0x18;
+  uVar4 = *(undefined8 *)&(payload->m_targetSession).m_sessionName.field_0x8;
+  uVar5 = *(undefined8 *)&(payload->m_targetSession).m_sessionName.field_0x10;
+  uVar6 = *(undefined8 *)&(payload->m_targetSession).m_sessionName.field_0x18;
   *(undefined8 *)&(this->m_payload).m_targetSession.m_sessionName =
-       *(undefined8 *)&(param_1->m_targetSession).m_sessionName;
+       *(undefined8 *)&(payload->m_targetSession).m_sessionName;
   *(undefined8 *)&(this->m_payload).m_targetSession.m_sessionName.field_0x8 = uVar4;
   *(undefined8 *)&(this->m_payload).m_targetSession.m_sessionName.field_0x10 = uVar5;
   *(undefined8 *)&(this->m_payload).m_targetSession.m_sessionName.field_0x18 = uVar6;
-  *(undefined8 *)&(param_1->m_targetSession).m_sessionName.field_0x10 = 0;
-  *(undefined8 *)&(param_1->m_targetSession).m_sessionName.field_0x18 = 7;
-  *(undefined2 *)&(param_1->m_targetSession).m_sessionName = 0;
-  web::json::value::value(&(this->m_payload).m_ticketAttributes,&param_1->m_ticketAttributes);
-  uVar8 = *(undefined4 *)&param_2->field_0x4;
-  peVar7 = param_2->_Mycat;
-  (this->m_errorCode)._Myval = param_2->_Myval;
+  *(undefined8 *)&(payload->m_targetSession).m_sessionName.field_0x10 = 0;
+  *(undefined8 *)&(payload->m_targetSession).m_sessionName.field_0x18 = 7;
+  *(undefined2 *)&(payload->m_targetSession).m_sessionName = 0;
+  web::json::value::value(&(this->m_payload).m_ticketAttributes,&payload->m_ticketAttributes);
+  uVar8 = *(undefined4 *)&errorCode->field_0x4;
+  peVar7 = errorCode->_Mycat;
+  (this->m_errorCode)._Myval = errorCode->_Myval;
   *(undefined4 *)&(this->m_errorCode).field_0x4 = uVar8;
   (this->m_errorCode)._Mycat = peVar7;
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = 0;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = 0;
-  uVar4 = *(undefined8 *)&param_3->field_0x8;
-  uVar5 = *(undefined8 *)&param_3->field_0x10;
-  uVar6 = *(undefined8 *)&param_3->field_0x18;
-  *(undefined8 *)&this->m_errorMessage = *(undefined8 *)param_3;
+  uVar4 = *(undefined8 *)&errorMessage->field_0x8;
+  uVar5 = *(undefined8 *)&errorMessage->field_0x10;
+  uVar6 = *(undefined8 *)&errorMessage->field_0x18;
+  *(undefined8 *)&this->m_errorMessage = *(undefined8 *)errorMessage;
   *(undefined8 *)&(this->m_errorMessage).field_0x8 = uVar4;
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = uVar5;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = uVar6;
-  *(undefined8 *)&param_3->field_0x10 = 0;
-  *(undefined8 *)&param_3->field_0x18 = 0xf;
-  *(undefined1 *)param_3 = 0;
-  uVar1 = (param_1->m_ticketAttributes).m_value;
+  *(undefined8 *)&errorMessage->field_0x10 = 0;
+  *(undefined8 *)&errorMessage->field_0x18 = 0xf;
+  *(undefined1 *)errorMessage = 0;
+  uVar1 = (payload->m_ticketAttributes).m_value;
   if (uVar1 != (unique_ptr<web::json::details::_Value,std::default_delete<web::json::details::_Value>_>
                 )0x0) {
     (**(code **)(*(longlong *)uVar1 + 0xc0))(uVar1,1);
   }
   multiplayer::multiplayer_session_reference::~multiplayer_session_reference(this_01);
   multiplayer::multiplayer_session_reference::~multiplayer_session_reference(this_00);
-  uVar2 = *(ulonglong *)&param_3->field_0x18;
+  uVar2 = *(ulonglong *)&errorMessage->field_0x18;
   if (0xf < uVar2) {
-    pvVar3 = *(void **)param_3;
-    uVar10 = uVar2 + 1;
-    pvVar9 = pvVar3;
-    if (0xfff < uVar10) {
-      pvVar9 = *(void **)((longlong)pvVar3 + -8);
-      uVar10 = uVar2 + 0x28;
-      if (0x1f < (ulonglong)((longlong)pvVar3 + (-8 - (longlong)pvVar9))) {
+    pvVar3 = *(void **)errorMessage;
+    size = uVar2 + 1;
+    ptr = pvVar3;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar3 + -8);
+      size = uVar2 + 0x28;
+      if (0x1f < (ulonglong)((longlong)pvVar3 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar9,uVar10);
+    ::operator_delete(ptr,size);
   }
-  *(undefined8 *)&param_3->field_0x10 = 0;
-  *(undefined8 *)&param_3->field_0x18 = 0xf;
-  *(undefined1 *)param_3 = 0;
+  *(undefined8 *)&errorMessage->field_0x10 = 0;
+  *(undefined8 *)&errorMessage->field_0x18 = 0xf;
+  *(undefined1 *)errorMessage = 0;
   return this;
 }
 

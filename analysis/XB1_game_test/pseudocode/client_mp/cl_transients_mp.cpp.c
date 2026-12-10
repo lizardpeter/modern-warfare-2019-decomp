@@ -111,8 +111,8 @@ void __cdecl _dynamic_initializer_for__s_transientAssetHashMap__(void)
 void __thiscall
 ntl::internal::slist_head_base<ntl::internal::hash_table_node<unsigned_int,unsigned_short>_>::
 remove_after(slist_head_base<ntl::internal::hash_table_node<unsigned_int,unsigned_short>_> *this,
-            hash_table_node<unsigned_int,unsigned_short> *param_1,
-            hash_table_node<unsigned_int,unsigned_short> *param_2)
+            hash_table_node<unsigned_int,unsigned_short> *p_nodePrev,
+            hash_table_node<unsigned_int,unsigned_short> *p_deleteNode)
 
 {
   if ((slist_head_base<ntl::internal::hash_table_node<unsigned_int,unsigned_short>_> *)
@@ -121,22 +121,22 @@ remove_after(slist_head_base<ntl::internal::hash_table_node<unsigned_int,unsigne
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\slist\\slist_base.h",0x9f,
                        ASSERT_TYPE_ASSERT,"( empty() == false )","%s");
   }
-  if (param_1 == (hash_table_node<unsigned_int,unsigned_short> *)0x0) {
+  if (p_nodePrev == (hash_table_node<unsigned_int,unsigned_short> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\slist\\slist_base.h",0xa0,
                        ASSERT_TYPE_ASSERT,"( p_nodePrev )","%s");
   }
-  if (param_2 == (hash_table_node<unsigned_int,unsigned_short> *)0x0) {
+  if (p_deleteNode == (hash_table_node<unsigned_int,unsigned_short> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\slist\\slist_base.h",0xa1,
                        ASSERT_TYPE_ASSERT,"( p_deleteNode )","%s");
   }
-  if (*(hash_table_node<unsigned_int,unsigned_short> **)param_1 != param_2) {
+  if (*(hash_table_node<unsigned_int,unsigned_short> **)p_nodePrev != p_deleteNode) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\slist\\slist_base.h",0xa4,
                        ASSERT_TYPE_ASSERT,"( p_nodePrev->mp_next == p_deleteNode )","%s");
   }
-  *(undefined8 *)param_1 = *(undefined8 *)param_2;
+  *(undefined8 *)p_nodePrev = *(undefined8 *)p_deleteNode;
   return;
 }
 
@@ -145,9 +145,9 @@ remove_after(slist_head_base<ntl::internal::hash_table_node<unsigned_int,unsigne
 
 ushort __cdecl
 CL_TransientsMP_AllocateTransientEntry<TransientAssetEntry,ntl::fixed_hash_map<unsigned_int,unsigned_short,16384,16411,ntl::hash<unsigned_int>,ntl::equal_to<unsigned_int>_>_>
-          (uint param_1,TransientAssetEntry *param_2,uint param_3,
+          (uint hashKey,TransientAssetEntry *transientEntries,uint transientEntryCount,
           fixed_hash_map<unsigned_int,unsigned_short,16384,16411,ntl::hash<unsigned_int>,ntl::equal_to<unsigned_int>_>
-          *param_4)
+          *hashMap)
 
 {
   undefined1 *puVar1;
@@ -158,12 +158,12 @@ CL_TransientsMP_AllocateTransientEntry<TransientAssetEntry,ntl::fixed_hash_map<u
   ulonglong uVar6;
   undefined2 uStackX_16;
   
-  if (param_2 == (TransientAssetEntry *)0x0) {
+  if (transientEntries == (TransientAssetEntry *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",0xc0,
                        ASSERT_TYPE_ASSERT,"(transientEntries)","%s");
   }
-  if (param_4 ==
+  if (hashMap ==
       (fixed_hash_map<unsigned_int,unsigned_short,16384,16411,ntl::hash<unsigned_int>,ntl::equal_to<unsigned_int>_>
        *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -171,30 +171,30 @@ CL_TransientsMP_AllocateTransientEntry<TransientAssetEntry,ntl::fixed_hash_map<u
                        ASSERT_TYPE_ASSERT,"(hashMap)","%s");
   }
   uVar5 = 0;
-  if (param_3 != 0) {
+  if (transientEntryCount != 0) {
     do {
-      bVar2 = (byte)param_2[uVar5]._padding_;
+      bVar2 = (byte)transientEntries[uVar5]._padding_;
       if ((bVar2 & 1) == 0) {
-        *(undefined1 *)((longlong)&param_2[uVar5]._padding_ + 1) = 0;
-        *(byte *)&param_2[uVar5]._padding_ = bVar2 & 0xf1 | 1;
-        uVar6 = (ulonglong)param_1 % 0x401b;
+        *(undefined1 *)((longlong)&transientEntries[uVar5]._padding_ + 1) = 0;
+        *(byte *)&transientEntries[uVar5]._padding_ = bVar2 & 0xf1 | 1;
+        uVar6 = (ulonglong)hashKey % 0x401b;
         if (0x401a < uVar6) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\array\\fixed_array.h"
                              ,0x57,ASSERT_TYPE_ASSERT,"( index < size() )","%s");
         }
-        puVar4 = (undefined8 *)(&param_4->field_0x40008 + uVar6 * 8);
+        puVar4 = (undefined8 *)(&hashMap->field_0x40008 + uVar6 * 8);
         puVar3 = (undefined8 *)*puVar4;
         goto joined_r0x000141ab3470;
       }
       uVar5 = uVar5 + 1;
-    } while (uVar5 < param_3);
+    } while (uVar5 < transientEntryCount);
   }
   Sys_Error((ObfuscateErrorText)0x144227fe0);
   return 0xffff;
 joined_r0x000141ab3470:
   if (puVar3 == puVar4) {
-    puVar1 = &param_4->field_0x40000;
+    puVar1 = &hashMap->field_0x40000;
     if (*(longlong *)puVar1 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
@@ -210,25 +210,25 @@ joined_r0x000141ab3470:
     puVar3 = *(undefined8 **)puVar1;
     *(undefined8 *)puVar1 = *puVar3;
     *puVar3 = 0;
-    puVar3[1] = CONCAT26(uStackX_16,CONCAT24(uVar5,param_1));
+    puVar3[1] = CONCAT26(uStackX_16,CONCAT24(uVar5,hashKey));
     *puVar3 = *puVar4;
     *puVar4 = puVar3;
-    *(longlong *)&param_4->field_0x600e0 = *(longlong *)&param_4->field_0x600e0 + 1;
+    *(longlong *)&hashMap->field_0x600e0 = *(longlong *)&hashMap->field_0x600e0 + 1;
 LAB_141ab3585:
     if (0x401a < uVar6) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\array\\fixed_array.h",
                          0x50,ASSERT_TYPE_ASSERT,"( index < size() )","%s");
     }
-    puVar4 = *(undefined8 **)(&param_4->field_0x40008 + uVar6 * 8);
+    puVar4 = *(undefined8 **)(&hashMap->field_0x40008 + uVar6 * 8);
     while( true ) {
-      if (puVar4 == (undefined8 *)(&param_4->field_0x40008 + uVar6 * 8)) {
+      if (puVar4 == (undefined8 *)(&hashMap->field_0x40008 + uVar6 * 8)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",
                            0xd0,ASSERT_TYPE_ASSERT,"(hashMap->exists( hashKey ))","%s");
       }
       if (puVar4 == (undefined8 *)0x0) break;
-      if (*(uint *)(puVar4 + 1) == param_1) {
+      if (*(uint *)(puVar4 + 1) == hashKey) {
         return uVar5;
       }
       puVar4 = (undefined8 *)*puVar4;
@@ -242,7 +242,7 @@ LAB_141ab3585:
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\slist\\intrusive_slist.h",
                        0x4e,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
   }
-  if (*(uint *)(puVar3 + 1) == param_1) goto LAB_141ab3585;
+  if (*(uint *)(puVar3 + 1) == hashKey) goto LAB_141ab3585;
   puVar3 = (undefined8 *)*puVar3;
   goto joined_r0x000141ab3470;
 }
@@ -252,9 +252,9 @@ LAB_141ab3585:
 
 ushort __cdecl
 CL_TransientsMP_AllocateTransientEntry<TransientFile,ntl::fixed_hash_map<unsigned_int,unsigned_short,10253,10391,ntl::hash<unsigned_int>,ntl::equal_to<unsigned_int>_>_>
-          (uint param_1,TransientFile *param_2,uint param_3,
+          (uint hashKey,TransientFile *transientEntries,uint transientEntryCount,
           fixed_hash_map<unsigned_int,unsigned_short,10253,10391,ntl::hash<unsigned_int>,ntl::equal_to<unsigned_int>_>
-          *param_4)
+          *hashMap)
 
 {
   undefined1 *puVar1;
@@ -265,12 +265,12 @@ CL_TransientsMP_AllocateTransientEntry<TransientFile,ntl::fixed_hash_map<unsigne
   ulonglong uVar6;
   undefined2 uStackX_16;
   
-  if (param_2 == (TransientFile *)0x0) {
+  if (transientEntries == (TransientFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",0xc0,
                        ASSERT_TYPE_ASSERT,"(transientEntries)","%s");
   }
-  if (param_4 ==
+  if (hashMap ==
       (fixed_hash_map<unsigned_int,unsigned_short,10253,10391,ntl::hash<unsigned_int>,ntl::equal_to<unsigned_int>_>
        *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -278,30 +278,30 @@ CL_TransientsMP_AllocateTransientEntry<TransientFile,ntl::fixed_hash_map<unsigne
                        ASSERT_TYPE_ASSERT,"(hashMap)","%s");
   }
   uVar5 = 0;
-  if (param_3 != 0) {
+  if (transientEntryCount != 0) {
     do {
-      bVar2 = (byte)param_2[uVar5]._padding_;
+      bVar2 = (byte)transientEntries[uVar5]._padding_;
       if ((bVar2 & 1) == 0) {
-        *(byte *)&param_2[uVar5]._padding_ = bVar2 & 0xf1 | 1;
-        *(undefined1 *)((longlong)&param_2[uVar5]._padding_ + 1) = 0;
-        uVar6 = (ulonglong)param_1 % 0x2897;
+        *(byte *)&transientEntries[uVar5]._padding_ = bVar2 & 0xf1 | 1;
+        *(undefined1 *)((longlong)&transientEntries[uVar5]._padding_ + 1) = 0;
+        uVar6 = (ulonglong)hashKey % 0x2897;
         if (0x2896 < uVar6) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\array\\fixed_array.h"
                              ,0x57,ASSERT_TYPE_ASSERT,"( index < size() )","%s");
         }
-        puVar4 = (undefined8 *)(&param_4->field_0x280d8 + uVar6 * 8);
+        puVar4 = (undefined8 *)(&hashMap->field_0x280d8 + uVar6 * 8);
         puVar3 = (undefined8 *)*puVar4;
         goto joined_r0x000141ab38ae;
       }
       uVar5 = uVar5 + 1;
-    } while (uVar5 < param_3);
+    } while (uVar5 < transientEntryCount);
   }
   Sys_Error((ObfuscateErrorText)0x144227fe0);
   return 0xffff;
 joined_r0x000141ab38ae:
   if (puVar3 == puVar4) {
-    puVar1 = &param_4->field_0x280d0;
+    puVar1 = &hashMap->field_0x280d0;
     if (*(longlong *)puVar1 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
@@ -317,25 +317,25 @@ joined_r0x000141ab38ae:
     puVar3 = *(undefined8 **)puVar1;
     *(undefined8 *)puVar1 = *puVar3;
     *puVar3 = 0;
-    puVar3[1] = CONCAT26(uStackX_16,CONCAT24(uVar5,param_1));
+    puVar3[1] = CONCAT26(uStackX_16,CONCAT24(uVar5,hashKey));
     *puVar3 = *puVar4;
     *puVar4 = puVar3;
-    *(longlong *)&param_4->field_0x3c590 = *(longlong *)&param_4->field_0x3c590 + 1;
+    *(longlong *)&hashMap->field_0x3c590 = *(longlong *)&hashMap->field_0x3c590 + 1;
 LAB_141ab39c3:
     if (0x2896 < uVar6) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\array\\fixed_array.h",
                          0x50,ASSERT_TYPE_ASSERT,"( index < size() )","%s");
     }
-    puVar4 = *(undefined8 **)(&param_4->field_0x280d8 + uVar6 * 8);
+    puVar4 = *(undefined8 **)(&hashMap->field_0x280d8 + uVar6 * 8);
     while( true ) {
-      if (puVar4 == (undefined8 *)(&param_4->field_0x280d8 + uVar6 * 8)) {
+      if (puVar4 == (undefined8 *)(&hashMap->field_0x280d8 + uVar6 * 8)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",
                            0xd0,ASSERT_TYPE_ASSERT,"(hashMap->exists( hashKey ))","%s");
       }
       if (puVar4 == (undefined8 *)0x0) break;
-      if (*(uint *)(puVar4 + 1) == param_1) {
+      if (*(uint *)(puVar4 + 1) == hashKey) {
         return uVar5;
       }
       puVar4 = (undefined8 *)*puVar4;
@@ -349,7 +349,7 @@ LAB_141ab39c3:
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\slist\\intrusive_slist.h",
                        0x4e,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
   }
-  if (*(uint *)(puVar3 + 1) == param_1) goto LAB_141ab39c3;
+  if (*(uint *)(puVar3 + 1) == hashKey) goto LAB_141ab39c3;
   puVar3 = (undefined8 *)*puVar3;
   goto joined_r0x000141ab38ae;
 }
@@ -359,46 +359,47 @@ LAB_141ab39c3:
 
 void __cdecl
 CL_TransientsMP_FreeTransientEntry<TransientAssetEntry,ntl::fixed_hash_map<unsigned_int,unsigned_short,16384,16411,ntl::hash<unsigned_int>,ntl::equal_to<unsigned_int>_>_>
-          (uint param_1,ushort param_2,TransientAssetEntry *param_3,uint param_4,
+          (uint hashKey,ushort entryIndex,TransientAssetEntry *transientEntries,
+          uint transientEntryCount,
           fixed_hash_map<unsigned_int,unsigned_short,16384,16411,ntl::hash<unsigned_int>,ntl::equal_to<unsigned_int>_>
-          *param_5)
+          *hashMap)
 
 {
   undefined8 *puVar1;
   ulong64 uVar2;
-  TransientAssetEntry *pTVar3;
-  ulonglong uVar4;
+  TransientAssetEntry *mem;
+  ulonglong uVar3;
   uint local_res8 [2];
   integral_constant<bool,1> local_res10;
   
-  local_res8[0] = param_1;
-  if (param_3 == (TransientAssetEntry *)0x0) {
+  local_res8[0] = hashKey;
+  if (transientEntries == (TransientAssetEntry *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",0xde,
                        ASSERT_TYPE_ASSERT,"(transientEntries)","%s");
   }
-  if (param_5 ==
+  if (hashMap ==
       (fixed_hash_map<unsigned_int,unsigned_short,16384,16411,ntl::hash<unsigned_int>,ntl::equal_to<unsigned_int>_>
        *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",0xdf,
                        ASSERT_TYPE_ASSERT,"(hashMap)","%s");
   }
-  if (param_4 <= param_2) {
+  if (transientEntryCount <= entryIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",0xe1,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( entryIndex ) < (unsigned)( transientEntryCount )",
                        "entryIndex doesn\'t index transientEntryCount\n\t%i not in [0, %i)");
   }
-  pTVar3 = param_3 + param_2;
-  if ((pTVar3->_padding_ & 1) == 0) {
+  mem = transientEntries + entryIndex;
+  if ((mem->_padding_ & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",0xe2,
                        ASSERT_TYPE_ASSERT,"(transientEntries[entryIndex].inUse)","%s");
   }
-  uVar4 = (ulonglong)param_1 % 0x401b;
-  if (0x401a < uVar4) {
+  uVar3 = (ulonglong)hashKey % 0x401b;
+  if (0x401a < uVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\array\\fixed_array.h",0x57,
                        ASSERT_TYPE_ASSERT,"( index < size() )","%s");
@@ -407,26 +408,26 @@ CL_TransientsMP_FreeTransientEntry<TransientAssetEntry,ntl::fixed_hash_map<unsig
           hash_table<unsigned_int,unsigned_short,ntl::fixed_pool_allocator<ntl::internal::hash_table_node<unsigned_int,unsigned_short>,16384,8>,ntl::fixed_array<ntl::intrusive_slist<ntl::internal::hash_table_node<unsigned_int,unsigned_short>_>,16411>,ntl::hash<unsigned_int>,ntl::equal_to<unsigned_int>,ntl::integral_constant<bool,1>_>
           ::find_and_remove_nodes
                     ((hash_table<unsigned_int,unsigned_short,ntl::fixed_pool_allocator<ntl::internal::hash_table_node<unsigned_int,unsigned_short>,16384,8>,ntl::fixed_array<ntl::intrusive_slist<ntl::internal::hash_table_node<unsigned_int,unsigned_short>_>,16411>,ntl::hash<unsigned_int>,ntl::equal_to<unsigned_int>,ntl::integral_constant<bool,1>_>
-                      *)param_5,
+                      *)hashMap,
                      (intrusive_slist<ntl::internal::hash_table_node<unsigned_int,unsigned_short>_>
-                      *)(&param_5->field_0x40008 + uVar4 * 8),local_res8,local_res10);
-  if (uVar2 <= *(ulonglong *)&param_5->field_0x600e0) {
-    *(ulong64 *)&param_5->field_0x600e0 = *(longlong *)&param_5->field_0x600e0 - uVar2;
-    uVar4 = (ulonglong)param_1 % 0x401b;
-    if (0x401a < uVar4) {
+                      *)(&hashMap->field_0x40008 + uVar3 * 8),local_res8,local_res10);
+  if (uVar2 <= *(ulonglong *)&hashMap->field_0x600e0) {
+    *(ulong64 *)&hashMap->field_0x600e0 = *(longlong *)&hashMap->field_0x600e0 - uVar2;
+    uVar3 = (ulonglong)hashKey % 0x401b;
+    if (0x401a < uVar3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\array\\fixed_array.h",
                          0x50,ASSERT_TYPE_ASSERT,"( index < size() )","%s");
     }
-    puVar1 = *(undefined8 **)(&param_5->field_0x40008 + uVar4 * 8);
+    puVar1 = *(undefined8 **)(&hashMap->field_0x40008 + uVar3 * 8);
     while( true ) {
-      if (puVar1 == (undefined8 *)(&param_5->field_0x40008 + uVar4 * 8)) {
-        DebugWipe(pTVar3,0x10);
-        *(byte *)&pTVar3->_padding_ = (byte)pTVar3->_padding_ & 0xfe;
+      if (puVar1 == (undefined8 *)(&hashMap->field_0x40008 + uVar3 * 8)) {
+        DebugWipe(mem,0x10);
+        *(byte *)&mem->_padding_ = (byte)mem->_padding_ & 0xfe;
         return;
       }
       if (puVar1 == (undefined8 *)0x0) break;
-      if (*(uint *)(puVar1 + 1) == param_1) {
+      if (*(uint *)(puVar1 + 1) == hashKey) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",
                            0xe5,ASSERT_TYPE_ASSERT,"(!hashMap->exists( hashKey ))","%s");
@@ -447,79 +448,79 @@ CL_TransientsMP_FreeTransientEntry<TransientAssetEntry,ntl::fixed_hash_map<unsig
 
 void __cdecl
 CL_TransientsMP_FreeTransientEntry<TransientFile,ntl::fixed_hash_map<unsigned_int,unsigned_short,10253,10391,ntl::hash<unsigned_int>,ntl::equal_to<unsigned_int>_>_>
-          (uint param_1,ushort param_2,TransientFile *param_3,uint param_4,
+          (uint hashKey,ushort entryIndex,TransientFile *transientEntries,uint transientEntryCount,
           fixed_hash_map<unsigned_int,unsigned_short,10253,10391,ntl::hash<unsigned_int>,ntl::equal_to<unsigned_int>_>
-          *param_5)
+          *hashMap)
 
 {
-  TransientFile *pTVar1;
-  undefined8 *puVar2;
-  ulong64 uVar3;
-  ulonglong uVar4;
+  TransientFile *mem;
+  undefined8 *puVar1;
+  ulong64 uVar2;
+  ulonglong uVar3;
   uint local_res8 [2];
   integral_constant<bool,1> local_res10;
   
-  local_res8[0] = param_1;
-  if (param_3 == (TransientFile *)0x0) {
+  local_res8[0] = hashKey;
+  if (transientEntries == (TransientFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",0xde,
                        ASSERT_TYPE_ASSERT,"(transientEntries)","%s");
   }
-  if (param_5 ==
+  if (hashMap ==
       (fixed_hash_map<unsigned_int,unsigned_short,10253,10391,ntl::hash<unsigned_int>,ntl::equal_to<unsigned_int>_>
        *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",0xdf,
                        ASSERT_TYPE_ASSERT,"(hashMap)","%s");
   }
-  if (param_4 <= param_2) {
+  if (transientEntryCount <= entryIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",0xe1,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( entryIndex ) < (unsigned)( transientEntryCount )",
                        "entryIndex doesn\'t index transientEntryCount\n\t%i not in [0, %i)");
   }
-  pTVar1 = param_3 + param_2;
-  if ((param_3[param_2]._padding_ & 1) == 0) {
+  mem = transientEntries + entryIndex;
+  if ((transientEntries[entryIndex]._padding_ & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",0xe2,
                        ASSERT_TYPE_ASSERT,"(transientEntries[entryIndex].inUse)","%s");
   }
-  uVar4 = (ulonglong)param_1 % 0x2897;
-  if (0x2896 < uVar4) {
+  uVar3 = (ulonglong)hashKey % 0x2897;
+  if (0x2896 < uVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\array\\fixed_array.h",0x57,
                        ASSERT_TYPE_ASSERT,"( index < size() )","%s");
   }
-  uVar3 = ntl::internal::
+  uVar2 = ntl::internal::
           hash_table<unsigned_int,unsigned_short,ntl::fixed_pool_allocator<ntl::internal::hash_table_node<unsigned_int,unsigned_short>,10253,8>,ntl::fixed_array<ntl::intrusive_slist<ntl::internal::hash_table_node<unsigned_int,unsigned_short>_>,10391>,ntl::hash<unsigned_int>,ntl::equal_to<unsigned_int>,ntl::integral_constant<bool,1>_>
           ::find_and_remove_nodes
                     ((hash_table<unsigned_int,unsigned_short,ntl::fixed_pool_allocator<ntl::internal::hash_table_node<unsigned_int,unsigned_short>,10253,8>,ntl::fixed_array<ntl::intrusive_slist<ntl::internal::hash_table_node<unsigned_int,unsigned_short>_>,10391>,ntl::hash<unsigned_int>,ntl::equal_to<unsigned_int>,ntl::integral_constant<bool,1>_>
-                      *)param_5,
+                      *)hashMap,
                      (intrusive_slist<ntl::internal::hash_table_node<unsigned_int,unsigned_short>_>
-                      *)(&param_5->field_0x280d8 + uVar4 * 8),local_res8,local_res10);
-  if (uVar3 <= *(ulonglong *)&param_5->field_0x3c590) {
-    *(ulong64 *)&param_5->field_0x3c590 = *(longlong *)&param_5->field_0x3c590 - uVar3;
-    uVar4 = (ulonglong)param_1 % 0x2897;
-    if (0x2896 < uVar4) {
+                      *)(&hashMap->field_0x280d8 + uVar3 * 8),local_res8,local_res10);
+  if (uVar2 <= *(ulonglong *)&hashMap->field_0x3c590) {
+    *(ulong64 *)&hashMap->field_0x3c590 = *(longlong *)&hashMap->field_0x3c590 - uVar2;
+    uVar3 = (ulonglong)hashKey % 0x2897;
+    if (0x2896 < uVar3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\array\\fixed_array.h",
                          0x50,ASSERT_TYPE_ASSERT,"( index < size() )","%s");
     }
-    puVar2 = *(undefined8 **)(&param_5->field_0x280d8 + uVar4 * 8);
+    puVar1 = *(undefined8 **)(&hashMap->field_0x280d8 + uVar3 * 8);
     while( true ) {
-      if (puVar2 == (undefined8 *)(&param_5->field_0x280d8 + uVar4 * 8)) {
-        DebugWipe(pTVar1,0x18);
-        *(byte *)&pTVar1->_padding_ = (byte)pTVar1->_padding_ & 0xfe;
+      if (puVar1 == (undefined8 *)(&hashMap->field_0x280d8 + uVar3 * 8)) {
+        DebugWipe(mem,0x18);
+        *(byte *)&mem->_padding_ = (byte)mem->_padding_ & 0xfe;
         return;
       }
-      if (puVar2 == (undefined8 *)0x0) break;
-      if (*(uint *)(puVar2 + 1) == param_1) {
+      if (puVar1 == (undefined8 *)0x0) break;
+      if (*(uint *)(puVar1 + 1) == hashKey) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",
                            0xe5,ASSERT_TYPE_ASSERT,"(!hashMap->exists( hashKey ))","%s");
       }
-      puVar2 = (undefined8 *)*puVar2;
+      puVar1 = (undefined8 *)*puVar1;
     }
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\slist\\intrusive_slist.h",
@@ -551,7 +552,7 @@ intrusive_slist<ntl::internal::hash_table_node<unsigned_int,unsigned_short>_>
 /* WARNING: Function: __chkstk replaced with injection: alloca_probe */
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl CL_TransientMP_StatusPrint(char *param_1)
+void __cdecl CL_TransientMP_StatusPrint(char *formatString)
 
 {
   dvar_t *pdVar1;
@@ -571,7 +572,7 @@ void __cdecl CL_TransientMP_StatusPrint(char *param_1)
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARINT_cl_transient_mp_printVerbosity);
   if (0 < (pdVar1->current).integer) {
-    Com_vsprintf_truncate(local_1018,0x1000,0x1000,param_1,local_res10);
+    Com_vsprintf_truncate(local_1018,0x1000,0x1000,formatString,local_res10);
     Com_Printf(10,"%s");
   }
   return;
@@ -632,21 +633,21 @@ void __cdecl CL_TransientsMP_LockTransientState(void)
 
 // 141AB52C0  CL_TransientsMP_ConvertShiftedToFlags  (client_mp/cl_transients_mp.cpp:287)
 
-uint __cdecl CL_TransientsMP_ConvertShiftedToFlags(uchar param_1)
+uint __cdecl CL_TransientsMP_ConvertShiftedToFlags(uchar shiftedFlags)
 
 {
-  if (0x1f < param_1) {
+  if (0x1f < shiftedFlags) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",0x120
                        ,ASSERT_TYPE_ASSERT,"( shiftedFlags ) <= ( 31 )","%s <= %s\n\t%u, %u");
   }
-  return 1 << (param_1 & 0x1f);
+  return 1 << (shiftedFlags & 0x1f);
 }
 
 
 // 141AB63A0  CL_TransientsMP_FindAssetIndexByHash  (client_mp/cl_transients_mp.cpp:310)
 
-ushort __cdecl CL_TransientsMP_FindAssetIndexByHash(uint param_1)
+ushort __cdecl CL_TransientsMP_FindAssetIndexByHash(uint assetNameAndTypeHash)
 
 {
   uint *puVar1;
@@ -654,7 +655,7 @@ ushort __cdecl CL_TransientsMP_FindAssetIndexByHash(uint param_1)
   ulonglong uVar3;
   uint *puVar4;
   
-  uVar3 = (ulonglong)param_1 + ((ulonglong)param_1 / 0x401b) * -0x401b;
+  uVar3 = (ulonglong)assetNameAndTypeHash + ((ulonglong)assetNameAndTypeHash / 0x401b) * -0x401b;
   if (0x401a < uVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\array\\fixed_array.h",0x57,
@@ -669,7 +670,7 @@ ushort __cdecl CL_TransientsMP_FindAssetIndexByHash(uint param_1)
                          ,0x4e,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
     }
     puVar4 = puVar1;
-    if (puVar1[2] == param_1) break;
+    if (puVar1[2] == assetNameAndTypeHash) break;
   }
   if (puVar4 == (uint *)0x0) {
     return 0xffff;
@@ -678,7 +679,7 @@ ushort __cdecl CL_TransientsMP_FindAssetIndexByHash(uint param_1)
   if (puVar4 == (uint *)0x0) {
     puVar2 = (uint *)0x0;
   }
-  if (*puVar2 != param_1) {
+  if (*puVar2 != assetNameAndTypeHash) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",0x13b
                        ,ASSERT_TYPE_ASSERT,"(assetIter->first == assetNameAndTypeHash)","%s");
@@ -693,7 +694,7 @@ ushort __cdecl CL_TransientsMP_FindAssetIndexByHash(uint param_1)
 
 // 141AB6550  CL_TransientsMP_FindFileIndexByHash  (client_mp/cl_transients_mp.cpp:321)
 
-ushort __cdecl CL_TransientsMP_FindFileIndexByHash(uint param_1)
+ushort __cdecl CL_TransientsMP_FindFileIndexByHash(uint fileNameHash)
 
 {
   uint *puVar1;
@@ -701,7 +702,7 @@ ushort __cdecl CL_TransientsMP_FindFileIndexByHash(uint param_1)
   ulonglong uVar3;
   uint *puVar4;
   
-  uVar3 = (ulonglong)param_1 + ((ulonglong)param_1 / 0x2897) * -0x2897;
+  uVar3 = (ulonglong)fileNameHash + ((ulonglong)fileNameHash / 0x2897) * -0x2897;
   if (0x2896 < uVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\array\\fixed_array.h",0x57,
@@ -716,7 +717,7 @@ ushort __cdecl CL_TransientsMP_FindFileIndexByHash(uint param_1)
                          ,0x4e,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
     }
     puVar4 = puVar1;
-    if (puVar1[2] == param_1) break;
+    if (puVar1[2] == fileNameHash) break;
   }
   if (puVar4 == (uint *)0x0) {
     return 0xffff;
@@ -725,7 +726,7 @@ ushort __cdecl CL_TransientsMP_FindFileIndexByHash(uint param_1)
   if (puVar4 == (uint *)0x0) {
     puVar2 = (uint *)0x0;
   }
-  if (*puVar2 != param_1) {
+  if (*puVar2 != fileNameHash) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",0x146
                        ,ASSERT_TYPE_ASSERT,"(assetIter->first == fileNameHash)","%s");
@@ -740,10 +741,10 @@ ushort __cdecl CL_TransientsMP_FindFileIndexByHash(uint param_1)
 
 // 141AB75F0  CL_TransientsMP_GetFileByIndex  (client_mp/cl_transients_mp.cpp:332)
 
-TransientFile * __cdecl CL_TransientsMP_GetFileByIndex(ushort param_1)
+TransientFile * __cdecl CL_TransientsMP_GetFileByIndex(ushort index)
 
 {
-  if (0x280c < param_1) {
+  if (0x280c < index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",0x14f
                        ,ASSERT_TYPE_ASSERT,
@@ -751,21 +752,21 @@ TransientFile * __cdecl CL_TransientsMP_GetFileByIndex(ushort param_1)
                        ,"index doesn\'t index ARRAY_COUNT( s_transientFiles )\n\t%i not in [0, %i)")
     ;
   }
-  if ((s_transientFiles[param_1]._padding_ & 1) == 0) {
+  if ((s_transientFiles[index]._padding_ & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",0x152
                        ,ASSERT_TYPE_ASSERT,"(file->inUse)","%s");
   }
-  return s_transientFiles + param_1;
+  return s_transientFiles + index;
 }
 
 
 // 141AB6E70  CL_TransientsMP_GetAssetByIndex  (client_mp/cl_transients_mp.cpp:363)
 
-TransientAssetEntry * __cdecl CL_TransientsMP_GetAssetByIndex(ushort param_1)
+TransientAssetEntry * __cdecl CL_TransientsMP_GetAssetByIndex(ushort index)
 
 {
-  if (0x3fff < param_1) {
+  if (0x3fff < index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",0x16e
                        ,ASSERT_TYPE_ASSERT,
@@ -774,19 +775,19 @@ TransientAssetEntry * __cdecl CL_TransientsMP_GetAssetByIndex(ushort param_1)
                        "index doesn\'t index ARRAY_COUNT( s_transientAssetEntries )\n\t%i not in [0, %i)"
                       );
   }
-  if ((s_transientAssetEntries[param_1]._padding_ & 1) == 0) {
+  if ((s_transientAssetEntries[index]._padding_ & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",0x171
                        ,ASSERT_TYPE_ASSERT,"(asset->inUse)","%s");
   }
-  return s_transientAssetEntries + param_1;
+  return s_transientAssetEntries + index;
 }
 
 
 // 141AB4C00  CL_TransientsMP_AddToQueue  (client_mp/cl_transients_mp.cpp:407)
 // global s_transientQueueSize 150cc6f58 HighGlobal uint (4)
 
-void __cdecl CL_TransientsMP_AddToQueue(TransientFile *param_1,uint param_2)
+void __cdecl CL_TransientsMP_AddToQueue(TransientFile *file,uint priority)
 
 {
   ulonglong uVar1;
@@ -798,15 +799,15 @@ void __cdecl CL_TransientsMP_AddToQueue(TransientFile *param_1,uint param_2)
                        "(unsigned)( s_transientQueueSize ) < (unsigned)( MAX_QUEUED_FILES )",
                        "s_transientQueueSize doesn\'t index MAX_QUEUED_FILES\n\t%i not in [0, %i)");
   }
-  if (param_1 == (TransientFile *)0x0) {
+  if (file == (TransientFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",0x199
                        ,ASSERT_TYPE_ASSERT,"(file)","%s");
   }
   uVar1 = (ulonglong)s_transientQueueSize;
   s_transientQueueSize = s_transientQueueSize + 1;
-  s_transientQueue[uVar1].file = param_1;
-  s_transientQueue[uVar1].priority = param_2;
+  s_transientQueue[uVar1].file = file;
+  s_transientQueue[uVar1].priority = priority;
   return;
 }
 
@@ -814,14 +815,14 @@ void __cdecl CL_TransientsMP_AddToQueue(TransientFile *param_1,uint param_2)
 // 141AC1660  CL_TransientsMP_UpdatePriority  (client_mp/cl_transients_mp.cpp:419)
 // global s_transientQueueSize 150cc6f58 HighGlobal uint (4)
 
-bool __cdecl CL_TransientsMP_UpdatePriority(TransientFile *param_1,uint param_2)
+bool __cdecl CL_TransientsMP_UpdatePriority(TransientFile *file,uint priority)
 
 {
   uint uVar1;
   ulonglong uVar2;
   TransientQueueEntry *pTVar3;
   
-  if (param_1 == (TransientFile *)0x0) {
+  if (file == (TransientFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",0x1a4
                        ,ASSERT_TYPE_ASSERT,"(file)","%s");
@@ -830,12 +831,12 @@ bool __cdecl CL_TransientsMP_UpdatePriority(TransientFile *param_1,uint param_2)
   if (s_transientQueueSize != 0) {
     pTVar3 = s_transientQueue;
     do {
-      if (pTVar3->file == param_1) {
-        if ((*(char *)((longlong)&param_1->_padding_ + 1) != '\x01') &&
-           (uVar1 = s_transientQueue[uVar2].priority, param_2 < uVar1)) {
-          param_2 = uVar1;
+      if (pTVar3->file == file) {
+        if ((*(char *)((longlong)&file->_padding_ + 1) != '\x01') &&
+           (uVar1 = s_transientQueue[uVar2].priority, priority < uVar1)) {
+          priority = uVar1;
         }
-        s_transientQueue[uVar2].priority = param_2;
+        s_transientQueue[uVar2].priority = priority;
         return true;
       }
       uVar1 = (int)uVar2 + 1;
@@ -850,7 +851,7 @@ bool __cdecl CL_TransientsMP_UpdatePriority(TransientFile *param_1,uint param_2)
 // 141ABECF0  CL_TransientsMP_RemoveFromQueue  (client_mp/cl_transients_mp.cpp:445)
 // global s_transientQueueSize 150cc6f58 HighGlobal uint (4)
 
-void __cdecl CL_TransientsMP_RemoveFromQueue(uint param_1)
+void __cdecl CL_TransientsMP_RemoveFromQueue(uint removeIndex)
 
 {
   uint uVar1;
@@ -860,7 +861,7 @@ void __cdecl CL_TransientsMP_RemoveFromQueue(uint param_1)
   uint uVar5;
   TransientQueueEntry *pTVar6;
   
-  uVar5 = param_1 + 1;
+  uVar5 = removeIndex + 1;
   if (uVar5 < s_transientQueueSize) {
     pTVar6 = s_transientQueue + uVar5;
     do {
@@ -942,18 +943,19 @@ hash_table<unsigned_int,unsigned_short,ntl::fixed_pool_allocator<ntl::internal::
 ::find_and_remove_nodes
           (hash_table<unsigned_int,unsigned_short,ntl::fixed_pool_allocator<ntl::internal::hash_table_node<unsigned_int,unsigned_short>,10253,8>,ntl::fixed_array<ntl::intrusive_slist<ntl::internal::hash_table_node<unsigned_int,unsigned_short>_>,10391>,ntl::hash<unsigned_int>,ntl::equal_to<unsigned_int>,ntl::integral_constant<bool,1>_>
            *this,intrusive_slist<ntl::internal::hash_table_node<unsigned_int,unsigned_short>_>
-                 *param_1,uint *param_2,integral_constant<bool,1> param_3)
+                 *r_bucket,uint *r_keyVal,integral_constant<bool,1> __formal)
 
 {
   hash_table_node<unsigned_int,unsigned_short> *phVar1;
   hash_table_node<unsigned_int,unsigned_short> *phVar2;
-  hash_table_node<unsigned_int,unsigned_short> *phVar3;
+  hash_table_node<unsigned_int,unsigned_short> *p_nodePrev;
   
-  phVar1 = (hash_table_node<unsigned_int,unsigned_short> *)(param_1->m_listHead).m_sentinel.mp_next;
-  phVar3 = (hash_table_node<unsigned_int,unsigned_short> *)param_1;
+  phVar1 = (hash_table_node<unsigned_int,unsigned_short> *)(r_bucket->m_listHead).m_sentinel.mp_next
+  ;
+  p_nodePrev = (hash_table_node<unsigned_int,unsigned_short> *)r_bucket;
   while( true ) {
     phVar2 = phVar1;
-    if (phVar2 == (hash_table_node<unsigned_int,unsigned_short> *)param_1) {
+    if (phVar2 == (hash_table_node<unsigned_int,unsigned_short> *)r_bucket) {
       return 0;
     }
     if (phVar2 == (hash_table_node<unsigned_int,unsigned_short> *)0x0) {
@@ -961,16 +963,16 @@ hash_table<unsigned_int,unsigned_short,ntl::fixed_pool_allocator<ntl::internal::
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\slist\\intrusive_slist.h"
                          ,0x4e,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
     }
-    if (*(uint *)&phVar2->field_0x8 == *param_2) break;
+    if (*(uint *)&phVar2->field_0x8 == *r_keyVal) break;
     phVar1 = *(hash_table_node<unsigned_int,unsigned_short> **)phVar2;
-    phVar3 = phVar2;
+    p_nodePrev = phVar2;
   }
-  if (phVar3 == (hash_table_node<unsigned_int,unsigned_short> *)0x0) {
+  if (p_nodePrev == (hash_table_node<unsigned_int,unsigned_short> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\slist\\intrusive_slist.h",
                        0x16a,ASSERT_TYPE_ASSERT,"( p_thisNode )","%s");
   }
-  phVar1 = *(hash_table_node<unsigned_int,unsigned_short> **)&phVar3->field_0x0;
+  phVar1 = *(hash_table_node<unsigned_int,unsigned_short> **)&p_nodePrev->field_0x0;
   if (phVar1 != (hash_table_node<unsigned_int,unsigned_short> *)0x0) {
     if (*(longlong *)&phVar1->field_0x0 == 0) {
                     /* WARNING: Subroutine does not return */
@@ -978,7 +980,7 @@ hash_table<unsigned_int,unsigned_short,ntl::fixed_pool_allocator<ntl::internal::
                          ,0x16e,ASSERT_TYPE_ASSERT,"( p_afterDeleted )","%s");
     }
     slist_head_base<ntl::internal::hash_table_node<unsigned_int,unsigned_short>_>::remove_after
-              (&param_1->m_listHead,phVar3,phVar1);
+              (&r_bucket->m_listHead,p_nodePrev,phVar1);
     *(undefined8 *)&phVar1->field_0x0 = 0;
     if (phVar2 != (hash_table_node<unsigned_int,unsigned_short> *)0x0) {
       *(longlong *)phVar2 = this->_padding_;
@@ -1003,18 +1005,19 @@ hash_table<unsigned_int,unsigned_short,ntl::fixed_pool_allocator<ntl::internal::
 ::find_and_remove_nodes
           (hash_table<unsigned_int,unsigned_short,ntl::fixed_pool_allocator<ntl::internal::hash_table_node<unsigned_int,unsigned_short>,16384,8>,ntl::fixed_array<ntl::intrusive_slist<ntl::internal::hash_table_node<unsigned_int,unsigned_short>_>,16411>,ntl::hash<unsigned_int>,ntl::equal_to<unsigned_int>,ntl::integral_constant<bool,1>_>
            *this,intrusive_slist<ntl::internal::hash_table_node<unsigned_int,unsigned_short>_>
-                 *param_1,uint *param_2,integral_constant<bool,1> param_3)
+                 *r_bucket,uint *r_keyVal,integral_constant<bool,1> __formal)
 
 {
   hash_table_node<unsigned_int,unsigned_short> *phVar1;
   hash_table_node<unsigned_int,unsigned_short> *phVar2;
-  hash_table_node<unsigned_int,unsigned_short> *phVar3;
+  hash_table_node<unsigned_int,unsigned_short> *p_nodePrev;
   
-  phVar1 = (hash_table_node<unsigned_int,unsigned_short> *)(param_1->m_listHead).m_sentinel.mp_next;
-  phVar3 = (hash_table_node<unsigned_int,unsigned_short> *)param_1;
+  phVar1 = (hash_table_node<unsigned_int,unsigned_short> *)(r_bucket->m_listHead).m_sentinel.mp_next
+  ;
+  p_nodePrev = (hash_table_node<unsigned_int,unsigned_short> *)r_bucket;
   while( true ) {
     phVar2 = phVar1;
-    if (phVar2 == (hash_table_node<unsigned_int,unsigned_short> *)param_1) {
+    if (phVar2 == (hash_table_node<unsigned_int,unsigned_short> *)r_bucket) {
       return 0;
     }
     if (phVar2 == (hash_table_node<unsigned_int,unsigned_short> *)0x0) {
@@ -1022,16 +1025,16 @@ hash_table<unsigned_int,unsigned_short,ntl::fixed_pool_allocator<ntl::internal::
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\slist\\intrusive_slist.h"
                          ,0x4e,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
     }
-    if (*(uint *)&phVar2->field_0x8 == *param_2) break;
+    if (*(uint *)&phVar2->field_0x8 == *r_keyVal) break;
     phVar1 = *(hash_table_node<unsigned_int,unsigned_short> **)phVar2;
-    phVar3 = phVar2;
+    p_nodePrev = phVar2;
   }
-  if (phVar3 == (hash_table_node<unsigned_int,unsigned_short> *)0x0) {
+  if (p_nodePrev == (hash_table_node<unsigned_int,unsigned_short> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\slist\\intrusive_slist.h",
                        0x16a,ASSERT_TYPE_ASSERT,"( p_thisNode )","%s");
   }
-  phVar1 = *(hash_table_node<unsigned_int,unsigned_short> **)&phVar3->field_0x0;
+  phVar1 = *(hash_table_node<unsigned_int,unsigned_short> **)&p_nodePrev->field_0x0;
   if (phVar1 != (hash_table_node<unsigned_int,unsigned_short> *)0x0) {
     if (*(longlong *)&phVar1->field_0x0 == 0) {
                     /* WARNING: Subroutine does not return */
@@ -1039,7 +1042,7 @@ hash_table<unsigned_int,unsigned_short,ntl::fixed_pool_allocator<ntl::internal::
                          ,0x16e,ASSERT_TYPE_ASSERT,"( p_afterDeleted )","%s");
     }
     slist_head_base<ntl::internal::hash_table_node<unsigned_int,unsigned_short>_>::remove_after
-              (&param_1->m_listHead,phVar3,phVar1);
+              (&r_bucket->m_listHead,p_nodePrev,phVar1);
     *(undefined8 *)&phVar1->field_0x0 = 0;
     if (phVar2 != (hash_table_node<unsigned_int,unsigned_short> *)0x0) {
       *(longlong *)phVar2 = this->_padding_;
@@ -1096,9 +1099,9 @@ void __cdecl CL_TransientsMP_PostLoadUpdate(void)
   undefined4 uVar3;
   bool bVar4;
   DB_FastfileState DVar5;
-  int iVar6;
-  uint uVar7;
-  char *pcVar8;
+  int line;
+  uint removeIndex;
+  char *fmt;
   
   bVar4 = DB_AreFastfileLoadsCompleted();
   if (!bVar4) {
@@ -1106,10 +1109,10 @@ void __cdecl CL_TransientsMP_PostLoadUpdate(void)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",0x231
                        ,ASSERT_TYPE_ASSERT,"(DB_AreFastfileLoadsCompleted())","%s");
   }
-  uVar7 = 0;
+  removeIndex = 0;
   if (s_transientQueueSize != 0) {
     do {
-      pTVar1 = s_transientQueue[uVar7].file;
+      pTVar1 = s_transientQueue[removeIndex].file;
       if (pTVar1 == (TransientFile *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",
@@ -1118,7 +1121,7 @@ void __cdecl CL_TransientsMP_PostLoadUpdate(void)
       switch(pTVar1->state) {
       case EMPTY:
       case QUEUED_FOR_LOAD:
-        uVar7 = uVar7 + 1;
+        removeIndex = removeIndex + 1;
         DVar5 = DB_PollFastfileState(pTVar1->filename);
         if (DVar5 != NOT_LOADED) {
                     /* WARNING: Subroutine does not return */
@@ -1145,16 +1148,16 @@ void __cdecl CL_TransientsMP_PostLoadUpdate(void)
                                "s_debugLoadedRingBufferSize doesn\'t index ARRAY_COUNT( s_debugLoadedRingBufferEnties )\n\t%i not in [0, %i)"
                               );
           }
-          uVar2 = s_transientQueue[uVar7].priority;
-          uVar3 = *(undefined4 *)&s_transientQueue[uVar7].field_0xc;
+          uVar2 = s_transientQueue[removeIndex].priority;
+          uVar3 = *(undefined4 *)&s_transientQueue[removeIndex].field_0xc;
           s_debugLoadedRingBufferEnties[s_debugLoadedRingBufferSize].file =
-               s_transientQueue[uVar7].file;
+               s_transientQueue[removeIndex].file;
           s_debugLoadedRingBufferEnties[s_debugLoadedRingBufferSize].priority = uVar2;
           *(undefined4 *)&s_debugLoadedRingBufferEnties[s_debugLoadedRingBufferSize].field_0xc =
                uVar3;
           pTVar1->state = LOADED;
           s_debugLoadedRingBufferSize = (s_debugLoadedRingBufferSize + 1) % 0x32;
-          CL_TransientsMP_RemoveFromQueue(uVar7);
+          CL_TransientsMP_RemoveFromQueue(removeIndex);
         }
         else {
           Sys_Error((ObfuscateErrorText)0x144224268);
@@ -1162,7 +1165,7 @@ void __cdecl CL_TransientsMP_PostLoadUpdate(void)
         break;
       case LOADED:
       case QUEUED_FOR_UNLOAD:
-        uVar7 = uVar7 + 1;
+        removeIndex = removeIndex + 1;
         DVar5 = DB_PollFastfileState(pTVar1->filename);
         if (DVar5 != LOADED) {
                     /* WARNING: Subroutine does not return */
@@ -1175,20 +1178,20 @@ void __cdecl CL_TransientsMP_PostLoadUpdate(void)
       case UNLOADING:
       case CANCELED_UNLOADING:
       case CANCELED_RELOADING:
-        iVar6 = 0x275;
-        pcVar8 = "Unloading transient file not correctly removed from the load queue: %s (%d)";
+        line = 0x275;
+        fmt = "Unloading transient file not correctly removed from the load queue: %s (%d)";
         goto LAB_141abbfa4;
       default:
-        iVar6 = 0x27a;
-        pcVar8 = "Unknown transient file state %d for %s";
+        line = 0x27a;
+        fmt = "Unknown transient file state %d for %s";
 LAB_141abbfa4:
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",
-                           iVar6,ASSERT_TYPE_ASSERT,"",pcVar8);
+                           line,ASSERT_TYPE_ASSERT,"",fmt);
       case CANCELING:
       case CANCELING_QUEUED_FOR_LOAD:
 switchD_141abbdb9_caseD_8:
-        uVar7 = uVar7 + 1;
+        removeIndex = removeIndex + 1;
         break;
       case QUEUED_FOR_CANCEL:
         if (*(char *)((longlong)&pTVar1->_padding_ + 1) != '\0') {
@@ -1203,7 +1206,7 @@ switchD_141abbdb9_caseD_8:
         }
         Sys_Error((ObfuscateErrorText)0x1442242d8);
       }
-    } while (uVar7 < s_transientQueueSize);
+    } while (removeIndex < s_transientQueueSize);
   }
   return;
 }
@@ -1218,7 +1221,7 @@ switchD_141abbdb9_caseD_8:
 
 uint __cdecl
 CL_TransientsMP_GatherTransientFiles
-          (TransientFile **param_1,uint param_2,TransientMPZoneState param_3,bool param_4)
+          (TransientFile **files,uint fileCount,TransientMPZoneState fileState,bool waitForGPU)
 
 {
   uint *puVar1;
@@ -1232,12 +1235,12 @@ CL_TransientsMP_GatherTransientFiles
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_1da8;
-  if (param_1 == (TransientFile **)0x0) {
+  if (files == (TransientFile **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",0x2cb
                        ,ASSERT_TYPE_ASSERT,"(files)","%s");
   }
-  if (0x741 < param_2) {
+  if (0x741 < fileCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",0x2cc
                        ,ASSERT_TYPE_ASSERT,"( fileCount ) <= ( MAX_QUEUED_FILES )",
@@ -1257,7 +1260,7 @@ CL_TransientsMP_GatherTransientFiles
                            0x2a9,ASSERT_TYPE_ASSERT,"(file)","%s");
       }
       uVar6 = uVar2;
-      if ((s_transientQueue[uVar4].file)->state == param_3) {
+      if ((s_transientQueue[uVar4].file)->state == fileState) {
         uVar6 = (ulonglong)(uVar5 + 1);
         local_1d58[uVar2] = uVar4;
       }
@@ -1275,18 +1278,18 @@ CL_TransientsMP_GatherTransientFiles
   if (uVar5 != 0) {
     puVar1 = local_1d58;
     do {
-      if (0x740 < param_2) {
-        return param_2;
+      if (0x740 < fileCount) {
+        return fileCount;
       }
       uVar4 = *puVar1;
       uVar3 = uVar3 + 1;
-      uVar2 = (ulonglong)param_2;
-      param_2 = param_2 + 1;
+      uVar2 = (ulonglong)fileCount;
+      fileCount = fileCount + 1;
       puVar1 = puVar1 + 1;
-      param_1[uVar2] = s_transientQueue[uVar4].file;
+      files[uVar2] = s_transientQueue[uVar4].file;
     } while (uVar3 < uVar5);
   }
-  return param_2;
+  return fileCount;
 }
 
 
@@ -1295,8 +1298,8 @@ CL_TransientsMP_GatherTransientFiles
 
 void __cdecl
 CL_TransientsMP_ProcessTransientFileList
-          (TransientFile **param_1,uint *param_2,uint param_3,TransientMPZoneState param_4,
-          DB_FastfileInfo *param_5)
+          (TransientFile **files,uint *priorities,uint fileCount,TransientMPZoneState fileState,
+          DB_FastfileInfo *outZoneInfo)
 
 {
   TransientFile *pTVar1;
@@ -1306,28 +1309,28 @@ CL_TransientsMP_ProcessTransientFileList
   ulonglong uVar5;
   DB_FastFileFailureMode *pDVar6;
   
-  uVar5 = (ulonglong)param_3;
-  if (param_1 == (TransientFile **)0x0) {
+  uVar5 = (ulonglong)fileCount;
+  if (files == (TransientFile **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",0x306
                        ,ASSERT_TYPE_ASSERT,"(files)","%s");
   }
-  if (0x741 < param_3) {
+  if (0x741 < fileCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",0x307
                        ,ASSERT_TYPE_ASSERT,"( fileCount ) <= ( MAX_QUEUED_FILES )",
                        "fileCount not in [0, MAX_QUEUED_FILES]\n\t%u not in [0, %u]");
   }
-  if (param_5 == (DB_FastfileInfo *)0x0) {
+  if (outZoneInfo == (DB_FastfileInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",0x308
                        ,ASSERT_TYPE_ASSERT,"(outZoneInfo)","%s");
   }
-  if (param_3 != 0) {
-    pDVar6 = &param_5->failureMode;
-    puVar4 = param_2;
+  if (fileCount != 0) {
+    pDVar6 = &outZoneInfo->failureMode;
+    puVar4 = priorities;
     do {
-      pTVar1 = *param_1;
+      pTVar1 = *files;
       if (pTVar1 == (TransientFile *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",
@@ -1375,7 +1378,7 @@ CL_TransientsMP_ProcessTransientFileList
       ((DB_FastfileInfo *)(pDVar6 + -3))->name = pTVar1->filename;
       pDVar6[-1] = uVar3;
       *pDVar6 = REQUIRED;
-      if (param_2 == (uint *)0x0) {
+      if (priorities == (uint *)0x0) {
         uVar3 = 0;
       }
       else {
@@ -1383,8 +1386,8 @@ CL_TransientsMP_ProcessTransientFileList
       }
       pDVar6[1] = uVar3;
       pDVar6 = pDVar6 + 6;
-      pTVar1->state = param_4;
-      param_1 = param_1 + 1;
+      pTVar1->state = fileState;
+      files = files + 1;
       puVar4 = puVar4 + 1;
       uVar5 = uVar5 - 1;
     } while (uVar5 != 0);
@@ -1413,16 +1416,16 @@ bool __cdecl CL_TransientsMP_IsSystemIdle(void)
 /* WARNING: Function: __chkstk replaced with injection: alloca_probe */
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __cdecl CL_TransientsMP_ProcessUnloadQueue(bool param_1)
+bool __cdecl CL_TransientsMP_ProcessUnloadQueue(bool waitForGPU)
 
 {
   TransientFile *pTVar1;
   bool bVar2;
+  uint fileCount;
+  uint fileCount_00;
   uint uVar3;
-  uint uVar4;
-  uint uVar5;
-  ulonglong uVar6;
-  TransientFile **ppTVar7;
+  ulonglong uVar4;
+  TransientFile **ppTVar5;
   undefined1 auStackY_3a88 [32];
   TransientFile *local_3a48 [1858];
   ulonglong local_38;
@@ -1438,10 +1441,11 @@ bool __cdecl CL_TransientsMP_ProcessUnloadQueue(bool param_1)
   }
   bVar2 = DB_AreFastfileLoadsCompleted();
   if (bVar2) {
-    uVar3 = CL_TransientsMP_GatherTransientFiles(local_3a48,0,CANCELING_QUEUED_FOR_LOAD,false);
-    uVar4 = CL_TransientsMP_GatherTransientFiles(local_3a48,uVar3,CANCELING,false);
-    uVar5 = CL_TransientsMP_GatherTransientFiles(local_3a48,uVar4,QUEUED_FOR_UNLOAD,param_1);
-    if (uVar5 != 0) {
+    fileCount = CL_TransientsMP_GatherTransientFiles(local_3a48,0,CANCELING_QUEUED_FOR_LOAD,false);
+    fileCount_00 = CL_TransientsMP_GatherTransientFiles(local_3a48,fileCount,CANCELING,false);
+    uVar3 = CL_TransientsMP_GatherTransientFiles
+                      (local_3a48,fileCount_00,QUEUED_FOR_UNLOAD,waitForGPU);
+    if (uVar3 != 0) {
       bVar2 = CL_TransientsMP_PeekTransientQueueActive();
       if (!bVar2) {
                     /* WARNING: Subroutine does not return */
@@ -1450,11 +1454,11 @@ bool __cdecl CL_TransientsMP_ProcessUnloadQueue(bool param_1)
                            "%s\n\tThe peek request should have succeeded, since we have work to do")
         ;
       }
-      if (uVar3 != 0) {
-        ppTVar7 = local_3a48;
-        uVar6 = (ulonglong)uVar3;
+      if (fileCount != 0) {
+        ppTVar5 = local_3a48;
+        uVar4 = (ulonglong)fileCount;
         do {
-          pTVar1 = *ppTVar7;
+          pTVar1 = *ppTVar5;
           if (pTVar1 == (TransientFile *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp"
@@ -1467,16 +1471,16 @@ bool __cdecl CL_TransientsMP_ProcessUnloadQueue(bool param_1)
                                "(files[fileIndex]->state == TransientMPZoneState::CANCELING_QUEUED_FOR_LOAD)"
                                ,"%s");
           }
-          ppTVar7 = ppTVar7 + 1;
+          ppTVar5 = ppTVar5 + 1;
           pTVar1->state = CANCELED_RELOADING;
-          uVar6 = uVar6 - 1;
-        } while (uVar6 != 0);
+          uVar4 = uVar4 - 1;
+        } while (uVar4 != 0);
       }
-      if (uVar3 < uVar4) {
-        ppTVar7 = local_3a48 + uVar3;
-        uVar6 = (ulonglong)(uVar4 - uVar3);
+      if (fileCount < fileCount_00) {
+        ppTVar5 = local_3a48 + fileCount;
+        uVar4 = (ulonglong)(fileCount_00 - fileCount);
         do {
-          pTVar1 = *ppTVar7;
+          pTVar1 = *ppTVar5;
           if (pTVar1 == (TransientFile *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp"
@@ -1488,16 +1492,16 @@ bool __cdecl CL_TransientsMP_ProcessUnloadQueue(bool param_1)
                                ,0x363,ASSERT_TYPE_ASSERT,
                                "(files[fileIndex]->state == TransientMPZoneState::CANCELING)","%s");
           }
-          ppTVar7 = ppTVar7 + 1;
+          ppTVar5 = ppTVar5 + 1;
           pTVar1->state = CANCELED_UNLOADING;
-          uVar6 = uVar6 - 1;
-        } while (uVar6 != 0);
+          uVar4 = uVar4 - 1;
+        } while (uVar4 != 0);
       }
-      if (uVar4 < uVar5) {
-        ppTVar7 = local_3a48 + uVar4;
-        uVar6 = (ulonglong)(uVar5 - uVar4);
+      if (fileCount_00 < uVar3) {
+        ppTVar5 = local_3a48 + fileCount_00;
+        uVar4 = (ulonglong)(uVar3 - fileCount_00);
         do {
-          pTVar1 = *ppTVar7;
+          pTVar1 = *ppTVar5;
           if (pTVar1 == (TransientFile *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp"
@@ -1510,10 +1514,10 @@ bool __cdecl CL_TransientsMP_ProcessUnloadQueue(bool param_1)
                                "(files[fileIndex]->state == TransientMPZoneState::QUEUED_FOR_UNLOAD)"
                                ,"%s");
           }
-          ppTVar7 = ppTVar7 + 1;
+          ppTVar5 = ppTVar5 + 1;
           pTVar1->state = UNLOADING_WAIT;
-          uVar6 = uVar6 - 1;
-        } while (uVar6 != 0);
+          uVar4 = uVar4 - 1;
+        } while (uVar4 != 0);
       }
       return true;
     }
@@ -1570,7 +1574,7 @@ bool __cdecl CL_TransientsMP_PurgeStaleUnloadingItems(void)
 /* WARNING: Function: __chkstk replaced with injection: alloca_probe */
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-TransientMPLoadState __cdecl CL_TransientsMP_ProcessUnloadingQueue(bool param_1)
+TransientMPLoadState __cdecl CL_TransientsMP_ProcessUnloadingQueue(bool waitForGPU)
 
 {
   bool bVar1;
@@ -1621,7 +1625,7 @@ TransientMPLoadState __cdecl CL_TransientsMP_ProcessUnloadingQueue(bool param_1)
     bVar1 = DB_AreFastfileLoadsCompleted();
     if (bVar1) {
       s_transientSystemLoadState = UNLOADING_PRIMED;
-      CL_TransientsMP_ProcessUnloadingPrimedQueue(param_1);
+      CL_TransientsMP_ProcessUnloadingPrimedQueue(waitForGPU);
       TVar3 = s_transientSystemPostUnloadState;
       if ((s_transientSystemPostUnloadState != IDLE) &&
          (s_transientSystemPostUnloadState != YIELDING)) {
@@ -1652,7 +1656,7 @@ TransientMPLoadState __cdecl CL_TransientsMP_ProcessUnloadingQueue(bool param_1)
 /* WARNING: Function: __chkstk replaced with injection: alloca_probe */
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl CL_TransientsMP_ProcessUnloadingPrimedQueue(bool param_1)
+void __cdecl CL_TransientsMP_ProcessUnloadingPrimedQueue(bool waitForGPU)
 
 {
   TransientFile *pTVar1;
@@ -1810,24 +1814,24 @@ void __cdecl CL_TransientsMP_ProcessUnloadingPrimedQueue(bool param_1)
 // 141AB51E0  CL_TransientsMP_CompareLoadPriority  (client_mp/cl_transients_mp.cpp:1060)
 // global s_transientQueueSize 150cc6f58 HighGlobal uint (4)
 
-bool __cdecl CL_TransientsMP_CompareLoadPriority(uint param_1,uint param_2)
+bool __cdecl CL_TransientsMP_CompareLoadPriority(uint queueIndex1,uint queueIndex2)
 
 {
-  if (s_transientQueueSize <= param_1) {
+  if (s_transientQueueSize <= queueIndex1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",0x425
                        ,ASSERT_TYPE_ASSERT,
                        "(unsigned)( queueIndex1 ) < (unsigned)( s_transientQueueSize )",
                        "queueIndex1 doesn\'t index s_transientQueueSize\n\t%i not in [0, %i)");
   }
-  if (s_transientQueueSize <= param_2) {
+  if (s_transientQueueSize <= queueIndex2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",0x426
                        ,ASSERT_TYPE_ASSERT,
                        "(unsigned)( queueIndex2 ) < (unsigned)( s_transientQueueSize )",
                        "queueIndex2 doesn\'t index s_transientQueueSize\n\t%i not in [0, %i)");
   }
-  return s_transientQueue[param_2].priority < s_transientQueue[param_1].priority;
+  return s_transientQueue[queueIndex2].priority < s_transientQueue[queueIndex1].priority;
 }
 
 
@@ -1837,7 +1841,7 @@ bool __cdecl CL_TransientsMP_CompareLoadPriority(uint param_1,uint param_2)
 // global DCONST_DVARINT_cl_transient_mp_cost_threshold 150ad8d98 HighGlobal dvar_t * (8)
 // global s_transientQueueSize 150cc6f58 HighGlobal uint (4)
 
-uint __cdecl CL_TransientsMP_LimitFileCount(uint *param_1,uint param_2)
+uint __cdecl CL_TransientsMP_LimitFileCount(uint *queueIndex,uint fileCount)
 
 {
   uint uVar1;
@@ -1877,8 +1881,8 @@ uint __cdecl CL_TransientsMP_LimitFileCount(uint *param_1,uint param_2)
     Dvar_CheckFrontendServerThread(pdVar5);
     uVar13 = (pdVar5->current).unsignedInt;
   }
-  if (param_2 < uVar13) {
-    uVar13 = param_2;
+  if (fileCount < uVar13) {
+    uVar13 = fileCount;
   }
   uVar12 = 0;
   bVar8 = false;
@@ -1889,13 +1893,13 @@ uint __cdecl CL_TransientsMP_LimitFileCount(uint *param_1,uint param_2)
     do {
       pdVar5 = DCONST_DVARINT_cl_transient_mp_cost_threshold;
       uVar11 = (uint)uVar12;
-      if (param_2 <= uVar11) {
+      if (fileCount <= uVar11) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",
                            0x461,ASSERT_TYPE_ASSERT,"(unsigned)( i ) < (unsigned)( fileCount )",
                            "i doesn\'t index fileCount\n\t%i not in [0, %i)");
       }
-      uVar1 = *param_1;
+      uVar1 = *queueIndex;
       if (s_transientQueueSize <= uVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",
@@ -1952,7 +1956,7 @@ uint __cdecl CL_TransientsMP_LimitFileCount(uint *param_1,uint param_2)
         }
       }
       uVar12 = (ulonglong)(uVar11 + 1);
-      param_1 = param_1 + 1;
+      queueIndex = queueIndex + 1;
     } while (uVar11 + 1 < uVar13);
   }
   return uVar13;
@@ -1966,7 +1970,7 @@ uint __cdecl CL_TransientsMP_LimitFileCount(uint *param_1,uint param_2)
 /* WARNING: Function: __chkstk replaced with injection: alloca_probe */
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __cdecl CL_TransientsMP_ProcessLoadQueue(bool param_1)
+bool __cdecl CL_TransientsMP_ProcessLoadQueue(bool waitForGPU)
 
 {
   bool bVar1;
@@ -2115,7 +2119,7 @@ bool __cdecl CL_TransientsMP_ProcessCancelQueue(void)
 {
   dvar_t *pdVar1;
   bool bVar2;
-  uint uVar3;
+  uint fileCount;
   undefined1 auStackY_e888 [32];
   TransientFile *local_e848 [1858];
   DB_FastfileInfo local_ae38 [1857];
@@ -2144,13 +2148,14 @@ bool __cdecl CL_TransientsMP_ProcessCancelQueue(void)
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_cl_transient_cancel_load_zones);
   if (((pdVar1->current).enabled != false) &&
-     (uVar3 = CL_TransientsMP_GatherTransientFiles(local_e848,0,QUEUED_FOR_CANCEL,false), uVar3 != 0
-     )) {
+     (fileCount = CL_TransientsMP_GatherTransientFiles(local_e848,0,QUEUED_FOR_CANCEL,false),
+     fileCount != 0)) {
     bVar2 = CL_TransientsMP_PeekTransientQueueActive();
     if (bVar2) {
-      CL_TransientsMP_ProcessTransientFileList(local_e848,(uint *)0x0,uVar3,CANCELING,local_ae38);
+      CL_TransientsMP_ProcessTransientFileList
+                (local_e848,(uint *)0x0,fileCount,CANCELING,local_ae38);
       Sys_Milliseconds();
-      DB_CancelLoadFastfiles(local_ae38,uVar3);
+      DB_CancelLoadFastfiles(local_ae38,fileCount);
       bVar2 = DB_Transients_VerbosePrint();
       if (bVar2) {
         Sys_Milliseconds();
@@ -2255,7 +2260,7 @@ bool __cdecl CL_TransientsMP_ProcessLoadingQueue(void)
 // 141AB8E10  CL_TransientsMP_HasLoadRequestsAtPriority  (client_mp/cl_transients_mp.cpp:1396)
 // global s_transientQueueSize 150cc6f58 HighGlobal uint (4)
 
-bool __cdecl CL_TransientsMP_HasLoadRequestsAtPriority(uint param_1)
+bool __cdecl CL_TransientsMP_HasLoadRequestsAtPriority(uint priority)
 
 {
   uint uVar1;
@@ -2278,7 +2283,7 @@ bool __cdecl CL_TransientsMP_HasLoadRequestsAtPriority(uint param_1)
                            0x579,ASSERT_TYPE_ASSERT,"(file)","%s");
       }
       if (((s_transientQueue[uVar1].file)->state == QUEUED_FOR_LOAD) &&
-         (param_1 <= s_transientQueue[uVar1].priority)) {
+         (priority <= s_transientQueue[uVar1].priority)) {
         return true;
       }
       uVar1 = uVar1 + 1;
@@ -2418,14 +2423,14 @@ int __cdecl CL_TransientsMP_GetYieldTimeout(void)
   dvar_t *pdVar3;
   bool bVar4;
   int iVar5;
-  LocalClientNum_t LVar6;
-  byte bVar7;
+  LocalClientNum_t localClientNum;
+  byte bVar6;
+  float fVar7;
   float fVar8;
   float fVar9;
-  float fVar10;
-  float fVar11;
+  float min;
   
-  fVar8 = CL_StreamViews_GetMaxLocalClientVelocity();
+  fVar7 = CL_StreamViews_GetMaxLocalClientVelocity();
   pdVar2 = DVARFLT_cl_transient_mp_yield_mid_velocity;
   if (DVARFLT_cl_transient_mp_yield_mid_velocity == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -2433,21 +2438,21 @@ int __cdecl CL_TransientsMP_GetYieldTimeout(void)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARFLT_cl_transient_mp_yield_mid_velocity);
-  fVar9 = (pdVar2->current).value;
-  fVar11 = 0.0;
-  if (fVar9 < 0.0) {
+  fVar8 = (pdVar2->current).value;
+  min = 0.0;
+  if (fVar8 < 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",0x5e6
                        ,ASSERT_TYPE_ASSERT,"( midVelocity ) >= ( 0.0f )","%s >= %s\n\t%g, %g");
   }
-  bVar7 = 0;
-  LVar6 = LOCAL_CLIENT_0;
+  bVar6 = 0;
+  localClientNum = LOCAL_CLIENT_0;
   if (0 < cl_maxLocalClients) {
     do {
-      bVar4 = CL_TransientsWorldMP_IsZoomLoadActive(LVar6);
-      bVar7 = bVar7 | bVar4;
-      LVar6 = LVar6 + LOCAL_CLIENT_1;
-    } while ((int)LVar6 < cl_maxLocalClients);
+      bVar4 = CL_TransientsWorldMP_IsZoomLoadActive(localClientNum);
+      bVar6 = bVar6 | bVar4;
+      localClientNum = localClientNum + LOCAL_CLIENT_1;
+    } while ((int)localClientNum < cl_maxLocalClients);
   }
   pdVar2 = DVARBOOL_cl_transient_mp_yield_for_streamer_zoom_enabled;
   if (DVARBOOL_cl_transient_mp_yield_for_streamer_zoom_enabled == (dvar_t *)0x0) {
@@ -2458,10 +2463,10 @@ int __cdecl CL_TransientsMP_GetYieldTimeout(void)
   Dvar_CheckFrontendServerThread(DVARBOOL_cl_transient_mp_yield_for_streamer_zoom_enabled);
   pdVar3 = DVARINT_cl_transient_mp_yield_timeout_zoom;
   pdVar1 = DVARFLT_cl_transient_mp_yield_max_velocity;
-  if (((pdVar2->current).enabled == false) || (bVar7 == 0)) {
-    if (fVar8 < fVar9) {
-      fVar10 = 1.0;
-      fVar8 = I_fclamp(fVar8 / fVar9,fVar11,1.0);
+  if (((pdVar2->current).enabled == false) || (bVar6 == 0)) {
+    if (fVar7 < fVar8) {
+      fVar9 = 1.0;
+      fVar7 = I_fclamp(fVar7 / fVar8,min,1.0);
       pdVar2 = DVARINT_cl_transient_mp_yield_timeout_at_min_velocity;
       if (DVARINT_cl_transient_mp_yield_timeout_at_min_velocity == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -2479,8 +2484,8 @@ int __cdecl CL_TransientsMP_GetYieldTimeout(void)
                           );
       }
       Dvar_CheckFrontendServerThread(DVARINT_cl_transient_mp_yield_timeout_at_mid_velocity);
-      fVar9 = (fVar10 - fVar8) * (float)iVar5;
-      fVar8 = (float)(pdVar1->current).integer * fVar8;
+      fVar8 = (fVar9 - fVar7) * (float)iVar5;
+      fVar7 = (float)(pdVar1->current).integer * fVar7;
     }
     else {
       if (DVARFLT_cl_transient_mp_yield_max_velocity == (dvar_t *)0x0) {
@@ -2490,14 +2495,14 @@ int __cdecl CL_TransientsMP_GetYieldTimeout(void)
                           );
       }
       Dvar_CheckFrontendServerThread(DVARFLT_cl_transient_mp_yield_max_velocity);
-      if ((pdVar1->current).value < fVar9) {
+      if ((pdVar1->current).value < fVar8) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",
                            0x5f7,ASSERT_TYPE_ASSERT,"( maxVelocity ) >= ( midVelocity )",
                            "%s >= %s\n\t%g, %g");
       }
-      fVar10 = 1.0;
-      fVar8 = I_fclamp((fVar8 - fVar9) / ((pdVar1->current).value - fVar9),fVar11,1.0);
+      fVar9 = 1.0;
+      fVar7 = I_fclamp((fVar7 - fVar8) / ((pdVar1->current).value - fVar8),min,1.0);
       pdVar2 = DVARINT_cl_transient_mp_yield_timeout_at_mid_velocity;
       if (DVARINT_cl_transient_mp_yield_timeout_at_mid_velocity == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -2515,10 +2520,10 @@ int __cdecl CL_TransientsMP_GetYieldTimeout(void)
                           );
       }
       Dvar_CheckFrontendServerThread(DVARINT_cl_transient_mp_yield_timeout_at_max_velocity);
-      fVar9 = (fVar10 - fVar8) * (float)iVar5;
-      fVar8 = (float)(pdVar1->current).integer * fVar8;
+      fVar8 = (fVar9 - fVar7) * (float)iVar5;
+      fVar7 = (float)(pdVar1->current).integer * fVar7;
     }
-    iVar5 = float_to_integral_cast<int,float>(fVar9 + fVar8);
+    iVar5 = float_to_integral_cast<int,float>(fVar8 + fVar7);
   }
   else {
     if (DVARINT_cl_transient_mp_yield_timeout_zoom == (dvar_t *)0x0) {
@@ -2574,12 +2579,12 @@ bool __cdecl CL_TransientsMP_ShouldStopYieldingToStreamer(void)
   bool bVar2;
   int iVar3;
   int iVar4;
-  char *pcVar5;
+  char *formatString;
+  float fVar5;
   float fVar6;
   float fVar7;
   float fVar8;
   float fVar9;
-  float fVar10;
   
   if (s_transientSystemLoadState != YIELDING) {
                     /* WARNING: Subroutine does not return */
@@ -2594,7 +2599,7 @@ bool __cdecl CL_TransientsMP_ShouldStopYieldingToStreamer(void)
     if (!bVar2) {
       return true;
     }
-    pcVar5 = "Yield for streamer timed out after %d milliseconds\n";
+    formatString = "Yield for streamer timed out after %d milliseconds\n";
   }
   else {
     bVar2 = Stream_CanStreamMore();
@@ -2611,8 +2616,8 @@ bool __cdecl CL_TransientsMP_ShouldStopYieldingToStreamer(void)
     if (iVar3 - (pdVar1->current).integer <= s_transientYieldTime) {
       return false;
     }
-    fVar6 = CL_StreamViews_MaxParametricVelocity();
-    fVar7 = Stream_LoadQuality_Image();
+    fVar5 = CL_StreamViews_MaxParametricVelocity();
+    fVar6 = Stream_LoadQuality_Image();
     bVar2 = CL_TransientsMP_HasLoadRequestsAtPriority(0xfa1);
     pdVar1 = DVARVEC2_cl_transient_mp_yield_medium_priority;
     if (bVar2) {
@@ -2620,7 +2625,7 @@ bool __cdecl CL_TransientsMP_ShouldStopYieldingToStreamer(void)
       if (!bVar2) {
         return true;
       }
-      pcVar5 = "Yield for streamer timed out for loading near tiles after %d milliseconds\n";
+      formatString = "Yield for streamer timed out for loading near tiles after %d milliseconds\n";
     }
     else {
       if (DVARVEC2_cl_transient_mp_yield_medium_priority == (dvar_t *)0x0) {
@@ -2630,12 +2635,12 @@ bool __cdecl CL_TransientsMP_ShouldStopYieldingToStreamer(void)
                           );
       }
       Dvar_CheckFrontendServerThread(DVARVEC2_cl_transient_mp_yield_medium_priority);
-      fVar9 = (pdVar1->current).value;
-      fVar10 = *(float *)((longlong)&pdVar1->current + 4);
+      fVar8 = (pdVar1->current).value;
+      fVar9 = *(float *)((longlong)&pdVar1->current + 4);
       bVar2 = CL_TransientsMP_HasLoadRequestsAtPriority(0xbb9);
       pdVar1 = DVARVEC2_cl_transient_mp_yield_far_priority;
-      fVar8 = 1.0;
-      if ((!bVar2) || (fVar7 < (1.0 - fVar6) * fVar9 + fVar10 * fVar6)) {
+      fVar7 = 1.0;
+      if ((!bVar2) || (fVar6 < (1.0 - fVar5) * fVar8 + fVar9 * fVar5)) {
         if (DVARVEC2_cl_transient_mp_yield_far_priority == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d7,
@@ -2643,26 +2648,27 @@ bool __cdecl CL_TransientsMP_ShouldStopYieldingToStreamer(void)
                              "%s\n\tDvar %s accessed after deregistration");
         }
         Dvar_CheckFrontendServerThread(DVARVEC2_cl_transient_mp_yield_far_priority);
-        if (fVar7 < fVar6 * *(float *)((longlong)&pdVar1->current + 4) +
-                    (fVar8 - fVar6) * (pdVar1->current).value) {
+        if (fVar6 < fVar5 * *(float *)((longlong)&pdVar1->current + 4) +
+                    (fVar7 - fVar5) * (pdVar1->current).value) {
           return false;
         }
         bVar2 = DB_Transients_VerbosePrint();
         if (!bVar2) {
           return true;
         }
-        pcVar5 = "Yield for streamer finished loading far tiles after %d milliseconds\n";
+        formatString = "Yield for streamer finished loading far tiles after %d milliseconds\n";
       }
       else {
         bVar2 = DB_Transients_VerbosePrint();
         if (!bVar2) {
           return true;
         }
-        pcVar5 = "Yield for streamer timed out for loading medium tiles after %d milliseconds\n";
+        formatString = 
+        "Yield for streamer timed out for loading medium tiles after %d milliseconds\n";
       }
     }
   }
-  CL_TransientMP_StatusPrint(pcVar5);
+  CL_TransientMP_StatusPrint(formatString);
   return true;
 }
 
@@ -2672,7 +2678,7 @@ bool __cdecl CL_TransientsMP_ShouldStopYieldingToStreamer(void)
 // global s_transientSystemLoadState 150d0e698 HighGlobal TransientMPLoadState (4)
 // global s_transientYieldTime register:00000000 HighGlobal int (4)
 
-void __cdecl CL_TransientsMP_ProcessQueue(bool param_1)
+void __cdecl CL_TransientsMP_ProcessQueue(bool waitForGPU)
 
 {
   bool bVar1;
@@ -2695,7 +2701,7 @@ void __cdecl CL_TransientsMP_ProcessQueue(bool param_1)
       Profile_EndInternal((double *)0x0);
       return;
     }
-    bVar1 = CL_TransientsMP_ProcessUnloadQueue(param_1);
+    bVar1 = CL_TransientsMP_ProcessUnloadQueue(waitForGPU);
     if (bVar1) {
 LAB_141abcc01:
       s_transientSystemPostUnloadState = IDLE;
@@ -2703,7 +2709,7 @@ LAB_141abcc01:
       Profile_EndInternal((double *)0x0);
       return;
     }
-    bVar1 = CL_TransientsMP_ProcessLoadQueue(param_1);
+    bVar1 = CL_TransientsMP_ProcessLoadQueue(waitForGPU);
     if (bVar1) {
       s_transientSystemLoadState = LOADING;
       Profile_EndInternal((double *)0x0);
@@ -2731,7 +2737,7 @@ LAB_141abcc01:
     }
     break;
   case UNLOADING:
-    s_transientSystemLoadState = CL_TransientsMP_ProcessUnloadingQueue(param_1);
+    s_transientSystemLoadState = CL_TransientsMP_ProcessUnloadingQueue(waitForGPU);
     Profile_EndInternal((double *)0x0);
     return;
   case UNLOADING_PRIMED:
@@ -2742,7 +2748,7 @@ LAB_141abcc01:
       Profile_EndInternal((double *)0x0);
       return;
     }
-    CL_TransientsMP_ProcessUnloadingPrimedQueue(param_1);
+    CL_TransientsMP_ProcessUnloadingPrimedQueue(waitForGPU);
     s_transientSystemLoadState = s_transientSystemPostUnloadState;
     s_transientSystemPostUnloadState = IDLE;
     Profile_EndInternal((double *)0x0);
@@ -2757,14 +2763,14 @@ LAB_141abcc01:
                            0x6cc,ASSERT_TYPE_ASSERT,"(DB_AreFastfileLoadsCompleted())",
                            "%s\n\tProcessLoadingQueue should fail until the DB is available");
       }
-      bVar1 = CL_TransientsMP_ProcessUnloadQueue(param_1);
+      bVar1 = CL_TransientsMP_ProcessUnloadQueue(waitForGPU);
       s_transientSystemLoadState = IDLE;
       if (!bVar1) goto LAB_141abcc9a;
       goto LAB_141abcc01;
     }
     break;
   case YIELDING:
-    bVar1 = CL_TransientsMP_ProcessUnloadQueue(param_1);
+    bVar1 = CL_TransientsMP_ProcessUnloadQueue(waitForGPU);
     if (bVar1) {
       s_transientSystemPostUnloadState = YIELDING;
       s_transientSystemLoadState = UNLOADING;
@@ -2773,7 +2779,7 @@ LAB_141abcc01:
     }
     bVar1 = CL_TransientsMP_ShouldStopYieldingToStreamer();
     if (bVar1) {
-      bVar1 = CL_TransientsMP_ProcessLoadQueue(param_1);
+      bVar1 = CL_TransientsMP_ProcessLoadQueue(waitForGPU);
       s_transientSystemLoadState = (TransientMPLoadState)bVar1;
 LAB_141abcc9a:
       Profile_EndInternal((double *)0x0);
@@ -2811,7 +2817,7 @@ LAB_141abcc9a:
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-void __cdecl CL_TransientsMP_DebugDrawQueue(ScreenPlacement *param_1,float param_2,float param_3)
+void __cdecl CL_TransientsMP_DebugDrawQueue(ScreenPlacement *scrPlace,float x,float y)
 
 {
   uint uVar1;
@@ -2825,9 +2831,9 @@ void __cdecl CL_TransientsMP_DebugDrawQueue(ScreenPlacement *param_1,float param
   ulonglong local_48;
   
   auVar3._4_60_ = in_register_00001284;
-  auVar3._0_4_ = param_3;
+  auVar3._0_4_ = y;
   auVar2._4_60_ = in_register_00001244;
-  auVar2._0_4_ = param_2;
+  auVar2._0_4_ = x;
   local_48 = __security_cookie ^ (ulonglong)auStackY_1048;
   local_ff8[0] = 0;
   auVar3 = ZEXT1664(auVar3._0_16_);
@@ -2848,12 +2854,12 @@ void __cdecl CL_TransientsMP_DebugDrawQueue(ScreenPlacement *param_1,float param
       if (s_debugLoadedRingBufferEnties[uVar1].file != (TransientFile *)0x0) {
         Com_sprintfPos_truncate(local_fe8,4000,local_ff8,"%4u \'%s\'\n");
       }
-      param_2 = auVar2._0_4_;
-      param_3 = auVar3._0_4_;
+      x = auVar2._0_4_;
+      y = auVar3._0_4_;
       uVar1 = (uVar1 + 1) % 0x32;
     } while (uVar1 != s_debugLoadedRingBufferSize);
   }
-  CG_DrawDevString(param_1,param_2,param_3,0.5,0.5,local_fe8,&colorWhite,5,cls.smallDevFont);
+  CG_DrawDevString(scrPlace,x,y,0.5,0.5,local_fe8,&colorWhite,5,cls.smallDevFont);
   return;
 }
 
@@ -3041,7 +3047,7 @@ void __cdecl CL_TransientsMP_Shutdown(void)
 // 141ABDF80  CL_TransientsMP_ProcessWithGpuWait  (client_mp/cl_transients_mp.cpp:1958)
 // global s_transientSystemLoadState 150d0e698 HighGlobal TransientMPLoadState (4)
 
-void __cdecl CL_TransientsMP_ProcessWithGpuWait(bool param_1)
+void __cdecl CL_TransientsMP_ProcessWithGpuWait(bool waitForGPU)
 
 {
   TransientMPLoadState TVar1;
@@ -3051,11 +3057,12 @@ void __cdecl CL_TransientsMP_ProcessWithGpuWait(bool param_1)
   if (bVar2) {
     bVar2 = CL_TransientsMP_IsInHostMigration();
     TVar1 = s_transientSystemLoadState;
-    if ((((!bVar2) && (CL_TransientsMP_ProcessQueue(param_1), TVar1 != s_transientSystemLoadState))
-        && (s_transientSystemLoadState != UNLOADING)) &&
-       ((bVar2 = s_transientSystemLoadState == IDLE, CL_TransientsMP_ProcessQueue(param_1), bVar2 &&
-        ((s_transientSystemLoadState & ~UNLOADING) != IDLE)))) {
-      CL_TransientsMP_ProcessQueue(param_1);
+    if ((((!bVar2) &&
+         (CL_TransientsMP_ProcessQueue(waitForGPU), TVar1 != s_transientSystemLoadState)) &&
+        (s_transientSystemLoadState != UNLOADING)) &&
+       ((bVar2 = s_transientSystemLoadState == IDLE, CL_TransientsMP_ProcessQueue(waitForGPU), bVar2
+        && ((s_transientSystemLoadState & ~UNLOADING) != IDLE)))) {
+      CL_TransientsMP_ProcessQueue(waitForGPU);
     }
     return;
   }
@@ -3174,122 +3181,122 @@ void __cdecl CL_TransientsMP_OnUnloadAll(void)
 
 // 141AC1230  CL_TransientsMP_UnloadFileInternal  (client_mp/cl_transients_mp.cpp:2037)
 
-void __cdecl CL_TransientsMP_UnloadFileInternal(TransientFile *param_1)
+void __cdecl CL_TransientsMP_UnloadFileInternal(TransientFile *file)
 
 {
-  ushort uVar1;
-  bool bVar2;
-  DB_FastfileState DVar3;
-  TransientAssetEntry *pTVar4;
-  char *pcVar5;
-  int iVar6;
+  ushort index;
+  bool bVar1;
+  DB_FastfileState DVar2;
+  TransientAssetEntry *pTVar3;
+  char *pcVar4;
+  int line;
   
-  bVar2 = Sys_IsMainThread();
-  if (!bVar2) {
+  bVar1 = Sys_IsMainThread();
+  if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",0x7f6
                        ,ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
   }
-  if (param_1 == (TransientFile *)0x0) {
+  if (file == (TransientFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",0x7f7
                        ,ASSERT_TYPE_ASSERT,"(file)","%s");
   }
-  if (*(char *)((longlong)&param_1->_padding_ + 1) == '\0') {
+  if (*(char *)((longlong)&file->_padding_ + 1) == '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",0x7f9
                        ,ASSERT_TYPE_ASSERT,"(file->referenceCount > 0)","%s");
   }
-  pcVar5 = (char *)((longlong)&param_1->_padding_ + 1);
-  *pcVar5 = *pcVar5 + -1;
-  if (*pcVar5 == '\0') {
-    uVar1 = param_1->assets;
-    while (uVar1 != 0xffff) {
-      pTVar4 = CL_TransientsMP_GetAssetByIndex(uVar1);
-      if (((pTVar4->_padding_ & 2) == 0) && (*(char *)((longlong)&pTVar4->_padding_ + 1) != '\0')) {
+  pcVar4 = (char *)((longlong)&file->_padding_ + 1);
+  *pcVar4 = *pcVar4 + -1;
+  if (*pcVar4 == '\0') {
+    index = file->assets;
+    while (index != 0xffff) {
+      pTVar3 = CL_TransientsMP_GetAssetByIndex(index);
+      if (((pTVar3->_padding_ & 2) == 0) && (*(char *)((longlong)&pTVar3->_padding_ + 1) != '\0')) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",
                            0x806,ASSERT_TYPE_ASSERT,"(localAssetEntry->referenceCount == 0)","%s");
       }
-      uVar1 = pTVar4->nextAsset;
+      index = pTVar3->nextAsset;
     }
   }
-  switch(param_1->state) {
+  switch(file->state) {
   case QUEUED_FOR_LOAD:
-    if (*(char *)((longlong)&param_1->_padding_ + 1) == '\0') {
-      DVar3 = DB_PollFastfileState(param_1->filename);
-      if (DVar3 != NOT_LOADED) {
+    if (*(char *)((longlong)&file->_padding_ + 1) == '\0') {
+      DVar2 = DB_PollFastfileState(file->filename);
+      if (DVar2 != NOT_LOADED) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",
                            0x815,ASSERT_TYPE_ASSERT,"( (ffState == DB_FastfileState::NOT_LOADED) )",
                            "QUEUED_FOR_LOAD: Expected NOT_LOADED state for \'%s\', but got %d instead\n"
                           );
       }
-      param_1->state = EMPTY;
+      file->state = EMPTY;
       CL_TransientsMP_PurgeStaleQueueItems();
       return;
     }
     break;
   case LOADING:
-    if (*(char *)((longlong)&param_1->_padding_ + 1) == '\0') {
-      bVar2 = DB_TryFastTransientCancel(param_1->filename);
-      if (!bVar2) {
-        param_1->state = QUEUED_FOR_CANCEL;
+    if (*(char *)((longlong)&file->_padding_ + 1) == '\0') {
+      bVar1 = DB_TryFastTransientCancel(file->filename);
+      if (!bVar1) {
+        file->state = QUEUED_FOR_CANCEL;
         return;
       }
-      DVar3 = DB_PollFastfileState(param_1->filename);
-      if (DVar3 != NOT_LOADED) {
+      DVar2 = DB_PollFastfileState(file->filename);
+      if (DVar2 != NOT_LOADED) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",
                            0x841,ASSERT_TYPE_ASSERT,"( (ffState == DB_FastfileState::NOT_LOADED) )",
                            "LOADING: Expected NOT_LOADED state for \'%s\', but got %d instead\n");
       }
-      param_1->state = EMPTY;
+      file->state = EMPTY;
       CL_TransientsMP_PurgeStaleQueueItems();
       return;
     }
     break;
   case LOADED:
-    if (*(char *)((longlong)&param_1->_padding_ + 1) == '\0') {
-      DVar3 = DB_PollFastfileState(param_1->filename);
-      if (DVar3 != LOADED) {
+    if (*(char *)((longlong)&file->_padding_ + 1) == '\0') {
+      DVar2 = DB_PollFastfileState(file->filename);
+      if (DVar2 != LOADED) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",
                            0x82f,ASSERT_TYPE_ASSERT,"( (ffState == DB_FastfileState::LOADED) )",
                            "LOADED: Expected LOADED state for \'%s\', but got %d instead\n");
       }
-      param_1->state = QUEUED_FOR_UNLOAD;
-      CL_TransientsMP_AddToQueue(param_1,0);
+      file->state = QUEUED_FOR_UNLOAD;
+      CL_TransientsMP_AddToQueue(file,0);
       return;
     }
     break;
   case UNLOADING:
-    iVar6 = 0x857;
-    pcVar5 = "CL_TransientsMP_UnloadFileInternal: UNLOADING state unexpected for %s";
+    line = 0x857;
+    pcVar4 = "CL_TransientsMP_UnloadFileInternal: UNLOADING state unexpected for %s";
     goto LAB_141ac152f;
   case UNLOADING_WAIT:
   case CANCELED_UNLOADING:
-    pcVar5 = "Bad state %d";
-    iVar6 = 0x85c;
+    pcVar4 = "Bad state %d";
+    line = 0x85c;
 LAB_141ac152f:
                     /* WARNING: Subroutine does not return */
-    CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",iVar6
-                       ,ASSERT_TYPE_ASSERT,"",pcVar5);
+    CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",line,
+                       ASSERT_TYPE_ASSERT,"",pcVar4);
   case UNLOADING_ABORT:
-    if (*(char *)((longlong)&param_1->_padding_ + 1) == '\0') {
-      param_1->state = UNLOADING_WAIT;
+    if (*(char *)((longlong)&file->_padding_ + 1) == '\0') {
+      file->state = UNLOADING_WAIT;
       return;
     }
     break;
   case CANCELING_QUEUED_FOR_LOAD:
-    if (*(char *)((longlong)&param_1->_padding_ + 1) == '\0') {
-      param_1->state = CANCELING;
+    if (*(char *)((longlong)&file->_padding_ + 1) == '\0') {
+      file->state = CANCELING;
       return;
     }
     break;
   case CANCELED_RELOADING:
-    if (*(char *)((longlong)&param_1->_padding_ + 1) == '\0') {
-      param_1->state = CANCELED_UNLOADING;
+    if (*(char *)((longlong)&file->_padding_ + 1) == '\0') {
+      file->state = CANCELED_UNLOADING;
       return;
     }
   }
@@ -3299,29 +3306,29 @@ LAB_141ac152f:
 
 // 141AC0990  CL_TransientsMP_UnloadAssetIndexInternal  (client_mp/cl_transients_mp.cpp:2150)
 
-void __cdecl CL_TransientsMP_UnloadAssetIndexInternal(ushort param_1)
+void __cdecl CL_TransientsMP_UnloadAssetIndexInternal(ushort assetIndex)
 
 {
   char *pcVar1;
   TransientAssetEntry *pTVar2;
-  TransientFile *pTVar3;
+  TransientFile *file;
   
-  if (param_1 != 0xffff) {
-    pcVar1 = CL_TransientsMP_GetAssetName(param_1);
+  if (assetIndex != 0xffff) {
+    pcVar1 = CL_TransientsMP_GetAssetName(assetIndex);
     if (pcVar1 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",
                          0x874,ASSERT_TYPE_ASSERT,"( ( assetName != nullptr ) )",
                          "( assetName ) = %p");
     }
-    pTVar2 = CL_TransientsMP_GetAssetByIndex(param_1);
+    pTVar2 = CL_TransientsMP_GetAssetByIndex(assetIndex);
     if (pTVar2 == (TransientAssetEntry *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",
                          0x878,ASSERT_TYPE_ASSERT,"(asset)","%s");
     }
-    pTVar3 = CL_TransientsMP_GetFileByIndex(pTVar2->fileIndex);
-    if (pTVar3 == (TransientFile *)0x0) {
+    file = CL_TransientsMP_GetFileByIndex(pTVar2->fileIndex);
+    if (file == (TransientFile *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",
                          0x87b,ASSERT_TYPE_ASSERT,"(file)","%s");
@@ -3341,7 +3348,7 @@ void __cdecl CL_TransientsMP_UnloadAssetIndexInternal(ushort param_1)
                         );
     }
     if ((pTVar2->_padding_ & 2) == 0) {
-      CL_TransientsMP_UnloadFileInternal(pTVar3);
+      CL_TransientsMP_UnloadFileInternal(file);
       if ((*(char *)((longlong)&pTVar2->_padding_ + 1) == '\0') && ((pTVar2->_padding_ & 8) != 0)) {
         if ((pTVar2->_padding_ & 2) != 0) {
                     /* WARNING: Subroutine does not return */
@@ -3378,14 +3385,14 @@ void __cdecl CL_TransientsMP_OnLevelLoad(void)
 
 {
   bool bVar1;
-  ushort uVar2;
-  uint uVar3;
-  byte *pbVar4;
-  TransientFile *pTVar5;
-  byte bVar6;
-  byte *pbVar7;
-  uint uVar8;
-  uint uVar9;
+  ushort index;
+  uint uVar2;
+  byte *pbVar3;
+  TransientFile *pTVar4;
+  byte bVar5;
+  byte *pbVar6;
+  uint zoneCount;
+  uint zoneIndex;
   undefined1 auStackY_ae98 [32];
   DB_FastfileInfo local_ae58 [1857];
   ulonglong local_38;
@@ -3398,7 +3405,7 @@ void __cdecl CL_TransientsMP_OnLevelLoad(void)
                        ,ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
   }
   if (s_transientMPLoadMode == Frontend) {
-    uVar8 = 0;
+    zoneCount = 0;
     rdtsc();
     bVar1 = Sys_IsMainThread();
     if (!bVar1) {
@@ -3417,40 +3424,41 @@ void __cdecl CL_TransientsMP_OnLevelLoad(void)
     R_EndRemoteScreenUpdateWithAnimatedTexture();
     rdtsc();
     CL_TransientMP_StatusPrint("CL_TransientsMP_OnLevelLoad: StallUntilCompletion took %.2fms\n");
-    uVar9 = 0;
+    zoneIndex = 0;
     do {
-      bVar1 = DB_Zones_IsValidZoneIndex(uVar9);
-      if ((bVar1) && (uVar3 = DB_Zones_GetZoneFlagsFromIndex(uVar9), (uVar3 & 0x3800000) != 0)) {
-        pbVar4 = (byte *)DB_Zones_GetZoneNameFromIndex(uVar9);
-        uVar3 = 0;
-        bVar6 = *pbVar4;
-        pbVar7 = pbVar4;
-        if (bVar6 == 0) {
+      bVar1 = DB_Zones_IsValidZoneIndex(zoneIndex);
+      if ((bVar1) && (uVar2 = DB_Zones_GetZoneFlagsFromIndex(zoneIndex), (uVar2 & 0x3800000) != 0))
+      {
+        pbVar3 = (byte *)DB_Zones_GetZoneNameFromIndex(zoneIndex);
+        uVar2 = 0;
+        bVar5 = *pbVar3;
+        pbVar6 = pbVar3;
+        if (bVar5 == 0) {
 LAB_141abb69a:
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp"
                              ,0x8ba,ASSERT_TYPE_ASSERT,"(fileHash != 0)","%s");
         }
         do {
-          uVar3 = uVar3 * 0x1000193 ^ (uint)bVar6;
-          bVar6 = pbVar7[1];
-          pbVar7 = pbVar7 + 1;
-        } while (bVar6 != 0);
-        if (uVar3 == 0) goto LAB_141abb69a;
-        uVar2 = CL_TransientsMP_FindFileIndexByHash(uVar3);
-        if (uVar2 == 0xffff) {
+          uVar2 = uVar2 * 0x1000193 ^ (uint)bVar5;
+          bVar5 = pbVar6[1];
+          pbVar6 = pbVar6 + 1;
+        } while (bVar5 != 0);
+        if (uVar2 == 0) goto LAB_141abb69a;
+        index = CL_TransientsMP_FindFileIndexByHash(uVar2);
+        if (index == 0xffff) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp"
                              ,0x8bd,ASSERT_TYPE_ASSERT,"( ( fileIndex != UNUSED_FILE ) )",
                              "( filename ) = %s");
         }
-        pTVar5 = CL_TransientsMP_GetFileByIndex(uVar2);
-        if (pTVar5 == (TransientFile *)0x0) {
+        pTVar4 = CL_TransientsMP_GetFileByIndex(index);
+        if (pTVar4 == (TransientFile *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp"
                              ,0x8c0,ASSERT_TYPE_ASSERT,"(file)","%s");
         }
-        if (0x740 < uVar8) {
+        if (0x740 < zoneCount) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp"
                              ,0x8c2,ASSERT_TYPE_ASSERT,
@@ -3459,18 +3467,18 @@ LAB_141abb69a:
                              "fileCount doesn\'t index ARRAY_COUNT( zoneInfo )\n\t%i not in [0, %i)"
                             );
         }
-        local_ae58[uVar8].failureMode = REQUIRED;
-        local_ae58[uVar8].name = (char *)pbVar4;
-        uVar3 = CL_TransientsMP_ConvertShiftedToFlags(pTVar5->zoneFlagShifted);
-        local_ae58[uVar8].zoneFlags = uVar3;
-        uVar8 = uVar8 + 1;
+        local_ae58[zoneCount].failureMode = REQUIRED;
+        local_ae58[zoneCount].name = (char *)pbVar3;
+        uVar2 = CL_TransientsMP_ConvertShiftedToFlags(pTVar4->zoneFlagShifted);
+        local_ae58[zoneCount].zoneFlags = uVar2;
+        zoneCount = zoneCount + 1;
       }
-      uVar9 = uVar9 + 1;
-    } while (uVar9 < 0x7a4);
-    if (uVar8 != 0) {
+      zoneIndex = zoneIndex + 1;
+    } while (zoneIndex < 0x7a4);
+    if (zoneCount != 0) {
       rdtsc();
       R_BeginRemoteScreenUpdate();
-      DB_LoadFastfiles(local_ae58,uVar8,2,false);
+      DB_LoadFastfiles(local_ae58,zoneCount,2,false);
       DB_Update();
       R_EndRemoteScreenUpdate();
       rdtsc();
@@ -3484,14 +3492,14 @@ LAB_141abb69a:
 
 // 141AC0D20  CL_TransientsMP_UnloadByFile  (client_mp/cl_transients_mp.cpp:2277)
 
-void __cdecl CL_TransientsMP_UnloadByFile(char *param_1)
+void __cdecl CL_TransientsMP_UnloadByFile(char *filename)
 
 {
   bool bVar1;
   byte bVar2;
-  ushort uVar3;
-  TransientFile *pTVar4;
-  uint uVar5;
+  ushort index;
+  TransientFile *file;
+  uint fileNameHash;
   
   bVar1 = Sys_IsMainThread();
   if (!bVar1) {
@@ -3499,31 +3507,31 @@ void __cdecl CL_TransientsMP_UnloadByFile(char *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",0x8e6
                        ,ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
   }
-  if (param_1 == (char *)0x0) {
+  if (filename == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",0x8e7
                        ,ASSERT_TYPE_ASSERT,"(filename)","%s");
   }
   CL_TransientsMP_LockTransientState();
-  bVar2 = *param_1;
-  uVar5 = 0;
+  bVar2 = *filename;
+  fileNameHash = 0;
   if (bVar2 != 0) {
     do {
-      param_1 = param_1 + 1;
-      uVar5 = uVar5 * 0x1000193 ^ (uint)bVar2;
-      bVar2 = *param_1;
+      filename = filename + 1;
+      fileNameHash = fileNameHash * 0x1000193 ^ (uint)bVar2;
+      bVar2 = *filename;
     } while (bVar2 != 0);
-    if (uVar5 != 0) {
-      uVar3 = CL_TransientsMP_FindFileIndexByHash(uVar5);
-      if (uVar3 == 0xffff) {
+    if (fileNameHash != 0) {
+      index = CL_TransientsMP_FindFileIndexByHash(fileNameHash);
+      if (index == 0xffff) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",
                            0x8ef,ASSERT_TYPE_ASSERT,"( ( fileIndex != UNUSED_FILE ) )",
                            "( filename ) = %s");
       }
-      pTVar4 = CL_TransientsMP_GetFileByIndex(uVar3);
-      if (pTVar4 != (TransientFile *)0x0) {
-        CL_TransientsMP_UnloadFileInternal(pTVar4);
+      file = CL_TransientsMP_GetFileByIndex(index);
+      if (file != (TransientFile *)0x0) {
+        CL_TransientsMP_UnloadFileInternal(file);
         bVar1 = Sys_IsMainThread();
         if ((!bVar1) && (bVar1 = Sys_IsDatabaseThread(), !bVar1)) {
                     /* WARNING: Subroutine does not return */
@@ -3547,11 +3555,11 @@ void __cdecl CL_TransientsMP_UnloadByFile(char *param_1)
 
 // 141AC0F70  CL_TransientsMP_UnloadByFileIndex  (client_mp/cl_transients_mp.cpp:2299)
 
-void __cdecl CL_TransientsMP_UnloadByFileIndex(ushort param_1)
+void __cdecl CL_TransientsMP_UnloadByFileIndex(ushort fileIndex)
 
 {
   bool bVar1;
-  TransientFile *pTVar2;
+  TransientFile *file;
   
   bVar1 = Sys_IsMainThread();
   if (!bVar1) {
@@ -3560,13 +3568,13 @@ void __cdecl CL_TransientsMP_UnloadByFileIndex(ushort param_1)
                        ,ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
   }
   CL_TransientsMP_LockTransientState();
-  pTVar2 = CL_TransientsMP_GetFileByIndex(param_1);
-  if (pTVar2 == (TransientFile *)0x0) {
+  file = CL_TransientsMP_GetFileByIndex(fileIndex);
+  if (file == (TransientFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",0x901
                        ,ASSERT_TYPE_ASSERT,"(file)","%s");
   }
-  CL_TransientsMP_UnloadFileInternal(pTVar2);
+  CL_TransientsMP_UnloadFileInternal(file);
   bVar1 = Sys_IsMainThread();
   if (!bVar1) {
     bVar1 = Sys_IsDatabaseThread();
@@ -3584,7 +3592,7 @@ void __cdecl CL_TransientsMP_UnloadByFileIndex(ushort param_1)
 
 // 141AC0C30  CL_TransientsMP_UnloadByAssetIndex  (client_mp/cl_transients_mp.cpp:2314)
 
-void __cdecl CL_TransientsMP_UnloadByAssetIndex(ushort param_1)
+void __cdecl CL_TransientsMP_UnloadByAssetIndex(ushort assetIndex)
 
 {
   bool bVar1;
@@ -3596,7 +3604,7 @@ void __cdecl CL_TransientsMP_UnloadByAssetIndex(ushort param_1)
                        ,ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
   }
   CL_TransientsMP_LockTransientState();
-  CL_TransientsMP_UnloadAssetIndexInternal(param_1);
+  CL_TransientsMP_UnloadAssetIndexInternal(assetIndex);
   bVar1 = Sys_IsMainThread();
   if (!bVar1) {
     bVar1 = Sys_IsDatabaseThread();
@@ -3614,13 +3622,13 @@ void __cdecl CL_TransientsMP_UnloadByAssetIndex(ushort param_1)
 
 // 141AC10C0  CL_TransientsMP_UnloadByXModel  (client_mp/cl_transients_mp.cpp:2326)
 
-void __cdecl CL_TransientsMP_UnloadByXModel(char *param_1)
+void __cdecl CL_TransientsMP_UnloadByXModel(char *xmodelName)
 
 {
   byte bVar1;
   bool bVar2;
-  ushort uVar3;
-  uint uVar4;
+  ushort assetIndex;
+  uint uVar3;
   
   bVar2 = Sys_IsMainThread();
   if (!bVar2) {
@@ -3628,21 +3636,21 @@ void __cdecl CL_TransientsMP_UnloadByXModel(char *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",0x917
                        ,ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
   }
-  if (param_1 == (char *)0x0) {
+  if (xmodelName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",0x918
                        ,ASSERT_TYPE_ASSERT,"(xmodelName)","%s");
   }
   CL_TransientsMP_LockTransientState();
-  uVar4 = 0;
-  bVar1 = *param_1;
+  uVar3 = 0;
+  bVar1 = *xmodelName;
   while (bVar1 != 0) {
-    param_1 = param_1 + 1;
-    uVar4 = uVar4 * 0x1000193 ^ (uint)bVar1;
-    bVar1 = *param_1;
+    xmodelName = xmodelName + 1;
+    uVar3 = uVar3 * 0x1000193 ^ (uint)bVar1;
+    bVar1 = *xmodelName;
   }
-  uVar3 = CL_TransientsMP_FindAssetIndexByHash(uVar4 ^ 9);
-  CL_TransientsMP_UnloadAssetIndexInternal(uVar3);
+  assetIndex = CL_TransientsMP_FindAssetIndexByHash(uVar3 ^ 9);
+  CL_TransientsMP_UnloadAssetIndexInternal(assetIndex);
   bVar2 = Sys_IsMainThread();
   if ((!bVar2) && (bVar2 = Sys_IsDatabaseThread(), !bVar2)) {
                     /* WARNING: Subroutine does not return */
@@ -3664,8 +3672,8 @@ void __cdecl CL_TransientsMP_UnloadAllWorldTransients(void)
   char cVar1;
   bool bVar2;
   int iVar3;
-  TransientFile *pTVar4;
-  ushort uVar5;
+  TransientFile *file;
+  ushort uVar4;
   
   bVar2 = Sys_IsMainThread();
   if (!bVar2) {
@@ -3680,28 +3688,28 @@ void __cdecl CL_TransientsMP_UnloadAllWorldTransients(void)
                        ,ASSERT_TYPE_ASSERT,"(!CL_TransientsMP_IsInHostMigration())","%s");
   }
   CL_TransientsMP_LockTransientState();
-  uVar5 = 0;
-  pTVar4 = s_transientFiles;
+  uVar4 = 0;
+  file = s_transientFiles;
   do {
-    if ((pTVar4->_padding_ & 1) != 0) {
-      if (0x1f < pTVar4->zoneFlagShifted) {
+    if ((file->_padding_ & 1) != 0) {
+      if (0x1f < file->zoneFlagShifted) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",
                            0x120,ASSERT_TYPE_ASSERT,"( shiftedFlags ) <= ( 31 )",
                            "%s <= %s\n\t%u, %u");
       }
-      iVar3 = 1 << (pTVar4->zoneFlagShifted & 0x1f);
+      iVar3 = 1 << (file->zoneFlagShifted & 0x1f);
       if ((((iVar3 == 0x8000) || (iVar3 == 0x10000)) || (iVar3 == 0x20000)) || (iVar3 == 0x40000)) {
-        cVar1 = *(char *)((longlong)&pTVar4->_padding_ + 1);
+        cVar1 = *(char *)((longlong)&file->_padding_ + 1);
         while (cVar1 != '\0') {
-          CL_TransientsMP_UnloadFileInternal(pTVar4);
-          cVar1 = *(char *)((longlong)&pTVar4->_padding_ + 1);
+          CL_TransientsMP_UnloadFileInternal(file);
+          cVar1 = *(char *)((longlong)&file->_padding_ + 1);
         }
       }
     }
-    uVar5 = uVar5 + 1;
-    pTVar4 = pTVar4 + 1;
-  } while (uVar5 < 0x280d);
+    uVar4 = uVar4 + 1;
+    file = file + 1;
+  } while (uVar4 < 0x280d);
   bVar2 = Sys_IsMainThread();
   if ((!bVar2) && (bVar2 = Sys_IsDatabaseThread(), !bVar2)) {
                     /* WARNING: Subroutine does not return */
@@ -3717,7 +3725,7 @@ void __cdecl CL_TransientsMP_UnloadAllWorldTransients(void)
 // global s_transientSystemLoadState 150d0e698 HighGlobal TransientMPLoadState (4)
 // global s_transientQueueSize 150cc6f58 HighGlobal uint (4)
 
-bool __cdecl CL_TransientsMP_WaitUntilProcessingDone(void *param_1)
+bool __cdecl CL_TransientsMP_WaitUntilProcessingDone(void *__formal)
 
 {
   TransientMPZoneState TVar1;
@@ -3846,14 +3854,14 @@ void __cdecl CL_TransientsMP_OnPreloadFrontendUnload(void)
 
 // 141ABAEE0  CL_TransientsMP_LoadFileInternal  (client_mp/cl_transients_mp.cpp:2449)
 
-void __cdecl CL_TransientsMP_LoadFileInternal(TransientFile *param_1,uint param_2)
+void __cdecl CL_TransientsMP_LoadFileInternal(TransientFile *file,uint priority)
 
 {
   bool bVar1;
   DB_FastfileState DVar2;
   char *pcVar3;
-  int iVar4;
-  char *pcVar5;
+  int line;
+  char *expr;
   
   bVar1 = Sys_IsMainThread();
   if (!bVar1) {
@@ -3861,24 +3869,24 @@ void __cdecl CL_TransientsMP_LoadFileInternal(TransientFile *param_1,uint param_
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",0x992
                        ,ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
   }
-  if (param_1 == (TransientFile *)0x0) {
+  if (file == (TransientFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",0x993
                        ,ASSERT_TYPE_ASSERT,"(file)","%s");
   }
-  if (*(char *)((longlong)&param_1->_padding_ + 1) == -1) {
+  if (*(char *)((longlong)&file->_padding_ + 1) == -1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",0x995
                        ,ASSERT_TYPE_ASSERT,"(file->referenceCount < 0xffui8)","%s");
   }
-  pcVar3 = (char *)((longlong)&param_1->_padding_ + 1);
+  pcVar3 = (char *)((longlong)&file->_padding_ + 1);
   *pcVar3 = *pcVar3 + '\x01';
-  switch(param_1->state) {
+  switch(file->state) {
   case EMPTY:
-    DVar2 = DB_PollFastfileState(param_1->filename);
+    DVar2 = DB_PollFastfileState(file->filename);
     if (DVar2 == NOT_LOADED) {
-      param_1->state = QUEUED_FOR_LOAD;
-      CL_TransientsMP_AddToQueue(param_1,param_2);
+      file->state = QUEUED_FOR_LOAD;
+      CL_TransientsMP_AddToQueue(file,priority);
       return;
     }
                     /* WARNING: Subroutine does not return */
@@ -3886,7 +3894,7 @@ void __cdecl CL_TransientsMP_LoadFileInternal(TransientFile *param_1,uint param_
                        ,ASSERT_TYPE_ASSERT,"( (ffState == DB_FastfileState::NOT_LOADED) )",
                        "EMPTY: Expected NOT_LOADED state for \'%s\', but got %d instead\n");
   case QUEUED_FOR_LOAD:
-    DVar2 = DB_PollFastfileState(param_1->filename);
+    DVar2 = DB_PollFastfileState(file->filename);
     if (DVar2 != NOT_LOADED) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",
@@ -3894,38 +3902,38 @@ void __cdecl CL_TransientsMP_LoadFileInternal(TransientFile *param_1,uint param_
                          "QUEUED_FOR_LOAD: Expected NOT_LOADED state for \'%s\', but got %d instead\n"
                         );
     }
-    bVar1 = CL_TransientsMP_UpdatePriority(param_1,param_2);
+    bVar1 = CL_TransientsMP_UpdatePriority(file,priority);
     if (bVar1) {
       return;
     }
-    iVar4 = 0x9b4;
-    pcVar5 = "(CL_TransientsMP_UpdatePriority( file, priority ))";
+    line = 0x9b4;
+    expr = "(CL_TransientsMP_UpdatePriority( file, priority ))";
     pcVar3 = "%s";
     goto LAB_141abb183;
   case LOADED:
-    DVar2 = DB_PollFastfileState(param_1->filename);
+    DVar2 = DB_PollFastfileState(file->filename);
     if (DVar2 == LOADED) {
       return;
     }
-    pcVar5 = "( ( ( DB_PollFastfileState( file->filename ) == DB_FastfileState::LOADED ) ) )";
-    iVar4 = 0x9d8;
+    expr = "( ( ( DB_PollFastfileState( file->filename ) == DB_FastfileState::LOADED ) ) )";
+    line = 0x9d8;
     pcVar3 = "( file->filename ) = %s";
     goto LAB_141abb183;
   case UNLOADING:
-    pcVar5 = "";
-    iVar4 = 0x9d4;
+    expr = "";
+    line = 0x9d4;
     pcVar3 = "CL_TransientsMP_LoadFileInternal: UNLOADING state unexpected for %s";
 LAB_141abb183:
                     /* WARNING: Subroutine does not return */
-    CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",iVar4
-                       ,ASSERT_TYPE_ASSERT,pcVar5,pcVar3);
+    CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",line,
+                       ASSERT_TYPE_ASSERT,expr,pcVar3);
   case UNLOADING_WAIT:
-    param_1->state = UNLOADING_ABORT;
+    file->state = UNLOADING_ABORT;
     break;
   case QUEUED_FOR_UNLOAD:
-    DVar2 = DB_PollFastfileState(param_1->filename);
+    DVar2 = DB_PollFastfileState(file->filename);
     if (DVar2 == LOADED) {
-      param_1->state = LOADED;
+      file->state = LOADED;
       CL_TransientsMP_PurgeStaleQueueItems();
       return;
     }
@@ -3935,49 +3943,49 @@ LAB_141abb183:
                        "QUEUED_FOR_UNLOAD: Expected NOT_LOADED state for \'%s\', but got %d instead\n"
                       );
   case CANCELING:
-    param_1->state = CANCELING_QUEUED_FOR_LOAD;
+    file->state = CANCELING_QUEUED_FOR_LOAD;
     break;
   case CANCELED_UNLOADING:
-    param_1->state = CANCELED_RELOADING;
+    file->state = CANCELED_RELOADING;
     break;
   case QUEUED_FOR_CANCEL:
-    param_1->state = LOADING;
+    file->state = LOADING;
   }
-  CL_TransientsMP_UpdatePriority(param_1,param_2);
+  CL_TransientsMP_UpdatePriority(file,priority);
   return;
 }
 
 
 // 141ABA570  CL_TransientsMP_LoadAssetIndexInternal  (client_mp/cl_transients_mp.cpp:2536)
 
-void __cdecl CL_TransientsMP_LoadAssetIndexInternal(ushort param_1,uint param_2)
+void __cdecl CL_TransientsMP_LoadAssetIndexInternal(ushort assetIndex,uint priority)
 
 {
   char cVar1;
   short sVar2;
   char *pcVar3;
   TransientAssetEntry *pTVar4;
-  TransientFile *pTVar5;
+  TransientFile *file;
   
-  if (param_1 == 0xffff) {
+  if (assetIndex == 0xffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",0x9ef
                        ,ASSERT_TYPE_ASSERT,"(assetIndex != UNUSED_ASSET)","%s");
   }
-  pcVar3 = CL_TransientsMP_GetAssetName(param_1);
+  pcVar3 = CL_TransientsMP_GetAssetName(assetIndex);
   if (pcVar3 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",0x9f3
                        ,ASSERT_TYPE_ASSERT,"( ( assetName != nullptr ) )","( assetName ) = %p");
   }
-  pTVar4 = CL_TransientsMP_GetAssetByIndex(param_1);
+  pTVar4 = CL_TransientsMP_GetAssetByIndex(assetIndex);
   if (pTVar4 == (TransientAssetEntry *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",0x9f7
                        ,ASSERT_TYPE_ASSERT,"(asset)","%s");
   }
-  pTVar5 = CL_TransientsMP_GetFileByIndex(pTVar4->fileIndex);
-  if (pTVar5 == (TransientFile *)0x0) {
+  file = CL_TransientsMP_GetFileByIndex(pTVar4->fileIndex);
+  if (file == (TransientFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",0x9fa
                        ,ASSERT_TYPE_ASSERT,"(file)","%s");
@@ -3998,7 +4006,7 @@ void __cdecl CL_TransientsMP_LoadAssetIndexInternal(ushort param_1,uint param_2)
                       );
   }
   if ((pTVar4->_padding_ & 2) == 0) {
-    CL_TransientsMP_LoadFileInternal(pTVar5,param_2);
+    CL_TransientsMP_LoadFileInternal(file,priority);
     if ((cVar1 == '\0') && ((pTVar4->_padding_ & 4) != 0)) {
       if ((pTVar4->_padding_ & 2) != 0) {
                     /* WARNING: Subroutine does not return */
@@ -4028,7 +4036,7 @@ void __cdecl CL_TransientsMP_LoadAssetIndexInternal(ushort param_1,uint param_2)
 
 /* WARNING: Enum "XAssetType": Some values do not have unique names */
 
-bool __cdecl CL_TransientsMP_CanUseAssetIndexInternal(ushort param_1,XAssetType param_2)
+bool __cdecl CL_TransientsMP_CanUseAssetIndexInternal(ushort assetIndex,XAssetType type)
 
 {
   dvar_t *pdVar1;
@@ -4036,13 +4044,13 @@ bool __cdecl CL_TransientsMP_CanUseAssetIndexInternal(ushort param_1,XAssetType 
   DB_FastfileState DVar3;
   int iVar4;
   TransientAssetEntry *pTVar5;
-  char *pcVar6;
-  TransientFile *pTVar7;
+  char *name;
+  TransientFile *pTVar6;
   
-  if (param_1 == 0xffff) {
+  if (assetIndex == 0xffff) {
     return true;
   }
-  pTVar5 = CL_TransientsMP_GetAssetByIndex(param_1);
+  pTVar5 = CL_TransientsMP_GetAssetByIndex(assetIndex);
   if (pTVar5 == (TransientAssetEntry *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",0x76a
@@ -4053,13 +4061,13 @@ bool __cdecl CL_TransientsMP_CanUseAssetIndexInternal(ushort param_1,XAssetType 
       TVar2 = EMPTY;
     }
     else {
-      pTVar7 = CL_TransientsMP_GetFileByIndex(pTVar5->fileIndex);
-      if (pTVar7 == (TransientFile *)0x0) {
+      pTVar6 = CL_TransientsMP_GetFileByIndex(pTVar5->fileIndex);
+      if (pTVar6 == (TransientFile *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",
                            0x779,ASSERT_TYPE_ASSERT,"(file)","%s");
       }
-      TVar2 = pTVar7->state;
+      TVar2 = pTVar6->state;
     }
   }
   else {
@@ -4074,11 +4082,11 @@ bool __cdecl CL_TransientsMP_CanUseAssetIndexInternal(ushort param_1,XAssetType 
     }
     Dvar_CheckFrontendServerThread(DVARBOOL_db_pedantic);
     if ((pdVar1->current).enabled != false) {
-      pcVar6 = CL_TransientsMP_GetAssetName(param_1);
-      pTVar5 = CL_TransientsMP_GetAssetByIndex(param_1);
+      name = CL_TransientsMP_GetAssetName(assetIndex);
+      pTVar5 = CL_TransientsMP_GetAssetByIndex(assetIndex);
       if ((pTVar5->_padding_ & 2) == 0) {
-        pTVar7 = CL_TransientsMP_GetFileByIndex(s_transientAssetEntries[param_1].fileIndex);
-        DVar3 = DB_PollFastfileState(pTVar7->filename);
+        pTVar6 = CL_TransientsMP_GetFileByIndex(s_transientAssetEntries[assetIndex].fileIndex);
+        DVar3 = DB_PollFastfileState(pTVar6->filename);
         if (DVar3 != LOADED) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp"
@@ -4087,7 +4095,7 @@ bool __cdecl CL_TransientsMP_CanUseAssetIndexInternal(ushort param_1,XAssetType 
                              ,"( filename ) = %s");
         }
       }
-      iVar4 = DB_XAssetExists(param_2,pcVar6);
+      iVar4 = DB_XAssetExists(type,name);
       if (iVar4 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",
@@ -4104,14 +4112,14 @@ bool __cdecl CL_TransientsMP_CanUseAssetIndexInternal(ushort param_1,XAssetType 
 
 // 141ABA980  CL_TransientsMP_LoadByFile  (client_mp/cl_transients_mp.cpp:2633)
 
-void __cdecl CL_TransientsMP_LoadByFile(char *param_1,uint param_2)
+void __cdecl CL_TransientsMP_LoadByFile(char *filename,uint priority)
 
 {
   bool bVar1;
   byte bVar2;
-  ushort uVar3;
-  TransientFile *pTVar4;
-  uint uVar5;
+  ushort index;
+  TransientFile *file;
+  uint fileNameHash;
   
   bVar1 = Sys_IsMainThread();
   if (!bVar1) {
@@ -4119,35 +4127,35 @@ void __cdecl CL_TransientsMP_LoadByFile(char *param_1,uint param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",0xa4a
                        ,ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
   }
-  if (param_1 == (char *)0x0) {
+  if (filename == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",0xa4b
                        ,ASSERT_TYPE_ASSERT,"(filename)","%s");
   }
   CL_TransientsMP_LockTransientState();
-  bVar2 = *param_1;
-  uVar5 = 0;
+  bVar2 = *filename;
+  fileNameHash = 0;
   if (bVar2 != 0) {
     do {
-      param_1 = param_1 + 1;
-      uVar5 = uVar5 * 0x1000193 ^ (uint)bVar2;
-      bVar2 = *param_1;
+      filename = filename + 1;
+      fileNameHash = fileNameHash * 0x1000193 ^ (uint)bVar2;
+      bVar2 = *filename;
     } while (bVar2 != 0);
-    if (uVar5 != 0) {
-      uVar3 = CL_TransientsMP_FindFileIndexByHash(uVar5);
-      if (uVar3 == 0xffff) {
+    if (fileNameHash != 0) {
+      index = CL_TransientsMP_FindFileIndexByHash(fileNameHash);
+      if (index == 0xffff) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",
                            0xa53,ASSERT_TYPE_ASSERT,"( ( fileIndex != UNUSED_FILE ) )",
                            "( filename ) = %s");
       }
-      pTVar4 = CL_TransientsMP_GetFileByIndex(uVar3);
-      if (pTVar4 == (TransientFile *)0x0) {
+      file = CL_TransientsMP_GetFileByIndex(index);
+      if (file == (TransientFile *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",
                            0xa56,ASSERT_TYPE_ASSERT,"(file)","%s");
       }
-      CL_TransientsMP_LoadFileInternal(pTVar4,param_2);
+      CL_TransientsMP_LoadFileInternal(file,priority);
       bVar1 = Sys_IsMainThread();
       if (!bVar1) {
         bVar1 = Sys_IsDatabaseThread();
@@ -4170,11 +4178,11 @@ void __cdecl CL_TransientsMP_LoadByFile(char *param_1,uint param_2)
 
 // 141ABABE0  CL_TransientsMP_LoadByFileIndex  (client_mp/cl_transients_mp.cpp:2655)
 
-void __cdecl CL_TransientsMP_LoadByFileIndex(ushort param_1,uint param_2)
+void __cdecl CL_TransientsMP_LoadByFileIndex(ushort fileIndex,uint priority)
 
 {
   bool bVar1;
-  TransientFile *pTVar2;
+  TransientFile *file;
   
   bVar1 = Sys_IsMainThread();
   if (!bVar1) {
@@ -4183,13 +4191,13 @@ void __cdecl CL_TransientsMP_LoadByFileIndex(ushort param_1,uint param_2)
                        ,ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
   }
   CL_TransientsMP_LockTransientState();
-  pTVar2 = CL_TransientsMP_GetFileByIndex(param_1);
-  if (pTVar2 == (TransientFile *)0x0) {
+  file = CL_TransientsMP_GetFileByIndex(fileIndex);
+  if (file == (TransientFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",0xa65
                        ,ASSERT_TYPE_ASSERT,"(file)","%s");
   }
-  CL_TransientsMP_LoadFileInternal(pTVar2,param_2);
+  CL_TransientsMP_LoadFileInternal(file,priority);
   bVar1 = Sys_IsMainThread();
   if (!bVar1) {
     bVar1 = Sys_IsDatabaseThread();
@@ -4207,13 +4215,13 @@ void __cdecl CL_TransientsMP_LoadByFileIndex(ushort param_1,uint param_2)
 
 // 141ABAD40  CL_TransientsMP_LoadByXModel  (client_mp/cl_transients_mp.cpp:2670)
 
-void __cdecl CL_TransientsMP_LoadByXModel(char *param_1,uint param_2)
+void __cdecl CL_TransientsMP_LoadByXModel(char *xmodelName,uint priority)
 
 {
   byte bVar1;
   bool bVar2;
-  ushort uVar3;
-  uint uVar4;
+  ushort assetIndex;
+  uint uVar3;
   
   bVar2 = Sys_IsMainThread();
   if (!bVar2) {
@@ -4221,24 +4229,24 @@ void __cdecl CL_TransientsMP_LoadByXModel(char *param_1,uint param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",0xa6f
                        ,ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
   }
-  if (param_1 != (char *)0x0) {
+  if (xmodelName != (char *)0x0) {
     CL_TransientsMP_LockTransientState();
-    uVar4 = 0;
-    bVar1 = *param_1;
+    uVar3 = 0;
+    bVar1 = *xmodelName;
     while (bVar1 != 0) {
-      param_1 = param_1 + 1;
-      uVar4 = uVar4 * 0x1000193 ^ (uint)bVar1;
-      bVar1 = *param_1;
+      xmodelName = xmodelName + 1;
+      uVar3 = uVar3 * 0x1000193 ^ (uint)bVar1;
+      bVar1 = *xmodelName;
     }
-    uVar3 = CL_TransientsMP_FindAssetIndexByHash(uVar4 ^ 9);
-    if (uVar3 == 0xffff) {
+    assetIndex = CL_TransientsMP_FindAssetIndexByHash(uVar3 ^ 9);
+    if (assetIndex == 0xffff) {
       CL_TransientMP_StatusPrint
                 (
                 "CL_TransientsMP_LoadByXModel() \'%s\' is not a transient model, no need to load it.\n"
                 );
     }
     else {
-      CL_TransientsMP_LoadAssetIndexInternal(uVar3,param_2);
+      CL_TransientsMP_LoadAssetIndexInternal(assetIndex,priority);
     }
     bVar2 = Sys_IsMainThread();
     if ((!bVar2) && (bVar2 = Sys_IsDatabaseThread(), !bVar2)) {
@@ -4258,7 +4266,7 @@ void __cdecl CL_TransientsMP_LoadByXModel(char *param_1,uint param_2)
 
 // 141ABA860  CL_TransientsMP_LoadByAssetIndex  (client_mp/cl_transients_mp.cpp:2692)
 
-void __cdecl CL_TransientsMP_LoadByAssetIndex(ushort param_1,uint param_2)
+void __cdecl CL_TransientsMP_LoadByAssetIndex(ushort assetIndex,uint priority)
 
 {
   bool bVar1;
@@ -4270,14 +4278,14 @@ void __cdecl CL_TransientsMP_LoadByAssetIndex(ushort param_1,uint param_2)
                        ,ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
   }
   CL_TransientsMP_LockTransientState();
-  if (param_1 == 0xffff) {
+  if (assetIndex == 0xffff) {
     CL_TransientMP_StatusPrint
               (
               "CL_TransientsMP_LoadByXModel() asset %d is not a transient model, no need to load it.\n"
               );
   }
   else {
-    CL_TransientsMP_LoadAssetIndexInternal(param_1,param_2);
+    CL_TransientsMP_LoadAssetIndexInternal(assetIndex,priority);
   }
   bVar1 = Sys_IsMainThread();
   if (!bVar1) {
@@ -4296,33 +4304,33 @@ void __cdecl CL_TransientsMP_LoadByAssetIndex(ushort param_1,uint param_2)
 
 // 141ABF210  CL_TransientsMP_SetFileLoadPriorityInternal  (client_mp/cl_transients_mp.cpp:2711)
 
-void __cdecl CL_TransientsMP_SetFileLoadPriorityInternal(ushort param_1,uint param_2)
+void __cdecl CL_TransientsMP_SetFileLoadPriorityInternal(ushort fileIndex,uint priority)
 
 {
   bool bVar1;
   DB_FastfileState DVar2;
-  TransientFile *pTVar3;
+  TransientFile *file;
   
-  if (param_1 == 0xffff) {
+  if (fileIndex == 0xffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",0xa9a
                        ,ASSERT_TYPE_ASSERT,"(fileIndex != UNUSED_FILE)","%s");
   }
-  pTVar3 = CL_TransientsMP_GetFileByIndex(param_1);
-  if (pTVar3 == (TransientFile *)0x0) {
+  file = CL_TransientsMP_GetFileByIndex(fileIndex);
+  if (file == (TransientFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",0xa9d
                        ,ASSERT_TYPE_ASSERT,"(file)","%s");
   }
-  if (*(char *)((longlong)&pTVar3->_padding_ + 1) == '\0') {
+  if (*(char *)((longlong)&file->_padding_ + 1) == '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",0xa9f
                        ,ASSERT_TYPE_ASSERT,
                        "( 1 ) <= ( file->referenceCount ) && ( file->referenceCount ) <= ( 0xffui8 )"
                        ,"file->referenceCount not in [1, UINT8_MAX]\n\t%i not in [%i, %i]");
   }
-  if (pTVar3->state == QUEUED_FOR_LOAD) {
-    DVar2 = DB_PollFastfileState(pTVar3->filename);
+  if (file->state == QUEUED_FOR_LOAD) {
+    DVar2 = DB_PollFastfileState(file->filename);
     if (DVar2 != NOT_LOADED) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",
@@ -4330,7 +4338,7 @@ void __cdecl CL_TransientsMP_SetFileLoadPriorityInternal(ushort param_1,uint par
                          "( ( ( DB_PollFastfileState( file->filename ) == DB_FastfileState::NOT_LOADED ) ) )"
                          ,"( file->filename ) = %s");
     }
-    bVar1 = CL_TransientsMP_UpdatePriority(pTVar3,param_2);
+    bVar1 = CL_TransientsMP_UpdatePriority(file,priority);
     if (!bVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",
@@ -4339,7 +4347,7 @@ void __cdecl CL_TransientsMP_SetFileLoadPriorityInternal(ushort param_1,uint par
     }
   }
   else {
-    CL_TransientsMP_UpdatePriority(pTVar3,param_2);
+    CL_TransientsMP_UpdatePriority(file,priority);
   }
   return;
 }
@@ -4347,13 +4355,13 @@ void __cdecl CL_TransientsMP_SetFileLoadPriorityInternal(ushort param_1,uint par
 
 // 141ABF600  CL_TransientsMP_SetLoadPriorityByFile  (client_mp/cl_transients_mp.cpp:2735)
 
-void __cdecl CL_TransientsMP_SetLoadPriorityByFile(char *param_1,uint param_2)
+void __cdecl CL_TransientsMP_SetLoadPriorityByFile(char *filename,uint priority)
 
 {
   bool bVar1;
   byte bVar2;
-  ushort uVar3;
-  uint uVar4;
+  ushort fileIndex;
+  uint fileNameHash;
   
   bVar1 = Sys_IsMainThread();
   if (!bVar1) {
@@ -4361,28 +4369,28 @@ void __cdecl CL_TransientsMP_SetLoadPriorityByFile(char *param_1,uint param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",0xab0
                        ,ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
   }
-  if (param_1 == (char *)0x0) {
+  if (filename == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",0xab1
                        ,ASSERT_TYPE_ASSERT,"(filename)","%s");
   }
-  bVar2 = *param_1;
-  uVar4 = 0;
+  bVar2 = *filename;
+  fileNameHash = 0;
   if (bVar2 != 0) {
     do {
-      param_1 = param_1 + 1;
-      uVar4 = uVar4 * 0x1000193 ^ (uint)bVar2;
-      bVar2 = *param_1;
+      filename = filename + 1;
+      fileNameHash = fileNameHash * 0x1000193 ^ (uint)bVar2;
+      bVar2 = *filename;
     } while (bVar2 != 0);
-    if (uVar4 != 0) {
-      uVar3 = CL_TransientsMP_FindFileIndexByHash(uVar4);
-      if (uVar3 == 0xffff) {
+    if (fileNameHash != 0) {
+      fileIndex = CL_TransientsMP_FindFileIndexByHash(fileNameHash);
+      if (fileIndex == 0xffff) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",
                            0xab7,ASSERT_TYPE_ASSERT,"( ( fileIndex != UNUSED_FILE ) )",
                            "( filename ) = %s");
       }
-      CL_TransientsMP_SetFileLoadPriorityInternal(uVar3,param_2);
+      CL_TransientsMP_SetFileLoadPriorityInternal(fileIndex,priority);
       return;
     }
   }
@@ -4394,7 +4402,7 @@ void __cdecl CL_TransientsMP_SetLoadPriorityByFile(char *param_1,uint param_2)
 
 // 141ABF7B0  CL_TransientsMP_SetLoadPriorityByFileIndex  (client_mp/cl_transients_mp.cpp:2750)
 
-void __cdecl CL_TransientsMP_SetLoadPriorityByFileIndex(ushort param_1,uint param_2)
+void __cdecl CL_TransientsMP_SetLoadPriorityByFileIndex(ushort fileIndex,uint priority)
 
 {
   bool bVar1;
@@ -4405,21 +4413,21 @@ void __cdecl CL_TransientsMP_SetLoadPriorityByFileIndex(ushort param_1,uint para
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",0xabf
                        ,ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
   }
-  CL_TransientsMP_SetFileLoadPriorityInternal(param_1,param_2);
+  CL_TransientsMP_SetFileLoadPriorityInternal(fileIndex,priority);
   return;
 }
 
 
 // 141ABF840  CL_TransientsMP_SetLoadPriorityByXModel  (client_mp/cl_transients_mp.cpp:2758)
 
-void __cdecl CL_TransientsMP_SetLoadPriorityByXModel(char *param_1,uint param_2)
+void __cdecl CL_TransientsMP_SetLoadPriorityByXModel(char *xmodelName,uint priority)
 
 {
   byte bVar1;
   bool bVar2;
-  ushort uVar3;
-  TransientAssetEntry *pTVar4;
-  uint uVar5;
+  ushort index;
+  TransientAssetEntry *pTVar3;
+  uint uVar4;
   
   bVar2 = Sys_IsMainThread();
   if (!bVar2) {
@@ -4427,41 +4435,41 @@ void __cdecl CL_TransientsMP_SetLoadPriorityByXModel(char *param_1,uint param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",0xac9
                        ,ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
   }
-  if (param_1 == (char *)0x0) {
+  if (xmodelName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",0xaca
                        ,ASSERT_TYPE_ASSERT,"(xmodelName)","%s");
   }
-  uVar5 = 0;
-  bVar1 = *param_1;
+  uVar4 = 0;
+  bVar1 = *xmodelName;
   while (bVar1 != 0) {
-    param_1 = param_1 + 1;
-    uVar5 = uVar5 * 0x1000193 ^ (uint)bVar1;
-    bVar1 = *param_1;
+    xmodelName = xmodelName + 1;
+    uVar4 = uVar4 * 0x1000193 ^ (uint)bVar1;
+    bVar1 = *xmodelName;
   }
-  uVar3 = CL_TransientsMP_FindAssetIndexByHash(uVar5 ^ 9);
-  if (uVar3 == 0xffff) {
+  index = CL_TransientsMP_FindAssetIndexByHash(uVar4 ^ 9);
+  if (index == 0xffff) {
     CL_TransientMP_StatusPrint
               (
               "CL_TransientsMP_SetLoadPriority() \'%s\' is not a transient model, no need to load it.\n"
               );
     return;
   }
-  pTVar4 = CL_TransientsMP_GetAssetByIndex(uVar3);
-  if (pTVar4 == (TransientAssetEntry *)0x0) {
+  pTVar3 = CL_TransientsMP_GetAssetByIndex(index);
+  if (pTVar3 == (TransientAssetEntry *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",0xad4
                        ,ASSERT_TYPE_ASSERT,"(asset)","%s");
   }
-  if (*(char *)((longlong)&pTVar4->_padding_ + 1) == '\0') {
+  if (*(char *)((longlong)&pTVar3->_padding_ + 1) == '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",0xad7
                        ,ASSERT_TYPE_ASSERT,
                        "( 1 ) <= ( asset->referenceCount ) && ( asset->referenceCount ) <= ( 0xffui8 )"
                        ,"asset->referenceCount not in [1, UINT8_MAX]\n\t%i not in [%i, %i]");
   }
-  if ((pTVar4->_padding_ & 2) == 0) {
-    CL_TransientsMP_SetFileLoadPriorityInternal(pTVar4->fileIndex,param_2);
+  if ((pTVar3->_padding_ & 2) == 0) {
+    CL_TransientsMP_SetFileLoadPriorityInternal(pTVar3->fileIndex,priority);
   }
   else {
     CL_TransientMP_StatusPrint
@@ -4475,7 +4483,7 @@ void __cdecl CL_TransientsMP_SetLoadPriorityByXModel(char *param_1,uint param_2)
 
 // 141ABF410  CL_TransientsMP_SetLoadPriorityByAssetIndex  (client_mp/cl_transients_mp.cpp:2788)
 
-void __cdecl CL_TransientsMP_SetLoadPriorityByAssetIndex(ushort param_1,uint param_2)
+void __cdecl CL_TransientsMP_SetLoadPriorityByAssetIndex(ushort assetIndex,uint priority)
 
 {
   bool bVar1;
@@ -4488,20 +4496,20 @@ void __cdecl CL_TransientsMP_SetLoadPriorityByAssetIndex(ushort param_1,uint par
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",0xaea
                        ,ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
   }
-  pcVar2 = CL_TransientsMP_GetAssetName(param_1);
+  pcVar2 = CL_TransientsMP_GetAssetName(assetIndex);
   if (pcVar2 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",0xaee
                        ,ASSERT_TYPE_ASSERT,"(assetName)","%s");
   }
-  if (param_1 == 0xffff) {
+  if (assetIndex == 0xffff) {
     CL_TransientMP_StatusPrint
               (
               "CL_TransientsMP_SetLoadPriority() \'%s\' is not a transient model, no need to load it.\n"
               );
   }
   else {
-    pTVar3 = CL_TransientsMP_GetAssetByIndex(param_1);
+    pTVar3 = CL_TransientsMP_GetAssetByIndex(assetIndex);
     if (pTVar3 == (TransientAssetEntry *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",
@@ -4515,7 +4523,7 @@ void __cdecl CL_TransientsMP_SetLoadPriorityByAssetIndex(ushort param_1,uint par
                          ,"asset->referenceCount not in [1, UINT8_MAX]\n\t%i not in [%i, %i]");
     }
     if ((pTVar3->_padding_ & 2) == 0) {
-      CL_TransientsMP_SetFileLoadPriorityInternal(pTVar3->fileIndex,param_2);
+      CL_TransientsMP_SetFileLoadPriorityInternal(pTVar3->fileIndex,priority);
     }
     else {
       CL_TransientMP_StatusPrint
@@ -4546,7 +4554,7 @@ void __cdecl CL_TransientsMP_SetLoadPriorityByAssetIndex(ushort param_1,uint par
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "XAssetType": Some values do not have unique names */
 
-bool __cdecl CL_TransientsMP_IsXModelLoaded(XModel *param_1)
+bool __cdecl CL_TransientsMP_IsXModelLoaded(XModel *xmodel)
 
 {
   bool bVar1;
@@ -4561,12 +4569,12 @@ bool __cdecl CL_TransientsMP_IsXModelLoaded(XModel *param_1)
                          "(Sys_IsMainThread() || Sys_IsMainThreadEntityWorker())","%s");
     }
   }
-  if (param_1 == (XModel *)0x0) {
+  if (xmodel == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",0xb0a
                        ,ASSERT_TYPE_ASSERT,"(xmodel)","%s");
   }
-  bVar1 = CL_TransientsMP_CanUseAsset(param_1->name,ASSET_TYPE_XMODEL);
+  bVar1 = CL_TransientsMP_CanUseAsset(xmodel->name,ASSET_TYPE_XMODEL);
   return bVar1;
 }
 
@@ -4575,7 +4583,7 @@ bool __cdecl CL_TransientsMP_IsXModelLoaded(XModel *param_1)
 
 /* WARNING: Enum "XAssetType": Some values do not have unique names */
 
-bool __cdecl CL_TransientsMP_IsXModelNameLoaded(char *param_1)
+bool __cdecl CL_TransientsMP_IsXModelNameLoaded(char *xmodelName)
 
 {
   bool bVar1;
@@ -4590,12 +4598,12 @@ bool __cdecl CL_TransientsMP_IsXModelNameLoaded(char *param_1)
                          "(Sys_IsMainThread() || Sys_IsMainThreadEntityWorker())","%s");
     }
   }
-  if (param_1 == (char *)0x0) {
+  if (xmodelName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",0xb13
                        ,ASSERT_TYPE_ASSERT,"(xmodelName)","%s");
   }
-  bVar1 = CL_TransientsMP_CanUseAsset(param_1,ASSET_TYPE_XMODEL);
+  bVar1 = CL_TransientsMP_CanUseAsset(xmodelName,ASSET_TYPE_XMODEL);
   return bVar1;
 }
 
@@ -4608,7 +4616,7 @@ bool __cdecl CL_TransientsMP_IsXModelNameLoaded(char *param_1)
 /* WARNING: Removing unreachable block (ram,0x000141ab9d9f) */
 /* WARNING: Enum "XAssetType": Some values do not have unique names */
 
-bool __cdecl CL_TransientsMP_IsXModelAssetIndexLoaded(ushort param_1)
+bool __cdecl CL_TransientsMP_IsXModelAssetIndexLoaded(ushort assetIndex)
 
 {
   bool bVar1;
@@ -4635,7 +4643,7 @@ bool __cdecl CL_TransientsMP_IsXModelAssetIndexLoaded(ushort param_1)
   while (s_shutdownLock.writeCount != 0) {
     Sys_Sleep(0);
   }
-  bVar1 = CL_TransientsMP_CanUseAssetIndexInternal(param_1,ASSET_TYPE_XMODEL);
+  bVar1 = CL_TransientsMP_CanUseAssetIndexInternal(assetIndex,ASSET_TYPE_XMODEL);
   if (s_shutdownLock.readCount < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock.h",0x5a,
@@ -4656,7 +4664,7 @@ bool __cdecl CL_TransientsMP_IsXModelAssetIndexLoaded(ushort param_1)
 /* WARNING: Removing unreachable block (ram,0x000141ab913b) */
 /* WARNING: Removing unreachable block (ram,0x000141ab8fbf) */
 
-bool __cdecl CL_TransientsMP_HasPendingLoadsAbovePriority(uint param_1)
+bool __cdecl CL_TransientsMP_HasPendingLoadsAbovePriority(uint priority)
 
 {
   TransientMPZoneState TVar1;
@@ -4689,7 +4697,7 @@ bool __cdecl CL_TransientsMP_HasPendingLoadsAbovePriority(uint param_1)
       }
       TVar1 = (s_transientQueue[uVar3].file)->state;
       if (((TVar1 < QUEUED_FOR_CANCEL) && ((0xa06U >> (TVar1 & 0x1f) & 1) != 0)) &&
-         (param_1 < s_transientQueue[uVar3].priority)) {
+         (priority < s_transientQueue[uVar3].priority)) {
         bVar4 = true;
         break;
       }
@@ -4717,7 +4725,7 @@ bool __cdecl CL_TransientsMP_HasPendingLoadsAbovePriority(uint param_1)
 /* WARNING: Removing unreachable block (ram,0x000141ab7fa5) */
 /* WARNING: Removing unreachable block (ram,0x000141ab8126) */
 
-uint __cdecl CL_TransientsMP_GetRemainingLoadCountAbovePriority(uint param_1)
+uint __cdecl CL_TransientsMP_GetRemainingLoadCountAbovePriority(uint priority)
 
 {
   TransientMPZoneState TVar1;
@@ -4750,7 +4758,7 @@ uint __cdecl CL_TransientsMP_GetRemainingLoadCountAbovePriority(uint param_1)
       }
       TVar1 = (s_transientQueue[uVar3].file)->state;
       if (((TVar1 < QUEUED_FOR_CANCEL) && ((0xa06U >> (TVar1 & 0x1f) & 1) != 0)) &&
-         (param_1 < s_transientQueue[uVar3].priority)) {
+         (priority < s_transientQueue[uVar3].priority)) {
         uVar4 = uVar4 + 1;
       }
       uVar3 = uVar3 + 1;
@@ -4770,7 +4778,7 @@ uint __cdecl CL_TransientsMP_GetRemainingLoadCountAbovePriority(uint param_1)
 
 // 141AB74C0  CL_TransientsMP_GetAssetsForFileIndex  (client_mp/cl_transients_mp.cpp:2939)
 
-ushort __cdecl CL_TransientsMP_GetAssetsForFileIndex(ushort param_1)
+ushort __cdecl CL_TransientsMP_GetAssetsForFileIndex(ushort fileIndex)
 
 {
   bool bVar1;
@@ -4782,12 +4790,12 @@ ushort __cdecl CL_TransientsMP_GetAssetsForFileIndex(ushort param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",0xb7e
                        ,ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
   }
-  if (param_1 == 0xffff) {
+  if (fileIndex == 0xffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",0xb80
                        ,ASSERT_TYPE_ASSERT,"(fileIndex != UNUSED_FILE)","%s");
   }
-  pTVar2 = CL_TransientsMP_GetFileByIndex(param_1);
+  pTVar2 = CL_TransientsMP_GetFileByIndex(fileIndex);
   if (pTVar2 == (TransientFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",0xb83
@@ -4804,7 +4812,7 @@ ushort __cdecl CL_TransientsMP_GetAssetsForFileIndex(ushort param_1)
 /* WARNING: Removing unreachable block (ram,0x000141ab78b2) */
 /* WARNING: Removing unreachable block (ram,0x000141ab7767) */
 
-ushort __cdecl CL_TransientsMP_GetFileIndexForAssetIndex(ushort param_1)
+ushort __cdecl CL_TransientsMP_GetFileIndexForAssetIndex(ushort assetIndex)
 
 {
   bool bVar1;
@@ -4831,13 +4839,13 @@ ushort __cdecl CL_TransientsMP_GetFileIndexForAssetIndex(ushort param_1)
   while (s_shutdownLock.writeCount != 0) {
     Sys_Sleep(0);
   }
-  if (param_1 == 0xffff) {
+  if (assetIndex == 0xffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",0xb8f
                        ,ASSERT_TYPE_ASSERT,"( assetIndex ) != ( UNUSED_ASSET )","%s != %s\n\t%i, %i"
                       );
   }
-  pTVar3 = CL_TransientsMP_GetAssetByIndex(param_1);
+  pTVar3 = CL_TransientsMP_GetAssetByIndex(assetIndex);
   if (pTVar3 == (TransientAssetEntry *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",0xb92
@@ -4862,14 +4870,14 @@ ushort __cdecl CL_TransientsMP_GetFileIndexForAssetIndex(ushort param_1)
 /* WARNING: Removing unreachable block (ram,0x000141ab7bbe) */
 /* WARNING: Removing unreachable block (ram,0x000141ab7ac9) */
 
-ushort __cdecl CL_TransientsMP_GetFileIndexForFileName(char *param_1)
+ushort __cdecl CL_TransientsMP_GetFileIndexForFileName(char *filename)
 
 {
   bool bVar1;
   byte bVar2;
   ushort uVar3;
   threadId_t tVar4;
-  uint uVar5;
+  uint fileNameHash;
   
   bVar1 = Sys_IsMainThread();
   if (!bVar1) {
@@ -4877,20 +4885,20 @@ ushort __cdecl CL_TransientsMP_GetFileIndexForFileName(char *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",0xb9e
                        ,ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
   }
-  if (param_1 == (char *)0x0) {
+  if (filename == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",0xb9f
                        ,ASSERT_TYPE_ASSERT,"(filename)","%s");
   }
-  bVar2 = *param_1;
-  uVar5 = 0;
+  bVar2 = *filename;
+  fileNameHash = 0;
   if (bVar2 != 0) {
     do {
-      param_1 = param_1 + 1;
-      uVar5 = uVar5 * 0x1000193 ^ (uint)bVar2;
-      bVar2 = *param_1;
+      filename = filename + 1;
+      fileNameHash = fileNameHash * 0x1000193 ^ (uint)bVar2;
+      bVar2 = *filename;
     } while (bVar2 != 0);
-    if (uVar5 != 0) {
+    if (fileNameHash != 0) {
       tVar4 = Sys_GetCurrentThreadId();
       if (s_shutdownLock.writeThreadId == tVar4) {
                     /* WARNING: Subroutine does not return */
@@ -4906,7 +4914,7 @@ ushort __cdecl CL_TransientsMP_GetFileIndexForFileName(char *param_1)
       while (s_shutdownLock.writeCount != 0) {
         Sys_Sleep(0);
       }
-      uVar3 = CL_TransientsMP_FindFileIndexByHash(uVar5);
+      uVar3 = CL_TransientsMP_FindFileIndexByHash(fileNameHash);
       if (uVar3 == 0xffff) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",
@@ -4935,8 +4943,7 @@ ushort __cdecl CL_TransientsMP_GetFileIndexForFileName(char *param_1)
 
 void __cdecl
 std::_Pop_heap_hole_by_index<unsigned_int_*,unsigned_int,bool_(__cdecl*)(unsigned_int,unsigned_int)>
-          (uint *param_1,long64 param_2,long64 param_3,uint *param_4,
-          _func___cdecl_bool_uint_uint *param_5)
+          (uint *_First,long64 _Hole,long64 _Bottom,uint *_Val,_func___cdecl_bool_uint_uint *_Pred)
 
 {
   longlong lVar1;
@@ -4945,35 +4952,35 @@ std::_Pop_heap_hole_by_index<unsigned_int_*,unsigned_int,bool_(__cdecl*)(unsigne
   longlong lVar4;
   longlong lVar5;
   
-  lVar4 = param_3 + -1 >> 1;
-  lVar3 = param_2;
+  lVar4 = _Bottom + -1 >> 1;
+  lVar3 = _Hole;
   while (lVar3 < lVar4) {
     lVar1 = lVar3 * 2;
     lVar5 = lVar1 + 2;
-    bVar2 = (*param_5)(param_1[lVar5],param_1[lVar1 + 1]);
+    bVar2 = (*_Pred)(_First[lVar5],_First[lVar1 + 1]);
     if (bVar2) {
       lVar5 = lVar1 + 1;
     }
-    param_1[lVar3] = param_1[lVar5];
+    _First[lVar3] = _First[lVar5];
     lVar3 = lVar5;
   }
-  if ((lVar3 == lVar4) && ((param_3 & 1U) == 0)) {
-    param_1[lVar3] = param_1[param_3 + -1];
-    lVar3 = param_3 + -1;
+  if ((lVar3 == lVar4) && ((_Bottom & 1U) == 0)) {
+    _First[lVar3] = _First[_Bottom + -1];
+    lVar3 = _Bottom + -1;
   }
-  if (param_2 < lVar3) {
+  if (_Hole < lVar3) {
     do {
       lVar4 = lVar3 + -1 >> 1;
-      bVar2 = (*param_5)(param_1[lVar4],*param_4);
+      bVar2 = (*_Pred)(_First[lVar4],*_Val);
       if (!bVar2) goto LAB_141ab432f;
-      param_1[lVar3] = param_1[lVar4];
+      _First[lVar3] = _First[lVar4];
       lVar3 = lVar4;
-    } while (param_2 < lVar4);
-    param_1[lVar4] = *param_4;
+    } while (_Hole < lVar4);
+    _First[lVar4] = *_Val;
   }
   else {
 LAB_141ab432f:
-    param_1[lVar3] = *param_4;
+    _First[lVar3] = *_Val;
   }
   return;
 }
@@ -4986,13 +4993,13 @@ LAB_141ab432f:
 /* WARNING: Removing unreachable block (ram,0x000141ab73f1) */
 /* WARNING: Removing unreachable block (ram,0x000141ab72fc) */
 
-char * __cdecl CL_TransientsMP_GetAssetName(ushort param_1)
+char * __cdecl CL_TransientsMP_GetAssetName(ushort assetIndex)
 
 {
   threadId_t tVar1;
   TransientAssetEntry *pTVar2;
   
-  if (param_1 == 0xffff) {
+  if (assetIndex == 0xffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",0xbb1
                        ,ASSERT_TYPE_ASSERT,"( assetIndex ) != ( UNUSED_ASSET )","%s != %s\n\t%i, %i"
@@ -5012,7 +5019,7 @@ char * __cdecl CL_TransientsMP_GetAssetName(ushort param_1)
   while (s_shutdownLock.writeCount != 0) {
     Sys_Sleep(0);
   }
-  pTVar2 = CL_TransientsMP_GetAssetByIndex(param_1);
+  pTVar2 = CL_TransientsMP_GetAssetByIndex(assetIndex);
   if (pTVar2 == (TransientAssetEntry *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",0xbb6
@@ -5037,13 +5044,13 @@ char * __cdecl CL_TransientsMP_GetAssetName(ushort param_1)
 /* WARNING: Removing unreachable block (ram,0x000141ab7e61) */
 /* WARNING: Removing unreachable block (ram,0x000141ab7d6c) */
 
-char * __cdecl CL_TransientsMP_GetFileName(ushort param_1)
+char * __cdecl CL_TransientsMP_GetFileName(ushort fileIndex)
 
 {
   threadId_t tVar1;
   TransientFile *pTVar2;
   
-  if (param_1 == 0xffff) {
+  if (fileIndex == 0xffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",0xbc2
                        ,ASSERT_TYPE_ASSERT,"( fileIndex ) != ( UNUSED_FILE )","%s != %s\n\t%i, %i");
@@ -5062,7 +5069,7 @@ char * __cdecl CL_TransientsMP_GetFileName(ushort param_1)
   while (s_shutdownLock.writeCount != 0) {
     Sys_Sleep(0);
   }
-  pTVar2 = CL_TransientsMP_GetFileByIndex(param_1);
+  pTVar2 = CL_TransientsMP_GetFileByIndex(fileIndex);
   if (pTVar2 == (TransientFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",0xbc7
@@ -5090,7 +5097,7 @@ char * __cdecl CL_TransientsMP_GetFileName(ushort param_1)
 
 uint __cdecl
 CL_TransientsMP_GetTransientAssetIndices
-          (char **param_1,uint param_2,XAssetType param_3,ushort *param_4)
+          (char **names,uint nameCount,XAssetType type,ushort *outAssetIndices)
 
 {
   byte bVar1;
@@ -5101,13 +5108,13 @@ CL_TransientsMP_GetTransientAssetIndices
   ulonglong uVar6;
   ulonglong uVar7;
   
-  uVar7 = (ulonglong)param_2;
-  if (param_1 == (char **)0x0) {
+  uVar7 = (ulonglong)nameCount;
+  if (names == (char **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",0xbd5
                        ,ASSERT_TYPE_ASSERT,"(names)","%s");
   }
-  if (param_4 == (ushort *)0x0) {
+  if (outAssetIndices == (ushort *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",0xbd6
                        ,ASSERT_TYPE_ASSERT,"(outAssetIndices)","%s");
@@ -5128,10 +5135,10 @@ CL_TransientsMP_GetTransientAssetIndices
   }
   uVar6 = 0;
   s_shutdownLock.writeCount = 0;
-  if (param_2 != 0) {
+  if (nameCount != 0) {
     do {
-      if (param_3 == ASSET_TYPE_XMODEL) {
-        pbVar2 = (byte *)*param_1;
+      if (type == ASSET_TYPE_XMODEL) {
+        pbVar2 = (byte *)*names;
         uVar5 = 0;
         bVar1 = *pbVar2;
         while (bVar1 != 0) {
@@ -5141,11 +5148,11 @@ CL_TransientsMP_GetTransientAssetIndices
         }
         uVar3 = CL_TransientsMP_FindAssetIndexByHash(uVar5 ^ 9);
         if (uVar3 != 0xffff) {
-          param_4[uVar6] = uVar3;
+          outAssetIndices[uVar6] = uVar3;
           uVar6 = (ulonglong)((int)uVar6 + 1);
         }
       }
-      param_1 = param_1 + 1;
+      names = names + 1;
       uVar7 = uVar7 - 1;
     } while (uVar7 != 0);
   }
@@ -5163,7 +5170,7 @@ CL_TransientsMP_GetTransientAssetIndices
 
 // 141AB8200  CL_TransientsMP_GetTransientAssetIndexForXModel  (client_mp/cl_transients_mp.cpp:3054)
 
-ushort __cdecl CL_TransientsMP_GetTransientAssetIndexForXModel(char *param_1)
+ushort __cdecl CL_TransientsMP_GetTransientAssetIndexForXModel(char *xmodelName)
 
 {
   byte bVar1;
@@ -5171,16 +5178,16 @@ ushort __cdecl CL_TransientsMP_GetTransientAssetIndexForXModel(char *param_1)
   uint uVar3;
   
   uVar3 = 0;
-  if (param_1 == (char *)0x0) {
+  if (xmodelName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",0xbef
                        ,ASSERT_TYPE_ASSERT,"( ( xmodelName != nullptr ) )","( xmodelName ) = %p");
   }
-  bVar1 = *param_1;
+  bVar1 = *xmodelName;
   while (bVar1 != 0) {
-    param_1 = param_1 + 1;
+    xmodelName = xmodelName + 1;
     uVar3 = uVar3 * 0x1000193 ^ (uint)bVar1;
-    bVar1 = *param_1;
+    bVar1 = *xmodelName;
   }
   uVar2 = CL_TransientsMP_FindAssetIndexByHash(uVar3 ^ 9);
   if ((uVar2 != 0xffff) && ((s_transientAssetEntries[uVar2]._padding_ & 2) != 0)) {
@@ -5192,7 +5199,7 @@ ushort __cdecl CL_TransientsMP_GetTransientAssetIndexForXModel(char *param_1)
 
 // 141AB9500  CL_TransientsMP_IsLoadedByFileIndex  (client_mp/cl_transients_mp.cpp:3072)
 
-bool __cdecl CL_TransientsMP_IsLoadedByFileIndex(ushort param_1)
+bool __cdecl CL_TransientsMP_IsLoadedByFileIndex(ushort fileIndex)
 
 {
   bool bVar1;
@@ -5203,7 +5210,7 @@ bool __cdecl CL_TransientsMP_IsLoadedByFileIndex(ushort param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",0xc01
                        ,ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
   }
-  if (0x280c < param_1) {
+  if (0x280c < fileIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",0x15d
                        ,ASSERT_TYPE_ASSERT,
@@ -5211,10 +5218,10 @@ bool __cdecl CL_TransientsMP_IsLoadedByFileIndex(ushort param_1)
                        ,"index doesn\'t index ARRAY_COUNT( s_transientFiles )\n\t%i not in [0, %i)")
     ;
   }
-  if ((s_transientFiles[param_1]._padding_ & 1) == 0) {
+  if ((s_transientFiles[fileIndex]._padding_ & 1) == 0) {
     return false;
   }
-  return s_transientFiles[param_1].state == LOADED;
+  return s_transientFiles[fileIndex].state == LOADED;
 }
 
 
@@ -5226,17 +5233,17 @@ bool __cdecl CL_TransientsMP_IsLoadedByFileIndex(ushort param_1)
 /* WARNING: Removing unreachable block (ram,0x000141ab4d6d) */
 /* WARNING: Enum "XAssetType": Some values do not have unique names */
 
-bool __cdecl CL_TransientsMP_CanUseAsset(char *param_1,XAssetType param_2)
+bool __cdecl CL_TransientsMP_CanUseAsset(char *name,XAssetType type)
 
 {
   byte bVar1;
   bool bVar2;
-  ushort uVar3;
-  threadId_t tVar4;
-  uint uVar5;
+  ushort assetIndex;
+  threadId_t tVar3;
+  uint uVar4;
   
-  tVar4 = Sys_GetCurrentThreadId();
-  if (s_shutdownLock.writeThreadId == tVar4) {
+  tVar3 = Sys_GetCurrentThreadId();
+  if (s_shutdownLock.writeThreadId == tVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock.h",0x3e,
                        ASSERT_TYPE_ASSERT,"( critSect->writeThreadId != Sys_GetCurrentThreadId() )",
@@ -5249,20 +5256,20 @@ bool __cdecl CL_TransientsMP_CanUseAsset(char *param_1,XAssetType param_2)
   while (s_shutdownLock.writeCount != 0) {
     Sys_Sleep(0);
   }
-  if (param_2 == ASSET_TYPE_XMODEL) {
-    uVar5 = 0;
-    bVar1 = *param_1;
+  if (type == ASSET_TYPE_XMODEL) {
+    uVar4 = 0;
+    bVar1 = *name;
     while (bVar1 != 0) {
-      param_1 = param_1 + 1;
-      uVar5 = uVar5 * 0x1000193 ^ (uint)bVar1;
-      bVar1 = *param_1;
+      name = name + 1;
+      uVar4 = uVar4 * 0x1000193 ^ (uint)bVar1;
+      bVar1 = *name;
     }
-    uVar3 = CL_TransientsMP_FindAssetIndexByHash(uVar5 ^ 9);
+    assetIndex = CL_TransientsMP_FindAssetIndexByHash(uVar4 ^ 9);
   }
   else {
-    uVar3 = 0xffff;
+    assetIndex = 0xffff;
   }
-  bVar2 = CL_TransientsMP_CanUseAssetIndexInternal(uVar3,param_2);
+  bVar2 = CL_TransientsMP_CanUseAssetIndexInternal(assetIndex,type);
   if (s_shutdownLock.readCount < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock.h",0x5a,
@@ -5283,7 +5290,7 @@ bool __cdecl CL_TransientsMP_CanUseAsset(char *param_1,XAssetType param_2)
 /* WARNING: Removing unreachable block (ram,0x000141ab98e2) */
 /* WARNING: Enum "XAssetType": Some values do not have unique names */
 
-bool __cdecl CL_TransientsMP_IsTransientAsset(char *param_1,XAssetType param_2)
+bool __cdecl CL_TransientsMP_IsTransientAsset(char *name,XAssetType type)
 
 {
   byte bVar1;
@@ -5293,7 +5300,7 @@ bool __cdecl CL_TransientsMP_IsTransientAsset(char *param_1,XAssetType param_2)
   bool bVar5;
   
   bVar5 = false;
-  if ((param_1 != (char *)0x0) && (*param_1 != '\0')) {
+  if ((name != (char *)0x0) && (*name != '\0')) {
     tVar3 = Sys_GetCurrentThreadId();
     if (s_shutdownLock.writeThreadId == tVar3) {
                     /* WARNING: Subroutine does not return */
@@ -5309,13 +5316,13 @@ bool __cdecl CL_TransientsMP_IsTransientAsset(char *param_1,XAssetType param_2)
     while (s_shutdownLock.writeCount != 0) {
       Sys_Sleep(0);
     }
-    if (param_2 == ASSET_TYPE_XMODEL) {
+    if (type == ASSET_TYPE_XMODEL) {
       uVar4 = 0;
-      bVar1 = *param_1;
+      bVar1 = *name;
       while (bVar1 != 0) {
-        param_1 = param_1 + 1;
+        name = name + 1;
         uVar4 = uVar4 * 0x1000193 ^ (uint)bVar1;
-        bVar1 = *param_1;
+        bVar1 = *name;
       }
       uVar2 = CL_TransientsMP_FindAssetIndexByHash(uVar4 ^ 9);
       if (uVar2 != 0xffff) {
@@ -5343,12 +5350,12 @@ bool __cdecl CL_TransientsMP_IsTransientAsset(char *param_1,XAssetType param_2)
 /* WARNING: Removing unreachable block (ram,0x000141ab9b6b) */
 /* WARNING: Enum "XAssetType": Some values do not have unique names */
 
-bool __cdecl CL_TransientsMP_IsTransientAssetIndex(ushort param_1,XAssetType param_2)
+bool __cdecl CL_TransientsMP_IsTransientAssetIndex(ushort assetIndex,XAssetType type)
 
 {
   threadId_t tVar1;
   
-  if (param_1 == 0xffff) {
+  if (assetIndex == 0xffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",0xc43
                        ,ASSERT_TYPE_ASSERT,"( assetIndex ) != ( UNUSED_ASSET )","%s != %s\n\t%i, %i"
@@ -5376,7 +5383,7 @@ bool __cdecl CL_TransientsMP_IsTransientAssetIndex(ushort param_1,XAssetType par
   LOCK();
   s_shutdownLock.readCount = s_shutdownLock.readCount + -1;
   UNLOCK();
-  return (bool)(~((byte)s_transientAssetEntries[param_1]._padding_ >> 1) & 1);
+  return (bool)(~((byte)s_transientAssetEntries[assetIndex]._padding_ >> 1) & 1);
 }
 
 
@@ -5388,7 +5395,7 @@ bool __cdecl CL_TransientsMP_IsTransientAssetIndex(ushort param_1,XAssetType par
 /* WARNING: Removing unreachable block (ram,0x000141ab966b) */
 /* WARNING: Enum "XAssetType": Some values do not have unique names */
 
-bool __cdecl CL_TransientsMP_IsRegisteredAsset(char *param_1,XAssetType param_2)
+bool __cdecl CL_TransientsMP_IsRegisteredAsset(char *name,XAssetType type)
 
 {
   byte bVar1;
@@ -5411,13 +5418,13 @@ bool __cdecl CL_TransientsMP_IsRegisteredAsset(char *param_1,XAssetType param_2)
     Sys_Sleep(0);
   }
   uVar2 = 0xffff;
-  if (param_2 == ASSET_TYPE_XMODEL) {
+  if (type == ASSET_TYPE_XMODEL) {
     uVar4 = 0;
-    bVar1 = *param_1;
+    bVar1 = *name;
     while (bVar1 != 0) {
-      param_1 = param_1 + 1;
+      name = name + 1;
       uVar4 = uVar4 * 0x1000193 ^ (uint)bVar1;
-      bVar1 = *param_1;
+      bVar1 = *name;
     }
     uVar2 = CL_TransientsMP_FindAssetIndexByHash(uVar4 ^ 9);
   }
@@ -5437,7 +5444,7 @@ bool __cdecl CL_TransientsMP_IsRegisteredAsset(char *param_1,XAssetType param_2)
 
 /* WARNING: Enum "XAssetType": Some values do not have unique names */
 
-uint __cdecl CL_TransientsMP_RegisterAsset(char *param_1,XAssetType param_2,uint param_3)
+uint __cdecl CL_TransientsMP_RegisterAsset(char *assetName,XAssetType assetType,uint fileIndex)
 
 {
   byte *pbVar1;
@@ -5448,7 +5455,7 @@ uint __cdecl CL_TransientsMP_RegisterAsset(char *param_1,XAssetType param_2,uint
   TransientFile *pTVar6;
   XAssetType XVar7;
   
-  if (param_1 == (char *)0x0) {
+  if (assetName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",0xc63
                        ,ASSERT_TYPE_ASSERT,"(assetName)","%s");
@@ -5461,19 +5468,19 @@ uint __cdecl CL_TransientsMP_RegisterAsset(char *param_1,XAssetType param_2,uint
   }
   CL_TransientsMP_LockTransientState();
   XVar7 = ASSET_TYPE_PHYSICSLIBRARY;
-  bVar2 = *param_1;
-  pbVar1 = (byte *)param_1;
+  bVar2 = *assetName;
+  pbVar1 = (byte *)assetName;
   while (bVar2 != 0) {
     pbVar1 = pbVar1 + 1;
     XVar7 = XVar7 * 0x1000193 ^ (uint)bVar2;
     bVar2 = *pbVar1;
   }
-  XVar7 = XVar7 ^ param_2;
+  XVar7 = XVar7 ^ assetType;
   uVar4 = CL_TransientsMP_FindAssetIndexByHash(XVar7);
-  uVar5 = truncate_cast<unsigned_short,unsigned_int>(param_3);
+  uVar5 = truncate_cast<unsigned_short,unsigned_int>(fileIndex);
   pTVar6 = CL_TransientsMP_GetFileByIndex(uVar5);
   if (uVar4 != 0xffff) {
-    if (s_transientAssetEntries[uVar4].fileIndex != param_3) {
+    if (s_transientAssetEntries[uVar4].fileIndex != fileIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",
                          0xc6f,ASSERT_TYPE_ASSERT,
@@ -5491,16 +5498,16 @@ uint __cdecl CL_TransientsMP_RegisterAsset(char *param_1,XAssetType param_2,uint
   }
   uVar4 = CL_TransientsMP_AllocateTransientEntry<TransientAssetEntry,ntl::fixed_hash_map<unsigned_int,unsigned_short,16384,16411,ntl::hash<unsigned_int>,ntl::equal_to<unsigned_int>_>_>
                     (XVar7,s_transientAssetEntries,0x4000,&s_transientAssetHashMap);
-  uVar5 = truncate_cast<unsigned_short,unsigned_int>(param_3);
+  uVar5 = truncate_cast<unsigned_short,unsigned_int>(fileIndex);
   s_transientAssetEntries[uVar4].fileIndex = uVar5;
   s_transientAssetEntries[uVar4].nextAsset = pTVar6->assets;
-  if (((int)param_2 < 0) || (0xff < param_2)) {
+  if (((int)assetType < 0) || (0xff < assetType)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                        ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
   }
-  s_transientAssetEntries[uVar4].assetType = (uchar)param_2;
-  s_transientAssetEntries[uVar4].assetName = param_1;
+  s_transientAssetEntries[uVar4].assetType = (uchar)assetType;
+  s_transientAssetEntries[uVar4].assetName = assetName;
   pTVar6->assets = uVar4;
   uVar5 = CL_TransientsMP_FindAssetIndexByHash(XVar7);
   if (uVar5 != uVar4) {
@@ -5524,14 +5531,14 @@ uint __cdecl CL_TransientsMP_RegisterAsset(char *param_1,XAssetType param_2,uint
 // 141AB6BC0  CL_TransientsMP_GetAndValidateExpectedTransientZone  (client_mp/cl_transients_mp.cpp:3210)
 
 uint __cdecl
-CL_TransientsMP_GetAndValidateExpectedTransientZone(TransientFileType param_1,uint param_2)
+CL_TransientsMP_GetAndValidateExpectedTransientZone(TransientFileType type,uint parentZoneFlags)
 
 {
-  switch(param_1) {
+  switch(type) {
   case MP_WORLD:
     break;
   case MP_PHYSICS:
-    if ((param_2 & 0x100100) == 0) {
+    if ((parentZoneFlags & 0x100100) == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",
                          0xc9e,ASSERT_TYPE_ASSERT,
@@ -5540,7 +5547,7 @@ CL_TransientsMP_GetAndValidateExpectedTransientZone(TransientFileType param_1,ui
     }
     return 0x10000;
   case MP_INFIL_COMMON:
-    if ((param_2 & 8) == 0) {
+    if ((parentZoneFlags & 8) == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",
                          0xcaa,ASSERT_TYPE_ASSERT,
@@ -5549,7 +5556,7 @@ CL_TransientsMP_GetAndValidateExpectedTransientZone(TransientFileType param_1,ui
     }
     return 0x20000;
   case MP_INFIL_LEVEL:
-    if ((param_2 & 0x100100) == 0) {
+    if ((parentZoneFlags & 0x100100) == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",
                          0xca4,ASSERT_TYPE_ASSERT,
@@ -5564,7 +5571,7 @@ CL_TransientsMP_GetAndValidateExpectedTransientZone(TransientFileType param_1,ui
   case MP_CHAR_BODY:
   case MP_CHAR_HEAD:
   case MP_CHAR_VIEWHANDS:
-    if ((param_2 & 2) == 0) {
+    if ((parentZoneFlags & 2) == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",
                          0xcb2,ASSERT_TYPE_ASSERT,
@@ -5576,7 +5583,7 @@ CL_TransientsMP_GetAndValidateExpectedTransientZone(TransientFileType param_1,ui
   case MP_WEAPON_VIEW:
   case MP_ATTACHMENT_WORLD:
   case MP_ATTACHMENT_VIEW:
-    if ((param_2 & 2) == 0) {
+    if ((parentZoneFlags & 2) == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",
                          0xc92,ASSERT_TYPE_ASSERT,
@@ -5585,7 +5592,7 @@ CL_TransientsMP_GetAndValidateExpectedTransientZone(TransientFileType param_1,ui
     }
     return 0x2000;
   }
-  if ((param_2 & 0x100100) == 0) {
+  if ((parentZoneFlags & 0x100100) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",0xc98
                        ,ASSERT_TYPE_ASSERT,
@@ -5599,7 +5606,7 @@ CL_TransientsMP_GetAndValidateExpectedTransientZone(TransientFileType param_1,ui
 // 141ABE6F0  CL_TransientsMP_RegisterFile  (client_mp/cl_transients_mp.cpp:3262)
 
 uint __cdecl
-CL_TransientsMP_RegisterFile(char *param_1,TransientFileType param_2,uint param_3,ulong64 param_4)
+CL_TransientsMP_RegisterFile(char *filename,TransientFileType fileType,uint zoneFlags,ulong64 cost)
 
 {
   bool bVar1;
@@ -5608,10 +5615,10 @@ CL_TransientsMP_RegisterFile(char *param_1,TransientFileType param_2,uint param_
   uint uVar4;
   TransientFile *pTVar5;
   byte *pbVar6;
-  uint uVar7;
-  byte bVar8;
+  uint fileNameHash;
+  byte bVar7;
   
-  if (param_1 == (char *)0x0) {
+  if (filename == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",0xcbf
                        ,ASSERT_TYPE_ASSERT,"(filename)","%s");
@@ -5623,17 +5630,17 @@ CL_TransientsMP_RegisterFile(char *param_1,TransientFileType param_2,uint param_
                        ,ASSERT_TYPE_ASSERT,"(Sys_IsDatabaseThread())","%s");
   }
   CL_TransientsMP_LockTransientState();
-  bVar8 = *param_1;
-  uVar7 = 0;
-  pbVar6 = (byte *)param_1;
-  if (bVar8 != 0) {
+  bVar7 = *filename;
+  fileNameHash = 0;
+  pbVar6 = (byte *)filename;
+  if (bVar7 != 0) {
     do {
       pbVar6 = pbVar6 + 1;
-      uVar7 = uVar7 * 0x1000193 ^ (uint)bVar8;
-      bVar8 = *pbVar6;
-    } while (bVar8 != 0);
-    if (uVar7 != 0) {
-      uVar2 = CL_TransientsMP_FindFileIndexByHash(uVar7);
+      fileNameHash = fileNameHash * 0x1000193 ^ (uint)bVar7;
+      bVar7 = *pbVar6;
+    } while (bVar7 != 0);
+    if (fileNameHash != 0) {
+      uVar2 = CL_TransientsMP_FindFileIndexByHash(fileNameHash);
       if (uVar2 != 0xffff) {
         pTVar5 = CL_TransientsMP_GetFileByIndex(uVar2);
         if (*(char *)((longlong)&pTVar5->_padding_ + 1) != '\0') {
@@ -5645,18 +5652,18 @@ CL_TransientsMP_RegisterFile(char *param_1,TransientFileType param_2,uint param_
         Sys_Error((ObfuscateErrorText)0x1442273c0);
       }
       uVar2 = CL_TransientsMP_AllocateTransientEntry<TransientFile,ntl::fixed_hash_map<unsigned_int,unsigned_short,10253,10391,ntl::hash<unsigned_int>,ntl::equal_to<unsigned_int>_>_>
-                        (uVar7,s_transientFiles,0x280d,&s_transientFileHashMap);
-      s_transientFiles[uVar2].filename = param_1;
+                        (fileNameHash,s_transientFiles,0x280d,&s_transientFileHashMap);
+      s_transientFiles[uVar2].filename = filename;
       s_transientFiles[uVar2].state = EMPTY;
-      s_transientFiles[uVar2].type = param_2;
+      s_transientFiles[uVar2].type = fileType;
       s_transientFiles[uVar2].assets = 0xffff;
-      if (0xffff < param_4 + 0xffff >> 0x10) {
+      if (0xffff < cost + 0xffff >> 0x10) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                            ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
       }
-      s_transientFiles[uVar2].fileCostMul64k = (ushort)(param_4 + 0xffff >> 0x10);
-      uVar4 = CL_TransientsMP_GetAndValidateExpectedTransientZone(param_2,param_3);
+      s_transientFiles[uVar2].fileCostMul64k = (ushort)(cost + 0xffff >> 0x10);
+      uVar4 = CL_TransientsMP_GetAndValidateExpectedTransientZone(fileType,zoneFlags);
       if (uVar4 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",
@@ -5672,16 +5679,16 @@ CL_TransientsMP_RegisterFile(char *param_1,TransientFileType param_2,uint param_
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                            ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
       }
-      bVar8 = (byte)(0x1fU - LZCOUNT(uVar4));
-      if (0x1f < bVar8) {
+      bVar7 = (byte)(0x1fU - LZCOUNT(uVar4));
+      if (0x1f < bVar7) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",
                            0x120,ASSERT_TYPE_ASSERT,"( shiftedFlags ) <= ( 31 )",
                            "%s <= %s\n\t%u, %u");
       }
-      if (1 << (bVar8 & 0x1f) == uVar4) {
-        s_transientFiles[uVar2].zoneFlagShifted = bVar8;
-        uVar3 = CL_TransientsMP_FindFileIndexByHash(uVar7);
+      if (1 << (bVar7 & 0x1f) == uVar4) {
+        s_transientFiles[uVar2].zoneFlagShifted = bVar7;
+        uVar3 = CL_TransientsMP_FindFileIndexByHash(fileNameHash);
         if (uVar3 != uVar2) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp"
@@ -5702,7 +5709,7 @@ CL_TransientsMP_RegisterFile(char *param_1,TransientFileType param_2,uint param_
         Sys_UnlockWrite(&s_transientStateLock);
         return (uint)uVar2;
       }
-      if (0x1f < bVar8) {
+      if (0x1f < bVar7) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",
                            0x120,ASSERT_TYPE_ASSERT,"( shiftedFlags ) <= ( 31 )",
@@ -5725,93 +5732,93 @@ CL_TransientsMP_RegisterFile(char *param_1,TransientFileType param_2,uint param_
 
 /* WARNING: Enum "XAssetType": Some values do not have unique names */
 
-void __cdecl CL_TransientsMP_DeregisterAsset(char *param_1,XAssetType param_2)
+void __cdecl CL_TransientsMP_DeregisterAsset(char *assetName,XAssetType assetType)
 
 {
   byte bVar1;
-  ushort uVar2;
-  bool bVar3;
-  ushort uVar4;
+  ushort index;
+  bool bVar2;
+  ushort index_00;
+  TransientAssetEntry *pTVar3;
+  TransientFile *pTVar4;
   TransientAssetEntry *pTVar5;
-  TransientFile *pTVar6;
-  TransientAssetEntry *pTVar7;
-  XAssetType XVar8;
+  XAssetType XVar6;
   
-  bVar3 = Sys_IsMainThread();
-  if (!bVar3) {
+  bVar2 = Sys_IsMainThread();
+  if (!bVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",0xcea
                        ,ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
   }
-  if (param_1 == (char *)0x0) {
+  if (assetName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",0xceb
                        ,ASSERT_TYPE_ASSERT,"(assetName)","%s");
   }
-  XVar8 = ASSET_TYPE_PHYSICSLIBRARY;
-  bVar1 = *param_1;
+  XVar6 = ASSET_TYPE_PHYSICSLIBRARY;
+  bVar1 = *assetName;
   while (bVar1 != 0) {
-    param_1 = param_1 + 1;
-    XVar8 = XVar8 * 0x1000193 ^ (uint)bVar1;
-    bVar1 = *param_1;
+    assetName = assetName + 1;
+    XVar6 = XVar6 * 0x1000193 ^ (uint)bVar1;
+    bVar1 = *assetName;
   }
-  uVar4 = CL_TransientsMP_FindAssetIndexByHash(XVar8 ^ param_2);
-  if (uVar4 == 0xffff) {
+  index_00 = CL_TransientsMP_FindAssetIndexByHash(XVar6 ^ assetType);
+  if (index_00 == 0xffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",0xcf0
                        ,ASSERT_TYPE_ASSERT,"(assetIndex != UNUSED_ASSET)",
                        "%s\n\tCouldn\'t find asset we\'re about to unload (%s)");
   }
-  pTVar5 = CL_TransientsMP_GetAssetByIndex(uVar4);
-  if (pTVar5 == (TransientAssetEntry *)0x0) {
+  pTVar3 = CL_TransientsMP_GetAssetByIndex(index_00);
+  if (pTVar3 == (TransientAssetEntry *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",0xcf4
                        ,ASSERT_TYPE_ASSERT,"(assetEntry)","%s");
   }
-  if (*(char *)((longlong)&pTVar5->_padding_ + 1) != '\0') {
+  if (*(char *)((longlong)&pTVar3->_padding_ + 1) != '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",0xcf5
                        ,ASSERT_TYPE_ASSERT,"(assetEntry->referenceCount == 0)",
                        "%s\n\tLeaking asset references (%s)");
   }
-  pTVar6 = CL_TransientsMP_GetFileByIndex(pTVar5->fileIndex);
-  if (pTVar6 == (TransientFile *)0x0) {
+  pTVar4 = CL_TransientsMP_GetFileByIndex(pTVar3->fileIndex);
+  if (pTVar4 == (TransientFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",0xcf8
                        ,ASSERT_TYPE_ASSERT,"(file)","%s");
   }
-  uVar2 = pTVar6->assets;
-  if (uVar4 == uVar2) {
-    pTVar6->assets = pTVar5->nextAsset;
+  index = pTVar4->assets;
+  if (index_00 == index) {
+    pTVar4->assets = pTVar3->nextAsset;
   }
   else {
     do {
-      if (uVar2 == 0xffff) goto LAB_141ab5775;
-      pTVar7 = CL_TransientsMP_GetAssetByIndex(uVar2);
-      uVar2 = pTVar7->nextAsset;
-    } while (uVar2 != uVar4);
-    pTVar7->nextAsset = pTVar5->nextAsset;
+      if (index == 0xffff) goto LAB_141ab5775;
+      pTVar5 = CL_TransientsMP_GetAssetByIndex(index);
+      index = pTVar5->nextAsset;
+    } while (index != index_00);
+    pTVar5->nextAsset = pTVar3->nextAsset;
   }
 LAB_141ab5775:
   CL_TransientsMP_FreeTransientEntry<TransientAssetEntry,ntl::fixed_hash_map<unsigned_int,unsigned_short,16384,16411,ntl::hash<unsigned_int>,ntl::equal_to<unsigned_int>_>_>
-            (XVar8 ^ param_2,uVar4,s_transientAssetEntries,0x4000,&s_transientAssetHashMap);
+            (XVar6 ^ assetType,index_00,s_transientAssetEntries,0x4000,&s_transientAssetHashMap);
   return;
 }
 
 
 // 141AB5860  CL_TransientsMP_DeregisterFile  (client_mp/cl_transients_mp.cpp:3349)
 
-void __cdecl CL_TransientsMP_DeregisterFile(char *param_1,TransientFileType param_2)
+void __cdecl CL_TransientsMP_DeregisterFile(char *fileName,TransientFileType fileType)
 
 {
   bool bVar1;
   byte bVar2;
-  ushort uVar3;
-  TransientFile *pTVar4;
-  byte *pbVar5;
-  ushort *puVar6;
-  longlong lVar7;
-  uint uVar8;
+  ushort index;
+  TransientFile *pTVar3;
+  byte *pbVar4;
+  ushort *puVar5;
+  longlong lVar6;
+  uint fileNameHash;
   
   bVar1 = Sys_IsMainThread();
   if (!bVar1) {
@@ -5819,67 +5826,67 @@ void __cdecl CL_TransientsMP_DeregisterFile(char *param_1,TransientFileType para
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",0xd16
                        ,ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
   }
-  if (param_1 == (char *)0x0) {
+  if (fileName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",0xd17
                        ,ASSERT_TYPE_ASSERT,"(fileName)","%s");
   }
-  bVar2 = *param_1;
-  uVar8 = 0;
-  pbVar5 = (byte *)param_1;
+  bVar2 = *fileName;
+  fileNameHash = 0;
+  pbVar4 = (byte *)fileName;
   if (bVar2 != 0) {
     do {
-      pbVar5 = pbVar5 + 1;
-      uVar8 = uVar8 * 0x1000193 ^ (uint)bVar2;
-      bVar2 = *pbVar5;
+      pbVar4 = pbVar4 + 1;
+      fileNameHash = fileNameHash * 0x1000193 ^ (uint)bVar2;
+      bVar2 = *pbVar4;
     } while (bVar2 != 0);
-    if (uVar8 != 0) {
-      uVar3 = CL_TransientsMP_FindFileIndexByHash(uVar8);
-      if (uVar3 == 0xffff) {
+    if (fileNameHash != 0) {
+      index = CL_TransientsMP_FindFileIndexByHash(fileNameHash);
+      if (index == 0xffff) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",
                            0xd1d,ASSERT_TYPE_ASSERT,"(fileIndex != UNUSED_FILE)",
                            "%s\n\tCould not find file we\'re about to unload (%s)");
       }
-      pTVar4 = CL_TransientsMP_GetFileByIndex(uVar3);
-      if (pTVar4 == (TransientFile *)0x0) {
+      pTVar3 = CL_TransientsMP_GetFileByIndex(index);
+      if (pTVar3 == (TransientFile *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",
                            0xd1f,ASSERT_TYPE_ASSERT,"(CL_TransientsMP_GetFileByIndex( fileIndex ))",
                            "%s");
       }
-      pTVar4 = CL_TransientsMP_GetFileByIndex(uVar3);
-      if (pTVar4->filename != param_1) {
+      pTVar3 = CL_TransientsMP_GetFileByIndex(index);
+      if (pTVar3->filename != fileName) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",
                            0xd20,ASSERT_TYPE_ASSERT,
                            "(CL_TransientsMP_GetFileByIndex( fileIndex )->filename == fileName)",
                            "%s");
       }
-      pTVar4 = CL_TransientsMP_GetFileByIndex(uVar3);
-      if (pTVar4->assets != 0xffff) {
+      pTVar3 = CL_TransientsMP_GetFileByIndex(index);
+      if (pTVar3->assets != 0xffff) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",
                            0xd21,ASSERT_TYPE_ASSERT,
                            "(CL_TransientsMP_GetFileByIndex( fileIndex )->assets == UNUSED_ASSET)",
                            "%s\n\tDangling asset references (%s)");
       }
-      pTVar4 = CL_TransientsMP_GetFileByIndex(uVar3);
-      if (*(char *)((longlong)&pTVar4->_padding_ + 1) != '\0') {
+      pTVar3 = CL_TransientsMP_GetFileByIndex(index);
+      if (*(char *)((longlong)&pTVar3->_padding_ + 1) != '\0') {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",
                            0xd22,ASSERT_TYPE_ASSERT,
                            "(CL_TransientsMP_GetFileByIndex( fileIndex )->referenceCount == 0)",
                            "%s\n\tLeaking file references (%s)");
       }
-      puVar6 = &s_transientAssetEntries[0].fileIndex;
-      lVar7 = 0x4000;
-      while (((((TransientAssetEntry *)(puVar6 + -1))->_padding_ & 1) == 0 || (*puVar6 != uVar3))) {
-        puVar6 = puVar6 + 8;
-        lVar7 = lVar7 + -1;
-        if (lVar7 == 0) {
+      puVar5 = &s_transientAssetEntries[0].fileIndex;
+      lVar6 = 0x4000;
+      while (((((TransientAssetEntry *)(puVar5 + -1))->_padding_ & 1) == 0 || (*puVar5 != index))) {
+        puVar5 = puVar5 + 8;
+        lVar6 = lVar6 + -1;
+        if (lVar6 == 0) {
           CL_TransientsMP_FreeTransientEntry<TransientFile,ntl::fixed_hash_map<unsigned_int,unsigned_short,10253,10391,ntl::hash<unsigned_int>,ntl::equal_to<unsigned_int>_>_>
-                    (uVar8,uVar3,s_transientFiles,0x280d,&s_transientFileHashMap);
+                    (fileNameHash,index,s_transientFiles,0x280d,&s_transientFileHashMap);
           return;
         }
       }
@@ -5935,7 +5942,7 @@ void __cdecl CL_TransientsMP_StallUntilCompletion(void)
 
 /* WARNING: Enum "XAssetType": Some values do not have unique names */
 
-void __cdecl CL_TransientsMP_FixupModelAssets(int param_1)
+void __cdecl CL_TransientsMP_FixupModelAssets(int zoneIndex)
 
 {
   bool bVar1;
@@ -5943,7 +5950,7 @@ void __cdecl CL_TransientsMP_FixupModelAssets(int param_1)
   ushort uVar3;
   byte *pbVar4;
   TransientFile *pTVar5;
-  uint uVar6;
+  uint fileNameHash;
   
   bVar1 = Sys_IsMainThread();
   if (!bVar1) {
@@ -5951,18 +5958,18 @@ void __cdecl CL_TransientsMP_FixupModelAssets(int param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",0xd44
                        ,ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
   }
-  pbVar4 = (byte *)DB_Zones_GetZoneNameFromIndex(param_1);
+  pbVar4 = (byte *)DB_Zones_GetZoneNameFromIndex(zoneIndex);
   if ((pbVar4 != (byte *)0x0) && (*pbVar4 != 0)) {
     bVar2 = *pbVar4;
-    uVar6 = 0;
+    fileNameHash = 0;
     if (bVar2 != 0) {
       do {
         pbVar4 = pbVar4 + 1;
-        uVar6 = uVar6 * 0x1000193 ^ (uint)bVar2;
+        fileNameHash = fileNameHash * 0x1000193 ^ (uint)bVar2;
         bVar2 = *pbVar4;
       } while (bVar2 != 0);
-      if (uVar6 != 0) {
-        uVar3 = CL_TransientsMP_FindFileIndexByHash(uVar6);
+      if (fileNameHash != 0) {
+        uVar3 = CL_TransientsMP_FindFileIndexByHash(fileNameHash);
         pTVar5 = CL_TransientsMP_GetFileByIndex(uVar3);
         if (pTVar5 == (TransientFile *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -5977,7 +5984,7 @@ void __cdecl CL_TransientsMP_FixupModelAssets(int param_1)
           if ((s_transientAssetEntries[uVar3]._padding_ & 1) == 0) break;
           if (s_transientAssetEntries[uVar3].assetType == '\t') {
             DB_TransientXModelSurfsFixup
-                      (ASSET_TYPE_XMODEL,s_transientAssetEntries[uVar3].assetName,param_1);
+                      (ASSET_TYPE_XMODEL,s_transientAssetEntries[uVar3].assetName,zoneIndex);
           }
           uVar3 = s_transientAssetEntries[uVar3].nextAsset;
         }
@@ -6001,14 +6008,14 @@ void __cdecl CL_TransientsMP_FixupModelAssets(int param_1)
 
 /* WARNING: Enum "XAssetType": Some values do not have unique names */
 
-void __cdecl CL_TransientsMP_SetOverridden(char *param_1,XAssetType param_2)
+void __cdecl CL_TransientsMP_SetOverridden(char *name,XAssetType type)
 
 {
   byte bVar1;
   bool bVar2;
-  ushort uVar3;
-  TransientAssetEntry *pTVar4;
-  uint uVar5;
+  ushort index;
+  TransientAssetEntry *pTVar3;
+  uint uVar4;
   
   bVar2 = Sys_IsDatabaseThread();
   if (!bVar2) {
@@ -6016,62 +6023,62 @@ void __cdecl CL_TransientsMP_SetOverridden(char *param_1,XAssetType param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",0xd63
                        ,ASSERT_TYPE_ASSERT,"(Sys_IsDatabaseThread())","%s");
   }
-  if (param_1 == (char *)0x0) {
+  if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",0xd64
                        ,ASSERT_TYPE_ASSERT,"(name)","%s");
   }
-  if (ASSET_TYPE_EDGE_LIST < param_2) {
+  if (ASSET_TYPE_EDGE_LIST < type) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",0xd65
                        ,ASSERT_TYPE_ASSERT,"(unsigned)( type ) < (unsigned)( ASSET_TYPE_COUNT )",
                        "type doesn\'t index ASSET_TYPE_COUNT\n\t%i not in [0, %i)");
   }
-  if (param_2 == ASSET_TYPE_XMODEL) {
-    uVar5 = 0;
-    bVar1 = *param_1;
+  if (type == ASSET_TYPE_XMODEL) {
+    uVar4 = 0;
+    bVar1 = *name;
     while (bVar1 != 0) {
-      param_1 = param_1 + 1;
-      uVar5 = uVar5 * 0x1000193 ^ (uint)bVar1;
-      bVar1 = *param_1;
+      name = name + 1;
+      uVar4 = uVar4 * 0x1000193 ^ (uint)bVar1;
+      bVar1 = *name;
     }
-    uVar3 = CL_TransientsMP_FindAssetIndexByHash(uVar5 ^ 9);
-    if (uVar3 != 0xffff) {
-      pTVar4 = CL_TransientsMP_GetAssetByIndex(uVar3);
-      if (pTVar4 == (TransientAssetEntry *)0x0) {
+    index = CL_TransientsMP_FindAssetIndexByHash(uVar4 ^ 9);
+    if (index != 0xffff) {
+      pTVar3 = CL_TransientsMP_GetAssetByIndex(index);
+      if (pTVar3 == (TransientAssetEntry *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",
                            0xd6c,ASSERT_TYPE_ASSERT,"(asset)","%s");
       }
-      if ((pTVar4->_padding_ & 1) == 0) {
+      if ((pTVar3->_padding_ & 1) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",
                            0xd6d,ASSERT_TYPE_ASSERT,"(asset->inUse)","%s");
       }
-      if ((pTVar4->_padding_ & 4) != 0) {
+      if ((pTVar3->_padding_ & 4) != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",
                            0xd6e,ASSERT_TYPE_ASSERT,"(!asset->overrideNeedsReload)","%s");
       }
-      if ((pTVar4->_padding_ & 8) != 0) {
+      if ((pTVar3->_padding_ & 8) != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",
                            0xd6f,ASSERT_TYPE_ASSERT,"(!asset->overrideNeedsUnload)","%s");
       }
-      if ((pTVar4->_padding_ & 2) != 0) {
+      if ((pTVar3->_padding_ & 2) != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",
                            0xd70,ASSERT_TYPE_ASSERT,"( !asset->isOverridden )",
                            "Transient asset %s(%s) was not expected to be overriden. Refcount = %u")
         ;
       }
-      bVar1 = (byte)pTVar4->_padding_;
-      if (*(char *)((longlong)&pTVar4->_padding_ + 1) != '\0') {
+      bVar1 = (byte)pTVar3->_padding_;
+      if (*(char *)((longlong)&pTVar3->_padding_ + 1) != '\0') {
         s_transientOverrideNeedsFixup = true;
-        *(byte *)&pTVar4->_padding_ = bVar1 | 8;
+        *(byte *)&pTVar3->_padding_ = bVar1 | 8;
         return;
       }
-      *(byte *)&pTVar4->_padding_ = bVar1 | 2;
+      *(byte *)&pTVar3->_padding_ = bVar1 | 2;
     }
   }
   return;
@@ -6083,15 +6090,15 @@ void __cdecl CL_TransientsMP_SetOverridden(char *param_1,XAssetType param_2)
 
 /* WARNING: Enum "XAssetType": Some values do not have unique names */
 
-void __cdecl CL_TransientsMP_ResetOverridden(char *param_1,XAssetType param_2)
+void __cdecl CL_TransientsMP_ResetOverridden(char *name,XAssetType type)
 
 {
   char cVar1;
   bool bVar2;
   byte bVar3;
-  ushort uVar4;
-  TransientAssetEntry *pTVar5;
-  uint uVar6;
+  ushort index;
+  TransientAssetEntry *pTVar4;
+  uint uVar5;
   
   bVar2 = Sys_IsMainThread();
   if (!bVar2) {
@@ -6099,63 +6106,63 @@ void __cdecl CL_TransientsMP_ResetOverridden(char *param_1,XAssetType param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",0xd82
                        ,ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
   }
-  if (param_1 == (char *)0x0) {
+  if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",0xd83
                        ,ASSERT_TYPE_ASSERT,"(name)","%s");
   }
-  if (ASSET_TYPE_EDGE_LIST < param_2) {
+  if (ASSET_TYPE_EDGE_LIST < type) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",0xd84
                        ,ASSERT_TYPE_ASSERT,"(unsigned)( type ) < (unsigned)( ASSET_TYPE_COUNT )",
                        "type doesn\'t index ASSET_TYPE_COUNT\n\t%i not in [0, %i)");
   }
-  if (param_2 == ASSET_TYPE_XMODEL) {
-    uVar6 = 0;
-    bVar3 = *param_1;
+  if (type == ASSET_TYPE_XMODEL) {
+    uVar5 = 0;
+    bVar3 = *name;
     while (bVar3 != 0) {
-      param_1 = param_1 + 1;
-      uVar6 = uVar6 * 0x1000193 ^ (uint)bVar3;
-      bVar3 = *param_1;
+      name = name + 1;
+      uVar5 = uVar5 * 0x1000193 ^ (uint)bVar3;
+      bVar3 = *name;
     }
-    uVar4 = CL_TransientsMP_FindAssetIndexByHash(uVar6 ^ 9);
-    if (uVar4 != 0xffff) {
-      pTVar5 = CL_TransientsMP_GetAssetByIndex(uVar4);
-      if (pTVar5 == (TransientAssetEntry *)0x0) {
+    index = CL_TransientsMP_FindAssetIndexByHash(uVar5 ^ 9);
+    if (index != 0xffff) {
+      pTVar4 = CL_TransientsMP_GetAssetByIndex(index);
+      if (pTVar4 == (TransientAssetEntry *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",
                            0xd8b,ASSERT_TYPE_ASSERT,"(asset)","%s");
       }
-      if ((pTVar5->_padding_ & 1) == 0) {
+      if ((pTVar4->_padding_ & 1) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",
                            0xd8c,ASSERT_TYPE_ASSERT,"(asset->inUse)","%s");
       }
-      if ((pTVar5->_padding_ & 4) != 0) {
+      if ((pTVar4->_padding_ & 4) != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",
                            0xd8d,ASSERT_TYPE_ASSERT,"(!asset->overrideNeedsReload)","%s");
       }
-      if ((pTVar5->_padding_ & 8) != 0) {
+      if ((pTVar4->_padding_ & 8) != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp",
                            0xd8e,ASSERT_TYPE_ASSERT,"(!asset->overrideNeedsUnload)","%s");
       }
-      bVar3 = (byte)pTVar5->_padding_;
+      bVar3 = (byte)pTVar4->_padding_;
       if ((bVar3 & 2) == 0) {
-        if (*(char *)((longlong)&pTVar5->_padding_ + 1) != '\0') {
+        if (*(char *)((longlong)&pTVar4->_padding_ + 1) != '\0') {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp"
                              ,0xd92,ASSERT_TYPE_ASSERT,"( ( asset->referenceCount == 0 ) )",
                              "( name ) = %s");
         }
-        bVar3 = (byte)pTVar5->_padding_;
+        bVar3 = (byte)pTVar4->_padding_;
       }
-      cVar1 = *(char *)((longlong)&pTVar5->_padding_ + 1);
-      *(byte *)&pTVar5->_padding_ = bVar3 & 0xfd;
+      cVar1 = *(char *)((longlong)&pTVar4->_padding_ + 1);
+      *(byte *)&pTVar4->_padding_ = bVar3 & 0xfd;
       if (cVar1 != '\0') {
         s_transientOverrideNeedsFixup = true;
-        *(byte *)&pTVar5->_padding_ = bVar3 & 0xfd | 4;
+        *(byte *)&pTVar4->_padding_ = bVar3 & 0xfd | 4;
       }
     }
   }
@@ -6178,8 +6185,8 @@ void __cdecl CL_TransientsMP_DoOverrideFixups(void)
   short sVar4;
   bool bVar5;
   ulonglong uVar6;
-  ushort uVar7;
-  TransientAssetEntry *pTVar8;
+  ushort assetIndex;
+  TransientAssetEntry *pTVar7;
   
   bVar5 = Sys_IsMainThread();
   if (!bVar5) {
@@ -6189,12 +6196,12 @@ void __cdecl CL_TransientsMP_DoOverrideFixups(void)
   }
   if (s_transientOverrideNeedsFixup != false) {
     Sys_ProfBeginNamedEvent(0xffffffff,"CL_TransientsMP_DoOverrideFixups");
-    uVar7 = 0;
-    pTVar8 = s_transientAssetEntries;
+    assetIndex = 0;
+    pTVar7 = s_transientAssetEntries;
     do {
-      if ((pTVar8->_padding_ & 1) != 0) {
+      if ((pTVar7->_padding_ & 1) != 0) {
         CL_TransientsMP_LockTransientState();
-        sVar4 = pTVar8->_padding_;
+        sVar4 = pTVar7->_padding_;
         if ((sVar4 & 1) != 0) {
           if ((sVar4 & 8) == 0) {
             if ((sVar4 & 4) != 0) {
@@ -6203,40 +6210,40 @@ void __cdecl CL_TransientsMP_DoOverrideFixups(void)
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp"
                                    ,0xdd0,ASSERT_TYPE_ASSERT,"(!assetEntry->isOverridden)","%s");
               }
-              if ((pTVar8->_padding_ & 8) != 0) {
+              if ((pTVar7->_padding_ & 8) != 0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp"
                                    ,0xdd1,ASSERT_TYPE_ASSERT,"(!assetEntry->overrideNeedsUnload)",
                                    "%s");
               }
-              if (pTVar8->assetType != '\t') {
+              if (pTVar7->assetType != '\t') {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp"
                                    ,0xdd2,ASSERT_TYPE_ASSERT,
                                    "(assetEntry->assetType == ASSET_TYPE_XMODEL)","%s");
               }
-              bVar3 = *(byte *)((longlong)&pTVar8->_padding_ + 1);
+              bVar3 = *(byte *)((longlong)&pTVar7->_padding_ + 1);
               if (bVar3 == 0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp"
                                    ,0xdd5,ASSERT_TYPE_ASSERT,"( ( originalRefCount ) )",
                                    "( assetEntry->assetName ) = %s");
               }
-              *(undefined1 *)((longlong)&pTVar8->_padding_ + 1) = 0;
+              *(undefined1 *)((longlong)&pTVar7->_padding_ + 1) = 0;
               if (bVar3 != 0) {
                 uVar6 = (ulonglong)bVar3;
                 do {
-                  CL_TransientsMP_LoadAssetIndexInternal(uVar7,0xffffffff);
+                  CL_TransientsMP_LoadAssetIndexInternal(assetIndex,0xffffffff);
                   uVar6 = uVar6 - 1;
                 } while (uVar6 != 0);
               }
-              if ((pTVar8->_padding_ & 4) != 0) {
+              if ((pTVar7->_padding_ & 4) != 0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp"
                                    ,0xddf,ASSERT_TYPE_ASSERT,"(!assetEntry->overrideNeedsReload)",
                                    "%s");
               }
-              if (*(byte *)((longlong)&pTVar8->_padding_ + 1) != bVar3) {
+              if (*(byte *)((longlong)&pTVar7->_padding_ + 1) != bVar3) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp"
                                    ,0xde1,ASSERT_TYPE_ASSERT,
@@ -6250,51 +6257,51 @@ void __cdecl CL_TransientsMP_DoOverrideFixups(void)
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp"
                                  ,0xdba,ASSERT_TYPE_ASSERT,"(!assetEntry->isOverridden)","%s");
             }
-            if ((pTVar8->_padding_ & 4) != 0) {
+            if ((pTVar7->_padding_ & 4) != 0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp"
                                  ,0xdbb,ASSERT_TYPE_ASSERT,"(!assetEntry->overrideNeedsReload)","%s"
                                 );
             }
-            if (pTVar8->assetType != '\t') {
+            if (pTVar7->assetType != '\t') {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp"
                                  ,0xdbc,ASSERT_TYPE_ASSERT,
                                  "(assetEntry->assetType == ASSET_TYPE_XMODEL)","%s");
             }
-            cVar1 = *(char *)((longlong)&pTVar8->_padding_ + 1);
+            cVar1 = *(char *)((longlong)&pTVar7->_padding_ + 1);
             if (cVar1 == '\0') {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp"
                                  ,0xdbf,ASSERT_TYPE_ASSERT,"( ( originalRefCount ) )",
                                  "( assetEntry->assetName ) = %s");
             }
-            cVar2 = *(char *)((longlong)&pTVar8->_padding_ + 1);
+            cVar2 = *(char *)((longlong)&pTVar7->_padding_ + 1);
             while (cVar2 != '\0') {
-              CL_TransientsMP_UnloadAssetIndexInternal(uVar7);
-              cVar2 = *(char *)((longlong)&pTVar8->_padding_ + 1);
+              CL_TransientsMP_UnloadAssetIndexInternal(assetIndex);
+              cVar2 = *(char *)((longlong)&pTVar7->_padding_ + 1);
             }
-            if ((pTVar8->_padding_ & 2) == 0) {
+            if ((pTVar7->_padding_ & 2) == 0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp"
                                  ,0xdc6,ASSERT_TYPE_ASSERT,"(assetEntry->isOverridden)","%s");
             }
-            if ((pTVar8->_padding_ & 8) != 0) {
+            if ((pTVar7->_padding_ & 8) != 0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp"
                                  ,0xdc7,ASSERT_TYPE_ASSERT,"(!assetEntry->overrideNeedsUnload)","%s"
                                 );
             }
-            if (*(char *)((longlong)&pTVar8->_padding_ + 1) != '\0') {
+            if (*(char *)((longlong)&pTVar7->_padding_ + 1) != '\0') {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_mp.cpp"
                                  ,0xdca,ASSERT_TYPE_ASSERT,"(assetEntry->referenceCount == 0)","%s")
               ;
             }
-            *(char *)((longlong)&pTVar8->_padding_ + 1) = cVar1;
+            *(char *)((longlong)&pTVar7->_padding_ + 1) = cVar1;
           }
           DB_SetXAssetTransientOverridden
-                    (ASSET_TYPE_XMODEL,pTVar8->assetName,(bool)((byte)pTVar8->_padding_ >> 1 & 1));
+                    (ASSET_TYPE_XMODEL,pTVar7->assetName,(bool)((byte)pTVar7->_padding_ >> 1 & 1));
         }
         bVar5 = Sys_IsMainThread();
         if ((!bVar5) && (bVar5 = Sys_IsDatabaseThread(), !bVar5)) {
@@ -6305,9 +6312,9 @@ void __cdecl CL_TransientsMP_DoOverrideFixups(void)
         }
         Sys_UnlockWrite(&s_transientStateLock);
       }
-      uVar7 = uVar7 + 1;
-      pTVar8 = pTVar8 + 1;
-    } while (uVar7 < 0x4000);
+      assetIndex = assetIndex + 1;
+      pTVar7 = pTVar7 + 1;
+    } while (assetIndex < 0x4000);
     s_transientOverrideNeedsFixup = false;
     Sys_ProfEndNamedEvent();
   }
@@ -6372,7 +6379,7 @@ LAB_141ab62e4:
 /* WARNING: Removing unreachable block (ram,0x000141ab6fad) */
 /* WARNING: Enum "XAssetType": Some values do not have unique names */
 
-char * __cdecl CL_TransientsMP_GetAssetFastfileName(char *param_1,XAssetType param_2)
+char * __cdecl CL_TransientsMP_GetAssetFastfileName(char *name,XAssetType type)
 
 {
   byte bVar1;
@@ -6396,13 +6403,13 @@ char * __cdecl CL_TransientsMP_GetAssetFastfileName(char *param_1,XAssetType par
   while (s_shutdownLock.writeCount != 0) {
     Sys_Sleep(0);
   }
-  if (param_2 == ASSET_TYPE_XMODEL) {
+  if (type == ASSET_TYPE_XMODEL) {
     uVar5 = 0;
-    bVar1 = *param_1;
+    bVar1 = *name;
     while (bVar1 != 0) {
-      param_1 = param_1 + 1;
+      name = name + 1;
       uVar5 = uVar5 * 0x1000193 ^ (uint)bVar1;
-      bVar1 = *param_1;
+      bVar1 = *name;
     }
     uVar2 = CL_TransientsMP_FindAssetIndexByHash(uVar5 ^ 9);
     pcVar6 = (char *)0x0;
@@ -6453,7 +6460,7 @@ bool __cdecl CL_TransientsMP_IsLoadModeInFrontend(void)
 // 141AB85D0  CL_TransientsMP_GetTransientStats  (client_mp/cl_transients_mp.cpp:3700)
 // global s_transientQueueSize 150cc6f58 HighGlobal uint (4)
 
-void __cdecl CL_TransientsMP_GetTransientStats(TransientDebugStats *param_1)
+void __cdecl CL_TransientsMP_GetTransientStats(TransientDebugStats *outStats)
 
 {
   int *piVar1;
@@ -6465,23 +6472,23 @@ void __cdecl CL_TransientsMP_GetTransientStats(TransientDebugStats *param_1)
   
   uVar2 = s_transientQueueSize;
   uVar6 = 0;
-  param_1->queuedCommon[0] = 0;
-  param_1->queuedCommon[1] = 0;
-  param_1->queuedCommon[2] = 0;
-  param_1->queuedCommon[3] = 0;
-  param_1->queuedCommon[4] = 0;
-  param_1->queuedCommon[5] = 0;
-  param_1->queuedCommon[6] = 0;
-  param_1->queuedCommon[7] = 0;
-  param_1->queuedCommon[8] = 0;
-  param_1->queuedCommon[9] = 0;
-  param_1->queuedCommon[10] = 0;
-  param_1->queuedCommon[0xb] = 0;
-  param_1->queuedWorldTiles[0] = 0;
-  param_1->queuedWorldTiles[1] = 0;
-  param_1->queuedWorldTiles[2] = 0;
-  param_1->queuedWorldTiles[3] = 0;
-  param_1->queuedWorldTiles[4] = 0;
+  outStats->queuedCommon[0] = 0;
+  outStats->queuedCommon[1] = 0;
+  outStats->queuedCommon[2] = 0;
+  outStats->queuedCommon[3] = 0;
+  outStats->queuedCommon[4] = 0;
+  outStats->queuedCommon[5] = 0;
+  outStats->queuedCommon[6] = 0;
+  outStats->queuedCommon[7] = 0;
+  outStats->queuedCommon[8] = 0;
+  outStats->queuedCommon[9] = 0;
+  outStats->queuedCommon[10] = 0;
+  outStats->queuedCommon[0xb] = 0;
+  outStats->queuedWorldTiles[0] = 0;
+  outStats->queuedWorldTiles[1] = 0;
+  outStats->queuedWorldTiles[2] = 0;
+  outStats->queuedWorldTiles[3] = 0;
+  outStats->queuedWorldTiles[4] = 0;
   if (uVar2 != 0) {
     do {
       pTVar3 = s_transientQueue[uVar6].file;
@@ -6572,7 +6579,7 @@ void __cdecl CL_TransientsMP_GetTransientStats(TransientDebugStats *param_1)
             lVar5 = 0;
           }
         }
-        piVar1 = (int *)((longlong)param_1->queuedCommon + lVar5);
+        piVar1 = (int *)((longlong)outStats->queuedCommon + lVar5);
         *piVar1 = *piVar1 + 1;
       }
 LAB_141ab87b0:
@@ -6587,7 +6594,7 @@ LAB_141ab87b0:
 
 void __cdecl
 std::_Sort_unchecked<unsigned_int_*,bool_(__cdecl*)(unsigned_int,unsigned_int)>
-          (uint *param_1,uint *param_2,long64 param_3,_func___cdecl_bool_uint_uint *param_4)
+          (uint *_First,uint *_Last,long64 _Ideal,_func___cdecl_bool_uint_uint *_Pred)
 
 {
   longlong lVar1;
@@ -6606,32 +6613,32 @@ std::_Sort_unchecked<unsigned_int_*,bool_(__cdecl*)(unsigned_int,unsigned_int)>
   uint *local_res10;
   longlong local_res18;
   
-  lVar5 = (longlong)param_2 - (longlong)param_1;
-  local_res10 = param_2;
-  local_res18 = param_3;
+  lVar5 = (longlong)_Last - (longlong)_First;
+  local_res10 = _Last;
+  local_res18 = _Ideal;
   do {
     lVar13 = lVar5 >> 2;
     if (lVar13 < 0x21) {
 LAB_141ab472f:
-      if ((1 < lVar13) && (puVar9 = param_1, param_1 != param_2)) {
-        while (puVar12 = puVar9 + 1, puVar12 != param_2) {
+      if ((1 < lVar13) && (puVar9 = _First, _First != _Last)) {
+        while (puVar12 = puVar9 + 1, puVar12 != _Last) {
           uVar2 = *puVar12;
-          bVar4 = (*param_4)(uVar2,*param_1);
+          bVar4 = (*_Pred)(uVar2,*_First);
           if (bVar4) {
-            memmove((void *)((longlong)puVar12 + (4 - ((longlong)puVar12 - (longlong)param_1))),
-                    param_1,(longlong)puVar12 - (longlong)param_1);
-            *param_1 = uVar2;
+            memmove((void *)((longlong)puVar12 + (4 - ((longlong)puVar12 - (longlong)_First))),
+                    _First,(longlong)puVar12 - (longlong)_First);
+            *_First = uVar2;
             puVar9 = puVar12;
           }
           else {
-            bVar4 = (*param_4)(uVar2,*puVar9);
+            bVar4 = (*_Pred)(uVar2,*puVar9);
             puVar9 = puVar12;
             puVar7 = puVar12;
             if (bVar4) {
               do {
                 puVar7 = puVar9 + -1;
                 *puVar9 = *puVar7;
-                bVar4 = (*param_4)(uVar2,puVar9[-2]);
+                bVar4 = (*_Pred)(uVar2,puVar9[-2]);
                 puVar9 = puVar7;
               } while (bVar4);
             }
@@ -6642,178 +6649,178 @@ LAB_141ab472f:
       }
       return;
     }
-    if (param_3 < 1) {
+    if (_Ideal < 1) {
       if (0x20 < lVar13) {
-        uVar11 = (longlong)param_2 - (longlong)param_1 >> 2;
-        lVar5 = (longlong)param_2 - (longlong)param_1 >> 3;
+        uVar11 = (longlong)_Last - (longlong)_First >> 2;
+        lVar5 = (longlong)_Last - (longlong)_First >> 3;
         if (0 < lVar5) {
           lVar13 = (longlong)(uVar11 - 1) >> 1;
           do {
-            uVar2 = param_1[lVar5 + -1];
+            uVar2 = _First[lVar5 + -1];
             lVar5 = lVar5 + -1;
             lVar1 = lVar5;
             while (lVar1 < lVar13) {
               lVar3 = lVar1 * 2;
               lVar6 = lVar3 + 2;
-              bVar4 = (*param_4)(param_1[lVar6],param_1[lVar3 + 1]);
+              bVar4 = (*_Pred)(_First[lVar6],_First[lVar3 + 1]);
               if (bVar4) {
                 lVar6 = lVar3 + 1;
               }
-              param_1[lVar1] = param_1[lVar6];
+              _First[lVar1] = _First[lVar6];
               lVar1 = lVar6;
             }
             if ((lVar1 == lVar13) && ((uVar11 & 1) == 0)) {
-              param_1[lVar1] = param_1[uVar11 - 1];
+              _First[lVar1] = _First[uVar11 - 1];
               lVar1 = uVar11 - 1;
             }
             while (lVar5 < lVar1) {
               lVar6 = lVar1 + -1 >> 1;
-              bVar4 = (*param_4)(param_1[lVar6],uVar2);
+              bVar4 = (*_Pred)(_First[lVar6],uVar2);
               if (!bVar4) break;
-              param_1[lVar1] = param_1[lVar6];
+              _First[lVar1] = _First[lVar6];
               lVar1 = lVar6;
             }
-            param_1[lVar1] = uVar2;
-            param_2 = local_res10;
+            _First[lVar1] = uVar2;
+            _Last = local_res10;
           } while (0 < lVar5);
         }
         if ((longlong)uVar11 < 2) {
           return;
         }
-        puVar9 = param_2 + -1;
+        puVar9 = _Last + -1;
         do {
           if (1 < (longlong)uVar11) {
             local_res10 = (uint *)CONCAT44(local_res10._4_4_,*puVar9);
-            *puVar9 = *param_1;
+            *puVar9 = *_First;
             _Pop_heap_hole_by_index<unsigned_int_*,unsigned_int,bool_(__cdecl*)(unsigned_int,unsigned_int)>
-                      (param_1,0,(longlong)puVar9 - (longlong)param_1 >> 2,(uint *)&local_res10,
-                       param_4);
+                      (_First,0,(longlong)puVar9 - (longlong)_First >> 2,(uint *)&local_res10,_Pred)
+            ;
           }
           puVar9 = puVar9 + -1;
-          uVar11 = (4 - (longlong)param_1) + (longlong)puVar9 >> 2;
+          uVar11 = (4 - (longlong)_First) + (longlong)puVar9 >> 2;
         } while (1 < (longlong)uVar11);
         return;
       }
       goto LAB_141ab472f;
     }
-    puVar9 = param_1 + (lVar5 >> 3);
-    lVar5 = (longlong)param_2 + (-4 - (longlong)param_1) >> 2;
+    puVar9 = _First + (lVar5 >> 3);
+    lVar5 = (longlong)_Last + (-4 - (longlong)_First) >> 2;
     puVar12 = puVar9;
     if (lVar5 < 0x29) {
-      bVar4 = (*param_4)(*puVar9,*param_1);
+      bVar4 = (*_Pred)(*puVar9,*_First);
       if (bVar4) {
         uVar2 = *puVar9;
-        *puVar9 = *param_1;
-        *param_1 = uVar2;
+        *puVar9 = *_First;
+        *_First = uVar2;
       }
-      bVar4 = (*param_4)(param_2[-1],*puVar9);
+      bVar4 = (*_Pred)(_Last[-1],*puVar9);
       if (bVar4) {
-        uVar2 = param_2[-1];
-        param_2[-1] = *puVar9;
+        uVar2 = _Last[-1];
+        _Last[-1] = *puVar9;
         *puVar9 = uVar2;
-        bVar4 = (*param_4)(uVar2,*param_1);
+        bVar4 = (*_Pred)(uVar2,*_First);
         if (bVar4) {
           uVar2 = *puVar9;
-          *puVar9 = *param_1;
-          *param_1 = uVar2;
+          *puVar9 = *_First;
+          *_First = uVar2;
         }
       }
     }
     else {
       lVar5 = lVar5 + 1 >> 3;
-      bVar4 = (*param_4)(param_1[lVar5],*param_1);
+      bVar4 = (*_Pred)(_First[lVar5],*_First);
       if (bVar4) {
-        uVar2 = param_1[lVar5];
-        param_1[lVar5] = *param_1;
-        *param_1 = uVar2;
+        uVar2 = _First[lVar5];
+        _First[lVar5] = *_First;
+        *_First = uVar2;
       }
-      bVar4 = (*param_4)(param_1[lVar5 * 2],param_1[lVar5]);
+      bVar4 = (*_Pred)(_First[lVar5 * 2],_First[lVar5]);
       if (bVar4) {
-        uVar2 = param_1[lVar5 * 2];
-        param_1[lVar5 * 2] = param_1[lVar5];
-        param_1[lVar5] = uVar2;
-        bVar4 = (*param_4)(uVar2,*param_1);
+        uVar2 = _First[lVar5 * 2];
+        _First[lVar5 * 2] = _First[lVar5];
+        _First[lVar5] = uVar2;
+        bVar4 = (*_Pred)(uVar2,*_First);
         if (bVar4) {
-          uVar2 = param_1[lVar5];
-          param_1[lVar5] = *param_1;
-          *param_1 = uVar2;
+          uVar2 = _First[lVar5];
+          _First[lVar5] = *_First;
+          *_First = uVar2;
         }
       }
       puVar7 = puVar9 + -lVar5;
-      bVar4 = (*param_4)(*puVar9,*puVar7);
+      bVar4 = (*_Pred)(*puVar9,*puVar7);
       if (bVar4) {
         uVar2 = *puVar9;
         *puVar9 = *puVar7;
         *puVar7 = uVar2;
       }
-      bVar4 = (*param_4)(puVar9[lVar5],*puVar9);
+      bVar4 = (*_Pred)(puVar9[lVar5],*puVar9);
       if (bVar4) {
         uVar2 = puVar9[lVar5];
         puVar9[lVar5] = *puVar9;
         *puVar9 = uVar2;
-        bVar4 = (*param_4)(uVar2,*puVar7);
+        bVar4 = (*_Pred)(uVar2,*puVar7);
         if (bVar4) {
           uVar2 = *puVar9;
           *puVar9 = *puVar7;
           *puVar7 = uVar2;
         }
       }
-      puVar7 = param_2 + (-1 - lVar5);
-      puVar8 = param_2 + lVar5 * -2 + -1;
-      bVar4 = (*param_4)(*puVar7,*puVar8);
+      puVar7 = _Last + (-1 - lVar5);
+      puVar8 = _Last + lVar5 * -2 + -1;
+      bVar4 = (*_Pred)(*puVar7,*puVar8);
       if (bVar4) {
         uVar2 = *puVar7;
         *puVar7 = *puVar8;
         *puVar8 = uVar2;
       }
-      bVar4 = (*param_4)(param_2[-1],*puVar7);
+      bVar4 = (*_Pred)(_Last[-1],*puVar7);
       if (bVar4) {
-        uVar2 = param_2[-1];
-        param_2[-1] = *puVar7;
+        uVar2 = _Last[-1];
+        _Last[-1] = *puVar7;
         *puVar7 = uVar2;
-        bVar4 = (*param_4)(uVar2,*puVar8);
+        bVar4 = (*_Pred)(uVar2,*puVar8);
         if (bVar4) {
           uVar2 = *puVar7;
           *puVar7 = *puVar8;
           *puVar8 = uVar2;
         }
       }
-      bVar4 = (*param_4)(*puVar9,param_1[lVar5]);
+      bVar4 = (*_Pred)(*puVar9,_First[lVar5]);
       if (bVar4) {
         uVar2 = *puVar9;
-        *puVar9 = param_1[lVar5];
-        param_1[lVar5] = uVar2;
+        *puVar9 = _First[lVar5];
+        _First[lVar5] = uVar2;
       }
-      bVar4 = (*param_4)(*puVar7,*puVar9);
+      bVar4 = (*_Pred)(*puVar7,*puVar9);
       if (bVar4) {
         uVar2 = *puVar7;
         *puVar7 = *puVar9;
         *puVar9 = uVar2;
-        bVar4 = (*param_4)(uVar2,param_1[lVar5]);
+        bVar4 = (*_Pred)(uVar2,_First[lVar5]);
         if (bVar4) {
           uVar2 = *puVar9;
-          *puVar9 = param_1[lVar5];
-          param_1[lVar5] = uVar2;
+          *puVar9 = _First[lVar5];
+          _First[lVar5] = uVar2;
         }
       }
     }
-    while (((param_1 < puVar12 && (bVar4 = (*param_4)(puVar12[-1],*puVar12), !bVar4)) &&
-           (bVar4 = (*param_4)(*puVar12,puVar12[-1]), !bVar4))) {
+    while (((_First < puVar12 && (bVar4 = (*_Pred)(puVar12[-1],*puVar12), !bVar4)) &&
+           (bVar4 = (*_Pred)(*puVar12,puVar12[-1]), !bVar4))) {
       puVar12 = puVar12 + -1;
     }
     do {
       puVar9 = puVar9 + 1;
       puVar7 = puVar9;
       puVar8 = puVar12;
-      if ((param_2 <= puVar9) || (bVar4 = (*param_4)(*puVar9,*puVar12), bVar4)) break;
-      bVar4 = (*param_4)(*puVar12,*puVar9);
+      if ((_Last <= puVar9) || (bVar4 = (*_Pred)(*puVar9,*puVar12), bVar4)) break;
+      bVar4 = (*_Pred)(*puVar12,*puVar9);
     } while (!bVar4);
 joined_r0x000141ab45d6:
     puVar10 = puVar12;
-    if (puVar9 < param_2) {
-      bVar4 = (*param_4)(*puVar8,*puVar9);
+    if (puVar9 < _Last) {
+      bVar4 = (*_Pred)(*puVar8,*puVar9);
       if (!bVar4) {
-        bVar4 = (*param_4)(*puVar9,*puVar8);
+        bVar4 = (*_Pred)(*puVar9,*puVar8);
         if (bVar4) goto joined_r0x000141ab4609;
         if (puVar7 != puVar9) {
           uVar2 = *puVar7;
@@ -6826,11 +6833,11 @@ joined_r0x000141ab45d6:
       goto joined_r0x000141ab45d6;
     }
 joined_r0x000141ab4609:
-    for (; param_1 < puVar12; puVar12 = puVar12 + -1) {
+    for (; _First < puVar12; puVar12 = puVar12 + -1) {
       puVar10 = puVar10 + -1;
-      bVar4 = (*param_4)(*puVar10,*puVar8);
+      bVar4 = (*_Pred)(*puVar10,*puVar8);
       if (!bVar4) {
-        bVar4 = (*param_4)(*puVar8,*puVar10);
+        bVar4 = (*_Pred)(*puVar8,*puVar10);
         if (bVar4) break;
         puVar8 = puVar8 + -1;
         if (puVar8 != puVar10) {
@@ -6840,9 +6847,9 @@ joined_r0x000141ab4609:
         }
       }
     }
-    if (puVar12 != param_1) {
+    if (puVar12 != _First) {
       puVar12 = puVar12 + -1;
-      if (puVar9 == param_2) {
+      if (puVar9 == _Last) {
         puVar8 = puVar8 + -1;
         if (puVar12 != puVar8) {
           uVar2 = *puVar12;
@@ -6862,7 +6869,7 @@ joined_r0x000141ab4609:
       }
       goto joined_r0x000141ab45d6;
     }
-    if (puVar9 != param_2) {
+    if (puVar9 != _Last) {
       if (puVar7 != puVar9) {
         uVar2 = *puVar8;
         *puVar8 = *puVar7;
@@ -6876,22 +6883,22 @@ joined_r0x000141ab4609:
       puVar8 = puVar8 + 1;
       goto joined_r0x000141ab45d6;
     }
-    param_3 = (local_res18 >> 2) + (local_res18 >> 1);
-    local_res18 = param_3;
-    if ((longlong)((longlong)puVar8 - (longlong)param_1 & 0xfffffffffffffffcU) <
-        (longlong)((longlong)param_2 - (longlong)puVar7 & 0xfffffffffffffffcU)) {
+    _Ideal = (local_res18 >> 2) + (local_res18 >> 1);
+    local_res18 = _Ideal;
+    if ((longlong)((longlong)puVar8 - (longlong)_First & 0xfffffffffffffffcU) <
+        (longlong)((longlong)_Last - (longlong)puVar7 & 0xfffffffffffffffcU)) {
       _Sort_unchecked<unsigned_int_*,bool_(__cdecl*)(unsigned_int,unsigned_int)>
-                (param_1,puVar8,param_3,param_4);
-      param_1 = puVar7;
-      puVar8 = param_2;
+                (_First,puVar8,_Ideal,_Pred);
+      _First = puVar7;
+      puVar8 = _Last;
     }
     else {
       _Sort_unchecked<unsigned_int_*,bool_(__cdecl*)(unsigned_int,unsigned_int)>
-                (puVar7,param_2,param_3,param_4);
+                (puVar7,_Last,_Ideal,_Pred);
       local_res10 = puVar8;
     }
-    lVar5 = (longlong)puVar8 - (longlong)param_1;
-    param_2 = puVar8;
+    lVar5 = (longlong)puVar8 - (longlong)_First;
+    _Last = puVar8;
   } while( true );
 }
 

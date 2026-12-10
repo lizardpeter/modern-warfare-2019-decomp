@@ -4,7 +4,7 @@
 // global s_tags register:00000000 HighGlobal int (4)
 // global singleton 1564af7e8 HighGlobal RefPtrNoDtor<hkProcessFactory> (8)
 
-void __cdecl hknpWorldSnapshotViewer::registerViewer(hkProcessFactory *param_1)
+void __cdecl hknpWorldSnapshotViewer::registerViewer(hkProcessFactory *factory)
 
 {
   s_tags[1] = hkProcessFactory::registerProcess
@@ -25,7 +25,7 @@ void __cdecl hknpWorldSnapshotViewer::registerViewer(hkProcessFactory *param_1)
 
 hkProcess * __cdecl
 hknpWorldSnapshotViewer::createBinaryTagfile
-          (hkArray<hkProcessContext_*,hkContainerHeapAllocator> *param_1)
+          (hkArray<hkProcessContext_*,hkContainerHeapAllocator> *contexts)
 
 {
   hkMemoryRouter *phVar1;
@@ -40,7 +40,7 @@ hknpWorldSnapshotViewer::createBinaryTagfile
            (**(code **)((longlong)*phVar1->m_heap + 8))(phVar1->m_heap,0x70);
   phVar3 = (hknpWorldSnapshotViewer *)0x0;
   if (phVar2 != (hknpWorldSnapshotViewer *)0x0) {
-    phVar3 = hknpWorldSnapshotViewer(phVar2,param_1,TYPE_BINARY_TAGFILE);
+    phVar3 = hknpWorldSnapshotViewer(phVar2,contexts,TYPE_BINARY_TAGFILE);
   }
   phVar2 = (hknpWorldSnapshotViewer *)&phVar3->_padding_;
   if (phVar3 == (hknpWorldSnapshotViewer *)0x0) {
@@ -56,7 +56,7 @@ hknpWorldSnapshotViewer::createBinaryTagfile
 
 hkProcess * __cdecl
 hknpWorldSnapshotViewer::createXmlTagfile
-          (hkArray<hkProcessContext_*,hkContainerHeapAllocator> *param_1)
+          (hkArray<hkProcessContext_*,hkContainerHeapAllocator> *contexts)
 
 {
   hkMemoryRouter *phVar1;
@@ -71,7 +71,7 @@ hknpWorldSnapshotViewer::createXmlTagfile
            (**(code **)((longlong)*phVar1->m_heap + 8))(phVar1->m_heap,0x70);
   phVar3 = (hknpWorldSnapshotViewer *)0x0;
   if (phVar2 != (hknpWorldSnapshotViewer *)0x0) {
-    phVar3 = hknpWorldSnapshotViewer(phVar2,param_1,TYPE_XML_TAGFILE);
+    phVar3 = hknpWorldSnapshotViewer(phVar2,contexts,TYPE_XML_TAGFILE);
   }
   phVar2 = (hknpWorldSnapshotViewer *)&phVar3->_padding_;
   if (phVar3 == (hknpWorldSnapshotViewer *)0x0) {
@@ -86,15 +86,15 @@ hknpWorldSnapshotViewer::createXmlTagfile
 hknpWorldSnapshotViewer * __thiscall
 hknpWorldSnapshotViewer::hknpWorldSnapshotViewer
           (hknpWorldSnapshotViewer *this,
-          hkArray<hkProcessContext_*,hkContainerHeapAllocator> *param_1,Type param_2)
+          hkArray<hkProcessContext_*,hkContainerHeapAllocator> *contexts,Type type)
 
 {
   hkArrayView<hkProcessContext_*> local_18;
   
-  local_18.m_begin = *(hkProcessContext ***)param_1;
-  local_18.m_end = local_18.m_begin + *(int *)&param_1->field_0x8;
+  local_18.m_begin = *(hkProcessContext ***)contexts;
+  local_18.m_end = local_18.m_begin + *(int *)&contexts->field_0x8;
   hknpViewer::hknpViewer((hknpViewer *)this,&local_18);
-  this->m_type = param_2;
+  this->m_type = type;
   this->_padding_ = (longlong)vftable_for_hkReferencedObject_;
   this->_padding_ = (longlong)vftable_for_hkProcess_;
   return this;
@@ -116,7 +116,7 @@ int __thiscall hknpWorldSnapshotViewer::getProcessTag(hknpWorldSnapshotViewer *t
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
-void __thiscall hknpWorldSnapshotViewer::step(hknpWorldSnapshotViewer *this,float param_1)
+void __thiscall hknpWorldSnapshotViewer::step(hknpWorldSnapshotViewer *this,float deltaTime)
 
 {
   longlong lVar1;

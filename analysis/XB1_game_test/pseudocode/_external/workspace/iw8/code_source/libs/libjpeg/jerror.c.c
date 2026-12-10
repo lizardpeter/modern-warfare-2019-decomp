@@ -2,14 +2,14 @@
 
 // 14385ABE0  error_exit  (<external>/workspace/iw8/code_source/libs/libjpeg/jerror.c:77)
 
-void __cdecl error_exit(jpeg_common_struct *param_1)
+void __cdecl error_exit(jpeg_common_struct *cinfo)
 
 {
-  (*param_1->err->output_message)(param_1);
-  jpeg_destroy(param_1);
+  (*cinfo->err->output_message)(cinfo);
+  jpeg_destroy(cinfo);
                     /* WARNING: Could not recover jumptable at 0x00014385abff. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (*param_1->err->exit)();
+  (*cinfo->err->exit)();
   return;
 }
 
@@ -19,7 +19,7 @@ void __cdecl error_exit(jpeg_common_struct *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl output_message(jpeg_common_struct *param_1)
+void __cdecl output_message(jpeg_common_struct *cinfo)
 
 {
   undefined1 auStack_108 [32];
@@ -27,34 +27,34 @@ void __cdecl output_message(jpeg_common_struct *param_1)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_108;
-  (*param_1->err->format_message)(param_1,local_e8);
-  (*param_1->err->printf)(local_e8);
+  (*cinfo->err->format_message)(cinfo,local_e8);
+  (*cinfo->err->printf)(local_e8);
   return;
 }
 
 
 // 14385AB80  emit_message  (<external>/workspace/iw8/code_source/libs/libjpeg/jerror.c:134)
 
-void __cdecl emit_message(jpeg_common_struct *param_1,int param_2)
+void __cdecl emit_message(jpeg_common_struct *cinfo,int msg_level)
 
 {
   jpeg_error_mgr *pjVar1;
   int iVar2;
   
-  pjVar1 = param_1->err;
-  if (param_2 < 0) {
+  pjVar1 = cinfo->err;
+  if (msg_level < 0) {
     iVar2 = pjVar1->num_warnings;
     if ((iVar2 == 0) || (2 < pjVar1->trace_level)) {
-      (*pjVar1->output_message)(param_1);
+      (*pjVar1->output_message)(cinfo);
       iVar2 = pjVar1->num_warnings;
     }
     pjVar1->num_warnings = iVar2 + 1;
     return;
   }
-  if (param_2 <= pjVar1->trace_level) {
+  if (msg_level <= pjVar1->trace_level) {
                     /* WARNING: Could not recover jumptable at 0x00014385abc2. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    (*pjVar1->output_message)(param_1);
+    (*pjVar1->output_message)(cinfo);
     return;
   }
   return;
@@ -63,7 +63,7 @@ void __cdecl emit_message(jpeg_common_struct *param_1,int param_2)
 
 // 14385AC20  format_message  (<external>/workspace/iw8/code_source/libs/libjpeg/jerror.c:163)
 
-void __cdecl format_message(jpeg_common_struct *param_1,char *param_2)
+void __cdecl format_message(jpeg_common_struct *cinfo,char *buffer)
 
 {
   char *pcVar1;
@@ -71,57 +71,57 @@ void __cdecl format_message(jpeg_common_struct *param_1,char *param_2)
   int iVar3;
   jpeg_error_mgr *pjVar4;
   char cVar5;
-  char *pcVar6;
-  bool bVar7;
+  char *_Format;
+  bool bVar6;
   
-  pjVar4 = param_1->err;
+  pjVar4 = cinfo->err;
   iVar3 = pjVar4->msg_code;
   if ((iVar3 < 1) || (pjVar4->last_jpeg_message < iVar3)) {
     if ((pjVar4->addon_message_table != (char **)0x0) &&
        ((pjVar4->first_addon_message <= iVar3 && (iVar3 <= pjVar4->last_addon_message)))) {
-      pcVar6 = pjVar4->addon_message_table[iVar3 - pjVar4->first_addon_message];
+      _Format = pjVar4->addon_message_table[iVar3 - pjVar4->first_addon_message];
       goto LAB_14385ac75;
     }
   }
   else {
-    pcVar6 = pjVar4->jpeg_message_table[iVar3];
+    _Format = pjVar4->jpeg_message_table[iVar3];
 LAB_14385ac75:
-    if (pcVar6 != (char *)0x0) goto LAB_14385ac88;
+    if (_Format != (char *)0x0) goto LAB_14385ac88;
   }
   (pjVar4->msg_parm).i[0] = iVar3;
-  pcVar6 = *pjVar4->jpeg_message_table;
+  _Format = *pjVar4->jpeg_message_table;
 LAB_14385ac88:
-  cVar5 = *pcVar6;
-  pcVar2 = pcVar6;
+  cVar5 = *_Format;
+  pcVar2 = _Format;
   do {
-    bVar7 = false;
+    bVar6 = false;
     if (cVar5 == '\0') goto LAB_14385acc5;
     pcVar1 = pcVar2 + 1;
     pcVar2 = pcVar2 + 1;
-    bVar7 = cVar5 != '%';
+    bVar6 = cVar5 != '%';
     cVar5 = *pcVar1;
-  } while (bVar7);
-  bVar7 = false;
+  } while (bVar6);
+  bVar6 = false;
   if (*pcVar1 == 's') {
-    bVar7 = true;
+    bVar6 = true;
   }
 LAB_14385acc5:
-  if (!bVar7) {
-    sprintf(param_2,pcVar6);
+  if (!bVar6) {
+    sprintf(buffer,_Format);
     return;
   }
-  sprintf(param_2,pcVar6);
+  sprintf(buffer,_Format);
   return;
 }
 
 
 // 14385AE70  reset_error_mgr  (<external>/workspace/iw8/code_source/libs/libjpeg/jerror.c:218)
 
-void __cdecl reset_error_mgr(jpeg_common_struct *param_1)
+void __cdecl reset_error_mgr(jpeg_common_struct *cinfo)
 
 {
-  param_1->err->num_warnings = 0;
-  param_1->err->msg_code = 0;
+  cinfo->err->num_warnings = 0;
+  cinfo->err->msg_code = 0;
   return;
 }
 
@@ -129,25 +129,24 @@ void __cdecl reset_error_mgr(jpeg_common_struct *param_1)
 // 14385AD60  jpeg_std_error  (<external>/workspace/iw8/code_source/libs/libjpeg/jerror.c:237)
 
 jpeg_error_mgr * __cdecl
-jpeg_std_error(jpeg_error_mgr *param_1,_func___cdecl_void *param_2,
-              _func___cdecl_void_char_ptr *param_3)
+jpeg_std_error(jpeg_error_mgr *err,_func___cdecl_void *exit,_func___cdecl_void_char_ptr *printf)
 
 {
-  param_1->last_jpeg_message = 0x7b;
-  param_1->trace_level = 0;
-  param_1->num_warnings = 0;
-  param_1->error_exit = error_exit;
-  param_1->emit_message = emit_message;
-  param_1->output_message = output_message;
-  param_1->format_message = format_message;
-  param_1->reset_error_mgr = reset_error_mgr;
-  param_1->jpeg_message_table = jpeg_std_message_table;
-  param_1->msg_code = 0;
-  param_1->addon_message_table = (char **)0x0;
-  param_1->first_addon_message = 0;
-  param_1->last_addon_message = 0;
-  param_1->exit = param_2;
-  param_1->printf = param_3;
-  return param_1;
+  err->last_jpeg_message = 0x7b;
+  err->trace_level = 0;
+  err->num_warnings = 0;
+  err->error_exit = error_exit;
+  err->emit_message = emit_message;
+  err->output_message = output_message;
+  err->format_message = format_message;
+  err->reset_error_mgr = reset_error_mgr;
+  err->jpeg_message_table = jpeg_std_message_table;
+  err->msg_code = 0;
+  err->addon_message_table = (char **)0x0;
+  err->first_addon_message = 0;
+  err->last_addon_message = 0;
+  err->exit = exit;
+  err->printf = printf;
+  return err;
 }
 

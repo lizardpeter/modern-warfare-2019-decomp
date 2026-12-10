@@ -2,7 +2,7 @@
 
 // 1437D12E0  inflate_fast  (zlib/inffast.c:76)
 
-void __cdecl inflate_fast(z_stream_s *param_1,uint param_2)
+void __cdecl inflate_fast(z_stream_s *strm,uint start)
 
 {
   byte *pbVar1;
@@ -38,18 +38,18 @@ void __cdecl inflate_fast(z_stream_s *param_1,uint param_2)
   int iVar31;
   int local_58;
   
-  piVar9 = param_1->state;
-  puVar21 = param_1->next_in + -1;
-  uVar4 = param_1->avail_out;
-  puVar15 = puVar21 + (param_1->avail_in - 5);
+  piVar9 = strm->state;
+  puVar21 = strm->next_in + -1;
+  uVar4 = strm->avail_out;
+  puVar15 = puVar21 + (strm->avail_in - 5);
   lVar23 = *(longlong *)(piVar9 + 0x18);
   uVar5 = piVar9[0xd].dummy;
-  puVar24 = param_1->next_out + -1;
+  puVar24 = strm->next_out + -1;
   uVar20 = piVar9[0x10].dummy;
   uVar29 = piVar9[0x11].dummy;
   iVar31 = piVar9[0x1a].dummy;
   lVar10 = *(longlong *)(piVar9 + 0x16);
-  local_58 = (int)puVar24 - (param_2 - uVar4);
+  local_58 = (int)puVar24 - (start - uVar4);
   iVar6 = piVar9[0xb].dummy;
   iVar7 = piVar9[0x1b].dummy;
   uVar8 = piVar9[0xc].dummy;
@@ -104,7 +104,7 @@ LAB_1437d139f:
     }
     if ((uVar19 & 0x40) != 0) {
       if ((uVar19 & 0x20) == 0) {
-        param_1->msg = "invalid literal/length code";
+        strm->msg = "invalid literal/length code";
         piVar9->dummy = 0x1d;
       }
       else {
@@ -182,16 +182,16 @@ LAB_1437d14ea:
     pcVar16 = "invalid distance too far back";
     puVar22 = puVar21;
 LAB_1437d173a:
-    param_1->msg = pcVar16;
+    strm->msg = pcVar16;
     piVar9->dummy = 0x1d;
     puVar21 = puVar22;
 LAB_1437d1761:
     lVar23 = (longlong)puVar21 - (ulonglong)(uVar29 >> 3);
     iVar31 = uVar29 + (uVar29 >> 3) * -8;
-    param_1->next_in = (uchar *)(lVar23 + 1);
-    param_1->next_out = puVar25 + 1;
-    param_1->avail_in = ((int)puVar15 - (int)lVar23) + 5;
-    param_1->avail_out = ((int)(puVar24 + (uVar4 - 0x101)) - (int)puVar25) + 0x101;
+    strm->next_in = (uchar *)(lVar23 + 1);
+    strm->next_out = puVar25 + 1;
+    strm->avail_in = ((int)puVar15 - (int)lVar23) + 5;
+    strm->avail_out = ((int)(puVar24 + (uVar4 - 0x101)) - (int)puVar25) + 0x101;
     piVar9[0x10].dummy = uVar20 & (1 << ((byte)iVar31 & 0x1f)) - 1U;
     piVar9[0x11].dummy = iVar31;
     return;

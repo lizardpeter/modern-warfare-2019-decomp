@@ -2,7 +2,7 @@
 
 // 1416EFE10  Snd_GetStringIndex  (snd/snd_db.cpp:23)
 
-int __cdecl Snd_GetStringIndex(char *param_1,SndCsvParseEntry *param_2,char *param_3)
+int __cdecl Snd_GetStringIndex(char *value,SndCsvParseEntry *p_entry,char *sourceFile)
 
 {
   ulonglong uVar1;
@@ -18,35 +18,35 @@ int __cdecl Snd_GetStringIndex(char *param_1,SndCsvParseEntry *param_2,char *par
   int iVar11;
   ulonglong uVar12;
   
-  if (param_1 == (char *)0x0) {
+  if (value == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_db.cpp",0x18,
                        ASSERT_TYPE_ASSERT,"(value)","%s");
   }
-  if (param_2 == (SndCsvParseEntry *)0x0) {
+  if (p_entry == (SndCsvParseEntry *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_db.cpp",0x19,
                        ASSERT_TYPE_ASSERT,"(p_entry)","%s");
   }
-  if (param_2->name == (char *)0x0) {
+  if (p_entry->name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_db.cpp",0x1a,
                        ASSERT_TYPE_ASSERT,"(p_entry->name)","%s");
   }
-  if (param_2->enum_ids == (char **)0x0) {
+  if (p_entry->enum_ids == (char **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_db.cpp",0x1b,
                        ASSERT_TYPE_ASSERT,"(p_entry->enum_ids)","%s");
   }
-  if (param_3 == (char *)0x0) {
+  if (sourceFile == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_db.cpp",0x1c,
                        ASSERT_TYPE_ASSERT,"(sourceFile)","%s");
   }
-  if ((*param_1 == '\0') && (param_2->required == false)) {
-    return (int)param_2->defaultValue;
+  if ((*value == '\0') && (p_entry->required == false)) {
+    return (int)p_entry->defaultValue;
   }
-  ppcVar4 = param_2->enum_ids;
+  ppcVar4 = p_entry->enum_ids;
   uVar9 = 0;
   pcVar5 = *ppcVar4;
   uVar1 = uVar9;
@@ -54,11 +54,11 @@ int __cdecl Snd_GetStringIndex(char *param_1,SndCsvParseEntry *param_2,char *par
 joined_r0x0001416eff77:
   if (pcVar5 == (char *)0x0) {
     Com_PrintError(1,"ERROR: Sound alias file %s: Unknown %s \'%s\'; should be one of ");
-    pcVar5 = *param_2->enum_ids;
+    pcVar5 = *p_entry->enum_ids;
     while (pcVar5 != (char *)0x0) {
       Com_PrintError(1,"%s%s");
       uVar9 = (ulonglong)((int)uVar9 + 1);
-      pcVar5 = param_2->enum_ids[uVar9];
+      pcVar5 = p_entry->enum_ids[uVar9];
     }
     Com_PrintError(1,"\n");
     return -1;
@@ -68,10 +68,10 @@ joined_r0x0001416eff77:
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
   }
-  pbVar8 = (byte *)param_1;
+  pbVar8 = (byte *)value;
   lVar10 = 0x7fffffff;
   do {
-    bVar2 = pbVar8[*(longlong *)(uVar1 + (longlong)ppcVar4) - (longlong)param_1];
+    bVar2 = pbVar8[*(longlong *)(uVar1 + (longlong)ppcVar4) - (longlong)value];
     uVar7 = (uint)bVar2;
     bVar3 = *pbVar8;
     pbVar8 = pbVar8 + 1;
@@ -95,7 +95,7 @@ joined_r0x0001416eff77:
       return iVar11;
     }
   } while( true );
-  ppcVar4 = param_2->enum_ids;
+  ppcVar4 = p_entry->enum_ids;
   uVar12 = (ulonglong)(iVar11 + 1);
   uVar1 = uVar12 * 8;
   pcVar5 = ppcVar4[uVar12];
@@ -108,7 +108,7 @@ joined_r0x0001416eff77:
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl Snd_GetStringFlags(char *param_1,SndCsvParseEntry *param_2,char *param_3)
+int __cdecl Snd_GetStringFlags(char *flags,SndCsvParseEntry *p_entry,char *sourceFile)
 
 {
   longlong lVar1;
@@ -121,7 +121,7 @@ int __cdecl Snd_GetStringFlags(char *param_1,SndCsvParseEntry *param_2,char *par
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStack_88;
-  cVar2 = *param_1;
+  cVar2 = *flags;
   uVar5 = 0;
   do {
     if (cVar2 == '\0') {
@@ -129,18 +129,18 @@ int __cdecl Snd_GetStringFlags(char *param_1,SndCsvParseEntry *param_2,char *par
     }
     do {
       if (0x17 < (byte)(cVar2 - 9U)) break;
-      cVar2 = param_1[1];
-      param_1 = param_1 + 1;
+      cVar2 = flags[1];
+      flags = flags + 1;
     } while (cVar2 != '\0');
     uVar4 = 0;
-    lVar1 = -(longlong)param_1;
+    lVar1 = -(longlong)flags;
     do {
-      cVar2 = *param_1;
+      cVar2 = *flags;
       if ((cVar2 == '\0') || ((byte)(cVar2 - 9U) < 0x18)) break;
-      param_1[(longlong)(local_68 + lVar1)] = cVar2;
+      flags[(longlong)(local_68 + lVar1)] = cVar2;
       uVar3 = (int)uVar4 + 1;
       uVar4 = (ulonglong)uVar3;
-      param_1 = param_1 + 1;
+      flags = flags + 1;
     } while (uVar3 < 0x40);
     if (0x3f < uVar4) {
                     /* WARNING: Subroutine does not return */
@@ -148,10 +148,10 @@ int __cdecl Snd_GetStringFlags(char *param_1,SndCsvParseEntry *param_2,char *par
     }
     local_68[uVar4] = '\0';
     if ((local_68[0] != '\0') &&
-       (uVar3 = Snd_GetStringIndex(local_68,param_2,param_3), -1 < (int)uVar3)) {
+       (uVar3 = Snd_GetStringIndex(local_68,p_entry,sourceFile), -1 < (int)uVar3)) {
       uVar5 = uVar5 | uVar3;
     }
-    cVar2 = *param_1;
+    cVar2 = *flags;
   } while( true );
 }
 
@@ -159,8 +159,8 @@ int __cdecl Snd_GetStringFlags(char *param_1,SndCsvParseEntry *param_2,char *par
 // 1416EDAB0  SND_CsvSetField  (snd/snd_db.cpp:84)
 
 int __cdecl
-SND_CsvSetField(char *param_1,uint param_2,void *param_3,char *param_4,char *param_5,uint param_6,
-               void *param_7,bool *param_8)
+SND_CsvSetField(char *filename,uint entry_count,void *entries,char *column_name,char *entry,
+               uint row_number,void *structure,bool *has)
 
 {
   float fVar1;
@@ -171,20 +171,20 @@ SND_CsvSetField(char *param_1,uint param_2,void *param_3,char *param_4,char *par
   int iVar6;
   byte bVar7;
   uint uVar8;
-  char *pcVar9;
-  byte *pbVar10;
-  uint uVar11;
-  ulonglong uVar12;
-  longlong lVar13;
-  undefined4 uVar14;
-  float fVar15;
+  char *fmt;
+  byte *pbVar9;
+  uint uVar10;
+  ulonglong uVar11;
+  longlong lVar12;
+  undefined4 uVar13;
+  float fVar14;
+  undefined1 auVar15 [64];
   undefined1 auVar16 [64];
   undefined1 auVar17 [64];
   undefined1 auVar18 [64];
-  undefined1 auVar19 [64];
-  float fVar20;
+  float fVar19;
   float _X;
-  undefined1 auVar21 [64];
+  undefined1 auVar20 [64];
   float fStackX_18;
   uint uStack_a8;
   ulonglong local_a0;
@@ -194,83 +194,83 @@ SND_CsvSetField(char *param_1,uint param_2,void *param_3,char *param_4,char *par
   undefined1 extraout_var_01 [60];
   
   local_a0 = 0;
-  uVar12 = 0xffffffff;
+  uVar11 = 0xffffffff;
   iVar6 = -1;
-  if (param_2 != 0) {
-    fVar20 = 0.05;
+  if (entry_count != 0) {
+    fVar19 = 0.05;
     _X = 10.0;
-    auVar21 = ZEXT464(0x37803e84);
+    auVar20 = ZEXT464(0x37803e84);
     local_98 = 0;
-    auVar19 = ZEXT1264(ZEXT812(0));
+    auVar18 = ZEXT1264(ZEXT812(0));
     do {
-      lVar3 = *(longlong *)((longlong)param_3 + local_98 * 0x30);
+      lVar3 = *(longlong *)((longlong)entries + local_98 * 0x30);
       if (lVar3 == 0) goto LAB_1416ee6ae;
-      if (param_4 == (char *)0x0) {
+      if (column_name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd5,
                            ASSERT_TYPE_SANITY,"( s1 )","%s");
       }
-      pbVar10 = (byte *)param_4;
-      lVar13 = 0x7fffffff;
+      pbVar9 = (byte *)column_name;
+      lVar12 = 0x7fffffff;
       do {
-        bVar7 = pbVar10[lVar3 - (longlong)param_4];
-        uVar11 = (uint)bVar7;
-        bVar2 = *pbVar10;
-        pbVar10 = pbVar10 + 1;
-        if (lVar13 == 0) break;
+        bVar7 = pbVar9[lVar3 - (longlong)column_name];
+        uVar10 = (uint)bVar7;
+        bVar2 = *pbVar9;
+        pbVar9 = pbVar9 + 1;
+        if (lVar12 == 0) break;
         if ((uint)bVar7 != (uint)bVar2) {
-          uVar11 = bVar7 + 0x20;
+          uVar10 = bVar7 + 0x20;
           if (0x19 < bVar7 - 0x41) {
-            uVar11 = (uint)bVar7;
+            uVar10 = (uint)bVar7;
           }
           uVar8 = bVar2 + 0x20;
           if (0x19 < bVar2 - 0x41) {
             uVar8 = (uint)bVar2;
           }
-          if (uVar11 != uVar8) goto LAB_1416ee6ae;
+          if (uVar10 != uVar8) goto LAB_1416ee6ae;
         }
-        lVar13 = lVar13 + -1;
-      } while (uVar11 != 0);
-      if (((param_5 == (char *)0x0) || (*param_5 == '\0')) &&
-         (iVar6 = *(int *)((longlong)param_3 + local_98 * 0x30 + 0x14), iVar6 != 9)) {
+        lVar12 = lVar12 + -1;
+      } while (uVar10 != 0);
+      if (((entry == (char *)0x0) || (*entry == '\0')) &&
+         (iVar6 = *(int *)((longlong)entries + local_98 * 0x30 + 0x14), iVar6 != 9)) {
         if ((iVar6 == 4) || (iVar6 == 0xb)) {
           bVar5 = true;
         }
         else {
           bVar5 = false;
         }
-        if ((*(char *)((longlong)param_3 + local_98 * 0x30 + 0x10) != '\0') && (!bVar5)) {
+        if ((*(char *)((longlong)entries + local_98 * 0x30 + 0x10) != '\0') && (!bVar5)) {
           Com_PrintError(1,"ERROR: %s row %u had empty required column %s\n");
         }
-        if (param_8 != (bool *)0x0) {
-          param_8[local_98] = true;
+        if (has != (bool *)0x0) {
+          has[local_98] = true;
         }
       }
-      switch(*(undefined4 *)((longlong)param_3 + local_98 * 0x30 + 0x14)) {
+      switch(*(undefined4 *)((longlong)entries + local_98 * 0x30 + 0x14)) {
       case 0:
-        uVar12 = 0xffffffffffffffff;
+        uVar11 = 0xffffffffffffffff;
         do {
-          uVar12 = uVar12 + 1;
-        } while (param_5[uVar12] != '\0');
-        if (0xffffffff < uVar12) {
+          uVar11 = uVar11 + 1;
+        } while (entry[uVar11] != '\0');
+        if (0xffffffff < uVar11) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                              ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
         }
-        uVar11 = *(uint *)((longlong)param_3 + local_98 * 0x30 + 0x20);
-        if (uVar11 - 1 < (uint)uVar12) {
+        uVar10 = *(uint *)((longlong)entries + local_98 * 0x30 + 0x20);
+        if (uVar10 - 1 < (uint)uVar11) {
           Com_PrintError(1,"ERROR: %s string too long: %s (max %u) col \'%s\' row %u\n");
-          uVar11 = *(uint *)((longlong)param_3 + local_98 * 0x30 + 0x20);
+          uVar10 = *(uint *)((longlong)entries + local_98 * 0x30 + 0x20);
         }
-        Core_strcpy((char *)((longlong)param_7 +
-                            *(longlong *)((longlong)param_3 + local_98 * 0x30 + 8)),
-                    (ulonglong)uVar11,param_5);
+        Core_strcpy((char *)((longlong)structure +
+                            *(longlong *)((longlong)entries + local_98 * 0x30 + 8)),
+                    (ulonglong)uVar10,entry);
         break;
       case 1:
-        iVar6 = sscanf(param_5,"%f");
-        fVar15 = *(float *)((longlong)param_3 + local_98 * 0x30 + 0x18);
-        fVar1 = *(float *)((longlong)param_3 + local_98 * 0x30 + 0x1c);
-        if ((fVar15 == fVar1) || ((fVar15 <= fStackX_18 && (fStackX_18 <= fVar1)))) {
+        iVar6 = sscanf(entry,"%f");
+        fVar14 = *(float *)((longlong)entries + local_98 * 0x30 + 0x18);
+        fVar1 = *(float *)((longlong)entries + local_98 * 0x30 + 0x1c);
+        if ((fVar14 == fVar1) || ((fVar14 <= fStackX_18 && (fStackX_18 <= fVar1)))) {
           bVar5 = false;
         }
         else {
@@ -278,25 +278,25 @@ SND_CsvSetField(char *param_1,uint param_2,void *param_3,char *param_4,char *par
         }
         if (iVar6 == 1) {
           if (bVar5) goto LAB_1416ede07;
-          *(float *)((longlong)param_7 + *(longlong *)((longlong)param_3 + local_98 * 0x30 + 8)) =
+          *(float *)((longlong)structure + *(longlong *)((longlong)entries + local_98 * 0x30 + 8)) =
                fStackX_18;
         }
         else {
-          if (*(char *)((longlong)param_3 + local_98 * 0x30 + 0x10) != '\0') {
+          if (*(char *)((longlong)entries + local_98 * 0x30 + 0x10) != '\0') {
 LAB_1416ede07:
-            pcVar9 = "ERROR: %s invalid value \'%s\' [%f, %f] col \'%s\' row %u\n";
+            fmt = "ERROR: %s invalid value \'%s\' [%f, %f] col \'%s\' row %u\n";
             goto LAB_1416ee673;
           }
-          fStackX_18 = *(float *)((longlong)param_3 + local_98 * 0x30 + 0x24);
-          *(float *)((longlong)param_7 + *(longlong *)((longlong)param_3 + local_98 * 0x30 + 8)) =
+          fStackX_18 = *(float *)((longlong)entries + local_98 * 0x30 + 0x24);
+          *(float *)((longlong)structure + *(longlong *)((longlong)entries + local_98 * 0x30 + 8)) =
                fStackX_18;
         }
         break;
       case 2:
-        iVar6 = sscanf(param_5,"%d");
-        fVar15 = *(float *)((longlong)param_3 + local_98 * 0x30 + 0x18);
-        fVar1 = *(float *)((longlong)param_3 + local_98 * 0x30 + 0x1c);
-        if ((fVar15 == fVar1) || (((int)fVar15 <= (int)uStack_a8 && ((int)uStack_a8 <= (int)fVar1)))
+        iVar6 = sscanf(entry,"%d");
+        fVar14 = *(float *)((longlong)entries + local_98 * 0x30 + 0x18);
+        fVar1 = *(float *)((longlong)entries + local_98 * 0x30 + 0x1c);
+        if ((fVar14 == fVar1) || (((int)fVar14 <= (int)uStack_a8 && ((int)uStack_a8 <= (int)fVar1)))
            ) {
           bVar5 = false;
         }
@@ -305,35 +305,35 @@ LAB_1416ede07:
         }
         if (iVar6 == 1) {
           if (bVar5) goto LAB_1416ede91;
-          *(uint *)((longlong)param_7 + *(longlong *)((longlong)param_3 + local_98 * 0x30 + 8)) =
+          *(uint *)((longlong)structure + *(longlong *)((longlong)entries + local_98 * 0x30 + 8)) =
                uStack_a8;
         }
         else {
-          if (*(char *)((longlong)param_3 + local_98 * 0x30 + 0x10) != '\0') goto LAB_1416ede91;
-          uStack_a8 = (uint)*(float *)((longlong)param_3 + local_98 * 0x30 + 0x24);
-          *(uint *)((longlong)param_7 + *(longlong *)((longlong)param_3 + local_98 * 0x30 + 8)) =
+          if (*(char *)((longlong)entries + local_98 * 0x30 + 0x10) != '\0') goto LAB_1416ede91;
+          uStack_a8 = (uint)*(float *)((longlong)entries + local_98 * 0x30 + 0x24);
+          *(uint *)((longlong)structure + *(longlong *)((longlong)entries + local_98 * 0x30 + 8)) =
                uStack_a8;
         }
         break;
       case 3:
-        uStack_a8 = Snd_GetStringIndex(param_5,(SndCsvParseEntry *)
-                                               (local_a0 * 0x30 + (longlong)param_3),param_1);
+        uStack_a8 = Snd_GetStringIndex(entry,(SndCsvParseEntry *)
+                                             (local_a0 * 0x30 + (longlong)entries),filename);
         if (-1 < (int)uStack_a8) {
-          *(uint *)((longlong)param_7 + *(longlong *)((longlong)param_3 + local_98 * 0x30 + 8)) =
+          *(uint *)((longlong)structure + *(longlong *)((longlong)entries + local_98 * 0x30 + 8)) =
                uStack_a8;
         }
         break;
       case 4:
-        uStack_a8 = Snd_GetStringFlags(param_5,(SndCsvParseEntry *)
-                                               (local_a0 * 0x30 + (longlong)param_3),param_1);
-        *(uint *)((longlong)param_7 + *(longlong *)((longlong)param_3 + local_98 * 0x30 + 8)) =
+        uStack_a8 = Snd_GetStringFlags(entry,(SndCsvParseEntry *)
+                                             (local_a0 * 0x30 + (longlong)entries),filename);
+        *(uint *)((longlong)structure + *(longlong *)((longlong)entries + local_98 * 0x30 + 8)) =
              uStack_a8;
         break;
       case 5:
-        iVar6 = sscanf(param_5,"%f");
-        fVar15 = *(float *)((longlong)param_3 + local_98 * 0x30 + 0x18);
-        fVar1 = *(float *)((longlong)param_3 + local_98 * 0x30 + 0x1c);
-        if ((fVar15 == fVar1) || ((fVar15 <= fStackX_18 && (fStackX_18 <= fVar1)))) {
+        iVar6 = sscanf(entry,"%f");
+        fVar14 = *(float *)((longlong)entries + local_98 * 0x30 + 0x18);
+        fVar1 = *(float *)((longlong)entries + local_98 * 0x30 + 0x1c);
+        if ((fVar14 == fVar1) || ((fVar14 <= fStackX_18 && (fStackX_18 <= fVar1)))) {
           bVar5 = false;
         }
         else {
@@ -343,21 +343,21 @@ LAB_1416ede07:
           if (bVar5) goto LAB_1416ee648;
         }
         else {
-          if (*(char *)((longlong)param_3 + local_98 * 0x30 + 0x10) != '\0') goto LAB_1416ee648;
-          fStackX_18 = *(float *)((longlong)param_3 + local_98 * 0x30 + 0x24);
+          if (*(char *)((longlong)entries + local_98 * 0x30 + 0x10) != '\0') goto LAB_1416ee648;
+          fStackX_18 = *(float *)((longlong)entries + local_98 * 0x30 + 0x24);
         }
-        auVar16._0_4_ = powf(_X,(fStackX_18 - 100.0) * fVar20);
-        auVar16._4_60_ = extraout_var;
-        auVar4 = vcmpss_avx(auVar16._0_16_,auVar21._0_16_,1);
-        auVar4 = vblendvps_avx(auVar16._0_16_,auVar19._0_16_,auVar4);
-        *(short *)((longlong)param_7 + *(longlong *)((longlong)param_3 + local_98 * 0x30 + 8)) =
+        auVar15._0_4_ = powf(_X,(fStackX_18 - 100.0) * fVar19);
+        auVar15._4_60_ = extraout_var;
+        auVar4 = vcmpss_avx(auVar15._0_16_,auVar20._0_16_,1);
+        auVar4 = vblendvps_avx(auVar15._0_16_,auVar18._0_16_,auVar4);
+        *(short *)((longlong)structure + *(longlong *)((longlong)entries + local_98 * 0x30 + 8)) =
              (short)(int)(auVar4._0_4_ * 65535.0);
         break;
       case 6:
-        iVar6 = sscanf(param_5,"%f");
-        fVar15 = *(float *)((longlong)param_3 + local_98 * 0x30 + 0x18);
-        fVar1 = *(float *)((longlong)param_3 + local_98 * 0x30 + 0x1c);
-        if ((fVar15 == fVar1) || ((fVar15 <= fStackX_18 && (fStackX_18 <= fVar1)))) {
+        iVar6 = sscanf(entry,"%f");
+        fVar14 = *(float *)((longlong)entries + local_98 * 0x30 + 0x18);
+        fVar1 = *(float *)((longlong)entries + local_98 * 0x30 + 0x1c);
+        if ((fVar14 == fVar1) || ((fVar14 <= fStackX_18 && (fStackX_18 <= fVar1)))) {
           bVar5 = false;
         }
         else {
@@ -366,25 +366,25 @@ LAB_1416ede07:
         if (iVar6 == 1) {
           if (!bVar5) goto LAB_1416ee3e6;
         }
-        else if (*(char *)((longlong)param_3 + local_98 * 0x30 + 0x10) == '\0') {
-          fStackX_18 = *(float *)((longlong)param_3 + local_98 * 0x30 + 0x24);
+        else if (*(char *)((longlong)entries + local_98 * 0x30 + 0x10) == '\0') {
+          fStackX_18 = *(float *)((longlong)entries + local_98 * 0x30 + 0x24);
 LAB_1416ee3e6:
-          fVar15 = (fStackX_18 - 100.0) * fVar20;
+          fVar14 = (fStackX_18 - 100.0) * fVar19;
 LAB_1416ee3f2:
-          auVar17._0_4_ = powf(_X,fVar15);
-          auVar17._4_60_ = extraout_var_00;
-          auVar4 = vcmpss_avx(auVar17._0_16_,auVar21._0_16_,1);
-          auVar4 = vblendvps_avx(auVar17._0_16_,auVar19._0_16_,auVar4);
-          *(int *)((longlong)param_7 + *(longlong *)((longlong)param_3 + local_98 * 0x30 + 8)) =
+          auVar16._0_4_ = powf(_X,fVar14);
+          auVar16._4_60_ = extraout_var_00;
+          auVar4 = vcmpss_avx(auVar16._0_16_,auVar20._0_16_,1);
+          auVar4 = vblendvps_avx(auVar16._0_16_,auVar18._0_16_,auVar4);
+          *(int *)((longlong)structure + *(longlong *)((longlong)entries + local_98 * 0x30 + 8)) =
                auVar4._0_4_;
           break;
         }
         goto LAB_1416ee648;
       case 7:
-        iVar6 = sscanf(param_5,"%f");
-        fVar15 = *(float *)((longlong)param_3 + local_98 * 0x30 + 0x18);
-        fVar1 = *(float *)((longlong)param_3 + local_98 * 0x30 + 0x1c);
-        if ((fVar15 == fVar1) || ((fVar15 <= fStackX_18 && (fStackX_18 <= fVar1)))) {
+        iVar6 = sscanf(entry,"%f");
+        fVar14 = *(float *)((longlong)entries + local_98 * 0x30 + 0x18);
+        fVar1 = *(float *)((longlong)entries + local_98 * 0x30 + 0x1c);
+        if ((fVar14 == fVar1) || ((fVar14 <= fStackX_18 && (fStackX_18 <= fVar1)))) {
           bVar5 = false;
         }
         else {
@@ -393,20 +393,20 @@ LAB_1416ee3f2:
         if (iVar6 == 1) {
           if (!bVar5) goto LAB_1416ee208;
         }
-        else if (*(char *)((longlong)param_3 + local_98 * 0x30 + 0x10) == '\0') {
-          fStackX_18 = *(float *)((longlong)param_3 + local_98 * 0x30 + 0x24);
+        else if (*(char *)((longlong)entries + local_98 * 0x30 + 0x10) == '\0') {
+          fStackX_18 = *(float *)((longlong)entries + local_98 * 0x30 + 0x24);
 LAB_1416ee208:
-          fVar15 = (float)exp2f(fStackX_18 * 0.00083333335);
-          *(short *)((longlong)param_7 + *(longlong *)((longlong)param_3 + local_98 * 0x30 + 8)) =
-               (short)(int)(fVar15 * 32767.0);
+          fVar14 = (float)exp2f(fStackX_18 * 0.00083333335);
+          *(short *)((longlong)structure + *(longlong *)((longlong)entries + local_98 * 0x30 + 8)) =
+               (short)(int)(fVar14 * 32767.0);
           break;
         }
         goto LAB_1416ee648;
       case 8:
-        iVar6 = sscanf(param_5,"%f");
-        fVar15 = *(float *)((longlong)param_3 + local_98 * 0x30 + 0x18);
-        fVar1 = *(float *)((longlong)param_3 + local_98 * 0x30 + 0x1c);
-        if ((fVar15 == fVar1) || ((fVar15 <= fStackX_18 && (fStackX_18 <= fVar1)))) {
+        iVar6 = sscanf(entry,"%f");
+        fVar14 = *(float *)((longlong)entries + local_98 * 0x30 + 0x18);
+        fVar1 = *(float *)((longlong)entries + local_98 * 0x30 + 0x1c);
+        if ((fVar14 == fVar1) || ((fVar14 <= fStackX_18 && (fStackX_18 <= fVar1)))) {
           bVar5 = false;
         }
         else {
@@ -414,46 +414,46 @@ LAB_1416ee208:
         }
         if (iVar6 == 1) {
           if (bVar5) goto LAB_1416ee648;
-          uVar14 = exp2f(fStackX_18 * 0.083333336);
+          uVar13 = exp2f(fStackX_18 * 0.083333336);
           *(undefined4 *)
-           ((longlong)param_7 + *(longlong *)((longlong)param_3 + local_98 * 0x30 + 8)) = uVar14;
+           ((longlong)structure + *(longlong *)((longlong)entries + local_98 * 0x30 + 8)) = uVar13;
         }
         else {
-          if (*(char *)((longlong)param_3 + local_98 * 0x30 + 0x10) != '\0') goto LAB_1416ee648;
-          fStackX_18 = *(float *)((longlong)param_3 + local_98 * 0x30 + 0x24);
-          uVar14 = exp2f(fStackX_18 * 0.083333336);
+          if (*(char *)((longlong)entries + local_98 * 0x30 + 0x10) != '\0') goto LAB_1416ee648;
+          fStackX_18 = *(float *)((longlong)entries + local_98 * 0x30 + 0x24);
+          uVar13 = exp2f(fStackX_18 * 0.083333336);
           *(undefined4 *)
-           ((longlong)param_7 + *(longlong *)((longlong)param_3 + local_98 * 0x30 + 8)) = uVar14;
+           ((longlong)structure + *(longlong *)((longlong)entries + local_98 * 0x30 + 8)) = uVar13;
         }
         break;
       case 9:
-        uVar11 = SND_HashName(param_5);
-        *(uint *)((longlong)param_7 + *(longlong *)((longlong)param_3 + local_98 * 0x30 + 8)) =
-             uVar11;
+        uVar10 = SND_HashName(entry);
+        *(uint *)((longlong)structure + *(longlong *)((longlong)entries + local_98 * 0x30 + 8)) =
+             uVar10;
         break;
       case 10:
-        uStack_a8 = Snd_GetStringIndex(param_5,(SndCsvParseEntry *)
-                                               (local_a0 * 0x30 + (longlong)param_3),param_1);
+        uStack_a8 = Snd_GetStringIndex(entry,(SndCsvParseEntry *)
+                                             (local_a0 * 0x30 + (longlong)entries),filename);
         goto LAB_1416ee10c;
       case 0xb:
-        uStack_a8 = Snd_GetStringFlags(param_5,(SndCsvParseEntry *)
-                                               (local_a0 * 0x30 + (longlong)param_3),param_1);
+        uStack_a8 = Snd_GetStringFlags(entry,(SndCsvParseEntry *)
+                                             (local_a0 * 0x30 + (longlong)entries),filename);
 LAB_1416ee10c:
         if (-1 < (int)uStack_a8) {
-          lVar3 = *(longlong *)((longlong)param_3 + local_98 * 0x30 + 8);
-          uVar11 = (1 << ((byte)(int)*(float *)((longlong)param_3 + local_98 * 0x30 + 0x18) & 0x1f))
+          lVar3 = *(longlong *)((longlong)entries + local_98 * 0x30 + 8);
+          uVar10 = (1 << ((byte)(int)*(float *)((longlong)entries + local_98 * 0x30 + 0x18) & 0x1f))
                    - 1;
-          bVar7 = (byte)(int)*(float *)((longlong)param_3 + local_98 * 0x30 + 0x1c);
-          *(uint *)((longlong)param_7 + lVar3) =
-               ~(uVar11 << (bVar7 & 0x1f)) & *(uint *)((longlong)param_7 + lVar3) |
-               (uVar11 & uStack_a8) << (bVar7 & 0x1f);
+          bVar7 = (byte)(int)*(float *)((longlong)entries + local_98 * 0x30 + 0x1c);
+          *(uint *)((longlong)structure + lVar3) =
+               ~(uVar10 << (bVar7 & 0x1f)) & *(uint *)((longlong)structure + lVar3) |
+               (uVar10 & uStack_a8) << (bVar7 & 0x1f);
         }
         break;
       case 0xc:
-        iVar6 = sscanf(param_5,"%d");
-        fVar15 = *(float *)((longlong)param_3 + local_98 * 0x30 + 0x18);
-        fVar1 = *(float *)((longlong)param_3 + local_98 * 0x30 + 0x1c);
-        if ((fVar15 == fVar1) || (((int)fVar15 <= (int)uStack_a8 && ((int)uStack_a8 <= (int)fVar1)))
+        iVar6 = sscanf(entry,"%d");
+        fVar14 = *(float *)((longlong)entries + local_98 * 0x30 + 0x18);
+        fVar1 = *(float *)((longlong)entries + local_98 * 0x30 + 0x1c);
+        if ((fVar14 == fVar1) || (((int)fVar14 <= (int)uStack_a8 && ((int)uStack_a8 <= (int)fVar1)))
            ) {
           bVar5 = false;
         }
@@ -462,30 +462,30 @@ LAB_1416ee10c:
         }
         if (iVar6 == 1) {
           if (bVar5) goto LAB_1416ede91;
-          *(char *)((longlong)param_7 + *(longlong *)((longlong)param_3 + local_98 * 0x30 + 8)) =
+          *(char *)((longlong)structure + *(longlong *)((longlong)entries + local_98 * 0x30 + 8)) =
                (char)uStack_a8;
         }
         else {
-          if (*(char *)((longlong)param_3 + local_98 * 0x30 + 0x10) != '\0') goto LAB_1416ede91;
-          uStack_a8 = (uint)*(float *)((longlong)param_3 + local_98 * 0x30 + 0x24);
-          *(char *)((longlong)param_7 + *(longlong *)((longlong)param_3 + local_98 * 0x30 + 8)) =
+          if (*(char *)((longlong)entries + local_98 * 0x30 + 0x10) != '\0') goto LAB_1416ede91;
+          uStack_a8 = (uint)*(float *)((longlong)entries + local_98 * 0x30 + 0x24);
+          *(char *)((longlong)structure + *(longlong *)((longlong)entries + local_98 * 0x30 + 8)) =
                (char)uStack_a8;
         }
         break;
       case 0xd:
-        uStack_a8 = Snd_GetStringIndex(param_5,(SndCsvParseEntry *)
-                                               (local_a0 * 0x30 + (longlong)param_3),param_1);
+        uStack_a8 = Snd_GetStringIndex(entry,(SndCsvParseEntry *)
+                                             (local_a0 * 0x30 + (longlong)entries),filename);
         if (-1 < (int)uStack_a8) {
-          *(char *)((longlong)param_7 + *(longlong *)((longlong)param_3 + local_98 * 0x30 + 8)) =
+          *(char *)((longlong)structure + *(longlong *)((longlong)entries + local_98 * 0x30 + 8)) =
                (char)uStack_a8;
         }
         break;
       case 0xe:
       case 0xf:
-        iVar6 = sscanf(param_5,"%d");
-        fVar15 = *(float *)((longlong)param_3 + local_98 * 0x30 + 0x18);
-        fVar1 = *(float *)((longlong)param_3 + local_98 * 0x30 + 0x1c);
-        if ((fVar15 == fVar1) || (((int)fVar15 <= (int)uStack_a8 && ((int)uStack_a8 <= (int)fVar1)))
+        iVar6 = sscanf(entry,"%d");
+        fVar14 = *(float *)((longlong)entries + local_98 * 0x30 + 0x18);
+        fVar1 = *(float *)((longlong)entries + local_98 * 0x30 + 0x1c);
+        if ((fVar14 == fVar1) || (((int)fVar14 <= (int)uStack_a8 && ((int)uStack_a8 <= (int)fVar1)))
            ) {
           bVar5 = false;
         }
@@ -494,22 +494,22 @@ LAB_1416ee10c:
         }
         if (iVar6 == 1) {
           if (bVar5) goto LAB_1416ede91;
-          *(short *)((longlong)param_7 + *(longlong *)((longlong)param_3 + local_98 * 0x30 + 8)) =
+          *(short *)((longlong)structure + *(longlong *)((longlong)entries + local_98 * 0x30 + 8)) =
                (short)uStack_a8;
         }
         else {
-          if (*(char *)((longlong)param_3 + local_98 * 0x30 + 0x10) != '\0') goto LAB_1416ede91;
-          uStack_a8 = (uint)*(float *)((longlong)param_3 + local_98 * 0x30 + 0x24);
-          *(short *)((longlong)param_7 + *(longlong *)((longlong)param_3 + local_98 * 0x30 + 8)) =
+          if (*(char *)((longlong)entries + local_98 * 0x30 + 0x10) != '\0') goto LAB_1416ede91;
+          uStack_a8 = (uint)*(float *)((longlong)entries + local_98 * 0x30 + 0x24);
+          *(short *)((longlong)structure + *(longlong *)((longlong)entries + local_98 * 0x30 + 8)) =
                (short)uStack_a8;
         }
         break;
       case 0x10:
-        iVar6 = sscanf(param_5,"%f");
-        fVar15 = *(float *)((longlong)param_3 + local_98 * 0x30 + 0x18);
-        fVar1 = *(float *)((longlong)param_3 + local_98 * 0x30 + 0x1c);
-        if ((fVar15 == fVar1) ||
-           (((float)(int)fVar15 <= fStackX_18 && (fStackX_18 <= (float)(int)fVar1)))) {
+        iVar6 = sscanf(entry,"%f");
+        fVar14 = *(float *)((longlong)entries + local_98 * 0x30 + 0x18);
+        fVar1 = *(float *)((longlong)entries + local_98 * 0x30 + 0x1c);
+        if ((fVar14 == fVar1) ||
+           (((float)(int)fVar14 <= fStackX_18 && (fStackX_18 <= (float)(int)fVar1)))) {
           bVar5 = false;
         }
         else {
@@ -519,21 +519,21 @@ LAB_1416ee10c:
           if (bVar5) goto LAB_1416ee05a;
         }
         else {
-          if (*(char *)((longlong)param_3 + local_98 * 0x30 + 0x10) != '\0') {
+          if (*(char *)((longlong)entries + local_98 * 0x30 + 0x10) != '\0') {
 LAB_1416ee05a:
-            pcVar9 = "ERROR: %s invalid value \'%s\' [%d, %d] col \'%s\' row %u\n";
+            fmt = "ERROR: %s invalid value \'%s\' [%d, %d] col \'%s\' row %u\n";
             goto LAB_1416ee673;
           }
-          fStackX_18 = *(float *)((longlong)param_3 + local_98 * 0x30 + 0x24);
+          fStackX_18 = *(float *)((longlong)entries + local_98 * 0x30 + 0x24);
         }
-        *(char *)((longlong)param_7 + *(longlong *)((longlong)param_3 + local_98 * 0x30 + 8)) =
+        *(char *)((longlong)structure + *(longlong *)((longlong)entries + local_98 * 0x30 + 8)) =
              (char)(int)(fStackX_18 * 255.0);
         break;
       case 0x11:
-        iVar6 = sscanf(param_5,"%d");
-        fVar15 = *(float *)((longlong)param_3 + local_98 * 0x30 + 0x18);
-        fVar1 = *(float *)((longlong)param_3 + local_98 * 0x30 + 0x1c);
-        if ((fVar15 == fVar1) || (((int)fVar15 <= (int)uStack_a8 && ((int)uStack_a8 <= (int)fVar1)))
+        iVar6 = sscanf(entry,"%d");
+        fVar14 = *(float *)((longlong)entries + local_98 * 0x30 + 0x18);
+        fVar1 = *(float *)((longlong)entries + local_98 * 0x30 + 0x1c);
+        if ((fVar14 == fVar1) || (((int)fVar14 <= (int)uStack_a8 && ((int)uStack_a8 <= (int)fVar1)))
            ) {
           bVar5 = false;
         }
@@ -543,21 +543,21 @@ LAB_1416ee05a:
         if (iVar6 == 1) {
           if (!bVar5) goto LAB_1416ee5ac;
         }
-        else if (*(char *)((longlong)param_3 + local_98 * 0x30 + 0x10) == '\0') {
-          uStack_a8 = (uint)*(float *)((longlong)param_3 + local_98 * 0x30 + 0x24);
+        else if (*(char *)((longlong)entries + local_98 * 0x30 + 0x10) == '\0') {
+          uStack_a8 = (uint)*(float *)((longlong)entries + local_98 * 0x30 + 0x24);
 LAB_1416ee5ac:
-          *(short *)((longlong)param_7 + *(longlong *)((longlong)param_3 + local_98 * 0x30 + 8)) =
+          *(short *)((longlong)structure + *(longlong *)((longlong)entries + local_98 * 0x30 + 8)) =
                (short)((int)uStack_a8 / 2);
           break;
         }
 LAB_1416ede91:
-        pcVar9 = "ERROR: %s invalid value \'%s\' [%d, %d] col \'%s\' row %u\n";
+        fmt = "ERROR: %s invalid value \'%s\' [%d, %d] col \'%s\' row %u\n";
         goto LAB_1416ee673;
       case 0x12:
-        iVar6 = sscanf(param_5,"%f");
-        fVar15 = *(float *)((longlong)param_3 + local_98 * 0x30 + 0x18);
-        fVar1 = *(float *)((longlong)param_3 + local_98 * 0x30 + 0x1c);
-        if ((fVar15 == fVar1) || ((fVar15 <= fStackX_18 && (fStackX_18 <= fVar1)))) {
+        iVar6 = sscanf(entry,"%f");
+        fVar14 = *(float *)((longlong)entries + local_98 * 0x30 + 0x18);
+        fVar1 = *(float *)((longlong)entries + local_98 * 0x30 + 0x1c);
+        if ((fVar14 == fVar1) || ((fVar14 <= fStackX_18 && (fStackX_18 <= fVar1)))) {
           bVar5 = false;
         }
         else {
@@ -566,23 +566,23 @@ LAB_1416ede91:
         if (iVar6 == 1) {
           if (!bVar5) goto LAB_1416ee481;
         }
-        else if (*(char *)((longlong)param_3 + local_98 * 0x30 + 0x10) == '\0') {
-          fStackX_18 = *(float *)((longlong)param_3 + local_98 * 0x30 + 0x24);
+        else if (*(char *)((longlong)entries + local_98 * 0x30 + 0x10) == '\0') {
+          fStackX_18 = *(float *)((longlong)entries + local_98 * 0x30 + 0x24);
 LAB_1416ee481:
-          auVar18._0_4_ = powf(_X,fStackX_18 * fVar20);
-          auVar18._4_60_ = extraout_var_01;
-          auVar4 = vcmpss_avx(auVar18._0_16_,auVar21._0_16_,1);
-          auVar4 = vblendvps_avx(auVar18._0_16_,auVar19._0_16_,auVar4);
-          *(int *)((longlong)param_7 + *(longlong *)((longlong)param_3 + local_98 * 0x30 + 8)) =
+          auVar17._0_4_ = powf(_X,fStackX_18 * fVar19);
+          auVar17._4_60_ = extraout_var_01;
+          auVar4 = vcmpss_avx(auVar17._0_16_,auVar20._0_16_,1);
+          auVar4 = vblendvps_avx(auVar17._0_16_,auVar18._0_16_,auVar4);
+          *(int *)((longlong)structure + *(longlong *)((longlong)entries + local_98 * 0x30 + 8)) =
                auVar4._0_4_;
           break;
         }
         goto LAB_1416ee648;
       case 0x13:
-        iVar6 = sscanf(param_5,"%f");
-        fVar15 = *(float *)((longlong)param_3 + local_98 * 0x30 + 0x18);
-        fVar1 = *(float *)((longlong)param_3 + local_98 * 0x30 + 0x1c);
-        if ((fVar15 == fVar1) || ((fVar15 <= fStackX_18 && (fStackX_18 <= fVar1)))) {
+        iVar6 = sscanf(entry,"%f");
+        fVar14 = *(float *)((longlong)entries + local_98 * 0x30 + 0x18);
+        fVar1 = *(float *)((longlong)entries + local_98 * 0x30 + 0x1c);
+        if ((fVar14 == fVar1) || ((fVar14 <= fStackX_18 && (fStackX_18 <= fVar1)))) {
           bVar5 = false;
         }
         else {
@@ -591,23 +591,23 @@ LAB_1416ee481:
         if (iVar6 == 1) {
           if (!bVar5) goto LAB_1416ee514;
         }
-        else if (*(char *)((longlong)param_3 + local_98 * 0x30 + 0x10) == '\0') {
-          fStackX_18 = *(float *)((longlong)param_3 + local_98 * 0x30 + 0x24);
+        else if (*(char *)((longlong)entries + local_98 * 0x30 + 0x10) == '\0') {
+          fStackX_18 = *(float *)((longlong)entries + local_98 * 0x30 + 0x24);
 LAB_1416ee514:
           if (fStackX_18 - 12.0 <= -100.0) {
-            *(int *)((longlong)param_7 + *(longlong *)((longlong)param_3 + local_98 * 0x30 + 8)) =
-                 auVar19._0_4_;
+            *(int *)((longlong)structure + *(longlong *)((longlong)entries + local_98 * 0x30 + 8)) =
+                 auVar18._0_4_;
             break;
           }
-          fVar15 = (fStackX_18 - 12.0) * fVar20;
+          fVar14 = (fStackX_18 - 12.0) * fVar19;
           goto LAB_1416ee3f2;
         }
         goto LAB_1416ee648;
       case 0x14:
-        iVar6 = sscanf(param_5,"%f");
-        fVar15 = *(float *)((longlong)param_3 + local_98 * 0x30 + 0x18);
-        fVar1 = *(float *)((longlong)param_3 + local_98 * 0x30 + 0x1c);
-        if ((fVar15 == fVar1) || ((fVar15 <= fStackX_18 && (fStackX_18 <= fVar1)))) {
+        iVar6 = sscanf(entry,"%f");
+        fVar14 = *(float *)((longlong)entries + local_98 * 0x30 + 0x18);
+        fVar1 = *(float *)((longlong)entries + local_98 * 0x30 + 0x1c);
+        if ((fVar14 == fVar1) || ((fVar14 <= fStackX_18 && (fStackX_18 <= fVar1)))) {
           bVar5 = false;
         }
         else {
@@ -616,29 +616,29 @@ LAB_1416ee514:
         if (iVar6 == 1) {
           if (!bVar5) goto LAB_1416ee623;
         }
-        else if (*(char *)((longlong)param_3 + local_98 * 0x30 + 0x10) == '\0') {
-          fStackX_18 = *(float *)((longlong)param_3 + local_98 * 0x30 + 0x24);
+        else if (*(char *)((longlong)entries + local_98 * 0x30 + 0x10) == '\0') {
+          fStackX_18 = *(float *)((longlong)entries + local_98 * 0x30 + 0x24);
 LAB_1416ee623:
-          fVar15 = powf(fStackX_18 * 4.1666666e-05,0.33333334);
-          *(float *)((longlong)param_7 + *(longlong *)((longlong)param_3 + local_98 * 0x30 + 8)) =
-               fVar15;
+          fVar14 = powf(fStackX_18 * 4.1666666e-05,0.33333334);
+          *(float *)((longlong)structure + *(longlong *)((longlong)entries + local_98 * 0x30 + 8)) =
+               fVar14;
           break;
         }
 LAB_1416ee648:
-        pcVar9 = "ERROR: %s invalid value %s [%f, %f] col \'%s\' row %u\n";
+        fmt = "ERROR: %s invalid value %s [%f, %f] col \'%s\' row %u\n";
 LAB_1416ee673:
-        Com_PrintError(1,pcVar9);
+        Com_PrintError(1,fmt);
       }
-      uVar12 = local_a0;
-      if (param_8 != (bool *)0x0) {
-        param_8[local_98] = true;
+      uVar11 = local_a0;
+      if (has != (bool *)0x0) {
+        has[local_98] = true;
       }
 LAB_1416ee6ae:
-      iVar6 = (int)uVar12;
-      uVar11 = (int)local_a0 + 1;
-      local_a0 = (ulonglong)uVar11;
+      iVar6 = (int)uVar11;
+      uVar10 = (int)local_a0 + 1;
+      local_a0 = (ulonglong)uVar10;
       local_98 = local_98 + 1;
-    } while (uVar11 < param_2);
+    } while (uVar10 < entry_count);
   }
   return iVar6;
 }
@@ -647,8 +647,8 @@ LAB_1416ee6ae:
 // 1416EF6A0  SND_JsonSetField  (snd/snd_db.cpp:549)
 
 int __cdecl
-SND_JsonSetField(char *param_1,uint param_2,void *param_3,char *param_4,char *param_5,uint param_6,
-                void *param_7,bool *param_8)
+SND_JsonSetField(char *filename,uint entry_count,void *entries,char *column_name,char *entry,
+                uint row_number,void *structure,bool *has)
 
 {
   byte bVar1;
@@ -658,75 +658,75 @@ SND_JsonSetField(char *param_1,uint param_2,void *param_3,char *param_4,char *pa
   uint uVar5;
   int iVar6;
   uint uVar7;
-  ulong64 uVar8;
-  uint uVar9;
-  double *pdVar10;
-  longlong lVar11;
-  byte *pbVar12;
-  bool *pbVar13;
+  ulong64 val;
+  uint uVar8;
+  double *pdVar9;
+  longlong lVar10;
+  byte *pbVar11;
+  bool *pbVar12;
   uint local_res18;
   int local_58;
   float local_54;
   
   uVar5 = 0xffffffff;
   local_res18 = 0;
-  if (param_2 != 0) {
-    pdVar10 = (double *)((longlong)param_3 + 0x18);
-    pbVar13 = param_8;
+  if (entry_count != 0) {
+    pdVar9 = (double *)((longlong)entries + 0x18);
+    pbVar12 = has;
     do {
-      if (pdVar10[-3] != 0.0) {
-        if (param_4 == (char *)0x0) {
+      if (pdVar9[-3] != 0.0) {
+        if (column_name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd5,
                              ASSERT_TYPE_SANITY,"( s1 )","%s");
         }
-        lVar11 = 0x7fffffff;
-        pbVar12 = (byte *)param_4;
+        lVar10 = 0x7fffffff;
+        pbVar11 = (byte *)column_name;
         do {
-          bVar1 = pbVar12[(longlong)pdVar10[-3] - (longlong)param_4];
-          uVar9 = (uint)bVar1;
-          bVar2 = *pbVar12;
-          pbVar12 = pbVar12 + 1;
-          if (lVar11 == 0) break;
+          bVar1 = pbVar11[(longlong)pdVar9[-3] - (longlong)column_name];
+          uVar8 = (uint)bVar1;
+          bVar2 = *pbVar11;
+          pbVar11 = pbVar11 + 1;
+          if (lVar10 == 0) break;
           if ((uint)bVar1 != (uint)bVar2) {
-            uVar9 = bVar1 + 0x20;
+            uVar8 = bVar1 + 0x20;
             if (0x19 < bVar1 - 0x41) {
-              uVar9 = (uint)bVar1;
+              uVar8 = (uint)bVar1;
             }
             uVar7 = bVar2 + 0x20;
             if (0x19 < bVar2 - 0x41) {
               uVar7 = (uint)bVar2;
             }
-            if (uVar9 != uVar7) goto LAB_1416efa9c;
+            if (uVar8 != uVar7) goto LAB_1416efa9c;
           }
-          lVar11 = lVar11 + -1;
-        } while (uVar9 != 0);
-        if ((((param_5 == (char *)0x0) || (*param_5 == '\0')) && (*(int *)(pdVar10 + -1) != 2)) &&
-           (param_8 != (bool *)0x0)) {
-          *pbVar13 = true;
+          lVar10 = lVar10 + -1;
+        } while (uVar8 != 0);
+        if ((((entry == (char *)0x0) || (*entry == '\0')) && (*(int *)(pdVar9 + -1) != 2)) &&
+           (has != (bool *)0x0)) {
+          *pbVar12 = true;
         }
-        iVar4 = *(int *)(pdVar10 + -1);
+        iVar4 = *(int *)(pdVar9 + -1);
         if (iVar4 == 1) {
-          iVar4 = *(int *)(pdVar10 + 2);
-          uVar8 = 0xffffffffffffffff;
+          iVar4 = *(int *)(pdVar9 + 2);
+          val = 0xffffffffffffffff;
           do {
-            uVar8 = uVar8 + 1;
-          } while (param_5[uVar8] != '\0');
-          iVar6 = truncate_cast<int,unsigned___int64>(uVar8);
+            val = val + 1;
+          } while (entry[val] != '\0');
+          iVar6 = truncate_cast<int,unsigned___int64>(val);
           if (iVar4 + -1 < iVar6) {
             Com_PrintError(9,"ERROR: %s string too long: %s (max %d) col \'%s\' row %u\n");
-            iVar4 = *(int *)(pdVar10 + 2);
+            iVar4 = *(int *)(pdVar9 + 2);
           }
-          Core_strcpy((char *)((longlong)pdVar10[-2] + (longlong)param_7),(longlong)iVar4,param_5);
+          Core_strcpy((char *)((longlong)pdVar9[-2] + (longlong)structure),(longlong)iVar4,entry);
         }
         else if (iVar4 == 2) {
-          uVar5 = SND_HashName(param_5);
-          *(uint *)((longlong)param_7 + (longlong)pdVar10[-2]) = uVar5;
+          uVar5 = SND_HashName(entry);
+          *(uint *)((longlong)structure + (longlong)pdVar9[-2]) = uVar5;
         }
         else if (iVar4 == 3) {
-          iVar4 = sscanf(param_5,"%d");
-          if ((*pdVar10 == pdVar10[1]) ||
-             (((int)*pdVar10 <= local_58 && (local_58 <= (int)pdVar10[1])))) {
+          iVar4 = sscanf(entry,"%d");
+          if ((*pdVar9 == pdVar9[1]) || (((int)*pdVar9 <= local_58 && (local_58 <= (int)pdVar9[1])))
+             ) {
             bVar3 = false;
           }
           else {
@@ -737,13 +737,13 @@ LAB_1416ef9a5:
             Com_PrintError(9,"ERROR: %s invalid value \'%s\' [%d, %d] col \'%s\' row %u\n");
           }
           else {
-            *(int *)((longlong)param_7 + (longlong)pdVar10[-2]) = local_58;
+            *(int *)((longlong)structure + (longlong)pdVar9[-2]) = local_58;
           }
         }
         else if (iVar4 == 4) {
-          iVar4 = sscanf(param_5,"%f");
-          if ((*pdVar10 == pdVar10[1]) ||
-             ((*pdVar10 <= (double)local_54 && ((double)local_54 <= pdVar10[1])))) {
+          iVar4 = sscanf(entry,"%f");
+          if ((*pdVar9 == pdVar9[1]) ||
+             ((*pdVar9 <= (double)local_54 && ((double)local_54 <= pdVar9[1])))) {
             bVar3 = false;
           }
           else {
@@ -753,34 +753,34 @@ LAB_1416ef9a5:
             Com_PrintError(9,"ERROR: %s invalid value \'%s\' [%f, %f] col \'%s\' row %u\n");
           }
           else {
-            *(float *)((longlong)param_7 + (longlong)pdVar10[-2]) = local_54;
+            *(float *)((longlong)structure + (longlong)pdVar9[-2]) = local_54;
           }
         }
         else if (iVar4 == 6) {
-          iVar4 = sscanf(param_5,"%d");
-          if ((*pdVar10 == pdVar10[1]) ||
-             (((int)*pdVar10 <= local_58 && (local_58 <= (int)pdVar10[1])))) {
+          iVar4 = sscanf(entry,"%d");
+          if ((*pdVar9 == pdVar9[1]) || (((int)*pdVar9 <= local_58 && (local_58 <= (int)pdVar9[1])))
+             ) {
             bVar3 = false;
           }
           else {
             bVar3 = true;
           }
           if ((iVar4 != 1) || (bVar3)) goto LAB_1416ef9a5;
-          *(short *)((longlong)param_7 + (longlong)pdVar10[-2]) = (short)local_58;
+          *(short *)((longlong)structure + (longlong)pdVar9[-2]) = (short)local_58;
         }
         else {
           Com_PrintError(9,"ERROR: %s field not found: Entry %s, name %s, row_number %u\n");
         }
         uVar5 = local_res18;
-        if (param_8 != (bool *)0x0) {
-          *pbVar13 = true;
+        if (has != (bool *)0x0) {
+          *pbVar12 = true;
         }
       }
 LAB_1416efa9c:
       local_res18 = local_res18 + 1;
-      pdVar10 = pdVar10 + 9;
-      pbVar13 = pbVar13 + 1;
-    } while (local_res18 < param_2);
+      pdVar9 = pdVar9 + 9;
+      pbVar12 = pbVar12 + 1;
+    } while (local_res18 < entry_count);
   }
   return uVar5;
 }
@@ -792,8 +792,8 @@ LAB_1416efa9c:
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 int __cdecl
-SND_JsonSetDuck(char *param_1,uint param_2,void *param_3,char *param_4,char *param_5,uint param_6,
-               void *param_7,bool *param_8)
+SND_JsonSetDuck(char *filename,uint entry_count,void *entries,char *column_name,char *entry,
+               uint row_number,void *structure,bool *has)
 
 {
   byte bVar1;
@@ -804,26 +804,26 @@ SND_JsonSetDuck(char *param_1,uint param_2,void *param_3,char *param_4,char *par
   int iVar6;
   uint uVar7;
   int iVar8;
-  ulong64 uVar9;
-  double *pdVar10;
-  longlong lVar11;
-  bool *pbVar12;
+  ulong64 val;
+  double *pdVar9;
+  longlong lVar10;
+  bool *pbVar11;
+  longlong lVar12;
   longlong lVar13;
   longlong lVar14;
-  longlong lVar15;
-  uint uVar16;
-  longlong lVar17;
+  uint uVar15;
+  longlong lVar16;
+  float fVar17;
   float fVar18;
-  float fVar19;
-  undefined1 auVar20 [64];
+  undefined1 auVar19 [64];
   undefined1 extraout_var_00 [60];
+  double dVar20;
   double dVar21;
-  double dVar22;
-  undefined1 auVar23 [64];
-  float fVar24;
+  undefined1 auVar22 [64];
+  float fVar23;
   float _X;
+  undefined1 auVar24 [64];
   undefined1 auVar25 [64];
-  undefined1 auVar26 [64];
   undefined1 auStack_918 [32];
   char *local_8f8;
   double dStack_8f0;
@@ -842,65 +842,65 @@ SND_JsonSetDuck(char *param_1,uint param_2,void *param_3,char *param_4,char *par
   
   local_a8 = __security_cookie ^ (ulonglong)auStack_918;
   uVar7 = 0xffffffff;
-  local_8b0 = param_8;
-  local_8d0 = param_1;
-  local_8c4 = param_2;
-  local_8b8 = param_4;
-  if (param_7 == (void *)0x0) {
-    dStack_8f0 = (double)CONCAT44(dStack_8f0._4_4_,param_6);
-    local_8f8 = param_4;
+  local_8b0 = has;
+  local_8d0 = filename;
+  local_8c4 = entry_count;
+  local_8b8 = column_name;
+  if (structure == (void *)0x0) {
+    dStack_8f0 = (double)CONCAT44(dStack_8f0._4_4_,row_number);
+    local_8f8 = column_name;
     Com_PrintError(9,"ERROR: %s - missing duck structure: %s col \'%s\' row %d\n");
     return -1;
   }
-  SND_DevHostParseDuckColumn(param_4,local_4a8,(char *)local_8a8);
+  SND_DevHostParseDuckColumn(column_name,local_4a8,(char *)local_8a8);
   if (local_8a8[0] == 0) {
-    uVar16 = 0;
-    if (param_2 == 0) {
+    uVar15 = 0;
+    if (entry_count == 0) {
       return -1;
     }
-    fVar19 = 4.1666666e-05;
-    auVar23 = ZEXT464(0x3eaaaaab);
-    pdVar10 = (double *)((longlong)param_3 + 0x18);
-    fVar24 = 0.05;
+    fVar18 = 4.1666666e-05;
+    auVar22 = ZEXT464(0x3eaaaaab);
+    pdVar9 = (double *)((longlong)entries + 0x18);
+    fVar23 = 0.05;
     _X = 10.0;
-    auVar25 = ZEXT464(0x37803e84);
-    auVar26 = ZEXT1264(ZEXT812(0));
-    pbVar12 = param_8;
+    auVar24 = ZEXT464(0x37803e84);
+    auVar25 = ZEXT1264(ZEXT812(0));
+    pbVar11 = has;
     uVar5 = local_8c4;
     do {
-      if (((char *)pdVar10[-3] != (char *)0x0) &&
-         (iVar6 = I_stricmp((char *)pdVar10[-3],local_8b8), uVar5 = local_8c4, iVar6 == 0)) {
-        if (((param_5 == (char *)0x0) || (*param_5 == '\0')) &&
-           ((*(int *)(pdVar10 + -1) != 2 && (pbVar12 != (bool *)0x0)))) {
-          *param_8 = true;
+      if (((char *)pdVar9[-3] != (char *)0x0) &&
+         (iVar6 = I_stricmp((char *)pdVar9[-3],local_8b8), uVar5 = local_8c4, iVar6 == 0)) {
+        if (((entry == (char *)0x0) || (*entry == '\0')) &&
+           ((*(int *)(pdVar9 + -1) != 2 && (pbVar11 != (bool *)0x0)))) {
+          *has = true;
         }
-        iVar6 = *(int *)(pdVar10 + -1);
+        iVar6 = *(int *)(pdVar9 + -1);
         if (iVar6 == 1) {
-          iVar6 = *(int *)(pdVar10 + 2);
-          uVar9 = 0xffffffffffffffff;
+          iVar6 = *(int *)(pdVar9 + 2);
+          val = 0xffffffffffffffff;
           do {
-            uVar9 = uVar9 + 1;
-          } while (param_5[uVar9] != '\0');
-          iVar8 = truncate_cast<int,unsigned___int64>(uVar9);
+            val = val + 1;
+          } while (entry[val] != '\0');
+          iVar8 = truncate_cast<int,unsigned___int64>(val);
           if (iVar6 + -1 < iVar8) {
-            local_8e8 = (char *)CONCAT44(local_8e8._4_4_,param_6);
-            dStack_8f0 = pdVar10[-3];
+            local_8e8 = (char *)CONCAT44(local_8e8._4_4_,row_number);
+            dStack_8f0 = pdVar9[-3];
             local_8f8 = (char *)CONCAT44(local_8f8._4_4_,iVar6);
             Com_PrintError(9,"ERROR: %s string too long: %s (max %d) col \'%s\' row %d\n");
-            iVar6 = *(int *)(pdVar10 + 2);
+            iVar6 = *(int *)(pdVar9 + 2);
           }
-          Core_strcpy((char *)((longlong)pdVar10[-2] + (longlong)param_7),(longlong)iVar6,param_5);
-          pbVar12 = local_8b0;
+          Core_strcpy((char *)((longlong)pdVar9[-2] + (longlong)structure),(longlong)iVar6,entry);
+          pbVar11 = local_8b0;
         }
         else if (iVar6 == 2) {
-          uVar7 = SND_HashName(param_5);
-          *(uint *)((longlong)pdVar10[-2] + (longlong)param_7) = uVar7;
+          uVar7 = SND_HashName(entry);
+          *(uint *)((longlong)pdVar9[-2] + (longlong)structure) = uVar7;
         }
         else if (iVar6 == 3) {
-          iVar6 = sscanf(param_5,"%d");
-          dVar22 = *pdVar10;
-          dVar21 = pdVar10[1];
-          if ((dVar22 == dVar21) || (((int)dVar22 <= local_8c8 && (local_8c8 <= (int)dVar21)))) {
+          iVar6 = sscanf(entry,"%d");
+          dVar21 = *pdVar9;
+          dVar20 = pdVar9[1];
+          if ((dVar21 == dVar20) || (((int)dVar21 <= local_8c8 && (local_8c8 <= (int)dVar20)))) {
             bVar4 = false;
           }
           else {
@@ -908,21 +908,21 @@ SND_JsonSetDuck(char *param_1,uint param_2,void *param_3,char *param_4,char *par
           }
           if ((iVar6 != 1) || (bVar4)) {
 LAB_1416eee6d:
-            local_8e0 = param_6;
-            local_8e8 = (char *)pdVar10[-3];
-            dStack_8f0 = (double)CONCAT44(dStack_8f0._4_4_,(int)dVar21);
-            local_8f8 = (char *)CONCAT44(local_8f8._4_4_,(int)dVar22);
+            local_8e0 = row_number;
+            local_8e8 = (char *)pdVar9[-3];
+            dStack_8f0 = (double)CONCAT44(dStack_8f0._4_4_,(int)dVar20);
+            local_8f8 = (char *)CONCAT44(local_8f8._4_4_,(int)dVar21);
             Com_PrintError(9,"ERROR: %s invalid value \'%s\' [%d, %d] col \'%s\' row %d\n");
           }
           else {
-            *(int *)((longlong)pdVar10[-2] + (longlong)param_7) = local_8c8;
+            *(int *)((longlong)pdVar9[-2] + (longlong)structure) = local_8c8;
           }
         }
         else if (iVar6 == 4) {
-          iVar6 = sscanf(param_5,"%f");
-          dVar22 = *pdVar10;
-          dVar21 = pdVar10[1];
-          if ((dVar22 == dVar21) || ((dVar22 <= (double)local_8d8 && ((double)local_8d8 <= dVar21)))
+          iVar6 = sscanf(entry,"%f");
+          dVar21 = *pdVar9;
+          dVar20 = pdVar9[1];
+          if ((dVar21 == dVar20) || ((dVar21 <= (double)local_8d8 && ((double)local_8d8 <= dVar20)))
              ) {
             bVar4 = false;
           }
@@ -930,111 +930,111 @@ LAB_1416eee6d:
             bVar4 = true;
           }
           if ((iVar6 != 1) || (bVar4)) {
-            local_8e0 = param_6;
-            local_8e8 = (char *)pdVar10[-3];
-            local_8f8 = (char *)dVar22;
-            dStack_8f0 = dVar21;
+            local_8e0 = row_number;
+            local_8e8 = (char *)pdVar9[-3];
+            local_8f8 = (char *)dVar21;
+            dStack_8f0 = dVar20;
             Com_PrintError(9,"ERROR: %s invalid value \'%s\' [%f, %f] col \'%s\' row %d\n");
           }
           else {
-            iVar6 = I_stricmp((char *)pdVar10[-3],"DuckAliasHpf");
-            if ((iVar6 == 0) || (iVar6 = I_stricmp((char *)pdVar10[-3],"DuckAliasLpf"), iVar6 == 0))
+            iVar6 = I_stricmp((char *)pdVar9[-3],"DuckAliasHpf");
+            if ((iVar6 == 0) || (iVar6 = I_stricmp((char *)pdVar9[-3],"DuckAliasLpf"), iVar6 == 0))
             {
-              fVar18 = powf(fVar19 * local_8d8,auVar23._0_4_);
-              *(float *)((longlong)pdVar10[-2] + (longlong)param_7) = fVar18;
+              fVar17 = powf(fVar18 * local_8d8,auVar22._0_4_);
+              *(float *)((longlong)pdVar9[-2] + (longlong)structure) = fVar17;
             }
             else {
-              iVar6 = I_stricmp((char *)pdVar10[-3],"DuckAliasAttenuation");
+              iVar6 = I_stricmp((char *)pdVar9[-3],"DuckAliasAttenuation");
               if (iVar6 == 0) {
-                auVar20._0_4_ = powf(_X,fVar24 * local_8d8);
-                auVar20._4_60_ = extraout_var;
-                auVar3 = vcmpss_avx(auVar20._0_16_,auVar25._0_16_,1);
-                auVar3 = vblendvps_avx(auVar20._0_16_,auVar26._0_16_,auVar3);
-                *(int *)((longlong)pdVar10[-2] + (longlong)param_7) = auVar3._0_4_;
+                auVar19._0_4_ = powf(_X,fVar23 * local_8d8);
+                auVar19._4_60_ = extraout_var;
+                auVar3 = vcmpss_avx(auVar19._0_16_,auVar24._0_16_,1);
+                auVar3 = vblendvps_avx(auVar19._0_16_,auVar25._0_16_,auVar3);
+                *(int *)((longlong)pdVar9[-2] + (longlong)structure) = auVar3._0_4_;
               }
               else {
-                *(float *)((longlong)pdVar10[-2] + (longlong)param_7) = local_8d8;
+                *(float *)((longlong)pdVar9[-2] + (longlong)structure) = local_8d8;
               }
             }
           }
         }
         else if (iVar6 == 6) {
-          iVar6 = sscanf(param_5,"%d");
-          dVar22 = *pdVar10;
-          dVar21 = pdVar10[1];
-          if ((dVar22 == dVar21) || (((int)dVar22 <= local_8c8 && (local_8c8 <= (int)dVar21)))) {
+          iVar6 = sscanf(entry,"%d");
+          dVar21 = *pdVar9;
+          dVar20 = pdVar9[1];
+          if ((dVar21 == dVar20) || (((int)dVar21 <= local_8c8 && (local_8c8 <= (int)dVar20)))) {
             bVar4 = false;
           }
           else {
             bVar4 = true;
           }
           if ((iVar6 != 1) || (bVar4)) goto LAB_1416eee6d;
-          *(short *)((longlong)pdVar10[-2] + (longlong)param_7) = (short)local_8c8;
+          *(short *)((longlong)pdVar9[-2] + (longlong)structure) = (short)local_8c8;
         }
         else {
-          dStack_8f0 = (double)CONCAT44(dStack_8f0._4_4_,param_6);
-          local_8f8 = (char *)pdVar10[-3];
+          dStack_8f0 = (double)CONCAT44(dStack_8f0._4_4_,row_number);
+          local_8f8 = (char *)pdVar9[-3];
           Com_PrintError(9,"ERROR: %s field not found: Entry %s, name %s, row_number %d\n");
         }
         uVar5 = local_8c4;
-        uVar7 = uVar16;
-        if (pbVar12 != (bool *)0x0) {
-          *param_8 = true;
+        uVar7 = uVar15;
+        if (pbVar11 != (bool *)0x0) {
+          *has = true;
         }
       }
-      uVar16 = uVar16 + 1;
-      pdVar10 = pdVar10 + 9;
-      param_8 = param_8 + 1;
-      if (uVar5 <= uVar16) {
+      uVar15 = uVar15 + 1;
+      pdVar9 = pdVar9 + 9;
+      has = has + 1;
+      if (uVar5 <= uVar15) {
         return uVar7;
       }
     } while( true );
   }
   uVar7 = SND_GetVolModIndexFromName(local_4a8);
-  lVar13 = (longlong)(int)uVar7;
+  lVar12 = (longlong)(int)uVar7;
   if (0x7f < uVar7) {
-    local_8f8 = param_5;
+    local_8f8 = entry;
     Com_PrintError(9,"ERROR: Invalid duck group name (%s) in %s. Row %s\n");
     return -1;
   }
-  lVar17 = 0;
-  lVar14 = lVar17;
-  lVar15 = 0x7fffffff;
+  lVar16 = 0;
+  lVar13 = lVar16;
+  lVar14 = 0x7fffffff;
   do {
-    bVar1 = local_8a8[lVar14];
+    bVar1 = local_8a8[lVar13];
     uVar7 = (uint)bVar1;
-    bVar2 = (&s_hpf)[lVar14];
-    lVar14 = lVar14 + 1;
-    dVar22 = 0.0;
-    auVar23 = ZEXT1264(ZEXT812(0));
-    if (lVar15 == 0) break;
+    bVar2 = (&s_hpf)[lVar13];
+    lVar13 = lVar13 + 1;
+    dVar21 = 0.0;
+    auVar22 = ZEXT1264(ZEXT812(0));
+    if (lVar14 == 0) break;
     if ((uint)bVar1 != (uint)bVar2) {
       uVar7 = bVar1 + 0x20;
       if (0x19 < bVar1 - 0x41) {
         uVar7 = (uint)bVar1;
       }
-      uVar16 = bVar2 + 0x20;
+      uVar15 = bVar2 + 0x20;
       if (0x19 < bVar2 - 0x41) {
-        uVar16 = (uint)bVar2;
+        uVar15 = (uint)bVar2;
       }
-      if (uVar7 != uVar16) {
-        lVar14 = lVar17;
-        lVar15 = 0x7fffffff;
+      if (uVar7 != uVar15) {
+        lVar13 = lVar16;
+        lVar14 = 0x7fffffff;
         goto LAB_1416ef03a;
       }
     }
-    lVar15 = lVar15 + -1;
+    lVar14 = lVar14 + -1;
   } while (uVar7 != 0);
-  iVar6 = sscanf(param_5,"%f");
-  if ((local_8d8 < auVar23._0_4_) || (24000.0 < local_8d8)) {
+  iVar6 = sscanf(entry,"%f");
+  if ((local_8d8 < auVar22._0_4_) || (24000.0 < local_8d8)) {
     bVar4 = true;
   }
   else {
     bVar4 = false;
   }
   if ((iVar6 == 1) && (!bVar4)) {
-    fVar19 = powf(local_8d8 * 4.1666666e-05,0.33333334);
-    *(float *)(*(longlong *)((longlong)param_7 + 0x70) + lVar13 * 4) = fVar19;
+    fVar18 = powf(local_8d8 * 4.1666666e-05,0.33333334);
+    *(float *)(*(longlong *)((longlong)structure + 0x70) + lVar12 * 4) = fVar18;
     goto LAB_1416ef24b;
   }
   local_8e8 = "Hpf";
@@ -1045,22 +1045,22 @@ LAB_1416eee6d:
       if (0x19 < bVar1 - 0x41) {
         uVar7 = (uint)bVar1;
       }
-      uVar16 = bVar2 + 0x20;
+      uVar15 = bVar2 + 0x20;
       if (0x19 < bVar2 - 0x41) {
-        uVar16 = (uint)bVar2;
+        uVar15 = (uint)bVar2;
       }
-      if (uVar7 != uVar16) goto LAB_1416ef24b;
+      if (uVar7 != uVar15) goto LAB_1416ef24b;
     }
-    lVar15 = lVar15 + -1;
+    lVar14 = lVar14 + -1;
     if (uVar7 == 0) break;
 LAB_1416ef0c7:
-    bVar1 = local_8a8[lVar14];
+    bVar1 = local_8a8[lVar13];
     uVar7 = (uint)bVar1;
-    bVar2 = "attenuation"[lVar14];
-    lVar14 = lVar14 + 1;
-    if (lVar15 == 0) break;
+    bVar2 = "attenuation"[lVar13];
+    lVar13 = lVar13 + 1;
+    if (lVar14 == 0) break;
   }
-  iVar6 = sscanf(param_5,"%f");
+  iVar6 = sscanf(entry,"%f");
   if ((local_8d8 < -100.0) || (120.0 < local_8d8)) {
     bVar4 = true;
   }
@@ -1068,11 +1068,11 @@ LAB_1416ef0c7:
     bVar4 = false;
   }
   if ((iVar6 == 1) && (!bVar4)) {
-    auVar25._0_4_ = powf(10.0,local_8d8 * 0.05);
-    auVar25._4_60_ = extraout_var_00;
-    auVar3 = vcmpss_avx(auVar25._0_16_,ZEXT416(0x37803e84),1);
-    auVar3 = vblendvps_avx(auVar25._0_16_,auVar23._0_16_,auVar3);
-    *(int *)(*(longlong *)((longlong)param_7 + 0x68) + lVar13 * 4) = auVar3._0_4_;
+    auVar24._0_4_ = powf(10.0,local_8d8 * 0.05);
+    auVar24._4_60_ = extraout_var_00;
+    auVar3 = vcmpss_avx(auVar24._0_16_,ZEXT416(0x37803e84),1);
+    auVar3 = vblendvps_avx(auVar24._0_16_,auVar22._0_16_,auVar3);
+    *(int *)(*(longlong *)((longlong)structure + 0x68) + lVar12 * 4) = auVar3._0_4_;
     goto LAB_1416ef24b;
   }
   local_8e8 = "Attenuation";
@@ -1085,94 +1085,94 @@ LAB_1416ef0c7:
       if (0x19 < bVar1 - 0x41) {
         uVar7 = (uint)bVar1;
       }
-      uVar16 = bVar2 + 0x20;
+      uVar15 = bVar2 + 0x20;
       if (0x19 < bVar2 - 0x41) {
-        uVar16 = (uint)bVar2;
+        uVar15 = (uint)bVar2;
       }
-      if (uVar7 != uVar16) {
-        lVar14 = lVar17;
-        lVar15 = 0x7fffffff;
+      if (uVar7 != uVar15) {
+        lVar13 = lVar16;
+        lVar14 = 0x7fffffff;
         goto LAB_1416ef0c7;
       }
     }
-    lVar15 = lVar15 + -1;
+    lVar14 = lVar14 + -1;
     if (uVar7 == 0) break;
 LAB_1416ef03a:
-    bVar1 = local_8a8[lVar14];
+    bVar1 = local_8a8[lVar13];
     uVar7 = (uint)bVar1;
-    bVar2 = (&s_lpf)[lVar14];
-    lVar14 = lVar14 + 1;
-    if (lVar15 == 0) break;
+    bVar2 = (&s_lpf)[lVar13];
+    lVar13 = lVar13 + 1;
+    if (lVar14 == 0) break;
   }
-  iVar6 = sscanf(param_5,"%f");
-  if ((local_8d8 < auVar23._0_4_) || (24000.0 < local_8d8)) {
+  iVar6 = sscanf(entry,"%f");
+  if ((local_8d8 < auVar22._0_4_) || (24000.0 < local_8d8)) {
     bVar4 = true;
   }
   else {
     bVar4 = false;
   }
   if ((iVar6 == 1) && (!bVar4)) {
-    fVar19 = powf(local_8d8 * 4.1666666e-05,0.33333334);
-    *(float *)(*(longlong *)((longlong)param_7 + 0x78) + lVar13 * 4) = fVar19;
+    fVar18 = powf(local_8d8 * 4.1666666e-05,0.33333334);
+    *(float *)(*(longlong *)((longlong)structure + 0x78) + lVar12 * 4) = fVar18;
     goto LAB_1416ef24b;
   }
   local_8e8 = "Lpf";
 LAB_1416ef20e:
   dStack_8f0 = 24000.0;
-  local_8f8 = (char *)dVar22;
+  local_8f8 = (char *)dVar21;
 LAB_1416ef22b:
-  local_8e0 = param_6;
+  local_8e0 = row_number;
   Com_PrintError(9,"ERROR: %s invalid value \'%s\' [%f, %f] col \'%s\' row %d\n");
 LAB_1416ef24b:
-  lVar14 = lVar17;
-  lVar15 = 0x7fffffff;
+  lVar13 = lVar16;
+  lVar14 = 0x7fffffff;
   do {
-    bVar1 = local_8a8[lVar14];
+    bVar1 = local_8a8[lVar13];
     uVar7 = (uint)bVar1;
-    bVar2 = "focusCone"[lVar14];
-    lVar14 = lVar14 + 1;
-    if (lVar15 == 0) break;
+    bVar2 = "focusCone"[lVar13];
+    lVar13 = lVar13 + 1;
+    if (lVar14 == 0) break;
     if ((uint)bVar1 != (uint)bVar2) {
       uVar7 = bVar1 + 0x20;
       if (0x19 < bVar1 - 0x41) {
         uVar7 = (uint)bVar1;
       }
-      uVar16 = bVar2 + 0x20;
+      uVar15 = bVar2 + 0x20;
       if (0x19 < bVar2 - 0x41) {
-        uVar16 = (uint)bVar2;
+        uVar15 = (uint)bVar2;
       }
-      if (uVar7 != uVar16) goto LAB_1416ef2b2;
+      if (uVar7 != uVar15) goto LAB_1416ef2b2;
     }
-    lVar15 = lVar15 + -1;
+    lVar14 = lVar14 + -1;
   } while (uVar7 != 0);
-  uVar7 = SND_HashName(param_5);
-  *(uint *)(*(longlong *)((longlong)param_7 + 0x88) + lVar13 * 4) = uVar7;
+  uVar7 = SND_HashName(entry);
+  *(uint *)(*(longlong *)((longlong)structure + 0x88) + lVar12 * 4) = uVar7;
 LAB_1416ef2b2:
-  lVar14 = lVar17;
-  lVar15 = 0x7fffffff;
+  lVar13 = lVar16;
+  lVar14 = 0x7fffffff;
   do {
-    bVar1 = local_8a8[lVar14];
+    bVar1 = local_8a8[lVar13];
     uVar7 = (uint)bVar1;
-    bVar2 = "focusAmount"[lVar14];
-    lVar14 = lVar14 + 1;
-    if (lVar15 == 0) break;
+    bVar2 = "focusAmount"[lVar13];
+    lVar13 = lVar13 + 1;
+    if (lVar14 == 0) break;
     if ((uint)bVar1 != (uint)bVar2) {
       uVar7 = bVar1 + 0x20;
       if (0x19 < bVar1 - 0x41) {
         uVar7 = (uint)bVar1;
       }
-      uVar16 = bVar2 + 0x20;
+      uVar15 = bVar2 + 0x20;
       if (0x19 < bVar2 - 0x41) {
-        uVar16 = (uint)bVar2;
+        uVar15 = (uint)bVar2;
       }
-      lVar11 = 0x7fffffff;
-      if (uVar7 != uVar16) {
+      lVar10 = 0x7fffffff;
+      if (uVar7 != uVar15) {
         do {
-          bVar1 = local_8a8[lVar17];
+          bVar1 = local_8a8[lVar16];
           uVar7 = (uint)bVar1;
-          bVar2 = "usedefaultvalue"[lVar17];
-          lVar17 = lVar17 + 1;
-          if (lVar11 == 0) {
+          bVar2 = "usedefaultvalue"[lVar16];
+          lVar16 = lVar16 + 1;
+          if (lVar10 == 0) {
             return -1;
           }
           if ((uint)bVar1 != (uint)bVar2) {
@@ -1180,39 +1180,39 @@ LAB_1416ef2b2:
             if (0x19 < bVar1 - 0x41) {
               uVar7 = (uint)bVar1;
             }
-            uVar16 = bVar2 + 0x20;
+            uVar15 = bVar2 + 0x20;
             if (0x19 < bVar2 - 0x41) {
-              uVar16 = (uint)bVar2;
+              uVar15 = (uint)bVar2;
             }
-            if (uVar7 != uVar16) {
+            if (uVar7 != uVar15) {
               return -1;
             }
           }
-          lVar11 = lVar11 + -1;
+          lVar10 = lVar10 + -1;
           if (uVar7 == 0) {
             return -1;
           }
         } while( true );
       }
     }
-    lVar15 = lVar15 + -1;
+    lVar14 = lVar14 + -1;
   } while (uVar7 != 0);
-  iVar6 = sscanf(param_5,"%f");
-  if ((local_8d8 < auVar23._0_4_) || (1.0 < local_8d8)) {
+  iVar6 = sscanf(entry,"%f");
+  if ((local_8d8 < auVar22._0_4_) || (1.0 < local_8d8)) {
     bVar4 = true;
   }
   else {
     bVar4 = false;
   }
   if ((iVar6 != 1) || (bVar4)) {
-    local_8e0 = param_6;
+    local_8e0 = row_number;
     local_8e8 = "FocusAmount";
     dStack_8f0 = 1.0;
-    local_8f8 = (char *)dVar22;
+    local_8f8 = (char *)dVar21;
     Com_PrintError(9,"ERROR: %s invalid value \'%s\' [%f, %f] col \'%s\' row %d\n");
   }
   else {
-    *(float *)(*(longlong *)((longlong)param_7 + 0x80) + lVar13 * 4) = local_8d8;
+    *(float *)(*(longlong *)((longlong)structure + 0x80) + lVar12 * 4) = local_8d8;
   }
   return -1;
 }
@@ -1220,7 +1220,7 @@ LAB_1416ef2b2:
 
 // 1416EFC20  SND_ParseInit  (snd/snd_db.cpp:2164)
 
-void __cdecl SND_ParseInit(SndGlobals *param_1)
+void __cdecl SND_ParseInit(SndGlobals *p_globals)
 
 {
   uint uVar1;
@@ -1230,20 +1230,20 @@ void __cdecl SND_ParseInit(SndGlobals *param_1)
   memset(ENTCHANNELS,0,0x808);
   uVar3 = 0;
   uVar2 = uVar3;
-  if (param_1->entchannelCount != 0) {
+  if (p_globals->entchannelCount != 0) {
     do {
       uVar1 = (int)uVar2 + 1;
-      ENTCHANNELS[uVar2] = param_1->entchannelInfo[uVar2].name;
+      ENTCHANNELS[uVar2] = p_globals->entchannelInfo[uVar2].name;
       uVar2 = (ulonglong)uVar1;
-    } while (uVar1 < param_1->entchannelCount);
+    } while (uVar1 < p_globals->entchannelCount);
   }
   memset(VOLMODS,0,0x408);
-  if (param_1->volmodinfoCount != 0) {
+  if (p_globals->volmodinfoCount != 0) {
     do {
-      VOLMODS[uVar3] = param_1->volmodinfo[uVar3].name;
+      VOLMODS[uVar3] = p_globals->volmodinfo[uVar3].name;
       uVar1 = (int)uVar3 + 1;
       uVar3 = (ulonglong)uVar1;
-    } while (uVar1 < param_1->volmodinfoCount);
+    } while (uVar1 < p_globals->volmodinfoCount);
   }
   return;
 }

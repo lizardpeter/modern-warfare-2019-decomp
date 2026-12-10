@@ -4,7 +4,7 @@
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_IsConnectedToFirstParty(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_IsConnectedToFirstParty(lua_State *luaVM)
 
 {
   bool bVar1;
@@ -12,12 +12,12 @@ int __cdecl LUI_CoD_LuaCall_IsConnectedToFirstParty(lua_State *param_1)
   
   iVar2 = CL_Mgr_GetControllerFromClient(LOCAL_CLIENT_0);
   bVar1 = Live_IsSignedIn(iVar2);
-  lua_pushboolean(param_1,(uint)bVar1);
-  iVar2 = lua_gettop(param_1);
+  lua_pushboolean(luaVM,(uint)bVar1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -29,7 +29,7 @@ int __cdecl LUI_CoD_LuaCall_IsConnectedToFirstParty(lua_State *param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_IsConnectedToDW(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_IsConnectedToDW(lua_State *luaVM)
 
 {
   bool bVar1;
@@ -37,12 +37,12 @@ int __cdecl LUI_CoD_LuaCall_IsConnectedToDW(lua_State *param_1)
   
   iVar2 = CL_Mgr_GetControllerFromClient(LOCAL_CLIENT_0);
   bVar1 = Live_IsConnectedToDemonware(iVar2);
-  lua_pushboolean(param_1,(uint)bVar1);
-  iVar2 = lua_gettop(param_1);
+  lua_pushboolean(luaVM,(uint)bVar1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -66,46 +66,46 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 140B49F60  Com_sprintf<256>  (<external>/workspace/iw8/shared/codware/core/core_string.h:40)
 
-int __cdecl Com_sprintf<256>(char (*param_1) [256],char *param_2)
+int __cdecl Com_sprintf<256>(char (*dest) [256],char *fmt)
 
 {
   int iVar1;
   char local_res18 [16];
   
-  iVar1 = Com_vsprintf(*param_1,0x100,param_2,local_res18);
+  iVar1 = Com_vsprintf(*dest,0x100,fmt,local_res18);
   return iVar1;
 }
 
 
 // 140B49860  LUI_CoD_LuaCall_GetNATType  (lui/lui_cod_networkinfo.cpp:42)
 
-int __cdecl LUI_CoD_LuaCall_GetNATType(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_GetNATType(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
-  long64 lVar3;
+  long64 n;
   
-  lVar3 = 0;
+  n = 0;
   bVar1 = NET_IsStarted();
   if (bVar1) {
     iVar2 = NET_GetNatType();
     if (iVar2 == 1) {
-      lVar3 = 1;
+      n = 1;
     }
     else if (iVar2 == 2) {
-      lVar3 = 2;
+      n = 2;
     }
     else if (iVar2 == 3) {
-      lVar3 = 3;
+      n = 3;
     }
   }
-  lua_pushinteger(param_1,lVar3);
-  iVar2 = lua_gettop(param_1);
+  lua_pushinteger(luaVM,n);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -115,7 +115,7 @@ int __cdecl LUI_CoD_LuaCall_GetNATType(lua_State *param_1)
 
 // 140B49910  LUI_CoD_LuaCall_GetBandwidth  (lui/lui_cod_networkinfo.cpp:68)
 
-int __cdecl LUI_CoD_LuaCall_GetBandwidth(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_GetBandwidth(lua_State *luaVM)
 
 {
   bool bVar1;
@@ -126,12 +126,12 @@ int __cdecl LUI_CoD_LuaCall_GetBandwidth(lua_State *param_1)
   if (!bVar1) {
     iVar2 = Online_GetUploadSpeed();
   }
-  lua_pushnumber(param_1,(double)iVar2);
-  iVar2 = lua_gettop(param_1);
+  lua_pushnumber(luaVM,(double)iVar2);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -141,19 +141,19 @@ int __cdecl LUI_CoD_LuaCall_GetBandwidth(lua_State *param_1)
 
 // 140B499A0  LUI_CoD_LuaCall_IsOnWirelessConnection  (lui/lui_cod_networkinfo.cpp:81)
 
-int __cdecl LUI_CoD_LuaCall_IsOnWirelessConnection(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_IsOnWirelessConnection(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
   
   bVar1 = Live_IsOnWifi();
-  lua_pushboolean(param_1,(uint)bVar1);
-  iVar2 = lua_gettop(param_1);
+  lua_pushboolean(luaVM,(uint)bVar1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -166,7 +166,7 @@ int __cdecl LUI_CoD_LuaCall_IsOnWirelessConnection(lua_State *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl LUI_CoD_LuaCall_GetNetworkRegionString(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_GetNetworkRegionString(lua_State *luaVM)
 
 {
   int iVar1;
@@ -186,12 +186,12 @@ int __cdecl LUI_CoD_LuaCall_GetNetworkRegionString(lua_State *param_1)
     local_128 = pcVar2;
     Com_sprintf<256>(&local_118,"%s, %s, %s");
   }
-  lua_pushstring(param_1,local_118);
-  iVar1 = lua_gettop(param_1);
+  lua_pushstring(luaVM,local_118);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -204,7 +204,7 @@ int __cdecl LUI_CoD_LuaCall_GetNetworkRegionString(lua_State *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl LUI_CoD_LuaCall_GetExternalIP(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_GetExternalIP(lua_State *luaVM)
 
 {
   longlong *plVar1;
@@ -289,7 +289,7 @@ int __cdecl LUI_CoD_LuaCall_GetExternalIP(lua_State *param_1)
       UNLOCK();
       this = bdCommonAddr::getPublicAddr(local_68);
       bdAddr::toString(this,local_58,0x40);
-      lua_pushstring(param_1,local_58);
+      lua_pushstring(luaVM,local_58);
       LOCK();
       lVar2 = *plVar1;
       *(int *)plVar1 = (int)*plVar1 + -1;
@@ -299,12 +299,12 @@ int __cdecl LUI_CoD_LuaCall_GetExternalIP(lua_State *param_1)
       }
     }
   }
-  lua_pushstring(param_1,local_58);
-  iVar4 = lua_gettop(param_1);
+  lua_pushstring(luaVM,local_58);
+  iVar4 = lua_gettop(luaVM);
   if (iVar4 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -317,7 +317,7 @@ int __cdecl LUI_CoD_LuaCall_GetExternalIP(lua_State *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl LUI_CoD_LuaCall_GetInternalIP(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_GetInternalIP(lua_State *luaVM)
 
 {
   longlong *plVar1;
@@ -411,12 +411,12 @@ int __cdecl LUI_CoD_LuaCall_GetInternalIP(lua_State *param_1)
       }
     }
   }
-  lua_pushstring(param_1,local_58);
-  iVar4 = lua_gettop(param_1);
+  lua_pushstring(luaVM,local_58);
+  iVar4 = lua_gettop(luaVM);
   if (iVar4 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -430,7 +430,7 @@ int __cdecl LUI_CoD_LuaCall_GetInternalIP(lua_State *param_1)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_GetFenceStateString(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_GetFenceStateString(lua_State *luaVM)
 
 {
   char cVar1;
@@ -466,12 +466,12 @@ int __cdecl LUI_CoD_LuaCall_GetFenceStateString(lua_State *param_1)
     lVar5 = lVar5 + 2;
   } while (uVar4 < 0x14);
   local_70 = 0;
-  lua_pushstring(param_1,local_98);
-  iVar2 = lua_gettop(param_1);
+  lua_pushstring(luaVM,local_98);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -483,16 +483,16 @@ int __cdecl LUI_CoD_LuaCall_GetFenceStateString(lua_State *param_1)
 
 /* WARNING: Enum "DcQosResult": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_HasValidDCQoSResult(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_HasValidDCQoSResult(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
   
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 != 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: NetworkInfo.HasValidDCQoSResult()\n");
+    luaL_error(luaVM,"USAGE: NetworkInfo.HasValidDCQoSResult()\n");
   }
   bVar1 = Online_DcQos_IsResultValid(DCQOS_RESULT_COUNT);
   if (bVar1) {
@@ -504,12 +504,12 @@ int __cdecl LUI_CoD_LuaCall_HasValidDCQoSResult(lua_State *param_1)
   }
   iVar2 = 0;
 LAB_140b49711:
-  lua_pushboolean(param_1,iVar2);
-  iVar2 = lua_gettop(param_1);
+  lua_pushboolean(luaVM,iVar2);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -519,26 +519,26 @@ LAB_140b49711:
 
 // 140B49FE0  LUI_CoD_RegisterNetworkInfoFunctions  (lui/lui_cod_networkinfo.cpp:208)
 
-void __cdecl LUI_CoD_RegisterNetworkInfoFunctions(lua_State *param_1)
+void __cdecl LUI_CoD_RegisterNetworkInfoFunctions(lua_State *luaVM)
 
 {
-  luaL_register(param_1,"NetworkInfo",NetworkInfo_Methods);
-  lua_settop(param_1,-2);
+  luaL_register(luaVM,"NetworkInfo",NetworkInfo_Methods);
+  lua_settop(luaVM,-2);
   return;
 }
 
 
 // 140B49FA0  LOG2<int>  (universal/com_math.h:706)
 
-int __cdecl LOG2<int>(int param_1)
+int __cdecl LOG2<int>(int n)
 
 {
   int iVar1;
   
-  if (param_1 < 2) {
+  if (n < 2) {
     return 1;
   }
-  iVar1 = LOG2<int>(param_1 / 2);
+  iVar1 = LOG2<int>(n / 2);
   return iVar1 + 1;
 }
 

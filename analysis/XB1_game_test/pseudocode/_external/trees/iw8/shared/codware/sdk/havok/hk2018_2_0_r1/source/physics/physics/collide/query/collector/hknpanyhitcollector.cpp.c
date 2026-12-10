@@ -4,33 +4,33 @@
 
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
-void __thiscall hknpAnyHitCollector::addHit(hknpAnyHitCollector *this,hknpCollisionResult *param_1)
+void __thiscall hknpAnyHitCollector::addHit(hknpAnyHitCollector *this,hknpCollisionResult *hit)
 
 {
   ulong64 uVar1;
   
   if (*(int *)&this->field_0xc == 0) {
-    uVar1 = (param_1->m_position).m_quad.m128_u64[1];
-    *(ulong64 *)&this->field_0x30 = (param_1->m_position).m_quad.m128_u64[0];
+    uVar1 = (hit->m_position).m_quad.m128_u64[1];
+    *(ulong64 *)&this->field_0x30 = (hit->m_position).m_quad.m128_u64[0];
     *(ulong64 *)&this->field_0x38 = uVar1;
-    uVar1 = (param_1->m_normal).m_quad.m128_u64[1];
-    *(ulong64 *)&this->field_0x40 = (param_1->m_normal).m_quad.m128_u64[0];
+    uVar1 = (hit->m_normal).m_quad.m128_u64[1];
+    *(ulong64 *)&this->field_0x40 = (hit->m_normal).m_quad.m128_u64[0];
     *(ulong64 *)&this->field_0x48 = uVar1;
-    *(float *)&this->field_0x50 = param_1->m_fraction;
-    *(uint *)&this->field_0x58 = (param_1->m_queryBodyInfo).m_bodyId.m_serialAndIndex;
-    *(uint *)&this->field_0x5c = (param_1->m_queryBodyInfo).m_shapeKey.m_value;
-    *(Enum *)&this->field_0x60 = (param_1->m_queryBodyInfo).m_levelOfDetail;
-    *(hknpMaterialId *)&this->field_0x68 = (param_1->m_queryBodyInfo).m_filterData.m_materialId;
-    *(uint *)&this->field_0x6c = (param_1->m_queryBodyInfo).m_filterData.m_collisionFilterInfo;
-    *(ulong64 *)&this->field_0x70 = (param_1->m_queryBodyInfo).m_filterData.m_userData;
-    *(uint *)&this->field_0x78 = (param_1->m_hitBodyInfo).m_bodyId.m_serialAndIndex;
-    *(uint *)&this->field_0x7c = (param_1->m_hitBodyInfo).m_shapeKey.m_value;
-    *(Enum *)&this->field_0x80 = (param_1->m_hitBodyInfo).m_levelOfDetail;
-    *(hknpMaterialId *)&this->field_0x88 = (param_1->m_hitBodyInfo).m_filterData.m_materialId;
-    *(uint *)&this->field_0x8c = (param_1->m_hitBodyInfo).m_filterData.m_collisionFilterInfo;
-    *(ulong64 *)&this->field_0x90 = (param_1->m_hitBodyInfo).m_filterData.m_userData;
-    *(Enum *)&this->field_0x98 = param_1->m_queryType;
-    *(uint *)&this->field_0x9c = (param_1->m_rayCastResult).m_value;
+    *(float *)&this->field_0x50 = hit->m_fraction;
+    *(uint *)&this->field_0x58 = (hit->m_queryBodyInfo).m_bodyId.m_serialAndIndex;
+    *(uint *)&this->field_0x5c = (hit->m_queryBodyInfo).m_shapeKey.m_value;
+    *(Enum *)&this->field_0x60 = (hit->m_queryBodyInfo).m_levelOfDetail;
+    *(hknpMaterialId *)&this->field_0x68 = (hit->m_queryBodyInfo).m_filterData.m_materialId;
+    *(uint *)&this->field_0x6c = (hit->m_queryBodyInfo).m_filterData.m_collisionFilterInfo;
+    *(ulong64 *)&this->field_0x70 = (hit->m_queryBodyInfo).m_filterData.m_userData;
+    *(uint *)&this->field_0x78 = (hit->m_hitBodyInfo).m_bodyId.m_serialAndIndex;
+    *(uint *)&this->field_0x7c = (hit->m_hitBodyInfo).m_shapeKey.m_value;
+    *(Enum *)&this->field_0x80 = (hit->m_hitBodyInfo).m_levelOfDetail;
+    *(hknpMaterialId *)&this->field_0x88 = (hit->m_hitBodyInfo).m_filterData.m_materialId;
+    *(uint *)&this->field_0x8c = (hit->m_hitBodyInfo).m_filterData.m_collisionFilterInfo;
+    *(ulong64 *)&this->field_0x90 = (hit->m_hitBodyInfo).m_filterData.m_userData;
+    *(Enum *)&this->field_0x98 = hit->m_queryType;
+    *(uint *)&this->field_0x9c = (hit->m_rayCastResult).m_value;
     *(undefined4 *)&this->field_0xc = 1;
     *(undefined1 (*) [16])&this->field_0x10 = ZEXT816(0) << 0x20;
     this->field_0x20 = 1;

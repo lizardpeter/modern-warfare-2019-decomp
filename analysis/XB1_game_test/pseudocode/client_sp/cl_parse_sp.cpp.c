@@ -19,7 +19,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl CL_ParseSP_ShowNet(msg_t *param_1,char *param_2)
+void __cdecl CL_ParseSP_ShowNet(msg_t *msg,char *s)
 
 {
   dvar_t *pdVar1;
@@ -50,7 +50,7 @@ void __cdecl CL_ParseSP_ShowNet(msg_t *param_1,char *param_2)
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CL_ParseSP_TransferPlayerstate(int param_1,playerState_s *param_2)
+void __cdecl CL_ParseSP_TransferPlayerstate(int clientNum,playerState_s *ps)
 
 {
   bool bVar1;
@@ -70,7 +70,7 @@ void __cdecl CL_ParseSP_TransferPlayerstate(int param_1,playerState_s *param_2)
                        "%s\n\tShould not use this function when more than one local clients are possible."
                       );
   }
-  if (param_1 != 0) {
+  if (clientNum != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_parse_sp.cpp",0x39,
                        ASSERT_TYPE_ASSERT,"(clientNum == CL_GetOnlyLocalClientNum())","%s");
@@ -92,7 +92,7 @@ void __cdecl CL_ParseSP_TransferPlayerstate(int param_1,playerState_s *param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_active_client_sp.h",0x55
                        ,ASSERT_TYPE_ASSERT,"(ms_activeClients[localClientNum])","%s");
   }
-  memcpy(ClActiveClient::ms_activeClients[0][1].weightedDx,param_2,0x53a4);
+  memcpy(ClActiveClient::ms_activeClients[0][1].weightedDx,ps,0x53a4);
   return;
 }
 
@@ -103,14 +103,15 @@ void __cdecl CL_ParseSP_TransferPlayerstate(int param_1,playerState_s *param_2)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CL_ParseSP_ParseCommandString(LocalClientNum_t param_1,ServerCommandsSP *param_2)
+void __cdecl
+CL_ParseSP_ParseCommandString(LocalClientNum_t localClientNum,ServerCommandsSP *serverCommands)
 
 {
   ClConnection *pCVar1;
   uint uVar2;
   uint uVar3;
   
-  if ((uint)cl_maxLocalClients <= param_1) {
+  if ((uint)cl_maxLocalClients <= localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_connection_sp.h",0x31,
                        ASSERT_TYPE_ASSERT,
@@ -122,13 +123,14 @@ void __cdecl CL_ParseSP_ParseCommandString(LocalClientNum_t param_1,ServerComman
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_connection_sp.h",0x32,
                        ASSERT_TYPE_ASSERT,"(ms_activeConnectionType == GameModeType::SP)","%s");
   }
-  if (ClConnection::ms_connections[(int)param_1] == (ClConnection *)0x0) {
+  if (ClConnection::ms_connections[(int)localClientNum] == (ClConnection *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_connection_sp.h",0x33,
                        ASSERT_TYPE_ASSERT,"(ms_connections[localClientNum])","%s");
   }
-  pCVar1 = ClConnection::ms_connections[(int)param_1];
-  CG_ServerCmdSP_WaitNewServerCommands(param_1,*(int *)((longlong)&pCVar1[0x2043]._padding_ + 4));
+  pCVar1 = ClConnection::ms_connections[(int)localClientNum];
+  CG_ServerCmdSP_WaitNewServerCommands
+            (localClientNum,*(int *)((longlong)&pCVar1[0x2043]._padding_ + 4));
   if (pCVar1[0x2043].m_localClientNum ==
       *(LocalClientNum_t *)((longlong)&pCVar1[0x2043]._padding_ + 4)) {
     if ((int)pCVar1[0x2043]._padding_ != 0) {
@@ -136,18 +138,20 @@ void __cdecl CL_ParseSP_ParseCommandString(LocalClientNum_t param_1,ServerComman
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_parse_sp.cpp",0x67,
                          ASSERT_TYPE_ASSERT,"(!clcData->serverCommands.header.rover)","%s\n\t%s");
     }
-    if (*(int *)((longlong)&pCVar1[0x2043]._padding_ + 4) - (param_2->header).sequence < 1) {
-      if (*(int *)((longlong)&pCVar1[0x2043]._padding_ + 4) != (param_2->header).sequence) {
-        pCVar1[0x2043]._padding_ = *(longlong *)&param_2->header;
-        pCVar1[0x2043].m_localClientNum = (param_2->header).sent;
-        memcpy(&pCVar1[0x2043].m_numPacketsReceived,param_2->buf,(longlong)(param_2->header).rover);
-        uVar2 = (param_2->header).sent + 1;
-        if ((int)uVar2 <= (param_2->header).sequence) {
+    if (*(int *)((longlong)&pCVar1[0x2043]._padding_ + 4) - (serverCommands->header).sequence < 1) {
+      if (*(int *)((longlong)&pCVar1[0x2043]._padding_ + 4) != (serverCommands->header).sequence) {
+        pCVar1[0x2043]._padding_ = *(longlong *)&serverCommands->header;
+        pCVar1[0x2043].m_localClientNum = (serverCommands->header).sent;
+        memcpy(&pCVar1[0x2043].m_numPacketsReceived,serverCommands->buf,
+               (longlong)(serverCommands->header).rover);
+        uVar2 = (serverCommands->header).sent + 1;
+        if ((int)uVar2 <= (serverCommands->header).sequence) {
           do {
             uVar3 = uVar2 + 1;
-            (&pCVar1[0x2243].m_numPacketsReceived)[uVar2 & 0x7f] = param_2->commands[uVar2 & 0x7f];
+            (&pCVar1[0x2243].m_numPacketsReceived)[uVar2 & 0x7f] =
+                 serverCommands->commands[uVar2 & 0x7f];
             uVar2 = uVar3;
-          } while ((int)uVar3 <= (param_2->header).sequence);
+          } while ((int)uVar3 <= (serverCommands->header).sequence);
         }
       }
       return;
@@ -184,18 +188,18 @@ void __cdecl CL_ParseSP_ParseCommandString(LocalClientNum_t param_1,ServerComman
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-void __cdecl CL_ParseSP_ParseServerMessage(msg_t *param_1)
+void __cdecl CL_ParseSP_ParseServerMessage(msg_t *msg)
 
 {
   bool bVar1;
   dvar_t *pdVar2;
   dvar_t *pdVar3;
-  LocalClientNum_t LVar4;
-  uint uVar5;
-  uint uVar6;
-  long64 lVar7;
-  CG_GlassPieceChangeWithIndex *pCVar8;
-  int iVar9;
+  LocalClientNum_t localClientNum;
+  uint pieceChangeArraySize;
+  uint pieceChangeCount;
+  long64 lVar4;
+  CG_GlassPieceChangeWithIndex *pieceChangeArray;
+  int iVar5;
   
   pdVar2 = DVARINT_cl_shownet;
   if (DVARINT_cl_shownet == (dvar_t *)0x0) {
@@ -221,26 +225,26 @@ void __cdecl CL_ParseSP_ParseServerMessage(msg_t *param_1)
   }
   bVar1 = false;
   while( true ) {
-    if (param_1->cursize < param_1->readcount) {
+    if (msg->cursize < msg->readcount) {
       Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x14423ccc0);
     }
-    lVar7 = MSG_ReadBits(param_1,4);
+    lVar4 = MSG_ReadBits(msg,4);
     pdVar2 = DVARINT_cl_shownet;
-    iVar9 = (int)lVar7;
-    if (0xffffffff < lVar7 + 0x80000000U) {
+    iVar5 = (int)lVar4;
+    if (0xffffffff < lVar4 + 0x80000000U) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                          ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
     }
-    if (iVar9 == 1) {
-      CL_ParseSP_ShowNet(param_1,"END OF MESSAGE");
+    if (iVar5 == 1) {
+      CL_ParseSP_ShowNet(msg,"END OF MESSAGE");
       return;
     }
     if (DVARINT_cl_shownet == (dvar_t *)0x0) break;
     Dvar_CheckFrontendServerThread(DVARINT_cl_shownet);
     pdVar3 = DVARINT_cl_shownet;
     if (1 < (pdVar2->current).integer) {
-      if (SVC_STRINGS_SP[iVar9] == (char *)0x0) {
+      if (SVC_STRINGS_SP[iVar5] == (char *)0x0) {
         Com_Printf(0xe,"%3i:BAD CMD %i\n");
       }
       else {
@@ -256,26 +260,26 @@ void __cdecl CL_ParseSP_ParseServerMessage(msg_t *param_1)
         }
       }
     }
-    if (iVar9 == 0) {
+    if (iVar5 == 0) {
       if (bVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_parse_sp.cpp",0xb6,
                            ASSERT_TYPE_ASSERT,"(!parsedSnapshot)","%s");
       }
       bVar1 = true;
-      cls.snap.serverTime = MSG_ReadLong(param_1);
+      cls.snap.serverTime = MSG_ReadLong(msg);
       cls.snap.snapFlags = 0;
-      LVar4 = CL_GetOnlyLocalClientNum();
-      pCVar8 = CL_Glass_GetChangesBuffer(LVar4);
-      uVar5 = CL_Glass_GetChangesBufferSize();
-      uVar6 = BG_Glass_ReadChanges(param_1,pCVar8,uVar5);
-      if (uVar5 < uVar6) {
+      localClientNum = CL_GetOnlyLocalClientNum();
+      pieceChangeArray = CL_Glass_GetChangesBuffer(localClientNum);
+      pieceChangeArraySize = CL_Glass_GetChangesBufferSize();
+      pieceChangeCount = BG_Glass_ReadChanges(msg,pieceChangeArray,pieceChangeArraySize);
+      if (pieceChangeArraySize < pieceChangeCount) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_parse_sp.cpp",0x48,
                            ASSERT_TYPE_ASSERT,"( glassChangeCount ) <= ( glassPieceChangesSize )",
                            "%s <= %s\n\t%i, %i");
       }
-      BG_Glass_RecordChanges(pCVar8,uVar6);
+      BG_Glass_RecordChanges(pieceChangeArray,pieceChangeCount);
       pdVar2 = DVARINT_cl_shownet;
       if (DVARINT_cl_shownet == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -315,10 +319,10 @@ void __cdecl CL_ParseSP_ParseServerMessage(msg_t *param_1)
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-void __cdecl CL_ParseSP_SetScriptableChecksum(uint param_1)
+void __cdecl CL_ParseSP_SetScriptableChecksum(uint scriptableChecksum)
 
 {
-  cls.m_scriptableNetChecksum = param_1;
+  cls.m_scriptableNetChecksum = scriptableChecksum;
   return;
 }
 

@@ -297,16 +297,16 @@ bool __cdecl Lobby_IsHostDedicated(void)
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-PartyMember * __cdecl Lobby_GetMember(uint param_1)
+PartyMember * __cdecl Lobby_GetMember(uint memberIndex)
 
 {
-  if (199 < param_1) {
+  if (199 < memberIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\lobbycommon.cpp",0x4f,
                        ASSERT_TYPE_ASSERT,"(unsigned)( memberIndex ) < (unsigned)( 200 )",
                        "memberIndex doesn\'t index MAX_PARTY_MEMBERS\n\t%i not in [0, %i)");
   }
-  return g_lobbyData.party.partyMembers + param_1;
+  return g_lobbyData.party.partyMembers + memberIndex;
 }
 
 
@@ -341,29 +341,29 @@ PartyHostData * __cdecl Lobby_GetHostData(void)
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl Lobby_GetHostXuid(XUID *param_1)
+int __cdecl Lobby_GetHostXuid(XUID *outHostXuid)
 
 {
   bool bVar1;
-  uint uVar2;
-  int iVar3;
-  XUID XVar4;
+  uint memberIndex;
+  int iVar2;
+  XUID XVar3;
   
-  if (param_1 == (XUID *)0x0) {
+  if (outHostXuid == (XUID *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\lobbycommon.cpp",0x60,
                        ASSERT_TYPE_ASSERT,"(outHostXuid)","%s");
   }
-  XVar4 = XUID::NullXUID();
-  XUID::operator=(param_1,(XUID *)XVar4.m_id);
+  XVar3 = XUID::NullXUID();
+  XUID::operator=(outHostXuid,(XUID *)XVar3.m_id);
   if (g_lobbyData.party.inParty != 0) {
     bVar1 = Party_IsHostDedicated(&g_lobbyData.party);
     if (!bVar1) {
-      uVar2 = Party_HostNum(&g_lobbyData.party);
-      iVar3 = Party_IsMemberIndexDataAvailable(&g_lobbyData.party,uVar2);
-      if (iVar3 != 0) {
-        XVar4 = Party_GetXuid((PartyData *)&stack0x00000008,0x4bbbc440);
-        XUID::operator=(param_1,(XUID *)XVar4.m_id);
+      memberIndex = Party_HostNum(&g_lobbyData.party);
+      iVar2 = Party_IsMemberIndexDataAvailable(&g_lobbyData.party,memberIndex);
+      if (iVar2 != 0) {
+        XVar3 = Party_GetXuid((PartyData *)&stack0x00000008,0x4bbbc440);
+        XUID::operator=(outHostXuid,(XUID *)XVar3.m_id);
         return 1;
       }
     }

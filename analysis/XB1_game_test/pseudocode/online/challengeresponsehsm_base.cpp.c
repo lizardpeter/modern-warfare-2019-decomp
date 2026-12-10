@@ -8,7 +8,7 @@
 /* WARNING: Enum "eHSMEvents": Some values do not have unique names */
 
 char * __thiscall
-ChallengeResponseHSM_base::ConvertEventToString(ChallengeResponseHSM_base *this,eHSMEvents param_1)
+ChallengeResponseHSM_base::ConvertEventToString(ChallengeResponseHSM_base *this,eHSMEvents event)
 
 {
   char *local_a8 [4];
@@ -29,7 +29,7 @@ ChallengeResponseHSM_base::ConvertEventToString(ChallengeResponseHSM_base *this,
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)local_a8;
-  if (param_1 == HSM_NO_EVENT) {
+  if (event == HSM_NO_EVENT) {
     return "HSM_NO_EVENT";
   }
   local_a8[0] = "PROCESS_CHALLENGE";
@@ -50,7 +50,7 @@ ChallengeResponseHSM_base::ConvertEventToString(ChallengeResponseHSM_base *this,
   local_30 = "HSM_EVENT_ON_RETURN_PARENT";
   local_28 = "HSM_EVENT_TIMER0";
   local_20 = "HSM_EVENT_TIMER1";
-  return local_a8[(int)param_1];
+  return local_a8[(int)event];
 }
 
 
@@ -62,7 +62,7 @@ ChallengeResponseHSM_base::ConvertEventToString(ChallengeResponseHSM_base *this,
 /* WARNING: Enum "eHSMEvents": Some values do not have unique names */
 
 char * __thiscall
-ChallengeResponseHSM_base::ConvertStateToString(ChallengeResponseHSM_base *this,eHSMStates param_1)
+ChallengeResponseHSM_base::ConvertStateToString(ChallengeResponseHSM_base *this,eHSMStates state)
 
 {
   char *local_58 [4];
@@ -73,10 +73,10 @@ ChallengeResponseHSM_base::ConvertStateToString(ChallengeResponseHSM_base *this,
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)local_58;
-  if (param_1 == __HSM_EVENT_NOT_HANDLED__) {
+  if (state == __HSM_EVENT_NOT_HANDLED__) {
     return "__HSM_EVENT_NOT_HANDLED__";
   }
-  if (param_1 == __HSM_NO_STATE__) {
+  if (state == __HSM_NO_STATE__) {
     return "__HSM_NO_STATE__";
   }
   local_58[0] = "ChallengeResponseHSM";
@@ -87,7 +87,7 @@ ChallengeResponseHSM_base::ConvertStateToString(ChallengeResponseHSM_base *this,
   local_30 = "st_send_response_failure";
   local_28 = "st_wait_for_task";
   local_20 = "st_response_failure";
-  return local_58[(int)param_1];
+  return local_58[(int)state];
 }
 
 
@@ -155,12 +155,12 @@ ChallengeResponseHSM_base::HSM_GetCurrentState(ChallengeResponseHSM_base *this)
 /* WARNING: Enum "eHSMEvents": Some values do not have unique names */
 
 eHSMStates __thiscall
-ChallengeResponseHSM_base::HSM_GetParentState(ChallengeResponseHSM_base *this,eHSMStates param_1)
+ChallengeResponseHSM_base::HSM_GetParentState(ChallengeResponseHSM_base *this,eHSMStates state)
 
 {
   eHSMStates eVar1;
   
-  eVar1 = HSM_CallStateFunction(this,param_1,HSM_EVENT_ON_RETURN_PARENT);
+  eVar1 = HSM_CallStateFunction(this,state,HSM_EVENT_ON_RETURN_PARENT);
   return eVar1;
 }
 
@@ -171,7 +171,7 @@ ChallengeResponseHSM_base::HSM_GetParentState(ChallengeResponseHSM_base *this,eH
 /* WARNING: Enum "eHSMEvents": Some values do not have unique names */
 
 bool __thiscall
-ChallengeResponseHSM_base::HSM_IsInState(ChallengeResponseHSM_base *this,eHSMStates param_1)
+ChallengeResponseHSM_base::HSM_IsInState(ChallengeResponseHSM_base *this,eHSMStates state)
 
 {
   eHSMStates *peVar1;
@@ -181,7 +181,7 @@ ChallengeResponseHSM_base::HSM_IsInState(ChallengeResponseHSM_base *this,eHSMSta
     lVar2 = 0;
     peVar1 = this->m_HSMStateStack;
     do {
-      if (*peVar1 == param_1) {
+      if (*peVar1 == state) {
         return true;
       }
       lVar2 = lVar2 + 1;
@@ -312,8 +312,8 @@ void __thiscall ChallengeResponseHSM_base::HSM_Shutdown(ChallengeResponseHSM_bas
 
 {
   int iVar1;
-  eHSMStates eVar2;
-  char *pcVar3;
+  eHSMStates state;
+  char *pcVar2;
   undefined1 auStack_148 [32];
   char *local_128;
   char local_118 [256];
@@ -323,16 +323,16 @@ void __thiscall ChallengeResponseHSM_base::HSM_Shutdown(ChallengeResponseHSM_bas
   if (this->m_HSMCurrentState != __HSM_NO_STATE__) {
     iVar1 = this->m_HSMStateStackSize;
     while (0 < iVar1) {
-      eVar2 = this->m_HSMStateStack[(longlong)iVar1 + -1];
-      if (eVar2 < __HSM_NUM_TOTAL_STATES__) {
+      state = this->m_HSMStateStack[(longlong)iVar1 + -1];
+      if (state < __HSM_NUM_TOTAL_STATES__) {
         if (this->m_HSMVerboseDebug == true) {
-          pcVar3 = ConvertEventToString(this,HSM_EVENT_ON_EXIT);
-          ConvertStateToString(this,eVar2);
-          local_128 = pcVar3;
+          pcVar2 = ConvertEventToString(this,HSM_EVENT_ON_EXIT);
+          ConvertStateToString(this,state);
+          local_128 = pcVar2;
           sprintf(local_118,"%s called for state %s with event %s\n");
           (**(code **)(this->_padding_ + 0x38))(this,local_118);
         }
-        (*(code *)m_HSMStateFunctionList[(int)eVar2])(this,9);
+        (*(code *)m_HSMStateFunctionList[(int)state])(this,9);
       }
       iVar1 = this->m_HSMStateStackSize;
     }
@@ -389,7 +389,7 @@ void __thiscall ChallengeResponseHSM_base::HSM_OnExitState(ChallengeResponseHSM_
 /* WARNING: Enum "eHSMEvents": Some values do not have unique names */
 
 void __thiscall
-ChallengeResponseHSM_base::HSM_OnEnterState(ChallengeResponseHSM_base *this,eHSMStates param_1)
+ChallengeResponseHSM_base::HSM_OnEnterState(ChallengeResponseHSM_base *this,eHSMStates newState)
 
 {
   eHSMStates eVar1;
@@ -404,12 +404,12 @@ ChallengeResponseHSM_base::HSM_OnEnterState(ChallengeResponseHSM_base *this,eHSM
                        ,0xcf,ASSERT_TYPE_ASSERT,"(m_HSMStateStackSize <= __HSM_MAX_STATE_DEPTH__)",
                        "%s");
   }
-  this->m_HSMStateStack[this->m_HSMStateStackSize] = param_1;
+  this->m_HSMStateStack[this->m_HSMStateStackSize] = newState;
   eVar1 = this->m_HSMStateStack[this->m_HSMStateStackSize];
   this->m_HSMStateStackSize = this->m_HSMStateStackSize + 1;
   this->m_HSMCurrentState = eVar1;
   if (this->m_HSMVerboseDebug == true) {
-    ConvertStateToString(this,param_1);
+    ConvertStateToString(this,newState);
     sprintf(local_118,"%s called for state %s new stack size %d\n");
     (**(code **)(this->_padding_ + 0x38))(this,local_118);
   }
@@ -426,7 +426,7 @@ ChallengeResponseHSM_base::HSM_OnEnterState(ChallengeResponseHSM_base *this,eHSM
 
 eHSMStates __thiscall
 ChallengeResponseHSM_base::HSM_CallStateFunction
-          (ChallengeResponseHSM_base *this,eHSMStates param_1,eHSMEvents param_2)
+          (ChallengeResponseHSM_base *this,eHSMStates state,eHSMEvents event)
 
 {
   eHSMStates eVar1;
@@ -437,16 +437,16 @@ ChallengeResponseHSM_base::HSM_CallStateFunction
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStack_158;
-  if (param_1 < __HSM_NUM_TOTAL_STATES__) {
-    if (((this->m_HSMVerboseDebug == true) && (param_2 != HSM_EVENT_ON_UPDATE)) &&
-       (param_2 != HSM_EVENT_ON_RETURN_PARENT)) {
-      pcVar2 = ConvertEventToString(this,param_2);
-      ConvertStateToString(this,param_1);
+  if (state < __HSM_NUM_TOTAL_STATES__) {
+    if (((this->m_HSMVerboseDebug == true) && (event != HSM_EVENT_ON_UPDATE)) &&
+       (event != HSM_EVENT_ON_RETURN_PARENT)) {
+      pcVar2 = ConvertEventToString(this,event);
+      ConvertStateToString(this,state);
       local_138 = pcVar2;
       sprintf(local_128,"%s called for state %s with event %s\n");
       (**(code **)(this->_padding_ + 0x38))(this,local_128);
     }
-    eVar1 = (*(code *)m_HSMStateFunctionList[(int)param_1])(this,param_2);
+    eVar1 = (*(code *)m_HSMStateFunctionList[(int)state])(this,event);
   }
   else {
     eVar1 = __HSM_NO_STATE__;
@@ -463,7 +463,7 @@ ChallengeResponseHSM_base::HSM_CallStateFunction
 /* WARNING: Enum "eHSMEvents": Some values do not have unique names */
 
 void __thiscall
-ChallengeResponseHSM_base::HSM_TriggerEvent(ChallengeResponseHSM_base *this,eHSMEvents param_1)
+ChallengeResponseHSM_base::HSM_TriggerEvent(ChallengeResponseHSM_base *this,eHSMEvents event)
 
 {
   uint uVar1;
@@ -471,11 +471,11 @@ ChallengeResponseHSM_base::HSM_TriggerEvent(ChallengeResponseHSM_base *this,eHSM
   char local_128 [256];
   ulonglong local_28;
   
-  if (param_1 < __HSM_NUM_TOTAL_EVENTS__) {
+  if (event < __HSM_NUM_TOTAL_EVENTS__) {
     local_28 = __security_cookie ^ (ulonglong)auStackY_158;
     if (this->m_HSMVerboseDebug == true) {
       ConvertStateToString(this,this->m_HSMCurrentState);
-      ConvertEventToString(this,param_1);
+      ConvertEventToString(this,event);
       sprintf(local_128,"%s with event %s called while in state %s\n");
       (**(code **)(this->_padding_ + 0x38))(this,local_128);
     }
@@ -495,7 +495,7 @@ ChallengeResponseHSM_base::HSM_TriggerEvent(ChallengeResponseHSM_base *this,eHSM
                          ,0x106,ASSERT_TYPE_ASSERT,
                          "(m_HSMEvents[ nextUnusedEventIndex ] == HSM_NO_EVENT)","%s");
     }
-    this->m_HSMEvents[uVar1] = param_1;
+    this->m_HSMEvents[uVar1] = event;
     this->m_HSMPendingEventCount = this->m_HSMPendingEventCount + 1;
   }
   return;
@@ -510,43 +510,43 @@ ChallengeResponseHSM_base::HSM_TriggerEvent(ChallengeResponseHSM_base *this,eHSM
 /* WARNING: Enum "eHSMEvents": Some values do not have unique names */
 
 void __thiscall
-ChallengeResponseHSM_base::HSM_OnEvent(ChallengeResponseHSM_base *this,eHSMEvents param_1)
+ChallengeResponseHSM_base::HSM_OnEvent(ChallengeResponseHSM_base *this,eHSMEvents event)
 
 {
-  eHSMStates eVar1;
-  int iVar2;
-  char *pcVar3;
-  longlong lVar4;
-  eHSMStates *peVar5;
+  eHSMStates state;
+  int iVar1;
+  char *pcVar2;
+  longlong lVar3;
+  eHSMStates *peVar4;
   undefined1 auStack_168 [32];
   char *local_148;
   char local_138 [256];
   ulonglong local_38;
   
-  if (param_1 < __HSM_NUM_TOTAL_EVENTS__) {
+  if (event < __HSM_NUM_TOTAL_EVENTS__) {
     local_38 = __security_cookie ^ (ulonglong)auStack_168;
-    lVar4 = (longlong)(this->m_HSMStateStackSize + -1);
-    peVar5 = this->m_HSMStateStack + lVar4;
+    lVar3 = (longlong)(this->m_HSMStateStackSize + -1);
+    peVar4 = this->m_HSMStateStack + lVar3;
     do {
-      if (lVar4 < 0) {
+      if (lVar3 < 0) {
         return;
       }
-      eVar1 = *peVar5;
-      lVar4 = lVar4 + -1;
-      peVar5 = peVar5 + -1;
-      if (st_response_failure < eVar1) {
+      state = *peVar4;
+      lVar3 = lVar3 + -1;
+      peVar4 = peVar4 + -1;
+      if (st_response_failure < state) {
         return;
       }
-      if (((this->m_HSMVerboseDebug == true) && (param_1 != HSM_EVENT_ON_UPDATE)) &&
-         (param_1 != HSM_EVENT_ON_RETURN_PARENT)) {
-        pcVar3 = ConvertEventToString(this,param_1);
-        ConvertStateToString(this,eVar1);
-        local_148 = pcVar3;
+      if (((this->m_HSMVerboseDebug == true) && (event != HSM_EVENT_ON_UPDATE)) &&
+         (event != HSM_EVENT_ON_RETURN_PARENT)) {
+        pcVar2 = ConvertEventToString(this,event);
+        ConvertStateToString(this,state);
+        local_148 = pcVar2;
         sprintf(local_138,"%s called for state %s with event %s\n");
         (**(code **)(this->_padding_ + 0x38))(this,local_138);
       }
-      iVar2 = (*(code *)m_HSMStateFunctionList[(int)eVar1])(this,param_1);
-    } while (iVar2 == -2);
+      iVar1 = (*(code *)m_HSMStateFunctionList[(int)state])(this,event);
+    } while (iVar1 == -2);
   }
   return;
 }
@@ -557,46 +557,46 @@ ChallengeResponseHSM_base::HSM_OnEvent(ChallengeResponseHSM_base *this,eHSMEvent
 /* WARNING: Enum "eHSMStates": Some values do not have unique names */
 /* WARNING: Enum "eHSMEvents": Some values do not have unique names */
 
-void __thiscall ChallengeResponseHSM_base::HSM_Update(ChallengeResponseHSM_base *this,int param_1)
+void __thiscall ChallengeResponseHSM_base::HSM_Update(ChallengeResponseHSM_base *this,int dt)
 
 {
   int iVar1;
-  eHSMEvents eVar2;
-  int iVar3;
-  int *piVar4;
+  eHSMEvents event;
+  int iVar2;
+  int *piVar3;
   
   if (this->m_HSMCurrentState != __HSM_NO_STATE__) {
-    piVar4 = this->m_HSMTimers;
-    iVar3 = 0;
+    piVar3 = this->m_HSMTimers;
+    iVar2 = 0;
     do {
-      iVar1 = *piVar4;
+      iVar1 = *piVar3;
       if (0 < iVar1) {
-        if (iVar1 < param_1) {
-          *piVar4 = 0;
+        if (iVar1 < dt) {
+          *piVar3 = 0;
         }
         else {
-          *piVar4 = iVar1 - param_1;
-          if (iVar1 - param_1 != 0) goto LAB_140b71232;
+          *piVar3 = iVar1 - dt;
+          if (iVar1 - dt != 0) goto LAB_140b71232;
         }
-        HSM_TriggerEvent(this,iVar3 + HSM_EVENT_TIMER0);
+        HSM_TriggerEvent(this,iVar2 + HSM_EVENT_TIMER0);
       }
 LAB_140b71232:
-      iVar3 = iVar3 + 1;
-      piVar4 = piVar4 + 1;
-    } while (iVar3 < 2);
-    iVar3 = this->m_HSMPendingEventCount;
-    while (0 < iVar3) {
-      eVar2 = this->m_HSMEvents[this->m_HSMPendingEventHeadIndex];
+      iVar2 = iVar2 + 1;
+      piVar3 = piVar3 + 1;
+    } while (iVar2 < 2);
+    iVar2 = this->m_HSMPendingEventCount;
+    while (0 < iVar2) {
+      event = this->m_HSMEvents[this->m_HSMPendingEventHeadIndex];
       this->m_HSMEvents[this->m_HSMPendingEventHeadIndex] = HSM_NO_EVENT;
       this->m_HSMPendingEventHeadIndex = this->m_HSMPendingEventHeadIndex + 1;
-      iVar3 = this->m_HSMPendingEventHeadIndex;
+      iVar2 = this->m_HSMPendingEventHeadIndex;
       this->m_HSMPendingEventCount = this->m_HSMPendingEventCount + -1;
-      if (0xf < iVar3) {
-        iVar3 = 0;
+      if (0xf < iVar2) {
+        iVar2 = 0;
       }
-      this->m_HSMPendingEventHeadIndex = iVar3;
-      HSM_OnEvent(this,eVar2);
-      iVar3 = this->m_HSMPendingEventCount;
+      this->m_HSMPendingEventHeadIndex = iVar2;
+      HSM_OnEvent(this,event);
+      iVar2 = this->m_HSMPendingEventCount;
     }
   }
   HSM_OnEvent(this,HSM_EVENT_ON_UPDATE);
@@ -612,38 +612,38 @@ LAB_140b71232:
 void __thiscall ChallengeResponseHSM_base::HSM_ProcessEvents(ChallengeResponseHSM_base *this)
 
 {
-  eHSMEvents eVar1;
-  int iVar2;
-  eHSMStates eVar3;
-  eHSMStates *peVar4;
-  longlong lVar5;
+  eHSMEvents event;
+  int iVar1;
+  eHSMStates eVar2;
+  eHSMStates *peVar3;
+  longlong lVar4;
   
-  iVar2 = this->m_HSMPendingEventCount;
+  iVar1 = this->m_HSMPendingEventCount;
   do {
-    if (iVar2 < 1) {
+    if (iVar1 < 1) {
       return;
     }
-    eVar1 = this->m_HSMEvents[this->m_HSMPendingEventHeadIndex];
+    event = this->m_HSMEvents[this->m_HSMPendingEventHeadIndex];
     this->m_HSMEvents[this->m_HSMPendingEventHeadIndex] = HSM_NO_EVENT;
     this->m_HSMPendingEventHeadIndex = this->m_HSMPendingEventHeadIndex + 1;
-    iVar2 = this->m_HSMPendingEventHeadIndex;
+    iVar1 = this->m_HSMPendingEventHeadIndex;
     this->m_HSMPendingEventCount = this->m_HSMPendingEventCount + -1;
-    if (0xf < iVar2) {
-      iVar2 = 0;
+    if (0xf < iVar1) {
+      iVar1 = 0;
     }
-    this->m_HSMPendingEventHeadIndex = iVar2;
-    if (eVar1 < __HSM_NUM_TOTAL_EVENTS__) {
-      lVar5 = (longlong)(this->m_HSMStateStackSize + -1);
-      peVar4 = this->m_HSMStateStack + lVar5;
+    this->m_HSMPendingEventHeadIndex = iVar1;
+    if (event < __HSM_NUM_TOTAL_EVENTS__) {
+      lVar4 = (longlong)(this->m_HSMStateStackSize + -1);
+      peVar3 = this->m_HSMStateStack + lVar4;
       do {
-        if (lVar5 < 0) break;
-        eVar3 = *peVar4;
-        peVar4 = peVar4 + -1;
-        lVar5 = lVar5 + -1;
-        eVar3 = HSM_CallStateFunction(this,eVar3,eVar1);
-      } while (eVar3 == __HSM_EVENT_NOT_HANDLED__);
+        if (lVar4 < 0) break;
+        eVar2 = *peVar3;
+        peVar3 = peVar3 + -1;
+        lVar4 = lVar4 + -1;
+        eVar2 = HSM_CallStateFunction(this,eVar2,event);
+      } while (eVar2 == __HSM_EVENT_NOT_HANDLED__);
     }
-    iVar2 = this->m_HSMPendingEventCount;
+    iVar1 = this->m_HSMPendingEventCount;
   } while( true );
 }
 
@@ -655,36 +655,35 @@ void __thiscall ChallengeResponseHSM_base::HSM_ProcessEvents(ChallengeResponseHS
 /* WARNING: Enum "eHSMStates": Some values do not have unique names */
 /* WARNING: Enum "eHSMEvents": Some values do not have unique names */
 
-void __thiscall
-ChallengeResponseHSM_base::HSM_UpdateTimers(ChallengeResponseHSM_base *this,int param_1)
+void __thiscall ChallengeResponseHSM_base::HSM_UpdateTimers(ChallengeResponseHSM_base *this,int dt)
 
 {
   int iVar1;
   int iVar2;
   uint uVar3;
   longlong lVar4;
-  eHSMEvents eVar5;
-  longlong lVar6;
+  eHSMEvents event;
+  longlong lVar5;
   undefined1 auStackY_168 [32];
   char local_138 [256];
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_168;
-  eVar5 = HSM_EVENT_TIMER0;
-  lVar6 = 0x74;
+  event = HSM_EVENT_TIMER0;
+  lVar5 = 0x74;
   lVar4 = 2;
   do {
-    iVar1 = *(int *)((longlong)this->m_HSMStateStack + lVar6 + -0x10);
+    iVar1 = *(int *)((longlong)this->m_HSMStateStack + lVar5 + -0x10);
     if (0 < iVar1) {
       iVar2 = 0;
-      if (param_1 <= iVar1) {
-        iVar2 = iVar1 - param_1;
+      if (dt <= iVar1) {
+        iVar2 = iVar1 - dt;
       }
-      *(int *)((longlong)this->m_HSMStateStack + lVar6 + -0x10) = iVar2;
-      if ((iVar2 == 0) && (eVar5 < __HSM_NUM_TOTAL_EVENTS__)) {
+      *(int *)((longlong)this->m_HSMStateStack + lVar5 + -0x10) = iVar2;
+      if ((iVar2 == 0) && (event < __HSM_NUM_TOTAL_EVENTS__)) {
         if (this->m_HSMVerboseDebug == true) {
           ConvertStateToString(this,this->m_HSMCurrentState);
-          ConvertEventToString(this,eVar5);
+          ConvertEventToString(this,event);
           sprintf(local_138,"%s with event %s called while in state %s\n");
           (**(code **)(this->_padding_ + 0x38))(this,local_138);
         }
@@ -704,12 +703,12 @@ ChallengeResponseHSM_base::HSM_UpdateTimers(ChallengeResponseHSM_base *this,int 
                              ,0x106,ASSERT_TYPE_ASSERT,
                              "(m_HSMEvents[ nextUnusedEventIndex ] == HSM_NO_EVENT)","%s");
         }
-        this->m_HSMEvents[uVar3] = eVar5;
+        this->m_HSMEvents[uVar3] = event;
         this->m_HSMPendingEventCount = this->m_HSMPendingEventCount + 1;
       }
     }
-    eVar5 = eVar5 + PROCESS_SUCCESS;
-    lVar6 = lVar6 + 4;
+    event = event + PROCESS_SUCCESS;
+    lVar5 = lVar5 + 4;
     lVar4 = lVar4 + -1;
     if (lVar4 == 0) {
       return;
@@ -727,7 +726,7 @@ ChallengeResponseHSM_base::HSM_UpdateTimers(ChallengeResponseHSM_base *this,int 
 
 void __thiscall
 ChallengeResponseHSM_base::HSM_StartTimer
-          (ChallengeResponseHSM_base *this,eHSMEvents param_1,int param_2)
+          (ChallengeResponseHSM_base *this,eHSMEvents timerId,int expirationTime)
 
 {
   undefined1 auStack_158 [32];
@@ -737,14 +736,14 @@ ChallengeResponseHSM_base::HSM_StartTimer
   
   local_28 = __security_cookie ^ (ulonglong)auStack_158;
   if (this->m_HSMVerboseDebug == true) {
-    ConvertEventToString(this,param_1);
-    local_138 = param_2;
+    ConvertEventToString(this,timerId);
+    local_138 = expirationTime;
     sprintf(local_128,"%s called for timer %s expirationTime %d\n");
     (**(code **)(this->_padding_ + 0x38))(this,local_128);
-    this->m_HSMEvents[(longlong)(int)param_1 + 3] = param_2;
+    this->m_HSMEvents[(longlong)(int)timerId + 3] = expirationTime;
   }
   else {
-    this->m_HSMEvents[(longlong)(int)param_1 + 3] = param_2;
+    this->m_HSMEvents[(longlong)(int)timerId + 3] = expirationTime;
   }
   return;
 }
@@ -758,7 +757,7 @@ ChallengeResponseHSM_base::HSM_StartTimer
 /* WARNING: Enum "eHSMEvents": Some values do not have unique names */
 
 void __thiscall
-ChallengeResponseHSM_base::HSM_StopTimer(ChallengeResponseHSM_base *this,eHSMEvents param_1)
+ChallengeResponseHSM_base::HSM_StopTimer(ChallengeResponseHSM_base *this,eHSMEvents timerId)
 
 {
   undefined1 auStack_148 [32];
@@ -768,14 +767,14 @@ ChallengeResponseHSM_base::HSM_StopTimer(ChallengeResponseHSM_base *this,eHSMEve
   
   local_18 = __security_cookie ^ (ulonglong)auStack_148;
   if (this->m_HSMVerboseDebug == true) {
-    ConvertEventToString(this,param_1);
-    local_128 = this->m_HSMEvents[(longlong)(int)param_1 + 3];
+    ConvertEventToString(this,timerId);
+    local_128 = this->m_HSMEvents[(longlong)(int)timerId + 3];
     sprintf(local_118,"%s called for timer %s time left on timer %d\n");
     (**(code **)(this->_padding_ + 0x38))(this,local_118);
-    this->m_HSMEvents[(longlong)(int)param_1 + 3] = PROCESS_CHALLENGE;
+    this->m_HSMEvents[(longlong)(int)timerId + 3] = PROCESS_CHALLENGE;
   }
   else {
-    this->m_HSMEvents[(longlong)(int)param_1 + 3] = PROCESS_CHALLENGE;
+    this->m_HSMEvents[(longlong)(int)timerId + 3] = PROCESS_CHALLENGE;
   }
   return;
 }
@@ -790,7 +789,7 @@ ChallengeResponseHSM_base::HSM_StopTimer(ChallengeResponseHSM_base *this,eHSMEve
 
 int __thiscall
 ChallengeResponseHSM_base::HSM_GetPathToState
-          (ChallengeResponseHSM_base *this,eHSMStates param_1,eHSMStates *param_2)
+          (ChallengeResponseHSM_base *this,eHSMStates newHSMState,eHSMStates *statePathOut)
 
 {
   eHSMStates eVar1;
@@ -812,15 +811,15 @@ ChallengeResponseHSM_base::HSM_GetPathToState
                          ,0x179,ASSERT_TYPE_ASSERT,"(currentPathDepth < __HSM_MAX_STATE_DEPTH__)",
                          "%s");
     }
-    aeStack_58[lVar4] = param_1;
+    aeStack_58[lVar4] = newHSMState;
     iVar2 = iVar3 + 1;
     lVar4 = lVar4 + 1;
     eVar1 = __HSM_NO_STATE__;
-    if (param_1 < __HSM_NUM_TOTAL_STATES__) {
-      eVar1 = (*(code *)m_HSMStateFunctionList[(int)param_1])(this,0xf);
+    if (newHSMState < __HSM_NUM_TOTAL_STATES__) {
+      eVar1 = (*(code *)m_HSMStateFunctionList[(int)newHSMState])(this,0xf);
     }
-    param_1 = eVar1;
-  } while (param_1 != __HSM_NO_STATE__);
+    newHSMState = eVar1;
+  } while (newHSMState != __HSM_NO_STATE__);
   if (iVar2 < 1) {
     eVar1 = __HSM_NO_STATE__;
     iVar3 = iVar2;
@@ -828,7 +827,7 @@ ChallengeResponseHSM_base::HSM_GetPathToState
   else {
     eVar1 = aeStack_58[iVar3];
   }
-  *param_2 = eVar1;
+  *statePathOut = eVar1;
   if (iVar3 < 1) {
     eVar1 = __HSM_NO_STATE__;
   }
@@ -836,7 +835,7 @@ ChallengeResponseHSM_base::HSM_GetPathToState
     iVar3 = iVar3 + -1;
     eVar1 = aeStack_58[iVar3];
   }
-  param_2[1] = eVar1;
+  statePathOut[1] = eVar1;
   if (iVar3 < 1) {
     eVar1 = __HSM_NO_STATE__;
   }
@@ -844,7 +843,7 @@ ChallengeResponseHSM_base::HSM_GetPathToState
     iVar3 = iVar3 + -1;
     eVar1 = aeStack_58[iVar3];
   }
-  param_2[2] = eVar1;
+  statePathOut[2] = eVar1;
   if (iVar3 < 1) {
     eVar1 = __HSM_NO_STATE__;
   }
@@ -852,7 +851,7 @@ ChallengeResponseHSM_base::HSM_GetPathToState
     iVar3 = iVar3 + -1;
     eVar1 = aeStack_58[iVar3];
   }
-  param_2[3] = eVar1;
+  statePathOut[3] = eVar1;
   if (iVar3 < 1) {
     eVar1 = __HSM_NO_STATE__;
   }
@@ -860,12 +859,12 @@ ChallengeResponseHSM_base::HSM_GetPathToState
     iVar3 = iVar3 + -1;
     eVar1 = aeStack_58[iVar3];
   }
-  param_2[4] = eVar1;
+  statePathOut[4] = eVar1;
   if (iVar3 < 1) {
-    param_2[5] = __HSM_NO_STATE__;
+    statePathOut[5] = __HSM_NO_STATE__;
   }
   else {
-    param_2[5] = aeStack_58[(longlong)iVar3 + -1];
+    statePathOut[5] = aeStack_58[(longlong)iVar3 + -1];
   }
   return iVar2;
 }
@@ -878,7 +877,7 @@ ChallengeResponseHSM_base::HSM_GetPathToState
 
 int __thiscall
 ChallengeResponseHSM_base::HSM_FindDivergentNodeIndexInPaths
-          (ChallengeResponseHSM_base *this,eHSMStates *param_1,eHSMStates *param_2)
+          (ChallengeResponseHSM_base *this,eHSMStates *pathA,eHSMStates *pathB)
 
 {
   ulonglong uVar1;
@@ -886,15 +885,15 @@ ChallengeResponseHSM_base::HSM_FindDivergentNodeIndexInPaths
   ulonglong uVar3;
   
   uVar1 = 0;
-  lVar2 = (longlong)param_1 - (longlong)param_2;
+  lVar2 = (longlong)pathA - (longlong)pathB;
   uVar3 = uVar1;
   do {
-    if (*(eHSMStates *)(lVar2 + (longlong)param_2) != *param_2) {
+    if (*(eHSMStates *)(lVar2 + (longlong)pathB) != *pathB) {
       return (int)uVar3;
     }
     uVar3 = (ulonglong)((int)uVar3 + 1);
     uVar1 = uVar1 + 1;
-    param_2 = param_2 + 1;
+    pathB = pathB + 1;
   } while ((longlong)uVar1 < 6);
   return 6;
 }
@@ -908,7 +907,7 @@ ChallengeResponseHSM_base::HSM_FindDivergentNodeIndexInPaths
 /* WARNING: Enum "eHSMEvents": Some values do not have unique names */
 
 void __thiscall
-ChallengeResponseHSM_base::HSM_OnTransition(ChallengeResponseHSM_base *this,eHSMStates param_1)
+ChallengeResponseHSM_base::HSM_OnTransition(ChallengeResponseHSM_base *this,eHSMStates state)
 
 {
   eHSMStates eVar1;
@@ -928,13 +927,13 @@ ChallengeResponseHSM_base::HSM_OnTransition(ChallengeResponseHSM_base *this,eHSM
   
   local_28 = __security_cookie ^ (ulonglong)auStack_178;
   if (this->m_HSMVerboseDebug == true) {
-    pcVar3 = ConvertStateToString(this,param_1);
+    pcVar3 = ConvertStateToString(this,state);
     ConvertStateToString(this,this->m_HSMCurrentState);
     local_158 = pcVar3;
     sprintf(local_128,"%s called, going from %s to %s\n");
     (**(code **)(this->_padding_ + 0x38))(this,local_128);
   }
-  uVar2 = HSM_GetPathToState(this,param_1,local_148);
+  uVar2 = HSM_GetPathToState(this,state,local_148);
   uVar8 = 0;
   uVar7 = uVar8;
   do {
@@ -979,18 +978,18 @@ LAB_140b70c01:
 
 eHSMStates __thiscall
 ChallengeResponseHSM_base::HSM_StateFunction_ChallengeResponseHSM
-          (ChallengeResponseHSM_base *this,eHSMEvents param_1)
+          (ChallengeResponseHSM_base *this,eHSMEvents event)
 
 {
-  if (param_1 == HSM_EVENT_ON_ENTER) {
+  if (event == HSM_EVENT_ON_ENTER) {
     HSM_OnEnterState(this,ChallengeResponseHSM);
   }
   else {
-    if (param_1 == HSM_EVENT_ON_EXIT) {
+    if (event == HSM_EVENT_ON_EXIT) {
       HSM_OnExitState(this);
       return __HSM_NO_STATE__;
     }
-    if ((param_1 != HSM_EVENT_ON_UPDATE) && (param_1 != HSM_EVENT_ON_RETURN_PARENT)) {
+    if ((event != HSM_EVENT_ON_UPDATE) && (event != HSM_EVENT_ON_RETURN_PARENT)) {
       return __HSM_EVENT_NOT_HANDLED__;
     }
   }
@@ -1005,23 +1004,23 @@ ChallengeResponseHSM_base::HSM_StateFunction_ChallengeResponseHSM
 
 eHSMStates __thiscall
 ChallengeResponseHSM_base::HSM_StateFunction_st_idle
-          (ChallengeResponseHSM_base *this,eHSMEvents param_1)
+          (ChallengeResponseHSM_base *this,eHSMEvents event)
 
 {
-  if (param_1 == PROCESS_CHALLENGE) {
+  if (event == PROCESS_CHALLENGE) {
     HSM_OnTransition(this,st_process_challenge);
     return __HSM_NO_STATE__;
   }
-  if (param_1 == HSM_EVENT_ON_ENTER) {
+  if (event == HSM_EVENT_ON_ENTER) {
     HSM_OnEnterState(this,st_idle);
     return __HSM_NO_STATE__;
   }
-  if (param_1 == HSM_EVENT_ON_EXIT) {
+  if (event == HSM_EVENT_ON_EXIT) {
     HSM_OnExitState(this);
     return __HSM_NO_STATE__;
   }
-  if (param_1 != HSM_EVENT_ON_UPDATE) {
-    if (param_1 != HSM_EVENT_ON_RETURN_PARENT) {
+  if (event != HSM_EVENT_ON_UPDATE) {
+    if (event != HSM_EVENT_ON_RETURN_PARENT) {
       return __HSM_EVENT_NOT_HANDLED__;
     }
     return ChallengeResponseHSM;
@@ -1038,10 +1037,10 @@ ChallengeResponseHSM_base::HSM_StateFunction_st_idle
 
 eHSMStates __thiscall
 ChallengeResponseHSM_base::HSM_StateFunction_st_handle_challenge
-          (ChallengeResponseHSM_base *this,eHSMEvents param_1)
+          (ChallengeResponseHSM_base *this,eHSMEvents event)
 
 {
-  switch(param_1) {
+  switch(event) {
   case PROCESS_CHALLENGE:
     HSM_OnTransition(this,st_process_challenge);
     return __HSM_NO_STATE__;
@@ -1072,23 +1071,23 @@ switchD_140b6f83e_caseD_a:
 
 eHSMStates __thiscall
 ChallengeResponseHSM_base::HSM_StateFunction_st_process_challenge
-          (ChallengeResponseHSM_base *this,eHSMEvents param_1)
+          (ChallengeResponseHSM_base *this,eHSMEvents event)
 
 {
-  if (param_1 == HSM_EVENT_ON_ENTER) {
+  if (event == HSM_EVENT_ON_ENTER) {
     HSM_OnEnterState(this,st_process_challenge);
     (**(code **)(this->_padding_ + 0x10))(this);
     return __HSM_NO_STATE__;
   }
-  if (param_1 == HSM_EVENT_ON_EXIT) {
+  if (event == HSM_EVENT_ON_EXIT) {
     HSM_OnExitState(this);
     return __HSM_NO_STATE__;
   }
-  if (param_1 == HSM_EVENT_ON_UPDATE) {
+  if (event == HSM_EVENT_ON_UPDATE) {
     (**(code **)(this->_padding_ + 0x18))();
     return __HSM_NO_STATE__;
   }
-  if (param_1 != HSM_EVENT_ON_RETURN_PARENT) {
+  if (event != HSM_EVENT_ON_RETURN_PARENT) {
     return __HSM_EVENT_NOT_HANDLED__;
   }
   return st_handle_challenge;
@@ -1102,10 +1101,10 @@ ChallengeResponseHSM_base::HSM_StateFunction_st_process_challenge
 
 eHSMStates __thiscall
 ChallengeResponseHSM_base::HSM_StateFunction_st_send_response
-          (ChallengeResponseHSM_base *this,eHSMEvents param_1)
+          (ChallengeResponseHSM_base *this,eHSMEvents event)
 
 {
-  switch(param_1) {
+  switch(event) {
   case RESPONSE_ADDED:
     HSM_OnTransition(this,st_wait_for_task);
     return __HSM_NO_STATE__;
@@ -1137,24 +1136,24 @@ switchD_140b6f9c9_caseD_a:
 
 eHSMStates __thiscall
 ChallengeResponseHSM_base::HSM_StateFunction_st_send_response_failure
-          (ChallengeResponseHSM_base *this,eHSMEvents param_1)
+          (ChallengeResponseHSM_base *this,eHSMEvents event)
 
 {
-  if (param_1 == HSM_EVENT_ON_ENTER) {
+  if (event == HSM_EVENT_ON_ENTER) {
     HSM_OnEnterState(this,st_send_response_failure);
     HSM_StartTimer(this,HSM_EVENT_TIMER0,5000);
   }
   else {
-    if (param_1 == HSM_EVENT_ON_EXIT) {
+    if (event == HSM_EVENT_ON_EXIT) {
       HSM_StopTimer(this,HSM_EVENT_TIMER0);
       HSM_OnExitState(this);
       return __HSM_NO_STATE__;
     }
-    if (param_1 != HSM_EVENT_ON_UPDATE) {
-      if (param_1 == HSM_EVENT_ON_RETURN_PARENT) {
+    if (event != HSM_EVENT_ON_UPDATE) {
+      if (event == HSM_EVENT_ON_RETURN_PARENT) {
         return st_send_response;
       }
-      if (param_1 != HSM_EVENT_TIMER0) {
+      if (event != HSM_EVENT_TIMER0) {
         return __HSM_EVENT_NOT_HANDLED__;
       }
       HSM_TriggerEvent(this,PROCESS_SUCCESS);
@@ -1172,10 +1171,10 @@ ChallengeResponseHSM_base::HSM_StateFunction_st_send_response_failure
 
 eHSMStates __thiscall
 ChallengeResponseHSM_base::HSM_StateFunction_st_wait_for_task
-          (ChallengeResponseHSM_base *this,eHSMEvents param_1)
+          (ChallengeResponseHSM_base *this,eHSMEvents event)
 
 {
-  switch(param_1) {
+  switch(event) {
   case RESPONSE_FAILURE:
     HSM_OnTransition(this,st_response_failure);
     return __HSM_NO_STATE__;
@@ -1211,10 +1210,10 @@ ChallengeResponseHSM_base::HSM_StateFunction_st_wait_for_task
 
 eHSMStates __thiscall
 ChallengeResponseHSM_base::HSM_StateFunction_st_response_failure
-          (ChallengeResponseHSM_base *this,eHSMEvents param_1)
+          (ChallengeResponseHSM_base *this,eHSMEvents event)
 
 {
-  switch(param_1) {
+  switch(event) {
   case RESPONSE_RETRY:
     HSM_OnTransition(this,st_wait_for_task);
     return __HSM_NO_STATE__;

@@ -2,7 +2,7 @@
 
 // 1438ACAD0  __windowsCreateString  (<external>/agent/_work/3/s/src/vctools/winrt/vccorlib/compiler.cpp:32)
 
-long __cdecl __winRT::__windowsCreateString(wchar_t *param_1,int param_2,HSTRING__ **param_3)
+long __cdecl __winRT::__windowsCreateString(wchar_t *sourceString,int length,HSTRING__ **string)
 
 {
   long lVar1;
@@ -16,14 +16,14 @@ long __cdecl __winRT::__windowsCreateString(wchar_t *param_1,int param_2,HSTRING
 
 // 1438ACAC8  __getIids  (<external>/agent/_work/3/s/src/vctools/winrt/vccorlib/compiler.cpp:37)
 
-long __cdecl __winRT::__getIids(int param_1,ulong *param_2,__s_GUID *param_3,Guid **param_4)
+long __cdecl __winRT::__getIids(int nIids,ulong *iidCount,__s_GUID *pIids,Guid **ppDuplicated)
 
 {
   long lVar1;
   
                     /* WARNING: Could not recover jumptable at 0x0001438acbf8. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  lVar1 = GetIidsFn(param_1,param_2,param_3,param_4);
+  lVar1 = GetIidsFn(nIids,iidCount,pIids,ppDuplicated);
   return lVar1;
 }
 

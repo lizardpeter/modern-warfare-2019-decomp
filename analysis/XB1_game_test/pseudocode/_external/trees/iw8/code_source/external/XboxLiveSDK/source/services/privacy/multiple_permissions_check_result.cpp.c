@@ -44,15 +44,16 @@ xbox::services::privacy::multiple_permissions_check_result::items
 
 void __thiscall
 xbox::services::privacy::multiple_permissions_check_result::initialize
-          (multiple_permissions_check_result *this,uint param_1,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_2)
+          (multiple_permissions_check_result *this,uint index,
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
+          *permissionIdRequested)
 
 {
-  if ((ulonglong)param_1 <
+  if ((ulonglong)index <
       (ulonglong)(*(longlong *)&(this->m_items).field_0x8 - *(longlong *)&this->m_items >> 6)) {
     permission_check_result::initialize
-              ((permission_check_result *)(*(longlong *)&this->m_items + (ulonglong)param_1 * 0x40),
-               param_2);
+              ((permission_check_result *)(*(longlong *)&this->m_items + (ulonglong)index * 0x40),
+               permissionIdRequested);
     return;
   }
   return;
@@ -395,9 +396,9 @@ xbox::services::privacy::multiple_permissions_check_result::_Deserializer
 permission_check_result * __cdecl
 std::
 _Uninitialized_move<xbox::services::privacy::permission_check_result_*,xbox::services::privacy::permission_check_result_*,std::allocator<xbox::services::privacy::permission_check_result>_>
-          (permission_check_result *param_1,permission_check_result *param_2,
-          permission_check_result *param_3,
-          allocator<xbox::services::privacy::permission_check_result> *param_4)
+          (permission_check_result *_First,permission_check_result *_Last,
+          permission_check_result *_Dest,
+          allocator<xbox::services::privacy::permission_check_result> *_Al)
 
 {
   undefined8 *puVar1;
@@ -409,31 +410,29 @@ _Uninitialized_move<xbox::services::privacy::permission_check_result_*,xbox::ser
   undefined8 *puVar7;
   permission_check_result *ppVar8;
   
-  ppVar8 = param_3;
-  if (param_1 != param_2) {
-    puVar7 = (undefined8 *)&(param_1->m_denyReasons).field_0x10;
+  ppVar8 = _Dest;
+  if (_First != _Last) {
+    puVar7 = (undefined8 *)&(_First->m_denyReasons).field_0x10;
     do {
       puVar1 = puVar7 + 8;
       ppVar8->m_isAllowed = *(bool *)(puVar7 + -3);
       ppVar2 = (permission_check_result *)(puVar7 + 5);
-      *(undefined8 *)((longlong)param_3 + (-0x50 - (longlong)param_1) + (longlong)puVar1) = 0;
+      *(undefined8 *)((longlong)_Dest + (-0x50 - (longlong)_First) + (longlong)puVar1) = 0;
       ppVar8 = ppVar8 + 1;
-      *(undefined8 *)((longlong)param_3 + (-0x48 - (longlong)param_1) + (longlong)puVar1) = 0;
-      *(undefined8 *)((longlong)param_3 + (-0x40 - (longlong)param_1) + (longlong)puVar1) = 0;
-      *(undefined8 *)((longlong)param_3 + (-0x50 - (longlong)param_1) + (longlong)puVar1) =
-           puVar7[-2];
-      *(undefined8 *)((longlong)param_3 + (-0x48 - (longlong)param_1) + (longlong)puVar1) =
-           puVar7[-1];
-      *(undefined8 *)((longlong)param_3 + (-0x40 - (longlong)param_1) + (longlong)puVar1) = *puVar7;
+      *(undefined8 *)((longlong)_Dest + (-0x48 - (longlong)_First) + (longlong)puVar1) = 0;
+      *(undefined8 *)((longlong)_Dest + (-0x40 - (longlong)_First) + (longlong)puVar1) = 0;
+      *(undefined8 *)((longlong)_Dest + (-0x50 - (longlong)_First) + (longlong)puVar1) = puVar7[-2];
+      *(undefined8 *)((longlong)_Dest + (-0x48 - (longlong)_First) + (longlong)puVar1) = puVar7[-1];
+      *(undefined8 *)((longlong)_Dest + (-0x40 - (longlong)_First) + (longlong)puVar1) = *puVar7;
       puVar7[-2] = 0;
       puVar7[-1] = 0;
       *puVar7 = 0;
-      *(undefined8 *)((longlong)param_3 + (-0x28 - (longlong)param_1) + (longlong)puVar1) = 0;
-      *(undefined8 *)((longlong)param_3 + (-0x20 - (longlong)param_1) + (longlong)puVar1) = 0;
+      *(undefined8 *)((longlong)_Dest + (-0x28 - (longlong)_First) + (longlong)puVar1) = 0;
+      *(undefined8 *)((longlong)_Dest + (-0x20 - (longlong)_First) + (longlong)puVar1) = 0;
       uVar4 = puVar7[2];
       uVar5 = puVar7[3];
       uVar6 = puVar7[4];
-      puVar3 = (undefined8 *)((longlong)param_3 + (-0x38 - (longlong)param_1) + (longlong)puVar1);
+      puVar3 = (undefined8 *)((longlong)_Dest + (-0x38 - (longlong)_First) + (longlong)puVar1);
       *puVar3 = puVar7[1];
       puVar3[1] = uVar4;
       puVar3[2] = uVar5;
@@ -442,7 +441,7 @@ _Uninitialized_move<xbox::services::privacy::permission_check_result_*,xbox::ser
       puVar7[4] = 7;
       *(undefined2 *)(puVar7 + 1) = 0;
       puVar7 = puVar1;
-    } while (ppVar2 != param_2);
+    } while (ppVar2 != _Last);
   }
   return ppVar8;
 }
@@ -477,7 +476,7 @@ vector<xbox::services::privacy::permission_check_result,std::allocator<xbox::ser
   value *pvVar10;
   basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar11;
   undefined1 auVar12 [8];
-  permission_check_result *ppVar13;
+  permission_check_result *_Whereptr;
   undefined1 auStack_1b8 [32];
   bool local_198;
   value local_188;
@@ -509,7 +508,7 @@ vector<xbox::services::privacy::permission_check_result,std::allocator<xbox::ser
     paVar6 = web::json::value::as_array(&local_188);
     pvVar10 = *(value **)&paVar6->m_elements;
     auVar12 = (undefined1  [8])0;
-    ppVar13 = (permission_check_result *)local_170._0_8_;
+    _Whereptr = (permission_check_result *)local_170._0_8_;
     if (pvVar10 != *(value **)&(paVar6->m_elements).field_0x8) {
       do {
         pxVar7 = (*param_1)(&local_c8,pvVar10);
@@ -602,31 +601,31 @@ vector<xbox::services::privacy::permission_check_result,std::allocator<xbox::ser
           *(undefined8 *)param_4 = local_138._64_8_;
           param_4->_Mycat = (error_category *)local_138._72_8_;
         }
-        if ((permission_check_result *)local_170._8_8_ == ppVar13) {
+        if ((permission_check_result *)local_170._8_8_ == _Whereptr) {
           std::
           vector<xbox::services::privacy::permission_check_result,std::allocator<xbox::services::privacy::permission_check_result>_>
           ::_Emplace_reallocate<xbox::services::privacy::permission_check_result_const_&>
                     ((vector<xbox::services::privacy::permission_check_result,std::allocator<xbox::services::privacy::permission_check_result>_>
-                      *)local_178,ppVar13,(permission_check_result *)local_138);
-          ppVar13 = (permission_check_result *)local_170._0_8_;
+                      *)local_178,_Whereptr,(permission_check_result *)local_138);
+          _Whereptr = (permission_check_result *)local_170._0_8_;
         }
         else {
-          ppVar13->m_isAllowed = local_138[0];
-          local_158 = ppVar13;
+          _Whereptr->m_isAllowed = local_138[0];
+          local_158 = _Whereptr;
           std::
           vector<xbox::services::privacy::permission_deny_reason,std::allocator<xbox::services::privacy::permission_deny_reason>_>
           ::
           vector<xbox::services::privacy::permission_deny_reason,std::allocator<xbox::services::privacy::permission_deny_reason>_>
-                    (&ppVar13->m_denyReasons,
+                    (&_Whereptr->m_denyReasons,
                      (vector<xbox::services::privacy::permission_deny_reason,std::allocator<xbox::services::privacy::permission_deny_reason>_>
                       *)(local_138 + 8));
           std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
           basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-                    (&ppVar13->m_permissionRequested,
+                    (&_Whereptr->m_permissionRequested,
                      (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
                      (local_138 + 0x20));
-          local_170._0_8_ = ppVar13 + 1;
-          ppVar13 = ppVar13 + 1;
+          local_170._0_8_ = _Whereptr + 1;
+          _Whereptr = _Whereptr + 1;
         }
         if (0xf < (ulonglong)local_e8._24_8_) {
           uVar9 = local_e8._24_8_ + 1;
@@ -652,7 +651,7 @@ vector<xbox::services::privacy::permission_check_result,std::allocator<xbox::ser
       } while (pvVar10 != *(value **)&(paVar6->m_elements).field_0x8);
     }
     *(undefined1 (*) [8])__return_storage_ptr__ = auVar12;
-    *(permission_check_result **)&__return_storage_ptr__->field_0x8 = ppVar13;
+    *(permission_check_result **)&__return_storage_ptr__->field_0x8 = _Whereptr;
     *(undefined8 *)&__return_storage_ptr__->field_0x10 = local_170._8_8_;
     if (local_188.m_value !=
         (unique_ptr<web::json::details::_Value,std::default_delete<web::json::details::_Value>_>)0x0
@@ -687,87 +686,87 @@ std::
 vector<xbox::services::privacy::permission_check_result,std::allocator<xbox::services::privacy::permission_check_result>_>
 ::_Emplace_reallocate<xbox::services::privacy::permission_check_result_const_&>
           (vector<xbox::services::privacy::permission_check_result,std::allocator<xbox::services::privacy::permission_check_result>_>
-           *this,permission_check_result *param_1,permission_check_result *param_2)
+           *this,permission_check_result *_Whereptr,permission_check_result *<_Val_0>)
 
 {
   bool *pbVar1;
   longlong lVar2;
   ulonglong uVar3;
+  permission_check_result *_Dest;
   permission_check_result *ppVar4;
   permission_check_result *ppVar5;
-  permission_check_result *ppVar6;
-  ulong64 uVar7;
-  ulonglong uVar8;
-  permission_check_result *ppVar9;
-  longlong lVar10;
-  ulonglong uVar11;
+  ulong64 size;
+  ulonglong _Count;
+  permission_check_result *_Dest_00;
+  longlong lVar6;
+  ulonglong uVar7;
   
   lVar2 = *(longlong *)this;
-  lVar10 = *(longlong *)&this->field_0x8 - lVar2 >> 6;
-  if (lVar10 == 0x3ffffffffffffff) {
+  lVar6 = *(longlong *)&this->field_0x8 - lVar2 >> 6;
+  if (lVar6 == 0x3ffffffffffffff) {
                     /* WARNING: Subroutine does not return */
     _Xlength();
   }
-  uVar11 = lVar10 + 1;
+  uVar7 = lVar6 + 1;
   uVar3 = *(longlong *)&this->field_0x10 - lVar2 >> 6;
-  uVar8 = uVar11;
-  if ((uVar3 <= 0x3ffffffffffffff - (uVar3 >> 1)) && (uVar8 = (uVar3 >> 1) + uVar3, uVar8 < uVar11))
-  {
-    uVar8 = uVar11;
+  _Count = uVar7;
+  if ((uVar3 <= 0x3ffffffffffffff - (uVar3 >> 1)) && (_Count = (uVar3 >> 1) + uVar3, _Count < uVar7)
+     ) {
+    _Count = uVar7;
   }
-  ppVar4 = allocator<xbox::services::privacy::permission_check_result>::allocate
-                     ((allocator<xbox::services::privacy::permission_check_result> *)this,uVar8);
-  uVar3 = (longlong)param_1 - lVar2 & 0xffffffffffffffc0;
-  pbVar1 = &ppVar4->m_isAllowed + uVar3;
-  *pbVar1 = param_2->m_isAllowed;
+  _Dest = allocator<xbox::services::privacy::permission_check_result>::allocate
+                    ((allocator<xbox::services::privacy::permission_check_result> *)this,_Count);
+  uVar3 = (longlong)_Whereptr - lVar2 & 0xffffffffffffffc0;
+  pbVar1 = &_Dest->m_isAllowed + uVar3;
+  *pbVar1 = <_Val_0>->m_isAllowed;
   vector<xbox::services::privacy::permission_deny_reason,std::allocator<xbox::services::privacy::permission_deny_reason>_>
   ::
   vector<xbox::services::privacy::permission_deny_reason,std::allocator<xbox::services::privacy::permission_deny_reason>_>
             ((vector<xbox::services::privacy::permission_deny_reason,std::allocator<xbox::services::privacy::permission_deny_reason>_>
-              *)(pbVar1 + 8),&param_2->m_denyReasons);
+              *)(pbVar1 + 8),&<_Val_0>->m_denyReasons);
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
             ((basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
-             (pbVar1 + 0x20),&param_2->m_permissionRequested);
-  ppVar6 = *(permission_check_result **)&this->field_0x8;
-  ppVar5 = *(permission_check_result **)this;
-  ppVar9 = ppVar4;
-  if (param_1 != ppVar6) {
+             (pbVar1 + 0x20),&<_Val_0>->m_permissionRequested);
+  ppVar5 = *(permission_check_result **)&this->field_0x8;
+  ppVar4 = *(permission_check_result **)this;
+  _Dest_00 = _Dest;
+  if (_Whereptr != ppVar5) {
     _Uninitialized_move<xbox::services::privacy::permission_check_result_*,xbox::services::privacy::permission_check_result_*,std::allocator<xbox::services::privacy::permission_check_result>_>
-              (*(permission_check_result **)this,param_1,ppVar4,
+              (*(permission_check_result **)this,_Whereptr,_Dest,
                (allocator<xbox::services::privacy::permission_check_result> *)this);
-    ppVar6 = *(permission_check_result **)&this->field_0x8;
-    ppVar5 = param_1;
-    ppVar9 = (permission_check_result *)(pbVar1 + 0x40);
+    ppVar5 = *(permission_check_result **)&this->field_0x8;
+    ppVar4 = _Whereptr;
+    _Dest_00 = (permission_check_result *)(pbVar1 + 0x40);
   }
   _Uninitialized_move<xbox::services::privacy::permission_check_result_*,xbox::services::privacy::permission_check_result_*,std::allocator<xbox::services::privacy::permission_check_result>_>
-            (ppVar5,ppVar6,ppVar9,
+            (ppVar4,ppVar5,_Dest_00,
              (allocator<xbox::services::privacy::permission_check_result> *)this);
-  ppVar6 = *(permission_check_result **)this;
-  if (ppVar6 != (permission_check_result *)0x0) {
-    ppVar5 = *(permission_check_result **)&this->field_0x8;
-    if (ppVar6 != ppVar5) {
+  ppVar5 = *(permission_check_result **)this;
+  if (ppVar5 != (permission_check_result *)0x0) {
+    ppVar4 = *(permission_check_result **)&this->field_0x8;
+    if (ppVar5 != ppVar4) {
       do {
-        xbox::services::privacy::permission_check_result::~permission_check_result(ppVar6);
-        ppVar6 = ppVar6 + 1;
-      } while (ppVar6 != ppVar5);
-      ppVar6 = *(permission_check_result **)this;
+        xbox::services::privacy::permission_check_result::~permission_check_result(ppVar5);
+        ppVar5 = ppVar5 + 1;
+      } while (ppVar5 != ppVar4);
+      ppVar5 = *(permission_check_result **)this;
     }
-    uVar7 = *(longlong *)&this->field_0x10 - (longlong)ppVar6 & 0xffffffffffffffc0;
-    ppVar5 = ppVar6;
-    if (0xfff < uVar7) {
-      uVar7 = uVar7 + 0x27;
-      ppVar5 = *(permission_check_result **)&ppVar6[-1].m_permissionRequested.field_0x18;
-      if (0x1f < (ulonglong)((longlong)ppVar6 + (-8 - (longlong)ppVar5))) {
+    size = *(longlong *)&this->field_0x10 - (longlong)ppVar5 & 0xffffffffffffffc0;
+    ppVar4 = ppVar5;
+    if (0xfff < size) {
+      size = size + 0x27;
+      ppVar4 = *(permission_check_result **)&ppVar5[-1].m_permissionRequested.field_0x18;
+      if (0x1f < (ulonglong)((longlong)ppVar5 + (-8 - (longlong)ppVar4))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(ppVar5,uVar7);
+    ::operator_delete(ppVar4,size);
   }
-  *(permission_check_result **)this = ppVar4;
-  *(permission_check_result **)&this->field_0x8 = ppVar4 + uVar11;
-  *(permission_check_result **)&this->field_0x10 = ppVar4 + uVar8;
+  *(permission_check_result **)this = _Dest;
+  *(permission_check_result **)&this->field_0x8 = _Dest + uVar7;
+  *(permission_check_result **)&this->field_0x10 = _Dest + _Count;
   return (permission_check_result *)(*(longlong *)this + uVar3);
 }
 
@@ -797,36 +796,36 @@ void `std::
 
 permission_check_result * __thiscall
 std::allocator<xbox::services::privacy::permission_check_result>::allocate
-          (allocator<xbox::services::privacy::permission_check_result> *this,ulong64 param_1)
+          (allocator<xbox::services::privacy::permission_check_result> *this,ulong64 _Count)
 
 {
-  ulonglong uVar1;
-  void *pvVar2;
-  permission_check_result *ppVar3;
-  ulonglong uVar4;
+  ulonglong size;
+  void *pvVar1;
+  permission_check_result *ppVar2;
+  ulonglong size_00;
   
-  uVar1 = param_1 << 6;
-  if (param_1 < 0x400000000000000) {
-    if (uVar1 < 0x1000) {
-      if (uVar1 != 0) {
-        ppVar3 = ::operator_new(uVar1);
-        return ppVar3;
+  size = _Count << 6;
+  if (_Count < 0x400000000000000) {
+    if (size < 0x1000) {
+      if (size != 0) {
+        ppVar2 = ::operator_new(size);
+        return ppVar2;
       }
       return (permission_check_result *)0x0;
     }
   }
   else {
-    uVar1 = 0xffffffffffffffff;
+    size = 0xffffffffffffffff;
   }
-  uVar4 = uVar1 + 0x27;
-  if (uVar4 <= uVar1) {
-    uVar4 = 0xffffffffffffffff;
+  size_00 = size + 0x27;
+  if (size_00 <= size) {
+    size_00 = 0xffffffffffffffff;
   }
-  pvVar2 = ::operator_new(uVar4);
-  if (pvVar2 != (void *)0x0) {
-    ppVar3 = (permission_check_result *)((longlong)pvVar2 + 0x27U & 0xffffffffffffffe0);
-    *(void **)&ppVar3[-1].m_permissionRequested.field_0x18 = pvVar2;
-    return ppVar3;
+  pvVar1 = ::operator_new(size_00);
+  if (pvVar1 != (void *)0x0) {
+    ppVar2 = (permission_check_result *)((longlong)pvVar1 + 0x27U & 0xffffffffffffffe0);
+    *(void **)&ppVar2[-1].m_permissionRequested.field_0x18 = pvVar1;
+    return ppVar2;
   }
                     /* WARNING: Subroutine does not return */
   _invalid_parameter_noinfo_noreturn();
@@ -868,8 +867,8 @@ xbox_live_result<xbox::services::privacy::multiple_permissions_check_result> * _
 xbox::services::xbox_live_result<xbox::services::privacy::multiple_permissions_check_result>::
 xbox_live_result<xbox::services::privacy::multiple_permissions_check_result>
           (xbox_live_result<xbox::services::privacy::multiple_permissions_check_result> *this,
-          multiple_permissions_check_result *param_1,error_code *param_2,
-          basic_string<char,std::char_traits<char>,std::allocator<char>_> *param_3)
+          multiple_permissions_check_result *payload,error_code *errorCode,
+          basic_string<char,std::char_traits<char>,std::allocator<char>_> *errorMessage)
 
 {
   ulonglong uVar1;
@@ -880,69 +879,69 @@ xbox_live_result<xbox::services::privacy::multiple_permissions_check_result>
   undefined8 uVar6;
   int iVar7;
   undefined4 uVar8;
-  void *pvVar9;
-  ulong64 uVar10;
+  void *ptr;
+  ulong64 size;
   
   *(undefined8 *)&(this->m_payload).m_xboxUserId.field_0x10 = 0;
   *(undefined8 *)&(this->m_payload).m_xboxUserId.field_0x18 = 0;
-  uVar4 = *(undefined8 *)&(param_1->m_xboxUserId).field_0x8;
-  uVar5 = *(undefined8 *)&(param_1->m_xboxUserId).field_0x10;
-  uVar6 = *(undefined8 *)&(param_1->m_xboxUserId).field_0x18;
-  *(undefined8 *)&(this->m_payload).m_xboxUserId = *(undefined8 *)&param_1->m_xboxUserId;
+  uVar4 = *(undefined8 *)&(payload->m_xboxUserId).field_0x8;
+  uVar5 = *(undefined8 *)&(payload->m_xboxUserId).field_0x10;
+  uVar6 = *(undefined8 *)&(payload->m_xboxUserId).field_0x18;
+  *(undefined8 *)&(this->m_payload).m_xboxUserId = *(undefined8 *)&payload->m_xboxUserId;
   *(undefined8 *)&(this->m_payload).m_xboxUserId.field_0x8 = uVar4;
   *(undefined8 *)&(this->m_payload).m_xboxUserId.field_0x10 = uVar5;
   *(undefined8 *)&(this->m_payload).m_xboxUserId.field_0x18 = uVar6;
-  iVar7 = param_2->_Myval;
-  uVar8 = *(undefined4 *)&param_2->field_0x4;
-  peVar3 = param_2->_Mycat;
-  *(undefined8 *)&(param_1->m_xboxUserId).field_0x10 = 0;
-  *(undefined8 *)&(param_1->m_xboxUserId).field_0x18 = 7;
-  *(undefined2 *)&param_1->m_xboxUserId = 0;
+  iVar7 = errorCode->_Myval;
+  uVar8 = *(undefined4 *)&errorCode->field_0x4;
+  peVar3 = errorCode->_Mycat;
+  *(undefined8 *)&(payload->m_xboxUserId).field_0x10 = 0;
+  *(undefined8 *)&(payload->m_xboxUserId).field_0x18 = 7;
+  *(undefined2 *)&payload->m_xboxUserId = 0;
   *(undefined8 *)&(this->m_payload).m_items = 0;
   *(undefined8 *)&(this->m_payload).m_items.field_0x8 = 0;
   *(undefined8 *)&(this->m_payload).m_items.field_0x10 = 0;
-  *(undefined8 *)&(this->m_payload).m_items = *(undefined8 *)&param_1->m_items;
-  *(undefined8 *)&(this->m_payload).m_items.field_0x8 = *(undefined8 *)&(param_1->m_items).field_0x8
+  *(undefined8 *)&(this->m_payload).m_items = *(undefined8 *)&payload->m_items;
+  *(undefined8 *)&(this->m_payload).m_items.field_0x8 = *(undefined8 *)&(payload->m_items).field_0x8
   ;
   *(undefined8 *)&(this->m_payload).m_items.field_0x10 =
-       *(undefined8 *)&(param_1->m_items).field_0x10;
-  *(undefined8 *)&param_1->m_items = 0;
-  *(undefined8 *)&(param_1->m_items).field_0x8 = 0;
-  *(undefined8 *)&(param_1->m_items).field_0x10 = 0;
+       *(undefined8 *)&(payload->m_items).field_0x10;
+  *(undefined8 *)&payload->m_items = 0;
+  *(undefined8 *)&(payload->m_items).field_0x8 = 0;
+  *(undefined8 *)&(payload->m_items).field_0x10 = 0;
   (this->m_errorCode)._Myval = iVar7;
   *(undefined4 *)&(this->m_errorCode).field_0x4 = uVar8;
   (this->m_errorCode)._Mycat = peVar3;
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = 0;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = 0;
-  uVar4 = *(undefined8 *)&param_3->field_0x8;
-  uVar5 = *(undefined8 *)&param_3->field_0x10;
-  uVar6 = *(undefined8 *)&param_3->field_0x18;
-  *(undefined8 *)&this->m_errorMessage = *(undefined8 *)param_3;
+  uVar4 = *(undefined8 *)&errorMessage->field_0x8;
+  uVar5 = *(undefined8 *)&errorMessage->field_0x10;
+  uVar6 = *(undefined8 *)&errorMessage->field_0x18;
+  *(undefined8 *)&this->m_errorMessage = *(undefined8 *)errorMessage;
   *(undefined8 *)&(this->m_errorMessage).field_0x8 = uVar4;
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = uVar5;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = uVar6;
-  *(undefined8 *)&param_3->field_0x10 = 0;
-  *(undefined8 *)&param_3->field_0x18 = 0xf;
-  *(undefined1 *)param_3 = 0;
-  privacy::multiple_permissions_check_result::~multiple_permissions_check_result(param_1);
-  uVar1 = *(ulonglong *)&param_3->field_0x18;
+  *(undefined8 *)&errorMessage->field_0x10 = 0;
+  *(undefined8 *)&errorMessage->field_0x18 = 0xf;
+  *(undefined1 *)errorMessage = 0;
+  privacy::multiple_permissions_check_result::~multiple_permissions_check_result(payload);
+  uVar1 = *(ulonglong *)&errorMessage->field_0x18;
   if (0xf < uVar1) {
-    pvVar2 = *(void **)param_3;
-    uVar10 = uVar1 + 1;
-    pvVar9 = pvVar2;
-    if (0xfff < uVar10) {
-      pvVar9 = *(void **)((longlong)pvVar2 + -8);
-      uVar10 = uVar1 + 0x28;
-      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar9))) {
+    pvVar2 = *(void **)errorMessage;
+    size = uVar1 + 1;
+    ptr = pvVar2;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar2 + -8);
+      size = uVar1 + 0x28;
+      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar9,uVar10);
+    ::operator_delete(ptr,size);
   }
-  *(undefined8 *)&param_3->field_0x10 = 0;
-  *(undefined8 *)&param_3->field_0x18 = 0xf;
-  *(undefined1 *)param_3 = 0;
+  *(undefined8 *)&errorMessage->field_0x10 = 0;
+  *(undefined8 *)&errorMessage->field_0x18 = 0xf;
+  *(undefined1 *)errorMessage = 0;
   return this;
 }
 
@@ -953,11 +952,11 @@ void __thiscall
 std::
 vector<xbox::services::privacy::permission_check_result,std::allocator<xbox::services::privacy::permission_check_result>_>
 ::_Destroy(vector<xbox::services::privacy::permission_check_result,std::allocator<xbox::services::privacy::permission_check_result>_>
-           *this,permission_check_result *param_1,permission_check_result *param_2)
+           *this,permission_check_result *_First,permission_check_result *_Last)
 
 {
-  for (; param_1 != param_2; param_1 = param_1 + 1) {
-    xbox::services::privacy::permission_check_result::~permission_check_result(param_1);
+  for (; _First != _Last; _First = _First + 1) {
+    xbox::services::privacy::permission_check_result::~permission_check_result(_First);
   }
   return;
 }

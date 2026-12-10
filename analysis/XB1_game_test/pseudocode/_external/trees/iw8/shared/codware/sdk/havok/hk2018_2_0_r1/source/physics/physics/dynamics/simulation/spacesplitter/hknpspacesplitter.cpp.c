@@ -3,14 +3,14 @@
 // 142F7E450  hknpSpaceSplitter  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/dynamics/simulation/spacesplitter/hknpspacesplitter.cpp:24)
 
 hknpSpaceSplitter * __thiscall
-hknpSpaceSplitter::hknpSpaceSplitter(hknpSpaceSplitter *this,SpaceSplitterType param_1)
+hknpSpaceSplitter::hknpSpaceSplitter(hknpSpaceSplitter *this,SpaceSplitterType type)
 
 {
   this->_padding_ = (longlong)vftable;
   *(undefined8 *)&this->m_linksSortedForMultithreadedSolving = 0;
   *(undefined4 *)&(this->m_linksSortedForMultithreadedSolving).field_0x8 = 0;
   *(undefined4 *)&(this->m_linksSortedForMultithreadedSolving).field_0xc = 0x80000000;
-  this->m_type = param_1;
+  this->m_type = type;
   return this;
 }
 
@@ -40,27 +40,28 @@ void __thiscall hknpSpaceSplitter::~hknpSpaceSplitter(hknpSpaceSplitter *this)
 
 // 142F7F6A0  scheduleLinks  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/dynamics/simulation/spacesplitter/hknpspacesplitter.cpp:63)
 
-void __cdecl hknpSpaceSplitter::scheduleLinks(int param_1,int param_2,Link *param_3,Link *param_4)
+void __cdecl
+hknpSpaceSplitter::scheduleLinks(int numCells,int numLinks,Link *sortedLinks,Link *outLinks)
 
 {
   int *piVar1;
   uint *puVar2;
-  uint uVar3;
-  int iVar4;
-  hkMemoryAllocator *phVar5;
-  ulonglong uVar6;
+  uint numElem;
+  int iVar3;
+  hkMemoryAllocator *phVar4;
+  ulonglong uVar5;
+  byte bVar6;
   byte bVar7;
-  byte bVar8;
-  int iVar9;
-  ulonglong uVar10;
-  uint uVar11;
-  ulonglong uVar12;
-  longlong lVar13;
-  uint uVar14;
-  ulonglong uVar15;
-  longlong lVar16;
+  int iVar8;
+  ulonglong uVar9;
+  uint uVar10;
+  ulonglong uVar11;
+  longlong lVar12;
+  uint uVar13;
+  ulonglong uVar14;
+  longlong lVar15;
+  int iVar16;
   int iVar17;
-  int iVar18;
   uint local_78 [2];
   ulonglong local_70;
   longlong local_68;
@@ -73,115 +74,115 @@ void __cdecl hknpSpaceSplitter::scheduleLinks(int param_1,int param_2,Link *para
   int local_40;
   
   local_78[0] = 0;
-  uVar14 = param_1 + 1;
-  iVar4 = param_1 / 2;
-  phVar5 = hkMemHeapAllocator();
+  uVar13 = numCells + 1;
+  iVar3 = numCells / 2;
+  phVar4 = hkMemHeapAllocator();
   local_48 = local_78[0];
   if (local_78[0] == 0) {
     local_50 = (void *)0x0;
   }
   else {
-    local_50 = hkMemoryAllocator::bufAlloc2(phVar5,4,(int *)local_78);
+    local_50 = hkMemoryAllocator::bufAlloc2(phVar4,4,(int *)local_78);
   }
   local_44 = 0x80000000;
   if (local_78[0] != 0) {
     local_44 = local_78[0];
   }
-  uVar15 = 0;
+  uVar14 = 0;
   local_40 = 0;
   hkBitFieldBase<hkBitFieldStorage<hkArray<unsigned_int,hkContainerHeapAllocator>_>_>::
   setSizeAndFill((hkBitFieldBase<hkBitFieldStorage<hkArray<unsigned_int,hkContainerHeapAllocator>_>_>
-                  *)&local_50,0,uVar14 * param_1,0);
+                  *)&local_50,0,uVar13 * numCells,0);
   local_60 = (void *)0x0;
   local_58 = 0;
   local_54 = 0x80000000;
-  phVar5 = hkMemHeapAllocator();
-  if ((int)(local_54 & 0x3fffffff) < (int)uVar14) {
-    uVar11 = (local_54 & 0x3fffffff) * 2;
-    if (0x3ffffffe < uVar11) {
-      uVar11 = 0x3ffffffe;
+  phVar4 = hkMemHeapAllocator();
+  if ((int)(local_54 & 0x3fffffff) < (int)uVar13) {
+    uVar10 = (local_54 & 0x3fffffff) * 2;
+    if (0x3ffffffe < uVar10) {
+      uVar10 = 0x3ffffffe;
     }
-    uVar3 = uVar14;
-    if ((int)uVar14 < (int)uVar11) {
-      uVar3 = uVar11;
+    numElem = uVar13;
+    if ((int)uVar13 < (int)uVar10) {
+      numElem = uVar10;
     }
-    hkArrayUtil::_reserve(phVar5,&local_60,uVar3,4);
+    hkArrayUtil::_reserve(phVar4,&local_60,numElem,4);
   }
-  uVar10 = uVar15;
-  uVar12 = uVar15;
-  if (0 < (int)uVar14) {
+  uVar9 = uVar14;
+  uVar11 = uVar14;
+  if (0 < (int)uVar13) {
     do {
-      uVar11 = (int)uVar12 + 1;
-      *(undefined4 *)(uVar10 + (longlong)local_60) = 0;
-      uVar10 = uVar10 + 4;
-      uVar12 = (ulonglong)uVar11;
-    } while ((int)uVar11 < (int)uVar14);
+      uVar10 = (int)uVar11 + 1;
+      *(undefined4 *)(uVar9 + (longlong)local_60) = 0;
+      uVar9 = uVar9 + 4;
+      uVar11 = (ulonglong)uVar10;
+    } while ((int)uVar10 < (int)uVar13);
   }
-  if (0 < param_2) {
+  if (0 < numLinks) {
     do {
-      uVar6 = 0;
+      uVar5 = 0;
       local_78[0] = 0xffffffff;
       local_70 = 0xffffffffffffffff;
-      uVar10 = uVar6;
-      uVar12 = uVar6;
-      if (0 < (longlong)(int)uVar14) {
+      uVar9 = uVar5;
+      uVar11 = uVar5;
+      if (0 < (longlong)(int)uVar13) {
         do {
-          uVar11 = (uint)uVar12;
-          iVar9 = (int)uVar10;
-          if (*(int *)((longlong)local_60 + uVar6 * 4) < iVar4) {
-            iVar18 = (uint)param_3[uVar15].m_cellA + iVar9;
-            iVar17 = (uint)param_3[uVar15].m_cellB + iVar9;
-            lVar16 = (longlong)iVar18 >> 5;
-            bVar7 = (byte)iVar18 & 0x1f;
-            local_78[0] = uVar11;
-            local_70 = uVar6;
-            if ((*(uint *)((longlong)local_50 + lVar16 * 4) >> bVar7 & 1) == 0) {
-              bVar8 = (byte)iVar17 & 0x1f;
-              lVar13 = (longlong)iVar17 >> 5;
-              if ((*(uint *)((longlong)local_50 + lVar13 * 4) >> bVar8 & 1) == 0) {
-                piVar1 = (int *)((longlong)local_60 + uVar6 * 4);
-                param_4[(int)(uVar11 * iVar4 + *piVar1)] = param_3[uVar15];
+          uVar10 = (uint)uVar11;
+          iVar8 = (int)uVar9;
+          if (*(int *)((longlong)local_60 + uVar5 * 4) < iVar3) {
+            iVar17 = (uint)sortedLinks[uVar14].m_cellA + iVar8;
+            iVar16 = (uint)sortedLinks[uVar14].m_cellB + iVar8;
+            lVar15 = (longlong)iVar17 >> 5;
+            bVar6 = (byte)iVar17 & 0x1f;
+            local_78[0] = uVar10;
+            local_70 = uVar5;
+            if ((*(uint *)((longlong)local_50 + lVar15 * 4) >> bVar6 & 1) == 0) {
+              bVar7 = (byte)iVar16 & 0x1f;
+              lVar12 = (longlong)iVar16 >> 5;
+              if ((*(uint *)((longlong)local_50 + lVar12 * 4) >> bVar7 & 1) == 0) {
+                piVar1 = (int *)((longlong)local_60 + uVar5 * 4);
+                outLinks[(int)(uVar10 * iVar3 + *piVar1)] = sortedLinks[uVar14];
                 *piVar1 = *piVar1 + 1;
-                puVar2 = (uint *)((longlong)local_50 + lVar16 * 4);
+                puVar2 = (uint *)((longlong)local_50 + lVar15 * 4);
+                *puVar2 = *puVar2 | 1 << bVar6;
+                puVar2 = (uint *)((longlong)local_50 + lVar12 * 4);
                 *puVar2 = *puVar2 | 1 << bVar7;
-                puVar2 = (uint *)((longlong)local_50 + lVar13 * 4);
-                *puVar2 = *puVar2 | 1 << bVar8;
                 goto LAB_142f7f8d1;
               }
             }
           }
-          uVar6 = uVar6 + 1;
-          uVar10 = (ulonglong)(uint)(iVar9 + param_1);
-          uVar12 = (ulonglong)(uVar11 + 1);
-        } while ((longlong)uVar6 < (longlong)(int)uVar14);
+          uVar5 = uVar5 + 1;
+          uVar9 = (ulonglong)(uint)(iVar8 + numCells);
+          uVar11 = (ulonglong)(uVar10 + 1);
+        } while ((longlong)uVar5 < (longlong)(int)uVar13);
       }
-      iVar9 = (uint)param_3[uVar15].m_cellA + local_78[0] * param_1;
-      iVar17 = (uint)param_3[uVar15].m_cellB + local_78[0] * param_1;
-      param_4[(int)(local_78[0] * iVar4 + *(int *)((longlong)local_60 + local_70 * 4))] =
-           param_3[uVar15];
+      iVar8 = (uint)sortedLinks[uVar14].m_cellA + local_78[0] * numCells;
+      iVar16 = (uint)sortedLinks[uVar14].m_cellB + local_78[0] * numCells;
+      outLinks[(int)(local_78[0] * iVar3 + *(int *)((longlong)local_60 + local_70 * 4))] =
+           sortedLinks[uVar14];
       piVar1 = (int *)((longlong)local_60 + local_70 * 4);
       *piVar1 = *piVar1 + 1;
-      puVar2 = (uint *)((longlong)local_50 + ((longlong)iVar9 >> 5) * 4);
-      *puVar2 = *puVar2 | 1 << ((byte)iVar9 & 0x1f);
-      puVar2 = (uint *)((longlong)local_50 + ((longlong)iVar17 >> 5) * 4);
-      *puVar2 = *puVar2 | 1 << ((byte)iVar17 & 0x1f);
+      puVar2 = (uint *)((longlong)local_50 + ((longlong)iVar8 >> 5) * 4);
+      *puVar2 = *puVar2 | 1 << ((byte)iVar8 & 0x1f);
+      puVar2 = (uint *)((longlong)local_50 + ((longlong)iVar16 >> 5) * 4);
+      *puVar2 = *puVar2 | 1 << ((byte)iVar16 & 0x1f);
 LAB_142f7f8d1:
-      uVar15 = uVar15 + 1;
-    } while ((longlong)uVar15 < (longlong)param_2);
+      uVar14 = uVar14 + 1;
+    } while ((longlong)uVar14 < (longlong)numLinks);
   }
-  local_68 = (longlong)param_2;
-  local_58 = uVar14;
-  phVar5 = hkMemHeapAllocator();
+  local_68 = (longlong)numLinks;
+  local_58 = uVar13;
+  phVar4 = hkMemHeapAllocator();
   local_58 = 0;
   if (-1 < (int)local_54) {
-    hkMemoryAllocator::bufFree2(phVar5,local_60,4,local_54 & 0x3fffffff);
+    hkMemoryAllocator::bufFree2(phVar4,local_60,4,local_54 & 0x3fffffff);
   }
   local_60 = (void *)0x0;
   local_54 = 0x80000000;
-  phVar5 = hkMemHeapAllocator();
+  phVar4 = hkMemHeapAllocator();
   local_48 = 0;
   if (-1 < (int)local_44) {
-    hkMemoryAllocator::bufFree2(phVar5,local_50,4,local_44 & 0x3fffffff);
+    hkMemoryAllocator::bufFree2(phVar4,local_50,4,local_44 & 0x3fffffff);
   }
   return;
 }
@@ -189,11 +190,11 @@ LAB_142f7f8d1:
 
 // 142F7FA80  setNumCells  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/dynamics/simulation/spacesplitter/hknpspacesplitter.cpp:133)
 
-void __thiscall hknpSpaceSplitter::setNumCells(hknpSpaceSplitter *this,int param_1)
+void __thiscall hknpSpaceSplitter::setNumCells(hknpSpaceSplitter *this,int numCells)
 
 {
-  this->m_numGridCells = param_1;
-  this->m_numLinks = (param_1 + 1) * param_1 >> 1;
+  this->m_numGridCells = numCells;
+  this->m_numLinks = (numCells + 1) * numCells >> 1;
   return;
 }
 
@@ -202,85 +203,85 @@ void __thiscall hknpSpaceSplitter::setNumCells(hknpSpaceSplitter *this,int param
 // global s_memoryRouter 1564a5728 HighGlobal hkThreadLocalData<hkMemoryRouter_*> (4)
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
-void __thiscall hknpSpaceSplitter::initSortedLinks(hknpSpaceSplitter *this,int param_1)
+void __thiscall hknpSpaceSplitter::initSortedLinks(hknpSpaceSplitter *this,int numCells)
 
 {
   hkMemoryRouter *phVar1;
-  Link *pLVar2;
-  hkMemoryAllocator *phVar3;
-  uint uVar4;
-  uint uVar5;
+  Link *sortedLinks;
+  hkMemoryAllocator *mem;
+  uint uVar2;
+  uint uVar3;
+  int iVar4;
+  int iVar5;
+  uint numElem;
   int iVar6;
-  int iVar7;
-  uint uVar8;
-  int iVar9;
   Link local_res10;
   
-  uVar5 = 0;
-  iVar6 = (param_1 + 1) * param_1;
-  if (iVar6 == 0) {
-    pLVar2 = (Link *)0x0;
+  uVar3 = 0;
+  iVar4 = (numCells + 1) * numCells;
+  if (iVar4 == 0) {
+    sortedLinks = (Link *)0x0;
   }
   else {
     phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
     if (phVar1 == (hkMemoryRouter *)0x0) {
       phVar1 = hkMemoryRouter::s_fallbackRouter;
     }
-    uVar4 = iVar6 * 2 + 0x7fU & 0xffffff80;
-    pLVar2 = (phVar1->m_stack).m_cur;
-    if (((phVar1->m_stack).m_slabSize < (int)uVar4) ||
-       ((phVar1->m_stack).m_end < &pLVar2->m_cellA + (int)uVar4)) {
-      pLVar2 = hkLifoAllocator::allocateFromNewSlab(&phVar1->m_stack,uVar4);
+    uVar2 = iVar4 * 2 + 0x7fU & 0xffffff80;
+    sortedLinks = (phVar1->m_stack).m_cur;
+    if (((phVar1->m_stack).m_slabSize < (int)uVar2) ||
+       ((phVar1->m_stack).m_end < &sortedLinks->m_cellA + (int)uVar2)) {
+      sortedLinks = hkLifoAllocator::allocateFromNewSlab(&phVar1->m_stack,uVar2);
     }
     else {
-      (phVar1->m_stack).m_cur = &pLVar2->m_cellA + (int)uVar4;
+      (phVar1->m_stack).m_cur = &sortedLinks->m_cellA + (int)uVar2;
     }
   }
-  iVar7 = 0;
-  if (0 < param_1) {
+  iVar5 = 0;
+  if (0 < numCells) {
     do {
       local_res10.m_cellA = '\0';
-      if (iVar7 < param_1) {
-        iVar9 = iVar7 - uVar5;
+      if (iVar5 < numCells) {
+        iVar6 = iVar5 - uVar3;
         do {
-          local_res10.m_cellB = (char)iVar7 + local_res10.m_cellA;
-          if (pLVar2 + (int)uVar5 != (Link *)0x0) {
-            pLVar2[(int)uVar5] = local_res10;
+          local_res10.m_cellB = (char)iVar5 + local_res10.m_cellA;
+          if (sortedLinks + (int)uVar3 != (Link *)0x0) {
+            sortedLinks[(int)uVar3] = local_res10;
           }
-          uVar5 = uVar5 + 1;
+          uVar3 = uVar3 + 1;
           local_res10.m_cellA = local_res10.m_cellA + '\x01';
-        } while ((int)(iVar9 + uVar5) < param_1);
+        } while ((int)(iVar6 + uVar3) < numCells);
       }
-      iVar7 = iVar7 + 1;
-    } while (iVar7 < param_1);
+      iVar5 = iVar5 + 1;
+    } while (iVar5 < numCells);
   }
-  phVar3 = hkMemHeapAllocator();
-  uVar4 = *(uint *)&(this->m_linksSortedForMultithreadedSolving).field_0xc & 0x3fffffff;
-  if ((int)uVar4 < (int)uVar5) {
-    uVar4 = uVar4 * 2;
-    if (0x3ffffffe < uVar4) {
-      uVar4 = 0x3ffffffe;
+  mem = hkMemHeapAllocator();
+  uVar2 = *(uint *)&(this->m_linksSortedForMultithreadedSolving).field_0xc & 0x3fffffff;
+  if ((int)uVar2 < (int)uVar3) {
+    uVar2 = uVar2 * 2;
+    if (0x3ffffffe < uVar2) {
+      uVar2 = 0x3ffffffe;
     }
-    uVar8 = uVar5;
-    if ((int)uVar5 < (int)uVar4) {
-      uVar8 = uVar4;
+    numElem = uVar3;
+    if ((int)uVar3 < (int)uVar2) {
+      numElem = uVar2;
     }
-    hkArrayUtil::_reserve(phVar3,&this->m_linksSortedForMultithreadedSolving,uVar8,2);
+    hkArrayUtil::_reserve(mem,&this->m_linksSortedForMultithreadedSolving,numElem,2);
   }
-  *(uint *)&(this->m_linksSortedForMultithreadedSolving).field_0x8 = uVar5;
-  scheduleLinks(param_1,uVar5,pLVar2,*(Link **)&this->m_linksSortedForMultithreadedSolving);
+  *(uint *)&(this->m_linksSortedForMultithreadedSolving).field_0x8 = uVar3;
+  scheduleLinks(numCells,uVar3,sortedLinks,*(Link **)&this->m_linksSortedForMultithreadedSolving);
   phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
   if (phVar1 == (hkMemoryRouter *)0x0) {
     phVar1 = hkMemoryRouter::s_fallbackRouter;
   }
-  uVar5 = iVar6 * 2 + 0x7fU & 0xffffff80;
-  if ((((phVar1->m_stack).m_slabSize < (int)uVar5) ||
-      (&pLVar2->m_cellA + (int)uVar5 != (phVar1->m_stack).m_cur)) ||
-     ((phVar1->m_stack).m_firstNonLifoEnd == pLVar2)) {
-    hkLifoAllocator::slowBlockFree(&phVar1->m_stack,pLVar2,uVar5);
+  uVar3 = iVar4 * 2 + 0x7fU & 0xffffff80;
+  if ((((phVar1->m_stack).m_slabSize < (int)uVar3) ||
+      (&sortedLinks->m_cellA + (int)uVar3 != (phVar1->m_stack).m_cur)) ||
+     ((phVar1->m_stack).m_firstNonLifoEnd == sortedLinks)) {
+    hkLifoAllocator::slowBlockFree(&phVar1->m_stack,sortedLinks,uVar3);
   }
   else {
-    (phVar1->m_stack).m_cur = pLVar2;
+    (phVar1->m_stack).m_cur = sortedLinks;
   }
   hkMemHeapAllocator();
   return;
@@ -296,14 +297,14 @@ hknpSingleCellSpaceSplitter * __thiscall
 hknpSingleCellSpaceSplitter::hknpSingleCellSpaceSplitter(hknpSingleCellSpaceSplitter *this)
 
 {
-  hkMemoryAllocator *phVar1;
+  hkMemoryAllocator *mem;
   
   hknpSpaceSplitter::hknpSpaceSplitter((hknpSpaceSplitter *)this,TYPE_SINGLE);
   *(undefined ***)this = vftable;
   hknpSpaceSplitter::setNumCells((hknpSpaceSplitter *)this,1);
-  phVar1 = hkMemHeapAllocator();
+  mem = hkMemHeapAllocator();
   if ((*(uint *)&this->field_0x14 & 0x3fffffff) == 0) {
-    hkArrayUtil::_reserve(phVar1,&this->field_0x8,1,2);
+    hkArrayUtil::_reserve(mem,&this->field_0x8,1,2);
   }
   *(undefined4 *)&this->field_0x10 = 1;
   **(undefined2 **)&this->field_0x8 = 0;
@@ -314,7 +315,7 @@ hknpSingleCellSpaceSplitter::hknpSingleCellSpaceSplitter(hknpSingleCellSpaceSpli
 // 142F7F220  getCellIdx  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/dynamics/simulation/spacesplitter/hknpspacesplitter.h:172)
 
 int __thiscall
-hknpSingleCellSpaceSplitter::getCellIdx(hknpSingleCellSpaceSplitter *this,hkVector4f *param_1)
+hknpSingleCellSpaceSplitter::getCellIdx(hknpSingleCellSpaceSplitter *this,hkVector4f *pos)
 
 {
   return 0;
@@ -325,8 +326,8 @@ hknpSingleCellSpaceSplitter::getCellIdx(hknpSingleCellSpaceSplitter *this,hkVect
 
 void __thiscall
 hknpSingleCellSpaceSplitter::applyThreadData
-          (hknpSingleCellSpaceSplitter *this,hknpSpaceSplitterData *param_1,int param_2,
-          hkAabb24_16_24_Codec *param_3)
+          (hknpSingleCellSpaceSplitter *this,hknpSpaceSplitterData *threadData,int numThreads,
+          hkAabb24_16_24_Codec *intSpaceUtil)
 
 {
   return;
@@ -336,7 +337,7 @@ hknpSingleCellSpaceSplitter::applyThreadData
 // 142F7F690  onShiftWorld  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/dynamics/simulation/spacesplitter/hknpspacesplitter.h:174)
 
 void __thiscall
-hknpSingleCellSpaceSplitter::onShiftWorld(hknpSingleCellSpaceSplitter *this,hkVector4f *param_1)
+hknpSingleCellSpaceSplitter::onShiftWorld(hknpSingleCellSpaceSplitter *this,hkVector4f *offset)
 
 {
   return;
@@ -349,7 +350,7 @@ hknpSingleCellSpaceSplitter::onShiftWorld(hknpSingleCellSpaceSplitter *this,hkVe
 
 void __thiscall
 hknpSingleCellSpaceSplitter::calcInitialCellPositions
-          (hknpSingleCellSpaceSplitter *this,hknpWorld *param_1)
+          (hknpSingleCellSpaceSplitter *this,hknpWorld *world)
 
 {
   return;
@@ -361,7 +362,8 @@ hknpSingleCellSpaceSplitter::calcInitialCellPositions
 // global g_vectorfConstants 1486eced0 HighGlobal __m128 (16)
 
 hknpGridSpaceSplitter * __thiscall
-hknpGridSpaceSplitter::hknpGridSpaceSplitter(hknpGridSpaceSplitter *this,float param_1,int param_2)
+hknpGridSpaceSplitter::hknpGridSpaceSplitter
+          (hknpGridSpaceSplitter *this,float cellSize,int numCells)
 
 {
   undefined1 auVar1 [16];
@@ -374,7 +376,7 @@ hknpGridSpaceSplitter::hknpGridSpaceSplitter(hknpGridSpaceSplitter *this,float p
   
   hknpSpaceSplitter::hknpSpaceSplitter((hknpSpaceSplitter *)this,TYPE_GRID);
   auVar2._4_8_ = SUB128(ZEXT812(0),4);
-  auVar2._0_4_ = param_1;
+  auVar2._0_4_ = cellSize;
   auVar2._12_4_ = 0;
   auVar1 = vshufps_avx(auVar2,auVar2,0);
   auVar2 = vrcpps_avx(auVar1);
@@ -396,10 +398,10 @@ hknpGridSpaceSplitter::hknpGridSpaceSplitter(hknpGridSpaceSplitter *this,float p
   (this->m_axis1).m_quad.m128_f32[1] = fVar5 * 1.0;
   (this->m_axis1).m_quad.m128_f32[2] = fVar6 * 1.0;
   (this->m_axis1).m_quad.m128_f32[3] = fVar7 * 0.0;
-  this->m_numSplits = (int)(SQRT((float)param_2) + 0.5);
-  this->m_splitMask = (int)(SQRT((float)param_2) + 0.5) + -1;
-  hknpSpaceSplitter::setNumCells((hknpSpaceSplitter *)this,param_2);
-  hknpSpaceSplitter::initSortedLinks((hknpSpaceSplitter *)this,param_2);
+  this->m_numSplits = (int)(SQRT((float)numCells) + 0.5);
+  this->m_splitMask = (int)(SQRT((float)numCells) + 0.5) + -1;
+  hknpSpaceSplitter::setNumCells((hknpSpaceSplitter *)this,numCells);
+  hknpSpaceSplitter::initSortedLinks((hknpSpaceSplitter *)this,numCells);
   (this->m_origin).m_quad = g_vectorfConstants[5];
   onShiftWorld(this,(hkVector4f *)(g_vectorfConstants + 5));
   return this;
@@ -410,8 +412,8 @@ hknpGridSpaceSplitter::hknpGridSpaceSplitter(hknpGridSpaceSplitter *this,float p
 
 void __thiscall
 hknpGridSpaceSplitter::applyThreadData
-          (hknpGridSpaceSplitter *this,hknpSpaceSplitterData *param_1,int param_2,
-          hkAabb24_16_24_Codec *param_3)
+          (hknpGridSpaceSplitter *this,hknpSpaceSplitterData *threadData,int numThreads,
+          hkAabb24_16_24_Codec *intSpaceUtil)
 
 {
   return;
@@ -423,7 +425,7 @@ hknpGridSpaceSplitter::applyThreadData
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 void __thiscall
-hknpGridSpaceSplitter::calcInitialCellPositions(hknpGridSpaceSplitter *this,hknpWorld *param_1)
+hknpGridSpaceSplitter::calcInitialCellPositions(hknpGridSpaceSplitter *this,hknpWorld *world)
 
 {
   return;
@@ -432,16 +434,14 @@ hknpGridSpaceSplitter::calcInitialCellPositions(hknpGridSpaceSplitter *this,hknp
 
 // 142F7F1D0  getCellIdx  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/dynamics/simulation/spacesplitter/hknpspacesplitter.cpp:202)
 
-int __thiscall hknpGridSpaceSplitter::getCellIdx(hknpGridSpaceSplitter *this,hkVector4f *param_1)
+int __thiscall hknpGridSpaceSplitter::getCellIdx(hknpGridSpaceSplitter *this,hkVector4f *pos)
 
 {
   undefined1 auVar1 [16];
   undefined1 auVar2 [16];
   
-  auVar1 = vdpps_avx((undefined1  [16])param_1->m_quad,(undefined1  [16])(this->m_axis1).m_quad,0x7f
-                    );
-  auVar2 = vdpps_avx((undefined1  [16])param_1->m_quad,(undefined1  [16])(this->m_axis0).m_quad,0x7f
-                    );
+  auVar1 = vdpps_avx((undefined1  [16])pos->m_quad,(undefined1  [16])(this->m_axis1).m_quad,0x7f);
+  auVar2 = vdpps_avx((undefined1  [16])pos->m_quad,(undefined1  [16])(this->m_axis0).m_quad,0x7f);
   return ((int)(auVar1._0_4_ + (this->m_shiftAxis1).m_real.m128_f32[0]) & this->m_splitMask) *
          this->m_numSplits +
          ((int)(auVar2._0_4_ + (this->m_shiftAxis0).m_real.m128_f32[0]) & this->m_splitMask);
@@ -451,17 +451,17 @@ int __thiscall hknpGridSpaceSplitter::getCellIdx(hknpGridSpaceSplitter *this,hkV
 // 142F7F630  onShiftWorld  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/dynamics/simulation/spacesplitter/hknpspacesplitter.cpp:214)
 // global g_vectorfConstants 1486ecf80 HighGlobal __m128 (16)
 
-void __thiscall hknpGridSpaceSplitter::onShiftWorld(hknpGridSpaceSplitter *this,hkVector4f *param_1)
+void __thiscall hknpGridSpaceSplitter::onShiftWorld(hknpGridSpaceSplitter *this,hkVector4f *offset)
 
 {
   undefined1 auVar1 [16];
   undefined1 auVar2 [16];
   __m128 _Var3;
   
-  _Var3._0_4_ = (param_1->m_quad).m128_f32[0] + (this->m_origin).m_quad.m128_f32[0];
-  _Var3._4_4_ = (param_1->m_quad).m128_f32[1] + (this->m_origin).m_quad.m128_f32[1];
-  _Var3._8_4_ = (param_1->m_quad).m128_f32[2] + (this->m_origin).m_quad.m128_f32[2];
-  _Var3._12_4_ = (param_1->m_quad).m128_f32[3] + (this->m_origin).m_quad.m128_f32[3];
+  _Var3._0_4_ = (offset->m_quad).m128_f32[0] + (this->m_origin).m_quad.m128_f32[0];
+  _Var3._4_4_ = (offset->m_quad).m128_f32[1] + (this->m_origin).m_quad.m128_f32[1];
+  _Var3._8_4_ = (offset->m_quad).m128_f32[2] + (this->m_origin).m_quad.m128_f32[2];
+  _Var3._12_4_ = (offset->m_quad).m128_f32[3] + (this->m_origin).m_quad.m128_f32[3];
   (this->m_origin).m_quad = _Var3;
   auVar1 = vdpps_avx((undefined1  [16])_Var3,(undefined1  [16])(this->m_axis0).m_quad,0x7f);
   auVar2 = vdpps_avx((undefined1  [16])(this->m_origin).m_quad,
@@ -477,7 +477,7 @@ void __thiscall hknpGridSpaceSplitter::onShiftWorld(hknpGridSpaceSplitter *this,
 // 142F7E180  hknpDynamicSpaceSplitter  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/dynamics/simulation/spacesplitter/hknpspacesplitter.cpp:228)
 
 hknpDynamicSpaceSplitter * __thiscall
-hknpDynamicSpaceSplitter::hknpDynamicSpaceSplitter(hknpDynamicSpaceSplitter *this,int param_1)
+hknpDynamicSpaceSplitter::hknpDynamicSpaceSplitter(hknpDynamicSpaceSplitter *this,int numCells)
 
 {
   undefined1 auVar1 [16];
@@ -490,7 +490,7 @@ hknpDynamicSpaceSplitter::hknpDynamicSpaceSplitter(hknpDynamicSpaceSplitter *thi
   hknpSpaceSplitter::hknpSpaceSplitter((hknpSpaceSplitter *)this,TYPE_DYNAMIC);
   this->_padding_ = (longlong)vftable;
   this->m_totalPopulation = 0;
-  if (0 < param_1) {
+  if (0 < numCells) {
     piVar5 = this->m_populationCount;
     p_Var6 = &this->m_clusterCenters[0].m_quad;
     uVar3 = 0;
@@ -504,10 +504,10 @@ hknpDynamicSpaceSplitter::hknpDynamicSpaceSplitter(hknpDynamicSpaceSplitter *thi
       piVar5 = piVar5 + 1;
       p_Var6 = p_Var6 + 1;
       uVar3 = uVar4;
-    } while ((int)uVar4 < param_1);
+    } while ((int)uVar4 < numCells);
   }
-  hknpSpaceSplitter::setNumCells((hknpSpaceSplitter *)this,param_1);
-  hknpSpaceSplitter::initSortedLinks((hknpSpaceSplitter *)this,param_1);
+  hknpSpaceSplitter::setNumCells((hknpSpaceSplitter *)this,numCells);
+  hknpSpaceSplitter::initSortedLinks((hknpSpaceSplitter *)this,numCells);
   return this;
 }
 
@@ -517,7 +517,7 @@ hknpDynamicSpaceSplitter::hknpDynamicSpaceSplitter(hknpDynamicSpaceSplitter *thi
 
 void __cdecl
 hknpDynamicSpaceSplitter_updateCenters
-          (hknpDynamicSpaceSplitter *param_1,hkAabb24_16_24_Codec *param_2,int param_3)
+          (hknpDynamicSpaceSplitter *self,hkAabb24_16_24_Codec *aabbCodec,int numCells)
 
 {
   hkVector4f *phVar1;
@@ -540,16 +540,16 @@ hknpDynamicSpaceSplitter_updateCenters
   hkVector4f hVar18;
   
   iVar9 = -1;
-  lVar16 = (longlong)param_3;
+  lVar16 = (longlong)numCells;
   iVar12 = 0;
   iVar15 = 0;
   iVar11 = 0;
   iVar17 = 0x7fffffff;
-  iVar14 = param_3 + -1;
+  iVar14 = numCells + -1;
   iVar10 = -1;
   iVar13 = iVar10;
   if (-1 < iVar14) {
-    piVar7 = param_1->m_populationCount + iVar14;
+    piVar7 = self->m_populationCount + iVar14;
     iVar9 = -1;
     do {
       iVar2 = *piVar7;
@@ -583,30 +583,30 @@ hknpDynamicSpaceSplitter_updateCenters
       iVar14 = iVar14 + -1;
     } while (-1 < iVar14);
   }
-  auVar3 = vpminsd_avx(ZEXT416((uint)(iVar12 >> 3)),ZEXT416((uint)param_3));
+  auVar3 = vpminsd_avx(ZEXT416((uint)(iVar12 >> 3)),ZEXT416((uint)numCells));
   auVar3 = vpmaxsd_avx(ZEXT416(auVar3._0_4_),ZEXT416(1));
   if (auVar3._0_4_ < iVar11) {
-    iVar15 = param_1->m_populationCount[iVar9];
-    param_1->m_populationCount[iVar9] = 0;
-    param_1->m_populationCount[iVar10] = param_1->m_populationCount[iVar10] + iVar15;
+    iVar15 = self->m_populationCount[iVar9];
+    self->m_populationCount[iVar9] = 0;
+    self->m_populationCount[iVar10] = self->m_populationCount[iVar10] + iVar15;
   }
   else if ((iVar11 < auVar3._0_4_) && (0xe < iVar15)) {
-    phVar1 = param_1->m_clusterCenters + iVar10;
+    phVar1 = self->m_clusterCenters + iVar10;
     hVar18.m_quad._0_4_ =
-         (param_2->m_bitScale24Inv).m_quad.m128_f32[0] * 1.0 + (phVar1->m_quad).m128_f32[0];
+         (aabbCodec->m_bitScale24Inv).m_quad.m128_f32[0] * 1.0 + (phVar1->m_quad).m128_f32[0];
     hVar18.m_quad._4_4_ =
-         (param_2->m_bitScale24Inv).m_quad.m128_f32[1] * 2.0 + (phVar1->m_quad).m128_f32[1];
+         (aabbCodec->m_bitScale24Inv).m_quad.m128_f32[1] * 2.0 + (phVar1->m_quad).m128_f32[1];
     hVar18.m_quad._8_4_ =
-         (param_2->m_bitScale24Inv).m_quad.m128_f32[2] * 3.0 + (phVar1->m_quad).m128_f32[2];
+         (aabbCodec->m_bitScale24Inv).m_quad.m128_f32[2] * 3.0 + (phVar1->m_quad).m128_f32[2];
     hVar18.m_quad._12_4_ =
-         (param_2->m_bitScale24Inv).m_quad.m128_f32[3] * 0.0 + (phVar1->m_quad).m128_f32[3];
-    param_1->m_clusterCenters[iVar13].m_quad = hVar18.m_quad;
-    param_1->m_populationCount[iVar10] = iVar15 >> 1;
-    param_1->m_populationCount[iVar13] = iVar15 >> 1;
+         (aabbCodec->m_bitScale24Inv).m_quad.m128_f32[3] * 0.0 + (phVar1->m_quad).m128_f32[3];
+    self->m_clusterCenters[iVar13].m_quad = hVar18.m_quad;
+    self->m_populationCount[iVar10] = iVar15 >> 1;
+    self->m_populationCount[iVar13] = iVar15 >> 1;
   }
-  if (0 < param_3) {
-    p_Var8 = &param_1->m_clusterCenters[0].m_quad;
-    piVar7 = param_1->m_populationCount;
+  if (0 < numCells) {
+    p_Var8 = &self->m_clusterCenters[0].m_quad;
+    piVar7 = self->m_populationCount;
     do {
       if (*piVar7 == 0) {
         *p_Var8 = g_vectorfConstants[0x12];
@@ -629,8 +629,7 @@ hknpDynamicSpaceSplitter_updateCenters
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 void __thiscall
-hknpDynamicSpaceSplitter::calcInitialCellPositions
-          (hknpDynamicSpaceSplitter *this,hknpWorld *param_1)
+hknpDynamicSpaceSplitter::calcInitialCellPositions(hknpDynamicSpaceSplitter *this,hknpWorld *world)
 
 {
   byte *pbVar1;
@@ -672,7 +671,7 @@ hknpDynamicSpaceSplitter::calcInitialCellPositions
   local_58 = __security_cookie ^ (ulonglong)auStack_2a8;
   auVar24 = ZEXT1664((undefined1  [16])g_vectorfConstants[0x24]);
   pvVar13 = (void *)0x0;
-  pauVar5 = *(undefined1 (**) [16])&(param_1->m_motionManager).m_motions.m_objects;
+  pauVar5 = *(undefined1 (**) [16])&(world->m_motionManager).m_motions.m_objects;
   auVar18 = vpinsrw_avx((undefined1  [16])0x0,0x8000,1);
   auVar18 = vpshufd_avx(auVar18,0);
   auVar25 = ZEXT1664(CONCAT412(g_vectorfConstants[0x24].m128_u32[3] ^ auVar18._12_4_,
@@ -685,7 +684,7 @@ hknpDynamicSpaceSplitter::calcInitialCellPositions
   local_280 = 0;
   local_27c = 0x80000000;
   local_278 = (void *)0x0;
-  uVar11 = (ulonglong)((param_1->m_motionManager).m_motions.m_peakIndex + 1);
+  uVar11 = (ulonglong)((world->m_motionManager).m_motions.m_peakIndex + 1);
   local_270 = 0;
   local_26c = 0x80000000;
   pvVar15 = pvVar13;
@@ -733,7 +732,7 @@ hknpDynamicSpaceSplitter::calcInitialCellPositions
       p_Var14 = p_Var14 + 1;
     } while ((int)(iVar3 + 1U) < *(int *)((longlong)&this->_padding_ + 4));
   }
-  local_268 = &param_1->m_intSpaceUtil;
+  local_268 = &world->m_intSpaceUtil;
   lVar16 = 0x14;
   this->m_totalPopulation = local_280;
   do {
@@ -838,8 +837,8 @@ hknpDynamicSpaceSplitter::calcInitialCellPositions
 
 void __thiscall
 hknpDynamicSpaceSplitter::applyThreadData
-          (hknpDynamicSpaceSplitter *this,hknpSpaceSplitterData *param_1,int param_2,
-          hkAabb24_16_24_Codec *param_3)
+          (hknpDynamicSpaceSplitter *this,hknpSpaceSplitterData *threadData,int numThreads,
+          hkAabb24_16_24_Codec *aabbCodec)
 
 {
   int iVar1;
@@ -856,11 +855,11 @@ hknpDynamicSpaceSplitter::applyThreadData
   int *piVar12;
   long64 *plVar13;
   int iVar14;
-  uint uVar15;
+  uint numCells;
+  undefined1 auVar15 [16];
   undefined1 auVar16 [16];
   undefined1 auVar17 [16];
-  undefined1 auVar18 [16];
-  __m128 _Var19;
+  __m128 _Var18;
   undefined1 auStack_438 [32];
   longlong local_418;
   longlong local_410 [2];
@@ -868,11 +867,11 @@ hknpDynamicSpaceSplitter::applyThreadData
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_438;
-  uVar15 = *(uint *)((longlong)&this->_padding_ + 4);
+  numCells = *(uint *)((longlong)&this->_padding_ + 4);
   iVar14 = 0;
-  if (0 < (int)uVar15) {
+  if (0 < (int)numCells) {
     plVar6 = local_410 + 1;
-    uVar7 = (ulonglong)uVar15;
+    uVar7 = (ulonglong)numCells;
     do {
       plVar6[-2] = 0;
       plVar6[-1] = 0;
@@ -882,14 +881,14 @@ hknpDynamicSpaceSplitter::applyThreadData
       uVar7 = uVar7 - 1;
     } while (uVar7 != 0);
   }
-  lVar11 = (longlong)param_2;
-  if (0 < param_2) {
-    plVar13 = param_1->m_cellCenter[0].m_values + 2;
-    lVar10 = (longlong)local_410 - (longlong)param_1;
+  lVar11 = (longlong)numThreads;
+  if (0 < numThreads) {
+    plVar13 = threadData->m_cellCenter[0].m_values + 2;
+    lVar10 = (longlong)local_410 - (longlong)threadData;
     do {
       plVar8 = plVar13;
-      uVar7 = (ulonglong)uVar15;
-      if (0 < (int)uVar15) {
+      uVar7 = (ulonglong)numCells;
+      if (0 < (int)numCells) {
         do {
           plVar6 = (longlong *)(lVar10 + -0x18 + (longlong)plVar8);
           *plVar6 = *plVar6 + ((Int64Vector4 *)(plVar8 + -2))->m_values[0];
@@ -909,9 +908,9 @@ hknpDynamicSpaceSplitter::applyThreadData
     } while (lVar11 != 0);
   }
   this->m_totalPopulation = 0;
-  if (0 < (int)uVar15) {
-    _Var19._0_12_ = ZEXT812(0);
-    _Var19.m128_f32[3] = 0.0;
+  if (0 < (int)numCells) {
+    _Var18._0_12_ = ZEXT812(0);
+    _Var18.m128_f32[3] = 0.0;
     p_Var9 = &this->m_clusterCenters[0].m_quad;
     plVar6 = local_410 + 1;
     piVar12 = this->m_populationCount;
@@ -919,44 +918,44 @@ hknpDynamicSpaceSplitter::applyThreadData
       iVar1 = (int)plVar6[1];
       *piVar12 = iVar1;
       if (iVar1 == 0) {
-        *p_Var9 = _Var19;
+        *p_Var9 = _Var18;
       }
       else {
         this->m_totalPopulation = this->m_totalPopulation + iVar1;
-        auVar18._0_4_ = (float)plVar6[-2];
-        auVar18._4_8_ = SUB128(ZEXT812(0),4);
-        auVar18._12_4_ = 0;
-        auVar16._0_4_ = (float)iVar1;
-        auVar16._4_8_ = _Var19._4_8_;
-        auVar16._12_4_ = 0;
-        auVar16 = vshufps_avx(auVar16,auVar16,0);
-        auVar2 = vrcpps_avx(auVar16);
-        auVar17._0_4_ = auVar16._0_4_ * auVar2._0_4_;
-        auVar17._4_4_ = auVar16._4_4_ * auVar2._4_4_;
-        auVar17._8_4_ = auVar16._8_4_ * auVar2._8_4_;
-        auVar17._12_4_ = auVar16._12_4_ * auVar2._12_4_;
-        auVar17 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatTwo,auVar17);
-        auVar16 = vinsertps_avx(auVar18,ZEXT416((uint)(float)plVar6[-1]),0x10);
-        auVar16 = vinsertps_avx(auVar16,ZEXT416((uint)(float)*plVar6),0x20);
-        auVar16 = vinsertps_avx(auVar16,ZEXT416((uint)(float)plVar6[1]),0x30);
-        fVar3 = (param_3->m_bitScale24Inv).m_quad.m128_f32[1];
-        fVar4 = (param_3->m_bitScale24Inv).m_quad.m128_f32[2];
-        fVar5 = (param_3->m_bitScale24Inv).m_quad.m128_f32[3];
+        auVar17._0_4_ = (float)plVar6[-2];
+        auVar17._4_8_ = SUB128(ZEXT812(0),4);
+        auVar17._12_4_ = 0;
+        auVar15._0_4_ = (float)iVar1;
+        auVar15._4_8_ = _Var18._4_8_;
+        auVar15._12_4_ = 0;
+        auVar15 = vshufps_avx(auVar15,auVar15,0);
+        auVar2 = vrcpps_avx(auVar15);
+        auVar16._0_4_ = auVar15._0_4_ * auVar2._0_4_;
+        auVar16._4_4_ = auVar15._4_4_ * auVar2._4_4_;
+        auVar16._8_4_ = auVar15._8_4_ * auVar2._8_4_;
+        auVar16._12_4_ = auVar15._12_4_ * auVar2._12_4_;
+        auVar16 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatTwo,auVar16);
+        auVar15 = vinsertps_avx(auVar17,ZEXT416((uint)(float)plVar6[-1]),0x10);
+        auVar15 = vinsertps_avx(auVar15,ZEXT416((uint)(float)*plVar6),0x20);
+        auVar15 = vinsertps_avx(auVar15,ZEXT416((uint)(float)plVar6[1]),0x30);
+        fVar3 = (aabbCodec->m_bitScale24Inv).m_quad.m128_f32[1];
+        fVar4 = (aabbCodec->m_bitScale24Inv).m_quad.m128_f32[2];
+        fVar5 = (aabbCodec->m_bitScale24Inv).m_quad.m128_f32[3];
         p_Var9->m128_f32[0] =
-             auVar16._0_4_ * (param_3->m_bitScale24Inv).m_quad.m128_f32[0] *
-             auVar17._0_4_ * auVar2._0_4_;
-        p_Var9->m128_f32[1] = auVar16._4_4_ * fVar3 * auVar17._4_4_ * auVar2._4_4_;
-        p_Var9->m128_f32[2] = auVar16._8_4_ * fVar4 * auVar17._8_4_ * auVar2._8_4_;
-        p_Var9->m128_f32[3] = auVar16._12_4_ * fVar5 * auVar17._12_4_ * auVar2._12_4_;
+             auVar15._0_4_ * (aabbCodec->m_bitScale24Inv).m_quad.m128_f32[0] *
+             auVar16._0_4_ * auVar2._0_4_;
+        p_Var9->m128_f32[1] = auVar15._4_4_ * fVar3 * auVar16._4_4_ * auVar2._4_4_;
+        p_Var9->m128_f32[2] = auVar15._8_4_ * fVar4 * auVar16._8_4_ * auVar2._8_4_;
+        p_Var9->m128_f32[3] = auVar15._12_4_ * fVar5 * auVar16._12_4_ * auVar2._12_4_;
       }
-      uVar15 = *(uint *)((longlong)&this->_padding_ + 4);
+      numCells = *(uint *)((longlong)&this->_padding_ + 4);
       iVar14 = iVar14 + 1;
       piVar12 = piVar12 + 1;
       p_Var9 = p_Var9 + 1;
       plVar6 = plVar6 + 4;
-    } while (iVar14 < (int)uVar15);
+    } while (iVar14 < (int)numCells);
   }
-  hknpDynamicSpaceSplitter_updateCenters(this,param_3,uVar15);
+  hknpDynamicSpaceSplitter_updateCenters(this,aabbCodec,numCells);
   return;
 }
 
@@ -964,8 +963,7 @@ hknpDynamicSpaceSplitter::applyThreadData
 // 142F7EFE0  getCellIdx  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/dynamics/simulation/spacesplitter/hknpspacesplitter.cpp:434)
 // global g_intVectorConstants 14457ee00 HighGlobal uint[4] (16)
 
-int __thiscall
-hknpDynamicSpaceSplitter::getCellIdx(hknpDynamicSpaceSplitter *this,hkVector4f *param_1)
+int __thiscall hknpDynamicSpaceSplitter::getCellIdx(hknpDynamicSpaceSplitter *this,hkVector4f *pos)
 
 {
   __m128 _Var1;
@@ -981,7 +979,7 @@ hknpDynamicSpaceSplitter::getCellIdx(hknpDynamicSpaceSplitter *this,hkVector4f *
   undefined1 auVar11 [16];
   
   lVar6 = (longlong)*(int *)((longlong)&this->_padding_ + 4);
-  _Var1 = param_1->m_quad;
+  _Var1 = pos->m_quad;
   auVar8 = vsubps_avx((undefined1  [16])this->m_clusterCenters[0].m_quad,(undefined1  [16])_Var1);
   auVar3 = vsubps_avx((undefined1  [16])this->m_clusterCenters[2].m_quad,(undefined1  [16])_Var1);
   auVar9 = vsubps_avx((undefined1  [16])this->m_clusterCenters[1].m_quad,(undefined1  [16])_Var1);
@@ -1041,7 +1039,7 @@ hknpDynamicSpaceSplitter::getCellIdx(hknpDynamicSpaceSplitter *this,hkVector4f *
 // 142F7F5E0  onShiftWorld  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/dynamics/simulation/spacesplitter/hknpspacesplitter.cpp:456)
 
 void __thiscall
-hknpDynamicSpaceSplitter::onShiftWorld(hknpDynamicSpaceSplitter *this,hkVector4f *param_1)
+hknpDynamicSpaceSplitter::onShiftWorld(hknpDynamicSpaceSplitter *this,hkVector4f *offset)
 
 {
   hkVector4f hVar1;
@@ -1058,10 +1056,10 @@ hknpDynamicSpaceSplitter::onShiftWorld(hknpDynamicSpaceSplitter *this,hkVector4f
       if (*piVar3 != 0) {
                     /* WARNING: Load size is inaccurate */
         hVar1.m_quad = *(__m128 *)p_Var2->m128_f32;
-        _Var5._0_4_ = hVar1.m_quad._0_4_ + (param_1->m_quad).m128_f32[0];
-        _Var5._4_4_ = hVar1.m_quad._4_4_ + (param_1->m_quad).m128_f32[1];
-        _Var5._8_4_ = hVar1.m_quad._8_4_ + (param_1->m_quad).m128_f32[2];
-        _Var5._12_4_ = hVar1.m_quad._12_4_ + (param_1->m_quad).m128_f32[3];
+        _Var5._0_4_ = hVar1.m_quad._0_4_ + (offset->m_quad).m128_f32[0];
+        _Var5._4_4_ = hVar1.m_quad._4_4_ + (offset->m_quad).m128_f32[1];
+        _Var5._8_4_ = hVar1.m_quad._8_4_ + (offset->m_quad).m128_f32[2];
+        _Var5._12_4_ = hVar1.m_quad._12_4_ + (offset->m_quad).m128_f32[3];
         *p_Var2 = _Var5;
       }
       iVar4 = iVar4 + 1;

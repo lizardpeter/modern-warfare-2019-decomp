@@ -42,17 +42,17 @@ void __thiscall bdValidationTokenResult::reset(bdValidationTokenResult *this)
 // 1435D0A30  initialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bdvalidationtokenresult.cpp:27)
 
 void __thiscall
-bdValidationTokenResult::initialize(bdValidationTokenResult *this,uchar *param_1,uint param_2)
+bdValidationTokenResult::initialize(bdValidationTokenResult *this,uchar *data,uint size)
 
 {
   uint uVar1;
   
   uVar1 = 0x2800;
-  if (param_2 < 0x2800) {
-    uVar1 = param_2;
+  if (size < 0x2800) {
+    uVar1 = size;
   }
   this->m_validationTokenSize = uVar1;
-  memcpy(this->m_validationToken,param_1,(ulonglong)uVar1);
+  memcpy(this->m_validationToken,data,(ulonglong)uVar1);
   return;
 }
 
@@ -73,8 +73,7 @@ void __thiscall bdValidationTokenResult::~bdValidationTokenResult(bdValidationTo
 // 1435D0920  deserialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bdvalidationtokenresult.cpp:37)
 
 bool __thiscall
-bdValidationTokenResult::deserialize
-          (bdValidationTokenResult *this,bdReference<bdByteBuffer> param_1)
+bdValidationTokenResult::deserialize(bdValidationTokenResult *this,bdReference<bdByteBuffer> buffer)
 
 {
   int *piVar1;
@@ -86,14 +85,14 @@ bdValidationTokenResult::deserialize
   undefined8 uVar5;
   
   uVar5 = 0xfffffffffffffffe;
-  bVar4 = bdByteBuffer::readInt64((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->m_createTime);
+  bVar4 = bdByteBuffer::readInt64((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_createTime);
   if (bVar4) {
-    bVar4 = bdByteBuffer::readInt64((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->m_expiryTime);
+    bVar4 = bdByteBuffer::readInt64((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_expiryTime);
     if (!bVar4) goto LAB_1435d098e;
     local_res18[0] = 0x2800;
     bVar4 = bdByteBuffer::readBlob
-                      ((bdByteBuffer *)(param_1.m_ptr)->_padding_,this->m_validationToken,
-                       local_res18);
+                      ((bdByteBuffer *)(buffer.m_ptr)->_padding_,this->m_validationToken,local_res18
+                      );
     if (bVar4) {
       bVar4 = true;
       this->m_validationTokenSize = local_res18[0];
@@ -106,18 +105,18 @@ LAB_1435d098e:
   }
   bVar4 = false;
 LAB_1435d0998:
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((buffer.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((buffer.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(buffer.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1,(undefined8 *)*puVar3,in_R9,uVar5);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (buffer.m_ptr)->_padding_ = 0;
     }
   }
   return bVar4;

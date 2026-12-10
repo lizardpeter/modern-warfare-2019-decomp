@@ -2,13 +2,13 @@
 
 // 142C7D970  hclClothData  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/cloth/hclclothdata.cpp:21)
 
-hclClothData * __thiscall hclClothData::hclClothData(hclClothData *this,char *param_1)
+hclClothData * __thiscall hclClothData::hclClothData(hclClothData *this,char *name)
 
 {
   this->_padding_ = 0;
   *(undefined4 *)&this->_padding_ = 0x1ffff;
   this->_padding_ = (longlong)vftable;
-  hkStringPtr::hkStringPtr(&this->m_name,param_1);
+  hkStringPtr::hkStringPtr(&this->m_name,name);
   *(undefined8 *)&this->m_simClothDatas = 0;
   *(undefined4 *)&(this->m_simClothDatas).field_0x8 = 0;
   *(undefined4 *)&(this->m_simClothDatas).field_0xc = 0x80000000;
@@ -222,7 +222,7 @@ InstanceOptions * __thiscall hclClothData::InstanceOptions::InstanceOptions(Inst
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
 hclClothInstance * __thiscall
-hclClothData::createInstance(hclClothData *this,InstanceOptions *param_1)
+hclClothData::createInstance(hclClothData *this,InstanceOptions *options)
 
 {
   uint uVar1;
@@ -244,9 +244,9 @@ hclClothData::createInstance(hclClothData *this,InstanceOptions *param_1)
   phVar4 = (hclClothInstance *)0x0;
   if (this_01 != (hclClothInstance *)0x0) {
     phVar4 = hclClothInstance::hclClothInstance
-                       (this_01,this,param_1->m_initialState,&param_1->m_transform);
+                       (this_01,this,options->m_initialState,&options->m_transform);
   }
-  if (((param_1->m_setPose).m_bool != '\0') &&
+  if (((options->m_setPose).m_bool != '\0') &&
      (iVar5 = 0, 0 < *(int *)&(this->m_simClothDatas).field_0x8)) {
     lVar8 = 0;
     do {
@@ -255,17 +255,17 @@ hclClothData::createInstance(hclClothData *this,InstanceOptions *param_1)
         uVar6 = 0;
         lVar2 = *(longlong *)(lVar8 + *(longlong *)&this->m_simClothDatas);
         uVar1 = *(uint *)(lVar2 + 0x48);
-        lVar2 = *(longlong *)(*(longlong *)(lVar2 + 0x78) + (longlong)(int)param_1->m_poseIndex * 8)
+        lVar2 = *(longlong *)(*(longlong *)(lVar2 + 0x78) + (longlong)(int)options->m_poseIndex * 8)
         ;
         if (uVar1 != 0) {
           do {
             lVar7 = (longlong)(int)uVar6 * 0x10;
             hkVector4f::setTransformedPos
                       ((hkVector4f *)(*(longlong *)&this_00->m_particlePositions + lVar7),
-                       &param_1->m_transform,(hkVector4f *)(*(longlong *)(lVar2 + 0x20) + lVar7));
+                       &options->m_transform,(hkVector4f *)(*(longlong *)(lVar2 + 0x20) + lVar7));
             hkVector4f::setTransformedPos
                       ((hkVector4f *)(*(longlong *)&this_00->m_particlePositionsPrevious + lVar7),
-                       &param_1->m_transform,(hkVector4f *)(*(longlong *)(lVar2 + 0x20) + lVar7));
+                       &options->m_transform,(hkVector4f *)(*(longlong *)(lVar2 + 0x20) + lVar7));
             uVar6 = uVar6 + 1;
           } while (uVar6 < uVar1);
         }
@@ -290,21 +290,21 @@ Platform __cdecl hclClothData::getThisPlatform(void)
 
 // 142C7DDB0  addAction  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/cloth/hclclothdata.cpp:158)
 
-void __thiscall hclClothData::addAction(hclClothData *this,hclAction *param_1)
+void __thiscall hclClothData::addAction(hclClothData *this,hclAction *action)
 
 {
   undefined1 *puVar1;
-  hkMemoryAllocator *phVar2;
-  uint uVar3;
+  hkMemoryAllocator *mem;
+  uint uVar2;
   
-  hkReferencedObject::addReference((hkReferencedObject *)param_1);
-  phVar2 = hkMemHeapAllocator();
-  uVar3 = *(uint *)&(this->m_actions).field_0x8;
-  if (uVar3 == (*(uint *)&(this->m_actions).field_0xc & 0x3fffffff)) {
-    hkArrayUtil::_reserveMore(phVar2,&this->m_actions,8);
-    uVar3 = *(uint *)&(this->m_actions).field_0x8;
+  hkReferencedObject::addReference((hkReferencedObject *)action);
+  mem = hkMemHeapAllocator();
+  uVar2 = *(uint *)&(this->m_actions).field_0x8;
+  if (uVar2 == (*(uint *)&(this->m_actions).field_0xc & 0x3fffffff)) {
+    hkArrayUtil::_reserveMore(mem,&this->m_actions,8);
+    uVar2 = *(uint *)&(this->m_actions).field_0x8;
   }
-  *(hclAction **)(*(longlong *)&this->m_actions + (longlong)(int)uVar3 * 8) = param_1;
+  *(hclAction **)(*(longlong *)&this->m_actions + (longlong)(int)uVar2 * 8) = action;
   puVar1 = &(this->m_actions).field_0x8;
   *(int *)puVar1 = *(int *)puVar1 + 1;
   return;
@@ -313,7 +313,7 @@ void __thiscall hclClothData::addAction(hclClothData *this,hclAction *param_1)
 
 // 142C7E000  removeAction  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/cloth/hclclothdata.cpp:164)
 
-void __thiscall hclClothData::removeAction(hclClothData *this,hclAction *param_1)
+void __thiscall hclClothData::removeAction(hclClothData *this,hclAction *action)
 
 {
   int iVar1;
@@ -329,7 +329,7 @@ void __thiscall hclClothData::removeAction(hclClothData *this,hclAction *param_1
     uVar5 = uVar3;
     do {
       iVar4 = (int)uVar5;
-      if ((hclAction *)*plVar2 == param_1) goto LAB_142c7e03a;
+      if ((hclAction *)*plVar2 == action) goto LAB_142c7e03a;
       uVar5 = (ulonglong)(iVar4 + 1);
       uVar3 = uVar3 + 1;
       plVar2 = plVar2 + 1;
@@ -342,7 +342,7 @@ LAB_142c7e03a:
     *(undefined8 *)(*(longlong *)&this->m_actions + (longlong)iVar4 * 8) =
          *(undefined8 *)(*(longlong *)&this->m_actions + -8 + (longlong)iVar1 * 8);
   }
-  hkReferencedObject::removeReference((hkReferencedObject *)param_1);
+  hkReferencedObject::removeReference((hkReferencedObject *)action);
   return;
 }
 

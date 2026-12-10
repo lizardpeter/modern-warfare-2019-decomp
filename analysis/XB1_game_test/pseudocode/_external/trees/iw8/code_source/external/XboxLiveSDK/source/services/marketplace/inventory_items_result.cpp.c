@@ -36,16 +36,17 @@ xbox::services::marketplace::inventory_items_result::inventory_items_result
 
 inventory_items_result * __thiscall
 xbox::services::marketplace::inventory_items_result::inventory_items_result
-          (inventory_items_result *this,shared_ptr<xbox::services::user_context> *param_1,
-          shared_ptr<xbox::services::xbox_live_context_settings> *param_2,
-          shared_ptr<xbox::services::xbox_live_app_config> *param_3,media_item_type param_4,
-          inventory_item_state param_5,inventory_item_availability param_6,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_7,
-          bool param_8,
+          (inventory_items_result *this,shared_ptr<xbox::services::user_context> *userContext,
+          shared_ptr<xbox::services::xbox_live_context_settings> *xboxLiveContextSettings,
+          shared_ptr<xbox::services::xbox_live_app_config> *appConfig,media_item_type mediaItemType,
+          inventory_item_state inventoryItemState,
+          inventory_item_availability inventoryItemAvailability,
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
+          *inventoryItemContainerId,bool allUsersAuthRequired,
           vector<xbox::services::marketplace::inventory_item,std::allocator<xbox::services::marketplace::inventory_item>_>
-          *param_9,uint param_10,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_11,
-          bool param_12)
+          *items,uint totalItems,
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
+          *continuationToken,bool expandSatisfyingEntitlements)
 
 {
   longlong *plVar1;
@@ -62,62 +63,63 @@ xbox::services::marketplace::inventory_items_result::inventory_items_result
   
   *(undefined8 *)&this->m_userContext = 0;
   *(undefined8 *)&(this->m_userContext).field_0x8 = 0;
-  *(undefined8 *)&this->m_userContext = *(undefined8 *)param_1;
-  *(undefined8 *)&(this->m_userContext).field_0x8 = *(undefined8 *)&param_1->field_0x8;
-  *(undefined8 *)param_1 = 0;
-  *(undefined8 *)&param_1->field_0x8 = 0;
+  *(undefined8 *)&this->m_userContext = *(undefined8 *)userContext;
+  *(undefined8 *)&(this->m_userContext).field_0x8 = *(undefined8 *)&userContext->field_0x8;
+  *(undefined8 *)userContext = 0;
+  *(undefined8 *)&userContext->field_0x8 = 0;
   *(undefined8 *)&this->m_xboxLiveContextSettings = 0;
   *(undefined8 *)&(this->m_xboxLiveContextSettings).field_0x8 = 0;
-  *(undefined8 *)&this->m_xboxLiveContextSettings = *(undefined8 *)param_2;
-  *(undefined8 *)&(this->m_xboxLiveContextSettings).field_0x8 = *(undefined8 *)&param_2->field_0x8;
-  *(undefined8 *)param_2 = 0;
-  *(undefined8 *)&param_2->field_0x8 = 0;
+  *(undefined8 *)&this->m_xboxLiveContextSettings = *(undefined8 *)xboxLiveContextSettings;
+  *(undefined8 *)&(this->m_xboxLiveContextSettings).field_0x8 =
+       *(undefined8 *)&xboxLiveContextSettings->field_0x8;
+  *(undefined8 *)xboxLiveContextSettings = 0;
+  *(undefined8 *)&xboxLiveContextSettings->field_0x8 = 0;
   *(undefined8 *)&this->m_appConfig = 0;
   *(undefined8 *)&(this->m_appConfig).field_0x8 = 0;
-  *(undefined8 *)&this->m_appConfig = *(undefined8 *)param_3;
-  *(undefined8 *)&(this->m_appConfig).field_0x8 = *(undefined8 *)&param_3->field_0x8;
-  *(undefined8 *)param_3 = 0;
-  *(undefined8 *)&param_3->field_0x8 = 0;
-  this->m_mediaItemType = param_4;
-  this->m_inventoryItemState = param_5;
-  this->m_inventoryItemAvailability = param_6;
+  *(undefined8 *)&this->m_appConfig = *(undefined8 *)appConfig;
+  *(undefined8 *)&(this->m_appConfig).field_0x8 = *(undefined8 *)&appConfig->field_0x8;
+  *(undefined8 *)appConfig = 0;
+  *(undefined8 *)&appConfig->field_0x8 = 0;
+  this->m_mediaItemType = mediaItemType;
+  this->m_inventoryItemState = inventoryItemState;
+  this->m_inventoryItemAvailability = inventoryItemAvailability;
   *(undefined8 *)&(this->m_inventoryItemContainerId).field_0x10 = 0;
   *(undefined8 *)&(this->m_inventoryItemContainerId).field_0x18 = 0;
-  uVar6 = *(undefined8 *)&param_7->field_0x8;
-  uVar7 = *(undefined8 *)&param_7->field_0x10;
-  uVar8 = *(undefined8 *)&param_7->field_0x18;
-  *(undefined8 *)&this->m_inventoryItemContainerId = *(undefined8 *)param_7;
+  uVar6 = *(undefined8 *)&inventoryItemContainerId->field_0x8;
+  uVar7 = *(undefined8 *)&inventoryItemContainerId->field_0x10;
+  uVar8 = *(undefined8 *)&inventoryItemContainerId->field_0x18;
+  *(undefined8 *)&this->m_inventoryItemContainerId = *(undefined8 *)inventoryItemContainerId;
   *(undefined8 *)&(this->m_inventoryItemContainerId).field_0x8 = uVar6;
   *(undefined8 *)&(this->m_inventoryItemContainerId).field_0x10 = uVar7;
   *(undefined8 *)&(this->m_inventoryItemContainerId).field_0x18 = uVar8;
-  *(undefined8 *)&param_7->field_0x10 = 0;
-  *(undefined8 *)&param_7->field_0x18 = 7;
-  *(undefined2 *)param_7 = 0;
-  this->m_allUsersAuthRequired = param_8;
+  *(undefined8 *)&inventoryItemContainerId->field_0x10 = 0;
+  *(undefined8 *)&inventoryItemContainerId->field_0x18 = 7;
+  *(undefined2 *)inventoryItemContainerId = 0;
+  this->m_allUsersAuthRequired = allUsersAuthRequired;
   *(undefined8 *)&this->m_items = 0;
   *(undefined8 *)&(this->m_items).field_0x8 = 0;
   *(undefined8 *)&(this->m_items).field_0x10 = 0;
-  *(undefined8 *)&this->m_items = *(undefined8 *)param_9;
-  *(undefined8 *)&(this->m_items).field_0x8 = *(undefined8 *)&param_9->field_0x8;
-  *(undefined8 *)&(this->m_items).field_0x10 = *(undefined8 *)&param_9->field_0x10;
-  *(undefined8 *)param_9 = 0;
-  *(undefined8 *)&param_9->field_0x8 = 0;
-  *(undefined8 *)&param_9->field_0x10 = 0;
-  this->m_totalItems = param_10;
+  *(undefined8 *)&this->m_items = *(undefined8 *)items;
+  *(undefined8 *)&(this->m_items).field_0x8 = *(undefined8 *)&items->field_0x8;
+  *(undefined8 *)&(this->m_items).field_0x10 = *(undefined8 *)&items->field_0x10;
+  *(undefined8 *)items = 0;
+  *(undefined8 *)&items->field_0x8 = 0;
+  *(undefined8 *)&items->field_0x10 = 0;
+  this->m_totalItems = totalItems;
   *(undefined8 *)&(this->m_continuationToken).field_0x10 = 0;
   *(undefined8 *)&(this->m_continuationToken).field_0x18 = 0;
-  uVar6 = *(undefined8 *)&param_11->field_0x8;
-  uVar7 = *(undefined8 *)&param_11->field_0x10;
-  uVar8 = *(undefined8 *)&param_11->field_0x18;
-  *(undefined8 *)&this->m_continuationToken = *(undefined8 *)param_11;
+  uVar6 = *(undefined8 *)&continuationToken->field_0x8;
+  uVar7 = *(undefined8 *)&continuationToken->field_0x10;
+  uVar8 = *(undefined8 *)&continuationToken->field_0x18;
+  *(undefined8 *)&this->m_continuationToken = *(undefined8 *)continuationToken;
   *(undefined8 *)&(this->m_continuationToken).field_0x8 = uVar6;
   *(undefined8 *)&(this->m_continuationToken).field_0x10 = uVar7;
   *(undefined8 *)&(this->m_continuationToken).field_0x18 = uVar8;
-  *(undefined8 *)&param_11->field_0x10 = 0;
-  *(undefined8 *)&param_11->field_0x18 = 7;
-  *(undefined2 *)param_11 = 0;
-  this->m_expandSatisfyingEntitlements = param_12;
-  plVar4 = *(longlong **)&param_1->field_0x8;
+  *(undefined8 *)&continuationToken->field_0x10 = 0;
+  *(undefined8 *)&continuationToken->field_0x18 = 7;
+  *(undefined2 *)continuationToken = 0;
+  this->m_expandSatisfyingEntitlements = expandSatisfyingEntitlements;
+  plVar4 = *(longlong **)&userContext->field_0x8;
   if (plVar4 != (longlong *)0x0) {
     LOCK();
     plVar1 = plVar4 + 1;
@@ -136,7 +138,7 @@ xbox::services::marketplace::inventory_items_result::inventory_items_result
       }
     }
   }
-  plVar4 = *(longlong **)&param_2->field_0x8;
+  plVar4 = *(longlong **)&xboxLiveContextSettings->field_0x8;
   if (plVar4 != (longlong *)0x0) {
     LOCK();
     plVar1 = plVar4 + 1;
@@ -155,7 +157,7 @@ xbox::services::marketplace::inventory_items_result::inventory_items_result
       }
     }
   }
-  plVar4 = *(longlong **)&param_3->field_0x8;
+  plVar4 = *(longlong **)&appConfig->field_0x8;
   if (plVar4 != (longlong *)0x0) {
     LOCK();
     plVar1 = plVar4 + 1;
@@ -174,9 +176,9 @@ xbox::services::marketplace::inventory_items_result::inventory_items_result
       }
     }
   }
-  if (7 < *(ulonglong *)&param_7->field_0x18) {
-    pvVar5 = *(void **)param_7;
-    lVar9 = *(ulonglong *)&param_7->field_0x18 * 2;
+  if (7 < *(ulonglong *)&inventoryItemContainerId->field_0x18) {
+    pvVar5 = *(void **)inventoryItemContainerId;
+    lVar9 = *(ulonglong *)&inventoryItemContainerId->field_0x18 * 2;
     uVar11 = lVar9 + 2;
     pvVar10 = pvVar5;
     if (0xfff < uVar11) {
@@ -186,15 +188,15 @@ xbox::services::marketplace::inventory_items_result::inventory_items_result
     }
     ::operator_delete(pvVar10,uVar11);
   }
-  *(undefined8 *)&param_7->field_0x18 = 7;
-  *(undefined8 *)&param_7->field_0x10 = 0;
-  *(undefined2 *)param_7 = 0;
+  *(undefined8 *)&inventoryItemContainerId->field_0x18 = 7;
+  *(undefined8 *)&inventoryItemContainerId->field_0x10 = 0;
+  *(undefined2 *)inventoryItemContainerId = 0;
   std::
   vector<xbox::services::marketplace::inventory_item,std::allocator<xbox::services::marketplace::inventory_item>_>
-  ::_Tidy(param_9);
-  if (7 < *(ulonglong *)&param_11->field_0x18) {
-    pvVar5 = *(void **)param_11;
-    lVar9 = *(ulonglong *)&param_11->field_0x18 * 2;
+  ::_Tidy(items);
+  if (7 < *(ulonglong *)&continuationToken->field_0x18) {
+    pvVar5 = *(void **)continuationToken;
+    lVar9 = *(ulonglong *)&continuationToken->field_0x18 * 2;
     uVar11 = lVar9 + 2;
     pvVar10 = pvVar5;
     if (0xfff < uVar11) {
@@ -208,9 +210,9 @@ LAB_14346b19b:
     }
     ::operator_delete(pvVar10,uVar11);
   }
-  *(undefined8 *)&param_11->field_0x10 = 0;
-  *(undefined8 *)&param_11->field_0x18 = 7;
-  *(undefined2 *)param_11 = 0;
+  *(undefined8 *)&continuationToken->field_0x10 = 0;
+  *(undefined8 *)&continuationToken->field_0x18 = 7;
+  *(undefined2 *)continuationToken = 0;
   return this;
 }
 
@@ -263,8 +265,8 @@ xbox::services::marketplace::inventory_items_result::get_next
   longlong lVar4;
   error_code eVar5;
   shared_ptr<Concurrency::scheduler_interface> *psVar6;
-  undefined1 auVar7 [8];
-  ulong64 uVar8;
+  undefined1 ptr [8];
+  ulong64 size;
   error_code local_208;
   undefined1 local_1f8 [8];
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbStack_1f0;
@@ -411,19 +413,19 @@ xbox::services::marketplace::inventory_items_result::get_next
                  local_1f8,pbStack_1f0,
                  (allocator<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>
                   *)local_1f8);
-      uVar8 = lStack_1e8 - (longlong)local_1f8 & 0xffffffffffffffe0;
-      auVar7 = local_1f8;
-      if (0xfff < uVar8) {
-        uVar8 = uVar8 + 0x27;
-        auVar7 = *(undefined1 (*) [8])
-                  &((basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
-                   ((longlong)local_1f8 + -0x20))->field_0x18;
-        if (0x1f < (ulonglong)((longlong)local_1f8 + (-8 - (longlong)auVar7))) {
+      size = lStack_1e8 - (longlong)local_1f8 & 0xffffffffffffffe0;
+      ptr = local_1f8;
+      if (0xfff < size) {
+        size = size + 0x27;
+        ptr = *(undefined1 (*) [8])
+               &((basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
+                ((longlong)local_1f8 + -0x20))->field_0x18;
+        if (0x1f < (ulonglong)((longlong)local_1f8 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete((void *)auVar7,uVar8);
+      ::operator_delete((void *)ptr,size);
       local_1f8 = (undefined1  [8])0x0;
       pbStack_1f0 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)0x0;
       lStack_1e8 = 0;
@@ -501,12 +503,13 @@ xbox::services::marketplace::inventory_items_result::has_next(inventory_items_re
 
 void __thiscall
 xbox::services::marketplace::inventory_items_result::_Initialize
-          (inventory_items_result *this,shared_ptr<xbox::services::user_context> *param_1,
-          shared_ptr<xbox::services::xbox_live_context_settings> *param_2,
-          shared_ptr<xbox::services::xbox_live_app_config> *param_3,media_item_type param_4,
-          inventory_item_state param_5,inventory_item_availability param_6,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_7,
-          bool param_8,bool param_9)
+          (inventory_items_result *this,shared_ptr<xbox::services::user_context> *userContext,
+          shared_ptr<xbox::services::xbox_live_context_settings> *xboxLiveContextSettings,
+          shared_ptr<xbox::services::xbox_live_app_config> *appConfig,media_item_type mediaItemType,
+          inventory_item_state inventoryItemState,
+          inventory_item_availability inventoryItemAvailability,
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
+          *inventoryItemContainerId,bool allUsersAuthRequired,bool expandSatisfyingEntitlements)
 
 {
   longlong *plVar1;
@@ -519,13 +522,13 @@ xbox::services::marketplace::inventory_items_result::_Initialize
   void *pvVar7;
   undefined8 uVar8;
   longlong lVar9;
-  void *pvVar10;
-  ulonglong uVar11;
+  void *ptr;
+  ulonglong size;
   
-  uVar4 = *(undefined8 *)param_1;
-  uVar5 = *(undefined8 *)&param_1->field_0x8;
-  *(undefined8 *)&param_1->field_0x8 = 0;
-  *(undefined8 *)param_1 = 0;
+  uVar4 = *(undefined8 *)userContext;
+  uVar5 = *(undefined8 *)&userContext->field_0x8;
+  *(undefined8 *)&userContext->field_0x8 = 0;
+  *(undefined8 *)userContext = 0;
   *(undefined8 *)&this->m_userContext = uVar4;
   plVar6 = *(longlong **)&(this->m_userContext).field_0x8;
   *(undefined8 *)&(this->m_userContext).field_0x8 = uVar5;
@@ -547,10 +550,10 @@ xbox::services::marketplace::inventory_items_result::_Initialize
       }
     }
   }
-  uVar4 = *(undefined8 *)&param_2->field_0x8;
-  uVar5 = *(undefined8 *)param_2;
-  *(undefined8 *)param_2 = 0;
-  *(undefined8 *)&param_2->field_0x8 = 0;
+  uVar4 = *(undefined8 *)&xboxLiveContextSettings->field_0x8;
+  uVar5 = *(undefined8 *)xboxLiveContextSettings;
+  *(undefined8 *)xboxLiveContextSettings = 0;
+  *(undefined8 *)&xboxLiveContextSettings->field_0x8 = 0;
   *(undefined8 *)&this->m_xboxLiveContextSettings = uVar5;
   plVar6 = *(longlong **)&(this->m_xboxLiveContextSettings).field_0x8;
   *(undefined8 *)&(this->m_xboxLiveContextSettings).field_0x8 = uVar4;
@@ -572,10 +575,10 @@ xbox::services::marketplace::inventory_items_result::_Initialize
       }
     }
   }
-  uVar4 = *(undefined8 *)&param_3->field_0x8;
-  uVar5 = *(undefined8 *)param_3;
-  *(undefined8 *)param_3 = 0;
-  *(undefined8 *)&param_3->field_0x8 = 0;
+  uVar4 = *(undefined8 *)&appConfig->field_0x8;
+  uVar5 = *(undefined8 *)appConfig;
+  *(undefined8 *)appConfig = 0;
+  *(undefined8 *)&appConfig->field_0x8 = 0;
   *(undefined8 *)&this->m_appConfig = uVar5;
   plVar6 = *(longlong **)&(this->m_appConfig).field_0x8;
   *(undefined8 *)&(this->m_appConfig).field_0x8 = uVar4;
@@ -598,26 +601,26 @@ xbox::services::marketplace::inventory_items_result::_Initialize
     }
   }
   this_00 = &this->m_inventoryItemContainerId;
-  this->m_mediaItemType = param_4;
-  this->m_inventoryItemState = param_5;
-  this->m_inventoryItemAvailability = param_6;
-  if (this_00 != param_7) {
+  this->m_mediaItemType = mediaItemType;
+  this->m_inventoryItemState = inventoryItemState;
+  this->m_inventoryItemAvailability = inventoryItemAvailability;
+  if (this_00 != inventoryItemContainerId) {
     std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::_Tidy_deallocate
               (this_00);
-    uVar4 = *(undefined8 *)&param_7->field_0x8;
-    uVar5 = *(undefined8 *)&param_7->field_0x10;
-    uVar8 = *(undefined8 *)&param_7->field_0x18;
-    *(undefined8 *)this_00 = *(undefined8 *)param_7;
+    uVar4 = *(undefined8 *)&inventoryItemContainerId->field_0x8;
+    uVar5 = *(undefined8 *)&inventoryItemContainerId->field_0x10;
+    uVar8 = *(undefined8 *)&inventoryItemContainerId->field_0x18;
+    *(undefined8 *)this_00 = *(undefined8 *)inventoryItemContainerId;
     *(undefined8 *)&(this->m_inventoryItemContainerId).field_0x8 = uVar4;
     *(undefined8 *)&(this->m_inventoryItemContainerId).field_0x10 = uVar5;
     *(undefined8 *)&(this->m_inventoryItemContainerId).field_0x18 = uVar8;
-    *(undefined8 *)&param_7->field_0x10 = 0;
-    *(undefined8 *)&param_7->field_0x18 = 7;
-    *(undefined2 *)param_7 = 0;
+    *(undefined8 *)&inventoryItemContainerId->field_0x10 = 0;
+    *(undefined8 *)&inventoryItemContainerId->field_0x18 = 7;
+    *(undefined2 *)inventoryItemContainerId = 0;
   }
-  this->m_allUsersAuthRequired = param_8;
-  this->m_expandSatisfyingEntitlements = param_9;
-  plVar6 = *(longlong **)&param_1->field_0x8;
+  this->m_allUsersAuthRequired = allUsersAuthRequired;
+  this->m_expandSatisfyingEntitlements = expandSatisfyingEntitlements;
+  plVar6 = *(longlong **)&userContext->field_0x8;
   if (plVar6 != (longlong *)0x0) {
     LOCK();
     plVar1 = plVar6 + 1;
@@ -636,7 +639,7 @@ xbox::services::marketplace::inventory_items_result::_Initialize
       }
     }
   }
-  plVar6 = *(longlong **)&param_2->field_0x8;
+  plVar6 = *(longlong **)&xboxLiveContextSettings->field_0x8;
   if (plVar6 != (longlong *)0x0) {
     LOCK();
     plVar1 = plVar6 + 1;
@@ -655,7 +658,7 @@ xbox::services::marketplace::inventory_items_result::_Initialize
       }
     }
   }
-  plVar6 = *(longlong **)&param_3->field_0x8;
+  plVar6 = *(longlong **)&appConfig->field_0x8;
   if (plVar6 != (longlong *)0x0) {
     LOCK();
     plVar1 = plVar6 + 1;
@@ -674,24 +677,24 @@ xbox::services::marketplace::inventory_items_result::_Initialize
       }
     }
   }
-  if (7 < *(ulonglong *)&param_7->field_0x18) {
-    pvVar7 = *(void **)param_7;
-    lVar9 = *(ulonglong *)&param_7->field_0x18 * 2;
-    uVar11 = lVar9 + 2;
-    pvVar10 = pvVar7;
-    if (0xfff < uVar11) {
-      pvVar10 = *(void **)((longlong)pvVar7 + -8);
-      uVar11 = lVar9 + 0x29;
-      if (0x1f < (ulonglong)((longlong)pvVar7 + (-8 - (longlong)pvVar10))) {
+  if (7 < *(ulonglong *)&inventoryItemContainerId->field_0x18) {
+    pvVar7 = *(void **)inventoryItemContainerId;
+    lVar9 = *(ulonglong *)&inventoryItemContainerId->field_0x18 * 2;
+    size = lVar9 + 2;
+    ptr = pvVar7;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar7 + -8);
+      size = lVar9 + 0x29;
+      if (0x1f < (ulonglong)((longlong)pvVar7 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar10,uVar11);
+    ::operator_delete(ptr,size);
   }
-  *(undefined8 *)&param_7->field_0x10 = 0;
-  *(undefined8 *)&param_7->field_0x18 = 7;
-  *(undefined2 *)param_7 = 0;
+  *(undefined8 *)&inventoryItemContainerId->field_0x10 = 0;
+  *(undefined8 *)&inventoryItemContainerId->field_0x18 = 7;
+  *(undefined2 *)inventoryItemContainerId = 0;
   return;
 }
 
@@ -1005,8 +1008,8 @@ xbox::services::marketplace::inventory_items_result::_Deserialize
 inventory_item * __cdecl
 std::
 _Uninitialized_move<xbox::services::marketplace::inventory_item_*,xbox::services::marketplace::inventory_item_*,std::allocator<xbox::services::marketplace::inventory_item>_>
-          (inventory_item *param_1,inventory_item *param_2,inventory_item *param_3,
-          allocator<xbox::services::marketplace::inventory_item> *param_4)
+          (inventory_item *_First,inventory_item *_Last,inventory_item *_Dest,
+          allocator<xbox::services::marketplace::inventory_item> *_Al)
 
 {
   inventory_item *piVar1;
@@ -1017,11 +1020,11 @@ _Uninitialized_move<xbox::services::marketplace::inventory_item_*,xbox::services
   undefined8 *puVar6;
   longlong lVar7;
   
-  if (param_1 != param_2) {
-    lVar7 = (longlong)param_3 - (longlong)param_1;
-    puVar6 = (undefined8 *)&(param_1->m_containerIds).field_0x8;
+  if (_First != _Last) {
+    lVar7 = (longlong)_Dest - (longlong)_First;
+    puVar6 = (undefined8 *)&(_First->m_containerIds).field_0x8;
     do {
-      web::uri::uri(&param_3->m_url,(uri *)(puVar6 + -0x24));
+      web::uri::uri(&_Dest->m_url,(uri *)(puVar6 + -0x24));
       *(undefined4 *)(lVar7 + -0x38 + (longlong)puVar6) = *(undefined4 *)(puVar6 + -7);
       *(undefined4 *)(lVar7 + -0x34 + (longlong)puVar6) = *(undefined4 *)((longlong)puVar6 + -0x34);
       *(undefined8 *)(lVar7 + -0x20 + (longlong)puVar6) = 0;
@@ -1051,15 +1054,15 @@ _Uninitialized_move<xbox::services::marketplace::inventory_item_*,xbox::services
       *(undefined8 *)(lVar7 + 0x18 + (longlong)puVar6) = puVar6[3];
       *(undefined8 *)(lVar7 + 0x20 + (longlong)puVar6) = puVar6[4];
       web::uri::uri((uri *)(lVar7 + 0x28 + (longlong)puVar6),(uri *)(puVar6 + 5));
-      param_3 = param_3 + 1;
+      _Dest = _Dest + 1;
       *(undefined4 *)(lVar7 + 0x110 + (longlong)puVar6) = *(undefined4 *)(puVar6 + 0x22);
       *(undefined1 *)(lVar7 + 0x114 + (longlong)puVar6) = *(undefined1 *)((longlong)puVar6 + 0x114);
       *(undefined8 *)(lVar7 + 0x118 + (longlong)puVar6) = puVar6[0x23];
       piVar1 = (inventory_item *)(puVar6 + 0x24);
       puVar6 = puVar6 + 0x48;
-    } while (piVar1 != param_2);
+    } while (piVar1 != _Last);
   }
-  return param_3;
+  return _Dest;
 }
 
 
@@ -1087,13 +1090,13 @@ vector<xbox::services::marketplace::inventory_item,std::allocator<xbox::services
   int iVar5;
   vector<xbox::services::marketplace::inventory_item,std::allocator<xbox::services::marketplace::inventory_item>_>
   *pvVar6;
-  xbox_live_result<xbox::services::marketplace::inventory_item> *pxVar7;
-  void *pvVar8;
-  ulong64 uVar9;
-  value *pvVar10;
-  inventory_item *piVar11;
-  basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar12;
-  inventory_item *this;
+  xbox_live_result<xbox::services::marketplace::inventory_item> *other;
+  void *pvVar7;
+  ulong64 uVar8;
+  value *pvVar9;
+  inventory_item *piVar10;
+  basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar11;
+  inventory_item *_Whereptr;
   undefined1 auStack_5a8 [32];
   bool local_588;
   value local_578;
@@ -1118,18 +1121,18 @@ vector<xbox::services::marketplace::inventory_item,std::allocator<xbox::services
                      (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
                      param_2,(error_code *)param_3,SUB81(param_4,0));
   local_570 = (undefined1  [16])0x0;
-  piVar11 = (inventory_item *)0x0;
+  piVar10 = (inventory_item *)0x0;
   local_560 = (inventory_item *)0x0;
   vVar4 = web::json::value::type(&local_578);
   if ((vVar4 == Array) && (param_4->_Myval == 0)) {
     pvVar6 = (vector<xbox::services::marketplace::inventory_item,std::allocator<xbox::services::marketplace::inventory_item>_>
               *)web::json::value::as_array(&local_578);
-    pvVar10 = *(value **)&((array *)pvVar6)->m_elements;
-    this = (inventory_item *)local_570._8_8_;
+    pvVar9 = *(value **)&((array *)pvVar6)->m_elements;
+    _Whereptr = (inventory_item *)local_570._8_8_;
     local_558 = pvVar6;
-    if (pvVar10 != *(value **)&(((array *)pvVar6)->m_elements).field_0x8) {
+    if (pvVar9 != *(value **)&(((array *)pvVar6)->m_elements).field_0x8) {
       do {
-        pxVar7 = (*param_1)(&local_2c8,pvVar10);
+        other = (*param_1)(&local_2c8,pvVar9);
         marketplace::inventory_item::inventory_item((inventory_item *)local_538);
         local_538._576_8_ = local_538._576_8_ & 0xffffffff00000000;
         iVar5 = std::_Execute_once((once_flag *)
@@ -1148,26 +1151,26 @@ vector<xbox::services::marketplace::inventory_item,std::allocator<xbox::services
         local_2e8._16_8_ = 0;
         local_2e8._24_8_ = 0xf;
         local_2e8._0_8_ = local_2e8._0_8_ & 0xffffffffffffff00;
-        if ((xbox_live_result<xbox::services::marketplace::inventory_item> *)local_538 != pxVar7) {
-          web::uri::operator=((uri *)local_538,(uri *)pxVar7);
-          local_538._232_4_ = (pxVar7->m_payload).m_inventoryItemState;
-          local_538._236_4_ = (pxVar7->m_payload).m_itemType;
-          pbVar1 = &(pxVar7->m_payload).m_productId;
+        if ((xbox_live_result<xbox::services::marketplace::inventory_item> *)local_538 != other) {
+          web::uri::operator=((uri *)local_538,(uri *)other);
+          local_538._232_4_ = (other->m_payload).m_inventoryItemState;
+          local_538._236_4_ = (other->m_payload).m_itemType;
+          pbVar1 = &(other->m_payload).m_productId;
           if ((basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
               (local_538 + 0xf0) != pbVar1) {
             std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
             _Tidy_deallocate((basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
                               *)(local_538 + 0xf0));
             local_538._240_8_ = *(undefined8 *)pbVar1;
-            local_538._248_8_ = *(undefined8 *)&(pxVar7->m_payload).m_productId.field_0x8;
-            local_538._256_8_ = *(undefined8 *)&(pxVar7->m_payload).m_productId.field_0x10;
-            local_538._264_8_ = *(undefined8 *)&(pxVar7->m_payload).m_productId.field_0x18;
-            *(undefined8 *)&(pxVar7->m_payload).m_productId.field_0x10 = 0;
-            *(undefined8 *)&(pxVar7->m_payload).m_productId.field_0x18 = 7;
+            local_538._248_8_ = *(undefined8 *)&(other->m_payload).m_productId.field_0x8;
+            local_538._256_8_ = *(undefined8 *)&(other->m_payload).m_productId.field_0x10;
+            local_538._264_8_ = *(undefined8 *)&(other->m_payload).m_productId.field_0x18;
+            *(undefined8 *)&(other->m_payload).m_productId.field_0x10 = 0;
+            *(undefined8 *)&(other->m_payload).m_productId.field_0x18 = 7;
             *(undefined2 *)pbVar1 = 0;
           }
-          local_538._272_4_ = (pxVar7->m_payload).m_titleId;
-          pvVar2 = &(pxVar7->m_payload).m_containerIds;
+          local_538._272_4_ = (other->m_payload).m_titleId;
+          pvVar2 = &(other->m_payload).m_containerIds;
           if ((vector<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::allocator<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>
                *)(local_538 + 0x118) != pvVar2) {
             std::
@@ -1175,49 +1178,49 @@ vector<xbox::services::marketplace::inventory_item,std::allocator<xbox::services
             ::_Tidy((vector<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::allocator<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>
                      *)(local_538 + 0x118));
             local_538._280_8_ = *(undefined8 *)pvVar2;
-            local_538._288_8_ = *(undefined8 *)&(pxVar7->m_payload).m_containerIds.field_0x8;
-            local_538._296_8_ = *(undefined8 *)&(pxVar7->m_payload).m_containerIds.field_0x10;
+            local_538._288_8_ = *(undefined8 *)&(other->m_payload).m_containerIds.field_0x8;
+            local_538._296_8_ = *(undefined8 *)&(other->m_payload).m_containerIds.field_0x10;
             *(undefined8 *)pvVar2 = 0;
-            *(undefined8 *)&(pxVar7->m_payload).m_containerIds.field_0x8 = 0;
-            *(undefined8 *)&(pxVar7->m_payload).m_containerIds.field_0x10 = 0;
+            *(undefined8 *)&(other->m_payload).m_containerIds.field_0x8 = 0;
+            *(undefined8 *)&(other->m_payload).m_containerIds.field_0x10 = 0;
           }
-          local_538._304_8_ = (pxVar7->m_payload).m_rightsObtainedDate.m_interval;
-          local_538._312_8_ = (pxVar7->m_payload).m_startDate.m_interval;
-          local_538._320_8_ = (pxVar7->m_payload).m_endDate.m_interval;
-          web::uri::operator=((uri *)(local_538 + 0x148),&(pxVar7->m_payload).m_consumableUrl);
-          local_538._560_4_ = (pxVar7->m_payload).m_consumableBalance;
-          local_538[0x234] = (pxVar7->m_payload).m_isTrialEntitlement;
-          local_538._568_8_ = (pxVar7->m_payload).m_trialTimeRemaining._MyRep;
-          local_538._576_8_ = *(undefined8 *)&pxVar7->m_errorCode;
-          local_538._584_8_ = (pxVar7->m_errorCode)._Mycat;
-          pbVar12 = &pxVar7->m_errorMessage;
+          local_538._304_8_ = (other->m_payload).m_rightsObtainedDate.m_interval;
+          local_538._312_8_ = (other->m_payload).m_startDate.m_interval;
+          local_538._320_8_ = (other->m_payload).m_endDate.m_interval;
+          web::uri::operator=((uri *)(local_538 + 0x148),&(other->m_payload).m_consumableUrl);
+          local_538._560_4_ = (other->m_payload).m_consumableBalance;
+          local_538[0x234] = (other->m_payload).m_isTrialEntitlement;
+          local_538._568_8_ = (other->m_payload).m_trialTimeRemaining._MyRep;
+          local_538._576_8_ = *(undefined8 *)&other->m_errorCode;
+          local_538._584_8_ = (other->m_errorCode)._Mycat;
+          pbVar11 = &other->m_errorMessage;
           pvVar6 = local_558;
-          if (&local_2e8 != pbVar12) {
+          if (&local_2e8 != pbVar11) {
             std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::_Tidy_deallocate
                       (&local_2e8);
-            local_2e8._0_8_ = *(undefined8 *)pbVar12;
-            local_2e8._8_8_ = *(undefined8 *)&(pxVar7->m_errorMessage).field_0x8;
-            local_2e8._16_8_ = *(undefined8 *)&(pxVar7->m_errorMessage).field_0x10;
-            local_2e8._24_8_ = *(undefined8 *)&(pxVar7->m_errorMessage).field_0x18;
-            *(undefined8 *)&(pxVar7->m_errorMessage).field_0x10 = 0;
-            *(undefined8 *)&(pxVar7->m_errorMessage).field_0x18 = 0xf;
-            *(undefined1 *)pbVar12 = 0;
+            local_2e8._0_8_ = *(undefined8 *)pbVar11;
+            local_2e8._8_8_ = *(undefined8 *)&(other->m_errorMessage).field_0x8;
+            local_2e8._16_8_ = *(undefined8 *)&(other->m_errorMessage).field_0x10;
+            local_2e8._24_8_ = *(undefined8 *)&(other->m_errorMessage).field_0x18;
+            *(undefined8 *)&(other->m_errorMessage).field_0x10 = 0;
+            *(undefined8 *)&(other->m_errorMessage).field_0x18 = 0xf;
+            *(undefined1 *)pbVar11 = 0;
             pvVar6 = local_558;
           }
         }
         if (0xf < (ulonglong)local_2c8.m_errorMessage._24_8_) {
-          uVar9 = local_2c8.m_errorMessage._24_8_ + 1;
+          uVar8 = local_2c8.m_errorMessage._24_8_ + 1;
           pvVar3 = (void *)CONCAT71(local_2c8.m_errorMessage._1_7_,local_2c8.m_errorMessage._0_1_);
-          pvVar8 = pvVar3;
-          if (0xfff < uVar9) {
-            uVar9 = local_2c8.m_errorMessage._24_8_ + 0x28;
-            pvVar8 = *(void **)((longlong)pvVar3 + -8);
-            if (0x1f < (ulonglong)((longlong)pvVar3 + (-8 - (longlong)pvVar8))) {
+          pvVar7 = pvVar3;
+          if (0xfff < uVar8) {
+            uVar8 = local_2c8.m_errorMessage._24_8_ + 0x28;
+            pvVar7 = *(void **)((longlong)pvVar3 + -8);
+            if (0x1f < (ulonglong)((longlong)pvVar3 + (-8 - (longlong)pvVar7))) {
                     /* WARNING: Subroutine does not return */
               _invalid_parameter_noinfo_noreturn();
             }
           }
-          ::operator_delete(pvVar8,uVar9);
+          ::operator_delete(pvVar7,uVar8);
         }
         local_2c8.m_errorMessage._16_8_ = 0;
         local_2c8.m_errorMessage._24_8_ = 0xf;
@@ -1227,44 +1230,44 @@ vector<xbox::services::marketplace::inventory_item,std::allocator<xbox::services
           *(undefined8 *)param_4 = local_538._576_8_;
           param_4->_Mycat = (error_category *)local_538._584_8_;
         }
-        if (piVar11 == this) {
+        if (piVar10 == _Whereptr) {
           std::
           vector<xbox::services::marketplace::inventory_item,std::allocator<xbox::services::marketplace::inventory_item>_>
           ::_Emplace_reallocate<xbox::services::marketplace::inventory_item_const_&>
                     ((vector<xbox::services::marketplace::inventory_item,std::allocator<xbox::services::marketplace::inventory_item>_>
-                      *)local_570,this,(inventory_item *)local_538);
-          piVar11 = local_560;
-          this = (inventory_item *)local_570._8_8_;
+                      *)local_570,_Whereptr,(inventory_item *)local_538);
+          piVar10 = local_560;
+          _Whereptr = (inventory_item *)local_570._8_8_;
         }
         else {
-          marketplace::inventory_item::inventory_item(this,(inventory_item *)local_538);
-          local_570._8_8_ = this + 1;
-          this = this + 1;
+          marketplace::inventory_item::inventory_item(_Whereptr,(inventory_item *)local_538);
+          local_570._8_8_ = _Whereptr + 1;
+          _Whereptr = _Whereptr + 1;
         }
         if (0xf < (ulonglong)local_2e8._24_8_) {
-          uVar9 = local_2e8._24_8_ + 1;
-          pvVar8 = (void *)local_2e8._0_8_;
-          if (0xfff < uVar9) {
-            uVar9 = local_2e8._24_8_ + 0x28;
-            pvVar8 = *(void **)(local_2e8._0_8_ + -8);
-            if (0x1f < (ulonglong)(local_2e8._0_8_ + (-8 - (longlong)pvVar8))) {
+          uVar8 = local_2e8._24_8_ + 1;
+          pvVar7 = (void *)local_2e8._0_8_;
+          if (0xfff < uVar8) {
+            uVar8 = local_2e8._24_8_ + 0x28;
+            pvVar7 = *(void **)(local_2e8._0_8_ + -8);
+            if (0x1f < (ulonglong)(local_2e8._0_8_ + (-8 - (longlong)pvVar7))) {
                     /* WARNING: Subroutine does not return */
               _invalid_parameter_noinfo_noreturn();
             }
           }
-          ::operator_delete(pvVar8,uVar9);
+          ::operator_delete(pvVar7,uVar8);
         }
         local_2e8._16_8_ = 0;
         local_2e8._24_8_ = 0xf;
         local_2e8._0_8_ = local_2e8._0_8_ & 0xffffffffffffff00;
         marketplace::inventory_item::~inventory_item((inventory_item *)local_538);
-        pvVar10 = pvVar10 + 1;
+        pvVar9 = pvVar9 + 1;
         param_1 = local_550;
-      } while (pvVar10 != *(value **)&(((array *)pvVar6)->m_elements).field_0x8);
+      } while (pvVar9 != *(value **)&(((array *)pvVar6)->m_elements).field_0x8);
     }
     *(undefined8 *)__return_storage_ptr__ = local_570._0_8_;
-    *(inventory_item **)&__return_storage_ptr__->field_0x8 = this;
-    *(inventory_item **)&__return_storage_ptr__->field_0x10 = piVar11;
+    *(inventory_item **)&__return_storage_ptr__->field_0x8 = _Whereptr;
+    *(inventory_item **)&__return_storage_ptr__->field_0x10 = piVar10;
     local_570 = (undefined1  [16])0x0;
     local_560 = (inventory_item *)0x0;
     std::
@@ -1310,7 +1313,7 @@ vector<xbox::services::marketplace::inventory_item,std::allocator<xbox::services
 
 void __cdecl
 Concurrency::details::_ScheduleFuncWithAutoInline
-          (function<void___cdecl(void)> *param_1,_TaskInliningMode param_2)
+          (function<void___cdecl(void)> *_Func,_TaskInliningMode _InliningMode)
 
 {
   int *piVar1;
@@ -1336,14 +1339,14 @@ Concurrency::details::_ScheduleFuncWithAutoInline
   }
   else {
     ppuVar7[7] = (undefined *)0x0;
-    puVar4 = *(undefined8 **)&param_1->field_0x38;
+    puVar4 = *(undefined8 **)&_Func->field_0x38;
     local_res20 = ppuVar7;
     if (puVar4 != (undefined8 *)0x0) {
       puVar8 = (undefined *)(**(code **)*puVar4)(puVar4,ppuVar7);
       ppuVar7[7] = puVar8;
     }
   }
-  if (param_2 != _ForceInline) {
+  if (_InliningMode != _ForceInline) {
     psVar9 = get_ambient_scheduler();
     plVar10 = (longlong *)0x0;
     if (*(longlong *)&psVar9->field_0x8 != 0) {
@@ -1404,78 +1407,78 @@ std::
 vector<xbox::services::marketplace::inventory_item,std::allocator<xbox::services::marketplace::inventory_item>_>
 ::_Emplace_reallocate<xbox::services::marketplace::inventory_item_const_&>
           (vector<xbox::services::marketplace::inventory_item,std::allocator<xbox::services::marketplace::inventory_item>_>
-           *this,inventory_item *param_1,inventory_item *param_2)
+           *this,inventory_item *_Whereptr,inventory_item *<_Val_0>)
 
 {
   ulonglong uVar1;
   longlong lVar2;
   ulonglong uVar3;
+  inventory_item *_Dest;
   inventory_item *piVar4;
-  inventory_item *piVar5;
-  longlong lVar6;
-  inventory_item *piVar7;
-  ulong64 uVar8;
-  longlong lVar9;
-  ulonglong uVar10;
-  inventory_item *piVar11;
+  longlong lVar5;
+  inventory_item *piVar6;
+  ulong64 size;
+  longlong lVar7;
+  ulonglong _Count;
+  inventory_item *_Dest_00;
   
   lVar2 = *(longlong *)this;
-  lVar6 = ((longlong)param_1 - lVar2) / 0x12 + ((longlong)param_1 - lVar2 >> 0x3f);
-  lVar9 = (lVar6 >> 5) - (lVar6 >> 0x3f);
-  lVar6 = (*(longlong *)&this->field_0x8 - lVar2) / 0x240;
-  if (lVar6 == 0x71c71c71c71c71) {
+  lVar5 = ((longlong)_Whereptr - lVar2) / 0x12 + ((longlong)_Whereptr - lVar2 >> 0x3f);
+  lVar7 = (lVar5 >> 5) - (lVar5 >> 0x3f);
+  lVar5 = (*(longlong *)&this->field_0x8 - lVar2) / 0x240;
+  if (lVar5 == 0x71c71c71c71c71) {
                     /* WARNING: Subroutine does not return */
     _Xlength();
   }
-  uVar1 = lVar6 + 1;
+  uVar1 = lVar5 + 1;
   uVar3 = (*(longlong *)&this->field_0x10 - lVar2) / 0x240;
-  uVar10 = uVar1;
-  if ((uVar3 <= 0x71c71c71c71c71 - (uVar3 >> 1)) && (uVar10 = (uVar3 >> 1) + uVar3, uVar10 < uVar1))
+  _Count = uVar1;
+  if ((uVar3 <= 0x71c71c71c71c71 - (uVar3 >> 1)) && (_Count = (uVar3 >> 1) + uVar3, _Count < uVar1))
   {
-    uVar10 = uVar1;
+    _Count = uVar1;
   }
-  piVar4 = allocator<xbox::services::marketplace::inventory_item>::allocate
-                     ((allocator<xbox::services::marketplace::inventory_item> *)this,uVar10);
-  xbox::services::marketplace::inventory_item::inventory_item(piVar4 + lVar9,param_2);
-  piVar7 = *(inventory_item **)&this->field_0x8;
-  piVar5 = *(inventory_item **)this;
-  piVar11 = piVar4;
-  if (param_1 != piVar7) {
+  _Dest = allocator<xbox::services::marketplace::inventory_item>::allocate
+                    ((allocator<xbox::services::marketplace::inventory_item> *)this,_Count);
+  xbox::services::marketplace::inventory_item::inventory_item(_Dest + lVar7,<_Val_0>);
+  piVar6 = *(inventory_item **)&this->field_0x8;
+  piVar4 = *(inventory_item **)this;
+  _Dest_00 = _Dest;
+  if (_Whereptr != piVar6) {
     _Uninitialized_move<xbox::services::marketplace::inventory_item_*,xbox::services::marketplace::inventory_item_*,std::allocator<xbox::services::marketplace::inventory_item>_>
-              (*(inventory_item **)this,param_1,piVar4,
+              (*(inventory_item **)this,_Whereptr,_Dest,
                (allocator<xbox::services::marketplace::inventory_item> *)this);
-    piVar7 = *(inventory_item **)&this->field_0x8;
-    piVar5 = param_1;
-    piVar11 = piVar4 + lVar9 + 1;
+    piVar6 = *(inventory_item **)&this->field_0x8;
+    piVar4 = _Whereptr;
+    _Dest_00 = _Dest + lVar7 + 1;
   }
   _Uninitialized_move<xbox::services::marketplace::inventory_item_*,xbox::services::marketplace::inventory_item_*,std::allocator<xbox::services::marketplace::inventory_item>_>
-            (piVar5,piVar7,piVar11,(allocator<xbox::services::marketplace::inventory_item> *)this);
-  piVar7 = *(inventory_item **)this;
-  if (piVar7 != (inventory_item *)0x0) {
-    piVar5 = *(inventory_item **)&this->field_0x8;
-    if (piVar7 != piVar5) {
+            (piVar4,piVar6,_Dest_00,(allocator<xbox::services::marketplace::inventory_item> *)this);
+  piVar6 = *(inventory_item **)this;
+  if (piVar6 != (inventory_item *)0x0) {
+    piVar4 = *(inventory_item **)&this->field_0x8;
+    if (piVar6 != piVar4) {
       do {
-        xbox::services::marketplace::inventory_item::~inventory_item(piVar7);
-        piVar7 = piVar7 + 1;
-      } while (piVar7 != piVar5);
-      piVar7 = *(inventory_item **)this;
+        xbox::services::marketplace::inventory_item::~inventory_item(piVar6);
+        piVar6 = piVar6 + 1;
+      } while (piVar6 != piVar4);
+      piVar6 = *(inventory_item **)this;
     }
-    uVar8 = ((*(longlong *)&this->field_0x10 - (longlong)piVar7) / 0x240) * 0x240;
-    piVar5 = piVar7;
-    if (0xfff < uVar8) {
-      uVar8 = uVar8 + 0x27;
-      piVar5 = (inventory_item *)piVar7[-1].m_trialTimeRemaining._MyRep;
-      if (0x1f < (ulonglong)((longlong)piVar7 + (-8 - (longlong)piVar5))) {
+    size = ((*(longlong *)&this->field_0x10 - (longlong)piVar6) / 0x240) * 0x240;
+    piVar4 = piVar6;
+    if (0xfff < size) {
+      size = size + 0x27;
+      piVar4 = (inventory_item *)piVar6[-1].m_trialTimeRemaining._MyRep;
+      if (0x1f < (ulonglong)((longlong)piVar6 + (-8 - (longlong)piVar4))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(piVar5,uVar8);
+    ::operator_delete(piVar4,size);
   }
-  *(inventory_item **)this = piVar4;
-  *(inventory_item **)&this->field_0x8 = piVar4 + uVar1;
-  *(inventory_item **)&this->field_0x10 = piVar4 + uVar10;
-  return (inventory_item *)(*(longlong *)this + lVar9 * 0x240);
+  *(inventory_item **)this = _Dest;
+  *(inventory_item **)&this->field_0x8 = _Dest + uVar1;
+  *(inventory_item **)&this->field_0x10 = _Dest + _Count;
+  return (inventory_item *)(*(longlong *)this + lVar7 * 0x240);
 }
 
 
@@ -1504,36 +1507,36 @@ void `std::
 
 inventory_item * __thiscall
 std::allocator<xbox::services::marketplace::inventory_item>::allocate
-          (allocator<xbox::services::marketplace::inventory_item> *this,ulong64 param_1)
+          (allocator<xbox::services::marketplace::inventory_item> *this,ulong64 _Count)
 
 {
-  ulonglong uVar1;
-  void *pvVar2;
-  inventory_item *piVar3;
-  ulonglong uVar4;
+  ulonglong size;
+  void *pvVar1;
+  inventory_item *piVar2;
+  ulonglong size_00;
   
-  uVar1 = param_1 * 0x240;
-  if (param_1 < 0x71c71c71c71c72) {
-    if (uVar1 < 0x1000) {
-      if (uVar1 != 0) {
-        piVar3 = ::operator_new(uVar1);
-        return piVar3;
+  size = _Count * 0x240;
+  if (_Count < 0x71c71c71c71c72) {
+    if (size < 0x1000) {
+      if (size != 0) {
+        piVar2 = ::operator_new(size);
+        return piVar2;
       }
       return (inventory_item *)0x0;
     }
   }
   else {
-    uVar1 = 0xffffffffffffffff;
+    size = 0xffffffffffffffff;
   }
-  uVar4 = uVar1 + 0x27;
-  if (uVar4 <= uVar1) {
-    uVar4 = 0xffffffffffffffff;
+  size_00 = size + 0x27;
+  if (size_00 <= size) {
+    size_00 = 0xffffffffffffffff;
   }
-  pvVar2 = ::operator_new(uVar4);
-  if (pvVar2 != (void *)0x0) {
-    piVar3 = (inventory_item *)((longlong)pvVar2 + 0x27U & 0xffffffffffffffe0);
-    piVar3[-1].m_trialTimeRemaining._MyRep = (long64)pvVar2;
-    return piVar3;
+  pvVar1 = ::operator_new(size_00);
+  if (pvVar1 != (void *)0x0) {
+    piVar2 = (inventory_item *)((longlong)pvVar1 + 0x27U & 0xffffffffffffffe0);
+    piVar2[-1].m_trialTimeRemaining._MyRep = (long64)pvVar1;
+    return piVar2;
   }
                     /* WARNING: Subroutine does not return */
   _invalid_parameter_noinfo_noreturn();
@@ -1546,8 +1549,8 @@ xbox_live_result<xbox::services::marketplace::inventory_items_result> * __thisca
 xbox::services::xbox_live_result<xbox::services::marketplace::inventory_items_result>::
 xbox_live_result<xbox::services::marketplace::inventory_items_result>
           (xbox_live_result<xbox::services::marketplace::inventory_items_result> *this,
-          inventory_items_result *param_1,error_code *param_2,
-          basic_string<char,std::char_traits<char>,std::allocator<char>_> *param_3)
+          inventory_items_result *payload,error_code *errorCode,
+          basic_string<char,std::char_traits<char>,std::allocator<char>_> *errorMessage)
 
 {
   ulonglong uVar1;
@@ -1558,111 +1561,111 @@ xbox_live_result<xbox::services::marketplace::inventory_items_result>
   undefined8 uVar6;
   int iVar7;
   undefined4 uVar8;
-  void *pvVar9;
-  ulong64 uVar10;
+  void *ptr;
+  ulong64 size;
   
   *(undefined8 *)&(this->m_payload).m_userContext = 0;
   *(undefined8 *)&(this->m_payload).m_userContext.field_0x8 = 0;
-  *(undefined8 *)&(this->m_payload).m_userContext = *(undefined8 *)&param_1->m_userContext;
+  *(undefined8 *)&(this->m_payload).m_userContext = *(undefined8 *)&payload->m_userContext;
   *(undefined8 *)&(this->m_payload).m_userContext.field_0x8 =
-       *(undefined8 *)&(param_1->m_userContext).field_0x8;
-  *(undefined8 *)&param_1->m_userContext = 0;
-  *(undefined8 *)&(param_1->m_userContext).field_0x8 = 0;
+       *(undefined8 *)&(payload->m_userContext).field_0x8;
+  *(undefined8 *)&payload->m_userContext = 0;
+  *(undefined8 *)&(payload->m_userContext).field_0x8 = 0;
   *(undefined8 *)&(this->m_payload).m_xboxLiveContextSettings = 0;
   *(undefined8 *)&(this->m_payload).m_xboxLiveContextSettings.field_0x8 = 0;
   *(undefined8 *)&(this->m_payload).m_xboxLiveContextSettings =
-       *(undefined8 *)&param_1->m_xboxLiveContextSettings;
+       *(undefined8 *)&payload->m_xboxLiveContextSettings;
   *(undefined8 *)&(this->m_payload).m_xboxLiveContextSettings.field_0x8 =
-       *(undefined8 *)&(param_1->m_xboxLiveContextSettings).field_0x8;
-  *(undefined8 *)&param_1->m_xboxLiveContextSettings = 0;
-  *(undefined8 *)&(param_1->m_xboxLiveContextSettings).field_0x8 = 0;
+       *(undefined8 *)&(payload->m_xboxLiveContextSettings).field_0x8;
+  *(undefined8 *)&payload->m_xboxLiveContextSettings = 0;
+  *(undefined8 *)&(payload->m_xboxLiveContextSettings).field_0x8 = 0;
   *(undefined8 *)&(this->m_payload).m_appConfig = 0;
   *(undefined8 *)&(this->m_payload).m_appConfig.field_0x8 = 0;
-  *(undefined8 *)&(this->m_payload).m_appConfig = *(undefined8 *)&param_1->m_appConfig;
+  *(undefined8 *)&(this->m_payload).m_appConfig = *(undefined8 *)&payload->m_appConfig;
   *(undefined8 *)&(this->m_payload).m_appConfig.field_0x8 =
-       *(undefined8 *)&(param_1->m_appConfig).field_0x8;
-  *(undefined8 *)&param_1->m_appConfig = 0;
-  *(undefined8 *)&(param_1->m_appConfig).field_0x8 = 0;
-  (this->m_payload).m_mediaItemType = param_1->m_mediaItemType;
-  (this->m_payload).m_inventoryItemState = param_1->m_inventoryItemState;
-  (this->m_payload).m_inventoryItemAvailability = param_1->m_inventoryItemAvailability;
+       *(undefined8 *)&(payload->m_appConfig).field_0x8;
+  *(undefined8 *)&payload->m_appConfig = 0;
+  *(undefined8 *)&(payload->m_appConfig).field_0x8 = 0;
+  (this->m_payload).m_mediaItemType = payload->m_mediaItemType;
+  (this->m_payload).m_inventoryItemState = payload->m_inventoryItemState;
+  (this->m_payload).m_inventoryItemAvailability = payload->m_inventoryItemAvailability;
   *(undefined8 *)&(this->m_payload).m_inventoryItemContainerId.field_0x10 = 0;
   *(undefined8 *)&(this->m_payload).m_inventoryItemContainerId.field_0x18 = 0;
-  uVar4 = *(undefined8 *)&(param_1->m_inventoryItemContainerId).field_0x8;
-  uVar5 = *(undefined8 *)&(param_1->m_inventoryItemContainerId).field_0x10;
-  uVar6 = *(undefined8 *)&(param_1->m_inventoryItemContainerId).field_0x18;
+  uVar4 = *(undefined8 *)&(payload->m_inventoryItemContainerId).field_0x8;
+  uVar5 = *(undefined8 *)&(payload->m_inventoryItemContainerId).field_0x10;
+  uVar6 = *(undefined8 *)&(payload->m_inventoryItemContainerId).field_0x18;
   *(undefined8 *)&(this->m_payload).m_inventoryItemContainerId =
-       *(undefined8 *)&param_1->m_inventoryItemContainerId;
+       *(undefined8 *)&payload->m_inventoryItemContainerId;
   *(undefined8 *)&(this->m_payload).m_inventoryItemContainerId.field_0x8 = uVar4;
   *(undefined8 *)&(this->m_payload).m_inventoryItemContainerId.field_0x10 = uVar5;
   *(undefined8 *)&(this->m_payload).m_inventoryItemContainerId.field_0x18 = uVar6;
-  *(undefined8 *)&(param_1->m_inventoryItemContainerId).field_0x10 = 0;
-  *(undefined8 *)&(param_1->m_inventoryItemContainerId).field_0x18 = 7;
-  *(undefined2 *)&param_1->m_inventoryItemContainerId = 0;
-  (this->m_payload).m_allUsersAuthRequired = param_1->m_allUsersAuthRequired;
+  *(undefined8 *)&(payload->m_inventoryItemContainerId).field_0x10 = 0;
+  *(undefined8 *)&(payload->m_inventoryItemContainerId).field_0x18 = 7;
+  *(undefined2 *)&payload->m_inventoryItemContainerId = 0;
+  (this->m_payload).m_allUsersAuthRequired = payload->m_allUsersAuthRequired;
   *(undefined8 *)&(this->m_payload).m_items = 0;
   *(undefined8 *)&(this->m_payload).m_items.field_0x8 = 0;
   *(undefined8 *)&(this->m_payload).m_items.field_0x10 = 0;
-  *(undefined8 *)&(this->m_payload).m_items = *(undefined8 *)&param_1->m_items;
-  *(undefined8 *)&(this->m_payload).m_items.field_0x8 = *(undefined8 *)&(param_1->m_items).field_0x8
+  *(undefined8 *)&(this->m_payload).m_items = *(undefined8 *)&payload->m_items;
+  *(undefined8 *)&(this->m_payload).m_items.field_0x8 = *(undefined8 *)&(payload->m_items).field_0x8
   ;
   *(undefined8 *)&(this->m_payload).m_items.field_0x10 =
-       *(undefined8 *)&(param_1->m_items).field_0x10;
-  *(undefined8 *)&param_1->m_items = 0;
-  *(undefined8 *)&(param_1->m_items).field_0x8 = 0;
-  *(undefined8 *)&(param_1->m_items).field_0x10 = 0;
-  (this->m_payload).m_totalItems = param_1->m_totalItems;
+       *(undefined8 *)&(payload->m_items).field_0x10;
+  *(undefined8 *)&payload->m_items = 0;
+  *(undefined8 *)&(payload->m_items).field_0x8 = 0;
+  *(undefined8 *)&(payload->m_items).field_0x10 = 0;
+  (this->m_payload).m_totalItems = payload->m_totalItems;
   *(undefined8 *)&(this->m_payload).m_continuationToken.field_0x10 = 0;
   *(undefined8 *)&(this->m_payload).m_continuationToken.field_0x18 = 0;
-  uVar4 = *(undefined8 *)&(param_1->m_continuationToken).field_0x8;
-  uVar5 = *(undefined8 *)&(param_1->m_continuationToken).field_0x10;
-  uVar6 = *(undefined8 *)&(param_1->m_continuationToken).field_0x18;
+  uVar4 = *(undefined8 *)&(payload->m_continuationToken).field_0x8;
+  uVar5 = *(undefined8 *)&(payload->m_continuationToken).field_0x10;
+  uVar6 = *(undefined8 *)&(payload->m_continuationToken).field_0x18;
   *(undefined8 *)&(this->m_payload).m_continuationToken =
-       *(undefined8 *)&param_1->m_continuationToken;
+       *(undefined8 *)&payload->m_continuationToken;
   *(undefined8 *)&(this->m_payload).m_continuationToken.field_0x8 = uVar4;
   *(undefined8 *)&(this->m_payload).m_continuationToken.field_0x10 = uVar5;
   *(undefined8 *)&(this->m_payload).m_continuationToken.field_0x18 = uVar6;
-  iVar7 = param_2->_Myval;
-  uVar8 = *(undefined4 *)&param_2->field_0x4;
-  peVar3 = param_2->_Mycat;
-  *(undefined8 *)&(param_1->m_continuationToken).field_0x10 = 0;
-  *(undefined8 *)&(param_1->m_continuationToken).field_0x18 = 7;
-  *(undefined2 *)&param_1->m_continuationToken = 0;
-  (this->m_payload).m_expandSatisfyingEntitlements = param_1->m_expandSatisfyingEntitlements;
+  iVar7 = errorCode->_Myval;
+  uVar8 = *(undefined4 *)&errorCode->field_0x4;
+  peVar3 = errorCode->_Mycat;
+  *(undefined8 *)&(payload->m_continuationToken).field_0x10 = 0;
+  *(undefined8 *)&(payload->m_continuationToken).field_0x18 = 7;
+  *(undefined2 *)&payload->m_continuationToken = 0;
+  (this->m_payload).m_expandSatisfyingEntitlements = payload->m_expandSatisfyingEntitlements;
   (this->m_errorCode)._Myval = iVar7;
   *(undefined4 *)&(this->m_errorCode).field_0x4 = uVar8;
   (this->m_errorCode)._Mycat = peVar3;
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = 0;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = 0;
-  uVar4 = *(undefined8 *)&param_3->field_0x8;
-  uVar5 = *(undefined8 *)&param_3->field_0x10;
-  uVar6 = *(undefined8 *)&param_3->field_0x18;
-  *(undefined8 *)&this->m_errorMessage = *(undefined8 *)param_3;
+  uVar4 = *(undefined8 *)&errorMessage->field_0x8;
+  uVar5 = *(undefined8 *)&errorMessage->field_0x10;
+  uVar6 = *(undefined8 *)&errorMessage->field_0x18;
+  *(undefined8 *)&this->m_errorMessage = *(undefined8 *)errorMessage;
   *(undefined8 *)&(this->m_errorMessage).field_0x8 = uVar4;
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = uVar5;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = uVar6;
-  *(undefined8 *)&param_3->field_0x10 = 0;
-  *(undefined8 *)&param_3->field_0x18 = 0xf;
-  *(undefined1 *)param_3 = 0;
-  marketplace::inventory_items_result::~inventory_items_result(param_1);
-  uVar1 = *(ulonglong *)&param_3->field_0x18;
+  *(undefined8 *)&errorMessage->field_0x10 = 0;
+  *(undefined8 *)&errorMessage->field_0x18 = 0xf;
+  *(undefined1 *)errorMessage = 0;
+  marketplace::inventory_items_result::~inventory_items_result(payload);
+  uVar1 = *(ulonglong *)&errorMessage->field_0x18;
   if (0xf < uVar1) {
-    pvVar2 = *(void **)param_3;
-    uVar10 = uVar1 + 1;
-    pvVar9 = pvVar2;
-    if (0xfff < uVar10) {
-      pvVar9 = *(void **)((longlong)pvVar2 + -8);
-      uVar10 = uVar1 + 0x28;
-      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar9))) {
+    pvVar2 = *(void **)errorMessage;
+    size = uVar1 + 1;
+    ptr = pvVar2;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar2 + -8);
+      size = uVar1 + 0x28;
+      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar9,uVar10);
+    ::operator_delete(ptr,size);
   }
-  *(undefined8 *)&param_3->field_0x10 = 0;
-  *(undefined8 *)&param_3->field_0x18 = 0xf;
-  *(undefined1 *)param_3 = 0;
+  *(undefined8 *)&errorMessage->field_0x10 = 0;
+  *(undefined8 *)&errorMessage->field_0x18 = 0xf;
+  *(undefined1 *)errorMessage = 0;
   return this;
 }
 
@@ -1684,11 +1687,11 @@ void __thiscall
 std::
 vector<xbox::services::marketplace::inventory_item,std::allocator<xbox::services::marketplace::inventory_item>_>
 ::_Destroy(vector<xbox::services::marketplace::inventory_item,std::allocator<xbox::services::marketplace::inventory_item>_>
-           *this,inventory_item *param_1,inventory_item *param_2)
+           *this,inventory_item *_First,inventory_item *_Last)
 
 {
-  for (; param_1 != param_2; param_1 = param_1 + 1) {
-    xbox::services::marketplace::inventory_item::~inventory_item(param_1);
+  for (; _First != _Last; _First = _First + 1) {
+    xbox::services::marketplace::inventory_item::~inventory_item(_First);
   }
   return;
 }
@@ -1698,28 +1701,28 @@ vector<xbox::services::marketplace::inventory_item,std::allocator<xbox::services
 
 inventory_item * __thiscall
 xbox::services::marketplace::inventory_item::inventory_item
-          (inventory_item *this,inventory_item *param_1)
+          (inventory_item *this,inventory_item *__that)
 
 {
-  web::uri::uri(&this->m_url,&param_1->m_url);
-  this->m_inventoryItemState = param_1->m_inventoryItemState;
-  this->m_itemType = param_1->m_itemType;
+  web::uri::uri(&this->m_url,&__that->m_url);
+  this->m_inventoryItemState = __that->m_inventoryItemState;
+  this->m_itemType = __that->m_itemType;
   std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&this->m_productId,&param_1->m_productId);
-  this->m_titleId = param_1->m_titleId;
+            (&this->m_productId,&__that->m_productId);
+  this->m_titleId = __that->m_titleId;
   std::
   vector<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::allocator<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>
   ::
   vector<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::allocator<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>
-            (&this->m_containerIds,&param_1->m_containerIds);
-  (this->m_rightsObtainedDate).m_interval = (param_1->m_rightsObtainedDate).m_interval;
-  (this->m_startDate).m_interval = (param_1->m_startDate).m_interval;
-  (this->m_endDate).m_interval = (param_1->m_endDate).m_interval;
-  web::uri::uri(&this->m_consumableUrl,&param_1->m_consumableUrl);
-  this->m_consumableBalance = param_1->m_consumableBalance;
-  this->m_isTrialEntitlement = param_1->m_isTrialEntitlement;
-  (this->m_trialTimeRemaining)._MyRep = (param_1->m_trialTimeRemaining)._MyRep;
+            (&this->m_containerIds,&__that->m_containerIds);
+  (this->m_rightsObtainedDate).m_interval = (__that->m_rightsObtainedDate).m_interval;
+  (this->m_startDate).m_interval = (__that->m_startDate).m_interval;
+  (this->m_endDate).m_interval = (__that->m_endDate).m_interval;
+  web::uri::uri(&this->m_consumableUrl,&__that->m_consumableUrl);
+  this->m_consumableBalance = __that->m_consumableBalance;
+  this->m_isTrialEntitlement = __that->m_isTrialEntitlement;
+  (this->m_trialTimeRemaining)._MyRep = (__that->m_trialTimeRemaining)._MyRep;
   return this;
 }
 

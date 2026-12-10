@@ -25,9 +25,9 @@ xbox::services::game_server_platform::game_variant_schema::game_variant_schema
 game_variant_schema * __thiscall
 xbox::services::game_server_platform::game_variant_schema::game_variant_schema
           (game_variant_schema *this,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_1,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_2,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_3)
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *schemaId,
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *m_schemaContent,
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *schemaName)
 
 {
   void *pvVar1;
@@ -40,43 +40,43 @@ xbox::services::game_server_platform::game_variant_schema::game_variant_schema
   
   *(undefined8 *)&(this->m_schemaId).field_0x10 = 0;
   *(undefined8 *)&(this->m_schemaId).field_0x18 = 0;
-  uVar3 = *(undefined8 *)&param_1->field_0x8;
-  uVar4 = *(undefined8 *)&param_1->field_0x10;
-  uVar5 = *(undefined8 *)&param_1->field_0x18;
-  *(undefined8 *)&this->m_schemaId = *(undefined8 *)param_1;
+  uVar3 = *(undefined8 *)&schemaId->field_0x8;
+  uVar4 = *(undefined8 *)&schemaId->field_0x10;
+  uVar5 = *(undefined8 *)&schemaId->field_0x18;
+  *(undefined8 *)&this->m_schemaId = *(undefined8 *)schemaId;
   *(undefined8 *)&(this->m_schemaId).field_0x8 = uVar3;
   *(undefined8 *)&(this->m_schemaId).field_0x10 = uVar4;
   *(undefined8 *)&(this->m_schemaId).field_0x18 = uVar5;
-  *(undefined8 *)&param_1->field_0x10 = 0;
-  *(undefined8 *)&param_1->field_0x18 = 7;
-  *(undefined2 *)param_1 = 0;
+  *(undefined8 *)&schemaId->field_0x10 = 0;
+  *(undefined8 *)&schemaId->field_0x18 = 7;
+  *(undefined2 *)schemaId = 0;
   *(undefined8 *)&(this->m_schemaContent).field_0x10 = 0;
   *(undefined8 *)&(this->m_schemaContent).field_0x18 = 0;
-  uVar3 = *(undefined8 *)&param_2->field_0x8;
-  uVar4 = *(undefined8 *)&param_2->field_0x10;
-  uVar5 = *(undefined8 *)&param_2->field_0x18;
-  *(undefined8 *)&this->m_schemaContent = *(undefined8 *)param_2;
+  uVar3 = *(undefined8 *)&m_schemaContent->field_0x8;
+  uVar4 = *(undefined8 *)&m_schemaContent->field_0x10;
+  uVar5 = *(undefined8 *)&m_schemaContent->field_0x18;
+  *(undefined8 *)&this->m_schemaContent = *(undefined8 *)m_schemaContent;
   *(undefined8 *)&(this->m_schemaContent).field_0x8 = uVar3;
   *(undefined8 *)&(this->m_schemaContent).field_0x10 = uVar4;
   *(undefined8 *)&(this->m_schemaContent).field_0x18 = uVar5;
-  *(undefined8 *)&param_2->field_0x10 = 0;
-  *(undefined8 *)&param_2->field_0x18 = 7;
-  *(undefined2 *)param_2 = 0;
+  *(undefined8 *)&m_schemaContent->field_0x10 = 0;
+  *(undefined8 *)&m_schemaContent->field_0x18 = 7;
+  *(undefined2 *)m_schemaContent = 0;
   *(undefined8 *)&(this->m_schemaName).field_0x10 = 0;
   *(undefined8 *)&(this->m_schemaName).field_0x18 = 0;
-  uVar3 = *(undefined8 *)&param_3->field_0x8;
-  uVar4 = *(undefined8 *)&param_3->field_0x10;
-  uVar5 = *(undefined8 *)&param_3->field_0x18;
-  *(undefined8 *)&this->m_schemaName = *(undefined8 *)param_3;
+  uVar3 = *(undefined8 *)&schemaName->field_0x8;
+  uVar4 = *(undefined8 *)&schemaName->field_0x10;
+  uVar5 = *(undefined8 *)&schemaName->field_0x18;
+  *(undefined8 *)&this->m_schemaName = *(undefined8 *)schemaName;
   *(undefined8 *)&(this->m_schemaName).field_0x8 = uVar3;
   *(undefined8 *)&(this->m_schemaName).field_0x10 = uVar4;
   *(undefined8 *)&(this->m_schemaName).field_0x18 = uVar5;
-  *(undefined8 *)&param_3->field_0x10 = 0;
-  *(undefined8 *)&param_3->field_0x18 = 7;
-  *(undefined2 *)param_3 = 0;
-  if (7 < *(ulonglong *)&param_1->field_0x18) {
-    pvVar1 = *(void **)param_1;
-    lVar2 = *(ulonglong *)&param_1->field_0x18 * 2;
+  *(undefined8 *)&schemaName->field_0x10 = 0;
+  *(undefined8 *)&schemaName->field_0x18 = 7;
+  *(undefined2 *)schemaName = 0;
+  if (7 < *(ulonglong *)&schemaId->field_0x18) {
+    pvVar1 = *(void **)schemaId;
+    lVar2 = *(ulonglong *)&schemaId->field_0x18 * 2;
     uVar7 = lVar2 + 2;
     pvVar6 = pvVar1;
     if (0xfff < uVar7) {
@@ -86,12 +86,12 @@ xbox::services::game_server_platform::game_variant_schema::game_variant_schema
     }
     ::operator_delete(pvVar6,uVar7);
   }
-  *(undefined8 *)&param_1->field_0x10 = 0;
-  *(undefined8 *)&param_1->field_0x18 = 7;
-  *(undefined2 *)param_1 = 0;
-  if (7 < *(ulonglong *)&param_2->field_0x18) {
-    pvVar1 = *(void **)param_2;
-    lVar2 = *(ulonglong *)&param_2->field_0x18 * 2;
+  *(undefined8 *)&schemaId->field_0x10 = 0;
+  *(undefined8 *)&schemaId->field_0x18 = 7;
+  *(undefined2 *)schemaId = 0;
+  if (7 < *(ulonglong *)&m_schemaContent->field_0x18) {
+    pvVar1 = *(void **)m_schemaContent;
+    lVar2 = *(ulonglong *)&m_schemaContent->field_0x18 * 2;
     uVar7 = lVar2 + 2;
     pvVar6 = pvVar1;
     if (0xfff < uVar7) {
@@ -101,12 +101,12 @@ xbox::services::game_server_platform::game_variant_schema::game_variant_schema
     }
     ::operator_delete(pvVar6,uVar7);
   }
-  *(undefined8 *)&param_2->field_0x10 = 0;
-  *(undefined8 *)&param_2->field_0x18 = 7;
-  *(undefined2 *)param_2 = 0;
-  if (7 < *(ulonglong *)&param_3->field_0x18) {
-    pvVar1 = *(void **)param_3;
-    lVar2 = *(ulonglong *)&param_3->field_0x18 * 2;
+  *(undefined8 *)&m_schemaContent->field_0x10 = 0;
+  *(undefined8 *)&m_schemaContent->field_0x18 = 7;
+  *(undefined2 *)m_schemaContent = 0;
+  if (7 < *(ulonglong *)&schemaName->field_0x18) {
+    pvVar1 = *(void **)schemaName;
+    lVar2 = *(ulonglong *)&schemaName->field_0x18 * 2;
     uVar7 = lVar2 + 2;
     pvVar6 = pvVar1;
     if (0xfff < uVar7) {
@@ -120,9 +120,9 @@ LAB_14347ff1c:
     }
     ::operator_delete(pvVar6,uVar7);
   }
-  *(undefined8 *)&param_3->field_0x10 = 0;
-  *(undefined8 *)&param_3->field_0x18 = 7;
-  *(undefined2 *)param_3 = 0;
+  *(undefined8 *)&schemaName->field_0x10 = 0;
+  *(undefined8 *)&schemaName->field_0x18 = 7;
+  *(undefined2 *)schemaName = 0;
   return this;
 }
 
@@ -171,12 +171,12 @@ xbox::services::game_server_platform::game_variant_schema::_Deserialize
   void *pvVar1;
   value_type vVar2;
   error_category *peVar3;
-  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar4;
-  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar5;
-  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar6;
-  void *pvVar7;
-  ulonglong uVar8;
-  ulong64 uVar9;
+  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *schemaName;
+  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *m_schemaContent;
+  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *schemaId;
+  void *pvVar4;
+  ulonglong uVar5;
+  ulong64 size;
   undefined1 auStackY_288 [32];
   error_code local_258;
   xbox_live_result<xbox::services::game_server_platform::game_variant_schema> *local_248;
@@ -260,116 +260,119 @@ xbox::services::game_server_platform::game_variant_schema::_Deserialize
     local_168._1_1_ = 0;
     std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
               (&local_168,L"variantSchemaId",0xf);
-    pbVar4 = utils::extract_json_string(&local_1c8,param_1,&local_e8,&local_258,false,&local_c8);
-    pbVar5 = utils::extract_json_string(&local_1a8,param_1,&local_128,&local_258,false,&local_108);
-    pbVar6 = utils::extract_json_string(&local_188,param_1,&local_168,&local_258,false,&local_148);
-    game_variant_schema(&local_a8,pbVar6,pbVar5,pbVar4);
+    schemaName = utils::extract_json_string(&local_1c8,param_1,&local_e8,&local_258,false,&local_c8)
+    ;
+    m_schemaContent =
+         utils::extract_json_string(&local_1a8,param_1,&local_128,&local_258,false,&local_108);
+    schemaId = utils::extract_json_string(&local_188,param_1,&local_168,&local_258,false,&local_148)
+    ;
+    game_variant_schema(&local_a8,schemaId,m_schemaContent,schemaName);
     if (7 < (ulonglong)local_168._24_8_) {
-      uVar8 = local_168._24_8_ * 2 + 2;
+      uVar5 = local_168._24_8_ * 2 + 2;
       pvVar1 = (void *)CONCAT62(local_168._2_6_,CONCAT11(local_168._1_1_,local_168._0_1_));
-      pvVar7 = pvVar1;
-      if (0xfff < uVar8) {
-        uVar8 = local_168._24_8_ * 2 + 0x29;
-        pvVar7 = *(void **)((longlong)pvVar1 + -8);
-        if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar7))) {
+      pvVar4 = pvVar1;
+      if (0xfff < uVar5) {
+        uVar5 = local_168._24_8_ * 2 + 0x29;
+        pvVar4 = *(void **)((longlong)pvVar1 + -8);
+        if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar4))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar7,uVar8);
+      ::operator_delete(pvVar4,uVar5);
     }
     local_168._16_8_ = 0;
     local_168._24_8_ = 7;
     local_168._0_1_ = 0;
     local_168._1_1_ = 0;
     if (7 < (ulonglong)local_148._24_8_) {
-      uVar8 = local_148._24_8_ * 2 + 2;
+      uVar5 = local_148._24_8_ * 2 + 2;
       pvVar1 = (void *)CONCAT62(local_148._2_6_,local_148._0_2_);
-      pvVar7 = pvVar1;
-      if (0xfff < uVar8) {
-        uVar8 = local_148._24_8_ * 2 + 0x29;
-        pvVar7 = *(void **)((longlong)pvVar1 + -8);
-        if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar7))) {
+      pvVar4 = pvVar1;
+      if (0xfff < uVar5) {
+        uVar5 = local_148._24_8_ * 2 + 0x29;
+        pvVar4 = *(void **)((longlong)pvVar1 + -8);
+        if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar4))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar7,uVar8);
+      ::operator_delete(pvVar4,uVar5);
     }
     local_148._16_8_ = 0;
     local_148._24_8_ = 7;
     local_148._0_2_ = 0;
     if (7 < (ulonglong)local_128._24_8_) {
-      uVar8 = local_128._24_8_ * 2 + 2;
+      uVar5 = local_128._24_8_ * 2 + 2;
       pvVar1 = (void *)CONCAT62(local_128._2_6_,local_128._0_2_);
-      pvVar7 = pvVar1;
-      if (0xfff < uVar8) {
-        uVar8 = local_128._24_8_ * 2 + 0x29;
-        pvVar7 = *(void **)((longlong)pvVar1 + -8);
-        if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar7))) {
+      pvVar4 = pvVar1;
+      if (0xfff < uVar5) {
+        uVar5 = local_128._24_8_ * 2 + 0x29;
+        pvVar4 = *(void **)((longlong)pvVar1 + -8);
+        if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar4))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar7,uVar8);
+      ::operator_delete(pvVar4,uVar5);
     }
     local_128._16_8_ = 0;
     local_128._24_8_ = 7;
     local_128._0_2_ = 0;
     if (7 < (ulonglong)local_108._24_8_) {
-      uVar8 = local_108._24_8_ * 2 + 2;
+      uVar5 = local_108._24_8_ * 2 + 2;
       pvVar1 = (void *)CONCAT62(local_108._2_6_,local_108._0_2_);
-      pvVar7 = pvVar1;
-      if (0xfff < uVar8) {
-        uVar8 = local_108._24_8_ * 2 + 0x29;
-        pvVar7 = *(void **)((longlong)pvVar1 + -8);
-        if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar7))) {
+      pvVar4 = pvVar1;
+      if (0xfff < uVar5) {
+        uVar5 = local_108._24_8_ * 2 + 0x29;
+        pvVar4 = *(void **)((longlong)pvVar1 + -8);
+        if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar4))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar7,uVar8);
+      ::operator_delete(pvVar4,uVar5);
     }
     local_108._16_8_ = 0;
     local_108._24_8_ = 7;
     local_108._0_2_ = 0;
     if (7 < (ulonglong)local_e8._24_8_) {
-      uVar8 = local_e8._24_8_ * 2 + 2;
+      uVar5 = local_e8._24_8_ * 2 + 2;
       pvVar1 = (void *)CONCAT62(local_e8._2_6_,local_e8._0_2_);
-      pvVar7 = pvVar1;
-      if (0xfff < uVar8) {
-        uVar8 = local_e8._24_8_ * 2 + 0x29;
-        pvVar7 = *(void **)((longlong)pvVar1 + -8);
-        if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar7))) {
+      pvVar4 = pvVar1;
+      if (0xfff < uVar5) {
+        uVar5 = local_e8._24_8_ * 2 + 0x29;
+        pvVar4 = *(void **)((longlong)pvVar1 + -8);
+        if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar4))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar7,uVar8);
+      ::operator_delete(pvVar4,uVar5);
     }
     local_e8._16_8_ = 0;
     local_e8._24_8_ = 7;
     local_e8._0_2_ = 0;
     if (7 < (ulonglong)local_c8._24_8_) {
-      uVar8 = local_c8._24_8_ * 2 + 2;
+      uVar5 = local_c8._24_8_ * 2 + 2;
       pvVar1 = (void *)CONCAT62(local_c8._2_6_,local_c8._0_2_);
-      pvVar7 = pvVar1;
-      if (0xfff < uVar8) {
-        uVar8 = local_c8._24_8_ * 2 + 0x29;
-        pvVar7 = *(void **)((longlong)pvVar1 + -8);
-        if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar7))) {
+      pvVar4 = pvVar1;
+      if (0xfff < uVar5) {
+        uVar5 = local_c8._24_8_ * 2 + 0x29;
+        pvVar4 = *(void **)((longlong)pvVar1 + -8);
+        if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar4))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar7,uVar8);
+      ::operator_delete(pvVar4,uVar5);
     }
     local_238 = &local_168;
     local_240 = &local_230;
     local_168._16_8_ = 0;
     local_168._24_8_ = 0xf;
     local_168._0_1_ = 0;
-    uVar8 = local_258._0_8_;
+    uVar5 = local_258._0_8_;
     peVar3 = local_258._Mycat;
     std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
     basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
@@ -413,7 +416,7 @@ xbox::services::game_server_platform::game_variant_schema::_Deserialize
     local_230.m_schemaName._16_8_ = 0;
     local_230.m_schemaName._24_8_ = 7;
     local_230.m_schemaName._0_2_ = 0;
-    *(ulonglong *)&__return_storage_ptr__->m_errorCode = uVar8;
+    *(ulonglong *)&__return_storage_ptr__->m_errorCode = uVar5;
     (__return_storage_ptr__->m_errorCode)._Mycat = peVar3;
     *(ulonglong *)&__return_storage_ptr__->m_errorMessage =
          CONCAT62(local_168._2_6_,CONCAT11(local_168._1_1_,local_168._0_1_));
@@ -425,18 +428,18 @@ xbox::services::game_server_platform::game_variant_schema::_Deserialize
     local_168._0_1_ = 0;
     ~game_variant_schema(&local_230);
     if (0xf < (ulonglong)local_168._24_8_) {
-      uVar9 = local_168._24_8_ + 1;
+      size = local_168._24_8_ + 1;
       pvVar1 = (void *)CONCAT62(local_168._2_6_,CONCAT11(local_168._1_1_,local_168._0_1_));
-      pvVar7 = pvVar1;
-      if (0xfff < uVar9) {
-        uVar9 = local_168._24_8_ + 0x28;
-        pvVar7 = *(void **)((longlong)pvVar1 + -8);
-        if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar7))) {
+      pvVar4 = pvVar1;
+      if (0xfff < size) {
+        size = local_168._24_8_ + 0x28;
+        pvVar4 = *(void **)((longlong)pvVar1 + -8);
+        if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar4))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar7,uVar9);
+      ::operator_delete(pvVar4,size);
     }
     local_168._16_8_ = 0;
     local_168._24_8_ = 0xf;
@@ -485,8 +488,8 @@ xbox_live_result<xbox::services::game_server_platform::game_variant_schema> * __
 xbox::services::xbox_live_result<xbox::services::game_server_platform::game_variant_schema>::
 xbox_live_result<xbox::services::game_server_platform::game_variant_schema>
           (xbox_live_result<xbox::services::game_server_platform::game_variant_schema> *this,
-          game_variant_schema *param_1,error_code *param_2,
-          basic_string<char,std::char_traits<char>,std::allocator<char>_> *param_3)
+          game_variant_schema *payload,error_code *errorCode,
+          basic_string<char,std::char_traits<char>,std::allocator<char>_> *errorMessage)
 
 {
   ulonglong uVar1;
@@ -497,82 +500,82 @@ xbox_live_result<xbox::services::game_server_platform::game_variant_schema>
   undefined8 uVar6;
   int iVar7;
   undefined4 uVar8;
-  void *pvVar9;
-  ulong64 uVar10;
+  void *ptr;
+  ulong64 size;
   
   *(undefined8 *)&(this->m_payload).m_schemaId.field_0x10 = 0;
   *(undefined8 *)&(this->m_payload).m_schemaId.field_0x18 = 0;
-  uVar4 = *(undefined8 *)&(param_1->m_schemaId).field_0x8;
-  uVar5 = *(undefined8 *)&(param_1->m_schemaId).field_0x10;
-  uVar6 = *(undefined8 *)&(param_1->m_schemaId).field_0x18;
-  *(undefined8 *)&(this->m_payload).m_schemaId = *(undefined8 *)&param_1->m_schemaId;
+  uVar4 = *(undefined8 *)&(payload->m_schemaId).field_0x8;
+  uVar5 = *(undefined8 *)&(payload->m_schemaId).field_0x10;
+  uVar6 = *(undefined8 *)&(payload->m_schemaId).field_0x18;
+  *(undefined8 *)&(this->m_payload).m_schemaId = *(undefined8 *)&payload->m_schemaId;
   *(undefined8 *)&(this->m_payload).m_schemaId.field_0x8 = uVar4;
   *(undefined8 *)&(this->m_payload).m_schemaId.field_0x10 = uVar5;
   *(undefined8 *)&(this->m_payload).m_schemaId.field_0x18 = uVar6;
-  *(undefined8 *)&(param_1->m_schemaId).field_0x10 = 0;
-  *(undefined8 *)&(param_1->m_schemaId).field_0x18 = 7;
-  *(undefined2 *)&param_1->m_schemaId = 0;
+  *(undefined8 *)&(payload->m_schemaId).field_0x10 = 0;
+  *(undefined8 *)&(payload->m_schemaId).field_0x18 = 7;
+  *(undefined2 *)&payload->m_schemaId = 0;
   *(undefined8 *)&(this->m_payload).m_schemaContent.field_0x10 = 0;
   *(undefined8 *)&(this->m_payload).m_schemaContent.field_0x18 = 0;
-  uVar4 = *(undefined8 *)&(param_1->m_schemaContent).field_0x8;
-  uVar5 = *(undefined8 *)&(param_1->m_schemaContent).field_0x10;
-  uVar6 = *(undefined8 *)&(param_1->m_schemaContent).field_0x18;
-  *(undefined8 *)&(this->m_payload).m_schemaContent = *(undefined8 *)&param_1->m_schemaContent;
+  uVar4 = *(undefined8 *)&(payload->m_schemaContent).field_0x8;
+  uVar5 = *(undefined8 *)&(payload->m_schemaContent).field_0x10;
+  uVar6 = *(undefined8 *)&(payload->m_schemaContent).field_0x18;
+  *(undefined8 *)&(this->m_payload).m_schemaContent = *(undefined8 *)&payload->m_schemaContent;
   *(undefined8 *)&(this->m_payload).m_schemaContent.field_0x8 = uVar4;
   *(undefined8 *)&(this->m_payload).m_schemaContent.field_0x10 = uVar5;
   *(undefined8 *)&(this->m_payload).m_schemaContent.field_0x18 = uVar6;
-  *(undefined8 *)&(param_1->m_schemaContent).field_0x10 = 0;
-  *(undefined8 *)&(param_1->m_schemaContent).field_0x18 = 7;
-  *(undefined2 *)&param_1->m_schemaContent = 0;
+  *(undefined8 *)&(payload->m_schemaContent).field_0x10 = 0;
+  *(undefined8 *)&(payload->m_schemaContent).field_0x18 = 7;
+  *(undefined2 *)&payload->m_schemaContent = 0;
   *(undefined8 *)&(this->m_payload).m_schemaName.field_0x10 = 0;
   *(undefined8 *)&(this->m_payload).m_schemaName.field_0x18 = 0;
-  uVar4 = *(undefined8 *)&(param_1->m_schemaName).field_0x8;
-  uVar5 = *(undefined8 *)&(param_1->m_schemaName).field_0x10;
-  uVar6 = *(undefined8 *)&(param_1->m_schemaName).field_0x18;
-  *(undefined8 *)&(this->m_payload).m_schemaName = *(undefined8 *)&param_1->m_schemaName;
+  uVar4 = *(undefined8 *)&(payload->m_schemaName).field_0x8;
+  uVar5 = *(undefined8 *)&(payload->m_schemaName).field_0x10;
+  uVar6 = *(undefined8 *)&(payload->m_schemaName).field_0x18;
+  *(undefined8 *)&(this->m_payload).m_schemaName = *(undefined8 *)&payload->m_schemaName;
   *(undefined8 *)&(this->m_payload).m_schemaName.field_0x8 = uVar4;
   *(undefined8 *)&(this->m_payload).m_schemaName.field_0x10 = uVar5;
   *(undefined8 *)&(this->m_payload).m_schemaName.field_0x18 = uVar6;
-  iVar7 = param_2->_Myval;
-  uVar8 = *(undefined4 *)&param_2->field_0x4;
-  peVar3 = param_2->_Mycat;
-  *(undefined8 *)&(param_1->m_schemaName).field_0x10 = 0;
-  *(undefined8 *)&(param_1->m_schemaName).field_0x18 = 7;
-  *(undefined2 *)&param_1->m_schemaName = 0;
+  iVar7 = errorCode->_Myval;
+  uVar8 = *(undefined4 *)&errorCode->field_0x4;
+  peVar3 = errorCode->_Mycat;
+  *(undefined8 *)&(payload->m_schemaName).field_0x10 = 0;
+  *(undefined8 *)&(payload->m_schemaName).field_0x18 = 7;
+  *(undefined2 *)&payload->m_schemaName = 0;
   (this->m_errorCode)._Myval = iVar7;
   *(undefined4 *)&(this->m_errorCode).field_0x4 = uVar8;
   (this->m_errorCode)._Mycat = peVar3;
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = 0;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = 0;
-  uVar4 = *(undefined8 *)&param_3->field_0x8;
-  uVar5 = *(undefined8 *)&param_3->field_0x10;
-  uVar6 = *(undefined8 *)&param_3->field_0x18;
-  *(undefined8 *)&this->m_errorMessage = *(undefined8 *)param_3;
+  uVar4 = *(undefined8 *)&errorMessage->field_0x8;
+  uVar5 = *(undefined8 *)&errorMessage->field_0x10;
+  uVar6 = *(undefined8 *)&errorMessage->field_0x18;
+  *(undefined8 *)&this->m_errorMessage = *(undefined8 *)errorMessage;
   *(undefined8 *)&(this->m_errorMessage).field_0x8 = uVar4;
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = uVar5;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = uVar6;
-  *(undefined8 *)&param_3->field_0x10 = 0;
-  *(undefined8 *)&param_3->field_0x18 = 0xf;
-  *(undefined1 *)param_3 = 0;
-  game_server_platform::game_variant_schema::~game_variant_schema(param_1);
-  uVar1 = *(ulonglong *)&param_3->field_0x18;
+  *(undefined8 *)&errorMessage->field_0x10 = 0;
+  *(undefined8 *)&errorMessage->field_0x18 = 0xf;
+  *(undefined1 *)errorMessage = 0;
+  game_server_platform::game_variant_schema::~game_variant_schema(payload);
+  uVar1 = *(ulonglong *)&errorMessage->field_0x18;
   if (0xf < uVar1) {
-    pvVar2 = *(void **)param_3;
-    uVar10 = uVar1 + 1;
-    pvVar9 = pvVar2;
-    if (0xfff < uVar10) {
-      pvVar9 = *(void **)((longlong)pvVar2 + -8);
-      uVar10 = uVar1 + 0x28;
-      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar9))) {
+    pvVar2 = *(void **)errorMessage;
+    size = uVar1 + 1;
+    ptr = pvVar2;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar2 + -8);
+      size = uVar1 + 0x28;
+      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar9,uVar10);
+    ::operator_delete(ptr,size);
   }
-  *(undefined8 *)&param_3->field_0x10 = 0;
-  *(undefined8 *)&param_3->field_0x18 = 0xf;
-  *(undefined1 *)param_3 = 0;
+  *(undefined8 *)&errorMessage->field_0x10 = 0;
+  *(undefined8 *)&errorMessage->field_0x18 = 0xf;
+  *(undefined1 *)errorMessage = 0;
   return this;
 }
 

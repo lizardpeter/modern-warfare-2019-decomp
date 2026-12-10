@@ -23,7 +23,8 @@ void __cdecl bfx::_dynamic_initializer_for__g_disableOnscreenWarningLogRestore__
 // 1429DC8B0  Quaternion  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsystem.cpp:34)
 
 Quaternion * __thiscall
-bfx::Quaternion::Quaternion(Quaternion *this,Vector3 *param_1,Vector3 *param_2,Vector3 *param_3)
+bfx::Quaternion::Quaternion
+          (Quaternion *this,Vector3 *forwAxisIn,Vector3 *leftAxisIn,Vector3 *upAxisIn)
 
 {
   float fVar1;
@@ -37,14 +38,14 @@ bfx::Quaternion::Quaternion(Quaternion *this,Vector3 *param_1,Vector3 *param_2,V
   Quat local_e8;
   Matrix local_d8 [3];
   
-  local_f8.m_x = param_1->m_x;
-  local_f8.m_y = param_1->m_y;
-  local_f8.m_z = param_1->m_z;
-  fVar4 = param_2->m_x;
-  fVar1 = param_2->m_y;
+  local_f8.m_x = forwAxisIn->m_x;
+  local_f8.m_y = forwAxisIn->m_y;
+  local_f8.m_z = forwAxisIn->m_z;
+  fVar4 = leftAxisIn->m_x;
+  fVar1 = leftAxisIn->m_y;
   fVar3 = SQRT(local_f8.m_y * local_f8.m_y + local_f8.m_x * local_f8.m_x +
                local_f8.m_z * local_f8.m_z);
-  fVar2 = param_2->m_z;
+  fVar2 = leftAxisIn->m_z;
   fVar5 = 0.0;
   if (fVar3 < 1.0842022e-19) {
     fVar3 = 0.0;
@@ -118,8 +119,7 @@ bool __thiscall bfx::BoolSetting::IsChangedFromDefault(BoolSetting *this)
 // 1429DD140  CalcBasisVectors  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsystem.cpp:64)
 
 void __thiscall
-bfx::Quaternion::CalcBasisVectors
-          (Quaternion *this,Vector3 *param_1,Vector3 *param_2,Vector3 *param_3)
+bfx::Quaternion::CalcBasisVectors(Quaternion *this,Vector3 *forward,Vector3 *left,Vector3 *up)
 
 {
   undefined1 auVar1 [16];
@@ -136,64 +136,64 @@ bfx::Quaternion::CalcBasisVectors
   local_68.m_z = 0.0;
   Matrix::Build(&local_48,&local_5c,&local_68);
   auVar1 = vunpcklps_avx(ZEXT416((uint)local_48.m_data[0]),ZEXT416((uint)local_48.m_data[1]));
-  param_1->m_x = (float)(int)auVar1._0_8_;
-  param_1->m_y = (float)(int)((ulonglong)auVar1._0_8_ >> 0x20);
-  param_1->m_z = local_48.m_data[2];
+  forward->m_x = (float)(int)auVar1._0_8_;
+  forward->m_y = (float)(int)((ulonglong)auVar1._0_8_ >> 0x20);
+  forward->m_z = local_48.m_data[2];
   auVar1 = vunpcklps_avx(ZEXT416((uint)local_48.m_data[4]),ZEXT416((uint)local_48.m_data[5]));
-  param_2->m_x = (float)(int)auVar1._0_8_;
-  param_2->m_y = (float)(int)((ulonglong)auVar1._0_8_ >> 0x20);
-  param_2->m_z = local_48.m_data[6];
+  left->m_x = (float)(int)auVar1._0_8_;
+  left->m_y = (float)(int)((ulonglong)auVar1._0_8_ >> 0x20);
+  left->m_z = local_48.m_data[6];
   auVar1 = vunpcklps_avx(ZEXT416((uint)local_48.m_data[8]),ZEXT416((uint)local_48.m_data[9]));
-  param_3->m_x = (float)(int)auVar1._0_8_;
-  param_3->m_y = (float)(int)((ulonglong)auVar1._0_8_ >> 0x20);
-  param_3->m_z = local_48.m_data[10];
+  up->m_x = (float)(int)auVar1._0_8_;
+  up->m_y = (float)(int)((ulonglong)auVar1._0_8_ >> 0x20);
+  up->m_z = local_48.m_data[10];
   return;
 }
 
 
 // 1429DDD10  SetCollider  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsystem.cpp:78)
 
-void __cdecl bfx::SetCollider(Instance *param_1,Collider *param_2)
+void __cdecl bfx::SetCollider(Instance *pInstance,Collider *pCollider)
 
 {
-  **(undefined8 **)(param_1 + 0x68) = param_2;
+  **(undefined8 **)(pInstance + 0x68) = pCollider;
   return;
 }
 
 
 // 1429DDBE0  GetGlobalDebugFlag  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsystem.cpp:85)
 
-bool __cdecl bfx::GetGlobalDebugFlag(Instance *param_1,SystemDebugFlag param_2)
+bool __cdecl bfx::GetGlobalDebugFlag(Instance *pInstance,SystemDebugFlag flag)
 
 {
-  if (param_2 == BFX_DRAW_STATS) {
-    return (bool)**(undefined1 **)(param_1 + 0x98);
+  if (flag == BFX_DRAW_STATS) {
+    return (bool)**(undefined1 **)(pInstance + 0x98);
   }
-  if (param_2 != BFX_DRAW_MEMORY) {
-    if (param_2 != BFX_DRAW_TIMINGS) {
+  if (flag != BFX_DRAW_MEMORY) {
+    if (flag != BFX_DRAW_TIMINGS) {
       return false;
     }
-    return (bool)*(undefined1 *)(*(longlong *)(param_1 + 0x98) + 2);
+    return (bool)*(undefined1 *)(*(longlong *)(pInstance + 0x98) + 2);
   }
-  return (bool)*(undefined1 *)(*(longlong *)(param_1 + 0x98) + 1);
+  return (bool)*(undefined1 *)(*(longlong *)(pInstance + 0x98) + 1);
 }
 
 
 // 1429DDD30  SetGlobalDebugFlag  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsystem.cpp:100)
 
-void __cdecl bfx::SetGlobalDebugFlag(Instance *param_1,SystemDebugFlag param_2,bool param_3)
+void __cdecl bfx::SetGlobalDebugFlag(Instance *pInstance,SystemDebugFlag flag,bool enable)
 
 {
-  if (param_2 == BFX_DRAW_STATS) {
-    *(bool *)*(undefined8 *)(param_1 + 0x98) = param_3;
+  if (flag == BFX_DRAW_STATS) {
+    *(bool *)*(undefined8 *)(pInstance + 0x98) = enable;
   }
   else {
-    if (param_2 == BFX_DRAW_MEMORY) {
-      *(bool *)(*(longlong *)(param_1 + 0x98) + 1) = param_3;
+    if (flag == BFX_DRAW_MEMORY) {
+      *(bool *)(*(longlong *)(pInstance + 0x98) + 1) = enable;
       return;
     }
-    if (param_2 == BFX_DRAW_TIMINGS) {
-      *(bool *)(*(longlong *)(param_1 + 0x98) + 2) = param_3;
+    if (flag == BFX_DRAW_TIMINGS) {
+      *(bool *)(*(longlong *)(pInstance + 0x98) + 2) = enable;
       return;
     }
   }
@@ -203,14 +203,14 @@ void __cdecl bfx::SetGlobalDebugFlag(Instance *param_1,SystemDebugFlag param_2,b
 
 // 1429DDB80  GetFlagName  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsystem.cpp:113)
 
-char * __cdecl bfx::GetFlagName(SystemDebugFlag param_1)
+char * __cdecl bfx::GetFlagName(SystemDebugFlag flag)
 
 {
-  if (param_1 == BFX_DRAW_STATS) {
+  if (flag == BFX_DRAW_STATS) {
     return "draw_stats";
   }
-  if (param_1 != BFX_DRAW_MEMORY) {
-    if (param_1 != BFX_DRAW_TIMINGS) {
+  if (flag != BFX_DRAW_MEMORY) {
+    if (flag != BFX_DRAW_TIMINGS) {
       return (char *)0x0;
     }
     return "timings";
@@ -221,23 +221,23 @@ char * __cdecl bfx::GetFlagName(SystemDebugFlag param_1)
 
 // 1429DDC30  GetGlobalDebugFlag  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsystem.cpp:126)
 
-bool __cdecl bfx::GetGlobalDebugFlag(Instance *param_1,SystemSpaceDebugFlag param_2)
+bool __cdecl bfx::GetGlobalDebugFlag(Instance *pInstance,SystemSpaceDebugFlag flag)
 
 {
-  if (param_2 != BFX_DRAW_SPACE_AXES) {
+  if (flag != BFX_DRAW_SPACE_AXES) {
     return false;
   }
-  return (bool)*(undefined1 *)(*(longlong *)(param_1 + 0x98) + 3);
+  return (bool)*(undefined1 *)(*(longlong *)(pInstance + 0x98) + 3);
 }
 
 
 // 1429DDD70  SetGlobalDebugFlag  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsystem.cpp:139)
 
-void __cdecl bfx::SetGlobalDebugFlag(Instance *param_1,SystemSpaceDebugFlag param_2,bool param_3)
+void __cdecl bfx::SetGlobalDebugFlag(Instance *pInstance,SystemSpaceDebugFlag flag,bool enable)
 
 {
-  if (param_2 == BFX_DRAW_SPACE_AXES) {
-    *(bool *)(*(longlong *)(param_1 + 0x98) + 3) = param_3;
+  if (flag == BFX_DRAW_SPACE_AXES) {
+    *(bool *)(*(longlong *)(pInstance + 0x98) + 3) = enable;
   }
   return;
 }
@@ -245,10 +245,10 @@ void __cdecl bfx::SetGlobalDebugFlag(Instance *param_1,SystemSpaceDebugFlag para
 
 // 1429DDBC0  GetFlagName  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsystem.cpp:150)
 
-char * __cdecl bfx::GetFlagName(SystemSpaceDebugFlag param_1)
+char * __cdecl bfx::GetFlagName(SystemSpaceDebugFlag flag)
 
 {
-  if (param_1 != BFX_DRAW_SPACE_AXES) {
+  if (flag != BFX_DRAW_SPACE_AXES) {
     return (char *)0x0;
   }
   return "space_axes";
@@ -294,7 +294,7 @@ void __cdecl bfx::DrawMemStats(void)
 // ptradd PTRSUB 1564a4080 8 1
 // ptradd PTRSUB 1564a4080 8 1
 
-void __thiscall bfx::DefaultWarningLog::WriteBuf(DefaultWarningLog *this,char *param_1,int param_2)
+void __thiscall bfx::DefaultWarningLog::WriteBuf(DefaultWarningLog *this,char *buf,int __formal)
 
 {
   char cVar1;
@@ -315,12 +315,12 @@ void __thiscall bfx::DefaultWarningLog::WriteBuf(DefaultWarningLog *this,char *p
   uVar10 = 0xffffffffffffffff;
   do {
     uVar10 = uVar10 + 1;
-  } while (param_1[uVar10] != '\0');
+  } while (buf[uVar10] != '\0');
   iVar5 = (this->m_lines).m_size;
   if ((int)uVar10 < 0x49) {
     if (iVar5 < 0x14) {
       fVar11 = this->m_pInstance->m_time;
-      String::String(&local_88.m_text,param_1);
+      String::String(&local_88.m_text,buf);
       local_88.m_startTime = fVar11;
       Array<bfx::TextLine>::push_back(&this->m_lines,&local_88);
       if (local_88.m_text.m_data != (char *)0x0) {
@@ -341,7 +341,7 @@ void __thiscall bfx::DefaultWarningLog::WriteBuf(DefaultWarningLog *this,char *p
       if (0x47 < iVar5) {
         iVar5 = 0x47;
       }
-      pcVar4 = param_1 + (longlong)iVar5 + (longlong)iVar8;
+      pcVar4 = buf + (longlong)iVar5 + (longlong)iVar8;
       for (iVar7 = iVar5; -1 < iVar7; iVar7 = iVar7 + -1) {
         if ((*pcVar4 == ' ') || ((byte)(*pcVar4 - 9U) < 2)) {
           if (iVar7 != 0) goto LAB_1429dea5d;
@@ -351,7 +351,7 @@ void __thiscall bfx::DefaultWarningLog::WriteBuf(DefaultWarningLog *this,char *p
       }
       iVar7 = iVar5;
 LAB_1429dea5d:
-      memcpy(local_78,param_1 + iVar8,(longlong)(iVar7 + 1));
+      memcpy(local_78,buf + iVar8,(longlong)(iVar7 + 1));
       local_78[(longlong)iVar7 + 1] = '\0';
       fVar11 = this->m_pInstance->m_time;
       lVar3 = -1;
@@ -489,7 +489,7 @@ void __thiscall bfx::ScreenLog::~ScreenLog(ScreenLog *this)
 
 // 1429DEBF0  WriteBuf  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsystem.cpp:308)
 
-void __thiscall bfx::ScreenLog::WriteBuf(ScreenLog *this,char *param_1,int param_2)
+void __thiscall bfx::ScreenLog::WriteBuf(ScreenLog *this,char *buf,int __formal)
 
 {
   DrawString("%s");
@@ -509,13 +509,13 @@ void __thiscall bfx::StdoutLog::~StdoutLog(StdoutLog *this)
 
 // 1429DEC00  WriteBuf  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsystem.cpp:347)
 
-void __thiscall bfx::StdoutLog::WriteBuf(StdoutLog *this,char *param_1,int param_2)
+void __thiscall bfx::StdoutLog::WriteBuf(StdoutLog *this,char *buf,int __formal)
 
 {
   printf("%s");
                     /* WARNING: Could not recover jumptable at 0x0001429dec1d. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  OutputDebugStringA(param_1);
+  OutputDebugStringA(buf);
   return;
 }
 
@@ -528,84 +528,84 @@ void __thiscall bfx::StdoutLog::WriteBuf(StdoutLog *this,char *param_1,int param
 // ptradd PTRSUB 1564a4080 8 1
 // ptradd PTRSUB 1564a4080 8 1
 
-void __thiscall bfx::Array<bfx::TextLine>::expand_cap(Array<bfx::TextLine> *this,int param_1)
+void __thiscall bfx::Array<bfx::TextLine>::expand_cap(Array<bfx::TextLine> *this,int size)
 
 {
   char cVar1;
-  void *pvVar2;
-  MemoryManager *pMVar3;
-  TextLine *pTVar4;
-  char *pcVar5;
+  void *ptr;
+  MemoryManager *pMVar2;
+  TextLine *pTVar3;
+  char *pcVar4;
+  longlong lVar5;
+  char *pcVar7;
+  TextLine *pTVar8;
+  int iVar9;
+  longlong *plVar10;
   longlong lVar6;
-  char *pcVar8;
-  TextLine *pTVar9;
-  int iVar10;
-  longlong *plVar11;
-  longlong lVar7;
   
-  pTVar4 = MemoryManager::MallocWrapper
-                     (g_pCurInstance->m_pMemoryManager,(longlong)param_1 << 4,
-                      (uint)(byte)this->m_flags);
-  iVar10 = 0;
+  pTVar3 = MemoryManager::MallocWrapper
+                     (g_pCurInstance->m_pMemoryManager,(longlong)size << 4,(uint)(byte)this->m_flags
+                     );
+  iVar9 = 0;
   if (0 < this->m_size) {
-    pTVar9 = pTVar4;
+    pTVar8 = pTVar3;
     do {
-      if (pTVar9 != (TextLine *)0x0) {
-        plVar11 = (longlong *)((longlong)pTVar9 + (longlong)this->m_data + -(longlong)pTVar4);
-        if (*plVar11 == 0) {
-          (pTVar9->m_text).m_data = (char *)0x0;
+      if (pTVar8 != (TextLine *)0x0) {
+        plVar10 = (longlong *)((longlong)pTVar8 + (longlong)this->m_data + -(longlong)pTVar3);
+        if (*plVar10 == 0) {
+          (pTVar8->m_text).m_data = (char *)0x0;
         }
         else {
-          lVar6 = -1;
+          lVar5 = -1;
           do {
-            lVar7 = lVar6;
-            lVar6 = lVar7 + 1;
-          } while (*(char *)(*plVar11 + lVar6) != '\0');
-          pcVar5 = MemoryManager::MallocWrapper
-                             (g_pCurInstance->m_pMemoryManager,lVar7 + 2,MEM_STRING);
-          (pTVar9->m_text).m_data = pcVar5;
-          pcVar8 = (char *)*plVar11;
+            lVar6 = lVar5;
+            lVar5 = lVar6 + 1;
+          } while (*(char *)(*plVar10 + lVar5) != '\0');
+          pcVar4 = MemoryManager::MallocWrapper
+                             (g_pCurInstance->m_pMemoryManager,lVar6 + 2,MEM_STRING);
+          (pTVar8->m_text).m_data = pcVar4;
+          pcVar7 = (char *)*plVar10;
           do {
-            cVar1 = *pcVar8;
-            pcVar8 = pcVar8 + 1;
-            *pcVar5 = cVar1;
-            pcVar5 = pcVar5 + 1;
+            cVar1 = *pcVar7;
+            pcVar7 = pcVar7 + 1;
+            *pcVar4 = cVar1;
+            pcVar4 = pcVar4 + 1;
           } while (cVar1 != '\0');
         }
-        pTVar9->m_startTime = *(float *)(plVar11 + 1);
+        pTVar8->m_startTime = *(float *)(plVar10 + 1);
       }
-      pvVar2 = *(void **)((longlong)pTVar9 + (longlong)this->m_data + -(longlong)pTVar4);
-      if (pvVar2 != (void *)0x0) {
-        pMVar3 = g_pCurInstance->m_pMemoryManager;
-        if (pMVar3->m_debugFlags == 0) {
-          (**(code **)((longlong)*pMVar3->m_pCustomAllocator + 0x10))();
+      ptr = *(void **)((longlong)pTVar8 + (longlong)this->m_data + -(longlong)pTVar3);
+      if (ptr != (void *)0x0) {
+        pMVar2 = g_pCurInstance->m_pMemoryManager;
+        if (pMVar2->m_debugFlags == 0) {
+          (**(code **)((longlong)*pMVar2->m_pCustomAllocator + 0x10))();
         }
         else {
-          MemoryManager::Free(pMVar3,pvVar2);
+          MemoryManager::Free(pMVar2,ptr);
         }
       }
-      iVar10 = iVar10 + 1;
-      pTVar9 = pTVar9 + 1;
-    } while (iVar10 < this->m_size);
+      iVar9 = iVar9 + 1;
+      pTVar8 = pTVar8 + 1;
+    } while (iVar9 < this->m_size);
   }
   if (this->m_data != (TextLine *)0x0) {
     if ((this->m_flags >> 8 & 1) == 0) {
-      pMVar3 = g_pCurInstance->m_pMemoryManager;
-      if (pMVar3->m_debugFlags != 0) {
-        MemoryManager::Free(pMVar3,this->m_data);
-        this->m_cap = param_1;
-        this->m_data = pTVar4;
+      pMVar2 = g_pCurInstance->m_pMemoryManager;
+      if (pMVar2->m_debugFlags != 0) {
+        MemoryManager::Free(pMVar2,this->m_data);
+        this->m_cap = size;
+        this->m_data = pTVar3;
         return;
       }
-      (**(code **)((longlong)*pMVar3->m_pCustomAllocator + 0x10))();
-      this->m_cap = param_1;
-      this->m_data = pTVar4;
+      (**(code **)((longlong)*pMVar2->m_pCustomAllocator + 0x10))();
+      this->m_cap = size;
+      this->m_data = pTVar3;
       return;
     }
     this->m_flags = this->m_flags & 0xfffffeff;
   }
-  this->m_cap = param_1;
-  this->m_data = pTVar4;
+  this->m_cap = size;
+  this->m_data = pTVar3;
   return;
 }
 
@@ -644,13 +644,13 @@ LogDevice * __cdecl bfx::CreateScreenLog(void)
 
 // 1429DD770  DestroyScreenLog  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsystem.cpp:366)
 
-void __cdecl bfx::DestroyScreenLog(LogDevice *param_1)
+void __cdecl bfx::DestroyScreenLog(LogDevice *pScreenLog)
 
 {
-  if (param_1 != (LogDevice *)0x0) {
+  if (pScreenLog != (LogDevice *)0x0) {
                     /* WARNING: Could not recover jumptable at 0x0001429dd77d. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    (**(code **)((longlong)*param_1 + 8))(param_1,1);
+    (**(code **)((longlong)*pScreenLog + 8))(pScreenLog,1);
     return;
   }
   return;
@@ -693,49 +693,49 @@ LogDevice * __cdecl bfx::CreateStdoutLog(void)
 // global g_pCurInstance 1564a4080 HighGlobal SystemInstance * (8)
 // ptradd PTRSUB 1564a4080 8 1
 
-void __thiscall bfx::Array<bfx::TextLine>::shrink(Array<bfx::TextLine> *this,int param_1)
+void __thiscall bfx::Array<bfx::TextLine>::shrink(Array<bfx::TextLine> *this,int size)
 
 {
-  void *pvVar1;
+  void *ptr;
   MemoryManager *this_00;
+  longlong lVar1;
   longlong lVar2;
-  longlong lVar3;
   
-  lVar3 = (longlong)(this->m_size + -1);
-  if (param_1 <= lVar3) {
-    lVar2 = lVar3 << 4;
-    lVar3 = (lVar3 - param_1) + 1;
+  lVar2 = (longlong)(this->m_size + -1);
+  if (size <= lVar2) {
+    lVar1 = lVar2 << 4;
+    lVar2 = (lVar2 - size) + 1;
     do {
-      pvVar1 = *(void **)((longlong)&(this->m_data->m_text).m_data + lVar2);
-      if (pvVar1 != (void *)0x0) {
+      ptr = *(void **)((longlong)&(this->m_data->m_text).m_data + lVar1);
+      if (ptr != (void *)0x0) {
         this_00 = g_pCurInstance->m_pMemoryManager;
         if (this_00->m_debugFlags == 0) {
           (**(code **)((longlong)*this_00->m_pCustomAllocator + 0x10))();
         }
         else {
-          MemoryManager::Free(this_00,pvVar1);
+          MemoryManager::Free(this_00,ptr);
         }
       }
-      lVar2 = lVar2 + -0x10;
-      lVar3 = lVar3 + -1;
-    } while (lVar3 != 0);
-    this->m_size = param_1;
+      lVar1 = lVar1 + -0x10;
+      lVar2 = lVar2 + -1;
+    } while (lVar2 != 0);
+    this->m_size = size;
     return;
   }
-  this->m_size = param_1;
+  this->m_size = size;
   return;
 }
 
 
 // 1429DD790  DestroyStdoutLog  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsystem.cpp:378)
 
-void __cdecl bfx::DestroyStdoutLog(LogDevice *param_1)
+void __cdecl bfx::DestroyStdoutLog(LogDevice *pStdoutLog)
 
 {
-  if (param_1 != (LogDevice *)0x0) {
+  if (pStdoutLog != (LogDevice *)0x0) {
                     /* WARNING: Could not recover jumptable at 0x0001429dd79d. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    (**(code **)((longlong)*param_1 + 8))(param_1,1);
+    (**(code **)((longlong)*pStdoutLog + 8))(pStdoutLog,1);
     return;
   }
   return;
@@ -747,7 +747,7 @@ void __cdecl bfx::DestroyStdoutLog(LogDevice *param_1)
 // global DAT_00000000 00000000 HighGlobal undefined1 (1)
 // ptradd PTRSUB 1564a4080 8 1
 
-DefaultWarningLog * __cdecl bfx::CreateDefaultWarningLog(SystemInstance *param_1)
+DefaultWarningLog * __cdecl bfx::CreateDefaultWarningLog(SystemInstance *pInstance)
 
 {
   MemoryManager *this;
@@ -770,7 +770,7 @@ DefaultWarningLog * __cdecl bfx::CreateDefaultWarningLog(SystemInstance *param_1
     DAT_00000000 = 0;
     return (DefaultWarningLog *)0x0;
   }
-  pDVar1->m_pInstance = param_1;
+  pDVar1->m_pInstance = pInstance;
   pDVar1->_padding_ = (longlong)DefaultWarningLog::vftable;
   (pDVar1->m_lines).m_data = (TextLine *)0x0;
   (pDVar1->m_lines).m_size = 0;
@@ -784,7 +784,7 @@ DefaultWarningLog * __cdecl bfx::CreateDefaultWarningLog(SystemInstance *param_1
 // global g_pCurInstance unique:10000147 HighGlobal SystemInstance * (8)
 // ptradd PTRSUB 1564a4080 8 1
 
-void __thiscall bfx::Array<bfx::TextLine>::erase(Array<bfx::TextLine> *this,TextLine *param_1)
+void __thiscall bfx::Array<bfx::TextLine>::erase(Array<bfx::TextLine> *this,TextLine *ptr)
 
 {
   TextLine *pTVar1;
@@ -799,19 +799,19 @@ void __thiscall bfx::Array<bfx::TextLine>::erase(Array<bfx::TextLine> *this,Text
   
   iVar3 = this->m_size;
   pTVar4 = this->m_data;
-  while (param_1 < pTVar4 + (iVar3 + -1)) {
-    pTVar1 = param_1 + 1;
-    if (pTVar1 != param_1) {
+  while (ptr < pTVar4 + (iVar3 + -1)) {
+    pTVar1 = ptr + 1;
+    if (pTVar1 != ptr) {
       pMVar5 = g_pCurInstance->m_pMemoryManager;
       if (pMVar5->m_debugFlags == 0) {
         (**(code **)((longlong)*pMVar5->m_pCustomAllocator + 0x10))();
       }
       else {
-        MemoryManager::Free(pMVar5,(param_1->m_text).m_data);
+        MemoryManager::Free(pMVar5,(ptr->m_text).m_data);
       }
       pcVar9 = (pTVar1->m_text).m_data;
       if (pcVar9 == (char *)0x0) {
-        (param_1->m_text).m_data = (char *)0x0;
+        (ptr->m_text).m_data = (char *)0x0;
       }
       else {
         lVar7 = -1;
@@ -821,7 +821,7 @@ void __thiscall bfx::Array<bfx::TextLine>::erase(Array<bfx::TextLine> *this,Text
         } while (pcVar9[lVar7] != '\0');
         pcVar6 = MemoryManager::MallocWrapper
                            (g_pCurInstance->m_pMemoryManager,lVar8 + 2,MEM_DEFAULT);
-        (param_1->m_text).m_data = pcVar6;
+        (ptr->m_text).m_data = pcVar6;
         pcVar9 = (pTVar1->m_text).m_data;
         do {
           cVar2 = *pcVar9;
@@ -831,10 +831,10 @@ void __thiscall bfx::Array<bfx::TextLine>::erase(Array<bfx::TextLine> *this,Text
         } while (cVar2 != '\0');
       }
     }
-    param_1->m_startTime = param_1[1].m_startTime;
-    param_1 = pTVar1;
+    ptr->m_startTime = ptr[1].m_startTime;
+    ptr = pTVar1;
   }
-  pcVar9 = (param_1->m_text).m_data;
+  pcVar9 = (ptr->m_text).m_data;
   if (pcVar9 != (char *)0x0) {
     pMVar5 = g_pCurInstance->m_pMemoryManager;
     if (pMVar5->m_debugFlags == 0) {
@@ -851,13 +851,13 @@ void __thiscall bfx::Array<bfx::TextLine>::erase(Array<bfx::TextLine> *this,Text
 
 // 1429DD750  DestroyDefaultWarningLog  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsystem.cpp:390)
 
-void __cdecl bfx::DestroyDefaultWarningLog(DefaultWarningLog *param_1)
+void __cdecl bfx::DestroyDefaultWarningLog(DefaultWarningLog *pLogDevice)
 
 {
-  if (param_1 != (DefaultWarningLog *)0x0) {
+  if (pLogDevice != (DefaultWarningLog *)0x0) {
                     /* WARNING: Could not recover jumptable at 0x0001429dd75d. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    (**(code **)(param_1->_padding_ + 8))(param_1,1);
+    (**(code **)(pLogDevice->_padding_ + 8))(pLogDevice,1);
     return;
   }
   return;
@@ -893,7 +893,7 @@ void __cdecl bfx::_dynamic_initializer_for__systemDrawTimer__(void)
 // ptradd PTRSUB 1564a4080 88 1
 // ptradd PTRSUB 1564a4080 8 1
 
-void __cdecl bfx::SystemDraw(Instance *param_1,DrawCullParams *param_2)
+void __cdecl bfx::SystemDraw(Instance *pInstance,DrawCullParams *pDrawCullParams)
 
 {
   DefaultWarningLog *this;
@@ -906,7 +906,7 @@ void __cdecl bfx::SystemDraw(Instance *param_1,DrawCullParams *param_2)
   char **local_res20;
   char local_448 [1032];
   
-  LogSystemDraw((SystemInstance *)param_1,param_2);
+  LogSystemDraw((SystemInstance *)pInstance,pDrawCullParams);
   pFVar4 = (FTimer *)0x0;
   pFVar3 = pFVar4;
   if (g_pCurInstance->m_pDebugOptions->m_drawTimings != false) {
@@ -916,11 +916,11 @@ void __cdecl bfx::SystemDraw(Instance *param_1,DrawCullParams *param_2)
     Timer::Start(&pFVar3->m_timer);
   }
   BeginScene();
-  this = *(DefaultWarningLog **)(param_1 + 0x28);
-  if ((this != (DefaultWarningLog *)0x0) && (*(DefaultWarningLog **)(param_1 + 0x20) == this)) {
+  this = *(DefaultWarningLog **)(pInstance + 0x28);
+  if ((this != (DefaultWarningLog *)0x0) && (*(DefaultWarningLog **)(pInstance + 0x20) == this)) {
     DefaultWarningLog::Draw(this);
   }
-  if (*(char *)(*(longlong *)(param_1 + 0x98) + 1) != '\0') {
+  if (*(char *)(*(longlong *)(pInstance + 0x98) + 1) != '\0') {
     DrawString("--- Memory Usage Data ---\n");
     uVar1 = MemoryManager::GetTagStats(g_pCurInstance->m_pMemoryManager,&local_res20,&local_res18);
     uVar5 = (ulonglong)uVar1;
@@ -936,17 +936,17 @@ void __cdecl bfx::SystemDraw(Instance *param_1,DrawCullParams *param_2)
       DrawString(" %12s:  ct=%5u   alloc=%9u\n");
     }
   }
-  if (**(char **)(param_1 + 0x98) != '\0') {
+  if (**(char **)(pInstance + 0x98) != '\0') {
     GetPointVersion();
     GetMinorVersion();
     GetMajorVersion();
     sprintf(local_448,"NavPower v%d.%d.%d %s\n");
     DrawString(local_448);
   }
-  ComponentManager::DrawComponents(*(ComponentManager **)(param_1 + 0x18));
-  SpaceManager::Draw(*(SpaceManager **)(param_1 + 0x50),param_2);
-  if (*(char *)(*(longlong *)(param_1 + 0x98) + 2) != '\0') {
-    (**(code **)(**(longlong **)(param_1 + 0x58) + 0x10))();
+  ComponentManager::DrawComponents(*(ComponentManager **)(pInstance + 0x18));
+  SpaceManager::Draw(*(SpaceManager **)(pInstance + 0x50),pDrawCullParams);
+  if (*(char *)(*(longlong *)(pInstance + 0x98) + 2) != '\0') {
+    (**(code **)(**(longlong **)(pInstance + 0x58) + 0x10))();
   }
   DrawCachedPrims();
   EndScene();
@@ -967,32 +967,32 @@ void __cdecl bfx::SystemDraw(Instance *param_1,DrawCullParams *param_2)
 
 // 1429DDDB0  SetWarningLog  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsystem.cpp:442)
 
-void __cdecl bfx::SetWarningLog(Instance *param_1,LogDevice *param_2)
+void __cdecl bfx::SetWarningLog(Instance *pInstance,LogDevice *pLogDevice)
 
 {
-  *(LogDevice **)(param_1 + 0x20) = param_2;
+  *(LogDevice **)(pInstance + 0x20) = pLogDevice;
   return;
 }
 
 
 // 1429DDCA0  RelocateWorld  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsystem.cpp:451)
 
-void __cdecl bfx::RelocateWorld(Instance *param_1,Vector3 *param_2)
+void __cdecl bfx::RelocateWorld(Instance *pInstance,Vector3 *deltaPos)
 
 {
   bool bVar1;
   Space *this;
   
-  LogRelocateWorld((SystemInstance *)param_1,param_2);
-  bVar1 = SystemInstance::IsDefaultSpaceDisabled((SystemInstance *)param_1);
+  LogRelocateWorld((SystemInstance *)pInstance,deltaPos);
+  bVar1 = SystemInstance::IsDefaultSpaceDisabled((SystemInstance *)pInstance);
   if (bVar1) {
     InternalWarning(
                    "RelocateWorld called on the default space after the default space was disabled\n"
                    );
   }
-  this = SystemInstance::GetDefaultSpace((SystemInstance *)param_1);
+  this = SystemInstance::GetDefaultSpace((SystemInstance *)pInstance);
   if (this != (Space *)0x0) {
-    Space::Relocate(this,param_2);
+    Space::Relocate(this,deltaPos);
   }
   return;
 }
@@ -1006,42 +1006,42 @@ void __cdecl bfx::RelocateWorld(Instance *param_1,Vector3 *param_2)
 void __thiscall bfx::Array<bfx::TextLine>::~Array<bfx::TextLine>(Array<bfx::TextLine> *this)
 
 {
-  void *pvVar1;
-  MemoryManager *pMVar2;
-  int iVar3;
+  void *ptr;
+  MemoryManager *pMVar1;
+  int iVar2;
+  longlong lVar3;
   longlong lVar4;
-  longlong lVar5;
   
-  iVar3 = this->m_size + -1;
-  lVar4 = (longlong)iVar3;
-  if (-1 < iVar3) {
-    lVar5 = lVar4 << 4;
+  iVar2 = this->m_size + -1;
+  lVar3 = (longlong)iVar2;
+  if (-1 < iVar2) {
+    lVar4 = lVar3 << 4;
     do {
-      pvVar1 = *(void **)((longlong)&(this->m_data->m_text).m_data + lVar5);
-      if (pvVar1 != (void *)0x0) {
-        pMVar2 = g_pCurInstance->m_pMemoryManager;
-        if (pMVar2->m_debugFlags == 0) {
-          (**(code **)((longlong)*pMVar2->m_pCustomAllocator + 0x10))();
+      ptr = *(void **)((longlong)&(this->m_data->m_text).m_data + lVar4);
+      if (ptr != (void *)0x0) {
+        pMVar1 = g_pCurInstance->m_pMemoryManager;
+        if (pMVar1->m_debugFlags == 0) {
+          (**(code **)((longlong)*pMVar1->m_pCustomAllocator + 0x10))();
         }
         else {
-          MemoryManager::Free(pMVar2,pvVar1);
+          MemoryManager::Free(pMVar1,ptr);
         }
       }
-      lVar5 = lVar5 + -0x10;
-      lVar4 = lVar4 + -1;
-    } while (-1 < lVar4);
+      lVar4 = lVar4 + -0x10;
+      lVar3 = lVar3 + -1;
+    } while (-1 < lVar3);
   }
   this->m_size = 0;
   if (this->m_data != (TextLine *)0x0) {
     if ((this->m_flags >> 8 & 1) == 0) {
-      pMVar2 = g_pCurInstance->m_pMemoryManager;
-      if (pMVar2->m_debugFlags != 0) {
-        MemoryManager::Free(pMVar2,this->m_data);
+      pMVar1 = g_pCurInstance->m_pMemoryManager;
+      if (pMVar1->m_debugFlags != 0) {
+        MemoryManager::Free(pMVar1,this->m_data);
         this->m_data = (TextLine *)0x0;
         this->m_cap = 0;
         return;
       }
-      (**(code **)((longlong)*pMVar2->m_pCustomAllocator + 0x10))();
+      (**(code **)((longlong)*pMVar1->m_pCustomAllocator + 0x10))();
       this->m_data = (TextLine *)0x0;
       this->m_cap = 0;
       return;
@@ -1058,14 +1058,17 @@ void __thiscall bfx::Array<bfx::TextLine>::~Array<bfx::TextLine>(Array<bfx::Text
 
 bool __cdecl
 bfx::StartReplayRecording
-          (SystemInstance *param_1,LogDevice *param_2,bool param_3,bool param_4,uint param_5)
+          (SystemInstance *pInstance,LogDevice *pReplayLog,bool binaryOut,bool omitMoverLogging,
+          uint batchChunkSize)
 
 {
   bool bVar1;
   
-  if ((param_1->m_pReplayRecorder != (ReplayRecorder *)0x0) &&
-     (bVar1 = ReplayRecorder::IsOn(param_1->m_pReplayRecorder), !bVar1)) {
-    bVar1 = ReplayRecorder::Start(param_1->m_pReplayRecorder,param_2,param_3,param_4,param_5);
+  if ((pInstance->m_pReplayRecorder != (ReplayRecorder *)0x0) &&
+     (bVar1 = ReplayRecorder::IsOn(pInstance->m_pReplayRecorder), !bVar1)) {
+    bVar1 = ReplayRecorder::Start
+                      (pInstance->m_pReplayRecorder,pReplayLog,binaryOut,omitMoverLogging,
+                       batchChunkSize);
     return bVar1;
   }
   return false;
@@ -1074,27 +1077,27 @@ bfx::StartReplayRecording
 
 // 1429DC8A0  Min<int>  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxmath.h:474)
 
-int __cdecl bfx::Min<int>(int param_1,int param_2)
+int __cdecl bfx::Min<int>(int a,int b)
 
 {
-  if (param_1 < param_2) {
-    param_2 = param_1;
+  if (a < b) {
+    b = a;
   }
-  return param_2;
+  return b;
 }
 
 
 // 1429DDE50  StopReplayRecording  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsystem.cpp:481)
 
-bool __cdecl bfx::StopReplayRecording(SystemInstance *param_1)
+bool __cdecl bfx::StopReplayRecording(SystemInstance *pInstance)
 
 {
   bool bVar1;
   
-  if (param_1->m_pReplayRecorder != (ReplayRecorder *)0x0) {
-    bVar1 = ReplayRecorder::IsOn(param_1->m_pReplayRecorder);
+  if (pInstance->m_pReplayRecorder != (ReplayRecorder *)0x0) {
+    bVar1 = ReplayRecorder::IsOn(pInstance->m_pReplayRecorder);
     if (bVar1) {
-      ReplayRecorder::Stop(param_1->m_pReplayRecorder);
+      ReplayRecorder::Stop(pInstance->m_pReplayRecorder);
       return true;
     }
   }
@@ -1108,7 +1111,7 @@ bool __cdecl bfx::StopReplayRecording(SystemInstance *param_1)
 // ptradd PTRSUB 1564a4080 8 1
 // ptradd PTRSUB 1564a4080 8 1
 
-void __cdecl bfx::AddInformationalReplayString(Instance *param_1,char *param_2)
+void __cdecl bfx::AddInformationalReplayString(Instance *pInstance,char *informationalString)
 
 {
   char cVar1;
@@ -1118,7 +1121,7 @@ void __cdecl bfx::AddInformationalReplayString(Instance *param_1,char *param_2)
   String local_res8;
   longlong lVar4;
   
-  if (param_2 == (char *)0x0) {
+  if (informationalString == (char *)0x0) {
     local_res8.m_data = (char *)0x0;
   }
   else {
@@ -1126,18 +1129,18 @@ void __cdecl bfx::AddInformationalReplayString(Instance *param_1,char *param_2)
     do {
       lVar4 = lVar3;
       lVar3 = lVar4 + 1;
-    } while (param_2[lVar3] != '\0');
+    } while (informationalString[lVar3] != '\0');
     local_res8.m_data =
          MemoryManager::MallocWrapper(g_pCurInstance->m_pMemoryManager,lVar4 + 2,MEM_STRING);
     pcVar2 = local_res8.m_data;
     do {
-      cVar1 = *param_2;
-      param_2 = param_2 + 1;
+      cVar1 = *informationalString;
+      informationalString = informationalString + 1;
       *pcVar2 = cVar1;
       pcVar2 = pcVar2 + 1;
     } while (cVar1 != '\0');
   }
-  LogAddInformationalReplayString((SystemInstance *)param_1,&local_res8);
+  LogAddInformationalReplayString((SystemInstance *)pInstance,&local_res8);
   if (local_res8.m_data != (char *)0x0) {
     this = g_pCurInstance->m_pMemoryManager;
     if (this->m_debugFlags == 0) {
@@ -1158,7 +1161,8 @@ void __cdecl bfx::AddInformationalReplayString(Instance *param_1,char *param_2)
 // global g_pAPISynchronizer 1564a40f8 HighGlobal APISynchronizer * (8)
 // ptradd PTRSUB 1564a4080 8 1
 
-SystemInstance * __cdecl bfx::SystemCreate_Internal(SystemParams *param_1,CustomAllocator *param_2)
+SystemInstance * __cdecl
+bfx::SystemCreate_Internal(SystemParams *systemParams,CustomAllocator *pAllocator)
 
 {
   MemoryManager *this;
@@ -1167,11 +1171,11 @@ SystemInstance * __cdecl bfx::SystemCreate_Internal(SystemParams *param_1,Custom
   MemoryManager *this_01;
   LPCRITICAL_SECTION lpCriticalSection;
   
-  this = (MemoryManager *)(**(code **)*param_2)(param_2,0x1848);
+  this = (MemoryManager *)(**(code **)*pAllocator)(pAllocator,0x1848);
   this_01 = (MemoryManager *)0x0;
   pMVar1 = this_01;
   if (this != (MemoryManager *)0x0) {
-    pMVar1 = MemoryManager::MemoryManager(this,param_2,param_1->m_memoryTags);
+    pMVar1 = MemoryManager::MemoryManager(this,pAllocator,systemParams->m_memoryTags);
   }
   if (pMVar1->m_debugFlags == 0) {
     this_00 = (SystemInstance *)
@@ -1194,7 +1198,7 @@ SystemInstance * __cdecl bfx::SystemCreate_Internal(SystemParams *param_1,Custom
   }
   g_pCurInstance = (SystemInstance *)this_01;
   SystemInstance::Init((SystemInstance *)this_01);
-  SystemInstance::SetSystemParams((SystemInstance *)this_01,param_1);
+  SystemInstance::SetSystemParams((SystemInstance *)this_01,systemParams);
   if (this_01->m_pOutOfMemCB == (_func___cdecl_void *)0x0) {
     this_01->m_pOutOfMemCB = (_func___cdecl_void *)this_01->m_pMemCS;
   }
@@ -1238,18 +1242,19 @@ SystemInstance * __cdecl bfx::SystemCreate_Internal(SystemParams *param_1,Custom
 // 1429DDEB0  SystemCreate  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsystem.cpp:536)
 
 Instance * __cdecl
-bfx::SystemCreate(void *param_1,uint param_2,SystemParams *param_3,CustomAllocator *param_4)
+bfx::SystemCreate(void *heapBase,uint heapSize,SystemParams *systemParams,
+                 CustomAllocator *pClientProvidedAllocator)
 
 {
   CustomAllocator *pCVar1;
   SystemInstance *pSVar2;
   
   pCVar1 = (CustomAllocator *)0x0;
-  if (param_4 == (CustomAllocator *)0x0) {
-    pCVar1 = CreateDLMallocAllocator(param_1,param_2);
-    param_4 = pCVar1;
+  if (pClientProvidedAllocator == (CustomAllocator *)0x0) {
+    pCVar1 = CreateDLMallocAllocator(heapBase,heapSize);
+    pClientProvidedAllocator = pCVar1;
   }
-  pSVar2 = SystemCreate_Internal(param_3,param_4);
+  pSVar2 = SystemCreate_Internal(systemParams,pClientProvidedAllocator);
   pSVar2->m_pInternalAllocator = pCVar1;
   return (Instance *)pSVar2;
 }
@@ -1262,7 +1267,7 @@ bfx::SystemCreate(void *param_1,uint param_2,SystemParams *param_3,CustomAllocat
 // ptradd PTRSUB 1564a4080 8 1
 // ptradd PTRSUB 1564a4080 8 1
 
-void __thiscall bfx::Array<bfx::TextLine>::push_back(Array<bfx::TextLine> *this,TextLine *param_1)
+void __thiscall bfx::Array<bfx::TextLine>::push_back(Array<bfx::TextLine> *this,TextLine *val)
 
 {
   char cVar1;
@@ -1270,65 +1275,65 @@ void __thiscall bfx::Array<bfx::TextLine>::push_back(Array<bfx::TextLine> *this,
   int iVar2;
   char *pcVar3;
   char *pcVar4;
-  int iVar5;
+  int size;
+  longlong lVar5;
+  char *pcVar7;
+  TextLine *pTVar8;
+  float fVar9;
   longlong lVar6;
-  char *pcVar8;
-  TextLine *pTVar9;
-  float fVar10;
-  longlong lVar7;
   
   iVar2 = this->m_cap;
   if (iVar2 == this->m_size) {
-    pcVar3 = (param_1->m_text).m_data;
+    pcVar3 = (val->m_text).m_data;
     if (pcVar3 == (char *)0x0) {
       pcVar3 = (char *)0x0;
     }
     else {
-      lVar6 = -1;
+      lVar5 = -1;
       do {
-        lVar7 = lVar6;
-        lVar6 = lVar7 + 1;
-      } while (pcVar3[lVar6] != '\0');
-      pcVar3 = MemoryManager::MallocWrapper(g_pCurInstance->m_pMemoryManager,lVar7 + 2,MEM_STRING);
-      pcVar8 = (param_1->m_text).m_data;
+        lVar6 = lVar5;
+        lVar5 = lVar6 + 1;
+      } while (pcVar3[lVar5] != '\0');
+      pcVar3 = MemoryManager::MallocWrapper(g_pCurInstance->m_pMemoryManager,lVar6 + 2,MEM_STRING);
+      pcVar7 = (val->m_text).m_data;
       pcVar4 = pcVar3;
       do {
-        cVar1 = *pcVar8;
-        pcVar8 = pcVar8 + 1;
+        cVar1 = *pcVar7;
+        pcVar7 = pcVar7 + 1;
         *pcVar4 = cVar1;
         pcVar4 = pcVar4 + 1;
       } while (cVar1 != '\0');
       iVar2 = this->m_cap;
     }
-    iVar5 = iVar2 * 2;
-    fVar10 = param_1->m_startTime;
+    size = iVar2 * 2;
+    fVar9 = val->m_startTime;
     if (iVar2 == 0) {
-      iVar5 = 1;
+      size = 1;
     }
-    expand_cap(this,iVar5);
-    pTVar9 = this->m_data + this->m_size;
-    if (pTVar9 != (TextLine *)0x0) {
-      lVar6 = -1;
+    expand_cap(this,size);
+    pTVar8 = this->m_data + this->m_size;
+    if (pTVar8 != (TextLine *)0x0) {
+      lVar5 = -1;
       if (pcVar3 == (char *)0x0) {
-        (pTVar9->m_text).m_data = (char *)0x0;
+        (pTVar8->m_text).m_data = (char *)0x0;
       }
       else {
         do {
-          lVar7 = lVar6;
-          lVar6 = lVar7 + 1;
-        } while (pcVar3[lVar7 + 1] != '\0');
-        pcVar4 = MemoryManager::MallocWrapper(g_pCurInstance->m_pMemoryManager,lVar7 + 2,MEM_STRING)
+          lVar6 = lVar5;
+          lVar5 = lVar6 + 1;
+        } while (pcVar3[lVar6 + 1] != '\0');
+        pcVar4 = MemoryManager::MallocWrapper(g_pCurInstance->m_pMemoryManager,lVar6 + 2,MEM_STRING)
         ;
-        (pTVar9->m_text).m_data = pcVar4;
-        pcVar8 = pcVar3;
+        (pTVar8->m_text).m_data = pcVar4;
+        pcVar7 = pcVar3;
         do {
-          cVar1 = *pcVar8;
-          pcVar8 = pcVar8 + 1;
+          cVar1 = *pcVar7;
+          pcVar7 = pcVar7 + 1;
           *pcVar4 = cVar1;
           pcVar4 = pcVar4 + 1;
         } while (cVar1 != '\0');
       }
-      pTVar9->m_startTime = fVar10;
+      pTVar8->m_startTime = fVar9;
     }
     if (pcVar3 != (char *)0x0) {
       this_00 = g_pCurInstance->m_pMemoryManager;
@@ -1341,7 +1346,7 @@ void __thiscall bfx::Array<bfx::TextLine>::push_back(Array<bfx::TextLine> *this,
     }
   }
   else if (this->m_data + this->m_size != (TextLine *)0x0) {
-    TextLine::TextLine(this->m_data + this->m_size,param_1);
+    TextLine::TextLine(this->m_data + this->m_size,val);
     this->m_size = this->m_size + 1;
     return;
   }
@@ -1358,7 +1363,8 @@ void __thiscall bfx::Array<bfx::TextLine>::push_back(Array<bfx::TextLine> *this,
 // global g_pAPISynchronizer 1564a40f8 HighGlobal APISynchronizer * (8)
 // ptradd PTRSUB 1564a4080 8 1
 
-Instance * __cdecl bfx::SystemCreate(SystemParams *param_1,CustomAllocator *param_2)
+Instance * __cdecl
+bfx::SystemCreate(SystemParams *systemParams,CustomAllocator *pClientProvidedAllocator)
 
 {
   MemoryManager *this;
@@ -1367,11 +1373,11 @@ Instance * __cdecl bfx::SystemCreate(SystemParams *param_1,CustomAllocator *para
   MemoryManager *this_01;
   LPCRITICAL_SECTION lpCriticalSection;
   
-  this = (MemoryManager *)(**(code **)*param_2)(param_2,0x1848);
+  this = (MemoryManager *)(**(code **)*pClientProvidedAllocator)(pClientProvidedAllocator,0x1848);
   this_01 = (MemoryManager *)0x0;
   pMVar1 = this_01;
   if (this != (MemoryManager *)0x0) {
-    pMVar1 = MemoryManager::MemoryManager(this,param_2,param_1->m_memoryTags);
+    pMVar1 = MemoryManager::MemoryManager(this,pClientProvidedAllocator,systemParams->m_memoryTags);
   }
   if (pMVar1->m_debugFlags == 0) {
     this_00 = (SystemInstance *)
@@ -1394,7 +1400,7 @@ Instance * __cdecl bfx::SystemCreate(SystemParams *param_1,CustomAllocator *para
   }
   g_pCurInstance = (SystemInstance *)this_01;
   SystemInstance::Init((SystemInstance *)this_01);
-  SystemInstance::SetSystemParams((SystemInstance *)this_01,param_1);
+  SystemInstance::SetSystemParams((SystemInstance *)this_01,systemParams);
   if (this_01->m_pOutOfMemCB == (_func___cdecl_void *)0x0) {
     this_01->m_pOutOfMemCB = (_func___cdecl_void *)this_01->m_pMemCS;
   }
@@ -1437,47 +1443,49 @@ Instance * __cdecl bfx::SystemCreate(SystemParams *param_1,CustomAllocator *para
 
 // 1429DE850  SystemStart_Core  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsystem.cpp:581)
 
-void __cdecl bfx::SystemStart_Core(SystemInstance *param_1)
+void __cdecl bfx::SystemStart_Core(SystemInstance *pInstance)
 
 {
-  SystemInstance::Start(param_1);
-  ComponentManager::StartComponents(param_1->m_pComponentManager);
+  SystemInstance::Start(pInstance);
+  ComponentManager::StartComponents(pInstance->m_pComponentManager);
   return;
 }
 
 
 // 1429DE770  SystemStart  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsystem.cpp:588)
 
-void __cdecl bfx::SystemStart(Instance *param_1)
+void __cdecl bfx::SystemStart(Instance *pInstance)
 
 {
-  SystemInstance::Start((SystemInstance *)param_1);
-  ComponentManager::StartComponents(*(ComponentManager **)(param_1 + 0x18));
+  SystemInstance::Start((SystemInstance *)pInstance);
+  ComponentManager::StartComponents(*(ComponentManager **)(pInstance + 0x18));
   return;
 }
 
 
 // 1429DE7A0  SystemStart  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsystem.cpp:595)
 
-void __cdecl bfx::SystemStart(Instance *param_1,ReplaySpec *param_2)
+void __cdecl bfx::SystemStart(Instance *pInstance,ReplaySpec *replaySpec)
 
 {
+  bool omitMoverLogging;
+  bool binaryOut;
+  uint batchChunkSize;
+  LogDevice *pLogDevice;
   bool bVar1;
-  bool bVar2;
-  uint uVar3;
-  LogDevice *pLVar4;
-  bool bVar5;
   
-  SystemInstance::Start((SystemInstance *)param_1);
-  ComponentManager::StartComponents(*(ComponentManager **)(param_1 + 0x18));
-  pLVar4 = param_2->m_pLog;
-  if (pLVar4 != (LogDevice *)0x0) {
-    uVar3 = param_2->m_batchChunkSize;
-    bVar1 = param_2->m_omitMoverLogging;
-    bVar2 = param_2->m_binaryOut;
-    if ((*(ReplayRecorder **)(param_1 + 0x78) != (ReplayRecorder *)0x0) &&
-       (bVar5 = ReplayRecorder::IsOn(*(ReplayRecorder **)(param_1 + 0x78)), !bVar5)) {
-      ReplayRecorder::Start(*(ReplayRecorder **)(param_1 + 0x78),pLVar4,bVar2,bVar1,uVar3);
+  SystemInstance::Start((SystemInstance *)pInstance);
+  ComponentManager::StartComponents(*(ComponentManager **)(pInstance + 0x18));
+  pLogDevice = replaySpec->m_pLog;
+  if (pLogDevice != (LogDevice *)0x0) {
+    batchChunkSize = replaySpec->m_batchChunkSize;
+    omitMoverLogging = replaySpec->m_omitMoverLogging;
+    binaryOut = replaySpec->m_binaryOut;
+    if ((*(ReplayRecorder **)(pInstance + 0x78) != (ReplayRecorder *)0x0) &&
+       (bVar1 = ReplayRecorder::IsOn(*(ReplayRecorder **)(pInstance + 0x78)), !bVar1)) {
+      ReplayRecorder::Start
+                (*(ReplayRecorder **)(pInstance + 0x78),pLogDevice,binaryOut,omitMoverLogging,
+                 batchChunkSize);
     }
   }
   return;
@@ -1486,24 +1494,24 @@ void __cdecl bfx::SystemStart(Instance *param_1,ReplaySpec *param_2)
 
 // 1429DDB50  GetDefaultSpaceHandle  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsystem.cpp:608)
 
-SpaceHandle __cdecl bfx::GetDefaultSpaceHandle(Instance *param_1)
+SpaceHandle __cdecl bfx::GetDefaultSpaceHandle(Instance *pInstance)
 
 {
-  SpaceHandle *pSVar1;
+  SpaceHandle *rhs;
   SystemInstance *in_RDX;
   
-  pSVar1 = SystemInstance::GetDefaultSpaceHandle(in_RDX);
-  SpaceHandle::SpaceHandle((SpaceHandle *)param_1,pSVar1);
-  return (SpaceHandle)param_1;
+  rhs = SystemInstance::GetDefaultSpaceHandle(in_RDX);
+  SpaceHandle::SpaceHandle((SpaceHandle *)pInstance,rhs);
+  return (SpaceHandle)pInstance;
 }
 
 
 // 1429DD7B0  DisableDefaultSpace  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsystem.cpp:616)
 
-void __cdecl bfx::DisableDefaultSpace(Instance *param_1)
+void __cdecl bfx::DisableDefaultSpace(Instance *pInstance)
 
 {
-  SpaceManager::DisableDefaultSpace(*(SpaceManager **)(param_1 + 0x50));
+  SpaceManager::DisableDefaultSpace(*(SpaceManager **)(pInstance + 0x50));
   return;
 }
 
@@ -1524,20 +1532,20 @@ void __cdecl bfx::OutOfMemoryCrash(void)
 // global g_pCurInstance 1564a4080 HighGlobal SystemInstance * (8)
 // ptradd PTRSUB 1564a4080 8 1
 
-void __cdecl bfx::SetOutOfMemCallback(_func___cdecl_void *param_1)
+void __cdecl bfx::SetOutOfMemCallback(_func___cdecl_void *outOfMemCB)
 
 {
-  MemoryManager::SetOutOfMemCallback(g_pCurInstance->m_pMemoryManager,param_1);
+  MemoryManager::SetOutOfMemCallback(g_pCurInstance->m_pMemoryManager,outOfMemCB);
   return;
 }
 
 
 // 1429DDC50  GetTime  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsystem.cpp:647)
 
-float __cdecl bfx::GetTime(SystemInstance *param_1)
+float __cdecl bfx::GetTime(SystemInstance *pInstance)
 
 {
-  return param_1->m_time;
+  return pInstance->m_time;
 }
 
 
@@ -1580,45 +1588,45 @@ void __thiscall bfx::SimulateTask::Process(SimulateTask *this)
 // ptradd PTRSUB 1564a4080 8 1
 // ptradd PTRSUB 1564a4080 8 1
 
-Task * __cdecl bfx::CreateSimulateTask(SystemInstance *param_1,float param_2)
+Task * __cdecl bfx::CreateSimulateTask(SystemInstance *pInstance,float simTime)
 
 {
   MemoryManager *pMVar1;
-  HandleProxy *pHVar2;
-  Task *pTVar3;
+  HandleProxy *pProxy;
+  Task *pTVar2;
   
   pMVar1 = g_pCurInstance->m_pMemoryManager;
   if (pMVar1->m_debugFlags == 0) {
-    pHVar2 = (HandleProxy *)
+    pProxy = (HandleProxy *)
              (**(code **)*pMVar1->m_pCustomAllocator)(pMVar1->m_pCustomAllocator,0x10);
   }
   else {
-    pHVar2 = MemoryManager::Malloc(pMVar1,0x10,MEM_BFXSYSTEM,8);
+    pProxy = MemoryManager::Malloc(pMVar1,0x10,MEM_BFXSYSTEM,8);
   }
-  if (pHVar2 == (HandleProxy *)0x0) {
-    pHVar2 = (HandleProxy *)0x0;
+  if (pProxy == (HandleProxy *)0x0) {
+    pProxy = (HandleProxy *)0x0;
     if (pMVar1->m_pOutOfMemCB == (_func___cdecl_void *)0x0) {
       InternalWarning("System ran out of available heap memory and will crash\n");
       DAT_00000000 = 0;
-      pHVar2 = (HandleProxy *)0x0;
+      pProxy = (HandleProxy *)0x0;
     }
     else {
       (*pMVar1->m_pOutOfMemCB)();
     }
   }
   else {
-    *(uint *)&pHVar2->m_refCount = *(uint *)&pHVar2->m_refCount & 0xc0000000;
-    pHVar2->m_pTarget = (HandleTargetBase *)0x0;
+    *(uint *)&pProxy->m_refCount = *(uint *)&pProxy->m_refCount & 0xc0000000;
+    pProxy->m_pTarget = (HandleTargetBase *)0x0;
   }
   pMVar1 = g_pCurInstance->m_pMemoryManager;
   if (pMVar1->m_debugFlags == 0) {
-    pTVar3 = (Task *)(**(code **)*pMVar1->m_pCustomAllocator)(pMVar1->m_pCustomAllocator,0x20);
+    pTVar2 = (Task *)(**(code **)*pMVar1->m_pCustomAllocator)(pMVar1->m_pCustomAllocator,0x20);
   }
   else {
-    pTVar3 = MemoryManager::Malloc(pMVar1,0x20,MEM_BFXSYSTEM,8);
+    pTVar2 = MemoryManager::Malloc(pMVar1,0x20,MEM_BFXSYSTEM,8);
   }
-  if (pTVar3 == (Task *)0x0) {
-    pTVar3 = (Task *)0x0;
+  if (pTVar2 == (Task *)0x0) {
+    pTVar2 = (Task *)0x0;
     if (pMVar1->m_pOutOfMemCB == (_func___cdecl_void *)0x0) {
       InternalWarning("System ran out of available heap memory and will crash\n");
       DAT_00000000 = 0;
@@ -1628,12 +1636,12 @@ Task * __cdecl bfx::CreateSimulateTask(SystemInstance *param_1,float param_2)
     }
   }
   else {
-    Task::Task(pTVar3,pHVar2);
-    pTVar3[1]._padding_ = (longlong)param_1;
-    pTVar3->_padding_ = (longlong)SimulateTask::vftable;
-    *(float *)&pTVar3[1].m_pProxy = param_2;
+    Task::Task(pTVar2,pProxy);
+    pTVar2[1]._padding_ = (longlong)pInstance;
+    pTVar2->_padding_ = (longlong)SimulateTask::vftable;
+    *(float *)&pTVar2[1].m_pProxy = simTime;
   }
-  return pTVar3;
+  return pTVar2;
 }
 
 
@@ -1643,31 +1651,31 @@ Task * __cdecl bfx::CreateSimulateTask(SystemInstance *param_1,float param_2)
 // ptradd PTRSUB 1564a4080 152 1
 // ptradd PTRSUB 1564a4080 88 1
 
-void __cdecl bfx::CoreSystemSimulate(SystemInstance *param_1,float param_2)
+void __cdecl bfx::CoreSystemSimulate(SystemInstance *pInstance,float simTime)
 
 {
   uint uVar1;
   uint uVar2;
   FTimer *pFVar3;
   undefined1 in_register_00001244 [60];
-  float fVar4;
-  undefined1 auVar5 [64];
+  float simTime_00;
+  undefined1 auVar4 [64];
   
-  auVar5._4_60_ = in_register_00001244;
-  auVar5._0_4_ = param_2;
-  auVar5 = ZEXT1664(auVar5._0_16_);
-  LogCoreSystemSimulate(param_1,param_2);
-  fVar4 = auVar5._0_4_;
+  auVar4._4_60_ = in_register_00001244;
+  auVar4._0_4_ = simTime;
+  auVar4 = ZEXT1664(auVar4._0_16_);
+  LogCoreSystemSimulate(pInstance,simTime);
+  simTime_00 = auVar4._0_4_;
   pFVar3 = (FTimer *)0x0;
   if (g_pCurInstance->m_pDebugOptions->m_drawTimings != false) {
     pFVar3 = g_pCurInstance->m_pTimerManager->m_pFTimerArray + systemSimulateTimer.m_timerID;
     (pFVar3->m_timer).m_running = false;
     (pFVar3->m_timer).m_accumTicks = 0;
     Timer::Start(&pFVar3->m_timer);
-    fVar4 = auVar5._0_4_;
+    simTime_00 = auVar4._0_4_;
   }
-  param_1->m_time = fVar4 + param_1->m_time;
-  SpaceManager::Simulate(param_1->m_pSpaceManager,fVar4);
+  pInstance->m_time = simTime_00 + pInstance->m_time;
+  SpaceManager::Simulate(pInstance->m_pSpaceManager,simTime_00);
   if (pFVar3 != (FTimer *)0x0) {
     Timer::Stop(&pFVar3->m_timer);
     uVar1 = Timer::GetMicros(&pFVar3->m_timer);
@@ -1690,52 +1698,52 @@ void __cdecl bfx::CoreSystemSimulate(SystemInstance *param_1,float param_2)
 // ptradd PTRSUB 1564a4080 8 1
 // ptradd PTRSUB 1564a4080 8 1
 
-void __cdecl bfx::SystemSimulate(Instance *param_1,float param_2)
+void __cdecl bfx::SystemSimulate(Instance *pInstance,float simTime)
 
 {
   MemoryManager *pMVar1;
   char cVar2;
-  HandleProxy *pHVar3;
-  Task *pTVar4;
+  HandleProxy *pProxy;
+  Task *pTVar3;
   
-  LogSystemSimulate((SystemInstance *)param_1,param_2);
-  cVar2 = (**(code **)(**(longlong **)(param_1 + 0x70) + 0x30))();
+  LogSystemSimulate((SystemInstance *)pInstance,simTime);
+  cVar2 = (**(code **)(**(longlong **)(pInstance + 0x70) + 0x30))();
   if (cVar2 == '\0') {
-    CoreSystemSimulate((SystemInstance *)param_1,param_2);
+    CoreSystemSimulate((SystemInstance *)pInstance,simTime);
   }
   else {
     pMVar1 = g_pCurInstance->m_pMemoryManager;
     if (pMVar1->m_debugFlags == 0) {
-      pHVar3 = (HandleProxy *)
+      pProxy = (HandleProxy *)
                (**(code **)*pMVar1->m_pCustomAllocator)(pMVar1->m_pCustomAllocator,0x10);
     }
     else {
-      pHVar3 = MemoryManager::Malloc(pMVar1,0x10,MEM_BFXSYSTEM,8);
+      pProxy = MemoryManager::Malloc(pMVar1,0x10,MEM_BFXSYSTEM,8);
     }
-    if (pHVar3 == (HandleProxy *)0x0) {
-      pHVar3 = (HandleProxy *)0x0;
+    if (pProxy == (HandleProxy *)0x0) {
+      pProxy = (HandleProxy *)0x0;
       if (pMVar1->m_pOutOfMemCB == (_func___cdecl_void *)0x0) {
         InternalWarning("System ran out of available heap memory and will crash\n");
         DAT_00000000 = 0;
-        pHVar3 = (HandleProxy *)0x0;
+        pProxy = (HandleProxy *)0x0;
       }
       else {
         (*pMVar1->m_pOutOfMemCB)();
       }
     }
     else {
-      *(uint *)&pHVar3->m_refCount = *(uint *)&pHVar3->m_refCount & 0xc0000000;
-      pHVar3->m_pTarget = (HandleTargetBase *)0x0;
+      *(uint *)&pProxy->m_refCount = *(uint *)&pProxy->m_refCount & 0xc0000000;
+      pProxy->m_pTarget = (HandleTargetBase *)0x0;
     }
     pMVar1 = g_pCurInstance->m_pMemoryManager;
     if (pMVar1->m_debugFlags == 0) {
-      pTVar4 = (Task *)(**(code **)*pMVar1->m_pCustomAllocator)(pMVar1->m_pCustomAllocator,0x20);
+      pTVar3 = (Task *)(**(code **)*pMVar1->m_pCustomAllocator)(pMVar1->m_pCustomAllocator,0x20);
     }
     else {
-      pTVar4 = MemoryManager::Malloc(pMVar1,0x20,MEM_BFXSYSTEM,8);
+      pTVar3 = MemoryManager::Malloc(pMVar1,0x20,MEM_BFXSYSTEM,8);
     }
-    if (pTVar4 == (Task *)0x0) {
-      pTVar4 = (Task *)0x0;
+    if (pTVar3 == (Task *)0x0) {
+      pTVar3 = (Task *)0x0;
       if (pMVar1->m_pOutOfMemCB == (_func___cdecl_void *)0x0) {
         InternalWarning("System ran out of available heap memory and will crash\n");
         DAT_00000000 = 0;
@@ -1745,17 +1753,18 @@ void __cdecl bfx::SystemSimulate(Instance *param_1,float param_2)
       }
     }
     else {
-      Task::Task(pTVar4,pHVar3);
-      pTVar4[1]._padding_ = (longlong)param_1;
-      pTVar4->_padding_ = (longlong)SimulateTask::vftable;
-      *(float *)&pTVar4[1].m_pProxy = param_2;
+      Task::Task(pTVar3,pProxy);
+      pTVar3[1]._padding_ = (longlong)pInstance;
+      pTVar3->_padding_ = (longlong)SimulateTask::vftable;
+      *(float *)&pTVar3[1].m_pProxy = simTime;
     }
-    (**(code **)(**(longlong **)(param_1 + 0x70) + 0x38))(*(longlong **)(param_1 + 0x70),pTVar4);
+    (**(code **)(**(longlong **)(pInstance + 0x70) + 0x38))(*(longlong **)(pInstance + 0x70),pTVar3)
+    ;
   }
-  (**(code **)(**(longlong **)(param_1 + 0x70) + 0x10))();
+  (**(code **)(**(longlong **)(pInstance + 0x70) + 0x10))();
                     /* WARNING: Could not recover jumptable at 0x0001429de6fd. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)(**(longlong **)(param_1 + 0x70) + 0x20))();
+  (**(code **)(**(longlong **)(pInstance + 0x70) + 0x20))();
   return;
 }
 
@@ -1764,29 +1773,29 @@ void __cdecl bfx::SystemSimulate(Instance *param_1,float param_2)
 // global g_pCurInstance 1564a4080 HighGlobal SystemInstance * (8)
 // ptradd PTRSUB 1564a4080 24 1
 
-void __cdecl bfx::SystemStop(Instance *param_1)
+void __cdecl bfx::SystemStop(Instance *pInstance)
 
 {
   bool bVar1;
   SpaceHandle *this;
   
-  if (*(int *)(*(longlong *)(param_1 + 0x18) + 0x40) != 1) {
+  if (*(int *)(*(longlong *)(pInstance + 0x18) + 0x40) != 1) {
     InternalWarning("SystemStop() called without the system running. Ignoring.\n");
     return;
   }
-  (**(code **)(**(longlong **)(param_1 + 0x70) + 0x10))();
-  (**(code **)(**(longlong **)(param_1 + 0x70) + 0x48))();
-  if (*(ReplayRecorder **)(param_1 + 0x78) != (ReplayRecorder *)0x0) {
-    bVar1 = ReplayRecorder::IsOn(*(ReplayRecorder **)(param_1 + 0x78));
+  (**(code **)(**(longlong **)(pInstance + 0x70) + 0x10))();
+  (**(code **)(**(longlong **)(pInstance + 0x70) + 0x48))();
+  if (*(ReplayRecorder **)(pInstance + 0x78) != (ReplayRecorder *)0x0) {
+    bVar1 = ReplayRecorder::IsOn(*(ReplayRecorder **)(pInstance + 0x78));
     if (bVar1) {
-      ReplayRecorder::Stop(*(ReplayRecorder **)(param_1 + 0x78));
+      ReplayRecorder::Stop(*(ReplayRecorder **)(pInstance + 0x78));
     }
   }
   StopReplayPlayback();
   ComponentManager::ClearThreadLocalDataForComponents(g_pCurInstance->m_pComponentManager);
   ClearThreadLocalMemoryCacheIfApplicable();
-  ComponentManager::StopComponents(*(ComponentManager **)(param_1 + 0x18));
-  this = SystemInstance::GetDefaultSpaceHandle((SystemInstance *)param_1);
+  ComponentManager::StopComponents(*(ComponentManager **)(pInstance + 0x18));
+  this = SystemInstance::GetDefaultSpaceHandle((SystemInstance *)pInstance);
   SpaceHandle::Release(this);
   return;
 }
@@ -1824,13 +1833,13 @@ void __thiscall bfx::Array<bfx::TextLine>::FreeData(Array<bfx::TextLine> *this)
 // global g_pThreadCachingAllocatorSingleton 1564a3bf0 HighGlobal CustomAllocator * (8)
 // ptradd PTRSUB 1564a4080 8 1
 
-void __cdecl bfx::SystemDestroy(Instance *param_1)
+void __cdecl bfx::SystemDestroy(Instance *pInstance)
 
 {
   MemoryManager *pMVar1;
+  CustomAllocator *pAllocator;
   CustomAllocator *pCVar2;
-  CustomAllocator *pCVar3;
-  APISynchronizer *pAVar4;
+  APISynchronizer *ptr;
   undefined **local_res8;
   
   if (`class_bfx::APISynchronizer*___ptr64___cdecl_bfx::GetAPISynchronizer(void)'::__l2::s_firstTime
@@ -1839,7 +1848,7 @@ void __cdecl bfx::SystemDestroy(Instance *param_1)
          false;
     g_pAPISynchronizer = (APISynchronizer *)0x0;
   }
-  pAVar4 = g_pAPISynchronizer;
+  ptr = g_pAPISynchronizer;
   if (g_pAPISynchronizer != (APISynchronizer *)0x0) {
     DeleteCriticalSection((LPCRITICAL_SECTION)g_pAPISynchronizer);
     pMVar1 = g_pCurInstance->m_pMemoryManager;
@@ -1847,34 +1856,34 @@ void __cdecl bfx::SystemDestroy(Instance *param_1)
       (**(code **)((longlong)*pMVar1->m_pCustomAllocator + 0x10))();
     }
     else {
-      MemoryManager::Free(pMVar1,pAVar4);
+      MemoryManager::Free(pMVar1,ptr);
     }
   }
   SetAPISynchronizer((APISynchronizer *)0x0);
   local_res8 = StdoutLog::vftable;
-  if (*(longlong *)(param_1 + 0x20) == *(longlong *)(param_1 + 0x28)) {
-    *(undefined ****)(param_1 + 0x20) = &local_res8;
+  if (*(longlong *)(pInstance + 0x20) == *(longlong *)(pInstance + 0x28)) {
+    *(undefined ****)(pInstance + 0x20) = &local_res8;
   }
-  pCVar2 = *(CustomAllocator **)param_1;
-  pMVar1 = *(MemoryManager **)(param_1 + 8);
-  SystemInstance::~SystemInstance((SystemInstance *)param_1);
+  pAllocator = *(CustomAllocator **)pInstance;
+  pMVar1 = *(MemoryManager **)(pInstance + 8);
+  SystemInstance::~SystemInstance((SystemInstance *)pInstance);
   if (pMVar1->m_debugFlags == 0) {
     (**(code **)((longlong)*pMVar1->m_pCustomAllocator + 0x10))();
   }
   else {
-    MemoryManager::Free(pMVar1,param_1);
+    MemoryManager::Free(pMVar1,pInstance);
   }
-  if (g_pCurInstance == (SystemInstance *)param_1) {
+  if (g_pCurInstance == (SystemInstance *)pInstance) {
     g_pCurInstance = (SystemInstance *)0x0;
   }
-  pCVar3 = pMVar1->m_pCustomAllocator;
+  pCVar2 = pMVar1->m_pCustomAllocator;
   MemoryManager::~MemoryManager(pMVar1);
-  if (pCVar3 != (CustomAllocator *)0x0) {
-    (**(code **)((longlong)*pCVar3 + 0x10))(pCVar3,pMVar1);
+  if (pCVar2 != (CustomAllocator *)0x0) {
+    (**(code **)((longlong)*pCVar2 + 0x10))(pCVar2,pMVar1);
   }
   ClearThreadLocalMemoryCacheIfApplicable();
-  if (pCVar2 != (CustomAllocator *)0x0) {
-    DestroyAllocator(pCVar2);
+  if (pAllocator != (CustomAllocator *)0x0) {
+    DestroyAllocator(pAllocator);
   }
   if (g_pThreadCachingAllocatorSingleton != (CustomAllocator *)0x0) {
     DestroyAllocator(g_pThreadCachingAllocatorSingleton);
@@ -1887,10 +1896,10 @@ void __cdecl bfx::SystemDestroy(Instance *param_1)
 // 1429DDD20  SetCurrentInstance  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsystem.cpp:822)
 // global g_pCurInstance 1564a4080 HighGlobal SystemInstance * (8)
 
-void __cdecl bfx::SetCurrentInstance(Instance *param_1)
+void __cdecl bfx::SetCurrentInstance(Instance *pInstance)
 
 {
-  g_pCurInstance = (SystemInstance *)param_1;
+  g_pCurInstance = (SystemInstance *)pInstance;
   return;
 }
 
@@ -1927,7 +1936,7 @@ void __cdecl bfx::ClearThreadLocalData(void)
 // global MEM_STRING 1564a3bb0 HighGlobal bfxMemTag (4)
 // ptradd PTRSUB 1564a4080 8 1
 
-String * __thiscall bfx::String::String(String *this,char *param_1)
+String * __thiscall bfx::String::String(String *this,char *data)
 
 {
   char cVar1;
@@ -1935,17 +1944,17 @@ String * __thiscall bfx::String::String(String *this,char *param_1)
   longlong lVar3;
   longlong lVar4;
   
-  if (param_1 != (char *)0x0) {
+  if (data != (char *)0x0) {
     lVar3 = -1;
     do {
       lVar4 = lVar3;
       lVar3 = lVar4 + 1;
-    } while (param_1[lVar3] != '\0');
+    } while (data[lVar3] != '\0');
     pcVar2 = MemoryManager::MallocWrapper(g_pCurInstance->m_pMemoryManager,lVar4 + 2,MEM_STRING);
     this->m_data = pcVar2;
     do {
-      cVar1 = *param_1;
-      param_1 = param_1 + 1;
+      cVar1 = *data;
+      data = data + 1;
       *pcVar2 = cVar1;
       pcVar2 = pcVar2 + 1;
     } while (cVar1 != '\0');
@@ -1974,7 +1983,7 @@ void * __thiscall bfx::BoolSetting::_scalar_deleting_destructor_(BoolSetting *th
 // global MEM_STRING 1564a3bb0 HighGlobal bfxMemTag (4)
 // ptradd PTRSUB 1564a4080 8 1
 
-TextLine * __thiscall bfx::TextLine::TextLine(TextLine *this,TextLine *param_1)
+TextLine * __thiscall bfx::TextLine::TextLine(TextLine *this,TextLine *__that)
 
 {
   char cVar1;
@@ -1983,7 +1992,7 @@ TextLine * __thiscall bfx::TextLine::TextLine(TextLine *this,TextLine *param_1)
   char *pcVar5;
   longlong lVar4;
   
-  pcVar5 = (param_1->m_text).m_data;
+  pcVar5 = (__that->m_text).m_data;
   if (pcVar5 == (char *)0x0) {
     (this->m_text).m_data = (char *)0x0;
   }
@@ -1995,7 +2004,7 @@ TextLine * __thiscall bfx::TextLine::TextLine(TextLine *this,TextLine *param_1)
     } while (pcVar5[lVar3] != '\0');
     pcVar2 = MemoryManager::MallocWrapper(g_pCurInstance->m_pMemoryManager,lVar4 + 2,MEM_STRING);
     (this->m_text).m_data = pcVar2;
-    pcVar5 = (param_1->m_text).m_data;
+    pcVar5 = (__that->m_text).m_data;
     do {
       cVar1 = *pcVar5;
       pcVar5 = pcVar5 + 1;
@@ -2003,7 +2012,7 @@ TextLine * __thiscall bfx::TextLine::TextLine(TextLine *this,TextLine *param_1)
       pcVar2 = pcVar2 + 1;
     } while (cVar1 != '\0');
   }
-  this->m_startTime = param_1->m_startTime;
+  this->m_startTime = __that->m_startTime;
   return this;
 }
 

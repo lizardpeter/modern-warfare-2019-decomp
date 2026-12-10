@@ -37,10 +37,10 @@ xbox::services::multiplayer::multiplayer_session_capabilities::connectivity
 
 void __thiscall
 xbox::services::multiplayer::multiplayer_session_capabilities::set_connectivity
-          (multiplayer_session_capabilities *this,bool param_1)
+          (multiplayer_session_capabilities *this,bool connectivity)
 
 {
-  this->m_connectivity = param_1;
+  this->m_connectivity = connectivity;
   return;
 }
 
@@ -60,10 +60,10 @@ xbox::services::multiplayer::multiplayer_session_capabilities::team
 
 void __thiscall
 xbox::services::multiplayer::multiplayer_session_capabilities::set_team
-          (multiplayer_session_capabilities *this,bool param_1)
+          (multiplayer_session_capabilities *this,bool team)
 
 {
-  this->m_team = param_1;
+  this->m_team = team;
   return;
 }
 
@@ -83,10 +83,10 @@ xbox::services::multiplayer::multiplayer_session_capabilities::arbitration
 
 void __thiscall
 xbox::services::multiplayer::multiplayer_session_capabilities::set_arbitration
-          (multiplayer_session_capabilities *this,bool param_1)
+          (multiplayer_session_capabilities *this,bool arbitration)
 
 {
-  this->m_arbitration = param_1;
+  this->m_arbitration = arbitration;
   return;
 }
 
@@ -106,10 +106,10 @@ xbox::services::multiplayer::multiplayer_session_capabilities::suppress_presence
 
 void __thiscall
 xbox::services::multiplayer::multiplayer_session_capabilities::set_suppress_presence_activity_check
-          (multiplayer_session_capabilities *this,bool param_1)
+          (multiplayer_session_capabilities *this,bool suppressPresenceActivityCheck)
 
 {
-  this->m_suppressPresenceActivityCheck = param_1;
+  this->m_suppressPresenceActivityCheck = suppressPresenceActivityCheck;
   return;
 }
 
@@ -129,10 +129,10 @@ xbox::services::multiplayer::multiplayer_session_capabilities::gameplay
 
 void __thiscall
 xbox::services::multiplayer::multiplayer_session_capabilities::set_gameplay
-          (multiplayer_session_capabilities *this,bool param_1)
+          (multiplayer_session_capabilities *this,bool gameplay)
 
 {
-  this->m_gameplay = param_1;
+  this->m_gameplay = gameplay;
   return;
 }
 
@@ -152,10 +152,10 @@ xbox::services::multiplayer::multiplayer_session_capabilities::large
 
 void __thiscall
 xbox::services::multiplayer::multiplayer_session_capabilities::set_large
-          (multiplayer_session_capabilities *this,bool param_1)
+          (multiplayer_session_capabilities *this,bool large)
 
 {
-  this->m_large = param_1;
+  this->m_large = large;
   return;
 }
 
@@ -175,10 +175,11 @@ connection_required_for_active_members(multiplayer_session_capabilities *this)
 
 void __thiscall
 xbox::services::multiplayer::multiplayer_session_capabilities::
-set_connection_required_for_active_members(multiplayer_session_capabilities *this,bool param_1)
+set_connection_required_for_active_members
+          (multiplayer_session_capabilities *this,bool connectionRequired)
 
 {
-  this->m_connectionRequiredForActiveMembers = param_1;
+  this->m_connectionRequiredForActiveMembers = connectionRequired;
   return;
 }
 
@@ -198,10 +199,10 @@ xbox::services::multiplayer::multiplayer_session_capabilities::user_authorizatio
 
 void __thiscall
 xbox::services::multiplayer::multiplayer_session_capabilities::set_user_authorization_style
-          (multiplayer_session_capabilities *this,bool param_1)
+          (multiplayer_session_capabilities *this,bool userAuthorizationStyle)
 
 {
-  this->m_userAuthorizationStyle = param_1;
+  this->m_userAuthorizationStyle = userAuthorizationStyle;
   return;
 }
 
@@ -221,10 +222,10 @@ xbox::services::multiplayer::multiplayer_session_capabilities::crossplay
 
 void __thiscall
 xbox::services::multiplayer::multiplayer_session_capabilities::set_crossplay
-          (multiplayer_session_capabilities *this,bool param_1)
+          (multiplayer_session_capabilities *this,bool crossplay)
 
 {
-  this->m_crossplay = param_1;
+  this->m_crossplay = crossplay;
   return;
 }
 
@@ -244,10 +245,10 @@ xbox::services::multiplayer::multiplayer_session_capabilities::searchable
 
 void __thiscall
 xbox::services::multiplayer::multiplayer_session_capabilities::set_searchable
-          (multiplayer_session_capabilities *this,bool param_1)
+          (multiplayer_session_capabilities *this,bool searchable)
 
 {
-  this->m_searchable = param_1;
+  this->m_searchable = searchable;
   return;
 }
 
@@ -267,10 +268,10 @@ xbox::services::multiplayer::multiplayer_session_capabilities::has_owners
 
 void __thiscall
 xbox::services::multiplayer::multiplayer_session_capabilities::set_has_owners
-          (multiplayer_session_capabilities *this,bool param_1)
+          (multiplayer_session_capabilities *this,bool hasOwners)
 
 {
-  this->m_hasOwners = param_1;
+  this->m_hasOwners = hasOwners;
   return;
 }
 

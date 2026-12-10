@@ -14,8 +14,8 @@ hknpConstraintForceEventCreator::getEnabledFunctions(hknpConstraintForceEventCre
 
 void __thiscall
 hknpConstraintForceEventCreator::postConstraintExport
-          (hknpConstraintForceEventCreator *this,hknpSimulationThreadContext *param_1,
-          ConstraintSolverCallbackInput *param_2,hkpSolverResults *param_3)
+          (hknpConstraintForceEventCreator *this,hknpSimulationThreadContext *tl,
+          ConstraintSolverCallbackInput *input,hkpSolverResults *solverResults)
 
 {
   undefined2 local_18;
@@ -23,9 +23,9 @@ hknpConstraintForceEventCreator::postConstraintExport
   uint local_10;
   
   local_18 = 0x10;
-  local_10 = (param_2->m_constraintId).m_value;
+  local_10 = (input->m_constraintId).m_value;
   local_16 = 0x1a0400;
-  (**(code **)(param_1->m_commandWriter->_padding_ + 0x18))(param_1->m_commandWriter,&local_18);
+  (**(code **)(tl->m_commandWriter->_padding_ + 0x18))(tl->m_commandWriter,&local_18);
   return;
 }
 

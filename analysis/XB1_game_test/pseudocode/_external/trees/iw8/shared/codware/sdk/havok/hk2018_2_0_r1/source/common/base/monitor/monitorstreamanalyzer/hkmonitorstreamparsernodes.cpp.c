@@ -32,32 +32,32 @@ Node * __thiscall hkMonitorStreamParser::Node::Node(Node *this)
 // 1438EC9D0  Node  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/monitor/monitorstreamanalyzer/hkmonitorstreamparsernodes.cpp:30)
 
 Node * __thiscall
-hkMonitorStreamParser::Node::Node(Node *this,Node *param_1,char *param_2,NodeType param_3)
+hkMonitorStreamParser::Node::Node(Node *this,Node *parent,char *name,NodeType type)
 
 {
   undefined1 *puVar1;
-  hkMemoryAllocator *phVar2;
-  uint uVar3;
+  hkMemoryAllocator *mem;
+  uint uVar2;
   
-  this->m_name = param_2;
+  this->m_name = name;
   this->_padding_ = (longlong)vftable;
-  this->m_parent = param_1;
-  (this->m_type).m_storage = (ushort)param_3;
+  this->m_parent = parent;
+  (this->m_type).m_storage = (ushort)type;
   *(undefined8 *)&this->m_children = 0;
   *(undefined4 *)&(this->m_children).field_0x8 = 0;
   *(undefined4 *)&(this->m_children).field_0xc = 0x80000000;
   (this->m_metaData).m_addr = (void *)0x0;
   (this->m_metaData).m_type.m_type = (Type *)0x0;
   (this->m_metaData).m_impl = (ImplPtr)0x0;
-  if (param_1 != (Node *)0x0) {
-    phVar2 = hkMemHeapAllocator();
-    uVar3 = *(uint *)&(param_1->m_children).field_0x8;
-    if (uVar3 == (*(uint *)&(param_1->m_children).field_0xc & 0x3fffffff)) {
-      hkArrayUtil::_reserveMore(phVar2,&param_1->m_children,8);
-      uVar3 = *(uint *)&(param_1->m_children).field_0x8;
+  if (parent != (Node *)0x0) {
+    mem = hkMemHeapAllocator();
+    uVar2 = *(uint *)&(parent->m_children).field_0x8;
+    if (uVar2 == (*(uint *)&(parent->m_children).field_0xc & 0x3fffffff)) {
+      hkArrayUtil::_reserveMore(mem,&parent->m_children,8);
+      uVar2 = *(uint *)&(parent->m_children).field_0x8;
     }
-    *(Node **)(*(longlong *)&param_1->m_children + (longlong)(int)uVar3 * 8) = this;
-    puVar1 = &(param_1->m_children).field_0x8;
+    *(Node **)(*(longlong *)&parent->m_children + (longlong)(int)uVar2 * 8) = this;
+    puVar1 = &(parent->m_children).field_0x8;
     *(int *)puVar1 = *(int *)puVar1 + 1;
   }
   this->m_value = 0.0;
@@ -76,83 +76,83 @@ hkMonitorStreamParser::Node::Node(Node *this,Node *param_1,char *param_2,NodeTyp
 
 // 1438EC7E0  Node  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/monitor/monitorstreamanalyzer/hkmonitorstreamparsernodes.cpp:52)
 
-Node * __thiscall hkMonitorStreamParser::Node::Node(Node *this,Node *param_1)
+Node * __thiscall hkMonitorStreamParser::Node::Node(Node *this,Node *rhs)
 
 {
   int iVar1;
   int iVar2;
   ulong64 uVar3;
+  uint numElem;
+  hkMemoryAllocator *mem;
   uint uVar4;
-  hkMemoryAllocator *phVar5;
+  undefined8 *puVar5;
   uint uVar6;
-  undefined8 *puVar7;
-  uint uVar8;
-  longlong lVar9;
-  longlong lVar10;
+  longlong lVar7;
+  longlong lVar8;
   
   this->_padding_ = (longlong)vftable;
-  this->m_absoluteStartTime = param_1->m_absoluteStartTime;
-  this->m_name = param_1->m_name;
-  (this->m_type).m_storage = (param_1->m_type).m_storage;
+  this->m_absoluteStartTime = rhs->m_absoluteStartTime;
+  this->m_name = rhs->m_name;
+  (this->m_type).m_storage = (rhs->m_type).m_storage;
   *(undefined4 *)&(this->m_children).field_0xc = 0x80000000;
   *(undefined8 *)&this->m_children = 0;
   *(undefined4 *)&(this->m_children).field_0x8 = 0;
   (this->m_metaData).m_addr = (void *)0x0;
   (this->m_metaData).m_type.m_type = (Type *)0x0;
   (this->m_metaData).m_impl = (ImplPtr)0x0;
-  this->m_parent = param_1->m_parent;
-  this->m_value = param_1->m_value;
-  this->m_count = param_1->m_count;
+  this->m_parent = rhs->m_parent;
+  this->m_value = rhs->m_value;
+  this->m_count = rhs->m_count;
   this->m_threadMaxValue = 0.0;
   this->m_threadMinValue = 3.40282e+38;
   this->m_threadFlags = 0;
-  iVar1 = *(int *)&(param_1->m_children).field_0x8;
-  lVar9 = (longlong)iVar1;
+  iVar1 = *(int *)&(rhs->m_children).field_0x8;
+  lVar7 = (longlong)iVar1;
   if (iVar1 != 0) {
-    lVar10 = *(longlong *)&param_1->m_children;
-    phVar5 = hkMemHeapAllocator();
+    lVar8 = *(longlong *)&rhs->m_children;
+    mem = hkMemHeapAllocator();
     iVar2 = *(int *)&(this->m_children).field_0x8;
-    uVar6 = *(uint *)&(this->m_children).field_0xc & 0x3fffffff;
-    uVar8 = iVar2 + iVar1;
-    if ((int)uVar6 < (int)uVar8) {
-      uVar6 = uVar6 * 2;
-      if (0x3ffffffe < uVar6) {
-        uVar6 = 0x3ffffffe;
+    uVar4 = *(uint *)&(this->m_children).field_0xc & 0x3fffffff;
+    uVar6 = iVar2 + iVar1;
+    if ((int)uVar4 < (int)uVar6) {
+      uVar4 = uVar4 * 2;
+      if (0x3ffffffe < uVar4) {
+        uVar4 = 0x3ffffffe;
       }
-      uVar4 = uVar8;
-      if ((int)uVar8 < (int)uVar6) {
-        uVar4 = uVar6;
+      numElem = uVar6;
+      if ((int)uVar6 < (int)uVar4) {
+        numElem = uVar4;
       }
-      hkArrayUtil::_reserve(phVar5,&this->m_children,uVar4,8);
+      hkArrayUtil::_reserve(mem,&this->m_children,numElem,8);
     }
-    hkMemUtil::memMove((void *)((longlong)*(void **)&this->m_children + lVar9 * 8),
+    hkMemUtil::memMove((void *)((longlong)*(void **)&this->m_children + lVar7 * 8),
                        *(void **)&this->m_children,(longlong)iVar2 << 3);
-    puVar7 = *(undefined8 **)&this->m_children;
-    if (0 < lVar9) {
-      lVar10 = lVar10 - (longlong)puVar7;
+    puVar5 = *(undefined8 **)&this->m_children;
+    if (0 < lVar7) {
+      lVar8 = lVar8 - (longlong)puVar5;
       do {
-        *puVar7 = *(undefined8 *)(lVar10 + (longlong)puVar7);
-        puVar7 = puVar7 + 1;
-        lVar9 = lVar9 + -1;
-      } while (lVar9 != 0);
+        *puVar5 = *(undefined8 *)(lVar8 + (longlong)puVar5);
+        puVar5 = puVar5 + 1;
+        lVar7 = lVar7 + -1;
+      } while (lVar7 != 0);
     }
-    *(uint *)&(this->m_children).field_0x8 = uVar8;
+    *(uint *)&(this->m_children).field_0x8 = uVar6;
   }
-  uVar3 = param_1->m_moveToTag;
+  uVar3 = rhs->m_moveToTag;
   this->m_tags = (TagInfo *)0x0;
   this->m_moveToTag = uVar3;
-  this->m_gpuHandle = param_1->m_gpuHandle;
-  (this->m_metaData).m_addr = (param_1->m_metaData).m_addr;
-  (this->m_metaData).m_type.m_type = (param_1->m_metaData).m_type.m_type;
-  if ((*(byte *)&(param_1->m_metaData).m_impl & 1) != 0) {
+  this->m_gpuHandle = rhs->m_gpuHandle;
+  (this->m_metaData).m_addr = (rhs->m_metaData).m_addr;
+  (this->m_metaData).m_type.m_type = (rhs->m_metaData).m_type.m_type;
+  if ((*(byte *)&(rhs->m_metaData).m_impl & 1) != 0) {
     hkReflect::Detail::Impl::addReference
-              ((Impl *)((ulonglong)(param_1->m_metaData).m_impl & 0xfffffffffffffffe));
+              ((Impl *)((ulonglong)(rhs->m_metaData).m_impl & 0xfffffffffffffffe));
   }
   if ((*(byte *)&(this->m_metaData).m_impl & 1) != 0) {
     hkReflect::Detail::Impl::removeReference
               ((Impl *)((ulonglong)(this->m_metaData).m_impl & 0xfffffffffffffffe));
   }
-  (this->m_metaData).m_impl = (param_1->m_metaData).m_impl;
+  (this->m_metaData).m_impl = (rhs->m_metaData).m_impl;
   return this;
 }
 
@@ -224,7 +224,7 @@ void __thiscall hkMonitorStreamParser::Node::~Node(Node *this)
 // global s_memoryRouter 1564a5728 HighGlobal hkThreadLocalData<hkMemoryRouter_*> (4)
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
-Node * __thiscall hkMonitorStreamParser::Node::operator=(Node *this,Node *param_1)
+Node * __thiscall hkMonitorStreamParser::Node::operator=(Node *this,Node *rhs)
 
 {
   int iVar1;
@@ -232,56 +232,56 @@ Node * __thiscall hkMonitorStreamParser::Node::operator=(Node *this,Node *param_
   uint uVar3;
   hkMemoryAllocator *phVar4;
   hkMemoryRouter *phVar5;
-  TagInfo *pTVar6;
-  uint uVar7;
-  undefined8 *puVar8;
-  uint uVar9;
+  TagInfo *array;
+  uint uVar6;
+  undefined8 *puVar7;
+  uint uVar8;
+  longlong lVar9;
   longlong lVar10;
-  longlong lVar11;
   
-  this->m_absoluteStartTime = param_1->m_absoluteStartTime;
-  this->m_parent = param_1->m_parent;
-  this->m_name = param_1->m_name;
-  (this->m_type).m_storage = (param_1->m_type).m_storage;
-  this->m_value = param_1->m_value;
-  this->m_count = param_1->m_count;
-  this->m_threadMaxValue = param_1->m_threadMaxValue;
-  this->m_threadMinValue = param_1->m_threadMinValue;
-  (this->m_threadFlags).m_storage = (param_1->m_threadFlags).m_storage;
-  iVar1 = *(int *)&(param_1->m_children).field_0x8;
-  lVar10 = (longlong)iVar1;
+  this->m_absoluteStartTime = rhs->m_absoluteStartTime;
+  this->m_parent = rhs->m_parent;
+  this->m_name = rhs->m_name;
+  (this->m_type).m_storage = (rhs->m_type).m_storage;
+  this->m_value = rhs->m_value;
+  this->m_count = rhs->m_count;
+  this->m_threadMaxValue = rhs->m_threadMaxValue;
+  this->m_threadMinValue = rhs->m_threadMinValue;
+  (this->m_threadFlags).m_storage = (rhs->m_threadFlags).m_storage;
+  iVar1 = *(int *)&(rhs->m_children).field_0x8;
+  lVar9 = (longlong)iVar1;
   if (iVar1 != 0) {
-    lVar11 = *(longlong *)&param_1->m_children;
+    lVar10 = *(longlong *)&rhs->m_children;
     phVar4 = hkMemHeapAllocator();
     iVar2 = *(int *)&(this->m_children).field_0x8;
-    uVar7 = *(uint *)&(this->m_children).field_0xc & 0x3fffffff;
-    uVar9 = iVar2 + iVar1;
-    if ((int)uVar7 < (int)uVar9) {
-      uVar7 = uVar7 * 2;
-      if (0x3ffffffe < uVar7) {
-        uVar7 = 0x3ffffffe;
+    uVar6 = *(uint *)&(this->m_children).field_0xc & 0x3fffffff;
+    uVar8 = iVar2 + iVar1;
+    if ((int)uVar6 < (int)uVar8) {
+      uVar6 = uVar6 * 2;
+      if (0x3ffffffe < uVar6) {
+        uVar6 = 0x3ffffffe;
       }
-      uVar3 = uVar9;
-      if ((int)uVar9 < (int)uVar7) {
-        uVar3 = uVar7;
+      uVar3 = uVar8;
+      if ((int)uVar8 < (int)uVar6) {
+        uVar3 = uVar6;
       }
       hkArrayUtil::_reserve(phVar4,&this->m_children,uVar3,8);
     }
-    hkMemUtil::memMove((void *)((longlong)*(void **)&this->m_children + lVar10 * 8),
+    hkMemUtil::memMove((void *)((longlong)*(void **)&this->m_children + lVar9 * 8),
                        *(void **)&this->m_children,(longlong)iVar2 << 3);
-    puVar8 = *(undefined8 **)&this->m_children;
-    if (0 < lVar10) {
-      lVar11 = lVar11 - (longlong)puVar8;
+    puVar7 = *(undefined8 **)&this->m_children;
+    if (0 < lVar9) {
+      lVar10 = lVar10 - (longlong)puVar7;
       do {
-        *puVar8 = *(undefined8 *)(lVar11 + (longlong)puVar8);
-        puVar8 = puVar8 + 1;
-        lVar10 = lVar10 + -1;
-      } while (lVar10 != 0);
+        *puVar7 = *(undefined8 *)(lVar10 + (longlong)puVar7);
+        puVar7 = puVar7 + 1;
+        lVar9 = lVar9 + -1;
+      } while (lVar9 != 0);
     }
-    *(uint *)&(this->m_children).field_0x8 = uVar9;
+    *(uint *)&(this->m_children).field_0x8 = uVar8;
   }
-  this->m_moveToTag = param_1->m_moveToTag;
-  if (param_1->m_tags == (TagInfo *)0x0) {
+  this->m_moveToTag = rhs->m_moveToTag;
+  if (rhs->m_tags == (TagInfo *)0x0) {
     this->m_tags = (TagInfo *)0x0;
   }
   else {
@@ -289,59 +289,59 @@ Node * __thiscall hkMonitorStreamParser::Node::operator=(Node *this,Node *param_
     if (phVar5 == (hkMemoryRouter *)0x0) {
       phVar5 = hkMemoryRouter::s_fallbackRouter;
     }
-    pTVar6 = (TagInfo *)(**(code **)((longlong)*phVar5->m_heap + 8))(phVar5->m_heap,0x10);
-    if (pTVar6 == (TagInfo *)0x0) {
-      pTVar6 = (TagInfo *)0x0;
+    array = (TagInfo *)(**(code **)((longlong)*phVar5->m_heap + 8))(phVar5->m_heap,0x10);
+    if (array == (TagInfo *)0x0) {
+      array = (TagInfo *)0x0;
     }
     else {
-      *(undefined8 *)&pTVar6->m_tags = 0;
-      *(undefined4 *)&(pTVar6->m_tags).field_0x8 = 0;
-      *(undefined4 *)&(pTVar6->m_tags).field_0xc = 0x80000000;
+      *(undefined8 *)&array->m_tags = 0;
+      *(undefined4 *)&(array->m_tags).field_0x8 = 0;
+      *(undefined4 *)&(array->m_tags).field_0xc = 0x80000000;
     }
-    this->m_tags = pTVar6;
-    iVar1 = *(int *)&(param_1->m_tags->m_tags).field_0x8;
-    lVar11 = (longlong)iVar1;
-    lVar10 = *(longlong *)&param_1->m_tags->m_tags;
+    this->m_tags = array;
+    iVar1 = *(int *)&(rhs->m_tags->m_tags).field_0x8;
+    lVar10 = (longlong)iVar1;
+    lVar9 = *(longlong *)&rhs->m_tags->m_tags;
     phVar4 = hkMemHeapAllocator();
-    iVar2 = *(int *)&(pTVar6->m_tags).field_0x8;
-    uVar7 = *(uint *)&(pTVar6->m_tags).field_0xc & 0x3fffffff;
-    uVar9 = iVar2 + iVar1;
-    if ((int)uVar7 < (int)uVar9) {
-      uVar7 = uVar7 * 2;
-      if (0x3ffffffe < uVar7) {
-        uVar7 = 0x3ffffffe;
+    iVar2 = *(int *)&(array->m_tags).field_0x8;
+    uVar6 = *(uint *)&(array->m_tags).field_0xc & 0x3fffffff;
+    uVar8 = iVar2 + iVar1;
+    if ((int)uVar6 < (int)uVar8) {
+      uVar6 = uVar6 * 2;
+      if (0x3ffffffe < uVar6) {
+        uVar6 = 0x3ffffffe;
       }
-      uVar3 = uVar9;
-      if ((int)uVar9 < (int)uVar7) {
-        uVar3 = uVar7;
+      uVar3 = uVar8;
+      if ((int)uVar8 < (int)uVar6) {
+        uVar3 = uVar6;
       }
-      hkArrayUtil::_reserve(phVar4,pTVar6,uVar3,8);
+      hkArrayUtil::_reserve(phVar4,array,uVar3,8);
     }
-    hkMemUtil::memMove((void *)((longlong)*(void **)&pTVar6->m_tags + lVar11 * 8),
-                       *(void **)&pTVar6->m_tags,(longlong)iVar2 << 3);
-    puVar8 = *(undefined8 **)&pTVar6->m_tags;
-    if (0 < lVar11) {
-      lVar10 = lVar10 - (longlong)puVar8;
+    hkMemUtil::memMove((void *)((longlong)*(void **)&array->m_tags + lVar10 * 8),
+                       *(void **)&array->m_tags,(longlong)iVar2 << 3);
+    puVar7 = *(undefined8 **)&array->m_tags;
+    if (0 < lVar10) {
+      lVar9 = lVar9 - (longlong)puVar7;
       do {
-        *puVar8 = *(undefined8 *)(lVar10 + (longlong)puVar8);
-        puVar8 = puVar8 + 1;
-        lVar11 = lVar11 + -1;
-      } while (lVar11 != 0);
+        *puVar7 = *(undefined8 *)(lVar9 + (longlong)puVar7);
+        puVar7 = puVar7 + 1;
+        lVar10 = lVar10 + -1;
+      } while (lVar10 != 0);
     }
-    *(uint *)&(pTVar6->m_tags).field_0x8 = uVar9;
+    *(uint *)&(array->m_tags).field_0x8 = uVar8;
   }
-  this->m_gpuHandle = param_1->m_gpuHandle;
-  (this->m_metaData).m_addr = (param_1->m_metaData).m_addr;
-  (this->m_metaData).m_type.m_type = (param_1->m_metaData).m_type.m_type;
-  if ((*(byte *)&(param_1->m_metaData).m_impl & 1) != 0) {
+  this->m_gpuHandle = rhs->m_gpuHandle;
+  (this->m_metaData).m_addr = (rhs->m_metaData).m_addr;
+  (this->m_metaData).m_type.m_type = (rhs->m_metaData).m_type.m_type;
+  if ((*(byte *)&(rhs->m_metaData).m_impl & 1) != 0) {
     hkReflect::Detail::Impl::addReference
-              ((Impl *)((ulonglong)(param_1->m_metaData).m_impl & 0xfffffffffffffffe));
+              ((Impl *)((ulonglong)(rhs->m_metaData).m_impl & 0xfffffffffffffffe));
   }
   if ((*(byte *)&(this->m_metaData).m_impl & 1) != 0) {
     hkReflect::Detail::Impl::removeReference
               ((Impl *)((ulonglong)(this->m_metaData).m_impl & 0xfffffffffffffffe));
   }
-  (this->m_metaData).m_impl = (param_1->m_metaData).m_impl;
+  (this->m_metaData).m_impl = (rhs->m_metaData).m_impl;
   return this;
 }
 
@@ -350,26 +350,26 @@ Node * __thiscall hkMonitorStreamParser::Node::operator=(Node *this,Node *param_
 
 void __thiscall
 hkMonitorStreamParser::Node::setTimers
-          (Node *this,float param_1,TimerCommand *param_2,TimerCommand *param_3)
+          (Node *this,float timerFactor,TimerCommand *start,TimerCommand *end)
 
 {
   longlong lVar1;
   float fVar2;
   double dVar3;
   
-  lVar1 = param_3->m_time0 - param_2->m_time0;
+  lVar1 = end->m_time0 - start->m_time0;
   fVar2 = (float)lVar1;
   if (lVar1 < 0) {
     fVar2 = fVar2 + 1.8446744e+19;
   }
   this->m_count = this->m_count + 1;
-  fVar2 = fVar2 * param_1 + this->m_value;
+  fVar2 = fVar2 * timerFactor + this->m_value;
   this->m_value = fVar2;
-  dVar3 = (double)(longlong)param_2->m_time0;
-  if ((longlong)param_2->m_time0 < 0) {
+  dVar3 = (double)(longlong)start->m_time0;
+  if ((longlong)start->m_time0 < 0) {
     dVar3 = dVar3 + 1.8446744073709552e+19;
   }
-  this->m_absoluteStartTime = (double)param_1 * dVar3;
+  this->m_absoluteStartTime = (double)timerFactor * dVar3;
   this->m_threadMinValue = fVar2;
   this->m_threadMaxValue = fVar2;
   return;
@@ -379,20 +379,20 @@ hkMonitorStreamParser::Node::setTimers
 // 1438ED250  setTimers  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/monitor/monitorstreamanalyzer/hkmonitorstreamparsernodes.cpp:122)
 
 void __thiscall
-hkMonitorStreamParser::Node::setTimers(Node *this,float param_1,MultiTimerCommand *param_2)
+hkMonitorStreamParser::Node::setTimers(Node *this,float timerFactor,MultiTimerCommand *multiTimer)
 
 {
   ulong64 uVar1;
   float fVar2;
   
-  uVar1 = (param_2->m_timerCommand).m_time0;
+  uVar1 = (multiTimer->m_timerCommand).m_time0;
   fVar2 = (float)(longlong)uVar1;
   if ((longlong)uVar1 < 0) {
     fVar2 = fVar2 + 1.8446744e+19;
   }
-  fVar2 = fVar2 * param_1 + this->m_value;
+  fVar2 = fVar2 * timerFactor + this->m_value;
   this->m_value = fVar2;
-  this->m_count = this->m_count + param_2->m_callCount;
+  this->m_count = this->m_count + multiTimer->m_callCount;
   this->m_threadMinValue = fVar2;
   this->m_threadMaxValue = fVar2;
   return;

@@ -79,17 +79,17 @@ void __cdecl SV_MigrationSave(void)
 
 {
   int iVar1;
-  SaveGame *pSVar2;
-  MemoryFile *pMVar3;
-  uchar *puVar4;
+  SaveGame *save;
+  MemoryFile *memFile;
+  uchar *buffer;
   
-  pSVar2 = G_SaveMemoryMP_GetSaveHandle(SAVE_MIGRATION_HANDLE);
-  pMVar3 = SaveMemory_GetMemoryFile(pSVar2);
-  puVar4 = Migration_GetBuffer();
+  save = G_SaveMemoryMP_GetSaveHandle(SAVE_MIGRATION_HANDLE);
+  memFile = SaveMemory_GetMemoryFile(save);
+  buffer = Migration_GetBuffer();
   iVar1 = Migration_GetBufferSize();
-  MemFile_InitForWriting(pMVar3,(longlong)iVar1,puVar4,false,true,StreamModeSource_MigrationSave);
-  G_SaveMP_SaveState(pMVar3,false,false,true);
-  MemFile_StartSegment(pMVar3,-1,StreamModeSource_MigrationSave);
+  MemFile_InitForWriting(memFile,(longlong)iVar1,buffer,false,true,StreamModeSource_MigrationSave);
+  G_SaveMP_SaveState(memFile,false,false,true);
+  MemFile_StartSegment(memFile,-1,StreamModeSource_MigrationSave);
   if (SvGameGlobals::ms_allocatedType != MP) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_game_globals_mp.h",0x92,
@@ -100,8 +100,8 @@ void __cdecl SV_MigrationSave(void)
   if (SvGameGlobals::ms_svGameGlobals != (SvGameGlobals *)0x0) {
     G_SaveMemoryMP_CreateHeader
               ("migration","migration","",SvGameGlobals::ms_svGameGlobals->mapcrc,false,
-               SAVE_TYPE_INTERNAL,migGlob.migrationCount,pSVar2);
-    MemFile_GetUsedSize(pMVar3);
+               SAVE_TYPE_INTERNAL,migGlob.migrationCount,save);
+    MemFile_GetUsedSize(memFile);
     Com_Printf(0xf,"^6[MIGRATION PROFILE] %zu bytes, checksum: %i\n");
     return;
   }
@@ -142,7 +142,7 @@ void __cdecl SV_MigrationInit(void)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-bool __cdecl SendUnreliable(int param_1,uchar *param_2,int param_3)
+bool __cdecl SendUnreliable(int clientNum,uchar *data,int length)
 
 {
   int iVar1;
@@ -153,10 +153,10 @@ bool __cdecl SendUnreliable(int param_1,uchar *param_2,int param_3)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_client_mp.h",0x3bd,
                        ASSERT_TYPE_ASSERT,"( ms_allocatedType == ALLOCATION_TYPE )","%s");
   }
-  pSVar2 = SvClient::GetCommonClient(param_1);
+  pSVar2 = SvClient::GetCommonClient(clientNum);
   iVar1 = NetConnection::SendUnreliable
-                    ((NetConnection *)(pSVar2[0x282].lastUsercmd.sightedClientsMask.data + 6),
-                     param_2,param_3);
+                    ((NetConnection *)(pSVar2[0x282].lastUsercmd.sightedClientsMask.data + 6),data,
+                     length);
   return 0 < iVar1;
 }
 
@@ -180,55 +180,55 @@ bool __cdecl SendUnreliable(int param_1,uchar *param_2,int param_3)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl SendToClient(int param_1,uchar *param_2,int param_3)
+bool __cdecl SendToClient(int clientNum,uchar *data,int len)
 
 {
   int *piVar1;
   int iVar2;
-  dvar_t *pdVar3;
-  bool bVar4;
-  int iVar5;
-  SvClient *pSVar6;
+  dvar_t *dvar;
+  bool bVar3;
+  int iVar4;
+  SvClient *pSVar5;
   
-  pdVar3 = DCONST_DVARINT_migration_msgtimeout;
-  if (SvClient::ms_clientCount <= (uint)param_1) {
+  dvar = DCONST_DVARINT_migration_msgtimeout;
+  if (SvClient::ms_clientCount <= (uint)clientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_migration.cpp",0x139,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( clientNum ) < (unsigned)( SvClient::GetClientCount() )",
                        "clientNum doesn\'t index SvClient::GetClientCount()\n\t%i not in [0, %i)");
   }
-  piVar1 = &migGlob.clients[param_1].attempts;
+  piVar1 = &migGlob.clients[clientNum].attempts;
   *piVar1 = *piVar1 + 1;
-  if (pdVar3 == (dvar_t *)0x0) {
+  if (dvar == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
-  Dvar_CheckFrontendServerThread(pdVar3);
-  iVar2 = (pdVar3->current).integer;
-  iVar5 = Sys_Milliseconds();
-  migGlob.clients[param_1].msgTimeout = iVar5 + iVar2;
-  pSVar6 = SvClient::GetCommonClient(param_1);
-  if (pSVar6->state < CS_CONNECTED) {
-    bVar4 = false;
+  Dvar_CheckFrontendServerThread(dvar);
+  iVar2 = (dvar->current).integer;
+  iVar4 = Sys_Milliseconds();
+  migGlob.clients[clientNum].msgTimeout = iVar4 + iVar2;
+  pSVar5 = SvClient::GetCommonClient(clientNum);
+  if (pSVar5->state < CS_CONNECTED) {
+    bVar3 = false;
   }
   else {
-    bVar4 = SendUnreliable(param_1,param_2,param_3);
+    bVar3 = SendUnreliable(clientNum,data,len);
   }
-  return bVar4;
+  return bVar3;
 }
 
 
 // 14169EF70  SV_ShouldAskPartyMembersToFollowUs  (server_mp/sv_migration.cpp:392)
 
-int __cdecl SV_ShouldAskPartyMembersToFollowUs(int param_1)
+int __cdecl SV_ShouldAskPartyMembersToFollowUs(int flags)
 
 {
-  if ((param_1 & 2U) == 0) {
+  if ((flags & 2U) == 0) {
     return 0;
   }
-  if ((param_1 & 1U) == 0) {
+  if ((flags & 1U) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_migration.cpp",0x18b,
                        ASSERT_TYPE_ASSERT,"(flags & MFLAG_KICKOLDHOST)","%s");
@@ -245,17 +245,17 @@ int __cdecl SV_ShouldAskPartyMembersToFollowUs(int param_1)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl SendStartMessage(int param_1)
+void __cdecl SendStartMessage(int clientNum)
 
 {
-  bool bVar1;
+  bool b;
   undefined1 auStackY_578 [32];
   msg_t local_538;
   uchar local_4f8 [1248];
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_578;
-  if (SvClient::ms_clientCount <= (uint)param_1) {
+  if (SvClient::ms_clientCount <= (uint)clientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_migration.cpp",0x198,
                        ASSERT_TYPE_ASSERT,
@@ -265,7 +265,7 @@ void __cdecl SendStartMessage(int param_1)
   MSG_Init(&local_538,local_4f8,0x4d5);
   MSG_WriteString(&local_538,"mstart");
   if ((migGlob.flags & 2U) == 0) {
-    bVar1 = false;
+    b = false;
   }
   else {
     if ((migGlob.flags & 1U) == 0) {
@@ -273,11 +273,11 @@ void __cdecl SendStartMessage(int param_1)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_migration.cpp",0x18b,
                          ASSERT_TYPE_ASSERT,"(flags & MFLAG_KICKOLDHOST)","%s");
     }
-    bVar1 = true;
+    b = true;
   }
-  MSG_WriteBool(&local_538,bVar1);
-  SendToClient(param_1,local_538.data,local_538.cursize);
-  migGlob.clients[param_1].state = CSTATE_WAITFORRATING;
+  MSG_WriteBool(&local_538,b);
+  SendToClient(clientNum,local_538.data,local_538.cursize);
+  migGlob.clients[clientNum].state = CSTATE_WAITFORRATING;
   return;
 }
 
@@ -285,34 +285,34 @@ void __cdecl SendStartMessage(int param_1)
 // 14169C400  CreateBlock  (server_mp/sv_migration.cpp:421)
 // global migGlob 14e9450d8 HighGlobal int (4)
 
-void __cdecl CreateBlock(int param_1,Block *param_2)
+void __cdecl CreateBlock(int blockNum,Block *block)
 
 {
   int iVar1;
   
-  if (param_2 == (Block *)0x0) {
+  if (block == (Block *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_migration.cpp",0x1a6,
                        ASSERT_TYPE_ASSERT,"(block)","%s");
   }
-  if (param_1 < 0) {
+  if (blockNum < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_migration.cpp",0x1a7,
                        ASSERT_TYPE_ASSERT,"(blockNum >= 0)","%s");
   }
-  param_2->num = param_1;
-  if (migGlob.totalSize < (param_1 + 1) * 0x4a6) {
+  block->num = blockNum;
+  if (migGlob.totalSize < (blockNum + 1) * 0x4a6) {
     iVar1 = migGlob.totalSize % 0x4a6;
   }
   else {
     iVar1 = 0x4a6;
   }
-  param_2->size = iVar1;
-  param_2->timeout = 0;
+  block->size = iVar1;
+  block->timeout = 0;
   if (iVar1 == 0) {
-    param_1 = -1;
+    blockNum = -1;
   }
-  param_2->num = param_1;
+  block->num = blockNum;
   return;
 }
 
@@ -325,59 +325,59 @@ void __cdecl CreateBlock(int param_1,Block *param_2)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-bool __cdecl SendBlock(int param_1,Block *param_2)
+bool __cdecl SendBlock(int clientNum,Block *block)
 
 {
   int iVar1;
   dvar_t *pdVar2;
   bool bVar3;
-  uint uVar4;
-  int iVar5;
-  uchar *puVar6;
+  uint value;
+  int iVar4;
+  uchar *puVar5;
   undefined1 auStackY_588 [32];
   msg_t local_548;
   uchar local_508 [1248];
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_588;
-  if (param_2 == (Block *)0x0) {
+  if (block == (Block *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_migration.cpp",0x1bb,
                        ASSERT_TYPE_ASSERT,"(block)","%s");
   }
-  if (param_2->num < 0) {
+  if (block->num < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_migration.cpp",0x1bc,
                        ASSERT_TYPE_ASSERT,"(block->num >= 0)","%s");
   }
-  if (0x4a5 < param_2->size - 1U) {
+  if (0x4a5 < block->size - 1U) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_migration.cpp",0x1bd,
                        ASSERT_TYPE_ASSERT,
                        "( ( block->size > 0 && block->size <= (( 1270 - 16 - 2 ) - 62) ) )",
                        "( block->size ) = %i");
   }
-  if (migGlob.totalSize <= param_2->num * 0x4a6) {
+  if (migGlob.totalSize <= block->num * 0x4a6) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_migration.cpp",0x1be,
                        ASSERT_TYPE_ASSERT,
                        "(block->num * (( 1270 - 16 - 2 ) - 62) < migGlob.totalSize)","%s");
   }
-  puVar6 = Migration_GetBuffer();
+  puVar5 = Migration_GetBuffer();
   MSG_Init(&local_548,local_508,0x4d5);
   MSG_WriteString(&local_548,"mdata");
-  MSG_WriteShort(&local_548,param_2->num);
-  MSG_WriteShort(&local_548,param_2->size);
-  iVar1 = param_2->num;
-  MSG_WriteData(&local_548,puVar6 + iVar1 * 0x4a6,param_2->size);
-  uVar4 = SaveMemory_ComputeChecksum(puVar6 + iVar1 * 0x4a6,(longlong)param_2->size);
-  MSG_WriteLong(&local_548,uVar4);
+  MSG_WriteShort(&local_548,block->num);
+  MSG_WriteShort(&local_548,block->size);
+  iVar1 = block->num;
+  MSG_WriteData(&local_548,puVar5 + iVar1 * 0x4a6,block->size);
+  value = SaveMemory_ComputeChecksum(puVar5 + iVar1 * 0x4a6,(longlong)block->size);
+  MSG_WriteLong(&local_548,value);
   if (local_548.overflowed != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_migration.cpp",0x1cb,
                        ASSERT_TYPE_ASSERT,"(!msg.overflowed)","%s");
   }
-  bVar3 = SendToClient(param_1,local_548.data,local_548.cursize);
+  bVar3 = SendToClient(clientNum,local_548.data,local_548.cursize);
   if (bVar3) {
     Com_Printf(0x19,"sending block %i to %i\n");
     pdVar2 = DCONST_DVARINT_migration_msgtimeout;
@@ -388,8 +388,8 @@ bool __cdecl SendBlock(int param_1,Block *param_2)
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARINT_migration_msgtimeout);
     iVar1 = (pdVar2->current).integer;
-    iVar5 = Sys_Milliseconds();
-    param_2->timeout = iVar5 + iVar1;
+    iVar4 = Sys_Milliseconds();
+    block->timeout = iVar4 + iVar1;
     bVar3 = true;
   }
   else {
@@ -409,14 +409,14 @@ bool __cdecl SendBlock(int param_1,Block *param_2)
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl SV_Migration_SendMigrateTo(int param_1)
+void __cdecl SV_Migration_SendMigrateTo(int clientNum)
 
 {
-  uint uVar1;
-  int iVar2;
-  PartyData *pPVar3;
-  char *pcVar4;
-  PartyData *pPVar5;
+  uint width;
+  int iVar1;
+  PartyData *party;
+  char *s;
+  PartyData *pPVar2;
   undefined1 auStackY_198 [32];
   undefined1 local_158 [16];
   uchar *local_148;
@@ -425,30 +425,30 @@ void __cdecl SV_Migration_SendMigrateTo(int param_1)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_198;
-  if (SvClient::ms_clientCount <= (uint)param_1) {
+  if (SvClient::ms_clientCount <= (uint)clientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_migration.cpp",0x1ec,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( clientNum ) < (unsigned)( SvClient::GetClientCount() )",
                        "clientNum doesn\'t index SvClient::GetClientCount()\n\t%i not in [0, %i)");
   }
-  pPVar3 = SV_MainMP_GetServerLobby();
-  Party_GetXuid((PartyData *)local_158,(int)pPVar3);
-  if (pPVar3->partyMembersBits < 1) {
+  party = SV_MainMP_GetServerLobby();
+  Party_GetXuid((PartyData *)local_158,(int)party);
+  if (party->partyMembersBits < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_migration.cpp",0x1f1,
                        ASSERT_TYPE_ASSERT,"( ( party->partyMembersBits > 0 ) )",
                        "( party->partyMembersBits ) = %i");
   }
   MSG_Init((msg_t *)(local_158 + 8),local_118,0x100);
-  pcVar4 = va("%imigrateto");
-  MSG_WriteString((msg_t *)(local_158 + 8),pcVar4);
-  pPVar5 = Lobby_GetPartyData();
-  MSG_WriteBits((msg_t *)(local_158 + 8),(longlong)(pPVar5->migrateData).indexBits,2);
-  uVar1 = pPVar3->partyMembersBits;
-  iVar2 = Party_HostNum(pPVar3);
-  MSG_WriteBits((msg_t *)(local_158 + 8),(longlong)iVar2,uVar1);
-  MSG_WriteBits((msg_t *)(local_158 + 8),(longlong)migGlob.newHost,pPVar3->partyMembersBits);
+  s = va("%imigrateto");
+  MSG_WriteString((msg_t *)(local_158 + 8),s);
+  pPVar2 = Lobby_GetPartyData();
+  MSG_WriteBits((msg_t *)(local_158 + 8),(longlong)(pPVar2->migrateData).indexBits,2);
+  width = party->partyMembersBits;
+  iVar1 = Party_HostNum(party);
+  MSG_WriteBits((msg_t *)(local_158 + 8),(longlong)iVar1,width);
+  MSG_WriteBits((msg_t *)(local_158 + 8),(longlong)migGlob.newHost,party->partyMembersBits);
   MSG_WriteBits((msg_t *)(local_158 + 8),(longlong)migGlob.flags,2);
   MSG_WriteBits((msg_t *)(local_158 + 8),1,1);
   XUID::Serialize((XUID *)local_158,(msg_t *)(local_158 + 8));
@@ -457,7 +457,7 @@ void __cdecl SV_Migration_SendMigrateTo(int param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_migration.cpp",0x1fb,
                        ASSERT_TYPE_ASSERT,"(!MSG_IsOverflowed( &msg ))","%s");
   }
-  SendUnreliable(param_1,local_148,local_134);
+  SendUnreliable(clientNum,local_148,local_134);
   return;
 }
 
@@ -470,10 +470,10 @@ void __cdecl SV_Migration_SendMigrateTo(int param_1)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl SendHeader(int param_1)
+void __cdecl SendHeader(int clientNum)
 
 {
-  SaveGame *pSVar1;
+  SaveGame *data;
   undefined1 auStackY_568 [32];
   msg_t local_538;
   uchar local_4f8 [1248];
@@ -482,16 +482,16 @@ void __cdecl SendHeader(int param_1)
   local_18 = __security_cookie ^ (ulonglong)auStackY_568;
   migGlob.startTime = Sys_Milliseconds();
   migGlob.state = MSTATE_HEADER;
-  pSVar1 = G_SaveMemoryMP_GetSaveHandle(SAVE_MIGRATION_HANDLE);
+  data = G_SaveMemoryMP_GetSaveHandle(SAVE_MIGRATION_HANDLE);
   MSG_Init(&local_538,local_4f8,0x4d5);
   MSG_WriteString(&local_538,"mhead");
-  MSG_WriteData(&local_538,pSVar1,0x380);
+  MSG_WriteData(&local_538,data,0x380);
   if (local_538.overflowed != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_migration.cpp",0x210,
                        ASSERT_TYPE_ASSERT,"(!msg.overflowed)","%s");
   }
-  SendToClient(param_1,local_538.data,local_538.cursize);
+  SendToClient(clientNum,local_538.data,local_538.cursize);
   return;
 }
 
@@ -530,27 +530,27 @@ void __cdecl SV_Migration_PickNewHost(void)
   bool bVar3;
   bool bVar4;
   ClientPlatform CVar5;
-  PartyData *pPVar6;
-  PartyData *pPVar7;
-  SvClient *pSVar8;
-  SvClientMP *pSVar9;
-  uint uVar10;
-  uint uVar11;
-  uint uVar12;
-  char *pcVar13;
-  char *pcVar14;
-  uint uVar15;
-  int *piVar16;
+  PartyData *party;
+  PartyData *party_00;
+  SvClient *pSVar6;
+  SvClientMP *drop;
+  uint uVar7;
+  uint clientNum;
+  uint memberIndex;
+  char *reason;
+  char *string;
+  uint uVar8;
+  int *piVar9;
   
   if (!migGlob.active) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_migration.cpp",0x22f,
                        ASSERT_TYPE_ASSERT,"(SV_IsMigrating())","%s");
   }
-  uVar11 = 0;
+  clientNum = 0;
   migGlob.newHost = -1;
-  uVar10 = 0;
-  pPVar6 = Lobby_GetPartyData();
+  uVar7 = 0;
+  party = Lobby_GetPartyData();
   pdVar1 = DVARBOOL_migration_crossplay_allow_pc_host;
   if (DVARBOOL_migration_crossplay_allow_pc_host == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -558,49 +558,49 @@ void __cdecl SV_Migration_PickNewHost(void)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_migration_crossplay_allow_pc_host);
-  if ((((pdVar1->current).enabled == false) && (bVar3 = Party_IsCrossplayParty(pPVar6), bVar3)) &&
-     (bVar3 = Party_AnyMemberOnPlatform(pPVar6,PLATFORM_BATTLENET), bVar3)) {
+  if ((((pdVar1->current).enabled == false) && (bVar3 = Party_IsCrossplayParty(party), bVar3)) &&
+     (bVar3 = Party_AnyMemberOnPlatform(party,PLATFORM_BATTLENET), bVar3)) {
     bVar3 = true;
   }
   else {
     bVar3 = false;
   }
   if (0 < (int)SvClient::ms_clientCount) {
-    piVar16 = &migGlob.clients[0].cantTalkToClientCount;
-    uVar12 = uVar11;
-    uVar10 = uVar11;
+    piVar9 = &migGlob.clients[0].cantTalkToClientCount;
+    memberIndex = clientNum;
+    uVar7 = clientNum;
     do {
       uVar2 = migGlob.newHost;
-      if ((((MigrationClient *)(piVar16 + -4))->state != CSTATE_INACTIVE) &&
-         (bVar4 = Party_IsServer(pPVar6,uVar12), uVar2 = migGlob.newHost, !bVar4)) {
-        if ((bVar3) && (CVar5 = Party_GetMemberPlatform(pPVar6,uVar12), CVar5 == PLATFORM_BATTLENET)
-           ) {
-          Party_GetMemberName(pPVar6,uVar12);
+      if ((((MigrationClient *)(piVar9 + -4))->state != CSTATE_INACTIVE) &&
+         (bVar4 = Party_IsServer(party,memberIndex), uVar2 = migGlob.newHost, !bVar4)) {
+        if ((bVar3) &&
+           (CVar5 = Party_GetMemberPlatform(party,memberIndex), CVar5 == PLATFORM_BATTLENET)) {
+          Party_GetMemberName(party,memberIndex);
           Com_Printf(0x19,
                      "Migration - skipping %i (%s) due to cross play game not allowing PC listen hosts\n"
                     );
           uVar2 = migGlob.newHost;
         }
         else {
-          if (((MigrationClient *)(piVar16 + -4))->state != CSTATE_MIGRATING) {
+          if (((MigrationClient *)(piVar9 + -4))->state != CSTATE_MIGRATING) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_migration.cpp",
                                0x250,ASSERT_TYPE_ASSERT,"( client->state ) == ( CSTATE_MIGRATING )",
                                "%s == %s\n\t%i, %i");
           }
-          if (*piVar16 < 0) {
+          if (*piVar9 < 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_migration.cpp",
                                0x251,ASSERT_TYPE_ASSERT,"( client->cantTalkToClientCount ) >= ( 0 )"
                                ,"%s >= %s\n\t%i, %i");
           }
-          uVar15 = piVar16[-1] >> ((byte)*piVar16 & 0x1f);
-          pPVar7 = Lobby_GetPartyData();
-          Party_GetMemberName(pPVar7,uVar12);
+          uVar8 = piVar9[-1] >> ((byte)*piVar9 & 0x1f);
+          party_00 = Lobby_GetPartyData();
+          Party_GetMemberName(party_00,memberIndex);
           Com_Printf(0x19,"Migration rating for %i (%s) - %i (adjusted to %i from %i unreachable)\n"
                     );
           uVar2 = migGlob.newHost;
-          if (((int)uVar10 < (int)uVar15) && (uVar2 = uVar12, uVar10 = uVar15, (int)uVar15 < 1)) {
+          if (((int)uVar7 < (int)uVar8) && (uVar2 = memberIndex, uVar7 = uVar8, (int)uVar8 < 1)) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_migration.cpp",
                                0x259,ASSERT_TYPE_ASSERT,"( adjustedRating ) >= ( 1 )",
@@ -609,61 +609,62 @@ void __cdecl SV_Migration_PickNewHost(void)
         }
       }
       migGlob.newHost = uVar2;
-      uVar12 = uVar12 + 1;
-      piVar16 = piVar16 + 7;
-    } while ((int)uVar12 < (int)SvClient::ms_clientCount);
+      memberIndex = memberIndex + 1;
+      piVar9 = piVar9 + 7;
+    } while ((int)memberIndex < (int)SvClient::ms_clientCount);
   }
   if (migGlob.newHost == -1) {
-    pcVar14 = "disconnect EXE/MIGRATIONABORTED_BACKOUT";
-    pcVar13 = "EXE/MIGRATIONABORTED_BACKOUT";
+    string = "disconnect EXE/MIGRATIONABORTED_BACKOUT";
+    reason = "EXE/MIGRATIONABORTED_BACKOUT";
     if ((migGlob.flags & 2U) == 0) {
-      pcVar14 = "disconnect EXE/MIGRATIONABORTED";
-      pcVar13 = "EXE/MIGRATIONABORTED";
+      string = "disconnect EXE/MIGRATIONABORTED";
+      reason = "EXE/MIGRATIONABORTED";
     }
     Com_Printf(0x19,
                "No acceptable new host available for migration. We received %i ratings, none of them acceptable. Sending \'%s\' command.\n"
               );
     if (0 < (int)SvClient::ms_clientCount) {
       do {
-        pSVar8 = SvClient::GetCommonClient(uVar11);
-        if ((CS_RECONNECTING < pSVar8->state) && (bVar3 = Party_IsServer(pPVar6,uVar11), !bVar3)) {
+        pSVar6 = SvClient::GetCommonClient(clientNum);
+        if ((CS_RECONNECTING < pSVar6->state) && (bVar3 = Party_IsServer(party,clientNum), !bVar3))
+        {
           if (SvClient::ms_allocatedType != MP) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_client_mp.h",
                                0x3bd,ASSERT_TYPE_ASSERT,"( ms_allocatedType == ALLOCATION_TYPE )",
                                "%s");
           }
-          pSVar8 = SvClient::GetCommonClient(uVar11);
+          pSVar6 = SvClient::GetCommonClient(clientNum);
           NetConnection::SendUnreliable
-                    ((NetConnection *)(pSVar8[0x282].lastUsercmd.sightedClientsMask.data + 6),
-                     pcVar14);
+                    ((NetConnection *)(pSVar6[0x282].lastUsercmd.sightedClientsMask.data + 6),string
+                    );
           if (SvClient::ms_allocatedType != MP) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_client_mp.h",
                                0x3bd,ASSERT_TYPE_ASSERT,"( ms_allocatedType == ALLOCATION_TYPE )",
                                "%s");
           }
-          pSVar8 = SvClient::GetCommonClient(uVar11);
+          pSVar6 = SvClient::GetCommonClient(clientNum);
           NetConnection::SendUnreliable
-                    ((NetConnection *)(pSVar8[0x282].lastUsercmd.sightedClientsMask.data + 6),
-                     pcVar14);
+                    ((NetConnection *)(pSVar6[0x282].lastUsercmd.sightedClientsMask.data + 6),string
+                    );
           if (SvClient::ms_allocatedType != MP) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_client_mp.h",
                                0x3bd,ASSERT_TYPE_ASSERT,"( ms_allocatedType == ALLOCATION_TYPE )",
                                "%s");
           }
-          pSVar9 = (SvClientMP *)SvClient::GetCommonClient(uVar11);
-          SV_ClientMP_DropClient(pSVar9,pcVar13,false);
+          drop = (SvClientMP *)SvClient::GetCommonClient(clientNum);
+          SV_ClientMP_DropClient(drop,reason,false);
         }
-        uVar11 = uVar11 + 1;
-      } while ((int)uVar11 < (int)SvClient::ms_clientCount);
+        clientNum = clientNum + 1;
+      } while ((int)clientNum < (int)SvClient::ms_clientCount);
     }
     migGlob.flags = migGlob.flags | 1;
     SV_MainMP_MatchEnd();
   }
   else {
-    if ((int)uVar10 < 1) {
+    if ((int)uVar7 < 1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_migration.cpp",0x280,
                          ASSERT_TYPE_ASSERT,"( bestRating ) >= ( 1 )","%s >= %s\n\t%i, %i");
@@ -723,11 +724,11 @@ void __cdecl SV_Migration_DropInvalidClients(void)
 
 {
   int iVar1;
-  SvClientMP *pSVar2;
-  SvClient *pSVar3;
-  uint uVar4;
+  SvClientMP *drop;
+  SvClient *pSVar2;
+  uint clientNum;
   
-  uVar4 = 0;
+  clientNum = 0;
   if (0 < (int)SvClient::ms_clientCount) {
     do {
       if (SvClient::ms_allocatedType != MP) {
@@ -735,10 +736,10 @@ void __cdecl SV_Migration_DropInvalidClients(void)
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_client_mp.h",0x3bd,
                            ASSERT_TYPE_ASSERT,"( ms_allocatedType == ALLOCATION_TYPE )","%s");
       }
-      pSVar2 = (SvClientMP *)SvClient::GetCommonClient(uVar4);
-      pSVar3 = SvClient::GetCommonClient(uVar4);
-      if (pSVar3->state == CS_ACTIVE) {
-        iVar1 = SV_HasAllClientStatPackets(pSVar2);
+      drop = (SvClientMP *)SvClient::GetCommonClient(clientNum);
+      pSVar2 = SvClient::GetCommonClient(clientNum);
+      if (pSVar2->state == CS_ACTIVE) {
+        iVar1 = SV_HasAllClientStatPackets(drop);
         if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_migration.cpp",
@@ -747,15 +748,15 @@ void __cdecl SV_Migration_DropInvalidClients(void)
         }
       }
       else {
-        pSVar3 = SvClient::GetCommonClient(uVar4);
-        if (CS_ZOMBIE < pSVar3->state) {
-          SV_ClientMP_DropClient(pSVar2,"EXE/MIGRATION_IN_PROGRESS",true);
+        pSVar2 = SvClient::GetCommonClient(clientNum);
+        if (CS_ZOMBIE < pSVar2->state) {
+          SV_ClientMP_DropClient(drop,"EXE/MIGRATION_IN_PROGRESS",true);
         }
-        *(undefined1 *)&pSVar2->_padding_ = 0;
-        SV_Live_RemoveClient(uVar4,"EXE/MIGRATION_IN_PROGRESS",0,NET_CLOSE_DTLS);
+        *(undefined1 *)&drop->_padding_ = 0;
+        SV_Live_RemoveClient(clientNum,"EXE/MIGRATION_IN_PROGRESS",0,NET_CLOSE_DTLS);
       }
-      uVar4 = uVar4 + 1;
-    } while ((int)uVar4 < (int)SvClient::ms_clientCount);
+      clientNum = clientNum + 1;
+    } while ((int)clientNum < (int)SvClient::ms_clientCount);
   }
   return;
 }
@@ -783,19 +784,19 @@ void __cdecl SV_Migration_DropInvalidClients(void)
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 
-void __cdecl SV_Migration_SetDropReasonForLocalClients(char *param_1)
+void __cdecl SV_Migration_SetDropReasonForLocalClients(char *dropReason)
 
 {
   int iVar1;
-  SvClientMP *pSVar2;
-  uint uVar3;
+  SvClientMP *drop;
+  uint clientNum;
   
   if (!migGlob.active) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_migration.cpp",0x2c2,
                        ASSERT_TYPE_ASSERT,"(SV_IsMigrating())","%s");
   }
-  uVar3 = 0;
+  clientNum = 0;
   if (0 < (int)SvClient::ms_clientCount) {
     do {
       if (SvClient::ms_allocatedType != MP) {
@@ -803,10 +804,10 @@ void __cdecl SV_Migration_SetDropReasonForLocalClients(char *param_1)
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_client_mp.h",0x3bd,
                            ASSERT_TYPE_ASSERT,"( ms_allocatedType == ALLOCATION_TYPE )","%s");
       }
-      pSVar2 = (SvClientMP *)SvClient::GetCommonClient(uVar3);
-      if (((char)pSVar2->_padding_ != '\0') &&
-         (iVar1 = SV_ClientMP_IsLocalClient(uVar3), iVar1 != 0)) {
-        if ((char)pSVar2->_padding_ != '\x05') {
+      drop = (SvClientMP *)SvClient::GetCommonClient(clientNum);
+      if (((char)drop->_padding_ != '\0') &&
+         (iVar1 = SV_ClientMP_IsLocalClient(clientNum), iVar1 != 0)) {
+        if ((char)drop->_padding_ != '\x05') {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_migration.cpp",
                              0x2c8,ASSERT_TYPE_ASSERT,
@@ -814,15 +815,15 @@ void __cdecl SV_Migration_SetDropReasonForLocalClients(char *param_1)
                              "%s\n\tThis function is specifically used for setting the drop reason on the old host during a migration"
                             );
         }
-        if (param_1 == (char *)0x0) {
-          pSVar2->dropReason = (char *)0x0;
+        if (dropReason == (char *)0x0) {
+          drop->dropReason = (char *)0x0;
         }
         else {
-          SV_ClientMP_DelayDropClient(pSVar2,param_1);
+          SV_ClientMP_DelayDropClient(drop,dropReason);
         }
       }
-      uVar3 = uVar3 + 1;
-    } while ((int)uVar3 < (int)SvClient::ms_clientCount);
+      clientNum = clientNum + 1;
+    } while ((int)clientNum < (int)SvClient::ms_clientCount);
   }
   return;
 }
@@ -861,24 +862,24 @@ void __cdecl SV_Migration_SetDropReasonForLocalClients(char *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl SV_MigrationStart(char *param_1,int param_2)
+void __cdecl SV_MigrationStart(char *reason,int flags)
 
 {
   dvar_t *pdVar1;
   bool bVar2;
   int iVar3;
   PartyData *pPVar4;
-  SvClientMP *pSVar5;
-  SvClient *pSVar6;
-  uchar *puVar7;
-  SaveGame *pSVar8;
-  MemoryFile *pMVar9;
-  SvGameModeApplication *pSVar10;
-  char *pcVar11;
-  uint uVar12;
-  uint uVar13;
-  uint uVar14;
-  int *piVar15;
+  SvClientMP *drop;
+  SvClient *pSVar5;
+  uchar *puVar6;
+  SaveGame *save;
+  MemoryFile *memFile;
+  SvGameModeApplication *pSVar7;
+  char *val;
+  uint clientNum;
+  uint clientNum_00;
+  uint uVar8;
+  int *piVar9;
   uint local_res10 [2];
   
   if (migGlob.active) {
@@ -892,12 +893,12 @@ void __cdecl SV_MigrationStart(char *param_1,int param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_migration.cpp",0x2dc,
                        ASSERT_TYPE_ASSERT,"(Com_IsGameLocalServerRunning())","%s");
   }
-  uVar14 = param_2 & 1;
+  uVar8 = flags & 1;
   pPVar4 = Lobby_GetPartyData();
-  uVar13 = 0;
-  pPVar4->stopAfterRound = uVar14;
-  if ((uVar14 != 0) && (g_partyData.inParty != 0)) {
-    iVar3 = SV_ShouldAskPartyMembersToFollowUs(param_2);
+  clientNum_00 = 0;
+  pPVar4->stopAfterRound = uVar8;
+  if ((uVar8 != 0) && (g_partyData.inParty != 0)) {
+    iVar3 = SV_ShouldAskPartyMembersToFollowUs(flags);
     g_partyData.stopAfterRound = (int)(iVar3 == 0);
     g_partyData.backingOut = (int)(iVar3 != 0);
   }
@@ -911,17 +912,17 @@ void __cdecl SV_MigrationStart(char *param_1,int param_2)
   if (migGlob.migrationCount < (pdVar1->current).integer) {
     iVar3 = SV_CountRealClients();
     if (1 < iVar3) {
-      if (param_1 == (char *)0x0) {
+      if (reason == (char *)0x0) {
         migGlob.reason[0] = '\0';
       }
       else {
-        Core_strcpy(migGlob.reason,0x40,param_1);
+        Core_strcpy(migGlob.reason,0x40,reason);
       }
       migGlob.migrationCount = migGlob.migrationCount + 1;
       migGlob.active = true;
-      migGlob.flags = param_2;
+      migGlob.flags = flags;
       SV_SnapWorkersMP_WaitSnapshotWorkers();
-      uVar12 = uVar13;
+      clientNum = clientNum_00;
       if (0 < (int)SvClient::ms_clientCount) {
         do {
           if (SvClient::ms_allocatedType != MP) {
@@ -930,10 +931,10 @@ void __cdecl SV_MigrationStart(char *param_1,int param_2)
                                0x3bd,ASSERT_TYPE_ASSERT,"( ms_allocatedType == ALLOCATION_TYPE )",
                                "%s");
           }
-          pSVar5 = (SvClientMP *)SvClient::GetCommonClient(uVar12);
-          pSVar6 = SvClient::GetCommonClient(uVar12);
-          if (pSVar6->state == CS_ACTIVE) {
-            iVar3 = SV_HasAllClientStatPackets(pSVar5);
+          drop = (SvClientMP *)SvClient::GetCommonClient(clientNum);
+          pSVar5 = SvClient::GetCommonClient(clientNum);
+          if (pSVar5->state == CS_ACTIVE) {
+            iVar3 = SV_HasAllClientStatPackets(drop);
             if (iVar3 == 0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_migration.cpp"
@@ -942,33 +943,33 @@ void __cdecl SV_MigrationStart(char *param_1,int param_2)
             }
           }
           else {
-            pSVar6 = SvClient::GetCommonClient(uVar12);
-            if (CS_ZOMBIE < pSVar6->state) {
-              SV_ClientMP_DropClient(pSVar5,"EXE/MIGRATION_IN_PROGRESS",true);
+            pSVar5 = SvClient::GetCommonClient(clientNum);
+            if (CS_ZOMBIE < pSVar5->state) {
+              SV_ClientMP_DropClient(drop,"EXE/MIGRATION_IN_PROGRESS",true);
             }
-            *(undefined1 *)&pSVar5->_padding_ = 0;
-            SV_Live_RemoveClient(uVar12,"EXE/MIGRATION_IN_PROGRESS",0,NET_CLOSE_DTLS);
+            *(undefined1 *)&drop->_padding_ = 0;
+            SV_Live_RemoveClient(clientNum,"EXE/MIGRATION_IN_PROGRESS",0,NET_CLOSE_DTLS);
           }
-          uVar12 = uVar12 + 1;
-        } while ((int)uVar12 < (int)SvClient::ms_clientCount);
+          clientNum = clientNum + 1;
+        } while ((int)clientNum < (int)SvClient::ms_clientCount);
       }
       pPVar4 = Live_GetGameParty();
       Party_WaitAsyncRequests(pPVar4);
-      if (uVar14 != 0) {
+      if (uVar8 != 0) {
         SV_Migration_SetDropReasonForLocalClients("EXE/PLAYERKICKED");
       }
       SV_SnapWorkersMP_WaitSnapshotArchiveAddWorkers();
-      puVar7 = SV_SnapshotMP_GetArchiveBuffer(local_res10);
-      Migration_Init(puVar7,local_res10[0]);
+      puVar6 = SV_SnapshotMP_GetArchiveBuffer(local_res10);
+      Migration_Init(puVar6,local_res10[0]);
       G_ActiveMP_PrepareMigration();
-      pSVar8 = G_SaveMemoryMP_GetSaveHandle(SAVE_MIGRATION_HANDLE);
-      pMVar9 = SaveMemory_GetMemoryFile(pSVar8);
-      puVar7 = Migration_GetBuffer();
+      save = G_SaveMemoryMP_GetSaveHandle(SAVE_MIGRATION_HANDLE);
+      memFile = SaveMemory_GetMemoryFile(save);
+      puVar6 = Migration_GetBuffer();
       iVar3 = Migration_GetBufferSize();
       MemFile_InitForWriting
-                (pMVar9,(longlong)iVar3,puVar7,false,true,StreamModeSource_MigrationSave);
-      G_SaveMP_SaveState(pMVar9,false,false,true);
-      MemFile_StartSegment(pMVar9,-1,StreamModeSource_MigrationSave);
+                (memFile,(longlong)iVar3,puVar6,false,true,StreamModeSource_MigrationSave);
+      G_SaveMP_SaveState(memFile,false,false,true);
+      MemFile_StartSegment(memFile,-1,StreamModeSource_MigrationSave);
       if (SvGameGlobals::ms_allocatedType != MP) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_game_globals_mp.h",
@@ -983,28 +984,28 @@ void __cdecl SV_MigrationStart(char *param_1,int param_2)
       }
       G_SaveMemoryMP_CreateHeader
                 ("migration","migration","",SvGameGlobals::ms_svGameGlobals->mapcrc,false,
-                 SAVE_TYPE_INTERNAL,migGlob.migrationCount,pSVar8);
-      MemFile_GetUsedSize(pMVar9);
+                 SAVE_TYPE_INTERNAL,migGlob.migrationCount,save);
+      MemFile_GetUsedSize(memFile);
       Com_Printf(0xf,"^6[MIGRATION PROFILE] %zu bytes, checksum: %i\n");
-      if (uVar14 != 0) {
+      if (uVar8 != 0) {
         SV_Migration_SetDropReasonForLocalClients((char *)0x0);
       }
       if (0 < (int)SvClient::ms_clientCount) {
-        piVar15 = &migGlob.clients[0].attempts;
+        piVar9 = &migGlob.clients[0].attempts;
         do {
-          pSVar6 = SvClient::GetCommonClient(uVar13);
-          if (pSVar6->state < CS_CONNECTED) {
-            ((MigrationClient *)(piVar15 + -1))->state = CSTATE_INACTIVE;
+          pSVar5 = SvClient::GetCommonClient(clientNum_00);
+          if (pSVar5->state < CS_CONNECTED) {
+            ((MigrationClient *)(piVar9 + -1))->state = CSTATE_INACTIVE;
           }
           else {
-            *piVar15 = 0;
+            *piVar9 = 0;
             iVar3 = Sys_Milliseconds();
-            piVar15[4] = iVar3;
-            SendStartMessage(uVar13);
+            piVar9[4] = iVar3;
+            SendStartMessage(clientNum_00);
           }
-          uVar13 = uVar13 + 1;
-          piVar15 = piVar15 + 7;
-        } while ((int)uVar13 < (int)SvClient::ms_clientCount);
+          clientNum_00 = clientNum_00 + 1;
+          piVar9 = piVar9 + 7;
+        } while ((int)clientNum_00 < (int)SvClient::ms_clientCount);
       }
       pdVar1 = DCONST_DVARINT_migration_blocksperframe;
       migGlob.state = MSTATE_STARTING;
@@ -1014,14 +1015,14 @@ void __cdecl SV_MigrationStart(char *param_1,int param_2)
         iVar3 = (pdVar1->current).integer;
         if (iVar3 == 0) {
           iVar3 = Online_GetUploadSpeed();
-          pSVar10 = SvGameModeApplication::GetActiveServerApplication();
-          if (pSVar10->m_frameDuration == 0) {
+          pSVar7 = SvGameModeApplication::GetActiveServerApplication();
+          if (pSVar7->m_frameDuration == 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server\\sv_gamemode_app.h",
                                0xa2,ASSERT_TYPE_ASSERT,"(m_frameDuration > 0)",
                                "%s\n\tFrame duration has not been initialized");
           }
-          iVar3 = (int)(((int)((iVar3 >> 0x1f & 7U) + iVar3) >> 3) * pSVar10->m_frameDuration) /
+          iVar3 = (int)(((int)((iVar3 >> 0x1f & 7U) + iVar3) >> 3) * pSVar7->m_frameDuration) /
                   0x122870;
           if (0x20 < iVar3) {
             iVar3 = 0x20;
@@ -1033,8 +1034,8 @@ void __cdecl SV_MigrationStart(char *param_1,int param_2)
         }
         migGlob.blocksPerFrame = iVar3;
         SV_GameMP_SetGameEndTime(0);
-        pcVar11 = va("%i %i %g %g");
-        SV_SetConfigstring(0x217,pcVar11);
+        val = va("%i %i %g %g");
+        SV_SetConfigstring(0x217,val);
         OnlineMatchmakerOmniscient::PostMigrationNoLongerHost
                   (&OnlineMatchmakerOmniscient::ms_instance);
         migGlob.broadcastTime = 0;
@@ -1088,14 +1089,14 @@ void __cdecl SV_Migration_CheckTimeouts(void)
   int iVar1;
   SvClient *pSVar2;
   MigrationClient *pMVar3;
-  uint uVar4;
+  uint clientNum;
   
-  uVar4 = 0;
+  clientNum = 0;
   if (0 < (int)SvClient::ms_clientCount) {
     pMVar3 = migGlob.clients;
     do {
       if (pMVar3->state == CSTATE_INACTIVE) goto LAB_14169e044;
-      if (SvClient::ms_clientCount <= uVar4) {
+      if (SvClient::ms_clientCount <= clientNum) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_migration.cpp",0x346
                            ,ASSERT_TYPE_ASSERT,
@@ -1103,12 +1104,12 @@ void __cdecl SV_Migration_CheckTimeouts(void)
                            "clientNum doesn\'t index SvClient::GetClientCount()\n\t%i not in [0, %i)"
                           );
       }
-      pSVar2 = SvClient::GetCommonClient(uVar4);
+      pSVar2 = SvClient::GetCommonClient(clientNum);
       if (pSVar2->state < CS_CONNECTED) {
         Sys_Milliseconds();
         Com_Printf(0x19,"[%i] clientNum %i no longer connected\n");
 LAB_14169df56:
-        if (SvClient::ms_clientCount <= uVar4) {
+        if (SvClient::ms_clientCount <= clientNum) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_migration.cpp",
                              0x36b,ASSERT_TYPE_ASSERT,
@@ -1128,17 +1129,17 @@ LAB_14169df56:
         }
         if (migGlob.state == MSTATE_STARTING) {
           if (pMVar3->state == CSTATE_WAITFORRATING) {
-            SendStartMessage(uVar4);
+            SendStartMessage(clientNum);
           }
         }
         else if (migGlob.state == MSTATE_HEADER) {
-          if (uVar4 == migGlob.newHost) {
+          if (clientNum == migGlob.newHost) {
             if (pMVar3->state == CSTATE_INACTIVE) goto LAB_14169e012;
             SendHeader(migGlob.newHost);
           }
         }
         else if (migGlob.state == MSTATE_SENDING) {
-          if (uVar4 == migGlob.newHost) {
+          if (clientNum == migGlob.newHost) {
             pMVar3->state = CSTATE_INACTIVE;
 LAB_14169e012:
             migGlob.state = MSTATE_STARTING;
@@ -1153,10 +1154,10 @@ LAB_14169e012:
         }
       }
       else {
-        iVar1 = SV_BotIsBot(uVar4);
+        iVar1 = SV_BotIsBot(clientNum);
         if (iVar1 != 0) goto LAB_14169df56;
         if ((1 < migGlob.state - MSTATE_SENDING) &&
-           ((migGlob.state != MSTATE_HEADER || (migGlob.newHost == uVar4)))) {
+           ((migGlob.state != MSTATE_HEADER || (migGlob.newHost == clientNum)))) {
           iVar1 = Sys_Milliseconds();
           if (pMVar3->msgTimeout - iVar1 < 0) {
             Sys_Milliseconds();
@@ -1167,9 +1168,9 @@ LAB_14169e012:
         }
       }
 LAB_14169e044:
-      uVar4 = uVar4 + 1;
+      clientNum = clientNum + 1;
       pMVar3 = pMVar3 + 1;
-    } while ((int)uVar4 < (int)SvClient::ms_clientCount);
+    } while ((int)clientNum < (int)SvClient::ms_clientCount);
   }
   return;
 }
@@ -1205,31 +1206,31 @@ void __cdecl SendMigrateToMessages(void)
   bool bVar1;
   bool bVar2;
   int iVar3;
-  PartyData *pPVar4;
-  SvClient *pSVar5;
-  char *pcVar6;
-  uint uVar7;
-  int *piVar8;
+  PartyData *party;
+  SvClient *pSVar4;
+  char *fmt;
+  uint clientNum;
+  int *piVar5;
   
   bVar1 = true;
-  pPVar4 = Lobby_GetPartyData();
+  party = Lobby_GetPartyData();
   iVar3 = Sys_Milliseconds();
   if (migGlob.giveUpTime - iVar3 < 1) {
-    pcVar6 = "Giving up on sending migrateto messages (time\'s up).\n";
+    fmt = "Giving up on sending migrateto messages (time\'s up).\n";
   }
   else {
-    uVar7 = 0;
+    clientNum = 0;
     if (0 < (int)SvClient::ms_clientCount) {
-      piVar8 = &migGlob.clients[0].nextSendTime;
+      piVar5 = &migGlob.clients[0].nextSendTime;
       do {
-        pSVar5 = SvClient::GetCommonClient(uVar7);
-        if ((CS_RECONNECTING < pSVar5->state) &&
-           (((MigrationClient *)(piVar8 + -5))->state != CSTATE_INACTIVE)) {
+        pSVar4 = SvClient::GetCommonClient(clientNum);
+        if ((CS_RECONNECTING < pSVar4->state) &&
+           (((MigrationClient *)(piVar5 + -5))->state != CSTATE_INACTIVE)) {
           if (((byte)migGlob.flags & 1) != 0) {
-            bVar2 = Party_IsServer(pPVar4,uVar7);
+            bVar2 = Party_IsServer(party,clientNum);
             if (bVar2) goto LAB_14169f563;
           }
-          if (((MigrationClient *)(piVar8 + -5))->state != CSTATE_MIGRATING) {
+          if (((MigrationClient *)(piVar5 + -5))->state != CSTATE_MIGRATING) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_migration.cpp",
                                0x3da,ASSERT_TYPE_ASSERT,
@@ -1238,25 +1239,25 @@ void __cdecl SendMigrateToMessages(void)
           }
           bVar1 = false;
           iVar3 = Sys_Milliseconds();
-          if (*piVar8 - iVar3 < 1) {
+          if (*piVar5 - iVar3 < 1) {
             Com_Printf(0x19,"Sending migrateto to client %i.\n");
-            SV_Migration_SendMigrateTo(uVar7);
-            SV_Migration_SendMigrateTo(uVar7);
+            SV_Migration_SendMigrateTo(clientNum);
+            SV_Migration_SendMigrateTo(clientNum);
             iVar3 = Sys_Milliseconds();
-            *piVar8 = iVar3 + 200;
+            *piVar5 = iVar3 + 200;
           }
         }
 LAB_14169f563:
-        uVar7 = uVar7 + 1;
-        piVar8 = piVar8 + 7;
-      } while ((int)uVar7 < (int)SvClient::ms_clientCount);
+        clientNum = clientNum + 1;
+        piVar5 = piVar5 + 7;
+      } while ((int)clientNum < (int)SvClient::ms_clientCount);
       if (!bVar1) {
         return;
       }
     }
-    pcVar6 = "All migrateto messages acked.\n";
+    fmt = "All migrateto messages acked.\n";
   }
-  Com_Printf(0x19,pcVar6);
+  Com_Printf(0x19,fmt);
   if (migGlob.reason[0] != '\0') {
     Com_Error_impl(ERR_SERVERDISCONNECT,(ObfuscateErrorText)0x143c190d4);
     return;
@@ -1269,10 +1270,10 @@ LAB_14169f563:
 // 14169DE00  SV_MigrationUpdateCount  (server_mp/sv_migration.cpp:1126)
 // global migGlob unique:10000019 HighGlobal int (4)
 
-void __cdecl SV_MigrationUpdateCount(int param_1)
+void __cdecl SV_MigrationUpdateCount(int count)
 
 {
-  migGlob.migrationCount = param_1;
+  migGlob.migrationCount = count;
   migGlob.migrationTime = Sys_Milliseconds();
   return;
 }
@@ -1534,37 +1535,37 @@ void __cdecl SV_MigrationFrame(void)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl HandleRatingMsg(int param_1,msg_t *param_2)
+void __cdecl HandleRatingMsg(int clientNum,msg_t *msg)
 
 {
   int *piVar1;
   int iVar2;
   uint uVar3;
-  PartyData *pPVar4;
-  SvClient *pSVar5;
+  PartyData *party;
+  SvClient *pSVar4;
+  uint clientNum_00;
+  MigrationClient *pMVar5;
   uint uVar6;
-  MigrationClient *pMVar7;
-  uint uVar8;
   
-  if (migGlob.clients[param_1].state == CSTATE_WAITFORRATING) {
-    migGlob.clients[param_1].state = CSTATE_MIGRATING;
-    iVar2 = MSG_ReadLong(param_2);
-    uVar6 = 0;
-    migGlob.clients[param_1].rating = iVar2;
-    migGlob.clients[param_1].cantTalkToClientCount = 0;
-    uVar3 = MSG_ReadLong(param_2);
-    pPVar4 = Lobby_GetPartyData();
-    Party_GetMemberName(pPVar4,param_1);
+  if (migGlob.clients[clientNum].state == CSTATE_WAITFORRATING) {
+    migGlob.clients[clientNum].state = CSTATE_MIGRATING;
+    iVar2 = MSG_ReadLong(msg);
+    clientNum_00 = 0;
+    migGlob.clients[clientNum].rating = iVar2;
+    migGlob.clients[clientNum].cantTalkToClientCount = 0;
+    uVar3 = MSG_ReadLong(msg);
+    party = Lobby_GetPartyData();
+    Party_GetMemberName(party,clientNum);
     Com_Printf(0x19,
                "HandleRatingMsg - Got %s msg from client %i (%s): rating is %i, connectivity is 0x%x.\n"
               );
     if ((uVar3 != 0xffffffff) && (0 < (int)SvClient::ms_clientCount)) {
-      uVar8 = 1;
-      pMVar7 = migGlob.clients;
+      uVar6 = 1;
+      pMVar5 = migGlob.clients;
       do {
-        if ((pMVar7->state != CSTATE_INACTIVE) && ((uVar3 & uVar8) == 0)) {
-          pSVar5 = SvClient::GetCommonClient(uVar6);
-          if (pSVar5->state < CS_ACTIVE) {
+        if ((pMVar5->state != CSTATE_INACTIVE) && ((uVar3 & uVar6) == 0)) {
+          pSVar4 = SvClient::GetCommonClient(clientNum_00);
+          if (pSVar4->state < CS_ACTIVE) {
             Com_Printf(0x19,
                        "Client %i cannot get packets to client %i, but that is OK because client %i isn\'t CS_ACTIVE yet.\n"
                       );
@@ -1573,14 +1574,14 @@ void __cdecl HandleRatingMsg(int param_1,msg_t *param_2)
             Com_Printf(0x19,
                        "Client %i cannot get packets to client %i, so we will reduce their host rating.\n"
                       );
-            piVar1 = &migGlob.clients[param_1].cantTalkToClientCount;
+            piVar1 = &migGlob.clients[clientNum].cantTalkToClientCount;
             *piVar1 = *piVar1 + 1;
           }
         }
-        uVar6 = uVar6 + 1;
-        uVar8 = uVar8 << 1 | (uint)((int)uVar8 < 0);
-        pMVar7 = pMVar7 + 1;
-      } while ((int)uVar6 < (int)SvClient::ms_clientCount);
+        clientNum_00 = clientNum_00 + 1;
+        uVar6 = uVar6 << 1 | (uint)((int)uVar6 < 0);
+        pMVar5 = pMVar5 + 1;
+      } while ((int)clientNum_00 < (int)SvClient::ms_clientCount);
     }
     return;
   }
@@ -1595,29 +1596,29 @@ void __cdecl HandleRatingMsg(int param_1,msg_t *param_2)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl HandleSaveAckMsg(int param_1,msg_t *param_2)
+void __cdecl HandleSaveAckMsg(int clientNum,msg_t *msg)
 
 {
   int iVar1;
-  Block *pBVar2;
+  Block *block;
   
-  if (((param_1 == migGlob.newHost) && (migGlob.clients[param_1].state == CSTATE_MIGRATING)) &&
+  if (((clientNum == migGlob.newHost) && (migGlob.clients[clientNum].state == CSTATE_MIGRATING)) &&
      (migGlob.state == MSTATE_SENDING)) {
-    iVar1 = MSG_ReadShort(param_2);
-    pBVar2 = migGlob.window;
+    iVar1 = MSG_ReadShort(msg);
+    block = migGlob.window;
     do {
-      if (pBVar2->num == iVar1) {
+      if (block->num == iVar1) {
         Com_Printf(0x19,"got ack for block %i.\n");
         if (migGlob.block * 0x4a6 < migGlob.totalSize) {
-          CreateBlock(migGlob.block,pBVar2);
+          CreateBlock(migGlob.block,block);
           migGlob.block = migGlob.block + 1;
           return;
         }
-        pBVar2->num = -1;
+        block->num = -1;
         return;
       }
-      pBVar2 = pBVar2 + 1;
-    } while ((longlong)pBVar2 < 0x14e9450d4);
+      block = block + 1;
+    } while ((longlong)block < 0x14e9450d4);
     Com_Printf(0x19,"got ack from unexpected block %i.  Ignoring.\n");
     return;
   }
@@ -1633,21 +1634,21 @@ void __cdecl HandleSaveAckMsg(int param_1,msg_t *param_2)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl HandleHeaderAckMsg(int param_1,msg_t *param_2)
+void __cdecl HandleHeaderAckMsg(int clientNum,msg_t *msg)
 
 {
-  SaveGame *pSVar1;
-  MemoryFile *pMVar2;
-  ulong64 uVar3;
+  SaveGame *save;
+  MemoryFile *memFile;
+  ulong64 val;
   
-  if (((param_1 == migGlob.newHost) && (migGlob.clients[param_1].state == CSTATE_MIGRATING)) &&
+  if (((clientNum == migGlob.newHost) && (migGlob.clients[clientNum].state == CSTATE_MIGRATING)) &&
      (migGlob.state == MSTATE_HEADER)) {
-    pSVar1 = G_SaveMemoryMP_GetSaveHandle(SAVE_MIGRATION_HANDLE);
+    save = G_SaveMemoryMP_GetSaveHandle(SAVE_MIGRATION_HANDLE);
     migGlob.state = MSTATE_SENDING;
-    pMVar2 = SaveMemory_GetMemoryFile(pSVar1);
-    uVar3 = MemFile_GetUsedSize(pMVar2);
-    migGlob.totalSize = truncate_cast<int,unsigned___int64>(uVar3);
-    if (migGlob.totalSize != (pSVar1->header).bodySize) {
+    memFile = SaveMemory_GetMemoryFile(save);
+    val = MemFile_GetUsedSize(memFile);
+    migGlob.totalSize = truncate_cast<int,unsigned___int64>(val);
+    if (migGlob.totalSize != (save->header).bodySize) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_migration.cpp",0x1df,
                          ASSERT_TYPE_ASSERT,"(migGlob.totalSize == save->header.bodySize)","%s");
@@ -1670,14 +1671,14 @@ void __cdecl HandleHeaderAckMsg(int param_1,msg_t *param_2)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl HandleMigrateToAckMsg(int param_1,msg_t *param_2)
+void __cdecl HandleMigrateToAckMsg(int clientNum,msg_t *msg)
 
 {
-  if ((migGlob.clients[param_1].state == CSTATE_MIGRATING) && (migGlob.state == MSTATE_FINALIZING))
-  {
+  if ((migGlob.clients[clientNum].state == CSTATE_MIGRATING) && (migGlob.state == MSTATE_FINALIZING)
+     ) {
     Com_Printf(0x19,"Got %s msg from client %i\n");
-    migGlob.clients[param_1].state = CSTATE_INACTIVE;
-    migGlob.clients[param_1].complete = true;
+    migGlob.clients[clientNum].state = CSTATE_INACTIVE;
+    migGlob.clients[clientNum].complete = true;
     return;
   }
   Com_Printf(0x19,"Got stray %s msg from client %i (client state = %i, migration state = %i)\n");
@@ -1708,7 +1709,7 @@ void __cdecl HandleMigrateToAckMsg(int param_1,msg_t *param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl SV_MigrationPacket(char *param_1,netadr_t *param_2,msg_t *param_3)
+bool __cdecl SV_MigrationPacket(char *cmd,netadr_t *from,msg_t *msg)
 
 {
   byte bVar1;
@@ -1736,7 +1737,7 @@ bool __cdecl SV_MigrationPacket(char *param_1,netadr_t *param_2,msg_t *param_3)
   uVar10 = 0;
   uVar14 = uVar10;
 LAB_14169cf7c:
-  if (param_1 == (char *)0x0) {
+  if (cmd == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
@@ -1746,7 +1747,7 @@ LAB_14169cf7c:
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd5,
                        ASSERT_TYPE_SANITY,"( s1 )","%s");
   }
-  lVar12 = (longlong)param_1 - (longlong)pcVar9;
+  lVar12 = (longlong)cmd - (longlong)pcVar9;
   lVar11 = 0x7fffffff;
   do {
     bVar1 = pcVar9[lVar12];
@@ -1788,7 +1789,7 @@ LAB_14169d042:
                            "%s\n\tReceived migration command \'%s\' for front-end server");
       }
       if (messageHandlers[iVar13].func != (_func___cdecl_void_int_msg_t_ptr *)0x0) {
-        pSVar5 = SvClientMP::FindClientAtAddress(param_2);
+        pSVar5 = SvClientMP::FindClientAtAddress(from);
         if (pSVar5 == (SvClientMP *)0x0) {
           Com_Printf(0x19,"got %s msg from unknown client %u.%u.%u.%u\n");
           return true;
@@ -1798,7 +1799,7 @@ LAB_14169d042:
           pSVar6 = SvClient::GetCommonClient(0);
           uVar8 = (uint)(((longlong)pSVar5 - (longlong)pSVar6) / 0x5ca60);
           if (uVar8 < 200) {
-            (*p_Var3)(uVar8,param_3);
+            (*p_Var3)(uVar8,msg);
             return true;
           }
                     /* WARNING: Subroutine does not return */

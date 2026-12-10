@@ -4,8 +4,8 @@
 
 bdObjectStoreGetPublisherObjectRequest * __thiscall
 bdObjectStoreGetPublisherObjectRequest::bdObjectStoreGetPublisherObjectRequest
-          (bdObjectStoreGetPublisherObjectRequest *this,char *param_1,bdObjectStoreObjectID *param_2
-          )
+          (bdObjectStoreGetPublisherObjectRequest *this,char *context,
+          bdObjectStoreObjectID *objectID)
 
 {
   int in_R9D;
@@ -24,7 +24,7 @@ bdObjectStoreGetPublisherObjectRequest::bdObjectStoreGetPublisherObjectRequest
    ((this->m_objectID).m_owner + (longlong)*(int *)(*(longlong *)&this->field_0x28 + 4) + -0xc) =
        &_vftable__for__bdReferencable__;
   bdObjectStoreObjectID::bdObjectStoreObjectID(&this->m_objectID);
-  init(this,param_1,param_2);
+  init(this,context,objectID);
   return this;
 }
 
@@ -33,7 +33,7 @@ bdObjectStoreGetPublisherObjectRequest::bdObjectStoreGetPublisherObjectRequest
 
 bdObjectStoreGetPublisherObjectRequest * __thiscall
 bdObjectStoreGetPublisherObjectRequest::bdObjectStoreGetPublisherObjectRequest
-          (bdObjectStoreGetPublisherObjectRequest *this,char *param_1)
+          (bdObjectStoreGetPublisherObjectRequest *this,char *context)
 
 {
   int in_R8D;
@@ -52,7 +52,7 @@ bdObjectStoreGetPublisherObjectRequest::bdObjectStoreGetPublisherObjectRequest
    ((this->m_objectID).m_owner + (longlong)*(int *)(*(longlong *)&this->field_0x28 + 4) + -0xc) =
        &_vftable__for__bdReferencable__;
   bdObjectStoreObjectID::bdObjectStoreObjectID(&this->m_objectID);
-  bdObjectStoreRequestBase::setContext((bdObjectStoreRequestBase *)this,param_1);
+  bdObjectStoreRequestBase::setContext((bdObjectStoreRequestBase *)this,context);
   bdObjectStoreObjectID::reset(&this->m_objectID);
   return this;
 }
@@ -62,8 +62,8 @@ bdObjectStoreGetPublisherObjectRequest::bdObjectStoreGetPublisherObjectRequest
 
 bdObjectStoreGetPublisherObjectRequest * __thiscall
 bdObjectStoreGetPublisherObjectRequest::bdObjectStoreGetPublisherObjectRequest
-          (bdObjectStoreGetPublisherObjectRequest *this,char *param_1,char *param_2,
-          bdObjectStoreObjectID *param_3)
+          (bdObjectStoreGetPublisherObjectRequest *this,char *client,char *context,
+          bdObjectStoreObjectID *objectID)
 
 {
   int in_stack_00000028;
@@ -82,7 +82,7 @@ bdObjectStoreGetPublisherObjectRequest::bdObjectStoreGetPublisherObjectRequest
    ((this->m_objectID).m_owner + (longlong)*(int *)(*(longlong *)&this->field_0x28 + 4) + -0xc) =
        &_vftable__for__bdReferencable__;
   bdObjectStoreObjectID::bdObjectStoreObjectID(&this->m_objectID);
-  init(this,param_2,param_3);
+  init(this,context,objectID);
   return this;
 }
 
@@ -91,7 +91,7 @@ bdObjectStoreGetPublisherObjectRequest::bdObjectStoreGetPublisherObjectRequest
 
 bdObjectStoreGetPublisherObjectRequest * __thiscall
 bdObjectStoreGetPublisherObjectRequest::bdObjectStoreGetPublisherObjectRequest
-          (bdObjectStoreGetPublisherObjectRequest *this,char *param_1,char *param_2)
+          (bdObjectStoreGetPublisherObjectRequest *this,char *client,char *context)
 
 {
   int in_R9D;
@@ -110,7 +110,7 @@ bdObjectStoreGetPublisherObjectRequest::bdObjectStoreGetPublisherObjectRequest
    ((this->m_objectID).m_owner + (longlong)*(int *)(*(longlong *)&this->field_0x28 + 4) + -0xc) =
        &_vftable__for__bdReferencable__;
   bdObjectStoreObjectID::bdObjectStoreObjectID(&this->m_objectID);
-  bdObjectStoreRequestBase::setContext((bdObjectStoreRequestBase *)this,param_2);
+  bdObjectStoreRequestBase::setContext((bdObjectStoreRequestBase *)this,context);
   bdObjectStoreObjectID::reset(&this->m_objectID);
   return this;
 }
@@ -149,8 +149,8 @@ bdObjectStoreGetPublisherObjectRequest::bdObjectStoreGetPublisherObjectRequest
 
 void __thiscall
 bdObjectStoreGetPublisherObjectRequest::init
-          (bdObjectStoreGetPublisherObjectRequest *this,char *param_1,bdObjectStoreObjectID *param_2
-          )
+          (bdObjectStoreGetPublisherObjectRequest *this,char *context,
+          bdObjectStoreObjectID *objectID)
 
 {
   ulong64 uVar1;
@@ -166,23 +166,23 @@ bdObjectStoreGetPublisherObjectRequest::init
   bdObjectStoreObjectIDOwnerType bVar11;
   undefined3 extraout_var;
   
-  bdObjectStoreRequestBase::setContext((bdObjectStoreRequestBase *)this,param_1);
-  bVar11 = bdObjectStoreObjectID::getOwnerType(param_2);
+  bdObjectStoreRequestBase::setContext((bdObjectStoreRequestBase *)this,context);
+  bVar11 = bdObjectStoreObjectID::getOwnerType(objectID);
   bdHandleAssert(CONCAT31(extraout_var,bVar11) == 1,
                  "objectID.getOwnerType() == bdObjectStoreObjectID::PUBLISHER_OWNER_TYPE",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdobjectstore\\bdobjectstoregetpublisherobjectrequest.cpp"
                  ,"bdObjectStoreGetPublisherObjectRequest::init",0x33,
                  "ObjectID should have an ownerType of PUBLISHER_OWNER_TYPE to use this API");
-  uVar5 = param_2->field_0x1;
-  sVar6 = param_2->_padding_;
-  cVar7 = param_2->m_owner[0];
-  cVar8 = param_2->m_owner[1];
-  cVar9 = param_2->m_owner[2];
-  cVar10 = param_2->m_owner[3];
-  uVar2 = *(undefined8 *)(param_2->m_owner + 4);
-  uVar3 = *(undefined8 *)(param_2->m_owner + 0xc);
-  uVar4 = *(undefined8 *)(param_2->m_owner + 0x14);
-  (this->m_objectID).m_ownerType = param_2->m_ownerType;
+  uVar5 = objectID->field_0x1;
+  sVar6 = objectID->_padding_;
+  cVar7 = objectID->m_owner[0];
+  cVar8 = objectID->m_owner[1];
+  cVar9 = objectID->m_owner[2];
+  cVar10 = objectID->m_owner[3];
+  uVar2 = *(undefined8 *)(objectID->m_owner + 4);
+  uVar3 = *(undefined8 *)(objectID->m_owner + 0xc);
+  uVar4 = *(undefined8 *)(objectID->m_owner + 0x14);
+  (this->m_objectID).m_ownerType = objectID->m_ownerType;
   (this->m_objectID).field_0x1 = uVar5;
   (this->m_objectID)._padding_ = sVar6;
   (this->m_objectID).m_owner[0] = cVar7;
@@ -192,24 +192,24 @@ bdObjectStoreGetPublisherObjectRequest::init
   *(undefined8 *)((this->m_objectID).m_owner + 4) = uVar2;
   *(undefined8 *)((this->m_objectID).m_owner + 0xc) = uVar3;
   *(undefined8 *)((this->m_objectID).m_owner + 0x14) = uVar4;
-  uVar2 = *(undefined8 *)(param_2->m_objectName + 6);
-  uVar3 = *(undefined8 *)(param_2->m_objectName + 0xe);
-  uVar4 = *(undefined8 *)(param_2->m_objectName + 0x16);
-  *(undefined8 *)((this->m_objectID).m_owner + 0x1c) = *(undefined8 *)(param_2->m_owner + 0x1c);
+  uVar2 = *(undefined8 *)(objectID->m_objectName + 6);
+  uVar3 = *(undefined8 *)(objectID->m_objectName + 0xe);
+  uVar4 = *(undefined8 *)(objectID->m_objectName + 0x16);
+  *(undefined8 *)((this->m_objectID).m_owner + 0x1c) = *(undefined8 *)(objectID->m_owner + 0x1c);
   *(undefined8 *)((this->m_objectID).m_objectName + 6) = uVar2;
   *(undefined8 *)((this->m_objectID).m_objectName + 0xe) = uVar3;
   *(undefined8 *)((this->m_objectID).m_objectName + 0x16) = uVar4;
-  uVar2 = *(undefined8 *)(param_2->m_objectName + 0x26);
-  uVar3 = *(undefined8 *)(param_2->m_objectName + 0x2e);
-  uVar4 = *(undefined8 *)(param_2->m_objectName + 0x36);
+  uVar2 = *(undefined8 *)(objectID->m_objectName + 0x26);
+  uVar3 = *(undefined8 *)(objectID->m_objectName + 0x2e);
+  uVar4 = *(undefined8 *)(objectID->m_objectName + 0x36);
   *(undefined8 *)((this->m_objectID).m_objectName + 0x1e) =
-       *(undefined8 *)(param_2->m_objectName + 0x1e);
+       *(undefined8 *)(objectID->m_objectName + 0x1e);
   *(undefined8 *)((this->m_objectID).m_objectName + 0x26) = uVar2;
   *(undefined8 *)((this->m_objectID).m_objectName + 0x2e) = uVar3;
   *(undefined8 *)((this->m_objectID).m_objectName + 0x36) = uVar4;
-  uVar1 = param_2->m_ID;
+  uVar1 = objectID->m_ID;
   *(undefined8 *)((this->m_objectID).m_objectName + 0x3e) =
-       *(undefined8 *)(param_2->m_objectName + 0x3e);
+       *(undefined8 *)(objectID->m_objectName + 0x3e);
   (this->m_objectID).m_ID = uVar1;
   return;
 }
@@ -219,10 +219,10 @@ bdObjectStoreGetPublisherObjectRequest::init
 
 void __thiscall
 bdObjectStoreGetPublisherObjectRequest::init
-          (bdObjectStoreGetPublisherObjectRequest *this,char *param_1)
+          (bdObjectStoreGetPublisherObjectRequest *this,char *context)
 
 {
-  bdObjectStoreRequestBase::setContext((bdObjectStoreRequestBase *)this,param_1);
+  bdObjectStoreRequestBase::setContext((bdObjectStoreRequestBase *)this,context);
   bdObjectStoreObjectID::reset(&this->m_objectID);
   return;
 }
@@ -232,7 +232,7 @@ bdObjectStoreGetPublisherObjectRequest::init
 
 void __thiscall
 bdObjectStoreGetPublisherObjectRequest::setClient
-          (bdObjectStoreGetPublisherObjectRequest *this,char *param_1)
+          (bdObjectStoreGetPublisherObjectRequest *this,char *client)
 
 {
   bdLogMessage(BD_LOG_ERROR,"err/","bdObjectStoreGetPublisherObjectRequest",
@@ -247,23 +247,23 @@ bdObjectStoreGetPublisherObjectRequest::setClient
 
 void __thiscall
 bdObjectStoreGetPublisherObjectRequest::setContext
-          (bdObjectStoreGetPublisherObjectRequest *this,char *param_1)
+          (bdObjectStoreGetPublisherObjectRequest *this,char *context)
 
 {
   void *pvVar1;
   ulonglong uVar2;
   
-  pvVar1 = memchr(param_1,0,0x10);
+  pvVar1 = memchr(context,0,0x10);
   uVar2 = 0x10;
   if (pvVar1 != (void *)0x0) {
-    uVar2 = (longlong)pvVar1 - (longlong)param_1;
+    uVar2 = (longlong)pvVar1 - (longlong)context;
   }
   bdHandleAssert(uVar2 < 0x10,
                  "(bdStrnlen(context, BD_MAX_CONTEXT_NAME_LENGTH) < BD_MAX_CONTEXT_NAME_LENGTH)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdobjectstore\\bdobjectstorerequestbase.cpp"
                  ,"bdObjectStoreRequestBase::setContext",0x97,
                  "Context is too long. Max length is %d");
-  bdStrlcpy(&this->field_0xc,param_1,0x10);
+  bdStrlcpy(&this->field_0xc,context,0x10);
   return;
 }
 
@@ -272,7 +272,7 @@ bdObjectStoreGetPublisherObjectRequest::setContext
 
 void __thiscall
 bdObjectStoreGetPublisherObjectRequest::setObjectID
-          (bdObjectStoreGetPublisherObjectRequest *this,bdObjectStoreObjectID *param_1)
+          (bdObjectStoreGetPublisherObjectRequest *this,bdObjectStoreObjectID *objectID)
 
 {
   ulong64 uVar1;
@@ -286,16 +286,16 @@ bdObjectStoreGetPublisherObjectRequest::setObjectID
   char cVar9;
   char cVar10;
   
-  uVar5 = param_1->field_0x1;
-  sVar6 = param_1->_padding_;
-  cVar7 = param_1->m_owner[0];
-  cVar8 = param_1->m_owner[1];
-  cVar9 = param_1->m_owner[2];
-  cVar10 = param_1->m_owner[3];
-  uVar2 = *(undefined8 *)(param_1->m_owner + 4);
-  uVar3 = *(undefined8 *)(param_1->m_owner + 0xc);
-  uVar4 = *(undefined8 *)(param_1->m_owner + 0x14);
-  (this->m_objectID).m_ownerType = param_1->m_ownerType;
+  uVar5 = objectID->field_0x1;
+  sVar6 = objectID->_padding_;
+  cVar7 = objectID->m_owner[0];
+  cVar8 = objectID->m_owner[1];
+  cVar9 = objectID->m_owner[2];
+  cVar10 = objectID->m_owner[3];
+  uVar2 = *(undefined8 *)(objectID->m_owner + 4);
+  uVar3 = *(undefined8 *)(objectID->m_owner + 0xc);
+  uVar4 = *(undefined8 *)(objectID->m_owner + 0x14);
+  (this->m_objectID).m_ownerType = objectID->m_ownerType;
   (this->m_objectID).field_0x1 = uVar5;
   (this->m_objectID)._padding_ = sVar6;
   (this->m_objectID).m_owner[0] = cVar7;
@@ -305,24 +305,24 @@ bdObjectStoreGetPublisherObjectRequest::setObjectID
   *(undefined8 *)((this->m_objectID).m_owner + 4) = uVar2;
   *(undefined8 *)((this->m_objectID).m_owner + 0xc) = uVar3;
   *(undefined8 *)((this->m_objectID).m_owner + 0x14) = uVar4;
-  uVar2 = *(undefined8 *)(param_1->m_objectName + 6);
-  uVar3 = *(undefined8 *)(param_1->m_objectName + 0xe);
-  uVar4 = *(undefined8 *)(param_1->m_objectName + 0x16);
-  *(undefined8 *)((this->m_objectID).m_owner + 0x1c) = *(undefined8 *)(param_1->m_owner + 0x1c);
+  uVar2 = *(undefined8 *)(objectID->m_objectName + 6);
+  uVar3 = *(undefined8 *)(objectID->m_objectName + 0xe);
+  uVar4 = *(undefined8 *)(objectID->m_objectName + 0x16);
+  *(undefined8 *)((this->m_objectID).m_owner + 0x1c) = *(undefined8 *)(objectID->m_owner + 0x1c);
   *(undefined8 *)((this->m_objectID).m_objectName + 6) = uVar2;
   *(undefined8 *)((this->m_objectID).m_objectName + 0xe) = uVar3;
   *(undefined8 *)((this->m_objectID).m_objectName + 0x16) = uVar4;
-  uVar2 = *(undefined8 *)(param_1->m_objectName + 0x26);
-  uVar3 = *(undefined8 *)(param_1->m_objectName + 0x2e);
-  uVar4 = *(undefined8 *)(param_1->m_objectName + 0x36);
+  uVar2 = *(undefined8 *)(objectID->m_objectName + 0x26);
+  uVar3 = *(undefined8 *)(objectID->m_objectName + 0x2e);
+  uVar4 = *(undefined8 *)(objectID->m_objectName + 0x36);
   *(undefined8 *)((this->m_objectID).m_objectName + 0x1e) =
-       *(undefined8 *)(param_1->m_objectName + 0x1e);
+       *(undefined8 *)(objectID->m_objectName + 0x1e);
   *(undefined8 *)((this->m_objectID).m_objectName + 0x26) = uVar2;
   *(undefined8 *)((this->m_objectID).m_objectName + 0x2e) = uVar3;
   *(undefined8 *)((this->m_objectID).m_objectName + 0x36) = uVar4;
-  uVar1 = param_1->m_ID;
+  uVar1 = objectID->m_ID;
   *(undefined8 *)((this->m_objectID).m_objectName + 0x3e) =
-       *(undefined8 *)(param_1->m_objectName + 0x3e);
+       *(undefined8 *)(objectID->m_objectName + 0x3e);
   (this->m_objectID).m_ID = uVar1;
   return;
 }
@@ -344,7 +344,7 @@ bdObjectStoreGetPublisherObjectRequest::reset(bdObjectStoreGetPublisherObjectReq
 
 bool __thiscall
 bdObjectStoreGetPublisherObjectRequest::deserialize
-          (bdObjectStoreGetPublisherObjectRequest *this,bdStructBufferDeserializer *param_1)
+          (bdObjectStoreGetPublisherObjectRequest *this,bdStructBufferDeserializer *deserializer)
 
 {
   bdHandleAssert(false,"false",
@@ -363,30 +363,31 @@ bdObjectStoreGetPublisherObjectRequest::deserialize
 
 bool __thiscall
 bdObjectStoreGetPublisherObjectRequest::serializeWithLobbyService
-          (bdObjectStoreGetPublisherObjectRequest *this,bdStructBufferSerializer *param_1,
-          bdLobbyService *param_2)
+          (bdObjectStoreGetPublisherObjectRequest *this,bdStructBufferSerializer *serializer,
+          bdLobbyService *lobbyService)
 
 {
   bool bVar1;
-  char *pcVar2;
-  char *pcVar3;
-  char *pcVar4;
+  char *client;
+  char *objectName;
+  char *publisher;
   undefined1 auStackY_478 [32];
   char local_438 [1024];
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_478;
-  pcVar2 = bdObjectStoreRequestBase::getClientIDFromAuthInfo
-                     ((bdObjectStoreRequestBase *)(this[-1].m_objectID.m_objectName + 0x3e),param_2)
-  ;
-  pcVar3 = bdObjectStoreObjectID::getObjectName((bdObjectStoreObjectID *)&this->field_0x10);
-  pcVar4 = bdObjectStoreObjectID::getOwner((bdObjectStoreObjectID *)&this->field_0x10);
+  client = bdObjectStoreRequestBase::getClientIDFromAuthInfo
+                     ((bdObjectStoreRequestBase *)(this[-1].m_objectID.m_objectName + 0x3e),
+                      lobbyService);
+  objectName = bdObjectStoreObjectID::getObjectName((bdObjectStoreObjectID *)&this->field_0x10);
+  publisher = bdObjectStoreObjectID::getOwner((bdObjectStoreObjectID *)&this->field_0x10);
   bdObjectStoreRequestBase::buildPublisherObjectMetadataURL
             ((bdObjectStoreRequestBase *)(this[-1].m_objectID.m_objectName + 0x3e),local_438,0x400,
-             pcVar4,pcVar3,pcVar2,(char *)((longlong)&this[-1].m_objectID.m_ID + 4),"contentURL");
-  bVar1 = bdStructBufferSerializer::writeString(param_1,1,"GET",0x10);
-  if ((bVar1) && (bVar1 = bdStructBufferSerializer::writeString(param_1,2,local_438,0x400), bVar1))
-  {
+             publisher,objectName,client,(char *)((longlong)&this[-1].m_objectID.m_ID + 4),
+             "contentURL");
+  bVar1 = bdStructBufferSerializer::writeString(serializer,1,"GET",0x10);
+  if ((bVar1) &&
+     (bVar1 = bdStructBufferSerializer::writeString(serializer,2,local_438,0x400), bVar1)) {
     return true;
   }
   return false;

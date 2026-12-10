@@ -22,7 +22,7 @@ bdUpdateUsersInUserListResponse::bdUpdateUsersInUserListResponse
 
 bdHandleStatus __thiscall
 bdUpdateUsersInUserListResponse::handleReplySuccess
-          (bdUpdateUsersInUserListResponse *this,bdRESTResponseMessage *param_1)
+          (bdUpdateUsersInUserListResponse *this,bdRESTResponseMessage *reply)
 
 {
   return BD_HANDLED_OK;

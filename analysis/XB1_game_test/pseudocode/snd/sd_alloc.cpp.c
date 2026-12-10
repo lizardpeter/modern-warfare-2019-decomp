@@ -47,22 +47,22 @@ void __cdecl SD_AllocDevhost(void)
 
 // 1426E8590  SND_AllocCompare  (snd/sd_alloc.cpp:162)
 
-int __cdecl SND_AllocCompare(void *param_1,void *param_2)
+int __cdecl SND_AllocCompare(void *va,void *vb)
 
 {
-  if (*(char *)((longlong)param_1 + 0x5c) == '\0') {
-    if (*(char *)((longlong)param_2 + 0x5c) != '\0') {
+  if (*(char *)((longlong)va + 0x5c) == '\0') {
+    if (*(char *)((longlong)vb + 0x5c) != '\0') {
       return 1;
     }
     return 0;
   }
-  if (*(char *)((longlong)param_2 + 0x5c) != '\0') {
-    if (*(longlong *)((longlong)param_1 + 0x40) == *(longlong *)((longlong)param_2 + 0x40)) {
+  if (*(char *)((longlong)vb + 0x5c) != '\0') {
+    if (*(longlong *)((longlong)va + 0x40) == *(longlong *)((longlong)vb + 0x40)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_alloc.cpp",0xa8,
                          ASSERT_TYPE_ASSERT,"(a->address != b->address)","%s");
     }
-    if (*(ulonglong *)((longlong)param_2 + 0x40) < *(ulonglong *)((longlong)param_1 + 0x40)) {
+    if (*(ulonglong *)((longlong)vb + 0x40) < *(ulonglong *)((longlong)va + 0x40)) {
       return 1;
     }
   }
@@ -102,7 +102,7 @@ void __cdecl SD_AllocInit(void)
 /* WARNING: Removing unreachable block (ram,0x0001426e848d) */
 /* WARNING: Removing unreachable block (ram,0x0001426e841f) */
 
-void __cdecl SD_FreeInternal(SdAllocation *param_1)
+void __cdecl SD_FreeInternal(SdAllocation *alloc)
 
 {
   uchar *puVar1;
@@ -113,25 +113,25 @@ void __cdecl SD_FreeInternal(SdAllocation *param_1)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_68;
-  local_38 = param_1->pageRange;
-  puVar1 = param_1->address;
+  local_38 = alloc->pageRange;
+  puVar1 = alloc->address;
   PMem_DecommitMemoryPartial
-            (&local_30,PMEM_STACK_SOUND,puVar1,puVar1 + param_1->actualSize,puVar1,&local_38);
+            (&local_30,PMEM_STACK_SOUND,puVar1,puVar1 + alloc->actualSize,puVar1,&local_38);
   StreamerMemLoan::~StreamerMemLoan(&local_30);
-  IWMem_Free(s_iwMemSDCommit,param_1->address,(ulonglong)param_1->actualSize);
-  IWMem_Free(s_iwMemSDAlloc,param_1->address,(ulonglong)param_1->requestedSize);
-  iVar2 = truncate_cast<int,unsigned_int>(param_1->actualSize);
+  IWMem_Free(s_iwMemSDCommit,alloc->address,(ulonglong)alloc->actualSize);
+  IWMem_Free(s_iwMemSDAlloc,alloc->address,(ulonglong)alloc->requestedSize);
+  iVar2 = truncate_cast<int,unsigned_int>(alloc->actualSize);
   LOCK();
   s_audioCommitSize = s_audioCommitSize - iVar2;
   UNLOCK();
-  iVar2 = I_strcmp(param_1->name,"sd_stream");
-  if ((iVar2 != 0) && (iVar2 = I_strcmp(param_1->name,"sd_dev_propagation"), iVar2 != 0)) {
-    iVar2 = truncate_cast<int,unsigned_int>(param_1->actualSize);
+  iVar2 = I_strcmp(alloc->name,"sd_stream");
+  if ((iVar2 != 0) && (iVar2 = I_strcmp(alloc->name,"sd_dev_propagation"), iVar2 != 0)) {
+    iVar2 = truncate_cast<int,unsigned_int>(alloc->actualSize);
     LOCK();
     s_audioCommitSizeBanks = s_audioCommitSizeBanks - iVar2;
     UNLOCK();
   }
-  memset(param_1,0,0x60);
+  memset(alloc,0,0x60);
   return;
 }
 
@@ -210,135 +210,135 @@ void __cdecl SD_AllocDeInit(void)
 /* WARNING: Removing unreachable block (ram,0x0001426e7a66) */
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-uchar * __cdecl SD_Alloc(char *param_1,uint param_2,uint param_3)
+uchar * __cdecl SD_Alloc(char *name,uint size,uint align)
 
 {
-  Mem_PageRange *pMVar1;
-  ulonglong uVar2;
-  bool bVar3;
-  int iVar4;
-  bool *pbVar5;
-  int iVar6;
-  uchar **ppuVar7;
-  SdAllocation *pSVar8;
-  uint uVar9;
-  uchar *puVar11;
-  SdAllocation *pSVar12;
-  uchar *puVar10;
+  Mem_PageRange *inoutPageRange;
+  ulonglong uVar1;
+  bool bVar2;
+  int iVar3;
+  bool *pbVar4;
+  int iVar5;
+  uchar **ppuVar6;
+  SdAllocation *dest;
+  uint uVar7;
+  uchar *puVar9;
+  SdAllocation *pSVar10;
+  uchar *puVar8;
   
-  uVar2 = (ulonglong)param_3;
-  if (param_1 == (char *)0x0) {
+  uVar1 = (ulonglong)align;
+  if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_alloc.cpp",0x108,
                        ASSERT_TYPE_ASSERT,"(name)","%s");
   }
-  if ((param_3 & param_3 - 1) != 0) {
+  if ((align & align - 1) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_alloc.cpp",0x10a,
                        ASSERT_TYPE_ASSERT,"( ( IsPowerOf2( align ) ) )","( align ) = %u");
   }
-  if (0x10000 < param_3) {
+  if (0x10000 < align) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_alloc.cpp",0x10b,
                        ASSERT_TYPE_ASSERT,"( ( align <= MEM_PHYSICAL_PAGE_SIZE ) )","( align ) = %u"
                       );
   }
-  iVar6 = 0;
-  pbVar5 = &g_sd.alloc.allocations[0].inUse;
-  while (*pbVar5 != false) {
-    iVar6 = iVar6 + 1;
-    pbVar5 = pbVar5 + 0x60;
-    if (0x15506836b < (longlong)pbVar5) {
+  iVar5 = 0;
+  pbVar4 = &g_sd.alloc.allocations[0].inUse;
+  while (*pbVar4 != false) {
+    iVar5 = iVar5 + 1;
+    pbVar4 = pbVar4 + 0x60;
+    if (0x15506836b < (longlong)pbVar4) {
       Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x1444dade0);
       return (uchar *)0x0;
     }
   }
-  pSVar12 = g_sd.alloc.allocations;
-  pSVar8 = g_sd.alloc.allocations + iVar6;
-  if (pSVar8 == (SdAllocation *)0x0) {
+  pSVar10 = g_sd.alloc.allocations;
+  dest = g_sd.alloc.allocations + iVar5;
+  if (dest == (SdAllocation *)0x0) {
     return (uchar *)0x0;
   }
-  Core_strcpy(pSVar8->name,0x40,param_1);
-  g_sd.alloc.allocations[iVar6].requestedSize = param_2;
-  uVar9 = param_2 + 0xffff & 0xffff0000;
-  puVar10 = (uchar *)(ulonglong)uVar9;
-  g_sd.alloc.allocations[iVar6].requestedAlign = param_3;
-  g_sd.alloc.allocations[iVar6].actualSize = uVar9;
+  Core_strcpy(dest->name,0x40,name);
+  g_sd.alloc.allocations[iVar5].requestedSize = size;
+  uVar7 = size + 0xffff & 0xffff0000;
+  puVar8 = (uchar *)(ulonglong)uVar7;
+  g_sd.alloc.allocations[iVar5].requestedAlign = align;
+  g_sd.alloc.allocations[iVar5].actualSize = uVar7;
   if (g_sd.alloc.allocations[0].inUse == false) {
-    puVar11 = g_sd.alloc.blob;
-    if (g_sd.alloc.blobSize < puVar10) {
+    puVar9 = g_sd.alloc.blob;
+    if (g_sd.alloc.blobSize < puVar8) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_alloc.cpp",0x74,
                          ASSERT_TYPE_ASSERT,"","SOUND: Allocation failed for %ld bytes\n");
     }
   }
   else {
-    ppuVar7 = &g_sd.alloc.allocations[1].address;
+    ppuVar6 = &g_sd.alloc.allocations[1].address;
     do {
-      if (*(bool *)((longlong)ppuVar7 + 0x1c) == false) break;
-      pSVar12 = (SdAllocation *)(ppuVar7 + -8);
-      if (puVar10 < *ppuVar7 + (-(longlong)ppuVar7[-0xc] - (ulonglong)*(uint *)(ppuVar7 + -10))) {
-        puVar11 = (uchar *)((longlong)ppuVar7[-0xc] + (ulonglong)*(uint *)(ppuVar7 + -10));
+      if (*(bool *)((longlong)ppuVar6 + 0x1c) == false) break;
+      pSVar10 = (SdAllocation *)(ppuVar6 + -8);
+      if (puVar8 < *ppuVar6 + (-(longlong)ppuVar6[-0xc] - (ulonglong)*(uint *)(ppuVar6 + -10))) {
+        puVar9 = (uchar *)((longlong)ppuVar6[-0xc] + (ulonglong)*(uint *)(ppuVar6 + -10));
         goto LAB_1426e790e;
       }
-      ppuVar7 = ppuVar7 + 0xc;
-    } while ((longlong)ppuVar7 < 0x155068350);
-    if (pSVar12->inUse == false) {
+      ppuVar6 = ppuVar6 + 0xc;
+    } while ((longlong)ppuVar6 < 0x155068350);
+    if (pSVar10->inUse == false) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_alloc.cpp",0x95,
                          ASSERT_TYPE_ASSERT,"(top->inUse)","%s");
     }
-    puVar11 = pSVar12->address + pSVar12->actualSize;
-    if (g_sd.alloc.blob + g_sd.alloc.blobSize < puVar11 + (longlong)puVar10) {
+    puVar9 = pSVar10->address + pSVar10->actualSize;
+    if (g_sd.alloc.blob + g_sd.alloc.blobSize < puVar9 + (longlong)puVar8) {
       Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x1444daee8);
     }
   }
 LAB_1426e790e:
-  g_sd.alloc.allocations[iVar6].address = puVar11;
-  if ((param_3 != 0) && ((uVar2 & uVar2 - 1) == 0)) {
-    if (((ulonglong)puVar11 & uVar2 - 1) != 0) {
+  g_sd.alloc.allocations[iVar5].address = puVar9;
+  if ((align != 0) && ((uVar1 & uVar1 - 1) == 0)) {
+    if (((ulonglong)puVar9 & uVar1 - 1) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_alloc.cpp",0x117,
                          ASSERT_TYPE_ASSERT,"(IsAligned( alloc->address, align ))","%s");
     }
-    pMVar1 = &g_sd.alloc.allocations[iVar6].pageRange;
-    pMVar1->firstPageID = 0xffffffff;
-    pMVar1->lastPageID = 0xffffffff;
-    ppuVar7 = &g_sd.alloc.allocations[0].address;
-    while ((*(bool *)((longlong)ppuVar7 + 0x1c) == false ||
-           (g_sd.alloc.allocations[iVar6].address != *ppuVar7))) {
-      ppuVar7 = ppuVar7 + 0xc;
-      if (0x15506834f < (longlong)ppuVar7) {
-        puVar10 = g_sd.alloc.allocations[iVar6].address;
-        uVar9 = g_sd.alloc.allocations[iVar6].actualSize;
-        g_sd.alloc.allocations[iVar6].inUse = true;
-        bVar3 = PMem_CommitMemoryPartial
-                          (PMEM_STACK_SOUND,puVar10,puVar10 + uVar9,puVar10,(StreamerMemLoan *)0x0,
-                           pMVar1,param_1);
-        if (!bVar3) {
+    inoutPageRange = &g_sd.alloc.allocations[iVar5].pageRange;
+    inoutPageRange->firstPageID = 0xffffffff;
+    inoutPageRange->lastPageID = 0xffffffff;
+    ppuVar6 = &g_sd.alloc.allocations[0].address;
+    while ((*(bool *)((longlong)ppuVar6 + 0x1c) == false ||
+           (g_sd.alloc.allocations[iVar5].address != *ppuVar6))) {
+      ppuVar6 = ppuVar6 + 0xc;
+      if (0x15506834f < (longlong)ppuVar6) {
+        puVar8 = g_sd.alloc.allocations[iVar5].address;
+        uVar7 = g_sd.alloc.allocations[iVar5].actualSize;
+        g_sd.alloc.allocations[iVar5].inUse = true;
+        bVar2 = PMem_CommitMemoryPartial
+                          (PMEM_STACK_SOUND,puVar8,puVar8 + uVar7,puVar8,(StreamerMemLoan *)0x0,
+                           inoutPageRange,name);
+        if (!bVar2) {
           Mem_Error_CannotAlloc_Dev
                     (PMEM,"SD_Alloc","c:\\workspace\\iw8\\code_source\\src\\snd\\sd_alloc.cpp",0x129
                      ,"size=%d");
         }
         LOCK();
-        s_audioCommitSize = s_audioCommitSize + g_sd.alloc.allocations[iVar6].actualSize;
+        s_audioCommitSize = s_audioCommitSize + g_sd.alloc.allocations[iVar5].actualSize;
         UNLOCK();
-        iVar4 = I_strcmp(pSVar8->name,"sd_stream");
-        if ((iVar4 != 0) && (iVar4 = I_strcmp(pSVar8->name,"sd_dev_propagation"), iVar4 != 0)) {
+        iVar3 = I_strcmp(dest->name,"sd_stream");
+        if ((iVar3 != 0) && (iVar3 = I_strcmp(dest->name,"sd_dev_propagation"), iVar3 != 0)) {
           LOCK();
-          s_audioCommitSizeBanks = s_audioCommitSizeBanks + g_sd.alloc.allocations[iVar6].actualSize
+          s_audioCommitSizeBanks = s_audioCommitSizeBanks + g_sd.alloc.allocations[iVar5].actualSize
           ;
           UNLOCK();
         }
-        IWMem_Profile_Push(pSVar8->name);
-        IWMem_Alloc(s_iwMemSDCommit,g_sd.alloc.allocations[iVar6].address,
-                    (ulonglong)g_sd.alloc.allocations[iVar6].actualSize);
-        IWMem_Alloc(s_iwMemSDAlloc,g_sd.alloc.allocations[iVar6].address,
-                    (ulonglong)g_sd.alloc.allocations[iVar6].requestedSize);
+        IWMem_Profile_Push(dest->name);
+        IWMem_Alloc(s_iwMemSDCommit,g_sd.alloc.allocations[iVar5].address,
+                    (ulonglong)g_sd.alloc.allocations[iVar5].actualSize);
+        IWMem_Alloc(s_iwMemSDAlloc,g_sd.alloc.allocations[iVar5].address,
+                    (ulonglong)g_sd.alloc.allocations[iVar5].requestedSize);
         IWMem_Profile_Pop();
-        puVar10 = g_sd.alloc.allocations[iVar6].address;
+        puVar8 = g_sd.alloc.allocations[iVar5].address;
         qsort(g_sd.alloc.allocations,0x80,0x60,SND_AllocCompare);
-        return puVar10;
+        return puVar8;
       }
     }
                     /* WARNING: Subroutine does not return */
@@ -356,13 +356,13 @@ LAB_1426e790e:
 
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void __cdecl SD_Free(uchar *param_1)
+void __cdecl SD_Free(uchar *block)
 
 {
   uchar **ppuVar1;
   
   ppuVar1 = &g_sd.alloc.allocations[0].address;
-  while ((*(bool *)((longlong)ppuVar1 + 0x1c) == false || (*ppuVar1 != param_1))) {
+  while ((*(bool *)((longlong)ppuVar1 + 0x1c) == false || (*ppuVar1 != block))) {
     ppuVar1 = ppuVar1 + 0xc;
     if (0x15506834f < (longlong)ppuVar1) {
       Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x1444dae20);
@@ -407,14 +407,14 @@ ulong64 __cdecl SD_GetCommitSizeBanks(void)
 
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void __cdecl SD_ForEachAllocation(_func___cdecl_void_char_ptr_ulong64 *param_1)
+void __cdecl SD_ForEachAllocation(_func___cdecl_void_char_ptr_ulong64 *callback)
 
 {
   uint *puVar1;
   longlong lVar2;
   char *pcVar3;
   
-  if (param_1 == (_func___cdecl_void_char_ptr_ulong64 *)0x0) {
+  if (callback == (_func___cdecl_void_char_ptr_ulong64 *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_alloc.cpp",0x16c,
                        ASSERT_TYPE_ASSERT,"(callback)","%s");
@@ -424,7 +424,7 @@ void __cdecl SD_ForEachAllocation(_func___cdecl_void_char_ptr_ulong64 *param_1)
   pcVar3 = (char *)0x155065310;
   do {
     if ((*(bool *)(puVar1 + 3) != false) && (*puVar1 != 0)) {
-      (*param_1)(pcVar3,(ulong64)*puVar1);
+      (*callback)(pcVar3,(ulong64)*puVar1);
     }
     pcVar3 = pcVar3 + 0x60;
     puVar1 = puVar1 + 0x18;

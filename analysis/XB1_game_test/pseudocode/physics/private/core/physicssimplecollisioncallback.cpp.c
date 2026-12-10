@@ -6,7 +6,7 @@
 
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-void __cdecl Physics_SimpleCollisionCallback_InitForWorld(Physics_WorldId param_1)
+void __cdecl Physics_SimpleCollisionCallback_InitForWorld(Physics_WorldId worldId)
 
 {
   hkMultiMap<unsigned_int,SimpleCollisionCallbackEntry,hkMultiMapOperations<unsigned_int>,hkContainerHeapAllocator>
@@ -18,7 +18,7 @@ void __cdecl Physics_SimpleCollisionCallback_InitForWorld(Physics_WorldId param_
   Pair *pPVar5;
   longlong lVar6;
   
-  pphVar1 = s_callbackMaps + (int)param_1;
+  pphVar1 = s_callbackMaps + (int)worldId;
   if (*pphVar1 !=
       (hkMultiMap<unsigned_int,SimpleCollisionCallbackEntry,hkMultiMapOperations<unsigned_int>,hkContainerHeapAllocator>
        *)0x0) {
@@ -62,7 +62,7 @@ void __cdecl Physics_SimpleCollisionCallback_InitForWorld(Physics_WorldId param_
 
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-void __cdecl Physics_SimpleCollisionCallback_ShutdownForWorld(Physics_WorldId param_1)
+void __cdecl Physics_SimpleCollisionCallback_ShutdownForWorld(Physics_WorldId worldId)
 
 {
   hkMultiMap<unsigned_int,SimpleCollisionCallbackEntry,hkMultiMapOperations<unsigned_int>,hkContainerHeapAllocator>
@@ -72,7 +72,7 @@ void __cdecl Physics_SimpleCollisionCallback_ShutdownForWorld(Physics_WorldId pa
   hkMemoryAllocator *phVar3;
   hkMemoryRouter *phVar4;
   
-  pphVar1 = s_callbackMaps + (int)param_1;
+  pphVar1 = s_callbackMaps + (int)worldId;
   if (*pphVar1 ==
       (hkMultiMap<unsigned_int,SimpleCollisionCallbackEntry,hkMultiMapOperations<unsigned_int>,hkContainerHeapAllocator>
        *)0x0) {
@@ -105,21 +105,21 @@ void __cdecl Physics_SimpleCollisionCallback_ShutdownForWorld(Physics_WorldId pa
 
 void __cdecl
 Physics_SimpleCollisionCallback_RegisterBody
-          (Physics_WorldId param_1,uint param_2,
-          _func___cdecl_void_Physics_SimpleCollisionCallback_Data_ptr *param_3)
+          (Physics_WorldId worldId,uint bodyId,
+          _func___cdecl_void_Physics_SimpleCollisionCallback_Data_ptr *callback)
 
 {
-  if ((param_2 & 0xffffff) == 0xffffff) {
+  if ((bodyId & 0xffffff) == 0xffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicssimplecollisioncallback.cpp"
                        ,0x29,ASSERT_TYPE_ASSERT,"( Physics_IsRigidBodyIdValid( bodyId ) )","%s");
   }
-  if (param_3 == (_func___cdecl_void_Physics_SimpleCollisionCallback_Data_ptr *)0x0) {
+  if (callback == (_func___cdecl_void_Physics_SimpleCollisionCallback_Data_ptr *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicssimplecollisioncallback.cpp"
                        ,0x2a,ASSERT_TYPE_ASSERT,"( callback )","%s");
   }
-  HavokPhysics_SimpleCollisionCallback_RegisterBody(param_1,(hknpBodyId)param_2,param_3);
+  HavokPhysics_SimpleCollisionCallback_RegisterBody(worldId,(hknpBodyId)bodyId,callback);
   return;
 }
 
@@ -130,21 +130,22 @@ Physics_SimpleCollisionCallback_RegisterBody
 
 void __cdecl
 Physics_SimpleCollisionCallback_UnregisterBody
-          (Physics_WorldId param_1,uint param_2,
-          _func___cdecl_void_Physics_SimpleCollisionCallback_Data_ptr *param_3,bool param_4)
+          (Physics_WorldId worldId,uint bodyId,
+          _func___cdecl_void_Physics_SimpleCollisionCallback_Data_ptr *callback,bool allowCantFind)
 
 {
-  if ((param_2 & 0xffffff) == 0xffffff) {
+  if ((bodyId & 0xffffff) == 0xffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicssimplecollisioncallback.cpp"
                        ,0x35,ASSERT_TYPE_ASSERT,"( Physics_IsRigidBodyIdValid( bodyId ) )","%s");
   }
-  if (param_3 == (_func___cdecl_void_Physics_SimpleCollisionCallback_Data_ptr *)0x0) {
+  if (callback == (_func___cdecl_void_Physics_SimpleCollisionCallback_Data_ptr *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicssimplecollisioncallback.cpp"
                        ,0x36,ASSERT_TYPE_ASSERT,"( callback )","%s");
   }
-  HavokPhysics_SimpleCollisionCallback_UnregisterBody(param_1,(hknpBodyId)param_2,param_3,param_4);
+  HavokPhysics_SimpleCollisionCallback_UnregisterBody
+            (worldId,(hknpBodyId)bodyId,callback,allowCantFind);
   return;
 }
 

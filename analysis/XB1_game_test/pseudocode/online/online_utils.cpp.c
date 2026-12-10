@@ -41,17 +41,18 @@ void __thiscall Online_Retry::SetNextRetry(Online_Retry *this)
 
 void __thiscall
 Online_Backoff::Init
-          (Online_Backoff *this,int param_1,int param_2,float param_3,bool param_4,int param_5)
+          (Online_Backoff *this,int failureDelay,int maxAttempts,float factor,bool stopAtMax,
+          int successDelay)
 
 {
-  this->m_stopAtMax = param_4;
-  this->m_successDelay = param_5;
+  this->m_stopAtMax = stopAtMax;
+  this->m_successDelay = successDelay;
   this->m_lastAttempt = 0;
   this->m_currRetry = 0;
   this->m_currDelay = 0;
-  this->m_factor = param_3;
-  this->m_failureDelay = param_1;
-  this->m_maxRetries = param_2;
+  this->m_factor = factor;
+  this->m_failureDelay = failureDelay;
+  this->m_maxRetries = maxAttempts;
   return;
 }
 
@@ -70,10 +71,10 @@ void __thiscall Online_Backoff::Reset(Online_Backoff *this)
 
 // 140E6C410  CanProceed  (online/online_utils.cpp:53)
 
-bool __thiscall Online_Backoff::CanProceed(Online_Backoff *this,int param_1)
+bool __thiscall Online_Backoff::CanProceed(Online_Backoff *this,int ms)
 
 {
-  if (((-1 < param_1) && (this->m_currDelay + this->m_lastAttempt <= param_1)) &&
+  if (((-1 < ms) && (this->m_currDelay + this->m_lastAttempt <= ms)) &&
      ((this->m_stopAtMax == false || (this->m_currRetry <= this->m_maxRetries)))) {
     return true;
   }
@@ -95,19 +96,19 @@ bool __thiscall Online_Backoff::MaxRetriesReached(Online_Backoff *this)
 
 // 140E6C500  ReportSuccess  (online/online_utils.cpp:85)
 
-void __thiscall Online_Backoff::ReportSuccess(Online_Backoff *this,int param_1)
+void __thiscall Online_Backoff::ReportSuccess(Online_Backoff *this,int ms)
 
 {
   this->m_currDelay = this->m_successDelay;
   this->m_currRetry = 0;
-  this->m_lastAttempt = param_1;
+  this->m_lastAttempt = ms;
   return;
 }
 
 
 // 140E6C4B0  ReportFailure  (online/online_utils.cpp:93)
 
-void __thiscall Online_Backoff::ReportFailure(Online_Backoff *this,int param_1)
+void __thiscall Online_Backoff::ReportFailure(Online_Backoff *this,int ms)
 
 {
   int iVar1;
@@ -116,13 +117,13 @@ void __thiscall Online_Backoff::ReportFailure(Online_Backoff *this,int param_1)
   if (iVar1 == 0) {
     this->m_currDelay = this->m_failureDelay;
     this->m_currRetry = 1;
-    this->m_lastAttempt = param_1;
+    this->m_lastAttempt = ms;
     return;
   }
   if (iVar1 < this->m_maxRetries) {
     this->m_currDelay = (int)((float)this->m_currDelay * this->m_factor);
   }
-  this->m_lastAttempt = param_1;
+  this->m_lastAttempt = ms;
   this->m_currRetry = iVar1 + 1;
   return;
 }
@@ -130,19 +131,19 @@ void __thiscall Online_Backoff::ReportFailure(Online_Backoff *this,int param_1)
 
 // 140E6C5C0  UpdateFailureDelay  (online/online_utils.cpp:109)
 
-void __thiscall Online_Backoff::UpdateFailureDelay(Online_Backoff *this,int param_1)
+void __thiscall Online_Backoff::UpdateFailureDelay(Online_Backoff *this,int failureDelay)
 
 {
   int iVar1;
   
   if (this->m_currRetry < 1) {
-    this->m_failureDelay = param_1;
+    this->m_failureDelay = failureDelay;
   }
   else {
     iVar1 = this->m_failureDelay;
-    this->m_failureDelay = param_1;
-    if ((iVar1 != 0) && (param_1 != iVar1)) {
-      this->m_currDelay = this->m_currDelay * (param_1 / iVar1);
+    this->m_failureDelay = failureDelay;
+    if ((iVar1 != 0) && (failureDelay != iVar1)) {
+      this->m_currDelay = this->m_currDelay * (failureDelay / iVar1);
       return;
     }
   }
@@ -152,32 +153,32 @@ void __thiscall Online_Backoff::UpdateFailureDelay(Online_Backoff *this,int para
 
 // 140E6C600  UpdateStopAtMax  (online/online_utils.cpp:120)
 
-void __thiscall Online_Backoff::UpdateStopAtMax(Online_Backoff *this,bool param_1)
+void __thiscall Online_Backoff::UpdateStopAtMax(Online_Backoff *this,bool stopAtMax)
 
 {
-  this->m_stopAtMax = param_1;
+  this->m_stopAtMax = stopAtMax;
   return;
 }
 
 
 // 140E6C610  UpdateSuccessDelay  (online/online_utils.cpp:126)
 
-void __thiscall Online_Backoff::UpdateSuccessDelay(Online_Backoff *this,int param_1)
+void __thiscall Online_Backoff::UpdateSuccessDelay(Online_Backoff *this,int successDelay)
 
 {
-  this->m_successDelay = param_1;
+  this->m_successDelay = successDelay;
   return;
 }
 
 
 // 140E6C440  GetTimeRemaining  (online/online_utils.cpp:132)
 
-int __thiscall Online_Backoff::GetTimeRemaining(Online_Backoff *this,int param_1)
+int __thiscall Online_Backoff::GetTimeRemaining(Online_Backoff *this,int ms)
 
 {
   int iVar1;
   
-  iVar1 = (this->m_currDelay + this->m_lastAttempt) - param_1;
+  iVar1 = (this->m_currDelay + this->m_lastAttempt) - ms;
   if (iVar1 < 0) {
     iVar1 = 0;
   }

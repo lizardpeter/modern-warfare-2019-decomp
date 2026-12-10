@@ -128,7 +128,7 @@ void __cdecl Mem_HunkDebug_DecommitUnused(void)
 // 140DE2230  Mem_HunkDebug_Alloc  (memory/mem_hunkdebug.cpp:72)
 // global s_debugUser 14aee5f18 HighGlobal HunkUser * (8)
 
-void * __cdecl Mem_HunkDebug_Alloc(ulong64 param_1,char *param_2)
+void * __cdecl Mem_HunkDebug_Alloc(ulong64 size,char *name)
 
 {
   void *_Dst;
@@ -138,10 +138,10 @@ void * __cdecl Mem_HunkDebug_Alloc(ulong64 param_1,char *param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_hunkdebug.cpp",0x49,
                        ASSERT_TYPE_ASSERT,"(s_debugUser)","%s");
   }
-  IWMem_Profile_Push(param_2);
+  IWMem_Profile_Push(name);
   Mem_Ownership_AllocVerify(GLOBAL_DEBUG);
-  _Dst = Mem_HunkUser_AllocInternal(s_debugUser,param_1,4,param_2);
-  memset(_Dst,0,param_1);
+  _Dst = Mem_HunkUser_AllocInternal(s_debugUser,size,4,name);
+  memset(_Dst,0,size);
   IWMem_Profile_Pop();
   return _Dst;
 }
@@ -160,7 +160,7 @@ void __thiscall IWMem_Profile_Scoped::~IWMem_Profile_Scoped(IWMem_Profile_Scoped
 // 140DE2310  Mem_HunkDebug_AllocAligned  (memory/mem_hunkdebug.cpp:87)
 // global s_debugUser 14aee5f18 HighGlobal HunkUser * (8)
 
-void * __cdecl Mem_HunkDebug_AllocAligned(ulong64 param_1,ulong64 param_2,char *param_3)
+void * __cdecl Mem_HunkDebug_AllocAligned(ulong64 size,ulong64 alignment,char *name)
 
 {
   void *_Dst;
@@ -171,9 +171,9 @@ void * __cdecl Mem_HunkDebug_AllocAligned(ulong64 param_1,ulong64 param_2,char *
                        ASSERT_TYPE_ASSERT,"(s_debugUser)","%s");
   }
   Mem_Ownership_AllocVerify(GLOBAL_DEBUG);
-  IWMem_Profile_Push(param_3);
-  _Dst = Mem_HunkUser_AllocInternal(s_debugUser,param_1,param_2,param_3);
-  memset(_Dst,0,param_1);
+  IWMem_Profile_Push(name);
+  _Dst = Mem_HunkUser_AllocInternal(s_debugUser,size,alignment,name);
+  memset(_Dst,0,size);
   IWMem_Profile_Pop();
   return _Dst;
 }
@@ -182,7 +182,7 @@ void * __cdecl Mem_HunkDebug_AllocAligned(ulong64 param_1,ulong64 param_2,char *
 // 140DE24B0  Mem_HunkDebug_Free  (memory/mem_hunkdebug.cpp:101)
 // global s_debugUser 14aee5f18 HighGlobal HunkUser * (8)
 
-void __cdecl Mem_HunkDebug_Free(void *param_1)
+void __cdecl Mem_HunkDebug_Free(void *__formal)
 
 {
   if (s_debugUser == (HunkUser *)0x0) {

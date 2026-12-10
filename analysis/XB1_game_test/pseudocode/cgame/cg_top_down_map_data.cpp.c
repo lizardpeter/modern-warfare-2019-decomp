@@ -115,7 +115,7 @@ void __cdecl TopDownMapData_Init(void)
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-bool __cdecl TopDownMapData_GetCorners(vec2_t *param_1,vec2_t *param_2)
+bool __cdecl TopDownMapData_GetCorners(vec2_t *outBottomLeft,vec2_t *outTopRight)
 
 {
   TopDownMapData *pTVar1;
@@ -124,11 +124,11 @@ bool __cdecl TopDownMapData_GetCorners(vec2_t *param_1,vec2_t *param_2)
   if (!s_hasTopDownMapData) {
     return false;
   }
-  param_1->v[0] = ((cm.topDownMapData)->header).bottomLeft.v[0];
-  param_1->v[1] = (pTVar1->header).bottomLeft.v[1];
+  outBottomLeft->v[0] = ((cm.topDownMapData)->header).bottomLeft.v[0];
+  outBottomLeft->v[1] = (pTVar1->header).bottomLeft.v[1];
   pTVar1 = cm.topDownMapData;
-  param_2->v[0] = ((cm.topDownMapData)->header).topRight.v[0];
-  param_2->v[1] = (pTVar1->header).topRight.v[1];
+  outTopRight->v[0] = ((cm.topDownMapData)->header).topRight.v[0];
+  outTopRight->v[1] = (pTVar1->header).topRight.v[1];
   return true;
 }
 
@@ -162,7 +162,7 @@ bool __cdecl TopDownMapData_GetCorners(vec2_t *param_1,vec2_t *param_2)
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-bool __cdecl TopDownMapData_CanUseKillstreakAtPosition(vec2_t *param_1)
+bool __cdecl TopDownMapData_CanUseKillstreakAtPosition(vec2_t *position)
 
 {
   float fVar1;
@@ -180,11 +180,11 @@ bool __cdecl TopDownMapData_CanUseKillstreakAtPosition(vec2_t *param_1)
     return true;
   }
   fVar7 = ((cm.topDownMapData)->header).bottomLeft.v[0];
-  if ((fVar7 <= param_1->v[0]) &&
-     (fVar1 = ((cm.topDownMapData)->header).topRight.v[0], param_1->v[0] <= fVar1)) {
+  if ((fVar7 <= position->v[0]) &&
+     (fVar1 = ((cm.topDownMapData)->header).topRight.v[0], position->v[0] <= fVar1)) {
     fVar6 = ((cm.topDownMapData)->header).bottomLeft.v[1];
-    if ((fVar6 <= param_1->v[1]) &&
-       (fVar10 = ((cm.topDownMapData)->header).topRight.v[1], param_1->v[1] <= fVar10)) {
+    if ((fVar6 <= position->v[1]) &&
+       (fVar10 = ((cm.topDownMapData)->header).topRight.v[1], position->v[1] <= fVar10)) {
       fVar1 = fVar1 - fVar7;
       fVar10 = fVar10 - fVar6;
       if (fVar1 <= 0.0) {
@@ -197,12 +197,12 @@ bool __cdecl TopDownMapData_CanUseKillstreakAtPosition(vec2_t *param_1)
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_top_down_map_data.cpp",
                            0x57,ASSERT_TYPE_ASSERT,"(height > 0.f)","%s");
       }
-      fVar7 = param_1->v[1];
+      fVar7 = position->v[1];
       fVar6 = ((cm.topDownMapData)->header).bottomLeft.v[1];
       auVar8._0_12_ = ZEXT812(0);
       auVar8._12_4_ = 0;
       auVar9 = ZEXT1664(auVar8);
-      auVar8 = vroundss_avx(auVar8,ZEXT416((uint)(((param_1->v[0] -
+      auVar8 = vroundss_avx(auVar8,ZEXT416((uint)(((position->v[0] -
                                                    ((cm.topDownMapData)->header).bottomLeft.v[0]) *
                                                   256.0) / fVar1 + 0.5)),1);
       iVar2 = I_clamp((int)auVar8._0_4_,0,0xff);

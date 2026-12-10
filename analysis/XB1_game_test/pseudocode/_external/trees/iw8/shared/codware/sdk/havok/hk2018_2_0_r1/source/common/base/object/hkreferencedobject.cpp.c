@@ -6,14 +6,14 @@
 
 hkResult __cdecl
 hkSingletonUtil::initWith<hkReferencedObjectLock,hkReferencedObjectLock>
-          (hkRefPtr<hkReferencedObjectLock> *param_1)
+          (hkRefPtr<hkReferencedObjectLock> *ptr)
 
 {
   hkReferencedObjectLock *this;
   hkMemoryRouter *phVar1;
   hkReferencedObjectLock *phVar2;
   
-  if (param_1->m_ptr == (hkReferencedObjectLock *)0x0) {
+  if (ptr->m_ptr == (hkReferencedObjectLock *)0x0) {
     phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
     if (phVar1 == (hkMemoryRouter *)0x0) {
       phVar1 = hkMemoryRouter::s_fallbackRouter;
@@ -33,12 +33,12 @@ hkSingletonUtil::initWith<hkReferencedObjectLock,hkReferencedObjectLock>
       hkMultiThreadCheck::enableChecks(&phVar2->m_multiThreadCheck);
       phVar2->m_lockCount = 0;
     }
-    this = param_1->m_ptr;
+    this = ptr->m_ptr;
     if (phVar2 != this) {
       if (this != (hkReferencedObjectLock *)0x0) {
         hkReferencedObject::removeReference((hkReferencedObject *)this);
       }
-      param_1->m_ptr = phVar2;
+      ptr->m_ptr = phVar2;
     }
     return (hkResult)0;
   }
@@ -51,7 +51,7 @@ hkSingletonUtil::initWith<hkReferencedObjectLock,hkReferencedObjectLock>
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl hkReferenceCountError(hkReferencedObject *param_1,char *param_2)
+void __cdecl hkReferenceCountError(hkReferencedObject *o,char *why)
 
 {
   ushort uVar1;
@@ -67,15 +67,15 @@ void __cdecl hkReferenceCountError(hkReferencedObject *param_1,char *param_2)
   hkErrStream::hkErrStream((hkErrStream *)&local_238,local_218,0x200);
   LOCK();
   UNLOCK();
-  uVar1 = param_1->m_refCount;
+  uVar1 = o->m_refCount;
   LOCK();
   UNLOCK();
   phVar4 = hkOstream::operator<<(&local_238,"Reference count error on object ");
-  phVar4 = hkOstream::operator<<(phVar4,param_1);
+  phVar4 = hkOstream::operator<<(phVar4,o);
   phVar4 = hkOstream::operator<<(phVar4," with ref count of ");
   phVar4 = hkOstream::operator<<(phVar4,(uint)uVar1);
   phVar4 = hkOstream::operator<<(phVar4," in ");
-  phVar4 = hkOstream::operator<<(phVar4,param_2);
+  phVar4 = hkOstream::operator<<(phVar4,why);
   phVar4 = hkOstream::operator<<(phVar4,".\n");
   phVar4 = hkOstream::operator<<(phVar4," * Are you calling delete instead of removeReference?\n");
   phVar4 = hkOstream::operator<<(phVar4," * Have you called removeReference too many times?\n");
@@ -97,14 +97,14 @@ void __cdecl hkReferenceCountError(hkReferencedObject *param_1,char *param_2)
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
 hkResult __cdecl
-hkSingletonUtil::init<hkReferencedObjectLock>(hkRefPtr<hkReferencedObjectLock> *param_1)
+hkSingletonUtil::init<hkReferencedObjectLock>(hkRefPtr<hkReferencedObjectLock> *ptr)
 
 {
   hkReferencedObjectLock *this;
   hkMemoryRouter *phVar1;
   hkReferencedObjectLock *phVar2;
   
-  if (param_1->m_ptr == (hkReferencedObjectLock *)0x0) {
+  if (ptr->m_ptr == (hkReferencedObjectLock *)0x0) {
     phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
     if (phVar1 == (hkMemoryRouter *)0x0) {
       phVar1 = hkMemoryRouter::s_fallbackRouter;
@@ -124,12 +124,12 @@ hkSingletonUtil::init<hkReferencedObjectLock>(hkRefPtr<hkReferencedObjectLock> *
       hkMultiThreadCheck::enableChecks(&phVar2->m_multiThreadCheck);
       phVar2->m_lockCount = 0;
     }
-    this = param_1->m_ptr;
+    this = ptr->m_ptr;
     if (phVar2 != this) {
       if (this != (hkReferencedObjectLock *)0x0) {
         hkReferencedObject::removeReference((hkReferencedObject *)this);
       }
-      param_1->m_ptr = phVar2;
+      ptr->m_ptr = phVar2;
     }
     return (hkResult)0;
   }
@@ -152,22 +152,22 @@ void __thiscall hkReferencedObject::~hkReferencedObject(hkReferencedObject *this
 // 142AF20A0  quit<hkReferencedObjectLock>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/object/hksingleton.h:36)
 
 hkResult __cdecl
-hkSingletonUtil::quit<hkReferencedObjectLock>(hkRefPtr<hkReferencedObjectLock> *param_1)
+hkSingletonUtil::quit<hkReferencedObjectLock>(hkRefPtr<hkReferencedObjectLock> *ptr)
 
 {
   hkReferencedObjectLock *this;
   hkReferencedObjectLock *this_00;
   
-  this = param_1->m_ptr;
+  this = ptr->m_ptr;
   this_00 = (hkReferencedObjectLock *)0x0;
   if (this != (hkReferencedObjectLock *)0x0) {
     hkReferencedObject::addReference((hkReferencedObject *)this);
-    this_00 = param_1->m_ptr;
+    this_00 = ptr->m_ptr;
   }
   if (this_00 != (hkReferencedObjectLock *)0x0) {
     hkReferencedObject::removeReference((hkReferencedObject *)this_00);
   }
-  param_1->m_ptr = (hkReferencedObjectLock *)0x0;
+  ptr->m_ptr = (hkReferencedObjectLock *)0x0;
   if (this != (hkReferencedObjectLock *)0x0) {
     hkReferencedObject::removeReference((hkReferencedObject *)this);
   }
@@ -392,18 +392,19 @@ void __thiscall hkReferencedObject::deleteThisReferencedObject(hkReferencedObjec
 
 // 142AF2250  addReferences  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/object/hkreferencedobject.cpp:242)
 
-void __cdecl hkReferencedObject::addReferences(hkReferencedObject **param_1,int param_2,int param_3)
+void __cdecl
+hkReferencedObject::addReferences(hkReferencedObject **objects,int numObjects,int pointerStriding)
 
 {
   ulonglong uVar1;
   
-  if (0 < param_2) {
-    uVar1 = (ulonglong)(uint)param_2;
+  if (0 < numObjects) {
+    uVar1 = (ulonglong)(uint)numObjects;
     do {
-      if (*param_1 != (hkReferencedObject *)0x0) {
-        addReference(*param_1);
+      if (*objects != (hkReferencedObject *)0x0) {
+        addReference(*objects);
       }
-      param_1 = (hkReferencedObject **)((longlong)param_1 + (longlong)param_3);
+      objects = (hkReferencedObject **)((longlong)objects + (longlong)pointerStriding);
       uVar1 = uVar1 - 1;
     } while (uVar1 != 0);
   }
@@ -414,18 +415,19 @@ void __cdecl hkReferencedObject::addReferences(hkReferencedObject **param_1,int 
 // 142AF2500  removeReferences  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/object/hkreferencedobject.cpp:251)
 
 void __cdecl
-hkReferencedObject::removeReferences(hkReferencedObject **param_1,int param_2,int param_3)
+hkReferencedObject::removeReferences
+          (hkReferencedObject **objects,int numObjects,int pointerStriding)
 
 {
   ulonglong uVar1;
   
-  if (0 < param_2) {
-    uVar1 = (ulonglong)(uint)param_2;
+  if (0 < numObjects) {
+    uVar1 = (ulonglong)(uint)numObjects;
     do {
-      if (*param_1 != (hkReferencedObject *)0x0) {
-        removeReference(*param_1);
+      if (*objects != (hkReferencedObject *)0x0) {
+        removeReference(*objects);
       }
-      param_1 = (hkReferencedObject **)((longlong)param_1 + (longlong)param_3);
+      objects = (hkReferencedObject **)((longlong)objects + (longlong)pointerStriding);
       uVar1 = uVar1 - 1;
     } while (uVar1 != 0);
   }

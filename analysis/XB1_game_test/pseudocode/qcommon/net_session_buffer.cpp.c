@@ -2,39 +2,39 @@
 
 // 1413EEFD0  Register  (qcommon/net_session_buffer.cpp:6)
 
-NetSession * __thiscall NetSessionBuffer::Register(NetSessionBuffer *this,XSECURITY_INFO *param_1)
+NetSession * __thiscall NetSessionBuffer::Register(NetSessionBuffer *this,XSECURITY_INFO *security)
 
 {
   bool bVar1;
   bdSecurityID *this_00;
-  bdSecurityID *pbVar2;
+  bdSecurityID *other;
   bdSecurityKey *this_01;
-  bdSecurityKey *pbVar3;
+  bdSecurityKey *other_00;
+  int iVar2;
+  int iVar3;
   int iVar4;
-  int iVar5;
-  int iVar6;
   NetSession *this_02;
   
-  iVar4 = -1;
-  iVar6 = 0;
+  iVar2 = -1;
+  iVar4 = 0;
   do {
-    this_00 = NetSession::GetSecurityId(this->m_sessions + iVar6);
-    pbVar2 = XSECURITY_INFO::GetId(param_1);
-    bVar1 = bdSecurityID::operator==(this_00,pbVar2);
-    iVar5 = iVar6;
+    this_00 = NetSession::GetSecurityId(this->m_sessions + iVar4);
+    other = XSECURITY_INFO::GetId(security);
+    bVar1 = bdSecurityID::operator==(this_00,other);
+    iVar3 = iVar4;
     if (bVar1) break;
-    if ((iVar4 == -1) && (bVar1 = NetSession::IsValid(this->m_sessions + iVar6), !bVar1)) {
-      iVar4 = iVar6;
+    if ((iVar2 == -1) && (bVar1 = NetSession::IsValid(this->m_sessions + iVar4), !bVar1)) {
+      iVar2 = iVar4;
     }
-    iVar6 = iVar6 + 1;
-    iVar5 = iVar4;
-  } while (iVar6 < 0x100);
-  if (iVar5 == -1) {
+    iVar4 = iVar4 + 1;
+    iVar3 = iVar2;
+  } while (iVar4 < 0x100);
+  if (iVar3 == -1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_session_buffer.cpp",0x1b,
                        ASSERT_TYPE_ASSERT,"(registerIndex != -1)","%s\n\tRan out of session slots");
   }
-  this_02 = this->m_sessions + iVar5;
+  this_02 = this->m_sessions + iVar3;
   bVar1 = NetSession::IsValid(this_02);
   if ((!bVar1) && (bVar1 = NET_IsConnectionThread(), !bVar1)) {
                     /* WARNING: Subroutine does not return */
@@ -44,11 +44,11 @@ NetSession * __thiscall NetSessionBuffer::Register(NetSessionBuffer *this,XSECUR
   }
   bVar1 = NetSession::IsValid(this_02);
   if (!bVar1) {
-    NetSession::Init(this_02,param_1);
+    NetSession::Init(this_02,security);
   }
   this_01 = NetSession::GetSecurityKey(this_02);
-  pbVar3 = XSECURITY_INFO::GetKey(param_1);
-  bVar1 = bdSecurityKey::operator==(this_01,pbVar3);
+  other_00 = XSECURITY_INFO::GetKey(security);
+  bVar1 = bdSecurityKey::operator==(this_01,other_00);
   if (bVar1) {
     return this_02;
   }
@@ -75,7 +75,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 1413EEF50  Get  (qcommon/net_session_buffer.cpp:44)
 
-NetSession * __thiscall NetSessionBuffer::Get(NetSessionBuffer *this,bdSecurityID *param_1)
+NetSession * __thiscall NetSessionBuffer::Get(NetSessionBuffer *this,bdSecurityID *id)
 
 {
   bool bVar1;
@@ -85,7 +85,7 @@ NetSession * __thiscall NetSessionBuffer::Get(NetSessionBuffer *this,bdSecurityI
   iVar2 = 0;
   do {
     this_00 = NetSession::GetSecurityId(this->m_sessions + iVar2);
-    bVar1 = bdSecurityID::operator==(this_00,param_1);
+    bVar1 = bdSecurityID::operator==(this_00,id);
     if (bVar1) {
       return this->m_sessions + iVar2;
     }

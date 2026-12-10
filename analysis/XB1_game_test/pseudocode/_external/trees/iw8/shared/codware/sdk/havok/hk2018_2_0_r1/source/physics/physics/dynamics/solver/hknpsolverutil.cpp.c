@@ -3,24 +3,24 @@
 // 1430202F0  initSolverJacGrids  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/dynamics/solver/hknpsolverutil.cpp:34)
 
 void __cdecl
-hknpSolverUtil::initSolverJacGrids(hknpSolverData *param_1,hknpCsAbstractJacGrid *param_2)
+hknpSolverUtil::initSolverJacGrids(hknpSolverData *solverData,hknpCsAbstractJacGrid *grids)
 
 {
-  param_2->m_stride = 0x30;
-  param_2->m_size = *(int *)&(param_1->m_jacConstraintsGrid).field_0x8;
-  param_2->m_ranges = *(uchar **)&param_1->m_jacConstraintsGrid;
-  param_2->m_lastEntries = *(uchar ***)&(param_1->m_jacConstraintsGrid).field_0x10;
-  param_2->m_occupancy = *(hkBool **)&(param_1->m_jacConstraintsGrid).field_0x20;
-  param_2[1].m_stride = 0x40;
-  param_2[1].m_size = *(int *)&(param_1->m_jacMovingGrid).field_0x8;
-  param_2[1].m_ranges = *(uchar **)&param_1->m_jacMovingGrid;
-  param_2[1].m_lastEntries = *(uchar ***)&(param_1->m_jacMovingGrid).field_0x10;
-  param_2[1].m_occupancy = *(hkBool **)&(param_1->m_jacMovingGrid).field_0x20;
-  param_2[2].m_stride = 0x40;
-  param_2[2].m_size = *(int *)&(param_1->m_jacFixedGrid).field_0x8;
-  param_2[2].m_ranges = *(uchar **)&param_1->m_jacFixedGrid;
-  param_2[2].m_lastEntries = *(uchar ***)&(param_1->m_jacFixedGrid).field_0x10;
-  param_2[2].m_occupancy = *(hkBool **)&(param_1->m_jacFixedGrid).field_0x20;
+  grids->m_stride = 0x30;
+  grids->m_size = *(int *)&(solverData->m_jacConstraintsGrid).field_0x8;
+  grids->m_ranges = *(uchar **)&solverData->m_jacConstraintsGrid;
+  grids->m_lastEntries = *(uchar ***)&(solverData->m_jacConstraintsGrid).field_0x10;
+  grids->m_occupancy = *(hkBool **)&(solverData->m_jacConstraintsGrid).field_0x20;
+  grids[1].m_stride = 0x40;
+  grids[1].m_size = *(int *)&(solverData->m_jacMovingGrid).field_0x8;
+  grids[1].m_ranges = *(uchar **)&solverData->m_jacMovingGrid;
+  grids[1].m_lastEntries = *(uchar ***)&(solverData->m_jacMovingGrid).field_0x10;
+  grids[1].m_occupancy = *(hkBool **)&(solverData->m_jacMovingGrid).field_0x20;
+  grids[2].m_stride = 0x40;
+  grids[2].m_size = *(int *)&(solverData->m_jacFixedGrid).field_0x8;
+  grids[2].m_ranges = *(uchar **)&solverData->m_jacFixedGrid;
+  grids[2].m_lastEntries = *(uchar ***)&(solverData->m_jacFixedGrid).field_0x10;
+  grids[2].m_occupancy = *(hkBool **)&(solverData->m_jacFixedGrid).field_0x20;
   return;
 }
 
@@ -33,9 +33,9 @@ hknpSolverUtil::initSolverJacGrids(hknpSolverData *param_1,hknpCsAbstractJacGrid
 
 void __cdecl
 hknpSolverUtil::solveSt
-          (hknpSimulationContext *param_1,hknpSimulationThreadContext *param_2,
-          hknpCsAbstractJacGrid *param_3,hknpSolverVelocity *param_4,hknpSolverSumVelocity *param_5,
-          int param_6,hkBlockStream *param_7)
+          (hknpSimulationContext *simulationContext,hknpSimulationThreadContext *tl,
+          hknpCsAbstractJacGrid *jacGrids,hknpSolverVelocity *solverVel,
+          hknpSolverSumVelocity *solverSumVel,int numSolverVel,hkBlockStream *solverTempsStream)
 
 {
   hknpWorldEx *phVar1;
@@ -43,10 +43,10 @@ hknpSolverUtil::solveSt
   longlong *plVar3;
   hkMonitorStream *this;
   uchar *puVar4;
-  char *pcVar5;
-  uint *puVar6;
-  int iVar7;
-  uchar **ppuVar8;
+  char *cmdAndName;
+  uint *solverVelOkToDeactivateBits;
+  int iVar5;
+  uchar **ppuVar6;
   undefined1 auStackY_2e8 [32];
   int local_278;
   longlong local_260;
@@ -57,7 +57,7 @@ hknpSolverUtil::solveSt
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_2e8;
-  phVar1 = param_2->m_world;
+  phVar1 = tl->m_world;
   lVar2 = *(longlong *)&phVar1->field_0x4b0;
   this = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
   if (this != (hkMonitorStream *)0x0) {
@@ -65,73 +65,72 @@ hknpSolverUtil::solveSt
   }
   local_148.m_bodies = *(hknpBody **)&phVar1->field_0x38;
   local_148.m_motions = *(hknpMotion **)&phVar1->field_0x178;
-  local_148.m_solverSumVelocities = param_5;
-  param_2->m_solverStepInfo = &local_148;
+  local_148.m_solverSumVelocities = solverSumVel;
+  tl->m_solverStepInfo = &local_148;
   local_230.m_accessSize.member = 0;
   local_230.m_blockStream = (hkBlockStream *)0x0;
   local_148.m_solverInfo = (hknpSolverInfo *)&phVar1->field_0x750;
-  local_148.m_solverVelocities = param_4;
-  hkBlockStream::Writer::setToEndOfStream(&local_230,param_2->m_blockAllocator,param_7);
-  iVar7 = 0;
+  local_148.m_solverVelocities = solverVel;
+  hkBlockStream::Writer::setToEndOfStream(&local_230,tl->m_blockAllocator,solverTempsStream);
+  iVar5 = 0;
   if (0 < *(int *)&phVar1->field_0x828) {
     do {
       local_278 = 0;
       if (0 < *(int *)&phVar1->field_0x830) {
         do {
           hknpSolverStep::init
-                    (&local_88,(hknpSolverInfo *)&phVar1->field_0x750,iVar7,local_278,this);
+                    (&local_88,(hknpSolverInfo *)&phVar1->field_0x750,iVar5,local_278,this);
           local_260 = 3;
-          ppuVar8 = &param_3->m_ranges;
+          ppuVar6 = &jacGrids->m_ranges;
           do {
-            puVar4 = *ppuVar8;
+            puVar4 = *ppuVar6;
             if (*(int *)(puVar4 + 0xc) != 0) {
               do {
-                if (iVar7 == 0) {
+                if (iVar5 == 0) {
                   if (this != (hkMonitorStream *)0x0) {
-                    pcVar5 = "StSolveJacobians0";
+                    cmdAndName = "StSolveJacobians0";
                     goto LAB_14302053e;
                   }
                 }
-                else if (iVar7 == 1) {
+                else if (iVar5 == 1) {
                   if (this != (hkMonitorStream *)0x0) {
-                    pcVar5 = "StSolveJacobians1";
+                    cmdAndName = "StSolveJacobians1";
                     goto LAB_14302053e;
                   }
                 }
-                else if (iVar7 == 3) {
+                else if (iVar5 == 3) {
                   if (this != (hkMonitorStream *)0x0) {
-                    pcVar5 = "StSolveJacobians3";
+                    cmdAndName = "StSolveJacobians3";
                     goto LAB_14302053e;
                   }
                 }
                 else if (this != (hkMonitorStream *)0x0) {
-                  pcVar5 = "StSolveJacobians2";
+                  cmdAndName = "StSolveJacobians2";
 LAB_14302053e:
-                  hkMonitorStream::timerSplitList(this,pcVar5);
+                  hkMonitorStream::timerSplitList(this,cmdAndName);
                 }
                 plVar3 = *(longlong **)(lVar2 + 0x12a8 + (ulonglong)puVar4[0x20] * 8);
-                puVar4 = (uchar *)(**(code **)(*plVar3 + 0x18))(plVar3,param_2,&local_148,&local_88)
-                ;
+                puVar4 = (uchar *)(**(code **)(*plVar3 + 0x18))(plVar3,tl,&local_148,&local_88);
               } while (puVar4 != (uchar *)0x0);
             }
-            ppuVar8 = ppuVar8 + 4;
+            ppuVar6 = ppuVar6 + 4;
             local_260 = local_260 + -1;
           } while (local_260 != 0);
           local_278 = local_278 + 1;
         } while (local_278 < *(int *)&phVar1->field_0x830);
       }
-      if (iVar7 < *(int *)&phVar1->field_0x828 + -1) {
+      if (iVar5 < *(int *)&phVar1->field_0x828 + -1) {
         if (this != (hkMonitorStream *)0x0) {
           hkMonitorStream::timerSplitList(this,"StSubIntegrate");
         }
         hknpSolverIntegrator::subIntegrate
-                  (param_2,&local_88,param_4,param_5,param_6,(hknpSolverInfo *)&phVar1->field_0x750,
-                   param_2->m_motionProperties);
+                  (tl,&local_88,solverVel,solverSumVel,numSolverVel,
+                   (hknpSolverInfo *)&phVar1->field_0x750,tl->m_motionProperties);
       }
-      iVar7 = iVar7 + 1;
-    } while (iVar7 < *(int *)&phVar1->field_0x828);
+      iVar5 = iVar5 + 1;
+    } while (iVar5 < *(int *)&phVar1->field_0x828);
   }
-  puVar4 = param_3->m_ranges;
+  puVar4 = jacGrids->m_ranges;
   puVar4[0] = '\0';
   puVar4[1] = '\0';
   puVar4[2] = '\0';
@@ -152,9 +151,9 @@ LAB_14302053e:
   puVar4[0x15] = '\0';
   puVar4[0x16] = '\0';
   puVar4[0x17] = '\0';
-  *param_3->m_lastEntries = param_3->m_ranges;
-  param_3->m_occupancy->m_bool = '\0';
-  puVar4 = param_3[1].m_ranges;
+  *jacGrids->m_lastEntries = jacGrids->m_ranges;
+  jacGrids->m_occupancy->m_bool = '\0';
+  puVar4 = jacGrids[1].m_ranges;
   puVar4[0] = '\0';
   puVar4[1] = '\0';
   puVar4[2] = '\0';
@@ -175,9 +174,9 @@ LAB_14302053e:
   puVar4[0x15] = '\0';
   puVar4[0x16] = '\0';
   puVar4[0x17] = '\0';
-  *param_3[1].m_lastEntries = param_3[1].m_ranges;
-  (param_3[1].m_occupancy)->m_bool = '\0';
-  puVar4 = param_3[2].m_ranges;
+  *jacGrids[1].m_lastEntries = jacGrids[1].m_ranges;
+  (jacGrids[1].m_occupancy)->m_bool = '\0';
+  puVar4 = jacGrids[2].m_ranges;
   puVar4[0] = '\0';
   puVar4[1] = '\0';
   puVar4[2] = '\0';
@@ -198,32 +197,32 @@ LAB_14302053e:
   puVar4[0x15] = '\0';
   puVar4[0x16] = '\0';
   puVar4[0x17] = '\0';
-  *param_3[2].m_lastEntries = param_3[2].m_ranges;
-  (param_3[2].m_occupancy)->m_bool = '\0';
+  *jacGrids[2].m_lastEntries = jacGrids[2].m_ranges;
+  (jacGrids[2].m_occupancy)->m_bool = '\0';
   if (this != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerSplitList(this,"StSubIntegrateLast");
   }
-  puVar6 = (uint *)0x0;
+  solverVelOkToDeactivateBits = (uint *)0x0;
   local_208.m_bodies = *(hknpBody **)&phVar1->field_0x38;
-  local_208.m_qualities = param_2->m_qualities;
+  local_208.m_qualities = tl->m_qualities;
   local_208.m_spaceSplitter = *(hknpSpaceSplitter **)&phVar1->field_0x4d0;
   local_208.m_intSpaceUtil = (hkAabb24_16_24_Codec *)&phVar1->field_0x4f0;
-  param_2->m_solverStepInfo = &local_208;
+  tl->m_solverStepInfo = &local_208;
   local_208.m_motionGridEntriesStart = (hknpIdxRange *)0x0;
   local_208.m_solverData = (hknpSolverData *)0x0;
-  iVar7 = 0;
+  iVar5 = 0;
   local_208.m_updateBodiesOnLastSubIntegrationStep = 0;
   if (phVar1->field_0x8d8 != '\0') {
-    puVar6 = *(uint **)&param_2->m_deactivationData->m_solverVelOkToDeactivate;
-    iVar7 = *(int *)&(param_2->m_deactivationData->m_solverVelOkToDeactivate).field_0x10;
+    solverVelOkToDeactivateBits = *(uint **)&tl->m_deactivationData->m_solverVelOkToDeactivate;
+    iVar5 = *(int *)&(tl->m_deactivationData->m_solverVelOkToDeactivate).field_0x10;
   }
-  local_208.m_simulationContext = param_1;
+  local_208.m_simulationContext = simulationContext;
   local_208.m_solverInfo = (hknpSolverInfo *)&phVar1->field_0x750;
   hknpSolverIntegrator::subIntegrateLastStep
-            (&local_88,param_4,param_5,param_6,*(hknpMotion **)&phVar1->field_0x178,
+            (&local_88,solverVel,solverSumVel,numSolverVel,*(hknpMotion **)&phVar1->field_0x178,
              *(hknpDeactivationState **)(*(longlong *)&phVar1->field_0x8e0 + 0x388),
-             param_2->m_motionProperties,&local_208,param_2,param_2->m_spaceSplitterData,puVar6,0,
-             iVar7);
+             tl->m_motionProperties,&local_208,tl,tl->m_spaceSplitterData,
+             solverVelOkToDeactivateBits,0,iVar5);
   hkBlockStream::Writer::finalize(&local_230);
   if (this != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerEndList(this,"lt");
@@ -237,8 +236,8 @@ LAB_14302053e:
 
 void __cdecl
 hknpSolverUtil::calculateProjectedPointVelocitiesUsingIntegratedVelocities
-          (hkSimdFloat32 *param_1,hkcdManifold4 *param_2,hknpMotion *param_3,hknpMotion *param_4,
-          hkVector4f *param_5)
+          (hkSimdFloat32 *dt,hkcdManifold4 *manifold,hknpMotion *motionA,hknpMotion *motionB,
+          hkVector4f *projectedPointVelocitiesOut)
 
 {
   __m128 _Var1;
@@ -278,47 +277,47 @@ hknpSolverUtil::calculateProjectedPointVelocitiesUsingIntegratedVelocities
   undefined1 auVar35 [16];
   undefined1 auVar36 [16];
   
-  auVar8 = *(undefined1 (*) [16])(param_2->m_normal).m_quad.m128_f32;
-  auVar7 = vsubps_avx((undefined1  [16])(param_3->m_previousStepLinearVelocity).m_quad,
-                      (undefined1  [16])(param_4->m_previousStepLinearVelocity).m_quad);
+  auVar8 = *(undefined1 (*) [16])(manifold->m_normal).m_quad.m128_f32;
+  auVar7 = vsubps_avx((undefined1  [16])(motionA->m_previousStepLinearVelocity).m_quad,
+                      (undefined1  [16])(motionB->m_previousStepLinearVelocity).m_quad);
   auVar3 = vdpps_avx(auVar8,auVar7,0x7f);
   auVar4._0_4_ = auVar3._0_4_ * auVar8._0_4_;
   auVar4._4_4_ = auVar3._4_4_ * auVar8._4_4_;
   auVar4._8_4_ = auVar3._8_4_ * auVar8._8_4_;
   auVar4._12_4_ = auVar3._12_4_ * auVar8._12_4_;
   auVar8 = vsubps_avx(auVar7,auVar4);
-  fVar15 = auVar8._0_4_ * (param_1->m_real).m128_f32[0];
-  fVar26 = auVar8._4_4_ * (param_1->m_real).m128_f32[1];
-  fVar27 = auVar8._8_4_ * (param_1->m_real).m128_f32[2];
-  fVar28 = auVar8._12_4_ * (param_1->m_real).m128_f32[3];
-  auVar33._0_4_ = fVar15 + param_2->m_positions[1].m_quad.m128_f32[0];
-  auVar33._4_4_ = fVar26 + param_2->m_positions[1].m_quad.m128_f32[1];
-  auVar33._8_4_ = fVar27 + param_2->m_positions[1].m_quad.m128_f32[2];
-  auVar33._12_4_ = fVar28 + param_2->m_positions[1].m_quad.m128_f32[3];
-  auVar29._0_4_ = fVar15 + param_2->m_positions[3].m_quad.m128_f32[0];
-  auVar29._4_4_ = fVar26 + param_2->m_positions[3].m_quad.m128_f32[1];
-  auVar29._8_4_ = fVar27 + param_2->m_positions[3].m_quad.m128_f32[2];
-  auVar29._12_4_ = fVar28 + param_2->m_positions[3].m_quad.m128_f32[3];
-  auVar32._0_4_ = fVar15 + param_2->m_positions[2].m_quad.m128_f32[0];
-  auVar32._4_4_ = fVar26 + param_2->m_positions[2].m_quad.m128_f32[1];
-  auVar32._8_4_ = fVar27 + param_2->m_positions[2].m_quad.m128_f32[2];
-  auVar32._12_4_ = fVar28 + param_2->m_positions[2].m_quad.m128_f32[3];
-  _Var1 = (param_3->m_centerOfMass).m_quad;
-  _Var2 = (param_4->m_centerOfMass).m_quad;
-  auVar34._0_4_ = fVar15 + param_2->m_positions[0].m_quad.m128_f32[0];
-  auVar34._4_4_ = fVar26 + param_2->m_positions[0].m_quad.m128_f32[1];
-  auVar34._8_4_ = fVar27 + param_2->m_positions[0].m_quad.m128_f32[2];
-  auVar34._12_4_ = fVar28 + param_2->m_positions[0].m_quad.m128_f32[3];
+  fVar15 = auVar8._0_4_ * (dt->m_real).m128_f32[0];
+  fVar26 = auVar8._4_4_ * (dt->m_real).m128_f32[1];
+  fVar27 = auVar8._8_4_ * (dt->m_real).m128_f32[2];
+  fVar28 = auVar8._12_4_ * (dt->m_real).m128_f32[3];
+  auVar33._0_4_ = fVar15 + manifold->m_positions[1].m_quad.m128_f32[0];
+  auVar33._4_4_ = fVar26 + manifold->m_positions[1].m_quad.m128_f32[1];
+  auVar33._8_4_ = fVar27 + manifold->m_positions[1].m_quad.m128_f32[2];
+  auVar33._12_4_ = fVar28 + manifold->m_positions[1].m_quad.m128_f32[3];
+  auVar29._0_4_ = fVar15 + manifold->m_positions[3].m_quad.m128_f32[0];
+  auVar29._4_4_ = fVar26 + manifold->m_positions[3].m_quad.m128_f32[1];
+  auVar29._8_4_ = fVar27 + manifold->m_positions[3].m_quad.m128_f32[2];
+  auVar29._12_4_ = fVar28 + manifold->m_positions[3].m_quad.m128_f32[3];
+  auVar32._0_4_ = fVar15 + manifold->m_positions[2].m_quad.m128_f32[0];
+  auVar32._4_4_ = fVar26 + manifold->m_positions[2].m_quad.m128_f32[1];
+  auVar32._8_4_ = fVar27 + manifold->m_positions[2].m_quad.m128_f32[2];
+  auVar32._12_4_ = fVar28 + manifold->m_positions[2].m_quad.m128_f32[3];
+  _Var1 = (motionA->m_centerOfMass).m_quad;
+  _Var2 = (motionB->m_centerOfMass).m_quad;
+  auVar34._0_4_ = fVar15 + manifold->m_positions[0].m_quad.m128_f32[0];
+  auVar34._4_4_ = fVar26 + manifold->m_positions[0].m_quad.m128_f32[1];
+  auVar34._8_4_ = fVar27 + manifold->m_positions[0].m_quad.m128_f32[2];
+  auVar34._12_4_ = fVar28 + manifold->m_positions[0].m_quad.m128_f32[3];
   auVar22 = vsubps_avx(auVar34,(undefined1  [16])_Var2);
   auVar10 = vsubps_avx(auVar32,(undefined1  [16])_Var1);
   auVar11 = vsubps_avx(auVar29,(undefined1  [16])_Var1);
   auVar12 = vsubps_avx(auVar34,(undefined1  [16])_Var1);
-  auVar8 = *(undefined1 (*) [16])(param_3->m_orientation).m_vec.m_quad.m128_f32;
+  auVar8 = *(undefined1 (*) [16])(motionA->m_orientation).m_vec.m_quad.m128_f32;
   auVar13 = vsubps_avx(auVar33,(undefined1  [16])_Var1);
   auVar14 = vsubps_avx(auVar33,(undefined1  [16])_Var2);
   auVar29 = vsubps_avx(auVar29,(undefined1  [16])_Var2);
   auVar25 = vsubps_avx(auVar32,(undefined1  [16])_Var2);
-  auVar7 = *(undefined1 (*) [16])(param_3->m_previousStepAngularVelocityLocal).m_quad.m128_f32;
+  auVar7 = *(undefined1 (*) [16])(motionA->m_previousStepAngularVelocityLocal).m_quad.m128_f32;
   auVar4 = vshufps_avx(auVar7,auVar7,0xc9);
   auVar30._0_4_ = auVar4._0_4_ * auVar8._0_4_;
   auVar30._4_4_ = auVar4._4_4_ * auVar8._4_4_;
@@ -332,7 +331,7 @@ hknpSolverUtil::calculateProjectedPointVelocitiesUsingIntegratedVelocities
   auVar16._12_4_ = auVar4._12_4_ * auVar7._12_4_;
   auVar6 = vsubps_avx(auVar30,auVar16);
   auVar16 = vdpps_avx(auVar8,auVar7,0x7f);
-  auVar4 = *(undefined1 (*) [16])(param_4->m_orientation).m_vec.m_quad.m128_f32;
+  auVar4 = *(undefined1 (*) [16])(motionB->m_orientation).m_vec.m_quad.m128_f32;
   fVar15 = auVar9._0_4_;
   auVar5._0_4_ = fVar15 * fVar15;
   fVar26 = auVar9._4_4_;
@@ -347,7 +346,7 @@ hknpSolverUtil::calculateProjectedPointVelocitiesUsingIntegratedVelocities
   fVar26 = auVar5._4_4_ * auVar7._4_4_ + auVar16._4_4_ * auVar8._4_4_ + auVar9._4_4_ * fVar26;
   fVar27 = auVar5._8_4_ * auVar7._8_4_ + auVar16._8_4_ * auVar8._8_4_ + auVar9._8_4_ * fVar27;
   fVar28 = auVar5._12_4_ * auVar7._12_4_ + auVar16._12_4_ * auVar8._12_4_ + auVar9._12_4_ * fVar28;
-  auVar8 = *(undefined1 (*) [16])(param_4->m_previousStepAngularVelocityLocal).m_quad.m128_f32;
+  auVar8 = *(undefined1 (*) [16])(motionB->m_previousStepAngularVelocityLocal).m_quad.m128_f32;
   auVar35._0_4_ = fVar15 + fVar15;
   auVar35._4_4_ = fVar26 + fVar26;
   auVar35._8_4_ = fVar27 + fVar27;
@@ -484,7 +483,7 @@ hknpSolverUtil::calculateProjectedPointVelocitiesUsingIntegratedVelocities
   auVar7 = vshufps_avx(auVar11,auVar11,0xc9);
   auVar16 = vsubps_avx(auVar16,auVar10);
   auVar10 = vsubps_avx(auVar4,auVar7);
-  _Var1 = (param_2->m_normal).m_quad;
+  _Var1 = (manifold->m_normal).m_quad;
   auVar4 = vsubps_avx(auVar8,auVar22);
   auVar8 = vdpps_avx(auVar9,(undefined1  [16])_Var1,0x7f);
   auVar7 = vdpps_avx(auVar16,(undefined1  [16])_Var1,0x7f);
@@ -493,10 +492,10 @@ hknpSolverUtil::calculateProjectedPointVelocitiesUsingIntegratedVelocities
   auVar7 = vunpcklps_avx(auVar7,auVar16);
   auVar8 = vunpcklps_avx(auVar8,auVar4);
   auVar8 = vmovlhps_avx(auVar8,auVar7);
-  (param_5->m_quad).m128_f32[0] = auVar8._0_4_ + auVar3._0_4_;
-  (param_5->m_quad).m128_f32[1] = auVar8._4_4_ + auVar3._4_4_;
-  (param_5->m_quad).m128_f32[2] = auVar8._8_4_ + auVar3._8_4_;
-  (param_5->m_quad).m128_f32[3] = auVar8._12_4_ + auVar3._12_4_;
+  (projectedPointVelocitiesOut->m_quad).m128_f32[0] = auVar8._0_4_ + auVar3._0_4_;
+  (projectedPointVelocitiesOut->m_quad).m128_f32[1] = auVar8._4_4_ + auVar3._4_4_;
+  (projectedPointVelocitiesOut->m_quad).m128_f32[2] = auVar8._8_4_ + auVar3._8_4_;
+  (projectedPointVelocitiesOut->m_quad).m128_f32[3] = auVar8._12_4_ + auVar3._12_4_;
   return;
 }
 
@@ -506,7 +505,8 @@ hknpSolverUtil::calculateProjectedPointVelocitiesUsingIntegratedVelocities
 
 void __cdecl
 hknpSolverUtil::calculateProjectedPointVelocities
-          (hkcdManifold4 *param_1,hknpMotion *param_2,hknpMotion *param_3,hkVector4f *param_4)
+          (hkcdManifold4 *manifold,hknpMotion *motionA,hknpMotion *motionB,
+          hkVector4f *projectedPointVelocitiesOut)
 
 {
   __m128 _Var1;
@@ -543,21 +543,21 @@ hknpSolverUtil::calculateProjectedPointVelocities
   undefined1 auVar32 [16];
   undefined1 auVar33 [16];
   
-  _Var1 = (param_3->m_centerOfMass).m_quad;
-  _Var2 = (param_2->m_centerOfMass).m_quad;
-  _Var3 = param_1->m_positions[0].m_quad;
-  auVar4 = *(undefined1 (*) [16])(param_2->m_orientation).m_vec.m_quad.m128_f32;
+  _Var1 = (motionB->m_centerOfMass).m_quad;
+  _Var2 = (motionA->m_centerOfMass).m_quad;
+  _Var3 = manifold->m_positions[0].m_quad;
+  auVar4 = *(undefined1 (*) [16])(motionA->m_orientation).m_vec.m_quad.m128_f32;
   auVar12 = vsubps_avx((undefined1  [16])_Var3,(undefined1  [16])_Var2);
-  auVar13 = vsubps_avx((undefined1  [16])param_1->m_positions[1].m_quad,(undefined1  [16])_Var2);
+  auVar13 = vsubps_avx((undefined1  [16])manifold->m_positions[1].m_quad,(undefined1  [16])_Var2);
   auVar11 = vshufps_avx(auVar4,auVar4,0xff);
-  auVar14 = vsubps_avx((undefined1  [16])param_1->m_positions[2].m_quad,(undefined1  [16])_Var2);
-  auVar15 = vsubps_avx((undefined1  [16])param_1->m_positions[3].m_quad,(undefined1  [16])_Var2);
+  auVar14 = vsubps_avx((undefined1  [16])manifold->m_positions[2].m_quad,(undefined1  [16])_Var2);
+  auVar15 = vsubps_avx((undefined1  [16])manifold->m_positions[3].m_quad,(undefined1  [16])_Var2);
   auVar24 = vsubps_avx((undefined1  [16])_Var3,(undefined1  [16])_Var1);
-  auVar25 = vsubps_avx((undefined1  [16])param_1->m_positions[1].m_quad,(undefined1  [16])_Var1);
-  _Var2 = (param_1->m_normal).m_quad;
-  auVar26 = vsubps_avx((undefined1  [16])param_1->m_positions[2].m_quad,(undefined1  [16])_Var1);
-  auVar9 = *(undefined1 (*) [16])(param_2->m_angularVelocityLocalAndSpeedLimit).m_quad.m128_f32;
-  auVar5 = vsubps_avx((undefined1  [16])param_1->m_positions[3].m_quad,(undefined1  [16])_Var1);
+  auVar25 = vsubps_avx((undefined1  [16])manifold->m_positions[1].m_quad,(undefined1  [16])_Var1);
+  _Var2 = (manifold->m_normal).m_quad;
+  auVar26 = vsubps_avx((undefined1  [16])manifold->m_positions[2].m_quad,(undefined1  [16])_Var1);
+  auVar9 = *(undefined1 (*) [16])(motionA->m_angularVelocityLocalAndSpeedLimit).m_quad.m128_f32;
+  auVar5 = vsubps_avx((undefined1  [16])manifold->m_positions[3].m_quad,(undefined1  [16])_Var1);
   auVar8 = vshufps_avx(auVar9,auVar9,0xc9);
   auVar30._0_4_ = auVar8._0_4_ * auVar4._0_4_;
   auVar30._4_4_ = auVar8._4_4_ * auVar4._4_4_;
@@ -570,7 +570,7 @@ hknpSolverUtil::calculateProjectedPointVelocities
   auVar17._12_4_ = auVar8._12_4_ * auVar9._12_4_;
   auVar7 = vsubps_avx(auVar30,auVar17);
   auVar10 = vdpps_avx(auVar4,auVar9,0x7f);
-  auVar8 = *(undefined1 (*) [16])(param_3->m_orientation).m_vec.m_quad.m128_f32;
+  auVar8 = *(undefined1 (*) [16])(motionB->m_orientation).m_vec.m_quad.m128_f32;
   fVar16 = auVar11._0_4_;
   auVar6._0_4_ = fVar16 * fVar16;
   fVar27 = auVar11._4_4_;
@@ -585,7 +585,7 @@ hknpSolverUtil::calculateProjectedPointVelocities
   fVar27 = auVar6._4_4_ * auVar9._4_4_ + auVar10._4_4_ * auVar4._4_4_ + auVar11._4_4_ * fVar27;
   fVar28 = auVar6._8_4_ * auVar9._8_4_ + auVar10._8_4_ * auVar4._8_4_ + auVar11._8_4_ * fVar28;
   fVar29 = auVar6._12_4_ * auVar9._12_4_ + auVar10._12_4_ * auVar4._12_4_ + auVar11._12_4_ * fVar29;
-  auVar4 = *(undefined1 (*) [16])(param_3->m_angularVelocityLocalAndSpeedLimit).m_quad.m128_f32;
+  auVar4 = *(undefined1 (*) [16])(motionB->m_angularVelocityLocalAndSpeedLimit).m_quad.m128_f32;
   auVar32._0_4_ = fVar16 + fVar16;
   auVar32._4_4_ = fVar27 + fVar27;
   auVar32._8_4_ = fVar28 + fVar28;
@@ -723,8 +723,8 @@ hknpSolverUtil::calculateProjectedPointVelocities
   auVar10 = vsubps_avx(auVar10,auVar14);
   auVar4 = vsubps_avx(auVar4,auVar11);
   auVar4 = vdpps_avx(auVar4,(undefined1  [16])_Var2,0x7f);
-  auVar11 = vsubps_avx((undefined1  [16])(param_2->m_linearVelocityAndSpeedLimit).m_quad,
-                       (undefined1  [16])(param_3->m_linearVelocityAndSpeedLimit).m_quad);
+  auVar11 = vsubps_avx((undefined1  [16])(motionA->m_linearVelocityAndSpeedLimit).m_quad,
+                       (undefined1  [16])(motionB->m_linearVelocityAndSpeedLimit).m_quad);
   auVar12 = vsubps_avx(auVar9,auVar12);
   auVar9 = vdpps_avx(auVar8,(undefined1  [16])_Var2,0x7f);
   auVar8 = vdpps_avx(auVar10,(undefined1  [16])_Var2,0x7f);
@@ -733,10 +733,10 @@ hknpSolverUtil::calculateProjectedPointVelocities
   auVar4 = vdpps_avx((undefined1  [16])_Var2,auVar11,0x7f);
   auVar9 = vunpcklps_avx(auVar9,auVar8);
   auVar9 = vmovlhps_avx(auVar10,auVar9);
-  (param_4->m_quad).m128_f32[0] = auVar4._0_4_ + auVar9._0_4_;
-  (param_4->m_quad).m128_f32[1] = auVar4._4_4_ + auVar9._4_4_;
-  (param_4->m_quad).m128_f32[2] = auVar4._8_4_ + auVar9._8_4_;
-  (param_4->m_quad).m128_f32[3] = auVar4._12_4_ + auVar9._12_4_;
+  (projectedPointVelocitiesOut->m_quad).m128_f32[0] = auVar4._0_4_ + auVar9._0_4_;
+  (projectedPointVelocitiesOut->m_quad).m128_f32[1] = auVar4._4_4_ + auVar9._4_4_;
+  (projectedPointVelocitiesOut->m_quad).m128_f32[2] = auVar4._8_4_ + auVar9._8_4_;
+  (projectedPointVelocitiesOut->m_quad).m128_f32[3] = auVar4._12_4_ + auVar9._12_4_;
   return;
 }
 

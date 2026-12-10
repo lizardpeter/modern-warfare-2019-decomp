@@ -11,8 +11,8 @@
 
 void __cdecl
 LUIElement_ImageStreamer_Layout
-          (LocalClientNum_t param_1,LUIElement *param_2,float param_3,int param_4,lua_State *param_5
-          )
+          (LocalClientNum_t localClientNum,LUIElement *element,float unitScale,int deltaTime,
+          lua_State *luaVM)
 
 {
   int *piVar1;
@@ -32,12 +32,12 @@ LUIElement_ImageStreamer_Layout
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_imagestreamer.cpp"
                        ,0x1b,ASSERT_TYPE_ASSERT,"(Sys_IsUpdateScreenThread())","%s");
   }
-  if (param_2->customElementData == (void *)0x0) {
+  if (element->customElementData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x57,
                        ASSERT_TYPE_ASSERT,"(element->customElementData != 0)","%s");
   }
-  puVar3 = param_2->customElementData;
+  puVar3 = element->customElementData;
   iVar4 = 0;
   piVar1 = (int *)(puVar3 + 200);
   if (0 < *piVar1) {
@@ -88,28 +88,28 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUIElement_SetupImageStreamer__(v
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
 LUIImageStreamer * __cdecl
-LUI_LUIElement_AllocateCustomElementData<LUIImageStreamer>(LUIElement *param_1,lua_State *param_2)
+LUI_LUIElement_AllocateCustomElementData<LUIImageStreamer>(LUIElement *element,lua_State *luaVM)
 
 {
   bool bVar1;
   LUIImageStreamer *_Dst;
   
-  bVar1 = LUI_ElementHasWeakTableEntry(param_1,param_2);
+  bVar1 = LUI_ElementHasWeakTableEntry(element,luaVM);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x30,
                        ASSERT_TYPE_ASSERT,"(LUI_ElementHasWeakTableEntry( element, luaVM ))","%s");
   }
-  LUI_PutElementOnTopOfStack(param_1,param_2);
-  _Dst = lua_newuserdata(param_2,0x648);
-  lua_setfield(param_2,-2,"_customElementData");
-  lua_settop(param_2,-2);
-  if (param_1->customElementData != (void *)0x0) {
+  LUI_PutElementOnTopOfStack(element,luaVM);
+  _Dst = lua_newuserdata(luaVM,0x648);
+  lua_setfield(luaVM,-2,"_customElementData");
+  lua_settop(luaVM,-2);
+  if (element->customElementData != (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x36,
                        ASSERT_TYPE_ASSERT,"(element->customElementData == 0)","%s");
   }
-  param_1->customElementData = _Dst;
+  element->customElementData = _Dst;
   memset(_Dst,0,0x648);
   return _Dst;
 }
@@ -117,18 +117,18 @@ LUI_LUIElement_AllocateCustomElementData<LUIImageStreamer>(LUIElement *param_1,l
 
 // 1425E0BF0  LUI_LuaCall_LUIElement_SetupImageStreamer  (lui/lui_customelement_imagestreamer.cpp:47)
 
-int __cdecl LUI_LuaCall_LUIElement_SetupImageStreamer(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIElement_SetupImageStreamer(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUI_LuaCall_LUIElement_SetupImageStreamer_impl(param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUI_LuaCall_LUIElement_SetupImageStreamer_impl(luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -145,7 +145,7 @@ int __cdecl LUI_LuaCall_LUIElement_SetupImageStreamer(lua_State *param_1)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_LUIElement_SetupImageStreamer_impl(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIElement_SetupImageStreamer_impl(lua_State *luaVM)
 
 {
   bool bVar1;
@@ -153,69 +153,69 @@ int __cdecl LUI_LuaCall_LUIElement_SetupImageStreamer_impl(lua_State *param_1)
   int iVar3;
   uint uVar4;
   uint uVar5;
-  LUIElement *pLVar6;
+  LUIElement *element;
   LUIImageStreamer *_Dst;
-  GfxImage *pGVar7;
-  LUIImageStreamer *pLVar8;
+  GfxImage *image;
+  LUIImageStreamer *pLVar6;
   
-  iVar2 = lua_isuserdata(param_1,1);
+  iVar2 = lua_isuserdata(luaVM,1);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  iVar2 = lua_type(param_1,2);
+  iVar2 = lua_type(luaVM,2);
   if (iVar2 != 5) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  pLVar6 = LUI_ToElement(param_1,1);
-  pLVar6->layoutFunction = LUIElement_ImageStreamer_Layout;
-  pLVar6->usageFlags = pLVar6->usageFlags | RUN_LAYOUT_EVERY_FRAME;
-  if (pLVar6->customElementData == (void *)0x0) {
-    bVar1 = LUI_ElementHasWeakTableEntry(pLVar6,param_1);
+  element = LUI_ToElement(luaVM,1);
+  element->layoutFunction = LUIElement_ImageStreamer_Layout;
+  element->usageFlags = element->usageFlags | RUN_LAYOUT_EVERY_FRAME;
+  if (element->customElementData == (void *)0x0) {
+    bVar1 = LUI_ElementHasWeakTableEntry(element,luaVM);
     if (!bVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x30,
                          ASSERT_TYPE_ASSERT,"(LUI_ElementHasWeakTableEntry( element, luaVM ))","%s")
       ;
     }
-    LUI_PutElementOnTopOfStack(pLVar6,param_1);
-    _Dst = lua_newuserdata(param_1,0x648);
-    lua_setfield(param_1,-2,"_customElementData");
-    lua_settop(param_1,-2);
-    if (pLVar6->customElementData != (void *)0x0) {
+    LUI_PutElementOnTopOfStack(element,luaVM);
+    _Dst = lua_newuserdata(luaVM,0x648);
+    lua_setfield(luaVM,-2,"_customElementData");
+    lua_settop(luaVM,-2);
+    if (element->customElementData != (void *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x36,
                          ASSERT_TYPE_ASSERT,"(element->customElementData == 0)","%s");
     }
-    pLVar6->customElementData = _Dst;
+    element->customElementData = _Dst;
     memset(_Dst,0,0x648);
   }
   else {
-    _Dst = LUI_LUIElement_RetrieveCustomElementData<LUIImageStreamer>(pLVar6,param_1);
+    _Dst = LUI_LUIElement_RetrieveCustomElementData<LUIImageStreamer>(element,luaVM);
   }
   bVar1 = false;
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 == 3) {
-    iVar2 = lua_type(param_1,3);
+    iVar2 = lua_type(luaVM,3);
     if (iVar2 != 1) {
                     /* WARNING: Subroutine does not return */
-      luaL_error(param_1,"%s");
+      luaL_error(luaVM,"%s");
     }
-    iVar2 = lua_toboolean(param_1,3);
+    iVar2 = lua_toboolean(luaVM,3);
     bVar1 = iVar2 != 0;
     if (iVar2 != 0) goto LAB_1425e0e0a;
   }
   _Dst->numHandles = 0;
 LAB_1425e0e0a:
-  lua_pushinteger(param_1,1);
-  lua_gettable(param_1,2);
-  iVar3 = lua_type(param_1,-1);
+  lua_pushinteger(luaVM,1);
+  lua_gettable(luaVM,2);
+  iVar3 = lua_type(luaVM,-1);
   iVar2 = 0;
   do {
     if (iVar3 == 0) {
 LAB_1425e0f1d:
-      lua_settop(param_1,-2);
+      lua_settop(luaVM,-2);
       return 0;
     }
     if ((199 < _Dst->numHandles) || (199 < iVar2)) {
@@ -224,23 +224,23 @@ LAB_1425e0f1d:
                       );
       goto LAB_1425e0f1d;
     }
-    pGVar7 = lua_touserdata(param_1,-1);
-    uVar4 = DB_GetGfxImageIndex(pGVar7);
-    lua_settop(param_1,-2);
-    if ((bVar1) && (iVar3 = 0, pLVar8 = _Dst, 0 < _Dst->numHandles)) {
+    image = lua_touserdata(luaVM,-1);
+    uVar4 = DB_GetGfxImageIndex(image);
+    lua_settop(luaVM,-2);
+    if ((bVar1) && (iVar3 = 0, pLVar6 = _Dst, 0 < _Dst->numHandles)) {
       do {
-        uVar5 = DB_GetGfxImageIndex(pLVar8->handles[0]);
+        uVar5 = DB_GetGfxImageIndex(pLVar6->handles[0]);
         if (uVar4 == uVar5) goto LAB_1425e0ec6;
         iVar3 = iVar3 + 1;
-        pLVar8 = (LUIImageStreamer *)(pLVar8->handles + 1);
+        pLVar6 = (LUIImageStreamer *)(pLVar6->handles + 1);
       } while (iVar3 < _Dst->numHandles);
     }
-    _Dst->handles[_Dst->numHandles] = pGVar7;
+    _Dst->handles[_Dst->numHandles] = image;
     _Dst->numHandles = _Dst->numHandles + 1;
 LAB_1425e0ec6:
-    lua_pushinteger(param_1,(longlong)(iVar2 + 2));
-    lua_gettable(param_1,2);
-    iVar3 = lua_type(param_1,-1);
+    lua_pushinteger(luaVM,(longlong)(iVar2 + 2));
+    lua_gettable(luaVM,2);
+    iVar3 = lua_type(luaVM,-1);
     iVar2 = iVar2 + 1;
   } while( true );
 }
@@ -256,15 +256,15 @@ LAB_1425e0ec6:
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
 LUIImageStreamer * __cdecl
-LUI_LUIElement_RetrieveCustomElementData<LUIImageStreamer>(LUIElement *param_1,lua_State *param_2)
+LUI_LUIElement_RetrieveCustomElementData<LUIImageStreamer>(LUIElement *element,lua_State *luaVM)
 
 {
-  if (param_1->customElementData == (void *)0x0) {
+  if (element->customElementData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x57,
                        ASSERT_TYPE_ASSERT,"(element->customElementData != 0)","%s");
   }
-  return param_1->customElementData;
+  return element->customElementData;
 }
 
 
@@ -290,48 +290,48 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUIElement_PrintStreamedImage__(v
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_LUIElement_PrintStreamedImage(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIElement_PrintStreamedImage(lua_State *luaVM)
 
 {
   int *piVar1;
   int iVar2;
-  LUIElement *pLVar3;
-  LUIImageStreamer *pLVar4;
+  LUIElement *element;
+  LUIImageStreamer *pLVar3;
+  int iVar4;
   int iVar5;
-  int iVar6;
   
-  iVar6 = 1;
-  iVar2 = lua_isuserdata(param_1,1);
+  iVar5 = 1;
+  iVar2 = lua_isuserdata(luaVM,1);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  pLVar3 = LUI_ToElement(param_1,1);
-  if (pLVar3->customElementData == (void *)0x0) {
-    lua_pushboolean(param_1,0);
+  element = LUI_ToElement(luaVM,1);
+  if (element->customElementData == (void *)0x0) {
+    lua_pushboolean(luaVM,0);
   }
   else {
-    pLVar4 = LUI_LUIElement_RetrieveCustomElementData<LUIImageStreamer>(pLVar3,param_1);
-    iVar6 = 0;
-    piVar1 = &pLVar4->numHandles;
+    pLVar3 = LUI_LUIElement_RetrieveCustomElementData<LUIImageStreamer>(element,luaVM);
+    iVar5 = 0;
+    piVar1 = &pLVar3->numHandles;
     iVar2 = *piVar1;
-    if ((iVar2 - 1U < 199) && (iVar5 = 0, 0 < iVar2)) {
+    if ((iVar2 - 1U < 199) && (iVar4 = 0, 0 < iVar2)) {
       do {
-        if (pLVar4->handles[0]->name != (char *)0x0) {
+        if (pLVar3->handles[0]->name != (char *)0x0) {
           Com_Printf(0xd,"Streamed image name: %s\n");
         }
-        iVar5 = iVar5 + 1;
-        pLVar4 = (LUIImageStreamer *)(pLVar4->handles + 1);
-      } while (iVar5 < *piVar1);
+        iVar4 = iVar4 + 1;
+        pLVar3 = (LUIImageStreamer *)(pLVar3->handles + 1);
+      } while (iVar4 < *piVar1);
     }
   }
-  iVar2 = lua_gettop(param_1);
-  if (iVar6 <= iVar2) {
-    return iVar6;
+  iVar2 = lua_gettop(luaVM);
+  if (iVar5 <= iVar2) {
+    return iVar5;
   }
-  lua_gettop(param_1);
+  lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
             );
 }
@@ -359,55 +359,55 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUIElement_GetStreamedImageNameTa
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_LUIElement_GetStreamedImageNameTable(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIElement_GetStreamedImageNameTable(lua_State *luaVM)
 
 {
   int *piVar1;
-  char *pcVar2;
-  int iVar3;
-  LUIElement *pLVar4;
-  LUIImageStreamer *pLVar5;
-  int iVar6;
+  char *str;
+  int iVar2;
+  LUIElement *element;
+  LUIImageStreamer *pLVar3;
+  int iVar4;
   
-  iVar6 = 1;
-  iVar3 = lua_isuserdata(param_1,1);
-  if (iVar3 == 0) {
+  iVar4 = 1;
+  iVar2 = lua_isuserdata(luaVM,1);
+  if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  pLVar4 = LUI_ToElement(param_1,1);
-  if (pLVar4->customElementData == (void *)0x0) {
-    lua_pushboolean(param_1,0);
+  element = LUI_ToElement(luaVM,1);
+  if (element->customElementData == (void *)0x0) {
+    lua_pushboolean(luaVM,0);
   }
   else {
-    pLVar5 = LUI_LUIElement_RetrieveCustomElementData<LUIImageStreamer>(pLVar4,param_1);
-    piVar1 = &pLVar5->numHandles;
+    pLVar3 = LUI_LUIElement_RetrieveCustomElementData<LUIImageStreamer>(element,luaVM);
+    piVar1 = &pLVar3->numHandles;
     if (*piVar1 - 1U < 199) {
-      lua_createtable(param_1,0,0);
-      iVar3 = 0;
+      lua_createtable(luaVM,0,0);
+      iVar2 = 0;
       if (0 < *piVar1) {
         do {
-          pcVar2 = pLVar5->handles[0]->name;
-          if (pcVar2 != (char *)0x0) {
-            lua_pushstring(param_1,pcVar2);
-            lua_rawseti(param_1,-2,iVar3);
+          str = pLVar3->handles[0]->name;
+          if (str != (char *)0x0) {
+            lua_pushstring(luaVM,str);
+            lua_rawseti(luaVM,-2,iVar2);
           }
-          iVar3 = iVar3 + 1;
-          pLVar5 = (LUIImageStreamer *)(pLVar5->handles + 1);
-        } while (iVar3 < *piVar1);
+          iVar2 = iVar2 + 1;
+          pLVar3 = (LUIImageStreamer *)(pLVar3->handles + 1);
+        } while (iVar2 < *piVar1);
       }
     }
     else {
-      iVar6 = 0;
+      iVar4 = 0;
     }
   }
-  iVar3 = lua_gettop(param_1);
-  if (iVar6 <= iVar3) {
-    return iVar6;
+  iVar2 = lua_gettop(luaVM);
+  if (iVar4 <= iVar2) {
+    return iVar4;
   }
-  lua_gettop(param_1);
+  lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
             );
 }

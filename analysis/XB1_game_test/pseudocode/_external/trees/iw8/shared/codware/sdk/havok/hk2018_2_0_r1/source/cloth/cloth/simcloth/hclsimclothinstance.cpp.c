@@ -5,8 +5,8 @@
 
 hclSimClothInstance * __thiscall
 hclSimClothInstance::hclSimClothInstance
-          (hclSimClothInstance *this,hclSimClothData *param_1,hkTransformf *param_2,
-          hclClothInstance *param_3)
+          (hclSimClothInstance *this,hclSimClothData *simClothData,hkTransformf *initTransform,
+          hclClothInstance *clothInstance)
 
 {
   undefined1 *puVar1;
@@ -32,7 +32,7 @@ hclSimClothInstance::hclSimClothInstance
   *(undefined2 *)&this->_padding_ = 0xffff;
   *(undefined2 *)((longlong)&this->_padding_ + 2) = 1;
   this->_padding_ = (longlong)vftable;
-  this->m_simClothData = param_1;
+  this->m_simClothData = simClothData;
   *(undefined8 *)&this->m_particlePositions = 0;
   uVar13 = 0;
   *(undefined4 *)&(this->m_particlePositions).field_0x8 = 0;
@@ -82,15 +82,15 @@ hclSimClothInstance::hclSimClothInstance
   this->m_overriddenTransferMotionData = (TransferMotionData *)0x0;
   this->m_overriddenLandscapeCollisionData = (LandscapeCollisionData *)0x0;
   this->m_overriddenCollidableTransformMap = (CollidableTransformMap *)0x0;
-  this->m_clothInstance = param_3;
+  this->m_clothInstance = clothInstance;
   (this->m_constraintStiffnessDispatcher).m_ptr = (hclConstraintStiffnessDispatcher *)0x0;
   (this->m_contactPlanes).m_data = (hkVector4f *)0x0;
   (this->m_contactPlanes).m_size = 0;
   this->m_runtimeCollidablesSize = 0;
   this->m_runtimeCollidablesCapacity = 0;
   this->m_runtimeCollidables = (hclCollidable *)0x0;
-  hkReferencedObject::addReference((hkReferencedObject *)param_1);
-  uVar16 = *(uint *)&(param_1->m_particleDatas).field_0x8;
+  hkReferencedObject::addReference((hkReferencedObject *)simClothData);
+  uVar16 = *(uint *)&(simClothData->m_particleDatas).field_0x8;
   phVar6 = hkMemHeapAllocator();
   uVar8 = *(uint *)&(this->m_particlePositions).field_0xc & 0x3fffffff;
   if ((int)uVar8 < (int)uVar16) {
@@ -105,7 +105,7 @@ hclSimClothInstance::hclSimClothInstance
     hkArrayUtil::_reserve(phVar6,&this->m_particlePositions,uVar4,0x10);
   }
   *(uint *)&(this->m_particlePositions).field_0x8 = uVar16;
-  uVar16 = *(uint *)&(param_1->m_particleDatas).field_0x8;
+  uVar16 = *(uint *)&(simClothData->m_particleDatas).field_0x8;
   phVar6 = hkMemHeapAllocator();
   uVar8 = *(uint *)&(this->m_particlePositionsPrevious).field_0xc & 0x3fffffff;
   if ((int)uVar8 < (int)uVar16) {
@@ -120,11 +120,11 @@ hclSimClothInstance::hclSimClothInstance
     hkArrayUtil::_reserve(phVar6,&this->m_particlePositionsPrevious,uVar4,0x10);
   }
   *(uint *)&(this->m_particlePositionsPrevious).field_0x8 = uVar16;
-  if ((param_1->m_doNormals).m_bool == '\0') {
+  if ((simClothData->m_doNormals).m_bool == '\0') {
     *(undefined4 *)&(this->m_particleNormals).field_0x8 = 0;
   }
   else {
-    uVar16 = *(uint *)&(param_1->m_particleDatas).field_0x8;
+    uVar16 = *(uint *)&(simClothData->m_particleDatas).field_0x8;
     phVar6 = hkMemHeapAllocator();
     uVar8 = *(uint *)&(this->m_particleNormals).field_0xc & 0x3fffffff;
     if ((int)uVar8 < (int)uVar16) {
@@ -153,15 +153,15 @@ hclSimClothInstance::hclSimClothInstance
   }
   uVar12 = uVar14;
   uVar15 = uVar14;
-  if (0 < *(int *)&(param_1->m_perInstanceCollidables).field_0x8) {
+  if (0 < *(int *)&(simClothData->m_perInstanceCollidables).field_0x8) {
     do {
-      this_00 = *(hclCollidable **)(*(longlong *)&param_1->m_perInstanceCollidables + uVar15);
+      this_00 = *(hclCollidable **)(*(longlong *)&simClothData->m_perInstanceCollidables + uVar15);
       phVar7 = hclCollidable::createCopy(this_00);
-      lVar9 = *(longlong *)&param_1->m_collidablePinchingDatas;
+      lVar9 = *(longlong *)&simClothData->m_collidablePinchingDatas;
       (phVar7->m_pinchDetectionEnabled).m_bool = *(char *)(lVar9 + uVar15);
       phVar7->m_pinchDetectionPriority = *(schar *)(lVar9 + 1 + uVar15);
       phVar7->m_pinchDetectionRadius = *(float *)(lVar9 + 4 + uVar15);
-      hkTransformf::setMul(&phVar7->m_transform,param_2,&this_00->m_transform);
+      hkTransformf::setMul(&phVar7->m_transform,initTransform,&this_00->m_transform);
       phVar6 = hkMemHeapAllocator();
       uVar16 = *(uint *)&(this->m_instanceCollidables).field_0x8;
       if (uVar16 == (*(uint *)&(this->m_instanceCollidables).field_0xc & 0x3fffffff)) {
@@ -175,13 +175,13 @@ hclSimClothInstance::hclSimClothInstance
       *(int *)puVar1 = *(int *)puVar1 + 1;
       uVar12 = (ulonglong)uVar8;
       uVar15 = uVar15 + 8;
-    } while ((int)uVar8 < *(int *)&(param_1->m_perInstanceCollidables).field_0x8);
+    } while ((int)uVar8 < *(int *)&(simClothData->m_perInstanceCollidables).field_0x8);
   }
   uVar12 = uVar14;
   uVar15 = uVar14;
-  if (0 < *(int *)&(param_1->m_staticConstraintSets).field_0x8) {
+  if (0 < *(int *)&(simClothData->m_staticConstraintSets).field_0x8) {
     do {
-      plVar3 = *(longlong **)(*(longlong *)&param_1->m_staticConstraintSets + uVar12);
+      plVar3 = *(longlong **)(*(longlong *)&simClothData->m_staticConstraintSets + uVar12);
       lVar9 = (**(code **)(*plVar3 + 0x18))(plVar3,this);
       if (lVar9 != 0) {
         phVar6 = hkMemHeapAllocator();
@@ -199,12 +199,12 @@ hclSimClothInstance::hclSimClothInstance
       uVar16 = (int)uVar15 + 1;
       uVar12 = uVar12 + 8;
       uVar15 = (ulonglong)uVar16;
-    } while ((int)uVar16 < *(int *)&(param_1->m_staticConstraintSets).field_0x8);
+    } while ((int)uVar16 < *(int *)&(simClothData->m_staticConstraintSets).field_0x8);
   }
   uVar12 = uVar14;
-  if (0 < *(int *)&(param_1->m_antiPinchConstraintSets).field_0x8) {
+  if (0 < *(int *)&(simClothData->m_antiPinchConstraintSets).field_0x8) {
     do {
-      plVar3 = *(longlong **)(uVar12 + *(longlong *)&param_1->m_antiPinchConstraintSets);
+      plVar3 = *(longlong **)(uVar12 + *(longlong *)&simClothData->m_antiPinchConstraintSets);
       lVar9 = (**(code **)(*plVar3 + 0x18))(plVar3,this);
       if (lVar9 != 0) {
         phVar6 = hkMemHeapAllocator();
@@ -224,7 +224,7 @@ hclSimClothInstance::hclSimClothInstance
       uVar16 = (int)uVar14 + 1;
       uVar14 = (ulonglong)uVar16;
       uVar12 = uVar12 + 8;
-    } while ((int)uVar16 < *(int *)&(param_1->m_antiPinchConstraintSets).field_0x8);
+    } while ((int)uVar16 < *(int *)&(simClothData->m_antiPinchConstraintSets).field_0x8);
   }
   *(__m128 *)&(this->m_previousTransferWorldFromModel).m_rotation = g_vectorfConstants[0x20];
   *(__m128 *)&(this->m_previousTransferWorldFromModel).m_rotation.field_0x10 =
@@ -232,15 +232,15 @@ hclSimClothInstance::hclSimClothInstance
   *(__m128 *)&(this->m_previousTransferWorldFromModel).m_rotation.field_0x20 =
        g_vectorfConstants[0x22];
   (this->m_previousTransferWorldFromModel).m_translation.m_quad = g_vectorfConstants[0x23];
-  (this->m_transferMotionEnabled).m_bool = (param_1->m_transferMotionEnabled).m_bool;
-  (this->m_landscapeCollisionEnabled).m_bool = (param_1->m_landscapeCollisionEnabled).m_bool;
-  (this->m_pinchDetectionEnabled).m_bool = (param_1->m_pinchDetectionEnabled).m_bool;
+  (this->m_transferMotionEnabled).m_bool = (simClothData->m_transferMotionEnabled).m_bool;
+  (this->m_landscapeCollisionEnabled).m_bool = (simClothData->m_landscapeCollisionEnabled).m_bool;
+  (this->m_pinchDetectionEnabled).m_bool = (simClothData->m_pinchDetectionEnabled).m_bool;
   this->m_virtualCollisionPointsFlags = 0;
-  if ((param_1->m_virtualCollisionPointsData).m_numVCPoints != 0) {
+  if ((simClothData->m_virtualCollisionPointsData).m_numVCPoints != 0) {
     this->m_virtualCollisionPointsFlags = 3;
     uVar13 = 3;
   }
-  if ((param_1->m_virtualCollisionPointsData).m_numLandscapeVCPoints != 0) {
+  if ((simClothData->m_virtualCollisionPointsData).m_numLandscapeVCPoints != 0) {
     this->m_virtualCollisionPointsFlags = uVar13 | 4;
   }
   (this->m_averageParticleVelocity).m_quad = (__m128)(ZEXT816(0) << 0x20);
@@ -255,122 +255,122 @@ hclSimClothInstance::hclSimClothInstance
 void __thiscall hclSimClothInstance::~hclSimClothInstance(hclSimClothInstance *this)
 
 {
-  hclCollidable *phVar1;
-  TransferMotionData *pTVar2;
-  OverridableSimulationInfo *pOVar3;
-  LandscapeCollisionData *pLVar4;
+  hclCollidable *p;
+  TransferMotionData *pTVar1;
+  OverridableSimulationInfo *pOVar2;
+  LandscapeCollisionData *pLVar3;
   CollidableTransformMap *this_00;
   hclConstraintStiffnessDispatcher *this_01;
-  hkMemoryRouter *phVar5;
-  hkMemoryAllocator *phVar6;
+  hkMemoryRouter *phVar4;
+  hkMemoryAllocator *phVar5;
+  ulonglong uVar6;
   ulonglong uVar7;
-  ulonglong uVar8;
-  uint uVar9;
-  ulonglong uVar10;
+  uint uVar8;
+  ulonglong uVar9;
   
   this->_padding_ = (longlong)vftable;
   if (this->m_runtimeCollidablesCapacity != 0) {
-    phVar1 = this->m_runtimeCollidables;
-    phVar5 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-    if (phVar5 == (hkMemoryRouter *)0x0) {
-      phVar5 = hkMemoryRouter::s_fallbackRouter;
+    p = this->m_runtimeCollidables;
+    phVar4 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+    if (phVar4 == (hkMemoryRouter *)0x0) {
+      phVar4 = hkMemoryRouter::s_fallbackRouter;
     }
-    hkMemoryRouter::easyFree(phVar5->m_heap,phVar1);
+    hkMemoryRouter::easyFree(phVar4->m_heap,p);
   }
-  pTVar2 = this->m_overriddenTransferMotionData;
-  uVar7 = 0;
-  if (pTVar2 != (TransferMotionData *)0x0) {
-    phVar5 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-    if (phVar5 == (hkMemoryRouter *)0x0) {
-      phVar5 = hkMemoryRouter::s_fallbackRouter;
+  pTVar1 = this->m_overriddenTransferMotionData;
+  uVar6 = 0;
+  if (pTVar1 != (TransferMotionData *)0x0) {
+    phVar4 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+    if (phVar4 == (hkMemoryRouter *)0x0) {
+      phVar4 = hkMemoryRouter::s_fallbackRouter;
     }
-    (**(code **)((longlong)*phVar5->m_heap + 0x10))(phVar5->m_heap,pTVar2,0x30);
+    (**(code **)((longlong)*phVar4->m_heap + 0x10))(phVar4->m_heap,pTVar1,0x30);
     this->m_overriddenTransferMotionData = (TransferMotionData *)0x0;
   }
-  pOVar3 = this->m_overriddenSimulationInfo;
-  if (pOVar3 != (OverridableSimulationInfo *)0x0) {
-    phVar5 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-    if (phVar5 == (hkMemoryRouter *)0x0) {
-      phVar5 = hkMemoryRouter::s_fallbackRouter;
+  pOVar2 = this->m_overriddenSimulationInfo;
+  if (pOVar2 != (OverridableSimulationInfo *)0x0) {
+    phVar4 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+    if (phVar4 == (hkMemoryRouter *)0x0) {
+      phVar4 = hkMemoryRouter::s_fallbackRouter;
     }
-    (**(code **)((longlong)*phVar5->m_heap + 0x10))(phVar5->m_heap,pOVar3,0x20);
+    (**(code **)((longlong)*phVar4->m_heap + 0x10))(phVar4->m_heap,pOVar2,0x20);
     this->m_overriddenSimulationInfo = (OverridableSimulationInfo *)0x0;
   }
-  pLVar4 = this->m_overriddenLandscapeCollisionData;
-  if (pLVar4 != (LandscapeCollisionData *)0x0) {
-    phVar5 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-    if (phVar5 == (hkMemoryRouter *)0x0) {
-      phVar5 = hkMemoryRouter::s_fallbackRouter;
+  pLVar3 = this->m_overriddenLandscapeCollisionData;
+  if (pLVar3 != (LandscapeCollisionData *)0x0) {
+    phVar4 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+    if (phVar4 == (hkMemoryRouter *)0x0) {
+      phVar4 = hkMemoryRouter::s_fallbackRouter;
     }
-    (**(code **)((longlong)*phVar5->m_heap + 0x10))(phVar5->m_heap,pLVar4,0x18);
+    (**(code **)((longlong)*phVar4->m_heap + 0x10))(phVar4->m_heap,pLVar3,0x18);
     this->m_overriddenLandscapeCollisionData = (LandscapeCollisionData *)0x0;
   }
   this_00 = this->m_overriddenCollidableTransformMap;
   if (this_00 != (CollidableTransformMap *)0x0) {
     hclSimClothData::CollidableTransformMap::~CollidableTransformMap(this_00);
-    phVar5 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-    if (phVar5 == (hkMemoryRouter *)0x0) {
-      phVar5 = hkMemoryRouter::s_fallbackRouter;
+    phVar4 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+    if (phVar4 == (hkMemoryRouter *)0x0) {
+      phVar4 = hkMemoryRouter::s_fallbackRouter;
     }
-    (**(code **)((longlong)*phVar5->m_heap + 0x10))(phVar5->m_heap,this_00,0x28);
+    (**(code **)((longlong)*phVar4->m_heap + 0x10))(phVar4->m_heap,this_00,0x28);
     this->m_overriddenCollidableTransformMap = (CollidableTransformMap *)0x0;
   }
   hkReferencedObject::removeReference((hkReferencedObject *)this->m_simClothData);
-  uVar8 = uVar7;
-  uVar10 = uVar7;
+  uVar7 = uVar6;
+  uVar9 = uVar6;
   if (0 < *(int *)&(this->m_instanceCollidables).field_0x8) {
     do {
       hkReferencedObject::removeReference
-                (*(hkReferencedObject **)(*(longlong *)&this->m_instanceCollidables + uVar8));
-      uVar9 = (int)uVar10 + 1;
-      uVar8 = uVar8 + 8;
-      uVar10 = (ulonglong)uVar9;
-    } while ((int)uVar9 < *(int *)&(this->m_instanceCollidables).field_0x8);
+                (*(hkReferencedObject **)(*(longlong *)&this->m_instanceCollidables + uVar7));
+      uVar8 = (int)uVar9 + 1;
+      uVar7 = uVar7 + 8;
+      uVar9 = (ulonglong)uVar8;
+    } while ((int)uVar8 < *(int *)&(this->m_instanceCollidables).field_0x8);
   }
-  uVar8 = uVar7;
-  uVar10 = uVar7;
+  uVar7 = uVar6;
+  uVar9 = uVar6;
   if (0 < *(int *)&(this->m_worldCollidables).field_0x8) {
     do {
       hkReferencedObject::removeReference
-                (*(hkReferencedObject **)(*(longlong *)&this->m_worldCollidables + uVar8));
-      uVar9 = (int)uVar10 + 1;
-      uVar8 = uVar8 + 8;
-      uVar10 = (ulonglong)uVar9;
-    } while ((int)uVar9 < *(int *)&(this->m_worldCollidables).field_0x8);
+                (*(hkReferencedObject **)(*(longlong *)&this->m_worldCollidables + uVar7));
+      uVar8 = (int)uVar9 + 1;
+      uVar7 = uVar7 + 8;
+      uVar9 = (ulonglong)uVar8;
+    } while ((int)uVar8 < *(int *)&(this->m_worldCollidables).field_0x8);
   }
-  uVar8 = uVar7;
-  uVar10 = uVar7;
+  uVar7 = uVar6;
+  uVar9 = uVar6;
   if (0 < *(int *)&(this->m_actions).field_0x8) {
     do {
       hkReferencedObject::removeReference
-                (*(hkReferencedObject **)(*(longlong *)&this->m_actions + uVar8));
-      uVar9 = (int)uVar10 + 1;
-      uVar8 = uVar8 + 8;
-      uVar10 = (ulonglong)uVar9;
-    } while ((int)uVar9 < *(int *)&(this->m_actions).field_0x8);
+                (*(hkReferencedObject **)(*(longlong *)&this->m_actions + uVar7));
+      uVar8 = (int)uVar9 + 1;
+      uVar7 = uVar7 + 8;
+      uVar9 = (ulonglong)uVar8;
+    } while ((int)uVar8 < *(int *)&(this->m_actions).field_0x8);
   }
-  uVar8 = uVar7;
-  uVar10 = uVar7;
+  uVar7 = uVar6;
+  uVar9 = uVar6;
   if (0 < *(int *)&(this->m_constraintInstanceDatas).field_0x8) {
     do {
       hkReferencedObject::removeReference
-                (*(hkReferencedObject **)(*(longlong *)&this->m_constraintInstanceDatas + 8 + uVar8)
+                (*(hkReferencedObject **)(*(longlong *)&this->m_constraintInstanceDatas + 8 + uVar7)
                 );
-      uVar9 = (int)uVar10 + 1;
-      uVar8 = uVar8 + 0x10;
-      uVar10 = (ulonglong)uVar9;
-    } while ((int)uVar9 < *(int *)&(this->m_constraintInstanceDatas).field_0x8);
+      uVar8 = (int)uVar9 + 1;
+      uVar7 = uVar7 + 0x10;
+      uVar9 = (ulonglong)uVar8;
+    } while ((int)uVar8 < *(int *)&(this->m_constraintInstanceDatas).field_0x8);
   }
-  uVar8 = uVar7;
+  uVar7 = uVar6;
   if (0 < *(int *)&(this->m_antiPinchConstraintInstanceDatas).field_0x8) {
     do {
       hkReferencedObject::removeReference
                 (*(hkReferencedObject **)
-                  (uVar7 + 8 + *(longlong *)&this->m_antiPinchConstraintInstanceDatas));
-      uVar9 = (int)uVar8 + 1;
-      uVar7 = uVar7 + 0x10;
-      uVar8 = (ulonglong)uVar9;
-    } while ((int)uVar9 < *(int *)&(this->m_antiPinchConstraintInstanceDatas).field_0x8);
+                  (uVar6 + 8 + *(longlong *)&this->m_antiPinchConstraintInstanceDatas));
+      uVar8 = (int)uVar7 + 1;
+      uVar6 = uVar6 + 0x10;
+      uVar7 = (ulonglong)uVar8;
+    } while ((int)uVar8 < *(int *)&(this->m_antiPinchConstraintInstanceDatas).field_0x8);
   }
   if (this->m_landscapePlanes != (hclCollidable *)0x0) {
     hkReferencedObject::removeReference((hkReferencedObject *)this->m_landscapePlanes);
@@ -379,78 +379,78 @@ void __thiscall hclSimClothInstance::~hclSimClothInstance(hclSimClothInstance *t
   if (this_01 != (hclConstraintStiffnessDispatcher *)0x0) {
     hkReferencedObject::removeReference((hkReferencedObject *)this_01);
   }
-  phVar6 = hkMemHeapAllocator();
-  uVar9 = *(uint *)&(this->m_antiPinchConstraintInstanceDatas).field_0xc;
+  phVar5 = hkMemHeapAllocator();
+  uVar8 = *(uint *)&(this->m_antiPinchConstraintInstanceDatas).field_0xc;
   *(undefined4 *)&(this->m_antiPinchConstraintInstanceDatas).field_0x8 = 0;
-  if (-1 < (int)uVar9) {
+  if (-1 < (int)uVar8) {
     hkMemoryAllocator::bufFree2
-              (phVar6,*(void **)&this->m_antiPinchConstraintInstanceDatas,0x10,uVar9 & 0x3fffffff);
+              (phVar5,*(void **)&this->m_antiPinchConstraintInstanceDatas,0x10,uVar8 & 0x3fffffff);
   }
   *(undefined8 *)&this->m_antiPinchConstraintInstanceDatas = 0;
   *(undefined4 *)&(this->m_antiPinchConstraintInstanceDatas).field_0xc = 0x80000000;
-  phVar6 = hkMemHeapAllocator();
-  uVar9 = *(uint *)&(this->m_worldCollidables).field_0xc;
+  phVar5 = hkMemHeapAllocator();
+  uVar8 = *(uint *)&(this->m_worldCollidables).field_0xc;
   *(undefined4 *)&(this->m_worldCollidables).field_0x8 = 0;
-  if (-1 < (int)uVar9) {
-    hkMemoryAllocator::bufFree2(phVar6,*(void **)&this->m_worldCollidables,8,uVar9 & 0x3fffffff);
+  if (-1 < (int)uVar8) {
+    hkMemoryAllocator::bufFree2(phVar5,*(void **)&this->m_worldCollidables,8,uVar8 & 0x3fffffff);
   }
   *(undefined8 *)&this->m_worldCollidables = 0;
   *(undefined4 *)&(this->m_worldCollidables).field_0xc = 0x80000000;
-  phVar6 = hkMemHeapAllocator();
-  uVar9 = *(uint *)&(this->m_instanceCollidables).field_0xc;
+  phVar5 = hkMemHeapAllocator();
+  uVar8 = *(uint *)&(this->m_instanceCollidables).field_0xc;
   *(undefined4 *)&(this->m_instanceCollidables).field_0x8 = 0;
-  if (-1 < (int)uVar9) {
-    hkMemoryAllocator::bufFree2(phVar6,*(void **)&this->m_instanceCollidables,8,uVar9 & 0x3fffffff);
+  if (-1 < (int)uVar8) {
+    hkMemoryAllocator::bufFree2(phVar5,*(void **)&this->m_instanceCollidables,8,uVar8 & 0x3fffffff);
   }
   *(undefined8 *)&this->m_instanceCollidables = 0;
   *(undefined4 *)&(this->m_instanceCollidables).field_0xc = 0x80000000;
-  phVar6 = hkMemHeapAllocator();
-  uVar9 = *(uint *)&(this->m_constraintInstanceDatas).field_0xc;
+  phVar5 = hkMemHeapAllocator();
+  uVar8 = *(uint *)&(this->m_constraintInstanceDatas).field_0xc;
   *(undefined4 *)&(this->m_constraintInstanceDatas).field_0x8 = 0;
-  if (-1 < (int)uVar9) {
+  if (-1 < (int)uVar8) {
     hkMemoryAllocator::bufFree2
-              (phVar6,*(void **)&this->m_constraintInstanceDatas,0x10,uVar9 & 0x3fffffff);
+              (phVar5,*(void **)&this->m_constraintInstanceDatas,0x10,uVar8 & 0x3fffffff);
   }
   *(undefined8 *)&this->m_constraintInstanceDatas = 0;
   *(undefined4 *)&(this->m_constraintInstanceDatas).field_0xc = 0x80000000;
-  phVar6 = hkMemHeapAllocator();
-  uVar9 = *(uint *)&(this->m_allActions).field_0xc;
+  phVar5 = hkMemHeapAllocator();
+  uVar8 = *(uint *)&(this->m_allActions).field_0xc;
   *(undefined4 *)&(this->m_allActions).field_0x8 = 0;
-  if (-1 < (int)uVar9) {
-    hkMemoryAllocator::bufFree2(phVar6,*(void **)&this->m_allActions,8,uVar9 & 0x3fffffff);
+  if (-1 < (int)uVar8) {
+    hkMemoryAllocator::bufFree2(phVar5,*(void **)&this->m_allActions,8,uVar8 & 0x3fffffff);
   }
   *(undefined8 *)&this->m_allActions = 0;
   *(undefined4 *)&(this->m_allActions).field_0xc = 0x80000000;
-  phVar6 = hkMemHeapAllocator();
-  uVar9 = *(uint *)&(this->m_actions).field_0xc;
+  phVar5 = hkMemHeapAllocator();
+  uVar8 = *(uint *)&(this->m_actions).field_0xc;
   *(undefined4 *)&(this->m_actions).field_0x8 = 0;
-  if (-1 < (int)uVar9) {
-    hkMemoryAllocator::bufFree2(phVar6,*(void **)&this->m_actions,8,uVar9 & 0x3fffffff);
+  if (-1 < (int)uVar8) {
+    hkMemoryAllocator::bufFree2(phVar5,*(void **)&this->m_actions,8,uVar8 & 0x3fffffff);
   }
   *(undefined8 *)&this->m_actions = 0;
   *(undefined4 *)&(this->m_actions).field_0xc = 0x80000000;
-  phVar6 = hkMemHeapAllocator();
-  uVar9 = *(uint *)&(this->m_particleNormals).field_0xc;
+  phVar5 = hkMemHeapAllocator();
+  uVar8 = *(uint *)&(this->m_particleNormals).field_0xc;
   *(undefined4 *)&(this->m_particleNormals).field_0x8 = 0;
-  if (-1 < (int)uVar9) {
-    hkMemoryAllocator::bufFree2(phVar6,*(void **)&this->m_particleNormals,0x10,uVar9 & 0x3fffffff);
+  if (-1 < (int)uVar8) {
+    hkMemoryAllocator::bufFree2(phVar5,*(void **)&this->m_particleNormals,0x10,uVar8 & 0x3fffffff);
   }
   *(undefined8 *)&this->m_particleNormals = 0;
   *(undefined4 *)&(this->m_particleNormals).field_0xc = 0x80000000;
-  phVar6 = hkMemHeapAllocator();
-  uVar9 = *(uint *)&(this->m_particlePositionsPrevious).field_0xc;
+  phVar5 = hkMemHeapAllocator();
+  uVar8 = *(uint *)&(this->m_particlePositionsPrevious).field_0xc;
   *(undefined4 *)&(this->m_particlePositionsPrevious).field_0x8 = 0;
-  if (-1 < (int)uVar9) {
+  if (-1 < (int)uVar8) {
     hkMemoryAllocator::bufFree2
-              (phVar6,*(void **)&this->m_particlePositionsPrevious,0x10,uVar9 & 0x3fffffff);
+              (phVar5,*(void **)&this->m_particlePositionsPrevious,0x10,uVar8 & 0x3fffffff);
   }
   *(undefined8 *)&this->m_particlePositionsPrevious = 0;
   *(undefined4 *)&(this->m_particlePositionsPrevious).field_0xc = 0x80000000;
-  phVar6 = hkMemHeapAllocator();
-  uVar9 = *(uint *)&(this->m_particlePositions).field_0xc;
+  phVar5 = hkMemHeapAllocator();
+  uVar8 = *(uint *)&(this->m_particlePositions).field_0xc;
   *(undefined4 *)&(this->m_particlePositions).field_0x8 = 0;
-  if (-1 < (int)uVar9) {
-    hkMemoryAllocator::bufFree2(phVar6,*(void **)&this->m_particlePositions,0x10,uVar9 & 0x3fffffff)
+  if (-1 < (int)uVar8) {
+    hkMemoryAllocator::bufFree2(phVar5,*(void **)&this->m_particlePositions,0x10,uVar8 & 0x3fffffff)
     ;
   }
   *(undefined8 *)&this->m_particlePositions = 0;
@@ -464,7 +464,7 @@ void __thiscall hclSimClothInstance::~hclSimClothInstance(hclSimClothInstance *t
 
 void __cdecl
 hkArrayBase<hkMatrix4Impl<float>_>::copy<hkMatrix4Impl<float>_>
-          (hkMatrix4Impl<float> *param_1,hkMatrix4Impl<float> *param_2,int param_3)
+          (hkMatrix4Impl<float> *dst,hkMatrix4Impl<float> *src,int n)
 
 {
   ulong64 *puVar1;
@@ -473,10 +473,10 @@ hkArrayBase<hkMatrix4Impl<float>_>::copy<hkMatrix4Impl<float>_>
   longlong lVar4;
   longlong lVar5;
   
-  lVar5 = (longlong)param_3;
-  if (0 < param_3) {
-    phVar3 = &param_1->m_col1;
-    lVar4 = (longlong)param_2 - (longlong)param_1;
+  lVar5 = (longlong)n;
+  if (0 < n) {
+    phVar3 = &dst->m_col1;
+    lVar4 = (longlong)src - (longlong)dst;
     do {
       puVar1 = (ulong64 *)(lVar4 + -0x10 + (longlong)phVar3);
       uVar2 = puVar1[1];
@@ -506,7 +506,7 @@ hkArrayBase<hkMatrix4Impl<float>_>::copy<hkMatrix4Impl<float>_>
 void __thiscall
 hkSignal2<hclSimClothInstance_*,hclClothInstanceSignals::CollidableTransformMapChangedInfo_const_&>
 ::fire(hkSignal2<hclSimClothInstance_*,hclClothInstanceSignals::CollidableTransformMapChangedInfo_const_&>
-       *this,hclSimClothInstance *param_1,CollidableTransformMapChangedInfo *param_2)
+       *this,hclSimClothInstance *p0,CollidableTransformMapChangedInfo *p1)
 
 {
   hkSignal2<hclSimClothInstance_*,hclClothInstanceSignals::CollidableTransformMapChangedInfo_const_&>
@@ -532,7 +532,7 @@ hkSignal2<hclSimClothInstance_*,hclClothInstanceSignals::CollidableTransformMapC
                 *)(plVar3 + 1);
       plVar4 = (longlong *)(plVar3[1] & 0xfffffffffffffffc);
       if ((plVar3[1] & 3U) == 0) {
-        (*(code *)((undefined8 *)*plVar3)[2])(plVar3,param_1,param_2);
+        (*(code *)((undefined8 *)*plVar3)[2])(plVar3,p0,p1);
       }
       else {
         (**(code **)*plVar3)(plVar3,1);
@@ -556,7 +556,7 @@ hkSignal2<hclSimClothInstance_*,hclClothInstanceSignals::CollidableTransformMapC
 void __thiscall
 hkSignal2<hclSimClothInstance_*,hclClothInstanceSignals::LandscapeCollisionDataChangedInfo_const_&>
 ::fire(hkSignal2<hclSimClothInstance_*,hclClothInstanceSignals::LandscapeCollisionDataChangedInfo_const_&>
-       *this,hclSimClothInstance *param_1,LandscapeCollisionDataChangedInfo *param_2)
+       *this,hclSimClothInstance *p0,LandscapeCollisionDataChangedInfo *p1)
 
 {
   hkSignal2<hclSimClothInstance_*,hclClothInstanceSignals::LandscapeCollisionDataChangedInfo_const_&>
@@ -582,7 +582,7 @@ hkSignal2<hclSimClothInstance_*,hclClothInstanceSignals::LandscapeCollisionDataC
                 *)(plVar3 + 1);
       plVar4 = (longlong *)(plVar3[1] & 0xfffffffffffffffc);
       if ((plVar3[1] & 3U) == 0) {
-        (*(code *)((undefined8 *)*plVar3)[2])(plVar3,param_1,param_2);
+        (*(code *)((undefined8 *)*plVar3)[2])(plVar3,p0,p1);
       }
       else {
         (**(code **)*plVar3)(plVar3,1);
@@ -606,7 +606,7 @@ hkSignal2<hclSimClothInstance_*,hclClothInstanceSignals::LandscapeCollisionDataC
 void __thiscall
 hkSignal2<hclSimClothInstance_*,hclClothInstanceSignals::SimulationInfoChangedInfo_const_&>::fire
           (hkSignal2<hclSimClothInstance_*,hclClothInstanceSignals::SimulationInfoChangedInfo_const_&>
-           *this,hclSimClothInstance *param_1,SimulationInfoChangedInfo *param_2)
+           *this,hclSimClothInstance *p0,SimulationInfoChangedInfo *p1)
 
 {
   hkSignal2<hclSimClothInstance_*,hclClothInstanceSignals::SimulationInfoChangedInfo_const_&> hVar1;
@@ -630,7 +630,7 @@ hkSignal2<hclSimClothInstance_*,hclClothInstanceSignals::SimulationInfoChangedIn
                 *)(plVar3 + 1);
       plVar4 = (longlong *)(plVar3[1] & 0xfffffffffffffffc);
       if ((plVar3[1] & 3U) == 0) {
-        (*(code *)((undefined8 *)*plVar3)[2])(plVar3,param_1,param_2);
+        (*(code *)((undefined8 *)*plVar3)[2])(plVar3,p0,p1);
       }
       else {
         (**(code **)*plVar3)(plVar3,1);
@@ -654,7 +654,7 @@ hkSignal2<hclSimClothInstance_*,hclClothInstanceSignals::SimulationInfoChangedIn
 void __thiscall
 hkSignal2<hclSimClothInstance_*,hclClothInstanceSignals::TransferMotionDataChangedInfo_const_&>::
 fire(hkSignal2<hclSimClothInstance_*,hclClothInstanceSignals::TransferMotionDataChangedInfo_const_&>
-     *this,hclSimClothInstance *param_1,TransferMotionDataChangedInfo *param_2)
+     *this,hclSimClothInstance *p0,TransferMotionDataChangedInfo *p1)
 
 {
   hkSignal2<hclSimClothInstance_*,hclClothInstanceSignals::TransferMotionDataChangedInfo_const_&>
@@ -680,7 +680,7 @@ fire(hkSignal2<hclSimClothInstance_*,hclClothInstanceSignals::TransferMotionData
                 *)(plVar3 + 1);
       plVar4 = (longlong *)(plVar3[1] & 0xfffffffffffffffc);
       if ((plVar3[1] & 3U) == 0) {
-        (*(code *)((undefined8 *)*plVar3)[2])(plVar3,param_1,param_2);
+        (*(code *)((undefined8 *)*plVar3)[2])(plVar3,p0,p1);
       }
       else {
         (**(code **)*plVar3)(plVar3,1);
@@ -704,7 +704,7 @@ fire(hkSignal2<hclSimClothInstance_*,hclClothInstanceSignals::TransferMotionData
 void __thiscall
 hkSignal2<hclSimClothInstance_*,hclClothInstanceSignals::VCPFlagChangedInfo_const_&>::fire
           (hkSignal2<hclSimClothInstance_*,hclClothInstanceSignals::VCPFlagChangedInfo_const_&>
-           *this,hclSimClothInstance *param_1,VCPFlagChangedInfo *param_2)
+           *this,hclSimClothInstance *p0,VCPFlagChangedInfo *p1)
 
 {
   hkSignal2<hclSimClothInstance_*,hclClothInstanceSignals::VCPFlagChangedInfo_const_&> hVar1;
@@ -726,7 +726,7 @@ hkSignal2<hclSimClothInstance_*,hclClothInstanceSignals::VCPFlagChangedInfo_cons
                 *)(plVar3 + 1);
       plVar4 = (longlong *)(plVar3[1] & 0xfffffffffffffffc);
       if ((plVar3[1] & 3U) == 0) {
-        (*(code *)((undefined8 *)*plVar3)[2])(plVar3,param_1,param_2);
+        (*(code *)((undefined8 *)*plVar3)[2])(plVar3,p0,p1);
       }
       else {
         (**(code **)*plVar3)(plVar3,1);
@@ -749,7 +749,7 @@ hkSignal2<hclSimClothInstance_*,hclClothInstanceSignals::VCPFlagChangedInfo_cons
 
 void __thiscall
 hkSignal2<hclSimClothInstance_*,bool>::fire
-          (hkSignal2<hclSimClothInstance_*,bool> *this,hclSimClothInstance *param_1,bool param_2)
+          (hkSignal2<hclSimClothInstance_*,bool> *this,hclSimClothInstance *p0,bool p1)
 
 {
   hkSignal2<hclSimClothInstance_*,bool> hVar1;
@@ -769,7 +769,7 @@ hkSignal2<hclSimClothInstance_*,bool>::fire
       phVar6 = (hkSignal2<hclSimClothInstance_*,bool> *)(plVar3 + 1);
       plVar4 = (longlong *)(plVar3[1] & 0xfffffffffffffffc);
       if ((plVar3[1] & 3U) == 0) {
-        (*(code *)((undefined8 *)*plVar3)[2])(plVar3,param_1,param_2);
+        (*(code *)((undefined8 *)*plVar3)[2])(plVar3,p0,p1);
       }
       else {
         (**(code **)*plVar3)(plVar3,1);
@@ -791,8 +791,8 @@ hkSignal2<hclSimClothInstance_*,bool>::fire
 
 TransferMotionDataChangedInfo * __thiscall
 hclClothInstanceSignals::TransferMotionDataChangedInfo::TransferMotionDataChangedInfo
-          (TransferMotionDataChangedInfo *this,TransferMotionData *param_1,
-          TransferMotionData *param_2,bool param_3)
+          (TransferMotionDataChangedInfo *this,TransferMotionData *previousData,
+          TransferMotionData *newData,bool reset)
 
 {
   uint uVar1;
@@ -807,16 +807,16 @@ hclClothInstanceSignals::TransferMotionDataChangedInfo::TransferMotionDataChange
   ushort uVar10;
   ushort uVar11;
   
-  uVar1 = param_1->m_transformIndex;
-  hVar2.m_bool = (param_1->m_transferTranslationMotion).m_bool;
-  uVar3 = *(undefined3 *)&param_1->field_0x9;
-  fVar4 = param_1->m_minTranslationSpeed;
-  fVar5 = param_1->m_maxTranslationSpeed;
-  fVar6 = param_1->m_minTranslationBlend;
-  fVar7 = param_1->m_maxTranslationBlend;
-  hVar8.m_bool = (param_1->m_transferRotationMotion).m_bool;
-  uVar9 = *(undefined3 *)&param_1->field_0x1d;
-  (this->m_previouData).m_transformSetIndex = param_1->m_transformSetIndex;
+  uVar1 = previousData->m_transformIndex;
+  hVar2.m_bool = (previousData->m_transferTranslationMotion).m_bool;
+  uVar3 = *(undefined3 *)&previousData->field_0x9;
+  fVar4 = previousData->m_minTranslationSpeed;
+  fVar5 = previousData->m_maxTranslationSpeed;
+  fVar6 = previousData->m_minTranslationBlend;
+  fVar7 = previousData->m_maxTranslationBlend;
+  hVar8.m_bool = (previousData->m_transferRotationMotion).m_bool;
+  uVar9 = *(undefined3 *)&previousData->field_0x1d;
+  (this->m_previouData).m_transformSetIndex = previousData->m_transformSetIndex;
   (this->m_previouData).m_transformIndex = uVar1;
   (this->m_previouData).m_transferTranslationMotion = (hkBool)hVar2.m_bool;
   *(undefined3 *)&(this->m_previouData).field_0x9 = uVar3;
@@ -826,23 +826,23 @@ hclClothInstanceSignals::TransferMotionDataChangedInfo::TransferMotionDataChange
   (this->m_previouData).m_maxTranslationBlend = fVar7;
   (this->m_previouData).m_transferRotationMotion = (hkBool)hVar8.m_bool;
   *(undefined3 *)&(this->m_previouData).field_0x1d = uVar9;
-  fVar4 = param_1->m_maxRotationSpeed;
-  fVar5 = param_1->m_minRotationBlend;
-  fVar6 = param_1->m_maxRotationBlend;
-  (this->m_previouData).m_minRotationSpeed = param_1->m_minRotationSpeed;
+  fVar4 = previousData->m_maxRotationSpeed;
+  fVar5 = previousData->m_minRotationBlend;
+  fVar6 = previousData->m_maxRotationBlend;
+  (this->m_previouData).m_minRotationSpeed = previousData->m_minRotationSpeed;
   (this->m_previouData).m_maxRotationSpeed = fVar4;
   (this->m_previouData).m_minRotationBlend = fVar5;
   (this->m_previouData).m_maxRotationBlend = fVar6;
-  uVar1 = param_2->m_transformIndex;
-  hVar2.m_bool = (param_2->m_transferTranslationMotion).m_bool;
-  uVar3 = *(undefined3 *)&param_2->field_0x9;
-  fVar4 = param_2->m_minTranslationSpeed;
-  fVar5 = param_2->m_maxTranslationSpeed;
-  fVar6 = param_2->m_minTranslationBlend;
-  fVar7 = param_2->m_maxTranslationBlend;
-  hVar8.m_bool = (param_2->m_transferRotationMotion).m_bool;
-  uVar9 = *(undefined3 *)&param_2->field_0x1d;
-  (this->m_newData).m_transformSetIndex = param_2->m_transformSetIndex;
+  uVar1 = newData->m_transformIndex;
+  hVar2.m_bool = (newData->m_transferTranslationMotion).m_bool;
+  uVar3 = *(undefined3 *)&newData->field_0x9;
+  fVar4 = newData->m_minTranslationSpeed;
+  fVar5 = newData->m_maxTranslationSpeed;
+  fVar6 = newData->m_minTranslationBlend;
+  fVar7 = newData->m_maxTranslationBlend;
+  hVar8.m_bool = (newData->m_transferRotationMotion).m_bool;
+  uVar9 = *(undefined3 *)&newData->field_0x1d;
+  (this->m_newData).m_transformSetIndex = newData->m_transformSetIndex;
   (this->m_newData).m_transformIndex = uVar1;
   (this->m_newData).m_transferTranslationMotion = (hkBool)hVar2.m_bool;
   *(undefined3 *)&(this->m_newData).field_0x9 = uVar3;
@@ -852,17 +852,17 @@ hclClothInstanceSignals::TransferMotionDataChangedInfo::TransferMotionDataChange
   (this->m_newData).m_maxTranslationBlend = fVar7;
   (this->m_newData).m_transferRotationMotion = (hkBool)hVar8.m_bool;
   *(undefined3 *)&(this->m_newData).field_0x1d = uVar9;
-  fVar4 = param_2->m_maxRotationSpeed;
-  fVar5 = param_2->m_minRotationBlend;
-  fVar6 = param_2->m_maxRotationBlend;
-  (this->m_newData).m_minRotationSpeed = param_2->m_minRotationSpeed;
+  fVar4 = newData->m_maxRotationSpeed;
+  fVar5 = newData->m_minRotationBlend;
+  fVar6 = newData->m_maxRotationBlend;
+  (this->m_newData).m_minRotationSpeed = newData->m_minRotationSpeed;
   (this->m_newData).m_maxRotationSpeed = fVar4;
   (this->m_newData).m_minRotationBlend = fVar5;
   (this->m_newData).m_maxRotationBlend = fVar6;
-  uVar11 = (ushort)param_3 * 0x400 | 1;
+  uVar11 = (ushort)reset * 0x400 | 1;
   if (((this->m_previouData).m_transferTranslationMotion.m_bool != '\0') ==
       ((this->m_newData).m_transferTranslationMotion.m_bool != '\0')) {
-    uVar11 = (ushort)param_3 * 0x400;
+    uVar11 = (ushort)reset * 0x400;
   }
   if ((this->m_newData).m_minTranslationSpeed != (this->m_previouData).m_minTranslationSpeed) {
     uVar11 = uVar11 | 2;
@@ -984,21 +984,21 @@ hclBuffer * __thiscall hclSimClothInstance::createPreviousPositionsPlug(hclSimCl
 
 // 142C83830  addAction  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/simcloth/hclsimclothinstance.cpp:252)
 
-void __thiscall hclSimClothInstance::addAction(hclSimClothInstance *this,hclAction *param_1)
+void __thiscall hclSimClothInstance::addAction(hclSimClothInstance *this,hclAction *action)
 
 {
   undefined1 *puVar1;
-  hkMemoryAllocator *phVar2;
-  uint uVar3;
+  hkMemoryAllocator *mem;
+  uint uVar2;
   
-  hkReferencedObject::addReference((hkReferencedObject *)param_1);
-  phVar2 = hkMemHeapAllocator();
-  uVar3 = *(uint *)&(this->m_actions).field_0x8;
-  if (uVar3 == (*(uint *)&(this->m_actions).field_0xc & 0x3fffffff)) {
-    hkArrayUtil::_reserveMore(phVar2,&this->m_actions,8);
-    uVar3 = *(uint *)&(this->m_actions).field_0x8;
+  hkReferencedObject::addReference((hkReferencedObject *)action);
+  mem = hkMemHeapAllocator();
+  uVar2 = *(uint *)&(this->m_actions).field_0x8;
+  if (uVar2 == (*(uint *)&(this->m_actions).field_0xc & 0x3fffffff)) {
+    hkArrayUtil::_reserveMore(mem,&this->m_actions,8);
+    uVar2 = *(uint *)&(this->m_actions).field_0x8;
   }
-  *(hclAction **)(*(longlong *)&this->m_actions + (longlong)(int)uVar3 * 8) = param_1;
+  *(hclAction **)(*(longlong *)&this->m_actions + (longlong)(int)uVar2 * 8) = action;
   puVar1 = &(this->m_actions).field_0x8;
   *(int *)puVar1 = *(int *)puVar1 + 1;
   return;
@@ -1007,7 +1007,7 @@ void __thiscall hclSimClothInstance::addAction(hclSimClothInstance *this,hclActi
 
 // 142C85140  removeAction  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/simcloth/hclsimclothinstance.cpp:258)
 
-void __thiscall hclSimClothInstance::removeAction(hclSimClothInstance *this,hclAction *param_1)
+void __thiscall hclSimClothInstance::removeAction(hclSimClothInstance *this,hclAction *action)
 
 {
   int iVar1;
@@ -1023,7 +1023,7 @@ void __thiscall hclSimClothInstance::removeAction(hclSimClothInstance *this,hclA
     uVar5 = uVar3;
     do {
       iVar4 = (int)uVar5;
-      if ((hclAction *)*plVar2 == param_1) goto LAB_142c8517a;
+      if ((hclAction *)*plVar2 == action) goto LAB_142c8517a;
       uVar5 = (ulonglong)(iVar4 + 1);
       uVar3 = uVar3 + 1;
       plVar2 = plVar2 + 1;
@@ -1036,7 +1036,7 @@ LAB_142c8517a:
     *(undefined8 *)(*(longlong *)&this->m_actions + (longlong)iVar4 * 8) =
          *(undefined8 *)(*(longlong *)&this->m_actions + -8 + (longlong)iVar1 * 8);
   }
-  hkReferencedObject::removeReference((hkReferencedObject *)param_1);
+  hkReferencedObject::removeReference((hkReferencedObject *)action);
   return;
 }
 
@@ -1044,10 +1044,10 @@ LAB_142c8517a:
 // 142C83DB0  enableCollisionAabbsUpdate  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/simcloth/hclsimclothinstance.cpp:267)
 
 void __thiscall
-hclSimClothInstance::enableCollisionAabbsUpdate(hclSimClothInstance *this,bool param_1)
+hclSimClothInstance::enableCollisionAabbsUpdate(hclSimClothInstance *this,bool enable)
 
 {
-  (this->m_updateCollisionAabbs).m_bool = param_1;
+  (this->m_updateCollisionAabbs).m_bool = enable;
   return;
 }
 
@@ -1055,7 +1055,7 @@ hclSimClothInstance::enableCollisionAabbsUpdate(hclSimClothInstance *this,bool p
 // 142C843A0  getRuntimeCollidable  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/simcloth/hclsimclothinstance.cpp:272)
 
 hclCollidable * __thiscall
-hclSimClothInstance::getRuntimeCollidable(hclSimClothInstance *this,char *param_1)
+hclSimClothInstance::getRuntimeCollidable(hclSimClothInstance *this,char *collidableName)
 
 {
   uint uVar1;
@@ -1078,14 +1078,14 @@ hclSimClothInstance::getRuntimeCollidable(hclSimClothInstance *this,char *param_
         phVar8 = (hclCollidable *)((longlong)&this->m_runtimeCollidables->_padding_ + lVar7);
         pcVar4 = (char *)((ulonglong)(phVar8->m_name).m_stringAndFlag & 0xfffffffffffffffe);
         if (pcVar4 == (char *)0x0) {
-          iVar3 = -(uint)(param_1 != (char *)0x0);
+          iVar3 = -(uint)(collidableName != (char *)0x0);
 LAB_142c8441c:
           if (iVar3 == 0) {
             return phVar8;
           }
         }
-        else if (param_1 != (char *)0x0) {
-          iVar3 = hkString::strCmp(pcVar4,param_1);
+        else if (collidableName != (char *)0x0) {
+          iVar3 = hkString::strCmp(pcVar4,collidableName);
           goto LAB_142c8441c;
         }
         uVar5 = uVar5 + 1;
@@ -1098,14 +1098,14 @@ LAB_142c8441c:
         pcVar4 = (char *)((ulonglong)phVar8[uVar6 + uVar2].m_name.m_stringAndFlag &
                          0xfffffffffffffffe);
         if (pcVar4 == (char *)0x0) {
-          iVar3 = -(uint)(param_1 != (char *)0x0);
+          iVar3 = -(uint)(collidableName != (char *)0x0);
 LAB_142c8446f:
           if (iVar3 == 0) {
             return phVar8 + (uVar6 + uVar2);
           }
         }
-        else if (param_1 != (char *)0x0) {
-          iVar3 = hkString::strCmp(pcVar4,param_1);
+        else if (collidableName != (char *)0x0) {
+          iVar3 = hkString::strCmp(pcVar4,collidableName);
           goto LAB_142c8446f;
         }
         uVar6 = uVar6 + 1;
@@ -1119,13 +1119,14 @@ LAB_142c8446f:
 // 142C84350  getRuntimeCollidable  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/simcloth/hclsimclothinstance.cpp:295)
 
 hclCollidable * __thiscall
-hclSimClothInstance::getRuntimeCollidable(hclSimClothInstance *this,int param_1)
+hclSimClothInstance::getRuntimeCollidable(hclSimClothInstance *this,int collidableIndex)
 
 {
-  if (((this->m_runtimeCollidables != (hclCollidable *)0x0) && (-1 < param_1)) &&
-     (param_1 < *(int *)&(this->m_simClothData->m_perInstanceCollidables).field_0x8 +
-                *(int *)&(this->m_worldCollidables).field_0x8)) {
-    return this->m_runtimeCollidables + param_1;
+  if (((this->m_runtimeCollidables != (hclCollidable *)0x0) && (-1 < collidableIndex)) &&
+     (collidableIndex <
+      *(int *)&(this->m_simClothData->m_perInstanceCollidables).field_0x8 +
+      *(int *)&(this->m_worldCollidables).field_0x8)) {
+    return this->m_runtimeCollidables + collidableIndex;
   }
   return (hclCollidable *)0x0;
 }
@@ -1138,8 +1139,8 @@ hclSimClothInstance::getRuntimeCollidable(hclSimClothInstance *this,int param_1)
 
 CollidableTransformMapChangedInfo * __thiscall
 hclClothInstanceSignals::CollidableTransformMapChangedInfo::CollidableTransformMapChangedInfo
-          (CollidableTransformMapChangedInfo *this,CollidableTransformMap *param_1,
-          CollidableTransformMap *param_2,bool param_3)
+          (CollidableTransformMapChangedInfo *this,CollidableTransformMap *previousMap,
+          CollidableTransformMap *newMap,bool reset)
 
 {
   int iVar1;
@@ -1155,13 +1156,13 @@ hclClothInstanceSignals::CollidableTransformMapChangedInfo::CollidableTransformM
   undefined1 auVar11 [16];
   undefined1 auVar12 [16];
   
-  hclSimClothData::CollidableTransformMap::CollidableTransformMap(&this->m_previousMap,param_1);
-  hclSimClothData::CollidableTransformMap::CollidableTransformMap(&this->m_newMap,param_2);
+  hclSimClothData::CollidableTransformMap::CollidableTransformMap(&this->m_previousMap,previousMap);
+  hclSimClothData::CollidableTransformMap::CollidableTransformMap(&this->m_newMap,newMap);
   iVar1 = *(int *)&(this->m_previousMap).m_transformIndices.field_0x8;
   lVar2 = (longlong)iVar1;
-  bVar7 = param_3 << 3 | 1;
+  bVar7 = reset << 3 | 1;
   if ((this->m_previousMap).m_transformSetIndex == (this->m_newMap).m_transformSetIndex) {
-    bVar7 = param_3 << 3;
+    bVar7 = reset << 3;
   }
   if (iVar1 == *(int *)&(this->m_newMap).m_transformIndices.field_0x8) {
     if (0 < iVar1) {
@@ -1235,7 +1236,7 @@ hclClothInstanceSignals::CollidableTransformMapChangedInfo::CollidableTransformM
 // 142C844E0  getRuntimeCollidableIndex  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/simcloth/hclsimclothinstance.cpp:307)
 
 int __thiscall
-hclSimClothInstance::getRuntimeCollidableIndex(hclSimClothInstance *this,hclCollidable *param_1)
+hclSimClothInstance::getRuntimeCollidableIndex(hclSimClothInstance *this,hclCollidable *collidable)
 
 {
   uint uVar1;
@@ -1251,7 +1252,7 @@ hclSimClothInstance::getRuntimeCollidableIndex(hclSimClothInstance *this,hclColl
     uVar2 = *(uint *)&(this->m_simClothData->m_perInstanceCollidables).field_0x8;
     if (uVar2 != 0) {
       do {
-        if (phVar3 + uVar5 == param_1) {
+        if (phVar3 + uVar5 == collidable) {
           return (int)uVar5;
         }
         uVar4 = (int)uVar5 + 1;
@@ -1261,7 +1262,7 @@ hclSimClothInstance::getRuntimeCollidableIndex(hclSimClothInstance *this,hclColl
     uVar4 = uVar2;
     if (uVar1 != 0) {
       do {
-        if (phVar3 + uVar4 == param_1) {
+        if (phVar3 + uVar4 == collidable) {
           return uVar4;
         }
         uVar4 = uVar4 + 1;
@@ -1332,7 +1333,8 @@ bool __thiscall hclSimClothInstance::isPinchDetectionRequired(hclSimClothInstanc
 
 void __thiscall
 hclSimClothInstance::addLandscapeCollision
-          (hclSimClothInstance *this,hclCollisionTriangles *param_1,hclCollisionConvexes *param_2)
+          (hclSimClothInstance *this,hclCollisionTriangles *landscapeTriangles,
+          hclCollisionConvexes *landscapeConvexes)
 
 {
   hkMemoryRouter *phVar1;
@@ -1391,8 +1393,8 @@ hclSimClothInstance::addLandscapeCollision
     this->m_landscapePlanes->m_pinchDetectionPriority = pLVar4->m_pinchDetectionPriority;
     this->m_landscapePlanes->m_pinchDetectionRadius = pLVar4->m_pinchDetectionRadius;
   }
-  this->m_landscapeTriangles = param_1;
-  this->m_landscapeConvexes = param_2;
+  this->m_landscapeTriangles = landscapeTriangles;
+  this->m_landscapeConvexes = landscapeConvexes;
   enableCollisionAabbsUpdate(this,true);
   return;
 }
@@ -1424,7 +1426,7 @@ void __thiscall hclSimClothInstance::removeLandscapeCollision(hclSimClothInstanc
 
 void __thiscall
 hclSimClothInstance::overrideSimulationInfo
-          (hclSimClothInstance *this,OverridableSimulationInfo *param_1)
+          (hclSimClothInstance *this,OverridableSimulationInfo *simulationInfo)
 
 {
   undefined1 auVar1 [16];
@@ -1464,12 +1466,13 @@ hclSimClothInstance::overrideSimulationInfo
     }
     this->m_overriddenSimulationInfo = pOVar4;
   }
-  uVar3 = (param_1->m_gravity).m_quad.m128_u64[1];
-  (pOVar4->m_gravity).m_quad.m128_u64[0] = (param_1->m_gravity).m_quad.m128_u64[0];
+  uVar3 = (simulationInfo->m_gravity).m_quad.m128_u64[1];
+  (pOVar4->m_gravity).m_quad.m128_u64[0] = (simulationInfo->m_gravity).m_quad.m128_u64[0];
   (pOVar4->m_gravity).m_quad.m128_u64[1] = uVar3;
-  this->m_overriddenSimulationInfo->m_globalDampingPerSecond = param_1->m_globalDampingPerSecond;
-  (this->m_overriddenSimulationInfo->m_computeVelocity).m_bool = (param_1->m_computeVelocity).m_bool
-  ;
+  this->m_overriddenSimulationInfo->m_globalDampingPerSecond =
+       simulationInfo->m_globalDampingPerSecond;
+  (this->m_overriddenSimulationInfo->m_computeVelocity).m_bool =
+       (simulationInfo->m_computeVelocity).m_bool;
   pOVar4 = this->m_overriddenSimulationInfo;
   if ((pOVar4->m_computeVelocity).m_bool == '\0') {
     (this->m_averageParticleVelocity).m_quad = (__m128)(ZEXT816(0) << 0x20);
@@ -1524,7 +1527,7 @@ hclSimClothInstance::overrideSimulationInfo
 
 bool __thiscall
 hclSimClothInstance::overrideTransferMotionData
-          (hclSimClothInstance *this,TransferMotionData *param_1)
+          (hclSimClothInstance *this,TransferMotionData *transferMotionData)
 
 {
   bool bVar1;
@@ -1560,21 +1563,22 @@ hclSimClothInstance::overrideTransferMotionData
   local_a8.m_maxRotationSpeed = pTVar12->m_maxRotationSpeed;
   local_a8.m_minRotationBlend = pTVar12->m_minRotationBlend;
   local_a8.m_maxRotationBlend = pTVar12->m_maxRotationBlend;
-  if (((param_1->m_transferTranslationMotion).m_bool != '\0') &&
-     ((((param_1->m_minTranslationSpeed < 0.0 ||
-        (param_1->m_maxTranslationSpeed < param_1->m_minTranslationSpeed)) ||
-       (param_1->m_minTranslationBlend < 0.0)) ||
-      ((1.0 < param_1->m_maxTranslationBlend ||
-       (param_1->m_maxTranslationBlend < param_1->m_minTranslationBlend)))))) {
+  if (((transferMotionData->m_transferTranslationMotion).m_bool != '\0') &&
+     ((((transferMotionData->m_minTranslationSpeed < 0.0 ||
+        (transferMotionData->m_maxTranslationSpeed < transferMotionData->m_minTranslationSpeed)) ||
+       (transferMotionData->m_minTranslationBlend < 0.0)) ||
+      ((1.0 < transferMotionData->m_maxTranslationBlend ||
+       (transferMotionData->m_maxTranslationBlend < transferMotionData->m_minTranslationBlend))))))
+  {
     bVar2 = false;
   }
   bVar1 = true;
-  if (((param_1->m_transferRotationMotion).m_bool != '\0') &&
-     (((param_1->m_minRotationSpeed < 0.0 ||
-       (param_1->m_maxRotationSpeed < param_1->m_minRotationSpeed)) ||
-      ((param_1->m_minRotationBlend < 0.0 ||
-       ((1.0 < param_1->m_maxRotationBlend ||
-        (param_1->m_maxRotationBlend < param_1->m_minRotationBlend)))))))) {
+  if (((transferMotionData->m_transferRotationMotion).m_bool != '\0') &&
+     (((transferMotionData->m_minRotationSpeed < 0.0 ||
+       (transferMotionData->m_maxRotationSpeed < transferMotionData->m_minRotationSpeed)) ||
+      ((transferMotionData->m_minRotationBlend < 0.0 ||
+       ((1.0 < transferMotionData->m_maxRotationBlend ||
+        (transferMotionData->m_maxRotationBlend < transferMotionData->m_minRotationBlend)))))))) {
     bVar1 = false;
   }
   if ((bVar2) && (bVar1)) {
@@ -1592,16 +1596,16 @@ hclSimClothInstance::overrideTransferMotionData
       }
       this->m_overriddenTransferMotionData = pTVar12;
     }
-    uVar3 = param_1->m_transformIndex;
-    hVar4.m_bool = (param_1->m_transferTranslationMotion).m_bool;
-    uVar5 = *(undefined3 *)&param_1->field_0x9;
-    fVar6 = param_1->m_minTranslationSpeed;
-    fVar7 = param_1->m_maxTranslationSpeed;
-    fVar8 = param_1->m_minTranslationBlend;
-    fVar9 = param_1->m_maxTranslationBlend;
-    hVar10.m_bool = (param_1->m_transferRotationMotion).m_bool;
-    uVar11 = *(undefined3 *)&param_1->field_0x1d;
-    pTVar12->m_transformSetIndex = param_1->m_transformSetIndex;
+    uVar3 = transferMotionData->m_transformIndex;
+    hVar4.m_bool = (transferMotionData->m_transferTranslationMotion).m_bool;
+    uVar5 = *(undefined3 *)&transferMotionData->field_0x9;
+    fVar6 = transferMotionData->m_minTranslationSpeed;
+    fVar7 = transferMotionData->m_maxTranslationSpeed;
+    fVar8 = transferMotionData->m_minTranslationBlend;
+    fVar9 = transferMotionData->m_maxTranslationBlend;
+    hVar10.m_bool = (transferMotionData->m_transferRotationMotion).m_bool;
+    uVar11 = *(undefined3 *)&transferMotionData->field_0x1d;
+    pTVar12->m_transformSetIndex = transferMotionData->m_transformSetIndex;
     pTVar12->m_transformIndex = uVar3;
     pTVar12->m_transferTranslationMotion = (hkBool)hVar4.m_bool;
     *(undefined3 *)&pTVar12->field_0x9 = uVar5;
@@ -1611,10 +1615,10 @@ hclSimClothInstance::overrideTransferMotionData
     pTVar12->m_maxTranslationBlend = fVar9;
     pTVar12->m_transferRotationMotion = (hkBool)hVar10.m_bool;
     *(undefined3 *)&pTVar12->field_0x1d = uVar11;
-    fVar6 = param_1->m_maxRotationSpeed;
-    fVar7 = param_1->m_minRotationBlend;
-    fVar8 = param_1->m_maxRotationBlend;
-    pTVar12->m_minRotationSpeed = param_1->m_minRotationSpeed;
+    fVar6 = transferMotionData->m_maxRotationSpeed;
+    fVar7 = transferMotionData->m_minRotationBlend;
+    fVar8 = transferMotionData->m_maxRotationBlend;
+    pTVar12->m_minRotationSpeed = transferMotionData->m_minRotationSpeed;
     pTVar12->m_maxRotationSpeed = fVar6;
     pTVar12->m_minRotationBlend = fVar7;
     pTVar12->m_maxRotationBlend = fVar8;
@@ -1725,7 +1729,8 @@ void __thiscall hclSimClothInstance::resetSimulationInfo(hclSimClothInstance *th
 // 142C85A50  setLandscapePlanesAddress  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/simcloth/hclsimclothinstance.cpp:549)
 
 void __thiscall
-hclSimClothInstance::setLandscapePlanesAddress(hclSimClothInstance *this,hkVector4f *param_1)
+hclSimClothInstance::setLandscapePlanesAddress
+          (hclSimClothInstance *this,hkVector4f *contactPlanesAddress)
 
 {
   if (((this->m_landscapeCollisionEnabled).m_bool != '\0') &&
@@ -1735,7 +1740,7 @@ hclSimClothInstance::setLandscapePlanesAddress(hclSimClothInstance *this,hkVecto
         (*(int *)&(this->m_landscapeConvexes->m_convexes).field_0x8 != 0)))) &&
       ((this->m_simClothData->m_numLandscapeCollidableParticles != 0 &&
        (this->m_landscapePlanes != (hclCollidable *)0x0)))))) {
-    this->m_landscapePlanes->m_shape[1]._padding_ = (longlong)param_1;
+    this->m_landscapePlanes->m_shape[1]._padding_ = (longlong)contactPlanesAddress;
   }
   return;
 }
@@ -1761,30 +1766,29 @@ hkVector4f * __thiscall hclSimClothInstance::getLandscapePlanesAddress(hclSimClo
 
 // 142C85BC0  setTransferMotionEnabled  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/simcloth/hclsimclothinstance.cpp:574)
 
-void __thiscall
-hclSimClothInstance::setTransferMotionEnabled(hclSimClothInstance *this,bool param_1)
+void __thiscall hclSimClothInstance::setTransferMotionEnabled(hclSimClothInstance *this,bool enable)
 
 {
   char cVar1;
   TransferMotionData *pTVar2;
-  bool bVar3;
+  bool p1;
   
   cVar1 = (this->m_transferMotionEnabled).m_bool;
-  if (param_1) {
+  if (enable) {
     pTVar2 = getTransferMotionData(this);
     if (((pTVar2->m_transferTranslationMotion).m_bool != '\0') ||
        ((pTVar2->m_transferRotationMotion).m_bool != '\0')) {
-      bVar3 = true;
+      p1 = true;
       goto LAB_142c85bf1;
     }
   }
-  bVar3 = false;
+  p1 = false;
 LAB_142c85bf1:
-  (this->m_transferMotionEnabled).m_bool = bVar3;
-  if (bVar3 != (cVar1 != '\0')) {
+  (this->m_transferMotionEnabled).m_bool = p1;
+  if (p1 != (cVar1 != '\0')) {
     hkSignal2<hclSimClothInstance_*,bool>::fire
               ((hkSignal2<hclSimClothInstance_*,bool> *)
-               &(this->m_clothInstance->m_signals).m_transferMotionEnabled,this,bVar3);
+               &(this->m_clothInstance->m_signals).m_transferMotionEnabled,this,p1);
   }
   return;
 }
@@ -2052,7 +2056,7 @@ void __thiscall hclSimClothInstance::resetTransferMotionData(hclSimClothInstance
 
 bool __thiscall
 hclSimClothInstance::overrideLandscapeCollisionData
-          (hclSimClothInstance *this,LandscapeCollisionData *param_1)
+          (hclSimClothInstance *this,LandscapeCollisionData *landscapeCollisionData)
 
 {
   undefined8 uVar1;
@@ -2078,7 +2082,8 @@ hclSimClothInstance::overrideLandscapeCollisionData
   float fStack_64;
   LandscapeCollisionDataChangedInfo local_60;
   
-  if ((0.0 <= param_1->m_collisionTolerance) && (param_1->m_collisionTolerance <= 3.40282e+38)) {
+  if ((0.0 <= landscapeCollisionData->m_collisionTolerance) &&
+     (landscapeCollisionData->m_collisionTolerance <= 3.40282e+38)) {
     pLVar12 = getLandscapeCollisionData(this);
     pLVar14 = (LandscapeCollisionData *)0x0;
     uVar3._0_4_ = pLVar12->m_landscapeRadius;
@@ -2107,27 +2112,27 @@ hclSimClothInstance::overrideLandscapeCollisionData
       this->m_overriddenLandscapeCollisionData = pLVar14;
       pLVar12 = pLVar14;
     }
-    hVar5.m_bool = (param_1->m_enableStuckParticleDetection).m_bool;
-    uVar6 = *(undefined3 *)&param_1->field_0x5;
-    fVar7 = param_1->m_stuckParticlesStretchFactorSq;
-    hVar8.m_bool = (param_1->m_pinchDetectionEnabled).m_bool;
-    sVar9 = param_1->m_pinchDetectionPriority;
-    uVar10 = *(undefined2 *)&param_1->field_0xe;
-    pLVar12->m_landscapeRadius = param_1->m_landscapeRadius;
+    hVar5.m_bool = (landscapeCollisionData->m_enableStuckParticleDetection).m_bool;
+    uVar6 = *(undefined3 *)&landscapeCollisionData->field_0x5;
+    fVar7 = landscapeCollisionData->m_stuckParticlesStretchFactorSq;
+    hVar8.m_bool = (landscapeCollisionData->m_pinchDetectionEnabled).m_bool;
+    sVar9 = landscapeCollisionData->m_pinchDetectionPriority;
+    uVar10 = *(undefined2 *)&landscapeCollisionData->field_0xe;
+    pLVar12->m_landscapeRadius = landscapeCollisionData->m_landscapeRadius;
     pLVar12->m_enableStuckParticleDetection = (hkBool)hVar5.m_bool;
     *(undefined3 *)&pLVar12->field_0x5 = uVar6;
     pLVar12->m_stuckParticlesStretchFactorSq = fVar7;
     pLVar12->m_pinchDetectionEnabled = (hkBool)hVar8.m_bool;
     pLVar12->m_pinchDetectionPriority = sVar9;
     *(undefined2 *)&pLVar12->field_0xe = uVar10;
-    fVar7 = param_1->m_collisionTolerance;
-    pLVar12->m_pinchDetectionRadius = param_1->m_pinchDetectionRadius;
+    fVar7 = landscapeCollisionData->m_collisionTolerance;
+    pLVar12->m_pinchDetectionRadius = landscapeCollisionData->m_pinchDetectionRadius;
     pLVar12->m_collisionTolerance = fVar7;
     if ((this->m_simClothData->m_pinchDetectionEnabled).m_bool == '\0') {
       cVar11 = '\0';
     }
     else {
-      cVar11 = (param_1->m_pinchDetectionEnabled).m_bool;
+      cVar11 = (landscapeCollisionData->m_pinchDetectionEnabled).m_bool;
     }
     (this->m_overriddenLandscapeCollisionData->m_pinchDetectionEnabled).m_bool = cVar11;
     if (this->m_landscapePlanes != (hclCollidable *)0x0) {
@@ -2319,106 +2324,106 @@ void __thiscall hclSimClothInstance::resetLandscapeCollisionData(hclSimClothInst
 
 bool __thiscall
 hclSimClothInstance::overrideCollidableTransformMap
-          (hclSimClothInstance *this,CollidableTransformMap *param_1)
+          (hclSimClothInstance *this,CollidableTransformMap *map)
 
 {
   int iVar1;
   int iVar2;
   int iVar3;
-  hkMatrix4Impl<float> *phVar4;
+  hkMatrix4Impl<float> *src;
+  bool bVar4;
   bool bVar5;
-  bool bVar6;
-  CollidableTransformMap *pCVar7;
-  hkMemoryRouter *phVar8;
-  CollidableTransformMap *pCVar9;
-  hkMemoryAllocator *phVar10;
-  uint *puVar11;
-  uint uVar12;
-  char cVar13;
-  longlong lVar15;
+  CollidableTransformMap *pCVar6;
+  hkMemoryRouter *phVar7;
+  CollidableTransformMap *pCVar8;
+  hkMemoryAllocator *phVar9;
+  uint *puVar10;
+  uint uVar11;
+  char cVar12;
+  longlong lVar14;
   undefined1 local_a8 [20];
   uint uStack_94;
   hkArray<hkMatrix4Impl<float>,hkContainerHeapAllocator> local_90;
   CollidableTransformMapChangedInfo local_78;
-  CollidableTransformMap *pCVar14;
+  CollidableTransformMap *pCVar13;
   
-  iVar1 = param_1->m_transformSetIndex;
+  iVar1 = map->m_transformSetIndex;
   if ((-1 < iVar1) && (iVar1 < *(int *)&(this->m_clothInstance->m_transformSets).field_0x8)) {
-    iVar2 = *(int *)&(param_1->m_transformIndices).field_0x8;
-    lVar15 = (longlong)iVar2;
-    iVar3 = *(int *)&(param_1->m_offsets).field_0x8;
+    iVar2 = *(int *)&(map->m_transformIndices).field_0x8;
+    lVar14 = (longlong)iVar2;
+    iVar3 = *(int *)&(map->m_offsets).field_0x8;
     if (iVar2 == iVar3) {
-      pCVar9 = (CollidableTransformMap *)0x0;
-      bVar5 = true;
-      if (0 < lVar15) {
-        puVar11 = *(uint **)&param_1->m_transformIndices;
-        bVar6 = true;
+      pCVar8 = (CollidableTransformMap *)0x0;
+      bVar4 = true;
+      if (0 < lVar14) {
+        puVar10 = *(uint **)&map->m_transformIndices;
+        bVar5 = true;
         do {
-          uVar12 = *puVar11;
-          puVar11 = puVar11 + 1;
-          bVar5 = false;
-          if (uVar12 < *(uint *)(*(longlong *)
+          uVar11 = *puVar10;
+          puVar10 = puVar10 + 1;
+          bVar4 = false;
+          if (uVar11 < *(uint *)(*(longlong *)
                                   (*(longlong *)&this->m_clothInstance->m_transformSets +
                                   (longlong)iVar1 * 8) + 0x20)) {
-            bVar5 = bVar6;
+            bVar4 = bVar5;
           }
-          lVar15 = lVar15 + -1;
-          bVar6 = bVar5;
-        } while (lVar15 != 0);
+          lVar14 = lVar14 + -1;
+          bVar5 = bVar4;
+        } while (lVar14 != 0);
       }
-      pCVar14 = (CollidableTransformMap *)0x1;
-      cVar13 = '\x01';
-      pCVar7 = pCVar9;
+      pCVar13 = (CollidableTransformMap *)0x1;
+      cVar12 = '\x01';
+      pCVar6 = pCVar8;
       if (0 < iVar3) {
         do {
-          bVar6 = hkMatrix4Impl<float>::isOk
+          bVar5 = hkMatrix4Impl<float>::isOk
                             ((hkMatrix4Impl<float> *)
-                             ((longlong)(int)pCVar7 * 0x40 + *(longlong *)&param_1->m_offsets));
-          if (!bVar6) {
-            pCVar14 = pCVar9;
+                             ((longlong)(int)pCVar6 * 0x40 + *(longlong *)&map->m_offsets));
+          if (!bVar5) {
+            pCVar13 = pCVar8;
           }
-          cVar13 = (char)pCVar14;
-          uVar12 = (int)pCVar7 + 1;
-          pCVar7 = (CollidableTransformMap *)(ulonglong)uVar12;
-        } while ((int)uVar12 < *(int *)&(param_1->m_offsets).field_0x8);
+          cVar12 = (char)pCVar13;
+          uVar11 = (int)pCVar6 + 1;
+          pCVar6 = (CollidableTransformMap *)(ulonglong)uVar11;
+        } while ((int)uVar11 < *(int *)&(map->m_offsets).field_0x8);
       }
-      if ((bVar5) && (cVar13 != '\0')) {
-        pCVar7 = getCollidableTransformMap(this);
+      if ((bVar4) && (cVar12 != '\0')) {
+        pCVar6 = getCollidableTransformMap(this);
         hclSimClothData::CollidableTransformMap::CollidableTransformMap
-                  ((CollidableTransformMap *)local_a8,pCVar7);
-        pCVar7 = this->m_overriddenCollidableTransformMap;
+                  ((CollidableTransformMap *)local_a8,pCVar6);
+        pCVar6 = this->m_overriddenCollidableTransformMap;
         if (this->m_overriddenCollidableTransformMap == (CollidableTransformMap *)0x0) {
-          phVar8 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-          if (phVar8 == (hkMemoryRouter *)0x0) {
-            phVar8 = hkMemoryRouter::s_fallbackRouter;
+          phVar7 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+          if (phVar7 == (hkMemoryRouter *)0x0) {
+            phVar7 = hkMemoryRouter::s_fallbackRouter;
           }
-          pCVar7 = (CollidableTransformMap *)
-                   (**(code **)((longlong)*phVar8->m_heap + 8))(phVar8->m_heap,0x28);
-          if (pCVar7 != (CollidableTransformMap *)0x0) {
-            pCVar9 = hclSimClothData::CollidableTransformMap::CollidableTransformMap(pCVar7);
+          pCVar6 = (CollidableTransformMap *)
+                   (**(code **)((longlong)*phVar7->m_heap + 8))(phVar7->m_heap,0x28);
+          if (pCVar6 != (CollidableTransformMap *)0x0) {
+            pCVar8 = hclSimClothData::CollidableTransformMap::CollidableTransformMap(pCVar6);
           }
-          this->m_overriddenCollidableTransformMap = pCVar9;
-          pCVar7 = pCVar9;
+          this->m_overriddenCollidableTransformMap = pCVar8;
+          pCVar6 = pCVar8;
         }
-        pCVar7->m_transformSetIndex = param_1->m_transformSetIndex;
-        iVar1 = *(int *)&(param_1->m_transformIndices).field_0x8;
-        puVar11 = *(uint **)&param_1->m_transformIndices;
-        phVar10 = hkMemHeapAllocator();
-        if ((int)(*(uint *)&(pCVar7->m_transformIndices).field_0xc & 0x3fffffff) < iVar1) {
-          hkArrayUtil::_reserve(phVar10,&pCVar7->m_transformIndices,iVar1,4);
+        pCVar6->m_transformSetIndex = map->m_transformSetIndex;
+        iVar1 = *(int *)&(map->m_transformIndices).field_0x8;
+        puVar10 = *(uint **)&map->m_transformIndices;
+        phVar9 = hkMemHeapAllocator();
+        if ((int)(*(uint *)&(pCVar6->m_transformIndices).field_0xc & 0x3fffffff) < iVar1) {
+          hkArrayUtil::_reserve(phVar9,&pCVar6->m_transformIndices,iVar1,4);
         }
         hkArrayBase<unsigned_int>::copy<unsigned_int>
-                  (*(uint **)&pCVar7->m_transformIndices,puVar11,iVar1);
-        *(int *)&(pCVar7->m_transformIndices).field_0x8 = iVar1;
-        iVar1 = *(int *)&(param_1->m_offsets).field_0x8;
-        phVar4 = *(hkMatrix4Impl<float> **)&param_1->m_offsets;
-        phVar10 = hkMemHeapAllocator();
-        if ((int)(*(uint *)&(pCVar7->m_offsets).field_0xc & 0x3fffffff) < iVar1) {
-          hkArrayUtil::_reserve(phVar10,&pCVar7->m_offsets,iVar1,0x40);
+                  (*(uint **)&pCVar6->m_transformIndices,puVar10,iVar1);
+        *(int *)&(pCVar6->m_transformIndices).field_0x8 = iVar1;
+        iVar1 = *(int *)&(map->m_offsets).field_0x8;
+        src = *(hkMatrix4Impl<float> **)&map->m_offsets;
+        phVar9 = hkMemHeapAllocator();
+        if ((int)(*(uint *)&(pCVar6->m_offsets).field_0xc & 0x3fffffff) < iVar1) {
+          hkArrayUtil::_reserve(phVar9,&pCVar6->m_offsets,iVar1,0x40);
         }
         hkArrayBase<hkMatrix4Impl<float>_>::copy<hkMatrix4Impl<float>_>
-                  (*(hkMatrix4Impl<float> **)&pCVar7->m_offsets,phVar4,iVar1);
-        *(int *)&(pCVar7->m_offsets).field_0x8 = iVar1;
+                  (*(hkMatrix4Impl<float> **)&pCVar6->m_offsets,src,iVar1);
+        *(int *)&(pCVar6->m_offsets).field_0x8 = iVar1;
         hclClothInstanceSignals::CollidableTransformMapChangedInfo::
         CollidableTransformMapChangedInfo
                   (&local_78,(CollidableTransformMap *)local_a8,
@@ -2429,15 +2434,15 @@ hclSimClothInstance::overrideCollidableTransformMap
               );
         hclSimClothData::CollidableTransformMap::~CollidableTransformMap(&local_78.m_newMap);
         hclSimClothData::CollidableTransformMap::~CollidableTransformMap(&local_78.m_previousMap);
-        phVar10 = hkMemHeapAllocator();
+        phVar9 = hkMemHeapAllocator();
         if (-1 < (int)local_90._12_4_) {
           hkMemoryAllocator::bufFree2
-                    (phVar10,(void *)CONCAT44(local_90._4_4_,local_90._0_4_),0x40,
+                    (phVar9,(void *)CONCAT44(local_90._4_4_,local_90._0_4_),0x40,
                      local_90._12_4_ & 0x3fffffff);
         }
-        phVar10 = hkMemHeapAllocator();
+        phVar9 = hkMemHeapAllocator();
         if (-1 < (int)uStack_94) {
-          hkMemoryAllocator::bufFree2(phVar10,(void *)local_a8._8_8_,4,uStack_94 & 0x3fffffff);
+          hkMemoryAllocator::bufFree2(phVar9,(void *)local_a8._8_8_,4,uStack_94 & 0x3fffffff);
         }
         return true;
       }
@@ -2517,8 +2522,7 @@ void __thiscall hclSimClothInstance::resetCollidableTransformMap(hclSimClothInst
 
 // 142C85AC0  setPinchDetectionEnabled  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/simcloth/hclsimclothinstance.cpp:1013)
 
-void __thiscall
-hclSimClothInstance::setPinchDetectionEnabled(hclSimClothInstance *this,bool param_1)
+void __thiscall hclSimClothInstance::setPinchDetectionEnabled(hclSimClothInstance *this,bool enable)
 
 {
   char cVar1;
@@ -2527,7 +2531,7 @@ hclSimClothInstance::setPinchDetectionEnabled(hclSimClothInstance *this,bool par
   LandscapeCollisionData *pLVar4;
   
   cVar1 = (this->m_pinchDetectionEnabled).m_bool;
-  if ((param_1) && ((this->m_simClothData->m_pinchDetectionEnabled).m_bool != '\0')) {
+  if ((enable) && ((this->m_simClothData->m_pinchDetectionEnabled).m_bool != '\0')) {
     (this->m_pinchDetectionEnabled).m_bool = '\x01';
     phVar2 = this->m_landscapePlanes;
     if (phVar2 != (hclCollidable *)0x0) {
@@ -2557,7 +2561,7 @@ hclSimClothInstance::setPinchDetectionEnabled(hclSimClothInstance *this,bool par
 // 142C85940  setLandscapeCollisionEnabled  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/simcloth/hclsimclothinstance.cpp:1054)
 
 void __thiscall
-hclSimClothInstance::setLandscapeCollisionEnabled(hclSimClothInstance *this,bool param_1)
+hclSimClothInstance::setLandscapeCollisionEnabled(hclSimClothInstance *this,bool enable)
 
 {
   char cVar1;
@@ -2566,7 +2570,7 @@ hclSimClothInstance::setLandscapeCollisionEnabled(hclSimClothInstance *this,bool
   char cVar4;
   
   cVar1 = (this->m_landscapeCollisionEnabled).m_bool;
-  if ((param_1) && ((this->m_simClothData->m_landscapeCollisionEnabled).m_bool != '\0')) {
+  if ((enable) && ((this->m_simClothData->m_landscapeCollisionEnabled).m_bool != '\0')) {
     (this->m_landscapeCollisionEnabled).m_bool = '\x01';
     if (((this->m_pinchDetectionEnabled).m_bool != '\0') &&
        (phVar2 = this->m_landscapePlanes, phVar2 != (hclCollidable *)0x0)) {
@@ -2627,7 +2631,8 @@ uint __thiscall hclSimClothInstance::_getTempMemorySize(hclSimClothInstance *thi
 
 // 142C83700  _prepareTempMemory  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/simcloth/hclsimclothinstance.cpp:1133)
 
-uint __thiscall hclSimClothInstance::_prepareTempMemory(hclSimClothInstance *this,void *param_1)
+uint __thiscall
+hclSimClothInstance::_prepareTempMemory(hclSimClothInstance *this,void *operatorBuffer)
 
 {
   int iVar1;
@@ -2646,16 +2651,16 @@ uint __thiscall hclSimClothInstance::_prepareTempMemory(hclSimClothInstance *thi
     if (bVar2) {
       uVar5 = this->m_simClothData->m_maxPinchedParticleIndex -
               this->m_simClothData->m_minPinchedParticleIndex;
-      (this->m_contactPointSet).m_contactPoints = param_1;
+      (this->m_contactPointSet).m_contactPoints = operatorBuffer;
       uVar4 = uVar5 + 0x10 & 0xfffffff0;
       uVar6 = ((uint)uVar5 + (uint)uVar5 * 2) * 0x10 + 0xaf & 0xffffff80;
-      phVar7 = (hkBool *)((longlong)param_1 + (ulonglong)uVar6);
+      phVar7 = (hkBool *)((longlong)operatorBuffer + (ulonglong)uVar6);
       (this->m_contactPointSet).m_contactEnabled = phVar7;
       phVar7 = phVar7 + uVar4;
       (this->m_contactPointSet).m_particlePinched = phVar7;
       uVar6 = uVar6 + uVar4 * 3;
       (this->m_contactPointSet).m_contactPinchPriority = &phVar7[uVar4].m_bool;
-      param_1 = phVar7 + uVar4 + uVar4;
+      operatorBuffer = phVar7 + uVar4 + uVar4;
     }
   }
   if ((this->m_landscapeCollisionEnabled).m_bool != '\0') {
@@ -2663,12 +2668,13 @@ uint __thiscall hclSimClothInstance::_prepareTempMemory(hclSimClothInstance *thi
     uVar4 = this->m_virtualCollisionPointsFlags;
     uVar3 = iVar1 * 0x10;
     uVar6 = uVar6 + uVar3;
-    (this->m_contactPlanes).m_data = param_1;
+    (this->m_contactPlanes).m_data = operatorBuffer;
     *(ulonglong *)&(this->m_contactPlanes).m_size = CONCAT44(uStack_c,iVar1);
     if ((uVar4 >> 2 & 1) != 0) {
       uVar4 = hclVirtualCollisionPointsRuntimeData::_prepareTempMemory
                         (&this->m_virtualCollisionPointsRuntimeData,this->m_simClothData,
-                         (char *)((longlong)&((hkVector4f *)param_1)->m_quad + (ulonglong)uVar3));
+                         (char *)((longlong)&((hkVector4f *)operatorBuffer)->m_quad +
+                                 (ulonglong)uVar3));
       return uVar4 + uVar6;
     }
   }
@@ -2680,19 +2686,19 @@ uint __thiscall hclSimClothInstance::_prepareTempMemory(hclSimClothInstance *thi
 
 void __thiscall
 hclSimClothInstance::setConstraintStiffnessDispatcher
-          (hclSimClothInstance *this,hclConstraintStiffnessDispatcher *param_1)
+          (hclSimClothInstance *this,hclConstraintStiffnessDispatcher *dispatcher)
 
 {
   hclConstraintStiffnessDispatcher *this_00;
   
-  if (param_1 != (hclConstraintStiffnessDispatcher *)0x0) {
-    hkReferencedObject::addReference((hkReferencedObject *)param_1);
+  if (dispatcher != (hclConstraintStiffnessDispatcher *)0x0) {
+    hkReferencedObject::addReference((hkReferencedObject *)dispatcher);
   }
   this_00 = (this->m_constraintStiffnessDispatcher).m_ptr;
   if (this_00 != (hclConstraintStiffnessDispatcher *)0x0) {
     hkReferencedObject::removeReference((hkReferencedObject *)this_00);
   }
-  (this->m_constraintStiffnessDispatcher).m_ptr = param_1;
+  (this->m_constraintStiffnessDispatcher).m_ptr = dispatcher;
   return;
 }
 
@@ -2701,14 +2707,15 @@ hclSimClothInstance::setConstraintStiffnessDispatcher
 
 float __thiscall
 hclSimClothInstance::computeConstraintStiffness
-          (hclSimClothInstance *this,hclConstraintSet *param_1,int param_2,int param_3)
+          (hclSimClothInstance *this,hclConstraintSet *constraintSet,int subStepIndex,
+          int numSubSteps)
 
 {
   float fVar1;
   
   fVar1 = hclConstraintStiffnessDispatcher::getStiffness
                     ((this->m_constraintStiffnessDispatcher).m_ptr,this,
-                     this->m_constraintStiffnessModelType,param_1,param_2,param_3);
+                     this->m_constraintStiffnessModelType,constraintSet,subStepIndex,numSubSteps);
   return fVar1;
 }
 
@@ -2717,28 +2724,28 @@ hclSimClothInstance::computeConstraintStiffness
 
 float __thiscall
 hclSimClothInstance::computeConstraintStiffness
-          (hclSimClothInstance *this,Config *param_1,hclConstraintSet *param_2,int param_3,
-          int param_4)
+          (hclSimClothInstance *this,Config *config,hclConstraintSet *constraintSet,int subStepIndex
+          ,int numSubSteps)
 
 {
-  Type TVar1;
-  float fVar2;
+  Type dispatcherType;
+  float fVar1;
   
-  TVar1 = this->m_constraintStiffnessModelType;
-  if ((TVar1 == LEGACY) && ((param_1->m_adaptConstraintStiffness).m_bool != '\0')) {
-    TVar1 = DEFAULT;
+  dispatcherType = this->m_constraintStiffnessModelType;
+  if ((dispatcherType == LEGACY) && ((config->m_adaptConstraintStiffness).m_bool != '\0')) {
+    dispatcherType = DEFAULT;
   }
-  fVar2 = hclConstraintStiffnessDispatcher::getStiffness
-                    ((this->m_constraintStiffnessDispatcher).m_ptr,this,TVar1,param_2,param_3,
-                     param_4);
-  return fVar2;
+  fVar1 = hclConstraintStiffnessDispatcher::getStiffness
+                    ((this->m_constraintStiffnessDispatcher).m_ptr,this,dispatcherType,constraintSet
+                     ,subStepIndex,numSubSteps);
+  return fVar1;
 }
 
 
 // 142C85C50  setVirtualCollisionPointsFlags  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/simcloth/hclsimclothinstance.cpp:1264)
 
 void __thiscall
-hclSimClothInstance::setVirtualCollisionPointsFlags(hclSimClothInstance *this,uint param_1)
+hclSimClothInstance::setVirtualCollisionPointsFlags(hclSimClothInstance *this,uint flags)
 
 {
   uint uVar1;
@@ -2746,7 +2753,7 @@ hclSimClothInstance::setVirtualCollisionPointsFlags(hclSimClothInstance *this,ui
   VCPFlagChangedInfo local_res8 [4];
   
   local_res8[0].m_previousFlag = this->m_virtualCollisionPointsFlags;
-  if ((param_1 & 1) == 0) {
+  if ((flags & 1) == 0) {
     uVar1 = local_res8[0].m_previousFlag & 0xfffffffe;
   }
   else {
@@ -2756,7 +2763,7 @@ hclSimClothInstance::setVirtualCollisionPointsFlags(hclSimClothInstance *this,ui
     }
   }
   this->m_virtualCollisionPointsFlags = uVar1;
-  if ((param_1 & 2) == 0) {
+  if ((flags & 2) == 0) {
     this->m_virtualCollisionPointsFlags = this->m_virtualCollisionPointsFlags & 0xfffffffd;
   }
   else {
@@ -2766,7 +2773,7 @@ hclSimClothInstance::setVirtualCollisionPointsFlags(hclSimClothInstance *this,ui
     }
     this->m_virtualCollisionPointsFlags = uVar2;
   }
-  if ((param_1 & 4) == 0) {
+  if ((flags & 4) == 0) {
     this->m_virtualCollisionPointsFlags = this->m_virtualCollisionPointsFlags & 0xfffffffb;
     local_res8[0].m_newFlag = this->m_virtualCollisionPointsFlags;
   }
@@ -2799,7 +2806,7 @@ uint __thiscall hclSimClothInstance::getVirtualCollisionPointsFlags(hclSimClothI
 
 CollidableTransformMap * __thiscall
 hclSimClothData::CollidableTransformMap::CollidableTransformMap
-          (CollidableTransformMap *this,CollidableTransformMap *param_1)
+          (CollidableTransformMap *this,CollidableTransformMap *__that)
 
 {
   undefined8 *puVar1;
@@ -2815,11 +2822,11 @@ hclSimClothData::CollidableTransformMap::CollidableTransformMap
   int local_res8 [2];
   
   puVar6 = (undefined4 *)0x0;
-  this->m_transformSetIndex = param_1->m_transformSetIndex;
+  this->m_transformSetIndex = __that->m_transformSetIndex;
   *(undefined8 *)&this->m_transformIndices = 0;
   *(undefined4 *)&(this->m_transformIndices).field_0x8 = 0;
   *(undefined4 *)&(this->m_transformIndices).field_0xc = 0x80000000;
-  iVar2 = *(int *)&(param_1->m_transformIndices).field_0x8;
+  iVar2 = *(int *)&(__that->m_transformIndices).field_0x8;
   lVar8 = (longlong)iVar2;
   local_res8[0] = iVar2;
   phVar4 = hkMemHeapAllocator();
@@ -2836,7 +2843,7 @@ hclSimClothData::CollidableTransformMap::CollidableTransformMap
   }
   *(int *)&(this->m_transformIndices).field_0xc = iVar9;
   if (0 < iVar2) {
-    lVar10 = *(longlong *)&param_1->m_transformIndices - (longlong)puVar5;
+    lVar10 = *(longlong *)&__that->m_transformIndices - (longlong)puVar5;
     do {
       *puVar5 = *(undefined4 *)(lVar10 + (longlong)puVar5);
       puVar5 = puVar5 + 1;
@@ -2846,7 +2853,7 @@ hclSimClothData::CollidableTransformMap::CollidableTransformMap
   *(undefined8 *)&this->m_offsets = 0;
   *(undefined4 *)&(this->m_offsets).field_0x8 = 0;
   *(undefined4 *)&(this->m_offsets).field_0xc = 0x80000000;
-  iVar2 = *(int *)&(param_1->m_offsets).field_0x8;
+  iVar2 = *(int *)&(__that->m_offsets).field_0x8;
   lVar8 = (longlong)iVar2;
   local_res8[0] = iVar2;
   phVar4 = hkMemHeapAllocator();
@@ -2863,7 +2870,7 @@ hclSimClothData::CollidableTransformMap::CollidableTransformMap
   *(int *)&(this->m_offsets).field_0xc = iVar9;
   if (0 < iVar2) {
     puVar7 = (undefined8 *)(puVar6 + 4);
-    lVar10 = *(longlong *)&param_1->m_offsets - (longlong)puVar6;
+    lVar10 = *(longlong *)&__that->m_offsets - (longlong)puVar6;
     do {
       puVar1 = (undefined8 *)(lVar10 + -0x10 + (longlong)puVar7);
       uVar3 = puVar1[1];

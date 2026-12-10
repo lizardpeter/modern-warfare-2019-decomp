@@ -5,20 +5,21 @@
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 bool __thiscall
-OnlineErrorManager::StartFence(OnlineErrorManager *this,int param_1,FenceStartParameters *param_2)
+OnlineErrorManager::StartFence
+          (OnlineErrorManager *this,int controllerIndex,FenceStartParameters *parameters)
 
 {
   FenceChannel FVar1;
   char *_Src;
   
-  FVar1 = param_2->m_channel;
+  FVar1 = parameters->m_channel;
   if (FENCE_CHANNEL_GROUPADMINOPTIONS2 < FVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_error_manager.cpp",0x1a
                        ,ASSERT_TYPE_ASSERT,"(channel < FENCE_CHANNEL_COUNT)","%s");
   }
   if (this->m_fence[FVar1].m_state == STATE_IDLE) {
-    _Src = param_2->m_statusString;
+    _Src = parameters->m_statusString;
     this->m_fence[FVar1].m_state = STATE_IN_PROGRESS;
     strncpy_s(this->m_fence[FVar1].m_statusString,0x100,_Src,0x100);
     return true;
@@ -49,24 +50,24 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 void __thiscall
 OnlineErrorManager::FenceSuccess
-          (OnlineErrorManager *this,int param_1,FenceSuccessParameters *param_2)
+          (OnlineErrorManager *this,int controllerIndex,FenceSuccessParameters *parameters)
 
 {
   Fence *pFVar1;
   
-  if (FENCE_CHANNEL_GROUPADMINOPTIONS2 < param_2->m_channel) {
+  if (FENCE_CHANNEL_GROUPADMINOPTIONS2 < parameters->m_channel) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_error_manager.cpp",0x32
                        ,ASSERT_TYPE_ASSERT,"(channel < FENCE_CHANNEL_COUNT)","%s");
   }
-  pFVar1 = this->m_fence + param_2->m_channel;
+  pFVar1 = this->m_fence + parameters->m_channel;
   if (pFVar1->m_state != STATE_IN_PROGRESS) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_error_manager.cpp",0x36
                        ,ASSERT_TYPE_ASSERT,""," No fence in progress ");
   }
-  strncpy_s(pFVar1->m_statusString,0x100,param_2->m_statusString,0x100);
-  pFVar1->m_shouldShowConfirmationPopup = param_2->m_shouldShowConfirmationPopup;
+  strncpy_s(pFVar1->m_statusString,0x100,parameters->m_statusString,0x100);
+  pFVar1->m_shouldShowConfirmationPopup = parameters->m_shouldShowConfirmationPopup;
   pFVar1->m_state = STATE_SUCCESS;
   return;
 }
@@ -109,17 +110,17 @@ void __thiscall OnlineErrorManager::ResetAllFences(OnlineErrorManager *this)
 
 // 140BE22D0  ResetFence  (online/online_error_manager.cpp:78)
 
-void __thiscall OnlineErrorManager::ResetFence(OnlineErrorManager *this,FenceChannel param_1)
+void __thiscall OnlineErrorManager::ResetFence(OnlineErrorManager *this,FenceChannel channel)
 
 {
   Fence *pFVar1;
   
-  if (FENCE_CHANNEL_GROUPADMINOPTIONS2 < param_1) {
+  if (FENCE_CHANNEL_GROUPADMINOPTIONS2 < channel) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_error_manager.cpp",0x4f
                        ,ASSERT_TYPE_ASSERT,"(channel < FENCE_CHANNEL_COUNT)","%s");
   }
-  pFVar1 = this->m_fence + param_1;
+  pFVar1 = this->m_fence + channel;
   memset(pFVar1->m_statusString,0,0x100);
   pFVar1->m_controllerIndex = -1;
   pFVar1->m_state = STATE_IDLE;
@@ -135,15 +136,15 @@ void __thiscall OnlineErrorManager::ResetFence(OnlineErrorManager *this,FenceCha
 // 140BE20E0  GetFenceState  (online/online_error_manager.cpp:91)
 
 FenceState __thiscall
-OnlineErrorManager::GetFenceState(OnlineErrorManager *this,FenceChannel param_1)
+OnlineErrorManager::GetFenceState(OnlineErrorManager *this,FenceChannel channel)
 
 {
-  if (FENCE_CHANNEL_GROUPADMINOPTIONS2 < param_1) {
+  if (FENCE_CHANNEL_GROUPADMINOPTIONS2 < channel) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_error_manager.cpp",0x5c
                        ,ASSERT_TYPE_ASSERT,"(channel < FENCE_CHANNEL_COUNT)","%s");
   }
-  return this->m_fence[param_1].m_state;
+  return this->m_fence[channel].m_state;
 }
 
 
@@ -153,7 +154,7 @@ OnlineErrorManager::GetFenceState(OnlineErrorManager *this,FenceChannel param_1)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __thiscall
-OnlineErrorManager::FenceFailure(OnlineErrorManager *this,FenceFailureParameters *param_1)
+OnlineErrorManager::FenceFailure(OnlineErrorManager *this,FenceFailureParameters *parameters)
 
 {
   bool bVar1;
@@ -164,20 +165,20 @@ OnlineErrorManager::FenceFailure(OnlineErrorManager *this,FenceFailureParameters
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_258;
-  if (FENCE_CHANNEL_GROUPADMINOPTIONS2 < param_1->m_channel) {
+  if (FENCE_CHANNEL_GROUPADMINOPTIONS2 < parameters->m_channel) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_error_manager.cpp",0x68
                        ,ASSERT_TYPE_ASSERT,"(channel < FENCE_CHANNEL_COUNT)","%s");
   }
-  pFVar3 = this->m_fence + param_1->m_channel;
+  pFVar3 = this->m_fence + parameters->m_channel;
   if (pFVar3->m_state != STATE_IN_PROGRESS) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_error_manager.cpp",0x6c
                        ,ASSERT_TYPE_ASSERT,""," No fence in progress ");
   }
-  bVar1 = param_1->m_statusIsCustomErrorString;
-  pcVar2 = param_1->m_statusString;
-  pFVar3->m_failureAction = param_1->m_failureAction;
+  bVar1 = parameters->m_statusIsCustomErrorString;
+  pcVar2 = parameters->m_statusString;
+  pFVar3->m_failureAction = parameters->m_failureAction;
   pFVar3->m_state = STATE_FAILURE;
   if (bVar1 == false) {
     pcVar2 = SEH_SafeTranslateString(this->m_lastRecordedError);
@@ -199,30 +200,30 @@ OnlineErrorManager::FenceFailure(OnlineErrorManager *this,FenceFailureParameters
 // 140BE20A0  GetContextString  (online/online_error_manager.cpp:142)
 
 char * __thiscall
-OnlineErrorManager::GetContextString(OnlineErrorManager *this,FenceChannel param_1)
+OnlineErrorManager::GetContextString(OnlineErrorManager *this,FenceChannel channel)
 
 {
-  return this->m_fence[param_1].m_statusString;
+  return this->m_fence[channel].m_statusString;
 }
 
 
 // 140BE20C0  GetFailureAction  (online/online_error_manager.cpp:148)
 
 FenceFailureAction __thiscall
-OnlineErrorManager::GetFailureAction(OnlineErrorManager *this,FenceChannel param_1)
+OnlineErrorManager::GetFailureAction(OnlineErrorManager *this,FenceChannel channel)
 
 {
-  return this->m_fence[param_1].m_failureAction;
+  return this->m_fence[channel].m_failureAction;
 }
 
 
 // 140BE2190  GetShouldShowConfirmationPopup  (online/online_error_manager.cpp:154)
 
 bool __thiscall
-OnlineErrorManager::GetShouldShowConfirmationPopup(OnlineErrorManager *this,FenceChannel param_1)
+OnlineErrorManager::GetShouldShowConfirmationPopup(OnlineErrorManager *this,FenceChannel channel)
 
 {
-  return this->m_fence[param_1].m_shouldShowConfirmationPopup;
+  return this->m_fence[channel].m_shouldShowConfirmationPopup;
 }
 
 
@@ -230,10 +231,10 @@ OnlineErrorManager::GetShouldShowConfirmationPopup(OnlineErrorManager *this,Fenc
 
 void __thiscall
 OnlineErrorManager::SetLastRecordedErrorCode
-          (OnlineErrorManager *this,Online_Error_CAT_DEFAULT_t param_1,char *param_2)
+          (OnlineErrorManager *this,Online_Error_CAT_DEFAULT_t errorCode,char *contextString)
 
 {
-  SetLastRecordedErrorCodeInternal(this,CAT_DEFAULT,param_1,param_2);
+  SetLastRecordedErrorCodeInternal(this,CAT_DEFAULT,errorCode,contextString);
   return;
 }
 
@@ -242,10 +243,10 @@ OnlineErrorManager::SetLastRecordedErrorCode
 
 void __thiscall
 OnlineErrorManager::SetLastRecordedErrorCode
-          (OnlineErrorManager *this,Online_Error_CAT_DCACHE_t param_1,char *param_2)
+          (OnlineErrorManager *this,Online_Error_CAT_DCACHE_t errorCode,char *contextString)
 
 {
-  SetLastRecordedErrorCodeInternal(this,CAT_DCACHE,param_1,param_2);
+  SetLastRecordedErrorCodeInternal(this,CAT_DCACHE,errorCode,contextString);
   return;
 }
 
@@ -254,10 +255,10 @@ OnlineErrorManager::SetLastRecordedErrorCode
 
 void __thiscall
 OnlineErrorManager::SetLastRecordedErrorCode
-          (OnlineErrorManager *this,Online_Error_CAT_DCACHE_IO_t param_1,char *param_2)
+          (OnlineErrorManager *this,Online_Error_CAT_DCACHE_IO_t errorCode,char *contextString)
 
 {
-  SetLastRecordedErrorCodeInternal(this,CAT_DCACHE_IO,param_1,param_2);
+  SetLastRecordedErrorCodeInternal(this,CAT_DCACHE_IO,errorCode,contextString);
   return;
 }
 
@@ -266,10 +267,10 @@ OnlineErrorManager::SetLastRecordedErrorCode
 
 void __thiscall
 OnlineErrorManager::SetLastRecordedErrorCode
-          (OnlineErrorManager *this,Online_Error_CAT_CCS_t param_1,char *param_2)
+          (OnlineErrorManager *this,Online_Error_CAT_CCS_t errorCode,char *contextString)
 
 {
-  SetLastRecordedErrorCodeInternal(this,CAT_CCS,param_1,param_2);
+  SetLastRecordedErrorCodeInternal(this,CAT_CCS,errorCode,contextString);
   return;
 }
 
@@ -278,10 +279,10 @@ OnlineErrorManager::SetLastRecordedErrorCode
 
 void __thiscall
 OnlineErrorManager::SetLastRecordedErrorCode
-          (OnlineErrorManager *this,Online_Error_CAT_PATCHER_t param_1,char *param_2)
+          (OnlineErrorManager *this,Online_Error_CAT_PATCHER_t errorCode,char *contextString)
 
 {
-  SetLastRecordedErrorCodeInternal(this,CAT_PATCHER,param_1,param_2);
+  SetLastRecordedErrorCodeInternal(this,CAT_PATCHER,errorCode,contextString);
   return;
 }
 
@@ -290,10 +291,11 @@ OnlineErrorManager::SetLastRecordedErrorCode
 
 void __thiscall
 OnlineErrorManager::SetLastRecordedErrorCode
-          (OnlineErrorManager *this,Online_Error_CAT_CONTENT_STORAGE_t param_1,char *param_2)
+          (OnlineErrorManager *this,Online_Error_CAT_CONTENT_STORAGE_t errorCode,char *contextString
+          )
 
 {
-  SetLastRecordedErrorCodeInternal(this,CAT_CONTENT_STORAGE,param_1,param_2);
+  SetLastRecordedErrorCodeInternal(this,CAT_CONTENT_STORAGE,errorCode,contextString);
   return;
 }
 
@@ -302,10 +304,10 @@ OnlineErrorManager::SetLastRecordedErrorCode
 
 void __thiscall
 OnlineErrorManager::SetLastRecordedErrorCode
-          (OnlineErrorManager *this,Online_Error_CAT_CCS_IOSTREAMS_t param_1,char *param_2)
+          (OnlineErrorManager *this,Online_Error_CAT_CCS_IOSTREAMS_t errorCode,char *contextString)
 
 {
-  SetLastRecordedErrorCodeInternal(this,CAT_CCS_IOSTREAMS,param_1,param_2);
+  SetLastRecordedErrorCodeInternal(this,CAT_CCS_IOSTREAMS,errorCode,contextString);
   return;
 }
 
@@ -314,10 +316,10 @@ OnlineErrorManager::SetLastRecordedErrorCode
 
 void __thiscall
 OnlineErrorManager::SetLastRecordedErrorCode
-          (OnlineErrorManager *this,Online_Error_CAT_COMMERCE_t param_1,char *param_2)
+          (OnlineErrorManager *this,Online_Error_CAT_COMMERCE_t errorCode,char *contextString)
 
 {
-  SetLastRecordedErrorCodeInternal(this,CAT_COMMERCE,param_1,param_2);
+  SetLastRecordedErrorCodeInternal(this,CAT_COMMERCE,errorCode,contextString);
   return;
 }
 
@@ -326,10 +328,10 @@ OnlineErrorManager::SetLastRecordedErrorCode
 
 void __thiscall
 OnlineErrorManager::SetLastRecordedErrorCode
-          (OnlineErrorManager *this,Online_Error_CAT_ANTICHEAT_t param_1,char *param_2)
+          (OnlineErrorManager *this,Online_Error_CAT_ANTICHEAT_t errorCode,char *contextString)
 
 {
-  SetLastRecordedErrorCodeInternal(this,CAT_ANTICHEAT,param_1,param_2);
+  SetLastRecordedErrorCodeInternal(this,CAT_ANTICHEAT,errorCode,contextString);
   return;
 }
 
@@ -338,10 +340,10 @@ OnlineErrorManager::SetLastRecordedErrorCode
 
 void __thiscall
 OnlineErrorManager::SetLastRecordedErrorCode
-          (OnlineErrorManager *this,Online_Error_CAT_SESSIONS_t param_1,char *param_2)
+          (OnlineErrorManager *this,Online_Error_CAT_SESSIONS_t errorCode,char *contextString)
 
 {
-  SetLastRecordedErrorCodeInternal(this,CAT_SESSIONS,param_1,param_2);
+  SetLastRecordedErrorCodeInternal(this,CAT_SESSIONS,errorCode,contextString);
   return;
 }
 
@@ -350,10 +352,10 @@ OnlineErrorManager::SetLastRecordedErrorCode
 
 void __thiscall
 OnlineErrorManager::SetLastRecordedErrorCode
-          (OnlineErrorManager *this,Online_Error_CAT_PLATFORM_t param_1,char *param_2)
+          (OnlineErrorManager *this,Online_Error_CAT_PLATFORM_t errorCode,char *contextString)
 
 {
-  SetLastRecordedErrorCodeInternal(this,CAT_PLATFORM,param_1,param_2);
+  SetLastRecordedErrorCodeInternal(this,CAT_PLATFORM,errorCode,contextString);
   return;
 }
 
@@ -362,10 +364,10 @@ OnlineErrorManager::SetLastRecordedErrorCode
 
 void __thiscall
 OnlineErrorManager::SetLastRecordedErrorCode
-          (OnlineErrorManager *this,Online_Error_CAT_PARTY_t param_1,char *param_2)
+          (OnlineErrorManager *this,Online_Error_CAT_PARTY_t errorCode,char *contextString)
 
 {
-  SetLastRecordedErrorCodeInternal(this,CAT_PARTY,param_1,param_2);
+  SetLastRecordedErrorCodeInternal(this,CAT_PARTY,errorCode,contextString);
   return;
 }
 
@@ -374,10 +376,10 @@ OnlineErrorManager::SetLastRecordedErrorCode
 
 void __thiscall
 OnlineErrorManager::SetLastRecordedErrorCode
-          (OnlineErrorManager *this,Online_Error_CAT_INVITE_t param_1,char *param_2)
+          (OnlineErrorManager *this,Online_Error_CAT_INVITE_t errorCode,char *contextString)
 
 {
-  SetLastRecordedErrorCodeInternal(this,CAT_INVITE,param_1,param_2);
+  SetLastRecordedErrorCodeInternal(this,CAT_INVITE,errorCode,contextString);
   return;
 }
 
@@ -386,10 +388,10 @@ OnlineErrorManager::SetLastRecordedErrorCode
 
 void __thiscall
 OnlineErrorManager::SetLastRecordedErrorCode
-          (OnlineErrorManager *this,Online_Error_CAT_DEMONWARE_t param_1,char *param_2)
+          (OnlineErrorManager *this,Online_Error_CAT_DEMONWARE_t errorCode,char *contextString)
 
 {
-  SetLastRecordedErrorCodeInternal(this,CAT_DEMONWARE,param_1,param_2);
+  SetLastRecordedErrorCodeInternal(this,CAT_DEMONWARE,errorCode,contextString);
   return;
 }
 
@@ -398,10 +400,10 @@ OnlineErrorManager::SetLastRecordedErrorCode
 
 void __thiscall
 OnlineErrorManager::SetLastRecordedErrorCode
-          (OnlineErrorManager *this,Online_Error_CAT_GROUPS_t param_1,char *param_2)
+          (OnlineErrorManager *this,Online_Error_CAT_GROUPS_t errorCode,char *contextString)
 
 {
-  SetLastRecordedErrorCodeInternal(this,CAT_GROUPS,param_1,param_2);
+  SetLastRecordedErrorCodeInternal(this,CAT_GROUPS,errorCode,contextString);
   return;
 }
 
@@ -410,10 +412,10 @@ OnlineErrorManager::SetLastRecordedErrorCode
 
 void __thiscall
 OnlineErrorManager::SetLastRecordedErrorCode
-          (OnlineErrorManager *this,Online_Error_CAT_NON_REPORTED_t param_1,char *param_2)
+          (OnlineErrorManager *this,Online_Error_CAT_NON_REPORTED_t errorCode,char *contextString)
 
 {
-  SetLastRecordedErrorCodeInternal(this,CAT_NON_REPORTED,param_1,param_2);
+  SetLastRecordedErrorCodeInternal(this,CAT_NON_REPORTED,errorCode,contextString);
   return;
 }
 
@@ -422,10 +424,10 @@ OnlineErrorManager::SetLastRecordedErrorCode
 
 void __thiscall
 OnlineErrorManager::SetLastRecordedErrorCode
-          (OnlineErrorManager *this,Online_Error_CAT_MATCHMAKING_t param_1,char *param_2)
+          (OnlineErrorManager *this,Online_Error_CAT_MATCHMAKING_t errorCode,char *contextString)
 
 {
-  SetLastRecordedErrorCodeInternal(this,CAT_MATCHMAKING,param_1,param_2);
+  SetLastRecordedErrorCodeInternal(this,CAT_MATCHMAKING,errorCode,contextString);
   return;
 }
 
@@ -434,10 +436,10 @@ OnlineErrorManager::SetLastRecordedErrorCode
 
 void __thiscall
 OnlineErrorManager::SetLastRecordedErrorCode
-          (OnlineErrorManager *this,Online_Error_CAT_SYSTEM_t param_1,char *param_2)
+          (OnlineErrorManager *this,Online_Error_CAT_SYSTEM_t errorCode,char *contextString)
 
 {
-  SetLastRecordedErrorCodeInternal(this,CAT_SYSTEM,param_1,param_2);
+  SetLastRecordedErrorCodeInternal(this,CAT_SYSTEM,errorCode,contextString);
   return;
 }
 
@@ -446,10 +448,10 @@ OnlineErrorManager::SetLastRecordedErrorCode
 
 void __thiscall
 OnlineErrorManager::SetLastRecordedErrorCode
-          (OnlineErrorManager *this,Online_Error_CAT_GAME_t param_1,char *param_2)
+          (OnlineErrorManager *this,Online_Error_CAT_GAME_t errorCode,char *contextString)
 
 {
-  SetLastRecordedErrorCodeInternal(this,CAT_GAME,param_1,param_2);
+  SetLastRecordedErrorCodeInternal(this,CAT_GAME,errorCode,contextString);
   return;
 }
 
@@ -458,10 +460,10 @@ OnlineErrorManager::SetLastRecordedErrorCode
 
 void __thiscall
 OnlineErrorManager::SetLastRecordedErrorCode
-          (OnlineErrorManager *this,Online_Error_CAT_PARTY_JOIN_t param_1,char *param_2)
+          (OnlineErrorManager *this,Online_Error_CAT_PARTY_JOIN_t errorCode,char *contextString)
 
 {
-  SetLastRecordedErrorCodeInternal(this,CAT_PARTY_JOIN,param_1,param_2);
+  SetLastRecordedErrorCodeInternal(this,CAT_PARTY_JOIN,errorCode,contextString);
   return;
 }
 
@@ -470,10 +472,11 @@ OnlineErrorManager::SetLastRecordedErrorCode
 
 void __thiscall
 OnlineErrorManager::SetLastRecordedErrorCode
-          (OnlineErrorManager *this,Online_Error_CAT_ANALYTICS_STREAMER_t param_1,char *param_2)
+          (OnlineErrorManager *this,Online_Error_CAT_ANALYTICS_STREAMER_t errorCode,
+          char *contextString)
 
 {
-  SetLastRecordedErrorCodeInternal(this,CAT_ANALYTICS_STREAMER,param_1,param_2);
+  SetLastRecordedErrorCodeInternal(this,CAT_ANALYTICS_STREAMER,errorCode,contextString);
   return;
 }
 
@@ -482,10 +485,10 @@ OnlineErrorManager::SetLastRecordedErrorCode
 
 void __thiscall
 OnlineErrorManager::SetLastRecordedErrorCode
-          (OnlineErrorManager *this,Online_Error_CAT_INVITE2_t param_1,char *param_2)
+          (OnlineErrorManager *this,Online_Error_CAT_INVITE2_t errorCode,char *contextString)
 
 {
-  SetLastRecordedErrorCodeInternal(this,CAT_INVITE2,param_1,param_2);
+  SetLastRecordedErrorCodeInternal(this,CAT_INVITE2,errorCode,contextString);
   return;
 }
 
@@ -494,10 +497,10 @@ OnlineErrorManager::SetLastRecordedErrorCode
 
 void __thiscall
 OnlineErrorManager::SetLastRecordedErrorCode
-          (OnlineErrorManager *this,Online_Error_CAT_TOURNAMENT_t param_1,char *param_2)
+          (OnlineErrorManager *this,Online_Error_CAT_TOURNAMENT_t errorCode,char *contextString)
 
 {
-  SetLastRecordedErrorCodeInternal(this,CAT_TOURNAMENT,param_1,param_2);
+  SetLastRecordedErrorCodeInternal(this,CAT_TOURNAMENT,errorCode,contextString);
   return;
 }
 
@@ -506,10 +509,10 @@ OnlineErrorManager::SetLastRecordedErrorCode
 
 void __thiscall
 OnlineErrorManager::SetLastRecordedErrorCode
-          (OnlineErrorManager *this,Online_Error_CAT_PARTY_JOIN2_t param_1,char *param_2)
+          (OnlineErrorManager *this,Online_Error_CAT_PARTY_JOIN2_t errorCode,char *contextString)
 
 {
-  SetLastRecordedErrorCodeInternal(this,CAT_PARTY_JOIN2,param_1,param_2);
+  SetLastRecordedErrorCodeInternal(this,CAT_PARTY_JOIN2,errorCode,contextString);
   return;
 }
 
@@ -518,10 +521,10 @@ OnlineErrorManager::SetLastRecordedErrorCode
 
 void __thiscall
 OnlineErrorManager::SetLastRecordedErrorCode
-          (OnlineErrorManager *this,Online_Error_CAT_SESSIONS2_t param_1,char *param_2)
+          (OnlineErrorManager *this,Online_Error_CAT_SESSIONS2_t errorCode,char *contextString)
 
 {
-  SetLastRecordedErrorCodeInternal(this,CAT_SESSIONS2,param_1,param_2);
+  SetLastRecordedErrorCodeInternal(this,CAT_SESSIONS2,errorCode,contextString);
   return;
 }
 
@@ -530,10 +533,10 @@ OnlineErrorManager::SetLastRecordedErrorCode
 
 void __thiscall
 OnlineErrorManager::SetLastRecordedErrorCode
-          (OnlineErrorManager *this,Online_Error_CAT_CROSSLAUNCH_t param_1,char *param_2)
+          (OnlineErrorManager *this,Online_Error_CAT_CROSSLAUNCH_t errorCode,char *contextString)
 
 {
-  SetLastRecordedErrorCodeInternal(this,CAT_CROSSLAUNCH,param_1,param_2);
+  SetLastRecordedErrorCodeInternal(this,CAT_CROSSLAUNCH,errorCode,contextString);
   return;
 }
 
@@ -546,7 +549,8 @@ OnlineErrorManager::SetLastRecordedErrorCode
 
 void __thiscall
 OnlineErrorManager::SetLastRecordedErrorCodeInternal
-          (OnlineErrorManager *this,OnlineErrorCategory_t param_1,ulong64 param_2,char *param_3)
+          (OnlineErrorManager *this,OnlineErrorCategory_t category,ulong64 errorCode,
+          char *contextString)
 
 {
   char cVar1;
@@ -564,7 +568,7 @@ OnlineErrorManager::SetLastRecordedErrorCodeInternal
   
   local_48 = __security_cookie ^ (ulonglong)auStack_208;
   pOVar6 = Online_ErrorReporting::GetInstancePtr();
-  iVar5 = Online_ErrorReporting::ErrorCodeToIndex(pOVar6,param_2);
+  iVar5 = Online_ErrorReporting::ErrorCodeToIndex(pOVar6,errorCode);
   local_1e8 = (char *)CONCAT44(local_1e8._4_4_,iVar5);
   sprintf_s(local_1c8,0x80,"ERROR_CODES/%d_%d");
   Com_Printf(0x19,"SetLastRecordedErrorCodeInternal called for category %zu, errorcode %zu\n");
@@ -588,18 +592,18 @@ OnlineErrorManager::SetLastRecordedErrorCodeInternal
         Online_ErrorReporting::ReportError(pOVar6,ERROR_MANAGER_CODE_OVERWRITE_ERROR,local_148);
       }
     }
-    if (param_1 == CAT_NON_REPORTED) {
+    if (category == CAT_NON_REPORTED) {
       return;
     }
   }
   sprintf_s(this->m_lastRecordedError,0x80,"%s");
-  if (param_1 == CAT_NON_REPORTED) {
+  if (category == CAT_NON_REPORTED) {
     this->m_shouldReportLastRecordedError = false;
   }
   else {
     this->m_shouldReportLastRecordedError = true;
     pOVar6 = Online_ErrorReporting::GetInstancePtr();
-    Online_ErrorReporting::ReportError(pOVar6,param_1,param_2,param_3);
+    Online_ErrorReporting::ReportError(pOVar6,category,errorCode,contextString);
   }
   return;
 }
@@ -607,12 +611,12 @@ OnlineErrorManager::SetLastRecordedErrorCodeInternal
 
 // 140BE1C50  Core_strcpy_truncate<256>  (<external>/workspace/iw8/shared/codware/core/core_string.h:332)
 
-bool __cdecl Core_strcpy_truncate<256>(char (*param_1) [256],char *param_2)
+bool __cdecl Core_strcpy_truncate<256>(char (*dest) [256],char *src)
 
 {
   bool bVar1;
   
-  bVar1 = Core_strcpy_truncate(*param_1,0x100,param_2);
+  bVar1 = Core_strcpy_truncate(*dest,0x100,src);
   return bVar1;
 }
 

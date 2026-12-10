@@ -5,8 +5,7 @@
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __thiscall
-RSList<BackendCommand>::PushBack(RSList<BackendCommand> *this,BackendCommand *param_1)
+void __thiscall RSList<BackendCommand>::PushBack(RSList<BackendCommand> *this,BackendCommand *node)
 
 {
   uint uVar1;
@@ -16,13 +15,13 @@ RSList<BackendCommand>::PushBack(RSList<BackendCommand> *this,BackendCommand *pa
   int iVar5;
   BackendCommand *pBVar6;
   
-  if (param_1 == (BackendCommand *)0x0) {
+  if (node == (BackendCommand *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_rslist.h",0x2f,
                        ASSERT_TYPE_ASSERT,"(node)","%s");
   }
-  uVar2._0_3_ = param_1->next;
-  uVar2._3_1_ = param_1->type;
+  uVar2._0_3_ = node->next;
+  uVar2._3_1_ = node->type;
   if ((uVar2 & 0xffffff) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_rslist.h",0x30,
@@ -35,7 +34,7 @@ RSList<BackendCommand>::PushBack(RSList<BackendCommand> *this,BackendCommand *pa
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_rslist.h",0x3d,
                          ASSERT_TYPE_ASSERT,"(mHead == nullptr)","%s");
     }
-    this->mHead = param_1;
+    this->mHead = node;
   }
   else {
     uVar3._0_3_ = pBVar6->next;
@@ -55,32 +54,32 @@ RSList<BackendCommand>::PushBack(RSList<BackendCommand> *this,BackendCommand *pa
     uVar4._3_1_ = pBVar6->type;
     uVar1._0_3_ = pBVar6->next;
     uVar1._3_1_ = pBVar6->type;
-    uVar1 = uVar1 ^ ((uint)(((longlong)param_1 - (longlong)pBVar6) / 0x30) ^ uVar4) & 0xffffff;
+    uVar1 = uVar1 ^ ((uint)(((longlong)node - (longlong)pBVar6) / 0x30) ^ uVar4) & 0xffffff;
     pBVar6->next = (int3)uVar1;
     pBVar6->type = (char)(uVar1 >> 0x18);
     pBVar6 = this->mTail;
     iVar5._0_3_ = pBVar6->next;
     iVar5._3_1_ = pBVar6->type;
-    if ((longlong)(iVar5 << 8) >> 8 != ((longlong)param_1 - (longlong)pBVar6) / 0x30) {
+    if ((longlong)(iVar5 << 8) >> 8 != ((longlong)node - (longlong)pBVar6) / 0x30) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_rslist.h",0x38,
                          ASSERT_TYPE_ASSERT,"( mTail->next ) == ( node - mTail )",
                          "%s == %s\n\t%lli, %lli");
     }
   }
-  this->mTail = param_1;
+  this->mTail = node;
   return;
 }
 
 
 // 14173EF30  StreamableBitArray_InterlockedSetArray  (stream/stream_bits.h:53)
 
-void __cdecl StreamableBitArray_InterlockedSetArray(uint *param_1,int param_2)
+void __cdecl StreamableBitArray_InterlockedSetArray(uint *bitArray,int index)
 
 {
   uint *puVar1;
   
-  puVar1 = param_1 + ((longlong)param_2 >> 5);
+  puVar1 = bitArray + ((longlong)index >> 5);
   if (((ulonglong)puVar1 & 3) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h",0x41,
@@ -88,7 +87,7 @@ void __cdecl StreamableBitArray_InterlockedSetArray(uint *param_1,int param_2)
                        "( target ) = %p");
   }
   LOCK();
-  *puVar1 = *puVar1 | 1 << ((byte)param_2 & 0x1f);
+  *puVar1 = *puVar1 | 1 << ((byte)index & 0x1f);
   UNLOCK();
   return;
 }
@@ -116,12 +115,12 @@ BackendCommand * __thiscall BackendCommand::BackendCommand(BackendCommand *this)
 
 // 14173EEA0  StreamableBitArray_InterlockedClearArray  (stream/stream_bits.h:61)
 
-void __cdecl StreamableBitArray_InterlockedClearArray(uint *param_1,int param_2)
+void __cdecl StreamableBitArray_InterlockedClearArray(uint *bitArray,int index)
 
 {
   uint *puVar1;
   
-  puVar1 = param_1 + ((longlong)param_2 >> 5);
+  puVar1 = bitArray + ((longlong)index >> 5);
   if (((ulonglong)puVar1 & 3) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h",0x33,
@@ -129,7 +128,7 @@ void __cdecl StreamableBitArray_InterlockedClearArray(uint *param_1,int param_2)
                        "( target ) = %p");
   }
   LOCK();
-  *puVar1 = *puVar1 & ~(1 << ((byte)param_2 & 0x1f));
+  *puVar1 = *puVar1 & ~(1 << ((byte)index & 0x1f));
   UNLOCK();
   return;
 }
@@ -151,7 +150,7 @@ void __cdecl StreamableBitArray_InterlockedClearArray(uint *param_1,int param_2)
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-void __cdecl UNUSED_VAR<GfxBackEndData_const_*>(GfxBackEndData **param_1)
+void __cdecl UNUSED_VAR<GfxBackEndData_const_*>(GfxBackEndData **__formal)
 
 {
   return;
@@ -281,7 +280,7 @@ void __cdecl Stream_BackendQueue_Shutdown(void)
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Stream_BackendQueue_DBPreReleaseImage(GfxImage *param_1)
+void __cdecl Stream_BackendQueue_DBPreReleaseImage(GfxImage *image)
 
 {
   StreamBackendGlob *pSVar1;
@@ -319,19 +318,19 @@ void __cdecl Stream_BackendQueue_DBPreReleaseImage(GfxImage *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_backend_queue.cpp",0xe8
                        ,ASSERT_TYPE_ASSERT,"(!Stream_IsEnabled())","%s");
   }
-  if (param_1 == (GfxImage *)0x0) {
+  if (image == (GfxImage *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_backend_queue.cpp",0xe9
                        ,ASSERT_TYPE_ASSERT,"(image)","%s");
   }
-  if ((param_1->flags >> 6 & 1) == 0) {
+  if ((image->flags >> 6 & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_backend_queue.cpp",0xea
                        ,ASSERT_TYPE_ASSERT,"(R_IsStreamedImage( image ))","%s");
   }
   ScopedCriticalSection::ScopedCriticalSection
             (&local_20,CRITSECT_STREAM_BACKEND_UPDATE,SCOPED_CRITSECT_NORMAL);
-  uVar3 = DB_GetGfxImageIndex(param_1);
+  uVar3 = DB_GetGfxImageIndex(image);
   pSVar1 = s_streamBackendGlob;
   uVar5 = 0;
   if (s_streamBackendGlob->copyTextureDescCommandQueueCount != 0) {
@@ -400,24 +399,24 @@ void __cdecl Stream_BackendQueue_PostLevelUnload(void)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-BackendCommandQueue * __cdecl GetCommandQueue(StreamUpdateId param_1)
+BackendCommandQueue * __cdecl GetCommandQueue(StreamUpdateId id)
 
 {
-  if (param_1 < s_streamBackendGlob->currentUpdateId) {
+  if (id < s_streamBackendGlob->currentUpdateId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_backend_queue.cpp",
                        0x10c,ASSERT_TYPE_ASSERT,
                        "( integralId ) >= ( UpdateIdType( s_streamBackendGlob->currentUpdateId ) )",
                        "%s >= %s\n\t%llu, %llu");
   }
-  if (s_streamBackendGlob->currentUpdateId + 8 <= param_1) {
+  if (s_streamBackendGlob->currentUpdateId + 8 <= id) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_backend_queue.cpp",
                        0x10d,ASSERT_TYPE_ASSERT,
                        "( integralId ) < ( UpdateIdType( s_streamBackendGlob->currentUpdateId ) + QUEUE_COUNT )"
                        ,"%s < %s\n\t%llu, %llu");
   }
-  return s_streamBackendGlob->commandQueue + ((uint)param_1 & 7);
+  return s_streamBackendGlob->commandQueue + ((uint)id & 7);
 }
 
 
@@ -486,29 +485,29 @@ BackendCommand * __cdecl GetCommand(void)
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-StreamUpdateId __cdecl QueueCommand<1>(StreamUpdateId param_1,BackendCommand *param_2)
+StreamUpdateId __cdecl QueueCommand<1>(StreamUpdateId id,BackendCommand *command)
 
 {
   bool bVar1;
   BackendCommandQueue *this;
   StreamUpdateId SVar2;
-  StreamUpdateId SVar3;
+  StreamUpdateId id_00;
   
   bVar1 = Sys_InCriticalSection(CRITSECT_STREAM_BACKEND_UPDATE);
   if (bVar1) {
-    if (param_1 < s_streamBackendGlob->currentUpdateId) {
-      param_1 = s_streamBackendGlob->currentUpdateId;
+    if (id < s_streamBackendGlob->currentUpdateId) {
+      id = s_streamBackendGlob->currentUpdateId;
     }
-    SVar2 = param_1 + 3;
-    SVar3 = SVar2;
-    if ((((byte)param_2->type < 2) &&
-        (SVar3 = s_streamBackendGlob->currentAllMapsAndUnmapsCompleteId, SVar3 <= SVar2)) &&
-       (bVar1 = SVar3 < SVar2, SVar3 = SVar2, bVar1)) {
+    SVar2 = id + 3;
+    id_00 = SVar2;
+    if ((((byte)command->type < 2) &&
+        (id_00 = s_streamBackendGlob->currentAllMapsAndUnmapsCompleteId, id_00 <= SVar2)) &&
+       (bVar1 = id_00 < SVar2, id_00 = SVar2, bVar1)) {
       s_streamBackendGlob->currentAllMapsAndUnmapsCompleteId = SVar2;
     }
-    this = GetCommandQueue(SVar3);
-    RSList<BackendCommand>::PushBack(&this->commands,param_2);
-    return SVar3;
+    this = GetCommandQueue(id_00);
+    RSList<BackendCommand>::PushBack(&this->commands,command);
+    return id_00;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_backend_queue.cpp",0x187,
@@ -527,27 +526,27 @@ StreamUpdateId __cdecl QueueCommand<1>(StreamUpdateId param_1,BackendCommand *pa
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-StreamUpdateId __cdecl QueueCommand<0>(StreamUpdateId param_1,BackendCommand *param_2)
+StreamUpdateId __cdecl QueueCommand<0>(StreamUpdateId id,BackendCommand *command)
 
 {
   bool bVar1;
   BackendCommandQueue *this;
-  StreamUpdateId SVar2;
+  StreamUpdateId id_00;
   
   bVar1 = Sys_InCriticalSection(CRITSECT_STREAM_BACKEND_UPDATE);
   if (bVar1) {
-    if (param_1 < s_streamBackendGlob->currentUpdateId) {
-      param_1 = s_streamBackendGlob->currentUpdateId;
+    if (id < s_streamBackendGlob->currentUpdateId) {
+      id = s_streamBackendGlob->currentUpdateId;
     }
-    SVar2 = param_1;
-    if ((((byte)param_2->type < 2) &&
-        (SVar2 = s_streamBackendGlob->currentAllMapsAndUnmapsCompleteId, SVar2 <= param_1)) &&
-       (bVar1 = SVar2 < param_1, SVar2 = param_1, bVar1)) {
-      s_streamBackendGlob->currentAllMapsAndUnmapsCompleteId = param_1;
+    id_00 = id;
+    if ((((byte)command->type < 2) &&
+        (id_00 = s_streamBackendGlob->currentAllMapsAndUnmapsCompleteId, id_00 <= id)) &&
+       (bVar1 = id_00 < id, id_00 = id, bVar1)) {
+      s_streamBackendGlob->currentAllMapsAndUnmapsCompleteId = id;
     }
-    this = GetCommandQueue(SVar2);
-    RSList<BackendCommand>::PushBack(&this->commands,param_2);
-    return SVar2;
+    this = GetCommandQueue(id_00);
+    RSList<BackendCommand>::PushBack(&this->commands,command);
+    return id_00;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_backend_queue.cpp",0x187,
@@ -588,18 +587,17 @@ StreamUpdateId __cdecl QueueCommand<0>(StreamUpdateId param_1,BackendCommand *pa
 /* WARNING: Enum "GfxDrawListType": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-StreamUpdateId __cdecl
-QueueImageCmd(StreamBackendQueueCommandType param_1,GfxImage *param_2,uint param_3)
+StreamUpdateId __cdecl QueueImageCmd(StreamBackendQueueCommandType type,GfxImage *image,uint part)
 
 {
   uint *puVar1;
   undefined8 uVar2;
   bool bVar3;
   uint uVar4;
-  BackendCommand *pBVar5;
-  StreamUpdateId SVar6;
+  BackendCommand *command;
+  StreamUpdateId SVar5;
+  uint uVar6;
   uint uVar7;
-  uint uVar8;
   Stream_Logger_Item_u_0 local_58;
   undefined8 uStack_50;
   ScopedCriticalSection local_48;
@@ -611,32 +609,32 @@ QueueImageCmd(StreamBackendQueueCommandType param_1,GfxImage *param_2,uint param
                        0x299,ASSERT_TYPE_ASSERT,"( Sys_InCriticalSection( CRITSECT_STREAM_ALLOC ) )"
                        ,"CRITSECT_STREAM_ALLOC not locked");
   }
-  if (1 < (byte)(param_1 - LOAD_IMAGE)) {
+  if (1 < (byte)(type - LOAD_IMAGE)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_backend_queue.cpp",
                        0x29a,ASSERT_TYPE_ASSERT,
                        "(type == StreamBackendQueueCommandType::LOAD_IMAGE || type == StreamBackendQueueCommandType::UNLOAD_IMAGE)"
                        ,"%s");
   }
-  if (param_2 == (GfxImage *)0x0) {
+  if (image == (GfxImage *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_backend_queue.cpp",
                        0x29b,ASSERT_TYPE_ASSERT,"(image)","%s");
   }
-  if (param_2->streamedPartCount <= param_3) {
+  if (image->streamedPartCount <= part) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_backend_queue.cpp",
                        0x29c,ASSERT_TYPE_ASSERT,
                        "(unsigned)( part ) < (unsigned)( image->streamedPartCount )",
                        "part doesn\'t index image->streamedPartCount\n\t%i not in [0, %i)");
   }
-  uVar8 = 0;
-  uVar4 = DB_GetGfxImageIndex(param_2);
+  uVar7 = 0;
+  uVar4 = DB_GetGfxImageIndex(image);
   uVar2 = uStack_50;
-  if (param_2->streamedPartCount != '\0') {
-    uVar7 = uVar4 * 4;
+  if (image->streamedPartCount != '\0') {
+    uVar6 = uVar4 * 4;
     do {
-      if ((streamFrontendGlob->imageBits).mBitCount <= uVar7) {
+      if ((streamFrontendGlob->imageBits).mBitCount <= uVar6) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0x173,
                            ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( mBitCount )",
@@ -648,36 +646,36 @@ QueueImageCmd(StreamBackendQueueCommandType param_1,GfxImage *param_2,uint param
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0xc,
                            ASSERT_TYPE_SANITY,"( array )","%s");
       }
-      if ((puVar1[(longlong)(int)uVar7 >> 5] >> (uVar7 & 0x1f) & 1) != 0) {
-        uVar8 = uVar8 | 1 << ((char)(uVar4 * -4) + (char)uVar7 & 0x1fU);
+      if ((puVar1[(longlong)(int)uVar6 >> 5] >> (uVar6 & 0x1f) & 1) != 0) {
+        uVar7 = uVar7 | 1 << ((char)(uVar4 * -4) + (char)uVar6 & 0x1fU);
       }
-      uVar7 = uVar7 + 1;
-    } while (uVar4 * -4 + uVar7 < (uint)param_2->streamedPartCount);
+      uVar6 = uVar6 + 1;
+    } while (uVar4 * -4 + uVar6 < (uint)image->streamedPartCount);
   }
-  local_58.m_image = param_2;
-  if (0xffff < param_3) {
+  local_58.m_image = image;
+  if (0xffff < part) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                        ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
   }
-  uStack_50 = CONCAT62(uStack_50._2_6_,(short)param_3);
-  if (uVar8 < 0x10000) {
+  uStack_50 = CONCAT62(uStack_50._2_6_,(short)part);
+  if (uVar7 < 0x10000) {
     uStack_50._4_4_ = SUB84(uVar2,4);
-    uStack_50._0_4_ = CONCAT22((short)uVar8,(short)param_3);
+    uStack_50._0_4_ = CONCAT22((short)uVar7,(short)part);
     ScopedCriticalSection::ScopedCriticalSection
               (&local_48,CRITSECT_STREAM_BACKEND_UPDATE,SCOPED_CRITSECT_NORMAL);
-    pBVar5 = GetCommand();
-    pBVar5->type = param_1;
-    (pBVar5->field2_0x8).imageCmd.image = (GfxImage *)local_58;
-    *(ulonglong *)((longlong)&pBVar5->field2_0x8 + 8) = uStack_50;
+    command = GetCommand();
+    command->type = type;
+    (command->field2_0x8).imageCmd.image = (GfxImage *)local_58;
+    *(ulonglong *)((longlong)&command->field2_0x8 + 8) = uStack_50;
     uStack_50 = uStack_50 & 0xffffffffffffff00;
-    local_58.m_image = param_2;
+    local_58.m_image = image;
     Stream_Logger_OnQueueCommand
-              ("QueueImageCmd",(GfxBackEndData *)0x0,(Stream_Logger_Item *)&local_58,param_1,
-               (uint)(pBVar5->field2_0x8).imageCmd.part);
-    SVar6 = QueueCommand<0>(0,pBVar5);
+              ("QueueImageCmd",(GfxBackEndData *)0x0,(Stream_Logger_Item *)&local_58,type,
+               (uint)(command->field2_0x8).imageCmd.part);
+    SVar5 = QueueCommand<0>(0,command);
     ScopedCriticalSection::~ScopedCriticalSection(&local_48);
-    return SVar6;
+    return SVar5;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
@@ -704,7 +702,7 @@ QueueImageCmd(StreamBackendQueueCommandType param_1,GfxImage *param_2,uint param
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
 StreamUpdateId __cdecl
-Stream_BackendQueue_QueueMapCmdAfter(StreamUpdateId param_1,StreamMapCmdData *param_2)
+Stream_BackendQueue_QueueMapCmdAfter(StreamUpdateId current,StreamMapCmdData *map)
 
 {
   uint *puVar1;
@@ -712,10 +710,10 @@ Stream_BackendQueue_QueueMapCmdAfter(StreamUpdateId param_1,StreamMapCmdData *pa
   undefined8 uVar3;
   undefined8 uVar4;
   bool bVar5;
-  BackendCommand *pBVar6;
-  Stream_Logger_Item_u_0 *pSVar7;
-  StreamUpdateId SVar8;
-  BackendCommandQueue *pBVar9;
+  BackendCommand *command;
+  Stream_Logger_Item_u_0 *pSVar6;
+  StreamUpdateId id;
+  BackendCommandQueue *pBVar7;
   Stream_Logger_Item_u_0 local_40;
   Stream_Logger_Item_u_0 SStack_38;
   ScopedCriticalSection local_30;
@@ -730,31 +728,30 @@ Stream_BackendQueue_QueueMapCmdAfter(StreamUpdateId param_1,StreamMapCmdData *pa
   }
   ScopedCriticalSection::ScopedCriticalSection
             (&local_30,CRITSECT_STREAM_BACKEND_UPDATE,SCOPED_CRITSECT_NORMAL);
-  pBVar6 = GetCommand();
-  pBVar6->type = '\0';
-  uVar2 = *(undefined8 *)&param_2->mapSize;
-  uVar3 = *(undefined8 *)&param_2->minPageCount;
-  uVar4 = *(undefined8 *)((param_2->pagesReserved).pages + 1);
-  (pBVar6->field2_0x8).mapCmd.baseAddrHandle.data = (param_2->baseAddrHandle).data;
-  *(undefined8 *)((longlong)&pBVar6->field2_0x8 + 8) = uVar2;
-  *(undefined8 *)((longlong)&pBVar6->field2_0x8 + 0x10) = uVar3;
-  *(undefined8 *)((pBVar6->field2_0x8).mapCmd.pagesReserved.pages + 1) = uVar4;
-  *(undefined8 *)((longlong)&pBVar6->field2_0x8 + 0x20) = *(undefined8 *)&param_2->partIndex;
-  pSVar7 = &Stream_Logger_MakeItem(&local_20,&param_2->baseAddrHandle)->field0_0x0;
-  local_40 = *pSVar7;
-  SStack_38 = pSVar7[1];
+  command = GetCommand();
+  command->type = '\0';
+  uVar2 = *(undefined8 *)&map->mapSize;
+  uVar3 = *(undefined8 *)&map->minPageCount;
+  uVar4 = *(undefined8 *)((map->pagesReserved).pages + 1);
+  (command->field2_0x8).mapCmd.baseAddrHandle.data = (map->baseAddrHandle).data;
+  *(undefined8 *)((longlong)&command->field2_0x8 + 8) = uVar2;
+  *(undefined8 *)((longlong)&command->field2_0x8 + 0x10) = uVar3;
+  *(undefined8 *)((command->field2_0x8).mapCmd.pagesReserved.pages + 1) = uVar4;
+  *(undefined8 *)((longlong)&command->field2_0x8 + 0x20) = *(undefined8 *)&map->partIndex;
+  pSVar6 = &Stream_Logger_MakeItem(&local_20,&map->baseAddrHandle)->field0_0x0;
+  local_40 = *pSVar6;
+  SStack_38 = pSVar6[1];
   Stream_Logger_OnQueueCommand
-            ("QueueMap",(GfxBackEndData *)0x0,(Stream_Logger_Item *)&local_40,MAP,param_2->partIndex
-            );
-  SVar8 = QueueCommand<0>(param_1,pBVar6);
-  pBVar9 = GetCommandQueue(SVar8);
-  (pBVar9->mapReservedPageCount).pages[0] =
-       (pBVar9->mapReservedPageCount).pages[0] + (param_2->pagesReserved).pages[0];
-  puVar1 = (pBVar9->mapReservedPageCount).pages + 1;
-  *puVar1 = *puVar1 + (param_2->pagesReserved).pages[1];
-  pBVar9->mapSizeInBytes = pBVar9->mapSizeInBytes + (ulonglong)param_2->mapSize;
+            ("QueueMap",(GfxBackEndData *)0x0,(Stream_Logger_Item *)&local_40,MAP,map->partIndex);
+  id = QueueCommand<0>(current,command);
+  pBVar7 = GetCommandQueue(id);
+  (pBVar7->mapReservedPageCount).pages[0] =
+       (pBVar7->mapReservedPageCount).pages[0] + (map->pagesReserved).pages[0];
+  puVar1 = (pBVar7->mapReservedPageCount).pages + 1;
+  *puVar1 = *puVar1 + (map->pagesReserved).pages[1];
+  pBVar7->mapSizeInBytes = pBVar7->mapSizeInBytes + (ulonglong)map->mapSize;
   ScopedCriticalSection::~ScopedCriticalSection(&local_30);
-  return SVar8;
+  return id;
 }
 
 
@@ -777,7 +774,7 @@ Stream_BackendQueue_QueueMapCmdAfter(StreamUpdateId param_1,StreamMapCmdData *pa
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
 StreamUpdateId __cdecl
-Stream_BackendQueue_QueueUnmapCmdAfter(StreamUpdateId param_1,StreamUnmapCmdData *param_2)
+Stream_BackendQueue_QueueUnmapCmdAfter(StreamUpdateId current,StreamUnmapCmdData *unmap)
 
 {
   uint *puVar1;
@@ -785,10 +782,10 @@ Stream_BackendQueue_QueueUnmapCmdAfter(StreamUpdateId param_1,StreamUnmapCmdData
   undefined8 uVar3;
   undefined8 uVar4;
   bool bVar5;
-  BackendCommand *pBVar6;
-  Stream_Logger_Item_u_0 *pSVar7;
-  StreamUpdateId SVar8;
-  BackendCommandQueue *pBVar9;
+  BackendCommand *command;
+  Stream_Logger_Item_u_0 *pSVar6;
+  StreamUpdateId id;
+  BackendCommandQueue *pBVar7;
   Stream_Logger_Item_u_0 local_40;
   Stream_Logger_Item_u_0 SStack_38;
   ScopedCriticalSection local_30;
@@ -803,35 +800,35 @@ Stream_BackendQueue_QueueUnmapCmdAfter(StreamUpdateId param_1,StreamUnmapCmdData
   }
   ScopedCriticalSection::ScopedCriticalSection
             (&local_30,CRITSECT_STREAM_BACKEND_UPDATE,SCOPED_CRITSECT_NORMAL);
-  pBVar6 = GetCommand();
-  pBVar6->type = '\x01';
-  uVar2 = *(undefined8 *)&param_2->mapSize;
-  uVar3 = *(undefined8 *)&param_2->minPageCount;
-  uVar4 = *(undefined8 *)&param_2->partIndex;
-  (pBVar6->field2_0x8).mapCmd.baseAddrHandle.data = (param_2->baseAddrHandle).data;
-  *(undefined8 *)((longlong)&pBVar6->field2_0x8 + 8) = uVar2;
-  *(undefined8 *)((longlong)&pBVar6->field2_0x8 + 0x10) = uVar3;
-  *(undefined8 *)((pBVar6->field2_0x8).mapCmd.pagesReserved.pages + 1) = uVar4;
-  pSVar7 = &Stream_Logger_MakeItem(&local_20,&param_2->baseAddrHandle)->field0_0x0;
-  local_40 = *pSVar7;
-  SStack_38 = pSVar7[1];
+  command = GetCommand();
+  command->type = '\x01';
+  uVar2 = *(undefined8 *)&unmap->mapSize;
+  uVar3 = *(undefined8 *)&unmap->minPageCount;
+  uVar4 = *(undefined8 *)&unmap->partIndex;
+  (command->field2_0x8).mapCmd.baseAddrHandle.data = (unmap->baseAddrHandle).data;
+  *(undefined8 *)((longlong)&command->field2_0x8 + 8) = uVar2;
+  *(undefined8 *)((longlong)&command->field2_0x8 + 0x10) = uVar3;
+  *(undefined8 *)((command->field2_0x8).mapCmd.pagesReserved.pages + 1) = uVar4;
+  pSVar6 = &Stream_Logger_MakeItem(&local_20,&unmap->baseAddrHandle)->field0_0x0;
+  local_40 = *pSVar6;
+  SStack_38 = pSVar6[1];
   Stream_Logger_OnQueueCommand
             ("QueueUnmap",(GfxBackEndData *)0x0,(Stream_Logger_Item *)&local_40,UNMAP,
-             param_2->partIndex);
-  SVar8 = QueueCommand<0>(param_1,pBVar6);
-  pBVar9 = GetCommandQueue(SVar8);
-  if (GPU < param_2->pool) {
+             unmap->partIndex);
+  id = QueueCommand<0>(current,command);
+  pBVar7 = GetCommandQueue(id);
+  if (GPU < unmap->pool) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\streamer_mem_loan.h",0x30,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( pool ) < (unsigned)( ( sizeof( *array_counter( pages ) ) + 0 ) )"
                        ,"pool doesn\'t index ARRAY_COUNT( pages )\n\t%i not in [0, %i)");
   }
-  puVar1 = (pBVar9->unmapMinPageCount).pages + param_2->pool;
-  *puVar1 = *puVar1 + param_2->minPageCount;
-  pBVar9->unmapSizeInBytes = pBVar9->unmapSizeInBytes + (ulonglong)param_2->mapSize;
+  puVar1 = (pBVar7->unmapMinPageCount).pages + unmap->pool;
+  *puVar1 = *puVar1 + unmap->minPageCount;
+  pBVar7->unmapSizeInBytes = pBVar7->unmapSizeInBytes + (ulonglong)unmap->mapSize;
   ScopedCriticalSection::~ScopedCriticalSection(&local_30);
-  return SVar8;
+  return id;
 }
 
 
@@ -854,7 +851,7 @@ Stream_BackendQueue_QueueUnmapCmdAfter(StreamUpdateId param_1,StreamUnmapCmdData
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
 StreamUpdateId __cdecl
-Stream_BackendQueue_QueueUnmapCmdNextFrame(StreamUpdateId param_1,StreamUnmapCmdData *param_2)
+Stream_BackendQueue_QueueUnmapCmdNextFrame(StreamUpdateId current,StreamUnmapCmdData *unmap)
 
 {
   uint *puVar1;
@@ -862,10 +859,10 @@ Stream_BackendQueue_QueueUnmapCmdNextFrame(StreamUpdateId param_1,StreamUnmapCmd
   undefined8 uVar3;
   undefined8 uVar4;
   bool bVar5;
-  BackendCommand *pBVar6;
-  Stream_Logger_Item_u_0 *pSVar7;
-  StreamUpdateId SVar8;
-  BackendCommandQueue *pBVar9;
+  BackendCommand *command;
+  Stream_Logger_Item_u_0 *pSVar6;
+  StreamUpdateId id;
+  BackendCommandQueue *pBVar7;
   Stream_Logger_Item_u_0 local_40;
   Stream_Logger_Item_u_0 SStack_38;
   ScopedCriticalSection local_30;
@@ -880,35 +877,35 @@ Stream_BackendQueue_QueueUnmapCmdNextFrame(StreamUpdateId param_1,StreamUnmapCmd
   }
   ScopedCriticalSection::ScopedCriticalSection
             (&local_30,CRITSECT_STREAM_BACKEND_UPDATE,SCOPED_CRITSECT_NORMAL);
-  pBVar6 = GetCommand();
-  pBVar6->type = '\x01';
-  uVar2 = *(undefined8 *)&param_2->mapSize;
-  uVar3 = *(undefined8 *)&param_2->minPageCount;
-  uVar4 = *(undefined8 *)&param_2->partIndex;
-  (pBVar6->field2_0x8).mapCmd.baseAddrHandle.data = (param_2->baseAddrHandle).data;
-  *(undefined8 *)((longlong)&pBVar6->field2_0x8 + 8) = uVar2;
-  *(undefined8 *)((longlong)&pBVar6->field2_0x8 + 0x10) = uVar3;
-  *(undefined8 *)((pBVar6->field2_0x8).mapCmd.pagesReserved.pages + 1) = uVar4;
-  pSVar7 = &Stream_Logger_MakeItem(&local_20,&param_2->baseAddrHandle)->field0_0x0;
-  local_40 = *pSVar7;
-  SStack_38 = pSVar7[1];
+  command = GetCommand();
+  command->type = '\x01';
+  uVar2 = *(undefined8 *)&unmap->mapSize;
+  uVar3 = *(undefined8 *)&unmap->minPageCount;
+  uVar4 = *(undefined8 *)&unmap->partIndex;
+  (command->field2_0x8).mapCmd.baseAddrHandle.data = (unmap->baseAddrHandle).data;
+  *(undefined8 *)((longlong)&command->field2_0x8 + 8) = uVar2;
+  *(undefined8 *)((longlong)&command->field2_0x8 + 0x10) = uVar3;
+  *(undefined8 *)((command->field2_0x8).mapCmd.pagesReserved.pages + 1) = uVar4;
+  pSVar6 = &Stream_Logger_MakeItem(&local_20,&unmap->baseAddrHandle)->field0_0x0;
+  local_40 = *pSVar6;
+  SStack_38 = pSVar6[1];
   Stream_Logger_OnQueueCommand
             ("QueueUnmap",(GfxBackEndData *)0x0,(Stream_Logger_Item *)&local_40,UNMAP,
-             param_2->partIndex);
-  SVar8 = QueueCommand<1>(param_1,pBVar6);
-  pBVar9 = GetCommandQueue(SVar8);
-  if (GPU < param_2->pool) {
+             unmap->partIndex);
+  id = QueueCommand<1>(current,command);
+  pBVar7 = GetCommandQueue(id);
+  if (GPU < unmap->pool) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\streamer_mem_loan.h",0x30,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( pool ) < (unsigned)( ( sizeof( *array_counter( pages ) ) + 0 ) )"
                        ,"pool doesn\'t index ARRAY_COUNT( pages )\n\t%i not in [0, %i)");
   }
-  puVar1 = (pBVar9->unmapMinPageCount).pages + param_2->pool;
-  *puVar1 = *puVar1 + param_2->minPageCount;
-  pBVar9->unmapSizeInBytes = pBVar9->unmapSizeInBytes + (ulonglong)param_2->mapSize;
+  puVar1 = (pBVar7->unmapMinPageCount).pages + unmap->pool;
+  *puVar1 = *puVar1 + unmap->minPageCount;
+  pBVar7->unmapSizeInBytes = pBVar7->unmapSizeInBytes + (ulonglong)unmap->mapSize;
   ScopedCriticalSection::~ScopedCriticalSection(&local_30);
-  return SVar8;
+  return id;
 }
 
 
@@ -917,12 +914,12 @@ Stream_BackendQueue_QueueUnmapCmdNextFrame(StreamUpdateId param_1,StreamUnmapCmd
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-StreamUpdateId __cdecl Stream_BackendQueue_QueueLoadImageCmd(GfxImage *param_1,uint param_2)
+StreamUpdateId __cdecl Stream_BackendQueue_QueueLoadImageCmd(GfxImage *image,uint part)
 
 {
   StreamUpdateId SVar1;
   
-  SVar1 = QueueImageCmd(LOAD_IMAGE,param_1,param_2);
+  SVar1 = QueueImageCmd(LOAD_IMAGE,image,part);
   return SVar1;
 }
 
@@ -932,12 +929,12 @@ StreamUpdateId __cdecl Stream_BackendQueue_QueueLoadImageCmd(GfxImage *param_1,u
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-StreamUpdateId __cdecl Stream_BackendQueue_QueueUnloadImageCmd(GfxImage *param_1,uint param_2)
+StreamUpdateId __cdecl Stream_BackendQueue_QueueUnloadImageCmd(GfxImage *image,uint part)
 
 {
   StreamUpdateId SVar1;
   
-  SVar1 = QueueImageCmd(UNLOAD_IMAGE,param_1,param_2);
+  SVar1 = QueueImageCmd(UNLOAD_IMAGE,image,part);
   return SVar1;
 }
 
@@ -973,13 +970,13 @@ StreamUpdateId __cdecl Stream_BackendQueue_QueueUnloadImageCmd(GfxImage *param_1
 /* WARNING: Enum "GfxDrawListType": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-StreamUpdateId __cdecl Stream_BackendQueue_QueueLoadMeshCmd(XModelSurfs *param_1)
+StreamUpdateId __cdecl Stream_BackendQueue_QueueLoadMeshCmd(XModelSurfs *mesh)
 
 {
   bool bVar1;
-  uint uVar2;
-  BackendCommand *pBVar3;
-  StreamUpdateId SVar4;
+  uint index;
+  BackendCommand *command;
+  StreamUpdateId SVar2;
   Stream_Logger_Item_u_0 local_28;
   undefined1 uStack_20;
   undefined7 uStack_1f;
@@ -992,25 +989,25 @@ StreamUpdateId __cdecl Stream_BackendQueue_QueueLoadMeshCmd(XModelSurfs *param_1
                        0x2ce,ASSERT_TYPE_ASSERT,"( Sys_InCriticalSection( CRITSECT_STREAM_ALLOC ) )"
                        ,"CRITSECT_STREAM_ALLOC not locked");
   }
-  if (param_1 == (XModelSurfs *)0x0) {
+  if (mesh == (XModelSurfs *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_backend_queue.cpp",
                        0x2d0,ASSERT_TYPE_ASSERT,"(mesh)","%s");
   }
   ScopedCriticalSection::ScopedCriticalSection
             (&local_18,CRITSECT_STREAM_BACKEND_UPDATE,SCOPED_CRITSECT_NORMAL);
-  pBVar3 = GetCommand();
-  pBVar3->type = '\x04';
-  (pBVar3->field2_0x8).imageCmd.image = (GfxImage *)param_1;
-  uVar2 = DB_GetXModelSurfsIndex(param_1);
-  StreamableBitArray_InterlockedSetArray((streamFrontendGlob->meshRequest).mDanger,uVar2);
+  command = GetCommand();
+  command->type = '\x04';
+  (command->field2_0x8).imageCmd.image = (GfxImage *)mesh;
+  index = DB_GetXModelSurfsIndex(mesh);
+  StreamableBitArray_InterlockedSetArray((streamFrontendGlob->meshRequest).mDanger,index);
   _uStack_20 = CONCAT71(uStack_1f,1);
-  local_28.m_xmodelSurfs = param_1;
+  local_28.m_xmodelSurfs = mesh;
   Stream_Logger_OnQueueCommand
             ("QueueMeshCmd",(GfxBackEndData *)0x0,(Stream_Logger_Item *)&local_28,LOAD_MESH,0);
-  SVar4 = QueueCommand<0>(0,pBVar3);
+  SVar2 = QueueCommand<0>(0,command);
   ScopedCriticalSection::~ScopedCriticalSection(&local_18);
-  return SVar4;
+  return SVar2;
 }
 
 
@@ -1045,13 +1042,13 @@ StreamUpdateId __cdecl Stream_BackendQueue_QueueLoadMeshCmd(XModelSurfs *param_1
 /* WARNING: Enum "GfxDrawListType": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-StreamUpdateId __cdecl Stream_BackendQueue_QueueUnloadMeshCmd(XModelSurfs *param_1)
+StreamUpdateId __cdecl Stream_BackendQueue_QueueUnloadMeshCmd(XModelSurfs *mesh)
 
 {
   bool bVar1;
-  uint uVar2;
-  BackendCommand *pBVar3;
-  StreamUpdateId SVar4;
+  uint index;
+  BackendCommand *command;
+  StreamUpdateId SVar2;
   Stream_Logger_Item_u_0 local_28;
   undefined1 uStack_20;
   undefined7 uStack_1f;
@@ -1064,25 +1061,25 @@ StreamUpdateId __cdecl Stream_BackendQueue_QueueUnloadMeshCmd(XModelSurfs *param
                        0x2ce,ASSERT_TYPE_ASSERT,"( Sys_InCriticalSection( CRITSECT_STREAM_ALLOC ) )"
                        ,"CRITSECT_STREAM_ALLOC not locked");
   }
-  if (param_1 == (XModelSurfs *)0x0) {
+  if (mesh == (XModelSurfs *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_backend_queue.cpp",
                        0x2d0,ASSERT_TYPE_ASSERT,"(mesh)","%s");
   }
   ScopedCriticalSection::ScopedCriticalSection
             (&local_18,CRITSECT_STREAM_BACKEND_UPDATE,SCOPED_CRITSECT_NORMAL);
-  pBVar3 = GetCommand();
-  pBVar3->type = '\x05';
-  (pBVar3->field2_0x8).imageCmd.image = (GfxImage *)param_1;
-  uVar2 = DB_GetXModelSurfsIndex(param_1);
-  StreamableBitArray_InterlockedSetArray((streamFrontendGlob->meshRequest).mDanger,uVar2);
+  command = GetCommand();
+  command->type = '\x05';
+  (command->field2_0x8).imageCmd.image = (GfxImage *)mesh;
+  index = DB_GetXModelSurfsIndex(mesh);
+  StreamableBitArray_InterlockedSetArray((streamFrontendGlob->meshRequest).mDanger,index);
   _uStack_20 = CONCAT71(uStack_1f,1);
-  local_28.m_xmodelSurfs = param_1;
+  local_28.m_xmodelSurfs = mesh;
   Stream_Logger_OnQueueCommand
             ("QueueMeshCmd",(GfxBackEndData *)0x0,(Stream_Logger_Item *)&local_28,UNLOAD_MESH,0);
-  SVar4 = QueueCommand<1>(0,pBVar3);
+  SVar2 = QueueCommand<1>(0,command);
   ScopedCriticalSection::~ScopedCriticalSection(&local_18);
-  return SVar4;
+  return SVar2;
 }
 
 
@@ -1117,13 +1114,13 @@ StreamUpdateId __cdecl Stream_BackendQueue_QueueUnloadMeshCmd(XModelSurfs *param
 /* WARNING: Enum "GfxDrawListType": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-StreamUpdateId __cdecl Stream_BackendQueue_QueueLoadGenericCmd(StreamKey *param_1)
+StreamUpdateId __cdecl Stream_BackendQueue_QueueLoadGenericCmd(StreamKey *streamKey)
 
 {
   bool bVar1;
-  uint uVar2;
-  BackendCommand *pBVar3;
-  StreamUpdateId SVar4;
+  uint index;
+  BackendCommand *command;
+  StreamUpdateId SVar2;
   Stream_Logger_Item_u_0 local_28;
   undefined1 uStack_20;
   undefined7 uStack_1f;
@@ -1136,26 +1133,26 @@ StreamUpdateId __cdecl Stream_BackendQueue_QueueLoadGenericCmd(StreamKey *param_
                        0x2e4,ASSERT_TYPE_ASSERT,"( Sys_InCriticalSection( CRITSECT_STREAM_ALLOC ) )"
                        ,"CRITSECT_STREAM_ALLOC not locked");
   }
-  if (param_1 == (StreamKey *)0x0) {
+  if (streamKey == (StreamKey *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_backend_queue.cpp",
                        0x2e6,ASSERT_TYPE_ASSERT,"(streamKey)","%s");
   }
   ScopedCriticalSection::ScopedCriticalSection
             (&local_18,CRITSECT_STREAM_BACKEND_UPDATE,SCOPED_CRITSECT_NORMAL);
-  pBVar3 = GetCommand();
-  pBVar3->type = '\x06';
-  (pBVar3->field2_0x8).imageCmd.image = (GfxImage *)param_1;
-  uVar2 = DB_GetStreamKeyIndex(param_1);
-  StreamableBitArray_InterlockedSetArray((streamFrontendGlob->genericRequest).mDanger,uVar2);
+  command = GetCommand();
+  command->type = '\x06';
+  (command->field2_0x8).imageCmd.image = (GfxImage *)streamKey;
+  index = DB_GetStreamKeyIndex(streamKey);
+  StreamableBitArray_InterlockedSetArray((streamFrontendGlob->genericRequest).mDanger,index);
   _uStack_20 = CONCAT71(uStack_1f,2);
-  local_28.m_streamKey = param_1;
+  local_28.m_streamKey = streamKey;
   Stream_Logger_OnQueueCommand
             ("QueueGenericCmd",(GfxBackEndData *)0x0,(Stream_Logger_Item *)&local_28,LOAD_GENERIC,0)
   ;
-  SVar4 = QueueCommand<0>(0,pBVar3);
+  SVar2 = QueueCommand<0>(0,command);
   ScopedCriticalSection::~ScopedCriticalSection(&local_18);
-  return SVar4;
+  return SVar2;
 }
 
 
@@ -1190,13 +1187,13 @@ StreamUpdateId __cdecl Stream_BackendQueue_QueueLoadGenericCmd(StreamKey *param_
 /* WARNING: Enum "GfxDrawListType": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-StreamUpdateId __cdecl Stream_BackendQueue_QueueUnloadGenericCmd(StreamKey *param_1)
+StreamUpdateId __cdecl Stream_BackendQueue_QueueUnloadGenericCmd(StreamKey *streamKey)
 
 {
   bool bVar1;
-  uint uVar2;
-  BackendCommand *pBVar3;
-  StreamUpdateId SVar4;
+  uint index;
+  BackendCommand *command;
+  StreamUpdateId SVar2;
   Stream_Logger_Item_u_0 local_28;
   undefined1 uStack_20;
   undefined7 uStack_1f;
@@ -1209,26 +1206,26 @@ StreamUpdateId __cdecl Stream_BackendQueue_QueueUnloadGenericCmd(StreamKey *para
                        0x2e4,ASSERT_TYPE_ASSERT,"( Sys_InCriticalSection( CRITSECT_STREAM_ALLOC ) )"
                        ,"CRITSECT_STREAM_ALLOC not locked");
   }
-  if (param_1 == (StreamKey *)0x0) {
+  if (streamKey == (StreamKey *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_backend_queue.cpp",
                        0x2e6,ASSERT_TYPE_ASSERT,"(streamKey)","%s");
   }
   ScopedCriticalSection::ScopedCriticalSection
             (&local_18,CRITSECT_STREAM_BACKEND_UPDATE,SCOPED_CRITSECT_NORMAL);
-  pBVar3 = GetCommand();
-  pBVar3->type = '\a';
-  (pBVar3->field2_0x8).imageCmd.image = (GfxImage *)param_1;
-  uVar2 = DB_GetStreamKeyIndex(param_1);
-  StreamableBitArray_InterlockedSetArray((streamFrontendGlob->genericRequest).mDanger,uVar2);
+  command = GetCommand();
+  command->type = '\a';
+  (command->field2_0x8).imageCmd.image = (GfxImage *)streamKey;
+  index = DB_GetStreamKeyIndex(streamKey);
+  StreamableBitArray_InterlockedSetArray((streamFrontendGlob->genericRequest).mDanger,index);
   _uStack_20 = CONCAT71(uStack_1f,2);
-  local_28.m_streamKey = param_1;
+  local_28.m_streamKey = streamKey;
   Stream_Logger_OnQueueCommand
             ("QueueGenericCmd",(GfxBackEndData *)0x0,(Stream_Logger_Item *)&local_28,UNLOAD_GENERIC,
              0);
-  SVar4 = QueueCommand<1>(0,pBVar3);
+  SVar2 = QueueCommand<1>(0,command);
   ScopedCriticalSection::~ScopedCriticalSection(&local_18);
-  return SVar4;
+  return SVar2;
 }
 
 
@@ -1239,13 +1236,13 @@ StreamUpdateId __cdecl Stream_BackendQueue_QueueUnloadGenericCmd(StreamKey *para
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-int __cdecl Stream_BackendQueue_GetPageAdjustment(StreamMemPool param_1)
+int __cdecl Stream_BackendQueue_GetPageAdjustment(StreamMemPool pool)
 
 {
   long *plVar1;
   long lVar2;
   
-  if (GPU < param_1) {
+  if (GPU < pool) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_backend_queue.cpp",
                        0x333,ASSERT_TYPE_ASSERT,
@@ -1254,7 +1251,7 @@ int __cdecl Stream_BackendQueue_GetPageAdjustment(StreamMemPool param_1)
                        "pool doesn\'t index ARRAY_COUNT( s_streamBackendGlob->pageAdjustment )\n\t%i not in [0, %i)"
                       );
   }
-  plVar1 = s_streamBackendGlob->pageAdjustment + param_1;
+  plVar1 = s_streamBackendGlob->pageAdjustment + pool;
   if (((ulonglong)plVar1 & 3) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h",0x5d,
@@ -1290,7 +1287,7 @@ int __cdecl Stream_BackendQueue_GetPageAdjustment(StreamMemPool param_1)
 
 uint __cdecl
 Stream_BackendQueue_ExecMapCmd
-          (GfxBackEndData *param_1,StreamMapCmdData *param_2,StreamerMemPageCounts *param_3)
+          (GfxBackEndData *data,StreamMapCmdData *map,StreamerMemPageCounts *pageAdjust)
 
 {
   StreamMapCmdData *pSVar1;
@@ -1303,13 +1300,13 @@ Stream_BackendQueue_ExecMapCmd
   ulonglong uVar8;
   longlong lVar9;
   ulonglong uVar10;
-  StreamerMemPageCounts *pSVar11;
+  StreamerMemPageCounts *pages;
+  uint uVar11;
   uint uVar12;
-  uint uVar13;
-  uchar *puVar15;
-  uint uVar16;
-  uint uVar17;
-  longlong lVar18;
+  uchar *end;
+  uint uVar14;
+  uint uVar15;
+  longlong lVar16;
   undefined1 auStackY_108 [32];
   uint local_b8 [2];
   StreamMapCmdData *local_b0;
@@ -1322,45 +1319,45 @@ Stream_BackendQueue_ExecMapCmd
   StreamerMemLoan local_70;
   StreamerMemPageCounts local_58 [2];
   ulonglong local_48;
-  ulonglong uVar14;
+  ulonglong uVar13;
   
   local_98 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStackY_108;
   uVar8 = 0;
-  uVar13 = 0;
-  uVar16 = 0;
-  pSVar11 = &param_2->pagesReserved;
-  lVar18 = 2;
+  uVar12 = 0;
+  uVar14 = 0;
+  pages = &map->pagesReserved;
+  lVar16 = 2;
   uVar10 = 2;
-  pSVar5 = pSVar11;
+  pSVar5 = pages;
   uVar7 = uVar8;
-  uVar14 = uVar8;
-  if (&param_2->pool < pSVar11) {
+  uVar13 = uVar8;
+  if (&map->pool < pages) {
     uVar10 = 0;
   }
   else {
     do {
-      uVar16 = (int)uVar14 + pSVar5->pages[0];
-      uVar14 = (ulonglong)uVar16;
+      uVar14 = (int)uVar13 + pSVar5->pages[0];
+      uVar13 = (ulonglong)uVar14;
       pSVar5 = (StreamerMemPageCounts *)(pSVar5->pages + 1);
       uVar7 = uVar7 + 1;
     } while (uVar7 != 2);
   }
-  local_b0 = param_2;
-  local_a8 = param_1;
-  local_a0 = param_3;
-  puVar3 = Stream_AddressSpace_ResolveAddrMap(param_1,param_2);
-  pSVar5 = pSVar11;
+  local_b0 = map;
+  local_a8 = data;
+  local_a0 = pageAdjust;
+  puVar3 = Stream_AddressSpace_ResolveAddrMap(data,map);
+  pSVar5 = pages;
   uVar7 = uVar8;
-  uVar14 = uVar8;
-  if (pSVar11 <= &param_2->pool) {
+  uVar13 = uVar8;
+  if (pages <= &map->pool) {
     do {
-      uVar12 = (int)uVar14 + pSVar5->pages[0];
-      uVar14 = (ulonglong)uVar12;
+      uVar11 = (int)uVar13 + pSVar5->pages[0];
+      uVar13 = (ulonglong)uVar11;
       pSVar5 = (StreamerMemPageCounts *)(pSVar5->pages + 1);
       uVar7 = uVar7 + 1;
     } while (uVar7 != uVar10);
-    if (uVar16 < uVar12) {
+    if (uVar14 < uVar11) {
       do {
         uVar8 = uVar8 + 1;
       } while (uVar8 != uVar10);
@@ -1371,26 +1368,26 @@ Stream_BackendQueue_ExecMapCmd
                          "%s <= %s\n\t%u, %u");
     }
   }
-  puVar3 = puVar3 + param_2->mapOffset;
-  puVar15 = puVar3 + param_2->mapSize;
-  uVar12 = truncate_cast<unsigned_int,unsigned___int64>
-                     (((ulonglong)(puVar15 + 0xffff) & 0xffffffffffff0000) -
+  puVar3 = puVar3 + map->mapOffset;
+  end = puVar3 + map->mapSize;
+  uVar11 = truncate_cast<unsigned_int,unsigned___int64>
+                     (((ulonglong)(end + 0xffff) & 0xffffffffffff0000) -
                       ((ulonglong)puVar3 & 0xffffffffffff0000) >> 0x10);
-  pSVar5 = pSVar11;
+  pSVar5 = pages;
   uVar7 = uVar8;
-  uVar14 = uVar8;
-  uVar16 = uVar13;
-  if (pSVar11 <= &param_2->pool) {
+  uVar13 = uVar8;
+  uVar14 = uVar12;
+  if (pages <= &map->pool) {
     do {
-      uVar16 = (int)uVar14 + pSVar5->pages[0];
+      uVar14 = (int)uVar13 + pSVar5->pages[0];
       uVar7 = uVar7 + 1;
       pSVar5 = (StreamerMemPageCounts *)(pSVar5->pages + 1);
-      uVar14 = (ulonglong)uVar16;
+      uVar13 = (ulonglong)uVar14;
     } while (uVar7 != uVar10);
   }
-  uVar17 = 0;
-  if (uVar16 < uVar12) {
-    if (pSVar11 <= &param_2->pool) {
+  uVar15 = 0;
+  if (uVar14 < uVar11) {
+    if (pages <= &map->pool) {
       do {
         uVar8 = uVar8 + 1;
       } while (uVar8 != uVar10);
@@ -1400,7 +1397,7 @@ Stream_BackendQueue_ExecMapCmd
                        0x355,ASSERT_TYPE_ASSERT,
                        "( pageCount ) <= ( map.pagesReserved.TotalPages() )","%s <= %s\n\t%u, %u");
   }
-  if (uVar12 < local_b0->minPageCount) {
+  if (uVar11 < local_b0->minPageCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_backend_queue.cpp",
                        0x356,ASSERT_TYPE_ASSERT,"( pageCount ) >= ( map.minPageCount )",
@@ -1410,7 +1407,7 @@ Stream_BackendQueue_ExecMapCmd
   local_70.mPages.pages[0] = 0;
   local_70.mPages.pages[1] = 0;
   local_70.mCookie = 0xc0c0beef;
-  StreamerMemLoan::GivePages(&local_70,pSVar11);
+  StreamerMemLoan::GivePages(&local_70,pages);
   bVar2 = StreamerMemLoan::Ready(&local_70);
   if (!bVar2) {
                     /* WARNING: Subroutine does not return */
@@ -1418,7 +1415,7 @@ Stream_BackendQueue_ExecMapCmd
                        0x35b,ASSERT_TYPE_ASSERT,"(pagesReservedLoan.Ready())","%s");
   }
   local_b8[0] = 0;
-  bVar2 = Mem_Paged_BatchCommitSubPageMemory(puVar3,puVar15,&local_70,local_b8,"Streamer");
+  bVar2 = Mem_Paged_BatchCommitSubPageMemory(puVar3,end,&local_70,local_b8,"Streamer");
   if (!bVar2) {
     Stream_Logger_Dump(puVar3);
                     /* WARNING: Subroutine does not return */
@@ -1431,7 +1428,7 @@ Stream_BackendQueue_ExecMapCmd
   SStack_88 = pSVar4[1];
   Stream_Logger_OnMemoryMapped
             ("Stream_BackendQueue_ExecMapCmd",local_a8,(Stream_Logger_Item *)&local_90,
-             local_b0->partIndex,puVar3,puVar15);
+             local_b0->partIndex,puVar3,end);
   pSVar1 = local_b0;
   if (local_b8[0] < local_b0->minPageCount) {
     Stream_Logger_Dump(puVar3);
@@ -1447,19 +1444,19 @@ Stream_BackendQueue_ExecMapCmd
                        0x370,ASSERT_TYPE_ASSERT,"( commitPageCount ) >= ( map.minPageCount )",
                        "%s >= %s\n\t%u, %u");
   }
-  pSVar5 = pSVar11;
+  pSVar5 = pages;
   uVar7 = uVar8;
-  uVar14 = uVar8;
-  if (pSVar11 <= &param_2->pool) {
+  uVar13 = uVar8;
+  if (pages <= &map->pool) {
     do {
-      uVar13 = (int)uVar14 + pSVar5->pages[0];
-      uVar14 = (ulonglong)uVar13;
+      uVar12 = (int)uVar13 + pSVar5->pages[0];
+      uVar13 = (ulonglong)uVar12;
       pSVar5 = (StreamerMemPageCounts *)(pSVar5->pages + 1);
       uVar7 = uVar7 + 1;
     } while (uVar7 != uVar10);
   }
-  if (uVar13 < local_b8[0]) {
-    if (pSVar11 <= &param_2->pool) {
+  if (uVar12 < local_b8[0]) {
+    if (pages <= &map->pool) {
       do {
         uVar8 = uVar8 + 1;
       } while (uVar8 != uVar10);
@@ -1470,25 +1467,25 @@ Stream_BackendQueue_ExecMapCmd
                        "( commitPageCount ) <= ( map.pagesReserved.TotalPages() )",
                        "%s <= %s\n\t%u, %u");
   }
-  if (uVar12 < local_b8[0]) {
+  if (uVar11 < local_b8[0]) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_backend_queue.cpp",
                        0x372,ASSERT_TYPE_ASSERT,"( pageCount ) >= ( commitPageCount )",
                        "%s >= %s\n\t%u, %u");
   }
   uVar7 = uVar8;
-  uVar14 = uVar8;
-  if (pSVar11 <= &param_2->pool) {
+  uVar13 = uVar8;
+  if (pages <= &map->pool) {
     do {
-      uVar17 = (int)uVar14 + pSVar11->pages[0];
-      uVar14 = (ulonglong)uVar17;
-      pSVar11 = (StreamerMemPageCounts *)(pSVar11->pages + 1);
+      uVar15 = (int)uVar13 + pages->pages[0];
+      uVar13 = (ulonglong)uVar15;
+      pages = (StreamerMemPageCounts *)(pages->pages + 1);
       uVar7 = uVar7 + 1;
     } while (uVar7 != uVar10);
   }
-  uVar17 = uVar17 - local_b8[0];
-  uVar13 = StreamerMemLoan::TotalPages(&local_70);
-  if (uVar17 != uVar13) {
+  uVar15 = uVar15 - local_b8[0];
+  uVar12 = StreamerMemLoan::TotalPages(&local_70);
+  if (uVar15 != uVar12) {
     StreamerMemLoan::TotalPages(&local_70);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_backend_queue.cpp",
@@ -1502,15 +1499,15 @@ Stream_BackendQueue_ExecMapCmd
   puVar6 = local_58[0].pages;
   lVar9 = 2;
   do {
-    uVar13 = (int)uVar8 + *puVar6;
-    uVar8 = (ulonglong)uVar13;
+    uVar12 = (int)uVar8 + *puVar6;
+    uVar8 = (ulonglong)uVar12;
     puVar6 = puVar6 + 1;
     lVar9 = lVar9 + -1;
   } while (lVar9 != 0);
-  if (uVar13 != uVar17) {
+  if (uVar12 != uVar15) {
     do {
-      lVar18 = lVar18 + -1;
-    } while (lVar18 != 0);
+      lVar16 = lVar16 + -1;
+    } while (lVar16 != 0);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_backend_queue.cpp",
                        0x378,ASSERT_TYPE_ASSERT,
@@ -1521,9 +1518,9 @@ Stream_BackendQueue_ExecMapCmd
   if (pSVar1->defragLocked != false) {
     Stream_Defrag_UnlockHandle((streamer_handle_t)(pSVar1->baseAddrHandle).data);
   }
-  uVar13 = local_b8[0];
+  uVar12 = local_b8[0];
   StreamerMemLoan::~StreamerMemLoan(&local_70);
-  return uVar13;
+  return uVar12;
 }
 
 
@@ -1548,7 +1545,7 @@ Stream_BackendQueue_ExecMapCmd
 
 uint __cdecl
 Stream_BackendQueue_ExecUnmapCmd
-          (GfxBackEndData *param_1,StreamUnmapCmdData *param_2,StreamerMemPageCounts *param_3)
+          (GfxBackEndData *data,StreamUnmapCmdData *unmap,StreamerMemPageCounts *pageAdjust)
 
 {
   bool bVar1;
@@ -1556,10 +1553,10 @@ Stream_BackendQueue_ExecUnmapCmd
   uint uVar3;
   uchar *puVar4;
   Stream_Logger_Item_u_0 *pSVar5;
-  StreamerMemLoan *pSVar6;
-  uint *puVar7;
-  longlong lVar8;
-  uchar *puVar9;
+  StreamerMemLoan *other;
+  uint *puVar6;
+  longlong lVar7;
+  uchar *end;
   undefined1 auStackY_e8 [32];
   Stream_Logger_Item_u_0 local_90;
   Stream_Logger_Item_u_0 SStack_88;
@@ -1569,21 +1566,21 @@ Stream_BackendQueue_ExecUnmapCmd
   ulonglong local_40;
   
   local_40 = __security_cookie ^ (ulonglong)auStackY_e8;
-  puVar4 = Stream_AddressSpace_ResolveAddrUnmap(param_2);
-  puVar4 = puVar4 + param_2->mapOffset;
-  puVar9 = puVar4 + param_2->mapSize;
+  puVar4 = Stream_AddressSpace_ResolveAddrUnmap(unmap);
+  puVar4 = puVar4 + unmap->mapOffset;
+  end = puVar4 + unmap->mapSize;
   uVar2 = truncate_cast<unsigned_int,unsigned___int64>
-                    (((ulonglong)(puVar9 + 0xffff) & 0xffffffffffff0000) -
+                    (((ulonglong)(end + 0xffff) & 0xffffffffffff0000) -
                      ((ulonglong)puVar4 & 0xffffffffffff0000) >> 0x10);
-  pSVar5 = &Stream_Logger_MakeItem((Stream_Logger_Item *)&local_58,&param_2->baseAddrHandle)->
+  pSVar5 = &Stream_Logger_MakeItem((Stream_Logger_Item *)&local_58,&unmap->baseAddrHandle)->
             field0_0x0;
   local_90 = *pSVar5;
   SStack_88 = pSVar5[1];
   Stream_Logger_OnMemoryUnmapped
-            ("Stream_BackendQueue_ExecUnmapCmd",param_1,(Stream_Logger_Item *)&local_90,
-             param_2->partIndex,puVar4,puVar9);
-  pSVar6 = Mem_Paged_BatchDecommitSubPageMemory(&local_58,puVar4,puVar9);
-  StreamerMemLoan::StreamerMemLoan(&local_70,pSVar6);
+            ("Stream_BackendQueue_ExecUnmapCmd",data,(Stream_Logger_Item *)&local_90,
+             unmap->partIndex,puVar4,end);
+  other = Mem_Paged_BatchDecommitSubPageMemory(&local_58,puVar4,end);
+  StreamerMemLoan::StreamerMemLoan(&local_70,other);
   StreamerMemLoan::~StreamerMemLoan(&local_58);
   bVar1 = StreamerMemLoan::Ready(&local_70);
   if (!bVar1) {
@@ -1602,33 +1599,33 @@ Stream_BackendQueue_ExecUnmapCmd
   local_80[0].pages[1] = 0;
   StreamerMemLoan::TakeAllPages(&local_70,local_80);
   uVar2 = 0;
-  puVar7 = local_80[0].pages;
-  lVar8 = 2;
+  puVar6 = local_80[0].pages;
+  lVar7 = 2;
   do {
-    uVar2 = uVar2 + *puVar7;
-    puVar7 = puVar7 + 1;
-    lVar8 = lVar8 + -1;
-  } while (lVar8 != 0);
+    uVar2 = uVar2 + *puVar6;
+    puVar6 = puVar6 + 1;
+    lVar7 = lVar7 + -1;
+  } while (lVar7 != 0);
   if (uVar2 != uVar3) {
-    lVar8 = 2;
+    lVar7 = 2;
     do {
-      lVar8 = lVar8 + -1;
-    } while (lVar8 != 0);
+      lVar7 = lVar7 + -1;
+    } while (lVar7 != 0);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_backend_queue.cpp",
                        0x398,ASSERT_TYPE_ASSERT,
                        "( decommittedPages.TotalPages() ) == ( decommitPageCount )",
                        "%s == %s\n\t%u, %u");
   }
-  if (GPU < param_2->pool) {
+  if (GPU < unmap->pool) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\streamer_mem_loan.h",0x20,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( pool ) < (unsigned)( ( sizeof( *array_counter( pages ) ) + 0 ) )"
                        ,"pool doesn\'t index ARRAY_COUNT( pages )\n\t%i not in [0, %i)");
   }
-  if (local_80[0].pages[param_2->pool] != uVar3) {
-    if (GPU < param_2->pool) {
+  if (local_80[0].pages[unmap->pool] != uVar3) {
+    if (GPU < unmap->pool) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\streamer_mem_loan.h",0x20,
                          ASSERT_TYPE_ASSERT,
@@ -1641,7 +1638,7 @@ Stream_BackendQueue_ExecUnmapCmd
                        "( decommittedPages.PagesForPool( unmap.pool ) ) == ( decommitPageCount )",
                        "%s == %s\n\t%u, %u");
   }
-  if (uVar3 < param_2->minPageCount) {
+  if (uVar3 < unmap->minPageCount) {
     Stream_Logger_Dump(puVar4);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_backend_queue.cpp",
@@ -1649,11 +1646,11 @@ Stream_BackendQueue_ExecUnmapCmd
                        "unmap failed for virtual address range [%p - %p). Freed %u, need to free %d more pages"
                       );
   }
-  if (param_2->minPageCount < uVar3) {
-    StreamerMemPageCounts::AddPages(param_3,param_2->pool,uVar3 - param_2->minPageCount);
+  if (unmap->minPageCount < uVar3) {
+    StreamerMemPageCounts::AddPages(pageAdjust,unmap->pool,uVar3 - unmap->minPageCount);
   }
-  if (param_2->defragLocked != false) {
-    Stream_Defrag_UnlockHandle((streamer_handle_t)(param_2->baseAddrHandle).data);
+  if (unmap->defragLocked != false) {
+    Stream_Defrag_UnlockHandle((streamer_handle_t)(unmap->baseAddrHandle).data);
   }
   StreamerMemLoan::~StreamerMemLoan(&local_70);
   return uVar3;
@@ -1677,21 +1674,22 @@ Stream_BackendQueue_ExecUnmapCmd
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
 void __cdecl
-Stream_BackendQueue_UpdateMostDetailedMip(GfxBackEndData *param_1,GfxImage *param_2,uint param_3)
+Stream_BackendQueue_UpdateMostDetailedMip
+          (GfxBackEndData *data,GfxImage *image,uint clampedLevelCount)
 
 {
-  uint uVar1;
+  uint mostDetailedMip;
   
-  if (param_2->levelCount < param_3) {
+  if (image->levelCount < clampedLevelCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_backend_queue.cpp",
                        0x414,ASSERT_TYPE_ASSERT,"( clampedLevelCount ) <= ( image->levelCount )",
                        "%s <= %s\n\t%u, %u");
   }
-  uVar1 = param_2->levelCount - param_3;
-  RB_Texture_SetStreamedMostDetailedMip(param_1,param_2,uVar1);
+  mostDetailedMip = image->levelCount - clampedLevelCount;
+  RB_Texture_SetStreamedMostDetailedMip(data,image,mostDetailedMip);
   Stream_Logger_OnUpdateImageClamp
-            ("Stream_BackendQueue_UpdateMostDetailedMip",param_1,param_2,uVar1);
+            ("Stream_BackendQueue_UpdateMostDetailedMip",data,image,mostDetailedMip);
   return;
 }
 
@@ -1719,27 +1717,27 @@ Stream_BackendQueue_UpdateMostDetailedMip(GfxBackEndData *param_1,GfxImage *para
 /* WARNING: Enum "StreamImageMip": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Stream_BackendQueue_MarkUpToImagePartLoaded(GfxImage *param_1,uint param_2)
+void __cdecl Stream_BackendQueue_MarkUpToImagePartLoaded(GfxImage *image,uint part)
 
 {
   uint *puVar1;
   uint uVar2;
   uint uVar3;
   
-  if (param_1 == (GfxImage *)0x0) {
+  if (image == (GfxImage *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_backend_queue.cpp",
                        0x41f,ASSERT_TYPE_ASSERT,"(image)","%s");
   }
-  if (param_1->streamedPartCount <= param_2) {
+  if (image->streamedPartCount <= part) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_backend_queue.cpp",
                        0x420,ASSERT_TYPE_ASSERT,
                        "(unsigned)( part ) < (unsigned)( image->streamedPartCount )",
                        "part doesn\'t index image->streamedPartCount\n\t%i not in [0, %i)");
   }
-  uVar2 = DB_GetGfxImageIndex(param_1);
-  uVar3 = uVar2 * 4 + param_2;
+  uVar2 = DB_GetGfxImageIndex(image);
+  uVar3 = uVar2 * 4 + part;
   puVar1 = (streamFrontendGlob->imageBits).mLoaded;
   if (puVar1 == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1758,7 +1756,7 @@ void __cdecl Stream_BackendQueue_MarkUpToImagePartLoaded(GfxImage *param_1,uint 
     StreamableBitArray_InterlockedSetArray
               ((streamFrontendGlob->imageBits).mLoaded,uVar2 * 4 + uVar3);
     uVar3 = uVar3 + 1;
-  } while (uVar3 <= param_2);
+  } while (uVar3 <= part);
   return;
 }
 
@@ -1786,27 +1784,27 @@ void __cdecl Stream_BackendQueue_MarkUpToImagePartLoaded(GfxImage *param_1,uint 
 /* WARNING: Enum "StreamImageMip": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Stream_BackendQueue_MarkUpToImagePartUnloaded(GfxImage *param_1,uint param_2)
+void __cdecl Stream_BackendQueue_MarkUpToImagePartUnloaded(GfxImage *image,uint part)
 
 {
   uint *puVar1;
   uint uVar2;
   uint uVar3;
   
-  if (param_1 == (GfxImage *)0x0) {
+  if (image == (GfxImage *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_backend_queue.cpp",
                        0x42f,ASSERT_TYPE_ASSERT,"(image)","%s");
   }
-  if (param_1->streamedPartCount <= param_2) {
+  if (image->streamedPartCount <= part) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_backend_queue.cpp",
                        0x430,ASSERT_TYPE_ASSERT,
                        "(unsigned)( part ) < (unsigned)( image->streamedPartCount )",
                        "part doesn\'t index image->streamedPartCount\n\t%i not in [0, %i)");
   }
-  uVar2 = DB_GetGfxImageIndex(param_1);
-  uVar3 = uVar2 * 4 + param_2;
+  uVar2 = DB_GetGfxImageIndex(image);
+  uVar3 = uVar2 * 4 + part;
   puVar1 = (streamFrontendGlob->imageBits).mLoaded;
   if (puVar1 == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1820,15 +1818,15 @@ void __cdecl Stream_BackendQueue_MarkUpToImagePartUnloaded(GfxImage *param_1,uin
                        "(streamFrontendGlob->imageBits.CheckLoaded( imageIndex * IMAGE_STREAM_COUNT + part ))"
                        ,"%s");
   }
-  uVar3 = (uint)param_1->streamedPartCount;
+  uVar3 = (uint)image->streamedPartCount;
   while( true ) {
     uVar3 = uVar3 - 1;
-    if (0x7fffffff < param_2) {
+    if (0x7fffffff < part) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                          ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
     }
-    if ((int)uVar3 < (int)param_2) break;
+    if ((int)uVar3 < (int)part) break;
     StreamableBitArray_InterlockedClearArray
               ((streamFrontendGlob->imageBits).mLoaded,uVar2 * 4 + uVar3);
   }
@@ -1859,7 +1857,7 @@ void __cdecl Stream_BackendQueue_MarkUpToImagePartUnloaded(GfxImage *param_1,uin
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 CopyTextureDescCommand * __cdecl
-Stream_BackendQueue_AllocCopyTextureDescCommand(GfxBackEndData *param_1)
+Stream_BackendQueue_AllocCopyTextureDescCommand(GfxBackEndData *data)
 
 {
   uint uVar1;
@@ -1875,9 +1873,9 @@ Stream_BackendQueue_AllocCopyTextureDescCommand(GfxBackEndData *param_1)
                        "(Sys_InCriticalSection( CRITSECT_STREAM_BACKEND_UPDATE ))","%s");
   }
   uVar1 = s_streamBackendGlob->currentUpdateBackendDataIndex;
-  uVar4 = R_GetBackEndDataIndex(param_1);
+  uVar4 = R_GetBackEndDataIndex(data);
   if (uVar4 != uVar1) {
-    R_GetBackEndDataIndex(param_1);
+    R_GetBackEndDataIndex(data);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_backend_queue.cpp",
                        0x445,ASSERT_TYPE_ASSERT,
@@ -1915,27 +1913,26 @@ Stream_BackendQueue_AllocCopyTextureDescCommand(GfxBackEndData *param_1)
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
 CopyTextureDescCommand * __cdecl
-Stream_BackendQueue_QueueCopyTextureDescNextFrame
-          (GfxBackEndData *param_1,GfxImage *param_2,uint param_3)
+Stream_BackendQueue_QueueCopyTextureDescNextFrame(GfxBackEndData *data,GfxImage *image,uint counter)
 
 {
   uint uVar1;
   CopyTextureDescCommand *pCVar2;
   
-  if (param_2 == (GfxImage *)0x0) {
+  if (image == (GfxImage *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_backend_queue.cpp",
                        0x459,ASSERT_TYPE_ASSERT,"(image)","%s");
   }
-  if (1 < param_3) {
+  if (1 < counter) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_backend_queue.cpp",
                        0x45a,ASSERT_TYPE_ASSERT,"(unsigned)( counter ) < (unsigned)( 2 )",
                        "counter doesn\'t index BACKEND_DATA_COUNT\n\t%i not in [0, %i)");
   }
-  pCVar2 = Stream_BackendQueue_AllocCopyTextureDescCommand(param_1);
+  pCVar2 = Stream_BackendQueue_AllocCopyTextureDescCommand(data);
   if (pCVar2 != (CopyTextureDescCommand *)0x0) {
-    uVar1 = DB_GetGfxImageIndex(param_2);
+    uVar1 = DB_GetGfxImageIndex(image);
     if (0x1ffff < uVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_backend_queue.cpp",
@@ -1946,7 +1943,7 @@ Stream_BackendQueue_QueueCopyTextureDescNextFrame
                         );
     }
     *pCVar2 = (CopyTextureDescCommand)
-              ((param_3 & 1 | 2) << 0x11 | (uint)*pCVar2 & 0xff840000 | uVar1 & 0x1ffff);
+              ((counter & 1 | 2) << 0x11 | (uint)*pCVar2 & 0xff840000 | uVar1 & 0x1ffff);
   }
   return pCVar2;
 }
@@ -1970,25 +1967,25 @@ Stream_BackendQueue_QueueCopyTextureDescNextFrame
 
 void __cdecl
 Stream_BackendQueue_QueueCopyTextureDescAndMarkUnloaded
-          (GfxBackEndData *param_1,GfxImage *param_2,uint param_3)
+          (GfxBackEndData *data,GfxImage *image,uint part)
 
 {
   CopyTextureDescCommand *pCVar1;
   
-  if (3 < param_3) {
+  if (3 < part) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_backend_queue.cpp",
                        0x481,ASSERT_TYPE_ASSERT,
                        "(unsigned)( part ) < (unsigned)( IMAGE_STREAM_COUNT )",
                        "part doesn\'t index IMAGE_STREAM_COUNT\n\t%i not in [0, %i)");
   }
-  pCVar1 = Stream_BackendQueue_QueueCopyTextureDescNextFrame(param_1,param_2,1);
+  pCVar1 = Stream_BackendQueue_QueueCopyTextureDescNextFrame(data,image,1);
   if (pCVar1 != (CopyTextureDescCommand *)0x0) {
     *pCVar1 = (CopyTextureDescCommand)
-              ((param_3 << 0x15 ^ (uint)*pCVar1) & 0x600000 ^ (uint)*pCVar1 | 0x100000);
+              ((part << 0x15 ^ (uint)*pCVar1) & 0x600000 ^ (uint)*pCVar1 | 0x100000);
     return;
   }
-  Stream_BackendQueue_MarkUpToImagePartUnloaded(param_2,param_3);
+  Stream_BackendQueue_MarkUpToImagePartUnloaded(image,part);
   return;
 }
 
@@ -2009,10 +2006,10 @@ Stream_BackendQueue_QueueCopyTextureDescAndMarkUnloaded
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-void __cdecl Stream_BackendQueue_QueueCopyTextureDesc(GfxBackEndData *param_1,GfxImage *param_2)
+void __cdecl Stream_BackendQueue_QueueCopyTextureDesc(GfxBackEndData *data,GfxImage *image)
 
 {
-  Stream_BackendQueue_QueueCopyTextureDescNextFrame(param_1,param_2,1);
+  Stream_BackendQueue_QueueCopyTextureDescNextFrame(data,image,1);
   return;
 }
 
@@ -2044,7 +2041,7 @@ uint __cdecl Stream_BackendQueue_GetCopyTextureDescQueueSize(void)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-uint __cdecl GetImageClampedPartIndex(GfxImage *param_1,uint param_2)
+uint __cdecl GetImageClampedPartIndex(GfxImage *image,uint imagePartsInUse)
 
 {
   uint uVar1;
@@ -2052,25 +2049,25 @@ uint __cdecl GetImageClampedPartIndex(GfxImage *param_1,uint param_2)
   uint uVar3;
   uint uVar4;
   
-  if (param_1 == (GfxImage *)0x0) {
+  if (image == (GfxImage *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_backend_queue.cpp",
                        0x4a1,ASSERT_TYPE_ASSERT,"(image)","%s");
   }
   uVar2 = 4;
-  if (param_1->streamedPartCount != 0) {
+  if (image->streamedPartCount != 0) {
     uVar4 = 1;
     uVar1 = 0;
     uVar3 = 4;
     do {
       uVar2 = uVar1;
-      if ((param_2 & uVar4) == 0) {
+      if ((imagePartsInUse & uVar4) == 0) {
         return uVar3;
       }
       uVar4 = uVar4 << 1 | (uint)((int)uVar4 < 0);
       uVar1 = uVar2 + 1;
       uVar3 = uVar2;
-    } while (uVar2 + 1 < (uint)param_1->streamedPartCount);
+    } while (uVar2 + 1 < (uint)image->streamedPartCount);
   }
   return uVar2;
 }
@@ -2093,40 +2090,40 @@ uint __cdecl GetImageClampedPartIndex(GfxImage *param_1,uint param_2)
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 /* WARNING: Enum "StreamItemType": Some values do not have unique names */
 
-void __cdecl Stream_BackendQueue_ExecLoadImageCmd(GfxBackEndData *param_1,ImageCmdData *param_2)
+void __cdecl Stream_BackendQueue_ExecLoadImageCmd(GfxBackEndData *data,ImageCmdData *imageCmd)
 
 {
   ushort uVar1;
   ushort uVar2;
-  Stream_Logger_Item_u_0 SVar3;
-  bool bVar4;
-  uint uVar5;
-  uint uVar6;
-  CopyTextureDescCommand *pCVar7;
-  GfxImageStreamLevelCountAndSize GVar8;
-  GfxImageStreamLevelCountAndSize GVar9;
+  Stream_Logger_Item_u_0 image;
+  bool bVar3;
+  uint uVar4;
+  uint part;
+  CopyTextureDescCommand *pCVar5;
+  GfxImageStreamLevelCountAndSize clampedLevelCount;
+  GfxImageStreamLevelCountAndSize GVar6;
   Stream_Logger_Item_u_0 local_18;
   ulonglong uStack_10;
   
-  if (param_1 == (GfxBackEndData *)0x0) {
+  if (data == (GfxBackEndData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_backend_queue.cpp",
                        0x4c9,ASSERT_TYPE_ASSERT,"(data)","%s");
   }
-  if (param_2 == (ImageCmdData *)0x0) {
+  if (imageCmd == (ImageCmdData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_backend_queue.cpp",
                        0x4ca,ASSERT_TYPE_ASSERT,"(imageCmd)","%s");
   }
-  SVar3 = (Stream_Logger_Item_u_0)param_2->image;
-  uVar1 = param_2->part;
-  uVar2 = param_2->imagePartsInUseBefore;
-  if (((SVar3.m_image)->flags >> 6 & 1) == 0) {
+  image = (Stream_Logger_Item_u_0)imageCmd->image;
+  uVar1 = imageCmd->part;
+  uVar2 = imageCmd->imagePartsInUseBefore;
+  if (((image.m_image)->flags >> 6 & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_backend_queue.cpp",
                        0x4d0,ASSERT_TYPE_ASSERT,"(R_IsStreamedImage( image ))","%s");
   }
-  if ((uint)(SVar3.m_image)->streamedPartCount <= (uint)uVar1) {
+  if ((uint)(image.m_image)->streamedPartCount <= (uint)uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_backend_queue.cpp",
                        0x4d1,ASSERT_TYPE_ASSERT,
@@ -2135,70 +2132,70 @@ void __cdecl Stream_BackendQueue_ExecLoadImageCmd(GfxBackEndData *param_1,ImageC
     ;
   }
   uStack_10 = uStack_10 & 0xffffffffffffff00;
-  local_18 = SVar3;
+  local_18 = image;
   Stream_Logger_OnLoad
-            ("Stream_BackendQueue_ExecLoadImageCmd",param_1,(Stream_Logger_Item *)&local_18,
-             (uint)uVar1);
-  uVar5 = GetImageClampedPartIndex(SVar3.m_image,(uint)uVar2);
-  uVar6 = GetImageClampedPartIndex(SVar3.m_image,1 << ((byte)uVar1 & 0x1f) | (uint)uVar2);
-  if (uVar6 != 4) {
-    if ((SVar3.m_image)->streamedPartCount <= uVar6) {
+            ("Stream_BackendQueue_ExecLoadImageCmd",data,(Stream_Logger_Item *)&local_18,(uint)uVar1
+            );
+  uVar4 = GetImageClampedPartIndex(image.m_image,(uint)uVar2);
+  part = GetImageClampedPartIndex(image.m_image,1 << ((byte)uVar1 & 0x1f) | (uint)uVar2);
+  if (part != 4) {
+    if ((image.m_image)->streamedPartCount <= part) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_backend_queue.cpp",
                          0x4df,ASSERT_TYPE_ASSERT,
                          "(unsigned)( part ) < (unsigned)( image->streamedPartCount )",
                          "part doesn\'t index image->streamedPartCount\n\t%i not in [0, %i)");
     }
-    if (uVar5 == 4) {
-      GVar9 = 0;
+    if (uVar4 == 4) {
+      GVar6 = 0;
     }
     else {
-      GVar9 = (SVar3.m_image)->streams[uVar5].levelCountAndSize & 0xf;
+      GVar6 = (image.m_image)->streams[uVar4].levelCountAndSize & 0xf;
     }
-    GVar8 = (SVar3.m_image)->streams[uVar6].levelCountAndSize & 0xf;
-    if (GVar8 < GVar9) {
+    clampedLevelCount = (image.m_image)->streams[part].levelCountAndSize & 0xf;
+    if (clampedLevelCount < GVar6) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_backend_queue.cpp",
                          0x4e3,ASSERT_TYPE_ASSERT,"( newLevelCount ) >= ( oldLevelCount )",
                          "%s >= %s\n\t%u, %u");
     }
-    if ((SVar3.m_image)->levelCount < GVar9) {
+    if ((image.m_image)->levelCount < GVar6) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_backend_queue.cpp",
                          0x4e4,ASSERT_TYPE_ASSERT,"( oldLevelCount ) <= ( image->levelCount )",
                          "oldLevelCount not in [0, image->levelCount]\n\t%u not in [0, %u]");
     }
-    if ((SVar3.m_image)->levelCount < GVar8) {
+    if ((image.m_image)->levelCount < clampedLevelCount) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_backend_queue.cpp",
                          0x4e5,ASSERT_TYPE_ASSERT,"( newLevelCount ) <= ( image->levelCount )",
                          "newLevelCount not in [0, image->levelCount]\n\t%u not in [0, %u]");
     }
-    if (GVar9 < GVar8) {
-      bVar4 = RB_Texture_HasStreamedFallbackAssigned(param_1,(SVar3.m_image)->textureId);
-      if (bVar4) {
-        RB_Texture_FixupStreamedPixelsPtr(param_1,SVar3.m_image,0);
+    if (GVar6 < clampedLevelCount) {
+      bVar3 = RB_Texture_HasStreamedFallbackAssigned(data,(image.m_image)->textureId);
+      if (bVar3) {
+        RB_Texture_FixupStreamedPixelsPtr(data,image.m_image,0);
         uStack_10 = uStack_10 & 0xffffffffffffff00;
-        local_18 = SVar3;
+        local_18 = image;
         Stream_Logger_OnPatchDescriptor
-                  ("Stream_BackendQueue_ExecLoadImageCmd",param_1,(Stream_Logger_Item *)&local_18,
-                   false,0);
+                  ("Stream_BackendQueue_ExecLoadImageCmd",data,(Stream_Logger_Item *)&local_18,false
+                   ,0);
       }
-      Stream_BackendQueue_UpdateMostDetailedMip(param_1,SVar3.m_image,GVar8);
-      if (3 < uVar6) {
+      Stream_BackendQueue_UpdateMostDetailedMip(data,image.m_image,clampedLevelCount);
+      if (3 < part) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_backend_queue.cpp",
                            0x470,ASSERT_TYPE_ASSERT,
                            "(unsigned)( part ) < (unsigned)( IMAGE_STREAM_COUNT )",
                            "part doesn\'t index IMAGE_STREAM_COUNT\n\t%i not in [0, %i)");
       }
-      pCVar7 = Stream_BackendQueue_QueueCopyTextureDescNextFrame(param_1,SVar3.m_image,1);
-      if (pCVar7 == (CopyTextureDescCommand *)0x0) {
-        Stream_BackendQueue_MarkUpToImagePartLoaded(SVar3.m_image,uVar6);
+      pCVar5 = Stream_BackendQueue_QueueCopyTextureDescNextFrame(data,image.m_image,1);
+      if (pCVar5 == (CopyTextureDescCommand *)0x0) {
+        Stream_BackendQueue_MarkUpToImagePartLoaded(image.m_image,part);
       }
       else {
-        *pCVar7 = (CopyTextureDescCommand)
-                  ((uVar6 << 0x15 ^ (uint)*pCVar7) & 0x600000 ^ (uint)*pCVar7 | 0x80000);
+        *pCVar5 = (CopyTextureDescCommand)
+                  ((part << 0x15 ^ (uint)*pCVar5) & 0x600000 ^ (uint)*pCVar5 | 0x80000);
       }
     }
   }
@@ -2223,39 +2220,39 @@ void __cdecl Stream_BackendQueue_ExecLoadImageCmd(GfxBackEndData *param_1,ImageC
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 /* WARNING: Enum "StreamItemType": Some values do not have unique names */
 
-void __cdecl Stream_BackendQueue_ExecUnloadImageCmd(GfxBackEndData *param_1,ImageCmdData *param_2)
+void __cdecl Stream_BackendQueue_ExecUnloadImageCmd(GfxBackEndData *data,ImageCmdData *imageCmd)
 
 {
   ushort uVar1;
   ushort uVar2;
-  Stream_Logger_Item_u_0 SVar3;
-  bool bVar4;
-  uint uVar5;
-  uint uVar6;
-  GfxImageStreamLevelCountAndSize GVar7;
-  GfxImageStreamLevelCountAndSize GVar8;
+  Stream_Logger_Item_u_0 image;
+  bool bVar3;
+  uint part;
+  uint uVar4;
+  GfxImageStreamLevelCountAndSize GVar5;
+  GfxImageStreamLevelCountAndSize clampedLevelCount;
   Stream_Logger_Item_u_0 local_18;
   ulonglong uStack_10;
   
-  if (param_1 == (GfxBackEndData *)0x0) {
+  if (data == (GfxBackEndData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_backend_queue.cpp",
                        0x530,ASSERT_TYPE_ASSERT,"(data)","%s");
   }
-  if (param_2 == (ImageCmdData *)0x0) {
+  if (imageCmd == (ImageCmdData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_backend_queue.cpp",
                        0x531,ASSERT_TYPE_ASSERT,"(imageCmd)","%s");
   }
-  SVar3 = (Stream_Logger_Item_u_0)param_2->image;
-  uVar1 = param_2->part;
-  uVar2 = param_2->imagePartsInUseBefore;
-  if (((SVar3.m_image)->flags >> 6 & 1) == 0) {
+  image = (Stream_Logger_Item_u_0)imageCmd->image;
+  uVar1 = imageCmd->part;
+  uVar2 = imageCmd->imagePartsInUseBefore;
+  if (((image.m_image)->flags >> 6 & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_backend_queue.cpp",
                        0x537,ASSERT_TYPE_ASSERT,"(R_IsStreamedImage( image ))","%s");
   }
-  if ((uint)(SVar3.m_image)->streamedPartCount <= (uint)uVar1) {
+  if ((uint)(image.m_image)->streamedPartCount <= (uint)uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_backend_queue.cpp",
                        0x538,ASSERT_TYPE_ASSERT,
@@ -2264,9 +2261,9 @@ void __cdecl Stream_BackendQueue_ExecUnloadImageCmd(GfxBackEndData *param_1,Imag
     ;
   }
   uStack_10 = uStack_10 & 0xffffffffffffff00;
-  local_18 = SVar3;
+  local_18 = image;
   Stream_Logger_OnUnload
-            ("Stream_BackendQueue_ExecUnloadImageCmd",param_1,(Stream_Logger_Item *)&local_18,
+            ("Stream_BackendQueue_ExecUnloadImageCmd",data,(Stream_Logger_Item *)&local_18,
              (uint)uVar1);
   if (uVar1 == 0) {
     if ((uVar2 & 1) == 0) {
@@ -2275,16 +2272,16 @@ void __cdecl Stream_BackendQueue_ExecUnloadImageCmd(GfxBackEndData *param_1,Imag
                          0x542,ASSERT_TYPE_ASSERT,
                          "(imagePartsInUseBefore & ( 1 << IMAGE_STREAM_BASE ))","%s");
     }
-    RB_Texture_AssignStreamedFallback(param_1,(SVar3.m_image)->textureId);
-    uVar5 = 0;
+    RB_Texture_AssignStreamedFallback(data,(image.m_image)->textureId);
+    part = 0;
   }
   else {
-    bVar4 = RB_Texture_HasStreamedFallbackAssigned(param_1,(SVar3.m_image)->textureId);
-    if (bVar4) {
+    bVar3 = RB_Texture_HasStreamedFallbackAssigned(data,(image.m_image)->textureId);
+    if (bVar3) {
       return;
     }
-    uVar5 = GetImageClampedPartIndex(SVar3.m_image,(uint)uVar2);
-    if ((SVar3.m_image)->streamedPartCount <= uVar5) {
+    part = GetImageClampedPartIndex(image.m_image,(uint)uVar2);
+    if ((image.m_image)->streamedPartCount <= part) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_backend_queue.cpp",
                          0x54a,ASSERT_TYPE_ASSERT,
@@ -2293,45 +2290,45 @@ void __cdecl Stream_BackendQueue_ExecUnloadImageCmd(GfxBackEndData *param_1,Imag
                          "oldHighestLoadedPart doesn\'t index image->streamedPartCount\n\t%i not in [0, %i)"
                         );
     }
-    uVar6 = GetImageClampedPartIndex(SVar3.m_image,~(1 << ((byte)uVar1 & 0x1f)) & (uint)uVar2);
-    if ((SVar3.m_image)->streamedPartCount <= uVar6) {
+    uVar4 = GetImageClampedPartIndex(image.m_image,~(1 << ((byte)uVar1 & 0x1f)) & (uint)uVar2);
+    if ((image.m_image)->streamedPartCount <= uVar4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_backend_queue.cpp",
                          0x54e,ASSERT_TYPE_ASSERT,
                          "(unsigned)( part ) < (unsigned)( image->streamedPartCount )",
                          "part doesn\'t index image->streamedPartCount\n\t%i not in [0, %i)");
     }
-    GVar7 = (SVar3.m_image)->streams[uVar5].levelCountAndSize & 0xf;
-    GVar8 = (SVar3.m_image)->streams[uVar6].levelCountAndSize & 0xf;
-    if (GVar7 < GVar8) {
+    GVar5 = (image.m_image)->streams[part].levelCountAndSize & 0xf;
+    clampedLevelCount = (image.m_image)->streams[uVar4].levelCountAndSize & 0xf;
+    if (GVar5 < clampedLevelCount) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_backend_queue.cpp",
                          0x552,ASSERT_TYPE_ASSERT,"( newLevelCount ) <= ( oldLevelCount )",
                          "%s <= %s\n\t%u, %u");
     }
-    if ((SVar3.m_image)->levelCount < GVar7) {
+    if ((image.m_image)->levelCount < GVar5) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_backend_queue.cpp",
                          0x553,ASSERT_TYPE_ASSERT,"( oldLevelCount ) <= ( image->levelCount )",
                          "oldLevelCount not in [0, image->levelCount]\n\t%u not in [0, %u]");
     }
-    if ((SVar3.m_image)->levelCount < GVar8) {
+    if ((image.m_image)->levelCount < clampedLevelCount) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_backend_queue.cpp",
                          0x554,ASSERT_TYPE_ASSERT,"( newLevelCount ) <= ( image->levelCount )",
                          "newLevelCount not in [0, image->levelCount]\n\t%u not in [0, %u]");
     }
-    if (GVar7 <= GVar8) {
+    if (GVar5 <= clampedLevelCount) {
       return;
     }
-    if (GVar8 == 0) {
-      RB_Texture_AssignStreamedFallback(param_1,(SVar3.m_image)->textureId);
+    if (clampedLevelCount == 0) {
+      RB_Texture_AssignStreamedFallback(data,(image.m_image)->textureId);
     }
     else {
-      Stream_BackendQueue_UpdateMostDetailedMip(param_1,SVar3.m_image,GVar8);
+      Stream_BackendQueue_UpdateMostDetailedMip(data,image.m_image,clampedLevelCount);
     }
   }
-  Stream_BackendQueue_QueueCopyTextureDescAndMarkUnloaded(param_1,SVar3.m_image,uVar5);
+  Stream_BackendQueue_QueueCopyTextureDescAndMarkUnloaded(data,image.m_image,part);
   return;
 }
 
@@ -2360,21 +2357,21 @@ void __cdecl Stream_BackendQueue_ExecUnloadImageCmd(GfxBackEndData *param_1,Imag
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "StreamItemType": Some values do not have unique names */
 
-void __cdecl Stream_BackendQueue_ExecTextureDescCopies(GfxBackEndData *param_1)
+void __cdecl Stream_BackendQueue_ExecTextureDescCopies(GfxBackEndData *data)
 
 {
   uint uVar1;
   StreamBackendGlob *pSVar2;
   bool bVar3;
   uint uVar4;
-  Stream_Logger_Item_u_0 SVar5;
-  longlong lVar6;
-  ulonglong uVar7;
+  Stream_Logger_Item_u_0 image;
+  longlong lVar5;
+  ulonglong uVar6;
   uint7 uStack_1f;
   Stream_Logger_Item_u_0 local_18;
   longlong lStack_10;
   
-  if (param_1 == (GfxBackEndData *)0x0) {
+  if (data == (GfxBackEndData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_backend_queue.cpp",
                        0x58a,ASSERT_TYPE_ASSERT,"(data)","%s");
@@ -2404,40 +2401,40 @@ void __cdecl Stream_BackendQueue_ExecTextureDescCopies(GfxBackEndData *param_1)
   bVar3 = R_IsLockedGfxImmediateContext();
   if (!bVar3) {
     uVar1 = s_streamBackendGlob->currentUpdateBackendDataIndex;
-    uVar4 = R_GetBackEndDataIndex(param_1);
+    uVar4 = R_GetBackEndDataIndex(data);
     if (uVar4 == uVar1) {
-      uVar7 = (ulonglong)s_streamBackendGlob->copyTextureDescCommandQueueCount;
+      uVar6 = (ulonglong)s_streamBackendGlob->copyTextureDescCommandQueueCount;
       s_streamBackendGlob->copyTextureDescCommandQueueCount = 0;
-      if (uVar7 != 0) {
-        lVar6 = 0x240208;
+      if (uVar6 != 0) {
+        lVar5 = 0x240208;
         do {
           pSVar2 = s_streamBackendGlob;
-          uVar1 = *(uint *)((longlong)(s_streamBackendGlob->commands).mNodePool + lVar6 + -8);
+          uVar1 = *(uint *)((longlong)(s_streamBackendGlob->commands).mNodePool + lVar5 + -8);
           if ((uVar1 >> 0x12 & 1) != 0) {
-            SVar5.m_image = DB_GetGfxImageAtIndex(uVar1 & 0x1ffff);
-            RB_Texture_CopyStreamedFromPrevBackendFrame(param_1,SVar5.m_image);
+            image.m_image = DB_GetGfxImageAtIndex(uVar1 & 0x1ffff);
+            RB_Texture_CopyStreamedFromPrevBackendFrame(data,image.m_image);
             lStack_10 = (ulonglong)uStack_1f << 8;
-            local_18.m_image = SVar5.m_image;
+            local_18.m_image = image.m_image;
             Stream_Logger_OnPatchDescriptor
-                      ("Stream_BackendQueue_ExecTextureDescCopies",param_1,
+                      ("Stream_BackendQueue_ExecTextureDescCopies",data,
                        (Stream_Logger_Item *)&local_18,true,-1);
-            uVar1 = *(uint *)((longlong)(pSVar2->commands).mNodePool + lVar6 + -8);
+            uVar1 = *(uint *)((longlong)(pSVar2->commands).mNodePool + lVar5 + -8);
             if ((uVar1 >> 0x13 & 1) == 0) {
               if ((uVar1 >> 0x14 & 1) != 0) {
-                Stream_BackendQueue_MarkUpToImagePartUnloaded(SVar5.m_image,uVar1 >> 0x15 & 3);
+                Stream_BackendQueue_MarkUpToImagePartUnloaded(image.m_image,uVar1 >> 0x15 & 3);
               }
             }
             else {
-              Stream_BackendQueue_MarkUpToImagePartLoaded(SVar5.m_image,uVar1 >> 0x15 & 3);
+              Stream_BackendQueue_MarkUpToImagePartLoaded(image.m_image,uVar1 >> 0x15 & 3);
             }
           }
-          lVar6 = lVar6 + 4;
-          uVar7 = uVar7 - 1;
-        } while (uVar7 != 0);
+          lVar5 = lVar5 + 4;
+          uVar6 = uVar6 - 1;
+        } while (uVar6 != 0);
       }
       return;
     }
-    R_GetBackEndDataIndex(param_1);
+    R_GetBackEndDataIndex(data);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_backend_queue.cpp",
                        0x58f,ASSERT_TYPE_ASSERT,
@@ -2497,7 +2494,8 @@ void __cdecl Stream_BackendQueue_ExecTextureDescCopies(GfxBackEndData *param_1)
 /* WARNING: Enum "StreamImageMip": Some values do not have unique names */
 
 void __cdecl
-Stream_BackendQueue_Update(GfxCmdBufContext *param_1,GfxBackEndData *param_2,StreamUpdateId param_3)
+Stream_BackendQueue_Update
+          (GfxCmdBufContext *gfxContext,GfxBackEndData *data,StreamUpdateId updateId)
 
 {
   StreamerMemPageCounts *pSVar1;
@@ -2554,7 +2552,7 @@ Stream_BackendQueue_Update(GfxCmdBufContext *param_1,GfxBackEndData *param_2,Str
   ulonglong local_40;
   
   local_40 = __security_cookie ^ (ulonglong)auStackY_178;
-  local_78 = (uint  [2])param_2;
+  local_78 = (uint  [2])data;
   Sys_ProfBeginNamedEvent(0xff808080,"Stream_BackendQueue_Update");
   if (s_streamBackendGlob == (StreamBackendGlob *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -2562,7 +2560,7 @@ Stream_BackendQueue_Update(GfxCmdBufContext *param_1,GfxBackEndData *param_2,Str
                        0x747,ASSERT_TYPE_ASSERT,"(s_streamBackendGlob)","%s");
   }
   bVar5 = s_streamBackendGlob->isInForcedFlush;
-  if (param_2 == (GfxBackEndData *)0x0) {
+  if (data == (GfxBackEndData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_backend_queue.cpp",
                        0x5bf,ASSERT_TYPE_ASSERT,"(data)","%s");
@@ -2588,7 +2586,7 @@ Stream_BackendQueue_Update(GfxCmdBufContext *param_1,GfxBackEndData *param_2,Str
                        0x17,ASSERT_TYPE_ASSERT,"(!R_IsLockedGfxImmediateContext())","%s");
   }
   Stream_Defrag_OnBackendQueueUpdate();
-  pBVar17 = GetCommandQueue(param_3);
+  pBVar17 = GetCommandQueue(updateId);
   uVar23 = 0;
   uVar33 = 0;
   pSVar22 = &pBVar17->mapPageCount;
@@ -2676,7 +2674,7 @@ Stream_BackendQueue_Update(GfxCmdBufContext *param_1,GfxBackEndData *param_2,Str
       }
       switch(pBVar9->type) {
       case '\0':
-        uVar29 = Stream_BackendQueue_ExecMapCmd(param_2,&(pBVar9->field2_0x8).mapCmd,local_68);
+        uVar29 = Stream_BackendQueue_ExecMapCmd(data,&(pBVar9->field2_0x8).mapCmd,local_68);
         StreamerMemPageCounts::AddPages(pSVar21,(pBVar9->field2_0x8).mapCmd.pool,uVar29);
         pSVar18 = pSVar21;
         uVar24 = uVar23;
@@ -2724,10 +2722,10 @@ Stream_BackendQueue_Update(GfxCmdBufContext *param_1,GfxBackEndData *param_2,Str
                              ,"%s <= %s\n\t%u, %u");
         }
         local_120 = local_120 + (pBVar9->field2_0x8).mapCmd.mapSize;
-        param_2 = (GfxBackEndData *)local_78;
+        data = (GfxBackEndData *)local_78;
         break;
       case '\x01':
-        uVar29 = Stream_BackendQueue_ExecUnmapCmd(param_2,&(pBVar9->field2_0x8).unmapCmd,local_58);
+        uVar29 = Stream_BackendQueue_ExecUnmapCmd(data,&(pBVar9->field2_0x8).unmapCmd,local_58);
         StreamerMemPageCounts::AddPages(pSVar22,(pBVar9->field2_0x8).unmapCmd.pool,uVar29);
         local_70.pages = SVar15.pages + (ulonglong)(pBVar9->field2_0x8).mapCmd.mapSize;
         break;
@@ -2740,7 +2738,7 @@ Stream_BackendQueue_Update(GfxCmdBufContext *param_1,GfxBackEndData *param_2,Str
         if (bVar5 != false) {
           R_LockGfxImmediateContext();
         }
-        Stream_BackendQueue_ExecLoadImageCmd(param_2,&(pBVar9->field2_0x8).imageCmd);
+        Stream_BackendQueue_ExecLoadImageCmd(data,&(pBVar9->field2_0x8).imageCmd);
         if (bVar5 != false) {
           R_UnlockGfxImmediateContext();
         }
@@ -2754,7 +2752,7 @@ Stream_BackendQueue_Update(GfxCmdBufContext *param_1,GfxBackEndData *param_2,Str
         if (bVar5 != false) {
           R_LockGfxImmediateContext();
         }
-        Stream_BackendQueue_ExecUnloadImageCmd(param_2,&(pBVar9->field2_0x8).imageCmd);
+        Stream_BackendQueue_ExecUnloadImageCmd(data,&(pBVar9->field2_0x8).imageCmd);
         if (bVar5 != false) {
           R_UnlockGfxImmediateContext();
         }
@@ -2790,8 +2788,7 @@ Stream_BackendQueue_Update(GfxCmdBufContext *param_1,GfxBackEndData *param_2,Str
         uStack_b0 = CONCAT71(uStack_ef,1);
         SStack_b8 = SVar13;
         Stream_Logger_OnLoad
-                  ("Stream_BackendQueue_ExecLoadMeshCmd",param_2,(Stream_Logger_Item *)&SStack_b8,0)
-        ;
+                  ("Stream_BackendQueue_ExecLoadMeshCmd",data,(Stream_Logger_Item *)&SStack_b8,0);
         uVar29 = DB_GetXModelSurfsIndex(SVar13.m_xmodelSurfs);
         StreamableBitArray_InterlockedSetArray((streamFrontendGlob->meshBits).mLoaded,uVar29);
         goto LAB_14173dc28;
@@ -2826,8 +2823,7 @@ Stream_BackendQueue_Update(GfxCmdBufContext *param_1,GfxBackEndData *param_2,Str
         uStack_a0 = CONCAT71(uStack_ff,1);
         SStack_a8 = SVar13;
         Stream_Logger_OnUnload
-                  ("Stream_BackendQueue_ExecUnloadMeshCmd",param_2,(Stream_Logger_Item *)&SStack_a8,
-                   0);
+                  ("Stream_BackendQueue_ExecUnloadMeshCmd",data,(Stream_Logger_Item *)&SStack_a8,0);
         uVar29 = DB_GetXModelSurfsIndex(SVar13.m_xmodelSurfs);
         StreamableBitArray_InterlockedClearArray((streamFrontendGlob->meshBits).mLoaded,uVar29);
 LAB_14173dc28:
@@ -2865,7 +2861,7 @@ LAB_14173dc28:
         StreamableBitArray_InterlockedClearArray
                   ((streamFrontendGlob->genericRequest).mDanger,uVar29);
         StreamKey_UserLoadedBackend(SVar13.m_streamKey);
-        param_2 = (GfxBackEndData *)local_78;
+        data = (GfxBackEndData *)local_78;
         break;
       case '\a':
         pGVar11 = (pBVar9->field2_0x8).imageCmd.image;
@@ -2888,8 +2884,8 @@ LAB_14173dc28:
         uStack_80 = CONCAT71(uStack_cf,2);
         SStack_88 = SVar13;
         Stream_Logger_OnUnload
-                  ("Stream_BackendQueue_ExecUnloadGenericCmd",param_2,
-                   (Stream_Logger_Item *)&SStack_88,0);
+                  ("Stream_BackendQueue_ExecUnloadGenericCmd",data,(Stream_Logger_Item *)&SStack_88,
+                   0);
         StreamKey_UserUnloadedBackend(SVar13.m_streamKey);
         uVar29 = DB_GetStreamKeyIndex(SVar13.m_streamKey);
         StreamableBitArray_InterlockedClearArray((streamFrontendGlob->genericBits).mLoaded,uVar29);
@@ -3228,7 +3224,7 @@ LAB_14173dc28:
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl RB_Stream_BackendFrameBegin(GfxCmdBufContext *param_1,GfxBackEndData *param_2)
+void __cdecl RB_Stream_BackendFrameBegin(GfxCmdBufContext *gfxContext,GfxBackEndData *data)
 
 {
   bool bVar1;
@@ -3250,9 +3246,9 @@ void __cdecl RB_Stream_BackendFrameBegin(GfxCmdBufContext *param_1,GfxBackEndDat
   }
   ScopedCriticalSection::ScopedCriticalSection
             (local_28,CRITSECT_STREAM_BACKEND_UPDATE,SCOPED_CRITSECT_NORMAL);
-  local_38.source = param_1->source;
-  local_38.state = param_1->state;
-  Stream_Defrag_FrameBegin(&local_38,param_2);
+  local_38.source = gfxContext->source;
+  local_38.state = gfxContext->state;
+  Stream_Defrag_FrameBegin(&local_38,data);
   ScopedCriticalSection::~ScopedCriticalSection(local_28);
   Sys_ProfEndNamedEvent();
   return;
@@ -3288,7 +3284,7 @@ void __cdecl RB_Stream_BackendFrameBegin(GfxCmdBufContext *param_1,GfxBackEndDat
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl RB_Stream_BackendFrameEnd(GfxCmdBufContext *param_1,GfxBackEndData *param_2)
+void __cdecl RB_Stream_BackendFrameEnd(GfxCmdBufContext *gfxContext,GfxBackEndData *data)
 
 {
   StreamBackendGlob *pSVar1;
@@ -3309,7 +3305,7 @@ void __cdecl RB_Stream_BackendFrameEnd(GfxCmdBufContext *param_1,GfxBackEndData 
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_backend_queue.cpp",
                        0x680,ASSERT_TYPE_ASSERT,"(Sys_IsBackendOwnerThread())","%s");
   }
-  if (param_2 != backEndData) {
+  if (data != backEndData) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_backend_queue.cpp",
                        0x681,ASSERT_TYPE_ASSERT,"(data == backEndData)","%s");
@@ -3329,7 +3325,7 @@ void __cdecl RB_Stream_BackendFrameEnd(GfxCmdBufContext *param_1,GfxBackEndData 
   }
   ScopedCriticalSection::ScopedCriticalSection
             (local_28,CRITSECT_STREAM_BACKEND_UPDATE,SCOPED_CRITSECT_NORMAL);
-  RB_Texture_BeginAllowStreamedTextureUpdate(param_2);
+  RB_Texture_BeginAllowStreamedTextureUpdate(data);
   pdVar2 = r_debugShaderTexture;
   if (r_debugShaderTexture == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -3343,23 +3339,23 @@ void __cdecl RB_Stream_BackendFrameEnd(GfxCmdBufContext *param_1,GfxBackEndData 
   else {
     bVar3 = false;
   }
-  Stream_Debug_UpdateTexturesForDebugShader(param_2,bVar3);
-  Stream_BackendQueue_ExecTextureDescCopies(param_2);
-  local_58.source = param_1->source;
-  local_58.state = param_1->state;
-  Stream_Defrag_FrameEnd(&local_58,param_2);
+  Stream_Debug_UpdateTexturesForDebugShader(data,bVar3);
+  Stream_BackendQueue_ExecTextureDescCopies(data);
+  local_58.source = gfxContext->source;
+  local_58.state = gfxContext->state;
+  Stream_Defrag_FrameEnd(&local_58,data);
   SVar6 = s_streamBackendGlob->currentUpdateId;
-  local_48.source = param_1->source;
-  local_48.state = param_1->state;
-  Stream_BackendQueue_Update(&local_48,param_2,SVar6);
+  local_48.source = gfxContext->source;
+  local_48.state = gfxContext->state;
+  Stream_BackendQueue_Update(&local_48,data,SVar6);
   pBVar5 = GetCommandQueue(SVar6);
   if ((pBVar5->commands).mTail != (BackendCommand *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_backend_queue.cpp",
                        0x6b9,ASSERT_TYPE_ASSERT,"(GetCommandQueue( id )->commands.Empty())","%s");
   }
-  local_38.source = param_1->source;
-  local_38.state = param_1->state;
+  local_38.source = gfxContext->source;
+  local_38.state = gfxContext->state;
   Stream_Defrag_IssueCopies(&local_38);
   pSVar1 = s_streamBackendGlob;
   if (SVar6 != s_streamBackendGlob->currentUpdateId) {
@@ -3374,9 +3370,9 @@ void __cdecl RB_Stream_BackendFrameEnd(GfxCmdBufContext *param_1,GfxBackEndData 
     SVar6 = pSVar1->currentAllMapsAndUnmapsCompleteId;
   }
   pSVar1->currentAllMapsAndUnmapsCompleteId = SVar6;
-  uVar4 = R_GetBackEndDataIndex(param_2);
+  uVar4 = R_GetBackEndDataIndex(data);
   s_streamBackendGlob->currentUpdateBackendDataIndex = uVar4 - 1 & 1;
-  RB_Texture_EndAllowStreamedTextureUpdate(param_2);
+  RB_Texture_EndAllowStreamedTextureUpdate(data);
   ScopedCriticalSection::~ScopedCriticalSection(local_28);
   Sys_ProfEndNamedEvent();
   return;
@@ -3407,18 +3403,18 @@ void __cdecl RB_Stream_BackendFrameEnd(GfxCmdBufContext *param_1,GfxBackEndData 
 /* WARNING: Enum "GfxViewStatsTarget": Some values do not have unique names */
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 
-void __cdecl Stream_BackendQueue_ForcedFlushInternal(bool param_1)
+void __cdecl Stream_BackendQueue_ForcedFlushInternal(bool postLevelUnload)
 
 {
   uint uVar1;
   StreamBackendGlob *pSVar2;
   GfxCmdBufContext *pGVar3;
-  GfxBackEndData *pGVar4;
-  StreamUpdateId SVar5;
-  uint uVar6;
-  uint uVar7;
-  GfxCmdBufSourceState *pGVar8;
-  GfxCmdBufState *pGVar9;
+  GfxBackEndData *data;
+  StreamUpdateId SVar4;
+  uint index;
+  uint uVar5;
+  GfxCmdBufSourceState *pGVar6;
+  GfxCmdBufState *pGVar7;
   GfxCmdBufContext local_58;
   GfxCmdBufContext local_48 [3];
   
@@ -3426,42 +3422,42 @@ void __cdecl Stream_BackendQueue_ForcedFlushInternal(bool param_1)
   Sys_GetCurrentThreadContextName();
   Streamer_StatusPrint("Streamer forced flush starting on %s thread%s.\n");
   Sys_Milliseconds();
-  uVar7 = 0;
+  uVar5 = 0;
   s_streamBackendGlob->isInForcedFlush = true;
   Sys_WaitWorkerCmdsOnlyOfType(WRKCMD_DRAW_LIT_OPAQUE);
   Sys_EnterCriticalSection(CRITSECT_STREAM_BACKEND_UPDATE);
   if (s_streamBackendGlob->isInForcedFlush != false) {
     pGVar3 = RB_GetBackendCmdBufContext(local_48);
-    pGVar8 = pGVar3->source;
-    pGVar9 = pGVar3->state;
+    pGVar6 = pGVar3->source;
+    pGVar7 = pGVar3->state;
     uVar1 = s_streamBackendGlob->currentUpdateBackendDataIndex;
-    uVar6 = uVar1;
+    index = uVar1;
     do {
-      pGVar4 = R_GetBackEndData(uVar6);
-      RB_Texture_BeginAllowStreamedTextureUpdate(pGVar4);
-      Stream_BackendQueue_ExecTextureDescCopies(pGVar4);
-      local_58.source = pGVar8;
-      local_58.state = pGVar9;
-      Stream_Defrag_FrameFlush(&local_58,pGVar4);
-      local_58.source = pGVar8;
-      local_58.state = pGVar9;
-      Stream_BackendQueue_Update(&local_58,pGVar4,s_streamBackendGlob->currentUpdateId);
-      if ((param_1) && (uVar7 == 7)) {
-        Stream_Defrag_PostLevelUnload(pGVar4);
+      data = R_GetBackEndData(index);
+      RB_Texture_BeginAllowStreamedTextureUpdate(data);
+      Stream_BackendQueue_ExecTextureDescCopies(data);
+      local_58.source = pGVar6;
+      local_58.state = pGVar7;
+      Stream_Defrag_FrameFlush(&local_58,data);
+      local_58.source = pGVar6;
+      local_58.state = pGVar7;
+      Stream_BackendQueue_Update(&local_58,data,s_streamBackendGlob->currentUpdateId);
+      if ((postLevelUnload) && (uVar5 == 7)) {
+        Stream_Defrag_PostLevelUnload(data);
       }
-      RB_Texture_EndAllowStreamedTextureUpdate(pGVar4);
+      RB_Texture_EndAllowStreamedTextureUpdate(data);
       pSVar2 = s_streamBackendGlob;
-      uVar6 = uVar6 - 1 & 1;
+      index = index - 1 & 1;
       s_streamBackendGlob->currentUpdateId = s_streamBackendGlob->currentUpdateId + 1;
-      SVar5 = pSVar2->currentUpdateId;
+      SVar4 = pSVar2->currentUpdateId;
       if (pSVar2->currentUpdateId < pSVar2->currentAllMapsAndUnmapsCompleteId) {
-        SVar5 = pSVar2->currentAllMapsAndUnmapsCompleteId;
+        SVar4 = pSVar2->currentAllMapsAndUnmapsCompleteId;
       }
-      pSVar2->currentAllMapsAndUnmapsCompleteId = SVar5;
-      pSVar2->currentUpdateBackendDataIndex = uVar6;
-      uVar7 = uVar7 + 1;
-    } while (uVar7 < 8);
-    if (uVar1 != uVar6) {
+      pSVar2->currentAllMapsAndUnmapsCompleteId = SVar4;
+      pSVar2->currentUpdateBackendDataIndex = index;
+      uVar5 = uVar5 + 1;
+    } while (uVar5 < 8);
+    if (uVar1 != index) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_backend_queue.cpp",
                          0x725,ASSERT_TYPE_ASSERT,
@@ -3471,7 +3467,7 @@ void __cdecl Stream_BackendQueue_ForcedFlushInternal(bool param_1)
     pSVar2->isInForcedFlush = false;
   }
   Sys_LeaveCriticalSection(CRITSECT_STREAM_BACKEND_UPDATE);
-  if (param_1) {
+  if (postLevelUnload) {
     Stream_Defrag_Validate();
   }
   Sys_Milliseconds();
@@ -3521,7 +3517,7 @@ bool __cdecl Stream_BackendQueue_IsInForcedFlush(void)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-bool __cdecl Stream_BackendQueue_IsComplete(StreamUpdateId param_1)
+bool __cdecl Stream_BackendQueue_IsComplete(StreamUpdateId updateID)
 
 {
   if (s_streamBackendGlob == (StreamBackendGlob *)0x0) {
@@ -3529,7 +3525,7 @@ bool __cdecl Stream_BackendQueue_IsComplete(StreamUpdateId param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_backend_queue.cpp",
                        0x74e,ASSERT_TYPE_ASSERT,"(s_streamBackendGlob)","%s");
   }
-  return param_1 < s_streamBackendGlob->currentUpdateId;
+  return updateID < s_streamBackendGlob->currentUpdateId;
 }
 
 
@@ -3568,14 +3564,15 @@ StreamUpdateId __cdecl Stream_BackendQueue_GetAllMapsAndUnmapsCompleteUpdateId(v
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
 void __cdecl
-Stream_BackendQueue_GetCurrentUpdateIdAndBackendDataIndex(StreamUpdateId *param_1,uint *param_2)
+Stream_BackendQueue_GetCurrentUpdateIdAndBackendDataIndex
+          (StreamUpdateId *outUpdateId,uint *outBackendDataIndex)
 
 {
   StreamBackendGlob *pSVar1;
   
   pSVar1 = s_streamBackendGlob;
-  *param_1 = s_streamBackendGlob->currentUpdateId;
-  *param_2 = pSVar1->currentUpdateBackendDataIndex;
+  *outUpdateId = s_streamBackendGlob->currentUpdateId;
+  *outBackendDataIndex = pSVar1->currentUpdateBackendDataIndex;
   return;
 }
 
@@ -3694,26 +3691,26 @@ BackendCommandQueue * __thiscall BackendCommandQueue::BackendCommandQueue(Backen
 void __thiscall InternalStreamerMemLoan::~InternalStreamerMemLoan(InternalStreamerMemLoan *this)
 
 {
-  undefined1 *puVar1;
-  ulonglong uVar2;
-  int *piVar3;
-  uint uVar4;
-  ulonglong uVar5;
+  undefined1 *pages;
+  ulonglong uVar1;
+  int *piVar2;
+  uint uVar3;
+  ulonglong uVar4;
   
-  puVar1 = &this->field_0x8;
-  DecrementStreamerMemLoanPages((StreamerMemPageCounts *)puVar1);
-  uVar2 = 0;
-  piVar3 = (int *)puVar1;
-  uVar5 = uVar2;
-  if (puVar1 <= &this->field_0x10) {
+  pages = &this->field_0x8;
+  DecrementStreamerMemLoanPages((StreamerMemPageCounts *)pages);
+  uVar1 = 0;
+  piVar2 = (int *)pages;
+  uVar4 = uVar1;
+  if (pages <= &this->field_0x10) {
     do {
-      uVar4 = (int)uVar5 + *piVar3;
-      uVar5 = (ulonglong)uVar4;
-      piVar3 = piVar3 + 1;
-      uVar2 = uVar2 + 1;
-    } while (uVar2 != 2);
-    if (uVar4 != 0) {
-      Stream_Alloc_ReturnPagesFromMemPaged((StreamerMemPageCounts *)puVar1,*(StreamUpdateId *)this);
+      uVar3 = (int)uVar4 + *piVar2;
+      uVar4 = (ulonglong)uVar3;
+      piVar2 = piVar2 + 1;
+      uVar1 = uVar1 + 1;
+    } while (uVar1 != 2);
+    if (uVar3 != 0) {
+      Stream_Alloc_ReturnPagesFromMemPaged((StreamerMemPageCounts *)pages,*(StreamUpdateId *)this);
     }
   }
   return;

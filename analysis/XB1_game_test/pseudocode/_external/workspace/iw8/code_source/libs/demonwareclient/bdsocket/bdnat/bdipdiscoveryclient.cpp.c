@@ -36,7 +36,7 @@ void __thiscall bdIPDiscoveryClient::~bdIPDiscoveryClient(bdIPDiscoveryClient *t
 
 bool __thiscall
 bdIPDiscoveryClient::init
-          (bdIPDiscoveryClient *this,bdSocket *param_1,bdAddr *param_2,bdIPDiscoveryConfig *param_3)
+          (bdIPDiscoveryClient *this,bdSocket *socket,bdAddr *server,bdIPDiscoveryConfig *config)
 
 {
   bdIPDiscoveryClientStatus bVar1;
@@ -139,61 +139,61 @@ bdIPDiscoveryClient::init
   this->m_telemetryPending = true;
   bVar14 = false;
   if (bVar1 == BD_IP_DISC_UNINITIALIZED) {
-    if (param_1 == (bdSocket *)0x0) {
+    if (socket == (bdSocket *)0x0) {
       bdLogMessage(BD_LOG_ERROR,"err/","bdSocket/nat",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdnat\\bdipdiscoveryclient.cpp"
                    ,"bdIPDiscoveryClient::init",0x2d,
                    "A valid socket pointer is required by this class");
     }
     else {
-      this->m_socket = param_1;
-      lVar3 = (param_2->m_address).inUn.m_sockaddrStorage.__ss_align;
-      uVar2 = *(undefined8 *)((longlong)&(param_2->m_address).inUn + 0x10);
-      uVar4 = *(undefined8 *)((longlong)&(param_2->m_address).inUn + 0x18);
-      *(undefined8 *)&(this->m_serverAddr).m_address.inUn =
-           *(undefined8 *)&(param_2->m_address).inUn;
+      this->m_socket = socket;
+      lVar3 = (server->m_address).inUn.m_sockaddrStorage.__ss_align;
+      uVar2 = *(undefined8 *)((longlong)&(server->m_address).inUn + 0x10);
+      uVar4 = *(undefined8 *)((longlong)&(server->m_address).inUn + 0x18);
+      *(undefined8 *)&(this->m_serverAddr).m_address.inUn = *(undefined8 *)&(server->m_address).inUn
+      ;
       (this->m_serverAddr).m_address.inUn.m_sockaddrStorage.__ss_align = lVar3;
       *(undefined8 *)((longlong)&(this->m_serverAddr).m_address.inUn + 0x10) = uVar2;
       *(undefined8 *)((longlong)&(this->m_serverAddr).m_address.inUn + 0x18) = uVar4;
-      uVar2 = *(undefined8 *)((longlong)&(param_2->m_address).inUn + 0x28);
-      uVar4 = *(undefined8 *)((longlong)&(param_2->m_address).inUn + 0x30);
-      uVar5 = *(undefined8 *)((longlong)&(param_2->m_address).inUn + 0x38);
+      uVar2 = *(undefined8 *)((longlong)&(server->m_address).inUn + 0x28);
+      uVar4 = *(undefined8 *)((longlong)&(server->m_address).inUn + 0x30);
+      uVar5 = *(undefined8 *)((longlong)&(server->m_address).inUn + 0x38);
       *(undefined8 *)((longlong)&(this->m_serverAddr).m_address.inUn + 0x20) =
-           *(undefined8 *)((longlong)&(param_2->m_address).inUn + 0x20);
+           *(undefined8 *)((longlong)&(server->m_address).inUn + 0x20);
       *(undefined8 *)((longlong)&(this->m_serverAddr).m_address.inUn + 0x28) = uVar2;
       *(undefined8 *)((longlong)&(this->m_serverAddr).m_address.inUn + 0x30) = uVar4;
       *(undefined8 *)((longlong)&(this->m_serverAddr).m_address.inUn + 0x38) = uVar5;
-      uVar2 = *(undefined8 *)((longlong)&(param_2->m_address).inUn + 0x48);
-      uVar4 = *(undefined8 *)((longlong)&(param_2->m_address).inUn + 0x50);
-      uVar5 = *(undefined8 *)((longlong)&(param_2->m_address).inUn + 0x58);
+      uVar2 = *(undefined8 *)((longlong)&(server->m_address).inUn + 0x48);
+      uVar4 = *(undefined8 *)((longlong)&(server->m_address).inUn + 0x50);
+      uVar5 = *(undefined8 *)((longlong)&(server->m_address).inUn + 0x58);
       *(undefined8 *)((longlong)&(this->m_serverAddr).m_address.inUn + 0x40) =
-           *(undefined8 *)((longlong)&(param_2->m_address).inUn + 0x40);
+           *(undefined8 *)((longlong)&(server->m_address).inUn + 0x40);
       *(undefined8 *)((longlong)&(this->m_serverAddr).m_address.inUn + 0x48) = uVar2;
       *(undefined8 *)((longlong)&(this->m_serverAddr).m_address.inUn + 0x50) = uVar4;
       *(undefined8 *)((longlong)&(this->m_serverAddr).m_address.inUn + 0x58) = uVar5;
-      uVar2 = *(undefined8 *)((longlong)&(param_2->m_address).inUn + 0x68);
-      uVar4 = *(undefined8 *)((longlong)&(param_2->m_address).inUn + 0x70);
-      uVar5 = *(undefined8 *)((longlong)&(param_2->m_address).inUn + 0x78);
+      uVar2 = *(undefined8 *)((longlong)&(server->m_address).inUn + 0x68);
+      uVar4 = *(undefined8 *)((longlong)&(server->m_address).inUn + 0x70);
+      uVar5 = *(undefined8 *)((longlong)&(server->m_address).inUn + 0x78);
       *(undefined8 *)((longlong)&(this->m_serverAddr).m_address.inUn + 0x60) =
-           *(undefined8 *)((longlong)&(param_2->m_address).inUn + 0x60);
+           *(undefined8 *)((longlong)&(server->m_address).inUn + 0x60);
       *(undefined8 *)((longlong)&(this->m_serverAddr).m_address.inUn + 0x68) = uVar2;
       *(undefined8 *)((longlong)&(this->m_serverAddr).m_address.inUn + 0x70) = uVar4;
       *(undefined8 *)((longlong)&(this->m_serverAddr).m_address.inUn + 0x78) = uVar5;
-      uVar6 = (param_2->m_relayRoute).m_relayRoutingID;
-      uVar8 = *(undefined4 *)&(param_2->m_relayRoute).field_0xc;
-      (this->m_serverAddr).m_relayRoute.m_relayID = (param_2->m_relayRoute).m_relayID;
+      uVar6 = (server->m_relayRoute).m_relayRoutingID;
+      uVar8 = *(undefined4 *)&(server->m_relayRoute).field_0xc;
+      (this->m_serverAddr).m_relayRoute.m_relayID = (server->m_relayRoute).m_relayID;
       (this->m_serverAddr).m_relayRoute.m_relayRoutingID = uVar6;
       *(undefined4 *)&(this->m_serverAddr).m_relayRoute.field_0xc = uVar8;
-      uVar8 = *(undefined4 *)&param_2->field_0x94;
-      (this->m_serverAddr).m_type = param_2->m_type;
+      uVar8 = *(undefined4 *)&server->field_0x94;
+      (this->m_serverAddr).m_type = server->m_type;
       *(undefined4 *)&(this->m_serverAddr).field_0x94 = uVar8;
       this->m_retries = 0;
-      bdIPDiscoveryConfig::sanityCheckConfig(param_3);
-      uVar9 = *(undefined3 *)&param_3->field_0x1;
-      fVar10 = param_3->m_requestTimeout;
-      uVar11 = param_3->m_version;
-      uVar12 = *(undefined2 *)&param_3->field_0xa;
-      (this->m_config).m_retries = param_3->m_retries;
+      bdIPDiscoveryConfig::sanityCheckConfig(config);
+      uVar9 = *(undefined3 *)&config->field_0x1;
+      fVar10 = config->m_requestTimeout;
+      uVar11 = config->m_version;
+      uVar12 = *(undefined2 *)&config->field_0xa;
+      (this->m_config).m_retries = config->m_retries;
       *(undefined3 *)&(this->m_config).field_0x1 = uVar9;
       (this->m_config).m_requestTimeout = fVar10;
       (this->m_config).m_version = uVar11;
@@ -234,7 +234,7 @@ bdAddr * __thiscall bdIPDiscoveryClient::getPublicAddress(bdIPDiscoveryClient *t
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __thiscall
-bdIPDiscoveryClient::pump(bdIPDiscoveryClient *this,bdAddr *param_1,uchar *param_2,int param_3)
+bdIPDiscoveryClient::pump(bdIPDiscoveryClient *this,bdAddr *fromAddr,uchar *data,int dataSize)
 
 {
   byte bVar1;
@@ -258,12 +258,12 @@ bdIPDiscoveryClient::pump(bdIPDiscoveryClient *this,bdAddr *param_1,uchar *param
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_2c8;
-  if ((this->m_status == BD_IP_DISC_RUNNING) && (0 < param_3)) {
+  if ((this->m_status == BD_IP_DISC_RUNNING) && (0 < dataSize)) {
     bdIPDiscoveryPacketReply::bdIPDiscoveryPacketReply(&local_258);
-    bVar8 = bdSockAddr::compare(&param_1->m_address,&(this->m_serverAddr).m_address,true);
+    bVar8 = bdSockAddr::compare(&fromAddr->m_address,&(this->m_serverAddr).m_address,true);
     if ((bVar8) &&
-       (bVar8 = bdIPDiscoveryPacketReply::deserialize(&local_258,param_2,param_3,0,local_278), bVar8
-       )) {
+       (bVar8 = bdIPDiscoveryPacketReply::deserialize(&local_258,data,dataSize,0,local_278), bVar8))
+    {
       pbVar10 = bdIPDiscoveryPacketReply::getAddr(&local_258);
       lVar3 = (pbVar10->m_address).inUn.m_sockaddrStorage.__ss_align;
       uVar4 = *(undefined8 *)((longlong)&(pbVar10->m_address).inUn + 0x10);
@@ -519,19 +519,19 @@ bdIPDiscoveryClientStatus __thiscall bdIPDiscoveryClient::getStatus(bdIPDiscover
 // 143755850  setStatus  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdsocket/bdnat/bdipdiscoveryclient.cpp:150)
 
 void __thiscall
-bdIPDiscoveryClient::setStatus(bdIPDiscoveryClient *this,bdIPDiscoveryClientStatus param_1)
+bdIPDiscoveryClient::setStatus(bdIPDiscoveryClient *this,bdIPDiscoveryClientStatus status)
 
 {
-  bdAddr *pbVar1;
-  bdAddr *pbVar2;
+  bdAddr *publicAddr;
+  bdAddr *serverAddr;
   bdAddr local_138;
   bdAddr local_a0;
   
-  this->m_status = param_1;
-  if ((param_1 - BD_IP_DISC_SUCCESS < 3) && (this->m_telemetryPending != false)) {
-    pbVar1 = bdAddr::bdAddr(&local_138,&this->m_publicAddr);
-    pbVar2 = bdAddr::bdAddr(&local_a0,&this->m_serverAddr);
-    bdIPDiscoveryTelemetry::setResult(&this->m_telemetry,param_1,pbVar2,pbVar1);
+  this->m_status = status;
+  if ((status - BD_IP_DISC_SUCCESS < 3) && (this->m_telemetryPending != false)) {
+    publicAddr = bdAddr::bdAddr(&local_138,&this->m_publicAddr);
+    serverAddr = bdAddr::bdAddr(&local_a0,&this->m_serverAddr);
+    bdIPDiscoveryTelemetry::setResult(&this->m_telemetry,status,serverAddr,publicAddr);
     bdTelemetry::addIPDisco(&this->m_telemetry);
     this->m_telemetryPending = false;
   }
@@ -550,7 +550,7 @@ bool __thiscall bdIPDiscoveryClient::sendIPDiscoveryPacket(bdIPDiscoveryClient *
   bool bVar1;
   undefined1 auStackY_578 [32];
   uint uVar2;
-  char *pcVar3;
+  char *format;
   uint local_538;
   bdIPDiscoveryPacket local_534 [3];
   undefined1 local_528 [1296];
@@ -569,16 +569,16 @@ bool __thiscall bdIPDiscoveryClient::sendIPDiscoveryPacket(bdIPDiscoveryClient *
       if ((0 < (int)uVar2) && (uVar2 == local_538)) {
         return true;
       }
-      pcVar3 = "Failed to send IP discovery packet.";
+      format = "Failed to send IP discovery packet.";
       uVar2 = 0xc5;
     }
     else {
-      pcVar3 = "Failed to serialize IP Discovery packet.";
+      format = "Failed to serialize IP Discovery packet.";
       uVar2 = 0xb9;
     }
     bdLogMessage(BD_LOG_ERROR,"err/","bdSocket/nat",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdnat\\bdipdiscoveryclient.cpp"
-                 ,"bdIPDiscoveryClient::sendIPDiscoveryPacket",uVar2,pcVar3);
+                 ,"bdIPDiscoveryClient::sendIPDiscoveryPacket",uVar2,format);
     setStatus(this,BD_IP_DISC_ERROR);
   }
   return false;

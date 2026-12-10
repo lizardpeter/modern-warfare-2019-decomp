@@ -2,16 +2,16 @@
 
 // 14380EF20  lex_more  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_lex.c:47)
 
-int __cdecl lex_more(LexState *param_1)
+int __cdecl lex_more(LexState *ls)
 
 {
   byte *pbVar1;
   ulong64 local_res8 [4];
   
-  pbVar1 = (byte *)(*param_1->rfunc)(param_1->L,param_1->rdata,local_res8);
+  pbVar1 = (byte *)(*ls->rfunc)(ls->L,ls->rdata,local_res8);
   if ((pbVar1 != (byte *)0x0) && (local_res8[0] != 0)) {
-    param_1->pe = (char *)(pbVar1 + local_res8[0]);
-    param_1->p = (char *)(pbVar1 + 1);
+    ls->pe = (char *)(pbVar1 + local_res8[0]);
+    ls->p = (char *)(pbVar1 + 1);
     return (int)*pbVar1;
   }
   return -1;
@@ -20,7 +20,7 @@ int __cdecl lex_more(LexState *param_1)
 
 // 14380EF80  lex_newline  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_lex.c:77)
 
-void __cdecl lex_newline(LexState *param_1)
+void __cdecl lex_newline(LexState *ls)
 
 {
   byte *pbVar1;
@@ -29,7 +29,7 @@ void __cdecl lex_newline(LexState *param_1)
   uint uVar4;
   uint uVar5;
   
-  uVar5 = param_1->c;
+  uVar5 = ls->c;
   if ((uVar5 != 10) && (uVar5 != 0xd)) {
     iVar3 = CoreAssert_Handler_AssertTypeAssert
                       ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_lex.c"
@@ -40,38 +40,38 @@ void __cdecl lex_newline(LexState *param_1)
       return;
     }
   }
-  pbVar1 = (byte *)param_1->p;
-  if (pbVar1 < param_1->pe) {
+  pbVar1 = (byte *)ls->p;
+  if (pbVar1 < ls->pe) {
     uVar4 = (uint)*pbVar1;
-    param_1->p = (char *)(pbVar1 + 1);
+    ls->p = (char *)(pbVar1 + 1);
   }
   else {
-    uVar4 = lex_more(param_1);
+    uVar4 = lex_more(ls);
   }
-  param_1->c = uVar4;
+  ls->c = uVar4;
   if (((uVar4 == 10) || (uVar4 == 0xd)) && (uVar4 != uVar5)) {
-    pbVar1 = (byte *)param_1->p;
-    if (pbVar1 < param_1->pe) {
+    pbVar1 = (byte *)ls->p;
+    if (pbVar1 < ls->pe) {
       uVar5 = (uint)*pbVar1;
-      param_1->p = (char *)(pbVar1 + 1);
+      ls->p = (char *)(pbVar1 + 1);
     }
     else {
-      uVar5 = lex_more(param_1);
+      uVar5 = lex_more(ls);
     }
-    param_1->c = uVar5;
+    ls->c = uVar5;
   }
-  param_1->linenumber = param_1->linenumber + 1;
-  if (param_1->linenumber < 0x7fffff00) {
+  ls->linenumber = ls->linenumber + 1;
+  if (ls->linenumber < 0x7fffff00) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  lj_lex_error(param_1,param_1->tok,LJ_ERR_XLINES);
+  lj_lex_error(ls,ls->tok,LJ_ERR_XLINES);
 }
 
 
 // 14380F070  lex_number  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_lex.c:90)
 
-void __cdecl lex_number(LexState *param_1,TValue *param_2)
+void __cdecl lex_number(LexState *ls,TValue *tv)
 
 {
   byte bVar1;
@@ -85,7 +85,7 @@ void __cdecl lex_number(LexState *param_1,TValue *param_2)
   uint uVar9;
   
   uVar9 = 0x65;
-  if (((""[(longlong)param_1->c + 1] & 8) == 0) &&
+  if (((""[(longlong)ls->c + 1] & 8) == 0) &&
      (iVar4 = CoreAssert_Handler_AssertTypeAssert
                         ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_lex.c"
                          ,0x5d,"((lj_char_bits+1)[((ls->c))] & 0x08)"), iVar4 != 0)) {
@@ -93,68 +93,68 @@ void __cdecl lex_number(LexState *param_1,TValue *param_2)
     (*pcVar3)();
     return;
   }
-  uVar8 = param_1->c;
+  uVar8 = ls->c;
   uVar7 = uVar8;
   if (uVar8 == 0x30) {
-    if ((int)(param_1->sb).e.ptr64 == (int)(param_1->sb).p.ptr64) {
-      pcVar6 = lj_buf_more2(&param_1->sb,1);
+    if ((int)(ls->sb).e.ptr64 == (int)(ls->sb).p.ptr64) {
+      pcVar6 = lj_buf_more2(&ls->sb,1);
     }
     else {
-      pcVar6 = (char *)(param_1->sb).p.ptr64;
+      pcVar6 = (char *)(ls->sb).p.ptr64;
     }
     *pcVar6 = '0';
-    (param_1->sb).p.ptr64 = (ulong64)(pcVar6 + 1);
-    pbVar2 = (byte *)param_1->p;
-    if (pbVar2 < param_1->pe) {
+    (ls->sb).p.ptr64 = (ulong64)(pcVar6 + 1);
+    pbVar2 = (byte *)ls->p;
+    if (pbVar2 < ls->pe) {
       uVar7 = (uint)*pbVar2;
-      param_1->p = (char *)(pbVar2 + 1);
+      ls->p = (char *)(pbVar2 + 1);
     }
     else {
-      uVar7 = lex_more(param_1);
+      uVar7 = lex_more(ls);
     }
-    param_1->c = uVar7;
+    ls->c = uVar7;
     if ((uVar7 | 0x20) == 0x78) {
       uVar9 = 0x70;
     }
   }
   while ((((char)""[(longlong)(int)uVar7 + 1] < '\0' || (uVar7 == 0x2e)) ||
          (((uVar7 - 0x2b & 0xfffffffd) == 0 && ((uVar8 | 0x20) == uVar9))))) {
-    if ((int)(param_1->sb).e.ptr64 == (int)(param_1->sb).p.ptr64) {
-      pcVar6 = lj_buf_more2(&param_1->sb,1);
+    if ((int)(ls->sb).e.ptr64 == (int)(ls->sb).p.ptr64) {
+      pcVar6 = lj_buf_more2(&ls->sb,1);
     }
     else {
-      pcVar6 = (char *)(param_1->sb).p.ptr64;
+      pcVar6 = (char *)(ls->sb).p.ptr64;
     }
     *pcVar6 = (char)uVar7;
-    (param_1->sb).p.ptr64 = (ulong64)(pcVar6 + 1);
-    pbVar2 = (byte *)param_1->p;
+    (ls->sb).p.ptr64 = (ulong64)(pcVar6 + 1);
+    pbVar2 = (byte *)ls->p;
     uVar8 = uVar7;
-    if (pbVar2 < param_1->pe) {
+    if (pbVar2 < ls->pe) {
       bVar1 = *pbVar2;
-      param_1->p = (char *)(pbVar2 + 1);
-      param_1->c = (uint)bVar1;
+      ls->p = (char *)(pbVar2 + 1);
+      ls->c = (uint)bVar1;
       uVar7 = (uint)bVar1;
     }
     else {
-      uVar7 = lex_more(param_1);
-      param_1->c = uVar7;
+      uVar7 = lex_more(ls);
+      ls->c = uVar7;
     }
   }
-  if ((int)(param_1->sb).e.ptr64 == (int)(param_1->sb).p.ptr64) {
-    pcVar6 = lj_buf_more2(&param_1->sb,1);
+  if ((int)(ls->sb).e.ptr64 == (int)(ls->sb).p.ptr64) {
+    pcVar6 = lj_buf_more2(&ls->sb,1);
   }
   else {
-    pcVar6 = (char *)(param_1->sb).p.ptr64;
+    pcVar6 = (char *)(ls->sb).p.ptr64;
   }
   *pcVar6 = '\0';
-  (param_1->sb).p.ptr64 = (ulong64)(pcVar6 + 1);
-  SVar5 = lj_strscan_scan((uchar *)(param_1->sb).b.ptr64,param_2,2);
+  (ls->sb).p.ptr64 = (ulong64)(pcVar6 + 1);
+  SVar5 = lj_strscan_scan((uchar *)(ls->sb).b.ptr64,tv,2);
   if (SVar5 != STRSCAN_NUM) {
     my_lua_assert((uint)(SVar5 == STRSCAN_ERROR),
                   "c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_lex.c",
                   0x82,"fmt == STRSCAN_ERROR","fmt == STRSCAN_ERROR");
                     /* WARNING: Subroutine does not return */
-    lj_lex_error(param_1,0x11e,LJ_ERR_XNUMBER);
+    lj_lex_error(ls,0x11e,LJ_ERR_XNUMBER);
   }
   return;
 }
@@ -162,7 +162,7 @@ void __cdecl lex_number(LexState *param_1,TValue *param_2)
 
 // 14380FB80  lex_skipeq  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_lex.c:137)
 
-int __cdecl lex_skipeq(LexState *param_1)
+int __cdecl lex_skipeq(LexState *ls)
 
 {
   uint uVar1;
@@ -173,7 +173,7 @@ int __cdecl lex_skipeq(LexState *param_1)
   uint uVar6;
   uint uVar7;
   
-  uVar1 = param_1->c;
+  uVar1 = ls->c;
   uVar6 = 0;
   if ((uVar1 - 0x5b & 0xfffffffd) != 0) {
     iVar4 = CoreAssert_Handler_AssertTypeAssert
@@ -185,25 +185,25 @@ int __cdecl lex_skipeq(LexState *param_1)
       return iVar4;
     }
   }
-  iVar4 = param_1->c;
+  iVar4 = ls->c;
   while( true ) {
-    if ((int)(param_1->sb).e.ptr64 == (int)(param_1->sb).p.ptr64) {
-      pcVar5 = lj_buf_more2(&param_1->sb,1);
+    if ((int)(ls->sb).e.ptr64 == (int)(ls->sb).p.ptr64) {
+      pcVar5 = lj_buf_more2(&ls->sb,1);
     }
     else {
-      pcVar5 = (char *)(param_1->sb).p.ptr64;
+      pcVar5 = (char *)(ls->sb).p.ptr64;
     }
     *pcVar5 = (char)iVar4;
-    (param_1->sb).p.ptr64 = (ulong64)(pcVar5 + 1);
-    pbVar2 = (byte *)param_1->p;
-    if (pbVar2 < param_1->pe) {
+    (ls->sb).p.ptr64 = (ulong64)(pcVar5 + 1);
+    pbVar2 = (byte *)ls->p;
+    if (pbVar2 < ls->pe) {
       uVar7 = (uint)*pbVar2;
-      param_1->p = (char *)(pbVar2 + 1);
+      ls->p = (char *)(pbVar2 + 1);
     }
     else {
-      uVar7 = lex_more(param_1);
+      uVar7 = lex_more(ls);
     }
-    param_1->c = uVar7;
+    ls->c = uVar7;
     if (uVar7 != 0x3d) break;
     uVar6 = uVar6 + 1;
     iVar4 = 0x3d;
@@ -217,7 +217,7 @@ int __cdecl lex_skipeq(LexState *param_1)
 
 // 14380EBF0  lex_longstring  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_lex.c:148)
 
-void __cdecl lex_longstring(LexState *param_1,TValue *param_2,int param_3)
+void __cdecl lex_longstring(LexState *ls,TValue *tv,int sep)
 
 {
   byte bVar1;
@@ -228,82 +228,81 @@ void __cdecl lex_longstring(LexState *param_1,TValue *param_2,int param_3)
   uint uVar6;
   char *pcVar7;
   GCstr *pGVar8;
-  ErrMsg EVar9;
+  ErrMsg em;
   
-  iVar5 = param_1->c;
-  if ((int)(param_1->sb).e.ptr64 == (int)(param_1->sb).p.ptr64) {
-    pcVar7 = lj_buf_more2(&param_1->sb,1);
+  iVar5 = ls->c;
+  if ((int)(ls->sb).e.ptr64 == (int)(ls->sb).p.ptr64) {
+    pcVar7 = lj_buf_more2(&ls->sb,1);
   }
   else {
-    pcVar7 = (char *)(param_1->sb).p.ptr64;
+    pcVar7 = (char *)(ls->sb).p.ptr64;
   }
   *pcVar7 = (char)iVar5;
-  (param_1->sb).p.ptr64 = (ulong64)(pcVar7 + 1);
-  pbVar2 = (byte *)param_1->p;
-  if (pbVar2 < param_1->pe) {
+  (ls->sb).p.ptr64 = (ulong64)(pcVar7 + 1);
+  pbVar2 = (byte *)ls->p;
+  if (pbVar2 < ls->pe) {
     uVar6 = (uint)*pbVar2;
-    param_1->p = (char *)(pbVar2 + 1);
+    ls->p = (char *)(pbVar2 + 1);
   }
   else {
-    uVar6 = lex_more(param_1);
+    uVar6 = lex_more(ls);
   }
-  param_1->c = uVar6;
+  ls->c = uVar6;
   if ((uVar6 == 10) || (uVar6 == 0xd)) {
-    lex_newline(param_1);
-    uVar6 = param_1->c;
+    lex_newline(ls);
+    uVar6 = ls->c;
   }
   do {
     if (uVar6 == 0xffffffff) {
-      EVar9 = LJ_ERR_XLCOM;
-      if (param_2 != (TValue *)0x0) {
-        EVar9 = LJ_ERR_XLSTR;
+      em = LJ_ERR_XLCOM;
+      if (tv != (TValue *)0x0) {
+        em = LJ_ERR_XLSTR;
       }
                     /* WARNING: Subroutine does not return */
-      lj_lex_error(param_1,0x121,EVar9);
+      lj_lex_error(ls,0x121,em);
     }
     if ((uVar6 == 10) || (uVar6 == 0xd)) {
-      if ((int)(param_1->sb).e.ptr64 == (int)(param_1->sb).p.ptr64) {
-        pcVar7 = lj_buf_more2(&param_1->sb,1);
+      if ((int)(ls->sb).e.ptr64 == (int)(ls->sb).p.ptr64) {
+        pcVar7 = lj_buf_more2(&ls->sb,1);
       }
       else {
-        pcVar7 = (char *)(param_1->sb).p.ptr64;
+        pcVar7 = (char *)(ls->sb).p.ptr64;
       }
       *pcVar7 = '\n';
-      (param_1->sb).p.ptr64 = (ulong64)(pcVar7 + 1);
-      lex_newline(param_1);
-      if (param_2 == (TValue *)0x0) {
-        (param_1->sb).p.ptr64 = (param_1->sb).b.ptr64;
+      (ls->sb).p.ptr64 = (ulong64)(pcVar7 + 1);
+      lex_newline(ls);
+      if (tv == (TValue *)0x0) {
+        (ls->sb).p.ptr64 = (ls->sb).b.ptr64;
       }
     }
     else if (uVar6 == 0x5d) {
-      iVar5 = lex_skipeq(param_1);
-      if (iVar5 == param_3) {
-        iVar5 = param_1->c;
-        if ((int)(param_1->sb).e.ptr64 == (int)(param_1->sb).p.ptr64) {
-          pcVar7 = lj_buf_more2(&param_1->sb,1);
+      iVar5 = lex_skipeq(ls);
+      if (iVar5 == sep) {
+        iVar5 = ls->c;
+        if ((int)(ls->sb).e.ptr64 == (int)(ls->sb).p.ptr64) {
+          pcVar7 = lj_buf_more2(&ls->sb,1);
         }
         else {
-          pcVar7 = (char *)(param_1->sb).p.ptr64;
+          pcVar7 = (char *)(ls->sb).p.ptr64;
         }
         *pcVar7 = (char)iVar5;
-        (param_1->sb).p.ptr64 = (ulong64)(pcVar7 + 1);
-        pbVar2 = (byte *)param_1->p;
-        if (pbVar2 < param_1->pe) {
+        (ls->sb).p.ptr64 = (ulong64)(pcVar7 + 1);
+        pbVar2 = (byte *)ls->p;
+        if (pbVar2 < ls->pe) {
           uVar6 = (uint)*pbVar2;
-          param_1->p = (char *)(pbVar2 + 1);
+          ls->p = (char *)(pbVar2 + 1);
         }
         else {
-          uVar6 = lex_more(param_1);
+          uVar6 = lex_more(ls);
         }
-        param_1->c = uVar6;
-        if (param_2 != (TValue *)0x0) {
-          pGVar8 = lj_parse_keepstr(param_1,(char *)((ulonglong)(param_3 + 2) +
-                                                    (param_1->sb).b.ptr64),
+        ls->c = uVar6;
+        if (tv != (TValue *)0x0) {
+          pGVar8 = lj_parse_keepstr(ls,(char *)((ulonglong)(sep + 2) + (ls->sb).b.ptr64),
                                     (ulonglong)
-                                    ((((int)(param_1->sb).p.ptr64 + param_3 * -2) -
-                                     (int)(param_1->sb).b.ptr64) - 4));
-          plVar3 = param_1->L;
-          param_2->_s_4 = (TValue_s_4)((ulonglong)pGVar8 | 0xfffd800000000000);
+                                    ((((int)(ls->sb).p.ptr64 + sep * -2) - (int)(ls->sb).b.ptr64) -
+                                    4));
+          plVar3 = ls->L;
+          tv->_s_4 = (TValue_s_4)((ulonglong)pGVar8 | 0xfffd800000000000);
           uVar6 = (int)SUB84((ulonglong)pGVar8 | 0xfffd800000000000,4) >> 0xf;
           if ((0xfffffff6 < uVar6 + 4) &&
              (((~uVar6 != (uint)*(byte *)(((ulonglong)pGVar8 & 0x7fffffffffff) + 9) ||
@@ -323,40 +322,40 @@ void __cdecl lex_longstring(LexState *param_1,TValue *param_2,int param_3)
       }
     }
     else {
-      if ((int)(param_1->sb).e.ptr64 == (int)(param_1->sb).p.ptr64) {
-        pcVar7 = lj_buf_more2(&param_1->sb,1);
+      if ((int)(ls->sb).e.ptr64 == (int)(ls->sb).p.ptr64) {
+        pcVar7 = lj_buf_more2(&ls->sb,1);
       }
       else {
-        pcVar7 = (char *)(param_1->sb).p.ptr64;
+        pcVar7 = (char *)(ls->sb).p.ptr64;
       }
       *pcVar7 = (char)uVar6;
-      (param_1->sb).p.ptr64 = (ulong64)(pcVar7 + 1);
-      pbVar2 = (byte *)param_1->p;
-      if (pbVar2 < param_1->pe) {
+      (ls->sb).p.ptr64 = (ulong64)(pcVar7 + 1);
+      pbVar2 = (byte *)ls->p;
+      if (pbVar2 < ls->pe) {
         bVar1 = *pbVar2;
-        param_1->p = (char *)(pbVar2 + 1);
-        param_1->c = (uint)bVar1;
+        ls->p = (char *)(pbVar2 + 1);
+        ls->c = (uint)bVar1;
       }
       else {
-        iVar5 = lex_more(param_1);
-        param_1->c = iVar5;
+        iVar5 = lex_more(ls);
+        ls->c = iVar5;
       }
     }
-    uVar6 = param_1->c;
+    uVar6 = ls->c;
   } while( true );
 }
 
 
 // 143810610  my_lua_assert  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/luaconf.h:155)
 
-void __cdecl my_lua_assert(int param_1,char *param_2,int param_3,char *param_4,char *param_5)
+void __cdecl my_lua_assert(int expr,char *filename,int line,char *exprText,char *originalFmt)
 
 {
   code *pcVar1;
   int iVar2;
   
-  if (param_1 == 0) {
-    iVar2 = CoreAssert_Handler_AssertTypeAssert(param_2,param_3,param_4);
+  if (expr == 0) {
+    iVar2 = CoreAssert_Handler_AssertTypeAssert(filename,line,exprText);
     if (iVar2 != 0) {
       pcVar1 = (code *)swi(3);
       (*pcVar1)();
@@ -369,7 +368,7 @@ void __cdecl my_lua_assert(int param_1,char *param_2,int param_3,char *param_4,c
 
 // 14380FC90  lex_string  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_lex.c:183)
 
-void __cdecl lex_string(LexState *param_1,TValue *param_2)
+void __cdecl lex_string(LexState *ls,TValue *tv)
 
 {
   ulong64 uVar1;
@@ -387,50 +386,49 @@ void __cdecl lex_string(LexState *param_1,TValue *param_2)
   GCstr *pGVar13;
   uint uVar14;
   
-  uVar9 = param_1->c;
-  if ((int)(param_1->sb).e.ptr64 == (int)(param_1->sb).p.ptr64) {
-    pcVar11 = lj_buf_more2(&param_1->sb,1);
+  uVar9 = ls->c;
+  if ((int)(ls->sb).e.ptr64 == (int)(ls->sb).p.ptr64) {
+    pcVar11 = lj_buf_more2(&ls->sb,1);
   }
   else {
-    pcVar11 = (char *)(param_1->sb).p.ptr64;
+    pcVar11 = (char *)(ls->sb).p.ptr64;
   }
   *pcVar11 = (char)uVar9;
-  (param_1->sb).p.ptr64 = (ulong64)(pcVar11 + 1);
-  pbVar12 = (byte *)param_1->p;
-  if (pbVar12 < param_1->pe) {
+  (ls->sb).p.ptr64 = (ulong64)(pcVar11 + 1);
+  pbVar12 = (byte *)ls->p;
+  if (pbVar12 < ls->pe) {
     uVar14 = (uint)*pbVar12;
-    param_1->p = (char *)(pbVar12 + 1);
+    ls->p = (char *)(pbVar12 + 1);
   }
   else {
-    uVar14 = lex_more(param_1);
+    uVar14 = lex_more(ls);
   }
-  param_1->c = uVar14;
+  ls->c = uVar14;
   do {
     if (uVar14 == uVar9) {
-      if ((int)(param_1->sb).e.ptr64 == (int)(param_1->sb).p.ptr64) {
-        pcVar11 = lj_buf_more2(&param_1->sb,1);
+      if ((int)(ls->sb).e.ptr64 == (int)(ls->sb).p.ptr64) {
+        pcVar11 = lj_buf_more2(&ls->sb,1);
       }
       else {
-        pcVar11 = (char *)(param_1->sb).p.ptr64;
+        pcVar11 = (char *)(ls->sb).p.ptr64;
       }
       *pcVar11 = (char)uVar14;
-      (param_1->sb).p.ptr64 = (ulong64)(pcVar11 + 1);
-      pbVar12 = (byte *)param_1->p;
-      if (pbVar12 < param_1->pe) {
+      (ls->sb).p.ptr64 = (ulong64)(pcVar11 + 1);
+      pbVar12 = (byte *)ls->p;
+      if (pbVar12 < ls->pe) {
         uVar9 = (uint)*pbVar12;
-        param_1->p = (char *)(pbVar12 + 1);
+        ls->p = (char *)(pbVar12 + 1);
       }
       else {
-        uVar9 = lex_more(param_1);
+        uVar9 = lex_more(ls);
       }
-      uVar4 = (param_1->sb).p.ptr64;
-      uVar5 = (param_1->sb).b.ptr64;
-      uVar1 = (param_1->sb).b.ptr64;
-      param_1->c = uVar9;
-      pGVar13 = lj_parse_keepstr(param_1,(char *)(uVar1 + 1),
-                                 (ulonglong)(((int)uVar4 - (int)uVar5) - 2));
-      plVar2 = param_1->L;
-      param_2->_s_4 = (TValue_s_4)((ulonglong)pGVar13 | 0xfffd800000000000);
+      uVar4 = (ls->sb).p.ptr64;
+      uVar5 = (ls->sb).b.ptr64;
+      uVar1 = (ls->sb).b.ptr64;
+      ls->c = uVar9;
+      pGVar13 = lj_parse_keepstr(ls,(char *)(uVar1 + 1),(ulonglong)(((int)uVar4 - (int)uVar5) - 2));
+      plVar2 = ls->L;
+      tv->_s_4 = (TValue_s_4)((ulonglong)pGVar13 | 0xfffd800000000000);
       uVar9 = (int)SUB84((ulonglong)pGVar13 | 0xfffd800000000000,4) >> 0xf;
       if ((0xfffffff6 < uVar9 + 4) &&
          (((~uVar9 != (uint)*(byte *)(((ulonglong)pGVar13 & 0x7fffffffffff) + 9) ||
@@ -449,84 +447,84 @@ void __cdecl lex_string(LexState *param_1,TValue *param_2)
     }
     if (uVar14 == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
-      lj_lex_error(param_1,0x121,LJ_ERR_XSTR);
+      lj_lex_error(ls,0x121,LJ_ERR_XSTR);
     }
     if ((uVar14 == 10) || (uVar14 == 0xd)) {
                     /* WARNING: Subroutine does not return */
-      lj_lex_error(param_1,0x120,LJ_ERR_XSTR);
+      lj_lex_error(ls,0x120,LJ_ERR_XSTR);
     }
     if (uVar14 != 0x5c) goto switchD_14380fdc8_caseD_22;
-    pbVar12 = (byte *)param_1->p;
-    if (pbVar12 < param_1->pe) {
+    pbVar12 = (byte *)ls->p;
+    if (pbVar12 < ls->pe) {
       uVar14 = (uint)*pbVar12;
-      param_1->p = (char *)(pbVar12 + 1);
+      ls->p = (char *)(pbVar12 + 1);
     }
     else {
-      uVar14 = lex_more(param_1);
+      uVar14 = lex_more(ls);
     }
-    param_1->c = uVar14;
+    ls->c = uVar14;
     switch(uVar14) {
     default:
       if ((""[(longlong)(int)uVar14 + 1] & 8) == 0) {
 LAB_14381032e:
                     /* WARNING: Subroutine does not return */
-        lj_lex_error(param_1,0x120,LJ_ERR_XESC);
+        lj_lex_error(ls,0x120,LJ_ERR_XESC);
       }
-      pbVar12 = (byte *)param_1->p;
+      pbVar12 = (byte *)ls->p;
       iVar10 = uVar14 - 0x30;
-      if (pbVar12 < param_1->pe) {
+      if (pbVar12 < ls->pe) {
         uVar14 = (uint)*pbVar12;
-        param_1->p = (char *)(pbVar12 + 1);
+        ls->p = (char *)(pbVar12 + 1);
       }
       else {
-        uVar14 = lex_more(param_1);
+        uVar14 = lex_more(ls);
       }
-      param_1->c = uVar14;
+      ls->c = uVar14;
       if ((""[(longlong)(int)uVar14 + 1] & 8) != 0) {
-        pbVar12 = (byte *)param_1->p;
+        pbVar12 = (byte *)ls->p;
         iVar10 = (uVar14 - 0x30) + iVar10 * 10;
-        if (pbVar12 < param_1->pe) {
+        if (pbVar12 < ls->pe) {
           uVar14 = (uint)*pbVar12;
-          param_1->p = (char *)(pbVar12 + 1);
+          ls->p = (char *)(pbVar12 + 1);
         }
         else {
-          uVar14 = lex_more(param_1);
+          uVar14 = lex_more(ls);
         }
-        param_1->c = uVar14;
+        ls->c = uVar14;
         if ((""[(longlong)(int)uVar14 + 1] & 8) != 0) {
           iVar10 = (uVar14 - 0x30) + iVar10 * 10;
           if (0xff < iVar10) goto LAB_14381032e;
-          pbVar12 = (byte *)param_1->p;
-          if (pbVar12 < param_1->pe) {
+          pbVar12 = (byte *)ls->p;
+          if (pbVar12 < ls->pe) {
             uVar14 = (uint)*pbVar12;
-            param_1->p = (char *)(pbVar12 + 1);
+            ls->p = (char *)(pbVar12 + 1);
           }
           else {
-            uVar14 = lex_more(param_1);
+            uVar14 = lex_more(ls);
           }
-          param_1->c = uVar14;
+          ls->c = uVar14;
         }
       }
-      if ((int)(param_1->sb).e.ptr64 == (int)(param_1->sb).p.ptr64) {
-        pcVar11 = lj_buf_more2(&param_1->sb,1);
+      if ((int)(ls->sb).e.ptr64 == (int)(ls->sb).p.ptr64) {
+        pcVar11 = lj_buf_more2(&ls->sb,1);
       }
       else {
-        pcVar11 = (char *)(param_1->sb).p.ptr64;
+        pcVar11 = (char *)(ls->sb).p.ptr64;
       }
       *pcVar11 = (char)iVar10;
-      (param_1->sb).p.ptr64 = (ulong64)(pcVar11 + 1);
+      (ls->sb).p.ptr64 = (ulong64)(pcVar11 + 1);
       goto switchD_14380fdc8_caseD_ffffffff;
     case 10:
     case 0xd:
-      if ((int)(param_1->sb).e.ptr64 == (int)(param_1->sb).p.ptr64) {
-        pcVar11 = lj_buf_more2(&param_1->sb,1);
+      if ((int)(ls->sb).e.ptr64 == (int)(ls->sb).p.ptr64) {
+        pcVar11 = lj_buf_more2(&ls->sb,1);
       }
       else {
-        pcVar11 = (char *)(param_1->sb).p.ptr64;
+        pcVar11 = (char *)(ls->sb).p.ptr64;
       }
       *pcVar11 = '\n';
-      (param_1->sb).p.ptr64 = (ulong64)(pcVar11 + 1);
-      lex_newline(param_1);
+      (ls->sb).p.ptr64 = (ulong64)(pcVar11 + 1);
+      lex_newline(ls);
       goto switchD_14380fdc8_caseD_ffffffff;
     case 0x22:
     case 0x27:
@@ -551,25 +549,25 @@ LAB_14381032e:
       uVar14 = 9;
       break;
     case 0x75:
-      pbVar12 = (byte *)param_1->p;
-      if (pbVar12 < param_1->pe) {
+      pbVar12 = (byte *)ls->p;
+      if (pbVar12 < ls->pe) {
         uVar14 = (uint)*pbVar12;
-        param_1->p = (char *)(pbVar12 + 1);
+        ls->p = (char *)(pbVar12 + 1);
       }
       else {
-        uVar14 = lex_more(param_1);
+        uVar14 = lex_more(ls);
       }
-      param_1->c = uVar14;
+      ls->c = uVar14;
       if (uVar14 != 0x7b) goto LAB_14381032e;
-      pbVar12 = (byte *)param_1->p;
-      if (pbVar12 < param_1->pe) {
+      pbVar12 = (byte *)ls->p;
+      if (pbVar12 < ls->pe) {
         uVar8 = (uint)*pbVar12;
-        param_1->p = (char *)(pbVar12 + 1);
+        ls->p = (char *)(pbVar12 + 1);
       }
       else {
-        uVar8 = lex_more(param_1);
+        uVar8 = lex_more(ls);
       }
-      param_1->c = uVar8;
+      ls->c = uVar8;
       uVar14 = 0;
       do {
         uVar14 = uVar8 & 0xf | uVar14 << 4;
@@ -578,25 +576,25 @@ LAB_14381032e:
           uVar14 = uVar14 + 9;
         }
         if (0x10ffff < (int)uVar14) goto LAB_14381032e;
-        pbVar12 = (byte *)param_1->p;
-        if (pbVar12 < param_1->pe) {
+        pbVar12 = (byte *)ls->p;
+        if (pbVar12 < ls->pe) {
           uVar8 = (uint)*pbVar12;
-          param_1->p = (char *)(pbVar12 + 1);
+          ls->p = (char *)(pbVar12 + 1);
         }
         else {
-          uVar8 = lex_more(param_1);
+          uVar8 = lex_more(ls);
         }
-        param_1->c = uVar8;
+        ls->c = uVar8;
       } while (uVar8 != 0x7d);
       bVar6 = (byte)((int)uVar14 >> 6);
       if ((int)uVar14 < 0x800) {
         if ((int)uVar14 < 0x80) break;
-        if ((int)(param_1->sb).e.ptr64 == (int)(param_1->sb).p.ptr64) {
-          pbVar12 = (byte *)lj_buf_more2(&param_1->sb,1);
+        if ((int)(ls->sb).e.ptr64 == (int)(ls->sb).p.ptr64) {
+          pbVar12 = (byte *)lj_buf_more2(&ls->sb,1);
           bVar6 = bVar6 | 0xc0;
         }
         else {
-          pbVar12 = (byte *)(param_1->sb).p.ptr64;
+          pbVar12 = (byte *)(ls->sb).p.ptr64;
           bVar6 = bVar6 | 0xc0;
         }
       }
@@ -604,70 +602,70 @@ LAB_14381032e:
         bVar7 = (byte)((int)uVar14 >> 0xc);
         if ((int)uVar14 < 0x10000) {
           if (uVar14 - 0xd800 < 0x800) goto LAB_14381032e;
-          if ((int)(param_1->sb).e.ptr64 == (int)(param_1->sb).p.ptr64) {
-            pbVar12 = (byte *)lj_buf_more2(&param_1->sb,1);
+          if ((int)(ls->sb).e.ptr64 == (int)(ls->sb).p.ptr64) {
+            pbVar12 = (byte *)lj_buf_more2(&ls->sb,1);
           }
           else {
-            pbVar12 = (byte *)(param_1->sb).p.ptr64;
+            pbVar12 = (byte *)(ls->sb).p.ptr64;
           }
           bVar7 = bVar7 | 0xe0;
         }
         else {
-          if ((int)(param_1->sb).e.ptr64 == (int)(param_1->sb).p.ptr64) {
-            pbVar12 = (byte *)lj_buf_more2(&param_1->sb,1);
+          if ((int)(ls->sb).e.ptr64 == (int)(ls->sb).p.ptr64) {
+            pbVar12 = (byte *)lj_buf_more2(&ls->sb,1);
           }
           else {
-            pbVar12 = (byte *)(param_1->sb).p.ptr64;
+            pbVar12 = (byte *)(ls->sb).p.ptr64;
           }
           *pbVar12 = (byte)((int)uVar14 >> 0x12) | 0xf0;
           pbVar12 = pbVar12 + 1;
-          (param_1->sb).p.ptr64 = (ulong64)pbVar12;
-          if ((int)(param_1->sb).e.ptr64 == (int)pbVar12) {
-            pbVar12 = (byte *)lj_buf_more2(&param_1->sb,1);
+          (ls->sb).p.ptr64 = (ulong64)pbVar12;
+          if ((int)(ls->sb).e.ptr64 == (int)pbVar12) {
+            pbVar12 = (byte *)lj_buf_more2(&ls->sb,1);
           }
           bVar7 = bVar7 & 0x3f | 0x80;
         }
         *pbVar12 = bVar7;
-        (param_1->sb).p.ptr64 = (ulong64)(pbVar12 + 1);
-        if ((int)(param_1->sb).e.ptr64 == (int)(param_1->sb).p.ptr64) {
-          pbVar12 = (byte *)lj_buf_more2(&param_1->sb,1);
+        (ls->sb).p.ptr64 = (ulong64)(pbVar12 + 1);
+        if ((int)(ls->sb).e.ptr64 == (int)(ls->sb).p.ptr64) {
+          pbVar12 = (byte *)lj_buf_more2(&ls->sb,1);
         }
         else {
-          pbVar12 = (byte *)(param_1->sb).p.ptr64;
+          pbVar12 = (byte *)(ls->sb).p.ptr64;
         }
         bVar6 = bVar6 & 0x3f | 0x80;
       }
       *pbVar12 = bVar6;
       uVar14 = uVar14 & 0x3f | 0x80;
-      (param_1->sb).p.ptr64 = (ulong64)(pbVar12 + 1);
+      (ls->sb).p.ptr64 = (ulong64)(pbVar12 + 1);
       break;
     case 0x76:
       uVar14 = 0xb;
       break;
     case 0x78:
-      pbVar12 = (byte *)param_1->p;
-      if (pbVar12 < param_1->pe) {
+      pbVar12 = (byte *)ls->p;
+      if (pbVar12 < ls->pe) {
         uVar14 = (uint)*pbVar12;
-        param_1->p = (char *)(pbVar12 + 1);
+        ls->p = (char *)(pbVar12 + 1);
       }
       else {
-        uVar14 = lex_more(param_1);
+        uVar14 = lex_more(ls);
       }
-      param_1->c = uVar14;
+      ls->c = uVar14;
       iVar10 = (uVar14 & 0xf) * 0x10;
       if ((""[(longlong)(int)uVar14 + 1] & 8) == 0) {
         if ((""[(longlong)(int)uVar14 + 1] & 0x10) == 0) goto LAB_14381032e;
         iVar10 = iVar10 + 0x90;
       }
-      pbVar12 = (byte *)param_1->p;
-      if (pbVar12 < param_1->pe) {
+      pbVar12 = (byte *)ls->p;
+      if (pbVar12 < ls->pe) {
         uVar8 = (uint)*pbVar12;
-        param_1->p = (char *)(pbVar12 + 1);
+        ls->p = (char *)(pbVar12 + 1);
       }
       else {
-        uVar8 = lex_more(param_1);
+        uVar8 = lex_more(ls);
       }
-      param_1->c = uVar8;
+      ls->c = uVar8;
       uVar14 = iVar10 + (uVar8 & 0xf);
       if ((""[(longlong)(int)uVar8 + 1] & 8) == 0) {
         if ((""[(longlong)(int)uVar8 + 1] & 0x10) == 0) goto LAB_14381032e;
@@ -675,31 +673,31 @@ LAB_14381032e:
       }
       break;
     case 0x7a:
-      pbVar12 = (byte *)param_1->p;
-      if (pbVar12 < param_1->pe) {
+      pbVar12 = (byte *)ls->p;
+      if (pbVar12 < ls->pe) {
         uVar14 = (uint)*pbVar12;
-        param_1->p = (char *)(pbVar12 + 1);
+        ls->p = (char *)(pbVar12 + 1);
       }
       else {
-        uVar14 = lex_more(param_1);
+        uVar14 = lex_more(ls);
       }
-      param_1->c = uVar14;
+      ls->c = uVar14;
       bVar6 = ""[(longlong)(int)uVar14 + 1];
       while ((bVar6 & 2) != 0) {
         if ((uVar14 == 10) || (uVar14 == 0xd)) {
-          lex_newline(param_1);
-          uVar14 = param_1->c;
+          lex_newline(ls);
+          uVar14 = ls->c;
         }
         else {
-          pbVar12 = (byte *)param_1->p;
-          if (pbVar12 < param_1->pe) {
+          pbVar12 = (byte *)ls->p;
+          if (pbVar12 < ls->pe) {
             uVar14 = (uint)*pbVar12;
-            param_1->p = (char *)(pbVar12 + 1);
-            param_1->c = uVar14;
+            ls->p = (char *)(pbVar12 + 1);
+            ls->c = uVar14;
           }
           else {
-            uVar14 = lex_more(param_1);
-            param_1->c = uVar14;
+            uVar14 = lex_more(ls);
+            ls->c = uVar14;
           }
         }
         bVar6 = ""[(longlong)(int)uVar14 + 1];
@@ -708,33 +706,33 @@ LAB_14381032e:
       goto switchD_14380fdc8_caseD_ffffffff;
     }
 switchD_14380fdc8_caseD_22:
-    if ((int)(param_1->sb).e.ptr64 == (int)(param_1->sb).p.ptr64) {
-      pcVar11 = lj_buf_more2(&param_1->sb,1);
+    if ((int)(ls->sb).e.ptr64 == (int)(ls->sb).p.ptr64) {
+      pcVar11 = lj_buf_more2(&ls->sb,1);
     }
     else {
-      pcVar11 = (char *)(param_1->sb).p.ptr64;
+      pcVar11 = (char *)(ls->sb).p.ptr64;
     }
     *pcVar11 = (char)uVar14;
-    (param_1->sb).p.ptr64 = (ulong64)(pcVar11 + 1);
-    pbVar12 = (byte *)param_1->p;
-    if (pbVar12 < param_1->pe) {
+    (ls->sb).p.ptr64 = (ulong64)(pcVar11 + 1);
+    pbVar12 = (byte *)ls->p;
+    if (pbVar12 < ls->pe) {
       bVar6 = *pbVar12;
-      param_1->p = (char *)(pbVar12 + 1);
-      param_1->c = (uint)bVar6;
+      ls->p = (char *)(pbVar12 + 1);
+      ls->c = (uint)bVar6;
     }
     else {
-      iVar10 = lex_more(param_1);
-      param_1->c = iVar10;
+      iVar10 = lex_more(ls);
+      ls->c = iVar10;
     }
 switchD_14380fdc8_caseD_ffffffff:
-    uVar14 = param_1->c;
+    uVar14 = ls->c;
   } while( true );
 }
 
 
 // 14380F2C0  lex_scan  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_lex.c:288)
 
-int __cdecl lex_scan(LexState *param_1,TValue *param_2)
+int __cdecl lex_scan(LexState *ls,TValue *tv)
 
 {
   uchar uVar1;
@@ -749,127 +747,127 @@ int __cdecl lex_scan(LexState *param_1,TValue *param_2)
   GCstr *pGVar10;
   ulonglong uVar11;
   
-  (param_1->sb).p.ptr64 = (param_1->sb).b.ptr64;
-  uVar11 = (ulonglong)param_1->c;
+  (ls->sb).p.ptr64 = (ls->sb).b.ptr64;
+  uVar11 = (ulonglong)ls->c;
   uVar1 = ""[uVar11 + 1];
   while (iVar8 = (int)uVar11, -1 < (char)uVar1) {
     switch(iVar8) {
     default:
-      pbVar3 = (byte *)param_1->p;
-      if (pbVar3 < param_1->pe) {
+      pbVar3 = (byte *)ls->p;
+      if (pbVar3 < ls->pe) {
         bVar2 = *pbVar3;
-        param_1->p = (char *)(pbVar3 + 1);
-        param_1->c = (uint)bVar2;
+        ls->p = (char *)(pbVar3 + 1);
+        ls->c = (uint)bVar2;
         return iVar8;
       }
-      iVar6 = lex_more(param_1);
-      param_1->c = iVar6;
+      iVar6 = lex_more(ls);
+      ls->c = iVar6;
       return iVar8;
     case 9:
     case 0xb:
     case 0xc:
     case 0x20:
-      pbVar3 = (byte *)param_1->p;
-      if (pbVar3 < param_1->pe) {
+      pbVar3 = (byte *)ls->p;
+      if (pbVar3 < ls->pe) {
         bVar2 = *pbVar3;
-        param_1->p = (char *)(pbVar3 + 1);
-        param_1->c = (uint)bVar2;
+        ls->p = (char *)(pbVar3 + 1);
+        ls->c = (uint)bVar2;
       }
       else {
-        iVar8 = lex_more(param_1);
-        param_1->c = iVar8;
+        iVar8 = lex_more(ls);
+        ls->c = iVar8;
       }
       break;
     case 10:
     case 0xd:
-      lex_newline(param_1);
+      lex_newline(ls);
       break;
     case 0x22:
     case 0x27:
-      lex_string(param_1,param_2);
+      lex_string(ls,tv);
       return 0x120;
     case 0x2d:
-      pbVar3 = (byte *)param_1->p;
-      if (pbVar3 < param_1->pe) {
+      pbVar3 = (byte *)ls->p;
+      if (pbVar3 < ls->pe) {
         uVar7 = (uint)*pbVar3;
-        param_1->p = (char *)(pbVar3 + 1);
+        ls->p = (char *)(pbVar3 + 1);
       }
       else {
-        uVar7 = lex_more(param_1);
+        uVar7 = lex_more(ls);
       }
-      param_1->c = uVar7;
+      ls->c = uVar7;
       if (uVar7 != 0x2d) {
         return 0x2d;
       }
-      pbVar3 = (byte *)param_1->p;
-      if (pbVar3 < param_1->pe) {
+      pbVar3 = (byte *)ls->p;
+      if (pbVar3 < ls->pe) {
         uVar7 = (uint)*pbVar3;
-        param_1->p = (char *)(pbVar3 + 1);
+        ls->p = (char *)(pbVar3 + 1);
       }
       else {
-        uVar7 = lex_more(param_1);
+        uVar7 = lex_more(ls);
       }
-      param_1->c = uVar7;
+      ls->c = uVar7;
       if (uVar7 == 0x5b) {
-        iVar8 = lex_skipeq(param_1);
-        (param_1->sb).p.ptr64 = (param_1->sb).b.ptr64;
+        iVar8 = lex_skipeq(ls);
+        (ls->sb).p.ptr64 = (ls->sb).b.ptr64;
         if (-1 < iVar8) {
-          lex_longstring(param_1,(TValue *)0x0,iVar8);
-          (param_1->sb).p.ptr64 = (param_1->sb).b.ptr64;
+          lex_longstring(ls,(TValue *)0x0,iVar8);
+          (ls->sb).p.ptr64 = (ls->sb).b.ptr64;
           break;
         }
-        uVar7 = param_1->c;
+        uVar7 = ls->c;
       }
       while (((uVar7 != 10 && (uVar7 != 0xd)) && (uVar7 != 0xffffffff))) {
-        pbVar3 = (byte *)param_1->p;
-        if (pbVar3 < param_1->pe) {
+        pbVar3 = (byte *)ls->p;
+        if (pbVar3 < ls->pe) {
           uVar7 = (uint)*pbVar3;
-          param_1->p = (char *)(pbVar3 + 1);
+          ls->p = (char *)(pbVar3 + 1);
         }
         else {
-          uVar7 = lex_more(param_1);
+          uVar7 = lex_more(ls);
         }
-        param_1->c = uVar7;
+        ls->c = uVar7;
       }
       break;
     case 0x2e:
-      if ((int)(param_1->sb).e.ptr64 == (int)(param_1->sb).p.ptr64) {
-        pcVar9 = lj_buf_more2(&param_1->sb,1);
+      if ((int)(ls->sb).e.ptr64 == (int)(ls->sb).p.ptr64) {
+        pcVar9 = lj_buf_more2(&ls->sb,1);
       }
       else {
-        pcVar9 = (char *)(param_1->sb).p.ptr64;
+        pcVar9 = (char *)(ls->sb).p.ptr64;
       }
       *pcVar9 = (char)uVar11;
-      (param_1->sb).p.ptr64 = (ulong64)(pcVar9 + 1);
-      pbVar3 = (byte *)param_1->p;
-      if (pbVar3 < param_1->pe) {
+      (ls->sb).p.ptr64 = (ulong64)(pcVar9 + 1);
+      pbVar3 = (byte *)ls->p;
+      if (pbVar3 < ls->pe) {
         uVar7 = (uint)*pbVar3;
-        param_1->p = (char *)(pbVar3 + 1);
+        ls->p = (char *)(pbVar3 + 1);
       }
       else {
-        uVar7 = lex_more(param_1);
+        uVar7 = lex_more(ls);
       }
-      param_1->c = uVar7;
+      ls->c = uVar7;
       if (uVar7 == 0x2e) {
-        pbVar3 = (byte *)param_1->p;
-        if (pbVar3 < param_1->pe) {
+        pbVar3 = (byte *)ls->p;
+        if (pbVar3 < ls->pe) {
           uVar7 = (uint)*pbVar3;
-          param_1->p = (char *)(pbVar3 + 1);
+          ls->p = (char *)(pbVar3 + 1);
         }
         else {
-          uVar7 = lex_more(param_1);
+          uVar7 = lex_more(ls);
         }
-        param_1->c = uVar7;
+        ls->c = uVar7;
         if (uVar7 == 0x2e) {
-          pbVar3 = (byte *)param_1->p;
-          if (pbVar3 < param_1->pe) {
+          pbVar3 = (byte *)ls->p;
+          if (pbVar3 < ls->pe) {
             bVar2 = *pbVar3;
-            param_1->p = (char *)(pbVar3 + 1);
-            param_1->c = (uint)bVar2;
+            ls->p = (char *)(pbVar3 + 1);
+            ls->c = (uint)bVar2;
             return 0x118;
           }
-          iVar8 = lex_more(param_1);
-          param_1->c = iVar8;
+          iVar8 = lex_more(ls);
+          ls->c = iVar8;
           return 0x118;
         }
         return 0x117;
@@ -879,163 +877,162 @@ int __cdecl lex_scan(LexState *param_1,TValue *param_2)
       }
       goto LAB_14380f8c1;
     case 0x3a:
-      pbVar3 = (byte *)param_1->p;
-      if (pbVar3 < param_1->pe) {
+      pbVar3 = (byte *)ls->p;
+      if (pbVar3 < ls->pe) {
         uVar7 = (uint)*pbVar3;
-        param_1->p = (char *)(pbVar3 + 1);
+        ls->p = (char *)(pbVar3 + 1);
       }
       else {
-        uVar7 = lex_more(param_1);
+        uVar7 = lex_more(ls);
       }
-      param_1->c = uVar7;
+      ls->c = uVar7;
       if (uVar7 != 0x3a) {
         return 0x3a;
       }
-      pbVar3 = (byte *)param_1->p;
-      if (pbVar3 < param_1->pe) {
+      pbVar3 = (byte *)ls->p;
+      if (pbVar3 < ls->pe) {
         bVar2 = *pbVar3;
-        param_1->p = (char *)(pbVar3 + 1);
-        param_1->c = (uint)bVar2;
+        ls->p = (char *)(pbVar3 + 1);
+        ls->c = (uint)bVar2;
         return 0x11d;
       }
-      iVar8 = lex_more(param_1);
-      param_1->c = iVar8;
+      iVar8 = lex_more(ls);
+      ls->c = iVar8;
       return 0x11d;
     case 0x3c:
-      pbVar3 = (byte *)param_1->p;
-      if (pbVar3 < param_1->pe) {
+      pbVar3 = (byte *)ls->p;
+      if (pbVar3 < ls->pe) {
         uVar7 = (uint)*pbVar3;
-        param_1->p = (char *)(pbVar3 + 1);
+        ls->p = (char *)(pbVar3 + 1);
       }
       else {
-        uVar7 = lex_more(param_1);
+        uVar7 = lex_more(ls);
       }
-      param_1->c = uVar7;
+      ls->c = uVar7;
       if (uVar7 != 0x3d) {
         return 0x3c;
       }
-      pbVar3 = (byte *)param_1->p;
-      if (pbVar3 < param_1->pe) {
+      pbVar3 = (byte *)ls->p;
+      if (pbVar3 < ls->pe) {
         bVar2 = *pbVar3;
-        param_1->p = (char *)(pbVar3 + 1);
-        param_1->c = (uint)bVar2;
+        ls->p = (char *)(pbVar3 + 1);
+        ls->c = (uint)bVar2;
         return 0x11b;
       }
-      iVar8 = lex_more(param_1);
-      param_1->c = iVar8;
+      iVar8 = lex_more(ls);
+      ls->c = iVar8;
       return 0x11b;
     case 0x3d:
-      pbVar3 = (byte *)param_1->p;
-      if (pbVar3 < param_1->pe) {
+      pbVar3 = (byte *)ls->p;
+      if (pbVar3 < ls->pe) {
         uVar7 = (uint)*pbVar3;
-        param_1->p = (char *)(pbVar3 + 1);
+        ls->p = (char *)(pbVar3 + 1);
       }
       else {
-        uVar7 = lex_more(param_1);
+        uVar7 = lex_more(ls);
       }
-      param_1->c = uVar7;
+      ls->c = uVar7;
       if (uVar7 != 0x3d) {
         return 0x3d;
       }
-      pbVar3 = (byte *)param_1->p;
-      if (pbVar3 < param_1->pe) {
+      pbVar3 = (byte *)ls->p;
+      if (pbVar3 < ls->pe) {
         bVar2 = *pbVar3;
-        param_1->p = (char *)(pbVar3 + 1);
-        param_1->c = (uint)bVar2;
+        ls->p = (char *)(pbVar3 + 1);
+        ls->c = (uint)bVar2;
         return 0x119;
       }
-      iVar8 = lex_more(param_1);
-      param_1->c = iVar8;
+      iVar8 = lex_more(ls);
+      ls->c = iVar8;
       return 0x119;
     case 0x3e:
-      pbVar3 = (byte *)param_1->p;
-      if (pbVar3 < param_1->pe) {
+      pbVar3 = (byte *)ls->p;
+      if (pbVar3 < ls->pe) {
         uVar7 = (uint)*pbVar3;
-        param_1->p = (char *)(pbVar3 + 1);
+        ls->p = (char *)(pbVar3 + 1);
       }
       else {
-        uVar7 = lex_more(param_1);
+        uVar7 = lex_more(ls);
       }
-      param_1->c = uVar7;
+      ls->c = uVar7;
       if (uVar7 != 0x3d) {
         return 0x3e;
       }
-      pbVar3 = (byte *)param_1->p;
-      if (pbVar3 < param_1->pe) {
+      pbVar3 = (byte *)ls->p;
+      if (pbVar3 < ls->pe) {
         bVar2 = *pbVar3;
-        param_1->p = (char *)(pbVar3 + 1);
-        param_1->c = (uint)bVar2;
+        ls->p = (char *)(pbVar3 + 1);
+        ls->c = (uint)bVar2;
         return 0x11a;
       }
-      iVar8 = lex_more(param_1);
-      param_1->c = iVar8;
+      iVar8 = lex_more(ls);
+      ls->c = iVar8;
       return 0x11a;
     case 0x5b:
-      iVar8 = lex_skipeq(param_1);
+      iVar8 = lex_skipeq(ls);
       if (-1 < iVar8) {
-        lex_longstring(param_1,param_2,iVar8);
+        lex_longstring(ls,tv,iVar8);
         return 0x120;
       }
       if (iVar8 == -1) {
         return 0x5b;
       }
                     /* WARNING: Subroutine does not return */
-      lj_lex_error(param_1,0x120,LJ_ERR_XLDELIM);
+      lj_lex_error(ls,0x120,LJ_ERR_XLDELIM);
     case 0x7e:
-      pbVar3 = (byte *)param_1->p;
-      if (pbVar3 < param_1->pe) {
+      pbVar3 = (byte *)ls->p;
+      if (pbVar3 < ls->pe) {
         uVar7 = (uint)*pbVar3;
-        param_1->p = (char *)(pbVar3 + 1);
+        ls->p = (char *)(pbVar3 + 1);
       }
       else {
-        uVar7 = lex_more(param_1);
+        uVar7 = lex_more(ls);
       }
-      param_1->c = uVar7;
+      ls->c = uVar7;
       if (uVar7 != 0x3d) {
         return 0x7e;
       }
-      pbVar3 = (byte *)param_1->p;
-      if (pbVar3 < param_1->pe) {
+      pbVar3 = (byte *)ls->p;
+      if (pbVar3 < ls->pe) {
         bVar2 = *pbVar3;
-        param_1->p = (char *)(pbVar3 + 1);
-        param_1->c = (uint)bVar2;
+        ls->p = (char *)(pbVar3 + 1);
+        ls->c = (uint)bVar2;
         return 0x11c;
       }
-      iVar8 = lex_more(param_1);
-      param_1->c = iVar8;
+      iVar8 = lex_more(ls);
+      ls->c = iVar8;
       return 0x11c;
     case -1:
       return 0x121;
     }
-    uVar11 = (ulonglong)param_1->c;
+    uVar11 = (ulonglong)ls->c;
     uVar1 = ""[uVar11 + 1];
   }
   if ((""[(longlong)iVar8 + 1] & 8) == 0) {
     do {
-      if ((int)(param_1->sb).e.ptr64 == (int)(param_1->sb).p.ptr64) {
-        pcVar9 = lj_buf_more2(&param_1->sb,1);
+      if ((int)(ls->sb).e.ptr64 == (int)(ls->sb).p.ptr64) {
+        pcVar9 = lj_buf_more2(&ls->sb,1);
       }
       else {
-        pcVar9 = (char *)(param_1->sb).p.ptr64;
+        pcVar9 = (char *)(ls->sb).p.ptr64;
       }
       *pcVar9 = (char)uVar11;
-      (param_1->sb).p.ptr64 = (ulong64)(pcVar9 + 1);
-      pbVar3 = (byte *)param_1->p;
-      if (pbVar3 < param_1->pe) {
+      (ls->sb).p.ptr64 = (ulong64)(pcVar9 + 1);
+      pbVar3 = (byte *)ls->p;
+      if (pbVar3 < ls->pe) {
         uVar11 = (ulonglong)*pbVar3;
-        param_1->p = (char *)(pbVar3 + 1);
+        ls->p = (char *)(pbVar3 + 1);
       }
       else {
-        uVar7 = lex_more(param_1);
+        uVar7 = lex_more(ls);
         uVar11 = (ulonglong)uVar7;
       }
-      param_1->c = (int)uVar11;
+      ls->c = (int)uVar11;
     } while ((char)""[(longlong)(int)uVar11 + 1] < '\0');
-    pGVar10 = lj_parse_keepstr(param_1,(char *)(param_1->sb).b.ptr64,
-                               (ulonglong)
-                               (uint)((int)(param_1->sb).p.ptr64 - (int)(param_1->sb).b.ptr64));
-    plVar4 = param_1->L;
-    param_2->_s_4 = (TValue_s_4)((ulonglong)pGVar10 | 0xfffd800000000000);
+    pGVar10 = lj_parse_keepstr(ls,(char *)(ls->sb).b.ptr64,
+                               (ulonglong)(uint)((int)(ls->sb).p.ptr64 - (int)(ls->sb).b.ptr64));
+    plVar4 = ls->L;
+    tv->_s_4 = (TValue_s_4)((ulonglong)pGVar10 | 0xfffd800000000000);
     uVar7 = (int)SUB84((ulonglong)pGVar10 | 0xfffd800000000000,4) >> 0xf;
     if (((0xfffffff6 < uVar7 + 4) &&
         ((~uVar7 != (uint)*(byte *)(((ulonglong)pGVar10 & 0x7fffffffffff) + 9) ||
@@ -1059,7 +1056,7 @@ int __cdecl lex_scan(LexState *param_1,TValue *param_2)
   }
   else {
 LAB_14380f8c1:
-    lex_number(param_1,param_2);
+    lex_number(ls,tv);
     iVar8 = 0x11e;
   }
   return iVar8;
@@ -1068,7 +1065,7 @@ LAB_14380f8c1:
 
 // 14380E670  lj_lex_setup  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_lex.c:395)
 
-int __cdecl lj_lex_setup(lua_State *param_1,LexState *param_2)
+int __cdecl lj_lex_setup(lua_State *L,LexState *ls)
 
 {
   byte *pbVar1;
@@ -1081,69 +1078,69 @@ int __cdecl lj_lex_setup(lua_State *param_1,LexState *param_2)
   GCstr *pGVar8;
   
   bVar5 = false;
-  param_2->L = param_1;
-  param_2->fs = (FuncState *)0x0;
-  param_2->p = (char *)0x0;
-  param_2->pe = (char *)0x0;
-  param_2->vstack = (VarInfo *)0x0;
-  param_2->sizevstack = 0;
-  param_2->vtop = 0;
-  param_2->bcstack = (BCInsLine *)0x0;
-  param_2->sizebcstack = 0;
-  param_2->tok = 0;
-  param_2->lookahead = 0x121;
-  param_2->linenumber = 1;
-  param_2->lastline = 1;
-  uVar6 = lex_more(param_2);
-  param_2->c = uVar6;
+  ls->L = L;
+  ls->fs = (FuncState *)0x0;
+  ls->p = (char *)0x0;
+  ls->pe = (char *)0x0;
+  ls->vstack = (VarInfo *)0x0;
+  ls->sizevstack = 0;
+  ls->vtop = 0;
+  ls->bcstack = (BCInsLine *)0x0;
+  ls->sizebcstack = 0;
+  ls->tok = 0;
+  ls->lookahead = 0x121;
+  ls->linenumber = 1;
+  ls->lastline = 1;
+  uVar6 = lex_more(ls);
+  ls->c = uVar6;
   if (uVar6 == 0xef) {
-    pcVar2 = param_2->p;
+    pcVar2 = ls->p;
     pbVar1 = (byte *)(pcVar2 + 2);
-    if (((pbVar1 <= param_2->pe) && (*pcVar2 == -0x45)) && (bVar5 = false, pcVar2[1] == -0x41)) {
-      param_2->p = (char *)pbVar1;
-      if (pbVar1 < param_2->pe) {
+    if (((pbVar1 <= ls->pe) && (*pcVar2 == -0x45)) && (bVar5 = false, pcVar2[1] == -0x41)) {
+      ls->p = (char *)pbVar1;
+      if (pbVar1 < ls->pe) {
         uVar6 = (uint)*pbVar1;
-        param_2->p = pcVar2 + 3;
+        ls->p = pcVar2 + 3;
       }
       else {
-        uVar6 = lex_more(param_2);
+        uVar6 = lex_more(ls);
       }
-      param_2->c = uVar6;
+      ls->c = uVar6;
       bVar5 = true;
     }
   }
   if (uVar6 == 0x23) {
     do {
-      pbVar1 = (byte *)param_2->p;
-      if (pbVar1 < param_2->pe) {
+      pbVar1 = (byte *)ls->p;
+      if (pbVar1 < ls->pe) {
         uVar6 = (uint)*pbVar1;
-        param_2->p = (char *)(pbVar1 + 1);
+        ls->p = (char *)(pbVar1 + 1);
       }
       else {
-        uVar6 = lex_more(param_2);
+        uVar6 = lex_more(ls);
       }
-      param_2->c = uVar6;
+      ls->c = uVar6;
       if (uVar6 == 0xffffffff) {
         return 0;
       }
     } while ((uVar6 != 10) && (uVar6 != 0xd));
-    lex_newline(param_2);
-    uVar6 = param_2->c;
+    lex_newline(ls);
+    uVar6 = ls->c;
     bVar5 = true;
   }
   if (uVar6 != 0x1b) {
     return 0;
   }
   if (bVar5) {
-    pTVar3 = param_1->top;
-    param_1->top = pTVar3 + 1;
-    pGVar8 = lj_err_str(param_1,LJ_ERR_BCBAD);
+    pTVar3 = L->top;
+    L->top = pTVar3 + 1;
+    pGVar8 = lj_err_str(L,LJ_ERR_BCBAD);
     pTVar3->_s_4 = (TValue_s_4)((ulonglong)pGVar8 | 0xfffd800000000000);
     uVar6 = (int)SUB84((ulonglong)pGVar8 | 0xfffd800000000000,4) >> 0xf;
     if (((0xfffffff6 < uVar6 + 4) &&
         ((~uVar6 != (uint)*(byte *)(((ulonglong)pGVar8 & 0x7fffffffffff) + 9) ||
-         ((~*(byte *)((param_1->glref).ptr64 + 0x40) &
-           *(byte *)(((ulonglong)pGVar8 & 0x7fffffffffff) + 8) & 3) != 0)))) &&
+         ((~*(byte *)((L->glref).ptr64 + 0x40) & *(byte *)(((ulonglong)pGVar8 & 0x7fffffffffff) + 8)
+          & 3) != 0)))) &&
        (iVar7 = CoreAssert_Handler_AssertTypeAssert
                           ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_obj.h"
                            ,0x36e,
@@ -1154,7 +1151,7 @@ int __cdecl lj_lex_setup(lua_State *param_1,LexState *param_2)
       return iVar7;
     }
                     /* WARNING: Subroutine does not return */
-    lj_err_throw(param_1,3);
+    lj_err_throw(L,3);
   }
   return 1;
 }
@@ -1162,7 +1159,7 @@ int __cdecl lj_lex_setup(lua_State *param_1,LexState *param_2)
 
 // 14380E840  lj_lex_cleanup  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_lex.c:442)
 
-void __cdecl lj_lex_cleanup(lua_State *param_1,LexState *param_2)
+void __cdecl lj_lex_cleanup(lua_State *L,LexState *ls)
 
 {
   uint uVar1;
@@ -1172,17 +1169,17 @@ void __cdecl lj_lex_cleanup(lua_State *param_1,LexState *param_2)
   ulong64 uVar5;
   ulonglong uVar6;
   
-  uVar1 = param_2->sizebcstack;
-  uVar2 = (param_1->glref).ptr64;
-  pBVar3 = param_2->bcstack;
+  uVar1 = ls->sizebcstack;
+  uVar2 = (L->glref).ptr64;
+  pBVar3 = ls->bcstack;
   *(longlong *)(uVar2 + 0x30) = *(longlong *)(uVar2 + 0x30) + (ulonglong)uVar1 * -8;
   (**(code **)(uVar2 + 0x10))(*(undefined8 *)(uVar2 + 0x18),pBVar3,(ulonglong)uVar1 * 8,0);
-  uVar1 = param_2->sizevstack;
-  pVVar4 = param_2->vstack;
+  uVar1 = ls->sizevstack;
+  pVVar4 = ls->vstack;
   *(longlong *)(uVar2 + 0x30) = *(longlong *)(uVar2 + 0x30) + (ulonglong)uVar1 * -0x18;
   (**(code **)(uVar2 + 0x10))(*(undefined8 *)(uVar2 + 0x18),pVVar4,(ulonglong)uVar1 * 0x18,0);
-  uVar6 = (ulonglong)(uint)((int)(param_2->sb).e.ptr64 - (int)(param_2->sb).b.ptr64);
-  uVar5 = (param_2->sb).b.ptr64;
+  uVar6 = (ulonglong)(uint)((int)(ls->sb).e.ptr64 - (int)(ls->sb).b.ptr64);
+  uVar5 = (ls->sb).b.ptr64;
   *(longlong *)(uVar2 + 0x30) = *(longlong *)(uVar2 + 0x30) - uVar6;
                     /* WARNING: Could not recover jumptable at 0x00014380e8b9. Too many branches */
                     /* WARNING: Treating indirect jump as call */
@@ -1193,34 +1190,34 @@ void __cdecl lj_lex_cleanup(lua_State *param_1,LexState *param_2)
 
 // 14380E8D0  lj_lex_next  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_lex.c:451)
 
-void __cdecl lj_lex_next(LexState *param_1)
+void __cdecl lj_lex_next(LexState *ls)
 
 {
   int iVar1;
   
-  iVar1 = param_1->lookahead;
-  param_1->lastline = param_1->linenumber;
+  iVar1 = ls->lookahead;
+  ls->lastline = ls->linenumber;
   if (iVar1 == 0x121) {
-    iVar1 = lex_scan(param_1,&param_1->tokval);
-    param_1->tok = iVar1;
+    iVar1 = lex_scan(ls,&ls->tokval);
+    ls->tok = iVar1;
     return;
   }
-  param_1->tokval = param_1->lookaheadval;
-  param_1->lookahead = 0x121;
-  param_1->tok = iVar1;
+  ls->tokval = ls->lookaheadval;
+  ls->lookahead = 0x121;
+  ls->tok = iVar1;
   return;
 }
 
 
 // 14380E920  lj_lex_lookahead  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_lex.c:464)
 
-int __cdecl lj_lex_lookahead(LexState *param_1)
+int __cdecl lj_lex_lookahead(LexState *ls)
 
 {
   code *pcVar1;
   int iVar2;
   
-  if (param_1->lookahead != 0x121) {
+  if (ls->lookahead != 0x121) {
     iVar2 = CoreAssert_Handler_AssertTypeAssert
                       ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_lex.c"
                        ,0x1d1,"ls->lookahead == TK_eof");
@@ -1230,82 +1227,82 @@ int __cdecl lj_lex_lookahead(LexState *param_1)
       return iVar2;
     }
   }
-  iVar2 = lex_scan(param_1,&param_1->lookaheadval);
-  param_1->lookahead = iVar2;
+  iVar2 = lex_scan(ls,&ls->lookaheadval);
+  ls->lookahead = iVar2;
   return iVar2;
 }
 
 
 // 14380E980  lj_lex_token2str  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_lex.c:472)
 
-char * __cdecl lj_lex_token2str(LexState *param_1,int param_2)
+char * __cdecl lj_lex_token2str(LexState *ls,int tok)
 
 {
   char *pcVar1;
   
-  if (0x100 < param_2) {
+  if (0x100 < tok) {
     return *(char **)(
                      "__index__newindex__gc__mode__eq__len__lt__le__concat__call__add__sub__mul__div__mod__pow__unm__metatable__tostring__new"
-                     + (longlong)param_2 * 8 + 0x38);
+                     + (longlong)tok * 8 + 0x38);
   }
   pcVar1 = "%c";
-  if ((""[(longlong)param_2 + 1] & 1) != 0) {
+  if ((""[(longlong)tok + 1] & 1) != 0) {
     pcVar1 = "char(%d)";
   }
-  pcVar1 = lj_strfmt_pushf(param_1->L,pcVar1);
+  pcVar1 = lj_strfmt_pushf(ls->L,pcVar1);
   return pcVar1;
 }
 
 
 // 14380E9D0  lj_lex_error  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_lex.c:483)
 
-void __cdecl lj_lex_error(LexState *param_1,int param_2,ErrMsg param_3)
+void __cdecl lj_lex_error(LexState *ls,int tok,ErrMsg em)
 
 {
   char *pcVar1;
   char local_res20 [8];
   
-  if (param_2 == 0) {
+  if (tok == 0) {
     pcVar1 = (char *)0x0;
   }
-  else if (param_2 - 0x11eU < 3) {
-    if ((int)(param_1->sb).e.ptr64 == (int)(param_1->sb).p.ptr64) {
-      pcVar1 = lj_buf_more2(&param_1->sb,1);
+  else if (tok - 0x11eU < 3) {
+    if ((int)(ls->sb).e.ptr64 == (int)(ls->sb).p.ptr64) {
+      pcVar1 = lj_buf_more2(&ls->sb,1);
     }
     else {
-      pcVar1 = (char *)(param_1->sb).p.ptr64;
+      pcVar1 = (char *)(ls->sb).p.ptr64;
     }
     *pcVar1 = '\0';
-    (param_1->sb).p.ptr64 = (ulong64)(pcVar1 + 1);
-    pcVar1 = (char *)(param_1->sb).b.ptr64;
+    (ls->sb).p.ptr64 = (ulong64)(pcVar1 + 1);
+    pcVar1 = (char *)(ls->sb).b.ptr64;
   }
   else {
-    pcVar1 = lj_lex_token2str(param_1,param_2);
+    pcVar1 = lj_lex_token2str(ls,tok);
   }
                     /* WARNING: Subroutine does not return */
-  lj_err_lex(param_1->L,param_1->chunkname,pcVar1,param_1->linenumber,param_3,local_res20);
+  lj_err_lex(ls->L,ls->chunkname,pcVar1,ls->linenumber,em,local_res20);
 }
 
 
 // 14380EA70  lj_lex_init  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_lex.c:501)
 
-void __cdecl lj_lex_init(lua_State *param_1)
+void __cdecl lj_lex_init(lua_State *L)
 
 {
   char cVar1;
   GCstr *pGVar2;
   char **ppcVar3;
   uint uVar4;
-  ulong64 uVar5;
+  ulong64 lenx;
   
   ppcVar3 = tokennames;
   uVar4 = 0;
   do {
-    uVar5 = 0xffffffffffffffff;
+    lenx = 0xffffffffffffffff;
     do {
-      uVar5 = uVar5 + 1;
-    } while ((*ppcVar3)[uVar5] != '\0');
-    pGVar2 = lj_str_new(param_1,*ppcVar3,uVar5);
+      lenx = lenx + 1;
+    } while ((*ppcVar3)[lenx] != '\0');
+    pGVar2 = lj_str_new(L,*ppcVar3,lenx);
     cVar1 = (char)uVar4;
     ppcVar3 = ppcVar3 + 1;
     uVar4 = uVar4 + 1;

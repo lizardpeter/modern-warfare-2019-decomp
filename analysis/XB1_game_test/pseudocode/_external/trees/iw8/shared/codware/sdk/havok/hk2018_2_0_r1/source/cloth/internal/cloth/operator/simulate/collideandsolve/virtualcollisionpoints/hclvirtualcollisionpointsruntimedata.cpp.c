@@ -5,9 +5,10 @@
 
 void __thiscall
 hclVirtualCollisionPointsRuntimeData::update
-          (hclVirtualCollisionPointsRuntimeData *this,hclSimClothData *param_1,
-          hkArray<hkVector4f,hkContainerHeapAllocator> *param_2,
-          hkArray<hkVector4f,hkContainerHeapAllocator> *param_3,hkSimdFloat32 *param_4)
+          (hclVirtualCollisionPointsRuntimeData *this,hclSimClothData *simClothData,
+          hkArray<hkVector4f,hkContainerHeapAllocator> *realParticlePositions,
+          hkArray<hkVector4f,hkContainerHeapAllocator> *realParticlePositionsPrevious,
+          hkSimdFloat32 *collisionTolerance)
 
 {
   float fVar1;
@@ -52,28 +53,32 @@ hclVirtualCollisionPointsRuntimeData::update
   auVar29 = ZEXT1664(auVar28);
   local_res8 = 0;
   _Var26 = g_vectorfConstants[0x24];
-  if (0 < *(int *)&param_2->field_0x8) {
+  if (0 < *(int *)&realParticlePositions->field_0x8) {
     do {
-      if ((*(float *)(local_res8 * 0x10 + *(longlong *)&param_1->m_particleDatas) != 0.0) &&
+      if ((*(float *)(local_res8 * 0x10 + *(longlong *)&simClothData->m_particleDatas) != 0.0) &&
          (uVar16 = *(ushort *)
-                    (*(longlong *)&(param_1->m_virtualCollisionPointsData).m_edgeFanIndicesLandscape
-                    + local_res8 * 2), uVar16 != 0xffff)) {
-        lVar3 = *(longlong *)&(param_1->m_virtualCollisionPointsData).m_edgeFansLandscape;
+                    (*(longlong *)
+                      &(simClothData->m_virtualCollisionPointsData).m_edgeFanIndicesLandscape +
+                    local_res8 * 2), uVar16 != 0xffff)) {
+        lVar3 = *(longlong *)&(simClothData->m_virtualCollisionPointsData).m_edgeFansLandscape;
         uVar18 = 0;
         uVar13 = (ulonglong)uVar16;
         lVar17 = (ulonglong)*(ushort *)(lVar3 + uVar13 * 8) * 0x10;
-        auVar8 = *(undefined1 (*) [16])(*(longlong *)param_2 + lVar17);
-        auVar28 = *(undefined1 (*) [16])(*(longlong *)param_3 + lVar17);
+        auVar8 = *(undefined1 (*) [16])(*(longlong *)realParticlePositions + lVar17);
+        auVar28 = *(undefined1 (*) [16])(*(longlong *)realParticlePositionsPrevious + lVar17);
         if (*(char *)(lVar3 + 6 + uVar13 * 8) != '\0') {
           do {
-            lVar17 = *(longlong *)&(param_1->m_virtualCollisionPointsData).m_edgesLandscape;
-            lVar4 = *(longlong *)&(param_1->m_virtualCollisionPointsData).m_edgeDictionaryEntries;
+            lVar17 = *(longlong *)&(simClothData->m_virtualCollisionPointsData).m_edgesLandscape;
+            lVar4 = *(longlong *)
+                     &(simClothData->m_virtualCollisionPointsData).m_edgeDictionaryEntries;
             uVar19 = (ulonglong)(ushort)(uVar18 + *(short *)(lVar3 + 2 + uVar13 * 8));
             uVar14 = (ulonglong)*(ushort *)(lVar17 + 2 + uVar19 * 4);
             bVar20 = 0;
             lVar17 = (ulonglong)*(ushort *)(lVar17 + uVar19 * 4) * 0x10;
-            auVar9 = vsubps_avx(*(undefined1 (*) [16])(*(longlong *)param_2 + lVar17),auVar8);
-            auVar10 = vsubps_avx(*(undefined1 (*) [16])(*(longlong *)param_3 + lVar17),auVar28);
+            auVar9 = vsubps_avx(*(undefined1 (*) [16])(*(longlong *)realParticlePositions + lVar17),
+                                auVar8);
+            auVar10 = vsubps_avx(*(undefined1 (*) [16])
+                                  (*(longlong *)realParticlePositionsPrevious + lVar17),auVar28);
             if (*(char *)(lVar4 + 2 + uVar14 * 4) != '\0') {
               lVar17 = lVar21 << 4;
               do {
@@ -81,7 +86,7 @@ hclVirtualCollisionPointsRuntimeData::update
                 lVar21 = lVar21 + 1;
                 bVar20 = bVar20 + 1;
                 fVar1 = *(float *)(*(longlong *)
-                                    &(param_1->m_virtualCollisionPointsData).
+                                    &(simClothData->m_virtualCollisionPointsData).
                                      m_edgeBarycentricsDictionary +
                                   (ulonglong)(ushort)(uVar16 + *(short *)(lVar4 + uVar14 * 4)) * 4);
                 auVar22._0_4_ = auVar9._0_4_ * fVar1 + auVar8._0_4_;
@@ -111,32 +116,37 @@ hclVirtualCollisionPointsRuntimeData::update
         }
         uVar16 = *(ushort *)
                   (*(longlong *)
-                    &(param_1->m_virtualCollisionPointsData).m_triangleFanIndicesLandscape +
+                    &(simClothData->m_virtualCollisionPointsData).m_triangleFanIndicesLandscape +
                   local_res8 * 2);
         if (uVar16 != 0xffff) {
-          lVar3 = *(longlong *)&(param_1->m_virtualCollisionPointsData).m_triangleFansLandscape;
+          lVar3 = *(longlong *)&(simClothData->m_virtualCollisionPointsData).m_triangleFansLandscape
+          ;
           uVar18 = 0;
           uVar19 = (ulonglong)uVar16;
           uVar13 = (ulonglong)*(ushort *)(lVar3 + uVar19 * 8);
-          auVar8 = *(undefined1 (*) [16])(*(longlong *)param_2 + uVar13 * 0x10);
-          auVar28 = *(undefined1 (*) [16])(*(longlong *)param_3 + uVar13 * 0x10);
+          auVar8 = *(undefined1 (*) [16])(*(longlong *)realParticlePositions + uVar13 * 0x10);
+          auVar28 = *(undefined1 (*) [16])
+                     (*(longlong *)realParticlePositionsPrevious + uVar13 * 0x10);
           if (*(char *)(lVar3 + 6 + uVar19 * 8) != '\0') {
             do {
-              lVar17 = *(longlong *)&(param_1->m_virtualCollisionPointsData).m_trianglesLandscape;
+              lVar17 = *(longlong *)
+                        &(simClothData->m_virtualCollisionPointsData).m_trianglesLandscape;
               lVar4 = *(longlong *)
-                       &(param_1->m_virtualCollisionPointsData).m_triangleDictionaryEntries;
+                       &(simClothData->m_virtualCollisionPointsData).m_triangleDictionaryEntries;
               uVar13 = (ulonglong)(ushort)(uVar18 + *(short *)(lVar3 + 2 + uVar19 * 8));
               uVar14 = (ulonglong)*(ushort *)(lVar17 + uVar13 * 6);
-              auVar9 = vsubps_avx(*(undefined1 (*) [16])(*(longlong *)param_2 + uVar14 * 0x10),
-                                  auVar8);
+              auVar9 = vsubps_avx(*(undefined1 (*) [16])
+                                   (*(longlong *)realParticlePositions + uVar14 * 0x10),auVar8);
               uVar15 = (ulonglong)*(ushort *)(lVar17 + 2 + uVar13 * 6);
               uVar13 = (ulonglong)*(ushort *)(lVar17 + 4 + uVar13 * 6);
-              auVar10 = vsubps_avx(*(undefined1 (*) [16])(*(longlong *)param_3 + uVar14 * 0x10),
+              auVar10 = vsubps_avx(*(undefined1 (*) [16])
+                                    (*(longlong *)realParticlePositionsPrevious + uVar14 * 0x10),
                                    auVar28);
               bVar20 = 0;
-              auVar22 = vsubps_avx(*(undefined1 (*) [16])(*(longlong *)param_2 + uVar15 * 0x10),
-                                   auVar8);
-              auVar6 = vsubps_avx(*(undefined1 (*) [16])(*(longlong *)param_3 + uVar15 * 0x10),
+              auVar22 = vsubps_avx(*(undefined1 (*) [16])
+                                    (*(longlong *)realParticlePositions + uVar15 * 0x10),auVar8);
+              auVar6 = vsubps_avx(*(undefined1 (*) [16])
+                                   (*(longlong *)realParticlePositionsPrevious + uVar15 * 0x10),
                                   auVar28);
               if (*(char *)(lVar4 + 2 + uVar13 * 4) != '\0') {
                 lVar17 = lVar21 << 4;
@@ -145,8 +155,8 @@ hclVirtualCollisionPointsRuntimeData::update
                   uVar14 = (ulonglong)(ushort)((ushort)bVar20 + *(short *)(lVar4 + uVar13 * 4));
                   bVar20 = bVar20 + 1;
                   lVar5 = *(longlong *)
-                           &(param_1->m_virtualCollisionPointsData).m_triangleBarycentricsDictionary
-                  ;
+                           &(simClothData->m_virtualCollisionPointsData).
+                            m_triangleBarycentricsDictionary;
                   fVar1 = *(float *)(lVar5 + uVar14 * 8);
                   fVar2 = *(float *)(lVar5 + 4 + uVar14 * 8);
                   auVar25._0_4_ = fVar1 * auVar9._0_4_ + auVar8._0_4_ + fVar2 * auVar22._0_4_;
@@ -180,13 +190,13 @@ hclVirtualCollisionPointsRuntimeData::update
       auVar28 = auVar29._0_16_;
       uVar16 = (short)local_res8 + 1;
       local_res8 = (ulonglong)uVar16;
-    } while ((int)(uint)uVar16 < *(int *)&param_2->field_0x8);
+    } while ((int)(uint)uVar16 < *(int *)&realParticlePositions->field_0x8);
   }
-  fVar1 = (param_4->m_real).m128_f32[0];
-  fVar2 = (param_4->m_real).m128_f32[1];
-  fVar11 = (param_4->m_real).m128_f32[2];
-  fVar12 = (param_4->m_real).m128_f32[3];
-  _Var26.m128_f32 = (float  [4])vsubps_avx(_Var26.m128_f32,param_4->m_real);
+  fVar1 = (collisionTolerance->m_real).m128_f32[0];
+  fVar2 = (collisionTolerance->m_real).m128_f32[1];
+  fVar11 = (collisionTolerance->m_real).m128_f32[2];
+  fVar12 = (collisionTolerance->m_real).m128_f32[3];
+  _Var26.m128_f32 = (float  [4])vsubps_avx(_Var26.m128_f32,collisionTolerance->m_real);
   (this->m_landscapeCollisionParticlesAabb).m_min.m_quad = _Var26;
   (this->m_landscapeCollisionParticlesAabb).m_max.m_quad.m128_f32[0] = auVar28._0_4_ + fVar1;
   (this->m_landscapeCollisionParticlesAabb).m_max.m_quad.m128_f32[1] = auVar28._4_4_ + fVar2;
@@ -198,10 +208,10 @@ hclVirtualCollisionPointsRuntimeData::update
 
 // 14395D320  VectorStream  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/internal/cloth/operator/simulate/collideandsolve/virtualcollisionpoints/hclvirtualcollisionpointsruntimedata.cpp:196)
 
-VectorStream * __thiscall hclVCP::VectorStream::VectorStream(VectorStream *this,void *param_1)
+VectorStream * __thiscall hclVCP::VectorStream::VectorStream(VectorStream *this,void *buffer)
 
 {
-  this->m_streamPtr = param_1;
+  this->m_streamPtr = buffer;
   this->m_streamPos = 0;
   return this;
 }
@@ -209,14 +219,14 @@ VectorStream * __thiscall hclVCP::VectorStream::VectorStream(VectorStream *this,
 
 // 14395D4A0  requestVectorBatch  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/internal/cloth/operator/simulate/collideandsolve/virtualcollisionpoints/hclvirtualcollisionpointsruntimedata.cpp:204)
 
-hkVector4f * __thiscall hclVCP::VectorStream::requestVectorBatch(VectorStream *this,uint param_1)
+hkVector4f * __thiscall hclVCP::VectorStream::requestVectorBatch(VectorStream *this,uint numVectors)
 
 {
   hkVector4f *phVar1;
   
   phVar1 = this->m_streamPtr;
-  this->m_streamPos = this->m_streamPos + param_1;
-  this->m_streamPtr = phVar1 + param_1;
+  this->m_streamPos = this->m_streamPos + numVectors;
+  this->m_streamPtr = phVar1 + numVectors;
   return phVar1;
 }
 
@@ -234,7 +244,7 @@ uint __thiscall hclVCP::VectorStream::bytesRequestedFromStream(VectorStream *thi
 
 uint __thiscall
 hclVirtualCollisionPointsRuntimeData::_getTempMemorySize
-          (hclVirtualCollisionPointsRuntimeData *this,hclSimClothData *param_1)
+          (hclVirtualCollisionPointsRuntimeData *this,hclSimClothData *simClothData)
 
 {
   ushort uVar1;
@@ -242,7 +252,7 @@ hclVirtualCollisionPointsRuntimeData::_getTempMemorySize
   VectorStream local_18;
   
   hclVCP::VectorStream::VectorStream(&local_18,(void *)0x0);
-  uVar1 = (param_1->m_virtualCollisionPointsData).m_numLandscapeVCPoints;
+  uVar1 = (simClothData->m_virtualCollisionPointsData).m_numLandscapeVCPoints;
   hclVCP::VectorStream::requestVectorBatch(&local_18,(uint)uVar1);
   hclVCP::VectorStream::requestVectorBatch(&local_18,(uint)uVar1);
   hclVCP::VectorStream::requestVectorBatch(&local_18,(uint)uVar1);
@@ -255,7 +265,8 @@ hclVirtualCollisionPointsRuntimeData::_getTempMemorySize
 
 uint __thiscall
 hclVirtualCollisionPointsRuntimeData::_prepareTempMemory
-          (hclVirtualCollisionPointsRuntimeData *this,hclSimClothData *param_1,void *param_2)
+          (hclVirtualCollisionPointsRuntimeData *this,hclSimClothData *simClothData,
+          void *operatorBuffer)
 
 {
   ushort uVar1;
@@ -265,11 +276,11 @@ hclVirtualCollisionPointsRuntimeData::_prepareTempMemory
   uint uStack_10;
   undefined4 uStack_c;
   
-  if ((param_1->m_virtualCollisionPointsData).m_numLandscapeVCPoints == 0) {
+  if ((simClothData->m_virtualCollisionPointsData).m_numLandscapeVCPoints == 0) {
     return 0;
   }
-  hclVCP::VectorStream::VectorStream(&local_28,param_2);
-  uVar1 = (param_1->m_virtualCollisionPointsData).m_numLandscapeVCPoints;
+  hclVCP::VectorStream::VectorStream(&local_28,operatorBuffer);
+  uVar1 = (simClothData->m_virtualCollisionPointsData).m_numLandscapeVCPoints;
   uVar2 = (uint)uVar1;
   local_18 = hclVCP::VectorStream::requestVectorBatch(&local_28,uVar2);
   (this->m_positions).m_data = local_18;

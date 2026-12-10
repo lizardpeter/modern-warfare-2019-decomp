@@ -6,7 +6,7 @@
 
 bool __thiscall
 hknpDeflectedLinearCast::QueryFilter::isCollisionEnabled
-          (QueryFilter *this,Enum param_1,uchar param_2,ulong64 param_3)
+          (QueryFilter *this,Enum queryType,uchar layerIndex,ulong64 userData)
 
 {
   undefined1 uVar1;
@@ -27,7 +27,7 @@ hknpDeflectedLinearCast::QueryFilter::isCollisionEnabled
 
 bool __thiscall
 hknpDeflectedLinearCast::QueryFilter::isCollisionEnabled
-          (QueryFilter *this,Enum param_1,hknpBodyId param_2,hknpBodyId param_3)
+          (QueryFilter *this,Enum queryType,hknpBodyId bodyIdA,hknpBodyId bodyIdB)
 
 {
   undefined1 uVar1;
@@ -48,12 +48,12 @@ hknpDeflectedLinearCast::QueryFilter::isCollisionEnabled
 
 bool __thiscall
 hknpDeflectedLinearCast::QueryFilter::isCollisionEnabled
-          (QueryFilter *this,Enum param_1,hknpQueryFilterData *param_2,hknpBody *param_3)
+          (QueryFilter *this,Enum queryType,hknpQueryFilterData *queryFilterData,hknpBody *body)
 
 {
   undefined1 uVar1;
   
-  if ((this->m_bodyFlagsToAccept & (uint)param_3->m_flags) == 0) {
+  if ((this->m_bodyFlagsToAccept & (uint)body->m_flags) == 0) {
     return false;
   }
   if (this->m_childFilter != (hknpCollisionFilter *)0x0) {
@@ -72,7 +72,8 @@ hknpDeflectedLinearCast::QueryFilter::isCollisionEnabled
 
 bool __thiscall
 hknpDeflectedLinearCast::QueryFilter::isCollisionEnabled
-          (QueryFilter *this,Enum param_1,bool param_2,FilterInput *param_3,FilterInput *param_4)
+          (QueryFilter *this,Enum queryType,bool targetShapeIsB,FilterInput *shapeInputA,
+          FilterInput *shapeInputB)
 
 {
   undefined1 uVar1;
@@ -83,8 +84,8 @@ hknpDeflectedLinearCast::QueryFilter::isCollisionEnabled
     lVar3 = 0;
     pBVar2 = &this->m_contacts->m_hitBodyInfo;
     do {
-      if (((pBVar2->m_shapeKey).m_value == (param_4->m_shapeKey).m_value) &&
-         ((pBVar2->m_bodyId).m_serialAndIndex == (param_4->m_body->m_id).m_serialAndIndex)) {
+      if (((pBVar2->m_shapeKey).m_value == (shapeInputB->m_shapeKey).m_value) &&
+         ((pBVar2->m_bodyId).m_serialAndIndex == (shapeInputB->m_body->m_id).m_serialAndIndex)) {
         return false;
       }
       lVar3 = lVar3 + 1;
@@ -107,7 +108,7 @@ hknpDeflectedLinearCast::QueryFilter::isCollisionEnabled
 
 int __thiscall
 hknpDeflectedLinearCast::QueryFilter::filterBodyPairs
-          (QueryFilter *this,hknpWorld *param_1,hknpBodyIdPair *param_2,int param_3)
+          (QueryFilter *this,hknpWorld *__formal,hknpBodyIdPair *__formal_2,int __formal_3)
 
 {
   return 0;
@@ -120,7 +121,7 @@ hknpDeflectedLinearCast::QueryFilter::filterBodyPairs
 
 void __thiscall
 hknpDeflectedLinearCast::FilteredQueryCollector::addHit
-          (FilteredQueryCollector *this,hknpCollisionResult *param_1)
+          (FilteredQueryCollector *this,hknpCollisionResult *hit)
 
 {
   hknpMaterialId hVar1;
@@ -129,19 +130,19 @@ hknpDeflectedLinearCast::FilteredQueryCollector::addHit
   longlong lVar4;
   
   lVar4 = *(longlong *)&(this->m_materialLibrary->m_materials).m_objects;
-  if ((*(char *)((ulonglong)(ushort)(param_1->m_hitBodyInfo).m_filterData.m_materialId * 0x70 + 0x30
-                + lVar4) != '\0') ||
-     ((hVar1 = (param_1->m_queryBodyInfo).m_filterData.m_materialId, hVar1 != (hknpMaterialId)0xffff
-      && (*(char *)((ulonglong)(ushort)hVar1 * 0x70 + 0x30 + lVar4) != '\0')))) {
+  if ((*(char *)((ulonglong)(ushort)(hit->m_hitBodyInfo).m_filterData.m_materialId * 0x70 + 0x30 +
+                lVar4) != '\0') ||
+     ((hVar1 = (hit->m_queryBodyInfo).m_filterData.m_materialId, hVar1 != (hknpMaterialId)0xffff &&
+      (*(char *)((ulonglong)(ushort)hVar1 * 0x70 + 0x30 + lVar4) != '\0')))) {
     return;
   }
   if (0 < this->m_numContacts) {
     lVar4 = 0;
     phVar3 = &(this->m_contacts->m_hitBodyInfo).m_shapeKey;
     do {
-      if ((param_1->m_hitBodyInfo).m_bodyId.m_serialAndIndex ==
+      if ((hit->m_hitBodyInfo).m_bodyId.m_serialAndIndex ==
           (((BodyInfo *)(phVar3 + -1))->m_bodyId).m_serialAndIndex) {
-        uVar2 = (param_1->m_hitBodyInfo).m_shapeKey.m_value;
+        uVar2 = (hit->m_hitBodyInfo).m_shapeKey.m_value;
         if (uVar2 == 0xffffffff) {
           return;
         }
@@ -153,7 +154,7 @@ hknpDeflectedLinearCast::FilteredQueryCollector::addHit
       phVar3 = phVar3 + 0x14;
     } while (lVar4 < this->m_numContacts);
   }
-  hknpClosestHitCollector::addHit((hknpClosestHitCollector *)this,param_1);
+  hknpClosestHitCollector::addHit((hknpClosestHitCollector *)this,hit);
   return;
 }
 
@@ -166,55 +167,55 @@ hknpDeflectedLinearCast::FilteredQueryCollector::addHit
 
 void __thiscall
 hknpDeflectedLinearCast::CheckStartCollector::addHit
-          (CheckStartCollector *this,hknpCollisionResult *param_1)
+          (CheckStartCollector *this,hknpCollisionResult *hit)
 
 {
   float fVar1;
   hknpMaterialId hVar2;
   Contact *pCVar3;
-  hkMemoryAllocator *phVar4;
-  longlong lVar5;
-  uint uVar6;
-  undefined1 auVar7 [16];
-  undefined1 auVar8 [64];
+  hkMemoryAllocator *mem;
+  longlong lVar4;
+  uint uVar5;
+  undefined1 auVar6 [16];
+  undefined1 auVar7 [64];
   undefined1 auStack_48 [40];
   ulonglong local_20;
   
   local_20 = __security_cookie ^ (ulonglong)auStack_48;
-  lVar5 = *(longlong *)&(this->m_materialLibrary->m_materials).m_objects;
-  if ((*(char *)((ulonglong)(ushort)(param_1->m_hitBodyInfo).m_filterData.m_materialId * 0x70 + 0x30
-                + lVar5) == '\0') &&
-     ((hVar2 = (param_1->m_queryBodyInfo).m_filterData.m_materialId, hVar2 == (hknpMaterialId)0xffff
-      || (*(char *)((ulonglong)(ushort)hVar2 * 0x70 + 0x30 + lVar5) == '\0')))) {
+  lVar4 = *(longlong *)&(this->m_materialLibrary->m_materials).m_objects;
+  if ((*(char *)((ulonglong)(ushort)(hit->m_hitBodyInfo).m_filterData.m_materialId * 0x70 + 0x30 +
+                lVar4) == '\0') &&
+     ((hVar2 = (hit->m_queryBodyInfo).m_filterData.m_materialId, hVar2 == (hknpMaterialId)0xffff ||
+      (*(char *)((ulonglong)(ushort)hVar2 * 0x70 + 0x30 + lVar4) == '\0')))) {
     if (0 < this->m_numContacts) {
       pCVar3 = this->m_contacts;
-      lVar5 = 0;
+      lVar4 = 0;
       do {
-        if (((param_1->m_hitBodyInfo).m_bodyId.m_serialAndIndex ==
+        if (((hit->m_hitBodyInfo).m_bodyId.m_serialAndIndex ==
              (pCVar3->m_hitBodyInfo).m_bodyId.m_serialAndIndex) &&
-           ((uVar6 = (param_1->m_hitBodyInfo).m_shapeKey.m_value, uVar6 == 0xffffffff ||
-            (uVar6 == (pCVar3->m_hitBodyInfo).m_shapeKey.m_value)))) {
+           ((uVar5 = (hit->m_hitBodyInfo).m_shapeKey.m_value, uVar5 == 0xffffffff ||
+            (uVar5 == (pCVar3->m_hitBodyInfo).m_shapeKey.m_value)))) {
           (pCVar3->m_foundByStartPointCollector).m_bool = '\x01';
           break;
         }
-        lVar5 = lVar5 + 1;
+        lVar4 = lVar4 + 1;
         pCVar3 = pCVar3 + 1;
-      } while (lVar5 < this->m_numContacts);
+      } while (lVar4 < this->m_numContacts);
     }
-    fVar1 = param_1->m_fraction;
-    auVar8 = ZEXT1664(CONCAT412(fVar1,CONCAT48(fVar1,CONCAT44(fVar1,fVar1))));
-    phVar4 = hkMemHeapAllocator();
-    auVar7 = auVar8._0_16_;
-    uVar6 = (uint)(this->m_contactNormals)._padding_;
-    if (uVar6 == (*(uint *)((longlong)&(this->m_contactNormals)._padding_ + 4) & 0x3fffffff)) {
-      hkArrayUtil::_reserveMore(phVar4,&this->m_contactNormals,0x10);
-      auVar7 = auVar8._0_16_;
-      uVar6 = (uint)(this->m_contactNormals)._padding_;
+    fVar1 = hit->m_fraction;
+    auVar7 = ZEXT1664(CONCAT412(fVar1,CONCAT48(fVar1,CONCAT44(fVar1,fVar1))));
+    mem = hkMemHeapAllocator();
+    auVar6 = auVar7._0_16_;
+    uVar5 = (uint)(this->m_contactNormals)._padding_;
+    if (uVar5 == (*(uint *)((longlong)&(this->m_contactNormals)._padding_ + 4) & 0x3fffffff)) {
+      hkArrayUtil::_reserveMore(mem,&this->m_contactNormals,0x10);
+      auVar6 = auVar7._0_16_;
+      uVar5 = (uint)(this->m_contactNormals)._padding_;
     }
-    *(uint *)&(this->m_contactNormals)._padding_ = uVar6 + 1;
-    auVar7 = vblendps_avx((undefined1  [16])(param_1->m_normal).m_quad,auVar7,8);
-    *(undefined1 (*) [16])((this->m_contactNormals)._padding_ + (longlong)(int)uVar6 * 0x10) =
-         auVar7;
+    *(uint *)&(this->m_contactNormals)._padding_ = uVar5 + 1;
+    auVar6 = vblendps_avx((undefined1  [16])(hit->m_normal).m_quad,auVar6,8);
+    *(undefined1 (*) [16])((this->m_contactNormals)._padding_ + (longlong)(int)uVar5 * 0x10) =
+         auVar6;
   }
   return;
 }

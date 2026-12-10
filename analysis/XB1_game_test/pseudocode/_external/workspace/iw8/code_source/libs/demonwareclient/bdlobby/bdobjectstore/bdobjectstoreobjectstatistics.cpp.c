@@ -75,7 +75,7 @@ void __thiscall bdObjectStoreObjectStatistics::reset(bdObjectStoreObjectStatisti
 
 bool __thiscall
 bdObjectStoreObjectStatistics::setStatistic
-          (bdObjectStoreObjectStatistics *this,bdObjectStoreStatistic param_1)
+          (bdObjectStoreObjectStatistics *this,bdObjectStoreStatistic statistic)
 
 {
   bdObjectStoreStatistic bVar1;
@@ -83,7 +83,7 @@ bdObjectStoreObjectStatistics::setStatistic
   bdObjectStoreStatisticType bVar3;
   bdObjectStoreStatistic local_res10 [3];
   
-  local_res10[0] = param_1;
+  local_res10[0] = statistic;
   bVar2 = bdObjectStoreStatistic::isUninitialized(local_res10);
   bVar1 = local_res10[0];
   if (!bVar2) {
@@ -99,7 +99,7 @@ bdObjectStoreObjectStatistics::setStatistic
 
 bdObjectStoreStatistic __thiscall
 bdObjectStoreObjectStatistics::getStatistic
-          (bdObjectStoreObjectStatistics *this,bdObjectStoreStatisticType param_1)
+          (bdObjectStoreObjectStatistics *this,bdObjectStoreStatisticType statisticType)
 
 {
   int in_register_00000014;
@@ -107,7 +107,7 @@ bdObjectStoreObjectStatistics::getStatistic
   int in_R8D;
   
   bVar1.m_statisticValue = in_register_00000014;
-  bVar1.m_statisticType = param_1;
+  bVar1.m_statisticType = statisticType;
   bdHandleAssert(in_R8D != -1,
                  "statisticType != bdObjectStoreStatistic::BD_OBJECTSTORE_STATISTIC_UNINITIALIZED",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdobjectstore\\bdobjectstoreobjectstatistics.cpp"
@@ -122,44 +122,44 @@ bdObjectStoreObjectStatistics::getStatistic
 
 bool __thiscall
 bdObjectStoreObjectStatistics::deserializeStatisticsFromJSON
-          (bdObjectStoreObjectStatistics *this,bdJSONDeserializer *param_1)
+          (bdObjectStoreObjectStatistics *this,bdJSONDeserializer *json)
 
 {
   bdJSONType bVar1;
   bdObjectStoreStatistic bVar2;
   bool bVar3;
   bdObjectStoreStatisticType bVar4;
-  uint uVar5;
-  bool bVar6;
+  uint index;
+  bool bVar5;
   bdObjectStoreStatistic local_res10;
   bdObjectStoreStatistic local_res18 [2];
   bdJSONDeserializer local_50;
   
-  bdHandleAssert(param_1 != (bdJSONDeserializer *)0x0,"json != BD_NULL",
+  bdHandleAssert(json != (bdJSONDeserializer *)0x0,"json != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdobjectstore\\bdobjectstoreobjectstatistics.cpp"
                  ,"bdObjectStoreObjectStatistics::deserializeStatisticsFromJSON",0x32,
                  "bdJSONDeserializer is NULL.");
-  bVar1 = param_1->m_type;
-  bVar6 = bVar1 == BD_JSON_ARRAY;
+  bVar1 = json->m_type;
+  bVar5 = bVar1 == BD_JSON_ARRAY;
   bdJSONDeserializer::bdJSONDeserializer(&local_50);
-  uVar5 = 0;
+  index = 0;
   if (bVar1 == BD_JSON_ARRAY) {
     do {
-      if (param_1->m_count <= uVar5) goto LAB_1436f142e;
-      if ((bVar6 == false) ||
-         (bVar6 = bdJSONDeserializer::getObject(param_1,uVar5,&local_50), !bVar6)) {
-        bVar6 = false;
+      if (json->m_count <= index) goto LAB_1436f142e;
+      if ((bVar5 == false) || (bVar5 = bdJSONDeserializer::getObject(json,index,&local_50), !bVar5))
+      {
+        bVar5 = false;
       }
       else {
-        bVar6 = true;
+        bVar5 = true;
       }
       bdObjectStoreStatistic::bdObjectStoreStatistic(local_res18);
-      if ((bVar6) &&
-         (bVar6 = bdObjectStoreStatistic::deserializeFromJSON(local_res18,&local_50), bVar6)) {
-        bVar6 = true;
+      if ((bVar5) &&
+         (bVar5 = bdObjectStoreStatistic::deserializeFromJSON(local_res18,&local_50), bVar5)) {
+        bVar5 = true;
       }
       else {
-        bVar6 = false;
+        bVar5 = false;
       }
       local_res10 = local_res18[0];
       bVar3 = bdObjectStoreStatistic::isUninitialized(&local_res10);
@@ -168,12 +168,12 @@ bdObjectStoreObjectStatistics::deserializeStatisticsFromJSON
         bVar4 = bdObjectStoreStatistic::getStatisticType(&local_res10);
         this->m_statistics[(int)bVar4] = bVar2;
       }
-      uVar5 = uVar5 + 1;
-    } while (bVar6 != false);
+      index = index + 1;
+    } while (bVar5 != false);
   }
   else {
 LAB_1436f142e:
-    if (bVar6 != false) goto LAB_1436f146c;
+    if (bVar5 != false) goto LAB_1436f146c;
   }
   bdLogMessage(BD_LOG_ERROR,"err/","bdObjectStore/bdObjectStoreObjectStatistics",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdobjectstore\\bdobjectstoreobjectstatistics.cpp"
@@ -181,7 +181,7 @@ LAB_1436f142e:
                "Unable to deserialize statistics from JSON.");
 LAB_1436f146c:
   bdJSONDeserializer::~bdJSONDeserializer(&local_50);
-  return bVar6;
+  return bVar5;
 }
 
 

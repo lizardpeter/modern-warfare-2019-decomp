@@ -27,14 +27,14 @@ bdCounterValue * __thiscall bdCounterValue::bdCounterValue(bdCounterValue *this)
 
 // 14369F920  serialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcounter/bdcountervalue.cpp:20)
 
-bool __thiscall bdCounterValue::serialize(bdCounterValue *this,bdByteBuffer *param_1)
+bool __thiscall bdCounterValue::serialize(bdCounterValue *this,bdByteBuffer *buffer)
 
 {
   bool bVar1;
   
-  bVar1 = bdByteBuffer::writeUInt32(param_1,*(uint *)&this->field_0x10);
+  bVar1 = bdByteBuffer::writeUInt32(buffer,*(uint *)&this->field_0x10);
   if (bVar1) {
-    bVar1 = bdByteBuffer::writeInt64(param_1,*(long64 *)&this->field_0x18);
+    bVar1 = bdByteBuffer::writeInt64(buffer,*(long64 *)&this->field_0x18);
     if (bVar1) {
       return true;
     }
@@ -45,7 +45,7 @@ bool __thiscall bdCounterValue::serialize(bdCounterValue *this,bdByteBuffer *par
 
 // 14369F870  deserialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcounter/bdcountervalue.cpp:27)
 
-bool __thiscall bdCounterValue::deserialize(bdCounterValue *this,bdReference<bdByteBuffer> param_1)
+bool __thiscall bdCounterValue::deserialize(bdCounterValue *this,bdReference<bdByteBuffer> buffer)
 
 {
   int *piVar1;
@@ -56,10 +56,10 @@ bool __thiscall bdCounterValue::deserialize(bdCounterValue *this,bdReference<bdB
   undefined8 uVar5;
   
   uVar5 = 0xfffffffffffffffe;
-  bVar4 = bdByteBuffer::readUInt32((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->m_counterID);
+  bVar4 = bdByteBuffer::readUInt32((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_counterID);
   if (bVar4) {
-    bVar4 = bdByteBuffer::readInt64
-                      ((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->m_counterValue);
+    bVar4 = bdByteBuffer::readInt64((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_counterValue)
+    ;
     if (bVar4) {
       bVar4 = true;
       goto LAB_14369f8b4;
@@ -67,18 +67,18 @@ bool __thiscall bdCounterValue::deserialize(bdCounterValue *this,bdReference<bdB
   }
   bVar4 = false;
 LAB_14369f8b4:
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((buffer.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((buffer.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(buffer.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1,(undefined8 *)*puVar3,in_R9,uVar5);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (buffer.m_ptr)->_padding_ = 0;
     }
   }
   return bVar4;

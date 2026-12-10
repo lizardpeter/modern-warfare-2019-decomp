@@ -16,7 +16,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 14141B2A0  Sys_NoDependency  (qcommon/sys_workercmds.cpp:177)
 
-bool __cdecl Sys_NoDependency(void *param_1)
+bool __cdecl Sys_NoDependency(void *data)
 
 {
   return false;
@@ -65,10 +65,10 @@ bool __cdecl R_EndFencePending(void)
 
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-bool __cdecl Sys_WorkerCmdsPending(WorkerCmdType param_1)
+bool __cdecl Sys_WorkerCmdsPending(WorkerCmdType type)
 
 {
-  return 0 < s_workerCmds[(int)param_1].inSize;
+  return 0 < s_workerCmds[(int)type].inSize;
 }
 
 
@@ -76,17 +76,17 @@ bool __cdecl Sys_WorkerCmdsPending(WorkerCmdType param_1)
 
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-bool __cdecl Sys_AnyWorkerCmdThreadsActive(WorkerCmdType param_1)
+bool __cdecl Sys_AnyWorkerCmdThreadsActive(WorkerCmdType type)
 
 {
-  if ((s_workerCmds[(int)param_1].flags & (EXCLUSIVE_INTERACTIONS|RESTRICT_CONCURRENCY)) == NONE) {
+  if ((s_workerCmds[(int)type].flags & (EXCLUSIVE_INTERACTIONS|RESTRICT_CONCURRENCY)) == NONE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0xd0,
                        ASSERT_TYPE_ASSERT,
                        "(( s_workerCmds[type].flags & ( WorkerCmdFlags::EXCLUSIVE_INTERACTIONS | WorkerCmdFlags::RESTRICT_CONCURRENCY ) ) != WorkerCmdFlags::NONE)"
                        ,"%s");
   }
-  return s_workerCmdThreadCount[(int)param_1] < s_workerCmdThreadCountLimit[(int)param_1];
+  return s_workerCmdThreadCount[(int)type] < s_workerCmdThreadCountLimit[(int)type];
 }
 
 
@@ -94,17 +94,17 @@ bool __cdecl Sys_AnyWorkerCmdThreadsActive(WorkerCmdType param_1)
 
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-bool __cdecl Sys_AllWorkerCmdThreadsActive(WorkerCmdType param_1)
+bool __cdecl Sys_AllWorkerCmdThreadsActive(WorkerCmdType type)
 
 {
-  if ((s_workerCmds[(int)param_1].flags & (EXCLUSIVE_INTERACTIONS|RESTRICT_CONCURRENCY)) == NONE) {
+  if ((s_workerCmds[(int)type].flags & (EXCLUSIVE_INTERACTIONS|RESTRICT_CONCURRENCY)) == NONE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0xdc,
                        ASSERT_TYPE_ASSERT,
                        "(( s_workerCmds[type].flags & ( WorkerCmdFlags::EXCLUSIVE_INTERACTIONS | WorkerCmdFlags::RESTRICT_CONCURRENCY ) ) != WorkerCmdFlags::NONE)"
                        ,"%s");
   }
-  return s_workerCmdThreadCount[(int)param_1] < 1;
+  return s_workerCmdThreadCount[(int)type] < 1;
 }
 
 
@@ -112,10 +112,10 @@ bool __cdecl Sys_AllWorkerCmdThreadsActive(WorkerCmdType param_1)
 
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-bool __cdecl Sys_WorkerCmdsAvailable(WorkerCmdType param_1)
+bool __cdecl Sys_WorkerCmdsAvailable(WorkerCmdType type)
 
 {
-  return 0 < s_workerCmds[(int)param_1].outSize;
+  return 0 < s_workerCmds[(int)type].outSize;
 }
 
 
@@ -123,19 +123,19 @@ bool __cdecl Sys_WorkerCmdsAvailable(WorkerCmdType param_1)
 
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-bool __cdecl Sys_IsWorkerCmdWaiting(WorkerCmdType param_1,void *param_2)
+bool __cdecl Sys_IsWorkerCmdWaiting(WorkerCmdType type,void *data)
 
 {
   bool bVar1;
   
-  if (s_workerCmds[(int)param_1].busyFunc == (_func___cdecl_bool_void_ptr *)0x0) {
+  if (s_workerCmds[(int)type].busyFunc == (_func___cdecl_bool_void_ptr *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0xef,
                        ASSERT_TYPE_ASSERT,"(s_workerCmds[type].busyFunc)","%s");
   }
                     /* WARNING: Could not recover jumptable at 0x00014141b280. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  bVar1 = (*s_workerCmds[(int)param_1].busyFunc)(param_2);
+  bVar1 = (*s_workerCmds[(int)type].busyFunc)(data);
   return bVar1;
 }
 
@@ -143,10 +143,10 @@ bool __cdecl Sys_IsWorkerCmdWaiting(WorkerCmdType param_1,void *param_2)
 // 141417230  R_DpvsEntityNeedsToWait  (qcommon/sys_workercmds.cpp:248)
 // global s_workerCmds 14d1e3f90 HighGlobal long (4)
 
-bool __cdecl R_DpvsEntityNeedsToWait(void *param_1)
+bool __cdecl R_DpvsEntityNeedsToWait(void *data)
 
 {
-  switch(*(undefined4 *)((longlong)param_1 + 0x20)) {
+  switch(*(undefined4 *)((longlong)data + 0x20)) {
   case 0:
     return 0 < s_workerCmds[0x15].inSize;
   case 1:
@@ -215,7 +215,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdPhysicsUpdatePredictiveWorldPr
 
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-bool __cdecl WorkerCmdPhysicsUpdatePredictiveWorldPre::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdPhysicsUpdatePredictiveWorldPre::ShouldWait(void *data)
 
 {
   bool bVar1;
@@ -258,7 +258,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdPhysicsUpdatePredictiveWorldMa
 
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-bool __cdecl WorkerCmdPhysicsUpdatePredictiveWorldMain::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdPhysicsUpdatePredictiveWorldMain::ShouldWait(void *data)
 
 {
   bool bVar1;
@@ -301,7 +301,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdPhysicsStepWorldEnd__(void)
 
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-bool __cdecl WorkerCmdPhysicsStepWorldEnd::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdPhysicsStepWorldEnd::ShouldWait(void *data)
 
 {
   bool bVar1;
@@ -355,7 +355,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdPhysicsStepWorldDetail__(void)
 
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-bool __cdecl WorkerCmdPhysicsStepWorldDetail::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdPhysicsStepWorldDetail::ShouldWait(void *data)
 
 {
   bool bVar1;
@@ -395,7 +395,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdPhysicsStepWorldPhysicsObjects
 
 // 141418CD0  ShouldWait  (qcommon/sys_workercmds_decl.h:263)
 
-bool __cdecl WorkerCmdPhysicsStepWorldPhysicsObjects::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdPhysicsStepWorldPhysicsObjects::ShouldWait(void *data)
 
 {
   return false;
@@ -420,7 +420,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdPhysicsTask__(void)
 
 // 141418FE0  ShouldWait  (qcommon/sys_workercmds_decl.h:264)
 
-bool __cdecl WorkerCmdPhysicsTask::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdPhysicsTask::ShouldWait(void *data)
 
 {
   return false;
@@ -448,7 +448,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdPhysicsStepWorldFx__(void)
 
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-bool __cdecl WorkerCmdPhysicsStepWorldFx::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdPhysicsStepWorldFx::ShouldWait(void *data)
 
 {
   bool bVar1;
@@ -507,7 +507,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdPhysicsStepWorldSolve__(void)
 
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-bool __cdecl WorkerCmdPhysicsStepWorldSolve::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdPhysicsStepWorldSolve::ShouldWait(void *data)
 
 {
   bool bVar1;
@@ -550,7 +550,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdPhysicsStepWorldCollide__(void
 
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-bool __cdecl WorkerCmdPhysicsStepWorldCollide::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdPhysicsStepWorldCollide::ShouldWait(void *data)
 
 {
   bool bVar1;
@@ -593,7 +593,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdPhysicsStepWorldPrep__(void)
 
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-bool __cdecl WorkerCmdPhysicsStepWorldPrep::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdPhysicsStepWorldPrep::ShouldWait(void *data)
 
 {
   bool bVar1;
@@ -636,7 +636,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdPhysicsStepWorldStart__(void)
 
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-bool __cdecl WorkerCmdPhysicsStepWorldStart::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdPhysicsStepWorldStart::ShouldWait(void *data)
 
 {
   bool bVar1;
@@ -694,7 +694,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdAddDynEntSpatial__(void)
 
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-bool __cdecl WorkerCmdAddDynEntSpatial::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdAddDynEntSpatial::ShouldWait(void *data)
 
 {
   bool bVar1;
@@ -753,7 +753,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdAddRemoveDynEntDeferred__(void
 
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-bool __cdecl WorkerCmdAddRemoveDynEntDeferred::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdAddRemoveDynEntDeferred::ShouldWait(void *data)
 
 {
   bool bVar1;
@@ -812,7 +812,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdLinkDynEnts__(void)
 
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-bool __cdecl WorkerCmdLinkDynEnts::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdLinkDynEnts::ShouldWait(void *data)
 
 {
   bool bVar1;
@@ -855,7 +855,7 @@ bool __cdecl WorkerCmdLinkDynEnts::ShouldWait(void *param_1)
 /* WARNING: Enum "D3D_PRIMITIVE_TOPOLOGY": Some values do not have unique names */
 /* WARNING: Enum "D3D11X_NUMBER_FORMAT": Some values do not have unique names */
 
-bool __cdecl R_EndFenceBusy(void *param_1)
+bool __cdecl R_EndFenceBusy(void *data)
 
 {
   GfxBackEndData *pGVar1;
@@ -877,7 +877,7 @@ bool __cdecl R_EndFenceBusy(void *param_1)
 
 /* WARNING: Type propagation algorithm not settling */
 
-bool __cdecl R_GenerateDrawSurfsPending(void *param_1)
+bool __cdecl R_GenerateDrawSurfsPending(void *data)
 
 {
   int iVar1;
@@ -887,7 +887,7 @@ bool __cdecl R_GenerateDrawSurfsPending(void *param_1)
   long lVar5;
   bool bVar6;
   
-  iVar1 = *(int *)param_1;
+  iVar1 = *(int *)data;
   if (iVar1 == 0) {
     if (0 < s_workerCmds[0x1d].inSize) {
       return true;
@@ -1017,7 +1017,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdRagdollUpdate__(void)
 
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-bool __cdecl WorkerCmdRagdollUpdate::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdRagdollUpdate::ShouldWait(void *data)
 
 {
   bool bVar1;
@@ -1077,7 +1077,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdParticleDeferredPhysics__(void
 
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-bool __cdecl WorkerCmdParticleDeferredPhysics::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdParticleDeferredPhysics::ShouldWait(void *data)
 
 {
   bool bVar1;
@@ -1152,7 +1152,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdPlayerVisibilityCrosshairsTest
 
 // 141419170  ShouldWait  (qcommon/sys_workercmds_decl.h:350)
 
-bool __cdecl WorkerCmdPlayerVisibilityCrosshairsTest::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdPlayerVisibilityCrosshairsTest::ShouldWait(void *data)
 
 {
   return false;
@@ -1182,7 +1182,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdClientAntiCheatDetectTargetThr
 
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-bool __cdecl WorkerCmdClientAntiCheatDetectTargetThroughWalls::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdClientAntiCheatDetectTargetThroughWalls::ShouldWait(void *data)
 
 {
   bool bVar1;
@@ -1210,7 +1210,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdDpvsCellDynBrush__(void)
 
 // 141418020  ShouldWait  (qcommon/sys_workercmds_decl.h:362)
 
-bool __cdecl WorkerCmdDpvsCellDynBrush::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdDpvsCellDynBrush::ShouldWait(void *data)
 
 {
   return false;
@@ -1235,7 +1235,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdDpvsCellDynModel__(void)
 
 // 141418030  ShouldWait  (qcommon/sys_workercmds_decl.h:365)
 
-bool __cdecl WorkerCmdDpvsCellDynModel::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdDpvsCellDynModel::ShouldWait(void *data)
 
 {
   return false;
@@ -1260,7 +1260,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdDpvsCellSceneEnt__(void)
 
 // 141418070  ShouldWait  (qcommon/sys_workercmds_decl.h:369)
 
-bool __cdecl WorkerCmdDpvsCellSceneEnt::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdDpvsCellSceneEnt::ShouldWait(void *data)
 
 {
   return false;
@@ -1285,7 +1285,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdUmbraQueryStaticCamera__(void)
 
 // 141419E10  ShouldWait  (qcommon/sys_workercmds_decl.h:376)
 
-bool __cdecl WorkerCmdUmbraQueryStaticCamera::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdUmbraQueryStaticCamera::ShouldWait(void *data)
 
 {
   return false;
@@ -1314,7 +1314,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdUmbraQueryStaticCachedSunShado
 
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-bool __cdecl WorkerCmdUmbraQueryStaticCachedSunShadow::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdUmbraQueryStaticCachedSunShadow::ShouldWait(void *data)
 
 {
   bool bVar1;
@@ -1345,7 +1345,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdUmbraCullSceneEntCamera__(void
 
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-bool __cdecl WorkerCmdUmbraCullSceneEntCamera::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdUmbraCullSceneEntCamera::ShouldWait(void *data)
 
 {
   bool bVar1;
@@ -1375,7 +1375,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdUmbraCullSceneEntSunShadows__(
 
 // 141419DF0  ShouldWait  (qcommon/sys_workercmds_decl.h:382)
 
-bool __cdecl WorkerCmdUmbraCullSceneEntSunShadows::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdUmbraCullSceneEntSunShadows::ShouldWait(void *data)
 
 {
   return false;
@@ -1403,7 +1403,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdUmbraCullDynEntCamera__(void)
 
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-bool __cdecl WorkerCmdUmbraCullDynEntCamera::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdUmbraCullDynEntCamera::ShouldWait(void *data)
 
 {
   bool bVar1;
@@ -1440,7 +1440,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdUmbraCullDynEntSunShadows__(vo
 
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-bool __cdecl WorkerCmdUmbraCullDynEntSunShadows::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdUmbraCullDynEntSunShadows::ShouldWait(void *data)
 
 {
   bool bVar1;
@@ -1484,7 +1484,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdDrawDynEnts__(void)
 
 // 1414180A0  ShouldWait  (qcommon/sys_workercmds_decl.h:389)
 
-bool __cdecl WorkerCmdDrawDynEnts::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdDrawDynEnts::ShouldWait(void *data)
 
 {
   return false;
@@ -1514,7 +1514,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdUmbraCullParticleSpriteCamera_
 
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-bool __cdecl WorkerCmdUmbraCullParticleSpriteCamera::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdUmbraCullParticleSpriteCamera::ShouldWait(void *data)
 
 {
   bool bVar1;
@@ -1543,7 +1543,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdBoundsEntDelayed__(void)
 
 // 141417CD0  ShouldWait  (qcommon/sys_workercmds_decl.h:400)
 
-bool __cdecl WorkerCmdBoundsEntDelayed::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdBoundsEntDelayed::ShouldWait(void *data)
 
 {
   return false;
@@ -1581,7 +1581,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdSpotShadowEnt__(void)
 
 // 1414195C0  ShouldWait  (qcommon/sys_workercmds_decl.h:402)
 
-bool __cdecl WorkerCmdSpotShadowEnt::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdSpotShadowEnt::ShouldWait(void *data)
 
 {
   return false;
@@ -1620,10 +1620,10 @@ void __cdecl _dynamic_initializer_for__s_workerCmdDpvsEntity__(void)
 // 141418090  ShouldWait  (qcommon/sys_workercmds_decl.h:404)
 // global s_workerCmds 14d1e3f90 HighGlobal long (4)
 
-bool __cdecl WorkerCmdDpvsEntity::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdDpvsEntity::ShouldWait(void *data)
 
 {
-  switch(*(undefined4 *)((longlong)param_1 + 0x20)) {
+  switch(*(undefined4 *)((longlong)data + 0x20)) {
   case 0:
     return 0 < s_workerCmds[0x15].inSize;
   case 1:
@@ -1693,7 +1693,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdTrace__(void)
 
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-bool __cdecl WorkerCmdTrace::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdTrace::ShouldWait(void *data)
 
 {
   bool bVar1;
@@ -1736,7 +1736,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdTraceToAimTarget__(void)
 
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-bool __cdecl WorkerCmdTraceToAimTarget::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdTraceToAimTarget::ShouldWait(void *data)
 
 {
   bool bVar1;
@@ -1779,7 +1779,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdTraceGround__(void)
 
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-bool __cdecl WorkerCmdTraceGround::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdTraceGround::ShouldWait(void *data)
 
 {
   bool bVar1;
@@ -1820,7 +1820,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdTraceRear__(void)
 
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-bool __cdecl WorkerCmdTraceRear::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdTraceRear::ShouldWait(void *data)
 
 {
   bool bVar1;
@@ -1861,7 +1861,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdTraceMountUmbra__(void)
 
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-bool __cdecl WorkerCmdTraceMountUmbra::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdTraceMountUmbra::ShouldWait(void *data)
 
 {
   bool bVar1;
@@ -1879,7 +1879,7 @@ bool __cdecl WorkerCmdTraceMountUmbra::ShouldWait(void *param_1)
 
 // 141417620  SND_PhysicsQuery  (snd/snd_api.h:425)
 
-bool __cdecl SND_PhysicsQuery(void *param_1)
+bool __cdecl SND_PhysicsQuery(void *data)
 
 {
   bool bVar1;
@@ -1911,48 +1911,49 @@ void __cdecl _dynamic_initializer_for__s_workerCmdDrawLasers__(void)
 
 void __cdecl
 Sys_InitWorkerCmd<int,1>
-          (WorkerCmdType param_1,int (*param_2) [1],ulong64 (*param_3) [1],WorkerCmdFlags param_4,
-          _func___cdecl_void_void_ptr *param_5,_func___cdecl_bool_void_ptr *param_6,char *param_7)
+          (WorkerCmdType cmdType,int (*cmdBuffer) [1],ulong64 (*cmdBufferHash) [1],
+          WorkerCmdFlags flags,_func___cdecl_void_void_ptr *callback,
+          _func___cdecl_bool_void_ptr *busyFunc,char *name)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (s_workerCmds[(int)param_1].buf != (uchar *)0x0) {
+  if (s_workerCmds[(int)cmdType].buf != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1ae,
                        ASSERT_TYPE_ASSERT,"(workerCmds->buf == nullptr)","%s");
   }
-  s_workerCmds[(int)param_1].callback = param_5;
-  s_workerCmds[(int)param_1].busyFunc = param_6;
-  s_workerCmds[(int)param_1].name = param_7;
-  s_workerCmds[(int)param_1].buf = (uchar *)param_2;
-  s_workerCmds[(int)param_1].bufSize = 4;
-  s_workerCmds[(int)param_1].dataSize = 4;
-  s_workerCmds[(int)param_1].flags = param_4;
-  s_workerCmds[(int)param_1].bufHash = *param_3;
-  if ((param_4 & RESTRICT_CONCURRENCY) == NONE) {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) == NONE) {
-      s_workerCmdThreadCount[(int)param_1] = 0x7fffffff;
-      s_workerCmdThreadCountLimit[(int)param_1] = 0x7fffffff;
+  s_workerCmds[(int)cmdType].callback = callback;
+  s_workerCmds[(int)cmdType].busyFunc = busyFunc;
+  s_workerCmds[(int)cmdType].name = name;
+  s_workerCmds[(int)cmdType].buf = (uchar *)cmdBuffer;
+  s_workerCmds[(int)cmdType].bufSize = 4;
+  s_workerCmds[(int)cmdType].dataSize = 4;
+  s_workerCmds[(int)cmdType].flags = flags;
+  s_workerCmds[(int)cmdType].bufHash = *cmdBufferHash;
+  if ((flags & RESTRICT_CONCURRENCY) == NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) == NONE) {
+      s_workerCmdThreadCount[(int)cmdType] = 0x7fffffff;
+      s_workerCmdThreadCountLimit[(int)cmdType] = 0x7fffffff;
     }
     else {
-      uVar1 = s_workerCmds[(int)param_1].bufSize;
-      uVar2 = s_workerCmds[(int)param_1].dataSize;
-      s_workerCmdThreadCount[(int)param_1] = 1;
-      s_workerCmdThreadCountLimit[(int)param_1] = uVar1 / uVar2;
+      uVar1 = s_workerCmds[(int)cmdType].bufSize;
+      uVar2 = s_workerCmds[(int)cmdType].dataSize;
+      s_workerCmdThreadCount[(int)cmdType] = 1;
+      s_workerCmdThreadCountLimit[(int)cmdType] = uVar1 / uVar2;
     }
   }
   else {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) != NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) != NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1c3,
                          ASSERT_TYPE_ASSERT,
                          "(( workerCmds->flags & WorkerCmdFlags::EXCLUSIVE_INTERACTIONS ) == WorkerCmdFlags::NONE)"
                          ,"%s");
     }
-    s_workerCmdThreadCount[(int)param_1] = 1;
-    s_workerCmdThreadCountLimit[(int)param_1] = 1;
+    s_workerCmdThreadCount[(int)cmdType] = 1;
+    s_workerCmdThreadCountLimit[(int)cmdType] = 1;
   }
   return;
 }
@@ -1964,48 +1965,49 @@ Sys_InitWorkerCmd<int,1>
 
 void __cdecl
 Sys_InitWorkerCmd<int,66>
-          (WorkerCmdType param_1,int (*param_2) [66],ulong64 (*param_3) [66],WorkerCmdFlags param_4,
-          _func___cdecl_void_void_ptr *param_5,_func___cdecl_bool_void_ptr *param_6,char *param_7)
+          (WorkerCmdType cmdType,int (*cmdBuffer) [66],ulong64 (*cmdBufferHash) [66],
+          WorkerCmdFlags flags,_func___cdecl_void_void_ptr *callback,
+          _func___cdecl_bool_void_ptr *busyFunc,char *name)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (s_workerCmds[(int)param_1].buf != (uchar *)0x0) {
+  if (s_workerCmds[(int)cmdType].buf != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1ae,
                        ASSERT_TYPE_ASSERT,"(workerCmds->buf == nullptr)","%s");
   }
-  s_workerCmds[(int)param_1].callback = param_5;
-  s_workerCmds[(int)param_1].busyFunc = param_6;
-  s_workerCmds[(int)param_1].name = param_7;
-  s_workerCmds[(int)param_1].buf = (uchar *)param_2;
-  s_workerCmds[(int)param_1].bufSize = 0x108;
-  s_workerCmds[(int)param_1].dataSize = 4;
-  s_workerCmds[(int)param_1].flags = param_4;
-  s_workerCmds[(int)param_1].bufHash = *param_3;
-  if ((param_4 & RESTRICT_CONCURRENCY) == NONE) {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) == NONE) {
-      s_workerCmdThreadCount[(int)param_1] = 0x7fffffff;
-      s_workerCmdThreadCountLimit[(int)param_1] = 0x7fffffff;
+  s_workerCmds[(int)cmdType].callback = callback;
+  s_workerCmds[(int)cmdType].busyFunc = busyFunc;
+  s_workerCmds[(int)cmdType].name = name;
+  s_workerCmds[(int)cmdType].buf = (uchar *)cmdBuffer;
+  s_workerCmds[(int)cmdType].bufSize = 0x108;
+  s_workerCmds[(int)cmdType].dataSize = 4;
+  s_workerCmds[(int)cmdType].flags = flags;
+  s_workerCmds[(int)cmdType].bufHash = *cmdBufferHash;
+  if ((flags & RESTRICT_CONCURRENCY) == NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) == NONE) {
+      s_workerCmdThreadCount[(int)cmdType] = 0x7fffffff;
+      s_workerCmdThreadCountLimit[(int)cmdType] = 0x7fffffff;
     }
     else {
-      uVar1 = s_workerCmds[(int)param_1].bufSize;
-      uVar2 = s_workerCmds[(int)param_1].dataSize;
-      s_workerCmdThreadCount[(int)param_1] = 0x42;
-      s_workerCmdThreadCountLimit[(int)param_1] = uVar1 / uVar2;
+      uVar1 = s_workerCmds[(int)cmdType].bufSize;
+      uVar2 = s_workerCmds[(int)cmdType].dataSize;
+      s_workerCmdThreadCount[(int)cmdType] = 0x42;
+      s_workerCmdThreadCountLimit[(int)cmdType] = uVar1 / uVar2;
     }
   }
   else {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) != NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) != NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1c3,
                          ASSERT_TYPE_ASSERT,
                          "(( workerCmds->flags & WorkerCmdFlags::EXCLUSIVE_INTERACTIONS ) == WorkerCmdFlags::NONE)"
                          ,"%s");
     }
-    s_workerCmdThreadCount[(int)param_1] = 1;
-    s_workerCmdThreadCountLimit[(int)param_1] = 1;
+    s_workerCmdThreadCount[(int)cmdType] = 1;
+    s_workerCmdThreadCountLimit[(int)cmdType] = 1;
   }
   return;
 }
@@ -2017,48 +2019,49 @@ Sys_InitWorkerCmd<int,66>
 
 void __cdecl
 Sys_InitWorkerCmd<unsigned_int,1>
-          (WorkerCmdType param_1,uint (*param_2) [1],ulong64 (*param_3) [1],WorkerCmdFlags param_4,
-          _func___cdecl_void_void_ptr *param_5,_func___cdecl_bool_void_ptr *param_6,char *param_7)
+          (WorkerCmdType cmdType,uint (*cmdBuffer) [1],ulong64 (*cmdBufferHash) [1],
+          WorkerCmdFlags flags,_func___cdecl_void_void_ptr *callback,
+          _func___cdecl_bool_void_ptr *busyFunc,char *name)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (s_workerCmds[(int)param_1].buf != (uchar *)0x0) {
+  if (s_workerCmds[(int)cmdType].buf != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1ae,
                        ASSERT_TYPE_ASSERT,"(workerCmds->buf == nullptr)","%s");
   }
-  s_workerCmds[(int)param_1].callback = param_5;
-  s_workerCmds[(int)param_1].busyFunc = param_6;
-  s_workerCmds[(int)param_1].name = param_7;
-  s_workerCmds[(int)param_1].buf = (uchar *)param_2;
-  s_workerCmds[(int)param_1].bufSize = 4;
-  s_workerCmds[(int)param_1].dataSize = 4;
-  s_workerCmds[(int)param_1].flags = param_4;
-  s_workerCmds[(int)param_1].bufHash = *param_3;
-  if ((param_4 & RESTRICT_CONCURRENCY) == NONE) {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) == NONE) {
-      s_workerCmdThreadCount[(int)param_1] = 0x7fffffff;
-      s_workerCmdThreadCountLimit[(int)param_1] = 0x7fffffff;
+  s_workerCmds[(int)cmdType].callback = callback;
+  s_workerCmds[(int)cmdType].busyFunc = busyFunc;
+  s_workerCmds[(int)cmdType].name = name;
+  s_workerCmds[(int)cmdType].buf = (uchar *)cmdBuffer;
+  s_workerCmds[(int)cmdType].bufSize = 4;
+  s_workerCmds[(int)cmdType].dataSize = 4;
+  s_workerCmds[(int)cmdType].flags = flags;
+  s_workerCmds[(int)cmdType].bufHash = *cmdBufferHash;
+  if ((flags & RESTRICT_CONCURRENCY) == NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) == NONE) {
+      s_workerCmdThreadCount[(int)cmdType] = 0x7fffffff;
+      s_workerCmdThreadCountLimit[(int)cmdType] = 0x7fffffff;
     }
     else {
-      uVar1 = s_workerCmds[(int)param_1].bufSize;
-      uVar2 = s_workerCmds[(int)param_1].dataSize;
-      s_workerCmdThreadCount[(int)param_1] = 1;
-      s_workerCmdThreadCountLimit[(int)param_1] = uVar1 / uVar2;
+      uVar1 = s_workerCmds[(int)cmdType].bufSize;
+      uVar2 = s_workerCmds[(int)cmdType].dataSize;
+      s_workerCmdThreadCount[(int)cmdType] = 1;
+      s_workerCmdThreadCountLimit[(int)cmdType] = uVar1 / uVar2;
     }
   }
   else {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) != NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) != NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1c3,
                          ASSERT_TYPE_ASSERT,
                          "(( workerCmds->flags & WorkerCmdFlags::EXCLUSIVE_INTERACTIONS ) == WorkerCmdFlags::NONE)"
                          ,"%s");
     }
-    s_workerCmdThreadCount[(int)param_1] = 1;
-    s_workerCmdThreadCountLimit[(int)param_1] = 1;
+    s_workerCmdThreadCount[(int)cmdType] = 1;
+    s_workerCmdThreadCountLimit[(int)cmdType] = 1;
   }
   return;
 }
@@ -2070,48 +2073,49 @@ Sys_InitWorkerCmd<unsigned_int,1>
 
 void __cdecl
 Sys_InitWorkerCmd<unsigned_int,32>
-          (WorkerCmdType param_1,uint (*param_2) [32],ulong64 (*param_3) [32],WorkerCmdFlags param_4
-          ,_func___cdecl_void_void_ptr *param_5,_func___cdecl_bool_void_ptr *param_6,char *param_7)
+          (WorkerCmdType cmdType,uint (*cmdBuffer) [32],ulong64 (*cmdBufferHash) [32],
+          WorkerCmdFlags flags,_func___cdecl_void_void_ptr *callback,
+          _func___cdecl_bool_void_ptr *busyFunc,char *name)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (s_workerCmds[(int)param_1].buf != (uchar *)0x0) {
+  if (s_workerCmds[(int)cmdType].buf != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1ae,
                        ASSERT_TYPE_ASSERT,"(workerCmds->buf == nullptr)","%s");
   }
-  s_workerCmds[(int)param_1].callback = param_5;
-  s_workerCmds[(int)param_1].busyFunc = param_6;
-  s_workerCmds[(int)param_1].name = param_7;
-  s_workerCmds[(int)param_1].buf = (uchar *)param_2;
-  s_workerCmds[(int)param_1].bufSize = 0x80;
-  s_workerCmds[(int)param_1].dataSize = 4;
-  s_workerCmds[(int)param_1].flags = param_4;
-  s_workerCmds[(int)param_1].bufHash = *param_3;
-  if ((param_4 & RESTRICT_CONCURRENCY) == NONE) {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) == NONE) {
-      s_workerCmdThreadCount[(int)param_1] = 0x7fffffff;
-      s_workerCmdThreadCountLimit[(int)param_1] = 0x7fffffff;
+  s_workerCmds[(int)cmdType].callback = callback;
+  s_workerCmds[(int)cmdType].busyFunc = busyFunc;
+  s_workerCmds[(int)cmdType].name = name;
+  s_workerCmds[(int)cmdType].buf = (uchar *)cmdBuffer;
+  s_workerCmds[(int)cmdType].bufSize = 0x80;
+  s_workerCmds[(int)cmdType].dataSize = 4;
+  s_workerCmds[(int)cmdType].flags = flags;
+  s_workerCmds[(int)cmdType].bufHash = *cmdBufferHash;
+  if ((flags & RESTRICT_CONCURRENCY) == NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) == NONE) {
+      s_workerCmdThreadCount[(int)cmdType] = 0x7fffffff;
+      s_workerCmdThreadCountLimit[(int)cmdType] = 0x7fffffff;
     }
     else {
-      uVar1 = s_workerCmds[(int)param_1].bufSize;
-      uVar2 = s_workerCmds[(int)param_1].dataSize;
-      s_workerCmdThreadCount[(int)param_1] = 0x20;
-      s_workerCmdThreadCountLimit[(int)param_1] = uVar1 / uVar2;
+      uVar1 = s_workerCmds[(int)cmdType].bufSize;
+      uVar2 = s_workerCmds[(int)cmdType].dataSize;
+      s_workerCmdThreadCount[(int)cmdType] = 0x20;
+      s_workerCmdThreadCountLimit[(int)cmdType] = uVar1 / uVar2;
     }
   }
   else {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) != NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) != NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1c3,
                          ASSERT_TYPE_ASSERT,
                          "(( workerCmds->flags & WorkerCmdFlags::EXCLUSIVE_INTERACTIONS ) == WorkerCmdFlags::NONE)"
                          ,"%s");
     }
-    s_workerCmdThreadCount[(int)param_1] = 1;
-    s_workerCmdThreadCountLimit[(int)param_1] = 1;
+    s_workerCmdThreadCount[(int)cmdType] = 1;
+    s_workerCmdThreadCountLimit[(int)cmdType] = 1;
   }
   return;
 }
@@ -2136,49 +2140,49 @@ Sys_InitWorkerCmd<unsigned_int,32>
 
 void __cdecl
 Sys_InitWorkerCmd<GfxBackEndData_*,1>
-          (WorkerCmdType param_1,GfxBackEndData *(*param_2) [1],ulong64 (*param_3) [1],
-          WorkerCmdFlags param_4,_func___cdecl_void_void_ptr *param_5,
-          _func___cdecl_bool_void_ptr *param_6,char *param_7)
+          (WorkerCmdType cmdType,GfxBackEndData *(*cmdBuffer) [1],ulong64 (*cmdBufferHash) [1],
+          WorkerCmdFlags flags,_func___cdecl_void_void_ptr *callback,
+          _func___cdecl_bool_void_ptr *busyFunc,char *name)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (s_workerCmds[(int)param_1].buf != (uchar *)0x0) {
+  if (s_workerCmds[(int)cmdType].buf != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1ae,
                        ASSERT_TYPE_ASSERT,"(workerCmds->buf == nullptr)","%s");
   }
-  s_workerCmds[(int)param_1].callback = param_5;
-  s_workerCmds[(int)param_1].busyFunc = param_6;
-  s_workerCmds[(int)param_1].name = param_7;
-  s_workerCmds[(int)param_1].buf = (uchar *)param_2;
-  s_workerCmds[(int)param_1].bufSize = 8;
-  s_workerCmds[(int)param_1].dataSize = 8;
-  s_workerCmds[(int)param_1].flags = param_4;
-  s_workerCmds[(int)param_1].bufHash = *param_3;
-  if ((param_4 & RESTRICT_CONCURRENCY) == NONE) {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) == NONE) {
-      s_workerCmdThreadCount[(int)param_1] = 0x7fffffff;
-      s_workerCmdThreadCountLimit[(int)param_1] = 0x7fffffff;
+  s_workerCmds[(int)cmdType].callback = callback;
+  s_workerCmds[(int)cmdType].busyFunc = busyFunc;
+  s_workerCmds[(int)cmdType].name = name;
+  s_workerCmds[(int)cmdType].buf = (uchar *)cmdBuffer;
+  s_workerCmds[(int)cmdType].bufSize = 8;
+  s_workerCmds[(int)cmdType].dataSize = 8;
+  s_workerCmds[(int)cmdType].flags = flags;
+  s_workerCmds[(int)cmdType].bufHash = *cmdBufferHash;
+  if ((flags & RESTRICT_CONCURRENCY) == NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) == NONE) {
+      s_workerCmdThreadCount[(int)cmdType] = 0x7fffffff;
+      s_workerCmdThreadCountLimit[(int)cmdType] = 0x7fffffff;
     }
     else {
-      uVar1 = s_workerCmds[(int)param_1].bufSize;
-      uVar2 = s_workerCmds[(int)param_1].dataSize;
-      s_workerCmdThreadCount[(int)param_1] = 1;
-      s_workerCmdThreadCountLimit[(int)param_1] = uVar1 / uVar2;
+      uVar1 = s_workerCmds[(int)cmdType].bufSize;
+      uVar2 = s_workerCmds[(int)cmdType].dataSize;
+      s_workerCmdThreadCount[(int)cmdType] = 1;
+      s_workerCmdThreadCountLimit[(int)cmdType] = uVar1 / uVar2;
     }
   }
   else {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) != NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) != NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1c3,
                          ASSERT_TYPE_ASSERT,
                          "(( workerCmds->flags & WorkerCmdFlags::EXCLUSIVE_INTERACTIONS ) == WorkerCmdFlags::NONE)"
                          ,"%s");
     }
-    s_workerCmdThreadCount[(int)param_1] = 1;
-    s_workerCmdThreadCountLimit[(int)param_1] = 1;
+    s_workerCmdThreadCount[(int)cmdType] = 1;
+    s_workerCmdThreadCountLimit[(int)cmdType] = 1;
   }
   return;
 }
@@ -2190,49 +2194,49 @@ Sys_InitWorkerCmd<GfxBackEndData_*,1>
 
 void __cdecl
 Sys_InitWorkerCmd<GfxEntity_*,256>
-          (WorkerCmdType param_1,GfxEntity *(*param_2) [256],ulong64 (*param_3) [256],
-          WorkerCmdFlags param_4,_func___cdecl_void_void_ptr *param_5,
-          _func___cdecl_bool_void_ptr *param_6,char *param_7)
+          (WorkerCmdType cmdType,GfxEntity *(*cmdBuffer) [256],ulong64 (*cmdBufferHash) [256],
+          WorkerCmdFlags flags,_func___cdecl_void_void_ptr *callback,
+          _func___cdecl_bool_void_ptr *busyFunc,char *name)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (s_workerCmds[(int)param_1].buf != (uchar *)0x0) {
+  if (s_workerCmds[(int)cmdType].buf != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1ae,
                        ASSERT_TYPE_ASSERT,"(workerCmds->buf == nullptr)","%s");
   }
-  s_workerCmds[(int)param_1].callback = param_5;
-  s_workerCmds[(int)param_1].busyFunc = param_6;
-  s_workerCmds[(int)param_1].name = param_7;
-  s_workerCmds[(int)param_1].buf = (uchar *)param_2;
-  s_workerCmds[(int)param_1].bufSize = 0x800;
-  s_workerCmds[(int)param_1].dataSize = 8;
-  s_workerCmds[(int)param_1].flags = param_4;
-  s_workerCmds[(int)param_1].bufHash = *param_3;
-  if ((param_4 & RESTRICT_CONCURRENCY) == NONE) {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) == NONE) {
-      s_workerCmdThreadCount[(int)param_1] = 0x7fffffff;
-      s_workerCmdThreadCountLimit[(int)param_1] = 0x7fffffff;
+  s_workerCmds[(int)cmdType].callback = callback;
+  s_workerCmds[(int)cmdType].busyFunc = busyFunc;
+  s_workerCmds[(int)cmdType].name = name;
+  s_workerCmds[(int)cmdType].buf = (uchar *)cmdBuffer;
+  s_workerCmds[(int)cmdType].bufSize = 0x800;
+  s_workerCmds[(int)cmdType].dataSize = 8;
+  s_workerCmds[(int)cmdType].flags = flags;
+  s_workerCmds[(int)cmdType].bufHash = *cmdBufferHash;
+  if ((flags & RESTRICT_CONCURRENCY) == NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) == NONE) {
+      s_workerCmdThreadCount[(int)cmdType] = 0x7fffffff;
+      s_workerCmdThreadCountLimit[(int)cmdType] = 0x7fffffff;
     }
     else {
-      uVar1 = s_workerCmds[(int)param_1].bufSize;
-      uVar2 = s_workerCmds[(int)param_1].dataSize;
-      s_workerCmdThreadCount[(int)param_1] = 0x100;
-      s_workerCmdThreadCountLimit[(int)param_1] = uVar1 / uVar2;
+      uVar1 = s_workerCmds[(int)cmdType].bufSize;
+      uVar2 = s_workerCmds[(int)cmdType].dataSize;
+      s_workerCmdThreadCount[(int)cmdType] = 0x100;
+      s_workerCmdThreadCountLimit[(int)cmdType] = uVar1 / uVar2;
     }
   }
   else {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) != NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) != NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1c3,
                          ASSERT_TYPE_ASSERT,
                          "(( workerCmds->flags & WorkerCmdFlags::EXCLUSIVE_INTERACTIONS ) == WorkerCmdFlags::NONE)"
                          ,"%s");
     }
-    s_workerCmdThreadCount[(int)param_1] = 1;
-    s_workerCmdThreadCountLimit[(int)param_1] = 1;
+    s_workerCmdThreadCount[(int)cmdType] = 1;
+    s_workerCmdThreadCountLimit[(int)cmdType] = 1;
   }
   return;
 }
@@ -2257,49 +2261,49 @@ Sys_InitWorkerCmd<GfxEntity_*,256>
 
 void __cdecl
 Sys_InitWorkerCmd<GfxViewInfo_*,1>
-          (WorkerCmdType param_1,GfxViewInfo *(*param_2) [1],ulong64 (*param_3) [1],
-          WorkerCmdFlags param_4,_func___cdecl_void_void_ptr *param_5,
-          _func___cdecl_bool_void_ptr *param_6,char *param_7)
+          (WorkerCmdType cmdType,GfxViewInfo *(*cmdBuffer) [1],ulong64 (*cmdBufferHash) [1],
+          WorkerCmdFlags flags,_func___cdecl_void_void_ptr *callback,
+          _func___cdecl_bool_void_ptr *busyFunc,char *name)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (s_workerCmds[(int)param_1].buf != (uchar *)0x0) {
+  if (s_workerCmds[(int)cmdType].buf != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1ae,
                        ASSERT_TYPE_ASSERT,"(workerCmds->buf == nullptr)","%s");
   }
-  s_workerCmds[(int)param_1].callback = param_5;
-  s_workerCmds[(int)param_1].busyFunc = param_6;
-  s_workerCmds[(int)param_1].name = param_7;
-  s_workerCmds[(int)param_1].buf = (uchar *)param_2;
-  s_workerCmds[(int)param_1].bufSize = 8;
-  s_workerCmds[(int)param_1].dataSize = 8;
-  s_workerCmds[(int)param_1].flags = param_4;
-  s_workerCmds[(int)param_1].bufHash = *param_3;
-  if ((param_4 & RESTRICT_CONCURRENCY) == NONE) {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) == NONE) {
-      s_workerCmdThreadCount[(int)param_1] = 0x7fffffff;
-      s_workerCmdThreadCountLimit[(int)param_1] = 0x7fffffff;
+  s_workerCmds[(int)cmdType].callback = callback;
+  s_workerCmds[(int)cmdType].busyFunc = busyFunc;
+  s_workerCmds[(int)cmdType].name = name;
+  s_workerCmds[(int)cmdType].buf = (uchar *)cmdBuffer;
+  s_workerCmds[(int)cmdType].bufSize = 8;
+  s_workerCmds[(int)cmdType].dataSize = 8;
+  s_workerCmds[(int)cmdType].flags = flags;
+  s_workerCmds[(int)cmdType].bufHash = *cmdBufferHash;
+  if ((flags & RESTRICT_CONCURRENCY) == NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) == NONE) {
+      s_workerCmdThreadCount[(int)cmdType] = 0x7fffffff;
+      s_workerCmdThreadCountLimit[(int)cmdType] = 0x7fffffff;
     }
     else {
-      uVar1 = s_workerCmds[(int)param_1].bufSize;
-      uVar2 = s_workerCmds[(int)param_1].dataSize;
-      s_workerCmdThreadCount[(int)param_1] = 1;
-      s_workerCmdThreadCountLimit[(int)param_1] = uVar1 / uVar2;
+      uVar1 = s_workerCmds[(int)cmdType].bufSize;
+      uVar2 = s_workerCmds[(int)cmdType].dataSize;
+      s_workerCmdThreadCount[(int)cmdType] = 1;
+      s_workerCmdThreadCountLimit[(int)cmdType] = uVar1 / uVar2;
     }
   }
   else {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) != NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) != NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1c3,
                          ASSERT_TYPE_ASSERT,
                          "(( workerCmds->flags & WorkerCmdFlags::EXCLUSIVE_INTERACTIONS ) == WorkerCmdFlags::NONE)"
                          ,"%s");
     }
-    s_workerCmdThreadCount[(int)param_1] = 1;
-    s_workerCmdThreadCountLimit[(int)param_1] = 1;
+    s_workerCmdThreadCount[(int)cmdType] = 1;
+    s_workerCmdThreadCountLimit[(int)cmdType] = 1;
   }
   return;
 }
@@ -2311,48 +2315,49 @@ Sys_InitWorkerCmd<GfxViewInfo_*,1>
 
 void __cdecl
 Sys_InitWorkerCmd<StreamDecompressor::Job_*,96>
-          (WorkerCmdType param_1,Job *(*param_2) [96],ulong64 (*param_3) [96],WorkerCmdFlags param_4
-          ,_func___cdecl_void_void_ptr *param_5,_func___cdecl_bool_void_ptr *param_6,char *param_7)
+          (WorkerCmdType cmdType,Job *(*cmdBuffer) [96],ulong64 (*cmdBufferHash) [96],
+          WorkerCmdFlags flags,_func___cdecl_void_void_ptr *callback,
+          _func___cdecl_bool_void_ptr *busyFunc,char *name)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (s_workerCmds[(int)param_1].buf != (uchar *)0x0) {
+  if (s_workerCmds[(int)cmdType].buf != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1ae,
                        ASSERT_TYPE_ASSERT,"(workerCmds->buf == nullptr)","%s");
   }
-  s_workerCmds[(int)param_1].callback = param_5;
-  s_workerCmds[(int)param_1].busyFunc = param_6;
-  s_workerCmds[(int)param_1].name = param_7;
-  s_workerCmds[(int)param_1].buf = (uchar *)param_2;
-  s_workerCmds[(int)param_1].bufSize = 0x300;
-  s_workerCmds[(int)param_1].dataSize = 8;
-  s_workerCmds[(int)param_1].flags = param_4;
-  s_workerCmds[(int)param_1].bufHash = *param_3;
-  if ((param_4 & RESTRICT_CONCURRENCY) == NONE) {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) == NONE) {
-      s_workerCmdThreadCount[(int)param_1] = 0x7fffffff;
-      s_workerCmdThreadCountLimit[(int)param_1] = 0x7fffffff;
+  s_workerCmds[(int)cmdType].callback = callback;
+  s_workerCmds[(int)cmdType].busyFunc = busyFunc;
+  s_workerCmds[(int)cmdType].name = name;
+  s_workerCmds[(int)cmdType].buf = (uchar *)cmdBuffer;
+  s_workerCmds[(int)cmdType].bufSize = 0x300;
+  s_workerCmds[(int)cmdType].dataSize = 8;
+  s_workerCmds[(int)cmdType].flags = flags;
+  s_workerCmds[(int)cmdType].bufHash = *cmdBufferHash;
+  if ((flags & RESTRICT_CONCURRENCY) == NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) == NONE) {
+      s_workerCmdThreadCount[(int)cmdType] = 0x7fffffff;
+      s_workerCmdThreadCountLimit[(int)cmdType] = 0x7fffffff;
     }
     else {
-      uVar1 = s_workerCmds[(int)param_1].bufSize;
-      uVar2 = s_workerCmds[(int)param_1].dataSize;
-      s_workerCmdThreadCount[(int)param_1] = 0x60;
-      s_workerCmdThreadCountLimit[(int)param_1] = uVar1 / uVar2;
+      uVar1 = s_workerCmds[(int)cmdType].bufSize;
+      uVar2 = s_workerCmds[(int)cmdType].dataSize;
+      s_workerCmdThreadCount[(int)cmdType] = 0x60;
+      s_workerCmdThreadCountLimit[(int)cmdType] = uVar1 / uVar2;
     }
   }
   else {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) != NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) != NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1c3,
                          ASSERT_TYPE_ASSERT,
                          "(( workerCmds->flags & WorkerCmdFlags::EXCLUSIVE_INTERACTIONS ) == WorkerCmdFlags::NONE)"
                          ,"%s");
     }
-    s_workerCmdThreadCount[(int)param_1] = 1;
-    s_workerCmdThreadCountLimit[(int)param_1] = 1;
+    s_workerCmdThreadCount[(int)cmdType] = 1;
+    s_workerCmdThreadCountLimit[(int)cmdType] = 1;
   }
   return;
 }
@@ -2365,49 +2370,49 @@ Sys_InitWorkerCmd<StreamDecompressor::Job_*,96>
 
 void __cdecl
 Sys_InitWorkerCmd<StreamDefrag_*,6>
-          (WorkerCmdType param_1,StreamDefrag *(*param_2) [6],ulong64 (*param_3) [6],
-          WorkerCmdFlags param_4,_func___cdecl_void_void_ptr *param_5,
-          _func___cdecl_bool_void_ptr *param_6,char *param_7)
+          (WorkerCmdType cmdType,StreamDefrag *(*cmdBuffer) [6],ulong64 (*cmdBufferHash) [6],
+          WorkerCmdFlags flags,_func___cdecl_void_void_ptr *callback,
+          _func___cdecl_bool_void_ptr *busyFunc,char *name)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (s_workerCmds[(int)param_1].buf != (uchar *)0x0) {
+  if (s_workerCmds[(int)cmdType].buf != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1ae,
                        ASSERT_TYPE_ASSERT,"(workerCmds->buf == nullptr)","%s");
   }
-  s_workerCmds[(int)param_1].callback = param_5;
-  s_workerCmds[(int)param_1].busyFunc = param_6;
-  s_workerCmds[(int)param_1].name = param_7;
-  s_workerCmds[(int)param_1].buf = (uchar *)param_2;
-  s_workerCmds[(int)param_1].bufSize = 0x30;
-  s_workerCmds[(int)param_1].dataSize = 8;
-  s_workerCmds[(int)param_1].flags = param_4;
-  s_workerCmds[(int)param_1].bufHash = *param_3;
-  if ((param_4 & RESTRICT_CONCURRENCY) == NONE) {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) == NONE) {
-      s_workerCmdThreadCount[(int)param_1] = 0x7fffffff;
-      s_workerCmdThreadCountLimit[(int)param_1] = 0x7fffffff;
+  s_workerCmds[(int)cmdType].callback = callback;
+  s_workerCmds[(int)cmdType].busyFunc = busyFunc;
+  s_workerCmds[(int)cmdType].name = name;
+  s_workerCmds[(int)cmdType].buf = (uchar *)cmdBuffer;
+  s_workerCmds[(int)cmdType].bufSize = 0x30;
+  s_workerCmds[(int)cmdType].dataSize = 8;
+  s_workerCmds[(int)cmdType].flags = flags;
+  s_workerCmds[(int)cmdType].bufHash = *cmdBufferHash;
+  if ((flags & RESTRICT_CONCURRENCY) == NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) == NONE) {
+      s_workerCmdThreadCount[(int)cmdType] = 0x7fffffff;
+      s_workerCmdThreadCountLimit[(int)cmdType] = 0x7fffffff;
     }
     else {
-      uVar1 = s_workerCmds[(int)param_1].bufSize;
-      uVar2 = s_workerCmds[(int)param_1].dataSize;
-      s_workerCmdThreadCount[(int)param_1] = 6;
-      s_workerCmdThreadCountLimit[(int)param_1] = uVar1 / uVar2;
+      uVar1 = s_workerCmds[(int)cmdType].bufSize;
+      uVar2 = s_workerCmds[(int)cmdType].dataSize;
+      s_workerCmdThreadCount[(int)cmdType] = 6;
+      s_workerCmdThreadCountLimit[(int)cmdType] = uVar1 / uVar2;
     }
   }
   else {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) != NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) != NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1c3,
                          ASSERT_TYPE_ASSERT,
                          "(( workerCmds->flags & WorkerCmdFlags::EXCLUSIVE_INTERACTIONS ) == WorkerCmdFlags::NONE)"
                          ,"%s");
     }
-    s_workerCmdThreadCount[(int)param_1] = 1;
-    s_workerCmdThreadCountLimit[(int)param_1] = 1;
+    s_workerCmdThreadCount[(int)cmdType] = 1;
+    s_workerCmdThreadCountLimit[(int)cmdType] = 1;
   }
   return;
 }
@@ -2433,49 +2438,49 @@ Sys_InitWorkerCmd<StreamDefrag_*,6>
 
 void __cdecl
 Sys_InitWorkerCmd<AddDelayedModelsCmd,64>
-          (WorkerCmdType param_1,AddDelayedModelsCmd (*param_2) [64],ulong64 (*param_3) [64],
-          WorkerCmdFlags param_4,_func___cdecl_void_void_ptr *param_5,
-          _func___cdecl_bool_void_ptr *param_6,char *param_7)
+          (WorkerCmdType cmdType,AddDelayedModelsCmd (*cmdBuffer) [64],ulong64 (*cmdBufferHash) [64]
+          ,WorkerCmdFlags flags,_func___cdecl_void_void_ptr *callback,
+          _func___cdecl_bool_void_ptr *busyFunc,char *name)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (s_workerCmds[(int)param_1].buf != (uchar *)0x0) {
+  if (s_workerCmds[(int)cmdType].buf != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1ae,
                        ASSERT_TYPE_ASSERT,"(workerCmds->buf == nullptr)","%s");
   }
-  s_workerCmds[(int)param_1].callback = param_5;
-  s_workerCmds[(int)param_1].busyFunc = param_6;
-  s_workerCmds[(int)param_1].name = param_7;
-  s_workerCmds[(int)param_1].buf = (uchar *)param_2;
-  s_workerCmds[(int)param_1].bufSize = 0x800;
-  s_workerCmds[(int)param_1].dataSize = 0x20;
-  s_workerCmds[(int)param_1].flags = param_4;
-  s_workerCmds[(int)param_1].bufHash = *param_3;
-  if ((param_4 & RESTRICT_CONCURRENCY) == NONE) {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) == NONE) {
-      s_workerCmdThreadCount[(int)param_1] = 0x7fffffff;
-      s_workerCmdThreadCountLimit[(int)param_1] = 0x7fffffff;
+  s_workerCmds[(int)cmdType].callback = callback;
+  s_workerCmds[(int)cmdType].busyFunc = busyFunc;
+  s_workerCmds[(int)cmdType].name = name;
+  s_workerCmds[(int)cmdType].buf = (uchar *)cmdBuffer;
+  s_workerCmds[(int)cmdType].bufSize = 0x800;
+  s_workerCmds[(int)cmdType].dataSize = 0x20;
+  s_workerCmds[(int)cmdType].flags = flags;
+  s_workerCmds[(int)cmdType].bufHash = *cmdBufferHash;
+  if ((flags & RESTRICT_CONCURRENCY) == NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) == NONE) {
+      s_workerCmdThreadCount[(int)cmdType] = 0x7fffffff;
+      s_workerCmdThreadCountLimit[(int)cmdType] = 0x7fffffff;
     }
     else {
-      uVar1 = s_workerCmds[(int)param_1].bufSize;
-      uVar2 = s_workerCmds[(int)param_1].dataSize;
-      s_workerCmdThreadCount[(int)param_1] = 0x40;
-      s_workerCmdThreadCountLimit[(int)param_1] = uVar1 / uVar2;
+      uVar1 = s_workerCmds[(int)cmdType].bufSize;
+      uVar2 = s_workerCmds[(int)cmdType].dataSize;
+      s_workerCmdThreadCount[(int)cmdType] = 0x40;
+      s_workerCmdThreadCountLimit[(int)cmdType] = uVar1 / uVar2;
     }
   }
   else {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) != NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) != NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1c3,
                          ASSERT_TYPE_ASSERT,
                          "(( workerCmds->flags & WorkerCmdFlags::EXCLUSIVE_INTERACTIONS ) == WorkerCmdFlags::NONE)"
                          ,"%s");
     }
-    s_workerCmdThreadCount[(int)param_1] = 1;
-    s_workerCmdThreadCountLimit[(int)param_1] = 1;
+    s_workerCmdThreadCount[(int)cmdType] = 1;
+    s_workerCmdThreadCountLimit[(int)cmdType] = 1;
   }
   return;
 }
@@ -2500,49 +2505,49 @@ Sys_InitWorkerCmd<AddDelayedModelsCmd,64>
 
 void __cdecl
 Sys_InitWorkerCmd<AddDynamicLightsCmd,1>
-          (WorkerCmdType param_1,AddDynamicLightsCmd (*param_2) [1],ulong64 (*param_3) [1],
-          WorkerCmdFlags param_4,_func___cdecl_void_void_ptr *param_5,
-          _func___cdecl_bool_void_ptr *param_6,char *param_7)
+          (WorkerCmdType cmdType,AddDynamicLightsCmd (*cmdBuffer) [1],ulong64 (*cmdBufferHash) [1],
+          WorkerCmdFlags flags,_func___cdecl_void_void_ptr *callback,
+          _func___cdecl_bool_void_ptr *busyFunc,char *name)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (s_workerCmds[(int)param_1].buf != (uchar *)0x0) {
+  if (s_workerCmds[(int)cmdType].buf != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1ae,
                        ASSERT_TYPE_ASSERT,"(workerCmds->buf == nullptr)","%s");
   }
-  s_workerCmds[(int)param_1].callback = param_5;
-  s_workerCmds[(int)param_1].busyFunc = param_6;
-  s_workerCmds[(int)param_1].name = param_7;
-  s_workerCmds[(int)param_1].buf = (uchar *)param_2;
-  s_workerCmds[(int)param_1].bufSize = 0x10;
-  s_workerCmds[(int)param_1].dataSize = 0x10;
-  s_workerCmds[(int)param_1].flags = param_4;
-  s_workerCmds[(int)param_1].bufHash = *param_3;
-  if ((param_4 & RESTRICT_CONCURRENCY) == NONE) {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) == NONE) {
-      s_workerCmdThreadCount[(int)param_1] = 0x7fffffff;
-      s_workerCmdThreadCountLimit[(int)param_1] = 0x7fffffff;
+  s_workerCmds[(int)cmdType].callback = callback;
+  s_workerCmds[(int)cmdType].busyFunc = busyFunc;
+  s_workerCmds[(int)cmdType].name = name;
+  s_workerCmds[(int)cmdType].buf = (uchar *)cmdBuffer;
+  s_workerCmds[(int)cmdType].bufSize = 0x10;
+  s_workerCmds[(int)cmdType].dataSize = 0x10;
+  s_workerCmds[(int)cmdType].flags = flags;
+  s_workerCmds[(int)cmdType].bufHash = *cmdBufferHash;
+  if ((flags & RESTRICT_CONCURRENCY) == NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) == NONE) {
+      s_workerCmdThreadCount[(int)cmdType] = 0x7fffffff;
+      s_workerCmdThreadCountLimit[(int)cmdType] = 0x7fffffff;
     }
     else {
-      uVar1 = s_workerCmds[(int)param_1].bufSize;
-      uVar2 = s_workerCmds[(int)param_1].dataSize;
-      s_workerCmdThreadCount[(int)param_1] = 1;
-      s_workerCmdThreadCountLimit[(int)param_1] = uVar1 / uVar2;
+      uVar1 = s_workerCmds[(int)cmdType].bufSize;
+      uVar2 = s_workerCmds[(int)cmdType].dataSize;
+      s_workerCmdThreadCount[(int)cmdType] = 1;
+      s_workerCmdThreadCountLimit[(int)cmdType] = uVar1 / uVar2;
     }
   }
   else {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) != NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) != NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1c3,
                          ASSERT_TYPE_ASSERT,
                          "(( workerCmds->flags & WorkerCmdFlags::EXCLUSIVE_INTERACTIONS ) == WorkerCmdFlags::NONE)"
                          ,"%s");
     }
-    s_workerCmdThreadCount[(int)param_1] = 1;
-    s_workerCmdThreadCountLimit[(int)param_1] = 1;
+    s_workerCmdThreadCount[(int)cmdType] = 1;
+    s_workerCmdThreadCountLimit[(int)cmdType] = 1;
   }
   return;
 }
@@ -2567,49 +2572,49 @@ Sys_InitWorkerCmd<AddDynamicLightsCmd,1>
 
 void __cdecl
 Sys_InitWorkerCmd<AddSpotShadowsCmd,1>
-          (WorkerCmdType param_1,AddSpotShadowsCmd (*param_2) [1],ulong64 (*param_3) [1],
-          WorkerCmdFlags param_4,_func___cdecl_void_void_ptr *param_5,
-          _func___cdecl_bool_void_ptr *param_6,char *param_7)
+          (WorkerCmdType cmdType,AddSpotShadowsCmd (*cmdBuffer) [1],ulong64 (*cmdBufferHash) [1],
+          WorkerCmdFlags flags,_func___cdecl_void_void_ptr *callback,
+          _func___cdecl_bool_void_ptr *busyFunc,char *name)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (s_workerCmds[(int)param_1].buf != (uchar *)0x0) {
+  if (s_workerCmds[(int)cmdType].buf != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1ae,
                        ASSERT_TYPE_ASSERT,"(workerCmds->buf == nullptr)","%s");
   }
-  s_workerCmds[(int)param_1].callback = param_5;
-  s_workerCmds[(int)param_1].busyFunc = param_6;
-  s_workerCmds[(int)param_1].name = param_7;
-  s_workerCmds[(int)param_1].buf = (uchar *)param_2;
-  s_workerCmds[(int)param_1].bufSize = 0x18;
-  s_workerCmds[(int)param_1].dataSize = 0x18;
-  s_workerCmds[(int)param_1].flags = param_4;
-  s_workerCmds[(int)param_1].bufHash = *param_3;
-  if ((param_4 & RESTRICT_CONCURRENCY) == NONE) {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) == NONE) {
-      s_workerCmdThreadCount[(int)param_1] = 0x7fffffff;
-      s_workerCmdThreadCountLimit[(int)param_1] = 0x7fffffff;
+  s_workerCmds[(int)cmdType].callback = callback;
+  s_workerCmds[(int)cmdType].busyFunc = busyFunc;
+  s_workerCmds[(int)cmdType].name = name;
+  s_workerCmds[(int)cmdType].buf = (uchar *)cmdBuffer;
+  s_workerCmds[(int)cmdType].bufSize = 0x18;
+  s_workerCmds[(int)cmdType].dataSize = 0x18;
+  s_workerCmds[(int)cmdType].flags = flags;
+  s_workerCmds[(int)cmdType].bufHash = *cmdBufferHash;
+  if ((flags & RESTRICT_CONCURRENCY) == NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) == NONE) {
+      s_workerCmdThreadCount[(int)cmdType] = 0x7fffffff;
+      s_workerCmdThreadCountLimit[(int)cmdType] = 0x7fffffff;
     }
     else {
-      uVar1 = s_workerCmds[(int)param_1].bufSize;
-      uVar2 = s_workerCmds[(int)param_1].dataSize;
-      s_workerCmdThreadCount[(int)param_1] = 1;
-      s_workerCmdThreadCountLimit[(int)param_1] = uVar1 / uVar2;
+      uVar1 = s_workerCmds[(int)cmdType].bufSize;
+      uVar2 = s_workerCmds[(int)cmdType].dataSize;
+      s_workerCmdThreadCount[(int)cmdType] = 1;
+      s_workerCmdThreadCountLimit[(int)cmdType] = uVar1 / uVar2;
     }
   }
   else {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) != NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) != NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1c3,
                          ASSERT_TYPE_ASSERT,
                          "(( workerCmds->flags & WorkerCmdFlags::EXCLUSIVE_INTERACTIONS ) == WorkerCmdFlags::NONE)"
                          ,"%s");
     }
-    s_workerCmdThreadCount[(int)param_1] = 1;
-    s_workerCmdThreadCountLimit[(int)param_1] = 1;
+    s_workerCmdThreadCount[(int)cmdType] = 1;
+    s_workerCmdThreadCountLimit[(int)cmdType] = 1;
   }
   return;
 }
@@ -2634,49 +2639,49 @@ Sys_InitWorkerCmd<AddSpotShadowsCmd,1>
 
 void __cdecl
 Sys_InitWorkerCmd<AddSuperTerrainCmd,1>
-          (WorkerCmdType param_1,AddSuperTerrainCmd (*param_2) [1],ulong64 (*param_3) [1],
-          WorkerCmdFlags param_4,_func___cdecl_void_void_ptr *param_5,
-          _func___cdecl_bool_void_ptr *param_6,char *param_7)
+          (WorkerCmdType cmdType,AddSuperTerrainCmd (*cmdBuffer) [1],ulong64 (*cmdBufferHash) [1],
+          WorkerCmdFlags flags,_func___cdecl_void_void_ptr *callback,
+          _func___cdecl_bool_void_ptr *busyFunc,char *name)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (s_workerCmds[(int)param_1].buf != (uchar *)0x0) {
+  if (s_workerCmds[(int)cmdType].buf != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1ae,
                        ASSERT_TYPE_ASSERT,"(workerCmds->buf == nullptr)","%s");
   }
-  s_workerCmds[(int)param_1].callback = param_5;
-  s_workerCmds[(int)param_1].busyFunc = param_6;
-  s_workerCmds[(int)param_1].name = param_7;
-  s_workerCmds[(int)param_1].buf = (uchar *)param_2;
-  s_workerCmds[(int)param_1].bufSize = 0x18;
-  s_workerCmds[(int)param_1].dataSize = 0x18;
-  s_workerCmds[(int)param_1].flags = param_4;
-  s_workerCmds[(int)param_1].bufHash = *param_3;
-  if ((param_4 & RESTRICT_CONCURRENCY) == NONE) {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) == NONE) {
-      s_workerCmdThreadCount[(int)param_1] = 0x7fffffff;
-      s_workerCmdThreadCountLimit[(int)param_1] = 0x7fffffff;
+  s_workerCmds[(int)cmdType].callback = callback;
+  s_workerCmds[(int)cmdType].busyFunc = busyFunc;
+  s_workerCmds[(int)cmdType].name = name;
+  s_workerCmds[(int)cmdType].buf = (uchar *)cmdBuffer;
+  s_workerCmds[(int)cmdType].bufSize = 0x18;
+  s_workerCmds[(int)cmdType].dataSize = 0x18;
+  s_workerCmds[(int)cmdType].flags = flags;
+  s_workerCmds[(int)cmdType].bufHash = *cmdBufferHash;
+  if ((flags & RESTRICT_CONCURRENCY) == NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) == NONE) {
+      s_workerCmdThreadCount[(int)cmdType] = 0x7fffffff;
+      s_workerCmdThreadCountLimit[(int)cmdType] = 0x7fffffff;
     }
     else {
-      uVar1 = s_workerCmds[(int)param_1].bufSize;
-      uVar2 = s_workerCmds[(int)param_1].dataSize;
-      s_workerCmdThreadCount[(int)param_1] = 1;
-      s_workerCmdThreadCountLimit[(int)param_1] = uVar1 / uVar2;
+      uVar1 = s_workerCmds[(int)cmdType].bufSize;
+      uVar2 = s_workerCmds[(int)cmdType].dataSize;
+      s_workerCmdThreadCount[(int)cmdType] = 1;
+      s_workerCmdThreadCountLimit[(int)cmdType] = uVar1 / uVar2;
     }
   }
   else {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) != NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) != NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1c3,
                          ASSERT_TYPE_ASSERT,
                          "(( workerCmds->flags & WorkerCmdFlags::EXCLUSIVE_INTERACTIONS ) == WorkerCmdFlags::NONE)"
                          ,"%s");
     }
-    s_workerCmdThreadCount[(int)param_1] = 1;
-    s_workerCmdThreadCountLimit[(int)param_1] = 1;
+    s_workerCmdThreadCount[(int)cmdType] = 1;
+    s_workerCmdThreadCountLimit[(int)cmdType] = 1;
   }
   return;
 }
@@ -2689,49 +2694,49 @@ Sys_InitWorkerCmd<AddSuperTerrainCmd,1>
 
 void __cdecl
 Sys_InitWorkerCmd<ArchiveSnapshotAddArchiveCmd,1>
-          (WorkerCmdType param_1,ArchiveSnapshotAddArchiveCmd (*param_2) [1],ulong64 (*param_3) [1],
-          WorkerCmdFlags param_4,_func___cdecl_void_void_ptr *param_5,
-          _func___cdecl_bool_void_ptr *param_6,char *param_7)
+          (WorkerCmdType cmdType,ArchiveSnapshotAddArchiveCmd (*cmdBuffer) [1],
+          ulong64 (*cmdBufferHash) [1],WorkerCmdFlags flags,_func___cdecl_void_void_ptr *callback,
+          _func___cdecl_bool_void_ptr *busyFunc,char *name)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (s_workerCmds[(int)param_1].buf != (uchar *)0x0) {
+  if (s_workerCmds[(int)cmdType].buf != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1ae,
                        ASSERT_TYPE_ASSERT,"(workerCmds->buf == nullptr)","%s");
   }
-  s_workerCmds[(int)param_1].callback = param_5;
-  s_workerCmds[(int)param_1].busyFunc = param_6;
-  s_workerCmds[(int)param_1].name = param_7;
-  s_workerCmds[(int)param_1].buf = (uchar *)param_2;
-  s_workerCmds[(int)param_1].bufSize = 0x40;
-  s_workerCmds[(int)param_1].dataSize = 0x40;
-  s_workerCmds[(int)param_1].flags = param_4;
-  s_workerCmds[(int)param_1].bufHash = *param_3;
-  if ((param_4 & RESTRICT_CONCURRENCY) == NONE) {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) == NONE) {
-      s_workerCmdThreadCount[(int)param_1] = 0x7fffffff;
-      s_workerCmdThreadCountLimit[(int)param_1] = 0x7fffffff;
+  s_workerCmds[(int)cmdType].callback = callback;
+  s_workerCmds[(int)cmdType].busyFunc = busyFunc;
+  s_workerCmds[(int)cmdType].name = name;
+  s_workerCmds[(int)cmdType].buf = (uchar *)cmdBuffer;
+  s_workerCmds[(int)cmdType].bufSize = 0x40;
+  s_workerCmds[(int)cmdType].dataSize = 0x40;
+  s_workerCmds[(int)cmdType].flags = flags;
+  s_workerCmds[(int)cmdType].bufHash = *cmdBufferHash;
+  if ((flags & RESTRICT_CONCURRENCY) == NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) == NONE) {
+      s_workerCmdThreadCount[(int)cmdType] = 0x7fffffff;
+      s_workerCmdThreadCountLimit[(int)cmdType] = 0x7fffffff;
     }
     else {
-      uVar1 = s_workerCmds[(int)param_1].bufSize;
-      uVar2 = s_workerCmds[(int)param_1].dataSize;
-      s_workerCmdThreadCount[(int)param_1] = 1;
-      s_workerCmdThreadCountLimit[(int)param_1] = uVar1 / uVar2;
+      uVar1 = s_workerCmds[(int)cmdType].bufSize;
+      uVar2 = s_workerCmds[(int)cmdType].dataSize;
+      s_workerCmdThreadCount[(int)cmdType] = 1;
+      s_workerCmdThreadCountLimit[(int)cmdType] = uVar1 / uVar2;
     }
   }
   else {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) != NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) != NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1c3,
                          ASSERT_TYPE_ASSERT,
                          "(( workerCmds->flags & WorkerCmdFlags::EXCLUSIVE_INTERACTIONS ) == WorkerCmdFlags::NONE)"
                          ,"%s");
     }
-    s_workerCmdThreadCount[(int)param_1] = 1;
-    s_workerCmdThreadCountLimit[(int)param_1] = 1;
+    s_workerCmdThreadCount[(int)cmdType] = 1;
+    s_workerCmdThreadCountLimit[(int)cmdType] = 1;
   }
   return;
 }
@@ -2744,49 +2749,49 @@ Sys_InitWorkerCmd<ArchiveSnapshotAddArchiveCmd,1>
 
 void __cdecl
 Sys_InitWorkerCmd<ArchiveSnapshotEncodeCmd,1>
-          (WorkerCmdType param_1,ArchiveSnapshotEncodeCmd (*param_2) [1],ulong64 (*param_3) [1],
-          WorkerCmdFlags param_4,_func___cdecl_void_void_ptr *param_5,
-          _func___cdecl_bool_void_ptr *param_6,char *param_7)
+          (WorkerCmdType cmdType,ArchiveSnapshotEncodeCmd (*cmdBuffer) [1],
+          ulong64 (*cmdBufferHash) [1],WorkerCmdFlags flags,_func___cdecl_void_void_ptr *callback,
+          _func___cdecl_bool_void_ptr *busyFunc,char *name)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (s_workerCmds[(int)param_1].buf != (uchar *)0x0) {
+  if (s_workerCmds[(int)cmdType].buf != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1ae,
                        ASSERT_TYPE_ASSERT,"(workerCmds->buf == nullptr)","%s");
   }
-  s_workerCmds[(int)param_1].callback = param_5;
-  s_workerCmds[(int)param_1].busyFunc = param_6;
-  s_workerCmds[(int)param_1].name = param_7;
-  s_workerCmds[(int)param_1].buf = (uchar *)param_2;
-  s_workerCmds[(int)param_1].bufSize = 0x20;
-  s_workerCmds[(int)param_1].dataSize = 0x20;
-  s_workerCmds[(int)param_1].flags = param_4;
-  s_workerCmds[(int)param_1].bufHash = *param_3;
-  if ((param_4 & RESTRICT_CONCURRENCY) == NONE) {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) == NONE) {
-      s_workerCmdThreadCount[(int)param_1] = 0x7fffffff;
-      s_workerCmdThreadCountLimit[(int)param_1] = 0x7fffffff;
+  s_workerCmds[(int)cmdType].callback = callback;
+  s_workerCmds[(int)cmdType].busyFunc = busyFunc;
+  s_workerCmds[(int)cmdType].name = name;
+  s_workerCmds[(int)cmdType].buf = (uchar *)cmdBuffer;
+  s_workerCmds[(int)cmdType].bufSize = 0x20;
+  s_workerCmds[(int)cmdType].dataSize = 0x20;
+  s_workerCmds[(int)cmdType].flags = flags;
+  s_workerCmds[(int)cmdType].bufHash = *cmdBufferHash;
+  if ((flags & RESTRICT_CONCURRENCY) == NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) == NONE) {
+      s_workerCmdThreadCount[(int)cmdType] = 0x7fffffff;
+      s_workerCmdThreadCountLimit[(int)cmdType] = 0x7fffffff;
     }
     else {
-      uVar1 = s_workerCmds[(int)param_1].bufSize;
-      uVar2 = s_workerCmds[(int)param_1].dataSize;
-      s_workerCmdThreadCount[(int)param_1] = 1;
-      s_workerCmdThreadCountLimit[(int)param_1] = uVar1 / uVar2;
+      uVar1 = s_workerCmds[(int)cmdType].bufSize;
+      uVar2 = s_workerCmds[(int)cmdType].dataSize;
+      s_workerCmdThreadCount[(int)cmdType] = 1;
+      s_workerCmdThreadCountLimit[(int)cmdType] = uVar1 / uVar2;
     }
   }
   else {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) != NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) != NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1c3,
                          ASSERT_TYPE_ASSERT,
                          "(( workerCmds->flags & WorkerCmdFlags::EXCLUSIVE_INTERACTIONS ) == WorkerCmdFlags::NONE)"
                          ,"%s");
     }
-    s_workerCmdThreadCount[(int)param_1] = 1;
-    s_workerCmdThreadCountLimit[(int)param_1] = 1;
+    s_workerCmdThreadCount[(int)cmdType] = 1;
+    s_workerCmdThreadCountLimit[(int)cmdType] = 1;
   }
   return;
 }
@@ -2798,49 +2803,49 @@ Sys_InitWorkerCmd<ArchiveSnapshotEncodeCmd,1>
 
 void __cdecl
 Sys_InitWorkerCmd<ArchiveSnapshotPlayerStateCmd,200>
-          (WorkerCmdType param_1,ArchiveSnapshotPlayerStateCmd (*param_2) [200],
-          ulong64 (*param_3) [200],WorkerCmdFlags param_4,_func___cdecl_void_void_ptr *param_5,
-          _func___cdecl_bool_void_ptr *param_6,char *param_7)
+          (WorkerCmdType cmdType,ArchiveSnapshotPlayerStateCmd (*cmdBuffer) [200],
+          ulong64 (*cmdBufferHash) [200],WorkerCmdFlags flags,_func___cdecl_void_void_ptr *callback,
+          _func___cdecl_bool_void_ptr *busyFunc,char *name)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (s_workerCmds[(int)param_1].buf != (uchar *)0x0) {
+  if (s_workerCmds[(int)cmdType].buf != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1ae,
                        ASSERT_TYPE_ASSERT,"(workerCmds->buf == nullptr)","%s");
   }
-  s_workerCmds[(int)param_1].callback = param_5;
-  s_workerCmds[(int)param_1].busyFunc = param_6;
-  s_workerCmds[(int)param_1].name = param_7;
-  s_workerCmds[(int)param_1].buf = (uchar *)param_2;
-  s_workerCmds[(int)param_1].bufSize = 800;
-  s_workerCmds[(int)param_1].dataSize = 4;
-  s_workerCmds[(int)param_1].flags = param_4;
-  s_workerCmds[(int)param_1].bufHash = *param_3;
-  if ((param_4 & RESTRICT_CONCURRENCY) == NONE) {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) == NONE) {
-      s_workerCmdThreadCount[(int)param_1] = 0x7fffffff;
-      s_workerCmdThreadCountLimit[(int)param_1] = 0x7fffffff;
+  s_workerCmds[(int)cmdType].callback = callback;
+  s_workerCmds[(int)cmdType].busyFunc = busyFunc;
+  s_workerCmds[(int)cmdType].name = name;
+  s_workerCmds[(int)cmdType].buf = (uchar *)cmdBuffer;
+  s_workerCmds[(int)cmdType].bufSize = 800;
+  s_workerCmds[(int)cmdType].dataSize = 4;
+  s_workerCmds[(int)cmdType].flags = flags;
+  s_workerCmds[(int)cmdType].bufHash = *cmdBufferHash;
+  if ((flags & RESTRICT_CONCURRENCY) == NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) == NONE) {
+      s_workerCmdThreadCount[(int)cmdType] = 0x7fffffff;
+      s_workerCmdThreadCountLimit[(int)cmdType] = 0x7fffffff;
     }
     else {
-      uVar1 = s_workerCmds[(int)param_1].bufSize;
-      uVar2 = s_workerCmds[(int)param_1].dataSize;
-      s_workerCmdThreadCount[(int)param_1] = 200;
-      s_workerCmdThreadCountLimit[(int)param_1] = uVar1 / uVar2;
+      uVar1 = s_workerCmds[(int)cmdType].bufSize;
+      uVar2 = s_workerCmds[(int)cmdType].dataSize;
+      s_workerCmdThreadCount[(int)cmdType] = 200;
+      s_workerCmdThreadCountLimit[(int)cmdType] = uVar1 / uVar2;
     }
   }
   else {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) != NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) != NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1c3,
                          ASSERT_TYPE_ASSERT,
                          "(( workerCmds->flags & WorkerCmdFlags::EXCLUSIVE_INTERACTIONS ) == WorkerCmdFlags::NONE)"
                          ,"%s");
     }
-    s_workerCmdThreadCount[(int)param_1] = 1;
-    s_workerCmdThreadCountLimit[(int)param_1] = 1;
+    s_workerCmdThreadCount[(int)cmdType] = 1;
+    s_workerCmdThreadCountLimit[(int)cmdType] = 1;
   }
   return;
 }
@@ -2852,49 +2857,49 @@ Sys_InitWorkerCmd<ArchiveSnapshotPlayerStateCmd,200>
 
 void __cdecl
 Sys_InitWorkerCmd<ArchiveSnapshotSavePOTGArchiveCmd,1>
-          (WorkerCmdType param_1,ArchiveSnapshotSavePOTGArchiveCmd (*param_2) [1],
-          ulong64 (*param_3) [1],WorkerCmdFlags param_4,_func___cdecl_void_void_ptr *param_5,
-          _func___cdecl_bool_void_ptr *param_6,char *param_7)
+          (WorkerCmdType cmdType,ArchiveSnapshotSavePOTGArchiveCmd (*cmdBuffer) [1],
+          ulong64 (*cmdBufferHash) [1],WorkerCmdFlags flags,_func___cdecl_void_void_ptr *callback,
+          _func___cdecl_bool_void_ptr *busyFunc,char *name)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (s_workerCmds[(int)param_1].buf != (uchar *)0x0) {
+  if (s_workerCmds[(int)cmdType].buf != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1ae,
                        ASSERT_TYPE_ASSERT,"(workerCmds->buf == nullptr)","%s");
   }
-  s_workerCmds[(int)param_1].callback = param_5;
-  s_workerCmds[(int)param_1].busyFunc = param_6;
-  s_workerCmds[(int)param_1].name = param_7;
-  s_workerCmds[(int)param_1].buf = (uchar *)param_2;
-  s_workerCmds[(int)param_1].bufSize = 4;
-  s_workerCmds[(int)param_1].dataSize = 4;
-  s_workerCmds[(int)param_1].flags = param_4;
-  s_workerCmds[(int)param_1].bufHash = *param_3;
-  if ((param_4 & RESTRICT_CONCURRENCY) == NONE) {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) == NONE) {
-      s_workerCmdThreadCount[(int)param_1] = 0x7fffffff;
-      s_workerCmdThreadCountLimit[(int)param_1] = 0x7fffffff;
+  s_workerCmds[(int)cmdType].callback = callback;
+  s_workerCmds[(int)cmdType].busyFunc = busyFunc;
+  s_workerCmds[(int)cmdType].name = name;
+  s_workerCmds[(int)cmdType].buf = (uchar *)cmdBuffer;
+  s_workerCmds[(int)cmdType].bufSize = 4;
+  s_workerCmds[(int)cmdType].dataSize = 4;
+  s_workerCmds[(int)cmdType].flags = flags;
+  s_workerCmds[(int)cmdType].bufHash = *cmdBufferHash;
+  if ((flags & RESTRICT_CONCURRENCY) == NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) == NONE) {
+      s_workerCmdThreadCount[(int)cmdType] = 0x7fffffff;
+      s_workerCmdThreadCountLimit[(int)cmdType] = 0x7fffffff;
     }
     else {
-      uVar1 = s_workerCmds[(int)param_1].bufSize;
-      uVar2 = s_workerCmds[(int)param_1].dataSize;
-      s_workerCmdThreadCount[(int)param_1] = 1;
-      s_workerCmdThreadCountLimit[(int)param_1] = uVar1 / uVar2;
+      uVar1 = s_workerCmds[(int)cmdType].bufSize;
+      uVar2 = s_workerCmds[(int)cmdType].dataSize;
+      s_workerCmdThreadCount[(int)cmdType] = 1;
+      s_workerCmdThreadCountLimit[(int)cmdType] = uVar1 / uVar2;
     }
   }
   else {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) != NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) != NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1c3,
                          ASSERT_TYPE_ASSERT,
                          "(( workerCmds->flags & WorkerCmdFlags::EXCLUSIVE_INTERACTIONS ) == WorkerCmdFlags::NONE)"
                          ,"%s");
     }
-    s_workerCmdThreadCount[(int)param_1] = 1;
-    s_workerCmdThreadCountLimit[(int)param_1] = 1;
+    s_workerCmdThreadCount[(int)cmdType] = 1;
+    s_workerCmdThreadCountLimit[(int)cmdType] = 1;
   }
   return;
 }
@@ -2906,49 +2911,49 @@ Sys_InitWorkerCmd<ArchiveSnapshotSavePOTGArchiveCmd,1>
 
 void __cdecl
 Sys_InitWorkerCmd<BuildClientMessageCmd,200>
-          (WorkerCmdType param_1,BuildClientMessageCmd (*param_2) [200],ulong64 (*param_3) [200],
-          WorkerCmdFlags param_4,_func___cdecl_void_void_ptr *param_5,
-          _func___cdecl_bool_void_ptr *param_6,char *param_7)
+          (WorkerCmdType cmdType,BuildClientMessageCmd (*cmdBuffer) [200],
+          ulong64 (*cmdBufferHash) [200],WorkerCmdFlags flags,_func___cdecl_void_void_ptr *callback,
+          _func___cdecl_bool_void_ptr *busyFunc,char *name)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (s_workerCmds[(int)param_1].buf != (uchar *)0x0) {
+  if (s_workerCmds[(int)cmdType].buf != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1ae,
                        ASSERT_TYPE_ASSERT,"(workerCmds->buf == nullptr)","%s");
   }
-  s_workerCmds[(int)param_1].callback = param_5;
-  s_workerCmds[(int)param_1].busyFunc = param_6;
-  s_workerCmds[(int)param_1].name = param_7;
-  s_workerCmds[(int)param_1].buf = (uchar *)param_2;
-  s_workerCmds[(int)param_1].bufSize = 800;
-  s_workerCmds[(int)param_1].dataSize = 4;
-  s_workerCmds[(int)param_1].flags = param_4;
-  s_workerCmds[(int)param_1].bufHash = *param_3;
-  if ((param_4 & RESTRICT_CONCURRENCY) == NONE) {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) == NONE) {
-      s_workerCmdThreadCount[(int)param_1] = 0x7fffffff;
-      s_workerCmdThreadCountLimit[(int)param_1] = 0x7fffffff;
+  s_workerCmds[(int)cmdType].callback = callback;
+  s_workerCmds[(int)cmdType].busyFunc = busyFunc;
+  s_workerCmds[(int)cmdType].name = name;
+  s_workerCmds[(int)cmdType].buf = (uchar *)cmdBuffer;
+  s_workerCmds[(int)cmdType].bufSize = 800;
+  s_workerCmds[(int)cmdType].dataSize = 4;
+  s_workerCmds[(int)cmdType].flags = flags;
+  s_workerCmds[(int)cmdType].bufHash = *cmdBufferHash;
+  if ((flags & RESTRICT_CONCURRENCY) == NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) == NONE) {
+      s_workerCmdThreadCount[(int)cmdType] = 0x7fffffff;
+      s_workerCmdThreadCountLimit[(int)cmdType] = 0x7fffffff;
     }
     else {
-      uVar1 = s_workerCmds[(int)param_1].bufSize;
-      uVar2 = s_workerCmds[(int)param_1].dataSize;
-      s_workerCmdThreadCount[(int)param_1] = 200;
-      s_workerCmdThreadCountLimit[(int)param_1] = uVar1 / uVar2;
+      uVar1 = s_workerCmds[(int)cmdType].bufSize;
+      uVar2 = s_workerCmds[(int)cmdType].dataSize;
+      s_workerCmdThreadCount[(int)cmdType] = 200;
+      s_workerCmdThreadCountLimit[(int)cmdType] = uVar1 / uVar2;
     }
   }
   else {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) != NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) != NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1c3,
                          ASSERT_TYPE_ASSERT,
                          "(( workerCmds->flags & WorkerCmdFlags::EXCLUSIVE_INTERACTIONS ) == WorkerCmdFlags::NONE)"
                          ,"%s");
     }
-    s_workerCmdThreadCount[(int)param_1] = 1;
-    s_workerCmdThreadCountLimit[(int)param_1] = 1;
+    s_workerCmdThreadCount[(int)cmdType] = 1;
+    s_workerCmdThreadCountLimit[(int)cmdType] = 1;
   }
   return;
 }
@@ -2960,49 +2965,49 @@ Sys_InitWorkerCmd<BuildClientMessageCmd,200>
 
 void __cdecl
 Sys_InitWorkerCmd<BuildClientSnapshotCmd,200>
-          (WorkerCmdType param_1,BuildClientSnapshotCmd (*param_2) [200],ulong64 (*param_3) [200],
-          WorkerCmdFlags param_4,_func___cdecl_void_void_ptr *param_5,
-          _func___cdecl_bool_void_ptr *param_6,char *param_7)
+          (WorkerCmdType cmdType,BuildClientSnapshotCmd (*cmdBuffer) [200],
+          ulong64 (*cmdBufferHash) [200],WorkerCmdFlags flags,_func___cdecl_void_void_ptr *callback,
+          _func___cdecl_bool_void_ptr *busyFunc,char *name)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (s_workerCmds[(int)param_1].buf != (uchar *)0x0) {
+  if (s_workerCmds[(int)cmdType].buf != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1ae,
                        ASSERT_TYPE_ASSERT,"(workerCmds->buf == nullptr)","%s");
   }
-  s_workerCmds[(int)param_1].callback = param_5;
-  s_workerCmds[(int)param_1].busyFunc = param_6;
-  s_workerCmds[(int)param_1].name = param_7;
-  s_workerCmds[(int)param_1].buf = (uchar *)param_2;
-  s_workerCmds[(int)param_1].bufSize = 0xc80;
-  s_workerCmds[(int)param_1].dataSize = 0x10;
-  s_workerCmds[(int)param_1].flags = param_4;
-  s_workerCmds[(int)param_1].bufHash = *param_3;
-  if ((param_4 & RESTRICT_CONCURRENCY) == NONE) {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) == NONE) {
-      s_workerCmdThreadCount[(int)param_1] = 0x7fffffff;
-      s_workerCmdThreadCountLimit[(int)param_1] = 0x7fffffff;
+  s_workerCmds[(int)cmdType].callback = callback;
+  s_workerCmds[(int)cmdType].busyFunc = busyFunc;
+  s_workerCmds[(int)cmdType].name = name;
+  s_workerCmds[(int)cmdType].buf = (uchar *)cmdBuffer;
+  s_workerCmds[(int)cmdType].bufSize = 0xc80;
+  s_workerCmds[(int)cmdType].dataSize = 0x10;
+  s_workerCmds[(int)cmdType].flags = flags;
+  s_workerCmds[(int)cmdType].bufHash = *cmdBufferHash;
+  if ((flags & RESTRICT_CONCURRENCY) == NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) == NONE) {
+      s_workerCmdThreadCount[(int)cmdType] = 0x7fffffff;
+      s_workerCmdThreadCountLimit[(int)cmdType] = 0x7fffffff;
     }
     else {
-      uVar1 = s_workerCmds[(int)param_1].bufSize;
-      uVar2 = s_workerCmds[(int)param_1].dataSize;
-      s_workerCmdThreadCount[(int)param_1] = 200;
-      s_workerCmdThreadCountLimit[(int)param_1] = uVar1 / uVar2;
+      uVar1 = s_workerCmds[(int)cmdType].bufSize;
+      uVar2 = s_workerCmds[(int)cmdType].dataSize;
+      s_workerCmdThreadCount[(int)cmdType] = 200;
+      s_workerCmdThreadCountLimit[(int)cmdType] = uVar1 / uVar2;
     }
   }
   else {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) != NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) != NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1c3,
                          ASSERT_TYPE_ASSERT,
                          "(( workerCmds->flags & WorkerCmdFlags::EXCLUSIVE_INTERACTIONS ) == WorkerCmdFlags::NONE)"
                          ,"%s");
     }
-    s_workerCmdThreadCount[(int)param_1] = 1;
-    s_workerCmdThreadCountLimit[(int)param_1] = 1;
+    s_workerCmdThreadCount[(int)cmdType] = 1;
+    s_workerCmdThreadCountLimit[(int)cmdType] = 1;
   }
   return;
 }
@@ -3014,49 +3019,49 @@ Sys_InitWorkerCmd<BuildClientSnapshotCmd,200>
 
 void __cdecl
 Sys_InitWorkerCmd<BuildServerMessageCmd,10>
-          (WorkerCmdType param_1,BuildServerMessageCmd (*param_2) [10],ulong64 (*param_3) [10],
-          WorkerCmdFlags param_4,_func___cdecl_void_void_ptr *param_5,
-          _func___cdecl_bool_void_ptr *param_6,char *param_7)
+          (WorkerCmdType cmdType,BuildServerMessageCmd (*cmdBuffer) [10],
+          ulong64 (*cmdBufferHash) [10],WorkerCmdFlags flags,_func___cdecl_void_void_ptr *callback,
+          _func___cdecl_bool_void_ptr *busyFunc,char *name)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (s_workerCmds[(int)param_1].buf != (uchar *)0x0) {
+  if (s_workerCmds[(int)cmdType].buf != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1ae,
                        ASSERT_TYPE_ASSERT,"(workerCmds->buf == nullptr)","%s");
   }
-  s_workerCmds[(int)param_1].callback = param_5;
-  s_workerCmds[(int)param_1].busyFunc = param_6;
-  s_workerCmds[(int)param_1].name = param_7;
-  s_workerCmds[(int)param_1].buf = (uchar *)param_2;
-  s_workerCmds[(int)param_1].bufSize = 0x1310;
-  s_workerCmds[(int)param_1].dataSize = 0x1e8;
-  s_workerCmds[(int)param_1].flags = param_4;
-  s_workerCmds[(int)param_1].bufHash = *param_3;
-  if ((param_4 & RESTRICT_CONCURRENCY) == NONE) {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) == NONE) {
-      s_workerCmdThreadCount[(int)param_1] = 0x7fffffff;
-      s_workerCmdThreadCountLimit[(int)param_1] = 0x7fffffff;
+  s_workerCmds[(int)cmdType].callback = callback;
+  s_workerCmds[(int)cmdType].busyFunc = busyFunc;
+  s_workerCmds[(int)cmdType].name = name;
+  s_workerCmds[(int)cmdType].buf = (uchar *)cmdBuffer;
+  s_workerCmds[(int)cmdType].bufSize = 0x1310;
+  s_workerCmds[(int)cmdType].dataSize = 0x1e8;
+  s_workerCmds[(int)cmdType].flags = flags;
+  s_workerCmds[(int)cmdType].bufHash = *cmdBufferHash;
+  if ((flags & RESTRICT_CONCURRENCY) == NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) == NONE) {
+      s_workerCmdThreadCount[(int)cmdType] = 0x7fffffff;
+      s_workerCmdThreadCountLimit[(int)cmdType] = 0x7fffffff;
     }
     else {
-      uVar1 = s_workerCmds[(int)param_1].bufSize;
-      uVar2 = s_workerCmds[(int)param_1].dataSize;
-      s_workerCmdThreadCount[(int)param_1] = 10;
-      s_workerCmdThreadCountLimit[(int)param_1] = uVar1 / uVar2;
+      uVar1 = s_workerCmds[(int)cmdType].bufSize;
+      uVar2 = s_workerCmds[(int)cmdType].dataSize;
+      s_workerCmdThreadCount[(int)cmdType] = 10;
+      s_workerCmdThreadCountLimit[(int)cmdType] = uVar1 / uVar2;
     }
   }
   else {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) != NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) != NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1c3,
                          ASSERT_TYPE_ASSERT,
                          "(( workerCmds->flags & WorkerCmdFlags::EXCLUSIVE_INTERACTIONS ) == WorkerCmdFlags::NONE)"
                          ,"%s");
     }
-    s_workerCmdThreadCount[(int)param_1] = 1;
-    s_workerCmdThreadCountLimit[(int)param_1] = 1;
+    s_workerCmdThreadCount[(int)cmdType] = 1;
+    s_workerCmdThreadCountLimit[(int)cmdType] = 1;
   }
   return;
 }
@@ -3068,49 +3073,49 @@ Sys_InitWorkerCmd<BuildServerMessageCmd,10>
 
 void __cdecl
 Sys_InitWorkerCmd<BuildServerSnapshotsCmd,1>
-          (WorkerCmdType param_1,BuildServerSnapshotsCmd (*param_2) [1],ulong64 (*param_3) [1],
-          WorkerCmdFlags param_4,_func___cdecl_void_void_ptr *param_5,
-          _func___cdecl_bool_void_ptr *param_6,char *param_7)
+          (WorkerCmdType cmdType,BuildServerSnapshotsCmd (*cmdBuffer) [1],
+          ulong64 (*cmdBufferHash) [1],WorkerCmdFlags flags,_func___cdecl_void_void_ptr *callback,
+          _func___cdecl_bool_void_ptr *busyFunc,char *name)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (s_workerCmds[(int)param_1].buf != (uchar *)0x0) {
+  if (s_workerCmds[(int)cmdType].buf != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1ae,
                        ASSERT_TYPE_ASSERT,"(workerCmds->buf == nullptr)","%s");
   }
-  s_workerCmds[(int)param_1].callback = param_5;
-  s_workerCmds[(int)param_1].busyFunc = param_6;
-  s_workerCmds[(int)param_1].name = param_7;
-  s_workerCmds[(int)param_1].buf = (uchar *)param_2;
-  s_workerCmds[(int)param_1].bufSize = 0x28;
-  s_workerCmds[(int)param_1].dataSize = 0x28;
-  s_workerCmds[(int)param_1].flags = param_4;
-  s_workerCmds[(int)param_1].bufHash = *param_3;
-  if ((param_4 & RESTRICT_CONCURRENCY) == NONE) {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) == NONE) {
-      s_workerCmdThreadCount[(int)param_1] = 0x7fffffff;
-      s_workerCmdThreadCountLimit[(int)param_1] = 0x7fffffff;
+  s_workerCmds[(int)cmdType].callback = callback;
+  s_workerCmds[(int)cmdType].busyFunc = busyFunc;
+  s_workerCmds[(int)cmdType].name = name;
+  s_workerCmds[(int)cmdType].buf = (uchar *)cmdBuffer;
+  s_workerCmds[(int)cmdType].bufSize = 0x28;
+  s_workerCmds[(int)cmdType].dataSize = 0x28;
+  s_workerCmds[(int)cmdType].flags = flags;
+  s_workerCmds[(int)cmdType].bufHash = *cmdBufferHash;
+  if ((flags & RESTRICT_CONCURRENCY) == NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) == NONE) {
+      s_workerCmdThreadCount[(int)cmdType] = 0x7fffffff;
+      s_workerCmdThreadCountLimit[(int)cmdType] = 0x7fffffff;
     }
     else {
-      uVar1 = s_workerCmds[(int)param_1].bufSize;
-      uVar2 = s_workerCmds[(int)param_1].dataSize;
-      s_workerCmdThreadCount[(int)param_1] = 1;
-      s_workerCmdThreadCountLimit[(int)param_1] = uVar1 / uVar2;
+      uVar1 = s_workerCmds[(int)cmdType].bufSize;
+      uVar2 = s_workerCmds[(int)cmdType].dataSize;
+      s_workerCmdThreadCount[(int)cmdType] = 1;
+      s_workerCmdThreadCountLimit[(int)cmdType] = uVar1 / uVar2;
     }
   }
   else {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) != NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) != NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1c3,
                          ASSERT_TYPE_ASSERT,
                          "(( workerCmds->flags & WorkerCmdFlags::EXCLUSIVE_INTERACTIONS ) == WorkerCmdFlags::NONE)"
                          ,"%s");
     }
-    s_workerCmdThreadCount[(int)param_1] = 1;
-    s_workerCmdThreadCountLimit[(int)param_1] = 1;
+    s_workerCmdThreadCount[(int)cmdType] = 1;
+    s_workerCmdThreadCountLimit[(int)cmdType] = 1;
   }
   return;
 }
@@ -3127,49 +3132,49 @@ Sys_InitWorkerCmd<BuildServerSnapshotsCmd,1>
 
 void __cdecl
 Sys_InitWorkerCmd<CG_Foliage_ProcessCharacterEntityCmdData,83>
-          (WorkerCmdType param_1,CG_Foliage_ProcessCharacterEntityCmdData (*param_2) [83],
-          ulong64 (*param_3) [83],WorkerCmdFlags param_4,_func___cdecl_void_void_ptr *param_5,
-          _func___cdecl_bool_void_ptr *param_6,char *param_7)
+          (WorkerCmdType cmdType,CG_Foliage_ProcessCharacterEntityCmdData (*cmdBuffer) [83],
+          ulong64 (*cmdBufferHash) [83],WorkerCmdFlags flags,_func___cdecl_void_void_ptr *callback,
+          _func___cdecl_bool_void_ptr *busyFunc,char *name)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (s_workerCmds[(int)param_1].buf != (uchar *)0x0) {
+  if (s_workerCmds[(int)cmdType].buf != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1ae,
                        ASSERT_TYPE_ASSERT,"(workerCmds->buf == nullptr)","%s");
   }
-  s_workerCmds[(int)param_1].callback = param_5;
-  s_workerCmds[(int)param_1].busyFunc = param_6;
-  s_workerCmds[(int)param_1].name = param_7;
-  s_workerCmds[(int)param_1].buf = (uchar *)param_2;
-  s_workerCmds[(int)param_1].bufSize = 0x1228;
-  s_workerCmds[(int)param_1].dataSize = 0x38;
-  s_workerCmds[(int)param_1].flags = param_4;
-  s_workerCmds[(int)param_1].bufHash = *param_3;
-  if ((param_4 & RESTRICT_CONCURRENCY) == NONE) {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) == NONE) {
-      s_workerCmdThreadCount[(int)param_1] = 0x7fffffff;
-      s_workerCmdThreadCountLimit[(int)param_1] = 0x7fffffff;
+  s_workerCmds[(int)cmdType].callback = callback;
+  s_workerCmds[(int)cmdType].busyFunc = busyFunc;
+  s_workerCmds[(int)cmdType].name = name;
+  s_workerCmds[(int)cmdType].buf = (uchar *)cmdBuffer;
+  s_workerCmds[(int)cmdType].bufSize = 0x1228;
+  s_workerCmds[(int)cmdType].dataSize = 0x38;
+  s_workerCmds[(int)cmdType].flags = flags;
+  s_workerCmds[(int)cmdType].bufHash = *cmdBufferHash;
+  if ((flags & RESTRICT_CONCURRENCY) == NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) == NONE) {
+      s_workerCmdThreadCount[(int)cmdType] = 0x7fffffff;
+      s_workerCmdThreadCountLimit[(int)cmdType] = 0x7fffffff;
     }
     else {
-      uVar1 = s_workerCmds[(int)param_1].bufSize;
-      uVar2 = s_workerCmds[(int)param_1].dataSize;
-      s_workerCmdThreadCount[(int)param_1] = 0x53;
-      s_workerCmdThreadCountLimit[(int)param_1] = uVar1 / uVar2;
+      uVar1 = s_workerCmds[(int)cmdType].bufSize;
+      uVar2 = s_workerCmds[(int)cmdType].dataSize;
+      s_workerCmdThreadCount[(int)cmdType] = 0x53;
+      s_workerCmdThreadCountLimit[(int)cmdType] = uVar1 / uVar2;
     }
   }
   else {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) != NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) != NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1c3,
                          ASSERT_TYPE_ASSERT,
                          "(( workerCmds->flags & WorkerCmdFlags::EXCLUSIVE_INTERACTIONS ) == WorkerCmdFlags::NONE)"
                          ,"%s");
     }
-    s_workerCmdThreadCount[(int)param_1] = 1;
-    s_workerCmdThreadCountLimit[(int)param_1] = 1;
+    s_workerCmdThreadCount[(int)cmdType] = 1;
+    s_workerCmdThreadCountLimit[(int)cmdType] = 1;
   }
   return;
 }
@@ -3186,49 +3191,49 @@ Sys_InitWorkerCmd<CG_Foliage_ProcessCharacterEntityCmdData,83>
 
 void __cdecl
 Sys_InitWorkerCmd<CG_PlayersMP_ProcessAnimationData,1>
-          (WorkerCmdType param_1,CG_PlayersMP_ProcessAnimationData (*param_2) [1],
-          ulong64 (*param_3) [1],WorkerCmdFlags param_4,_func___cdecl_void_void_ptr *param_5,
-          _func___cdecl_bool_void_ptr *param_6,char *param_7)
+          (WorkerCmdType cmdType,CG_PlayersMP_ProcessAnimationData (*cmdBuffer) [1],
+          ulong64 (*cmdBufferHash) [1],WorkerCmdFlags flags,_func___cdecl_void_void_ptr *callback,
+          _func___cdecl_bool_void_ptr *busyFunc,char *name)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (s_workerCmds[(int)param_1].buf != (uchar *)0x0) {
+  if (s_workerCmds[(int)cmdType].buf != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1ae,
                        ASSERT_TYPE_ASSERT,"(workerCmds->buf == nullptr)","%s");
   }
-  s_workerCmds[(int)param_1].callback = param_5;
-  s_workerCmds[(int)param_1].busyFunc = param_6;
-  s_workerCmds[(int)param_1].name = param_7;
-  s_workerCmds[(int)param_1].buf = (uchar *)param_2;
-  s_workerCmds[(int)param_1].bufSize = 0x18;
-  s_workerCmds[(int)param_1].dataSize = 0x18;
-  s_workerCmds[(int)param_1].flags = param_4;
-  s_workerCmds[(int)param_1].bufHash = *param_3;
-  if ((param_4 & RESTRICT_CONCURRENCY) == NONE) {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) == NONE) {
-      s_workerCmdThreadCount[(int)param_1] = 0x7fffffff;
-      s_workerCmdThreadCountLimit[(int)param_1] = 0x7fffffff;
+  s_workerCmds[(int)cmdType].callback = callback;
+  s_workerCmds[(int)cmdType].busyFunc = busyFunc;
+  s_workerCmds[(int)cmdType].name = name;
+  s_workerCmds[(int)cmdType].buf = (uchar *)cmdBuffer;
+  s_workerCmds[(int)cmdType].bufSize = 0x18;
+  s_workerCmds[(int)cmdType].dataSize = 0x18;
+  s_workerCmds[(int)cmdType].flags = flags;
+  s_workerCmds[(int)cmdType].bufHash = *cmdBufferHash;
+  if ((flags & RESTRICT_CONCURRENCY) == NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) == NONE) {
+      s_workerCmdThreadCount[(int)cmdType] = 0x7fffffff;
+      s_workerCmdThreadCountLimit[(int)cmdType] = 0x7fffffff;
     }
     else {
-      uVar1 = s_workerCmds[(int)param_1].bufSize;
-      uVar2 = s_workerCmds[(int)param_1].dataSize;
-      s_workerCmdThreadCount[(int)param_1] = 1;
-      s_workerCmdThreadCountLimit[(int)param_1] = uVar1 / uVar2;
+      uVar1 = s_workerCmds[(int)cmdType].bufSize;
+      uVar2 = s_workerCmds[(int)cmdType].dataSize;
+      s_workerCmdThreadCount[(int)cmdType] = 1;
+      s_workerCmdThreadCountLimit[(int)cmdType] = uVar1 / uVar2;
     }
   }
   else {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) != NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) != NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1c3,
                          ASSERT_TYPE_ASSERT,
                          "(( workerCmds->flags & WorkerCmdFlags::EXCLUSIVE_INTERACTIONS ) == WorkerCmdFlags::NONE)"
                          ,"%s");
     }
-    s_workerCmdThreadCount[(int)param_1] = 1;
-    s_workerCmdThreadCountLimit[(int)param_1] = 1;
+    s_workerCmdThreadCount[(int)cmdType] = 1;
+    s_workerCmdThreadCountLimit[(int)cmdType] = 1;
   }
   return;
 }
@@ -3241,49 +3246,49 @@ Sys_InitWorkerCmd<CG_PlayersMP_ProcessAnimationData,1>
 
 void __cdecl
 Sys_InitWorkerCmd<CG_Shake_CalcHandheldCameraCmdData,1>
-          (WorkerCmdType param_1,CG_Shake_CalcHandheldCameraCmdData (*param_2) [1],
-          ulong64 (*param_3) [1],WorkerCmdFlags param_4,_func___cdecl_void_void_ptr *param_5,
-          _func___cdecl_bool_void_ptr *param_6,char *param_7)
+          (WorkerCmdType cmdType,CG_Shake_CalcHandheldCameraCmdData (*cmdBuffer) [1],
+          ulong64 (*cmdBufferHash) [1],WorkerCmdFlags flags,_func___cdecl_void_void_ptr *callback,
+          _func___cdecl_bool_void_ptr *busyFunc,char *name)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (s_workerCmds[(int)param_1].buf != (uchar *)0x0) {
+  if (s_workerCmds[(int)cmdType].buf != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1ae,
                        ASSERT_TYPE_ASSERT,"(workerCmds->buf == nullptr)","%s");
   }
-  s_workerCmds[(int)param_1].callback = param_5;
-  s_workerCmds[(int)param_1].busyFunc = param_6;
-  s_workerCmds[(int)param_1].name = param_7;
-  s_workerCmds[(int)param_1].buf = (uchar *)param_2;
-  s_workerCmds[(int)param_1].bufSize = 0x10;
-  s_workerCmds[(int)param_1].dataSize = 0x10;
-  s_workerCmds[(int)param_1].flags = param_4;
-  s_workerCmds[(int)param_1].bufHash = *param_3;
-  if ((param_4 & RESTRICT_CONCURRENCY) == NONE) {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) == NONE) {
-      s_workerCmdThreadCount[(int)param_1] = 0x7fffffff;
-      s_workerCmdThreadCountLimit[(int)param_1] = 0x7fffffff;
+  s_workerCmds[(int)cmdType].callback = callback;
+  s_workerCmds[(int)cmdType].busyFunc = busyFunc;
+  s_workerCmds[(int)cmdType].name = name;
+  s_workerCmds[(int)cmdType].buf = (uchar *)cmdBuffer;
+  s_workerCmds[(int)cmdType].bufSize = 0x10;
+  s_workerCmds[(int)cmdType].dataSize = 0x10;
+  s_workerCmds[(int)cmdType].flags = flags;
+  s_workerCmds[(int)cmdType].bufHash = *cmdBufferHash;
+  if ((flags & RESTRICT_CONCURRENCY) == NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) == NONE) {
+      s_workerCmdThreadCount[(int)cmdType] = 0x7fffffff;
+      s_workerCmdThreadCountLimit[(int)cmdType] = 0x7fffffff;
     }
     else {
-      uVar1 = s_workerCmds[(int)param_1].bufSize;
-      uVar2 = s_workerCmds[(int)param_1].dataSize;
-      s_workerCmdThreadCount[(int)param_1] = 1;
-      s_workerCmdThreadCountLimit[(int)param_1] = uVar1 / uVar2;
+      uVar1 = s_workerCmds[(int)cmdType].bufSize;
+      uVar2 = s_workerCmds[(int)cmdType].dataSize;
+      s_workerCmdThreadCount[(int)cmdType] = 1;
+      s_workerCmdThreadCountLimit[(int)cmdType] = uVar1 / uVar2;
     }
   }
   else {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) != NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) != NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1c3,
                          ASSERT_TYPE_ASSERT,
                          "(( workerCmds->flags & WorkerCmdFlags::EXCLUSIVE_INTERACTIONS ) == WorkerCmdFlags::NONE)"
                          ,"%s");
     }
-    s_workerCmdThreadCount[(int)param_1] = 1;
-    s_workerCmdThreadCountLimit[(int)param_1] = 1;
+    s_workerCmdThreadCount[(int)cmdType] = 1;
+    s_workerCmdThreadCountLimit[(int)cmdType] = 1;
   }
   return;
 }
@@ -3296,49 +3301,49 @@ Sys_InitWorkerCmd<CG_Shake_CalcHandheldCameraCmdData,1>
 
 void __cdecl
 Sys_InitWorkerCmd<CG_View_DofTraceData,1>
-          (WorkerCmdType param_1,CG_View_DofTraceData (*param_2) [1],ulong64 (*param_3) [1],
-          WorkerCmdFlags param_4,_func___cdecl_void_void_ptr *param_5,
-          _func___cdecl_bool_void_ptr *param_6,char *param_7)
+          (WorkerCmdType cmdType,CG_View_DofTraceData (*cmdBuffer) [1],ulong64 (*cmdBufferHash) [1],
+          WorkerCmdFlags flags,_func___cdecl_void_void_ptr *callback,
+          _func___cdecl_bool_void_ptr *busyFunc,char *name)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (s_workerCmds[(int)param_1].buf != (uchar *)0x0) {
+  if (s_workerCmds[(int)cmdType].buf != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1ae,
                        ASSERT_TYPE_ASSERT,"(workerCmds->buf == nullptr)","%s");
   }
-  s_workerCmds[(int)param_1].callback = param_5;
-  s_workerCmds[(int)param_1].busyFunc = param_6;
-  s_workerCmds[(int)param_1].name = param_7;
-  s_workerCmds[(int)param_1].buf = (uchar *)param_2;
-  s_workerCmds[(int)param_1].bufSize = 0x10;
-  s_workerCmds[(int)param_1].dataSize = 0x10;
-  s_workerCmds[(int)param_1].flags = param_4;
-  s_workerCmds[(int)param_1].bufHash = *param_3;
-  if ((param_4 & RESTRICT_CONCURRENCY) == NONE) {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) == NONE) {
-      s_workerCmdThreadCount[(int)param_1] = 0x7fffffff;
-      s_workerCmdThreadCountLimit[(int)param_1] = 0x7fffffff;
+  s_workerCmds[(int)cmdType].callback = callback;
+  s_workerCmds[(int)cmdType].busyFunc = busyFunc;
+  s_workerCmds[(int)cmdType].name = name;
+  s_workerCmds[(int)cmdType].buf = (uchar *)cmdBuffer;
+  s_workerCmds[(int)cmdType].bufSize = 0x10;
+  s_workerCmds[(int)cmdType].dataSize = 0x10;
+  s_workerCmds[(int)cmdType].flags = flags;
+  s_workerCmds[(int)cmdType].bufHash = *cmdBufferHash;
+  if ((flags & RESTRICT_CONCURRENCY) == NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) == NONE) {
+      s_workerCmdThreadCount[(int)cmdType] = 0x7fffffff;
+      s_workerCmdThreadCountLimit[(int)cmdType] = 0x7fffffff;
     }
     else {
-      uVar1 = s_workerCmds[(int)param_1].bufSize;
-      uVar2 = s_workerCmds[(int)param_1].dataSize;
-      s_workerCmdThreadCount[(int)param_1] = 1;
-      s_workerCmdThreadCountLimit[(int)param_1] = uVar1 / uVar2;
+      uVar1 = s_workerCmds[(int)cmdType].bufSize;
+      uVar2 = s_workerCmds[(int)cmdType].dataSize;
+      s_workerCmdThreadCount[(int)cmdType] = 1;
+      s_workerCmdThreadCountLimit[(int)cmdType] = uVar1 / uVar2;
     }
   }
   else {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) != NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) != NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1c3,
                          ASSERT_TYPE_ASSERT,
                          "(( workerCmds->flags & WorkerCmdFlags::EXCLUSIVE_INTERACTIONS ) == WorkerCmdFlags::NONE)"
                          ,"%s");
     }
-    s_workerCmdThreadCount[(int)param_1] = 1;
-    s_workerCmdThreadCountLimit[(int)param_1] = 1;
+    s_workerCmdThreadCount[(int)cmdType] = 1;
+    s_workerCmdThreadCountLimit[(int)cmdType] = 1;
   }
   return;
 }
@@ -3350,49 +3355,49 @@ Sys_InitWorkerCmd<CG_View_DofTraceData,1>
 
 void __cdecl
 Sys_InitWorkerCmd<CG_VisionSetUpdateData,1>
-          (WorkerCmdType param_1,CG_VisionSetUpdateData (*param_2) [1],ulong64 (*param_3) [1],
-          WorkerCmdFlags param_4,_func___cdecl_void_void_ptr *param_5,
-          _func___cdecl_bool_void_ptr *param_6,char *param_7)
+          (WorkerCmdType cmdType,CG_VisionSetUpdateData (*cmdBuffer) [1],
+          ulong64 (*cmdBufferHash) [1],WorkerCmdFlags flags,_func___cdecl_void_void_ptr *callback,
+          _func___cdecl_bool_void_ptr *busyFunc,char *name)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (s_workerCmds[(int)param_1].buf != (uchar *)0x0) {
+  if (s_workerCmds[(int)cmdType].buf != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1ae,
                        ASSERT_TYPE_ASSERT,"(workerCmds->buf == nullptr)","%s");
   }
-  s_workerCmds[(int)param_1].callback = param_5;
-  s_workerCmds[(int)param_1].busyFunc = param_6;
-  s_workerCmds[(int)param_1].name = param_7;
-  s_workerCmds[(int)param_1].buf = (uchar *)param_2;
-  s_workerCmds[(int)param_1].bufSize = 0x10;
-  s_workerCmds[(int)param_1].dataSize = 0x10;
-  s_workerCmds[(int)param_1].flags = param_4;
-  s_workerCmds[(int)param_1].bufHash = *param_3;
-  if ((param_4 & RESTRICT_CONCURRENCY) == NONE) {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) == NONE) {
-      s_workerCmdThreadCount[(int)param_1] = 0x7fffffff;
-      s_workerCmdThreadCountLimit[(int)param_1] = 0x7fffffff;
+  s_workerCmds[(int)cmdType].callback = callback;
+  s_workerCmds[(int)cmdType].busyFunc = busyFunc;
+  s_workerCmds[(int)cmdType].name = name;
+  s_workerCmds[(int)cmdType].buf = (uchar *)cmdBuffer;
+  s_workerCmds[(int)cmdType].bufSize = 0x10;
+  s_workerCmds[(int)cmdType].dataSize = 0x10;
+  s_workerCmds[(int)cmdType].flags = flags;
+  s_workerCmds[(int)cmdType].bufHash = *cmdBufferHash;
+  if ((flags & RESTRICT_CONCURRENCY) == NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) == NONE) {
+      s_workerCmdThreadCount[(int)cmdType] = 0x7fffffff;
+      s_workerCmdThreadCountLimit[(int)cmdType] = 0x7fffffff;
     }
     else {
-      uVar1 = s_workerCmds[(int)param_1].bufSize;
-      uVar2 = s_workerCmds[(int)param_1].dataSize;
-      s_workerCmdThreadCount[(int)param_1] = 1;
-      s_workerCmdThreadCountLimit[(int)param_1] = uVar1 / uVar2;
+      uVar1 = s_workerCmds[(int)cmdType].bufSize;
+      uVar2 = s_workerCmds[(int)cmdType].dataSize;
+      s_workerCmdThreadCount[(int)cmdType] = 1;
+      s_workerCmdThreadCountLimit[(int)cmdType] = uVar1 / uVar2;
     }
   }
   else {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) != NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) != NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1c3,
                          ASSERT_TYPE_ASSERT,
                          "(( workerCmds->flags & WorkerCmdFlags::EXCLUSIVE_INTERACTIONS ) == WorkerCmdFlags::NONE)"
                          ,"%s");
     }
-    s_workerCmdThreadCount[(int)param_1] = 1;
-    s_workerCmdThreadCountLimit[(int)param_1] = 1;
+    s_workerCmdThreadCount[(int)cmdType] = 1;
+    s_workerCmdThreadCountLimit[(int)cmdType] = 1;
   }
   return;
 }
@@ -3405,49 +3410,49 @@ Sys_InitWorkerCmd<CG_VisionSetUpdateData,1>
 
 void __cdecl
 Sys_InitWorkerCmd<CalloutMarkerPingWorkerCmd,2>
-          (WorkerCmdType param_1,CalloutMarkerPingWorkerCmd (*param_2) [2],ulong64 (*param_3) [2],
-          WorkerCmdFlags param_4,_func___cdecl_void_void_ptr *param_5,
-          _func___cdecl_bool_void_ptr *param_6,char *param_7)
+          (WorkerCmdType cmdType,CalloutMarkerPingWorkerCmd (*cmdBuffer) [2],
+          ulong64 (*cmdBufferHash) [2],WorkerCmdFlags flags,_func___cdecl_void_void_ptr *callback,
+          _func___cdecl_bool_void_ptr *busyFunc,char *name)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (s_workerCmds[(int)param_1].buf != (uchar *)0x0) {
+  if (s_workerCmds[(int)cmdType].buf != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1ae,
                        ASSERT_TYPE_ASSERT,"(workerCmds->buf == nullptr)","%s");
   }
-  s_workerCmds[(int)param_1].callback = param_5;
-  s_workerCmds[(int)param_1].busyFunc = param_6;
-  s_workerCmds[(int)param_1].name = param_7;
-  s_workerCmds[(int)param_1].buf = (uchar *)param_2;
-  s_workerCmds[(int)param_1].bufSize = 0x68;
-  s_workerCmds[(int)param_1].dataSize = 0x34;
-  s_workerCmds[(int)param_1].flags = param_4;
-  s_workerCmds[(int)param_1].bufHash = *param_3;
-  if ((param_4 & RESTRICT_CONCURRENCY) == NONE) {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) == NONE) {
-      s_workerCmdThreadCount[(int)param_1] = 0x7fffffff;
-      s_workerCmdThreadCountLimit[(int)param_1] = 0x7fffffff;
+  s_workerCmds[(int)cmdType].callback = callback;
+  s_workerCmds[(int)cmdType].busyFunc = busyFunc;
+  s_workerCmds[(int)cmdType].name = name;
+  s_workerCmds[(int)cmdType].buf = (uchar *)cmdBuffer;
+  s_workerCmds[(int)cmdType].bufSize = 0x68;
+  s_workerCmds[(int)cmdType].dataSize = 0x34;
+  s_workerCmds[(int)cmdType].flags = flags;
+  s_workerCmds[(int)cmdType].bufHash = *cmdBufferHash;
+  if ((flags & RESTRICT_CONCURRENCY) == NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) == NONE) {
+      s_workerCmdThreadCount[(int)cmdType] = 0x7fffffff;
+      s_workerCmdThreadCountLimit[(int)cmdType] = 0x7fffffff;
     }
     else {
-      uVar1 = s_workerCmds[(int)param_1].bufSize;
-      uVar2 = s_workerCmds[(int)param_1].dataSize;
-      s_workerCmdThreadCount[(int)param_1] = 2;
-      s_workerCmdThreadCountLimit[(int)param_1] = uVar1 / uVar2;
+      uVar1 = s_workerCmds[(int)cmdType].bufSize;
+      uVar2 = s_workerCmds[(int)cmdType].dataSize;
+      s_workerCmdThreadCount[(int)cmdType] = 2;
+      s_workerCmdThreadCountLimit[(int)cmdType] = uVar1 / uVar2;
     }
   }
   else {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) != NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) != NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1c3,
                          ASSERT_TYPE_ASSERT,
                          "(( workerCmds->flags & WorkerCmdFlags::EXCLUSIVE_INTERACTIONS ) == WorkerCmdFlags::NONE)"
                          ,"%s");
     }
-    s_workerCmdThreadCount[(int)param_1] = 1;
-    s_workerCmdThreadCountLimit[(int)param_1] = 1;
+    s_workerCmdThreadCount[(int)cmdType] = 1;
+    s_workerCmdThreadCountLimit[(int)cmdType] = 1;
   }
   return;
 }
@@ -3475,49 +3480,49 @@ Sys_InitWorkerCmd<CalloutMarkerPingWorkerCmd,2>
 
 void __cdecl
 Sys_InitWorkerCmd<CgBallisticsWorkerCmd,100>
-          (WorkerCmdType param_1,CgBallisticsWorkerCmd (*param_2) [100],ulong64 (*param_3) [100],
-          WorkerCmdFlags param_4,_func___cdecl_void_void_ptr *param_5,
-          _func___cdecl_bool_void_ptr *param_6,char *param_7)
+          (WorkerCmdType cmdType,CgBallisticsWorkerCmd (*cmdBuffer) [100],
+          ulong64 (*cmdBufferHash) [100],WorkerCmdFlags flags,_func___cdecl_void_void_ptr *callback,
+          _func___cdecl_bool_void_ptr *busyFunc,char *name)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (s_workerCmds[(int)param_1].buf != (uchar *)0x0) {
+  if (s_workerCmds[(int)cmdType].buf != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1ae,
                        ASSERT_TYPE_ASSERT,"(workerCmds->buf == nullptr)","%s");
   }
-  s_workerCmds[(int)param_1].callback = param_5;
-  s_workerCmds[(int)param_1].busyFunc = param_6;
-  s_workerCmds[(int)param_1].name = param_7;
-  s_workerCmds[(int)param_1].buf = (uchar *)param_2;
-  s_workerCmds[(int)param_1].bufSize = 0x640;
-  s_workerCmds[(int)param_1].dataSize = 0x10;
-  s_workerCmds[(int)param_1].flags = param_4;
-  s_workerCmds[(int)param_1].bufHash = *param_3;
-  if ((param_4 & RESTRICT_CONCURRENCY) == NONE) {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) == NONE) {
-      s_workerCmdThreadCount[(int)param_1] = 0x7fffffff;
-      s_workerCmdThreadCountLimit[(int)param_1] = 0x7fffffff;
+  s_workerCmds[(int)cmdType].callback = callback;
+  s_workerCmds[(int)cmdType].busyFunc = busyFunc;
+  s_workerCmds[(int)cmdType].name = name;
+  s_workerCmds[(int)cmdType].buf = (uchar *)cmdBuffer;
+  s_workerCmds[(int)cmdType].bufSize = 0x640;
+  s_workerCmds[(int)cmdType].dataSize = 0x10;
+  s_workerCmds[(int)cmdType].flags = flags;
+  s_workerCmds[(int)cmdType].bufHash = *cmdBufferHash;
+  if ((flags & RESTRICT_CONCURRENCY) == NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) == NONE) {
+      s_workerCmdThreadCount[(int)cmdType] = 0x7fffffff;
+      s_workerCmdThreadCountLimit[(int)cmdType] = 0x7fffffff;
     }
     else {
-      uVar1 = s_workerCmds[(int)param_1].bufSize;
-      uVar2 = s_workerCmds[(int)param_1].dataSize;
-      s_workerCmdThreadCount[(int)param_1] = 100;
-      s_workerCmdThreadCountLimit[(int)param_1] = uVar1 / uVar2;
+      uVar1 = s_workerCmds[(int)cmdType].bufSize;
+      uVar2 = s_workerCmds[(int)cmdType].dataSize;
+      s_workerCmdThreadCount[(int)cmdType] = 100;
+      s_workerCmdThreadCountLimit[(int)cmdType] = uVar1 / uVar2;
     }
   }
   else {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) != NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) != NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1c3,
                          ASSERT_TYPE_ASSERT,
                          "(( workerCmds->flags & WorkerCmdFlags::EXCLUSIVE_INTERACTIONS ) == WorkerCmdFlags::NONE)"
                          ,"%s");
     }
-    s_workerCmdThreadCount[(int)param_1] = 1;
-    s_workerCmdThreadCountLimit[(int)param_1] = 1;
+    s_workerCmdThreadCount[(int)cmdType] = 1;
+    s_workerCmdThreadCountLimit[(int)cmdType] = 1;
   }
   return;
 }
@@ -3530,49 +3535,49 @@ Sys_InitWorkerCmd<CgBallisticsWorkerCmd,100>
 
 void __cdecl
 Sys_InitWorkerCmd<CgClientAntiCheatMP_LogTargetThroughWallsCmd,1>
-          (WorkerCmdType param_1,CgClientAntiCheatMP_LogTargetThroughWallsCmd (*param_2) [1],
-          ulong64 (*param_3) [1],WorkerCmdFlags param_4,_func___cdecl_void_void_ptr *param_5,
-          _func___cdecl_bool_void_ptr *param_6,char *param_7)
+          (WorkerCmdType cmdType,CgClientAntiCheatMP_LogTargetThroughWallsCmd (*cmdBuffer) [1],
+          ulong64 (*cmdBufferHash) [1],WorkerCmdFlags flags,_func___cdecl_void_void_ptr *callback,
+          _func___cdecl_bool_void_ptr *busyFunc,char *name)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (s_workerCmds[(int)param_1].buf != (uchar *)0x0) {
+  if (s_workerCmds[(int)cmdType].buf != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1ae,
                        ASSERT_TYPE_ASSERT,"(workerCmds->buf == nullptr)","%s");
   }
-  s_workerCmds[(int)param_1].callback = param_5;
-  s_workerCmds[(int)param_1].busyFunc = param_6;
-  s_workerCmds[(int)param_1].name = param_7;
-  s_workerCmds[(int)param_1].buf = (uchar *)param_2;
-  s_workerCmds[(int)param_1].bufSize = 8;
-  s_workerCmds[(int)param_1].dataSize = 8;
-  s_workerCmds[(int)param_1].flags = param_4;
-  s_workerCmds[(int)param_1].bufHash = *param_3;
-  if ((param_4 & RESTRICT_CONCURRENCY) == NONE) {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) == NONE) {
-      s_workerCmdThreadCount[(int)param_1] = 0x7fffffff;
-      s_workerCmdThreadCountLimit[(int)param_1] = 0x7fffffff;
+  s_workerCmds[(int)cmdType].callback = callback;
+  s_workerCmds[(int)cmdType].busyFunc = busyFunc;
+  s_workerCmds[(int)cmdType].name = name;
+  s_workerCmds[(int)cmdType].buf = (uchar *)cmdBuffer;
+  s_workerCmds[(int)cmdType].bufSize = 8;
+  s_workerCmds[(int)cmdType].dataSize = 8;
+  s_workerCmds[(int)cmdType].flags = flags;
+  s_workerCmds[(int)cmdType].bufHash = *cmdBufferHash;
+  if ((flags & RESTRICT_CONCURRENCY) == NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) == NONE) {
+      s_workerCmdThreadCount[(int)cmdType] = 0x7fffffff;
+      s_workerCmdThreadCountLimit[(int)cmdType] = 0x7fffffff;
     }
     else {
-      uVar1 = s_workerCmds[(int)param_1].bufSize;
-      uVar2 = s_workerCmds[(int)param_1].dataSize;
-      s_workerCmdThreadCount[(int)param_1] = 1;
-      s_workerCmdThreadCountLimit[(int)param_1] = uVar1 / uVar2;
+      uVar1 = s_workerCmds[(int)cmdType].bufSize;
+      uVar2 = s_workerCmds[(int)cmdType].dataSize;
+      s_workerCmdThreadCount[(int)cmdType] = 1;
+      s_workerCmdThreadCountLimit[(int)cmdType] = uVar1 / uVar2;
     }
   }
   else {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) != NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) != NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1c3,
                          ASSERT_TYPE_ASSERT,
                          "(( workerCmds->flags & WorkerCmdFlags::EXCLUSIVE_INTERACTIONS ) == WorkerCmdFlags::NONE)"
                          ,"%s");
     }
-    s_workerCmdThreadCount[(int)param_1] = 1;
-    s_workerCmdThreadCountLimit[(int)param_1] = 1;
+    s_workerCmdThreadCount[(int)cmdType] = 1;
+    s_workerCmdThreadCountLimit[(int)cmdType] = 1;
   }
   return;
 }
@@ -3585,49 +3590,49 @@ Sys_InitWorkerCmd<CgClientAntiCheatMP_LogTargetThroughWallsCmd,1>
 
 void __cdecl
 Sys_InitWorkerCmd<CgClientAntiCheatMP_LogViewValuesWorkCmd,1>
-          (WorkerCmdType param_1,CgClientAntiCheatMP_LogViewValuesWorkCmd (*param_2) [1],
-          ulong64 (*param_3) [1],WorkerCmdFlags param_4,_func___cdecl_void_void_ptr *param_5,
-          _func___cdecl_bool_void_ptr *param_6,char *param_7)
+          (WorkerCmdType cmdType,CgClientAntiCheatMP_LogViewValuesWorkCmd (*cmdBuffer) [1],
+          ulong64 (*cmdBufferHash) [1],WorkerCmdFlags flags,_func___cdecl_void_void_ptr *callback,
+          _func___cdecl_bool_void_ptr *busyFunc,char *name)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (s_workerCmds[(int)param_1].buf != (uchar *)0x0) {
+  if (s_workerCmds[(int)cmdType].buf != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1ae,
                        ASSERT_TYPE_ASSERT,"(workerCmds->buf == nullptr)","%s");
   }
-  s_workerCmds[(int)param_1].callback = param_5;
-  s_workerCmds[(int)param_1].busyFunc = param_6;
-  s_workerCmds[(int)param_1].name = param_7;
-  s_workerCmds[(int)param_1].buf = (uchar *)param_2;
-  s_workerCmds[(int)param_1].bufSize = 0x20;
-  s_workerCmds[(int)param_1].dataSize = 0x20;
-  s_workerCmds[(int)param_1].flags = param_4;
-  s_workerCmds[(int)param_1].bufHash = *param_3;
-  if ((param_4 & RESTRICT_CONCURRENCY) == NONE) {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) == NONE) {
-      s_workerCmdThreadCount[(int)param_1] = 0x7fffffff;
-      s_workerCmdThreadCountLimit[(int)param_1] = 0x7fffffff;
+  s_workerCmds[(int)cmdType].callback = callback;
+  s_workerCmds[(int)cmdType].busyFunc = busyFunc;
+  s_workerCmds[(int)cmdType].name = name;
+  s_workerCmds[(int)cmdType].buf = (uchar *)cmdBuffer;
+  s_workerCmds[(int)cmdType].bufSize = 0x20;
+  s_workerCmds[(int)cmdType].dataSize = 0x20;
+  s_workerCmds[(int)cmdType].flags = flags;
+  s_workerCmds[(int)cmdType].bufHash = *cmdBufferHash;
+  if ((flags & RESTRICT_CONCURRENCY) == NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) == NONE) {
+      s_workerCmdThreadCount[(int)cmdType] = 0x7fffffff;
+      s_workerCmdThreadCountLimit[(int)cmdType] = 0x7fffffff;
     }
     else {
-      uVar1 = s_workerCmds[(int)param_1].bufSize;
-      uVar2 = s_workerCmds[(int)param_1].dataSize;
-      s_workerCmdThreadCount[(int)param_1] = 1;
-      s_workerCmdThreadCountLimit[(int)param_1] = uVar1 / uVar2;
+      uVar1 = s_workerCmds[(int)cmdType].bufSize;
+      uVar2 = s_workerCmds[(int)cmdType].dataSize;
+      s_workerCmdThreadCount[(int)cmdType] = 1;
+      s_workerCmdThreadCountLimit[(int)cmdType] = uVar1 / uVar2;
     }
   }
   else {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) != NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) != NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1c3,
                          ASSERT_TYPE_ASSERT,
                          "(( workerCmds->flags & WorkerCmdFlags::EXCLUSIVE_INTERACTIONS ) == WorkerCmdFlags::NONE)"
                          ,"%s");
     }
-    s_workerCmdThreadCount[(int)param_1] = 1;
-    s_workerCmdThreadCountLimit[(int)param_1] = 1;
+    s_workerCmdThreadCount[(int)cmdType] = 1;
+    s_workerCmdThreadCountLimit[(int)cmdType] = 1;
   }
   return;
 }
@@ -3640,49 +3645,49 @@ Sys_InitWorkerCmd<CgClientAntiCheatMP_LogViewValuesWorkCmd,1>
 
 void __cdecl
 Sys_InitWorkerCmd<CgEntityWorkBuilderCmd,1>
-          (WorkerCmdType param_1,CgEntityWorkBuilderCmd (*param_2) [1],ulong64 (*param_3) [1],
-          WorkerCmdFlags param_4,_func___cdecl_void_void_ptr *param_5,
-          _func___cdecl_bool_void_ptr *param_6,char *param_7)
+          (WorkerCmdType cmdType,CgEntityWorkBuilderCmd (*cmdBuffer) [1],
+          ulong64 (*cmdBufferHash) [1],WorkerCmdFlags flags,_func___cdecl_void_void_ptr *callback,
+          _func___cdecl_bool_void_ptr *busyFunc,char *name)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (s_workerCmds[(int)param_1].buf != (uchar *)0x0) {
+  if (s_workerCmds[(int)cmdType].buf != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1ae,
                        ASSERT_TYPE_ASSERT,"(workerCmds->buf == nullptr)","%s");
   }
-  s_workerCmds[(int)param_1].callback = param_5;
-  s_workerCmds[(int)param_1].busyFunc = param_6;
-  s_workerCmds[(int)param_1].name = param_7;
-  s_workerCmds[(int)param_1].buf = (uchar *)param_2;
-  s_workerCmds[(int)param_1].bufSize = 0x18;
-  s_workerCmds[(int)param_1].dataSize = 0x18;
-  s_workerCmds[(int)param_1].flags = param_4;
-  s_workerCmds[(int)param_1].bufHash = *param_3;
-  if ((param_4 & RESTRICT_CONCURRENCY) == NONE) {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) == NONE) {
-      s_workerCmdThreadCount[(int)param_1] = 0x7fffffff;
-      s_workerCmdThreadCountLimit[(int)param_1] = 0x7fffffff;
+  s_workerCmds[(int)cmdType].callback = callback;
+  s_workerCmds[(int)cmdType].busyFunc = busyFunc;
+  s_workerCmds[(int)cmdType].name = name;
+  s_workerCmds[(int)cmdType].buf = (uchar *)cmdBuffer;
+  s_workerCmds[(int)cmdType].bufSize = 0x18;
+  s_workerCmds[(int)cmdType].dataSize = 0x18;
+  s_workerCmds[(int)cmdType].flags = flags;
+  s_workerCmds[(int)cmdType].bufHash = *cmdBufferHash;
+  if ((flags & RESTRICT_CONCURRENCY) == NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) == NONE) {
+      s_workerCmdThreadCount[(int)cmdType] = 0x7fffffff;
+      s_workerCmdThreadCountLimit[(int)cmdType] = 0x7fffffff;
     }
     else {
-      uVar1 = s_workerCmds[(int)param_1].bufSize;
-      uVar2 = s_workerCmds[(int)param_1].dataSize;
-      s_workerCmdThreadCount[(int)param_1] = 1;
-      s_workerCmdThreadCountLimit[(int)param_1] = uVar1 / uVar2;
+      uVar1 = s_workerCmds[(int)cmdType].bufSize;
+      uVar2 = s_workerCmds[(int)cmdType].dataSize;
+      s_workerCmdThreadCount[(int)cmdType] = 1;
+      s_workerCmdThreadCountLimit[(int)cmdType] = uVar1 / uVar2;
     }
   }
   else {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) != NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) != NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1c3,
                          ASSERT_TYPE_ASSERT,
                          "(( workerCmds->flags & WorkerCmdFlags::EXCLUSIVE_INTERACTIONS ) == WorkerCmdFlags::NONE)"
                          ,"%s");
     }
-    s_workerCmdThreadCount[(int)param_1] = 1;
-    s_workerCmdThreadCountLimit[(int)param_1] = 1;
+    s_workerCmdThreadCount[(int)cmdType] = 1;
+    s_workerCmdThreadCountLimit[(int)cmdType] = 1;
   }
   return;
 }
@@ -3695,49 +3700,49 @@ Sys_InitWorkerCmd<CgEntityWorkBuilderCmd,1>
 
 void __cdecl
 Sys_InitWorkerCmd<CgEntityWorkerCmd,256>
-          (WorkerCmdType param_1,CgEntityWorkerCmd (*param_2) [256],ulong64 (*param_3) [256],
-          WorkerCmdFlags param_4,_func___cdecl_void_void_ptr *param_5,
-          _func___cdecl_bool_void_ptr *param_6,char *param_7)
+          (WorkerCmdType cmdType,CgEntityWorkerCmd (*cmdBuffer) [256],ulong64 (*cmdBufferHash) [256]
+          ,WorkerCmdFlags flags,_func___cdecl_void_void_ptr *callback,
+          _func___cdecl_bool_void_ptr *busyFunc,char *name)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (s_workerCmds[(int)param_1].buf != (uchar *)0x0) {
+  if (s_workerCmds[(int)cmdType].buf != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1ae,
                        ASSERT_TYPE_ASSERT,"(workerCmds->buf == nullptr)","%s");
   }
-  s_workerCmds[(int)param_1].callback = param_5;
-  s_workerCmds[(int)param_1].busyFunc = param_6;
-  s_workerCmds[(int)param_1].name = param_7;
-  s_workerCmds[(int)param_1].buf = (uchar *)param_2;
-  s_workerCmds[(int)param_1].bufSize = 0x1000;
-  s_workerCmds[(int)param_1].dataSize = 0x10;
-  s_workerCmds[(int)param_1].flags = param_4;
-  s_workerCmds[(int)param_1].bufHash = *param_3;
-  if ((param_4 & RESTRICT_CONCURRENCY) == NONE) {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) == NONE) {
-      s_workerCmdThreadCount[(int)param_1] = 0x7fffffff;
-      s_workerCmdThreadCountLimit[(int)param_1] = 0x7fffffff;
+  s_workerCmds[(int)cmdType].callback = callback;
+  s_workerCmds[(int)cmdType].busyFunc = busyFunc;
+  s_workerCmds[(int)cmdType].name = name;
+  s_workerCmds[(int)cmdType].buf = (uchar *)cmdBuffer;
+  s_workerCmds[(int)cmdType].bufSize = 0x1000;
+  s_workerCmds[(int)cmdType].dataSize = 0x10;
+  s_workerCmds[(int)cmdType].flags = flags;
+  s_workerCmds[(int)cmdType].bufHash = *cmdBufferHash;
+  if ((flags & RESTRICT_CONCURRENCY) == NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) == NONE) {
+      s_workerCmdThreadCount[(int)cmdType] = 0x7fffffff;
+      s_workerCmdThreadCountLimit[(int)cmdType] = 0x7fffffff;
     }
     else {
-      uVar1 = s_workerCmds[(int)param_1].bufSize;
-      uVar2 = s_workerCmds[(int)param_1].dataSize;
-      s_workerCmdThreadCount[(int)param_1] = 0x100;
-      s_workerCmdThreadCountLimit[(int)param_1] = uVar1 / uVar2;
+      uVar1 = s_workerCmds[(int)cmdType].bufSize;
+      uVar2 = s_workerCmds[(int)cmdType].dataSize;
+      s_workerCmdThreadCount[(int)cmdType] = 0x100;
+      s_workerCmdThreadCountLimit[(int)cmdType] = uVar1 / uVar2;
     }
   }
   else {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) != NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) != NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1c3,
                          ASSERT_TYPE_ASSERT,
                          "(( workerCmds->flags & WorkerCmdFlags::EXCLUSIVE_INTERACTIONS ) == WorkerCmdFlags::NONE)"
                          ,"%s");
     }
-    s_workerCmdThreadCount[(int)param_1] = 1;
-    s_workerCmdThreadCountLimit[(int)param_1] = 1;
+    s_workerCmdThreadCount[(int)cmdType] = 1;
+    s_workerCmdThreadCountLimit[(int)cmdType] = 1;
   }
   return;
 }
@@ -3750,49 +3755,49 @@ Sys_InitWorkerCmd<CgEntityWorkerCmd,256>
 
 void __cdecl
 Sys_InitWorkerCmd<CgExecutionCamWorkerCmd,96>
-          (WorkerCmdType param_1,CgExecutionCamWorkerCmd (*param_2) [96],ulong64 (*param_3) [96],
-          WorkerCmdFlags param_4,_func___cdecl_void_void_ptr *param_5,
-          _func___cdecl_bool_void_ptr *param_6,char *param_7)
+          (WorkerCmdType cmdType,CgExecutionCamWorkerCmd (*cmdBuffer) [96],
+          ulong64 (*cmdBufferHash) [96],WorkerCmdFlags flags,_func___cdecl_void_void_ptr *callback,
+          _func___cdecl_bool_void_ptr *busyFunc,char *name)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (s_workerCmds[(int)param_1].buf != (uchar *)0x0) {
+  if (s_workerCmds[(int)cmdType].buf != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1ae,
                        ASSERT_TYPE_ASSERT,"(workerCmds->buf == nullptr)","%s");
   }
-  s_workerCmds[(int)param_1].callback = param_5;
-  s_workerCmds[(int)param_1].busyFunc = param_6;
-  s_workerCmds[(int)param_1].name = param_7;
-  s_workerCmds[(int)param_1].buf = (uchar *)param_2;
-  s_workerCmds[(int)param_1].bufSize = 0x1080;
-  s_workerCmds[(int)param_1].dataSize = 0x2c;
-  s_workerCmds[(int)param_1].flags = param_4;
-  s_workerCmds[(int)param_1].bufHash = *param_3;
-  if ((param_4 & RESTRICT_CONCURRENCY) == NONE) {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) == NONE) {
-      s_workerCmdThreadCount[(int)param_1] = 0x7fffffff;
-      s_workerCmdThreadCountLimit[(int)param_1] = 0x7fffffff;
+  s_workerCmds[(int)cmdType].callback = callback;
+  s_workerCmds[(int)cmdType].busyFunc = busyFunc;
+  s_workerCmds[(int)cmdType].name = name;
+  s_workerCmds[(int)cmdType].buf = (uchar *)cmdBuffer;
+  s_workerCmds[(int)cmdType].bufSize = 0x1080;
+  s_workerCmds[(int)cmdType].dataSize = 0x2c;
+  s_workerCmds[(int)cmdType].flags = flags;
+  s_workerCmds[(int)cmdType].bufHash = *cmdBufferHash;
+  if ((flags & RESTRICT_CONCURRENCY) == NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) == NONE) {
+      s_workerCmdThreadCount[(int)cmdType] = 0x7fffffff;
+      s_workerCmdThreadCountLimit[(int)cmdType] = 0x7fffffff;
     }
     else {
-      uVar1 = s_workerCmds[(int)param_1].bufSize;
-      uVar2 = s_workerCmds[(int)param_1].dataSize;
-      s_workerCmdThreadCount[(int)param_1] = 0x60;
-      s_workerCmdThreadCountLimit[(int)param_1] = uVar1 / uVar2;
+      uVar1 = s_workerCmds[(int)cmdType].bufSize;
+      uVar2 = s_workerCmds[(int)cmdType].dataSize;
+      s_workerCmdThreadCount[(int)cmdType] = 0x60;
+      s_workerCmdThreadCountLimit[(int)cmdType] = uVar1 / uVar2;
     }
   }
   else {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) != NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) != NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1c3,
                          ASSERT_TYPE_ASSERT,
                          "(( workerCmds->flags & WorkerCmdFlags::EXCLUSIVE_INTERACTIONS ) == WorkerCmdFlags::NONE)"
                          ,"%s");
     }
-    s_workerCmdThreadCount[(int)param_1] = 1;
-    s_workerCmdThreadCountLimit[(int)param_1] = 1;
+    s_workerCmdThreadCount[(int)cmdType] = 1;
+    s_workerCmdThreadCountLimit[(int)cmdType] = 1;
   }
   return;
 }
@@ -3805,49 +3810,49 @@ Sys_InitWorkerCmd<CgExecutionCamWorkerCmd,96>
 
 void __cdecl
 Sys_InitWorkerCmd<CgPlayerVisibilityCrossHairsTestCmd,1>
-          (WorkerCmdType param_1,CgPlayerVisibilityCrossHairsTestCmd (*param_2) [1],
-          ulong64 (*param_3) [1],WorkerCmdFlags param_4,_func___cdecl_void_void_ptr *param_5,
-          _func___cdecl_bool_void_ptr *param_6,char *param_7)
+          (WorkerCmdType cmdType,CgPlayerVisibilityCrossHairsTestCmd (*cmdBuffer) [1],
+          ulong64 (*cmdBufferHash) [1],WorkerCmdFlags flags,_func___cdecl_void_void_ptr *callback,
+          _func___cdecl_bool_void_ptr *busyFunc,char *name)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (s_workerCmds[(int)param_1].buf != (uchar *)0x0) {
+  if (s_workerCmds[(int)cmdType].buf != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1ae,
                        ASSERT_TYPE_ASSERT,"(workerCmds->buf == nullptr)","%s");
   }
-  s_workerCmds[(int)param_1].callback = param_5;
-  s_workerCmds[(int)param_1].busyFunc = param_6;
-  s_workerCmds[(int)param_1].name = param_7;
-  s_workerCmds[(int)param_1].buf = (uchar *)param_2;
-  s_workerCmds[(int)param_1].bufSize = 0x30;
-  s_workerCmds[(int)param_1].dataSize = 0x30;
-  s_workerCmds[(int)param_1].flags = param_4;
-  s_workerCmds[(int)param_1].bufHash = *param_3;
-  if ((param_4 & RESTRICT_CONCURRENCY) == NONE) {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) == NONE) {
-      s_workerCmdThreadCount[(int)param_1] = 0x7fffffff;
-      s_workerCmdThreadCountLimit[(int)param_1] = 0x7fffffff;
+  s_workerCmds[(int)cmdType].callback = callback;
+  s_workerCmds[(int)cmdType].busyFunc = busyFunc;
+  s_workerCmds[(int)cmdType].name = name;
+  s_workerCmds[(int)cmdType].buf = (uchar *)cmdBuffer;
+  s_workerCmds[(int)cmdType].bufSize = 0x30;
+  s_workerCmds[(int)cmdType].dataSize = 0x30;
+  s_workerCmds[(int)cmdType].flags = flags;
+  s_workerCmds[(int)cmdType].bufHash = *cmdBufferHash;
+  if ((flags & RESTRICT_CONCURRENCY) == NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) == NONE) {
+      s_workerCmdThreadCount[(int)cmdType] = 0x7fffffff;
+      s_workerCmdThreadCountLimit[(int)cmdType] = 0x7fffffff;
     }
     else {
-      uVar1 = s_workerCmds[(int)param_1].bufSize;
-      uVar2 = s_workerCmds[(int)param_1].dataSize;
-      s_workerCmdThreadCount[(int)param_1] = 1;
-      s_workerCmdThreadCountLimit[(int)param_1] = uVar1 / uVar2;
+      uVar1 = s_workerCmds[(int)cmdType].bufSize;
+      uVar2 = s_workerCmds[(int)cmdType].dataSize;
+      s_workerCmdThreadCount[(int)cmdType] = 1;
+      s_workerCmdThreadCountLimit[(int)cmdType] = uVar1 / uVar2;
     }
   }
   else {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) != NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) != NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1c3,
                          ASSERT_TYPE_ASSERT,
                          "(( workerCmds->flags & WorkerCmdFlags::EXCLUSIVE_INTERACTIONS ) == WorkerCmdFlags::NONE)"
                          ,"%s");
     }
-    s_workerCmdThreadCount[(int)param_1] = 1;
-    s_workerCmdThreadCountLimit[(int)param_1] = 1;
+    s_workerCmdThreadCount[(int)cmdType] = 1;
+    s_workerCmdThreadCountLimit[(int)cmdType] = 1;
   }
   return;
 }
@@ -3860,49 +3865,49 @@ Sys_InitWorkerCmd<CgPlayerVisibilityCrossHairsTestCmd,1>
 
 void __cdecl
 Sys_InitWorkerCmd<CgSimBulletFirePelletWorkerCmd,32>
-          (WorkerCmdType param_1,CgSimBulletFirePelletWorkerCmd (*param_2) [32],
-          ulong64 (*param_3) [32],WorkerCmdFlags param_4,_func___cdecl_void_void_ptr *param_5,
-          _func___cdecl_bool_void_ptr *param_6,char *param_7)
+          (WorkerCmdType cmdType,CgSimBulletFirePelletWorkerCmd (*cmdBuffer) [32],
+          ulong64 (*cmdBufferHash) [32],WorkerCmdFlags flags,_func___cdecl_void_void_ptr *callback,
+          _func___cdecl_bool_void_ptr *busyFunc,char *name)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (s_workerCmds[(int)param_1].buf != (uchar *)0x0) {
+  if (s_workerCmds[(int)cmdType].buf != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1ae,
                        ASSERT_TYPE_ASSERT,"(workerCmds->buf == nullptr)","%s");
   }
-  s_workerCmds[(int)param_1].callback = param_5;
-  s_workerCmds[(int)param_1].busyFunc = param_6;
-  s_workerCmds[(int)param_1].name = param_7;
-  s_workerCmds[(int)param_1].buf = (uchar *)param_2;
-  s_workerCmds[(int)param_1].bufSize = 0x100;
-  s_workerCmds[(int)param_1].dataSize = 8;
-  s_workerCmds[(int)param_1].flags = param_4;
-  s_workerCmds[(int)param_1].bufHash = *param_3;
-  if ((param_4 & RESTRICT_CONCURRENCY) == NONE) {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) == NONE) {
-      s_workerCmdThreadCount[(int)param_1] = 0x7fffffff;
-      s_workerCmdThreadCountLimit[(int)param_1] = 0x7fffffff;
+  s_workerCmds[(int)cmdType].callback = callback;
+  s_workerCmds[(int)cmdType].busyFunc = busyFunc;
+  s_workerCmds[(int)cmdType].name = name;
+  s_workerCmds[(int)cmdType].buf = (uchar *)cmdBuffer;
+  s_workerCmds[(int)cmdType].bufSize = 0x100;
+  s_workerCmds[(int)cmdType].dataSize = 8;
+  s_workerCmds[(int)cmdType].flags = flags;
+  s_workerCmds[(int)cmdType].bufHash = *cmdBufferHash;
+  if ((flags & RESTRICT_CONCURRENCY) == NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) == NONE) {
+      s_workerCmdThreadCount[(int)cmdType] = 0x7fffffff;
+      s_workerCmdThreadCountLimit[(int)cmdType] = 0x7fffffff;
     }
     else {
-      uVar1 = s_workerCmds[(int)param_1].bufSize;
-      uVar2 = s_workerCmds[(int)param_1].dataSize;
-      s_workerCmdThreadCount[(int)param_1] = 0x20;
-      s_workerCmdThreadCountLimit[(int)param_1] = uVar1 / uVar2;
+      uVar1 = s_workerCmds[(int)cmdType].bufSize;
+      uVar2 = s_workerCmds[(int)cmdType].dataSize;
+      s_workerCmdThreadCount[(int)cmdType] = 0x20;
+      s_workerCmdThreadCountLimit[(int)cmdType] = uVar1 / uVar2;
     }
   }
   else {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) != NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) != NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1c3,
                          ASSERT_TYPE_ASSERT,
                          "(( workerCmds->flags & WorkerCmdFlags::EXCLUSIVE_INTERACTIONS ) == WorkerCmdFlags::NONE)"
                          ,"%s");
     }
-    s_workerCmdThreadCount[(int)param_1] = 1;
-    s_workerCmdThreadCountLimit[(int)param_1] = 1;
+    s_workerCmdThreadCount[(int)cmdType] = 1;
+    s_workerCmdThreadCountLimit[(int)cmdType] = 1;
   }
   return;
 }
@@ -3915,49 +3920,49 @@ Sys_InitWorkerCmd<CgSimBulletFirePelletWorkerCmd,32>
 
 void __cdecl
 Sys_InitWorkerCmd<CgWeaponVisibilityCmd,64>
-          (WorkerCmdType param_1,CgWeaponVisibilityCmd (*param_2) [64],ulong64 (*param_3) [64],
-          WorkerCmdFlags param_4,_func___cdecl_void_void_ptr *param_5,
-          _func___cdecl_bool_void_ptr *param_6,char *param_7)
+          (WorkerCmdType cmdType,CgWeaponVisibilityCmd (*cmdBuffer) [64],
+          ulong64 (*cmdBufferHash) [64],WorkerCmdFlags flags,_func___cdecl_void_void_ptr *callback,
+          _func___cdecl_bool_void_ptr *busyFunc,char *name)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (s_workerCmds[(int)param_1].buf != (uchar *)0x0) {
+  if (s_workerCmds[(int)cmdType].buf != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1ae,
                        ASSERT_TYPE_ASSERT,"(workerCmds->buf == nullptr)","%s");
   }
-  s_workerCmds[(int)param_1].callback = param_5;
-  s_workerCmds[(int)param_1].busyFunc = param_6;
-  s_workerCmds[(int)param_1].name = param_7;
-  s_workerCmds[(int)param_1].buf = (uchar *)param_2;
-  s_workerCmds[(int)param_1].bufSize = 0x200;
-  s_workerCmds[(int)param_1].dataSize = 8;
-  s_workerCmds[(int)param_1].flags = param_4;
-  s_workerCmds[(int)param_1].bufHash = *param_3;
-  if ((param_4 & RESTRICT_CONCURRENCY) == NONE) {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) == NONE) {
-      s_workerCmdThreadCount[(int)param_1] = 0x7fffffff;
-      s_workerCmdThreadCountLimit[(int)param_1] = 0x7fffffff;
+  s_workerCmds[(int)cmdType].callback = callback;
+  s_workerCmds[(int)cmdType].busyFunc = busyFunc;
+  s_workerCmds[(int)cmdType].name = name;
+  s_workerCmds[(int)cmdType].buf = (uchar *)cmdBuffer;
+  s_workerCmds[(int)cmdType].bufSize = 0x200;
+  s_workerCmds[(int)cmdType].dataSize = 8;
+  s_workerCmds[(int)cmdType].flags = flags;
+  s_workerCmds[(int)cmdType].bufHash = *cmdBufferHash;
+  if ((flags & RESTRICT_CONCURRENCY) == NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) == NONE) {
+      s_workerCmdThreadCount[(int)cmdType] = 0x7fffffff;
+      s_workerCmdThreadCountLimit[(int)cmdType] = 0x7fffffff;
     }
     else {
-      uVar1 = s_workerCmds[(int)param_1].bufSize;
-      uVar2 = s_workerCmds[(int)param_1].dataSize;
-      s_workerCmdThreadCount[(int)param_1] = 0x40;
-      s_workerCmdThreadCountLimit[(int)param_1] = uVar1 / uVar2;
+      uVar1 = s_workerCmds[(int)cmdType].bufSize;
+      uVar2 = s_workerCmds[(int)cmdType].dataSize;
+      s_workerCmdThreadCount[(int)cmdType] = 0x40;
+      s_workerCmdThreadCountLimit[(int)cmdType] = uVar1 / uVar2;
     }
   }
   else {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) != NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) != NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1c3,
                          ASSERT_TYPE_ASSERT,
                          "(( workerCmds->flags & WorkerCmdFlags::EXCLUSIVE_INTERACTIONS ) == WorkerCmdFlags::NONE)"
                          ,"%s");
     }
-    s_workerCmdThreadCount[(int)param_1] = 1;
-    s_workerCmdThreadCountLimit[(int)param_1] = 1;
+    s_workerCmdThreadCount[(int)cmdType] = 1;
+    s_workerCmdThreadCountLimit[(int)cmdType] = 1;
   }
   return;
 }
@@ -3969,49 +3974,49 @@ Sys_InitWorkerCmd<CgWeaponVisibilityCmd,64>
 
 void __cdecl
 Sys_InitWorkerCmd<DecalVolumesMarksFinalizeCmd,1>
-          (WorkerCmdType param_1,DecalVolumesMarksFinalizeCmd (*param_2) [1],ulong64 (*param_3) [1],
-          WorkerCmdFlags param_4,_func___cdecl_void_void_ptr *param_5,
-          _func___cdecl_bool_void_ptr *param_6,char *param_7)
+          (WorkerCmdType cmdType,DecalVolumesMarksFinalizeCmd (*cmdBuffer) [1],
+          ulong64 (*cmdBufferHash) [1],WorkerCmdFlags flags,_func___cdecl_void_void_ptr *callback,
+          _func___cdecl_bool_void_ptr *busyFunc,char *name)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (s_workerCmds[(int)param_1].buf != (uchar *)0x0) {
+  if (s_workerCmds[(int)cmdType].buf != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1ae,
                        ASSERT_TYPE_ASSERT,"(workerCmds->buf == nullptr)","%s");
   }
-  s_workerCmds[(int)param_1].callback = param_5;
-  s_workerCmds[(int)param_1].busyFunc = param_6;
-  s_workerCmds[(int)param_1].name = param_7;
-  s_workerCmds[(int)param_1].buf = (uchar *)param_2;
-  s_workerCmds[(int)param_1].bufSize = 4;
-  s_workerCmds[(int)param_1].dataSize = 4;
-  s_workerCmds[(int)param_1].flags = param_4;
-  s_workerCmds[(int)param_1].bufHash = *param_3;
-  if ((param_4 & RESTRICT_CONCURRENCY) == NONE) {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) == NONE) {
-      s_workerCmdThreadCount[(int)param_1] = 0x7fffffff;
-      s_workerCmdThreadCountLimit[(int)param_1] = 0x7fffffff;
+  s_workerCmds[(int)cmdType].callback = callback;
+  s_workerCmds[(int)cmdType].busyFunc = busyFunc;
+  s_workerCmds[(int)cmdType].name = name;
+  s_workerCmds[(int)cmdType].buf = (uchar *)cmdBuffer;
+  s_workerCmds[(int)cmdType].bufSize = 4;
+  s_workerCmds[(int)cmdType].dataSize = 4;
+  s_workerCmds[(int)cmdType].flags = flags;
+  s_workerCmds[(int)cmdType].bufHash = *cmdBufferHash;
+  if ((flags & RESTRICT_CONCURRENCY) == NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) == NONE) {
+      s_workerCmdThreadCount[(int)cmdType] = 0x7fffffff;
+      s_workerCmdThreadCountLimit[(int)cmdType] = 0x7fffffff;
     }
     else {
-      uVar1 = s_workerCmds[(int)param_1].bufSize;
-      uVar2 = s_workerCmds[(int)param_1].dataSize;
-      s_workerCmdThreadCount[(int)param_1] = 1;
-      s_workerCmdThreadCountLimit[(int)param_1] = uVar1 / uVar2;
+      uVar1 = s_workerCmds[(int)cmdType].bufSize;
+      uVar2 = s_workerCmds[(int)cmdType].dataSize;
+      s_workerCmdThreadCount[(int)cmdType] = 1;
+      s_workerCmdThreadCountLimit[(int)cmdType] = uVar1 / uVar2;
     }
   }
   else {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) != NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) != NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1c3,
                          ASSERT_TYPE_ASSERT,
                          "(( workerCmds->flags & WorkerCmdFlags::EXCLUSIVE_INTERACTIONS ) == WorkerCmdFlags::NONE)"
                          ,"%s");
     }
-    s_workerCmdThreadCount[(int)param_1] = 1;
-    s_workerCmdThreadCountLimit[(int)param_1] = 1;
+    s_workerCmdThreadCount[(int)cmdType] = 1;
+    s_workerCmdThreadCountLimit[(int)cmdType] = 1;
   }
   return;
 }
@@ -4023,49 +4028,49 @@ Sys_InitWorkerCmd<DecalVolumesMarksFinalizeCmd,1>
 
 void __cdecl
 Sys_InitWorkerCmd<DecalVolumes_FillBufferCmd,1>
-          (WorkerCmdType param_1,DecalVolumes_FillBufferCmd (*param_2) [1],ulong64 (*param_3) [1],
-          WorkerCmdFlags param_4,_func___cdecl_void_void_ptr *param_5,
-          _func___cdecl_bool_void_ptr *param_6,char *param_7)
+          (WorkerCmdType cmdType,DecalVolumes_FillBufferCmd (*cmdBuffer) [1],
+          ulong64 (*cmdBufferHash) [1],WorkerCmdFlags flags,_func___cdecl_void_void_ptr *callback,
+          _func___cdecl_bool_void_ptr *busyFunc,char *name)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (s_workerCmds[(int)param_1].buf != (uchar *)0x0) {
+  if (s_workerCmds[(int)cmdType].buf != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1ae,
                        ASSERT_TYPE_ASSERT,"(workerCmds->buf == nullptr)","%s");
   }
-  s_workerCmds[(int)param_1].callback = param_5;
-  s_workerCmds[(int)param_1].busyFunc = param_6;
-  s_workerCmds[(int)param_1].name = param_7;
-  s_workerCmds[(int)param_1].buf = (uchar *)param_2;
-  s_workerCmds[(int)param_1].bufSize = 4;
-  s_workerCmds[(int)param_1].dataSize = 4;
-  s_workerCmds[(int)param_1].flags = param_4;
-  s_workerCmds[(int)param_1].bufHash = *param_3;
-  if ((param_4 & RESTRICT_CONCURRENCY) == NONE) {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) == NONE) {
-      s_workerCmdThreadCount[(int)param_1] = 0x7fffffff;
-      s_workerCmdThreadCountLimit[(int)param_1] = 0x7fffffff;
+  s_workerCmds[(int)cmdType].callback = callback;
+  s_workerCmds[(int)cmdType].busyFunc = busyFunc;
+  s_workerCmds[(int)cmdType].name = name;
+  s_workerCmds[(int)cmdType].buf = (uchar *)cmdBuffer;
+  s_workerCmds[(int)cmdType].bufSize = 4;
+  s_workerCmds[(int)cmdType].dataSize = 4;
+  s_workerCmds[(int)cmdType].flags = flags;
+  s_workerCmds[(int)cmdType].bufHash = *cmdBufferHash;
+  if ((flags & RESTRICT_CONCURRENCY) == NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) == NONE) {
+      s_workerCmdThreadCount[(int)cmdType] = 0x7fffffff;
+      s_workerCmdThreadCountLimit[(int)cmdType] = 0x7fffffff;
     }
     else {
-      uVar1 = s_workerCmds[(int)param_1].bufSize;
-      uVar2 = s_workerCmds[(int)param_1].dataSize;
-      s_workerCmdThreadCount[(int)param_1] = 1;
-      s_workerCmdThreadCountLimit[(int)param_1] = uVar1 / uVar2;
+      uVar1 = s_workerCmds[(int)cmdType].bufSize;
+      uVar2 = s_workerCmds[(int)cmdType].dataSize;
+      s_workerCmdThreadCount[(int)cmdType] = 1;
+      s_workerCmdThreadCountLimit[(int)cmdType] = uVar1 / uVar2;
     }
   }
   else {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) != NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) != NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1c3,
                          ASSERT_TYPE_ASSERT,
                          "(( workerCmds->flags & WorkerCmdFlags::EXCLUSIVE_INTERACTIONS ) == WorkerCmdFlags::NONE)"
                          ,"%s");
     }
-    s_workerCmdThreadCount[(int)param_1] = 1;
-    s_workerCmdThreadCountLimit[(int)param_1] = 1;
+    s_workerCmdThreadCount[(int)cmdType] = 1;
+    s_workerCmdThreadCountLimit[(int)cmdType] = 1;
   }
   return;
 }
@@ -4090,49 +4095,49 @@ Sys_InitWorkerCmd<DecalVolumes_FillBufferCmd,1>
 
 void __cdecl
 Sys_InitWorkerCmd<DecalVolumes_FillBufferGridCmd,1>
-          (WorkerCmdType param_1,DecalVolumes_FillBufferGridCmd (*param_2) [1],
-          ulong64 (*param_3) [1],WorkerCmdFlags param_4,_func___cdecl_void_void_ptr *param_5,
-          _func___cdecl_bool_void_ptr *param_6,char *param_7)
+          (WorkerCmdType cmdType,DecalVolumes_FillBufferGridCmd (*cmdBuffer) [1],
+          ulong64 (*cmdBufferHash) [1],WorkerCmdFlags flags,_func___cdecl_void_void_ptr *callback,
+          _func___cdecl_bool_void_ptr *busyFunc,char *name)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (s_workerCmds[(int)param_1].buf != (uchar *)0x0) {
+  if (s_workerCmds[(int)cmdType].buf != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1ae,
                        ASSERT_TYPE_ASSERT,"(workerCmds->buf == nullptr)","%s");
   }
-  s_workerCmds[(int)param_1].callback = param_5;
-  s_workerCmds[(int)param_1].busyFunc = param_6;
-  s_workerCmds[(int)param_1].name = param_7;
-  s_workerCmds[(int)param_1].buf = (uchar *)param_2;
-  s_workerCmds[(int)param_1].bufSize = 0x10;
-  s_workerCmds[(int)param_1].dataSize = 0x10;
-  s_workerCmds[(int)param_1].flags = param_4;
-  s_workerCmds[(int)param_1].bufHash = *param_3;
-  if ((param_4 & RESTRICT_CONCURRENCY) == NONE) {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) == NONE) {
-      s_workerCmdThreadCount[(int)param_1] = 0x7fffffff;
-      s_workerCmdThreadCountLimit[(int)param_1] = 0x7fffffff;
+  s_workerCmds[(int)cmdType].callback = callback;
+  s_workerCmds[(int)cmdType].busyFunc = busyFunc;
+  s_workerCmds[(int)cmdType].name = name;
+  s_workerCmds[(int)cmdType].buf = (uchar *)cmdBuffer;
+  s_workerCmds[(int)cmdType].bufSize = 0x10;
+  s_workerCmds[(int)cmdType].dataSize = 0x10;
+  s_workerCmds[(int)cmdType].flags = flags;
+  s_workerCmds[(int)cmdType].bufHash = *cmdBufferHash;
+  if ((flags & RESTRICT_CONCURRENCY) == NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) == NONE) {
+      s_workerCmdThreadCount[(int)cmdType] = 0x7fffffff;
+      s_workerCmdThreadCountLimit[(int)cmdType] = 0x7fffffff;
     }
     else {
-      uVar1 = s_workerCmds[(int)param_1].bufSize;
-      uVar2 = s_workerCmds[(int)param_1].dataSize;
-      s_workerCmdThreadCount[(int)param_1] = 1;
-      s_workerCmdThreadCountLimit[(int)param_1] = uVar1 / uVar2;
+      uVar1 = s_workerCmds[(int)cmdType].bufSize;
+      uVar2 = s_workerCmds[(int)cmdType].dataSize;
+      s_workerCmdThreadCount[(int)cmdType] = 1;
+      s_workerCmdThreadCountLimit[(int)cmdType] = uVar1 / uVar2;
     }
   }
   else {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) != NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) != NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1c3,
                          ASSERT_TYPE_ASSERT,
                          "(( workerCmds->flags & WorkerCmdFlags::EXCLUSIVE_INTERACTIONS ) == WorkerCmdFlags::NONE)"
                          ,"%s");
     }
-    s_workerCmdThreadCount[(int)param_1] = 1;
-    s_workerCmdThreadCountLimit[(int)param_1] = 1;
+    s_workerCmdThreadCount[(int)cmdType] = 1;
+    s_workerCmdThreadCountLimit[(int)cmdType] = 1;
   }
   return;
 }
@@ -4157,49 +4162,49 @@ Sys_InitWorkerCmd<DecalVolumes_FillBufferGridCmd,1>
 
 void __cdecl
 Sys_InitWorkerCmd<DispatchComputeCmd,1>
-          (WorkerCmdType param_1,DispatchComputeCmd (*param_2) [1],ulong64 (*param_3) [1],
-          WorkerCmdFlags param_4,_func___cdecl_void_void_ptr *param_5,
-          _func___cdecl_bool_void_ptr *param_6,char *param_7)
+          (WorkerCmdType cmdType,DispatchComputeCmd (*cmdBuffer) [1],ulong64 (*cmdBufferHash) [1],
+          WorkerCmdFlags flags,_func___cdecl_void_void_ptr *callback,
+          _func___cdecl_bool_void_ptr *busyFunc,char *name)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (s_workerCmds[(int)param_1].buf != (uchar *)0x0) {
+  if (s_workerCmds[(int)cmdType].buf != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1ae,
                        ASSERT_TYPE_ASSERT,"(workerCmds->buf == nullptr)","%s");
   }
-  s_workerCmds[(int)param_1].callback = param_5;
-  s_workerCmds[(int)param_1].busyFunc = param_6;
-  s_workerCmds[(int)param_1].name = param_7;
-  s_workerCmds[(int)param_1].buf = (uchar *)param_2;
-  s_workerCmds[(int)param_1].bufSize = 8;
-  s_workerCmds[(int)param_1].dataSize = 8;
-  s_workerCmds[(int)param_1].flags = param_4;
-  s_workerCmds[(int)param_1].bufHash = *param_3;
-  if ((param_4 & RESTRICT_CONCURRENCY) == NONE) {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) == NONE) {
-      s_workerCmdThreadCount[(int)param_1] = 0x7fffffff;
-      s_workerCmdThreadCountLimit[(int)param_1] = 0x7fffffff;
+  s_workerCmds[(int)cmdType].callback = callback;
+  s_workerCmds[(int)cmdType].busyFunc = busyFunc;
+  s_workerCmds[(int)cmdType].name = name;
+  s_workerCmds[(int)cmdType].buf = (uchar *)cmdBuffer;
+  s_workerCmds[(int)cmdType].bufSize = 8;
+  s_workerCmds[(int)cmdType].dataSize = 8;
+  s_workerCmds[(int)cmdType].flags = flags;
+  s_workerCmds[(int)cmdType].bufHash = *cmdBufferHash;
+  if ((flags & RESTRICT_CONCURRENCY) == NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) == NONE) {
+      s_workerCmdThreadCount[(int)cmdType] = 0x7fffffff;
+      s_workerCmdThreadCountLimit[(int)cmdType] = 0x7fffffff;
     }
     else {
-      uVar1 = s_workerCmds[(int)param_1].bufSize;
-      uVar2 = s_workerCmds[(int)param_1].dataSize;
-      s_workerCmdThreadCount[(int)param_1] = 1;
-      s_workerCmdThreadCountLimit[(int)param_1] = uVar1 / uVar2;
+      uVar1 = s_workerCmds[(int)cmdType].bufSize;
+      uVar2 = s_workerCmds[(int)cmdType].dataSize;
+      s_workerCmdThreadCount[(int)cmdType] = 1;
+      s_workerCmdThreadCountLimit[(int)cmdType] = uVar1 / uVar2;
     }
   }
   else {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) != NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) != NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1c3,
                          ASSERT_TYPE_ASSERT,
                          "(( workerCmds->flags & WorkerCmdFlags::EXCLUSIVE_INTERACTIONS ) == WorkerCmdFlags::NONE)"
                          ,"%s");
     }
-    s_workerCmdThreadCount[(int)param_1] = 1;
-    s_workerCmdThreadCountLimit[(int)param_1] = 1;
+    s_workerCmdThreadCount[(int)cmdType] = 1;
+    s_workerCmdThreadCountLimit[(int)cmdType] = 1;
   }
   return;
 }
@@ -4212,49 +4217,49 @@ Sys_InitWorkerCmd<DispatchComputeCmd,1>
 
 void __cdecl
 Sys_InitWorkerCmd<DpvsDynamicCellCmd,512>
-          (WorkerCmdType param_1,DpvsDynamicCellCmd (*param_2) [512],ulong64 (*param_3) [512],
-          WorkerCmdFlags param_4,_func___cdecl_void_void_ptr *param_5,
-          _func___cdecl_bool_void_ptr *param_6,char *param_7)
+          (WorkerCmdType cmdType,DpvsDynamicCellCmd (*cmdBuffer) [512],
+          ulong64 (*cmdBufferHash) [512],WorkerCmdFlags flags,_func___cdecl_void_void_ptr *callback,
+          _func___cdecl_bool_void_ptr *busyFunc,char *name)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (s_workerCmds[(int)param_1].buf != (uchar *)0x0) {
+  if (s_workerCmds[(int)cmdType].buf != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1ae,
                        ASSERT_TYPE_ASSERT,"(workerCmds->buf == nullptr)","%s");
   }
-  s_workerCmds[(int)param_1].callback = param_5;
-  s_workerCmds[(int)param_1].busyFunc = param_6;
-  s_workerCmds[(int)param_1].name = param_7;
-  s_workerCmds[(int)param_1].buf = (uchar *)param_2;
-  s_workerCmds[(int)param_1].bufSize = 0x3000;
-  s_workerCmds[(int)param_1].dataSize = 0x18;
-  s_workerCmds[(int)param_1].flags = param_4;
-  s_workerCmds[(int)param_1].bufHash = *param_3;
-  if ((param_4 & RESTRICT_CONCURRENCY) == NONE) {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) == NONE) {
-      s_workerCmdThreadCount[(int)param_1] = 0x7fffffff;
-      s_workerCmdThreadCountLimit[(int)param_1] = 0x7fffffff;
+  s_workerCmds[(int)cmdType].callback = callback;
+  s_workerCmds[(int)cmdType].busyFunc = busyFunc;
+  s_workerCmds[(int)cmdType].name = name;
+  s_workerCmds[(int)cmdType].buf = (uchar *)cmdBuffer;
+  s_workerCmds[(int)cmdType].bufSize = 0x3000;
+  s_workerCmds[(int)cmdType].dataSize = 0x18;
+  s_workerCmds[(int)cmdType].flags = flags;
+  s_workerCmds[(int)cmdType].bufHash = *cmdBufferHash;
+  if ((flags & RESTRICT_CONCURRENCY) == NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) == NONE) {
+      s_workerCmdThreadCount[(int)cmdType] = 0x7fffffff;
+      s_workerCmdThreadCountLimit[(int)cmdType] = 0x7fffffff;
     }
     else {
-      uVar1 = s_workerCmds[(int)param_1].bufSize;
-      uVar2 = s_workerCmds[(int)param_1].dataSize;
-      s_workerCmdThreadCount[(int)param_1] = 0x200;
-      s_workerCmdThreadCountLimit[(int)param_1] = uVar1 / uVar2;
+      uVar1 = s_workerCmds[(int)cmdType].bufSize;
+      uVar2 = s_workerCmds[(int)cmdType].dataSize;
+      s_workerCmdThreadCount[(int)cmdType] = 0x200;
+      s_workerCmdThreadCountLimit[(int)cmdType] = uVar1 / uVar2;
     }
   }
   else {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) != NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) != NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1c3,
                          ASSERT_TYPE_ASSERT,
                          "(( workerCmds->flags & WorkerCmdFlags::EXCLUSIVE_INTERACTIONS ) == WorkerCmdFlags::NONE)"
                          ,"%s");
     }
-    s_workerCmdThreadCount[(int)param_1] = 1;
-    s_workerCmdThreadCountLimit[(int)param_1] = 1;
+    s_workerCmdThreadCount[(int)cmdType] = 1;
+    s_workerCmdThreadCountLimit[(int)cmdType] = 1;
   }
   return;
 }
@@ -4280,49 +4285,49 @@ Sys_InitWorkerCmd<DpvsDynamicCellCmd,512>
 
 void __cdecl
 Sys_InitWorkerCmd<DpvsEntityCmd,2048>
-          (WorkerCmdType param_1,DpvsEntityCmd (*param_2) [2048],ulong64 (*param_3) [2048],
-          WorkerCmdFlags param_4,_func___cdecl_void_void_ptr *param_5,
-          _func___cdecl_bool_void_ptr *param_6,char *param_7)
+          (WorkerCmdType cmdType,DpvsEntityCmd (*cmdBuffer) [2048],ulong64 (*cmdBufferHash) [2048],
+          WorkerCmdFlags flags,_func___cdecl_void_void_ptr *callback,
+          _func___cdecl_bool_void_ptr *busyFunc,char *name)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (s_workerCmds[(int)param_1].buf != (uchar *)0x0) {
+  if (s_workerCmds[(int)cmdType].buf != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1ae,
                        ASSERT_TYPE_ASSERT,"(workerCmds->buf == nullptr)","%s");
   }
-  s_workerCmds[(int)param_1].callback = param_5;
-  s_workerCmds[(int)param_1].busyFunc = param_6;
-  s_workerCmds[(int)param_1].name = param_7;
-  s_workerCmds[(int)param_1].buf = (uchar *)param_2;
-  s_workerCmds[(int)param_1].bufSize = 0x14000;
-  s_workerCmds[(int)param_1].dataSize = 0x28;
-  s_workerCmds[(int)param_1].flags = param_4;
-  s_workerCmds[(int)param_1].bufHash = *param_3;
-  if ((param_4 & RESTRICT_CONCURRENCY) == NONE) {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) == NONE) {
-      s_workerCmdThreadCount[(int)param_1] = 0x7fffffff;
-      s_workerCmdThreadCountLimit[(int)param_1] = 0x7fffffff;
+  s_workerCmds[(int)cmdType].callback = callback;
+  s_workerCmds[(int)cmdType].busyFunc = busyFunc;
+  s_workerCmds[(int)cmdType].name = name;
+  s_workerCmds[(int)cmdType].buf = (uchar *)cmdBuffer;
+  s_workerCmds[(int)cmdType].bufSize = 0x14000;
+  s_workerCmds[(int)cmdType].dataSize = 0x28;
+  s_workerCmds[(int)cmdType].flags = flags;
+  s_workerCmds[(int)cmdType].bufHash = *cmdBufferHash;
+  if ((flags & RESTRICT_CONCURRENCY) == NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) == NONE) {
+      s_workerCmdThreadCount[(int)cmdType] = 0x7fffffff;
+      s_workerCmdThreadCountLimit[(int)cmdType] = 0x7fffffff;
     }
     else {
-      uVar1 = s_workerCmds[(int)param_1].bufSize;
-      uVar2 = s_workerCmds[(int)param_1].dataSize;
-      s_workerCmdThreadCount[(int)param_1] = 0x800;
-      s_workerCmdThreadCountLimit[(int)param_1] = uVar1 / uVar2;
+      uVar1 = s_workerCmds[(int)cmdType].bufSize;
+      uVar2 = s_workerCmds[(int)cmdType].dataSize;
+      s_workerCmdThreadCount[(int)cmdType] = 0x800;
+      s_workerCmdThreadCountLimit[(int)cmdType] = uVar1 / uVar2;
     }
   }
   else {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) != NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) != NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1c3,
                          ASSERT_TYPE_ASSERT,
                          "(( workerCmds->flags & WorkerCmdFlags::EXCLUSIVE_INTERACTIONS ) == WorkerCmdFlags::NONE)"
                          ,"%s");
     }
-    s_workerCmdThreadCount[(int)param_1] = 1;
-    s_workerCmdThreadCountLimit[(int)param_1] = 1;
+    s_workerCmdThreadCount[(int)cmdType] = 1;
+    s_workerCmdThreadCountLimit[(int)cmdType] = 1;
   }
   return;
 }
@@ -4334,49 +4339,49 @@ Sys_InitWorkerCmd<DpvsEntityCmd,2048>
 
 void __cdecl
 Sys_InitWorkerCmd<DpvsGlassCellCmd,256>
-          (WorkerCmdType param_1,DpvsGlassCellCmd (*param_2) [256],ulong64 (*param_3) [256],
-          WorkerCmdFlags param_4,_func___cdecl_void_void_ptr *param_5,
-          _func___cdecl_bool_void_ptr *param_6,char *param_7)
+          (WorkerCmdType cmdType,DpvsGlassCellCmd (*cmdBuffer) [256],ulong64 (*cmdBufferHash) [256],
+          WorkerCmdFlags flags,_func___cdecl_void_void_ptr *callback,
+          _func___cdecl_bool_void_ptr *busyFunc,char *name)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (s_workerCmds[(int)param_1].buf != (uchar *)0x0) {
+  if (s_workerCmds[(int)cmdType].buf != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1ae,
                        ASSERT_TYPE_ASSERT,"(workerCmds->buf == nullptr)","%s");
   }
-  s_workerCmds[(int)param_1].callback = param_5;
-  s_workerCmds[(int)param_1].busyFunc = param_6;
-  s_workerCmds[(int)param_1].name = param_7;
-  s_workerCmds[(int)param_1].buf = (uchar *)param_2;
-  s_workerCmds[(int)param_1].bufSize = 0x2800;
-  s_workerCmds[(int)param_1].dataSize = 0x28;
-  s_workerCmds[(int)param_1].flags = param_4;
-  s_workerCmds[(int)param_1].bufHash = *param_3;
-  if ((param_4 & RESTRICT_CONCURRENCY) == NONE) {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) == NONE) {
-      s_workerCmdThreadCount[(int)param_1] = 0x7fffffff;
-      s_workerCmdThreadCountLimit[(int)param_1] = 0x7fffffff;
+  s_workerCmds[(int)cmdType].callback = callback;
+  s_workerCmds[(int)cmdType].busyFunc = busyFunc;
+  s_workerCmds[(int)cmdType].name = name;
+  s_workerCmds[(int)cmdType].buf = (uchar *)cmdBuffer;
+  s_workerCmds[(int)cmdType].bufSize = 0x2800;
+  s_workerCmds[(int)cmdType].dataSize = 0x28;
+  s_workerCmds[(int)cmdType].flags = flags;
+  s_workerCmds[(int)cmdType].bufHash = *cmdBufferHash;
+  if ((flags & RESTRICT_CONCURRENCY) == NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) == NONE) {
+      s_workerCmdThreadCount[(int)cmdType] = 0x7fffffff;
+      s_workerCmdThreadCountLimit[(int)cmdType] = 0x7fffffff;
     }
     else {
-      uVar1 = s_workerCmds[(int)param_1].bufSize;
-      uVar2 = s_workerCmds[(int)param_1].dataSize;
-      s_workerCmdThreadCount[(int)param_1] = 0x100;
-      s_workerCmdThreadCountLimit[(int)param_1] = uVar1 / uVar2;
+      uVar1 = s_workerCmds[(int)cmdType].bufSize;
+      uVar2 = s_workerCmds[(int)cmdType].dataSize;
+      s_workerCmdThreadCount[(int)cmdType] = 0x100;
+      s_workerCmdThreadCountLimit[(int)cmdType] = uVar1 / uVar2;
     }
   }
   else {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) != NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) != NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1c3,
                          ASSERT_TYPE_ASSERT,
                          "(( workerCmds->flags & WorkerCmdFlags::EXCLUSIVE_INTERACTIONS ) == WorkerCmdFlags::NONE)"
                          ,"%s");
     }
-    s_workerCmdThreadCount[(int)param_1] = 1;
-    s_workerCmdThreadCountLimit[(int)param_1] = 1;
+    s_workerCmdThreadCount[(int)cmdType] = 1;
+    s_workerCmdThreadCountLimit[(int)cmdType] = 1;
   }
   return;
 }
@@ -4388,49 +4393,49 @@ Sys_InitWorkerCmd<DpvsGlassCellCmd,256>
 
 void __cdecl
 Sys_InitWorkerCmd<DpvsStaticCellCmd,256>
-          (WorkerCmdType param_1,DpvsStaticCellCmd (*param_2) [256],ulong64 (*param_3) [256],
-          WorkerCmdFlags param_4,_func___cdecl_void_void_ptr *param_5,
-          _func___cdecl_bool_void_ptr *param_6,char *param_7)
+          (WorkerCmdType cmdType,DpvsStaticCellCmd (*cmdBuffer) [256],ulong64 (*cmdBufferHash) [256]
+          ,WorkerCmdFlags flags,_func___cdecl_void_void_ptr *callback,
+          _func___cdecl_bool_void_ptr *busyFunc,char *name)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (s_workerCmds[(int)param_1].buf != (uchar *)0x0) {
+  if (s_workerCmds[(int)cmdType].buf != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1ae,
                        ASSERT_TYPE_ASSERT,"(workerCmds->buf == nullptr)","%s");
   }
-  s_workerCmds[(int)param_1].callback = param_5;
-  s_workerCmds[(int)param_1].busyFunc = param_6;
-  s_workerCmds[(int)param_1].name = param_7;
-  s_workerCmds[(int)param_1].buf = (uchar *)param_2;
-  s_workerCmds[(int)param_1].bufSize = 0x1800;
-  s_workerCmds[(int)param_1].dataSize = 0x18;
-  s_workerCmds[(int)param_1].flags = param_4;
-  s_workerCmds[(int)param_1].bufHash = *param_3;
-  if ((param_4 & RESTRICT_CONCURRENCY) == NONE) {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) == NONE) {
-      s_workerCmdThreadCount[(int)param_1] = 0x7fffffff;
-      s_workerCmdThreadCountLimit[(int)param_1] = 0x7fffffff;
+  s_workerCmds[(int)cmdType].callback = callback;
+  s_workerCmds[(int)cmdType].busyFunc = busyFunc;
+  s_workerCmds[(int)cmdType].name = name;
+  s_workerCmds[(int)cmdType].buf = (uchar *)cmdBuffer;
+  s_workerCmds[(int)cmdType].bufSize = 0x1800;
+  s_workerCmds[(int)cmdType].dataSize = 0x18;
+  s_workerCmds[(int)cmdType].flags = flags;
+  s_workerCmds[(int)cmdType].bufHash = *cmdBufferHash;
+  if ((flags & RESTRICT_CONCURRENCY) == NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) == NONE) {
+      s_workerCmdThreadCount[(int)cmdType] = 0x7fffffff;
+      s_workerCmdThreadCountLimit[(int)cmdType] = 0x7fffffff;
     }
     else {
-      uVar1 = s_workerCmds[(int)param_1].bufSize;
-      uVar2 = s_workerCmds[(int)param_1].dataSize;
-      s_workerCmdThreadCount[(int)param_1] = 0x100;
-      s_workerCmdThreadCountLimit[(int)param_1] = uVar1 / uVar2;
+      uVar1 = s_workerCmds[(int)cmdType].bufSize;
+      uVar2 = s_workerCmds[(int)cmdType].dataSize;
+      s_workerCmdThreadCount[(int)cmdType] = 0x100;
+      s_workerCmdThreadCountLimit[(int)cmdType] = uVar1 / uVar2;
     }
   }
   else {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) != NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) != NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1c3,
                          ASSERT_TYPE_ASSERT,
                          "(( workerCmds->flags & WorkerCmdFlags::EXCLUSIVE_INTERACTIONS ) == WorkerCmdFlags::NONE)"
                          ,"%s");
     }
-    s_workerCmdThreadCount[(int)param_1] = 1;
-    s_workerCmdThreadCountLimit[(int)param_1] = 1;
+    s_workerCmdThreadCount[(int)cmdType] = 1;
+    s_workerCmdThreadCountLimit[(int)cmdType] = 1;
   }
   return;
 }
@@ -4455,49 +4460,49 @@ Sys_InitWorkerCmd<DpvsStaticCellCmd,256>
 
 void __cdecl
 Sys_InitWorkerCmd<DrawDynEntModelsCmdData,8>
-          (WorkerCmdType param_1,DrawDynEntModelsCmdData (*param_2) [8],ulong64 (*param_3) [8],
-          WorkerCmdFlags param_4,_func___cdecl_void_void_ptr *param_5,
-          _func___cdecl_bool_void_ptr *param_6,char *param_7)
+          (WorkerCmdType cmdType,DrawDynEntModelsCmdData (*cmdBuffer) [8],
+          ulong64 (*cmdBufferHash) [8],WorkerCmdFlags flags,_func___cdecl_void_void_ptr *callback,
+          _func___cdecl_bool_void_ptr *busyFunc,char *name)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (s_workerCmds[(int)param_1].buf != (uchar *)0x0) {
+  if (s_workerCmds[(int)cmdType].buf != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1ae,
                        ASSERT_TYPE_ASSERT,"(workerCmds->buf == nullptr)","%s");
   }
-  s_workerCmds[(int)param_1].callback = param_5;
-  s_workerCmds[(int)param_1].busyFunc = param_6;
-  s_workerCmds[(int)param_1].name = param_7;
-  s_workerCmds[(int)param_1].buf = (uchar *)param_2;
-  s_workerCmds[(int)param_1].bufSize = 0xc0;
-  s_workerCmds[(int)param_1].dataSize = 0x18;
-  s_workerCmds[(int)param_1].flags = param_4;
-  s_workerCmds[(int)param_1].bufHash = *param_3;
-  if ((param_4 & RESTRICT_CONCURRENCY) == NONE) {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) == NONE) {
-      s_workerCmdThreadCount[(int)param_1] = 0x7fffffff;
-      s_workerCmdThreadCountLimit[(int)param_1] = 0x7fffffff;
+  s_workerCmds[(int)cmdType].callback = callback;
+  s_workerCmds[(int)cmdType].busyFunc = busyFunc;
+  s_workerCmds[(int)cmdType].name = name;
+  s_workerCmds[(int)cmdType].buf = (uchar *)cmdBuffer;
+  s_workerCmds[(int)cmdType].bufSize = 0xc0;
+  s_workerCmds[(int)cmdType].dataSize = 0x18;
+  s_workerCmds[(int)cmdType].flags = flags;
+  s_workerCmds[(int)cmdType].bufHash = *cmdBufferHash;
+  if ((flags & RESTRICT_CONCURRENCY) == NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) == NONE) {
+      s_workerCmdThreadCount[(int)cmdType] = 0x7fffffff;
+      s_workerCmdThreadCountLimit[(int)cmdType] = 0x7fffffff;
     }
     else {
-      uVar1 = s_workerCmds[(int)param_1].bufSize;
-      uVar2 = s_workerCmds[(int)param_1].dataSize;
-      s_workerCmdThreadCount[(int)param_1] = 8;
-      s_workerCmdThreadCountLimit[(int)param_1] = uVar1 / uVar2;
+      uVar1 = s_workerCmds[(int)cmdType].bufSize;
+      uVar2 = s_workerCmds[(int)cmdType].dataSize;
+      s_workerCmdThreadCount[(int)cmdType] = 8;
+      s_workerCmdThreadCountLimit[(int)cmdType] = uVar1 / uVar2;
     }
   }
   else {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) != NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) != NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1c3,
                          ASSERT_TYPE_ASSERT,
                          "(( workerCmds->flags & WorkerCmdFlags::EXCLUSIVE_INTERACTIONS ) == WorkerCmdFlags::NONE)"
                          ,"%s");
     }
-    s_workerCmdThreadCount[(int)param_1] = 1;
-    s_workerCmdThreadCountLimit[(int)param_1] = 1;
+    s_workerCmdThreadCount[(int)cmdType] = 1;
+    s_workerCmdThreadCountLimit[(int)cmdType] = 1;
   }
   return;
 }
@@ -4522,49 +4527,49 @@ Sys_InitWorkerCmd<DrawDynEntModelsCmdData,8>
 
 void __cdecl
 Sys_InitWorkerCmd<DrawSurfsCmd,4>
-          (WorkerCmdType param_1,DrawSurfsCmd (*param_2) [4],ulong64 (*param_3) [4],
-          WorkerCmdFlags param_4,_func___cdecl_void_void_ptr *param_5,
-          _func___cdecl_bool_void_ptr *param_6,char *param_7)
+          (WorkerCmdType cmdType,DrawSurfsCmd (*cmdBuffer) [4],ulong64 (*cmdBufferHash) [4],
+          WorkerCmdFlags flags,_func___cdecl_void_void_ptr *callback,
+          _func___cdecl_bool_void_ptr *busyFunc,char *name)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (s_workerCmds[(int)param_1].buf != (uchar *)0x0) {
+  if (s_workerCmds[(int)cmdType].buf != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1ae,
                        ASSERT_TYPE_ASSERT,"(workerCmds->buf == nullptr)","%s");
   }
-  s_workerCmds[(int)param_1].callback = param_5;
-  s_workerCmds[(int)param_1].busyFunc = param_6;
-  s_workerCmds[(int)param_1].name = param_7;
-  s_workerCmds[(int)param_1].buf = (uchar *)param_2;
-  s_workerCmds[(int)param_1].bufSize = 0xc80;
-  s_workerCmds[(int)param_1].dataSize = 800;
-  s_workerCmds[(int)param_1].flags = param_4;
-  s_workerCmds[(int)param_1].bufHash = *param_3;
-  if ((param_4 & RESTRICT_CONCURRENCY) == NONE) {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) == NONE) {
-      s_workerCmdThreadCount[(int)param_1] = 0x7fffffff;
-      s_workerCmdThreadCountLimit[(int)param_1] = 0x7fffffff;
+  s_workerCmds[(int)cmdType].callback = callback;
+  s_workerCmds[(int)cmdType].busyFunc = busyFunc;
+  s_workerCmds[(int)cmdType].name = name;
+  s_workerCmds[(int)cmdType].buf = (uchar *)cmdBuffer;
+  s_workerCmds[(int)cmdType].bufSize = 0xc80;
+  s_workerCmds[(int)cmdType].dataSize = 800;
+  s_workerCmds[(int)cmdType].flags = flags;
+  s_workerCmds[(int)cmdType].bufHash = *cmdBufferHash;
+  if ((flags & RESTRICT_CONCURRENCY) == NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) == NONE) {
+      s_workerCmdThreadCount[(int)cmdType] = 0x7fffffff;
+      s_workerCmdThreadCountLimit[(int)cmdType] = 0x7fffffff;
     }
     else {
-      uVar1 = s_workerCmds[(int)param_1].bufSize;
-      uVar2 = s_workerCmds[(int)param_1].dataSize;
-      s_workerCmdThreadCount[(int)param_1] = 4;
-      s_workerCmdThreadCountLimit[(int)param_1] = uVar1 / uVar2;
+      uVar1 = s_workerCmds[(int)cmdType].bufSize;
+      uVar2 = s_workerCmds[(int)cmdType].dataSize;
+      s_workerCmdThreadCount[(int)cmdType] = 4;
+      s_workerCmdThreadCountLimit[(int)cmdType] = uVar1 / uVar2;
     }
   }
   else {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) != NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) != NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1c3,
                          ASSERT_TYPE_ASSERT,
                          "(( workerCmds->flags & WorkerCmdFlags::EXCLUSIVE_INTERACTIONS ) == WorkerCmdFlags::NONE)"
                          ,"%s");
     }
-    s_workerCmdThreadCount[(int)param_1] = 1;
-    s_workerCmdThreadCountLimit[(int)param_1] = 1;
+    s_workerCmdThreadCount[(int)cmdType] = 1;
+    s_workerCmdThreadCountLimit[(int)cmdType] = 1;
   }
   return;
 }
@@ -4589,49 +4594,49 @@ Sys_InitWorkerCmd<DrawSurfsCmd,4>
 
 void __cdecl
 Sys_InitWorkerCmd<DrawWorkerCmd,178>
-          (WorkerCmdType param_1,DrawWorkerCmd (*param_2) [178],ulong64 (*param_3) [178],
-          WorkerCmdFlags param_4,_func___cdecl_void_void_ptr *param_5,
-          _func___cdecl_bool_void_ptr *param_6,char *param_7)
+          (WorkerCmdType cmdType,DrawWorkerCmd (*cmdBuffer) [178],ulong64 (*cmdBufferHash) [178],
+          WorkerCmdFlags flags,_func___cdecl_void_void_ptr *callback,
+          _func___cdecl_bool_void_ptr *busyFunc,char *name)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (s_workerCmds[(int)param_1].buf != (uchar *)0x0) {
+  if (s_workerCmds[(int)cmdType].buf != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1ae,
                        ASSERT_TYPE_ASSERT,"(workerCmds->buf == nullptr)","%s");
   }
-  s_workerCmds[(int)param_1].callback = param_5;
-  s_workerCmds[(int)param_1].busyFunc = param_6;
-  s_workerCmds[(int)param_1].name = param_7;
-  s_workerCmds[(int)param_1].buf = (uchar *)param_2;
-  s_workerCmds[(int)param_1].bufSize = 0x9bc0;
-  s_workerCmds[(int)param_1].dataSize = 0xe0;
-  s_workerCmds[(int)param_1].flags = param_4;
-  s_workerCmds[(int)param_1].bufHash = *param_3;
-  if ((param_4 & RESTRICT_CONCURRENCY) == NONE) {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) == NONE) {
-      s_workerCmdThreadCount[(int)param_1] = 0x7fffffff;
-      s_workerCmdThreadCountLimit[(int)param_1] = 0x7fffffff;
+  s_workerCmds[(int)cmdType].callback = callback;
+  s_workerCmds[(int)cmdType].busyFunc = busyFunc;
+  s_workerCmds[(int)cmdType].name = name;
+  s_workerCmds[(int)cmdType].buf = (uchar *)cmdBuffer;
+  s_workerCmds[(int)cmdType].bufSize = 0x9bc0;
+  s_workerCmds[(int)cmdType].dataSize = 0xe0;
+  s_workerCmds[(int)cmdType].flags = flags;
+  s_workerCmds[(int)cmdType].bufHash = *cmdBufferHash;
+  if ((flags & RESTRICT_CONCURRENCY) == NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) == NONE) {
+      s_workerCmdThreadCount[(int)cmdType] = 0x7fffffff;
+      s_workerCmdThreadCountLimit[(int)cmdType] = 0x7fffffff;
     }
     else {
-      uVar1 = s_workerCmds[(int)param_1].bufSize;
-      uVar2 = s_workerCmds[(int)param_1].dataSize;
-      s_workerCmdThreadCount[(int)param_1] = 0xb2;
-      s_workerCmdThreadCountLimit[(int)param_1] = uVar1 / uVar2;
+      uVar1 = s_workerCmds[(int)cmdType].bufSize;
+      uVar2 = s_workerCmds[(int)cmdType].dataSize;
+      s_workerCmdThreadCount[(int)cmdType] = 0xb2;
+      s_workerCmdThreadCountLimit[(int)cmdType] = uVar1 / uVar2;
     }
   }
   else {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) != NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) != NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1c3,
                          ASSERT_TYPE_ASSERT,
                          "(( workerCmds->flags & WorkerCmdFlags::EXCLUSIVE_INTERACTIONS ) == WorkerCmdFlags::NONE)"
                          ,"%s");
     }
-    s_workerCmdThreadCount[(int)param_1] = 1;
-    s_workerCmdThreadCountLimit[(int)param_1] = 1;
+    s_workerCmdThreadCount[(int)cmdType] = 1;
+    s_workerCmdThreadCountLimit[(int)cmdType] = 1;
   }
   return;
 }
@@ -4644,49 +4649,49 @@ Sys_InitWorkerCmd<DrawWorkerCmd,178>
 
 void __cdecl
 Sys_InitWorkerCmd<DynEntDeferredAddRemoveCmd,2>
-          (WorkerCmdType param_1,DynEntDeferredAddRemoveCmd (*param_2) [2],ulong64 (*param_3) [2],
-          WorkerCmdFlags param_4,_func___cdecl_void_void_ptr *param_5,
-          _func___cdecl_bool_void_ptr *param_6,char *param_7)
+          (WorkerCmdType cmdType,DynEntDeferredAddRemoveCmd (*cmdBuffer) [2],
+          ulong64 (*cmdBufferHash) [2],WorkerCmdFlags flags,_func___cdecl_void_void_ptr *callback,
+          _func___cdecl_bool_void_ptr *busyFunc,char *name)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (s_workerCmds[(int)param_1].buf != (uchar *)0x0) {
+  if (s_workerCmds[(int)cmdType].buf != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1ae,
                        ASSERT_TYPE_ASSERT,"(workerCmds->buf == nullptr)","%s");
   }
-  s_workerCmds[(int)param_1].callback = param_5;
-  s_workerCmds[(int)param_1].busyFunc = param_6;
-  s_workerCmds[(int)param_1].name = param_7;
-  s_workerCmds[(int)param_1].buf = (uchar *)param_2;
-  s_workerCmds[(int)param_1].bufSize = 0x308;
-  s_workerCmds[(int)param_1].dataSize = 0x184;
-  s_workerCmds[(int)param_1].flags = param_4;
-  s_workerCmds[(int)param_1].bufHash = *param_3;
-  if ((param_4 & RESTRICT_CONCURRENCY) == NONE) {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) == NONE) {
-      s_workerCmdThreadCount[(int)param_1] = 0x7fffffff;
-      s_workerCmdThreadCountLimit[(int)param_1] = 0x7fffffff;
+  s_workerCmds[(int)cmdType].callback = callback;
+  s_workerCmds[(int)cmdType].busyFunc = busyFunc;
+  s_workerCmds[(int)cmdType].name = name;
+  s_workerCmds[(int)cmdType].buf = (uchar *)cmdBuffer;
+  s_workerCmds[(int)cmdType].bufSize = 0x308;
+  s_workerCmds[(int)cmdType].dataSize = 0x184;
+  s_workerCmds[(int)cmdType].flags = flags;
+  s_workerCmds[(int)cmdType].bufHash = *cmdBufferHash;
+  if ((flags & RESTRICT_CONCURRENCY) == NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) == NONE) {
+      s_workerCmdThreadCount[(int)cmdType] = 0x7fffffff;
+      s_workerCmdThreadCountLimit[(int)cmdType] = 0x7fffffff;
     }
     else {
-      uVar1 = s_workerCmds[(int)param_1].bufSize;
-      uVar2 = s_workerCmds[(int)param_1].dataSize;
-      s_workerCmdThreadCount[(int)param_1] = 2;
-      s_workerCmdThreadCountLimit[(int)param_1] = uVar1 / uVar2;
+      uVar1 = s_workerCmds[(int)cmdType].bufSize;
+      uVar2 = s_workerCmds[(int)cmdType].dataSize;
+      s_workerCmdThreadCount[(int)cmdType] = 2;
+      s_workerCmdThreadCountLimit[(int)cmdType] = uVar1 / uVar2;
     }
   }
   else {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) != NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) != NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1c3,
                          ASSERT_TYPE_ASSERT,
                          "(( workerCmds->flags & WorkerCmdFlags::EXCLUSIVE_INTERACTIONS ) == WorkerCmdFlags::NONE)"
                          ,"%s");
     }
-    s_workerCmdThreadCount[(int)param_1] = 1;
-    s_workerCmdThreadCountLimit[(int)param_1] = 1;
+    s_workerCmdThreadCount[(int)cmdType] = 1;
+    s_workerCmdThreadCountLimit[(int)cmdType] = 1;
   }
   return;
 }
@@ -4699,49 +4704,49 @@ Sys_InitWorkerCmd<DynEntDeferredAddRemoveCmd,2>
 
 void __cdecl
 Sys_InitWorkerCmd<DynEntSpatialWorkerCmd,2>
-          (WorkerCmdType param_1,DynEntSpatialWorkerCmd (*param_2) [2],ulong64 (*param_3) [2],
-          WorkerCmdFlags param_4,_func___cdecl_void_void_ptr *param_5,
-          _func___cdecl_bool_void_ptr *param_6,char *param_7)
+          (WorkerCmdType cmdType,DynEntSpatialWorkerCmd (*cmdBuffer) [2],
+          ulong64 (*cmdBufferHash) [2],WorkerCmdFlags flags,_func___cdecl_void_void_ptr *callback,
+          _func___cdecl_bool_void_ptr *busyFunc,char *name)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (s_workerCmds[(int)param_1].buf != (uchar *)0x0) {
+  if (s_workerCmds[(int)cmdType].buf != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1ae,
                        ASSERT_TYPE_ASSERT,"(workerCmds->buf == nullptr)","%s");
   }
-  s_workerCmds[(int)param_1].callback = param_5;
-  s_workerCmds[(int)param_1].busyFunc = param_6;
-  s_workerCmds[(int)param_1].name = param_7;
-  s_workerCmds[(int)param_1].buf = (uchar *)param_2;
-  s_workerCmds[(int)param_1].bufSize = 0x318;
-  s_workerCmds[(int)param_1].dataSize = 0x18c;
-  s_workerCmds[(int)param_1].flags = param_4;
-  s_workerCmds[(int)param_1].bufHash = *param_3;
-  if ((param_4 & RESTRICT_CONCURRENCY) == NONE) {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) == NONE) {
-      s_workerCmdThreadCount[(int)param_1] = 0x7fffffff;
-      s_workerCmdThreadCountLimit[(int)param_1] = 0x7fffffff;
+  s_workerCmds[(int)cmdType].callback = callback;
+  s_workerCmds[(int)cmdType].busyFunc = busyFunc;
+  s_workerCmds[(int)cmdType].name = name;
+  s_workerCmds[(int)cmdType].buf = (uchar *)cmdBuffer;
+  s_workerCmds[(int)cmdType].bufSize = 0x318;
+  s_workerCmds[(int)cmdType].dataSize = 0x18c;
+  s_workerCmds[(int)cmdType].flags = flags;
+  s_workerCmds[(int)cmdType].bufHash = *cmdBufferHash;
+  if ((flags & RESTRICT_CONCURRENCY) == NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) == NONE) {
+      s_workerCmdThreadCount[(int)cmdType] = 0x7fffffff;
+      s_workerCmdThreadCountLimit[(int)cmdType] = 0x7fffffff;
     }
     else {
-      uVar1 = s_workerCmds[(int)param_1].bufSize;
-      uVar2 = s_workerCmds[(int)param_1].dataSize;
-      s_workerCmdThreadCount[(int)param_1] = 2;
-      s_workerCmdThreadCountLimit[(int)param_1] = uVar1 / uVar2;
+      uVar1 = s_workerCmds[(int)cmdType].bufSize;
+      uVar2 = s_workerCmds[(int)cmdType].dataSize;
+      s_workerCmdThreadCount[(int)cmdType] = 2;
+      s_workerCmdThreadCountLimit[(int)cmdType] = uVar1 / uVar2;
     }
   }
   else {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) != NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) != NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1c3,
                          ASSERT_TYPE_ASSERT,
                          "(( workerCmds->flags & WorkerCmdFlags::EXCLUSIVE_INTERACTIONS ) == WorkerCmdFlags::NONE)"
                          ,"%s");
     }
-    s_workerCmdThreadCount[(int)param_1] = 1;
-    s_workerCmdThreadCountLimit[(int)param_1] = 1;
+    s_workerCmdThreadCount[(int)cmdType] = 1;
+    s_workerCmdThreadCountLimit[(int)cmdType] = 1;
   }
   return;
 }
@@ -4753,49 +4758,49 @@ Sys_InitWorkerCmd<DynEntSpatialWorkerCmd,2>
 
 void __cdecl
 Sys_InitWorkerCmd<EnumerateContentCmdData,3>
-          (WorkerCmdType param_1,EnumerateContentCmdData (*param_2) [3],ulong64 (*param_3) [3],
-          WorkerCmdFlags param_4,_func___cdecl_void_void_ptr *param_5,
-          _func___cdecl_bool_void_ptr *param_6,char *param_7)
+          (WorkerCmdType cmdType,EnumerateContentCmdData (*cmdBuffer) [3],
+          ulong64 (*cmdBufferHash) [3],WorkerCmdFlags flags,_func___cdecl_void_void_ptr *callback,
+          _func___cdecl_bool_void_ptr *busyFunc,char *name)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (s_workerCmds[(int)param_1].buf != (uchar *)0x0) {
+  if (s_workerCmds[(int)cmdType].buf != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1ae,
                        ASSERT_TYPE_ASSERT,"(workerCmds->buf == nullptr)","%s");
   }
-  s_workerCmds[(int)param_1].callback = param_5;
-  s_workerCmds[(int)param_1].busyFunc = param_6;
-  s_workerCmds[(int)param_1].name = param_7;
-  s_workerCmds[(int)param_1].buf = (uchar *)param_2;
-  s_workerCmds[(int)param_1].bufSize = 0xc;
-  s_workerCmds[(int)param_1].dataSize = 4;
-  s_workerCmds[(int)param_1].flags = param_4;
-  s_workerCmds[(int)param_1].bufHash = *param_3;
-  if ((param_4 & RESTRICT_CONCURRENCY) == NONE) {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) == NONE) {
-      s_workerCmdThreadCount[(int)param_1] = 0x7fffffff;
-      s_workerCmdThreadCountLimit[(int)param_1] = 0x7fffffff;
+  s_workerCmds[(int)cmdType].callback = callback;
+  s_workerCmds[(int)cmdType].busyFunc = busyFunc;
+  s_workerCmds[(int)cmdType].name = name;
+  s_workerCmds[(int)cmdType].buf = (uchar *)cmdBuffer;
+  s_workerCmds[(int)cmdType].bufSize = 0xc;
+  s_workerCmds[(int)cmdType].dataSize = 4;
+  s_workerCmds[(int)cmdType].flags = flags;
+  s_workerCmds[(int)cmdType].bufHash = *cmdBufferHash;
+  if ((flags & RESTRICT_CONCURRENCY) == NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) == NONE) {
+      s_workerCmdThreadCount[(int)cmdType] = 0x7fffffff;
+      s_workerCmdThreadCountLimit[(int)cmdType] = 0x7fffffff;
     }
     else {
-      uVar1 = s_workerCmds[(int)param_1].bufSize;
-      uVar2 = s_workerCmds[(int)param_1].dataSize;
-      s_workerCmdThreadCount[(int)param_1] = 3;
-      s_workerCmdThreadCountLimit[(int)param_1] = uVar1 / uVar2;
+      uVar1 = s_workerCmds[(int)cmdType].bufSize;
+      uVar2 = s_workerCmds[(int)cmdType].dataSize;
+      s_workerCmdThreadCount[(int)cmdType] = 3;
+      s_workerCmdThreadCountLimit[(int)cmdType] = uVar1 / uVar2;
     }
   }
   else {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) != NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) != NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1c3,
                          ASSERT_TYPE_ASSERT,
                          "(( workerCmds->flags & WorkerCmdFlags::EXCLUSIVE_INTERACTIONS ) == WorkerCmdFlags::NONE)"
                          ,"%s");
     }
-    s_workerCmdThreadCount[(int)param_1] = 1;
-    s_workerCmdThreadCountLimit[(int)param_1] = 1;
+    s_workerCmdThreadCount[(int)cmdType] = 1;
+    s_workerCmdThreadCountLimit[(int)cmdType] = 1;
   }
   return;
 }
@@ -4820,49 +4825,49 @@ Sys_InitWorkerCmd<EnumerateContentCmdData,3>
 
 void __cdecl
 Sys_InitWorkerCmd<FinalizeLightingCmd,1>
-          (WorkerCmdType param_1,FinalizeLightingCmd (*param_2) [1],ulong64 (*param_3) [1],
-          WorkerCmdFlags param_4,_func___cdecl_void_void_ptr *param_5,
-          _func___cdecl_bool_void_ptr *param_6,char *param_7)
+          (WorkerCmdType cmdType,FinalizeLightingCmd (*cmdBuffer) [1],ulong64 (*cmdBufferHash) [1],
+          WorkerCmdFlags flags,_func___cdecl_void_void_ptr *callback,
+          _func___cdecl_bool_void_ptr *busyFunc,char *name)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (s_workerCmds[(int)param_1].buf != (uchar *)0x0) {
+  if (s_workerCmds[(int)cmdType].buf != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1ae,
                        ASSERT_TYPE_ASSERT,"(workerCmds->buf == nullptr)","%s");
   }
-  s_workerCmds[(int)param_1].callback = param_5;
-  s_workerCmds[(int)param_1].busyFunc = param_6;
-  s_workerCmds[(int)param_1].name = param_7;
-  s_workerCmds[(int)param_1].buf = (uchar *)param_2;
-  s_workerCmds[(int)param_1].bufSize = 0x10;
-  s_workerCmds[(int)param_1].dataSize = 0x10;
-  s_workerCmds[(int)param_1].flags = param_4;
-  s_workerCmds[(int)param_1].bufHash = *param_3;
-  if ((param_4 & RESTRICT_CONCURRENCY) == NONE) {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) == NONE) {
-      s_workerCmdThreadCount[(int)param_1] = 0x7fffffff;
-      s_workerCmdThreadCountLimit[(int)param_1] = 0x7fffffff;
+  s_workerCmds[(int)cmdType].callback = callback;
+  s_workerCmds[(int)cmdType].busyFunc = busyFunc;
+  s_workerCmds[(int)cmdType].name = name;
+  s_workerCmds[(int)cmdType].buf = (uchar *)cmdBuffer;
+  s_workerCmds[(int)cmdType].bufSize = 0x10;
+  s_workerCmds[(int)cmdType].dataSize = 0x10;
+  s_workerCmds[(int)cmdType].flags = flags;
+  s_workerCmds[(int)cmdType].bufHash = *cmdBufferHash;
+  if ((flags & RESTRICT_CONCURRENCY) == NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) == NONE) {
+      s_workerCmdThreadCount[(int)cmdType] = 0x7fffffff;
+      s_workerCmdThreadCountLimit[(int)cmdType] = 0x7fffffff;
     }
     else {
-      uVar1 = s_workerCmds[(int)param_1].bufSize;
-      uVar2 = s_workerCmds[(int)param_1].dataSize;
-      s_workerCmdThreadCount[(int)param_1] = 1;
-      s_workerCmdThreadCountLimit[(int)param_1] = uVar1 / uVar2;
+      uVar1 = s_workerCmds[(int)cmdType].bufSize;
+      uVar2 = s_workerCmds[(int)cmdType].dataSize;
+      s_workerCmdThreadCount[(int)cmdType] = 1;
+      s_workerCmdThreadCountLimit[(int)cmdType] = uVar1 / uVar2;
     }
   }
   else {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) != NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) != NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1c3,
                          ASSERT_TYPE_ASSERT,
                          "(( workerCmds->flags & WorkerCmdFlags::EXCLUSIVE_INTERACTIONS ) == WorkerCmdFlags::NONE)"
                          ,"%s");
     }
-    s_workerCmdThreadCount[(int)param_1] = 1;
-    s_workerCmdThreadCountLimit[(int)param_1] = 1;
+    s_workerCmdThreadCount[(int)cmdType] = 1;
+    s_workerCmdThreadCountLimit[(int)cmdType] = 1;
   }
   return;
 }
@@ -4875,49 +4880,49 @@ Sys_InitWorkerCmd<FinalizeLightingCmd,1>
 
 void __cdecl
 Sys_InitWorkerCmd<FxGenerateGlassMarksCmd,1>
-          (WorkerCmdType param_1,FxGenerateGlassMarksCmd (*param_2) [1],ulong64 (*param_3) [1],
-          WorkerCmdFlags param_4,_func___cdecl_void_void_ptr *param_5,
-          _func___cdecl_bool_void_ptr *param_6,char *param_7)
+          (WorkerCmdType cmdType,FxGenerateGlassMarksCmd (*cmdBuffer) [1],
+          ulong64 (*cmdBufferHash) [1],WorkerCmdFlags flags,_func___cdecl_void_void_ptr *callback,
+          _func___cdecl_bool_void_ptr *busyFunc,char *name)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (s_workerCmds[(int)param_1].buf != (uchar *)0x0) {
+  if (s_workerCmds[(int)cmdType].buf != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1ae,
                        ASSERT_TYPE_ASSERT,"(workerCmds->buf == nullptr)","%s");
   }
-  s_workerCmds[(int)param_1].callback = param_5;
-  s_workerCmds[(int)param_1].busyFunc = param_6;
-  s_workerCmds[(int)param_1].name = param_7;
-  s_workerCmds[(int)param_1].buf = (uchar *)param_2;
-  s_workerCmds[(int)param_1].bufSize = 4;
-  s_workerCmds[(int)param_1].dataSize = 4;
-  s_workerCmds[(int)param_1].flags = param_4;
-  s_workerCmds[(int)param_1].bufHash = *param_3;
-  if ((param_4 & RESTRICT_CONCURRENCY) == NONE) {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) == NONE) {
-      s_workerCmdThreadCount[(int)param_1] = 0x7fffffff;
-      s_workerCmdThreadCountLimit[(int)param_1] = 0x7fffffff;
+  s_workerCmds[(int)cmdType].callback = callback;
+  s_workerCmds[(int)cmdType].busyFunc = busyFunc;
+  s_workerCmds[(int)cmdType].name = name;
+  s_workerCmds[(int)cmdType].buf = (uchar *)cmdBuffer;
+  s_workerCmds[(int)cmdType].bufSize = 4;
+  s_workerCmds[(int)cmdType].dataSize = 4;
+  s_workerCmds[(int)cmdType].flags = flags;
+  s_workerCmds[(int)cmdType].bufHash = *cmdBufferHash;
+  if ((flags & RESTRICT_CONCURRENCY) == NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) == NONE) {
+      s_workerCmdThreadCount[(int)cmdType] = 0x7fffffff;
+      s_workerCmdThreadCountLimit[(int)cmdType] = 0x7fffffff;
     }
     else {
-      uVar1 = s_workerCmds[(int)param_1].bufSize;
-      uVar2 = s_workerCmds[(int)param_1].dataSize;
-      s_workerCmdThreadCount[(int)param_1] = 1;
-      s_workerCmdThreadCountLimit[(int)param_1] = uVar1 / uVar2;
+      uVar1 = s_workerCmds[(int)cmdType].bufSize;
+      uVar2 = s_workerCmds[(int)cmdType].dataSize;
+      s_workerCmdThreadCount[(int)cmdType] = 1;
+      s_workerCmdThreadCountLimit[(int)cmdType] = uVar1 / uVar2;
     }
   }
   else {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) != NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) != NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1c3,
                          ASSERT_TYPE_ASSERT,
                          "(( workerCmds->flags & WorkerCmdFlags::EXCLUSIVE_INTERACTIONS ) == WorkerCmdFlags::NONE)"
                          ,"%s");
     }
-    s_workerCmdThreadCount[(int)param_1] = 1;
-    s_workerCmdThreadCountLimit[(int)param_1] = 1;
+    s_workerCmdThreadCount[(int)cmdType] = 1;
+    s_workerCmdThreadCountLimit[(int)cmdType] = 1;
   }
   return;
 }
@@ -4951,49 +4956,49 @@ Sys_InitWorkerCmd<FxGenerateGlassMarksCmd,1>
 
 void __cdecl
 Sys_InitWorkerCmd<FxGenerateGlassVertsCmd,1>
-          (WorkerCmdType param_1,FxGenerateGlassVertsCmd (*param_2) [1],ulong64 (*param_3) [1],
-          WorkerCmdFlags param_4,_func___cdecl_void_void_ptr *param_5,
-          _func___cdecl_bool_void_ptr *param_6,char *param_7)
+          (WorkerCmdType cmdType,FxGenerateGlassVertsCmd (*cmdBuffer) [1],
+          ulong64 (*cmdBufferHash) [1],WorkerCmdFlags flags,_func___cdecl_void_void_ptr *callback,
+          _func___cdecl_bool_void_ptr *busyFunc,char *name)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (s_workerCmds[(int)param_1].buf != (uchar *)0x0) {
+  if (s_workerCmds[(int)cmdType].buf != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1ae,
                        ASSERT_TYPE_ASSERT,"(workerCmds->buf == nullptr)","%s");
   }
-  s_workerCmds[(int)param_1].callback = param_5;
-  s_workerCmds[(int)param_1].busyFunc = param_6;
-  s_workerCmds[(int)param_1].name = param_7;
-  s_workerCmds[(int)param_1].buf = (uchar *)param_2;
-  s_workerCmds[(int)param_1].bufSize = 0x98;
-  s_workerCmds[(int)param_1].dataSize = 0x98;
-  s_workerCmds[(int)param_1].flags = param_4;
-  s_workerCmds[(int)param_1].bufHash = *param_3;
-  if ((param_4 & RESTRICT_CONCURRENCY) == NONE) {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) == NONE) {
-      s_workerCmdThreadCount[(int)param_1] = 0x7fffffff;
-      s_workerCmdThreadCountLimit[(int)param_1] = 0x7fffffff;
+  s_workerCmds[(int)cmdType].callback = callback;
+  s_workerCmds[(int)cmdType].busyFunc = busyFunc;
+  s_workerCmds[(int)cmdType].name = name;
+  s_workerCmds[(int)cmdType].buf = (uchar *)cmdBuffer;
+  s_workerCmds[(int)cmdType].bufSize = 0x98;
+  s_workerCmds[(int)cmdType].dataSize = 0x98;
+  s_workerCmds[(int)cmdType].flags = flags;
+  s_workerCmds[(int)cmdType].bufHash = *cmdBufferHash;
+  if ((flags & RESTRICT_CONCURRENCY) == NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) == NONE) {
+      s_workerCmdThreadCount[(int)cmdType] = 0x7fffffff;
+      s_workerCmdThreadCountLimit[(int)cmdType] = 0x7fffffff;
     }
     else {
-      uVar1 = s_workerCmds[(int)param_1].bufSize;
-      uVar2 = s_workerCmds[(int)param_1].dataSize;
-      s_workerCmdThreadCount[(int)param_1] = 1;
-      s_workerCmdThreadCountLimit[(int)param_1] = uVar1 / uVar2;
+      uVar1 = s_workerCmds[(int)cmdType].bufSize;
+      uVar2 = s_workerCmds[(int)cmdType].dataSize;
+      s_workerCmdThreadCount[(int)cmdType] = 1;
+      s_workerCmdThreadCountLimit[(int)cmdType] = uVar1 / uVar2;
     }
   }
   else {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) != NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) != NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1c3,
                          ASSERT_TYPE_ASSERT,
                          "(( workerCmds->flags & WorkerCmdFlags::EXCLUSIVE_INTERACTIONS ) == WorkerCmdFlags::NONE)"
                          ,"%s");
     }
-    s_workerCmdThreadCount[(int)param_1] = 1;
-    s_workerCmdThreadCountLimit[(int)param_1] = 1;
+    s_workerCmdThreadCount[(int)cmdType] = 1;
+    s_workerCmdThreadCountLimit[(int)cmdType] = 1;
   }
   return;
 }
@@ -5012,49 +5017,49 @@ Sys_InitWorkerCmd<FxGenerateGlassVertsCmd,1>
 
 void __cdecl
 Sys_InitWorkerCmd<FxGenerateMarkVertsCmd,2>
-          (WorkerCmdType param_1,FxGenerateMarkVertsCmd (*param_2) [2],ulong64 (*param_3) [2],
-          WorkerCmdFlags param_4,_func___cdecl_void_void_ptr *param_5,
-          _func___cdecl_bool_void_ptr *param_6,char *param_7)
+          (WorkerCmdType cmdType,FxGenerateMarkVertsCmd (*cmdBuffer) [2],
+          ulong64 (*cmdBufferHash) [2],WorkerCmdFlags flags,_func___cdecl_void_void_ptr *callback,
+          _func___cdecl_bool_void_ptr *busyFunc,char *name)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (s_workerCmds[(int)param_1].buf != (uchar *)0x0) {
+  if (s_workerCmds[(int)cmdType].buf != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1ae,
                        ASSERT_TYPE_ASSERT,"(workerCmds->buf == nullptr)","%s");
   }
-  s_workerCmds[(int)param_1].callback = param_5;
-  s_workerCmds[(int)param_1].busyFunc = param_6;
-  s_workerCmds[(int)param_1].name = param_7;
-  s_workerCmds[(int)param_1].buf = (uchar *)param_2;
-  s_workerCmds[(int)param_1].bufSize = 0x200;
-  s_workerCmds[(int)param_1].dataSize = 0x100;
-  s_workerCmds[(int)param_1].flags = param_4;
-  s_workerCmds[(int)param_1].bufHash = *param_3;
-  if ((param_4 & RESTRICT_CONCURRENCY) == NONE) {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) == NONE) {
-      s_workerCmdThreadCount[(int)param_1] = 0x7fffffff;
-      s_workerCmdThreadCountLimit[(int)param_1] = 0x7fffffff;
+  s_workerCmds[(int)cmdType].callback = callback;
+  s_workerCmds[(int)cmdType].busyFunc = busyFunc;
+  s_workerCmds[(int)cmdType].name = name;
+  s_workerCmds[(int)cmdType].buf = (uchar *)cmdBuffer;
+  s_workerCmds[(int)cmdType].bufSize = 0x200;
+  s_workerCmds[(int)cmdType].dataSize = 0x100;
+  s_workerCmds[(int)cmdType].flags = flags;
+  s_workerCmds[(int)cmdType].bufHash = *cmdBufferHash;
+  if ((flags & RESTRICT_CONCURRENCY) == NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) == NONE) {
+      s_workerCmdThreadCount[(int)cmdType] = 0x7fffffff;
+      s_workerCmdThreadCountLimit[(int)cmdType] = 0x7fffffff;
     }
     else {
-      uVar1 = s_workerCmds[(int)param_1].bufSize;
-      uVar2 = s_workerCmds[(int)param_1].dataSize;
-      s_workerCmdThreadCount[(int)param_1] = 2;
-      s_workerCmdThreadCountLimit[(int)param_1] = uVar1 / uVar2;
+      uVar1 = s_workerCmds[(int)cmdType].bufSize;
+      uVar2 = s_workerCmds[(int)cmdType].dataSize;
+      s_workerCmdThreadCount[(int)cmdType] = 2;
+      s_workerCmdThreadCountLimit[(int)cmdType] = uVar1 / uVar2;
     }
   }
   else {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) != NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) != NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1c3,
                          ASSERT_TYPE_ASSERT,
                          "(( workerCmds->flags & WorkerCmdFlags::EXCLUSIVE_INTERACTIONS ) == WorkerCmdFlags::NONE)"
                          ,"%s");
     }
-    s_workerCmdThreadCount[(int)param_1] = 1;
-    s_workerCmdThreadCountLimit[(int)param_1] = 1;
+    s_workerCmdThreadCount[(int)cmdType] = 1;
+    s_workerCmdThreadCountLimit[(int)cmdType] = 1;
   }
   return;
 }
@@ -5073,49 +5078,49 @@ Sys_InitWorkerCmd<FxGenerateMarkVertsCmd,2>
 
 void __cdecl
 Sys_InitWorkerCmd<FxGenerateModelMarksCmd,1>
-          (WorkerCmdType param_1,FxGenerateModelMarksCmd (*param_2) [1],ulong64 (*param_3) [1],
-          WorkerCmdFlags param_4,_func___cdecl_void_void_ptr *param_5,
-          _func___cdecl_bool_void_ptr *param_6,char *param_7)
+          (WorkerCmdType cmdType,FxGenerateModelMarksCmd (*cmdBuffer) [1],
+          ulong64 (*cmdBufferHash) [1],WorkerCmdFlags flags,_func___cdecl_void_void_ptr *callback,
+          _func___cdecl_bool_void_ptr *busyFunc,char *name)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (s_workerCmds[(int)param_1].buf != (uchar *)0x0) {
+  if (s_workerCmds[(int)cmdType].buf != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1ae,
                        ASSERT_TYPE_ASSERT,"(workerCmds->buf == nullptr)","%s");
   }
-  s_workerCmds[(int)param_1].callback = param_5;
-  s_workerCmds[(int)param_1].busyFunc = param_6;
-  s_workerCmds[(int)param_1].name = param_7;
-  s_workerCmds[(int)param_1].buf = (uchar *)param_2;
-  s_workerCmds[(int)param_1].bufSize = 0x58;
-  s_workerCmds[(int)param_1].dataSize = 0x58;
-  s_workerCmds[(int)param_1].flags = param_4;
-  s_workerCmds[(int)param_1].bufHash = *param_3;
-  if ((param_4 & RESTRICT_CONCURRENCY) == NONE) {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) == NONE) {
-      s_workerCmdThreadCount[(int)param_1] = 0x7fffffff;
-      s_workerCmdThreadCountLimit[(int)param_1] = 0x7fffffff;
+  s_workerCmds[(int)cmdType].callback = callback;
+  s_workerCmds[(int)cmdType].busyFunc = busyFunc;
+  s_workerCmds[(int)cmdType].name = name;
+  s_workerCmds[(int)cmdType].buf = (uchar *)cmdBuffer;
+  s_workerCmds[(int)cmdType].bufSize = 0x58;
+  s_workerCmds[(int)cmdType].dataSize = 0x58;
+  s_workerCmds[(int)cmdType].flags = flags;
+  s_workerCmds[(int)cmdType].bufHash = *cmdBufferHash;
+  if ((flags & RESTRICT_CONCURRENCY) == NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) == NONE) {
+      s_workerCmdThreadCount[(int)cmdType] = 0x7fffffff;
+      s_workerCmdThreadCountLimit[(int)cmdType] = 0x7fffffff;
     }
     else {
-      uVar1 = s_workerCmds[(int)param_1].bufSize;
-      uVar2 = s_workerCmds[(int)param_1].dataSize;
-      s_workerCmdThreadCount[(int)param_1] = 1;
-      s_workerCmdThreadCountLimit[(int)param_1] = uVar1 / uVar2;
+      uVar1 = s_workerCmds[(int)cmdType].bufSize;
+      uVar2 = s_workerCmds[(int)cmdType].dataSize;
+      s_workerCmdThreadCount[(int)cmdType] = 1;
+      s_workerCmdThreadCountLimit[(int)cmdType] = uVar1 / uVar2;
     }
   }
   else {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) != NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) != NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1c3,
                          ASSERT_TYPE_ASSERT,
                          "(( workerCmds->flags & WorkerCmdFlags::EXCLUSIVE_INTERACTIONS ) == WorkerCmdFlags::NONE)"
                          ,"%s");
     }
-    s_workerCmdThreadCount[(int)param_1] = 1;
-    s_workerCmdThreadCountLimit[(int)param_1] = 1;
+    s_workerCmdThreadCount[(int)cmdType] = 1;
+    s_workerCmdThreadCountLimit[(int)cmdType] = 1;
   }
   return;
 }
@@ -5135,49 +5140,49 @@ Sys_InitWorkerCmd<FxGenerateModelMarksCmd,1>
 
 void __cdecl
 Sys_InitWorkerCmd<FxGenerateVertsCmd,1>
-          (WorkerCmdType param_1,FxGenerateVertsCmd (*param_2) [1],ulong64 (*param_3) [1],
-          WorkerCmdFlags param_4,_func___cdecl_void_void_ptr *param_5,
-          _func___cdecl_bool_void_ptr *param_6,char *param_7)
+          (WorkerCmdType cmdType,FxGenerateVertsCmd (*cmdBuffer) [1],ulong64 (*cmdBufferHash) [1],
+          WorkerCmdFlags flags,_func___cdecl_void_void_ptr *callback,
+          _func___cdecl_bool_void_ptr *busyFunc,char *name)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (s_workerCmds[(int)param_1].buf != (uchar *)0x0) {
+  if (s_workerCmds[(int)cmdType].buf != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1ae,
                        ASSERT_TYPE_ASSERT,"(workerCmds->buf == nullptr)","%s");
   }
-  s_workerCmds[(int)param_1].callback = param_5;
-  s_workerCmds[(int)param_1].busyFunc = param_6;
-  s_workerCmds[(int)param_1].name = param_7;
-  s_workerCmds[(int)param_1].buf = (uchar *)param_2;
-  s_workerCmds[(int)param_1].bufSize = 0x110;
-  s_workerCmds[(int)param_1].dataSize = 0x110;
-  s_workerCmds[(int)param_1].flags = param_4;
-  s_workerCmds[(int)param_1].bufHash = *param_3;
-  if ((param_4 & RESTRICT_CONCURRENCY) == NONE) {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) == NONE) {
-      s_workerCmdThreadCount[(int)param_1] = 0x7fffffff;
-      s_workerCmdThreadCountLimit[(int)param_1] = 0x7fffffff;
+  s_workerCmds[(int)cmdType].callback = callback;
+  s_workerCmds[(int)cmdType].busyFunc = busyFunc;
+  s_workerCmds[(int)cmdType].name = name;
+  s_workerCmds[(int)cmdType].buf = (uchar *)cmdBuffer;
+  s_workerCmds[(int)cmdType].bufSize = 0x110;
+  s_workerCmds[(int)cmdType].dataSize = 0x110;
+  s_workerCmds[(int)cmdType].flags = flags;
+  s_workerCmds[(int)cmdType].bufHash = *cmdBufferHash;
+  if ((flags & RESTRICT_CONCURRENCY) == NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) == NONE) {
+      s_workerCmdThreadCount[(int)cmdType] = 0x7fffffff;
+      s_workerCmdThreadCountLimit[(int)cmdType] = 0x7fffffff;
     }
     else {
-      uVar1 = s_workerCmds[(int)param_1].bufSize;
-      uVar2 = s_workerCmds[(int)param_1].dataSize;
-      s_workerCmdThreadCount[(int)param_1] = 1;
-      s_workerCmdThreadCountLimit[(int)param_1] = uVar1 / uVar2;
+      uVar1 = s_workerCmds[(int)cmdType].bufSize;
+      uVar2 = s_workerCmds[(int)cmdType].dataSize;
+      s_workerCmdThreadCount[(int)cmdType] = 1;
+      s_workerCmdThreadCountLimit[(int)cmdType] = uVar1 / uVar2;
     }
   }
   else {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) != NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) != NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1c3,
                          ASSERT_TYPE_ASSERT,
                          "(( workerCmds->flags & WorkerCmdFlags::EXCLUSIVE_INTERACTIONS ) == WorkerCmdFlags::NONE)"
                          ,"%s");
     }
-    s_workerCmdThreadCount[(int)param_1] = 1;
-    s_workerCmdThreadCountLimit[(int)param_1] = 1;
+    s_workerCmdThreadCount[(int)cmdType] = 1;
+    s_workerCmdThreadCountLimit[(int)cmdType] = 1;
   }
   return;
 }
@@ -5189,49 +5194,49 @@ Sys_InitWorkerCmd<FxGenerateVertsCmd,1>
 
 void __cdecl
 Sys_InitWorkerCmd<FxGlassPieceLightingCmd,1>
-          (WorkerCmdType param_1,FxGlassPieceLightingCmd (*param_2) [1],ulong64 (*param_3) [1],
-          WorkerCmdFlags param_4,_func___cdecl_void_void_ptr *param_5,
-          _func___cdecl_bool_void_ptr *param_6,char *param_7)
+          (WorkerCmdType cmdType,FxGlassPieceLightingCmd (*cmdBuffer) [1],
+          ulong64 (*cmdBufferHash) [1],WorkerCmdFlags flags,_func___cdecl_void_void_ptr *callback,
+          _func___cdecl_bool_void_ptr *busyFunc,char *name)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (s_workerCmds[(int)param_1].buf != (uchar *)0x0) {
+  if (s_workerCmds[(int)cmdType].buf != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1ae,
                        ASSERT_TYPE_ASSERT,"(workerCmds->buf == nullptr)","%s");
   }
-  s_workerCmds[(int)param_1].callback = param_5;
-  s_workerCmds[(int)param_1].busyFunc = param_6;
-  s_workerCmds[(int)param_1].name = param_7;
-  s_workerCmds[(int)param_1].buf = (uchar *)param_2;
-  s_workerCmds[(int)param_1].bufSize = 0x18;
-  s_workerCmds[(int)param_1].dataSize = 0x18;
-  s_workerCmds[(int)param_1].flags = param_4;
-  s_workerCmds[(int)param_1].bufHash = *param_3;
-  if ((param_4 & RESTRICT_CONCURRENCY) == NONE) {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) == NONE) {
-      s_workerCmdThreadCount[(int)param_1] = 0x7fffffff;
-      s_workerCmdThreadCountLimit[(int)param_1] = 0x7fffffff;
+  s_workerCmds[(int)cmdType].callback = callback;
+  s_workerCmds[(int)cmdType].busyFunc = busyFunc;
+  s_workerCmds[(int)cmdType].name = name;
+  s_workerCmds[(int)cmdType].buf = (uchar *)cmdBuffer;
+  s_workerCmds[(int)cmdType].bufSize = 0x18;
+  s_workerCmds[(int)cmdType].dataSize = 0x18;
+  s_workerCmds[(int)cmdType].flags = flags;
+  s_workerCmds[(int)cmdType].bufHash = *cmdBufferHash;
+  if ((flags & RESTRICT_CONCURRENCY) == NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) == NONE) {
+      s_workerCmdThreadCount[(int)cmdType] = 0x7fffffff;
+      s_workerCmdThreadCountLimit[(int)cmdType] = 0x7fffffff;
     }
     else {
-      uVar1 = s_workerCmds[(int)param_1].bufSize;
-      uVar2 = s_workerCmds[(int)param_1].dataSize;
-      s_workerCmdThreadCount[(int)param_1] = 1;
-      s_workerCmdThreadCountLimit[(int)param_1] = uVar1 / uVar2;
+      uVar1 = s_workerCmds[(int)cmdType].bufSize;
+      uVar2 = s_workerCmds[(int)cmdType].dataSize;
+      s_workerCmdThreadCount[(int)cmdType] = 1;
+      s_workerCmdThreadCountLimit[(int)cmdType] = uVar1 / uVar2;
     }
   }
   else {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) != NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) != NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1c3,
                          ASSERT_TYPE_ASSERT,
                          "(( workerCmds->flags & WorkerCmdFlags::EXCLUSIVE_INTERACTIONS ) == WorkerCmdFlags::NONE)"
                          ,"%s");
     }
-    s_workerCmdThreadCount[(int)param_1] = 1;
-    s_workerCmdThreadCountLimit[(int)param_1] = 1;
+    s_workerCmdThreadCount[(int)cmdType] = 1;
+    s_workerCmdThreadCountLimit[(int)cmdType] = 1;
   }
   return;
 }
@@ -5243,49 +5248,49 @@ Sys_InitWorkerCmd<FxGlassPieceLightingCmd,1>
 
 void __cdecl
 Sys_InitWorkerCmd<FxPass0Cmd,4>
-          (WorkerCmdType param_1,FxPass0Cmd (*param_2) [4],ulong64 (*param_3) [4],
-          WorkerCmdFlags param_4,_func___cdecl_void_void_ptr *param_5,
-          _func___cdecl_bool_void_ptr *param_6,char *param_7)
+          (WorkerCmdType cmdType,FxPass0Cmd (*cmdBuffer) [4],ulong64 (*cmdBufferHash) [4],
+          WorkerCmdFlags flags,_func___cdecl_void_void_ptr *callback,
+          _func___cdecl_bool_void_ptr *busyFunc,char *name)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (s_workerCmds[(int)param_1].buf != (uchar *)0x0) {
+  if (s_workerCmds[(int)cmdType].buf != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1ae,
                        ASSERT_TYPE_ASSERT,"(workerCmds->buf == nullptr)","%s");
   }
-  s_workerCmds[(int)param_1].callback = param_5;
-  s_workerCmds[(int)param_1].busyFunc = param_6;
-  s_workerCmds[(int)param_1].name = param_7;
-  s_workerCmds[(int)param_1].buf = (uchar *)param_2;
-  s_workerCmds[(int)param_1].bufSize = 0xc0;
-  s_workerCmds[(int)param_1].dataSize = 0x30;
-  s_workerCmds[(int)param_1].flags = param_4;
-  s_workerCmds[(int)param_1].bufHash = *param_3;
-  if ((param_4 & RESTRICT_CONCURRENCY) == NONE) {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) == NONE) {
-      s_workerCmdThreadCount[(int)param_1] = 0x7fffffff;
-      s_workerCmdThreadCountLimit[(int)param_1] = 0x7fffffff;
+  s_workerCmds[(int)cmdType].callback = callback;
+  s_workerCmds[(int)cmdType].busyFunc = busyFunc;
+  s_workerCmds[(int)cmdType].name = name;
+  s_workerCmds[(int)cmdType].buf = (uchar *)cmdBuffer;
+  s_workerCmds[(int)cmdType].bufSize = 0xc0;
+  s_workerCmds[(int)cmdType].dataSize = 0x30;
+  s_workerCmds[(int)cmdType].flags = flags;
+  s_workerCmds[(int)cmdType].bufHash = *cmdBufferHash;
+  if ((flags & RESTRICT_CONCURRENCY) == NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) == NONE) {
+      s_workerCmdThreadCount[(int)cmdType] = 0x7fffffff;
+      s_workerCmdThreadCountLimit[(int)cmdType] = 0x7fffffff;
     }
     else {
-      uVar1 = s_workerCmds[(int)param_1].bufSize;
-      uVar2 = s_workerCmds[(int)param_1].dataSize;
-      s_workerCmdThreadCount[(int)param_1] = 4;
-      s_workerCmdThreadCountLimit[(int)param_1] = uVar1 / uVar2;
+      uVar1 = s_workerCmds[(int)cmdType].bufSize;
+      uVar2 = s_workerCmds[(int)cmdType].dataSize;
+      s_workerCmdThreadCount[(int)cmdType] = 4;
+      s_workerCmdThreadCountLimit[(int)cmdType] = uVar1 / uVar2;
     }
   }
   else {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) != NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) != NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1c3,
                          ASSERT_TYPE_ASSERT,
                          "(( workerCmds->flags & WorkerCmdFlags::EXCLUSIVE_INTERACTIONS ) == WorkerCmdFlags::NONE)"
                          ,"%s");
     }
-    s_workerCmdThreadCount[(int)param_1] = 1;
-    s_workerCmdThreadCountLimit[(int)param_1] = 1;
+    s_workerCmdThreadCount[(int)cmdType] = 1;
+    s_workerCmdThreadCountLimit[(int)cmdType] = 1;
   }
   return;
 }
@@ -5297,49 +5302,49 @@ Sys_InitWorkerCmd<FxPass0Cmd,4>
 
 void __cdecl
 Sys_InitWorkerCmd<FxPass2Cmd,4>
-          (WorkerCmdType param_1,FxPass2Cmd (*param_2) [4],ulong64 (*param_3) [4],
-          WorkerCmdFlags param_4,_func___cdecl_void_void_ptr *param_5,
-          _func___cdecl_bool_void_ptr *param_6,char *param_7)
+          (WorkerCmdType cmdType,FxPass2Cmd (*cmdBuffer) [4],ulong64 (*cmdBufferHash) [4],
+          WorkerCmdFlags flags,_func___cdecl_void_void_ptr *callback,
+          _func___cdecl_bool_void_ptr *busyFunc,char *name)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (s_workerCmds[(int)param_1].buf != (uchar *)0x0) {
+  if (s_workerCmds[(int)cmdType].buf != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1ae,
                        ASSERT_TYPE_ASSERT,"(workerCmds->buf == nullptr)","%s");
   }
-  s_workerCmds[(int)param_1].callback = param_5;
-  s_workerCmds[(int)param_1].busyFunc = param_6;
-  s_workerCmds[(int)param_1].name = param_7;
-  s_workerCmds[(int)param_1].buf = (uchar *)param_2;
-  s_workerCmds[(int)param_1].bufSize = 0x160;
-  s_workerCmds[(int)param_1].dataSize = 0x58;
-  s_workerCmds[(int)param_1].flags = param_4;
-  s_workerCmds[(int)param_1].bufHash = *param_3;
-  if ((param_4 & RESTRICT_CONCURRENCY) == NONE) {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) == NONE) {
-      s_workerCmdThreadCount[(int)param_1] = 0x7fffffff;
-      s_workerCmdThreadCountLimit[(int)param_1] = 0x7fffffff;
+  s_workerCmds[(int)cmdType].callback = callback;
+  s_workerCmds[(int)cmdType].busyFunc = busyFunc;
+  s_workerCmds[(int)cmdType].name = name;
+  s_workerCmds[(int)cmdType].buf = (uchar *)cmdBuffer;
+  s_workerCmds[(int)cmdType].bufSize = 0x160;
+  s_workerCmds[(int)cmdType].dataSize = 0x58;
+  s_workerCmds[(int)cmdType].flags = flags;
+  s_workerCmds[(int)cmdType].bufHash = *cmdBufferHash;
+  if ((flags & RESTRICT_CONCURRENCY) == NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) == NONE) {
+      s_workerCmdThreadCount[(int)cmdType] = 0x7fffffff;
+      s_workerCmdThreadCountLimit[(int)cmdType] = 0x7fffffff;
     }
     else {
-      uVar1 = s_workerCmds[(int)param_1].bufSize;
-      uVar2 = s_workerCmds[(int)param_1].dataSize;
-      s_workerCmdThreadCount[(int)param_1] = 4;
-      s_workerCmdThreadCountLimit[(int)param_1] = uVar1 / uVar2;
+      uVar1 = s_workerCmds[(int)cmdType].bufSize;
+      uVar2 = s_workerCmds[(int)cmdType].dataSize;
+      s_workerCmdThreadCount[(int)cmdType] = 4;
+      s_workerCmdThreadCountLimit[(int)cmdType] = uVar1 / uVar2;
     }
   }
   else {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) != NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) != NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1c3,
                          ASSERT_TYPE_ASSERT,
                          "(( workerCmds->flags & WorkerCmdFlags::EXCLUSIVE_INTERACTIONS ) == WorkerCmdFlags::NONE)"
                          ,"%s");
     }
-    s_workerCmdThreadCount[(int)param_1] = 1;
-    s_workerCmdThreadCountLimit[(int)param_1] = 1;
+    s_workerCmdThreadCount[(int)cmdType] = 1;
+    s_workerCmdThreadCountLimit[(int)cmdType] = 1;
   }
   return;
 }
@@ -5351,49 +5356,49 @@ Sys_InitWorkerCmd<FxPass2Cmd,4>
 
 void __cdecl
 Sys_InitWorkerCmd<FxPass4Cmd,1>
-          (WorkerCmdType param_1,FxPass4Cmd (*param_2) [1],ulong64 (*param_3) [1],
-          WorkerCmdFlags param_4,_func___cdecl_void_void_ptr *param_5,
-          _func___cdecl_bool_void_ptr *param_6,char *param_7)
+          (WorkerCmdType cmdType,FxPass4Cmd (*cmdBuffer) [1],ulong64 (*cmdBufferHash) [1],
+          WorkerCmdFlags flags,_func___cdecl_void_void_ptr *callback,
+          _func___cdecl_bool_void_ptr *busyFunc,char *name)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (s_workerCmds[(int)param_1].buf != (uchar *)0x0) {
+  if (s_workerCmds[(int)cmdType].buf != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1ae,
                        ASSERT_TYPE_ASSERT,"(workerCmds->buf == nullptr)","%s");
   }
-  s_workerCmds[(int)param_1].callback = param_5;
-  s_workerCmds[(int)param_1].busyFunc = param_6;
-  s_workerCmds[(int)param_1].name = param_7;
-  s_workerCmds[(int)param_1].buf = (uchar *)param_2;
-  s_workerCmds[(int)param_1].bufSize = 0x30;
-  s_workerCmds[(int)param_1].dataSize = 0x30;
-  s_workerCmds[(int)param_1].flags = param_4;
-  s_workerCmds[(int)param_1].bufHash = *param_3;
-  if ((param_4 & RESTRICT_CONCURRENCY) == NONE) {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) == NONE) {
-      s_workerCmdThreadCount[(int)param_1] = 0x7fffffff;
-      s_workerCmdThreadCountLimit[(int)param_1] = 0x7fffffff;
+  s_workerCmds[(int)cmdType].callback = callback;
+  s_workerCmds[(int)cmdType].busyFunc = busyFunc;
+  s_workerCmds[(int)cmdType].name = name;
+  s_workerCmds[(int)cmdType].buf = (uchar *)cmdBuffer;
+  s_workerCmds[(int)cmdType].bufSize = 0x30;
+  s_workerCmds[(int)cmdType].dataSize = 0x30;
+  s_workerCmds[(int)cmdType].flags = flags;
+  s_workerCmds[(int)cmdType].bufHash = *cmdBufferHash;
+  if ((flags & RESTRICT_CONCURRENCY) == NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) == NONE) {
+      s_workerCmdThreadCount[(int)cmdType] = 0x7fffffff;
+      s_workerCmdThreadCountLimit[(int)cmdType] = 0x7fffffff;
     }
     else {
-      uVar1 = s_workerCmds[(int)param_1].bufSize;
-      uVar2 = s_workerCmds[(int)param_1].dataSize;
-      s_workerCmdThreadCount[(int)param_1] = 1;
-      s_workerCmdThreadCountLimit[(int)param_1] = uVar1 / uVar2;
+      uVar1 = s_workerCmds[(int)cmdType].bufSize;
+      uVar2 = s_workerCmds[(int)cmdType].dataSize;
+      s_workerCmdThreadCount[(int)cmdType] = 1;
+      s_workerCmdThreadCountLimit[(int)cmdType] = uVar1 / uVar2;
     }
   }
   else {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) != NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) != NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1c3,
                          ASSERT_TYPE_ASSERT,
                          "(( workerCmds->flags & WorkerCmdFlags::EXCLUSIVE_INTERACTIONS ) == WorkerCmdFlags::NONE)"
                          ,"%s");
     }
-    s_workerCmdThreadCount[(int)param_1] = 1;
-    s_workerCmdThreadCountLimit[(int)param_1] = 1;
+    s_workerCmdThreadCount[(int)cmdType] = 1;
+    s_workerCmdThreadCountLimit[(int)cmdType] = 1;
   }
   return;
 }
@@ -5405,49 +5410,49 @@ Sys_InitWorkerCmd<FxPass4Cmd,1>
 
 void __cdecl
 Sys_InitWorkerCmd<FxPass5Cmd,1>
-          (WorkerCmdType param_1,FxPass5Cmd (*param_2) [1],ulong64 (*param_3) [1],
-          WorkerCmdFlags param_4,_func___cdecl_void_void_ptr *param_5,
-          _func___cdecl_bool_void_ptr *param_6,char *param_7)
+          (WorkerCmdType cmdType,FxPass5Cmd (*cmdBuffer) [1],ulong64 (*cmdBufferHash) [1],
+          WorkerCmdFlags flags,_func___cdecl_void_void_ptr *callback,
+          _func___cdecl_bool_void_ptr *busyFunc,char *name)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (s_workerCmds[(int)param_1].buf != (uchar *)0x0) {
+  if (s_workerCmds[(int)cmdType].buf != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1ae,
                        ASSERT_TYPE_ASSERT,"(workerCmds->buf == nullptr)","%s");
   }
-  s_workerCmds[(int)param_1].callback = param_5;
-  s_workerCmds[(int)param_1].busyFunc = param_6;
-  s_workerCmds[(int)param_1].name = param_7;
-  s_workerCmds[(int)param_1].buf = (uchar *)param_2;
-  s_workerCmds[(int)param_1].bufSize = 0x38;
-  s_workerCmds[(int)param_1].dataSize = 0x38;
-  s_workerCmds[(int)param_1].flags = param_4;
-  s_workerCmds[(int)param_1].bufHash = *param_3;
-  if ((param_4 & RESTRICT_CONCURRENCY) == NONE) {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) == NONE) {
-      s_workerCmdThreadCount[(int)param_1] = 0x7fffffff;
-      s_workerCmdThreadCountLimit[(int)param_1] = 0x7fffffff;
+  s_workerCmds[(int)cmdType].callback = callback;
+  s_workerCmds[(int)cmdType].busyFunc = busyFunc;
+  s_workerCmds[(int)cmdType].name = name;
+  s_workerCmds[(int)cmdType].buf = (uchar *)cmdBuffer;
+  s_workerCmds[(int)cmdType].bufSize = 0x38;
+  s_workerCmds[(int)cmdType].dataSize = 0x38;
+  s_workerCmds[(int)cmdType].flags = flags;
+  s_workerCmds[(int)cmdType].bufHash = *cmdBufferHash;
+  if ((flags & RESTRICT_CONCURRENCY) == NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) == NONE) {
+      s_workerCmdThreadCount[(int)cmdType] = 0x7fffffff;
+      s_workerCmdThreadCountLimit[(int)cmdType] = 0x7fffffff;
     }
     else {
-      uVar1 = s_workerCmds[(int)param_1].bufSize;
-      uVar2 = s_workerCmds[(int)param_1].dataSize;
-      s_workerCmdThreadCount[(int)param_1] = 1;
-      s_workerCmdThreadCountLimit[(int)param_1] = uVar1 / uVar2;
+      uVar1 = s_workerCmds[(int)cmdType].bufSize;
+      uVar2 = s_workerCmds[(int)cmdType].dataSize;
+      s_workerCmdThreadCount[(int)cmdType] = 1;
+      s_workerCmdThreadCountLimit[(int)cmdType] = uVar1 / uVar2;
     }
   }
   else {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) != NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) != NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1c3,
                          ASSERT_TYPE_ASSERT,
                          "(( workerCmds->flags & WorkerCmdFlags::EXCLUSIVE_INTERACTIONS ) == WorkerCmdFlags::NONE)"
                          ,"%s");
     }
-    s_workerCmdThreadCount[(int)param_1] = 1;
-    s_workerCmdThreadCountLimit[(int)param_1] = 1;
+    s_workerCmdThreadCount[(int)cmdType] = 1;
+    s_workerCmdThreadCountLimit[(int)cmdType] = 1;
   }
   return;
 }
@@ -5460,49 +5465,49 @@ Sys_InitWorkerCmd<FxPass5Cmd,1>
 
 void __cdecl
 Sys_InitWorkerCmd<FxUpdateBoneMapCacheAndSpawnFxPass2Cmd,1>
-          (WorkerCmdType param_1,FxUpdateBoneMapCacheAndSpawnFxPass2Cmd (*param_2) [1],
-          ulong64 (*param_3) [1],WorkerCmdFlags param_4,_func___cdecl_void_void_ptr *param_5,
-          _func___cdecl_bool_void_ptr *param_6,char *param_7)
+          (WorkerCmdType cmdType,FxUpdateBoneMapCacheAndSpawnFxPass2Cmd (*cmdBuffer) [1],
+          ulong64 (*cmdBufferHash) [1],WorkerCmdFlags flags,_func___cdecl_void_void_ptr *callback,
+          _func___cdecl_bool_void_ptr *busyFunc,char *name)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (s_workerCmds[(int)param_1].buf != (uchar *)0x0) {
+  if (s_workerCmds[(int)cmdType].buf != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1ae,
                        ASSERT_TYPE_ASSERT,"(workerCmds->buf == nullptr)","%s");
   }
-  s_workerCmds[(int)param_1].callback = param_5;
-  s_workerCmds[(int)param_1].busyFunc = param_6;
-  s_workerCmds[(int)param_1].name = param_7;
-  s_workerCmds[(int)param_1].buf = (uchar *)param_2;
-  s_workerCmds[(int)param_1].bufSize = 4;
-  s_workerCmds[(int)param_1].dataSize = 4;
-  s_workerCmds[(int)param_1].flags = param_4;
-  s_workerCmds[(int)param_1].bufHash = *param_3;
-  if ((param_4 & RESTRICT_CONCURRENCY) == NONE) {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) == NONE) {
-      s_workerCmdThreadCount[(int)param_1] = 0x7fffffff;
-      s_workerCmdThreadCountLimit[(int)param_1] = 0x7fffffff;
+  s_workerCmds[(int)cmdType].callback = callback;
+  s_workerCmds[(int)cmdType].busyFunc = busyFunc;
+  s_workerCmds[(int)cmdType].name = name;
+  s_workerCmds[(int)cmdType].buf = (uchar *)cmdBuffer;
+  s_workerCmds[(int)cmdType].bufSize = 4;
+  s_workerCmds[(int)cmdType].dataSize = 4;
+  s_workerCmds[(int)cmdType].flags = flags;
+  s_workerCmds[(int)cmdType].bufHash = *cmdBufferHash;
+  if ((flags & RESTRICT_CONCURRENCY) == NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) == NONE) {
+      s_workerCmdThreadCount[(int)cmdType] = 0x7fffffff;
+      s_workerCmdThreadCountLimit[(int)cmdType] = 0x7fffffff;
     }
     else {
-      uVar1 = s_workerCmds[(int)param_1].bufSize;
-      uVar2 = s_workerCmds[(int)param_1].dataSize;
-      s_workerCmdThreadCount[(int)param_1] = 1;
-      s_workerCmdThreadCountLimit[(int)param_1] = uVar1 / uVar2;
+      uVar1 = s_workerCmds[(int)cmdType].bufSize;
+      uVar2 = s_workerCmds[(int)cmdType].dataSize;
+      s_workerCmdThreadCount[(int)cmdType] = 1;
+      s_workerCmdThreadCountLimit[(int)cmdType] = uVar1 / uVar2;
     }
   }
   else {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) != NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) != NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1c3,
                          ASSERT_TYPE_ASSERT,
                          "(( workerCmds->flags & WorkerCmdFlags::EXCLUSIVE_INTERACTIONS ) == WorkerCmdFlags::NONE)"
                          ,"%s");
     }
-    s_workerCmdThreadCount[(int)param_1] = 1;
-    s_workerCmdThreadCountLimit[(int)param_1] = 1;
+    s_workerCmdThreadCount[(int)cmdType] = 1;
+    s_workerCmdThreadCountLimit[(int)cmdType] = 1;
   }
   return;
 }
@@ -5515,49 +5520,49 @@ Sys_InitWorkerCmd<FxUpdateBoneMapCacheAndSpawnFxPass2Cmd,1>
 
 void __cdecl
 Sys_InitWorkerCmd<FxUpdateBoneMapHashCmd,4>
-          (WorkerCmdType param_1,FxUpdateBoneMapHashCmd (*param_2) [4],ulong64 (*param_3) [4],
-          WorkerCmdFlags param_4,_func___cdecl_void_void_ptr *param_5,
-          _func___cdecl_bool_void_ptr *param_6,char *param_7)
+          (WorkerCmdType cmdType,FxUpdateBoneMapHashCmd (*cmdBuffer) [4],
+          ulong64 (*cmdBufferHash) [4],WorkerCmdFlags flags,_func___cdecl_void_void_ptr *callback,
+          _func___cdecl_bool_void_ptr *busyFunc,char *name)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (s_workerCmds[(int)param_1].buf != (uchar *)0x0) {
+  if (s_workerCmds[(int)cmdType].buf != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1ae,
                        ASSERT_TYPE_ASSERT,"(workerCmds->buf == nullptr)","%s");
   }
-  s_workerCmds[(int)param_1].callback = param_5;
-  s_workerCmds[(int)param_1].busyFunc = param_6;
-  s_workerCmds[(int)param_1].name = param_7;
-  s_workerCmds[(int)param_1].buf = (uchar *)param_2;
-  s_workerCmds[(int)param_1].bufSize = 0x60;
-  s_workerCmds[(int)param_1].dataSize = 0x18;
-  s_workerCmds[(int)param_1].flags = param_4;
-  s_workerCmds[(int)param_1].bufHash = *param_3;
-  if ((param_4 & RESTRICT_CONCURRENCY) == NONE) {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) == NONE) {
-      s_workerCmdThreadCount[(int)param_1] = 0x7fffffff;
-      s_workerCmdThreadCountLimit[(int)param_1] = 0x7fffffff;
+  s_workerCmds[(int)cmdType].callback = callback;
+  s_workerCmds[(int)cmdType].busyFunc = busyFunc;
+  s_workerCmds[(int)cmdType].name = name;
+  s_workerCmds[(int)cmdType].buf = (uchar *)cmdBuffer;
+  s_workerCmds[(int)cmdType].bufSize = 0x60;
+  s_workerCmds[(int)cmdType].dataSize = 0x18;
+  s_workerCmds[(int)cmdType].flags = flags;
+  s_workerCmds[(int)cmdType].bufHash = *cmdBufferHash;
+  if ((flags & RESTRICT_CONCURRENCY) == NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) == NONE) {
+      s_workerCmdThreadCount[(int)cmdType] = 0x7fffffff;
+      s_workerCmdThreadCountLimit[(int)cmdType] = 0x7fffffff;
     }
     else {
-      uVar1 = s_workerCmds[(int)param_1].bufSize;
-      uVar2 = s_workerCmds[(int)param_1].dataSize;
-      s_workerCmdThreadCount[(int)param_1] = 4;
-      s_workerCmdThreadCountLimit[(int)param_1] = uVar1 / uVar2;
+      uVar1 = s_workerCmds[(int)cmdType].bufSize;
+      uVar2 = s_workerCmds[(int)cmdType].dataSize;
+      s_workerCmdThreadCount[(int)cmdType] = 4;
+      s_workerCmdThreadCountLimit[(int)cmdType] = uVar1 / uVar2;
     }
   }
   else {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) != NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) != NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1c3,
                          ASSERT_TYPE_ASSERT,
                          "(( workerCmds->flags & WorkerCmdFlags::EXCLUSIVE_INTERACTIONS ) == WorkerCmdFlags::NONE)"
                          ,"%s");
     }
-    s_workerCmdThreadCount[(int)param_1] = 1;
-    s_workerCmdThreadCountLimit[(int)param_1] = 1;
+    s_workerCmdThreadCount[(int)cmdType] = 1;
+    s_workerCmdThreadCountLimit[(int)cmdType] = 1;
   }
   return;
 }
@@ -5582,49 +5587,49 @@ Sys_InitWorkerCmd<FxUpdateBoneMapHashCmd,4>
 
 void __cdecl
 Sys_InitWorkerCmd<GenerateDecalBufferCmd,1>
-          (WorkerCmdType param_1,GenerateDecalBufferCmd (*param_2) [1],ulong64 (*param_3) [1],
-          WorkerCmdFlags param_4,_func___cdecl_void_void_ptr *param_5,
-          _func___cdecl_bool_void_ptr *param_6,char *param_7)
+          (WorkerCmdType cmdType,GenerateDecalBufferCmd (*cmdBuffer) [1],
+          ulong64 (*cmdBufferHash) [1],WorkerCmdFlags flags,_func___cdecl_void_void_ptr *callback,
+          _func___cdecl_bool_void_ptr *busyFunc,char *name)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (s_workerCmds[(int)param_1].buf != (uchar *)0x0) {
+  if (s_workerCmds[(int)cmdType].buf != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1ae,
                        ASSERT_TYPE_ASSERT,"(workerCmds->buf == nullptr)","%s");
   }
-  s_workerCmds[(int)param_1].callback = param_5;
-  s_workerCmds[(int)param_1].busyFunc = param_6;
-  s_workerCmds[(int)param_1].name = param_7;
-  s_workerCmds[(int)param_1].buf = (uchar *)param_2;
-  s_workerCmds[(int)param_1].bufSize = 8;
-  s_workerCmds[(int)param_1].dataSize = 8;
-  s_workerCmds[(int)param_1].flags = param_4;
-  s_workerCmds[(int)param_1].bufHash = *param_3;
-  if ((param_4 & RESTRICT_CONCURRENCY) == NONE) {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) == NONE) {
-      s_workerCmdThreadCount[(int)param_1] = 0x7fffffff;
-      s_workerCmdThreadCountLimit[(int)param_1] = 0x7fffffff;
+  s_workerCmds[(int)cmdType].callback = callback;
+  s_workerCmds[(int)cmdType].busyFunc = busyFunc;
+  s_workerCmds[(int)cmdType].name = name;
+  s_workerCmds[(int)cmdType].buf = (uchar *)cmdBuffer;
+  s_workerCmds[(int)cmdType].bufSize = 8;
+  s_workerCmds[(int)cmdType].dataSize = 8;
+  s_workerCmds[(int)cmdType].flags = flags;
+  s_workerCmds[(int)cmdType].bufHash = *cmdBufferHash;
+  if ((flags & RESTRICT_CONCURRENCY) == NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) == NONE) {
+      s_workerCmdThreadCount[(int)cmdType] = 0x7fffffff;
+      s_workerCmdThreadCountLimit[(int)cmdType] = 0x7fffffff;
     }
     else {
-      uVar1 = s_workerCmds[(int)param_1].bufSize;
-      uVar2 = s_workerCmds[(int)param_1].dataSize;
-      s_workerCmdThreadCount[(int)param_1] = 1;
-      s_workerCmdThreadCountLimit[(int)param_1] = uVar1 / uVar2;
+      uVar1 = s_workerCmds[(int)cmdType].bufSize;
+      uVar2 = s_workerCmds[(int)cmdType].dataSize;
+      s_workerCmdThreadCount[(int)cmdType] = 1;
+      s_workerCmdThreadCountLimit[(int)cmdType] = uVar1 / uVar2;
     }
   }
   else {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) != NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) != NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1c3,
                          ASSERT_TYPE_ASSERT,
                          "(( workerCmds->flags & WorkerCmdFlags::EXCLUSIVE_INTERACTIONS ) == WorkerCmdFlags::NONE)"
                          ,"%s");
     }
-    s_workerCmdThreadCount[(int)param_1] = 1;
-    s_workerCmdThreadCountLimit[(int)param_1] = 1;
+    s_workerCmdThreadCount[(int)cmdType] = 1;
+    s_workerCmdThreadCountLimit[(int)cmdType] = 1;
   }
   return;
 }
@@ -5649,49 +5654,49 @@ Sys_InitWorkerCmd<GenerateDecalBufferCmd,1>
 
 void __cdecl
 Sys_InitWorkerCmd<GenerateFrustumLightBufferCmd,1>
-          (WorkerCmdType param_1,GenerateFrustumLightBufferCmd (*param_2) [1],ulong64 (*param_3) [1]
-          ,WorkerCmdFlags param_4,_func___cdecl_void_void_ptr *param_5,
-          _func___cdecl_bool_void_ptr *param_6,char *param_7)
+          (WorkerCmdType cmdType,GenerateFrustumLightBufferCmd (*cmdBuffer) [1],
+          ulong64 (*cmdBufferHash) [1],WorkerCmdFlags flags,_func___cdecl_void_void_ptr *callback,
+          _func___cdecl_bool_void_ptr *busyFunc,char *name)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (s_workerCmds[(int)param_1].buf != (uchar *)0x0) {
+  if (s_workerCmds[(int)cmdType].buf != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1ae,
                        ASSERT_TYPE_ASSERT,"(workerCmds->buf == nullptr)","%s");
   }
-  s_workerCmds[(int)param_1].callback = param_5;
-  s_workerCmds[(int)param_1].busyFunc = param_6;
-  s_workerCmds[(int)param_1].name = param_7;
-  s_workerCmds[(int)param_1].buf = (uchar *)param_2;
-  s_workerCmds[(int)param_1].bufSize = 0x10;
-  s_workerCmds[(int)param_1].dataSize = 0x10;
-  s_workerCmds[(int)param_1].flags = param_4;
-  s_workerCmds[(int)param_1].bufHash = *param_3;
-  if ((param_4 & RESTRICT_CONCURRENCY) == NONE) {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) == NONE) {
-      s_workerCmdThreadCount[(int)param_1] = 0x7fffffff;
-      s_workerCmdThreadCountLimit[(int)param_1] = 0x7fffffff;
+  s_workerCmds[(int)cmdType].callback = callback;
+  s_workerCmds[(int)cmdType].busyFunc = busyFunc;
+  s_workerCmds[(int)cmdType].name = name;
+  s_workerCmds[(int)cmdType].buf = (uchar *)cmdBuffer;
+  s_workerCmds[(int)cmdType].bufSize = 0x10;
+  s_workerCmds[(int)cmdType].dataSize = 0x10;
+  s_workerCmds[(int)cmdType].flags = flags;
+  s_workerCmds[(int)cmdType].bufHash = *cmdBufferHash;
+  if ((flags & RESTRICT_CONCURRENCY) == NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) == NONE) {
+      s_workerCmdThreadCount[(int)cmdType] = 0x7fffffff;
+      s_workerCmdThreadCountLimit[(int)cmdType] = 0x7fffffff;
     }
     else {
-      uVar1 = s_workerCmds[(int)param_1].bufSize;
-      uVar2 = s_workerCmds[(int)param_1].dataSize;
-      s_workerCmdThreadCount[(int)param_1] = 1;
-      s_workerCmdThreadCountLimit[(int)param_1] = uVar1 / uVar2;
+      uVar1 = s_workerCmds[(int)cmdType].bufSize;
+      uVar2 = s_workerCmds[(int)cmdType].dataSize;
+      s_workerCmdThreadCount[(int)cmdType] = 1;
+      s_workerCmdThreadCountLimit[(int)cmdType] = uVar1 / uVar2;
     }
   }
   else {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) != NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) != NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1c3,
                          ASSERT_TYPE_ASSERT,
                          "(( workerCmds->flags & WorkerCmdFlags::EXCLUSIVE_INTERACTIONS ) == WorkerCmdFlags::NONE)"
                          ,"%s");
     }
-    s_workerCmdThreadCount[(int)param_1] = 1;
-    s_workerCmdThreadCountLimit[(int)param_1] = 1;
+    s_workerCmdThreadCount[(int)cmdType] = 1;
+    s_workerCmdThreadCountLimit[(int)cmdType] = 1;
   }
   return;
 }
@@ -5716,49 +5721,49 @@ Sys_InitWorkerCmd<GenerateFrustumLightBufferCmd,1>
 
 void __cdecl
 Sys_InitWorkerCmd<GenerateReflectionProbeBufferCmd,1>
-          (WorkerCmdType param_1,GenerateReflectionProbeBufferCmd (*param_2) [1],
-          ulong64 (*param_3) [1],WorkerCmdFlags param_4,_func___cdecl_void_void_ptr *param_5,
-          _func___cdecl_bool_void_ptr *param_6,char *param_7)
+          (WorkerCmdType cmdType,GenerateReflectionProbeBufferCmd (*cmdBuffer) [1],
+          ulong64 (*cmdBufferHash) [1],WorkerCmdFlags flags,_func___cdecl_void_void_ptr *callback,
+          _func___cdecl_bool_void_ptr *busyFunc,char *name)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (s_workerCmds[(int)param_1].buf != (uchar *)0x0) {
+  if (s_workerCmds[(int)cmdType].buf != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1ae,
                        ASSERT_TYPE_ASSERT,"(workerCmds->buf == nullptr)","%s");
   }
-  s_workerCmds[(int)param_1].callback = param_5;
-  s_workerCmds[(int)param_1].busyFunc = param_6;
-  s_workerCmds[(int)param_1].name = param_7;
-  s_workerCmds[(int)param_1].buf = (uchar *)param_2;
-  s_workerCmds[(int)param_1].bufSize = 0x10;
-  s_workerCmds[(int)param_1].dataSize = 0x10;
-  s_workerCmds[(int)param_1].flags = param_4;
-  s_workerCmds[(int)param_1].bufHash = *param_3;
-  if ((param_4 & RESTRICT_CONCURRENCY) == NONE) {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) == NONE) {
-      s_workerCmdThreadCount[(int)param_1] = 0x7fffffff;
-      s_workerCmdThreadCountLimit[(int)param_1] = 0x7fffffff;
+  s_workerCmds[(int)cmdType].callback = callback;
+  s_workerCmds[(int)cmdType].busyFunc = busyFunc;
+  s_workerCmds[(int)cmdType].name = name;
+  s_workerCmds[(int)cmdType].buf = (uchar *)cmdBuffer;
+  s_workerCmds[(int)cmdType].bufSize = 0x10;
+  s_workerCmds[(int)cmdType].dataSize = 0x10;
+  s_workerCmds[(int)cmdType].flags = flags;
+  s_workerCmds[(int)cmdType].bufHash = *cmdBufferHash;
+  if ((flags & RESTRICT_CONCURRENCY) == NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) == NONE) {
+      s_workerCmdThreadCount[(int)cmdType] = 0x7fffffff;
+      s_workerCmdThreadCountLimit[(int)cmdType] = 0x7fffffff;
     }
     else {
-      uVar1 = s_workerCmds[(int)param_1].bufSize;
-      uVar2 = s_workerCmds[(int)param_1].dataSize;
-      s_workerCmdThreadCount[(int)param_1] = 1;
-      s_workerCmdThreadCountLimit[(int)param_1] = uVar1 / uVar2;
+      uVar1 = s_workerCmds[(int)cmdType].bufSize;
+      uVar2 = s_workerCmds[(int)cmdType].dataSize;
+      s_workerCmdThreadCount[(int)cmdType] = 1;
+      s_workerCmdThreadCountLimit[(int)cmdType] = uVar1 / uVar2;
     }
   }
   else {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) != NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) != NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1c3,
                          ASSERT_TYPE_ASSERT,
                          "(( workerCmds->flags & WorkerCmdFlags::EXCLUSIVE_INTERACTIONS ) == WorkerCmdFlags::NONE)"
                          ,"%s");
     }
-    s_workerCmdThreadCount[(int)param_1] = 1;
-    s_workerCmdThreadCountLimit[(int)param_1] = 1;
+    s_workerCmdThreadCount[(int)cmdType] = 1;
+    s_workerCmdThreadCountLimit[(int)cmdType] = 1;
   }
   return;
 }
@@ -5783,49 +5788,49 @@ Sys_InitWorkerCmd<GenerateReflectionProbeBufferCmd,1>
 
 void __cdecl
 Sys_InitWorkerCmd<GenerateVolumetricsBufferCmd,1>
-          (WorkerCmdType param_1,GenerateVolumetricsBufferCmd (*param_2) [1],ulong64 (*param_3) [1],
-          WorkerCmdFlags param_4,_func___cdecl_void_void_ptr *param_5,
-          _func___cdecl_bool_void_ptr *param_6,char *param_7)
+          (WorkerCmdType cmdType,GenerateVolumetricsBufferCmd (*cmdBuffer) [1],
+          ulong64 (*cmdBufferHash) [1],WorkerCmdFlags flags,_func___cdecl_void_void_ptr *callback,
+          _func___cdecl_bool_void_ptr *busyFunc,char *name)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (s_workerCmds[(int)param_1].buf != (uchar *)0x0) {
+  if (s_workerCmds[(int)cmdType].buf != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1ae,
                        ASSERT_TYPE_ASSERT,"(workerCmds->buf == nullptr)","%s");
   }
-  s_workerCmds[(int)param_1].callback = param_5;
-  s_workerCmds[(int)param_1].busyFunc = param_6;
-  s_workerCmds[(int)param_1].name = param_7;
-  s_workerCmds[(int)param_1].buf = (uchar *)param_2;
-  s_workerCmds[(int)param_1].bufSize = 8;
-  s_workerCmds[(int)param_1].dataSize = 8;
-  s_workerCmds[(int)param_1].flags = param_4;
-  s_workerCmds[(int)param_1].bufHash = *param_3;
-  if ((param_4 & RESTRICT_CONCURRENCY) == NONE) {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) == NONE) {
-      s_workerCmdThreadCount[(int)param_1] = 0x7fffffff;
-      s_workerCmdThreadCountLimit[(int)param_1] = 0x7fffffff;
+  s_workerCmds[(int)cmdType].callback = callback;
+  s_workerCmds[(int)cmdType].busyFunc = busyFunc;
+  s_workerCmds[(int)cmdType].name = name;
+  s_workerCmds[(int)cmdType].buf = (uchar *)cmdBuffer;
+  s_workerCmds[(int)cmdType].bufSize = 8;
+  s_workerCmds[(int)cmdType].dataSize = 8;
+  s_workerCmds[(int)cmdType].flags = flags;
+  s_workerCmds[(int)cmdType].bufHash = *cmdBufferHash;
+  if ((flags & RESTRICT_CONCURRENCY) == NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) == NONE) {
+      s_workerCmdThreadCount[(int)cmdType] = 0x7fffffff;
+      s_workerCmdThreadCountLimit[(int)cmdType] = 0x7fffffff;
     }
     else {
-      uVar1 = s_workerCmds[(int)param_1].bufSize;
-      uVar2 = s_workerCmds[(int)param_1].dataSize;
-      s_workerCmdThreadCount[(int)param_1] = 1;
-      s_workerCmdThreadCountLimit[(int)param_1] = uVar1 / uVar2;
+      uVar1 = s_workerCmds[(int)cmdType].bufSize;
+      uVar2 = s_workerCmds[(int)cmdType].dataSize;
+      s_workerCmdThreadCount[(int)cmdType] = 1;
+      s_workerCmdThreadCountLimit[(int)cmdType] = uVar1 / uVar2;
     }
   }
   else {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) != NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) != NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1c3,
                          ASSERT_TYPE_ASSERT,
                          "(( workerCmds->flags & WorkerCmdFlags::EXCLUSIVE_INTERACTIONS ) == WorkerCmdFlags::NONE)"
                          ,"%s");
     }
-    s_workerCmdThreadCount[(int)param_1] = 1;
-    s_workerCmdThreadCountLimit[(int)param_1] = 1;
+    s_workerCmdThreadCount[(int)cmdType] = 1;
+    s_workerCmdThreadCountLimit[(int)cmdType] = 1;
   }
   return;
 }
@@ -5850,49 +5855,49 @@ Sys_InitWorkerCmd<GenerateVolumetricsBufferCmd,1>
 
 void __cdecl
 Sys_InitWorkerCmd<GfxGPUPipelineCmds,4>
-          (WorkerCmdType param_1,GfxGPUPipelineCmds (*param_2) [4],ulong64 (*param_3) [4],
-          WorkerCmdFlags param_4,_func___cdecl_void_void_ptr *param_5,
-          _func___cdecl_bool_void_ptr *param_6,char *param_7)
+          (WorkerCmdType cmdType,GfxGPUPipelineCmds (*cmdBuffer) [4],ulong64 (*cmdBufferHash) [4],
+          WorkerCmdFlags flags,_func___cdecl_void_void_ptr *callback,
+          _func___cdecl_bool_void_ptr *busyFunc,char *name)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (s_workerCmds[(int)param_1].buf != (uchar *)0x0) {
+  if (s_workerCmds[(int)cmdType].buf != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1ae,
                        ASSERT_TYPE_ASSERT,"(workerCmds->buf == nullptr)","%s");
   }
-  s_workerCmds[(int)param_1].callback = param_5;
-  s_workerCmds[(int)param_1].busyFunc = param_6;
-  s_workerCmds[(int)param_1].name = param_7;
-  s_workerCmds[(int)param_1].buf = (uchar *)param_2;
-  s_workerCmds[(int)param_1].bufSize = 0x40;
-  s_workerCmds[(int)param_1].dataSize = 0x10;
-  s_workerCmds[(int)param_1].flags = param_4;
-  s_workerCmds[(int)param_1].bufHash = *param_3;
-  if ((param_4 & RESTRICT_CONCURRENCY) == NONE) {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) == NONE) {
-      s_workerCmdThreadCount[(int)param_1] = 0x7fffffff;
-      s_workerCmdThreadCountLimit[(int)param_1] = 0x7fffffff;
+  s_workerCmds[(int)cmdType].callback = callback;
+  s_workerCmds[(int)cmdType].busyFunc = busyFunc;
+  s_workerCmds[(int)cmdType].name = name;
+  s_workerCmds[(int)cmdType].buf = (uchar *)cmdBuffer;
+  s_workerCmds[(int)cmdType].bufSize = 0x40;
+  s_workerCmds[(int)cmdType].dataSize = 0x10;
+  s_workerCmds[(int)cmdType].flags = flags;
+  s_workerCmds[(int)cmdType].bufHash = *cmdBufferHash;
+  if ((flags & RESTRICT_CONCURRENCY) == NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) == NONE) {
+      s_workerCmdThreadCount[(int)cmdType] = 0x7fffffff;
+      s_workerCmdThreadCountLimit[(int)cmdType] = 0x7fffffff;
     }
     else {
-      uVar1 = s_workerCmds[(int)param_1].bufSize;
-      uVar2 = s_workerCmds[(int)param_1].dataSize;
-      s_workerCmdThreadCount[(int)param_1] = 4;
-      s_workerCmdThreadCountLimit[(int)param_1] = uVar1 / uVar2;
+      uVar1 = s_workerCmds[(int)cmdType].bufSize;
+      uVar2 = s_workerCmds[(int)cmdType].dataSize;
+      s_workerCmdThreadCount[(int)cmdType] = 4;
+      s_workerCmdThreadCountLimit[(int)cmdType] = uVar1 / uVar2;
     }
   }
   else {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) != NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) != NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1c3,
                          ASSERT_TYPE_ASSERT,
                          "(( workerCmds->flags & WorkerCmdFlags::EXCLUSIVE_INTERACTIONS ) == WorkerCmdFlags::NONE)"
                          ,"%s");
     }
-    s_workerCmdThreadCount[(int)param_1] = 1;
-    s_workerCmdThreadCountLimit[(int)param_1] = 1;
+    s_workerCmdThreadCount[(int)cmdType] = 1;
+    s_workerCmdThreadCountLimit[(int)cmdType] = 1;
   }
   return;
 }
@@ -5917,49 +5922,49 @@ Sys_InitWorkerCmd<GfxGPUPipelineCmds,4>
 
 void __cdecl
 Sys_InitWorkerCmd<GfxSModelLodCalcCmd,8>
-          (WorkerCmdType param_1,GfxSModelLodCalcCmd (*param_2) [8],ulong64 (*param_3) [8],
-          WorkerCmdFlags param_4,_func___cdecl_void_void_ptr *param_5,
-          _func___cdecl_bool_void_ptr *param_6,char *param_7)
+          (WorkerCmdType cmdType,GfxSModelLodCalcCmd (*cmdBuffer) [8],ulong64 (*cmdBufferHash) [8],
+          WorkerCmdFlags flags,_func___cdecl_void_void_ptr *callback,
+          _func___cdecl_bool_void_ptr *busyFunc,char *name)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (s_workerCmds[(int)param_1].buf != (uchar *)0x0) {
+  if (s_workerCmds[(int)cmdType].buf != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1ae,
                        ASSERT_TYPE_ASSERT,"(workerCmds->buf == nullptr)","%s");
   }
-  s_workerCmds[(int)param_1].callback = param_5;
-  s_workerCmds[(int)param_1].busyFunc = param_6;
-  s_workerCmds[(int)param_1].name = param_7;
-  s_workerCmds[(int)param_1].buf = (uchar *)param_2;
-  s_workerCmds[(int)param_1].bufSize = 0x80;
-  s_workerCmds[(int)param_1].dataSize = 0x10;
-  s_workerCmds[(int)param_1].flags = param_4;
-  s_workerCmds[(int)param_1].bufHash = *param_3;
-  if ((param_4 & RESTRICT_CONCURRENCY) == NONE) {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) == NONE) {
-      s_workerCmdThreadCount[(int)param_1] = 0x7fffffff;
-      s_workerCmdThreadCountLimit[(int)param_1] = 0x7fffffff;
+  s_workerCmds[(int)cmdType].callback = callback;
+  s_workerCmds[(int)cmdType].busyFunc = busyFunc;
+  s_workerCmds[(int)cmdType].name = name;
+  s_workerCmds[(int)cmdType].buf = (uchar *)cmdBuffer;
+  s_workerCmds[(int)cmdType].bufSize = 0x80;
+  s_workerCmds[(int)cmdType].dataSize = 0x10;
+  s_workerCmds[(int)cmdType].flags = flags;
+  s_workerCmds[(int)cmdType].bufHash = *cmdBufferHash;
+  if ((flags & RESTRICT_CONCURRENCY) == NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) == NONE) {
+      s_workerCmdThreadCount[(int)cmdType] = 0x7fffffff;
+      s_workerCmdThreadCountLimit[(int)cmdType] = 0x7fffffff;
     }
     else {
-      uVar1 = s_workerCmds[(int)param_1].bufSize;
-      uVar2 = s_workerCmds[(int)param_1].dataSize;
-      s_workerCmdThreadCount[(int)param_1] = 8;
-      s_workerCmdThreadCountLimit[(int)param_1] = uVar1 / uVar2;
+      uVar1 = s_workerCmds[(int)cmdType].bufSize;
+      uVar2 = s_workerCmds[(int)cmdType].dataSize;
+      s_workerCmdThreadCount[(int)cmdType] = 8;
+      s_workerCmdThreadCountLimit[(int)cmdType] = uVar1 / uVar2;
     }
   }
   else {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) != NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) != NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1c3,
                          ASSERT_TYPE_ASSERT,
                          "(( workerCmds->flags & WorkerCmdFlags::EXCLUSIVE_INTERACTIONS ) == WorkerCmdFlags::NONE)"
                          ,"%s");
     }
-    s_workerCmdThreadCount[(int)param_1] = 1;
-    s_workerCmdThreadCountLimit[(int)param_1] = 1;
+    s_workerCmdThreadCount[(int)cmdType] = 1;
+    s_workerCmdThreadCountLimit[(int)cmdType] = 1;
   }
   return;
 }
@@ -5971,49 +5976,49 @@ Sys_InitWorkerCmd<GfxSModelLodCalcCmd,8>
 
 void __cdecl
 Sys_InitWorkerCmd<GfxSModelUpdateUGBCmd,1>
-          (WorkerCmdType param_1,GfxSModelUpdateUGBCmd (*param_2) [1],ulong64 (*param_3) [1],
-          WorkerCmdFlags param_4,_func___cdecl_void_void_ptr *param_5,
-          _func___cdecl_bool_void_ptr *param_6,char *param_7)
+          (WorkerCmdType cmdType,GfxSModelUpdateUGBCmd (*cmdBuffer) [1],ulong64 (*cmdBufferHash) [1]
+          ,WorkerCmdFlags flags,_func___cdecl_void_void_ptr *callback,
+          _func___cdecl_bool_void_ptr *busyFunc,char *name)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (s_workerCmds[(int)param_1].buf != (uchar *)0x0) {
+  if (s_workerCmds[(int)cmdType].buf != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1ae,
                        ASSERT_TYPE_ASSERT,"(workerCmds->buf == nullptr)","%s");
   }
-  s_workerCmds[(int)param_1].callback = param_5;
-  s_workerCmds[(int)param_1].busyFunc = param_6;
-  s_workerCmds[(int)param_1].name = param_7;
-  s_workerCmds[(int)param_1].buf = (uchar *)param_2;
-  s_workerCmds[(int)param_1].bufSize = 4;
-  s_workerCmds[(int)param_1].dataSize = 4;
-  s_workerCmds[(int)param_1].flags = param_4;
-  s_workerCmds[(int)param_1].bufHash = *param_3;
-  if ((param_4 & RESTRICT_CONCURRENCY) == NONE) {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) == NONE) {
-      s_workerCmdThreadCount[(int)param_1] = 0x7fffffff;
-      s_workerCmdThreadCountLimit[(int)param_1] = 0x7fffffff;
+  s_workerCmds[(int)cmdType].callback = callback;
+  s_workerCmds[(int)cmdType].busyFunc = busyFunc;
+  s_workerCmds[(int)cmdType].name = name;
+  s_workerCmds[(int)cmdType].buf = (uchar *)cmdBuffer;
+  s_workerCmds[(int)cmdType].bufSize = 4;
+  s_workerCmds[(int)cmdType].dataSize = 4;
+  s_workerCmds[(int)cmdType].flags = flags;
+  s_workerCmds[(int)cmdType].bufHash = *cmdBufferHash;
+  if ((flags & RESTRICT_CONCURRENCY) == NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) == NONE) {
+      s_workerCmdThreadCount[(int)cmdType] = 0x7fffffff;
+      s_workerCmdThreadCountLimit[(int)cmdType] = 0x7fffffff;
     }
     else {
-      uVar1 = s_workerCmds[(int)param_1].bufSize;
-      uVar2 = s_workerCmds[(int)param_1].dataSize;
-      s_workerCmdThreadCount[(int)param_1] = 1;
-      s_workerCmdThreadCountLimit[(int)param_1] = uVar1 / uVar2;
+      uVar1 = s_workerCmds[(int)cmdType].bufSize;
+      uVar2 = s_workerCmds[(int)cmdType].dataSize;
+      s_workerCmdThreadCount[(int)cmdType] = 1;
+      s_workerCmdThreadCountLimit[(int)cmdType] = uVar1 / uVar2;
     }
   }
   else {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) != NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) != NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1c3,
                          ASSERT_TYPE_ASSERT,
                          "(( workerCmds->flags & WorkerCmdFlags::EXCLUSIVE_INTERACTIONS ) == WorkerCmdFlags::NONE)"
                          ,"%s");
     }
-    s_workerCmdThreadCount[(int)param_1] = 1;
-    s_workerCmdThreadCountLimit[(int)param_1] = 1;
+    s_workerCmdThreadCount[(int)cmdType] = 1;
+    s_workerCmdThreadCountLimit[(int)cmdType] = 1;
   }
   return;
 }
@@ -6039,49 +6044,49 @@ Sys_InitWorkerCmd<GfxSModelUpdateUGBCmd,1>
 
 void __cdecl
 Sys_InitWorkerCmd<GfxSpotShadowEntCmd,256>
-          (WorkerCmdType param_1,GfxSpotShadowEntCmd (*param_2) [256],ulong64 (*param_3) [256],
-          WorkerCmdFlags param_4,_func___cdecl_void_void_ptr *param_5,
-          _func___cdecl_bool_void_ptr *param_6,char *param_7)
+          (WorkerCmdType cmdType,GfxSpotShadowEntCmd (*cmdBuffer) [256],
+          ulong64 (*cmdBufferHash) [256],WorkerCmdFlags flags,_func___cdecl_void_void_ptr *callback,
+          _func___cdecl_bool_void_ptr *busyFunc,char *name)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (s_workerCmds[(int)param_1].buf != (uchar *)0x0) {
+  if (s_workerCmds[(int)cmdType].buf != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1ae,
                        ASSERT_TYPE_ASSERT,"(workerCmds->buf == nullptr)","%s");
   }
-  s_workerCmds[(int)param_1].callback = param_5;
-  s_workerCmds[(int)param_1].busyFunc = param_6;
-  s_workerCmds[(int)param_1].name = param_7;
-  s_workerCmds[(int)param_1].buf = (uchar *)param_2;
-  s_workerCmds[(int)param_1].bufSize = 0x1800;
-  s_workerCmds[(int)param_1].dataSize = 0x18;
-  s_workerCmds[(int)param_1].flags = param_4;
-  s_workerCmds[(int)param_1].bufHash = *param_3;
-  if ((param_4 & RESTRICT_CONCURRENCY) == NONE) {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) == NONE) {
-      s_workerCmdThreadCount[(int)param_1] = 0x7fffffff;
-      s_workerCmdThreadCountLimit[(int)param_1] = 0x7fffffff;
+  s_workerCmds[(int)cmdType].callback = callback;
+  s_workerCmds[(int)cmdType].busyFunc = busyFunc;
+  s_workerCmds[(int)cmdType].name = name;
+  s_workerCmds[(int)cmdType].buf = (uchar *)cmdBuffer;
+  s_workerCmds[(int)cmdType].bufSize = 0x1800;
+  s_workerCmds[(int)cmdType].dataSize = 0x18;
+  s_workerCmds[(int)cmdType].flags = flags;
+  s_workerCmds[(int)cmdType].bufHash = *cmdBufferHash;
+  if ((flags & RESTRICT_CONCURRENCY) == NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) == NONE) {
+      s_workerCmdThreadCount[(int)cmdType] = 0x7fffffff;
+      s_workerCmdThreadCountLimit[(int)cmdType] = 0x7fffffff;
     }
     else {
-      uVar1 = s_workerCmds[(int)param_1].bufSize;
-      uVar2 = s_workerCmds[(int)param_1].dataSize;
-      s_workerCmdThreadCount[(int)param_1] = 0x100;
-      s_workerCmdThreadCountLimit[(int)param_1] = uVar1 / uVar2;
+      uVar1 = s_workerCmds[(int)cmdType].bufSize;
+      uVar2 = s_workerCmds[(int)cmdType].dataSize;
+      s_workerCmdThreadCount[(int)cmdType] = 0x100;
+      s_workerCmdThreadCountLimit[(int)cmdType] = uVar1 / uVar2;
     }
   }
   else {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) != NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) != NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1c3,
                          ASSERT_TYPE_ASSERT,
                          "(( workerCmds->flags & WorkerCmdFlags::EXCLUSIVE_INTERACTIONS ) == WorkerCmdFlags::NONE)"
                          ,"%s");
     }
-    s_workerCmdThreadCount[(int)param_1] = 1;
-    s_workerCmdThreadCountLimit[(int)param_1] = 1;
+    s_workerCmdThreadCount[(int)cmdType] = 1;
+    s_workerCmdThreadCountLimit[(int)cmdType] = 1;
   }
   return;
 }
@@ -6106,49 +6111,49 @@ Sys_InitWorkerCmd<GfxSpotShadowEntCmd,256>
 
 void __cdecl
 Sys_InitWorkerCmd<GfxUGBInitCmd,1>
-          (WorkerCmdType param_1,GfxUGBInitCmd (*param_2) [1],ulong64 (*param_3) [1],
-          WorkerCmdFlags param_4,_func___cdecl_void_void_ptr *param_5,
-          _func___cdecl_bool_void_ptr *param_6,char *param_7)
+          (WorkerCmdType cmdType,GfxUGBInitCmd (*cmdBuffer) [1],ulong64 (*cmdBufferHash) [1],
+          WorkerCmdFlags flags,_func___cdecl_void_void_ptr *callback,
+          _func___cdecl_bool_void_ptr *busyFunc,char *name)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (s_workerCmds[(int)param_1].buf != (uchar *)0x0) {
+  if (s_workerCmds[(int)cmdType].buf != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1ae,
                        ASSERT_TYPE_ASSERT,"(workerCmds->buf == nullptr)","%s");
   }
-  s_workerCmds[(int)param_1].callback = param_5;
-  s_workerCmds[(int)param_1].busyFunc = param_6;
-  s_workerCmds[(int)param_1].name = param_7;
-  s_workerCmds[(int)param_1].buf = (uchar *)param_2;
-  s_workerCmds[(int)param_1].bufSize = 8;
-  s_workerCmds[(int)param_1].dataSize = 8;
-  s_workerCmds[(int)param_1].flags = param_4;
-  s_workerCmds[(int)param_1].bufHash = *param_3;
-  if ((param_4 & RESTRICT_CONCURRENCY) == NONE) {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) == NONE) {
-      s_workerCmdThreadCount[(int)param_1] = 0x7fffffff;
-      s_workerCmdThreadCountLimit[(int)param_1] = 0x7fffffff;
+  s_workerCmds[(int)cmdType].callback = callback;
+  s_workerCmds[(int)cmdType].busyFunc = busyFunc;
+  s_workerCmds[(int)cmdType].name = name;
+  s_workerCmds[(int)cmdType].buf = (uchar *)cmdBuffer;
+  s_workerCmds[(int)cmdType].bufSize = 8;
+  s_workerCmds[(int)cmdType].dataSize = 8;
+  s_workerCmds[(int)cmdType].flags = flags;
+  s_workerCmds[(int)cmdType].bufHash = *cmdBufferHash;
+  if ((flags & RESTRICT_CONCURRENCY) == NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) == NONE) {
+      s_workerCmdThreadCount[(int)cmdType] = 0x7fffffff;
+      s_workerCmdThreadCountLimit[(int)cmdType] = 0x7fffffff;
     }
     else {
-      uVar1 = s_workerCmds[(int)param_1].bufSize;
-      uVar2 = s_workerCmds[(int)param_1].dataSize;
-      s_workerCmdThreadCount[(int)param_1] = 1;
-      s_workerCmdThreadCountLimit[(int)param_1] = uVar1 / uVar2;
+      uVar1 = s_workerCmds[(int)cmdType].bufSize;
+      uVar2 = s_workerCmds[(int)cmdType].dataSize;
+      s_workerCmdThreadCount[(int)cmdType] = 1;
+      s_workerCmdThreadCountLimit[(int)cmdType] = uVar1 / uVar2;
     }
   }
   else {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) != NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) != NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1c3,
                          ASSERT_TYPE_ASSERT,
                          "(( workerCmds->flags & WorkerCmdFlags::EXCLUSIVE_INTERACTIONS ) == WorkerCmdFlags::NONE)"
                          ,"%s");
     }
-    s_workerCmdThreadCount[(int)param_1] = 1;
-    s_workerCmdThreadCountLimit[(int)param_1] = 1;
+    s_workerCmdThreadCount[(int)cmdType] = 1;
+    s_workerCmdThreadCountLimit[(int)cmdType] = 1;
   }
   return;
 }
@@ -6160,49 +6165,49 @@ Sys_InitWorkerCmd<GfxUGBInitCmd,1>
 
 void __cdecl
 Sys_InitWorkerCmd<GfxUGBMakeResidentCmd,1>
-          (WorkerCmdType param_1,GfxUGBMakeResidentCmd (*param_2) [1],ulong64 (*param_3) [1],
-          WorkerCmdFlags param_4,_func___cdecl_void_void_ptr *param_5,
-          _func___cdecl_bool_void_ptr *param_6,char *param_7)
+          (WorkerCmdType cmdType,GfxUGBMakeResidentCmd (*cmdBuffer) [1],ulong64 (*cmdBufferHash) [1]
+          ,WorkerCmdFlags flags,_func___cdecl_void_void_ptr *callback,
+          _func___cdecl_bool_void_ptr *busyFunc,char *name)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (s_workerCmds[(int)param_1].buf != (uchar *)0x0) {
+  if (s_workerCmds[(int)cmdType].buf != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1ae,
                        ASSERT_TYPE_ASSERT,"(workerCmds->buf == nullptr)","%s");
   }
-  s_workerCmds[(int)param_1].callback = param_5;
-  s_workerCmds[(int)param_1].busyFunc = param_6;
-  s_workerCmds[(int)param_1].name = param_7;
-  s_workerCmds[(int)param_1].buf = (uchar *)param_2;
-  s_workerCmds[(int)param_1].bufSize = 4;
-  s_workerCmds[(int)param_1].dataSize = 4;
-  s_workerCmds[(int)param_1].flags = param_4;
-  s_workerCmds[(int)param_1].bufHash = *param_3;
-  if ((param_4 & RESTRICT_CONCURRENCY) == NONE) {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) == NONE) {
-      s_workerCmdThreadCount[(int)param_1] = 0x7fffffff;
-      s_workerCmdThreadCountLimit[(int)param_1] = 0x7fffffff;
+  s_workerCmds[(int)cmdType].callback = callback;
+  s_workerCmds[(int)cmdType].busyFunc = busyFunc;
+  s_workerCmds[(int)cmdType].name = name;
+  s_workerCmds[(int)cmdType].buf = (uchar *)cmdBuffer;
+  s_workerCmds[(int)cmdType].bufSize = 4;
+  s_workerCmds[(int)cmdType].dataSize = 4;
+  s_workerCmds[(int)cmdType].flags = flags;
+  s_workerCmds[(int)cmdType].bufHash = *cmdBufferHash;
+  if ((flags & RESTRICT_CONCURRENCY) == NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) == NONE) {
+      s_workerCmdThreadCount[(int)cmdType] = 0x7fffffff;
+      s_workerCmdThreadCountLimit[(int)cmdType] = 0x7fffffff;
     }
     else {
-      uVar1 = s_workerCmds[(int)param_1].bufSize;
-      uVar2 = s_workerCmds[(int)param_1].dataSize;
-      s_workerCmdThreadCount[(int)param_1] = 1;
-      s_workerCmdThreadCountLimit[(int)param_1] = uVar1 / uVar2;
+      uVar1 = s_workerCmds[(int)cmdType].bufSize;
+      uVar2 = s_workerCmds[(int)cmdType].dataSize;
+      s_workerCmdThreadCount[(int)cmdType] = 1;
+      s_workerCmdThreadCountLimit[(int)cmdType] = uVar1 / uVar2;
     }
   }
   else {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) != NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) != NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1c3,
                          ASSERT_TYPE_ASSERT,
                          "(( workerCmds->flags & WorkerCmdFlags::EXCLUSIVE_INTERACTIONS ) == WorkerCmdFlags::NONE)"
                          ,"%s");
     }
-    s_workerCmdThreadCount[(int)param_1] = 1;
-    s_workerCmdThreadCountLimit[(int)param_1] = 1;
+    s_workerCmdThreadCount[(int)cmdType] = 1;
+    s_workerCmdThreadCountLimit[(int)cmdType] = 1;
   }
   return;
 }
@@ -6227,49 +6232,49 @@ Sys_InitWorkerCmd<GfxUGBMakeResidentCmd,1>
 
 void __cdecl
 Sys_InitWorkerCmd<LUIRenderCmdData,2>
-          (WorkerCmdType param_1,LUIRenderCmdData (*param_2) [2],ulong64 (*param_3) [2],
-          WorkerCmdFlags param_4,_func___cdecl_void_void_ptr *param_5,
-          _func___cdecl_bool_void_ptr *param_6,char *param_7)
+          (WorkerCmdType cmdType,LUIRenderCmdData (*cmdBuffer) [2],ulong64 (*cmdBufferHash) [2],
+          WorkerCmdFlags flags,_func___cdecl_void_void_ptr *callback,
+          _func___cdecl_bool_void_ptr *busyFunc,char *name)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (s_workerCmds[(int)param_1].buf != (uchar *)0x0) {
+  if (s_workerCmds[(int)cmdType].buf != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1ae,
                        ASSERT_TYPE_ASSERT,"(workerCmds->buf == nullptr)","%s");
   }
-  s_workerCmds[(int)param_1].callback = param_5;
-  s_workerCmds[(int)param_1].busyFunc = param_6;
-  s_workerCmds[(int)param_1].name = param_7;
-  s_workerCmds[(int)param_1].buf = (uchar *)param_2;
-  s_workerCmds[(int)param_1].bufSize = 0x160;
-  s_workerCmds[(int)param_1].dataSize = 0xb0;
-  s_workerCmds[(int)param_1].flags = param_4;
-  s_workerCmds[(int)param_1].bufHash = *param_3;
-  if ((param_4 & RESTRICT_CONCURRENCY) == NONE) {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) == NONE) {
-      s_workerCmdThreadCount[(int)param_1] = 0x7fffffff;
-      s_workerCmdThreadCountLimit[(int)param_1] = 0x7fffffff;
+  s_workerCmds[(int)cmdType].callback = callback;
+  s_workerCmds[(int)cmdType].busyFunc = busyFunc;
+  s_workerCmds[(int)cmdType].name = name;
+  s_workerCmds[(int)cmdType].buf = (uchar *)cmdBuffer;
+  s_workerCmds[(int)cmdType].bufSize = 0x160;
+  s_workerCmds[(int)cmdType].dataSize = 0xb0;
+  s_workerCmds[(int)cmdType].flags = flags;
+  s_workerCmds[(int)cmdType].bufHash = *cmdBufferHash;
+  if ((flags & RESTRICT_CONCURRENCY) == NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) == NONE) {
+      s_workerCmdThreadCount[(int)cmdType] = 0x7fffffff;
+      s_workerCmdThreadCountLimit[(int)cmdType] = 0x7fffffff;
     }
     else {
-      uVar1 = s_workerCmds[(int)param_1].bufSize;
-      uVar2 = s_workerCmds[(int)param_1].dataSize;
-      s_workerCmdThreadCount[(int)param_1] = 2;
-      s_workerCmdThreadCountLimit[(int)param_1] = uVar1 / uVar2;
+      uVar1 = s_workerCmds[(int)cmdType].bufSize;
+      uVar2 = s_workerCmds[(int)cmdType].dataSize;
+      s_workerCmdThreadCount[(int)cmdType] = 2;
+      s_workerCmdThreadCountLimit[(int)cmdType] = uVar1 / uVar2;
     }
   }
   else {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) != NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) != NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1c3,
                          ASSERT_TYPE_ASSERT,
                          "(( workerCmds->flags & WorkerCmdFlags::EXCLUSIVE_INTERACTIONS ) == WorkerCmdFlags::NONE)"
                          ,"%s");
     }
-    s_workerCmdThreadCount[(int)param_1] = 1;
-    s_workerCmdThreadCountLimit[(int)param_1] = 1;
+    s_workerCmdThreadCount[(int)cmdType] = 1;
+    s_workerCmdThreadCountLimit[(int)cmdType] = 1;
   }
   return;
 }
@@ -6281,49 +6286,49 @@ Sys_InitWorkerCmd<LUIRenderCmdData,2>
 
 void __cdecl
 Sys_InitWorkerCmd<LUIWorkerCmdGCData,1>
-          (WorkerCmdType param_1,LUIWorkerCmdGCData (*param_2) [1],ulong64 (*param_3) [1],
-          WorkerCmdFlags param_4,_func___cdecl_void_void_ptr *param_5,
-          _func___cdecl_bool_void_ptr *param_6,char *param_7)
+          (WorkerCmdType cmdType,LUIWorkerCmdGCData (*cmdBuffer) [1],ulong64 (*cmdBufferHash) [1],
+          WorkerCmdFlags flags,_func___cdecl_void_void_ptr *callback,
+          _func___cdecl_bool_void_ptr *busyFunc,char *name)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (s_workerCmds[(int)param_1].buf != (uchar *)0x0) {
+  if (s_workerCmds[(int)cmdType].buf != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1ae,
                        ASSERT_TYPE_ASSERT,"(workerCmds->buf == nullptr)","%s");
   }
-  s_workerCmds[(int)param_1].callback = param_5;
-  s_workerCmds[(int)param_1].busyFunc = param_6;
-  s_workerCmds[(int)param_1].name = param_7;
-  s_workerCmds[(int)param_1].buf = (uchar *)param_2;
-  s_workerCmds[(int)param_1].bufSize = 4;
-  s_workerCmds[(int)param_1].dataSize = 4;
-  s_workerCmds[(int)param_1].flags = param_4;
-  s_workerCmds[(int)param_1].bufHash = *param_3;
-  if ((param_4 & RESTRICT_CONCURRENCY) == NONE) {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) == NONE) {
-      s_workerCmdThreadCount[(int)param_1] = 0x7fffffff;
-      s_workerCmdThreadCountLimit[(int)param_1] = 0x7fffffff;
+  s_workerCmds[(int)cmdType].callback = callback;
+  s_workerCmds[(int)cmdType].busyFunc = busyFunc;
+  s_workerCmds[(int)cmdType].name = name;
+  s_workerCmds[(int)cmdType].buf = (uchar *)cmdBuffer;
+  s_workerCmds[(int)cmdType].bufSize = 4;
+  s_workerCmds[(int)cmdType].dataSize = 4;
+  s_workerCmds[(int)cmdType].flags = flags;
+  s_workerCmds[(int)cmdType].bufHash = *cmdBufferHash;
+  if ((flags & RESTRICT_CONCURRENCY) == NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) == NONE) {
+      s_workerCmdThreadCount[(int)cmdType] = 0x7fffffff;
+      s_workerCmdThreadCountLimit[(int)cmdType] = 0x7fffffff;
     }
     else {
-      uVar1 = s_workerCmds[(int)param_1].bufSize;
-      uVar2 = s_workerCmds[(int)param_1].dataSize;
-      s_workerCmdThreadCount[(int)param_1] = 1;
-      s_workerCmdThreadCountLimit[(int)param_1] = uVar1 / uVar2;
+      uVar1 = s_workerCmds[(int)cmdType].bufSize;
+      uVar2 = s_workerCmds[(int)cmdType].dataSize;
+      s_workerCmdThreadCount[(int)cmdType] = 1;
+      s_workerCmdThreadCountLimit[(int)cmdType] = uVar1 / uVar2;
     }
   }
   else {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) != NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) != NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1c3,
                          ASSERT_TYPE_ASSERT,
                          "(( workerCmds->flags & WorkerCmdFlags::EXCLUSIVE_INTERACTIONS ) == WorkerCmdFlags::NONE)"
                          ,"%s");
     }
-    s_workerCmdThreadCount[(int)param_1] = 1;
-    s_workerCmdThreadCountLimit[(int)param_1] = 1;
+    s_workerCmdThreadCount[(int)cmdType] = 1;
+    s_workerCmdThreadCountLimit[(int)cmdType] = 1;
   }
   return;
 }
@@ -6336,49 +6341,49 @@ Sys_InitWorkerCmd<LUIWorkerCmdGCData,1>
 
 void __cdecl
 Sys_InitWorkerCmd<LUIWorkersCmdData,1>
-          (WorkerCmdType param_1,LUIWorkersCmdData (*param_2) [1],ulong64 (*param_3) [1],
-          WorkerCmdFlags param_4,_func___cdecl_void_void_ptr *param_5,
-          _func___cdecl_bool_void_ptr *param_6,char *param_7)
+          (WorkerCmdType cmdType,LUIWorkersCmdData (*cmdBuffer) [1],ulong64 (*cmdBufferHash) [1],
+          WorkerCmdFlags flags,_func___cdecl_void_void_ptr *callback,
+          _func___cdecl_bool_void_ptr *busyFunc,char *name)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (s_workerCmds[(int)param_1].buf != (uchar *)0x0) {
+  if (s_workerCmds[(int)cmdType].buf != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1ae,
                        ASSERT_TYPE_ASSERT,"(workerCmds->buf == nullptr)","%s");
   }
-  s_workerCmds[(int)param_1].callback = param_5;
-  s_workerCmds[(int)param_1].busyFunc = param_6;
-  s_workerCmds[(int)param_1].name = param_7;
-  s_workerCmds[(int)param_1].buf = (uchar *)param_2;
-  s_workerCmds[(int)param_1].bufSize = 4;
-  s_workerCmds[(int)param_1].dataSize = 4;
-  s_workerCmds[(int)param_1].flags = param_4;
-  s_workerCmds[(int)param_1].bufHash = *param_3;
-  if ((param_4 & RESTRICT_CONCURRENCY) == NONE) {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) == NONE) {
-      s_workerCmdThreadCount[(int)param_1] = 0x7fffffff;
-      s_workerCmdThreadCountLimit[(int)param_1] = 0x7fffffff;
+  s_workerCmds[(int)cmdType].callback = callback;
+  s_workerCmds[(int)cmdType].busyFunc = busyFunc;
+  s_workerCmds[(int)cmdType].name = name;
+  s_workerCmds[(int)cmdType].buf = (uchar *)cmdBuffer;
+  s_workerCmds[(int)cmdType].bufSize = 4;
+  s_workerCmds[(int)cmdType].dataSize = 4;
+  s_workerCmds[(int)cmdType].flags = flags;
+  s_workerCmds[(int)cmdType].bufHash = *cmdBufferHash;
+  if ((flags & RESTRICT_CONCURRENCY) == NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) == NONE) {
+      s_workerCmdThreadCount[(int)cmdType] = 0x7fffffff;
+      s_workerCmdThreadCountLimit[(int)cmdType] = 0x7fffffff;
     }
     else {
-      uVar1 = s_workerCmds[(int)param_1].bufSize;
-      uVar2 = s_workerCmds[(int)param_1].dataSize;
-      s_workerCmdThreadCount[(int)param_1] = 1;
-      s_workerCmdThreadCountLimit[(int)param_1] = uVar1 / uVar2;
+      uVar1 = s_workerCmds[(int)cmdType].bufSize;
+      uVar2 = s_workerCmds[(int)cmdType].dataSize;
+      s_workerCmdThreadCount[(int)cmdType] = 1;
+      s_workerCmdThreadCountLimit[(int)cmdType] = uVar1 / uVar2;
     }
   }
   else {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) != NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) != NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1c3,
                          ASSERT_TYPE_ASSERT,
                          "(( workerCmds->flags & WorkerCmdFlags::EXCLUSIVE_INTERACTIONS ) == WorkerCmdFlags::NONE)"
                          ,"%s");
     }
-    s_workerCmdThreadCount[(int)param_1] = 1;
-    s_workerCmdThreadCountLimit[(int)param_1] = 1;
+    s_workerCmdThreadCount[(int)cmdType] = 1;
+    s_workerCmdThreadCountLimit[(int)cmdType] = 1;
   }
   return;
 }
@@ -6391,49 +6396,49 @@ Sys_InitWorkerCmd<LUIWorkersCmdData,1>
 
 void __cdecl
 Sys_InitWorkerCmd<LaserDrawCmd,12>
-          (WorkerCmdType param_1,LaserDrawCmd (*param_2) [12],ulong64 (*param_3) [12],
-          WorkerCmdFlags param_4,_func___cdecl_void_void_ptr *param_5,
-          _func___cdecl_bool_void_ptr *param_6,char *param_7)
+          (WorkerCmdType cmdType,LaserDrawCmd (*cmdBuffer) [12],ulong64 (*cmdBufferHash) [12],
+          WorkerCmdFlags flags,_func___cdecl_void_void_ptr *callback,
+          _func___cdecl_bool_void_ptr *busyFunc,char *name)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (s_workerCmds[(int)param_1].buf != (uchar *)0x0) {
+  if (s_workerCmds[(int)cmdType].buf != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1ae,
                        ASSERT_TYPE_ASSERT,"(workerCmds->buf == nullptr)","%s");
   }
-  s_workerCmds[(int)param_1].callback = param_5;
-  s_workerCmds[(int)param_1].busyFunc = param_6;
-  s_workerCmds[(int)param_1].name = param_7;
-  s_workerCmds[(int)param_1].buf = (uchar *)param_2;
-  s_workerCmds[(int)param_1].bufSize = 0x90;
-  s_workerCmds[(int)param_1].dataSize = 0xc;
-  s_workerCmds[(int)param_1].flags = param_4;
-  s_workerCmds[(int)param_1].bufHash = *param_3;
-  if ((param_4 & RESTRICT_CONCURRENCY) == NONE) {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) == NONE) {
-      s_workerCmdThreadCount[(int)param_1] = 0x7fffffff;
-      s_workerCmdThreadCountLimit[(int)param_1] = 0x7fffffff;
+  s_workerCmds[(int)cmdType].callback = callback;
+  s_workerCmds[(int)cmdType].busyFunc = busyFunc;
+  s_workerCmds[(int)cmdType].name = name;
+  s_workerCmds[(int)cmdType].buf = (uchar *)cmdBuffer;
+  s_workerCmds[(int)cmdType].bufSize = 0x90;
+  s_workerCmds[(int)cmdType].dataSize = 0xc;
+  s_workerCmds[(int)cmdType].flags = flags;
+  s_workerCmds[(int)cmdType].bufHash = *cmdBufferHash;
+  if ((flags & RESTRICT_CONCURRENCY) == NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) == NONE) {
+      s_workerCmdThreadCount[(int)cmdType] = 0x7fffffff;
+      s_workerCmdThreadCountLimit[(int)cmdType] = 0x7fffffff;
     }
     else {
-      uVar1 = s_workerCmds[(int)param_1].bufSize;
-      uVar2 = s_workerCmds[(int)param_1].dataSize;
-      s_workerCmdThreadCount[(int)param_1] = 0xc;
-      s_workerCmdThreadCountLimit[(int)param_1] = uVar1 / uVar2;
+      uVar1 = s_workerCmds[(int)cmdType].bufSize;
+      uVar2 = s_workerCmds[(int)cmdType].dataSize;
+      s_workerCmdThreadCount[(int)cmdType] = 0xc;
+      s_workerCmdThreadCountLimit[(int)cmdType] = uVar1 / uVar2;
     }
   }
   else {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) != NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) != NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1c3,
                          ASSERT_TYPE_ASSERT,
                          "(( workerCmds->flags & WorkerCmdFlags::EXCLUSIVE_INTERACTIONS ) == WorkerCmdFlags::NONE)"
                          ,"%s");
     }
-    s_workerCmdThreadCount[(int)param_1] = 1;
-    s_workerCmdThreadCountLimit[(int)param_1] = 1;
+    s_workerCmdThreadCount[(int)cmdType] = 1;
+    s_workerCmdThreadCountLimit[(int)cmdType] = 1;
   }
   return;
 }
@@ -6446,49 +6451,49 @@ Sys_InitWorkerCmd<LaserDrawCmd,12>
 
 void __cdecl
 Sys_InitWorkerCmd<LinkDynEntsCmd,4>
-          (WorkerCmdType param_1,LinkDynEntsCmd (*param_2) [4],ulong64 (*param_3) [4],
-          WorkerCmdFlags param_4,_func___cdecl_void_void_ptr *param_5,
-          _func___cdecl_bool_void_ptr *param_6,char *param_7)
+          (WorkerCmdType cmdType,LinkDynEntsCmd (*cmdBuffer) [4],ulong64 (*cmdBufferHash) [4],
+          WorkerCmdFlags flags,_func___cdecl_void_void_ptr *callback,
+          _func___cdecl_bool_void_ptr *busyFunc,char *name)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (s_workerCmds[(int)param_1].buf != (uchar *)0x0) {
+  if (s_workerCmds[(int)cmdType].buf != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1ae,
                        ASSERT_TYPE_ASSERT,"(workerCmds->buf == nullptr)","%s");
   }
-  s_workerCmds[(int)param_1].callback = param_5;
-  s_workerCmds[(int)param_1].busyFunc = param_6;
-  s_workerCmds[(int)param_1].name = param_7;
-  s_workerCmds[(int)param_1].buf = (uchar *)param_2;
-  s_workerCmds[(int)param_1].bufSize = 0x50;
-  s_workerCmds[(int)param_1].dataSize = 0x14;
-  s_workerCmds[(int)param_1].flags = param_4;
-  s_workerCmds[(int)param_1].bufHash = *param_3;
-  if ((param_4 & RESTRICT_CONCURRENCY) == NONE) {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) == NONE) {
-      s_workerCmdThreadCount[(int)param_1] = 0x7fffffff;
-      s_workerCmdThreadCountLimit[(int)param_1] = 0x7fffffff;
+  s_workerCmds[(int)cmdType].callback = callback;
+  s_workerCmds[(int)cmdType].busyFunc = busyFunc;
+  s_workerCmds[(int)cmdType].name = name;
+  s_workerCmds[(int)cmdType].buf = (uchar *)cmdBuffer;
+  s_workerCmds[(int)cmdType].bufSize = 0x50;
+  s_workerCmds[(int)cmdType].dataSize = 0x14;
+  s_workerCmds[(int)cmdType].flags = flags;
+  s_workerCmds[(int)cmdType].bufHash = *cmdBufferHash;
+  if ((flags & RESTRICT_CONCURRENCY) == NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) == NONE) {
+      s_workerCmdThreadCount[(int)cmdType] = 0x7fffffff;
+      s_workerCmdThreadCountLimit[(int)cmdType] = 0x7fffffff;
     }
     else {
-      uVar1 = s_workerCmds[(int)param_1].bufSize;
-      uVar2 = s_workerCmds[(int)param_1].dataSize;
-      s_workerCmdThreadCount[(int)param_1] = 4;
-      s_workerCmdThreadCountLimit[(int)param_1] = uVar1 / uVar2;
+      uVar1 = s_workerCmds[(int)cmdType].bufSize;
+      uVar2 = s_workerCmds[(int)cmdType].dataSize;
+      s_workerCmdThreadCount[(int)cmdType] = 4;
+      s_workerCmdThreadCountLimit[(int)cmdType] = uVar1 / uVar2;
     }
   }
   else {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) != NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) != NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1c3,
                          ASSERT_TYPE_ASSERT,
                          "(( workerCmds->flags & WorkerCmdFlags::EXCLUSIVE_INTERACTIONS ) == WorkerCmdFlags::NONE)"
                          ,"%s");
     }
-    s_workerCmdThreadCount[(int)param_1] = 1;
-    s_workerCmdThreadCountLimit[(int)param_1] = 1;
+    s_workerCmdThreadCount[(int)cmdType] = 1;
+    s_workerCmdThreadCountLimit[(int)cmdType] = 1;
   }
   return;
 }
@@ -6501,49 +6506,49 @@ Sys_InitWorkerCmd<LinkDynEntsCmd,4>
 
 void __cdecl
 Sys_InitWorkerCmd<ParticleDeferredPhysicsWorkerCmd,1>
-          (WorkerCmdType param_1,ParticleDeferredPhysicsWorkerCmd (*param_2) [1],
-          ulong64 (*param_3) [1],WorkerCmdFlags param_4,_func___cdecl_void_void_ptr *param_5,
-          _func___cdecl_bool_void_ptr *param_6,char *param_7)
+          (WorkerCmdType cmdType,ParticleDeferredPhysicsWorkerCmd (*cmdBuffer) [1],
+          ulong64 (*cmdBufferHash) [1],WorkerCmdFlags flags,_func___cdecl_void_void_ptr *callback,
+          _func___cdecl_bool_void_ptr *busyFunc,char *name)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (s_workerCmds[(int)param_1].buf != (uchar *)0x0) {
+  if (s_workerCmds[(int)cmdType].buf != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1ae,
                        ASSERT_TYPE_ASSERT,"(workerCmds->buf == nullptr)","%s");
   }
-  s_workerCmds[(int)param_1].callback = param_5;
-  s_workerCmds[(int)param_1].busyFunc = param_6;
-  s_workerCmds[(int)param_1].name = param_7;
-  s_workerCmds[(int)param_1].buf = (uchar *)param_2;
-  s_workerCmds[(int)param_1].bufSize = 4;
-  s_workerCmds[(int)param_1].dataSize = 4;
-  s_workerCmds[(int)param_1].flags = param_4;
-  s_workerCmds[(int)param_1].bufHash = *param_3;
-  if ((param_4 & RESTRICT_CONCURRENCY) == NONE) {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) == NONE) {
-      s_workerCmdThreadCount[(int)param_1] = 0x7fffffff;
-      s_workerCmdThreadCountLimit[(int)param_1] = 0x7fffffff;
+  s_workerCmds[(int)cmdType].callback = callback;
+  s_workerCmds[(int)cmdType].busyFunc = busyFunc;
+  s_workerCmds[(int)cmdType].name = name;
+  s_workerCmds[(int)cmdType].buf = (uchar *)cmdBuffer;
+  s_workerCmds[(int)cmdType].bufSize = 4;
+  s_workerCmds[(int)cmdType].dataSize = 4;
+  s_workerCmds[(int)cmdType].flags = flags;
+  s_workerCmds[(int)cmdType].bufHash = *cmdBufferHash;
+  if ((flags & RESTRICT_CONCURRENCY) == NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) == NONE) {
+      s_workerCmdThreadCount[(int)cmdType] = 0x7fffffff;
+      s_workerCmdThreadCountLimit[(int)cmdType] = 0x7fffffff;
     }
     else {
-      uVar1 = s_workerCmds[(int)param_1].bufSize;
-      uVar2 = s_workerCmds[(int)param_1].dataSize;
-      s_workerCmdThreadCount[(int)param_1] = 1;
-      s_workerCmdThreadCountLimit[(int)param_1] = uVar1 / uVar2;
+      uVar1 = s_workerCmds[(int)cmdType].bufSize;
+      uVar2 = s_workerCmds[(int)cmdType].dataSize;
+      s_workerCmdThreadCount[(int)cmdType] = 1;
+      s_workerCmdThreadCountLimit[(int)cmdType] = uVar1 / uVar2;
     }
   }
   else {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) != NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) != NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1c3,
                          ASSERT_TYPE_ASSERT,
                          "(( workerCmds->flags & WorkerCmdFlags::EXCLUSIVE_INTERACTIONS ) == WorkerCmdFlags::NONE)"
                          ,"%s");
     }
-    s_workerCmdThreadCount[(int)param_1] = 1;
-    s_workerCmdThreadCountLimit[(int)param_1] = 1;
+    s_workerCmdThreadCount[(int)cmdType] = 1;
+    s_workerCmdThreadCountLimit[(int)cmdType] = 1;
   }
   return;
 }
@@ -6573,49 +6578,49 @@ Sys_InitWorkerCmd<ParticleDeferredPhysicsWorkerCmd,1>
 
 void __cdecl
 Sys_InitWorkerCmd<ParticleSystemRestoreInfo,32>
-          (WorkerCmdType param_1,ParticleSystemRestoreInfo (*param_2) [32],ulong64 (*param_3) [32],
-          WorkerCmdFlags param_4,_func___cdecl_void_void_ptr *param_5,
-          _func___cdecl_bool_void_ptr *param_6,char *param_7)
+          (WorkerCmdType cmdType,ParticleSystemRestoreInfo (*cmdBuffer) [32],
+          ulong64 (*cmdBufferHash) [32],WorkerCmdFlags flags,_func___cdecl_void_void_ptr *callback,
+          _func___cdecl_bool_void_ptr *busyFunc,char *name)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (s_workerCmds[(int)param_1].buf != (uchar *)0x0) {
+  if (s_workerCmds[(int)cmdType].buf != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1ae,
                        ASSERT_TYPE_ASSERT,"(workerCmds->buf == nullptr)","%s");
   }
-  s_workerCmds[(int)param_1].callback = param_5;
-  s_workerCmds[(int)param_1].busyFunc = param_6;
-  s_workerCmds[(int)param_1].name = param_7;
-  s_workerCmds[(int)param_1].buf = (uchar *)param_2;
-  s_workerCmds[(int)param_1].bufSize = 0x1000;
-  s_workerCmds[(int)param_1].dataSize = 0x80;
-  s_workerCmds[(int)param_1].flags = param_4;
-  s_workerCmds[(int)param_1].bufHash = *param_3;
-  if ((param_4 & RESTRICT_CONCURRENCY) == NONE) {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) == NONE) {
-      s_workerCmdThreadCount[(int)param_1] = 0x7fffffff;
-      s_workerCmdThreadCountLimit[(int)param_1] = 0x7fffffff;
+  s_workerCmds[(int)cmdType].callback = callback;
+  s_workerCmds[(int)cmdType].busyFunc = busyFunc;
+  s_workerCmds[(int)cmdType].name = name;
+  s_workerCmds[(int)cmdType].buf = (uchar *)cmdBuffer;
+  s_workerCmds[(int)cmdType].bufSize = 0x1000;
+  s_workerCmds[(int)cmdType].dataSize = 0x80;
+  s_workerCmds[(int)cmdType].flags = flags;
+  s_workerCmds[(int)cmdType].bufHash = *cmdBufferHash;
+  if ((flags & RESTRICT_CONCURRENCY) == NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) == NONE) {
+      s_workerCmdThreadCount[(int)cmdType] = 0x7fffffff;
+      s_workerCmdThreadCountLimit[(int)cmdType] = 0x7fffffff;
     }
     else {
-      uVar1 = s_workerCmds[(int)param_1].bufSize;
-      uVar2 = s_workerCmds[(int)param_1].dataSize;
-      s_workerCmdThreadCount[(int)param_1] = 0x20;
-      s_workerCmdThreadCountLimit[(int)param_1] = uVar1 / uVar2;
+      uVar1 = s_workerCmds[(int)cmdType].bufSize;
+      uVar2 = s_workerCmds[(int)cmdType].dataSize;
+      s_workerCmdThreadCount[(int)cmdType] = 0x20;
+      s_workerCmdThreadCountLimit[(int)cmdType] = uVar1 / uVar2;
     }
   }
   else {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) != NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) != NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1c3,
                          ASSERT_TYPE_ASSERT,
                          "(( workerCmds->flags & WorkerCmdFlags::EXCLUSIVE_INTERACTIONS ) == WorkerCmdFlags::NONE)"
                          ,"%s");
     }
-    s_workerCmdThreadCount[(int)param_1] = 1;
-    s_workerCmdThreadCountLimit[(int)param_1] = 1;
+    s_workerCmdThreadCount[(int)cmdType] = 1;
+    s_workerCmdThreadCountLimit[(int)cmdType] = 1;
   }
   return;
 }
@@ -6628,49 +6633,49 @@ Sys_InitWorkerCmd<ParticleSystemRestoreInfo,32>
 
 void __cdecl
 Sys_InitWorkerCmd<PhysicsFX_PlaySoundsCmdData,2>
-          (WorkerCmdType param_1,PhysicsFX_PlaySoundsCmdData (*param_2) [2],ulong64 (*param_3) [2],
-          WorkerCmdFlags param_4,_func___cdecl_void_void_ptr *param_5,
-          _func___cdecl_bool_void_ptr *param_6,char *param_7)
+          (WorkerCmdType cmdType,PhysicsFX_PlaySoundsCmdData (*cmdBuffer) [2],
+          ulong64 (*cmdBufferHash) [2],WorkerCmdFlags flags,_func___cdecl_void_void_ptr *callback,
+          _func___cdecl_bool_void_ptr *busyFunc,char *name)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (s_workerCmds[(int)param_1].buf != (uchar *)0x0) {
+  if (s_workerCmds[(int)cmdType].buf != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1ae,
                        ASSERT_TYPE_ASSERT,"(workerCmds->buf == nullptr)","%s");
   }
-  s_workerCmds[(int)param_1].callback = param_5;
-  s_workerCmds[(int)param_1].busyFunc = param_6;
-  s_workerCmds[(int)param_1].name = param_7;
-  s_workerCmds[(int)param_1].buf = (uchar *)param_2;
-  s_workerCmds[(int)param_1].bufSize = 8;
-  s_workerCmds[(int)param_1].dataSize = 4;
-  s_workerCmds[(int)param_1].flags = param_4;
-  s_workerCmds[(int)param_1].bufHash = *param_3;
-  if ((param_4 & RESTRICT_CONCURRENCY) == NONE) {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) == NONE) {
-      s_workerCmdThreadCount[(int)param_1] = 0x7fffffff;
-      s_workerCmdThreadCountLimit[(int)param_1] = 0x7fffffff;
+  s_workerCmds[(int)cmdType].callback = callback;
+  s_workerCmds[(int)cmdType].busyFunc = busyFunc;
+  s_workerCmds[(int)cmdType].name = name;
+  s_workerCmds[(int)cmdType].buf = (uchar *)cmdBuffer;
+  s_workerCmds[(int)cmdType].bufSize = 8;
+  s_workerCmds[(int)cmdType].dataSize = 4;
+  s_workerCmds[(int)cmdType].flags = flags;
+  s_workerCmds[(int)cmdType].bufHash = *cmdBufferHash;
+  if ((flags & RESTRICT_CONCURRENCY) == NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) == NONE) {
+      s_workerCmdThreadCount[(int)cmdType] = 0x7fffffff;
+      s_workerCmdThreadCountLimit[(int)cmdType] = 0x7fffffff;
     }
     else {
-      uVar1 = s_workerCmds[(int)param_1].bufSize;
-      uVar2 = s_workerCmds[(int)param_1].dataSize;
-      s_workerCmdThreadCount[(int)param_1] = 2;
-      s_workerCmdThreadCountLimit[(int)param_1] = uVar1 / uVar2;
+      uVar1 = s_workerCmds[(int)cmdType].bufSize;
+      uVar2 = s_workerCmds[(int)cmdType].dataSize;
+      s_workerCmdThreadCount[(int)cmdType] = 2;
+      s_workerCmdThreadCountLimit[(int)cmdType] = uVar1 / uVar2;
     }
   }
   else {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) != NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) != NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1c3,
                          ASSERT_TYPE_ASSERT,
                          "(( workerCmds->flags & WorkerCmdFlags::EXCLUSIVE_INTERACTIONS ) == WorkerCmdFlags::NONE)"
                          ,"%s");
     }
-    s_workerCmdThreadCount[(int)param_1] = 1;
-    s_workerCmdThreadCountLimit[(int)param_1] = 1;
+    s_workerCmdThreadCount[(int)cmdType] = 1;
+    s_workerCmdThreadCountLimit[(int)cmdType] = 1;
   }
   return;
 }
@@ -6683,49 +6688,49 @@ Sys_InitWorkerCmd<PhysicsFX_PlaySoundsCmdData,2>
 
 void __cdecl
 Sys_InitWorkerCmd<Physics_StepWorldCmd,12>
-          (WorkerCmdType param_1,Physics_StepWorldCmd (*param_2) [12],ulong64 (*param_3) [12],
-          WorkerCmdFlags param_4,_func___cdecl_void_void_ptr *param_5,
-          _func___cdecl_bool_void_ptr *param_6,char *param_7)
+          (WorkerCmdType cmdType,Physics_StepWorldCmd (*cmdBuffer) [12],
+          ulong64 (*cmdBufferHash) [12],WorkerCmdFlags flags,_func___cdecl_void_void_ptr *callback,
+          _func___cdecl_bool_void_ptr *busyFunc,char *name)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (s_workerCmds[(int)param_1].buf != (uchar *)0x0) {
+  if (s_workerCmds[(int)cmdType].buf != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1ae,
                        ASSERT_TYPE_ASSERT,"(workerCmds->buf == nullptr)","%s");
   }
-  s_workerCmds[(int)param_1].callback = param_5;
-  s_workerCmds[(int)param_1].busyFunc = param_6;
-  s_workerCmds[(int)param_1].name = param_7;
-  s_workerCmds[(int)param_1].buf = (uchar *)param_2;
-  s_workerCmds[(int)param_1].bufSize = 0xf0;
-  s_workerCmds[(int)param_1].dataSize = 0x14;
-  s_workerCmds[(int)param_1].flags = param_4;
-  s_workerCmds[(int)param_1].bufHash = *param_3;
-  if ((param_4 & RESTRICT_CONCURRENCY) == NONE) {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) == NONE) {
-      s_workerCmdThreadCount[(int)param_1] = 0x7fffffff;
-      s_workerCmdThreadCountLimit[(int)param_1] = 0x7fffffff;
+  s_workerCmds[(int)cmdType].callback = callback;
+  s_workerCmds[(int)cmdType].busyFunc = busyFunc;
+  s_workerCmds[(int)cmdType].name = name;
+  s_workerCmds[(int)cmdType].buf = (uchar *)cmdBuffer;
+  s_workerCmds[(int)cmdType].bufSize = 0xf0;
+  s_workerCmds[(int)cmdType].dataSize = 0x14;
+  s_workerCmds[(int)cmdType].flags = flags;
+  s_workerCmds[(int)cmdType].bufHash = *cmdBufferHash;
+  if ((flags & RESTRICT_CONCURRENCY) == NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) == NONE) {
+      s_workerCmdThreadCount[(int)cmdType] = 0x7fffffff;
+      s_workerCmdThreadCountLimit[(int)cmdType] = 0x7fffffff;
     }
     else {
-      uVar1 = s_workerCmds[(int)param_1].bufSize;
-      uVar2 = s_workerCmds[(int)param_1].dataSize;
-      s_workerCmdThreadCount[(int)param_1] = 0xc;
-      s_workerCmdThreadCountLimit[(int)param_1] = uVar1 / uVar2;
+      uVar1 = s_workerCmds[(int)cmdType].bufSize;
+      uVar2 = s_workerCmds[(int)cmdType].dataSize;
+      s_workerCmdThreadCount[(int)cmdType] = 0xc;
+      s_workerCmdThreadCountLimit[(int)cmdType] = uVar1 / uVar2;
     }
   }
   else {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) != NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) != NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1c3,
                          ASSERT_TYPE_ASSERT,
                          "(( workerCmds->flags & WorkerCmdFlags::EXCLUSIVE_INTERACTIONS ) == WorkerCmdFlags::NONE)"
                          ,"%s");
     }
-    s_workerCmdThreadCount[(int)param_1] = 1;
-    s_workerCmdThreadCountLimit[(int)param_1] = 1;
+    s_workerCmdThreadCount[(int)cmdType] = 1;
+    s_workerCmdThreadCountLimit[(int)cmdType] = 1;
   }
   return;
 }
@@ -6738,49 +6743,49 @@ Sys_InitWorkerCmd<Physics_StepWorldCmd,12>
 
 void __cdecl
 Sys_InitWorkerCmd<Physics_TaskCmd,256>
-          (WorkerCmdType param_1,Physics_TaskCmd (*param_2) [256],ulong64 (*param_3) [256],
-          WorkerCmdFlags param_4,_func___cdecl_void_void_ptr *param_5,
-          _func___cdecl_bool_void_ptr *param_6,char *param_7)
+          (WorkerCmdType cmdType,Physics_TaskCmd (*cmdBuffer) [256],ulong64 (*cmdBufferHash) [256],
+          WorkerCmdFlags flags,_func___cdecl_void_void_ptr *callback,
+          _func___cdecl_bool_void_ptr *busyFunc,char *name)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (s_workerCmds[(int)param_1].buf != (uchar *)0x0) {
+  if (s_workerCmds[(int)cmdType].buf != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1ae,
                        ASSERT_TYPE_ASSERT,"(workerCmds->buf == nullptr)","%s");
   }
-  s_workerCmds[(int)param_1].callback = param_5;
-  s_workerCmds[(int)param_1].busyFunc = param_6;
-  s_workerCmds[(int)param_1].name = param_7;
-  s_workerCmds[(int)param_1].buf = (uchar *)param_2;
-  s_workerCmds[(int)param_1].bufSize = 0x800;
-  s_workerCmds[(int)param_1].dataSize = 8;
-  s_workerCmds[(int)param_1].flags = param_4;
-  s_workerCmds[(int)param_1].bufHash = *param_3;
-  if ((param_4 & RESTRICT_CONCURRENCY) == NONE) {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) == NONE) {
-      s_workerCmdThreadCount[(int)param_1] = 0x7fffffff;
-      s_workerCmdThreadCountLimit[(int)param_1] = 0x7fffffff;
+  s_workerCmds[(int)cmdType].callback = callback;
+  s_workerCmds[(int)cmdType].busyFunc = busyFunc;
+  s_workerCmds[(int)cmdType].name = name;
+  s_workerCmds[(int)cmdType].buf = (uchar *)cmdBuffer;
+  s_workerCmds[(int)cmdType].bufSize = 0x800;
+  s_workerCmds[(int)cmdType].dataSize = 8;
+  s_workerCmds[(int)cmdType].flags = flags;
+  s_workerCmds[(int)cmdType].bufHash = *cmdBufferHash;
+  if ((flags & RESTRICT_CONCURRENCY) == NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) == NONE) {
+      s_workerCmdThreadCount[(int)cmdType] = 0x7fffffff;
+      s_workerCmdThreadCountLimit[(int)cmdType] = 0x7fffffff;
     }
     else {
-      uVar1 = s_workerCmds[(int)param_1].bufSize;
-      uVar2 = s_workerCmds[(int)param_1].dataSize;
-      s_workerCmdThreadCount[(int)param_1] = 0x100;
-      s_workerCmdThreadCountLimit[(int)param_1] = uVar1 / uVar2;
+      uVar1 = s_workerCmds[(int)cmdType].bufSize;
+      uVar2 = s_workerCmds[(int)cmdType].dataSize;
+      s_workerCmdThreadCount[(int)cmdType] = 0x100;
+      s_workerCmdThreadCountLimit[(int)cmdType] = uVar1 / uVar2;
     }
   }
   else {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) != NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) != NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1c3,
                          ASSERT_TYPE_ASSERT,
                          "(( workerCmds->flags & WorkerCmdFlags::EXCLUSIVE_INTERACTIONS ) == WorkerCmdFlags::NONE)"
                          ,"%s");
     }
-    s_workerCmdThreadCount[(int)param_1] = 1;
-    s_workerCmdThreadCountLimit[(int)param_1] = 1;
+    s_workerCmdThreadCount[(int)cmdType] = 1;
+    s_workerCmdThreadCountLimit[(int)cmdType] = 1;
   }
   return;
 }
@@ -6793,49 +6798,49 @@ Sys_InitWorkerCmd<Physics_TaskCmd,256>
 
 void __cdecl
 Sys_InitWorkerCmd<Physics_UpdateWorldCmd,6>
-          (WorkerCmdType param_1,Physics_UpdateWorldCmd (*param_2) [6],ulong64 (*param_3) [6],
-          WorkerCmdFlags param_4,_func___cdecl_void_void_ptr *param_5,
-          _func___cdecl_bool_void_ptr *param_6,char *param_7)
+          (WorkerCmdType cmdType,Physics_UpdateWorldCmd (*cmdBuffer) [6],
+          ulong64 (*cmdBufferHash) [6],WorkerCmdFlags flags,_func___cdecl_void_void_ptr *callback,
+          _func___cdecl_bool_void_ptr *busyFunc,char *name)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (s_workerCmds[(int)param_1].buf != (uchar *)0x0) {
+  if (s_workerCmds[(int)cmdType].buf != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1ae,
                        ASSERT_TYPE_ASSERT,"(workerCmds->buf == nullptr)","%s");
   }
-  s_workerCmds[(int)param_1].callback = param_5;
-  s_workerCmds[(int)param_1].busyFunc = param_6;
-  s_workerCmds[(int)param_1].name = param_7;
-  s_workerCmds[(int)param_1].buf = (uchar *)param_2;
-  s_workerCmds[(int)param_1].bufSize = 0x30;
-  s_workerCmds[(int)param_1].dataSize = 8;
-  s_workerCmds[(int)param_1].flags = param_4;
-  s_workerCmds[(int)param_1].bufHash = *param_3;
-  if ((param_4 & RESTRICT_CONCURRENCY) == NONE) {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) == NONE) {
-      s_workerCmdThreadCount[(int)param_1] = 0x7fffffff;
-      s_workerCmdThreadCountLimit[(int)param_1] = 0x7fffffff;
+  s_workerCmds[(int)cmdType].callback = callback;
+  s_workerCmds[(int)cmdType].busyFunc = busyFunc;
+  s_workerCmds[(int)cmdType].name = name;
+  s_workerCmds[(int)cmdType].buf = (uchar *)cmdBuffer;
+  s_workerCmds[(int)cmdType].bufSize = 0x30;
+  s_workerCmds[(int)cmdType].dataSize = 8;
+  s_workerCmds[(int)cmdType].flags = flags;
+  s_workerCmds[(int)cmdType].bufHash = *cmdBufferHash;
+  if ((flags & RESTRICT_CONCURRENCY) == NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) == NONE) {
+      s_workerCmdThreadCount[(int)cmdType] = 0x7fffffff;
+      s_workerCmdThreadCountLimit[(int)cmdType] = 0x7fffffff;
     }
     else {
-      uVar1 = s_workerCmds[(int)param_1].bufSize;
-      uVar2 = s_workerCmds[(int)param_1].dataSize;
-      s_workerCmdThreadCount[(int)param_1] = 6;
-      s_workerCmdThreadCountLimit[(int)param_1] = uVar1 / uVar2;
+      uVar1 = s_workerCmds[(int)cmdType].bufSize;
+      uVar2 = s_workerCmds[(int)cmdType].dataSize;
+      s_workerCmdThreadCount[(int)cmdType] = 6;
+      s_workerCmdThreadCountLimit[(int)cmdType] = uVar1 / uVar2;
     }
   }
   else {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) != NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) != NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1c3,
                          ASSERT_TYPE_ASSERT,
                          "(( workerCmds->flags & WorkerCmdFlags::EXCLUSIVE_INTERACTIONS ) == WorkerCmdFlags::NONE)"
                          ,"%s");
     }
-    s_workerCmdThreadCount[(int)param_1] = 1;
-    s_workerCmdThreadCountLimit[(int)param_1] = 1;
+    s_workerCmdThreadCount[(int)cmdType] = 1;
+    s_workerCmdThreadCountLimit[(int)cmdType] = 1;
   }
   return;
 }
@@ -6860,49 +6865,49 @@ Sys_InitWorkerCmd<Physics_UpdateWorldCmd,6>
 
 void __cdecl
 Sys_InitWorkerCmd<ProcessSModelCollectionsCmd,16>
-          (WorkerCmdType param_1,ProcessSModelCollectionsCmd (*param_2) [16],ulong64 (*param_3) [16]
-          ,WorkerCmdFlags param_4,_func___cdecl_void_void_ptr *param_5,
-          _func___cdecl_bool_void_ptr *param_6,char *param_7)
+          (WorkerCmdType cmdType,ProcessSModelCollectionsCmd (*cmdBuffer) [16],
+          ulong64 (*cmdBufferHash) [16],WorkerCmdFlags flags,_func___cdecl_void_void_ptr *callback,
+          _func___cdecl_bool_void_ptr *busyFunc,char *name)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (s_workerCmds[(int)param_1].buf != (uchar *)0x0) {
+  if (s_workerCmds[(int)cmdType].buf != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1ae,
                        ASSERT_TYPE_ASSERT,"(workerCmds->buf == nullptr)","%s");
   }
-  s_workerCmds[(int)param_1].callback = param_5;
-  s_workerCmds[(int)param_1].busyFunc = param_6;
-  s_workerCmds[(int)param_1].name = param_7;
-  s_workerCmds[(int)param_1].buf = (uchar *)param_2;
-  s_workerCmds[(int)param_1].bufSize = 0xe100;
-  s_workerCmds[(int)param_1].dataSize = 0xe10;
-  s_workerCmds[(int)param_1].flags = param_4;
-  s_workerCmds[(int)param_1].bufHash = *param_3;
-  if ((param_4 & RESTRICT_CONCURRENCY) == NONE) {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) == NONE) {
-      s_workerCmdThreadCount[(int)param_1] = 0x7fffffff;
-      s_workerCmdThreadCountLimit[(int)param_1] = 0x7fffffff;
+  s_workerCmds[(int)cmdType].callback = callback;
+  s_workerCmds[(int)cmdType].busyFunc = busyFunc;
+  s_workerCmds[(int)cmdType].name = name;
+  s_workerCmds[(int)cmdType].buf = (uchar *)cmdBuffer;
+  s_workerCmds[(int)cmdType].bufSize = 0xe100;
+  s_workerCmds[(int)cmdType].dataSize = 0xe10;
+  s_workerCmds[(int)cmdType].flags = flags;
+  s_workerCmds[(int)cmdType].bufHash = *cmdBufferHash;
+  if ((flags & RESTRICT_CONCURRENCY) == NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) == NONE) {
+      s_workerCmdThreadCount[(int)cmdType] = 0x7fffffff;
+      s_workerCmdThreadCountLimit[(int)cmdType] = 0x7fffffff;
     }
     else {
-      uVar1 = s_workerCmds[(int)param_1].bufSize;
-      uVar2 = s_workerCmds[(int)param_1].dataSize;
-      s_workerCmdThreadCount[(int)param_1] = 0x10;
-      s_workerCmdThreadCountLimit[(int)param_1] = uVar1 / uVar2;
+      uVar1 = s_workerCmds[(int)cmdType].bufSize;
+      uVar2 = s_workerCmds[(int)cmdType].dataSize;
+      s_workerCmdThreadCount[(int)cmdType] = 0x10;
+      s_workerCmdThreadCountLimit[(int)cmdType] = uVar1 / uVar2;
     }
   }
   else {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) != NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) != NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1c3,
                          ASSERT_TYPE_ASSERT,
                          "(( workerCmds->flags & WorkerCmdFlags::EXCLUSIVE_INTERACTIONS ) == WorkerCmdFlags::NONE)"
                          ,"%s");
     }
-    s_workerCmdThreadCount[(int)param_1] = 1;
-    s_workerCmdThreadCountLimit[(int)param_1] = 1;
+    s_workerCmdThreadCount[(int)cmdType] = 1;
+    s_workerCmdThreadCountLimit[(int)cmdType] = 1;
   }
   return;
 }
@@ -6927,49 +6932,49 @@ Sys_InitWorkerCmd<ProcessSModelCollectionsCmd,16>
 
 void __cdecl
 Sys_InitWorkerCmd<RB_TG_RenderTasksInfo,1>
-          (WorkerCmdType param_1,RB_TG_RenderTasksInfo (*param_2) [1],ulong64 (*param_3) [1],
-          WorkerCmdFlags param_4,_func___cdecl_void_void_ptr *param_5,
-          _func___cdecl_bool_void_ptr *param_6,char *param_7)
+          (WorkerCmdType cmdType,RB_TG_RenderTasksInfo (*cmdBuffer) [1],ulong64 (*cmdBufferHash) [1]
+          ,WorkerCmdFlags flags,_func___cdecl_void_void_ptr *callback,
+          _func___cdecl_bool_void_ptr *busyFunc,char *name)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (s_workerCmds[(int)param_1].buf != (uchar *)0x0) {
+  if (s_workerCmds[(int)cmdType].buf != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1ae,
                        ASSERT_TYPE_ASSERT,"(workerCmds->buf == nullptr)","%s");
   }
-  s_workerCmds[(int)param_1].callback = param_5;
-  s_workerCmds[(int)param_1].busyFunc = param_6;
-  s_workerCmds[(int)param_1].name = param_7;
-  s_workerCmds[(int)param_1].buf = (uchar *)param_2;
-  s_workerCmds[(int)param_1].bufSize = 0x38;
-  s_workerCmds[(int)param_1].dataSize = 0x38;
-  s_workerCmds[(int)param_1].flags = param_4;
-  s_workerCmds[(int)param_1].bufHash = *param_3;
-  if ((param_4 & RESTRICT_CONCURRENCY) == NONE) {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) == NONE) {
-      s_workerCmdThreadCount[(int)param_1] = 0x7fffffff;
-      s_workerCmdThreadCountLimit[(int)param_1] = 0x7fffffff;
+  s_workerCmds[(int)cmdType].callback = callback;
+  s_workerCmds[(int)cmdType].busyFunc = busyFunc;
+  s_workerCmds[(int)cmdType].name = name;
+  s_workerCmds[(int)cmdType].buf = (uchar *)cmdBuffer;
+  s_workerCmds[(int)cmdType].bufSize = 0x38;
+  s_workerCmds[(int)cmdType].dataSize = 0x38;
+  s_workerCmds[(int)cmdType].flags = flags;
+  s_workerCmds[(int)cmdType].bufHash = *cmdBufferHash;
+  if ((flags & RESTRICT_CONCURRENCY) == NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) == NONE) {
+      s_workerCmdThreadCount[(int)cmdType] = 0x7fffffff;
+      s_workerCmdThreadCountLimit[(int)cmdType] = 0x7fffffff;
     }
     else {
-      uVar1 = s_workerCmds[(int)param_1].bufSize;
-      uVar2 = s_workerCmds[(int)param_1].dataSize;
-      s_workerCmdThreadCount[(int)param_1] = 1;
-      s_workerCmdThreadCountLimit[(int)param_1] = uVar1 / uVar2;
+      uVar1 = s_workerCmds[(int)cmdType].bufSize;
+      uVar2 = s_workerCmds[(int)cmdType].dataSize;
+      s_workerCmdThreadCount[(int)cmdType] = 1;
+      s_workerCmdThreadCountLimit[(int)cmdType] = uVar1 / uVar2;
     }
   }
   else {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) != NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) != NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1c3,
                          ASSERT_TYPE_ASSERT,
                          "(( workerCmds->flags & WorkerCmdFlags::EXCLUSIVE_INTERACTIONS ) == WorkerCmdFlags::NONE)"
                          ,"%s");
     }
-    s_workerCmdThreadCount[(int)param_1] = 1;
-    s_workerCmdThreadCountLimit[(int)param_1] = 1;
+    s_workerCmdThreadCount[(int)cmdType] = 1;
+    s_workerCmdThreadCountLimit[(int)cmdType] = 1;
   }
   return;
 }
@@ -6982,49 +6987,49 @@ Sys_InitWorkerCmd<RB_TG_RenderTasksInfo,1>
 
 void __cdecl
 Sys_InitWorkerCmd<R_CGUmbraUpdateCmdData,1>
-          (WorkerCmdType param_1,R_CGUmbraUpdateCmdData (*param_2) [1],ulong64 (*param_3) [1],
-          WorkerCmdFlags param_4,_func___cdecl_void_void_ptr *param_5,
-          _func___cdecl_bool_void_ptr *param_6,char *param_7)
+          (WorkerCmdType cmdType,R_CGUmbraUpdateCmdData (*cmdBuffer) [1],
+          ulong64 (*cmdBufferHash) [1],WorkerCmdFlags flags,_func___cdecl_void_void_ptr *callback,
+          _func___cdecl_bool_void_ptr *busyFunc,char *name)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (s_workerCmds[(int)param_1].buf != (uchar *)0x0) {
+  if (s_workerCmds[(int)cmdType].buf != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1ae,
                        ASSERT_TYPE_ASSERT,"(workerCmds->buf == nullptr)","%s");
   }
-  s_workerCmds[(int)param_1].callback = param_5;
-  s_workerCmds[(int)param_1].busyFunc = param_6;
-  s_workerCmds[(int)param_1].name = param_7;
-  s_workerCmds[(int)param_1].buf = (uchar *)param_2;
-  s_workerCmds[(int)param_1].bufSize = 4;
-  s_workerCmds[(int)param_1].dataSize = 4;
-  s_workerCmds[(int)param_1].flags = param_4;
-  s_workerCmds[(int)param_1].bufHash = *param_3;
-  if ((param_4 & RESTRICT_CONCURRENCY) == NONE) {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) == NONE) {
-      s_workerCmdThreadCount[(int)param_1] = 0x7fffffff;
-      s_workerCmdThreadCountLimit[(int)param_1] = 0x7fffffff;
+  s_workerCmds[(int)cmdType].callback = callback;
+  s_workerCmds[(int)cmdType].busyFunc = busyFunc;
+  s_workerCmds[(int)cmdType].name = name;
+  s_workerCmds[(int)cmdType].buf = (uchar *)cmdBuffer;
+  s_workerCmds[(int)cmdType].bufSize = 4;
+  s_workerCmds[(int)cmdType].dataSize = 4;
+  s_workerCmds[(int)cmdType].flags = flags;
+  s_workerCmds[(int)cmdType].bufHash = *cmdBufferHash;
+  if ((flags & RESTRICT_CONCURRENCY) == NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) == NONE) {
+      s_workerCmdThreadCount[(int)cmdType] = 0x7fffffff;
+      s_workerCmdThreadCountLimit[(int)cmdType] = 0x7fffffff;
     }
     else {
-      uVar1 = s_workerCmds[(int)param_1].bufSize;
-      uVar2 = s_workerCmds[(int)param_1].dataSize;
-      s_workerCmdThreadCount[(int)param_1] = 1;
-      s_workerCmdThreadCountLimit[(int)param_1] = uVar1 / uVar2;
+      uVar1 = s_workerCmds[(int)cmdType].bufSize;
+      uVar2 = s_workerCmds[(int)cmdType].dataSize;
+      s_workerCmdThreadCount[(int)cmdType] = 1;
+      s_workerCmdThreadCountLimit[(int)cmdType] = uVar1 / uVar2;
     }
   }
   else {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) != NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) != NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1c3,
                          ASSERT_TYPE_ASSERT,
                          "(( workerCmds->flags & WorkerCmdFlags::EXCLUSIVE_INTERACTIONS ) == WorkerCmdFlags::NONE)"
                          ,"%s");
     }
-    s_workerCmdThreadCount[(int)param_1] = 1;
-    s_workerCmdThreadCountLimit[(int)param_1] = 1;
+    s_workerCmdThreadCount[(int)cmdType] = 1;
+    s_workerCmdThreadCountLimit[(int)cmdType] = 1;
   }
   return;
 }
@@ -7037,49 +7042,49 @@ Sys_InitWorkerCmd<R_CGUmbraUpdateCmdData,1>
 
 void __cdecl
 Sys_InitWorkerCmd<RagdollUpdateCmd,64>
-          (WorkerCmdType param_1,RagdollUpdateCmd (*param_2) [64],ulong64 (*param_3) [64],
-          WorkerCmdFlags param_4,_func___cdecl_void_void_ptr *param_5,
-          _func___cdecl_bool_void_ptr *param_6,char *param_7)
+          (WorkerCmdType cmdType,RagdollUpdateCmd (*cmdBuffer) [64],ulong64 (*cmdBufferHash) [64],
+          WorkerCmdFlags flags,_func___cdecl_void_void_ptr *callback,
+          _func___cdecl_bool_void_ptr *busyFunc,char *name)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (s_workerCmds[(int)param_1].buf != (uchar *)0x0) {
+  if (s_workerCmds[(int)cmdType].buf != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1ae,
                        ASSERT_TYPE_ASSERT,"(workerCmds->buf == nullptr)","%s");
   }
-  s_workerCmds[(int)param_1].callback = param_5;
-  s_workerCmds[(int)param_1].busyFunc = param_6;
-  s_workerCmds[(int)param_1].name = param_7;
-  s_workerCmds[(int)param_1].buf = (uchar *)param_2;
-  s_workerCmds[(int)param_1].bufSize = 0x300;
-  s_workerCmds[(int)param_1].dataSize = 0xc;
-  s_workerCmds[(int)param_1].flags = param_4;
-  s_workerCmds[(int)param_1].bufHash = *param_3;
-  if ((param_4 & RESTRICT_CONCURRENCY) == NONE) {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) == NONE) {
-      s_workerCmdThreadCount[(int)param_1] = 0x7fffffff;
-      s_workerCmdThreadCountLimit[(int)param_1] = 0x7fffffff;
+  s_workerCmds[(int)cmdType].callback = callback;
+  s_workerCmds[(int)cmdType].busyFunc = busyFunc;
+  s_workerCmds[(int)cmdType].name = name;
+  s_workerCmds[(int)cmdType].buf = (uchar *)cmdBuffer;
+  s_workerCmds[(int)cmdType].bufSize = 0x300;
+  s_workerCmds[(int)cmdType].dataSize = 0xc;
+  s_workerCmds[(int)cmdType].flags = flags;
+  s_workerCmds[(int)cmdType].bufHash = *cmdBufferHash;
+  if ((flags & RESTRICT_CONCURRENCY) == NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) == NONE) {
+      s_workerCmdThreadCount[(int)cmdType] = 0x7fffffff;
+      s_workerCmdThreadCountLimit[(int)cmdType] = 0x7fffffff;
     }
     else {
-      uVar1 = s_workerCmds[(int)param_1].bufSize;
-      uVar2 = s_workerCmds[(int)param_1].dataSize;
-      s_workerCmdThreadCount[(int)param_1] = 0x40;
-      s_workerCmdThreadCountLimit[(int)param_1] = uVar1 / uVar2;
+      uVar1 = s_workerCmds[(int)cmdType].bufSize;
+      uVar2 = s_workerCmds[(int)cmdType].dataSize;
+      s_workerCmdThreadCount[(int)cmdType] = 0x40;
+      s_workerCmdThreadCountLimit[(int)cmdType] = uVar1 / uVar2;
     }
   }
   else {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) != NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) != NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1c3,
                          ASSERT_TYPE_ASSERT,
                          "(( workerCmds->flags & WorkerCmdFlags::EXCLUSIVE_INTERACTIONS ) == WorkerCmdFlags::NONE)"
                          ,"%s");
     }
-    s_workerCmdThreadCount[(int)param_1] = 1;
-    s_workerCmdThreadCountLimit[(int)param_1] = 1;
+    s_workerCmdThreadCount[(int)cmdType] = 1;
+    s_workerCmdThreadCountLimit[(int)cmdType] = 1;
   }
   return;
 }
@@ -7104,49 +7109,49 @@ Sys_InitWorkerCmd<RagdollUpdateCmd,64>
 
 void __cdecl
 Sys_InitWorkerCmd<ReflectionProbeRelightingCmd,1>
-          (WorkerCmdType param_1,ReflectionProbeRelightingCmd (*param_2) [1],ulong64 (*param_3) [1],
-          WorkerCmdFlags param_4,_func___cdecl_void_void_ptr *param_5,
-          _func___cdecl_bool_void_ptr *param_6,char *param_7)
+          (WorkerCmdType cmdType,ReflectionProbeRelightingCmd (*cmdBuffer) [1],
+          ulong64 (*cmdBufferHash) [1],WorkerCmdFlags flags,_func___cdecl_void_void_ptr *callback,
+          _func___cdecl_bool_void_ptr *busyFunc,char *name)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (s_workerCmds[(int)param_1].buf != (uchar *)0x0) {
+  if (s_workerCmds[(int)cmdType].buf != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1ae,
                        ASSERT_TYPE_ASSERT,"(workerCmds->buf == nullptr)","%s");
   }
-  s_workerCmds[(int)param_1].callback = param_5;
-  s_workerCmds[(int)param_1].busyFunc = param_6;
-  s_workerCmds[(int)param_1].name = param_7;
-  s_workerCmds[(int)param_1].buf = (uchar *)param_2;
-  s_workerCmds[(int)param_1].bufSize = 400;
-  s_workerCmds[(int)param_1].dataSize = 400;
-  s_workerCmds[(int)param_1].flags = param_4;
-  s_workerCmds[(int)param_1].bufHash = *param_3;
-  if ((param_4 & RESTRICT_CONCURRENCY) == NONE) {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) == NONE) {
-      s_workerCmdThreadCount[(int)param_1] = 0x7fffffff;
-      s_workerCmdThreadCountLimit[(int)param_1] = 0x7fffffff;
+  s_workerCmds[(int)cmdType].callback = callback;
+  s_workerCmds[(int)cmdType].busyFunc = busyFunc;
+  s_workerCmds[(int)cmdType].name = name;
+  s_workerCmds[(int)cmdType].buf = (uchar *)cmdBuffer;
+  s_workerCmds[(int)cmdType].bufSize = 400;
+  s_workerCmds[(int)cmdType].dataSize = 400;
+  s_workerCmds[(int)cmdType].flags = flags;
+  s_workerCmds[(int)cmdType].bufHash = *cmdBufferHash;
+  if ((flags & RESTRICT_CONCURRENCY) == NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) == NONE) {
+      s_workerCmdThreadCount[(int)cmdType] = 0x7fffffff;
+      s_workerCmdThreadCountLimit[(int)cmdType] = 0x7fffffff;
     }
     else {
-      uVar1 = s_workerCmds[(int)param_1].bufSize;
-      uVar2 = s_workerCmds[(int)param_1].dataSize;
-      s_workerCmdThreadCount[(int)param_1] = 1;
-      s_workerCmdThreadCountLimit[(int)param_1] = uVar1 / uVar2;
+      uVar1 = s_workerCmds[(int)cmdType].bufSize;
+      uVar2 = s_workerCmds[(int)cmdType].dataSize;
+      s_workerCmdThreadCount[(int)cmdType] = 1;
+      s_workerCmdThreadCountLimit[(int)cmdType] = uVar1 / uVar2;
     }
   }
   else {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) != NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) != NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1c3,
                          ASSERT_TYPE_ASSERT,
                          "(( workerCmds->flags & WorkerCmdFlags::EXCLUSIVE_INTERACTIONS ) == WorkerCmdFlags::NONE)"
                          ,"%s");
     }
-    s_workerCmdThreadCount[(int)param_1] = 1;
-    s_workerCmdThreadCountLimit[(int)param_1] = 1;
+    s_workerCmdThreadCount[(int)cmdType] = 1;
+    s_workerCmdThreadCountLimit[(int)cmdType] = 1;
   }
   return;
 }
@@ -7171,49 +7176,49 @@ Sys_InitWorkerCmd<ReflectionProbeRelightingCmd,1>
 
 void __cdecl
 Sys_InitWorkerCmd<SceneEntCmd,1>
-          (WorkerCmdType param_1,SceneEntCmd (*param_2) [1],ulong64 (*param_3) [1],
-          WorkerCmdFlags param_4,_func___cdecl_void_void_ptr *param_5,
-          _func___cdecl_bool_void_ptr *param_6,char *param_7)
+          (WorkerCmdType cmdType,SceneEntCmd (*cmdBuffer) [1],ulong64 (*cmdBufferHash) [1],
+          WorkerCmdFlags flags,_func___cdecl_void_void_ptr *callback,
+          _func___cdecl_bool_void_ptr *busyFunc,char *name)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (s_workerCmds[(int)param_1].buf != (uchar *)0x0) {
+  if (s_workerCmds[(int)cmdType].buf != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1ae,
                        ASSERT_TYPE_ASSERT,"(workerCmds->buf == nullptr)","%s");
   }
-  s_workerCmds[(int)param_1].callback = param_5;
-  s_workerCmds[(int)param_1].busyFunc = param_6;
-  s_workerCmds[(int)param_1].name = param_7;
-  s_workerCmds[(int)param_1].buf = (uchar *)param_2;
-  s_workerCmds[(int)param_1].bufSize = 0x38;
-  s_workerCmds[(int)param_1].dataSize = 0x38;
-  s_workerCmds[(int)param_1].flags = param_4;
-  s_workerCmds[(int)param_1].bufHash = *param_3;
-  if ((param_4 & RESTRICT_CONCURRENCY) == NONE) {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) == NONE) {
-      s_workerCmdThreadCount[(int)param_1] = 0x7fffffff;
-      s_workerCmdThreadCountLimit[(int)param_1] = 0x7fffffff;
+  s_workerCmds[(int)cmdType].callback = callback;
+  s_workerCmds[(int)cmdType].busyFunc = busyFunc;
+  s_workerCmds[(int)cmdType].name = name;
+  s_workerCmds[(int)cmdType].buf = (uchar *)cmdBuffer;
+  s_workerCmds[(int)cmdType].bufSize = 0x38;
+  s_workerCmds[(int)cmdType].dataSize = 0x38;
+  s_workerCmds[(int)cmdType].flags = flags;
+  s_workerCmds[(int)cmdType].bufHash = *cmdBufferHash;
+  if ((flags & RESTRICT_CONCURRENCY) == NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) == NONE) {
+      s_workerCmdThreadCount[(int)cmdType] = 0x7fffffff;
+      s_workerCmdThreadCountLimit[(int)cmdType] = 0x7fffffff;
     }
     else {
-      uVar1 = s_workerCmds[(int)param_1].bufSize;
-      uVar2 = s_workerCmds[(int)param_1].dataSize;
-      s_workerCmdThreadCount[(int)param_1] = 1;
-      s_workerCmdThreadCountLimit[(int)param_1] = uVar1 / uVar2;
+      uVar1 = s_workerCmds[(int)cmdType].bufSize;
+      uVar2 = s_workerCmds[(int)cmdType].dataSize;
+      s_workerCmdThreadCount[(int)cmdType] = 1;
+      s_workerCmdThreadCountLimit[(int)cmdType] = uVar1 / uVar2;
     }
   }
   else {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) != NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) != NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1c3,
                          ASSERT_TYPE_ASSERT,
                          "(( workerCmds->flags & WorkerCmdFlags::EXCLUSIVE_INTERACTIONS ) == WorkerCmdFlags::NONE)"
                          ,"%s");
     }
-    s_workerCmdThreadCount[(int)param_1] = 1;
-    s_workerCmdThreadCountLimit[(int)param_1] = 1;
+    s_workerCmdThreadCount[(int)cmdType] = 1;
+    s_workerCmdThreadCountLimit[(int)cmdType] = 1;
   }
   return;
 }
@@ -7225,49 +7230,49 @@ Sys_InitWorkerCmd<SceneEntCmd,1>
 
 void __cdecl
 Sys_InitWorkerCmd<SkinXModelCmd,1024>
-          (WorkerCmdType param_1,SkinXModelCmd (*param_2) [1024],ulong64 (*param_3) [1024],
-          WorkerCmdFlags param_4,_func___cdecl_void_void_ptr *param_5,
-          _func___cdecl_bool_void_ptr *param_6,char *param_7)
+          (WorkerCmdType cmdType,SkinXModelCmd (*cmdBuffer) [1024],ulong64 (*cmdBufferHash) [1024],
+          WorkerCmdFlags flags,_func___cdecl_void_void_ptr *callback,
+          _func___cdecl_bool_void_ptr *busyFunc,char *name)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (s_workerCmds[(int)param_1].buf != (uchar *)0x0) {
+  if (s_workerCmds[(int)cmdType].buf != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1ae,
                        ASSERT_TYPE_ASSERT,"(workerCmds->buf == nullptr)","%s");
   }
-  s_workerCmds[(int)param_1].callback = param_5;
-  s_workerCmds[(int)param_1].busyFunc = param_6;
-  s_workerCmds[(int)param_1].name = param_7;
-  s_workerCmds[(int)param_1].buf = (uchar *)param_2;
-  s_workerCmds[(int)param_1].bufSize = 0x16000;
-  s_workerCmds[(int)param_1].dataSize = 0x58;
-  s_workerCmds[(int)param_1].flags = param_4;
-  s_workerCmds[(int)param_1].bufHash = *param_3;
-  if ((param_4 & RESTRICT_CONCURRENCY) == NONE) {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) == NONE) {
-      s_workerCmdThreadCount[(int)param_1] = 0x7fffffff;
-      s_workerCmdThreadCountLimit[(int)param_1] = 0x7fffffff;
+  s_workerCmds[(int)cmdType].callback = callback;
+  s_workerCmds[(int)cmdType].busyFunc = busyFunc;
+  s_workerCmds[(int)cmdType].name = name;
+  s_workerCmds[(int)cmdType].buf = (uchar *)cmdBuffer;
+  s_workerCmds[(int)cmdType].bufSize = 0x16000;
+  s_workerCmds[(int)cmdType].dataSize = 0x58;
+  s_workerCmds[(int)cmdType].flags = flags;
+  s_workerCmds[(int)cmdType].bufHash = *cmdBufferHash;
+  if ((flags & RESTRICT_CONCURRENCY) == NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) == NONE) {
+      s_workerCmdThreadCount[(int)cmdType] = 0x7fffffff;
+      s_workerCmdThreadCountLimit[(int)cmdType] = 0x7fffffff;
     }
     else {
-      uVar1 = s_workerCmds[(int)param_1].bufSize;
-      uVar2 = s_workerCmds[(int)param_1].dataSize;
-      s_workerCmdThreadCount[(int)param_1] = 0x400;
-      s_workerCmdThreadCountLimit[(int)param_1] = uVar1 / uVar2;
+      uVar1 = s_workerCmds[(int)cmdType].bufSize;
+      uVar2 = s_workerCmds[(int)cmdType].dataSize;
+      s_workerCmdThreadCount[(int)cmdType] = 0x400;
+      s_workerCmdThreadCountLimit[(int)cmdType] = uVar1 / uVar2;
     }
   }
   else {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) != NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) != NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1c3,
                          ASSERT_TYPE_ASSERT,
                          "(( workerCmds->flags & WorkerCmdFlags::EXCLUSIVE_INTERACTIONS ) == WorkerCmdFlags::NONE)"
                          ,"%s");
     }
-    s_workerCmdThreadCount[(int)param_1] = 1;
-    s_workerCmdThreadCountLimit[(int)param_1] = 1;
+    s_workerCmdThreadCount[(int)cmdType] = 1;
+    s_workerCmdThreadCountLimit[(int)cmdType] = 1;
   }
   return;
 }
@@ -7279,49 +7284,49 @@ Sys_InitWorkerCmd<SkinXModelCmd,1024>
 
 void __cdecl
 Sys_InitWorkerCmd<SndDeferredPlaybackWorkerCmd,1>
-          (WorkerCmdType param_1,SndDeferredPlaybackWorkerCmd (*param_2) [1],ulong64 (*param_3) [1],
-          WorkerCmdFlags param_4,_func___cdecl_void_void_ptr *param_5,
-          _func___cdecl_bool_void_ptr *param_6,char *param_7)
+          (WorkerCmdType cmdType,SndDeferredPlaybackWorkerCmd (*cmdBuffer) [1],
+          ulong64 (*cmdBufferHash) [1],WorkerCmdFlags flags,_func___cdecl_void_void_ptr *callback,
+          _func___cdecl_bool_void_ptr *busyFunc,char *name)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (s_workerCmds[(int)param_1].buf != (uchar *)0x0) {
+  if (s_workerCmds[(int)cmdType].buf != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1ae,
                        ASSERT_TYPE_ASSERT,"(workerCmds->buf == nullptr)","%s");
   }
-  s_workerCmds[(int)param_1].callback = param_5;
-  s_workerCmds[(int)param_1].busyFunc = param_6;
-  s_workerCmds[(int)param_1].name = param_7;
-  s_workerCmds[(int)param_1].buf = (uchar *)param_2;
-  s_workerCmds[(int)param_1].bufSize = 1;
-  s_workerCmds[(int)param_1].dataSize = 1;
-  s_workerCmds[(int)param_1].flags = param_4;
-  s_workerCmds[(int)param_1].bufHash = *param_3;
-  if ((param_4 & RESTRICT_CONCURRENCY) == NONE) {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) == NONE) {
-      s_workerCmdThreadCount[(int)param_1] = 0x7fffffff;
-      s_workerCmdThreadCountLimit[(int)param_1] = 0x7fffffff;
+  s_workerCmds[(int)cmdType].callback = callback;
+  s_workerCmds[(int)cmdType].busyFunc = busyFunc;
+  s_workerCmds[(int)cmdType].name = name;
+  s_workerCmds[(int)cmdType].buf = (uchar *)cmdBuffer;
+  s_workerCmds[(int)cmdType].bufSize = 1;
+  s_workerCmds[(int)cmdType].dataSize = 1;
+  s_workerCmds[(int)cmdType].flags = flags;
+  s_workerCmds[(int)cmdType].bufHash = *cmdBufferHash;
+  if ((flags & RESTRICT_CONCURRENCY) == NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) == NONE) {
+      s_workerCmdThreadCount[(int)cmdType] = 0x7fffffff;
+      s_workerCmdThreadCountLimit[(int)cmdType] = 0x7fffffff;
     }
     else {
-      uVar1 = s_workerCmds[(int)param_1].bufSize;
-      uVar2 = s_workerCmds[(int)param_1].dataSize;
-      s_workerCmdThreadCount[(int)param_1] = 1;
-      s_workerCmdThreadCountLimit[(int)param_1] = uVar1 / uVar2;
+      uVar1 = s_workerCmds[(int)cmdType].bufSize;
+      uVar2 = s_workerCmds[(int)cmdType].dataSize;
+      s_workerCmdThreadCount[(int)cmdType] = 1;
+      s_workerCmdThreadCountLimit[(int)cmdType] = uVar1 / uVar2;
     }
   }
   else {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) != NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) != NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1c3,
                          ASSERT_TYPE_ASSERT,
                          "(( workerCmds->flags & WorkerCmdFlags::EXCLUSIVE_INTERACTIONS ) == WorkerCmdFlags::NONE)"
                          ,"%s");
     }
-    s_workerCmdThreadCount[(int)param_1] = 1;
-    s_workerCmdThreadCountLimit[(int)param_1] = 1;
+    s_workerCmdThreadCount[(int)cmdType] = 1;
+    s_workerCmdThreadCountLimit[(int)cmdType] = 1;
   }
   return;
 }
@@ -7333,49 +7338,49 @@ Sys_InitWorkerCmd<SndDeferredPlaybackWorkerCmd,1>
 
 void __cdecl
 Sys_InitWorkerCmd<SndDoorPropagationWorkerCmd,1>
-          (WorkerCmdType param_1,SndDoorPropagationWorkerCmd (*param_2) [1],ulong64 (*param_3) [1],
-          WorkerCmdFlags param_4,_func___cdecl_void_void_ptr *param_5,
-          _func___cdecl_bool_void_ptr *param_6,char *param_7)
+          (WorkerCmdType cmdType,SndDoorPropagationWorkerCmd (*cmdBuffer) [1],
+          ulong64 (*cmdBufferHash) [1],WorkerCmdFlags flags,_func___cdecl_void_void_ptr *callback,
+          _func___cdecl_bool_void_ptr *busyFunc,char *name)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (s_workerCmds[(int)param_1].buf != (uchar *)0x0) {
+  if (s_workerCmds[(int)cmdType].buf != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1ae,
                        ASSERT_TYPE_ASSERT,"(workerCmds->buf == nullptr)","%s");
   }
-  s_workerCmds[(int)param_1].callback = param_5;
-  s_workerCmds[(int)param_1].busyFunc = param_6;
-  s_workerCmds[(int)param_1].name = param_7;
-  s_workerCmds[(int)param_1].buf = (uchar *)param_2;
-  s_workerCmds[(int)param_1].bufSize = 1;
-  s_workerCmds[(int)param_1].dataSize = 1;
-  s_workerCmds[(int)param_1].flags = param_4;
-  s_workerCmds[(int)param_1].bufHash = *param_3;
-  if ((param_4 & RESTRICT_CONCURRENCY) == NONE) {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) == NONE) {
-      s_workerCmdThreadCount[(int)param_1] = 0x7fffffff;
-      s_workerCmdThreadCountLimit[(int)param_1] = 0x7fffffff;
+  s_workerCmds[(int)cmdType].callback = callback;
+  s_workerCmds[(int)cmdType].busyFunc = busyFunc;
+  s_workerCmds[(int)cmdType].name = name;
+  s_workerCmds[(int)cmdType].buf = (uchar *)cmdBuffer;
+  s_workerCmds[(int)cmdType].bufSize = 1;
+  s_workerCmds[(int)cmdType].dataSize = 1;
+  s_workerCmds[(int)cmdType].flags = flags;
+  s_workerCmds[(int)cmdType].bufHash = *cmdBufferHash;
+  if ((flags & RESTRICT_CONCURRENCY) == NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) == NONE) {
+      s_workerCmdThreadCount[(int)cmdType] = 0x7fffffff;
+      s_workerCmdThreadCountLimit[(int)cmdType] = 0x7fffffff;
     }
     else {
-      uVar1 = s_workerCmds[(int)param_1].bufSize;
-      uVar2 = s_workerCmds[(int)param_1].dataSize;
-      s_workerCmdThreadCount[(int)param_1] = 1;
-      s_workerCmdThreadCountLimit[(int)param_1] = uVar1 / uVar2;
+      uVar1 = s_workerCmds[(int)cmdType].bufSize;
+      uVar2 = s_workerCmds[(int)cmdType].dataSize;
+      s_workerCmdThreadCount[(int)cmdType] = 1;
+      s_workerCmdThreadCountLimit[(int)cmdType] = uVar1 / uVar2;
     }
   }
   else {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) != NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) != NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1c3,
                          ASSERT_TYPE_ASSERT,
                          "(( workerCmds->flags & WorkerCmdFlags::EXCLUSIVE_INTERACTIONS ) == WorkerCmdFlags::NONE)"
                          ,"%s");
     }
-    s_workerCmdThreadCount[(int)param_1] = 1;
-    s_workerCmdThreadCountLimit[(int)param_1] = 1;
+    s_workerCmdThreadCount[(int)cmdType] = 1;
+    s_workerCmdThreadCountLimit[(int)cmdType] = 1;
   }
   return;
 }
@@ -7387,49 +7392,49 @@ Sys_InitWorkerCmd<SndDoorPropagationWorkerCmd,1>
 
 void __cdecl
 Sys_InitWorkerCmd<SndPropagationWorkerCmd,1>
-          (WorkerCmdType param_1,SndPropagationWorkerCmd (*param_2) [1],ulong64 (*param_3) [1],
-          WorkerCmdFlags param_4,_func___cdecl_void_void_ptr *param_5,
-          _func___cdecl_bool_void_ptr *param_6,char *param_7)
+          (WorkerCmdType cmdType,SndPropagationWorkerCmd (*cmdBuffer) [1],
+          ulong64 (*cmdBufferHash) [1],WorkerCmdFlags flags,_func___cdecl_void_void_ptr *callback,
+          _func___cdecl_bool_void_ptr *busyFunc,char *name)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (s_workerCmds[(int)param_1].buf != (uchar *)0x0) {
+  if (s_workerCmds[(int)cmdType].buf != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1ae,
                        ASSERT_TYPE_ASSERT,"(workerCmds->buf == nullptr)","%s");
   }
-  s_workerCmds[(int)param_1].callback = param_5;
-  s_workerCmds[(int)param_1].busyFunc = param_6;
-  s_workerCmds[(int)param_1].name = param_7;
-  s_workerCmds[(int)param_1].buf = (uchar *)param_2;
-  s_workerCmds[(int)param_1].bufSize = 0x30;
-  s_workerCmds[(int)param_1].dataSize = 0x30;
-  s_workerCmds[(int)param_1].flags = param_4;
-  s_workerCmds[(int)param_1].bufHash = *param_3;
-  if ((param_4 & RESTRICT_CONCURRENCY) == NONE) {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) == NONE) {
-      s_workerCmdThreadCount[(int)param_1] = 0x7fffffff;
-      s_workerCmdThreadCountLimit[(int)param_1] = 0x7fffffff;
+  s_workerCmds[(int)cmdType].callback = callback;
+  s_workerCmds[(int)cmdType].busyFunc = busyFunc;
+  s_workerCmds[(int)cmdType].name = name;
+  s_workerCmds[(int)cmdType].buf = (uchar *)cmdBuffer;
+  s_workerCmds[(int)cmdType].bufSize = 0x30;
+  s_workerCmds[(int)cmdType].dataSize = 0x30;
+  s_workerCmds[(int)cmdType].flags = flags;
+  s_workerCmds[(int)cmdType].bufHash = *cmdBufferHash;
+  if ((flags & RESTRICT_CONCURRENCY) == NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) == NONE) {
+      s_workerCmdThreadCount[(int)cmdType] = 0x7fffffff;
+      s_workerCmdThreadCountLimit[(int)cmdType] = 0x7fffffff;
     }
     else {
-      uVar1 = s_workerCmds[(int)param_1].bufSize;
-      uVar2 = s_workerCmds[(int)param_1].dataSize;
-      s_workerCmdThreadCount[(int)param_1] = 1;
-      s_workerCmdThreadCountLimit[(int)param_1] = uVar1 / uVar2;
+      uVar1 = s_workerCmds[(int)cmdType].bufSize;
+      uVar2 = s_workerCmds[(int)cmdType].dataSize;
+      s_workerCmdThreadCount[(int)cmdType] = 1;
+      s_workerCmdThreadCountLimit[(int)cmdType] = uVar1 / uVar2;
     }
   }
   else {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) != NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) != NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1c3,
                          ASSERT_TYPE_ASSERT,
                          "(( workerCmds->flags & WorkerCmdFlags::EXCLUSIVE_INTERACTIONS ) == WorkerCmdFlags::NONE)"
                          ,"%s");
     }
-    s_workerCmdThreadCount[(int)param_1] = 1;
-    s_workerCmdThreadCountLimit[(int)param_1] = 1;
+    s_workerCmdThreadCount[(int)cmdType] = 1;
+    s_workerCmdThreadCountLimit[(int)cmdType] = 1;
   }
   return;
 }
@@ -7442,49 +7447,49 @@ Sys_InitWorkerCmd<SndPropagationWorkerCmd,1>
 
 void __cdecl
 Sys_InitWorkerCmd<SndRaycastWorkerCmd,10>
-          (WorkerCmdType param_1,SndRaycastWorkerCmd (*param_2) [10],ulong64 (*param_3) [10],
-          WorkerCmdFlags param_4,_func___cdecl_void_void_ptr *param_5,
-          _func___cdecl_bool_void_ptr *param_6,char *param_7)
+          (WorkerCmdType cmdType,SndRaycastWorkerCmd (*cmdBuffer) [10],ulong64 (*cmdBufferHash) [10]
+          ,WorkerCmdFlags flags,_func___cdecl_void_void_ptr *callback,
+          _func___cdecl_bool_void_ptr *busyFunc,char *name)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (s_workerCmds[(int)param_1].buf != (uchar *)0x0) {
+  if (s_workerCmds[(int)cmdType].buf != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1ae,
                        ASSERT_TYPE_ASSERT,"(workerCmds->buf == nullptr)","%s");
   }
-  s_workerCmds[(int)param_1].callback = param_5;
-  s_workerCmds[(int)param_1].busyFunc = param_6;
-  s_workerCmds[(int)param_1].name = param_7;
-  s_workerCmds[(int)param_1].buf = (uchar *)param_2;
-  s_workerCmds[(int)param_1].bufSize = 2000;
-  s_workerCmds[(int)param_1].dataSize = 200;
-  s_workerCmds[(int)param_1].flags = param_4;
-  s_workerCmds[(int)param_1].bufHash = *param_3;
-  if ((param_4 & RESTRICT_CONCURRENCY) == NONE) {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) == NONE) {
-      s_workerCmdThreadCount[(int)param_1] = 0x7fffffff;
-      s_workerCmdThreadCountLimit[(int)param_1] = 0x7fffffff;
+  s_workerCmds[(int)cmdType].callback = callback;
+  s_workerCmds[(int)cmdType].busyFunc = busyFunc;
+  s_workerCmds[(int)cmdType].name = name;
+  s_workerCmds[(int)cmdType].buf = (uchar *)cmdBuffer;
+  s_workerCmds[(int)cmdType].bufSize = 2000;
+  s_workerCmds[(int)cmdType].dataSize = 200;
+  s_workerCmds[(int)cmdType].flags = flags;
+  s_workerCmds[(int)cmdType].bufHash = *cmdBufferHash;
+  if ((flags & RESTRICT_CONCURRENCY) == NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) == NONE) {
+      s_workerCmdThreadCount[(int)cmdType] = 0x7fffffff;
+      s_workerCmdThreadCountLimit[(int)cmdType] = 0x7fffffff;
     }
     else {
-      uVar1 = s_workerCmds[(int)param_1].bufSize;
-      uVar2 = s_workerCmds[(int)param_1].dataSize;
-      s_workerCmdThreadCount[(int)param_1] = 10;
-      s_workerCmdThreadCountLimit[(int)param_1] = uVar1 / uVar2;
+      uVar1 = s_workerCmds[(int)cmdType].bufSize;
+      uVar2 = s_workerCmds[(int)cmdType].dataSize;
+      s_workerCmdThreadCount[(int)cmdType] = 10;
+      s_workerCmdThreadCountLimit[(int)cmdType] = uVar1 / uVar2;
     }
   }
   else {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) != NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) != NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1c3,
                          ASSERT_TYPE_ASSERT,
                          "(( workerCmds->flags & WorkerCmdFlags::EXCLUSIVE_INTERACTIONS ) == WorkerCmdFlags::NONE)"
                          ,"%s");
     }
-    s_workerCmdThreadCount[(int)param_1] = 1;
-    s_workerCmdThreadCountLimit[(int)param_1] = 1;
+    s_workerCmdThreadCount[(int)cmdType] = 1;
+    s_workerCmdThreadCountLimit[(int)cmdType] = 1;
   }
   return;
 }
@@ -7496,49 +7501,49 @@ Sys_InitWorkerCmd<SndRaycastWorkerCmd,10>
 
 void __cdecl
 Sys_InitWorkerCmd<SndVoiceUpdateWorkerCmd,99>
-          (WorkerCmdType param_1,SndVoiceUpdateWorkerCmd (*param_2) [99],ulong64 (*param_3) [99],
-          WorkerCmdFlags param_4,_func___cdecl_void_void_ptr *param_5,
-          _func___cdecl_bool_void_ptr *param_6,char *param_7)
+          (WorkerCmdType cmdType,SndVoiceUpdateWorkerCmd (*cmdBuffer) [99],
+          ulong64 (*cmdBufferHash) [99],WorkerCmdFlags flags,_func___cdecl_void_void_ptr *callback,
+          _func___cdecl_bool_void_ptr *busyFunc,char *name)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (s_workerCmds[(int)param_1].buf != (uchar *)0x0) {
+  if (s_workerCmds[(int)cmdType].buf != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1ae,
                        ASSERT_TYPE_ASSERT,"(workerCmds->buf == nullptr)","%s");
   }
-  s_workerCmds[(int)param_1].callback = param_5;
-  s_workerCmds[(int)param_1].busyFunc = param_6;
-  s_workerCmds[(int)param_1].name = param_7;
-  s_workerCmds[(int)param_1].buf = (uchar *)param_2;
-  s_workerCmds[(int)param_1].bufSize = 0x4a4;
-  s_workerCmds[(int)param_1].dataSize = 0xc;
-  s_workerCmds[(int)param_1].flags = param_4;
-  s_workerCmds[(int)param_1].bufHash = *param_3;
-  if ((param_4 & RESTRICT_CONCURRENCY) == NONE) {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) == NONE) {
-      s_workerCmdThreadCount[(int)param_1] = 0x7fffffff;
-      s_workerCmdThreadCountLimit[(int)param_1] = 0x7fffffff;
+  s_workerCmds[(int)cmdType].callback = callback;
+  s_workerCmds[(int)cmdType].busyFunc = busyFunc;
+  s_workerCmds[(int)cmdType].name = name;
+  s_workerCmds[(int)cmdType].buf = (uchar *)cmdBuffer;
+  s_workerCmds[(int)cmdType].bufSize = 0x4a4;
+  s_workerCmds[(int)cmdType].dataSize = 0xc;
+  s_workerCmds[(int)cmdType].flags = flags;
+  s_workerCmds[(int)cmdType].bufHash = *cmdBufferHash;
+  if ((flags & RESTRICT_CONCURRENCY) == NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) == NONE) {
+      s_workerCmdThreadCount[(int)cmdType] = 0x7fffffff;
+      s_workerCmdThreadCountLimit[(int)cmdType] = 0x7fffffff;
     }
     else {
-      uVar1 = s_workerCmds[(int)param_1].bufSize;
-      uVar2 = s_workerCmds[(int)param_1].dataSize;
-      s_workerCmdThreadCount[(int)param_1] = 99;
-      s_workerCmdThreadCountLimit[(int)param_1] = uVar1 / uVar2;
+      uVar1 = s_workerCmds[(int)cmdType].bufSize;
+      uVar2 = s_workerCmds[(int)cmdType].dataSize;
+      s_workerCmdThreadCount[(int)cmdType] = 99;
+      s_workerCmdThreadCountLimit[(int)cmdType] = uVar1 / uVar2;
     }
   }
   else {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) != NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) != NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1c3,
                          ASSERT_TYPE_ASSERT,
                          "(( workerCmds->flags & WorkerCmdFlags::EXCLUSIVE_INTERACTIONS ) == WorkerCmdFlags::NONE)"
                          ,"%s");
     }
-    s_workerCmdThreadCount[(int)param_1] = 1;
-    s_workerCmdThreadCountLimit[(int)param_1] = 1;
+    s_workerCmdThreadCount[(int)cmdType] = 1;
+    s_workerCmdThreadCountLimit[(int)cmdType] = 1;
   }
   return;
 }
@@ -7551,49 +7556,49 @@ Sys_InitWorkerCmd<SndVoiceUpdateWorkerCmd,99>
 
 void __cdecl
 Sys_InitWorkerCmd<SndWeaponReflectionWorkerCmd,1>
-          (WorkerCmdType param_1,SndWeaponReflectionWorkerCmd (*param_2) [1],ulong64 (*param_3) [1],
-          WorkerCmdFlags param_4,_func___cdecl_void_void_ptr *param_5,
-          _func___cdecl_bool_void_ptr *param_6,char *param_7)
+          (WorkerCmdType cmdType,SndWeaponReflectionWorkerCmd (*cmdBuffer) [1],
+          ulong64 (*cmdBufferHash) [1],WorkerCmdFlags flags,_func___cdecl_void_void_ptr *callback,
+          _func___cdecl_bool_void_ptr *busyFunc,char *name)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (s_workerCmds[(int)param_1].buf != (uchar *)0x0) {
+  if (s_workerCmds[(int)cmdType].buf != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1ae,
                        ASSERT_TYPE_ASSERT,"(workerCmds->buf == nullptr)","%s");
   }
-  s_workerCmds[(int)param_1].callback = param_5;
-  s_workerCmds[(int)param_1].busyFunc = param_6;
-  s_workerCmds[(int)param_1].name = param_7;
-  s_workerCmds[(int)param_1].buf = (uchar *)param_2;
-  s_workerCmds[(int)param_1].bufSize = 0x1c;
-  s_workerCmds[(int)param_1].dataSize = 0x1c;
-  s_workerCmds[(int)param_1].flags = param_4;
-  s_workerCmds[(int)param_1].bufHash = *param_3;
-  if ((param_4 & RESTRICT_CONCURRENCY) == NONE) {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) == NONE) {
-      s_workerCmdThreadCount[(int)param_1] = 0x7fffffff;
-      s_workerCmdThreadCountLimit[(int)param_1] = 0x7fffffff;
+  s_workerCmds[(int)cmdType].callback = callback;
+  s_workerCmds[(int)cmdType].busyFunc = busyFunc;
+  s_workerCmds[(int)cmdType].name = name;
+  s_workerCmds[(int)cmdType].buf = (uchar *)cmdBuffer;
+  s_workerCmds[(int)cmdType].bufSize = 0x1c;
+  s_workerCmds[(int)cmdType].dataSize = 0x1c;
+  s_workerCmds[(int)cmdType].flags = flags;
+  s_workerCmds[(int)cmdType].bufHash = *cmdBufferHash;
+  if ((flags & RESTRICT_CONCURRENCY) == NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) == NONE) {
+      s_workerCmdThreadCount[(int)cmdType] = 0x7fffffff;
+      s_workerCmdThreadCountLimit[(int)cmdType] = 0x7fffffff;
     }
     else {
-      uVar1 = s_workerCmds[(int)param_1].bufSize;
-      uVar2 = s_workerCmds[(int)param_1].dataSize;
-      s_workerCmdThreadCount[(int)param_1] = 1;
-      s_workerCmdThreadCountLimit[(int)param_1] = uVar1 / uVar2;
+      uVar1 = s_workerCmds[(int)cmdType].bufSize;
+      uVar2 = s_workerCmds[(int)cmdType].dataSize;
+      s_workerCmdThreadCount[(int)cmdType] = 1;
+      s_workerCmdThreadCountLimit[(int)cmdType] = uVar1 / uVar2;
     }
   }
   else {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) != NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) != NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1c3,
                          ASSERT_TYPE_ASSERT,
                          "(( workerCmds->flags & WorkerCmdFlags::EXCLUSIVE_INTERACTIONS ) == WorkerCmdFlags::NONE)"
                          ,"%s");
     }
-    s_workerCmdThreadCount[(int)param_1] = 1;
-    s_workerCmdThreadCountLimit[(int)param_1] = 1;
+    s_workerCmdThreadCount[(int)cmdType] = 1;
+    s_workerCmdThreadCountLimit[(int)cmdType] = 1;
   }
   return;
 }
@@ -7605,49 +7610,49 @@ Sys_InitWorkerCmd<SndWeaponReflectionWorkerCmd,1>
 
 void __cdecl
 Sys_InitWorkerCmd<StreamBeginScreenUpdateCmd,1>
-          (WorkerCmdType param_1,StreamBeginScreenUpdateCmd (*param_2) [1],ulong64 (*param_3) [1],
-          WorkerCmdFlags param_4,_func___cdecl_void_void_ptr *param_5,
-          _func___cdecl_bool_void_ptr *param_6,char *param_7)
+          (WorkerCmdType cmdType,StreamBeginScreenUpdateCmd (*cmdBuffer) [1],
+          ulong64 (*cmdBufferHash) [1],WorkerCmdFlags flags,_func___cdecl_void_void_ptr *callback,
+          _func___cdecl_bool_void_ptr *busyFunc,char *name)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (s_workerCmds[(int)param_1].buf != (uchar *)0x0) {
+  if (s_workerCmds[(int)cmdType].buf != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1ae,
                        ASSERT_TYPE_ASSERT,"(workerCmds->buf == nullptr)","%s");
   }
-  s_workerCmds[(int)param_1].callback = param_5;
-  s_workerCmds[(int)param_1].busyFunc = param_6;
-  s_workerCmds[(int)param_1].name = param_7;
-  s_workerCmds[(int)param_1].buf = (uchar *)param_2;
-  s_workerCmds[(int)param_1].bufSize = 1;
-  s_workerCmds[(int)param_1].dataSize = 1;
-  s_workerCmds[(int)param_1].flags = param_4;
-  s_workerCmds[(int)param_1].bufHash = *param_3;
-  if ((param_4 & RESTRICT_CONCURRENCY) == NONE) {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) == NONE) {
-      s_workerCmdThreadCount[(int)param_1] = 0x7fffffff;
-      s_workerCmdThreadCountLimit[(int)param_1] = 0x7fffffff;
+  s_workerCmds[(int)cmdType].callback = callback;
+  s_workerCmds[(int)cmdType].busyFunc = busyFunc;
+  s_workerCmds[(int)cmdType].name = name;
+  s_workerCmds[(int)cmdType].buf = (uchar *)cmdBuffer;
+  s_workerCmds[(int)cmdType].bufSize = 1;
+  s_workerCmds[(int)cmdType].dataSize = 1;
+  s_workerCmds[(int)cmdType].flags = flags;
+  s_workerCmds[(int)cmdType].bufHash = *cmdBufferHash;
+  if ((flags & RESTRICT_CONCURRENCY) == NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) == NONE) {
+      s_workerCmdThreadCount[(int)cmdType] = 0x7fffffff;
+      s_workerCmdThreadCountLimit[(int)cmdType] = 0x7fffffff;
     }
     else {
-      uVar1 = s_workerCmds[(int)param_1].bufSize;
-      uVar2 = s_workerCmds[(int)param_1].dataSize;
-      s_workerCmdThreadCount[(int)param_1] = 1;
-      s_workerCmdThreadCountLimit[(int)param_1] = uVar1 / uVar2;
+      uVar1 = s_workerCmds[(int)cmdType].bufSize;
+      uVar2 = s_workerCmds[(int)cmdType].dataSize;
+      s_workerCmdThreadCount[(int)cmdType] = 1;
+      s_workerCmdThreadCountLimit[(int)cmdType] = uVar1 / uVar2;
     }
   }
   else {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) != NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) != NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1c3,
                          ASSERT_TYPE_ASSERT,
                          "(( workerCmds->flags & WorkerCmdFlags::EXCLUSIVE_INTERACTIONS ) == WorkerCmdFlags::NONE)"
                          ,"%s");
     }
-    s_workerCmdThreadCount[(int)param_1] = 1;
-    s_workerCmdThreadCountLimit[(int)param_1] = 1;
+    s_workerCmdThreadCount[(int)cmdType] = 1;
+    s_workerCmdThreadCountLimit[(int)cmdType] = 1;
   }
   return;
 }
@@ -7659,49 +7664,49 @@ Sys_InitWorkerCmd<StreamBeginScreenUpdateCmd,1>
 
 void __cdecl
 Sys_InitWorkerCmd<StreamCombineCmd,2>
-          (WorkerCmdType param_1,StreamCombineCmd (*param_2) [2],ulong64 (*param_3) [2],
-          WorkerCmdFlags param_4,_func___cdecl_void_void_ptr *param_5,
-          _func___cdecl_bool_void_ptr *param_6,char *param_7)
+          (WorkerCmdType cmdType,StreamCombineCmd (*cmdBuffer) [2],ulong64 (*cmdBufferHash) [2],
+          WorkerCmdFlags flags,_func___cdecl_void_void_ptr *callback,
+          _func___cdecl_bool_void_ptr *busyFunc,char *name)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (s_workerCmds[(int)param_1].buf != (uchar *)0x0) {
+  if (s_workerCmds[(int)cmdType].buf != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1ae,
                        ASSERT_TYPE_ASSERT,"(workerCmds->buf == nullptr)","%s");
   }
-  s_workerCmds[(int)param_1].callback = param_5;
-  s_workerCmds[(int)param_1].busyFunc = param_6;
-  s_workerCmds[(int)param_1].name = param_7;
-  s_workerCmds[(int)param_1].buf = (uchar *)param_2;
-  s_workerCmds[(int)param_1].bufSize = 8;
-  s_workerCmds[(int)param_1].dataSize = 4;
-  s_workerCmds[(int)param_1].flags = param_4;
-  s_workerCmds[(int)param_1].bufHash = *param_3;
-  if ((param_4 & RESTRICT_CONCURRENCY) == NONE) {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) == NONE) {
-      s_workerCmdThreadCount[(int)param_1] = 0x7fffffff;
-      s_workerCmdThreadCountLimit[(int)param_1] = 0x7fffffff;
+  s_workerCmds[(int)cmdType].callback = callback;
+  s_workerCmds[(int)cmdType].busyFunc = busyFunc;
+  s_workerCmds[(int)cmdType].name = name;
+  s_workerCmds[(int)cmdType].buf = (uchar *)cmdBuffer;
+  s_workerCmds[(int)cmdType].bufSize = 8;
+  s_workerCmds[(int)cmdType].dataSize = 4;
+  s_workerCmds[(int)cmdType].flags = flags;
+  s_workerCmds[(int)cmdType].bufHash = *cmdBufferHash;
+  if ((flags & RESTRICT_CONCURRENCY) == NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) == NONE) {
+      s_workerCmdThreadCount[(int)cmdType] = 0x7fffffff;
+      s_workerCmdThreadCountLimit[(int)cmdType] = 0x7fffffff;
     }
     else {
-      uVar1 = s_workerCmds[(int)param_1].bufSize;
-      uVar2 = s_workerCmds[(int)param_1].dataSize;
-      s_workerCmdThreadCount[(int)param_1] = 2;
-      s_workerCmdThreadCountLimit[(int)param_1] = uVar1 / uVar2;
+      uVar1 = s_workerCmds[(int)cmdType].bufSize;
+      uVar2 = s_workerCmds[(int)cmdType].dataSize;
+      s_workerCmdThreadCount[(int)cmdType] = 2;
+      s_workerCmdThreadCountLimit[(int)cmdType] = uVar1 / uVar2;
     }
   }
   else {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) != NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) != NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1c3,
                          ASSERT_TYPE_ASSERT,
                          "(( workerCmds->flags & WorkerCmdFlags::EXCLUSIVE_INTERACTIONS ) == WorkerCmdFlags::NONE)"
                          ,"%s");
     }
-    s_workerCmdThreadCount[(int)param_1] = 1;
-    s_workerCmdThreadCountLimit[(int)param_1] = 1;
+    s_workerCmdThreadCount[(int)cmdType] = 1;
+    s_workerCmdThreadCountLimit[(int)cmdType] = 1;
   }
   return;
 }
@@ -7714,49 +7719,49 @@ Sys_InitWorkerCmd<StreamCombineCmd,2>
 
 void __cdecl
 Sys_InitWorkerCmd<StreamDynamicUpdateCmd,1>
-          (WorkerCmdType param_1,StreamDynamicUpdateCmd (*param_2) [1],ulong64 (*param_3) [1],
-          WorkerCmdFlags param_4,_func___cdecl_void_void_ptr *param_5,
-          _func___cdecl_bool_void_ptr *param_6,char *param_7)
+          (WorkerCmdType cmdType,StreamDynamicUpdateCmd (*cmdBuffer) [1],
+          ulong64 (*cmdBufferHash) [1],WorkerCmdFlags flags,_func___cdecl_void_void_ptr *callback,
+          _func___cdecl_bool_void_ptr *busyFunc,char *name)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (s_workerCmds[(int)param_1].buf != (uchar *)0x0) {
+  if (s_workerCmds[(int)cmdType].buf != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1ae,
                        ASSERT_TYPE_ASSERT,"(workerCmds->buf == nullptr)","%s");
   }
-  s_workerCmds[(int)param_1].callback = param_5;
-  s_workerCmds[(int)param_1].busyFunc = param_6;
-  s_workerCmds[(int)param_1].name = param_7;
-  s_workerCmds[(int)param_1].buf = (uchar *)param_2;
-  s_workerCmds[(int)param_1].bufSize = 0x470;
-  s_workerCmds[(int)param_1].dataSize = 0x470;
-  s_workerCmds[(int)param_1].flags = param_4;
-  s_workerCmds[(int)param_1].bufHash = *param_3;
-  if ((param_4 & RESTRICT_CONCURRENCY) == NONE) {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) == NONE) {
-      s_workerCmdThreadCount[(int)param_1] = 0x7fffffff;
-      s_workerCmdThreadCountLimit[(int)param_1] = 0x7fffffff;
+  s_workerCmds[(int)cmdType].callback = callback;
+  s_workerCmds[(int)cmdType].busyFunc = busyFunc;
+  s_workerCmds[(int)cmdType].name = name;
+  s_workerCmds[(int)cmdType].buf = (uchar *)cmdBuffer;
+  s_workerCmds[(int)cmdType].bufSize = 0x470;
+  s_workerCmds[(int)cmdType].dataSize = 0x470;
+  s_workerCmds[(int)cmdType].flags = flags;
+  s_workerCmds[(int)cmdType].bufHash = *cmdBufferHash;
+  if ((flags & RESTRICT_CONCURRENCY) == NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) == NONE) {
+      s_workerCmdThreadCount[(int)cmdType] = 0x7fffffff;
+      s_workerCmdThreadCountLimit[(int)cmdType] = 0x7fffffff;
     }
     else {
-      uVar1 = s_workerCmds[(int)param_1].bufSize;
-      uVar2 = s_workerCmds[(int)param_1].dataSize;
-      s_workerCmdThreadCount[(int)param_1] = 1;
-      s_workerCmdThreadCountLimit[(int)param_1] = uVar1 / uVar2;
+      uVar1 = s_workerCmds[(int)cmdType].bufSize;
+      uVar2 = s_workerCmds[(int)cmdType].dataSize;
+      s_workerCmdThreadCount[(int)cmdType] = 1;
+      s_workerCmdThreadCountLimit[(int)cmdType] = uVar1 / uVar2;
     }
   }
   else {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) != NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) != NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1c3,
                          ASSERT_TYPE_ASSERT,
                          "(( workerCmds->flags & WorkerCmdFlags::EXCLUSIVE_INTERACTIONS ) == WorkerCmdFlags::NONE)"
                          ,"%s");
     }
-    s_workerCmdThreadCount[(int)param_1] = 1;
-    s_workerCmdThreadCountLimit[(int)param_1] = 1;
+    s_workerCmdThreadCount[(int)cmdType] = 1;
+    s_workerCmdThreadCountLimit[(int)cmdType] = 1;
   }
   return;
 }
@@ -7768,49 +7773,49 @@ Sys_InitWorkerCmd<StreamDynamicUpdateCmd,1>
 
 void __cdecl
 Sys_InitWorkerCmd<StreamSortCmd,1>
-          (WorkerCmdType param_1,StreamSortCmd (*param_2) [1],ulong64 (*param_3) [1],
-          WorkerCmdFlags param_4,_func___cdecl_void_void_ptr *param_5,
-          _func___cdecl_bool_void_ptr *param_6,char *param_7)
+          (WorkerCmdType cmdType,StreamSortCmd (*cmdBuffer) [1],ulong64 (*cmdBufferHash) [1],
+          WorkerCmdFlags flags,_func___cdecl_void_void_ptr *callback,
+          _func___cdecl_bool_void_ptr *busyFunc,char *name)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (s_workerCmds[(int)param_1].buf != (uchar *)0x0) {
+  if (s_workerCmds[(int)cmdType].buf != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1ae,
                        ASSERT_TYPE_ASSERT,"(workerCmds->buf == nullptr)","%s");
   }
-  s_workerCmds[(int)param_1].callback = param_5;
-  s_workerCmds[(int)param_1].busyFunc = param_6;
-  s_workerCmds[(int)param_1].name = param_7;
-  s_workerCmds[(int)param_1].buf = (uchar *)param_2;
-  s_workerCmds[(int)param_1].bufSize = 0x18;
-  s_workerCmds[(int)param_1].dataSize = 0x18;
-  s_workerCmds[(int)param_1].flags = param_4;
-  s_workerCmds[(int)param_1].bufHash = *param_3;
-  if ((param_4 & RESTRICT_CONCURRENCY) == NONE) {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) == NONE) {
-      s_workerCmdThreadCount[(int)param_1] = 0x7fffffff;
-      s_workerCmdThreadCountLimit[(int)param_1] = 0x7fffffff;
+  s_workerCmds[(int)cmdType].callback = callback;
+  s_workerCmds[(int)cmdType].busyFunc = busyFunc;
+  s_workerCmds[(int)cmdType].name = name;
+  s_workerCmds[(int)cmdType].buf = (uchar *)cmdBuffer;
+  s_workerCmds[(int)cmdType].bufSize = 0x18;
+  s_workerCmds[(int)cmdType].dataSize = 0x18;
+  s_workerCmds[(int)cmdType].flags = flags;
+  s_workerCmds[(int)cmdType].bufHash = *cmdBufferHash;
+  if ((flags & RESTRICT_CONCURRENCY) == NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) == NONE) {
+      s_workerCmdThreadCount[(int)cmdType] = 0x7fffffff;
+      s_workerCmdThreadCountLimit[(int)cmdType] = 0x7fffffff;
     }
     else {
-      uVar1 = s_workerCmds[(int)param_1].bufSize;
-      uVar2 = s_workerCmds[(int)param_1].dataSize;
-      s_workerCmdThreadCount[(int)param_1] = 1;
-      s_workerCmdThreadCountLimit[(int)param_1] = uVar1 / uVar2;
+      uVar1 = s_workerCmds[(int)cmdType].bufSize;
+      uVar2 = s_workerCmds[(int)cmdType].dataSize;
+      s_workerCmdThreadCount[(int)cmdType] = 1;
+      s_workerCmdThreadCountLimit[(int)cmdType] = uVar1 / uVar2;
     }
   }
   else {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) != NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) != NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1c3,
                          ASSERT_TYPE_ASSERT,
                          "(( workerCmds->flags & WorkerCmdFlags::EXCLUSIVE_INTERACTIONS ) == WorkerCmdFlags::NONE)"
                          ,"%s");
     }
-    s_workerCmdThreadCount[(int)param_1] = 1;
-    s_workerCmdThreadCountLimit[(int)param_1] = 1;
+    s_workerCmdThreadCount[(int)cmdType] = 1;
+    s_workerCmdThreadCountLimit[(int)cmdType] = 1;
   }
   return;
 }
@@ -7823,49 +7828,49 @@ Sys_InitWorkerCmd<StreamSortCmd,1>
 
 void __cdecl
 Sys_InitWorkerCmd<StreamStaticUpdateCmd,1>
-          (WorkerCmdType param_1,StreamStaticUpdateCmd (*param_2) [1],ulong64 (*param_3) [1],
-          WorkerCmdFlags param_4,_func___cdecl_void_void_ptr *param_5,
-          _func___cdecl_bool_void_ptr *param_6,char *param_7)
+          (WorkerCmdType cmdType,StreamStaticUpdateCmd (*cmdBuffer) [1],ulong64 (*cmdBufferHash) [1]
+          ,WorkerCmdFlags flags,_func___cdecl_void_void_ptr *callback,
+          _func___cdecl_bool_void_ptr *busyFunc,char *name)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (s_workerCmds[(int)param_1].buf != (uchar *)0x0) {
+  if (s_workerCmds[(int)cmdType].buf != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1ae,
                        ASSERT_TYPE_ASSERT,"(workerCmds->buf == nullptr)","%s");
   }
-  s_workerCmds[(int)param_1].callback = param_5;
-  s_workerCmds[(int)param_1].busyFunc = param_6;
-  s_workerCmds[(int)param_1].name = param_7;
-  s_workerCmds[(int)param_1].buf = (uchar *)param_2;
-  s_workerCmds[(int)param_1].bufSize = 0x460;
-  s_workerCmds[(int)param_1].dataSize = 0x460;
-  s_workerCmds[(int)param_1].flags = param_4;
-  s_workerCmds[(int)param_1].bufHash = *param_3;
-  if ((param_4 & RESTRICT_CONCURRENCY) == NONE) {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) == NONE) {
-      s_workerCmdThreadCount[(int)param_1] = 0x7fffffff;
-      s_workerCmdThreadCountLimit[(int)param_1] = 0x7fffffff;
+  s_workerCmds[(int)cmdType].callback = callback;
+  s_workerCmds[(int)cmdType].busyFunc = busyFunc;
+  s_workerCmds[(int)cmdType].name = name;
+  s_workerCmds[(int)cmdType].buf = (uchar *)cmdBuffer;
+  s_workerCmds[(int)cmdType].bufSize = 0x460;
+  s_workerCmds[(int)cmdType].dataSize = 0x460;
+  s_workerCmds[(int)cmdType].flags = flags;
+  s_workerCmds[(int)cmdType].bufHash = *cmdBufferHash;
+  if ((flags & RESTRICT_CONCURRENCY) == NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) == NONE) {
+      s_workerCmdThreadCount[(int)cmdType] = 0x7fffffff;
+      s_workerCmdThreadCountLimit[(int)cmdType] = 0x7fffffff;
     }
     else {
-      uVar1 = s_workerCmds[(int)param_1].bufSize;
-      uVar2 = s_workerCmds[(int)param_1].dataSize;
-      s_workerCmdThreadCount[(int)param_1] = 1;
-      s_workerCmdThreadCountLimit[(int)param_1] = uVar1 / uVar2;
+      uVar1 = s_workerCmds[(int)cmdType].bufSize;
+      uVar2 = s_workerCmds[(int)cmdType].dataSize;
+      s_workerCmdThreadCount[(int)cmdType] = 1;
+      s_workerCmdThreadCountLimit[(int)cmdType] = uVar1 / uVar2;
     }
   }
   else {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) != NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) != NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1c3,
                          ASSERT_TYPE_ASSERT,
                          "(( workerCmds->flags & WorkerCmdFlags::EXCLUSIVE_INTERACTIONS ) == WorkerCmdFlags::NONE)"
                          ,"%s");
     }
-    s_workerCmdThreadCount[(int)param_1] = 1;
-    s_workerCmdThreadCountLimit[(int)param_1] = 1;
+    s_workerCmdThreadCount[(int)cmdType] = 1;
+    s_workerCmdThreadCountLimit[(int)cmdType] = 1;
   }
   return;
 }
@@ -7892,49 +7897,49 @@ Sys_InitWorkerCmd<StreamStaticUpdateCmd,1>
 
 void __cdecl
 Sys_InitWorkerCmd<StreamTouchDObjCmd,256>
-          (WorkerCmdType param_1,StreamTouchDObjCmd (*param_2) [256],ulong64 (*param_3) [256],
-          WorkerCmdFlags param_4,_func___cdecl_void_void_ptr *param_5,
-          _func___cdecl_bool_void_ptr *param_6,char *param_7)
+          (WorkerCmdType cmdType,StreamTouchDObjCmd (*cmdBuffer) [256],
+          ulong64 (*cmdBufferHash) [256],WorkerCmdFlags flags,_func___cdecl_void_void_ptr *callback,
+          _func___cdecl_bool_void_ptr *busyFunc,char *name)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (s_workerCmds[(int)param_1].buf != (uchar *)0x0) {
+  if (s_workerCmds[(int)cmdType].buf != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1ae,
                        ASSERT_TYPE_ASSERT,"(workerCmds->buf == nullptr)","%s");
   }
-  s_workerCmds[(int)param_1].callback = param_5;
-  s_workerCmds[(int)param_1].busyFunc = param_6;
-  s_workerCmds[(int)param_1].name = param_7;
-  s_workerCmds[(int)param_1].buf = (uchar *)param_2;
-  s_workerCmds[(int)param_1].bufSize = 0xb000;
-  s_workerCmds[(int)param_1].dataSize = 0xb0;
-  s_workerCmds[(int)param_1].flags = param_4;
-  s_workerCmds[(int)param_1].bufHash = *param_3;
-  if ((param_4 & RESTRICT_CONCURRENCY) == NONE) {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) == NONE) {
-      s_workerCmdThreadCount[(int)param_1] = 0x7fffffff;
-      s_workerCmdThreadCountLimit[(int)param_1] = 0x7fffffff;
+  s_workerCmds[(int)cmdType].callback = callback;
+  s_workerCmds[(int)cmdType].busyFunc = busyFunc;
+  s_workerCmds[(int)cmdType].name = name;
+  s_workerCmds[(int)cmdType].buf = (uchar *)cmdBuffer;
+  s_workerCmds[(int)cmdType].bufSize = 0xb000;
+  s_workerCmds[(int)cmdType].dataSize = 0xb0;
+  s_workerCmds[(int)cmdType].flags = flags;
+  s_workerCmds[(int)cmdType].bufHash = *cmdBufferHash;
+  if ((flags & RESTRICT_CONCURRENCY) == NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) == NONE) {
+      s_workerCmdThreadCount[(int)cmdType] = 0x7fffffff;
+      s_workerCmdThreadCountLimit[(int)cmdType] = 0x7fffffff;
     }
     else {
-      uVar1 = s_workerCmds[(int)param_1].bufSize;
-      uVar2 = s_workerCmds[(int)param_1].dataSize;
-      s_workerCmdThreadCount[(int)param_1] = 0x100;
-      s_workerCmdThreadCountLimit[(int)param_1] = uVar1 / uVar2;
+      uVar1 = s_workerCmds[(int)cmdType].bufSize;
+      uVar2 = s_workerCmds[(int)cmdType].dataSize;
+      s_workerCmdThreadCount[(int)cmdType] = 0x100;
+      s_workerCmdThreadCountLimit[(int)cmdType] = uVar1 / uVar2;
     }
   }
   else {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) != NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) != NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1c3,
                          ASSERT_TYPE_ASSERT,
                          "(( workerCmds->flags & WorkerCmdFlags::EXCLUSIVE_INTERACTIONS ) == WorkerCmdFlags::NONE)"
                          ,"%s");
     }
-    s_workerCmdThreadCount[(int)param_1] = 1;
-    s_workerCmdThreadCountLimit[(int)param_1] = 1;
+    s_workerCmdThreadCount[(int)cmdType] = 1;
+    s_workerCmdThreadCountLimit[(int)cmdType] = 1;
   }
   return;
 }
@@ -7961,49 +7966,49 @@ Sys_InitWorkerCmd<StreamTouchDObjCmd,256>
 
 void __cdecl
 Sys_InitWorkerCmd<StreamTouchMaterialOverridesCmd,256>
-          (WorkerCmdType param_1,StreamTouchMaterialOverridesCmd (*param_2) [256],
-          ulong64 (*param_3) [256],WorkerCmdFlags param_4,_func___cdecl_void_void_ptr *param_5,
-          _func___cdecl_bool_void_ptr *param_6,char *param_7)
+          (WorkerCmdType cmdType,StreamTouchMaterialOverridesCmd (*cmdBuffer) [256],
+          ulong64 (*cmdBufferHash) [256],WorkerCmdFlags flags,_func___cdecl_void_void_ptr *callback,
+          _func___cdecl_bool_void_ptr *busyFunc,char *name)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (s_workerCmds[(int)param_1].buf != (uchar *)0x0) {
+  if (s_workerCmds[(int)cmdType].buf != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1ae,
                        ASSERT_TYPE_ASSERT,"(workerCmds->buf == nullptr)","%s");
   }
-  s_workerCmds[(int)param_1].callback = param_5;
-  s_workerCmds[(int)param_1].busyFunc = param_6;
-  s_workerCmds[(int)param_1].name = param_7;
-  s_workerCmds[(int)param_1].buf = (uchar *)param_2;
-  s_workerCmds[(int)param_1].bufSize = 0x21000;
-  s_workerCmds[(int)param_1].dataSize = 0x210;
-  s_workerCmds[(int)param_1].flags = param_4;
-  s_workerCmds[(int)param_1].bufHash = *param_3;
-  if ((param_4 & RESTRICT_CONCURRENCY) == NONE) {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) == NONE) {
-      s_workerCmdThreadCount[(int)param_1] = 0x7fffffff;
-      s_workerCmdThreadCountLimit[(int)param_1] = 0x7fffffff;
+  s_workerCmds[(int)cmdType].callback = callback;
+  s_workerCmds[(int)cmdType].busyFunc = busyFunc;
+  s_workerCmds[(int)cmdType].name = name;
+  s_workerCmds[(int)cmdType].buf = (uchar *)cmdBuffer;
+  s_workerCmds[(int)cmdType].bufSize = 0x21000;
+  s_workerCmds[(int)cmdType].dataSize = 0x210;
+  s_workerCmds[(int)cmdType].flags = flags;
+  s_workerCmds[(int)cmdType].bufHash = *cmdBufferHash;
+  if ((flags & RESTRICT_CONCURRENCY) == NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) == NONE) {
+      s_workerCmdThreadCount[(int)cmdType] = 0x7fffffff;
+      s_workerCmdThreadCountLimit[(int)cmdType] = 0x7fffffff;
     }
     else {
-      uVar1 = s_workerCmds[(int)param_1].bufSize;
-      uVar2 = s_workerCmds[(int)param_1].dataSize;
-      s_workerCmdThreadCount[(int)param_1] = 0x100;
-      s_workerCmdThreadCountLimit[(int)param_1] = uVar1 / uVar2;
+      uVar1 = s_workerCmds[(int)cmdType].bufSize;
+      uVar2 = s_workerCmds[(int)cmdType].dataSize;
+      s_workerCmdThreadCount[(int)cmdType] = 0x100;
+      s_workerCmdThreadCountLimit[(int)cmdType] = uVar1 / uVar2;
     }
   }
   else {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) != NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) != NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1c3,
                          ASSERT_TYPE_ASSERT,
                          "(( workerCmds->flags & WorkerCmdFlags::EXCLUSIVE_INTERACTIONS ) == WorkerCmdFlags::NONE)"
                          ,"%s");
     }
-    s_workerCmdThreadCount[(int)param_1] = 1;
-    s_workerCmdThreadCountLimit[(int)param_1] = 1;
+    s_workerCmdThreadCount[(int)cmdType] = 1;
+    s_workerCmdThreadCountLimit[(int)cmdType] = 1;
   }
   return;
 }
@@ -8016,49 +8021,49 @@ Sys_InitWorkerCmd<StreamTouchMaterialOverridesCmd,256>
 
 void __cdecl
 Sys_InitWorkerCmd<StreamTreeUpdateCmd,1>
-          (WorkerCmdType param_1,StreamTreeUpdateCmd (*param_2) [1],ulong64 (*param_3) [1],
-          WorkerCmdFlags param_4,_func___cdecl_void_void_ptr *param_5,
-          _func___cdecl_bool_void_ptr *param_6,char *param_7)
+          (WorkerCmdType cmdType,StreamTreeUpdateCmd (*cmdBuffer) [1],ulong64 (*cmdBufferHash) [1],
+          WorkerCmdFlags flags,_func___cdecl_void_void_ptr *callback,
+          _func___cdecl_bool_void_ptr *busyFunc,char *name)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (s_workerCmds[(int)param_1].buf != (uchar *)0x0) {
+  if (s_workerCmds[(int)cmdType].buf != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1ae,
                        ASSERT_TYPE_ASSERT,"(workerCmds->buf == nullptr)","%s");
   }
-  s_workerCmds[(int)param_1].callback = param_5;
-  s_workerCmds[(int)param_1].busyFunc = param_6;
-  s_workerCmds[(int)param_1].name = param_7;
-  s_workerCmds[(int)param_1].buf = (uchar *)param_2;
-  s_workerCmds[(int)param_1].bufSize = 0x470;
-  s_workerCmds[(int)param_1].dataSize = 0x470;
-  s_workerCmds[(int)param_1].flags = param_4;
-  s_workerCmds[(int)param_1].bufHash = *param_3;
-  if ((param_4 & RESTRICT_CONCURRENCY) == NONE) {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) == NONE) {
-      s_workerCmdThreadCount[(int)param_1] = 0x7fffffff;
-      s_workerCmdThreadCountLimit[(int)param_1] = 0x7fffffff;
+  s_workerCmds[(int)cmdType].callback = callback;
+  s_workerCmds[(int)cmdType].busyFunc = busyFunc;
+  s_workerCmds[(int)cmdType].name = name;
+  s_workerCmds[(int)cmdType].buf = (uchar *)cmdBuffer;
+  s_workerCmds[(int)cmdType].bufSize = 0x470;
+  s_workerCmds[(int)cmdType].dataSize = 0x470;
+  s_workerCmds[(int)cmdType].flags = flags;
+  s_workerCmds[(int)cmdType].bufHash = *cmdBufferHash;
+  if ((flags & RESTRICT_CONCURRENCY) == NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) == NONE) {
+      s_workerCmdThreadCount[(int)cmdType] = 0x7fffffff;
+      s_workerCmdThreadCountLimit[(int)cmdType] = 0x7fffffff;
     }
     else {
-      uVar1 = s_workerCmds[(int)param_1].bufSize;
-      uVar2 = s_workerCmds[(int)param_1].dataSize;
-      s_workerCmdThreadCount[(int)param_1] = 1;
-      s_workerCmdThreadCountLimit[(int)param_1] = uVar1 / uVar2;
+      uVar1 = s_workerCmds[(int)cmdType].bufSize;
+      uVar2 = s_workerCmds[(int)cmdType].dataSize;
+      s_workerCmdThreadCount[(int)cmdType] = 1;
+      s_workerCmdThreadCountLimit[(int)cmdType] = uVar1 / uVar2;
     }
   }
   else {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) != NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) != NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1c3,
                          ASSERT_TYPE_ASSERT,
                          "(( workerCmds->flags & WorkerCmdFlags::EXCLUSIVE_INTERACTIONS ) == WorkerCmdFlags::NONE)"
                          ,"%s");
     }
-    s_workerCmdThreadCount[(int)param_1] = 1;
-    s_workerCmdThreadCountLimit[(int)param_1] = 1;
+    s_workerCmdThreadCount[(int)cmdType] = 1;
+    s_workerCmdThreadCountLimit[(int)cmdType] = 1;
   }
   return;
 }
@@ -8070,49 +8075,49 @@ Sys_InitWorkerCmd<StreamTreeUpdateCmd,1>
 
 void __cdecl
 Sys_InitWorkerCmd<StreamUpdatePrimerCmd,16>
-          (WorkerCmdType param_1,StreamUpdatePrimerCmd (*param_2) [16],ulong64 (*param_3) [16],
-          WorkerCmdFlags param_4,_func___cdecl_void_void_ptr *param_5,
-          _func___cdecl_bool_void_ptr *param_6,char *param_7)
+          (WorkerCmdType cmdType,StreamUpdatePrimerCmd (*cmdBuffer) [16],
+          ulong64 (*cmdBufferHash) [16],WorkerCmdFlags flags,_func___cdecl_void_void_ptr *callback,
+          _func___cdecl_bool_void_ptr *busyFunc,char *name)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (s_workerCmds[(int)param_1].buf != (uchar *)0x0) {
+  if (s_workerCmds[(int)cmdType].buf != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1ae,
                        ASSERT_TYPE_ASSERT,"(workerCmds->buf == nullptr)","%s");
   }
-  s_workerCmds[(int)param_1].callback = param_5;
-  s_workerCmds[(int)param_1].busyFunc = param_6;
-  s_workerCmds[(int)param_1].name = param_7;
-  s_workerCmds[(int)param_1].buf = (uchar *)param_2;
-  s_workerCmds[(int)param_1].bufSize = 0x180;
-  s_workerCmds[(int)param_1].dataSize = 0x18;
-  s_workerCmds[(int)param_1].flags = param_4;
-  s_workerCmds[(int)param_1].bufHash = *param_3;
-  if ((param_4 & RESTRICT_CONCURRENCY) == NONE) {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) == NONE) {
-      s_workerCmdThreadCount[(int)param_1] = 0x7fffffff;
-      s_workerCmdThreadCountLimit[(int)param_1] = 0x7fffffff;
+  s_workerCmds[(int)cmdType].callback = callback;
+  s_workerCmds[(int)cmdType].busyFunc = busyFunc;
+  s_workerCmds[(int)cmdType].name = name;
+  s_workerCmds[(int)cmdType].buf = (uchar *)cmdBuffer;
+  s_workerCmds[(int)cmdType].bufSize = 0x180;
+  s_workerCmds[(int)cmdType].dataSize = 0x18;
+  s_workerCmds[(int)cmdType].flags = flags;
+  s_workerCmds[(int)cmdType].bufHash = *cmdBufferHash;
+  if ((flags & RESTRICT_CONCURRENCY) == NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) == NONE) {
+      s_workerCmdThreadCount[(int)cmdType] = 0x7fffffff;
+      s_workerCmdThreadCountLimit[(int)cmdType] = 0x7fffffff;
     }
     else {
-      uVar1 = s_workerCmds[(int)param_1].bufSize;
-      uVar2 = s_workerCmds[(int)param_1].dataSize;
-      s_workerCmdThreadCount[(int)param_1] = 0x10;
-      s_workerCmdThreadCountLimit[(int)param_1] = uVar1 / uVar2;
+      uVar1 = s_workerCmds[(int)cmdType].bufSize;
+      uVar2 = s_workerCmds[(int)cmdType].dataSize;
+      s_workerCmdThreadCount[(int)cmdType] = 0x10;
+      s_workerCmdThreadCountLimit[(int)cmdType] = uVar1 / uVar2;
     }
   }
   else {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) != NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) != NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1c3,
                          ASSERT_TYPE_ASSERT,
                          "(( workerCmds->flags & WorkerCmdFlags::EXCLUSIVE_INTERACTIONS ) == WorkerCmdFlags::NONE)"
                          ,"%s");
     }
-    s_workerCmdThreadCount[(int)param_1] = 1;
-    s_workerCmdThreadCountLimit[(int)param_1] = 1;
+    s_workerCmdThreadCount[(int)cmdType] = 1;
+    s_workerCmdThreadCountLimit[(int)cmdType] = 1;
   }
   return;
 }
@@ -8124,49 +8129,49 @@ Sys_InitWorkerCmd<StreamUpdatePrimerCmd,16>
 
 void __cdecl
 Sys_InitWorkerCmd<SvClientAntiCheatLogPlayerKillWorkCmd,2>
-          (WorkerCmdType param_1,SvClientAntiCheatLogPlayerKillWorkCmd (*param_2) [2],
-          ulong64 (*param_3) [2],WorkerCmdFlags param_4,_func___cdecl_void_void_ptr *param_5,
-          _func___cdecl_bool_void_ptr *param_6,char *param_7)
+          (WorkerCmdType cmdType,SvClientAntiCheatLogPlayerKillWorkCmd (*cmdBuffer) [2],
+          ulong64 (*cmdBufferHash) [2],WorkerCmdFlags flags,_func___cdecl_void_void_ptr *callback,
+          _func___cdecl_bool_void_ptr *busyFunc,char *name)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (s_workerCmds[(int)param_1].buf != (uchar *)0x0) {
+  if (s_workerCmds[(int)cmdType].buf != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1ae,
                        ASSERT_TYPE_ASSERT,"(workerCmds->buf == nullptr)","%s");
   }
-  s_workerCmds[(int)param_1].callback = param_5;
-  s_workerCmds[(int)param_1].busyFunc = param_6;
-  s_workerCmds[(int)param_1].name = param_7;
-  s_workerCmds[(int)param_1].buf = (uchar *)param_2;
-  s_workerCmds[(int)param_1].bufSize = 2;
-  s_workerCmds[(int)param_1].dataSize = 1;
-  s_workerCmds[(int)param_1].flags = param_4;
-  s_workerCmds[(int)param_1].bufHash = *param_3;
-  if ((param_4 & RESTRICT_CONCURRENCY) == NONE) {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) == NONE) {
-      s_workerCmdThreadCount[(int)param_1] = 0x7fffffff;
-      s_workerCmdThreadCountLimit[(int)param_1] = 0x7fffffff;
+  s_workerCmds[(int)cmdType].callback = callback;
+  s_workerCmds[(int)cmdType].busyFunc = busyFunc;
+  s_workerCmds[(int)cmdType].name = name;
+  s_workerCmds[(int)cmdType].buf = (uchar *)cmdBuffer;
+  s_workerCmds[(int)cmdType].bufSize = 2;
+  s_workerCmds[(int)cmdType].dataSize = 1;
+  s_workerCmds[(int)cmdType].flags = flags;
+  s_workerCmds[(int)cmdType].bufHash = *cmdBufferHash;
+  if ((flags & RESTRICT_CONCURRENCY) == NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) == NONE) {
+      s_workerCmdThreadCount[(int)cmdType] = 0x7fffffff;
+      s_workerCmdThreadCountLimit[(int)cmdType] = 0x7fffffff;
     }
     else {
-      uVar1 = s_workerCmds[(int)param_1].bufSize;
-      uVar2 = s_workerCmds[(int)param_1].dataSize;
-      s_workerCmdThreadCount[(int)param_1] = 2;
-      s_workerCmdThreadCountLimit[(int)param_1] = uVar1 / uVar2;
+      uVar1 = s_workerCmds[(int)cmdType].bufSize;
+      uVar2 = s_workerCmds[(int)cmdType].dataSize;
+      s_workerCmdThreadCount[(int)cmdType] = 2;
+      s_workerCmdThreadCountLimit[(int)cmdType] = uVar1 / uVar2;
     }
   }
   else {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) != NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) != NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1c3,
                          ASSERT_TYPE_ASSERT,
                          "(( workerCmds->flags & WorkerCmdFlags::EXCLUSIVE_INTERACTIONS ) == WorkerCmdFlags::NONE)"
                          ,"%s");
     }
-    s_workerCmdThreadCount[(int)param_1] = 1;
-    s_workerCmdThreadCountLimit[(int)param_1] = 1;
+    s_workerCmdThreadCount[(int)cmdType] = 1;
+    s_workerCmdThreadCountLimit[(int)cmdType] = 1;
   }
   return;
 }
@@ -8178,49 +8183,49 @@ Sys_InitWorkerCmd<SvClientAntiCheatLogPlayerKillWorkCmd,2>
 
 void __cdecl
 Sys_InitWorkerCmd<SvClientBatchWorkerCmd,204>
-          (WorkerCmdType param_1,SvClientBatchWorkerCmd (*param_2) [204],ulong64 (*param_3) [204],
-          WorkerCmdFlags param_4,_func___cdecl_void_void_ptr *param_5,
-          _func___cdecl_bool_void_ptr *param_6,char *param_7)
+          (WorkerCmdType cmdType,SvClientBatchWorkerCmd (*cmdBuffer) [204],
+          ulong64 (*cmdBufferHash) [204],WorkerCmdFlags flags,_func___cdecl_void_void_ptr *callback,
+          _func___cdecl_bool_void_ptr *busyFunc,char *name)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (s_workerCmds[(int)param_1].buf != (uchar *)0x0) {
+  if (s_workerCmds[(int)cmdType].buf != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1ae,
                        ASSERT_TYPE_ASSERT,"(workerCmds->buf == nullptr)","%s");
   }
-  s_workerCmds[(int)param_1].callback = param_5;
-  s_workerCmds[(int)param_1].busyFunc = param_6;
-  s_workerCmds[(int)param_1].name = param_7;
-  s_workerCmds[(int)param_1].buf = (uchar *)param_2;
-  s_workerCmds[(int)param_1].bufSize = 0xff0;
-  s_workerCmds[(int)param_1].dataSize = 0x14;
-  s_workerCmds[(int)param_1].flags = param_4;
-  s_workerCmds[(int)param_1].bufHash = *param_3;
-  if ((param_4 & RESTRICT_CONCURRENCY) == NONE) {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) == NONE) {
-      s_workerCmdThreadCount[(int)param_1] = 0x7fffffff;
-      s_workerCmdThreadCountLimit[(int)param_1] = 0x7fffffff;
+  s_workerCmds[(int)cmdType].callback = callback;
+  s_workerCmds[(int)cmdType].busyFunc = busyFunc;
+  s_workerCmds[(int)cmdType].name = name;
+  s_workerCmds[(int)cmdType].buf = (uchar *)cmdBuffer;
+  s_workerCmds[(int)cmdType].bufSize = 0xff0;
+  s_workerCmds[(int)cmdType].dataSize = 0x14;
+  s_workerCmds[(int)cmdType].flags = flags;
+  s_workerCmds[(int)cmdType].bufHash = *cmdBufferHash;
+  if ((flags & RESTRICT_CONCURRENCY) == NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) == NONE) {
+      s_workerCmdThreadCount[(int)cmdType] = 0x7fffffff;
+      s_workerCmdThreadCountLimit[(int)cmdType] = 0x7fffffff;
     }
     else {
-      uVar1 = s_workerCmds[(int)param_1].bufSize;
-      uVar2 = s_workerCmds[(int)param_1].dataSize;
-      s_workerCmdThreadCount[(int)param_1] = 0xcc;
-      s_workerCmdThreadCountLimit[(int)param_1] = uVar1 / uVar2;
+      uVar1 = s_workerCmds[(int)cmdType].bufSize;
+      uVar2 = s_workerCmds[(int)cmdType].dataSize;
+      s_workerCmdThreadCount[(int)cmdType] = 0xcc;
+      s_workerCmdThreadCountLimit[(int)cmdType] = uVar1 / uVar2;
     }
   }
   else {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) != NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) != NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1c3,
                          ASSERT_TYPE_ASSERT,
                          "(( workerCmds->flags & WorkerCmdFlags::EXCLUSIVE_INTERACTIONS ) == WorkerCmdFlags::NONE)"
                          ,"%s");
     }
-    s_workerCmdThreadCount[(int)param_1] = 1;
-    s_workerCmdThreadCountLimit[(int)param_1] = 1;
+    s_workerCmdThreadCount[(int)cmdType] = 1;
+    s_workerCmdThreadCountLimit[(int)cmdType] = 1;
   }
   return;
 }
@@ -8232,49 +8237,49 @@ Sys_InitWorkerCmd<SvClientBatchWorkerCmd,204>
 
 void __cdecl
 Sys_InitWorkerCmd<SvClientWorkerCmd,200>
-          (WorkerCmdType param_1,SvClientWorkerCmd (*param_2) [200],ulong64 (*param_3) [200],
-          WorkerCmdFlags param_4,_func___cdecl_void_void_ptr *param_5,
-          _func___cdecl_bool_void_ptr *param_6,char *param_7)
+          (WorkerCmdType cmdType,SvClientWorkerCmd (*cmdBuffer) [200],ulong64 (*cmdBufferHash) [200]
+          ,WorkerCmdFlags flags,_func___cdecl_void_void_ptr *callback,
+          _func___cdecl_bool_void_ptr *busyFunc,char *name)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (s_workerCmds[(int)param_1].buf != (uchar *)0x0) {
+  if (s_workerCmds[(int)cmdType].buf != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1ae,
                        ASSERT_TYPE_ASSERT,"(workerCmds->buf == nullptr)","%s");
   }
-  s_workerCmds[(int)param_1].callback = param_5;
-  s_workerCmds[(int)param_1].busyFunc = param_6;
-  s_workerCmds[(int)param_1].name = param_7;
-  s_workerCmds[(int)param_1].buf = (uchar *)param_2;
-  s_workerCmds[(int)param_1].bufSize = 800;
-  s_workerCmds[(int)param_1].dataSize = 4;
-  s_workerCmds[(int)param_1].flags = param_4;
-  s_workerCmds[(int)param_1].bufHash = *param_3;
-  if ((param_4 & RESTRICT_CONCURRENCY) == NONE) {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) == NONE) {
-      s_workerCmdThreadCount[(int)param_1] = 0x7fffffff;
-      s_workerCmdThreadCountLimit[(int)param_1] = 0x7fffffff;
+  s_workerCmds[(int)cmdType].callback = callback;
+  s_workerCmds[(int)cmdType].busyFunc = busyFunc;
+  s_workerCmds[(int)cmdType].name = name;
+  s_workerCmds[(int)cmdType].buf = (uchar *)cmdBuffer;
+  s_workerCmds[(int)cmdType].bufSize = 800;
+  s_workerCmds[(int)cmdType].dataSize = 4;
+  s_workerCmds[(int)cmdType].flags = flags;
+  s_workerCmds[(int)cmdType].bufHash = *cmdBufferHash;
+  if ((flags & RESTRICT_CONCURRENCY) == NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) == NONE) {
+      s_workerCmdThreadCount[(int)cmdType] = 0x7fffffff;
+      s_workerCmdThreadCountLimit[(int)cmdType] = 0x7fffffff;
     }
     else {
-      uVar1 = s_workerCmds[(int)param_1].bufSize;
-      uVar2 = s_workerCmds[(int)param_1].dataSize;
-      s_workerCmdThreadCount[(int)param_1] = 200;
-      s_workerCmdThreadCountLimit[(int)param_1] = uVar1 / uVar2;
+      uVar1 = s_workerCmds[(int)cmdType].bufSize;
+      uVar2 = s_workerCmds[(int)cmdType].dataSize;
+      s_workerCmdThreadCount[(int)cmdType] = 200;
+      s_workerCmdThreadCountLimit[(int)cmdType] = uVar1 / uVar2;
     }
   }
   else {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) != NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) != NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1c3,
                          ASSERT_TYPE_ASSERT,
                          "(( workerCmds->flags & WorkerCmdFlags::EXCLUSIVE_INTERACTIONS ) == WorkerCmdFlags::NONE)"
                          ,"%s");
     }
-    s_workerCmdThreadCount[(int)param_1] = 1;
-    s_workerCmdThreadCountLimit[(int)param_1] = 1;
+    s_workerCmdThreadCount[(int)cmdType] = 1;
+    s_workerCmdThreadCountLimit[(int)cmdType] = 1;
   }
   return;
 }
@@ -8286,49 +8291,49 @@ Sys_InitWorkerCmd<SvClientWorkerCmd,200>
 
 void __cdecl
 Sys_InitWorkerCmd<SvEntityWorkerCmd,16>
-          (WorkerCmdType param_1,SvEntityWorkerCmd (*param_2) [16],ulong64 (*param_3) [16],
-          WorkerCmdFlags param_4,_func___cdecl_void_void_ptr *param_5,
-          _func___cdecl_bool_void_ptr *param_6,char *param_7)
+          (WorkerCmdType cmdType,SvEntityWorkerCmd (*cmdBuffer) [16],ulong64 (*cmdBufferHash) [16],
+          WorkerCmdFlags flags,_func___cdecl_void_void_ptr *callback,
+          _func___cdecl_bool_void_ptr *busyFunc,char *name)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (s_workerCmds[(int)param_1].buf != (uchar *)0x0) {
+  if (s_workerCmds[(int)cmdType].buf != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1ae,
                        ASSERT_TYPE_ASSERT,"(workerCmds->buf == nullptr)","%s");
   }
-  s_workerCmds[(int)param_1].callback = param_5;
-  s_workerCmds[(int)param_1].busyFunc = param_6;
-  s_workerCmds[(int)param_1].name = param_7;
-  s_workerCmds[(int)param_1].buf = (uchar *)param_2;
-  s_workerCmds[(int)param_1].bufSize = 0x20;
-  s_workerCmds[(int)param_1].dataSize = 2;
-  s_workerCmds[(int)param_1].flags = param_4;
-  s_workerCmds[(int)param_1].bufHash = *param_3;
-  if ((param_4 & RESTRICT_CONCURRENCY) == NONE) {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) == NONE) {
-      s_workerCmdThreadCount[(int)param_1] = 0x7fffffff;
-      s_workerCmdThreadCountLimit[(int)param_1] = 0x7fffffff;
+  s_workerCmds[(int)cmdType].callback = callback;
+  s_workerCmds[(int)cmdType].busyFunc = busyFunc;
+  s_workerCmds[(int)cmdType].name = name;
+  s_workerCmds[(int)cmdType].buf = (uchar *)cmdBuffer;
+  s_workerCmds[(int)cmdType].bufSize = 0x20;
+  s_workerCmds[(int)cmdType].dataSize = 2;
+  s_workerCmds[(int)cmdType].flags = flags;
+  s_workerCmds[(int)cmdType].bufHash = *cmdBufferHash;
+  if ((flags & RESTRICT_CONCURRENCY) == NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) == NONE) {
+      s_workerCmdThreadCount[(int)cmdType] = 0x7fffffff;
+      s_workerCmdThreadCountLimit[(int)cmdType] = 0x7fffffff;
     }
     else {
-      uVar1 = s_workerCmds[(int)param_1].bufSize;
-      uVar2 = s_workerCmds[(int)param_1].dataSize;
-      s_workerCmdThreadCount[(int)param_1] = 0x10;
-      s_workerCmdThreadCountLimit[(int)param_1] = uVar1 / uVar2;
+      uVar1 = s_workerCmds[(int)cmdType].bufSize;
+      uVar2 = s_workerCmds[(int)cmdType].dataSize;
+      s_workerCmdThreadCount[(int)cmdType] = 0x10;
+      s_workerCmdThreadCountLimit[(int)cmdType] = uVar1 / uVar2;
     }
   }
   else {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) != NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) != NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1c3,
                          ASSERT_TYPE_ASSERT,
                          "(( workerCmds->flags & WorkerCmdFlags::EXCLUSIVE_INTERACTIONS ) == WorkerCmdFlags::NONE)"
                          ,"%s");
     }
-    s_workerCmdThreadCount[(int)param_1] = 1;
-    s_workerCmdThreadCountLimit[(int)param_1] = 1;
+    s_workerCmdThreadCount[(int)cmdType] = 1;
+    s_workerCmdThreadCountLimit[(int)cmdType] = 1;
   }
   return;
 }
@@ -8340,49 +8345,49 @@ Sys_InitWorkerCmd<SvEntityWorkerCmd,16>
 
 void __cdecl
 Sys_InitWorkerCmd<SvExecuteClientThinkCmd,400>
-          (WorkerCmdType param_1,SvExecuteClientThinkCmd (*param_2) [400],ulong64 (*param_3) [400],
-          WorkerCmdFlags param_4,_func___cdecl_void_void_ptr *param_5,
-          _func___cdecl_bool_void_ptr *param_6,char *param_7)
+          (WorkerCmdType cmdType,SvExecuteClientThinkCmd (*cmdBuffer) [400],
+          ulong64 (*cmdBufferHash) [400],WorkerCmdFlags flags,_func___cdecl_void_void_ptr *callback,
+          _func___cdecl_bool_void_ptr *busyFunc,char *name)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (s_workerCmds[(int)param_1].buf != (uchar *)0x0) {
+  if (s_workerCmds[(int)cmdType].buf != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1ae,
                        ASSERT_TYPE_ASSERT,"(workerCmds->buf == nullptr)","%s");
   }
-  s_workerCmds[(int)param_1].callback = param_5;
-  s_workerCmds[(int)param_1].busyFunc = param_6;
-  s_workerCmds[(int)param_1].name = param_7;
-  s_workerCmds[(int)param_1].buf = (uchar *)param_2;
-  s_workerCmds[(int)param_1].bufSize = 0x640;
-  s_workerCmds[(int)param_1].dataSize = 4;
-  s_workerCmds[(int)param_1].flags = param_4;
-  s_workerCmds[(int)param_1].bufHash = *param_3;
-  if ((param_4 & RESTRICT_CONCURRENCY) == NONE) {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) == NONE) {
-      s_workerCmdThreadCount[(int)param_1] = 0x7fffffff;
-      s_workerCmdThreadCountLimit[(int)param_1] = 0x7fffffff;
+  s_workerCmds[(int)cmdType].callback = callback;
+  s_workerCmds[(int)cmdType].busyFunc = busyFunc;
+  s_workerCmds[(int)cmdType].name = name;
+  s_workerCmds[(int)cmdType].buf = (uchar *)cmdBuffer;
+  s_workerCmds[(int)cmdType].bufSize = 0x640;
+  s_workerCmds[(int)cmdType].dataSize = 4;
+  s_workerCmds[(int)cmdType].flags = flags;
+  s_workerCmds[(int)cmdType].bufHash = *cmdBufferHash;
+  if ((flags & RESTRICT_CONCURRENCY) == NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) == NONE) {
+      s_workerCmdThreadCount[(int)cmdType] = 0x7fffffff;
+      s_workerCmdThreadCountLimit[(int)cmdType] = 0x7fffffff;
     }
     else {
-      uVar1 = s_workerCmds[(int)param_1].bufSize;
-      uVar2 = s_workerCmds[(int)param_1].dataSize;
-      s_workerCmdThreadCount[(int)param_1] = 400;
-      s_workerCmdThreadCountLimit[(int)param_1] = uVar1 / uVar2;
+      uVar1 = s_workerCmds[(int)cmdType].bufSize;
+      uVar2 = s_workerCmds[(int)cmdType].dataSize;
+      s_workerCmdThreadCount[(int)cmdType] = 400;
+      s_workerCmdThreadCountLimit[(int)cmdType] = uVar1 / uVar2;
     }
   }
   else {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) != NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) != NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1c3,
                          ASSERT_TYPE_ASSERT,
                          "(( workerCmds->flags & WorkerCmdFlags::EXCLUSIVE_INTERACTIONS ) == WorkerCmdFlags::NONE)"
                          ,"%s");
     }
-    s_workerCmdThreadCount[(int)param_1] = 1;
-    s_workerCmdThreadCountLimit[(int)param_1] = 1;
+    s_workerCmdThreadCount[(int)cmdType] = 1;
+    s_workerCmdThreadCountLimit[(int)cmdType] = 1;
   }
   return;
 }
@@ -8394,49 +8399,49 @@ Sys_InitWorkerCmd<SvExecuteClientThinkCmd,400>
 
 void __cdecl
 Sys_InitWorkerCmd<SvExecuteExtrapThinkCmd,200>
-          (WorkerCmdType param_1,SvExecuteExtrapThinkCmd (*param_2) [200],ulong64 (*param_3) [200],
-          WorkerCmdFlags param_4,_func___cdecl_void_void_ptr *param_5,
-          _func___cdecl_bool_void_ptr *param_6,char *param_7)
+          (WorkerCmdType cmdType,SvExecuteExtrapThinkCmd (*cmdBuffer) [200],
+          ulong64 (*cmdBufferHash) [200],WorkerCmdFlags flags,_func___cdecl_void_void_ptr *callback,
+          _func___cdecl_bool_void_ptr *busyFunc,char *name)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (s_workerCmds[(int)param_1].buf != (uchar *)0x0) {
+  if (s_workerCmds[(int)cmdType].buf != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1ae,
                        ASSERT_TYPE_ASSERT,"(workerCmds->buf == nullptr)","%s");
   }
-  s_workerCmds[(int)param_1].callback = param_5;
-  s_workerCmds[(int)param_1].busyFunc = param_6;
-  s_workerCmds[(int)param_1].name = param_7;
-  s_workerCmds[(int)param_1].buf = (uchar *)param_2;
-  s_workerCmds[(int)param_1].bufSize = 800;
-  s_workerCmds[(int)param_1].dataSize = 4;
-  s_workerCmds[(int)param_1].flags = param_4;
-  s_workerCmds[(int)param_1].bufHash = *param_3;
-  if ((param_4 & RESTRICT_CONCURRENCY) == NONE) {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) == NONE) {
-      s_workerCmdThreadCount[(int)param_1] = 0x7fffffff;
-      s_workerCmdThreadCountLimit[(int)param_1] = 0x7fffffff;
+  s_workerCmds[(int)cmdType].callback = callback;
+  s_workerCmds[(int)cmdType].busyFunc = busyFunc;
+  s_workerCmds[(int)cmdType].name = name;
+  s_workerCmds[(int)cmdType].buf = (uchar *)cmdBuffer;
+  s_workerCmds[(int)cmdType].bufSize = 800;
+  s_workerCmds[(int)cmdType].dataSize = 4;
+  s_workerCmds[(int)cmdType].flags = flags;
+  s_workerCmds[(int)cmdType].bufHash = *cmdBufferHash;
+  if ((flags & RESTRICT_CONCURRENCY) == NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) == NONE) {
+      s_workerCmdThreadCount[(int)cmdType] = 0x7fffffff;
+      s_workerCmdThreadCountLimit[(int)cmdType] = 0x7fffffff;
     }
     else {
-      uVar1 = s_workerCmds[(int)param_1].bufSize;
-      uVar2 = s_workerCmds[(int)param_1].dataSize;
-      s_workerCmdThreadCount[(int)param_1] = 200;
-      s_workerCmdThreadCountLimit[(int)param_1] = uVar1 / uVar2;
+      uVar1 = s_workerCmds[(int)cmdType].bufSize;
+      uVar2 = s_workerCmds[(int)cmdType].dataSize;
+      s_workerCmdThreadCount[(int)cmdType] = 200;
+      s_workerCmdThreadCountLimit[(int)cmdType] = uVar1 / uVar2;
     }
   }
   else {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) != NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) != NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1c3,
                          ASSERT_TYPE_ASSERT,
                          "(( workerCmds->flags & WorkerCmdFlags::EXCLUSIVE_INTERACTIONS ) == WorkerCmdFlags::NONE)"
                          ,"%s");
     }
-    s_workerCmdThreadCount[(int)param_1] = 1;
-    s_workerCmdThreadCountLimit[(int)param_1] = 1;
+    s_workerCmdThreadCount[(int)cmdType] = 1;
+    s_workerCmdThreadCountLimit[(int)cmdType] = 1;
   }
   return;
 }
@@ -8454,49 +8459,49 @@ Sys_InitWorkerCmd<SvExecuteExtrapThinkCmd,200>
 
 void __cdecl
 Sys_InitWorkerCmd<TraceWorkerCmd,2>
-          (WorkerCmdType param_1,TraceWorkerCmd (*param_2) [2],ulong64 (*param_3) [2],
-          WorkerCmdFlags param_4,_func___cdecl_void_void_ptr *param_5,
-          _func___cdecl_bool_void_ptr *param_6,char *param_7)
+          (WorkerCmdType cmdType,TraceWorkerCmd (*cmdBuffer) [2],ulong64 (*cmdBufferHash) [2],
+          WorkerCmdFlags flags,_func___cdecl_void_void_ptr *callback,
+          _func___cdecl_bool_void_ptr *busyFunc,char *name)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (s_workerCmds[(int)param_1].buf != (uchar *)0x0) {
+  if (s_workerCmds[(int)cmdType].buf != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1ae,
                        ASSERT_TYPE_ASSERT,"(workerCmds->buf == nullptr)","%s");
   }
-  s_workerCmds[(int)param_1].callback = param_5;
-  s_workerCmds[(int)param_1].busyFunc = param_6;
-  s_workerCmds[(int)param_1].name = param_7;
-  s_workerCmds[(int)param_1].buf = (uchar *)param_2;
-  s_workerCmds[(int)param_1].bufSize = 0x240;
-  s_workerCmds[(int)param_1].dataSize = 0x120;
-  s_workerCmds[(int)param_1].flags = param_4;
-  s_workerCmds[(int)param_1].bufHash = *param_3;
-  if ((param_4 & RESTRICT_CONCURRENCY) == NONE) {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) == NONE) {
-      s_workerCmdThreadCount[(int)param_1] = 0x7fffffff;
-      s_workerCmdThreadCountLimit[(int)param_1] = 0x7fffffff;
+  s_workerCmds[(int)cmdType].callback = callback;
+  s_workerCmds[(int)cmdType].busyFunc = busyFunc;
+  s_workerCmds[(int)cmdType].name = name;
+  s_workerCmds[(int)cmdType].buf = (uchar *)cmdBuffer;
+  s_workerCmds[(int)cmdType].bufSize = 0x240;
+  s_workerCmds[(int)cmdType].dataSize = 0x120;
+  s_workerCmds[(int)cmdType].flags = flags;
+  s_workerCmds[(int)cmdType].bufHash = *cmdBufferHash;
+  if ((flags & RESTRICT_CONCURRENCY) == NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) == NONE) {
+      s_workerCmdThreadCount[(int)cmdType] = 0x7fffffff;
+      s_workerCmdThreadCountLimit[(int)cmdType] = 0x7fffffff;
     }
     else {
-      uVar1 = s_workerCmds[(int)param_1].bufSize;
-      uVar2 = s_workerCmds[(int)param_1].dataSize;
-      s_workerCmdThreadCount[(int)param_1] = 2;
-      s_workerCmdThreadCountLimit[(int)param_1] = uVar1 / uVar2;
+      uVar1 = s_workerCmds[(int)cmdType].bufSize;
+      uVar2 = s_workerCmds[(int)cmdType].dataSize;
+      s_workerCmdThreadCount[(int)cmdType] = 2;
+      s_workerCmdThreadCountLimit[(int)cmdType] = uVar1 / uVar2;
     }
   }
   else {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) != NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) != NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1c3,
                          ASSERT_TYPE_ASSERT,
                          "(( workerCmds->flags & WorkerCmdFlags::EXCLUSIVE_INTERACTIONS ) == WorkerCmdFlags::NONE)"
                          ,"%s");
     }
-    s_workerCmdThreadCount[(int)param_1] = 1;
-    s_workerCmdThreadCountLimit[(int)param_1] = 1;
+    s_workerCmdThreadCount[(int)cmdType] = 1;
+    s_workerCmdThreadCountLimit[(int)cmdType] = 1;
   }
   return;
 }
@@ -8514,49 +8519,49 @@ Sys_InitWorkerCmd<TraceWorkerCmd,2>
 
 void __cdecl
 Sys_InitWorkerCmd<TraceWorkerCmd,4>
-          (WorkerCmdType param_1,TraceWorkerCmd (*param_2) [4],ulong64 (*param_3) [4],
-          WorkerCmdFlags param_4,_func___cdecl_void_void_ptr *param_5,
-          _func___cdecl_bool_void_ptr *param_6,char *param_7)
+          (WorkerCmdType cmdType,TraceWorkerCmd (*cmdBuffer) [4],ulong64 (*cmdBufferHash) [4],
+          WorkerCmdFlags flags,_func___cdecl_void_void_ptr *callback,
+          _func___cdecl_bool_void_ptr *busyFunc,char *name)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (s_workerCmds[(int)param_1].buf != (uchar *)0x0) {
+  if (s_workerCmds[(int)cmdType].buf != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1ae,
                        ASSERT_TYPE_ASSERT,"(workerCmds->buf == nullptr)","%s");
   }
-  s_workerCmds[(int)param_1].callback = param_5;
-  s_workerCmds[(int)param_1].busyFunc = param_6;
-  s_workerCmds[(int)param_1].name = param_7;
-  s_workerCmds[(int)param_1].buf = (uchar *)param_2;
-  s_workerCmds[(int)param_1].bufSize = 0x480;
-  s_workerCmds[(int)param_1].dataSize = 0x120;
-  s_workerCmds[(int)param_1].flags = param_4;
-  s_workerCmds[(int)param_1].bufHash = *param_3;
-  if ((param_4 & RESTRICT_CONCURRENCY) == NONE) {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) == NONE) {
-      s_workerCmdThreadCount[(int)param_1] = 0x7fffffff;
-      s_workerCmdThreadCountLimit[(int)param_1] = 0x7fffffff;
+  s_workerCmds[(int)cmdType].callback = callback;
+  s_workerCmds[(int)cmdType].busyFunc = busyFunc;
+  s_workerCmds[(int)cmdType].name = name;
+  s_workerCmds[(int)cmdType].buf = (uchar *)cmdBuffer;
+  s_workerCmds[(int)cmdType].bufSize = 0x480;
+  s_workerCmds[(int)cmdType].dataSize = 0x120;
+  s_workerCmds[(int)cmdType].flags = flags;
+  s_workerCmds[(int)cmdType].bufHash = *cmdBufferHash;
+  if ((flags & RESTRICT_CONCURRENCY) == NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) == NONE) {
+      s_workerCmdThreadCount[(int)cmdType] = 0x7fffffff;
+      s_workerCmdThreadCountLimit[(int)cmdType] = 0x7fffffff;
     }
     else {
-      uVar1 = s_workerCmds[(int)param_1].bufSize;
-      uVar2 = s_workerCmds[(int)param_1].dataSize;
-      s_workerCmdThreadCount[(int)param_1] = 4;
-      s_workerCmdThreadCountLimit[(int)param_1] = uVar1 / uVar2;
+      uVar1 = s_workerCmds[(int)cmdType].bufSize;
+      uVar2 = s_workerCmds[(int)cmdType].dataSize;
+      s_workerCmdThreadCount[(int)cmdType] = 4;
+      s_workerCmdThreadCountLimit[(int)cmdType] = uVar1 / uVar2;
     }
   }
   else {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) != NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) != NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1c3,
                          ASSERT_TYPE_ASSERT,
                          "(( workerCmds->flags & WorkerCmdFlags::EXCLUSIVE_INTERACTIONS ) == WorkerCmdFlags::NONE)"
                          ,"%s");
     }
-    s_workerCmdThreadCount[(int)param_1] = 1;
-    s_workerCmdThreadCountLimit[(int)param_1] = 1;
+    s_workerCmdThreadCount[(int)cmdType] = 1;
+    s_workerCmdThreadCountLimit[(int)cmdType] = 1;
   }
   return;
 }
@@ -8574,49 +8579,49 @@ Sys_InitWorkerCmd<TraceWorkerCmd,4>
 
 void __cdecl
 Sys_InitWorkerCmd<TraceWorkerCmd,32>
-          (WorkerCmdType param_1,TraceWorkerCmd (*param_2) [32],ulong64 (*param_3) [32],
-          WorkerCmdFlags param_4,_func___cdecl_void_void_ptr *param_5,
-          _func___cdecl_bool_void_ptr *param_6,char *param_7)
+          (WorkerCmdType cmdType,TraceWorkerCmd (*cmdBuffer) [32],ulong64 (*cmdBufferHash) [32],
+          WorkerCmdFlags flags,_func___cdecl_void_void_ptr *callback,
+          _func___cdecl_bool_void_ptr *busyFunc,char *name)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (s_workerCmds[(int)param_1].buf != (uchar *)0x0) {
+  if (s_workerCmds[(int)cmdType].buf != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1ae,
                        ASSERT_TYPE_ASSERT,"(workerCmds->buf == nullptr)","%s");
   }
-  s_workerCmds[(int)param_1].callback = param_5;
-  s_workerCmds[(int)param_1].busyFunc = param_6;
-  s_workerCmds[(int)param_1].name = param_7;
-  s_workerCmds[(int)param_1].buf = (uchar *)param_2;
-  s_workerCmds[(int)param_1].bufSize = 0x2400;
-  s_workerCmds[(int)param_1].dataSize = 0x120;
-  s_workerCmds[(int)param_1].flags = param_4;
-  s_workerCmds[(int)param_1].bufHash = *param_3;
-  if ((param_4 & RESTRICT_CONCURRENCY) == NONE) {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) == NONE) {
-      s_workerCmdThreadCount[(int)param_1] = 0x7fffffff;
-      s_workerCmdThreadCountLimit[(int)param_1] = 0x7fffffff;
+  s_workerCmds[(int)cmdType].callback = callback;
+  s_workerCmds[(int)cmdType].busyFunc = busyFunc;
+  s_workerCmds[(int)cmdType].name = name;
+  s_workerCmds[(int)cmdType].buf = (uchar *)cmdBuffer;
+  s_workerCmds[(int)cmdType].bufSize = 0x2400;
+  s_workerCmds[(int)cmdType].dataSize = 0x120;
+  s_workerCmds[(int)cmdType].flags = flags;
+  s_workerCmds[(int)cmdType].bufHash = *cmdBufferHash;
+  if ((flags & RESTRICT_CONCURRENCY) == NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) == NONE) {
+      s_workerCmdThreadCount[(int)cmdType] = 0x7fffffff;
+      s_workerCmdThreadCountLimit[(int)cmdType] = 0x7fffffff;
     }
     else {
-      uVar1 = s_workerCmds[(int)param_1].bufSize;
-      uVar2 = s_workerCmds[(int)param_1].dataSize;
-      s_workerCmdThreadCount[(int)param_1] = 0x20;
-      s_workerCmdThreadCountLimit[(int)param_1] = uVar1 / uVar2;
+      uVar1 = s_workerCmds[(int)cmdType].bufSize;
+      uVar2 = s_workerCmds[(int)cmdType].dataSize;
+      s_workerCmdThreadCount[(int)cmdType] = 0x20;
+      s_workerCmdThreadCountLimit[(int)cmdType] = uVar1 / uVar2;
     }
   }
   else {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) != NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) != NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1c3,
                          ASSERT_TYPE_ASSERT,
                          "(( workerCmds->flags & WorkerCmdFlags::EXCLUSIVE_INTERACTIONS ) == WorkerCmdFlags::NONE)"
                          ,"%s");
     }
-    s_workerCmdThreadCount[(int)param_1] = 1;
-    s_workerCmdThreadCountLimit[(int)param_1] = 1;
+    s_workerCmdThreadCount[(int)cmdType] = 1;
+    s_workerCmdThreadCountLimit[(int)cmdType] = 1;
   }
   return;
 }
@@ -8634,49 +8639,49 @@ Sys_InitWorkerCmd<TraceWorkerCmd,32>
 
 void __cdecl
 Sys_InitWorkerCmd<TraceWorkerCmd,64>
-          (WorkerCmdType param_1,TraceWorkerCmd (*param_2) [64],ulong64 (*param_3) [64],
-          WorkerCmdFlags param_4,_func___cdecl_void_void_ptr *param_5,
-          _func___cdecl_bool_void_ptr *param_6,char *param_7)
+          (WorkerCmdType cmdType,TraceWorkerCmd (*cmdBuffer) [64],ulong64 (*cmdBufferHash) [64],
+          WorkerCmdFlags flags,_func___cdecl_void_void_ptr *callback,
+          _func___cdecl_bool_void_ptr *busyFunc,char *name)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (s_workerCmds[(int)param_1].buf != (uchar *)0x0) {
+  if (s_workerCmds[(int)cmdType].buf != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1ae,
                        ASSERT_TYPE_ASSERT,"(workerCmds->buf == nullptr)","%s");
   }
-  s_workerCmds[(int)param_1].callback = param_5;
-  s_workerCmds[(int)param_1].busyFunc = param_6;
-  s_workerCmds[(int)param_1].name = param_7;
-  s_workerCmds[(int)param_1].buf = (uchar *)param_2;
-  s_workerCmds[(int)param_1].bufSize = 0x4800;
-  s_workerCmds[(int)param_1].dataSize = 0x120;
-  s_workerCmds[(int)param_1].flags = param_4;
-  s_workerCmds[(int)param_1].bufHash = *param_3;
-  if ((param_4 & RESTRICT_CONCURRENCY) == NONE) {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) == NONE) {
-      s_workerCmdThreadCount[(int)param_1] = 0x7fffffff;
-      s_workerCmdThreadCountLimit[(int)param_1] = 0x7fffffff;
+  s_workerCmds[(int)cmdType].callback = callback;
+  s_workerCmds[(int)cmdType].busyFunc = busyFunc;
+  s_workerCmds[(int)cmdType].name = name;
+  s_workerCmds[(int)cmdType].buf = (uchar *)cmdBuffer;
+  s_workerCmds[(int)cmdType].bufSize = 0x4800;
+  s_workerCmds[(int)cmdType].dataSize = 0x120;
+  s_workerCmds[(int)cmdType].flags = flags;
+  s_workerCmds[(int)cmdType].bufHash = *cmdBufferHash;
+  if ((flags & RESTRICT_CONCURRENCY) == NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) == NONE) {
+      s_workerCmdThreadCount[(int)cmdType] = 0x7fffffff;
+      s_workerCmdThreadCountLimit[(int)cmdType] = 0x7fffffff;
     }
     else {
-      uVar1 = s_workerCmds[(int)param_1].bufSize;
-      uVar2 = s_workerCmds[(int)param_1].dataSize;
-      s_workerCmdThreadCount[(int)param_1] = 0x40;
-      s_workerCmdThreadCountLimit[(int)param_1] = uVar1 / uVar2;
+      uVar1 = s_workerCmds[(int)cmdType].bufSize;
+      uVar2 = s_workerCmds[(int)cmdType].dataSize;
+      s_workerCmdThreadCount[(int)cmdType] = 0x40;
+      s_workerCmdThreadCountLimit[(int)cmdType] = uVar1 / uVar2;
     }
   }
   else {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) != NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) != NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1c3,
                          ASSERT_TYPE_ASSERT,
                          "(( workerCmds->flags & WorkerCmdFlags::EXCLUSIVE_INTERACTIONS ) == WorkerCmdFlags::NONE)"
                          ,"%s");
     }
-    s_workerCmdThreadCount[(int)param_1] = 1;
-    s_workerCmdThreadCountLimit[(int)param_1] = 1;
+    s_workerCmdThreadCount[(int)cmdType] = 1;
+    s_workerCmdThreadCountLimit[(int)cmdType] = 1;
   }
   return;
 }
@@ -8688,49 +8693,49 @@ Sys_InitWorkerCmd<TraceWorkerCmd,64>
 
 void __cdecl
 Sys_InitWorkerCmd<UmbraCullGlassCmd,1>
-          (WorkerCmdType param_1,UmbraCullGlassCmd (*param_2) [1],ulong64 (*param_3) [1],
-          WorkerCmdFlags param_4,_func___cdecl_void_void_ptr *param_5,
-          _func___cdecl_bool_void_ptr *param_6,char *param_7)
+          (WorkerCmdType cmdType,UmbraCullGlassCmd (*cmdBuffer) [1],ulong64 (*cmdBufferHash) [1],
+          WorkerCmdFlags flags,_func___cdecl_void_void_ptr *callback,
+          _func___cdecl_bool_void_ptr *busyFunc,char *name)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (s_workerCmds[(int)param_1].buf != (uchar *)0x0) {
+  if (s_workerCmds[(int)cmdType].buf != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1ae,
                        ASSERT_TYPE_ASSERT,"(workerCmds->buf == nullptr)","%s");
   }
-  s_workerCmds[(int)param_1].callback = param_5;
-  s_workerCmds[(int)param_1].busyFunc = param_6;
-  s_workerCmds[(int)param_1].name = param_7;
-  s_workerCmds[(int)param_1].buf = (uchar *)param_2;
-  s_workerCmds[(int)param_1].bufSize = 0x10;
-  s_workerCmds[(int)param_1].dataSize = 0x10;
-  s_workerCmds[(int)param_1].flags = param_4;
-  s_workerCmds[(int)param_1].bufHash = *param_3;
-  if ((param_4 & RESTRICT_CONCURRENCY) == NONE) {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) == NONE) {
-      s_workerCmdThreadCount[(int)param_1] = 0x7fffffff;
-      s_workerCmdThreadCountLimit[(int)param_1] = 0x7fffffff;
+  s_workerCmds[(int)cmdType].callback = callback;
+  s_workerCmds[(int)cmdType].busyFunc = busyFunc;
+  s_workerCmds[(int)cmdType].name = name;
+  s_workerCmds[(int)cmdType].buf = (uchar *)cmdBuffer;
+  s_workerCmds[(int)cmdType].bufSize = 0x10;
+  s_workerCmds[(int)cmdType].dataSize = 0x10;
+  s_workerCmds[(int)cmdType].flags = flags;
+  s_workerCmds[(int)cmdType].bufHash = *cmdBufferHash;
+  if ((flags & RESTRICT_CONCURRENCY) == NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) == NONE) {
+      s_workerCmdThreadCount[(int)cmdType] = 0x7fffffff;
+      s_workerCmdThreadCountLimit[(int)cmdType] = 0x7fffffff;
     }
     else {
-      uVar1 = s_workerCmds[(int)param_1].bufSize;
-      uVar2 = s_workerCmds[(int)param_1].dataSize;
-      s_workerCmdThreadCount[(int)param_1] = 1;
-      s_workerCmdThreadCountLimit[(int)param_1] = uVar1 / uVar2;
+      uVar1 = s_workerCmds[(int)cmdType].bufSize;
+      uVar2 = s_workerCmds[(int)cmdType].dataSize;
+      s_workerCmdThreadCount[(int)cmdType] = 1;
+      s_workerCmdThreadCountLimit[(int)cmdType] = uVar1 / uVar2;
     }
   }
   else {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) != NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) != NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1c3,
                          ASSERT_TYPE_ASSERT,
                          "(( workerCmds->flags & WorkerCmdFlags::EXCLUSIVE_INTERACTIONS ) == WorkerCmdFlags::NONE)"
                          ,"%s");
     }
-    s_workerCmdThreadCount[(int)param_1] = 1;
-    s_workerCmdThreadCountLimit[(int)param_1] = 1;
+    s_workerCmdThreadCount[(int)cmdType] = 1;
+    s_workerCmdThreadCountLimit[(int)cmdType] = 1;
   }
   return;
 }
@@ -8744,49 +8749,49 @@ Sys_InitWorkerCmd<UmbraCullGlassCmd,1>
 
 void __cdecl
 Sys_InitWorkerCmd<UmbraCullParticleSpriteCmd,1>
-          (WorkerCmdType param_1,UmbraCullParticleSpriteCmd (*param_2) [1],ulong64 (*param_3) [1],
-          WorkerCmdFlags param_4,_func___cdecl_void_void_ptr *param_5,
-          _func___cdecl_bool_void_ptr *param_6,char *param_7)
+          (WorkerCmdType cmdType,UmbraCullParticleSpriteCmd (*cmdBuffer) [1],
+          ulong64 (*cmdBufferHash) [1],WorkerCmdFlags flags,_func___cdecl_void_void_ptr *callback,
+          _func___cdecl_bool_void_ptr *busyFunc,char *name)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (s_workerCmds[(int)param_1].buf != (uchar *)0x0) {
+  if (s_workerCmds[(int)cmdType].buf != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1ae,
                        ASSERT_TYPE_ASSERT,"(workerCmds->buf == nullptr)","%s");
   }
-  s_workerCmds[(int)param_1].callback = param_5;
-  s_workerCmds[(int)param_1].busyFunc = param_6;
-  s_workerCmds[(int)param_1].name = param_7;
-  s_workerCmds[(int)param_1].buf = (uchar *)param_2;
-  s_workerCmds[(int)param_1].bufSize = 0x10;
-  s_workerCmds[(int)param_1].dataSize = 0x10;
-  s_workerCmds[(int)param_1].flags = param_4;
-  s_workerCmds[(int)param_1].bufHash = *param_3;
-  if ((param_4 & RESTRICT_CONCURRENCY) == NONE) {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) == NONE) {
-      s_workerCmdThreadCount[(int)param_1] = 0x7fffffff;
-      s_workerCmdThreadCountLimit[(int)param_1] = 0x7fffffff;
+  s_workerCmds[(int)cmdType].callback = callback;
+  s_workerCmds[(int)cmdType].busyFunc = busyFunc;
+  s_workerCmds[(int)cmdType].name = name;
+  s_workerCmds[(int)cmdType].buf = (uchar *)cmdBuffer;
+  s_workerCmds[(int)cmdType].bufSize = 0x10;
+  s_workerCmds[(int)cmdType].dataSize = 0x10;
+  s_workerCmds[(int)cmdType].flags = flags;
+  s_workerCmds[(int)cmdType].bufHash = *cmdBufferHash;
+  if ((flags & RESTRICT_CONCURRENCY) == NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) == NONE) {
+      s_workerCmdThreadCount[(int)cmdType] = 0x7fffffff;
+      s_workerCmdThreadCountLimit[(int)cmdType] = 0x7fffffff;
     }
     else {
-      uVar1 = s_workerCmds[(int)param_1].bufSize;
-      uVar2 = s_workerCmds[(int)param_1].dataSize;
-      s_workerCmdThreadCount[(int)param_1] = 1;
-      s_workerCmdThreadCountLimit[(int)param_1] = uVar1 / uVar2;
+      uVar1 = s_workerCmds[(int)cmdType].bufSize;
+      uVar2 = s_workerCmds[(int)cmdType].dataSize;
+      s_workerCmdThreadCount[(int)cmdType] = 1;
+      s_workerCmdThreadCountLimit[(int)cmdType] = uVar1 / uVar2;
     }
   }
   else {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) != NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) != NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1c3,
                          ASSERT_TYPE_ASSERT,
                          "(( workerCmds->flags & WorkerCmdFlags::EXCLUSIVE_INTERACTIONS ) == WorkerCmdFlags::NONE)"
                          ,"%s");
     }
-    s_workerCmdThreadCount[(int)param_1] = 1;
-    s_workerCmdThreadCountLimit[(int)param_1] = 1;
+    s_workerCmdThreadCount[(int)cmdType] = 1;
+    s_workerCmdThreadCountLimit[(int)cmdType] = 1;
   }
   return;
 }
@@ -8800,49 +8805,49 @@ Sys_InitWorkerCmd<UmbraCullParticleSpriteCmd,1>
 
 void __cdecl
 Sys_InitWorkerCmd<UmbraCullSceneEntCmd,1>
-          (WorkerCmdType param_1,UmbraCullSceneEntCmd (*param_2) [1],ulong64 (*param_3) [1],
-          WorkerCmdFlags param_4,_func___cdecl_void_void_ptr *param_5,
-          _func___cdecl_bool_void_ptr *param_6,char *param_7)
+          (WorkerCmdType cmdType,UmbraCullSceneEntCmd (*cmdBuffer) [1],ulong64 (*cmdBufferHash) [1],
+          WorkerCmdFlags flags,_func___cdecl_void_void_ptr *callback,
+          _func___cdecl_bool_void_ptr *busyFunc,char *name)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (s_workerCmds[(int)param_1].buf != (uchar *)0x0) {
+  if (s_workerCmds[(int)cmdType].buf != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1ae,
                        ASSERT_TYPE_ASSERT,"(workerCmds->buf == nullptr)","%s");
   }
-  s_workerCmds[(int)param_1].callback = param_5;
-  s_workerCmds[(int)param_1].busyFunc = param_6;
-  s_workerCmds[(int)param_1].name = param_7;
-  s_workerCmds[(int)param_1].buf = (uchar *)param_2;
-  s_workerCmds[(int)param_1].bufSize = 0x10;
-  s_workerCmds[(int)param_1].dataSize = 0x10;
-  s_workerCmds[(int)param_1].flags = param_4;
-  s_workerCmds[(int)param_1].bufHash = *param_3;
-  if ((param_4 & RESTRICT_CONCURRENCY) == NONE) {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) == NONE) {
-      s_workerCmdThreadCount[(int)param_1] = 0x7fffffff;
-      s_workerCmdThreadCountLimit[(int)param_1] = 0x7fffffff;
+  s_workerCmds[(int)cmdType].callback = callback;
+  s_workerCmds[(int)cmdType].busyFunc = busyFunc;
+  s_workerCmds[(int)cmdType].name = name;
+  s_workerCmds[(int)cmdType].buf = (uchar *)cmdBuffer;
+  s_workerCmds[(int)cmdType].bufSize = 0x10;
+  s_workerCmds[(int)cmdType].dataSize = 0x10;
+  s_workerCmds[(int)cmdType].flags = flags;
+  s_workerCmds[(int)cmdType].bufHash = *cmdBufferHash;
+  if ((flags & RESTRICT_CONCURRENCY) == NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) == NONE) {
+      s_workerCmdThreadCount[(int)cmdType] = 0x7fffffff;
+      s_workerCmdThreadCountLimit[(int)cmdType] = 0x7fffffff;
     }
     else {
-      uVar1 = s_workerCmds[(int)param_1].bufSize;
-      uVar2 = s_workerCmds[(int)param_1].dataSize;
-      s_workerCmdThreadCount[(int)param_1] = 1;
-      s_workerCmdThreadCountLimit[(int)param_1] = uVar1 / uVar2;
+      uVar1 = s_workerCmds[(int)cmdType].bufSize;
+      uVar2 = s_workerCmds[(int)cmdType].dataSize;
+      s_workerCmdThreadCount[(int)cmdType] = 1;
+      s_workerCmdThreadCountLimit[(int)cmdType] = uVar1 / uVar2;
     }
   }
   else {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) != NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) != NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1c3,
                          ASSERT_TYPE_ASSERT,
                          "(( workerCmds->flags & WorkerCmdFlags::EXCLUSIVE_INTERACTIONS ) == WorkerCmdFlags::NONE)"
                          ,"%s");
     }
-    s_workerCmdThreadCount[(int)param_1] = 1;
-    s_workerCmdThreadCountLimit[(int)param_1] = 1;
+    s_workerCmdThreadCount[(int)cmdType] = 1;
+    s_workerCmdThreadCountLimit[(int)cmdType] = 1;
   }
   return;
 }
@@ -8856,49 +8861,49 @@ Sys_InitWorkerCmd<UmbraCullSceneEntCmd,1>
 
 void __cdecl
 Sys_InitWorkerCmd<UmbraCullSceneEntCmd,2>
-          (WorkerCmdType param_1,UmbraCullSceneEntCmd (*param_2) [2],ulong64 (*param_3) [2],
-          WorkerCmdFlags param_4,_func___cdecl_void_void_ptr *param_5,
-          _func___cdecl_bool_void_ptr *param_6,char *param_7)
+          (WorkerCmdType cmdType,UmbraCullSceneEntCmd (*cmdBuffer) [2],ulong64 (*cmdBufferHash) [2],
+          WorkerCmdFlags flags,_func___cdecl_void_void_ptr *callback,
+          _func___cdecl_bool_void_ptr *busyFunc,char *name)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (s_workerCmds[(int)param_1].buf != (uchar *)0x0) {
+  if (s_workerCmds[(int)cmdType].buf != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1ae,
                        ASSERT_TYPE_ASSERT,"(workerCmds->buf == nullptr)","%s");
   }
-  s_workerCmds[(int)param_1].callback = param_5;
-  s_workerCmds[(int)param_1].busyFunc = param_6;
-  s_workerCmds[(int)param_1].name = param_7;
-  s_workerCmds[(int)param_1].buf = (uchar *)param_2;
-  s_workerCmds[(int)param_1].bufSize = 0x20;
-  s_workerCmds[(int)param_1].dataSize = 0x10;
-  s_workerCmds[(int)param_1].flags = param_4;
-  s_workerCmds[(int)param_1].bufHash = *param_3;
-  if ((param_4 & RESTRICT_CONCURRENCY) == NONE) {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) == NONE) {
-      s_workerCmdThreadCount[(int)param_1] = 0x7fffffff;
-      s_workerCmdThreadCountLimit[(int)param_1] = 0x7fffffff;
+  s_workerCmds[(int)cmdType].callback = callback;
+  s_workerCmds[(int)cmdType].busyFunc = busyFunc;
+  s_workerCmds[(int)cmdType].name = name;
+  s_workerCmds[(int)cmdType].buf = (uchar *)cmdBuffer;
+  s_workerCmds[(int)cmdType].bufSize = 0x20;
+  s_workerCmds[(int)cmdType].dataSize = 0x10;
+  s_workerCmds[(int)cmdType].flags = flags;
+  s_workerCmds[(int)cmdType].bufHash = *cmdBufferHash;
+  if ((flags & RESTRICT_CONCURRENCY) == NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) == NONE) {
+      s_workerCmdThreadCount[(int)cmdType] = 0x7fffffff;
+      s_workerCmdThreadCountLimit[(int)cmdType] = 0x7fffffff;
     }
     else {
-      uVar1 = s_workerCmds[(int)param_1].bufSize;
-      uVar2 = s_workerCmds[(int)param_1].dataSize;
-      s_workerCmdThreadCount[(int)param_1] = 2;
-      s_workerCmdThreadCountLimit[(int)param_1] = uVar1 / uVar2;
+      uVar1 = s_workerCmds[(int)cmdType].bufSize;
+      uVar2 = s_workerCmds[(int)cmdType].dataSize;
+      s_workerCmdThreadCount[(int)cmdType] = 2;
+      s_workerCmdThreadCountLimit[(int)cmdType] = uVar1 / uVar2;
     }
   }
   else {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) != NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) != NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1c3,
                          ASSERT_TYPE_ASSERT,
                          "(( workerCmds->flags & WorkerCmdFlags::EXCLUSIVE_INTERACTIONS ) == WorkerCmdFlags::NONE)"
                          ,"%s");
     }
-    s_workerCmdThreadCount[(int)param_1] = 1;
-    s_workerCmdThreadCountLimit[(int)param_1] = 1;
+    s_workerCmdThreadCount[(int)cmdType] = 1;
+    s_workerCmdThreadCountLimit[(int)cmdType] = 1;
   }
   return;
 }
@@ -8912,49 +8917,49 @@ Sys_InitWorkerCmd<UmbraCullSceneEntCmd,2>
 
 void __cdecl
 Sys_InitWorkerCmd<UmbraCullSceneEntCmd,3>
-          (WorkerCmdType param_1,UmbraCullSceneEntCmd (*param_2) [3],ulong64 (*param_3) [3],
-          WorkerCmdFlags param_4,_func___cdecl_void_void_ptr *param_5,
-          _func___cdecl_bool_void_ptr *param_6,char *param_7)
+          (WorkerCmdType cmdType,UmbraCullSceneEntCmd (*cmdBuffer) [3],ulong64 (*cmdBufferHash) [3],
+          WorkerCmdFlags flags,_func___cdecl_void_void_ptr *callback,
+          _func___cdecl_bool_void_ptr *busyFunc,char *name)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (s_workerCmds[(int)param_1].buf != (uchar *)0x0) {
+  if (s_workerCmds[(int)cmdType].buf != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1ae,
                        ASSERT_TYPE_ASSERT,"(workerCmds->buf == nullptr)","%s");
   }
-  s_workerCmds[(int)param_1].callback = param_5;
-  s_workerCmds[(int)param_1].busyFunc = param_6;
-  s_workerCmds[(int)param_1].name = param_7;
-  s_workerCmds[(int)param_1].buf = (uchar *)param_2;
-  s_workerCmds[(int)param_1].bufSize = 0x30;
-  s_workerCmds[(int)param_1].dataSize = 0x10;
-  s_workerCmds[(int)param_1].flags = param_4;
-  s_workerCmds[(int)param_1].bufHash = *param_3;
-  if ((param_4 & RESTRICT_CONCURRENCY) == NONE) {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) == NONE) {
-      s_workerCmdThreadCount[(int)param_1] = 0x7fffffff;
-      s_workerCmdThreadCountLimit[(int)param_1] = 0x7fffffff;
+  s_workerCmds[(int)cmdType].callback = callback;
+  s_workerCmds[(int)cmdType].busyFunc = busyFunc;
+  s_workerCmds[(int)cmdType].name = name;
+  s_workerCmds[(int)cmdType].buf = (uchar *)cmdBuffer;
+  s_workerCmds[(int)cmdType].bufSize = 0x30;
+  s_workerCmds[(int)cmdType].dataSize = 0x10;
+  s_workerCmds[(int)cmdType].flags = flags;
+  s_workerCmds[(int)cmdType].bufHash = *cmdBufferHash;
+  if ((flags & RESTRICT_CONCURRENCY) == NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) == NONE) {
+      s_workerCmdThreadCount[(int)cmdType] = 0x7fffffff;
+      s_workerCmdThreadCountLimit[(int)cmdType] = 0x7fffffff;
     }
     else {
-      uVar1 = s_workerCmds[(int)param_1].bufSize;
-      uVar2 = s_workerCmds[(int)param_1].dataSize;
-      s_workerCmdThreadCount[(int)param_1] = 3;
-      s_workerCmdThreadCountLimit[(int)param_1] = uVar1 / uVar2;
+      uVar1 = s_workerCmds[(int)cmdType].bufSize;
+      uVar2 = s_workerCmds[(int)cmdType].dataSize;
+      s_workerCmdThreadCount[(int)cmdType] = 3;
+      s_workerCmdThreadCountLimit[(int)cmdType] = uVar1 / uVar2;
     }
   }
   else {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) != NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) != NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1c3,
                          ASSERT_TYPE_ASSERT,
                          "(( workerCmds->flags & WorkerCmdFlags::EXCLUSIVE_INTERACTIONS ) == WorkerCmdFlags::NONE)"
                          ,"%s");
     }
-    s_workerCmdThreadCount[(int)param_1] = 1;
-    s_workerCmdThreadCountLimit[(int)param_1] = 1;
+    s_workerCmdThreadCount[(int)cmdType] = 1;
+    s_workerCmdThreadCountLimit[(int)cmdType] = 1;
   }
   return;
 }
@@ -8967,49 +8972,49 @@ Sys_InitWorkerCmd<UmbraCullSceneEntCmd,3>
 
 void __cdecl
 Sys_InitWorkerCmd<UmbraQueryStaticCmd,16>
-          (WorkerCmdType param_1,UmbraQueryStaticCmd (*param_2) [16],ulong64 (*param_3) [16],
-          WorkerCmdFlags param_4,_func___cdecl_void_void_ptr *param_5,
-          _func___cdecl_bool_void_ptr *param_6,char *param_7)
+          (WorkerCmdType cmdType,UmbraQueryStaticCmd (*cmdBuffer) [16],ulong64 (*cmdBufferHash) [16]
+          ,WorkerCmdFlags flags,_func___cdecl_void_void_ptr *callback,
+          _func___cdecl_bool_void_ptr *busyFunc,char *name)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (s_workerCmds[(int)param_1].buf != (uchar *)0x0) {
+  if (s_workerCmds[(int)cmdType].buf != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1ae,
                        ASSERT_TYPE_ASSERT,"(workerCmds->buf == nullptr)","%s");
   }
-  s_workerCmds[(int)param_1].callback = param_5;
-  s_workerCmds[(int)param_1].busyFunc = param_6;
-  s_workerCmds[(int)param_1].name = param_7;
-  s_workerCmds[(int)param_1].buf = (uchar *)param_2;
-  s_workerCmds[(int)param_1].bufSize = 0xa00;
-  s_workerCmds[(int)param_1].dataSize = 0xa0;
-  s_workerCmds[(int)param_1].flags = param_4;
-  s_workerCmds[(int)param_1].bufHash = *param_3;
-  if ((param_4 & RESTRICT_CONCURRENCY) == NONE) {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) == NONE) {
-      s_workerCmdThreadCount[(int)param_1] = 0x7fffffff;
-      s_workerCmdThreadCountLimit[(int)param_1] = 0x7fffffff;
+  s_workerCmds[(int)cmdType].callback = callback;
+  s_workerCmds[(int)cmdType].busyFunc = busyFunc;
+  s_workerCmds[(int)cmdType].name = name;
+  s_workerCmds[(int)cmdType].buf = (uchar *)cmdBuffer;
+  s_workerCmds[(int)cmdType].bufSize = 0xa00;
+  s_workerCmds[(int)cmdType].dataSize = 0xa0;
+  s_workerCmds[(int)cmdType].flags = flags;
+  s_workerCmds[(int)cmdType].bufHash = *cmdBufferHash;
+  if ((flags & RESTRICT_CONCURRENCY) == NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) == NONE) {
+      s_workerCmdThreadCount[(int)cmdType] = 0x7fffffff;
+      s_workerCmdThreadCountLimit[(int)cmdType] = 0x7fffffff;
     }
     else {
-      uVar1 = s_workerCmds[(int)param_1].bufSize;
-      uVar2 = s_workerCmds[(int)param_1].dataSize;
-      s_workerCmdThreadCount[(int)param_1] = 0x10;
-      s_workerCmdThreadCountLimit[(int)param_1] = uVar1 / uVar2;
+      uVar1 = s_workerCmds[(int)cmdType].bufSize;
+      uVar2 = s_workerCmds[(int)cmdType].dataSize;
+      s_workerCmdThreadCount[(int)cmdType] = 0x10;
+      s_workerCmdThreadCountLimit[(int)cmdType] = uVar1 / uVar2;
     }
   }
   else {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) != NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) != NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1c3,
                          ASSERT_TYPE_ASSERT,
                          "(( workerCmds->flags & WorkerCmdFlags::EXCLUSIVE_INTERACTIONS ) == WorkerCmdFlags::NONE)"
                          ,"%s");
     }
-    s_workerCmdThreadCount[(int)param_1] = 1;
-    s_workerCmdThreadCountLimit[(int)param_1] = 1;
+    s_workerCmdThreadCount[(int)cmdType] = 1;
+    s_workerCmdThreadCountLimit[(int)cmdType] = 1;
   }
   return;
 }
@@ -9022,49 +9027,49 @@ Sys_InitWorkerCmd<UmbraQueryStaticCmd,16>
 
 void __cdecl
 Sys_InitWorkerCmd<UmbraQueryStaticCmd,160>
-          (WorkerCmdType param_1,UmbraQueryStaticCmd (*param_2) [160],ulong64 (*param_3) [160],
-          WorkerCmdFlags param_4,_func___cdecl_void_void_ptr *param_5,
-          _func___cdecl_bool_void_ptr *param_6,char *param_7)
+          (WorkerCmdType cmdType,UmbraQueryStaticCmd (*cmdBuffer) [160],
+          ulong64 (*cmdBufferHash) [160],WorkerCmdFlags flags,_func___cdecl_void_void_ptr *callback,
+          _func___cdecl_bool_void_ptr *busyFunc,char *name)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (s_workerCmds[(int)param_1].buf != (uchar *)0x0) {
+  if (s_workerCmds[(int)cmdType].buf != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1ae,
                        ASSERT_TYPE_ASSERT,"(workerCmds->buf == nullptr)","%s");
   }
-  s_workerCmds[(int)param_1].callback = param_5;
-  s_workerCmds[(int)param_1].busyFunc = param_6;
-  s_workerCmds[(int)param_1].name = param_7;
-  s_workerCmds[(int)param_1].buf = (uchar *)param_2;
-  s_workerCmds[(int)param_1].bufSize = 0x6400;
-  s_workerCmds[(int)param_1].dataSize = 0xa0;
-  s_workerCmds[(int)param_1].flags = param_4;
-  s_workerCmds[(int)param_1].bufHash = *param_3;
-  if ((param_4 & RESTRICT_CONCURRENCY) == NONE) {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) == NONE) {
-      s_workerCmdThreadCount[(int)param_1] = 0x7fffffff;
-      s_workerCmdThreadCountLimit[(int)param_1] = 0x7fffffff;
+  s_workerCmds[(int)cmdType].callback = callback;
+  s_workerCmds[(int)cmdType].busyFunc = busyFunc;
+  s_workerCmds[(int)cmdType].name = name;
+  s_workerCmds[(int)cmdType].buf = (uchar *)cmdBuffer;
+  s_workerCmds[(int)cmdType].bufSize = 0x6400;
+  s_workerCmds[(int)cmdType].dataSize = 0xa0;
+  s_workerCmds[(int)cmdType].flags = flags;
+  s_workerCmds[(int)cmdType].bufHash = *cmdBufferHash;
+  if ((flags & RESTRICT_CONCURRENCY) == NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) == NONE) {
+      s_workerCmdThreadCount[(int)cmdType] = 0x7fffffff;
+      s_workerCmdThreadCountLimit[(int)cmdType] = 0x7fffffff;
     }
     else {
-      uVar1 = s_workerCmds[(int)param_1].bufSize;
-      uVar2 = s_workerCmds[(int)param_1].dataSize;
-      s_workerCmdThreadCount[(int)param_1] = 0xa0;
-      s_workerCmdThreadCountLimit[(int)param_1] = uVar1 / uVar2;
+      uVar1 = s_workerCmds[(int)cmdType].bufSize;
+      uVar2 = s_workerCmds[(int)cmdType].dataSize;
+      s_workerCmdThreadCount[(int)cmdType] = 0xa0;
+      s_workerCmdThreadCountLimit[(int)cmdType] = uVar1 / uVar2;
     }
   }
   else {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) != NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) != NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1c3,
                          ASSERT_TYPE_ASSERT,
                          "(( workerCmds->flags & WorkerCmdFlags::EXCLUSIVE_INTERACTIONS ) == WorkerCmdFlags::NONE)"
                          ,"%s");
     }
-    s_workerCmdThreadCount[(int)param_1] = 1;
-    s_workerCmdThreadCountLimit[(int)param_1] = 1;
+    s_workerCmdThreadCount[(int)cmdType] = 1;
+    s_workerCmdThreadCountLimit[(int)cmdType] = 1;
   }
   return;
 }
@@ -9076,49 +9081,49 @@ Sys_InitWorkerCmd<UmbraQueryStaticCmd,160>
 
 void __cdecl
 Sys_InitWorkerCmd<VoiceChatWorkerCmd,1>
-          (WorkerCmdType param_1,VoiceChatWorkerCmd (*param_2) [1],ulong64 (*param_3) [1],
-          WorkerCmdFlags param_4,_func___cdecl_void_void_ptr *param_5,
-          _func___cdecl_bool_void_ptr *param_6,char *param_7)
+          (WorkerCmdType cmdType,VoiceChatWorkerCmd (*cmdBuffer) [1],ulong64 (*cmdBufferHash) [1],
+          WorkerCmdFlags flags,_func___cdecl_void_void_ptr *callback,
+          _func___cdecl_bool_void_ptr *busyFunc,char *name)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (s_workerCmds[(int)param_1].buf != (uchar *)0x0) {
+  if (s_workerCmds[(int)cmdType].buf != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1ae,
                        ASSERT_TYPE_ASSERT,"(workerCmds->buf == nullptr)","%s");
   }
-  s_workerCmds[(int)param_1].callback = param_5;
-  s_workerCmds[(int)param_1].busyFunc = param_6;
-  s_workerCmds[(int)param_1].name = param_7;
-  s_workerCmds[(int)param_1].buf = (uchar *)param_2;
-  s_workerCmds[(int)param_1].bufSize = 0x28;
-  s_workerCmds[(int)param_1].dataSize = 0x28;
-  s_workerCmds[(int)param_1].flags = param_4;
-  s_workerCmds[(int)param_1].bufHash = *param_3;
-  if ((param_4 & RESTRICT_CONCURRENCY) == NONE) {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) == NONE) {
-      s_workerCmdThreadCount[(int)param_1] = 0x7fffffff;
-      s_workerCmdThreadCountLimit[(int)param_1] = 0x7fffffff;
+  s_workerCmds[(int)cmdType].callback = callback;
+  s_workerCmds[(int)cmdType].busyFunc = busyFunc;
+  s_workerCmds[(int)cmdType].name = name;
+  s_workerCmds[(int)cmdType].buf = (uchar *)cmdBuffer;
+  s_workerCmds[(int)cmdType].bufSize = 0x28;
+  s_workerCmds[(int)cmdType].dataSize = 0x28;
+  s_workerCmds[(int)cmdType].flags = flags;
+  s_workerCmds[(int)cmdType].bufHash = *cmdBufferHash;
+  if ((flags & RESTRICT_CONCURRENCY) == NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) == NONE) {
+      s_workerCmdThreadCount[(int)cmdType] = 0x7fffffff;
+      s_workerCmdThreadCountLimit[(int)cmdType] = 0x7fffffff;
     }
     else {
-      uVar1 = s_workerCmds[(int)param_1].bufSize;
-      uVar2 = s_workerCmds[(int)param_1].dataSize;
-      s_workerCmdThreadCount[(int)param_1] = 1;
-      s_workerCmdThreadCountLimit[(int)param_1] = uVar1 / uVar2;
+      uVar1 = s_workerCmds[(int)cmdType].bufSize;
+      uVar2 = s_workerCmds[(int)cmdType].dataSize;
+      s_workerCmdThreadCount[(int)cmdType] = 1;
+      s_workerCmdThreadCountLimit[(int)cmdType] = uVar1 / uVar2;
     }
   }
   else {
-    if ((param_4 & EXCLUSIVE_INTERACTIONS) != NONE) {
+    if ((flags & EXCLUSIVE_INTERACTIONS) != NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x1c3,
                          ASSERT_TYPE_ASSERT,
                          "(( workerCmds->flags & WorkerCmdFlags::EXCLUSIVE_INTERACTIONS ) == WorkerCmdFlags::NONE)"
                          ,"%s");
     }
-    s_workerCmdThreadCount[(int)param_1] = 1;
-    s_workerCmdThreadCountLimit[(int)param_1] = 1;
+    s_workerCmdThreadCount[(int)cmdType] = 1;
+    s_workerCmdThreadCountLimit[(int)cmdType] = 1;
   }
   return;
 }
@@ -9126,7 +9131,7 @@ Sys_InitWorkerCmd<VoiceChatWorkerCmd,1>
 
 // 1414180B0  ShouldWait  (qcommon/sys_workercmds_decl.h:428)
 
-bool __cdecl WorkerCmdDrawLasers::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdDrawLasers::ShouldWait(void *data)
 
 {
   return false;
@@ -9171,7 +9176,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdUpdateFxPass0__(void)
 
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-bool __cdecl WorkerCmdUpdateFxPass0::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdUpdateFxPass0::ShouldWait(void *data)
 
 {
   bool bVar1;
@@ -9192,7 +9197,7 @@ bool __cdecl WorkerCmdUpdateFxPass0::ShouldWait(void *param_1)
   bVar6 = Sys_AllWorkerCmdThreadsActive(WRKCMD_PHYSICS_STEP_WORLD_END);
   bVar7 = Sys_AllWorkerCmdThreadsActive(WRKCMD_PHYSICS_STEP_WORLD_DETAIL);
   bVar8 = Sys_WorkerCmdsPending(WRKCMD_PROCESS_DEFERRED_PARTICLE_PHYSICS);
-  iVar9 = FX_SystemIsNotLocked(param_1);
+  iVar9 = FX_SystemIsNotLocked(data);
   return bVar1 || (bVar2 || (bVar3 || (bVar4 || (bVar5 || (bVar6 || (bVar7 || (bVar8 || iVar9 != 0))
                                                           )))));
 }
@@ -9220,7 +9225,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdUpdateFxBoneMapCache__(void)
 
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-bool __cdecl WorkerCmdUpdateFxBoneMapCache::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdUpdateFxBoneMapCache::ShouldWait(void *data)
 
 {
   bool bVar1;
@@ -9251,7 +9256,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdUpdateFxBoneHashMap__(void)
 
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-bool __cdecl WorkerCmdUpdateFxBoneHashMap::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdUpdateFxBoneHashMap::ShouldWait(void *data)
 
 {
   bool bVar1;
@@ -9301,7 +9306,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdUpdateFxPass2__(void)
 
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-bool __cdecl WorkerCmdUpdateFxPass2::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdUpdateFxPass2::ShouldWait(void *data)
 
 {
   bool bVar1;
@@ -9328,7 +9333,7 @@ bool __cdecl WorkerCmdUpdateFxPass2::ShouldWait(void *param_1)
   bVar9 = Sys_WorkerCmdsPending(WRKCMD_UPDATE_FX_PASS_0);
   bVar10 = Sys_WorkerCmdsPending(WRKCMD_UPDATE_FX_BONE_MAP_CACHE_AND_SPAWN_PASS_2);
   bVar11 = Sys_WorkerCmdsPending(WRKCMD_UPDATE_FX_BONE_HASH_MAP);
-  iVar12 = FX_SystemIsNotInPass2(param_1);
+  iVar12 = FX_SystemIsNotInPass2(data);
   return (bVar2 || (bVar3 || (bVar4 || (bVar5 || (bVar6 || (bVar7 || (bVar8 || (bVar9 || (bVar10 ||
                                                                                          (bVar11 ||
                                                                                          iVar12 != 0
@@ -9356,7 +9361,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdUpdateGlass__(void)
 
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-bool __cdecl WorkerCmdUpdateGlass::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdUpdateGlass::ShouldWait(void *data)
 
 {
   bool bVar1;
@@ -9409,7 +9414,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdUpdateFxPass4__(void)
 
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-bool __cdecl WorkerCmdUpdateFxPass4::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdUpdateFxPass4::ShouldWait(void *data)
 
 {
   bool bVar1;
@@ -9434,7 +9439,7 @@ bool __cdecl WorkerCmdUpdateFxPass4::ShouldWait(void *param_1)
   bVar8 = Sys_WorkerCmdsPending(WRKCMD_PROCESS_DEFERRED_PARTICLE_PHYSICS);
   bVar9 = Sys_WorkerCmdsPending(WRKCMD_UPDATE_FX_BONE_MAP_CACHE_AND_SPAWN_PASS_2);
   bVar10 = Sys_WorkerCmdsPending(WRKCMD_UPDATE_FX_PASS_2);
-  iVar11 = FX_SystemIsNotInPass4(param_1);
+  iVar11 = FX_SystemIsNotInPass4(data);
   return bVar1 || (bVar2 || (bVar3 || (bVar4 || (bVar5 || (bVar6 || (bVar7 || (bVar8 || (bVar9 || (
                                                   bVar10 || iVar11 != 0)))))))));
 }
@@ -9469,7 +9474,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdUpdateFxPass5__(void)
 
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-bool __cdecl WorkerCmdUpdateFxPass5::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdUpdateFxPass5::ShouldWait(void *data)
 
 {
   bool bVar1;
@@ -9535,7 +9540,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdUGBMakeXSurfsResidentDispatch_
 
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-bool __cdecl WorkerCmdUGBMakeXSurfsResidentDispatch::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdUGBMakeXSurfsResidentDispatch::ShouldWait(void *data)
 
 {
   bool bVar1;
@@ -9563,7 +9568,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdUVBMakeXSurfsResident__(void)
 
 // 141419CB0  ShouldWait  (qcommon/sys_workercmds_decl.h:473)
 
-bool __cdecl WorkerCmdUVBMakeXSurfsResident::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdUVBMakeXSurfsResident::ShouldWait(void *data)
 
 {
   return false;
@@ -9588,7 +9593,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdUIBMakeXSurfsResident__(void)
 
 // 141419C90  ShouldWait  (qcommon/sys_workercmds_decl.h:474)
 
-bool __cdecl WorkerCmdUIBMakeXSurfsResident::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdUIBMakeXSurfsResident::ShouldWait(void *data)
 
 {
   return false;
@@ -9613,7 +9618,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdUOBMakeXSurfsResident__(void)
 
 // 141419CA0  ShouldWait  (qcommon/sys_workercmds_decl.h:475)
 
-bool __cdecl WorkerCmdUOBMakeXSurfsResident::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdUOBMakeXSurfsResident::ShouldWait(void *data)
 
 {
   return false;
@@ -9652,7 +9657,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdUGBInitBackend__(void)
 
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-bool __cdecl WorkerCmdUGBInitBackend::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdUGBInitBackend::ShouldWait(void *data)
 
 {
   bool bVar1;
@@ -9696,7 +9701,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdUGBInitFrame__(void)
 
 // 141419C70  ShouldWait  (qcommon/sys_workercmds_decl.h:484)
 
-bool __cdecl WorkerCmdUGBInitFrame::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdUGBInitFrame::ShouldWait(void *data)
 
 {
   return false;
@@ -9720,7 +9725,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdDpvsCellStatic__(void)
 
 // 141418080  ShouldWait  (qcommon/sys_workercmds_decl.h:488)
 
-bool __cdecl WorkerCmdDpvsCellStatic::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdDpvsCellStatic::ShouldWait(void *data)
 
 {
   return false;
@@ -9758,7 +9763,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdAddBSP__(void)
 
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-bool __cdecl WorkerCmdAddBSP::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdAddBSP::ShouldWait(void *data)
 
 {
   bool bVar1;
@@ -9767,7 +9772,7 @@ bool __cdecl WorkerCmdAddBSP::ShouldWait(void *param_1)
   
   bVar1 = Sys_WorkerCmdsPending(WRKCMD_DPVS_CELL_STATIC);
   bVar2 = Sys_WorkerCmdsPending(WRKCMD_UMBRA_QUERY_STATIC_CAMERA);
-  bVar3 = R_EndFenceBusy(param_1);
+  bVar3 = R_EndFenceBusy(data);
   return (bVar3 || bVar2) || bVar1;
 }
 
@@ -9805,7 +9810,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdAddStaticModelDispatch__(void)
 
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-bool __cdecl WorkerCmdAddStaticModelDispatch::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdAddStaticModelDispatch::ShouldWait(void *data)
 
 {
   bool bVar1;
@@ -9850,7 +9855,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdAddStaticModelLodCalc__(void)
 
 // 141417AE0  ShouldWait  (qcommon/sys_workercmds_decl.h:513)
 
-bool __cdecl WorkerCmdAddStaticModelLodCalc::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdAddStaticModelLodCalc::ShouldWait(void *data)
 
 {
   return false;
@@ -9889,7 +9894,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdAddStaticModel__(void)
 
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-bool __cdecl WorkerCmdAddStaticModel::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdAddStaticModel::ShouldWait(void *data)
 
 {
   bool bVar1;
@@ -9919,7 +9924,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdAddStaticModelUpdateUGB__(void
 
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-bool __cdecl WorkerCmdAddStaticModelUpdateUGB::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdAddStaticModelUpdateUGB::ShouldWait(void *data)
 
 {
   bool bVar1;
@@ -9959,7 +9964,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdProcessSModelCollections__(voi
 
 // 141419180  ShouldWait  (qcommon/sys_workercmds_decl.h:520)
 
-bool __cdecl WorkerCmdProcessSModelCollections::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdProcessSModelCollections::ShouldWait(void *data)
 
 {
   return false;
@@ -9998,7 +10003,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdAddBSPSunShadow__(void)
 
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-bool __cdecl WorkerCmdAddBSPSunShadow::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdAddBSPSunShadow::ShouldWait(void *data)
 
 {
   bool bVar1;
@@ -10007,7 +10012,7 @@ bool __cdecl WorkerCmdAddBSPSunShadow::ShouldWait(void *param_1)
   
   bVar1 = Sys_WorkerCmdsPending(WRKCMD_DPVS_CELL_STATIC);
   bVar2 = Sys_WorkerCmdsPending(WRKCMD_UMBRA_QUERY_STATIC_CACHED_SUNSHADOWS);
-  bVar3 = R_EndFenceBusy(param_1);
+  bVar3 = R_EndFenceBusy(data);
   return (bVar3 || bVar2) || bVar1;
 }
 
@@ -10045,7 +10050,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdAddStaticModelSunShadow__(void
 
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-bool __cdecl WorkerCmdAddStaticModelSunShadow::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdAddStaticModelSunShadow::ShouldWait(void *data)
 
 {
   bool bVar1;
@@ -10091,7 +10096,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdAddSuperTerrain__(void)
 
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-bool __cdecl WorkerCmdAddSuperTerrain::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdAddSuperTerrain::ShouldWait(void *data)
 
 {
   bool bVar1;
@@ -10100,7 +10105,7 @@ bool __cdecl WorkerCmdAddSuperTerrain::ShouldWait(void *param_1)
   
   bVar1 = Sys_WorkerCmdsPending(WRKCMD_DPVS_CELL_STATIC);
   bVar2 = Sys_WorkerCmdsPending(WRKCMD_UMBRA_QUERY_STATIC_CAMERA);
-  bVar3 = R_EndFenceBusy(param_1);
+  bVar3 = R_EndFenceBusy(data);
   return (bVar3 || bVar2) || bVar1;
 }
 
@@ -10137,7 +10142,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdAddSuperTerrainSunShadow__(voi
 
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-bool __cdecl WorkerCmdAddSuperTerrainSunShadow::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdAddSuperTerrainSunShadow::ShouldWait(void *data)
 
 {
   bool bVar1;
@@ -10146,7 +10151,7 @@ bool __cdecl WorkerCmdAddSuperTerrainSunShadow::ShouldWait(void *param_1)
   
   bVar1 = Sys_WorkerCmdsPending(WRKCMD_DPVS_CELL_STATIC);
   bVar2 = Sys_WorkerCmdsPending(WRKCMD_UMBRA_QUERY_STATIC_CACHED_SUNSHADOWS);
-  bVar3 = R_EndFenceBusy(param_1);
+  bVar3 = R_EndFenceBusy(data);
   return (bVar3 || bVar2) || bVar1;
 }
 
@@ -10187,7 +10192,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdSkinXModel__(void)
 /* WARNING: Enum "D3D_PRIMITIVE_TOPOLOGY": Some values do not have unique names */
 /* WARNING: Enum "D3D11X_NUMBER_FORMAT": Some values do not have unique names */
 
-bool __cdecl WorkerCmdSkinXModel::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdSkinXModel::ShouldWait(void *data)
 
 {
   GfxBackEndData *pGVar1;
@@ -10236,7 +10241,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdAddSceneEnt__(void)
 
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-bool __cdecl WorkerCmdAddSceneEnt::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdAddSceneEnt::ShouldWait(void *data)
 
 {
   bool bVar1;
@@ -10260,7 +10265,7 @@ void __cdecl Sys_WorkerCmds_UpdateClientFrame(void)
 {
   bool bVar1;
   int iVar2;
-  PartyData *pPVar3;
+  PartyData *party;
   
   bVar1 = Sys_IsMainThread();
   if (!bVar1) {
@@ -10273,13 +10278,13 @@ void __cdecl Sys_WorkerCmds_UpdateClientFrame(void)
     s_useServerThreadAsFullWorkerThread = false;
     return;
   }
-  pPVar3 = Lobby_GetPartyData();
-  iVar2 = Party_IsRunning(pPVar3);
+  party = Lobby_GetPartyData();
+  iVar2 = Party_IsRunning(party);
   if (iVar2 == 0) {
     s_useServerThreadAsFullWorkerThread = false;
     return;
   }
-  s_useServerThreadAsFullWorkerThread = Party_IsHostDedicated(pPVar3);
+  s_useServerThreadAsFullWorkerThread = Party_IsHostDedicated(party);
   return;
 }
 
@@ -10317,7 +10322,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdGenerateDrawSurfs__(void)
 
 /* WARNING: Type propagation algorithm not settling */
 
-bool __cdecl WorkerCmdGenerateDrawSurfs::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdGenerateDrawSurfs::ShouldWait(void *data)
 
 {
   int iVar1;
@@ -10327,7 +10332,7 @@ bool __cdecl WorkerCmdGenerateDrawSurfs::ShouldWait(void *param_1)
   long lVar5;
   bool bVar6;
   
-  iVar1 = *(int *)param_1;
+  iVar1 = *(int *)data;
   if (iVar1 == 0) {
     if (0 < s_workerCmds[0x1d].inSize) {
       return true;
@@ -10456,7 +10461,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdDpvsCellGlass__(void)
 
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-bool __cdecl WorkerCmdDpvsCellGlass::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdDpvsCellGlass::ShouldWait(void *data)
 
 {
   bool bVar1;
@@ -10487,7 +10492,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdUmbraCullGlass__(void)
 
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-bool __cdecl WorkerCmdUmbraCullGlass::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdUmbraCullGlass::ShouldWait(void *data)
 
 {
   bool bVar1;
@@ -10518,7 +10523,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdGlassPieceLight__(void)
 
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-bool __cdecl WorkerCmdGlassPieceLight::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdGlassPieceLight::ShouldWait(void *data)
 
 {
   bool bVar1;
@@ -10538,13 +10543,13 @@ bool __cdecl WorkerCmdGlassPieceLight::ShouldWait(void *param_1)
 /* WARNING: Removing unreachable block (ram,0x00014141b303) */
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-void __cdecl Sys_NotifyWorkerCmdType(WorkerCmdType param_1)
+void __cdecl Sys_NotifyWorkerCmdType(WorkerCmdType type)
 
 {
-  if ((int)param_1 < s_workerCmdMinType) {
+  if ((int)type < s_workerCmdMinType) {
     LOCK();
     UNLOCK();
-    s_workerCmdMinType = param_1;
+    s_workerCmdMinType = type;
   }
   if (s_workerCmdWaitCount != 0) {
     Sys_SetWorkerCmdEvent();
@@ -10594,7 +10599,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdGenerateGlassVerts__(void)
 
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-bool __cdecl WorkerCmdGenerateGlassVerts::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdGenerateGlassVerts::ShouldWait(void *data)
 
 {
   bool bVar1;
@@ -10605,7 +10610,7 @@ bool __cdecl WorkerCmdGenerateGlassVerts::ShouldWait(void *param_1)
   bVar1 = Sys_WorkerCmdsPending(WRKCMD_DPVS_CELL_GLASS);
   bVar2 = Sys_WorkerCmdsPending(WRKCMD_UMBRA_CULL_GLASS);
   bVar3 = Sys_WorkerCmdsPending(WRKCMD_GLASS_PIECE_LIGHT);
-  bVar4 = R_EndFenceBusy(param_1);
+  bVar4 = R_EndFenceBusy(data);
   return ((bVar4 || bVar3) || bVar2) || bVar1;
 }
 
@@ -10636,14 +10641,14 @@ void __cdecl _dynamic_initializer_for__s_workerCmdGenerateMarkVerts__(void)
 
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-bool __cdecl WorkerCmdGenerateMarkVerts::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdGenerateMarkVerts::ShouldWait(void *data)
 
 {
   bool bVar1;
   bool bVar2;
   
   bVar1 = Sys_WorkerCmdsPending(WRKCMD_UPDATE_FX_PASS_5);
-  bVar2 = R_EndFenceBusy(param_1);
+  bVar2 = R_EndFenceBusy(data);
   return bVar2 || bVar1;
 }
 
@@ -10683,7 +10688,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdRestoreParticleSystem__(void)
 
 // 141419360  ShouldWait  (qcommon/sys_workercmds_decl.h:595)
 
-bool __cdecl WorkerCmdRestoreParticleSystem::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdRestoreParticleSystem::ShouldWait(void *data)
 
 {
   return false;
@@ -10696,7 +10701,7 @@ bool __cdecl WorkerCmdRestoreParticleSystem::ShouldWait(void *param_1)
 
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-void __cdecl Sys_ProcessWorkerCmdInternal(WorkerCmdType param_1,void *param_2)
+void __cdecl Sys_ProcessWorkerCmdInternal(WorkerCmdType type,void *data)
 
 {
   bool bVar1;
@@ -10708,15 +10713,14 @@ void __cdecl Sys_ProcessWorkerCmdInternal(WorkerCmdType param_1,void *param_2)
                        0x17,ASSERT_TYPE_ASSERT,"(!R_IsLockedGfxImmediateContext())","%s");
   }
   *(WorkerCmdType *)
-   (*(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8) + 0x3e0) =
-       param_1;
-  Sys_NotifyWorkerCmdType(param_1);
-  if (s_workerCmds[(int)param_1].callback == (_func___cdecl_void_void_ptr *)0x0) {
+   (*(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8) + 0x3e0) = type;
+  Sys_NotifyWorkerCmdType(type);
+  if (s_workerCmds[(int)type].callback == (_func___cdecl_void_void_ptr *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x262,
                        ASSERT_TYPE_ASSERT,"(s_workerCmds[type].callback)","%s");
   }
-  (*s_workerCmds[(int)param_1].callback)(param_2);
+  (*s_workerCmds[(int)type].callback)(data);
   *(undefined4 *)
    (*(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8) + 0x3e0) =
        0xffffffff;
@@ -10750,7 +10754,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdGenerateDynMarkVerts__(void)
 
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-bool __cdecl WorkerCmdGenerateDynMarkVerts::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdGenerateDynMarkVerts::ShouldWait(void *data)
 
 {
   bool bVar1;
@@ -10788,7 +10792,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdGenerateGlassMarkVerts__(void)
 
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-bool __cdecl WorkerCmdGenerateGlassMarkVerts::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdGenerateGlassMarkVerts::ShouldWait(void *data)
 
 {
   bool bVar1;
@@ -10836,7 +10840,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdGenerateFrustumLightBuffer__(v
 
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-bool __cdecl WorkerCmdGenerateFrustumLightBuffer::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdGenerateFrustumLightBuffer::ShouldWait(void *data)
 
 {
   bool bVar1;
@@ -10879,7 +10883,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdReflectionProbeRelighting__(vo
 
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-bool __cdecl WorkerCmdReflectionProbeRelighting::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdReflectionProbeRelighting::ShouldWait(void *data)
 
 {
   bool bVar1;
@@ -10923,7 +10927,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdGenerateReflectionProbeBuffer_
 
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-bool __cdecl WorkerCmdGenerateReflectionProbeBuffer::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdGenerateReflectionProbeBuffer::ShouldWait(void *data)
 
 {
   bool bVar1;
@@ -10967,7 +10971,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdDecalVolumes_FillBufferGrid__(
 
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-bool __cdecl WorkerCmdDecalVolumes_FillBufferGrid::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdDecalVolumes_FillBufferGrid::ShouldWait(void *data)
 
 {
   bool bVar1;
@@ -10976,7 +10980,7 @@ bool __cdecl WorkerCmdDecalVolumes_FillBufferGrid::ShouldWait(void *param_1)
   bool bVar4;
   bool bVar5;
   
-  bVar1 = R_DecalVolumes_FillBufferGridCmdPending(param_1);
+  bVar1 = R_DecalVolumes_FillBufferGridCmdPending(data);
   bVar2 = Sys_WorkerCmdsPending(WRKCMD_UPDATE_FX_PASS_5);
   bVar3 = Sys_WorkerCmdsPending(WRKCMD_GENERATE_MARK_VERTS);
   bVar4 = Sys_WorkerCmdsPending(WRKCMD_GENERATE_DYN_MARK_VERTS);
@@ -11017,7 +11021,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdGenerateDecalBuffer__(void)
 
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-bool __cdecl WorkerCmdGenerateDecalBuffer::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdGenerateDecalBuffer::ShouldWait(void *data)
 
 {
   bool bVar1;
@@ -11049,7 +11053,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdDecalVolumes_FillBuffer__(void
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-bool __cdecl WorkerCmdDecalVolumes_FillBuffer::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdDecalVolumes_FillBuffer::ShouldWait(void *data)
 
 {
   bool bVar1;
@@ -11084,7 +11088,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdDecalVolumesMarksFinalize__(vo
 
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-bool __cdecl WorkerCmdDecalVolumesMarksFinalize::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdDecalVolumesMarksFinalize::ShouldWait(void *data)
 
 {
   bool bVar1;
@@ -11132,7 +11136,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdGenerateVolumetricsBuffer__(vo
 
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-bool __cdecl WorkerCmdGenerateVolumetricsBuffer::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdGenerateVolumetricsBuffer::ShouldWait(void *data)
 
 {
   bool bVar1;
@@ -11174,7 +11178,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdAddSpotShadows__(void)
 
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-bool __cdecl WorkerCmdAddSpotShadows::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdAddSpotShadows::ShouldWait(void *data)
 
 {
   bool bVar1;
@@ -11206,20 +11210,20 @@ bool __cdecl WorkerCmdAddSpotShadows::ShouldWait(void *param_1)
 /* WARNING: Removing unreachable block (ram,0x00014141b8aa) */
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-bool __cdecl Sys_ProcessWorkerCmd(WorkerCmdType param_1)
+bool __cdecl Sys_ProcessWorkerCmd(WorkerCmdType type)
 
 {
   long *plVar1;
   int *piVar2;
-  long *plVar3;
-  int iVar4;
-  uint uVar5;
-  int iVar6;
-  uint uVar7;
-  uchar *puVar8;
-  ulong64 uVar9;
-  bool bVar10;
-  ulong64 uVar11;
+  long *destination;
+  int iVar3;
+  uint uVar4;
+  int iVar5;
+  uint uVar6;
+  uchar *puVar7;
+  ulong64 uVar8;
+  bool bVar9;
+  ulong64 uVar10;
   undefined1 auStackY_10a8 [32];
   undefined1 local_1038 [4096];
   ulonglong local_38;
@@ -11227,71 +11231,71 @@ bool __cdecl Sys_ProcessWorkerCmd(WorkerCmdType param_1)
   
   local_30 = 0x14141b372;
   local_38 = __security_cookie ^ (ulonglong)auStackY_10a8;
-  uVar5 = s_workerCmds[(int)param_1].dataSize;
-  iVar6 = s_workerCmds[(int)param_1].bufSize;
-  if (iVar6 % (int)uVar5 != 0) {
+  uVar4 = s_workerCmds[(int)type].dataSize;
+  iVar5 = s_workerCmds[(int)type].bufSize;
+  if (iVar5 % (int)uVar4 != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x290,
                        ASSERT_TYPE_ASSERT,"(!(workerCmds->bufSize % dataSize))","%s");
   }
-  plVar1 = &s_workerCmds[(int)param_1].outSize;
+  plVar1 = &s_workerCmds[(int)type].outSize;
   while( true ) {
     LOCK();
-    iVar4 = *plVar1;
+    iVar3 = *plVar1;
     *plVar1 = *plVar1 + -1;
     UNLOCK();
-    if (0 < iVar4) break;
+    if (0 < iVar3) break;
     LOCK();
-    iVar4 = *plVar1;
+    iVar3 = *plVar1;
     *plVar1 = *plVar1 + 1;
     UNLOCK();
-    if (iVar4 < 0) {
+    if (iVar3 < 0) {
       return false;
     }
   }
-  piVar2 = s_workerCmdThreadCount + (int)param_1;
-  if (s_workerCmdThreadCount[(int)param_1] != 0x7fffffff) {
+  piVar2 = s_workerCmdThreadCount + (int)type;
+  if (s_workerCmdThreadCount[(int)type] != 0x7fffffff) {
     LOCK();
-    iVar4 = *piVar2;
+    iVar3 = *piVar2;
     *piVar2 = *piVar2 + -1;
     UNLOCK();
-    if (iVar4 < 1) {
+    if (iVar3 < 1) {
       LOCK();
       *plVar1 = *plVar1 + 1;
       UNLOCK();
       goto LAB_14141b54c;
     }
   }
-  plVar3 = &s_workerCmds[(int)param_1].startPosLock;
-  Sys_WaitInterlockedCompareExchange(plVar3,1,0);
-  uVar7 = s_workerCmds[(int)param_1].startPos;
-  if ((uint)s_workerCmds[(int)param_1].bufSize <= uVar7) {
+  destination = &s_workerCmds[(int)type].startPosLock;
+  Sys_WaitInterlockedCompareExchange(destination,1,0);
+  uVar6 = s_workerCmds[(int)type].startPos;
+  if ((uint)s_workerCmds[(int)type].bufSize <= uVar6) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x2ba,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( startPos ) < (unsigned)( workerCmds->bufSize )",
                        "startPos doesn\'t index workerCmds->bufSize\n\t%i not in [0, %i)");
   }
-  puVar8 = s_workerCmds[(int)param_1].buf;
-  bVar10 = (*s_workerCmds[(int)param_1].busyFunc)(puVar8 + (int)uVar7);
-  if (!bVar10) {
-    memcpy(local_1038,puVar8 + (int)uVar7,(longlong)(int)uVar5);
-    if (((int)uVar7 < 0) || (s_workerCmds[(int)param_1].bufSize <= (int)uVar7)) {
+  puVar7 = s_workerCmds[(int)type].buf;
+  bVar9 = (*s_workerCmds[(int)type].busyFunc)(puVar7 + (int)uVar6);
+  if (!bVar9) {
+    memcpy(local_1038,puVar7 + (int)uVar6,(longlong)(int)uVar4);
+    if (((int)uVar6 < 0) || (s_workerCmds[(int)type].bufSize <= (int)uVar6)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x272,
                          ASSERT_TYPE_ASSERT,"(pos >= 0 && pos < workerCmds->bufSize)","%s");
     }
-    if (uVar7 % s_workerCmds[(int)param_1].dataSize != 0) {
+    if (uVar6 % s_workerCmds[(int)type].dataSize != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x273,
                          ASSERT_TYPE_ASSERT,"(pos % workerCmds->dataSize == 0)","%s");
     }
-    if (((WRKCMD_UPDATE_FX_PASS_4 < param_1) ||
-        ((0xa4000000000U >> ((longlong)(int)param_1 & 0x3fU) & 1) == 0)) &&
-       (uVar9 = s_workerCmds[(int)param_1].bufHash
-                [(ulonglong)uVar7 / (ulonglong)s_workerCmds[(int)param_1].dataSize],
-       uVar11 = CoD_XXH64(s_workerCmds[(int)param_1].buf + (int)uVar7,
-                          (ulonglong)s_workerCmds[(int)param_1].dataSize,0), uVar9 != uVar11)) {
+    if (((WRKCMD_UPDATE_FX_PASS_4 < type) ||
+        ((0xa4000000000U >> ((longlong)(int)type & 0x3fU) & 1) == 0)) &&
+       (uVar8 = s_workerCmds[(int)type].bufHash
+                [(ulonglong)uVar6 / (ulonglong)s_workerCmds[(int)type].dataSize],
+       uVar10 = CoD_XXH64(s_workerCmds[(int)type].buf + (int)uVar6,
+                          (ulonglong)s_workerCmds[(int)type].dataSize,0), uVar8 != uVar10)) {
       Com_PrintError(0,
                      "Data hash validation to ensure immutability for worker command type %d failed. Expected hash = 0x%zx, computed hash = 0x%zx.\n"
                     );
@@ -11300,15 +11304,15 @@ bool __cdecl Sys_ProcessWorkerCmd(WorkerCmdType param_1)
                          ASSERT_TYPE_ASSERT,"( expectedHash ) == ( computedHash )",
                          "%s == %s\n\t%llu, %llu");
     }
-    s_workerCmds[(int)param_1].bufHash[(int)uVar7 / (int)uVar5] = 0;
-    s_workerCmds[(int)param_1].startPos = (int)(uVar7 + uVar5) % iVar6;
+    s_workerCmds[(int)type].bufHash[(int)uVar6 / (int)uVar4] = 0;
+    s_workerCmds[(int)type].startPos = (int)(uVar6 + uVar4) % iVar5;
     LOCK();
-    *plVar3 = 0;
+    *destination = 0;
     UNLOCK();
-    Sys_ProfBeginNamedEvent(0xff000080,s_workerCmds[(int)param_1].name);
-    Sys_ProcessWorkerCmdInternal(param_1,local_1038);
+    Sys_ProfBeginNamedEvent(0xff000080,s_workerCmds[(int)type].name);
+    Sys_ProcessWorkerCmdInternal(type,local_1038);
     LOCK();
-    s_workerCmds[(int)param_1].inSize = s_workerCmds[(int)param_1].inSize + -1;
+    s_workerCmds[(int)type].inSize = s_workerCmds[(int)type].inSize + -1;
     UNLOCK();
     if (s_workerCmdWaitCount != 0) {
       Sys_SetWorkerCmdEvent();
@@ -11322,7 +11326,7 @@ bool __cdecl Sys_ProcessWorkerCmd(WorkerCmdType param_1)
     return true;
   }
   LOCK();
-  *plVar3 = 0;
+  *destination = 0;
   UNLOCK();
   LOCK();
   *plVar1 = *plVar1 + 1;
@@ -11370,7 +11374,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdGenerateReactiveMotion__(void)
 
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-bool __cdecl WorkerCmdGenerateReactiveMotion::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdGenerateReactiveMotion::ShouldWait(void *data)
 
 {
   bool bVar1;
@@ -11383,7 +11387,7 @@ bool __cdecl WorkerCmdGenerateReactiveMotion::ShouldWait(void *param_1)
   bVar2 = Sys_WorkerCmdsPending(WRKCMD_UMBRA_QUERY_STATIC_CAMERA);
   bVar3 = Sys_WorkerCmdsPending(WRKCMD_UMBRA_QUERY_STATIC_CACHED_SUNSHADOWS);
   bVar4 = Sys_AnyWorkerCmdThreadsActive(WRKCMD_UPDATE_FX_PASS_0);
-  bVar5 = R_EndFenceBusy(param_1);
+  bVar5 = R_EndFenceBusy(data);
   return (((bVar5 || bVar4) || bVar3) || bVar2) || bVar1;
 }
 
@@ -11420,7 +11424,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdAddDynamicLights__(void)
 
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-bool __cdecl WorkerCmdAddDynamicLights::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdAddDynamicLights::ShouldWait(void *data)
 
 {
   bool bVar1;
@@ -11464,7 +11468,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdFinalizeLighting__(void)
 
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-bool __cdecl WorkerCmdFinalizeLighting::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdFinalizeLighting::ShouldWait(void *data)
 
 {
   bool bVar1;
@@ -11503,14 +11507,14 @@ void __cdecl _dynamic_initializer_for__s_workerCmdGenerateFxVerts__(void)
 
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-bool __cdecl WorkerCmdGenerateFxVerts::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdGenerateFxVerts::ShouldWait(void *data)
 
 {
   bool bVar1;
   bool bVar2;
   
   bVar1 = Sys_WorkerCmdsPending(WRKCMD_UPDATE_FX_PASS_5);
-  bVar2 = R_EndFenceBusy(param_1);
+  bVar2 = R_EndFenceBusy(data);
   return bVar2 || bVar1;
 }
 
@@ -11542,7 +11546,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdGenerateFxVertsUmbra__(void)
 
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-bool __cdecl WorkerCmdGenerateFxVertsUmbra::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdGenerateFxVertsUmbra::ShouldWait(void *data)
 
 {
   bool bVar1;
@@ -11551,7 +11555,7 @@ bool __cdecl WorkerCmdGenerateFxVertsUmbra::ShouldWait(void *param_1)
   
   bVar1 = Sys_WorkerCmdsPending(WRKCMD_UPDATE_FX_PASS_5);
   bVar2 = Sys_WorkerCmdsPending(WRKCMD_UMBRA_CULL_PARTICLE_SPRITE_CAMERA);
-  bVar3 = R_EndFenceBusy(param_1);
+  bVar3 = R_EndFenceBusy(data);
   return (bVar3 || bVar2) || bVar1;
 }
 
@@ -11583,14 +11587,14 @@ void __cdecl _dynamic_initializer_for__s_workerCmdGenerateFxShadowVerts__(void)
 
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-bool __cdecl WorkerCmdGenerateFxShadowVerts::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdGenerateFxShadowVerts::ShouldWait(void *data)
 
 {
   bool bVar1;
   bool bVar2;
   
   bVar1 = Sys_WorkerCmdsPending(WRKCMD_UPDATE_FX_PASS_5);
-  bVar2 = R_EndFenceBusy(param_1);
+  bVar2 = R_EndFenceBusy(data);
   return bVar2 || bVar1;
 }
 
@@ -11625,7 +11629,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdGenerateGPUArgsCamera__(void)
 
 // 141418390  ShouldWait  (qcommon/sys_workercmds_decl.h:690)
 
-bool __cdecl WorkerCmdGenerateGPUArgsCamera::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdGenerateGPUArgsCamera::ShouldWait(void *data)
 
 {
   return false;
@@ -11662,7 +11666,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdGenerateGPUArgsShadows__(void)
 
 // 1414183A0  ShouldWait  (qcommon/sys_workercmds_decl.h:691)
 
-bool __cdecl WorkerCmdGenerateGPUArgsShadows::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdGenerateGPUArgsShadows::ShouldWait(void *data)
 
 {
   return false;
@@ -11688,7 +11692,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdUpdateWeaponVisibility__(void)
 
 // 14141A400  ShouldWait  (qcommon/sys_workercmds_decl.h:695)
 
-bool __cdecl WorkerCmdUpdateWeaponVisibility::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdUpdateWeaponVisibility::ShouldWait(void *data)
 
 {
   return false;
@@ -11715,7 +11719,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdR_CGUmbraUpdateCmd__(void)
 
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-bool __cdecl WorkerCmdR_CGUmbraUpdateCmd::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdR_CGUmbraUpdateCmd::ShouldWait(void *data)
 
 {
   bool bVar1;
@@ -11759,7 +11763,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdDispatchComputeCmds__(void)
 
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-bool __cdecl WorkerCmdDispatchComputeCmds::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdDispatchComputeCmds::ShouldWait(void *data)
 
 {
   bool bVar1;
@@ -11807,7 +11811,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdLitOpaque__(void)
 
 // 141418700  ShouldWait  (qcommon/sys_workercmds_decl.h:730)
 
-bool __cdecl WorkerCmdLitOpaque::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdLitOpaque::ShouldWait(void *data)
 
 {
   return false;
@@ -11835,7 +11839,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdStreamBeginScreenUpdateFrame__
 
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-bool __cdecl WorkerCmdStreamBeginScreenUpdateFrame::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdStreamBeginScreenUpdateFrame::ShouldWait(void *data)
 
 {
   bool bVar1;
@@ -11878,7 +11882,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdStreamUpdateWorldBspSurfs__(vo
 
 // 1414199A0  ShouldWait  (qcommon/sys_workercmds_decl.h:761)
 
-bool __cdecl WorkerCmdStreamUpdateWorldBspSurfs::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdStreamUpdateWorldBspSurfs::ShouldWait(void *data)
 
 {
   return false;
@@ -11904,7 +11908,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdStreamUpdateStaticModels__(voi
 
 // 141419980  ShouldWait  (qcommon/sys_workercmds_decl.h:762)
 
-bool __cdecl WorkerCmdStreamUpdateStaticModels::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdStreamUpdateStaticModels::ShouldWait(void *data)
 
 {
   return false;
@@ -11930,7 +11934,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdStreamUpdateStreamTree__(void)
 
 // 141419990  ShouldWait  (qcommon/sys_workercmds_decl.h:763)
 
-bool __cdecl WorkerCmdStreamUpdateStreamTree::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdStreamUpdateStreamTree::ShouldWait(void *data)
 
 {
   return false;
@@ -11955,7 +11959,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdStreamTraverseMaterialZone__(v
 
 // 141419940  ShouldWait  (qcommon/sys_workercmds_decl.h:764)
 
-bool __cdecl WorkerCmdStreamTraverseMaterialZone::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdStreamTraverseMaterialZone::ShouldWait(void *data)
 
 {
   return false;
@@ -12006,15 +12010,15 @@ void __cdecl _dynamic_initializer_for__s_workerCmdStreamUpdateDynamicModels__(vo
 /* WARNING: Enum "StreamImageMip": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl WorkerCmdStreamUpdateDynamicModels::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdStreamUpdateDynamicModels::ShouldWait(void *data)
 
 {
   uint uVar1;
   uint uVar2;
   bool bVar3;
   
-  uVar1 = *(uint *)param_1;
-  uVar2 = *(uint *)((longlong)param_1 + 0x460);
+  uVar1 = *(uint *)data;
+  uVar2 = *(uint *)((longlong)data + 0x460);
   bVar3 = Sys_HasPendingWorkerCmdOfType(WRKCMD_FIRST_STREAM_FRONTEND_UPDATE);
   if (((bVar3) || (bVar3 = Sys_HasPendingWorkerCmdOfType(WRKCMD_STREAM_UPDATE_STREAM_TREE), bVar3))
      || (bVar3 = Sys_HasPendingWorkerCmdOfType(WRKCMD_STREAM_TRAVERSE_MATERIAL_ZONE), bVar3)) {
@@ -12022,7 +12026,7 @@ LAB_1417d85f2:
     bVar3 = true;
   }
   else {
-    if (*(char *)((longlong)param_1 + 0x468) != '\0') {
+    if (*(char *)((longlong)data + 0x468) != '\0') {
       if (uVar1 != 0) {
         if (1 < uVar2) {
                     /* WARNING: Subroutine does not return */
@@ -12105,7 +12109,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdStreamCombine__(void)
 
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-bool __cdecl WorkerCmdStreamCombine::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdStreamCombine::ShouldWait(void *data)
 
 {
   bool bVar1;
@@ -12140,7 +12144,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdStreamSortImages__(void)
 
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-bool __cdecl WorkerCmdStreamSortImages::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdStreamSortImages::ShouldWait(void *data)
 
 {
   bool bVar1;
@@ -12177,7 +12181,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdStreamSortMeshes__(void)
 
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-bool __cdecl WorkerCmdStreamSortMeshes::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdStreamSortMeshes::ShouldWait(void *data)
 
 {
   bool bVar1;
@@ -12214,7 +12218,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdStreamSortGenerics__(void)
 
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-bool __cdecl WorkerCmdStreamSortGenerics::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdStreamSortGenerics::ShouldWait(void *data)
 
 {
   bool bVar1;
@@ -12299,7 +12303,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdStreamTouchDObj__(void)
 
 // 141419920  ShouldWait  (qcommon/sys_workercmds_decl.h:776)
 
-bool __cdecl WorkerCmdStreamTouchDObj::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdStreamTouchDObj::ShouldWait(void *data)
 
 {
   return false;
@@ -12375,7 +12379,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdStreamTouchMaterialOverrides__
 
 // 141419930  ShouldWait  (qcommon/sys_workercmds_decl.h:778)
 
-bool __cdecl WorkerCmdStreamTouchMaterialOverrides::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdStreamTouchMaterialOverrides::ShouldWait(void *data)
 
 {
   return false;
@@ -12390,8 +12394,7 @@ bool __cdecl WorkerCmdStreamTouchMaterialOverrides::ShouldWait(void *param_1)
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 
-void __cdecl
-Sys_BroadcastPrimaryThreadWaitTypeBegin(WaitBroadcastState *param_1,WorkerCmdType param_2)
+void __cdecl Sys_BroadcastPrimaryThreadWaitTypeBegin(WaitBroadcastState *state,WorkerCmdType type)
 
 {
   int *piVar1;
@@ -12402,34 +12405,34 @@ Sys_BroadcastPrimaryThreadWaitTypeBegin(WaitBroadcastState *param_1,WorkerCmdTyp
   uint uVar6;
   ThreadContext *pTVar7;
   
-  if (param_1 == (WaitBroadcastState *)0x0) {
+  if (state == (WaitBroadcastState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x319,
                        ASSERT_TYPE_ASSERT,"(state)","%s");
   }
-  if (param_2 == WRKCMD_UNSET) {
+  if (type == WRKCMD_UNSET) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x31a,
                        ASSERT_TYPE_ASSERT,"(type != WRKCMD_UNSET)","%s");
   }
-  if (param_1->prevCurrentThreadWaitType != WRKCMD_UNSET) {
+  if (state->prevCurrentThreadWaitType != WRKCMD_UNSET) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x31b,
                        ASSERT_TYPE_ASSERT,"(state->prevCurrentThreadWaitType == WRKCMD_UNSET)","%s")
     ;
   }
-  if (param_1->broadcastWaitType != false) {
+  if (state->broadcastWaitType != false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x31c,
                        ASSERT_TYPE_ASSERT,"(!state->broadcastWaitType)","%s");
   }
-  if (param_1->hasBegun != false) {
+  if (state->hasBegun != false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x31d,
                        ASSERT_TYPE_ASSERT,"(!state->hasBegun)","%s");
   }
-  piVar1 = &param_1->waitThreadIdx;
-  param_1->prevBroadcastType = WRKCMD_UNSET;
+  piVar1 = &state->waitThreadIdx;
+  state->prevBroadcastType = WRKCMD_UNSET;
   if (piVar1 == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x2fb,
@@ -12450,7 +12453,7 @@ Sys_BroadcastPrimaryThreadWaitTypeBegin(WaitBroadcastState *param_1,WorkerCmdTyp
   uVar6 = 0xffffffff;
 LAB_14141a85d:
   *piVar1 = uVar6;
-  param_1->broadcastWaitType = bVar3;
+  state->broadcastWaitType = bVar3;
   if (bVar3 != false) {
     if (2 < (uint)*piVar1) {
                     /* WARNING: Subroutine does not return */
@@ -12463,22 +12466,21 @@ LAB_14141a85d:
     }
     LOCK();
     WVar2 = s_workerCmdWaitType[*piVar1];
-    s_workerCmdWaitType[*piVar1] = param_2;
+    s_workerCmdWaitType[*piVar1] = type;
     UNLOCK();
-    param_1->prevBroadcastType = WVar2;
-    if (WVar2 == param_2) {
+    state->prevBroadcastType = WVar2;
+    if (WVar2 == type) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x329,
                          ASSERT_TYPE_ASSERT,"(state->prevBroadcastType != type)","%s");
     }
   }
   uVar5 = (ulonglong)_tls_index;
-  param_1->prevCurrentThreadWaitType =
+  state->prevCurrentThreadWaitType =
        *(WorkerCmdType *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar5 * 8) + 0x3dc);
-  *(WorkerCmdType *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar5 * 8) + 0x3dc) =
-       param_2;
-  Sys_NotifyWorkerCmdType(param_2);
-  param_1->hasBegun = true;
+  *(WorkerCmdType *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar5 * 8) + 0x3dc) = type;
+  Sys_NotifyWorkerCmdType(type);
+  state->hasBegun = true;
   return;
 }
 
@@ -12500,7 +12502,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdLUIWorkerCmdGC__(void)
 
 // 141418620  ShouldWait  (qcommon/sys_workercmds_decl.h:794)
 
-bool __cdecl WorkerCmdLUIWorkerCmdGC::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdLUIWorkerCmdGC::ShouldWait(void *data)
 
 {
   return false;
@@ -12539,7 +12541,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdLUIUpdateWorker__(void)
 
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-bool __cdecl WorkerCmdLUIUpdateWorker::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdLUIUpdateWorker::ShouldWait(void *data)
 
 {
   bool bVar1;
@@ -12614,7 +12616,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdLUIRenderReceivePPFXWorker__(v
 
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-bool __cdecl WorkerCmdLUIRenderReceivePPFXWorker::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdLUIRenderReceivePPFXWorker::ShouldWait(void *data)
 
 {
   bool bVar1;
@@ -12689,7 +12691,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdLUIRenderWorker__(void)
 
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-bool __cdecl WorkerCmdLUIRenderWorker::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdLUIRenderWorker::ShouldWait(void *data)
 
 {
   bool bVar1;
@@ -12719,7 +12721,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdEntityBucket__(void)
 
 // 1414180C0  ShouldWait  (qcommon/sys_workercmds_decl.h:819)
 
-bool __cdecl WorkerCmdEntityBucket::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdEntityBucket::ShouldWait(void *data)
 
 {
   return false;
@@ -12746,7 +12748,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdEntityUpdate__(void)
 
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-bool __cdecl WorkerCmdEntityUpdate::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdEntityUpdate::ShouldWait(void *data)
 
 {
   bool bVar1;
@@ -12763,7 +12765,7 @@ bool __cdecl WorkerCmdEntityUpdate::ShouldWait(void *param_1)
 /* WARNING: Removing unreachable block (ram,0x00014141aba2) */
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-void __cdecl Sys_BroadcastPrimaryThreadWaitTypeEnd(WaitBroadcastState *param_1)
+void __cdecl Sys_BroadcastPrimaryThreadWaitTypeEnd(WaitBroadcastState *state)
 
 {
   WorkerCmdType WVar1;
@@ -12771,14 +12773,14 @@ void __cdecl Sys_BroadcastPrimaryThreadWaitTypeEnd(WaitBroadcastState *param_1)
   ulonglong uVar3;
   undefined2 uStack_1a;
   
-  if (param_1 == (WaitBroadcastState *)0x0) {
+  if (state == (WaitBroadcastState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x336,
                        ASSERT_TYPE_ASSERT,"(state)","%s");
   }
-  if (param_1->hasBegun != false) {
+  if (state->hasBegun != false) {
     uVar3 = (ulonglong)_tls_index;
-    if (param_1->prevCurrentThreadWaitType ==
+    if (state->prevCurrentThreadWaitType ==
         *(WorkerCmdType *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar3 * 8) + 0x3dc))
     {
                     /* WARNING: Subroutine does not return */
@@ -12791,8 +12793,8 @@ void __cdecl Sys_BroadcastPrimaryThreadWaitTypeEnd(WaitBroadcastState *param_1)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x33b,
                          ASSERT_TYPE_ASSERT,"(s_currentThreadWaitType != WRKCMD_UNSET)","%s");
     }
-    if (param_1->broadcastWaitType != false) {
-      if (2 < (uint)param_1->waitThreadIdx) {
+    if (state->broadcastWaitType != false) {
+      if (2 < (uint)state->waitThreadIdx) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x33f
                            ,ASSERT_TYPE_ASSERT,
@@ -12802,8 +12804,8 @@ void __cdecl Sys_BroadcastPrimaryThreadWaitTypeEnd(WaitBroadcastState *param_1)
                           );
       }
       LOCK();
-      WVar1 = s_workerCmdWaitType[param_1->waitThreadIdx];
-      s_workerCmdWaitType[param_1->waitThreadIdx] = param_1->prevBroadcastType;
+      WVar1 = s_workerCmdWaitType[state->waitThreadIdx];
+      s_workerCmdWaitType[state->waitThreadIdx] = state->prevBroadcastType;
       UNLOCK();
       if (WVar1 != *(WorkerCmdType *)
                     (*(longlong *)((longlong)ThreadLocalStoragePointer + uVar3 * 8) + 0x3dc)) {
@@ -12814,14 +12816,14 @@ void __cdecl Sys_BroadcastPrimaryThreadWaitTypeEnd(WaitBroadcastState *param_1)
                            ,"%s");
       }
     }
-    WVar1 = param_1->prevCurrentThreadWaitType;
+    WVar1 = state->prevCurrentThreadWaitType;
     lVar2 = *(longlong *)((longlong)ThreadLocalStoragePointer + uVar3 * 8);
-    param_1->prevCurrentThreadWaitType = WRKCMD_UNSET;
-    param_1->prevBroadcastType = WRKCMD_UNSET;
-    param_1->waitThreadIdx = (int)0xffffffff;
-    param_1->broadcastWaitType = (bool)(char)(0xffffffff >> 0x20);
-    param_1->hasBegun = (bool)(char)(0xffffffff >> 0x28);
-    *(undefined2 *)&param_1->field_0xe = uStack_1a;
+    state->prevCurrentThreadWaitType = WRKCMD_UNSET;
+    state->prevBroadcastType = WRKCMD_UNSET;
+    state->waitThreadIdx = (int)0xffffffff;
+    state->broadcastWaitType = (bool)(char)(0xffffffff >> 0x20);
+    state->hasBegun = (bool)(char)(0xffffffff >> 0x28);
+    *(undefined2 *)&state->field_0xe = uStack_1a;
     *(WorkerCmdType *)(lVar2 + 0x3dc) = WVar1;
   }
   return;
@@ -12849,7 +12851,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdSimBulletFirePellet__(void)
 
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-bool __cdecl WorkerCmdSimBulletFirePellet::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdSimBulletFirePellet::ShouldWait(void *data)
 
 {
   bool bVar1;
@@ -12902,7 +12904,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdSimBallistics__(void)
 
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-bool __cdecl WorkerCmdSimBallistics::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdSimBallistics::ShouldWait(void *data)
 
 {
   bool bVar1;
@@ -12941,7 +12943,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdContextualPing__(void)
 
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-bool __cdecl WorkerCmdContextualPing::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdContextualPing::ShouldWait(void *data)
 
 {
   bool bVar1;
@@ -12959,13 +12961,13 @@ bool __cdecl WorkerCmdContextualPing::ShouldWait(void *param_1)
 // global ThreadLocalStoragePointer ff00000058 HighGlobal void * (8)
 // global _tls_index 1567827dc HighGlobal ulong (4)
 
-bool __cdecl Sys_WorkerCmdsFinished(void *param_1)
+bool __cdecl Sys_WorkerCmdsFinished(void *data)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = *(int *)param_1;
+  iVar1 = *(int *)data;
   if (iVar1 != *(int *)(*(longlong *)
                          ((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8) + 0x3dc))
   {
@@ -13001,7 +13003,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdExecutionCam__(void)
 
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-bool __cdecl WorkerCmdExecutionCam::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdExecutionCam::ShouldWait(void *data)
 
 {
   bool bVar1;
@@ -13046,7 +13048,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdAddModelsToScene__(void)
 
 // 141417890  ShouldWait  (qcommon/sys_workercmds_decl.h:851)
 
-bool __cdecl WorkerCmdAddModelsToScene::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdAddModelsToScene::ShouldWait(void *data)
 
 {
   return false;
@@ -13070,7 +13072,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdVoiceChatEncode__(void)
 
 // 14141A410  ShouldWait  (qcommon/sys_workercmds_decl.h:855)
 
-bool __cdecl WorkerCmdVoiceChatEncode::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdVoiceChatEncode::ShouldWait(void *data)
 
 {
   return false;
@@ -13097,7 +13099,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdSoundOcclusion__(void)
 
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-bool __cdecl WorkerCmdSoundOcclusion::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdSoundOcclusion::ShouldWait(void *data)
 
 {
   bool bVar1;
@@ -13108,7 +13110,7 @@ bool __cdecl WorkerCmdSoundOcclusion::ShouldWait(void *param_1)
   bVar1 = Sys_AllWorkerCmdThreadsActive(WRKCMD_PHYSICS_UPDATE_PREDICTIVE_WORLD_PRE);
   bVar2 = Sys_AllWorkerCmdThreadsActive(WRKCMD_PHYSICS_UPDATE_PREDICTIVE_WORLD);
   bVar3 = Sys_WorkerCmdsPending(WRKCMD_ENTITY_UPDATE);
-  bVar4 = SND_PhysicsQuery(param_1);
+  bVar4 = SND_PhysicsQuery(data);
   return ((bVar4 || bVar3) || bVar2) || bVar1;
 }
 
@@ -13130,7 +13132,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdSoundPropagation__(void)
 
 // 141419540  ShouldWait  (qcommon/sys_workercmds_decl.h:861)
 
-bool __cdecl WorkerCmdSoundPropagation::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdSoundPropagation::ShouldWait(void *data)
 
 {
   return false;
@@ -13156,7 +13158,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdSoundDoorPropagation__(void)
 
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-bool __cdecl WorkerCmdSoundDoorPropagation::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdSoundDoorPropagation::ShouldWait(void *data)
 
 {
   bool bVar1;
@@ -13187,7 +13189,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdSoundWeaponReflect__(void)
 
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-bool __cdecl WorkerCmdSoundWeaponReflect::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdSoundWeaponReflect::ShouldWait(void *data)
 
 {
   bool bVar1;
@@ -13196,7 +13198,7 @@ bool __cdecl WorkerCmdSoundWeaponReflect::ShouldWait(void *param_1)
   
   bVar1 = Sys_AllWorkerCmdThreadsActive(WRKCMD_PHYSICS_UPDATE_PREDICTIVE_WORLD_PRE);
   bVar2 = Sys_AllWorkerCmdThreadsActive(WRKCMD_PHYSICS_UPDATE_PREDICTIVE_WORLD);
-  bVar3 = SND_PhysicsQuery(param_1);
+  bVar3 = SND_PhysicsQuery(data);
   return (bVar3 || bVar2) || bVar1;
 }
 
@@ -13218,7 +13220,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdSoundVoiceUpdate__(void)
 
 // 141419550  ShouldWait  (qcommon/sys_workercmds_decl.h:865)
 
-bool __cdecl WorkerCmdSoundVoiceUpdate::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdSoundVoiceUpdate::ShouldWait(void *data)
 
 {
   return false;
@@ -13242,7 +13244,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdSoundDeferredPlayback__(void)
 
 // 1414194A0  ShouldWait  (qcommon/sys_workercmds_decl.h:866)
 
-bool __cdecl WorkerCmdSoundDeferredPlayback::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdSoundDeferredPlayback::ShouldWait(void *data)
 
 {
   return false;
@@ -13253,24 +13255,24 @@ bool __cdecl WorkerCmdSoundDeferredPlayback::ShouldWait(void *param_1)
 
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-void __cdecl Sys_WaitWorkerCmdsOfTypeInternal(WorkerCmdType param_1,bool param_2)
+void __cdecl Sys_WaitWorkerCmdsOfTypeInternal(WorkerCmdType type,bool onlyOfType)
 
 {
-  char *pcVar1;
+  char *str;
   WorkerCmdType local_res8 [2];
   WaitBroadcastState local_18;
   
-  if (0 < s_workerCmds[(int)param_1].inSize) {
+  if (0 < s_workerCmds[(int)type].inSize) {
     local_18.prevCurrentThreadWaitType = WRKCMD_UNSET;
     local_18.prevBroadcastType = WRKCMD_UNSET;
     local_18.waitThreadIdx = -1;
     local_18.broadcastWaitType = false;
     local_18.hasBegun = false;
-    local_res8[0] = param_1;
-    Sys_BroadcastPrimaryThreadWaitTypeBegin(&local_18,param_1);
-    pcVar1 = va("wait %s");
-    Sys_ProfBeginNamedEvent(0xff404040,pcVar1);
-    Sys_ProcessWorkerCmdsWithTimeoutAndFilter(Sys_WorkerCmdsFinished,local_res8,param_2);
+    local_res8[0] = type;
+    Sys_BroadcastPrimaryThreadWaitTypeBegin(&local_18,type);
+    str = va("wait %s");
+    Sys_ProfBeginNamedEvent(0xff404040,str);
+    Sys_ProcessWorkerCmdsWithTimeoutAndFilter(Sys_WorkerCmdsFinished,local_res8,onlyOfType);
     Sys_ProfEndNamedEvent();
     Sys_BroadcastPrimaryThreadWaitTypeEnd(&local_18);
     return;
@@ -13320,7 +13322,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdCalculateClientAntiCheatTarget
 
 // 141417E10  ShouldWait  (qcommon/sys_workercmds_decl.h:870)
 
-bool __cdecl WorkerCmdCalculateClientAntiCheatTargetDeltas::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdCalculateClientAntiCheatTargetDeltas::ShouldWait(void *data)
 
 {
   return false;
@@ -13345,7 +13347,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdBuildClientSnapshots__(void)
 
 // 141417D80  ShouldWait  (qcommon/sys_workercmds_decl.h:874)
 
-bool __cdecl WorkerCmdBuildClientSnapshots::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdBuildClientSnapshots::ShouldWait(void *data)
 
 {
   return false;
@@ -13373,7 +13375,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdBuildCurrentServerSnapshots__(
 
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-bool __cdecl WorkerCmdBuildCurrentServerSnapshots::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdBuildCurrentServerSnapshots::ShouldWait(void *data)
 
 {
   bool bVar1;
@@ -13404,7 +13406,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdBuildArchivedServerSnapshots__
 
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-bool __cdecl WorkerCmdBuildArchivedServerSnapshots::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdBuildArchivedServerSnapshots::ShouldWait(void *data)
 
 {
   bool bVar1;
@@ -13442,7 +13444,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdArchiveSnapshotEncodeWeaponMap
 
 // 141417CA0  ShouldWait  (qcommon/sys_workercmds_decl.h:878)
 
-bool __cdecl WorkerCmdArchiveSnapshotEncodeWeaponMap::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdArchiveSnapshotEncodeWeaponMap::ShouldWait(void *data)
 
 {
   return false;
@@ -13470,7 +13472,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdArchiveSnapshotEncodeWorldStat
 
 // 141417CB0  ShouldWait  (qcommon/sys_workercmds_decl.h:879)
 
-bool __cdecl WorkerCmdArchiveSnapshotEncodeWorldState::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdArchiveSnapshotEncodeWorldState::ShouldWait(void *data)
 
 {
   return false;
@@ -13497,7 +13499,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdArchiveSnapshotCachePlayerStat
 
 // 141417C80  ShouldWait  (qcommon/sys_workercmds_decl.h:880)
 
-bool __cdecl WorkerCmdArchiveSnapshotCachePlayerState::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdArchiveSnapshotCachePlayerState::ShouldWait(void *data)
 
 {
   return false;
@@ -13526,7 +13528,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdArchiveSnapshotEncodePlayerSta
 
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-bool __cdecl WorkerCmdArchiveSnapshotEncodePlayerState::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdArchiveSnapshotEncodePlayerState::ShouldWait(void *data)
 
 {
   bool bVar1;
@@ -13557,7 +13559,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdArchiveSnapshotAddArchive__(vo
 
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-bool __cdecl WorkerCmdArchiveSnapshotAddArchive::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdArchiveSnapshotAddArchive::ShouldWait(void *data)
 
 {
   bool bVar1;
@@ -13594,7 +13596,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdArchiveSnapshotSavePOTGArchive
 
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-bool __cdecl WorkerCmdArchiveSnapshotSavePOTGArchive::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdArchiveSnapshotSavePOTGArchive::ShouldWait(void *data)
 
 {
   bool bVar1;
@@ -13622,7 +13624,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdBuildServerMessage__(void)
 
 // 141417DA0  ShouldWait  (qcommon/sys_workercmds_decl.h:888)
 
-bool __cdecl WorkerCmdBuildServerMessage::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdBuildServerMessage::ShouldWait(void *data)
 
 {
   return false;
@@ -13633,10 +13635,10 @@ bool __cdecl WorkerCmdBuildServerMessage::ShouldWait(void *param_1)
 
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-void __cdecl Sys_WaitWorkerCmdsOnlyOfType(WorkerCmdType param_1)
+void __cdecl Sys_WaitWorkerCmdsOnlyOfType(WorkerCmdType type)
 
 {
-  Sys_WaitWorkerCmdsOfTypeInternal(param_1,true);
+  Sys_WaitWorkerCmdsOfTypeInternal(type,true);
   return;
 }
 
@@ -13659,7 +13661,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdBuildClientMessage__(void)
 
 // 141417D70  ShouldWait  (qcommon/sys_workercmds_decl.h:890)
 
-bool __cdecl WorkerCmdBuildClientMessage::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdBuildClientMessage::ShouldWait(void *data)
 
 {
   return false;
@@ -13684,7 +13686,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdExecuteClientThink__(void)
 
 // 141418110  ShouldWait  (qcommon/sys_workercmds_decl.h:895)
 
-bool __cdecl WorkerCmdExecuteClientThink::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdExecuteClientThink::ShouldWait(void *data)
 
 {
   return false;
@@ -13695,10 +13697,10 @@ bool __cdecl WorkerCmdExecuteClientThink::ShouldWait(void *param_1)
 
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-void __cdecl Sys_WaitWorkerCmdsOfType(WorkerCmdType param_1)
+void __cdecl Sys_WaitWorkerCmdsOfType(WorkerCmdType type)
 
 {
-  Sys_WaitWorkerCmdsOfTypeInternal(param_1,false);
+  Sys_WaitWorkerCmdsOfTypeInternal(type,false);
   return;
 }
 
@@ -13723,7 +13725,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdExecuteExtrapThink__(void)
 
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-bool __cdecl WorkerCmdExecuteExtrapThink::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdExecuteExtrapThink::ShouldWait(void *data)
 
 {
   bool bVar1;
@@ -13751,7 +13753,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdExecuteEntityNotifies__(void)
 
 // 141418140  ShouldWait  (qcommon/sys_workercmds_decl.h:900)
 
-bool __cdecl WorkerCmdExecuteEntityNotifies::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdExecuteEntityNotifies::ShouldWait(void *data)
 
 {
   return false;
@@ -13762,10 +13764,10 @@ bool __cdecl WorkerCmdExecuteEntityNotifies::ShouldWait(void *param_1)
 
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-bool __cdecl Sys_ExistsWorkerCmdsOfType(WorkerCmdType param_1)
+bool __cdecl Sys_ExistsWorkerCmdsOfType(WorkerCmdType type)
 
 {
-  return 0 < s_workerCmds[(int)param_1].inSize;
+  return 0 < s_workerCmds[(int)type].inSize;
 }
 
 
@@ -13787,7 +13789,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdExecuteActiveClientEndFrame__(
 
 // 1414180F0  ShouldWait  (qcommon/sys_workercmds_decl.h:904)
 
-bool __cdecl WorkerCmdExecuteActiveClientEndFrame::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdExecuteActiveClientEndFrame::ShouldWait(void *data)
 
 {
   return false;
@@ -13814,7 +13816,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdExecuteClientEntityLoD__(void)
 
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-bool __cdecl WorkerCmdExecuteClientEntityLoD::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdExecuteClientEntityLoD::ShouldWait(void *data)
 
 {
   bool bVar1;
@@ -13835,7 +13837,7 @@ bool __cdecl WorkerCmdExecuteClientEntityLoD::ShouldWait(void *param_1)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-void __cdecl Sys_ProcessWorkerCmds(uint param_1)
+void __cdecl Sys_ProcessWorkerCmds(uint threadContext)
 
 {
   bool bVar1;
@@ -13844,33 +13846,33 @@ void __cdecl Sys_ProcessWorkerCmds(uint param_1)
   ulonglong uVar4;
   uint uVar5;
   WorkerCmdType WVar7;
-  char *pcVar8;
+  char *expr;
+  ulonglong uVar8;
   ulonglong uVar9;
-  ulonglong uVar10;
-  long *plVar11;
-  int iVar12;
+  long *plVar10;
+  int iVar11;
   ulonglong uVar6;
   
   bVar1 = true;
-  if (param_1 == 0) {
-    iVar12 = 0x392;
-    pcVar8 = "(threadContext != THREAD_CONTEXT_MAIN)";
+  if (threadContext == 0) {
+    iVar11 = 0x392;
+    expr = "(threadContext != THREAD_CONTEXT_MAIN)";
   }
-  else if (param_1 == 1) {
-    iVar12 = 0x394;
-    pcVar8 = "(threadContext != THREAD_CONTEXT_BACKEND)";
+  else if (threadContext == 1) {
+    iVar11 = 0x394;
+    expr = "(threadContext != THREAD_CONTEXT_BACKEND)";
   }
   else {
-    if (param_1 != 5) {
-      uVar9 = (ulonglong)_tls_index;
+    if (threadContext != 5) {
+      uVar8 = (ulonglong)_tls_index;
 LAB_14141bcda:
       do {
-        uVar10 = 0;
+        uVar9 = 0;
         bVar2 = false;
         WVar7 = *(WorkerCmdType *)
-                 (*(longlong *)((longlong)ThreadLocalStoragePointer + uVar9 * 8) + 0x3dc);
-        uVar4 = uVar10;
-        uVar6 = uVar10;
+                 (*(longlong *)((longlong)ThreadLocalStoragePointer + uVar8 * 8) + 0x3dc);
+        uVar4 = uVar9;
+        uVar6 = uVar9;
         do {
           if (s_workerCmdWaitType[uVar4] != -1) {
             WVar7 = s_workerCmdWaitType[uVar4];
@@ -13885,21 +13887,21 @@ LAB_14141bd7f:
           bVar2 = false;
           uVar4 = (ulonglong)(uint)s_workerCmdMinType;
           if (s_workerCmdMinType == 0x7fffffff) {
-            uVar4 = uVar10;
+            uVar4 = uVar9;
           }
-          iVar12 = (int)uVar4;
-          if (iVar12 < 0x9f) {
-            plVar11 = &s_workerCmds[iVar12].outSize;
+          iVar11 = (int)uVar4;
+          if (iVar11 < 0x9f) {
+            plVar10 = &s_workerCmds[iVar11].outSize;
             do {
               WVar7 = (WorkerCmdType)uVar4;
-              if (0 < *plVar11) {
+              if (0 < *plVar10) {
                 while( true ) {
-                  if (param_1 == 2) {
+                  if (threadContext == 2) {
                     Sys_CheckPauseWorkerCmd();
                     Sys_EnterCriticalSection(CRITSECT_LONG_UNINTERRUPTIBLE_COOPERATIVE_DB_WORK);
                   }
                   bVar3 = Sys_ProcessWorkerCmd(WVar7);
-                  if (param_1 == 2) {
+                  if (threadContext == 2) {
                     Sys_LeaveCriticalSection(CRITSECT_LONG_UNINTERRUPTIBLE_COOPERATIVE_DB_WORK);
                   }
                   if (!bVar3) break;
@@ -13921,10 +13923,10 @@ LAB_14141bd7f:
               }
               UNLOCK();
               uVar4 = (ulonglong)(WVar7 + WRKCMD_PHYSICS_UPDATE_PREDICTIVE_WORLD);
-              plVar11 = plVar11 + 0x30;
+              plVar10 = plVar10 + 0x30;
             } while ((int)(WVar7 + WRKCMD_PHYSICS_UPDATE_PREDICTIVE_WORLD) < 0x9f);
           }
-          if (iVar12 == 0) {
+          if (iVar11 == 0) {
             if (!bVar1) {
               return;
             }
@@ -13934,12 +13936,12 @@ LAB_14141bd7f:
           goto LAB_14141bcda;
         }
         while( true ) {
-          if (param_1 == 2) {
+          if (threadContext == 2) {
             Sys_CheckPauseWorkerCmd();
             Sys_EnterCriticalSection(CRITSECT_LONG_UNINTERRUPTIBLE_COOPERATIVE_DB_WORK);
           }
           bVar3 = Sys_ProcessWorkerCmd(WVar7);
-          if (param_1 == 2) {
+          if (threadContext == 2) {
             Sys_LeaveCriticalSection(CRITSECT_LONG_UNINTERRUPTIBLE_COOPERATIVE_DB_WORK);
           }
           if (!bVar3) break;
@@ -13953,12 +13955,12 @@ LAB_14141bd7f:
         UNLOCK();
       } while( true );
     }
-    iVar12 = 0x396;
-    pcVar8 = "(threadContext != THREAD_CONTEXT_SERVER)";
+    iVar11 = 0x396;
+    expr = "(threadContext != THREAD_CONTEXT_SERVER)";
   }
                     /* WARNING: Subroutine does not return */
-  CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",iVar12,
-                     ASSERT_TYPE_ASSERT,pcVar8,"%s");
+  CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",iVar11,
+                     ASSERT_TYPE_ASSERT,expr,"%s");
 }
 
 
@@ -13980,7 +13982,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdExecuteClientTriggers__(void)
 
 // 141418120  ShouldWait  (qcommon/sys_workercmds_decl.h:908)
 
-bool __cdecl WorkerCmdExecuteClientTriggers::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdExecuteClientTriggers::ShouldWait(void *data)
 
 {
   return false;
@@ -14005,7 +14007,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdExecuteClientUsabilityUpdate__
 
 // 141418130  ShouldWait  (qcommon/sys_workercmds_decl.h:909)
 
-bool __cdecl WorkerCmdExecuteClientUsabilityUpdate::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdExecuteClientUsabilityUpdate::ShouldWait(void *data)
 
 {
   return false;
@@ -14031,7 +14033,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdExecuteSVClientAntiCheatPlayer
 
 // 141418160  ShouldWait  (qcommon/sys_workercmds_decl.h:913)
 
-bool __cdecl WorkerCmdExecuteSVClientAntiCheatPlayerKillLog::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdExecuteSVClientAntiCheatPlayerKillLog::ShouldWait(void *data)
 
 {
   return false;
@@ -14056,7 +14058,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdEnumerateContent__(void)
 
 // 1414180E0  ShouldWait  (qcommon/sys_workercmds_decl.h:944)
 
-bool __cdecl WorkerCmdEnumerateContent::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdEnumerateContent::ShouldWait(void *data)
 
 {
   return false;
@@ -14093,7 +14095,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdRenderTGTasks__(void)
 
 // 141419350  ShouldWait  (qcommon/sys_workercmds_decl.h:948)
 
-bool __cdecl WorkerCmdRenderTGTasks::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdRenderTGTasks::ShouldWait(void *data)
 
 {
   return false;
@@ -14119,7 +14121,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdCG_Shake_CalcHandheldCameraWkr
 
 // 141417DD0  ShouldWait  (qcommon/sys_workercmds_decl.h:956)
 
-bool __cdecl WorkerCmdCG_Shake_CalcHandheldCameraWkrCmd::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdCG_Shake_CalcHandheldCameraWkrCmd::ShouldWait(void *data)
 
 {
   return false;
@@ -14143,7 +14145,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdCL_Main_GetRealTime__(void)
 
 // 141417E00  ShouldWait  (qcommon/sys_workercmds_decl.h:957)
 
-bool __cdecl WorkerCmdCL_Main_GetRealTime::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdCL_Main_GetRealTime::ShouldWait(void *data)
 
 {
   return false;
@@ -14167,7 +14169,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdCG_VisionSetUpdate__(void)
 
 // 141417DF0  ShouldWait  (qcommon/sys_workercmds_decl.h:958)
 
-bool __cdecl WorkerCmdCG_VisionSetUpdate::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdCG_VisionSetUpdate::ShouldWait(void *data)
 
 {
   return false;
@@ -14192,7 +14194,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdCG_ViewMP_DofTrace__(void)
 
 // 141417DE0  ShouldWait  (qcommon/sys_workercmds_decl.h:961)
 
-bool __cdecl WorkerCmdCG_ViewMP_DofTrace::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdCG_ViewMP_DofTrace::ShouldWait(void *data)
 
 {
   return false;
@@ -14223,7 +14225,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdCG_PlayersMP_ProcessAnimation_
 
 // 141417DC0  ShouldWait  (qcommon/sys_workercmds_decl.h:964)
 
-bool __cdecl WorkerCmdCG_PlayersMP_ProcessAnimation::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdCG_PlayersMP_ProcessAnimation::ShouldWait(void *data)
 
 {
   return false;
@@ -14257,7 +14259,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdCG_Foliage_ProcessCharacterEnt
 
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-bool __cdecl WorkerCmdCG_Foliage_ProcessCharacterEntity::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdCG_Foliage_ProcessCharacterEntity::ShouldWait(void *data)
 
 {
   bool bVar1;
@@ -14285,7 +14287,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdPhysicsFX_PlaySounds__(void)
 
 // 141418890  ShouldWait  (qcommon/sys_workercmds_decl.h:966)
 
-bool __cdecl WorkerCmdPhysicsFX_PlaySounds::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdPhysicsFX_PlaySounds::ShouldWait(void *data)
 
 {
   return false;
@@ -14310,7 +14312,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdStreamDefragFlushVA__(void)
 
 // 141419760  ShouldWait  (qcommon/sys_workercmds_decl.h:972)
 
-bool __cdecl WorkerCmdStreamDefragFlushVA::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdStreamDefragFlushVA::ShouldWait(void *data)
 
 {
   return false;
@@ -14336,7 +14338,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdStreamDefragFlushCPUMemCpy__(v
 
 // 141419750  ShouldWait  (qcommon/sys_workercmds_decl.h:973)
 
-bool __cdecl WorkerCmdStreamDefragFlushCPUMemCpy::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdStreamDefragFlushCPUMemCpy::ShouldWait(void *data)
 
 {
   return false;
@@ -14361,7 +14363,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdStreamUpdatePrimer__(void)
 
 // 141419970  ShouldWait  (qcommon/sys_workercmds_decl.h:976)
 
-bool __cdecl WorkerCmdStreamUpdatePrimer::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdStreamUpdatePrimer::ShouldWait(void *data)
 
 {
   return false;
@@ -14386,7 +14388,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdStreamUpdateFileBlocks__(void)
 
 // 141419960  ShouldWait  (qcommon/sys_workercmds_decl.h:978)
 
-bool __cdecl WorkerCmdStreamUpdateFileBlocks::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdStreamUpdateFileBlocks::ShouldWait(void *data)
 
 {
   return false;
@@ -14412,7 +14414,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdStreamDecompressCheckAsync__(v
 // 141419740  ShouldWait  (qcommon/sys_workercmds_decl.h:980)
 // global DCONST_DVARINT64_stream_hardwareDecompressionAsyncCheckInterval 14ec41070 HighGlobal dvar_t * (8)
 
-bool __cdecl WorkerCmdStreamDecompressCheckAsync::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdStreamDecompressCheckAsync::ShouldWait(void *data)
 
 {
   longlong lVar1;
@@ -14421,7 +14423,7 @@ bool __cdecl WorkerCmdStreamDecompressCheckAsync::ShouldWait(void *param_1)
   ulong64 uVar4;
   
   pdVar3 = DCONST_DVARINT64_stream_hardwareDecompressionAsyncCheckInterval;
-  lVar1 = *(longlong *)param_1;
+  lVar1 = *(longlong *)data;
   if ((*(int *)(lVar1 + 0x160) != 0) && (*(longlong *)(lVar1 + 0x568) != 0)) {
     if (DCONST_DVARINT64_stream_hardwareDecompressionAsyncCheckInterval == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -14454,7 +14456,7 @@ void __cdecl _dynamic_initializer_for__s_workerCmdStreamDecompress__(void)
 
 // 141419730  ShouldWait  (qcommon/sys_workercmds_decl.h:982)
 
-bool __cdecl WorkerCmdStreamDecompress::ShouldWait(void *param_1)
+bool __cdecl WorkerCmdStreamDecompress::ShouldWait(void *data)
 
 {
   return false;
@@ -14467,13 +14469,13 @@ bool __cdecl WorkerCmdStreamDecompress::ShouldWait(void *param_1)
 
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-bool __cdecl Sys_IsWorkerCmdAllowedOnCurrentThread(WorkerCmdType param_1)
+bool __cdecl Sys_IsWorkerCmdAllowedOnCurrentThread(WorkerCmdType type)
 
 {
   bool bVar1;
   WorkerCmdFlags *pWVar2;
   
-  pWVar2 = &s_workerCmds[(int)param_1].flags;
+  pWVar2 = &s_workerCmds[(int)type].flags;
   if ((((*pWVar2 & DISALLOW_BACKEND_THREAD) != NONE) && (bVar1 = Sys_IsRenderThread(), bVar1)) &&
      (s_workerThreadCount != 0)) {
     return false;
@@ -14505,51 +14507,51 @@ bool __cdecl Sys_IsWorkerCmdAllowedOnCurrentThread(WorkerCmdType param_1)
 
 bool __cdecl
 Sys_ProcessWorkerCmdsWithTimeoutInternal
-          (_func___cdecl_bool_void_ptr *param_1,void *param_2,bool param_3)
+          (_func___cdecl_bool_void_ptr *timeout,void *timeoutUserData,bool onlyOfType)
 
 {
   bool bVar1;
   bool bVar2;
   bool bVar3;
-  char *pcVar4;
-  ulonglong uVar5;
-  uint uVar6;
-  ulonglong uVar7;
-  WorkerCmdFlags *pWVar8;
-  WorkerCmdType WVar9;
-  WorkerCmdType WVar10;
-  ulonglong uVar11;
+  char *str;
+  ulonglong uVar4;
+  uint uVar5;
+  ulonglong uVar6;
+  WorkerCmdFlags *pWVar7;
+  WorkerCmdType WVar8;
+  WorkerCmdType type;
+  ulonglong uVar9;
   
-  bVar1 = (*param_1)(param_2);
+  bVar1 = (*timeout)(timeoutUserData);
   if (bVar1) {
     return true;
   }
-  uVar11 = (ulonglong)_tls_index;
+  uVar9 = (ulonglong)_tls_index;
   bVar1 = true;
 LAB_14141c489:
   do {
-    uVar5 = 0;
-    WVar9 = *(WorkerCmdType *)
-             (*(longlong *)((longlong)ThreadLocalStoragePointer + uVar11 * 8) + 0x3dc);
-    uVar7 = uVar5;
-    if (WVar9 == WRKCMD_UNSET) {
+    uVar4 = 0;
+    WVar8 = *(WorkerCmdType *)
+             (*(longlong *)((longlong)ThreadLocalStoragePointer + uVar9 * 8) + 0x3dc);
+    uVar6 = uVar4;
+    if (WVar8 == WRKCMD_UNSET) {
       do {
-        if (s_workerCmdWaitType[uVar5] != -1) {
-          WVar9 = s_workerCmdWaitType[uVar5];
+        if (s_workerCmdWaitType[uVar4] != -1) {
+          WVar8 = s_workerCmdWaitType[uVar4];
           break;
         }
-        uVar6 = (int)uVar7 + 1;
-        uVar5 = uVar5 + 1;
-        uVar7 = (ulonglong)uVar6;
-      } while (uVar6 < 3);
+        uVar5 = (int)uVar6 + 1;
+        uVar4 = uVar4 + 1;
+        uVar6 = (ulonglong)uVar5;
+      } while (uVar5 < 3);
     }
-    if ((param_3) && (s_workerThreadCount != 0)) {
+    if ((onlyOfType) && (s_workerThreadCount != 0)) {
       bVar3 = true;
     }
     else {
       bVar3 = false;
     }
-    if (WVar9 == WRKCMD_UNSET) {
+    if (WVar8 == WRKCMD_UNSET) {
       if (bVar3) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x489
@@ -14557,71 +14559,71 @@ LAB_14141c489:
       }
     }
     else {
-      if ((((0 < s_workerCmds[(int)WVar9].outSize) &&
-           ((((s_workerCmds[(int)WVar9].flags & DISALLOW_BACKEND_THREAD) == NONE ||
+      if ((((0 < s_workerCmds[(int)WVar8].outSize) &&
+           ((((s_workerCmds[(int)WVar8].flags & DISALLOW_BACKEND_THREAD) == NONE ||
              (bVar2 = Sys_IsRenderThread(), !bVar2)) || (s_workerThreadCount == 0)))) &&
-          ((((s_workerCmds[(int)WVar9].flags & DISALLOW_MAIN_THREAD) == NONE ||
+          ((((s_workerCmds[(int)WVar8].flags & DISALLOW_MAIN_THREAD) == NONE ||
             (bVar2 = Sys_IsMainThread(), !bVar2)) || (s_workerThreadCount == 0)))) &&
-         (((((s_workerCmds[(int)WVar9].flags & DISALLOW_SERVER_THREAD) == NONE ||
+         (((((s_workerCmds[(int)WVar8].flags & DISALLOW_SERVER_THREAD) == NONE ||
             (bVar2 = Sys_IsServerThread(), !bVar2)) ||
            ((s_useServerThreadAsFullWorkerThread != false || (s_workerThreadCount == 0)))) &&
-          (bVar2 = Sys_ProcessWorkerCmd(WVar9), bVar2)))) {
+          (bVar2 = Sys_ProcessWorkerCmd(WVar8), bVar2)))) {
         do {
-          bVar3 = (*param_1)(param_2);
+          bVar3 = (*timeout)(timeoutUserData);
           if (bVar3) {
             return true;
           }
-          bVar3 = Sys_ProcessWorkerCmd(WVar9);
+          bVar3 = Sys_ProcessWorkerCmd(WVar8);
         } while (bVar3);
         LOCK();
-        if (WVar9 == s_workerCmdMinType) {
+        if (WVar8 == s_workerCmdMinType) {
           s_workerCmdMinType = 0x7fffffff;
         }
         UNLOCK();
         goto LAB_14141c489;
       }
       if (bVar3) {
-        pcVar4 = va("Stalling for worker %s");
-        Sys_ProfBeginNamedEvent(0xffffa500,pcVar4);
-        bVar1 = (*param_1)(param_2);
+        str = va("Stalling for worker %s");
+        Sys_ProfBeginNamedEvent(0xffffa500,str);
+        bVar1 = (*timeout)(timeoutUserData);
         while (!bVar1) {
           Sys_Sleep(0);
-          bVar1 = (*param_1)(param_2);
+          bVar1 = (*timeout)(timeoutUserData);
         }
         Sys_ProfEndNamedEvent();
         return true;
       }
     }
-    WVar9 = s_workerCmdMinType;
+    WVar8 = s_workerCmdMinType;
     if (s_workerCmdMinType == 0x7fffffff) {
-      WVar9 = WRKCMD_PHYSICS_UPDATE_PREDICTIVE_WORLD_PRE;
+      WVar8 = WRKCMD_PHYSICS_UPDATE_PREDICTIVE_WORLD_PRE;
     }
-    if ((int)WVar9 < 0x9f) {
-      pWVar8 = &s_workerCmds[(int)WVar9].flags;
-      WVar10 = WVar9;
+    if ((int)WVar8 < 0x9f) {
+      pWVar7 = &s_workerCmds[(int)WVar8].flags;
+      type = WVar8;
       do {
-        if ((((0 < (int)pWVar8[-0xd]) &&
-             ((((*pWVar8 & DISALLOW_BACKEND_THREAD) == NONE ||
+        if ((((0 < (int)pWVar7[-0xd]) &&
+             ((((*pWVar7 & DISALLOW_BACKEND_THREAD) == NONE ||
                (bVar3 = Sys_IsRenderThread(), !bVar3)) || (s_workerThreadCount == 0)))) &&
-            ((((*pWVar8 & DISALLOW_MAIN_THREAD) == NONE || (bVar3 = Sys_IsMainThread(), !bVar3)) ||
+            ((((*pWVar7 & DISALLOW_MAIN_THREAD) == NONE || (bVar3 = Sys_IsMainThread(), !bVar3)) ||
              (s_workerThreadCount == 0)))) &&
-           (((((*pWVar8 & DISALLOW_SERVER_THREAD) == NONE || (bVar3 = Sys_IsServerThread(), !bVar3))
+           (((((*pWVar7 & DISALLOW_SERVER_THREAD) == NONE || (bVar3 = Sys_IsServerThread(), !bVar3))
              || ((s_useServerThreadAsFullWorkerThread != false || (s_workerThreadCount == 0)))) &&
-            (bVar3 = Sys_ProcessWorkerCmd(WVar10), bVar3)))) goto LAB_14141c740;
+            (bVar3 = Sys_ProcessWorkerCmd(type), bVar3)))) goto LAB_14141c740;
         LOCK();
-        if (WVar10 == s_workerCmdMinType) {
+        if (type == s_workerCmdMinType) {
           s_workerCmdMinType = 0x7fffffff;
         }
         UNLOCK();
-        WVar10 = WVar10 + WRKCMD_PHYSICS_UPDATE_PREDICTIVE_WORLD;
-        pWVar8 = pWVar8 + 0x30;
-      } while ((int)WVar10 < 0x9f);
+        type = type + WRKCMD_PHYSICS_UPDATE_PREDICTIVE_WORLD;
+        pWVar7 = pWVar7 + 0x30;
+      } while ((int)type < 0x9f);
     }
-    bVar3 = (*param_1)(param_2);
+    bVar3 = (*timeout)(timeoutUserData);
     if (bVar3) {
       return true;
     }
-    if (WVar9 == WRKCMD_PHYSICS_UPDATE_PREDICTIVE_WORLD_PRE) {
+    if (WVar8 == WRKCMD_PHYSICS_UPDATE_PREDICTIVE_WORLD_PRE) {
       if (!bVar1) {
         return false;
       }
@@ -14629,16 +14631,16 @@ LAB_14141c489:
       bVar1 = false;
     }
   } while( true );
-  while (bVar3 = Sys_ProcessWorkerCmd(WVar10), bVar3) {
+  while (bVar3 = Sys_ProcessWorkerCmd(type), bVar3) {
 LAB_14141c740:
-    bVar3 = (*param_1)(param_2);
+    bVar3 = (*timeout)(timeoutUserData);
     if (bVar3) {
       return true;
     }
-    if (s_workerCmdMinType < (int)WVar10) goto LAB_14141c489;
+    if (s_workerCmdMinType < (int)type) goto LAB_14141c489;
   }
   LOCK();
-  if (WVar10 == s_workerCmdMinType) {
+  if (type == s_workerCmdMinType) {
     s_workerCmdMinType = 0x7fffffff;
   }
   UNLOCK();
@@ -14654,7 +14656,7 @@ LAB_14141c740:
 
 void __cdecl
 Sys_ProcessWorkerCmdsWithTimeoutAndFilter
-          (_func___cdecl_bool_void_ptr *param_1,void *param_2,bool param_3)
+          (_func___cdecl_bool_void_ptr *timeout,void *timeoutUserData,bool onlyOfType)
 
 {
   bool bVar1;
@@ -14666,7 +14668,7 @@ Sys_ProcessWorkerCmdsWithTimeoutAndFilter
                        0x17,ASSERT_TYPE_ASSERT,"(!R_IsLockedGfxImmediateContext())","%s");
   }
   Sys_ProfBeginNamedEvent(0xff000080,"Sys_ProcessWorkerCmdsWithTimeout");
-  bVar1 = Sys_ProcessWorkerCmdsWithTimeoutInternal(param_1,param_2,param_3);
+  bVar1 = Sys_ProcessWorkerCmdsWithTimeoutInternal(timeout,timeoutUserData,onlyOfType);
   while (!bVar1) {
     LOCK();
     s_workerCmdWaitCount = s_workerCmdWaitCount + 1;
@@ -14679,7 +14681,7 @@ Sys_ProcessWorkerCmdsWithTimeoutAndFilter
     UNLOCK();
     Sys_ProfEndNamedEvent();
     Sys_ProfBeginNamedEvent(0xff000080,"Sys_ProcessWorkerCmdsWithTimeout");
-    bVar1 = Sys_ProcessWorkerCmdsWithTimeoutInternal(param_1,param_2,param_3);
+    bVar1 = Sys_ProcessWorkerCmdsWithTimeoutInternal(timeout,timeoutUserData,onlyOfType);
   }
   Sys_ProfEndNamedEvent();
   bVar1 = R_IsLockedGfxImmediateContext();
@@ -14696,13 +14698,13 @@ Sys_ProcessWorkerCmdsWithTimeoutAndFilter
 
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-bool __cdecl Sys_IsWorkerCmdOfTypeAvailableForProcess(WorkerCmdType param_1)
+bool __cdecl Sys_IsWorkerCmdOfTypeAvailableForProcess(WorkerCmdType type)
 
 {
   bool bVar1;
   
-  if (0 < s_workerCmds[(int)param_1].outSize) {
-    bVar1 = Sys_IsWorkerCmdAllowedOnCurrentThread(param_1);
+  if (0 < s_workerCmds[(int)type].outSize) {
+    bVar1 = Sys_IsWorkerCmdAllowedOnCurrentThread(type);
     if (bVar1) {
       return true;
     }
@@ -14713,10 +14715,11 @@ bool __cdecl Sys_IsWorkerCmdOfTypeAvailableForProcess(WorkerCmdType param_1)
 
 // 14141C1D0  Sys_ProcessWorkerCmdsWithTimeout  (qcommon/sys_workercmds.cpp:1250)
 
-void __cdecl Sys_ProcessWorkerCmdsWithTimeout(_func___cdecl_bool_void_ptr *param_1,void *param_2)
+void __cdecl
+Sys_ProcessWorkerCmdsWithTimeout(_func___cdecl_bool_void_ptr *timeout,void *timeoutUserData)
 
 {
-  Sys_ProcessWorkerCmdsWithTimeoutAndFilter(param_1,param_2,false);
+  Sys_ProcessWorkerCmdsWithTimeoutAndFilter(timeout,timeoutUserData,false);
   return;
 }
 
@@ -14729,10 +14732,10 @@ void __cdecl Sys_ProcessWorkerCmdsWithTimeout(_func___cdecl_bool_void_ptr *param
 
 void __cdecl
 Sys_ProcessWorkerCmdsOnlyOfTypeWithTimeout
-          (WorkerCmdType param_1,_func___cdecl_bool_void_ptr *param_2,void *param_3)
+          (WorkerCmdType type,_func___cdecl_bool_void_ptr *timeout,void *timeoutUserData)
 
 {
-  char *pcVar1;
+  char *str;
   WaitBroadcastState local_18;
   
   local_18.prevCurrentThreadWaitType = WRKCMD_UNSET;
@@ -14747,10 +14750,10 @@ Sys_ProcessWorkerCmdsOnlyOfTypeWithTimeout
                        ASSERT_TYPE_ASSERT,"( s_currentThreadWaitType ) == ( WRKCMD_UNSET )",
                        "%s == %s\n\t%i, %i");
   }
-  Sys_BroadcastPrimaryThreadWaitTypeBegin(&local_18,param_1);
-  pcVar1 = va("wait only %s");
-  Sys_ProfBeginNamedEvent(0xff404040,pcVar1);
-  Sys_ProcessWorkerCmdsWithTimeoutAndFilter(param_2,param_3,true);
+  Sys_BroadcastPrimaryThreadWaitTypeBegin(&local_18,type);
+  str = va("wait only %s");
+  Sys_ProfBeginNamedEvent(0xff404040,str);
+  Sys_ProcessWorkerCmdsWithTimeoutAndFilter(timeout,timeoutUserData,true);
   Sys_ProfEndNamedEvent();
   Sys_BroadcastPrimaryThreadWaitTypeEnd(&local_18);
   return;
@@ -14763,32 +14766,32 @@ Sys_ProcessWorkerCmdsOnlyOfTypeWithTimeout
 /* WARNING: Removing unreachable block (ram,0x00014141d85c) */
 /* WARNING: Removing unreachable block (ram,0x00014141d80c) */
 
-void __cdecl Sys_WorkerThread(uint param_1)
+void __cdecl Sys_WorkerThread(uint threadContext)
 
 {
   int iVar1;
-  uint uVar2;
-  void *pvVar3;
-  int *piVar4;
+  uint threadId;
+  void *pvVar2;
+  int *piVar3;
   undefined1 auStackY_68 [32];
   
-  pvVar3 = Sys_GetValue(2);
-  iVar1 = _setjmp(pvVar3,auStackY_68);
+  pvVar2 = Sys_GetValue(2);
+  iVar1 = _setjmp(pvVar2,auStackY_68);
   if (iVar1 != 0) {
     Com_ErrorAbort();
   }
-  pvVar3 = Sys_GetValue(0);
-  if ((*(int *)((longlong)pvVar3 + 0x8b48) != 0) &&
-     (*(ulonglong *)((longlong)pvVar3 + 0x828) <
+  pvVar2 = Sys_GetValue(0);
+  if ((*(int *)((longlong)pvVar2 + 0x8b48) != 0) &&
+     (*(ulonglong *)((longlong)pvVar2 + 0x828) <
       *(ulonglong *)
-       ((longlong)pvVar3 + ((longlong)*(int *)((longlong)pvVar3 + 0x8b48) + 0x894) * 0x10))) {
+       ((longlong)pvVar2 + ((longlong)*(int *)((longlong)pvVar2 + 0x8b48) + 0x894) * 0x10))) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",0xbd,
                        ASSERT_TYPE_ASSERT,
                        "(prof_stack->prof_guardpos == 0 || prof_stack->prof_guardstack[prof_stack->prof_guardpos - 1].ppStack <= prof_stack->prof_ppStack)"
                        ,"%s");
   }
-  if (0x1f < *(uint *)((longlong)pvVar3 + 0x8b48)) {
+  if (0x1f < *(uint *)((longlong)pvVar2 + 0x8b48)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",0xbe,
                        ASSERT_TYPE_ASSERT,
@@ -14798,29 +14801,29 @@ void __cdecl Sys_WorkerThread(uint param_1)
                       );
   }
   iVar1 = 0;
-  if (0 < *(int *)((longlong)pvVar3 + 0x8b48)) {
-    piVar4 = (int *)((longlong)pvVar3 + 0x8948);
+  if (0 < *(int *)((longlong)pvVar2 + 0x8b48)) {
+    piVar3 = (int *)((longlong)pvVar2 + 0x8948);
     do {
-      if (*piVar4 == 1) {
+      if (*piVar3 == 1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",0xc3,
                            ASSERT_TYPE_ASSERT,"(prof_stack->prof_guardstack[i].id != id)","%s");
       }
       iVar1 = iVar1 + 1;
-      piVar4 = piVar4 + 4;
-    } while (iVar1 < *(int *)((longlong)pvVar3 + 0x8b48));
+      piVar3 = piVar3 + 4;
+    } while (iVar1 < *(int *)((longlong)pvVar2 + 0x8b48));
   }
-  if ((longlong)pvVar3 + 0x28U <= *(ulonglong *)((longlong)pvVar3 + 0x828)) {
+  if ((longlong)pvVar2 + 0x28U <= *(ulonglong *)((longlong)pvVar2 + 0x828)) {
     *(undefined4 *)
-     ((longlong)pvVar3 + (longlong)*(int *)((longlong)pvVar3 + 0x8b48) * 0x10 + 0x8948) = 1;
+     ((longlong)pvVar2 + (longlong)*(int *)((longlong)pvVar2 + 0x8b48) * 0x10 + 0x8948) = 1;
     *(undefined8 *)
-     ((longlong)pvVar3 + ((longlong)*(int *)((longlong)pvVar3 + 0x8b48) + 0x895) * 0x10) =
-         *(undefined8 *)((longlong)pvVar3 + 0x828);
-    *(int *)((longlong)pvVar3 + 0x8b48) = *(int *)((longlong)pvVar3 + 0x8b48) + 1;
-    uVar2 = Physics_GetWorkerThreadId(param_1);
-    Physics_OnThreadInit(uVar2);
+     ((longlong)pvVar2 + ((longlong)*(int *)((longlong)pvVar2 + 0x8b48) + 0x895) * 0x10) =
+         *(undefined8 *)((longlong)pvVar2 + 0x828);
+    *(int *)((longlong)pvVar2 + 0x8b48) = *(int *)((longlong)pvVar2 + 0x8b48) + 1;
+    threadId = Physics_GetWorkerThreadId(threadContext);
+    Physics_OnThreadInit(threadId);
     do {
-      if (param_1 == 2) {
+      if (threadContext == 2) {
         Sys_UnblockDatabaseThread();
       }
       LOCK();
@@ -14832,10 +14835,10 @@ void __cdecl Sys_WorkerThread(uint param_1)
       LOCK();
       s_workerCmdWaitCount = s_workerCmdWaitCount + -1;
       UNLOCK();
-      if (param_1 == 2) {
+      if (threadContext == 2) {
         Sys_BlockDatabaseThread();
       }
-      Sys_ProcessWorkerCmds(param_1);
+      Sys_ProcessWorkerCmds(threadContext);
     } while( true );
   }
                     /* WARNING: Subroutine does not return */
@@ -14853,7 +14856,7 @@ void __cdecl Sys_InitWorkerThreads(void)
   int iVar1;
   bool bVar2;
   long *plVar3;
-  uint uVar4;
+  uint threadIndex;
   
   bVar2 = Sys_IsMainThread();
   if (!bVar2) {
@@ -14861,7 +14864,7 @@ void __cdecl Sys_InitWorkerThreads(void)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x526,
                        ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
   }
-  uVar4 = 0;
+  threadIndex = 0;
   plVar3 = &s_workerCmds[0].syncedEndPos;
   while( true ) {
     iVar1 = plVar3[0xd];
@@ -14881,12 +14884,12 @@ void __cdecl Sys_InitWorkerThreads(void)
     plVar3 = plVar3 + 0x30;
     if (bVar2) {
       do {
-        bVar2 = Sys_SpawnWorkerThread(Sys_WorkerThread,uVar4);
+        bVar2 = Sys_SpawnWorkerThread(Sys_WorkerThread,threadIndex);
         if (!bVar2) {
           Com_Error_impl(ERR_FATAL,(ObfuscateErrorText)0x1440283b8);
         }
-        uVar4 = uVar4 + 1;
-      } while (uVar4 < 3);
+        threadIndex = threadIndex + 1;
+      } while (threadIndex < 3);
       return;
     }
   }
@@ -14936,7 +14939,7 @@ void __cdecl Sys_ResumeWorkerThreads(void)
 /* WARNING: Removing unreachable block (ram,0x00014141caa4) */
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-bool __cdecl Sys_TryAddWorkerCmd(WorkerCmdType param_1,void *param_2)
+bool __cdecl Sys_TryAddWorkerCmd(WorkerCmdType type,void *data)
 
 {
   long *plVar1;
@@ -14948,22 +14951,22 @@ bool __cdecl Sys_TryAddWorkerCmd(WorkerCmdType param_1,void *param_2)
   ulong64 uVar7;
   int iVar8;
   
-  uVar2 = s_workerCmds[(int)param_1].dataSize;
+  uVar2 = s_workerCmds[(int)type].dataSize;
   if (uVar2 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x59a,
                        ASSERT_TYPE_ASSERT,"(dataSize)","%s");
   }
-  uVar3 = s_workerCmds[(int)param_1].bufSize;
-  iVar4 = s_workerCmds[(int)param_1].bufCount;
+  uVar3 = s_workerCmds[(int)type].bufSize;
+  iVar4 = s_workerCmds[(int)type].bufCount;
   if (uVar3 % uVar2 == 0) {
-    plVar1 = &s_workerCmds[(int)param_1].inSize;
+    plVar1 = &s_workerCmds[(int)type].inSize;
     LOCK();
     iVar8 = *plVar1;
     *plVar1 = *plVar1 + 1;
     UNLOCK();
     if (iVar8 < iVar4) {
-      plVar1 = &s_workerCmds[(int)param_1].endPos;
+      plVar1 = &s_workerCmds[(int)type].endPos;
       LOCK();
       iVar4 = *plVar1;
       *plVar1 = *plVar1 + uVar2;
@@ -14984,22 +14987,22 @@ bool __cdecl Sys_TryAddWorkerCmd(WorkerCmdType param_1,void *param_2)
       if (iVar8 == 0) {
         Sys_InterlockedExchangeAdd(plVar1,-uVar3);
       }
-      uVar7 = CoD_XXH64(param_2,(ulonglong)uVar2,0);
-      s_workerCmds[(int)param_1].bufHash[uVar6 / uVar2] = uVar7;
-      memcpy(s_workerCmds[(int)param_1].buf + iVar8,param_2,(ulonglong)uVar2);
+      uVar7 = CoD_XXH64(data,(ulonglong)uVar2,0);
+      s_workerCmds[(int)type].bufHash[uVar6 / uVar2] = uVar7;
+      memcpy(s_workerCmds[(int)type].buf + iVar8,data,(ulonglong)uVar2);
       Sys_WaitInterlockedCompareExchange
-                (&s_workerCmds[(int)param_1].syncedEndPos,(iVar8 + uVar2) % uVar3,iVar8);
+                (&s_workerCmds[(int)type].syncedEndPos,(iVar8 + uVar2) % uVar3,iVar8);
       LOCK();
-      s_workerCmds[(int)param_1].outSize = s_workerCmds[(int)param_1].outSize + 1;
+      s_workerCmds[(int)type].outSize = s_workerCmds[(int)type].outSize + 1;
       UNLOCK();
-      Sys_NotifyWorkerCmdType(param_1);
+      Sys_NotifyWorkerCmdType(type);
       bVar5 = true;
     }
     else {
       LOCK();
       *plVar1 = *plVar1 + -1;
       UNLOCK();
-      if (param_1 == WRKCMD_DRAW_LIT_OPAQUE) {
+      if (type == WRKCMD_DRAW_LIT_OPAQUE) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0x5d7
                            ,ASSERT_TYPE_ASSERT,"(type != WRKCMD_DRAW_LIT_OPAQUE)","%s");
@@ -15020,27 +15023,27 @@ bool __cdecl Sys_TryAddWorkerCmd(WorkerCmdType param_1,void *param_2)
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 /* WARNING: Enum "GfxWarningType": Some values do not have unique names */
 
-void __cdecl Sys_AddWorkerCmd(WorkerCmdType param_1,void *param_2)
+void __cdecl Sys_AddWorkerCmd(WorkerCmdType type,void *data)
 
 {
   bool bVar1;
   DWORD DVar2;
   
-  bVar1 = Sys_TryAddWorkerCmd(param_1,param_2);
+  bVar1 = Sys_TryAddWorkerCmd(type,data);
   do {
     if (bVar1) {
       return;
     }
     R_WarnOncePerFrame(R_WARN_WORKER_CMD_SIZE);
     if (s_workerThreadCount == 0) {
-      if (s_workerCmds[(int)param_1].busyFunc == (_func___cdecl_bool_void_ptr *)0x0) {
+      if (s_workerCmds[(int)type].busyFunc == (_func___cdecl_bool_void_ptr *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\sys_workercmds.cpp",0xef,
                            ASSERT_TYPE_ASSERT,"(s_workerCmds[type].busyFunc)","%s");
       }
-      bVar1 = (*s_workerCmds[(int)param_1].busyFunc)(param_2);
+      bVar1 = (*s_workerCmds[(int)type].busyFunc)(data);
       if (!bVar1) {
-        Sys_ProcessWorkerCmdInternal(param_1,param_2);
+        Sys_ProcessWorkerCmdInternal(type,data);
         return;
       }
     }
@@ -15053,7 +15056,7 @@ void __cdecl Sys_AddWorkerCmd(WorkerCmdType param_1,void *param_2)
     if (DVar2 == 1) {
       Sys_PopUnblockDatabaseThread();
     }
-    bVar1 = Sys_TryAddWorkerCmd(param_1,param_2);
+    bVar1 = Sys_TryAddWorkerCmd(type,data);
   } while( true );
 }
 
@@ -15136,10 +15139,10 @@ void __cdecl Sys_UpdateActiveWorkerThreads(void)
 
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-bool __cdecl Sys_HasPendingWorkerCmdOfType(WorkerCmdType param_1)
+bool __cdecl Sys_HasPendingWorkerCmdOfType(WorkerCmdType type)
 
 {
-  return 0 < s_workerCmds[(int)param_1].inSize;
+  return 0 < s_workerCmds[(int)type].inSize;
 }
 
 
@@ -15147,14 +15150,14 @@ bool __cdecl Sys_HasPendingWorkerCmdOfType(WorkerCmdType param_1)
 
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-bool __cdecl Sys_HasPendingWorkerCmdsRange(WorkerCmdType param_1,WorkerCmdType param_2)
+bool __cdecl Sys_HasPendingWorkerCmdsRange(WorkerCmdType first,WorkerCmdType last)
 
 {
   long *plVar1;
   longlong lVar2;
   
-  lVar2 = (longlong)(int)param_1;
-  if (lVar2 <= (int)param_2) {
+  lVar2 = (longlong)(int)first;
+  if (lVar2 <= (int)last) {
     plVar1 = &s_workerCmds[lVar2].inSize;
     do {
       if (0 < *plVar1) {
@@ -15162,7 +15165,7 @@ bool __cdecl Sys_HasPendingWorkerCmdsRange(WorkerCmdType param_1,WorkerCmdType p
       }
       lVar2 = lVar2 + 1;
       plVar1 = plVar1 + 0x30;
-    } while (lVar2 <= (int)param_2);
+    } while (lVar2 <= (int)last);
   }
   return false;
 }
@@ -15235,27 +15238,27 @@ void __cdecl Sys_CheckHasFinishedAllWorkerCmds(void)
 
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-bool __cdecl Sys_FinishedWorkerCmdsRange(void *param_1)
+bool __cdecl Sys_FinishedWorkerCmdsRange(void *userData)
 
 {
   long *plVar1;
   uint uVar2;
   ulonglong uVar3;
   
-  uVar3 = (ulonglong)*(int *)param_1;
-  if (*(int *)param_1 <= *(int *)((longlong)param_1 + 4)) {
+  uVar3 = (ulonglong)*(int *)userData;
+  if (*(int *)userData <= *(int *)((longlong)userData + 4)) {
     plVar1 = &s_workerCmds[uVar3].inSize;
     do {
       if (0 < *plVar1) {
-        Sys_BroadcastPrimaryThreadWaitTypeEnd((WaitBroadcastState *)((longlong)param_1 + 8));
+        Sys_BroadcastPrimaryThreadWaitTypeEnd((WaitBroadcastState *)((longlong)userData + 8));
         Sys_BroadcastPrimaryThreadWaitTypeBegin
-                  ((WaitBroadcastState *)((longlong)param_1 + 8),(WorkerCmdType)uVar3);
+                  ((WaitBroadcastState *)((longlong)userData + 8),(WorkerCmdType)uVar3);
         return false;
       }
       uVar2 = (WorkerCmdType)uVar3 + WRKCMD_PHYSICS_UPDATE_PREDICTIVE_WORLD;
       uVar3 = (ulonglong)uVar2;
       plVar1 = plVar1 + 0x30;
-    } while ((int)uVar2 <= *(int *)((longlong)param_1 + 4));
+    } while ((int)uVar2 <= *(int *)((longlong)userData + 4));
   }
   return true;
 }
@@ -15274,7 +15277,7 @@ void __cdecl Sys_WaitFrontendWorkerCmds(void)
 {
   dvar_t *pdVar1;
   bool bVar2;
-  WaitBroadcastState *pWVar3;
+  WaitBroadcastState *state;
   undefined4 local_38;
   undefined4 local_34;
   WaitBroadcastState local_30;
@@ -15305,7 +15308,7 @@ void __cdecl Sys_WaitFrontendWorkerCmds(void)
       local_20 = 0x12;
       local_1c = 0x5b;
       Sys_ProcessWorkerCmdsWithTimeoutAndFilter(Sys_FinishedWorkerCmdsRange,&local_20,false);
-      pWVar3 = &local_18;
+      state = &local_18;
     }
     else {
       local_30.prevCurrentThreadWaitType = WRKCMD_UNSET;
@@ -15316,9 +15319,9 @@ void __cdecl Sys_WaitFrontendWorkerCmds(void)
       local_38 = 0x12;
       local_34 = 0x5b;
       Sys_ProcessWorkerCmdsWithTimeoutAndFilter(Sys_FinishedWorkerCmdsRange,&local_38,true);
-      pWVar3 = &local_30;
+      state = &local_30;
     }
-    Sys_BroadcastPrimaryThreadWaitTypeEnd(pWVar3);
+    Sys_BroadcastPrimaryThreadWaitTypeEnd(state);
     Profile2_UpdateEntry(0x24);
     LOCK();
     g_prof2_begin_count[0x24] = g_prof2_begin_count[0x24] + -1;

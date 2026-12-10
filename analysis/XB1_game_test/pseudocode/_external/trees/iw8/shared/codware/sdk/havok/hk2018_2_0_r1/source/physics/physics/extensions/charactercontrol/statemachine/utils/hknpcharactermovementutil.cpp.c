@@ -8,7 +8,7 @@
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __cdecl
-hknpCharacterMovementUtil::calculateMovement(hknpMovementUtilInput *param_1,hkVector4f *param_2)
+hknpCharacterMovementUtil::calculateMovement(hknpMovementUtilInput *input,hkVector4f *velocityOut)
 
 {
   __m128 _Var1;
@@ -51,8 +51,8 @@ hknpCharacterMovementUtil::calculateMovement(hknpMovementUtilInput *param_1,hkVe
   undefined1 auVar27 [64];
   
   local_78 = __security_cookie ^ (ulonglong)auStack_d8;
-  auVar3 = *(undefined1 (*) [16])(param_1->m_up).m_quad.m128_f32;
-  auVar5 = *(undefined1 (*) [16])(param_1->m_forward).m_quad.m128_f32;
+  auVar3 = *(undefined1 (*) [16])(input->m_up).m_quad.m128_f32;
+  auVar5 = *(undefined1 (*) [16])(input->m_forward).m_quad.m128_f32;
   auVar11 = vshufps_avx(auVar3,auVar3,0xc9);
   auVar20._0_4_ = auVar11._0_4_ * auVar5._0_4_;
   auVar20._4_4_ = auVar11._4_4_ * auVar5._4_4_;
@@ -72,7 +72,7 @@ hknpCharacterMovementUtil::calculateMovement(hknpMovementUtilInput *param_1,hkVe
     fVar16 = auVar11._4_4_;
     fVar17 = auVar11._8_4_;
     fVar18 = auVar11._12_4_;
-    local_88 = *(undefined1 (*) [16])(param_1->m_surfaceNormal).m_quad.m128_f32;
+    local_88 = *(undefined1 (*) [16])(input->m_surfaceNormal).m_quad.m128_f32;
     auVar26._0_12_ = ZEXT812(0);
     auVar26._12_4_ = 0;
     auVar27 = ZEXT1664(auVar26);
@@ -156,18 +156,18 @@ hknpCharacterMovementUtil::calculateMovement(hknpMovementUtilInput *param_1,hkVe
     fStack_8c = (float)(~auVar3._12_4_ & (uint)(auVar5._12_4_ * fVar18 * (float)0x3f000000)) *
                 auVar20._12_4_;
     _local_b8 = (float  [4])
-                vsubps_avx((param_1->m_currentVelocity).m_quad,(param_1->m_surfaceVelocity).m_quad);
+                vsubps_avx((input->m_currentVelocity).m_quad,(input->m_surfaceVelocity).m_quad);
     hkVector4f::setRotatedInverseDir
               ((hkVector4f *)local_b8,(hkMatrix3Impl<float> *)&local_a8,(hkVector4f *)local_b8);
     auVar3 = auVar27._0_16_;
-    if ((param_1->m_desiredVelocitySpace).m_storage == '\0') {
-      auVar5 = vsubps_avx((undefined1  [16])(param_1->m_desiredVelocity).m_quad,
+    if ((input->m_desiredVelocitySpace).m_storage == '\0') {
+      auVar5 = vsubps_avx((undefined1  [16])(input->m_desiredVelocity).m_quad,
                           (undefined1  [16])_local_b8);
     }
     else {
-      auVar5 = *(undefined1 (*) [16])(param_1->m_forward).m_quad.m128_f32;
-      _Var1 = (param_1->m_desiredVelocity).m_quad;
-      auVar11 = *(undefined1 (*) [16])(param_1->m_up).m_quad.m128_f32;
+      auVar5 = *(undefined1 (*) [16])(input->m_forward).m_quad.m128_f32;
+      _Var1 = (input->m_desiredVelocity).m_quad;
+      auVar11 = *(undefined1 (*) [16])(input->m_up).m_quad.m128_f32;
       auVar20 = vdpps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0x7f);
       auVar4 = vrsqrtps_avx(auVar20);
       auVar2 = vshufps_avx(auVar5,auVar5,0xc9);
@@ -231,9 +231,9 @@ hknpCharacterMovementUtil::calculateMovement(hknpMovementUtilInput *param_1,hkVe
       auVar5 = vsubps_avx(auVar15,(undefined1  [16])_local_b8);
     }
     auVar11 = vdpps_avx(auVar5,auVar5,0x7f);
-    if (auVar11._0_4_ * param_1->m_gain * param_1->m_gain <=
-        param_1->m_maxVelocityDelta * param_1->m_maxVelocityDelta) {
-      fVar10 = param_1->m_gain;
+    if (auVar11._0_4_ * input->m_gain * input->m_gain <=
+        input->m_maxVelocityDelta * input->m_maxVelocityDelta) {
+      fVar10 = input->m_gain;
       fVar16 = fVar10;
       fVar17 = fVar10;
       fVar18 = fVar10;
@@ -250,7 +250,7 @@ hknpCharacterMovementUtil::calculateMovement(hknpMovementUtilInput *param_1,hkVe
       auVar9._12_4_ = fVar19 * auVar11._12_4_ * fVar19;
       auVar3 = vcmpps_avx(auVar11,auVar3,2);
       auVar11 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatThree,auVar9);
-      fVar18 = param_1->m_maxVelocityDelta;
+      fVar18 = input->m_maxVelocityDelta;
       fVar10 = (float)(~auVar3._0_4_ & (uint)(auVar11._0_4_ * fVar10 * (float)0x3f000000)) * fVar18;
       fVar16 = (float)(~auVar3._4_4_ & (uint)(auVar11._4_4_ * fVar16 * (float)0x3f000000)) * fVar18;
       fVar17 = (float)(~auVar3._8_4_ & (uint)(auVar11._8_4_ * fVar17 * (float)0x3f000000)) * fVar18;
@@ -264,18 +264,18 @@ hknpCharacterMovementUtil::calculateMovement(hknpMovementUtilInput *param_1,hkVe
     local_b8._0_4_ = fVar10 * auVar5._0_4_ + fVar19;
     fStack_b0 = fVar17 * auVar5._8_4_ + fVar23;
     fStack_ac = fVar18 * auVar5._12_4_ + fVar24;
-    hkVector4f::setRotatedDir(param_2,(hkMatrix3Impl<float> *)&local_a8,(hkVector4f *)local_b8);
-    fVar10 = (param_1->m_surfaceVelocity).m_quad.m128_f32[1];
-    fVar16 = (param_1->m_surfaceVelocity).m_quad.m128_f32[2];
-    fVar17 = (param_1->m_surfaceVelocity).m_quad.m128_f32[3];
-    fVar18 = (param_2->m_quad).m128_f32[1];
-    fVar19 = (param_2->m_quad).m128_f32[2];
-    fVar23 = (param_2->m_quad).m128_f32[3];
-    (param_2->m_quad).m128_f32[0] =
-         (param_1->m_surfaceVelocity).m_quad.m128_f32[0] + (param_2->m_quad).m128_f32[0];
-    (param_2->m_quad).m128_f32[1] = fVar10 + fVar18;
-    (param_2->m_quad).m128_f32[2] = fVar16 + fVar19;
-    (param_2->m_quad).m128_f32[3] = fVar17 + fVar23;
+    hkVector4f::setRotatedDir(velocityOut,(hkMatrix3Impl<float> *)&local_a8,(hkVector4f *)local_b8);
+    fVar10 = (input->m_surfaceVelocity).m_quad.m128_f32[1];
+    fVar16 = (input->m_surfaceVelocity).m_quad.m128_f32[2];
+    fVar17 = (input->m_surfaceVelocity).m_quad.m128_f32[3];
+    fVar18 = (velocityOut->m_quad).m128_f32[1];
+    fVar19 = (velocityOut->m_quad).m128_f32[2];
+    fVar23 = (velocityOut->m_quad).m128_f32[3];
+    (velocityOut->m_quad).m128_f32[0] =
+         (input->m_surfaceVelocity).m_quad.m128_f32[0] + (velocityOut->m_quad).m128_f32[0];
+    (velocityOut->m_quad).m128_f32[1] = fVar10 + fVar18;
+    (velocityOut->m_quad).m128_f32[2] = fVar16 + fVar19;
+    (velocityOut->m_quad).m128_f32[3] = fVar17 + fVar23;
   }
   return;
 }

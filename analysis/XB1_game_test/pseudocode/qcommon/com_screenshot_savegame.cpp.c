@@ -52,7 +52,7 @@ void __cdecl Com_ScreenShotSaveGame_RequestScreenShot(void)
 
 // 140F79810  Com_ScreenShotSaveGame_WaitForScreenShotToComplete  (qcommon/com_screenshot_savegame.cpp:90)
 
-bool __cdecl Com_ScreenShotSaveGame_WaitForScreenShotToComplete(int param_1)
+bool __cdecl Com_ScreenShotSaveGame_WaitForScreenShotToComplete(int waitTimeMs)
 
 {
   return true;
@@ -103,7 +103,7 @@ uchar * __cdecl Com_ScreenShotSaveGame_LockBufferForWrite(void)
 
 // 140F797C0  Com_ScreenShotSaveGame_UnlockBufferForWrite  (qcommon/com_screenshot_savegame.cpp:157)
 
-void __cdecl Com_ScreenShotSaveGame_UnlockBufferForWrite(bool param_1)
+void __cdecl Com_ScreenShotSaveGame_UnlockBufferForWrite(bool validDataWritten)
 
 {
                     /* WARNING: Subroutine does not return */

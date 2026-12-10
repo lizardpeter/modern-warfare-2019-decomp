@@ -4,7 +4,7 @@
 
 bool __thiscall
 CrankcaseAudio::AccelDecelModelFileHeader::FixUp
-          (AccelDecelModelFileHeader *this,AccelDecelFileFixupError *param_1)
+          (AccelDecelModelFileHeader *this,AccelDecelFileFixupError *error)
 
 {
   uint uVar1;
@@ -35,13 +35,13 @@ CrankcaseAudio::AccelDecelModelFileHeader::FixUp
       }
       return true;
     }
-    if (param_1 != (AccelDecelFileFixupError *)0x0) {
-      *param_1 = AccelDecelFileFixupError_IncompatibleVersion;
+    if (error != (AccelDecelFileFixupError *)0x0) {
+      *error = AccelDecelFileFixupError_IncompatibleVersion;
       return false;
     }
   }
-  else if (param_1 != (AccelDecelFileFixupError *)0x0) {
-    *param_1 = AccelDecelFileFixupError_InvalidHeader;
+  else if (error != (AccelDecelFileFixupError *)0x0) {
+    *error = AccelDecelFileFixupError_InvalidHeader;
   }
   return false;
 }

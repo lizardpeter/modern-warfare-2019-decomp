@@ -17,11 +17,12 @@
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-void __thiscall CgClientSideEffectsSystemMP::Start(CgClientSideEffectsSystemMP *this,bool param_1)
+void __thiscall
+CgClientSideEffectsSystemMP::Start(CgClientSideEffectsSystemMP *this,bool spawnEffects)
 
 {
   bool bVar1;
-  char *pcVar2;
+  char *scriptDirectory;
   
   if (cls.m_activeGameMapName[0] == '\0') {
                     /* WARNING: Subroutine does not return */
@@ -30,12 +31,12 @@ void __thiscall CgClientSideEffectsSystemMP::Start(CgClientSideEffectsSystemMP *
                        "%s\n\tRequested mapname before it was set");
   }
   bVar1 = Com_IsCpMap(cls.m_activeGameMapName);
-  pcVar2 = "scripts/cp/maps";
+  scriptDirectory = "scripts/cp/maps";
   if (!bVar1) {
-    pcVar2 = "scripts/mp/maps";
+    scriptDirectory = "scripts/mp/maps";
   }
   CgClientSideEffectsSystem::LoadEffects
-            ((CgClientSideEffectsSystem *)this,cls.m_activeGameMapName,pcVar2);
+            ((CgClientSideEffectsSystem *)this,cls.m_activeGameMapName,scriptDirectory);
   CgClientSideEffectsSystem::StartEffects((CgClientSideEffectsSystem *)this);
   return;
 }

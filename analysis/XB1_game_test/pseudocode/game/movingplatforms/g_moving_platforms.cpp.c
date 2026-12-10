@@ -52,12 +52,12 @@ void __thiscall GMovingPlatforms::~GMovingPlatforms(GMovingPlatforms *this)
 
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-bool __cdecl BgTrajectory::IsAnimatedTrajectory(trajectory_t_secure *param_1)
+bool __cdecl BgTrajectory::IsAnimatedTrajectory(trajectory_t_secure *tr)
 
 {
   bool bVar1;
   
-  if (*(int *)param_1 != 0x16) {
+  if (*(int *)tr != 0x16) {
     return false;
   }
   bVar1 = Com_GameMode_SupportsFeature(ANIMATED_TRAJECTORIES);
@@ -99,18 +99,19 @@ saveField_t * __thiscall GMovingPlatforms::GetSaveField(GMovingPlatforms *this)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __cdecl
-GMovingPlatforms::InitClient(gentity_s *param_1,BgObjectHandle<GMovingPlatformClient> *param_2)
+GMovingPlatforms::InitClient
+          (gentity_s *clientEnt,BgObjectHandle<GMovingPlatformClient> *moverHandle)
 
 {
   GMovingPlatformClient *pGVar1;
   uint uVar2;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (clientEnt == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\movingplatforms\\g_moving_platforms.cpp"
                        ,100,ASSERT_TYPE_ASSERT,"(clientEnt)","%s");
   }
-  uVar2 = (uint)(param_1->s).number;
+  uVar2 = (uint)(clientEnt->s).number;
   if (0xf7 < uVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_object_handle.h",0x18,
@@ -119,13 +120,13 @@ GMovingPlatforms::InitClient(gentity_s *param_1,BgObjectHandle<GMovingPlatformCl
                        "objectIndex doesn\'t index ObjectType::MAX_COUNT\n\t%i not in [0, %i)");
   }
   uVar2 = uVar2 + 1;
-  param_2->m_objIndex = uVar2;
+  moverHandle->m_objIndex = uVar2;
   if (uVar2 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_object_handle.h",0x1a,
                        ASSERT_TYPE_ASSERT,"( IsDefined() )","%s");
   }
-  pGVar1 = GetClientFromGEntity(param_1);
+  pGVar1 = GetClientFromGEntity(clientEnt);
   if (pGVar1 == (GMovingPlatformClient *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\movingplatforms\\g_moving_platforms.cpp"
@@ -144,11 +145,11 @@ GMovingPlatformClient * __thiscall
 GMovingPlatformClient::GMovingPlatformClient(GMovingPlatformClient *this)
 
 {
-  GHandler *pGVar1;
+  GHandler *handler;
   
-  pGVar1 = GHandler::getHandler();
+  handler = GHandler::getHandler();
   BGMovingPlatformClient::BGMovingPlatformClient
-            ((BGMovingPlatformClient *)this,(BgHandler *)pGVar1,LOCAL_CLIENT_INVALID);
+            ((BGMovingPlatformClient *)this,(BgHandler *)handler,LOCAL_CLIENT_INVALID);
   this->m_lastValidGroundTime = 0;
   this->_padding_ = (longlong)&_vftable_;
   return this;
@@ -178,14 +179,14 @@ GMovingPlatformClient::GMovingPlatformClient(GMovingPlatformClient *this)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-gentity_s * __cdecl GMovingPlatformClient::TestEntityPosition(gentity_s *param_1,vec3_t *param_2)
+gentity_s * __cdecl GMovingPlatformClient::TestEntityPosition(gentity_s *ent,vec3_t *vOrigin)
 
 {
   entityType_s eVar1;
   dvar_t *pdVar2;
   bool bVar3;
   ushort uVar4;
-  playerState_s *ppVar5;
+  playerState_s *ps;
   undefined1 auStackY_108 [32];
   int local_a8 [2];
   undefined1 local_a0 [16];
@@ -194,7 +195,7 @@ gentity_s * __cdecl GMovingPlatformClient::TestEntityPosition(gentity_s *param_1
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_108;
-  bVar3 = BG_IsCharacterEntity(&param_1->s);
+  bVar3 = BG_IsCharacterEntity(&ent->s);
   pdVar2 = DCONST_DVARBOOL_useBgTraceSystem;
   if (bVar3) {
     if (DCONST_DVARBOOL_useBgTraceSystem == (dvar_t *)0x0) {
@@ -204,31 +205,31 @@ gentity_s * __cdecl GMovingPlatformClient::TestEntityPosition(gentity_s *param_1
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_useBgTraceSystem);
     if ((pdVar2->current).enabled == false) {
-      if (param_1 == (gentity_s *)0x0) {
+      if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_public.h",0x781,
                            ASSERT_TYPE_ASSERT,"(es)","%s");
       }
-      eVar1 = (param_1->s).eType;
+      eVar1 = (ent->s).eType;
       if (((eVar1 - ET_PLAYER & 0xffed) != 0) || (eVar1 == ET_ITEM)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\movingplatforms\\g_moving_platforms.cpp"
                            ,0x80,ASSERT_TYPE_ASSERT,"(BG_IsCharacterEntity( &ent->s ))","%s");
       }
-      local_a0._0_8_ = *(undefined8 *)&(param_1->r).box.midPoint;
-      local_a0._8_8_ = *(undefined8 *)((longlong)&(param_1->r).box.midPoint + 8);
-      local_90 = *(undefined8 *)((longlong)&(param_1->r).box.halfSize + 4);
+      local_a0._0_8_ = *(undefined8 *)&(ent->r).box.midPoint;
+      local_a0._8_8_ = *(undefined8 *)((longlong)&(ent->r).box.midPoint + 8);
+      local_90 = *(undefined8 *)((longlong)&(ent->r).box.halfSize + 4);
       Bounds_ExpandToWidth((Bounds *)local_a0);
-      ppVar5 = G_GetEntityPlayerState(param_1);
-      if (ppVar5 == (playerState_s *)0x0) {
+      ps = G_GetEntityPlayerState(ent);
+      if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\movingplatforms\\g_moving_platforms.cpp"
                            ,0x86,ASSERT_TYPE_ASSERT,"(ps)","%s");
       }
-      local_a8[0] = (int)(param_1->s).number;
+      local_a8[0] = (int)(ent->s).number;
       PhysicsQuery_LegacyCapsuleTrace
-                (PHYSICS_WORLD_ID_FIRST,&local_88,param_2,param_2,(Bounds *)local_a0,local_a8,1,
-                 param_1->clipmask & 0xfdffffff,ppVar5,false,(BG_PMove_Cage *)0x0,
+                (PHYSICS_WORLD_ID_FIRST,&local_88,vOrigin,vOrigin,(Bounds *)local_a0,local_a8,1,
+                 ent->clipmask & 0xfdffffff,ps,false,(BG_PMove_Cage *)0x0,
                  (PhysicsQuery_ContextSettings *)0x0);
       uVar4 = Trace_GetEntityHitId(&local_88);
       if ((local_88.startsolid != false) || (local_88.allsolid != false)) {
@@ -264,7 +265,7 @@ gentity_s * __cdecl GMovingPlatformClient::TestEntityPosition(gentity_s *param_1
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl GMovingPlatforms::UpdatePlayerLocalOffset(playerState_s *param_1)
+void __cdecl GMovingPlatforms::UpdatePlayerLocalOffset(playerState_s *ps)
 
 {
   uint uVar1;
@@ -299,15 +300,14 @@ void __cdecl GMovingPlatforms::UpdatePlayerLocalOffset(playerState_s *param_1)
                          "(!Dvar_GetBool_Internal_DebugName( DCONST_DVARBOOL_usePmoveMoverSystem, \"usePmoveMoverSystem\" ))"
                          ,"%s");
     }
-    uVar1 = (param_1->movingPlatforms).m_movingPlatformEntity;
+    uVar1 = (ps->movingPlatforms).m_movingPlatformEntity;
     if (uVar1 != 0x7ff) {
       if (uVar1 < 0x800) {
         AnglesAndOriginToMatrix43
                   (&g_entities[(int)uVar1].r.currentAngles,&g_entities[(int)uVar1].r.currentOrigin,
                    &local_78);
         MatrixInverseOrthogonal43(&local_78,&local_48);
-        MatrixTransformVector43
-                  (&param_1->origin,&local_48,&(param_1->movingPlatforms).m_moverPlayerOffset);
+        MatrixTransformVector43(&ps->origin,&local_48,&(ps->movingPlatforms).m_moverPlayerOffset);
         return;
       }
                     /* WARNING: Subroutine does not return */
@@ -316,8 +316,8 @@ void __cdecl GMovingPlatforms::UpdatePlayerLocalOffset(playerState_s *param_1)
                          "moverId doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
     }
   }
-  (param_1->movingPlatforms).m_moverPlayerOffset.v[2] = 0.0;
-  *(undefined8 *)&(param_1->movingPlatforms).m_moverPlayerOffset = 0;
+  (ps->movingPlatforms).m_moverPlayerOffset.v[2] = 0.0;
+  *(undefined8 *)&(ps->movingPlatforms).m_moverPlayerOffset = 0;
   return;
 }
 
@@ -341,20 +341,20 @@ void __cdecl GMovingPlatforms::UpdatePlayerLocalOffset(playerState_s *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-int __cdecl GMovingPlatforms::TraceHitMovingPlatform(trace_t *param_1)
+int __cdecl GMovingPlatforms::TraceHitMovingPlatform(trace_t *trace)
 
 {
   int iVar1;
   
-  if (param_1 == (trace_t *)0x0) {
+  if (trace == (trace_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\movingplatforms\\g_moving_platforms.cpp"
                        ,0xb8,ASSERT_TYPE_ASSERT,"(trace)","%s");
   }
-  if ((param_1->fraction < 1.0) && (param_1->hitType == TRACE_HITTYPE_ENTITY)) {
-    iVar1 = BGMovingPlatforms::IsMovingPlatform(param_1->hitId);
+  if ((trace->fraction < 1.0) && (trace->hitType == TRACE_HITTYPE_ENTITY)) {
+    iVar1 = BGMovingPlatforms::IsMovingPlatform(trace->hitId);
     if (iVar1 != 0) {
-      iVar1 = BGMovingPlatforms::IsPlatformType((int)(short)g_entities[param_1->hitId].s.eType);
+      iVar1 = BGMovingPlatforms::IsPlatformType((int)(short)g_entities[trace->hitId].s.eType);
       return iVar1;
     }
   }
@@ -385,15 +385,15 @@ GMovingPlatforms * __cdecl GMovingPlatforms::GetMovingPlatforms(void)
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
 void __thiscall
-GMovingPlatformClient::ClearPlatformEntity(GMovingPlatformClient *this,playerState_s *param_1)
+GMovingPlatformClient::ClearPlatformEntity(GMovingPlatformClient *this,playerState_s *ps)
 
 {
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\movingplatforms\\g_moving_platforms.cpp"
                        ,0xc6,ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  BGMovingPlatformPS::ClearMoverID(&param_1->movingPlatforms,param_1,(BgHandler *)this->_padding_);
+  BGMovingPlatformPS::ClearMoverID(&ps->movingPlatforms,ps,(BgHandler *)this->_padding_);
   return;
 }
 
@@ -420,12 +420,12 @@ GMovingPlatformClient::ClearPlatformEntity(GMovingPlatformClient *this,playerSta
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __thiscall
-GMovingPlatformClient::UpdateLinkToBlendPos(GMovingPlatformClient *this,gentity_s *param_1)
+GMovingPlatformClient::UpdateLinkToBlendPos(GMovingPlatformClient *this,gentity_s *ent)
 
 {
   ushort uVar1;
   int iVar2;
-  gentity_s *pgVar3;
+  gentity_s *platform;
   undefined1 auStackY_68 [32];
   vec3_t local_38;
   vec3_t local_28;
@@ -433,17 +433,17 @@ GMovingPlatformClient::UpdateLinkToBlendPos(GMovingPlatformClient *this,gentity_
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_68;
   iVar2 = BGMovingPlatforms::IsMovingPlatform
-                    ((uint)*(ushort *)
-                            ((param_1->c).item[0].weapon.attachmentVariationIndices + 0x11));
+                    ((uint)*(ushort *)((ent->c).item[0].weapon.attachmentVariationIndices + 0x11));
   if (iVar2 != 0) {
-    uVar1 = *(ushort *)((param_1->c).item[0].weapon.attachmentVariationIndices + 0x11);
-    pgVar3 = g_entities + uVar1;
+    uVar1 = *(ushort *)((ent->c).item[0].weapon.attachmentVariationIndices + 0x11);
+    platform = g_entities + uVar1;
     iVar2 = G_IsEntityInUse((uint)uVar1);
     if ((iVar2 != 0) &&
        (iVar2 = GMovingPlatformEntityTracking::GetTrackingDelta
-                          (&pgVar3->movingPlatformTrack,pgVar3,&local_38,&local_28), iVar2 != 0)) {
+                          (&platform->movingPlatformTrack,platform,&local_38,&local_28), iVar2 != 0)
+       ) {
       BGMovingPlatforms::UpdatePoint
-                ((vec3_t *)&param_1->c,&(pgVar3->r).currentOrigin,&(pgVar3->r).currentAngles,
+                ((vec3_t *)&ent->c,&(platform->r).currentOrigin,&(platform->r).currentAngles,
                  &local_28,&local_38);
     }
   }
@@ -469,7 +469,7 @@ GMovingPlatformClient::UpdateLinkToBlendPos(GMovingPlatformClient *this,gentity_
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __cdecl
-GMovingPlatforms::UpdateEntityMoveFlag(gentity_s *param_1,vec3_t *param_2,vec3_t *param_3)
+GMovingPlatforms::UpdateEntityMoveFlag(gentity_s *ent,vec3_t *prevOrigin,vec3_t *prevAngles)
 
 {
   Vehicle *pVVar1;
@@ -478,39 +478,39 @@ GMovingPlatforms::UpdateEntityMoveFlag(gentity_s *param_1,vec3_t *param_2,vec3_t
   float fVar4;
   float fVar5;
   
-  if ((param_1->s).eType == ET_VEHICLE) {
-    if (param_1->vehicle == (Vehicle *)0x0) {
+  if ((ent->s).eType == ET_VEHICLE) {
+    if (ent->vehicle == (Vehicle *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\movingplatforms\\g_moving_platforms.cpp"
                          ,0xe6,ASSERT_TYPE_ASSERT,"(ent->vehicle)","%s");
     }
-    pVVar1 = param_1->vehicle;
-    fVar2 = (pVVar1->phys).prevOrigin.v[0] - (param_1->r).currentOrigin.v[0];
-    fVar5 = (pVVar1->phys).prevOrigin.v[1] - (param_1->r).currentOrigin.v[1];
-    fVar4 = (pVVar1->phys).prevOrigin.v[2] - (param_1->r).currentOrigin.v[2];
+    pVVar1 = ent->vehicle;
+    fVar2 = (pVVar1->phys).prevOrigin.v[0] - (ent->r).currentOrigin.v[0];
+    fVar5 = (pVVar1->phys).prevOrigin.v[1] - (ent->r).currentOrigin.v[1];
+    fVar4 = (pVVar1->phys).prevOrigin.v[2] - (ent->r).currentOrigin.v[2];
     fVar3 = (pVVar1->phys).prevAngles.v[1];
     fVar5 = fVar2 * fVar2 + fVar5 * fVar5 + fVar4 * fVar4;
-    fVar4 = (pVVar1->phys).prevAngles.v[0] - (param_1->r).currentAngles.v[0];
+    fVar4 = (pVVar1->phys).prevAngles.v[0] - (ent->r).currentAngles.v[0];
     fVar2 = (pVVar1->phys).prevAngles.v[2];
   }
   else {
-    fVar2 = param_2->v[0] - (param_1->r).currentOrigin.v[0];
-    fVar5 = param_2->v[1] - (param_1->r).currentOrigin.v[1];
-    fVar4 = param_2->v[2] - (param_1->r).currentOrigin.v[2];
-    fVar3 = param_3->v[1];
+    fVar2 = prevOrigin->v[0] - (ent->r).currentOrigin.v[0];
+    fVar5 = prevOrigin->v[1] - (ent->r).currentOrigin.v[1];
+    fVar4 = prevOrigin->v[2] - (ent->r).currentOrigin.v[2];
+    fVar3 = prevAngles->v[1];
     fVar5 = fVar5 * fVar5 + fVar2 * fVar2 + fVar4 * fVar4;
-    fVar4 = param_3->v[0] - (param_1->r).currentAngles.v[0];
-    fVar2 = param_3->v[2];
+    fVar4 = prevAngles->v[0] - (ent->r).currentAngles.v[0];
+    fVar2 = prevAngles->v[2];
   }
-  fVar3 = fVar3 - (param_1->r).currentAngles.v[1];
-  fVar2 = fVar2 - (param_1->r).currentAngles.v[2];
+  fVar3 = fVar3 - (ent->r).currentAngles.v[1];
+  fVar2 = fVar2 - (ent->r).currentAngles.v[2];
   if ((fVar5 <= 1.0000001e-06) && (fVar3 * fVar3 + fVar4 * fVar4 + fVar2 * fVar2 <= 1.0000001e-06))
   {
-    (param_1->flags).m_flags[0] = (param_1->flags).m_flags[0] & 0xffffffdf;
+    (ent->flags).m_flags[0] = (ent->flags).m_flags[0] & 0xffffffdf;
     return;
   }
   GameModeFlagContainer<enum_BgEntityFlagsCommon,enum_BgEntityFlagsSP,enum_BgEntityFlagsMP,64>::
-  SetFlagInternal(&param_1->flags,ACTIVE,5);
+  SetFlagInternal(&ent->flags,ACTIVE,5);
   return;
 }
 
@@ -532,20 +532,20 @@ GMovingPlatforms::UpdateEntityMoveFlag(gentity_s *param_1,vec3_t *param_2,vec3_t
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl G_MovingPlatforms_DoesMoveTypeSupportMovers(gentity_s *param_1)
+bool __cdecl G_MovingPlatforms_DoesMoveTypeSupportMovers(gentity_s *clientEnt)
 
 {
   playerState_s *ppVar1;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (clientEnt == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\movingplatforms\\g_moving_platforms.cpp"
                        ,0xfe,ASSERT_TYPE_ASSERT,"(clientEnt)","%s");
   }
-  ppVar1 = G_GetEntityPlayerState(param_1);
+  ppVar1 = G_GetEntityPlayerState(clientEnt);
   if (((ppVar1 != (playerState_s *)0x0) &&
-      (((param_1->client == (gclient_s *)0x0 ||
-        ((param_1->client->sess).sessionState != SESS_STATE_SPECTATOR)) &&
+      (((clientEnt->client == (gclient_s *)0x0 ||
+        ((clientEnt->client->sess).sessionState != SESS_STATE_SPECTATOR)) &&
        ((ppVar1->pm_type & 0xfffffffcU) == 0)))) && (ppVar1->pm_type != 2)) {
     return true;
   }
@@ -557,18 +557,18 @@ bool __cdecl G_MovingPlatforms_DoesMoveTypeSupportMovers(gentity_s *param_1)
 
 void __thiscall
 GameModeFlagContainer<enum_BgEntityFlagsCommon,enum_BgEntityFlagsSP,enum_BgEntityFlagsMP,64>::
-SetFlagInternal(void *this,FlagMode param_1,uint param_2)
+SetFlagInternal(void *this,FlagMode modeValue,uint index)
 
 {
   uint *puVar1;
   
-  if (0x3f < param_2) {
+  if (0x3f < index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_gamemode_flags.h",0x106,
                        ASSERT_TYPE_ASSERT,"(index < BIT_COUNT)","%s");
   }
-  puVar1 = (uint *)((longlong)this + (ulonglong)(param_2 >> 5) * 4);
-  *puVar1 = *puVar1 | param_1 << ((byte)param_2 & 0x1f);
+  puVar1 = (uint *)((longlong)this + (ulonglong)(index >> 5) * 4);
+  *puVar1 = *puVar1 | modeValue << ((byte)index & 0x1f);
   return;
 }
 
@@ -621,40 +621,40 @@ SetFlagInternal(void *this,FlagMode param_1,uint param_2)
 
 void __thiscall
 GMovingPlatformClient::UpdatePlatformTrace
-          (GMovingPlatformClient *this,gentity_s *param_1,int param_2)
+          (GMovingPlatformClient *this,gentity_s *clientEnt,int forceLongTrace)
 
 {
   BGMovingPlatformPS *pBVar1;
   int *piVar2;
   short sVar3;
-  uint uVar4;
-  gclient_s *pgVar5;
-  float fVar6;
-  undefined1 auVar7 [16];
-  dvar_t *pdVar8;
+  uint prevId;
+  gclient_s *pgVar4;
+  float fVar5;
+  undefined1 auVar6 [16];
+  dvar_t *pdVar7;
+  bool bVar8;
   bool bVar9;
-  bool bVar10;
-  ushort uVar11;
+  ushort uVar10;
+  int iVar11;
   int iVar12;
+  uint instanceId;
   int iVar13;
   uint uVar14;
-  int iVar15;
-  uint uVar16;
-  playerState_s *ppVar17;
-  GPlayerTraceInfo *pGVar18;
+  playerState_s *ps;
+  GPlayerTraceInfo *playerInfo;
   GMovingPlatformClient *this_00;
-  GMovingPlatforms *pGVar19;
-  GHandler *pGVar20;
+  GMovingPlatforms *pGVar15;
+  GHandler *pGVar16;
   GameModeFlagContainer<POtherFlagsCommon,POtherFlagsSP,POtherFlagsMP,64> *this_01;
-  gentity_s *pgVar21;
-  gentity_s *pgVar22;
-  uint uVar23;
-  gentity_s *pgVar24;
-  float fVar25;
-  undefined1 auVar26 [16];
-  float fVar27;
-  float fVar28;
-  undefined1 auVar29 [64];
+  gentity_s *pgVar17;
+  gentity_s *pgVar18;
+  uint uVar19;
+  gentity_s *pgVar20;
+  float fVar21;
+  undefined1 auVar22 [16];
+  float fVar23;
+  float fVar24;
+  undefined1 auVar25 [64];
   undefined1 auStackY_228 [32];
   BgTrace local_1b8;
   vec3_t local_198;
@@ -669,14 +669,14 @@ GMovingPlatformClient::UpdatePlatformTrace
   ulonglong local_88;
   
   local_88 = __security_cookie ^ (ulonglong)auStackY_228;
-  if (param_1 == (gentity_s *)0x0) {
+  if (clientEnt == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\movingplatforms\\g_moving_platforms.cpp"
                        ,0x124,ASSERT_TYPE_ASSERT,"(clientEnt)","%s");
   }
-  ppVar17 = G_GetEntityPlayerState(param_1);
-  pdVar8 = DCONST_DVARBOOL_usePmoveMoverSystem;
-  if (ppVar17 == (playerState_s *)0x0) {
+  ps = G_GetEntityPlayerState(clientEnt);
+  pdVar7 = DCONST_DVARBOOL_usePmoveMoverSystem;
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\movingplatforms\\g_moving_platforms.cpp"
                        ,0x127,ASSERT_TYPE_ASSERT,"(ps)","%s");
@@ -687,268 +687,267 @@ GMovingPlatformClient::UpdatePlatformTrace
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_usePmoveMoverSystem);
-  if ((pdVar8->current).enabled != false) {
+  if ((pdVar7->current).enabled != false) {
     return;
   }
-  bVar9 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-          TestFlagInternal(&ppVar17->pm_flags,ACTIVE,5);
-  if (bVar9) {
+  bVar8 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
+          TestFlagInternal(&ps->pm_flags,ACTIVE,5);
+  if (bVar8) {
     return;
   }
-  bVar9 = G_MovingPlatforms_DoesMoveTypeSupportMovers(param_1);
-  if (!bVar9) {
-    ClearPlatformEntity(this,ppVar17);
+  bVar8 = G_MovingPlatforms_DoesMoveTypeSupportMovers(clientEnt);
+  if (!bVar8) {
+    ClearPlatformEntity(this,ps);
     return;
   }
-  if (ppVar17->groundEntityNum != 0x7ff) {
-    this->m_lastValidGroundTime = level.time;
+  if (ps->groundEntityNum != 0x7ff) {
+    this->m_lastValidGroundTime = ::level.time;
   }
-  pdVar8 = DVARINT_movingPlatformTrackLastPlatformInAirTimerMS;
+  pdVar7 = DVARINT_movingPlatformTrackLastPlatformInAirTimerMS;
   if (DVARINT_movingPlatformTrackLastPlatformInAirTimerMS == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARINT_movingPlatformTrackLastPlatformInAirTimerMS);
-  iVar12 = level.time - this->m_lastValidGroundTime;
-  iVar15 = (pdVar8->current).integer;
-  if ((param_1->client != (gclient_s *)0x0) && ((param_1->client->flags & 0x20) != 0)) {
-    iVar13 = BGMovingPlatforms::IsOnMovingPlatform(ppVar17);
-    if ((iVar13 != 0) &&
-       (iVar13 = G_IsEntityInUse((ppVar17->movingPlatforms).m_movingPlatformEntity), iVar13 != 0)) {
+  iVar11 = ::level.time - this->m_lastValidGroundTime;
+  iVar13 = (pdVar7->current).integer;
+  if ((clientEnt->client != (gclient_s *)0x0) && ((clientEnt->client->flags & 0x20) != 0)) {
+    iVar12 = BGMovingPlatforms::IsOnMovingPlatform(ps);
+    if ((iVar12 != 0) &&
+       (iVar12 = G_IsEntityInUse((ps->movingPlatforms).m_movingPlatformEntity), iVar12 != 0)) {
       return;
     }
-    ClearPlatformEntity(this,ppVar17);
-    piVar2 = &param_1->client->flags;
+    ClearPlatformEntity(this,ps);
+    piVar2 = &clientEnt->client->flags;
     *piVar2 = *piVar2 & 0xffffffdf;
   }
-  pgVar21 = (gentity_s *)0x0;
-  uVar4 = (ppVar17->movingPlatforms).m_movingPlatformEntity;
-  iVar13 = G_EntIsLinked(param_1);
-  if (((iVar13 == 0) && (bVar9 = BG_IsTurretActive(ppVar17), !bVar9)) ||
-     (bVar9 = false, ((ppVar17->linkFlags).m_flags[0] >> 2 & 1) != 0)) {
-    bVar9 = true;
+  pgVar17 = (gentity_s *)0x0;
+  prevId = (ps->movingPlatforms).m_movingPlatformEntity;
+  iVar12 = G_EntIsLinked(clientEnt);
+  if (((iVar12 == 0) && (bVar8 = BG_IsTurretActive(ps), !bVar8)) ||
+     (bVar8 = false, ((ps->linkFlags).m_flags[0] >> 2 & 1) != 0)) {
+    bVar8 = true;
   }
-  iVar13 = (ppVar17->vehicleState).entity;
-  pGVar18 = GPlayerTraceInfo::GetPlayerTraceInfo((int)(param_1->s).number);
-  BgTrace::BgTrace(&local_1b8,(BgPlayerTraceInfo *)pGVar18);
-  bVar10 = false;
-  if (iVar13 == 0x7ff) {
-    bVar10 = bVar9;
+  iVar12 = (ps->vehicleState).entity;
+  playerInfo = GPlayerTraceInfo::GetPlayerTraceInfo((int)(clientEnt->s).number);
+  BgTrace::BgTrace(&local_1b8,(BgPlayerTraceInfo *)playerInfo);
+  bVar9 = false;
+  if (iVar12 == 0x7ff) {
+    bVar9 = bVar8;
   }
-  if (!bVar10) {
-    ClearPlatformEntity(this,ppVar17);
+  if (!bVar9) {
+    ClearPlatformEntity(this,ps);
     goto LAB_140d5afd8;
   }
-  bVar9 = false;
-  iVar13 = BGMovingPlatforms::IsOnMovingPlatform(ppVar17);
-  pBVar1 = &ppVar17->movingPlatforms;
-  if (iVar13 != 0) {
-    bVar9 = BGMovingPlatforms::IsMoverOptimized(&g_entities[pBVar1->m_movingPlatformEntity].s);
+  bVar8 = false;
+  iVar12 = BGMovingPlatforms::IsOnMovingPlatform(ps);
+  pBVar1 = &ps->movingPlatforms;
+  if (iVar12 != 0) {
+    bVar8 = BGMovingPlatforms::IsMoverOptimized(&g_entities[pBVar1->m_movingPlatformEntity].s);
   }
-  iVar13 = BGMovingPlatforms::IsOnMovingPlatform(ppVar17);
-  if (((iVar13 == 0) ||
-      (bVar10 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>
-                ::TestFlagInternal(&ppVar17->otherFlags,ACTIVE,0xd), bVar10)) ||
-     (bVar10 = BG_IsPlayerZeroG(ppVar17), bVar10)) {
-    bVar10 = false;
+  iVar12 = BGMovingPlatforms::IsOnMovingPlatform(ps);
+  if (((iVar12 == 0) ||
+      (bVar9 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>
+               ::TestFlagInternal(&ps->otherFlags,ACTIVE,0xd), bVar9)) ||
+     (bVar9 = BG_IsPlayerZeroG(ps), bVar9)) {
+    bVar9 = false;
   }
   else {
-    bVar10 = true;
+    bVar9 = true;
   }
-  auVar29 = ZEXT464(0x3f800000);
-  uVar16 = uVar4;
-  if (param_2 == 0) {
-    if (bVar10) {
-      if (bVar9 == false) goto LAB_140d5aa42;
+  auVar25 = ZEXT464(0x3f800000);
+  uVar14 = prevId;
+  if (forceLongTrace == 0) {
+    if (bVar9) {
+      if (bVar8 == false) goto LAB_140d5aa42;
 LAB_140d5ac6c:
-      if ((ppVar17->groundEntityNum == 0x7ff) && (iVar12 <= iVar15)) goto LAB_140d5acc9;
+      if ((ps->groundEntityNum == 0x7ff) && (iVar11 <= iVar13)) goto LAB_140d5acc9;
     }
-    else if (bVar9 != false) goto LAB_140d5ac6c;
-    uVar16 = (int)ppVar17->groundEntityNum;
+    else if (bVar8 != false) goto LAB_140d5ac6c;
+    uVar14 = (int)ps->groundEntityNum;
   }
   else {
 LAB_140d5aa42:
-    this_00 = GMovingPlatforms::GetClientFromGEntity(param_1);
+    this_00 = GMovingPlatforms::GetClientFromGEntity(clientEnt);
     if (this_00 == (GMovingPlatformClient *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\movingplatforms\\g_moving_platforms.cpp"
                          ,0x179,ASSERT_TYPE_ASSERT,"(movingPlatformClient)","%s");
     }
-    BGMovingPlatformClient::ResolvePlatformUp((BGMovingPlatformClient *)this_00,ppVar17,&local_178);
-    fVar28 = 0.01;
-    local_188.v[0] = local_178.v[0] * 0.01 + (ppVar17->origin).v[0];
-    local_188.v[1] = local_178.v[1] * 0.01 + (ppVar17->origin).v[1];
-    local_188.v[2] = local_178.v[2] * 0.01 + (ppVar17->origin).v[2];
+    BGMovingPlatformClient::ResolvePlatformUp((BGMovingPlatformClient *)this_00,ps,&local_178);
+    fVar24 = 0.01;
+    local_188.v[0] = local_178.v[0] * 0.01 + (ps->origin).v[0];
+    local_188.v[1] = local_178.v[1] * 0.01 + (ps->origin).v[1];
+    local_188.v[2] = local_178.v[2] * 0.01 + (ps->origin).v[2];
     local_198.v[0] = LONG_TRACE_DOWN * local_178.v[0] + local_188.v[0];
     local_198.v[1] = LONG_TRACE_DOWN * local_178.v[1] + local_188.v[1];
     local_198.v[2] = LONG_TRACE_DOWN * local_178.v[2] + local_188.v[2];
     BgTrace::LegacyTraceHandler
-              (&local_1b8,PHYSICS_WORLD_ID_FIRST,&local_138,&local_188,&local_198,&(param_1->r).box,
-               ppVar17->clientNum,param_1->clipmask & 0xfdffbfff,ppVar17);
-    uVar11 = Trace_GetEntityHitId(&local_138);
-    uVar23 = (uint)uVar11;
+              (&local_1b8,PHYSICS_WORLD_ID_FIRST,&local_138,&local_188,&local_198,
+               &(clientEnt->r).box,ps->clientNum,clientEnt->clipmask & 0xfdffbfff,ps);
+    uVar10 = Trace_GetEntityHitId(&local_138);
+    uVar19 = (uint)uVar10;
     if (((local_138.allsolid != false) || (local_138.startsolid != false)) ||
-       ((local_138.fraction < fVar28 && ((uint)uVar11 != pBVar1->m_movingPlatformEntity)))) {
+       ((local_138.fraction < fVar24 && ((uint)uVar10 != pBVar1->m_movingPlatformEntity)))) {
       local_198.v[0] = local_188.v[0] - local_178.v[0] * 5.0;
       local_198.v[1] = local_188.v[1] - local_178.v[1] * 5.0;
       local_198.v[2] = local_188.v[2] - local_178.v[2] * 5.0;
-      pgVar21 = g_entities + pBVar1->m_movingPlatformEntity;
-      uVar14 = G_PhysicsObject_GetInstance(PHYSICS_WORLD_ID_FIRST,pgVar21);
+      pgVar17 = g_entities + pBVar1->m_movingPlatformEntity;
+      instanceId = G_PhysicsObject_GetInstance(PHYSICS_WORLD_ID_FIRST,pgVar17);
       PhysicsQuery_LegacyCapsuleBrushEntityTrace
-                (PHYSICS_WORLD_ID_FIRST,&local_138,&local_188,&local_198,&(param_1->r).box,
-                 param_1->clipmask & 0xfdffbfff,uVar14,(pgVar21->s).index.brushModel,
-                 &(pgVar21->r).currentOrigin,&(pgVar21->r).currentAngles,ppVar17);
-      if (local_138.fraction < auVar29._0_4_) {
-        uVar23 = pBVar1->m_movingPlatformEntity;
+                (PHYSICS_WORLD_ID_FIRST,&local_138,&local_188,&local_198,&(clientEnt->r).box,
+                 clientEnt->clipmask & 0xfdffbfff,instanceId,(pgVar17->s).index.brushModel,
+                 &(pgVar17->r).currentOrigin,&(pgVar17->r).currentAngles,ps);
+      if (local_138.fraction < auVar25._0_4_) {
+        uVar19 = pBVar1->m_movingPlatformEntity;
       }
     }
-    pGVar19 = GMovingPlatforms::GetMovingPlatforms();
-    iVar13 = (**(code **)(pGVar19->_padding_ + 0x48))(pGVar19);
-    if (iVar13 == 0) {
-      bVar9 = Dvar_GetBool_Internal_DebugName
+    pGVar15 = GMovingPlatforms::GetMovingPlatforms();
+    iVar12 = (**(code **)(pGVar15->_padding_ + 0x48))(pGVar15);
+    if (iVar12 == 0) {
+      bVar8 = Dvar_GetBool_Internal_DebugName
                         (DVARBOOL_movingPlatformJumpMomentumFix2,"movingPlatformJumpMomentumFix2");
-      uVar16 = uVar23;
-      if ((((bVar9) && (iVar12 <= iVar15)) && (uVar23 != uVar4)) &&
-         (ppVar17->groundEntityNum == 0x7ff)) {
-        uVar16 = uVar4;
+      uVar14 = uVar19;
+      if ((((bVar8) && (iVar11 <= iVar13)) && (uVar19 != prevId)) && (ps->groundEntityNum == 0x7ff))
+      {
+        uVar14 = prevId;
       }
     }
-    else if (uVar23 != 0x7ff) {
-      uVar16 = uVar23;
+    else if (uVar19 != 0x7ff) {
+      uVar14 = uVar19;
     }
   }
 LAB_140d5acc9:
-  ClearPlatformEntity(this,ppVar17);
-  if (uVar16 == 0x7ff) {
-    pgVar21 = (gentity_s *)0x0;
+  ClearPlatformEntity(this,ps);
+  if (uVar14 == 0x7ff) {
+    pgVar17 = (gentity_s *)0x0;
   }
   else {
-    if (0x7ff < uVar16) {
+    if (0x7ff < uVar14) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\movingplatforms\\g_moving_platforms.cpp"
                          ,0x1c3,ASSERT_TYPE_ASSERT,
                          "(unsigned)( entBelowPlayer ) < (unsigned)( ( 2048 ) )",
                          "entBelowPlayer doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
     }
-    pgVar21 = g_entities + (int)uVar16;
-    if ((pgVar21 != (gentity_s *)0x0) &&
-       (iVar15 = BGMovingPlatforms::IsPlatformType((int)(short)(pgVar21->s).eType), iVar15 != 0)) {
-      pGVar20 = GHandler::getHandler();
+    pgVar17 = g_entities + (int)uVar14;
+    if ((pgVar17 != (gentity_s *)0x0) &&
+       (iVar13 = BGMovingPlatforms::IsPlatformType((int)(short)(pgVar17->s).eType), iVar13 != 0)) {
+      pGVar16 = GHandler::getHandler();
       BGMovingPlatformPS::SetMoverEntityID
-                (&ppVar17->movingPlatforms,ppVar17,(BgHandler *)pGVar20,uVar4,uVar16,false,true);
+                (&ps->movingPlatforms,ps,(BgHandler *)pGVar16,prevId,uVar14,false,true);
       goto LAB_140d5afd8;
     }
   }
-  uVar16 = *(uint *)((longlong)&this->_padding_ + 4);
-  if (uVar16 == 0) {
-    if ((uVar4 < 0x7fe) && (pgVar5 = param_1->client, pgVar5 != (gclient_s *)0x0)) {
-      fVar28 = (float)(int)(pgVar5->sess).cmd.forwardmove * 0.007874016;
-      fVar27 = 0.0;
-      fVar25 = (float)(int)(pgVar5->sess).cmd.rightmove * 0.007874016;
-      if ((fVar28 != 0.0) || (fVar25 != 0.0)) {
-        AngleVectors(&ppVar17->viewangles,&local_168,&local_148,(vec3_t *)0x0);
-        fVar6 = fVar25 * local_148.v[0] + fVar28 * local_168.v[0];
-        fVar28 = fVar25 * local_148.v[1] + fVar28 * local_168.v[1];
-        auVar26 = ZEXT416((uint)SQRT(fVar28 * fVar28 + fVar6 * fVar6));
-        auVar7 = vcmpss_avx(auVar26,ZEXT416(0x80000000),2);
-        auVar7 = vblendvps_avx(auVar26,auVar29._0_16_,auVar7);
-        fVar25 = auVar29._0_4_ / auVar7._0_4_;
-        local_168.v[0] = fVar6 * fVar25;
-        local_168.v[1] = fVar28 * fVar25;
-        local_158.v[0] = local_168.v[0] * 10.0 + (ppVar17->origin).v[0];
-        local_158.v[1] = local_168.v[1] * 10.0 + (ppVar17->origin).v[1];
-        local_158.v[2] = (ppVar17->origin).v[2];
-        pgVar21 = g_entities + (int)uVar4;
-        local_168.v[2] = fVar27;
-        uVar16 = G_PhysicsObject_GetInstance(PHYSICS_WORLD_ID_FIRST,pgVar21);
+  uVar14 = *(uint *)((longlong)&this->_padding_ + 4);
+  if (uVar14 == 0) {
+    if ((prevId < 0x7fe) && (pgVar4 = clientEnt->client, pgVar4 != (gclient_s *)0x0)) {
+      fVar24 = (float)(int)(pgVar4->sess).cmd.forwardmove * 0.007874016;
+      fVar23 = 0.0;
+      fVar21 = (float)(int)(pgVar4->sess).cmd.rightmove * 0.007874016;
+      if ((fVar24 != 0.0) || (fVar21 != 0.0)) {
+        AngleVectors(&ps->viewangles,&local_168,&local_148,(vec3_t *)0x0);
+        fVar5 = fVar21 * local_148.v[0] + fVar24 * local_168.v[0];
+        fVar24 = fVar21 * local_148.v[1] + fVar24 * local_168.v[1];
+        auVar22 = ZEXT416((uint)SQRT(fVar24 * fVar24 + fVar5 * fVar5));
+        auVar6 = vcmpss_avx(auVar22,ZEXT416(0x80000000),2);
+        auVar6 = vblendvps_avx(auVar22,auVar25._0_16_,auVar6);
+        fVar21 = auVar25._0_4_ / auVar6._0_4_;
+        local_168.v[0] = fVar5 * fVar21;
+        local_168.v[1] = fVar24 * fVar21;
+        local_158.v[0] = local_168.v[0] * 10.0 + (ps->origin).v[0];
+        local_158.v[1] = local_168.v[1] * 10.0 + (ps->origin).v[1];
+        local_158.v[2] = (ps->origin).v[2];
+        pgVar17 = g_entities + (int)prevId;
+        local_168.v[2] = fVar23;
+        uVar14 = G_PhysicsObject_GetInstance(PHYSICS_WORLD_ID_FIRST,pgVar17);
         PhysicsQuery_LegacyCapsuleBrushEntityTrace
-                  (PHYSICS_WORLD_ID_FIRST,&local_138,&ppVar17->origin,&local_158,&(param_1->r).box,
-                   param_1->clipmask & 0xfdffbfff,uVar16,(pgVar21->s).index.brushModel,
-                   &(pgVar21->r).currentOrigin,&(pgVar21->r).currentAngles,ppVar17);
-        if (local_138.fraction < auVar29._0_4_) {
-          pGVar20 = GHandler::getHandler();
+                  (PHYSICS_WORLD_ID_FIRST,&local_138,&ps->origin,&local_158,&(clientEnt->r).box,
+                   clientEnt->clipmask & 0xfdffbfff,uVar14,(pgVar17->s).index.brushModel,
+                   &(pgVar17->r).currentOrigin,&(pgVar17->r).currentAngles,ps);
+        if (local_138.fraction < auVar25._0_4_) {
+          pGVar16 = GHandler::getHandler();
           BGMovingPlatformPS::SetMoverEntityID
-                    (&ppVar17->movingPlatforms,ppVar17,(BgHandler *)pGVar20,uVar4,uVar4,true,false);
+                    (&ps->movingPlatforms,ps,(BgHandler *)pGVar16,prevId,prevId,true,false);
         }
       }
     }
   }
   else {
-    if (uVar16 != 0x7ff) {
-      if (0x7ff < uVar16) {
+    if (uVar14 != 0x7ff) {
+      if (0x7ff < uVar14) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\movingplatforms\\g_moving_platforms.cpp"
                            ,0x1d4,ASSERT_TYPE_ASSERT,
                            "(unsigned)( m_contactEnt ) < (unsigned)( ( 2048 ) )",
                            "m_contactEnt doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
       }
-      pgVar21 = g_entities + *(int *)((longlong)&this->_padding_ + 4);
+      pgVar17 = g_entities + *(int *)((longlong)&this->_padding_ + 4);
     }
-    if ((pgVar21 != (gentity_s *)0x0) &&
-       (iVar15 = BGMovingPlatforms::IsPlatformType((int)(short)(pgVar21->s).eType), iVar15 != 0)) {
-      sVar3 = (pgVar21->s).number;
-      pGVar20 = GHandler::getHandler();
+    if ((pgVar17 != (gentity_s *)0x0) &&
+       (iVar13 = BGMovingPlatforms::IsPlatformType((int)(short)(pgVar17->s).eType), iVar13 != 0)) {
+      sVar3 = (pgVar17->s).number;
+      pGVar16 = GHandler::getHandler();
       BGMovingPlatformPS::SetMoverEntityID
-                (&ppVar17->movingPlatforms,ppVar17,(BgHandler *)pGVar20,uVar4,(int)sVar3,true,false)
-      ;
+                (&ps->movingPlatforms,ps,(BgHandler *)pGVar16,prevId,(int)sVar3,true,false);
     }
   }
 LAB_140d5afd8:
-  pgVar24 = (gentity_s *)0x0;
-  iVar15 = BGMovingPlatforms::IsOnMovingPlatform(ppVar17);
-  pgVar22 = pgVar24;
-  if (((iVar15 == 0) || (pgVar22 = pgVar21, pgVar21 == (gentity_s *)0x0)) ||
-     (bVar9 = true, ((pgVar21->flags).m_flags[0] >> 5 & 1) == 0)) {
-    bVar9 = false;
-    pgVar21 = pgVar22;
+  pgVar20 = (gentity_s *)0x0;
+  iVar13 = BGMovingPlatforms::IsOnMovingPlatform(ps);
+  pgVar18 = pgVar20;
+  if (((iVar13 == 0) || (pgVar18 = pgVar17, pgVar17 == (gentity_s *)0x0)) ||
+     (bVar8 = true, ((pgVar17->flags).m_flags[0] >> 5 & 1) == 0)) {
+    bVar8 = false;
+    pgVar17 = pgVar18;
   }
   g_serverMoverWorldUpInvalid = false;
-  if (pgVar21 != (gentity_s *)0x0) {
-    iVar15 = WorldUpReferenceFrame::HasValidWorldUpInPs(ppVar17);
-    if (((iVar15 != 0) && (bVar9)) &&
-       (((pgVar21->s).number != ppVar17->worldUpRefEnt &&
-        ((bVar10 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>
-                   ::TestFlagInternal(&ppVar17->otherFlags,ACTIVE,0xf), !bVar10 &&
-         (bVar10 = GUtils::AreEntsInSameLinkTree(g_entities + ppVar17->worldUpRefEnt,pgVar21),
-         !bVar10)))))) {
+  if (pgVar17 != (gentity_s *)0x0) {
+    iVar13 = WorldUpReferenceFrame::HasValidWorldUpInPs(ps);
+    if (((iVar13 != 0) && (bVar8)) &&
+       (((pgVar17->s).number != ps->worldUpRefEnt &&
+        ((bVar9 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>
+                  ::TestFlagInternal(&ps->otherFlags,ACTIVE,0xf), !bVar9 &&
+         (bVar9 = GUtils::AreEntsInSameLinkTree(g_entities + ps->worldUpRefEnt,pgVar17), !bVar9)))))
+       ) {
       Com_PrintWarning(1,
                        "SetWorldUpReference() is being used on an entity that is not linked to or the actual moving platform the player is on.\n"
                       );
       g_serverMoverWorldUpInvalid = true;
     }
-    bVar10 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>
-             ::TestFlagInternal(&ppVar17->otherFlags,ACTIVE,0xd);
-    if (!bVar10) {
-      pgVar24 = (gentity_s *)0x1;
+    bVar9 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
+            TestFlagInternal(&ps->otherFlags,ACTIVE,0xd);
+    if (!bVar9) {
+      pgVar20 = (gentity_s *)0x1;
     }
   }
-  this_01 = &ppVar17->otherFlags;
-  bVar10 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
-           TestFlagInternal(this_01,ACTIVE,0xe);
-  if (bVar10) {
-    if (((int)pgVar24 == 0) || (!bVar9)) {
+  this_01 = &ps->otherFlags;
+  bVar9 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
+          TestFlagInternal(this_01,ACTIVE,0xe);
+  if (bVar9) {
+    if (((int)pgVar20 == 0) || (!bVar8)) {
       GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
       ClearFlagInternal(this_01,ACTIVE,0xe);
       BgTrace::LegacyTraceHandler
-                (&local_1b8,PHYSICS_WORLD_ID_FIRST,&local_138,&ppVar17->origin,&ppVar17->origin,
-                 &(param_1->r).box,ppVar17->clientNum,param_1->clipmask & 0xfdffbfff,ppVar17);
+                (&local_1b8,PHYSICS_WORLD_ID_FIRST,&local_138,&ps->origin,&ps->origin,
+                 &(clientEnt->r).box,ps->clientNum,clientEnt->clipmask & 0xfdffbfff,ps);
       if (local_138.allsolid != false) {
-        pGVar20 = GHandler::getHandler();
-        BGMovingPlatforms::SetAlternateCollision(ppVar17,(BgHandler *)pGVar20);
+        pGVar16 = GHandler::getHandler();
+        BGMovingPlatforms::SetAlternateCollision(ps,(BgHandler *)pGVar16);
       }
     }
   }
-  else if (((int)pgVar24 != 0) && (bVar9)) {
-    pGVar20 = GHandler::getHandler();
-    BGMovingPlatforms::SetAlternateCollision(ppVar17,(BgHandler *)pGVar20);
+  else if (((int)pgVar20 != 0) && (bVar8)) {
+    pGVar16 = GHandler::getHandler();
+    BGMovingPlatforms::SetAlternateCollision(ps,(BgHandler *)pGVar16);
     BgTrace::LegacyTraceHandler
-              (&local_1b8,PHYSICS_WORLD_ID_FIRST,&local_138,&ppVar17->origin,&ppVar17->origin,
-               &(param_1->r).box,ppVar17->clientNum,param_1->clipmask & 0xfdffbfff,ppVar17);
+              (&local_1b8,PHYSICS_WORLD_ID_FIRST,&local_138,&ps->origin,&ps->origin,
+               &(clientEnt->r).box,ps->clientNum,clientEnt->clipmask & 0xfdffbfff,ps);
     if (local_138.allsolid == false) {
-      AnglesToAxis(&(pgVar21->r).currentAngles,(tmat33_t<vec3_t> *)local_d8);
-      pGVar20 = GHandler::getHandler();
-      WorldUpReferenceFrame::WorldUpReferenceFrame(&local_b0,ppVar17,(BgHandler *)pGVar20);
+      AnglesToAxis(&(pgVar17->r).currentAngles,(tmat33_t<vec3_t> *)local_d8);
+      pGVar16 = GHandler::getHandler();
+      WorldUpReferenceFrame::WorldUpReferenceFrame(&local_b0,ps,(BgHandler *)pGVar16);
       WorldUpReferenceFrame::GetUpContribution(&local_b0,(vec3_t *)(local_d8 + 0x18));
     }
     else {
@@ -991,14 +990,14 @@ LAB_140d5afd8:
 
 void __thiscall
 GMovingPlatformClient::SendUnresolvedCollision
-          (GMovingPlatformClient *this,gentity_s *param_1,gentity_s *param_2,int param_3)
+          (GMovingPlatformClient *this,gentity_s *pusher,gentity_s *character,int touchingEnt)
 
 {
   bool bVar1;
   int iVar2;
-  playerState_s *ppVar3;
-  GPlayerTraceInfo *pGVar4;
-  scrContext_t *psVar5;
+  playerState_s *ps;
+  GPlayerTraceInfo *playerInfo;
+  scrContext_t *scrContext;
   undefined1 auStackY_108 [32];
   BgTrace local_b8;
   float local_98;
@@ -1008,32 +1007,31 @@ GMovingPlatformClient::SendUnresolvedCollision
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_108;
-  bVar1 = G_MovingPlatforms_DoesMoveTypeSupportMovers(param_2);
+  bVar1 = G_MovingPlatforms_DoesMoveTypeSupportMovers(character);
   if ((bVar1) &&
-     ((iVar2 = BGMovingPlatforms::IsMovingPlatform(param_3), iVar2 == 0 ||
-      (g_entities[param_3].s.eType != ET_INVISIBLE)))) {
+     ((iVar2 = BGMovingPlatforms::IsMovingPlatform(touchingEnt), iVar2 == 0 ||
+      (g_entities[touchingEnt].s.eType != ET_INVISIBLE)))) {
     local_98 = 0.0;
     local_94 = 0.0;
     local_90 = 0.0;
     bVar1 = Com_GameMode_SupportsFeature(POST_LAUNCH_MP_ONLY_COLLISION_FIXES);
     if (bVar1) {
-      if (param_2->client == (gclient_s *)0x0) {
+      if (character->client == (gclient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\movingplatforms\\g_moving_platforms.cpp"
                            ,0x26a,ASSERT_TYPE_ASSERT,"(character->client)","%s");
       }
-      ppVar3 = G_GetEntityPlayerState(param_2);
-      if (ppVar3 == (playerState_s *)0x0) {
+      ps = G_GetEntityPlayerState(character);
+      if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\movingplatforms\\g_moving_platforms.cpp"
                            ,0x26c,ASSERT_TYPE_ASSERT,"(ps)","%s");
       }
-      pGVar4 = GPlayerTraceInfo::GetPlayerTraceInfo((int)(param_2->s).number);
-      BgTrace::BgTrace(&local_b8,(BgPlayerTraceInfo *)pGVar4);
+      playerInfo = GPlayerTraceInfo::GetPlayerTraceInfo((int)(character->s).number);
+      BgTrace::BgTrace(&local_b8,(BgPlayerTraceInfo *)playerInfo);
       BgTrace::LegacyTraceHandler
-                (&local_b8,PHYSICS_WORLD_ID_FIRST,&local_88,&ppVar3->origin,&ppVar3->origin,
-                 &param_2->client->playerBox,ppVar3->clientNum,param_2->clipmask & 0xfdffbfff,ppVar3
-                );
+                (&local_b8,PHYSICS_WORLD_ID_FIRST,&local_88,&ps->origin,&ps->origin,
+                 &character->client->playerBox,ps->clientNum,character->clipmask & 0xfdffbfff,ps);
       if ((local_88.startsolid == false) && (local_88.allsolid == false)) {
         return;
       }
@@ -1041,12 +1039,12 @@ GMovingPlatformClient::SendUnresolvedCollision
       local_94 = local_88.closestPointsPenetration * local_88.normal.v[1];
       local_90 = local_88.closestPointsPenetration * local_88.normal.v[2];
     }
-    psVar5 = ScriptContext_Server();
-    Scr_AddVector(psVar5,&local_98);
-    GScr_AddEntity(param_1);
-    GScr_Notify(param_2,scr_const.unresolved_collision,2);
-    GScr_AddEntity(param_2);
-    GScr_Notify(param_1,scr_const.unresolved_collision,1);
+    scrContext = ScriptContext_Server();
+    Scr_AddVector(scrContext,&local_98);
+    GScr_AddEntity(pusher);
+    GScr_Notify(character,scr_const.unresolved_collision,2);
+    GScr_AddEntity(character);
+    GScr_Notify(pusher,scr_const.unresolved_collision,1);
   }
   return;
 }
@@ -1093,27 +1091,27 @@ GMovingPlatformClient::SendUnresolvedCollision
 
 void __thiscall
 GMovingPlatformClient::TryPushingClient
-          (GMovingPlatformClient *this,gentity_s *param_1,gentity_s *param_2,vec3_t *param_3,
-          vec3_t *param_4,vec3_t *param_5)
+          (GMovingPlatformClient *this,gentity_s *check,gentity_s *pusher,vec3_t *move,vec3_t *amove
+          ,vec3_t *outNewOrigin)
 
 {
-  vec3_t *pvVar1;
-  uint uVar2;
-  gclient_s *pgVar3;
-  dvar_t *pdVar4;
-  undefined8 uVar5;
-  bool bVar6;
-  char cVar7;
-  int iVar8;
-  playerState_s *ppVar9;
-  GHandler *pGVar10;
-  GMovingPlatformClient *this_00;
-  scrContext_t *psVar11;
+  vec3_t *currentOrigin;
+  uint uVar1;
+  gclient_s *pgVar2;
+  dvar_t *pdVar3;
+  undefined8 uVar4;
+  bool bVar5;
+  char cVar6;
+  int iVar7;
+  playerState_s *ps;
+  GHandler *pGVar8;
+  GMovingPlatformClient *movingPlatforms;
+  scrContext_t *scrContext;
+  float fVar9;
+  float fVar10;
+  float fVar11;
   float fVar12;
-  float fVar13;
-  float fVar14;
-  float fVar15;
-  float fVar16;
+  float deltaTime;
   undefined1 auStackY_238 [32];
   undefined1 local_1b0 [16];
   vec3_t local_1a0;
@@ -1124,37 +1122,37 @@ GMovingPlatformClient::TryPushingClient
   
   local_a8 = __security_cookie ^ (ulonglong)auStackY_238;
   local_1b0._0_8_ = this;
-  ppVar9 = G_GetEntityPlayerState(param_1);
-  if (ppVar9 == (playerState_s *)0x0) {
+  ps = G_GetEntityPlayerState(check);
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\movingplatforms\\g_moving_platforms.cpp"
                        ,0x289,ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if ((ppVar9->movingPlatforms).m_movingPlatformEntity != (int)(param_2->s).number) {
+  if ((ps->movingPlatforms).m_movingPlatformEntity != (int)(pusher->s).number) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\movingplatforms\\g_moving_platforms.cpp"
                        ,0x28a,ASSERT_TYPE_ASSERT,
                        "(ps->movingPlatforms.GetMoverEntityID() == pusher->s.number)",
                        "%s\n\tclient = %d, platform = %d, pusher = %d");
   }
-  pvVar1 = &(param_1->r).currentOrigin;
-  param_5->v[0] = pvVar1->v[0];
-  param_5->v[1] = (param_1->r).currentOrigin.v[1];
-  fVar12 = 0.0;
-  param_5->v[2] = (param_1->r).currentOrigin.v[2];
-  if (((param_1->r).box.halfSize.v[0] == 0.0) || ((param_1->r).box.halfSize.v[2] == 0.0)) {
+  currentOrigin = &(check->r).currentOrigin;
+  outNewOrigin->v[0] = currentOrigin->v[0];
+  outNewOrigin->v[1] = (check->r).currentOrigin.v[1];
+  fVar9 = 0.0;
+  outNewOrigin->v[2] = (check->r).currentOrigin.v[2];
+  if (((check->r).box.halfSize.v[0] == 0.0) || ((check->r).box.halfSize.v[2] == 0.0)) {
     Com_PrintWarning(1,
                      "Bounds for player is 0, but is expecting a volume. Penetration will not be resolved.\n"
                     );
     return;
   }
-  bVar6 = BGMovingPlatformPS::IsNewRockingMoverCollisionEnabled();
-  if (bVar6) {
-    if ((fVar12 == param_3->v[0]) &&
-       ((((fVar12 == param_3->v[1] && (fVar12 == param_3->v[2])) && (fVar12 == param_4->v[0])) &&
-        ((fVar12 == param_4->v[1] && (fVar12 == param_4->v[2])))))) {
+  bVar5 = BGMovingPlatformPS::IsNewRockingMoverCollisionEnabled();
+  if (bVar5) {
+    if ((fVar9 == move->v[0]) &&
+       ((((fVar9 == move->v[1] && (fVar9 == move->v[2])) && (fVar9 == amove->v[0])) &&
+        ((fVar9 == amove->v[1] && (fVar9 == amove->v[2])))))) {
 LAB_140d586fc:
-      pdVar4 = DVARBOOL_playerCharacterCollisionUnresolvedCollisionFix;
+      pdVar3 = DVARBOOL_playerCharacterCollisionUnresolvedCollisionFix;
       if (DVARBOOL_playerCharacterCollisionUnresolvedCollisionFix == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -1162,115 +1160,115 @@ LAB_140d586fc:
                           );
       }
       Dvar_CheckFrontendServerThread(DVARBOOL_playerCharacterCollisionUnresolvedCollisionFix);
-      if ((pdVar4->current).enabled == false) {
+      if ((pdVar3->current).enabled == false) {
         return;
       }
-      bVar6 = Com_GameMode_SupportsFeature(POST_LAUNCH_COLLISION_FIXES);
-      if (!bVar6) {
+      bVar5 = Com_GameMode_SupportsFeature(POST_LAUNCH_COLLISION_FIXES);
+      if (!bVar5) {
         return;
       }
-      UnresolvedCollisionOnlyUpdate((GMovingPlatformClient *)local_1b0._0_8_,param_1,ppVar9);
+      UnresolvedCollisionOnlyUpdate((GMovingPlatformClient *)local_1b0._0_8_,check,ps);
       return;
     }
   }
   else {
-    iVar8 = Vec3ZeroEpsilon(param_3);
-    if ((iVar8 != 0) && (iVar8 = Vec3ZeroEpsilon(param_4), iVar8 != 0)) goto LAB_140d586fc;
+    iVar7 = Vec3ZeroEpsilon(move);
+    if ((iVar7 != 0) && (iVar7 = Vec3ZeroEpsilon(amove), iVar7 != 0)) goto LAB_140d586fc;
   }
-  bVar6 = BGMovingPlatformPS::UseRockingMoverWallFix2();
-  if ((bVar6) && (pgVar3 = param_1->client, pgVar3 != (gclient_s *)0x0)) {
-    local_180[0]._0_8_ = *(undefined8 *)&(pgVar3->playerBox).midPoint;
-    local_180._8_8_ = *(undefined8 *)((longlong)&(pgVar3->playerBox).midPoint + 8);
-    local_180[1]._4_8_ = *(undefined8 *)((longlong)&(pgVar3->playerBox).halfSize + 4);
+  bVar5 = BGMovingPlatformPS::UseRockingMoverWallFix2();
+  if ((bVar5) && (pgVar2 = check->client, pgVar2 != (gclient_s *)0x0)) {
+    local_180[0]._0_8_ = *(undefined8 *)&(pgVar2->playerBox).midPoint;
+    local_180._8_8_ = *(undefined8 *)((longlong)&(pgVar2->playerBox).midPoint + 8);
+    local_180[1]._4_8_ = *(undefined8 *)((longlong)&(pgVar2->playerBox).halfSize + 4);
   }
   else {
-    local_180[0]._0_8_ = *(undefined8 *)&(param_1->r).box.midPoint;
-    local_180._8_8_ = *(undefined8 *)((longlong)&(param_1->r).box.midPoint + 8);
-    local_180[1]._4_8_ = *(undefined8 *)((longlong)&(param_1->r).box.halfSize + 4);
+    local_180[0]._0_8_ = *(undefined8 *)&(check->r).box.midPoint;
+    local_180._8_8_ = *(undefined8 *)((longlong)&(check->r).box.midPoint + 8);
+    local_180[1]._4_8_ = *(undefined8 *)((longlong)&(check->r).box.halfSize + 4);
     Bounds_ExpandToWidth((Bounds *)local_180);
   }
-  fVar13 = (ppVar9->movingPlatforms).m_moverUpAngles.v[0];
-  fVar14 = (ppVar9->movingPlatforms).m_moverUpAngles.v[1];
-  fVar15 = (ppVar9->movingPlatforms).m_moverUpAngles.v[2];
-  pGVar10 = GHandler::getHandler();
+  fVar10 = (ps->movingPlatforms).m_moverUpAngles.v[0];
+  fVar11 = (ps->movingPlatforms).m_moverUpAngles.v[1];
+  fVar12 = (ps->movingPlatforms).m_moverUpAngles.v[2];
+  pGVar8 = GHandler::getHandler();
   BGMovingPlatformPS::UpdateMoverUpAngles
-            (&ppVar9->movingPlatforms,ppVar9,(BgHandler *)pGVar10,(Bounds *)local_180);
-  local_190.v[0] = (param_2->r).currentOrigin.v[0] - param_3->v[0];
-  local_190.v[1] = (param_2->r).currentOrigin.v[1] - param_3->v[1];
-  local_190.v[2] = (param_2->r).currentOrigin.v[2] - param_3->v[2];
-  local_1a0.v[0] = (param_2->r).currentAngles.v[0] - param_4->v[0];
-  local_1a0.v[1] = (param_2->r).currentAngles.v[1] - param_4->v[1];
-  local_1a0.v[2] = (param_2->r).currentAngles.v[2] - param_4->v[2];
-  if (level.frameDuration != 0) {
-    fVar16 = (float)level.frameDuration * 0.001;
-    bVar6 = BGMovingPlatforms::IsMoverOptimized(&param_2->s);
-    this_00 = GMovingPlatforms::GetClientFromGEntity(param_1);
-    if (this_00 == (GMovingPlatformClient *)0x0) {
+            (&ps->movingPlatforms,ps,(BgHandler *)pGVar8,(Bounds *)local_180);
+  local_190.v[0] = (pusher->r).currentOrigin.v[0] - move->v[0];
+  local_190.v[1] = (pusher->r).currentOrigin.v[1] - move->v[1];
+  local_190.v[2] = (pusher->r).currentOrigin.v[2] - move->v[2];
+  local_1a0.v[0] = (pusher->r).currentAngles.v[0] - amove->v[0];
+  local_1a0.v[1] = (pusher->r).currentAngles.v[1] - amove->v[1];
+  local_1a0.v[2] = (pusher->r).currentAngles.v[2] - amove->v[2];
+  if (::level.frameDuration != 0) {
+    deltaTime = (float)::level.frameDuration * 0.001;
+    bVar5 = BGMovingPlatforms::IsMoverOptimized(&pusher->s);
+    movingPlatforms = GMovingPlatforms::GetClientFromGEntity(check);
+    if (movingPlatforms == (GMovingPlatformClient *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\movingplatforms\\g_moving_platforms.cpp"
                          ,0x2c5,ASSERT_TYPE_ASSERT,"(movingPlatformClient)","%s");
     }
-    uVar2 = param_1->clipmask;
-    pGVar10 = GHandler::getHandler();
+    uVar1 = check->clipmask;
+    pGVar8 = GHandler::getHandler();
     BGMovingPlatformSolver::BGMovingPlatformSolver
-              (&local_168,ppVar9,(BGMovingPlatformClient *)this_00,&(param_2->r).currentOrigin,
-               &(param_2->r).currentAngles,&local_190,&local_1a0,pvVar1,(int)(param_2->s).number,
-               (param_2->s).index.brushModel,(BgHandler *)pGVar10,LOCAL_CLIENT_INVALID,
-               (Bounds *)local_180,fVar16,uVar2 & 0xfdffffff,(uint)bVar6);
-    iVar8 = BGMovingPlatformSolver::SolveSystem(&local_168);
-    if (iVar8 == 0) {
-      iVar8 = BGMovingPlatformClient::NeedToResolveCollision
-                        ((BGMovingPlatformClient *)this_00,ppVar9);
-      uVar5 = local_1b0._0_8_;
-      if (((iVar8 != 0) && (local_168.m_actorResolve == 0)) && (ppVar9->pm_type < 7)) {
+              (&local_168,ps,(BGMovingPlatformClient *)movingPlatforms,&(pusher->r).currentOrigin,
+               &(pusher->r).currentAngles,&local_190,&local_1a0,currentOrigin,
+               (int)(pusher->s).number,(pusher->s).index.brushModel,(BgHandler *)pGVar8,
+               LOCAL_CLIENT_INVALID,(Bounds *)local_180,deltaTime,uVar1 & 0xfdffffff,(uint)bVar5);
+    iVar7 = BGMovingPlatformSolver::SolveSystem(&local_168);
+    if (iVar7 == 0) {
+      iVar7 = BGMovingPlatformClient::NeedToResolveCollision
+                        ((BGMovingPlatformClient *)movingPlatforms,ps);
+      uVar4 = local_1b0._0_8_;
+      if (((iVar7 != 0) && (local_168.m_actorResolve == 0)) && (ps->pm_type < 7)) {
         SendUnresolvedCollision
-                  ((GMovingPlatformClient *)local_1b0._0_8_,param_2,param_1,
+                  ((GMovingPlatformClient *)local_1b0._0_8_,pusher,check,
                    local_168.m_failedTraceHitId);
       }
-      cVar7 = (**(code **)(*(longlong *)uVar5 + 0x10))
-                        (uVar5,(int)(param_2->s).number,local_168.m_failedTraceHitId);
-      if (cVar7 == '\0') {
-        param_5->v[0] = pvVar1->v[0];
-        param_5->v[1] = (param_1->r).currentOrigin.v[1];
-        param_5->v[2] = (param_1->r).currentOrigin.v[2];
-        bVar6 = BGMovingPlatformPS::IsNewRockingMoverCollisionEnabled();
-        if (!bVar6) {
+      cVar6 = (**(code **)(*(longlong *)uVar4 + 0x10))
+                        (uVar4,(int)(pusher->s).number,local_168.m_failedTraceHitId);
+      if (cVar6 == '\0') {
+        outNewOrigin->v[0] = currentOrigin->v[0];
+        outNewOrigin->v[1] = (check->r).currentOrigin.v[1];
+        outNewOrigin->v[2] = (check->r).currentOrigin.v[2];
+        bVar5 = BGMovingPlatformPS::IsNewRockingMoverCollisionEnabled();
+        if (!bVar5) {
           return;
         }
-        (ppVar9->movingPlatforms).m_moverUpAngles.v[0] = fVar13;
-        (ppVar9->movingPlatforms).m_moverUpAngles.v[1] = fVar14;
-        (ppVar9->movingPlatforms).m_moverUpAngles.v[2] = fVar15;
+        (ps->movingPlatforms).m_moverUpAngles.v[0] = fVar10;
+        (ps->movingPlatforms).m_moverUpAngles.v[1] = fVar11;
+        (ps->movingPlatforms).m_moverUpAngles.v[2] = fVar12;
         return;
       }
     }
     else if (local_168.m_push != 0) {
       BGMovingPlatformSolver::GetLinearPlatformVelcity(&local_168,(vec3_t *)local_1b0);
-      if ((((float)local_1b0._0_4_ != fVar12) || ((float)local_1b0._4_4_ != fVar12)) ||
-         ((float)local_1b0._8_4_ != fVar12)) {
+      if ((((float)local_1b0._0_4_ != fVar9) || ((float)local_1b0._4_4_ != fVar9)) ||
+         ((float)local_1b0._8_4_ != fVar9)) {
         local_1b0._8_4_ = (float)local_1b0._8_4_ * 1.1363636;
         local_1b0._4_4_ = (float)local_1b0._4_4_ * 1.1363636;
         local_1b0._0_4_ = (float)local_1b0._0_4_ * 1.1363636;
-        psVar11 = ScriptContext_Server();
-        Scr_AddVector(psVar11,(float *)local_1b0);
-        GScr_AddEntity(param_1);
-        GScr_Notify(param_2,scr_const.player_pushed,2);
+        scrContext = ScriptContext_Server();
+        Scr_AddVector(scrContext,(float *)local_1b0);
+        GScr_AddEntity(check);
+        GScr_Notify(pusher,scr_const.player_pushed,2);
       }
     }
-    if (((fVar13 == (ppVar9->movingPlatforms).m_moverUpAngles.v[0]) &&
-        (fVar14 == (ppVar9->movingPlatforms).m_moverUpAngles.v[1])) &&
-       (fVar15 == (ppVar9->movingPlatforms).m_moverUpAngles.v[2])) {
-      bVar6 = false;
+    if (((fVar10 == (ps->movingPlatforms).m_moverUpAngles.v[0]) &&
+        (fVar11 == (ps->movingPlatforms).m_moverUpAngles.v[1])) &&
+       (fVar12 == (ps->movingPlatforms).m_moverUpAngles.v[2])) {
+      bVar5 = false;
     }
     else {
-      bVar6 = true;
+      bVar5 = true;
     }
-    bVar6 = BGMovingPlatformSolver::ValidateFinalPositionVsStaticWorld(&local_168,bVar6);
-    if ((!bVar6) && (bVar6 = BGMovingPlatformPS::IsNewRockingMoverCollisionEnabled(), bVar6)) {
-      (ppVar9->movingPlatforms).m_moverUpAngles.v[0] = fVar13;
-      (ppVar9->movingPlatforms).m_moverUpAngles.v[1] = fVar14;
-      (ppVar9->movingPlatforms).m_moverUpAngles.v[2] = fVar15;
+    bVar5 = BGMovingPlatformSolver::ValidateFinalPositionVsStaticWorld(&local_168,bVar5);
+    if ((!bVar5) && (bVar5 = BGMovingPlatformPS::IsNewRockingMoverCollisionEnabled(), bVar5)) {
+      (ps->movingPlatforms).m_moverUpAngles.v[0] = fVar10;
+      (ps->movingPlatforms).m_moverUpAngles.v[1] = fVar11;
+      (ps->movingPlatforms).m_moverUpAngles.v[2] = fVar12;
     }
-    BGMovingPlatformSolver::GetTransformedOrigin(&local_168,param_5);
+    BGMovingPlatformSolver::GetTransformedOrigin(&local_168,outNewOrigin);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -1387,17 +1385,17 @@ void __cdecl GMovingPlatforms::DeferredReset(void)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __thiscall
-GMovingPlatformClient::ResetPredictedPosition(GMovingPlatformClient *this,gentity_s *param_1)
+GMovingPlatformClient::ResetPredictedPosition(GMovingPlatformClient *this,gentity_s *character)
 
 {
   int iVar1;
   
   iVar1 = BGMovingPlatforms::IsMovingPlatform((this->m_deferredData).platformId);
   if (iVar1 != 0) {
-    (param_1->r).currentOrigin.v[0] = (this->m_deferredData).backupOrigin.v[0];
-    (param_1->r).currentOrigin.v[1] = (this->m_deferredData).backupOrigin.v[1];
-    (param_1->r).currentOrigin.v[2] = (this->m_deferredData).backupOrigin.v[2];
-    G_PhysicsCharacterProxy_Teleport(param_1,true);
+    (character->r).currentOrigin.v[0] = (this->m_deferredData).backupOrigin.v[0];
+    (character->r).currentOrigin.v[1] = (this->m_deferredData).backupOrigin.v[1];
+    (character->r).currentOrigin.v[2] = (this->m_deferredData).backupOrigin.v[2];
+    G_PhysicsCharacterProxy_Teleport(character,true);
   }
   return;
 }
@@ -1435,41 +1433,41 @@ void __cdecl GMovingPlatforms::ResetPredictedPositions(void)
 {
   int iVar1;
   longlong lVar2;
-  gentity_s *pgVar3;
-  uint uVar4;
+  gentity_s *entity;
+  uint uVar3;
   
-  uVar4 = 0;
+  uVar3 = 0;
   while( true ) {
     if (ComCharacterLimits::ms_isGameDataValid == false) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h",
                          0x7b,ASSERT_TYPE_ASSERT,"(ms_isGameDataValid)","%s");
     }
-    if (ComCharacterLimits::ms_gameData.m_characterCount <= uVar4) {
+    if (ComCharacterLimits::ms_gameData.m_characterCount <= uVar3) {
       return;
     }
-    if (0x7ff < uVar4) {
+    if (0x7ff < uVar3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xcf,
                          ASSERT_TYPE_ASSERT,"(unsigned)( entityIndex ) < (unsigned)( ( 2048 ) )",
                          "entityIndex doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
     }
     if (g_entities == (gentity_s *)0x0) break;
-    if (g_entities[(int)uVar4].r.isInUse != g_entityIsInUse[(int)uVar4]) {
+    if (g_entities[(int)uVar3].r.isInUse != g_entityIsInUse[(int)uVar3]) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd1,
                          ASSERT_TYPE_ASSERT,
                          "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )",
                          "%s");
     }
-    if (g_entityIsInUse[(int)uVar4] != '\0') {
-      pgVar3 = g_entities + uVar4;
+    if (g_entityIsInUse[(int)uVar3] != '\0') {
+      entity = g_entities + uVar3;
       if (ms_instance == (GMovingPlatforms *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\movingplatforms\\g_moving_platforms.h"
                            ,0xbd,ASSERT_TYPE_ASSERT,"( ms_instance )","%s");
       }
-      lVar2 = (**(code **)(ms_instance->_padding_ + 0x18))(ms_instance,pgVar3);
+      lVar2 = (**(code **)(ms_instance->_padding_ + 0x18))(ms_instance,entity);
       if (lVar2 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\movingplatforms\\g_moving_platforms.cpp"
@@ -1477,13 +1475,13 @@ void __cdecl GMovingPlatforms::ResetPredictedPositions(void)
       }
       iVar1 = BGMovingPlatforms::IsMovingPlatform(*(int *)(lVar2 + 0x44));
       if (iVar1 != 0) {
-        (pgVar3->r).currentOrigin.v[0] = *(float *)(lVar2 + 0x20);
-        (pgVar3->r).currentOrigin.v[1] = *(float *)(lVar2 + 0x24);
-        (pgVar3->r).currentOrigin.v[2] = *(float *)(lVar2 + 0x28);
-        G_PhysicsCharacterProxy_Teleport(pgVar3,true);
+        (entity->r).currentOrigin.v[0] = *(float *)(lVar2 + 0x20);
+        (entity->r).currentOrigin.v[1] = *(float *)(lVar2 + 0x24);
+        (entity->r).currentOrigin.v[2] = *(float *)(lVar2 + 0x28);
+        G_PhysicsCharacterProxy_Teleport(entity,true);
       }
     }
-    uVar4 = uVar4 + 1;
+    uVar3 = uVar3 + 1;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd0,
@@ -1512,7 +1510,7 @@ void __cdecl GMovingPlatforms::ResetPredictedPositions(void)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __thiscall
-GMovingPlatformClient::PredictPosition(GMovingPlatformClient *this,gentity_s *param_1)
+GMovingPlatformClient::PredictPosition(GMovingPlatformClient *this,gentity_s *character)
 
 {
   gentity_s *pgVar1;
@@ -1532,12 +1530,12 @@ GMovingPlatformClient::PredictPosition(GMovingPlatformClient *this,gentity_s *pa
   local_58 = __security_cookie ^ (ulonglong)auStack_f8;
   iVar3 = BGMovingPlatforms::IsMovingPlatform((this->m_deferredData).platformId);
   if (iVar3 != 0) {
-    (this->m_deferredData).backupOrigin.v[0] = (param_1->r).currentOrigin.v[0];
-    (this->m_deferredData).backupOrigin.v[1] = (param_1->r).currentOrigin.v[1];
-    (this->m_deferredData).backupOrigin.v[2] = (param_1->r).currentOrigin.v[2];
+    (this->m_deferredData).backupOrigin.v[0] = (character->r).currentOrigin.v[0];
+    (this->m_deferredData).backupOrigin.v[1] = (character->r).currentOrigin.v[1];
+    (this->m_deferredData).backupOrigin.v[2] = (character->r).currentOrigin.v[2];
     pgVar1 = g_entities;
     iVar3 = (this->m_deferredData).platformId;
-    ppVar4 = G_GetEntityPlayerState(param_1);
+    ppVar4 = G_GetEntityPlayerState(character);
     bVar2 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
             TestFlagInternal(&ppVar4->otherFlags,ACTIVE,0xd);
     if (!bVar2) {
@@ -1552,13 +1550,13 @@ GMovingPlatformClient::PredictPosition(GMovingPlatformClient *this,gentity_s *pa
       local_c8._40_4_ = fVar6;
       local_c8._44_4_ = fVar5;
       MatrixInverseOrthogonal43(&local_c8,&local_88);
-      MatrixTransformVector43(&(param_1->r).currentOrigin,&local_88,&local_98);
+      MatrixTransformVector43(&(character->r).currentOrigin,&local_88,&local_98);
       AnglesToAxis(&pgVar1[iVar3].r.currentAngles,(tmat33_t<vec3_t> *)&local_c8);
       local_c8._36_4_ = pgVar1[iVar3].r.currentOrigin.v[0];
       local_c8._40_4_ = pgVar1[iVar3].r.currentOrigin.v[1];
       local_c8._44_4_ = pgVar1[iVar3].r.currentOrigin.v[2];
-      MatrixTransformVector43(&local_98,&local_c8,&(param_1->r).currentOrigin);
-      G_PhysicsCharacterProxy_Teleport(param_1,true);
+      MatrixTransformVector43(&local_98,&local_c8,&(character->r).currentOrigin);
+      G_PhysicsCharacterProxy_Teleport(character,true);
     }
   }
   return;
@@ -1602,11 +1600,11 @@ void __cdecl GMovingPlatforms::PredictPositions(void)
   int iVar3;
   longlong lVar4;
   playerState_s *ppVar5;
-  gentity_s *pgVar6;
-  uint uVar7;
+  gentity_s *entity;
+  uint uVar6;
+  float fVar7;
   float fVar8;
   float fVar9;
-  float fVar10;
   undefined1 auStackY_128 [32];
   vec3_t local_e8;
   tmat43_t<vec3_t> local_d8;
@@ -1615,38 +1613,38 @@ void __cdecl GMovingPlatforms::PredictPositions(void)
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_128;
-  uVar7 = 0;
+  uVar6 = 0;
   while( true ) {
     if (ComCharacterLimits::ms_isGameDataValid == false) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h",
                          0x7b,ASSERT_TYPE_ASSERT,"(ms_isGameDataValid)","%s");
     }
-    if (ComCharacterLimits::ms_gameData.m_characterCount <= uVar7) {
+    if (ComCharacterLimits::ms_gameData.m_characterCount <= uVar6) {
       return;
     }
-    if (0x7ff < uVar7) {
+    if (0x7ff < uVar6) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xcf,
                          ASSERT_TYPE_ASSERT,"(unsigned)( entityIndex ) < (unsigned)( ( 2048 ) )",
                          "entityIndex doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
     }
     if (g_entities == (gentity_s *)0x0) break;
-    if (g_entities[(int)uVar7].r.isInUse != g_entityIsInUse[(int)uVar7]) {
+    if (g_entities[(int)uVar6].r.isInUse != g_entityIsInUse[(int)uVar6]) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd1,
                          ASSERT_TYPE_ASSERT,
                          "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )",
                          "%s");
     }
-    if (g_entityIsInUse[(int)uVar7] != '\0') {
-      pgVar6 = g_entities + uVar7;
+    if (g_entityIsInUse[(int)uVar6] != '\0') {
+      entity = g_entities + uVar6;
       if (ms_instance == (GMovingPlatforms *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\movingplatforms\\g_moving_platforms.h"
                            ,0xbd,ASSERT_TYPE_ASSERT,"( ms_instance )","%s");
       }
-      lVar4 = (**(code **)(ms_instance->_padding_ + 0x18))(ms_instance,pgVar6);
+      lVar4 = (**(code **)(ms_instance->_padding_ + 0x18))(ms_instance,entity);
       if (lVar4 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\movingplatforms\\g_moving_platforms.cpp"
@@ -1654,37 +1652,37 @@ void __cdecl GMovingPlatforms::PredictPositions(void)
       }
       iVar3 = BGMovingPlatforms::IsMovingPlatform(*(int *)(lVar4 + 0x44));
       if (iVar3 != 0) {
-        *(float *)(lVar4 + 0x20) = (pgVar6->r).currentOrigin.v[0];
-        *(float *)(lVar4 + 0x24) = (pgVar6->r).currentOrigin.v[1];
-        *(float *)(lVar4 + 0x28) = (pgVar6->r).currentOrigin.v[2];
+        *(float *)(lVar4 + 0x20) = (entity->r).currentOrigin.v[0];
+        *(float *)(lVar4 + 0x24) = (entity->r).currentOrigin.v[1];
+        *(float *)(lVar4 + 0x28) = (entity->r).currentOrigin.v[2];
         pgVar1 = g_entities;
         iVar3 = *(int *)(lVar4 + 0x44);
-        ppVar5 = G_GetEntityPlayerState(pgVar6);
+        ppVar5 = G_GetEntityPlayerState(entity);
         bVar2 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>
                 ::TestFlagInternal(&ppVar5->otherFlags,ACTIVE,0xd);
         if (!bVar2) {
-          fVar10 = pgVar1[iVar3].r.currentOrigin.v[0] - *(float *)(lVar4 + 0x2c);
-          fVar8 = pgVar1[iVar3].r.currentOrigin.v[2] - *(float *)(lVar4 + 0x34);
-          fVar9 = pgVar1[iVar3].r.currentOrigin.v[1] - *(float *)(lVar4 + 0x30);
+          fVar9 = pgVar1[iVar3].r.currentOrigin.v[0] - *(float *)(lVar4 + 0x2c);
+          fVar7 = pgVar1[iVar3].r.currentOrigin.v[2] - *(float *)(lVar4 + 0x34);
+          fVar8 = pgVar1[iVar3].r.currentOrigin.v[1] - *(float *)(lVar4 + 0x30);
           local_e8.v[0] = pgVar1[iVar3].r.currentAngles.v[0] - *(float *)(lVar4 + 0x38);
           local_e8.v[1] = pgVar1[iVar3].r.currentAngles.v[1] - *(float *)(lVar4 + 0x3c);
           local_e8.v[2] = pgVar1[iVar3].r.currentAngles.v[2] - *(float *)(lVar4 + 0x40);
           AnglesToAxis(&local_e8,(tmat33_t<vec3_t> *)&local_d8);
-          local_d8._36_4_ = fVar10;
-          local_d8._40_4_ = fVar9;
-          local_d8._44_4_ = fVar8;
+          local_d8._36_4_ = fVar9;
+          local_d8._40_4_ = fVar8;
+          local_d8._44_4_ = fVar7;
           MatrixInverseOrthogonal43(&local_d8,&local_98);
-          MatrixTransformVector43(&(pgVar6->r).currentOrigin,&local_98,&local_a8);
+          MatrixTransformVector43(&(entity->r).currentOrigin,&local_98,&local_a8);
           AnglesToAxis(&pgVar1[iVar3].r.currentAngles,(tmat33_t<vec3_t> *)&local_d8);
           local_d8._36_4_ = pgVar1[iVar3].r.currentOrigin.v[0];
           local_d8._40_4_ = pgVar1[iVar3].r.currentOrigin.v[1];
           local_d8._44_4_ = pgVar1[iVar3].r.currentOrigin.v[2];
-          MatrixTransformVector43(&local_a8,&local_d8,&(pgVar6->r).currentOrigin);
-          G_PhysicsCharacterProxy_Teleport(pgVar6,true);
+          MatrixTransformVector43(&local_a8,&local_d8,&(entity->r).currentOrigin);
+          G_PhysicsCharacterProxy_Teleport(entity,true);
         }
       }
     }
-    uVar7 = uVar7 + 1;
+    uVar6 = uVar6 + 1;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd0,
@@ -1718,13 +1716,13 @@ void __cdecl GMovingPlatforms::PredictPositions(void)
 
 void __thiscall
 GMovingPlatformClient::UnresolvedCollisionOnlyUpdate
-          (GMovingPlatformClient *this,gentity_s *param_1,playerState_s *param_2)
+          (GMovingPlatformClient *this,gentity_s *character,playerState_s *ps)
 
 {
-  vec3_t *pvVar1;
-  int iVar2;
+  vec3_t *start;
+  int iVar1;
   GMovingPlatformClient *this_00;
-  GPlayerTraceInfo *pGVar3;
+  GPlayerTraceInfo *playerInfo;
   undefined1 auStackY_118 [32];
   BgTrace local_c8;
   undefined1 local_a8 [16];
@@ -1733,38 +1731,37 @@ GMovingPlatformClient::UnresolvedCollisionOnlyUpdate
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_118;
-  iVar2 = BGMovingPlatforms::IsOnMovingPlatform(param_2);
-  if ((iVar2 != 0) &&
-     (iVar2 = G_IsEntityInUse((param_2->movingPlatforms).m_movingPlatformEntity), iVar2 != 0)) {
-    this_00 = GMovingPlatforms::GetClientFromGEntity(param_1);
+  iVar1 = BGMovingPlatforms::IsOnMovingPlatform(ps);
+  if ((iVar1 != 0) &&
+     (iVar1 = G_IsEntityInUse((ps->movingPlatforms).m_movingPlatformEntity), iVar1 != 0)) {
+    this_00 = GMovingPlatforms::GetClientFromGEntity(character);
     if (this_00 == (GMovingPlatformClient *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\movingplatforms\\g_moving_platforms.cpp"
                          ,0x37a,ASSERT_TYPE_ASSERT,"(movingPlatformClient)","%s");
     }
-    iVar2 = BGMovingPlatformClient::NeedToResolveCollision
-                      ((BGMovingPlatformClient *)this_00,param_2);
-    if ((iVar2 != 0) && (param_2->pm_type < 7)) {
-      local_a8._0_8_ = *(undefined8 *)&(param_1->r).box.midPoint;
-      local_a8._8_8_ = *(undefined8 *)((longlong)&(param_1->r).box.midPoint + 8);
-      local_98 = *(undefined8 *)((longlong)&(param_1->r).box.halfSize + 4);
+    iVar1 = BGMovingPlatformClient::NeedToResolveCollision((BGMovingPlatformClient *)this_00,ps);
+    if ((iVar1 != 0) && (ps->pm_type < 7)) {
+      local_a8._0_8_ = *(undefined8 *)&(character->r).box.midPoint;
+      local_a8._8_8_ = *(undefined8 *)((longlong)&(character->r).box.midPoint + 8);
+      local_98 = *(undefined8 *)((longlong)&(character->r).box.halfSize + 4);
       Bounds_ExpandToWidth((Bounds *)local_a8);
-      pGVar3 = GPlayerTraceInfo::GetPlayerTraceInfo((int)(param_1->s).number);
-      BgTrace::BgTrace(&local_c8,(BgPlayerTraceInfo *)pGVar3);
-      pvVar1 = &(param_1->r).currentOrigin;
+      playerInfo = GPlayerTraceInfo::GetPlayerTraceInfo((int)(character->s).number);
+      BgTrace::BgTrace(&local_c8,(BgPlayerTraceInfo *)playerInfo);
+      start = &(character->r).currentOrigin;
       BgTrace::LegacyTraceHandler
-                (&local_c8,PHYSICS_WORLD_ID_FIRST,&local_88,pvVar1,pvVar1,(Bounds *)local_a8,
-                 (int)(param_1->s).number,param_1->clipmask & 0xfdffbfff,param_2);
+                (&local_c8,PHYSICS_WORLD_ID_FIRST,&local_88,start,start,(Bounds *)local_a8,
+                 (int)(character->s).number,character->clipmask & 0xfdffbfff,ps);
       if (local_88.startsolid != false) {
-        iVar2 = G_IsEntityInUse((param_2->movingPlatforms).m_movingPlatformEntity);
-        if (iVar2 == 0) {
+        iVar1 = G_IsEntityInUse((ps->movingPlatforms).m_movingPlatformEntity);
+        if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\movingplatforms\\g_moving_platforms.cpp"
                              ,0x392,ASSERT_TYPE_ASSERT,
                              "(G_IsEntityInUse( ps->movingPlatforms.GetMoverEntityID() ))","%s");
         }
         SendUnresolvedCollision
-                  (this,g_entities + (param_2->movingPlatforms).m_movingPlatformEntity,param_1,
+                  (this,g_entities + (ps->movingPlatforms).m_movingPlatformEntity,character,
                    local_88.hitId);
       }
     }
@@ -1836,15 +1833,15 @@ void __cdecl GMovingPlatforms::DeferredUpdateAll(void)
   bool bVar4;
   int iVar5;
   GMovingPlatformClient *this;
-  GHandler *pGVar6;
-  playerState_s *ppVar7;
-  gentity_s *pgVar8;
-  gentity_s *pgVar9;
-  longlong lVar10;
-  uint uVar11;
-  ulonglong uVar12;
-  gentity_s *pgVar13;
-  ulonglong uVar14;
+  GHandler *handler;
+  playerState_s *ppVar6;
+  gentity_s *ent;
+  gentity_s *parent;
+  longlong lVar7;
+  uint uVar8;
+  ulonglong uVar9;
+  gentity_s *player;
+  ulonglong uVar10;
   undefined1 auStackY_138 [32];
   bool local_f8 [8];
   tmat43_t<vec3_t> local_f0;
@@ -1854,17 +1851,17 @@ void __cdecl GMovingPlatforms::DeferredUpdateAll(void)
   ulonglong local_30;
   
   local_30 = __security_cookie ^ (ulonglong)auStackY_138;
-  uVar12 = 0;
+  uVar9 = 0;
   local_f8[0] = false;
-  uVar14 = uVar12;
+  uVar10 = uVar9;
   do {
     if (ComCharacterLimits::ms_isGameDataValid == false) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h",
                          0x7b,ASSERT_TYPE_ASSERT,"(ms_isGameDataValid)","%s");
     }
-    uVar11 = (uint)uVar14;
-    if (ComCharacterLimits::ms_gameData.m_characterCount <= uVar11) {
+    uVar8 = (uint)uVar10;
+    if (ComCharacterLimits::ms_gameData.m_characterCount <= uVar8) {
       if (local_f8[0] != false) {
         Physics_UpdateBroadphase(PHYSICS_WORLD_ID_FIRST,true);
       }
@@ -1874,45 +1871,45 @@ void __cdecl GMovingPlatforms::DeferredUpdateAll(void)
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h"
                              ,0x7b,ASSERT_TYPE_ASSERT,"(ms_isGameDataValid)","%s");
         }
-        uVar11 = (uint)uVar12;
-        if (ComCharacterLimits::ms_gameData.m_characterCount <= uVar11) {
+        uVar8 = (uint)uVar9;
+        if (ComCharacterLimits::ms_gameData.m_characterCount <= uVar8) {
           return;
         }
-        if (0x7ff < uVar11) {
+        if (0x7ff < uVar8) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xcf,
                              ASSERT_TYPE_ASSERT,"(unsigned)( entityIndex ) < (unsigned)( ( 2048 ) )"
                              ,"entityIndex doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
         }
         if (g_entities == (gentity_s *)0x0) break;
-        if (g_entities[(int)uVar11].r.isInUse != g_entityIsInUse[(int)uVar11]) {
+        if (g_entities[(int)uVar8].r.isInUse != g_entityIsInUse[(int)uVar8]) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd1,
                              ASSERT_TYPE_ASSERT,
                              "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )"
                              ,"%s");
         }
-        if (g_entityIsInUse[(int)uVar11] != '\0') {
+        if (g_entityIsInUse[(int)uVar8] != '\0') {
           if (ms_instance == (GMovingPlatforms *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\movingplatforms\\g_moving_platforms.h"
                                ,0xbd,ASSERT_TYPE_ASSERT,"( ms_instance )","%s");
           }
-          lVar10 = (**(code **)(ms_instance->_padding_ + 0x18))(ms_instance,g_entities + uVar12);
-          if (lVar10 == 0) {
+          lVar7 = (**(code **)(ms_instance->_padding_ + 0x18))(ms_instance,g_entities + uVar9);
+          if (lVar7 == 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\movingplatforms\\g_moving_platforms.cpp"
                                ,0x317,ASSERT_TYPE_ASSERT,"(movingPlatformClient)","%s");
           }
-          *(undefined4 *)(lVar10 + 0x44) = 0x7ff;
+          *(undefined4 *)(lVar7 + 0x44) = 0x7ff;
         }
-        uVar12 = (ulonglong)(uVar11 + 1);
+        uVar9 = (ulonglong)(uVar8 + 1);
       }
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd0,
                          ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
     }
-    if (0x7ff < uVar11) {
+    if (0x7ff < uVar8) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xcf,
                          ASSERT_TYPE_ASSERT,"(unsigned)( entityIndex ) < (unsigned)( ( 2048 ) )",
@@ -1923,40 +1920,40 @@ void __cdecl GMovingPlatforms::DeferredUpdateAll(void)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd0,
                          ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
     }
-    if (g_entities[(int)uVar11].r.isInUse != g_entityIsInUse[(int)uVar11]) {
+    if (g_entities[(int)uVar8].r.isInUse != g_entityIsInUse[(int)uVar8]) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd1,
                          ASSERT_TYPE_ASSERT,
                          "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )",
                          "%s");
     }
-    if (g_entityIsInUse[(int)uVar11] != '\0') {
-      pgVar13 = g_entities + uVar14;
+    if (g_entityIsInUse[(int)uVar8] != '\0') {
+      player = g_entities + uVar10;
       if (ms_instance == (GMovingPlatforms *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\movingplatforms\\g_moving_platforms.h"
                            ,0xbd,ASSERT_TYPE_ASSERT,"( ms_instance )","%s");
       }
       this = (GMovingPlatformClient *)
-             (**(code **)(ms_instance->_padding_ + 0x18))(ms_instance,pgVar13);
+             (**(code **)(ms_instance->_padding_ + 0x18))(ms_instance,player);
       if (this == (GMovingPlatformClient *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\movingplatforms\\g_moving_platforms.cpp"
                            ,0x3a5,ASSERT_TYPE_ASSERT,"(movingPlatformClient)","%s");
       }
-      G_Debug_TestPlayerCollisionPoint(pgVar13);
-      GMovingPlatformClient::DeferredUpdate(this,pgVar13,local_f8);
-      pgVar2 = pgVar13->client;
+      G_Debug_TestPlayerCollisionPoint(player);
+      GMovingPlatformClient::DeferredUpdate(this,player,local_f8);
+      pgVar2 = player->client;
       if (pgVar2 != (gclient_s *)0x0) {
-        uVar1 = pgVar13->clipmask;
-        pGVar6 = GHandler::getHandler();
+        uVar1 = player->clipmask;
+        handler = GHandler::getHandler();
         BGMovingPlatformPS::ResetMoverUpAngles
-                  (&(pgVar2->ps).movingPlatforms,&pgVar13->client->ps,(BgHandler *)pGVar6,
+                  (&(pgVar2->ps).movingPlatforms,&player->client->ps,(BgHandler *)handler,
                    uVar1 & 0xfdffbfff);
       }
-      ppVar7 = G_GetEntityPlayerState(pgVar13);
+      ppVar6 = G_GetEntityPlayerState(player);
       pdVar3 = DVARBOOL_killswitch_mover_killcam_timespsace_fix_enabled;
-      if (ppVar7 != (playerState_s *)0x0) {
+      if (ppVar6 != (playerState_s *)0x0) {
         if (DVARBOOL_killswitch_mover_killcam_timespsace_fix_enabled == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -1981,7 +1978,7 @@ void __cdecl GMovingPlatforms::DeferredUpdateAll(void)
                                "(!Dvar_GetBool_Internal_DebugName( DCONST_DVARBOOL_usePmoveMoverSystem, \"usePmoveMoverSystem\" ))"
                                ,"%s");
           }
-          uVar1 = (ppVar7->movingPlatforms).m_movingPlatformEntity;
+          uVar1 = (ppVar6->movingPlatforms).m_movingPlatformEntity;
           if (uVar1 != 0x7ff) {
             if (0x7ff < uVar1) {
                     /* WARNING: Subroutine does not return */
@@ -1995,15 +1992,15 @@ void __cdecl GMovingPlatforms::DeferredUpdateAll(void)
                        &g_entities[(int)uVar1].r.currentOrigin,&local_f0);
             MatrixInverseOrthogonal43(&local_f0,&local_c0);
             MatrixTransformVector43
-                      (&ppVar7->origin,&local_c0,&(ppVar7->movingPlatforms).m_moverPlayerOffset);
+                      (&ppVar6->origin,&local_c0,&(ppVar6->movingPlatforms).m_moverPlayerOffset);
             goto LAB_140d538f3;
           }
         }
-        (ppVar7->movingPlatforms).m_moverPlayerOffset.v[2] = 0.0;
-        *(undefined8 *)&(ppVar7->movingPlatforms).m_moverPlayerOffset = 0;
+        (ppVar6->movingPlatforms).m_moverPlayerOffset.v[2] = 0.0;
+        *(undefined8 *)&(ppVar6->movingPlatforms).m_moverPlayerOffset = 0;
       }
 LAB_140d538f3:
-      G_Debug_TestPlayerCollisionPoint(pgVar13);
+      G_Debug_TestPlayerCollisionPoint(player);
       pdVar3 = DVARBOOL_moverDebug;
       if (DVARBOOL_moverDebug == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -2012,30 +2009,29 @@ LAB_140d538f3:
                           );
       }
       Dvar_CheckFrontendServerThread(DVARBOOL_moverDebug);
-      if ((((pdVar3->current).enabled != false) && ((pgVar13->s).number == 0)) &&
-         (pgVar13->client != (gclient_s *)0x0)) {
-        ppVar7 = G_GetEntityPlayerState(pgVar13);
+      if ((((pdVar3->current).enabled != false) && ((player->s).number == 0)) &&
+         (player->client != (gclient_s *)0x0)) {
+        ppVar6 = G_GetEntityPlayerState(player);
         g_serverMoverDebugSkeletonMismatch = 0;
         g_serverMoverDebugMoverID = 0;
-        if (0x31 < level.time) {
-          iVar5 = BGMovingPlatformPS::IsOnMovingPlatform(&ppVar7->movingPlatforms);
+        if (0x31 < ::level.time) {
+          iVar5 = BGMovingPlatformPS::IsOnMovingPlatform(&ppVar6->movingPlatforms);
           if (iVar5 != 0) {
-            g_serverMoverDebugMoverID = (ppVar7->movingPlatforms).m_movingPlatformEntity;
-            pgVar8 = G_GetGEntity(g_serverMoverDebugMoverID);
-            bVar4 = G_DebugMovingPlatforms_GetCurrAndPrevTransforms
-                              (pgVar13,pgVar8,&local_c0,&local_f0);
+            g_serverMoverDebugMoverID = (ppVar6->movingPlatforms).m_movingPlatformEntity;
+            ent = G_GetGEntity(g_serverMoverDebugMoverID);
+            bVar4 = G_DebugMovingPlatforms_GetCurrAndPrevTransforms(player,ent,&local_c0,&local_f0);
             if (bVar4) {
               MatrixInverseOrthogonal43(&local_c0,&local_60);
               MatrixInverseOrthogonal43(&local_f0,&local_90);
-              pgVar9 = GUtils::GetRootParent(pgVar8);
+              parent = GUtils::GetRootParent(ent);
               G_DebugMovingPlatforms_ValidateChildrenTransforms
-                        (pgVar13,pgVar8,pgVar9,&local_60,&local_90);
+                        (player,ent,parent,&local_60,&local_90);
             }
           }
         }
       }
     }
-    uVar14 = (ulonglong)(uVar11 + 1);
+    uVar10 = (ulonglong)(uVar8 + 1);
   } while( true );
 }
 
@@ -2066,19 +2062,20 @@ LAB_140d538f3:
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __thiscall
-GMovingPlatformClient::DeferredUpdate(GMovingPlatformClient *this,gentity_s *param_1,bool *param_2)
+GMovingPlatformClient::DeferredUpdate
+          (GMovingPlatformClient *this,gentity_s *character,bool *outNeedsBroadPhaseWarp)
 
 {
-  vec3_t *pvVar1;
-  vec3_t *pvVar2;
-  int *piVar3;
-  GTurret *pGVar4;
-  bool bVar5;
-  int iVar6;
-  playerState_s *ppVar7;
-  GMovingPlatforms *pGVar8;
-  gentity_s *pgVar9;
-  uint uVar10;
+  vec3_t *amove;
+  vec3_t *move;
+  int *piVar1;
+  GTurret *pGVar2;
+  bool bVar3;
+  int iVar4;
+  playerState_s *ps;
+  GMovingPlatforms *pGVar5;
+  gentity_s *pgVar6;
+  uint uVar7;
   undefined1 auStackY_b8 [32];
   vec3_t local_78;
   vec3_t local_68;
@@ -2086,17 +2083,17 @@ GMovingPlatformClient::DeferredUpdate(GMovingPlatformClient *this,gentity_s *par
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_b8;
-  ppVar7 = G_GetEntityPlayerState(param_1);
-  if (ppVar7 == (playerState_s *)0x0) {
+  ps = G_GetEntityPlayerState(character);
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\movingplatforms\\g_moving_platforms.cpp"
                        ,0x3c9,ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
   *(undefined8 *)&this->m_moverAppliedDelta = 0;
   (this->m_moverAppliedDelta).v[2] = 0.0;
-  iVar6 = BGMovingPlatforms::IsMovingPlatform((this->m_deferredData).platformId);
-  if (iVar6 == 0) {
-    UnresolvedCollisionOnlyUpdate(this,param_1,ppVar7);
+  iVar4 = BGMovingPlatforms::IsMovingPlatform((this->m_deferredData).platformId);
+  if (iVar4 == 0) {
+    UnresolvedCollisionOnlyUpdate(this,character,ps);
   }
   else {
     if (GMovingPlatforms::ms_instance == (GMovingPlatforms *)0x0) {
@@ -2104,74 +2101,74 @@ GMovingPlatformClient::DeferredUpdate(GMovingPlatformClient *this,gentity_s *par
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\movingplatforms\\g_moving_platforms.h"
                          ,0xbd,ASSERT_TYPE_ASSERT,"( ms_instance )","%s");
     }
-    iVar6 = (**(code **)(GMovingPlatforms::ms_instance->_padding_ + 0x10))
-                      (GMovingPlatforms::ms_instance,param_1);
-    if (iVar6 != 0) {
-      iVar6 = G_IsEntityInUse((this->m_deferredData).platformId);
-      if (iVar6 != 0) {
-        pvVar1 = &(this->m_deferredData).deltaAngles;
-        pvVar2 = &(this->m_deferredData).deltaOrigin;
-        pgVar9 = g_entities + (this->m_deferredData).platformId;
-        TryPushingClient(this,param_1,pgVar9,pvVar2,pvVar1,&local_78);
-        (param_1->r).currentOrigin.v[0] = local_78.v[0];
-        (param_1->r).currentOrigin.v[2] = local_78.v[2];
-        (param_1->r).currentOrigin.v[1] = local_78.v[1];
-        Trajectory_SetTrBase(&(param_1->s).lerp.pos,&local_78);
-        G_PhysicsCharacterProxy_Teleport(param_1,false);
-        *param_2 = true;
-        bVar5 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>
-                ::TestFlagInternal(&ppVar7->otherFlags,ACTIVE,0xd);
-        if (!bVar5) {
-          local_68.v[0] = (pgVar9->r).currentAngles.v[0] - pvVar1->v[0];
-          local_68.v[1] = (pgVar9->r).currentAngles.v[1] - (this->m_deferredData).deltaAngles.v[1];
-          local_68.v[2] = (pgVar9->r).currentAngles.v[2] - (this->m_deferredData).deltaAngles.v[2];
-          pGVar8 = GMovingPlatforms::GetMovingPlatforms();
-          iVar6 = (**(code **)(pGVar8->_padding_ + 8))(pGVar8);
+    iVar4 = (**(code **)(GMovingPlatforms::ms_instance->_padding_ + 0x10))
+                      (GMovingPlatforms::ms_instance,character);
+    if (iVar4 != 0) {
+      iVar4 = G_IsEntityInUse((this->m_deferredData).platformId);
+      if (iVar4 != 0) {
+        amove = &(this->m_deferredData).deltaAngles;
+        move = &(this->m_deferredData).deltaOrigin;
+        pgVar6 = g_entities + (this->m_deferredData).platformId;
+        TryPushingClient(this,character,pgVar6,move,amove,&local_78);
+        (character->r).currentOrigin.v[0] = local_78.v[0];
+        (character->r).currentOrigin.v[2] = local_78.v[2];
+        (character->r).currentOrigin.v[1] = local_78.v[1];
+        Trajectory_SetTrBase(&(character->s).lerp.pos,&local_78);
+        G_PhysicsCharacterProxy_Teleport(character,false);
+        *outNeedsBroadPhaseWarp = true;
+        bVar3 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>
+                ::TestFlagInternal(&ps->otherFlags,ACTIVE,0xd);
+        if (!bVar3) {
+          local_68.v[0] = (pgVar6->r).currentAngles.v[0] - amove->v[0];
+          local_68.v[1] = (pgVar6->r).currentAngles.v[1] - (this->m_deferredData).deltaAngles.v[1];
+          local_68.v[2] = (pgVar6->r).currentAngles.v[2] - (this->m_deferredData).deltaAngles.v[2];
+          pGVar5 = GMovingPlatforms::GetMovingPlatforms();
+          iVar4 = (**(code **)(pGVar5->_padding_ + 8))(pGVar5);
           BGMovingPlatformClient::UpdatePlayerAngles
-                    ((BGMovingPlatformClient *)this,ppVar7,pvVar1,&local_68,&local_58,iVar6);
-          BGMovingPlatforms::UpdateDirection(&ppVar7->velocity,&(pgVar9->r).currentAngles,pvVar1);
-          bVar5 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>
-                  ::TestFlagInternal(&ppVar7->pm_flags,ACTIVE,5);
-          if (bVar5) {
+                    ((BGMovingPlatformClient *)this,ps,amove,&local_68,&local_58,iVar4);
+          BGMovingPlatforms::UpdateDirection(&ps->velocity,&(pgVar6->r).currentAngles,amove);
+          bVar3 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>
+                  ::TestFlagInternal(&ps->pm_flags,ACTIVE,5);
+          if (bVar3) {
             BGMovingPlatforms::UpdatePoint
-                      (&(ppVar7->mantleState).startPosition,&(pgVar9->r).currentOrigin,
-                       &(pgVar9->r).currentAngles,pvVar1,pvVar2);
-            if (((((pvVar1->v[0] != 0.0) || ((this->m_deferredData).deltaAngles.v[1] != 0.0)) ||
+                      (&(ps->mantleState).startPosition,&(pgVar6->r).currentOrigin,
+                       &(pgVar6->r).currentAngles,amove,move);
+            if (((((amove->v[0] != 0.0) || ((this->m_deferredData).deltaAngles.v[1] != 0.0)) ||
                  ((this->m_deferredData).deltaAngles.v[2] != 0.0)) ||
-                ((pvVar2->v[0] != 0.0 || ((this->m_deferredData).deltaOrigin.v[1] != 0.0)))) ||
+                ((move->v[0] != 0.0 || ((this->m_deferredData).deltaOrigin.v[1] != 0.0)))) ||
                ((this->m_deferredData).deltaOrigin.v[2] != 0.0)) {
-              piVar3 = &(ppVar7->mantleState).flags;
-              *piVar3 = *piVar3 | 0x1000;
+              piVar1 = &(ps->mantleState).flags;
+              *piVar1 = *piVar1 | 0x1000;
             }
           }
         }
-        (this->m_moverAppliedDelta).v[0] = local_78.v[0] - (ppVar7->origin).v[0];
-        (this->m_moverAppliedDelta).v[1] = local_78.v[1] - (ppVar7->origin).v[1];
-        (this->m_moverAppliedDelta).v[2] = local_78.v[2] - (ppVar7->origin).v[2];
-        (ppVar7->origin).v[0] = local_78.v[0];
-        (ppVar7->origin).v[1] = local_78.v[1];
-        (ppVar7->origin).v[2] = local_78.v[2];
-        bVar5 = BG_IsTurretActive(ppVar7);
-        if (bVar5) {
-          bVar5 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>
-                  ::TestFlagInternal(&ppVar7->pm_flags,ACTIVE,0x1c);
-          if ((bVar5) && (ppVar7->viewlocked_entNum != 0x7ff)) {
-            pgVar9 = G_GetGEntity((int)ppVar7->viewlocked_entNum);
-            if ((pgVar9->s).eType == ET_TURRET) {
-              if ((pgVar9->turretHandle).m_objIndex == 0) {
+        (this->m_moverAppliedDelta).v[0] = local_78.v[0] - (ps->origin).v[0];
+        (this->m_moverAppliedDelta).v[1] = local_78.v[1] - (ps->origin).v[1];
+        (this->m_moverAppliedDelta).v[2] = local_78.v[2] - (ps->origin).v[2];
+        (ps->origin).v[0] = local_78.v[0];
+        (ps->origin).v[1] = local_78.v[1];
+        (ps->origin).v[2] = local_78.v[2];
+        bVar3 = BG_IsTurretActive(ps);
+        if (bVar3) {
+          bVar3 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>
+                  ::TestFlagInternal(&ps->pm_flags,ACTIVE,0x1c);
+          if ((bVar3) && (ps->viewlocked_entNum != 0x7ff)) {
+            pgVar6 = G_GetGEntity((int)ps->viewlocked_entNum);
+            if ((pgVar6->s).eType == ET_TURRET) {
+              if ((pgVar6->turretHandle).m_objIndex == 0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_object_handle.h"
                                    ,0x24,ASSERT_TYPE_ASSERT,"(IsDefined())",
                                    "%s\n\tCan\'t get the index of an undefined handle");
               }
-              uVar10 = (pgVar9->turretHandle).m_objIndex - 1;
+              uVar7 = (pgVar6->turretHandle).m_objIndex - 1;
               if (GTurret::ms_allocatedType == NONE) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_turret.h",0xe2,
                                    ASSERT_TYPE_ASSERT,"( ms_allocatedType != GameModeType::NONE )",
                                    "%s");
               }
-              if (0x7f < uVar10) {
+              if (0x7f < uVar7) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_turret.h",0xe3,
                                    ASSERT_TYPE_ASSERT,
@@ -2180,20 +2177,20 @@ GMovingPlatformClient::DeferredUpdate(GMovingPlatformClient *this,gentity_s *par
                                    "turretIndex doesn\'t index ARRAY_COUNT( ms_turretArray )\n\t%i not in [0, %i)"
                                   );
               }
-              if (GTurret::ms_turretArray[uVar10] == (GTurret *)0x0) {
+              if (GTurret::ms_turretArray[uVar7] == (GTurret *)0x0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_turret.h",0xe4,
                                    ASSERT_TYPE_ASSERT,"( ms_turretArray[turretIndex] )","%s");
               }
-              pGVar4 = GTurret::ms_turretArray[uVar10];
-              if (pGVar4 == (GTurret *)0x0) {
+              pGVar2 = GTurret::ms_turretArray[uVar7];
+              if (pGVar2 == (GTurret *)0x0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\movingplatforms\\g_moving_platforms.cpp"
                                    ,0x41b,ASSERT_TYPE_ASSERT,"(turret)","%s");
               }
-              (pGVar4->m_data).userOrigin.v[0] = local_78.v[0];
-              (pGVar4->m_data).userOrigin.v[1] = local_78.v[1];
-              (pGVar4->m_data).userOrigin.v[2] = local_78.v[2];
+              (pGVar2->m_data).userOrigin.v[0] = local_78.v[0];
+              (pGVar2->m_data).userOrigin.v[1] = local_78.v[1];
+              (pGVar2->m_data).userOrigin.v[2] = local_78.v[2];
             }
           }
         }
@@ -2208,15 +2205,15 @@ GMovingPlatformClient::DeferredUpdate(GMovingPlatformClient *this,gentity_s *par
 
 void __thiscall
 GMovingPlatformClient::GetDeferredDeltaOriginAndAngles
-          (GMovingPlatformClient *this,vec3_t *param_1,vec3_t *param_2)
+          (GMovingPlatformClient *this,vec3_t *outDelta,vec3_t *outAngleDelta)
 
 {
-  param_1->v[0] = (this->m_deferredData).deltaOrigin.v[0];
-  param_1->v[1] = (this->m_deferredData).deltaOrigin.v[1];
-  param_1->v[2] = (this->m_deferredData).deltaOrigin.v[2];
-  param_2->v[0] = (this->m_deferredData).deltaAngles.v[0];
-  param_2->v[1] = (this->m_deferredData).deltaAngles.v[1];
-  param_2->v[2] = (this->m_deferredData).deltaAngles.v[2];
+  outDelta->v[0] = (this->m_deferredData).deltaOrigin.v[0];
+  outDelta->v[1] = (this->m_deferredData).deltaOrigin.v[1];
+  outDelta->v[2] = (this->m_deferredData).deltaOrigin.v[2];
+  outAngleDelta->v[0] = (this->m_deferredData).deltaAngles.v[0];
+  outAngleDelta->v[1] = (this->m_deferredData).deltaAngles.v[1];
+  outAngleDelta->v[2] = (this->m_deferredData).deltaAngles.v[2];
   return;
 }
 
@@ -2247,8 +2244,8 @@ GMovingPlatformClient::GetDeferredDeltaOriginAndAngles
 
 void __thiscall
 GMovingPlatformClient::DeferredAddCharacter
-          (GMovingPlatformClient *this,gentity_s *param_1,gentity_s *param_2,vec3_t *param_3,
-          vec3_t *param_4)
+          (GMovingPlatformClient *this,gentity_s *character,gentity_s *platform,vec3_t *move,
+          vec3_t *amove)
 
 {
   short sVar1;
@@ -2256,15 +2253,15 @@ GMovingPlatformClient::DeferredAddCharacter
   bool bVar3;
   bool bVar4;
   int iVar5;
-  playerState_s *ppVar6;
-  GHandler *pGVar7;
+  playerState_s *ps;
+  GHandler *handler;
   
   if (!ComCharacterLimits::ms_isGameDataValid) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h",0x7b,
                        ASSERT_TYPE_ASSERT,"(ms_isGameDataValid)","%s");
   }
-  if (ComCharacterLimits::ms_gameData.m_characterCount <= (uint)(int)(param_1->s).number) {
+  if (ComCharacterLimits::ms_gameData.m_characterCount <= (uint)(int)(character->s).number) {
     if (!ComCharacterLimits::ms_isGameDataValid) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h",
@@ -2278,9 +2275,9 @@ GMovingPlatformClient::DeferredAddCharacter
                        "character->s.number doesn\'t index ComCharacterLimits::GetCharacterMaxCount()\n\t%i not in [0, %i)"
                       );
   }
-  ppVar6 = G_GetEntityPlayerState(param_1);
+  ps = G_GetEntityPlayerState(character);
   pdVar2 = DCONST_DVARBOOL_usePmoveMoverSystem;
-  if (ppVar6 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\movingplatforms\\g_moving_platforms.cpp"
                        ,0x431,ASSERT_TYPE_ASSERT,"(ps)","%s");
@@ -2289,53 +2286,53 @@ GMovingPlatformClient::DeferredAddCharacter
     Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_usePmoveMoverSystem);
     if (((pdVar2->current).enabled == false) &&
        ((bVar3 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>
-                 ::TestFlagInternal(&ppVar6->pm_flags,ACTIVE,5), !bVar3 ||
-        (iVar5 = BGMovingPlatforms::IsOnMovingPlatform(ppVar6), iVar5 != 0)))) {
-      iVar5 = BGMovingPlatforms::IsOnMovingPlatform(ppVar6);
+                 ::TestFlagInternal(&ps->pm_flags,ACTIVE,5), !bVar3 ||
+        (iVar5 = BGMovingPlatforms::IsOnMovingPlatform(ps), iVar5 != 0)))) {
+      iVar5 = BGMovingPlatforms::IsOnMovingPlatform(ps);
       bVar3 = false;
       if ((iVar5 != 0) &&
-         (bVar3 = false,
-         (ppVar6->movingPlatforms).m_movingPlatformEntity != (int)(param_2->s).number)) {
+         (bVar3 = false, (ps->movingPlatforms).m_movingPlatformEntity != (int)(platform->s).number))
+      {
         bVar3 = Dvar_GetBool_Internal_DebugName
                           (DVARBOOL_playerCharacterCollisionMantleFloorFix,
                            "playerCharacterCollisionMantleFloorFix");
         if ((bVar3) &&
            (bVar3 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>
-                    ::TestFlagInternal(&ppVar6->pm_flags,ACTIVE,5), bVar3)) {
+                    ::TestFlagInternal(&ps->pm_flags,ACTIVE,5), bVar3)) {
           return;
         }
         bVar3 = VecNCompareCustomEpsilon
-                          (g_entities[(ppVar6->movingPlatforms).m_movingPlatformEntity].s.lerp.pos.
+                          (g_entities[(ps->movingPlatforms).m_movingPlatformEntity].s.lerp.pos.
                            trDelta.v,vec3_origin.v,0.001,3);
         if (!bVar3) {
           return;
         }
         bVar3 = VecNCompareCustomEpsilon
-                          ((float *)&g_entities[(ppVar6->movingPlatforms).m_movingPlatformEntity].s.
-                                     lerp.apos.field_0x18,vec3_origin.v,0.001,3);
+                          ((float *)&g_entities[(ps->movingPlatforms).m_movingPlatformEntity].s.lerp
+                                     .apos.field_0x18,vec3_origin.v,0.001,3);
         if (!bVar3) {
           return;
         }
         bVar3 = true;
       }
-      iVar5 = BGMovingPlatforms::IsOnMovingPlatform(ppVar6);
+      iVar5 = BGMovingPlatforms::IsOnMovingPlatform(ps);
       if (iVar5 == 0) {
         bVar3 = true;
       }
-      bVar4 = BG_IsPlayerZeroG(ppVar6);
-      if ((!bVar4) || ((bVar4 = BG_IsPlayerZeroGWalking(ppVar6), bVar4 && (bVar3 == false)))) {
-        sVar1 = (param_2->s).number;
-        iVar5 = (ppVar6->movingPlatforms).m_movingPlatformEntity;
-        pGVar7 = GHandler::getHandler();
+      bVar4 = BG_IsPlayerZeroG(ps);
+      if ((!bVar4) || ((bVar4 = BG_IsPlayerZeroGWalking(ps), bVar4 && (bVar3 == false)))) {
+        sVar1 = (platform->s).number;
+        iVar5 = (ps->movingPlatforms).m_movingPlatformEntity;
+        handler = GHandler::getHandler();
         BGMovingPlatformPS::SetMoverEntityID
-                  (&ppVar6->movingPlatforms,ppVar6,(BgHandler *)pGVar7,iVar5,(int)sVar1,bVar3,true);
-        (this->m_deferredData).platformId = (int)(param_2->s).number;
-        (this->m_deferredData).deltaOrigin.v[0] = param_3->v[0];
-        (this->m_deferredData).deltaOrigin.v[1] = param_3->v[1];
-        (this->m_deferredData).deltaOrigin.v[2] = param_3->v[2];
-        (this->m_deferredData).deltaAngles.v[0] = param_4->v[0];
-        (this->m_deferredData).deltaAngles.v[1] = param_4->v[1];
-        (this->m_deferredData).deltaAngles.v[2] = param_4->v[2];
+                  (&ps->movingPlatforms,ps,(BgHandler *)handler,iVar5,(int)sVar1,bVar3,true);
+        (this->m_deferredData).platformId = (int)(platform->s).number;
+        (this->m_deferredData).deltaOrigin.v[0] = move->v[0];
+        (this->m_deferredData).deltaOrigin.v[1] = move->v[1];
+        (this->m_deferredData).deltaOrigin.v[2] = move->v[2];
+        (this->m_deferredData).deltaAngles.v[0] = amove->v[0];
+        (this->m_deferredData).deltaAngles.v[1] = amove->v[1];
+        (this->m_deferredData).deltaAngles.v[2] = amove->v[2];
       }
     }
     return;
@@ -2379,13 +2376,13 @@ GMovingPlatformClient::DeferredAddCharacter
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-int __cdecl GMovingPlatformClient::CanPush(gentity_s *param_1)
+int __cdecl GMovingPlatformClient::CanPush(gentity_s *ent)
 
 {
   uint uVar1;
   uint uVar2;
   
-  uVar1 = G_PhysicsObject_GetInstance(PHYSICS_WORLD_ID_FIRST,(int)(param_1->s).number);
+  uVar1 = G_PhysicsObject_GetInstance(PHYSICS_WORLD_ID_FIRST,(int)(ent->s).number);
   if (uVar1 == 0xffffffff) {
     return 0;
   }
@@ -2470,36 +2467,36 @@ int __cdecl GMovingPlatformClient::CanPush(gentity_s *param_1)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl GMovingPlatforms::MoverPush(gentity_s *param_1,vec3_t *param_2,vec3_t *param_3)
+void __cdecl GMovingPlatforms::MoverPush(gentity_s *pusher,vec3_t *move,vec3_t *amove)
 
 {
   entityType_s eVar1;
   short sVar2;
-  vec3_t *pvVar3;
+  vec3_t *move_00;
+  bool bVar3;
   bool bVar4;
-  bool bVar5;
-  int iVar6;
-  playerState_s *ppVar7;
-  GHandler *pGVar8;
-  gentity_s *pgVar9;
+  int iVar5;
+  playerState_s *ppVar6;
+  GHandler *handler;
+  gentity_s *pgVar7;
   GMovingPlatformClient *this;
-  uint uVar10;
-  uint uVar11;
-  ushort *puVar12;
-  int iVar13;
-  uint uVar14;
-  ulonglong uVar15;
+  uint uVar8;
+  uint uVar9;
+  ushort *puVar10;
+  int iVar11;
+  uint uVar12;
+  ulonglong uVar13;
+  ulonglong uVar14;
+  vec3_t *pvVar15;
   ulonglong uVar16;
-  vec3_t *pvVar17;
-  ulonglong uVar18;
-  ulonglong uVar19;
+  ulonglong uVar17;
+  float fVar18;
+  float fVar19;
   float fVar20;
   float fVar21;
   float fVar22;
   float fVar23;
   float fVar24;
-  float fVar25;
-  float fVar26;
   undefined1 auStackY_21f8 [32];
   PhysicsQuery_Collected<unsigned_short> local_21a8;
   float local_2198;
@@ -2522,62 +2519,62 @@ void __cdecl GMovingPlatforms::MoverPush(gentity_s *param_1,vec3_t *param_2,vec3
   ulonglong local_d8;
   
   local_d8 = __security_cookie ^ (ulonglong)auStackY_21f8;
-  local_2190 = param_3;
-  local_2188 = param_2;
+  local_2190 = amove;
+  local_2188 = move;
   Sys_ProfBeginNamedEvent(0xffff0000,"G_MovingPlatform MoverPush");
-  local_2168._0_8_ = *(undefined8 *)&(param_1->r).box.midPoint;
-  unique0x1000044b = *(undefined8 *)((longlong)&(param_1->r).box.midPoint + 8);
-  local_2158 = *(undefined8 *)((longlong)&(param_1->r).box.halfSize + 4);
-  pvVar17 = &(param_1->r).currentAngles;
-  if ((((pvVar17->v[0] == 0.0) && ((param_1->r).currentAngles.v[1] == 0.0)) &&
-      ((param_1->r).currentAngles.v[2] == 0.0)) &&
-     (((param_3->v[0] == 0.0 && (param_3->v[1] == 0.0)) && (param_3->v[2] == 0.0)))) {
+  local_2168._0_8_ = *(undefined8 *)&(pusher->r).box.midPoint;
+  unique0x1000044b = *(undefined8 *)((longlong)&(pusher->r).box.midPoint + 8);
+  local_2158 = *(undefined8 *)((longlong)&(pusher->r).box.halfSize + 4);
+  pvVar15 = &(pusher->r).currentAngles;
+  if ((((pvVar15->v[0] == 0.0) && ((pusher->r).currentAngles.v[1] == 0.0)) &&
+      ((pusher->r).currentAngles.v[2] == 0.0)) &&
+     (((amove->v[0] == 0.0 && (amove->v[1] == 0.0)) && (amove->v[2] == 0.0)))) {
     local_2168._4_4_ = (undefined4)((ulonglong)local_2168._0_8_ >> 0x20);
-    local_2180._0_4_ = (float)local_2168._0_4_ + (param_1->r).currentOrigin.v[0];
-    local_2180._4_4_ = (float)local_2168._4_4_ + (param_1->r).currentOrigin.v[1];
-    fStack_2178 = (float)local_2168._8_4_ + (param_1->r).currentOrigin.v[2];
+    local_2180._0_4_ = (float)local_2168._0_4_ + (pusher->r).currentOrigin.v[0];
+    local_2180._4_4_ = (float)local_2168._4_4_ + (pusher->r).currentOrigin.v[1];
+    fStack_2178 = (float)local_2168._8_4_ + (pusher->r).currentOrigin.v[2];
     local_2158._4_4_ = (undefined4)((ulonglong)local_2158 >> 0x20);
     fStack_2174 = fStack_215c;
     local_2170 = (float)(undefined4)local_2158;
     fStack_216c = (float)local_2158._4_4_;
   }
   else {
-    AnglesToAxis(pvVar17,&local_2130);
-    Bounds_Transform((Bounds *)local_2168,&(param_1->r).currentOrigin,&local_2130,
+    AnglesToAxis(pvVar15,&local_2130);
+    Bounds_Transform((Bounds *)local_2168,&(pusher->r).currentOrigin,&local_2130,
                      (Bounds *)local_2180);
   }
-  fVar24 = fStack_216c + 1.0;
-  fVar23 = local_2170 + 1.0;
-  fVar22 = fStack_2174 + 1.0;
-  fVar21 = 1.0;
-  local_2198 = fStack_2178 + param_2->v[2];
-  uVar14 = 0x7fffffff;
-  fVar26 = (float)local_2180._4_4_ + param_2->v[1];
-  fVar25 = (float)local_2180._0_4_ + param_2->v[0];
-  local_2180._0_4_ = param_2->v[0] * 0.5 + (float)local_2180._0_4_;
-  fStack_2174 = ABS(param_2->v[0] * 0.5) + fVar22;
-  local_2180._4_4_ = param_2->v[1] * 0.5 + (float)local_2180._4_4_;
-  local_2170 = ABS(param_2->v[1] * 0.5) + fVar23;
-  fStack_2178 = param_2->v[2] * 0.5 + fStack_2178;
-  fStack_216c = ABS(param_2->v[2] * 0.5) + fVar24;
+  fVar22 = fStack_216c + 1.0;
+  fVar21 = local_2170 + 1.0;
+  fVar20 = fStack_2174 + 1.0;
+  fVar19 = 1.0;
+  local_2198 = fStack_2178 + move->v[2];
+  uVar12 = 0x7fffffff;
+  fVar24 = (float)local_2180._4_4_ + move->v[1];
+  fVar23 = (float)local_2180._0_4_ + move->v[0];
+  local_2180._0_4_ = move->v[0] * 0.5 + (float)local_2180._0_4_;
+  fStack_2174 = ABS(move->v[0] * 0.5) + fVar20;
+  local_2180._4_4_ = move->v[1] * 0.5 + (float)local_2180._4_4_;
+  local_2170 = ABS(move->v[1] * 0.5) + fVar21;
+  fStack_2178 = move->v[2] * 0.5 + fStack_2178;
+  fStack_216c = ABS(move->v[2] * 0.5) + fVar22;
   local_2140.v[0] = (float)local_2180._0_4_ - fStack_2174;
   local_2140.v[1] = (float)local_2180._4_4_ - local_2170;
   local_2140.v[2] = fStack_2178 - fStack_216c;
   local_2150.v[0] = (float)local_2180._0_4_ + fStack_2174;
   local_2150.v[1] = local_2170 + (float)local_2180._4_4_;
   local_2150.v[2] = fStack_2178 + fStack_216c;
-  SV_UnlinkEntity(param_1);
-  uVar11 = 0;
+  SV_UnlinkEntity(pusher);
+  uVar9 = 0;
   local_21a8.ids = local_20d8;
   local_21a8.count = 0;
   local_21a8.countMax = 0x800;
   PhysicsQuery_ImmediateAABBBroadphaseQuery
             (PHYSICS_WORLD_ID_FIRST,&local_2140,&local_2150,0x6180,0,(int *)0x0,&local_21a8,
              (PhysicsQuery_Collected<unsigned_int> *)0x0,true);
-  fVar20 = local_2198;
-  if (0 < level.maxclients) {
+  fVar18 = local_2198;
+  if (0 < ::level.maxclients) {
     do {
-      if (0x7ff < uVar11) {
+      if (0x7ff < uVar9) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xcf,
                            ASSERT_TYPE_ASSERT,"(unsigned)( entityIndex ) < (unsigned)( ( 2048 ) )",
@@ -2588,154 +2585,154 @@ void __cdecl GMovingPlatforms::MoverPush(gentity_s *param_1,vec3_t *param_2,vec3
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd0,
                            ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
       }
-      if (g_entities[(int)uVar11].r.isInUse != g_entityIsInUse[(int)uVar11]) {
+      if (g_entities[(int)uVar9].r.isInUse != g_entityIsInUse[(int)uVar9]) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd1,
                            ASSERT_TYPE_ASSERT,
                            "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )",
                            "%s");
       }
-      if ((g_entityIsInUse[(int)uVar11] != '\0') &&
-         (ppVar7 = G_GetEntityPlayerState(g_entities + (int)uVar11), pgVar9 = g_entities,
-         ppVar7 != (playerState_s *)0x0)) {
-        iVar13 = (int)(param_1->s).number;
-        iVar6 = (ppVar7->movingPlatforms).m_movingPlatformEntity;
-        if (iVar13 != iVar6) {
-          local_2180 = *(undefined1 (*) [8])&g_entities[(int)uVar11].r.absBox.midPoint;
-          _fStack_2178 = *(undefined8 *)((longlong)&g_entities[(int)uVar11].r.absBox.midPoint + 8);
-          _local_2170 = *(undefined8 *)((longlong)&g_entities[(int)uVar11].r.absBox.halfSize + 4);
-          pGVar8 = GHandler::getHandler();
-          WorldUpReferenceFrame::WorldUpReferenceFrame(&local_2108,ppVar7,(BgHandler *)pGVar8);
+      if ((g_entityIsInUse[(int)uVar9] != '\0') &&
+         (ppVar6 = G_GetEntityPlayerState(g_entities + (int)uVar9), pgVar7 = g_entities,
+         ppVar6 != (playerState_s *)0x0)) {
+        iVar11 = (int)(pusher->s).number;
+        iVar5 = (ppVar6->movingPlatforms).m_movingPlatformEntity;
+        if (iVar11 != iVar5) {
+          local_2180 = *(undefined1 (*) [8])&g_entities[(int)uVar9].r.absBox.midPoint;
+          _fStack_2178 = *(undefined8 *)((longlong)&g_entities[(int)uVar9].r.absBox.midPoint + 8);
+          _local_2170 = *(undefined8 *)((longlong)&g_entities[(int)uVar9].r.absBox.halfSize + 4);
+          handler = GHandler::getHandler();
+          WorldUpReferenceFrame::WorldUpReferenceFrame(&local_2108,ppVar6,(BgHandler *)handler);
           if (local_2108.m_axisAdjusted != false) {
-            local_2168._0_8_ = *(undefined8 *)&pgVar9[(int)uVar11].r.box.midPoint;
-            unique0x1000048b = *(undefined8 *)((longlong)&pgVar9[(int)uVar11].r.box.midPoint + 8);
-            local_2158 = *(undefined8 *)((longlong)&pgVar9[(int)uVar11].r.box.halfSize + 4);
-            AnglesToAxis(&ppVar7->viewangles,&local_2130);
+            local_2168._0_8_ = *(undefined8 *)&pgVar7[(int)uVar9].r.box.midPoint;
+            unique0x1000048b = *(undefined8 *)((longlong)&pgVar7[(int)uVar9].r.box.midPoint + 8);
+            local_2158 = *(undefined8 *)((longlong)&pgVar7[(int)uVar9].r.box.halfSize + 4);
+            AnglesToAxis(&ppVar6->viewangles,&local_2130);
             WorldUpReferenceFrame::ApplyReferenceFrameToAxis(&local_2108,&local_2130);
-            Bounds_Transform((Bounds *)local_2168,&pgVar9[(int)uVar11].r.currentOrigin,&local_2130,
+            Bounds_Transform((Bounds *)local_2168,&pgVar7[(int)uVar9].r.currentOrigin,&local_2130,
                              (Bounds *)local_2180);
-            fStack_215c = fVar21 + fStack_215c;
-            local_2158._4_4_ = fVar21 + (float)local_2158._4_4_;
-            local_2158._0_4_ = fVar21 + (float)(undefined4)local_2158;
+            fStack_215c = fVar19 + fStack_215c;
+            local_2158._4_4_ = fVar19 + (float)local_2158._4_4_;
+            local_2158._0_4_ = fVar19 + (float)(undefined4)local_2158;
           }
-          if ((float)((uint)((float)local_2180._0_4_ - fVar25) & uVar14) < fVar22 + fStack_2174) {
-            if ((float)((uint)((float)local_2180._4_4_ - fVar26) & uVar14) < fVar23 + local_2170) {
-              if ((float)((uint)(fStack_2178 - fVar20) & uVar14) < fVar24 + fStack_216c)
+          if ((float)((uint)((float)local_2180._0_4_ - fVar23) & uVar12) < fVar20 + fStack_2174) {
+            if ((float)((uint)((float)local_2180._4_4_ - fVar24) & uVar12) < fVar21 + local_2170) {
+              if ((float)((uint)(fStack_2178 - fVar18) & uVar12) < fVar22 + fStack_216c)
               goto LAB_140d56658;
             }
           }
-          if (iVar13 != iVar6) goto LAB_140d566f9;
+          if (iVar11 != iVar5) goto LAB_140d566f9;
         }
 LAB_140d56658:
-        uVar18 = 0;
+        uVar16 = 0;
         if (local_21a8.count != 0) {
           do {
-            if (local_20d8[uVar18] == uVar11) goto LAB_140d566f9;
-            uVar10 = (int)uVar18 + 1;
-            uVar18 = (ulonglong)uVar10;
-          } while (uVar10 < local_21a8.count);
+            if (local_20d8[uVar16] == uVar9) goto LAB_140d566f9;
+            uVar8 = (int)uVar16 + 1;
+            uVar16 = (ulonglong)uVar8;
+          } while (uVar8 < local_21a8.count);
         }
-        if (((int)uVar11 < 0) || (0xffff < uVar11)) {
+        if (((int)uVar9 < 0) || (0xffff < uVar9)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                              ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
         }
-        uVar18 = (ulonglong)local_21a8.count;
+        uVar16 = (ulonglong)local_21a8.count;
         local_21a8.count = local_21a8.count + 1;
-        local_20d8[uVar18] = (ushort)uVar11;
+        local_20d8[uVar16] = (ushort)uVar9;
       }
 LAB_140d566f9:
-      uVar11 = uVar11 + 1;
-      param_2 = local_2188;
-      param_3 = local_2190;
-    } while ((int)uVar11 < level.maxclients);
+      uVar9 = uVar9 + 1;
+      move = local_2188;
+      amove = local_2190;
+    } while ((int)uVar9 < ::level.maxclients);
   }
-  uVar18 = 0;
-  pvVar17 = &(param_1->r).currentAngles;
-  (param_1->r).currentOrigin.v[0] = (param_1->r).currentOrigin.v[0] + param_2->v[0];
-  (param_1->r).currentOrigin.v[1] = (param_1->r).currentOrigin.v[1] + param_2->v[1];
-  (param_1->r).currentOrigin.v[2] = (param_1->r).currentOrigin.v[2] + param_2->v[2];
-  pvVar17->v[0] = param_3->v[0] + pvVar17->v[0];
-  (param_1->r).currentAngles.v[1] = (param_1->r).currentAngles.v[1] + param_3->v[1];
-  (param_1->r).currentAngles.v[2] = (param_1->r).currentAngles.v[2] + param_3->v[2];
-  if (((param_1->flags).m_flags[0] >> 5 & 1) == 0) {
+  uVar16 = 0;
+  pvVar15 = &(pusher->r).currentAngles;
+  (pusher->r).currentOrigin.v[0] = (pusher->r).currentOrigin.v[0] + move->v[0];
+  (pusher->r).currentOrigin.v[1] = (pusher->r).currentOrigin.v[1] + move->v[1];
+  (pusher->r).currentOrigin.v[2] = (pusher->r).currentOrigin.v[2] + move->v[2];
+  pvVar15->v[0] = amove->v[0] + pvVar15->v[0];
+  (pusher->r).currentAngles.v[1] = (pusher->r).currentAngles.v[1] + amove->v[1];
+  (pusher->r).currentAngles.v[2] = (pusher->r).currentAngles.v[2] + amove->v[2];
+  if (((pusher->flags).m_flags[0] >> 5 & 1) == 0) {
 LAB_140d5680b:
-    uVar19 = uVar18;
+    uVar17 = uVar16;
   }
   else {
-    iVar6 = GMovingPlatformClient::CanPush(param_1);
-    uVar19 = 1;
-    if (iVar6 == 0) goto LAB_140d5680b;
+    iVar5 = GMovingPlatformClient::CanPush(pusher);
+    uVar17 = 1;
+    if (iVar5 == 0) goto LAB_140d5680b;
   }
-  bVar5 = false;
-  uVar15 = uVar18;
-  uVar16 = uVar18;
+  bVar4 = false;
+  uVar13 = uVar16;
+  uVar14 = uVar16;
   if (local_21a8.count != 0) {
     do {
-      pgVar9 = g_entities + local_20d8[uVar18];
-      if (uVar19 != 0) {
-        if (pgVar9 == (gentity_s *)0x0) {
+      pgVar7 = g_entities + local_20d8[uVar16];
+      if (uVar17 != 0) {
+        if (pgVar7 == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_public.h",0x781,
                              ASSERT_TYPE_ASSERT,"(es)","%s");
         }
-        eVar1 = (pgVar9->s).eType;
+        eVar1 = (pgVar7->s).eType;
         if ((((eVar1 - ET_PLAYER & 0xffed) != 0) || (eVar1 == ET_ITEM)) &&
-           (bVar4 = GUtils::AreEntsInSameLinkTree(pgVar9,param_1), !bVar4)) {
-          GScr_AddEntity(param_1);
-          GScr_Notify(pgVar9,scr_const.touching_platform,1);
+           (bVar3 = GUtils::AreEntsInSameLinkTree(pgVar7,pusher), !bVar3)) {
+          GScr_AddEntity(pusher);
+          GScr_Notify(pgVar7,scr_const.touching_platform,1);
         }
       }
-      ppVar7 = G_GetEntityPlayerState(pgVar9);
-      uVar16 = uVar15;
-      if (ppVar7 != (playerState_s *)0x0) {
-        sVar2 = (param_1->s).number;
-        if (((pgVar9->s).groundEntityNum != sVar2) &&
-           ((ppVar7->movingPlatforms).m_movingPlatformEntity != (int)sVar2)) {
-          G_PhysicsObject_WarpToCurrentTransform(param_1,true);
-          SV_LinkEntity(param_1);
-          bVar5 = true;
-          pgVar9 = GMovingPlatformClient::TestEntityPosition(pgVar9,&(pgVar9->r).currentOrigin);
-          if (pgVar9 != param_1) goto LAB_140d56912;
+      ppVar6 = G_GetEntityPlayerState(pgVar7);
+      uVar14 = uVar13;
+      if (ppVar6 != (playerState_s *)0x0) {
+        sVar2 = (pusher->s).number;
+        if (((pgVar7->s).groundEntityNum != sVar2) &&
+           ((ppVar6->movingPlatforms).m_movingPlatformEntity != (int)sVar2)) {
+          G_PhysicsObject_WarpToCurrentTransform(pusher,true);
+          SV_LinkEntity(pusher);
+          bVar4 = true;
+          pgVar7 = GMovingPlatformClient::TestEntityPosition(pgVar7,&(pgVar7->r).currentOrigin);
+          if (pgVar7 != pusher) goto LAB_140d56912;
         }
-        uVar16 = (ulonglong)((int)uVar15 + 1);
-        local_10d8[uVar15] = local_20d8[uVar18];
+        uVar14 = (ulonglong)((int)uVar13 + 1);
+        local_10d8[uVar13] = local_20d8[uVar16];
       }
 LAB_140d56912:
-      uVar14 = (uint)uVar16;
-      uVar11 = (int)uVar18 + 1;
-      uVar18 = (ulonglong)uVar11;
-      uVar15 = uVar16;
-    } while (uVar11 < local_21a8.count);
-    if (bVar5) goto LAB_140d56948;
+      uVar12 = (uint)uVar14;
+      uVar9 = (int)uVar16 + 1;
+      uVar16 = (ulonglong)uVar9;
+      uVar13 = uVar14;
+    } while (uVar9 < local_21a8.count);
+    if (bVar4) goto LAB_140d56948;
   }
-  uVar14 = (uint)uVar16;
-  bVar5 = IsEntityKeyframedMover(param_1);
-  if (!bVar5) {
-    G_PhysicsObject_WarpToCurrentTransform(param_1,false);
+  uVar12 = (uint)uVar14;
+  bVar4 = IsEntityKeyframedMover(pusher);
+  if (!bVar4) {
+    G_PhysicsObject_WarpToCurrentTransform(pusher,false);
   }
-  SV_LinkEntity(param_1);
+  SV_LinkEntity(pusher);
 LAB_140d56948:
-  pvVar3 = local_2188;
-  pvVar17 = local_2190;
-  if (uVar14 != 0) {
-    puVar12 = local_10d8;
-    uVar18 = (ulonglong)uVar14;
+  move_00 = local_2188;
+  pvVar15 = local_2190;
+  if (uVar12 != 0) {
+    puVar10 = local_10d8;
+    uVar16 = (ulonglong)uVar12;
     do {
-      pgVar9 = g_entities + *puVar12;
+      pgVar7 = g_entities + *puVar10;
       if (ms_instance == (GMovingPlatforms *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\movingplatforms\\g_moving_platforms.h"
                            ,0xbd,ASSERT_TYPE_ASSERT,"( ms_instance )","%s");
       }
       this = (GMovingPlatformClient *)
-             (**(code **)(ms_instance->_padding_ + 0x18))(ms_instance,pgVar9);
+             (**(code **)(ms_instance->_padding_ + 0x18))(ms_instance,pgVar7);
       if (this != (GMovingPlatformClient *)0x0) {
-        GMovingPlatformClient::DeferredAddCharacter(this,pgVar9,param_1,pvVar3,pvVar17);
+        GMovingPlatformClient::DeferredAddCharacter(this,pgVar7,pusher,move_00,pvVar15);
       }
-      puVar12 = puVar12 + 1;
-      uVar18 = uVar18 - 1;
-    } while (uVar18 != 0);
+      puVar10 = puVar10 + 1;
+      uVar16 = uVar16 - 1;
+    } while (uVar16 != 0);
   }
   Sys_ProfEndNamedEvent();
   return;
@@ -2773,7 +2770,7 @@ LAB_140d56948:
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl GMovingPlatforms::MoverSlide(gentity_s *param_1)
+void __cdecl GMovingPlatforms::MoverSlide(gentity_s *ent)
 
 {
   undefined1 auStack_c8 [32];
@@ -2794,22 +2791,22 @@ void __cdecl GMovingPlatforms::MoverSlide(gentity_s *param_1)
   local_a8 = 0xfffffffffffffffe;
   local_18 = __security_cookie ^ (ulonglong)auStack_c8;
   local_98._0_8_ = &GStepSlideMove::_vftable_;
-  local_98._8_4_ = (float)(level.time - level.previousTime) * 0.001;
-  local_88 = &(param_1->r).currentOrigin;
-  local_80 = (vec3_t *)((longlong)&param_1->c + 0x18);
-  local_78 = (Bounds *)&param_1->c;
+  local_98._8_4_ = (float)(::level.time - ::level.previousTime) * 0.001;
+  local_88 = &(ent->r).currentOrigin;
+  local_80 = (vec3_t *)((longlong)&ent->c + 0x18);
+  local_78 = (Bounds *)&ent->c;
   local_70._0_1_ = true;
   local_70._1_1_ = false;
   local_6e = false;
   local_68 = (bool *)0x0;
-  local_58 = (int)(param_1->s).number;
+  local_58 = (int)(ent->s).number;
   local_38 = 1;
   local_34 = 0x2010011;
   local_28 = VELOCITY_CLIP_PLAYER;
-  G_Vehicle_SlideMoveIgnoreLinkedChildren(param_1,(GStepSlideMove *)local_98);
+  G_Vehicle_SlideMoveIgnoreLinkedChildren(ent,(GStepSlideMove *)local_98);
   BgStepSlideMove::StepSlideMove((BgStepSlideMove *)local_98);
-  if ((param_1->r).isLinked != '\0') {
-    SV_LinkEntity(param_1);
+  if ((ent->r).isLinked != '\0') {
+    SV_LinkEntity(ent);
   }
   BgStepSlideMove::~BgStepSlideMove((BgStepSlideMove *)local_98);
   return;
@@ -2849,7 +2846,7 @@ void __cdecl GMovingPlatforms::MoverSlide(gentity_s *param_1)
 
 void __cdecl
 GMovingPlatforms::ComputeMoverPushDeltas
-          (gentity_s *param_1,vec3_t *param_2,vec3_t *param_3,vec3_t *param_4,vec3_t *param_5)
+          (gentity_s *ent,vec3_t *deltaOrigin,vec3_t *deltaAngles,vec3_t *outMove,vec3_t *outAMove)
 
 {
   undefined1 auStack_78 [32];
@@ -2859,35 +2856,36 @@ GMovingPlatforms::ComputeMoverPushDeltas
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_78;
-  if (param_1->tagInfo == (EntityTagInfo *)0x0) {
-    if (((((param_1->s).eType == ET_SCRIPTMOVER) &&
-         (((param_1->s).lerp.u.ragdollConstraint.useImpalingSpikeVFX & 0x200) != 0)) &&
-        (*(int *)&(param_1->s).lerp.pos == 0xc)) && (*(int *)&(param_1->s).lerp.apos == 0xc)) {
-      param_4->v[0] = (param_1->moverInfo).m_deltaOrigin.v[0];
-      param_4->v[1] = (param_1->moverInfo).m_deltaOrigin.v[1];
-      param_4->v[2] = (param_1->moverInfo).m_deltaOrigin.v[2];
-      param_5->v[0] = (param_1->moverInfo).m_deltaAngles.v[0];
-      param_5->v[1] = (param_1->moverInfo).m_deltaAngles.v[1];
-      param_5->v[2] = (param_1->moverInfo).m_deltaAngles.v[2];
+  if (ent->tagInfo == (EntityTagInfo *)0x0) {
+    if (((((ent->s).eType == ET_SCRIPTMOVER) &&
+         (((ent->s).lerp.u.ragdollConstraint.useImpalingSpikeVFX & 0x200) != 0)) &&
+        (*(int *)&(ent->s).lerp.pos == 0xc)) && (*(int *)&(ent->s).lerp.apos == 0xc)) {
+      outMove->v[0] = (ent->moverInfo).m_deltaOrigin.v[0];
+      outMove->v[1] = (ent->moverInfo).m_deltaOrigin.v[1];
+      outMove->v[2] = (ent->moverInfo).m_deltaOrigin.v[2];
+      outAMove->v[0] = (ent->moverInfo).m_deltaAngles.v[0];
+      outAMove->v[1] = (ent->moverInfo).m_deltaAngles.v[1];
+      outAMove->v[2] = (ent->moverInfo).m_deltaAngles.v[2];
     }
     else {
-      GTrajectory::GTrajectory(&local_58,param_1);
-      BgTrajectory::EvaluateTrajectories((BgTrajectory *)&local_58,level.time,&local_38,&local_28);
-      param_4->v[0] = local_38.v[0] - (param_1->r).currentOrigin.v[0];
-      param_4->v[1] = local_38.v[1] - (param_1->r).currentOrigin.v[1];
-      param_4->v[2] = local_38.v[2] - (param_1->r).currentOrigin.v[2];
-      param_5->v[0] = local_28.v[0] - (param_1->r).currentAngles.v[0];
-      param_5->v[1] = local_28.v[1] - (param_1->r).currentAngles.v[1];
-      param_5->v[2] = local_28.v[2] - (param_1->r).currentAngles.v[2];
+      GTrajectory::GTrajectory(&local_58,ent);
+      BgTrajectory::EvaluateTrajectories((BgTrajectory *)&local_58,::level.time,&local_38,&local_28)
+      ;
+      outMove->v[0] = local_38.v[0] - (ent->r).currentOrigin.v[0];
+      outMove->v[1] = local_38.v[1] - (ent->r).currentOrigin.v[1];
+      outMove->v[2] = local_38.v[2] - (ent->r).currentOrigin.v[2];
+      outAMove->v[0] = local_28.v[0] - (ent->r).currentAngles.v[0];
+      outAMove->v[1] = local_28.v[1] - (ent->r).currentAngles.v[1];
+      outAMove->v[2] = local_28.v[2] - (ent->r).currentAngles.v[2];
     }
   }
   else {
-    param_4->v[0] = param_2->v[0];
-    param_4->v[1] = param_2->v[1];
-    param_4->v[2] = param_2->v[2];
-    param_5->v[0] = param_3->v[0];
-    param_5->v[1] = param_3->v[1];
-    param_5->v[2] = param_3->v[2];
+    outMove->v[0] = deltaOrigin->v[0];
+    outMove->v[1] = deltaOrigin->v[1];
+    outMove->v[2] = deltaOrigin->v[2];
+    outAMove->v[0] = deltaAngles->v[0];
+    outAMove->v[1] = deltaAngles->v[1];
+    outAMove->v[2] = deltaAngles->v[2];
   }
   return;
 }
@@ -2925,7 +2923,7 @@ GMovingPlatforms::ComputeMoverPushDeltas
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "hitLocation_t": Some values do not have unique names */
 
-void __cdecl GMovingPlatforms::MoverTeam(gentity_s *param_1,vec3_t *param_2,vec3_t *param_3)
+void __cdecl GMovingPlatforms::MoverTeam(gentity_s *ent,vec3_t *deltaOrigin,vec3_t *deltaAngles)
 
 {
   trajectory_t_secure *ptVar1;
@@ -2949,7 +2947,7 @@ void __cdecl GMovingPlatforms::MoverTeam(gentity_s *param_1,vec3_t *param_2,vec3
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_108;
-  ptVar1 = &(param_1->s).lerp.pos;
+  ptVar1 = &(ent->s).lerp.pos;
   if (*(int *)ptVar1 != 0xb) {
     if (ptVar1 == (trajectory_t_secure *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -2960,35 +2958,35 @@ void __cdecl GMovingPlatforms::MoverTeam(gentity_s *param_1,vec3_t *param_2,vec3
       pGVar3 = GetMovingPlatforms();
       iVar2 = (**(code **)(pGVar3->_padding_ + 0x50))();
       if (iVar2 != 0) {
-        if ((*(int *)ptVar1 == 1) && (((param_1->flags).m_flags[0] >> 0x13 & 1) == 0)) {
+        if ((*(int *)ptVar1 == 1) && (((ent->flags).m_flags[0] >> 0x13 & 1) == 0)) {
           *(undefined4 *)ptVar1 = 0;
         }
-        if (*(int *)&(param_1->s).lerp.apos == 1) {
-          *(undefined4 *)&(param_1->s).lerp.apos = 0;
+        if (*(int *)&(ent->s).lerp.apos == 1) {
+          *(undefined4 *)&(ent->s).lerp.apos = 0;
         }
       }
-      if (param_1->tagInfo == (EntityTagInfo *)0x0) {
-        if ((*(int *)ptVar1 == 0) && (*(int *)&(param_1->s).lerp.apos == 0)) {
+      if (ent->tagInfo == (EntityTagInfo *)0x0) {
+        if ((*(int *)ptVar1 == 0) && (*(int *)&(ent->s).lerp.apos == 0)) {
           return;
         }
-        if (((param_1->flags).m_flags[0] >> 0x13 & 1) != 0) {
+        if (((ent->flags).m_flags[0] >> 0x13 & 1) != 0) {
           local_c8._0_8_ = &GStepSlideMove::_vftable_;
-          local_c8._8_4_ = (float)(level.time - level.previousTime) * 0.001;
-          local_b8 = &(param_1->r).currentOrigin;
-          local_b0 = (vec3_t *)((longlong)&param_1->c + 0x18);
-          local_a8 = (Bounds *)&param_1->c;
+          local_c8._8_4_ = (float)(::level.time - ::level.previousTime) * 0.001;
+          local_b8 = &(ent->r).currentOrigin;
+          local_b0 = (vec3_t *)((longlong)&ent->c + 0x18);
+          local_a8 = (Bounds *)&ent->c;
           local_a0._0_1_ = true;
           local_a0._1_1_ = false;
           local_9e = false;
           local_98 = (bool *)0x0;
-          local_88 = (int)(param_1->s).number;
+          local_88 = (int)(ent->s).number;
           local_68 = 1;
           local_64 = 0x2010011;
           local_58 = VELOCITY_CLIP_PLAYER;
-          G_Vehicle_SlideMoveIgnoreLinkedChildren(param_1,(GStepSlideMove *)local_c8);
+          G_Vehicle_SlideMoveIgnoreLinkedChildren(ent,(GStepSlideMove *)local_c8);
           BgStepSlideMove::StepSlideMove((BgStepSlideMove *)local_c8);
-          if ((param_1->r).isLinked != '\0') {
-            SV_LinkEntity(param_1);
+          if ((ent->r).isLinked != '\0') {
+            SV_LinkEntity(ent);
           }
           BgStepSlideMove::~BgStepSlideMove((BgStepSlideMove *)local_c8);
           return;
@@ -3000,23 +2998,23 @@ void __cdecl GMovingPlatforms::MoverTeam(gentity_s *param_1,vec3_t *param_2,vec3
       local_48.v[0] = 0.0;
       local_48.v[1] = 0.0;
       local_48.v[2] = 0.0;
-      ComputeMoverPushDeltas(param_1,param_2,param_3,&local_38,&local_48);
-      MoverPush(param_1,&local_38,&local_48);
+      ComputeMoverPushDeltas(ent,deltaOrigin,deltaAngles,&local_38,&local_48);
+      MoverPush(ent,&local_38,&local_48);
       if ((((*(int *)ptVar1 != 0) && (*(int *)ptVar1 != 0xc)) &&
-          (param_1->tagInfo == (EntityTagInfo *)0x0)) &&
-         ((param_1->s).lerp.pos.trDuration + (param_1->s).lerp.pos.trTime <= level.time)) {
-        pGVar4 = G_Main_GetEntHandlerList(param_1);
+          (ent->tagInfo == (EntityTagInfo *)0x0)) &&
+         ((ent->s).lerp.pos.trDuration + (ent->s).lerp.pos.trTime <= ::level.time)) {
+        pGVar4 = G_Main_GetEntHandlerList(ent);
         if (pGVar4->reached != (_func___cdecl_void_gentity_s_ptr *)0x0) {
-          (*pGVar4->reached)(param_1);
+          (*pGVar4->reached)(ent);
         }
       }
-      if (((*(int *)&(param_1->s).lerp.apos != 0) && (*(int *)ptVar1 != 0xc)) &&
-         ((param_1->tagInfo == (EntityTagInfo *)0x0 &&
-          (*(int *)&(param_1->s).lerp.apos.field_0x8 + *(int *)&(param_1->s).lerp.apos.field_0x4 <=
-           level.time)))) {
-        pGVar4 = G_Main_GetEntHandlerList(param_1);
+      if (((*(int *)&(ent->s).lerp.apos != 0) && (*(int *)ptVar1 != 0xc)) &&
+         ((ent->tagInfo == (EntityTagInfo *)0x0 &&
+          (*(int *)&(ent->s).lerp.apos.field_0x8 + *(int *)&(ent->s).lerp.apos.field_0x4 <=
+           ::level.time)))) {
+        pGVar4 = G_Main_GetEntHandlerList(ent);
         if (pGVar4->reached != (_func___cdecl_void_gentity_s_ptr *)0x0) {
-          (*pGVar4->reached)(param_1);
+          (*pGVar4->reached)(ent);
         }
       }
     }
@@ -3057,7 +3055,8 @@ void __cdecl GMovingPlatforms::MoverTeam(gentity_s *param_1,vec3_t *param_2,vec3
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "hitLocation_t": Some values do not have unique names */
 
-void __cdecl GMovingPlatforms::MoverLinkAndRotate(gentity_s *param_1,TagInfoLinkedRotation *param_2)
+void __cdecl
+GMovingPlatforms::MoverLinkAndRotate(gentity_s *ent,TagInfoLinkedRotation *linkedRotationData)
 
 {
   bool bVar1;
@@ -3078,37 +3077,37 @@ void __cdecl GMovingPlatforms::MoverLinkAndRotate(gentity_s *param_1,TagInfoLink
                        "( Com_GameMode_SupportsFeature( Com_GameMode_Feature::ENTITY_LINKED_ROTATION ) )"
                        ,"%s");
   }
-  G_CalcFixedLinkTargetAxis(param_1,(tmat43_t<vec3_t> *)local_a8);
-  iVar2 = G_VerifyLinkedMoveTarget(param_1,(vec3_t *)(local_a8 + 0x24),0x811);
+  G_CalcFixedLinkTargetAxis(ent,(tmat43_t<vec3_t> *)local_a8);
+  iVar2 = G_VerifyLinkedMoveTarget(ent,(vec3_t *)(local_a8 + 0x24),0x811);
   if (iVar2 != 0) {
-    (param_1->r).currentOrigin.v[0] = (float)local_a8._36_4_;
-    (param_1->r).currentOrigin.v[2] = (float)local_a8._44_4_;
-    (param_1->r).currentOrigin.v[1] = (float)local_a8._40_4_;
+    (ent->r).currentOrigin.v[0] = (float)local_a8._36_4_;
+    (ent->r).currentOrigin.v[2] = (float)local_a8._44_4_;
+    (ent->r).currentOrigin.v[1] = (float)local_a8._40_4_;
   }
-  if (*(uint *)&param_2->aposLocal < 2) {
-    AnglesToAxis((vec3_t *)&(param_2->aposLocal).field_0xc,&local_78);
+  if (*(uint *)&linkedRotationData->aposLocal < 2) {
+    AnglesToAxis((vec3_t *)&(linkedRotationData->aposLocal).field_0xc,&local_78);
     MatrixMultiply(&local_78,(tmat33_t<vec3_t> *)local_a8,&local_50);
-    AxisToAngles(&local_50,&(param_1->r).currentAngles);
-    G_SetOriginAndAngle(param_1,&(param_1->r).currentOrigin,&(param_1->r).currentAngles,true,true);
+    AxisToAngles(&local_50,&(ent->r).currentAngles);
+    G_SetOriginAndAngle(ent,&(ent->r).currentOrigin,&(ent->r).currentAngles,true,true);
   }
   else {
     BgTrajectory::LegacyEvaluateTrajectory
-              ((trajectory_t_secure *)param_2,level.time,&(param_1->r).currentAngles);
-    AnglesToAxis(&(param_1->r).currentAngles,&local_78);
+              ((trajectory_t_secure *)linkedRotationData,::level.time,&(ent->r).currentAngles);
+    AnglesToAxis(&(ent->r).currentAngles,&local_78);
     MatrixMultiply(&local_78,(tmat33_t<vec3_t> *)local_a8,&local_50);
-    AxisToAngles(&local_50,&(param_1->r).currentAngles);
-    G_SetOriginAndAngle(param_1,&(param_1->r).currentOrigin,&(param_1->r).currentAngles,true,true);
-    if (*(int *)&(param_2->aposLocal).field_0x8 + *(int *)&(param_2->aposLocal).field_0x4 <=
-        level.time) {
-      pGVar3 = G_Main_GetEntHandlerList(param_1);
+    AxisToAngles(&local_50,&(ent->r).currentAngles);
+    G_SetOriginAndAngle(ent,&(ent->r).currentOrigin,&(ent->r).currentAngles,true,true);
+    if (*(int *)&(linkedRotationData->aposLocal).field_0x8 +
+        *(int *)&(linkedRotationData->aposLocal).field_0x4 <= ::level.time) {
+      pGVar3 = G_Main_GetEntHandlerList(ent);
       if (pGVar3->reached != (_func___cdecl_void_gentity_s_ptr *)0x0) {
-        (*pGVar3->reached)(param_1);
+        (*pGVar3->reached)(ent);
       }
     }
   }
-  *(undefined4 *)&(param_1->s).lerp.pos = 1;
-  *(undefined4 *)&(param_1->s).lerp.apos = 1;
-  SV_LinkEntity(param_1);
+  *(undefined4 *)&(ent->s).lerp.pos = 1;
+  *(undefined4 *)&(ent->s).lerp.apos = 1;
+  SV_LinkEntity(ent);
   return;
 }
 
@@ -3134,48 +3133,48 @@ void __cdecl GMovingPlatforms::MoverLinkAndRotate(gentity_s *param_1,TagInfoLink
 
 int __thiscall
 GMovingPlatformClient::GetCharacterEntityInfo
-          (GMovingPlatformClient *this,int param_1,CharacterInfo *param_2)
+          (GMovingPlatformClient *this,int entId,CharacterInfo *outInfo)
 
 {
-  gclient_s *pgVar1;
-  gagent_s *pgVar2;
-  bool bVar3;
-  int iVar4;
-  EffectiveStance EVar5;
-  Bounds *pBVar6;
-  gentity_s *pgVar7;
+  gclient_s *ps;
+  gagent_s *ps_00;
+  bool bVar1;
+  int iVar2;
+  EffectiveStance EVar3;
+  Bounds *pBVar4;
+  gentity_s *es;
   
-  if (param_2 == (CharacterInfo *)0x0) {
+  if (outInfo == (CharacterInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\movingplatforms\\g_moving_platforms.cpp"
                        ,0x60e,ASSERT_TYPE_ASSERT,"(outInfo)","%s");
   }
-  iVar4 = G_IsEntityInUse(param_1);
-  if (iVar4 != 0) {
-    pgVar7 = g_entities + param_1;
-    bVar3 = BG_IsCharacterEntity(&pgVar7->s);
-    if (bVar3) {
-      (param_2->angles).v[0] = (pgVar7->r).currentAngles.v[0];
-      (param_2->angles).v[1] = (pgVar7->r).currentAngles.v[1];
-      (param_2->angles).v[2] = (pgVar7->r).currentAngles.v[2];
-      (param_2->origin).v[0] = (pgVar7->r).currentOrigin.v[0];
-      (param_2->origin).v[1] = (pgVar7->r).currentOrigin.v[1];
-      (param_2->origin).v[2] = (pgVar7->r).currentOrigin.v[2];
-      pgVar1 = pgVar7->client;
-      if (pgVar1 != (gclient_s *)0x0) {
-        EVar5 = PM_GetEffectiveStance(&pgVar1->ps);
-        pBVar6 = BG_Suit_GetBounds((pgVar1->ps).suitIndex,EVar5);
-        param_2->bound = pBVar6;
+  iVar2 = G_IsEntityInUse(entId);
+  if (iVar2 != 0) {
+    es = g_entities + entId;
+    bVar1 = BG_IsCharacterEntity(&es->s);
+    if (bVar1) {
+      (outInfo->angles).v[0] = (es->r).currentAngles.v[0];
+      (outInfo->angles).v[1] = (es->r).currentAngles.v[1];
+      (outInfo->angles).v[2] = (es->r).currentAngles.v[2];
+      (outInfo->origin).v[0] = (es->r).currentOrigin.v[0];
+      (outInfo->origin).v[1] = (es->r).currentOrigin.v[1];
+      (outInfo->origin).v[2] = (es->r).currentOrigin.v[2];
+      ps = es->client;
+      if (ps != (gclient_s *)0x0) {
+        EVar3 = PM_GetEffectiveStance(&ps->ps);
+        pBVar4 = BG_Suit_GetBounds((ps->ps).suitIndex,EVar3);
+        outInfo->bound = pBVar4;
         return 1;
       }
-      pgVar2 = pgVar7->agent;
-      if (pgVar2 != (gagent_s *)0x0) {
-        EVar5 = PM_GetEffectiveStance(&pgVar2->playerState);
-        pBVar6 = BG_Suit_GetBounds((pgVar2->playerState).suitIndex,EVar5);
-        param_2->bound = pBVar6;
+      ps_00 = es->agent;
+      if (ps_00 != (gagent_s *)0x0) {
+        EVar3 = PM_GetEffectiveStance(&ps_00->playerState);
+        pBVar4 = BG_Suit_GetBounds((ps_00->playerState).suitIndex,EVar3);
+        outInfo->bound = pBVar4;
         return 1;
       }
-      param_2->bound = &playerBox;
+      outInfo->bound = &playerBox;
       return 1;
     }
   }
@@ -3203,31 +3202,30 @@ GMovingPlatformClient::GetCharacterEntityInfo
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 int __thiscall
-GMovingPlatformClient::GetMoverEntityInfo
-          (GMovingPlatformClient *this,int param_1,MoverInfo *param_2)
+GMovingPlatformClient::GetMoverEntityInfo(GMovingPlatformClient *this,int entId,MoverInfo *outInfo)
 
 {
   int iVar1;
   gentity_s *pgVar2;
   
-  if (param_2 == (MoverInfo *)0x0) {
+  if (outInfo == (MoverInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\movingplatforms\\g_moving_platforms.cpp"
                        ,0x62a,ASSERT_TYPE_ASSERT,"(outInfo)","%s");
   }
-  iVar1 = G_IsEntityInUse(param_1);
+  iVar1 = G_IsEntityInUse(entId);
   if (iVar1 == 0) {
     return 0;
   }
-  pgVar2 = g_entities + param_1;
-  (param_2->angles).v[0] = (pgVar2->r).currentAngles.v[0];
-  (param_2->angles).v[1] = (pgVar2->r).currentAngles.v[1];
-  (param_2->angles).v[2] = (pgVar2->r).currentAngles.v[2];
-  (param_2->origin).v[0] = (pgVar2->r).currentOrigin.v[0];
-  (param_2->origin).v[1] = (pgVar2->r).currentOrigin.v[1];
-  (param_2->origin).v[2] = (pgVar2->r).currentOrigin.v[2];
-  param_2->entNum = (int)(pgVar2->s).number;
-  param_2->brushId = (int)(pgVar2->s).index;
+  pgVar2 = g_entities + entId;
+  (outInfo->angles).v[0] = (pgVar2->r).currentAngles.v[0];
+  (outInfo->angles).v[1] = (pgVar2->r).currentAngles.v[1];
+  (outInfo->angles).v[2] = (pgVar2->r).currentAngles.v[2];
+  (outInfo->origin).v[0] = (pgVar2->r).currentOrigin.v[0];
+  (outInfo->origin).v[1] = (pgVar2->r).currentOrigin.v[1];
+  (outInfo->origin).v[2] = (pgVar2->r).currentOrigin.v[2];
+  outInfo->entNum = (int)(pgVar2->s).number;
+  outInfo->brushId = (int)(pgVar2->s).index;
   return 1;
 }
 
@@ -3257,21 +3255,21 @@ GMovingPlatformClient::GetMoverEntityInfo
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 bool __thiscall
-GMovingPlatformClient::IsMovingPlatformMoving(GMovingPlatformClient *this,int param_1)
+GMovingPlatformClient::IsMovingPlatformMoving(GMovingPlatformClient *this,int entityNum)
 
 {
-  if (0x7ff < (uint)param_1) {
+  if (0x7ff < (uint)entityNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\movingplatforms\\g_moving_platforms.cpp"
                        ,0x63c,ASSERT_TYPE_ASSERT,"(unsigned)( entityNum ) < (unsigned)( ( 2048 ) )",
                        "entityNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  if ((((g_entities[param_1].moverInfo.m_deltaAngles.v[0] == 0.0) &&
-       (g_entities[param_1].moverInfo.m_deltaAngles.v[1] == 0.0)) &&
-      (g_entities[param_1].moverInfo.m_deltaAngles.v[2] == 0.0)) &&
-     (((g_entities[param_1].moverInfo.m_deltaOrigin.v[0] == 0.0 &&
-       (g_entities[param_1].moverInfo.m_deltaOrigin.v[1] == 0.0)) &&
-      (g_entities[param_1].moverInfo.m_deltaOrigin.v[2] == 0.0)))) {
+  if ((((g_entities[entityNum].moverInfo.m_deltaAngles.v[0] == 0.0) &&
+       (g_entities[entityNum].moverInfo.m_deltaAngles.v[1] == 0.0)) &&
+      (g_entities[entityNum].moverInfo.m_deltaAngles.v[2] == 0.0)) &&
+     (((g_entities[entityNum].moverInfo.m_deltaOrigin.v[0] == 0.0 &&
+       (g_entities[entityNum].moverInfo.m_deltaOrigin.v[1] == 0.0)) &&
+      (g_entities[entityNum].moverInfo.m_deltaOrigin.v[2] == 0.0)))) {
     return false;
   }
   return true;
@@ -3296,34 +3294,34 @@ GMovingPlatformClient::IsMovingPlatformMoving(GMovingPlatformClient *this,int pa
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __cdecl
-GMovingPlatforms::UpdateMoverPhysicsVelocity(gentity_s *param_1,vec3_t *param_2,vec3_t *param_3)
+GMovingPlatforms::UpdateMoverPhysicsVelocity(gentity_s *ent,vec3_t *prevOrigin,vec3_t *prevAngles)
 
 {
-  if (param_1 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\movingplatforms\\g_moving_platforms.cpp"
                        ,0x64e,ASSERT_TYPE_ASSERT,"( ent )","%s");
   }
-  if (((param_1->s).eType == ET_SCRIPTMOVER) &&
-     (((param_1->s).lerp.u.ragdollConstraint.useImpalingSpikeVFX & 0x200) != 0)) {
-    if (*(int *)&(param_1->s).lerp.pos != 0xc) {
+  if (((ent->s).eType == ET_SCRIPTMOVER) &&
+     (((ent->s).lerp.u.ragdollConstraint.useImpalingSpikeVFX & 0x200) != 0)) {
+    if (*(int *)&(ent->s).lerp.pos != 0xc) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\movingplatforms\\g_moving_platforms.cpp"
                          ,0x651,ASSERT_TYPE_ASSERT,
                          "( ent->s.lerp.pos.trType == TR_PHYSICS_SERVER_AUTH )","%s");
     }
-    if (*(int *)&(param_1->s).lerp.apos != 0xc) {
+    if (*(int *)&(ent->s).lerp.apos != 0xc) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\movingplatforms\\g_moving_platforms.cpp"
                          ,0x652,ASSERT_TYPE_ASSERT,
                          "( ent->s.lerp.apos.trType == TR_PHYSICS_SERVER_AUTH )","%s");
     }
-    (param_1->moverInfo).m_deltaOrigin.v[0] = (param_1->r).currentOrigin.v[0] - param_2->v[0];
-    (param_1->moverInfo).m_deltaOrigin.v[1] = (param_1->r).currentOrigin.v[1] - param_2->v[1];
-    (param_1->moverInfo).m_deltaOrigin.v[2] = (param_1->r).currentOrigin.v[2] - param_2->v[2];
-    (param_1->moverInfo).m_deltaAngles.v[0] = (param_1->r).currentAngles.v[0] - param_3->v[0];
-    (param_1->moverInfo).m_deltaAngles.v[1] = (param_1->r).currentAngles.v[1] - param_3->v[1];
-    (param_1->moverInfo).m_deltaAngles.v[2] = (param_1->r).currentAngles.v[2] - param_3->v[2];
+    (ent->moverInfo).m_deltaOrigin.v[0] = (ent->r).currentOrigin.v[0] - prevOrigin->v[0];
+    (ent->moverInfo).m_deltaOrigin.v[1] = (ent->r).currentOrigin.v[1] - prevOrigin->v[1];
+    (ent->moverInfo).m_deltaOrigin.v[2] = (ent->r).currentOrigin.v[2] - prevOrigin->v[2];
+    (ent->moverInfo).m_deltaAngles.v[0] = (ent->r).currentAngles.v[0] - prevAngles->v[0];
+    (ent->moverInfo).m_deltaAngles.v[1] = (ent->r).currentAngles.v[1] - prevAngles->v[1];
+    (ent->moverInfo).m_deltaAngles.v[2] = (ent->r).currentAngles.v[2] - prevAngles->v[2];
   }
   return;
 }
@@ -3347,15 +3345,15 @@ GMovingPlatforms::UpdateMoverPhysicsVelocity(gentity_s *param_1,vec3_t *param_2,
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __cdecl
-GMovingPlatforms::UpdateMoverInternalVelocity(gentity_s *param_1,vec3_t *param_2,vec3_t *param_3)
+GMovingPlatforms::UpdateMoverInternalVelocity(gentity_s *ent,vec3_t *prevOrigin,vec3_t *prevAngles)
 
 {
-  (param_1->moverInfo).m_deltaOrigin.v[0] = (param_1->r).currentOrigin.v[0] - param_2->v[0];
-  (param_1->moverInfo).m_deltaOrigin.v[1] = (param_1->r).currentOrigin.v[1] - param_2->v[1];
-  (param_1->moverInfo).m_deltaOrigin.v[2] = (param_1->r).currentOrigin.v[2] - param_2->v[2];
-  (param_1->moverInfo).m_deltaAngles.v[0] = (param_1->r).currentAngles.v[0] - param_3->v[0];
-  (param_1->moverInfo).m_deltaAngles.v[1] = (param_1->r).currentAngles.v[1] - param_3->v[1];
-  (param_1->moverInfo).m_deltaAngles.v[2] = (param_1->r).currentAngles.v[2] - param_3->v[2];
+  (ent->moverInfo).m_deltaOrigin.v[0] = (ent->r).currentOrigin.v[0] - prevOrigin->v[0];
+  (ent->moverInfo).m_deltaOrigin.v[1] = (ent->r).currentOrigin.v[1] - prevOrigin->v[1];
+  (ent->moverInfo).m_deltaOrigin.v[2] = (ent->r).currentOrigin.v[2] - prevOrigin->v[2];
+  (ent->moverInfo).m_deltaAngles.v[0] = (ent->r).currentAngles.v[0] - prevAngles->v[0];
+  (ent->moverInfo).m_deltaAngles.v[1] = (ent->r).currentAngles.v[1] - prevAngles->v[1];
+  (ent->moverInfo).m_deltaAngles.v[2] = (ent->r).currentAngles.v[2] - prevAngles->v[2];
   return;
 }
 
@@ -3390,12 +3388,12 @@ GMovingPlatforms::UpdateMoverInternalVelocity(gentity_s *param_1,vec3_t *param_2
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl GMovingPlatforms::RunMoverNonScriptedAnim(gentity_s *param_1)
+void __cdecl GMovingPlatforms::RunMoverNonScriptedAnim(gentity_s *ent)
 
 {
   bool bVar1;
-  DObj *pDVar2;
-  XAnimTree *pXVar3;
+  DObj *obj;
+  XAnimTree *pXVar2;
   undefined1 auStackY_108 [32];
   vec3_t local_c8;
   vec4_t local_b8;
@@ -3406,11 +3404,11 @@ void __cdecl GMovingPlatforms::RunMoverNonScriptedAnim(gentity_s *param_1)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_108;
-  if ((((param_1->tagInfo == (EntityTagInfo *)0x0) &&
-       (bVar1 = BgTrajectory::IsAnimatedTrajectory(&(param_1->s).lerp.pos), !bVar1)) &&
-      (pDVar2 = Com_GetServerDObjForEnt(param_1), pDVar2 != (DObj *)0x0)) &&
-     (pXVar3 = DObjGetTree(pDVar2), pXVar3 != (XAnimTree *)0x0)) {
-    XAnimCalcDelta3D(pDVar2,0,XANIM_SUBTREE_DEFAULT,0,&local_b8,&local_c8,true);
+  if ((((ent->tagInfo == (EntityTagInfo *)0x0) &&
+       (bVar1 = BgTrajectory::IsAnimatedTrajectory(&(ent->s).lerp.pos), !bVar1)) &&
+      (obj = Com_GetServerDObjForEnt(ent), obj != (DObj *)0x0)) &&
+     (pXVar2 = DObjGetTree(obj), pXVar2 != (XAnimTree *)0x0)) {
+    XAnimCalcDelta3D(obj,0,XANIM_SUBTREE_DEFAULT,0,&local_b8,&local_c8,true);
     if ((local_b8.v[3] == 1.0) || (local_b8.v[3] == -1.0)) {
       bVar1 = false;
     }
@@ -3419,22 +3417,22 @@ void __cdecl GMovingPlatforms::RunMoverNonScriptedAnim(gentity_s *param_1)
     }
     if (bVar1) {
       QuatToAxis(&local_b8,&local_68);
-      AnglesToAxis(&(param_1->r).currentAngles,(tmat33_t<vec3_t> *)&local_98);
+      AnglesToAxis(&(ent->r).currentAngles,(tmat33_t<vec3_t> *)&local_98);
       MatrixMultiply(&local_68,(tmat33_t<vec3_t> *)&local_98,&local_40);
-      AxisToAngles(&local_40,&(param_1->r).currentAngles);
+      AxisToAngles(&local_40,&(ent->r).currentAngles);
     }
     if (local_c8.v[0] * local_c8.v[0] + local_c8.v[1] * local_c8.v[1] +
         local_c8.v[2] * local_c8.v[2] == 0.0) {
       if (bVar1) {
-        G_SetAngle(param_1,&(param_1->r).currentAngles,true,true);
+        G_SetAngle(ent,&(ent->r).currentAngles,true,true);
       }
     }
     else {
-      AnglesAndOriginToMatrix43(&(param_1->r).currentAngles,&(param_1->r).currentOrigin,&local_98);
+      AnglesAndOriginToMatrix43(&(ent->r).currentAngles,&(ent->r).currentOrigin,&local_98);
       MatrixTransformVector43(&local_c8,&local_98,&local_a8);
-      G_SetOriginAndAngle(param_1,&local_a8,&(param_1->r).currentAngles,true,true);
-      if ((param_1->r).isLinked != '\0') {
-        SV_LinkEntity(param_1);
+      G_SetOriginAndAngle(ent,&local_a8,&(ent->r).currentAngles,true,true);
+      if ((ent->r).isLinked != '\0') {
+        SV_LinkEntity(ent);
       }
     }
   }
@@ -3461,47 +3459,47 @@ void __cdecl GMovingPlatforms::RunMoverNonScriptedAnim(gentity_s *param_1)
 
 bool __cdecl
 GMovingPlatforms::ComputeMovingPlatformEntityDeltas
-          (gentity_s *param_1,vec3_t *param_2,vec3_t *param_3,vec3_t *param_4,vec3_t *param_5,
-          bool param_6)
+          (gentity_s *ent,vec3_t *prevOrigin,vec3_t *prevAngles,vec3_t *outDeltaOrigin,
+          vec3_t *outDeltaAngles,bool warp)
 
 {
   bool bVar1;
   int iVar2;
   
-  *(undefined8 *)param_4 = 0;
-  param_4->v[2] = 0.0;
-  *(undefined8 *)param_5 = 0;
-  param_5->v[2] = 0.0;
-  if (param_1->tagInfo == (EntityTagInfo *)0x0) {
-    bVar1 = BgTrajectory::IsAnimatedTrajectory(&(param_1->s).lerp.pos);
+  *(undefined8 *)outDeltaOrigin = 0;
+  outDeltaOrigin->v[2] = 0.0;
+  *(undefined8 *)outDeltaAngles = 0;
+  outDeltaAngles->v[2] = 0.0;
+  if (ent->tagInfo == (EntityTagInfo *)0x0) {
+    bVar1 = BgTrajectory::IsAnimatedTrajectory(&(ent->s).lerp.pos);
     if (bVar1) {
       return false;
     }
   }
   else {
-    iVar2 = GMovingPlatformClient::CanPush(param_1);
+    iVar2 = GMovingPlatformClient::CanPush(ent);
     if (iVar2 == 0) {
       return false;
     }
-    if (param_6) {
-      G_GeneralLink(param_1);
+    if (warp) {
+      G_GeneralLink(ent);
     }
     else {
-      G_GeneralLinkNoWarp(param_1);
+      G_GeneralLinkNoWarp(ent);
     }
-    param_4->v[0] = (param_1->r).currentOrigin.v[0] - param_2->v[0];
-    param_4->v[1] = (param_1->r).currentOrigin.v[1] - param_2->v[1];
-    param_4->v[2] = (param_1->r).currentOrigin.v[2] - param_2->v[2];
-    param_5->v[0] = (param_1->r).currentAngles.v[0] - param_3->v[0];
-    param_5->v[1] = (param_1->r).currentAngles.v[1] - param_3->v[1];
-    param_5->v[2] = (param_1->r).currentAngles.v[2] - param_3->v[2];
-    (param_1->r).currentOrigin.v[0] = param_2->v[0];
-    (param_1->r).currentOrigin.v[1] = param_2->v[1];
-    (param_1->r).currentOrigin.v[2] = param_2->v[2];
-    (param_1->r).currentAngles.v[0] = param_3->v[0];
-    (param_1->r).currentAngles.v[1] = param_3->v[1];
-    (param_1->r).currentAngles.v[2] = param_3->v[2];
-    SV_LinkEntity(param_1);
+    outDeltaOrigin->v[0] = (ent->r).currentOrigin.v[0] - prevOrigin->v[0];
+    outDeltaOrigin->v[1] = (ent->r).currentOrigin.v[1] - prevOrigin->v[1];
+    outDeltaOrigin->v[2] = (ent->r).currentOrigin.v[2] - prevOrigin->v[2];
+    outDeltaAngles->v[0] = (ent->r).currentAngles.v[0] - prevAngles->v[0];
+    outDeltaAngles->v[1] = (ent->r).currentAngles.v[1] - prevAngles->v[1];
+    outDeltaAngles->v[2] = (ent->r).currentAngles.v[2] - prevAngles->v[2];
+    (ent->r).currentOrigin.v[0] = prevOrigin->v[0];
+    (ent->r).currentOrigin.v[1] = prevOrigin->v[1];
+    (ent->r).currentOrigin.v[2] = prevOrigin->v[2];
+    (ent->r).currentAngles.v[0] = prevAngles->v[0];
+    (ent->r).currentAngles.v[1] = prevAngles->v[1];
+    (ent->r).currentAngles.v[2] = prevAngles->v[2];
+    SV_LinkEntity(ent);
   }
   return true;
 }
@@ -3541,14 +3539,14 @@ GMovingPlatforms::ComputeMovingPlatformEntityDeltas
 
 void __cdecl
 GMovingPlatforms::UpdateMovingPlatformEntityInternal
-          (gentity_s *param_1,vec3_t *param_2,vec3_t *param_3)
+          (gentity_s *ent,vec3_t *deltaOrigin,vec3_t *deltaAngles)
 
 {
   EntityTagInfo *pEVar1;
   bool bVar2;
   int iVar3;
   GEntityHandlerList *pGVar4;
-  TagInfoUnion *pTVar5;
+  TagInfoUnion *tr;
   undefined1 auStackY_c8 [32];
   tmat33_t<vec3_t> local_98;
   undefined1 local_70 [48];
@@ -3556,7 +3554,7 @@ GMovingPlatforms::UpdateMovingPlatformEntityInternal
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_c8;
-  if (*(int *)&(param_1->s).lerp.pos == 0x16) {
+  if (*(int *)&(ent->s).lerp.pos == 0x16) {
     bVar2 = Com_GameMode_SupportsFeature(ANIMATED_TRAJECTORIES);
     if (!bVar2) {
                     /* WARNING: Subroutine does not return */
@@ -3565,36 +3563,36 @@ GMovingPlatforms::UpdateMovingPlatformEntityInternal
                          "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::ANIMATED_TRAJECTORIES ))"
                          ,"%s");
     }
-    GTrajectory::GTrajectory((GTrajectory *)&local_98._s_1,param_1);
-    if ((param_1->s).eType != ET_SCRIPTMOVER) {
+    GTrajectory::GTrajectory((GTrajectory *)&local_98._s_1,ent);
+    if ((ent->s).eType != ET_SCRIPTMOVER) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\movingplatforms\\g_moving_platforms.cpp"
                          ,0x6ca,ASSERT_TYPE_ASSERT,"(ent->s.eType == ET_SCRIPTMOVER)","%s");
     }
-    iVar3 = (param_1->s).lerp.u.anonymous.data[5];
+    iVar3 = (ent->s).lerp.u.anonymous.data[5];
     if (iVar3 < 1) {
-      iVar3 = level.time;
+      iVar3 = ::level.time;
     }
     BgTrajectory::EvaluateTrajectories
-              ((BgTrajectory *)&local_98._s_1,iVar3,&(param_1->r).currentOrigin,
-               &(param_1->r).currentAngles);
-    SV_LinkEntity(param_1);
+              ((BgTrajectory *)&local_98._s_1,iVar3,&(ent->r).currentOrigin,&(ent->r).currentAngles)
+    ;
+    SV_LinkEntity(ent);
   }
   else {
-    if (param_1->tagInfo != (EntityTagInfo *)0x0) {
-      iVar3 = GMovingPlatformClient::CanPush(param_1);
+    if (ent->tagInfo != (EntityTagInfo *)0x0) {
+      iVar3 = GMovingPlatformClient::CanPush(ent);
       if (iVar3 == 0) {
         bVar2 = Com_GameMode_SupportsFeature(ENTITY_LINKED_ROTATION);
-        if ((!bVar2) || (param_1->tagInfo->animScriptedDataInUse != false)) {
-          G_GeneralLink(param_1);
+        if ((!bVar2) || (ent->tagInfo->animScriptedDataInUse != false)) {
+          G_GeneralLink(ent);
           return;
         }
-        if (param_1->tagInfo == (EntityTagInfo *)0x0) {
+        if (ent->tagInfo == (EntityTagInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_entity_tag.h",0x3b,
                              ASSERT_TYPE_ASSERT,"( ent->tagInfo )","%s");
         }
-        if (param_1->tagInfo->animScriptedDataInUse == false) {
+        if (ent->tagInfo->animScriptedDataInUse == false) {
           bVar2 = Com_GameMode_SupportsFeature(ENTITY_LINKED_ROTATION);
           if (!bVar2) {
                     /* WARNING: Subroutine does not return */
@@ -3603,47 +3601,47 @@ GMovingPlatforms::UpdateMovingPlatformEntityInternal
                                "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::ENTITY_LINKED_ROTATION ))"
                                ,"%s\n\tLinked rotation data is not available in this game mode");
           }
-          pEVar1 = param_1->tagInfo;
-          pTVar5 = &pEVar1->extraDataUnion;
-          if (pTVar5 != (TagInfoUnion *)0x0) {
-            if (((param_1->s).eType == ET_SCRIPTMOVER) &&
+          pEVar1 = ent->tagInfo;
+          tr = &pEVar1->extraDataUnion;
+          if (tr != (TagInfoUnion *)0x0) {
+            if (((ent->s).eType == ET_SCRIPTMOVER) &&
                ((pEVar1->extraDataUnion).linkedRotation.hasLinkedRotation != false)) {
               bVar2 = Com_GameMode_SupportsFeature(ENTITY_LINKED_ROTATION);
               if (bVar2) {
-                G_CalcFixedLinkTargetAxis(param_1,(tmat43_t<vec3_t> *)local_70);
-                iVar3 = G_VerifyLinkedMoveTarget(param_1,(vec3_t *)(local_70 + 0x24),0x811);
+                G_CalcFixedLinkTargetAxis(ent,(tmat43_t<vec3_t> *)local_70);
+                iVar3 = G_VerifyLinkedMoveTarget(ent,(vec3_t *)(local_70 + 0x24),0x811);
                 if (iVar3 != 0) {
-                  (param_1->r).currentOrigin.v[0] = (float)local_70._36_4_;
-                  (param_1->r).currentOrigin.v[2] = (float)local_70._44_4_;
-                  (param_1->r).currentOrigin.v[1] = (float)local_70._40_4_;
+                  (ent->r).currentOrigin.v[0] = (float)local_70._36_4_;
+                  (ent->r).currentOrigin.v[2] = (float)local_70._44_4_;
+                  (ent->r).currentOrigin.v[1] = (float)local_70._40_4_;
                 }
-                if (*(uint *)pTVar5 < 2) {
+                if (*(uint *)tr < 2) {
                   AnglesToAxis((vec3_t *)((longlong)&pEVar1->extraDataUnion + 0xc),&local_98);
                   MatrixMultiply(&local_98,(tmat33_t<vec3_t> *)local_70,&local_40);
-                  AxisToAngles(&local_40,&(param_1->r).currentAngles);
-                  G_SetOriginAndAngle(param_1,&(param_1->r).currentOrigin,
-                                      &(param_1->r).currentAngles,true,true);
+                  AxisToAngles(&local_40,&(ent->r).currentAngles);
+                  G_SetOriginAndAngle(ent,&(ent->r).currentOrigin,&(ent->r).currentAngles,true,true)
+                  ;
                 }
                 else {
                   BgTrajectory::LegacyEvaluateTrajectory
-                            ((trajectory_t_secure *)&pTVar5->linkedRotation,level.time,
-                             &(param_1->r).currentAngles);
-                  AnglesToAxis(&(param_1->r).currentAngles,&local_98);
+                            ((trajectory_t_secure *)&tr->linkedRotation,::level.time,
+                             &(ent->r).currentAngles);
+                  AnglesToAxis(&(ent->r).currentAngles,&local_98);
                   MatrixMultiply(&local_98,(tmat33_t<vec3_t> *)local_70,&local_40);
-                  AxisToAngles(&local_40,&(param_1->r).currentAngles);
-                  G_SetOriginAndAngle(param_1,&(param_1->r).currentOrigin,
-                                      &(param_1->r).currentAngles,true,true);
+                  AxisToAngles(&local_40,&(ent->r).currentAngles);
+                  G_SetOriginAndAngle(ent,&(ent->r).currentOrigin,&(ent->r).currentAngles,true,true)
+                  ;
                   if (*(int *)((longlong)&pEVar1->extraDataUnion + 8) +
-                      *(int *)((longlong)&pEVar1->extraDataUnion + 4) <= level.time) {
-                    pGVar4 = G_Main_GetEntHandlerList(param_1);
+                      *(int *)((longlong)&pEVar1->extraDataUnion + 4) <= ::level.time) {
+                    pGVar4 = G_Main_GetEntHandlerList(ent);
                     if (pGVar4->reached != (_func___cdecl_void_gentity_s_ptr *)0x0) {
-                      (*pGVar4->reached)(param_1);
+                      (*pGVar4->reached)(ent);
                     }
                   }
                 }
-                *(undefined4 *)&(param_1->s).lerp.pos = 1;
-                *(undefined4 *)&(param_1->s).lerp.apos = 1;
-                SV_LinkEntity(param_1);
+                *(undefined4 *)&(ent->s).lerp.pos = 1;
+                *(undefined4 *)&(ent->s).lerp.apos = 1;
+                SV_LinkEntity(ent);
                 return;
               }
                     /* WARNING: Subroutine does not return */
@@ -3652,7 +3650,7 @@ GMovingPlatforms::UpdateMovingPlatformEntityInternal
                                  "( Com_GameMode_SupportsFeature( Com_GameMode_Feature::ENTITY_LINKED_ROTATION ) )"
                                  ,"%s");
             }
-            G_GeneralLink(param_1);
+            G_GeneralLink(ent);
             return;
           }
                     /* WARNING: Subroutine does not return */
@@ -3665,12 +3663,12 @@ GMovingPlatforms::UpdateMovingPlatformEntityInternal
                            "%s\n\tLinked rotation data is not valid on linked entities that are animscripted.  They share the same memory space.\n"
                           );
       }
-      if (10000.0 < param_2->v[0] * param_2->v[0] + param_2->v[1] * param_2->v[1] +
-                    param_2->v[2] * param_2->v[2]) {
-        G_PhysicsObject_WarpToCurrentTransform(param_1,false);
+      if (10000.0 < deltaOrigin->v[0] * deltaOrigin->v[0] + deltaOrigin->v[1] * deltaOrigin->v[1] +
+                    deltaOrigin->v[2] * deltaOrigin->v[2]) {
+        G_PhysicsObject_WarpToCurrentTransform(ent,false);
       }
     }
-    MoverTeam(param_1,param_2,param_3);
+    MoverTeam(ent,deltaOrigin,deltaAngles);
   }
   return;
 }
@@ -3707,24 +3705,24 @@ GMovingPlatforms::UpdateMovingPlatformEntityInternal
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl GMovingPlatforms::UpdateMovingPlatformEntity(gentity_s *param_1)
+void __cdecl GMovingPlatforms::UpdateMovingPlatformEntity(gentity_s *ent)
 
 {
-  trajectory_t_secure *ptVar1;
-  dvar_t *pdVar2;
+  trajectory_t_secure *trajectory;
+  dvar_t *pdVar1;
+  bool bVar2;
   bool bVar3;
-  bool bVar4;
-  int iVar5;
-  GHandler *pGVar6;
-  DObj *pDVar7;
-  XAnimTree *pXVar8;
+  int iVar4;
+  GHandler *handler;
+  DObj *obj;
+  XAnimTree *pXVar5;
+  float fVar6;
+  float fVar7;
+  float fVar8;
   float fVar9;
   float fVar10;
   float fVar11;
   float fVar12;
-  float fVar13;
-  float fVar14;
-  float fVar15;
   undefined1 auStackY_198 [32];
   vec3_t local_158;
   vec3_t local_148;
@@ -3735,102 +3733,101 @@ void __cdecl GMovingPlatforms::UpdateMovingPlatformEntity(gentity_s *param_1)
   ulonglong local_a8;
   
   local_a8 = __security_cookie ^ (ulonglong)auStackY_198;
-  fVar10 = (param_1->r).currentOrigin.v[0];
-  fVar11 = (param_1->r).currentOrigin.v[1];
-  fVar12 = (param_1->r).currentOrigin.v[2];
-  fVar13 = (param_1->r).currentAngles.v[0];
-  fVar14 = (param_1->r).currentAngles.v[1];
-  fVar15 = (param_1->r).currentAngles.v[2];
-  bVar3 = Com_GameMode_SupportsFeature(ENTITY_SCRIPTED_ANIMATION);
-  fVar9 = 0.0;
-  if (!bVar3) goto LAB_140d59df3;
-  if (param_1->scripted == (EntityAnimScript *)0x0) {
-    if ((((param_1->tagInfo == (EntityTagInfo *)0x0) &&
-         (bVar3 = BgTrajectory::IsAnimatedTrajectory(&(param_1->s).lerp.pos), !bVar3)) &&
-        (pDVar7 = Com_GetServerDObjForEnt(param_1), pDVar7 != (DObj *)0x0)) &&
-       (pXVar8 = DObjGetTree(pDVar7), pXVar8 != (XAnimTree *)0x0)) {
-      XAnimCalcDelta3D(pDVar7,0,XANIM_SUBTREE_DEFAULT,0,&local_138,&local_158,true);
+  fVar7 = (ent->r).currentOrigin.v[0];
+  fVar8 = (ent->r).currentOrigin.v[1];
+  fVar9 = (ent->r).currentOrigin.v[2];
+  fVar10 = (ent->r).currentAngles.v[0];
+  fVar11 = (ent->r).currentAngles.v[1];
+  fVar12 = (ent->r).currentAngles.v[2];
+  bVar2 = Com_GameMode_SupportsFeature(ENTITY_SCRIPTED_ANIMATION);
+  fVar6 = 0.0;
+  if (!bVar2) goto LAB_140d59df3;
+  if (ent->scripted == (EntityAnimScript *)0x0) {
+    if ((((ent->tagInfo == (EntityTagInfo *)0x0) &&
+         (bVar2 = BgTrajectory::IsAnimatedTrajectory(&(ent->s).lerp.pos), !bVar2)) &&
+        (obj = Com_GetServerDObjForEnt(ent), obj != (DObj *)0x0)) &&
+       (pXVar5 = DObjGetTree(obj), pXVar5 != (XAnimTree *)0x0)) {
+      XAnimCalcDelta3D(obj,0,XANIM_SUBTREE_DEFAULT,0,&local_138,&local_158,true);
       if ((local_138.v[3] == 1.0) || (local_138.v[3] == -1.0)) {
-        bVar3 = false;
+        bVar2 = false;
       }
       else {
-        bVar3 = true;
+        bVar2 = true;
       }
-      bVar4 = local_158.v[0] * local_158.v[0] + local_158.v[1] * local_158.v[1] +
-              local_158.v[2] * local_158.v[2] == fVar9;
-      if (bVar3) {
+      bVar3 = local_158.v[0] * local_158.v[0] + local_158.v[1] * local_158.v[1] +
+              local_158.v[2] * local_158.v[2] == fVar6;
+      if (bVar2) {
         QuatToAxis(&local_138,&local_f8);
-        AnglesToAxis(&(param_1->r).currentAngles,(tmat33_t<vec3_t> *)&local_128);
+        AnglesToAxis(&(ent->r).currentAngles,(tmat33_t<vec3_t> *)&local_128);
         MatrixMultiply(&local_f8,(tmat33_t<vec3_t> *)&local_128,&local_d0);
-        AxisToAngles(&local_d0,&(param_1->r).currentAngles);
+        AxisToAngles(&local_d0,&(ent->r).currentAngles);
       }
-      if (bVar4) {
-        if (bVar3) {
-          G_SetAngle(param_1,&(param_1->r).currentAngles,true,true);
+      if (bVar3) {
+        if (bVar2) {
+          G_SetAngle(ent,&(ent->r).currentAngles,true,true);
         }
       }
       else {
-        AnglesAndOriginToMatrix43
-                  (&(param_1->r).currentAngles,&(param_1->r).currentOrigin,&local_128);
+        AnglesAndOriginToMatrix43(&(ent->r).currentAngles,&(ent->r).currentOrigin,&local_128);
         MatrixTransformVector43(&local_158,&local_128,&local_148);
-        G_SetOriginAndAngle(param_1,&local_148,&(param_1->r).currentAngles,true,true);
-        if ((param_1->r).isLinked != '\0') {
-          SV_LinkEntity(param_1);
+        G_SetOriginAndAngle(ent,&local_148,&(ent->r).currentAngles,true,true);
+        if ((ent->r).isLinked != '\0') {
+          SV_LinkEntity(ent);
         }
       }
     }
     goto LAB_140d59df3;
   }
-  G_Animscripted_Think(param_1);
-  ptVar1 = &(param_1->s).lerp.pos;
-  bVar3 = Com_IsRagdollTrajectory(ptVar1);
-  pdVar2 = DVARBOOL_g_useCheapScriptedMoversForLargeMap;
+  G_Animscripted_Think(ent);
+  trajectory = &(ent->s).lerp.pos;
+  bVar2 = Com_IsRagdollTrajectory(trajectory);
+  pdVar1 = DVARBOOL_g_useCheapScriptedMoversForLargeMap;
   if (DVARBOOL_g_useCheapScriptedMoversForLargeMap == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_g_useCheapScriptedMoversForLargeMap);
-  if ((pdVar2->current).enabled == false) {
+  if ((pdVar1->current).enabled == false) {
 LAB_140d59af9:
-    bVar4 = true;
+    bVar3 = true;
   }
   else {
-    pGVar6 = GHandler::getHandler();
-    bVar4 = BG_IsGameTypeQuick_BR((BgHandler *)pGVar6);
-    if (!bVar4) goto LAB_140d59af9;
-    bVar4 = false;
+    handler = GHandler::getHandler();
+    bVar3 = BG_IsGameTypeQuick_BR((BgHandler *)handler);
+    if (!bVar3) goto LAB_140d59af9;
+    bVar3 = false;
   }
-  G_SetOriginAndAngle(param_1,&(param_1->r).currentOrigin,&(param_1->r).currentAngles,true,bVar4);
-  SV_LinkEntity(param_1);
-  if (param_1->scripted != (EntityAnimScript *)0x0) {
-    *(undefined4 *)ptVar1 = 1;
-    *(undefined4 *)&(param_1->s).lerp.apos = 1;
-    G_Main_RunThink(param_1);
-    if (bVar3) {
-      *(undefined4 *)ptVar1 = 0x17;
-      *(undefined4 *)&(param_1->s).lerp.apos = 0x17;
+  G_SetOriginAndAngle(ent,&(ent->r).currentOrigin,&(ent->r).currentAngles,true,bVar3);
+  SV_LinkEntity(ent);
+  if (ent->scripted != (EntityAnimScript *)0x0) {
+    *(undefined4 *)trajectory = 1;
+    *(undefined4 *)&(ent->s).lerp.apos = 1;
+    G_Main_RunThink(ent);
+    if (bVar2) {
+      *(undefined4 *)trajectory = 0x17;
+      *(undefined4 *)&(ent->s).lerp.apos = 0x17;
     }
-    (param_1->moverInfo).m_deltaOrigin.v[0] = (param_1->r).currentOrigin.v[0] - fVar10;
-    (param_1->moverInfo).m_deltaOrigin.v[1] = (param_1->r).currentOrigin.v[1] - fVar11;
-    (param_1->moverInfo).m_deltaOrigin.v[2] = (param_1->r).currentOrigin.v[2] - fVar12;
-    (param_1->moverInfo).m_deltaAngles.v[0] = (param_1->r).currentAngles.v[0] - fVar13;
-    (param_1->moverInfo).m_deltaAngles.v[1] = (param_1->r).currentAngles.v[1] - fVar14;
-    (param_1->moverInfo).m_deltaAngles.v[2] = (param_1->r).currentAngles.v[2] - fVar15;
+    (ent->moverInfo).m_deltaOrigin.v[0] = (ent->r).currentOrigin.v[0] - fVar7;
+    (ent->moverInfo).m_deltaOrigin.v[1] = (ent->r).currentOrigin.v[1] - fVar8;
+    (ent->moverInfo).m_deltaOrigin.v[2] = (ent->r).currentOrigin.v[2] - fVar9;
+    (ent->moverInfo).m_deltaAngles.v[0] = (ent->r).currentAngles.v[0] - fVar10;
+    (ent->moverInfo).m_deltaAngles.v[1] = (ent->r).currentAngles.v[1] - fVar11;
+    (ent->moverInfo).m_deltaAngles.v[2] = (ent->r).currentAngles.v[2] - fVar12;
     return;
   }
-  if (bVar3) {
-    *(undefined4 *)ptVar1 = 0x17;
-    *(undefined4 *)&(param_1->s).lerp.apos = 0x17;
+  if (bVar2) {
+    *(undefined4 *)trajectory = 0x17;
+    *(undefined4 *)&(ent->s).lerp.apos = 0x17;
   }
   else {
-    if (*(int *)ptVar1 != 0) {
+    if (*(int *)trajectory != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\movingplatforms\\g_moving_platforms.cpp"
                          ,0x73a,ASSERT_TYPE_ASSERT,
                          "( isRagdoll || ent->s.lerp.pos.trType == TR_STATIONARY )","%s");
     }
-    if (*(int *)&(param_1->s).lerp.apos != 0) {
+    if (*(int *)&(ent->s).lerp.apos != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\movingplatforms\\g_moving_platforms.cpp"
                          ,0x73b,ASSERT_TYPE_ASSERT,
@@ -3838,49 +3835,49 @@ LAB_140d59af9:
     }
   }
 LAB_140d59df3:
-  bVar3 = IsEntityKeyframedMover(param_1);
-  local_158.v[0] = fVar9;
-  local_158.v[1] = fVar9;
-  local_158.v[2] = fVar9;
-  local_148.v[0] = fVar9;
-  local_148.v[1] = fVar9;
-  local_148.v[2] = fVar9;
-  if (param_1->tagInfo == (EntityTagInfo *)0x0) {
-    BgTrajectory::IsAnimatedTrajectory(&(param_1->s).lerp.pos);
+  bVar2 = IsEntityKeyframedMover(ent);
+  local_158.v[0] = fVar6;
+  local_158.v[1] = fVar6;
+  local_158.v[2] = fVar6;
+  local_148.v[0] = fVar6;
+  local_148.v[1] = fVar6;
+  local_148.v[2] = fVar6;
+  if (ent->tagInfo == (EntityTagInfo *)0x0) {
+    BgTrajectory::IsAnimatedTrajectory(&(ent->s).lerp.pos);
   }
   else {
-    iVar5 = GMovingPlatformClient::CanPush(param_1);
-    if (iVar5 != 0) {
-      if (bVar3) {
-        G_GeneralLinkNoWarp(param_1);
+    iVar4 = GMovingPlatformClient::CanPush(ent);
+    if (iVar4 != 0) {
+      if (bVar2) {
+        G_GeneralLinkNoWarp(ent);
       }
       else {
-        G_GeneralLink(param_1);
+        G_GeneralLink(ent);
       }
-      local_158.v[0] = (param_1->r).currentOrigin.v[0] - fVar10;
-      local_158.v[1] = (param_1->r).currentOrigin.v[1] - fVar11;
-      local_158.v[2] = (param_1->r).currentOrigin.v[2] - fVar12;
-      local_148.v[0] = (param_1->r).currentAngles.v[0] - fVar13;
-      local_148.v[1] = (param_1->r).currentAngles.v[1] - fVar14;
-      fVar9 = (param_1->r).currentAngles.v[2];
-      (param_1->r).currentOrigin.v[0] = fVar10;
-      (param_1->r).currentOrigin.v[1] = fVar11;
-      (param_1->r).currentOrigin.v[2] = fVar12;
-      local_148.v[2] = fVar9 - fVar15;
-      (param_1->r).currentAngles.v[0] = fVar13;
-      (param_1->r).currentAngles.v[1] = fVar14;
-      (param_1->r).currentAngles.v[2] = fVar15;
-      SV_LinkEntity(param_1);
+      local_158.v[0] = (ent->r).currentOrigin.v[0] - fVar7;
+      local_158.v[1] = (ent->r).currentOrigin.v[1] - fVar8;
+      local_158.v[2] = (ent->r).currentOrigin.v[2] - fVar9;
+      local_148.v[0] = (ent->r).currentAngles.v[0] - fVar10;
+      local_148.v[1] = (ent->r).currentAngles.v[1] - fVar11;
+      fVar6 = (ent->r).currentAngles.v[2];
+      (ent->r).currentOrigin.v[0] = fVar7;
+      (ent->r).currentOrigin.v[1] = fVar8;
+      (ent->r).currentOrigin.v[2] = fVar9;
+      local_148.v[2] = fVar6 - fVar12;
+      (ent->r).currentAngles.v[0] = fVar10;
+      (ent->r).currentAngles.v[1] = fVar11;
+      (ent->r).currentAngles.v[2] = fVar12;
+      SV_LinkEntity(ent);
     }
   }
-  UpdateMovingPlatformEntityInternal(param_1,&local_158,&local_148);
-  (param_1->moverInfo).m_deltaOrigin.v[0] = (param_1->r).currentOrigin.v[0] - fVar10;
-  (param_1->moverInfo).m_deltaOrigin.v[1] = (param_1->r).currentOrigin.v[1] - fVar11;
-  (param_1->moverInfo).m_deltaOrigin.v[2] = (param_1->r).currentOrigin.v[2] - fVar12;
-  (param_1->moverInfo).m_deltaAngles.v[0] = (param_1->r).currentAngles.v[0] - fVar13;
-  (param_1->moverInfo).m_deltaAngles.v[1] = (param_1->r).currentAngles.v[1] - fVar14;
-  (param_1->moverInfo).m_deltaAngles.v[2] = (param_1->r).currentAngles.v[2] - fVar15;
-  G_Main_RunThink(param_1);
+  UpdateMovingPlatformEntityInternal(ent,&local_158,&local_148);
+  (ent->moverInfo).m_deltaOrigin.v[0] = (ent->r).currentOrigin.v[0] - fVar7;
+  (ent->moverInfo).m_deltaOrigin.v[1] = (ent->r).currentOrigin.v[1] - fVar8;
+  (ent->moverInfo).m_deltaOrigin.v[2] = (ent->r).currentOrigin.v[2] - fVar9;
+  (ent->moverInfo).m_deltaAngles.v[0] = (ent->r).currentAngles.v[0] - fVar10;
+  (ent->moverInfo).m_deltaAngles.v[1] = (ent->r).currentAngles.v[1] - fVar11;
+  (ent->moverInfo).m_deltaAngles.v[2] = (ent->r).currentAngles.v[2] - fVar12;
+  G_Main_RunThink(ent);
   return;
 }
 
@@ -3922,27 +3919,27 @@ LAB_140d59df3:
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 
-void __cdecl GMovingPlatforms::AnimScriptThink(gentity_s *param_1)
+void __cdecl GMovingPlatforms::AnimScriptThink(gentity_s *ent)
 
 {
   uint *puVar1;
   float fVar2;
   entityType_s eVar3;
-  tmat43_t<vec3_t> *ptVar4;
-  longlong lVar5;
+  tmat43_t<vec3_t> *in2;
+  longlong lVar4;
+  float fVar5;
   float fVar6;
   float fVar7;
   float fVar8;
-  float fVar9;
-  undefined1 auVar10 [16];
+  undefined1 auVar9 [16];
   AIActorInterface *this;
-  bool bVar11;
-  int iVar12;
-  XAnimTree *pXVar13;
-  DObj *pDVar14;
-  ai_agent_t *paVar15;
-  float fVar16;
-  float fVar17;
+  bool bVar10;
+  int iVar11;
+  XAnimTree *tree;
+  DObj *obj;
+  ai_agent_t *pAI;
+  float fVar12;
+  float goalWeight;
   undefined1 auStackY_208 [32];
   AIActorInterface AStack_1a8;
   AIActorInterface AStack_188;
@@ -3957,166 +3954,165 @@ void __cdecl GMovingPlatforms::AnimScriptThink(gentity_s *param_1)
   ulonglong uStack_88;
   
   uStack_88 = __security_cookie ^ (ulonglong)auStackY_208;
-  ptVar4 = &param_1->scripted->axis;
-  if (ptVar4 == (tmat43_t<vec3_t> *)0x0) {
+  in2 = &ent->scripted->axis;
+  if (in2 == (tmat43_t<vec3_t> *)0x0) {
     return;
   }
-  bVar11 = Com_GameMode_SupportsFeature(ENTITY_SCRIPTED_ANIMATION);
-  if (!bVar11) {
+  bVar10 = Com_GameMode_SupportsFeature(ENTITY_SCRIPTED_ANIMATION);
+  if (!bVar10) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_animscripted.cpp",0x17d,
                        ASSERT_TYPE_ASSERT,
                        "( Com_GameMode_SupportsFeature( Com_GameMode_Feature::ENTITY_SCRIPTED_ANIMATION ) )"
                        ,"%s");
   }
-  pXVar13 = G_Utils_GetEntAnimTree(param_1);
-  if ((pXVar13 == (XAnimTree *)0x0) || (*(short *)((longlong)ptVar4 + 0x48) == 0)) {
-    MT_Free(ptVar4,0x60);
-    eVar3 = (param_1->s).eType;
-    param_1->scripted = (EntityAnimScript *)0x0;
+  tree = G_Utils_GetEntAnimTree(ent);
+  if ((tree == (XAnimTree *)0x0) || (*(short *)((longlong)in2 + 0x48) == 0)) {
+    MT_Free(in2,0x60);
+    eVar3 = (ent->s).eType;
+    ent->scripted = (EntityAnimScript *)0x0;
     if (eVar3 != ET_SCRIPTMOVER) {
       return;
     }
-    puVar1 = &(param_1->s).lerp.u.ragdollConstraint.useImpalingSpikeVFX;
+    puVar1 = &(ent->s).lerp.u.ragdollConstraint.useImpalingSpikeVFX;
     *puVar1 = *puVar1 & 0xffffffbf;
     return;
   }
-  pDVar14 = Com_GetServerDObjForEnt(param_1);
-  XAnimCalcAbsDelta(pDVar14,0,XANIM_SUBTREE_DEFAULT,(uint)*(ushort *)((longlong)ptVar4 + 0x48),
-                    &vStack_c8,&vStack_138);
-  MatrixTransformVector43(&vStack_138,ptVar4,&vStack_158);
+  obj = Com_GetServerDObjForEnt(ent);
+  XAnimCalcAbsDelta(obj,0,XANIM_SUBTREE_DEFAULT,(uint)*(ushort *)((longlong)in2 + 0x48),&vStack_c8,
+                    &vStack_138);
+  MatrixTransformVector43(&vStack_138,in2,&vStack_158);
   QuatToAxis(&vStack_c8,(tmat33_t<vec3_t> *)&tStack_128);
-  MatrixMultiply((tmat33_t<vec3_t> *)&tStack_128,(tmat33_t<vec3_t> *)ptVar4,
+  MatrixMultiply((tmat33_t<vec3_t> *)&tStack_128,(tmat33_t<vec3_t> *)in2,
                  (tmat33_t<vec3_t> *)&tStack_f8);
   AxisToAngles((tmat33_t<vec3_t> *)&tStack_f8,&vStack_148);
-  if (*(char *)((longlong)ptVar4 + 0x4d) == '\x01') {
-    G_AnimScripted_Think_DeathPlant(param_1,pXVar13,&vStack_158,&vStack_148);
+  if (*(char *)((longlong)in2 + 0x4d) == '\x01') {
+    G_AnimScripted_Think_DeathPlant(ent,tree,&vStack_158,&vStack_148);
   }
-  if (level.frameDuration == 0) {
+  if (::level.frameDuration == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_level_locals.h",0x15d,
                        ASSERT_TYPE_ASSERT,"(level.frameDuration)",
                        "%s\n\tAccessing frame duration before it\'s been set");
   }
-  fVar17 = 1.0;
-  fVar6 = *(float *)(ptVar4 + 1) * *(float *)(ptVar4 + 1) +
-          *(float *)((longlong)ptVar4 + 0x34) * *(float *)((longlong)ptVar4 + 0x34) +
-          *(float *)((longlong)ptVar4 + 0x38) * *(float *)((longlong)ptVar4 + 0x38);
-  fVar16 = (float)level.frameDuration;
-  if (fVar6 != 0.0) {
-    if (fVar6 <= 0.0) {
+  goalWeight = 1.0;
+  fVar5 = *(float *)(in2 + 1) * *(float *)(in2 + 1) +
+          *(float *)((longlong)in2 + 0x34) * *(float *)((longlong)in2 + 0x34) +
+          *(float *)((longlong)in2 + 0x38) * *(float *)((longlong)in2 + 0x38);
+  fVar12 = (float)::level.frameDuration;
+  if (fVar5 != 0.0) {
+    if (fVar5 <= 0.0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vector.h",0x27f,
                          ASSERT_TYPE_SANITY,"( val > 0 )","%s");
     }
-    fVar2 = *(float *)(ptVar4 + 1);
-    auVar10 = vrsqrtss_avx(ZEXT416((uint)fVar6),ZEXT416((uint)fVar6));
-    fVar6 = fVar16 * 0.005 * auVar10._0_4_;
-    if (1.0 <= fVar6) {
+    fVar2 = *(float *)(in2 + 1);
+    auVar9 = vrsqrtss_avx(ZEXT416((uint)fVar5),ZEXT416((uint)fVar5));
+    fVar5 = fVar12 * 0.005 * auVar9._0_4_;
+    if (1.0 <= fVar5) {
       vStack_158.v[0] = fVar2 + vStack_158.v[0];
-      vStack_158.v[1] = vStack_158.v[1] + *(float *)((longlong)ptVar4 + 0x34);
-      vStack_158.v[2] = vStack_158.v[2] + *(float *)((longlong)ptVar4 + 0x38);
-      *(undefined8 *)(ptVar4 + 1) = 0;
-      *(undefined4 *)((longlong)ptVar4 + 0x38) = 0;
+      vStack_158.v[1] = vStack_158.v[1] + *(float *)((longlong)in2 + 0x34);
+      vStack_158.v[2] = vStack_158.v[2] + *(float *)((longlong)in2 + 0x38);
+      *(undefined8 *)(in2 + 1) = 0;
+      *(undefined4 *)((longlong)in2 + 0x38) = 0;
     }
     else {
-      fVar7 = fVar2 + vStack_158.v[0];
-      fVar8 = vStack_158.v[1] + *(float *)((longlong)ptVar4 + 0x34);
-      fVar9 = vStack_158.v[2] + *(float *)((longlong)ptVar4 + 0x38);
-      vStack_158.v[0] = fVar2 * fVar6 + vStack_158.v[0];
-      vStack_158.v[1] = vStack_158.v[1] + fVar6 * *(float *)((longlong)ptVar4 + 0x34);
-      vStack_158.v[2] = vStack_158.v[2] + fVar6 * *(float *)((longlong)ptVar4 + 0x38);
-      *(float *)(ptVar4 + 1) = fVar7 - vStack_158.v[0];
-      *(float *)((longlong)ptVar4 + 0x34) = fVar8 - vStack_158.v[1];
-      *(float *)((longlong)ptVar4 + 0x38) = fVar9 - vStack_158.v[2];
+      fVar6 = fVar2 + vStack_158.v[0];
+      fVar7 = vStack_158.v[1] + *(float *)((longlong)in2 + 0x34);
+      fVar8 = vStack_158.v[2] + *(float *)((longlong)in2 + 0x38);
+      vStack_158.v[0] = fVar2 * fVar5 + vStack_158.v[0];
+      vStack_158.v[1] = vStack_158.v[1] + fVar5 * *(float *)((longlong)in2 + 0x34);
+      vStack_158.v[2] = vStack_158.v[2] + fVar5 * *(float *)((longlong)in2 + 0x38);
+      *(float *)(in2 + 1) = fVar6 - vStack_158.v[0];
+      *(float *)((longlong)in2 + 0x34) = fVar7 - vStack_158.v[1];
+      *(float *)((longlong)in2 + 0x38) = fVar8 - vStack_158.v[2];
     }
   }
-  G_ReduceAnglesError(&vStack_148,(vec3_t *)((longlong)ptVar4 + 0x3c),
-                      fVar16 * param_1->angleLerpRate * 0.001);
-  if (param_1->tagInfo == (EntityTagInfo *)0x0) {
-    fVar6 = (param_1->r).currentOrigin.v[0] - vStack_158.v[0];
-    fVar16 = (param_1->r).currentOrigin.v[1] - vStack_158.v[1];
-    fVar2 = (param_1->r).currentOrigin.v[2] - vStack_158.v[2];
-    (param_1->r).currentOrigin.v[0] = vStack_158.v[0];
-    (param_1->r).currentOrigin.v[1] = vStack_158.v[1];
-    (param_1->r).currentOrigin.v[2] = vStack_158.v[2];
-    fVar6 = fVar16 * fVar16 + fVar6 * fVar6 + fVar2 * fVar2;
-    (param_1->r).currentAngles.v[0] = vStack_148.v[0];
-    (param_1->r).currentAngles.v[1] = vStack_148.v[1];
-    (param_1->r).currentAngles.v[2] = vStack_148.v[2];
+  G_ReduceAnglesError(&vStack_148,(vec3_t *)((longlong)in2 + 0x3c),
+                      fVar12 * ent->angleLerpRate * 0.001);
+  if (ent->tagInfo == (EntityTagInfo *)0x0) {
+    fVar5 = (ent->r).currentOrigin.v[0] - vStack_158.v[0];
+    fVar12 = (ent->r).currentOrigin.v[1] - vStack_158.v[1];
+    fVar2 = (ent->r).currentOrigin.v[2] - vStack_158.v[2];
+    (ent->r).currentOrigin.v[0] = vStack_158.v[0];
+    (ent->r).currentOrigin.v[1] = vStack_158.v[1];
+    (ent->r).currentOrigin.v[2] = vStack_158.v[2];
+    fVar5 = fVar12 * fVar12 + fVar5 * fVar5 + fVar2 * fVar2;
+    (ent->r).currentAngles.v[0] = vStack_148.v[0];
+    (ent->r).currentAngles.v[1] = vStack_148.v[1];
+    (ent->r).currentAngles.v[2] = vStack_148.v[2];
   }
   else {
-    G_CalcTagParentRelAxis(param_1,&tStack_b8);
+    G_CalcTagParentRelAxis(ent,&tStack_b8);
     tStack_f8._36_4_ = vStack_158.v[0];
     tStack_f8._44_4_ = vStack_158.v[2];
     tStack_f8._40_4_ = vStack_158.v[1];
     AnglesToAxis(&vStack_148,(tmat33_t<vec3_t> *)&tStack_f8);
     MatrixMultiply43(&tStack_f8,&tStack_b8,&tStack_128);
-    fVar6 = (param_1->r).currentOrigin.v[1] - (float)tStack_128._40_4_;
-    fVar16 = (param_1->r).currentOrigin.v[0] - (float)tStack_128._36_4_;
-    fVar2 = (param_1->r).currentOrigin.v[2] - (float)tStack_128._44_4_;
-    fVar6 = fVar6 * fVar6 + fVar16 * fVar16 + fVar2 * fVar2;
-    (param_1->r).currentOrigin.v[0] = (float)tStack_128._36_4_;
-    (param_1->r).currentOrigin.v[1] = (float)tStack_128._40_4_;
-    (param_1->r).currentOrigin.v[2] = (float)tStack_128._44_4_;
-    AxisToAngles((tmat33_t<vec3_t> *)&tStack_128,&(param_1->r).currentAngles);
-    G_CalcTagAxis(param_1,0);
+    fVar5 = (ent->r).currentOrigin.v[1] - (float)tStack_128._40_4_;
+    fVar12 = (ent->r).currentOrigin.v[0] - (float)tStack_128._36_4_;
+    fVar2 = (ent->r).currentOrigin.v[2] - (float)tStack_128._44_4_;
+    fVar5 = fVar5 * fVar5 + fVar12 * fVar12 + fVar2 * fVar2;
+    (ent->r).currentOrigin.v[0] = (float)tStack_128._36_4_;
+    (ent->r).currentOrigin.v[1] = (float)tStack_128._40_4_;
+    (ent->r).currentOrigin.v[2] = (float)tStack_128._44_4_;
+    AxisToAngles((tmat33_t<vec3_t> *)&tStack_128,&(ent->r).currentAngles);
+    G_CalcTagAxis(ent,0);
   }
-  if (10000.0 < fVar6) {
-    G_PhysicsObject_WarpToCurrentTransform(param_1,false);
+  if (10000.0 < fVar5) {
+    G_PhysicsObject_WarpToCurrentTransform(ent,false);
   }
   AIActorInterface::AIActorInterface(&AStack_1a8);
   AIAgentInterface::AIAgentInterface((AIAgentInterface *)&AStack_188);
   AStack_188._padding_ = (longlong)&AINewAgentInterface::_vftable_;
   pAStack_168 = (AIActorInterface *)0x0;
-  if ((param_1->agent == (gagent_s *)0x0) ||
-     (iVar12 = SV_Agent_IsScripted((int)(param_1->s).number), iVar12 == 0)) {
-    if (param_1->actor != (actor_s *)0x0) {
-      if (param_1->actor->_padding_ == 0) {
+  if ((ent->agent == (gagent_s *)0x0) ||
+     (iVar11 = SV_Agent_IsScripted((int)(ent->s).number), iVar11 == 0)) {
+    if (ent->actor != (actor_s *)0x0) {
+      if (ent->actor->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_wrapper.h",0x69,
                            ASSERT_TYPE_ASSERT,"( ent->actor->sentientInfo )","%s");
       }
-      AIActorInterface::SetActor(&AStack_1a8,param_1->actor);
+      AIActorInterface::SetActor(&AStack_1a8,ent->actor);
       pAStack_168 = &AStack_1a8;
     }
     if (pAStack_168 == (AIActorInterface *)0x0) goto LAB_140a55cf4;
   }
   else {
-    paVar15 = AIAgentInterface::GetScriptedAgentInfo(param_1);
-    if (paVar15 == (ai_agent_t *)0x0) {
+    pAI = AIAgentInterface::GetScriptedAgentInfo(ent);
+    if (pAI == (ai_agent_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_wrapper.h",0x61,
                          ASSERT_TYPE_ASSERT,"( pInfo )","%s");
     }
-    if (paVar15->_padding_ == 0) {
+    if (pAI->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_wrapper.h",0x62,
                          ASSERT_TYPE_ASSERT,"( pInfo->sentientInfo )","%s");
     }
-    AINewAgentInterface::SetAgent((AINewAgentInterface *)&AStack_188,paVar15);
+    AINewAgentInterface::SetAgent((AINewAgentInterface *)&AStack_188,pAI);
     pAStack_168 = &AStack_188;
   }
   this = pAStack_168;
-  lVar5 = pAStack_168->_padding_;
-  *(float *)(lVar5 + 0x82c) = (param_1->r).currentOrigin.v[0];
-  *(float *)(lVar5 + 0x830) = (param_1->r).currentOrigin.v[1];
-  *(float *)(lVar5 + 0x834) = (param_1->r).currentOrigin.v[2];
+  lVar4 = pAStack_168->_padding_;
+  *(float *)(lVar4 + 0x82c) = (ent->r).currentOrigin.v[0];
+  *(float *)(lVar4 + 0x830) = (ent->r).currentOrigin.v[1];
+  *(float *)(lVar4 + 0x834) = (ent->r).currentOrigin.v[2];
   AIScriptedInterface::GetGroundTraceOrigin
-            ((AIScriptedInterface *)pAStack_168,(vec3_t *)(lVar5 + 0x94c));
+            ((AIScriptedInterface *)pAStack_168,(vec3_t *)(lVar4 + 0x94c));
   AIScriptedInterface::Physics_GroundTraceOnly((AIScriptedInterface *)this);
 LAB_140a55cf4:
-  if (*(char *)((longlong)ptVar4 + 0x4c) == '\0') {
-    *(undefined1 *)((longlong)ptVar4 + 0x4c) = 1;
+  if (*(char *)((longlong)in2 + 0x4c) == '\0') {
+    *(undefined1 *)((longlong)in2 + 0x4c) = 1;
   }
   else {
-    bVar11 = XAnimHasFinished(pXVar13,0,XANIM_SUBTREE_DEFAULT,
-                              (uint)*(ushort *)((longlong)ptVar4 + 0x48));
-    if (bVar11) {
+    bVar10 = XAnimHasFinished(tree,0,XANIM_SUBTREE_DEFAULT,(uint)*(ushort *)((longlong)in2 + 0x48));
+    if (bVar10) {
       XAnimSetCompleteGoalWeight
-                (pDVar14,0,XANIM_SUBTREE_DEFAULT,(uint)*(ushort *)((longlong)ptVar4 + 0x48),fVar17,
-                 0.2,fVar17,0,0,0,DEFAULT,(XModelNameMap *)0x0);
-      *(undefined2 *)((longlong)ptVar4 + 0x48) = 0;
+                (obj,0,XANIM_SUBTREE_DEFAULT,(uint)*(ushort *)((longlong)in2 + 0x48),goalWeight,0.2,
+                 goalWeight,0,0,0,DEFAULT,(XModelNameMap *)0x0);
+      *(undefined2 *)((longlong)in2 + 0x48) = 0;
     }
   }
   return;
@@ -4144,28 +4140,28 @@ LAB_140a55cf4:
 
 void __thiscall
 GMovingPlatformEntityTracking::AttemptGrenadeLink
-          (GMovingPlatformEntityTracking *this,gentity_s *param_1,trace_t *param_2)
+          (GMovingPlatformEntityTracking *this,gentity_s *grenade,trace_t *impact)
 
 {
   int iVar1;
   GMovingPlatforms *pGVar2;
-  gentity_s *pgVar3;
-  scr_string_t sVar4;
+  gentity_s *parent;
+  scr_string_t tagName;
   
   EntHandle::setEnt(&this->m_trackEnt,(gentity_s *)0x0);
-  iVar1 = GMovingPlatforms::TraceHitMovingPlatform(param_2);
-  if ((iVar1 != 0) && (pgVar3 = g_entities + param_2->hitId, (pgVar3->s).eType == ET_SCRIPTMOVER)) {
-    G_SetOrigin(param_1,&(param_1->r).currentOrigin,true,true);
+  iVar1 = GMovingPlatforms::TraceHitMovingPlatform(impact);
+  if ((iVar1 != 0) && (parent = g_entities + impact->hitId, (parent->s).eType == ET_SCRIPTMOVER)) {
+    G_SetOrigin(grenade,&(grenade->r).currentOrigin,true,true);
     pGVar2 = GMovingPlatforms::GetMovingPlatforms();
     iVar1 = (**(code **)(pGVar2->_padding_ + 0x40))(pGVar2);
     if (iVar1 == 0) {
-      sVar4 = 0;
+      tagName = 0;
     }
     else {
-      sVar4 = param_2->partName;
+      tagName = impact->partName;
     }
-    G_EntLinkTo(param_1,pgVar3,sVar4,0,(char *)0x0);
-    G_Utils_AddEvent(param_1,0x72,0);
+    G_EntLinkTo(grenade,parent,tagName,0,(char *)0x0);
+    G_Utils_AddEvent(grenade,0x72,0);
   }
   return;
 }
@@ -4190,13 +4186,13 @@ GMovingPlatformEntityTracking::AttemptGrenadeLink
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-gentity_s * __cdecl GMovingPlatforms::GetMoverEntityFromPs(playerState_s *param_1)
+gentity_s * __cdecl GMovingPlatforms::GetMoverEntityFromPs(playerState_s *ps)
 
 {
   BGMovingPlatformPS *this;
   int iVar1;
   
-  this = &param_1->movingPlatforms;
+  this = &ps->movingPlatforms;
   iVar1 = BGMovingPlatformPS::IsOnMovingPlatform(this);
   if (iVar1 != 0) {
     iVar1 = G_IsEntityInUse(this->m_movingPlatformEntity);
@@ -4227,7 +4223,7 @@ gentity_s * __cdecl GMovingPlatforms::GetMoverEntityFromPs(playerState_s *param_
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-GMovingPlatformClient * __cdecl GMovingPlatforms::GetClientFromGEntity(gentity_s *param_1)
+GMovingPlatformClient * __cdecl GMovingPlatforms::GetClientFromGEntity(gentity_s *ent)
 
 {
   GMovingPlatformClient *pGVar1;
@@ -4239,8 +4235,7 @@ GMovingPlatformClient * __cdecl GMovingPlatforms::GetClientFromGEntity(gentity_s
   }
                     /* WARNING: Could not recover jumptable at 0x000140d54f3d. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  pGVar1 = (GMovingPlatformClient *)
-           (**(code **)(ms_instance->_padding_ + 0x18))(ms_instance,param_1);
+  pGVar1 = (GMovingPlatformClient *)(**(code **)(ms_instance->_padding_ + 0x18))(ms_instance,ent);
   return pGVar1;
 }
 
@@ -4290,14 +4285,14 @@ void __cdecl GMovingPlatforms::UpdateAllPlatformTraces(void)
   gclient_s *pgVar1;
   uint uVar2;
   uint uVar3;
-  gentity_s *pgVar4;
+  gentity_s *clientEnt;
+  longlong lVar4;
   longlong lVar5;
-  longlong lVar6;
   
   uVar3 = 0;
-  if (0 < level.maxclients) {
-    lVar6 = 0;
+  if (0 < ::level.maxclients) {
     lVar5 = 0;
+    lVar4 = 0;
     do {
       if (0x7ff < uVar3) {
                     /* WARNING: Subroutine does not return */
@@ -4310,21 +4305,21 @@ void __cdecl GMovingPlatforms::UpdateAllPlatformTraces(void)
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd0,
                            ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
       }
-      if ((&((entityShared_t *)(&g_entities->s + 1))->isInUse)[lVar6] != g_entityIsInUse[lVar5]) {
+      if ((&((entityShared_t *)(&g_entities->s + 1))->isInUse)[lVar5] != g_entityIsInUse[lVar4]) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd1,
                            ASSERT_TYPE_ASSERT,
                            "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )",
                            "%s");
       }
-      if (g_entityIsInUse[lVar5] != '\0') {
-        pgVar4 = (gentity_s *)((longlong)(&(g_entities->s).lerp.eFlags + -3) + lVar6);
-        if (pgVar4->client == (gclient_s *)0x0) {
+      if (g_entityIsInUse[lVar4] != '\0') {
+        clientEnt = (gentity_s *)((longlong)(&(g_entities->s).lerp.eFlags + -3) + lVar5);
+        if (clientEnt->client == (gclient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\movingplatforms\\g_moving_platforms.cpp"
                              ,0x79b,ASSERT_TYPE_ASSERT,"(ent->client)","%s");
         }
-        pgVar1 = pgVar4->client;
+        pgVar1 = clientEnt->client;
         if ((pgVar1->sess).sessionState == SESS_STATE_PLAYING) {
           if (ms_instance == (GMovingPlatforms *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -4354,13 +4349,13 @@ void __cdecl GMovingPlatforms::UpdateAllPlatformTraces(void)
                               );
           }
           GMovingPlatformClient::UpdatePlatformTrace
-                    (ms_instance->m_moverClientArray + uVar2,pgVar4,0);
+                    (ms_instance->m_moverClientArray + uVar2,clientEnt,0);
         }
       }
       uVar3 = uVar3 + 1;
-      lVar5 = lVar5 + 1;
-      lVar6 = lVar6 + 0x5b0;
-    } while ((int)uVar3 < level.maxclients);
+      lVar4 = lVar4 + 1;
+      lVar5 = lVar5 + 0x5b0;
+    } while ((int)uVar3 < ::level.maxclients);
   }
   if (ms_instance != (GMovingPlatforms *)0x0) {
                     /* WARNING: Could not recover jumptable at 0x000140d593ae. Too many branches */
@@ -4413,21 +4408,21 @@ void __cdecl GMovingPlatforms::UpdateAllPlatformTraces(void)
 
 int __cdecl
 GMovingPlatforms::BoltImpactEffectToMovingPlatform
-          (gentity_s *param_1,uint param_2,uint param_3,int param_4,gentity_s *param_5,int param_6,
-          int param_7,gentity_s *param_8)
+          (gentity_s *ent,uint event,uint eventParm,int createTempEnt,gentity_s *baseEnt,
+          int allowBolt,int additionalTrace,gentity_s *other)
 
 {
   uint *puVar1;
   dvar_t *pdVar2;
   int iVar3;
-  gentity_s *pgVar4;
+  gentity_s *ent_00;
   GWeaponMap *this;
-  Weapon *pWVar5;
-  longlong lVar6;
-  vec3_t *pvVar7;
+  Weapon *pWVar4;
+  longlong lVar5;
+  vec3_t *pvVar6;
+  float fVar7;
   float fVar8;
   float fVar9;
-  float fVar10;
   undefined1 auStackY_188 [32];
   vec3_t local_138;
   undefined8 local_128;
@@ -4445,103 +4440,103 @@ GMovingPlatforms::BoltImpactEffectToMovingPlatform
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\movingplatforms\\g_moving_platforms.h"
                        ,0xbd,ASSERT_TYPE_ASSERT,"( ms_instance )","%s");
   }
-  if (((param_6 == 0) ||
-      (iVar3 = (**(code **)(ms_instance->_padding_ + 0x38))(ms_instance,param_8), iVar3 == 0)) ||
-     (((param_8->flags).m_flags[0] >> 0xf & 1) != 0)) {
+  if (((allowBolt == 0) ||
+      (iVar3 = (**(code **)(ms_instance->_padding_ + 0x38))(ms_instance,other), iVar3 == 0)) ||
+     (((other->flags).m_flags[0] >> 0xf & 1) != 0)) {
     Sys_ProfEndNamedEvent();
     return 0;
   }
-  if (param_4 == 0) {
-    G_Utils_AddEvent(param_1,param_2,param_3);
-    pgVar4 = param_1;
+  if (createTempEnt == 0) {
+    G_Utils_AddEvent(ent,event,eventParm);
+    ent_00 = ent;
   }
   else {
-    pgVar4 = G_Utils_SpawnEventEntity(&(param_1->r).currentOrigin,param_2);
+    ent_00 = G_Utils_SpawnEventEntity(&(ent->r).currentOrigin,event);
     this = GWeaponMap::GetInstance();
     if (this == (GWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x1b6,
                          ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
     }
-    if (param_1 == (gentity_s *)0x0) {
+    if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x1b7,
                          ASSERT_TYPE_ASSERT,"(es)","%s");
     }
-    pWVar5 = BgWeaponMap::GetWeapon
-                       ((BgWeaponMap *)this,(BgWeaponHandle)(param_1->s).weaponHandle.m_mapEntryId);
+    pWVar4 = BgWeaponMap::GetWeapon
+                       ((BgWeaponMap *)this,(BgWeaponHandle)(ent->s).weaponHandle.m_mapEntryId);
     if (this == (GWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x1bf,
                          ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
     }
-    if (pgVar4 == (gentity_s *)0x0) {
+    if (ent_00 == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x1c0,
                          ASSERT_TYPE_ASSERT,"(es)","%s");
     }
-    (**(code **)(this->_padding_ + 0x10))(this,&(pgVar4->s).weaponHandle,pWVar5);
-    (pgVar4->s).surfType = (param_1->s).surfType;
-    (param_1->r).eventTime = level.time;
+    (**(code **)(this->_padding_ + 0x10))(this,&(ent_00->s).weaponHandle,pWVar4);
+    (ent_00->s).surfType = (ent->s).surfType;
+    (ent->r).eventTime = ::level.time;
   }
-  if (param_7 != 0) {
-    local_120.v[0] = (param_1->r).currentOrigin.v[0];
-    local_120.v[1] = (param_1->r).currentOrigin.v[1];
-    fVar9 = (param_1->r).currentOrigin.v[2];
-    local_120.v[2] = fVar9 + 30.0;
-    local_110.v[2] = fVar9 - 30.0;
+  if (additionalTrace != 0) {
+    local_120.v[0] = (ent->r).currentOrigin.v[0];
+    local_120.v[1] = (ent->r).currentOrigin.v[1];
+    fVar8 = (ent->r).currentOrigin.v[2];
+    local_120.v[2] = fVar8 + 30.0;
+    local_110.v[2] = fVar8 - 30.0;
     local_110.v[0] = local_120.v[0];
     local_110.v[1] = local_120.v[1];
-    G_Missile_Trace(param_1,&local_d8,&local_120,&local_110,&(param_1->r).box,
-                    (int)(param_1->s).number,0x7ff,param_5->clipmask,true);
+    G_Missile_Trace(ent,&local_d8,&local_120,&local_110,&(ent->r).box,(int)(ent->s).number,0x7ff,
+                    baseEnt->clipmask,true);
     if (((local_d8.fraction < 1.0) && (local_d8.hitType == TRACE_HITTYPE_ENTITY)) &&
        ((iVar3 = BGMovingPlatforms::IsMovingPlatform(local_d8.hitId), iVar3 != 0 &&
         (iVar3 = BGMovingPlatforms::IsPlatformType((int)(short)g_entities[local_d8.hitId].s.eType),
         iVar3 != 0)))) {
-      (pgVar4->r).currentOrigin.v[0] =
+      (ent_00->r).currentOrigin.v[0] =
            (local_110.v[0] - local_120.v[0]) * local_d8.fraction + local_120.v[0];
-      (pgVar4->r).currentOrigin.v[1] =
+      (ent_00->r).currentOrigin.v[1] =
            (local_110.v[1] - local_120.v[1]) * local_d8.fraction + local_120.v[1];
-      (pgVar4->r).currentOrigin.v[2] =
+      (ent_00->r).currentOrigin.v[2] =
            (local_110.v[2] - local_120.v[2]) * local_d8.fraction + local_120.v[2];
     }
   }
-  (pgVar4->s).otherEntityNum = (param_8->s).number;
-  puVar1 = &(pgVar4->s).lerp.u.sound.transientSoundbankBits2;
+  (ent_00->s).otherEntityNum = (other->s).number;
+  puVar1 = &(ent_00->s).lerp.u.sound.transientSoundbankBits2;
   *puVar1 = *puVar1 | 1;
-  fVar9 = (pgVar4->r).currentOrigin.v[0] - (param_8->r).currentOrigin.v[0];
-  fVar8 = (pgVar4->r).currentOrigin.v[1] - (param_8->r).currentOrigin.v[1];
-  fVar10 = (pgVar4->r).currentOrigin.v[2] - (param_8->r).currentOrigin.v[2];
-  AnglesToAxis(&(param_8->r).currentAngles,&local_100);
+  fVar8 = (ent_00->r).currentOrigin.v[0] - (other->r).currentOrigin.v[0];
+  fVar7 = (ent_00->r).currentOrigin.v[1] - (other->r).currentOrigin.v[1];
+  fVar9 = (ent_00->r).currentOrigin.v[2] - (other->r).currentOrigin.v[2];
+  AnglesToAxis(&(other->r).currentAngles,&local_100);
   local_138.v[0] =
-       fVar8 * (float)local_100._4_4_ + fVar9 * (float)local_100._0_4_ +
-       fVar10 * (float)local_100._8_4_;
+       fVar7 * (float)local_100._4_4_ + fVar8 * (float)local_100._0_4_ +
+       fVar9 * (float)local_100._8_4_;
   local_138.v[1] =
-       fVar8 * (float)local_100._16_4_ + fVar9 * (float)local_100._12_4_ +
-       fVar10 * (float)local_100._20_4_;
+       fVar7 * (float)local_100._16_4_ + fVar8 * (float)local_100._12_4_ +
+       fVar9 * (float)local_100._20_4_;
   local_138.v[2] =
-       fVar8 * (float)local_100._28_4_ + fVar9 * (float)local_100._24_4_ +
-       fVar10 * (float)local_100._32_4_;
-  Trajectory_SetTrBase(&(pgVar4->s).lerp.pos,&local_138);
-  fVar9 = (pgVar4->r).currentOrigin.v[0];
-  fVar8 = (pgVar4->r).currentOrigin.v[1];
-  fVar10 = (pgVar4->r).currentOrigin.v[2];
-  G_SetOriginAndAngle(pgVar4,&local_138,&(param_1->r).currentAngles,true,true);
-  (pgVar4->s).lerp.pos.trDelta.v[0] = fVar9;
-  (pgVar4->s).lerp.pos.trDelta.v[1] = fVar8;
-  (pgVar4->s).lerp.pos.trDelta.v[2] = fVar10;
+       fVar7 * (float)local_100._28_4_ + fVar8 * (float)local_100._24_4_ +
+       fVar9 * (float)local_100._32_4_;
+  Trajectory_SetTrBase(&(ent_00->s).lerp.pos,&local_138);
+  fVar8 = (ent_00->r).currentOrigin.v[0];
+  fVar7 = (ent_00->r).currentOrigin.v[1];
+  fVar9 = (ent_00->r).currentOrigin.v[2];
+  G_SetOriginAndAngle(ent_00,&local_138,&(ent->r).currentAngles,true,true);
+  (ent_00->s).lerp.pos.trDelta.v[0] = fVar8;
+  (ent_00->s).lerp.pos.trDelta.v[1] = fVar7;
+  (ent_00->s).lerp.pos.trDelta.v[2] = fVar9;
   pdVar2 = DVARBOOL_killswitch_mover_missile_impact_lod_fix_enabled;
   if (DVARBOOL_killswitch_mover_missile_impact_lod_fix_enabled != (dvar_t *)0x0) {
     Dvar_CheckFrontendServerThread(DVARBOOL_killswitch_mover_missile_impact_lod_fix_enabled);
     if ((pdVar2->current).enabled != false) {
       GameModeFlagContainer<enum_BgEntityFlagsCommon,enum_BgEntityFlagsSP,enum_BgEntityFlagsMP,64>::
-      SetFlagInternal(&pgVar4->flags,GameModeFlagValues::ms_mpValue,0x25);
+      SetFlagInternal(&ent_00->flags,GameModeFlagValues::ms_mpValue,0x25);
     }
     Sys_ProfEndNamedEvent();
-    pvVar7 = &local_138;
-    for (lVar6 = 0xc; lVar6 != 0; lVar6 = lVar6 + -1) {
-      *(undefined1 *)pvVar7 = 0;
-      pvVar7 = (vec3_t *)((longlong)&(pvVar7->_s_1).x + 1);
+    pvVar6 = &local_138;
+    for (lVar5 = 0xc; lVar5 != 0; lVar5 = lVar5 + -1) {
+      *(undefined1 *)pvVar6 = 0;
+      pvVar6 = (vec3_t *)((longlong)&(pvVar6->_s_1).x + 1);
     }
     return 1;
   }
@@ -4568,35 +4563,35 @@ GMovingPlatforms::BoltImpactEffectToMovingPlatform
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl GMovingPlatforms::MarkEntityKeyframedMover(gentity_s *param_1)
+void __cdecl GMovingPlatforms::MarkEntityKeyframedMover(gentity_s *ent)
 
 {
   ushort uVar1;
   int iVar2;
-  uint uVar3;
+  uint entityIndex;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\movingplatforms\\g_moving_platforms.cpp"
                        ,0x802,ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  uVar1 = (param_1->s).number;
+  uVar1 = (ent->s).number;
   if (0x7ff < uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\movingplatforms\\g_moving_platforms.cpp"
                        ,0x804,ASSERT_TYPE_ASSERT,"(num >= 0 && num < ( 2048 ))","%s");
   }
-  uVar3 = (uint)(short)uVar1;
-  iVar2 = G_IsEntityInUse(uVar3);
+  entityIndex = (uint)(short)uVar1;
+  iVar2 = G_IsEntityInUse(entityIndex);
   if (iVar2 != 0) {
-    if (0x7ff < uVar3) {
+    if (0x7ff < entityIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x107,
                          ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                          "%s < %s\n\t%u, %u");
     }
-    ms_gentityKeyframedMover.array[uVar3 >> 5] =
-         ms_gentityKeyframedMover.array[uVar3 >> 5] | 0x80000000U >> ((byte)uVar1 & 0x1f);
+    ms_gentityKeyframedMover.array[entityIndex >> 5] =
+         ms_gentityKeyframedMover.array[entityIndex >> 5] | 0x80000000U >> ((byte)uVar1 & 0x1f);
   }
   return;
 }
@@ -4619,17 +4614,17 @@ void __cdecl GMovingPlatforms::MarkEntityKeyframedMover(gentity_s *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl GMovingPlatforms::UnmarkEntityKeyframedMover(gentity_s *param_1)
+void __cdecl GMovingPlatforms::UnmarkEntityKeyframedMover(gentity_s *ent)
 
 {
   ushort uVar1;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\movingplatforms\\g_moving_platforms.cpp"
                        ,0x80e,ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  uVar1 = (param_1->s).number;
+  uVar1 = (ent->s).number;
   if (0x7ff < uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\movingplatforms\\g_moving_platforms.cpp"
@@ -4665,34 +4660,35 @@ void __cdecl GMovingPlatforms::UnmarkEntityKeyframedMover(gentity_s *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl GMovingPlatforms::IsEntityKeyframedMover(gentity_s *param_1)
+bool __cdecl GMovingPlatforms::IsEntityKeyframedMover(gentity_s *ent)
 
 {
   ushort uVar1;
   int iVar2;
-  uint uVar3;
+  uint entityIndex;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\movingplatforms\\g_moving_platforms.cpp"
                        ,0x817,ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  uVar1 = (param_1->s).number;
+  uVar1 = (ent->s).number;
   if (0x7ff < uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\movingplatforms\\g_moving_platforms.cpp"
                        ,0x819,ASSERT_TYPE_ASSERT,"(num >= 0 && num < ( 2048 ))","%s");
   }
-  uVar3 = (uint)(short)uVar1;
-  iVar2 = G_IsEntityInUse(uVar3);
+  entityIndex = (uint)(short)uVar1;
+  iVar2 = G_IsEntityInUse(entityIndex);
   if (iVar2 != 0) {
-    if (0x7ff < uVar3) {
+    if (0x7ff < entityIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                          ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                          "pos < impl()->getBitCount()\n\t%i, %i");
     }
-    if ((ms_gentityKeyframedMover.array[uVar3 >> 5] & 0x80000000U >> ((byte)uVar1 & 0x1f)) != 0) {
+    if ((ms_gentityKeyframedMover.array[entityIndex >> 5] & 0x80000000U >> ((byte)uVar1 & 0x1f)) !=
+        0) {
       return true;
     }
   }
@@ -4729,28 +4725,28 @@ bool __cdecl GMovingPlatforms::IsEntityKeyframedMover(gentity_s *param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-void __cdecl GMovingPlatforms::KeyframeMarkedEntities(int param_1)
+void __cdecl GMovingPlatforms::KeyframeMarkedEntities(int numEntities)
 
 {
   float fVar1;
-  uint uVar2;
-  uint uVar3;
-  bool bVar4;
-  int iVar5;
-  G_PhysicsObject *pGVar6;
-  gentity_s *_Src;
-  uint uVar7;
+  uint instanceId;
+  uint instanceId_00;
+  bool bVar2;
+  int iVar3;
+  G_PhysicsObject *pGVar4;
+  gentity_s *ent;
+  uint uVar5;
+  ulonglong uVar6;
+  longlong lVar7;
   ulonglong uVar8;
-  longlong lVar9;
-  ulonglong uVar10;
+  float stepTimeOverride;
+  float fVar9;
+  float fVar10;
   float fVar11;
   float fVar12;
   float fVar13;
   float fVar14;
-  float fVar15;
-  float fVar16;
-  float fVar17;
-  float fVar18;
+  float velocityScale;
   undefined1 auStackY_168 [32];
   vec3_t local_128;
   vec3_t local_118;
@@ -4767,15 +4763,15 @@ void __cdecl GMovingPlatforms::KeyframeMarkedEntities(int param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h",0x7b,
                        ASSERT_TYPE_ASSERT,"(ms_isGameDataValid)","%s");
   }
-  uVar8 = (ulonglong)(int)ComCharacterLimits::ms_gameData.m_characterCount;
-  if ((int)ComCharacterLimits::ms_gameData.m_characterCount < param_1) {
-    fVar18 = 1.0;
-    lVar9 = uVar8 * 0x5b0;
-    fVar11 = 0.0;
-    uVar10 = uVar8;
+  uVar6 = (ulonglong)(int)ComCharacterLimits::ms_gameData.m_characterCount;
+  if ((int)ComCharacterLimits::ms_gameData.m_characterCount < numEntities) {
+    velocityScale = 1.0;
+    lVar7 = uVar6 * 0x5b0;
+    stepTimeOverride = 0.0;
+    uVar8 = uVar6;
     do {
-      uVar7 = (uint)uVar8;
-      if (0x7ff < uVar7) {
+      uVar5 = (uint)uVar6;
+      if (0x7ff < uVar5) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xbc,
                            ASSERT_TYPE_ASSERT,"(unsigned)( entityIndex ) < (unsigned)( ( 2048 ) )",
@@ -4786,8 +4782,8 @@ void __cdecl GMovingPlatforms::KeyframeMarkedEntities(int param_1)
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xbd,
                            ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
       }
-      _Src = (gentity_s *)((longlong)(&(g_entities->s).lerp.eFlags + -3) + lVar9);
-      if (0x7ff < uVar7) {
+      ent = (gentity_s *)((longlong)(&(g_entities->s).lerp.eFlags + -3) + lVar7);
+      if (0x7ff < uVar5) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xcf,
                            ASSERT_TYPE_ASSERT,"(unsigned)( entityIndex ) < (unsigned)( ( 2048 ) )",
@@ -4798,95 +4794,97 @@ void __cdecl GMovingPlatforms::KeyframeMarkedEntities(int param_1)
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd0,
                            ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
       }
-      if ((&((entityShared_t *)(&g_entities->s + 1))->isInUse)[lVar9] != g_entityIsInUse[uVar10]) {
+      if ((&((entityShared_t *)(&g_entities->s + 1))->isInUse)[lVar7] != g_entityIsInUse[uVar8]) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd1,
                            ASSERT_TYPE_ASSERT,
                            "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )",
                            "%s");
       }
-      if (((g_entityIsInUse[uVar10] != '\0') && (bVar4 = IsEntityKeyframedMover(_Src), bVar4)) &&
-         (pGVar6 = G_PhysicsObject_Get(_Src), pGVar6 != (G_PhysicsObject *)0x0)) {
-        uVar2 = *(uint *)((longlong)&pGVar6->_padding_ + 4);
-        uVar3 = (uint)pGVar6->_padding_;
-        if ((uVar2 != 0xffffffff) || (uVar3 == 0xffffffff)) {
-          memcpy(&dummyEnt,_Src,0x5b0);
-          fVar12 = (_Src->r).currentOrigin.v[0];
-          fVar13 = (_Src->r).currentOrigin.v[1];
-          fVar14 = (_Src->r).currentOrigin.v[2];
-          fVar15 = (_Src->r).currentAngles.v[0];
-          fVar16 = (_Src->r).currentAngles.v[1];
-          fVar17 = (_Src->r).currentAngles.v[2];
-          local_128.v[1] = (_Src->r).currentOrigin.v[1];
-          local_128.v[2] = (_Src->r).currentOrigin.v[2];
-          local_d8.v[0] = (_Src->r).currentAngles.v[0];
-          local_d8.v[1] = (_Src->r).currentAngles.v[1];
-          local_d8.v[2] = (_Src->r).currentAngles.v[2];
-          local_128.v[0] = fVar12;
-          local_118.v[0] = fVar11;
-          local_118.v[1] = fVar11;
-          local_118.v[2] = fVar11;
-          local_108.v[0] = fVar11;
-          local_108.v[1] = fVar11;
-          local_108.v[2] = fVar11;
-          if (_Src->tagInfo == (EntityTagInfo *)0x0) {
-            bVar4 = BgTrajectory::IsAnimatedTrajectory(&(_Src->s).lerp.pos);
-            if (!bVar4) goto LAB_140d559cc;
+      if (((g_entityIsInUse[uVar8] != '\0') && (bVar2 = IsEntityKeyframedMover(ent), bVar2)) &&
+         (pGVar4 = G_PhysicsObject_Get(ent), pGVar4 != (G_PhysicsObject *)0x0)) {
+        instanceId = *(uint *)((longlong)&pGVar4->_padding_ + 4);
+        instanceId_00 = (uint)pGVar4->_padding_;
+        if ((instanceId != 0xffffffff) || (instanceId_00 == 0xffffffff)) {
+          memcpy(&dummyEnt,ent,0x5b0);
+          fVar9 = (ent->r).currentOrigin.v[0];
+          fVar10 = (ent->r).currentOrigin.v[1];
+          fVar11 = (ent->r).currentOrigin.v[2];
+          fVar12 = (ent->r).currentAngles.v[0];
+          fVar13 = (ent->r).currentAngles.v[1];
+          fVar14 = (ent->r).currentAngles.v[2];
+          local_128.v[1] = (ent->r).currentOrigin.v[1];
+          local_128.v[2] = (ent->r).currentOrigin.v[2];
+          local_d8.v[0] = (ent->r).currentAngles.v[0];
+          local_d8.v[1] = (ent->r).currentAngles.v[1];
+          local_d8.v[2] = (ent->r).currentAngles.v[2];
+          local_128.v[0] = fVar9;
+          local_118.v[0] = stepTimeOverride;
+          local_118.v[1] = stepTimeOverride;
+          local_118.v[2] = stepTimeOverride;
+          local_108.v[0] = stepTimeOverride;
+          local_108.v[1] = stepTimeOverride;
+          local_108.v[2] = stepTimeOverride;
+          if (ent->tagInfo == (EntityTagInfo *)0x0) {
+            bVar2 = BgTrajectory::IsAnimatedTrajectory(&(ent->s).lerp.pos);
+            if (!bVar2) goto LAB_140d559cc;
           }
           else {
-            iVar5 = GMovingPlatformClient::CanPush(_Src);
-            if (iVar5 != 0) {
-              G_GeneralLinkNoWarp(_Src);
-              local_108.v[0] = (_Src->r).currentOrigin.v[0] - fVar12;
-              local_108.v[1] = (_Src->r).currentOrigin.v[1] - fVar13;
-              local_108.v[2] = (_Src->r).currentOrigin.v[2] - fVar14;
-              local_118.v[0] = (_Src->r).currentAngles.v[0] - fVar15;
-              local_118.v[1] = (_Src->r).currentAngles.v[1] - fVar16;
-              fVar1 = (_Src->r).currentAngles.v[2];
-              (_Src->r).currentOrigin.v[0] = fVar12;
-              (_Src->r).currentOrigin.v[1] = fVar13;
-              (_Src->r).currentOrigin.v[2] = fVar14;
-              local_118.v[2] = fVar1 - fVar17;
-              (_Src->r).currentAngles.v[0] = fVar15;
-              (_Src->r).currentAngles.v[1] = fVar16;
-              (_Src->r).currentAngles.v[2] = fVar17;
-              SV_LinkEntity(_Src);
+            iVar3 = GMovingPlatformClient::CanPush(ent);
+            if (iVar3 != 0) {
+              G_GeneralLinkNoWarp(ent);
+              local_108.v[0] = (ent->r).currentOrigin.v[0] - fVar9;
+              local_108.v[1] = (ent->r).currentOrigin.v[1] - fVar10;
+              local_108.v[2] = (ent->r).currentOrigin.v[2] - fVar11;
+              local_118.v[0] = (ent->r).currentAngles.v[0] - fVar12;
+              local_118.v[1] = (ent->r).currentAngles.v[1] - fVar13;
+              fVar1 = (ent->r).currentAngles.v[2];
+              (ent->r).currentOrigin.v[0] = fVar9;
+              (ent->r).currentOrigin.v[1] = fVar10;
+              (ent->r).currentOrigin.v[2] = fVar11;
+              local_118.v[2] = fVar1 - fVar14;
+              (ent->r).currentAngles.v[0] = fVar12;
+              (ent->r).currentAngles.v[1] = fVar13;
+              (ent->r).currentAngles.v[2] = fVar14;
+              SV_LinkEntity(ent);
 LAB_140d559cc:
-              local_f8.v[0] = fVar11;
-              local_f8.v[1] = fVar11;
-              local_f8.v[2] = fVar11;
-              local_e8.v[0] = fVar11;
-              local_e8.v[1] = fVar11;
-              local_e8.v[2] = fVar11;
-              ComputeMoverPushDeltas(_Src,&local_108,&local_118,&local_f8,&local_e8);
-              local_128.v[0] = local_f8.v[0] + (_Src->r).currentOrigin.v[0];
-              local_128.v[1] = local_f8.v[1] + (_Src->r).currentOrigin.v[1];
-              local_128.v[2] = local_f8.v[2] + (_Src->r).currentOrigin.v[2];
-              local_d8.v[0] = local_e8.v[0] + (_Src->r).currentAngles.v[0];
-              local_d8.v[1] = local_e8.v[1] + (_Src->r).currentAngles.v[1];
-              local_d8.v[2] = local_e8.v[2] + (_Src->r).currentAngles.v[2];
+              local_f8.v[0] = stepTimeOverride;
+              local_f8.v[1] = stepTimeOverride;
+              local_f8.v[2] = stepTimeOverride;
+              local_e8.v[0] = stepTimeOverride;
+              local_e8.v[1] = stepTimeOverride;
+              local_e8.v[2] = stepTimeOverride;
+              ComputeMoverPushDeltas(ent,&local_108,&local_118,&local_f8,&local_e8);
+              local_128.v[0] = local_f8.v[0] + (ent->r).currentOrigin.v[0];
+              local_128.v[1] = local_f8.v[1] + (ent->r).currentOrigin.v[1];
+              local_128.v[2] = local_f8.v[2] + (ent->r).currentOrigin.v[2];
+              local_d8.v[0] = local_e8.v[0] + (ent->r).currentAngles.v[0];
+              local_d8.v[1] = local_e8.v[1] + (ent->r).currentAngles.v[1];
+              local_d8.v[2] = local_e8.v[2] + (ent->r).currentAngles.v[2];
             }
           }
-          memcpy(_Src,&dummyEnt,0x5b0);
-          if (((_Src->r).modelType - 1 & 0xfd) == 0) {
+          memcpy(ent,&dummyEnt,0x5b0);
+          if (((ent->r).modelType - 1 & 0xfd) == 0) {
             local_c8 = quat_identity;
           }
           else {
             AnglesToQuat(&local_d8,&local_c8);
           }
-          if (uVar2 != 0xffffffff) {
+          if (instanceId != 0xffffffff) {
             Physics_KeyframeInstanceTo
-                      (PHYSICS_WORLD_ID_FIRST,uVar2,&local_128,&local_c8,fVar18,true,false,fVar11);
+                      (PHYSICS_WORLD_ID_FIRST,instanceId,&local_128,&local_c8,velocityScale,true,
+                       false,stepTimeOverride);
           }
-          if (uVar3 != 0xffffffff) {
-            Physics_WarpInstanceTo(PHYSICS_WORLD_ID_SERVER_DETAIL,uVar3,&local_128,&local_c8,false);
+          if (instanceId_00 != 0xffffffff) {
+            Physics_WarpInstanceTo
+                      (PHYSICS_WORLD_ID_SERVER_DETAIL,instanceId_00,&local_128,&local_c8,false);
           }
         }
       }
-      uVar8 = (ulonglong)(uVar7 + 1);
-      uVar10 = uVar10 + 1;
-      lVar9 = lVar9 + 0x5b0;
-    } while ((int)(uVar7 + 1) < param_1);
+      uVar6 = (ulonglong)(uVar5 + 1);
+      uVar8 = uVar8 + 1;
+      lVar7 = lVar7 + 0x5b0;
+    } while ((int)(uVar5 + 1) < numEntities);
   }
   return;
 }
@@ -4910,16 +4908,16 @@ LAB_140d559cc:
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 bool __thiscall
-GMovingPlatformClient::DoEntitiesShareHierarchy(GMovingPlatformClient *this,int param_1,int param_2)
+GMovingPlatformClient::DoEntitiesShareHierarchy(GMovingPlatformClient *this,int ent0,int ent1)
 
 {
   bool bVar1;
-  gentity_s *pgVar2;
-  gentity_s *pgVar3;
+  gentity_s *ent;
+  gentity_s *otherEnt;
   
-  pgVar2 = G_GetGEntity(param_1);
-  pgVar3 = G_GetGEntity(param_2);
-  bVar1 = GUtils::AreEntsInSameLinkTree(pgVar2,pgVar3);
+  ent = G_GetGEntity(ent0);
+  otherEnt = G_GetGEntity(ent1);
+  bVar1 = GUtils::AreEntsInSameLinkTree(ent,otherEnt);
   return bVar1;
 }
 
@@ -4933,18 +4931,18 @@ GMovingPlatformClient::DoEntitiesShareHierarchy(GMovingPlatformClient *this,int 
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
 void __thiscall
-GMovingPlatformClient::ApplyMoverDelta(GMovingPlatformClient *this,playerState_s *param_1)
+GMovingPlatformClient::ApplyMoverDelta(GMovingPlatformClient *this,playerState_s *ps)
 
 {
   bool bVar1;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\movingplatforms\\g_moving_platforms.cpp"
                        ,0x879,ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
   bVar1 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
-          TestFlagInternal(&param_1->otherFlags,GameModeFlagValues::ms_mpValue,0x38);
+          TestFlagInternal(&ps->otherFlags,GameModeFlagValues::ms_mpValue,0x38);
   if (bVar1) {
     bVar1 = Com_GameMode_SupportsFeature(MELEE_EXECUTION);
     if (!bVar1) {
@@ -4954,13 +4952,13 @@ GMovingPlatformClient::ApplyMoverDelta(GMovingPlatformClient *this,playerState_s
                          "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::MELEE_EXECUTION ))",
                          "%s");
     }
-    if (param_1->activeExecutionIsVictim != false) {
+    if (ps->activeExecutionIsVictim != false) {
       return;
     }
   }
-  (param_1->origin).v[0] = (param_1->origin).v[0] + (this->m_moverAppliedDelta).v[0];
-  (param_1->origin).v[1] = (param_1->origin).v[1] + (this->m_moverAppliedDelta).v[1];
-  (param_1->origin).v[2] = (param_1->origin).v[2] + (this->m_moverAppliedDelta).v[2];
+  (ps->origin).v[0] = (ps->origin).v[0] + (this->m_moverAppliedDelta).v[0];
+  (ps->origin).v[1] = (ps->origin).v[1] + (this->m_moverAppliedDelta).v[1];
+  (ps->origin).v[2] = (ps->origin).v[2] + (this->m_moverAppliedDelta).v[2];
   return;
 }
 
@@ -5003,8 +5001,7 @@ GMovingPlatformClient::ApplyMoverDelta(GMovingPlatformClient *this,playerState_s
 
 bool __cdecl
 G_DebugMovingPlatforms_GetCurrAndPrevTransforms
-          (gentity_s *param_1,gentity_s *param_2,tmat43_t<vec3_t> *param_3,tmat43_t<vec3_t> *param_4
-          )
+          (gentity_s *player,gentity_s *ent,tmat43_t<vec3_t> *outPrev,tmat43_t<vec3_t> *outCurr)
 
 {
   float fVar1;
@@ -5022,12 +5019,12 @@ G_DebugMovingPlatforms_GetCurrAndPrevTransforms
   local_58 = __security_cookie ^ (ulonglong)auStackY_138;
   local_7c = 0;
   local_78 = 0;
-  if (param_1 == (gentity_s *)0x0) {
+  if (player == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\movingplatforms\\g_moving_platforms.cpp"
                        ,0x88b,ASSERT_TYPE_ASSERT,"( player )","%s");
   }
-  if (param_2 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\movingplatforms\\g_moving_platforms.cpp"
                        ,0x88c,ASSERT_TYPE_ASSERT,"( ent )","%s");
@@ -5056,36 +5053,36 @@ G_DebugMovingPlatforms_GetCurrAndPrevTransforms
                        "%s\n\tAccessing frame duration before it\'s been set");
   }
   bVar2 = BgAntiLag::GetEntityInfoAtTime
-                    ((BgAntiLag *)GAntiLag::ms_gAntiLagData,(int)(param_1->s).number,
-                     (int)(param_2->s).number,3,level.time - level.frameDuration,
+                    ((BgAntiLag *)GAntiLag::ms_gAntiLagData,(int)(player->s).number,
+                     (int)(ent->s).number,3,level.time - level.frameDuration,
                      (BgAntiLagEntityInfo *)local_e8);
   if (bVar2) {
-    AnglesToAxis((vec3_t *)(local_e8 + 0xc),(tmat33_t<vec3_t> *)param_3);
+    AnglesToAxis((vec3_t *)(local_e8 + 0xc),(tmat33_t<vec3_t> *)outPrev);
     local_108 = CONCAT13((char)local_e8,(int3)((ulonglong)local_e8 >> 8));
-    (param_3->_s_1).row3.v[1] =
+    (outPrev->_s_1).row3.v[1] =
          (float)(local_e8._0_4_ ^ s_antilag_aab_Y ^ local_108 ^ local_e8._8_4_);
-    (param_3->_s_1).row3.v[2] =
+    (outPrev->_s_1).row3.v[2] =
          (float)(s_antilag_aab_Z ^ local_108 ^ local_e8._8_4_ ^ local_e8._4_4_);
-    param_3->m[3].v[0] = (float)(~s_antilag_aab_X ^ local_108 ^ local_e8._4_4_);
-    fVar1 = param_3->m[3].v[0];
+    outPrev->m[3].v[0] = (float)(~s_antilag_aab_X ^ local_108 ^ local_e8._4_4_);
+    fVar1 = outPrev->m[3].v[0];
     puVar4 = local_f8;
     for (lVar3 = 8; lVar3 != 0; lVar3 = lVar3 + -1) {
       *puVar4 = 0;
       puVar4 = puVar4 + 1;
     }
     if (((((uint)fVar1 & 0x7f800000) == 0x7f800000) ||
-        (((uint)(param_3->_s_1).row3.v[1] & 0x7f800000) == 0x7f800000)) ||
-       (((uint)(param_3->_s_1).row3.v[2] & 0x7f800000) == 0x7f800000)) {
+        (((uint)(outPrev->_s_1).row3.v[1] & 0x7f800000) == 0x7f800000)) ||
+       (((uint)(outPrev->_s_1).row3.v[2] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_antilag.h",0x323,
                          ASSERT_TYPE_SANITY,
                          "( !IS_NAN( ( to )[0] ) && !IS_NAN( ( to )[1] ) && !IS_NAN( ( to )[2] ) )",
                          "%s");
     }
-    AnglesToAxis(&(param_2->r).currentAngles,(tmat33_t<vec3_t> *)param_4);
-    param_4->m[3].v[0] = (param_2->r).currentOrigin.v[0];
-    (param_4->_s_1).row3.v[1] = (param_2->r).currentOrigin.v[1];
-    (param_4->_s_1).row3.v[2] = (param_2->r).currentOrigin.v[2];
+    AnglesToAxis(&(ent->r).currentAngles,(tmat33_t<vec3_t> *)outCurr);
+    outCurr->m[3].v[0] = (ent->r).currentOrigin.v[0];
+    (outCurr->_s_1).row3.v[1] = (ent->r).currentOrigin.v[1];
+    (outCurr->_s_1).row3.v[2] = (ent->r).currentOrigin.v[2];
   }
   return bVar2;
 }
@@ -5117,8 +5114,8 @@ G_DebugMovingPlatforms_GetCurrAndPrevTransforms
 
 void __cdecl
 G_DebugMovingPlatforms_ValidateChildTransform
-          (gentity_s *param_1,gentity_s *param_2,tmat43_t<vec3_t> *param_3,tmat43_t<vec3_t> *param_4
-          )
+          (gentity_s *player,gentity_s *childEnt,tmat43_t<vec3_t> *platformPrevToLocal,
+          tmat43_t<vec3_t> *platformCurrToLocal)
 
 {
   float fVar1;
@@ -5130,19 +5127,19 @@ G_DebugMovingPlatforms_ValidateChildTransform
   float fVar7;
   bool bVar8;
   int iVar9;
+  uint instanceId;
   uint uVar10;
-  uint uVar11;
-  hknpBodyId hVar12;
+  hknpBodyId hVar11;
   undefined4 extraout_var;
-  uint uVar13;
-  undefined1 auVar14 [16];
+  uint uVar12;
+  undefined1 auVar13 [16];
+  float fVar14;
   float fVar15;
   float fVar16;
-  float fVar17;
-  undefined1 auVar18 [16];
-  undefined1 auVar19 [64];
+  undefined1 auVar17 [16];
+  undefined1 auVar18 [64];
+  float fVar19;
   float fVar20;
-  float fVar21;
   undefined1 auStackY_238 [32];
   undefined1 local_1f8 [8];
   gentity_s *local_1f0;
@@ -5158,27 +5155,27 @@ G_DebugMovingPlatforms_ValidateChildTransform
   ulonglong local_e0;
   
   local_e0 = __security_cookie ^ (ulonglong)auStackY_238;
-  local_1f0 = param_1;
-  local_1e8 = param_3;
-  local_1d0._0_8_ = param_4;
-  iVar9 = GMovingPlatformClient::CanPush(param_2);
-  if ((iVar9 != 0) && (bVar8 = BG_IsCharacterEntity(&param_2->s), !bVar8)) {
-    if (param_2 == (gentity_s *)0x0) {
+  local_1f0 = player;
+  local_1e8 = platformPrevToLocal;
+  local_1d0._0_8_ = platformCurrToLocal;
+  iVar9 = GMovingPlatformClient::CanPush(childEnt);
+  if ((iVar9 != 0) && (bVar8 = BG_IsCharacterEntity(&childEnt->s), !bVar8)) {
+    if (childEnt == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_public.h",0x78f,
                          ASSERT_TYPE_ASSERT,"(es)","%s");
     }
-    if ((((param_2->s).eType != ET_SCRIPTMOVER) || ((param_2->s).un.scriptMoverType != 1)) &&
-       (uVar10 = G_PhysicsObject_GetInstance(PHYSICS_WORLD_ID_FIRST,param_2), uVar10 != 0xffffffff))
-    {
-      uVar11 = Physics_GetNumRigidBodys(PHYSICS_WORLD_ID_FIRST,uVar10);
-      fVar21 = 0.01;
-      fVar15 = 0.0027777778;
-      fVar16 = 0.5;
-      fVar17 = 360.0;
-      uVar13 = 0;
-      if (uVar11 != 0) {
-        auVar19 = ZEXT1264(ZEXT812(0));
+    if ((((childEnt->s).eType != ET_SCRIPTMOVER) || ((childEnt->s).un.scriptMoverType != 1)) &&
+       (instanceId = G_PhysicsObject_GetInstance(PHYSICS_WORLD_ID_FIRST,childEnt),
+       instanceId != 0xffffffff)) {
+      uVar10 = Physics_GetNumRigidBodys(PHYSICS_WORLD_ID_FIRST,instanceId);
+      fVar20 = 0.01;
+      fVar14 = 0.0027777778;
+      fVar15 = 0.5;
+      fVar16 = 360.0;
+      uVar12 = 0;
+      if (uVar10 != 0) {
+        auVar18 = ZEXT1264(ZEXT812(0));
         do {
           if (g_physicsInitialized == false) {
                     /* WARNING: Subroutine does not return */
@@ -5196,69 +5193,69 @@ G_DebugMovingPlatforms_ValidateChildTransform
                                "%s\n\tPhysics: Trying to Get Rigid Body ID in server world %i when server worlds have not been set up"
                               );
           }
-          fVar20 = fVar21;
-          hVar12 = HavokPhysics_GetRigidBodyID((Physics_WorldId)local_1f8,0,uVar10);
+          fVar19 = fVar20;
+          hVar11 = HavokPhysics_GetRigidBodyID((Physics_WorldId)local_1f8,0,instanceId);
           Physics_GetRigidBodyTransform
-                    (PHYSICS_WORLD_ID_FIRST,*(uint *)CONCAT44(extraout_var,hVar12.m_serialAndIndex),
+                    (PHYSICS_WORLD_ID_FIRST,*(uint *)CONCAT44(extraout_var,hVar11.m_serialAndIndex),
                      &local_1c0,&local_1b0);
-          fVar5 = (param_2->r).currentOrigin.v[0] - local_1c0.v[0];
-          fVar6 = (param_2->r).currentOrigin.v[1] - local_1c0.v[1];
-          fVar7 = (param_2->r).currentOrigin.v[2] - local_1c0.v[2];
-          fVar21 = fVar20;
+          fVar5 = (childEnt->r).currentOrigin.v[0] - local_1c0.v[0];
+          fVar6 = (childEnt->r).currentOrigin.v[1] - local_1c0.v[1];
+          fVar7 = (childEnt->r).currentOrigin.v[2] - local_1c0.v[2];
+          fVar20 = fVar19;
           UnitQuatToAngles(&local_1b0,&local_1e0);
-          fVar1 = fVar15 * (param_2->r).currentAngles.v[1];
-          fVar2 = fVar15 * (param_2->r).currentAngles.v[2];
-          auVar18 = auVar19._0_16_;
-          auVar4 = vroundss_avx(auVar18,ZEXT416((uint)(fVar15 * local_1e0.v[0] + fVar16)),1);
-          local_1e0.v[0] = (fVar15 * local_1e0.v[0] - auVar4._0_4_) * fVar17;
-          auVar4 = vroundss_avx(auVar18,ZEXT416((uint)(fVar15 * local_1e0.v[1] + fVar16)),1);
-          local_1e0.v[1] = (fVar15 * local_1e0.v[1] - auVar4._0_4_) * fVar17;
-          auVar4 = vroundss_avx(auVar18,ZEXT416((uint)(fVar15 * local_1e0.v[2] + fVar16)),1);
-          fVar3 = fVar15 * (param_2->r).currentAngles.v[0];
-          local_1e0.v[2] = (fVar15 * local_1e0.v[2] - auVar4._0_4_) * fVar17;
-          auVar4 = vroundss_avx(auVar18,ZEXT416((uint)(fVar3 + fVar16)),1);
-          auVar14 = vroundss_avx(auVar18,ZEXT416((uint)(fVar1 + fVar16)),1);
-          auVar18 = vroundss_avx(auVar18,ZEXT416((uint)(fVar2 + fVar16)),1);
-          fVar3 = (fVar3 - auVar4._0_4_) * fVar17 - local_1e0.v[0];
-          fVar1 = (fVar1 - auVar14._0_4_) * fVar17 - local_1e0.v[1];
-          fVar2 = (fVar2 - auVar18._0_4_) * fVar17 - local_1e0.v[2];
-          if ((fVar21 < SQRT(fVar1 * fVar1 + fVar3 * fVar3 + fVar2 * fVar2)) ||
-             (fVar20 < SQRT(fVar6 * fVar6 + fVar5 * fVar5 + fVar7 * fVar7))) {
+          fVar1 = fVar14 * (childEnt->r).currentAngles.v[1];
+          fVar2 = fVar14 * (childEnt->r).currentAngles.v[2];
+          auVar17 = auVar18._0_16_;
+          auVar4 = vroundss_avx(auVar17,ZEXT416((uint)(fVar14 * local_1e0.v[0] + fVar15)),1);
+          local_1e0.v[0] = (fVar14 * local_1e0.v[0] - auVar4._0_4_) * fVar16;
+          auVar4 = vroundss_avx(auVar17,ZEXT416((uint)(fVar14 * local_1e0.v[1] + fVar15)),1);
+          local_1e0.v[1] = (fVar14 * local_1e0.v[1] - auVar4._0_4_) * fVar16;
+          auVar4 = vroundss_avx(auVar17,ZEXT416((uint)(fVar14 * local_1e0.v[2] + fVar15)),1);
+          fVar3 = fVar14 * (childEnt->r).currentAngles.v[0];
+          local_1e0.v[2] = (fVar14 * local_1e0.v[2] - auVar4._0_4_) * fVar16;
+          auVar4 = vroundss_avx(auVar17,ZEXT416((uint)(fVar3 + fVar15)),1);
+          auVar13 = vroundss_avx(auVar17,ZEXT416((uint)(fVar1 + fVar15)),1);
+          auVar17 = vroundss_avx(auVar17,ZEXT416((uint)(fVar2 + fVar15)),1);
+          fVar3 = (fVar3 - auVar4._0_4_) * fVar16 - local_1e0.v[0];
+          fVar1 = (fVar1 - auVar13._0_4_) * fVar16 - local_1e0.v[1];
+          fVar2 = (fVar2 - auVar17._0_4_) * fVar16 - local_1e0.v[2];
+          if ((fVar20 < SQRT(fVar1 * fVar1 + fVar3 * fVar3 + fVar2 * fVar2)) ||
+             (fVar19 < SQRT(fVar6 * fVar6 + fVar5 * fVar5 + fVar7 * fVar7))) {
             Com_PrintWarning(1,
                              "Moving platform rigid body mismatch is not allowed. This will cause collision errors. Entity %d\n"
                             );
-            g_serverMoverDebugRigidBodyMismatch = (int)(param_2->s).number;
+            g_serverMoverDebugRigidBodyMismatch = (int)(childEnt->s).number;
           }
-          uVar13 = uVar13 + 1;
-          param_4 = (tmat43_t<vec3_t> *)local_1d0._0_8_;
-          param_1 = local_1f0;
-          param_3 = local_1e8;
-        } while (uVar13 < uVar11);
+          uVar12 = uVar12 + 1;
+          platformCurrToLocal = (tmat43_t<vec3_t> *)local_1d0._0_8_;
+          player = local_1f0;
+          platformPrevToLocal = local_1e8;
+        } while (uVar12 < uVar10);
       }
-      bVar8 = G_DebugMovingPlatforms_GetCurrAndPrevTransforms(param_1,param_2,&local_140,&local_110)
+      bVar8 = G_DebugMovingPlatforms_GetCurrAndPrevTransforms(player,childEnt,&local_140,&local_110)
       ;
       if (bVar8) {
-        MatrixMultiply43(&local_140,param_3,&local_1a0);
-        MatrixMultiply43(&local_110,param_4,&local_170);
+        MatrixMultiply43(&local_140,platformPrevToLocal,&local_1a0);
+        MatrixMultiply43(&local_110,platformCurrToLocal,&local_170);
         AxisToAngles((tmat33_t<vec3_t> *)&local_1a0,&local_1d0);
-        auVar14._0_12_ = ZEXT812(0);
-        auVar14._12_4_ = 0;
-        auVar19 = ZEXT1664(auVar14);
-        auVar4 = vroundss_avx(auVar14,ZEXT416((uint)(fVar15 * local_1d0.v[0] + fVar16)),1);
-        local_1d0.v[0] = (fVar15 * local_1d0.v[0] - auVar4._0_4_) * fVar17;
-        auVar4 = vroundss_avx(auVar14,ZEXT416((uint)(fVar15 * local_1d0.v[1] + fVar16)),1);
-        local_1d0.v[1] = (fVar15 * local_1d0.v[1] - auVar4._0_4_) * fVar17;
-        auVar4 = vroundss_avx(auVar14,ZEXT416((uint)(fVar15 * local_1d0.v[2] + fVar16)),1);
-        local_1d0.v[2] = (fVar15 * local_1d0.v[2] - auVar4._0_4_) * fVar17;
+        auVar13._0_12_ = ZEXT812(0);
+        auVar13._12_4_ = 0;
+        auVar18 = ZEXT1664(auVar13);
+        auVar4 = vroundss_avx(auVar13,ZEXT416((uint)(fVar14 * local_1d0.v[0] + fVar15)),1);
+        local_1d0.v[0] = (fVar14 * local_1d0.v[0] - auVar4._0_4_) * fVar16;
+        auVar4 = vroundss_avx(auVar13,ZEXT416((uint)(fVar14 * local_1d0.v[1] + fVar15)),1);
+        local_1d0.v[1] = (fVar14 * local_1d0.v[1] - auVar4._0_4_) * fVar16;
+        auVar4 = vroundss_avx(auVar13,ZEXT416((uint)(fVar14 * local_1d0.v[2] + fVar15)),1);
+        local_1d0.v[2] = (fVar14 * local_1d0.v[2] - auVar4._0_4_) * fVar16;
         AxisToAngles((tmat33_t<vec3_t> *)&local_170,&local_1e0);
-        auVar14 = auVar19._0_16_;
-        auVar4 = vroundss_avx(auVar14,ZEXT416((uint)(fVar15 * local_1e0.v[0] + fVar16)),1);
-        local_1e0.v[0] = (fVar15 * local_1e0.v[0] - auVar4._0_4_) * fVar17;
-        auVar4 = vroundss_avx(auVar14,ZEXT416((uint)(fVar15 * local_1e0.v[1] + fVar16)),1);
-        local_1e0.v[1] = (fVar15 * local_1e0.v[1] - auVar4._0_4_) * fVar17;
-        auVar4 = vroundss_avx(auVar14,ZEXT416((uint)(fVar15 * local_1e0.v[2] + fVar16)),1);
-        local_1e0.v[2] = (fVar15 * local_1e0.v[2] - auVar4._0_4_) * fVar17;
-        if ((fVar21 < SQRT((local_1e0.v[1] - local_1d0.v[1]) * (local_1e0.v[1] - local_1d0.v[1]) +
+        auVar13 = auVar18._0_16_;
+        auVar4 = vroundss_avx(auVar13,ZEXT416((uint)(fVar14 * local_1e0.v[0] + fVar15)),1);
+        local_1e0.v[0] = (fVar14 * local_1e0.v[0] - auVar4._0_4_) * fVar16;
+        auVar4 = vroundss_avx(auVar13,ZEXT416((uint)(fVar14 * local_1e0.v[1] + fVar15)),1);
+        local_1e0.v[1] = (fVar14 * local_1e0.v[1] - auVar4._0_4_) * fVar16;
+        auVar4 = vroundss_avx(auVar13,ZEXT416((uint)(fVar14 * local_1e0.v[2] + fVar15)),1);
+        local_1e0.v[2] = (fVar14 * local_1e0.v[2] - auVar4._0_4_) * fVar16;
+        if ((fVar20 < SQRT((local_1e0.v[1] - local_1d0.v[1]) * (local_1e0.v[1] - local_1d0.v[1]) +
                            (local_1e0.v[0] - local_1d0.v[0]) * (local_1e0.v[0] - local_1d0.v[0]) +
                            (local_1e0.v[2] - local_1d0.v[2]) * (local_1e0.v[2] - local_1d0.v[2])))
            || (0.124 < SQRT(((float)local_170._40_4_ - (float)local_1a0._40_4_) *
@@ -5270,7 +5267,7 @@ G_DebugMovingPlatforms_ValidateChildTransform
           Com_PrintWarning(1,
                            "Moving platform sub skeletal displacement is not allowed. This will cause collision errors. Entity %d\n"
                           );
-          g_serverMoverDebugSkeletonMismatch = (int)(param_2->s).number;
+          g_serverMoverDebugSkeletonMismatch = (int)(childEnt->s).number;
         }
       }
     }
@@ -5283,15 +5280,15 @@ G_DebugMovingPlatforms_ValidateChildTransform
 
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-bool __cdecl Com_IsRagdollTrajectory(trajectory_t_secure *param_1)
+bool __cdecl Com_IsRagdollTrajectory(trajectory_t_secure *trajectory)
 
 {
-  if (param_1 == (trajectory_t_secure *)0x0) {
+  if (trajectory == (trajectory_t_secure *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\q_shared.h",0x8d7,
                        ASSERT_TYPE_ASSERT,"(trajectory)","%s");
   }
-  return *(int *)param_1 - 0x17U < 6;
+  return *(int *)trajectory - 0x17U < 6;
 }
 
 
@@ -5314,37 +5311,39 @@ bool __cdecl Com_IsRagdollTrajectory(trajectory_t_secure *param_1)
 
 void __cdecl
 G_DebugMovingPlatforms_ValidateChildrenTransforms
-          (gentity_s *param_1,gentity_s *param_2,gentity_s *param_3,tmat43_t<vec3_t> *param_4,
-          tmat43_t<vec3_t> *param_5)
+          (gentity_s *player,gentity_s *platform,gentity_s *parent,
+          tmat43_t<vec3_t> *platformPrevToLocal,tmat43_t<vec3_t> *platformCurrToLocal)
 
 {
-  gentity_s *pgVar1;
+  gentity_s *parent_00;
   
   do {
-    if (param_1 == (gentity_s *)0x0) {
+    if (player == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\movingplatforms\\g_moving_platforms.cpp"
                          ,0x905,ASSERT_TYPE_ASSERT,"( player )","%s");
     }
-    if (param_2 == (gentity_s *)0x0) {
+    if (platform == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\movingplatforms\\g_moving_platforms.cpp"
                          ,0x906,ASSERT_TYPE_ASSERT,"( platform )","%s");
     }
-    if (param_3 == (gentity_s *)0x0) {
+    if (parent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\movingplatforms\\g_moving_platforms.cpp"
                          ,0x907,ASSERT_TYPE_ASSERT,"( parent )","%s");
     }
-    if (param_2 != param_3) {
-      G_DebugMovingPlatforms_ValidateChildTransform(param_1,param_3,param_4,param_5);
+    if (platform != parent) {
+      G_DebugMovingPlatforms_ValidateChildTransform
+                (player,parent,platformPrevToLocal,platformCurrToLocal);
     }
-    if ((param_3->tagInfo != (EntityTagInfo *)0x0) &&
-       (pgVar1 = param_3->tagInfo->next, pgVar1 != (gentity_s *)0x0)) {
-      G_DebugMovingPlatforms_ValidateChildrenTransforms(param_1,param_2,pgVar1,param_4,param_5);
+    if ((parent->tagInfo != (EntityTagInfo *)0x0) &&
+       (parent_00 = parent->tagInfo->next, parent_00 != (gentity_s *)0x0)) {
+      G_DebugMovingPlatforms_ValidateChildrenTransforms
+                (player,platform,parent_00,platformPrevToLocal,platformCurrToLocal);
     }
-    param_3 = param_3->tagChildren;
-  } while (param_3 != (gentity_s *)0x0);
+    parent = parent->tagChildren;
+  } while (parent != (gentity_s *)0x0);
   return;
 }
 
@@ -5367,30 +5366,30 @@ G_DebugMovingPlatforms_ValidateChildrenTransforms
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl G_Debug_TestPlayerCollisionPoint(gentity_s *param_1)
+void __cdecl G_Debug_TestPlayerCollisionPoint(gentity_s *player)
 
 {
-  gclient_s *pgVar1;
-  dvar_t *pdVar2;
-  GHandler *pGVar3;
+  gclient_s *ps;
+  dvar_t *pdVar1;
+  GHandler *handler;
   
-  pdVar2 = DCONST_DVARINT_playerCharacterCollisionDebugWallExploits;
+  pdVar1 = DCONST_DVARINT_playerCharacterCollisionDebugWallExploits;
   if (DCONST_DVARINT_playerCharacterCollisionDebugWallExploits == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARINT_playerCharacterCollisionDebugWallExploits);
-  if ((pdVar2->current).integer != -1) {
-    if (param_1 == (gentity_s *)0x0) {
+  if ((pdVar1->current).integer != -1) {
+    if (player == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\movingplatforms\\g_moving_platforms.cpp"
                          ,0x95a,ASSERT_TYPE_ASSERT,"(player)","%s");
     }
-    pgVar1 = param_1->client;
-    if (pgVar1 != (gclient_s *)0x0) {
-      pGVar3 = GHandler::getHandler();
-      BG_Debug_TestPlayerCollisionPoint(&pgVar1->ps,(BgHandler *)pGVar3,0x10011,&pgVar1->playerBox);
+    ps = player->client;
+    if (ps != (gclient_s *)0x0) {
+      handler = GHandler::getHandler();
+      BG_Debug_TestPlayerCollisionPoint(&ps->ps,(BgHandler *)handler,0x10011,&ps->playerBox);
     }
   }
   return;

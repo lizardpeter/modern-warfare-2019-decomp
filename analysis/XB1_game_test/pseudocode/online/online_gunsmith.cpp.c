@@ -31,26 +31,26 @@ bdArray<bdObjectStoreErrorWrappedObject>::~bdArray<bdObjectStoreErrorWrappedObje
           (bdArray<bdObjectStoreErrorWrappedObject> *this)
 
 {
-  bdObjectStoreErrorWrappedObject *pbVar1;
-  bdArray<bdObjectStoreTag> *pbVar2;
-  ulonglong uVar3;
+  bdObjectStoreErrorWrappedObject *p;
+  bdArray<bdObjectStoreTag> *pbVar1;
+  ulonglong uVar2;
   
-  pbVar1 = this->m_data;
+  p = this->m_data;
   if (this->m_size != 0) {
-    pbVar2 = &(pbVar1->m_object).m_metadata.m_tags;
-    uVar3 = (ulonglong)this->m_size;
+    pbVar1 = &(p->m_object).m_metadata.m_tags;
+    uVar2 = (ulonglong)this->m_size;
     do {
-      bdMemory::deallocate(pbVar2->m_data);
-      pbVar2->m_data = (bdObjectStoreTag *)0x0;
-      pbVar2->m_capacity = 0;
-      pbVar2->m_size = 0;
-      bdObjectStoreACL::~bdObjectStoreACL((bdObjectStoreACL *)(pbVar2 + -0xc9));
-      pbVar2 = (bdArray<bdObjectStoreTag> *)((longlong)(pbVar2 + 0xdc) + 8);
-      uVar3 = uVar3 - 1;
-    } while (uVar3 != 0);
-    pbVar1 = this->m_data;
+      bdMemory::deallocate(pbVar1->m_data);
+      pbVar1->m_data = (bdObjectStoreTag *)0x0;
+      pbVar1->m_capacity = 0;
+      pbVar1->m_size = 0;
+      bdObjectStoreACL::~bdObjectStoreACL((bdObjectStoreACL *)(pbVar1 + -0xc9));
+      pbVar1 = (bdArray<bdObjectStoreTag> *)((longlong)(pbVar1 + 0xdc) + 8);
+      uVar2 = uVar2 - 1;
+    } while (uVar2 != 0);
+    p = this->m_data;
   }
-  bdMemory::deallocate(pbVar1);
+  bdMemory::deallocate(p);
   this->m_data = (bdObjectStoreErrorWrappedObject *)0x0;
   this->m_capacity = 0;
   this->m_size = 0;
@@ -151,7 +151,7 @@ void __thiscall Online_GunSmith::OnUnregistered(Online_GunSmith *this)
 
 // 140BEE240  OutputCurrentState  (online/online_gunsmith.cpp:93)
 
-void __thiscall Online_GunSmith::OutputCurrentState(Online_GunSmith *this,int param_1)
+void __thiscall Online_GunSmith::OutputCurrentState(Online_GunSmith *this,int controllerIndex)
 
 {
   Com_Printf(0x19,"Online_GunSmith DUMP START controllerIndex %d\n");
@@ -163,7 +163,7 @@ void __thiscall Online_GunSmith::OutputCurrentState(Online_GunSmith *this,int pa
 
 // 140BEE850  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdobjectstore/bdobjectstoreerrorwrappedobject.h:96)
 
-void __cdecl bdObjectStoreErrorWrappedObject::operator_delete(void *param_1,void *param_2)
+void __cdecl bdObjectStoreErrorWrappedObject::operator_delete(void *__formal,void *__formal_2)
 
 {
   return;
@@ -174,12 +174,12 @@ void __cdecl bdObjectStoreErrorWrappedObject::operator_delete(void *param_1,void
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __thiscall Online_GunSmith::Reset(Online_GunSmith *this,int param_1)
+void __thiscall Online_GunSmith::Reset(Online_GunSmith *this,int controllerIndex)
 
 {
   LocalClientNum_t LVar1;
   
-  LVar1 = CL_Mgr_GetClientFromController(param_1);
+  LVar1 = CL_Mgr_GetClientFromController(controllerIndex);
   memset(this->m_weapons + (int)LVar1,0,0x808);
   memset(this->m_attachments + (int)LVar1,0,0x7000);
   this->m_totalAttachments[(int)LVar1] = 0;
@@ -189,7 +189,7 @@ void __thiscall Online_GunSmith::Reset(Online_GunSmith *this,int param_1)
   this->m_totalGunUnlocks[(int)LVar1] = 0;
   memset(this->m_weaponMastery + (int)LVar1,0,8000);
   this->m_totalWeaponMastery[(int)LVar1] = 0;
-  DiscardBlueprints(this,param_1);
+  DiscardBlueprints(this,controllerIndex);
   return;
 }
 
@@ -202,18 +202,18 @@ bool __thiscall Online_GunSmith::Init(Online_GunSmith *this)
 
 {
   LocalClientNum_t LVar1;
-  XUID XVar2;
-  uint uVar3;
+  XUID xuid;
+  uint controllerIndex;
   XUID *this_00;
-  FenceBluePrintsStatusCode *pFVar4;
+  FenceBluePrintsStatusCode *pFVar2;
   
   FenceManager_RegisterForFenceDependenciesUpdatesForAllControllers
             (FENCE_GUNSMITH,FenceDependeciesUpdated);
-  pFVar4 = s_blueprintsFenceStatusCode;
-  uVar3 = 0;
+  pFVar2 = s_blueprintsFenceStatusCode;
+  controllerIndex = 0;
   this_00 = &s_blueprintData[0].xuid;
   do {
-    LVar1 = CL_Mgr_GetClientFromController(uVar3);
+    LVar1 = CL_Mgr_GetClientFromController(controllerIndex);
     memset(this->m_weapons + (int)LVar1,0,0x808);
     memset(this->m_attachments + (int)LVar1,0,0x7000);
     this->m_totalAttachments[(int)LVar1] = 0;
@@ -223,7 +223,7 @@ bool __thiscall Online_GunSmith::Init(Online_GunSmith *this)
     this->m_totalGunUnlocks[(int)LVar1] = 0;
     memset(this->m_weaponMastery + (int)LVar1,0,8000);
     this->m_totalWeaponMastery[(int)LVar1] = 0;
-    if (7 < uVar3) {
+    if (7 < controllerIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_gunsmith.cpp",0xcf,
                          ASSERT_TYPE_ASSERT,
@@ -232,13 +232,13 @@ bool __thiscall Online_GunSmith::Init(Online_GunSmith *this)
                          "controllerIndex doesn\'t index ARRAY_COUNT( s_blueprintData )\n\t%i not in [0, %i)"
                         );
     }
-    XVar2 = XUID::NullXUID();
-    XUID::operator=(this_00,(XUID *)XVar2.m_id);
-    *pFVar4 = WAITING_TO_BE_DOWNLOADED;
-    uVar3 = uVar3 + 1;
-    pFVar4 = pFVar4 + 1;
+    xuid = XUID::NullXUID();
+    XUID::operator=(this_00,(XUID *)xuid.m_id);
+    *pFVar2 = WAITING_TO_BE_DOWNLOADED;
+    controllerIndex = controllerIndex + 1;
+    pFVar2 = pFVar2 + 1;
     this_00 = this_00 + 0x1901;
-  } while ((int)uVar3 < 8);
+  } while ((int)controllerIndex < 8);
   return true;
 }
 
@@ -264,9 +264,9 @@ void __thiscall Online_GunSmith::Frame(Online_GunSmith *this)
   dvar_t *pdVar1;
   bool bVar2;
   int iVar3;
-  uint uVar4;
-  int iVar5;
-  bool *pbVar6;
+  uint secondsSinceLastTry;
+  int iVar4;
+  bool *pbVar5;
   
   pdVar1 = DVARBOOL_online_blueprints_enabled;
   if (DVARBOOL_online_blueprints_enabled == (dvar_t *)0x0) {
@@ -278,34 +278,35 @@ void __thiscall Online_GunSmith::Frame(Online_GunSmith *this)
   if ((pdVar1->current).enabled != false) {
     iVar3 = Sys_Milliseconds();
     pdVar1 = DVARINT_online_blueprints_retry_delay;
-    iVar5 = s_blueprintTaskFailureCount;
-    uVar4 = iVar3 - s_blueprintTaskAttemptTime;
+    iVar4 = s_blueprintTaskFailureCount;
+    secondsSinceLastTry = iVar3 - s_blueprintTaskAttemptTime;
     if (DVARINT_online_blueprints_retry_delay == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARINT_online_blueprints_retry_delay);
-    bVar2 = Live_GetShouldDemonwareRetryWithBase((pdVar1->current).unsignedInt,uVar4,iVar5,300000);
+    bVar2 = Live_GetShouldDemonwareRetryWithBase
+                      ((pdVar1->current).unsignedInt,secondsSinceLastTry,iVar4,300000);
     if (bVar2) {
-      iVar5 = 0;
-      pbVar6 = s_blueprintsDirty;
+      iVar4 = 0;
+      pbVar5 = s_blueprintsDirty;
       do {
-        bVar2 = Live_IsUserSignedInToDemonware(iVar5);
-        if ((bVar2) && (bVar2 = Live_UserIsGuest(iVar5), !bVar2)) {
-          bVar2 = XUID::IsValid(&s_blueprintData[iVar5].xuid);
+        bVar2 = Live_IsUserSignedInToDemonware(iVar4);
+        if ((bVar2) && (bVar2 = Live_UserIsGuest(iVar4), !bVar2)) {
+          bVar2 = XUID::IsValid(&s_blueprintData[iVar4].xuid);
           if (!bVar2) {
-            DownloadBlueprints(&s_instance,iVar5);
+            DownloadBlueprints(&s_instance,iVar4);
             return;
           }
-          if (*pbVar6 != false) {
-            UploadBlueprints_Internal(this,iVar5);
+          if (*pbVar5 != false) {
+            UploadBlueprints_Internal(this,iVar4);
             return;
           }
         }
-        iVar5 = iVar5 + 1;
-        pbVar6 = pbVar6 + 1;
-      } while (iVar5 < 8);
+        iVar4 = iVar4 + 1;
+        pbVar5 = pbVar5 + 1;
+      } while (iVar4 < 8);
     }
   }
   return;
@@ -314,7 +315,7 @@ void __thiscall Online_GunSmith::Frame(Online_GunSmith *this)
 
 // 140BEE1C0  ControllerFrame  (online/online_gunsmith.cpp:176)
 
-void __thiscall Online_GunSmith::ControllerFrame(Online_GunSmith *this,int param_1)
+void __thiscall Online_GunSmith::ControllerFrame(Online_GunSmith *this,int controllerIndex)
 
 {
   return;
@@ -324,7 +325,8 @@ void __thiscall Online_GunSmith::ControllerFrame(Online_GunSmith *this,int param
 // 140BEE1D0  OnSignedIn  (online/online_gunsmith.cpp:182)
 
 void __thiscall
-Online_GunSmith::OnSignedIn(Online_GunSmith *this,int param_1,GenericSignInState param_2)
+Online_GunSmith::OnSignedIn
+          (Online_GunSmith *this,int controllerIndex,GenericSignInState signinState)
 
 {
   return;
@@ -336,12 +338,13 @@ Online_GunSmith::OnSignedIn(Online_GunSmith *this,int param_1,GenericSignInState
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __thiscall
-Online_GunSmith::OnSignedOut(Online_GunSmith *this,int param_1,GenericSignOutState param_2)
+Online_GunSmith::OnSignedOut
+          (Online_GunSmith *this,int controllerIndex,GenericSignOutState signOutState)
 
 {
   LocalClientNum_t LVar1;
   
-  LVar1 = CL_Mgr_GetClientFromController(param_1);
+  LVar1 = CL_Mgr_GetClientFromController(controllerIndex);
   memset(this->m_weapons + (int)LVar1,0,0x808);
   memset(this->m_attachments + (int)LVar1,0,0x7000);
   this->m_totalAttachments[(int)LVar1] = 0;
@@ -351,14 +354,14 @@ Online_GunSmith::OnSignedOut(Online_GunSmith *this,int param_1,GenericSignOutSta
   this->m_totalGunUnlocks[(int)LVar1] = 0;
   memset(this->m_weaponMastery + (int)LVar1,0,8000);
   this->m_totalWeaponMastery[(int)LVar1] = 0;
-  DiscardBlueprints(this,param_1);
+  DiscardBlueprints(this,controllerIndex);
   return;
 }
 
 
 // 140BEE1F0  OnDisconnect  (online/online_gunsmith.cpp:194)
 
-void __thiscall Online_GunSmith::OnDisconnect(Online_GunSmith *this,ONLINE_DISCONNECT param_1)
+void __thiscall Online_GunSmith::OnDisconnect(Online_GunSmith *this,ONLINE_DISCONNECT reason)
 
 {
   return;
@@ -367,7 +370,7 @@ void __thiscall Online_GunSmith::OnDisconnect(Online_GunSmith *this,ONLINE_DISCO
 
 // 140BEFF90  FenceDependeciesUpdated  (online/online_gunsmith.cpp:200)
 
-void __cdecl Online_GunSmith::FenceDependeciesUpdated(int param_1,bool param_2)
+void __cdecl Online_GunSmith::FenceDependeciesUpdated(int controllerIndex,bool value)
 
 {
   return;
@@ -376,12 +379,12 @@ void __cdecl Online_GunSmith::FenceDependeciesUpdated(int param_1,bool param_2)
 
 // 140BEF8E0  DiscardBlueprints  (online/online_gunsmith.cpp:206)
 
-void __thiscall Online_GunSmith::DiscardBlueprints(Online_GunSmith *this,int param_1)
+void __thiscall Online_GunSmith::DiscardBlueprints(Online_GunSmith *this,int controllerIndex)
 
 {
-  XUID XVar1;
+  XUID xuid;
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_gunsmith.cpp",0xcf,
                        ASSERT_TYPE_ASSERT,
@@ -390,19 +393,20 @@ void __thiscall Online_GunSmith::DiscardBlueprints(Online_GunSmith *this,int par
                        "controllerIndex doesn\'t index ARRAY_COUNT( s_blueprintData )\n\t%i not in [0, %i)"
                       );
   }
-  XVar1 = XUID::NullXUID();
-  XUID::operator=(&s_blueprintData[param_1].xuid,(XUID *)XVar1.m_id);
-  s_blueprintsFenceStatusCode[param_1] = WAITING_TO_BE_DOWNLOADED;
+  xuid = XUID::NullXUID();
+  XUID::operator=(&s_blueprintData[controllerIndex].xuid,(XUID *)xuid.m_id);
+  s_blueprintsFenceStatusCode[controllerIndex] = WAITING_TO_BE_DOWNLOADED;
   return;
 }
 
 
 // 140BF19A0  SetBlueprintsDirty  (online/online_gunsmith.cpp:215)
 
-void __thiscall Online_GunSmith::SetBlueprintsDirty(Online_GunSmith *this,int param_1,bool param_2)
+void __thiscall
+Online_GunSmith::SetBlueprintsDirty(Online_GunSmith *this,int controllerIndex,bool dirty)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_gunsmith.cpp",0xd8,
                        ASSERT_TYPE_ASSERT,
@@ -411,7 +415,7 @@ void __thiscall Online_GunSmith::SetBlueprintsDirty(Online_GunSmith *this,int pa
                        "controllerIndex doesn\'t index ARRAY_COUNT( s_blueprintsDirty )\n\t%i not in [0, %i)"
                       );
   }
-  s_blueprintsDirty[param_1] = param_2;
+  s_blueprintsDirty[controllerIndex] = dirty;
   return;
 }
 
@@ -421,16 +425,16 @@ void __thiscall Online_GunSmith::SetBlueprintsDirty(Online_GunSmith *this,int pa
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl OnBlueprintsUploadComplete(OnlineStorageTask *param_1)
+void __cdecl OnBlueprintsUploadComplete(OnlineStorageTask *storageTask)
 
 {
-  if (param_1->status == IN_PROGRESS) {
+  if (storageTask->status == IN_PROGRESS) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_gunsmith.cpp",0xe0,
                        ASSERT_TYPE_ASSERT,
                        "(storageTask->status != OnlineStorageTaskStatus::IN_PROGRESS)","%s");
   }
-  if (7 < (uint)param_1->controllerIndex) {
+  if (7 < (uint)storageTask->controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_gunsmith.cpp",0xe1,
                        ASSERT_TYPE_ASSERT,
@@ -439,10 +443,10 @@ void __cdecl OnBlueprintsUploadComplete(OnlineStorageTask *param_1)
                        "storageTask->controllerIndex doesn\'t index ARRAY_COUNT( s_blueprintsDirty )\n\t%i not in [0, %i)"
                       );
   }
-  if (param_1->status != SUCCESS) {
+  if (storageTask->status != SUCCESS) {
     Com_PrintError(0x10,"Failed to upload blueprints\n");
     s_blueprintTaskFailureCount = s_blueprintTaskFailureCount + 1;
-    s_blueprintsDirty[param_1->controllerIndex] = true;
+    s_blueprintsDirty[storageTask->controllerIndex] = true;
     return;
   }
   s_blueprintTaskFailureCount = 0;
@@ -459,18 +463,19 @@ void __cdecl OnBlueprintsUploadComplete(OnlineStorageTask *param_1)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __thiscall Online_GunSmith::UploadBlueprints_Internal(Online_GunSmith *this,int param_1)
+void __thiscall
+Online_GunSmith::UploadBlueprints_Internal(Online_GunSmith *this,int controllerIndex)
 
 {
   XUID *this_00;
   bool bVar1;
   OnlineStoragePlatform OVar2;
   uint uVar3;
-  DDLDef *pDVar4;
-  OnlineStorage *pOVar5;
+  DDLDef *ddlDef;
+  OnlineStorage *pOVar4;
   OnlineStorageTaskFileEntry *this_01;
-  ulonglong uVar6;
-  longlong lVar7;
+  ulonglong uVar5;
+  longlong lVar6;
   undefined1 auStackY_768 [32];
   XUID local_728;
   undefined8 local_720;
@@ -480,7 +485,7 @@ void __thiscall Online_GunSmith::UploadBlueprints_Internal(Online_GunSmith *this
   
   local_720 = 0xfffffffffffffffe;
   local_38 = __security_cookie ^ (ulonglong)auStackY_768;
-  uVar6 = (ulonglong)param_1;
+  uVar5 = (ulonglong)controllerIndex;
   local_728.m_id = (ulong64)&local_6e8;
   local_6e8.taskCreateRequest.m_asyncInfo = (IAsyncInfo *)0x0;
   local_6e8.taskCreateRequest.m_controllerIndex = -1;
@@ -494,15 +499,15 @@ void __thiscall Online_GunSmith::UploadBlueprints_Internal(Online_GunSmith *this
   local_6e8.taskCreateRequest.m_onUpdateCallback = (_func___cdecl_void_GenericTask_ptr *)0x0;
   local_6e8.taskCreateRequest.m_cancelTaskOnSignoutEvent = true;
   local_6e8.taskCreateRequest.m_timeoutInSeconds = 0;
-  lVar7 = 0x10;
+  lVar6 = 0x10;
   this_01 = local_6e8.fileEntries;
   do {
     OnlineStorageTaskFileEntry::OnlineStorageTaskFileEntry(this_01);
     this_01 = this_01 + 1;
-    lVar7 = lVar7 + -1;
-  } while (lVar7 != 0);
+    lVar6 = lVar6 + -1;
+  } while (lVar6 != 0);
   Live_GetXuid((int)&local_728);
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_gunsmith.cpp",0xfc,
                        ASSERT_TYPE_ASSERT,
@@ -511,7 +516,7 @@ void __thiscall Online_GunSmith::UploadBlueprints_Internal(Online_GunSmith *this
                        "controllerIndex doesn\'t index ARRAY_COUNT( s_blueprintData )\n\t%i not in [0, %i)"
                       );
   }
-  this_00 = &s_blueprintData[uVar6].xuid;
+  this_00 = &s_blueprintData[uVar5].xuid;
   bVar1 = XUID::operator==(this_00,&local_728);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
@@ -528,13 +533,13 @@ void __thiscall Online_GunSmith::UploadBlueprints_Internal(Online_GunSmith *this
       local_6e8.destination = USER_STORAGE;
       local_6e8.priority = GUNSMITH_BLUEPRINT;
       local_6e8.onTaskCompleteCallback = OnBlueprintsUploadComplete;
-      local_6e8.controllerIndex = param_1;
+      local_6e8.controllerIndex = controllerIndex;
       bdObjectStoreUploadUserObjectsVectorizedResponse::reset(&s_uploadUserStorageResponse);
       local_6e8.uploadUserStorageResponse = &s_uploadUserStorageResponse;
       Core_strcpy_truncate
                 (local_6e8.fileEntries[local_6e8.fileEntryCount].fileName,0x40,"blueprints");
-      pDVar4 = Com_DDL_LoadAsset("ddl/mp/blueprints.ddl");
-      bVar1 = DDL_CreateContext(s_blueprintData + uVar6,0xc800,pDVar4,&local_718,
+      ddlDef = Com_DDL_LoadAsset("ddl/mp/blueprints.ddl");
+      bVar1 = DDL_CreateContext(s_blueprintData + uVar5,0xc800,ddlDef,&local_718,
                                 (_func___cdecl_void_DDLContext_ptr_uint_uint_DDLAccessOp *)0x0,
                                 (void *)0x0);
       if (!bVar1) {
@@ -546,7 +551,7 @@ void __thiscall Online_GunSmith::UploadBlueprints_Internal(Online_GunSmith *this
       }
       DDL_UpdateChecksum(&local_718);
       uVar3 = MemFile_CompressWithZLib
-                        (s_blueprintData[uVar6].data,pDVar4->byteSize,s_blueprintWriteBuffer,0xc800)
+                        (s_blueprintData[uVar5].data,ddlDef->byteSize,s_blueprintWriteBuffer,0xc800)
       ;
       if ((int)uVar3 < 1) {
         Com_PrintWarning(0x10,"Couldn\'t compress blueprint upload, will retry.\n");
@@ -556,13 +561,13 @@ void __thiscall Online_GunSmith::UploadBlueprints_Internal(Online_GunSmith *this
         local_6e8.fileEntries[local_6e8.fileEntryCount].buffer = s_blueprintWriteBuffer;
         local_6e8.fileEntries[local_6e8.fileEntryCount].bufferSize = uVar3;
         XUID::operator=(&local_6e8.fileEntries[local_6e8.fileEntryCount].xuid,&local_728);
-        pOVar5 = OnlineStorage::GetInstance();
-        OVar2 = OnlineStorage::GetCurrentPlatform(pOVar5);
+        pOVar4 = OnlineStorage::GetInstance();
+        OVar2 = OnlineStorage::GetCurrentPlatform(pOVar4);
         local_6e8.fileEntries[local_6e8.fileEntryCount].platform = OVar2;
         local_6e8.fileEntryCount = local_6e8.fileEntryCount + 1;
         s_blueprintTaskAttemptTime = Sys_Milliseconds();
-        pOVar5 = OnlineStorage::GetInstance();
-        bVar1 = OnlineStorage::EnqueueTask(pOVar5,&local_6e8);
+        pOVar4 = OnlineStorage::GetInstance();
+        bVar1 = OnlineStorage::EnqueueTask(pOVar4,&local_6e8);
         if (!bVar1) {
           s_blueprintTaskFailureCount = s_blueprintTaskFailureCount + 1;
                     /* WARNING: Subroutine does not return */
@@ -571,11 +576,11 @@ void __thiscall Online_GunSmith::UploadBlueprints_Internal(Online_GunSmith *this
                              "Unable to upload gunsmith blueprint: Unable to enqueue the task!");
         }
         Com_Printf(0x10,"Beginning stats upload (%d files) for controller %i\n");
-        if (7 < uVar6) {
+        if (7 < uVar5) {
                     /* WARNING: Subroutine does not return */
           __report_rangecheckfailure();
         }
-        s_blueprintsDirty[uVar6] = false;
+        s_blueprintsDirty[uVar5] = false;
       }
       goto LAB_140bf2d9b;
     }
@@ -583,7 +588,7 @@ void __thiscall Online_GunSmith::UploadBlueprints_Internal(Online_GunSmith *this
   Com_Printf(0x10,
              "Paranoid check failed.  We are trying to upload blueprints for a differe xuid that is not currently signed in \n"
             );
-  DiscardBlueprints(this,param_1);
+  DiscardBlueprints(this,controllerIndex);
 LAB_140bf2d9b:
   TaskCreateRequest::~TaskCreateRequest(&local_6e8.taskCreateRequest);
   return;
@@ -598,18 +603,18 @@ LAB_140bf2d9b:
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __thiscall Online_GunSmith::UploadBlueprints(Online_GunSmith *this,int param_1)
+void __thiscall Online_GunSmith::UploadBlueprints(Online_GunSmith *this,int controllerIndex)
 
 {
   XUID *this_00;
   bool bVar1;
   OnlineStoragePlatform OVar2;
   uint uVar3;
-  DDLDef *pDVar4;
-  OnlineStorage *pOVar5;
+  DDLDef *ddlDef;
+  OnlineStorage *pOVar4;
   OnlineStorageTaskFileEntry *this_01;
-  ulonglong uVar6;
-  longlong lVar7;
+  ulonglong uVar5;
+  longlong lVar6;
   undefined1 auStackY_768 [32];
   XUID XStack_728;
   undefined8 uStack_720;
@@ -619,7 +624,7 @@ void __thiscall Online_GunSmith::UploadBlueprints(Online_GunSmith *this,int para
   
   uStack_720 = 0xfffffffffffffffe;
   uStack_38 = __security_cookie ^ (ulonglong)auStackY_768;
-  uVar6 = (ulonglong)param_1;
+  uVar5 = (ulonglong)controllerIndex;
   XStack_728.m_id = (ulong64)&OStack_6e8;
   OStack_6e8.taskCreateRequest.m_asyncInfo = (IAsyncInfo *)0x0;
   OStack_6e8.taskCreateRequest.m_controllerIndex = -1;
@@ -633,15 +638,15 @@ void __thiscall Online_GunSmith::UploadBlueprints(Online_GunSmith *this,int para
   OStack_6e8.taskCreateRequest.m_onUpdateCallback = (_func___cdecl_void_GenericTask_ptr *)0x0;
   OStack_6e8.taskCreateRequest.m_cancelTaskOnSignoutEvent = true;
   OStack_6e8.taskCreateRequest.m_timeoutInSeconds = 0;
-  lVar7 = 0x10;
+  lVar6 = 0x10;
   this_01 = OStack_6e8.fileEntries;
   do {
     OnlineStorageTaskFileEntry::OnlineStorageTaskFileEntry(this_01);
     this_01 = this_01 + 1;
-    lVar7 = lVar7 + -1;
-  } while (lVar7 != 0);
+    lVar6 = lVar6 + -1;
+  } while (lVar6 != 0);
   Live_GetXuid((int)&XStack_728);
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_gunsmith.cpp",0xfc,
                        ASSERT_TYPE_ASSERT,
@@ -650,7 +655,7 @@ void __thiscall Online_GunSmith::UploadBlueprints(Online_GunSmith *this,int para
                        "controllerIndex doesn\'t index ARRAY_COUNT( s_blueprintData )\n\t%i not in [0, %i)"
                       );
   }
-  this_00 = &s_blueprintData[uVar6].xuid;
+  this_00 = &s_blueprintData[uVar5].xuid;
   bVar1 = XUID::operator==(this_00,&XStack_728);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
@@ -667,13 +672,13 @@ void __thiscall Online_GunSmith::UploadBlueprints(Online_GunSmith *this,int para
       OStack_6e8.destination = USER_STORAGE;
       OStack_6e8.priority = GUNSMITH_BLUEPRINT;
       OStack_6e8.onTaskCompleteCallback = OnBlueprintsUploadComplete;
-      OStack_6e8.controllerIndex = param_1;
+      OStack_6e8.controllerIndex = controllerIndex;
       bdObjectStoreUploadUserObjectsVectorizedResponse::reset(&s_uploadUserStorageResponse);
       OStack_6e8.uploadUserStorageResponse = &s_uploadUserStorageResponse;
       Core_strcpy_truncate
                 (OStack_6e8.fileEntries[OStack_6e8.fileEntryCount].fileName,0x40,"blueprints");
-      pDVar4 = Com_DDL_LoadAsset("ddl/mp/blueprints.ddl");
-      bVar1 = DDL_CreateContext(s_blueprintData + uVar6,0xc800,pDVar4,&DStack_718,
+      ddlDef = Com_DDL_LoadAsset("ddl/mp/blueprints.ddl");
+      bVar1 = DDL_CreateContext(s_blueprintData + uVar5,0xc800,ddlDef,&DStack_718,
                                 (_func___cdecl_void_DDLContext_ptr_uint_uint_DDLAccessOp *)0x0,
                                 (void *)0x0);
       if (!bVar1) {
@@ -685,7 +690,7 @@ void __thiscall Online_GunSmith::UploadBlueprints(Online_GunSmith *this,int para
       }
       DDL_UpdateChecksum(&DStack_718);
       uVar3 = MemFile_CompressWithZLib
-                        (s_blueprintData[uVar6].data,pDVar4->byteSize,s_blueprintWriteBuffer,0xc800)
+                        (s_blueprintData[uVar5].data,ddlDef->byteSize,s_blueprintWriteBuffer,0xc800)
       ;
       if ((int)uVar3 < 1) {
         Com_PrintWarning(0x10,"Couldn\'t compress blueprint upload, will retry.\n");
@@ -695,13 +700,13 @@ void __thiscall Online_GunSmith::UploadBlueprints(Online_GunSmith *this,int para
         OStack_6e8.fileEntries[OStack_6e8.fileEntryCount].buffer = s_blueprintWriteBuffer;
         OStack_6e8.fileEntries[OStack_6e8.fileEntryCount].bufferSize = uVar3;
         XUID::operator=(&OStack_6e8.fileEntries[OStack_6e8.fileEntryCount].xuid,&XStack_728);
-        pOVar5 = OnlineStorage::GetInstance();
-        OVar2 = OnlineStorage::GetCurrentPlatform(pOVar5);
+        pOVar4 = OnlineStorage::GetInstance();
+        OVar2 = OnlineStorage::GetCurrentPlatform(pOVar4);
         OStack_6e8.fileEntries[OStack_6e8.fileEntryCount].platform = OVar2;
         OStack_6e8.fileEntryCount = OStack_6e8.fileEntryCount + 1;
         s_blueprintTaskAttemptTime = Sys_Milliseconds();
-        pOVar5 = OnlineStorage::GetInstance();
-        bVar1 = OnlineStorage::EnqueueTask(pOVar5,&OStack_6e8);
+        pOVar4 = OnlineStorage::GetInstance();
+        bVar1 = OnlineStorage::EnqueueTask(pOVar4,&OStack_6e8);
         if (!bVar1) {
           s_blueprintTaskFailureCount = s_blueprintTaskFailureCount + 1;
                     /* WARNING: Subroutine does not return */
@@ -710,11 +715,11 @@ void __thiscall Online_GunSmith::UploadBlueprints(Online_GunSmith *this,int para
                              "Unable to upload gunsmith blueprint: Unable to enqueue the task!");
         }
         Com_Printf(0x10,"Beginning stats upload (%d files) for controller %i\n");
-        if (7 < uVar6) {
+        if (7 < uVar5) {
                     /* WARNING: Subroutine does not return */
           __report_rangecheckfailure();
         }
-        s_blueprintsDirty[uVar6] = false;
+        s_blueprintsDirty[uVar5] = false;
       }
       goto LAB_140bf2d9b;
     }
@@ -722,7 +727,7 @@ void __thiscall Online_GunSmith::UploadBlueprints(Online_GunSmith *this,int para
   Com_Printf(0x10,
              "Paranoid check failed.  We are trying to upload blueprints for a differe xuid that is not currently signed in \n"
             );
-  DiscardBlueprints(this,param_1);
+  DiscardBlueprints(this,controllerIndex);
 LAB_140bf2d9b:
   TaskCreateRequest::~TaskCreateRequest(&OStack_6e8.taskCreateRequest);
   return;
@@ -731,12 +736,12 @@ LAB_140bf2d9b:
 
 // 140BF04A0  HasBlueprints  (online/online_gunsmith.cpp:359)
 
-bool __thiscall Online_GunSmith::HasBlueprints(Online_GunSmith *this,int param_1)
+bool __thiscall Online_GunSmith::HasBlueprints(Online_GunSmith *this,int controllerIndex)
 
 {
   bool bVar1;
   
-  bVar1 = XUID::IsValid(&s_blueprintData[param_1].xuid);
+  bVar1 = XUID::IsValid(&s_blueprintData[controllerIndex].xuid);
   return bVar1;
 }
 
@@ -744,10 +749,10 @@ bool __thiscall Online_GunSmith::HasBlueprints(Online_GunSmith *this,int param_1
 // 140BF0050  GetBlueprintsFenceStatusCode  (online/online_gunsmith.cpp:365)
 
 FenceBluePrintsStatusCode __thiscall
-Online_GunSmith::GetBlueprintsFenceStatusCode(Online_GunSmith *this,int param_1)
+Online_GunSmith::GetBlueprintsFenceStatusCode(Online_GunSmith *this,int controllerIndex)
 
 {
-  return s_blueprintsFenceStatusCode[param_1];
+  return s_blueprintsFenceStatusCode[controllerIndex];
 }
 
 
@@ -757,7 +762,7 @@ Online_GunSmith::GetBlueprintsFenceStatusCode(Online_GunSmith *this,int param_1)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl OnBlueprintsDownloadComplete(OnlineStorageTask *param_1)
+void __cdecl OnBlueprintsDownloadComplete(OnlineStorageTask *storageTask)
 
 {
   uint uVar1;
@@ -765,46 +770,46 @@ void __cdecl OnBlueprintsDownloadComplete(OnlineStorageTask *param_1)
   bool bVar3;
   uint uVar4;
   bdArray<bdObjectStoreErrorWrappedObject> *pbVar5;
-  DDLDef *pDVar6;
-  bdObjectStoreObject *pbVar7;
-  uchar *puVar8;
-  ulong64 uVar9;
-  bdObjectStoreVectorizedError *pbVar10;
+  DDLDef *ddlDef;
+  bdObjectStoreObject *pbVar6;
+  uchar *from;
+  ulong64 uVar7;
+  bdObjectStoreVectorizedError *pbVar8;
   bdObjectStoreErrorWrappedObject *this;
-  uint uVar11;
-  uint uVar12;
-  uchar **ppuVar13;
+  uint uVar9;
+  uint uVar10;
+  uchar **ppuVar11;
   longlong local_res10;
   Mem_LargeLocal local_80;
   DDLContext local_68;
   
   Mem_LargeLocal::Mem_LargeLocal(&local_80,0xc808,"BlueprintData_t uncompressedData");
-  if (param_1 == (OnlineStorageTask *)0x0) {
+  if (storageTask == (OnlineStorageTask *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_gunsmith.cpp",0x178,
                        ASSERT_TYPE_ASSERT,"(storageTask != 0)","%s");
   }
   pbVar5 = bdObjectStoreGetUserObjectsVectorizedResponse::getObjectList
-                     (param_1->getUserStorageResponse);
+                     (storageTask->getUserStorageResponse);
   uVar1 = pbVar5->m_size;
-  uVar2 = param_1->controllerIndex;
+  uVar2 = storageTask->controllerIndex;
   if (uVar2 < 8) {
-    if (uVar1 != param_1->fileEntryCount) {
+    if (uVar1 != storageTask->fileEntryCount) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_gunsmith.cpp",0x17e,
                          ASSERT_TYPE_ASSERT,"(responseCount == storageTask->fileEntryCount)","%s");
     }
-    pDVar6 = Com_DDL_LoadAsset("ddl/mp/blueprints.ddl");
-    uVar12 = 0;
-    uVar11 = 0;
+    ddlDef = Com_DDL_LoadAsset("ddl/mp/blueprints.ddl");
+    uVar10 = 0;
+    uVar9 = 0;
     if (uVar1 != 0) {
       local_res10 = 0;
-      ppuVar13 = &param_1->fileEntries[0].buffer;
-      uVar11 = uVar12;
+      ppuVar11 = &storageTask->fileEntries[0].buffer;
+      uVar9 = uVar10;
       do {
         pbVar5 = bdObjectStoreGetUserObjectsVectorizedResponse::getObjectList
-                           (param_1->getUserStorageResponse);
-        bdHandleAssert(uVar12 < pbVar5->m_size,"rangeCheck(i)",
+                           (storageTask->getUserStorageResponse);
+        bdHandleAssert(uVar10 < pbVar5->m_size,"rangeCheck(i)",
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdarray.inl"
                        ,"bdArray<class bdObjectStoreErrorWrappedObject>::operator []",0x70,
                        "bdArray<T>::operator[], rangecheck failed");
@@ -812,10 +817,10 @@ void __cdecl OnBlueprintsDownloadComplete(OnlineStorageTask *param_1)
                ((pbVar5->m_data->m_object).m_metadata.m_context + local_res10);
         bVar3 = bdObjectStoreErrorWrappedObject::hasError(this);
         if (bVar3) {
-          pbVar10 = bdObjectStoreErrorWrappedObject::getError(this);
-          if (*pbVar10 == BD_OBJECTSTORE_OBJECT_NOT_FOUND_ERROR) {
+          pbVar8 = bdObjectStoreErrorWrappedObject::getError(this);
+          if (*pbVar8 == BD_OBJECTSTORE_OBJECT_NOT_FOUND_ERROR) {
             Com_PrintWarning(0x10,"No blueprints found for this user.  Resetting the file.\n");
-            bVar3 = DDL_ResetContext(s_blueprintData + (int)uVar2,0xc800,pDVar6,&local_68,
+            bVar3 = DDL_ResetContext(s_blueprintData + (int)uVar2,0xc800,ddlDef,&local_68,
                                      (_func___cdecl_void_DDLContext_ptr_uint_uint_DDLAccessOp *)0x0,
                                      (void *)0x0);
             if (!bVar3) {
@@ -825,38 +830,38 @@ void __cdecl OnBlueprintsDownloadComplete(OnlineStorageTask *param_1)
                                  "(DDL_ResetContext( s_blueprintData[controllerIndex].data, sizeof( s_blueprintData[controllerIndex].data ), bluePrintDDLDef, &context ))"
                                  ,"%s");
             }
-            uVar11 = uVar11 + 1;
+            uVar9 = uVar9 + 1;
           }
         }
         else {
-          pbVar7 = bdObjectStoreErrorWrappedObject::getObject(this);
-          puVar8 = bdObjectStoreObject::getContent(pbVar7);
-          pbVar7 = bdObjectStoreErrorWrappedObject::getObject(this);
-          uVar9 = bdObjectStoreObject::getContentSize(pbVar7);
-          if ((0x7fffffffffffffff < uVar9) || (0xffffffff < uVar9 + 0x80000000)) {
+          pbVar6 = bdObjectStoreErrorWrappedObject::getObject(this);
+          from = bdObjectStoreObject::getContent(pbVar6);
+          pbVar6 = bdObjectStoreErrorWrappedObject::getObject(this);
+          uVar7 = bdObjectStoreObject::getContentSize(pbVar6);
+          if ((0x7fffffffffffffff < uVar7) || (0xffffffff < uVar7 + 0x80000000)) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                                ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx"
                               );
           }
-          uVar4 = MemFile_DecompressWithZLib(puVar8,(int)uVar9,local_80.m_ptr,0xc800);
+          uVar4 = MemFile_DecompressWithZLib(from,(int)uVar7,local_80.m_ptr,0xc800);
           if (0 < (int)uVar4) {
-            if (*(uint *)(ppuVar13 + 1) < uVar4) {
+            if (*(uint *)(ppuVar11 + 1) < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_gunsmith.cpp"
                                  ,0x191,ASSERT_TYPE_ASSERT,
                                  "(static_cast<uint32_t>( decompressedSize ) <= storageTask->fileEntries[fileIndex].bufferSize)"
                                  ,"%s");
             }
-            bVar3 = DDL_IsChecksumValid(local_80.m_ptr,pDVar6);
+            bVar3 = DDL_IsChecksumValid(local_80.m_ptr,ddlDef);
             if (bVar3) {
-              memcpy(*ppuVar13,local_80.m_ptr,(longlong)(int)uVar4);
+              memcpy(*ppuVar11,local_80.m_ptr,(longlong)(int)uVar4);
             }
             else {
               Com_PrintWarning(0x10,
                                "Downloaded blueprints, but the checksum was invalid.  Resetting the file.\n"
                               );
-              bVar3 = DDL_ResetContext(s_blueprintData + (int)uVar2,0xc800,pDVar6,&local_68,
+              bVar3 = DDL_ResetContext(s_blueprintData + (int)uVar2,0xc800,ddlDef,&local_68,
                                        (_func___cdecl_void_DDLContext_ptr_uint_uint_DDLAccessOp *)
                                        0x0,(void *)0x0);
               if (!bVar3) {
@@ -867,24 +872,24 @@ void __cdecl OnBlueprintsDownloadComplete(OnlineStorageTask *param_1)
                                    ,"%s");
               }
             }
-            uVar11 = uVar11 + 1;
+            uVar9 = uVar9 + 1;
           }
         }
-        uVar12 = uVar12 + 1;
+        uVar10 = uVar10 + 1;
         local_res10 = local_res10 + 0xdc8;
-        ppuVar13 = ppuVar13 + 0xc;
-      } while (uVar12 < uVar1);
+        ppuVar11 = ppuVar11 + 0xc;
+      } while (uVar10 < uVar1);
     }
     s_downloadingBlueprints = false;
-    if (uVar11 == param_1->fileEntryCount) {
-      if (param_1->fileEntryCount != 1) {
+    if (uVar9 == storageTask->fileEntryCount) {
+      if (storageTask->fileEntryCount != 1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_gunsmith.cpp",0x1b1
                            ,ASSERT_TYPE_ASSERT,"(storageTask->fileEntryCount == 1)",
                            "%s\n\tBlueprints: currently we don\'t support downloading more than 1 player at a time."
                           );
       }
-      XUID::operator=(&s_blueprintData[(int)uVar2].xuid,&param_1->fileEntries[0].xuid);
+      XUID::operator=(&s_blueprintData[(int)uVar2].xuid,&storageTask->fileEntries[0].xuid);
       s_blueprintTaskFailureCount = 0;
       s_blueprintsFenceStatusCode[(int)uVar2] = DOWNLOAD_SUCCEEDED;
     }
@@ -920,19 +925,19 @@ void __cdecl OnBlueprintsDownloadComplete(OnlineStorageTask *param_1)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __thiscall Online_GunSmith::DownloadBlueprints(Online_GunSmith *this,int param_1)
+void __thiscall Online_GunSmith::DownloadBlueprints(Online_GunSmith *this,int controllerIndex)
 
 {
   bool bVar1;
   OnlineStoragePlatform OVar2;
   DWServicesAccess *this_00;
   OnlineStorage *pOVar3;
-  bdObjectStoreErrorWrappedObject *pbVar4;
+  bdObjectStoreErrorWrappedObject *dest;
   OnlineStorageTaskFileEntry *this_01;
-  bdArray<bdObjectStoreTag> *pbVar5;
-  longlong lVar6;
-  ulonglong uVar7;
-  uint uVar8;
+  bdArray<bdObjectStoreTag> *pbVar4;
+  longlong lVar5;
+  ulonglong uVar6;
+  uint uVar7;
   undefined1 auStackY_22d8 [32];
   bdArray<bdObjectStoreErrorWrappedObject> local_22a8;
   XUID local_2298;
@@ -949,7 +954,7 @@ void __thiscall Online_GunSmith::DownloadBlueprints(Online_GunSmith *this,int pa
   local_2290 = 0xfffffffffffffffe;
   local_38 = __security_cookie ^ (ulonglong)auStackY_22d8;
   local_2298.m_id = (ulong64)&local_2278;
-  pbVar4 = (bdObjectStoreErrorWrappedObject *)0x0;
+  dest = (bdObjectStoreErrorWrappedObject *)0x0;
   local_2278.taskCreateRequest.m_asyncInfo = (IAsyncInfo *)0x0;
   local_2278.taskCreateRequest.m_controllerIndex = -1;
   local_2278.taskCreateRequest.m_appTaskType = -1;
@@ -963,26 +968,27 @@ void __thiscall Online_GunSmith::DownloadBlueprints(Online_GunSmith *this,int pa
   local_2278.taskCreateRequest.m_cancelTaskOnSignoutEvent = true;
   local_2278.taskCreateRequest.m_timeoutInSeconds = 0;
   this_01 = local_2278.fileEntries;
-  lVar6 = 0x10;
+  lVar5 = 0x10;
   do {
     OnlineStorageTaskFileEntry::OnlineStorageTaskFileEntry(this_01);
     this_01 = this_01 + 1;
-    lVar6 = lVar6 + -1;
-  } while (lVar6 != 0);
+    lVar5 = lVar5 + -1;
+  } while (lVar5 != 0);
   local_22a8.m_data = (bdObjectStoreErrorWrappedObject *)0x0;
   local_22a8.m_capacity = 0;
   local_22a8.m_size = 0;
-  bVar1 = Live_UserIsGuest(param_1);
+  bVar1 = Live_UserIsGuest(controllerIndex);
   if (!bVar1) {
     if (s_downloadingBlueprints == false) {
-      bVar1 = Live_IsUserSignedInToDemonware(param_1);
+      bVar1 = Live_IsUserSignedInToDemonware(controllerIndex);
       if (bVar1) {
         this_00 = DWServicesAccess::GetInstance();
-        bVar1 = DWServicesAccess::isReady(this_00,param_1);
+        bVar1 = DWServicesAccess::isReady(this_00,controllerIndex);
         if (bVar1) {
           pOVar3 = OnlineStorage::GetInstance();
           if (*(char *)((longlong)&pOVar3->_padding_ + 4) == '\0') {
-            s_blueprintsFenceStatusCode[param_1] = ATTEMPTING_DOWNLOAD_ONLINE_STORAGE_NOT_INITED;
+            s_blueprintsFenceStatusCode[controllerIndex] =
+                 ATTEMPTING_DOWNLOAD_ONLINE_STORAGE_NOT_INITED;
           }
           else {
             memset(&local_2278,0,0x6b0);
@@ -992,7 +998,7 @@ void __thiscall Online_GunSmith::DownloadBlueprints(Online_GunSmith *this,int pa
             local_2278.destination = USER_STORAGE;
             local_2278.priority = GUNSMITH_BLUEPRINT;
             local_2278.onTaskCompleteCallback = OnBlueprintsDownloadComplete;
-            local_2278.controllerIndex = param_1;
+            local_2278.controllerIndex = controllerIndex;
             bdObjectStoreGetUserObjectsVectorizedResponse::reset(&s_getUserStorageResponse);
             local_2278.getUserStorageResponse = &s_getUserStorageResponse;
             Com_DPrintf(0x10,"Requesting user storage file %s for controller %d\n");
@@ -1003,40 +1009,40 @@ void __thiscall Online_GunSmith::DownloadBlueprints(Online_GunSmith *this,int pa
             pOVar3 = OnlineStorage::GetInstance();
             OVar2 = OnlineStorage::GetCurrentPlatform(pOVar3);
             local_2278.fileEntries[local_2278.fileEntryCount].platform = OVar2;
-            local_2278.fileEntries[local_2278.fileEntryCount].buffer = s_blueprintData[param_1].data
-            ;
+            local_2278.fileEntries[local_2278.fileEntryCount].buffer =
+                 s_blueprintData[controllerIndex].data;
             local_2278.fileEntries[local_2278.fileEntryCount].bufferSize = 0xc800;
             bdObjectStoreErrorWrappedObject::bdObjectStoreErrorWrappedObject(&local_1bc8);
             bdObjectStoreObject::bdObjectStoreObject
-                      (&local_df8,s_blueprintData[param_1].data,0xc800);
+                      (&local_df8,s_blueprintData[controllerIndex].data,0xc800);
             bdObjectStoreErrorWrappedObject::setObject(&local_1bc8,&local_df8);
             if (local_22a8.m_size == local_22a8.m_capacity) {
-              uVar8 = local_22a8.m_capacity;
+              uVar7 = local_22a8.m_capacity;
               if (local_22a8.m_capacity == 0) {
-                uVar8 = 1;
+                uVar7 = 1;
               }
-              uVar8 = uVar8 + local_22a8.m_capacity;
-              if (uVar8 != 0) {
-                pbVar4 = bdMemory::allocate((ulonglong)uVar8 * 0xdc8);
+              uVar7 = uVar7 + local_22a8.m_capacity;
+              if (uVar7 != 0) {
+                dest = bdMemory::allocate((ulonglong)uVar7 * 0xdc8);
                 bdArray<bdObjectStoreErrorWrappedObject>::copyConstructArrayArray
-                          (&local_22a8,pbVar4,local_22a8.m_data,local_22a8.m_size);
+                          (&local_22a8,dest,local_22a8.m_data,local_22a8.m_size);
               }
               if (local_22a8.m_size != 0) {
-                pbVar5 = &((local_22a8.m_data)->m_object).m_metadata.m_tags;
-                uVar7 = (ulonglong)local_22a8.m_size;
+                pbVar4 = &((local_22a8.m_data)->m_object).m_metadata.m_tags;
+                uVar6 = (ulonglong)local_22a8.m_size;
                 do {
-                  bdMemory::deallocate(pbVar5->m_data);
-                  pbVar5->m_data = (bdObjectStoreTag *)0x0;
-                  pbVar5->m_capacity = 0;
-                  pbVar5->m_size = 0;
-                  bdObjectStoreACL::~bdObjectStoreACL((bdObjectStoreACL *)(pbVar5 + -0xc9));
-                  pbVar5 = (bdArray<bdObjectStoreTag> *)((longlong)(pbVar5 + 0xdc) + 8);
-                  uVar7 = uVar7 - 1;
-                } while (uVar7 != 0);
+                  bdMemory::deallocate(pbVar4->m_data);
+                  pbVar4->m_data = (bdObjectStoreTag *)0x0;
+                  pbVar4->m_capacity = 0;
+                  pbVar4->m_size = 0;
+                  bdObjectStoreACL::~bdObjectStoreACL((bdObjectStoreACL *)(pbVar4 + -0xc9));
+                  pbVar4 = (bdArray<bdObjectStoreTag> *)((longlong)(pbVar4 + 0xdc) + 8);
+                  uVar6 = uVar6 - 1;
+                } while (uVar6 != 0);
               }
               bdMemory::deallocate(local_22a8.m_data);
-              local_22a8.m_data = pbVar4;
-              local_22a8.m_capacity = uVar8;
+              local_22a8.m_data = dest;
+              local_22a8.m_capacity = uVar7;
             }
             local_2288 = local_22a8.m_data + local_22a8.m_size;
             local_2280 = local_2288;
@@ -1063,41 +1069,42 @@ void __thiscall Online_GunSmith::DownloadBlueprints(Online_GunSmith *this,int pa
             bVar1 = OnlineStorage::EnqueueTask(pOVar3,&local_2278);
             if (!bVar1) {
               s_blueprintTaskFailureCount = s_blueprintTaskFailureCount + 1;
-              s_blueprintsFenceStatusCode[param_1] = DOWNLOAD_ATTEMPT_UNABLE_TO_ENQUEUE_TASK;
+              s_blueprintsFenceStatusCode[controllerIndex] = DOWNLOAD_ATTEMPT_UNABLE_TO_ENQUEUE_TASK
+              ;
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_gunsmith.cpp"
                                  ,0x216,ASSERT_TYPE_ASSERT,"",
                                  "Unable to download user storage file: Unable to enqueue the task!"
                                 );
             }
-            s_blueprintsFenceStatusCode[param_1] = DOWNLOAD_ATTEMPTED;
+            s_blueprintsFenceStatusCode[controllerIndex] = DOWNLOAD_ATTEMPTED;
             s_downloadingBlueprints = true;
           }
         }
         else {
-          s_blueprintsFenceStatusCode[param_1] = ATTEMPTING_DOWNLOAD_SERVICES_NOT_READY;
+          s_blueprintsFenceStatusCode[controllerIndex] = ATTEMPTING_DOWNLOAD_SERVICES_NOT_READY;
         }
       }
       else {
-        s_blueprintsFenceStatusCode[param_1] = ATTEMPTING_DOWNLOAD_NOT_SIGNED_IN;
+        s_blueprintsFenceStatusCode[controllerIndex] = ATTEMPTING_DOWNLOAD_NOT_SIGNED_IN;
       }
     }
     else {
-      s_blueprintsFenceStatusCode[param_1] = ATTEMPTING_DOWNLOAD_ALREADY_IN_PROGRESS;
+      s_blueprintsFenceStatusCode[controllerIndex] = ATTEMPTING_DOWNLOAD_ALREADY_IN_PROGRESS;
     }
   }
   if (local_22a8.m_size != 0) {
-    pbVar5 = &((local_22a8.m_data)->m_object).m_metadata.m_tags;
-    uVar7 = (ulonglong)local_22a8.m_size;
+    pbVar4 = &((local_22a8.m_data)->m_object).m_metadata.m_tags;
+    uVar6 = (ulonglong)local_22a8.m_size;
     do {
-      bdMemory::deallocate(pbVar5->m_data);
-      pbVar5->m_data = (bdObjectStoreTag *)0x0;
-      pbVar5->m_capacity = 0;
-      pbVar5->m_size = 0;
-      bdObjectStoreACL::~bdObjectStoreACL((bdObjectStoreACL *)(pbVar5 + -0xc9));
-      pbVar5 = (bdArray<bdObjectStoreTag> *)((longlong)(pbVar5 + 0xdc) + 8);
-      uVar7 = uVar7 - 1;
-    } while (uVar7 != 0);
+      bdMemory::deallocate(pbVar4->m_data);
+      pbVar4->m_data = (bdObjectStoreTag *)0x0;
+      pbVar4->m_capacity = 0;
+      pbVar4->m_size = 0;
+      bdObjectStoreACL::~bdObjectStoreACL((bdObjectStoreACL *)(pbVar4 + -0xc9));
+      pbVar4 = (bdArray<bdObjectStoreTag> *)((longlong)(pbVar4 + 0xdc) + 8);
+      uVar6 = uVar6 - 1;
+    } while (uVar6 != 0);
   }
   bdMemory::deallocate(local_22a8.m_data);
   local_22a8.m_data = (bdObjectStoreErrorWrappedObject *)0x0;
@@ -1112,8 +1119,8 @@ void __thiscall Online_GunSmith::DownloadBlueprints(Online_GunSmith *this,int pa
 
 void __thiscall
 bdArray<bdObjectStoreErrorWrappedObject>::copyConstructArrayArray
-          (bdArray<bdObjectStoreErrorWrappedObject> *this,bdObjectStoreErrorWrappedObject *param_1,
-          bdObjectStoreErrorWrappedObject *param_2,uint param_3)
+          (bdArray<bdObjectStoreErrorWrappedObject> *this,bdObjectStoreErrorWrappedObject *dest,
+          bdObjectStoreErrorWrappedObject *src,uint n)
 
 {
   undefined8 *puVar1;
@@ -1129,10 +1136,10 @@ bdArray<bdObjectStoreErrorWrappedObject>::copyConstructArrayArray
   uint *puVar11;
   ulonglong uVar12;
   
-  if (param_3 != 0) {
-    puVar11 = &(param_2->m_object).m_metadata.m_tags.m_capacity;
-    lVar8 = (longlong)param_1 - (longlong)param_2;
-    uVar12 = (ulonglong)param_3;
+  if (n != 0) {
+    puVar11 = &(src->m_object).m_metadata.m_tags.m_capacity;
+    lVar8 = (longlong)dest - (longlong)src;
+    uVar12 = (ulonglong)n;
     do {
       puVar6 = (undefined8 *)(lVar8 + -0xd70 + (longlong)puVar11);
       if (puVar6 != (undefined8 *)0x0) {
@@ -1326,26 +1333,27 @@ bdArray<bdObjectStoreErrorWrappedObject>::copyConstructArrayArray
 
 bool __thiscall
 Online_GunSmith::UpdateWeapon
-          (Online_GunSmith *this,int param_1,bdJSONDeserializer *param_2,int param_3,bool param_4)
+          (Online_GunSmith *this,int controllerIndex,bdJSONDeserializer *json,int kind,bool complete
+          )
 
 {
   int *piVar1;
   byte bVar2;
   byte bVar3;
-  lua_State *plVar4;
-  bool bVar5;
-  LocalClientNum_t LVar6;
-  int iVar7;
-  ulong64 *puVar8;
-  uint uVar9;
-  AttachmentProgression *pAVar10;
-  char *pcVar11;
-  ulonglong uVar12;
-  uint uVar13;
-  ulonglong uVar14;
-  WeaponProgression *pWVar15;
-  ulonglong uVar16;
-  longlong lVar17;
+  lua_State *luaVM;
+  bool bVar4;
+  LocalClientNum_t LVar5;
+  int iVar6;
+  ulong64 *puVar7;
+  uint uVar8;
+  AttachmentProgression *pAVar9;
+  char *pcVar10;
+  ulonglong uVar11;
+  uint uVar12;
+  ulonglong uVar13;
+  WeaponProgression *pWVar14;
+  ulonglong uVar15;
+  longlong lVar16;
   undefined1 auStackY_178 [32];
   ulonglong local_138;
   ulong64 local_130;
@@ -1362,23 +1370,23 @@ Online_GunSmith::UpdateWeapon
   local_d0 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStackY_178;
   bdJSONDeserializer::bdJSONDeserializer(&local_f0);
-  uVar12 = 0;
+  uVar11 = 0;
   local_120 = 0;
   local_118 = 0;
-  bVar5 = bdJSONDeserializer::getUInt64(param_2,"id_",&local_138);
-  if (!bVar5) goto LAB_140bf256a;
-  LVar6 = CL_Mgr_GetClientFromController(param_1);
-  if (param_3 == 0x1f) {
-    bVar5 = bdJSONDeserializer::getUInt64(param_2,"id_",&local_138);
-    if ((bVar5) && (bVar5 = bdJSONDeserializer::getUInt64(param_2,"progress",&local_130), bVar5)) {
-      pAVar10 = this->m_weaponMastery[(int)LVar6];
+  bVar4 = bdJSONDeserializer::getUInt64(json,"id_",&local_138);
+  if (!bVar4) goto LAB_140bf256a;
+  LVar5 = CL_Mgr_GetClientFromController(controllerIndex);
+  if (kind == 0x1f) {
+    bVar4 = bdJSONDeserializer::getUInt64(json,"id_",&local_138);
+    if ((bVar4) && (bVar4 = bdJSONDeserializer::getUInt64(json,"progress",&local_130), bVar4)) {
+      pAVar9 = this->m_weaponMastery[(int)LVar5];
       do {
-        if (local_138 == ((AttachmentProgression *)&pAVar10->id)->id) {
-          pAVar10->progress = local_130;
-          if (param_4) {
+        if (local_138 == ((AttachmentProgression *)&pAVar9->id)->id) {
+          pAVar9->progress = local_130;
+          if (complete) {
             Com_Printf(0x19,"Weapon Mastery Challenge %lu completed with progress %lu\n");
-            bVar5 = LUI_BeginEvent(LVar6,"completed_weapon_master_challenge",LUI_luaVM);
-            if (bVar5) {
+            bVar4 = LUI_BeginEvent(LVar5,"completed_weapon_master_challenge",LUI_luaVM);
+            if (bVar4) {
               LUI_SetTableBool("immediate",true,LUI_luaVM);
               LUI_SetTableInt("id",local_138,LUI_luaVM);
               LUI_SetTableInt("progress",local_130,LUI_luaVM);
@@ -1386,17 +1394,17 @@ Online_GunSmith::UpdateWeapon
             }
           }
           else {
-            pcVar11 = "Updated Weapon Mastery Challenge %lu with progress %lu\n";
+            pcVar10 = "Updated Weapon Mastery Challenge %lu with progress %lu\n";
 LAB_140bf2563:
-            Com_Printf(0x19,pcVar11);
+            Com_Printf(0x19,pcVar10);
           }
           goto LAB_140bf2568;
         }
-        uVar12 = uVar12 + 1;
-        pAVar10 = pAVar10 + 1;
-      } while ((longlong)uVar12 < 500);
+        uVar11 = uVar11 + 1;
+        pAVar9 = pAVar9 + 1;
+      } while ((longlong)uVar11 < 500);
       Com_Printf(0x19,"Adding Weapon Mastery Challenge %lu with progress %lu\n");
-      if (499 < this->m_totalWeaponMastery[(int)LVar6]) {
+      if (499 < this->m_totalWeaponMastery[(int)LVar5]) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_gunsmith.cpp",0x250
                            ,ASSERT_TYPE_ASSERT,
@@ -1404,38 +1412,38 @@ LAB_140bf2563:
                            "m_totalWeaponMastery[localClientNum] doesn\'t index MAX_MASTERY_CHALLENGES\n\t%i not in [0, %i)"
                           );
       }
-      this->m_weaponMastery[(int)LVar6][this->m_totalWeaponMastery[(int)LVar6]].id = local_138;
-      this->m_weaponMastery[(int)LVar6][this->m_totalWeaponMastery[(int)LVar6]].progress = local_130
+      this->m_weaponMastery[(int)LVar5][this->m_totalWeaponMastery[(int)LVar5]].id = local_138;
+      this->m_weaponMastery[(int)LVar5][this->m_totalWeaponMastery[(int)LVar5]].progress = local_130
       ;
-      this->m_totalWeaponMastery[(int)LVar6] = this->m_totalWeaponMastery[(int)LVar6] + 1;
+      this->m_totalWeaponMastery[(int)LVar5] = this->m_totalWeaponMastery[(int)LVar5] + 1;
     }
   }
-  else if (param_3 == 0x19) {
-    bVar5 = bdJSONDeserializer::getUInt64(param_2,"id_",&local_138);
-    if ((bVar5) && (bVar5 = bdJSONDeserializer::getUInt64(param_2,"progress",&local_130), bVar5)) {
-      pAVar10 = this->m_gunUnlocks[(int)LVar6];
+  else if (kind == 0x19) {
+    bVar4 = bdJSONDeserializer::getUInt64(json,"id_",&local_138);
+    if ((bVar4) && (bVar4 = bdJSONDeserializer::getUInt64(json,"progress",&local_130), bVar4)) {
+      pAVar9 = this->m_gunUnlocks[(int)LVar5];
 LAB_140bf1cc0:
-      if (local_138 != ((AttachmentProgression *)&pAVar10->id)->id) goto code_r0x000140bf1cc9;
-      pcVar11 = "Updated Gun Unlock Challenge %lu with progress %lu\n";
+      if (local_138 != ((AttachmentProgression *)&pAVar9->id)->id) goto code_r0x000140bf1cc9;
+      pcVar10 = "Updated Gun Unlock Challenge %lu with progress %lu\n";
 LAB_140bf254b:
-      pAVar10->progress = local_130;
+      pAVar9->progress = local_130;
       goto LAB_140bf2563;
     }
   }
-  else if (param_3 == 0x10) {
-    bVar5 = bdJSONDeserializer::getUInt64(param_2,"id_",&local_138);
-    if ((bVar5) && (bVar5 = bdJSONDeserializer::getUInt64(param_2,"progress",&local_130), bVar5)) {
-      pAVar10 = this->m_reticles[(int)LVar6];
+  else if (kind == 0x10) {
+    bVar4 = bdJSONDeserializer::getUInt64(json,"id_",&local_138);
+    if ((bVar4) && (bVar4 = bdJSONDeserializer::getUInt64(json,"progress",&local_130), bVar4)) {
+      pAVar9 = this->m_reticles[(int)LVar5];
       do {
-        if (local_138 == ((AttachmentProgression *)&pAVar10->id)->id) {
-          pcVar11 = "Updated Reticle Challenge %lu with progress %lu\n";
+        if (local_138 == ((AttachmentProgression *)&pAVar9->id)->id) {
+          pcVar10 = "Updated Reticle Challenge %lu with progress %lu\n";
           goto LAB_140bf254b;
         }
-        uVar12 = uVar12 + 1;
-        pAVar10 = pAVar10 + 1;
-      } while ((longlong)uVar12 < 0x700);
+        uVar11 = uVar11 + 1;
+        pAVar9 = pAVar9 + 1;
+      } while ((longlong)uVar11 < 0x700);
       Com_Printf(0x19,"Adding Reticle Challenge %lu with progress %lu\n");
-      if (0x6ff < this->m_totalReticles[(int)LVar6]) {
+      if (0x6ff < this->m_totalReticles[(int)LVar5]) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_gunsmith.cpp",0x28c
                            ,ASSERT_TYPE_ASSERT,
@@ -1443,25 +1451,25 @@ LAB_140bf254b:
                            "m_totalReticles[localClientNum] doesn\'t index MAX_PROGRESSION_ATTACHMENTS\n\t%i not in [0, %i)"
                           );
       }
-      this->m_reticles[(int)LVar6][this->m_totalReticles[(int)LVar6]].id = local_138;
-      this->m_reticles[(int)LVar6][this->m_totalReticles[(int)LVar6]].progress = local_130;
-      this->m_totalReticles[(int)LVar6] = this->m_totalReticles[(int)LVar6] + 1;
+      this->m_reticles[(int)LVar5][this->m_totalReticles[(int)LVar5]].id = local_138;
+      this->m_reticles[(int)LVar5][this->m_totalReticles[(int)LVar5]].progress = local_130;
+      this->m_totalReticles[(int)LVar5] = this->m_totalReticles[(int)LVar5] + 1;
     }
   }
   else if (local_138 < 0x1e8481) {
-    bVar5 = bdJSONDeserializer::getUInt64(param_2,"progress",&local_130);
-    if (bVar5) {
-      pAVar10 = this->m_attachments[(int)LVar6];
+    bVar4 = bdJSONDeserializer::getUInt64(json,"progress",&local_130);
+    if (bVar4) {
+      pAVar9 = this->m_attachments[(int)LVar5];
       do {
-        if (local_138 == ((AttachmentProgression *)&pAVar10->id)->id) {
-          pcVar11 = "Updated Camo/Attachment Challenge %lu with progress %lu\n";
+        if (local_138 == ((AttachmentProgression *)&pAVar9->id)->id) {
+          pcVar10 = "Updated Camo/Attachment Challenge %lu with progress %lu\n";
           goto LAB_140bf254b;
         }
-        uVar12 = uVar12 + 1;
-        pAVar10 = pAVar10 + 1;
-      } while ((longlong)uVar12 < 0x700);
+        uVar11 = uVar11 + 1;
+        pAVar9 = pAVar9 + 1;
+      } while ((longlong)uVar11 < 0x700);
       Com_Printf(0x19,"Adding Camo/Attachment Challenge %lu with progress %lu\n");
-      if (0x6ff < this->m_totalAttachments[(int)LVar6]) {
+      if (0x6ff < this->m_totalAttachments[(int)LVar5]) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_gunsmith.cpp",0x322
                            ,ASSERT_TYPE_ASSERT,
@@ -1470,50 +1478,50 @@ LAB_140bf254b:
                            "m_totalAttachments[localClientNum] doesn\'t index MAX_PROGRESSION_ATTACHMENTS\n\t%i not in [0, %i)"
                           );
       }
-      this->m_attachments[(int)LVar6][this->m_totalAttachments[(int)LVar6]].id = local_138;
-      this->m_attachments[(int)LVar6][this->m_totalAttachments[(int)LVar6]].progress = local_130;
-      this->m_totalAttachments[(int)LVar6] = this->m_totalAttachments[(int)LVar6] + 1;
+      this->m_attachments[(int)LVar5][this->m_totalAttachments[(int)LVar5]].id = local_138;
+      this->m_attachments[(int)LVar5][this->m_totalAttachments[(int)LVar5]].progress = local_130;
+      this->m_totalAttachments[(int)LVar5] = this->m_totalAttachments[(int)LVar5] + 1;
     }
   }
   else {
-    bVar5 = bdJSONDeserializer::getObject(param_2,"multiProgress",&local_f0);
-    if (bVar5) {
+    bVar4 = bdJSONDeserializer::getObject(json,"multiProgress",&local_f0);
+    if (bVar4) {
       bdJSONDeserializer::bdJSONDeserializer(&local_110);
-      bVar5 = bdJSONDeserializer::getObject(&local_f0,"xp",&local_110);
-      if (bVar5) {
+      bVar4 = bdJSONDeserializer::getObject(&local_f0,"xp",&local_110);
+      if (bVar4) {
         bdJSONDeserializer::getUInt64(&local_110,"value",&local_120);
       }
-      bVar5 = bdJSONDeserializer::getObject(&local_f0,"rank",&local_110);
-      if (bVar5) {
+      bVar4 = bdJSONDeserializer::getObject(&local_f0,"rank",&local_110);
+      if (bVar4) {
         bdJSONDeserializer::getUInt64(&local_110,"value",&local_118);
       }
-      uVar13 = this->m_weapons[(int)LVar6].total_weapons;
-      if (0 < (int)uVar13) {
-        puVar8 = &this->m_weapons[(int)LVar6].weapons[0].id;
-        uVar14 = uVar12;
+      uVar12 = this->m_weapons[(int)LVar5].total_weapons;
+      if (0 < (int)uVar12) {
+        puVar7 = &this->m_weapons[(int)LVar5].weapons[0].id;
+        uVar13 = uVar11;
         do {
-          iVar7 = (int)uVar14;
-          if (*puVar8 == local_138) {
-            pWVar15 = this->m_weapons[(int)LVar6].weapons + iVar7;
-            pWVar15->xp = local_120;
-            pWVar15->rank = local_118;
-            if (param_4) {
+          iVar6 = (int)uVar13;
+          if (*puVar7 == local_138) {
+            pWVar14 = this->m_weapons[(int)LVar5].weapons + iVar6;
+            pWVar14->xp = local_120;
+            pWVar14->rank = local_118;
+            if (complete) {
               Com_Printf(0x19,"Weapon Gunsmith %lu with XP %lu and Rank %lu has ranked up\n");
-              bVar5 = Dvar_GetBool_Internal_DebugName
+              bVar4 = Dvar_GetBool_Internal_DebugName
                                 (DVARBOOL_online_challenge_update_player_data_once_when_done,
                                  "online_challenge_update_player_data_once_when_done");
-              if (!bVar5) {
-                UpdateWeaponStats(this,param_1,iVar7);
+              if (!bVar4) {
+                UpdateWeaponStats(this,controllerIndex,iVar6);
               }
-              plVar4 = LUI_luaVM;
-              LVar6 = CL_Mgr_GetClientFromController(param_1);
-              bVar5 = LUI_BeginEvent(LVar6,"weapon_ranked_up",plVar4);
-              if (bVar5) {
+              luaVM = LUI_luaVM;
+              LVar5 = CL_Mgr_GetClientFromController(controllerIndex);
+              bVar4 = LUI_BeginEvent(LVar5,"weapon_ranked_up",luaVM);
+              if (bVar4) {
                 LUI_SetTableBool("immediate",true,LUI_luaVM);
-                LUI_SetTableInt("xp",pWVar15->xp,LUI_luaVM);
-                LUI_SetTableInt("rank",pWVar15->rank,LUI_luaVM);
-                LUI_SetTableString("weapon_ref",pWVar15->ref,LUI_luaVM);
-                LUI_SetTableInt("controller",(longlong)param_1,LUI_luaVM);
+                LUI_SetTableInt("xp",pWVar14->xp,LUI_luaVM);
+                LUI_SetTableInt("rank",pWVar14->rank,LUI_luaVM);
+                LUI_SetTableString("weapon_ref",pWVar14->ref,LUI_luaVM);
+                LUI_SetTableInt("controller",(longlong)controllerIndex,LUI_luaVM);
                 LUI_EndEvent(LUI_luaVM);
               }
             }
@@ -1523,11 +1531,11 @@ LAB_140bf254b:
             bdJSONDeserializer::~bdJSONDeserializer(&local_110);
             goto LAB_140bf2568;
           }
-          uVar14 = (ulonglong)(iVar7 + 1U);
-          puVar8 = puVar8 + 4;
-        } while ((int)(iVar7 + 1U) < (int)uVar13);
+          uVar13 = (ulonglong)(iVar6 + 1U);
+          puVar7 = puVar7 + 4;
+        } while ((int)(iVar6 + 1U) < (int)uVar12);
       }
-      if (0x3f < uVar13) {
+      if (0x3f < uVar12) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_gunsmith.cpp",0x2cc
                            ,ASSERT_TYPE_ASSERT,
@@ -1535,7 +1543,7 @@ LAB_140bf254b:
                            "weapons->total_weapons doesn\'t index MAX_PROGRESSION_WEAPONS\n\t%i not in [0, %i)"
                           );
       }
-      if (this->m_weapons[(int)LVar6].total_weapons < 0x40) {
+      if (this->m_weapons[(int)LVar5].total_weapons < 0x40) {
         Com_Printf(0x19,"Adding Weapon Gunsmith %lu with XP %lu and Rank %lu\n");
         StringTable_GetAsset("loot/weapon_ids.csv",&local_128);
         if (local_128 == (StringTable *)0x0) {
@@ -1543,70 +1551,70 @@ LAB_140bf254b:
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_gunsmith.cpp",
                              0x2d4,ASSERT_TYPE_ASSERT,"(weaponTable)","%s");
         }
-        pcVar11 = va("%ld");
-        pcVar11 = StringTable_Lookup(local_128,0,pcVar11,1);
-        this->m_weapons[(int)LVar6].weapons[this->m_weapons[(int)LVar6].total_weapons].ref = pcVar11
+        pcVar10 = ::va("%ld");
+        pcVar10 = StringTable_Lookup(local_128,0,pcVar10,1);
+        this->m_weapons[(int)LVar5].weapons[this->m_weapons[(int)LVar5].total_weapons].ref = pcVar10
         ;
-        this->m_weapons[(int)LVar6].weapons[this->m_weapons[(int)LVar6].total_weapons].id =
+        this->m_weapons[(int)LVar5].weapons[this->m_weapons[(int)LVar5].total_weapons].id =
              local_138;
-        this->m_weapons[(int)LVar6].weapons[this->m_weapons[(int)LVar6].total_weapons].xp =
+        this->m_weapons[(int)LVar5].weapons[this->m_weapons[(int)LVar5].total_weapons].xp =
              local_120;
-        this->m_weapons[(int)LVar6].weapons[this->m_weapons[(int)LVar6].total_weapons].rank =
+        this->m_weapons[(int)LVar5].weapons[this->m_weapons[(int)LVar5].total_weapons].rank =
              local_118;
-        if ((param_4) &&
-           (bVar5 = Dvar_GetBool_Internal_DebugName
+        if ((complete) &&
+           (bVar4 = Dvar_GetBool_Internal_DebugName
                               (DVARBOOL_online_challenge_update_player_data_once_when_done,
-                               "online_challenge_update_player_data_once_when_done"), !bVar5)) {
-          UpdateWeaponStats(this,param_1,this->m_weapons[(int)LVar6].total_weapons);
+                               "online_challenge_update_player_data_once_when_done"), !bVar4)) {
+          UpdateWeaponStats(this,controllerIndex,this->m_weapons[(int)LVar5].total_weapons);
         }
-        piVar1 = &this->m_weapons[(int)LVar6].total_weapons;
+        piVar1 = &this->m_weapons[(int)LVar5].total_weapons;
         *piVar1 = *piVar1 + 1;
       }
       bdJSONDeserializer::~bdJSONDeserializer(&local_110);
     }
-    bVar5 = bdJSONDeserializer::getArray(param_2,"triggers",&local_f0);
-    if (bVar5) {
+    bVar4 = bdJSONDeserializer::getArray(json,"triggers",&local_f0);
+    if (bVar4) {
       bdJSONDeserializer::bdJSONDeserializer(&local_110);
-      uVar14 = uVar12;
+      uVar13 = uVar11;
       if (0 < (int)local_f0.m_count) {
         do {
-          bVar5 = bdJSONDeserializer::getElementByIndex(&local_f0,(uint)uVar14,&local_110);
-          if ((bVar5) &&
-             (bVar5 = bdJSONDeserializer::getString(&local_110,"type",(char *)local_88,0x40), bVar5)
+          bVar4 = bdJSONDeserializer::getElementByIndex(&local_f0,(uint)uVar13,&local_110);
+          if ((bVar4) &&
+             (bVar4 = bdJSONDeserializer::getString(&local_110,"type",(char *)local_88,0x40), bVar4)
              ) {
-            uVar16 = uVar12;
-            lVar17 = 0x7fffffff;
+            uVar15 = uVar11;
+            lVar16 = 0x7fffffff;
             while( true ) {
-              bVar2 = local_88[uVar16];
-              uVar13 = (uint)bVar2;
-              bVar3 = "ACTIVATE_ACHIEVEMENT"[uVar16];
-              uVar16 = uVar16 + 1;
-              if (lVar17 == 0) break;
+              bVar2 = local_88[uVar15];
+              uVar12 = (uint)bVar2;
+              bVar3 = "ACTIVATE_ACHIEVEMENT"[uVar15];
+              uVar15 = uVar15 + 1;
+              if (lVar16 == 0) break;
               if ((uint)bVar2 != (uint)bVar3) {
-                uVar13 = bVar2 + 0x20;
+                uVar12 = bVar2 + 0x20;
                 if (0x19 < bVar2 - 0x41) {
-                  uVar13 = (uint)bVar2;
+                  uVar12 = (uint)bVar2;
                 }
-                uVar9 = bVar3 + 0x20;
+                uVar8 = bVar3 + 0x20;
                 if (0x19 < bVar3 - 0x41) {
-                  uVar9 = (uint)bVar3;
+                  uVar8 = (uint)bVar3;
                 }
-                if (uVar13 != uVar9) {
-                  iVar7 = 1;
-                  if (uVar13 < uVar9) {
-                    iVar7 = -1;
+                if (uVar12 != uVar8) {
+                  iVar6 = 1;
+                  if (uVar12 < uVar8) {
+                    iVar6 = -1;
                   }
                   goto LAB_140bf21c1;
                 }
               }
-              lVar17 = lVar17 + -1;
-              if (uVar13 == 0) break;
+              lVar16 = lVar16 + -1;
+              if (uVar12 == 0) break;
             }
-            iVar7 = 0;
+            iVar6 = 0;
 LAB_140bf21c1:
-            if ((iVar7 == 0) &&
-               (bVar5 = bdJSONDeserializer::getString(&local_110,"name",local_c8,0x40), bVar5)) {
-              if (0x6ff < this->m_totalAttachments[(int)LVar6]) {
+            if ((iVar6 == 0) &&
+               (bVar4 = bdJSONDeserializer::getString(&local_110,"name",local_c8,0x40), bVar4)) {
+              if (0x6ff < this->m_totalAttachments[(int)LVar5]) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_gunsmith.cpp"
                                    ,0x2fb,ASSERT_TYPE_ASSERT,
@@ -1621,32 +1629,32 @@ LAB_140bf21c1:
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_gunsmith.cpp"
                                    ,0x2fe,ASSERT_TYPE_ASSERT,"(gs_challenges)","%s");
               }
-              pcVar11 = StringTable_Lookup(local_128,1,local_c8,0);
-              atoi(pcVar11);
+              pcVar10 = StringTable_Lookup(local_128,1,local_c8,0);
+              atoi(pcVar10);
               Com_Printf(0x19,"GUNSMITH: %s (%d) has been unlocked and added\n");
-              iVar7 = atoi(pcVar11);
-              this->m_attachments[(int)LVar6][this->m_totalAttachments[(int)LVar6]].id =
-                   (longlong)iVar7;
-              this->m_attachments[(int)LVar6][this->m_totalAttachments[(int)LVar6]].progress = 0;
-              this->m_totalAttachments[(int)LVar6] = this->m_totalAttachments[(int)LVar6] + 1;
+              iVar6 = atoi(pcVar10);
+              this->m_attachments[(int)LVar5][this->m_totalAttachments[(int)LVar5]].id =
+                   (longlong)iVar6;
+              this->m_attachments[(int)LVar5][this->m_totalAttachments[(int)LVar5]].progress = 0;
+              this->m_totalAttachments[(int)LVar5] = this->m_totalAttachments[(int)LVar5] + 1;
             }
           }
-          uVar13 = (uint)uVar14 + 1;
-          uVar14 = (ulonglong)uVar13;
-        } while ((int)uVar13 < (int)local_f0.m_count);
+          uVar12 = (uint)uVar13 + 1;
+          uVar13 = (ulonglong)uVar12;
+        } while ((int)uVar12 < (int)local_f0.m_count);
       }
       bdJSONDeserializer::~bdJSONDeserializer(&local_110);
     }
   }
   goto LAB_140bf2568;
 code_r0x000140bf1cc9:
-  uVar12 = uVar12 + 1;
-  pAVar10 = pAVar10 + 1;
-  if (0x27 < (longlong)uVar12) goto code_r0x000140bf1cd6;
+  uVar11 = uVar11 + 1;
+  pAVar9 = pAVar9 + 1;
+  if (0x27 < (longlong)uVar11) goto code_r0x000140bf1cd6;
   goto LAB_140bf1cc0;
 code_r0x000140bf1cd6:
   Com_Printf(0x19,"Adding Gun Unlock Challenge %lu with progress %lu\n");
-  if (0x27 < this->m_totalGunUnlocks[(int)LVar6]) {
+  if (0x27 < this->m_totalGunUnlocks[(int)LVar5]) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_gunsmith.cpp",0x26e,
                        ASSERT_TYPE_ASSERT,
@@ -1654,14 +1662,14 @@ code_r0x000140bf1cd6:
                        "m_totalGunUnlocks[localClientNum] doesn\'t index MAX_GUN_UNLOCKS\n\t%i not in [0, %i)"
                       );
   }
-  this->m_gunUnlocks[(int)LVar6][this->m_totalGunUnlocks[(int)LVar6]].id = local_138;
-  this->m_gunUnlocks[(int)LVar6][this->m_totalGunUnlocks[(int)LVar6]].progress = local_130;
-  this->m_totalGunUnlocks[(int)LVar6] = this->m_totalGunUnlocks[(int)LVar6] + 1;
+  this->m_gunUnlocks[(int)LVar5][this->m_totalGunUnlocks[(int)LVar5]].id = local_138;
+  this->m_gunUnlocks[(int)LVar5][this->m_totalGunUnlocks[(int)LVar5]].progress = local_130;
+  this->m_totalGunUnlocks[(int)LVar5] = this->m_totalGunUnlocks[(int)LVar5] + 1;
 LAB_140bf2568:
-  uVar12 = 1;
+  uVar11 = 1;
 LAB_140bf256a:
   bdJSONDeserializer::~bdJSONDeserializer(&local_f0);
-  return SUB81(uVar12,0);
+  return SUB81(uVar11,0);
 }
 
 
@@ -1674,7 +1682,7 @@ LAB_140bf256a:
 
 void __thiscall
 Online_GunSmith::AddProgression
-          (Online_GunSmith *this,int param_1,int param_2,bdAchievementState *param_3)
+          (Online_GunSmith *this,int controllerIndex,int kind,bdAchievementState *state)
 
 {
   int *piVar1;
@@ -1718,13 +1726,13 @@ Online_GunSmith::AddProgression
   local_48 = __security_cookie ^ (ulonglong)auStackY_118;
   uVar13 = 0;
   local_c8 = 0;
-  local_d8 = param_3;
-  local_c4 = param_1;
+  local_d8 = state;
+  local_c4 = controllerIndex;
   local_c0 = this;
-  LVar5 = CL_Mgr_GetClientFromController(param_1);
-  uVar7 = bdAchievementState::getId(param_3);
+  LVar5 = CL_Mgr_GetClientFromController(controllerIndex);
+  uVar7 = bdAchievementState::getId(state);
   if (uVar7 < 2000000) {
-    if (param_2 == 5) {
+    if (kind == 5) {
       pAVar16 = this->m_attachments[(int)LVar5];
       while (uVar7 != ((AttachmentProgression *)&pAVar16->id)->id) {
         uVar13 = uVar13 + 1;
@@ -1742,24 +1750,24 @@ Online_GunSmith::AddProgression
           if (0x6ff < this->m_totalAttachments[(int)LVar5]) {
             return;
           }
-          bdAchievementState::getName(param_3);
+          bdAchievementState::getName(state);
           Com_Printf(0x19,"GUNSMITH: %lu (%s) has been found and added.\n");
           this->m_attachments[(int)LVar5][this->m_totalAttachments[(int)LVar5]].id = uVar7;
-          uVar6 = bdAchievementState::getProgress(param_3);
+          uVar6 = bdAchievementState::getProgress(state);
           this->m_attachments[(int)LVar5][this->m_totalAttachments[(int)LVar5]].progress =
                (ulonglong)uVar6;
           this->m_totalAttachments[(int)LVar5] = this->m_totalAttachments[(int)LVar5] + 1;
           return;
         }
       }
-      uVar6 = bdAchievementState::getProgress(param_3);
+      uVar6 = bdAchievementState::getProgress(state);
       pAVar16->progress = (ulonglong)uVar6;
-      bdAchievementState::getProgress(param_3);
+      bdAchievementState::getProgress(state);
       pcVar9 = "Updated Camo/Attachment Challenge %lu with progress %d\n";
       goto LAB_140bef556;
     }
   }
-  else if (param_2 == 5) {
+  else if (kind == 5) {
     local_cc = 0;
     uVar6 = this->m_weapons[(int)LVar5].total_weapons;
     if (0 < (int)uVar6) {
@@ -1779,7 +1787,7 @@ Online_GunSmith::AddProgression
         uVar12 = (ulonglong)local_cc;
         uVar19 = uVar19 + 1;
         puVar8 = puVar8 + 4;
-        param_3 = local_d8;
+        state = local_d8;
       } while ((int)local_cc < (int)uVar6);
     }
     if (0x3f < uVar6) {
@@ -1793,7 +1801,7 @@ Online_GunSmith::AddProgression
     if (0x3f < this->m_weapons[(int)LVar5].total_weapons) {
       return;
     }
-    uVar7 = bdAchievementState::getId(param_3);
+    uVar7 = bdAchievementState::getId(state);
     this->m_weapons[(int)LVar5].weapons[this->m_weapons[(int)LVar5].total_weapons].id = uVar7;
     StringTable_GetAsset("loot/weapon_ids.csv",(StringTable **)&local_d8);
     if (local_d8 == (bdAchievementState *)0x0) {
@@ -1801,10 +1809,10 @@ Online_GunSmith::AddProgression
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_gunsmith.cpp",0x35c,
                          ASSERT_TYPE_ASSERT,"(weaponTable)","%s");
     }
-    pcVar9 = va("%ld");
+    pcVar9 = ::va("%ld");
     pcVar9 = StringTable_Lookup((StringTable *)local_d8,0,pcVar9,1);
     this->m_weapons[(int)LVar5].weapons[this->m_weapons[(int)LVar5].total_weapons].ref = pcVar9;
-    uVar6 = bdAchievementState::getNumMultiProgresses(param_3);
+    uVar6 = bdAchievementState::getNumMultiProgresses(state);
     if (uVar6 == 0) {
 LAB_140bef069:
       pdVar4 = DVARBOOL_online_challenge_update_player_data_once_when_done;
@@ -1822,7 +1830,7 @@ LAB_140bef069:
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
 LAB_140beea38:
-    pbVar10 = bdAchievementState::getMultiProgress(param_3,(uint)uVar13);
+    pbVar10 = bdAchievementState::getMultiProgress(state,(uint)uVar13);
     local_a0 = &bdAchievementProgress::_vbtable_;
     bdReferencable::bdReferencable
               (&local_60,
@@ -1872,7 +1880,7 @@ LAB_140beea38:
     local_68 = pbVar10->m_targetProgress;
     bdAchievementProgress::getAchievementCurrentProgress((bdAchievementProgress *)local_a8);
     bdAchievementProgress::getTargetName((bdAchievementProgress *)local_a8);
-    bdAchievementState::getName(param_3);
+    bdAchievementState::getName(state);
     Com_Printf(0x19,"Added (%s) %s = %ld\n");
     pcVar9 = bdAchievementProgress::getTargetName((bdAchievementProgress *)local_a8);
     pbVar15 = &s_xp;
@@ -1915,7 +1923,7 @@ LAB_140beea38:
     this->m_weapons[(int)LVar5].weapons[this->m_weapons[(int)LVar5].total_weapons].xp = uVar7;
     goto LAB_140beebaa;
   }
-  if (param_2 == 0x10) {
+  if (kind == 0x10) {
     pAVar16 = this->m_reticles[(int)LVar5];
     while (uVar7 != ((AttachmentProgression *)&pAVar16->id)->id) {
       uVar13 = uVar13 + 1;
@@ -1933,21 +1941,21 @@ LAB_140beea38:
         if (0x6ff < this->m_totalReticles[(int)LVar5]) {
           return;
         }
-        bdAchievementState::getName(param_3);
+        bdAchievementState::getName(state);
         Com_Printf(0x19,"GUNSMITH RETICLE: %lu (%s) has been found and added.\n");
         this->m_reticles[(int)LVar5][this->m_totalReticles[(int)LVar5]].id = uVar7;
-        uVar6 = bdAchievementState::getProgress(param_3);
+        uVar6 = bdAchievementState::getProgress(state);
         this->m_reticles[(int)LVar5][this->m_totalReticles[(int)LVar5]].progress = (ulonglong)uVar6;
         this->m_totalReticles[(int)LVar5] = this->m_totalReticles[(int)LVar5] + 1;
         return;
       }
     }
-    uVar6 = bdAchievementState::getProgress(param_3);
+    uVar6 = bdAchievementState::getProgress(state);
     pAVar16->progress = (ulonglong)uVar6;
-    bdAchievementState::getProgress(param_3);
+    bdAchievementState::getProgress(state);
     pcVar9 = "Updated Reticle Challenge %lu with progress %d\n";
   }
-  else if (param_2 == 0x19) {
+  else if (kind == 0x19) {
     pAVar16 = this->m_gunUnlocks[(int)LVar5];
     while (uVar7 != ((AttachmentProgression *)&pAVar16->id)->id) {
       uVar13 = uVar13 + 1;
@@ -1964,23 +1972,23 @@ LAB_140beea38:
         if (0x27 < this->m_totalGunUnlocks[(int)LVar5]) {
           return;
         }
-        bdAchievementState::getName(param_3);
+        bdAchievementState::getName(state);
         Com_Printf(0x19,"GUNSMITH GUN UNLOCK: %lu (%s) has been found and added.\n");
         this->m_gunUnlocks[(int)LVar5][this->m_totalGunUnlocks[(int)LVar5]].id = uVar7;
-        uVar6 = bdAchievementState::getProgress(param_3);
+        uVar6 = bdAchievementState::getProgress(state);
         this->m_gunUnlocks[(int)LVar5][this->m_totalGunUnlocks[(int)LVar5]].progress =
              (ulonglong)uVar6;
         this->m_totalGunUnlocks[(int)LVar5] = this->m_totalGunUnlocks[(int)LVar5] + 1;
         return;
       }
     }
-    uVar6 = bdAchievementState::getProgress(param_3);
+    uVar6 = bdAchievementState::getProgress(state);
     pAVar16->progress = (ulonglong)uVar6;
-    bdAchievementState::getProgress(param_3);
+    bdAchievementState::getProgress(state);
     pcVar9 = "Updated Gun Unlock Challenge %lu with progress %d\n";
   }
   else {
-    if (param_2 != 0x1f) {
+    if (kind != 0x1f) {
       return;
     }
     pAVar16 = this->m_weaponMastery[(int)LVar5];
@@ -2000,19 +2008,19 @@ LAB_140beea38:
         if (499 < this->m_totalWeaponMastery[(int)LVar5]) {
           return;
         }
-        bdAchievementState::getName(param_3);
+        bdAchievementState::getName(state);
         Com_Printf(0x19,"GUNSMITH WEAPON MASTERY: %lu (%s) has been found and added.\n");
         this->m_weaponMastery[(int)LVar5][this->m_totalWeaponMastery[(int)LVar5]].id = uVar7;
-        uVar6 = bdAchievementState::getProgress(param_3);
+        uVar6 = bdAchievementState::getProgress(state);
         this->m_weaponMastery[(int)LVar5][this->m_totalWeaponMastery[(int)LVar5]].progress =
              (ulonglong)uVar6;
         this->m_totalWeaponMastery[(int)LVar5] = this->m_totalWeaponMastery[(int)LVar5] + 1;
         return;
       }
     }
-    uVar6 = bdAchievementState::getProgress(param_3);
+    uVar6 = bdAchievementState::getProgress(state);
     pAVar16->progress = (ulonglong)uVar6;
-    bdAchievementState::getProgress(param_3);
+    bdAchievementState::getProgress(state);
     pcVar9 = "Updated Weapon Mastery Challenge %lu with progress %d\n";
   }
 LAB_140bef556:
@@ -2207,7 +2215,7 @@ LAB_140beebaa:
   bdReferencable::~bdReferencable(&local_60);
   uVar18 = (uint)uVar13 + 1;
   uVar13 = (ulonglong)uVar18;
-  uVar6 = bdAchievementState::getNumMultiProgresses(param_3);
+  uVar6 = bdAchievementState::getNumMultiProgresses(state);
   if (uVar6 <= uVar18) goto LAB_140bef069;
   goto LAB_140beea38;
 }
@@ -2217,12 +2225,12 @@ LAB_140beebaa:
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-GunsmithWeapons * __thiscall Online_GunSmith::GetWeapons(Online_GunSmith *this,int param_1)
+GunsmithWeapons * __thiscall Online_GunSmith::GetWeapons(Online_GunSmith *this,int controllerIndex)
 
 {
   LocalClientNum_t LVar1;
   
-  LVar1 = CL_Mgr_GetClientFromController(param_1);
+  LVar1 = CL_Mgr_GetClientFromController(controllerIndex);
   return this->m_weapons + (int)LVar1;
 }
 
@@ -2232,7 +2240,7 @@ GunsmithWeapons * __thiscall Online_GunSmith::GetWeapons(Online_GunSmith *this,i
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 WeaponProgression * __thiscall
-Online_GunSmith::GetWeapon(Online_GunSmith *this,int param_1,char *param_2)
+Online_GunSmith::GetWeapon(Online_GunSmith *this,int controllerIndex,char *ref)
 
 {
   byte bVar1;
@@ -2245,7 +2253,7 @@ Online_GunSmith::GetWeapon(Online_GunSmith *this,int param_1,char *param_2)
   longlong lVar8;
   GunsmithWeapons *pGVar9;
   
-  LVar2 = CL_Mgr_GetClientFromController(param_1);
+  LVar2 = CL_Mgr_GetClientFromController(controllerIndex);
   iVar6 = 0;
   pGVar9 = this->m_weapons + (int)LVar2;
   if (this->m_weapons[(int)LVar2].total_weapons < 1) {
@@ -2253,7 +2261,7 @@ Online_GunSmith::GetWeapon(Online_GunSmith *this,int param_1,char *param_2)
   }
 LAB_140bf0266:
   pbVar5 = (byte *)pGVar9->weapons[0].ref;
-  if (param_2 == (char *)0x0) {
+  if (ref == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
@@ -2263,7 +2271,7 @@ LAB_140bf0266:
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd5,
                        ASSERT_TYPE_SANITY,"( s1 )","%s");
   }
-  lVar8 = (longlong)param_2 - (longlong)pbVar5;
+  lVar8 = (longlong)ref - (longlong)pbVar5;
   lVar7 = 0x7fffffff;
   do {
     uVar3 = (uint)pbVar5[lVar8];
@@ -2302,7 +2310,7 @@ LAB_140bf0324:
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 AttachmentProgression * __thiscall
-Online_GunSmith::GetAttachment(Online_GunSmith *this,int param_1,int param_2)
+Online_GunSmith::GetAttachment(Online_GunSmith *this,int controllerIndex,int id)
 
 {
   LocalClientNum_t LVar1;
@@ -2311,11 +2319,11 @@ Online_GunSmith::GetAttachment(Online_GunSmith *this,int param_1,int param_2)
   ulonglong uVar4;
   
   uVar4 = 0;
-  LVar1 = CL_Mgr_GetClientFromController(param_1);
+  LVar1 = CL_Mgr_GetClientFromController(controllerIndex);
   if (this->m_totalAttachments[(int)LVar1] != 0) {
     pAVar2 = this->m_attachments[(int)LVar1];
     do {
-      if ((longlong)param_2 == ((AttachmentProgression *)&pAVar2->id)->id) {
+      if ((longlong)id == ((AttachmentProgression *)&pAVar2->id)->id) {
         return this->m_attachments[(int)LVar1] + uVar4;
       }
       uVar3 = (int)uVar4 + 1;
@@ -2332,7 +2340,7 @@ Online_GunSmith::GetAttachment(Online_GunSmith *this,int param_1,int param_2)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 AttachmentProgression * __thiscall
-Online_GunSmith::GetReticle(Online_GunSmith *this,int param_1,int param_2)
+Online_GunSmith::GetReticle(Online_GunSmith *this,int controllerIndex,int id)
 
 {
   LocalClientNum_t LVar1;
@@ -2340,11 +2348,11 @@ Online_GunSmith::GetReticle(Online_GunSmith *this,int param_1,int param_2)
   uint uVar3;
   
   uVar3 = 0;
-  LVar1 = CL_Mgr_GetClientFromController(param_1);
+  LVar1 = CL_Mgr_GetClientFromController(controllerIndex);
   if (this->m_totalReticles[(int)LVar1] != 0) {
     pAVar2 = this->m_reticles[(int)LVar1];
     do {
-      if ((longlong)param_2 == ((AttachmentProgression *)&pAVar2->id)->id) {
+      if ((longlong)id == ((AttachmentProgression *)&pAVar2->id)->id) {
         return this->m_reticles[(int)LVar1] + uVar3;
       }
       uVar3 = uVar3 + 1;
@@ -2360,7 +2368,7 @@ Online_GunSmith::GetReticle(Online_GunSmith *this,int param_1,int param_2)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 AttachmentProgression * __thiscall
-Online_GunSmith::GetGunUnlock(Online_GunSmith *this,int param_1,int param_2)
+Online_GunSmith::GetGunUnlock(Online_GunSmith *this,int controllerIndex,int id)
 
 {
   LocalClientNum_t LVar1;
@@ -2369,11 +2377,11 @@ Online_GunSmith::GetGunUnlock(Online_GunSmith *this,int param_1,int param_2)
   ulonglong uVar4;
   
   uVar4 = 0;
-  LVar1 = CL_Mgr_GetClientFromController(param_1);
+  LVar1 = CL_Mgr_GetClientFromController(controllerIndex);
   if (this->m_totalGunUnlocks[(int)LVar1] != 0) {
     pAVar2 = this->m_gunUnlocks[(int)LVar1];
     do {
-      if ((longlong)param_2 == ((AttachmentProgression *)&pAVar2->id)->id) {
+      if ((longlong)id == ((AttachmentProgression *)&pAVar2->id)->id) {
         return this->m_gunUnlocks[(int)LVar1] + uVar4;
       }
       uVar3 = (int)uVar4 + 1;
@@ -2390,7 +2398,7 @@ Online_GunSmith::GetGunUnlock(Online_GunSmith *this,int param_1,int param_2)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 AttachmentProgression * __thiscall
-Online_GunSmith::GetWeaponMastery(Online_GunSmith *this,int param_1,int param_2)
+Online_GunSmith::GetWeaponMastery(Online_GunSmith *this,int controllerIndex,int id)
 
 {
   LocalClientNum_t LVar1;
@@ -2398,11 +2406,11 @@ Online_GunSmith::GetWeaponMastery(Online_GunSmith *this,int param_1,int param_2)
   uint uVar3;
   
   uVar3 = 0;
-  LVar1 = CL_Mgr_GetClientFromController(param_1);
+  LVar1 = CL_Mgr_GetClientFromController(controllerIndex);
   if (this->m_totalWeaponMastery[(int)LVar1] != 0) {
     pAVar2 = this->m_weaponMastery[(int)LVar1];
     do {
-      if ((longlong)param_2 == ((AttachmentProgression *)&pAVar2->id)->id) {
+      if ((longlong)id == ((AttachmentProgression *)&pAVar2->id)->id) {
         return this->m_weaponMastery[(int)LVar1] + uVar3;
       }
       uVar3 = uVar3 + 1;
@@ -2417,7 +2425,7 @@ Online_GunSmith::GetWeaponMastery(Online_GunSmith *this,int param_1,int param_2)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __thiscall Online_GunSmith::ResetProgression(Online_GunSmith *this,int param_1)
+void __thiscall Online_GunSmith::ResetProgression(Online_GunSmith *this,int controllerIndex)
 
 {
   LocalClientNum_t LVar1;
@@ -2427,7 +2435,7 @@ void __thiscall Online_GunSmith::ResetProgression(Online_GunSmith *this,int para
   ulonglong uVar5;
   
   uVar3 = 0;
-  LVar1 = CL_Mgr_GetClientFromController(param_1);
+  LVar1 = CL_Mgr_GetClientFromController(controllerIndex);
   if (0 < this->m_weapons[(int)LVar1].total_weapons) {
     puVar2 = &this->m_weapons[(int)LVar1].weapons[0].xp;
     uVar5 = uVar3;
@@ -2459,15 +2467,16 @@ void __thiscall Online_GunSmith::ResetProgression(Online_GunSmith *this,int para
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-void __thiscall Online_GunSmith::UpdateWeaponStats(Online_GunSmith *this,int param_1,int param_2)
+void __thiscall
+Online_GunSmith::UpdateWeaponStats(Online_GunSmith *this,int controllerIndex,int weaponIndex)
 
 {
   bool bVar1;
   LocalClientNum_t LVar2;
-  StatsSource SVar3;
-  DDLType DVar4;
-  char *pcVar5;
-  DDLState *pDVar6;
+  StatsSource statsSource;
+  DDLType DVar3;
+  char *pStr;
+  DDLState *pDVar4;
   undefined1 auStack_148 [32];
   int local_128 [2];
   undefined1 local_120 [16];
@@ -2481,26 +2490,27 @@ void __thiscall Online_GunSmith::UpdateWeaponStats(Online_GunSmith *this,int par
   auStack_110 = (undefined1  [16])0x0;
   local_120._0_8_ = ((ulonglong)local_120._0_8_ >> 8 & 0xffffff) << 8;
   local_120._8_4_ = -1;
-  LVar2 = CL_Mgr_GetClientFromController(param_1);
-  SVar3 = LiveStorage_GetActiveStatsSource(param_1);
-  bVar1 = CL_PlayerData_GetDDLBuffer(&local_100,param_1,SVar3,STATSGROUP_RANKEDLOADOUTS);
+  LVar2 = CL_Mgr_GetClientFromController(controllerIndex);
+  statsSource = LiveStorage_GetActiveStatsSource(controllerIndex);
+  bVar1 = CL_PlayerData_GetDDLBuffer
+                    (&local_100,controllerIndex,statsSource,STATSGROUP_RANKEDLOADOUTS);
   if (bVar1) {
-    pcVar5 = va("squadMembers.weapon_xp.%s");
-    Com_ParseNavStrings(pcVar5,local_a8,0x10,local_128);
-    pDVar6 = DDL_GetRootState(&local_d0,local_100.def);
-    local_120[0] = pDVar6->isValid;
-    local_120._1_3_ = *(undefined3 *)&pDVar6->field_0x1;
-    local_120._4_4_ = pDVar6->offset;
-    local_120._8_4_ = pDVar6->arrayIndex;
-    local_120._12_4_ = *(undefined4 *)&pDVar6->field_0xc;
-    auStack_110._0_8_ = pDVar6->member;
-    auStack_110._8_8_ = pDVar6->ddlDef;
+    pStr = ::va("squadMembers.weapon_xp.%s");
+    Com_ParseNavStrings(pStr,local_a8,0x10,local_128);
+    pDVar4 = DDL_GetRootState(&local_d0,local_100.def);
+    local_120[0] = pDVar4->isValid;
+    local_120._1_3_ = *(undefined3 *)&pDVar4->field_0x1;
+    local_120._4_4_ = pDVar4->offset;
+    local_120._8_4_ = pDVar4->arrayIndex;
+    local_120._12_4_ = *(undefined4 *)&pDVar4->field_0xc;
+    auStack_110._0_8_ = pDVar4->member;
+    auStack_110._8_8_ = pDVar4->ddlDef;
     bVar1 = DDL_MoveToPath((DDLState *)local_120,(DDLState *)local_120,local_128[0],local_a8);
     if (bVar1) {
-      DVar4 = DDL_GetType((DDLState *)local_120);
-      if (DVar4 == DDL_INT_TYPE) {
+      DVar3 = DDL_GetType((DDLState *)local_120);
+      if (DVar3 == DDL_INT_TYPE) {
         DDL_SetInt((DDLState *)local_120,&local_100,
-                   (int)this->m_weapons[(int)LVar2].weapons[param_2].xp);
+                   (int)this->m_weapons[(int)LVar2].weapons[weaponIndex].xp);
       }
     }
   }
@@ -2510,18 +2520,18 @@ void __thiscall Online_GunSmith::UpdateWeaponStats(Online_GunSmith *this,int par
 
 // 140BED3D0  LUI_CoD_LuaCall_GetWeaponInfo  (online/online_gunsmith.cpp:1153)
 
-int __cdecl LUI_CoD_LuaCall_GetWeaponInfo(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_GetWeaponInfo(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUI_CoD_LuaCall_GetWeaponInfo_impl(param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUI_CoD_LuaCall_GetWeaponInfo_impl(luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -2533,7 +2543,7 @@ int __cdecl LUI_CoD_LuaCall_GetWeaponInfo(lua_State *param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_GetWeaponInfo_impl(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_GetWeaponInfo_impl(lua_State *luaVM)
 
 {
   int *piVar1;
@@ -2549,35 +2559,35 @@ int __cdecl LUI_CoD_LuaCall_GetWeaponInfo_impl(lua_State *param_1)
   WeaponProgression *pWVar11;
   longlong lVar12;
   longlong lVar13;
-  WeaponProgression *pWVar14;
-  GunsmithWeapons *pGVar15;
+  WeaponProgression *value;
+  GunsmithWeapons *pGVar14;
   
-  iVar5 = lua_gettop(param_1);
+  iVar5 = lua_gettop(luaVM);
   if (iVar5 != 2) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Gunsmith.GetWeaponInfo( <controllerIndex><weaponref> )\n");
+    luaL_error(luaVM,"USAGE: Gunsmith.GetWeaponInfo( <controllerIndex><weaponref> )\n");
   }
-  iVar5 = lua_isnumber(param_1,1);
+  iVar5 = lua_isnumber(luaVM,1);
   if (iVar5 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Gunsmith.GetWeaponInfo( <controllerIndex> )\n");
+    luaL_error(luaVM,"USAGE: Gunsmith.GetWeaponInfo( <controllerIndex> )\n");
   }
-  iVar5 = lua_isstring(param_1,2);
+  iVar5 = lua_isstring(luaVM,2);
   if (iVar5 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Gunsmith.GetWeaponInfo( <weaponref> )\n");
+    luaL_error(luaVM,"USAGE: Gunsmith.GetWeaponInfo( <weaponref> )\n");
   }
-  iVar5 = lui_tointeger32(param_1,1);
-  pcVar7 = lua_tolstring(param_1,2,(ulong64 *)0x0);
+  iVar5 = lui_tointeger32(luaVM,1);
+  pcVar7 = lua_tolstring(luaVM,2,(ulong64 *)0x0);
   LVar6 = CL_Mgr_GetClientFromController(iVar5);
-  pWVar14 = (WeaponProgression *)0x0;
+  value = (WeaponProgression *)0x0;
   piVar1 = &Online_GunSmith::s_instance.m_weapons[(int)LVar6].total_weapons;
-  pWVar9 = pWVar14;
-  pWVar11 = pWVar14;
-  pGVar15 = Online_GunSmith::s_instance.m_weapons + (int)LVar6;
+  pWVar9 = value;
+  pWVar11 = value;
+  pGVar14 = Online_GunSmith::s_instance.m_weapons + (int)LVar6;
   if (0 < *piVar1) {
     do {
-      pbVar8 = (byte *)pGVar15->weapons[0].ref;
+      pbVar8 = (byte *)pGVar14->weapons[0].ref;
       if (pcVar7 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
@@ -2616,19 +2626,19 @@ LAB_140bf09ff:
       }
       uVar10 = (int)pWVar11 + 1;
       pWVar11 = (WeaponProgression *)(ulonglong)uVar10;
-      pGVar15 = (GunsmithWeapons *)(pGVar15->weapons + 1);
+      pGVar14 = (GunsmithWeapons *)(pGVar14->weapons + 1);
     } while ((int)uVar10 < *piVar1);
   }
 LAB_140bf0a20:
-  lua_createtable(param_1,0,0);
+  lua_createtable(luaVM,0,0);
   if (pWVar9 == (WeaponProgression *)0x0) {
-    LUI_SetTableInt("xp",0,param_1);
+    LUI_SetTableInt("xp",0,luaVM);
   }
   else {
-    LUI_SetTableInt("xp",pWVar9->xp,param_1);
-    pWVar14 = (WeaponProgression *)pWVar9->rank;
+    LUI_SetTableInt("xp",pWVar9->xp,luaVM);
+    value = (WeaponProgression *)pWVar9->rank;
   }
-  LUI_SetTableInt("rank",(long64)pWVar14,param_1);
+  LUI_SetTableInt("rank",(long64)value,luaVM);
   return 1;
 }
 
@@ -2637,7 +2647,7 @@ LAB_140bf0a20:
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_GetChallengeInfo(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_GetChallengeInfo(lua_State *luaVM)
 
 {
   int iVar1;
@@ -2645,54 +2655,54 @@ int __cdecl LUI_CoD_LuaCall_GetChallengeInfo(lua_State *param_1)
   LocalClientNum_t LVar3;
   longlong lVar4;
   ulonglong uVar5;
-  ulonglong uVar6;
-  uint uVar7;
-  ulonglong uVar8;
+  ulonglong value;
+  uint uVar6;
+  ulonglong uVar7;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 2) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Gunsmith.GetChallengeInfo( <controllerIndex><challengeID> )\n");
+    luaL_error(luaVM,"USAGE: Gunsmith.GetChallengeInfo( <controllerIndex><challengeID> )\n");
   }
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Gunsmith.GetChallengeInfo( <controllerIndex> )\n");
+    luaL_error(luaVM,"USAGE: Gunsmith.GetChallengeInfo( <controllerIndex> )\n");
   }
-  iVar1 = lua_isstring(param_1,2);
+  iVar1 = lua_isstring(luaVM,2);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Gunsmith.GetChallengeInfo( <challengeID> )\n");
+    luaL_error(luaVM,"USAGE: Gunsmith.GetChallengeInfo( <challengeID> )\n");
   }
-  iVar1 = lui_tointeger32(param_1,1);
-  iVar2 = lui_tointeger32(param_1,2);
-  uVar6 = 0;
+  iVar1 = lui_tointeger32(luaVM,1);
+  iVar2 = lui_tointeger32(luaVM,2);
+  value = 0;
   LVar3 = CL_Mgr_GetClientFromController(iVar1);
   lVar4 = (longlong)(int)LVar3;
-  uVar5 = uVar6;
+  uVar5 = value;
   if (Online_GunSmith::s_instance.m_totalAttachments[lVar4] != 0) {
-    uVar8 = uVar6;
+    uVar7 = value;
     do {
-      if ((longlong)iVar2 == Online_GunSmith::s_instance.m_attachments[lVar4][uVar8].id) {
-        uVar5 = (uVar8 + lVar4 * 0x700) * 0x10 + 0x14786e930;
+      if ((longlong)iVar2 == Online_GunSmith::s_instance.m_attachments[lVar4][uVar7].id) {
+        uVar5 = (uVar7 + lVar4 * 0x700) * 0x10 + 0x14786e930;
         break;
       }
-      uVar7 = (int)uVar8 + 1;
-      uVar8 = (ulonglong)uVar7;
-    } while (uVar7 < Online_GunSmith::s_instance.m_totalAttachments[lVar4]);
+      uVar6 = (int)uVar7 + 1;
+      uVar7 = (ulonglong)uVar6;
+    } while (uVar6 < Online_GunSmith::s_instance.m_totalAttachments[lVar4]);
   }
-  lua_createtable(param_1,0,0);
+  lua_createtable(luaVM,0,0);
   if (uVar5 != 0) {
-    uVar6 = *(ulonglong *)(uVar5 + 8);
+    value = *(ulonglong *)(uVar5 + 8);
   }
-  LUI_SetTableInt("progress",uVar6,param_1);
-  iVar1 = lua_gettop(param_1);
+  LUI_SetTableInt("progress",value,luaVM);
+  iVar1 = lua_gettop(luaVM);
   if (0 < iVar1) {
     return 1;
   }
-  lua_gettop(param_1);
+  lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
             );
 }
@@ -2702,7 +2712,7 @@ int __cdecl LUI_CoD_LuaCall_GetChallengeInfo(lua_State *param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_GetReticleInfo(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_GetReticleInfo(lua_State *luaVM)
 
 {
   int iVar1;
@@ -2710,54 +2720,54 @@ int __cdecl LUI_CoD_LuaCall_GetReticleInfo(lua_State *param_1)
   LocalClientNum_t LVar3;
   longlong lVar4;
   ulonglong uVar5;
-  ulonglong uVar6;
-  uint uVar7;
-  ulonglong uVar8;
+  ulonglong value;
+  uint uVar6;
+  ulonglong uVar7;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 2) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Gunsmith.GetReticleInfo( <controllerIndex><challengeID> )\n");
+    luaL_error(luaVM,"USAGE: Gunsmith.GetReticleInfo( <controllerIndex><challengeID> )\n");
   }
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Gunsmith.GetReticleInfo( <controllerIndex> )\n");
+    luaL_error(luaVM,"USAGE: Gunsmith.GetReticleInfo( <controllerIndex> )\n");
   }
-  iVar1 = lua_isstring(param_1,2);
+  iVar1 = lua_isstring(luaVM,2);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Gunsmith.GetReticleInfo( <challengeID> )\n");
+    luaL_error(luaVM,"USAGE: Gunsmith.GetReticleInfo( <challengeID> )\n");
   }
-  iVar1 = lui_tointeger32(param_1,1);
-  iVar2 = lui_tointeger32(param_1,2);
-  uVar6 = 0;
+  iVar1 = lui_tointeger32(luaVM,1);
+  iVar2 = lui_tointeger32(luaVM,2);
+  value = 0;
   LVar3 = CL_Mgr_GetClientFromController(iVar1);
   lVar4 = (longlong)(int)LVar3;
-  uVar5 = uVar6;
+  uVar5 = value;
   if (Online_GunSmith::s_instance.m_totalReticles[lVar4] != 0) {
-    uVar8 = uVar6;
+    uVar7 = value;
     do {
-      if ((longlong)iVar2 == Online_GunSmith::s_instance.m_reticles[lVar4][uVar8].id) {
-        uVar5 = (uVar8 + lVar4 * 0x700) * 0x10 + 0x14787c938;
+      if ((longlong)iVar2 == Online_GunSmith::s_instance.m_reticles[lVar4][uVar7].id) {
+        uVar5 = (uVar7 + lVar4 * 0x700) * 0x10 + 0x14787c938;
         break;
       }
-      uVar7 = (int)uVar8 + 1;
-      uVar8 = (ulonglong)uVar7;
-    } while (uVar7 < Online_GunSmith::s_instance.m_totalReticles[lVar4]);
+      uVar6 = (int)uVar7 + 1;
+      uVar7 = (ulonglong)uVar6;
+    } while (uVar6 < Online_GunSmith::s_instance.m_totalReticles[lVar4]);
   }
-  lua_createtable(param_1,0,0);
+  lua_createtable(luaVM,0,0);
   if (uVar5 != 0) {
-    uVar6 = *(ulonglong *)(uVar5 + 8);
+    value = *(ulonglong *)(uVar5 + 8);
   }
-  LUI_SetTableInt("progress",uVar6,param_1);
-  iVar1 = lua_gettop(param_1);
+  LUI_SetTableInt("progress",value,luaVM);
+  iVar1 = lua_gettop(luaVM);
   if (0 < iVar1) {
     return 1;
   }
-  lua_gettop(param_1);
+  lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
             );
 }
@@ -2767,7 +2777,7 @@ int __cdecl LUI_CoD_LuaCall_GetReticleInfo(lua_State *param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_GetGunUnlockInfo(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_GetGunUnlockInfo(lua_State *luaVM)
 
 {
   int iVar1;
@@ -2775,54 +2785,54 @@ int __cdecl LUI_CoD_LuaCall_GetGunUnlockInfo(lua_State *param_1)
   LocalClientNum_t LVar3;
   longlong lVar4;
   ulonglong uVar5;
-  ulonglong uVar6;
-  uint uVar7;
-  ulonglong uVar8;
+  ulonglong value;
+  uint uVar6;
+  ulonglong uVar7;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 2) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Gunsmith.GetGunUnlockInfo( <controllerIndex><challengeID> )\n");
+    luaL_error(luaVM,"USAGE: Gunsmith.GetGunUnlockInfo( <controllerIndex><challengeID> )\n");
   }
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Gunsmith.GetGunUnlockInfo( <controllerIndex> )\n");
+    luaL_error(luaVM,"USAGE: Gunsmith.GetGunUnlockInfo( <controllerIndex> )\n");
   }
-  iVar1 = lua_isstring(param_1,2);
+  iVar1 = lua_isstring(luaVM,2);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Gunsmith.GetGunUnlockInfo( <challengeID> )\n");
+    luaL_error(luaVM,"USAGE: Gunsmith.GetGunUnlockInfo( <challengeID> )\n");
   }
-  iVar1 = lui_tointeger32(param_1,1);
-  iVar2 = lui_tointeger32(param_1,2);
-  uVar6 = 0;
+  iVar1 = lui_tointeger32(luaVM,1);
+  iVar2 = lui_tointeger32(luaVM,2);
+  value = 0;
   LVar3 = CL_Mgr_GetClientFromController(iVar1);
   lVar4 = (longlong)(int)LVar3;
-  uVar5 = uVar6;
+  uVar5 = value;
   if (Online_GunSmith::s_instance.m_totalGunUnlocks[lVar4] != 0) {
-    uVar8 = uVar6;
+    uVar7 = value;
     do {
-      if ((longlong)iVar2 == Online_GunSmith::s_instance.m_gunUnlocks[lVar4][uVar8].id) {
-        uVar5 = (uVar8 + lVar4 * 0x28) * 0x10 + 0x14788a940;
+      if ((longlong)iVar2 == Online_GunSmith::s_instance.m_gunUnlocks[lVar4][uVar7].id) {
+        uVar5 = (uVar7 + lVar4 * 0x28) * 0x10 + 0x14788a940;
         break;
       }
-      uVar7 = (int)uVar8 + 1;
-      uVar8 = (ulonglong)uVar7;
-    } while (uVar7 < Online_GunSmith::s_instance.m_totalGunUnlocks[lVar4]);
+      uVar6 = (int)uVar7 + 1;
+      uVar7 = (ulonglong)uVar6;
+    } while (uVar6 < Online_GunSmith::s_instance.m_totalGunUnlocks[lVar4]);
   }
-  lua_createtable(param_1,0,0);
+  lua_createtable(luaVM,0,0);
   if (uVar5 != 0) {
-    uVar6 = *(ulonglong *)(uVar5 + 8);
+    value = *(ulonglong *)(uVar5 + 8);
   }
-  LUI_SetTableInt("progress",uVar6,param_1);
-  iVar1 = lua_gettop(param_1);
+  LUI_SetTableInt("progress",value,luaVM);
+  iVar1 = lua_gettop(luaVM);
   if (0 < iVar1) {
     return 1;
   }
-  lua_gettop(param_1);
+  lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
             );
 }
@@ -2832,7 +2842,7 @@ int __cdecl LUI_CoD_LuaCall_GetGunUnlockInfo(lua_State *param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_GetWeaponMasteryInfo(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_GetWeaponMasteryInfo(lua_State *luaVM)
 
 {
   int iVar1;
@@ -2840,54 +2850,54 @@ int __cdecl LUI_CoD_LuaCall_GetWeaponMasteryInfo(lua_State *param_1)
   LocalClientNum_t LVar3;
   longlong lVar4;
   ulonglong uVar5;
-  ulonglong uVar6;
-  uint uVar7;
-  ulonglong uVar8;
+  ulonglong value;
+  uint uVar6;
+  ulonglong uVar7;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 2) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Gunsmith.GetWeaponMasteryInfo( <controllerIndex><challengeID> )\n");
+    luaL_error(luaVM,"USAGE: Gunsmith.GetWeaponMasteryInfo( <controllerIndex><challengeID> )\n");
   }
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Gunsmith.GetWeaponMasteryInfo( <controllerIndex> )\n");
+    luaL_error(luaVM,"USAGE: Gunsmith.GetWeaponMasteryInfo( <controllerIndex> )\n");
   }
-  iVar1 = lua_isstring(param_1,2);
+  iVar1 = lua_isstring(luaVM,2);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Gunsmith.GetWeaponMasteryInfo( <challengeID> )\n");
+    luaL_error(luaVM,"USAGE: Gunsmith.GetWeaponMasteryInfo( <challengeID> )\n");
   }
-  iVar1 = lui_tointeger32(param_1,1);
-  iVar2 = lui_tointeger32(param_1,2);
-  uVar6 = 0;
+  iVar1 = lui_tointeger32(luaVM,1);
+  iVar2 = lui_tointeger32(luaVM,2);
+  value = 0;
   LVar3 = CL_Mgr_GetClientFromController(iVar1);
   lVar4 = (longlong)(int)LVar3;
-  uVar5 = uVar6;
+  uVar5 = value;
   if (Online_GunSmith::s_instance.m_totalWeaponMastery[lVar4] != 0) {
-    uVar8 = uVar6;
+    uVar7 = value;
     do {
-      if ((longlong)iVar2 == Online_GunSmith::s_instance.m_weaponMastery[lVar4][uVar8].id) {
-        uVar5 = (uVar8 + lVar4 * 500) * 0x10 + 0x14788ae48;
+      if ((longlong)iVar2 == Online_GunSmith::s_instance.m_weaponMastery[lVar4][uVar7].id) {
+        uVar5 = (uVar7 + lVar4 * 500) * 0x10 + 0x14788ae48;
         break;
       }
-      uVar7 = (int)uVar8 + 1;
-      uVar8 = (ulonglong)uVar7;
-    } while (uVar7 < Online_GunSmith::s_instance.m_totalWeaponMastery[lVar4]);
+      uVar6 = (int)uVar7 + 1;
+      uVar7 = (ulonglong)uVar6;
+    } while (uVar6 < Online_GunSmith::s_instance.m_totalWeaponMastery[lVar4]);
   }
-  lua_createtable(param_1,0,0);
+  lua_createtable(luaVM,0,0);
   if (uVar5 != 0) {
-    uVar6 = *(ulonglong *)(uVar5 + 8);
+    value = *(ulonglong *)(uVar5 + 8);
   }
-  LUI_SetTableInt("progress",uVar6,param_1);
-  iVar1 = lua_gettop(param_1);
+  LUI_SetTableInt("progress",value,luaVM);
+  iVar1 = lua_gettop(luaVM);
   if (0 < iVar1) {
     return 1;
   }
-  lua_gettop(param_1);
+  lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
             );
 }
@@ -2898,47 +2908,47 @@ int __cdecl LUI_CoD_LuaCall_GetWeaponMasteryInfo(lua_State *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __cdecl NavigateBlueprintDDL(DDLState *param_1,char *param_2)
+bool __cdecl NavigateBlueprintDDL(DDLState *state,char *path)
 
 {
   bool bVar1;
-  int iVar2;
-  ulonglong uVar3;
-  char *_Str;
+  int index;
+  ulonglong uVar2;
+  char *name;
   undefined1 auStackY_148 [32];
   char local_118 [256];
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_148;
-  uVar3 = 0xffffffffffffffff;
+  uVar2 = 0xffffffffffffffff;
   do {
-    uVar3 = uVar3 + 1;
-  } while (param_2[uVar3] != '\0');
-  if (uVar3 < 0x101) {
-    Core_strcpy(local_118,0x100,param_2);
-    _Str = strtok(local_118,".");
+    uVar2 = uVar2 + 1;
+  } while (path[uVar2] != '\0');
+  if (uVar2 < 0x101) {
+    Core_strcpy(local_118,0x100,path);
+    name = strtok(local_118,".");
     do {
-      if (_Str == (char *)0x0) {
+      if (name == (char *)0x0) {
         return true;
       }
-      bVar1 = DDL_StateIsArrayRoot(param_1);
+      bVar1 = DDL_StateIsArrayRoot(state);
       if (bVar1) {
-        iVar2 = atoi(_Str);
-        bVar1 = DDL_MoveToIndex(param_1,param_1,iVar2);
+        index = atoi(name);
+        bVar1 = DDL_MoveToIndex(state,state,index);
         if (!bVar1) {
-          atoi(_Str);
+          atoi(name);
           Com_Printf(0x1c,"DDL: Failed to move to index %d\n.");
           return false;
         }
       }
       else {
-        bVar1 = DDL_MoveToName(param_1,param_1,_Str,false);
+        bVar1 = DDL_MoveToName(state,state,name,false);
         if (!bVar1) {
           Com_Printf(0x1c,"DDL: Failed to move to field %s\n.");
           return false;
         }
       }
-      _Str = strtok((char *)0x0,".");
+      name = strtok((char *)0x0,".");
     } while( true );
   }
                     /* WARNING: Subroutine does not return */
@@ -2949,18 +2959,18 @@ bool __cdecl NavigateBlueprintDDL(DDLState *param_1,char *param_2)
 
 // 140BEDB30  LUI_CoD_LuaCall_GetBlueprintData  (online/online_gunsmith.cpp:1325)
 
-int __cdecl LUI_CoD_LuaCall_GetBlueprintData(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_GetBlueprintData(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUI_CoD_LuaCall_GetBlueprintData_impl(param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUI_CoD_LuaCall_GetBlueprintData_impl(luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -2970,7 +2980,7 @@ int __cdecl LUI_CoD_LuaCall_GetBlueprintData(lua_State *param_1)
 
 // 140BF04C0  LUI_CoD_LuaCall_GetBlueprintData_impl  (online/online_gunsmith.cpp:1326)
 
-int __cdecl LUI_CoD_LuaCall_GetBlueprintData_impl(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_GetBlueprintData_impl(lua_State *luaVM)
 
 {
   bool bVar1;
@@ -2978,55 +2988,55 @@ int __cdecl LUI_CoD_LuaCall_GetBlueprintData_impl(lua_State *param_1)
   uint uVar3;
   DDLType DVar4;
   char *pcVar5;
-  DDLDef *pDVar6;
-  DDLState *pDVar7;
-  float fVar8;
+  DDLDef *def;
+  DDLState *pDVar6;
+  float fVar7;
   undefined1 local_88 [16];
   undefined1 auStack_78 [16];
   DDLState local_68;
   DDLContext local_48;
   
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 != 2) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Gunsmith.GetBlueprintData( <controllerIndex>, <path> )\n");
+    luaL_error(luaVM,"USAGE: Gunsmith.GetBlueprintData( <controllerIndex>, <path> )\n");
   }
-  iVar2 = lua_isnumber(param_1,1);
+  iVar2 = lua_isnumber(luaVM,1);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Gunsmith.GetBlueprintData( <controllerIndex>, <path> )\n");
+    luaL_error(luaVM,"USAGE: Gunsmith.GetBlueprintData( <controllerIndex>, <path> )\n");
   }
-  iVar2 = lua_isstring(param_1,2);
+  iVar2 = lua_isstring(luaVM,2);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Gunsmith.GetBlueprintData( <controllerIndex>, <path> )\n");
+    luaL_error(luaVM,"USAGE: Gunsmith.GetBlueprintData( <controllerIndex>, <path> )\n");
   }
-  uVar3 = lui_tointeger32(param_1,1);
+  uVar3 = lui_tointeger32(luaVM,1);
   if (7 < uVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_gunsmith.cpp",0x534,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  pcVar5 = lua_tolstring(param_1,2,(ulong64 *)0x0);
+  pcVar5 = lua_tolstring(luaVM,2,(ulong64 *)0x0);
   bVar1 = XUID::IsValid(&s_blueprintData[(int)uVar3].xuid);
   if (bVar1) {
     auStack_78 = (undefined1  [16])0x0;
     local_88._0_8_ = ((ulonglong)local_88._0_8_ >> 8 & 0xffffff) << 8;
     local_88._8_4_ = -1;
-    pDVar6 = Com_DDL_LoadAsset("ddl/mp/blueprints.ddl");
+    def = Com_DDL_LoadAsset("ddl/mp/blueprints.ddl");
     bVar1 = Com_DDL_CreateContext
-                      (s_blueprintData + (int)uVar3,0xc800,pDVar6,&local_48,
+                      (s_blueprintData + (int)uVar3,0xc800,def,&local_48,
                        (_func___cdecl_void_DDLContext_ptr_uint_uint_DDLAccessOp *)0x0,(void *)0x0);
     if (bVar1) {
-      pDVar7 = DDL_GetRootState(&local_68,pDVar6);
-      local_88[0] = pDVar7->isValid;
-      local_88._1_3_ = *(undefined3 *)&pDVar7->field_0x1;
-      local_88._4_4_ = pDVar7->offset;
-      local_88._8_4_ = pDVar7->arrayIndex;
-      local_88._12_4_ = *(undefined4 *)&pDVar7->field_0xc;
-      auStack_78._0_8_ = pDVar7->member;
-      auStack_78._8_8_ = pDVar7->ddlDef;
+      pDVar6 = DDL_GetRootState(&local_68,def);
+      local_88[0] = pDVar6->isValid;
+      local_88._1_3_ = *(undefined3 *)&pDVar6->field_0x1;
+      local_88._4_4_ = pDVar6->offset;
+      local_88._8_4_ = pDVar6->arrayIndex;
+      local_88._12_4_ = *(undefined4 *)&pDVar6->field_0xc;
+      auStack_78._0_8_ = pDVar6->member;
+      auStack_78._8_8_ = pDVar6->ddlDef;
       bVar1 = NavigateBlueprintDDL((DDLState *)local_88,pcVar5);
       if (!bVar1) {
         Com_PrintWarning(0xd,
@@ -3043,22 +3053,22 @@ int __cdecl LUI_CoD_LuaCall_GetBlueprintData_impl(lua_State *param_1)
                           );
       }
       if (DVar4 == DDL_FLOAT_TYPE) {
-        fVar8 = DDL_GetFloat((DDLState *)local_88,&local_48);
-        lua_pushnumber(param_1,(double)fVar8);
+        fVar7 = DDL_GetFloat((DDLState *)local_88,&local_48);
+        lua_pushnumber(luaVM,(double)fVar7);
         return 1;
       }
       if (DVar4 != DDL_STRING_TYPE) {
         if (DVar4 != DDL_ENUM_TYPE) {
           iVar2 = DDL_GetInt((DDLState *)local_88,&local_48);
-          lua_pushnumber(param_1,(double)iVar2);
+          lua_pushnumber(luaVM,(double)iVar2);
           return 1;
         }
         pcVar5 = DDL_GetEnum((DDLState *)local_88,&local_48);
-        lua_pushstring(param_1,pcVar5);
+        lua_pushstring(luaVM,pcVar5);
         return 1;
       }
       pcVar5 = DDL_GetString((DDLState *)local_88,&local_48);
-      lua_pushstring(param_1,pcVar5);
+      lua_pushstring(luaVM,pcVar5);
       return 1;
     }
     pcVar5 = "DDL: Unable to create ddl context for controller %d. This really shouldn\'t happen.\n"
@@ -3074,18 +3084,18 @@ int __cdecl LUI_CoD_LuaCall_GetBlueprintData_impl(lua_State *param_1)
 
 // 140BEDB90  LUI_CoD_LuaCall_SetBlueprintData  (online/online_gunsmith.cpp:1398)
 
-int __cdecl LUI_CoD_LuaCall_SetBlueprintData(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_SetBlueprintData(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUI_CoD_LuaCall_SetBlueprintData_impl(param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUI_CoD_LuaCall_SetBlueprintData_impl(luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -3095,61 +3105,61 @@ int __cdecl LUI_CoD_LuaCall_SetBlueprintData(lua_State *param_1)
 
 // 140BF0B20  LUI_CoD_LuaCall_SetBlueprintData_impl  (online/online_gunsmith.cpp:1399)
 
-int __cdecl LUI_CoD_LuaCall_SetBlueprintData_impl(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_SetBlueprintData_impl(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
   DDLType DVar3;
   char *pcVar4;
-  DDLDef *pDVar5;
-  DDLState *pDVar6;
-  uint uVar7;
-  float fVar8;
+  DDLDef *def;
+  DDLState *pDVar5;
+  uint b;
+  float val;
   undefined1 local_88 [16];
   undefined1 auStack_78 [16];
   DDLState local_68;
   DDLContext local_48;
   
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 != 3) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Gunsmith.SetBlueprintData( <controllerIndex>, <path>, <value> )\n");
+    luaL_error(luaVM,"USAGE: Gunsmith.SetBlueprintData( <controllerIndex>, <path>, <value> )\n");
   }
-  iVar2 = lua_isnumber(param_1,1);
+  iVar2 = lua_isnumber(luaVM,1);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Gunsmith.SetBlueprintData( <controllerIndex>, <path>, <value> )\n");
+    luaL_error(luaVM,"USAGE: Gunsmith.SetBlueprintData( <controllerIndex>, <path>, <value> )\n");
   }
-  iVar2 = lua_isstring(param_1,2);
+  iVar2 = lua_isstring(luaVM,2);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Gunsmith.SetBlueprintData( <controllerIndex>, <path>, <value> )\n");
+    luaL_error(luaVM,"USAGE: Gunsmith.SetBlueprintData( <controllerIndex>, <path>, <value> )\n");
   }
-  iVar2 = lui_tointeger32(param_1,1);
-  pcVar4 = lua_tolstring(param_1,2,(ulong64 *)0x0);
+  iVar2 = lui_tointeger32(luaVM,1);
+  pcVar4 = lua_tolstring(luaVM,2,(ulong64 *)0x0);
   bVar1 = XUID::IsValid(&s_blueprintData[iVar2].xuid);
   if (bVar1) {
     auStack_78 = (undefined1  [16])0x0;
     local_88._0_8_ = ((ulonglong)local_88._0_8_ >> 8 & 0xffffff) << 8;
     local_88._8_4_ = -1;
-    pDVar5 = Com_DDL_LoadAsset("ddl/mp/blueprints.ddl");
+    def = Com_DDL_LoadAsset("ddl/mp/blueprints.ddl");
     bVar1 = Com_DDL_CreateContext
-                      (s_blueprintData + iVar2,0xc800,pDVar5,&local_48,
+                      (s_blueprintData + iVar2,0xc800,def,&local_48,
                        (_func___cdecl_void_DDLContext_ptr_uint_uint_DDLAccessOp *)0x0,(void *)0x0);
     if (!bVar1) {
       pcVar4 = 
       "DDL: Unable to create ddl context for controller %d. This really shouldn\'t happen.\n";
       goto LAB_140bf0d81;
     }
-    pDVar6 = DDL_GetRootState(&local_68,pDVar5);
-    local_88[0] = pDVar6->isValid;
-    local_88._1_3_ = *(undefined3 *)&pDVar6->field_0x1;
-    local_88._4_4_ = pDVar6->offset;
-    local_88._8_4_ = pDVar6->arrayIndex;
-    local_88._12_4_ = *(undefined4 *)&pDVar6->field_0xc;
-    auStack_78._0_8_ = pDVar6->member;
-    auStack_78._8_8_ = pDVar6->ddlDef;
+    pDVar5 = DDL_GetRootState(&local_68,def);
+    local_88[0] = pDVar5->isValid;
+    local_88._1_3_ = *(undefined3 *)&pDVar5->field_0x1;
+    local_88._4_4_ = pDVar5->offset;
+    local_88._8_4_ = pDVar5->arrayIndex;
+    local_88._12_4_ = *(undefined4 *)&pDVar5->field_0xc;
+    auStack_78._0_8_ = pDVar5->member;
+    auStack_78._8_8_ = pDVar5->ddlDef;
     bVar1 = NavigateBlueprintDDL((DDLState *)local_88,pcVar4);
     if (bVar1) {
       DVar3 = DDL_GetType((DDLState *)local_88);
@@ -3161,24 +3171,24 @@ int __cdecl LUI_CoD_LuaCall_SetBlueprintData_impl(lua_State *param_1)
                           );
       }
       if (DVar3 == DDL_FLOAT_TYPE) {
-        fVar8 = lui_tonumber32(param_1,3);
-        bVar1 = DDL_SetFloat((DDLState *)local_88,&local_48,fVar8);
-        uVar7 = (uint)bVar1;
+        val = lui_tonumber32(luaVM,3);
+        bVar1 = DDL_SetFloat((DDLState *)local_88,&local_48,val);
+        b = (uint)bVar1;
       }
       else if (DVar3 == DDL_STRING_TYPE) {
-        pcVar4 = lua_tolstring(param_1,3,(ulong64 *)0x0);
+        pcVar4 = lua_tolstring(luaVM,3,(ulong64 *)0x0);
         bVar1 = DDL_SetString((DDLState *)local_88,&local_48,pcVar4);
-        uVar7 = (uint)bVar1;
+        b = (uint)bVar1;
       }
       else if (DVar3 == DDL_ENUM_TYPE) {
-        pcVar4 = lua_tolstring(param_1,3,(ulong64 *)0x0);
+        pcVar4 = lua_tolstring(luaVM,3,(ulong64 *)0x0);
         bVar1 = DDL_SetEnum((DDLState *)local_88,&local_48,pcVar4);
-        uVar7 = (uint)bVar1;
+        b = (uint)bVar1;
       }
       else {
-        iVar2 = lui_tointeger32(param_1,3);
+        iVar2 = lui_tointeger32(luaVM,3);
         bVar1 = DDL_SetInt((DDLState *)local_88,&local_48,iVar2);
-        uVar7 = (uint)bVar1;
+        b = (uint)bVar1;
       }
       goto LAB_140bf0d90;
     }
@@ -3191,32 +3201,32 @@ int __cdecl LUI_CoD_LuaCall_SetBlueprintData_impl(lua_State *param_1)
 LAB_140bf0d81:
     Com_PrintWarning(0xd,pcVar4);
   }
-  uVar7 = 0;
+  b = 0;
 LAB_140bf0d90:
-  lua_pushboolean(param_1,uVar7);
+  lua_pushboolean(luaVM,b);
   return 1;
 }
 
 
 // 140BEDBF0  LUI_CoD_LuaCall_UploadBlueprintData  (online/online_gunsmith.cpp:1482)
 
-int __cdecl LUI_CoD_LuaCall_UploadBlueprintData(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_UploadBlueprintData(lua_State *luaVM)
 
 {
   int iVar1;
   uint uVar2;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 1) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Gunsmith.UploadBlueprintData( <controllerIndex> )\n");
+    luaL_error(luaVM,"USAGE: Gunsmith.UploadBlueprintData( <controllerIndex> )\n");
   }
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Gunsmith.UploadBlueprintData( <controllerIndex> )\n");
+    luaL_error(luaVM,"USAGE: Gunsmith.UploadBlueprintData( <controllerIndex> )\n");
   }
-  uVar2 = lui_tointeger32(param_1,1);
+  uVar2 = lui_tointeger32(luaVM,1);
   if (7 < uVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_gunsmith.cpp",0xd8,
@@ -3227,11 +3237,11 @@ int __cdecl LUI_CoD_LuaCall_UploadBlueprintData(lua_State *param_1)
                       );
   }
   s_blueprintsDirty[(int)uVar2] = true;
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -3241,30 +3251,30 @@ int __cdecl LUI_CoD_LuaCall_UploadBlueprintData(lua_State *param_1)
 
 // 140BEDD00  LUI_CoD_LuaCall_HasBlueprintData  (online/online_gunsmith.cpp:1495)
 
-int __cdecl LUI_CoD_LuaCall_HasBlueprintData(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_HasBlueprintData(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
   
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 != 1) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Gunsmith.HasBlueprintData( <controllerIndex> )\n");
+    luaL_error(luaVM,"USAGE: Gunsmith.HasBlueprintData( <controllerIndex> )\n");
   }
-  iVar2 = lua_isnumber(param_1,1);
+  iVar2 = lua_isnumber(luaVM,1);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Gunsmith.HasBlueprintData( <controllerIndex> )\n");
+    luaL_error(luaVM,"USAGE: Gunsmith.HasBlueprintData( <controllerIndex> )\n");
   }
-  iVar2 = lui_tointeger32(param_1,1);
+  iVar2 = lui_tointeger32(luaVM,1);
   bVar1 = XUID::IsValid(&s_blueprintData[iVar2].xuid);
-  lua_pushboolean(param_1,(uint)bVar1);
-  iVar2 = lua_gettop(param_1);
+  lua_pushboolean(luaVM,(uint)bVar1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -3274,11 +3284,11 @@ int __cdecl LUI_CoD_LuaCall_HasBlueprintData(lua_State *param_1)
 
 // 140BEE200  RegisterLuaFunctions  (online/online_gunsmith.cpp:1525)
 
-void __thiscall Online_GunSmith::RegisterLuaFunctions(Online_GunSmith *this,lua_State *param_1)
+void __thiscall Online_GunSmith::RegisterLuaFunctions(Online_GunSmith *this,lua_State *luaVM)
 
 {
-  luaL_register(param_1,"Gunsmith",Gunsmith_methods);
-  lua_settop(param_1,-2);
+  luaL_register(luaVM,"Gunsmith",Gunsmith_methods);
+  lua_settop(luaVM,-2);
   return;
 }
 
@@ -3321,7 +3331,7 @@ OnlineStorageTaskFileEntry::OnlineStorageTaskFileEntry(OnlineStorageTaskFileEntr
 
 bdObjectStoreErrorWrappedObject * __thiscall
 bdObjectStoreErrorWrappedObject::bdObjectStoreErrorWrappedObject
-          (bdObjectStoreErrorWrappedObject *this,bdObjectStoreErrorWrappedObject *param_1)
+          (bdObjectStoreErrorWrappedObject *this,bdObjectStoreErrorWrappedObject *__that)
 
 {
   undefined8 *puVar1;
@@ -3346,21 +3356,21 @@ bdObjectStoreErrorWrappedObject::bdObjectStoreErrorWrappedObject
   longlong lVar20;
   ulonglong uVar21;
   
-  uVar3 = *(undefined8 *)((param_1->m_object).m_metadata.m_context + 8);
+  uVar3 = *(undefined8 *)((__that->m_object).m_metadata.m_context + 8);
   *(undefined8 *)(this->m_object).m_metadata.m_context =
-       *(undefined8 *)(param_1->m_object).m_metadata.m_context;
+       *(undefined8 *)(__that->m_object).m_metadata.m_context;
   *(undefined8 *)((this->m_object).m_metadata.m_context + 8) = uVar3;
-  uVar10 = (param_1->m_object).m_metadata.m_objectID.field_0x1;
-  sVar11 = (param_1->m_object).m_metadata.m_objectID._padding_;
-  cVar12 = (param_1->m_object).m_metadata.m_objectID.m_owner[0];
-  cVar13 = (param_1->m_object).m_metadata.m_objectID.m_owner[1];
-  cVar14 = (param_1->m_object).m_metadata.m_objectID.m_owner[2];
-  cVar15 = (param_1->m_object).m_metadata.m_objectID.m_owner[3];
-  uVar3 = *(undefined8 *)((param_1->m_object).m_metadata.m_objectID.m_owner + 4);
-  uVar5 = *(undefined8 *)((param_1->m_object).m_metadata.m_objectID.m_owner + 0xc);
-  uVar6 = *(undefined8 *)((param_1->m_object).m_metadata.m_objectID.m_owner + 0x14);
+  uVar10 = (__that->m_object).m_metadata.m_objectID.field_0x1;
+  sVar11 = (__that->m_object).m_metadata.m_objectID._padding_;
+  cVar12 = (__that->m_object).m_metadata.m_objectID.m_owner[0];
+  cVar13 = (__that->m_object).m_metadata.m_objectID.m_owner[1];
+  cVar14 = (__that->m_object).m_metadata.m_objectID.m_owner[2];
+  cVar15 = (__that->m_object).m_metadata.m_objectID.m_owner[3];
+  uVar3 = *(undefined8 *)((__that->m_object).m_metadata.m_objectID.m_owner + 4);
+  uVar5 = *(undefined8 *)((__that->m_object).m_metadata.m_objectID.m_owner + 0xc);
+  uVar6 = *(undefined8 *)((__that->m_object).m_metadata.m_objectID.m_owner + 0x14);
   (this->m_object).m_metadata.m_objectID.m_ownerType =
-       (param_1->m_object).m_metadata.m_objectID.m_ownerType;
+       (__that->m_object).m_metadata.m_objectID.m_ownerType;
   (this->m_object).m_metadata.m_objectID.field_0x1 = uVar10;
   (this->m_object).m_metadata.m_objectID._padding_ = sVar11;
   (this->m_object).m_metadata.m_objectID.m_owner[0] = cVar12;
@@ -3370,52 +3380,52 @@ bdObjectStoreErrorWrappedObject::bdObjectStoreErrorWrappedObject
   *(undefined8 *)((this->m_object).m_metadata.m_objectID.m_owner + 4) = uVar3;
   *(undefined8 *)((this->m_object).m_metadata.m_objectID.m_owner + 0xc) = uVar5;
   *(undefined8 *)((this->m_object).m_metadata.m_objectID.m_owner + 0x14) = uVar6;
-  uVar3 = *(undefined8 *)((param_1->m_object).m_metadata.m_objectID.m_objectName + 6);
-  uVar5 = *(undefined8 *)((param_1->m_object).m_metadata.m_objectID.m_objectName + 0xe);
-  uVar6 = *(undefined8 *)((param_1->m_object).m_metadata.m_objectID.m_objectName + 0x16);
+  uVar3 = *(undefined8 *)((__that->m_object).m_metadata.m_objectID.m_objectName + 6);
+  uVar5 = *(undefined8 *)((__that->m_object).m_metadata.m_objectID.m_objectName + 0xe);
+  uVar6 = *(undefined8 *)((__that->m_object).m_metadata.m_objectID.m_objectName + 0x16);
   *(undefined8 *)((this->m_object).m_metadata.m_objectID.m_owner + 0x1c) =
-       *(undefined8 *)((param_1->m_object).m_metadata.m_objectID.m_owner + 0x1c);
+       *(undefined8 *)((__that->m_object).m_metadata.m_objectID.m_owner + 0x1c);
   *(undefined8 *)((this->m_object).m_metadata.m_objectID.m_objectName + 6) = uVar3;
   *(undefined8 *)((this->m_object).m_metadata.m_objectID.m_objectName + 0xe) = uVar5;
   *(undefined8 *)((this->m_object).m_metadata.m_objectID.m_objectName + 0x16) = uVar6;
-  uVar3 = *(undefined8 *)((param_1->m_object).m_metadata.m_objectID.m_objectName + 0x26);
-  uVar5 = *(undefined8 *)((param_1->m_object).m_metadata.m_objectID.m_objectName + 0x2e);
-  uVar6 = *(undefined8 *)((param_1->m_object).m_metadata.m_objectID.m_objectName + 0x36);
+  uVar3 = *(undefined8 *)((__that->m_object).m_metadata.m_objectID.m_objectName + 0x26);
+  uVar5 = *(undefined8 *)((__that->m_object).m_metadata.m_objectID.m_objectName + 0x2e);
+  uVar6 = *(undefined8 *)((__that->m_object).m_metadata.m_objectID.m_objectName + 0x36);
   *(undefined8 *)((this->m_object).m_metadata.m_objectID.m_objectName + 0x1e) =
-       *(undefined8 *)((param_1->m_object).m_metadata.m_objectID.m_objectName + 0x1e);
+       *(undefined8 *)((__that->m_object).m_metadata.m_objectID.m_objectName + 0x1e);
   *(undefined8 *)((this->m_object).m_metadata.m_objectID.m_objectName + 0x26) = uVar3;
   *(undefined8 *)((this->m_object).m_metadata.m_objectID.m_objectName + 0x2e) = uVar5;
   *(undefined8 *)((this->m_object).m_metadata.m_objectID.m_objectName + 0x36) = uVar6;
-  uVar4 = (param_1->m_object).m_metadata.m_objectID.m_ID;
+  uVar4 = (__that->m_object).m_metadata.m_objectID.m_ID;
   *(undefined8 *)((this->m_object).m_metadata.m_objectID.m_objectName + 0x3e) =
-       *(undefined8 *)((param_1->m_object).m_metadata.m_objectID.m_objectName + 0x3e);
+       *(undefined8 *)((__that->m_object).m_metadata.m_objectID.m_objectName + 0x3e);
   (this->m_object).m_metadata.m_objectID.m_ID = uVar4;
-  uVar3 = *(undefined8 *)((param_1->m_object).m_metadata.m_contentChecksum + 8);
-  uVar5 = *(undefined8 *)((param_1->m_object).m_metadata.m_contentChecksum + 0x10);
-  uVar6 = *(undefined8 *)((param_1->m_object).m_metadata.m_contentChecksum + 0x18);
+  uVar3 = *(undefined8 *)((__that->m_object).m_metadata.m_contentChecksum + 8);
+  uVar5 = *(undefined8 *)((__that->m_object).m_metadata.m_contentChecksum + 0x10);
+  uVar6 = *(undefined8 *)((__that->m_object).m_metadata.m_contentChecksum + 0x18);
   *(undefined8 *)(this->m_object).m_metadata.m_contentChecksum =
-       *(undefined8 *)(param_1->m_object).m_metadata.m_contentChecksum;
+       *(undefined8 *)(__that->m_object).m_metadata.m_contentChecksum;
   *(undefined8 *)((this->m_object).m_metadata.m_contentChecksum + 8) = uVar3;
   *(undefined8 *)((this->m_object).m_metadata.m_contentChecksum + 0x10) = uVar5;
   *(undefined8 *)((this->m_object).m_metadata.m_contentChecksum + 0x18) = uVar6;
   (this->m_object).m_metadata.m_contentChecksum[0x20] =
-       (param_1->m_object).m_metadata.m_contentChecksum[0x20];
-  uVar3 = *(undefined8 *)((param_1->m_object).m_metadata.m_objectVersion + 8);
-  uVar5 = *(undefined8 *)((param_1->m_object).m_metadata.m_objectVersion + 0x10);
-  uVar6 = *(undefined8 *)((param_1->m_object).m_metadata.m_objectVersion + 0x18);
+       (__that->m_object).m_metadata.m_contentChecksum[0x20];
+  uVar3 = *(undefined8 *)((__that->m_object).m_metadata.m_objectVersion + 8);
+  uVar5 = *(undefined8 *)((__that->m_object).m_metadata.m_objectVersion + 0x10);
+  uVar6 = *(undefined8 *)((__that->m_object).m_metadata.m_objectVersion + 0x18);
   *(undefined8 *)(this->m_object).m_metadata.m_objectVersion =
-       *(undefined8 *)(param_1->m_object).m_metadata.m_objectVersion;
+       *(undefined8 *)(__that->m_object).m_metadata.m_objectVersion;
   *(undefined8 *)((this->m_object).m_metadata.m_objectVersion + 8) = uVar3;
   *(undefined8 *)((this->m_object).m_metadata.m_objectVersion + 0x10) = uVar5;
   *(undefined8 *)((this->m_object).m_metadata.m_objectVersion + 0x18) = uVar6;
   (this->m_object).m_metadata.m_objectVersion[0x20] =
-       (param_1->m_object).m_metadata.m_objectVersion[0x20];
-  (this->m_object).m_metadata.m_expiresOn = (param_1->m_object).m_metadata.m_expiresOn;
-  (this->m_object).m_metadata.m_contentLength = (param_1->m_object).m_metadata.m_contentLength;
-  (this->m_object).m_metadata.m_acl = (param_1->m_object).m_metadata.m_acl;
-  (this->m_object).m_metadata.m_created = (param_1->m_object).m_metadata.m_created;
-  (this->m_object).m_metadata.m_modified = (param_1->m_object).m_metadata.m_modified;
-  pcVar16 = (param_1->m_object).m_metadata.m_contentURL;
+       (__that->m_object).m_metadata.m_objectVersion[0x20];
+  (this->m_object).m_metadata.m_expiresOn = (__that->m_object).m_metadata.m_expiresOn;
+  (this->m_object).m_metadata.m_contentLength = (__that->m_object).m_metadata.m_contentLength;
+  (this->m_object).m_metadata.m_acl = (__that->m_object).m_metadata.m_acl;
+  (this->m_object).m_metadata.m_created = (__that->m_object).m_metadata.m_created;
+  (this->m_object).m_metadata.m_modified = (__that->m_object).m_metadata.m_modified;
+  pcVar16 = (__that->m_object).m_metadata.m_contentURL;
   lVar20 = 8;
   pcVar18 = (this->m_object).m_metadata.m_contentURL;
   do {
@@ -3447,47 +3457,47 @@ bdObjectStoreErrorWrappedObject::bdObjectStoreErrorWrappedObject
     lVar20 = lVar20 + -1;
     pcVar18 = pcVar18 + 0x80;
   } while (lVar20 != 0);
-  uVar3 = *(undefined8 *)((param_1->m_object).m_metadata.m_category + 8);
-  uVar5 = *(undefined8 *)((param_1->m_object).m_metadata.m_category + 0x10);
-  uVar6 = *(undefined8 *)((param_1->m_object).m_metadata.m_category + 0x18);
+  uVar3 = *(undefined8 *)((__that->m_object).m_metadata.m_category + 8);
+  uVar5 = *(undefined8 *)((__that->m_object).m_metadata.m_category + 0x10);
+  uVar6 = *(undefined8 *)((__that->m_object).m_metadata.m_category + 0x18);
   *(undefined8 *)(this->m_object).m_metadata.m_category =
-       *(undefined8 *)(param_1->m_object).m_metadata.m_category;
+       *(undefined8 *)(__that->m_object).m_metadata.m_category;
   *(undefined8 *)((this->m_object).m_metadata.m_category + 8) = uVar3;
   *(undefined8 *)((this->m_object).m_metadata.m_category + 0x10) = uVar5;
   *(undefined8 *)((this->m_object).m_metadata.m_category + 0x18) = uVar6;
-  uVar3 = *(undefined8 *)((param_1->m_object).m_metadata.m_category + 0x28);
-  uVar5 = *(undefined8 *)((param_1->m_object).m_metadata.m_category + 0x30);
-  uVar6 = *(undefined8 *)((param_1->m_object).m_metadata.m_category + 0x38);
+  uVar3 = *(undefined8 *)((__that->m_object).m_metadata.m_category + 0x28);
+  uVar5 = *(undefined8 *)((__that->m_object).m_metadata.m_category + 0x30);
+  uVar6 = *(undefined8 *)((__that->m_object).m_metadata.m_category + 0x38);
   *(undefined8 *)((this->m_object).m_metadata.m_category + 0x20) =
-       *(undefined8 *)((param_1->m_object).m_metadata.m_category + 0x20);
+       *(undefined8 *)((__that->m_object).m_metadata.m_category + 0x20);
   *(undefined8 *)((this->m_object).m_metadata.m_category + 0x28) = uVar3;
   *(undefined8 *)((this->m_object).m_metadata.m_category + 0x30) = uVar5;
   *(undefined8 *)((this->m_object).m_metadata.m_category + 0x38) = uVar6;
-  (this->m_object).m_metadata.m_category[0x40] = (param_1->m_object).m_metadata.m_category[0x40];
-  memcpy((this->m_object).m_metadata.m_extraData,(param_1->m_object).m_metadata.m_extraData,0x800);
-  (this->m_object).m_metadata.m_extraDataSize = (param_1->m_object).m_metadata.m_extraDataSize;
+  (this->m_object).m_metadata.m_category[0x40] = (__that->m_object).m_metadata.m_category[0x40];
+  memcpy((this->m_object).m_metadata.m_extraData,(__that->m_object).m_metadata.m_extraData,0x800);
+  (this->m_object).m_metadata.m_extraDataSize = (__that->m_object).m_metadata.m_extraDataSize;
   (this->m_object).m_metadata.m_summaryContentLength =
-       (param_1->m_object).m_metadata.m_summaryContentLength;
-  uVar3 = *(undefined8 *)((param_1->m_object).m_metadata.m_summaryChecksum + 8);
-  uVar5 = *(undefined8 *)((param_1->m_object).m_metadata.m_summaryChecksum + 0x10);
-  uVar6 = *(undefined8 *)((param_1->m_object).m_metadata.m_summaryChecksum + 0x18);
+       (__that->m_object).m_metadata.m_summaryContentLength;
+  uVar3 = *(undefined8 *)((__that->m_object).m_metadata.m_summaryChecksum + 8);
+  uVar5 = *(undefined8 *)((__that->m_object).m_metadata.m_summaryChecksum + 0x10);
+  uVar6 = *(undefined8 *)((__that->m_object).m_metadata.m_summaryChecksum + 0x18);
   *(undefined8 *)(this->m_object).m_metadata.m_summaryChecksum =
-       *(undefined8 *)(param_1->m_object).m_metadata.m_summaryChecksum;
+       *(undefined8 *)(__that->m_object).m_metadata.m_summaryChecksum;
   *(undefined8 *)((this->m_object).m_metadata.m_summaryChecksum + 8) = uVar3;
   *(undefined8 *)((this->m_object).m_metadata.m_summaryChecksum + 0x10) = uVar5;
   *(undefined8 *)((this->m_object).m_metadata.m_summaryChecksum + 0x18) = uVar6;
   (this->m_object).m_metadata.m_summaryChecksum[0x20] =
-       (param_1->m_object).m_metadata.m_summaryChecksum[0x20];
-  (this->m_object).m_metadata.m_hasSummary = (param_1->m_object).m_metadata.m_hasSummary;
-  (this->m_object).m_metadata.m_tags.m_capacity = (param_1->m_object).m_metadata.m_tags.m_capacity;
-  (this->m_object).m_metadata.m_tags.m_size = (param_1->m_object).m_metadata.m_tags.m_size;
+       (__that->m_object).m_metadata.m_summaryChecksum[0x20];
+  (this->m_object).m_metadata.m_hasSummary = (__that->m_object).m_metadata.m_hasSummary;
+  (this->m_object).m_metadata.m_tags.m_capacity = (__that->m_object).m_metadata.m_tags.m_capacity;
+  (this->m_object).m_metadata.m_tags.m_size = (__that->m_object).m_metadata.m_tags.m_size;
   pbVar17 = (bdObjectStoreTag *)0x0;
-  uVar2 = (param_1->m_object).m_metadata.m_tags.m_capacity;
+  uVar2 = (__that->m_object).m_metadata.m_tags.m_capacity;
   if (uVar2 != 0) {
     pbVar17 = bdMemory::allocate((ulonglong)uVar2 * 0x42);
-    uVar2 = (param_1->m_object).m_metadata.m_tags.m_size;
+    uVar2 = (__that->m_object).m_metadata.m_tags.m_size;
     if (uVar2 != 0) {
-      lVar20 = (longlong)(param_1->m_object).m_metadata.m_tags.m_data - (longlong)pbVar17;
+      lVar20 = (longlong)(__that->m_object).m_metadata.m_tags.m_data - (longlong)pbVar17;
       uVar21 = (ulonglong)uVar2;
       pbVar19 = pbVar17;
       do {
@@ -3517,22 +3527,22 @@ bdObjectStoreErrorWrappedObject::bdObjectStoreErrorWrappedObject
     }
   }
   (this->m_object).m_metadata.m_tags.m_data = pbVar17;
-  (this->m_object).m_metadata.m_numTags = (param_1->m_object).m_metadata.m_numTags;
-  bVar7 = (param_1->m_object).m_metadata.m_statistics.m_statistics[1];
-  bVar8 = (param_1->m_object).m_metadata.m_statistics.m_statistics[2];
-  bVar9 = (param_1->m_object).m_metadata.m_statistics.m_statistics[3];
+  (this->m_object).m_metadata.m_numTags = (__that->m_object).m_metadata.m_numTags;
+  bVar7 = (__that->m_object).m_metadata.m_statistics.m_statistics[1];
+  bVar8 = (__that->m_object).m_metadata.m_statistics.m_statistics[2];
+  bVar9 = (__that->m_object).m_metadata.m_statistics.m_statistics[3];
   (this->m_object).m_metadata.m_statistics.m_statistics[0] =
-       (param_1->m_object).m_metadata.m_statistics.m_statistics[0];
+       (__that->m_object).m_metadata.m_statistics.m_statistics[0];
   (this->m_object).m_metadata.m_statistics.m_statistics[1] = bVar7;
   (this->m_object).m_metadata.m_statistics.m_statistics[2] = bVar8;
   (this->m_object).m_metadata.m_statistics.m_statistics[3] = bVar9;
-  (this->m_object).m_contentPtr = (param_1->m_object).m_contentPtr;
-  (this->m_object).m_contentSize = (param_1->m_object).m_contentSize;
-  (this->m_object).m_downloadInterceptor = (param_1->m_object).m_downloadInterceptor;
-  this->m_error = param_1->m_error;
-  this->m_hasError = param_1->m_hasError;
-  this->m_modified = param_1->m_modified;
-  this->m_downloadStatus = param_1->m_downloadStatus;
+  (this->m_object).m_contentPtr = (__that->m_object).m_contentPtr;
+  (this->m_object).m_contentSize = (__that->m_object).m_contentSize;
+  (this->m_object).m_downloadInterceptor = (__that->m_object).m_downloadInterceptor;
+  this->m_error = __that->m_error;
+  this->m_hasError = __that->m_hasError;
+  this->m_modified = __that->m_modified;
+  this->m_downloadStatus = __that->m_downloadStatus;
   return this;
 }
 

@@ -29,12 +29,12 @@
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-FxWorld * __cdecl FX_LoadWorld(char *param_1)
+FxWorld * __cdecl FX_LoadWorld(char *name)
 
 {
   XAssetHeader XVar1;
   
-  XVar1 = DB_FindXAssetHeader(ASSET_TYPE_FXWORLD,param_1,1);
+  XVar1 = DB_FindXAssetHeader(ASSET_TYPE_FXWORLD,name,1);
   if ((FxWorld *)XVar1.physicsLibrary != &fxWorld) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_world.cpp",0x2e5,

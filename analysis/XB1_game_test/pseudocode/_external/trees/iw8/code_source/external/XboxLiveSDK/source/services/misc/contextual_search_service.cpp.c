@@ -4,9 +4,9 @@
 
 contextual_search_service * __thiscall
 xbox::services::contextual_search::contextual_search_service::contextual_search_service
-          (contextual_search_service *this,shared_ptr<xbox::services::user_context> *param_1,
-          shared_ptr<xbox::services::xbox_live_context_settings> *param_2,
-          shared_ptr<xbox::services::xbox_live_app_config> *param_3)
+          (contextual_search_service *this,shared_ptr<xbox::services::user_context> *userContext,
+          shared_ptr<xbox::services::xbox_live_context_settings> *settings,
+          shared_ptr<xbox::services::xbox_live_app_config> *appConfig)
 
 {
   longlong *plVar1;
@@ -17,23 +17,23 @@ xbox::services::contextual_search::contextual_search_service::contextual_search_
   
   *(undefined8 *)&this->m_userContext = 0;
   *(undefined8 *)&(this->m_userContext).field_0x8 = 0;
-  *(undefined8 *)&this->m_userContext = *(undefined8 *)param_1;
-  *(undefined8 *)&(this->m_userContext).field_0x8 = *(undefined8 *)&param_1->field_0x8;
-  *(undefined8 *)param_1 = 0;
-  *(undefined8 *)&param_1->field_0x8 = 0;
+  *(undefined8 *)&this->m_userContext = *(undefined8 *)userContext;
+  *(undefined8 *)&(this->m_userContext).field_0x8 = *(undefined8 *)&userContext->field_0x8;
+  *(undefined8 *)userContext = 0;
+  *(undefined8 *)&userContext->field_0x8 = 0;
   *(undefined8 *)&this->m_settings = 0;
   *(undefined8 *)&(this->m_settings).field_0x8 = 0;
-  *(undefined8 *)&this->m_settings = *(undefined8 *)param_2;
-  *(undefined8 *)&(this->m_settings).field_0x8 = *(undefined8 *)&param_2->field_0x8;
-  *(undefined8 *)param_2 = 0;
-  *(undefined8 *)&param_2->field_0x8 = 0;
+  *(undefined8 *)&this->m_settings = *(undefined8 *)settings;
+  *(undefined8 *)&(this->m_settings).field_0x8 = *(undefined8 *)&settings->field_0x8;
+  *(undefined8 *)settings = 0;
+  *(undefined8 *)&settings->field_0x8 = 0;
   *(undefined8 *)&this->m_appConfig = 0;
   *(undefined8 *)&(this->m_appConfig).field_0x8 = 0;
-  *(undefined8 *)&this->m_appConfig = *(undefined8 *)param_3;
-  *(undefined8 *)&(this->m_appConfig).field_0x8 = *(undefined8 *)&param_3->field_0x8;
-  *(undefined8 *)param_3 = 0;
-  *(undefined8 *)&param_3->field_0x8 = 0;
-  plVar4 = *(longlong **)&param_1->field_0x8;
+  *(undefined8 *)&this->m_appConfig = *(undefined8 *)appConfig;
+  *(undefined8 *)&(this->m_appConfig).field_0x8 = *(undefined8 *)&appConfig->field_0x8;
+  *(undefined8 *)appConfig = 0;
+  *(undefined8 *)&appConfig->field_0x8 = 0;
+  plVar4 = *(longlong **)&userContext->field_0x8;
   if (plVar4 != (longlong *)0x0) {
     LOCK();
     plVar1 = plVar4 + 1;
@@ -52,7 +52,7 @@ xbox::services::contextual_search::contextual_search_service::contextual_search_
       }
     }
   }
-  plVar4 = *(longlong **)&param_2->field_0x8;
+  plVar4 = *(longlong **)&settings->field_0x8;
   if (plVar4 != (longlong *)0x0) {
     LOCK();
     plVar1 = plVar4 + 1;
@@ -71,7 +71,7 @@ xbox::services::contextual_search::contextual_search_service::contextual_search_
       }
     }
   }
-  plVar4 = *(longlong **)&param_3->field_0x8;
+  plVar4 = *(longlong **)&appConfig->field_0x8;
   if (plVar4 != (longlong *)0x0) {
     LOCK();
     plVar1 = plVar4 + 1;
@@ -199,7 +199,7 @@ xbox::services::contextual_search::contextual_search_service::get_configuration
   local_1d8._0_2_ = 0;
   std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
             (&local_1d8,L"GET",3);
-  psVar6 = system::xbox_system_factory::get_factory
+  psVar6 = services::system::xbox_system_factory::get_factory
                      ((shared_ptr<xbox::services::system::xbox_system_factory> *)&local_320);
   plVar3 = *(longlong **)psVar6;
   local_348 = utils::create_xboxlive_endpoint(&local_158,&local_1b8,&this->m_appConfig,&local_198);
@@ -429,8 +429,8 @@ xbox_live_result<std::vector<xbox::services::contextual_search::contextual_searc
   void *pvVar2;
   vector<xbox::services::contextual_search::contextual_search_configured_stat,std::allocator<xbox::services::contextual_search::contextual_search_configured_stat>_>
   *__return_storage_ptr___00;
-  void *pvVar3;
-  ulonglong uVar4;
+  void *ptr;
+  ulonglong size;
   undefined1 auStackY_c8 [32];
   error_code local_88;
   undefined1 local_78 [16];
@@ -457,18 +457,18 @@ xbox_live_result<std::vector<xbox::services::contextual_search::contextual_searc
             ((vector<xbox::services::contextual_search::contextual_config_result,std::allocator<xbox::services::contextual_search::contextual_config_result>_>
               *)&local_60,contextual_config_result::_Deserialize,param_1,&local_40,&local_88,true);
   if (7 < (ulonglong)local_40._24_8_) {
-    uVar4 = local_40._24_8_ * 2 + 2;
+    size = local_40._24_8_ * 2 + 2;
     pvVar2 = (void *)CONCAT62(local_40._2_6_,local_40._0_2_);
-    pvVar3 = pvVar2;
-    if (0xfff < uVar4) {
-      uVar4 = local_40._24_8_ * 2 + 0x29;
-      pvVar3 = *(void **)((longlong)pvVar2 + -8);
-      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar3))) {
+    ptr = pvVar2;
+    if (0xfff < size) {
+      size = local_40._24_8_ * 2 + 0x29;
+      ptr = *(void **)((longlong)pvVar2 + -8);
+      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar3,uVar4);
+    ::operator_delete(ptr,size);
   }
   local_40._16_8_ = 0;
   local_40._24_8_ = 7;
@@ -586,13 +586,13 @@ xbox::services::contextual_search::contextual_search_service::get_broadcasts
   void *pvVar4;
   longlong lVar5;
   shared_ptr<Concurrency::scheduler_interface> *psVar6;
-  basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar7;
+  basic_string<char,std::char_traits<char>,std::allocator<char>_> *errorMessage;
   xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>
-  *pxVar8;
-  shared_ptr<xbox::services::system::xbox_system_factory> *psVar9;
+  *pxVar7;
+  shared_ptr<xbox::services::system::xbox_system_factory> *psVar8;
   task<std::shared_ptr<xbox::services::http_call_response>_> *this_00;
-  void *pvVar10;
-  ulonglong uVar11;
+  void *pvVar9;
+  ulonglong uVar10;
   undefined1 auStackY_388 [32];
   <lambda_2fd2734a539746dabaa80b99bdaba13b> local_348;
   <lambda_4828d621833bbb7e3681eb2a216ba79e> local_347 [15];
@@ -649,24 +649,24 @@ xbox::services::contextual_search::contextual_search_service::get_broadcasts
     local_208._0_2_ = 0;
     std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
               (&local_208,L"GET",3);
-    psVar9 = system::xbox_system_factory::get_factory
+    psVar8 = services::system::xbox_system_factory::get_factory
                        ((shared_ptr<xbox::services::system::xbox_system_factory> *)local_2a0);
-    plVar3 = *(longlong **)psVar9;
+    plVar3 = *(longlong **)psVar8;
     utils::create_xboxlive_endpoint(&local_1a8,&local_1e8,&this->m_appConfig,&local_1c8);
     (**(code **)(*plVar3 + 0x10))(plVar3,&local_318,&this->m_settings,&local_208);
     if (7 < (ulonglong)local_1a8._24_8_) {
-      uVar11 = local_1a8._24_8_ * 2 + 2;
+      uVar10 = local_1a8._24_8_ * 2 + 2;
       pvVar4 = (void *)CONCAT62(local_1a8._2_6_,local_1a8._0_2_);
-      pvVar10 = pvVar4;
-      if (0xfff < uVar11) {
-        uVar11 = local_1a8._24_8_ * 2 + 0x29;
-        pvVar10 = *(void **)((longlong)pvVar4 + -8);
-        if (0x1f < (ulonglong)((longlong)pvVar4 + (-8 - (longlong)pvVar10))) {
+      pvVar9 = pvVar4;
+      if (0xfff < uVar10) {
+        uVar10 = local_1a8._24_8_ * 2 + 0x29;
+        pvVar9 = *(void **)((longlong)pvVar4 + -8);
+        if (0x1f < (ulonglong)((longlong)pvVar4 + (-8 - (longlong)pvVar9))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar10,uVar11);
+      ::operator_delete(pvVar9,uVar10);
     }
     local_1a8._16_8_ = 0;
     local_1a8._24_8_ = 7;
@@ -690,70 +690,70 @@ xbox::services::contextual_search::contextual_search_service::get_broadcasts
       }
     }
     if (7 < (ulonglong)local_208._24_8_) {
-      uVar11 = local_208._24_8_ * 2 + 2;
+      uVar10 = local_208._24_8_ * 2 + 2;
       pvVar4 = (void *)CONCAT62(local_208._2_6_,local_208._0_2_);
-      pvVar10 = pvVar4;
-      if (0xfff < uVar11) {
-        uVar11 = local_208._24_8_ * 2 + 0x29;
-        pvVar10 = *(void **)((longlong)pvVar4 + -8);
-        if (0x1f < (ulonglong)((longlong)pvVar4 + (-8 - (longlong)pvVar10))) {
+      pvVar9 = pvVar4;
+      if (0xfff < uVar10) {
+        uVar10 = local_208._24_8_ * 2 + 0x29;
+        pvVar9 = *(void **)((longlong)pvVar4 + -8);
+        if (0x1f < (ulonglong)((longlong)pvVar4 + (-8 - (longlong)pvVar9))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar10,uVar11);
+      ::operator_delete(pvVar9,uVar10);
     }
     local_208._16_8_ = 0;
     local_208._24_8_ = 7;
     local_208._0_2_ = 0;
     if (7 < (ulonglong)local_1e8._24_8_) {
-      uVar11 = local_1e8._24_8_ * 2 + 2;
+      uVar10 = local_1e8._24_8_ * 2 + 2;
       pvVar4 = (void *)CONCAT62(local_1e8._2_6_,local_1e8._0_2_);
-      pvVar10 = pvVar4;
-      if (0xfff < uVar11) {
-        uVar11 = local_1e8._24_8_ * 2 + 0x29;
-        pvVar10 = *(void **)((longlong)pvVar4 + -8);
-        if (0x1f < (ulonglong)((longlong)pvVar4 + (-8 - (longlong)pvVar10))) {
+      pvVar9 = pvVar4;
+      if (0xfff < uVar10) {
+        uVar10 = local_1e8._24_8_ * 2 + 0x29;
+        pvVar9 = *(void **)((longlong)pvVar4 + -8);
+        if (0x1f < (ulonglong)((longlong)pvVar4 + (-8 - (longlong)pvVar9))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar10,uVar11);
+      ::operator_delete(pvVar9,uVar10);
     }
     local_1e8._16_8_ = 0;
     local_1e8._24_8_ = 7;
     local_1e8._0_2_ = 0;
     if (7 < (ulonglong)local_1c8._24_8_) {
-      uVar11 = local_1c8._24_8_ * 2 + 2;
+      uVar10 = local_1c8._24_8_ * 2 + 2;
       pvVar4 = (void *)CONCAT62(local_1c8._2_6_,local_1c8._0_2_);
-      pvVar10 = pvVar4;
-      if (0xfff < uVar11) {
-        uVar11 = local_1c8._24_8_ * 2 + 0x29;
-        pvVar10 = *(void **)((longlong)pvVar4 + -8);
-        if (0x1f < (ulonglong)((longlong)pvVar4 + (-8 - (longlong)pvVar10))) {
+      pvVar9 = pvVar4;
+      if (0xfff < uVar10) {
+        uVar10 = local_1c8._24_8_ * 2 + 0x29;
+        pvVar9 = *(void **)((longlong)pvVar4 + -8);
+        if (0x1f < (ulonglong)((longlong)pvVar4 + (-8 - (longlong)pvVar9))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar10,uVar11);
+      ::operator_delete(pvVar9,uVar10);
     }
     local_1c8._16_8_ = 0;
     local_1c8._24_8_ = 7;
     local_1c8._0_2_ = 0;
     web::details::uri_components::~uri_components(&local_138.m_components);
     if (7 < (ulonglong)local_138.m_uri._24_8_) {
-      uVar11 = local_138.m_uri._24_8_ * 2 + 2;
+      uVar10 = local_138.m_uri._24_8_ * 2 + 2;
       pvVar4 = (void *)CONCAT62(local_138.m_uri._2_6_,local_138.m_uri._0_2_);
-      pvVar10 = pvVar4;
-      if (0xfff < uVar11) {
-        uVar11 = local_138.m_uri._24_8_ * 2 + 0x29;
-        pvVar10 = *(void **)((longlong)pvVar4 + -8);
-        if (0x1f < (ulonglong)((longlong)pvVar4 + (-8 - (longlong)pvVar10))) {
+      pvVar9 = pvVar4;
+      if (0xfff < uVar10) {
+        uVar10 = local_138.m_uri._24_8_ * 2 + 0x29;
+        pvVar9 = *(void **)((longlong)pvVar4 + -8);
+        if (0x1f < (ulonglong)((longlong)pvVar4 + (-8 - (longlong)pvVar9))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar10,uVar11);
+      ::operator_delete(pvVar9,uVar10);
     }
     local_138.m_uri._16_8_ = 0;
     local_138.m_uri._24_8_ = 7;
@@ -847,19 +847,19 @@ xbox::services::contextual_search::contextual_search_service::get_broadcasts
     local_2b0._0_1_ = false;
     local_2b0._1_1_ = false;
     local_2f8 = local_308[0];
-    pbVar7 = std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::
-             basic_string<char,std::char_traits<char>,std::allocator<char>_>
-                       (&local_270,&local_188.m_errorMessage);
+    errorMessage = std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::
+                   basic_string<char,std::char_traits<char>,std::allocator<char>_>
+                             (&local_270,&local_188.m_errorMessage);
     local_338 = (task<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>
                  *)CONCAT44(local_188.m_errorCode._4_4_,local_188.m_errorCode._Myval);
     peStack_330 = local_188.m_errorCode._Mycat;
-    pxVar8 = xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>
+    pxVar7 = xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>
              ::
              xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>
-                       (&local_250,(error_code *)&local_338,pbVar7);
+                       (&local_250,(error_code *)&local_338,errorMessage);
     Concurrency::
     task_from_result<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>
-              (__return_storage_ptr__,pxVar8,(task_options *)local_308);
+              (__return_storage_ptr__,pxVar7,(task_options *)local_308);
     Concurrency::task_options::~task_options((task_options *)local_308);
   }
   xbox_live_result<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>::
@@ -877,13 +877,13 @@ xbox::services::contextual_search::contextual_search_service::convert_operator_t
            *__return_storage_ptr__,contextual_search_filter_operator param_1)
 
 {
-  wchar_t *pwVar1;
+  wchar_t *_Ptr;
   
   if (param_1 == not_equal) {
-    pwVar1 = L"ne";
+    _Ptr = L"ne";
   }
   else if (param_1 == greater_than) {
-    pwVar1 = L"gt";
+    _Ptr = L"gt";
   }
   else {
     if (param_1 != greater_than_or_equal) {
@@ -900,17 +900,17 @@ xbox::services::contextual_search::contextual_search_service::convert_operator_t
                   (__return_storage_ptr__,L"le",2);
         return __return_storage_ptr__;
       }
-      pwVar1 = L"lt";
+      _Ptr = L"lt";
       goto LAB_143388643;
     }
-    pwVar1 = L"ge";
+    _Ptr = L"ge";
   }
   *(undefined8 *)&__return_storage_ptr__->field_0x18 = 7;
 LAB_143388643:
   *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
   *(undefined2 *)__return_storage_ptr__ = 0;
   std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
-            (__return_storage_ptr__,pwVar1,2);
+            (__return_storage_ptr__,_Ptr,2);
   return __return_storage_ptr__;
 }
 
@@ -925,14 +925,14 @@ unordered_map<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator
 unordered_map<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::hash<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::equal_to<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>_>
           (unordered_map<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::hash<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::equal_to<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>_>
            *this,unordered_map<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::hash<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::equal_to<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>_>
-                 *param_1)
+                 *_Right)
 
 {
   undefined1 *this_00;
   _List_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,void_*>
   *p_Var1;
   
-  *(undefined4 *)this = *(undefined4 *)param_1;
+  *(undefined4 *)this = *(undefined4 *)_Right;
   this_00 = &this->field_0x8;
   *(undefined8 *)this_00 = 0;
   *(undefined8 *)&this->field_0x10 = 0;
@@ -950,7 +950,7 @@ unordered_map<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator
   _Hash<std::_Umap_traits<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::_Uhash_compare<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::hash<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::equal_to<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>,0>_>
   ::_Copy((_Hash<std::_Umap_traits<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::_Uhash_compare<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::hash<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::equal_to<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>,0>_>
            *)this,(_Hash<std::_Umap_traits<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::_Uhash_compare<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::hash<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::equal_to<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>,0>_>
-                   *)param_1);
+                   *)_Right);
   return this;
 }
 
@@ -1362,15 +1362,15 @@ xbox::services::contextual_search::contextual_search_service::get_game_clips_int
   void *pvVar4;
   longlong lVar5;
   shared_ptr<Concurrency::scheduler_interface> *psVar6;
-  basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar7;
-  xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result> *pxVar8;
-  shared_ptr<xbox::services::system::xbox_system_factory> *psVar9;
+  basic_string<char,std::char_traits<char>,std::allocator<char>_> *errorMessage;
+  xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result> *pxVar7;
+  shared_ptr<xbox::services::system::xbox_system_factory> *psVar8;
   task<std::shared_ptr<xbox::services::http_call_response>_> *this_00;
-  void *pvVar10;
-  ulonglong uVar11;
+  void *pvVar9;
+  ulonglong uVar10;
+  longlong *plVar11;
   longlong *plVar12;
   longlong *plVar13;
-  longlong *plVar14;
   undefined1 auStackY_438 [32];
   <lambda_0a1cbcdd500238192ea47e640b716f1d> local_3f8 [4];
   uint local_3f4;
@@ -1440,33 +1440,33 @@ xbox::services::contextual_search::contextual_search_service::get_game_clips_int
     local_218._0_2_ = 0;
     std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
               (&local_218,L"GET",3);
-    psVar9 = system::xbox_system_factory::get_factory
+    psVar8 = services::system::xbox_system_factory::get_factory
                        ((shared_ptr<xbox::services::system::xbox_system_factory> *)local_318);
-    plVar12 = *(longlong **)psVar9;
+    plVar11 = *(longlong **)psVar8;
     utils::create_xboxlive_endpoint(&local_1b8,&local_1f8,&this->m_appConfig,&local_1d8);
-    (**(code **)(*plVar12 + 0x10))(plVar12,&local_3c8,&this->m_settings,&local_218);
+    (**(code **)(*plVar11 + 0x10))(plVar11,&local_3c8,&this->m_settings,&local_218);
     if (7 < (ulonglong)local_1b8._24_8_) {
-      uVar11 = local_1b8._24_8_ * 2 + 2;
+      uVar10 = local_1b8._24_8_ * 2 + 2;
       pvVar4 = (void *)CONCAT62(local_1b8._2_6_,local_1b8._0_2_);
-      pvVar10 = pvVar4;
-      if (0xfff < uVar11) {
-        uVar11 = local_1b8._24_8_ * 2 + 0x29;
-        pvVar10 = *(void **)((longlong)pvVar4 + -8);
-        if (0x1f < (ulonglong)((longlong)pvVar4 + (-8 - (longlong)pvVar10))) {
+      pvVar9 = pvVar4;
+      if (0xfff < uVar10) {
+        uVar10 = local_1b8._24_8_ * 2 + 0x29;
+        pvVar9 = *(void **)((longlong)pvVar4 + -8);
+        if (0x1f < (ulonglong)((longlong)pvVar4 + (-8 - (longlong)pvVar9))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar10,uVar11);
+      ::operator_delete(pvVar9,uVar10);
     }
     local_1b8._16_8_ = 0;
     local_1b8._24_8_ = 7;
     local_1b8._0_2_ = 0;
     if ((longlong *)local_318._8_8_ != (longlong *)0x0) {
       LOCK();
-      plVar12 = (longlong *)(local_318._8_8_ + 8);
-      lVar5 = *plVar12;
-      *(int *)plVar12 = (int)*plVar12 + -1;
+      plVar11 = (longlong *)(local_318._8_8_ + 8);
+      lVar5 = *plVar11;
+      *(int *)plVar11 = (int)*plVar11 + -1;
       UNLOCK();
       if ((int)lVar5 == 1) {
         (*(code *)**(undefined8 **)local_318._8_8_)(local_318._8_8_);
@@ -1481,108 +1481,103 @@ xbox::services::contextual_search::contextual_search_service::get_game_clips_int
       }
     }
     if (7 < (ulonglong)local_218._24_8_) {
-      uVar11 = local_218._24_8_ * 2 + 2;
+      uVar10 = local_218._24_8_ * 2 + 2;
       pvVar4 = (void *)CONCAT62(local_218._2_6_,local_218._0_2_);
-      pvVar10 = pvVar4;
-      if (0xfff < uVar11) {
-        uVar11 = local_218._24_8_ * 2 + 0x29;
-        pvVar10 = *(void **)((longlong)pvVar4 + -8);
-        if (0x1f < (ulonglong)((longlong)pvVar4 + (-8 - (longlong)pvVar10))) {
+      pvVar9 = pvVar4;
+      if (0xfff < uVar10) {
+        uVar10 = local_218._24_8_ * 2 + 0x29;
+        pvVar9 = *(void **)((longlong)pvVar4 + -8);
+        if (0x1f < (ulonglong)((longlong)pvVar4 + (-8 - (longlong)pvVar9))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar10,uVar11);
+      ::operator_delete(pvVar9,uVar10);
     }
     local_218._16_8_ = 0;
     local_218._24_8_ = 7;
     local_218._0_2_ = 0;
     if (7 < (ulonglong)local_1f8._24_8_) {
-      uVar11 = local_1f8._24_8_ * 2 + 2;
+      uVar10 = local_1f8._24_8_ * 2 + 2;
       pvVar4 = (void *)CONCAT62(local_1f8._2_6_,local_1f8._0_2_);
-      pvVar10 = pvVar4;
-      if (0xfff < uVar11) {
-        uVar11 = local_1f8._24_8_ * 2 + 0x29;
-        pvVar10 = *(void **)((longlong)pvVar4 + -8);
-        if (0x1f < (ulonglong)((longlong)pvVar4 + (-8 - (longlong)pvVar10))) {
+      pvVar9 = pvVar4;
+      if (0xfff < uVar10) {
+        uVar10 = local_1f8._24_8_ * 2 + 0x29;
+        pvVar9 = *(void **)((longlong)pvVar4 + -8);
+        if (0x1f < (ulonglong)((longlong)pvVar4 + (-8 - (longlong)pvVar9))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar10,uVar11);
+      ::operator_delete(pvVar9,uVar10);
     }
     local_1f8._16_8_ = 0;
     local_1f8._24_8_ = 7;
     local_1f8._0_2_ = 0;
     if (7 < (ulonglong)local_1d8._24_8_) {
-      uVar11 = local_1d8._24_8_ * 2 + 2;
+      uVar10 = local_1d8._24_8_ * 2 + 2;
       pvVar4 = (void *)CONCAT62(local_1d8._2_6_,local_1d8._0_2_);
-      pvVar10 = pvVar4;
-      if (0xfff < uVar11) {
-        uVar11 = local_1d8._24_8_ * 2 + 0x29;
-        pvVar10 = *(void **)((longlong)pvVar4 + -8);
-        if (0x1f < (ulonglong)((longlong)pvVar4 + (-8 - (longlong)pvVar10))) {
+      pvVar9 = pvVar4;
+      if (0xfff < uVar10) {
+        uVar10 = local_1d8._24_8_ * 2 + 0x29;
+        pvVar9 = *(void **)((longlong)pvVar4 + -8);
+        if (0x1f < (ulonglong)((longlong)pvVar4 + (-8 - (longlong)pvVar9))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar10,uVar11);
+      ::operator_delete(pvVar9,uVar10);
     }
     local_1d8._16_8_ = 0;
     local_1d8._24_8_ = 7;
     local_1d8._0_2_ = 0;
     web::details::uri_components::~uri_components(&local_128);
     if (7 < local_130) {
-      uVar11 = local_130 * 2 + 2;
-      pvVar10 = local_148[0];
-      if (0xfff < uVar11) {
-        uVar11 = local_130 * 2 + 0x29;
-        pvVar10 = *(void **)((longlong)local_148[0] + -8);
-        if (0x1f < (ulonglong)((longlong)local_148[0] + (-8 - (longlong)pvVar10))) {
+      uVar10 = local_130 * 2 + 2;
+      pvVar9 = local_148[0];
+      if (0xfff < uVar10) {
+        uVar10 = local_130 * 2 + 0x29;
+        pvVar9 = *(void **)((longlong)local_148[0] + -8);
+        if (0x1f < (ulonglong)((longlong)local_148[0] + (-8 - (longlong)pvVar9))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar10,uVar11);
+      ::operator_delete(pvVar9,uVar10);
     }
     lVar5 = *(longlong *)&(this->m_userContext).field_0x8;
-    plVar12 = (longlong *)0x0;
+    plVar11 = (longlong *)0x0;
     if (lVar5 != 0) {
       LOCK();
       piVar1 = (int *)(lVar5 + 8);
       *piVar1 = *piVar1 + 1;
       UNLOCK();
-      plVar12 = *(longlong **)&(this->m_userContext).field_0x8;
+      plVar11 = *(longlong **)&(this->m_userContext).field_0x8;
     }
     local_3b8._0_8_ = *(undefined8 *)&this->m_userContext;
     lVar5 = *(longlong *)&(this->m_settings).field_0x8;
-    plVar14 = (longlong *)0x0;
-    if (lVar5 != 0) {
-      LOCK();
-      piVar1 = (int *)(lVar5 + 8);
-      *piVar1 = *piVar1 + 1;
-      UNLOCK();
-      plVar14 = *(longlong **)&(this->m_settings).field_0x8;
-    }
-    local_3a8._0_8_ = *(undefined8 *)&this->m_settings;
-    lVar5 = *(longlong *)&(this->m_appConfig).field_0x8;
     plVar13 = (longlong *)0x0;
     if (lVar5 != 0) {
       LOCK();
       piVar1 = (int *)(lVar5 + 8);
       *piVar1 = *piVar1 + 1;
       UNLOCK();
-      plVar13 = *(longlong **)&(this->m_appConfig).field_0x8;
+      plVar13 = *(longlong **)&(this->m_settings).field_0x8;
+    }
+    local_3a8._0_8_ = *(undefined8 *)&this->m_settings;
+    lVar5 = *(longlong *)&(this->m_appConfig).field_0x8;
+    plVar12 = (longlong *)0x0;
+    if (lVar5 != 0) {
+      LOCK();
+      piVar1 = (int *)(lVar5 + 8);
+      *piVar1 = *piVar1 + 1;
+      UNLOCK();
+      plVar12 = *(longlong **)&(this->m_appConfig).field_0x8;
     }
     local_398._0_8_ = *(undefined8 *)&this->m_appConfig;
-    if (plVar12 != (longlong *)0x0) {
+    if (plVar11 != (longlong *)0x0) {
       LOCK();
-      *(int *)(plVar12 + 1) = (int)plVar12[1] + 1;
-      UNLOCK();
-    }
-    if (plVar14 != (longlong *)0x0) {
-      LOCK();
-      *(int *)(plVar14 + 1) = (int)plVar14[1] + 1;
+      *(int *)(plVar11 + 1) = (int)plVar11[1] + 1;
       UNLOCK();
     }
     if (plVar13 != (longlong *)0x0) {
@@ -1590,17 +1585,22 @@ xbox::services::contextual_search::contextual_search_service::get_game_clips_int
       *(int *)(plVar13 + 1) = (int)plVar13[1] + 1;
       UNLOCK();
     }
+    if (plVar12 != (longlong *)0x0) {
+      LOCK();
+      *(int *)(plVar12 + 1) = (int)plVar12[1] + 1;
+      UNLOCK();
+    }
     local_388 = local_3f4;
     local_384 = local_3f0;
-    local_3b8._8_8_ = plVar12;
-    local_3a8._8_8_ = plVar14;
-    local_398._8_8_ = plVar13;
+    local_3b8._8_8_ = plVar11;
+    local_3a8._8_8_ = plVar13;
+    local_398._8_8_ = plVar12;
     local_308._0_8_ = local_3b8._0_8_;
-    local_308._8_8_ = plVar12;
+    local_308._8_8_ = plVar11;
     local_2f8._0_8_ = local_3a8._0_8_;
-    local_2f8._8_8_ = plVar14;
+    local_2f8._8_8_ = plVar13;
     local_2e8._0_8_ = local_398._0_8_;
-    local_2e8._8_8_ = plVar13;
+    local_2e8._8_8_ = plVar12;
     this_00 = (task<std::shared_ptr<xbox::services::http_call_response>_> *)
               (**(code **)*local_3c8)(local_3c8,local_2d8,this,2);
     Concurrency::task<std::shared_ptr<xbox::services::http_call_response>_>::
@@ -1651,47 +1651,11 @@ xbox::services::contextual_search::contextual_search_service::get_game_clips_int
         }
       }
     }
-    if (plVar13 != (longlong *)0x0) {
-      LOCK();
-      plVar2 = plVar13 + 1;
-      lVar5 = *plVar2;
-      *(int *)plVar2 = (int)*plVar2 + -1;
-      UNLOCK();
-      if ((int)lVar5 == 1) {
-        (**(code **)*plVar13)(plVar13);
-        LOCK();
-        piVar1 = (int *)((longlong)plVar13 + 0xc);
-        iVar3 = *piVar1;
-        *piVar1 = *piVar1 + -1;
-        UNLOCK();
-        if (iVar3 == 1) {
-          (**(code **)(*plVar13 + 8))(plVar13);
-        }
-      }
-    }
-    if (plVar14 != (longlong *)0x0) {
-      LOCK();
-      plVar13 = plVar14 + 1;
-      lVar5 = *plVar13;
-      *(int *)plVar13 = (int)*plVar13 + -1;
-      UNLOCK();
-      if ((int)lVar5 == 1) {
-        (**(code **)*plVar14)(plVar14);
-        LOCK();
-        piVar1 = (int *)((longlong)plVar14 + 0xc);
-        iVar3 = *piVar1;
-        *piVar1 = *piVar1 + -1;
-        UNLOCK();
-        if (iVar3 == 1) {
-          (**(code **)(*plVar14 + 8))(plVar14);
-        }
-      }
-    }
     if (plVar12 != (longlong *)0x0) {
       LOCK();
-      plVar14 = plVar12 + 1;
-      lVar5 = *plVar14;
-      *(int *)plVar14 = (int)*plVar14 + -1;
+      plVar2 = plVar12 + 1;
+      lVar5 = *plVar2;
+      *(int *)plVar2 = (int)*plVar2 + -1;
       UNLOCK();
       if ((int)lVar5 == 1) {
         (**(code **)*plVar12)(plVar12);
@@ -1705,11 +1669,47 @@ xbox::services::contextual_search::contextual_search_service::get_game_clips_int
         }
       }
     }
-    if (local_3c0 != (longlong *)0x0) {
+    if (plVar13 != (longlong *)0x0) {
       LOCK();
-      plVar12 = local_3c0 + 1;
+      plVar12 = plVar13 + 1;
       lVar5 = *plVar12;
       *(int *)plVar12 = (int)*plVar12 + -1;
+      UNLOCK();
+      if ((int)lVar5 == 1) {
+        (**(code **)*plVar13)(plVar13);
+        LOCK();
+        piVar1 = (int *)((longlong)plVar13 + 0xc);
+        iVar3 = *piVar1;
+        *piVar1 = *piVar1 + -1;
+        UNLOCK();
+        if (iVar3 == 1) {
+          (**(code **)(*plVar13 + 8))(plVar13);
+        }
+      }
+    }
+    if (plVar11 != (longlong *)0x0) {
+      LOCK();
+      plVar13 = plVar11 + 1;
+      lVar5 = *plVar13;
+      *(int *)plVar13 = (int)*plVar13 + -1;
+      UNLOCK();
+      if ((int)lVar5 == 1) {
+        (**(code **)*plVar11)(plVar11);
+        LOCK();
+        piVar1 = (int *)((longlong)plVar11 + 0xc);
+        iVar3 = *piVar1;
+        *piVar1 = *piVar1 + -1;
+        UNLOCK();
+        if (iVar3 == 1) {
+          (**(code **)(*plVar11 + 8))(plVar11);
+        }
+      }
+    }
+    if (local_3c0 != (longlong *)0x0) {
+      LOCK();
+      plVar11 = local_3c0 + 1;
+      lVar5 = *plVar11;
+      *(int *)plVar11 = (int)*plVar11 + -1;
       UNLOCK();
       if ((int)lVar5 == 1) {
         (**(code **)*local_3c0)(local_3c0);
@@ -1745,19 +1745,19 @@ xbox::services::contextual_search::contextual_search_service::get_game_clips_int
     local_328._0_1_ = false;
     local_328._1_1_ = false;
     local_370 = local_380[0];
-    pbVar7 = std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::
-             basic_string<char,std::char_traits<char>,std::allocator<char>_>
-                       (&local_2b8,&local_198.m_errorMessage);
+    errorMessage = std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::
+                   basic_string<char,std::char_traits<char>,std::allocator<char>_>
+                             (&local_2b8,&local_198.m_errorMessage);
     local_3e8 = (task<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>
                  *)CONCAT44(local_198.m_errorCode._4_4_,local_198.m_errorCode._Myval);
     peStack_3e0 = local_198.m_errorCode._Mycat;
-    pxVar8 = xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>
+    pxVar7 = xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>
              ::
              xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>
-                       (&local_298,(error_code *)&local_3e8,pbVar7);
+                       (&local_298,(error_code *)&local_3e8,errorMessage);
     Concurrency::
     task_from_result<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>
-              (__return_storage_ptr__,pxVar8,(task_options *)local_380);
+              (__return_storage_ptr__,pxVar7,(task_options *)local_380);
     Concurrency::task_options::~task_options((task_options *)local_380);
   }
   xbox_live_result<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>::
@@ -1791,8 +1791,8 @@ __thiscall
   void *pvVar9;
   vector<xbox::services::contextual_search::contextual_search_game_clip,std::allocator<xbox::services::contextual_search::contextual_search_game_clip>_>
   *pvVar10;
-  void *pvVar11;
-  ulong64 uVar12;
+  void *ptr;
+  ulong64 size;
   undefined1 auStackY_1f8 [32];
   uint uStack_1c4;
   shared_ptr<xbox::services::xbox_live_app_config> local_1b8;
@@ -1905,18 +1905,18 @@ __thiscall
   generate_xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>
             (__return_storage_ptr__,&local_130,param_1);
   if (0xf < (ulonglong)local_a8.m_errorMessage._24_8_) {
-    uVar12 = local_a8.m_errorMessage._24_8_ + 1;
+    size = local_a8.m_errorMessage._24_8_ + 1;
     pvVar9 = (void *)CONCAT71(local_a8.m_errorMessage._1_7_,local_a8.m_errorMessage._0_1_);
-    pvVar11 = pvVar9;
-    if (0xfff < uVar12) {
-      uVar12 = local_a8.m_errorMessage._24_8_ + 0x28;
-      pvVar11 = *(void **)((longlong)pvVar9 + -8);
-      if (0x1f < (ulonglong)((longlong)pvVar9 + (-8 - (longlong)pvVar11))) {
+    ptr = pvVar9;
+    if (0xfff < size) {
+      size = local_a8.m_errorMessage._24_8_ + 0x28;
+      ptr = *(void **)((longlong)pvVar9 + -8);
+      if (0x1f < (ulonglong)((longlong)pvVar9 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar11,uVar12);
+    ::operator_delete(ptr,size);
   }
   local_a8.m_errorMessage._16_8_ = 0;
   local_a8.m_errorMessage._24_8_ = 0xf;
@@ -1951,7 +1951,7 @@ __thiscall
 _Func_impl_no_alloc<<lambda_4864dd287f1bdfa14e3130006f890c9e>,xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>,std::shared_ptr<xbox::services::http_call_response>_>
 * __cdecl std::
           _Global_new<std::_Func_impl_no_alloc<<lambda_4864dd287f1bdfa14e3130006f890c9e>,xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>,std::shared_ptr<xbox::services::http_call_response>_>,<lambda_4864dd287f1bdfa14e3130006f890c9e>_const_&>
-                    (<lambda_4864dd287f1bdfa14e3130006f890c9e> *param_1)
+                    (<lambda_4864dd287f1bdfa14e3130006f890c9e> *<_Args_0>)
 
 {
   _Func_impl_no_alloc<<lambda_4864dd287f1bdfa14e3130006f890c9e>,xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>,std::shared_ptr<xbox::services::http_call_response>_>
@@ -1963,7 +1963,7 @@ _Func_impl_no_alloc<<lambda_4864dd287f1bdfa14e3130006f890c9e>,xbox::services::xb
        _Func_impl_no_alloc<<lambda_4864dd287f1bdfa14e3130006f890c9e>,xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>,std::shared_ptr<xbox::services::http_call_response>_>
        ::vftable;
   <lambda_4864dd287f1bdfa14e3130006f890c9e>::<lambda_4864dd287f1bdfa14e3130006f890c9e>
-            (&p_Var1->_Callee,param_1);
+            (&p_Var1->_Callee,<_Args_0>);
   return p_Var1;
 }
 
@@ -1973,7 +1973,7 @@ _Func_impl_no_alloc<<lambda_4864dd287f1bdfa14e3130006f890c9e>,xbox::services::xb
 _Func_impl_no_alloc<<lambda_4864dd287f1bdfa14e3130006f890c9e>,xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>,std::shared_ptr<xbox::services::http_call_response>_>
 * __cdecl std::
           _Global_new<std::_Func_impl_no_alloc<<lambda_4864dd287f1bdfa14e3130006f890c9e>,xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>,std::shared_ptr<xbox::services::http_call_response>_>,<lambda_4864dd287f1bdfa14e3130006f890c9e>_>
-                    (<lambda_4864dd287f1bdfa14e3130006f890c9e> *param_1)
+                    (<lambda_4864dd287f1bdfa14e3130006f890c9e> *<_Args_0>)
 
 {
   _Func_impl_no_alloc<<lambda_4864dd287f1bdfa14e3130006f890c9e>,xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>,std::shared_ptr<xbox::services::http_call_response>_>
@@ -1986,28 +1986,28 @@ _Func_impl_no_alloc<<lambda_4864dd287f1bdfa14e3130006f890c9e>,xbox::services::xb
        ::vftable;
   *(undefined8 *)&(p_Var1->_Callee).userContext = 0;
   *(undefined8 *)&(p_Var1->_Callee).userContext.field_0x8 = 0;
-  *(undefined8 *)&(p_Var1->_Callee).userContext = *(undefined8 *)&param_1->userContext;
+  *(undefined8 *)&(p_Var1->_Callee).userContext = *(undefined8 *)&<_Args_0>->userContext;
   *(undefined8 *)&(p_Var1->_Callee).userContext.field_0x8 =
-       *(undefined8 *)&(param_1->userContext).field_0x8;
-  *(undefined8 *)&param_1->userContext = 0;
-  *(undefined8 *)&(param_1->userContext).field_0x8 = 0;
+       *(undefined8 *)&(<_Args_0>->userContext).field_0x8;
+  *(undefined8 *)&<_Args_0>->userContext = 0;
+  *(undefined8 *)&(<_Args_0>->userContext).field_0x8 = 0;
   *(undefined8 *)&(p_Var1->_Callee).xboxLiveContextSettings = 0;
   *(undefined8 *)&(p_Var1->_Callee).xboxLiveContextSettings.field_0x8 = 0;
   *(undefined8 *)&(p_Var1->_Callee).xboxLiveContextSettings =
-       *(undefined8 *)&param_1->xboxLiveContextSettings;
+       *(undefined8 *)&<_Args_0>->xboxLiveContextSettings;
   *(undefined8 *)&(p_Var1->_Callee).xboxLiveContextSettings.field_0x8 =
-       *(undefined8 *)&(param_1->xboxLiveContextSettings).field_0x8;
-  *(undefined8 *)&param_1->xboxLiveContextSettings = 0;
-  *(undefined8 *)&(param_1->xboxLiveContextSettings).field_0x8 = 0;
+       *(undefined8 *)&(<_Args_0>->xboxLiveContextSettings).field_0x8;
+  *(undefined8 *)&<_Args_0>->xboxLiveContextSettings = 0;
+  *(undefined8 *)&(<_Args_0>->xboxLiveContextSettings).field_0x8 = 0;
   *(undefined8 *)&(p_Var1->_Callee).appConfig = 0;
   *(undefined8 *)&(p_Var1->_Callee).appConfig.field_0x8 = 0;
-  *(undefined8 *)&(p_Var1->_Callee).appConfig = *(undefined8 *)&param_1->appConfig;
+  *(undefined8 *)&(p_Var1->_Callee).appConfig = *(undefined8 *)&<_Args_0>->appConfig;
   *(undefined8 *)&(p_Var1->_Callee).appConfig.field_0x8 =
-       *(undefined8 *)&(param_1->appConfig).field_0x8;
-  *(undefined8 *)&param_1->appConfig = 0;
-  *(undefined8 *)&(param_1->appConfig).field_0x8 = 0;
-  (p_Var1->_Callee).skipItems = param_1->skipItems;
-  (p_Var1->_Callee).titleId = param_1->titleId;
+       *(undefined8 *)&(<_Args_0>->appConfig).field_0x8;
+  *(undefined8 *)&<_Args_0>->appConfig = 0;
+  *(undefined8 *)&(<_Args_0>->appConfig).field_0x8 = 0;
+  (p_Var1->_Callee).skipItems = <_Args_0>->skipItems;
+  (p_Var1->_Callee).titleId = <_Args_0>->titleId;
   return p_Var1;
 }
 
@@ -2017,10 +2017,10 @@ _Func_impl_no_alloc<<lambda_4864dd287f1bdfa14e3130006f890c9e>,xbox::services::xb
 contextual_search_broadcast * __cdecl
 std::
 _Uninitialized_move_al_unchecked<xbox::services::contextual_search::contextual_search_broadcast_*,xbox::services::contextual_search::contextual_search_broadcast_*,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>
-          (contextual_search_broadcast *param_1,contextual_search_broadcast *param_2,
-          contextual_search_broadcast *param_3,
-          allocator<xbox::services::contextual_search::contextual_search_broadcast> *param_4,
-          _General_ptr_iterator_tag param_5,_Unused_parameter param_6)
+          (contextual_search_broadcast *_First,contextual_search_broadcast *_Last,
+          contextual_search_broadcast *_Dest,
+          allocator<xbox::services::contextual_search::contextual_search_broadcast> *_Al,
+          _General_ptr_iterator_tag __formal,_Unused_parameter __formal_2)
 
 {
   undefined1 *this;
@@ -2032,51 +2032,51 @@ _Uninitialized_move_al_unchecked<xbox::services::contextual_search::contextual_s
   *p_Var5;
   undefined8 *puVar6;
   
-  if (param_1 != param_2) {
-    puVar6 = (undefined8 *)&(param_1->m_currentStats).field_0x20;
+  if (_First != _Last) {
+    puVar6 = (undefined8 *)&(_First->m_currentStats).field_0x20;
     do {
-      *(undefined8 *)&(param_3->m_xboxUserId).field_0x10 = 0;
-      *(undefined8 *)&(param_3->m_xboxUserId).field_0x18 = 0;
+      *(undefined8 *)&(_Dest->m_xboxUserId).field_0x10 = 0;
+      *(undefined8 *)&(_Dest->m_xboxUserId).field_0x18 = 0;
       uVar2 = puVar6[-0x11];
       uVar3 = puVar6[-0x10];
       uVar4 = puVar6[-0xf];
-      *(undefined8 *)&param_3->m_xboxUserId = puVar6[-0x12];
-      *(undefined8 *)&(param_3->m_xboxUserId).field_0x8 = uVar2;
-      *(undefined8 *)&(param_3->m_xboxUserId).field_0x10 = uVar3;
-      *(undefined8 *)&(param_3->m_xboxUserId).field_0x18 = uVar4;
+      *(undefined8 *)&_Dest->m_xboxUserId = puVar6[-0x12];
+      *(undefined8 *)&(_Dest->m_xboxUserId).field_0x8 = uVar2;
+      *(undefined8 *)&(_Dest->m_xboxUserId).field_0x10 = uVar3;
+      *(undefined8 *)&(_Dest->m_xboxUserId).field_0x18 = uVar4;
       puVar6[-0x10] = 0;
       puVar6[-0xf] = 7;
       *(undefined2 *)(puVar6 + -0x12) = 0;
-      *(undefined8 *)&(param_3->m_provider).field_0x10 = 0;
-      *(undefined8 *)&(param_3->m_provider).field_0x18 = 0;
+      *(undefined8 *)&(_Dest->m_provider).field_0x10 = 0;
+      *(undefined8 *)&(_Dest->m_provider).field_0x18 = 0;
       uVar2 = puVar6[-0xd];
       uVar3 = puVar6[-0xc];
       uVar4 = puVar6[-0xb];
-      *(undefined8 *)&param_3->m_provider = puVar6[-0xe];
-      *(undefined8 *)&(param_3->m_provider).field_0x8 = uVar2;
-      *(undefined8 *)&(param_3->m_provider).field_0x10 = uVar3;
-      *(undefined8 *)&(param_3->m_provider).field_0x18 = uVar4;
+      *(undefined8 *)&_Dest->m_provider = puVar6[-0xe];
+      *(undefined8 *)&(_Dest->m_provider).field_0x8 = uVar2;
+      *(undefined8 *)&(_Dest->m_provider).field_0x10 = uVar3;
+      *(undefined8 *)&(_Dest->m_provider).field_0x18 = uVar4;
       puVar6[-0xc] = 0;
       puVar6[-0xb] = 7;
       *(undefined2 *)(puVar6 + -0xe) = 0;
-      *(undefined8 *)&(param_3->m_broadcasterIdFromProvider).field_0x10 = 0;
-      *(undefined8 *)&(param_3->m_broadcasterIdFromProvider).field_0x18 = 0;
+      *(undefined8 *)&(_Dest->m_broadcasterIdFromProvider).field_0x10 = 0;
+      *(undefined8 *)&(_Dest->m_broadcasterIdFromProvider).field_0x18 = 0;
       uVar2 = puVar6[-9];
       uVar3 = puVar6[-8];
       uVar4 = puVar6[-7];
-      *(undefined8 *)&param_3->m_broadcasterIdFromProvider = puVar6[-10];
-      *(undefined8 *)&(param_3->m_broadcasterIdFromProvider).field_0x8 = uVar2;
-      *(undefined8 *)&(param_3->m_broadcasterIdFromProvider).field_0x10 = uVar3;
-      *(undefined8 *)&(param_3->m_broadcasterIdFromProvider).field_0x18 = uVar4;
+      *(undefined8 *)&_Dest->m_broadcasterIdFromProvider = puVar6[-10];
+      *(undefined8 *)&(_Dest->m_broadcasterIdFromProvider).field_0x8 = uVar2;
+      *(undefined8 *)&(_Dest->m_broadcasterIdFromProvider).field_0x10 = uVar3;
+      *(undefined8 *)&(_Dest->m_broadcasterIdFromProvider).field_0x18 = uVar4;
       puVar6[-8] = 0;
       puVar6[-7] = 7;
       *(undefined2 *)(puVar6 + -10) = 0;
-      param_3->m_viewers = puVar6[-6];
-      (param_3->m_startedDate).m_interval = puVar6[-5];
-      *(undefined4 *)&param_3->m_currentStats = *(undefined4 *)(puVar6 + -4);
-      this = &(param_3->m_currentStats).field_0x8;
+      _Dest->m_viewers = puVar6[-6];
+      (_Dest->m_startedDate).m_interval = puVar6[-5];
+      *(undefined4 *)&_Dest->m_currentStats = *(undefined4 *)(puVar6 + -4);
+      this = &(_Dest->m_currentStats).field_0x8;
       *(undefined8 *)this = 0;
-      *(undefined8 *)&(param_3->m_currentStats).field_0x10 = 0;
+      *(undefined8 *)&(_Dest->m_currentStats).field_0x10 = 0;
       p_Var5 = _List_alloc<std::_List_base_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>_>_>
                ::_Buynode0((_List_alloc<std::_List_base_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>_>_>
                             *)this,(_List_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,void_*>
@@ -2087,32 +2087,32 @@ _Uninitialized_move_al_unchecked<xbox::services::contextual_search::contextual_s
         **)this = p_Var5;
       *(undefined8 *)this = puVar6[-3];
       puVar6[-3] = p_Var5;
-      uVar2 = *(undefined8 *)&(param_3->m_currentStats).field_0x10;
-      *(undefined8 *)&(param_3->m_currentStats).field_0x10 = puVar6[-2];
+      uVar2 = *(undefined8 *)&(_Dest->m_currentStats).field_0x10;
+      *(undefined8 *)&(_Dest->m_currentStats).field_0x10 = puVar6[-2];
       puVar6[-2] = uVar2;
-      *(undefined8 *)&(param_3->m_currentStats).field_0x18 = 0;
-      *(undefined8 *)&(param_3->m_currentStats).field_0x20 = 0;
-      *(undefined8 *)&(param_3->m_currentStats).field_0x28 = 0;
-      *(undefined8 *)&(param_3->m_currentStats).field_0x18 = puVar6[-1];
-      *(undefined8 *)&(param_3->m_currentStats).field_0x20 = *puVar6;
-      *(undefined8 *)&(param_3->m_currentStats).field_0x28 = puVar6[1];
+      *(undefined8 *)&(_Dest->m_currentStats).field_0x18 = 0;
+      *(undefined8 *)&(_Dest->m_currentStats).field_0x20 = 0;
+      *(undefined8 *)&(_Dest->m_currentStats).field_0x28 = 0;
+      *(undefined8 *)&(_Dest->m_currentStats).field_0x18 = puVar6[-1];
+      *(undefined8 *)&(_Dest->m_currentStats).field_0x20 = *puVar6;
+      *(undefined8 *)&(_Dest->m_currentStats).field_0x28 = puVar6[1];
       puVar6[-1] = 0;
       *puVar6 = 0;
       puVar6[1] = 0;
-      *(undefined8 *)&(param_3->m_currentStats).field_0x30 = puVar6[2];
-      *(undefined8 *)&(param_3->m_currentStats).field_0x38 = puVar6[3];
+      *(undefined8 *)&(_Dest->m_currentStats).field_0x30 = puVar6[2];
+      *(undefined8 *)&(_Dest->m_currentStats).field_0x38 = puVar6[3];
       list<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>_>
       ::clear((list<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>_>
                *)(puVar6 + -3));
       _Hash<std::_Umap_traits<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::_Uhash_compare<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::hash<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::equal_to<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>,0>_>
       ::_Init((_Hash<std::_Umap_traits<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::_Uhash_compare<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::hash<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::equal_to<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>,0>_>
                *)(puVar6 + -4),8);
-      param_3 = param_3 + 1;
+      _Dest = _Dest + 1;
       pcVar1 = (contextual_search_broadcast *)(puVar6 + 4);
       puVar6 = puVar6 + 0x16;
-    } while (pcVar1 != param_2);
+    } while (pcVar1 != _Last);
   }
-  return param_3;
+  return _Dest;
 }
 
 
@@ -2166,9 +2166,9 @@ xbox::services::contextual_search::contextual_search_service::get_game_clips
 contextual_config_result * __cdecl
 std::
 _Uninitialized_move<xbox::services::contextual_search::contextual_config_result_*,xbox::services::contextual_search::contextual_config_result_*,std::allocator<xbox::services::contextual_search::contextual_config_result>_>
-          (contextual_config_result *param_1,contextual_config_result *param_2,
-          contextual_config_result *param_3,
-          allocator<xbox::services::contextual_search::contextual_config_result> *param_4)
+          (contextual_config_result *_First,contextual_config_result *_Last,
+          contextual_config_result *_Dest,
+          allocator<xbox::services::contextual_search::contextual_config_result> *_Al)
 
 {
   undefined8 *puVar1;
@@ -2176,49 +2176,42 @@ _Uninitialized_move<xbox::services::contextual_search::contextual_config_result_
   undefined8 *puVar3;
   contextual_config_result *pcVar4;
   
-  pcVar4 = param_3;
-  if (param_1 != param_2) {
-    puVar3 = (undefined8 *)&(param_1->m_metadataSet).field_0x10;
+  pcVar4 = _Dest;
+  if (_First != _Last) {
+    puVar3 = (undefined8 *)&(_First->m_metadataSet).field_0x10;
     do {
       *(undefined8 *)&pcVar4->m_stats = 0;
-      *(undefined8 *)((longlong)param_3 + (-0x20 - (longlong)param_1) + (longlong)puVar3) = 0;
-      *(undefined8 *)((longlong)param_3 + (-0x18 - (longlong)param_1) + (longlong)puVar3) = 0;
+      *(undefined8 *)((longlong)_Dest + (-0x20 - (longlong)_First) + (longlong)puVar3) = 0;
+      *(undefined8 *)((longlong)_Dest + (-0x18 - (longlong)_First) + (longlong)puVar3) = 0;
       puVar1 = puVar3 + 9;
       *(undefined8 *)&pcVar4->m_stats = puVar3[-5];
       pcVar4 = pcVar4 + 1;
-      *(undefined8 *)((longlong)param_3 + (-0x68 - (longlong)param_1) + (longlong)puVar1) =
-           puVar3[-4];
-      *(undefined8 *)((longlong)param_3 + (-0x60 - (longlong)param_1) + (longlong)puVar1) =
-           puVar3[-3];
+      *(undefined8 *)((longlong)_Dest + (-0x68 - (longlong)_First) + (longlong)puVar1) = puVar3[-4];
+      *(undefined8 *)((longlong)_Dest + (-0x60 - (longlong)_First) + (longlong)puVar1) = puVar3[-3];
       puVar3[-5] = 0;
       puVar3[-4] = 0;
       puVar3[-3] = 0;
-      *(undefined8 *)((longlong)param_3 + (-0x58 - (longlong)param_1) + (longlong)puVar1) = 0;
-      *(undefined8 *)((longlong)param_3 + (-0x50 - (longlong)param_1) + (longlong)puVar1) = 0;
-      *(undefined8 *)((longlong)param_3 + (-0x48 - (longlong)param_1) + (longlong)puVar1) = 0;
-      *(undefined8 *)((longlong)param_3 + (-0x58 - (longlong)param_1) + (longlong)puVar1) =
-           puVar3[-2];
-      *(undefined8 *)((longlong)param_3 + (-0x50 - (longlong)param_1) + (longlong)puVar1) =
-           puVar3[-1];
-      *(undefined8 *)((longlong)param_3 + (-0x48 - (longlong)param_1) + (longlong)puVar1) = *puVar3;
+      *(undefined8 *)((longlong)_Dest + (-0x58 - (longlong)_First) + (longlong)puVar1) = 0;
+      *(undefined8 *)((longlong)_Dest + (-0x50 - (longlong)_First) + (longlong)puVar1) = 0;
+      *(undefined8 *)((longlong)_Dest + (-0x48 - (longlong)_First) + (longlong)puVar1) = 0;
+      *(undefined8 *)((longlong)_Dest + (-0x58 - (longlong)_First) + (longlong)puVar1) = puVar3[-2];
+      *(undefined8 *)((longlong)_Dest + (-0x50 - (longlong)_First) + (longlong)puVar1) = puVar3[-1];
+      *(undefined8 *)((longlong)_Dest + (-0x48 - (longlong)_First) + (longlong)puVar1) = *puVar3;
       puVar3[-2] = 0;
       puVar3[-1] = 0;
       *puVar3 = 0;
-      *(undefined8 *)((longlong)param_3 + (-0x40 - (longlong)param_1) + (longlong)puVar1) = 0;
-      *(undefined8 *)((longlong)param_3 + (-0x38 - (longlong)param_1) + (longlong)puVar1) = 0;
-      *(undefined8 *)((longlong)param_3 + (-0x30 - (longlong)param_1) + (longlong)puVar1) = 0;
-      *(undefined8 *)((longlong)param_3 + (-0x40 - (longlong)param_1) + (longlong)puVar1) =
-           puVar3[1];
-      *(undefined8 *)((longlong)param_3 + (-0x38 - (longlong)param_1) + (longlong)puVar1) =
-           puVar3[2];
-      *(undefined8 *)((longlong)param_3 + (-0x30 - (longlong)param_1) + (longlong)puVar1) =
-           puVar3[3];
+      *(undefined8 *)((longlong)_Dest + (-0x40 - (longlong)_First) + (longlong)puVar1) = 0;
+      *(undefined8 *)((longlong)_Dest + (-0x38 - (longlong)_First) + (longlong)puVar1) = 0;
+      *(undefined8 *)((longlong)_Dest + (-0x30 - (longlong)_First) + (longlong)puVar1) = 0;
+      *(undefined8 *)((longlong)_Dest + (-0x40 - (longlong)_First) + (longlong)puVar1) = puVar3[1];
+      *(undefined8 *)((longlong)_Dest + (-0x38 - (longlong)_First) + (longlong)puVar1) = puVar3[2];
+      *(undefined8 *)((longlong)_Dest + (-0x30 - (longlong)_First) + (longlong)puVar1) = puVar3[3];
       pcVar2 = (contextual_config_result *)(puVar3 + 4);
       puVar3[1] = 0;
       puVar3[2] = 0;
       puVar3[3] = 0;
       puVar3 = puVar1;
-    } while (pcVar2 != param_2);
+    } while (pcVar2 != _Last);
   }
   return pcVar4;
 }
@@ -2446,10 +2439,10 @@ xbox_live_result<std::vector<xbox::services::contextual_search::contextual_searc
   vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>
   *this;
   void *pvVar3;
-  ulonglong uVar4;
-  ulong64 uVar5;
-  longlong lVar6;
-  error_category *peVar7;
+  ulonglong size;
+  ulong64 size_00;
+  longlong lVar4;
+  error_category *peVar5;
   undefined1 auStackY_d8 [32];
   error_code local_a8;
   xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>
@@ -2488,26 +2481,26 @@ xbox_live_result<std::vector<xbox::services::contextual_search::contextual_searc
               (&local_80,contextual_search_broadcast::_Deserialize,param_1,&local_50,&local_a8,true)
     ;
     if (7 < (ulonglong)local_50._24_8_) {
-      uVar4 = local_50._24_8_ * 2 + 2;
+      size = local_50._24_8_ * 2 + 2;
       pvVar1 = (void *)CONCAT62(local_50._2_6_,CONCAT11(local_50._1_1_,local_50._0_1_));
       pvVar3 = pvVar1;
-      if (0xfff < uVar4) {
-        uVar4 = local_50._24_8_ * 2 + 0x29;
+      if (0xfff < size) {
+        size = local_50._24_8_ * 2 + 0x29;
         pvVar3 = *(void **)((longlong)pvVar1 + -8);
         if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar3))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar3,uVar4);
+      ::operator_delete(pvVar3,size);
     }
     local_98 = (xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>
                 *)&local_50;
     local_50._16_8_ = 0;
     local_50._24_8_ = 0xf;
     local_50._0_1_ = 0;
-    lVar6 = local_a8._0_8_;
-    peVar7 = local_a8._Mycat;
+    lVar4 = local_a8._0_8_;
+    peVar5 = local_a8._Mycat;
     this = std::
            vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>
            ::
@@ -2523,8 +2516,8 @@ xbox_live_result<std::vector<xbox::services::contextual_search::contextual_searc
     *(undefined8 *)this = 0;
     *(undefined8 *)&this->field_0x8 = 0;
     *(undefined8 *)&this->field_0x10 = 0;
-    *(longlong *)&__return_storage_ptr__->m_errorCode = lVar6;
-    (__return_storage_ptr__->m_errorCode)._Mycat = peVar7;
+    *(longlong *)&__return_storage_ptr__->m_errorCode = lVar4;
+    (__return_storage_ptr__->m_errorCode)._Mycat = peVar5;
     *(ulonglong *)&__return_storage_ptr__->m_errorMessage =
          CONCAT62(local_50._2_6_,CONCAT11(local_50._1_1_,local_50._0_1_));
     *(undefined8 *)&(__return_storage_ptr__->m_errorMessage).field_0x8 = local_50._8_8_;
@@ -2537,18 +2530,18 @@ xbox_live_result<std::vector<xbox::services::contextual_search::contextual_searc
     vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>
     ::_Tidy(this);
     if (0xf < (ulonglong)local_50._24_8_) {
-      uVar5 = local_50._24_8_ + 1;
+      size_00 = local_50._24_8_ + 1;
       pvVar1 = (void *)CONCAT62(local_50._2_6_,CONCAT11(local_50._1_1_,local_50._0_1_));
       pvVar3 = pvVar1;
-      if (0xfff < uVar5) {
-        uVar5 = local_50._24_8_ + 0x28;
+      if (0xfff < size_00) {
+        size_00 = local_50._24_8_ + 0x28;
         pvVar3 = *(void **)((longlong)pvVar1 + -8);
         if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar3))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar3,uVar5);
+      ::operator_delete(pvVar3,size_00);
     }
     local_50._16_8_ = 0;
     local_50._24_8_ = 0xf;
@@ -2580,11 +2573,11 @@ xbox::services::contextual_search::contextual_search_service::create_broadcasts_
   undefined1 *puVar1;
   void *pvVar2;
   bool bVar3;
+  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *value;
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar4;
-  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar5;
-  void *pvVar6;
-  ulonglong uVar7;
-  wchar_t *pwVar8;
+  void *pvVar5;
+  ulonglong uVar6;
+  wchar_t *_Val;
   undefined1 auStack_398 [32];
   undefined4 local_378;
   uint local_370;
@@ -2608,9 +2601,9 @@ xbox::services::contextual_search::contextual_search_service::create_broadcasts_
   uri_components local_118;
   ulonglong local_48;
   
-  pbVar4 = param_6;
+  value = param_6;
   bVar3 = param_5;
-  pbVar5 = param_4;
+  pbVar4 = param_4;
   local_360 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStack_398;
   _local_370 = CONCAT44((int)((ulonglong)__return_storage_ptr__ >> 0x20),param_2);
@@ -2651,18 +2644,18 @@ xbox::services::contextual_search::contextual_search_service::create_broadcasts_
              local_240,&local_138);
   web::uri_builder::set_path((uri_builder *)&local_118,&local_138,false);
   if (7 < (ulonglong)local_138._24_8_) {
-    uVar7 = local_138._24_8_ * 2 + 2;
+    uVar6 = local_138._24_8_ * 2 + 2;
     pvVar2 = (void *)CONCAT62(local_138._2_6_,local_138._0_2_);
-    pvVar6 = pvVar2;
-    if (0xfff < uVar7) {
-      uVar7 = local_138._24_8_ * 2 + 0x29;
-      pvVar6 = *(void **)((longlong)pvVar2 + -8);
-      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar6))) {
+    pvVar5 = pvVar2;
+    if (0xfff < uVar6) {
+      uVar6 = local_138._24_8_ * 2 + 0x29;
+      pvVar5 = *(void **)((longlong)pvVar2 + -8);
+      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar5))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar6,uVar7);
+    ::operator_delete(pvVar5,uVar6);
   }
   if (param_2 != 0) {
     local_158._16_8_ = 0;
@@ -2673,18 +2666,18 @@ xbox::services::contextual_search::contextual_search_service::create_broadcasts_
     web::uri_builder::append_query<unsigned_int>
               ((uri_builder *)&local_118,&local_158,&local_370,true);
     if (7 < (ulonglong)local_158._24_8_) {
-      uVar7 = local_158._24_8_ * 2 + 2;
+      uVar6 = local_158._24_8_ * 2 + 2;
       pvVar2 = (void *)CONCAT62(local_158._2_6_,local_158._0_2_);
-      pvVar6 = pvVar2;
-      if (0xfff < uVar7) {
-        uVar7 = local_158._24_8_ * 2 + 0x29;
-        pvVar6 = *(void **)((longlong)pvVar2 + -8);
-        if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar6))) {
+      pvVar5 = pvVar2;
+      if (0xfff < uVar6) {
+        uVar6 = local_158._24_8_ * 2 + 0x29;
+        pvVar5 = *(void **)((longlong)pvVar2 + -8);
+        if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar5))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar6,uVar7);
+      ::operator_delete(pvVar5,uVar6);
     }
   }
   if (param_3 != 0) {
@@ -2696,21 +2689,21 @@ xbox::services::contextual_search::contextual_search_service::create_broadcasts_
     web::uri_builder::append_query<unsigned_int>((uri_builder *)&local_118,&local_158,&param_3,true)
     ;
     if (7 < (ulonglong)local_158._24_8_) {
-      uVar7 = local_158._24_8_ * 2 + 2;
+      uVar6 = local_158._24_8_ * 2 + 2;
       pvVar2 = (void *)CONCAT62(local_158._2_6_,local_158._0_2_);
-      pvVar6 = pvVar2;
-      if (0xfff < uVar7) {
-        uVar7 = local_158._24_8_ * 2 + 0x29;
-        pvVar6 = *(void **)((longlong)pvVar2 + -8);
-        if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar6))) {
+      pvVar5 = pvVar2;
+      if (0xfff < uVar6) {
+        uVar6 = local_158._24_8_ * 2 + 0x29;
+        pvVar5 = *(void **)((longlong)pvVar2 + -8);
+        if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar5))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar6,uVar7);
+      ::operator_delete(pvVar5,uVar6);
     }
   }
-  if (*(longlong *)&pbVar5->field_0x10 != 0) {
+  if (*(longlong *)&pbVar4->field_0x10 != 0) {
     local_358._0_8_ =
          &std::basic_stringstream<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
           _vbtable__for__std__basic_istream<wchar_t,std::char_traits<wchar_t>_>__;
@@ -2738,21 +2731,21 @@ xbox::services::contextual_search::contextual_search_service::create_broadcasts_
     local_2d0 = 0;
     std::operator<<<wchar_t,std::char_traits<wchar_t>_>
               ((basic_ostream<wchar_t,std::char_traits<wchar_t>_> *)local_348,L"stats:");
-    puVar1 = &pbVar5->field_0x10;
-    if (7 < *(ulonglong *)&pbVar5->field_0x18) {
-      pbVar5 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)pbVar5;
+    puVar1 = &pbVar4->field_0x10;
+    if (7 < *(ulonglong *)&pbVar4->field_0x18) {
+      pbVar4 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)pbVar4;
     }
     std::_Insert_string<wchar_t,std::char_traits<wchar_t>,unsigned___int64>
-              ((basic_ostream<wchar_t,std::char_traits<wchar_t>_> *)local_348,(wchar_t *)pbVar5,
+              ((basic_ostream<wchar_t,std::char_traits<wchar_t>_> *)local_348,(wchar_t *)pbVar4,
                *(ulong64 *)puVar1);
     std::operator<<<wchar_t,std::char_traits<wchar_t>_>
               ((basic_ostream<wchar_t,std::char_traits<wchar_t>_> *)local_348,L" ");
-    pwVar8 = L"desc";
+    _Val = L"desc";
     if (bVar3) {
-      pwVar8 = L"asc";
+      _Val = L"asc";
     }
     std::operator<<<wchar_t,std::char_traits<wchar_t>_>
-              ((basic_ostream<wchar_t,std::char_traits<wchar_t>_> *)local_348,pwVar8);
+              ((basic_ostream<wchar_t,std::char_traits<wchar_t>_> *)local_348,_Val);
     local_138._16_8_ = 0;
     local_138._24_8_ = 7;
     local_138._0_2_ = 0;
@@ -2765,35 +2758,35 @@ xbox::services::contextual_search::contextual_search_service::create_broadcasts_
     append_query<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>
               ((uri_builder *)&local_118,&local_138,&local_158,true);
     if (7 < (ulonglong)local_158._24_8_) {
-      uVar7 = local_158._24_8_ * 2 + 2;
+      uVar6 = local_158._24_8_ * 2 + 2;
       pvVar2 = (void *)CONCAT62(local_158._2_6_,local_158._0_2_);
-      pvVar6 = pvVar2;
-      if (0xfff < uVar7) {
-        uVar7 = local_158._24_8_ * 2 + 0x29;
-        pvVar6 = *(void **)((longlong)pvVar2 + -8);
-        if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar6))) {
+      pvVar5 = pvVar2;
+      if (0xfff < uVar6) {
+        uVar6 = local_158._24_8_ * 2 + 0x29;
+        pvVar5 = *(void **)((longlong)pvVar2 + -8);
+        if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar5))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar6,uVar7);
+      ::operator_delete(pvVar5,uVar6);
     }
     local_158._16_8_ = 0;
     local_158._24_8_ = 7;
     local_158._0_2_ = 0;
     if (7 < (ulonglong)local_138._24_8_) {
-      uVar7 = local_138._24_8_ * 2 + 2;
+      uVar6 = local_138._24_8_ * 2 + 2;
       pvVar2 = (void *)CONCAT62(local_138._2_6_,local_138._0_2_);
-      pvVar6 = pvVar2;
-      if (0xfff < uVar7) {
-        uVar7 = local_138._24_8_ * 2 + 0x29;
-        pvVar6 = *(void **)((longlong)pvVar2 + -8);
-        if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar6))) {
+      pvVar5 = pvVar2;
+      if (0xfff < uVar6) {
+        uVar6 = local_138._24_8_ * 2 + 0x29;
+        pvVar5 = *(void **)((longlong)pvVar2 + -8);
+        if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar5))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar6,uVar7);
+      ::operator_delete(pvVar5,uVar6);
     }
     *(undefined ***)(local_358 + *(int *)(local_358._0_8_ + 4)) =
          std::basic_stringstream<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
@@ -2810,7 +2803,7 @@ xbox::services::contextual_search::contextual_search_service::create_broadcasts_
     std::basic_ios<wchar_t,std::char_traits<wchar_t>_>::
     ~basic_ios<wchar_t,std::char_traits<wchar_t>_>(&local_2c0);
   }
-  if (*(longlong *)&pbVar4->field_0x10 != 0) {
+  if (*(longlong *)&value->field_0x10 != 0) {
     local_138._16_8_ = 0;
     local_138._24_8_ = 7;
     local_138._0_2_ = 0;
@@ -2818,26 +2811,26 @@ xbox::services::contextual_search::contextual_search_service::create_broadcasts_
               (&local_138,L"$filter",7);
     web::uri_builder::
     append_query<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>
-              ((uri_builder *)&local_118,&local_138,pbVar4,true);
+              ((uri_builder *)&local_118,&local_138,value,true);
     if (7 < (ulonglong)local_138._24_8_) {
-      uVar7 = local_138._24_8_ * 2 + 2;
+      uVar6 = local_138._24_8_ * 2 + 2;
       pvVar2 = (void *)CONCAT62(local_138._2_6_,local_138._0_2_);
-      pvVar6 = pvVar2;
-      if (0xfff < uVar7) {
-        uVar7 = local_138._24_8_ * 2 + 0x29;
-        pvVar6 = *(void **)((longlong)pvVar2 + -8);
-        if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar6))) {
+      pvVar5 = pvVar2;
+      if (0xfff < uVar6) {
+        uVar6 = local_138._24_8_ * 2 + 0x29;
+        pvVar5 = *(void **)((longlong)pvVar2 + -8);
+        if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar5))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar6,uVar7);
+      ::operator_delete(pvVar5,uVar6);
     }
   }
-  pbVar5 = web::uri_builder::to_string((uri_builder *)&local_118,&local_138);
+  pbVar4 = web::uri_builder::to_string((uri_builder *)&local_118,&local_138);
   xbox_live_result<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>::
   xbox_live_result<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>
-            (__return_storage_ptr__,pbVar5);
+            (__return_storage_ptr__,pbVar4);
   *(undefined ***)(local_258 + *(int *)(local_258._0_8_ + 4)) =
        std::basic_stringstream<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::vftable;
   *(int *)((longlong)&iStack_25c + (longlong)*(int *)(local_258._0_8_ + 4)) =
@@ -2872,10 +2865,10 @@ __cdecl xbox::services::contextual_search::contextual_search_service::create_gam
 {
   undefined1 *puVar1;
   void *pvVar2;
-  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar3;
-  void *pvVar4;
-  ulonglong uVar5;
-  wchar_t *pwVar6;
+  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *payload;
+  void *pvVar3;
+  ulonglong uVar4;
+  wchar_t *_Val;
   undefined1 auStack_3b8 [32];
   undefined4 local_398;
   uint local_390 [2];
@@ -2942,18 +2935,18 @@ __cdecl xbox::services::contextual_search::contextual_search_service::create_gam
              local_250,&local_148);
   web::uri_builder::set_path((uri_builder *)&local_128,&local_148,false);
   if (7 < (ulonglong)local_148._24_8_) {
-    uVar5 = local_148._24_8_ * 2 + 2;
+    uVar4 = local_148._24_8_ * 2 + 2;
     pvVar2 = (void *)CONCAT62(local_148._2_6_,local_148._0_2_);
-    pvVar4 = pvVar2;
-    if (0xfff < uVar5) {
-      uVar5 = local_148._24_8_ * 2 + 0x29;
-      pvVar4 = *(void **)((longlong)pvVar2 + -8);
-      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar4))) {
+    pvVar3 = pvVar2;
+    if (0xfff < uVar4) {
+      uVar4 = local_148._24_8_ * 2 + 0x29;
+      pvVar3 = *(void **)((longlong)pvVar2 + -8);
+      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar3))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar4,uVar5);
+    ::operator_delete(pvVar3,uVar4);
   }
   if (param_3 != 0) {
     local_168._16_8_ = 0;
@@ -2964,18 +2957,18 @@ __cdecl xbox::services::contextual_search::contextual_search_service::create_gam
     web::uri_builder::append_query<unsigned_int>
               ((uri_builder *)&local_128,&local_168,local_390,true);
     if (7 < (ulonglong)local_168._24_8_) {
-      uVar5 = local_168._24_8_ * 2 + 2;
+      uVar4 = local_168._24_8_ * 2 + 2;
       pvVar2 = (void *)CONCAT62(local_168._2_6_,local_168._0_2_);
-      pvVar4 = pvVar2;
-      if (0xfff < uVar5) {
-        uVar5 = local_168._24_8_ * 2 + 0x29;
-        pvVar4 = *(void **)((longlong)pvVar2 + -8);
-        if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar4))) {
+      pvVar3 = pvVar2;
+      if (0xfff < uVar4) {
+        uVar4 = local_168._24_8_ * 2 + 0x29;
+        pvVar3 = *(void **)((longlong)pvVar2 + -8);
+        if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar3))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar4,uVar5);
+      ::operator_delete(pvVar3,uVar4);
     }
   }
   if (param_2 != 0) {
@@ -2987,18 +2980,18 @@ __cdecl xbox::services::contextual_search::contextual_search_service::create_gam
     web::uri_builder::append_query<unsigned_int>
               ((uri_builder *)&local_128,&local_168,&local_388,true);
     if (7 < (ulonglong)local_168._24_8_) {
-      uVar5 = local_168._24_8_ * 2 + 2;
+      uVar4 = local_168._24_8_ * 2 + 2;
       pvVar2 = (void *)CONCAT62(local_168._2_6_,local_168._0_2_);
-      pvVar4 = pvVar2;
-      if (0xfff < uVar5) {
-        uVar5 = local_168._24_8_ * 2 + 0x29;
-        pvVar4 = *(void **)((longlong)pvVar2 + -8);
-        if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar4))) {
+      pvVar3 = pvVar2;
+      if (0xfff < uVar4) {
+        uVar4 = local_168._24_8_ * 2 + 0x29;
+        pvVar3 = *(void **)((longlong)pvVar2 + -8);
+        if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar3))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar4,uVar5);
+      ::operator_delete(pvVar3,uVar4);
     }
   }
   if (*(longlong *)&param_4->field_0x10 != 0) {
@@ -3039,12 +3032,12 @@ __cdecl xbox::services::contextual_search::contextual_search_service::create_gam
                *(ulong64 *)puVar1);
     std::operator<<<wchar_t,std::char_traits<wchar_t>_>
               ((basic_ostream<wchar_t,std::char_traits<wchar_t>_> *)local_358,L" ");
-    pwVar6 = L"desc";
+    _Val = L"desc";
     if (param_5) {
-      pwVar6 = L"asc";
+      _Val = L"asc";
     }
     std::operator<<<wchar_t,std::char_traits<wchar_t>_>
-              ((basic_ostream<wchar_t,std::char_traits<wchar_t>_> *)local_358,pwVar6);
+              ((basic_ostream<wchar_t,std::char_traits<wchar_t>_> *)local_358,_Val);
     local_148._16_8_ = 0;
     local_148._24_8_ = 7;
     local_148._0_2_ = 0;
@@ -3057,35 +3050,35 @@ __cdecl xbox::services::contextual_search::contextual_search_service::create_gam
     append_query<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>
               ((uri_builder *)&local_128,&local_148,&local_168,true);
     if (7 < (ulonglong)local_168._24_8_) {
-      uVar5 = local_168._24_8_ * 2 + 2;
+      uVar4 = local_168._24_8_ * 2 + 2;
       pvVar2 = (void *)CONCAT62(local_168._2_6_,local_168._0_2_);
-      pvVar4 = pvVar2;
-      if (0xfff < uVar5) {
-        uVar5 = local_168._24_8_ * 2 + 0x29;
-        pvVar4 = *(void **)((longlong)pvVar2 + -8);
-        if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar4))) {
+      pvVar3 = pvVar2;
+      if (0xfff < uVar4) {
+        uVar4 = local_168._24_8_ * 2 + 0x29;
+        pvVar3 = *(void **)((longlong)pvVar2 + -8);
+        if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar3))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar4,uVar5);
+      ::operator_delete(pvVar3,uVar4);
     }
     local_168._16_8_ = 0;
     local_168._24_8_ = 7;
     local_168._0_2_ = 0;
     if (7 < (ulonglong)local_148._24_8_) {
-      uVar5 = local_148._24_8_ * 2 + 2;
+      uVar4 = local_148._24_8_ * 2 + 2;
       pvVar2 = (void *)CONCAT62(local_148._2_6_,local_148._0_2_);
-      pvVar4 = pvVar2;
-      if (0xfff < uVar5) {
-        uVar5 = local_148._24_8_ * 2 + 0x29;
-        pvVar4 = *(void **)((longlong)pvVar2 + -8);
-        if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar4))) {
+      pvVar3 = pvVar2;
+      if (0xfff < uVar4) {
+        uVar4 = local_148._24_8_ * 2 + 0x29;
+        pvVar3 = *(void **)((longlong)pvVar2 + -8);
+        if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar3))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar4,uVar5);
+      ::operator_delete(pvVar3,uVar4);
     }
     *(undefined ***)(local_368 + *(int *)(local_368._0_8_ + 4)) =
          std::basic_stringstream<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
@@ -3112,24 +3105,24 @@ __cdecl xbox::services::contextual_search::contextual_search_service::create_gam
     append_query<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>
               ((uri_builder *)&local_128,&local_148,param_6,true);
     if (7 < (ulonglong)local_148._24_8_) {
-      uVar5 = local_148._24_8_ * 2 + 2;
+      uVar4 = local_148._24_8_ * 2 + 2;
       pvVar2 = (void *)CONCAT62(local_148._2_6_,local_148._0_2_);
-      pvVar4 = pvVar2;
-      if (0xfff < uVar5) {
-        uVar5 = local_148._24_8_ * 2 + 0x29;
-        pvVar4 = *(void **)((longlong)pvVar2 + -8);
-        if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar4))) {
+      pvVar3 = pvVar2;
+      if (0xfff < uVar4) {
+        uVar4 = local_148._24_8_ * 2 + 0x29;
+        pvVar3 = *(void **)((longlong)pvVar2 + -8);
+        if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar3))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar4,uVar5);
+      ::operator_delete(pvVar3,uVar4);
     }
   }
-  pbVar3 = web::uri_builder::to_string((uri_builder *)&local_128,&local_148);
+  payload = web::uri_builder::to_string((uri_builder *)&local_128,&local_148);
   xbox_live_result<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>::
   xbox_live_result<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>
-            (__return_storage_ptr__,pbVar3);
+            (__return_storage_ptr__,payload);
   *(undefined ***)(local_268 + *(int *)(local_268._0_8_ + 4)) =
        std::basic_stringstream<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::vftable;
   *(int *)((longlong)&iStack_26c + (longlong)*(int *)(local_268._0_8_ + 4)) =
@@ -3153,7 +3146,7 @@ __cdecl xbox::services::contextual_search::contextual_search_service::create_gam
 <lambda_4864dd287f1bdfa14e3130006f890c9e> * __thiscall
 <lambda_4864dd287f1bdfa14e3130006f890c9e>::<lambda_4864dd287f1bdfa14e3130006f890c9e>
           (<lambda_4864dd287f1bdfa14e3130006f890c9e> *this,
-          <lambda_4864dd287f1bdfa14e3130006f890c9e> *param_1)
+          <lambda_4864dd287f1bdfa14e3130006f890c9e> *__that)
 
 {
   int *piVar1;
@@ -3161,40 +3154,40 @@ __cdecl xbox::services::contextual_search::contextual_search_service::create_gam
   
   *(undefined8 *)&this->userContext = 0;
   *(undefined8 *)&(this->userContext).field_0x8 = 0;
-  lVar2 = *(longlong *)&(param_1->userContext).field_0x8;
+  lVar2 = *(longlong *)&(__that->userContext).field_0x8;
   if (lVar2 != 0) {
     LOCK();
     piVar1 = (int *)(lVar2 + 8);
     *piVar1 = *piVar1 + 1;
     UNLOCK();
   }
-  *(undefined8 *)&this->userContext = *(undefined8 *)&param_1->userContext;
-  *(undefined8 *)&(this->userContext).field_0x8 = *(undefined8 *)&(param_1->userContext).field_0x8;
+  *(undefined8 *)&this->userContext = *(undefined8 *)&__that->userContext;
+  *(undefined8 *)&(this->userContext).field_0x8 = *(undefined8 *)&(__that->userContext).field_0x8;
   *(undefined8 *)&this->xboxLiveContextSettings = 0;
   *(undefined8 *)&(this->xboxLiveContextSettings).field_0x8 = 0;
-  lVar2 = *(longlong *)&(param_1->xboxLiveContextSettings).field_0x8;
+  lVar2 = *(longlong *)&(__that->xboxLiveContextSettings).field_0x8;
   if (lVar2 != 0) {
     LOCK();
     piVar1 = (int *)(lVar2 + 8);
     *piVar1 = *piVar1 + 1;
     UNLOCK();
   }
-  *(undefined8 *)&this->xboxLiveContextSettings = *(undefined8 *)&param_1->xboxLiveContextSettings;
+  *(undefined8 *)&this->xboxLiveContextSettings = *(undefined8 *)&__that->xboxLiveContextSettings;
   *(undefined8 *)&(this->xboxLiveContextSettings).field_0x8 =
-       *(undefined8 *)&(param_1->xboxLiveContextSettings).field_0x8;
+       *(undefined8 *)&(__that->xboxLiveContextSettings).field_0x8;
   *(undefined8 *)&this->appConfig = 0;
   *(undefined8 *)&(this->appConfig).field_0x8 = 0;
-  lVar2 = *(longlong *)&(param_1->appConfig).field_0x8;
+  lVar2 = *(longlong *)&(__that->appConfig).field_0x8;
   if (lVar2 != 0) {
     LOCK();
     piVar1 = (int *)(lVar2 + 8);
     *piVar1 = *piVar1 + 1;
     UNLOCK();
   }
-  *(undefined8 *)&this->appConfig = *(undefined8 *)&param_1->appConfig;
-  *(undefined8 *)&(this->appConfig).field_0x8 = *(undefined8 *)&(param_1->appConfig).field_0x8;
-  this->skipItems = param_1->skipItems;
-  this->titleId = param_1->titleId;
+  *(undefined8 *)&this->appConfig = *(undefined8 *)&__that->appConfig;
+  *(undefined8 *)&(this->appConfig).field_0x8 = *(undefined8 *)&(__that->appConfig).field_0x8;
+  this->skipItems = __that->skipItems;
+  this->titleId = __that->titleId;
   return this;
 }
 
@@ -3230,7 +3223,7 @@ vector<xbox::services::contextual_search::contextual_config_result,std::allocato
   value *pvVar10;
   contextual_config_result *pcVar11;
   basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar12;
-  contextual_config_result *this;
+  contextual_config_result *_Whereptr;
   undefined1 auStack_1d8 [32];
   bool local_1b8;
   value local_1a8;
@@ -3264,7 +3257,7 @@ vector<xbox::services::contextual_search::contextual_config_result,std::allocato
     pvVar6 = (vector<xbox::services::contextual_search::contextual_config_result,std::allocator<xbox::services::contextual_search::contextual_config_result>_>
               *)web::json::value::as_array(&local_1a8);
     pvVar10 = *(value **)&((array *)pvVar6)->m_elements;
-    this = (contextual_config_result *)local_1a0._8_8_;
+    _Whereptr = (contextual_config_result *)local_1a0._8_8_;
     local_188 = pvVar6;
     if (pvVar10 != *(value **)&(((array *)pvVar6)->m_elements).field_0x8) {
       do {
@@ -3376,40 +3369,40 @@ vector<xbox::services::contextual_search::contextual_config_result,std::allocato
           *(undefined8 *)param_4 = local_158._72_8_;
           param_4->_Mycat = (error_category *)local_158._80_8_;
         }
-        if (pcVar11 == this) {
+        if (pcVar11 == _Whereptr) {
           std::
           vector<xbox::services::contextual_search::contextual_config_result,std::allocator<xbox::services::contextual_search::contextual_config_result>_>
           ::_Emplace_reallocate<xbox::services::contextual_search::contextual_config_result_const_&>
                     ((vector<xbox::services::contextual_search::contextual_config_result,std::allocator<xbox::services::contextual_search::contextual_config_result>_>
-                      *)local_1a0,this,(contextual_config_result *)local_158);
+                      *)local_1a0,_Whereptr,(contextual_config_result *)local_158);
           pcVar11 = local_190;
-          this = (contextual_config_result *)local_1a0._8_8_;
+          _Whereptr = (contextual_config_result *)local_1a0._8_8_;
         }
         else {
-          local_178 = this;
+          local_178 = _Whereptr;
           std::
           vector<xbox::services::contextual_search::contextual_config_result_stat,std::allocator<xbox::services::contextual_search::contextual_config_result_stat>_>
           ::
           vector<xbox::services::contextual_search::contextual_config_result_stat,std::allocator<xbox::services::contextual_search::contextual_config_result_stat>_>
-                    (&this->m_stats,
+                    (&_Whereptr->m_stats,
                      (vector<xbox::services::contextual_search::contextual_config_result_stat,std::allocator<xbox::services::contextual_search::contextual_config_result_stat>_>
                       *)local_158);
           std::
           vector<xbox::services::contextual_search::contextual_config_result_metadata,std::allocator<xbox::services::contextual_search::contextual_config_result_metadata>_>
           ::
           vector<xbox::services::contextual_search::contextual_config_result_metadata,std::allocator<xbox::services::contextual_search::contextual_config_result_metadata>_>
-                    (&this->m_metadataSet,
+                    (&_Whereptr->m_metadataSet,
                      (vector<xbox::services::contextual_search::contextual_config_result_metadata,std::allocator<xbox::services::contextual_search::contextual_config_result_metadata>_>
                       *)(local_158 + 0x18));
           std::
           vector<xbox::services::contextual_search::contextual_config_result_set,std::allocator<xbox::services::contextual_search::contextual_config_result_set>_>
           ::
           vector<xbox::services::contextual_search::contextual_config_result_set,std::allocator<xbox::services::contextual_search::contextual_config_result_set>_>
-                    (&this->m_sets,
+                    (&_Whereptr->m_sets,
                      (vector<xbox::services::contextual_search::contextual_config_result_set,std::allocator<xbox::services::contextual_search::contextual_config_result_set>_>
                       *)(local_158 + 0x30));
-          local_1a0._8_8_ = this + 1;
-          this = this + 1;
+          local_1a0._8_8_ = _Whereptr + 1;
+          _Whereptr = _Whereptr + 1;
         }
         if (0xf < (ulonglong)local_100._24_8_) {
           uVar9 = local_100._24_8_ + 1;
@@ -3444,7 +3437,7 @@ vector<xbox::services::contextual_search::contextual_config_result,std::allocato
       } while (pvVar10 != *(value **)&(((array *)pvVar6)->m_elements).field_0x8);
     }
     *(undefined8 *)__return_storage_ptr__ = local_1a0._0_8_;
-    *(contextual_config_result **)&__return_storage_ptr__->field_0x8 = this;
+    *(contextual_config_result **)&__return_storage_ptr__->field_0x8 = _Whereptr;
     *(contextual_config_result **)&__return_storage_ptr__->field_0x10 = pcVar11;
     local_1a0 = (undefined1  [16])0x0;
     local_190 = (contextual_config_result *)0x0;
@@ -3508,11 +3501,11 @@ vector<xbox::services::contextual_search::contextual_search_broadcast,std::alloc
   value_type vVar2;
   int iVar3;
   array *paVar4;
-  xbox_live_result<xbox::services::contextual_search::contextual_search_broadcast> *pxVar5;
-  void *pvVar6;
-  ulong64 uVar7;
-  value *pvVar8;
-  bool bVar9;
+  xbox_live_result<xbox::services::contextual_search::contextual_search_broadcast> *other;
+  void *pvVar5;
+  ulong64 uVar6;
+  value *pvVar7;
+  bool bVar8;
   undefined1 auStack_288 [32];
   bool local_268;
   undefined1 local_258 [16];
@@ -3540,10 +3533,10 @@ vector<xbox::services::contextual_search::contextual_search_broadcast,std::alloc
   vVar2 = web::json::value::type(&local_240);
   if ((vVar2 == Array) && (param_4->_Myval == 0)) {
     paVar4 = web::json::value::as_array(&local_240);
-    pvVar8 = *(value **)&paVar4->m_elements;
-    bVar9 = pvVar8 == *(value **)&(paVar4->m_elements).field_0x8;
-    while (!bVar9) {
-      pxVar5 = (*param_1)(&local_138,pvVar8);
+    pvVar7 = *(value **)&paVar4->m_elements;
+    bVar8 = pvVar7 == *(value **)&(paVar4->m_elements).field_0x8;
+    while (!bVar8) {
+      other = (*param_1)(&local_138,pvVar7);
       contextual_search::contextual_search_broadcast::contextual_search_broadcast
                 (&local_218.m_payload);
       local_218.m_errorCode._Myval = 0;
@@ -3564,20 +3557,20 @@ vector<xbox::services::contextual_search::contextual_search_broadcast,std::alloc
       local_218.m_errorMessage._24_8_ = 0xf;
       local_218.m_errorMessage._0_1_ = 0;
       xbox_live_result<xbox::services::contextual_search::contextual_search_broadcast>::operator=
-                (&local_218,pxVar5);
+                (&local_218,other);
       if (0xf < (ulonglong)local_138.m_errorMessage._24_8_) {
-        uVar7 = local_138.m_errorMessage._24_8_ + 1;
+        uVar6 = local_138.m_errorMessage._24_8_ + 1;
         pvVar1 = (void *)CONCAT71(local_138.m_errorMessage._1_7_,local_138.m_errorMessage._0_1_);
-        pvVar6 = pvVar1;
-        if (0xfff < uVar7) {
-          uVar7 = local_138.m_errorMessage._24_8_ + 0x28;
-          pvVar6 = *(void **)((longlong)pvVar1 + -8);
-          if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar6))) {
+        pvVar5 = pvVar1;
+        if (0xfff < uVar6) {
+          uVar6 = local_138.m_errorMessage._24_8_ + 0x28;
+          pvVar5 = *(void **)((longlong)pvVar1 + -8);
+          if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar5))) {
                     /* WARNING: Subroutine does not return */
             _invalid_parameter_noinfo_noreturn();
           }
         }
-        ::operator_delete(pvVar6,uVar7);
+        ::operator_delete(pvVar5,uVar6);
       }
       local_138.m_errorMessage._16_8_ = 0;
       local_138.m_errorMessage._24_8_ = 0xf;
@@ -3603,26 +3596,26 @@ vector<xbox::services::contextual_search::contextual_search_broadcast,std::alloc
         local_258._8_8_ = local_258._8_8_ + 0xb0;
       }
       if (0xf < (ulonglong)local_218.m_errorMessage._24_8_) {
-        uVar7 = local_218.m_errorMessage._24_8_ + 1;
+        uVar6 = local_218.m_errorMessage._24_8_ + 1;
         pvVar1 = (void *)CONCAT71(local_218.m_errorMessage._1_7_,local_218.m_errorMessage._0_1_);
-        pvVar6 = pvVar1;
-        if (0xfff < uVar7) {
-          uVar7 = local_218.m_errorMessage._24_8_ + 0x28;
-          pvVar6 = *(void **)((longlong)pvVar1 + -8);
-          if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar6))) {
+        pvVar5 = pvVar1;
+        if (0xfff < uVar6) {
+          uVar6 = local_218.m_errorMessage._24_8_ + 0x28;
+          pvVar5 = *(void **)((longlong)pvVar1 + -8);
+          if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar5))) {
                     /* WARNING: Subroutine does not return */
             _invalid_parameter_noinfo_noreturn();
           }
         }
-        ::operator_delete(pvVar6,uVar7);
+        ::operator_delete(pvVar5,uVar6);
       }
       local_218.m_errorMessage._16_8_ = 0;
       local_218.m_errorMessage._24_8_ = 0xf;
       local_218.m_errorMessage._0_1_ = 0;
       contextual_search::contextual_search_broadcast::~contextual_search_broadcast
                 (&local_218.m_payload);
-      pvVar8 = pvVar8 + 1;
-      bVar9 = pvVar8 == *(value **)&(paVar4->m_elements).field_0x8;
+      pvVar7 = pvVar7 + 1;
+      bVar8 = pvVar7 == *(value **)&(paVar4->m_elements).field_0x8;
     }
     *(undefined8 *)__return_storage_ptr__ = local_258._0_8_;
     *(undefined8 *)&__return_storage_ptr__->field_0x8 = local_258._8_8_;
@@ -3670,7 +3663,7 @@ vector<xbox::services::contextual_search::contextual_search_broadcast,std::alloc
 
 void __cdecl
 Concurrency::details::_ScheduleFuncWithAutoInline
-          (function<void___cdecl(void)> *param_1,_TaskInliningMode param_2)
+          (function<void___cdecl(void)> *_Func,_TaskInliningMode _InliningMode)
 
 {
   int *piVar1;
@@ -3696,14 +3689,14 @@ Concurrency::details::_ScheduleFuncWithAutoInline
   }
   else {
     ppuVar7[7] = (undefined *)0x0;
-    puVar4 = *(undefined8 **)&param_1->field_0x38;
+    puVar4 = *(undefined8 **)&_Func->field_0x38;
     local_res20 = ppuVar7;
     if (puVar4 != (undefined8 *)0x0) {
       puVar8 = (undefined *)(**(code **)*puVar4)(puVar4,ppuVar7);
       ppuVar7[7] = puVar8;
     }
   }
-  if (param_2 != _ForceInline) {
+  if (_InliningMode != _ForceInline) {
     psVar9 = get_ambient_scheduler();
     plVar10 = (longlong *)0x0;
     if (*(longlong *)&psVar9->field_0x8 != 0) {
@@ -3764,36 +3757,36 @@ Concurrency::details::
 _ResultHolder<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>
 ::Set(_ResultHolder<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>
       *this,xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>
-            *param_1)
+            *_type)
 
 {
   basic_string<char,std::char_traits<char>,std::allocator<char>_> *this_00;
   error_category *peVar1;
   undefined4 uVar2;
-  basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar3;
+  basic_string<char,std::char_traits<char>,std::allocator<char>_> *_Ptr;
   forward_iterator_tag local_res8;
   
-  if (&this->_Result != param_1) {
+  if (&this->_Result != _type) {
     std::
     vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>
     ::_Assign_range<xbox::services::contextual_search::contextual_search_broadcast_*>
               ((vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>
-                *)this,*(contextual_search_broadcast **)&param_1->m_payload,
-               *(contextual_search_broadcast **)&(param_1->m_payload).field_0x8,local_res8);
+                *)this,*(contextual_search_broadcast **)&_type->m_payload,
+               *(contextual_search_broadcast **)&(_type->m_payload).field_0x8,local_res8);
   }
-  uVar2 = *(undefined4 *)&(param_1->m_errorCode).field_0x4;
-  peVar1 = (param_1->m_errorCode)._Mycat;
-  pbVar3 = &param_1->m_errorMessage;
+  uVar2 = *(undefined4 *)&(_type->m_errorCode).field_0x4;
+  peVar1 = (_type->m_errorCode)._Mycat;
+  _Ptr = &_type->m_errorMessage;
   this_00 = &(this->_Result).m_errorMessage;
-  (this->_Result).m_errorCode._Myval = (param_1->m_errorCode)._Myval;
+  (this->_Result).m_errorCode._Myval = (_type->m_errorCode)._Myval;
   *(undefined4 *)&(this->_Result).m_errorCode.field_0x4 = uVar2;
   (this->_Result).m_errorCode._Mycat = peVar1;
-  if (this_00 != pbVar3) {
-    if (0xf < *(ulonglong *)&(param_1->m_errorMessage).field_0x18) {
-      pbVar3 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)pbVar3;
+  if (this_00 != _Ptr) {
+    if (0xf < *(ulonglong *)&(_type->m_errorMessage).field_0x18) {
+      _Ptr = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)_Ptr;
     }
     std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::assign
-              (this_00,(char *)pbVar3,*(ulong64 *)&(param_1->m_errorMessage).field_0x10);
+              (this_00,(char *)_Ptr,*(ulong64 *)&(_type->m_errorMessage).field_0x10);
   }
   return;
 }
@@ -3809,81 +3802,80 @@ vector<xbox::services::contextual_search::contextual_config_result_metadata,std:
 vector<xbox::services::contextual_search::contextual_config_result_metadata,std::allocator<xbox::services::contextual_search::contextual_config_result_metadata>_>
           (vector<xbox::services::contextual_search::contextual_config_result_metadata,std::allocator<xbox::services::contextual_search::contextual_config_result_metadata>_>
            *this,vector<xbox::services::contextual_search::contextual_config_result_metadata,std::allocator<xbox::services::contextual_search::contextual_config_result_metadata>_>
-                 *param_1)
+                 *_Right)
 
 {
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar1;
   void *pvVar2;
   longlong lVar3;
+  ulonglong size;
   ulonglong uVar4;
-  ulonglong uVar5;
-  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar6;
-  contextual_config_result_metadata *this_00;
+  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *_Right_00;
+  contextual_config_result_metadata *_First;
   
-  this_00 = (contextual_config_result_metadata *)0x0;
+  _First = (contextual_config_result_metadata *)0x0;
   *(undefined8 *)this = 0;
   *(undefined8 *)&this->field_0x8 = 0;
   *(undefined8 *)&this->field_0x10 = 0;
-  lVar3 = *(longlong *)&param_1->field_0x8 - *(longlong *)param_1;
+  lVar3 = *(longlong *)&_Right->field_0x8 - *(longlong *)_Right;
   lVar3 = SUB168(SEXT816(-0x7777777777777777) * SEXT816(lVar3),8) + lVar3;
-  uVar5 = (lVar3 >> 6) - (lVar3 >> 0x3f);
-  if (uVar5 != 0) {
-    if (0x222222222222222 < uVar5) {
+  uVar4 = (lVar3 >> 6) - (lVar3 >> 0x3f);
+  if (uVar4 != 0) {
+    if (0x222222222222222 < uVar4) {
                     /* WARNING: Subroutine does not return */
       _Xlength();
     }
-    uVar5 = uVar5 * 0x78;
-    if (uVar5 < 0x1000) {
-      if (uVar5 != 0) {
-        this_00 = ::operator_new(uVar5);
+    uVar4 = uVar4 * 0x78;
+    if (uVar4 < 0x1000) {
+      if (uVar4 != 0) {
+        _First = ::operator_new(uVar4);
       }
     }
     else {
-      uVar4 = uVar5 + 0x27;
-      if (uVar4 <= uVar5) {
-        uVar4 = 0xffffffffffffffff;
+      size = uVar4 + 0x27;
+      if (size <= uVar4) {
+        size = 0xffffffffffffffff;
       }
-      pvVar2 = ::operator_new(uVar4);
+      pvVar2 = ::operator_new(size);
       if (pvVar2 == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
-      this_00 = (contextual_config_result_metadata *)((longlong)pvVar2 + 0x27U & 0xffffffffffffffe0)
-      ;
-      this_00[-1].m_rangeMax = (ulong64)pvVar2;
+      _First = (contextual_config_result_metadata *)((longlong)pvVar2 + 0x27U & 0xffffffffffffffe0);
+      _First[-1].m_rangeMax = (ulong64)pvVar2;
     }
-    *(contextual_config_result_metadata **)this = this_00;
-    *(contextual_config_result_metadata **)&this->field_0x8 = this_00;
-    *(ulonglong *)&this->field_0x10 = *(longlong *)this + uVar5;
+    *(contextual_config_result_metadata **)this = _First;
+    *(contextual_config_result_metadata **)&this->field_0x8 = _First;
+    *(ulonglong *)&this->field_0x10 = *(longlong *)this + uVar4;
     pbVar1 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)
-              &param_1->field_0x8;
-    for (pbVar6 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)
-                   param_1; pbVar6 != pbVar1;
-        pbVar6 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
-                 &pbVar6[3].field_0x18) {
+              &_Right->field_0x8;
+    for (_Right_00 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)
+                      _Right; _Right_00 != pbVar1;
+        _Right_00 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
+                    &_Right_00[3].field_0x18) {
       basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
       basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-                (&this_00->m_name,pbVar6);
+                (&_First->m_name,_Right_00);
       basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
       basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-                (&this_00->m_displayName,pbVar6 + 1);
-      this_00->m_filter = *(bool *)(pbVar6 + 2);
-      this_00->m_sort = (bool)pbVar6[2].field_0x1;
-      this_00->m_type = *(contextual_search_stat_display_type *)&pbVar6[2].field_0x4;
+                (&_First->m_displayName,_Right_00 + 1);
+      _First->m_filter = *(bool *)(_Right_00 + 2);
+      _First->m_sort = (bool)_Right_00[2].field_0x1;
+      _First->m_type = *(contextual_search_stat_display_type *)&_Right_00[2].field_0x4;
       basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
       basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-                (&this_00->m_setName,
+                (&_First->m_setName,
                  (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
-                 &pbVar6[2].field_0x8);
-      this_00->m_rangeMin = *(ulong64 *)&pbVar6[3].field_0x8;
-      this_00->m_rangeMax = *(ulong64 *)&pbVar6[3].field_0x10;
-      this_00 = this_00 + 1;
+                 &_Right_00[2].field_0x8);
+      _First->m_rangeMin = *(ulong64 *)&_Right_00[3].field_0x8;
+      _First->m_rangeMax = *(ulong64 *)&_Right_00[3].field_0x10;
+      _First = _First + 1;
     }
     _Destroy_range<std::allocator<xbox::services::contextual_search::contextual_config_result_metadata>_>
-              (this_00,this_00,
+              (_First,_First,
                (allocator<xbox::services::contextual_search::contextual_config_result_metadata> *)
                this);
-    *(contextual_config_result_metadata **)&this->field_0x8 = this_00;
+    *(contextual_config_result_metadata **)&this->field_0x8 = _First;
   }
   return this;
 }
@@ -3899,67 +3891,67 @@ vector<xbox::services::contextual_search::contextual_config_result_set,std::allo
 vector<xbox::services::contextual_search::contextual_config_result_set,std::allocator<xbox::services::contextual_search::contextual_config_result_set>_>
           (vector<xbox::services::contextual_search::contextual_config_result_set,std::allocator<xbox::services::contextual_search::contextual_config_result_set>_>
            *this,vector<xbox::services::contextual_search::contextual_config_result_set,std::allocator<xbox::services::contextual_search::contextual_config_result_set>_>
-                 *param_1)
+                 *_Right)
 
 {
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar1;
   void *pvVar2;
+  ulonglong size;
   ulonglong uVar3;
-  ulonglong uVar4;
-  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar5;
-  contextual_config_result_set *this_00;
+  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *_Right_00;
+  contextual_config_result_set *_First;
   
-  this_00 = (contextual_config_result_set *)0x0;
+  _First = (contextual_config_result_set *)0x0;
   *(undefined8 *)this = 0;
   *(undefined8 *)&this->field_0x8 = 0;
   *(undefined8 *)&this->field_0x10 = 0;
-  uVar4 = (*(longlong *)&param_1->field_0x8 - *(longlong *)param_1) / 0x60;
-  if (uVar4 != 0) {
-    if (0x2aaaaaaaaaaaaaa < uVar4) {
+  uVar3 = (*(longlong *)&_Right->field_0x8 - *(longlong *)_Right) / 0x60;
+  if (uVar3 != 0) {
+    if (0x2aaaaaaaaaaaaaa < uVar3) {
                     /* WARNING: Subroutine does not return */
       _Xlength();
     }
-    uVar4 = uVar4 * 0x60;
-    if (uVar4 < 0x1000) {
-      if (uVar4 != 0) {
-        this_00 = ::operator_new(uVar4);
+    uVar3 = uVar3 * 0x60;
+    if (uVar3 < 0x1000) {
+      if (uVar3 != 0) {
+        _First = ::operator_new(uVar3);
       }
     }
     else {
-      uVar3 = uVar4 + 0x27;
-      if (uVar3 <= uVar4) {
-        uVar3 = 0xffffffffffffffff;
+      size = uVar3 + 0x27;
+      if (size <= uVar3) {
+        size = 0xffffffffffffffff;
       }
-      pvVar2 = ::operator_new(uVar3);
+      pvVar2 = ::operator_new(size);
       if (pvVar2 == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
-      this_00 = (contextual_config_result_set *)((longlong)pvVar2 + 0x27U & 0xffffffffffffffe0);
-      *(void **)&this_00[-1].m_values.field_0x38 = pvVar2;
+      _First = (contextual_config_result_set *)((longlong)pvVar2 + 0x27U & 0xffffffffffffffe0);
+      *(void **)&_First[-1].m_values.field_0x38 = pvVar2;
     }
-    *(contextual_config_result_set **)this = this_00;
-    *(contextual_config_result_set **)&this->field_0x8 = this_00;
-    *(ulonglong *)&this->field_0x10 = *(longlong *)this + uVar4;
+    *(contextual_config_result_set **)this = _First;
+    *(contextual_config_result_set **)&this->field_0x8 = _First;
+    *(ulonglong *)&this->field_0x10 = *(longlong *)this + uVar3;
     pbVar1 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)
-              &param_1->field_0x8;
-    for (pbVar5 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)
-                   param_1; pbVar5 != pbVar1; pbVar5 = pbVar5 + 3) {
+              &_Right->field_0x8;
+    for (_Right_00 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)
+                      _Right; _Right_00 != pbVar1; _Right_00 = _Right_00 + 3) {
       basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
       basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-                (&this_00->m_name,pbVar5);
+                (&_First->m_name,_Right_00);
       unordered_map<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::hash<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::equal_to<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>_>
       ::
       unordered_map<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::hash<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::equal_to<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>_>
-                (&this_00->m_values,
+                (&_First->m_values,
                  (unordered_map<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::hash<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::equal_to<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>_>
-                  *)(pbVar5 + 1));
-      this_00 = this_00 + 1;
+                  *)(_Right_00 + 1));
+      _First = _First + 1;
     }
     _Destroy_range<std::allocator<xbox::services::contextual_search::contextual_config_result_set>_>
-              (this_00,this_00,
+              (_First,_First,
                (allocator<xbox::services::contextual_search::contextual_config_result_set> *)this);
-    *(contextual_config_result_set **)&this->field_0x8 = this_00;
+    *(contextual_config_result_set **)&this->field_0x8 = _First;
   }
   return this;
 }
@@ -3975,21 +3967,21 @@ vector<xbox::services::contextual_search::contextual_config_result_stat,std::all
 vector<xbox::services::contextual_search::contextual_config_result_stat,std::allocator<xbox::services::contextual_search::contextual_config_result_stat>_>
           (vector<xbox::services::contextual_search::contextual_config_result_stat,std::allocator<xbox::services::contextual_search::contextual_config_result_stat>_>
            *this,vector<xbox::services::contextual_search::contextual_config_result_stat,std::allocator<xbox::services::contextual_search::contextual_config_result_stat>_>
-                 *param_1)
+                 *_Right)
 
 {
   ulonglong uVar1;
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar2;
   void *pvVar3;
-  ulonglong uVar4;
-  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar5;
-  contextual_config_result_stat *this_00;
+  ulonglong size;
+  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *_Right_00;
+  contextual_config_result_stat *_First;
   
-  this_00 = (contextual_config_result_stat *)0x0;
+  _First = (contextual_config_result_stat *)0x0;
   *(undefined8 *)this = 0;
   *(undefined8 *)&this->field_0x8 = 0;
   *(undefined8 *)&this->field_0x10 = 0;
-  uVar1 = (*(longlong *)&param_1->field_0x8 - *(longlong *)param_1) / 0x48;
+  uVar1 = (*(longlong *)&_Right->field_0x8 - *(longlong *)_Right) / 0x48;
   if (uVar1 != 0) {
     if (0x38e38e38e38e38e < uVar1) {
                     /* WARNING: Subroutine does not return */
@@ -3998,44 +3990,44 @@ vector<xbox::services::contextual_search::contextual_config_result_stat,std::all
     uVar1 = uVar1 * 0x48;
     if (uVar1 < 0x1000) {
       if (uVar1 != 0) {
-        this_00 = ::operator_new(uVar1);
+        _First = ::operator_new(uVar1);
       }
     }
     else {
-      uVar4 = uVar1 + 0x27;
-      if (uVar4 <= uVar1) {
-        uVar4 = 0xffffffffffffffff;
+      size = uVar1 + 0x27;
+      if (size <= uVar1) {
+        size = 0xffffffffffffffff;
       }
-      pvVar3 = ::operator_new(uVar4);
+      pvVar3 = ::operator_new(size);
       if (pvVar3 == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
-      this_00 = (contextual_config_result_stat *)((longlong)pvVar3 + 0x27U & 0xffffffffffffffe0);
-      *(void **)&this_00[-1].m_visibility = pvVar3;
+      _First = (contextual_config_result_stat *)((longlong)pvVar3 + 0x27U & 0xffffffffffffffe0);
+      *(void **)&_First[-1].m_visibility = pvVar3;
     }
-    *(contextual_config_result_stat **)this = this_00;
-    *(contextual_config_result_stat **)&this->field_0x8 = this_00;
+    *(contextual_config_result_stat **)this = _First;
+    *(contextual_config_result_stat **)&this->field_0x8 = _First;
     *(ulonglong *)&this->field_0x10 = *(longlong *)this + uVar1;
     pbVar2 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)
-              &param_1->field_0x8;
-    for (pbVar5 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)
-                   param_1; pbVar5 != pbVar2;
-        pbVar5 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
-                 &pbVar5[2].field_0x8) {
+              &_Right->field_0x8;
+    for (_Right_00 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)
+                      _Right; _Right_00 != pbVar2;
+        _Right_00 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
+                    &_Right_00[2].field_0x8) {
       basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
       basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-                (&this_00->m_name,pbVar5);
+                (&_First->m_name,_Right_00);
       basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
       basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-                (&this_00->m_type,pbVar5 + 1);
-      this_00->m_visibility = *(contextual_search_stat_visibility *)(pbVar5 + 2);
-      this_00 = this_00 + 1;
+                (&_First->m_type,_Right_00 + 1);
+      _First->m_visibility = *(contextual_search_stat_visibility *)(_Right_00 + 2);
+      _First = _First + 1;
     }
     _Destroy_range<std::allocator<xbox::services::contextual_search::contextual_config_result_stat>_>
-              (this_00,this_00,
+              (_First,_First,
                (allocator<xbox::services::contextual_search::contextual_config_result_stat> *)this);
-    *(contextual_config_result_stat **)&this->field_0x8 = this_00;
+    *(contextual_config_result_stat **)&this->field_0x8 = _First;
   }
   return this;
 }
@@ -4051,32 +4043,32 @@ vector<xbox::services::contextual_search::contextual_search_broadcast,std::alloc
 vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>
           (vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>
            *this,vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>
-                 *param_1)
+                 *_Right)
 
 {
-  ulonglong uVar1;
-  contextual_search_broadcast *pcVar2;
+  ulonglong _Count;
+  contextual_search_broadcast *pcVar1;
   
   *(undefined8 *)this = 0;
   *(undefined8 *)&this->field_0x8 = 0;
   *(undefined8 *)&this->field_0x10 = 0;
-  uVar1 = (*(longlong *)&param_1->field_0x8 - *(longlong *)param_1) / 0xb0;
-  if (uVar1 != 0) {
-    if (0x1745d1745d1745d < uVar1) {
+  _Count = (*(longlong *)&_Right->field_0x8 - *(longlong *)_Right) / 0xb0;
+  if (_Count != 0) {
+    if (0x1745d1745d1745d < _Count) {
                     /* WARNING: Subroutine does not return */
       _Xlength();
     }
-    pcVar2 = allocator<xbox::services::contextual_search::contextual_search_broadcast>::allocate
+    pcVar1 = allocator<xbox::services::contextual_search::contextual_search_broadcast>::allocate
                        ((allocator<xbox::services::contextual_search::contextual_search_broadcast> *
-                        )this,uVar1);
-    *(contextual_search_broadcast **)this = pcVar2;
-    *(contextual_search_broadcast **)&this->field_0x8 = pcVar2;
-    *(ulonglong *)&this->field_0x10 = uVar1 * 0xb0 + *(longlong *)this;
-    pcVar2 = _Ucopy<xbox::services::contextual_search::contextual_search_broadcast_*>
-                       (this,*(contextual_search_broadcast **)param_1,
-                        *(contextual_search_broadcast **)&param_1->field_0x8,
+                        )this,_Count);
+    *(contextual_search_broadcast **)this = pcVar1;
+    *(contextual_search_broadcast **)&this->field_0x8 = pcVar1;
+    *(ulonglong *)&this->field_0x10 = _Count * 0xb0 + *(longlong *)this;
+    pcVar1 = _Ucopy<xbox::services::contextual_search::contextual_search_broadcast_*>
+                       (this,*(contextual_search_broadcast **)_Right,
+                        *(contextual_search_broadcast **)&_Right->field_0x8,
                         *(contextual_search_broadcast **)this);
-    *(contextual_search_broadcast **)&this->field_0x8 = pcVar2;
+    *(contextual_search_broadcast **)&this->field_0x8 = pcVar1;
   }
   return this;
 }
@@ -4092,7 +4084,7 @@ vector<xbox::services::contextual_search::contextual_search_game_clip,std::alloc
 vector<xbox::services::contextual_search::contextual_search_game_clip,std::allocator<xbox::services::contextual_search::contextual_search_game_clip>_>
           (vector<xbox::services::contextual_search::contextual_search_game_clip,std::allocator<xbox::services::contextual_search::contextual_search_game_clip>_>
            *this,vector<xbox::services::contextual_search::contextual_search_game_clip,std::allocator<xbox::services::contextual_search::contextual_search_game_clip>_>
-                 *param_1)
+                 *_Right)
 
 {
   bool bVar1;
@@ -4101,11 +4093,11 @@ vector<xbox::services::contextual_search::contextual_search_game_clip,std::alloc
   *(undefined8 *)this = 0;
   *(undefined8 *)&this->field_0x8 = 0;
   *(undefined8 *)&this->field_0x10 = 0;
-  bVar1 = _Buy(this,(*(longlong *)&param_1->field_0x8 - *(longlong *)param_1) / 0xe0);
+  bVar1 = _Buy(this,(*(longlong *)&_Right->field_0x8 - *(longlong *)_Right) / 0xe0);
   if (bVar1) {
     pcVar2 = _Ucopy<xbox::services::contextual_search::contextual_search_game_clip_*>
-                       (this,*(contextual_search_game_clip **)param_1,
-                        *(contextual_search_game_clip **)&param_1->field_0x8,
+                       (this,*(contextual_search_game_clip **)_Right,
+                        *(contextual_search_game_clip **)&_Right->field_0x8,
                         *(contextual_search_game_clip **)this);
     *(contextual_search_game_clip **)&this->field_0x8 = pcVar2;
   }
@@ -4123,7 +4115,7 @@ vector<xbox::services::contextual_search::contextual_search_game_clip_stat,std::
 vector<xbox::services::contextual_search::contextual_search_game_clip_stat,std::allocator<xbox::services::contextual_search::contextual_search_game_clip_stat>_>
           (vector<xbox::services::contextual_search::contextual_search_game_clip_stat,std::allocator<xbox::services::contextual_search::contextual_search_game_clip_stat>_>
            *this,vector<xbox::services::contextual_search::contextual_search_game_clip_stat,std::allocator<xbox::services::contextual_search::contextual_search_game_clip_stat>_>
-                 *param_1)
+                 *_Right)
 
 {
   bool bVar1;
@@ -4132,11 +4124,11 @@ vector<xbox::services::contextual_search::contextual_search_game_clip_stat,std::
   *(undefined8 *)this = 0;
   *(undefined8 *)&this->field_0x8 = 0;
   *(undefined8 *)&this->field_0x10 = 0;
-  bVar1 = _Buy(this,(*(longlong *)&param_1->field_0x8 - *(longlong *)param_1) / 0xa0);
+  bVar1 = _Buy(this,(*(longlong *)&_Right->field_0x8 - *(longlong *)_Right) / 0xa0);
   if (bVar1) {
     pcVar2 = _Ucopy<xbox::services::contextual_search::contextual_search_game_clip_stat_*>
-                       (this,*(contextual_search_game_clip_stat **)param_1,
-                        *(contextual_search_game_clip_stat **)&param_1->field_0x8,
+                       (this,*(contextual_search_game_clip_stat **)_Right,
+                        *(contextual_search_game_clip_stat **)&_Right->field_0x8,
                         *(contextual_search_game_clip_stat **)this);
     *(contextual_search_game_clip_stat **)&this->field_0x8 = pcVar2;
   }
@@ -4154,7 +4146,7 @@ vector<xbox::services::contextual_search::contextual_search_game_clip_thumbnail,
 vector<xbox::services::contextual_search::contextual_search_game_clip_thumbnail,std::allocator<xbox::services::contextual_search::contextual_search_game_clip_thumbnail>_>
           (vector<xbox::services::contextual_search::contextual_search_game_clip_thumbnail,std::allocator<xbox::services::contextual_search::contextual_search_game_clip_thumbnail>_>
            *this,vector<xbox::services::contextual_search::contextual_search_game_clip_thumbnail,std::allocator<xbox::services::contextual_search::contextual_search_game_clip_thumbnail>_>
-                 *param_1)
+                 *_Right)
 
 {
   bool bVar1;
@@ -4164,13 +4156,13 @@ vector<xbox::services::contextual_search::contextual_search_game_clip_thumbnail,
   *(undefined8 *)this = 0;
   *(undefined8 *)&this->field_0x8 = 0;
   *(undefined8 *)&this->field_0x10 = 0;
-  lVar3 = *(longlong *)&param_1->field_0x8 - *(longlong *)param_1;
+  lVar3 = *(longlong *)&_Right->field_0x8 - *(longlong *)_Right;
   lVar3 = SUB168(SEXT816(-0x7bdef7bdef7bdef7) * SEXT816(lVar3),8) + lVar3;
   bVar1 = _Buy(this,(lVar3 >> 7) - (lVar3 >> 0x3f));
   if (bVar1) {
     pcVar2 = _Ucopy<xbox::services::contextual_search::contextual_search_game_clip_thumbnail_*>
-                       (this,*(contextual_search_game_clip_thumbnail **)param_1,
-                        *(contextual_search_game_clip_thumbnail **)&param_1->field_0x8,
+                       (this,*(contextual_search_game_clip_thumbnail **)_Right,
+                        *(contextual_search_game_clip_thumbnail **)&_Right->field_0x8,
                         *(contextual_search_game_clip_thumbnail **)this);
     *(contextual_search_game_clip_thumbnail **)&this->field_0x8 = pcVar2;
   }
@@ -4188,7 +4180,7 @@ vector<xbox::services::contextual_search::contextual_search_game_clip_uri_info,s
 vector<xbox::services::contextual_search::contextual_search_game_clip_uri_info,std::allocator<xbox::services::contextual_search::contextual_search_game_clip_uri_info>_>
           (vector<xbox::services::contextual_search::contextual_search_game_clip_uri_info,std::allocator<xbox::services::contextual_search::contextual_search_game_clip_uri_info>_>
            *this,vector<xbox::services::contextual_search::contextual_search_game_clip_uri_info,std::allocator<xbox::services::contextual_search::contextual_search_game_clip_uri_info>_>
-                 *param_1)
+                 *_Right)
 
 {
   bool bVar1;
@@ -4197,11 +4189,11 @@ vector<xbox::services::contextual_search::contextual_search_game_clip_uri_info,s
   *(undefined8 *)this = 0;
   *(undefined8 *)&this->field_0x8 = 0;
   *(undefined8 *)&this->field_0x10 = 0;
-  bVar1 = _Buy(this,*(longlong *)&param_1->field_0x8 - *(longlong *)param_1 >> 8);
+  bVar1 = _Buy(this,*(longlong *)&_Right->field_0x8 - *(longlong *)_Right >> 8);
   if (bVar1) {
     pcVar2 = _Ucopy<xbox::services::contextual_search::contextual_search_game_clip_uri_info_*>
-                       (this,*(contextual_search_game_clip_uri_info **)param_1,
-                        *(contextual_search_game_clip_uri_info **)&param_1->field_0x8,
+                       (this,*(contextual_search_game_clip_uri_info **)_Right,
+                        *(contextual_search_game_clip_uri_info **)&_Right->field_0x8,
                         *(contextual_search_game_clip_uri_info **)this);
     *(contextual_search_game_clip_uri_info **)&this->field_0x8 = pcVar2;
   }
@@ -4379,8 +4371,8 @@ xbox_live_result<std::vector<xbox::services::contextual_search::contextual_searc
   int iVar10;
   xbox_services_error_code_category_impl *pxVar11;
   basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar12;
-  void *pvVar13;
-  ulong64 uVar14;
+  void *ptr;
+  ulong64 size;
   undefined1 auStack_88 [40];
   basic_string<char,std::char_traits<char>,std::allocator<char>_> local_60;
   error_category *local_40;
@@ -4439,17 +4431,17 @@ xbox_live_result<std::vector<xbox::services::contextual_search::contextual_searc
     uVar3 = *(ulonglong *)&pbVar12->field_0x18;
     if (0xf < uVar3) {
       pvVar4 = *(void **)pbVar12;
-      uVar14 = uVar3 + 1;
-      pvVar13 = pvVar4;
-      if (0xfff < uVar14) {
-        uVar14 = uVar3 + 0x28;
-        pvVar13 = *(void **)((longlong)pvVar4 + -8);
-        if (0x1f < (ulonglong)((longlong)pvVar4 + (-8 - (longlong)pvVar13))) {
+      size = uVar3 + 1;
+      ptr = pvVar4;
+      if (0xfff < size) {
+        size = uVar3 + 0x28;
+        ptr = *(void **)((longlong)pvVar4 + -8);
+        if (0x1f < (ulonglong)((longlong)pvVar4 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar13,uVar14);
+      ::operator_delete(ptr,size);
     }
     *(undefined8 *)&pbVar12->field_0x10 = 0;
     *(undefined8 *)&pbVar12->field_0x18 = 0xf;
@@ -4543,8 +4535,8 @@ xbox_live_result<std::vector<xbox::services::contextual_search::contextual_searc
   int iVar10;
   xbox_services_error_code_category_impl *pxVar11;
   basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar12;
-  void *pvVar13;
-  ulong64 uVar14;
+  void *ptr;
+  ulong64 size;
   undefined1 auStack_88 [40];
   basic_string<char,std::char_traits<char>,std::allocator<char>_> local_60;
   error_category *local_40;
@@ -4603,17 +4595,17 @@ xbox_live_result<std::vector<xbox::services::contextual_search::contextual_searc
     uVar3 = *(ulonglong *)&pbVar12->field_0x18;
     if (0xf < uVar3) {
       pvVar4 = *(void **)pbVar12;
-      uVar14 = uVar3 + 1;
-      pvVar13 = pvVar4;
-      if (0xfff < uVar14) {
-        uVar14 = uVar3 + 0x28;
-        pvVar13 = *(void **)((longlong)pvVar4 + -8);
-        if (0x1f < (ulonglong)((longlong)pvVar4 + (-8 - (longlong)pvVar13))) {
+      size = uVar3 + 1;
+      ptr = pvVar4;
+      if (0xfff < size) {
+        size = uVar3 + 0x28;
+        ptr = *(void **)((longlong)pvVar4 + -8);
+        if (0x1f < (ulonglong)((longlong)pvVar4 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar13,uVar14);
+      ::operator_delete(ptr,size);
     }
     *(undefined8 *)&pbVar12->field_0x10 = 0;
     *(undefined8 *)&pbVar12->field_0x18 = 0xf;
@@ -4705,11 +4697,11 @@ generate_xbox_live_result<xbox::services::contextual_search::contextual_search_g
   undefined8 uVar8;
   undefined4 uVar9;
   int iVar10;
-  contextual_search_game_clips_result *this;
+  contextual_search_game_clips_result *__that;
   xbox_services_error_code_category_impl *pxVar11;
   basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar12;
-  void *pvVar13;
-  ulong64 uVar14;
+  void *ptr;
+  ulong64 size;
   undefined1 auStack_d8 [40];
   undefined8 local_b0;
   basic_string<char,std::char_traits<char>,std::allocator<char>_> local_a8;
@@ -4722,11 +4714,11 @@ generate_xbox_live_result<xbox::services::contextual_search::contextual_search_g
   local_30 = __security_cookie ^ (ulonglong)auStack_d8;
   local_38 = param_1;
   if ((param_1->m_errorCode)._Myval != 0) {
-    this = contextual_search::contextual_search_game_clips_result::
-           contextual_search_game_clips_result(&local_88);
-    contextual_search::contextual_search_game_clips_result::operator=(&param_1->m_payload,this);
+    __that = contextual_search::contextual_search_game_clips_result::
+             contextual_search_game_clips_result(&local_88);
+    contextual_search::contextual_search_game_clips_result::operator=(&param_1->m_payload,__that);
     contextual_search::contextual_search_game_clips_result::~contextual_search_game_clips_result
-              (this);
+              (__that);
   }
   lVar2 = *(longlong *)param_2;
   pxVar11 = xbox_services_error_code_category();
@@ -4758,17 +4750,17 @@ generate_xbox_live_result<xbox::services::contextual_search::contextual_search_g
     uVar3 = *(ulonglong *)&pbVar12->field_0x18;
     if (0xf < uVar3) {
       pvVar4 = *(void **)pbVar12;
-      uVar14 = uVar3 + 1;
-      pvVar13 = pvVar4;
-      if (0xfff < uVar14) {
-        uVar14 = uVar3 + 0x28;
-        pvVar13 = *(void **)((longlong)pvVar4 + -8);
-        if (0x1f < (ulonglong)((longlong)pvVar4 + (-8 - (longlong)pvVar13))) {
+      size = uVar3 + 1;
+      ptr = pvVar4;
+      if (0xfff < size) {
+        size = uVar3 + 0x28;
+        ptr = *(void **)((longlong)pvVar4 + -8);
+        if (0x1f < (ulonglong)((longlong)pvVar4 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar13,uVar14);
+      ::operator_delete(ptr,size);
     }
     *(undefined8 *)&pbVar12->field_0x10 = 0;
     *(undefined8 *)&pbVar12->field_0x18 = 0xf;
@@ -5038,27 +5030,27 @@ undefined *
 
 {
   error_category *peVar1;
-  xbox_live_error_code xVar2;
-  char *pcVar3;
-  basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar4;
-  error_code *peVar5;
+  xbox_live_error_code _Errcode;
+  char *_Ptr;
+  basic_string<char,std::char_traits<char>,std::allocator<char>_> *errorMessage;
+  error_code *peVar2;
   
-  xVar2 = xbox::services::utils::convert_exception_to_xbox_live_error_code();
-  pcVar3 = (char *)(**(code **)(**(longlong **)(param_2 + 0x48) + 8))();
-  pbVar4 = std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::
-           basic_string<char,std::char_traits<char>,std::allocator<char>_>
-                     ((basic_string<char,std::char_traits<char>,std::allocator<char>_> *)
-                      (param_2 + 0xa8),pcVar3);
-  peVar5 = std::error_code::error_code<enum_xbox::services::xbox_live_error_code,0>
-                     ((error_code *)(param_2 + 0x88),xVar2);
-  peVar1 = peVar5->_Mycat;
-  *(undefined8 *)(param_2 + 0x30) = *(undefined8 *)peVar5;
+  _Errcode = xbox::services::utils::convert_exception_to_xbox_live_error_code();
+  _Ptr = (char *)(**(code **)(**(longlong **)(param_2 + 0x48) + 8))();
+  errorMessage = std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::
+                 basic_string<char,std::char_traits<char>,std::allocator<char>_>
+                           ((basic_string<char,std::char_traits<char>,std::allocator<char>_> *)
+                            (param_2 + 0xa8),_Ptr);
+  peVar2 = std::error_code::error_code<enum_xbox::services::xbox_live_error_code,0>
+                     ((error_code *)(param_2 + 0x88),_Errcode);
+  peVar1 = peVar2->_Mycat;
+  *(undefined8 *)(param_2 + 0x30) = *(undefined8 *)peVar2;
   *(error_category **)(param_2 + 0x38) = peVar1;
   xbox::services::
   xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>::
   xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>
             (*(xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>
-               **)(param_2 + 0x20),(error_code *)(param_2 + 0x30),pbVar4);
+               **)(param_2 + 0x20),(error_code *)(param_2 + 0x30),errorMessage);
   return &DAT_143383165;
 }
 
@@ -5071,28 +5063,28 @@ undefined *
 
 {
   error_category *peVar1;
-  xbox_live_error_code xVar2;
-  char *pcVar3;
-  basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar4;
-  error_code *peVar5;
+  xbox_live_error_code _Errcode;
+  char *_Ptr;
+  basic_string<char,std::char_traits<char>,std::allocator<char>_> *errorMessage;
+  error_code *peVar2;
   
-  xVar2 = xbox::services::utils::convert_exception_to_xbox_live_error_code();
-  pcVar3 = (char *)(**(code **)(**(longlong **)(param_2 + 0x48) + 8))();
-  pbVar4 = std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::
-           basic_string<char,std::char_traits<char>,std::allocator<char>_>
-                     ((basic_string<char,std::char_traits<char>,std::allocator<char>_> *)
-                      (param_2 + 0xa8),pcVar3);
-  peVar5 = std::error_code::error_code<enum_xbox::services::xbox_live_error_code,0>
-                     ((error_code *)(param_2 + 0x88),xVar2);
-  peVar1 = peVar5->_Mycat;
-  *(undefined8 *)(param_2 + 0x30) = *(undefined8 *)peVar5;
+  _Errcode = xbox::services::utils::convert_exception_to_xbox_live_error_code();
+  _Ptr = (char *)(**(code **)(**(longlong **)(param_2 + 0x48) + 8))();
+  errorMessage = std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::
+                 basic_string<char,std::char_traits<char>,std::allocator<char>_>
+                           ((basic_string<char,std::char_traits<char>,std::allocator<char>_> *)
+                            (param_2 + 0xa8),_Ptr);
+  peVar2 = std::error_code::error_code<enum_xbox::services::xbox_live_error_code,0>
+                     ((error_code *)(param_2 + 0x88),_Errcode);
+  peVar1 = peVar2->_Mycat;
+  *(undefined8 *)(param_2 + 0x30) = *(undefined8 *)peVar2;
   *(error_category **)(param_2 + 0x38) = peVar1;
   xbox::services::
   xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>
   ::
   xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>
             (*(xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>
-               **)(param_2 + 0x20),(error_code *)(param_2 + 0x30),pbVar4);
+               **)(param_2 + 0x20),(error_code *)(param_2 + 0x30),errorMessage);
   return &DAT_1433832a5;
 }
 
@@ -5105,28 +5097,28 @@ undefined *
 
 {
   error_category *peVar1;
-  xbox_live_error_code xVar2;
-  char *pcVar3;
-  basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar4;
-  error_code *peVar5;
+  xbox_live_error_code _Errcode;
+  char *_Ptr;
+  basic_string<char,std::char_traits<char>,std::allocator<char>_> *errorMessage;
+  error_code *peVar2;
   
-  xVar2 = xbox::services::utils::convert_exception_to_xbox_live_error_code();
-  pcVar3 = (char *)(**(code **)(**(longlong **)(param_2 + 0x48) + 8))();
-  pbVar4 = std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::
-           basic_string<char,std::char_traits<char>,std::allocator<char>_>
-                     ((basic_string<char,std::char_traits<char>,std::allocator<char>_> *)
-                      (param_2 + 0x90),pcVar3);
-  peVar5 = std::error_code::error_code<enum_xbox::services::xbox_live_error_code,0>
-                     ((error_code *)(param_2 + 0x70),xVar2);
-  peVar1 = peVar5->_Mycat;
-  *(undefined8 *)(param_2 + 0x30) = *(undefined8 *)peVar5;
+  _Errcode = xbox::services::utils::convert_exception_to_xbox_live_error_code();
+  _Ptr = (char *)(**(code **)(**(longlong **)(param_2 + 0x48) + 8))();
+  errorMessage = std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::
+                 basic_string<char,std::char_traits<char>,std::allocator<char>_>
+                           ((basic_string<char,std::char_traits<char>,std::allocator<char>_> *)
+                            (param_2 + 0x90),_Ptr);
+  peVar2 = std::error_code::error_code<enum_xbox::services::xbox_live_error_code,0>
+                     ((error_code *)(param_2 + 0x70),_Errcode);
+  peVar1 = peVar2->_Mycat;
+  *(undefined8 *)(param_2 + 0x30) = *(undefined8 *)peVar2;
   *(error_category **)(param_2 + 0x38) = peVar1;
   xbox::services::
   xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_configured_stat,std::allocator<xbox::services::contextual_search::contextual_search_configured_stat>_>_>
   ::
   xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_configured_stat,std::allocator<xbox::services::contextual_search::contextual_search_configured_stat>_>_>
             (*(xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_configured_stat,std::allocator<xbox::services::contextual_search::contextual_search_configured_stat>_>_>
-               **)(param_2 + 0x20),(error_code *)(param_2 + 0x30),pbVar4);
+               **)(param_2 + 0x20),(error_code *)(param_2 + 0x30),errorMessage);
   return &DAT_1433837a1;
 }
 
@@ -5138,66 +5130,66 @@ undefined *
           (undefined8 param_1,longlong param_2)
 
 {
-  xbox_live_error_code xVar1;
-  void *pvVar2;
-  longlong lVar3;
-  error_category *peVar4;
-  String *pSVar5;
-  wchar_t *pwVar6;
-  basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar7;
-  error_code *peVar8;
-  void *pvVar9;
-  ulonglong uVar10;
-  ulong64 uVar11;
+  xbox_live_error_code _Errcode;
+  void *pvVar1;
+  longlong lVar2;
+  error_category *peVar3;
+  String *pSVar4;
+  wchar_t *_Ptr;
+  basic_string<char,std::char_traits<char>,std::allocator<char>_> *errorMessage;
+  error_code *peVar5;
+  void *ptr;
+  ulonglong size;
+  ulong64 _Count;
   
-  xVar1 = *(xbox_live_error_code *)(*(Message **)(param_2 + 0x50) + 0x40);
-  pSVar5 = Platform::Exception::Message::get(*(Message **)(param_2 + 0x50));
-  *(String **)(param_2 + 0x30) = pSVar5;
-  pwVar6 = (wchar_t *)__Platform_WindowsGetStringRawBuffer(pSVar5,0);
+  _Errcode = *(xbox_live_error_code *)(*(Message **)(param_2 + 0x50) + 0x40);
+  pSVar4 = Platform::Exception::Message::get(*(Message **)(param_2 + 0x50));
+  *(String **)(param_2 + 0x30) = pSVar4;
+  _Ptr = (wchar_t *)__Platform_WindowsGetStringRawBuffer(pSVar4,0);
   *(undefined8 *)(param_2 + 0xf8) = 0;
   *(undefined8 *)(param_2 + 0x100) = 7;
   *(undefined2 *)(param_2 + 0xe8) = 0;
-  uVar11 = 0xffffffffffffffff;
+  _Count = 0xffffffffffffffff;
   do {
-    uVar11 = uVar11 + 1;
-  } while (pwVar6[uVar11] != L'\0');
+    _Count = _Count + 1;
+  } while (_Ptr[_Count] != L'\0');
   std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
             ((basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
-             (param_2 + 0xe8),pwVar6,uVar11);
-  pbVar7 = utility::conversions::to_utf8string
-                     ((basic_string<char,std::char_traits<char>,std::allocator<char>_> *)
-                      (param_2 + 200),
-                      (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
-                      (param_2 + 0xe8));
-  peVar8 = std::error_code::error_code<enum_xbox::services::xbox_live_error_code,0>
-                     ((error_code *)(param_2 + 0x98),xVar1);
-  peVar4 = peVar8->_Mycat;
-  *(undefined8 *)(param_2 + 0x60) = *(undefined8 *)peVar8;
-  *(error_category **)(param_2 + 0x68) = peVar4;
+             (param_2 + 0xe8),_Ptr,_Count);
+  errorMessage = utility::conversions::to_utf8string
+                           ((basic_string<char,std::char_traits<char>,std::allocator<char>_> *)
+                            (param_2 + 200),
+                            (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
+                             *)(param_2 + 0xe8));
+  peVar5 = std::error_code::error_code<enum_xbox::services::xbox_live_error_code,0>
+                     ((error_code *)(param_2 + 0x98),_Errcode);
+  peVar3 = peVar5->_Mycat;
+  *(undefined8 *)(param_2 + 0x60) = *(undefined8 *)peVar5;
+  *(error_category **)(param_2 + 0x68) = peVar3;
   xbox::services::
   xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>::
   xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>
             (*(xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>
-               **)(param_2 + 0x20),(error_code *)(param_2 + 0x60),pbVar7);
+               **)(param_2 + 0x20),(error_code *)(param_2 + 0x60),errorMessage);
   if (7 < *(ulonglong *)(param_2 + 0x100)) {
-    lVar3 = *(ulonglong *)(param_2 + 0x100) * 2;
-    uVar10 = lVar3 + 2;
-    pvVar2 = *(void **)(param_2 + 0xe8);
-    pvVar9 = pvVar2;
-    if (0xfff < uVar10) {
-      uVar10 = lVar3 + 0x29;
-      pvVar9 = *(void **)((longlong)pvVar2 + -8);
-      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar9))) {
+    lVar2 = *(ulonglong *)(param_2 + 0x100) * 2;
+    size = lVar2 + 2;
+    pvVar1 = *(void **)(param_2 + 0xe8);
+    ptr = pvVar1;
+    if (0xfff < size) {
+      size = lVar2 + 0x29;
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar9,uVar10);
+    ::operator_delete(ptr,size);
   }
   *(undefined8 *)(param_2 + 0xf8) = 0;
   *(undefined8 *)(param_2 + 0x100) = 7;
   *(undefined2 *)(param_2 + 0xe8) = 0;
-  __Platform_WindowsDeleteString(pSVar5);
+  __Platform_WindowsDeleteString(pSVar4);
   return &DAT_143383165;
 }
 
@@ -5209,67 +5201,67 @@ undefined *
           (undefined8 param_1,longlong param_2)
 
 {
-  xbox_live_error_code xVar1;
-  void *pvVar2;
-  longlong lVar3;
-  error_category *peVar4;
-  String *pSVar5;
-  wchar_t *pwVar6;
-  basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar7;
-  error_code *peVar8;
-  void *pvVar9;
-  ulonglong uVar10;
-  ulong64 uVar11;
+  xbox_live_error_code _Errcode;
+  void *pvVar1;
+  longlong lVar2;
+  error_category *peVar3;
+  String *pSVar4;
+  wchar_t *_Ptr;
+  basic_string<char,std::char_traits<char>,std::allocator<char>_> *errorMessage;
+  error_code *peVar5;
+  void *ptr;
+  ulonglong size;
+  ulong64 _Count;
   
-  xVar1 = *(xbox_live_error_code *)(*(Message **)(param_2 + 0x50) + 0x40);
-  pSVar5 = Platform::Exception::Message::get(*(Message **)(param_2 + 0x50));
-  *(String **)(param_2 + 0x30) = pSVar5;
-  pwVar6 = (wchar_t *)__Platform_WindowsGetStringRawBuffer(pSVar5,0);
+  _Errcode = *(xbox_live_error_code *)(*(Message **)(param_2 + 0x50) + 0x40);
+  pSVar4 = Platform::Exception::Message::get(*(Message **)(param_2 + 0x50));
+  *(String **)(param_2 + 0x30) = pSVar4;
+  _Ptr = (wchar_t *)__Platform_WindowsGetStringRawBuffer(pSVar4,0);
   *(undefined8 *)(param_2 + 0xf8) = 0;
   *(undefined8 *)(param_2 + 0x100) = 7;
   *(undefined2 *)(param_2 + 0xe8) = 0;
-  uVar11 = 0xffffffffffffffff;
+  _Count = 0xffffffffffffffff;
   do {
-    uVar11 = uVar11 + 1;
-  } while (pwVar6[uVar11] != L'\0');
+    _Count = _Count + 1;
+  } while (_Ptr[_Count] != L'\0');
   std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
             ((basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
-             (param_2 + 0xe8),pwVar6,uVar11);
-  pbVar7 = utility::conversions::to_utf8string
-                     ((basic_string<char,std::char_traits<char>,std::allocator<char>_> *)
-                      (param_2 + 200),
-                      (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
-                      (param_2 + 0xe8));
-  peVar8 = std::error_code::error_code<enum_xbox::services::xbox_live_error_code,0>
-                     ((error_code *)(param_2 + 0x98),xVar1);
-  peVar4 = peVar8->_Mycat;
-  *(undefined8 *)(param_2 + 0x60) = *(undefined8 *)peVar8;
-  *(error_category **)(param_2 + 0x68) = peVar4;
+             (param_2 + 0xe8),_Ptr,_Count);
+  errorMessage = utility::conversions::to_utf8string
+                           ((basic_string<char,std::char_traits<char>,std::allocator<char>_> *)
+                            (param_2 + 200),
+                            (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
+                             *)(param_2 + 0xe8));
+  peVar5 = std::error_code::error_code<enum_xbox::services::xbox_live_error_code,0>
+                     ((error_code *)(param_2 + 0x98),_Errcode);
+  peVar3 = peVar5->_Mycat;
+  *(undefined8 *)(param_2 + 0x60) = *(undefined8 *)peVar5;
+  *(error_category **)(param_2 + 0x68) = peVar3;
   xbox::services::
   xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>
   ::
   xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>
             (*(xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>
-               **)(param_2 + 0x20),(error_code *)(param_2 + 0x60),pbVar7);
+               **)(param_2 + 0x20),(error_code *)(param_2 + 0x60),errorMessage);
   if (7 < *(ulonglong *)(param_2 + 0x100)) {
-    lVar3 = *(ulonglong *)(param_2 + 0x100) * 2;
-    uVar10 = lVar3 + 2;
-    pvVar2 = *(void **)(param_2 + 0xe8);
-    pvVar9 = pvVar2;
-    if (0xfff < uVar10) {
-      uVar10 = lVar3 + 0x29;
-      pvVar9 = *(void **)((longlong)pvVar2 + -8);
-      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar9))) {
+    lVar2 = *(ulonglong *)(param_2 + 0x100) * 2;
+    size = lVar2 + 2;
+    pvVar1 = *(void **)(param_2 + 0xe8);
+    ptr = pvVar1;
+    if (0xfff < size) {
+      size = lVar2 + 0x29;
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar9,uVar10);
+    ::operator_delete(ptr,size);
   }
   *(undefined8 *)(param_2 + 0xf8) = 0;
   *(undefined8 *)(param_2 + 0x100) = 7;
   *(undefined2 *)(param_2 + 0xe8) = 0;
-  __Platform_WindowsDeleteString(pSVar5);
+  __Platform_WindowsDeleteString(pSVar4);
   return &DAT_1433832a5;
 }
 
@@ -5281,67 +5273,67 @@ undefined *
           (undefined8 param_1,longlong param_2)
 
 {
-  xbox_live_error_code xVar1;
-  void *pvVar2;
-  longlong lVar3;
-  error_category *peVar4;
-  String *pSVar5;
-  wchar_t *pwVar6;
-  basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar7;
-  error_code *peVar8;
-  void *pvVar9;
-  ulonglong uVar10;
-  ulong64 uVar11;
+  xbox_live_error_code _Errcode;
+  void *pvVar1;
+  longlong lVar2;
+  error_category *peVar3;
+  String *pSVar4;
+  wchar_t *_Ptr;
+  basic_string<char,std::char_traits<char>,std::allocator<char>_> *errorMessage;
+  error_code *peVar5;
+  void *ptr;
+  ulonglong size;
+  ulong64 _Count;
   
-  xVar1 = *(xbox_live_error_code *)(*(Message **)(param_2 + 0x50) + 0x40);
-  pSVar5 = Platform::Exception::Message::get(*(Message **)(param_2 + 0x50));
-  *(String **)(param_2 + 0x30) = pSVar5;
-  pwVar6 = (wchar_t *)__Platform_WindowsGetStringRawBuffer(pSVar5,0);
+  _Errcode = *(xbox_live_error_code *)(*(Message **)(param_2 + 0x50) + 0x40);
+  pSVar4 = Platform::Exception::Message::get(*(Message **)(param_2 + 0x50));
+  *(String **)(param_2 + 0x30) = pSVar4;
+  _Ptr = (wchar_t *)__Platform_WindowsGetStringRawBuffer(pSVar4,0);
   *(undefined8 *)(param_2 + 0xe0) = 0;
   *(undefined8 *)(param_2 + 0xe8) = 7;
   *(undefined2 *)(param_2 + 0xd0) = 0;
-  uVar11 = 0xffffffffffffffff;
+  _Count = 0xffffffffffffffff;
   do {
-    uVar11 = uVar11 + 1;
-  } while (pwVar6[uVar11] != L'\0');
+    _Count = _Count + 1;
+  } while (_Ptr[_Count] != L'\0');
   std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
             ((basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
-             (param_2 + 0xd0),pwVar6,uVar11);
-  pbVar7 = utility::conversions::to_utf8string
-                     ((basic_string<char,std::char_traits<char>,std::allocator<char>_> *)
-                      (param_2 + 0xb0),
-                      (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
-                      (param_2 + 0xd0));
-  peVar8 = std::error_code::error_code<enum_xbox::services::xbox_live_error_code,0>
-                     ((error_code *)(param_2 + 0x80),xVar1);
-  peVar4 = peVar8->_Mycat;
-  *(undefined8 *)(param_2 + 0x60) = *(undefined8 *)peVar8;
-  *(error_category **)(param_2 + 0x68) = peVar4;
+             (param_2 + 0xd0),_Ptr,_Count);
+  errorMessage = utility::conversions::to_utf8string
+                           ((basic_string<char,std::char_traits<char>,std::allocator<char>_> *)
+                            (param_2 + 0xb0),
+                            (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
+                             *)(param_2 + 0xd0));
+  peVar5 = std::error_code::error_code<enum_xbox::services::xbox_live_error_code,0>
+                     ((error_code *)(param_2 + 0x80),_Errcode);
+  peVar3 = peVar5->_Mycat;
+  *(undefined8 *)(param_2 + 0x60) = *(undefined8 *)peVar5;
+  *(error_category **)(param_2 + 0x68) = peVar3;
   xbox::services::
   xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_configured_stat,std::allocator<xbox::services::contextual_search::contextual_search_configured_stat>_>_>
   ::
   xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_configured_stat,std::allocator<xbox::services::contextual_search::contextual_search_configured_stat>_>_>
             (*(xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_configured_stat,std::allocator<xbox::services::contextual_search::contextual_search_configured_stat>_>_>
-               **)(param_2 + 0x20),(error_code *)(param_2 + 0x60),pbVar7);
+               **)(param_2 + 0x20),(error_code *)(param_2 + 0x60),errorMessage);
   if (7 < *(ulonglong *)(param_2 + 0xe8)) {
-    lVar3 = *(ulonglong *)(param_2 + 0xe8) * 2;
-    uVar10 = lVar3 + 2;
-    pvVar2 = *(void **)(param_2 + 0xd0);
-    pvVar9 = pvVar2;
-    if (0xfff < uVar10) {
-      uVar10 = lVar3 + 0x29;
-      pvVar9 = *(void **)((longlong)pvVar2 + -8);
-      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar9))) {
+    lVar2 = *(ulonglong *)(param_2 + 0xe8) * 2;
+    size = lVar2 + 2;
+    pvVar1 = *(void **)(param_2 + 0xd0);
+    ptr = pvVar1;
+    if (0xfff < size) {
+      size = lVar2 + 0x29;
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar9,uVar10);
+    ::operator_delete(ptr,size);
   }
   *(undefined8 *)(param_2 + 0xe0) = 0;
   *(undefined8 *)(param_2 + 0xe8) = 7;
   *(undefined2 *)(param_2 + 0xd0) = 0;
-  __Platform_WindowsDeleteString(pSVar5);
+  __Platform_WindowsDeleteString(pSVar4);
   return &DAT_1433837a1;
 }
 
@@ -5358,8 +5350,8 @@ vector<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_liv
 
 {
   void *pvVar1;
-  void *pvVar2;
-  ulong64 uVar3;
+  void *ptr;
+  ulong64 size;
   
   if (*(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>_>
         **)this !=
@@ -5373,17 +5365,17 @@ vector<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_liv
                (allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>_>_>
                 *)this);
     pvVar1 = *(void **)this;
-    uVar3 = *(longlong *)&this->field_0x10 - (longlong)pvVar1 & 0xfffffffffffffff0;
-    pvVar2 = pvVar1;
-    if (0xfff < uVar3) {
-      pvVar2 = *(void **)((longlong)pvVar1 + -8);
-      uVar3 = uVar3 + 0x27;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar2))) {
+    size = *(longlong *)&this->field_0x10 - (longlong)pvVar1 & 0xfffffffffffffff0;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = size + 0x27;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
     *(undefined8 *)this = 0;
     *(undefined8 *)&this->field_0x8 = 0;
     *(undefined8 *)&this->field_0x10 = 0;
@@ -5404,8 +5396,8 @@ vector<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_liv
 
 {
   void *pvVar1;
-  void *pvVar2;
-  ulong64 uVar3;
+  void *ptr;
+  ulong64 size;
   
   if (*(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>_>
         **)this !=
@@ -5419,17 +5411,17 @@ vector<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_liv
                (allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>_>_>
                 *)this);
     pvVar1 = *(void **)this;
-    uVar3 = *(longlong *)&this->field_0x10 - (longlong)pvVar1 & 0xfffffffffffffff0;
-    pvVar2 = pvVar1;
-    if (0xfff < uVar3) {
-      pvVar2 = *(void **)((longlong)pvVar1 + -8);
-      uVar3 = uVar3 + 0x27;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar2))) {
+    size = *(longlong *)&this->field_0x10 - (longlong)pvVar1 & 0xfffffffffffffff0;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = size + 0x27;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
     *(undefined8 *)this = 0;
     *(undefined8 *)&this->field_0x8 = 0;
     *(undefined8 *)&this->field_0x10 = 0;
@@ -5449,20 +5441,20 @@ vector<xbox::services::contextual_search::contextual_config_result,std::allocato
            *this)
 
 {
-  ulong64 uVar1;
+  ulong64 size;
   vector<xbox::services::contextual_search::contextual_config_result_stat,std::allocator<xbox::services::contextual_search::contextual_config_result_stat>_>
   *this_00;
   vector<xbox::services::contextual_search::contextual_config_result_stat,std::allocator<xbox::services::contextual_search::contextual_config_result_stat>_>
-  *pvVar2;
+  *pvVar1;
   
   this_00 = *(vector<xbox::services::contextual_search::contextual_config_result_stat,std::allocator<xbox::services::contextual_search::contextual_config_result_stat>_>
               **)this;
   if (this_00 !=
       (vector<xbox::services::contextual_search::contextual_config_result_stat,std::allocator<xbox::services::contextual_search::contextual_config_result_stat>_>
        *)0x0) {
-    pvVar2 = *(vector<xbox::services::contextual_search::contextual_config_result_stat,std::allocator<xbox::services::contextual_search::contextual_config_result_stat>_>
+    pvVar1 = *(vector<xbox::services::contextual_search::contextual_config_result_stat,std::allocator<xbox::services::contextual_search::contextual_config_result_stat>_>
                **)&this->field_0x8;
-    if (this_00 != pvVar2) {
+    if (this_00 != pvVar1) {
       do {
         vector<xbox::services::contextual_search::contextual_config_result_set,std::allocator<xbox::services::contextual_search::contextual_config_result_set>_>
         ::_Tidy((vector<xbox::services::contextual_search::contextual_config_result_set,std::allocator<xbox::services::contextual_search::contextual_config_result_set>_>
@@ -5473,22 +5465,22 @@ vector<xbox::services::contextual_search::contextual_config_result,std::allocato
         vector<xbox::services::contextual_search::contextual_config_result_stat,std::allocator<xbox::services::contextual_search::contextual_config_result_stat>_>
         ::_Tidy(this_00);
         this_00 = this_00 + 3;
-      } while (this_00 != pvVar2);
+      } while (this_00 != pvVar1);
       this_00 = *(vector<xbox::services::contextual_search::contextual_config_result_stat,std::allocator<xbox::services::contextual_search::contextual_config_result_stat>_>
                   **)this;
     }
-    uVar1 = ((*(longlong *)&this->field_0x10 - (longlong)this_00) / 0x48) * 0x48;
-    pvVar2 = this_00;
-    if (0xfff < uVar1) {
-      pvVar2 = *(vector<xbox::services::contextual_search::contextual_config_result_stat,std::allocator<xbox::services::contextual_search::contextual_config_result_stat>_>
+    size = ((*(longlong *)&this->field_0x10 - (longlong)this_00) / 0x48) * 0x48;
+    pvVar1 = this_00;
+    if (0xfff < size) {
+      pvVar1 = *(vector<xbox::services::contextual_search::contextual_config_result_stat,std::allocator<xbox::services::contextual_search::contextual_config_result_stat>_>
                  **)&this_00[-1].field_0x10;
-      uVar1 = uVar1 + 0x27;
-      if (0x1f < (ulonglong)((longlong)this_00 + (-8 - (longlong)pvVar2))) {
+      size = size + 0x27;
+      if (0x1f < (ulonglong)((longlong)this_00 + (-8 - (longlong)pvVar1))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar1);
+    ::operator_delete(pvVar1,size);
     *(undefined8 *)this = 0;
     *(undefined8 *)&this->field_0x8 = 0;
     *(undefined8 *)&this->field_0x10 = 0;
@@ -5509,9 +5501,9 @@ vector<xbox::services::contextual_search::contextual_config_result_metadata,std:
 
 {
   void *pvVar1;
-  void *pvVar2;
-  ulong64 uVar3;
-  longlong lVar4;
+  void *ptr;
+  ulong64 size;
+  longlong lVar2;
   
   if (*(contextual_config_result_metadata **)this != (contextual_config_result_metadata *)0x0) {
     _Destroy_range<std::allocator<xbox::services::contextual_search::contextual_config_result_metadata>_>
@@ -5520,19 +5512,19 @@ vector<xbox::services::contextual_search::contextual_config_result_metadata,std:
                (allocator<xbox::services::contextual_search::contextual_config_result_metadata> *)
                this);
     pvVar1 = *(void **)this;
-    lVar4 = *(longlong *)&this->field_0x10 - (longlong)pvVar1;
-    lVar4 = SUB168(SEXT816(-0x7777777777777777) * SEXT816(lVar4),8) + lVar4;
-    uVar3 = ((lVar4 >> 6) - (lVar4 >> 0x3f)) * 0x78;
-    pvVar2 = pvVar1;
-    if (0xfff < uVar3) {
-      pvVar2 = *(void **)((longlong)pvVar1 + -8);
-      uVar3 = uVar3 + 0x27;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar2))) {
+    lVar2 = *(longlong *)&this->field_0x10 - (longlong)pvVar1;
+    lVar2 = SUB168(SEXT816(-0x7777777777777777) * SEXT816(lVar2),8) + lVar2;
+    size = ((lVar2 >> 6) - (lVar2 >> 0x3f)) * 0x78;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = size + 0x27;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
     *(undefined8 *)this = 0;
     *(undefined8 *)&this->field_0x8 = 0;
     *(undefined8 *)&this->field_0x10 = 0;
@@ -5553,8 +5545,8 @@ vector<xbox::services::contextual_search::contextual_config_result_stat,std::all
 
 {
   void *pvVar1;
-  void *pvVar2;
-  ulong64 uVar3;
+  void *ptr;
+  ulong64 size;
   
   if (*(contextual_config_result_stat **)this != (contextual_config_result_stat *)0x0) {
     _Destroy_range<std::allocator<xbox::services::contextual_search::contextual_config_result_stat>_>
@@ -5562,17 +5554,17 @@ vector<xbox::services::contextual_search::contextual_config_result_stat,std::all
                *(contextual_config_result_stat **)&this->field_0x8,
                (allocator<xbox::services::contextual_search::contextual_config_result_stat> *)this);
     pvVar1 = *(void **)this;
-    uVar3 = ((*(longlong *)&this->field_0x10 - (longlong)pvVar1) / 0x48) * 0x48;
-    pvVar2 = pvVar1;
-    if (0xfff < uVar3) {
-      pvVar2 = *(void **)((longlong)pvVar1 + -8);
-      uVar3 = uVar3 + 0x27;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar2))) {
+    size = ((*(longlong *)&this->field_0x10 - (longlong)pvVar1) / 0x48) * 0x48;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = size + 0x27;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
     *(undefined8 *)this = 0;
     *(undefined8 *)&this->field_0x8 = 0;
     *(undefined8 *)&this->field_0x10 = 0;
@@ -5592,32 +5584,32 @@ vector<xbox::services::contextual_search::contextual_search_broadcast,std::alloc
            *this)
 
 {
-  ulong64 uVar1;
+  ulong64 size;
   contextual_search_broadcast *this_00;
-  contextual_search_broadcast *pcVar2;
+  contextual_search_broadcast *pcVar1;
   
   this_00 = *(contextual_search_broadcast **)this;
   if (this_00 != (contextual_search_broadcast *)0x0) {
-    pcVar2 = *(contextual_search_broadcast **)&this->field_0x8;
-    if (this_00 != pcVar2) {
+    pcVar1 = *(contextual_search_broadcast **)&this->field_0x8;
+    if (this_00 != pcVar1) {
       do {
         xbox::services::contextual_search::contextual_search_broadcast::~contextual_search_broadcast
                   (this_00);
         this_00 = this_00 + 1;
-      } while (this_00 != pcVar2);
+      } while (this_00 != pcVar1);
       this_00 = *(contextual_search_broadcast **)this;
     }
-    uVar1 = ((*(longlong *)&this->field_0x10 - (longlong)this_00) / 0xb0) * 0xb0;
-    pcVar2 = this_00;
-    if (0xfff < uVar1) {
-      pcVar2 = *(contextual_search_broadcast **)&this_00[-1].m_currentStats.field_0x38;
-      uVar1 = uVar1 + 0x27;
-      if (0x1f < (ulonglong)((longlong)this_00 + (-8 - (longlong)pcVar2))) {
+    size = ((*(longlong *)&this->field_0x10 - (longlong)this_00) / 0xb0) * 0xb0;
+    pcVar1 = this_00;
+    if (0xfff < size) {
+      pcVar1 = *(contextual_search_broadcast **)&this_00[-1].m_currentStats.field_0x38;
+      size = size + 0x27;
+      if (0x1f < (ulonglong)((longlong)this_00 + (-8 - (longlong)pcVar1))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pcVar2,uVar1);
+    ::operator_delete(pcVar1,size);
     *(undefined8 *)this = 0;
     *(undefined8 *)&this->field_0x8 = 0;
     *(undefined8 *)&this->field_0x10 = 0;
@@ -5638,8 +5630,8 @@ vector<xbox::services::contextual_search::contextual_search_configured_stat,std:
 
 {
   void *pvVar1;
-  void *pvVar2;
-  ulong64 uVar3;
+  void *ptr;
+  ulong64 size;
   
   if (*(contextual_search_configured_stat **)this != (contextual_search_configured_stat *)0x0) {
     _Destroy_range<std::allocator<xbox::services::contextual_search::contextual_search_configured_stat>_>
@@ -5648,17 +5640,17 @@ vector<xbox::services::contextual_search::contextual_search_configured_stat,std:
                (allocator<xbox::services::contextual_search::contextual_search_configured_stat> *)
                this);
     pvVar1 = *(void **)this;
-    uVar3 = ((*(longlong *)&this->field_0x10 - (longlong)pvVar1) / 0xc0) * 0xc0;
-    pvVar2 = pvVar1;
-    if (0xfff < uVar3) {
-      pvVar2 = *(void **)((longlong)pvVar1 + -8);
-      uVar3 = uVar3 + 0x27;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar2))) {
+    size = ((*(longlong *)&this->field_0x10 - (longlong)pvVar1) / 0xc0) * 0xc0;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = size + 0x27;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
     *(undefined8 *)this = 0;
     *(undefined8 *)&this->field_0x8 = 0;
     *(undefined8 *)&this->field_0x10 = 0;
@@ -5679,33 +5671,33 @@ vector<xbox::services::contextual_search::contextual_search_game_clip_thumbnail,
 
 {
   longlong lVar1;
-  ulong64 uVar2;
+  ulong64 size;
   uri *this_00;
-  uri *puVar3;
+  uri *puVar2;
   
   this_00 = *(uri **)this;
   if (this_00 != (uri *)0x0) {
-    puVar3 = *(uri **)&this->field_0x8;
-    if (this_00 != puVar3) {
+    puVar2 = *(uri **)&this->field_0x8;
+    if (this_00 != puVar2) {
       do {
         web::uri::~uri(this_00);
         this_00 = (uri *)&this_00[1].m_uri.field_0x10;
-      } while (this_00 != puVar3);
+      } while (this_00 != puVar2);
       this_00 = *(uri **)this;
     }
     lVar1 = *(longlong *)&this->field_0x10 - (longlong)this_00;
     lVar1 = SUB168(SEXT816(-0x7bdef7bdef7bdef7) * SEXT816(lVar1),8) + lVar1;
-    uVar2 = ((lVar1 >> 7) - (lVar1 >> 0x3f)) * 0xf8;
-    puVar3 = this_00;
-    if (0xfff < uVar2) {
-      puVar3 = *(uri **)&this_00[-1].m_components.m_port;
-      uVar2 = uVar2 + 0x27;
-      if ((undefined1 *)0x1f < (undefined1 *)((longlong)this_00 + (-8 - (longlong)puVar3))) {
+    size = ((lVar1 >> 7) - (lVar1 >> 0x3f)) * 0xf8;
+    puVar2 = this_00;
+    if (0xfff < size) {
+      puVar2 = *(uri **)&this_00[-1].m_components.m_port;
+      size = size + 0x27;
+      if ((undefined1 *)0x1f < (undefined1 *)((longlong)this_00 + (-8 - (longlong)puVar2))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(puVar3,uVar2);
+    ::operator_delete(puVar2,size);
     *(undefined8 *)this = 0;
     *(undefined8 *)&this->field_0x8 = 0;
     *(undefined8 *)&this->field_0x10 = 0;
@@ -5725,31 +5717,31 @@ vector<xbox::services::contextual_search::contextual_search_game_clip_uri_info,s
            *this)
 
 {
-  ulong64 uVar1;
+  ulong64 size;
   uri *this_00;
-  uri *puVar2;
+  uri *puVar1;
   
   this_00 = *(uri **)this;
   if (this_00 != (uri *)0x0) {
-    puVar2 = *(uri **)&this->field_0x8;
-    if (this_00 != puVar2) {
+    puVar1 = *(uri **)&this->field_0x8;
+    if (this_00 != puVar1) {
       do {
         web::uri::~uri(this_00);
         this_00 = (uri *)&this_00[1].m_uri.field_0x18;
-      } while (this_00 != puVar2);
+      } while (this_00 != puVar1);
       this_00 = *(uri **)this;
     }
-    uVar1 = *(longlong *)&this->field_0x10 - (longlong)this_00 & 0xffffffffffffff00;
-    puVar2 = this_00;
-    if (0xfff < uVar1) {
-      puVar2 = *(uri **)&this_00[-1].m_components.m_port;
-      uVar1 = uVar1 + 0x27;
-      if ((undefined1 *)0x1f < (undefined1 *)((longlong)this_00 + (-8 - (longlong)puVar2))) {
+    size = *(longlong *)&this->field_0x10 - (longlong)this_00 & 0xffffffffffffff00;
+    puVar1 = this_00;
+    if (0xfff < size) {
+      puVar1 = *(uri **)&this_00[-1].m_components.m_port;
+      size = size + 0x27;
+      if ((undefined1 *)0x1f < (undefined1 *)((longlong)this_00 + (-8 - (longlong)puVar1))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(puVar2,uVar1);
+    ::operator_delete(puVar1,size);
     *(undefined8 *)this = 0;
     *(undefined8 *)&this->field_0x8 = 0;
     *(undefined8 *)&this->field_0x10 = 0;
@@ -5768,9 +5760,9 @@ vector<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_liv
 _Emplace_reallocate<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>_>_const_&>
           (vector<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>_>,std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>_>_>_>
            *this,shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>_>
-                 *param_1,
+                 *_Whereptr,
           shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>_>
-          *param_2)
+          *<_Val_0>)
 
 {
   ulonglong uVar1;
@@ -5786,22 +5778,22 @@ _Emplace_reallocate<std::shared_ptr<Concurrency::details::_Task_impl<xbox::servi
   shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>_>
   *psVar10;
   shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>_>
-  *psVar11;
-  void *pvVar12;
-  longlong lVar13;
+  *_First;
+  void *ptr;
+  longlong lVar11;
   shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>_>
-  *psVar14;
+  *psVar12;
   shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>_>
-  *psVar15;
+  *psVar13;
   
-  lVar13 = *(longlong *)this;
-  lVar5 = *(longlong *)&this->field_0x8 - lVar13 >> 4;
+  lVar11 = *(longlong *)this;
+  lVar5 = *(longlong *)&this->field_0x8 - lVar11 >> 4;
   if (lVar5 == 0xfffffffffffffff) {
                     /* WARNING: Subroutine does not return */
     _Xlength();
   }
   uVar1 = lVar5 + 1;
-  uVar8 = *(longlong *)&this->field_0x10 - lVar13 >> 4;
+  uVar8 = *(longlong *)&this->field_0x10 - lVar11 >> 4;
   uVar6 = uVar1;
   if ((uVar8 <= 0xfffffffffffffff - (uVar8 >> 1)) && (uVar6 = (uVar8 >> 1) + uVar8, uVar6 < uVar1))
   {
@@ -5811,11 +5803,11 @@ _Emplace_reallocate<std::shared_ptr<Concurrency::details::_Task_impl<xbox::servi
   if (uVar6 < 0x1000000000000000) {
     if (uVar9 < 0x1000) {
       if (uVar9 == 0) {
-        psVar14 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>_>
+        psVar12 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>_>
                    *)0x0;
       }
       else {
-        psVar14 = ::operator_new(uVar9);
+        psVar12 = ::operator_new(uVar9);
       }
       goto LAB_143378ed5;
     }
@@ -5832,56 +5824,56 @@ _Emplace_reallocate<std::shared_ptr<Concurrency::details::_Task_impl<xbox::servi
                     /* WARNING: Subroutine does not return */
     _invalid_parameter_noinfo_noreturn();
   }
-  psVar14 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>_>
+  psVar12 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>_>
              *)((longlong)pvVar7 + 0x27U & 0xffffffffffffffe0);
-  *(void **)&psVar14[-1].field_0x8 = pvVar7;
+  *(void **)&psVar12[-1].field_0x8 = pvVar7;
 LAB_143378ed5:
-  uVar8 = (longlong)param_1 - lVar13 & 0xfffffffffffffff0;
-  puVar3 = (undefined8 *)((longlong)&psVar14->field_0x0 + uVar8);
+  uVar8 = (longlong)_Whereptr - lVar11 & 0xfffffffffffffff0;
+  puVar3 = (undefined8 *)((longlong)&psVar12->field_0x0 + uVar8);
   *puVar3 = 0;
   puVar3[1] = 0;
-  if (*(longlong *)&param_2->field_0x8 != 0) {
+  if (*(longlong *)&<_Val_0>->field_0x8 != 0) {
     LOCK();
-    piVar2 = (int *)(*(longlong *)&param_2->field_0x8 + 8);
+    piVar2 = (int *)(*(longlong *)&<_Val_0>->field_0x8 + 8);
     *piVar2 = *piVar2 + 1;
     UNLOCK();
   }
-  *puVar3 = *(undefined8 *)param_2;
-  puVar3[1] = *(undefined8 *)&param_2->field_0x8;
+  *puVar3 = *(undefined8 *)<_Val_0>;
+  puVar3[1] = *(undefined8 *)&<_Val_0>->field_0x8;
   psVar10 = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>_>
               **)&this->field_0x8;
-  psVar15 = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>_>
+  psVar13 = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>_>
               **)this;
-  if (param_1 == psVar10) {
-    psVar11 = psVar14;
-    if (psVar15 != psVar10) {
-      lVar13 = (longlong)psVar15 - (longlong)psVar14;
+  if (_Whereptr == psVar10) {
+    _First = psVar12;
+    if (psVar13 != psVar10) {
+      lVar11 = (longlong)psVar13 - (longlong)psVar12;
       do {
-        *(undefined8 *)psVar11 = 0;
-        *(undefined8 *)&psVar11->field_0x8 = 0;
-        *(undefined8 *)psVar11 = *(undefined8 *)((longlong)psVar11 + lVar13);
-        *(undefined8 *)&psVar11->field_0x8 = *(undefined8 *)((longlong)psVar11 + lVar13 + 8);
-        *(undefined8 *)((longlong)psVar11 + lVar13) = 0;
-        *(undefined8 *)((longlong)psVar11 + lVar13 + 8) = 0;
-        psVar11 = psVar11 + 1;
+        *(undefined8 *)_First = 0;
+        *(undefined8 *)&_First->field_0x8 = 0;
+        *(undefined8 *)_First = *(undefined8 *)((longlong)_First + lVar11);
+        *(undefined8 *)&_First->field_0x8 = *(undefined8 *)((longlong)_First + lVar11 + 8);
+        *(undefined8 *)((longlong)_First + lVar11) = 0;
+        *(undefined8 *)((longlong)_First + lVar11 + 8) = 0;
+        _First = _First + 1;
       } while ((shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>_>
-                *)((longlong)psVar11 + lVar13) != psVar10);
+                *)((longlong)_First + lVar11) != psVar10);
     }
   }
   else {
-    psVar10 = psVar14;
-    if (psVar15 != param_1) {
-      lVar13 = (longlong)psVar15 - (longlong)psVar14;
+    psVar10 = psVar12;
+    if (psVar13 != _Whereptr) {
+      lVar11 = (longlong)psVar13 - (longlong)psVar12;
       do {
         *(undefined8 *)psVar10 = 0;
         *(undefined8 *)&psVar10->field_0x8 = 0;
-        *(undefined8 *)psVar10 = *(undefined8 *)((longlong)psVar10 + lVar13);
-        *(undefined8 *)&psVar10->field_0x8 = *(undefined8 *)(lVar13 + 8 + (longlong)psVar10);
-        *(undefined8 *)((longlong)psVar10 + lVar13) = 0;
-        *(undefined8 *)(lVar13 + 8 + (longlong)psVar10) = 0;
+        *(undefined8 *)psVar10 = *(undefined8 *)((longlong)psVar10 + lVar11);
+        *(undefined8 *)&psVar10->field_0x8 = *(undefined8 *)(lVar11 + 8 + (longlong)psVar10);
+        *(undefined8 *)((longlong)psVar10 + lVar11) = 0;
+        *(undefined8 *)(lVar11 + 8 + (longlong)psVar10) = 0;
         psVar10 = psVar10 + 1;
       } while ((shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>_>
-                *)((longlong)psVar10 + lVar13) != param_1);
+                *)((longlong)psVar10 + lVar11) != _Whereptr);
     }
     _Destroy_range<std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>_>_>_>
               (psVar10,psVar10,
@@ -5889,28 +5881,28 @@ LAB_143378ed5:
                 *)this);
     psVar10 = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>_>
                 **)&this->field_0x8;
-    psVar11 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>_>
-               *)(puVar3 + 2);
-    if (param_1 != psVar10) {
-      lVar13 = (longlong)param_1 + (-(longlong)psVar14 - uVar8);
-      psVar15 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>_>
+    _First = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>_>
+              *)(puVar3 + 2);
+    if (_Whereptr != psVar10) {
+      lVar11 = (longlong)_Whereptr + (-(longlong)psVar12 - uVar8);
+      psVar13 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>_>
                  *)(puVar3 + 2);
       do {
-        *(undefined8 *)psVar15 = 0;
-        *(undefined8 *)&psVar15->field_0x8 = 0;
-        *(undefined8 *)psVar15 = *(undefined8 *)((longlong)psVar15 + lVar13 + -0x10);
-        *(undefined8 *)&psVar15->field_0x8 = *(undefined8 *)((longlong)psVar15 + lVar13 + -8);
-        *(undefined8 *)((longlong)psVar15 + lVar13 + -0x10) = 0;
-        *(undefined8 *)((longlong)psVar15 + lVar13 + -8) = 0;
+        *(undefined8 *)psVar13 = 0;
+        *(undefined8 *)&psVar13->field_0x8 = 0;
+        *(undefined8 *)psVar13 = *(undefined8 *)((longlong)psVar13 + lVar11 + -0x10);
+        *(undefined8 *)&psVar13->field_0x8 = *(undefined8 *)((longlong)psVar13 + lVar11 + -8);
+        *(undefined8 *)((longlong)psVar13 + lVar11 + -0x10) = 0;
+        *(undefined8 *)((longlong)psVar13 + lVar11 + -8) = 0;
         psVar4 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>_>
-                  *)((longlong)psVar15 + lVar13);
-        psVar11 = psVar15 + 1;
-        psVar15 = psVar15 + 1;
+                  *)((longlong)psVar13 + lVar11);
+        _First = psVar13 + 1;
+        psVar13 = psVar13 + 1;
       } while (psVar4 != psVar10);
     }
   }
   _Destroy_range<std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>_>_>_>
-            (psVar11,psVar11,
+            (_First,_First,
              (allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>_>_>
               *)this);
   if (*(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>_>
@@ -5926,23 +5918,23 @@ LAB_143378ed5:
                 *)this);
     pvVar7 = *(void **)this;
     uVar9 = *(longlong *)&this->field_0x10 - (longlong)pvVar7 & 0xfffffffffffffff0;
-    pvVar12 = pvVar7;
+    ptr = pvVar7;
     if (0xfff < uVar9) {
       uVar9 = uVar9 + 0x27;
-      pvVar12 = *(void **)((longlong)pvVar7 + -8);
-      if (0x1f < (ulonglong)((longlong)pvVar7 + (-8 - (longlong)pvVar12))) {
+      ptr = *(void **)((longlong)pvVar7 + -8);
+      if (0x1f < (ulonglong)((longlong)pvVar7 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar12,uVar9);
+    ::operator_delete(ptr,uVar9);
   }
   *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>_>
-    **)this = psVar14;
+    **)this = psVar12;
   *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>_>
-    **)&this->field_0x8 = psVar14 + uVar1;
+    **)&this->field_0x8 = psVar12 + uVar1;
   *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>_>
-    **)&this->field_0x10 = psVar14 + uVar6;
+    **)&this->field_0x10 = psVar12 + uVar6;
   return (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>_>
           *)(*(longlong *)this + uVar8);
 }
@@ -5958,9 +5950,9 @@ vector<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_liv
 _Emplace_reallocate<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>_>_const_&>
           (vector<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>_>,std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>_>_>_>
            *this,shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>_>
-                 *param_1,
+                 *_Whereptr,
           shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>_>
-          *param_2)
+          *<_Val_0>)
 
 {
   ulonglong uVar1;
@@ -5976,22 +5968,22 @@ _Emplace_reallocate<std::shared_ptr<Concurrency::details::_Task_impl<xbox::servi
   shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>_>
   *psVar10;
   shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>_>
-  *psVar11;
-  void *pvVar12;
-  longlong lVar13;
+  *_First;
+  void *ptr;
+  longlong lVar11;
   shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>_>
-  *psVar14;
+  *psVar12;
   shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>_>
-  *psVar15;
+  *psVar13;
   
-  lVar13 = *(longlong *)this;
-  lVar5 = *(longlong *)&this->field_0x8 - lVar13 >> 4;
+  lVar11 = *(longlong *)this;
+  lVar5 = *(longlong *)&this->field_0x8 - lVar11 >> 4;
   if (lVar5 == 0xfffffffffffffff) {
                     /* WARNING: Subroutine does not return */
     _Xlength();
   }
   uVar1 = lVar5 + 1;
-  uVar8 = *(longlong *)&this->field_0x10 - lVar13 >> 4;
+  uVar8 = *(longlong *)&this->field_0x10 - lVar11 >> 4;
   uVar6 = uVar1;
   if ((uVar8 <= 0xfffffffffffffff - (uVar8 >> 1)) && (uVar6 = (uVar8 >> 1) + uVar8, uVar6 < uVar1))
   {
@@ -6001,11 +5993,11 @@ _Emplace_reallocate<std::shared_ptr<Concurrency::details::_Task_impl<xbox::servi
   if (uVar6 < 0x1000000000000000) {
     if (uVar9 < 0x1000) {
       if (uVar9 == 0) {
-        psVar14 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>_>
+        psVar12 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>_>
                    *)0x0;
       }
       else {
-        psVar14 = ::operator_new(uVar9);
+        psVar12 = ::operator_new(uVar9);
       }
       goto LAB_143379235;
     }
@@ -6022,56 +6014,56 @@ _Emplace_reallocate<std::shared_ptr<Concurrency::details::_Task_impl<xbox::servi
                     /* WARNING: Subroutine does not return */
     _invalid_parameter_noinfo_noreturn();
   }
-  psVar14 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>_>
+  psVar12 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>_>
              *)((longlong)pvVar7 + 0x27U & 0xffffffffffffffe0);
-  *(void **)&psVar14[-1].field_0x8 = pvVar7;
+  *(void **)&psVar12[-1].field_0x8 = pvVar7;
 LAB_143379235:
-  uVar8 = (longlong)param_1 - lVar13 & 0xfffffffffffffff0;
-  puVar3 = (undefined8 *)((longlong)&psVar14->field_0x0 + uVar8);
+  uVar8 = (longlong)_Whereptr - lVar11 & 0xfffffffffffffff0;
+  puVar3 = (undefined8 *)((longlong)&psVar12->field_0x0 + uVar8);
   *puVar3 = 0;
   puVar3[1] = 0;
-  if (*(longlong *)&param_2->field_0x8 != 0) {
+  if (*(longlong *)&<_Val_0>->field_0x8 != 0) {
     LOCK();
-    piVar2 = (int *)(*(longlong *)&param_2->field_0x8 + 8);
+    piVar2 = (int *)(*(longlong *)&<_Val_0>->field_0x8 + 8);
     *piVar2 = *piVar2 + 1;
     UNLOCK();
   }
-  *puVar3 = *(undefined8 *)param_2;
-  puVar3[1] = *(undefined8 *)&param_2->field_0x8;
+  *puVar3 = *(undefined8 *)<_Val_0>;
+  puVar3[1] = *(undefined8 *)&<_Val_0>->field_0x8;
   psVar10 = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>_>
               **)&this->field_0x8;
-  psVar15 = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>_>
+  psVar13 = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>_>
               **)this;
-  if (param_1 == psVar10) {
-    psVar11 = psVar14;
-    if (psVar15 != psVar10) {
-      lVar13 = (longlong)psVar15 - (longlong)psVar14;
+  if (_Whereptr == psVar10) {
+    _First = psVar12;
+    if (psVar13 != psVar10) {
+      lVar11 = (longlong)psVar13 - (longlong)psVar12;
       do {
-        *(undefined8 *)psVar11 = 0;
-        *(undefined8 *)&psVar11->field_0x8 = 0;
-        *(undefined8 *)psVar11 = *(undefined8 *)((longlong)psVar11 + lVar13);
-        *(undefined8 *)&psVar11->field_0x8 = *(undefined8 *)((longlong)psVar11 + lVar13 + 8);
-        *(undefined8 *)((longlong)psVar11 + lVar13) = 0;
-        *(undefined8 *)((longlong)psVar11 + lVar13 + 8) = 0;
-        psVar11 = psVar11 + 1;
+        *(undefined8 *)_First = 0;
+        *(undefined8 *)&_First->field_0x8 = 0;
+        *(undefined8 *)_First = *(undefined8 *)((longlong)_First + lVar11);
+        *(undefined8 *)&_First->field_0x8 = *(undefined8 *)((longlong)_First + lVar11 + 8);
+        *(undefined8 *)((longlong)_First + lVar11) = 0;
+        *(undefined8 *)((longlong)_First + lVar11 + 8) = 0;
+        _First = _First + 1;
       } while ((shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>_>
-                *)((longlong)psVar11 + lVar13) != psVar10);
+                *)((longlong)_First + lVar11) != psVar10);
     }
   }
   else {
-    psVar10 = psVar14;
-    if (psVar15 != param_1) {
-      lVar13 = (longlong)psVar15 - (longlong)psVar14;
+    psVar10 = psVar12;
+    if (psVar13 != _Whereptr) {
+      lVar11 = (longlong)psVar13 - (longlong)psVar12;
       do {
         *(undefined8 *)psVar10 = 0;
         *(undefined8 *)&psVar10->field_0x8 = 0;
-        *(undefined8 *)psVar10 = *(undefined8 *)((longlong)psVar10 + lVar13);
-        *(undefined8 *)&psVar10->field_0x8 = *(undefined8 *)(lVar13 + 8 + (longlong)psVar10);
-        *(undefined8 *)((longlong)psVar10 + lVar13) = 0;
-        *(undefined8 *)(lVar13 + 8 + (longlong)psVar10) = 0;
+        *(undefined8 *)psVar10 = *(undefined8 *)((longlong)psVar10 + lVar11);
+        *(undefined8 *)&psVar10->field_0x8 = *(undefined8 *)(lVar11 + 8 + (longlong)psVar10);
+        *(undefined8 *)((longlong)psVar10 + lVar11) = 0;
+        *(undefined8 *)(lVar11 + 8 + (longlong)psVar10) = 0;
         psVar10 = psVar10 + 1;
       } while ((shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>_>
-                *)((longlong)psVar10 + lVar13) != param_1);
+                *)((longlong)psVar10 + lVar11) != _Whereptr);
     }
     _Destroy_range<std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>_>_>_>
               (psVar10,psVar10,
@@ -6079,28 +6071,28 @@ LAB_143379235:
                 *)this);
     psVar10 = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>_>
                 **)&this->field_0x8;
-    psVar11 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>_>
-               *)(puVar3 + 2);
-    if (param_1 != psVar10) {
-      lVar13 = (longlong)param_1 + (-(longlong)psVar14 - uVar8);
-      psVar15 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>_>
+    _First = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>_>
+              *)(puVar3 + 2);
+    if (_Whereptr != psVar10) {
+      lVar11 = (longlong)_Whereptr + (-(longlong)psVar12 - uVar8);
+      psVar13 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>_>
                  *)(puVar3 + 2);
       do {
-        *(undefined8 *)psVar15 = 0;
-        *(undefined8 *)&psVar15->field_0x8 = 0;
-        *(undefined8 *)psVar15 = *(undefined8 *)((longlong)psVar15 + lVar13 + -0x10);
-        *(undefined8 *)&psVar15->field_0x8 = *(undefined8 *)((longlong)psVar15 + lVar13 + -8);
-        *(undefined8 *)((longlong)psVar15 + lVar13 + -0x10) = 0;
-        *(undefined8 *)((longlong)psVar15 + lVar13 + -8) = 0;
+        *(undefined8 *)psVar13 = 0;
+        *(undefined8 *)&psVar13->field_0x8 = 0;
+        *(undefined8 *)psVar13 = *(undefined8 *)((longlong)psVar13 + lVar11 + -0x10);
+        *(undefined8 *)&psVar13->field_0x8 = *(undefined8 *)((longlong)psVar13 + lVar11 + -8);
+        *(undefined8 *)((longlong)psVar13 + lVar11 + -0x10) = 0;
+        *(undefined8 *)((longlong)psVar13 + lVar11 + -8) = 0;
         psVar4 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>_>
-                  *)((longlong)psVar15 + lVar13);
-        psVar11 = psVar15 + 1;
-        psVar15 = psVar15 + 1;
+                  *)((longlong)psVar13 + lVar11);
+        _First = psVar13 + 1;
+        psVar13 = psVar13 + 1;
       } while (psVar4 != psVar10);
     }
   }
   _Destroy_range<std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>_>_>_>
-            (psVar11,psVar11,
+            (_First,_First,
              (allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>_>_>
               *)this);
   if (*(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>_>
@@ -6116,23 +6108,23 @@ LAB_143379235:
                 *)this);
     pvVar7 = *(void **)this;
     uVar9 = *(longlong *)&this->field_0x10 - (longlong)pvVar7 & 0xfffffffffffffff0;
-    pvVar12 = pvVar7;
+    ptr = pvVar7;
     if (0xfff < uVar9) {
       uVar9 = uVar9 + 0x27;
-      pvVar12 = *(void **)((longlong)pvVar7 + -8);
-      if (0x1f < (ulonglong)((longlong)pvVar7 + (-8 - (longlong)pvVar12))) {
+      ptr = *(void **)((longlong)pvVar7 + -8);
+      if (0x1f < (ulonglong)((longlong)pvVar7 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar12,uVar9);
+    ::operator_delete(ptr,uVar9);
   }
   *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>_>
-    **)this = psVar14;
+    **)this = psVar12;
   *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>_>
-    **)&this->field_0x8 = psVar14 + uVar1;
+    **)&this->field_0x8 = psVar12 + uVar1;
   *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>_>
-    **)&this->field_0x10 = psVar14 + uVar6;
+    **)&this->field_0x10 = psVar12 + uVar6;
   return (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>_>
           *)(*(longlong *)this + uVar8);
 }
@@ -6145,7 +6137,7 @@ std::
 vector<xbox::services::contextual_search::contextual_config_result,std::allocator<xbox::services::contextual_search::contextual_config_result>_>
 ::_Emplace_reallocate<xbox::services::contextual_search::contextual_config_result_const_&>
           (vector<xbox::services::contextual_search::contextual_config_result,std::allocator<xbox::services::contextual_search::contextual_config_result>_>
-           *this,contextual_config_result *param_1,contextual_config_result *param_2)
+           *this,contextual_config_result *_Whereptr,contextual_config_result *<_Val_0>)
 
 {
   ulonglong uVar1;
@@ -6154,28 +6146,28 @@ vector<xbox::services::contextual_search::contextual_config_result,std::allocato
   ulonglong uVar3;
   void *pvVar4;
   ulonglong uVar5;
-  ulonglong uVar6;
-  contextual_config_result *pcVar7;
-  longlong lVar8;
-  contextual_config_result *pcVar9;
-  ulong64 uVar10;
-  longlong lVar11;
+  ulonglong size;
+  contextual_config_result *_First;
+  longlong lVar6;
+  contextual_config_result *_Last;
+  ulong64 size_00;
+  longlong lVar7;
   vector<xbox::services::contextual_search::contextual_config_result_stat,std::allocator<xbox::services::contextual_search::contextual_config_result_stat>_>
   *this_01;
   vector<xbox::services::contextual_search::contextual_config_result_stat,std::allocator<xbox::services::contextual_search::contextual_config_result_stat>_>
-  *pvVar12;
-  contextual_config_result *pcVar13;
-  contextual_config_result *pcVar14;
+  *pvVar8;
+  contextual_config_result *_Dest;
+  contextual_config_result *_Dest_00;
   
   lVar2 = *(longlong *)this;
-  lVar8 = ((longlong)param_1 - lVar2) / 0x12 + ((longlong)param_1 - lVar2 >> 0x3f);
-  lVar11 = (lVar8 >> 2) - (lVar8 >> 0x3f);
-  lVar8 = (*(longlong *)&this->field_0x8 - lVar2) / 0x48;
-  if (lVar8 == 0x38e38e38e38e38e) {
+  lVar6 = ((longlong)_Whereptr - lVar2) / 0x12 + ((longlong)_Whereptr - lVar2 >> 0x3f);
+  lVar7 = (lVar6 >> 2) - (lVar6 >> 0x3f);
+  lVar6 = (*(longlong *)&this->field_0x8 - lVar2) / 0x48;
+  if (lVar6 == 0x38e38e38e38e38e) {
                     /* WARNING: Subroutine does not return */
     _Xlength();
   }
-  uVar1 = lVar8 + 1;
+  uVar1 = lVar6 + 1;
   uVar3 = (*(longlong *)&this->field_0x10 - lVar2) / 0x48;
   uVar5 = uVar1;
   if ((uVar3 <= 0x38e38e38e38e38e - (uVar3 >> 1)) && (uVar5 = (uVar3 >> 1) + uVar3, uVar5 < uVar1))
@@ -6186,10 +6178,10 @@ vector<xbox::services::contextual_search::contextual_config_result,std::allocato
   if (uVar5 < 0x38e38e38e38e38f) {
     if (uVar3 < 0x1000) {
       if (uVar3 == 0) {
-        pcVar13 = (contextual_config_result *)0x0;
+        _Dest = (contextual_config_result *)0x0;
       }
       else {
-        pcVar13 = ::operator_new(uVar3);
+        _Dest = ::operator_new(uVar3);
       }
       goto LAB_1433795c1;
     }
@@ -6197,53 +6189,53 @@ vector<xbox::services::contextual_search::contextual_config_result,std::allocato
   else {
     uVar3 = 0xffffffffffffffff;
   }
-  uVar6 = uVar3 + 0x27;
-  if (uVar6 <= uVar3) {
-    uVar6 = 0xffffffffffffffff;
+  size = uVar3 + 0x27;
+  if (size <= uVar3) {
+    size = 0xffffffffffffffff;
   }
-  pvVar4 = ::operator_new(uVar6);
+  pvVar4 = ::operator_new(size);
   if (pvVar4 == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     _invalid_parameter_noinfo_noreturn();
   }
-  pcVar13 = (contextual_config_result *)((longlong)pvVar4 + 0x27U & 0xffffffffffffffe0);
-  *(void **)&pcVar13[-1].m_sets.field_0x10 = pvVar4;
+  _Dest = (contextual_config_result *)((longlong)pvVar4 + 0x27U & 0xffffffffffffffe0);
+  *(void **)&_Dest[-1].m_sets.field_0x10 = pvVar4;
 LAB_1433795c1:
-  this_00 = pcVar13 + lVar11;
+  this_00 = _Dest + lVar7;
   vector<xbox::services::contextual_search::contextual_config_result_stat,std::allocator<xbox::services::contextual_search::contextual_config_result_stat>_>
   ::
   vector<xbox::services::contextual_search::contextual_config_result_stat,std::allocator<xbox::services::contextual_search::contextual_config_result_stat>_>
-            (&this_00->m_stats,&param_2->m_stats);
+            (&this_00->m_stats,&<_Val_0>->m_stats);
   vector<xbox::services::contextual_search::contextual_config_result_metadata,std::allocator<xbox::services::contextual_search::contextual_config_result_metadata>_>
   ::
   vector<xbox::services::contextual_search::contextual_config_result_metadata,std::allocator<xbox::services::contextual_search::contextual_config_result_metadata>_>
-            (&this_00->m_metadataSet,&param_2->m_metadataSet);
+            (&this_00->m_metadataSet,&<_Val_0>->m_metadataSet);
   vector<xbox::services::contextual_search::contextual_config_result_set,std::allocator<xbox::services::contextual_search::contextual_config_result_set>_>
   ::
   vector<xbox::services::contextual_search::contextual_config_result_set,std::allocator<xbox::services::contextual_search::contextual_config_result_set>_>
-            (&this_00->m_sets,&param_2->m_sets);
-  pcVar9 = *(contextual_config_result **)&this->field_0x8;
-  pcVar7 = *(contextual_config_result **)this;
-  pcVar14 = pcVar13;
-  if (param_1 != pcVar9) {
+            (&this_00->m_sets,&<_Val_0>->m_sets);
+  _Last = *(contextual_config_result **)&this->field_0x8;
+  _First = *(contextual_config_result **)this;
+  _Dest_00 = _Dest;
+  if (_Whereptr != _Last) {
     _Uninitialized_move<xbox::services::contextual_search::contextual_config_result_*,xbox::services::contextual_search::contextual_config_result_*,std::allocator<xbox::services::contextual_search::contextual_config_result>_>
-              (*(contextual_config_result **)this,param_1,pcVar13,
+              (*(contextual_config_result **)this,_Whereptr,_Dest,
                (allocator<xbox::services::contextual_search::contextual_config_result> *)this);
-    pcVar9 = *(contextual_config_result **)&this->field_0x8;
-    pcVar7 = param_1;
-    pcVar14 = this_00 + 1;
+    _Last = *(contextual_config_result **)&this->field_0x8;
+    _First = _Whereptr;
+    _Dest_00 = this_00 + 1;
   }
   _Uninitialized_move<xbox::services::contextual_search::contextual_config_result_*,xbox::services::contextual_search::contextual_config_result_*,std::allocator<xbox::services::contextual_search::contextual_config_result>_>
-            (pcVar7,pcVar9,pcVar14,
+            (_First,_Last,_Dest_00,
              (allocator<xbox::services::contextual_search::contextual_config_result> *)this);
   this_01 = *(vector<xbox::services::contextual_search::contextual_config_result_stat,std::allocator<xbox::services::contextual_search::contextual_config_result_stat>_>
               **)this;
   if (this_01 !=
       (vector<xbox::services::contextual_search::contextual_config_result_stat,std::allocator<xbox::services::contextual_search::contextual_config_result_stat>_>
        *)0x0) {
-    pvVar12 = *(vector<xbox::services::contextual_search::contextual_config_result_stat,std::allocator<xbox::services::contextual_search::contextual_config_result_stat>_>
-                **)&this->field_0x8;
-    if (this_01 != pvVar12) {
+    pvVar8 = *(vector<xbox::services::contextual_search::contextual_config_result_stat,std::allocator<xbox::services::contextual_search::contextual_config_result_stat>_>
+               **)&this->field_0x8;
+    if (this_01 != pvVar8) {
       do {
         vector<xbox::services::contextual_search::contextual_config_result_set,std::allocator<xbox::services::contextual_search::contextual_config_result_set>_>
         ::_Tidy((vector<xbox::services::contextual_search::contextual_config_result_set,std::allocator<xbox::services::contextual_search::contextual_config_result_set>_>
@@ -6254,27 +6246,27 @@ LAB_1433795c1:
         vector<xbox::services::contextual_search::contextual_config_result_stat,std::allocator<xbox::services::contextual_search::contextual_config_result_stat>_>
         ::_Tidy(this_01);
         this_01 = this_01 + 3;
-      } while (this_01 != pvVar12);
+      } while (this_01 != pvVar8);
       this_01 = *(vector<xbox::services::contextual_search::contextual_config_result_stat,std::allocator<xbox::services::contextual_search::contextual_config_result_stat>_>
                   **)this;
     }
-    uVar10 = ((*(longlong *)&this->field_0x10 - (longlong)this_01) / 0x48) * 0x48;
-    pvVar12 = this_01;
-    if (0xfff < uVar10) {
-      uVar10 = uVar10 + 0x27;
-      pvVar12 = *(vector<xbox::services::contextual_search::contextual_config_result_stat,std::allocator<xbox::services::contextual_search::contextual_config_result_stat>_>
-                  **)&this_01[-1].field_0x10;
-      if (0x1f < (ulonglong)((longlong)this_01 + (-8 - (longlong)pvVar12))) {
+    size_00 = ((*(longlong *)&this->field_0x10 - (longlong)this_01) / 0x48) * 0x48;
+    pvVar8 = this_01;
+    if (0xfff < size_00) {
+      size_00 = size_00 + 0x27;
+      pvVar8 = *(vector<xbox::services::contextual_search::contextual_config_result_stat,std::allocator<xbox::services::contextual_search::contextual_config_result_stat>_>
+                 **)&this_01[-1].field_0x10;
+      if (0x1f < (ulonglong)((longlong)this_01 + (-8 - (longlong)pvVar8))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar12,uVar10);
+    ::operator_delete(pvVar8,size_00);
   }
-  *(contextual_config_result **)this = pcVar13;
-  *(contextual_config_result **)&this->field_0x8 = pcVar13 + uVar1;
-  *(contextual_config_result **)&this->field_0x10 = pcVar13 + uVar5;
-  return (contextual_config_result *)(*(longlong *)this + lVar11 * 0x48);
+  *(contextual_config_result **)this = _Dest;
+  *(contextual_config_result **)&this->field_0x8 = _Dest + uVar1;
+  *(contextual_config_result **)&this->field_0x10 = _Dest + uVar5;
+  return (contextual_config_result *)(*(longlong *)this + lVar7 * 0x48);
 }
 
 
@@ -6285,7 +6277,7 @@ std::
 vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>
 ::_Emplace_reallocate<xbox::services::contextual_search::contextual_search_broadcast_const_&>
           (vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>
-           *this,contextual_search_broadcast *param_1,contextual_search_broadcast *param_2)
+           *this,contextual_search_broadcast *_Whereptr,contextual_search_broadcast *<_Val_0>)
 
 {
   ulonglong uVar1;
@@ -6293,16 +6285,16 @@ vector<xbox::services::contextual_search::contextual_search_broadcast,std::alloc
   ulonglong uVar3;
   longlong lVar4;
   longlong lVar5;
-  contextual_search_broadcast *pcVar6;
-  ulong64 uVar7;
+  contextual_search_broadcast *_Dest;
+  ulong64 size;
   contextual_search_broadcast *this_00;
-  contextual_search_broadcast *pcVar8;
-  contextual_search_broadcast *pcVar9;
-  ulonglong uVar10;
+  contextual_search_broadcast *pcVar6;
+  contextual_search_broadcast *pcVar7;
+  ulonglong _Count;
   _Unused_parameter local_res8;
   
   lVar2 = *(longlong *)this;
-  lVar4 = ((longlong)param_1 - lVar2) / 0xb0;
+  lVar4 = ((longlong)_Whereptr - lVar2) / 0xb0;
   lVar5 = (*(longlong *)&this->field_0x8 - lVar2) / 0xb0;
   if (lVar5 == 0x1745d1745d1745d) {
                     /* WARNING: Subroutine does not return */
@@ -6310,62 +6302,62 @@ vector<xbox::services::contextual_search::contextual_search_broadcast,std::alloc
   }
   uVar1 = lVar5 + 1;
   uVar3 = (*(longlong *)&this->field_0x10 - lVar2) / 0xb0;
-  uVar10 = uVar1;
-  if ((uVar3 <= 0x1745d1745d1745d - (uVar3 >> 1)) && (uVar10 = (uVar3 >> 1) + uVar3, uVar10 < uVar1)
+  _Count = uVar1;
+  if ((uVar3 <= 0x1745d1745d1745d - (uVar3 >> 1)) && (_Count = (uVar3 >> 1) + uVar3, _Count < uVar1)
      ) {
-    uVar10 = uVar1;
+    _Count = uVar1;
   }
-  pcVar6 = allocator<xbox::services::contextual_search::contextual_search_broadcast>::allocate
-                     ((allocator<xbox::services::contextual_search::contextual_search_broadcast> *)
-                      this,uVar10);
+  _Dest = allocator<xbox::services::contextual_search::contextual_search_broadcast>::allocate
+                    ((allocator<xbox::services::contextual_search::contextual_search_broadcast> *)
+                     this,_Count);
   xbox::services::contextual_search::contextual_search_broadcast::contextual_search_broadcast
-            (pcVar6 + lVar4,param_2);
-  pcVar8 = *(contextual_search_broadcast **)&this->field_0x8;
-  if (param_1 == pcVar8) {
-    this_00 = pcVar6;
-    for (pcVar9 = *(contextual_search_broadcast **)this; pcVar9 != pcVar8; pcVar9 = pcVar9 + 1) {
+            (_Dest + lVar4,<_Val_0>);
+  pcVar6 = *(contextual_search_broadcast **)&this->field_0x8;
+  if (_Whereptr == pcVar6) {
+    this_00 = _Dest;
+    for (pcVar7 = *(contextual_search_broadcast **)this; pcVar7 != pcVar6; pcVar7 = pcVar7 + 1) {
       xbox::services::contextual_search::contextual_search_broadcast::contextual_search_broadcast
-                (this_00,pcVar9);
+                (this_00,pcVar7);
       this_00 = this_00 + 1;
     }
   }
   else {
     local_res8 = SUB81(this,0);
     _Uninitialized_move_al_unchecked<xbox::services::contextual_search::contextual_search_broadcast_*,xbox::services::contextual_search::contextual_search_broadcast_*,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>
-              (*(contextual_search_broadcast **)this,param_1,pcVar6,
+              (*(contextual_search_broadcast **)this,_Whereptr,_Dest,
                (allocator<xbox::services::contextual_search::contextual_search_broadcast> *)this,
                (_General_ptr_iterator_tag)0x0,local_res8);
     _Uninitialized_move_al_unchecked<xbox::services::contextual_search::contextual_search_broadcast_*,xbox::services::contextual_search::contextual_search_broadcast_*,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>
-              (param_1,*(contextual_search_broadcast **)&this->field_0x8,pcVar6 + lVar4 + 1,
+              (_Whereptr,*(contextual_search_broadcast **)&this->field_0x8,_Dest + lVar4 + 1,
                (allocator<xbox::services::contextual_search::contextual_search_broadcast> *)this,
                (_General_ptr_iterator_tag)0x0,local_res8);
   }
-  pcVar8 = *(contextual_search_broadcast **)this;
-  if (pcVar8 != (contextual_search_broadcast *)0x0) {
-    pcVar9 = *(contextual_search_broadcast **)&this->field_0x8;
-    if (pcVar8 != pcVar9) {
+  pcVar6 = *(contextual_search_broadcast **)this;
+  if (pcVar6 != (contextual_search_broadcast *)0x0) {
+    pcVar7 = *(contextual_search_broadcast **)&this->field_0x8;
+    if (pcVar6 != pcVar7) {
       do {
         xbox::services::contextual_search::contextual_search_broadcast::~contextual_search_broadcast
-                  (pcVar8);
-        pcVar8 = pcVar8 + 1;
-      } while (pcVar8 != pcVar9);
-      pcVar8 = *(contextual_search_broadcast **)this;
+                  (pcVar6);
+        pcVar6 = pcVar6 + 1;
+      } while (pcVar6 != pcVar7);
+      pcVar6 = *(contextual_search_broadcast **)this;
     }
-    uVar7 = ((*(longlong *)&this->field_0x10 - (longlong)pcVar8) / 0xb0) * 0xb0;
-    pcVar9 = pcVar8;
-    if (0xfff < uVar7) {
-      uVar7 = uVar7 + 0x27;
-      pcVar9 = *(contextual_search_broadcast **)&pcVar8[-1].m_currentStats.field_0x38;
-      if (0x1f < (ulonglong)((longlong)pcVar8 + (-8 - (longlong)pcVar9))) {
+    size = ((*(longlong *)&this->field_0x10 - (longlong)pcVar6) / 0xb0) * 0xb0;
+    pcVar7 = pcVar6;
+    if (0xfff < size) {
+      size = size + 0x27;
+      pcVar7 = *(contextual_search_broadcast **)&pcVar6[-1].m_currentStats.field_0x38;
+      if (0x1f < (ulonglong)((longlong)pcVar6 + (-8 - (longlong)pcVar7))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pcVar9,uVar7);
+    ::operator_delete(pcVar7,size);
   }
-  *(contextual_search_broadcast **)this = pcVar6;
-  *(contextual_search_broadcast **)&this->field_0x8 = pcVar6 + lVar5 + 1;
-  *(contextual_search_broadcast **)&this->field_0x10 = pcVar6 + uVar10;
+  *(contextual_search_broadcast **)this = _Dest;
+  *(contextual_search_broadcast **)&this->field_0x8 = _Dest + lVar5 + 1;
+  *(contextual_search_broadcast **)&this->field_0x10 = _Dest + _Count;
   return (contextual_search_broadcast *)(*(longlong *)this + lVar4 * 0xb0);
 }
 
@@ -6477,25 +6469,25 @@ std::
 allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>_>_>
 ::deallocate(allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>_>_>
              *this,shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>_>
-                   *param_1,ulong64 param_2)
+                   *_Ptr,ulong64 _Count)
 
 {
   shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>_>
-  *psVar1;
-  ulong64 uVar2;
+  *ptr;
+  ulong64 size;
   
-  uVar2 = param_2 * 0x10;
-  psVar1 = param_1;
-  if (0xfff < uVar2) {
-    psVar1 = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>_>
-               **)&param_1[-1].field_0x8;
-    uVar2 = uVar2 + 0x27;
-    if (0x1f < (ulonglong)((longlong)param_1 + (-8 - (longlong)psVar1))) {
+  size = _Count * 0x10;
+  ptr = _Ptr;
+  if (0xfff < size) {
+    ptr = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>_>
+            **)&_Ptr[-1].field_0x8;
+    size = size + 0x27;
+    if (0x1f < (ulonglong)((longlong)_Ptr + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
       _invalid_parameter_noinfo_noreturn();
     }
   }
-  ::operator_delete(psVar1,uVar2);
+  ::operator_delete(ptr,size);
   return;
 }
 
@@ -6507,25 +6499,25 @@ std::
 allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>_>_>
 ::deallocate(allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>_>_>
              *this,shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>_>
-                   *param_1,ulong64 param_2)
+                   *_Ptr,ulong64 _Count)
 
 {
   shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>_>
-  *psVar1;
-  ulong64 uVar2;
+  *ptr;
+  ulong64 size;
   
-  uVar2 = param_2 * 0x10;
-  psVar1 = param_1;
-  if (0xfff < uVar2) {
-    psVar1 = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>_>
-               **)&param_1[-1].field_0x8;
-    uVar2 = uVar2 + 0x27;
-    if (0x1f < (ulonglong)((longlong)param_1 + (-8 - (longlong)psVar1))) {
+  size = _Count * 0x10;
+  ptr = _Ptr;
+  if (0xfff < size) {
+    ptr = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>_>
+            **)&_Ptr[-1].field_0x8;
+    size = size + 0x27;
+    if (0x1f < (ulonglong)((longlong)_Ptr + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
       _invalid_parameter_noinfo_noreturn();
     }
   }
-  ::operator_delete(psVar1,uVar2);
+  ::operator_delete(ptr,size);
   return;
 }
 
@@ -6535,23 +6527,23 @@ allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_
 void __thiscall
 std::allocator<xbox::services::contextual_search::contextual_config_result>::deallocate
           (allocator<xbox::services::contextual_search::contextual_config_result> *this,
-          contextual_config_result *param_1,ulong64 param_2)
+          contextual_config_result *_Ptr,ulong64 _Count)
 
 {
-  contextual_config_result *pcVar1;
-  ulong64 uVar2;
+  contextual_config_result *ptr;
+  ulong64 size;
   
-  uVar2 = param_2 * 0x48;
-  pcVar1 = param_1;
-  if (0xfff < uVar2) {
-    pcVar1 = *(contextual_config_result **)&param_1[-1].m_sets.field_0x10;
-    uVar2 = uVar2 + 0x27;
-    if (0x1f < (ulonglong)((longlong)param_1 + (-8 - (longlong)pcVar1))) {
+  size = _Count * 0x48;
+  ptr = _Ptr;
+  if (0xfff < size) {
+    ptr = *(contextual_config_result **)&_Ptr[-1].m_sets.field_0x10;
+    size = size + 0x27;
+    if (0x1f < (ulonglong)((longlong)_Ptr + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
       _invalid_parameter_noinfo_noreturn();
     }
   }
-  ::operator_delete(pcVar1,uVar2);
+  ::operator_delete(ptr,size);
   return;
 }
 
@@ -6561,23 +6553,23 @@ std::allocator<xbox::services::contextual_search::contextual_config_result>::dea
 void __thiscall
 std::allocator<xbox::services::contextual_search::contextual_search_broadcast>::deallocate
           (allocator<xbox::services::contextual_search::contextual_search_broadcast> *this,
-          contextual_search_broadcast *param_1,ulong64 param_2)
+          contextual_search_broadcast *_Ptr,ulong64 _Count)
 
 {
-  contextual_search_broadcast *pcVar1;
-  ulong64 uVar2;
+  contextual_search_broadcast *ptr;
+  ulong64 size;
   
-  uVar2 = param_2 * 0xb0;
-  pcVar1 = param_1;
-  if (0xfff < uVar2) {
-    pcVar1 = *(contextual_search_broadcast **)&param_1[-1].m_currentStats.field_0x38;
-    uVar2 = uVar2 + 0x27;
-    if (0x1f < (ulonglong)((longlong)param_1 + (-8 - (longlong)pcVar1))) {
+  size = _Count * 0xb0;
+  ptr = _Ptr;
+  if (0xfff < size) {
+    ptr = *(contextual_search_broadcast **)&_Ptr[-1].m_currentStats.field_0x38;
+    size = size + 0x27;
+    if (0x1f < (ulonglong)((longlong)_Ptr + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
       _invalid_parameter_noinfo_noreturn();
     }
   }
-  ::operator_delete(pcVar1,uVar2);
+  ::operator_delete(ptr,size);
   return;
 }
 
@@ -6587,23 +6579,23 @@ std::allocator<xbox::services::contextual_search::contextual_search_broadcast>::
 void __thiscall
 std::allocator<xbox::services::contextual_search::contextual_search_configured_stat>::deallocate
           (allocator<xbox::services::contextual_search::contextual_search_configured_stat> *this,
-          contextual_search_configured_stat *param_1,ulong64 param_2)
+          contextual_search_configured_stat *_Ptr,ulong64 _Count)
 
 {
-  contextual_search_configured_stat *pcVar1;
-  ulong64 uVar2;
+  contextual_search_configured_stat *ptr;
+  ulong64 size;
   
-  uVar2 = param_2 * 0xc0;
-  pcVar1 = param_1;
-  if (0xfff < uVar2) {
-    pcVar1 = (contextual_search_configured_stat *)param_1[-1].m_rangeMax;
-    uVar2 = uVar2 + 0x27;
-    if (0x1f < (ulonglong)((longlong)param_1 + (-8 - (longlong)pcVar1))) {
+  size = _Count * 0xc0;
+  ptr = _Ptr;
+  if (0xfff < size) {
+    ptr = (contextual_search_configured_stat *)_Ptr[-1].m_rangeMax;
+    size = size + 0x27;
+    if (0x1f < (ulonglong)((longlong)_Ptr + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
       _invalid_parameter_noinfo_noreturn();
     }
   }
-  ::operator_delete(pcVar1,uVar2);
+  ::operator_delete(ptr,size);
   return;
 }
 
@@ -6613,23 +6605,23 @@ std::allocator<xbox::services::contextual_search::contextual_search_configured_s
 void __thiscall
 std::allocator<xbox::services::contextual_search::contextual_search_game_clip>::deallocate
           (allocator<xbox::services::contextual_search::contextual_search_game_clip> *this,
-          contextual_search_game_clip *param_1,ulong64 param_2)
+          contextual_search_game_clip *_Ptr,ulong64 _Count)
 
 {
-  contextual_search_game_clip *pcVar1;
-  ulong64 uVar2;
+  contextual_search_game_clip *ptr;
+  ulong64 size;
   
-  uVar2 = param_2 * 0xe0;
-  pcVar1 = param_1;
-  if (0xfff < uVar2) {
-    pcVar1 = *(contextual_search_game_clip **)&param_1[-1].m_stats.field_0x10;
-    uVar2 = uVar2 + 0x27;
-    if (0x1f < (ulonglong)((longlong)param_1 + (-8 - (longlong)pcVar1))) {
+  size = _Count * 0xe0;
+  ptr = _Ptr;
+  if (0xfff < size) {
+    ptr = *(contextual_search_game_clip **)&_Ptr[-1].m_stats.field_0x10;
+    size = size + 0x27;
+    if (0x1f < (ulonglong)((longlong)_Ptr + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
       _invalid_parameter_noinfo_noreturn();
     }
   }
-  ::operator_delete(pcVar1,uVar2);
+  ::operator_delete(ptr,size);
   return;
 }
 
@@ -6639,23 +6631,23 @@ std::allocator<xbox::services::contextual_search::contextual_search_game_clip>::
 void __thiscall
 std::allocator<xbox::services::contextual_search::contextual_search_game_clip_stat>::deallocate
           (allocator<xbox::services::contextual_search::contextual_search_game_clip_stat> *this,
-          contextual_search_game_clip_stat *param_1,ulong64 param_2)
+          contextual_search_game_clip_stat *_Ptr,ulong64 _Count)
 
 {
-  contextual_search_game_clip_stat *pcVar1;
-  ulong64 uVar2;
+  contextual_search_game_clip_stat *ptr;
+  ulong64 size;
   
-  uVar2 = param_2 * 0xa0;
-  pcVar1 = param_1;
-  if (0xfff < uVar2) {
-    pcVar1 = *(contextual_search_game_clip_stat **)&param_1[-1].m_deltaValue.field_0x18;
-    uVar2 = uVar2 + 0x27;
-    if (0x1f < (ulonglong)((longlong)param_1 + (-8 - (longlong)pcVar1))) {
+  size = _Count * 0xa0;
+  ptr = _Ptr;
+  if (0xfff < size) {
+    ptr = *(contextual_search_game_clip_stat **)&_Ptr[-1].m_deltaValue.field_0x18;
+    size = size + 0x27;
+    if (0x1f < (ulonglong)((longlong)_Ptr + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
       _invalid_parameter_noinfo_noreturn();
     }
   }
-  ::operator_delete(pcVar1,uVar2);
+  ::operator_delete(ptr,size);
   return;
 }
 
@@ -6665,23 +6657,23 @@ std::allocator<xbox::services::contextual_search::contextual_search_game_clip_st
 void __thiscall
 std::allocator<xbox::services::contextual_search::contextual_search_game_clip_thumbnail>::deallocate
           (allocator<xbox::services::contextual_search::contextual_search_game_clip_thumbnail> *this
-          ,contextual_search_game_clip_thumbnail *param_1,ulong64 param_2)
+          ,contextual_search_game_clip_thumbnail *_Ptr,ulong64 _Count)
 
 {
-  contextual_search_game_clip_thumbnail *pcVar1;
-  ulong64 uVar2;
+  contextual_search_game_clip_thumbnail *ptr;
+  ulong64 size;
   
-  uVar2 = param_2 * 0xf8;
-  pcVar1 = param_1;
-  if (0xfff < uVar2) {
-    pcVar1 = *(contextual_search_game_clip_thumbnail **)&param_1[-1].m_thumbnailType;
-    uVar2 = uVar2 + 0x27;
-    if (0x1f < (ulonglong)((longlong)param_1 + (-8 - (longlong)pcVar1))) {
+  size = _Count * 0xf8;
+  ptr = _Ptr;
+  if (0xfff < size) {
+    ptr = *(contextual_search_game_clip_thumbnail **)&_Ptr[-1].m_thumbnailType;
+    size = size + 0x27;
+    if (0x1f < (ulonglong)((longlong)_Ptr + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
       _invalid_parameter_noinfo_noreturn();
     }
   }
-  ::operator_delete(pcVar1,uVar2);
+  ::operator_delete(ptr,size);
   return;
 }
 
@@ -6691,36 +6683,36 @@ std::allocator<xbox::services::contextual_search::contextual_search_game_clip_th
 contextual_search_broadcast * __thiscall
 std::allocator<xbox::services::contextual_search::contextual_search_broadcast>::allocate
           (allocator<xbox::services::contextual_search::contextual_search_broadcast> *this,
-          ulong64 param_1)
+          ulong64 _Count)
 
 {
-  ulonglong uVar1;
-  void *pvVar2;
-  contextual_search_broadcast *pcVar3;
-  ulonglong uVar4;
+  ulonglong size;
+  void *pvVar1;
+  contextual_search_broadcast *pcVar2;
+  ulonglong size_00;
   
-  uVar1 = param_1 * 0xb0;
-  if (param_1 < 0x1745d1745d1745e) {
-    if (uVar1 < 0x1000) {
-      if (uVar1 != 0) {
-        pcVar3 = ::operator_new(uVar1);
-        return pcVar3;
+  size = _Count * 0xb0;
+  if (_Count < 0x1745d1745d1745e) {
+    if (size < 0x1000) {
+      if (size != 0) {
+        pcVar2 = ::operator_new(size);
+        return pcVar2;
       }
       return (contextual_search_broadcast *)0x0;
     }
   }
   else {
-    uVar1 = 0xffffffffffffffff;
+    size = 0xffffffffffffffff;
   }
-  uVar4 = uVar1 + 0x27;
-  if (uVar4 <= uVar1) {
-    uVar4 = 0xffffffffffffffff;
+  size_00 = size + 0x27;
+  if (size_00 <= size) {
+    size_00 = 0xffffffffffffffff;
   }
-  pvVar2 = ::operator_new(uVar4);
-  if (pvVar2 != (void *)0x0) {
-    pcVar3 = (contextual_search_broadcast *)((longlong)pvVar2 + 0x27U & 0xffffffffffffffe0);
-    *(void **)&pcVar3[-1].m_currentStats.field_0x38 = pvVar2;
-    return pcVar3;
+  pvVar1 = ::operator_new(size_00);
+  if (pvVar1 != (void *)0x0) {
+    pcVar2 = (contextual_search_broadcast *)((longlong)pvVar1 + 0x27U & 0xffffffffffffffe0);
+    *(void **)&pcVar2[-1].m_currentStats.field_0x38 = pvVar1;
+    return pcVar2;
   }
                     /* WARNING: Subroutine does not return */
   _invalid_parameter_noinfo_noreturn();
@@ -6733,9 +6725,9 @@ void __cdecl
 std::
 _Enable_shared_from_this1<Concurrency::details::_Task_completion_event_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>,Concurrency::details::_Task_completion_event_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>_>
           (shared_ptr<Concurrency::details::_Task_completion_event_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>_>
-           *param_1,
+           *__formal,
           _Task_completion_event_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>
-          *param_2,integral_constant<bool,0> param_3)
+          *__formal_2,integral_constant<bool,0> __formal_3)
 
 {
   return;
@@ -6748,9 +6740,9 @@ void __cdecl
 std::
 _Enable_shared_from_this1<Concurrency::details::_Task_completion_event_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>,Concurrency::details::_Task_completion_event_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>_>
           (shared_ptr<Concurrency::details::_Task_completion_event_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>_>
-           *param_1,
+           *__formal,
           _Task_completion_event_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>
-          *param_2,integral_constant<bool,0> param_3)
+          *__formal_2,integral_constant<bool,0> __formal_3)
 
 {
   return;
@@ -6763,9 +6755,9 @@ void __cdecl
 std::
 _Enable_shared_from_this1<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>,Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>_>
           (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>_>
-           *param_1,
+           *__formal,
           _Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>
-          *param_2,integral_constant<bool,0> param_3)
+          *__formal_2,integral_constant<bool,0> __formal_3)
 
 {
   return;
@@ -6778,9 +6770,9 @@ void __cdecl
 std::
 _Enable_shared_from_this1<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_configured_stat,std::allocator<xbox::services::contextual_search::contextual_search_configured_stat>_>_>_>,Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_configured_stat,std::allocator<xbox::services::contextual_search::contextual_search_configured_stat>_>_>_>_>
           (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_configured_stat,std::allocator<xbox::services::contextual_search::contextual_search_configured_stat>_>_>_>_>
-           *param_1,
+           *__formal,
           _Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_configured_stat,std::allocator<xbox::services::contextual_search::contextual_search_configured_stat>_>_>_>
-          *param_2,integral_constant<bool,0> param_3)
+          *__formal_2,integral_constant<bool,0> __formal_3)
 
 {
   return;
@@ -6793,9 +6785,9 @@ void __cdecl
 std::
 _Enable_shared_from_this1<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>,Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>_>
           (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>_>
-           *param_1,
+           *__formal,
           _Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>
-          *param_2,integral_constant<bool,0> param_3)
+          *__formal_2,integral_constant<bool,0> __formal_3)
 
 {
   return;
@@ -6808,9 +6800,8 @@ void __cdecl
 std::
 _Enable_shared_from_this<Concurrency::details::_Task_completion_event_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>,Concurrency::details::_Task_completion_event_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>_>
           (shared_ptr<Concurrency::details::_Task_completion_event_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>_>
-           *param_1,
-          _Task_completion_event_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>
-          *param_2)
+           *_This,_Task_completion_event_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>
+                  *_Ptr)
 
 {
   return;
@@ -6823,9 +6814,8 @@ void __cdecl
 std::
 _Enable_shared_from_this<Concurrency::details::_Task_completion_event_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>,Concurrency::details::_Task_completion_event_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>_>
           (shared_ptr<Concurrency::details::_Task_completion_event_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>_>
-           *param_1,
-          _Task_completion_event_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>
-          *param_2)
+           *_This,_Task_completion_event_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>
+                  *_Ptr)
 
 {
   return;
@@ -6838,9 +6828,8 @@ void __cdecl
 std::
 _Enable_shared_from_this<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>,Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>_>
           (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>_>
-           *param_1,
-          _Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>
-          *param_2)
+           *_This,_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>
+                  *_Ptr)
 
 {
   return;
@@ -6853,9 +6842,8 @@ void __cdecl
 std::
 _Enable_shared_from_this<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_configured_stat,std::allocator<xbox::services::contextual_search::contextual_search_configured_stat>_>_>_>,Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_configured_stat,std::allocator<xbox::services::contextual_search::contextual_search_configured_stat>_>_>_>_>
           (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_configured_stat,std::allocator<xbox::services::contextual_search::contextual_search_configured_stat>_>_>_>_>
-           *param_1,
-          _Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_configured_stat,std::allocator<xbox::services::contextual_search::contextual_search_configured_stat>_>_>_>
-          *param_2)
+           *_This,_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_configured_stat,std::allocator<xbox::services::contextual_search::contextual_search_configured_stat>_>_>_>
+                  *_Ptr)
 
 {
   return;
@@ -6868,9 +6856,8 @@ void __cdecl
 std::
 _Enable_shared_from_this<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>,Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>_>
           (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>_>
-           *param_1,
-          _Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>
-          *param_2)
+           *_This,_Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>
+                  *_Ptr)
 
 {
   return;
@@ -6883,10 +6870,10 @@ void __cdecl
 std::
 _Destroy_range<std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>_>_>_>
           (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>_>
-           *param_1,
-          shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>_>
-          *param_2,allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>_>_>
-                   *param_3)
+           *_First,shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>_>
+                   *_Last,
+          allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>_>_>
+          *_Al)
 
 {
   longlong *plVar1;
@@ -6895,8 +6882,8 @@ _Destroy_range<std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<x
   longlong *plVar4;
   longlong lVar5;
   
-  for (; param_1 != param_2; param_1 = param_1 + 1) {
-    plVar4 = *(longlong **)&param_1->field_0x8;
+  for (; _First != _Last; _First = _First + 1) {
+    plVar4 = *(longlong **)&_First->field_0x8;
     if (plVar4 != (longlong *)0x0) {
       LOCK();
       plVar1 = plVar4 + 1;
@@ -6926,10 +6913,10 @@ void __cdecl
 std::
 _Destroy_range<std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>_>_>_>
           (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>_>
-           *param_1,
-          shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>_>
-          *param_2,allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>_>_>
-                   *param_3)
+           *_First,shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>_>
+                   *_Last,
+          allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>_>_>
+          *_Al)
 
 {
   longlong *plVar1;
@@ -6938,8 +6925,8 @@ _Destroy_range<std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<x
   longlong *plVar4;
   longlong lVar5;
   
-  for (; param_1 != param_2; param_1 = param_1 + 1) {
-    plVar4 = *(longlong **)&param_1->field_0x8;
+  for (; _First != _Last; _First = _First + 1) {
+    plVar4 = *(longlong **)&_First->field_0x8;
     if (plVar4 != (longlong *)0x0) {
       LOCK();
       plVar1 = plVar4 + 1;
@@ -6968,8 +6955,8 @@ _Destroy_range<std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<x
 void __cdecl
 std::
 _Destroy_range<std::allocator<xbox::services::contextual_search::contextual_config_result_metadata>_>
-          (contextual_config_result_metadata *param_1,contextual_config_result_metadata *param_2,
-          allocator<xbox::services::contextual_search::contextual_config_result_metadata> *param_3)
+          (contextual_config_result_metadata *_First,contextual_config_result_metadata *_Last,
+          allocator<xbox::services::contextual_search::contextual_config_result_metadata> *_Al)
 
 {
   contextual_config_result_metadata *pcVar1;
@@ -6979,8 +6966,8 @@ _Destroy_range<std::allocator<xbox::services::contextual_search::contextual_conf
   ulonglong uVar5;
   ulonglong *puVar6;
   
-  if (param_1 != param_2) {
-    puVar6 = (ulonglong *)&(param_1->m_setName).field_0x18;
+  if (_First != _Last) {
+    puVar6 = (ulonglong *)&(_First->m_setName).field_0x18;
     do {
       if (7 < *puVar6) {
         pvVar2 = (void *)puVar6[-3];
@@ -7033,7 +7020,7 @@ LAB_143378a03:
       *(undefined2 *)(puVar6 + -0xc) = 0;
       pcVar1 = (contextual_config_result_metadata *)(puVar6 + 3);
       puVar6 = puVar6 + 0xf;
-    } while (pcVar1 != param_2);
+    } while (pcVar1 != _Last);
   }
   return;
 }
@@ -7044,46 +7031,46 @@ LAB_143378a03:
 void __cdecl
 std::
 _Destroy_range<std::allocator<xbox::services::contextual_search::contextual_config_result_set>_>
-          (contextual_config_result_set *param_1,contextual_config_result_set *param_2,
-          allocator<xbox::services::contextual_search::contextual_config_result_set> *param_3)
+          (contextual_config_result_set *_First,contextual_config_result_set *_Last,
+          allocator<xbox::services::contextual_search::contextual_config_result_set> *_Al)
 
 {
   contextual_config_result_set *pcVar1;
   void *pvVar2;
   longlong lVar3;
-  void *pvVar4;
-  ulonglong uVar5;
-  ulonglong *puVar6;
+  void *ptr;
+  ulonglong size;
+  ulonglong *puVar4;
   
-  if (param_1 != param_2) {
-    puVar6 = (ulonglong *)&(param_1->m_name).field_0x18;
+  if (_First != _Last) {
+    puVar4 = (ulonglong *)&(_First->m_name).field_0x18;
     do {
       _Hash<std::_Umap_traits<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::_Uhash_compare<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::hash<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::equal_to<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>,0>_>
       ::
       ~_Hash<std::_Umap_traits<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::_Uhash_compare<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::hash<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::equal_to<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>,0>_>
                 ((_Hash<std::_Umap_traits<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::_Uhash_compare<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::hash<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::equal_to<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>,0>_>
-                  *)(puVar6 + 1));
-      if (7 < *puVar6) {
-        pvVar2 = (void *)puVar6[-3];
-        lVar3 = *puVar6 * 2;
-        uVar5 = lVar3 + 2;
-        pvVar4 = pvVar2;
-        if (0xfff < uVar5) {
-          pvVar4 = *(void **)((longlong)pvVar2 - 8);
-          uVar5 = lVar3 + 0x29;
-          if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar4))) {
+                  *)(puVar4 + 1));
+      if (7 < *puVar4) {
+        pvVar2 = (void *)puVar4[-3];
+        lVar3 = *puVar4 * 2;
+        size = lVar3 + 2;
+        ptr = pvVar2;
+        if (0xfff < size) {
+          ptr = *(void **)((longlong)pvVar2 - 8);
+          size = lVar3 + 0x29;
+          if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
             _invalid_parameter_noinfo_noreturn();
           }
         }
-        ::operator_delete(pvVar4,uVar5);
+        ::operator_delete(ptr,size);
       }
-      puVar6[-1] = 0;
-      *puVar6 = 7;
-      *(undefined2 *)(puVar6 + -3) = 0;
-      pcVar1 = (contextual_config_result_set *)(puVar6 + 9);
-      puVar6 = puVar6 + 0xc;
-    } while (pcVar1 != param_2);
+      puVar4[-1] = 0;
+      *puVar4 = 7;
+      *(undefined2 *)(puVar4 + -3) = 0;
+      pcVar1 = (contextual_config_result_set *)(puVar4 + 9);
+      puVar4 = puVar4 + 0xc;
+    } while (pcVar1 != _Last);
   }
   return;
 }
@@ -7094,8 +7081,8 @@ _Destroy_range<std::allocator<xbox::services::contextual_search::contextual_conf
 void __cdecl
 std::
 _Destroy_range<std::allocator<xbox::services::contextual_search::contextual_config_result_stat>_>
-          (contextual_config_result_stat *param_1,contextual_config_result_stat *param_2,
-          allocator<xbox::services::contextual_search::contextual_config_result_stat> *param_3)
+          (contextual_config_result_stat *_First,contextual_config_result_stat *_Last,
+          allocator<xbox::services::contextual_search::contextual_config_result_stat> *_Al)
 
 {
   contextual_config_result_stat *pcVar1;
@@ -7105,8 +7092,8 @@ _Destroy_range<std::allocator<xbox::services::contextual_search::contextual_conf
   ulonglong uVar5;
   ulonglong *puVar6;
   
-  if (param_1 != param_2) {
-    puVar6 = (ulonglong *)&(param_1->m_type).field_0x18;
+  if (_First != _Last) {
+    puVar6 = (ulonglong *)&(_First->m_type).field_0x18;
     do {
       if (7 < *puVar6) {
         pvVar2 = (void *)puVar6[-3];
@@ -7144,7 +7131,7 @@ LAB_143378bf6:
       *(undefined2 *)(puVar6 + -7) = 0;
       pcVar1 = (contextual_config_result_stat *)(puVar6 + 2);
       puVar6 = puVar6 + 9;
-    } while (pcVar1 != param_2);
+    } while (pcVar1 != _Last);
   }
   return;
 }
@@ -7155,8 +7142,8 @@ LAB_143378bf6:
 void __cdecl
 std::
 _Destroy_range<std::allocator<xbox::services::contextual_search::contextual_search_configured_stat>_>
-          (contextual_search_configured_stat *param_1,contextual_search_configured_stat *param_2,
-          allocator<xbox::services::contextual_search::contextual_search_configured_stat> *param_3)
+          (contextual_search_configured_stat *_First,contextual_search_configured_stat *_Last,
+          allocator<xbox::services::contextual_search::contextual_search_configured_stat> *_Al)
 
 {
   contextual_search_configured_stat *pcVar1;
@@ -7166,8 +7153,8 @@ _Destroy_range<std::allocator<xbox::services::contextual_search::contextual_sear
   ulonglong uVar5;
   ulonglong *puVar6;
   
-  if (param_1 != param_2) {
-    puVar6 = (ulonglong *)&(param_1->m_displayName).field_0x18;
+  if (_First != _Last) {
+    puVar6 = (ulonglong *)&(_First->m_displayName).field_0x18;
     do {
       _Hash<std::_Umap_traits<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::_Uhash_compare<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::hash<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::equal_to<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>,0>_>
       ::
@@ -7225,7 +7212,7 @@ LAB_143378d6f:
       *(undefined2 *)(puVar6 + -0xc) = 0;
       pcVar1 = (contextual_search_configured_stat *)(puVar6 + 0xc);
       puVar6 = puVar6 + 0x18;
-    } while (pcVar1 != param_2);
+    } while (pcVar1 != _Last);
   }
   return;
 }
@@ -7238,11 +7225,11 @@ _Func_base<xbox::services::xbox_live_result<xbox::services::contextual_search::c
 std::
 _Func_impl_no_alloc<<lambda_0a1cbcdd500238192ea47e640b716f1d>,xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>,Concurrency::task<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>_>
 ::_Copy(_Func_impl_no_alloc<<lambda_0a1cbcdd500238192ea47e640b716f1d>,xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>,Concurrency::task<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = vftable;
-  return param_1;
+  *(undefined ***)_Where = vftable;
+  return _Where;
 }
 
 
@@ -7253,11 +7240,11 @@ _Func_base<xbox::services::xbox_live_result<std::vector<xbox::services::contextu
 std::
 _Func_impl_no_alloc<<lambda_2fd2734a539746dabaa80b99bdaba13b>,xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>,std::shared_ptr<xbox::services::http_call_response>_>
 ::_Copy(_Func_impl_no_alloc<<lambda_2fd2734a539746dabaa80b99bdaba13b>,xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>,std::shared_ptr<xbox::services::http_call_response>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = vftable;
-  return param_1;
+  *(undefined ***)_Where = vftable;
+  return _Where;
 }
 
 
@@ -7268,11 +7255,11 @@ _Func_base<xbox::services::xbox_live_result<std::vector<xbox::services::contextu
 std::
 _Func_impl_no_alloc<<lambda_4828d621833bbb7e3681eb2a216ba79e>,xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>,Concurrency::task<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>_>
 ::_Copy(_Func_impl_no_alloc<<lambda_4828d621833bbb7e3681eb2a216ba79e>,xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>,Concurrency::task<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = vftable;
-  return param_1;
+  *(undefined ***)_Where = vftable;
+  return _Where;
 }
 
 
@@ -7283,7 +7270,7 @@ _Func_base<xbox::services::xbox_live_result<xbox::services::contextual_search::c
 std::
 _Func_impl_no_alloc<<lambda_4864dd287f1bdfa14e3130006f890c9e>,xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>,std::shared_ptr<xbox::services::http_call_response>_>
 ::_Copy(_Func_impl_no_alloc<<lambda_4864dd287f1bdfa14e3130006f890c9e>,xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>,std::shared_ptr<xbox::services::http_call_response>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
   _Func_impl_no_alloc<<lambda_4864dd287f1bdfa14e3130006f890c9e>,xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>,std::shared_ptr<xbox::services::http_call_response>_>
@@ -7303,11 +7290,11 @@ _Func_base<xbox::services::xbox_live_result<std::vector<xbox::services::contextu
 std::
 _Func_impl_no_alloc<<lambda_5457d4b5f21a64a7ded1f98633842d30>,xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_configured_stat,std::allocator<xbox::services::contextual_search::contextual_search_configured_stat>_>_>,Concurrency::task<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_configured_stat,std::allocator<xbox::services::contextual_search::contextual_search_configured_stat>_>_>_>_>
 ::_Copy(_Func_impl_no_alloc<<lambda_5457d4b5f21a64a7ded1f98633842d30>,xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_configured_stat,std::allocator<xbox::services::contextual_search::contextual_search_configured_stat>_>_>,Concurrency::task<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_configured_stat,std::allocator<xbox::services::contextual_search::contextual_search_configured_stat>_>_>_>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = vftable;
-  return param_1;
+  *(undefined ***)_Where = vftable;
+  return _Where;
 }
 
 
@@ -7315,13 +7302,13 @@ _Func_impl_no_alloc<<lambda_5457d4b5f21a64a7ded1f98633842d30>,xbox::services::xb
 
 _Func_base<void> * __thiscall
 std::_Func_impl_no_alloc<<lambda_68d2f310ea00aedf0120e7351bd7e714>,void>::_Copy
-          (_Func_impl_no_alloc<<lambda_68d2f310ea00aedf0120e7351bd7e714>,void> *this,void *param_1)
+          (_Func_impl_no_alloc<<lambda_68d2f310ea00aedf0120e7351bd7e714>,void> *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = vftable;
+  *(undefined ***)_Where = vftable;
   *(_Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>
-    **)((longlong)param_1 + 8) = (this->_Callee).__this;
-  return param_1;
+    **)((longlong)_Where + 8) = (this->_Callee).__this;
+  return _Where;
 }
 
 
@@ -7332,11 +7319,11 @@ _Func_base<xbox::services::xbox_live_result<std::vector<xbox::services::contextu
 std::
 _Func_impl_no_alloc<<lambda_a2138f20fb688e2145c2e066675cd51f>,xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_configured_stat,std::allocator<xbox::services::contextual_search::contextual_search_configured_stat>_>_>,std::shared_ptr<xbox::services::http_call_response>_>
 ::_Copy(_Func_impl_no_alloc<<lambda_a2138f20fb688e2145c2e066675cd51f>,xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_configured_stat,std::allocator<xbox::services::contextual_search::contextual_search_configured_stat>_>_>,std::shared_ptr<xbox::services::http_call_response>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = vftable;
-  return param_1;
+  *(undefined ***)_Where = vftable;
+  return _Where;
 }
 
 
@@ -7344,13 +7331,13 @@ _Func_impl_no_alloc<<lambda_a2138f20fb688e2145c2e066675cd51f>,xbox::services::xb
 
 _Func_base<void> * __thiscall
 std::_Func_impl_no_alloc<<lambda_c8af079818df4ebd4e419baae18115e7>,void>::_Copy
-          (_Func_impl_no_alloc<<lambda_c8af079818df4ebd4e419baae18115e7>,void> *this,void *param_1)
+          (_Func_impl_no_alloc<<lambda_c8af079818df4ebd4e419baae18115e7>,void> *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = vftable;
+  *(undefined ***)_Where = vftable;
   *(_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>
-    **)((longlong)param_1 + 8) = (this->_Callee).__this;
-  return param_1;
+    **)((longlong)_Where + 8) = (this->_Callee).__this;
+  return _Where;
 }
 
 
@@ -7358,13 +7345,13 @@ std::_Func_impl_no_alloc<<lambda_c8af079818df4ebd4e419baae18115e7>,void>::_Copy
 
 _Func_base<void> * __thiscall
 std::_Func_impl_no_alloc<<lambda_cde8081ac8a75a4ee01dbf2300e43d56>,void>::_Copy
-          (_Func_impl_no_alloc<<lambda_cde8081ac8a75a4ee01dbf2300e43d56>,void> *this,void *param_1)
+          (_Func_impl_no_alloc<<lambda_cde8081ac8a75a4ee01dbf2300e43d56>,void> *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = vftable;
+  *(undefined ***)_Where = vftable;
   *(_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_configured_stat,std::allocator<xbox::services::contextual_search::contextual_search_configured_stat>_>_>_>
-    **)((longlong)param_1 + 8) = (this->_Callee).__this;
-  return param_1;
+    **)((longlong)_Where + 8) = (this->_Callee).__this;
+  return _Where;
 }
 
 
@@ -7375,11 +7362,11 @@ _Func_base<xbox::services::xbox_live_result<xbox::services::contextual_search::c
 std::
 _Func_impl_no_alloc<<lambda_0a1cbcdd500238192ea47e640b716f1d>,xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>,Concurrency::task<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>_>
 ::_Move(_Func_impl_no_alloc<<lambda_0a1cbcdd500238192ea47e640b716f1d>,xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>,Concurrency::task<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = vftable;
-  return param_1;
+  *(undefined ***)_Where = vftable;
+  return _Where;
 }
 
 
@@ -7390,11 +7377,11 @@ _Func_base<xbox::services::xbox_live_result<std::vector<xbox::services::contextu
 std::
 _Func_impl_no_alloc<<lambda_2fd2734a539746dabaa80b99bdaba13b>,xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>,std::shared_ptr<xbox::services::http_call_response>_>
 ::_Move(_Func_impl_no_alloc<<lambda_2fd2734a539746dabaa80b99bdaba13b>,xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>,std::shared_ptr<xbox::services::http_call_response>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = vftable;
-  return param_1;
+  *(undefined ***)_Where = vftable;
+  return _Where;
 }
 
 
@@ -7405,11 +7392,11 @@ _Func_base<xbox::services::xbox_live_result<std::vector<xbox::services::contextu
 std::
 _Func_impl_no_alloc<<lambda_4828d621833bbb7e3681eb2a216ba79e>,xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>,Concurrency::task<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>_>
 ::_Move(_Func_impl_no_alloc<<lambda_4828d621833bbb7e3681eb2a216ba79e>,xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>,Concurrency::task<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = vftable;
-  return param_1;
+  *(undefined ***)_Where = vftable;
+  return _Where;
 }
 
 
@@ -7420,33 +7407,33 @@ _Func_base<xbox::services::xbox_live_result<xbox::services::contextual_search::c
 std::
 _Func_impl_no_alloc<<lambda_4864dd287f1bdfa14e3130006f890c9e>,xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>,std::shared_ptr<xbox::services::http_call_response>_>
 ::_Move(_Func_impl_no_alloc<<lambda_4864dd287f1bdfa14e3130006f890c9e>,xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>,std::shared_ptr<xbox::services::http_call_response>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = vftable;
-  *(undefined8 *)((longlong)param_1 + 8) = 0;
-  *(undefined8 *)((longlong)param_1 + 0x10) = 0;
-  *(undefined8 *)((longlong)param_1 + 8) = *(undefined8 *)&(this->_Callee).userContext;
-  *(undefined8 *)((longlong)param_1 + 0x10) = *(undefined8 *)&(this->_Callee).userContext.field_0x8;
+  *(undefined ***)_Where = vftable;
+  *(undefined8 *)((longlong)_Where + 8) = 0;
+  *(undefined8 *)((longlong)_Where + 0x10) = 0;
+  *(undefined8 *)((longlong)_Where + 8) = *(undefined8 *)&(this->_Callee).userContext;
+  *(undefined8 *)((longlong)_Where + 0x10) = *(undefined8 *)&(this->_Callee).userContext.field_0x8;
   *(undefined8 *)&(this->_Callee).userContext = 0;
   *(undefined8 *)&(this->_Callee).userContext.field_0x8 = 0;
-  *(undefined8 *)((longlong)param_1 + 0x18) = 0;
-  *(undefined8 *)((longlong)param_1 + 0x20) = 0;
-  *(undefined8 *)((longlong)param_1 + 0x18) =
-       *(undefined8 *)&(this->_Callee).xboxLiveContextSettings;
-  *(undefined8 *)((longlong)param_1 + 0x20) =
+  *(undefined8 *)((longlong)_Where + 0x18) = 0;
+  *(undefined8 *)((longlong)_Where + 0x20) = 0;
+  *(undefined8 *)((longlong)_Where + 0x18) = *(undefined8 *)&(this->_Callee).xboxLiveContextSettings
+  ;
+  *(undefined8 *)((longlong)_Where + 0x20) =
        *(undefined8 *)&(this->_Callee).xboxLiveContextSettings.field_0x8;
   *(undefined8 *)&(this->_Callee).xboxLiveContextSettings = 0;
   *(undefined8 *)&(this->_Callee).xboxLiveContextSettings.field_0x8 = 0;
-  *(undefined8 *)((longlong)param_1 + 0x28) = 0;
-  *(undefined8 *)((longlong)param_1 + 0x30) = 0;
-  *(undefined8 *)((longlong)param_1 + 0x28) = *(undefined8 *)&(this->_Callee).appConfig;
-  *(undefined8 *)((longlong)param_1 + 0x30) = *(undefined8 *)&(this->_Callee).appConfig.field_0x8;
+  *(undefined8 *)((longlong)_Where + 0x28) = 0;
+  *(undefined8 *)((longlong)_Where + 0x30) = 0;
+  *(undefined8 *)((longlong)_Where + 0x28) = *(undefined8 *)&(this->_Callee).appConfig;
+  *(undefined8 *)((longlong)_Where + 0x30) = *(undefined8 *)&(this->_Callee).appConfig.field_0x8;
   *(undefined8 *)&(this->_Callee).appConfig = 0;
   *(undefined8 *)&(this->_Callee).appConfig.field_0x8 = 0;
-  *(uint *)((longlong)param_1 + 0x38) = (this->_Callee).skipItems;
-  *(uint *)((longlong)param_1 + 0x3c) = (this->_Callee).titleId;
-  return param_1;
+  *(uint *)((longlong)_Where + 0x38) = (this->_Callee).skipItems;
+  *(uint *)((longlong)_Where + 0x3c) = (this->_Callee).titleId;
+  return _Where;
 }
 
 
@@ -7457,11 +7444,11 @@ _Func_base<xbox::services::xbox_live_result<std::vector<xbox::services::contextu
 std::
 _Func_impl_no_alloc<<lambda_5457d4b5f21a64a7ded1f98633842d30>,xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_configured_stat,std::allocator<xbox::services::contextual_search::contextual_search_configured_stat>_>_>,Concurrency::task<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_configured_stat,std::allocator<xbox::services::contextual_search::contextual_search_configured_stat>_>_>_>_>
 ::_Move(_Func_impl_no_alloc<<lambda_5457d4b5f21a64a7ded1f98633842d30>,xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_configured_stat,std::allocator<xbox::services::contextual_search::contextual_search_configured_stat>_>_>,Concurrency::task<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_configured_stat,std::allocator<xbox::services::contextual_search::contextual_search_configured_stat>_>_>_>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = vftable;
-  return param_1;
+  *(undefined ***)_Where = vftable;
+  return _Where;
 }
 
 
@@ -7469,13 +7456,13 @@ _Func_impl_no_alloc<<lambda_5457d4b5f21a64a7ded1f98633842d30>,xbox::services::xb
 
 _Func_base<void> * __thiscall
 std::_Func_impl_no_alloc<<lambda_68d2f310ea00aedf0120e7351bd7e714>,void>::_Move
-          (_Func_impl_no_alloc<<lambda_68d2f310ea00aedf0120e7351bd7e714>,void> *this,void *param_1)
+          (_Func_impl_no_alloc<<lambda_68d2f310ea00aedf0120e7351bd7e714>,void> *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = vftable;
+  *(undefined ***)_Where = vftable;
   *(_Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>
-    **)((longlong)param_1 + 8) = (this->_Callee).__this;
-  return param_1;
+    **)((longlong)_Where + 8) = (this->_Callee).__this;
+  return _Where;
 }
 
 
@@ -7486,11 +7473,11 @@ _Func_base<xbox::services::xbox_live_result<std::vector<xbox::services::contextu
 std::
 _Func_impl_no_alloc<<lambda_a2138f20fb688e2145c2e066675cd51f>,xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_configured_stat,std::allocator<xbox::services::contextual_search::contextual_search_configured_stat>_>_>,std::shared_ptr<xbox::services::http_call_response>_>
 ::_Move(_Func_impl_no_alloc<<lambda_a2138f20fb688e2145c2e066675cd51f>,xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_configured_stat,std::allocator<xbox::services::contextual_search::contextual_search_configured_stat>_>_>,std::shared_ptr<xbox::services::http_call_response>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = vftable;
-  return param_1;
+  *(undefined ***)_Where = vftable;
+  return _Where;
 }
 
 
@@ -7498,13 +7485,13 @@ _Func_impl_no_alloc<<lambda_a2138f20fb688e2145c2e066675cd51f>,xbox::services::xb
 
 _Func_base<void> * __thiscall
 std::_Func_impl_no_alloc<<lambda_c8af079818df4ebd4e419baae18115e7>,void>::_Move
-          (_Func_impl_no_alloc<<lambda_c8af079818df4ebd4e419baae18115e7>,void> *this,void *param_1)
+          (_Func_impl_no_alloc<<lambda_c8af079818df4ebd4e419baae18115e7>,void> *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = vftable;
+  *(undefined ***)_Where = vftable;
   *(_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>
-    **)((longlong)param_1 + 8) = (this->_Callee).__this;
-  return param_1;
+    **)((longlong)_Where + 8) = (this->_Callee).__this;
+  return _Where;
 }
 
 
@@ -7512,13 +7499,13 @@ std::_Func_impl_no_alloc<<lambda_c8af079818df4ebd4e419baae18115e7>,void>::_Move
 
 _Func_base<void> * __thiscall
 std::_Func_impl_no_alloc<<lambda_cde8081ac8a75a4ee01dbf2300e43d56>,void>::_Move
-          (_Func_impl_no_alloc<<lambda_cde8081ac8a75a4ee01dbf2300e43d56>,void> *this,void *param_1)
+          (_Func_impl_no_alloc<<lambda_cde8081ac8a75a4ee01dbf2300e43d56>,void> *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = vftable;
+  *(undefined ***)_Where = vftable;
   *(_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_configured_stat,std::allocator<xbox::services::contextual_search::contextual_search_configured_stat>_>_>_>
-    **)((longlong)param_1 + 8) = (this->_Callee).__this;
-  return param_1;
+    **)((longlong)_Where + 8) = (this->_Callee).__this;
+  return _Where;
 }
 
 
@@ -7750,10 +7737,10 @@ void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_0a1cbcdd500238192ea47e640b716f1d>,xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>,Concurrency::task<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>_>
 ::_Delete_this(_Func_impl_no_alloc<<lambda_0a1cbcdd500238192ea47e640b716f1d>,xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>,Concurrency::task<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>_>
-               *this,bool param_1)
+               *this,bool _Dealloc)
 
 {
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x10);
     return;
   }
@@ -7767,10 +7754,10 @@ void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_2fd2734a539746dabaa80b99bdaba13b>,xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>,std::shared_ptr<xbox::services::http_call_response>_>
 ::_Delete_this(_Func_impl_no_alloc<<lambda_2fd2734a539746dabaa80b99bdaba13b>,xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>,std::shared_ptr<xbox::services::http_call_response>_>
-               *this,bool param_1)
+               *this,bool _Dealloc)
 
 {
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x10);
     return;
   }
@@ -7784,10 +7771,10 @@ void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_4828d621833bbb7e3681eb2a216ba79e>,xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>,Concurrency::task<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>_>
 ::_Delete_this(_Func_impl_no_alloc<<lambda_4828d621833bbb7e3681eb2a216ba79e>,xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>,Concurrency::task<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>_>
-               *this,bool param_1)
+               *this,bool _Dealloc)
 
 {
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x10);
     return;
   }
@@ -7801,12 +7788,12 @@ void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_4864dd287f1bdfa14e3130006f890c9e>,xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>,std::shared_ptr<xbox::services::http_call_response>_>
 ::_Delete_this(_Func_impl_no_alloc<<lambda_4864dd287f1bdfa14e3130006f890c9e>,xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>,std::shared_ptr<xbox::services::http_call_response>_>
-               *this,bool param_1)
+               *this,bool _Dealloc)
 
 {
   <lambda_4864dd287f1bdfa14e3130006f890c9e>::~<lambda_4864dd287f1bdfa14e3130006f890c9e>
             (&this->_Callee);
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x40);
   }
   return;
@@ -7819,10 +7806,10 @@ void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_5457d4b5f21a64a7ded1f98633842d30>,xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_configured_stat,std::allocator<xbox::services::contextual_search::contextual_search_configured_stat>_>_>,Concurrency::task<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_configured_stat,std::allocator<xbox::services::contextual_search::contextual_search_configured_stat>_>_>_>_>
 ::_Delete_this(_Func_impl_no_alloc<<lambda_5457d4b5f21a64a7ded1f98633842d30>,xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_configured_stat,std::allocator<xbox::services::contextual_search::contextual_search_configured_stat>_>_>,Concurrency::task<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_configured_stat,std::allocator<xbox::services::contextual_search::contextual_search_configured_stat>_>_>_>_>
-               *this,bool param_1)
+               *this,bool _Dealloc)
 
 {
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x10);
     return;
   }
@@ -7834,10 +7821,10 @@ _Func_impl_no_alloc<<lambda_5457d4b5f21a64a7ded1f98633842d30>,xbox::services::xb
 
 void __thiscall
 std::_Func_impl_no_alloc<<lambda_68d2f310ea00aedf0120e7351bd7e714>,void>::_Delete_this
-          (_Func_impl_no_alloc<<lambda_68d2f310ea00aedf0120e7351bd7e714>,void> *this,bool param_1)
+          (_Func_impl_no_alloc<<lambda_68d2f310ea00aedf0120e7351bd7e714>,void> *this,bool _Dealloc)
 
 {
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x10);
     return;
   }
@@ -7851,10 +7838,10 @@ void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_a2138f20fb688e2145c2e066675cd51f>,xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_configured_stat,std::allocator<xbox::services::contextual_search::contextual_search_configured_stat>_>_>,std::shared_ptr<xbox::services::http_call_response>_>
 ::_Delete_this(_Func_impl_no_alloc<<lambda_a2138f20fb688e2145c2e066675cd51f>,xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_configured_stat,std::allocator<xbox::services::contextual_search::contextual_search_configured_stat>_>_>,std::shared_ptr<xbox::services::http_call_response>_>
-               *this,bool param_1)
+               *this,bool _Dealloc)
 
 {
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x10);
     return;
   }
@@ -7866,10 +7853,10 @@ _Func_impl_no_alloc<<lambda_a2138f20fb688e2145c2e066675cd51f>,xbox::services::xb
 
 void __thiscall
 std::_Func_impl_no_alloc<<lambda_c8af079818df4ebd4e419baae18115e7>,void>::_Delete_this
-          (_Func_impl_no_alloc<<lambda_c8af079818df4ebd4e419baae18115e7>,void> *this,bool param_1)
+          (_Func_impl_no_alloc<<lambda_c8af079818df4ebd4e419baae18115e7>,void> *this,bool _Dealloc)
 
 {
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x10);
     return;
   }
@@ -7881,10 +7868,10 @@ std::_Func_impl_no_alloc<<lambda_c8af079818df4ebd4e419baae18115e7>,void>::_Delet
 
 void __thiscall
 std::_Func_impl_no_alloc<<lambda_cde8081ac8a75a4ee01dbf2300e43d56>,void>::_Delete_this
-          (_Func_impl_no_alloc<<lambda_cde8081ac8a75a4ee01dbf2300e43d56>,void> *this,bool param_1)
+          (_Func_impl_no_alloc<<lambda_cde8081ac8a75a4ee01dbf2300e43d56>,void> *this,bool _Dealloc)
 
 {
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x10);
     return;
   }
@@ -8278,79 +8265,79 @@ std::
 vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>
 ::_Assign_range<xbox::services::contextual_search::contextual_search_broadcast_*>
           (vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>
-           *this,contextual_search_broadcast *param_1,contextual_search_broadcast *param_2,
-          forward_iterator_tag param_3)
+           *this,contextual_search_broadcast *_First,contextual_search_broadcast *_Last,
+          forward_iterator_tag __formal)
 
 {
   ulonglong uVar1;
-  ulonglong uVar2;
-  contextual_search_broadcast *pcVar3;
+  ulonglong _Count;
+  contextual_search_broadcast *pcVar2;
+  contextual_search_broadcast *_Dest;
   contextual_search_broadcast *this_00;
-  contextual_search_broadcast *this_01;
-  ulonglong uVar4;
+  ulonglong uVar3;
   
-  pcVar3 = *(contextual_search_broadcast **)&this->field_0x8;
-  this_00 = *(contextual_search_broadcast **)this;
-  uVar1 = ((longlong)param_2 - (longlong)param_1) / 0xb0;
-  uVar4 = ((longlong)pcVar3 - (longlong)this_00) / 0xb0;
-  uVar2 = (*(longlong *)&this->field_0x10 - (longlong)this_00) / 0xb0;
-  if (uVar2 < uVar1) {
+  pcVar2 = *(contextual_search_broadcast **)&this->field_0x8;
+  _Dest = *(contextual_search_broadcast **)this;
+  uVar1 = ((longlong)_Last - (longlong)_First) / 0xb0;
+  uVar3 = ((longlong)pcVar2 - (longlong)_Dest) / 0xb0;
+  _Count = (*(longlong *)&this->field_0x10 - (longlong)_Dest) / 0xb0;
+  if (_Count < uVar1) {
     if (0x1745d1745d1745d < uVar1) {
 LAB_1433774c6:
                     /* WARNING: Subroutine does not return */
       _Xlength();
     }
-    uVar4 = uVar1;
-    if ((uVar2 <= 0x1745d1745d1745d - (uVar2 >> 1)) && (uVar4 = (uVar2 >> 1) + uVar2, uVar4 < uVar1)
-       ) {
-      uVar4 = uVar1;
+    uVar3 = uVar1;
+    if ((_Count <= 0x1745d1745d1745d - (_Count >> 1)) &&
+       (uVar3 = (_Count >> 1) + _Count, uVar3 < uVar1)) {
+      uVar3 = uVar1;
     }
-    if (this_00 != (contextual_search_broadcast *)0x0) {
-      if (this_00 != pcVar3) {
+    if (_Dest != (contextual_search_broadcast *)0x0) {
+      if (_Dest != pcVar2) {
         do {
           xbox::services::contextual_search::contextual_search_broadcast::
-          ~contextual_search_broadcast(this_00);
-          this_00 = this_00 + 1;
-        } while (this_00 != pcVar3);
-        this_00 = *(contextual_search_broadcast **)this;
+          ~contextual_search_broadcast(_Dest);
+          _Dest = _Dest + 1;
+        } while (_Dest != pcVar2);
+        _Dest = *(contextual_search_broadcast **)this;
       }
       allocator<xbox::services::contextual_search::contextual_search_broadcast>::deallocate
                 ((allocator<xbox::services::contextual_search::contextual_search_broadcast> *)this,
-                 this_00,uVar2);
+                 _Dest,_Count);
     }
     *(undefined8 *)this = 0;
     *(undefined8 *)&this->field_0x8 = 0;
     *(undefined8 *)&this->field_0x10 = 0;
-    if (uVar4 != 0) {
-      if (0x1745d1745d1745d < uVar4) goto LAB_1433774c6;
-      pcVar3 = allocator<xbox::services::contextual_search::contextual_search_broadcast>::allocate
+    if (uVar3 != 0) {
+      if (0x1745d1745d1745d < uVar3) goto LAB_1433774c6;
+      pcVar2 = allocator<xbox::services::contextual_search::contextual_search_broadcast>::allocate
                          ((allocator<xbox::services::contextual_search::contextual_search_broadcast>
-                           *)this,uVar4);
-      *(contextual_search_broadcast **)this = pcVar3;
-      *(contextual_search_broadcast **)&this->field_0x8 = pcVar3;
-      *(ulonglong *)&this->field_0x10 = uVar4 * 0xb0 + *(longlong *)this;
+                           *)this,uVar3);
+      *(contextual_search_broadcast **)this = pcVar2;
+      *(contextual_search_broadcast **)&this->field_0x8 = pcVar2;
+      *(ulonglong *)&this->field_0x10 = uVar3 * 0xb0 + *(longlong *)this;
     }
-    pcVar3 = _Ucopy<xbox::services::contextual_search::contextual_search_broadcast_*>
-                       (this,param_1,param_2,*(contextual_search_broadcast **)this);
-    *(contextual_search_broadcast **)&this->field_0x8 = pcVar3;
+    pcVar2 = _Ucopy<xbox::services::contextual_search::contextual_search_broadcast_*>
+                       (this,_First,_Last,*(contextual_search_broadcast **)this);
+    *(contextual_search_broadcast **)&this->field_0x8 = pcVar2;
   }
-  else if (uVar4 < uVar1) {
+  else if (uVar3 < uVar1) {
     _Copy_unchecked<xbox::services::contextual_search::contextual_search_broadcast_*,xbox::services::contextual_search::contextual_search_broadcast_*>
-              (param_1,param_1 + uVar4,this_00);
-    pcVar3 = _Ucopy<xbox::services::contextual_search::contextual_search_broadcast_*>
-                       (this,param_1 + uVar4,param_2,
-                        *(contextual_search_broadcast **)&this->field_0x8);
-    *(contextual_search_broadcast **)&this->field_0x8 = pcVar3;
+              (_First,_First + uVar3,_Dest);
+    pcVar2 = _Ucopy<xbox::services::contextual_search::contextual_search_broadcast_*>
+                       (this,_First + uVar3,_Last,*(contextual_search_broadcast **)&this->field_0x8)
+    ;
+    *(contextual_search_broadcast **)&this->field_0x8 = pcVar2;
   }
   else {
     _Copy_unchecked<xbox::services::contextual_search::contextual_search_broadcast_*,xbox::services::contextual_search::contextual_search_broadcast_*>
-              (param_1,param_2,this_00);
-    pcVar3 = *(contextual_search_broadcast **)&this->field_0x8;
-    for (this_01 = this_00 + uVar1; this_01 != pcVar3; this_01 = this_01 + 1) {
+              (_First,_Last,_Dest);
+    pcVar2 = *(contextual_search_broadcast **)&this->field_0x8;
+    for (this_00 = _Dest + uVar1; this_00 != pcVar2; this_00 = this_00 + 1) {
       xbox::services::contextual_search::contextual_search_broadcast::~contextual_search_broadcast
-                (this_01);
+                (this_00);
     }
-    *(contextual_search_broadcast **)&this->field_0x8 = this_00 + uVar1;
+    *(contextual_search_broadcast **)&this->field_0x8 = _Dest + uVar1;
   }
   return;
 }
@@ -8363,8 +8350,8 @@ std::
 vector<xbox::services::contextual_search::contextual_search_configured_stat,std::allocator<xbox::services::contextual_search::contextual_search_configured_stat>_>
 ::_Assign_range<xbox::services::contextual_search::contextual_search_configured_stat_*>
           (vector<xbox::services::contextual_search::contextual_search_configured_stat,std::allocator<xbox::services::contextual_search::contextual_search_configured_stat>_>
-           *this,contextual_search_configured_stat *param_1,
-          contextual_search_configured_stat *param_2,forward_iterator_tag param_3)
+           *this,contextual_search_configured_stat *_First,contextual_search_configured_stat *_Last,
+          forward_iterator_tag __formal)
 
 {
   void *pvVar1;
@@ -8373,29 +8360,28 @@ vector<xbox::services::contextual_search::contextual_search_configured_stat,std:
   longlong lVar4;
   longlong lVar5;
   ulonglong uVar6;
+  ulonglong _Count;
   ulonglong uVar7;
-  ulonglong uVar8;
   
-  lVar5 = ((longlong)param_2 - (longlong)param_1) / 6 +
-          ((longlong)param_2 - (longlong)param_1 >> 0x3f);
+  lVar5 = ((longlong)_Last - (longlong)_First) / 6 + ((longlong)_Last - (longlong)_First >> 0x3f);
   pcVar3 = *(contextual_search_configured_stat **)this;
   lVar4 = (longlong)*(contextual_search_configured_stat **)&this->field_0x8 - (longlong)pcVar3;
   uVar6 = (lVar5 >> 5) - (lVar5 >> 0x3f);
   lVar4 = lVar4 / 6 + (lVar4 >> 0x3f);
-  uVar8 = (lVar4 >> 5) - (lVar4 >> 0x3f);
+  uVar7 = (lVar4 >> 5) - (lVar4 >> 0x3f);
   lVar4 = *(longlong *)&this->field_0x10 - (longlong)pcVar3;
   lVar4 = lVar4 / 6 + (lVar4 >> 0x3f);
-  uVar7 = (lVar4 >> 5) - (lVar4 >> 0x3f);
-  if (uVar7 < uVar6) {
+  _Count = (lVar4 >> 5) - (lVar4 >> 0x3f);
+  if (_Count < uVar6) {
     if (0x155555555555555 < uVar6) {
 LAB_143377741:
                     /* WARNING: Subroutine does not return */
       _Xlength();
     }
-    uVar8 = uVar6;
-    if ((uVar7 <= 0x155555555555555 - (uVar7 >> 1)) && (uVar8 = (uVar7 >> 1) + uVar7, uVar8 < uVar6)
-       ) {
-      uVar8 = uVar6;
+    uVar7 = uVar6;
+    if ((_Count <= 0x155555555555555 - (_Count >> 1)) &&
+       (uVar7 = (_Count >> 1) + _Count, uVar7 < uVar6)) {
+      uVar7 = uVar6;
     }
     if (pcVar3 != (contextual_search_configured_stat *)0x0) {
       _Destroy_range<std::allocator<xbox::services::contextual_search::contextual_search_configured_stat>_>
@@ -8404,23 +8390,23 @@ LAB_143377741:
                  this);
       allocator<xbox::services::contextual_search::contextual_search_configured_stat>::deallocate
                 ((allocator<xbox::services::contextual_search::contextual_search_configured_stat> *)
-                 this,*(contextual_search_configured_stat **)this,uVar7);
+                 this,*(contextual_search_configured_stat **)this,_Count);
     }
     pvVar2 = (void *)0x0;
     *(undefined8 *)this = 0;
     *(undefined8 *)&this->field_0x8 = 0;
     *(undefined8 *)&this->field_0x10 = 0;
-    if (uVar8 != 0) {
-      if (0x155555555555555 < uVar8) goto LAB_143377741;
-      uVar8 = uVar8 * 0xc0;
-      if (uVar8 < 0x1000) {
-        if (uVar8 != 0) {
-          pvVar2 = ::operator_new(uVar8);
+    if (uVar7 != 0) {
+      if (0x155555555555555 < uVar7) goto LAB_143377741;
+      uVar7 = uVar7 * 0xc0;
+      if (uVar7 < 0x1000) {
+        if (uVar7 != 0) {
+          pvVar2 = ::operator_new(uVar7);
         }
       }
       else {
-        uVar6 = uVar8 + 0x27;
-        if (uVar6 <= uVar8) {
+        uVar6 = uVar7 + 0x27;
+        if (uVar6 <= uVar7) {
           uVar6 = 0xffffffffffffffff;
         }
         pvVar1 = ::operator_new(uVar6);
@@ -8433,23 +8419,23 @@ LAB_143377741:
       }
       *(void **)this = pvVar2;
       *(void **)&this->field_0x8 = pvVar2;
-      *(ulonglong *)&this->field_0x10 = *(longlong *)this + uVar8;
+      *(ulonglong *)&this->field_0x10 = *(longlong *)this + uVar7;
     }
     pcVar3 = _Ucopy<xbox::services::contextual_search::contextual_search_configured_stat_*>
-                       (this,param_1,param_2,*(contextual_search_configured_stat **)this);
+                       (this,_First,_Last,*(contextual_search_configured_stat **)this);
     *(contextual_search_configured_stat **)&this->field_0x8 = pcVar3;
   }
-  else if (uVar8 < uVar6) {
+  else if (uVar7 < uVar6) {
     _Copy_unchecked<xbox::services::contextual_search::contextual_search_configured_stat_*,xbox::services::contextual_search::contextual_search_configured_stat_*>
-              (param_1,param_1 + uVar8,pcVar3);
+              (_First,_First + uVar7,pcVar3);
     pcVar3 = _Ucopy<xbox::services::contextual_search::contextual_search_configured_stat_*>
-                       (this,param_1 + uVar8,param_2,
+                       (this,_First + uVar7,_Last,
                         *(contextual_search_configured_stat **)&this->field_0x8);
     *(contextual_search_configured_stat **)&this->field_0x8 = pcVar3;
   }
   else {
     _Copy_unchecked<xbox::services::contextual_search::contextual_search_configured_stat_*,xbox::services::contextual_search::contextual_search_configured_stat_*>
-              (param_1,param_2,pcVar3);
+              (_First,_Last,pcVar3);
     _Destroy_range<std::allocator<xbox::services::contextual_search::contextual_search_configured_stat>_>
               (pcVar3 + uVar6,*(contextual_search_configured_stat **)&this->field_0x8,
                (allocator<xbox::services::contextual_search::contextual_search_configured_stat> *)
@@ -8467,67 +8453,67 @@ std::
 vector<xbox::services::contextual_search::contextual_search_game_clip,std::allocator<xbox::services::contextual_search::contextual_search_game_clip>_>
 ::_Assign_range<xbox::services::contextual_search::contextual_search_game_clip_*>
           (vector<xbox::services::contextual_search::contextual_search_game_clip,std::allocator<xbox::services::contextual_search::contextual_search_game_clip>_>
-           *this,contextual_search_game_clip *param_1,contextual_search_game_clip *param_2,
-          forward_iterator_tag param_3)
+           *this,contextual_search_game_clip *_First,contextual_search_game_clip *_Last,
+          forward_iterator_tag __formal)
 
 {
   ulonglong uVar1;
-  ulonglong uVar2;
-  contextual_search_game_clip *pcVar3;
+  ulonglong _Count;
+  contextual_search_game_clip *pcVar2;
+  contextual_search_game_clip *_Dest;
   contextual_search_game_clip *this_00;
-  contextual_search_game_clip *this_01;
-  ulonglong uVar4;
+  ulonglong uVar3;
   
-  pcVar3 = *(contextual_search_game_clip **)&this->field_0x8;
-  this_00 = *(contextual_search_game_clip **)this;
-  uVar1 = ((longlong)param_2 - (longlong)param_1) / 0xe0;
-  uVar4 = ((longlong)pcVar3 - (longlong)this_00) / 0xe0;
-  uVar2 = (*(longlong *)&this->field_0x10 - (longlong)this_00) / 0xe0;
-  if (uVar2 < uVar1) {
+  pcVar2 = *(contextual_search_game_clip **)&this->field_0x8;
+  _Dest = *(contextual_search_game_clip **)this;
+  uVar1 = ((longlong)_Last - (longlong)_First) / 0xe0;
+  uVar3 = ((longlong)pcVar2 - (longlong)_Dest) / 0xe0;
+  _Count = (*(longlong *)&this->field_0x10 - (longlong)_Dest) / 0xe0;
+  if (_Count < uVar1) {
     if (0x124924924924924 < uVar1) {
                     /* WARNING: Subroutine does not return */
       _Xlength();
     }
-    uVar4 = uVar1;
-    if ((uVar2 <= 0x124924924924924 - (uVar2 >> 1)) && (uVar4 = (uVar2 >> 1) + uVar2, uVar4 < uVar1)
-       ) {
-      uVar4 = uVar1;
+    uVar3 = uVar1;
+    if ((_Count <= 0x124924924924924 - (_Count >> 1)) &&
+       (uVar3 = (_Count >> 1) + _Count, uVar3 < uVar1)) {
+      uVar3 = uVar1;
     }
-    if (this_00 != (contextual_search_game_clip *)0x0) {
-      if (this_00 != pcVar3) {
+    if (_Dest != (contextual_search_game_clip *)0x0) {
+      if (_Dest != pcVar2) {
         do {
           xbox::services::contextual_search::contextual_search_game_clip::
-          ~contextual_search_game_clip(this_00);
-          this_00 = this_00 + 1;
-        } while (this_00 != pcVar3);
-        this_00 = *(contextual_search_game_clip **)this;
+          ~contextual_search_game_clip(_Dest);
+          _Dest = _Dest + 1;
+        } while (_Dest != pcVar2);
+        _Dest = *(contextual_search_game_clip **)this;
       }
       allocator<xbox::services::contextual_search::contextual_search_game_clip>::deallocate
                 ((allocator<xbox::services::contextual_search::contextual_search_game_clip> *)this,
-                 this_00,uVar2);
+                 _Dest,_Count);
     }
-    _Buy(this,uVar4);
-    pcVar3 = _Ucopy<xbox::services::contextual_search::contextual_search_game_clip_*>
-                       (this,param_1,param_2,*(contextual_search_game_clip **)this);
-    *(contextual_search_game_clip **)&this->field_0x8 = pcVar3;
+    _Buy(this,uVar3);
+    pcVar2 = _Ucopy<xbox::services::contextual_search::contextual_search_game_clip_*>
+                       (this,_First,_Last,*(contextual_search_game_clip **)this);
+    *(contextual_search_game_clip **)&this->field_0x8 = pcVar2;
   }
-  else if (uVar4 < uVar1) {
+  else if (uVar3 < uVar1) {
     _Copy_unchecked1<xbox::services::contextual_search::contextual_search_game_clip_*,xbox::services::contextual_search::contextual_search_game_clip_*>
-              (param_1,param_1 + uVar4,this_00,(_General_ptr_iterator_tag)0x0);
-    pcVar3 = _Ucopy<xbox::services::contextual_search::contextual_search_game_clip_*>
-                       (this,param_1 + uVar4,param_2,
-                        *(contextual_search_game_clip **)&this->field_0x8);
-    *(contextual_search_game_clip **)&this->field_0x8 = pcVar3;
+              (_First,_First + uVar3,_Dest,(_General_ptr_iterator_tag)0x0);
+    pcVar2 = _Ucopy<xbox::services::contextual_search::contextual_search_game_clip_*>
+                       (this,_First + uVar3,_Last,*(contextual_search_game_clip **)&this->field_0x8)
+    ;
+    *(contextual_search_game_clip **)&this->field_0x8 = pcVar2;
   }
   else {
     _Copy_unchecked1<xbox::services::contextual_search::contextual_search_game_clip_*,xbox::services::contextual_search::contextual_search_game_clip_*>
-              (param_1,param_2,this_00,(_General_ptr_iterator_tag)0x0);
-    pcVar3 = *(contextual_search_game_clip **)&this->field_0x8;
-    for (this_01 = this_00 + uVar1; this_01 != pcVar3; this_01 = this_01 + 1) {
+              (_First,_Last,_Dest,(_General_ptr_iterator_tag)0x0);
+    pcVar2 = *(contextual_search_game_clip **)&this->field_0x8;
+    for (this_00 = _Dest + uVar1; this_00 != pcVar2; this_00 = this_00 + 1) {
       xbox::services::contextual_search::contextual_search_game_clip::~contextual_search_game_clip
-                (this_01);
+                (this_00);
     }
-    *(contextual_search_game_clip **)&this->field_0x8 = this_00 + uVar1;
+    *(contextual_search_game_clip **)&this->field_0x8 = _Dest + uVar1;
   }
   return;
 }
@@ -8540,67 +8526,67 @@ std::
 vector<xbox::services::contextual_search::contextual_search_game_clip_stat,std::allocator<xbox::services::contextual_search::contextual_search_game_clip_stat>_>
 ::_Assign_range<xbox::services::contextual_search::contextual_search_game_clip_stat_*>
           (vector<xbox::services::contextual_search::contextual_search_game_clip_stat,std::allocator<xbox::services::contextual_search::contextual_search_game_clip_stat>_>
-           *this,contextual_search_game_clip_stat *param_1,contextual_search_game_clip_stat *param_2
-          ,forward_iterator_tag param_3)
+           *this,contextual_search_game_clip_stat *_First,contextual_search_game_clip_stat *_Last,
+          forward_iterator_tag __formal)
 
 {
   ulonglong uVar1;
-  ulonglong uVar2;
-  contextual_search_game_clip_stat *pcVar3;
+  ulonglong _Count;
+  contextual_search_game_clip_stat *pcVar2;
+  contextual_search_game_clip_stat *_Dest;
   contextual_search_game_clip_stat *this_00;
-  contextual_search_game_clip_stat *this_01;
-  ulonglong uVar4;
+  ulonglong uVar3;
   
-  pcVar3 = *(contextual_search_game_clip_stat **)&this->field_0x8;
-  this_00 = *(contextual_search_game_clip_stat **)this;
-  uVar1 = ((longlong)param_2 - (longlong)param_1) / 0xa0;
-  uVar4 = ((longlong)pcVar3 - (longlong)this_00) / 0xa0;
-  uVar2 = (*(longlong *)&this->field_0x10 - (longlong)this_00) / 0xa0;
-  if (uVar2 < uVar1) {
+  pcVar2 = *(contextual_search_game_clip_stat **)&this->field_0x8;
+  _Dest = *(contextual_search_game_clip_stat **)this;
+  uVar1 = ((longlong)_Last - (longlong)_First) / 0xa0;
+  uVar3 = ((longlong)pcVar2 - (longlong)_Dest) / 0xa0;
+  _Count = (*(longlong *)&this->field_0x10 - (longlong)_Dest) / 0xa0;
+  if (_Count < uVar1) {
     if (0x199999999999999 < uVar1) {
                     /* WARNING: Subroutine does not return */
       _Xlength();
     }
-    uVar4 = uVar1;
-    if ((uVar2 <= 0x199999999999999 - (uVar2 >> 1)) && (uVar4 = (uVar2 >> 1) + uVar2, uVar4 < uVar1)
-       ) {
-      uVar4 = uVar1;
+    uVar3 = uVar1;
+    if ((_Count <= 0x199999999999999 - (_Count >> 1)) &&
+       (uVar3 = (_Count >> 1) + _Count, uVar3 < uVar1)) {
+      uVar3 = uVar1;
     }
-    if (this_00 != (contextual_search_game_clip_stat *)0x0) {
-      if (this_00 != pcVar3) {
+    if (_Dest != (contextual_search_game_clip_stat *)0x0) {
+      if (_Dest != pcVar2) {
         do {
           xbox::services::contextual_search::contextual_search_game_clip_stat::
-          ~contextual_search_game_clip_stat(this_00);
-          this_00 = this_00 + 1;
-        } while (this_00 != pcVar3);
-        this_00 = *(contextual_search_game_clip_stat **)this;
+          ~contextual_search_game_clip_stat(_Dest);
+          _Dest = _Dest + 1;
+        } while (_Dest != pcVar2);
+        _Dest = *(contextual_search_game_clip_stat **)this;
       }
       allocator<xbox::services::contextual_search::contextual_search_game_clip_stat>::deallocate
                 ((allocator<xbox::services::contextual_search::contextual_search_game_clip_stat> *)
-                 this,this_00,uVar2);
+                 this,_Dest,_Count);
     }
-    _Buy(this,uVar4);
-    pcVar3 = _Ucopy<xbox::services::contextual_search::contextual_search_game_clip_stat_*>
-                       (this,param_1,param_2,*(contextual_search_game_clip_stat **)this);
-    *(contextual_search_game_clip_stat **)&this->field_0x8 = pcVar3;
+    _Buy(this,uVar3);
+    pcVar2 = _Ucopy<xbox::services::contextual_search::contextual_search_game_clip_stat_*>
+                       (this,_First,_Last,*(contextual_search_game_clip_stat **)this);
+    *(contextual_search_game_clip_stat **)&this->field_0x8 = pcVar2;
   }
-  else if (uVar4 < uVar1) {
+  else if (uVar3 < uVar1) {
     _Copy_unchecked<xbox::services::contextual_search::contextual_search_game_clip_stat_*,xbox::services::contextual_search::contextual_search_game_clip_stat_*>
-              (param_1,param_1 + uVar4,this_00);
-    pcVar3 = _Ucopy<xbox::services::contextual_search::contextual_search_game_clip_stat_*>
-                       (this,param_1 + uVar4,param_2,
+              (_First,_First + uVar3,_Dest);
+    pcVar2 = _Ucopy<xbox::services::contextual_search::contextual_search_game_clip_stat_*>
+                       (this,_First + uVar3,_Last,
                         *(contextual_search_game_clip_stat **)&this->field_0x8);
-    *(contextual_search_game_clip_stat **)&this->field_0x8 = pcVar3;
+    *(contextual_search_game_clip_stat **)&this->field_0x8 = pcVar2;
   }
   else {
     _Copy_unchecked<xbox::services::contextual_search::contextual_search_game_clip_stat_*,xbox::services::contextual_search::contextual_search_game_clip_stat_*>
-              (param_1,param_2,this_00);
-    pcVar3 = *(contextual_search_game_clip_stat **)&this->field_0x8;
-    for (this_01 = this_00 + uVar1; this_01 != pcVar3; this_01 = this_01 + 1) {
+              (_First,_Last,_Dest);
+    pcVar2 = *(contextual_search_game_clip_stat **)&this->field_0x8;
+    for (this_00 = _Dest + uVar1; this_00 != pcVar2; this_00 = this_00 + 1) {
       xbox::services::contextual_search::contextual_search_game_clip_stat::
-      ~contextual_search_game_clip_stat(this_01);
+      ~contextual_search_game_clip_stat(this_00);
     }
-    *(contextual_search_game_clip_stat **)&this->field_0x8 = this_00 + uVar1;
+    *(contextual_search_game_clip_stat **)&this->field_0x8 = _Dest + uVar1;
   }
   return;
 }
@@ -8613,72 +8599,72 @@ std::
 vector<xbox::services::contextual_search::contextual_search_game_clip_thumbnail,std::allocator<xbox::services::contextual_search::contextual_search_game_clip_thumbnail>_>
 ::_Assign_range<xbox::services::contextual_search::contextual_search_game_clip_thumbnail_*>
           (vector<xbox::services::contextual_search::contextual_search_game_clip_thumbnail,std::allocator<xbox::services::contextual_search::contextual_search_game_clip_thumbnail>_>
-           *this,contextual_search_game_clip_thumbnail *param_1,
-          contextual_search_game_clip_thumbnail *param_2,forward_iterator_tag param_3)
+           *this,contextual_search_game_clip_thumbnail *_First,
+          contextual_search_game_clip_thumbnail *_Last,forward_iterator_tag __formal)
 
 {
   contextual_search_game_clip_thumbnail *pcVar1;
   longlong lVar2;
+  contextual_search_game_clip_thumbnail *_Dest;
   contextual_search_game_clip_thumbnail *this_00;
-  contextual_search_game_clip_thumbnail *this_01;
   ulonglong uVar3;
   ulonglong uVar4;
-  ulonglong uVar5;
+  ulonglong _Count;
   
   pcVar1 = *(contextual_search_game_clip_thumbnail **)&this->field_0x8;
-  this_00 = *(contextual_search_game_clip_thumbnail **)this;
-  lVar2 = ((longlong)param_2 - (longlong)param_1) +
-          SUB168(SEXT816(-0x7bdef7bdef7bdef7) * SEXT816((longlong)param_2 - (longlong)param_1),8);
+  _Dest = *(contextual_search_game_clip_thumbnail **)this;
+  lVar2 = ((longlong)_Last - (longlong)_First) +
+          SUB168(SEXT816(-0x7bdef7bdef7bdef7) * SEXT816((longlong)_Last - (longlong)_First),8);
   uVar3 = (lVar2 >> 7) - (lVar2 >> 0x3f);
-  lVar2 = ((longlong)pcVar1 - (longlong)this_00) +
-          SUB168(SEXT816(-0x7bdef7bdef7bdef7) * SEXT816((longlong)pcVar1 - (longlong)this_00),8);
+  lVar2 = ((longlong)pcVar1 - (longlong)_Dest) +
+          SUB168(SEXT816(-0x7bdef7bdef7bdef7) * SEXT816((longlong)pcVar1 - (longlong)_Dest),8);
   uVar4 = (lVar2 >> 7) - (lVar2 >> 0x3f);
-  lVar2 = *(longlong *)&this->field_0x10 - (longlong)this_00;
+  lVar2 = *(longlong *)&this->field_0x10 - (longlong)_Dest;
   lVar2 = lVar2 + SUB168(SEXT816(-0x7bdef7bdef7bdef7) * SEXT816(lVar2),8);
-  uVar5 = (lVar2 >> 7) - (lVar2 >> 0x3f);
-  if (uVar5 < uVar3) {
+  _Count = (lVar2 >> 7) - (lVar2 >> 0x3f);
+  if (_Count < uVar3) {
     if (0x108421084210842 < uVar3) {
                     /* WARNING: Subroutine does not return */
       _Xlength();
     }
     uVar4 = uVar3;
-    if ((uVar5 <= 0x108421084210842 - (uVar5 >> 1)) && (uVar4 = (uVar5 >> 1) + uVar5, uVar4 < uVar3)
-       ) {
+    if ((_Count <= 0x108421084210842 - (_Count >> 1)) &&
+       (uVar4 = (_Count >> 1) + _Count, uVar4 < uVar3)) {
       uVar4 = uVar3;
     }
-    if (this_00 != (contextual_search_game_clip_thumbnail *)0x0) {
-      if (this_00 != pcVar1) {
+    if (_Dest != (contextual_search_game_clip_thumbnail *)0x0) {
+      if (_Dest != pcVar1) {
         do {
-          web::uri::~uri(&this_00->m_url);
-          this_00 = this_00 + 1;
-        } while (this_00 != pcVar1);
-        this_00 = *(contextual_search_game_clip_thumbnail **)this;
+          web::uri::~uri(&_Dest->m_url);
+          _Dest = _Dest + 1;
+        } while (_Dest != pcVar1);
+        _Dest = *(contextual_search_game_clip_thumbnail **)this;
       }
       allocator<xbox::services::contextual_search::contextual_search_game_clip_thumbnail>::
       deallocate((allocator<xbox::services::contextual_search::contextual_search_game_clip_thumbnail>
-                  *)this,this_00,uVar5);
+                  *)this,_Dest,_Count);
     }
     _Buy(this,uVar4);
     pcVar1 = _Ucopy<xbox::services::contextual_search::contextual_search_game_clip_thumbnail_*>
-                       (this,param_1,param_2,*(contextual_search_game_clip_thumbnail **)this);
+                       (this,_First,_Last,*(contextual_search_game_clip_thumbnail **)this);
     *(contextual_search_game_clip_thumbnail **)&this->field_0x8 = pcVar1;
   }
   else if (uVar4 < uVar3) {
     _Copy_unchecked<xbox::services::contextual_search::contextual_search_game_clip_thumbnail_*,xbox::services::contextual_search::contextual_search_game_clip_thumbnail_*>
-              (param_1,param_1 + uVar4,this_00);
+              (_First,_First + uVar4,_Dest);
     pcVar1 = _Ucopy<xbox::services::contextual_search::contextual_search_game_clip_thumbnail_*>
-                       (this,param_1 + uVar4,param_2,
+                       (this,_First + uVar4,_Last,
                         *(contextual_search_game_clip_thumbnail **)&this->field_0x8);
     *(contextual_search_game_clip_thumbnail **)&this->field_0x8 = pcVar1;
   }
   else {
     _Copy_unchecked<xbox::services::contextual_search::contextual_search_game_clip_thumbnail_*,xbox::services::contextual_search::contextual_search_game_clip_thumbnail_*>
-              (param_1,param_2,this_00);
+              (_First,_Last,_Dest);
     pcVar1 = *(contextual_search_game_clip_thumbnail **)&this->field_0x8;
-    for (this_01 = this_00 + uVar3; this_01 != pcVar1; this_01 = this_01 + 1) {
-      web::uri::~uri(&this_01->m_url);
+    for (this_00 = _Dest + uVar3; this_00 != pcVar1; this_00 = this_00 + 1) {
+      web::uri::~uri(&this_00->m_url);
     }
-    *(contextual_search_game_clip_thumbnail **)&this->field_0x8 = this_00 + uVar3;
+    *(contextual_search_game_clip_thumbnail **)&this->field_0x8 = _Dest + uVar3;
   }
   return;
 }
@@ -8902,7 +8888,7 @@ xbox_live_result<std::vector<xbox::services::contextual_search::contextual_searc
 xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_configured_stat,std::allocator<xbox::services::contextual_search::contextual_search_configured_stat>_>_>
           (xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_configured_stat,std::allocator<xbox::services::contextual_search::contextual_search_configured_stat>_>_>
            *this,vector<xbox::services::contextual_search::contextual_search_configured_stat,std::allocator<xbox::services::contextual_search::contextual_search_configured_stat>_>
-                 *param_1)
+                 *payload)
 
 {
   error_category *peVar1;
@@ -8911,12 +8897,12 @@ xbox_live_result<std::vector<xbox::services::contextual_search::contextual_searc
   *(undefined8 *)&this->m_payload = 0;
   *(undefined8 *)&(this->m_payload).field_0x8 = 0;
   *(undefined8 *)&(this->m_payload).field_0x10 = 0;
-  *(undefined8 *)&this->m_payload = *(undefined8 *)param_1;
-  *(undefined8 *)&(this->m_payload).field_0x8 = *(undefined8 *)&param_1->field_0x8;
-  *(undefined8 *)&(this->m_payload).field_0x10 = *(undefined8 *)&param_1->field_0x10;
-  *(undefined8 *)param_1 = 0;
-  *(undefined8 *)&param_1->field_0x8 = 0;
-  *(undefined8 *)&param_1->field_0x10 = 0;
+  *(undefined8 *)&this->m_payload = *(undefined8 *)payload;
+  *(undefined8 *)&(this->m_payload).field_0x8 = *(undefined8 *)&payload->field_0x8;
+  *(undefined8 *)&(this->m_payload).field_0x10 = *(undefined8 *)&payload->field_0x10;
+  *(undefined8 *)payload = 0;
+  *(undefined8 *)&payload->field_0x8 = 0;
+  *(undefined8 *)&payload->field_0x10 = 0;
   (this->m_errorCode)._Myval = 0;
   (this->m_errorCode)._Mycat = (error_category *)0x0;
   peVar1 = (error_category *)xbox_services_error_code_category();
@@ -8927,7 +8913,7 @@ xbox_live_result<std::vector<xbox::services::contextual_search::contextual_searc
   *(undefined1 *)&this->m_errorMessage = 0;
   std::
   vector<xbox::services::contextual_search::contextual_search_configured_stat,std::allocator<xbox::services::contextual_search::contextual_search_configured_stat>_>
-  ::_Tidy(param_1);
+  ::_Tidy(payload);
   return this;
 }
 
@@ -8940,7 +8926,7 @@ xbox::services::
 xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>::
 xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>
           (xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>
-           *this,contextual_search_game_clips_result *param_1)
+           *this,contextual_search_game_clips_result *payload)
 
 {
   error_category *peVar1;
@@ -8949,38 +8935,38 @@ xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips
   *(undefined8 *)&(this->m_payload).m_clips = 0;
   *(undefined8 *)&(this->m_payload).m_clips.field_0x8 = 0;
   *(undefined8 *)&(this->m_payload).m_clips.field_0x10 = 0;
-  *(undefined8 *)&(this->m_payload).m_clips = *(undefined8 *)&param_1->m_clips;
-  *(undefined8 *)&(this->m_payload).m_clips.field_0x8 = *(undefined8 *)&(param_1->m_clips).field_0x8
+  *(undefined8 *)&(this->m_payload).m_clips = *(undefined8 *)&payload->m_clips;
+  *(undefined8 *)&(this->m_payload).m_clips.field_0x8 = *(undefined8 *)&(payload->m_clips).field_0x8
   ;
   *(undefined8 *)&(this->m_payload).m_clips.field_0x10 =
-       *(undefined8 *)&(param_1->m_clips).field_0x10;
-  *(undefined8 *)&param_1->m_clips = 0;
-  *(undefined8 *)&(param_1->m_clips).field_0x8 = 0;
-  *(undefined8 *)&(param_1->m_clips).field_0x10 = 0;
+       *(undefined8 *)&(payload->m_clips).field_0x10;
+  *(undefined8 *)&payload->m_clips = 0;
+  *(undefined8 *)&(payload->m_clips).field_0x8 = 0;
+  *(undefined8 *)&(payload->m_clips).field_0x10 = 0;
   *(undefined8 *)&(this->m_payload).m_userContext = 0;
   *(undefined8 *)&(this->m_payload).m_userContext.field_0x8 = 0;
-  *(undefined8 *)&(this->m_payload).m_userContext = *(undefined8 *)&param_1->m_userContext;
+  *(undefined8 *)&(this->m_payload).m_userContext = *(undefined8 *)&payload->m_userContext;
   *(undefined8 *)&(this->m_payload).m_userContext.field_0x8 =
-       *(undefined8 *)&(param_1->m_userContext).field_0x8;
-  *(undefined8 *)&param_1->m_userContext = 0;
-  *(undefined8 *)&(param_1->m_userContext).field_0x8 = 0;
+       *(undefined8 *)&(payload->m_userContext).field_0x8;
+  *(undefined8 *)&payload->m_userContext = 0;
+  *(undefined8 *)&(payload->m_userContext).field_0x8 = 0;
   *(undefined8 *)&(this->m_payload).m_xboxLiveContextSettings = 0;
   *(undefined8 *)&(this->m_payload).m_xboxLiveContextSettings.field_0x8 = 0;
   *(undefined8 *)&(this->m_payload).m_xboxLiveContextSettings =
-       *(undefined8 *)&param_1->m_xboxLiveContextSettings;
+       *(undefined8 *)&payload->m_xboxLiveContextSettings;
   *(undefined8 *)&(this->m_payload).m_xboxLiveContextSettings.field_0x8 =
-       *(undefined8 *)&(param_1->m_xboxLiveContextSettings).field_0x8;
-  *(undefined8 *)&param_1->m_xboxLiveContextSettings = 0;
-  *(undefined8 *)&(param_1->m_xboxLiveContextSettings).field_0x8 = 0;
+       *(undefined8 *)&(payload->m_xboxLiveContextSettings).field_0x8;
+  *(undefined8 *)&payload->m_xboxLiveContextSettings = 0;
+  *(undefined8 *)&(payload->m_xboxLiveContextSettings).field_0x8 = 0;
   *(undefined8 *)&(this->m_payload).m_appConfig = 0;
   *(undefined8 *)&(this->m_payload).m_appConfig.field_0x8 = 0;
-  *(undefined8 *)&(this->m_payload).m_appConfig = *(undefined8 *)&param_1->m_appConfig;
+  *(undefined8 *)&(this->m_payload).m_appConfig = *(undefined8 *)&payload->m_appConfig;
   *(undefined8 *)&(this->m_payload).m_appConfig.field_0x8 =
-       *(undefined8 *)&(param_1->m_appConfig).field_0x8;
-  *(undefined8 *)&param_1->m_appConfig = 0;
-  *(undefined8 *)&(param_1->m_appConfig).field_0x8 = 0;
-  (this->m_payload).m_titleId = param_1->m_titleId;
-  (this->m_payload).m_skipItems = param_1->m_skipItems;
+       *(undefined8 *)&(payload->m_appConfig).field_0x8;
+  *(undefined8 *)&payload->m_appConfig = 0;
+  *(undefined8 *)&(payload->m_appConfig).field_0x8 = 0;
+  (this->m_payload).m_titleId = payload->m_titleId;
+  (this->m_payload).m_skipItems = payload->m_skipItems;
   (this->m_errorCode)._Myval = 0;
   (this->m_errorCode)._Mycat = (error_category *)0x0;
   peVar1 = (error_category *)xbox_services_error_code_category();
@@ -8990,7 +8976,7 @@ xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = 0xf;
   *(undefined1 *)&this->m_errorMessage = 0;
   contextual_search::contextual_search_game_clips_result::~contextual_search_game_clips_result
-            (param_1);
+            (payload);
   return this;
 }
 
@@ -9004,8 +8990,8 @@ xbox_live_result<std::vector<xbox::services::contextual_search::contextual_searc
 ::
 xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>
           (xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>
-           *this,error_code *param_1,
-          basic_string<char,std::char_traits<char>,std::allocator<char>_> *param_2)
+           *this,error_code *errorCode,
+          basic_string<char,std::char_traits<char>,std::allocator<char>_> *errorMessage)
 
 {
   ulonglong uVar1;
@@ -9016,12 +9002,12 @@ xbox_live_result<std::vector<xbox::services::contextual_search::contextual_searc
   undefined8 uVar6;
   int iVar7;
   undefined4 uVar8;
-  void *pvVar9;
-  ulong64 uVar10;
+  void *ptr;
+  ulong64 size;
   
-  iVar7 = param_1->_Myval;
-  uVar8 = *(undefined4 *)&param_1->field_0x4;
-  peVar3 = param_1->_Mycat;
+  iVar7 = errorCode->_Myval;
+  uVar8 = *(undefined4 *)&errorCode->field_0x4;
+  peVar3 = errorCode->_Mycat;
   *(undefined8 *)&this->m_payload = 0;
   *(undefined8 *)&(this->m_payload).field_0x8 = 0;
   *(undefined8 *)&(this->m_payload).field_0x10 = 0;
@@ -9030,34 +9016,34 @@ xbox_live_result<std::vector<xbox::services::contextual_search::contextual_searc
   (this->m_errorCode)._Mycat = peVar3;
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = 0;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = 0;
-  uVar4 = *(undefined8 *)&param_2->field_0x8;
-  uVar5 = *(undefined8 *)&param_2->field_0x10;
-  uVar6 = *(undefined8 *)&param_2->field_0x18;
-  *(undefined8 *)&this->m_errorMessage = *(undefined8 *)param_2;
+  uVar4 = *(undefined8 *)&errorMessage->field_0x8;
+  uVar5 = *(undefined8 *)&errorMessage->field_0x10;
+  uVar6 = *(undefined8 *)&errorMessage->field_0x18;
+  *(undefined8 *)&this->m_errorMessage = *(undefined8 *)errorMessage;
   *(undefined8 *)&(this->m_errorMessage).field_0x8 = uVar4;
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = uVar5;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = uVar6;
-  *(undefined8 *)&param_2->field_0x10 = 0;
-  *(undefined8 *)&param_2->field_0x18 = 0xf;
-  *(undefined1 *)param_2 = 0;
-  uVar1 = *(ulonglong *)&param_2->field_0x18;
+  *(undefined8 *)&errorMessage->field_0x10 = 0;
+  *(undefined8 *)&errorMessage->field_0x18 = 0xf;
+  *(undefined1 *)errorMessage = 0;
+  uVar1 = *(ulonglong *)&errorMessage->field_0x18;
   if (0xf < uVar1) {
-    pvVar2 = *(void **)param_2;
-    uVar10 = uVar1 + 1;
-    pvVar9 = pvVar2;
-    if (0xfff < uVar10) {
-      pvVar9 = *(void **)((longlong)pvVar2 + -8);
-      uVar10 = uVar1 + 0x28;
-      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar9))) {
+    pvVar2 = *(void **)errorMessage;
+    size = uVar1 + 1;
+    ptr = pvVar2;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar2 + -8);
+      size = uVar1 + 0x28;
+      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar9,uVar10);
+    ::operator_delete(ptr,size);
   }
-  *(undefined8 *)&param_2->field_0x10 = 0;
-  *(undefined8 *)&param_2->field_0x18 = 0xf;
-  *(undefined1 *)param_2 = 0;
+  *(undefined8 *)&errorMessage->field_0x10 = 0;
+  *(undefined8 *)&errorMessage->field_0x18 = 0xf;
+  *(undefined1 *)errorMessage = 0;
   return this;
 }
 
@@ -9071,8 +9057,8 @@ xbox_live_result<std::vector<xbox::services::contextual_search::contextual_searc
 ::
 xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_configured_stat,std::allocator<xbox::services::contextual_search::contextual_search_configured_stat>_>_>
           (xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_configured_stat,std::allocator<xbox::services::contextual_search::contextual_search_configured_stat>_>_>
-           *this,error_code *param_1,
-          basic_string<char,std::char_traits<char>,std::allocator<char>_> *param_2)
+           *this,error_code *errorCode,
+          basic_string<char,std::char_traits<char>,std::allocator<char>_> *errorMessage)
 
 {
   ulonglong uVar1;
@@ -9083,12 +9069,12 @@ xbox_live_result<std::vector<xbox::services::contextual_search::contextual_searc
   undefined8 uVar6;
   int iVar7;
   undefined4 uVar8;
-  void *pvVar9;
-  ulong64 uVar10;
+  void *ptr;
+  ulong64 size;
   
-  iVar7 = param_1->_Myval;
-  uVar8 = *(undefined4 *)&param_1->field_0x4;
-  peVar3 = param_1->_Mycat;
+  iVar7 = errorCode->_Myval;
+  uVar8 = *(undefined4 *)&errorCode->field_0x4;
+  peVar3 = errorCode->_Mycat;
   *(undefined8 *)&this->m_payload = 0;
   *(undefined8 *)&(this->m_payload).field_0x8 = 0;
   *(undefined8 *)&(this->m_payload).field_0x10 = 0;
@@ -9097,34 +9083,34 @@ xbox_live_result<std::vector<xbox::services::contextual_search::contextual_searc
   (this->m_errorCode)._Mycat = peVar3;
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = 0;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = 0;
-  uVar4 = *(undefined8 *)&param_2->field_0x8;
-  uVar5 = *(undefined8 *)&param_2->field_0x10;
-  uVar6 = *(undefined8 *)&param_2->field_0x18;
-  *(undefined8 *)&this->m_errorMessage = *(undefined8 *)param_2;
+  uVar4 = *(undefined8 *)&errorMessage->field_0x8;
+  uVar5 = *(undefined8 *)&errorMessage->field_0x10;
+  uVar6 = *(undefined8 *)&errorMessage->field_0x18;
+  *(undefined8 *)&this->m_errorMessage = *(undefined8 *)errorMessage;
   *(undefined8 *)&(this->m_errorMessage).field_0x8 = uVar4;
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = uVar5;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = uVar6;
-  *(undefined8 *)&param_2->field_0x10 = 0;
-  *(undefined8 *)&param_2->field_0x18 = 0xf;
-  *(undefined1 *)param_2 = 0;
-  uVar1 = *(ulonglong *)&param_2->field_0x18;
+  *(undefined8 *)&errorMessage->field_0x10 = 0;
+  *(undefined8 *)&errorMessage->field_0x18 = 0xf;
+  *(undefined1 *)errorMessage = 0;
+  uVar1 = *(ulonglong *)&errorMessage->field_0x18;
   if (0xf < uVar1) {
-    pvVar2 = *(void **)param_2;
-    uVar10 = uVar1 + 1;
-    pvVar9 = pvVar2;
-    if (0xfff < uVar10) {
-      pvVar9 = *(void **)((longlong)pvVar2 + -8);
-      uVar10 = uVar1 + 0x28;
-      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar9))) {
+    pvVar2 = *(void **)errorMessage;
+    size = uVar1 + 1;
+    ptr = pvVar2;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar2 + -8);
+      size = uVar1 + 0x28;
+      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar9,uVar10);
+    ::operator_delete(ptr,size);
   }
-  *(undefined8 *)&param_2->field_0x10 = 0;
-  *(undefined8 *)&param_2->field_0x18 = 0xf;
-  *(undefined1 *)param_2 = 0;
+  *(undefined8 *)&errorMessage->field_0x10 = 0;
+  *(undefined8 *)&errorMessage->field_0x18 = 0xf;
+  *(undefined1 *)errorMessage = 0;
   return this;
 }
 
@@ -9140,8 +9126,8 @@ xbox::services::
 xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>::
 xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>
           (xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>
-           *this,error_code *param_1,
-          basic_string<char,std::char_traits<char>,std::allocator<char>_> *param_2)
+           *this,error_code *errorCode,
+          basic_string<char,std::char_traits<char>,std::allocator<char>_> *errorMessage)
 
 {
   ulonglong uVar1;
@@ -9151,8 +9137,8 @@ xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips
   undefined8 uVar5;
   undefined8 uVar6;
   undefined4 uVar7;
-  void *pvVar8;
-  ulong64 uVar9;
+  void *ptr;
+  ulong64 size;
   undefined1 auStack_48 [32];
   undefined8 local_28;
   basic_string<char,std::char_traits<char>,std::allocator<char>_> *local_20;
@@ -9160,44 +9146,44 @@ xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips
   
   local_28 = 0xfffffffffffffffe;
   local_18 = __security_cookie ^ (ulonglong)auStack_48;
-  local_20 = param_2;
+  local_20 = errorMessage;
   contextual_search::contextual_search_game_clips_result::contextual_search_game_clips_result
             (&this->m_payload);
-  uVar7 = *(undefined4 *)&param_1->field_0x4;
-  peVar3 = param_1->_Mycat;
-  (this->m_errorCode)._Myval = param_1->_Myval;
+  uVar7 = *(undefined4 *)&errorCode->field_0x4;
+  peVar3 = errorCode->_Mycat;
+  (this->m_errorCode)._Myval = errorCode->_Myval;
   *(undefined4 *)&(this->m_errorCode).field_0x4 = uVar7;
   (this->m_errorCode)._Mycat = peVar3;
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = 0;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = 0;
-  uVar4 = *(undefined8 *)&param_2->field_0x8;
-  uVar5 = *(undefined8 *)&param_2->field_0x10;
-  uVar6 = *(undefined8 *)&param_2->field_0x18;
-  *(undefined8 *)&this->m_errorMessage = *(undefined8 *)param_2;
+  uVar4 = *(undefined8 *)&errorMessage->field_0x8;
+  uVar5 = *(undefined8 *)&errorMessage->field_0x10;
+  uVar6 = *(undefined8 *)&errorMessage->field_0x18;
+  *(undefined8 *)&this->m_errorMessage = *(undefined8 *)errorMessage;
   *(undefined8 *)&(this->m_errorMessage).field_0x8 = uVar4;
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = uVar5;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = uVar6;
-  *(undefined8 *)&param_2->field_0x10 = 0;
-  *(undefined8 *)&param_2->field_0x18 = 0xf;
-  *(undefined1 *)param_2 = 0;
-  uVar1 = *(ulonglong *)&param_2->field_0x18;
+  *(undefined8 *)&errorMessage->field_0x10 = 0;
+  *(undefined8 *)&errorMessage->field_0x18 = 0xf;
+  *(undefined1 *)errorMessage = 0;
+  uVar1 = *(ulonglong *)&errorMessage->field_0x18;
   if (0xf < uVar1) {
-    uVar9 = uVar1 + 1;
-    pvVar2 = *(void **)param_2;
-    pvVar8 = pvVar2;
-    if (0xfff < uVar9) {
-      uVar9 = uVar1 + 0x28;
-      pvVar8 = *(void **)((longlong)pvVar2 + -8);
-      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar8))) {
+    size = uVar1 + 1;
+    pvVar2 = *(void **)errorMessage;
+    ptr = pvVar2;
+    if (0xfff < size) {
+      size = uVar1 + 0x28;
+      ptr = *(void **)((longlong)pvVar2 + -8);
+      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar8,uVar9);
+    ::operator_delete(ptr,size);
   }
-  *(undefined8 *)&param_2->field_0x10 = 0;
-  *(undefined8 *)&param_2->field_0x18 = 0xf;
-  *(undefined1 *)param_2 = 0;
+  *(undefined8 *)&errorMessage->field_0x10 = 0;
+  *(undefined8 *)&errorMessage->field_0x18 = 0xf;
+  *(undefined1 *)errorMessage = 0;
   return this;
 }
 
@@ -9212,8 +9198,8 @@ xbox_live_result<std::vector<xbox::services::contextual_search::contextual_searc
 xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>
           (xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>
            *this,vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>
-                 *param_1,error_code *param_2,
-          basic_string<char,std::char_traits<char>,std::allocator<char>_> *param_3)
+                 *payload,error_code *errorCode,
+          basic_string<char,std::char_traits<char>,std::allocator<char>_> *errorMessage)
 
 {
   ulonglong uVar1;
@@ -9224,57 +9210,57 @@ xbox_live_result<std::vector<xbox::services::contextual_search::contextual_searc
   undefined8 uVar6;
   int iVar7;
   undefined4 uVar8;
-  void *pvVar9;
-  ulong64 uVar10;
+  void *ptr;
+  ulong64 size;
   
-  iVar7 = param_2->_Myval;
-  uVar8 = *(undefined4 *)&param_2->field_0x4;
-  peVar3 = param_2->_Mycat;
+  iVar7 = errorCode->_Myval;
+  uVar8 = *(undefined4 *)&errorCode->field_0x4;
+  peVar3 = errorCode->_Mycat;
   *(undefined8 *)&this->m_payload = 0;
   *(undefined8 *)&(this->m_payload).field_0x8 = 0;
   *(undefined8 *)&(this->m_payload).field_0x10 = 0;
-  *(undefined8 *)&this->m_payload = *(undefined8 *)param_1;
-  *(undefined8 *)&(this->m_payload).field_0x8 = *(undefined8 *)&param_1->field_0x8;
-  *(undefined8 *)&(this->m_payload).field_0x10 = *(undefined8 *)&param_1->field_0x10;
-  *(undefined8 *)param_1 = 0;
-  *(undefined8 *)&param_1->field_0x8 = 0;
-  *(undefined8 *)&param_1->field_0x10 = 0;
+  *(undefined8 *)&this->m_payload = *(undefined8 *)payload;
+  *(undefined8 *)&(this->m_payload).field_0x8 = *(undefined8 *)&payload->field_0x8;
+  *(undefined8 *)&(this->m_payload).field_0x10 = *(undefined8 *)&payload->field_0x10;
+  *(undefined8 *)payload = 0;
+  *(undefined8 *)&payload->field_0x8 = 0;
+  *(undefined8 *)&payload->field_0x10 = 0;
   (this->m_errorCode)._Myval = iVar7;
   *(undefined4 *)&(this->m_errorCode).field_0x4 = uVar8;
   (this->m_errorCode)._Mycat = peVar3;
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = 0;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = 0;
-  uVar4 = *(undefined8 *)&param_3->field_0x8;
-  uVar5 = *(undefined8 *)&param_3->field_0x10;
-  uVar6 = *(undefined8 *)&param_3->field_0x18;
-  *(undefined8 *)&this->m_errorMessage = *(undefined8 *)param_3;
+  uVar4 = *(undefined8 *)&errorMessage->field_0x8;
+  uVar5 = *(undefined8 *)&errorMessage->field_0x10;
+  uVar6 = *(undefined8 *)&errorMessage->field_0x18;
+  *(undefined8 *)&this->m_errorMessage = *(undefined8 *)errorMessage;
   *(undefined8 *)&(this->m_errorMessage).field_0x8 = uVar4;
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = uVar5;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = uVar6;
-  *(undefined8 *)&param_3->field_0x10 = 0;
-  *(undefined8 *)&param_3->field_0x18 = 0xf;
-  *(undefined1 *)param_3 = 0;
+  *(undefined8 *)&errorMessage->field_0x10 = 0;
+  *(undefined8 *)&errorMessage->field_0x18 = 0xf;
+  *(undefined1 *)errorMessage = 0;
   std::
   vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>
-  ::_Tidy(param_1);
-  uVar1 = *(ulonglong *)&param_3->field_0x18;
+  ::_Tidy(payload);
+  uVar1 = *(ulonglong *)&errorMessage->field_0x18;
   if (0xf < uVar1) {
-    pvVar2 = *(void **)param_3;
-    uVar10 = uVar1 + 1;
-    pvVar9 = pvVar2;
-    if (0xfff < uVar10) {
-      pvVar9 = *(void **)((longlong)pvVar2 + -8);
-      uVar10 = uVar1 + 0x28;
-      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar9))) {
+    pvVar2 = *(void **)errorMessage;
+    size = uVar1 + 1;
+    ptr = pvVar2;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar2 + -8);
+      size = uVar1 + 0x28;
+      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar9,uVar10);
+    ::operator_delete(ptr,size);
   }
-  *(undefined8 *)&param_3->field_0x10 = 0;
-  *(undefined8 *)&param_3->field_0x18 = 0xf;
-  *(undefined1 *)param_3 = 0;
+  *(undefined8 *)&errorMessage->field_0x10 = 0;
+  *(undefined8 *)&errorMessage->field_0x18 = 0xf;
+  *(undefined1 *)errorMessage = 0;
   return this;
 }
 
@@ -9609,24 +9595,24 @@ xbox::services::
 xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>
 ::set_payload(xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>
               *this,vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>
-                    *param_1)
+                    *payload)
 
 {
   if (this != (xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>
-               *)param_1) {
+               *)payload) {
     std::
     vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>
     ::_Tidy(&this->m_payload);
-    *(undefined8 *)&this->m_payload = *(undefined8 *)param_1;
-    *(undefined8 *)&(this->m_payload).field_0x8 = *(undefined8 *)&param_1->field_0x8;
-    *(undefined8 *)&(this->m_payload).field_0x10 = *(undefined8 *)&param_1->field_0x10;
-    *(undefined8 *)param_1 = 0;
-    *(undefined8 *)&param_1->field_0x8 = 0;
-    *(undefined8 *)&param_1->field_0x10 = 0;
+    *(undefined8 *)&this->m_payload = *(undefined8 *)payload;
+    *(undefined8 *)&(this->m_payload).field_0x8 = *(undefined8 *)&payload->field_0x8;
+    *(undefined8 *)&(this->m_payload).field_0x10 = *(undefined8 *)&payload->field_0x10;
+    *(undefined8 *)payload = 0;
+    *(undefined8 *)&payload->field_0x8 = 0;
+    *(undefined8 *)&payload->field_0x10 = 0;
   }
   std::
   vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>
-  ::_Tidy(param_1);
+  ::_Tidy(payload);
   return;
 }
 
@@ -9638,24 +9624,24 @@ xbox::services::
 xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_configured_stat,std::allocator<xbox::services::contextual_search::contextual_search_configured_stat>_>_>
 ::set_payload(xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_configured_stat,std::allocator<xbox::services::contextual_search::contextual_search_configured_stat>_>_>
               *this,vector<xbox::services::contextual_search::contextual_search_configured_stat,std::allocator<xbox::services::contextual_search::contextual_search_configured_stat>_>
-                    *param_1)
+                    *payload)
 
 {
   if (this != (xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_configured_stat,std::allocator<xbox::services::contextual_search::contextual_search_configured_stat>_>_>
-               *)param_1) {
+               *)payload) {
     std::
     vector<xbox::services::contextual_search::contextual_search_configured_stat,std::allocator<xbox::services::contextual_search::contextual_search_configured_stat>_>
     ::_Tidy(&this->m_payload);
-    *(undefined8 *)&this->m_payload = *(undefined8 *)param_1;
-    *(undefined8 *)&(this->m_payload).field_0x8 = *(undefined8 *)&param_1->field_0x8;
-    *(undefined8 *)&(this->m_payload).field_0x10 = *(undefined8 *)&param_1->field_0x10;
-    *(undefined8 *)param_1 = 0;
-    *(undefined8 *)&param_1->field_0x8 = 0;
-    *(undefined8 *)&param_1->field_0x10 = 0;
+    *(undefined8 *)&this->m_payload = *(undefined8 *)payload;
+    *(undefined8 *)&(this->m_payload).field_0x8 = *(undefined8 *)&payload->field_0x8;
+    *(undefined8 *)&(this->m_payload).field_0x10 = *(undefined8 *)&payload->field_0x10;
+    *(undefined8 *)payload = 0;
+    *(undefined8 *)&payload->field_0x8 = 0;
+    *(undefined8 *)&payload->field_0x10 = 0;
   }
   std::
   vector<xbox::services::contextual_search::contextual_search_configured_stat,std::allocator<xbox::services::contextual_search::contextual_search_configured_stat>_>
-  ::_Tidy(param_1);
+  ::_Tidy(payload);
   return;
 }
 
@@ -9666,12 +9652,12 @@ void __thiscall
 xbox::services::
 xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>::
 set_payload(xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>
-            *this,contextual_search_game_clips_result *param_1)
+            *this,contextual_search_game_clips_result *payload)
 
 {
-  contextual_search::contextual_search_game_clips_result::operator=(&this->m_payload,param_1);
+  contextual_search::contextual_search_game_clips_result::operator=(&this->m_payload,payload);
   contextual_search::contextual_search_game_clips_result::~contextual_search_game_clips_result
-            (param_1);
+            (payload);
   return;
 }
 
@@ -9980,15 +9966,15 @@ void __thiscall
 xbox::services::
 xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>
 ::_Set_err(xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>
-           *this,error_code *param_1)
+           *this,error_code *errCode)
 
 {
   error_category *peVar1;
   undefined4 uVar2;
   
-  uVar2 = *(undefined4 *)&param_1->field_0x4;
-  peVar1 = param_1->_Mycat;
-  (this->m_errorCode)._Myval = param_1->_Myval;
+  uVar2 = *(undefined4 *)&errCode->field_0x4;
+  peVar1 = errCode->_Mycat;
+  (this->m_errorCode)._Myval = errCode->_Myval;
   *(undefined4 *)&(this->m_errorCode).field_0x4 = uVar2;
   (this->m_errorCode)._Mycat = peVar1;
   return;
@@ -10001,15 +9987,15 @@ void __thiscall
 xbox::services::
 xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_configured_stat,std::allocator<xbox::services::contextual_search::contextual_search_configured_stat>_>_>
 ::_Set_err(xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_configured_stat,std::allocator<xbox::services::contextual_search::contextual_search_configured_stat>_>_>
-           *this,error_code *param_1)
+           *this,error_code *errCode)
 
 {
   error_category *peVar1;
   undefined4 uVar2;
   
-  uVar2 = *(undefined4 *)&param_1->field_0x4;
-  peVar1 = param_1->_Mycat;
-  (this->m_errorCode)._Myval = param_1->_Myval;
+  uVar2 = *(undefined4 *)&errCode->field_0x4;
+  peVar1 = errCode->_Mycat;
+  (this->m_errorCode)._Myval = errCode->_Myval;
   *(undefined4 *)&(this->m_errorCode).field_0x4 = uVar2;
   (this->m_errorCode)._Mycat = peVar1;
   return;
@@ -10022,15 +10008,15 @@ void __thiscall
 xbox::services::
 xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>::_Set_err
           (xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>
-           *this,error_code *param_1)
+           *this,error_code *errCode)
 
 {
   error_category *peVar1;
   undefined4 uVar2;
   
-  uVar2 = *(undefined4 *)&param_1->field_0x4;
-  peVar1 = param_1->_Mycat;
-  (this->m_errorCode)._Myval = param_1->_Myval;
+  uVar2 = *(undefined4 *)&errCode->field_0x4;
+  peVar1 = errCode->_Mycat;
+  (this->m_errorCode)._Myval = errCode->_Myval;
   *(undefined4 *)&(this->m_errorCode).field_0x4 = uVar2;
   (this->m_errorCode)._Mycat = peVar1;
   return;
@@ -10343,7 +10329,7 @@ void __thiscall
 xbox::services::
 xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>
 ::_Set_err_message(xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>
-                   *this,basic_string<char,std::char_traits<char>,std::allocator<char>_> *param_1)
+                   *this,basic_string<char,std::char_traits<char>,std::allocator<char>_> *errorMsg)
 
 {
   basic_string<char,std::char_traits<char>,std::allocator<char>_> *this_00;
@@ -10352,41 +10338,41 @@ xbox_live_result<std::vector<xbox::services::contextual_search::contextual_searc
   undefined8 uVar3;
   undefined8 uVar4;
   undefined8 uVar5;
-  void *pvVar6;
-  ulong64 uVar7;
+  void *ptr;
+  ulong64 size;
   
   this_00 = &this->m_errorMessage;
-  if (this_00 != param_1) {
+  if (this_00 != errorMsg) {
     std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::_Tidy_deallocate(this_00);
-    uVar3 = *(undefined8 *)&param_1->field_0x8;
-    uVar4 = *(undefined8 *)&param_1->field_0x10;
-    uVar5 = *(undefined8 *)&param_1->field_0x18;
-    *(undefined8 *)this_00 = *(undefined8 *)param_1;
+    uVar3 = *(undefined8 *)&errorMsg->field_0x8;
+    uVar4 = *(undefined8 *)&errorMsg->field_0x10;
+    uVar5 = *(undefined8 *)&errorMsg->field_0x18;
+    *(undefined8 *)this_00 = *(undefined8 *)errorMsg;
     *(undefined8 *)&(this->m_errorMessage).field_0x8 = uVar3;
     *(undefined8 *)&(this->m_errorMessage).field_0x10 = uVar4;
     *(undefined8 *)&(this->m_errorMessage).field_0x18 = uVar5;
-    *(undefined8 *)&param_1->field_0x10 = 0;
-    *(undefined8 *)&param_1->field_0x18 = 0xf;
-    *(undefined1 *)param_1 = 0;
+    *(undefined8 *)&errorMsg->field_0x10 = 0;
+    *(undefined8 *)&errorMsg->field_0x18 = 0xf;
+    *(undefined1 *)errorMsg = 0;
   }
-  uVar1 = *(ulonglong *)&param_1->field_0x18;
+  uVar1 = *(ulonglong *)&errorMsg->field_0x18;
   if (0xf < uVar1) {
-    pvVar2 = *(void **)param_1;
-    uVar7 = uVar1 + 1;
-    pvVar6 = pvVar2;
-    if (0xfff < uVar7) {
-      pvVar6 = *(void **)((longlong)pvVar2 + -8);
-      uVar7 = uVar1 + 0x28;
-      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar6))) {
+    pvVar2 = *(void **)errorMsg;
+    size = uVar1 + 1;
+    ptr = pvVar2;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar2 + -8);
+      size = uVar1 + 0x28;
+      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar6,uVar7);
+    ::operator_delete(ptr,size);
   }
-  *(undefined8 *)&param_1->field_0x10 = 0;
-  *(undefined8 *)&param_1->field_0x18 = 0xf;
-  *(undefined1 *)param_1 = 0;
+  *(undefined8 *)&errorMsg->field_0x10 = 0;
+  *(undefined8 *)&errorMsg->field_0x18 = 0xf;
+  *(undefined1 *)errorMsg = 0;
   return;
 }
 
@@ -10397,7 +10383,7 @@ void __thiscall
 xbox::services::
 xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_configured_stat,std::allocator<xbox::services::contextual_search::contextual_search_configured_stat>_>_>
 ::_Set_err_message(xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_configured_stat,std::allocator<xbox::services::contextual_search::contextual_search_configured_stat>_>_>
-                   *this,basic_string<char,std::char_traits<char>,std::allocator<char>_> *param_1)
+                   *this,basic_string<char,std::char_traits<char>,std::allocator<char>_> *errorMsg)
 
 {
   basic_string<char,std::char_traits<char>,std::allocator<char>_> *this_00;
@@ -10406,41 +10392,41 @@ xbox_live_result<std::vector<xbox::services::contextual_search::contextual_searc
   undefined8 uVar3;
   undefined8 uVar4;
   undefined8 uVar5;
-  void *pvVar6;
-  ulong64 uVar7;
+  void *ptr;
+  ulong64 size;
   
   this_00 = &this->m_errorMessage;
-  if (this_00 != param_1) {
+  if (this_00 != errorMsg) {
     std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::_Tidy_deallocate(this_00);
-    uVar3 = *(undefined8 *)&param_1->field_0x8;
-    uVar4 = *(undefined8 *)&param_1->field_0x10;
-    uVar5 = *(undefined8 *)&param_1->field_0x18;
-    *(undefined8 *)this_00 = *(undefined8 *)param_1;
+    uVar3 = *(undefined8 *)&errorMsg->field_0x8;
+    uVar4 = *(undefined8 *)&errorMsg->field_0x10;
+    uVar5 = *(undefined8 *)&errorMsg->field_0x18;
+    *(undefined8 *)this_00 = *(undefined8 *)errorMsg;
     *(undefined8 *)&(this->m_errorMessage).field_0x8 = uVar3;
     *(undefined8 *)&(this->m_errorMessage).field_0x10 = uVar4;
     *(undefined8 *)&(this->m_errorMessage).field_0x18 = uVar5;
-    *(undefined8 *)&param_1->field_0x10 = 0;
-    *(undefined8 *)&param_1->field_0x18 = 0xf;
-    *(undefined1 *)param_1 = 0;
+    *(undefined8 *)&errorMsg->field_0x10 = 0;
+    *(undefined8 *)&errorMsg->field_0x18 = 0xf;
+    *(undefined1 *)errorMsg = 0;
   }
-  uVar1 = *(ulonglong *)&param_1->field_0x18;
+  uVar1 = *(ulonglong *)&errorMsg->field_0x18;
   if (0xf < uVar1) {
-    pvVar2 = *(void **)param_1;
-    uVar7 = uVar1 + 1;
-    pvVar6 = pvVar2;
-    if (0xfff < uVar7) {
-      pvVar6 = *(void **)((longlong)pvVar2 + -8);
-      uVar7 = uVar1 + 0x28;
-      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar6))) {
+    pvVar2 = *(void **)errorMsg;
+    size = uVar1 + 1;
+    ptr = pvVar2;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar2 + -8);
+      size = uVar1 + 0x28;
+      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar6,uVar7);
+    ::operator_delete(ptr,size);
   }
-  *(undefined8 *)&param_1->field_0x10 = 0;
-  *(undefined8 *)&param_1->field_0x18 = 0xf;
-  *(undefined1 *)param_1 = 0;
+  *(undefined8 *)&errorMsg->field_0x10 = 0;
+  *(undefined8 *)&errorMsg->field_0x18 = 0xf;
+  *(undefined1 *)errorMsg = 0;
   return;
 }
 
@@ -10451,7 +10437,7 @@ void __thiscall
 xbox::services::
 xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>::
 _Set_err_message(xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>
-                 *this,basic_string<char,std::char_traits<char>,std::allocator<char>_> *param_1)
+                 *this,basic_string<char,std::char_traits<char>,std::allocator<char>_> *errorMsg)
 
 {
   basic_string<char,std::char_traits<char>,std::allocator<char>_> *this_00;
@@ -10460,41 +10446,41 @@ _Set_err_message(xbox_live_result<xbox::services::contextual_search::contextual_
   undefined8 uVar3;
   undefined8 uVar4;
   undefined8 uVar5;
-  void *pvVar6;
-  ulong64 uVar7;
+  void *ptr;
+  ulong64 size;
   
   this_00 = &this->m_errorMessage;
-  if (this_00 != param_1) {
+  if (this_00 != errorMsg) {
     std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::_Tidy_deallocate(this_00);
-    uVar3 = *(undefined8 *)&param_1->field_0x8;
-    uVar4 = *(undefined8 *)&param_1->field_0x10;
-    uVar5 = *(undefined8 *)&param_1->field_0x18;
-    *(undefined8 *)this_00 = *(undefined8 *)param_1;
+    uVar3 = *(undefined8 *)&errorMsg->field_0x8;
+    uVar4 = *(undefined8 *)&errorMsg->field_0x10;
+    uVar5 = *(undefined8 *)&errorMsg->field_0x18;
+    *(undefined8 *)this_00 = *(undefined8 *)errorMsg;
     *(undefined8 *)&(this->m_errorMessage).field_0x8 = uVar3;
     *(undefined8 *)&(this->m_errorMessage).field_0x10 = uVar4;
     *(undefined8 *)&(this->m_errorMessage).field_0x18 = uVar5;
-    *(undefined8 *)&param_1->field_0x10 = 0;
-    *(undefined8 *)&param_1->field_0x18 = 0xf;
-    *(undefined1 *)param_1 = 0;
+    *(undefined8 *)&errorMsg->field_0x10 = 0;
+    *(undefined8 *)&errorMsg->field_0x18 = 0xf;
+    *(undefined1 *)errorMsg = 0;
   }
-  uVar1 = *(ulonglong *)&param_1->field_0x18;
+  uVar1 = *(ulonglong *)&errorMsg->field_0x18;
   if (0xf < uVar1) {
-    pvVar2 = *(void **)param_1;
-    uVar7 = uVar1 + 1;
-    pvVar6 = pvVar2;
-    if (0xfff < uVar7) {
-      pvVar6 = *(void **)((longlong)pvVar2 + -8);
-      uVar7 = uVar1 + 0x28;
-      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar6))) {
+    pvVar2 = *(void **)errorMsg;
+    size = uVar1 + 1;
+    ptr = pvVar2;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar2 + -8);
+      size = uVar1 + 0x28;
+      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar6,uVar7);
+    ::operator_delete(ptr,size);
   }
-  *(undefined8 *)&param_1->field_0x10 = 0;
-  *(undefined8 *)&param_1->field_0x18 = 0xf;
-  *(undefined1 *)param_1 = 0;
+  *(undefined8 *)&errorMsg->field_0x10 = 0;
+  *(undefined8 *)&errorMsg->field_0x18 = 0xf;
+  *(undefined1 *)errorMsg = 0;
   return;
 }
 
@@ -10689,14 +10675,14 @@ xbox_live_result<std::vector<xbox::services::contextual_search::contextual_searc
 xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>
           (xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>
            *this,xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>
-                 *param_1)
+                 *other)
 
 {
   basic_string<char,std::char_traits<char>,std::allocator<char>_> *this_00;
   error_category *peVar1;
   undefined4 uVar2;
   int iVar3;
-  basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar4;
+  basic_string<char,std::char_traits<char>,std::allocator<char>_> *_Ptr;
   forward_iterator_tag local_res8;
   
   *(undefined8 *)&this->m_payload = 0;
@@ -10720,26 +10706,26 @@ xbox_live_result<std::vector<xbox::services::contextual_search::contextual_searc
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = 0;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = 0xf;
   *(undefined1 *)this_00 = 0;
-  if (this != param_1) {
+  if (this != other) {
     local_res8 = SUB81(this,0);
     std::
     vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>
     ::_Assign_range<xbox::services::contextual_search::contextual_search_broadcast_*>
-              (&this->m_payload,*(contextual_search_broadcast **)&param_1->m_payload,
-               *(contextual_search_broadcast **)&(param_1->m_payload).field_0x8,local_res8);
+              (&this->m_payload,*(contextual_search_broadcast **)&other->m_payload,
+               *(contextual_search_broadcast **)&(other->m_payload).field_0x8,local_res8);
   }
-  uVar2 = *(undefined4 *)&(param_1->m_errorCode).field_0x4;
-  peVar1 = (param_1->m_errorCode)._Mycat;
-  (this->m_errorCode)._Myval = (param_1->m_errorCode)._Myval;
+  uVar2 = *(undefined4 *)&(other->m_errorCode).field_0x4;
+  peVar1 = (other->m_errorCode)._Mycat;
+  (this->m_errorCode)._Myval = (other->m_errorCode)._Myval;
   *(undefined4 *)&(this->m_errorCode).field_0x4 = uVar2;
   (this->m_errorCode)._Mycat = peVar1;
-  pbVar4 = &param_1->m_errorMessage;
-  if (this_00 != pbVar4) {
-    if (0xf < *(ulonglong *)&(param_1->m_errorMessage).field_0x18) {
-      pbVar4 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)pbVar4;
+  _Ptr = &other->m_errorMessage;
+  if (this_00 != _Ptr) {
+    if (0xf < *(ulonglong *)&(other->m_errorMessage).field_0x18) {
+      _Ptr = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)_Ptr;
     }
     std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::assign
-              (this_00,(char *)pbVar4,*(ulong64 *)&(param_1->m_errorMessage).field_0x10);
+              (this_00,(char *)_Ptr,*(ulong64 *)&(other->m_errorMessage).field_0x10);
   }
   return this;
 }
@@ -10755,14 +10741,14 @@ xbox_live_result<std::vector<xbox::services::contextual_search::contextual_searc
 xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_configured_stat,std::allocator<xbox::services::contextual_search::contextual_search_configured_stat>_>_>
           (xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_configured_stat,std::allocator<xbox::services::contextual_search::contextual_search_configured_stat>_>_>
            *this,xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_configured_stat,std::allocator<xbox::services::contextual_search::contextual_search_configured_stat>_>_>
-                 *param_1)
+                 *other)
 
 {
   basic_string<char,std::char_traits<char>,std::allocator<char>_> *this_00;
   error_category *peVar1;
   undefined4 uVar2;
   int iVar3;
-  basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar4;
+  basic_string<char,std::char_traits<char>,std::allocator<char>_> *_Ptr;
   forward_iterator_tag local_res8;
   
   *(undefined8 *)&this->m_payload = 0;
@@ -10786,26 +10772,26 @@ xbox_live_result<std::vector<xbox::services::contextual_search::contextual_searc
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = 0;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = 0xf;
   *(undefined1 *)this_00 = 0;
-  if (this != param_1) {
+  if (this != other) {
     local_res8 = SUB81(this,0);
     std::
     vector<xbox::services::contextual_search::contextual_search_configured_stat,std::allocator<xbox::services::contextual_search::contextual_search_configured_stat>_>
     ::_Assign_range<xbox::services::contextual_search::contextual_search_configured_stat_*>
-              (&this->m_payload,*(contextual_search_configured_stat **)&param_1->m_payload,
-               *(contextual_search_configured_stat **)&(param_1->m_payload).field_0x8,local_res8);
+              (&this->m_payload,*(contextual_search_configured_stat **)&other->m_payload,
+               *(contextual_search_configured_stat **)&(other->m_payload).field_0x8,local_res8);
   }
-  uVar2 = *(undefined4 *)&(param_1->m_errorCode).field_0x4;
-  peVar1 = (param_1->m_errorCode)._Mycat;
-  (this->m_errorCode)._Myval = (param_1->m_errorCode)._Myval;
+  uVar2 = *(undefined4 *)&(other->m_errorCode).field_0x4;
+  peVar1 = (other->m_errorCode)._Mycat;
+  (this->m_errorCode)._Myval = (other->m_errorCode)._Myval;
   *(undefined4 *)&(this->m_errorCode).field_0x4 = uVar2;
   (this->m_errorCode)._Mycat = peVar1;
-  pbVar4 = &param_1->m_errorMessage;
-  if (this_00 != pbVar4) {
-    if (0xf < *(ulonglong *)&(param_1->m_errorMessage).field_0x18) {
-      pbVar4 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)pbVar4;
+  _Ptr = &other->m_errorMessage;
+  if (this_00 != _Ptr) {
+    if (0xf < *(ulonglong *)&(other->m_errorMessage).field_0x18) {
+      _Ptr = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)_Ptr;
     }
     std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::assign
-              (this_00,(char *)pbVar4,*(ulong64 *)&(param_1->m_errorMessage).field_0x10);
+              (this_00,(char *)_Ptr,*(ulong64 *)&(other->m_errorMessage).field_0x10);
   }
   return this;
 }
@@ -10820,14 +10806,14 @@ xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips
 xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>
           (xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>
            *this,xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>
-                 *param_1)
+                 *other)
 
 {
   basic_string<char,std::char_traits<char>,std::allocator<char>_> *this_00;
   error_category *peVar1;
   undefined4 uVar2;
   int iVar3;
-  basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar4;
+  basic_string<char,std::char_traits<char>,std::allocator<char>_> *_Ptr;
   
   contextual_search::contextual_search_game_clips_result::contextual_search_game_clips_result
             (&this->m_payload);
@@ -10850,19 +10836,19 @@ xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = 0xf;
   *(undefined1 *)this_00 = 0;
   contextual_search::contextual_search_game_clips_result::operator=
-            (&this->m_payload,&param_1->m_payload);
-  uVar2 = *(undefined4 *)&(param_1->m_errorCode).field_0x4;
-  peVar1 = (param_1->m_errorCode)._Mycat;
-  (this->m_errorCode)._Myval = (param_1->m_errorCode)._Myval;
+            (&this->m_payload,&other->m_payload);
+  uVar2 = *(undefined4 *)&(other->m_errorCode).field_0x4;
+  peVar1 = (other->m_errorCode)._Mycat;
+  (this->m_errorCode)._Myval = (other->m_errorCode)._Myval;
   *(undefined4 *)&(this->m_errorCode).field_0x4 = uVar2;
   (this->m_errorCode)._Mycat = peVar1;
-  pbVar4 = &param_1->m_errorMessage;
-  if (this_00 != pbVar4) {
-    if (0xf < *(ulonglong *)&(param_1->m_errorMessage).field_0x18) {
-      pbVar4 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)pbVar4;
+  _Ptr = &other->m_errorMessage;
+  if (this_00 != _Ptr) {
+    if (0xf < *(ulonglong *)&(other->m_errorMessage).field_0x18) {
+      _Ptr = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)_Ptr;
     }
     std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::assign
-              (this_00,(char *)pbVar4,*(ulong64 *)&(param_1->m_errorMessage).field_0x10);
+              (this_00,(char *)_Ptr,*(ulong64 *)&(other->m_errorMessage).field_0x10);
   }
   return this;
 }
@@ -10876,34 +10862,33 @@ xbox::services::
 xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>
 ::operator=(xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>
             *this,xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>
-                  *param_1)
+                  *other)
 
 {
   error_category *peVar1;
   undefined4 uVar2;
-  basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar3;
+  basic_string<char,std::char_traits<char>,std::allocator<char>_> *_Ptr;
   forward_iterator_tag local_res8;
   
-  if (this != param_1) {
+  if (this != other) {
     std::
     vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>
     ::_Assign_range<xbox::services::contextual_search::contextual_search_broadcast_*>
-              (&this->m_payload,*(contextual_search_broadcast **)&param_1->m_payload,
-               *(contextual_search_broadcast **)&(param_1->m_payload).field_0x8,local_res8);
+              (&this->m_payload,*(contextual_search_broadcast **)&other->m_payload,
+               *(contextual_search_broadcast **)&(other->m_payload).field_0x8,local_res8);
   }
-  uVar2 = *(undefined4 *)&(param_1->m_errorCode).field_0x4;
-  peVar1 = (param_1->m_errorCode)._Mycat;
-  pbVar3 = &param_1->m_errorMessage;
-  (this->m_errorCode)._Myval = (param_1->m_errorCode)._Myval;
+  uVar2 = *(undefined4 *)&(other->m_errorCode).field_0x4;
+  peVar1 = (other->m_errorCode)._Mycat;
+  _Ptr = &other->m_errorMessage;
+  (this->m_errorCode)._Myval = (other->m_errorCode)._Myval;
   *(undefined4 *)&(this->m_errorCode).field_0x4 = uVar2;
   (this->m_errorCode)._Mycat = peVar1;
-  if (&this->m_errorMessage != pbVar3) {
-    if (0xf < *(ulonglong *)&(param_1->m_errorMessage).field_0x18) {
-      pbVar3 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)pbVar3;
+  if (&this->m_errorMessage != _Ptr) {
+    if (0xf < *(ulonglong *)&(other->m_errorMessage).field_0x18) {
+      _Ptr = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)_Ptr;
     }
     std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::assign
-              (&this->m_errorMessage,(char *)pbVar3,
-               *(ulong64 *)&(param_1->m_errorMessage).field_0x10);
+              (&this->m_errorMessage,(char *)_Ptr,*(ulong64 *)&(other->m_errorMessage).field_0x10);
   }
   return this;
 }
@@ -10917,34 +10902,33 @@ xbox::services::
 xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_configured_stat,std::allocator<xbox::services::contextual_search::contextual_search_configured_stat>_>_>
 ::operator=(xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_configured_stat,std::allocator<xbox::services::contextual_search::contextual_search_configured_stat>_>_>
             *this,xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_configured_stat,std::allocator<xbox::services::contextual_search::contextual_search_configured_stat>_>_>
-                  *param_1)
+                  *other)
 
 {
   error_category *peVar1;
   undefined4 uVar2;
-  basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar3;
+  basic_string<char,std::char_traits<char>,std::allocator<char>_> *_Ptr;
   forward_iterator_tag local_res8;
   
-  if (this != param_1) {
+  if (this != other) {
     std::
     vector<xbox::services::contextual_search::contextual_search_configured_stat,std::allocator<xbox::services::contextual_search::contextual_search_configured_stat>_>
     ::_Assign_range<xbox::services::contextual_search::contextual_search_configured_stat_*>
-              (&this->m_payload,*(contextual_search_configured_stat **)&param_1->m_payload,
-               *(contextual_search_configured_stat **)&(param_1->m_payload).field_0x8,local_res8);
+              (&this->m_payload,*(contextual_search_configured_stat **)&other->m_payload,
+               *(contextual_search_configured_stat **)&(other->m_payload).field_0x8,local_res8);
   }
-  uVar2 = *(undefined4 *)&(param_1->m_errorCode).field_0x4;
-  peVar1 = (param_1->m_errorCode)._Mycat;
-  pbVar3 = &param_1->m_errorMessage;
-  (this->m_errorCode)._Myval = (param_1->m_errorCode)._Myval;
+  uVar2 = *(undefined4 *)&(other->m_errorCode).field_0x4;
+  peVar1 = (other->m_errorCode)._Mycat;
+  _Ptr = &other->m_errorMessage;
+  (this->m_errorCode)._Myval = (other->m_errorCode)._Myval;
   *(undefined4 *)&(this->m_errorCode).field_0x4 = uVar2;
   (this->m_errorCode)._Mycat = peVar1;
-  if (&this->m_errorMessage != pbVar3) {
-    if (0xf < *(ulonglong *)&(param_1->m_errorMessage).field_0x18) {
-      pbVar3 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)pbVar3;
+  if (&this->m_errorMessage != _Ptr) {
+    if (0xf < *(ulonglong *)&(other->m_errorMessage).field_0x18) {
+      _Ptr = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)_Ptr;
     }
     std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::assign
-              (&this->m_errorMessage,(char *)pbVar3,
-               *(ulong64 *)&(param_1->m_errorMessage).field_0x10);
+              (&this->m_errorMessage,(char *)_Ptr,*(ulong64 *)&(other->m_errorMessage).field_0x10);
   }
   return this;
 }
@@ -10958,28 +10942,27 @@ xbox::services::
 xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>::operator=
           (xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>
            *this,xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>
-                 *param_1)
+                 *other)
 
 {
   error_category *peVar1;
   undefined4 uVar2;
-  basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar3;
+  basic_string<char,std::char_traits<char>,std::allocator<char>_> *_Ptr;
   
   contextual_search::contextual_search_game_clips_result::operator=
-            (&this->m_payload,&param_1->m_payload);
-  uVar2 = *(undefined4 *)&(param_1->m_errorCode).field_0x4;
-  peVar1 = (param_1->m_errorCode)._Mycat;
-  pbVar3 = &param_1->m_errorMessage;
-  (this->m_errorCode)._Myval = (param_1->m_errorCode)._Myval;
+            (&this->m_payload,&other->m_payload);
+  uVar2 = *(undefined4 *)&(other->m_errorCode).field_0x4;
+  peVar1 = (other->m_errorCode)._Mycat;
+  _Ptr = &other->m_errorMessage;
+  (this->m_errorCode)._Myval = (other->m_errorCode)._Myval;
   *(undefined4 *)&(this->m_errorCode).field_0x4 = uVar2;
   (this->m_errorCode)._Mycat = peVar1;
-  if (&this->m_errorMessage != pbVar3) {
-    if (0xf < *(ulonglong *)&(param_1->m_errorMessage).field_0x18) {
-      pbVar3 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)pbVar3;
+  if (&this->m_errorMessage != _Ptr) {
+    if (0xf < *(ulonglong *)&(other->m_errorMessage).field_0x18) {
+      _Ptr = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)_Ptr;
     }
     std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::assign
-              (&this->m_errorMessage,(char *)pbVar3,
-               *(ulong64 *)&(param_1->m_errorMessage).field_0x10);
+              (&this->m_errorMessage,(char *)_Ptr,*(ulong64 *)&(other->m_errorMessage).field_0x10);
   }
   return this;
 }
@@ -10995,7 +10978,7 @@ xbox_live_result<std::vector<xbox::services::contextual_search::contextual_searc
 xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>
           (xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>
            *this,xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>
-                 *param_1)
+                 *other)
 
 {
   basic_string<char,std::char_traits<char>,std::allocator<char>_> *this_00;
@@ -11028,34 +11011,34 @@ xbox_live_result<std::vector<xbox::services::contextual_search::contextual_searc
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = 0;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = 0xf;
   *(undefined1 *)this_00 = 0;
-  if (this != param_1) {
+  if (this != other) {
     std::
     vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>
     ::_Tidy(&this->m_payload);
-    *(undefined8 *)&this->m_payload = *(undefined8 *)&param_1->m_payload;
-    *(undefined8 *)&(this->m_payload).field_0x8 = *(undefined8 *)&(param_1->m_payload).field_0x8;
-    *(undefined8 *)&(this->m_payload).field_0x10 = *(undefined8 *)&(param_1->m_payload).field_0x10;
-    *(undefined8 *)&param_1->m_payload = 0;
-    *(undefined8 *)&(param_1->m_payload).field_0x8 = 0;
-    *(undefined8 *)&(param_1->m_payload).field_0x10 = 0;
-    uVar5 = *(undefined4 *)&(param_1->m_errorCode).field_0x4;
-    peVar1 = (param_1->m_errorCode)._Mycat;
-    pbVar7 = &param_1->m_errorMessage;
-    (this->m_errorCode)._Myval = (param_1->m_errorCode)._Myval;
+    *(undefined8 *)&this->m_payload = *(undefined8 *)&other->m_payload;
+    *(undefined8 *)&(this->m_payload).field_0x8 = *(undefined8 *)&(other->m_payload).field_0x8;
+    *(undefined8 *)&(this->m_payload).field_0x10 = *(undefined8 *)&(other->m_payload).field_0x10;
+    *(undefined8 *)&other->m_payload = 0;
+    *(undefined8 *)&(other->m_payload).field_0x8 = 0;
+    *(undefined8 *)&(other->m_payload).field_0x10 = 0;
+    uVar5 = *(undefined4 *)&(other->m_errorCode).field_0x4;
+    peVar1 = (other->m_errorCode)._Mycat;
+    pbVar7 = &other->m_errorMessage;
+    (this->m_errorCode)._Myval = (other->m_errorCode)._Myval;
     *(undefined4 *)&(this->m_errorCode).field_0x4 = uVar5;
     (this->m_errorCode)._Mycat = peVar1;
     if (this_00 != pbVar7) {
       std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::_Tidy_deallocate
                 (this_00);
-      uVar2 = *(undefined8 *)&(param_1->m_errorMessage).field_0x8;
-      uVar3 = *(undefined8 *)&(param_1->m_errorMessage).field_0x10;
-      uVar4 = *(undefined8 *)&(param_1->m_errorMessage).field_0x18;
+      uVar2 = *(undefined8 *)&(other->m_errorMessage).field_0x8;
+      uVar3 = *(undefined8 *)&(other->m_errorMessage).field_0x10;
+      uVar4 = *(undefined8 *)&(other->m_errorMessage).field_0x18;
       *(undefined8 *)this_00 = *(undefined8 *)pbVar7;
       *(undefined8 *)&(this->m_errorMessage).field_0x8 = uVar2;
       *(undefined8 *)&(this->m_errorMessage).field_0x10 = uVar3;
       *(undefined8 *)&(this->m_errorMessage).field_0x18 = uVar4;
-      *(undefined8 *)&(param_1->m_errorMessage).field_0x10 = 0;
-      *(undefined8 *)&(param_1->m_errorMessage).field_0x18 = 0xf;
+      *(undefined8 *)&(other->m_errorMessage).field_0x10 = 0;
+      *(undefined8 *)&(other->m_errorMessage).field_0x18 = 0xf;
       *(undefined1 *)pbVar7 = 0;
     }
   }
@@ -11073,7 +11056,7 @@ xbox_live_result<std::vector<xbox::services::contextual_search::contextual_searc
 xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_configured_stat,std::allocator<xbox::services::contextual_search::contextual_search_configured_stat>_>_>
           (xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_configured_stat,std::allocator<xbox::services::contextual_search::contextual_search_configured_stat>_>_>
            *this,xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_configured_stat,std::allocator<xbox::services::contextual_search::contextual_search_configured_stat>_>_>
-                 *param_1)
+                 *other)
 
 {
   basic_string<char,std::char_traits<char>,std::allocator<char>_> *this_00;
@@ -11106,34 +11089,34 @@ xbox_live_result<std::vector<xbox::services::contextual_search::contextual_searc
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = 0;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = 0xf;
   *(undefined1 *)this_00 = 0;
-  if (this != param_1) {
+  if (this != other) {
     std::
     vector<xbox::services::contextual_search::contextual_search_configured_stat,std::allocator<xbox::services::contextual_search::contextual_search_configured_stat>_>
     ::_Tidy(&this->m_payload);
-    *(undefined8 *)&this->m_payload = *(undefined8 *)&param_1->m_payload;
-    *(undefined8 *)&(this->m_payload).field_0x8 = *(undefined8 *)&(param_1->m_payload).field_0x8;
-    *(undefined8 *)&(this->m_payload).field_0x10 = *(undefined8 *)&(param_1->m_payload).field_0x10;
-    *(undefined8 *)&param_1->m_payload = 0;
-    *(undefined8 *)&(param_1->m_payload).field_0x8 = 0;
-    *(undefined8 *)&(param_1->m_payload).field_0x10 = 0;
-    uVar5 = *(undefined4 *)&(param_1->m_errorCode).field_0x4;
-    peVar1 = (param_1->m_errorCode)._Mycat;
-    pbVar7 = &param_1->m_errorMessage;
-    (this->m_errorCode)._Myval = (param_1->m_errorCode)._Myval;
+    *(undefined8 *)&this->m_payload = *(undefined8 *)&other->m_payload;
+    *(undefined8 *)&(this->m_payload).field_0x8 = *(undefined8 *)&(other->m_payload).field_0x8;
+    *(undefined8 *)&(this->m_payload).field_0x10 = *(undefined8 *)&(other->m_payload).field_0x10;
+    *(undefined8 *)&other->m_payload = 0;
+    *(undefined8 *)&(other->m_payload).field_0x8 = 0;
+    *(undefined8 *)&(other->m_payload).field_0x10 = 0;
+    uVar5 = *(undefined4 *)&(other->m_errorCode).field_0x4;
+    peVar1 = (other->m_errorCode)._Mycat;
+    pbVar7 = &other->m_errorMessage;
+    (this->m_errorCode)._Myval = (other->m_errorCode)._Myval;
     *(undefined4 *)&(this->m_errorCode).field_0x4 = uVar5;
     (this->m_errorCode)._Mycat = peVar1;
     if (this_00 != pbVar7) {
       std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::_Tidy_deallocate
                 (this_00);
-      uVar2 = *(undefined8 *)&(param_1->m_errorMessage).field_0x8;
-      uVar3 = *(undefined8 *)&(param_1->m_errorMessage).field_0x10;
-      uVar4 = *(undefined8 *)&(param_1->m_errorMessage).field_0x18;
+      uVar2 = *(undefined8 *)&(other->m_errorMessage).field_0x8;
+      uVar3 = *(undefined8 *)&(other->m_errorMessage).field_0x10;
+      uVar4 = *(undefined8 *)&(other->m_errorMessage).field_0x18;
       *(undefined8 *)this_00 = *(undefined8 *)pbVar7;
       *(undefined8 *)&(this->m_errorMessage).field_0x8 = uVar2;
       *(undefined8 *)&(this->m_errorMessage).field_0x10 = uVar3;
       *(undefined8 *)&(this->m_errorMessage).field_0x18 = uVar4;
-      *(undefined8 *)&(param_1->m_errorMessage).field_0x10 = 0;
-      *(undefined8 *)&(param_1->m_errorMessage).field_0x18 = 0xf;
+      *(undefined8 *)&(other->m_errorMessage).field_0x10 = 0;
+      *(undefined8 *)&(other->m_errorMessage).field_0x18 = 0xf;
       *(undefined1 *)pbVar7 = 0;
     }
   }
@@ -11147,7 +11130,7 @@ xbox_live_result<xbox::services::contextual_search::contextual_config_result> * 
 xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_config_result>::
 xbox_live_result<xbox::services::contextual_search::contextual_config_result>
           (xbox_live_result<xbox::services::contextual_search::contextual_config_result> *this,
-          xbox_live_result<xbox::services::contextual_search::contextual_config_result> *param_1)
+          xbox_live_result<xbox::services::contextual_search::contextual_config_result> *other)
 
 {
   basic_string<char,std::char_traits<char>,std::allocator<char>_> *this_00;
@@ -11186,35 +11169,35 @@ xbox_live_result<xbox::services::contextual_search::contextual_config_result>
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = 0;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = 0xf;
   *(undefined1 *)this_00 = 0;
-  if (this != param_1) {
+  if (this != other) {
     std::
     vector<xbox::services::contextual_search::contextual_config_result_stat,std::allocator<xbox::services::contextual_search::contextual_config_result_stat>_>
     ::_Tidy((vector<xbox::services::contextual_search::contextual_config_result_stat,std::allocator<xbox::services::contextual_search::contextual_config_result_stat>_>
              *)this);
-    pvVar1 = &(param_1->m_payload).m_metadataSet;
-    *(undefined8 *)&(this->m_payload).m_stats = *(undefined8 *)&(param_1->m_payload).m_stats;
+    pvVar1 = &(other->m_payload).m_metadataSet;
+    *(undefined8 *)&(this->m_payload).m_stats = *(undefined8 *)&(other->m_payload).m_stats;
     this_01 = &(this->m_payload).m_metadataSet;
     *(undefined8 *)&(this->m_payload).m_stats.field_0x8 =
-         *(undefined8 *)&(param_1->m_payload).m_stats.field_0x8;
+         *(undefined8 *)&(other->m_payload).m_stats.field_0x8;
     *(undefined8 *)&(this->m_payload).m_stats.field_0x10 =
-         *(undefined8 *)&(param_1->m_payload).m_stats.field_0x10;
-    *(undefined8 *)&(param_1->m_payload).m_stats = 0;
-    *(undefined8 *)&(param_1->m_payload).m_stats.field_0x8 = 0;
-    *(undefined8 *)&(param_1->m_payload).m_stats.field_0x10 = 0;
+         *(undefined8 *)&(other->m_payload).m_stats.field_0x10;
+    *(undefined8 *)&(other->m_payload).m_stats = 0;
+    *(undefined8 *)&(other->m_payload).m_stats.field_0x8 = 0;
+    *(undefined8 *)&(other->m_payload).m_stats.field_0x10 = 0;
     if (this_01 != pvVar1) {
       std::
       vector<xbox::services::contextual_search::contextual_config_result_metadata,std::allocator<xbox::services::contextual_search::contextual_config_result_metadata>_>
       ::_Tidy(this_01);
       *(undefined8 *)this_01 = *(undefined8 *)pvVar1;
       *(undefined8 *)&(this->m_payload).m_metadataSet.field_0x8 =
-           *(undefined8 *)&(param_1->m_payload).m_metadataSet.field_0x8;
+           *(undefined8 *)&(other->m_payload).m_metadataSet.field_0x8;
       *(undefined8 *)&(this->m_payload).m_metadataSet.field_0x10 =
-           *(undefined8 *)&(param_1->m_payload).m_metadataSet.field_0x10;
+           *(undefined8 *)&(other->m_payload).m_metadataSet.field_0x10;
       *(undefined8 *)pvVar1 = 0;
-      *(undefined8 *)&(param_1->m_payload).m_metadataSet.field_0x8 = 0;
-      *(undefined8 *)&(param_1->m_payload).m_metadataSet.field_0x10 = 0;
+      *(undefined8 *)&(other->m_payload).m_metadataSet.field_0x8 = 0;
+      *(undefined8 *)&(other->m_payload).m_metadataSet.field_0x10 = 0;
     }
-    pvVar2 = &(param_1->m_payload).m_sets;
+    pvVar2 = &(other->m_payload).m_sets;
     this_02 = &(this->m_payload).m_sets;
     if (this_02 != pvVar2) {
       std::
@@ -11222,31 +11205,31 @@ xbox_live_result<xbox::services::contextual_search::contextual_config_result>
       ::_Tidy(this_02);
       *(undefined8 *)this_02 = *(undefined8 *)pvVar2;
       *(undefined8 *)&(this->m_payload).m_sets.field_0x8 =
-           *(undefined8 *)&(param_1->m_payload).m_sets.field_0x8;
+           *(undefined8 *)&(other->m_payload).m_sets.field_0x8;
       *(undefined8 *)&(this->m_payload).m_sets.field_0x10 =
-           *(undefined8 *)&(param_1->m_payload).m_sets.field_0x10;
+           *(undefined8 *)&(other->m_payload).m_sets.field_0x10;
       *(undefined8 *)pvVar2 = 0;
-      *(undefined8 *)&(param_1->m_payload).m_sets.field_0x8 = 0;
-      *(undefined8 *)&(param_1->m_payload).m_sets.field_0x10 = 0;
+      *(undefined8 *)&(other->m_payload).m_sets.field_0x8 = 0;
+      *(undefined8 *)&(other->m_payload).m_sets.field_0x10 = 0;
     }
-    uVar7 = *(undefined4 *)&(param_1->m_errorCode).field_0x4;
-    peVar3 = (param_1->m_errorCode)._Mycat;
-    pbVar9 = &param_1->m_errorMessage;
-    (this->m_errorCode)._Myval = (param_1->m_errorCode)._Myval;
+    uVar7 = *(undefined4 *)&(other->m_errorCode).field_0x4;
+    peVar3 = (other->m_errorCode)._Mycat;
+    pbVar9 = &other->m_errorMessage;
+    (this->m_errorCode)._Myval = (other->m_errorCode)._Myval;
     *(undefined4 *)&(this->m_errorCode).field_0x4 = uVar7;
     (this->m_errorCode)._Mycat = peVar3;
     if (this_00 != pbVar9) {
       std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::_Tidy_deallocate
                 (this_00);
-      uVar4 = *(undefined8 *)&(param_1->m_errorMessage).field_0x8;
-      uVar5 = *(undefined8 *)&(param_1->m_errorMessage).field_0x10;
-      uVar6 = *(undefined8 *)&(param_1->m_errorMessage).field_0x18;
+      uVar4 = *(undefined8 *)&(other->m_errorMessage).field_0x8;
+      uVar5 = *(undefined8 *)&(other->m_errorMessage).field_0x10;
+      uVar6 = *(undefined8 *)&(other->m_errorMessage).field_0x18;
       *(undefined8 *)this_00 = *(undefined8 *)pbVar9;
       *(undefined8 *)&(this->m_errorMessage).field_0x8 = uVar4;
       *(undefined8 *)&(this->m_errorMessage).field_0x10 = uVar5;
       *(undefined8 *)&(this->m_errorMessage).field_0x18 = uVar6;
-      *(undefined8 *)&(param_1->m_errorMessage).field_0x10 = 0;
-      *(undefined8 *)&(param_1->m_errorMessage).field_0x18 = 0xf;
+      *(undefined8 *)&(other->m_errorMessage).field_0x10 = 0;
+      *(undefined8 *)&(other->m_errorMessage).field_0x18 = 0xf;
       *(undefined1 *)pbVar9 = 0;
     }
   }
@@ -11260,7 +11243,7 @@ xbox_live_result<xbox::services::contextual_search::contextual_search_broadcast>
 xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_broadcast>::
 xbox_live_result<xbox::services::contextual_search::contextual_search_broadcast>
           (xbox_live_result<xbox::services::contextual_search::contextual_search_broadcast> *this,
-          xbox_live_result<xbox::services::contextual_search::contextual_search_broadcast> *param_1)
+          xbox_live_result<xbox::services::contextual_search::contextual_search_broadcast> *other)
 
 {
   int iVar1;
@@ -11283,7 +11266,7 @@ xbox_live_result<xbox::services::contextual_search::contextual_search_broadcast>
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = 0;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = 0xf;
   *(undefined1 *)&this->m_errorMessage = 0;
-  operator=(this,param_1);
+  operator=(this,other);
   return this;
 }
 
@@ -11297,7 +11280,7 @@ xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips
 xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>
           (xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>
            *this,xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>
-                 *param_1)
+                 *other)
 
 {
   basic_string<char,std::char_traits<char>,std::allocator<char>_> *this_00;
@@ -11329,27 +11312,27 @@ xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = 0;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = 0xf;
   *(undefined1 *)this_00 = 0;
-  if (this != param_1) {
+  if (this != other) {
     contextual_search::contextual_search_game_clips_result::operator=
-              (&this->m_payload,&param_1->m_payload);
-    uVar5 = *(undefined4 *)&(param_1->m_errorCode).field_0x4;
-    peVar1 = (param_1->m_errorCode)._Mycat;
-    pbVar7 = &param_1->m_errorMessage;
-    (this->m_errorCode)._Myval = (param_1->m_errorCode)._Myval;
+              (&this->m_payload,&other->m_payload);
+    uVar5 = *(undefined4 *)&(other->m_errorCode).field_0x4;
+    peVar1 = (other->m_errorCode)._Mycat;
+    pbVar7 = &other->m_errorMessage;
+    (this->m_errorCode)._Myval = (other->m_errorCode)._Myval;
     *(undefined4 *)&(this->m_errorCode).field_0x4 = uVar5;
     (this->m_errorCode)._Mycat = peVar1;
     if (this_00 != pbVar7) {
       std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::_Tidy_deallocate
                 (this_00);
-      uVar2 = *(undefined8 *)&(param_1->m_errorMessage).field_0x8;
-      uVar3 = *(undefined8 *)&(param_1->m_errorMessage).field_0x10;
-      uVar4 = *(undefined8 *)&(param_1->m_errorMessage).field_0x18;
+      uVar2 = *(undefined8 *)&(other->m_errorMessage).field_0x8;
+      uVar3 = *(undefined8 *)&(other->m_errorMessage).field_0x10;
+      uVar4 = *(undefined8 *)&(other->m_errorMessage).field_0x18;
       *(undefined8 *)this_00 = *(undefined8 *)pbVar7;
       *(undefined8 *)&(this->m_errorMessage).field_0x8 = uVar2;
       *(undefined8 *)&(this->m_errorMessage).field_0x10 = uVar3;
       *(undefined8 *)&(this->m_errorMessage).field_0x18 = uVar4;
-      *(undefined8 *)&(param_1->m_errorMessage).field_0x10 = 0;
-      *(undefined8 *)&(param_1->m_errorMessage).field_0x18 = 0xf;
+      *(undefined8 *)&(other->m_errorMessage).field_0x10 = 0;
+      *(undefined8 *)&(other->m_errorMessage).field_0x18 = 0xf;
       *(undefined1 *)pbVar7 = 0;
     }
   }
@@ -11365,7 +11348,7 @@ xbox::services::
 xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>
 ::operator=(xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>
             *this,xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>
-                  *param_1)
+                  *other)
 
 {
   basic_string<char,std::char_traits<char>,std::allocator<char>_> *this_00;
@@ -11376,35 +11359,35 @@ xbox_live_result<std::vector<xbox::services::contextual_search::contextual_searc
   undefined4 uVar5;
   basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar6;
   
-  if (this != param_1) {
+  if (this != other) {
     std::
     vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>
     ::_Tidy(&this->m_payload);
     this_00 = &this->m_errorMessage;
-    *(undefined8 *)&this->m_payload = *(undefined8 *)&param_1->m_payload;
-    *(undefined8 *)&(this->m_payload).field_0x8 = *(undefined8 *)&(param_1->m_payload).field_0x8;
-    *(undefined8 *)&(this->m_payload).field_0x10 = *(undefined8 *)&(param_1->m_payload).field_0x10;
-    *(undefined8 *)&param_1->m_payload = 0;
-    *(undefined8 *)&(param_1->m_payload).field_0x8 = 0;
-    *(undefined8 *)&(param_1->m_payload).field_0x10 = 0;
-    uVar5 = *(undefined4 *)&(param_1->m_errorCode).field_0x4;
-    peVar1 = (param_1->m_errorCode)._Mycat;
-    pbVar6 = &param_1->m_errorMessage;
-    (this->m_errorCode)._Myval = (param_1->m_errorCode)._Myval;
+    *(undefined8 *)&this->m_payload = *(undefined8 *)&other->m_payload;
+    *(undefined8 *)&(this->m_payload).field_0x8 = *(undefined8 *)&(other->m_payload).field_0x8;
+    *(undefined8 *)&(this->m_payload).field_0x10 = *(undefined8 *)&(other->m_payload).field_0x10;
+    *(undefined8 *)&other->m_payload = 0;
+    *(undefined8 *)&(other->m_payload).field_0x8 = 0;
+    *(undefined8 *)&(other->m_payload).field_0x10 = 0;
+    uVar5 = *(undefined4 *)&(other->m_errorCode).field_0x4;
+    peVar1 = (other->m_errorCode)._Mycat;
+    pbVar6 = &other->m_errorMessage;
+    (this->m_errorCode)._Myval = (other->m_errorCode)._Myval;
     *(undefined4 *)&(this->m_errorCode).field_0x4 = uVar5;
     (this->m_errorCode)._Mycat = peVar1;
     if (this_00 != pbVar6) {
       std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::_Tidy_deallocate
                 (this_00);
-      uVar2 = *(undefined8 *)&(param_1->m_errorMessage).field_0x8;
-      uVar3 = *(undefined8 *)&(param_1->m_errorMessage).field_0x10;
-      uVar4 = *(undefined8 *)&(param_1->m_errorMessage).field_0x18;
+      uVar2 = *(undefined8 *)&(other->m_errorMessage).field_0x8;
+      uVar3 = *(undefined8 *)&(other->m_errorMessage).field_0x10;
+      uVar4 = *(undefined8 *)&(other->m_errorMessage).field_0x18;
       *(undefined8 *)this_00 = *(undefined8 *)pbVar6;
       *(undefined8 *)&(this->m_errorMessage).field_0x8 = uVar2;
       *(undefined8 *)&(this->m_errorMessage).field_0x10 = uVar3;
       *(undefined8 *)&(this->m_errorMessage).field_0x18 = uVar4;
-      *(undefined8 *)&(param_1->m_errorMessage).field_0x10 = 0;
-      *(undefined8 *)&(param_1->m_errorMessage).field_0x18 = 0xf;
+      *(undefined8 *)&(other->m_errorMessage).field_0x10 = 0;
+      *(undefined8 *)&(other->m_errorMessage).field_0x18 = 0xf;
       *(undefined1 *)pbVar6 = 0;
     }
     return this;
@@ -11421,7 +11404,7 @@ xbox::services::
 xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_configured_stat,std::allocator<xbox::services::contextual_search::contextual_search_configured_stat>_>_>
 ::operator=(xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_configured_stat,std::allocator<xbox::services::contextual_search::contextual_search_configured_stat>_>_>
             *this,xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_configured_stat,std::allocator<xbox::services::contextual_search::contextual_search_configured_stat>_>_>
-                  *param_1)
+                  *other)
 
 {
   basic_string<char,std::char_traits<char>,std::allocator<char>_> *this_00;
@@ -11432,35 +11415,35 @@ xbox_live_result<std::vector<xbox::services::contextual_search::contextual_searc
   undefined4 uVar5;
   basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar6;
   
-  if (this != param_1) {
+  if (this != other) {
     std::
     vector<xbox::services::contextual_search::contextual_search_configured_stat,std::allocator<xbox::services::contextual_search::contextual_search_configured_stat>_>
     ::_Tidy(&this->m_payload);
     this_00 = &this->m_errorMessage;
-    *(undefined8 *)&this->m_payload = *(undefined8 *)&param_1->m_payload;
-    *(undefined8 *)&(this->m_payload).field_0x8 = *(undefined8 *)&(param_1->m_payload).field_0x8;
-    *(undefined8 *)&(this->m_payload).field_0x10 = *(undefined8 *)&(param_1->m_payload).field_0x10;
-    *(undefined8 *)&param_1->m_payload = 0;
-    *(undefined8 *)&(param_1->m_payload).field_0x8 = 0;
-    *(undefined8 *)&(param_1->m_payload).field_0x10 = 0;
-    uVar5 = *(undefined4 *)&(param_1->m_errorCode).field_0x4;
-    peVar1 = (param_1->m_errorCode)._Mycat;
-    pbVar6 = &param_1->m_errorMessage;
-    (this->m_errorCode)._Myval = (param_1->m_errorCode)._Myval;
+    *(undefined8 *)&this->m_payload = *(undefined8 *)&other->m_payload;
+    *(undefined8 *)&(this->m_payload).field_0x8 = *(undefined8 *)&(other->m_payload).field_0x8;
+    *(undefined8 *)&(this->m_payload).field_0x10 = *(undefined8 *)&(other->m_payload).field_0x10;
+    *(undefined8 *)&other->m_payload = 0;
+    *(undefined8 *)&(other->m_payload).field_0x8 = 0;
+    *(undefined8 *)&(other->m_payload).field_0x10 = 0;
+    uVar5 = *(undefined4 *)&(other->m_errorCode).field_0x4;
+    peVar1 = (other->m_errorCode)._Mycat;
+    pbVar6 = &other->m_errorMessage;
+    (this->m_errorCode)._Myval = (other->m_errorCode)._Myval;
     *(undefined4 *)&(this->m_errorCode).field_0x4 = uVar5;
     (this->m_errorCode)._Mycat = peVar1;
     if (this_00 != pbVar6) {
       std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::_Tidy_deallocate
                 (this_00);
-      uVar2 = *(undefined8 *)&(param_1->m_errorMessage).field_0x8;
-      uVar3 = *(undefined8 *)&(param_1->m_errorMessage).field_0x10;
-      uVar4 = *(undefined8 *)&(param_1->m_errorMessage).field_0x18;
+      uVar2 = *(undefined8 *)&(other->m_errorMessage).field_0x8;
+      uVar3 = *(undefined8 *)&(other->m_errorMessage).field_0x10;
+      uVar4 = *(undefined8 *)&(other->m_errorMessage).field_0x18;
       *(undefined8 *)this_00 = *(undefined8 *)pbVar6;
       *(undefined8 *)&(this->m_errorMessage).field_0x8 = uVar2;
       *(undefined8 *)&(this->m_errorMessage).field_0x10 = uVar3;
       *(undefined8 *)&(this->m_errorMessage).field_0x18 = uVar4;
-      *(undefined8 *)&(param_1->m_errorMessage).field_0x10 = 0;
-      *(undefined8 *)&(param_1->m_errorMessage).field_0x18 = 0xf;
+      *(undefined8 *)&(other->m_errorMessage).field_0x10 = 0;
+      *(undefined8 *)&(other->m_errorMessage).field_0x18 = 0xf;
       *(undefined1 *)pbVar6 = 0;
     }
     return this;
@@ -11474,7 +11457,7 @@ xbox_live_result<std::vector<xbox::services::contextual_search::contextual_searc
 xbox_live_result<xbox::services::contextual_search::contextual_config_result> * __thiscall
 xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_config_result>::
 operator=(xbox_live_result<xbox::services::contextual_search::contextual_config_result> *this,
-         xbox_live_result<xbox::services::contextual_search::contextual_config_result> *param_1)
+         xbox_live_result<xbox::services::contextual_search::contextual_config_result> *other)
 
 {
   vector<xbox::services::contextual_search::contextual_config_result_metadata,std::allocator<xbox::services::contextual_search::contextual_config_result_metadata>_>
@@ -11493,35 +11476,35 @@ operator=(xbox_live_result<xbox::services::contextual_search::contextual_config_
   undefined4 uVar7;
   basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar8;
   
-  if (this != param_1) {
+  if (this != other) {
     std::
     vector<xbox::services::contextual_search::contextual_config_result_stat,std::allocator<xbox::services::contextual_search::contextual_config_result_stat>_>
     ::_Tidy((vector<xbox::services::contextual_search::contextual_config_result_stat,std::allocator<xbox::services::contextual_search::contextual_config_result_stat>_>
              *)this);
-    pvVar1 = &(param_1->m_payload).m_metadataSet;
-    *(undefined8 *)&(this->m_payload).m_stats = *(undefined8 *)&(param_1->m_payload).m_stats;
+    pvVar1 = &(other->m_payload).m_metadataSet;
+    *(undefined8 *)&(this->m_payload).m_stats = *(undefined8 *)&(other->m_payload).m_stats;
     this_00 = &(this->m_payload).m_metadataSet;
     *(undefined8 *)&(this->m_payload).m_stats.field_0x8 =
-         *(undefined8 *)&(param_1->m_payload).m_stats.field_0x8;
+         *(undefined8 *)&(other->m_payload).m_stats.field_0x8;
     *(undefined8 *)&(this->m_payload).m_stats.field_0x10 =
-         *(undefined8 *)&(param_1->m_payload).m_stats.field_0x10;
-    *(undefined8 *)&(param_1->m_payload).m_stats = 0;
-    *(undefined8 *)&(param_1->m_payload).m_stats.field_0x8 = 0;
-    *(undefined8 *)&(param_1->m_payload).m_stats.field_0x10 = 0;
+         *(undefined8 *)&(other->m_payload).m_stats.field_0x10;
+    *(undefined8 *)&(other->m_payload).m_stats = 0;
+    *(undefined8 *)&(other->m_payload).m_stats.field_0x8 = 0;
+    *(undefined8 *)&(other->m_payload).m_stats.field_0x10 = 0;
     if (this_00 != pvVar1) {
       std::
       vector<xbox::services::contextual_search::contextual_config_result_metadata,std::allocator<xbox::services::contextual_search::contextual_config_result_metadata>_>
       ::_Tidy(this_00);
       *(undefined8 *)this_00 = *(undefined8 *)pvVar1;
       *(undefined8 *)&(this->m_payload).m_metadataSet.field_0x8 =
-           *(undefined8 *)&(param_1->m_payload).m_metadataSet.field_0x8;
+           *(undefined8 *)&(other->m_payload).m_metadataSet.field_0x8;
       *(undefined8 *)&(this->m_payload).m_metadataSet.field_0x10 =
-           *(undefined8 *)&(param_1->m_payload).m_metadataSet.field_0x10;
+           *(undefined8 *)&(other->m_payload).m_metadataSet.field_0x10;
       *(undefined8 *)pvVar1 = 0;
-      *(undefined8 *)&(param_1->m_payload).m_metadataSet.field_0x8 = 0;
-      *(undefined8 *)&(param_1->m_payload).m_metadataSet.field_0x10 = 0;
+      *(undefined8 *)&(other->m_payload).m_metadataSet.field_0x8 = 0;
+      *(undefined8 *)&(other->m_payload).m_metadataSet.field_0x10 = 0;
     }
-    pvVar2 = &(param_1->m_payload).m_sets;
+    pvVar2 = &(other->m_payload).m_sets;
     this_01 = &(this->m_payload).m_sets;
     if (this_01 != pvVar2) {
       std::
@@ -11529,32 +11512,32 @@ operator=(xbox_live_result<xbox::services::contextual_search::contextual_config_
       ::_Tidy(this_01);
       *(undefined8 *)this_01 = *(undefined8 *)pvVar2;
       *(undefined8 *)&(this->m_payload).m_sets.field_0x8 =
-           *(undefined8 *)&(param_1->m_payload).m_sets.field_0x8;
+           *(undefined8 *)&(other->m_payload).m_sets.field_0x8;
       *(undefined8 *)&(this->m_payload).m_sets.field_0x10 =
-           *(undefined8 *)&(param_1->m_payload).m_sets.field_0x10;
+           *(undefined8 *)&(other->m_payload).m_sets.field_0x10;
       *(undefined8 *)pvVar2 = 0;
-      *(undefined8 *)&(param_1->m_payload).m_sets.field_0x8 = 0;
-      *(undefined8 *)&(param_1->m_payload).m_sets.field_0x10 = 0;
+      *(undefined8 *)&(other->m_payload).m_sets.field_0x8 = 0;
+      *(undefined8 *)&(other->m_payload).m_sets.field_0x10 = 0;
     }
-    uVar7 = *(undefined4 *)&(param_1->m_errorCode).field_0x4;
-    peVar3 = (param_1->m_errorCode)._Mycat;
+    uVar7 = *(undefined4 *)&(other->m_errorCode).field_0x4;
+    peVar3 = (other->m_errorCode)._Mycat;
     this_02 = &this->m_errorMessage;
-    pbVar8 = &param_1->m_errorMessage;
-    (this->m_errorCode)._Myval = (param_1->m_errorCode)._Myval;
+    pbVar8 = &other->m_errorMessage;
+    (this->m_errorCode)._Myval = (other->m_errorCode)._Myval;
     *(undefined4 *)&(this->m_errorCode).field_0x4 = uVar7;
     (this->m_errorCode)._Mycat = peVar3;
     if (this_02 != pbVar8) {
       std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::_Tidy_deallocate
                 (this_02);
-      uVar4 = *(undefined8 *)&(param_1->m_errorMessage).field_0x8;
-      uVar5 = *(undefined8 *)&(param_1->m_errorMessage).field_0x10;
-      uVar6 = *(undefined8 *)&(param_1->m_errorMessage).field_0x18;
+      uVar4 = *(undefined8 *)&(other->m_errorMessage).field_0x8;
+      uVar5 = *(undefined8 *)&(other->m_errorMessage).field_0x10;
+      uVar6 = *(undefined8 *)&(other->m_errorMessage).field_0x18;
       *(undefined8 *)this_02 = *(undefined8 *)pbVar8;
       *(undefined8 *)&(this->m_errorMessage).field_0x8 = uVar4;
       *(undefined8 *)&(this->m_errorMessage).field_0x10 = uVar5;
       *(undefined8 *)&(this->m_errorMessage).field_0x18 = uVar6;
-      *(undefined8 *)&(param_1->m_errorMessage).field_0x10 = 0;
-      *(undefined8 *)&(param_1->m_errorMessage).field_0x18 = 0xf;
+      *(undefined8 *)&(other->m_errorMessage).field_0x10 = 0;
+      *(undefined8 *)&(other->m_errorMessage).field_0x18 = 0xf;
       *(undefined1 *)pbVar8 = 0;
     }
     return this;
@@ -11568,7 +11551,7 @@ operator=(xbox_live_result<xbox::services::contextual_search::contextual_config_
 xbox_live_result<xbox::services::contextual_search::contextual_search_broadcast> * __thiscall
 xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_broadcast>::
 operator=(xbox_live_result<xbox::services::contextual_search::contextual_search_broadcast> *this,
-         xbox_live_result<xbox::services::contextual_search::contextual_search_broadcast> *param_1)
+         xbox_live_result<xbox::services::contextual_search::contextual_search_broadcast> *other)
 
 {
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar1;
@@ -11587,59 +11570,59 @@ operator=(xbox_live_result<xbox::services::contextual_search::contextual_search_
   basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar10;
   undefined1 *puVar11;
   
-  if (this != param_1) {
+  if (this != other) {
     std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::_Tidy_deallocate
               ((basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)this);
-    uVar5 = *(undefined8 *)&(param_1->m_payload).m_xboxUserId.field_0x8;
-    uVar7 = *(undefined8 *)&(param_1->m_payload).m_xboxUserId.field_0x10;
-    uVar8 = *(undefined8 *)&(param_1->m_payload).m_xboxUserId.field_0x18;
-    *(undefined8 *)&(this->m_payload).m_xboxUserId =
-         *(undefined8 *)&(param_1->m_payload).m_xboxUserId;
+    uVar5 = *(undefined8 *)&(other->m_payload).m_xboxUserId.field_0x8;
+    uVar7 = *(undefined8 *)&(other->m_payload).m_xboxUserId.field_0x10;
+    uVar8 = *(undefined8 *)&(other->m_payload).m_xboxUserId.field_0x18;
+    *(undefined8 *)&(this->m_payload).m_xboxUserId = *(undefined8 *)&(other->m_payload).m_xboxUserId
+    ;
     *(undefined8 *)&(this->m_payload).m_xboxUserId.field_0x8 = uVar5;
     *(undefined8 *)&(this->m_payload).m_xboxUserId.field_0x10 = uVar7;
     *(undefined8 *)&(this->m_payload).m_xboxUserId.field_0x18 = uVar8;
-    *(undefined8 *)&(param_1->m_payload).m_xboxUserId.field_0x10 = 0;
-    *(undefined8 *)&(param_1->m_payload).m_xboxUserId.field_0x18 = 7;
-    *(undefined2 *)&(param_1->m_payload).m_xboxUserId = 0;
-    pbVar1 = &(param_1->m_payload).m_provider;
+    *(undefined8 *)&(other->m_payload).m_xboxUserId.field_0x10 = 0;
+    *(undefined8 *)&(other->m_payload).m_xboxUserId.field_0x18 = 7;
+    *(undefined2 *)&(other->m_payload).m_xboxUserId = 0;
+    pbVar1 = &(other->m_payload).m_provider;
     pbVar2 = &(this->m_payload).m_provider;
     if (pbVar2 != pbVar1) {
       std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
       _Tidy_deallocate(pbVar2);
-      uVar5 = *(undefined8 *)&(param_1->m_payload).m_provider.field_0x8;
-      uVar7 = *(undefined8 *)&(param_1->m_payload).m_provider.field_0x10;
-      uVar8 = *(undefined8 *)&(param_1->m_payload).m_provider.field_0x18;
+      uVar5 = *(undefined8 *)&(other->m_payload).m_provider.field_0x8;
+      uVar7 = *(undefined8 *)&(other->m_payload).m_provider.field_0x10;
+      uVar8 = *(undefined8 *)&(other->m_payload).m_provider.field_0x18;
       *(undefined8 *)pbVar2 = *(undefined8 *)pbVar1;
       *(undefined8 *)&(this->m_payload).m_provider.field_0x8 = uVar5;
       *(undefined8 *)&(this->m_payload).m_provider.field_0x10 = uVar7;
       *(undefined8 *)&(this->m_payload).m_provider.field_0x18 = uVar8;
-      *(undefined8 *)&(param_1->m_payload).m_provider.field_0x10 = 0;
-      *(undefined8 *)&(param_1->m_payload).m_provider.field_0x18 = 7;
+      *(undefined8 *)&(other->m_payload).m_provider.field_0x10 = 0;
+      *(undefined8 *)&(other->m_payload).m_provider.field_0x18 = 7;
       *(undefined2 *)pbVar1 = 0;
     }
-    pbVar1 = &(param_1->m_payload).m_broadcasterIdFromProvider;
+    pbVar1 = &(other->m_payload).m_broadcasterIdFromProvider;
     pbVar2 = &(this->m_payload).m_broadcasterIdFromProvider;
     if (pbVar2 != pbVar1) {
       std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
       _Tidy_deallocate(pbVar2);
-      uVar5 = *(undefined8 *)&(param_1->m_payload).m_broadcasterIdFromProvider.field_0x8;
-      uVar7 = *(undefined8 *)&(param_1->m_payload).m_broadcasterIdFromProvider.field_0x10;
-      uVar8 = *(undefined8 *)&(param_1->m_payload).m_broadcasterIdFromProvider.field_0x18;
+      uVar5 = *(undefined8 *)&(other->m_payload).m_broadcasterIdFromProvider.field_0x8;
+      uVar7 = *(undefined8 *)&(other->m_payload).m_broadcasterIdFromProvider.field_0x10;
+      uVar8 = *(undefined8 *)&(other->m_payload).m_broadcasterIdFromProvider.field_0x18;
       *(undefined8 *)pbVar2 = *(undefined8 *)pbVar1;
       *(undefined8 *)&(this->m_payload).m_broadcasterIdFromProvider.field_0x8 = uVar5;
       *(undefined8 *)&(this->m_payload).m_broadcasterIdFromProvider.field_0x10 = uVar7;
       *(undefined8 *)&(this->m_payload).m_broadcasterIdFromProvider.field_0x18 = uVar8;
-      *(undefined8 *)&(param_1->m_payload).m_broadcasterIdFromProvider.field_0x10 = 0;
-      *(undefined8 *)&(param_1->m_payload).m_broadcasterIdFromProvider.field_0x18 = 7;
+      *(undefined8 *)&(other->m_payload).m_broadcasterIdFromProvider.field_0x10 = 0;
+      *(undefined8 *)&(other->m_payload).m_broadcasterIdFromProvider.field_0x18 = 7;
       *(undefined2 *)pbVar1 = 0;
     }
-    (this->m_payload).m_viewers = (param_1->m_payload).m_viewers;
-    (this->m_payload).m_startedDate.m_interval = (param_1->m_payload).m_startedDate.m_interval;
+    (this->m_payload).m_viewers = (other->m_payload).m_viewers;
+    (this->m_payload).m_startedDate.m_interval = (other->m_payload).m_startedDate.m_interval;
     puVar3 = &(this->m_payload).m_currentStats;
-    this_00 = &(param_1->m_payload).m_currentStats;
+    this_00 = &(other->m_payload).m_currentStats;
     if (puVar3 != this_00) {
       *(undefined4 *)&puVar3->field_0x0 = *(undefined4 *)&this_00->field_0x0;
-      puVar4 = &(param_1->m_payload).m_currentStats.field_0x18;
+      puVar4 = &(other->m_payload).m_currentStats.field_0x18;
       puVar11 = &(this->m_payload).m_currentStats.field_0x18;
       if (puVar11 != puVar4) {
         std::
@@ -11648,18 +11631,18 @@ operator=(xbox_live_result<xbox::services::contextual_search::contextual_search_
                  *)puVar11);
         *(undefined8 *)puVar11 = *(undefined8 *)puVar4;
         *(undefined8 *)&(this->m_payload).m_currentStats.field_0x20 =
-             *(undefined8 *)&(param_1->m_payload).m_currentStats.field_0x20;
+             *(undefined8 *)&(other->m_payload).m_currentStats.field_0x20;
         *(undefined8 *)&(this->m_payload).m_currentStats.field_0x28 =
-             *(undefined8 *)&(param_1->m_payload).m_currentStats.field_0x28;
+             *(undefined8 *)&(other->m_payload).m_currentStats.field_0x28;
         *(undefined8 *)puVar4 = 0;
-        *(undefined8 *)&(param_1->m_payload).m_currentStats.field_0x20 = 0;
-        *(undefined8 *)&(param_1->m_payload).m_currentStats.field_0x28 = 0;
+        *(undefined8 *)&(other->m_payload).m_currentStats.field_0x20 = 0;
+        *(undefined8 *)&(other->m_payload).m_currentStats.field_0x28 = 0;
       }
       *(undefined8 *)&(this->m_payload).m_currentStats.field_0x30 =
-           *(undefined8 *)&(param_1->m_payload).m_currentStats.field_0x30;
+           *(undefined8 *)&(other->m_payload).m_currentStats.field_0x30;
       *(undefined8 *)&(this->m_payload).m_currentStats.field_0x38 =
-           *(undefined8 *)&(param_1->m_payload).m_currentStats.field_0x38;
-      puVar4 = &(param_1->m_payload).m_currentStats.field_0x8;
+           *(undefined8 *)&(other->m_payload).m_currentStats.field_0x38;
+      puVar4 = &(other->m_payload).m_currentStats.field_0x8;
       puVar11 = &(this->m_payload).m_currentStats.field_0x8;
       if (puVar11 != puVar4) {
         std::
@@ -11671,8 +11654,8 @@ operator=(xbox_live_result<xbox::services::contextual_search::contextual_search_
         *(undefined8 *)puVar4 = uVar5;
         uVar5 = *(undefined8 *)&(this->m_payload).m_currentStats.field_0x10;
         *(undefined8 *)&(this->m_payload).m_currentStats.field_0x10 =
-             *(undefined8 *)&(param_1->m_payload).m_currentStats.field_0x10;
-        *(undefined8 *)&(param_1->m_payload).m_currentStats.field_0x10 = uVar5;
+             *(undefined8 *)&(other->m_payload).m_currentStats.field_0x10;
+        *(undefined8 *)&(other->m_payload).m_currentStats.field_0x10 = uVar5;
       }
       std::
       list<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>_>
@@ -11683,25 +11666,25 @@ operator=(xbox_live_result<xbox::services::contextual_search::contextual_search_
       ::_Init((_Hash<std::_Umap_traits<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::_Uhash_compare<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::hash<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::equal_to<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>,0>_>
                *)this_00,8);
     }
-    uVar9 = *(undefined4 *)&(param_1->m_errorCode).field_0x4;
-    peVar6 = (param_1->m_errorCode)._Mycat;
-    (this->m_errorCode)._Myval = (param_1->m_errorCode)._Myval;
+    uVar9 = *(undefined4 *)&(other->m_errorCode).field_0x4;
+    peVar6 = (other->m_errorCode)._Mycat;
+    (this->m_errorCode)._Myval = (other->m_errorCode)._Myval;
     *(undefined4 *)&(this->m_errorCode).field_0x4 = uVar9;
     (this->m_errorCode)._Mycat = peVar6;
-    pbVar10 = &param_1->m_errorMessage;
+    pbVar10 = &other->m_errorMessage;
     this_01 = &this->m_errorMessage;
     if (this_01 != pbVar10) {
       std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::_Tidy_deallocate
                 (this_01);
-      uVar5 = *(undefined8 *)&(param_1->m_errorMessage).field_0x8;
-      uVar7 = *(undefined8 *)&(param_1->m_errorMessage).field_0x10;
-      uVar8 = *(undefined8 *)&(param_1->m_errorMessage).field_0x18;
+      uVar5 = *(undefined8 *)&(other->m_errorMessage).field_0x8;
+      uVar7 = *(undefined8 *)&(other->m_errorMessage).field_0x10;
+      uVar8 = *(undefined8 *)&(other->m_errorMessage).field_0x18;
       *(undefined8 *)this_01 = *(undefined8 *)pbVar10;
       *(undefined8 *)&(this->m_errorMessage).field_0x8 = uVar5;
       *(undefined8 *)&(this->m_errorMessage).field_0x10 = uVar7;
       *(undefined8 *)&(this->m_errorMessage).field_0x18 = uVar8;
-      *(undefined8 *)&(param_1->m_errorMessage).field_0x10 = 0;
-      *(undefined8 *)&(param_1->m_errorMessage).field_0x18 = 0xf;
+      *(undefined8 *)&(other->m_errorMessage).field_0x10 = 0;
+      *(undefined8 *)&(other->m_errorMessage).field_0x18 = 0xf;
       *(undefined1 *)pbVar10 = 0;
     }
   }
@@ -11717,7 +11700,7 @@ xbox::services::
 xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>::operator=
           (xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>
            *this,xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>
-                 *param_1)
+                 *other)
 
 {
   basic_string<char,std::char_traits<char>,std::allocator<char>_> *this_00;
@@ -11728,28 +11711,28 @@ xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips
   undefined4 uVar5;
   basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar6;
   
-  if (this != param_1) {
+  if (this != other) {
     contextual_search::contextual_search_game_clips_result::operator=
-              (&this->m_payload,&param_1->m_payload);
-    uVar5 = *(undefined4 *)&(param_1->m_errorCode).field_0x4;
-    peVar1 = (param_1->m_errorCode)._Mycat;
-    pbVar6 = &param_1->m_errorMessage;
+              (&this->m_payload,&other->m_payload);
+    uVar5 = *(undefined4 *)&(other->m_errorCode).field_0x4;
+    peVar1 = (other->m_errorCode)._Mycat;
+    pbVar6 = &other->m_errorMessage;
     this_00 = &this->m_errorMessage;
-    (this->m_errorCode)._Myval = (param_1->m_errorCode)._Myval;
+    (this->m_errorCode)._Myval = (other->m_errorCode)._Myval;
     *(undefined4 *)&(this->m_errorCode).field_0x4 = uVar5;
     (this->m_errorCode)._Mycat = peVar1;
     if (this_00 != pbVar6) {
       std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::_Tidy_deallocate
                 (this_00);
-      uVar2 = *(undefined8 *)&(param_1->m_errorMessage).field_0x8;
-      uVar3 = *(undefined8 *)&(param_1->m_errorMessage).field_0x10;
-      uVar4 = *(undefined8 *)&(param_1->m_errorMessage).field_0x18;
+      uVar2 = *(undefined8 *)&(other->m_errorMessage).field_0x8;
+      uVar3 = *(undefined8 *)&(other->m_errorMessage).field_0x10;
+      uVar4 = *(undefined8 *)&(other->m_errorMessage).field_0x18;
       *(undefined8 *)this_00 = *(undefined8 *)pbVar6;
       *(undefined8 *)&(this->m_errorMessage).field_0x8 = uVar2;
       *(undefined8 *)&(this->m_errorMessage).field_0x10 = uVar3;
       *(undefined8 *)&(this->m_errorMessage).field_0x18 = uVar4;
-      *(undefined8 *)&(param_1->m_errorMessage).field_0x10 = 0;
-      *(undefined8 *)&(param_1->m_errorMessage).field_0x18 = 0xf;
+      *(undefined8 *)&(other->m_errorMessage).field_0x10 = 0;
+      *(undefined8 *)&(other->m_errorMessage).field_0x18 = 0xf;
       *(undefined1 *)pbVar6 = 0;
     }
     return this;
@@ -12028,16 +12011,16 @@ std::
 vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>
 ::_Ucopy<xbox::services::contextual_search::contextual_search_broadcast_*>
           (vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>
-           *this,contextual_search_broadcast *param_1,contextual_search_broadcast *param_2,
-          contextual_search_broadcast *param_3)
+           *this,contextual_search_broadcast *_First,contextual_search_broadcast *_Last,
+          contextual_search_broadcast *_Dest)
 
 {
-  for (; param_1 != param_2; param_1 = param_1 + 1) {
+  for (; _First != _Last; _First = _First + 1) {
     xbox::services::contextual_search::contextual_search_broadcast::contextual_search_broadcast
-              (param_3,param_1);
-    param_3 = param_3 + 1;
+              (_Dest,_First);
+    _Dest = _Dest + 1;
   }
-  return param_3;
+  return _Dest;
 }
 
 
@@ -12048,53 +12031,53 @@ std::
 vector<xbox::services::contextual_search::contextual_search_configured_stat,std::allocator<xbox::services::contextual_search::contextual_search_configured_stat>_>
 ::_Ucopy<xbox::services::contextual_search::contextual_search_configured_stat_*>
           (vector<xbox::services::contextual_search::contextual_search_configured_stat,std::allocator<xbox::services::contextual_search::contextual_search_configured_stat>_>
-           *this,contextual_search_configured_stat *param_1,
-          contextual_search_configured_stat *param_2,contextual_search_configured_stat *param_3)
+           *this,contextual_search_configured_stat *_First,contextual_search_configured_stat *_Last,
+          contextual_search_configured_stat *_Dest)
 
 {
   contextual_search_configured_stat *pcVar1;
   contextual_search_stat_visibility *pcVar2;
   
-  if (param_1 != param_2) {
-    pcVar2 = &param_1->m_visibility;
+  if (_First != _Last) {
+    pcVar2 = &_First->m_visibility;
     do {
       basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
       basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-                (&param_3->m_name,
+                (&_Dest->m_name,
                  (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
                  (pcVar2 + -0x10));
       basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
       basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-                (&param_3->m_dataType,
+                (&_Dest->m_dataType,
                  (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
                  (pcVar2 + -8));
-      param_3->m_visibility = *pcVar2;
+      _Dest->m_visibility = *pcVar2;
       basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
       basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-                (&param_3->m_displayName,
+                (&_Dest->m_displayName,
                  (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
                  (pcVar2 + 2));
-      param_3->m_canBeFiltered = *(bool *)(pcVar2 + 10);
-      param_3->m_canBeSorted = *(bool *)((longlong)pcVar2 + 0x29);
-      param_3->m_displayType = pcVar2[0xb];
+      _Dest->m_canBeFiltered = *(bool *)(pcVar2 + 10);
+      _Dest->m_canBeSorted = *(bool *)((longlong)pcVar2 + 0x29);
+      _Dest->m_displayType = pcVar2[0xb];
       unordered_map<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::hash<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::equal_to<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>_>
       ::
       unordered_map<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::hash<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::equal_to<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>_>
-                (&param_3->m_valueToDisplayNameMap,
+                (&_Dest->m_valueToDisplayNameMap,
                  (unordered_map<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::hash<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::equal_to<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>_>
                   *)(pcVar2 + 0xc));
-      param_3->m_rangeMin = *(ulong64 *)(pcVar2 + 0x1c);
-      param_3->m_rangeMax = *(ulong64 *)(pcVar2 + 0x1e);
-      param_3 = param_3 + 1;
+      _Dest->m_rangeMin = *(ulong64 *)(pcVar2 + 0x1c);
+      _Dest->m_rangeMax = *(ulong64 *)(pcVar2 + 0x1e);
+      _Dest = _Dest + 1;
       pcVar1 = (contextual_search_configured_stat *)(pcVar2 + 0x20);
       pcVar2 = pcVar2 + 0x30;
-    } while (pcVar1 != param_2);
+    } while (pcVar1 != _Last);
   }
   _Destroy_range<std::allocator<xbox::services::contextual_search::contextual_search_configured_stat>_>
-            (param_3,param_3,
+            (_Dest,_Dest,
              (allocator<xbox::services::contextual_search::contextual_search_configured_stat> *)this
             );
-  return param_3;
+  return _Dest;
 }
 
 
@@ -12105,57 +12088,57 @@ std::
 vector<xbox::services::contextual_search::contextual_search_game_clip,std::allocator<xbox::services::contextual_search::contextual_search_game_clip>_>
 ::_Ucopy<xbox::services::contextual_search::contextual_search_game_clip_*>
           (vector<xbox::services::contextual_search::contextual_search_game_clip,std::allocator<xbox::services::contextual_search::contextual_search_game_clip>_>
-           *this,contextual_search_game_clip *param_1,contextual_search_game_clip *param_2,
-          contextual_search_game_clip *param_3)
+           *this,contextual_search_game_clip *_First,contextual_search_game_clip *_Last,
+          contextual_search_game_clip *_Dest)
 
 {
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar1;
-  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar2;
+  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *_Right;
   
-  if (param_1 != param_2) {
-    pbVar2 = &param_1->m_gameClipId;
+  if (_First != _Last) {
+    _Right = &_First->m_gameClipId;
     do {
       basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
       basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-                (&param_3->m_clipName,
+                (&_Dest->m_clipName,
                  (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
-                 &pbVar2[-2].field_0x18);
-      param_3->m_durationInSeconds = *(ulong64 *)&pbVar2[-1].field_0x18;
+                 &_Right[-2].field_0x18);
+      _Dest->m_durationInSeconds = *(ulong64 *)&_Right[-1].field_0x18;
       basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
       basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-                (&param_3->m_gameClipId,pbVar2);
+                (&_Dest->m_gameClipId,_Right);
       basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
       basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-                (&param_3->m_gameClipLocale,pbVar2 + 1);
+                (&_Dest->m_gameClipLocale,_Right + 1);
       vector<xbox::services::contextual_search::contextual_search_game_clip_uri_info,std::allocator<xbox::services::contextual_search::contextual_search_game_clip_uri_info>_>
       ::
       vector<xbox::services::contextual_search::contextual_search_game_clip_uri_info,std::allocator<xbox::services::contextual_search::contextual_search_game_clip_uri_info>_>
-                (&param_3->m_gameClipUris,
+                (&_Dest->m_gameClipUris,
                  (vector<xbox::services::contextual_search::contextual_search_game_clip_uri_info,std::allocator<xbox::services::contextual_search::contextual_search_game_clip_uri_info>_>
-                  *)(pbVar2 + 2));
+                  *)(_Right + 2));
       vector<xbox::services::contextual_search::contextual_search_game_clip_thumbnail,std::allocator<xbox::services::contextual_search::contextual_search_game_clip_thumbnail>_>
       ::
       vector<xbox::services::contextual_search::contextual_search_game_clip_thumbnail,std::allocator<xbox::services::contextual_search::contextual_search_game_clip_thumbnail>_>
-                (&param_3->m_thumbnails,
+                (&_Dest->m_thumbnails,
                  (vector<xbox::services::contextual_search::contextual_search_game_clip_thumbnail,std::allocator<xbox::services::contextual_search::contextual_search_game_clip_thumbnail>_>
-                  *)&pbVar2[2].field_0x18);
-      param_3->m_gameClipType = *(contextual_search_game_clip_type *)&pbVar2[3].field_0x10;
-      param_3->m_views = *(ulong64 *)&pbVar2[3].field_0x18;
+                  *)&_Right[2].field_0x18);
+      _Dest->m_gameClipType = *(contextual_search_game_clip_type *)&_Right[3].field_0x10;
+      _Dest->m_views = *(ulong64 *)&_Right[3].field_0x18;
       basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
       basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-                (&param_3->m_xboxUserId,pbVar2 + 4);
+                (&_Dest->m_xboxUserId,_Right + 4);
       vector<xbox::services::contextual_search::contextual_search_game_clip_stat,std::allocator<xbox::services::contextual_search::contextual_search_game_clip_stat>_>
       ::
       vector<xbox::services::contextual_search::contextual_search_game_clip_stat,std::allocator<xbox::services::contextual_search::contextual_search_game_clip_stat>_>
-                (&param_3->m_stats,
+                (&_Dest->m_stats,
                  (vector<xbox::services::contextual_search::contextual_search_game_clip_stat,std::allocator<xbox::services::contextual_search::contextual_search_game_clip_stat>_>
-                  *)(pbVar2 + 5));
-      param_3 = param_3 + 1;
-      pbVar1 = pbVar2 + 5;
-      pbVar2 = pbVar2 + 7;
-    } while ((contextual_search_game_clip *)&pbVar1->field_0x18 != param_2);
+                  *)(_Right + 5));
+      _Dest = _Dest + 1;
+      pbVar1 = _Right + 5;
+      _Right = _Right + 7;
+    } while ((contextual_search_game_clip *)&pbVar1->field_0x18 != _Last);
   }
-  return param_3;
+  return _Dest;
 }
 
 
@@ -12166,37 +12149,37 @@ std::
 vector<xbox::services::contextual_search::contextual_search_game_clip_stat,std::allocator<xbox::services::contextual_search::contextual_search_game_clip_stat>_>
 ::_Ucopy<xbox::services::contextual_search::contextual_search_game_clip_stat_*>
           (vector<xbox::services::contextual_search::contextual_search_game_clip_stat,std::allocator<xbox::services::contextual_search::contextual_search_game_clip_stat>_>
-           *this,contextual_search_game_clip_stat *param_1,contextual_search_game_clip_stat *param_2
-          ,contextual_search_game_clip_stat *param_3)
+           *this,contextual_search_game_clip_stat *_First,contextual_search_game_clip_stat *_Last,
+          contextual_search_game_clip_stat *_Dest)
 
 {
   contextual_search_game_clip_stat *pcVar1;
-  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar2;
+  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *_Right;
   
-  if (param_1 != param_2) {
-    pbVar2 = &param_1->m_minValue;
+  if (_First != _Last) {
+    _Right = &_First->m_minValue;
     do {
       basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
       basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-                (&param_3->m_statName,pbVar2 + -2);
+                (&_Dest->m_statName,_Right + -2);
       basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
       basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-                (&param_3->m_value,pbVar2 + -1);
+                (&_Dest->m_value,_Right + -1);
       basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
       basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-                (&param_3->m_minValue,pbVar2);
+                (&_Dest->m_minValue,_Right);
       basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
       basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-                (&param_3->m_maxValue,pbVar2 + 1);
+                (&_Dest->m_maxValue,_Right + 1);
       basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
       basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-                (&param_3->m_deltaValue,pbVar2 + 2);
-      param_3 = param_3 + 1;
-      pcVar1 = (contextual_search_game_clip_stat *)(pbVar2 + 3);
-      pbVar2 = pbVar2 + 5;
-    } while (pcVar1 != param_2);
+                (&_Dest->m_deltaValue,_Right + 2);
+      _Dest = _Dest + 1;
+      pcVar1 = (contextual_search_game_clip_stat *)(_Right + 3);
+      _Right = _Right + 5;
+    } while (pcVar1 != _Last);
   }
-  return param_3;
+  return _Dest;
 }
 
 
@@ -12207,18 +12190,17 @@ std::
 vector<xbox::services::contextual_search::contextual_search_game_clip_thumbnail,std::allocator<xbox::services::contextual_search::contextual_search_game_clip_thumbnail>_>
 ::_Ucopy<xbox::services::contextual_search::contextual_search_game_clip_thumbnail_*>
           (vector<xbox::services::contextual_search::contextual_search_game_clip_thumbnail,std::allocator<xbox::services::contextual_search::contextual_search_game_clip_thumbnail>_>
-           *this,contextual_search_game_clip_thumbnail *param_1,
-          contextual_search_game_clip_thumbnail *param_2,
-          contextual_search_game_clip_thumbnail *param_3)
+           *this,contextual_search_game_clip_thumbnail *_First,
+          contextual_search_game_clip_thumbnail *_Last,contextual_search_game_clip_thumbnail *_Dest)
 
 {
-  for (; param_1 != param_2; param_1 = param_1 + 1) {
-    web::uri::uri(&param_3->m_url,&param_1->m_url);
-    param_3->m_fileSize = param_1->m_fileSize;
-    param_3->m_thumbnailType = param_1->m_thumbnailType;
-    param_3 = param_3 + 1;
+  for (; _First != _Last; _First = _First + 1) {
+    web::uri::uri(&_Dest->m_url,&_First->m_url);
+    _Dest->m_fileSize = _First->m_fileSize;
+    _Dest->m_thumbnailType = _First->m_thumbnailType;
+    _Dest = _Dest + 1;
   }
-  return param_3;
+  return _Dest;
 }
 
 
@@ -12229,27 +12211,26 @@ std::
 vector<xbox::services::contextual_search::contextual_search_game_clip_uri_info,std::allocator<xbox::services::contextual_search::contextual_search_game_clip_uri_info>_>
 ::_Ucopy<xbox::services::contextual_search::contextual_search_game_clip_uri_info_*>
           (vector<xbox::services::contextual_search::contextual_search_game_clip_uri_info,std::allocator<xbox::services::contextual_search::contextual_search_game_clip_uri_info>_>
-           *this,contextual_search_game_clip_uri_info *param_1,
-          contextual_search_game_clip_uri_info *param_2,
-          contextual_search_game_clip_uri_info *param_3)
+           *this,contextual_search_game_clip_uri_info *_First,
+          contextual_search_game_clip_uri_info *_Last,contextual_search_game_clip_uri_info *_Dest)
 
 {
   contextual_search_game_clip_uri_info *pcVar1;
   contextual_search_game_clip_uri_type *pcVar2;
   
-  if (param_1 != param_2) {
-    pcVar2 = &param_1->m_uriType;
+  if (_First != _Last) {
+    pcVar2 = &_First->m_uriType;
     do {
-      web::uri::uri(&param_3->m_url,(uri *)(pcVar2 + -0x3c));
-      param_3->m_fileSize = *(undefined8 *)(pcVar2 + -2);
-      param_3->m_uriType = *pcVar2;
-      (param_3->m_expiration).m_interval = ((datetime *)(pcVar2 + 2))->m_interval;
-      param_3 = param_3 + 1;
+      web::uri::uri(&_Dest->m_url,(uri *)(pcVar2 + -0x3c));
+      _Dest->m_fileSize = *(undefined8 *)(pcVar2 + -2);
+      _Dest->m_uriType = *pcVar2;
+      (_Dest->m_expiration).m_interval = ((datetime *)(pcVar2 + 2))->m_interval;
+      _Dest = _Dest + 1;
       pcVar1 = (contextual_search_game_clip_uri_info *)(pcVar2 + 4);
       pcVar2 = pcVar2 + 0x40;
-    } while (pcVar1 != param_2);
+    } while (pcVar1 != _Last);
   }
-  return param_3;
+  return _Dest;
 }
 
 
@@ -12260,13 +12241,13 @@ std::
 vector<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>_>,std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>_>_>_>
 ::_Destroy(vector<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>_>,std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>_>_>_>
            *this,shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>_>
-                 *param_1,
+                 *_First,
           shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>_>
-          *param_2)
+          *_Last)
 
 {
   _Destroy_range<std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>_>_>_>
-            (param_1,param_2,
+            (_First,_Last,
              (allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>_>_>
               *)this);
   return;
@@ -12280,13 +12261,13 @@ std::
 vector<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>_>,std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>_>_>_>
 ::_Destroy(vector<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>_>,std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>_>_>_>
            *this,shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>_>
-                 *param_1,
+                 *_First,
           shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>_>
-          *param_2)
+          *_Last)
 
 {
   _Destroy_range<std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>_>_>_>
-            (param_1,param_2,
+            (_First,_Last,
              (allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>_>_>
               *)this);
   return;
@@ -12299,16 +12280,16 @@ void __thiscall
 std::
 vector<xbox::services::contextual_search::contextual_config_result,std::allocator<xbox::services::contextual_search::contextual_config_result>_>
 ::_Destroy(vector<xbox::services::contextual_search::contextual_config_result,std::allocator<xbox::services::contextual_search::contextual_config_result>_>
-           *this,contextual_config_result *param_1,contextual_config_result *param_2)
+           *this,contextual_config_result *_First,contextual_config_result *_Last)
 
 {
-  for (; param_1 != param_2; param_1 = param_1 + 1) {
+  for (; _First != _Last; _First = _First + 1) {
     vector<xbox::services::contextual_search::contextual_config_result_set,std::allocator<xbox::services::contextual_search::contextual_config_result_set>_>
-    ::_Tidy(&param_1->m_sets);
+    ::_Tidy(&_First->m_sets);
     vector<xbox::services::contextual_search::contextual_config_result_metadata,std::allocator<xbox::services::contextual_search::contextual_config_result_metadata>_>
-    ::_Tidy(&param_1->m_metadataSet);
+    ::_Tidy(&_First->m_metadataSet);
     vector<xbox::services::contextual_search::contextual_config_result_stat,std::allocator<xbox::services::contextual_search::contextual_config_result_stat>_>
-    ::_Tidy(&param_1->m_stats);
+    ::_Tidy(&_First->m_stats);
   }
   return;
 }
@@ -12320,12 +12301,12 @@ void __thiscall
 std::
 vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>
 ::_Destroy(vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>
-           *this,contextual_search_broadcast *param_1,contextual_search_broadcast *param_2)
+           *this,contextual_search_broadcast *_First,contextual_search_broadcast *_Last)
 
 {
-  for (; param_1 != param_2; param_1 = param_1 + 1) {
+  for (; _First != _Last; _First = _First + 1) {
     xbox::services::contextual_search::contextual_search_broadcast::~contextual_search_broadcast
-              (param_1);
+              (_First);
   }
   return;
 }
@@ -12345,81 +12326,81 @@ shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbo
   longlong *plVar2;
   int iVar3;
   longlong lVar4;
-  _CancellationTokenState *p_Var5;
-  undefined8 *puVar6;
-  longlong *plVar7;
-  xbox_services_error_code_category_impl *pxVar8;
+  _CancellationTokenState *_PTokenState;
+  undefined8 *puVar5;
+  longlong *plVar6;
+  xbox_services_error_code_category_impl *pxVar7;
   ulonglong local_58;
   undefined1 local_30 [16];
   scheduler_interface *local_20;
   
-  puVar6 = ::operator_new(0x240);
-  if (puVar6 == (undefined8 *)0x0) {
-    puVar6 = (undefined8 *)0x0;
+  puVar5 = ::operator_new(0x240);
+  if (puVar5 == (undefined8 *)0x0) {
+    puVar5 = (undefined8 *)0x0;
   }
   else {
-    *(undefined4 *)(puVar6 + 1) = 1;
-    *(undefined4 *)((longlong)puVar6 + 0xc) = 1;
-    *puVar6 = _Ref_count_obj<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>_>
+    *(undefined4 *)(puVar5 + 1) = 1;
+    *(undefined4 *)((longlong)puVar5 + 0xc) = 1;
+    *puVar5 = _Ref_count_obj<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>_>
               ::vftable;
     lVar4 = *(longlong *)&(param_2->_M_sharedScheduler).field_0x8;
-    plVar7 = (longlong *)0x0;
+    plVar6 = (longlong *)0x0;
     if (lVar4 != 0) {
       LOCK();
       piVar1 = (int *)(lVar4 + 8);
       *piVar1 = *piVar1 + 1;
       UNLOCK();
-      plVar7 = *(longlong **)&(param_2->_M_sharedScheduler).field_0x8;
+      plVar6 = *(longlong **)&(param_2->_M_sharedScheduler).field_0x8;
     }
     local_30._0_8_ = *(undefined8 *)&param_2->_M_sharedScheduler;
     local_20 = param_2->_M_scheduler;
-    p_Var5 = *param_1;
-    if (plVar7 != (longlong *)0x0) {
+    _PTokenState = *param_1;
+    if (plVar6 != (longlong *)0x0) {
       LOCK();
-      *(int *)(plVar7 + 1) = (int)plVar7[1] + 1;
+      *(int *)(plVar6 + 1) = (int)plVar6[1] + 1;
       UNLOCK();
     }
-    local_30._8_8_ = plVar7;
+    local_30._8_8_ = plVar6;
     Concurrency::details::_Task_impl_base::_Task_impl_base
-              ((_Task_impl_base *)(puVar6 + 2),p_Var5,(scheduler_ptr *)local_30);
-    ((_Task_impl_base *)(puVar6 + 2))->_padding_ =
+              ((_Task_impl_base *)(puVar5 + 2),_PTokenState,(scheduler_ptr *)local_30);
+    ((_Task_impl_base *)(puVar5 + 2))->_padding_ =
          (longlong)
          Concurrency::details::
          _Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>
          ::vftable;
     xbox::services::contextual_search::contextual_search_game_clips_result::
-    contextual_search_game_clips_result((contextual_search_game_clips_result *)(puVar6 + 0x30));
-    *(undefined4 *)(puVar6 + 0x3a) = 0;
-    puVar6[0x3b] = 0;
-    pxVar8 = xbox::services::xbox_services_error_code_category();
-    local_58 = (ulonglong)(puVar6 + 0x30) & 0xffffffff00000000;
-    puVar6[0x3a] = local_58;
-    puVar6[0x3b] = pxVar8;
-    puVar6[0x3e] = 0;
-    puVar6[0x3f] = 0xf;
-    *(undefined1 *)(puVar6 + 0x3c) = 0;
-    puVar6[0x47] = 0;
-    if (plVar7 != (longlong *)0x0) {
+    contextual_search_game_clips_result((contextual_search_game_clips_result *)(puVar5 + 0x30));
+    *(undefined4 *)(puVar5 + 0x3a) = 0;
+    puVar5[0x3b] = 0;
+    pxVar7 = xbox::services::xbox_services_error_code_category();
+    local_58 = (ulonglong)(puVar5 + 0x30) & 0xffffffff00000000;
+    puVar5[0x3a] = local_58;
+    puVar5[0x3b] = pxVar7;
+    puVar5[0x3e] = 0;
+    puVar5[0x3f] = 0xf;
+    *(undefined1 *)(puVar5 + 0x3c) = 0;
+    puVar5[0x47] = 0;
+    if (plVar6 != (longlong *)0x0) {
       LOCK();
-      plVar2 = plVar7 + 1;
+      plVar2 = plVar6 + 1;
       lVar4 = *plVar2;
       *(int *)plVar2 = (int)*plVar2 + -1;
       UNLOCK();
       if ((int)lVar4 == 1) {
-        (**(code **)*plVar7)(plVar7);
+        (**(code **)*plVar6)(plVar6);
         LOCK();
-        piVar1 = (int *)((longlong)plVar7 + 0xc);
+        piVar1 = (int *)((longlong)plVar6 + 0xc);
         iVar3 = *piVar1;
         *piVar1 = *piVar1 + -1;
         UNLOCK();
         if (iVar3 == 1) {
-          (**(code **)(*plVar7 + 8))(plVar7);
+          (**(code **)(*plVar6 + 8))(plVar6);
         }
       }
     }
   }
-  *(undefined8 **)__return_storage_ptr__ = puVar6 + 2;
-  *(undefined8 **)&__return_storage_ptr__->field_0x8 = puVar6;
+  *(undefined8 **)__return_storage_ptr__ = puVar5 + 2;
+  *(undefined8 **)&__return_storage_ptr__->field_0x8 = puVar5;
   return __return_storage_ptr__;
 }
 
@@ -12430,35 +12411,35 @@ bool __thiscall
 std::
 vector<xbox::services::contextual_search::contextual_search_game_clip,std::allocator<xbox::services::contextual_search::contextual_search_game_clip>_>
 ::_Buy(vector<xbox::services::contextual_search::contextual_search_game_clip,std::allocator<xbox::services::contextual_search::contextual_search_game_clip>_>
-       *this,ulong64 param_1)
+       *this,ulong64 _Newcapacity)
 
 {
   void *pvVar1;
   void *pvVar2;
-  ulonglong uVar3;
-  ulonglong uVar4;
+  ulonglong size;
+  ulonglong size_00;
   
   pvVar2 = (void *)0x0;
   *(undefined8 *)this = 0;
   *(undefined8 *)&this->field_0x8 = 0;
   *(undefined8 *)&this->field_0x10 = 0;
-  if (param_1 != 0) {
-    if (0x124924924924924 < param_1) {
+  if (_Newcapacity != 0) {
+    if (0x124924924924924 < _Newcapacity) {
                     /* WARNING: Subroutine does not return */
       _Xlength();
     }
-    uVar4 = param_1 * 0xe0;
-    if (uVar4 < 0x1000) {
-      if (uVar4 != 0) {
-        pvVar2 = ::operator_new(uVar4);
+    size_00 = _Newcapacity * 0xe0;
+    if (size_00 < 0x1000) {
+      if (size_00 != 0) {
+        pvVar2 = ::operator_new(size_00);
       }
     }
     else {
-      uVar3 = uVar4 + 0x27;
-      if (uVar3 <= uVar4) {
-        uVar3 = 0xffffffffffffffff;
+      size = size_00 + 0x27;
+      if (size <= size_00) {
+        size = 0xffffffffffffffff;
       }
-      pvVar1 = ::operator_new(uVar3);
+      pvVar1 = ::operator_new(size);
       if (pvVar1 == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
@@ -12468,7 +12449,7 @@ vector<xbox::services::contextual_search::contextual_search_game_clip,std::alloc
     }
     *(void **)this = pvVar2;
     *(void **)&this->field_0x8 = pvVar2;
-    *(ulonglong *)&this->field_0x10 = uVar4 + *(longlong *)this;
+    *(ulonglong *)&this->field_0x10 = size_00 + *(longlong *)this;
     pvVar2 = (void *)0x1;
   }
   return SUB81(pvVar2,0);
@@ -12481,35 +12462,35 @@ bool __thiscall
 std::
 vector<xbox::services::contextual_search::contextual_search_game_clip_stat,std::allocator<xbox::services::contextual_search::contextual_search_game_clip_stat>_>
 ::_Buy(vector<xbox::services::contextual_search::contextual_search_game_clip_stat,std::allocator<xbox::services::contextual_search::contextual_search_game_clip_stat>_>
-       *this,ulong64 param_1)
+       *this,ulong64 _Newcapacity)
 
 {
   void *pvVar1;
   void *pvVar2;
-  ulonglong uVar3;
-  ulonglong uVar4;
+  ulonglong size;
+  ulonglong size_00;
   
   pvVar2 = (void *)0x0;
   *(undefined8 *)this = 0;
   *(undefined8 *)&this->field_0x8 = 0;
   *(undefined8 *)&this->field_0x10 = 0;
-  if (param_1 != 0) {
-    if (0x199999999999999 < param_1) {
+  if (_Newcapacity != 0) {
+    if (0x199999999999999 < _Newcapacity) {
                     /* WARNING: Subroutine does not return */
       _Xlength();
     }
-    uVar4 = param_1 * 0xa0;
-    if (uVar4 < 0x1000) {
-      if (uVar4 != 0) {
-        pvVar2 = ::operator_new(uVar4);
+    size_00 = _Newcapacity * 0xa0;
+    if (size_00 < 0x1000) {
+      if (size_00 != 0) {
+        pvVar2 = ::operator_new(size_00);
       }
     }
     else {
-      uVar3 = uVar4 + 0x27;
-      if (uVar3 <= uVar4) {
-        uVar3 = 0xffffffffffffffff;
+      size = size_00 + 0x27;
+      if (size <= size_00) {
+        size = 0xffffffffffffffff;
       }
-      pvVar1 = ::operator_new(uVar3);
+      pvVar1 = ::operator_new(size);
       if (pvVar1 == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
@@ -12519,7 +12500,7 @@ vector<xbox::services::contextual_search::contextual_search_game_clip_stat,std::
     }
     *(void **)this = pvVar2;
     *(void **)&this->field_0x8 = pvVar2;
-    *(ulonglong *)&this->field_0x10 = uVar4 + *(longlong *)this;
+    *(ulonglong *)&this->field_0x10 = size_00 + *(longlong *)this;
     pvVar2 = (void *)0x1;
   }
   return SUB81(pvVar2,0);
@@ -12532,35 +12513,35 @@ bool __thiscall
 std::
 vector<xbox::services::contextual_search::contextual_search_game_clip_thumbnail,std::allocator<xbox::services::contextual_search::contextual_search_game_clip_thumbnail>_>
 ::_Buy(vector<xbox::services::contextual_search::contextual_search_game_clip_thumbnail,std::allocator<xbox::services::contextual_search::contextual_search_game_clip_thumbnail>_>
-       *this,ulong64 param_1)
+       *this,ulong64 _Newcapacity)
 
 {
   void *pvVar1;
   void *pvVar2;
-  ulonglong uVar3;
-  ulonglong uVar4;
+  ulonglong size;
+  ulonglong size_00;
   
   pvVar2 = (void *)0x0;
   *(undefined8 *)this = 0;
   *(undefined8 *)&this->field_0x8 = 0;
   *(undefined8 *)&this->field_0x10 = 0;
-  if (param_1 != 0) {
-    if (0x108421084210842 < param_1) {
+  if (_Newcapacity != 0) {
+    if (0x108421084210842 < _Newcapacity) {
                     /* WARNING: Subroutine does not return */
       _Xlength();
     }
-    uVar4 = param_1 * 0xf8;
-    if (uVar4 < 0x1000) {
-      if (uVar4 != 0) {
-        pvVar2 = ::operator_new(uVar4);
+    size_00 = _Newcapacity * 0xf8;
+    if (size_00 < 0x1000) {
+      if (size_00 != 0) {
+        pvVar2 = ::operator_new(size_00);
       }
     }
     else {
-      uVar3 = uVar4 + 0x27;
-      if (uVar3 <= uVar4) {
-        uVar3 = 0xffffffffffffffff;
+      size = size_00 + 0x27;
+      if (size <= size_00) {
+        size = 0xffffffffffffffff;
       }
-      pvVar1 = ::operator_new(uVar3);
+      pvVar1 = ::operator_new(size);
       if (pvVar1 == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
@@ -12570,7 +12551,7 @@ vector<xbox::services::contextual_search::contextual_search_game_clip_thumbnail,
     }
     *(void **)this = pvVar2;
     *(void **)&this->field_0x8 = pvVar2;
-    *(ulonglong *)&this->field_0x10 = uVar4 + *(longlong *)this;
+    *(ulonglong *)&this->field_0x10 = size_00 + *(longlong *)this;
     pvVar2 = (void *)0x1;
   }
   return SUB81(pvVar2,0);
@@ -12583,35 +12564,35 @@ bool __thiscall
 std::
 vector<xbox::services::contextual_search::contextual_search_game_clip_uri_info,std::allocator<xbox::services::contextual_search::contextual_search_game_clip_uri_info>_>
 ::_Buy(vector<xbox::services::contextual_search::contextual_search_game_clip_uri_info,std::allocator<xbox::services::contextual_search::contextual_search_game_clip_uri_info>_>
-       *this,ulong64 param_1)
+       *this,ulong64 _Newcapacity)
 
 {
   void *pvVar1;
   void *pvVar2;
-  ulonglong uVar3;
-  ulonglong uVar4;
+  ulonglong size;
+  ulonglong size_00;
   
   pvVar2 = (void *)0x0;
   *(undefined8 *)this = 0;
   *(undefined8 *)&this->field_0x8 = 0;
   *(undefined8 *)&this->field_0x10 = 0;
-  if (param_1 != 0) {
-    if (0xffffffffffffff < param_1) {
+  if (_Newcapacity != 0) {
+    if (0xffffffffffffff < _Newcapacity) {
                     /* WARNING: Subroutine does not return */
       _Xlength();
     }
-    uVar4 = param_1 * 0x100;
-    if (uVar4 < 0x1000) {
-      if (uVar4 != 0) {
-        pvVar2 = ::operator_new(uVar4);
+    size_00 = _Newcapacity * 0x100;
+    if (size_00 < 0x1000) {
+      if (size_00 != 0) {
+        pvVar2 = ::operator_new(size_00);
       }
     }
     else {
-      uVar3 = uVar4 + 0x27;
-      if (uVar3 <= uVar4) {
-        uVar3 = 0xffffffffffffffff;
+      size = size_00 + 0x27;
+      if (size <= size_00) {
+        size = 0xffffffffffffffff;
       }
-      pvVar1 = ::operator_new(uVar3);
+      pvVar1 = ::operator_new(size);
       if (pvVar1 == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
@@ -12622,7 +12603,7 @@ vector<xbox::services::contextual_search::contextual_search_game_clip_uri_info,s
     *(void **)this = pvVar2;
     *(void **)&this->field_0x8 = pvVar2;
     pvVar2 = (void *)0x1;
-    *(ulonglong *)&this->field_0x10 = uVar4 + *(longlong *)this;
+    *(ulonglong *)&this->field_0x10 = size_00 + *(longlong *)this;
   }
   return SUB81(pvVar2,0);
 }
@@ -12638,9 +12619,9 @@ vector<xbox::services::contextual_search::contextual_config_result_metadata,std:
 
 {
   void *pvVar1;
-  void *pvVar2;
-  ulong64 uVar3;
-  longlong lVar4;
+  void *ptr;
+  ulong64 size;
+  longlong lVar2;
   
   if (*(contextual_config_result_metadata **)this != (contextual_config_result_metadata *)0x0) {
     _Destroy_range<std::allocator<xbox::services::contextual_search::contextual_config_result_metadata>_>
@@ -12649,19 +12630,19 @@ vector<xbox::services::contextual_search::contextual_config_result_metadata,std:
                (allocator<xbox::services::contextual_search::contextual_config_result_metadata> *)
                this);
     pvVar1 = *(void **)this;
-    lVar4 = *(longlong *)&this->field_0x10 - (longlong)pvVar1;
-    lVar4 = SUB168(SEXT816(-0x7777777777777777) * SEXT816(lVar4),8) + lVar4;
-    uVar3 = ((lVar4 >> 6) - (lVar4 >> 0x3f)) * 0x78;
-    pvVar2 = pvVar1;
-    if (0xfff < uVar3) {
-      pvVar2 = *(void **)((longlong)pvVar1 + -8);
-      uVar3 = uVar3 + 0x27;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar2))) {
+    lVar2 = *(longlong *)&this->field_0x10 - (longlong)pvVar1;
+    lVar2 = SUB168(SEXT816(-0x7777777777777777) * SEXT816(lVar2),8) + lVar2;
+    size = ((lVar2 >> 6) - (lVar2 >> 0x3f)) * 0x78;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = size + 0x27;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
     *(undefined8 *)this = 0;
     *(undefined8 *)&this->field_0x8 = 0;
     *(undefined8 *)&this->field_0x10 = 0;
@@ -12680,8 +12661,8 @@ vector<xbox::services::contextual_search::contextual_config_result_set,std::allo
 
 {
   void *pvVar1;
-  void *pvVar2;
-  ulong64 uVar3;
+  void *ptr;
+  ulong64 size;
   
   if (*(contextual_config_result_set **)this != (contextual_config_result_set *)0x0) {
     _Destroy_range<std::allocator<xbox::services::contextual_search::contextual_config_result_set>_>
@@ -12689,17 +12670,17 @@ vector<xbox::services::contextual_search::contextual_config_result_set,std::allo
                *(contextual_config_result_set **)&this->field_0x8,
                (allocator<xbox::services::contextual_search::contextual_config_result_set> *)this);
     pvVar1 = *(void **)this;
-    uVar3 = ((*(longlong *)&this->field_0x10 - (longlong)pvVar1) / 0x60) * 0x60;
-    pvVar2 = pvVar1;
-    if (0xfff < uVar3) {
-      pvVar2 = *(void **)((longlong)pvVar1 + -8);
-      uVar3 = uVar3 + 0x27;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar2))) {
+    size = ((*(longlong *)&this->field_0x10 - (longlong)pvVar1) / 0x60) * 0x60;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = size + 0x27;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
     *(undefined8 *)this = 0;
     *(undefined8 *)&this->field_0x8 = 0;
     *(undefined8 *)&this->field_0x10 = 0;
@@ -12718,8 +12699,8 @@ vector<xbox::services::contextual_search::contextual_config_result_stat,std::all
 
 {
   void *pvVar1;
-  void *pvVar2;
-  ulong64 uVar3;
+  void *ptr;
+  ulong64 size;
   
   if (*(contextual_config_result_stat **)this != (contextual_config_result_stat *)0x0) {
     _Destroy_range<std::allocator<xbox::services::contextual_search::contextual_config_result_stat>_>
@@ -12727,17 +12708,17 @@ vector<xbox::services::contextual_search::contextual_config_result_stat,std::all
                *(contextual_config_result_stat **)&this->field_0x8,
                (allocator<xbox::services::contextual_search::contextual_config_result_stat> *)this);
     pvVar1 = *(void **)this;
-    uVar3 = ((*(longlong *)&this->field_0x10 - (longlong)pvVar1) / 0x48) * 0x48;
-    pvVar2 = pvVar1;
-    if (0xfff < uVar3) {
-      pvVar2 = *(void **)((longlong)pvVar1 + -8);
-      uVar3 = uVar3 + 0x27;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar2))) {
+    size = ((*(longlong *)&this->field_0x10 - (longlong)pvVar1) / 0x48) * 0x48;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = size + 0x27;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
     *(undefined8 *)this = 0;
     *(undefined8 *)&this->field_0x8 = 0;
     *(undefined8 *)&this->field_0x10 = 0;
@@ -12755,32 +12736,32 @@ vector<xbox::services::contextual_search::contextual_search_broadcast,std::alloc
         *this)
 
 {
-  ulong64 uVar1;
+  ulong64 size;
   contextual_search_broadcast *this_00;
-  contextual_search_broadcast *pcVar2;
+  contextual_search_broadcast *pcVar1;
   
   this_00 = *(contextual_search_broadcast **)this;
   if (this_00 != (contextual_search_broadcast *)0x0) {
-    pcVar2 = *(contextual_search_broadcast **)&this->field_0x8;
-    if (this_00 != pcVar2) {
+    pcVar1 = *(contextual_search_broadcast **)&this->field_0x8;
+    if (this_00 != pcVar1) {
       do {
         xbox::services::contextual_search::contextual_search_broadcast::~contextual_search_broadcast
                   (this_00);
         this_00 = this_00 + 1;
-      } while (this_00 != pcVar2);
+      } while (this_00 != pcVar1);
       this_00 = *(contextual_search_broadcast **)this;
     }
-    uVar1 = ((*(longlong *)&this->field_0x10 - (longlong)this_00) / 0xb0) * 0xb0;
-    pcVar2 = this_00;
-    if (0xfff < uVar1) {
-      pcVar2 = *(contextual_search_broadcast **)&this_00[-1].m_currentStats.field_0x38;
-      uVar1 = uVar1 + 0x27;
-      if (0x1f < (ulonglong)((longlong)this_00 + (-8 - (longlong)pcVar2))) {
+    size = ((*(longlong *)&this->field_0x10 - (longlong)this_00) / 0xb0) * 0xb0;
+    pcVar1 = this_00;
+    if (0xfff < size) {
+      pcVar1 = *(contextual_search_broadcast **)&this_00[-1].m_currentStats.field_0x38;
+      size = size + 0x27;
+      if (0x1f < (ulonglong)((longlong)this_00 + (-8 - (longlong)pcVar1))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pcVar2,uVar1);
+    ::operator_delete(pcVar1,size);
     *(undefined8 *)this = 0;
     *(undefined8 *)&this->field_0x8 = 0;
     *(undefined8 *)&this->field_0x10 = 0;
@@ -12799,8 +12780,8 @@ vector<xbox::services::contextual_search::contextual_search_configured_stat,std:
 
 {
   void *pvVar1;
-  void *pvVar2;
-  ulong64 uVar3;
+  void *ptr;
+  ulong64 size;
   
   if (*(contextual_search_configured_stat **)this != (contextual_search_configured_stat *)0x0) {
     _Destroy_range<std::allocator<xbox::services::contextual_search::contextual_search_configured_stat>_>
@@ -12809,17 +12790,17 @@ vector<xbox::services::contextual_search::contextual_search_configured_stat,std:
                (allocator<xbox::services::contextual_search::contextual_search_configured_stat> *)
                this);
     pvVar1 = *(void **)this;
-    uVar3 = ((*(longlong *)&this->field_0x10 - (longlong)pvVar1) / 0xc0) * 0xc0;
-    pvVar2 = pvVar1;
-    if (0xfff < uVar3) {
-      pvVar2 = *(void **)((longlong)pvVar1 + -8);
-      uVar3 = uVar3 + 0x27;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar2))) {
+    size = ((*(longlong *)&this->field_0x10 - (longlong)pvVar1) / 0xc0) * 0xc0;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = size + 0x27;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
     *(undefined8 *)this = 0;
     *(undefined8 *)&this->field_0x8 = 0;
     *(undefined8 *)&this->field_0x10 = 0;
@@ -12837,32 +12818,32 @@ vector<xbox::services::contextual_search::contextual_search_game_clip,std::alloc
         *this)
 
 {
-  ulong64 uVar1;
+  ulong64 size;
   contextual_search_game_clip *this_00;
-  contextual_search_game_clip *pcVar2;
+  contextual_search_game_clip *pcVar1;
   
   this_00 = *(contextual_search_game_clip **)this;
   if (this_00 != (contextual_search_game_clip *)0x0) {
-    pcVar2 = *(contextual_search_game_clip **)&this->field_0x8;
-    if (this_00 != pcVar2) {
+    pcVar1 = *(contextual_search_game_clip **)&this->field_0x8;
+    if (this_00 != pcVar1) {
       do {
         xbox::services::contextual_search::contextual_search_game_clip::~contextual_search_game_clip
                   (this_00);
         this_00 = this_00 + 1;
-      } while (this_00 != pcVar2);
+      } while (this_00 != pcVar1);
       this_00 = *(contextual_search_game_clip **)this;
     }
-    uVar1 = ((*(longlong *)&this->field_0x10 - (longlong)this_00) / 0xe0) * 0xe0;
-    pcVar2 = this_00;
-    if (0xfff < uVar1) {
-      pcVar2 = *(contextual_search_game_clip **)&this_00[-1].m_stats.field_0x10;
-      uVar1 = uVar1 + 0x27;
-      if (0x1f < (ulonglong)((longlong)this_00 + (-8 - (longlong)pcVar2))) {
+    size = ((*(longlong *)&this->field_0x10 - (longlong)this_00) / 0xe0) * 0xe0;
+    pcVar1 = this_00;
+    if (0xfff < size) {
+      pcVar1 = *(contextual_search_game_clip **)&this_00[-1].m_stats.field_0x10;
+      size = size + 0x27;
+      if (0x1f < (ulonglong)((longlong)this_00 + (-8 - (longlong)pcVar1))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pcVar2,uVar1);
+    ::operator_delete(pcVar1,size);
     *(undefined8 *)this = 0;
     *(undefined8 *)&this->field_0x8 = 0;
     *(undefined8 *)&this->field_0x10 = 0;
@@ -12880,32 +12861,32 @@ vector<xbox::services::contextual_search::contextual_search_game_clip_stat,std::
         *this)
 
 {
-  ulong64 uVar1;
+  ulong64 size;
   contextual_search_game_clip_stat *this_00;
-  contextual_search_game_clip_stat *pcVar2;
+  contextual_search_game_clip_stat *pcVar1;
   
   this_00 = *(contextual_search_game_clip_stat **)this;
   if (this_00 != (contextual_search_game_clip_stat *)0x0) {
-    pcVar2 = *(contextual_search_game_clip_stat **)&this->field_0x8;
-    if (this_00 != pcVar2) {
+    pcVar1 = *(contextual_search_game_clip_stat **)&this->field_0x8;
+    if (this_00 != pcVar1) {
       do {
         xbox::services::contextual_search::contextual_search_game_clip_stat::
         ~contextual_search_game_clip_stat(this_00);
         this_00 = this_00 + 1;
-      } while (this_00 != pcVar2);
+      } while (this_00 != pcVar1);
       this_00 = *(contextual_search_game_clip_stat **)this;
     }
-    uVar1 = ((*(longlong *)&this->field_0x10 - (longlong)this_00) / 0xa0) * 0xa0;
-    pcVar2 = this_00;
-    if (0xfff < uVar1) {
-      pcVar2 = *(contextual_search_game_clip_stat **)&this_00[-1].m_deltaValue.field_0x18;
-      uVar1 = uVar1 + 0x27;
-      if (0x1f < (ulonglong)((longlong)this_00 + (-8 - (longlong)pcVar2))) {
+    size = ((*(longlong *)&this->field_0x10 - (longlong)this_00) / 0xa0) * 0xa0;
+    pcVar1 = this_00;
+    if (0xfff < size) {
+      pcVar1 = *(contextual_search_game_clip_stat **)&this_00[-1].m_deltaValue.field_0x18;
+      size = size + 0x27;
+      if (0x1f < (ulonglong)((longlong)this_00 + (-8 - (longlong)pcVar1))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pcVar2,uVar1);
+    ::operator_delete(pcVar1,size);
     *(undefined8 *)this = 0;
     *(undefined8 *)&this->field_0x8 = 0;
     *(undefined8 *)&this->field_0x10 = 0;
@@ -12924,33 +12905,33 @@ vector<xbox::services::contextual_search::contextual_search_game_clip_thumbnail,
 
 {
   longlong lVar1;
-  ulong64 uVar2;
+  ulong64 size;
   uri *this_00;
-  uri *puVar3;
+  uri *puVar2;
   
   this_00 = *(uri **)this;
   if (this_00 != (uri *)0x0) {
-    puVar3 = *(uri **)&this->field_0x8;
-    if (this_00 != puVar3) {
+    puVar2 = *(uri **)&this->field_0x8;
+    if (this_00 != puVar2) {
       do {
         web::uri::~uri(this_00);
         this_00 = (uri *)&this_00[1].m_uri.field_0x10;
-      } while (this_00 != puVar3);
+      } while (this_00 != puVar2);
       this_00 = *(uri **)this;
     }
     lVar1 = *(longlong *)&this->field_0x10 - (longlong)this_00;
     lVar1 = SUB168(SEXT816(-0x7bdef7bdef7bdef7) * SEXT816(lVar1),8) + lVar1;
-    uVar2 = ((lVar1 >> 7) - (lVar1 >> 0x3f)) * 0xf8;
-    puVar3 = this_00;
-    if (0xfff < uVar2) {
-      puVar3 = *(uri **)&this_00[-1].m_components.m_port;
-      uVar2 = uVar2 + 0x27;
-      if ((undefined1 *)0x1f < (undefined1 *)((longlong)this_00 + (-8 - (longlong)puVar3))) {
+    size = ((lVar1 >> 7) - (lVar1 >> 0x3f)) * 0xf8;
+    puVar2 = this_00;
+    if (0xfff < size) {
+      puVar2 = *(uri **)&this_00[-1].m_components.m_port;
+      size = size + 0x27;
+      if ((undefined1 *)0x1f < (undefined1 *)((longlong)this_00 + (-8 - (longlong)puVar2))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(puVar3,uVar2);
+    ::operator_delete(puVar2,size);
     *(undefined8 *)this = 0;
     *(undefined8 *)&this->field_0x8 = 0;
     *(undefined8 *)&this->field_0x10 = 0;
@@ -12968,31 +12949,31 @@ vector<xbox::services::contextual_search::contextual_search_game_clip_uri_info,s
         *this)
 
 {
-  ulong64 uVar1;
+  ulong64 size;
   uri *this_00;
-  uri *puVar2;
+  uri *puVar1;
   
   this_00 = *(uri **)this;
   if (this_00 != (uri *)0x0) {
-    puVar2 = *(uri **)&this->field_0x8;
-    if (this_00 != puVar2) {
+    puVar1 = *(uri **)&this->field_0x8;
+    if (this_00 != puVar1) {
       do {
         web::uri::~uri(this_00);
         this_00 = (uri *)&this_00[1].m_uri.field_0x18;
-      } while (this_00 != puVar2);
+      } while (this_00 != puVar1);
       this_00 = *(uri **)this;
     }
-    uVar1 = *(longlong *)&this->field_0x10 - (longlong)this_00 & 0xffffffffffffff00;
-    puVar2 = this_00;
-    if (0xfff < uVar1) {
-      puVar2 = *(uri **)&this_00[-1].m_components.m_port;
-      uVar1 = uVar1 + 0x27;
-      if ((undefined1 *)0x1f < (undefined1 *)((longlong)this_00 + (-8 - (longlong)puVar2))) {
+    size = *(longlong *)&this->field_0x10 - (longlong)this_00 & 0xffffffffffffff00;
+    puVar1 = this_00;
+    if (0xfff < size) {
+      puVar1 = *(uri **)&this_00[-1].m_components.m_port;
+      size = size + 0x27;
+      if ((undefined1 *)0x1f < (undefined1 *)((longlong)this_00 + (-8 - (longlong)puVar1))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(puVar2,uVar1);
+    ::operator_delete(puVar1,size);
     *(undefined8 *)this = 0;
     *(undefined8 *)&this->field_0x8 = 0;
     *(undefined8 *)&this->field_0x10 = 0;
@@ -13322,8 +13303,8 @@ Concurrency::details::
 _Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>
 ::_CancelAndRunContinuations
           (_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>
-           *this,bool param_1,bool param_2,bool param_3,
-          shared_ptr<Concurrency::details::_ExceptionHolder> *param_4)
+           *this,bool _SynchronousCancel,bool _UserException,bool _PropagatedFromAncestor,
+          shared_ptr<Concurrency::details::_ExceptionHolder> *_ExceptionHolder_arg)
 
 {
   longlong *plVar1;
@@ -13344,7 +13325,7 @@ _Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextu
     std::_Throw_C_error(iVar2);
   }
   iVar2 = (int)this->_padding_;
-  if (param_2) {
+  if (_UserException) {
     if (iVar2 == 4) {
 LAB_143384781:
       iVar2 = _Mtx_unlock(local_78);
@@ -13354,9 +13335,10 @@ LAB_143384781:
       return false;
     }
     std::shared_ptr<Concurrency::details::_ExceptionHolder>::operator=
-              ((shared_ptr<Concurrency::details::_ExceptionHolder> *)&this->_padding_,param_4);
+              ((shared_ptr<Concurrency::details::_ExceptionHolder> *)&this->_padding_,
+               _ExceptionHolder_arg);
 LAB_143384754:
-    if (!param_1) {
+    if (!_SynchronousCancel) {
       iVar2 = 0;
       if ((int)this->_padding_ == 1) {
         iVar2 = 2;
@@ -13369,7 +13351,7 @@ LAB_143384754:
   else {
     if ((iVar2 == 3) || ((int)this->_padding_ == 4)) goto LAB_143384781;
     if ((int)this->_padding_ != 2) goto LAB_143384754;
-    if (!param_1) goto LAB_143384781;
+    if (!_SynchronousCancel) goto LAB_143384781;
   }
   *(undefined4 *)&this->_padding_ = 4;
   iVar2 = 1;
@@ -13414,8 +13396,8 @@ Concurrency::details::
 _Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_configured_stat,std::allocator<xbox::services::contextual_search::contextual_search_configured_stat>_>_>_>
 ::_CancelAndRunContinuations
           (_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_configured_stat,std::allocator<xbox::services::contextual_search::contextual_search_configured_stat>_>_>_>
-           *this,bool param_1,bool param_2,bool param_3,
-          shared_ptr<Concurrency::details::_ExceptionHolder> *param_4)
+           *this,bool _SynchronousCancel,bool _UserException,bool _PropagatedFromAncestor,
+          shared_ptr<Concurrency::details::_ExceptionHolder> *_ExceptionHolder_arg)
 
 {
   longlong *plVar1;
@@ -13436,7 +13418,7 @@ _Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextu
     std::_Throw_C_error(iVar2);
   }
   iVar2 = (int)this->_padding_;
-  if (param_2) {
+  if (_UserException) {
     if (iVar2 == 4) {
 LAB_143384981:
       iVar2 = _Mtx_unlock(local_78);
@@ -13446,9 +13428,10 @@ LAB_143384981:
       return false;
     }
     std::shared_ptr<Concurrency::details::_ExceptionHolder>::operator=
-              ((shared_ptr<Concurrency::details::_ExceptionHolder> *)&this->_padding_,param_4);
+              ((shared_ptr<Concurrency::details::_ExceptionHolder> *)&this->_padding_,
+               _ExceptionHolder_arg);
 LAB_143384954:
-    if (!param_1) {
+    if (!_SynchronousCancel) {
       iVar2 = 0;
       if ((int)this->_padding_ == 1) {
         iVar2 = 2;
@@ -13461,7 +13444,7 @@ LAB_143384954:
   else {
     if ((iVar2 == 3) || ((int)this->_padding_ == 4)) goto LAB_143384981;
     if ((int)this->_padding_ != 2) goto LAB_143384954;
-    if (!param_1) goto LAB_143384981;
+    if (!_SynchronousCancel) goto LAB_143384981;
   }
   *(undefined4 *)&this->_padding_ = 4;
   iVar2 = 1;
@@ -13506,8 +13489,8 @@ Concurrency::details::
 _Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>
 ::_CancelAndRunContinuations
           (_Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>
-           *this,bool param_1,bool param_2,bool param_3,
-          shared_ptr<Concurrency::details::_ExceptionHolder> *param_4)
+           *this,bool _SynchronousCancel,bool _UserException,bool _PropagatedFromAncestor,
+          shared_ptr<Concurrency::details::_ExceptionHolder> *_ExceptionHolder_arg)
 
 {
   longlong *plVar1;
@@ -13528,7 +13511,7 @@ _Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::c
     std::_Throw_C_error(iVar2);
   }
   iVar2 = (int)this->_padding_;
-  if (param_2) {
+  if (_UserException) {
     if (iVar2 == 4) {
 LAB_143384b81:
       iVar2 = _Mtx_unlock(local_78);
@@ -13538,9 +13521,10 @@ LAB_143384b81:
       return false;
     }
     std::shared_ptr<Concurrency::details::_ExceptionHolder>::operator=
-              ((shared_ptr<Concurrency::details::_ExceptionHolder> *)&this->_padding_,param_4);
+              ((shared_ptr<Concurrency::details::_ExceptionHolder> *)&this->_padding_,
+               _ExceptionHolder_arg);
 LAB_143384b54:
-    if (!param_1) {
+    if (!_SynchronousCancel) {
       iVar2 = 0;
       if ((int)this->_padding_ == 1) {
         iVar2 = 2;
@@ -13553,7 +13537,7 @@ LAB_143384b54:
   else {
     if ((iVar2 == 3) || ((int)this->_padding_ == 4)) goto LAB_143384b81;
     if ((int)this->_padding_ != 2) goto LAB_143384b54;
-    if (!param_1) goto LAB_143384b81;
+    if (!_SynchronousCancel) goto LAB_143384b81;
   }
   *(undefined4 *)&this->_padding_ = 4;
   iVar2 = 1;
@@ -13599,14 +13583,14 @@ _Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextu
 ::_FinalizeAndRunContinuations
           (_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>
            *this,xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>
-                 *param_1)
+                 *_Result)
 
 {
   basic_string<char,std::char_traits<char>,std::allocator<char>_> *this_00;
   error_category *peVar1;
   undefined4 uVar2;
   int iVar3;
-  basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar4;
+  basic_string<char,std::char_traits<char>,std::allocator<char>_> *_Ptr;
   undefined1 auStack_48 [32];
   forward_iterator_tag local_28;
   undefined8 local_20;
@@ -13616,28 +13600,28 @@ _Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextu
   
   local_20 = 0xfffffffffffffffe;
   local_10 = __security_cookie ^ (ulonglong)auStack_48;
-  local_18 = param_1;
-  if (&(this->_M_Result)._Result != param_1) {
+  local_18 = _Result;
+  if (&(this->_M_Result)._Result != _Result) {
     std::
     vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>
     ::_Assign_range<xbox::services::contextual_search::contextual_search_broadcast_*>
               ((vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>
-                *)&this->_M_Result,*(contextual_search_broadcast **)&param_1->m_payload,
-               *(contextual_search_broadcast **)&(param_1->m_payload).field_0x8,local_28);
+                *)&this->_M_Result,*(contextual_search_broadcast **)&_Result->m_payload,
+               *(contextual_search_broadcast **)&(_Result->m_payload).field_0x8,local_28);
   }
-  uVar2 = *(undefined4 *)&(param_1->m_errorCode).field_0x4;
-  peVar1 = (param_1->m_errorCode)._Mycat;
-  (this->_M_Result)._Result.m_errorCode._Myval = (param_1->m_errorCode)._Myval;
+  uVar2 = *(undefined4 *)&(_Result->m_errorCode).field_0x4;
+  peVar1 = (_Result->m_errorCode)._Mycat;
+  (this->_M_Result)._Result.m_errorCode._Myval = (_Result->m_errorCode)._Myval;
   *(undefined4 *)&(this->_M_Result)._Result.m_errorCode.field_0x4 = uVar2;
   (this->_M_Result)._Result.m_errorCode._Mycat = peVar1;
-  pbVar4 = &param_1->m_errorMessage;
+  _Ptr = &_Result->m_errorMessage;
   this_00 = &(this->_M_Result)._Result.m_errorMessage;
-  if (this_00 != pbVar4) {
-    if (0xf < *(ulonglong *)&(param_1->m_errorMessage).field_0x18) {
-      pbVar4 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)pbVar4;
+  if (this_00 != _Ptr) {
+    if (0xf < *(ulonglong *)&(_Result->m_errorMessage).field_0x18) {
+      _Ptr = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)_Ptr;
     }
     std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::assign
-              (this_00,(char *)pbVar4,*(ulong64 *)&(param_1->m_errorMessage).field_0x10);
+              (this_00,(char *)_Ptr,*(ulong64 *)&(_Result->m_errorMessage).field_0x10);
   }
   iVar3 = _Mtx_lock(&this->_padding_);
   if (iVar3 != 0) {
@@ -13662,7 +13646,7 @@ _Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextu
   xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>
   ::
   ~xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>
-            (param_1);
+            (_Result);
   return;
 }
 
@@ -13678,14 +13662,14 @@ _Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextu
 ::_FinalizeAndRunContinuations
           (_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_configured_stat,std::allocator<xbox::services::contextual_search::contextual_search_configured_stat>_>_>_>
            *this,xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_configured_stat,std::allocator<xbox::services::contextual_search::contextual_search_configured_stat>_>_>
-                 *param_1)
+                 *_Result)
 
 {
   basic_string<char,std::char_traits<char>,std::allocator<char>_> *this_00;
   error_category *peVar1;
   undefined4 uVar2;
   int iVar3;
-  basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar4;
+  basic_string<char,std::char_traits<char>,std::allocator<char>_> *_Ptr;
   undefined1 auStack_48 [32];
   forward_iterator_tag local_28;
   undefined8 local_20;
@@ -13695,28 +13679,28 @@ _Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextu
   
   local_20 = 0xfffffffffffffffe;
   local_10 = __security_cookie ^ (ulonglong)auStack_48;
-  local_18 = param_1;
-  if (&(this->_M_Result)._Result != param_1) {
+  local_18 = _Result;
+  if (&(this->_M_Result)._Result != _Result) {
     std::
     vector<xbox::services::contextual_search::contextual_search_configured_stat,std::allocator<xbox::services::contextual_search::contextual_search_configured_stat>_>
     ::_Assign_range<xbox::services::contextual_search::contextual_search_configured_stat_*>
               ((vector<xbox::services::contextual_search::contextual_search_configured_stat,std::allocator<xbox::services::contextual_search::contextual_search_configured_stat>_>
-                *)&this->_M_Result,*(contextual_search_configured_stat **)&param_1->m_payload,
-               *(contextual_search_configured_stat **)&(param_1->m_payload).field_0x8,local_28);
+                *)&this->_M_Result,*(contextual_search_configured_stat **)&_Result->m_payload,
+               *(contextual_search_configured_stat **)&(_Result->m_payload).field_0x8,local_28);
   }
-  uVar2 = *(undefined4 *)&(param_1->m_errorCode).field_0x4;
-  peVar1 = (param_1->m_errorCode)._Mycat;
-  (this->_M_Result)._Result.m_errorCode._Myval = (param_1->m_errorCode)._Myval;
+  uVar2 = *(undefined4 *)&(_Result->m_errorCode).field_0x4;
+  peVar1 = (_Result->m_errorCode)._Mycat;
+  (this->_M_Result)._Result.m_errorCode._Myval = (_Result->m_errorCode)._Myval;
   *(undefined4 *)&(this->_M_Result)._Result.m_errorCode.field_0x4 = uVar2;
   (this->_M_Result)._Result.m_errorCode._Mycat = peVar1;
-  pbVar4 = &param_1->m_errorMessage;
+  _Ptr = &_Result->m_errorMessage;
   this_00 = &(this->_M_Result)._Result.m_errorMessage;
-  if (this_00 != pbVar4) {
-    if (0xf < *(ulonglong *)&(param_1->m_errorMessage).field_0x18) {
-      pbVar4 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)pbVar4;
+  if (this_00 != _Ptr) {
+    if (0xf < *(ulonglong *)&(_Result->m_errorMessage).field_0x18) {
+      _Ptr = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)_Ptr;
     }
     std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::assign
-              (this_00,(char *)pbVar4,*(ulong64 *)&(param_1->m_errorMessage).field_0x10);
+              (this_00,(char *)_Ptr,*(ulong64 *)&(_Result->m_errorMessage).field_0x10);
   }
   iVar3 = _Mtx_lock(&this->_padding_);
   if (iVar3 != 0) {
@@ -13741,7 +13725,7 @@ _Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextu
   xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_configured_stat,std::allocator<xbox::services::contextual_search::contextual_search_configured_stat>_>_>
   ::
   ~xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_configured_stat,std::allocator<xbox::services::contextual_search::contextual_search_configured_stat>_>_>
-            (param_1);
+            (_Result);
   return;
 }
 
@@ -13757,14 +13741,14 @@ _Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::c
 ::_FinalizeAndRunContinuations
           (_Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>
            *this,xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>
-                 *param_1)
+                 *_Result)
 
 {
   basic_string<char,std::char_traits<char>,std::allocator<char>_> *this_00;
   error_category *peVar1;
   undefined4 uVar2;
   int iVar3;
-  basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar4;
+  basic_string<char,std::char_traits<char>,std::allocator<char>_> *_Ptr;
   undefined1 auStack_48 [32];
   undefined8 local_28;
   xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result> *local_20
@@ -13773,22 +13757,22 @@ _Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::c
   
   local_28 = 0xfffffffffffffffe;
   local_18 = __security_cookie ^ (ulonglong)auStack_48;
-  local_20 = param_1;
+  local_20 = _Result;
   xbox::services::contextual_search::contextual_search_game_clips_result::operator=
-            ((contextual_search_game_clips_result *)&this->_M_Result,&param_1->m_payload);
-  uVar2 = *(undefined4 *)&(param_1->m_errorCode).field_0x4;
-  peVar1 = (param_1->m_errorCode)._Mycat;
-  (this->_M_Result)._Result.m_errorCode._Myval = (param_1->m_errorCode)._Myval;
+            ((contextual_search_game_clips_result *)&this->_M_Result,&_Result->m_payload);
+  uVar2 = *(undefined4 *)&(_Result->m_errorCode).field_0x4;
+  peVar1 = (_Result->m_errorCode)._Mycat;
+  (this->_M_Result)._Result.m_errorCode._Myval = (_Result->m_errorCode)._Myval;
   *(undefined4 *)&(this->_M_Result)._Result.m_errorCode.field_0x4 = uVar2;
   (this->_M_Result)._Result.m_errorCode._Mycat = peVar1;
-  pbVar4 = &param_1->m_errorMessage;
+  _Ptr = &_Result->m_errorMessage;
   this_00 = &(this->_M_Result)._Result.m_errorMessage;
-  if (this_00 != pbVar4) {
-    if (0xf < *(ulonglong *)&(param_1->m_errorMessage).field_0x18) {
-      pbVar4 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)pbVar4;
+  if (this_00 != _Ptr) {
+    if (0xf < *(ulonglong *)&(_Result->m_errorMessage).field_0x18) {
+      _Ptr = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)_Ptr;
     }
     std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::assign
-              (this_00,(char *)pbVar4,*(ulong64 *)&(param_1->m_errorMessage).field_0x10);
+              (this_00,(char *)_Ptr,*(ulong64 *)&(_Result->m_errorMessage).field_0x10);
   }
   iVar3 = _Mtx_lock(&this->_padding_);
   if (iVar3 != 0) {
@@ -13811,7 +13795,7 @@ _Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::c
   }
   xbox::services::
   xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>::
-  ~xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>(param_1)
+  ~xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>(_Result)
   ;
   return;
 }
@@ -13909,176 +13893,175 @@ _Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::c
 contextual_search_game_clip * __cdecl
 std::
 _Copy_unchecked1<xbox::services::contextual_search::contextual_search_game_clip_*,xbox::services::contextual_search::contextual_search_game_clip_*>
-          (contextual_search_game_clip *param_1,contextual_search_game_clip *param_2,
-          contextual_search_game_clip *param_3,_General_ptr_iterator_tag param_4)
+          (contextual_search_game_clip *_First,contextual_search_game_clip *_Last,
+          contextual_search_game_clip *_Dest,_General_ptr_iterator_tag __formal)
 
 {
+  contextual_search_game_clip_uri_info *_First_00;
   contextual_search_game_clip_uri_info *pcVar1;
-  contextual_search_game_clip_uri_info *pcVar2;
-  contextual_search_game_clip *pcVar3;
-  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar4;
-  contextual_search_game_clip_uri_info *this;
-  contextual_search_game_clip_uri_info *pcVar5;
-  ulong64 *puVar6;
+  contextual_search_game_clip *pcVar2;
+  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar3;
+  contextual_search_game_clip_uri_info *_Dest_00;
+  contextual_search_game_clip_uri_info *pcVar4;
+  ulong64 *puVar5;
+  ulonglong uVar6;
+  ulong64 size;
   ulonglong uVar7;
-  ulong64 uVar8;
-  ulonglong uVar9;
   vector<xbox::services::contextual_search::contextual_search_game_clip_uri_info,std::allocator<xbox::services::contextual_search::contextual_search_game_clip_uri_info>_>
-  *this_00;
-  longlong *plVar10;
-  ulonglong uVar11;
+  *this;
+  longlong *plVar8;
+  ulonglong uVar9;
   forward_iterator_tag local_res10;
   
-  if (param_1 != param_2) {
-    local_res10 = SUB81(param_2,0);
-    plVar10 = (longlong *)&(param_3->m_gameClipUris).field_0x8;
-    puVar6 = (ulong64 *)&(param_1->m_gameClipId).field_0x10;
+  if (_First != _Last) {
+    local_res10 = SUB81(_Last,0);
+    plVar8 = (longlong *)&(_Dest->m_gameClipUris).field_0x8;
+    puVar5 = (ulong64 *)&(_First->m_gameClipId).field_0x10;
     do {
-      pcVar3 = (contextual_search_game_clip *)(puVar6 + -7);
-      if (param_3 != pcVar3) {
-        if (7 < puVar6[-4]) {
-          pcVar3 = *(contextual_search_game_clip **)&pcVar3->m_clipName;
+      pcVar2 = (contextual_search_game_clip *)(puVar5 + -7);
+      if (_Dest != pcVar2) {
+        if (7 < puVar5[-4]) {
+          pcVar2 = *(contextual_search_game_clip **)&pcVar2->m_clipName;
         }
         basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
-                  (&param_3->m_clipName,(wchar_t *)pcVar3,puVar6[-5]);
+                  (&_Dest->m_clipName,(wchar_t *)pcVar2,puVar5[-5]);
       }
-      pbVar4 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
-               (puVar6 + -2);
-      plVar10[-10] = puVar6[-3];
-      if ((basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)(plVar10 + -9)
-          != pbVar4) {
-        if (7 < puVar6[1]) {
-          pbVar4 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)
-                    pbVar4;
-        }
-        basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
-                  ((basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
-                   (plVar10 + -9),(wchar_t *)pbVar4,*puVar6);
-      }
-      pbVar4 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
-               (puVar6 + 2);
-      if ((basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)(plVar10 + -5)
-          != pbVar4) {
-        if (7 < puVar6[5]) {
-          pbVar4 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)
-                    pbVar4;
+      pbVar3 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
+               (puVar5 + -2);
+      plVar8[-10] = puVar5[-3];
+      if ((basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)(plVar8 + -9)
+          != pbVar3) {
+        if (7 < puVar5[1]) {
+          pbVar3 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)
+                    pbVar3;
         }
         basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
                   ((basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
-                   (plVar10 + -5),(wchar_t *)pbVar4,puVar6[4]);
+                   (plVar8 + -9),(wchar_t *)pbVar3,*puVar5);
       }
-      if ((ulong64 *)(plVar10 + -1) != puVar6 + 6) {
-        pcVar2 = (contextual_search_game_clip_uri_info *)puVar6[7];
-        pcVar5 = (contextual_search_game_clip_uri_info *)*plVar10;
-        pcVar1 = (contextual_search_game_clip_uri_info *)puVar6[6];
-        this = (contextual_search_game_clip_uri_info *)plVar10[-1];
-        uVar11 = (longlong)pcVar2 - (longlong)pcVar1 >> 8;
-        uVar9 = (longlong)pcVar5 - (longlong)this >> 8;
-        uVar7 = plVar10[1] - (longlong)this >> 8;
-        if (uVar7 < uVar11) {
-          if (0xffffffffffffff < uVar11) {
+      pbVar3 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
+               (puVar5 + 2);
+      if ((basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)(plVar8 + -5)
+          != pbVar3) {
+        if (7 < puVar5[5]) {
+          pbVar3 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)
+                    pbVar3;
+        }
+        basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
+                  ((basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
+                   (plVar8 + -5),(wchar_t *)pbVar3,puVar5[4]);
+      }
+      if ((ulong64 *)(plVar8 + -1) != puVar5 + 6) {
+        pcVar1 = (contextual_search_game_clip_uri_info *)puVar5[7];
+        pcVar4 = (contextual_search_game_clip_uri_info *)*plVar8;
+        _First_00 = (contextual_search_game_clip_uri_info *)puVar5[6];
+        _Dest_00 = (contextual_search_game_clip_uri_info *)plVar8[-1];
+        uVar9 = (longlong)pcVar1 - (longlong)_First_00 >> 8;
+        uVar7 = (longlong)pcVar4 - (longlong)_Dest_00 >> 8;
+        uVar6 = plVar8[1] - (longlong)_Dest_00 >> 8;
+        if (uVar6 < uVar9) {
+          if (0xffffffffffffff < uVar9) {
                     /* WARNING: Subroutine does not return */
             vector<xbox::services::contextual_search::contextual_search_game_clip_uri_info,std::allocator<xbox::services::contextual_search::contextual_search_game_clip_uri_info>_>
             ::_Xlength();
           }
-          uVar9 = uVar11;
-          if ((uVar7 <= 0xffffffffffffff - (uVar7 >> 1)) &&
-             (uVar9 = (uVar7 >> 1) + uVar7, uVar9 < uVar11)) {
-            uVar9 = uVar11;
+          uVar7 = uVar9;
+          if ((uVar6 <= 0xffffffffffffff - (uVar6 >> 1)) &&
+             (uVar7 = (uVar6 >> 1) + uVar6, uVar7 < uVar9)) {
+            uVar7 = uVar9;
           }
-          if (this != (contextual_search_game_clip_uri_info *)0x0) {
-            if (this != pcVar5) {
+          if (_Dest_00 != (contextual_search_game_clip_uri_info *)0x0) {
+            if (_Dest_00 != pcVar4) {
               do {
-                web::uri::~uri(&this->m_url);
-                this = this + 1;
-              } while (this != pcVar5);
-              this = (contextual_search_game_clip_uri_info *)plVar10[-1];
+                web::uri::~uri(&_Dest_00->m_url);
+                _Dest_00 = _Dest_00 + 1;
+              } while (_Dest_00 != pcVar4);
+              _Dest_00 = (contextual_search_game_clip_uri_info *)plVar8[-1];
             }
-            uVar8 = uVar7 * 0x100;
-            pcVar5 = this;
-            if (0xfff < uVar8) {
-              pcVar5 = (contextual_search_game_clip_uri_info *)this[-1].m_expiration.m_interval;
-              uVar8 = uVar8 + 0x27;
-              if (0x1f < (ulonglong)((longlong)this + (-8 - (longlong)pcVar5))) {
+            size = uVar6 * 0x100;
+            pcVar4 = _Dest_00;
+            if (0xfff < size) {
+              pcVar4 = (contextual_search_game_clip_uri_info *)_Dest_00[-1].m_expiration.m_interval;
+              size = size + 0x27;
+              if (0x1f < (ulonglong)((longlong)_Dest_00 + (-8 - (longlong)pcVar4))) {
                     /* WARNING: Subroutine does not return */
                 _invalid_parameter_noinfo_noreturn();
               }
             }
-            ::operator_delete(pcVar5,uVar8);
+            ::operator_delete(pcVar4,size);
           }
-          this_00 = (vector<xbox::services::contextual_search::contextual_search_game_clip_uri_info,std::allocator<xbox::services::contextual_search::contextual_search_game_clip_uri_info>_>
-                     *)(plVar10 + -1);
+          this = (vector<xbox::services::contextual_search::contextual_search_game_clip_uri_info,std::allocator<xbox::services::contextual_search::contextual_search_game_clip_uri_info>_>
+                  *)(plVar8 + -1);
           vector<xbox::services::contextual_search::contextual_search_game_clip_uri_info,std::allocator<xbox::services::contextual_search::contextual_search_game_clip_uri_info>_>
-          ::_Buy(this_00,uVar9);
-          pcVar2 = vector<xbox::services::contextual_search::contextual_search_game_clip_uri_info,std::allocator<xbox::services::contextual_search::contextual_search_game_clip_uri_info>_>
+          ::_Buy(this,uVar7);
+          pcVar1 = vector<xbox::services::contextual_search::contextual_search_game_clip_uri_info,std::allocator<xbox::services::contextual_search::contextual_search_game_clip_uri_info>_>
                    ::
                    _Ucopy<xbox::services::contextual_search::contextual_search_game_clip_uri_info_*>
-                             (this_00,pcVar1,pcVar2,
-                              *(contextual_search_game_clip_uri_info **)this_00);
-          *plVar10 = (longlong)pcVar2;
+                             (this,_First_00,pcVar1,*(contextual_search_game_clip_uri_info **)this);
+          *plVar8 = (longlong)pcVar1;
         }
-        else if (uVar9 < uVar11) {
+        else if (uVar7 < uVar9) {
           _Copy_unchecked<xbox::services::contextual_search::contextual_search_game_clip_uri_info_*,xbox::services::contextual_search::contextual_search_game_clip_uri_info_*>
-                    (pcVar1,pcVar1 + uVar9,this);
-          pcVar2 = vector<xbox::services::contextual_search::contextual_search_game_clip_uri_info,std::allocator<xbox::services::contextual_search::contextual_search_game_clip_uri_info>_>
+                    (_First_00,_First_00 + uVar7,_Dest_00);
+          pcVar1 = vector<xbox::services::contextual_search::contextual_search_game_clip_uri_info,std::allocator<xbox::services::contextual_search::contextual_search_game_clip_uri_info>_>
                    ::
                    _Ucopy<xbox::services::contextual_search::contextual_search_game_clip_uri_info_*>
                              ((vector<xbox::services::contextual_search::contextual_search_game_clip_uri_info,std::allocator<xbox::services::contextual_search::contextual_search_game_clip_uri_info>_>
-                               *)(plVar10 + -1),pcVar1 + uVar9,pcVar2,
-                              (contextual_search_game_clip_uri_info *)*plVar10);
-          *plVar10 = (longlong)pcVar2;
+                               *)(plVar8 + -1),_First_00 + uVar7,pcVar1,
+                              (contextual_search_game_clip_uri_info *)*plVar8);
+          *plVar8 = (longlong)pcVar1;
         }
         else {
           _Copy_unchecked<xbox::services::contextual_search::contextual_search_game_clip_uri_info_*,xbox::services::contextual_search::contextual_search_game_clip_uri_info_*>
-                    (pcVar1,pcVar2,this);
-          pcVar2 = (contextual_search_game_clip_uri_info *)*plVar10;
-          for (pcVar5 = this + uVar11; pcVar5 != pcVar2; pcVar5 = pcVar5 + 1) {
-            web::uri::~uri(&pcVar5->m_url);
+                    (_First_00,pcVar1,_Dest_00);
+          pcVar1 = (contextual_search_game_clip_uri_info *)*plVar8;
+          for (pcVar4 = _Dest_00 + uVar9; pcVar4 != pcVar1; pcVar4 = pcVar4 + 1) {
+            web::uri::~uri(&pcVar4->m_url);
           }
-          *plVar10 = (longlong)(this + uVar11);
+          *plVar8 = (longlong)(_Dest_00 + uVar9);
         }
       }
       if ((vector<xbox::services::contextual_search::contextual_search_game_clip_thumbnail,std::allocator<xbox::services::contextual_search::contextual_search_game_clip_thumbnail>_>
-           *)(plVar10 + 2) !=
+           *)(plVar8 + 2) !=
           (vector<xbox::services::contextual_search::contextual_search_game_clip_thumbnail,std::allocator<xbox::services::contextual_search::contextual_search_game_clip_thumbnail>_>
-           *)(puVar6 + 9)) {
+           *)(puVar5 + 9)) {
         vector<xbox::services::contextual_search::contextual_search_game_clip_thumbnail,std::allocator<xbox::services::contextual_search::contextual_search_game_clip_thumbnail>_>
         ::_Assign_range<xbox::services::contextual_search::contextual_search_game_clip_thumbnail_*>
                   ((vector<xbox::services::contextual_search::contextual_search_game_clip_thumbnail,std::allocator<xbox::services::contextual_search::contextual_search_game_clip_thumbnail>_>
-                    *)(plVar10 + 2),*(contextual_search_game_clip_thumbnail **)(puVar6 + 9),
-                   (contextual_search_game_clip_thumbnail *)puVar6[10],local_res10);
+                    *)(plVar8 + 2),*(contextual_search_game_clip_thumbnail **)(puVar5 + 9),
+                   (contextual_search_game_clip_thumbnail *)puVar5[10],local_res10);
       }
-      pbVar4 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
-               (puVar6 + 0xe);
-      *(int *)(plVar10 + 5) = (int)puVar6[0xc];
-      plVar10[6] = puVar6[0xd];
-      if ((basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)(plVar10 + 7)
-          != pbVar4) {
-        if (7 < puVar6[0x11]) {
-          pbVar4 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)
-                    pbVar4;
+      pbVar3 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
+               (puVar5 + 0xe);
+      *(int *)(plVar8 + 5) = (int)puVar5[0xc];
+      plVar8[6] = puVar5[0xd];
+      if ((basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)(plVar8 + 7)
+          != pbVar3) {
+        if (7 < puVar5[0x11]) {
+          pbVar3 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)
+                    pbVar3;
         }
         basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
                   ((basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
-                   (plVar10 + 7),(wchar_t *)pbVar4,puVar6[0x10]);
+                   (plVar8 + 7),(wchar_t *)pbVar3,puVar5[0x10]);
       }
       if ((vector<xbox::services::contextual_search::contextual_search_game_clip_stat,std::allocator<xbox::services::contextual_search::contextual_search_game_clip_stat>_>
-           *)(plVar10 + 0xb) !=
+           *)(plVar8 + 0xb) !=
           (vector<xbox::services::contextual_search::contextual_search_game_clip_stat,std::allocator<xbox::services::contextual_search::contextual_search_game_clip_stat>_>
-           *)(puVar6 + 0x12)) {
+           *)(puVar5 + 0x12)) {
         vector<xbox::services::contextual_search::contextual_search_game_clip_stat,std::allocator<xbox::services::contextual_search::contextual_search_game_clip_stat>_>
         ::_Assign_range<xbox::services::contextual_search::contextual_search_game_clip_stat_*>
                   ((vector<xbox::services::contextual_search::contextual_search_game_clip_stat,std::allocator<xbox::services::contextual_search::contextual_search_game_clip_stat>_>
-                    *)(plVar10 + 0xb),*(contextual_search_game_clip_stat **)(puVar6 + 0x12),
-                   (contextual_search_game_clip_stat *)puVar6[0x13],local_res10);
+                    *)(plVar8 + 0xb),*(contextual_search_game_clip_stat **)(puVar5 + 0x12),
+                   (contextual_search_game_clip_stat *)puVar5[0x13],local_res10);
       }
-      param_3 = param_3 + 1;
-      plVar10 = plVar10 + 0x1c;
-      pcVar3 = (contextual_search_game_clip *)(puVar6 + 0x15);
-      puVar6 = puVar6 + 0x1c;
-    } while (pcVar3 != param_2);
+      _Dest = _Dest + 1;
+      plVar8 = plVar8 + 0x1c;
+      pcVar2 = (contextual_search_game_clip *)(puVar5 + 0x15);
+      puVar5 = puVar5 + 0x1c;
+    } while (pcVar2 != _Last);
   }
-  return param_3;
+  return _Dest;
 }
 
 
@@ -14092,7 +14075,7 @@ Concurrency::
 task_completion_event<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>
 ::set(task_completion_event<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>
       *this,xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>
-            *param_1)
+            *_Result)
 
 {
   longlong lVar1;
@@ -14105,11 +14088,11 @@ task_completion_event<xbox::services::xbox_live_result<std::vector<xbox::service
   *psVar7;
   ulong64 uVar8;
   shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>_>
+  *_Last;
+  shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>_>
   *psVar9;
   shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>_>
-  *psVar10;
-  shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>_>
-  *psVar11;
+  *_First;
   undefined1 auStack_e8 [32];
   longlong *local_c8;
   undefined1 local_b8 [16];
@@ -14126,11 +14109,11 @@ task_completion_event<xbox::services::xbox_live_result<std::vector<xbox::service
   local_98 = 0xfffffffffffffffe;
   local_40 = __security_cookie ^ (ulonglong)auStack_e8;
   lVar6 = *(longlong *)&this->_M_Impl;
-  local_48 = param_1;
+  local_48 = _Result;
   if ((*(char *)(lVar6 + 0xc0) == '\0') && (*(char *)(lVar6 + 0xc1) == '\0')) {
     local_b8 = (undefined1  [16])0x0;
-    psVar10 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>_>
-               *)0x0;
+    psVar9 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>_>
+              *)0x0;
     psVar7 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>_>
               *)0x0;
     local_a8 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>_>
@@ -14147,49 +14130,49 @@ task_completion_event<xbox::services::xbox_live_result<std::vector<xbox::service
       Concurrency::details::
       _ResultHolder<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>
       ::Set((_ResultHolder<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>
-             *)(lVar1 + 0x68),param_1);
+             *)(lVar1 + 0x68),_Result);
       *(undefined1 *)(*(longlong *)&this->_M_Impl + 0xc0) = 1;
       puVar2 = *(undefined8 **)&this->_M_Impl;
       if ((undefined8 *)local_b8 == puVar2) {
         bVar4 = true;
-        psVar7 = psVar10;
-        psVar9 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>_>
-                  *)local_b8._8_8_;
-        psVar11 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>_>
-                   *)local_b8._0_8_;
+        psVar7 = psVar9;
+        _Last = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>_>
+                 *)local_b8._8_8_;
+        _First = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>_>
+                  *)local_b8._0_8_;
       }
       else {
-        psVar10 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>_>
-                   *)*puVar2;
+        psVar9 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>_>
+                  *)*puVar2;
         *puVar2 = 0;
         local_b8._8_8_ = puVar2[1];
-        local_b8._0_8_ = psVar10;
+        local_b8._0_8_ = psVar9;
         puVar2[1] = 0;
         local_a8 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>_>
                     *)puVar2[2];
         puVar2[2] = 0;
         bVar4 = true;
         psVar7 = local_a8;
-        psVar9 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>_>
-                  *)local_b8._8_8_;
-        psVar11 = psVar10;
+        _Last = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>_>
+                 *)local_b8._8_8_;
+        _First = psVar9;
       }
     }
     else {
-      psVar9 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>_>
-                *)local_b8._8_8_;
-      psVar11 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>_>
-                 *)local_b8._0_8_;
+      _Last = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>_>
+               *)local_b8._8_8_;
+      _First = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>_>
+                *)local_b8._0_8_;
     }
     iVar5 = _Mtx_unlock(lVar6);
     if (iVar5 != 0) {
       std::_Throw_C_error(iVar5);
     }
     if (bVar4) {
-      if (psVar10 != psVar9) {
+      if (psVar9 != _Last) {
         do {
-          if (*(int *)(*(longlong *)psVar10 + 8) == 2) {
-            plVar3 = *(longlong **)psVar10;
+          if (*(int *)(*(longlong *)psVar9 + 8) == 2) {
+            plVar3 = *(longlong **)psVar9;
             local_c8 = plVar3 + 2;
             (**(code **)(*plVar3 + 8))(plVar3,1,0,0);
           }
@@ -14205,61 +14188,58 @@ task_completion_event<xbox::services::xbox_live_result<std::vector<xbox::service
             _Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>
             ::_FinalizeAndRunContinuations
                       (*(_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>
-                         **)psVar10,&local_90);
+                         **)psVar9,&local_90);
           }
-          psVar10 = psVar10 + 1;
-        } while (psVar10 !=
-                 (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>_>
-                  *)local_b8._8_8_);
+          psVar9 = psVar9 + 1;
+        } while (psVar9 != (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>_>
+                            *)local_b8._8_8_);
         psVar7 = local_a8;
-        psVar9 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>_>
-                  *)local_b8._8_8_;
-        psVar11 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>_>
-                   *)local_b8._0_8_;
+        _Last = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>_>
+                 *)local_b8._8_8_;
+        _First = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>_>
+                  *)local_b8._0_8_;
       }
-      if (psVar11 !=
-          (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>_>
-           *)0x0) {
+      if (_First != (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>_>
+                     *)0x0) {
         std::
         _Destroy_range<std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>_>_>_>
-                  (psVar11,psVar9,
+                  (_First,_Last,
                    (allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>_>_>
                     *)local_b8);
-        uVar8 = (longlong)psVar7 - (longlong)psVar11 & 0xfffffffffffffff0;
-        psVar10 = psVar11;
+        uVar8 = (longlong)psVar7 - (longlong)_First & 0xfffffffffffffff0;
+        psVar9 = _First;
         if (0xfff < uVar8) {
           uVar8 = uVar8 + 0x27;
-          psVar10 = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>_>
-                      **)&psVar11[-1].field_0x8;
-          if (0x1f < (ulonglong)((longlong)psVar11 + (-8 - (longlong)psVar10))) {
+          psVar9 = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>_>
+                     **)&_First[-1].field_0x8;
+          if (0x1f < (ulonglong)((longlong)_First + (-8 - (longlong)psVar9))) {
                     /* WARNING: Subroutine does not return */
             _invalid_parameter_noinfo_noreturn();
           }
         }
-        ::operator_delete(psVar10,uVar8);
+        ::operator_delete(psVar9,uVar8);
       }
       xbox::services::
       xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>
       ::
       ~xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>
-                (param_1);
+                (_Result);
       return true;
     }
-    if (psVar10 !=
-        (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>_>
-         *)0x0) {
+    if (psVar9 != (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>_>
+                   *)0x0) {
       std::
       _Destroy_range<std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>_>_>_>
-                (psVar10,psVar9,
+                (psVar9,_Last,
                  (allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>_>_>
                   *)local_b8);
-      uVar8 = (longlong)psVar7 - (longlong)psVar10 & 0xfffffffffffffff0;
-      psVar7 = psVar10;
+      uVar8 = (longlong)psVar7 - (longlong)psVar9 & 0xfffffffffffffff0;
+      psVar7 = psVar9;
       if (0xfff < uVar8) {
         uVar8 = uVar8 + 0x27;
         psVar7 = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>_>
-                   **)&psVar10[-1].field_0x8;
-        if (0x1f < (ulonglong)((longlong)psVar10 + (-8 - (longlong)psVar7))) {
+                   **)&psVar9[-1].field_0x8;
+        if (0x1f < (ulonglong)((longlong)psVar9 + (-8 - (longlong)psVar7))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
@@ -14271,7 +14251,7 @@ task_completion_event<xbox::services::xbox_live_result<std::vector<xbox::service
   xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>
   ::
   ~xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>
-            (param_1);
+            (_Result);
   return false;
 }
 
@@ -14286,7 +14266,7 @@ Concurrency::
 task_completion_event<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>
 ::set(task_completion_event<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>
       *this,xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>
-            *param_1)
+            *_Result)
 
 {
   longlong lVar1;
@@ -14295,17 +14275,17 @@ task_completion_event<xbox::services::xbox_live_result<xbox::services::contextua
   error_category *peVar4;
   bool bVar5;
   int iVar6;
-  basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar7;
-  longlong lVar8;
+  basic_string<char,std::char_traits<char>,std::allocator<char>_> *_Ptr;
+  longlong lVar7;
   shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>_>
-  *psVar9;
-  ulong64 uVar10;
+  *psVar8;
+  ulong64 uVar9;
   shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>_>
-  *psVar11;
+  *psVar10;
   shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>_>
-  *psVar12;
+  *_Last;
   shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>_>
-  *psVar13;
+  *_First;
   undefined1 auStack_128 [32];
   longlong *local_108;
   undefined1 local_f8 [16];
@@ -14320,82 +14300,82 @@ task_completion_event<xbox::services::xbox_live_result<xbox::services::contextua
   
   local_d8 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStack_128;
-  lVar8 = *(longlong *)&this->_M_Impl;
-  local_50 = param_1;
-  if ((*(char *)(lVar8 + 0xf8) == '\0') && (*(char *)(lVar8 + 0xf9) == '\0')) {
+  lVar7 = *(longlong *)&this->_M_Impl;
+  local_50 = _Result;
+  if ((*(char *)(lVar7 + 0xf8) == '\0') && (*(char *)(lVar7 + 0xf9) == '\0')) {
     local_f8 = (undefined1  [16])0x0;
-    psVar11 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>_>
+    psVar10 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>_>
                *)0x0;
-    psVar9 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>_>
+    psVar8 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>_>
               *)0x0;
     local_e8 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>_>
                 *)0x0;
     bVar5 = false;
-    lVar8 = lVar8 + 0x18;
-    local_e0 = lVar8;
-    iVar6 = _Mtx_lock(lVar8);
+    lVar7 = lVar7 + 0x18;
+    local_e0 = lVar7;
+    iVar6 = _Mtx_lock(lVar7);
     if (iVar6 != 0) {
       std::_Throw_C_error(iVar6);
     }
     lVar1 = *(longlong *)&this->_M_Impl;
     if ((*(char *)(lVar1 + 0xf8) == '\0') && (*(char *)(lVar1 + 0xf9) == '\0')) {
       xbox::services::contextual_search::contextual_search_game_clips_result::operator=
-                ((contextual_search_game_clips_result *)(lVar1 + 0x68),&param_1->m_payload);
-      peVar4 = (param_1->m_errorCode)._Mycat;
-      *(undefined8 *)(lVar1 + 0xb8) = *(undefined8 *)&param_1->m_errorCode;
+                ((contextual_search_game_clips_result *)(lVar1 + 0x68),&_Result->m_payload);
+      peVar4 = (_Result->m_errorCode)._Mycat;
+      *(undefined8 *)(lVar1 + 0xb8) = *(undefined8 *)&_Result->m_errorCode;
       *(error_category **)(lVar1 + 0xc0) = peVar4;
-      pbVar7 = &param_1->m_errorMessage;
-      if ((basic_string<char,std::char_traits<char>,std::allocator<char>_> *)(lVar1 + 200) != pbVar7
-         ) {
-        if (0xf < *(ulonglong *)&(param_1->m_errorMessage).field_0x18) {
-          pbVar7 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)pbVar7;
+      _Ptr = &_Result->m_errorMessage;
+      if ((basic_string<char,std::char_traits<char>,std::allocator<char>_> *)(lVar1 + 200) != _Ptr)
+      {
+        if (0xf < *(ulonglong *)&(_Result->m_errorMessage).field_0x18) {
+          _Ptr = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)_Ptr;
         }
         std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::assign
                   ((basic_string<char,std::char_traits<char>,std::allocator<char>_> *)(lVar1 + 200),
-                   (char *)pbVar7,*(ulong64 *)&(param_1->m_errorMessage).field_0x10);
+                   (char *)_Ptr,*(ulong64 *)&(_Result->m_errorMessage).field_0x10);
       }
       *(undefined1 *)(*(longlong *)&this->_M_Impl + 0xf8) = 1;
       puVar2 = *(undefined8 **)&this->_M_Impl;
       if ((undefined8 *)local_f8 == puVar2) {
         bVar5 = true;
-        psVar9 = psVar11;
-        psVar12 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>_>
-                   *)local_f8._8_8_;
-        psVar13 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>_>
-                   *)local_f8._0_8_;
+        psVar8 = psVar10;
+        _Last = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>_>
+                 *)local_f8._8_8_;
+        _First = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>_>
+                  *)local_f8._0_8_;
       }
       else {
-        psVar11 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>_>
+        psVar10 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>_>
                    *)*puVar2;
         *puVar2 = 0;
         local_f8._8_8_ = puVar2[1];
-        local_f8._0_8_ = psVar11;
+        local_f8._0_8_ = psVar10;
         puVar2[1] = 0;
         local_e8 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>_>
                     *)puVar2[2];
         puVar2[2] = 0;
         bVar5 = true;
-        psVar9 = local_e8;
-        psVar12 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>_>
-                   *)local_f8._8_8_;
-        psVar13 = psVar11;
+        psVar8 = local_e8;
+        _Last = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>_>
+                 *)local_f8._8_8_;
+        _First = psVar10;
       }
     }
     else {
-      psVar12 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>_>
-                 *)local_f8._8_8_;
-      psVar13 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>_>
-                 *)local_f8._0_8_;
+      _Last = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>_>
+               *)local_f8._8_8_;
+      _First = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>_>
+                *)local_f8._0_8_;
     }
-    iVar6 = _Mtx_unlock(lVar8);
+    iVar6 = _Mtx_unlock(lVar7);
     if (iVar6 != 0) {
       std::_Throw_C_error(iVar6);
     }
     if (bVar5) {
-      if (psVar11 != psVar12) {
+      if (psVar10 != _Last) {
         do {
-          if (*(int *)(*(longlong *)psVar11 + 8) == 2) {
-            plVar3 = *(longlong **)psVar11;
+          if (*(int *)(*(longlong *)psVar10 + 8) == 2) {
+            plVar3 = *(longlong **)psVar10;
             local_108 = plVar3 + 2;
             (**(code **)(*plVar3 + 8))(plVar3,1,0,0);
           }
@@ -14411,70 +14391,69 @@ task_completion_event<xbox::services::xbox_live_result<xbox::services::contextua
             _Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>
             ::_FinalizeAndRunContinuations
                       (*(_Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>
-                         **)psVar11,&local_d0);
+                         **)psVar10,&local_d0);
           }
-          psVar11 = psVar11 + 1;
-        } while (psVar11 !=
+          psVar10 = psVar10 + 1;
+        } while (psVar10 !=
                  (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>_>
                   *)local_f8._8_8_);
-        psVar9 = local_e8;
-        psVar12 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>_>
-                   *)local_f8._8_8_;
-        psVar13 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>_>
-                   *)local_f8._0_8_;
+        psVar8 = local_e8;
+        _Last = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>_>
+                 *)local_f8._8_8_;
+        _First = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>_>
+                  *)local_f8._0_8_;
       }
-      if (psVar13 !=
-          (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>_>
-           *)0x0) {
+      if (_First != (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>_>
+                     *)0x0) {
         std::
         _Destroy_range<std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>_>_>_>
-                  (psVar13,psVar12,
+                  (_First,_Last,
                    (allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>_>_>
                     *)local_f8);
-        uVar10 = (longlong)psVar9 - (longlong)psVar13 & 0xfffffffffffffff0;
-        psVar11 = psVar13;
-        if (0xfff < uVar10) {
-          uVar10 = uVar10 + 0x27;
-          psVar11 = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>_>
-                      **)&psVar13[-1].field_0x8;
-          if (0x1f < (ulonglong)((longlong)psVar13 + (-8 - (longlong)psVar11))) {
+        uVar9 = (longlong)psVar8 - (longlong)_First & 0xfffffffffffffff0;
+        psVar10 = _First;
+        if (0xfff < uVar9) {
+          uVar9 = uVar9 + 0x27;
+          psVar10 = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>_>
+                      **)&_First[-1].field_0x8;
+          if (0x1f < (ulonglong)((longlong)_First + (-8 - (longlong)psVar10))) {
                     /* WARNING: Subroutine does not return */
             _invalid_parameter_noinfo_noreturn();
           }
         }
-        ::operator_delete(psVar11,uVar10);
+        ::operator_delete(psVar10,uVar9);
       }
       xbox::services::
       xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>::
       ~xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>
-                (param_1);
+                (_Result);
       return true;
     }
-    if (psVar11 !=
+    if (psVar10 !=
         (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>_>
          *)0x0) {
       std::
       _Destroy_range<std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>_>_>_>
-                (psVar11,psVar12,
+                (psVar10,_Last,
                  (allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>_>_>
                   *)local_f8);
-      uVar10 = (longlong)psVar9 - (longlong)psVar11 & 0xfffffffffffffff0;
-      psVar9 = psVar11;
-      if (0xfff < uVar10) {
-        uVar10 = uVar10 + 0x27;
-        psVar9 = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>_>
-                   **)&psVar11[-1].field_0x8;
-        if (0x1f < (ulonglong)((longlong)psVar11 + (-8 - (longlong)psVar9))) {
+      uVar9 = (longlong)psVar8 - (longlong)psVar10 & 0xfffffffffffffff0;
+      psVar8 = psVar10;
+      if (0xfff < uVar9) {
+        uVar9 = uVar9 + 0x27;
+        psVar8 = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>_>
+                   **)&psVar10[-1].field_0x8;
+        if (0x1f < (ulonglong)((longlong)psVar10 + (-8 - (longlong)psVar8))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(psVar9,uVar10);
+      ::operator_delete(psVar8,uVar9);
     }
   }
   xbox::services::
   xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>::
-  ~xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>(param_1)
+  ~xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>(_Result)
   ;
   return false;
 }
@@ -14485,8 +14464,8 @@ task_completion_event<xbox::services::xbox_live_result<xbox::services::contextua
 contextual_search_broadcast * __cdecl
 std::
 _Copy_unchecked<xbox::services::contextual_search::contextual_search_broadcast_*,xbox::services::contextual_search::contextual_search_broadcast_*>
-          (contextual_search_broadcast *param_1,contextual_search_broadcast *param_2,
-          contextual_search_broadcast *param_3)
+          (contextual_search_broadcast *_First,contextual_search_broadcast *_Last,
+          contextual_search_broadcast *_Dest)
 
 {
   longlong lVar1;
@@ -14499,21 +14478,21 @@ _Copy_unchecked<xbox::services::contextual_search::contextual_search_broadcast_*
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar8;
   ulong64 *puVar9;
   
-  if (param_1 != param_2) {
-    lVar1 = (longlong)param_3 + (0x30 - (longlong)param_1);
-    lVar2 = (longlong)param_3 + (-0x10 - (longlong)param_1);
-    lVar3 = (longlong)param_3 + (0x10 - (longlong)param_1);
-    lVar4 = (longlong)param_3 + (0x38 - (longlong)param_1);
-    lVar5 = (longlong)param_3 + (0x40 - (longlong)param_1);
-    puVar9 = (ulong64 *)&(param_1->m_provider).field_0x10;
+  if (_First != _Last) {
+    lVar1 = (longlong)_Dest + (0x30 - (longlong)_First);
+    lVar2 = (longlong)_Dest + (-0x10 - (longlong)_First);
+    lVar3 = (longlong)_Dest + (0x10 - (longlong)_First);
+    lVar4 = (longlong)_Dest + (0x38 - (longlong)_First);
+    lVar5 = (longlong)_Dest + (0x40 - (longlong)_First);
+    puVar9 = (ulong64 *)&(_First->m_provider).field_0x10;
     do {
       pcVar7 = (contextual_search_broadcast *)(puVar9 + -6);
-      if (param_3 != pcVar7) {
+      if (_Dest != pcVar7) {
         if (7 < puVar9[-3]) {
           pcVar7 = *(contextual_search_broadcast **)&pcVar7->m_xboxUserId;
         }
         basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
-                  (&param_3->m_xboxUserId,(wchar_t *)pcVar7,puVar9[-4]);
+                  (&_Dest->m_xboxUserId,(wchar_t *)pcVar7,puVar9[-4]);
       }
       pbVar8 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
                (puVar9 + -2);
@@ -14546,12 +14525,12 @@ _Copy_unchecked<xbox::services::contextual_search::contextual_search_broadcast_*
                    *)((longlong)puVar9 + lVar5),
                   (unordered_map<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::hash<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::equal_to<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>_>
                    *)(puVar9 + 8));
-      param_3 = param_3 + 1;
+      _Dest = _Dest + 1;
       pcVar7 = (contextual_search_broadcast *)(puVar9 + 0x10);
       puVar9 = puVar9 + 0x16;
-    } while (pcVar7 != param_2);
+    } while (pcVar7 != _Last);
   }
-  return param_3;
+  return _Dest;
 }
 
 
@@ -14560,8 +14539,8 @@ _Copy_unchecked<xbox::services::contextual_search::contextual_search_broadcast_*
 contextual_search_configured_stat * __cdecl
 std::
 _Copy_unchecked<xbox::services::contextual_search::contextual_search_configured_stat_*,xbox::services::contextual_search::contextual_search_configured_stat_*>
-          (contextual_search_configured_stat *param_1,contextual_search_configured_stat *param_2,
-          contextual_search_configured_stat *param_3)
+          (contextual_search_configured_stat *_First,contextual_search_configured_stat *_Last,
+          contextual_search_configured_stat *_Dest)
 
 {
   longlong lVar1;
@@ -14578,25 +14557,25 @@ _Copy_unchecked<xbox::services::contextual_search::contextual_search_configured_
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar12;
   ulong64 *puVar13;
   
-  if (param_1 != param_2) {
-    lVar1 = (longlong)param_3 + (0x3c - (longlong)param_1);
-    lVar2 = (longlong)param_3 + (-0x10 - (longlong)param_1);
-    lVar3 = (longlong)param_3 + (0x40 - (longlong)param_1);
-    lVar4 = (longlong)param_3 + (0x10 - (longlong)param_1);
-    lVar8 = (longlong)param_3 + (0x80 - (longlong)param_1);
-    lVar5 = (longlong)param_3 + (0x18 - (longlong)param_1);
-    lVar6 = (longlong)param_3 + (0x38 - (longlong)param_1);
-    lVar7 = (longlong)param_3 + (0x39 - (longlong)param_1);
-    lVar10 = (longlong)param_3 + (0x88 - (longlong)param_1);
-    puVar13 = (ulong64 *)&(param_1->m_dataType).field_0x10;
+  if (_First != _Last) {
+    lVar1 = (longlong)_Dest + (0x3c - (longlong)_First);
+    lVar2 = (longlong)_Dest + (-0x10 - (longlong)_First);
+    lVar3 = (longlong)_Dest + (0x40 - (longlong)_First);
+    lVar4 = (longlong)_Dest + (0x10 - (longlong)_First);
+    lVar8 = (longlong)_Dest + (0x80 - (longlong)_First);
+    lVar5 = (longlong)_Dest + (0x18 - (longlong)_First);
+    lVar6 = (longlong)_Dest + (0x38 - (longlong)_First);
+    lVar7 = (longlong)_Dest + (0x39 - (longlong)_First);
+    lVar10 = (longlong)_Dest + (0x88 - (longlong)_First);
+    puVar13 = (ulong64 *)&(_First->m_dataType).field_0x10;
     do {
       pcVar11 = (contextual_search_configured_stat *)(puVar13 + -6);
-      if (param_3 != pcVar11) {
+      if (_Dest != pcVar11) {
         if (7 < puVar13[-3]) {
           pcVar11 = *(contextual_search_configured_stat **)&pcVar11->m_name;
         }
         basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
-                  (&param_3->m_name,(wchar_t *)pcVar11,puVar13[-4]);
+                  (&_Dest->m_name,(wchar_t *)pcVar11,puVar13[-4]);
       }
       pbVar12 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
                 (puVar13 + -2);
@@ -14631,14 +14610,14 @@ _Copy_unchecked<xbox::services::contextual_search::contextual_search_configured_
                    *)(lVar3 + (longlong)puVar13),
                   (unordered_map<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::hash<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::equal_to<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>_>
                    *)(puVar13 + 8));
-      param_3 = param_3 + 1;
+      _Dest = _Dest + 1;
       *(ulong64 *)(lVar8 + (longlong)puVar13) = puVar13[0x10];
       *(ulong64 *)(lVar10 + (longlong)puVar13) = puVar13[0x11];
       pcVar11 = (contextual_search_configured_stat *)(puVar13 + 0x12);
       puVar13 = puVar13 + 0x18;
-    } while (pcVar11 != param_2);
+    } while (pcVar11 != _Last);
   }
-  return param_3;
+  return _Dest;
 }
 
 
@@ -14647,8 +14626,8 @@ _Copy_unchecked<xbox::services::contextual_search::contextual_search_configured_
 contextual_search_game_clip_stat * __cdecl
 std::
 _Copy_unchecked<xbox::services::contextual_search::contextual_search_game_clip_stat_*,xbox::services::contextual_search::contextual_search_game_clip_stat_*>
-          (contextual_search_game_clip_stat *param_1,contextual_search_game_clip_stat *param_2,
-          contextual_search_game_clip_stat *param_3)
+          (contextual_search_game_clip_stat *_First,contextual_search_game_clip_stat *_Last,
+          contextual_search_game_clip_stat *_Dest)
 
 {
   longlong lVar1;
@@ -14660,20 +14639,20 @@ _Copy_unchecked<xbox::services::contextual_search::contextual_search_game_clip_s
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar7;
   ulong64 *puVar8;
   
-  if (param_1 != param_2) {
-    lVar1 = (longlong)param_3 + (-0x10 - (longlong)param_1);
-    lVar2 = (longlong)param_3 + (0x10 - (longlong)param_1);
-    lVar3 = (longlong)param_3 + (0x30 - (longlong)param_1);
-    lVar4 = (longlong)param_3 + (0x50 - (longlong)param_1);
-    puVar8 = (ulong64 *)&(param_1->m_value).field_0x10;
+  if (_First != _Last) {
+    lVar1 = (longlong)_Dest + (-0x10 - (longlong)_First);
+    lVar2 = (longlong)_Dest + (0x10 - (longlong)_First);
+    lVar3 = (longlong)_Dest + (0x30 - (longlong)_First);
+    lVar4 = (longlong)_Dest + (0x50 - (longlong)_First);
+    puVar8 = (ulong64 *)&(_First->m_value).field_0x10;
     do {
       pcVar6 = (contextual_search_game_clip_stat *)(puVar8 + -6);
-      if (param_3 != pcVar6) {
+      if (_Dest != pcVar6) {
         if (7 < puVar8[-3]) {
           pcVar6 = *(contextual_search_game_clip_stat **)&pcVar6->m_statName;
         }
         basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
-                  (&param_3->m_statName,(wchar_t *)pcVar6,puVar8[-4]);
+                  (&_Dest->m_statName,(wchar_t *)pcVar6,puVar8[-4]);
       }
       pbVar7 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
                (puVar8 + -2);
@@ -14723,12 +14702,12 @@ _Copy_unchecked<xbox::services::contextual_search::contextual_search_game_clip_s
         basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
                   (pbVar5,(wchar_t *)pbVar7,puVar8[0xc]);
       }
-      param_3 = param_3 + 1;
+      _Dest = _Dest + 1;
       pcVar6 = (contextual_search_game_clip_stat *)(puVar8 + 0xe);
       puVar8 = puVar8 + 0x14;
-    } while (pcVar6 != param_2);
+    } while (pcVar6 != _Last);
   }
-  return param_3;
+  return _Dest;
 }
 
 
@@ -14737,24 +14716,23 @@ _Copy_unchecked<xbox::services::contextual_search::contextual_search_game_clip_s
 contextual_search_game_clip_thumbnail * __cdecl
 std::
 _Copy_unchecked<xbox::services::contextual_search::contextual_search_game_clip_thumbnail_*,xbox::services::contextual_search::contextual_search_game_clip_thumbnail_*>
-          (contextual_search_game_clip_thumbnail *param_1,
-          contextual_search_game_clip_thumbnail *param_2,
-          contextual_search_game_clip_thumbnail *param_3)
+          (contextual_search_game_clip_thumbnail *_First,
+          contextual_search_game_clip_thumbnail *_Last,contextual_search_game_clip_thumbnail *_Dest)
 
 {
   longlong lVar1;
   
-  if (param_1 != param_2) {
-    lVar1 = (longlong)param_1 - (longlong)param_3;
+  if (_First != _Last) {
+    lVar1 = (longlong)_First - (longlong)_Dest;
     do {
-      web::uri::operator=(&param_3->m_url,(uri *)(lVar1 + (longlong)param_3));
-      param_3->m_fileSize = *(ulong64 *)(lVar1 + 0xe8 + (longlong)param_3);
-      param_3->m_thumbnailType =
-           *(contextual_search_game_clip_thumbnail_type *)(lVar1 + 0xf0 + (longlong)param_3);
-      param_3 = param_3 + 1;
-    } while ((contextual_search_game_clip_thumbnail *)(lVar1 + (longlong)param_3) != param_2);
+      web::uri::operator=(&_Dest->m_url,(uri *)(lVar1 + (longlong)_Dest));
+      _Dest->m_fileSize = *(ulong64 *)(lVar1 + 0xe8 + (longlong)_Dest);
+      _Dest->m_thumbnailType =
+           *(contextual_search_game_clip_thumbnail_type *)(lVar1 + 0xf0 + (longlong)_Dest);
+      _Dest = _Dest + 1;
+    } while ((contextual_search_game_clip_thumbnail *)(lVar1 + (longlong)_Dest) != _Last);
   }
-  return param_3;
+  return _Dest;
 }
 
 
@@ -14763,25 +14741,23 @@ _Copy_unchecked<xbox::services::contextual_search::contextual_search_game_clip_t
 contextual_search_game_clip_uri_info * __cdecl
 std::
 _Copy_unchecked<xbox::services::contextual_search::contextual_search_game_clip_uri_info_*,xbox::services::contextual_search::contextual_search_game_clip_uri_info_*>
-          (contextual_search_game_clip_uri_info *param_1,
-          contextual_search_game_clip_uri_info *param_2,
-          contextual_search_game_clip_uri_info *param_3)
+          (contextual_search_game_clip_uri_info *_First,contextual_search_game_clip_uri_info *_Last,
+          contextual_search_game_clip_uri_info *_Dest)
 
 {
   longlong lVar1;
   
-  if (param_1 != param_2) {
-    lVar1 = (longlong)param_1 - (longlong)param_3;
+  if (_First != _Last) {
+    lVar1 = (longlong)_First - (longlong)_Dest;
     do {
-      web::uri::operator=(&param_3->m_url,(uri *)(lVar1 + (longlong)param_3));
-      param_3->m_fileSize = *(ulong64 *)(lVar1 + 0xe8 + (longlong)param_3);
-      param_3->m_uriType =
-           *(contextual_search_game_clip_uri_type *)(lVar1 + 0xf0 + (longlong)param_3);
-      (param_3->m_expiration).m_interval = *(ulong64 *)(lVar1 + 0xf8 + (longlong)param_3);
-      param_3 = param_3 + 1;
-    } while ((contextual_search_game_clip_uri_info *)(lVar1 + (longlong)param_3) != param_2);
+      web::uri::operator=(&_Dest->m_url,(uri *)(lVar1 + (longlong)_Dest));
+      _Dest->m_fileSize = *(ulong64 *)(lVar1 + 0xe8 + (longlong)_Dest);
+      _Dest->m_uriType = *(contextual_search_game_clip_uri_type *)(lVar1 + 0xf0 + (longlong)_Dest);
+      (_Dest->m_expiration).m_interval = *(ulong64 *)(lVar1 + 0xf8 + (longlong)_Dest);
+      _Dest = _Dest + 1;
+    } while ((contextual_search_game_clip_uri_info *)(lVar1 + (longlong)_Dest) != _Last);
   }
-  return param_3;
+  return _Dest;
 }
 
 
@@ -14792,66 +14768,66 @@ Concurrency::
 task_completion_event<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>
 ::_RegisterTask(task_completion_event<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>
                 *this,shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>_>
-                      *param_1)
+                      *_TaskParam)
 
 {
   int *piVar1;
   vector<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>_>,std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>_>_>_>
   *this_00;
   shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>_>
-  *psVar2;
-  int iVar3;
-  longlong lVar4;
-  int iVar5;
+  *_Whereptr;
+  int iVar2;
+  longlong lVar3;
+  int iVar4;
   xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>
   local_50;
   
-  iVar5 = 0;
-  lVar4 = *(longlong *)&this->_M_Impl + 0x18;
-  iVar3 = _Mtx_lock(lVar4);
-  if (iVar3 != 0) {
-    std::_Throw_C_error(iVar3);
+  iVar4 = 0;
+  lVar3 = *(longlong *)&this->_M_Impl + 0x18;
+  iVar2 = _Mtx_lock(lVar3);
+  if (iVar2 != 0) {
+    std::_Throw_C_error(iVar2);
   }
   this_00 = *(vector<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>_>,std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>_>_>_>
               **)&this->_M_Impl;
   if (*(longlong *)&this_00[7].field_0x8 == 0) {
     if (*(char *)(this_00 + 8) == '\0') {
-      psVar2 = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>_>
-                 **)&this_00->field_0x8;
+      _Whereptr = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>_>
+                    **)&this_00->field_0x8;
       if (*(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>_>
-            **)&this_00->field_0x10 == psVar2) {
+            **)&this_00->field_0x10 == _Whereptr) {
         std::
         vector<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>_>,std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>_>_>_>
         ::
         _Emplace_reallocate<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>_>_const_&>
-                  (this_00,psVar2,param_1);
+                  (this_00,_Whereptr,_TaskParam);
       }
       else {
-        *(undefined8 *)psVar2 = 0;
-        *(undefined8 *)&psVar2->field_0x8 = 0;
-        if (*(longlong *)&param_1->field_0x8 != 0) {
+        *(undefined8 *)_Whereptr = 0;
+        *(undefined8 *)&_Whereptr->field_0x8 = 0;
+        if (*(longlong *)&_TaskParam->field_0x8 != 0) {
           LOCK();
-          piVar1 = (int *)(*(longlong *)&param_1->field_0x8 + 8);
+          piVar1 = (int *)(*(longlong *)&_TaskParam->field_0x8 + 8);
           *piVar1 = *piVar1 + 1;
           UNLOCK();
         }
-        *(undefined8 *)psVar2 = *(undefined8 *)param_1;
-        *(undefined8 *)&psVar2->field_0x8 = *(undefined8 *)&param_1->field_0x8;
+        *(undefined8 *)_Whereptr = *(undefined8 *)_TaskParam;
+        *(undefined8 *)&_Whereptr->field_0x8 = *(undefined8 *)&_TaskParam->field_0x8;
         *(longlong *)&this_00->field_0x8 = *(longlong *)&this_00->field_0x8 + 0x10;
       }
     }
     else {
-      iVar5 = 1;
+      iVar4 = 1;
     }
   }
   else {
-    iVar5 = 2;
+    iVar4 = 2;
   }
-  iVar3 = _Mtx_unlock(lVar4);
-  if (iVar3 != 0) {
-    std::_Throw_C_error(iVar3);
+  iVar2 = _Mtx_unlock(lVar3);
+  if (iVar2 != 0) {
+    std::_Throw_C_error(iVar2);
   }
-  if (iVar5 == 1) {
+  if (iVar4 == 1) {
     xbox::services::
     xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>
     ::
@@ -14863,11 +14839,11 @@ task_completion_event<xbox::services::xbox_live_result<std::vector<xbox::service
     _Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>
     ::_FinalizeAndRunContinuations
               (*(_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>
-                 **)param_1,&local_50);
+                 **)_TaskParam,&local_50);
   }
-  else if (iVar5 == 2) {
-    (**(code **)(**(longlong **)param_1 + 8))
-              (*(longlong **)param_1,1,1,1,*(longlong *)&this->_M_Impl + 0xb0);
+  else if (iVar4 == 2) {
+    (**(code **)(**(longlong **)_TaskParam + 8))
+              (*(longlong **)_TaskParam,1,1,1,*(longlong *)&this->_M_Impl + 0xb0);
   }
   return;
 }
@@ -14880,65 +14856,65 @@ Concurrency::
 task_completion_event<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>
 ::_RegisterTask(task_completion_event<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>
                 *this,shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>_>
-                      *param_1)
+                      *_TaskParam)
 
 {
   int *piVar1;
   vector<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>_>,std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>_>_>_>
   *this_00;
   shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>_>
-  *psVar2;
-  int iVar3;
-  longlong lVar4;
-  int iVar5;
+  *_Whereptr;
+  int iVar2;
+  longlong lVar3;
+  int iVar4;
   xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result> local_90;
   
-  iVar5 = 0;
-  lVar4 = *(longlong *)&this->_M_Impl + 0x18;
-  iVar3 = _Mtx_lock(lVar4);
-  if (iVar3 != 0) {
-    std::_Throw_C_error(iVar3);
+  iVar4 = 0;
+  lVar3 = *(longlong *)&this->_M_Impl + 0x18;
+  iVar2 = _Mtx_lock(lVar3);
+  if (iVar2 != 0) {
+    std::_Throw_C_error(iVar2);
   }
   this_00 = *(vector<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>_>,std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>_>_>_>
               **)&this->_M_Impl;
   if (*(longlong *)&this_00[9].field_0x10 == 0) {
     if (this_00[10].field_0x8 == '\0') {
-      psVar2 = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>_>
-                 **)&this_00->field_0x8;
+      _Whereptr = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>_>
+                    **)&this_00->field_0x8;
       if (*(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>_>
-            **)&this_00->field_0x10 == psVar2) {
+            **)&this_00->field_0x10 == _Whereptr) {
         std::
         vector<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>_>,std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>_>_>_>
         ::
         _Emplace_reallocate<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>_>_const_&>
-                  (this_00,psVar2,param_1);
+                  (this_00,_Whereptr,_TaskParam);
       }
       else {
-        *(undefined8 *)psVar2 = 0;
-        *(undefined8 *)&psVar2->field_0x8 = 0;
-        if (*(longlong *)&param_1->field_0x8 != 0) {
+        *(undefined8 *)_Whereptr = 0;
+        *(undefined8 *)&_Whereptr->field_0x8 = 0;
+        if (*(longlong *)&_TaskParam->field_0x8 != 0) {
           LOCK();
-          piVar1 = (int *)(*(longlong *)&param_1->field_0x8 + 8);
+          piVar1 = (int *)(*(longlong *)&_TaskParam->field_0x8 + 8);
           *piVar1 = *piVar1 + 1;
           UNLOCK();
         }
-        *(undefined8 *)psVar2 = *(undefined8 *)param_1;
-        *(undefined8 *)&psVar2->field_0x8 = *(undefined8 *)&param_1->field_0x8;
+        *(undefined8 *)_Whereptr = *(undefined8 *)_TaskParam;
+        *(undefined8 *)&_Whereptr->field_0x8 = *(undefined8 *)&_TaskParam->field_0x8;
         *(longlong *)&this_00->field_0x8 = *(longlong *)&this_00->field_0x8 + 0x10;
       }
     }
     else {
-      iVar5 = 1;
+      iVar4 = 1;
     }
   }
   else {
-    iVar5 = 2;
+    iVar4 = 2;
   }
-  iVar3 = _Mtx_unlock(lVar4);
-  if (iVar3 != 0) {
-    std::_Throw_C_error(iVar3);
+  iVar2 = _Mtx_unlock(lVar3);
+  if (iVar2 != 0) {
+    std::_Throw_C_error(iVar2);
   }
-  if (iVar5 == 1) {
+  if (iVar4 == 1) {
     xbox::services::
     xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>::
     xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>
@@ -14949,11 +14925,11 @@ task_completion_event<xbox::services::xbox_live_result<xbox::services::contextua
     _Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>
     ::_FinalizeAndRunContinuations
               (*(_Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>
-                 **)param_1,&local_90);
+                 **)_TaskParam,&local_90);
   }
-  else if (iVar5 == 2) {
-    (**(code **)(**(longlong **)param_1 + 8))
-              (*(longlong **)param_1,1,1,1,*(longlong *)&this->_M_Impl + 0xe8);
+  else if (iVar4 == 2) {
+    (**(code **)(**(longlong **)_TaskParam + 8))
+              (*(longlong **)_TaskParam,1,1,1,*(longlong *)&this->_M_Impl + 0xe8);
   }
   return;
 }
@@ -14965,7 +14941,7 @@ void __cdecl
 Concurrency::details::
 _ValidateTaskConstructorArgs<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>,Concurrency::task_completion_event<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>_>
           (task_completion_event<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>
-           *param_1)
+           *_Param)
 
 {
   return;
@@ -14978,7 +14954,7 @@ void __cdecl
 Concurrency::details::
 _ValidateTaskConstructorArgs<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>,Concurrency::task_completion_event<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>_>
           (task_completion_event<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>
-           *param_1)
+           *_Param)
 
 {
   return;
@@ -14995,7 +14971,7 @@ task<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_sea
 task<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_><Concurrency::task_completion_event<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>_>
           (task<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>
            *this,task_completion_event<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>
-                 *param_1,task_options *param_2)
+                 *_Param,task_options *_TaskOptions)
 
 {
   int *piVar1;
@@ -15005,10 +14981,10 @@ task<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_sea
   _CancellationTokenState *p_Var5;
   longlong *plVar6;
   void *pvVar7;
-  _CancellationTokenState *p_Var8;
-  _TaskCreationCallstack *p_Var9;
-  ulonglong uVar10;
-  bool bVar11;
+  _CancellationTokenState *_Ct;
+  _TaskCreationCallstack *__that;
+  ulonglong uVar8;
+  bool bVar9;
   scheduler_ptr local_a0;
   undefined1 local_88 [8];
   undefined1 local_80 [16];
@@ -15018,7 +14994,7 @@ task<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_sea
   
   *(undefined8 *)&this->_M_Impl = 0;
   *(undefined8 *)&(this->_M_Impl).field_0x8 = 0;
-  lVar4 = *(longlong *)&(param_2->_M_Scheduler)._M_sharedScheduler.field_0x8;
+  lVar4 = *(longlong *)&(_TaskOptions->_M_Scheduler)._M_sharedScheduler.field_0x8;
   local_a0._M_sharedScheduler._8_8_ = 0;
   if (lVar4 != 0) {
     LOCK();
@@ -15026,21 +15002,22 @@ task<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_sea
     *piVar1 = *piVar1 + 1;
     UNLOCK();
     local_a0._M_sharedScheduler._8_8_ =
-         *(undefined8 *)&(param_2->_M_Scheduler)._M_sharedScheduler.field_0x8;
+         *(undefined8 *)&(_TaskOptions->_M_Scheduler)._M_sharedScheduler.field_0x8;
   }
-  local_a0._M_sharedScheduler._0_8_ = *(undefined8 *)&(param_2->_M_Scheduler)._M_sharedScheduler;
-  local_a0._M_scheduler = (param_2->_M_Scheduler)._M_scheduler;
-  p_Var5 = (param_2->_M_CancellationToken)._M_Impl;
+  local_a0._M_sharedScheduler._0_8_ =
+       *(undefined8 *)&(_TaskOptions->_M_Scheduler)._M_sharedScheduler;
+  local_a0._M_scheduler = (_TaskOptions->_M_Scheduler)._M_scheduler;
+  p_Var5 = (_TaskOptions->_M_CancellationToken)._M_Impl;
   if (p_Var5 == (_CancellationTokenState *)0x0) {
-    p_Var8 = (_CancellationTokenState *)0x2;
+    _Ct = (_CancellationTokenState *)0x2;
   }
   else {
     LOCK();
     *(int *)&p_Var5->_padding_ = (int)p_Var5->_padding_ + 1;
     UNLOCK();
-    p_Var8 = p_Var5;
+    _Ct = p_Var5;
   }
-  _CreateImpl(this,p_Var8,&local_a0);
+  _CreateImpl(this,_Ct,&local_a0);
   if (p_Var5 != (_CancellationTokenState *)0x0) {
     LOCK();
     plVar6 = &p_Var5->_padding_;
@@ -15051,50 +15028,51 @@ task<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_sea
       (**(code **)(p_Var5->_padding_ + 8))(p_Var5);
     }
   }
-  bVar11 = (param_2->_M_InternalTaskOptions)._M_hasPresetCreationCallstack == false;
-  if (bVar11) {
+  bVar9 = (_TaskOptions->_M_InternalTaskOptions)._M_hasPresetCreationCallstack == false;
+  if (bVar9) {
     local_80 = (undefined1  [16])0x0;
     local_70 = 0;
-    p_Var9 = (_TaskCreationCallstack *)local_88;
+    __that = (_TaskCreationCallstack *)local_88;
   }
   else {
     local_68 = (undefined1  [8])
-               (param_2->_M_InternalTaskOptions)._M_presetCreationCallstack._M_SingleFrame;
+               (_TaskOptions->_M_InternalTaskOptions)._M_presetCreationCallstack._M_SingleFrame;
     std::vector<void_*,std::allocator<void_*>_>::vector<void_*,std::allocator<void_*>_>
-              (&local_60,&(param_2->_M_InternalTaskOptions)._M_presetCreationCallstack._M_frames);
-    p_Var9 = (_TaskCreationCallstack *)local_68;
+              (&local_60,
+               &(_TaskOptions->_M_InternalTaskOptions)._M_presetCreationCallstack._M_frames);
+    __that = (_TaskCreationCallstack *)local_68;
   }
   Concurrency::details::_TaskCreationCallstack::operator=
-            ((_TaskCreationCallstack *)(*(longlong *)&this->_M_Impl + 0x140),p_Var9);
-  if ((bVar11) && ((void *)local_80._0_8_ != (void *)0x0)) {
-    uVar10 = (local_70 - local_80._0_8_ >> 3) * 8;
+            ((_TaskCreationCallstack *)(*(longlong *)&this->_M_Impl + 0x140),__that);
+  if ((bVar9) && ((void *)local_80._0_8_ != (void *)0x0)) {
+    uVar8 = (local_70 - local_80._0_8_ >> 3) * 8;
     pvVar7 = (void *)local_80._0_8_;
-    if (0xfff < uVar10) {
-      uVar10 = uVar10 + 0x27;
+    if (0xfff < uVar8) {
+      uVar8 = uVar8 + 0x27;
       pvVar7 = *(void **)(local_80._0_8_ + -8);
       if (0x1f < (ulonglong)(local_80._0_8_ + (-8 - (longlong)pvVar7))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar7,uVar10);
+    ::operator_delete(pvVar7,uVar8);
   }
-  if ((!bVar11) && ((void *)local_60._0_8_ != (void *)0x0)) {
-    uVar10 = ((longlong)(local_60._16_8_ - local_60._0_8_) >> 3) * 8;
+  if ((!bVar9) && ((void *)local_60._0_8_ != (void *)0x0)) {
+    uVar8 = ((longlong)(local_60._16_8_ - local_60._0_8_) >> 3) * 8;
     pvVar7 = (void *)local_60._0_8_;
-    if (0xfff < uVar10) {
-      uVar10 = uVar10 + 0x27;
+    if (0xfff < uVar8) {
+      uVar8 = uVar8 + 0x27;
       pvVar7 = *(void **)(local_60._0_8_ + -8);
       if (0x1f < (ulonglong)(local_60._0_8_ + (-8 - (longlong)pvVar7))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar7,uVar10);
+    ::operator_delete(pvVar7,uVar8);
   }
   task_completion_event<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>
-  ::_RegisterTask(param_1,&this->_M_Impl);
-  plVar6 = *(longlong **)&(param_1->_M_Impl).field_0x8;
+  ::_RegisterTask(_Param,&this->_M_Impl);
+  plVar6 = *(longlong **)&(_Param->_M_Impl).field_0x8;
   if (plVar6 != (longlong *)0x0) {
     LOCK();
     plVar2 = plVar6 + 1;
@@ -15127,7 +15105,7 @@ task<xbox::services::xbox_live_result<xbox::services::contextual_search::context
 task<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_><Concurrency::task_completion_event<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>_>
           (task<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>
            *this,task_completion_event<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>
-                 *param_1,task_options *param_2)
+                 *_Param,task_options *_TaskOptions)
 
 {
   int *piVar1;
@@ -15137,10 +15115,10 @@ task<xbox::services::xbox_live_result<xbox::services::contextual_search::context
   _CancellationTokenState *p_Var5;
   longlong *plVar6;
   void *pvVar7;
-  _CancellationTokenState *p_Var8;
-  _TaskCreationCallstack *p_Var9;
-  ulonglong uVar10;
-  bool bVar11;
+  _CancellationTokenState *_Ct;
+  _TaskCreationCallstack *__that;
+  ulonglong uVar8;
+  bool bVar9;
   scheduler_ptr local_a0;
   undefined1 local_88 [8];
   undefined1 local_80 [16];
@@ -15150,7 +15128,7 @@ task<xbox::services::xbox_live_result<xbox::services::contextual_search::context
   
   *(undefined8 *)&this->_M_Impl = 0;
   *(undefined8 *)&(this->_M_Impl).field_0x8 = 0;
-  lVar4 = *(longlong *)&(param_2->_M_Scheduler)._M_sharedScheduler.field_0x8;
+  lVar4 = *(longlong *)&(_TaskOptions->_M_Scheduler)._M_sharedScheduler.field_0x8;
   local_a0._M_sharedScheduler._8_8_ = 0;
   if (lVar4 != 0) {
     LOCK();
@@ -15158,21 +15136,22 @@ task<xbox::services::xbox_live_result<xbox::services::contextual_search::context
     *piVar1 = *piVar1 + 1;
     UNLOCK();
     local_a0._M_sharedScheduler._8_8_ =
-         *(undefined8 *)&(param_2->_M_Scheduler)._M_sharedScheduler.field_0x8;
+         *(undefined8 *)&(_TaskOptions->_M_Scheduler)._M_sharedScheduler.field_0x8;
   }
-  local_a0._M_sharedScheduler._0_8_ = *(undefined8 *)&(param_2->_M_Scheduler)._M_sharedScheduler;
-  local_a0._M_scheduler = (param_2->_M_Scheduler)._M_scheduler;
-  p_Var5 = (param_2->_M_CancellationToken)._M_Impl;
+  local_a0._M_sharedScheduler._0_8_ =
+       *(undefined8 *)&(_TaskOptions->_M_Scheduler)._M_sharedScheduler;
+  local_a0._M_scheduler = (_TaskOptions->_M_Scheduler)._M_scheduler;
+  p_Var5 = (_TaskOptions->_M_CancellationToken)._M_Impl;
   if (p_Var5 == (_CancellationTokenState *)0x0) {
-    p_Var8 = (_CancellationTokenState *)0x2;
+    _Ct = (_CancellationTokenState *)0x2;
   }
   else {
     LOCK();
     *(int *)&p_Var5->_padding_ = (int)p_Var5->_padding_ + 1;
     UNLOCK();
-    p_Var8 = p_Var5;
+    _Ct = p_Var5;
   }
-  _CreateImpl(this,p_Var8,&local_a0);
+  _CreateImpl(this,_Ct,&local_a0);
   if (p_Var5 != (_CancellationTokenState *)0x0) {
     LOCK();
     plVar6 = &p_Var5->_padding_;
@@ -15183,50 +15162,51 @@ task<xbox::services::xbox_live_result<xbox::services::contextual_search::context
       (**(code **)(p_Var5->_padding_ + 8))(p_Var5);
     }
   }
-  bVar11 = (param_2->_M_InternalTaskOptions)._M_hasPresetCreationCallstack == false;
-  if (bVar11) {
+  bVar9 = (_TaskOptions->_M_InternalTaskOptions)._M_hasPresetCreationCallstack == false;
+  if (bVar9) {
     local_80 = (undefined1  [16])0x0;
     local_70 = 0;
-    p_Var9 = (_TaskCreationCallstack *)local_88;
+    __that = (_TaskCreationCallstack *)local_88;
   }
   else {
     local_68 = (undefined1  [8])
-               (param_2->_M_InternalTaskOptions)._M_presetCreationCallstack._M_SingleFrame;
+               (_TaskOptions->_M_InternalTaskOptions)._M_presetCreationCallstack._M_SingleFrame;
     std::vector<void_*,std::allocator<void_*>_>::vector<void_*,std::allocator<void_*>_>
-              (&local_60,&(param_2->_M_InternalTaskOptions)._M_presetCreationCallstack._M_frames);
-    p_Var9 = (_TaskCreationCallstack *)local_68;
+              (&local_60,
+               &(_TaskOptions->_M_InternalTaskOptions)._M_presetCreationCallstack._M_frames);
+    __that = (_TaskCreationCallstack *)local_68;
   }
   Concurrency::details::_TaskCreationCallstack::operator=
-            ((_TaskCreationCallstack *)(*(longlong *)&this->_M_Impl + 0x140),p_Var9);
-  if ((bVar11) && ((void *)local_80._0_8_ != (void *)0x0)) {
-    uVar10 = (local_70 - local_80._0_8_ >> 3) * 8;
+            ((_TaskCreationCallstack *)(*(longlong *)&this->_M_Impl + 0x140),__that);
+  if ((bVar9) && ((void *)local_80._0_8_ != (void *)0x0)) {
+    uVar8 = (local_70 - local_80._0_8_ >> 3) * 8;
     pvVar7 = (void *)local_80._0_8_;
-    if (0xfff < uVar10) {
-      uVar10 = uVar10 + 0x27;
+    if (0xfff < uVar8) {
+      uVar8 = uVar8 + 0x27;
       pvVar7 = *(void **)(local_80._0_8_ + -8);
       if (0x1f < (ulonglong)(local_80._0_8_ + (-8 - (longlong)pvVar7))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar7,uVar10);
+    ::operator_delete(pvVar7,uVar8);
   }
-  if ((!bVar11) && ((void *)local_60._0_8_ != (void *)0x0)) {
-    uVar10 = ((longlong)(local_60._16_8_ - local_60._0_8_) >> 3) * 8;
+  if ((!bVar9) && ((void *)local_60._0_8_ != (void *)0x0)) {
+    uVar8 = ((longlong)(local_60._16_8_ - local_60._0_8_) >> 3) * 8;
     pvVar7 = (void *)local_60._0_8_;
-    if (0xfff < uVar10) {
-      uVar10 = uVar10 + 0x27;
+    if (0xfff < uVar8) {
+      uVar8 = uVar8 + 0x27;
       pvVar7 = *(void **)(local_60._0_8_ + -8);
       if (0x1f < (ulonglong)(local_60._0_8_ + (-8 - (longlong)pvVar7))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar7,uVar10);
+    ::operator_delete(pvVar7,uVar8);
   }
   task_completion_event<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>
-  ::_RegisterTask(param_1,&this->_M_Impl);
-  plVar6 = *(longlong **)&(param_1->_M_Impl).field_0x8;
+  ::_RegisterTask(_Param,&this->_M_Impl);
+  plVar6 = *(longlong **)&(_Param->_M_Impl).field_0x8;
   if (plVar6 != (longlong *)0x0) {
     LOCK();
     plVar2 = plVar6 + 1;
@@ -15817,7 +15797,7 @@ then<<lambda_4864dd287f1bdfa14e3130006f890c9e>_>
   longlong lVar4;
   undefined8 uVar5;
   shared_ptr<Concurrency::scheduler_interface> *psVar6;
-  <lambda_4864dd287f1bdfa14e3130006f890c9e> *this_00;
+  <lambda_4864dd287f1bdfa14e3130006f890c9e> *<_Args_0>;
   _Func_impl_no_alloc<<lambda_4864dd287f1bdfa14e3130006f890c9e>,xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>,std::shared_ptr<xbox::services::http_call_response>_>
   *p_Var7;
   void *pvVar8;
@@ -15926,16 +15906,17 @@ then<<lambda_4864dd287f1bdfa14e3130006f890c9e>_>
         }
       }
     }
-    this_00 = <lambda_4864dd287f1bdfa14e3130006f890c9e>::<lambda_4864dd287f1bdfa14e3130006f890c9e>
-                        (&local_c8,param_1);
+    <_Args_0> = <lambda_4864dd287f1bdfa14e3130006f890c9e>::<lambda_4864dd287f1bdfa14e3130006f890c9e>
+                          (&local_c8,param_1);
     local_50._0_4_ = 0;
     local_50._4_4_ = 0;
-    local_1e8 = this_00;
+    local_1e8 = <_Args_0>;
     p_Var7 = std::
              _Global_new<std::_Func_impl_no_alloc<<lambda_4864dd287f1bdfa14e3130006f890c9e>,xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>,std::shared_ptr<xbox::services::http_call_response>_>,<lambda_4864dd287f1bdfa14e3130006f890c9e>_>
-                       (this_00);
+                       (<_Args_0>);
     local_50 = p_Var7;
-    <lambda_4864dd287f1bdfa14e3130006f890c9e>::~<lambda_4864dd287f1bdfa14e3130006f890c9e>(this_00);
+    <lambda_4864dd287f1bdfa14e3130006f890c9e>::~<lambda_4864dd287f1bdfa14e3130006f890c9e>(<_Args_0>)
+    ;
     _ThenImpl<std::shared_ptr<xbox::services::http_call_response>,std::function<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>___cdecl(std::shared_ptr<xbox::services::http_call_response>)>_>
               (this,__return_storage_ptr__,
                (function<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>___cdecl(std::shared_ptr<xbox::services::http_call_response>)>
@@ -16369,7 +16350,7 @@ task<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_sea
   error_category *peVar2;
   task_group_status tVar3;
   int iVar4;
-  char *pcVar5;
+  char *_Ptr;
   forward_iterator_tag local_res8;
   task_canceled local_30;
   
@@ -16416,13 +16397,13 @@ task<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_sea
     peVar2 = *(error_category **)(lVar1 + 400);
     *(undefined8 *)&__return_storage_ptr__->m_errorCode = *(undefined8 *)(lVar1 + 0x188);
     (__return_storage_ptr__->m_errorCode)._Mycat = peVar2;
-    pcVar5 = (char *)(lVar1 + 0x198);
-    if (this_00 != (basic_string<char,std::char_traits<char>,std::allocator<char>_> *)pcVar5) {
+    _Ptr = (char *)(lVar1 + 0x198);
+    if (this_00 != (basic_string<char,std::char_traits<char>,std::allocator<char>_> *)_Ptr) {
       if (0xf < *(ulonglong *)(lVar1 + 0x1b0)) {
-        pcVar5 = *(char **)pcVar5;
+        _Ptr = *(char **)_Ptr;
       }
       std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::assign
-                (this_00,pcVar5,*(ulong64 *)(lVar1 + 0x1a8));
+                (this_00,_Ptr,*(ulong64 *)(lVar1 + 0x1a8));
     }
     return __return_storage_ptr__;
   }
@@ -16438,7 +16419,7 @@ void __thiscall
 Concurrency::
 task<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>
 ::_CreateImpl(task<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>
-              *this,_CancellationTokenState *param_1,scheduler_ptr *param_2)
+              *this,_CancellationTokenState *_Ct,scheduler_ptr *_Scheduler)
 
 {
   int *piVar1;
@@ -16455,21 +16436,21 @@ task<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_sea
   undefined1 local_50 [16];
   scheduler_ptr local_40;
   
-  lVar4 = *(longlong *)&(param_2->_M_sharedScheduler).field_0x8;
+  lVar4 = *(longlong *)&(_Scheduler->_M_sharedScheduler).field_0x8;
   local_40._M_sharedScheduler._8_8_ = 0;
   if (lVar4 != 0) {
     LOCK();
     piVar1 = (int *)(lVar4 + 8);
     *piVar1 = *piVar1 + 1;
     UNLOCK();
-    local_40._M_sharedScheduler._8_8_ = *(undefined8 *)&(param_2->_M_sharedScheduler).field_0x8;
+    local_40._M_sharedScheduler._8_8_ = *(undefined8 *)&(_Scheduler->_M_sharedScheduler).field_0x8;
   }
-  local_40._M_sharedScheduler._0_8_ = *(undefined8 *)&param_2->_M_sharedScheduler;
-  local_40._M_scheduler = param_2->_M_scheduler;
+  local_40._M_sharedScheduler._0_8_ = *(undefined8 *)&_Scheduler->_M_sharedScheduler;
+  local_40._M_scheduler = _Scheduler->_M_scheduler;
   psVar8 = Concurrency::details::
            _Task_ptr<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>
            ::_Make((shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>_>
-                    *)local_50,param_1,&local_40);
+                    *)local_50,_Ct,&local_40);
   uVar5 = *(undefined8 *)psVar8;
   uVar6 = *(undefined8 *)&psVar8->field_0x8;
   *(undefined8 *)psVar8 = 0;
@@ -16513,7 +16494,7 @@ task<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_sea
       }
     }
   }
-  if (param_1 != (_CancellationTokenState *)0x2) {
+  if (_Ct != (_CancellationTokenState *)0x2) {
     lVar4 = *(longlong *)&(this->_M_Impl).field_0x8;
     uStack_58 = 0;
     if (lVar4 != 0) {
@@ -16528,7 +16509,7 @@ task<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_sea
               (*(_Task_impl_base **)&this->_M_Impl,
                (weak_ptr<Concurrency::details::_Task_impl_base> *)&local_60);
   }
-  plVar7 = *(longlong **)&(param_2->_M_sharedScheduler).field_0x8;
+  plVar7 = *(longlong **)&(_Scheduler->_M_sharedScheduler).field_0x8;
   if (plVar7 != (longlong *)0x0) {
     LOCK();
     plVar2 = plVar7 + 1;
@@ -16557,7 +16538,7 @@ void __thiscall
 Concurrency::
 task<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_configured_stat,std::allocator<xbox::services::contextual_search::contextual_search_configured_stat>_>_>_>
 ::_CreateImpl(task<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_configured_stat,std::allocator<xbox::services::contextual_search::contextual_search_configured_stat>_>_>_>
-              *this,_CancellationTokenState *param_1,scheduler_ptr *param_2)
+              *this,_CancellationTokenState *_Ct,scheduler_ptr *_Scheduler)
 
 {
   int *piVar1;
@@ -16574,21 +16555,21 @@ task<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_sea
   undefined1 local_50 [16];
   scheduler_ptr local_40;
   
-  lVar4 = *(longlong *)&(param_2->_M_sharedScheduler).field_0x8;
+  lVar4 = *(longlong *)&(_Scheduler->_M_sharedScheduler).field_0x8;
   local_40._M_sharedScheduler._8_8_ = 0;
   if (lVar4 != 0) {
     LOCK();
     piVar1 = (int *)(lVar4 + 8);
     *piVar1 = *piVar1 + 1;
     UNLOCK();
-    local_40._M_sharedScheduler._8_8_ = *(undefined8 *)&(param_2->_M_sharedScheduler).field_0x8;
+    local_40._M_sharedScheduler._8_8_ = *(undefined8 *)&(_Scheduler->_M_sharedScheduler).field_0x8;
   }
-  local_40._M_sharedScheduler._0_8_ = *(undefined8 *)&param_2->_M_sharedScheduler;
-  local_40._M_scheduler = param_2->_M_scheduler;
+  local_40._M_sharedScheduler._0_8_ = *(undefined8 *)&_Scheduler->_M_sharedScheduler;
+  local_40._M_scheduler = _Scheduler->_M_scheduler;
   psVar8 = Concurrency::details::
            _Task_ptr<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_configured_stat,std::allocator<xbox::services::contextual_search::contextual_search_configured_stat>_>_>_>
            ::_Make((shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_configured_stat,std::allocator<xbox::services::contextual_search::contextual_search_configured_stat>_>_>_>_>
-                    *)local_50,param_1,&local_40);
+                    *)local_50,_Ct,&local_40);
   uVar5 = *(undefined8 *)psVar8;
   uVar6 = *(undefined8 *)&psVar8->field_0x8;
   *(undefined8 *)psVar8 = 0;
@@ -16632,7 +16613,7 @@ task<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_sea
       }
     }
   }
-  if (param_1 != (_CancellationTokenState *)0x2) {
+  if (_Ct != (_CancellationTokenState *)0x2) {
     lVar4 = *(longlong *)&(this->_M_Impl).field_0x8;
     uStack_58 = 0;
     if (lVar4 != 0) {
@@ -16647,7 +16628,7 @@ task<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_sea
               (*(_Task_impl_base **)&this->_M_Impl,
                (weak_ptr<Concurrency::details::_Task_impl_base> *)&local_60);
   }
-  plVar7 = *(longlong **)&(param_2->_M_sharedScheduler).field_0x8;
+  plVar7 = *(longlong **)&(_Scheduler->_M_sharedScheduler).field_0x8;
   if (plVar7 != (longlong *)0x0) {
     LOCK();
     plVar2 = plVar7 + 1;
@@ -16676,7 +16657,7 @@ void __thiscall
 Concurrency::
 task<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>
 ::_CreateImpl(task<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>
-              *this,_CancellationTokenState *param_1,scheduler_ptr *param_2)
+              *this,_CancellationTokenState *_Ct,scheduler_ptr *_Scheduler)
 
 {
   int *piVar1;
@@ -16695,20 +16676,20 @@ task<xbox::services::xbox_live_result<xbox::services::contextual_search::context
   undefined1 local_40 [16];
   scheduler_interface *local_30;
   
-  lVar4 = *(longlong *)&(param_2->_M_sharedScheduler).field_0x8;
+  lVar4 = *(longlong *)&(_Scheduler->_M_sharedScheduler).field_0x8;
   local_40._8_8_ = (longlong *)0x0;
   if (lVar4 != 0) {
     LOCK();
     piVar1 = (int *)(lVar4 + 8);
     *piVar1 = *piVar1 + 1;
     UNLOCK();
-    local_40._8_8_ = *(undefined8 *)&(param_2->_M_sharedScheduler).field_0x8;
+    local_40._8_8_ = *(undefined8 *)&(_Scheduler->_M_sharedScheduler).field_0x8;
   }
-  local_40._0_8_ = *(undefined8 *)&param_2->_M_sharedScheduler;
-  local_30 = param_2->_M_scheduler;
+  local_40._0_8_ = *(undefined8 *)&_Scheduler->_M_sharedScheduler;
+  local_30 = _Scheduler->_M_scheduler;
   local_res10 = local_40;
-  local_res8 = param_1;
-  local_res18 = param_2;
+  local_res8 = _Ct;
+  local_res18 = _Scheduler;
   std::
   make_shared<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>,Concurrency::details::_CancellationTokenState_*_&,Concurrency::scheduler_ptr_&>
             (&local_50,&local_res8,(scheduler_ptr *)local_40);
@@ -16752,7 +16733,7 @@ task<xbox::services::xbox_live_result<xbox::services::contextual_search::context
       }
     }
   }
-  if (param_1 != (_CancellationTokenState *)0x2) {
+  if (_Ct != (_CancellationTokenState *)0x2) {
     lVar4 = *(longlong *)&(this->_M_Impl).field_0x8;
     uStack_58 = 0;
     if (lVar4 != 0) {
@@ -16767,7 +16748,7 @@ task<xbox::services::xbox_live_result<xbox::services::contextual_search::context
               (*(_Task_impl_base **)&this->_M_Impl,
                (weak_ptr<Concurrency::details::_Task_impl_base> *)&local_60);
   }
-  plVar5 = *(longlong **)&(param_2->_M_sharedScheduler).field_0x8;
+  plVar5 = *(longlong **)&(_Scheduler->_M_sharedScheduler).field_0x8;
   if (plVar5 != (longlong *)0x0) {
     LOCK();
     plVar2 = plVar5 + 1;
@@ -17528,7 +17509,7 @@ void __thiscall
 Concurrency::task<std::shared_ptr<xbox::services::http_call_response>_>::
 _ContinuationTaskHandle<std::shared_ptr<xbox::services::http_call_response>,xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>,std::function<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>___cdecl(std::shared_ptr<xbox::services::http_call_response>)>,std::integral_constant<bool,0>,Concurrency::details::_TypeSelectorNoAsync>
 ::_Continue(_ContinuationTaskHandle<std::shared_ptr<xbox::services::http_call_response>,xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>,std::function<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>___cdecl(std::shared_ptr<xbox::services::http_call_response>)>,std::integral_constant<bool,0>,Concurrency::details::_TypeSelectorNoAsync>
-            *this,integral_constant<bool,0> param_1,_TypeSelectorNoAsync param_2)
+            *this,integral_constant<bool,0> __formal,_TypeSelectorNoAsync __formal_2)
 
 {
   int *piVar1;
@@ -17538,7 +17519,7 @@ _ContinuationTaskHandle<std::shared_ptr<xbox::services::http_call_response>,xbox
   undefined8 uVar5;
   longlong *plVar6;
   xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>
-  *pxVar7;
+  *_Result;
   undefined1 auStack_128 [32];
   longlong *local_108;
   undefined1 local_100 [16];
@@ -17589,15 +17570,15 @@ LAB_143384dc5:
               (local_b8,CONCAT71((int7)((ulonglong)local_f0 >> 8),local_b8 != local_f0));
     local_b8 = (longlong *)0x0;
   }
-  pxVar7 = _LogWorkItemAndInvokeUserLambda<std::function<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>___cdecl(std::shared_ptr<xbox::services::http_call_response>)>,std::shared_ptr<xbox::services::http_call_response>_>
-                     (this,&local_a8,
-                      (function<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>___cdecl(std::shared_ptr<xbox::services::http_call_response>)>
-                       *)local_58,(shared_ptr<xbox::services::http_call_response> *)local_100);
+  _Result = _LogWorkItemAndInvokeUserLambda<std::function<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>___cdecl(std::shared_ptr<xbox::services::http_call_response>)>,std::shared_ptr<xbox::services::http_call_response>_>
+                      (this,&local_a8,
+                       (function<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>___cdecl(std::shared_ptr<xbox::services::http_call_response>)>
+                        *)local_58,(shared_ptr<xbox::services::http_call_response> *)local_100);
   Concurrency::details::
   _Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>
   ::_FinalizeAndRunContinuations
             ((_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>
-              *)this->_padding_,pxVar7);
+              *)this->_padding_,_Result);
   if (local_20 != (longlong *)0x0) {
     (**(code **)(*local_20 + 0x20))
               (local_20,CONCAT71((int7)((ulonglong)local_58 >> 8),local_20 != (longlong *)local_58))
@@ -17636,7 +17617,7 @@ void __thiscall
 Concurrency::task<std::shared_ptr<xbox::services::http_call_response>_>::
 _ContinuationTaskHandle<std::shared_ptr<xbox::services::http_call_response>,xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_configured_stat,std::allocator<xbox::services::contextual_search::contextual_search_configured_stat>_>_>,std::function<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_configured_stat,std::allocator<xbox::services::contextual_search::contextual_search_configured_stat>_>_>___cdecl(std::shared_ptr<xbox::services::http_call_response>)>,std::integral_constant<bool,0>,Concurrency::details::_TypeSelectorNoAsync>
 ::_Continue(_ContinuationTaskHandle<std::shared_ptr<xbox::services::http_call_response>,xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_configured_stat,std::allocator<xbox::services::contextual_search::contextual_search_configured_stat>_>_>,std::function<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_configured_stat,std::allocator<xbox::services::contextual_search::contextual_search_configured_stat>_>_>___cdecl(std::shared_ptr<xbox::services::http_call_response>)>,std::integral_constant<bool,0>,Concurrency::details::_TypeSelectorNoAsync>
-            *this,integral_constant<bool,0> param_1,_TypeSelectorNoAsync param_2)
+            *this,integral_constant<bool,0> __formal,_TypeSelectorNoAsync __formal_2)
 
 {
   int *piVar1;
@@ -17646,7 +17627,7 @@ _ContinuationTaskHandle<std::shared_ptr<xbox::services::http_call_response>,xbox
   undefined8 uVar5;
   longlong *plVar6;
   xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_configured_stat,std::allocator<xbox::services::contextual_search::contextual_search_configured_stat>_>_>
-  *pxVar7;
+  *_Result;
   undefined1 auStack_128 [32];
   longlong *local_108;
   undefined1 local_100 [16];
@@ -17697,15 +17678,15 @@ LAB_143384fd5:
               (local_b8,CONCAT71((int7)((ulonglong)local_f0 >> 8),local_b8 != local_f0));
     local_b8 = (longlong *)0x0;
   }
-  pxVar7 = _LogWorkItemAndInvokeUserLambda<std::function<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_configured_stat,std::allocator<xbox::services::contextual_search::contextual_search_configured_stat>_>_>___cdecl(std::shared_ptr<xbox::services::http_call_response>)>,std::shared_ptr<xbox::services::http_call_response>_>
-                     (this,&local_a8,
-                      (function<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_configured_stat,std::allocator<xbox::services::contextual_search::contextual_search_configured_stat>_>_>___cdecl(std::shared_ptr<xbox::services::http_call_response>)>
-                       *)local_58,(shared_ptr<xbox::services::http_call_response> *)local_100);
+  _Result = _LogWorkItemAndInvokeUserLambda<std::function<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_configured_stat,std::allocator<xbox::services::contextual_search::contextual_search_configured_stat>_>_>___cdecl(std::shared_ptr<xbox::services::http_call_response>)>,std::shared_ptr<xbox::services::http_call_response>_>
+                      (this,&local_a8,
+                       (function<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_configured_stat,std::allocator<xbox::services::contextual_search::contextual_search_configured_stat>_>_>___cdecl(std::shared_ptr<xbox::services::http_call_response>)>
+                        *)local_58,(shared_ptr<xbox::services::http_call_response> *)local_100);
   Concurrency::details::
   _Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_configured_stat,std::allocator<xbox::services::contextual_search::contextual_search_configured_stat>_>_>_>
   ::_FinalizeAndRunContinuations
             ((_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_configured_stat,std::allocator<xbox::services::contextual_search::contextual_search_configured_stat>_>_>_>
-              *)this->_padding_,pxVar7);
+              *)this->_padding_,_Result);
   if (local_20 != (longlong *)0x0) {
     (**(code **)(*local_20 + 0x20))
               (local_20,CONCAT71((int7)((ulonglong)local_58 >> 8),local_20 != (longlong *)local_58))
@@ -17744,7 +17725,7 @@ void __thiscall
 Concurrency::task<std::shared_ptr<xbox::services::http_call_response>_>::
 _ContinuationTaskHandle<std::shared_ptr<xbox::services::http_call_response>,xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>,std::function<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>___cdecl(std::shared_ptr<xbox::services::http_call_response>)>,std::integral_constant<bool,0>,Concurrency::details::_TypeSelectorNoAsync>
 ::_Continue(_ContinuationTaskHandle<std::shared_ptr<xbox::services::http_call_response>,xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>,std::function<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>___cdecl(std::shared_ptr<xbox::services::http_call_response>)>,std::integral_constant<bool,0>,Concurrency::details::_TypeSelectorNoAsync>
-            *this,integral_constant<bool,0> param_1,_TypeSelectorNoAsync param_2)
+            *this,integral_constant<bool,0> __formal,_TypeSelectorNoAsync __formal_2)
 
 {
   int *piVar1;
@@ -17755,7 +17736,7 @@ _ContinuationTaskHandle<std::shared_ptr<xbox::services::http_call_response>,xbox
   undefined8 uVar6;
   function<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>___cdecl(std::shared_ptr<xbox::services::http_call_response>)>
   *pfVar7;
-  xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result> *pxVar8;
+  xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result> *_Result;
   undefined1 auStack_158 [32];
   undefined1 *local_138;
   undefined1 local_130 [16];
@@ -17829,15 +17810,15 @@ LAB_1433851e5:
     local_e8 = (function<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>___cdecl(std::shared_ptr<xbox::services::http_call_response>)>
                 *)0x0;
   }
-  pxVar8 = _LogWorkItemAndInvokeUserLambda<std::function<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>___cdecl(std::shared_ptr<xbox::services::http_call_response>)>,std::shared_ptr<xbox::services::http_call_response>_>
-                     (this,&local_d8,
-                      (function<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>___cdecl(std::shared_ptr<xbox::services::http_call_response>)>
-                       *)local_58,(shared_ptr<xbox::services::http_call_response> *)local_130);
+  _Result = _LogWorkItemAndInvokeUserLambda<std::function<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>___cdecl(std::shared_ptr<xbox::services::http_call_response>)>,std::shared_ptr<xbox::services::http_call_response>_>
+                      (this,&local_d8,
+                       (function<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>___cdecl(std::shared_ptr<xbox::services::http_call_response>)>
+                        *)local_58,(shared_ptr<xbox::services::http_call_response> *)local_130);
   Concurrency::details::
   _Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>
   ::_FinalizeAndRunContinuations
             ((_Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>
-              *)this->_padding_,pxVar8);
+              *)this->_padding_,_Result);
   if (local_20 !=
       (function<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>___cdecl(std::shared_ptr<xbox::services::http_call_response>)>
        *)0x0) {
@@ -17883,7 +17864,7 @@ task<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_sea
 ::
 _ContinuationTaskHandle<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>,xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>,std::function<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>___cdecl(Concurrency::task<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>)>,std::integral_constant<bool,1>,Concurrency::details::_TypeSelectorNoAsync>
 ::_Continue(_ContinuationTaskHandle<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>,xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>,std::function<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>___cdecl(Concurrency::task<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>)>,std::integral_constant<bool,1>,Concurrency::details::_TypeSelectorNoAsync>
-            *this,integral_constant<bool,1> param_1,_TypeSelectorNoAsync param_2)
+            *this,integral_constant<bool,1> __formal,_TypeSelectorNoAsync __formal_2)
 
 {
   int *piVar1;
@@ -17893,7 +17874,7 @@ _ContinuationTaskHandle<xbox::services::xbox_live_result<std::vector<xbox::servi
   undefined8 uVar5;
   longlong *plVar6;
   xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>
-  *pxVar7;
+  *_Result;
   undefined1 auStack_128 [32];
   longlong *local_108;
   undefined1 local_100 [16];
@@ -17944,17 +17925,17 @@ LAB_1433853e8:
               (local_b8,CONCAT71((int7)((ulonglong)local_f0 >> 8),local_b8 != local_f0));
     local_b8 = (longlong *)0x0;
   }
-  pxVar7 = _LogWorkItemAndInvokeUserLambda<std::function<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>___cdecl(Concurrency::task<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>)>,Concurrency::task<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>_>
-                     (this,&local_a8,
-                      (function<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>___cdecl(Concurrency::task<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>)>
-                       *)local_58,
-                      (task<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>
-                       *)local_100);
+  _Result = _LogWorkItemAndInvokeUserLambda<std::function<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>___cdecl(Concurrency::task<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>)>,Concurrency::task<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>_>
+                      (this,&local_a8,
+                       (function<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>___cdecl(Concurrency::task<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>)>
+                        *)local_58,
+                       (task<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>
+                        *)local_100);
   Concurrency::details::
   _Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>
   ::_FinalizeAndRunContinuations
             ((_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>
-              *)this->_padding_,pxVar7);
+              *)this->_padding_,_Result);
   if (local_20 != (longlong *)0x0) {
     (**(code **)(*local_20 + 0x20))
               (local_20,CONCAT71((int7)((ulonglong)local_58 >> 8),local_20 != (longlong *)local_58))
@@ -17994,7 +17975,7 @@ task<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_sea
 ::
 _ContinuationTaskHandle<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_configured_stat,std::allocator<xbox::services::contextual_search::contextual_search_configured_stat>_>_>,xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_configured_stat,std::allocator<xbox::services::contextual_search::contextual_search_configured_stat>_>_>,std::function<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_configured_stat,std::allocator<xbox::services::contextual_search::contextual_search_configured_stat>_>_>___cdecl(Concurrency::task<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_configured_stat,std::allocator<xbox::services::contextual_search::contextual_search_configured_stat>_>_>_>)>,std::integral_constant<bool,1>,Concurrency::details::_TypeSelectorNoAsync>
 ::_Continue(_ContinuationTaskHandle<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_configured_stat,std::allocator<xbox::services::contextual_search::contextual_search_configured_stat>_>_>,xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_configured_stat,std::allocator<xbox::services::contextual_search::contextual_search_configured_stat>_>_>,std::function<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_configured_stat,std::allocator<xbox::services::contextual_search::contextual_search_configured_stat>_>_>___cdecl(Concurrency::task<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_configured_stat,std::allocator<xbox::services::contextual_search::contextual_search_configured_stat>_>_>_>)>,std::integral_constant<bool,1>,Concurrency::details::_TypeSelectorNoAsync>
-            *this,integral_constant<bool,1> param_1,_TypeSelectorNoAsync param_2)
+            *this,integral_constant<bool,1> __formal,_TypeSelectorNoAsync __formal_2)
 
 {
   int *piVar1;
@@ -18004,7 +17985,7 @@ _ContinuationTaskHandle<xbox::services::xbox_live_result<std::vector<xbox::servi
   undefined8 uVar5;
   longlong *plVar6;
   xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_configured_stat,std::allocator<xbox::services::contextual_search::contextual_search_configured_stat>_>_>
-  *pxVar7;
+  *_Result;
   undefined1 auStack_128 [32];
   longlong *local_108;
   undefined1 local_100 [16];
@@ -18055,17 +18036,17 @@ LAB_1433855d8:
               (local_b8,CONCAT71((int7)((ulonglong)local_f0 >> 8),local_b8 != local_f0));
     local_b8 = (longlong *)0x0;
   }
-  pxVar7 = _LogWorkItemAndInvokeUserLambda<std::function<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_configured_stat,std::allocator<xbox::services::contextual_search::contextual_search_configured_stat>_>_>___cdecl(Concurrency::task<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_configured_stat,std::allocator<xbox::services::contextual_search::contextual_search_configured_stat>_>_>_>)>,Concurrency::task<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_configured_stat,std::allocator<xbox::services::contextual_search::contextual_search_configured_stat>_>_>_>_>
-                     (this,&local_a8,
-                      (function<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_configured_stat,std::allocator<xbox::services::contextual_search::contextual_search_configured_stat>_>_>___cdecl(Concurrency::task<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_configured_stat,std::allocator<xbox::services::contextual_search::contextual_search_configured_stat>_>_>_>)>
-                       *)local_58,
-                      (task<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_configured_stat,std::allocator<xbox::services::contextual_search::contextual_search_configured_stat>_>_>_>
-                       *)local_100);
+  _Result = _LogWorkItemAndInvokeUserLambda<std::function<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_configured_stat,std::allocator<xbox::services::contextual_search::contextual_search_configured_stat>_>_>___cdecl(Concurrency::task<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_configured_stat,std::allocator<xbox::services::contextual_search::contextual_search_configured_stat>_>_>_>)>,Concurrency::task<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_configured_stat,std::allocator<xbox::services::contextual_search::contextual_search_configured_stat>_>_>_>_>
+                      (this,&local_a8,
+                       (function<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_configured_stat,std::allocator<xbox::services::contextual_search::contextual_search_configured_stat>_>_>___cdecl(Concurrency::task<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_configured_stat,std::allocator<xbox::services::contextual_search::contextual_search_configured_stat>_>_>_>)>
+                        *)local_58,
+                       (task<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_configured_stat,std::allocator<xbox::services::contextual_search::contextual_search_configured_stat>_>_>_>
+                        *)local_100);
   Concurrency::details::
   _Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_configured_stat,std::allocator<xbox::services::contextual_search::contextual_search_configured_stat>_>_>_>
   ::_FinalizeAndRunContinuations
             ((_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_configured_stat,std::allocator<xbox::services::contextual_search::contextual_search_configured_stat>_>_>_>
-              *)this->_padding_,pxVar7);
+              *)this->_padding_,_Result);
   if (local_20 != (longlong *)0x0) {
     (**(code **)(*local_20 + 0x20))
               (local_20,CONCAT71((int7)((ulonglong)local_58 >> 8),local_20 != (longlong *)local_58))
@@ -18105,7 +18086,7 @@ task<xbox::services::xbox_live_result<xbox::services::contextual_search::context
 ::
 _ContinuationTaskHandle<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>,xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>,std::function<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>___cdecl(Concurrency::task<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>)>,std::integral_constant<bool,1>,Concurrency::details::_TypeSelectorNoAsync>
 ::_Continue(_ContinuationTaskHandle<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>,xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>,std::function<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>___cdecl(Concurrency::task<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>)>,std::integral_constant<bool,1>,Concurrency::details::_TypeSelectorNoAsync>
-            *this,integral_constant<bool,1> param_1,_TypeSelectorNoAsync param_2)
+            *this,integral_constant<bool,1> __formal,_TypeSelectorNoAsync __formal_2)
 
 {
   int *piVar1;
@@ -18116,7 +18097,7 @@ _ContinuationTaskHandle<xbox::services::xbox_live_result<xbox::services::context
   undefined8 uVar6;
   function<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>___cdecl(Concurrency::task<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>)>
   *pfVar7;
-  xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result> *pxVar8;
+  xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result> *_Result;
   undefined1 auStack_158 [32];
   undefined1 *local_138;
   undefined1 local_130 [16];
@@ -18190,17 +18171,17 @@ LAB_1433857c8:
     local_e8 = (function<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>___cdecl(Concurrency::task<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>)>
                 *)0x0;
   }
-  pxVar8 = _LogWorkItemAndInvokeUserLambda<std::function<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>___cdecl(Concurrency::task<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>)>,Concurrency::task<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>_>
-                     (this,&local_d8,
-                      (function<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>___cdecl(Concurrency::task<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>)>
-                       *)local_58,
-                      (task<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>
-                       *)local_130);
+  _Result = _LogWorkItemAndInvokeUserLambda<std::function<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>___cdecl(Concurrency::task<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>)>,Concurrency::task<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>_>
+                      (this,&local_d8,
+                       (function<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>___cdecl(Concurrency::task<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>)>
+                        *)local_58,
+                       (task<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>
+                        *)local_130);
   Concurrency::details::
   _Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>
   ::_FinalizeAndRunContinuations
             ((_Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>
-              *)this->_padding_,pxVar8);
+              *)this->_padding_,_Result);
   if (local_20 !=
       (function<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>___cdecl(Concurrency::task<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>)>
        *)0x0) {
@@ -18996,8 +18977,8 @@ task<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_sea
   int iVar3;
   longlong lVar4;
   longlong *plVar5;
-  void *pvVar6;
-  ulonglong uVar7;
+  void *ptr;
+  ulonglong size;
   task_completion_event<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>
   local_50;
   undefined1 local_40 [8];
@@ -19011,17 +18992,17 @@ task<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_sea
             (&(param_2->_M_InternalTaskOptions)._M_presetCreationCallstack,
              (_TaskCreationCallstack *)local_40);
   if ((void *)local_38._0_8_ != (void *)0x0) {
-    uVar7 = (local_28 - local_38._0_8_ >> 3) * 8;
-    pvVar6 = (void *)local_38._0_8_;
-    if (0xfff < uVar7) {
-      uVar7 = uVar7 + 0x27;
-      pvVar6 = *(void **)(local_38._0_8_ + -8);
-      if (0x1f < (ulonglong)(local_38._0_8_ + (-8 - (longlong)pvVar6))) {
+    size = (local_28 - local_38._0_8_ >> 3) * 8;
+    ptr = (void *)local_38._0_8_;
+    if (0xfff < size) {
+      size = size + 0x27;
+      ptr = *(void **)(local_38._0_8_ + -8);
+      if (0x1f < (ulonglong)(local_38._0_8_ + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar6,uVar7);
+    ::operator_delete(ptr,size);
   }
   lVar4 = *(longlong *)&(param_1->_M_Impl).field_0x8;
   local_50._M_Impl._8_8_ = 0;
@@ -19077,8 +19058,8 @@ task<xbox::services::xbox_live_result<xbox::services::contextual_search::context
   int iVar3;
   longlong lVar4;
   longlong *plVar5;
-  void *pvVar6;
-  ulonglong uVar7;
+  void *ptr;
+  ulonglong size;
   task_completion_event<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>
   local_50;
   undefined1 local_40 [8];
@@ -19092,17 +19073,17 @@ task<xbox::services::xbox_live_result<xbox::services::contextual_search::context
             (&(param_2->_M_InternalTaskOptions)._M_presetCreationCallstack,
              (_TaskCreationCallstack *)local_40);
   if ((void *)local_38._0_8_ != (void *)0x0) {
-    uVar7 = (local_28 - local_38._0_8_ >> 3) * 8;
-    pvVar6 = (void *)local_38._0_8_;
-    if (0xfff < uVar7) {
-      uVar7 = uVar7 + 0x27;
-      pvVar6 = *(void **)(local_38._0_8_ + -8);
-      if (0x1f < (ulonglong)(local_38._0_8_ + (-8 - (longlong)pvVar6))) {
+    size = (local_28 - local_38._0_8_ >> 3) * 8;
+    ptr = (void *)local_38._0_8_;
+    if (0xfff < size) {
+      size = size + 0x27;
+      ptr = *(void **)(local_38._0_8_ + -8);
+      if (0x1f < (ulonglong)(local_38._0_8_ + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar6,uVar7);
+    ::operator_delete(ptr,size);
   }
   lVar4 = *(longlong *)&(param_1->_M_Impl).field_0x8;
   local_50._M_Impl._8_8_ = 0;
@@ -19162,8 +19143,8 @@ task<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_sea
   longlong *plVar4;
   longlong *plVar5;
   xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>
-  *pxVar6;
-  task_options *ptVar7;
+  *_Result;
+  task_options *ptVar6;
   undefined1 auStack_138 [32];
   longlong *local_118;
   longlong *plStack_110;
@@ -19211,15 +19192,15 @@ task<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_sea
     plStack_110 = plVar5;
   }
   local_118 = plStack_110 + 2;
-  pxVar6 = xbox::services::
-           xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>
-           ::
-           xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>
-                     (&local_e8,param_1);
+  _Result = xbox::services::
+            xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>
+            ::
+            xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>
+                      (&local_e8,param_1);
   task_completion_event<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>
   ::set((task_completion_event<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>
-         *)&local_118,pxVar6);
-  ptVar7 = task_options::task_options(&local_a0,param_2);
+         *)&local_118,_Result);
+  ptVar6 = task_options::task_options(&local_a0,param_2);
   plVar5 = plStack_110;
   if (plStack_110 != (longlong *)0x0) {
     LOCK();
@@ -19232,7 +19213,7 @@ task<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_sea
   create_task<Concurrency::task_completion_event<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>_>
             (__return_storage_ptr__,
              (task_completion_event<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>
-              *)&local_108,ptVar7);
+              *)&local_108,ptVar6);
   plVar4 = plStack_110;
   if (plVar5 != (longlong *)0x0) {
     LOCK();
@@ -19281,8 +19262,8 @@ task<xbox::services::xbox_live_result<xbox::services::contextual_search::context
   longlong *plVar4;
   longlong *plVar5;
   xbox_services_error_code_category_impl *pxVar6;
-  xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result> *pxVar7;
-  task_options *ptVar8;
+  xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result> *_Result;
+  task_options *ptVar7;
   undefined1 auStack_178 [32];
   contextual_search_game_clips_result *local_158;
   xbox_services_error_code_category_impl *pxStack_150;
@@ -19333,15 +19314,15 @@ task<xbox::services::xbox_live_result<xbox::services::contextual_search::context
     plStack_140 = plVar5;
   }
   local_148 = plStack_140 + 2;
-  pxVar7 = xbox::services::
-           xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>
-           ::
-           xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>
-                     (&local_c8,param_1);
+  _Result = xbox::services::
+            xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>
+            ::
+            xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>
+                      (&local_c8,param_1);
   task_completion_event<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>
   ::set((task_completion_event<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>
-         *)&local_148,pxVar7);
-  ptVar8 = task_options::task_options(&local_128,param_2);
+         *)&local_148,_Result);
+  ptVar7 = task_options::task_options(&local_128,param_2);
   plVar5 = plStack_140;
   if (plStack_140 != (longlong *)0x0) {
     LOCK();
@@ -19353,7 +19334,7 @@ task<xbox::services::xbox_live_result<xbox::services::contextual_search::context
   create_task<Concurrency::task_completion_event<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>_>
             (__return_storage_ptr__,
              (task_completion_event<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>
-              *)&local_158,ptVar8);
+              *)&local_158,ptVar7);
   plVar4 = plStack_140;
   if (plVar5 != (longlong *)0x0) {
     LOCK();
@@ -19385,25 +19366,25 @@ task<xbox::services::xbox_live_result<xbox::services::contextual_search::context
 
 contextual_search_broadcast * __thiscall
 xbox::services::contextual_search::contextual_search_broadcast::contextual_search_broadcast
-          (contextual_search_broadcast *this,contextual_search_broadcast *param_1)
+          (contextual_search_broadcast *this,contextual_search_broadcast *__that)
 
 {
   std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&this->m_xboxUserId,&param_1->m_xboxUserId);
+            (&this->m_xboxUserId,&__that->m_xboxUserId);
   std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&this->m_provider,&param_1->m_provider);
+            (&this->m_provider,&__that->m_provider);
   std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&this->m_broadcasterIdFromProvider,&param_1->m_broadcasterIdFromProvider);
-  this->m_viewers = param_1->m_viewers;
-  (this->m_startedDate).m_interval = (param_1->m_startedDate).m_interval;
+            (&this->m_broadcasterIdFromProvider,&__that->m_broadcasterIdFromProvider);
+  this->m_viewers = __that->m_viewers;
+  (this->m_startedDate).m_interval = (__that->m_startedDate).m_interval;
   std::
   unordered_map<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::hash<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::equal_to<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>_>
   ::
   unordered_map<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::hash<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::equal_to<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>_>
-            (&this->m_currentStats,&param_1->m_currentStats);
+            (&this->m_currentStats,&__that->m_currentStats);
   return this;
 }
 
@@ -19845,23 +19826,23 @@ xbox_live_result<std::vector<xbox::services::contextual_search::contextual_searc
 {
   ulonglong uVar1;
   void *pvVar2;
-  void *pvVar3;
-  ulong64 uVar4;
+  void *ptr;
+  ulong64 size;
   
   uVar1 = *(ulonglong *)&(this->m_errorMessage).field_0x18;
   if (0xf < uVar1) {
     pvVar2 = *(void **)&this->m_errorMessage;
-    uVar4 = uVar1 + 1;
-    pvVar3 = pvVar2;
-    if (0xfff < uVar4) {
-      pvVar3 = *(void **)((longlong)pvVar2 + -8);
-      uVar4 = uVar1 + 0x28;
-      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar3))) {
+    size = uVar1 + 1;
+    ptr = pvVar2;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar2 + -8);
+      size = uVar1 + 0x28;
+      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar3,uVar4);
+    ::operator_delete(ptr,size);
   }
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = 0;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = 0xf;
@@ -19886,23 +19867,23 @@ xbox_live_result<std::vector<xbox::services::contextual_search::contextual_searc
 {
   ulonglong uVar1;
   void *pvVar2;
-  void *pvVar3;
-  ulong64 uVar4;
+  void *ptr;
+  ulong64 size;
   
   uVar1 = *(ulonglong *)&(this->m_errorMessage).field_0x18;
   if (0xf < uVar1) {
     pvVar2 = *(void **)&this->m_errorMessage;
-    uVar4 = uVar1 + 1;
-    pvVar3 = pvVar2;
-    if (0xfff < uVar4) {
-      pvVar3 = *(void **)((longlong)pvVar2 + -8);
-      uVar4 = uVar1 + 0x28;
-      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar3))) {
+    size = uVar1 + 1;
+    ptr = pvVar2;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar2 + -8);
+      size = uVar1 + 0x28;
+      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar3,uVar4);
+    ::operator_delete(ptr,size);
   }
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = 0;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = 0xf;
@@ -19924,23 +19905,23 @@ xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_c
 {
   ulonglong uVar1;
   void *pvVar2;
-  void *pvVar3;
-  ulong64 uVar4;
+  void *ptr;
+  ulong64 size;
   
   uVar1 = *(ulonglong *)&(this->m_errorMessage).field_0x18;
   if (0xf < uVar1) {
     pvVar2 = *(void **)&this->m_errorMessage;
-    uVar4 = uVar1 + 1;
-    pvVar3 = pvVar2;
-    if (0xfff < uVar4) {
-      pvVar3 = *(void **)((longlong)pvVar2 + -8);
-      uVar4 = uVar1 + 0x28;
-      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar3))) {
+    size = uVar1 + 1;
+    ptr = pvVar2;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar2 + -8);
+      size = uVar1 + 0x28;
+      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar3,uVar4);
+    ::operator_delete(ptr,size);
   }
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = 0;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = 0xf;
@@ -19969,23 +19950,23 @@ xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_s
 {
   ulonglong uVar1;
   void *pvVar2;
-  void *pvVar3;
-  ulong64 uVar4;
+  void *ptr;
+  ulong64 size;
   
   uVar1 = *(ulonglong *)&(this->m_errorMessage).field_0x18;
   if (0xf < uVar1) {
     pvVar2 = *(void **)&this->m_errorMessage;
-    uVar4 = uVar1 + 1;
-    pvVar3 = pvVar2;
-    if (0xfff < uVar4) {
-      pvVar3 = *(void **)((longlong)pvVar2 + -8);
-      uVar4 = uVar1 + 0x28;
-      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar3))) {
+    size = uVar1 + 1;
+    ptr = pvVar2;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar2 + -8);
+      size = uVar1 + 0x28;
+      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar3,uVar4);
+    ::operator_delete(ptr,size);
   }
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = 0;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = 0xf;
@@ -20007,23 +19988,23 @@ xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips
 {
   ulonglong uVar1;
   void *pvVar2;
-  void *pvVar3;
-  ulong64 uVar4;
+  void *ptr;
+  ulong64 size;
   
   uVar1 = *(ulonglong *)&(this->m_errorMessage).field_0x18;
   if (0xf < uVar1) {
     pvVar2 = *(void **)&this->m_errorMessage;
-    uVar4 = uVar1 + 1;
-    pvVar3 = pvVar2;
-    if (0xfff < uVar4) {
-      pvVar3 = *(void **)((longlong)pvVar2 + -8);
-      uVar4 = uVar1 + 0x28;
-      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar3))) {
+    size = uVar1 + 1;
+    ptr = pvVar2;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar2 + -8);
+      size = uVar1 + 0x28;
+      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar3,uVar4);
+    ::operator_delete(ptr,size);
   }
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = 0;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = 0xf;
@@ -20382,7 +20363,7 @@ xbox::services::contextual_search::contextual_search_game_clips_result::
 
 contextual_search_game_clips_result * __thiscall
 xbox::services::contextual_search::contextual_search_game_clips_result::operator=
-          (contextual_search_game_clips_result *this,contextual_search_game_clips_result *param_1)
+          (contextual_search_game_clips_result *this,contextual_search_game_clips_result *__that)
 
 {
   longlong *plVar1;
@@ -20393,21 +20374,21 @@ xbox::services::contextual_search::contextual_search_game_clips_result::operator
   longlong *plVar6;
   longlong lVar7;
   
-  if (this != param_1) {
+  if (this != __that) {
     std::
     vector<xbox::services::contextual_search::contextual_search_game_clip,std::allocator<xbox::services::contextual_search::contextual_search_game_clip>_>
     ::_Tidy(&this->m_clips);
-    *(undefined8 *)&this->m_clips = *(undefined8 *)&param_1->m_clips;
-    *(undefined8 *)&(this->m_clips).field_0x8 = *(undefined8 *)&(param_1->m_clips).field_0x8;
-    *(undefined8 *)&(this->m_clips).field_0x10 = *(undefined8 *)&(param_1->m_clips).field_0x10;
-    *(undefined8 *)&param_1->m_clips = 0;
-    *(undefined8 *)&(param_1->m_clips).field_0x8 = 0;
-    *(undefined8 *)&(param_1->m_clips).field_0x10 = 0;
+    *(undefined8 *)&this->m_clips = *(undefined8 *)&__that->m_clips;
+    *(undefined8 *)&(this->m_clips).field_0x8 = *(undefined8 *)&(__that->m_clips).field_0x8;
+    *(undefined8 *)&(this->m_clips).field_0x10 = *(undefined8 *)&(__that->m_clips).field_0x10;
+    *(undefined8 *)&__that->m_clips = 0;
+    *(undefined8 *)&(__that->m_clips).field_0x8 = 0;
+    *(undefined8 *)&(__that->m_clips).field_0x10 = 0;
   }
-  uVar4 = *(undefined8 *)&(param_1->m_userContext).field_0x8;
-  uVar5 = *(undefined8 *)&param_1->m_userContext;
-  *(undefined8 *)&param_1->m_userContext = 0;
-  *(undefined8 *)&(param_1->m_userContext).field_0x8 = 0;
+  uVar4 = *(undefined8 *)&(__that->m_userContext).field_0x8;
+  uVar5 = *(undefined8 *)&__that->m_userContext;
+  *(undefined8 *)&__that->m_userContext = 0;
+  *(undefined8 *)&(__that->m_userContext).field_0x8 = 0;
   *(undefined8 *)&this->m_userContext = uVar5;
   plVar6 = *(longlong **)&(this->m_userContext).field_0x8;
   *(undefined8 *)&(this->m_userContext).field_0x8 = uVar4;
@@ -20429,10 +20410,10 @@ xbox::services::contextual_search::contextual_search_game_clips_result::operator
       }
     }
   }
-  uVar4 = *(undefined8 *)&(param_1->m_xboxLiveContextSettings).field_0x8;
-  uVar5 = *(undefined8 *)&param_1->m_xboxLiveContextSettings;
-  *(undefined8 *)&param_1->m_xboxLiveContextSettings = 0;
-  *(undefined8 *)&(param_1->m_xboxLiveContextSettings).field_0x8 = 0;
+  uVar4 = *(undefined8 *)&(__that->m_xboxLiveContextSettings).field_0x8;
+  uVar5 = *(undefined8 *)&__that->m_xboxLiveContextSettings;
+  *(undefined8 *)&__that->m_xboxLiveContextSettings = 0;
+  *(undefined8 *)&(__that->m_xboxLiveContextSettings).field_0x8 = 0;
   *(undefined8 *)&this->m_xboxLiveContextSettings = uVar5;
   plVar6 = *(longlong **)&(this->m_xboxLiveContextSettings).field_0x8;
   *(undefined8 *)&(this->m_xboxLiveContextSettings).field_0x8 = uVar4;
@@ -20454,10 +20435,10 @@ xbox::services::contextual_search::contextual_search_game_clips_result::operator
       }
     }
   }
-  uVar4 = *(undefined8 *)&(param_1->m_appConfig).field_0x8;
-  uVar5 = *(undefined8 *)&param_1->m_appConfig;
-  *(undefined8 *)&param_1->m_appConfig = 0;
-  *(undefined8 *)&(param_1->m_appConfig).field_0x8 = 0;
+  uVar4 = *(undefined8 *)&(__that->m_appConfig).field_0x8;
+  uVar5 = *(undefined8 *)&__that->m_appConfig;
+  *(undefined8 *)&__that->m_appConfig = 0;
+  *(undefined8 *)&(__that->m_appConfig).field_0x8 = 0;
   *(undefined8 *)&this->m_appConfig = uVar5;
   plVar6 = *(longlong **)&(this->m_appConfig).field_0x8;
   *(undefined8 *)&(this->m_appConfig).field_0x8 = uVar4;
@@ -20479,8 +20460,8 @@ xbox::services::contextual_search::contextual_search_game_clips_result::operator
       }
     }
   }
-  this->m_titleId = param_1->m_titleId;
-  this->m_skipItems = param_1->m_skipItems;
+  this->m_titleId = __that->m_titleId;
+  this->m_skipItems = __that->m_skipItems;
   return this;
 }
 
@@ -20489,7 +20470,7 @@ xbox::services::contextual_search::contextual_search_game_clips_result::operator
 
 contextual_search_game_clips_result * __thiscall
 xbox::services::contextual_search::contextual_search_game_clips_result::operator=
-          (contextual_search_game_clips_result *this,contextual_search_game_clips_result *param_1)
+          (contextual_search_game_clips_result *this,contextual_search_game_clips_result *__that)
 
 {
   int *piVar1;
@@ -20500,23 +20481,23 @@ xbox::services::contextual_search::contextual_search_game_clips_result::operator
   undefined8 uVar6;
   forward_iterator_tag local_res8;
   
-  if (this != param_1) {
+  if (this != __that) {
     std::
     vector<xbox::services::contextual_search::contextual_search_game_clip,std::allocator<xbox::services::contextual_search::contextual_search_game_clip>_>
     ::_Assign_range<xbox::services::contextual_search::contextual_search_game_clip_*>
-              (&this->m_clips,*(contextual_search_game_clip **)&param_1->m_clips,
-               *(contextual_search_game_clip **)&(param_1->m_clips).field_0x8,local_res8);
+              (&this->m_clips,*(contextual_search_game_clip **)&__that->m_clips,
+               *(contextual_search_game_clip **)&(__that->m_clips).field_0x8,local_res8);
   }
-  lVar4 = *(longlong *)&(param_1->m_userContext).field_0x8;
+  lVar4 = *(longlong *)&(__that->m_userContext).field_0x8;
   uVar6 = 0;
   if (lVar4 != 0) {
     LOCK();
     piVar1 = (int *)(lVar4 + 8);
     *piVar1 = *piVar1 + 1;
     UNLOCK();
-    uVar6 = *(undefined8 *)&(param_1->m_userContext).field_0x8;
+    uVar6 = *(undefined8 *)&(__that->m_userContext).field_0x8;
   }
-  *(undefined8 *)&this->m_userContext = *(undefined8 *)&param_1->m_userContext;
+  *(undefined8 *)&this->m_userContext = *(undefined8 *)&__that->m_userContext;
   plVar5 = *(longlong **)&(this->m_userContext).field_0x8;
   *(undefined8 *)&(this->m_userContext).field_0x8 = uVar6;
   if (plVar5 != (longlong *)0x0) {
@@ -20537,17 +20518,17 @@ xbox::services::contextual_search::contextual_search_game_clips_result::operator
       }
     }
   }
-  lVar4 = *(longlong *)&(param_1->m_xboxLiveContextSettings).field_0x8;
+  lVar4 = *(longlong *)&(__that->m_xboxLiveContextSettings).field_0x8;
   uVar6 = 0;
   if (lVar4 != 0) {
     LOCK();
     piVar1 = (int *)(lVar4 + 8);
     *piVar1 = *piVar1 + 1;
     UNLOCK();
-    uVar6 = *(undefined8 *)&(param_1->m_xboxLiveContextSettings).field_0x8;
+    uVar6 = *(undefined8 *)&(__that->m_xboxLiveContextSettings).field_0x8;
   }
   *(undefined8 *)&this->m_xboxLiveContextSettings =
-       *(undefined8 *)&param_1->m_xboxLiveContextSettings;
+       *(undefined8 *)&__that->m_xboxLiveContextSettings;
   plVar5 = *(longlong **)&(this->m_xboxLiveContextSettings).field_0x8;
   *(undefined8 *)&(this->m_xboxLiveContextSettings).field_0x8 = uVar6;
   if (plVar5 != (longlong *)0x0) {
@@ -20568,16 +20549,16 @@ xbox::services::contextual_search::contextual_search_game_clips_result::operator
       }
     }
   }
-  lVar4 = *(longlong *)&(param_1->m_appConfig).field_0x8;
+  lVar4 = *(longlong *)&(__that->m_appConfig).field_0x8;
   uVar6 = 0;
   if (lVar4 != 0) {
     LOCK();
     piVar1 = (int *)(lVar4 + 8);
     *piVar1 = *piVar1 + 1;
     UNLOCK();
-    uVar6 = *(undefined8 *)&(param_1->m_appConfig).field_0x8;
+    uVar6 = *(undefined8 *)&(__that->m_appConfig).field_0x8;
   }
-  *(undefined8 *)&this->m_appConfig = *(undefined8 *)&param_1->m_appConfig;
+  *(undefined8 *)&this->m_appConfig = *(undefined8 *)&__that->m_appConfig;
   plVar5 = *(longlong **)&(this->m_appConfig).field_0x8;
   *(undefined8 *)&(this->m_appConfig).field_0x8 = uVar6;
   if (plVar5 != (longlong *)0x0) {
@@ -20598,8 +20579,8 @@ xbox::services::contextual_search::contextual_search_game_clips_result::operator
       }
     }
   }
-  this->m_titleId = param_1->m_titleId;
-  this->m_skipItems = param_1->m_skipItems;
+  this->m_titleId = __that->m_titleId;
+  this->m_skipItems = __that->m_skipItems;
   return this;
 }
 

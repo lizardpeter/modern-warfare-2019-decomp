@@ -153,15 +153,15 @@ fixed_list<CgSimBulletFirePellet_MainThreadEvent,256,0>
 // 141E228F0  CgSimBulletFirePellet_EnableWorkers  (cgame/cg_weapons_workers.cpp:58)
 // global s_cgSimBulletFirePelletWorkersEnabled 1512fdf48 HighGlobal bool (1)
 
-void __cdecl CgSimBulletFirePellet_EnableWorkers(bool param_1)
+void __cdecl CgSimBulletFirePellet_EnableWorkers(bool enable)
 
 {
-  if (s_cgSimBulletFirePelletWorkersEnabled == param_1) {
+  if (s_cgSimBulletFirePelletWorkersEnabled == enable) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapons_workers.cpp",0x3b,
                        ASSERT_TYPE_ASSERT,"(s_cgSimBulletFirePelletWorkersEnabled != enable)","%s");
   }
-  s_cgSimBulletFirePelletWorkersEnabled = param_1;
+  s_cgSimBulletFirePelletWorkersEnabled = enable;
   return;
 }
 
@@ -193,7 +193,7 @@ bool __cdecl CgSimBulletFirePellet_AreWorkersEnabled(void)
 
 bool __cdecl
 CgSimBulletFirePellet_TryToPrepareWorker
-          (LocalClientNum_t param_1,SimulateBulletFirePelletData *param_2)
+          (LocalClientNum_t localClientNum,SimulateBulletFirePelletData *pelletData)
 
 {
   undefined8 uVar1;
@@ -252,18 +252,19 @@ LAB_141e239bd:
       if (uVar18 < 0x20) {
         s_cgSimBulletFirePelletWorkersNumCommands = s_cgSimBulletFirePelletWorkersNumCommands + 1;
         s_cgSimBulletFirePelletWorkersDataInUse[uVar18] = true;
-        s_cgSimBulletFirePelletWorkersData[uVar18].bulletId = param_2->bulletId;
-        s_cgSimBulletFirePelletWorkersData[uVar18].shotIndex = param_2->shotIndex;
-        s_cgSimBulletFirePelletWorkersData[uVar18].inflictorEnt = param_2->inflictorEnt;
-        s_cgSimBulletFirePelletWorkersData[uVar18].knownHitClientNum = param_2->knownHitClientNum;
-        uVar6 = (param_2->weapon).stickerIndices[0];
-        uVar7 = (param_2->weapon).stickerIndices[1];
-        uVar8 = (param_2->weapon).stickerIndices[2];
-        uVar1 = *(undefined8 *)((param_2->weapon).stickerIndices + 3);
-        uVar3 = *(undefined8 *)((param_2->weapon).weaponAttachments + 2);
-        uVar4 = *(undefined8 *)((param_2->weapon).weaponAttachments + 10);
+        s_cgSimBulletFirePelletWorkersData[uVar18].bulletId = pelletData->bulletId;
+        s_cgSimBulletFirePelletWorkersData[uVar18].shotIndex = pelletData->shotIndex;
+        s_cgSimBulletFirePelletWorkersData[uVar18].inflictorEnt = pelletData->inflictorEnt;
+        s_cgSimBulletFirePelletWorkersData[uVar18].knownHitClientNum = pelletData->knownHitClientNum
+        ;
+        uVar6 = (pelletData->weapon).stickerIndices[0];
+        uVar7 = (pelletData->weapon).stickerIndices[1];
+        uVar8 = (pelletData->weapon).stickerIndices[2];
+        uVar1 = *(undefined8 *)((pelletData->weapon).stickerIndices + 3);
+        uVar3 = *(undefined8 *)((pelletData->weapon).weaponAttachments + 2);
+        uVar4 = *(undefined8 *)((pelletData->weapon).weaponAttachments + 10);
         pSVar5 = s_cgSimBulletFirePelletWorkersData + uVar18;
-        (pSVar5->weapon).weaponIdx = (param_2->weapon).weaponIdx;
+        (pSVar5->weapon).weaponIdx = (pelletData->weapon).weaponIdx;
         (pSVar5->weapon).stickerIndices[0] = uVar6;
         (pSVar5->weapon).stickerIndices[1] = uVar7;
         (pSVar5->weapon).stickerIndices[2] = uVar8;
@@ -273,68 +274,70 @@ LAB_141e239bd:
              uVar3;
         *(undefined8 *)(s_cgSimBulletFirePelletWorkersData[uVar18].weapon.weaponAttachments + 10) =
              uVar4;
-        uVar1 = *(undefined8 *)((param_2->weapon).attachmentVariationIndices + 0xd);
+        uVar1 = *(undefined8 *)((pelletData->weapon).attachmentVariationIndices + 0xd);
         *(undefined8 *)
          (s_cgSimBulletFirePelletWorkersData[uVar18].weapon.attachmentVariationIndices + 5) =
-             *(undefined8 *)((param_2->weapon).attachmentVariationIndices + 5);
+             *(undefined8 *)((pelletData->weapon).attachmentVariationIndices + 5);
         *(undefined8 *)
          (s_cgSimBulletFirePelletWorkersData[uVar18].weapon.attachmentVariationIndices + 0xd) =
              uVar1;
         *(undefined8 *)
          (s_cgSimBulletFirePelletWorkersData[uVar18].weapon.attachmentVariationIndices + 0x15) =
-             *(undefined8 *)((param_2->weapon).attachmentVariationIndices + 0x15);
-        uVar9 = (param_2->weapon).weaponLootId;
-        uVar10 = (param_2->weapon).scopeVariation;
-        uVar11 = (param_2->weapon).visualAttachmentHighAddr;
+             *(undefined8 *)((pelletData->weapon).attachmentVariationIndices + 0x15);
+        uVar9 = (pelletData->weapon).weaponLootId;
+        uVar10 = (pelletData->weapon).scopeVariation;
+        uVar11 = (pelletData->weapon).visualAttachmentHighAddr;
         pSVar5 = s_cgSimBulletFirePelletWorkersData + uVar18;
-        (pSVar5->weapon).weaponCamo = (param_2->weapon).weaponCamo;
+        (pSVar5->weapon).weaponCamo = (pelletData->weapon).weaponCamo;
         (pSVar5->weapon).weaponLootId = uVar9;
         (pSVar5->weapon).scopeVariation = uVar10;
         (pSVar5->weapon).visualAttachmentHighAddr = uVar11;
-        s_cgSimBulletFirePelletWorkersData[uVar18].isAlternate = param_2->isAlternate;
-        s_cgSimBulletFirePelletWorkersData[uVar18].primaryTagName = param_2->primaryTagName;
-        s_cgSimBulletFirePelletWorkersData[uVar18].fallbackTagName = param_2->fallbackTagName;
-        s_cgSimBulletFirePelletWorkersData[uVar18].randSeed = param_2->randSeed;
-        s_cgSimBulletFirePelletWorkersData[uVar18].isPlayerWeaponView = param_2->isPlayerWeaponView;
-        s_cgSimBulletFirePelletWorkersData[uVar18].bulletRange = param_2->bulletRange;
-        uVar1 = *(undefined8 *)((longlong)&(param_2->orient).origin + 8);
-        uVar3 = *(undefined8 *)((longlong)&(param_2->orient).axis + 4);
-        uVar4 = *(undefined8 *)((longlong)&(param_2->orient).axis + 0xc);
+        s_cgSimBulletFirePelletWorkersData[uVar18].isAlternate = pelletData->isAlternate;
+        s_cgSimBulletFirePelletWorkersData[uVar18].primaryTagName = pelletData->primaryTagName;
+        s_cgSimBulletFirePelletWorkersData[uVar18].fallbackTagName = pelletData->fallbackTagName;
+        s_cgSimBulletFirePelletWorkersData[uVar18].randSeed = pelletData->randSeed;
+        s_cgSimBulletFirePelletWorkersData[uVar18].isPlayerWeaponView =
+             pelletData->isPlayerWeaponView;
+        s_cgSimBulletFirePelletWorkersData[uVar18].bulletRange = pelletData->bulletRange;
+        uVar1 = *(undefined8 *)((longlong)&(pelletData->orient).origin + 8);
+        uVar3 = *(undefined8 *)((longlong)&(pelletData->orient).axis + 4);
+        uVar4 = *(undefined8 *)((longlong)&(pelletData->orient).axis + 0xc);
         *(undefined8 *)&s_cgSimBulletFirePelletWorkersData[uVar18].orient.origin =
-             *(undefined8 *)&(param_2->orient).origin;
+             *(undefined8 *)&(pelletData->orient).origin;
         *(undefined8 *)((longlong)&s_cgSimBulletFirePelletWorkersData[uVar18].orient.origin + 8) =
              uVar1;
         *(undefined8 *)((longlong)&s_cgSimBulletFirePelletWorkersData[uVar18].orient.axis + 4) =
              uVar3;
         *(undefined8 *)((longlong)&s_cgSimBulletFirePelletWorkersData[uVar18].orient.axis + 0xc) =
              uVar4;
-        uVar1 = *(undefined8 *)((longlong)&(param_2->orient).axis + 0x1c);
+        uVar1 = *(undefined8 *)((longlong)&(pelletData->orient).axis + 0x1c);
         *(undefined8 *)((longlong)&s_cgSimBulletFirePelletWorkersData[uVar18].orient.axis + 0x14) =
-             *(undefined8 *)((longlong)&(param_2->orient).axis + 0x14);
+             *(undefined8 *)((longlong)&(pelletData->orient).axis + 0x14);
         *(undefined8 *)((longlong)&s_cgSimBulletFirePelletWorkersData[uVar18].orient.axis + 0x1c) =
              uVar1;
-        s_cgSimBulletFirePelletWorkersData[uVar18].meansOfDeath = param_2->meansOfDeath;
+        s_cgSimBulletFirePelletWorkersData[uVar18].meansOfDeath = pelletData->meansOfDeath;
         *(undefined8 *)s_cgSimBulletFirePelletWorkersData[uVar18].attackerPerks.array =
-             *(undefined8 *)(param_2->attackerPerks).array;
-        s_cgSimBulletFirePelletWorkersData[uVar18].hand = param_2->hand;
-        s_cgSimBulletFirePelletWorkersData[uVar18].aimSpreadAmount = param_2->aimSpreadAmount;
-        s_cgSimBulletFirePelletWorkersData[uVar18].spreadMin = param_2->spreadMin;
-        s_cgSimBulletFirePelletWorkersData[uVar18].spreadMax = param_2->spreadMax;
-        s_cgSimBulletFirePelletWorkersData[uVar18].angleMin = param_2->angleMin;
-        s_cgSimBulletFirePelletWorkersData[uVar18].angleMax = param_2->angleMax;
-        s_cgSimBulletFirePelletWorkersData[uVar18].distributePellets = param_2->distributePellets;
+             *(undefined8 *)(pelletData->attackerPerks).array;
+        s_cgSimBulletFirePelletWorkersData[uVar18].hand = pelletData->hand;
+        s_cgSimBulletFirePelletWorkersData[uVar18].aimSpreadAmount = pelletData->aimSpreadAmount;
+        s_cgSimBulletFirePelletWorkersData[uVar18].spreadMin = pelletData->spreadMin;
+        s_cgSimBulletFirePelletWorkersData[uVar18].spreadMax = pelletData->spreadMax;
+        s_cgSimBulletFirePelletWorkersData[uVar18].angleMin = pelletData->angleMin;
+        s_cgSimBulletFirePelletWorkersData[uVar18].angleMax = pelletData->angleMax;
+        s_cgSimBulletFirePelletWorkersData[uVar18].distributePellets = pelletData->distributePellets
+        ;
         s_cgSimBulletFirePelletWorkersData[uVar18].ignoreTargetEvaluation =
-             param_2->ignoreTargetEvaluation;
-        s_cgSimBulletFirePelletWorkersData[uVar18].targetEvaluator = param_2->targetEvaluator;
-        s_cgSimBulletFirePelletWorkersData[uVar18].targetCount = param_2->targetCount;
+             pelletData->ignoreTargetEvaluation;
+        s_cgSimBulletFirePelletWorkersData[uVar18].targetEvaluator = pelletData->targetEvaluator;
+        s_cgSimBulletFirePelletWorkersData[uVar18].targetCount = pelletData->targetCount;
         s_cgSimBulletFirePelletWorkersData[uVar18].targetAssistOnlyTargets =
-             param_2->targetAssistOnlyTargets;
+             pelletData->targetAssistOnlyTargets;
         s_cgSimBulletFirePelletWorkersData[uVar18].targetAssistDirectDamage =
-             param_2->targetAssistDirectDamage;
-        s_cgSimBulletFirePelletWorkersData[uVar18].targetAssistBeam = param_2->targetAssistBeam;
+             pelletData->targetAssistDirectDamage;
+        s_cgSimBulletFirePelletWorkersData[uVar18].targetAssistBeam = pelletData->targetAssistBeam;
         lVar15 = 6;
         plVar13 = &s_cgSimBulletFirePelletWorkersData[uVar18].assistTarget._padding_;
-        plVar14 = &(param_2->assistTarget)._padding_;
+        plVar14 = &(pelletData->assistTarget)._padding_;
         do {
           plVar17 = plVar14;
           plVar16 = plVar13;
@@ -378,14 +381,16 @@ LAB_141e239bd:
         plVar16[0x16] = plVar17[0x16];
         *(int *)(plVar16 + 0x17) = (int)plVar17[0x17];
         s_cgSimBulletFirePelletWorkersData[uVar18].assistTarget.m_target =
-             (param_2->assistTarget).m_target;
+             (pelletData->assistTarget).m_target;
         *(undefined8 *)&s_cgSimBulletFirePelletWorkersData[uVar18].tracerStart =
-             *(undefined8 *)&param_2->tracerStart;
-        s_cgSimBulletFirePelletWorkersData[uVar18].tracerStart.v[2] = (param_2->tracerStart).v[2];
-        s_cgSimBulletFirePelletWorkersData[uVar18].shouldSpawnTracer = param_2->shouldSpawnTracer;
+             *(undefined8 *)&pelletData->tracerStart;
+        s_cgSimBulletFirePelletWorkersData[uVar18].tracerStart.v[2] = (pelletData->tracerStart).v[2]
+        ;
+        s_cgSimBulletFirePelletWorkersData[uVar18].shouldSpawnTracer = pelletData->shouldSpawnTracer
+        ;
         s_cgSimBulletFirePelletWorkersData[uVar18].shouldPredictCharacterImpacts =
-             param_2->shouldPredictCharacterImpacts;
-        s_cgSimBulletFirePelletWorkersData[uVar18].localClientNum = param_2->localClientNum;
+             pelletData->shouldPredictCharacterImpacts;
+        s_cgSimBulletFirePelletWorkersData[uVar18].localClientNum = pelletData->localClientNum;
         return true;
       }
       break;
@@ -423,24 +428,24 @@ LAB_141e239bd:
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "PlayerHandIndex": Some values do not have unique names */
 
-void __cdecl CgSimBulletFirePellet_ExecuteWorkerThread(void *param_1)
+void __cdecl CgSimBulletFirePellet_ExecuteWorkerThread(void *cmdInfo)
 
 {
   bool bVar1;
   CgWeaponSystem *this;
   
-  if (param_1 == (void *)0x0) {
+  if (cmdInfo == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapons_workers.cpp",0x78,
                        ASSERT_TYPE_ASSERT,"(cmd)","%s");
   }
-  this = CgWeaponSystem::GetWeaponSystem(*(LocalClientNum_t *)param_1);
+  this = CgWeaponSystem::GetWeaponSystem(*(LocalClientNum_t *)cmdInfo);
   if (this != (CgWeaponSystem *)0x0) {
     bVar1 = Sys_IsMainThread();
     CgWeaponSystem::SimulateBulletFirePellet
-              (this,s_cgSimBulletFirePelletWorkersData + *(uint *)((longlong)param_1 + 4),!bVar1);
-    if ((ulonglong)*(uint *)((longlong)param_1 + 4) < 0x20) {
-      s_cgSimBulletFirePelletWorkersDataInUse[*(uint *)((longlong)param_1 + 4)] = false;
+              (this,s_cgSimBulletFirePelletWorkersData + *(uint *)((longlong)cmdInfo + 4),!bVar1);
+    if ((ulonglong)*(uint *)((longlong)cmdInfo + 4) < 0x20) {
+      s_cgSimBulletFirePelletWorkersDataInUse[*(uint *)((longlong)cmdInfo + 4)] = false;
       LOCK();
       s_cgSimBulletFirePelletWorkersNumCommands = s_cgSimBulletFirePelletWorkersNumCommands + -1;
       UNLOCK();
@@ -461,7 +466,7 @@ void __cdecl CgSimBulletFirePellet_ExecuteWorkerThread(void *param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-void __cdecl CgSimBulletFirePellet_StartWorkers(LocalClientNum_t param_1)
+void __cdecl CgSimBulletFirePellet_StartWorkers(LocalClientNum_t localClientNum)
 
 {
   uint uVar1;
@@ -474,7 +479,7 @@ void __cdecl CgSimBulletFirePellet_StartWorkers(LocalClientNum_t param_1)
   pbVar2 = s_cgSimBulletFirePelletWorkersDataInUse;
   do {
     if (*pbVar2 != false) {
-      local_res10 = param_1;
+      local_res10 = localClientNum;
       local_res14 = uVar1;
       Sys_AddWorkerCmd(WRKCMD_SIM_BULLET_FIRE_PELLET,&local_res10);
     }
@@ -497,7 +502,7 @@ void __cdecl CgSimBulletFirePellet_StartWorkers(LocalClientNum_t param_1)
 void __thiscall
 ntl::internal::list_head_base<ntl::internal::list_node<CgSimBulletFirePellet_MainThreadEvent>_>::
 remove(list_head_base<ntl::internal::list_node<CgSimBulletFirePellet_MainThreadEvent>_> *this,
-      list_node<CgSimBulletFirePellet_MainThreadEvent> *param_1)
+      list_node<CgSimBulletFirePellet_MainThreadEvent> *p_node)
 
 {
   list_node_base *plVar1;
@@ -513,33 +518,33 @@ remove(list_head_base<ntl::internal::list_node<CgSimBulletFirePellet_MainThreadE
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0x9e,
                        ASSERT_TYPE_ASSERT,"( empty() == false )","%s");
   }
-  if (param_1 == (list_node<CgSimBulletFirePellet_MainThreadEvent> *)this) {
+  if (p_node == (list_node<CgSimBulletFirePellet_MainThreadEvent> *)this) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xa1,
                        ASSERT_TYPE_ASSERT,"( p_node != end() )","%s");
   }
-  if (param_1->_padding_ == 0) {
+  if (p_node->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xa5,
                        ASSERT_TYPE_ASSERT,"( p_node->mp_prev )","%s");
   }
-  if (*(longlong *)(param_1->_padding_ + 8) == 0) {
+  if (*(longlong *)(p_node->_padding_ + 8) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xa6,
                        ASSERT_TYPE_ASSERT,"( p_node->mp_prev->mp_next )","%s");
   }
-  *(longlong *)(param_1->_padding_ + 8) = param_1->_padding_;
-  if (param_1->_padding_ == 0) {
+  *(longlong *)(p_node->_padding_ + 8) = p_node->_padding_;
+  if (p_node->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xaa,
                        ASSERT_TYPE_ASSERT,"( p_node->mp_next )","%s");
   }
-  if (*(longlong *)param_1->_padding_ == 0) {
+  if (*(longlong *)p_node->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xab,
                        ASSERT_TYPE_ASSERT,"( p_node->mp_next->mp_prev )","%s");
   }
-  *(longlong *)param_1->_padding_ = param_1->_padding_;
+  *(longlong *)p_node->_padding_ = p_node->_padding_;
   return;
 }
 
@@ -550,7 +555,7 @@ remove(list_head_base<ntl::internal::list_node<CgSimBulletFirePellet_MainThreadE
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-void __cdecl CgSimBulletFirePellet_WaitForWorkers(LocalClientNum_t param_1)
+void __cdecl CgSimBulletFirePellet_WaitForWorkers(LocalClientNum_t localClientNum)
 
 {
   Sys_WaitWorkerCmdsOnlyOfType(WRKCMD_SIM_BULLET_FIRE_PELLET);
@@ -586,21 +591,21 @@ void __cdecl CgSimBulletFirePellet_WaitForWorkers(LocalClientNum_t param_1)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl CgSimBulletFirePellet_DelayUntilPlayerOriginUpdate(cg_t *param_1)
+bool __cdecl CgSimBulletFirePellet_DelayUntilPlayerOriginUpdate(cg_t *cgameGlob)
 
 {
   bool bVar1;
   
-  if (param_1 == (cg_t *)0x0) {
+  if (cgameGlob == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapons_workers.cpp",0xaa,
                        ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
   }
-  if (CgWeaponMap::ms_instance[(int)param_1->localClientNum] != (CgWeaponMap *)0x0) {
-    if ((param_1->renderingThirdPerson == 0) &&
+  if (CgWeaponMap::ms_instance[(int)cgameGlob->localClientNum] != (CgWeaponMap *)0x0) {
+    if ((cgameGlob->renderingThirdPerson == 0) &&
        (bVar1 = BG_IsThirdPersonMode
-                          ((BgWeaponMap *)CgWeaponMap::ms_instance[(int)param_1->localClientNum],
-                           &param_1->predictedPlayerState), !bVar1)) {
+                          ((BgWeaponMap *)CgWeaponMap::ms_instance[(int)cgameGlob->localClientNum],
+                           &cgameGlob->predictedPlayerState), !bVar1)) {
       return bVar1;
     }
     return true;
@@ -623,39 +628,39 @@ bool __cdecl CgSimBulletFirePellet_DelayUntilPlayerOriginUpdate(cg_t *param_1)
 void __thiscall
 ntl::internal::list_head_base<ntl::internal::list_node<CgSimBulletFirePellet_MainThreadEvent>_>::
 insert_before(list_head_base<ntl::internal::list_node<CgSimBulletFirePellet_MainThreadEvent>_> *this
-             ,list_node<CgSimBulletFirePellet_MainThreadEvent> *param_1,
-             list_node<CgSimBulletFirePellet_MainThreadEvent> *param_2)
+             ,list_node<CgSimBulletFirePellet_MainThreadEvent> *p_posNode,
+             list_node<CgSimBulletFirePellet_MainThreadEvent> *p_newNode)
 
 {
-  if (param_2 == (list_node<CgSimBulletFirePellet_MainThreadEvent> *)0x0) {
+  if (p_newNode == (list_node<CgSimBulletFirePellet_MainThreadEvent> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xb4,
                        ASSERT_TYPE_ASSERT,"( p_newNode )","%s");
   }
-  if (param_2->_padding_ != 0) {
+  if (p_newNode->_padding_ != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xb5,
                        ASSERT_TYPE_ASSERT,"( p_newNode->mp_next == 0 )","%s");
   }
-  if (param_2->_padding_ != 0) {
+  if (p_newNode->_padding_ != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xb6,
                        ASSERT_TYPE_ASSERT,"( p_newNode->mp_prev == 0 )","%s");
   }
-  if (param_1 == (list_node<CgSimBulletFirePellet_MainThreadEvent> *)0x0) {
+  if (p_posNode == (list_node<CgSimBulletFirePellet_MainThreadEvent> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xb9,
                        ASSERT_TYPE_ASSERT,"( p_posNode )","%s");
   }
-  if (param_1->_padding_ == 0) {
+  if (p_posNode->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xba,
                        ASSERT_TYPE_ASSERT,"( p_posNode->mp_prev )","%s");
   }
-  param_2->_padding_ = param_1->_padding_;
-  param_2->_padding_ = (longlong)param_1;
-  param_1->_padding_ = (longlong)param_2;
-  *(list_node<CgSimBulletFirePellet_MainThreadEvent> **)(param_2->_padding_ + 8) = param_2;
+  p_newNode->_padding_ = p_posNode->_padding_;
+  p_newNode->_padding_ = (longlong)p_posNode;
+  p_posNode->_padding_ = (longlong)p_newNode;
+  *(list_node<CgSimBulletFirePellet_MainThreadEvent> **)(p_newNode->_padding_ + 8) = p_newNode;
   return;
 }
 
@@ -698,43 +703,43 @@ CgSimBulletFirePellet_MainThreadEvent_QueueEntry * __cdecl CgSimBulletFirePellet
 
 void __cdecl
 CgSimBulletFirePellet_AddToDelayedEvents
-          (LocalClientNum_t param_1,CgSimBulletFirePellet_MainThreadEvent *param_2)
+          (LocalClientNum_t localClientNum,CgSimBulletFirePellet_MainThreadEvent *event)
 
 {
   longlong lVar1;
   undefined1 *puVar2;
-  list_node<CgSimBulletFirePellet_MainThreadEvent> *plVar3;
-  undefined8 uVar4;
-  centity_t *pcVar5;
-  int iVar6;
-  longlong lVar7;
-  ulonglong uVar8;
-  longlong lVar9;
+  list_node<CgSimBulletFirePellet_MainThreadEvent> *p_newNode;
+  undefined8 uVar3;
+  centity_t *pcVar4;
+  int iVar5;
+  longlong lVar6;
+  ulonglong uVar7;
+  longlong lVar8;
   
-  lVar9 = (longlong)(int)param_1;
-  if (LOCAL_CLIENT_1 < param_1) {
+  lVar8 = (longlong)(int)localClientNum;
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapons_workers.cpp",200,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  uVar8 = 0;
-  lVar1 = lVar9 * 0xb018 + 0x151311668;
-  lVar7 = *(longlong *)&s_delayedImpactEvents[lVar9].field_0xb010;
-  if (lVar7 != lVar1) {
+  uVar7 = 0;
+  lVar1 = lVar8 * 0xb018 + 0x151311668;
+  lVar6 = *(longlong *)&s_delayedImpactEvents[lVar8].field_0xb010;
+  if (lVar6 != lVar1) {
     do {
-      lVar7 = *(longlong *)(lVar7 + 8);
-      uVar8 = uVar8 + 1;
-    } while (lVar7 != lVar1);
-    if (0xff < uVar8) {
+      lVar6 = *(longlong *)(lVar6 + 8);
+      uVar7 = uVar7 + 1;
+    } while (lVar6 != lVar1);
+    if (0xff < uVar7) {
       Com_PrintError(1,
                      "CgSimBulletFirePellet_AddToDelayedEvents dropped an event because we hit the limit of MAX_SIM_BULLET_FIRE_PELLET_MAIN_THREAD_EVENTS (%d) events\n"
                     );
       return;
     }
   }
-  puVar2 = &s_delayedImpactEvents[lVar9].field_0xb000;
+  puVar2 = &s_delayedImpactEvents[lVar8].field_0xb000;
   if (*(longlong *)puVar2 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
@@ -742,56 +747,56 @@ CgSimBulletFirePellet_AddToDelayedEvents
                        "This container was memset to zero");
   }
   if (*(undefined1 **)puVar2 != puVar2) {
-    plVar3 = *(list_node<CgSimBulletFirePellet_MainThreadEvent> **)puVar2;
-    *(longlong *)puVar2 = plVar3->_padding_;
-    plVar3->_padding_ = 0;
-    plVar3->_padding_ = 0;
-    iVar6 = param_2->eventTriggerTime;
-    uVar4 = *(undefined8 *)&param_2->field2_0x8;
-    (plVar3->m_data).type = param_2->type;
-    (plVar3->m_data).eventTriggerTime = iVar6;
-    *(undefined8 *)&(plVar3->m_data).field2_0x8 = uVar4;
-    uVar4 = *(undefined8 *)((param_2->field2_0x8).spawnTracer.inflictorPerks.array + 1);
-    *(undefined8 *)((longlong)&(plVar3->m_data).field2_0x8 + 8) =
-         *(undefined8 *)((longlong)&param_2->field2_0x8 + 8);
-    *(undefined8 *)((plVar3->m_data).field2_0x8.spawnTracer.inflictorPerks.array + 1) = uVar4;
-    pcVar5 = (param_2->field2_0x8).laserAdd.owner;
-    *(undefined8 *)((longlong)&(plVar3->m_data).field2_0x8 + 0x18) =
-         *(undefined8 *)((longlong)&param_2->field2_0x8 + 0x18);
-    (plVar3->m_data).field2_0x8.laserAdd.owner = pcVar5;
-    uVar4 = *(undefined8 *)((longlong)&param_2->field2_0x8 + 0x30);
-    (plVar3->m_data).field2_0x8.trackingLaserAdd.owner =
-         (param_2->field2_0x8).trackingLaserAdd.owner;
-    *(undefined8 *)((longlong)&(plVar3->m_data).field2_0x8 + 0x30) = uVar4;
-    uVar4 = *(undefined8 *)((longlong)&param_2->field2_0x8 + 0x40);
-    *(undefined8 *)((longlong)&(plVar3->m_data).field2_0x8 + 0x38) =
-         *(undefined8 *)((longlong)&param_2->field2_0x8 + 0x38);
-    *(undefined8 *)((longlong)&(plVar3->m_data).field2_0x8 + 0x40) = uVar4;
-    uVar4 = *(undefined8 *)((longlong)&param_2->field2_0x8 + 0x50);
-    *(undefined8 *)((longlong)&(plVar3->m_data).field2_0x8 + 0x48) =
-         *(undefined8 *)((longlong)&param_2->field2_0x8 + 0x48);
-    *(undefined8 *)((longlong)&(plVar3->m_data).field2_0x8 + 0x50) = uVar4;
-    uVar4 = *(undefined8 *)((longlong)&param_2->field2_0x8 + 0x60);
-    *(undefined8 *)((longlong)&(plVar3->m_data).field2_0x8 + 0x58) =
-         *(undefined8 *)((longlong)&param_2->field2_0x8 + 0x58);
-    *(undefined8 *)((longlong)&(plVar3->m_data).field2_0x8 + 0x60) = uVar4;
-    uVar4 = *(undefined8 *)((longlong)&param_2->field2_0x8 + 0x70);
-    *(undefined8 *)((longlong)&(plVar3->m_data).field2_0x8 + 0x68) =
-         *(undefined8 *)((longlong)&param_2->field2_0x8 + 0x68);
-    *(undefined8 *)((longlong)&(plVar3->m_data).field2_0x8 + 0x70) = uVar4;
-    uVar4 = *(undefined8 *)((longlong)&param_2->field2_0x8 + 0x80);
-    *(undefined8 *)((longlong)&(plVar3->m_data).field2_0x8 + 0x78) =
-         *(undefined8 *)((longlong)&param_2->field2_0x8 + 0x78);
-    *(undefined8 *)((longlong)&(plVar3->m_data).field2_0x8 + 0x80) = uVar4;
-    uVar4 = *(undefined8 *)((longlong)&param_2->field2_0x8 + 0x90);
-    *(undefined8 *)((longlong)&(plVar3->m_data).field2_0x8 + 0x88) =
-         *(undefined8 *)((longlong)&param_2->field2_0x8 + 0x88);
-    *(undefined8 *)((longlong)&(plVar3->m_data).field2_0x8 + 0x90) = uVar4;
+    p_newNode = *(list_node<CgSimBulletFirePellet_MainThreadEvent> **)puVar2;
+    *(longlong *)puVar2 = p_newNode->_padding_;
+    p_newNode->_padding_ = 0;
+    p_newNode->_padding_ = 0;
+    iVar5 = event->eventTriggerTime;
+    uVar3 = *(undefined8 *)&event->field2_0x8;
+    (p_newNode->m_data).type = event->type;
+    (p_newNode->m_data).eventTriggerTime = iVar5;
+    *(undefined8 *)&(p_newNode->m_data).field2_0x8 = uVar3;
+    uVar3 = *(undefined8 *)((event->field2_0x8).spawnTracer.inflictorPerks.array + 1);
+    *(undefined8 *)((longlong)&(p_newNode->m_data).field2_0x8 + 8) =
+         *(undefined8 *)((longlong)&event->field2_0x8 + 8);
+    *(undefined8 *)((p_newNode->m_data).field2_0x8.spawnTracer.inflictorPerks.array + 1) = uVar3;
+    pcVar4 = (event->field2_0x8).laserAdd.owner;
+    *(undefined8 *)((longlong)&(p_newNode->m_data).field2_0x8 + 0x18) =
+         *(undefined8 *)((longlong)&event->field2_0x8 + 0x18);
+    (p_newNode->m_data).field2_0x8.laserAdd.owner = pcVar4;
+    uVar3 = *(undefined8 *)((longlong)&event->field2_0x8 + 0x30);
+    (p_newNode->m_data).field2_0x8.trackingLaserAdd.owner =
+         (event->field2_0x8).trackingLaserAdd.owner;
+    *(undefined8 *)((longlong)&(p_newNode->m_data).field2_0x8 + 0x30) = uVar3;
+    uVar3 = *(undefined8 *)((longlong)&event->field2_0x8 + 0x40);
+    *(undefined8 *)((longlong)&(p_newNode->m_data).field2_0x8 + 0x38) =
+         *(undefined8 *)((longlong)&event->field2_0x8 + 0x38);
+    *(undefined8 *)((longlong)&(p_newNode->m_data).field2_0x8 + 0x40) = uVar3;
+    uVar3 = *(undefined8 *)((longlong)&event->field2_0x8 + 0x50);
+    *(undefined8 *)((longlong)&(p_newNode->m_data).field2_0x8 + 0x48) =
+         *(undefined8 *)((longlong)&event->field2_0x8 + 0x48);
+    *(undefined8 *)((longlong)&(p_newNode->m_data).field2_0x8 + 0x50) = uVar3;
+    uVar3 = *(undefined8 *)((longlong)&event->field2_0x8 + 0x60);
+    *(undefined8 *)((longlong)&(p_newNode->m_data).field2_0x8 + 0x58) =
+         *(undefined8 *)((longlong)&event->field2_0x8 + 0x58);
+    *(undefined8 *)((longlong)&(p_newNode->m_data).field2_0x8 + 0x60) = uVar3;
+    uVar3 = *(undefined8 *)((longlong)&event->field2_0x8 + 0x70);
+    *(undefined8 *)((longlong)&(p_newNode->m_data).field2_0x8 + 0x68) =
+         *(undefined8 *)((longlong)&event->field2_0x8 + 0x68);
+    *(undefined8 *)((longlong)&(p_newNode->m_data).field2_0x8 + 0x70) = uVar3;
+    uVar3 = *(undefined8 *)((longlong)&event->field2_0x8 + 0x80);
+    *(undefined8 *)((longlong)&(p_newNode->m_data).field2_0x8 + 0x78) =
+         *(undefined8 *)((longlong)&event->field2_0x8 + 0x78);
+    *(undefined8 *)((longlong)&(p_newNode->m_data).field2_0x8 + 0x80) = uVar3;
+    uVar3 = *(undefined8 *)((longlong)&event->field2_0x8 + 0x90);
+    *(undefined8 *)((longlong)&(p_newNode->m_data).field2_0x8 + 0x88) =
+         *(undefined8 *)((longlong)&event->field2_0x8 + 0x88);
+    *(undefined8 *)((longlong)&(p_newNode->m_data).field2_0x8 + 0x90) = uVar3;
     ntl::internal::list_head_base<ntl::internal::list_node<CgSimBulletFirePellet_MainThreadEvent>_>
     ::insert_before((list_head_base<ntl::internal::list_node<CgSimBulletFirePellet_MainThreadEvent>_>
-                     *)&s_delayedImpactEvents[lVar9].field_0xb008,
+                     *)&s_delayedImpactEvents[lVar8].field_0xb008,
                     (list_node<CgSimBulletFirePellet_MainThreadEvent> *)
-                    &s_delayedImpactEvents[lVar9].field_0xb008,plVar3);
+                    &s_delayedImpactEvents[lVar8].field_0xb008,p_newNode);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -830,7 +835,7 @@ CgSimBulletFirePellet_AddToDelayedEvents
 
 void __cdecl
 CgSimBulletFirePellet_ExecuteQueueEntry
-          (LocalClientNum_t param_1,CgSimBulletFirePellet_MainThreadEvent_QueueEntry *param_2)
+          (LocalClientNum_t localClientNum,CgSimBulletFirePellet_MainThreadEvent_QueueEntry *entry)
 
 {
   int iVar1;
@@ -840,12 +845,12 @@ CgSimBulletFirePellet_ExecuteQueueEntry
   TagPair *pTVar4;
   TagPair TStackX_10;
   
-  if (param_2 == (CgSimBulletFirePellet_MainThreadEvent_QueueEntry *)0x0) {
+  if (entry == (CgSimBulletFirePellet_MainThreadEvent_QueueEntry *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapons_workers.cpp",0xd7,
                        ASSERT_TYPE_ASSERT,"(entry)","%s");
   }
-  if (param_2->valid == false) {
+  if (entry->valid == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapons_workers.cpp",0xd8,
                        ASSERT_TYPE_ASSERT,"(entry->valid)","%s");
@@ -856,131 +861,128 @@ CgSimBulletFirePellet_ExecuteQueueEntry
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapons_workers.cpp",0xd9,
                        ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
   }
-  this = CgWeaponSystem::GetWeaponSystem(param_1);
+  this = CgWeaponSystem::GetWeaponSystem(localClientNum);
   if (this == (CgWeaponSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapons_workers.cpp",0xdd,
                        ASSERT_TYPE_ASSERT,"(weaponSystem)","%s");
   }
-  pcVar3 = CG_GetLocalClientGlobals(param_1);
+  pcVar3 = CG_GetLocalClientGlobals(localClientNum);
   iVar1 = pcVar3->time;
-  switch((param_2->event).type) {
+  switch((entry->event).type) {
   case CgSimBulletFirePellet_EventType_HitEffect:
-    if ((param_2->event).eventTriggerTime <= iVar1) {
+    if ((entry->event).eventTriggerTime <= iVar1) {
       Sys_ProfBeginNamedEvent(0xff008080,"HitEffect");
       CgWeaponSystem::TrySimulateBulletFire_HitEffect
-                (this,(param_2->event).eventTriggerTime,false,
-                 (param_2->event).field2_0x8.hitEffect.sourceEntityNum,
-                 (param_2->event).field2_0x8.hitEffect.targetEntityNum,
-                 (param_2->event).field2_0x8.hitEffect.targetScriptableIndex,
-                 (param_2->event).field2_0x8.hitEffect.knownHitClientNum,
-                 &(param_2->event).field2_0x8.hitEffect.weapon,
-                 (param_2->event).field2_0x8.hitEffect.isAlternate,
-                 &(param_2->event).field2_0x8.hitEffect.initialShootingPos,
-                 &(param_2->event).field2_0x8.hitEffect.startPos,
-                 &(param_2->event).field2_0x8.hitEffect.position,
-                 &(param_2->event).field2_0x8.hitEffect.normal,
-                 (param_2->event).field2_0x8.hitEffect.surfType,
-                 (param_2->event).field2_0x8.hitEffect.meansOfDeath,
-                 (param_2->event).field2_0x8.hitEffect.impactEffects,
-                 (param_2->event).field2_0x8.hitEffect.hitContents,
-                 (param_2->event).field2_0x8.hitEffect.forceClientSideHandling);
+                (this,(entry->event).eventTriggerTime,false,
+                 (entry->event).field2_0x8.hitEffect.sourceEntityNum,
+                 (entry->event).field2_0x8.hitEffect.targetEntityNum,
+                 (entry->event).field2_0x8.hitEffect.targetScriptableIndex,
+                 (entry->event).field2_0x8.hitEffect.knownHitClientNum,
+                 &(entry->event).field2_0x8.hitEffect.weapon,
+                 (entry->event).field2_0x8.hitEffect.isAlternate,
+                 &(entry->event).field2_0x8.hitEffect.initialShootingPos,
+                 &(entry->event).field2_0x8.hitEffect.startPos,
+                 &(entry->event).field2_0x8.hitEffect.position,
+                 &(entry->event).field2_0x8.hitEffect.normal,
+                 (entry->event).field2_0x8.hitEffect.surfType,
+                 (entry->event).field2_0x8.hitEffect.meansOfDeath,
+                 (entry->event).field2_0x8.hitEffect.impactEffects,
+                 (entry->event).field2_0x8.hitEffect.hitContents,
+                 (entry->event).field2_0x8.hitEffect.forceClientSideHandling);
       Sys_ProfEndNamedEvent();
       return;
     }
     goto LAB_141e22b55;
   case CgSimBulletFirePellet_EventType_MissEffect:
-    if ((param_2->event).eventTriggerTime <= iVar1) {
+    if ((entry->event).eventTriggerTime <= iVar1) {
       Sys_ProfBeginNamedEvent(0xff008080,"MissEffect");
       CgWeaponSystem::TrySimulateBulletFire_MissEffect
-                (this,(param_2->event).eventTriggerTime,false,
-                 (param_2->event).field2_0x8.hitEffect.sourceEntityNum,
-                 &(param_2->event).field2_0x8.missEffect.weapon,
-                 (param_2->event).field2_0x8.missEffect.isAlternate,
-                 &(param_2->event).field2_0x8.missEffect.initialShootingPos,
-                 &(param_2->event).field2_0x8.hitEffect.initialShootingPos,
-                 &(param_2->event).field2_0x8.hitEffect.startPos,
-                 (param_2->event).field2_0x8.missEffect.surfType);
+                (this,(entry->event).eventTriggerTime,false,
+                 (entry->event).field2_0x8.hitEffect.sourceEntityNum,
+                 &(entry->event).field2_0x8.missEffect.weapon,
+                 (entry->event).field2_0x8.missEffect.isAlternate,
+                 &(entry->event).field2_0x8.missEffect.initialShootingPos,
+                 &(entry->event).field2_0x8.hitEffect.initialShootingPos,
+                 &(entry->event).field2_0x8.hitEffect.startPos,
+                 (entry->event).field2_0x8.missEffect.surfType);
       Sys_ProfEndNamedEvent();
       return;
     }
     goto LAB_141e22b55;
   case CgSimBulletFirePellet_EventType_BulletScriptableImpact:
-    if ((param_2->event).eventTriggerTime <= iVar1) {
+    if ((entry->event).eventTriggerTime <= iVar1) {
       Sys_ProfBeginNamedEvent(0xff008080,"BulletScriptableImpact");
       CgWeaponSystem::TryBulletScriptableImpact
-                (this,(param_2->event).eventTriggerTime,false,
-                 (param_2->event).field2_0x8.bulletScriptableImpact.inflictorEntNum,
-                 (param_2->event).field2_0x8.bulletScriptableImpact.targetEntityNum,
-                 (Weapon *)((param_2->event).field2_0x8.missEffect.weapon.stickerIndices + 1),
-                 (param_2->event).field2_0x8.bulletScriptableImpact.isAlternate,
-                 (param_2->event).field2_0x8.bulletScriptableImpact.mod,
-                 (vec3_t *)
-                 ((longlong)&(param_2->event).field2_0x8.missEffect.initialShootingPos + 8),
-                 (vec3_t *)((longlong)&(param_2->event).field2_0x8.hitEffect.initialShootingPos + 8)
-                 ,(param_2->event).field2_0x8.bulletScriptableImpact.hitPartName);
+                (this,(entry->event).eventTriggerTime,false,
+                 (entry->event).field2_0x8.bulletScriptableImpact.inflictorEntNum,
+                 (entry->event).field2_0x8.bulletScriptableImpact.targetEntityNum,
+                 (Weapon *)((entry->event).field2_0x8.missEffect.weapon.stickerIndices + 1),
+                 (entry->event).field2_0x8.bulletScriptableImpact.isAlternate,
+                 (entry->event).field2_0x8.bulletScriptableImpact.mod,
+                 (vec3_t *)((longlong)&(entry->event).field2_0x8.missEffect.initialShootingPos + 8),
+                 (vec3_t *)((longlong)&(entry->event).field2_0x8.hitEffect.initialShootingPos + 8),
+                 (entry->event).field2_0x8.bulletScriptableImpact.hitPartName);
       Sys_ProfEndNamedEvent();
       return;
     }
 LAB_141e22b55:
-    CgSimBulletFirePellet_AddToDelayedEvents(param_1,&param_2->event);
+    CgSimBulletFirePellet_AddToDelayedEvents(localClientNum,&entry->event);
     break;
   case CgSimBulletFirePellet_EventType_TrackingLaserAdd:
     Sys_ProfBeginNamedEvent(0xff008080,"TrackingLaserAdd");
     CgWeaponSystem::TryCG_TrackingLaserBeamAdd
-              (this,false,(param_2->event).field2_0x8.trackingLaserAdd.localClientNum,
-               &(param_2->event).field2_0x8.trackingLaserAdd.start,
-               &(param_2->event).field2_0x8.trackingLaserAdd.end,
-               (param_2->event).field2_0x8.trackingLaserAdd.owner,
-               (Weapon *)
-               ((param_2->event).field2_0x8.hitEffect.weapon.attachmentVariationIndices + 5),
-               (param_2->event).field2_0x8.trackingLaserAdd.isAlternate,
-               (param_2->event).field2_0x8.trackingLaserAdd.shotIndex,
-               (param_2->event).field2_0x8.trackingLaserAdd.trackedEntNum,
-               (param_2->event).field2_0x8.trackingLaserAdd.autoTargetEntTag,
-               &(param_2->event).field2_0x8.trackingLaserAdd.tagOffset,
-               (param_2->event).field2_0x8.trackingLaserAdd.aimSpreadAmount);
+              (this,false,(entry->event).field2_0x8.trackingLaserAdd.localClientNum,
+               &(entry->event).field2_0x8.trackingLaserAdd.start,
+               &(entry->event).field2_0x8.trackingLaserAdd.end,
+               (entry->event).field2_0x8.trackingLaserAdd.owner,
+               (Weapon *)((entry->event).field2_0x8.hitEffect.weapon.attachmentVariationIndices + 5)
+               ,(entry->event).field2_0x8.trackingLaserAdd.isAlternate,
+               (entry->event).field2_0x8.trackingLaserAdd.shotIndex,
+               (entry->event).field2_0x8.trackingLaserAdd.trackedEntNum,
+               (entry->event).field2_0x8.trackingLaserAdd.autoTargetEntTag,
+               &(entry->event).field2_0x8.trackingLaserAdd.tagOffset,
+               (entry->event).field2_0x8.trackingLaserAdd.aimSpreadAmount);
     Sys_ProfEndNamedEvent();
     break;
   case CgSimBulletFirePellet_EventType_LaserAdd:
     Sys_ProfBeginNamedEvent(0xff008080,"LaserAdd");
     CgWeaponSystem::TryCG_LaserBeamAdd
-              (this,false,(param_2->event).field2_0x8.trackingLaserAdd.localClientNum,
-               &(param_2->event).field2_0x8.trackingLaserAdd.start,
-               &(param_2->event).field2_0x8.trackingLaserAdd.end,
-               (param_2->event).field2_0x8.laserAdd.owner,
-               (Weapon *)((param_2->event).field2_0x8.hitEffect.weapon.weaponAttachments + 10),
-               (param_2->event).field2_0x8.laserAdd.isAlternate);
+              (this,false,(entry->event).field2_0x8.trackingLaserAdd.localClientNum,
+               &(entry->event).field2_0x8.trackingLaserAdd.start,
+               &(entry->event).field2_0x8.trackingLaserAdd.end,
+               (entry->event).field2_0x8.laserAdd.owner,
+               (Weapon *)((entry->event).field2_0x8.hitEffect.weapon.weaponAttachments + 10),
+               (entry->event).field2_0x8.laserAdd.isAlternate);
     Sys_ProfEndNamedEvent();
     break;
   case CgSimBulletFirePellet_EventType_BreakGlass:
     Sys_ProfBeginNamedEvent(0xff008080,"BreakGlass");
     CgWeaponSystem::TryCG_Glass_BreakGlass
-              (this,false,(param_2->event).field2_0x8.trackingLaserAdd.localClientNum,
-               &(param_2->event).field2_0x8.trackingLaserAdd.start,
-               (param_2->event).field2_0x8.hitEffect.weapon.weaponIdx,
-               (vec3_t *)((longlong)&(param_2->event).field2_0x8.trackingLaserAdd.end + 4),
-               (vec3_t *)((longlong)&(param_2->event).field2_0x8.trackingLaserAdd.tagOffset + 4));
+              (this,false,(entry->event).field2_0x8.trackingLaserAdd.localClientNum,
+               &(entry->event).field2_0x8.trackingLaserAdd.start,
+               (entry->event).field2_0x8.hitEffect.weapon.weaponIdx,
+               (vec3_t *)((longlong)&(entry->event).field2_0x8.trackingLaserAdd.end + 4),
+               (vec3_t *)((longlong)&(entry->event).field2_0x8.trackingLaserAdd.tagOffset + 4));
     Sys_ProfEndNamedEvent();
     break;
   case CgSimBulletFirePellet_EventType_SpawnTracer:
     Sys_ProfBeginNamedEvent(0xff008080,"SpawnTracer");
-    iVar1 = (param_2->event).field2_0x8.spawnTracer.spawnDelay;
-    bVar2 = (param_2->event).field2_0x8.spawnTracer.isAlternate;
-    pTVar4 = TagPair::TagPair(&TStackX_10,
-                              (param_2->event).field2_0x8.spawnTracer.sourcePrimaryTagName,
-                              (param_2->event).field2_0x8.spawnTracer.sourceFallbackTagName);
+    iVar1 = (entry->event).field2_0x8.spawnTracer.spawnDelay;
+    bVar2 = (entry->event).field2_0x8.spawnTracer.isAlternate;
+    pTVar4 = TagPair::TagPair(&TStackX_10,(entry->event).field2_0x8.spawnTracer.sourcePrimaryTagName
+                              ,(entry->event).field2_0x8.spawnTracer.sourceFallbackTagName);
     CgWeaponSystem::TrySpawnTracer
-              (this,(param_2->event).field2_0x8.hitEffect.sourceEntityNum,false,
-               (param_2->event).field2_0x8.spawnTracer.blendFromViewmodel,
-               (param_2->event).field2_0x8.spawnTracer.inflictorEntNum,
-               &(param_2->event).field2_0x8.spawnTracer.inflictorPerks,
-               (param_2->event).field2_0x8.spawnTracer.hand,*pTVar4,
-               (vec3_t *)((longlong)&(param_2->event).field2_0x8.trackingLaserAdd.tagOffset + 4),
-               &(param_2->event).field2_0x8.spawnTracer.tracerEnd,
+              (this,(entry->event).field2_0x8.hitEffect.sourceEntityNum,false,
+               (entry->event).field2_0x8.spawnTracer.blendFromViewmodel,
+               (entry->event).field2_0x8.spawnTracer.inflictorEntNum,
+               &(entry->event).field2_0x8.spawnTracer.inflictorPerks,
+               (entry->event).field2_0x8.spawnTracer.hand,*pTVar4,
+               (vec3_t *)((longlong)&(entry->event).field2_0x8.trackingLaserAdd.tagOffset + 4),
+               &(entry->event).field2_0x8.spawnTracer.tracerEnd,
                (Weapon *)
-               ((param_2->event).field2_0x8.hitEffect.weapon.attachmentVariationIndices + 0xd),bVar2
-               ,iVar1);
+               ((entry->event).field2_0x8.hitEffect.weapon.attachmentVariationIndices + 0xd),bVar2,
+               iVar1);
     Sys_ProfEndNamedEvent();
     break;
   default:
@@ -1020,105 +1022,105 @@ LAB_141e22b55:
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CgSimBulletFirePellet_ProcessEvents(LocalClientNum_t param_1)
+void __cdecl CgSimBulletFirePellet_ProcessEvents(LocalClientNum_t localClientNum)
 
 {
   CgSimBulletFirePellet_MainThreadEventType CVar1;
   list_node<CgSimBulletFirePellet_MainThreadEvent> *plVar2;
-  list_node<CgSimBulletFirePellet_MainThreadEvent> *plVar3;
-  int iVar4;
-  cg_t *pcVar5;
+  list_node<CgSimBulletFirePellet_MainThreadEvent> *p_node;
+  int iVar3;
+  cg_t *pcVar4;
   CgWeaponSystem *this;
-  bool *pbVar6;
-  longlong lVar7;
+  bool *pbVar5;
+  longlong lVar6;
   
   Sys_ProfBeginNamedEvent(0xff008080,"CgSimBulletFirePellet_ProcessEvents");
-  pcVar5 = CG_GetLocalClientGlobals(param_1);
-  iVar4 = pcVar5->time;
-  this = CgWeaponSystem::GetWeaponSystem(param_1);
+  pcVar4 = CG_GetLocalClientGlobals(localClientNum);
+  iVar3 = pcVar4->time;
+  this = CgWeaponSystem::GetWeaponSystem(localClientNum);
   if (this == (CgWeaponSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapons_workers.cpp",0x145,
                        ASSERT_TYPE_ASSERT,"(weaponSystem)","%s");
   }
-  plVar3 = *(list_node<CgSimBulletFirePellet_MainThreadEvent> **)
-            &s_delayedImpactEvents[(int)param_1].field_0xb010;
+  p_node = *(list_node<CgSimBulletFirePellet_MainThreadEvent> **)
+            &s_delayedImpactEvents[(int)localClientNum].field_0xb010;
   while( true ) {
     while( true ) {
-      if (plVar3 == (list_node<CgSimBulletFirePellet_MainThreadEvent> *)
-                    &s_delayedImpactEvents[(int)param_1].field_0xb008) {
+      if (p_node == (list_node<CgSimBulletFirePellet_MainThreadEvent> *)
+                    &s_delayedImpactEvents[(int)localClientNum].field_0xb008) {
         if (s_cgSimBulletFirePelletEventQueueNextEntry != 0) {
-          iVar4 = s_cgSimBulletFirePelletEventQueueNextEntry;
+          iVar3 = s_cgSimBulletFirePelletEventQueueNextEntry;
           if (0x100 < s_cgSimBulletFirePelletEventQueueNextEntry) {
-            iVar4 = 0x100;
+            iVar3 = 0x100;
           }
-          lVar7 = (longlong)iVar4;
-          if (0 < iVar4) {
-            pbVar6 = &s_cgSimBulletFirePelletEventQueue[0].valid;
+          lVar6 = (longlong)iVar3;
+          if (0 < iVar3) {
+            pbVar5 = &s_cgSimBulletFirePelletEventQueue[0].valid;
             do {
-              if (*pbVar6 == false) {
+              if (*pbVar5 == false) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapons_workers.cpp"
                                    ,0x183,ASSERT_TYPE_ASSERT,"(event->valid)","%s");
               }
               CgSimBulletFirePellet_ExecuteQueueEntry
-                        (param_1,(CgSimBulletFirePellet_MainThreadEvent_QueueEntry *)
-                                 (pbVar6 + -0xa0));
-              *pbVar6 = false;
-              pbVar6 = pbVar6 + 0xa8;
-              lVar7 = lVar7 + -1;
-            } while (lVar7 != 0);
+                        (localClientNum,
+                         (CgSimBulletFirePellet_MainThreadEvent_QueueEntry *)(pbVar5 + -0xa0));
+              *pbVar5 = false;
+              pbVar5 = pbVar5 + 0xa8;
+              lVar6 = lVar6 + -1;
+            } while (lVar6 != 0);
           }
           s_cgSimBulletFirePelletEventQueueNextEntry = 0;
         }
         Sys_ProfEndNamedEvent();
         return;
       }
-      if (plVar3 == (list_node<CgSimBulletFirePellet_MainThreadEvent> *)0x0) {
+      if (p_node == (list_node<CgSimBulletFirePellet_MainThreadEvent> *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x61,
                            ASSERT_TYPE_ASSERT,"( mp_node )","%s");
       }
-      if ((plVar3->m_data).eventTriggerTime <= iVar4) break;
-      if (plVar3 == (list_node<CgSimBulletFirePellet_MainThreadEvent> *)0x0) {
+      if ((p_node->m_data).eventTriggerTime <= iVar3) break;
+      if (p_node == (list_node<CgSimBulletFirePellet_MainThreadEvent> *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x6d,
                            ASSERT_TYPE_ASSERT,"( mp_node )","%s");
       }
-      plVar3 = (list_node<CgSimBulletFirePellet_MainThreadEvent> *)plVar3->_padding_;
+      p_node = (list_node<CgSimBulletFirePellet_MainThreadEvent> *)p_node->_padding_;
     }
-    CVar1 = (plVar3->m_data).type;
+    CVar1 = (p_node->m_data).type;
     if (CVar1 == CgSimBulletFirePellet_EventType_HitEffect) {
       Sys_ProfBeginNamedEvent(0xff008080,"HitEffect");
       CgWeaponSystem::TrySimulateBulletFire_HitEffect
-                (this,(plVar3->m_data).eventTriggerTime,false,
-                 (plVar3->m_data).field2_0x8.hitEffect.sourceEntityNum,
-                 (plVar3->m_data).field2_0x8.hitEffect.targetEntityNum,
-                 (plVar3->m_data).field2_0x8.hitEffect.targetScriptableIndex,
-                 (plVar3->m_data).field2_0x8.hitEffect.knownHitClientNum,
-                 &(plVar3->m_data).field2_0x8.hitEffect.weapon,
-                 (plVar3->m_data).field2_0x8.hitEffect.isAlternate,
-                 &(plVar3->m_data).field2_0x8.hitEffect.initialShootingPos,
-                 &(plVar3->m_data).field2_0x8.hitEffect.startPos,
-                 &(plVar3->m_data).field2_0x8.hitEffect.position,
-                 &(plVar3->m_data).field2_0x8.hitEffect.normal,
-                 (plVar3->m_data).field2_0x8.hitEffect.surfType,
-                 (plVar3->m_data).field2_0x8.hitEffect.meansOfDeath,
-                 (plVar3->m_data).field2_0x8.hitEffect.impactEffects,
-                 (plVar3->m_data).field2_0x8.hitEffect.hitContents,
-                 (plVar3->m_data).field2_0x8.hitEffect.forceClientSideHandling);
+                (this,(p_node->m_data).eventTriggerTime,false,
+                 (p_node->m_data).field2_0x8.hitEffect.sourceEntityNum,
+                 (p_node->m_data).field2_0x8.hitEffect.targetEntityNum,
+                 (p_node->m_data).field2_0x8.hitEffect.targetScriptableIndex,
+                 (p_node->m_data).field2_0x8.hitEffect.knownHitClientNum,
+                 &(p_node->m_data).field2_0x8.hitEffect.weapon,
+                 (p_node->m_data).field2_0x8.hitEffect.isAlternate,
+                 &(p_node->m_data).field2_0x8.hitEffect.initialShootingPos,
+                 &(p_node->m_data).field2_0x8.hitEffect.startPos,
+                 &(p_node->m_data).field2_0x8.hitEffect.position,
+                 &(p_node->m_data).field2_0x8.hitEffect.normal,
+                 (p_node->m_data).field2_0x8.hitEffect.surfType,
+                 (p_node->m_data).field2_0x8.hitEffect.meansOfDeath,
+                 (p_node->m_data).field2_0x8.hitEffect.impactEffects,
+                 (p_node->m_data).field2_0x8.hitEffect.hitContents,
+                 (p_node->m_data).field2_0x8.hitEffect.forceClientSideHandling);
     }
     else if (CVar1 == CgSimBulletFirePellet_EventType_MissEffect) {
       Sys_ProfBeginNamedEvent(0xff008080,"MissEffect");
       CgWeaponSystem::TrySimulateBulletFire_MissEffect
-                (this,(plVar3->m_data).eventTriggerTime,false,
-                 (plVar3->m_data).field2_0x8.hitEffect.sourceEntityNum,
-                 &(plVar3->m_data).field2_0x8.missEffect.weapon,
-                 (plVar3->m_data).field2_0x8.missEffect.isAlternate,
-                 &(plVar3->m_data).field2_0x8.missEffect.initialShootingPos,
-                 &(plVar3->m_data).field2_0x8.hitEffect.initialShootingPos,
-                 &(plVar3->m_data).field2_0x8.hitEffect.startPos,
-                 (plVar3->m_data).field2_0x8.missEffect.surfType);
+                (this,(p_node->m_data).eventTriggerTime,false,
+                 (p_node->m_data).field2_0x8.hitEffect.sourceEntityNum,
+                 &(p_node->m_data).field2_0x8.missEffect.weapon,
+                 (p_node->m_data).field2_0x8.missEffect.isAlternate,
+                 &(p_node->m_data).field2_0x8.missEffect.initialShootingPos,
+                 &(p_node->m_data).field2_0x8.hitEffect.initialShootingPos,
+                 &(p_node->m_data).field2_0x8.hitEffect.startPos,
+                 (p_node->m_data).field2_0x8.missEffect.surfType);
     }
     else {
       if (CVar1 != CgSimBulletFirePellet_EventType_BulletScriptableImpact) {
@@ -1130,27 +1132,27 @@ void __cdecl CgSimBulletFirePellet_ProcessEvents(LocalClientNum_t param_1)
       }
       Sys_ProfBeginNamedEvent(0xff008080,"BulletScriptableImpact");
       CgWeaponSystem::TryBulletScriptableImpact
-                (this,(plVar3->m_data).eventTriggerTime,false,
-                 (plVar3->m_data).field2_0x8.bulletScriptableImpact.inflictorEntNum,
-                 (plVar3->m_data).field2_0x8.bulletScriptableImpact.targetEntityNum,
-                 (Weapon *)((plVar3->m_data).field2_0x8.missEffect.weapon.stickerIndices + 1),
-                 (plVar3->m_data).field2_0x8.bulletScriptableImpact.isAlternate,
-                 (plVar3->m_data).field2_0x8.bulletScriptableImpact.mod,
+                (this,(p_node->m_data).eventTriggerTime,false,
+                 (p_node->m_data).field2_0x8.bulletScriptableImpact.inflictorEntNum,
+                 (p_node->m_data).field2_0x8.bulletScriptableImpact.targetEntityNum,
+                 (Weapon *)((p_node->m_data).field2_0x8.missEffect.weapon.stickerIndices + 1),
+                 (p_node->m_data).field2_0x8.bulletScriptableImpact.isAlternate,
+                 (p_node->m_data).field2_0x8.bulletScriptableImpact.mod,
                  (vec3_t *)
-                 ((longlong)&(plVar3->m_data).field2_0x8.missEffect.initialShootingPos + 8),
-                 (vec3_t *)((longlong)&(plVar3->m_data).field2_0x8.hitEffect.initialShootingPos + 8)
-                 ,(plVar3->m_data).field2_0x8.bulletScriptableImpact.hitPartName);
+                 ((longlong)&(p_node->m_data).field2_0x8.missEffect.initialShootingPos + 8),
+                 (vec3_t *)((longlong)&(p_node->m_data).field2_0x8.hitEffect.initialShootingPos + 8)
+                 ,(p_node->m_data).field2_0x8.bulletScriptableImpact.hitPartName);
     }
     Sys_ProfEndNamedEvent();
-    if (plVar3 == (list_node<CgSimBulletFirePellet_MainThreadEvent> *)0x0) break;
-    plVar2 = (list_node<CgSimBulletFirePellet_MainThreadEvent> *)plVar3->_padding_;
+    if (p_node == (list_node<CgSimBulletFirePellet_MainThreadEvent> *)0x0) break;
+    plVar2 = (list_node<CgSimBulletFirePellet_MainThreadEvent> *)p_node->_padding_;
     ntl::internal::list_head_base<ntl::internal::list_node<CgSimBulletFirePellet_MainThreadEvent>_>
     ::remove((list_head_base<ntl::internal::list_node<CgSimBulletFirePellet_MainThreadEvent>_> *)
-             &s_delayedImpactEvents[(int)param_1].field_0xb008,plVar3);
-    plVar3->_padding_ = *(longlong *)&s_delayedImpactEvents[(int)param_1].field_0xb000;
+             &s_delayedImpactEvents[(int)localClientNum].field_0xb008,p_node);
+    p_node->_padding_ = *(longlong *)&s_delayedImpactEvents[(int)localClientNum].field_0xb000;
     *(list_node<CgSimBulletFirePellet_MainThreadEvent> **)
-     &s_delayedImpactEvents[(int)param_1].field_0xb000 = plVar3;
-    plVar3 = plVar2;
+     &s_delayedImpactEvents[(int)localClientNum].field_0xb000 = p_node;
+    p_node = plVar2;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x1b7,

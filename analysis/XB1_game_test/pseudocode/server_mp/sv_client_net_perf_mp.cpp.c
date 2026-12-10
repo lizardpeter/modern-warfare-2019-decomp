@@ -84,7 +84,7 @@ void __cdecl SV_ClientNetPerf_Reset(void)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl SV_ClientNetPerf_InitForClient(int param_1)
+void __cdecl SV_ClientNetPerf_InitForClient(int clientNum)
 
 {
   usercmd_s *puVar1;
@@ -95,7 +95,7 @@ void __cdecl SV_ClientNetPerf_InitForClient(int param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_client_mp.h",0x3bd,
                        ASSERT_TYPE_ASSERT,"( ms_allocatedType == ALLOCATION_TYPE )","%s");
   }
-  pSVar2 = SvClient::GetCommonClient(param_1);
+  pSVar2 = SvClient::GetCommonClient(clientNum);
   pSVar2[0x341].lastUsercmd.weapon.weaponOthers = 0xffff;
   pSVar2[0x341].lastUsercmd.weapon.weaponAttachments[0] = 0xff;
   pSVar2[0x341].lastUsercmd.weapon.weaponAttachments[1] = 0xff;
@@ -162,12 +162,12 @@ void __cdecl SV_ClientNetPerf_InitForClient(int param_1)
 
 // 1415BEFD0  SV_ClientNetPerf_AddReceivedUserCommandForClient  (server_mp/sv_client_net_perf_mp.cpp:72)
 
-void __cdecl SV_ClientNetPerf_AddReceivedUserCommandForClient(int param_1,int param_2)
+void __cdecl SV_ClientNetPerf_AddReceivedUserCommandForClient(int clientNum,int cmdTime)
 
 {
   bool bVar1;
   
-  if (199 < (uint)param_1) {
+  if (199 < (uint)clientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_client_net_perf_mp.cpp",
                        0x49,ASSERT_TYPE_ASSERT,
@@ -178,8 +178,8 @@ void __cdecl SV_ClientNetPerf_AddReceivedUserCommandForClient(int param_1,int pa
   }
   bVar1 = SV_ClientNetPerf_IsEnabled();
   if (bVar1) {
-    s_stats.userCommands[param_1].received.valueThisFrame =
-         s_stats.userCommands[param_1].received.valueThisFrame + param_2;
+    s_stats.userCommands[clientNum].received.valueThisFrame =
+         s_stats.userCommands[clientNum].received.valueThisFrame + cmdTime;
   }
   return;
 }
@@ -187,13 +187,13 @@ void __cdecl SV_ClientNetPerf_AddReceivedUserCommandForClient(int param_1,int pa
 
 // 1415BEE20  SV_ClientNetPerf_AddBufferedUserCommandForClient  (server_mp/sv_client_net_perf_mp.cpp:85)
 
-void __cdecl SV_ClientNetPerf_AddBufferedUserCommandForClient(int param_1,int param_2)
+void __cdecl SV_ClientNetPerf_AddBufferedUserCommandForClient(int clientNum,int cmdTime)
 
 {
   ClientNetPerfStatsUserCommandCounter *pCVar1;
   bool bVar2;
   
-  if (199 < (uint)param_1) {
+  if (199 < (uint)clientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_client_net_perf_mp.cpp",
                        0x56,ASSERT_TYPE_ASSERT,
@@ -204,8 +204,8 @@ void __cdecl SV_ClientNetPerf_AddBufferedUserCommandForClient(int param_1,int pa
   }
   bVar2 = SV_ClientNetPerf_IsEnabled();
   if (bVar2) {
-    pCVar1 = &s_stats.userCommands[param_1].queued;
-    pCVar1->valueThisFrame = pCVar1->valueThisFrame + param_2;
+    pCVar1 = &s_stats.userCommands[clientNum].queued;
+    pCVar1->valueThisFrame = pCVar1->valueThisFrame + cmdTime;
   }
   return;
 }
@@ -213,13 +213,13 @@ void __cdecl SV_ClientNetPerf_AddBufferedUserCommandForClient(int param_1,int pa
 
 // 1415BEEB0  SV_ClientNetPerf_AddBurstUserCommandForClient  (server_mp/sv_client_net_perf_mp.cpp:98)
 
-void __cdecl SV_ClientNetPerf_AddBurstUserCommandForClient(int param_1,int param_2)
+void __cdecl SV_ClientNetPerf_AddBurstUserCommandForClient(int clientNum,int cmdTime)
 
 {
   ClientNetPerfStatsUserCommandCounter *pCVar1;
   bool bVar2;
   
-  if (199 < (uint)param_1) {
+  if (199 < (uint)clientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_client_net_perf_mp.cpp",
                        99,ASSERT_TYPE_ASSERT,
@@ -230,8 +230,8 @@ void __cdecl SV_ClientNetPerf_AddBurstUserCommandForClient(int param_1,int param
   }
   bVar2 = SV_ClientNetPerf_IsEnabled();
   if (bVar2) {
-    pCVar1 = &s_stats.userCommands[param_1].burst;
-    pCVar1->valueThisFrame = pCVar1->valueThisFrame + param_2;
+    pCVar1 = &s_stats.userCommands[clientNum].burst;
+    pCVar1->valueThisFrame = pCVar1->valueThisFrame + cmdTime;
   }
   return;
 }
@@ -239,13 +239,13 @@ void __cdecl SV_ClientNetPerf_AddBurstUserCommandForClient(int param_1,int param
 
 // 1415BEF40  SV_ClientNetPerf_AddDroppedCommandForClient  (server_mp/sv_client_net_perf_mp.cpp:111)
 
-void __cdecl SV_ClientNetPerf_AddDroppedCommandForClient(int param_1,int param_2)
+void __cdecl SV_ClientNetPerf_AddDroppedCommandForClient(int clientNum,int droppedCommandCount)
 
 {
   ClientNetPerfStatsUserCommandCounter *pCVar1;
   bool bVar2;
   
-  if (199 < (uint)param_1) {
+  if (199 < (uint)clientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_client_net_perf_mp.cpp",
                        0x70,ASSERT_TYPE_ASSERT,
@@ -256,8 +256,8 @@ void __cdecl SV_ClientNetPerf_AddDroppedCommandForClient(int param_1,int param_2
   }
   bVar2 = SV_ClientNetPerf_IsEnabled();
   if (bVar2) {
-    pCVar1 = &s_stats.userCommands[param_1].dropped;
-    pCVar1->valueThisFrame = pCVar1->valueThisFrame + param_2;
+    pCVar1 = &s_stats.userCommands[clientNum].dropped;
+    pCVar1->valueThisFrame = pCVar1->valueThisFrame + droppedCommandCount;
   }
   return;
 }
@@ -284,7 +284,7 @@ void __cdecl SV_ClientNetPerf_AddDroppedCommandForClient(int param_1,int param_2
 
 void __cdecl
 SV_ClientNetPerf_EvaluateUserCommandCommon
-          (ClientNetPerfStatsUserCommandCounter *param_1,int param_2)
+          (ClientNetPerfStatsUserCommandCounter *userCmdCounter,int threshold)
 
 {
   int iVar1;
@@ -295,7 +295,7 @@ SV_ClientNetPerf_EvaluateUserCommandCommon
   SvPersistentGlobalsMP *pSVar6;
   
   pdVar4 = DVARINT_sv_clientNetPerf_UsrCmdTimeWindowMs;
-  if (param_1 == (ClientNetPerfStatsUserCommandCounter *)0x0) {
+  if (userCmdCounter == (ClientNetPerfStatsUserCommandCounter *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_client_net_perf_mp.cpp",
                        0x86,ASSERT_TYPE_ASSERT,"(userCmdCounter)","%s");
@@ -308,24 +308,24 @@ SV_ClientNetPerf_EvaluateUserCommandCommon
   Dvar_CheckFrontendServerThread(DVARINT_sv_clientNetPerf_UsrCmdTimeWindowMs);
   iVar1 = (pdVar4->current).integer;
   pSVar6 = SvPersistentGlobalsMP::GetPersistentGlobalsMP();
-  iVar2 = param_1->valueThisFrame;
+  iVar2 = userCmdCounter->valueThisFrame;
   iVar3 = pSVar6->time;
-  iVar5 = iVar3 - param_1->highestUpdateTime;
-  param_1->valueThisFrame = 0;
+  iVar5 = iVar3 - userCmdCounter->highestUpdateTime;
+  userCmdCounter->valueThisFrame = 0;
   if ((iVar1 < iVar5) || (iVar5 < 0)) {
-    param_1->highestValue = param_1->secondHighestValue;
-    param_1->highestUpdateTime = param_1->secondHighestUpdateTime;
-    param_1->secondHighestValue = 0;
-    param_1->secondHighestUpdateTime = 0;
+    userCmdCounter->highestValue = userCmdCounter->secondHighestValue;
+    userCmdCounter->highestUpdateTime = userCmdCounter->secondHighestUpdateTime;
+    userCmdCounter->secondHighestValue = 0;
+    userCmdCounter->secondHighestUpdateTime = 0;
   }
-  if (param_2 <= iVar2) {
-    if (param_1->highestValue <= iVar2) {
-      param_1->highestValue = iVar2;
-      param_1->highestUpdateTime = iVar3;
+  if (threshold <= iVar2) {
+    if (userCmdCounter->highestValue <= iVar2) {
+      userCmdCounter->highestValue = iVar2;
+      userCmdCounter->highestUpdateTime = iVar3;
       return;
     }
-    param_1->secondHighestValue = iVar2;
-    param_1->secondHighestUpdateTime = iVar3;
+    userCmdCounter->secondHighestValue = iVar2;
+    userCmdCounter->secondHighestUpdateTime = iVar3;
   }
   return;
 }
@@ -367,7 +367,7 @@ void __thiscall DLogTDigest<100,8>::Reset(DLogTDigest<100,8> *this)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl SV_ClientNetPerf_UpdateCmdHistogram(int param_1)
+void __cdecl SV_ClientNetPerf_UpdateCmdHistogram(int clientNum)
 
 {
   uchar *puVar1;
@@ -377,7 +377,7 @@ void __cdecl SV_ClientNetPerf_UpdateCmdHistogram(int param_1)
   int iVar5;
   SvClient *pSVar6;
   
-  if (199 < (uint)param_1) {
+  if (199 < (uint)clientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_client_net_perf_mp.cpp",
                        0xdd,ASSERT_TYPE_ASSERT,
@@ -391,7 +391,7 @@ void __cdecl SV_ClientNetPerf_UpdateCmdHistogram(int param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_client_mp.h",0x3bd,
                        ASSERT_TYPE_ASSERT,"( ms_allocatedType == ALLOCATION_TYPE )","%s");
   }
-  pSVar6 = SvClient::GetCommonClient(param_1);
+  pSVar6 = SvClient::GetCommonClient(clientNum);
   pdVar4 = DVARINT_command_received_histogram_range;
   if (DVARINT_command_received_histogram_range == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -401,7 +401,7 @@ void __cdecl SV_ClientNetPerf_UpdateCmdHistogram(int param_1)
   Dvar_CheckFrontendServerThread(DVARINT_command_received_histogram_range);
   iVar5 = (int)((pdVar4->current).integer + ((pdVar4->current).integer >> 0x1f & 0x1fU)) >> 5;
   if (0 < iVar5) {
-    iVar5 = s_stats.userCommands[param_1].received.valueThisFrame / iVar5;
+    iVar5 = s_stats.userCommands[clientNum].received.valueThisFrame / iVar5;
     if (0x1f < iVar5) {
       iVar5 = 0x1f;
     }
@@ -421,7 +421,7 @@ void __cdecl SV_ClientNetPerf_UpdateCmdHistogram(int param_1)
   Dvar_CheckFrontendServerThread(DVARINT_command_queued_histogram_range);
   iVar5 = (int)((pdVar4->current).integer + ((pdVar4->current).integer >> 0x1f & 0x1fU)) >> 5;
   if (0 < iVar5) {
-    iVar5 = s_stats.userCommands[param_1].queued.valueThisFrame / iVar5;
+    iVar5 = s_stats.userCommands[clientNum].queued.valueThisFrame / iVar5;
     if (0x1f < iVar5) {
       iVar5 = 0x1f;
     }
@@ -431,7 +431,7 @@ void __cdecl SV_ClientNetPerf_UpdateCmdHistogram(int param_1)
     psVar2 = pSVar6[0x355].lastUsercmd.vehAngles + (longlong)iVar5 + 0xc;
     *psVar2 = *psVar2 + 1;
   }
-  iVar5 = s_stats.userCommands[param_1].dropped.valueThisFrame;
+  iVar5 = s_stats.userCommands[clientNum].dropped.valueThisFrame;
   if (0x1f < iVar5) {
     iVar5 = 0x1f;
   }
@@ -601,16 +601,16 @@ void __cdecl SV_ClientNetPerf_OnFullServerFrame(void)
   dvar_t *pdVar1;
   bool bVar2;
   SvClient *pSVar3;
-  uint uVar4;
+  uint clientNum;
   
   bVar2 = SV_ClientNetPerf_IsEnabled();
-  if ((bVar2) && (uVar4 = 0, 0 < (int)SvClient::ms_clientCount)) {
+  if ((bVar2) && (clientNum = 0, 0 < (int)SvClient::ms_clientCount)) {
     do {
-      pSVar3 = SvClient::GetCommonClient(uVar4);
+      pSVar3 = SvClient::GetCommonClient(clientNum);
       if (pSVar3->state == CS_ACTIVE) {
-        SV_ClientNetPerf_UpdateCmdHistogram(uVar4);
+        SV_ClientNetPerf_UpdateCmdHistogram(clientNum);
         pdVar1 = DVARINT_sv_clientNetPerf_UsrCmdReceivedMinTime;
-        if (199 < uVar4) {
+        if (199 < clientNum) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_client_net_perf_mp.cpp"
                              ,0xab,ASSERT_TYPE_ASSERT,
@@ -627,9 +627,9 @@ void __cdecl SV_ClientNetPerf_OnFullServerFrame(void)
         }
         Dvar_CheckFrontendServerThread(DVARINT_sv_clientNetPerf_UsrCmdReceivedMinTime);
         SV_ClientNetPerf_EvaluateUserCommandCommon
-                  (&s_stats.userCommands[(int)uVar4].received,(pdVar1->current).integer);
+                  (&s_stats.userCommands[(int)clientNum].received,(pdVar1->current).integer);
         pdVar1 = DVARINT_sv_clientNetPerf_UsrCmdQueuedMinTime;
-        if (199 < uVar4) {
+        if (199 < clientNum) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_client_net_perf_mp.cpp"
                              ,0xb7,ASSERT_TYPE_ASSERT,
@@ -646,9 +646,9 @@ void __cdecl SV_ClientNetPerf_OnFullServerFrame(void)
         }
         Dvar_CheckFrontendServerThread(DVARINT_sv_clientNetPerf_UsrCmdQueuedMinTime);
         SV_ClientNetPerf_EvaluateUserCommandCommon
-                  (&s_stats.userCommands[(int)uVar4].queued,(pdVar1->current).integer);
+                  (&s_stats.userCommands[(int)clientNum].queued,(pdVar1->current).integer);
         pdVar1 = DVARINT_sv_clientNetPerf_UsrCmdDroppedMinCount;
-        if (199 < uVar4) {
+        if (199 < clientNum) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_client_net_perf_mp.cpp"
                              ,0xc3,ASSERT_TYPE_ASSERT,
@@ -665,9 +665,9 @@ void __cdecl SV_ClientNetPerf_OnFullServerFrame(void)
         }
         Dvar_CheckFrontendServerThread(DVARINT_sv_clientNetPerf_UsrCmdDroppedMinCount);
         SV_ClientNetPerf_EvaluateUserCommandCommon
-                  (&s_stats.userCommands[(int)uVar4].dropped,(pdVar1->current).integer);
+                  (&s_stats.userCommands[(int)clientNum].dropped,(pdVar1->current).integer);
         pdVar1 = DVARINT_sv_clientNetPerf_UsrCmdBurstMinTime;
-        if (199 < uVar4) {
+        if (199 < clientNum) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_client_net_perf_mp.cpp"
                              ,0xcf,ASSERT_TYPE_ASSERT,
@@ -684,10 +684,10 @@ void __cdecl SV_ClientNetPerf_OnFullServerFrame(void)
         }
         Dvar_CheckFrontendServerThread(DVARINT_sv_clientNetPerf_UsrCmdBurstMinTime);
         SV_ClientNetPerf_EvaluateUserCommandCommon
-                  (&s_stats.userCommands[(int)uVar4].burst,(pdVar1->current).integer);
+                  (&s_stats.userCommands[(int)clientNum].burst,(pdVar1->current).integer);
       }
       else {
-        if (199 < uVar4) {
+        if (199 < clientNum) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_client_net_perf_mp.cpp"
                              ,0x7d,ASSERT_TYPE_ASSERT,
@@ -696,10 +696,10 @@ void __cdecl SV_ClientNetPerf_OnFullServerFrame(void)
                              "clientNum doesn\'t index ARRAY_COUNT( s_stats.userCommands )\n\t%i not in [0, %i)"
                             );
         }
-        memset(s_stats.userCommands + (int)uVar4,0,0x50);
+        memset(s_stats.userCommands + (int)clientNum,0,0x50);
       }
-      uVar4 = uVar4 + 1;
-    } while ((int)uVar4 < (int)SvClient::ms_clientCount);
+      clientNum = clientNum + 1;
+    } while ((int)clientNum < (int)SvClient::ms_clientCount);
   }
   return;
 }
@@ -725,7 +725,7 @@ void __cdecl SV_ClientNetPerf_OnFullServerFrame(void)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl SV_ClientNetPerf_UpdatePlayerState(int param_1,playerState_s *param_2)
+void __cdecl SV_ClientNetPerf_UpdatePlayerState(int clientNum,playerState_s *ps)
 
 {
   int iVar1;
@@ -745,12 +745,12 @@ void __cdecl SV_ClientNetPerf_UpdatePlayerState(int param_1,playerState_s *param
     }
     Dvar_CheckFrontendServerThread(DVARBOOL_bg_enableClientNetPerf);
     if ((pdVar3->current).enabled != false) {
-      if (param_2 == (playerState_s *)0x0) {
+      if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_client_net_perf_mp.cpp"
                            ,0x112,ASSERT_TYPE_ASSERT,"( ps )","%s");
       }
-      if (SvClient::ms_clientCount <= (uint)param_1) {
+      if (SvClient::ms_clientCount <= (uint)clientNum) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_client_net_perf_mp.cpp"
                            ,0x113,ASSERT_TYPE_ASSERT,
@@ -758,30 +758,30 @@ void __cdecl SV_ClientNetPerf_UpdatePlayerState(int param_1,playerState_s *param
                            "clientNum doesn\'t index SvClient::GetClientCount()\n\t%i not in [0, %i)"
                           );
       }
-      iVar4 = SV_ClientMP_GetClientPing(param_1);
+      iVar4 = SV_ClientMP_GetClientPing(clientNum);
       iVar6 = 1000;
       if (iVar4 < 1000) {
         iVar6 = iVar4;
       }
-      (param_2->netPerf).pingMs = (int)((float)iVar6 * 0.255);
-      iVar6 = s_stats.userCommands[param_1].received.highestValue;
-      iVar4 = s_stats.userCommands[param_1].dropped.highestValue;
-      iVar1 = s_stats.userCommands[param_1].burst.highestValue;
+      (ps->netPerf).pingMs = (int)((float)iVar6 * 0.255);
+      iVar6 = s_stats.userCommands[clientNum].received.highestValue;
+      iVar4 = s_stats.userCommands[clientNum].dropped.highestValue;
+      iVar1 = s_stats.userCommands[clientNum].burst.highestValue;
       iVar2 = 0x3ff;
       if (iVar6 < 0x3ff) {
         iVar2 = iVar6;
       }
-      (param_2->netPerf).maxUserCmdReceivedTime = iVar2;
+      (ps->netPerf).maxUserCmdReceivedTime = iVar2;
       iVar6 = 0x3ff;
       if (iVar4 < 0x3ff) {
         iVar6 = iVar4;
       }
-      (param_2->netPerf).maxUserCmdDroppedCount = iVar6;
+      (ps->netPerf).maxUserCmdDroppedCount = iVar6;
       iVar6 = 0x3ff;
       if (iVar1 < 0x3ff) {
         iVar6 = iVar1;
       }
-      (param_2->netPerf).maxUserCmdQueuedTime = iVar6;
+      (ps->netPerf).maxUserCmdQueuedTime = iVar6;
       return;
     }
   }
@@ -797,25 +797,25 @@ void __cdecl SV_ClientNetPerf_UpdatePlayerState(int param_1,playerState_s *param
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 int __cdecl
-SV_ClientNetPerf_DlogDigest<20>(DLogContext *param_1,char *param_2,DLogTDigest<20,8> *param_3)
+SV_ClientNetPerf_DlogDigest<20>(DLogContext *context,char *name,DLogTDigest<20,8> *digest)
 
 {
   bool bVar1;
-  uint uVar2;
+  uint valueCount;
   undefined1 auStackY_478 [32];
   uchar local_428 [1024];
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_478;
-  DLogTDigest<20,8>::ProcessBufferedCentroids(param_3);
-  uVar2 = DLogTDigest<20,8>::SerializeToProtobuf(param_3,local_428,0x400);
-  if (0x400 < uVar2) {
+  DLogTDigest<20,8>::ProcessBufferedCentroids(digest);
+  valueCount = DLogTDigest<20,8>::SerializeToProtobuf(digest,local_428,0x400);
+  if (0x400 < valueCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_client_net_perf_mp.cpp",
                        0x135,ASSERT_TYPE_ASSERT,"( serializedSize ) <= ( sizeof( buffer ) )",
                        "%s <= %s\n\t%i, %i");
   }
-  bVar1 = DLog_UInt8Array(param_1,param_2,local_428,uVar2);
+  bVar1 = DLog_UInt8Array(context,name,local_428,valueCount);
   return (int)bVar1;
 }
 
@@ -842,7 +842,7 @@ SV_ClientNetPerf_DlogDigest<20>(DLogContext *param_1,char *param_2,DLogTDigest<2
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl SV_ClientNetPerf_SendClientNetworkTelemetry(int param_1)
+void __cdecl SV_ClientNetPerf_SendClientNetworkTelemetry(int clientNum)
 
 {
   uint uVar1;
@@ -860,7 +860,7 @@ void __cdecl SV_ClientNetPerf_SendClientNetworkTelemetry(int param_1)
   
   local_10 = 0x1415bf855;
   local_18 = __security_cookie ^ (ulonglong)auStackY_15c8;
-  if (SvClient::ms_clientCount <= (uint)param_1) {
+  if (SvClient::ms_clientCount <= (uint)clientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_client_net_perf_mp.cpp",
                        0x13d,ASSERT_TYPE_ASSERT,
@@ -872,7 +872,7 @@ void __cdecl SV_ClientNetPerf_SendClientNetworkTelemetry(int param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_client_mp.h",0x3bd,
                        ASSERT_TYPE_ASSERT,"( ms_allocatedType == ALLOCATION_TYPE )","%s");
   }
-  pSVar5 = SvClient::GetCommonClient(param_1);
+  pSVar5 = SvClient::GetCommonClient(clientNum);
   if (pSVar5[0x30f].field_0xc != '\0') {
     Com_Printf(0xf,"Trying to send Player Network Perf Payload thats already been sent\n");
     return;
@@ -955,7 +955,8 @@ LAB_1415bfc2b:
 // 1415C0210  SerializeToProtobuf  (dlog/dlog_tdigest.h:397)
 
 int __thiscall
-DLogTDigest<100,8>::SerializeToProtobuf(DLogTDigest<100,8> *this,uchar *param_1,ulong64 param_2)
+DLogTDigest<100,8>::SerializeToProtobuf
+          (DLogTDigest<100,8> *this,uchar *outBuffer,ulong64 bufferSize)
 
 {
   bool bVar1;
@@ -968,11 +969,11 @@ DLogTDigest<100,8>::SerializeToProtobuf(DLogTDigest<100,8> *this,uchar *param_1,
   undefined1 auVar8 [16];
   ProtobufSerializer local_138;
   
-  DLog_Assert(0x33d < param_2,"GetSerializedByteSize() <= bufferSize",
+  DLog_Assert(0x33d < bufferSize,"GetSerializedByteSize() <= bufferSize",
               "c:\\workspace\\iw8\\code_source\\src\\dlog\\dlog_tdigest.h",
               "DLogTDigest<100,8>::SerializeToProtobuf",0x18e);
   ProcessBufferedCentroids(this);
-  ProtobufSerializer::ProtobufSerializer(&local_138,param_1,param_2);
+  ProtobufSerializer::ProtobufSerializer(&local_138,outBuffer,bufferSize);
   bVar1 = ProtobufSerializer::UInt64(&local_138,1,1);
   if ((((bVar1) && (bVar1 = ProtobufSerializer::Float64(&local_138,2,this->m_min), bVar1)) &&
       (bVar1 = ProtobufSerializer::Float64(&local_138,3,this->m_max), bVar1)) &&
@@ -1034,12 +1035,12 @@ LAB_1415c037c:
 // 1415BE520  DLog_Columns<unsigned_short_*>  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_context.h:509)
 
 bool __cdecl
-DLog_Columns<unsigned_short_*>(DLogContext *param_1,char *param_2,ushort *param_3,ulong64 param_4)
+DLog_Columns<unsigned_short_*>(DLogContext *context,char *name,ushort *value,ulong64 count)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_UInt16Array(param_1,param_2,param_3,(int)param_4);
+  bVar1 = DLog_UInt16Array(context,name,value,(int)count);
   return bVar1;
 }
 
@@ -1048,15 +1049,15 @@ DLog_Columns<unsigned_short_*>(DLogContext *param_1,char *param_2,ushort *param_
 
 bool __cdecl
 DLog_Columns<unsigned_short_*,char_const_*,unsigned_short_*,unsigned___int64>
-          (DLogContext *param_1,char *param_2,ushort *param_3,ulong64 param_4,char *param_5,
-          ushort *param_6,ulong64 param_7)
+          (DLogContext *context,char *name,ushort *value,ulong64 count,char *<args_0>,
+          ushort *<args_1>,ulong64 <args_2>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_UInt16Array(param_1,param_2,param_3,(int)param_4);
+  bVar1 = DLog_UInt16Array(context,name,value,(int)count);
   if (bVar1) {
-    bVar1 = DLog_UInt16Array(param_1,param_5,param_6,(int)param_7);
+    bVar1 = DLog_UInt16Array(context,<args_0>,<args_1>,(int)<args_2>);
     if (bVar1) {
       return true;
     }
@@ -1069,17 +1070,17 @@ DLog_Columns<unsigned_short_*,char_const_*,unsigned_short_*,unsigned___int64>
 
 bool __cdecl
 DLog_Columns<unsigned_short_*,char_const_*,unsigned_short_*,unsigned___int64,char_const_*,unsigned_short_*,unsigned___int64>
-          (DLogContext *param_1,char *param_2,ushort *param_3,ulong64 param_4,char *param_5,
-          ushort *param_6,ulong64 param_7,char *param_8,ushort *param_9,ulong64 param_10)
+          (DLogContext *context,char *name,ushort *value,ulong64 count,char *<args_0>,
+          ushort *<args_1>,ulong64 <args_2>,char *<args_3>,ushort *<args_4>,ulong64 <args_5>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_UInt16Array(param_1,param_2,param_3,(int)param_4);
+  bVar1 = DLog_UInt16Array(context,name,value,(int)count);
   if (bVar1) {
-    bVar1 = DLog_UInt16Array(param_1,param_5,param_6,(int)param_7);
+    bVar1 = DLog_UInt16Array(context,<args_0>,<args_1>,(int)<args_2>);
     if (bVar1) {
-      bVar1 = DLog_UInt16Array(param_1,param_8,param_9,(int)param_10);
+      bVar1 = DLog_UInt16Array(context,<args_3>,<args_4>,(int)<args_5>);
       if (bVar1) {
         return true;
       }
@@ -1093,20 +1094,20 @@ DLog_Columns<unsigned_short_*,char_const_*,unsigned_short_*,unsigned___int64,cha
 
 bool __cdecl
 DLog_Columns<unsigned_short_*,char_const_*,unsigned_short_*,unsigned___int64,char_const_*,unsigned_short_*,unsigned___int64,char_const_*,unsigned_short_*,unsigned___int64>
-          (DLogContext *param_1,char *param_2,ushort *param_3,ulong64 param_4,char *param_5,
-          ushort *param_6,ulong64 param_7,char *param_8,ushort *param_9,ulong64 param_10,
-          char *param_11,ushort *param_12,ulong64 param_13)
+          (DLogContext *context,char *name,ushort *value,ulong64 count,char *<args_0>,
+          ushort *<args_1>,ulong64 <args_2>,char *<args_3>,ushort *<args_4>,ulong64 <args_5>,
+          char *<args_6>,ushort *<args_7>,ulong64 <args_8>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_UInt16Array(param_1,param_2,param_3,(int)param_4);
+  bVar1 = DLog_UInt16Array(context,name,value,(int)count);
   if (bVar1) {
-    bVar1 = DLog_UInt16Array(param_1,param_5,param_6,(int)param_7);
+    bVar1 = DLog_UInt16Array(context,<args_0>,<args_1>,(int)<args_2>);
     if (bVar1) {
-      bVar1 = DLog_UInt16Array(param_1,param_8,param_9,(int)param_10);
+      bVar1 = DLog_UInt16Array(context,<args_3>,<args_4>,(int)<args_5>);
       if (bVar1) {
-        bVar1 = DLog_UInt16Array(param_1,param_11,param_12,(int)param_13);
+        bVar1 = DLog_UInt16Array(context,<args_6>,<args_7>,(int)<args_8>);
         if (bVar1) {
           return true;
         }
@@ -1121,23 +1122,23 @@ DLog_Columns<unsigned_short_*,char_const_*,unsigned_short_*,unsigned___int64,cha
 
 bool __cdecl
 DLog_Columns<unsigned_short_*,char_const_*,unsigned_short_*,unsigned___int64,char_const_*,unsigned_short_*,unsigned___int64,char_const_*,unsigned_short_*,unsigned___int64,char_const_*,unsigned_short_*,unsigned___int64>
-          (DLogContext *param_1,char *param_2,ushort *param_3,ulong64 param_4,char *param_5,
-          ushort *param_6,ulong64 param_7,char *param_8,ushort *param_9,ulong64 param_10,
-          char *param_11,ushort *param_12,ulong64 param_13,char *param_14,ushort *param_15,
-          ulong64 param_16)
+          (DLogContext *context,char *name,ushort *value,ulong64 count,char *<args_0>,
+          ushort *<args_1>,ulong64 <args_2>,char *<args_3>,ushort *<args_4>,ulong64 <args_5>,
+          char *<args_6>,ushort *<args_7>,ulong64 <args_8>,char *<args_9>,ushort *<args_10>,
+          ulong64 <args_11>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_UInt16Array(param_1,param_2,param_3,(int)param_4);
+  bVar1 = DLog_UInt16Array(context,name,value,(int)count);
   if (bVar1) {
-    bVar1 = DLog_UInt16Array(param_1,param_5,param_6,(int)param_7);
+    bVar1 = DLog_UInt16Array(context,<args_0>,<args_1>,(int)<args_2>);
     if (bVar1) {
-      bVar1 = DLog_UInt16Array(param_1,param_8,param_9,(int)param_10);
+      bVar1 = DLog_UInt16Array(context,<args_3>,<args_4>,(int)<args_5>);
       if (bVar1) {
-        bVar1 = DLog_UInt16Array(param_1,param_11,param_12,(int)param_13);
+        bVar1 = DLog_UInt16Array(context,<args_6>,<args_7>,(int)<args_8>);
         if (bVar1) {
-          bVar1 = DLog_UInt16Array(param_1,param_14,param_15,(int)param_16);
+          bVar1 = DLog_UInt16Array(context,<args_9>,<args_10>,(int)<args_11>);
           if (bVar1) {
             return true;
           }
@@ -1153,27 +1154,27 @@ DLog_Columns<unsigned_short_*,char_const_*,unsigned_short_*,unsigned___int64,cha
 
 bool __cdecl
 DLog_Columns<int,char_const_*,int,char_const_*,unsigned_short_*,unsigned___int64,char_const_*,unsigned_short_*,unsigned___int64,char_const_*,unsigned_short_*,unsigned___int64,char_const_*,unsigned_short_*,unsigned___int64,char_const_*,unsigned_short_*,unsigned___int64>
-          (DLogContext *param_1,char *param_2,int param_3,char *param_4,int param_5,char *param_6,
-          ushort *param_7,ulong64 param_8,char *param_9,ushort *param_10,ulong64 param_11,
-          char *param_12,ushort *param_13,ulong64 param_14,char *param_15,ushort *param_16,
-          ulong64 param_17,char *param_18,ushort *param_19,ulong64 param_20)
+          (DLogContext *context,char *name,int value,char *<args_0>,int <args_1>,char *<args_2>,
+          ushort *<args_3>,ulong64 <args_4>,char *<args_5>,ushort *<args_6>,ulong64 <args_7>,
+          char *<args_8>,ushort *<args_9>,ulong64 <args_10>,char *<args_11>,ushort *<args_12>,
+          ulong64 <args_13>,char *<args_14>,ushort *<args_15>,ulong64 <args_16>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Int32(param_1,param_2,param_3);
+  bVar1 = DLog_Int32(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_Int32(param_1,param_4,param_5);
+    bVar1 = DLog_Int32(context,<args_0>,<args_1>);
     if (bVar1) {
-      bVar1 = DLog_UInt16Array(param_1,param_6,param_7,(int)param_8);
+      bVar1 = DLog_UInt16Array(context,<args_2>,<args_3>,(int)<args_4>);
       if (bVar1) {
-        bVar1 = DLog_UInt16Array(param_1,param_9,param_10,(int)param_11);
+        bVar1 = DLog_UInt16Array(context,<args_5>,<args_6>,(int)<args_7>);
         if (bVar1) {
-          bVar1 = DLog_UInt16Array(param_1,param_12,param_13,(int)param_14);
+          bVar1 = DLog_UInt16Array(context,<args_8>,<args_9>,(int)<args_10>);
           if (bVar1) {
-            bVar1 = DLog_UInt16Array(param_1,param_15,param_16,(int)param_17);
+            bVar1 = DLog_UInt16Array(context,<args_11>,<args_12>,(int)<args_13>);
             if (bVar1) {
-              bVar1 = DLog_UInt16Array(param_1,param_18,param_19,(int)param_20);
+              bVar1 = DLog_UInt16Array(context,<args_14>,<args_15>,(int)<args_16>);
               if (bVar1) {
                 return true;
               }
@@ -1191,25 +1192,25 @@ DLog_Columns<int,char_const_*,int,char_const_*,unsigned_short_*,unsigned___int64
 
 bool __cdecl
 DLog_Columns<int,char_const_*,unsigned_short_*,unsigned___int64,char_const_*,unsigned_short_*,unsigned___int64,char_const_*,unsigned_short_*,unsigned___int64,char_const_*,unsigned_short_*,unsigned___int64,char_const_*,unsigned_short_*,unsigned___int64>
-          (DLogContext *param_1,char *param_2,int param_3,char *param_4,ushort *param_5,
-          ulong64 param_6,char *param_7,ushort *param_8,ulong64 param_9,char *param_10,
-          ushort *param_11,ulong64 param_12,char *param_13,ushort *param_14,ulong64 param_15,
-          char *param_16,ushort *param_17,ulong64 param_18)
+          (DLogContext *context,char *name,int value,char *<args_0>,ushort *<args_1>,
+          ulong64 <args_2>,char *<args_3>,ushort *<args_4>,ulong64 <args_5>,char *<args_6>,
+          ushort *<args_7>,ulong64 <args_8>,char *<args_9>,ushort *<args_10>,ulong64 <args_11>,
+          char *<args_12>,ushort *<args_13>,ulong64 <args_14>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Int32(param_1,param_2,param_3);
+  bVar1 = DLog_Int32(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_UInt16Array(param_1,param_4,param_5,(int)param_6);
+    bVar1 = DLog_UInt16Array(context,<args_0>,<args_1>,(int)<args_2>);
     if (bVar1) {
-      bVar1 = DLog_UInt16Array(param_1,param_7,param_8,(int)param_9);
+      bVar1 = DLog_UInt16Array(context,<args_3>,<args_4>,(int)<args_5>);
       if (bVar1) {
-        bVar1 = DLog_UInt16Array(param_1,param_10,param_11,(int)param_12);
+        bVar1 = DLog_UInt16Array(context,<args_6>,<args_7>,(int)<args_8>);
         if (bVar1) {
-          bVar1 = DLog_UInt16Array(param_1,param_13,param_14,(int)param_15);
+          bVar1 = DLog_UInt16Array(context,<args_9>,<args_10>,(int)<args_11>);
           if (bVar1) {
-            bVar1 = DLog_UInt16Array(param_1,param_16,param_17,(int)param_18);
+            bVar1 = DLog_UInt16Array(context,<args_12>,<args_13>,(int)<args_14>);
             if (bVar1) {
               return true;
             }
@@ -1226,30 +1227,30 @@ DLog_Columns<int,char_const_*,unsigned_short_*,unsigned___int64,char_const_*,uns
 
 bool __cdecl
 DLog_Event<char_const_*,int,char_const_*,int,char_const_*,unsigned_short_*,unsigned___int64,char_const_*,unsigned_short_*,unsigned___int64,char_const_*,unsigned_short_*,unsigned___int64,char_const_*,unsigned_short_*,unsigned___int64,char_const_*,unsigned_short_*,unsigned___int64>
-          (DLogContext *param_1,char *param_2,char *param_3,int param_4,char *param_5,int param_6,
-          char *param_7,ushort *param_8,ulong64 param_9,char *param_10,ushort *param_11,
-          ulong64 param_12,char *param_13,ushort *param_14,ulong64 param_15,char *param_16,
-          ushort *param_17,ulong64 param_18,char *param_19,ushort *param_20,ulong64 param_21)
+          (DLogContext *context,char *name,char *<args_0>,int <args_1>,char *<args_2>,int <args_3>,
+          char *<args_4>,ushort *<args_5>,ulong64 <args_6>,char *<args_7>,ushort *<args_8>,
+          ulong64 <args_9>,char *<args_10>,ushort *<args_11>,ulong64 <args_12>,char *<args_13>,
+          ushort *<args_14>,ulong64 <args_15>,char *<args_16>,ushort *<args_17>,ulong64 <args_18>)
 
 {
   bool bVar1;
   
   bVar1 = DLog_IsActive();
   if (bVar1) {
-    bVar1 = DLog_BeginEvent(param_1,param_2);
-    param_1->autoEndEvent = true;
-    if ((bVar1) && (bVar1 = DLog_Int32(param_1,param_3,param_4), bVar1)) {
-      bVar1 = DLog_Int32(param_1,param_5,param_6);
+    bVar1 = DLog_BeginEvent(context,name);
+    context->autoEndEvent = true;
+    if ((bVar1) && (bVar1 = DLog_Int32(context,<args_0>,<args_1>), bVar1)) {
+      bVar1 = DLog_Int32(context,<args_2>,<args_3>);
       if (bVar1) {
-        bVar1 = DLog_UInt16Array(param_1,param_7,param_8,(int)param_9);
+        bVar1 = DLog_UInt16Array(context,<args_4>,<args_5>,(int)<args_6>);
         if (bVar1) {
-          bVar1 = DLog_UInt16Array(param_1,param_10,param_11,(int)param_12);
+          bVar1 = DLog_UInt16Array(context,<args_7>,<args_8>,(int)<args_9>);
           if (bVar1) {
-            bVar1 = DLog_UInt16Array(param_1,param_13,param_14,(int)param_15);
+            bVar1 = DLog_UInt16Array(context,<args_10>,<args_11>,(int)<args_12>);
             if (bVar1) {
-              bVar1 = DLog_UInt16Array(param_1,param_16,param_17,(int)param_18);
+              bVar1 = DLog_UInt16Array(context,<args_13>,<args_14>,(int)<args_15>);
               if ((bVar1) &&
-                 (bVar1 = DLog_UInt16Array(param_1,param_19,param_20,(int)param_21), bVar1)) {
+                 (bVar1 = DLog_UInt16Array(context,<args_16>,<args_17>,(int)<args_18>), bVar1)) {
                 return true;
               }
             }
@@ -1259,7 +1260,7 @@ DLog_Event<char_const_*,int,char_const_*,int,char_const_*,unsigned_short_*,unsig
     }
   }
   else {
-    param_1->error = DLOG_ERROR_NOT_ACTIVE;
+    context->error = DLOG_ERROR_NOT_ACTIVE;
   }
   return false;
 }

@@ -109,12 +109,12 @@ void __cdecl SND_PropagationInit(void)
   uint *puVar15;
   vec3_t *pvVar16;
   undefined8 *puVar17;
-  uint uVar18;
-  float fVar19;
-  undefined1 auVar20 [64];
+  uint scriptableId;
+  float fVar18;
+  undefined1 auVar19 [64];
+  undefined4 uVar20;
   undefined4 uVar21;
-  undefined4 uVar22;
-  float fVar23;
+  float fVar22;
   undefined1 auStackY_178 [32];
   uint local_138 [2];
   vec3_t local_130;
@@ -168,19 +168,19 @@ LAB_142754b56:
     Sys_ProfEndNamedEvent();
     return;
   }
-  fVar23 = 0.0;
+  fVar22 = 0.0;
   puVar12 = puVar17;
 LAB_14275454c:
-  uVar18 = (uint)puVar12;
-  pSVar9 = ScriptableCl_GetInstanceCommonContext(LOCAL_CLIENT_0,uVar18);
+  scriptableId = (uint)puVar12;
+  pSVar9 = ScriptableCl_GetInstanceCommonContext(LOCAL_CLIENT_0,scriptableId);
   pSVar1 = pSVar9->def;
   if ((pSVar1 != (ScriptableDef *)0x0) && ((pSVar1->flags & 0x180000U) != 0)) {
-    pSVar9 = ScriptableCl_GetInstanceCommonContext(LOCAL_CLIENT_0,uVar18);
-    ScriptableInstanceContextSecure::GetOrigin(pSVar9,uVar18,&local_130);
+    pSVar9 = ScriptableCl_GetInstanceCommonContext(LOCAL_CLIENT_0,scriptableId);
+    ScriptableInstanceContextSecure::GetOrigin(pSVar9,scriptableId,&local_130);
     if (pSVar1->numXModels == 0) {
-      auVar20 = ZEXT464((uint)local_130.v[2]);
-      uVar21 = local_130.v[1];
-      uVar22 = local_130.v[0];
+      auVar19 = ZEXT464((uint)local_130.v[2]);
+      uVar20 = local_130.v[1];
+      uVar21 = local_130.v[0];
     }
     else {
       if (*pSVar1->models == (XModel *)0x0) {
@@ -190,24 +190,24 @@ LAB_14275454c:
       }
       _local_100 = *(undefined1 (*) [16])&(*pSVar1->models)->bounds;
       auVar4 = vshufps_avx(_local_100,_local_100,0xaa);
-      auVar20 = ZEXT1664(auVar4);
-      uVar21 = local_100._4_4_;
-      uVar22 = local_100._0_4_;
+      auVar19 = ZEXT1664(auVar4);
+      uVar20 = local_100._4_4_;
+      uVar21 = local_100._0_4_;
     }
     local_e0.v[1] = (pSVar9->anglesInitial).v[1];
-    local_e0.v[0] = fVar23;
-    local_e0.v[2] = fVar23;
+    local_e0.v[0] = fVar22;
+    local_e0.v[2] = fVar22;
     AnglesToAxis(&local_e0,&local_c0);
-    fVar19 = auVar20._0_4_;
+    fVar18 = auVar19._0_4_;
     local_d0.v[0] =
-         (float)uVar21 * (float)local_c0._12_4_ + (float)uVar22 * (float)local_c0._0_4_ +
-         fVar19 * (float)local_c0._24_4_ + local_130.v[0];
+         (float)uVar20 * (float)local_c0._12_4_ + (float)uVar21 * (float)local_c0._0_4_ +
+         fVar18 * (float)local_c0._24_4_ + local_130.v[0];
     local_d0.v[1] =
-         (float)uVar21 * (float)local_c0._16_4_ + (float)uVar22 * (float)local_c0._4_4_ +
-         fVar19 * (float)local_c0._28_4_ + local_130.v[1];
+         (float)uVar20 * (float)local_c0._16_4_ + (float)uVar21 * (float)local_c0._4_4_ +
+         fVar18 * (float)local_c0._28_4_ + local_130.v[1];
     local_d0.v[2] =
-         (float)uVar21 * (float)local_c0._20_4_ + (float)uVar22 * (float)local_c0._8_4_ +
-         fVar19 * (float)local_c0._32_4_ + local_130.v[2];
+         (float)uVar20 * (float)local_c0._20_4_ + (float)uVar21 * (float)local_c0._8_4_ +
+         fVar18 * (float)local_c0._32_4_ + local_130.v[2];
     bVar8 = CG_FindAudioPropagationPortalAtPoint(LOCAL_CLIENT_0,&local_d0,local_138);
     if (bVar8) {
       if (0xff < s_numscriptableDoors) {
@@ -221,7 +221,7 @@ LAB_14275454c:
         }
         goto LAB_142754b56;
       }
-      s_scriptableDoorData[s_numscriptableDoors].scriptableDoorIndex = uVar18;
+      s_scriptableDoorData[s_numscriptableDoors].scriptableDoorIndex = scriptableId;
       s_scriptableDoorData[s_numscriptableDoors].portalTrigger = local_138[0];
       uVar6 = s_portalToDoubleDoorMap._6144_8_;
       s_numscriptableDoors = s_numscriptableDoors + 1;
@@ -269,8 +269,8 @@ LAB_14275454c:
       lVar10 = SUB168(ZEXT816(0x50f22e111c4c56df) * auVar2,8);
       uVar13 = (ulonglong)local_138[0] +
                ((CONCAT44(0,local_138[0]) - lVar10 >> 1) + lVar10 >> 8) * -0x185;
-      local_120 = uVar18;
-      uStack_114 = uVar18;
+      local_120 = scriptableId;
+      uStack_114 = scriptableId;
       if (0x184 < uVar13) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\array\\fixed_array.h",
@@ -310,7 +310,7 @@ LAB_14275454c:
       uVar7 = *(undefined8 *)s_portalToDoubleDoorMap._6144_8_;
       *(undefined8 *)s_portalToDoubleDoorMap._6144_8_ = 0;
       s_portalToDoubleDoorMap._6144_8_ = uVar7;
-      *(ulonglong *)(uVar6 + 8) = CONCAT44(uVar18,local_138[0]);
+      *(ulonglong *)(uVar6 + 8) = CONCAT44(scriptableId,local_138[0]);
       *(undefined4 *)(uVar6 + 0x10) = 0xffffffff;
       *(undefined8 *)uVar6 = *puVar12;
       *puVar12 = uVar6;
@@ -359,7 +359,7 @@ LAB_142754a38:
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\hash_table\\hash_table_iterator.h"
                        ,0x75,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
   }
-  *puVar15 = uVar18;
+  *puVar15 = scriptableId;
 LAB_142754955:
   pvVar16 = &local_130;
   for (lVar10 = 0xc; lVar10 != 0; lVar10 = lVar10 + -1) {
@@ -367,9 +367,9 @@ LAB_142754955:
     pvVar16 = (vec3_t *)((longlong)&(pvVar16->_s_1).x + 1);
   }
 LAB_142754963:
-  puVar12 = (undefined8 *)(ulonglong)(uVar18 + 1);
+  puVar12 = (undefined8 *)(ulonglong)(scriptableId + 1);
   ScriptableCommon_AssertCountsInitialized();
-  if (g_scriptableWorldCounts.totalInstanceCount <= uVar18 + 1) goto LAB_142754b56;
+  if (g_scriptableWorldCounts.totalInstanceCount <= scriptableId + 1) goto LAB_142754b56;
   goto LAB_14275454c;
 }
 
@@ -414,7 +414,7 @@ LAB_142754963:
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl SND_PropagationIgnoreDynamicDoors(int *param_1,int *param_2)
+void __cdecl SND_PropagationIgnoreDynamicDoors(int *inoutIgnoreEntities,int *inoutNumIgnoreEntities)
 
 {
   int iVar1;
@@ -474,8 +474,8 @@ void __cdecl SND_PropagationIgnoreDynamicDoors(int *param_1,int *param_2)
            || (((longlong)(int)sVar4 != 0 &&
                (*(int *)((longlong)(g_entities->flags).m_flags + local_48 + -0xc) == (int)uVar5))))
         {
-          param_1[*param_2] = uVar10;
-          *param_2 = *param_2 + 1;
+          inoutIgnoreEntities[*inoutNumIgnoreEntities] = uVar10;
+          *inoutNumIgnoreEntities = *inoutNumIgnoreEntities + 1;
           iVar1 = *(int *)((longlong)(&pgVar2->flags + -2) + local_48);
           if (iVar1 != 0) {
             uVar7 = 0;
@@ -531,8 +531,8 @@ void __cdecl SND_PropagationIgnoreDynamicDoors(int *param_1,int *param_2)
                                          "(unsigned)( index ) < (unsigned)( ( 2048 ) )",
                                          "index doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
                     }
-                    param_1[*param_2] = (int)(short)(lVar9 / 0x5b0);
-                    *param_2 = *param_2 + 1;
+                    inoutIgnoreEntities[*inoutNumIgnoreEntities] = (int)(short)(lVar9 / 0x5b0);
+                    *inoutNumIgnoreEntities = *inoutNumIgnoreEntities + 1;
                     break;
                   }
                 }
@@ -598,31 +598,31 @@ void __cdecl SND_PropagationIgnoreDynamicDoors(int *param_1,int *param_2)
 
 void __cdecl
 SND_PropagationFindEdges
-          (Physics_WorldId param_1,uint param_2,AudioPropagationEdge *param_3,
-          AudioPropagationNode *param_4,uint param_5)
+          (Physics_WorldId worldId,uint startNodeIndex,AudioPropagationEdge *edgeArray,
+          AudioPropagationNode *audioPropNodes,uint numAudioPropNodes)
 
 {
-  vec3_t *pvVar1;
-  vec3_t *pvVar2;
-  int iVar3;
-  ushort uVar4;
-  AudioPropagationEdge *pAVar5;
-  bool bVar6;
-  short sVar7;
-  scr_string_t sVar8;
-  scr_string_t sVar9;
+  vec3_t *start;
+  vec3_t *end;
+  int iVar1;
+  ushort uVar2;
+  AudioPropagationEdge *pAVar3;
+  bool bVar4;
+  short sVar5;
+  scr_string_t sVar6;
+  scr_string_t sVar7;
   HavokPhysics_CollisionQueryResult *this;
-  hkMemoryAllocator *phVar10;
-  int iVar11;
-  AudioPropagationNode *pAVar12;
-  uint uVar13;
-  int iVar14;
-  ulonglong uVar15;
-  uint uVar16;
+  hkMemoryAllocator *phVar8;
+  int iVar9;
+  AudioPropagationNode *pAVar10;
+  uint uVar11;
+  int iVar12;
+  ulonglong uVar13;
+  uint uVar14;
+  longlong lVar15;
+  uint *puVar16;
   longlong lVar17;
-  uint *puVar18;
-  longlong lVar19;
-  float fVar20;
+  float fVar18;
   undefined1 auStackY_2158 [32];
   uint local_2104;
   Physics_WorldId local_2100;
@@ -645,21 +645,21 @@ SND_PropagationFindEdges
   uStack_48 = 0x14275272f;
   local_2080 = 0xfffffffffffffffe;
   local_68 = __security_cookie ^ (ulonglong)auStackY_2158;
-  local_2100 = param_1;
-  local_20f8 = param_4;
-  local_20f0 = param_3;
+  local_2100 = worldId;
+  local_20f8 = audioPropNodes;
+  local_20f0 = edgeArray;
   memset(local_2068,0,0x2000);
   local_2104 = 1;
   SND_PropagationIgnoreDynamicDoors((int *)local_2068,(int *)&local_2104);
-  sVar8 = SL_FindString("bake_shadow_brush");
-  sVar9 = SL_FindString("bake_shadow_single_brush");
-  uVar13 = 0;
-  uVar16 = local_2104;
+  sVar6 = SL_FindString("bake_shadow_brush");
+  sVar7 = SL_FindString("bake_shadow_single_brush");
+  uVar11 = 0;
+  uVar14 = local_2104;
   if (0 < level.num_entities) {
-    lVar19 = 0;
     lVar17 = 0;
+    lVar15 = 0;
     do {
-      if (0x7ff < uVar13) {
+      if (0x7ff < uVar11) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xcf,
                            ASSERT_TYPE_ASSERT,"(unsigned)( entityIndex ) < (unsigned)( ( 2048 ) )",
@@ -670,15 +670,15 @@ SND_PropagationFindEdges
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd0,
                            ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
       }
-      if ((&((entityShared_t *)(&g_entities->s + 1))->isInUse)[lVar17] != g_entityIsInUse[lVar19]) {
+      if ((&((entityShared_t *)(&g_entities->s + 1))->isInUse)[lVar15] != g_entityIsInUse[lVar17]) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd1,
                            ASSERT_TYPE_ASSERT,
                            "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )",
                            "%s");
       }
-      if (g_entityIsInUse[lVar19] != '\0') {
-        if (0x7ff < uVar13) {
+      if (g_entityIsInUse[lVar17] != '\0') {
+        if (0x7ff < uVar11) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xbc,
                              ASSERT_TYPE_ASSERT,"(unsigned)( entityIndex ) < (unsigned)( ( 2048 ) )"
@@ -689,31 +689,31 @@ SND_PropagationFindEdges
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xbd,
                              ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
         }
-        if (((sVar8 != 0) &&
-            (*(scr_string_t *)((longlong)(g_entities->flags).m_flags + lVar17 + -0xc) == sVar8)) ||
-           ((sVar9 != 0 &&
-            (*(scr_string_t *)((longlong)(g_entities->flags).m_flags + lVar17 + -0xc) == sVar9)))) {
-          local_2068[(int)uVar16] = uVar13;
-          uVar16 = uVar16 + 1;
+        if (((sVar6 != 0) &&
+            (*(scr_string_t *)((longlong)(g_entities->flags).m_flags + lVar15 + -0xc) == sVar6)) ||
+           ((sVar7 != 0 &&
+            (*(scr_string_t *)((longlong)(g_entities->flags).m_flags + lVar15 + -0xc) == sVar7)))) {
+          local_2068[(int)uVar14] = uVar11;
+          uVar14 = uVar14 + 1;
         }
       }
-      uVar13 = uVar13 + 1;
-      lVar19 = lVar19 + 1;
-      lVar17 = lVar17 + 0x5b0;
-      param_1 = local_2100;
-    } while ((int)uVar13 < level.num_entities);
+      uVar11 = uVar11 + 1;
+      lVar17 = lVar17 + 1;
+      lVar15 = lVar15 + 0x5b0;
+      worldId = local_2100;
+    } while ((int)uVar11 < level.num_entities);
   }
   HavokPhysics_IgnoreBodies::HavokPhysics_IgnoreBodies
-            ((HavokPhysics_IgnoreBodies *)local_20b8,uVar16,0);
-  iVar14 = 0;
-  if (0 < (int)uVar16) {
-    puVar18 = local_2068;
+            ((HavokPhysics_IgnoreBodies *)local_20b8,uVar14,0);
+  iVar12 = 0;
+  if (0 < (int)uVar14) {
+    puVar16 = local_2068;
     do {
       HavokPhysics_IgnoreBodies::SetIgnoreEntity
-                ((HavokPhysics_IgnoreBodies *)local_20b8,iVar14,*puVar18,true,true,false,true,true);
-      iVar14 = iVar14 + 1;
-      puVar18 = puVar18 + 1;
-    } while (iVar14 < (int)uVar16);
+                ((HavokPhysics_IgnoreBodies *)local_20b8,iVar12,*puVar16,true,true,false,true,true);
+      iVar12 = iVar12 + 1;
+      puVar16 = puVar16 + 1;
+    } while (iVar12 < (int)uVar14);
   }
   local_20e0.characterProxyType = PHYSICS_CHARACTERPROXY_TYPE_COLLISION;
   local_20e0.collisionBuffer = 0.0;
@@ -723,82 +723,82 @@ SND_PropagationFindEdges
   local_20e0.disableBackFacingTriangleHits = true;
   local_20e0.contents = 0x200001;
   local_20e0.ignoreBodies = (HavokPhysics_IgnoreBodies *)local_20b8;
-  this = PhysicsQuery_GetAnyResult(param_1);
+  this = PhysicsQuery_GetAnyResult(worldId);
   local_20e8 = this;
   if (this == (HavokPhysics_CollisionQueryResult *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_propagation.cpp",0xf2,
                        ASSERT_TYPE_ASSERT,"(result)","%s");
   }
-  pvVar1 = &local_20f8[param_2].position;
-  uVar15 = 0;
-  if (param_5 != 0) {
-    iVar14 = 0;
-    fVar20 = 4e+06;
-    pAVar12 = local_20f8;
+  start = &local_20f8[startNodeIndex].position;
+  uVar13 = 0;
+  if (numAudioPropNodes != 0) {
+    iVar12 = 0;
+    fVar18 = 4e+06;
+    pAVar10 = local_20f8;
     do {
-      uVar16 = (uint)uVar15;
-      if ((uVar16 != param_2) &&
-         (pvVar2 = &pAVar12[uVar15].position,
-         (pvVar2->v[1] - pvVar1->v[1]) * (pvVar2->v[1] - pvVar1->v[1]) +
-         (pvVar2->v[0] - pvVar1->v[0]) * (pvVar2->v[0] - pvVar1->v[0]) +
-         (pvVar2->v[2] - pvVar1->v[2]) * (pvVar2->v[2] - pvVar1->v[2]) <= fVar20)) {
+      uVar14 = (uint)uVar13;
+      if ((uVar14 != startNodeIndex) &&
+         (end = &pAVar10[uVar13].position,
+         (end->v[1] - start->v[1]) * (end->v[1] - start->v[1]) +
+         (end->v[0] - start->v[0]) * (end->v[0] - start->v[0]) +
+         (end->v[2] - start->v[2]) * (end->v[2] - start->v[2]) <= fVar18)) {
         HavokPhysics_CollisionQueryResult::Reset(this,true);
-        Physics_Raycast(local_2100,pvVar1,pvVar2,&local_20e0,this);
-        bVar6 = HavokPhysics_CollisionQueryResult::HasHit(this);
-        pAVar12 = local_20f8;
-        if ((!bVar6) &&
-           (bVar6 = CG_DoesLineSegmentIntersectTrigger
-                              (LOCAL_CLIENT_0,CLIENT_TRIGGER_AUDIO_PROP_OCCLUDER,pvVar1,pvVar2,
-                               &local_2104,&local_2078), pAVar5 = local_20f0, pAVar12 = local_20f8,
-           !bVar6)) {
-          uVar4 = *(ushort *)(pvVar1 + 1);
-          *(ushort *)(pvVar1 + 1) = uVar4 + 1;
-          iVar11 = param_2 * param_5 + (uint)uVar4;
-          if ((0x7fffffff < uVar16) || (0xffff < uVar16 + 0x8000)) {
+        Physics_Raycast(local_2100,start,end,&local_20e0,this);
+        bVar4 = HavokPhysics_CollisionQueryResult::HasHit(this);
+        pAVar10 = local_20f8;
+        if ((!bVar4) &&
+           (bVar4 = CG_DoesLineSegmentIntersectTrigger
+                              (LOCAL_CLIENT_0,CLIENT_TRIGGER_AUDIO_PROP_OCCLUDER,start,end,
+                               &local_2104,&local_2078), pAVar3 = local_20f0, pAVar10 = local_20f8,
+           !bVar4)) {
+          uVar2 = *(ushort *)(start + 1);
+          *(ushort *)(start + 1) = uVar2 + 1;
+          iVar9 = startNodeIndex * numAudioPropNodes + (uint)uVar2;
+          if ((0x7fffffff < uVar14) || (0xffff < uVar14 + 0x8000)) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                                ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx"
                               );
           }
-          local_20f0[iVar11].neighbor = (short)uVar15;
-          local_20f0[iVar11].portalIndex = -1;
-          bVar6 = CG_DoesLineSegmentIntersectTrigger
-                            (LOCAL_CLIENT_0,CLIENT_TRIGGER_AUDIO_PROP_PORTAL,pvVar1,pvVar2,
-                             &local_2104,&local_2078);
-          if (bVar6) {
-            sVar7 = truncate_cast<short,unsigned_int>(local_2104);
-            pAVar5[iVar11].portalIndex = sVar7;
+          local_20f0[iVar9].neighbor = (short)uVar13;
+          local_20f0[iVar9].portalIndex = -1;
+          bVar4 = CG_DoesLineSegmentIntersectTrigger
+                            (LOCAL_CLIENT_0,CLIENT_TRIGGER_AUDIO_PROP_PORTAL,start,end,&local_2104,
+                             &local_2078);
+          if (bVar4) {
+            sVar5 = truncate_cast<short,unsigned_int>(local_2104);
+            pAVar3[iVar9].portalIndex = sVar5;
           }
-          iVar3 = iVar14 + (uint)*(ushort *)(pvVar2 + 1);
-          *(ushort *)(pvVar2 + 1) = *(ushort *)(pvVar2 + 1) + 1;
-          if ((0x7fffffff < param_2) || (0xffff < param_2 + 0x8000)) {
+          iVar1 = iVar12 + (uint)*(ushort *)(end + 1);
+          *(ushort *)(end + 1) = *(ushort *)(end + 1) + 1;
+          if ((0x7fffffff < startNodeIndex) || (0xffff < startNodeIndex + 0x8000)) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                                ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx"
                               );
           }
-          local_20f0[iVar3].neighbor = (short)param_2;
-          local_20f0[iVar3].portalIndex = local_20f0[iVar11].portalIndex;
-          pAVar12 = local_20f8;
+          local_20f0[iVar1].neighbor = (short)startNodeIndex;
+          local_20f0[iVar1].portalIndex = local_20f0[iVar9].portalIndex;
+          pAVar10 = local_20f8;
           this = local_20e8;
         }
       }
-      uVar15 = (ulonglong)(uVar16 + 1);
-      iVar14 = iVar14 + param_5;
-    } while (uVar16 + 1 < param_5);
+      uVar13 = (ulonglong)(uVar14 + 1);
+      iVar12 = iVar12 + numAudioPropNodes;
+    } while (uVar14 + 1 < numAudioPropNodes);
   }
-  phVar10 = hkMemHeapAllocator();
+  phVar8 = hkMemHeapAllocator();
   local_2098 = 0;
   if (-1 < (int)local_2094) {
-    hkMemoryAllocator::bufFree2(phVar10,local_20a0,4,local_2094 & 0x3fffffff);
+    hkMemoryAllocator::bufFree2(phVar8,local_20a0,4,local_2094 & 0x3fffffff);
   }
   local_20a0 = (void *)0x0;
   local_2094 = 0x80000000;
-  phVar10 = hkMemHeapAllocator();
+  phVar8 = hkMemHeapAllocator();
   local_20a8 = 0;
   if (-1 < (int)local_20a4) {
-    hkMemoryAllocator::bufFree2(phVar10,(void *)local_20b8._8_8_,8,local_20a4 & 0x3fffffff);
+    hkMemoryAllocator::bufFree2(phVar8,(void *)local_20b8._8_8_,8,local_20a4 & 0x3fffffff);
   }
   return;
 }
@@ -883,46 +883,48 @@ intrusive_slist<ntl::internal::hash_table_node<unsigned_int,PropagationPortalToD
 void __cdecl SND_RecalcPropagation(void)
 
 {
-  uint uVar1;
-  AudioPropagationNode *pAVar2;
-  AudioPropagationEdge *pAVar3;
-  ushort *puVar4;
-  ulonglong uVar5;
-  uint *puVar6;
-  uint uVar7;
-  uint uVar8;
+  uint numAudioPropNodes;
+  AudioPropagationNode *audioPropNodes;
+  AudioPropagationEdge *edgeArray;
+  ushort *puVar1;
+  ulonglong uVar2;
+  uint *puVar3;
+  uint startNodeIndex;
+  uint uVar4;
   
   if (cm.mapEnts != (MapEnts *)0x0) {
     if (edgeMem == (AudioPropagationEdge *)0x0) {
       edgeMem = (AudioPropagationEdge *)SD_Alloc("sd_dev_propagation",0x4000000,0x10);
     }
-    pAVar3 = edgeMem;
+    edgeArray = edgeMem;
     (cm.mapEnts)->numAudioPropEdges = 0x1000000;
-    (cm.mapEnts)->audioPropEdges = pAVar3;
-    uVar1 = (cm.mapEnts)->numAudioPropNodes;
-    pAVar2 = (cm.mapEnts)->audioPropNodes;
+    (cm.mapEnts)->audioPropEdges = edgeArray;
+    numAudioPropNodes = (cm.mapEnts)->numAudioPropNodes;
+    audioPropNodes = (cm.mapEnts)->audioPropNodes;
     Com_Printf(9,"Sound Propagation Processing...\n");
     Com_Printf(9,"\tprocessing %d nodes.\n");
-    if (uVar1 != 0) {
-      puVar4 = &pAVar2->numEdges;
-      uVar5 = (ulonglong)uVar1;
+    if (numAudioPropNodes != 0) {
+      puVar1 = &audioPropNodes->numEdges;
+      uVar2 = (ulonglong)numAudioPropNodes;
       do {
-        *puVar4 = 0;
-        puVar4 = puVar4 + 10;
-        uVar5 = uVar5 - 1;
-      } while (uVar5 != 0);
+        *puVar1 = 0;
+        puVar1 = puVar1 + 10;
+        uVar2 = uVar2 - 1;
+      } while (uVar2 != 0);
     }
-    uVar7 = 0;
-    if (uVar1 != 0) {
-      puVar6 = &pAVar2->edgeStartIndex;
-      uVar8 = 0;
+    startNodeIndex = 0;
+    if (numAudioPropNodes != 0) {
+      puVar3 = &audioPropNodes->edgeStartIndex;
+      uVar4 = 0;
       do {
-        SND_PropagationFindEdges(PHYSICS_WORLD_ID_CLIENT0_FIRST,uVar7,pAVar3,pAVar2,uVar1);
-        uVar7 = uVar7 + 1;
-        *puVar6 = uVar8;
-        puVar6 = puVar6 + 5;
-        uVar8 = uVar8 + uVar1;
-      } while (uVar7 < uVar1);
+        SND_PropagationFindEdges
+                  (PHYSICS_WORLD_ID_CLIENT0_FIRST,startNodeIndex,edgeArray,audioPropNodes,
+                   numAudioPropNodes);
+        startNodeIndex = startNodeIndex + 1;
+        *puVar3 = uVar4;
+        puVar3 = puVar3 + 5;
+        uVar4 = uVar4 + numAudioPropNodes;
+      } while (startNodeIndex < numAudioPropNodes);
     }
     Com_Printf(9,"\tfound %d edges.\n");
     return;
@@ -956,7 +958,7 @@ void __cdecl SND_RecalcPropagation(void)
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-short __cdecl SND_PropagationFindNodeForPosition(vec3_t *param_1)
+short __cdecl SND_PropagationFindNodeForPosition(vec3_t *position)
 
 {
   uint uVar1;
@@ -982,9 +984,9 @@ short __cdecl SND_PropagationFindNodeForPosition(vec3_t *param_1)
       return sVar7;
     }
     pAVar2 = (cm.mapEnts)->audioPropNodes;
-    fVar4 = pAVar2[sVar8].position.v[0] - param_1->v[0];
-    fVar10 = pAVar2[sVar8].position.v[1] - param_1->v[1];
-    fVar5 = pAVar2[sVar8].position.v[2] - param_1->v[2];
+    fVar4 = pAVar2[sVar8].position.v[0] - position->v[0];
+    fVar10 = pAVar2[sVar8].position.v[1] - position->v[1];
+    fVar5 = pAVar2[sVar8].position.v[2] - position->v[2];
     fVar4 = fVar10 * fVar10 + fVar4 * fVar4 + fVar5 * fVar5;
     fVar10 = auVar9._0_4_;
     auVar3 = vminss_avx(ZEXT416((uint)fVar4),auVar9._0_16_);
@@ -1028,71 +1030,71 @@ short __cdecl SND_PropagationFindNodeForPosition(vec3_t *param_1)
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl DebugPrintPath(SndPropagationPathWorkspace *param_1,short param_2,short param_3)
+void __cdecl DebugPrintPath(SndPropagationPathWorkspace *workSpace,short pathEnd,short listener)
 
 {
   short sVar1;
-  char *pcVar2;
-  vec4_t *pvVar3;
+  char *string;
+  vec4_t *pvVar2;
+  short sVar3;
   short sVar4;
-  short sVar5;
-  AudioPropagationNode *pAVar6;
+  AudioPropagationNode *pAVar5;
+  float fVar6;
+  float fontsize;
   float fVar7;
   float fVar8;
   float fVar9;
-  float fVar10;
-  float fVar11;
   undefined1 auStackY_d8 [32];
   vec3_t local_98;
   ulonglong local_88;
   
   local_88 = __security_cookie ^ (ulonglong)auStackY_d8;
-  if (param_2 != -1) {
-    fVar9 = 0.05;
-    fVar10 = 0.00175;
-    fVar11 = 10.0;
-    sVar5 = -1;
+  if (pathEnd != -1) {
+    fVar7 = 0.05;
+    fVar8 = 0.00175;
+    fVar9 = 10.0;
+    sVar4 = -1;
     do {
-      sVar4 = param_2;
-      fVar7 = SND_DistSqToNearestListener(&(cm.mapEnts)->audioPropNodes[sVar4].position);
-      fVar8 = fVar9;
-      if (fVar11 <= SQRT(fVar7)) {
-        fVar8 = SQRT(fVar7) * fVar10;
+      sVar3 = pathEnd;
+      fVar6 = SND_DistSqToNearestListener(&(cm.mapEnts)->audioPropNodes[sVar3].position);
+      fontsize = fVar7;
+      if (fVar9 <= SQRT(fVar6)) {
+        fontsize = SQRT(fVar6) * fVar8;
       }
-      pcVar2 = va("%d");
-      if (param_3 != sVar4) {
-        pAVar6 = (cm.mapEnts)->audioPropNodes;
+      string = va("%d");
+      if (listener != sVar3) {
+        pAVar5 = (cm.mapEnts)->audioPropNodes;
       }
       else {
-        pAVar6 = (cm.mapEnts)->audioPropNodes;
+        pAVar5 = (cm.mapEnts)->audioPropNodes;
       }
-      pvVar3 = &colorMagenta;
-      if (param_3 != sVar4) {
-        pvVar3 = &colorGreen;
+      pvVar2 = &colorMagenta;
+      if (listener != sVar3) {
+        pvVar2 = &colorGreen;
       }
-      CL_AddDebugStarWithText(&pAVar6[sVar4].position,pvVar3,&colorWhite,pcVar2,fVar8,0,1,0);
-      if (-1 < sVar5) {
-        sVar1 = param_1->cameFromPortal[sVar5];
+      CL_AddDebugStarWithText(&pAVar5[sVar3].position,pvVar2,&colorWhite,string,fontsize,0,1,0);
+      if (-1 < sVar4) {
+        sVar1 = workSpace->cameFromPortal[sVar4];
         if ((int)sVar1 == 0xffffffff) {
-          pvVar3 = &colorWhite;
+          pvVar2 = &colorWhite;
         }
         else {
           CG_GetTriggerCenter(LOCAL_CLIENT_0,(int)sVar1,&local_98);
           if ((&g_audioTriggerDisabled)[sVar1] == '\0') {
             CL_AddDebugStar(&local_98,&colorYellow,0,1,0);
-            pvVar3 = &colorLtCyan;
+            pvVar2 = &colorLtCyan;
           }
           else {
             CL_AddDebugStar(&local_98,&colorRed,0,1,0);
-            pvVar3 = &colorLtRed;
+            pvVar2 = &colorLtRed;
           }
         }
-        CL_AddDebugLine(&(cm.mapEnts)->audioPropNodes[sVar5].position,
-                        &(cm.mapEnts)->audioPropNodes[sVar4].position,pvVar3,0,1,0);
+        CL_AddDebugLine(&(cm.mapEnts)->audioPropNodes[sVar4].position,
+                        &(cm.mapEnts)->audioPropNodes[sVar3].position,pvVar2,0,1,0);
       }
-      param_2 = param_1->cameFrom[sVar4];
-      sVar5 = sVar4;
-    } while (param_1->cameFrom[sVar4] != -1);
+      pathEnd = workSpace->cameFrom[sVar3];
+      sVar4 = sVar3;
+    } while (workSpace->cameFrom[sVar3] != -1);
   }
   return;
 }
@@ -1106,7 +1108,8 @@ void __cdecl DebugPrintPath(SndPropagationPathWorkspace *param_1,short param_2,s
 
 bool __cdecl
 SND_PropagationGetPortalLocation
-          (SndPropagationPathWorkspace *param_1,short param_2,vec3_t *param_3,vec3_t *param_4)
+          (SndPropagationPathWorkspace *workSpace,short pathEnd,vec3_t *listenerPos,
+          vec3_t *outPortalLocation)
 
 {
   short sVar1;
@@ -1129,13 +1132,13 @@ SND_PropagationGetPortalLocation
   ulonglong local_b0;
   
   local_b0 = __security_cookie ^ (ulonglong)auStack_e8;
-  lVar10 = (longlong)param_2;
+  lVar10 = (longlong)pathEnd;
   sVar11 = -1;
   bVar8 = false;
   sVar9 = -1;
-  if (param_1->cameFrom[lVar10] != -1) {
+  if (workSpace->cameFrom[lVar10] != -1) {
     do {
-      sVar1 = param_1->cameFromPortal[lVar10];
+      sVar1 = workSpace->cameFromPortal[lVar10];
       if (sVar1 != -1) {
         if ((&g_audioTriggerDisabled)[sVar1] != '\0') {
           return false;
@@ -1146,36 +1149,40 @@ SND_PropagationGetPortalLocation
           sVar11 = sVar1;
         }
       }
-      lVar10 = (longlong)param_1->cameFrom[lVar10];
-    } while (param_1->cameFrom[lVar10] != -1);
-    if ((bVar8) && (bVar8 = CG_GetTriggerCenter(LOCAL_CLIENT_0,(int)sVar11,param_4), bVar8)) {
-      if ((param_4->v[1] - param_3->v[1]) * (param_4->v[1] - param_3->v[1]) +
-          (param_4->v[0] - param_3->v[0]) * (param_4->v[0] - param_3->v[0]) +
-          (param_4->v[2] - param_3->v[2]) * (param_4->v[2] - param_3->v[2]) < 10000.0) {
-        if (param_1->cameFrom[sVar9] != -1) {
-          lVar10 = (longlong)param_1->cameFrom[sVar9];
-          sVar11 = param_1->cameFrom[lVar10];
+      lVar10 = (longlong)workSpace->cameFrom[lVar10];
+    } while (workSpace->cameFrom[lVar10] != -1);
+    if ((bVar8) &&
+       (bVar8 = CG_GetTriggerCenter(LOCAL_CLIENT_0,(int)sVar11,outPortalLocation), bVar8)) {
+      if ((outPortalLocation->v[1] - listenerPos->v[1]) *
+          (outPortalLocation->v[1] - listenerPos->v[1]) +
+          (outPortalLocation->v[0] - listenerPos->v[0]) *
+          (outPortalLocation->v[0] - listenerPos->v[0]) +
+          (outPortalLocation->v[2] - listenerPos->v[2]) *
+          (outPortalLocation->v[2] - listenerPos->v[2]) < 10000.0) {
+        if (workSpace->cameFrom[sVar9] != -1) {
+          lVar10 = (longlong)workSpace->cameFrom[sVar9];
+          sVar11 = workSpace->cameFrom[lVar10];
           while (sVar11 != -1) {
-            sVar9 = param_1->cameFromPortal[lVar10];
+            sVar9 = workSpace->cameFromPortal[lVar10];
             if (sVar9 != -1) goto LAB_142753a42;
             lVar10 = (longlong)sVar11;
-            sVar11 = param_1->cameFrom[lVar10];
+            sVar11 = workSpace->cameFrom[lVar10];
           }
         }
-        sVar9 = param_1->reverbTrigger;
+        sVar9 = workSpace->reverbTrigger;
 LAB_142753a42:
         bVar8 = CG_GetTriggerCenter(LOCAL_CLIENT_0,(int)sVar9,&local_c0);
         if (bVar8) {
-          fVar15 = local_c0.v[1] - param_3->v[1];
-          fVar3 = local_c0.v[0] - param_3->v[0];
-          fVar4 = local_c0.v[2] - param_3->v[2];
+          fVar15 = local_c0.v[1] - listenerPos->v[1];
+          fVar3 = local_c0.v[0] - listenerPos->v[0];
+          fVar4 = local_c0.v[2] - listenerPos->v[2];
           if (10000.0 <= fVar15 * fVar15 + fVar3 * fVar3 + fVar4 * fVar4) {
-            fVar4 = local_c0.v[0] - param_4->v[0];
-            fVar5 = local_c0.v[1] - param_4->v[1];
-            fVar15 = local_c0.v[2] - param_4->v[2];
-            fVar6 = param_4->v[2] - param_3->v[2];
-            fVar14 = param_4->v[1] - param_3->v[1];
-            fVar7 = param_4->v[0] - param_3->v[0];
+            fVar4 = local_c0.v[0] - outPortalLocation->v[0];
+            fVar5 = local_c0.v[1] - outPortalLocation->v[1];
+            fVar15 = local_c0.v[2] - outPortalLocation->v[2];
+            fVar6 = outPortalLocation->v[2] - listenerPos->v[2];
+            fVar14 = outPortalLocation->v[1] - listenerPos->v[1];
+            fVar7 = outPortalLocation->v[0] - listenerPos->v[0];
             fVar12 = SQRT(fVar5 * fVar5 + fVar4 * fVar4 + fVar15 * fVar15);
             auVar2 = vcmpss_avx(ZEXT416((uint)fVar12),ZEXT416(0x80000000),2);
             auVar2 = vblendvps_avx(ZEXT416((uint)fVar12),SUB6416(ZEXT464(0x3f800000),0),auVar2);
@@ -1197,14 +1204,14 @@ LAB_142753a42:
             auVar2 = vmaxss_avx(ZEXT416((uint)fVar15),ZEXT416((uint)fVar6));
             auVar2 = vminss_avx(auVar2,ZEXT416((uint)fVar12));
             fVar15 = auVar2._0_4_;
-            param_4->v[0] = fVar15 * fVar4 + param_4->v[0];
-            param_4->v[2] = fVar15 * fVar13 + param_4->v[2];
-            param_4->v[1] = fVar15 * fVar5 + param_4->v[1];
+            outPortalLocation->v[0] = fVar15 * fVar4 + outPortalLocation->v[0];
+            outPortalLocation->v[2] = fVar15 * fVar13 + outPortalLocation->v[2];
+            outPortalLocation->v[1] = fVar15 * fVar5 + outPortalLocation->v[1];
             return true;
           }
-          param_4->v[0] = local_c0.v[0];
-          param_4->v[1] = local_c0.v[1];
-          param_4->v[2] = local_c0.v[2];
+          outPortalLocation->v[0] = local_c0.v[0];
+          outPortalLocation->v[1] = local_c0.v[1];
+          outPortalLocation->v[2] = local_c0.v[2];
         }
       }
       return true;
@@ -1249,7 +1256,8 @@ LAB_142753a42:
 
 bool __cdecl
 SND_PropagationFindPortalLocation
-          (short param_1,short param_2,vec3_t *param_3,short param_4,vec3_t *param_5)
+          (short reverbTrigger,short listener,vec3_t *listenerPos,short emitter,
+          vec3_t *outPortalLocation)
 
 {
   float fVar1;
@@ -1311,14 +1319,14 @@ SND_PropagationFindPortalLocation
       pfVar11 = pfVar11 + 1;
     } while (uVar17 != 0);
   }
-  local_e488.reverbTrigger = param_1;
-  local_e488.gScore[param_4] = 0.0;
-  local_e488.fScore[param_4] = 1.0;
-  uVar19 = 1 << ((byte)param_4 & 0x1f);
-  local_e488.openList[local_e488.openSet.numValues] = param_4;
-  uVar20 = local_e488.openSet.array[(longlong)param_4 >> 5];
+  local_e488.reverbTrigger = reverbTrigger;
+  local_e488.gScore[emitter] = 0.0;
+  local_e488.fScore[emitter] = 1.0;
+  uVar19 = 1 << ((byte)emitter & 0x1f);
+  local_e488.openList[local_e488.openSet.numValues] = emitter;
+  uVar20 = local_e488.openSet.array[(longlong)emitter >> 5];
   if ((uVar20 & uVar19) == 0) {
-    local_e488.openSet.array[(longlong)param_4 >> 5] = uVar19 | uVar20;
+    local_e488.openSet.array[(longlong)emitter >> 5] = uVar19 | uVar20;
     local_e488.openSet.numValues = local_e488.openSet.numValues + 1;
   }
   local_48 = unaff_XMM6_Qa;
@@ -1347,13 +1355,14 @@ SND_PropagationFindPortalLocation
           uVar15 = uVar15 + 1;
         } while (uVar15 < uVar20);
       }
-      if (sVar18 == param_2) {
+      if (sVar18 == listener) {
         if (DCONST_DVARINT_snd_debugPropagation != (dvar_t *)0x0) {
           Dvar_CheckFrontendServerThread(DCONST_DVARINT_snd_debugPropagation);
           if (((pdVar9->current).integer == 1) && (bVar10 = Sys_IsMainThread(), bVar10)) {
-            DebugPrintPath(&local_e488,sVar18,param_2);
+            DebugPrintPath(&local_e488,sVar18,listener);
           }
-          bVar10 = SND_PropagationGetPortalLocation(&local_e488,sVar18,param_3,param_5);
+          bVar10 = SND_PropagationGetPortalLocation
+                             (&local_e488,sVar18,listenerPos,outPortalLocation);
           return bVar10;
         }
                     /* WARNING: Subroutine does not return */
@@ -1415,9 +1424,9 @@ SND_PropagationFindPortalLocation
             uVar20 = local_e488.openSet.numValues;
             if (fVar6 < local_e488.gScore[lVar21]) {
               local_e488.cameFromPortal[lVar21] = pAVar4[uVar19 + uVar17].portalIndex;
-              fVar1 = pAVar5[param_4].position.v[0] - fVar1;
-              fVar7 = pAVar5[param_4].position.v[2];
-              fVar23 = pAVar5[param_4].position.v[1] - fVar23;
+              fVar1 = pAVar5[emitter].position.v[0] - fVar1;
+              fVar7 = pAVar5[emitter].position.v[2];
+              fVar23 = pAVar5[emitter].position.v[1] - fVar23;
               local_e488.cameFrom[lVar21] = sVar18;
               fVar7 = fVar7 - fVar2;
               local_e488.fScore[lVar21] = fVar23 * fVar23 + fVar1 * fVar1 + fVar7 * fVar7 + fVar6;
@@ -1438,9 +1447,9 @@ SND_PropagationFindPortalLocation
       uVar20 = (uint)uVar17;
       if (local_e488.cameFromPortal[uVar17] != -1) {
         pAVar5 = (cm.mapEnts)->audioPropNodes;
-        fVar1 = param_3->v[0] - pAVar5[uVar17].position.v[0];
-        fVar2 = param_3->v[1] - pAVar5[uVar17].position.v[1];
-        fVar6 = param_3->v[2] - pAVar5[uVar17].position.v[2];
+        fVar1 = listenerPos->v[0] - pAVar5[uVar17].position.v[0];
+        fVar2 = listenerPos->v[1] - pAVar5[uVar17].position.v[1];
+        fVar6 = listenerPos->v[2] - pAVar5[uVar17].position.v[2];
         fVar1 = fVar2 * fVar2 + fVar1 * fVar1 + fVar6 * fVar6;
         if ((fVar1 < fVar23) &&
            ((sVar18 = (short)uVar17, 0x7fffffff < uVar20 ||
@@ -1466,9 +1475,9 @@ SND_PropagationFindPortalLocation
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARINT_snd_debugPropagation);
     if (((pdVar9->current).integer == 1) && (bVar10 = Sys_IsMainThread(), bVar10)) {
-      DebugPrintPath(&local_e488,sVar18,param_2);
+      DebugPrintPath(&local_e488,sVar18,listener);
     }
-    bVar10 = SND_PropagationGetPortalLocation(&local_e488,sVar18,param_3,param_5);
+    bVar10 = SND_PropagationGetPortalLocation(&local_e488,sVar18,listenerPos,outPortalLocation);
   }
   return bVar10;
 }
@@ -1520,39 +1529,39 @@ SND_PropagationFindPortalLocation
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-void __cdecl SND_DrawPropagationDebug(LocalClientNum_t param_1)
+void __cdecl SND_DrawPropagationDebug(LocalClientNum_t localClientNum)
 
 {
-  vec3_t *pvVar1;
-  ushort uVar2;
+  vec3_t *maxs;
+  ushort uVar1;
+  short sVar2;
   short sVar3;
-  short sVar4;
-  ushort uVar5;
-  uint uVar6;
-  AudioPropagationNode *pAVar7;
-  AudioPropagationEdge *pAVar8;
-  vec3_t *pvVar9;
-  ClientTriggerModel *pCVar10;
-  ClientTriggerHull *pCVar11;
-  float fVar12;
-  GfxFont *pGVar13;
-  dvar_t *pdVar14;
-  bool bVar15;
-  int iVar16;
-  MapEnts *pMVar17;
-  ScreenPlacement *pSVar18;
-  longlong lVar19;
-  vec4_t *pvVar20;
-  ulonglong uVar21;
-  ulonglong uVar22;
+  ushort uVar4;
+  uint uVar5;
+  AudioPropagationNode *pAVar6;
+  AudioPropagationEdge *pAVar7;
+  vec3_t *pvVar8;
+  ClientTriggerModel *pCVar9;
+  ClientTriggerHull *pCVar10;
+  float fVar11;
+  GfxFont *font;
+  dvar_t *pdVar12;
+  bool bVar13;
+  int line;
+  MapEnts *pMVar14;
+  ScreenPlacement *scrPlace;
+  longlong lVar15;
+  vec4_t *color;
+  ulonglong uVar16;
+  ulonglong uVar17;
+  float fVar18;
+  float fVar19;
+  uint uVar20;
+  float fVar21;
+  float fVar22;
   float fVar23;
-  float fVar24;
-  uint uVar25;
-  float fVar26;
-  float fVar27;
-  float fVar28;
   undefined1 auStackY_148 [32];
-  char *pcVar29;
+  char *pcVar24;
   uint local_f8;
   vec3_t local_e8;
   vec3_t local_d8;
@@ -1563,61 +1572,61 @@ void __cdecl SND_DrawPropagationDebug(LocalClientNum_t param_1)
   ulonglong local_70;
   
   local_70 = __security_cookie ^ (ulonglong)auStackY_148;
-  uVar22 = (ulonglong)(int)param_1;
-  bVar15 = Sys_IsMainThread();
-  if (!bVar15) {
+  uVar17 = (ulonglong)(int)localClientNum;
+  bVar13 = Sys_IsMainThread();
+  if (!bVar13) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_propagation.cpp",0x307,
                        ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
   }
   if (activeScreenPlacementMode == SCRMODE_FULL) {
-    pSVar18 = &scrPlaceFull;
+    scrPlace = &scrPlaceFull;
   }
   else {
     if (activeScreenPlacementMode != SCRMODE_DISPLAY) {
       if (activeScreenPlacementMode == SCRMODE_INVALID) {
-        iVar16 = 0x7f;
-        pcVar29 = "ScrPlace_GetActivePlacement() called when outside of a valid render loop.";
+        line = 0x7f;
+        pcVar24 = "ScrPlace_GetActivePlacement() called when outside of a valid render loop.";
       }
       else {
-        iVar16 = 0x82;
-        pcVar29 = "Unsupported activeScreenPlacementMode";
+        line = 0x82;
+        pcVar24 = "Unsupported activeScreenPlacementMode";
       }
                     /* WARNING: Subroutine does not return */
-      CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\screen_placement.h",iVar16,
-                         ASSERT_TYPE_ASSERT,"",pcVar29);
+      CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\screen_placement.h",line,
+                         ASSERT_TYPE_ASSERT,"",pcVar24);
     }
-    pSVar18 = scrPlaceViewDisplay + uVar22;
+    scrPlace = scrPlaceViewDisplay + uVar17;
   }
-  fVar26 = ((pSVar18->virtualViewableMax).v[0] - (pSVar18->virtualViewableMin).v[0]) * 0.5 +
-           (pSVar18->virtualViewableMin).v[0];
-  fVar27 = (pSVar18->virtualViewableMin).v[1];
-  SND_GetListenerOrigin(param_1,&local_e8);
+  fVar21 = ((scrPlace->virtualViewableMax).v[0] - (scrPlace->virtualViewableMin).v[0]) * 0.5 +
+           (scrPlace->virtualViewableMin).v[0];
+  fVar22 = (scrPlace->virtualViewableMin).v[1];
+  SND_GetListenerOrigin(localClientNum,&local_e8);
   SND_PropagationFindNodeForPosition(&local_e8);
-  pGVar13 = cls.smallDevFont;
-  pcVar29 = va("Current listener node: %d");
-  CG_DrawDevString(pSVar18,fVar26,fVar27,0.55,0.55,pcVar29,&colorGreen,5,pGVar13);
-  pdVar14 = DCONST_DVARINT_snd_debugPropagation;
+  font = cls.smallDevFont;
+  pcVar24 = va("Current listener node: %d");
+  CG_DrawDevString(scrPlace,fVar21,fVar22,0.55,0.55,pcVar24,&colorGreen,5,font);
+  pdVar12 = DCONST_DVARINT_snd_debugPropagation;
   if (DCONST_DVARINT_snd_debugPropagation != (dvar_t *)0x0) {
     Dvar_CheckFrontendServerThread(DCONST_DVARINT_snd_debugPropagation);
-    if (1 < (pdVar14->current).integer) {
-      uVar21 = 0;
+    if (1 < (pdVar12->current).integer) {
+      uVar16 = 0;
       local_f8 = 0;
       if ((cm.mapEnts)->numAudioPropNodes != 0) {
-        fVar27 = 0.05;
-        fVar26 = 0.00175;
-        fVar28 = 10.0;
+        fVar22 = 0.05;
+        fVar21 = 0.00175;
+        fVar23 = 10.0;
         do {
-          pdVar14 = DCONST_DVARFLT_snd_debugPropagationCullDist;
-          pAVar7 = (cm.mapEnts)->audioPropNodes;
-          fVar24 = local_e8.v[0] - pAVar7[uVar21].position.v[0];
-          fVar23 = local_e8.v[1] - pAVar7[uVar21].position.v[1];
-          fVar12 = local_e8.v[2] - pAVar7[uVar21].position.v[2];
-          pvVar9 = &pAVar7[uVar21].position;
-          uVar25 = pAVar7[uVar21].edgeStartIndex;
-          pAVar8 = (cm.mapEnts)->audioPropEdges;
-          uVar2 = *(ushort *)(pvVar9 + 1);
-          fVar24 = SQRT(fVar23 * fVar23 + fVar24 * fVar24 + fVar12 * fVar12);
+          pdVar12 = DCONST_DVARFLT_snd_debugPropagationCullDist;
+          pAVar6 = (cm.mapEnts)->audioPropNodes;
+          fVar19 = local_e8.v[0] - pAVar6[uVar16].position.v[0];
+          fVar18 = local_e8.v[1] - pAVar6[uVar16].position.v[1];
+          fVar11 = local_e8.v[2] - pAVar6[uVar16].position.v[2];
+          pvVar8 = &pAVar6[uVar16].position;
+          uVar20 = pAVar6[uVar16].edgeStartIndex;
+          pAVar7 = (cm.mapEnts)->audioPropEdges;
+          uVar1 = *(ushort *)(pvVar8 + 1);
+          fVar19 = SQRT(fVar18 * fVar18 + fVar19 * fVar19 + fVar11 * fVar11);
           if (DCONST_DVARFLT_snd_debugPropagationCullDist == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -1625,24 +1634,24 @@ void __cdecl SND_DrawPropagationDebug(LocalClientNum_t param_1)
                                "%s\n\tDvar %s accessed after deregistration");
           }
           Dvar_CheckFrontendServerThread(DCONST_DVARFLT_snd_debugPropagationCullDist);
-          if (fVar24 < (pdVar14->current).value) {
-            fVar23 = SQRT((pvVar9->v[1] - local_e8.v[1]) * (pvVar9->v[1] - local_e8.v[1]) +
-                          (pvVar9->v[0] - local_e8.v[0]) * (pvVar9->v[0] - local_e8.v[0]) +
-                          (pvVar9->v[2] - local_e8.v[2]) * (pvVar9->v[2] - local_e8.v[2]));
-            fVar24 = fVar27;
-            if (fVar28 <= fVar23) {
-              fVar24 = fVar23 * fVar26;
+          if (fVar19 < (pdVar12->current).value) {
+            fVar18 = SQRT((pvVar8->v[1] - local_e8.v[1]) * (pvVar8->v[1] - local_e8.v[1]) +
+                          (pvVar8->v[0] - local_e8.v[0]) * (pvVar8->v[0] - local_e8.v[0]) +
+                          (pvVar8->v[2] - local_e8.v[2]) * (pvVar8->v[2] - local_e8.v[2]));
+            fVar19 = fVar22;
+            if (fVar23 <= fVar18) {
+              fVar19 = fVar18 * fVar21;
             }
-            pcVar29 = va("%d");
-            CL_AddDebugStarWithText(pvVar9,&colorGreen,&colorWhite,pcVar29,fVar24,0,1,0);
-            lVar19 = 0;
-            if ((ulonglong)uVar2 != 0) {
+            pcVar24 = va("%d");
+            CL_AddDebugStarWithText(pvVar8,&colorGreen,&colorWhite,pcVar24,fVar19,0,1,0);
+            lVar15 = 0;
+            if ((ulonglong)uVar1 != 0) {
               do {
-                pdVar14 = DCONST_DVARBOOL_snd_debugPropagationCull;
-                sVar3 = pAVar8[(ulonglong)uVar25 + lVar19].neighbor;
-                pAVar7 = (cm.mapEnts)->audioPropNodes;
-                sVar4 = pAVar8[(ulonglong)uVar25 + lVar19].portalIndex;
-                if ((sVar4 == -1) || ((&g_audioTriggerDisabled)[sVar4] != '\0')) {
+                pdVar12 = DCONST_DVARBOOL_snd_debugPropagationCull;
+                sVar2 = pAVar7[(ulonglong)uVar20 + lVar15].neighbor;
+                pAVar6 = (cm.mapEnts)->audioPropNodes;
+                sVar3 = pAVar7[(ulonglong)uVar20 + lVar15].portalIndex;
+                if ((sVar3 == -1) || ((&g_audioTriggerDisabled)[sVar3] != '\0')) {
                   if (DCONST_DVARBOOL_snd_debugPropagationCull == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",
@@ -1650,7 +1659,7 @@ void __cdecl SND_DrawPropagationDebug(LocalClientNum_t param_1)
                                        "%s\n\tDvar %s accessed after deregistration");
                   }
                   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_snd_debugPropagationCull);
-                  pvVar20 = &colorWhite;
+                  color = &colorWhite;
                 }
                 else {
                   if (DCONST_DVARBOOL_snd_debugPropagationCull == (dvar_t *)0x0) {
@@ -1660,35 +1669,35 @@ void __cdecl SND_DrawPropagationDebug(LocalClientNum_t param_1)
                                        "%s\n\tDvar %s accessed after deregistration");
                   }
                   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_snd_debugPropagationCull);
-                  pvVar20 = &colorLtCyan;
+                  color = &colorLtCyan;
                 }
-                CL_AddDebugLine(pvVar9,&pAVar7[sVar3].position,pvVar20,
-                                (uint)(pdVar14->current).color[0],1,0);
-                lVar19 = lVar19 + 1;
-              } while (lVar19 < (longlong)(ulonglong)uVar2);
-              uVar21 = (ulonglong)local_f8;
+                CL_AddDebugLine(pvVar8,&pAVar6[sVar2].position,color,
+                                (uint)(pdVar12->current).color[0],1,0);
+                lVar15 = lVar15 + 1;
+              } while (lVar15 < (longlong)(ulonglong)uVar1);
+              uVar16 = (ulonglong)local_f8;
             }
           }
-          local_f8 = (int)uVar21 + 1;
-          uVar21 = (ulonglong)local_f8;
+          local_f8 = (int)uVar16 + 1;
+          uVar16 = (ulonglong)local_f8;
         } while (local_f8 < (cm.mapEnts)->numAudioPropNodes);
-        uVar22 = (ulonglong)param_1;
+        uVar17 = (ulonglong)localClientNum;
       }
-      uVar21 = 0;
+      uVar16 = 0;
       local_f8 = 0;
       if (((cm.mapEnts)->clientTrigger).trigger.count != 0) {
-        uVar25 = 0x80000000;
-        pMVar17 = cm.mapEnts;
+        uVar20 = 0x80000000;
+        pMVar14 = cm.mapEnts;
         do {
-          pdVar14 = DCONST_DVARFLT_snd_debugPropagationCullDist;
-          pvVar9 = (pMVar17->clientTrigger).origins;
-          uVar2 = (pMVar17->clientTrigger).triggerType[uVar21];
-          if ((uVar2 & 0x180) != 0) {
-            fVar27 = local_e8.v[1] - *(float *)((longlong)pvVar9 + uVar21 * 0xc + 4);
-            fVar26 = local_e8.v[2] - *(float *)((longlong)pvVar9 + uVar21 * 0xc + 8);
-            fVar27 = SQRT(fVar27 * fVar27 +
-                          (local_e8.v[0] - pvVar9[uVar21].v[0]) *
-                          (local_e8.v[0] - pvVar9[uVar21].v[0]) + fVar26 * fVar26);
+          pdVar12 = DCONST_DVARFLT_snd_debugPropagationCullDist;
+          pvVar8 = (pMVar14->clientTrigger).origins;
+          uVar1 = (pMVar14->clientTrigger).triggerType[uVar16];
+          if ((uVar1 & 0x180) != 0) {
+            fVar22 = local_e8.v[1] - *(float *)((longlong)pvVar8 + uVar16 * 0xc + 4);
+            fVar21 = local_e8.v[2] - *(float *)((longlong)pvVar8 + uVar16 * 0xc + 8);
+            fVar22 = SQRT(fVar22 * fVar22 +
+                          (local_e8.v[0] - pvVar8[uVar16].v[0]) *
+                          (local_e8.v[0] - pvVar8[uVar16].v[0]) + fVar21 * fVar21);
             if (DCONST_DVARFLT_snd_debugPropagationCullDist == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -1696,37 +1705,37 @@ void __cdecl SND_DrawPropagationDebug(LocalClientNum_t param_1)
                                  "%s\n\tDvar %s accessed after deregistration");
             }
             Dvar_CheckFrontendServerThread(DCONST_DVARFLT_snd_debugPropagationCullDist);
-            pMVar17 = cm.mapEnts;
-            if (fVar27 < (pdVar14->current).value) {
-              pCVar10 = ((cm.mapEnts)->clientTrigger).trigger.models;
-              uVar6 = pCVar10[uVar21].firstHull;
-              uVar5 = pCVar10[uVar21].hullCount;
+            pMVar14 = cm.mapEnts;
+            if (fVar22 < (pdVar12->current).value) {
+              pCVar9 = ((cm.mapEnts)->clientTrigger).trigger.models;
+              uVar5 = pCVar9[uVar16].firstHull;
+              uVar4 = pCVar9[uVar16].hullCount;
               local_b8 = colorRedHeat;
-              if (((uVar2 >> 8 & 1) == 0) &&
-                 (local_b8 = colorLtCyan, (&g_audioTriggerDisabled)[uVar21] != '\0')) {
+              if (((uVar1 >> 8 & 1) == 0) &&
+                 (local_b8 = colorLtCyan, (&g_audioTriggerDisabled)[uVar16] != '\0')) {
                 local_b8 = colorPurple;
               }
-              CG_GetTriggerCenter((LocalClientNum_t)uVar22,(uint)uVar21,&local_a8);
-              uVar22 = (ulonglong)uVar5;
-              if (uVar22 != 0) {
-                lVar19 = (longlong)(int)uVar6 << 5;
+              CG_GetTriggerCenter((LocalClientNum_t)uVar17,(uint)uVar16,&local_a8);
+              uVar17 = (ulonglong)uVar4;
+              if (uVar17 != 0) {
+                lVar15 = (longlong)(int)uVar5 << 5;
                 do {
-                  pCVar11 = ((cm.mapEnts)->clientTrigger).trigger.hulls;
+                  pCVar10 = ((cm.mapEnts)->clientTrigger).trigger.hulls;
                   local_c8.v[0] =
-                       pvVar9[uVar21].v[0] +
-                       *(float *)((longlong)&(pCVar11->triggerSpaceBounds).midPoint + lVar19);
+                       pvVar8[uVar16].v[0] +
+                       *(float *)((longlong)&(pCVar10->triggerSpaceBounds).midPoint + lVar15);
                   local_c8.v[1] =
-                       *(float *)((longlong)&(pCVar11->triggerSpaceBounds).midPoint + lVar19 + 4) +
-                       *(float *)((longlong)pvVar9 + uVar21 * 0xc + 4);
+                       *(float *)((longlong)&(pCVar10->triggerSpaceBounds).midPoint + lVar15 + 4) +
+                       *(float *)((longlong)pvVar8 + uVar16 * 0xc + 4);
                   local_c8.v[2] =
-                       *(float *)((longlong)&(pCVar11->triggerSpaceBounds).midPoint + lVar19 + 8) +
-                       *(float *)((longlong)pvVar9 + uVar21 * 0xc + 8);
+                       *(float *)((longlong)&(pCVar10->triggerSpaceBounds).midPoint + lVar15 + 8) +
+                       *(float *)((longlong)pvVar8 + uVar16 * 0xc + 8);
                   AxisClear(&local_98);
-                  pdVar14 = DCONST_DVARBOOL_snd_debugPropagationCull;
-                  pvVar1 = (vec3_t *)((longlong)&(pCVar11->triggerSpaceBounds).halfSize + lVar19);
-                  local_d8.v[0] = (float)((uint)pvVar1->v[0] ^ uVar25);
-                  local_d8.v[1] = (float)((uint)pvVar1->v[1] ^ uVar25);
-                  local_d8.v[2] = (float)((uint)pvVar1->v[2] ^ uVar25);
+                  pdVar12 = DCONST_DVARBOOL_snd_debugPropagationCull;
+                  maxs = (vec3_t *)((longlong)&(pCVar10->triggerSpaceBounds).halfSize + lVar15);
+                  local_d8.v[0] = (float)((uint)maxs->v[0] ^ uVar20);
+                  local_d8.v[1] = (float)((uint)maxs->v[1] ^ uVar20);
+                  local_d8.v[2] = (float)((uint)maxs->v[2] ^ uVar20);
                   if (DCONST_DVARBOOL_snd_debugPropagationCull == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",
@@ -1734,21 +1743,21 @@ void __cdecl SND_DrawPropagationDebug(LocalClientNum_t param_1)
                                        "%s\n\tDvar %s accessed after deregistration");
                   }
                   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_snd_debugPropagationCull);
-                  CL_AddDebugBox(&local_98,&local_c8,&local_d8,pvVar1,&local_b8,
-                                 (uint)(pdVar14->current).color[0],1,0);
-                  lVar19 = lVar19 + 0x20;
-                  uVar22 = uVar22 - 1;
-                } while (uVar22 != 0);
-                uVar21 = (ulonglong)local_f8;
+                  CL_AddDebugBox(&local_98,&local_c8,&local_d8,maxs,&local_b8,
+                                 (uint)(pdVar12->current).color[0],1,0);
+                  lVar15 = lVar15 + 0x20;
+                  uVar17 = uVar17 - 1;
+                } while (uVar17 != 0);
+                uVar16 = (ulonglong)local_f8;
               }
               CL_AddDebugStar(&local_a8,&local_b8,0,1,0);
-              pMVar17 = cm.mapEnts;
+              pMVar14 = cm.mapEnts;
             }
           }
-          uVar22 = (ulonglong)param_1;
-          local_f8 = (int)uVar21 + 1;
-          uVar21 = (ulonglong)local_f8;
-        } while (local_f8 < (pMVar17->clientTrigger).trigger.count);
+          uVar17 = (ulonglong)localClientNum;
+          local_f8 = (int)uVar16 + 1;
+          uVar16 = (ulonglong)local_f8;
+        } while (local_f8 < (pMVar14->clientTrigger).trigger.count);
       }
     }
     return;
@@ -1766,51 +1775,51 @@ void __cdecl SND_DrawPropagationDebug(LocalClientNum_t param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void __cdecl SND_UpdatePropagation(SndPropagationWorkerCmd *param_1)
+void __cdecl SND_UpdatePropagation(SndPropagationWorkerCmd *cmd)
 
 {
   bool bVar1;
+  short listener;
   short sVar2;
   short sVar3;
-  short sVar4;
+  ulong64 uVar4;
   ulong64 uVar5;
-  ulong64 uVar6;
   
-  uVar5 = Sys_Microseconds();
+  uVar4 = Sys_Microseconds();
   Sys_ProfBeginNamedEvent(0xffd8bfd8,"snd prop kd tree");
-  sVar2 = SND_PropagationFindNodeForPosition(&param_1->reverbListenerOrigin);
-  uVar6 = Sys_Microseconds();
-  g_snd.propagationKdTreeUsec = (int)uVar6 - (int)uVar5;
-  Sys_ProfEndNamedEvent();
+  listener = SND_PropagationFindNodeForPosition(&cmd->reverbListenerOrigin);
   uVar5 = Sys_Microseconds();
+  g_snd.propagationKdTreeUsec = (int)uVar5 - (int)uVar4;
+  Sys_ProfEndNamedEvent();
+  uVar4 = Sys_Microseconds();
   Sys_ProfBeginNamedEvent(0xffd8bfd8,"snd prop path time");
-  if (sVar2 != -1) {
-    if (param_1->runPropagationForReverbA != false) {
+  if (listener != -1) {
+    if (cmd->runPropagationForReverbA != false) {
       g_snd.propagationCount = g_snd.propagationCount + 1;
-      sVar3 = SND_PropagationFindNodeForPosition(&param_1->reverbTriggerPropagationInputA);
-      if (sVar3 != -1) {
-        sVar4 = truncate_cast<short,unsigned_int>(param_1->reverbTriggerInputNumberA);
+      sVar2 = SND_PropagationFindNodeForPosition(&cmd->reverbTriggerPropagationInputA);
+      if (sVar2 != -1) {
+        sVar3 = truncate_cast<short,unsigned_int>(cmd->reverbTriggerInputNumberA);
         bVar1 = SND_PropagationFindPortalLocation
-                          (sVar4,sVar2,&param_1->reverbListenerOrigin,sVar3,
+                          (sVar3,listener,&cmd->reverbListenerOrigin,sVar2,
                            &g_snd.reverbPortalPropagationOutputA);
         if (bVar1) {
-          g_snd.reverbTriggerOutputNumberA = param_1->reverbTriggerInputNumberA;
+          g_snd.reverbTriggerOutputNumberA = cmd->reverbTriggerInputNumberA;
         }
         else {
           g_snd.reverbTriggerOutputNumberA = 0x400;
         }
       }
     }
-    if (param_1->runPropagationForReverbB != false) {
+    if (cmd->runPropagationForReverbB != false) {
       g_snd.propagationCount = g_snd.propagationCount + 1;
-      sVar3 = SND_PropagationFindNodeForPosition(&param_1->reverbTriggerPropagationInputB);
-      if (sVar3 != -1) {
-        sVar4 = truncate_cast<short,unsigned_int>(param_1->reverbTriggerInputNumberB);
+      sVar2 = SND_PropagationFindNodeForPosition(&cmd->reverbTriggerPropagationInputB);
+      if (sVar2 != -1) {
+        sVar3 = truncate_cast<short,unsigned_int>(cmd->reverbTriggerInputNumberB);
         bVar1 = SND_PropagationFindPortalLocation
-                          (sVar4,sVar2,&param_1->reverbListenerOrigin,sVar3,
+                          (sVar3,listener,&cmd->reverbListenerOrigin,sVar2,
                            &g_snd.reverbPortalPropagationOutputB);
         if (bVar1) {
-          g_snd.reverbTriggerOutputNumberB = param_1->reverbTriggerInputNumberB;
+          g_snd.reverbTriggerOutputNumberB = cmd->reverbTriggerInputNumberB;
         }
         else {
           g_snd.reverbTriggerOutputNumberB = 0x400;
@@ -1818,8 +1827,8 @@ void __cdecl SND_UpdatePropagation(SndPropagationWorkerCmd *param_1)
       }
     }
   }
-  uVar6 = Sys_Microseconds();
-  g_snd.propagationPathUsec = (int)uVar6 - (int)uVar5;
+  uVar5 = Sys_Microseconds();
+  g_snd.propagationPathUsec = (int)uVar5 - (int)uVar4;
   Sys_ProfEndNamedEvent();
   return;
 }
@@ -1832,53 +1841,53 @@ void __cdecl SND_UpdatePropagation(SndPropagationWorkerCmd *param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void __cdecl SND_PropagationWorker(void *param_1)
+void __cdecl SND_PropagationWorker(void *cmdInfo)
 
 {
   bool bVar1;
+  short listener;
   short sVar2;
   short sVar3;
-  short sVar4;
+  ulong64 uVar4;
   ulong64 uVar5;
-  ulong64 uVar6;
   
   bVar1 = SND_Active();
   if (bVar1) {
-    uVar5 = Sys_Microseconds();
+    uVar4 = Sys_Microseconds();
     Sys_ProfBeginNamedEvent(0xffd8bfd8,"snd prop kd tree");
-    sVar2 = SND_PropagationFindNodeForPosition((vec3_t *)((longlong)param_1 + 0x24));
-    uVar6 = Sys_Microseconds();
-    g_snd.propagationKdTreeUsec = (int)uVar6 - (int)uVar5;
-    Sys_ProfEndNamedEvent();
+    listener = SND_PropagationFindNodeForPosition((vec3_t *)((longlong)cmdInfo + 0x24));
     uVar5 = Sys_Microseconds();
+    g_snd.propagationKdTreeUsec = (int)uVar5 - (int)uVar4;
+    Sys_ProfEndNamedEvent();
+    uVar4 = Sys_Microseconds();
     Sys_ProfBeginNamedEvent(0xffd8bfd8,"snd prop path time");
-    if (sVar2 != -1) {
-      if (*(char *)param_1 != '\0') {
+    if (listener != -1) {
+      if (*(char *)cmdInfo != '\0') {
         g_snd.propagationCount = g_snd.propagationCount + 1;
-        sVar3 = SND_PropagationFindNodeForPosition((vec3_t *)((longlong)param_1 + 0xc));
-        if (sVar3 != -1) {
-          sVar4 = truncate_cast<short,unsigned_int>(*(uint *)((longlong)param_1 + 4));
+        sVar2 = SND_PropagationFindNodeForPosition((vec3_t *)((longlong)cmdInfo + 0xc));
+        if (sVar2 != -1) {
+          sVar3 = truncate_cast<short,unsigned_int>(*(uint *)((longlong)cmdInfo + 4));
           bVar1 = SND_PropagationFindPortalLocation
-                            (sVar4,sVar2,(vec3_t *)((longlong)param_1 + 0x24),sVar3,
+                            (sVar3,listener,(vec3_t *)((longlong)cmdInfo + 0x24),sVar2,
                              &g_snd.reverbPortalPropagationOutputA);
           if (bVar1) {
-            g_snd.reverbTriggerOutputNumberA = *(uint *)((longlong)param_1 + 4);
+            g_snd.reverbTriggerOutputNumberA = *(uint *)((longlong)cmdInfo + 4);
           }
           else {
             g_snd.reverbTriggerOutputNumberA = 0x400;
           }
         }
       }
-      if (*(char *)((longlong)param_1 + 1) != '\0') {
+      if (*(char *)((longlong)cmdInfo + 1) != '\0') {
         g_snd.propagationCount = g_snd.propagationCount + 1;
-        sVar3 = SND_PropagationFindNodeForPosition((vec3_t *)((longlong)param_1 + 0x18));
-        if (sVar3 != -1) {
-          sVar4 = truncate_cast<short,unsigned_int>(*(uint *)((longlong)param_1 + 8));
+        sVar2 = SND_PropagationFindNodeForPosition((vec3_t *)((longlong)cmdInfo + 0x18));
+        if (sVar2 != -1) {
+          sVar3 = truncate_cast<short,unsigned_int>(*(uint *)((longlong)cmdInfo + 8));
           bVar1 = SND_PropagationFindPortalLocation
-                            (sVar4,sVar2,(vec3_t *)((longlong)param_1 + 0x24),sVar3,
+                            (sVar3,listener,(vec3_t *)((longlong)cmdInfo + 0x24),sVar2,
                              &g_snd.reverbPortalPropagationOutputB);
           if (bVar1) {
-            g_snd.reverbTriggerOutputNumberB = *(uint *)((longlong)param_1 + 8);
+            g_snd.reverbTriggerOutputNumberB = *(uint *)((longlong)cmdInfo + 8);
           }
           else {
             g_snd.reverbTriggerOutputNumberB = 0x400;
@@ -1886,8 +1895,8 @@ void __cdecl SND_PropagationWorker(void *param_1)
         }
       }
     }
-    uVar6 = Sys_Microseconds();
-    g_snd.propagationPathUsec = (int)uVar6 - (int)uVar5;
+    uVar5 = Sys_Microseconds();
+    g_snd.propagationPathUsec = (int)uVar5 - (int)uVar4;
     Sys_ProfEndNamedEvent();
   }
   return;
@@ -1917,38 +1926,38 @@ void __cdecl SND_PropagationWorker(void *param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl SND_UpdateDoorPropagation(SndDoorPropagationWorkerCmd *param_1)
+void __cdecl SND_UpdateDoorPropagation(SndDoorPropagationWorkerCmd *cmd)
 
 {
   uint uVar1;
-  uint uVar2;
-  undefined1 auVar3 [16];
-  ScriptableInstanceContextSecure *pSVar4;
-  ulonglong uVar5;
-  longlong lVar6;
-  char *pcVar7;
-  ulonglong uVar8;
-  undefined8 *puVar9;
-  uint *puVar10;
-  ScriptableInstanceClientContext *pSVar11;
-  undefined8 *puVar12;
-  bool bVar13;
+  uint trigIndex;
+  undefined1 auVar2 [16];
+  ScriptableInstanceContextSecure *pSVar3;
+  ulonglong uVar4;
+  longlong lVar5;
+  char *fmt;
+  ulonglong uVar6;
+  undefined8 *puVar7;
+  uint *puVar8;
+  ScriptableInstanceClientContext *pSVar9;
+  undefined8 *puVar10;
+  bool bVar11;
+  float fVar12;
+  uint uVar13;
   float fVar14;
-  uint uVar15;
-  float fVar16;
   
   Sys_ProfBeginNamedEvent(0xffd8bfd8,"SND_UpdateDoorPropagation");
-  uVar5 = 0x14;
+  uVar4 = 0x14;
   if ((int)s_numscriptableDoors < 0x14) {
-    uVar5 = (ulonglong)s_numscriptableDoors;
+    uVar4 = (ulonglong)s_numscriptableDoors;
   }
-  if ((int)uVar5 != 0) {
-    uVar15 = 0x7fffffff;
-    fVar16 = 0.01;
+  if ((int)uVar4 != 0) {
+    uVar13 = 0x7fffffff;
+    fVar14 = 0.01;
     do {
       uVar1 = s_scriptableDoorData[s_nextDoorToUpdate].scriptableDoorIndex;
-      uVar2 = s_scriptableDoorData[s_nextDoorToUpdate].portalTrigger;
-      uVar8 = CONCAT44(0,uVar2);
+      trigIndex = s_scriptableDoorData[s_nextDoorToUpdate].portalTrigger;
+      uVar6 = CONCAT44(0,trigIndex);
       ScriptableCommon_AssertCountsInitialized();
       if (g_scriptableWorldCounts.totalInstanceCount <= uVar1) {
         ScriptableCommon_AssertCountsInitialized();
@@ -1966,85 +1975,85 @@ void __cdecl SND_UpdateDoorPropagation(SndDoorPropagationWorkerCmd *param_1)
                            ,0x73,ASSERT_TYPE_ASSERT,
                            "(g_scriptableCl_instanceContexts[localClientNum])","%s");
       }
-      pSVar11 = g_scriptableCl_instanceContexts[0] + uVar1;
-      fVar14 = AngleDelta((pSVar11->commonContext).angles.v[1],
-                          (pSVar11->commonContext).anglesInitial.v[1]);
-      bVar13 = (float)((uint)fVar14 & uVar15) < fVar16;
-      if (bVar13) {
-        auVar3._8_8_ = 0;
-        auVar3._0_8_ = uVar8;
-        lVar6 = SUB168(ZEXT816(0x50f22e111c4c56df) * auVar3,8);
-        uVar8 = uVar8 + ((uVar8 - lVar6 >> 1) + lVar6 >> 8) * -0x185;
-        if (0x184 < uVar8) {
+      pSVar9 = g_scriptableCl_instanceContexts[0] + uVar1;
+      fVar12 = AngleDelta((pSVar9->commonContext).angles.v[1],
+                          (pSVar9->commonContext).anglesInitial.v[1]);
+      bVar11 = (float)((uint)fVar12 & uVar13) < fVar14;
+      if (bVar11) {
+        auVar2._8_8_ = 0;
+        auVar2._0_8_ = uVar6;
+        lVar5 = SUB168(ZEXT816(0x50f22e111c4c56df) * auVar2,8);
+        uVar6 = uVar6 + ((uVar6 - lVar5 >> 1) + lVar5 >> 8) * -0x185;
+        if (0x184 < uVar6) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\array\\fixed_array.h"
                              ,0x57,ASSERT_TYPE_ASSERT,"( index < size() )","%s");
         }
-        puVar12 = (undefined8 *)((longlong)&s_portalToDoubleDoorMap + uVar8 * 8 + 0x1808);
-        for (puVar9 = (undefined8 *)*puVar12; puVar9 != puVar12; puVar9 = (undefined8 *)*puVar9) {
-          if (puVar9 == (undefined8 *)0x0) {
+        puVar10 = (undefined8 *)((longlong)&s_portalToDoubleDoorMap + uVar6 * 8 + 0x1808);
+        for (puVar7 = (undefined8 *)*puVar10; puVar7 != puVar10; puVar7 = (undefined8 *)*puVar7) {
+          if (puVar7 == (undefined8 *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\slist\\intrusive_slist.h"
                                ,0x4e,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
           }
-          if (*(uint *)(puVar9 + 1) == uVar2) {
-            puVar12 = puVar9;
-            if (puVar9 != (undefined8 *)0x0) goto LAB_14275535e;
+          if (*(uint *)(puVar7 + 1) == trigIndex) {
+            puVar10 = puVar7;
+            if (puVar7 != (undefined8 *)0x0) goto LAB_14275535e;
             goto LAB_14275535c;
           }
         }
-        puVar9 = (undefined8 *)0x0;
+        puVar7 = (undefined8 *)0x0;
 LAB_14275535c:
-        puVar12 = (undefined8 *)0x0;
+        puVar10 = (undefined8 *)0x0;
 LAB_14275535e:
-        if (puVar9 == (undefined8 *)0x0) {
-          pcVar7 = "Scriptable door %d has no associated propagation portal mapping.\n";
+        if (puVar7 == (undefined8 *)0x0) {
+          fmt = "Scriptable door %d has no associated propagation portal mapping.\n";
 LAB_142755485:
-          Com_PrintWarning(9,pcVar7);
+          Com_PrintWarning(9,fmt);
         }
         else {
-          if (puVar12 == (undefined8 *)0x0) {
+          if (puVar10 == (undefined8 *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\hash_table\\hash_table_iterator.h"
                                ,0x75,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
           }
-          puVar10 = (uint *)((longlong)puVar12 + 0xc);
-          if (puVar12 == (undefined8 *)0x0) {
-            puVar10 = (uint *)&DAT_00000004;
+          puVar8 = (uint *)((longlong)puVar10 + 0xc);
+          if (puVar10 == (undefined8 *)0x0) {
+            puVar8 = (uint *)&DAT_00000004;
           }
-          if (*puVar10 == uVar1) {
-            if (puVar12 == (undefined8 *)0x0) {
+          if (*puVar8 == uVar1) {
+            if (puVar10 == (undefined8 *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\hash_table\\hash_table_iterator.h"
                                  ,0x75,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
             }
-            puVar10 = (uint *)(puVar12 + 2);
-            if (puVar12 == (undefined8 *)0x0) {
-              puVar10 = (uint *)&DAT_00000008;
+            puVar8 = (uint *)(puVar10 + 2);
+            if (puVar10 == (undefined8 *)0x0) {
+              puVar8 = (uint *)&DAT_00000008;
             }
           }
-          else if (puVar12 == (undefined8 *)0x0) {
+          else if (puVar10 == (undefined8 *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\hash_table\\hash_table_iterator.h"
                                ,0x75,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
           }
-          if (*puVar10 == 0xffffffff) {
-            if (((uint)((pSVar11->commonContext).def)->flags >> 0x14 & 1) != 0) {
-              pcVar7 = "Scriptable double door %d has no associated second door.\n";
+          if (*puVar8 == 0xffffffff) {
+            if (((uint)((pSVar9->commonContext).def)->flags >> 0x14 & 1) != 0) {
+              fmt = "Scriptable double door %d has no associated second door.\n";
               goto LAB_142755485;
             }
           }
           else {
-            pSVar4 = ScriptableCl_GetInstanceCommonContext(LOCAL_CLIENT_0,*puVar10);
-            fVar14 = AngleDelta((pSVar4->angles).v[1],(pSVar4->anglesInitial).v[1]);
-            bVar13 = (float)((uint)fVar14 & uVar15) < fVar16;
+            pSVar3 = ScriptableCl_GetInstanceCommonContext(LOCAL_CLIENT_0,*puVar8);
+            fVar12 = AngleDelta((pSVar3->angles).v[1],(pSVar3->anglesInitial).v[1]);
+            bVar11 = (float)((uint)fVar12 & uVar13) < fVar14;
           }
         }
       }
-      CG_EnableAudioTriggerByIndex(uVar2,(bool)(bVar13 ^ 1));
+      CG_EnableAudioTriggerByIndex(trigIndex,(bool)(bVar11 ^ 1));
       s_nextDoorToUpdate = (s_nextDoorToUpdate + 1) % s_numscriptableDoors;
-      uVar5 = uVar5 - 1;
-    } while (uVar5 != 0);
+      uVar4 = uVar4 - 1;
+    } while (uVar4 != 0);
   }
   Sys_ProfEndNamedEvent();
   return;
@@ -2053,14 +2062,14 @@ LAB_142755485:
 
 // 142751CF0  SND_DoorPropagationWorker  (snd/snd_propagation.cpp:986)
 
-void __cdecl SND_DoorPropagationWorker(void *param_1)
+void __cdecl SND_DoorPropagationWorker(void *cmdInfo)
 
 {
   bool bVar1;
   
   bVar1 = SND_Active();
   if (bVar1) {
-    SND_UpdateDoorPropagation(param_1);
+    SND_UpdateDoorPropagation(cmdInfo);
     return;
   }
   return;

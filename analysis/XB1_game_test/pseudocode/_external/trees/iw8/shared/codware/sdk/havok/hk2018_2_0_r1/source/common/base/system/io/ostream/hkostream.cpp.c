@@ -2,38 +2,38 @@
 
 // 142B16B70  writeString  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/io/ostream/hkostream.cpp:22)
 
-void __cdecl writeString(hkStreamWriter *param_1,char *param_2)
+void __cdecl writeString(hkStreamWriter *sb,char *s)
 
 {
   longlong lVar1;
   int iVar2;
   
-  lVar1 = *(longlong *)param_1;
-  if (param_2 != (char *)0x0) {
-    iVar2 = hkString::strLen(param_2);
+  lVar1 = *(longlong *)sb;
+  if (s != (char *)0x0) {
+    iVar2 = hkString::strLen(s);
                     /* WARNING: Could not recover jumptable at 0x000142b16bb1. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    (**(code **)(lVar1 + 0x20))(param_1,param_2,iVar2);
+    (**(code **)(lVar1 + 0x20))(sb,s,iVar2);
     return;
   }
                     /* WARNING: Could not recover jumptable at 0x000142b16bd4. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)(lVar1 + 0x20))(param_1,&s__null_,6);
+  (**(code **)(lVar1 + 0x20))(sb,&s__null_,6);
   return;
 }
 
 
 // 142B157C0  hkOstream  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/io/ostream/hkostream.cpp:36)
 
-hkOstream * __thiscall hkOstream::hkOstream(hkOstream *this,hkStreamWriter *param_1)
+hkOstream * __thiscall hkOstream::hkOstream(hkOstream *this,hkStreamWriter *sw)
 
 {
   this->_padding_ = 0;
   this->_padding_ = (longlong)vftable;
   *(undefined4 *)&this->_padding_ = 0x1ffff;
-  (this->m_writer).m_ptr = param_1;
-  if (param_1 != (hkStreamWriter *)0x0) {
-    hkReferencedObject::addReference((hkReferencedObject *)param_1);
+  (this->m_writer).m_ptr = sw;
+  if (sw != (hkStreamWriter *)0x0) {
+    hkReferencedObject::addReference((hkReferencedObject *)sw);
   }
   return this;
 }
@@ -53,7 +53,7 @@ void __thiscall hkStreamWriter::flush(hkStreamWriter *this)
 
 /* WARNING: Enum "OpenFlags": Some values do not have unique names */
 
-hkOstream * __thiscall hkOstream::hkOstream(hkOstream *this,char *param_1)
+hkOstream * __thiscall hkOstream::hkOstream(hkOstream *this,char *filename)
 
 {
   hkReferencedObject *this_00;
@@ -66,7 +66,7 @@ hkOstream * __thiscall hkOstream::hkOstream(hkOstream *this,char *param_1)
   *(undefined4 *)&this->_padding_ = 0x1ffff;
   (this->m_writer).m_ptr = (hkStreamWriter *)0x0;
   hVar2 = hkFileSystem::openWriter
-                    ((hkFileSystem *)hkFileSystem::singleton,local_res8,(OpenFlags)param_1);
+                    ((hkFileSystem *)hkFileSystem::singleton,local_res8,(OpenFlags)filename);
   this_00 = (hkReferencedObject *)(this->m_writer).m_ptr;
   if (this_00 != (hkReferencedObject *)0x0) {
     hkReferencedObject::removeReference(this_00);
@@ -83,8 +83,7 @@ hkOstream * __thiscall hkOstream::hkOstream(hkOstream *this,char *param_1)
 // global s_memoryRouter 1564a5728 HighGlobal hkThreadLocalData<hkMemoryRouter_*> (4)
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
-hkOstream * __thiscall
-hkOstream::hkOstream(hkOstream *this,void *param_1,int param_2,hkBool param_3)
+hkOstream * __thiscall hkOstream::hkOstream(hkOstream *this,void *mem,int memSize,hkBool isString)
 
 {
   hkMemoryRouter *phVar1;
@@ -103,7 +102,7 @@ hkOstream::hkOstream(hkOstream *this,void *param_1,int param_2,hkBool param_3)
   phVar2 = (hkBufferedStreamWriter *)
            (**(code **)((longlong)*phVar1->m_heap + 8))(phVar1->m_heap,0x38);
   if (phVar2 != (hkBufferedStreamWriter *)0x0) {
-    phVar3 = hkBufferedStreamWriter::hkBufferedStreamWriter(phVar2,param_1,param_2,param_3);
+    phVar3 = hkBufferedStreamWriter::hkBufferedStreamWriter(phVar2,mem,memSize,isString);
   }
   phVar2 = (hkBufferedStreamWriter *)(this->m_writer).m_ptr;
   if (phVar3 != phVar2) {
@@ -121,19 +120,19 @@ hkOstream::hkOstream(hkOstream *this,void *param_1,int param_2,hkBool param_3)
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
 hkOstream * __thiscall
-hkOstream::hkOstream(hkOstream *this,hkArray<char,hkContainerHeapAllocator> *param_1)
+hkOstream::hkOstream(hkOstream *this,hkArray<char,hkContainerHeapAllocator> *buf)
 
 {
   undefined2 uVar1;
   uint uVar2;
   hkMemoryRouter *phVar3;
   hkReferencedObject *phVar4;
-  hkDefaultPropertyBag *phVar5;
-  longlong *plVar6;
-  hkReferencedObject *phVar7;
-  uint uVar8;
+  hkDefaultPropertyBag *mem;
+  longlong *array;
+  hkReferencedObject *phVar5;
+  uint numElem;
   
-  phVar7 = (hkReferencedObject *)0x0;
+  phVar5 = (hkReferencedObject *)0x0;
   this->_padding_ = 0;
   *(undefined4 *)&this->_padding_ = 0x1ffff;
   this->_padding_ = (longlong)vftable;
@@ -148,37 +147,37 @@ hkOstream::hkOstream(hkOstream *this,hkArray<char,hkContainerHeapAllocator> *par
     phVar4->m_memSizeAndFlags = 0xffff;
     phVar4->m_refCount = 1;
     phVar4->_padding_ = (longlong)hkArrayStreamWriter::vftable;
-    phVar4[1]._padding_ = (longlong)param_1;
-    phVar5 = (hkDefaultPropertyBag *)hkMemHeapAllocator();
-    plVar6 = (longlong *)phVar4[1]._padding_;
-    phVar4[1].m_propertyBag.m_bag = phVar5;
-    uVar1 = *(undefined2 *)&param_1->field_0xa;
-    phVar4[1].m_memSizeAndFlags = *(undefined2 *)&param_1->field_0x8;
+    phVar4[1]._padding_ = (longlong)buf;
+    mem = (hkDefaultPropertyBag *)hkMemHeapAllocator();
+    array = (longlong *)phVar4[1]._padding_;
+    phVar4[1].m_propertyBag.m_bag = mem;
+    uVar1 = *(undefined2 *)&buf->field_0xa;
+    phVar4[1].m_memSizeAndFlags = *(undefined2 *)&buf->field_0x8;
     phVar4[1].m_refCount = uVar1;
     phVar4[2]._padding_ = 0;
     *(undefined4 *)&phVar4[2].m_propertyBag.m_bag = 1;
-    uVar8 = (int)plVar6[1] + 1;
-    uVar2 = *(uint *)((longlong)plVar6 + 0xc) & 0x3fffffff;
-    if ((int)uVar2 < (int)uVar8) {
+    numElem = (int)array[1] + 1;
+    uVar2 = *(uint *)((longlong)array + 0xc) & 0x3fffffff;
+    if ((int)uVar2 < (int)numElem) {
       uVar2 = uVar2 * 2;
       if (0x3ffffffe < uVar2) {
         uVar2 = 0x3ffffffe;
       }
-      if ((int)uVar8 < (int)uVar2) {
-        uVar8 = uVar2;
+      if ((int)numElem < (int)uVar2) {
+        numElem = uVar2;
       }
-      hkArrayUtil::_reserve((hkMemoryAllocator *)phVar5,plVar6,uVar8,1);
-      plVar6 = (longlong *)phVar4[1]._padding_;
+      hkArrayUtil::_reserve((hkMemoryAllocator *)mem,array,numElem,1);
+      array = (longlong *)phVar4[1]._padding_;
     }
-    *(undefined1 *)((longlong)(int)plVar6[1] + *plVar6) = 0;
-    phVar7 = phVar4;
+    *(undefined1 *)((longlong)(int)array[1] + *array) = 0;
+    phVar5 = phVar4;
   }
   phVar4 = (hkReferencedObject *)(this->m_writer).m_ptr;
-  if (phVar7 != phVar4) {
+  if (phVar5 != phVar4) {
     if (phVar4 != (hkReferencedObject *)0x0) {
       hkReferencedObject::removeReference(phVar4);
     }
-    (this->m_writer).m_ptr = (hkStreamWriter *)phVar7;
+    (this->m_writer).m_ptr = (hkStreamWriter *)phVar5;
   }
   return this;
 }
@@ -188,7 +187,7 @@ hkOstream::hkOstream(hkOstream *this,hkArray<char,hkContainerHeapAllocator> *par
 // global s_memoryRouter 1564a5728 HighGlobal hkThreadLocalData<hkMemoryRouter_*> (4)
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
-hkOstream * __thiscall hkOstream::hkOstream(hkOstream *this,hkMemoryTrack *param_1)
+hkOstream * __thiscall hkOstream::hkOstream(hkOstream *this,hkMemoryTrack *buf)
 
 {
   hkReferencedObject *this_00;
@@ -212,7 +211,7 @@ hkOstream * __thiscall hkOstream::hkOstream(hkOstream *this,hkMemoryTrack *param
     phVar2->m_memSizeAndFlags = 0xffff;
     phVar2->m_refCount = 1;
     phVar2->_padding_ = (longlong)hkMemoryTrackStreamWriter::vftable;
-    phVar2[1]._padding_ = (longlong)param_1;
+    phVar2[1]._padding_ = (longlong)buf;
     *(undefined4 *)&phVar2[1].m_propertyBag.m_bag = 1;
   }
   this_00 = (hkReferencedObject *)(this->m_writer).m_ptr;
@@ -272,7 +271,7 @@ hkBool __thiscall hkOstream::isOk(hkOstream *this)
 /* WARNING: Function: __chkstk replaced with injection: alloca_probe */
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-hkOstream * __thiscall hkOstream::operator<<(hkOstream *this,void *param_1)
+hkOstream * __thiscall hkOstream::operator<<(hkOstream *this,void *p)
 
 {
   undefined1 auStack_2778 [32];
@@ -283,7 +282,7 @@ hkOstream * __thiscall hkOstream::operator<<(hkOstream *this,void *param_1)
   
   uStack_10 = 0x142b1640c;
   local_18 = __security_cookie ^ (ulonglong)auStack_2778;
-  local_2758 = param_1;
+  local_2758 = p;
   hkString::snPrintf(local_2748,0x2728,0x2728,"%p");
   writeString((this->m_writer).m_ptr,local_2748);
   return this;
@@ -292,30 +291,30 @@ hkOstream * __thiscall hkOstream::operator<<(hkOstream *this,void *param_1)
 
 // 142B16490  operator<<  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/io/ostream/hkostream.cpp:78)
 
-hkOstream * __thiscall hkOstream::operator<<(hkOstream *this,hkBool param_1)
+hkOstream * __thiscall hkOstream::operator<<(hkOstream *this,hkBool b)
 
 {
-  char *pcVar1;
+  char *s;
   
-  pcVar1 = "false";
-  if (param_1.m_bool != '\0') {
-    pcVar1 = "true";
+  s = "false";
+  if (b.m_bool != '\0') {
+    s = "true";
   }
-  writeString((this->m_writer).m_ptr,pcVar1);
+  writeString((this->m_writer).m_ptr,s);
   return this;
 }
 
 
 // 142B15FA0  operator<<  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/io/ostream/hkostream.cpp:84)
 
-hkOstream * __thiscall hkOstream::operator<<(hkOstream *this,char param_1)
+hkOstream * __thiscall hkOstream::operator<<(hkOstream *this,char c)
 
 {
   hkStreamWriter *phVar1;
   char local_res10 [24];
   
   phVar1 = (this->m_writer).m_ptr;
-  local_res10[0] = param_1;
+  local_res10[0] = c;
   (**(code **)(*(longlong *)phVar1 + 0x20))(phVar1,local_res10,1);
   return this;
 }
@@ -323,10 +322,10 @@ hkOstream * __thiscall hkOstream::operator<<(hkOstream *this,char param_1)
 
 // 142B163D0  operator<<  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/io/ostream/hkostream.cpp:90)
 
-hkOstream * __thiscall hkOstream::operator<<(hkOstream *this,char *param_1)
+hkOstream * __thiscall hkOstream::operator<<(hkOstream *this,char *s)
 
 {
-  writeString((this->m_writer).m_ptr,param_1);
+  writeString((this->m_writer).m_ptr,s);
   return this;
 }
 
@@ -337,7 +336,7 @@ hkOstream * __thiscall hkOstream::operator<<(hkOstream *this,char *param_1)
 /* WARNING: Function: __chkstk replaced with injection: alloca_probe */
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-hkOstream * __thiscall hkOstream::operator<<(hkOstream *this,short param_1)
+hkOstream * __thiscall hkOstream::operator<<(hkOstream *this,short s)
 
 {
   undefined1 auStack_2778 [32];
@@ -348,7 +347,7 @@ hkOstream * __thiscall hkOstream::operator<<(hkOstream *this,short param_1)
   
   uStack_10 = 0x142b15fec;
   local_18 = __security_cookie ^ (ulonglong)auStack_2778;
-  local_2758 = (int)param_1;
+  local_2758 = (int)s;
   hkString::snPrintf(local_2748,0x2728,0x2728,"%i");
   writeString((this->m_writer).m_ptr,local_2748);
   return this;
@@ -361,7 +360,7 @@ hkOstream * __thiscall hkOstream::operator<<(hkOstream *this,short param_1)
 /* WARNING: Function: __chkstk replaced with injection: alloca_probe */
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-hkOstream * __thiscall hkOstream::operator<<(hkOstream *this,ushort param_1)
+hkOstream * __thiscall hkOstream::operator<<(hkOstream *this,ushort s)
 
 {
   undefined1 auStack_2778 [32];
@@ -372,7 +371,7 @@ hkOstream * __thiscall hkOstream::operator<<(hkOstream *this,ushort param_1)
   
   uStack_10 = 0x142b1607c;
   local_18 = __security_cookie ^ (ulonglong)auStack_2778;
-  local_2758 = (uint)param_1;
+  local_2758 = (uint)s;
   hkString::snPrintf(local_2748,0x2728,0x2728,"%u");
   writeString((this->m_writer).m_ptr,local_2748);
   return this;
@@ -411,7 +410,7 @@ hkMemoryTrackStreamWriter::~hkMemoryTrackStreamWriter(hkMemoryTrackStreamWriter 
 /* WARNING: Function: __chkstk replaced with injection: alloca_probe */
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-hkOstream * __thiscall hkOstream::operator<<(hkOstream *this,int param_1)
+hkOstream * __thiscall hkOstream::operator<<(hkOstream *this,int i)
 
 {
   undefined1 auStack_2778 [32];
@@ -422,7 +421,7 @@ hkOstream * __thiscall hkOstream::operator<<(hkOstream *this,int param_1)
   
   uStack_10 = 0x142b1610c;
   local_18 = __security_cookie ^ (ulonglong)auStack_2778;
-  local_2758 = param_1;
+  local_2758 = i;
   hkString::snPrintf(local_2748,0x2728,0x2728,"%i");
   writeString((this->m_writer).m_ptr,local_2748);
   return this;
@@ -435,7 +434,7 @@ hkOstream * __thiscall hkOstream::operator<<(hkOstream *this,int param_1)
 /* WARNING: Function: __chkstk replaced with injection: alloca_probe */
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-hkOstream * __thiscall hkOstream::operator<<(hkOstream *this,uint param_1)
+hkOstream * __thiscall hkOstream::operator<<(hkOstream *this,uint u)
 
 {
   undefined1 auStack_2778 [32];
@@ -446,7 +445,7 @@ hkOstream * __thiscall hkOstream::operator<<(hkOstream *this,uint param_1)
   
   uStack_10 = 0x142b1619c;
   local_18 = __security_cookie ^ (ulonglong)auStack_2778;
-  local_2758 = param_1;
+  local_2758 = u;
   hkString::snPrintf(local_2748,0x2728,0x2728,"%u");
   writeString((this->m_writer).m_ptr,local_2748);
   return this;
@@ -480,13 +479,13 @@ hkBool __thiscall hkMemoryTrackStreamWriter::seekTellSupported(hkMemoryTrackStre
 // 142B16AB0  seek  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/io/writer/array/hkarraystreamwriter.h:127)
 
 hkResult __thiscall
-hkMemoryTrackStreamWriter::seek(hkMemoryTrackStreamWriter *this,int param_1,SeekWhence param_2)
+hkMemoryTrackStreamWriter::seek(hkMemoryTrackStreamWriter *this,int offset,SeekWhence whence)
 
 {
   undefined4 in_register_00000014;
   
-  *(undefined4 *)CONCAT44(in_register_00000014,param_1) = 0x80040200;
-  return (hkResult)param_1;
+  *(undefined4 *)CONCAT44(in_register_00000014,offset) = 0x80040200;
+  return (hkResult)offset;
 }
 
 
@@ -496,7 +495,7 @@ hkMemoryTrackStreamWriter::seek(hkMemoryTrackStreamWriter *this,int param_1,Seek
 /* WARNING: Function: __chkstk replaced with injection: alloca_probe */
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-hkOstream * __thiscall hkOstream::operator<<(hkOstream *this,hkSimdFloat32 *param_1)
+hkOstream * __thiscall hkOstream::operator<<(hkOstream *this,hkSimdFloat32 *f)
 
 {
   undefined1 auStack_2778 [32];
@@ -507,7 +506,7 @@ hkOstream * __thiscall hkOstream::operator<<(hkOstream *this,hkSimdFloat32 *para
   
   uStack_10 = 0x142b15cec;
   local_18 = __security_cookie ^ (ulonglong)auStack_2778;
-  local_2758 = (double)(param_1->m_real).m128_f32[0];
+  local_2758 = (double)(f->m_real).m128_f32[0];
   hkString::snPrintf(local_2748,0x2728,0x2728,"%f");
   writeString((this->m_writer).m_ptr,local_2748);
   return this;
@@ -533,7 +532,7 @@ int __thiscall hkMemoryTrackStreamWriter::tell(hkMemoryTrackStreamWriter *this)
 /* WARNING: Function: __chkstk replaced with injection: alloca_probe */
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-hkOstream * __thiscall hkOstream::operator<<(hkOstream *this,hkSimdDouble64 *param_1)
+hkOstream * __thiscall hkOstream::operator<<(hkOstream *this,hkSimdDouble64 *f)
 
 {
   undefined1 auStack_2778 [32];
@@ -544,7 +543,7 @@ hkOstream * __thiscall hkOstream::operator<<(hkOstream *this,hkSimdDouble64 *par
   
   uStack_10 = 0x142b15c5c;
   local_18 = __security_cookie ^ (ulonglong)auStack_2778;
-  local_2758 = (param_1->m_real).m128d_f64[0];
+  local_2758 = (f->m_real).m128d_f64[0];
   hkString::snPrintf(local_2748,0x2728,0x2728,"%f");
   writeString((this->m_writer).m_ptr,local_2748);
   return this;
@@ -557,7 +556,7 @@ hkOstream * __thiscall hkOstream::operator<<(hkOstream *this,hkSimdDouble64 *par
 /* WARNING: Function: __chkstk replaced with injection: alloca_probe */
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-hkOstream * __thiscall hkOstream::operator<<(hkOstream *this,float param_1)
+hkOstream * __thiscall hkOstream::operator<<(hkOstream *this,float f)
 
 {
   undefined1 auStack_2778 [32];
@@ -568,7 +567,7 @@ hkOstream * __thiscall hkOstream::operator<<(hkOstream *this,float param_1)
   
   uStack_10 = 0x142b1634c;
   local_18 = __security_cookie ^ (ulonglong)auStack_2778;
-  local_2758 = (double)param_1;
+  local_2758 = (double)f;
   hkString::snPrintf(local_2748,0x2728,0x2728,"%f");
   writeString((this->m_writer).m_ptr,local_2748);
   return this;
@@ -581,7 +580,7 @@ hkOstream * __thiscall hkOstream::operator<<(hkOstream *this,float param_1)
 /* WARNING: Function: __chkstk replaced with injection: alloca_probe */
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-hkOstream * __thiscall hkOstream::operator<<(hkOstream *this,long param_1)
+hkOstream * __thiscall hkOstream::operator<<(hkOstream *this,long i)
 
 {
   undefined1 auStack_2778 [32];
@@ -592,7 +591,7 @@ hkOstream * __thiscall hkOstream::operator<<(hkOstream *this,long param_1)
   
   uStack_10 = 0x142b1622c;
   local_18 = __security_cookie ^ (ulonglong)auStack_2778;
-  local_2758 = param_1;
+  local_2758 = i;
   hkString::snPrintf(local_2748,0x2728,0x2728,"%i");
   writeString((this->m_writer).m_ptr,local_2748);
   return this;
@@ -605,7 +604,7 @@ hkOstream * __thiscall hkOstream::operator<<(hkOstream *this,long param_1)
 /* WARNING: Function: __chkstk replaced with injection: alloca_probe */
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-hkOstream * __thiscall hkOstream::operator<<(hkOstream *this,ulong param_1)
+hkOstream * __thiscall hkOstream::operator<<(hkOstream *this,ulong u)
 
 {
   undefined1 auStack_2778 [32];
@@ -616,7 +615,7 @@ hkOstream * __thiscall hkOstream::operator<<(hkOstream *this,ulong param_1)
   
   uStack_10 = 0x142b162bc;
   local_18 = __security_cookie ^ (ulonglong)auStack_2778;
-  local_2758 = param_1;
+  local_2758 = u;
   hkString::snPrintf(local_2748,0x2728,0x2728,"%u");
   writeString((this->m_writer).m_ptr,local_2748);
   return this;
@@ -629,7 +628,7 @@ hkOstream * __thiscall hkOstream::operator<<(hkOstream *this,ulong param_1)
 /* WARNING: Function: __chkstk replaced with injection: alloca_probe */
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-hkOstream * __thiscall hkOstream::operator<<(hkOstream *this,long64 param_1)
+hkOstream * __thiscall hkOstream::operator<<(hkOstream *this,long64 i)
 
 {
   undefined1 auStack_2778 [32];
@@ -640,7 +639,7 @@ hkOstream * __thiscall hkOstream::operator<<(hkOstream *this,long64 param_1)
   
   uStack_10 = 0x142b1653c;
   local_18 = __security_cookie ^ (ulonglong)auStack_2778;
-  local_2758 = param_1;
+  local_2758 = i;
   hkString::snPrintf(local_2748,0x2728,0x2728,"%I64i");
   writeString((this->m_writer).m_ptr,local_2748);
   return this;
@@ -653,7 +652,7 @@ hkOstream * __thiscall hkOstream::operator<<(hkOstream *this,long64 param_1)
 /* WARNING: Function: __chkstk replaced with injection: alloca_probe */
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-hkOstream * __thiscall hkOstream::operator<<(hkOstream *this,ulong64 param_1)
+hkOstream * __thiscall hkOstream::operator<<(hkOstream *this,ulong64 u)
 
 {
   undefined1 auStack_2778 [32];
@@ -664,7 +663,7 @@ hkOstream * __thiscall hkOstream::operator<<(hkOstream *this,ulong64 param_1)
   
   uStack_10 = 0x142b165cc;
   local_18 = __security_cookie ^ (ulonglong)auStack_2778;
-  local_2758 = param_1;
+  local_2758 = u;
   hkString::snPrintf(local_2748,0x2728,0x2728,"%I64u");
   writeString((this->m_writer).m_ptr,local_2748);
   return this;
@@ -673,7 +672,7 @@ hkOstream * __thiscall hkOstream::operator<<(hkOstream *this,ulong64 param_1)
 
 // 142B15F30  operator<<  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/io/ostream/hkostream.cpp:187)
 
-hkOstream * __thiscall hkOstream::operator<<(hkOstream *this,hkVector4f *param_1)
+hkOstream * __thiscall hkOstream::operator<<(hkOstream *this,hkVector4f *v)
 
 {
   printf(this,"[%g,%g,%g,%g]");
@@ -683,7 +682,7 @@ hkOstream * __thiscall hkOstream::operator<<(hkOstream *this,hkVector4f *param_1
 
 // 142B15EE0  operator<<  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/io/ostream/hkostream.cpp:193)
 
-hkOstream * __thiscall hkOstream::operator<<(hkOstream *this,hkVector4d *param_1)
+hkOstream * __thiscall hkOstream::operator<<(hkOstream *this,hkVector4d *v)
 
 {
   printf(this,"[%g,%g,%g,%g]");
@@ -693,7 +692,7 @@ hkOstream * __thiscall hkOstream::operator<<(hkOstream *this,hkVector4d *param_1
 
 // 142B15BE0  operator<<  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/io/ostream/hkostream.cpp:201)
 
-hkOstream * __thiscall hkOstream::operator<<(hkOstream *this,hkQuaternionf *param_1)
+hkOstream * __thiscall hkOstream::operator<<(hkOstream *this,hkQuaternionf *q)
 
 {
   printf(this,"[%f,%f,%f,(%f)]");
@@ -703,7 +702,7 @@ hkOstream * __thiscall hkOstream::operator<<(hkOstream *this,hkQuaternionf *para
 
 // 142B15B90  operator<<  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/io/ostream/hkostream.cpp:207)
 
-hkOstream * __thiscall hkOstream::operator<<(hkOstream *this,hkQuaterniond *param_1)
+hkOstream * __thiscall hkOstream::operator<<(hkOstream *this,hkQuaterniond *q)
 
 {
   printf(this,"[%f,%f,%f,(%f)]");
@@ -713,7 +712,7 @@ hkOstream * __thiscall hkOstream::operator<<(hkOstream *this,hkQuaterniond *para
 
 // 142B15A70  operator<<  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/io/ostream/hkostream.cpp:213)
 
-hkOstream * __thiscall hkOstream::operator<<(hkOstream *this,hkMatrix3Impl<float> *param_1)
+hkOstream * __thiscall hkOstream::operator<<(hkOstream *this,hkMatrix3Impl<float> *m)
 
 {
   longlong lVar1;
@@ -729,7 +728,7 @@ hkOstream * __thiscall hkOstream::operator<<(hkOstream *this,hkMatrix3Impl<float
 
 // 142B15B00  operator<<  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/io/ostream/hkostream.cpp:233)
 
-hkOstream * __thiscall hkOstream::operator<<(hkOstream *this,hkMatrix3Impl<double> *param_1)
+hkOstream * __thiscall hkOstream::operator<<(hkOstream *this,hkMatrix3Impl<double> *m)
 
 {
   int iVar1;
@@ -778,26 +777,26 @@ int __thiscall hkArrayStreamWriter::tell(hkArrayStreamWriter *this)
 
 // 142B15EB0  operator<<  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/io/ostream/hkostream.cpp:251)
 
-hkOstream * __thiscall hkOstream::operator<<(hkOstream *this,hkTransformf *param_1)
+hkOstream * __thiscall hkOstream::operator<<(hkOstream *this,hkTransformf *t)
 
 {
   hkOstream *phVar1;
   
-  phVar1 = operator<<(this,(hkMatrix3Impl<float> *)param_1);
-  phVar1 = operator<<(phVar1,&param_1->m_translation);
+  phVar1 = operator<<(this,(hkMatrix3Impl<float> *)t);
+  phVar1 = operator<<(phVar1,&t->m_translation);
   return phVar1;
 }
 
 
 // 142B15E80  operator<<  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/io/ostream/hkostream.cpp:256)
 
-hkOstream * __thiscall hkOstream::operator<<(hkOstream *this,hkTransformd *param_1)
+hkOstream * __thiscall hkOstream::operator<<(hkOstream *this,hkTransformd *t)
 
 {
   hkOstream *phVar1;
   
-  phVar1 = operator<<(this,(hkMatrix3Impl<double> *)param_1);
-  phVar1 = operator<<(phVar1,&param_1->m_translation);
+  phVar1 = operator<<(this,(hkMatrix3Impl<double> *)t);
+  phVar1 = operator<<(phVar1,&t->m_translation);
   return phVar1;
 }
 
@@ -808,7 +807,7 @@ hkOstream * __thiscall hkOstream::operator<<(hkOstream *this,hkTransformd *param
 /* WARNING: Function: __chkstk replaced with injection: alloca_probe */
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __thiscall hkOstream::printf(hkOstream *this,char *param_1)
+void __thiscall hkOstream::printf(hkOstream *this,char *fmt)
 
 {
   char local_res18 [16];
@@ -819,7 +818,7 @@ void __thiscall hkOstream::printf(hkOstream *this,char *param_1)
   
   uStack_10 = 0x142b16a2a;
   local_18 = __security_cookie ^ (ulonglong)auStackY_2778;
-  hkString::vsnPrintf(local_2748,0x2728,0x2728,param_1,local_res18);
+  hkString::vsnPrintf(local_2748,0x2728,0x2728,fmt,local_res18);
   writeString((this->m_writer).m_ptr,local_2748);
   return;
 }
@@ -827,7 +826,7 @@ void __thiscall hkOstream::printf(hkOstream *this,char *param_1)
 
 // 142B15DE0  operator<<  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/io/ostream/hkostream.cpp:273)
 
-hkOstream * __thiscall hkOstream::operator<<(hkOstream *this,hkStringPtr *param_1)
+hkOstream * __thiscall hkOstream::operator<<(hkOstream *this,hkStringPtr *str)
 
 {
   hkStreamWriter *phVar1;
@@ -836,10 +835,10 @@ hkOstream * __thiscall hkOstream::operator<<(hkOstream *this,hkStringPtr *param_
   ulonglong uVar4;
   
   phVar1 = (this->m_writer).m_ptr;
-  uVar4 = (ulonglong)param_1->m_stringAndFlag & 0xfffffffffffffffe;
+  uVar4 = (ulonglong)str->m_stringAndFlag & 0xfffffffffffffffe;
   if (uVar4 != 0) {
     lVar2 = *(longlong *)phVar1;
-    iVar3 = hkStringPtr::getLength(param_1);
+    iVar3 = hkStringPtr::getLength(str);
     (**(code **)(lVar2 + 0x20))(phVar1,uVar4,iVar3);
     return this;
   }
@@ -850,16 +849,16 @@ hkOstream * __thiscall hkOstream::operator<<(hkOstream *this,hkStringPtr *param_
 
 // 142B15D80  operator<<  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/io/ostream/hkostream.cpp:286)
 
-hkOstream * __thiscall hkOstream::operator<<(hkOstream *this,hkStringBuf *param_1)
+hkOstream * __thiscall hkOstream::operator<<(hkOstream *this,hkStringBuf *str)
 
 {
   longlong lVar1;
   hkStreamWriter *phVar2;
   
-  lVar1 = (param_1->m_string)._padding_;
+  lVar1 = (str->m_string)._padding_;
   phVar2 = (this->m_writer).m_ptr;
   if (lVar1 != 0) {
-    (**(code **)(*(longlong *)phVar2 + 0x20))(phVar2,lVar1,(int)(param_1->m_string)._padding_ + -1);
+    (**(code **)(*(longlong *)phVar2 + 0x20))(phVar2,lVar1,(int)(str->m_string)._padding_ + -1);
     return this;
   }
   (**(code **)(*(longlong *)phVar2 + 0x20))(phVar2,&s__null_,6);
@@ -869,16 +868,16 @@ hkOstream * __thiscall hkOstream::operator<<(hkOstream *this,hkStringBuf *param_
 
 // 142B164D0  operator<<  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/io/ostream/hkostream.cpp:299)
 
-hkOstream * __thiscall hkOstream::operator<<(hkOstream *this,hkStringView *param_1)
+hkOstream * __thiscall hkOstream::operator<<(hkOstream *this,hkStringView *str)
 
 {
   hkStreamWriter *phVar1;
   char *pcVar2;
   
   phVar1 = (this->m_writer).m_ptr;
-  pcVar2 = param_1->m_begin;
+  pcVar2 = str->m_begin;
   if (pcVar2 != (char *)0x0) {
-    (**(code **)(*(longlong *)phVar1 + 0x20))(phVar1,pcVar2,*(int *)&param_1->m_end - (int)pcVar2);
+    (**(code **)(*(longlong *)phVar1 + 0x20))(phVar1,pcVar2,*(int *)&str->m_end - (int)pcVar2);
     return this;
   }
   (**(code **)(*(longlong *)phVar1 + 0x20))(phVar1,&s__null_,6);
@@ -900,7 +899,7 @@ void __thiscall hkOstream::flush(hkOstream *this)
 
 // 142B16B60  write  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/io/ostream/hkostream.cpp:318)
 
-int __thiscall hkOstream::write(hkOstream *this,char *param_1,int param_2)
+int __thiscall hkOstream::write(hkOstream *this,char *buf,int nbytes)
 
 {
   int iVar1;
@@ -914,19 +913,19 @@ int __thiscall hkOstream::write(hkOstream *this,char *param_1,int param_2)
 
 // 142B16AE0  setStreamWriter  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/io/ostream/hkostream.cpp:323)
 
-void __thiscall hkOstream::setStreamWriter(hkOstream *this,hkStreamWriter *param_1)
+void __thiscall hkOstream::setStreamWriter(hkOstream *this,hkStreamWriter *newWriter)
 
 {
   hkReferencedObject *this_00;
   
-  if (param_1 != (hkStreamWriter *)0x0) {
-    hkReferencedObject::addReference((hkReferencedObject *)param_1);
+  if (newWriter != (hkStreamWriter *)0x0) {
+    hkReferencedObject::addReference((hkReferencedObject *)newWriter);
   }
   this_00 = (hkReferencedObject *)(this->m_writer).m_ptr;
   if (this_00 != (hkReferencedObject *)0x0) {
     hkReferencedObject::removeReference(this_00);
   }
-  (this->m_writer).m_ptr = param_1;
+  (this->m_writer).m_ptr = newWriter;
   return;
 }
 

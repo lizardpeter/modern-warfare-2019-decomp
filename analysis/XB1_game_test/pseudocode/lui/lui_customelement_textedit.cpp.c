@@ -16,7 +16,8 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 142606B60  LUI_TextEdit_Utf32ToUtf8  (lui/lui_customelement_textedit.cpp:65)
 
-void __cdecl LUI_TextEdit_Utf32ToUtf8(wchar32 *param_1,int param_2,char *param_3,int param_4)
+void __cdecl
+LUI_TextEdit_Utf32ToUtf8(wchar32 *chars,int charCount,char *utf8Buffer,int utf8BufferSize)
 
 {
   wchar32 wVar1;
@@ -30,24 +31,24 @@ void __cdecl LUI_TextEdit_Utf32ToUtf8(wchar32 *param_1,int param_2,char *param_3
   uint uVar9;
   
   iVar8 = 0;
-  if (param_2 < 1) {
-    *param_3 = '\0';
+  if (charCount < 1) {
+    *utf8Buffer = '\0';
     return;
   }
   lVar7 = 0;
   while( true ) {
-    wVar1 = param_1[lVar7];
-    uVar9 = param_4 - iVar8;
+    wVar1 = chars[lVar7];
+    uVar9 = utf8BufferSize - iVar8;
     if (wVar1 < L'\0') {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\string.h",0x49,
                          ASSERT_TYPE_ASSERT,"(unicodeChar >= 0)","%s");
     }
     iVar4 = 0;
-    pbVar5 = (byte *)(param_3 + iVar8);
+    pbVar5 = (byte *)(utf8Buffer + iVar8);
     bVar6 = (byte)wVar1;
     if (wVar1 < L'\x80') {
-      if (param_4 != iVar8) {
+      if (utf8BufferSize != iVar8) {
         iVar4 = 1;
         *pbVar5 = bVar6 & 0x7f;
       }
@@ -81,10 +82,10 @@ void __cdecl LUI_TextEdit_Utf32ToUtf8(wchar32 *param_1,int param_2,char *param_3
       }
     }
     iVar8 = iVar8 + iVar4;
-    if (param_4 <= iVar8) break;
+    if (utf8BufferSize <= iVar8) break;
     lVar7 = lVar7 + 1;
-    if (param_2 <= lVar7) {
-      param_3[iVar8] = '\0';
+    if (charCount <= lVar7) {
+      utf8Buffer[iVar8] = '\0';
       return;
     }
   }
@@ -96,7 +97,7 @@ void __cdecl LUI_TextEdit_Utf32ToUtf8(wchar32 *param_1,int param_2,char *param_3
 
 // 142606DC0  LUI_TextEdit_Utf8ToUtf32  (lui/lui_customelement_textedit.cpp:76)
 
-int __cdecl LUI_TextEdit_Utf8ToUtf32(char *param_1,int param_2,wchar32 *param_3)
+int __cdecl LUI_TextEdit_Utf8ToUtf32(char *chars,int charCount,wchar32 *utf32Buffer)
 
 {
   byte bVar1;
@@ -106,38 +107,38 @@ int __cdecl LUI_TextEdit_Utf8ToUtf32(char *param_1,int param_2,wchar32 *param_3)
   int iVar5;
   longlong lVar6;
   
-  if (param_2 == 0) {
+  if (charCount == 0) {
     return 0;
   }
   iVar5 = 0;
   lVar6 = 0;
   do {
-    if ((byte *)param_1 == (byte *)0x0) {
+    if ((byte *)chars == (byte *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\string.h",0x86,
                          ASSERT_TYPE_ASSERT,"(utf8Stream)","%s");
     }
-    bVar1 = *param_1;
+    bVar1 = *chars;
     wVar2 = (wchar32)bVar1;
     wVar3 = L'\xffffffff';
     if ((char)bVar1 < '\0') {
       if ((bVar1 & 0xe0) != 0xc0) {
         if ((bVar1 & 0xf0) == 0xe0) {
-          wVar2 = ((wVar2 & 0xfU) << 6 | (byte)param_1[1] & 0x7f) << 6 | (byte)param_1[2] & 0x7f;
+          wVar2 = ((wVar2 & 0xfU) << 6 | (byte)chars[1] & 0x7f) << 6 | (byte)chars[2] & 0x7f;
           if (((uint)wVar2 < 0x800) || ((uint)(wVar2 + L'\xffff2800') < 0x800)) goto LAB_142606e80;
           uVar4 = 3;
         }
         else {
           uVar4 = 0;
           if ((bVar1 & 0xf8) != 0xf0) goto LAB_142606e85;
-          wVar2 = (((wVar2 & 7U) << 6 | (byte)param_1[1] & 0x7f) << 6 | (byte)param_1[2] & 0x7f) <<
-                  6 | (byte)param_1[3] & 0x7f;
+          wVar2 = (((wVar2 & 7U) << 6 | (byte)chars[1] & 0x7f) << 6 | (byte)chars[2] & 0x7f) << 6 |
+                  (byte)chars[3] & 0x7f;
           if (0xffffe < (uint)(wVar2 + L'\xffff0000')) goto LAB_142606e80;
           uVar4 = 4;
         }
         goto LAB_142606f75;
       }
-      wVar2 = (bVar1 & 0x1f) << 6 | (byte)param_1[1] & 0x7f;
+      wVar2 = (bVar1 & 0x1f) << 6 | (byte)chars[1] & 0x7f;
       if (0x7f < (uint)wVar2) {
         uVar4 = 2;
         goto LAB_142606f75;
@@ -155,16 +156,16 @@ LAB_142606f75:
       }
     }
 LAB_142606e85:
-    param_1 = param_1 + uVar4;
-    if ((wVar3 == L'\0') || (lVar6 == param_2)) {
-      if (param_2 != -1) {
+    chars = chars + uVar4;
+    if ((wVar3 == L'\0') || (lVar6 == charCount)) {
+      if (charCount != -1) {
         return 0;
       }
       return iVar5;
     }
     if ((0x1f < (uint)wVar3) && (((uint)wVar3 < 0x7f || (0x9f < (uint)wVar3)))) {
-      if (param_3 != (wchar32 *)0x0) {
-        param_3[lVar6] = wVar3;
+      if (utf32Buffer != (wchar32 *)0x0) {
+        utf32Buffer[lVar6] = wVar3;
       }
       iVar5 = iVar5 + 1;
       lVar6 = lVar6 + 1;
@@ -185,7 +186,7 @@ LAB_142606e85:
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
 void __cdecl
-LUI_TextEdit_SetLUIElementText(LUITextEditField *param_1,LUIElement *param_2,lua_State *param_3)
+LUI_TextEdit_SetLUIElementText(LUITextEditField *editPtr,LUIElement *element,lua_State *luaVM)
 
 {
   undefined1 auStack_298 [32];
@@ -193,8 +194,8 @@ LUI_TextEdit_SetLUIElementText(LUITextEditField *param_1,LUIElement *param_2,lua
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_298;
-  LUI_TextEdit_Utf32ToUtf8(param_1->buff,param_1->length,local_278,0x25b);
-  LUI_LUIElement_SetText(param_2,local_278,param_3);
+  LUI_TextEdit_Utf32ToUtf8(editPtr->buff,editPtr->length,local_278,0x25b);
+  LUI_LUIElement_SetText(element,local_278,luaVM);
   return;
 }
 
@@ -218,8 +219,8 @@ LUI_TextEdit_SetLUIElementText(LUITextEditField *param_1,LUIElement *param_2,lua
 
 void __cdecl
 LUI_TextEdit_GetRenderData
-          (LocalClientNum_t param_1,LUIElement *param_2,LUITextEditField *param_3,int param_4,
-          LUITextEditRenderData *param_5)
+          (LocalClientNum_t localClientNum,LUIElement *element,LUITextEditField *editPtr,
+          int charCount,LUITextEditRenderData *renderData)
 
 {
   undefined1 auVar1 [16];
@@ -237,57 +238,60 @@ LUI_TextEdit_GetRenderData
   ulonglong uVar13;
   longlong lVar14;
   int iVar15;
-  int iVar16;
-  bool bVar17;
-  float fVar18;
-  undefined1 auVar19 [64];
+  int textHeight;
+  bool bVar16;
+  float fVar17;
+  undefined1 auVar18 [64];
   
   auVar1 = vroundss_avx(ZEXT816(0),
-                        ZEXT416((uint)((param_2->bottom - param_2->top) *
+                        ZEXT416((uint)((element->bottom - element->top) *
                                        cls.vidConfig.aspectRatioDisplayPixel + 0.5)),1);
-  iVar16 = (int)auVar1._0_4_;
-  bVar17 = (param_2->currentAnimationState).field7_0x48.userDataInt == 0;
-  if (bVar17) {
-    param_5->utf8Text[0] = '\x1f';
+  textHeight = (int)auVar1._0_4_;
+  bVar16 = (element->currentAnimationState).field7_0x48.userDataInt == 0;
+  if (bVar16) {
+    renderData->utf8Text[0] = '\x1f';
   }
-  uVar12 = (uint)bVar17;
+  uVar12 = (uint)bVar16;
   iVar15 = 0;
   lVar14 = 0;
-  auVar19 = ZEXT1264(ZEXT812(0));
+  auVar18 = ZEXT1264(ZEXT812(0));
   do {
-    if (((iVar15 == param_3->cursorPos) &&
-        (param_5->utf8CursorPos = uVar12, (param_3->flags & 4) != 0)) &&
-       (fVar18 = param_2->right - param_2->left, auVar19._0_4_ < fVar18)) {
-      iVar5 = CL_Keys_GetOverstrikeMode(param_1);
-      if ((iVar5 == 0) || (cVar6 = '_', param_3->length <= param_3->cursorPos)) {
+    if (((iVar15 == editPtr->cursorPos) &&
+        (renderData->utf8CursorPos = uVar12, (editPtr->flags & 4) != 0)) &&
+       (fVar17 = element->right - element->left, auVar18._0_4_ < fVar17)) {
+      iVar5 = CL_Keys_GetOverstrikeMode(localClientNum);
+      if ((iVar5 == 0) || (cVar6 = '_', editPtr->length <= editPtr->cursorPos)) {
         cVar6 = '|';
       }
-      param_5->utf8Text[(int)uVar12] = cVar6;
-      param_5->utf8Text[(longlong)(int)uVar12 + 1] = '\0';
-      iVar5 = R_TextWidth(param_5->utf8Text,-1,(param_2->field36_0x110).textData.font,iVar16);
-      auVar1 = vmaxss_avx(ZEXT416((uint)((float)iVar5 - fVar18)),auVar19._0_16_);
-      param_5->overflowLen = auVar1._0_4_;
+      renderData->utf8Text[(int)uVar12] = cVar6;
+      renderData->utf8Text[(longlong)(int)uVar12 + 1] = '\0';
+      iVar5 = R_TextWidth(renderData->utf8Text,-1,(element->field36_0x110).textData.font,textHeight)
+      ;
+      auVar1 = vmaxss_avx(ZEXT416((uint)((float)iVar5 - fVar17)),auVar18._0_16_);
+      renderData->overflowLen = auVar1._0_4_;
     }
-    iVar5 = param_3->selectionPos;
-    if ((-1 < iVar5) && (iVar7 = param_3->selectionLength, 0 < iVar7)) {
+    iVar5 = editPtr->selectionPos;
+    if ((-1 < iVar5) && (iVar7 = editPtr->selectionLength, 0 < iVar7)) {
       if (iVar15 == iVar5) {
-        param_5->utf8Text[(int)uVar12] = '\0';
-        iVar5 = R_TextWidth(param_5->utf8Text,-1,(param_2->field36_0x110).textData.font,iVar16);
-        param_5->selectionOffset = (float)iVar5;
-        iVar5 = param_3->selectionPos;
-        iVar7 = param_3->selectionLength;
+        renderData->utf8Text[(int)uVar12] = '\0';
+        iVar5 = R_TextWidth(renderData->utf8Text,-1,(element->field36_0x110).textData.font,
+                            textHeight);
+        renderData->selectionOffset = (float)iVar5;
+        iVar5 = editPtr->selectionPos;
+        iVar7 = editPtr->selectionLength;
       }
       if (iVar15 == iVar5 + iVar7) {
-        param_5->utf8Text[(int)uVar12] = '\0';
-        iVar5 = R_TextWidth(param_5->utf8Text,-1,(param_2->field36_0x110).textData.font,iVar16);
-        param_5->selectionLen = (float)iVar5 - param_5->selectionOffset;
+        renderData->utf8Text[(int)uVar12] = '\0';
+        iVar5 = R_TextWidth(renderData->utf8Text,-1,(element->field36_0x110).textData.font,
+                            textHeight);
+        renderData->selectionLen = (float)iVar5 - renderData->selectionOffset;
       }
     }
-    if (lVar14 == param_4) {
-      param_5->utf8Text[(int)uVar12] = '\0';
+    if (lVar14 == charCount) {
+      renderData->utf8Text[(int)uVar12] = '\0';
       return;
     }
-    if (((byte)param_3->flags & 3) == 1) {
+    if (((byte)editPtr->flags & 3) == 1) {
       wVar11 = L'*';
 LAB_142604d93:
       lVar2 = -(longlong)(int)uVar12;
@@ -298,7 +302,7 @@ LAB_142604d93:
                            ASSERT_TYPE_ASSERT,"(unicodeChar >= 0)","%s");
       }
       iVar5 = 0;
-      pcVar8 = param_5->utf8Text + (int)uVar12;
+      pcVar8 = renderData->utf8Text + (int)uVar12;
       bVar10 = (byte)wVar11;
       if (wVar11 < L'\x80') {
         iVar5 = 0;
@@ -339,13 +343,13 @@ LAB_142604d93:
       uVar12 = uVar12 + iVar5;
     }
     else {
-      wVar11 = param_3->buff[lVar14];
-      if ((((wVar11 != L'^') || (param_4 <= iVar15 + 1)) ||
-          (param_3->buff + (iVar15 + 1) == (wchar32 *)0x0)) ||
-         ((param_3->buff[lVar14 + 1] == L'^' ||
-          (0x17 < (uint)(param_3->buff[lVar14 + 1] + L'\xffffffd9'))))) goto LAB_142604d93;
+      wVar11 = editPtr->buff[lVar14];
+      if ((((wVar11 != L'^') || (charCount <= iVar15 + 1)) ||
+          (editPtr->buff + (iVar15 + 1) == (wchar32 *)0x0)) ||
+         ((editPtr->buff[lVar14 + 1] == L'^' ||
+          (0x17 < (uint)(editPtr->buff[lVar14 + 1] + L'\xffffffd9'))))) goto LAB_142604d93;
       pcVar8 = &s___;
-      pcVar9 = param_5->utf8Text + (int)uVar12;
+      pcVar9 = renderData->utf8Text + (int)uVar12;
       cVar6 = '^';
       do {
         *pcVar9 = cVar6;
@@ -376,8 +380,7 @@ LAB_142604d93:
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
 void __cdecl
-LUI_TextEdit_RemoveCurrentSelection
-          (LUITextEditField *param_1,LUIElement *param_2,lua_State *param_3)
+LUI_TextEdit_RemoveCurrentSelection(LUITextEditField *editPtr,LUIElement *element,lua_State *luaVM)
 
 {
   ulonglong uVar1;
@@ -388,34 +391,34 @@ LUI_TextEdit_RemoveCurrentSelection
   ulonglong uVar6;
   int iVar7;
   
-  if (param_1->length < param_1->selectionLength + param_1->selectionPos) {
+  if (editPtr->length < editPtr->selectionLength + editPtr->selectionPos) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_textedit.cpp",
                        0xd3,ASSERT_TYPE_ASSERT,
                        "(editPtr->length >= editPtr->selectionPos + editPtr->selectionLength)","%s")
     ;
   }
-  if (0x95 < param_1->maxChars - 1U) {
+  if (0x95 < editPtr->maxChars - 1U) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_textedit.cpp",
                        0xd4,ASSERT_TYPE_ASSERT,"(editPtr->maxChars > 0 && editPtr->maxChars <= 150)"
                        ,"%s");
   }
-  if ((param_1->length < 0) || (param_1->maxChars < param_1->length)) {
+  if ((editPtr->length < 0) || (editPtr->maxChars < editPtr->length)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_textedit.cpp",
                        0xd5,ASSERT_TYPE_ASSERT,
                        "(editPtr->length >= 0 && editPtr->length <= editPtr->maxChars)","%s");
   }
-  if ((-1 < param_1->cursorPos) && (param_1->cursorPos <= param_1->length)) {
-    iVar3 = param_1->selectionPos;
+  if ((-1 < editPtr->cursorPos) && (editPtr->cursorPos <= editPtr->length)) {
+    iVar3 = editPtr->selectionPos;
     uVar1 = 0;
-    iVar2 = param_1->selectionLength;
-    iVar7 = param_1->length;
-    pwVar5 = param_1->buff + iVar3;
-    pwVar4 = param_1->buff + (iVar2 + iVar3);
-    uVar6 = (ulonglong)((longlong)(param_1->buff + iVar7) + (3 - (longlong)pwVar4)) >> 2;
-    if (param_1->buff + iVar7 < pwVar4) {
+    iVar2 = editPtr->selectionLength;
+    iVar7 = editPtr->length;
+    pwVar5 = editPtr->buff + iVar3;
+    pwVar4 = editPtr->buff + (iVar2 + iVar3);
+    uVar6 = (ulonglong)((longlong)(editPtr->buff + iVar7) + (3 - (longlong)pwVar4)) >> 2;
+    if (editPtr->buff + iVar7 < pwVar4) {
       uVar6 = uVar1;
     }
     if (uVar6 != 0) {
@@ -425,15 +428,15 @@ LUI_TextEdit_RemoveCurrentSelection
         pwVar5 = pwVar5 + 1;
         pwVar4 = pwVar4 + 1;
       } while (uVar1 != uVar6);
-      iVar3 = param_1->selectionPos;
-      iVar2 = param_1->selectionLength;
-      iVar7 = param_1->length;
+      iVar3 = editPtr->selectionPos;
+      iVar2 = editPtr->selectionLength;
+      iVar7 = editPtr->length;
     }
-    param_1->cursorPos = iVar3;
-    param_1->length = iVar7 - iVar2;
-    LUI_TextEdit_SetLUIElementText(param_1,param_2,param_3);
-    param_1->selectionLength = 0;
-    param_1->selectionPos = -1;
+    editPtr->cursorPos = iVar3;
+    editPtr->length = iVar7 - iVar2;
+    LUI_TextEdit_SetLUIElementText(editPtr,element,luaVM);
+    editPtr->selectionLength = 0;
+    editPtr->selectionPos = -1;
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -448,7 +451,7 @@ LUI_TextEdit_RemoveCurrentSelection
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl LUI_TextEdit_CopyCurrentSelection(LUITextEditField *param_1)
+void __cdecl LUI_TextEdit_CopyCurrentSelection(LUITextEditField *editPtr)
 
 {
   undefined1 auStack_298 [32];
@@ -457,7 +460,7 @@ void __cdecl LUI_TextEdit_CopyCurrentSelection(LUITextEditField *param_1)
   
   local_18 = __security_cookie ^ (ulonglong)auStack_298;
   LUI_TextEdit_Utf32ToUtf8
-            (param_1->buff + param_1->selectionPos,param_1->selectionLength,local_278,0x25b);
+            (editPtr->buff + editPtr->selectionPos,editPtr->selectionLength,local_278,0x25b);
   Sys_SetUnicodeClipboardData(local_278);
   return;
 }
@@ -465,21 +468,21 @@ void __cdecl LUI_TextEdit_CopyCurrentSelection(LUITextEditField *param_1)
 
 // 1426066E0  LUI_TextEdit_HandleRightTextSelection  (lui/lui_customelement_textedit.cpp:284)
 
-void __cdecl LUI_TextEdit_HandleRightTextSelection(LUITextEditField *param_1,int param_2)
+void __cdecl LUI_TextEdit_HandleRightTextSelection(LUITextEditField *editPtr,int nbToSelect)
 
 {
   int iVar1;
   
-  iVar1 = param_1->selectionPos;
+  iVar1 = editPtr->selectionPos;
   if (iVar1 == -1) {
-    param_1->selectionPos = param_1->cursorPos - param_2;
+    editPtr->selectionPos = editPtr->cursorPos - nbToSelect;
   }
-  else if ((-1 < iVar1) && (iVar1 == param_1->cursorPos - param_2)) {
-    param_1->selectionLength = param_1->selectionLength - param_2;
-    param_1->selectionPos = param_1->cursorPos;
+  else if ((-1 < iVar1) && (iVar1 == editPtr->cursorPos - nbToSelect)) {
+    editPtr->selectionLength = editPtr->selectionLength - nbToSelect;
+    editPtr->selectionPos = editPtr->cursorPos;
     return;
   }
-  param_1->selectionLength = param_1->selectionLength + param_2;
+  editPtr->selectionLength = editPtr->selectionLength + nbToSelect;
   return;
 }
 
@@ -497,8 +500,8 @@ void __cdecl LUI_TextEdit_HandleRightTextSelection(LUITextEditField *param_1,int
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
 void __cdecl
-LUI_TextEdit_Finish(LocalClientNum_t param_1,LUIElement *param_2,LUITextEditField *param_3,
-                   bool param_4,bool param_5,bool param_6,lua_State *param_7)
+LUI_TextEdit_Finish(LocalClientNum_t localClientNum,LUIElement *element,LUITextEditField *editPtr,
+                   bool cancelled,bool active,bool switchTextEditField,lua_State *luaVM)
 
 {
   bool bVar1;
@@ -507,21 +510,21 @@ LUI_TextEdit_Finish(LocalClientNum_t param_1,LUIElement *param_2,LUITextEditFiel
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStack_2b8;
-  if ((param_2->currentAnimationState).field7_0x48.userDataInt == 1) {
-    if ((param_3->flags & 8) != 0) {
-      (param_2->currentAnimationState).field7_0x48.userData = 0.0;
-      LUI_Interface_SetTextEditActive(param_1,param_2,false,param_7);
+  if ((element->currentAnimationState).field7_0x48.userDataInt == 1) {
+    if ((editPtr->flags & 8) != 0) {
+      (element->currentAnimationState).field7_0x48.userData = 0.0;
+      LUI_Interface_SetTextEditActive(localClientNum,element,false,luaVM);
     }
-    LUI_TextEdit_Utf32ToUtf8(param_3->buff,param_3->length,local_298,0x25b);
-    LUI_LUIElement_SetText(param_2,local_298,param_7);
-    bVar1 = LUI_BeginEvent(param_1,"text_edit_complete",param_7);
+    LUI_TextEdit_Utf32ToUtf8(editPtr->buff,editPtr->length,local_298,0x25b);
+    LUI_LUIElement_SetText(element,local_298,luaVM);
+    bVar1 = LUI_BeginEvent(localClientNum,"text_edit_complete",luaVM);
     if (bVar1) {
-      LUI_SetTableBool("immediate",true,param_7);
-      LUI_SetTableBool("cancelled",param_4,LUI_luaVM);
-      LUI_SetTableBool("active",param_5,LUI_luaVM);
-      LUI_SetTableBool("switchTextEditField",param_6,LUI_luaVM);
+      LUI_SetTableBool("immediate",true,luaVM);
+      LUI_SetTableBool("cancelled",cancelled,LUI_luaVM);
+      LUI_SetTableBool("active",active,LUI_luaVM);
+      LUI_SetTableBool("switchTextEditField",switchTextEditField,LUI_luaVM);
       LUI_SetTableString("text",local_298,LUI_luaVM);
-      LUI_EndEvent(param_7);
+      LUI_EndEvent(luaVM);
     }
   }
   return;
@@ -549,44 +552,44 @@ LUI_TextEdit_Finish(LocalClientNum_t param_1,LUIElement *param_2,LUITextEditFiel
 
 void __cdecl
 LUI_TextEdit_GetCursorPosition
-          (LocalClientNum_t param_1,int param_2,int *param_3,int *param_4,lua_State *param_5)
+          (LocalClientNum_t localClientNum,int luaRef,int *outX,int *outY,lua_State *luaVM)
 
 {
   int iVar1;
-  LUIElement *pLVar2;
-  LUITextEditField *pLVar3;
-  undefined1 auVar4 [16];
-  float fVar5;
+  LUIElement *element;
+  LUITextEditField *editPtr;
+  undefined1 auVar2 [16];
+  float fVar3;
   undefined1 auStackY_2f8 [32];
   LUITextEditRenderData local_2c8;
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_2f8;
-  *param_4 = 0;
-  *param_3 = 0;
-  lua_rawgeti(param_5,-10000,param_2);
-  iVar1 = lua_isuserdata(param_5,-1);
+  *outY = 0;
+  *outX = 0;
+  lua_rawgeti(luaVM,-10000,luaRef);
+  iVar1 = lua_isuserdata(luaVM,-1);
   if (iVar1 != 0) {
-    pLVar2 = LUI_ToElement(param_5,-1);
-    lua_getfield(param_5,-1,"m_LUITextEditField");
-    iVar1 = lua_isuserdata(param_5,-1);
+    element = LUI_ToElement(luaVM,-1);
+    lua_getfield(luaVM,-1,"m_LUITextEditField");
+    iVar1 = lua_isuserdata(luaVM,-1);
     if (iVar1 != 0) {
-      pLVar3 = lua_touserdata(param_5,-1);
-      lua_settop(param_5,-3);
+      editPtr = lua_touserdata(luaVM,-1);
+      lua_settop(luaVM,-3);
       memset(&local_2c8,0,0x25b);
       local_2c8.overflowLen = 0.0;
       local_2c8.selectionOffset = 0.0;
       local_2c8.selectionLen = 0.0;
       local_2c8.utf8CursorPos = 0;
-      fVar5 = (pLVar2->bottom - pLVar2->top) * cls.vidConfig.aspectRatioDisplayPixel;
-      LUI_TextEdit_GetRenderData(param_1,pLVar2,pLVar3,pLVar3->cursorPos,&local_2c8);
-      auVar4._0_12_ = ZEXT812(0);
-      auVar4._12_4_ = 0;
-      auVar4 = vroundss_avx(auVar4,ZEXT416((uint)(fVar5 + 0.5)),1);
-      iVar1 = R_TextWidth(local_2c8.utf8Text,-1,(pLVar2->field36_0x110).textData.font,
-                          (int)auVar4._0_4_);
-      *param_3 = (int)pLVar2->left + iVar1;
-      *param_4 = (int)pLVar2->top;
+      fVar3 = (element->bottom - element->top) * cls.vidConfig.aspectRatioDisplayPixel;
+      LUI_TextEdit_GetRenderData(localClientNum,element,editPtr,editPtr->cursorPos,&local_2c8);
+      auVar2._0_12_ = ZEXT812(0);
+      auVar2._12_4_ = 0;
+      auVar2 = vroundss_avx(auVar2,ZEXT416((uint)(fVar3 + 0.5)),1);
+      iVar1 = R_TextWidth(local_2c8.utf8Text,-1,(element->field36_0x110).textData.font,
+                          (int)auVar2._0_4_);
+      *outX = (int)element->left + iVar1;
+      *outY = (int)element->top;
     }
   }
   return;
@@ -606,106 +609,106 @@ LUI_TextEdit_GetCursorPosition
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
 void __cdecl
-LUI_TextEdit_HandleChar(LocalClientNum_t param_1,int param_2,wchar32 param_3,lua_State *param_4)
+LUI_TextEdit_HandleChar(LocalClientNum_t localClientNum,int luaRef,wchar32 key,lua_State *luaVM)
 
 {
   wchar32 *pwVar1;
   int iVar2;
   bool bVar3;
   int iVar4;
-  LUIElement *pLVar5;
-  LUITextEditField *pLVar6;
-  wchar32 *pwVar7;
-  wchar32 *pwVar8;
+  LUIElement *element;
+  LUITextEditField *editPtr;
+  wchar32 *pwVar5;
+  wchar32 *pwVar6;
   undefined1 auStackY_2c8 [32];
   char local_298 [608];
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_2c8;
-  lua_rawgeti(param_4,-10000,param_2);
-  iVar4 = lua_isuserdata(param_4,-1);
+  lua_rawgeti(luaVM,-10000,luaRef);
+  iVar4 = lua_isuserdata(luaVM,-1);
   if (iVar4 == 0) {
-    LUI_Interface_SetTextEditActive(param_1,(LUIElement *)0x0,false,param_4);
+    LUI_Interface_SetTextEditActive(localClientNum,(LUIElement *)0x0,false,luaVM);
   }
   else {
-    pLVar5 = LUI_ToElement(param_4,-1);
-    lua_getfield(param_4,-1,"m_LUITextEditField");
-    iVar4 = lua_isuserdata(param_4,-1);
+    element = LUI_ToElement(luaVM,-1);
+    lua_getfield(luaVM,-1,"m_LUITextEditField");
+    iVar4 = lua_isuserdata(luaVM,-1);
     if (iVar4 == 0) {
-      (pLVar5->currentAnimationState).field7_0x48.userData = 0.0;
-      LUI_Interface_SetTextEditActive(param_1,pLVar5,false,param_4);
+      (element->currentAnimationState).field7_0x48.userData = 0.0;
+      LUI_Interface_SetTextEditActive(localClientNum,element,false,luaVM);
     }
     else {
-      pLVar6 = lua_touserdata(param_4,-1);
-      lua_settop(param_4,-3);
-      if (0x95 < pLVar6->maxChars - 1U) {
+      editPtr = lua_touserdata(luaVM,-1);
+      lua_settop(luaVM,-3);
+      if (0x95 < editPtr->maxChars - 1U) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_textedit.cpp"
                            ,0x18c,ASSERT_TYPE_ASSERT,
                            "(editPtr->maxChars > 0 && editPtr->maxChars <= 150)","%s");
       }
-      if ((pLVar6->length < 0) || (pLVar6->maxChars < pLVar6->length)) {
+      if ((editPtr->length < 0) || (editPtr->maxChars < editPtr->length)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_textedit.cpp"
                            ,0x18d,ASSERT_TYPE_ASSERT,
                            "(editPtr->length >= 0 && editPtr->length <= editPtr->maxChars)","%s");
       }
-      if ((pLVar6->cursorPos < 0) || (pLVar6->length < pLVar6->cursorPos)) {
+      if ((editPtr->cursorPos < 0) || (editPtr->length < editPtr->cursorPos)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_textedit.cpp"
                            ,0x18e,ASSERT_TYPE_ASSERT,
                            "(editPtr->cursorPos >= 0 && editPtr->cursorPos <= editPtr->length)","%s"
                           );
       }
-      if (((uint)(param_3 + L'\xffffffe0') < 0x5f) || (0x9f < (uint)param_3)) {
-        if (((pLVar6->flags & 0x10) != 0) &&
-           ((9 < (uint)(param_3 + L'\xffffffd0') && (1 < (uint)(param_3 + L'\xffffffd3'))))) {
+      if (((uint)(key + L'\xffffffe0') < 0x5f) || (0x9f < (uint)key)) {
+        if (((editPtr->flags & 0x10) != 0) &&
+           ((9 < (uint)(key + L'\xffffffd0') && (1 < (uint)(key + L'\xffffffd3'))))) {
           return;
         }
-        if ((0 < pLVar6->selectionLength) && (-1 < pLVar6->selectionPos)) {
-          LUI_TextEdit_RemoveCurrentSelection(pLVar6,pLVar5,param_4);
+        if ((0 < editPtr->selectionLength) && (-1 < editPtr->selectionPos)) {
+          LUI_TextEdit_RemoveCurrentSelection(editPtr,element,luaVM);
         }
-        iVar4 = CL_Keys_GetOverstrikeMode(param_1);
-        if ((iVar4 == 0) || (iVar4 = pLVar6->cursorPos, iVar4 == pLVar6->length)) {
-          iVar2 = pLVar6->length;
-          if (iVar2 == pLVar6->maxChars) {
+        iVar4 = CL_Keys_GetOverstrikeMode(localClientNum);
+        if ((iVar4 == 0) || (iVar4 = editPtr->cursorPos, iVar4 == editPtr->length)) {
+          iVar2 = editPtr->length;
+          if (iVar2 == editPtr->maxChars) {
             return;
           }
-          iVar4 = pLVar6->cursorPos;
-          pLVar6->length = iVar2 + 1;
-          pwVar7 = pLVar6->buff + iVar2;
-          pwVar8 = pLVar6->buff + (iVar2 + 1);
-          if (pwVar7 != pLVar6->buff + iVar4) {
+          iVar4 = editPtr->cursorPos;
+          editPtr->length = iVar2 + 1;
+          pwVar5 = editPtr->buff + iVar2;
+          pwVar6 = editPtr->buff + (iVar2 + 1);
+          if (pwVar5 != editPtr->buff + iVar4) {
             do {
-              pwVar1 = pwVar7 + -1;
-              pwVar8 = pwVar8 + -1;
-              pwVar7 = pwVar7 + -1;
-              *pwVar8 = *pwVar1;
-            } while (pwVar7 != pLVar6->buff + iVar4);
-            iVar4 = pLVar6->cursorPos;
+              pwVar1 = pwVar5 + -1;
+              pwVar6 = pwVar6 + -1;
+              pwVar5 = pwVar5 + -1;
+              *pwVar6 = *pwVar1;
+            } while (pwVar5 != editPtr->buff + iVar4);
+            iVar4 = editPtr->cursorPos;
           }
         }
-        pLVar6->buff[iVar4] = param_3;
-        pLVar6->cursorPos = pLVar6->cursorPos + 1;
-        LUI_TextEdit_SetLUIElementText(pLVar6,pLVar5,param_4);
+        editPtr->buff[iVar4] = key;
+        editPtr->cursorPos = editPtr->cursorPos + 1;
+        LUI_TextEdit_SetLUIElementText(editPtr,element,luaVM);
       }
-      if ((0 < pLVar6->length) &&
-         ((pLVar6->isTypingEventSent == false || ((pLVar6->flags & 0x400U) != 0)))) {
-        bVar3 = LUI_BeginEvent(param_1,"text_edit_is_typing",param_4);
+      if ((0 < editPtr->length) &&
+         ((editPtr->isTypingEventSent == false || ((editPtr->flags & 0x400U) != 0)))) {
+        bVar3 = LUI_BeginEvent(localClientNum,"text_edit_is_typing",luaVM);
         if (bVar3) {
-          if (pLVar6->buff[0] == L'/') {
+          if (editPtr->buff[0] == L'/') {
             LUI_SetTableBool("isKeyForwardSlash",true,LUI_luaVM);
           }
           LUI_SetTableBool("isTyping",true,LUI_luaVM);
-          if ((pLVar6->flags & 0x400U) != 0) {
-            LUI_TextEdit_Utf32ToUtf8(pLVar6->buff,pLVar6->length,local_298,0x25b);
+          if ((editPtr->flags & 0x400U) != 0) {
+            LUI_TextEdit_Utf32ToUtf8(editPtr->buff,editPtr->length,local_298,0x25b);
             LUI_SetTableString("text",local_298,LUI_luaVM);
           }
-          iVar4 = CL_Mgr_GetControllerFromClient(param_1);
+          iVar4 = CL_Mgr_GetControllerFromClient(localClientNum);
           LUI_SetTableInt("controller",(longlong)iVar4,LUI_luaVM);
-          LUI_EndEvent(param_4);
+          LUI_EndEvent(luaVM);
         }
-        pLVar6->isTypingEventSent = true;
+        editPtr->isTypingEventSent = true;
       }
     }
   }
@@ -715,10 +718,10 @@ LUI_TextEdit_HandleChar(LocalClientNum_t param_1,int param_2,wchar32 param_3,lua
 
 // 142606820  LUI_TextEdit_HandlesKey  (lui/lui_customelement_textedit.cpp:465)
 
-bool __cdecl LUI_TextEdit_HandlesKey(int param_1)
+bool __cdecl LUI_TextEdit_HandlesKey(int key)
 
 {
-  if (((param_1 - 0xbcU & 0xfffffffa) == 0) && (param_1 != 0xbd)) {
+  if (((key - 0xbcU & 0xfffffffa) == 0) && (key != 0xbd)) {
     return false;
   }
   return true;
@@ -729,23 +732,23 @@ bool __cdecl LUI_TextEdit_HandlesKey(int param_1)
 
 /* WARNING: Enum "keyNum_t": Some values do not have unique names */
 
-bool __cdecl LUI_TextEdit_HandledGamepadUpEvent(int param_1,int param_2,lua_State *param_3)
+bool __cdecl LUI_TextEdit_HandledGamepadUpEvent(int luaRef,int key,lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
   void *pvVar3;
   
-  lua_rawgeti(param_3,-10000,param_1);
-  iVar2 = lua_isuserdata(param_3,-1);
+  lua_rawgeti(luaVM,-10000,luaRef);
+  iVar2 = lua_isuserdata(luaVM,-1);
   if (iVar2 != 0) {
-    lua_getfield(param_3,-1,"m_LUITextEditField");
-    iVar2 = lua_isuserdata(param_3,-1);
+    lua_getfield(luaVM,-1,"m_LUITextEditField");
+    iVar2 = lua_isuserdata(luaVM,-1);
     if (iVar2 != 0) {
-      pvVar3 = lua_touserdata(param_3,-1);
-      lua_settop(param_3,-3);
+      pvVar3 = lua_touserdata(luaVM,-1);
+      lua_settop(luaVM,-3);
       if (((*(uint *)((longlong)pvVar3 + 0x280) & 0x200) != 0) &&
-         (bVar1 = KeyCodes_IsGamepadKey((keyNum_t)param_2), bVar1)) {
+         (bVar1 = KeyCodes_IsGamepadKey((keyNum_t)key), bVar1)) {
         return false;
       }
       return true;
@@ -778,8 +781,8 @@ bool __cdecl LUI_TextEdit_HandledGamepadUpEvent(int param_1,int param_2,lua_Stat
 
 bool __cdecl
 LUI_TextEdit_HandleKey
-          (LocalClientNum_t param_1,int param_2,int param_3,float param_4,float param_5,
-          char *param_6,lua_State *param_7,bool param_8)
+          (LocalClientNum_t localClientNum,int luaRef,int key,float screenX,float screenY,
+          char *rootName,lua_State *luaVM,bool isDoubleClick)
 
 {
   undefined4 *puVar1;
@@ -788,19 +791,19 @@ LUI_TextEdit_HandleKey
   int iVar4;
   uint uVar5;
   int iVar6;
-  LUIElement *pLVar7;
-  LUITextEditField *pLVar8;
-  char *pcVar9;
-  wchar32 *pwVar10;
-  wchar32 *pwVar11;
-  ulonglong uVar12;
-  int iVar13;
-  longlong lVar14;
-  ulonglong uVar15;
-  int iVar16;
+  LUIElement *element;
+  LUITextEditField *editPtr;
+  char *pcVar7;
+  wchar32 *pwVar8;
+  wchar32 *pwVar9;
+  ulonglong uVar10;
+  int iVar11;
+  longlong lVar12;
+  ulonglong uVar13;
+  int iVar14;
   undefined1 in_register_000012c4 [60];
-  float fVar17;
-  undefined1 auVar18 [64];
+  float fVar15;
+  undefined1 auVar16 [64];
   undefined1 auStackY_7f8 [32];
   float local_7b8;
   float local_7b4;
@@ -812,157 +815,157 @@ LUI_TextEdit_HandleKey
   char local_2c8 [608];
   ulonglong local_68;
   
-  auVar18._4_60_ = in_register_000012c4;
-  auVar18._0_4_ = param_4;
+  auVar16._4_60_ = in_register_000012c4;
+  auVar16._0_4_ = screenX;
   local_68 = __security_cookie ^ (ulonglong)auStackY_7f8;
-  auVar18 = ZEXT1664(auVar18._0_16_);
-  lua_rawgeti(param_7,-10000,param_2);
+  auVar16 = ZEXT1664(auVar16._0_16_);
+  lua_rawgeti(luaVM,-10000,luaRef);
   iVar6 = -1;
-  iVar4 = lua_isuserdata(param_7,-1);
+  iVar4 = lua_isuserdata(luaVM,-1);
   if (iVar4 == 0) {
-    LUI_Interface_SetTextEditActive(param_1,(LUIElement *)0x0,false,param_7);
+    LUI_Interface_SetTextEditActive(localClientNum,(LUIElement *)0x0,false,luaVM);
     return false;
   }
-  pLVar7 = LUI_ToElement(param_7,-1);
-  lua_getfield(param_7,-1,"m_LUITextEditField");
-  iVar4 = lua_isuserdata(param_7,-1);
+  element = LUI_ToElement(luaVM,-1);
+  lua_getfield(luaVM,-1,"m_LUITextEditField");
+  iVar4 = lua_isuserdata(luaVM,-1);
   if (iVar4 == 0) {
-    (pLVar7->currentAnimationState).field7_0x48.userData = 0.0;
-    LUI_Interface_SetTextEditActive(param_1,pLVar7,false,param_7);
+    (element->currentAnimationState).field7_0x48.userData = 0.0;
+    LUI_Interface_SetTextEditActive(localClientNum,element,false,luaVM);
     return false;
   }
-  pLVar8 = lua_touserdata(param_7,-1);
-  lua_settop(param_7,-3);
-  fVar17 = auVar18._0_4_;
-  if (0x95 < pLVar8->maxChars - 1U) {
+  editPtr = lua_touserdata(luaVM,-1);
+  lua_settop(luaVM,-3);
+  fVar15 = auVar16._0_4_;
+  if (0x95 < editPtr->maxChars - 1U) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_textedit.cpp",
                        0x208,ASSERT_TYPE_ASSERT,
                        "(editPtr->maxChars > 0 && editPtr->maxChars <= 150)","%s");
   }
-  if ((pLVar8->length < 0) || (pLVar8->maxChars < pLVar8->length)) {
+  if ((editPtr->length < 0) || (editPtr->maxChars < editPtr->length)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_textedit.cpp",
                        0x209,ASSERT_TYPE_ASSERT,
                        "(editPtr->length >= 0 && editPtr->length <= editPtr->maxChars)","%s");
   }
-  if ((pLVar8->cursorPos < 0) || (pLVar8->length < pLVar8->cursorPos)) {
+  if ((editPtr->cursorPos < 0) || (editPtr->length < editPtr->cursorPos)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_textedit.cpp",
                        0x20a,ASSERT_TYPE_ASSERT,
                        "(editPtr->cursorPos >= 0 && editPtr->cursorPos <= editPtr->length)","%s");
   }
-  if ((pLVar8->flags & 0x200U) != 0) {
-    bVar3 = KeyCodes_IsGamepadKey((keyNum_t)param_3);
-    fVar17 = auVar18._0_4_;
+  if ((editPtr->flags & 0x200U) != 0) {
+    bVar3 = KeyCodes_IsGamepadKey((keyNum_t)key);
+    fVar15 = auVar16._0_4_;
     if (bVar3) {
       return false;
     }
   }
-  if (param_3 == 0x95) {
-    if ((pLVar8->selectionPos < 0) || (pLVar8->selectionLength < 1)) {
-      iVar6 = pLVar8->length;
-      if (pLVar8->cursorPos < iVar6) {
-        uVar12 = 0;
-        pwVar10 = pLVar8->buff + pLVar8->cursorPos;
-        pwVar11 = pwVar10 + 1;
-        pLVar8->length = iVar6 + -1;
-        uVar15 = (ulonglong)((longlong)(pLVar8->buff + iVar6) + (3 - (longlong)pwVar11)) >> 2;
-        if (pLVar8->buff + iVar6 < pwVar11) {
-          uVar15 = uVar12;
+  if (key == 0x95) {
+    if ((editPtr->selectionPos < 0) || (editPtr->selectionLength < 1)) {
+      iVar6 = editPtr->length;
+      if (editPtr->cursorPos < iVar6) {
+        uVar10 = 0;
+        pwVar8 = editPtr->buff + editPtr->cursorPos;
+        pwVar9 = pwVar8 + 1;
+        editPtr->length = iVar6 + -1;
+        uVar13 = (ulonglong)((longlong)(editPtr->buff + iVar6) + (3 - (longlong)pwVar9)) >> 2;
+        if (editPtr->buff + iVar6 < pwVar9) {
+          uVar13 = uVar10;
         }
-        if (uVar15 != 0) {
+        if (uVar13 != 0) {
           do {
-            uVar12 = uVar12 + 1;
-            *pwVar10 = *pwVar11;
-            pwVar10 = pwVar10 + 1;
-            pwVar11 = pwVar11 + 1;
-          } while (uVar12 != uVar15);
+            uVar10 = uVar10 + 1;
+            *pwVar8 = *pwVar9;
+            pwVar8 = pwVar8 + 1;
+            pwVar9 = pwVar9 + 1;
+          } while (uVar10 != uVar13);
         }
-        LUI_TextEdit_SetLUIElementText(pLVar8,pLVar7,param_7);
+        LUI_TextEdit_SetLUIElementText(editPtr,element,luaVM);
       }
     }
     else {
-      LUI_TextEdit_RemoveCurrentSelection(pLVar8,pLVar7,param_7);
+      LUI_TextEdit_RemoveCurrentSelection(editPtr,element,luaVM);
     }
     goto LAB_142605fdd;
   }
-  if (param_3 == 0x7f) {
-    if ((pLVar8->selectionPos < 0) || (pLVar8->selectionLength < 1)) {
-      iVar6 = pLVar8->cursorPos;
+  if (key == 0x7f) {
+    if ((editPtr->selectionPos < 0) || (editPtr->selectionLength < 1)) {
+      iVar6 = editPtr->cursorPos;
       if (0 < iVar6) {
-        iVar4 = pLVar8->length;
-        pLVar8->cursorPos = iVar6 + -1;
-        uVar12 = 0;
-        pwVar11 = pLVar8->buff + (iVar6 + -1);
-        pwVar10 = pLVar8->buff + iVar6;
-        pLVar8->length = iVar4 + -1;
-        uVar15 = (ulonglong)((longlong)(pLVar8->buff + iVar4) + (3 - (longlong)pwVar10)) >> 2;
-        if (pLVar8->buff + iVar4 < pwVar10) {
-          uVar15 = uVar12;
+        iVar4 = editPtr->length;
+        editPtr->cursorPos = iVar6 + -1;
+        uVar10 = 0;
+        pwVar9 = editPtr->buff + (iVar6 + -1);
+        pwVar8 = editPtr->buff + iVar6;
+        editPtr->length = iVar4 + -1;
+        uVar13 = (ulonglong)((longlong)(editPtr->buff + iVar4) + (3 - (longlong)pwVar8)) >> 2;
+        if (editPtr->buff + iVar4 < pwVar8) {
+          uVar13 = uVar10;
         }
-        if (uVar15 != 0) {
+        if (uVar13 != 0) {
           do {
-            uVar12 = uVar12 + 1;
-            *pwVar11 = *pwVar10;
-            pwVar11 = pwVar11 + 1;
-            pwVar10 = pwVar10 + 1;
-          } while (uVar12 != uVar15);
+            uVar10 = uVar10 + 1;
+            *pwVar9 = *pwVar8;
+            pwVar9 = pwVar9 + 1;
+            pwVar8 = pwVar8 + 1;
+          } while (uVar10 != uVar13);
         }
-        LUI_TextEdit_SetLUIElementText(pLVar8,pLVar7,param_7);
+        LUI_TextEdit_SetLUIElementText(editPtr,element,luaVM);
       }
     }
     else {
-      LUI_TextEdit_RemoveCurrentSelection(pLVar8,pLVar7,param_7);
+      LUI_TextEdit_RemoveCurrentSelection(editPtr,element,luaVM);
     }
     goto LAB_142605fdd;
   }
-  if (((param_3 == 0x87) || (param_3 == 0x1f)) || (param_3 == 0x17)) {
-    iVar6 = CL_Keys_IsModifierKeyDown(param_1,KMOD_SHIFT);
+  if (((key == 0x87) || (key == 0x1f)) || (key == 0x17)) {
+    iVar6 = CL_Keys_IsModifierKeyDown(localClientNum,KMOD_SHIFT);
     if (iVar6 == 0) {
-      pLVar8->selectionPos = -1;
-      pLVar8->selectionLength = 0;
+      editPtr->selectionPos = -1;
+      editPtr->selectionLength = 0;
     }
-    if (pLVar8->cursorPos < pLVar8->length) {
-      pLVar8->cursorPos = pLVar8->cursorPos + 1;
-      iVar6 = CL_Keys_IsModifierKeyDown(param_1,KMOD_SHIFT);
+    if (editPtr->cursorPos < editPtr->length) {
+      editPtr->cursorPos = editPtr->cursorPos + 1;
+      iVar6 = CL_Keys_IsModifierKeyDown(localClientNum,KMOD_SHIFT);
       if (iVar6 != 0) {
-        LUI_TextEdit_HandleRightTextSelection(pLVar8,1);
+        LUI_TextEdit_HandleRightTextSelection(editPtr,1);
       }
     }
     goto LAB_142605fdd;
   }
-  if (((param_3 == 0x86) || (param_3 == 0x1e)) || (param_3 == 0x16)) {
-    iVar6 = CL_Keys_IsModifierKeyDown(param_1,KMOD_SHIFT);
+  if (((key == 0x86) || (key == 0x1e)) || (key == 0x16)) {
+    iVar6 = CL_Keys_IsModifierKeyDown(localClientNum,KMOD_SHIFT);
     if (iVar6 == 0) {
-      pLVar8->selectionPos = -1;
-      pLVar8->selectionLength = 0;
+      editPtr->selectionPos = -1;
+      editPtr->selectionLength = 0;
     }
-    if (0 < pLVar8->cursorPos) {
-      pLVar8->cursorPos = pLVar8->cursorPos + -1;
-      iVar6 = CL_Keys_IsModifierKeyDown(param_1,KMOD_SHIFT);
+    if (0 < editPtr->cursorPos) {
+      editPtr->cursorPos = editPtr->cursorPos + -1;
+      iVar6 = CL_Keys_IsModifierKeyDown(localClientNum,KMOD_SHIFT);
       if (iVar6 != 0) {
-        if ((pLVar8->selectionPos == -1) || (pLVar8->selectionPos == pLVar8->cursorPos + 1)) {
-          pLVar8->selectionLength = pLVar8->selectionLength + 1;
-          pLVar8->selectionPos = pLVar8->cursorPos;
+        if ((editPtr->selectionPos == -1) || (editPtr->selectionPos == editPtr->cursorPos + 1)) {
+          editPtr->selectionLength = editPtr->selectionLength + 1;
+          editPtr->selectionPos = editPtr->cursorPos;
         }
         else {
-          pLVar8->selectionLength = pLVar8->selectionLength + -1;
+          editPtr->selectionLength = editPtr->selectionLength + -1;
         }
       }
     }
     goto LAB_142605fdd;
   }
-  if (param_3 - 0x97U < 2) {
-    iVar6 = CL_Keys_IsModifierKeyDown(param_1,KMOD_SHIFT);
+  if (key - 0x97U < 2) {
+    iVar6 = CL_Keys_IsModifierKeyDown(localClientNum,KMOD_SHIFT);
     if (iVar6 == 0) {
-      pLVar8->selectionLength = 0;
-      pLVar8->selectionPos = -1;
+      editPtr->selectionLength = 0;
+      editPtr->selectionPos = -1;
     }
     else {
-      pLVar8->selectionPos = 0;
-      pLVar8->selectionLength = pLVar8->cursorPos;
-      if (pLVar8->length < pLVar8->cursorPos) {
+      editPtr->selectionPos = 0;
+      editPtr->selectionLength = editPtr->cursorPos;
+      if (editPtr->length < editPtr->cursorPos) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_textedit.cpp"
                            ,0x252,ASSERT_TYPE_ASSERT,
@@ -970,187 +973,189 @@ LUI_TextEdit_HandleKey
                            "%s");
       }
     }
-    pLVar8->cursorPos = 0;
+    editPtr->cursorPos = 0;
     goto LAB_142605fdd;
   }
-  if ((param_3 == 0x99) || (param_3 == 0x96)) {
-    iVar4 = CL_Keys_IsModifierKeyDown(param_1,KMOD_SHIFT);
+  if ((key == 0x99) || (key == 0x96)) {
+    iVar4 = CL_Keys_IsModifierKeyDown(localClientNum,KMOD_SHIFT);
     if (iVar4 == 0) {
       iVar4 = 0;
     }
     else {
-      iVar6 = pLVar8->cursorPos;
-      iVar4 = pLVar8->length - iVar6;
+      iVar6 = editPtr->cursorPos;
+      iVar4 = editPtr->length - iVar6;
     }
-    pLVar8->selectionPos = iVar6;
-    pLVar8->selectionLength = iVar4;
-    pLVar8->cursorPos = pLVar8->length;
+    editPtr->selectionPos = iVar6;
+    editPtr->selectionLength = iVar4;
+    editPtr->cursorPos = editPtr->length;
     goto LAB_142605fdd;
   }
-  if (param_3 == 0x94) {
-    iVar6 = CL_Keys_GetOverstrikeMode(param_1);
-    CL_Keys_SetOverstrikeMode(param_1,(uint)(iVar6 == 0));
+  if (key == 0x94) {
+    iVar6 = CL_Keys_GetOverstrikeMode(localClientNum);
+    CL_Keys_SetOverstrikeMode(localClientNum,(uint)(iVar6 == 0));
     goto LAB_142605fdd;
   }
-  if (param_3 == 0x61) {
-    iVar6 = CL_Keys_IsModifierKeyDown(param_1,KMOD_CTRL);
+  if (key == 0x61) {
+    iVar6 = CL_Keys_IsModifierKeyDown(localClientNum,KMOD_CTRL);
     if (iVar6 != 0) {
-      pLVar8->selectionPos = 0;
-      pLVar8->selectionLength = pLVar8->length;
-      pLVar8->cursorPos = pLVar8->length;
+      editPtr->selectionPos = 0;
+      editPtr->selectionLength = editPtr->length;
+      editPtr->cursorPos = editPtr->length;
     }
     goto LAB_142605fdd;
   }
-  if (param_3 == 99) {
-    iVar6 = CL_Keys_IsModifierKeyDown(param_1,KMOD_CTRL);
+  if (key == 99) {
+    iVar6 = CL_Keys_IsModifierKeyDown(localClientNum,KMOD_CTRL);
     if (iVar6 != 0) {
-      LUI_TextEdit_CopyCurrentSelection(pLVar8);
+      LUI_TextEdit_CopyCurrentSelection(editPtr);
     }
     goto LAB_142605fdd;
   }
-  if (param_3 == 0x76) {
-    iVar6 = CL_Keys_IsModifierKeyDown(param_1,KMOD_CTRL);
-    if ((iVar6 != 0) && (pcVar9 = Sys_GetUnicodeClipboardData(), pcVar9 != (char *)0x0)) {
-      if ((0 < pLVar8->selectionLength) && (-1 < pLVar8->selectionPos)) {
-        LUI_TextEdit_RemoveCurrentSelection(pLVar8,pLVar7,param_7);
+  if (key == 0x76) {
+    iVar6 = CL_Keys_IsModifierKeyDown(localClientNum,KMOD_CTRL);
+    if ((iVar6 != 0) && (pcVar7 = Sys_GetUnicodeClipboardData(), pcVar7 != (char *)0x0)) {
+      if ((0 < editPtr->selectionLength) && (-1 < editPtr->selectionPos)) {
+        LUI_TextEdit_RemoveCurrentSelection(editPtr,element,luaVM);
       }
-      iVar4 = LUI_TextEdit_Utf8ToUtf32(pcVar9,-1,(wchar32 *)0x0);
+      iVar4 = LUI_TextEdit_Utf8ToUtf32(pcVar7,-1,(wchar32 *)0x0);
       iVar6 = 0x96;
       if (iVar4 < 0x96) {
         iVar6 = iVar4;
       }
       memset(local_528,0,600);
-      LUI_TextEdit_Utf8ToUtf32(pcVar9,iVar6,local_528);
-      Sys_FreeClipboardData(pcVar9);
-      iVar4 = CL_Keys_GetOverstrikeMode(param_1);
+      LUI_TextEdit_Utf8ToUtf32(pcVar7,iVar6,local_528);
+      Sys_FreeClipboardData(pcVar7);
+      iVar4 = CL_Keys_GetOverstrikeMode(localClientNum);
       if (iVar4 == 0) {
-        iVar4 = pLVar8->length;
-        iVar13 = iVar6 + iVar4;
-        if (pLVar8->maxChars < iVar13) goto LAB_142605fdd;
-        iVar16 = pLVar8->cursorPos;
-        pLVar8->length = iVar13;
-        pwVar11 = pLVar8->buff + iVar4;
-        if (pwVar11 != pLVar8->buff + iVar16) {
-          lVar14 = (longlong)iVar13 * 4 - (longlong)pwVar11;
+        iVar4 = editPtr->length;
+        iVar11 = iVar6 + iVar4;
+        if (editPtr->maxChars < iVar11) goto LAB_142605fdd;
+        iVar14 = editPtr->cursorPos;
+        editPtr->length = iVar11;
+        pwVar9 = editPtr->buff + iVar4;
+        if (pwVar9 != editPtr->buff + iVar14) {
+          lVar12 = (longlong)iVar11 * 4 - (longlong)pwVar9;
           do {
-            puVar1 = pwVar11 + -1;
-            pwVar11 = pwVar11 + -1;
-            *(undefined4 *)((longlong)pLVar8 + (longlong)((longlong)pwVar11 + lVar14)) = *puVar1;
-          } while (pwVar11 != pLVar8->buff + iVar16);
+            puVar1 = pwVar9 + -1;
+            pwVar9 = pwVar9 + -1;
+            *(undefined4 *)((longlong)editPtr + (longlong)((longlong)pwVar9 + lVar12)) = *puVar1;
+          } while (pwVar9 != editPtr->buff + iVar14);
         }
       }
       if (0 < iVar6) {
-        lVar14 = 0;
+        lVar12 = 0;
         do {
-          pwVar11 = local_528 + lVar14;
-          lVar14 = lVar14 + 1;
-          pLVar8->buff[pLVar8->cursorPos] = *pwVar11;
-          pLVar8->cursorPos = pLVar8->cursorPos + 1;
-        } while (lVar14 < iVar6);
+          pwVar9 = local_528 + lVar12;
+          lVar12 = lVar12 + 1;
+          editPtr->buff[editPtr->cursorPos] = *pwVar9;
+          editPtr->cursorPos = editPtr->cursorPos + 1;
+        } while (lVar12 < iVar6);
       }
-      LUI_TextEdit_Utf32ToUtf8(pLVar8->buff,pLVar8->length,local_2c8,0x25b);
-      LUI_LUIElement_SetText(pLVar7,local_2c8,param_7);
+      LUI_TextEdit_Utf32ToUtf8(editPtr->buff,editPtr->length,local_2c8,0x25b);
+      LUI_LUIElement_SetText(element,local_2c8,luaVM);
     }
     goto LAB_142605fdd;
   }
-  if (param_3 == 0x78) {
-    iVar6 = CL_Keys_IsModifierKeyDown(param_1,KMOD_CTRL);
-    if ((iVar6 != 0) && (pLVar8->selectionLength != 0)) {
-      LUI_TextEdit_CopyCurrentSelection(pLVar8);
-      LUI_TextEdit_RemoveCurrentSelection(pLVar8,pLVar7,param_7);
+  if (key == 0x78) {
+    iVar6 = CL_Keys_IsModifierKeyDown(localClientNum,KMOD_CTRL);
+    if ((iVar6 != 0) && (editPtr->selectionLength != 0)) {
+      LUI_TextEdit_CopyCurrentSelection(editPtr);
+      LUI_TextEdit_RemoveCurrentSelection(editPtr,element,luaVM);
     }
     goto LAB_142605fdd;
   }
-  if ((param_3 == 0xd) || (param_3 == 0xb2)) {
+  if ((key == 0xd) || (key == 0xb2)) {
 LAB_142605e1a:
-    if ((param_3 == 0x1b) || (param_3 == 2)) goto LAB_142605e29;
+    if ((key == 0x1b) || (key == 2)) goto LAB_142605e29;
     bVar3 = false;
   }
   else {
-    if (param_3 != 0x1b) {
-      if (1 < param_3 - 1U) {
-        if (param_3 == 9) {
-          uVar5 = pLVar8->flags;
+    if (key != 0x1b) {
+      if (1 < key - 1U) {
+        if (key == 9) {
+          uVar5 = editPtr->flags;
           if ((uVar5 & 0x20) != 0) {
-            LUI_TextEdit_Finish(param_1,pLVar7,pLVar8,false,true,false,param_7);
-            uVar5 = pLVar8->flags;
+            LUI_TextEdit_Finish(localClientNum,element,editPtr,false,true,false,luaVM);
+            uVar5 = editPtr->flags;
           }
           if ((uVar5 >> 8 & 1) == 0) goto LAB_142605fdd;
-          pcVar9 = "text_edit_tab_pressed";
+          pcVar7 = "text_edit_tab_pressed";
         }
         else {
-          if (param_3 != 0x20) {
-            if (param_3 == 0xbb) {
-              bVar3 = LUI_ProjectRootCoordinate
-                                (param_7,param_6,fVar17,param_5,&local_7b8,&local_7b4);
+          if (key != 0x20) {
+            if (key == 0xbb) {
+              bVar3 = LUI_ProjectRootCoordinate(luaVM,rootName,fVar15,screenY,&local_7b8,&local_7b4)
+              ;
               if (bVar3) {
-                if ((((local_7b8 < pLVar7->left) || (pLVar7->right < local_7b8)) ||
-                    (local_7b4 < pLVar7->top)) || (pLVar7->bottom < local_7b4)) {
-                  if ((pLVar8->flags & 0x40) != 0) {
-                    LUI_TextEdit_Finish(param_1,pLVar7,pLVar8,false,true,false,param_7);
+                if ((((local_7b8 < element->left) || (element->right < local_7b8)) ||
+                    (local_7b4 < element->top)) || (element->bottom < local_7b4)) {
+                  if ((editPtr->flags & 0x40) != 0) {
+                    LUI_TextEdit_Finish(localClientNum,element,editPtr,false,true,false,luaVM);
                   }
                 }
                 else {
-                  local_7a8 = pLVar8->cursorPos;
-                  iVar4 = pLVar8->length;
+                  local_7a8 = editPtr->cursorPos;
+                  iVar4 = editPtr->length;
                   local_7ac = iVar4;
                   memset(&local_798,0,0x25b);
                   local_798.utf8CursorPos = 0;
                   local_798.overflowLen = 0.0;
                   local_798.selectionOffset = 0.0;
                   local_798.selectionLen = 0.0;
-                  LUI_TextEdit_GetRenderData(param_1,pLVar7,pLVar8,iVar4,&local_798);
+                  LUI_TextEdit_GetRenderData(localClientNum,element,editPtr,iVar4,&local_798);
                   auVar2 = vroundss_avx(ZEXT816(0),
-                                        ZEXT416((uint)((pLVar7->bottom - pLVar7->top) *
+                                        ZEXT416((uint)((element->bottom - element->top) *
                                                        cls.vidConfig.aspectRatioDisplayPixel + 0.5))
                                         ,1);
                   local_7b0 = (int)auVar2._0_4_;
-                  iVar13 = R_TextWidth(local_798.utf8Text,-1,(pLVar7->field36_0x110).textData.font,
+                  iVar11 = R_TextWidth(local_798.utf8Text,-1,(element->field36_0x110).textData.font,
                                        local_7b0);
-                  fVar17 = (local_7b8 - pLVar7->left) + local_798.overflowLen;
-                  if (fVar17 < (float)iVar13) {
-                    iVar13 = 0;
+                  fVar15 = (local_7b8 - element->left) + local_798.overflowLen;
+                  if (fVar15 < (float)iVar11) {
+                    iVar11 = 0;
                     if (0 < iVar4) {
                       do {
-                        iVar16 = iVar13 + 1;
-                        LUI_TextEdit_GetRenderData(param_1,pLVar7,pLVar8,iVar16,&local_798);
+                        iVar14 = iVar11 + 1;
+                        LUI_TextEdit_GetRenderData(localClientNum,element,editPtr,iVar14,&local_798)
+                        ;
                         iVar4 = R_TextWidth(local_798.utf8Text,-1,
-                                            (pLVar7->field36_0x110).textData.font,local_7b0);
-                        if (fVar17 < (float)iVar4) {
-                          pLVar8->cursorPos = iVar13;
+                                            (element->field36_0x110).textData.font,local_7b0);
+                        if (fVar15 < (float)iVar4) {
+                          editPtr->cursorPos = iVar11;
                           break;
                         }
-                        iVar13 = iVar16;
-                      } while (iVar16 < local_7ac);
+                        iVar11 = iVar14;
+                      } while (iVar14 < local_7ac);
                     }
                   }
                   else {
-                    pLVar8->cursorPos = iVar4;
+                    editPtr->cursorPos = iVar4;
                   }
-                  if (((local_7a8 == pLVar8->cursorPos) &&
-                      (iVar4 = pLVar8->length, pLVar8->selectionLength < iVar4)) && (param_8)) {
-                    pLVar8->cursorPos = iVar4;
+                  if (((local_7a8 == editPtr->cursorPos) &&
+                      (iVar4 = editPtr->length, editPtr->selectionLength < iVar4)) &&
+                     (isDoubleClick)) {
+                    editPtr->cursorPos = iVar4;
                     iVar6 = 0;
                   }
                   else {
                     iVar4 = 0;
                   }
-                  pLVar8->selectionLength = iVar4;
-                  pLVar8->selectionPos = iVar6;
+                  editPtr->selectionLength = iVar4;
+                  editPtr->selectionPos = iVar6;
                 }
               }
             }
-            else if ((param_3 - 0x84U < 2) ||
-                    (((uint)param_3 < 0x1e && ((0x30300000U >> (param_3 & 0x1fU) & 1) != 0)))) {
+            else if ((key - 0x84U < 2) ||
+                    (((uint)key < 0x1e && ((0x30300000U >> (key & 0x1fU) & 1) != 0)))) {
               return false;
             }
             goto LAB_142605fdd;
           }
-          pcVar9 = "text_edit_space_bar_pressed";
+          pcVar7 = "text_edit_space_bar_pressed";
         }
-        bVar3 = LUI_BeginEvent(param_1,pcVar9,param_7);
+        bVar3 = LUI_BeginEvent(localClientNum,pcVar7,luaVM);
         if (bVar3) {
-          LUI_EndEvent(param_7);
+          LUI_EndEvent(luaVM);
         }
         goto LAB_142605fdd;
       }
@@ -1159,17 +1164,17 @@ LAB_142605e1a:
 LAB_142605e29:
     bVar3 = true;
   }
-  LUI_TextEdit_Finish(param_1,pLVar7,pLVar8,bVar3,true,false,param_7);
+  LUI_TextEdit_Finish(localClientNum,element,editPtr,bVar3,true,false,luaVM);
 LAB_142605fdd:
-  if ((pLVar8->length == 0) && (pLVar8->isTypingEventSent != false)) {
-    bVar3 = LUI_BeginEvent(param_1,"text_edit_is_typing",param_7);
+  if ((editPtr->length == 0) && (editPtr->isTypingEventSent != false)) {
+    bVar3 = LUI_BeginEvent(localClientNum,"text_edit_is_typing",luaVM);
     if (bVar3) {
       LUI_SetTableBool("isTyping",false,LUI_luaVM);
-      iVar6 = CL_Mgr_GetControllerFromClient(param_1);
+      iVar6 = CL_Mgr_GetControllerFromClient(localClientNum);
       LUI_SetTableInt("controller",(longlong)iVar6,LUI_luaVM);
-      LUI_EndEvent(param_7);
+      LUI_EndEvent(luaVM);
     }
-    pLVar8->isTypingEventSent = false;
+    editPtr->isTypingEventSent = false;
   }
   return true;
 }
@@ -1196,86 +1201,86 @@ LAB_142605fdd:
 
 void __cdecl
 LUI_TextEdit_HandleMouseMove
-          (LocalClientNum_t param_1,int param_2,int param_3,int param_4,char *param_5,
-          lua_State *param_6)
+          (LocalClientNum_t localClientNum,int luaRef,int mouseX,int mouseY,char *rootName,
+          lua_State *luaVM)
 
 {
+  int charCount;
   int iVar1;
-  int iVar2;
-  undefined1 auVar3 [16];
+  undefined1 auVar2 [16];
+  int iVar3;
   int iVar4;
   int iVar5;
-  int iVar6;
-  LUIElement *pLVar7;
-  LUITextEditField *pLVar8;
-  float fVar9;
+  LUIElement *element;
+  LUITextEditField *editPtr;
+  float fVar6;
   undefined1 auStackY_2f8 [32];
   LUITextEditRenderData local_2c8;
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_2f8;
-  lua_rawgeti(param_6,-10000,param_2);
-  iVar4 = lua_isuserdata(param_6,-1);
-  if (iVar4 == 0) {
-    LUI_Interface_SetTextEditActive(param_1,(LUIElement *)0x0,false,param_6);
+  lua_rawgeti(luaVM,-10000,luaRef);
+  iVar3 = lua_isuserdata(luaVM,-1);
+  if (iVar3 == 0) {
+    LUI_Interface_SetTextEditActive(localClientNum,(LUIElement *)0x0,false,luaVM);
   }
   else {
-    pLVar7 = LUI_ToElement(param_6,-1);
-    lua_getfield(param_6,-1,"m_LUITextEditField");
-    iVar4 = lua_isuserdata(param_6,-1);
-    if (iVar4 == 0) {
-      (pLVar7->currentAnimationState).field7_0x48.userData = 0.0;
-      LUI_Interface_SetTextEditActive(param_1,pLVar7,false,param_6);
+    element = LUI_ToElement(luaVM,-1);
+    lua_getfield(luaVM,-1,"m_LUITextEditField");
+    iVar3 = lua_isuserdata(luaVM,-1);
+    if (iVar3 == 0) {
+      (element->currentAnimationState).field7_0x48.userData = 0.0;
+      LUI_Interface_SetTextEditActive(localClientNum,element,false,luaVM);
     }
     else {
-      pLVar8 = lua_touserdata(param_6,-1);
-      iVar4 = CL_Keys_IsKeyDown(param_1,0xbb);
-      if (iVar4 != 0) {
-        iVar4 = pLVar8->cursorPos;
-        iVar2 = pLVar8->length;
+      editPtr = lua_touserdata(luaVM,-1);
+      iVar3 = CL_Keys_IsKeyDown(localClientNum,0xbb);
+      if (iVar3 != 0) {
+        iVar3 = editPtr->cursorPos;
+        iVar1 = editPtr->length;
         memset(&local_2c8,0,0x25b);
         local_2c8.utf8CursorPos = 0;
         local_2c8.overflowLen = 0.0;
         local_2c8.selectionOffset = 0.0;
         local_2c8.selectionLen = 0.0;
-        LUI_TextEdit_GetRenderData(param_1,pLVar7,pLVar8,iVar2,&local_2c8);
-        auVar3 = vroundss_avx(ZEXT816(0),
-                              ZEXT416((uint)((pLVar7->bottom - pLVar7->top) *
+        LUI_TextEdit_GetRenderData(localClientNum,element,editPtr,iVar1,&local_2c8);
+        auVar2 = vroundss_avx(ZEXT816(0),
+                              ZEXT416((uint)((element->bottom - element->top) *
                                              cls.vidConfig.aspectRatioDisplayPixel + 0.5)),1);
-        iVar5 = R_TextWidth(local_2c8.utf8Text,-1,(pLVar7->field36_0x110).textData.font,
-                            (int)auVar3._0_4_);
-        fVar9 = ((float)param_3 - pLVar7->left) + local_2c8.overflowLen;
-        if (fVar9 < (float)iVar5) {
-          iVar5 = 0;
-          if (0 < iVar2) {
+        iVar4 = R_TextWidth(local_2c8.utf8Text,-1,(element->field36_0x110).textData.font,
+                            (int)auVar2._0_4_);
+        fVar6 = ((float)mouseX - element->left) + local_2c8.overflowLen;
+        if (fVar6 < (float)iVar4) {
+          iVar4 = 0;
+          if (0 < iVar1) {
             do {
-              iVar1 = iVar5 + 1;
-              LUI_TextEdit_GetRenderData(param_1,pLVar7,pLVar8,iVar1,&local_2c8);
-              iVar6 = R_TextWidth(local_2c8.utf8Text,-1,(pLVar7->field36_0x110).textData.font,
-                                  (int)auVar3._0_4_);
-              if (fVar9 < (float)iVar6) {
-                pLVar8->cursorPos = iVar5;
+              charCount = iVar4 + 1;
+              LUI_TextEdit_GetRenderData(localClientNum,element,editPtr,charCount,&local_2c8);
+              iVar5 = R_TextWidth(local_2c8.utf8Text,-1,(element->field36_0x110).textData.font,
+                                  (int)auVar2._0_4_);
+              if (fVar6 < (float)iVar5) {
+                editPtr->cursorPos = iVar4;
                 break;
               }
-              iVar5 = iVar1;
-            } while (iVar1 < iVar2);
+              iVar4 = charCount;
+            } while (charCount < iVar1);
           }
         }
         else {
-          pLVar8->cursorPos = iVar2;
+          editPtr->cursorPos = iVar1;
         }
-        iVar2 = pLVar8->cursorPos;
-        if (iVar2 < iVar4) {
-          if ((pLVar8->selectionPos == -1) || (pLVar8->selectionPos == iVar4)) {
-            pLVar8->selectionLength = pLVar8->selectionLength + (iVar4 - iVar2);
-            pLVar8->selectionPos = iVar2;
+        iVar1 = editPtr->cursorPos;
+        if (iVar1 < iVar3) {
+          if ((editPtr->selectionPos == -1) || (editPtr->selectionPos == iVar3)) {
+            editPtr->selectionLength = editPtr->selectionLength + (iVar3 - iVar1);
+            editPtr->selectionPos = iVar1;
           }
           else {
-            pLVar8->selectionLength = pLVar8->selectionLength - (iVar4 - iVar2);
+            editPtr->selectionLength = editPtr->selectionLength - (iVar3 - iVar1);
           }
         }
-        else if (iVar4 < iVar2) {
-          LUI_TextEdit_HandleRightTextSelection(pLVar8,iVar2 - iVar4);
+        else if (iVar3 < iVar1) {
+          LUI_TextEdit_HandleRightTextSelection(editPtr,iVar1 - iVar3);
         }
       }
     }
@@ -1297,76 +1302,77 @@ LUI_TextEdit_HandleMouseMove
 
 void __cdecl
 LUIElement_TextEditRender
-          (LocalClientNum_t param_1,LUIElement *param_2,LUIElement *param_3,float param_4,
-          float param_5,float param_6,float param_7,lua_State *param_8)
+          (LocalClientNum_t localClientNum,LUIElement *element,LUIElement *root,float alpha,
+          float red,float green,float blue,lua_State *luaVM)
 
 {
   UIInputType UVar1;
   bool bVar2;
   int iVar3;
-  LUITextEditField *pLVar4;
-  char cVar5;
-  float fVar6;
+  LUITextEditField *editPtr;
+  char cursor;
+  float boxWidth;
   undefined1 auStackY_398 [32];
   vec4_t local_2f8;
   LUITextEditRenderData local_2e8;
   ulonglong local_78;
   
   local_78 = __security_cookie ^ (ulonglong)auStackY_398;
-  bVar2 = LUI_ElementHasWeakTableEntry(param_2,param_8);
+  bVar2 = LUI_ElementHasWeakTableEntry(element,luaVM);
   if (!bVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_textedit.cpp",
                        0x325,ASSERT_TYPE_ASSERT,"(LUI_ElementHasWeakTableEntry( element, luaVM ))",
                        "%s");
   }
-  LUI_PutElementOnTopOfStack(param_2,param_8);
-  lua_getfield(param_8,-1,"m_LUITextEditField");
-  pLVar4 = lua_touserdata(param_8,-1);
-  lua_settop(param_8,-3);
-  if (pLVar4 != (LUITextEditField *)0x0) {
+  LUI_PutElementOnTopOfStack(element,luaVM);
+  lua_getfield(luaVM,-1,"m_LUITextEditField");
+  editPtr = lua_touserdata(luaVM,-1);
+  lua_settop(luaVM,-3);
+  if (editPtr != (LUITextEditField *)0x0) {
     memset(&local_2e8,0,0x25b);
     local_2e8.overflowLen = 0.0;
     local_2e8.selectionOffset = 0.0;
     local_2e8.selectionLen = 0.0;
     local_2e8.utf8CursorPos = 0;
-    LUI_TextEdit_GetRenderData(param_1,param_2,pLVar4,pLVar4->length,&local_2e8);
-    iVar3 = (param_2->currentAnimationState).field7_0x48.userDataInt;
-    fVar6 = param_2->right - param_2->left;
-    if (LOCAL_CLIENT_1 < param_1) {
+    LUI_TextEdit_GetRenderData(localClientNum,element,editPtr,editPtr->length,&local_2e8);
+    iVar3 = (element->currentAnimationState).field7_0x48.userDataInt;
+    boxWidth = element->right - element->left;
+    if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",0x9e,
                          ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                          "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                         );
     }
-    UVar1 = clientUIActives[(int)param_1].lastInputType;
-    if (((iVar3 != 0) && (0 < pLVar4->selectionLength)) && (-1 < pLVar4->selectionPos)) {
-      local_2f8._0_8_ = *(undefined8 *)&pLVar4->textSelectionHighlightColor;
-      local_2f8._8_8_ = *(undefined8 *)((longlong)&pLVar4->textSelectionHighlightColor + 8);
+    UVar1 = clientUIActives[(int)localClientNum].lastInputType;
+    if (((iVar3 != 0) && (0 < editPtr->selectionLength)) && (-1 < editPtr->selectionPos)) {
+      local_2f8._0_8_ = *(undefined8 *)&editPtr->textSelectionHighlightColor;
+      local_2f8._8_8_ = *(undefined8 *)((longlong)&editPtr->textSelectionHighlightColor + 8);
       LUI_Interface_DrawTextSelection
-                (param_1,param_2,(param_2->left - local_2e8.overflowLen) + local_2e8.selectionOffset
-                 ,param_2->bottom - 2.0,local_2e8.selectionLen,
-                 (param_2->bottom - param_2->top) + 4.0,&local_2f8,param_8);
+                (localClientNum,element,
+                 (element->left - local_2e8.overflowLen) + local_2e8.selectionOffset,
+                 element->bottom - 2.0,local_2e8.selectionLen,(element->bottom - element->top) + 4.0
+                 ,&local_2f8,luaVM);
     }
     if ((iVar3 == 0) || (UVar1 == GAMEPAD)) {
       LUI_Interface_DrawText
-                (param_1,param_3,param_2,param_2->left - local_2e8.overflowLen,param_2->bottom,
-                 param_5,param_6,param_7,param_4,local_2e8.utf8Text,
-                 (param_2->field36_0x110).textData.font,param_2->bottom - param_2->top,fVar6,'\0',
-                 '\0',(param_2->currentAnimationState).alignment,(FontDecodeStyle *)0x0,
-                 (FontGlowStyle *)0x0,(AutoScrollStyle *)0x0,param_8);
+                (localClientNum,root,element,element->left - local_2e8.overflowLen,element->bottom,
+                 red,green,blue,alpha,local_2e8.utf8Text,(element->field36_0x110).textData.font,
+                 element->bottom - element->top,boxWidth,'\0','\0',
+                 (element->currentAnimationState).alignment,(FontDecodeStyle *)0x0,
+                 (FontGlowStyle *)0x0,(AutoScrollStyle *)0x0,luaVM);
     }
     else {
-      iVar3 = CL_Keys_GetOverstrikeMode(param_1);
-      cVar5 = '|';
+      iVar3 = CL_Keys_GetOverstrikeMode(localClientNum);
+      cursor = '|';
       if (iVar3 != 0) {
-        cVar5 = '_';
+        cursor = '_';
       }
       LUI_Interface_DrawTextWithCursor
-                (param_1,param_2,param_2->left - local_2e8.overflowLen,param_2->bottom,param_5,
-                 param_6,param_7,param_4,local_2e8.utf8Text,(param_2->field36_0x110).textData.font,
-                 param_2->bottom - param_2->top,fVar6,local_2e8.utf8CursorPos,cVar5,param_8);
+                (localClientNum,element,element->left - local_2e8.overflowLen,element->bottom,red,
+                 green,blue,alpha,local_2e8.utf8Text,(element->field36_0x110).textData.font,
+                 element->bottom - element->top,boxWidth,local_2e8.utf8CursorPos,cursor,luaVM);
     }
   }
   return;
@@ -1388,18 +1394,18 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUIElement_setupTextEdit__(void)
 
 // 1426042D0  LUI_LuaCall_LUIElement_setupTextEdit  (lui/lui_customelement_textedit.cpp:876)
 
-int __cdecl LUI_LuaCall_LUIElement_setupTextEdit(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIElement_setupTextEdit(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUI_LuaCall_LUIElement_setupTextEdit_impl(param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUI_LuaCall_LUIElement_setupTextEdit_impl(luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -1416,48 +1422,48 @@ int __cdecl LUI_LuaCall_LUIElement_setupTextEdit(lua_State *param_1)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_LUIElement_setupTextEdit_impl(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIElement_setupTextEdit_impl(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
   int iVar3;
-  LUIElement *pLVar4;
+  LUIElement *element;
   void *_Dst;
   LocalClientNum_t local_res10 [2];
   
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 != 0xd) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "USAGE: element:setupTextEdit( maxLength, isPassword, useAutoAlign, disableAfterEdit, isNumeric, autoConfirmOnTab, autoConfirmOnOutsideClick, autoSelectAllOnActive, wantTabButtonEvent, letGamepadInputsGoThrough, alwaysSendTypingEvents, controllerIndex )\n"
               );
   }
-  iVar2 = lua_isuserdata(param_1,1);
+  iVar2 = lua_isuserdata(luaVM,1);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  pLVar4 = LUI_ToElement(param_1,1);
-  pLVar4->renderFunction = LUIElement_TextEditRender;
-  pLVar4->usageFlags = pLVar4->usageFlags | (RUN_LAYOUT_EVERY_FRAME|DISABLE_QUADCACHE);
-  LUIElement_InitTextLikeElement(pLVar4);
-  bVar1 = LUI_ElementHasWeakTableEntry(pLVar4,param_1);
+  element = LUI_ToElement(luaVM,1);
+  element->renderFunction = LUIElement_TextEditRender;
+  element->usageFlags = element->usageFlags | (RUN_LAYOUT_EVERY_FRAME|DISABLE_QUADCACHE);
+  LUIElement_InitTextLikeElement(element);
+  bVar1 = LUI_ElementHasWeakTableEntry(element,luaVM);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_textedit.cpp",
                        0x378,ASSERT_TYPE_ASSERT,"(LUI_ElementHasWeakTableEntry( self, luaVM ))","%s"
                       );
   }
-  LUI_PutElementOnTopOfStack(pLVar4,param_1);
-  _Dst = lua_newuserdata(param_1,0x288);
+  LUI_PutElementOnTopOfStack(element,luaVM);
+  _Dst = lua_newuserdata(luaVM,0x288);
   memset(_Dst,0,0x288);
-  iVar2 = lua_isnumber(param_1,2);
+  iVar2 = lua_isnumber(luaVM,2);
   if (iVar2 == 0) {
     iVar2 = *(int *)((longlong)_Dst + 0x268);
   }
   else {
-    iVar3 = lui_tointeger32(param_1,2);
+    iVar3 = lui_tointeger32(luaVM,2);
     iVar2 = 0x96;
     if (iVar3 < 0x96) {
       iVar2 = iVar3;
@@ -1467,90 +1473,90 @@ int __cdecl LUI_LuaCall_LUIElement_setupTextEdit_impl(lua_State *param_1)
   if (iVar2 == 0) {
     *(undefined4 *)((longlong)_Dst + 0x268) = 0x96;
   }
-  iVar2 = lua_type(param_1,3);
+  iVar2 = lua_type(luaVM,3);
   if (iVar2 == 1) {
-    iVar2 = lua_toboolean(param_1,3);
+    iVar2 = lua_toboolean(luaVM,3);
     if (iVar2 != 0) {
       *(uint *)((longlong)_Dst + 0x280) = *(uint *)((longlong)_Dst + 0x280) | 1;
     }
   }
-  iVar2 = lua_type(param_1,4);
+  iVar2 = lua_type(luaVM,4);
   if (iVar2 == 1) {
-    iVar2 = lua_toboolean(param_1,4);
+    iVar2 = lua_toboolean(luaVM,4);
     if (iVar2 != 0) {
       *(uint *)((longlong)_Dst + 0x280) = *(uint *)((longlong)_Dst + 0x280) | 4;
     }
   }
-  iVar2 = lua_type(param_1,5);
+  iVar2 = lua_type(luaVM,5);
   if (iVar2 == 1) {
-    iVar2 = lua_toboolean(param_1,5);
+    iVar2 = lua_toboolean(luaVM,5);
     if (iVar2 != 0) {
       *(uint *)((longlong)_Dst + 0x280) = *(uint *)((longlong)_Dst + 0x280) | 8;
     }
   }
-  iVar2 = lua_type(param_1,6);
+  iVar2 = lua_type(luaVM,6);
   if (iVar2 == 1) {
-    iVar2 = lua_toboolean(param_1,6);
+    iVar2 = lua_toboolean(luaVM,6);
     if (iVar2 != 0) {
       *(uint *)((longlong)_Dst + 0x280) = *(uint *)((longlong)_Dst + 0x280) | 0x10;
     }
   }
-  iVar2 = lua_type(param_1,7);
+  iVar2 = lua_type(luaVM,7);
   if (iVar2 == 1) {
-    iVar2 = lua_toboolean(param_1,7);
+    iVar2 = lua_toboolean(luaVM,7);
     if (iVar2 != 0) {
       *(uint *)((longlong)_Dst + 0x280) = *(uint *)((longlong)_Dst + 0x280) | 0x20;
     }
   }
-  iVar2 = lua_type(param_1,8);
+  iVar2 = lua_type(luaVM,8);
   if (iVar2 == 1) {
-    iVar2 = lua_toboolean(param_1,8);
+    iVar2 = lua_toboolean(luaVM,8);
     if (iVar2 != 0) {
       *(uint *)((longlong)_Dst + 0x280) = *(uint *)((longlong)_Dst + 0x280) | 0x40;
     }
   }
-  iVar2 = lua_type(param_1,9);
+  iVar2 = lua_type(luaVM,9);
   if (iVar2 == 1) {
-    iVar2 = lua_toboolean(param_1,9);
+    iVar2 = lua_toboolean(luaVM,9);
     if (iVar2 != 0) {
       *(uint *)((longlong)_Dst + 0x280) = *(uint *)((longlong)_Dst + 0x280) | 0x80;
     }
   }
-  iVar2 = lua_type(param_1,10);
+  iVar2 = lua_type(luaVM,10);
   if (iVar2 == 1) {
-    iVar2 = lua_toboolean(param_1,10);
+    iVar2 = lua_toboolean(luaVM,10);
     if (iVar2 != 0) {
       *(uint *)((longlong)_Dst + 0x280) = *(uint *)((longlong)_Dst + 0x280) | 0x100;
     }
   }
-  iVar2 = lua_type(param_1,0xb);
+  iVar2 = lua_type(luaVM,0xb);
   if (iVar2 == 1) {
-    iVar2 = lua_toboolean(param_1,0xb);
+    iVar2 = lua_toboolean(luaVM,0xb);
     if (iVar2 != 0) {
       *(uint *)((longlong)_Dst + 0x280) = *(uint *)((longlong)_Dst + 0x280) | 0x200;
     }
   }
-  iVar2 = lua_type(param_1,0xc);
+  iVar2 = lua_type(luaVM,0xc);
   if (iVar2 == 1) {
-    iVar2 = lua_toboolean(param_1,0xc);
+    iVar2 = lua_toboolean(luaVM,0xc);
     if (iVar2 != 0) {
       *(uint *)((longlong)_Dst + 0x280) = *(uint *)((longlong)_Dst + 0x280) | 0x400;
     }
   }
-  iVar2 = lua_isnumber(param_1,0xd);
+  iVar2 = lua_isnumber(luaVM,0xd);
   if (iVar2 == 0) {
     LUI_CoD_AttemptInferLocalClientAndController(local_res10,(int *)((longlong)_Dst + 0x284));
   }
   else {
-    iVar2 = lua_tointeger32(param_1,0xd);
+    iVar2 = lua_tointeger32(luaVM,0xd);
     *(int *)((longlong)_Dst + 0x284) = iVar2;
   }
   *(undefined4 *)((longlong)_Dst + 0x270) = 0x3f028f5c;
   *(undefined4 *)((longlong)_Dst + 0x274) = 0x3f0ccccd;
   *(undefined4 *)((longlong)_Dst + 0x278) = 0x3f000000;
   *(undefined4 *)((longlong)_Dst + 0x27c) = 0x3f47ae14;
-  lua_setfield(param_1,-2,"m_LUITextEditField");
-  lua_settop(param_1,-2);
+  lua_setfield(luaVM,-2,"m_LUITextEditField");
+  lua_settop(luaVM,-2);
   return 0;
 }
 
@@ -1570,18 +1576,18 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUIElement_setTextEditActive__(vo
 
 // 1426039D0  LUI_LuaCall_LUIElement_setTextEditActive  (lui/lui_customelement_textedit.cpp:979)
 
-int __cdecl LUI_LuaCall_LUIElement_setTextEditActive(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIElement_setTextEditActive(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUI_LuaCall_LUIElement_setTextEditActive_impl(param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUI_LuaCall_LUIElement_setTextEditActive_impl(luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -1598,80 +1604,80 @@ int __cdecl LUI_LuaCall_LUIElement_setTextEditActive(lua_State *param_1)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_LUIElement_setTextEditActive_impl(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIElement_setTextEditActive_impl(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
-  LocalClientNum_t LVar3;
-  LUIElement *pLVar4;
-  LUITextEditField *pLVar5;
-  LUIElement *pLVar6;
-  LUITextEditField *pLVar7;
-  bool bVar8;
+  LocalClientNum_t localClientNum;
+  LUIElement *element;
+  LUITextEditField *editPtr;
+  LUIElement *element_00;
+  LUITextEditField *editPtr_00;
+  bool active;
   
-  iVar2 = lua_isuserdata(param_1,1);
+  iVar2 = lua_isuserdata(luaVM,1);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 != 1) {
-    iVar2 = lua_type(param_1,2);
+    iVar2 = lua_type(luaVM,2);
     if (iVar2 != 1) {
                     /* WARNING: Subroutine does not return */
-      luaL_error(param_1,"%s");
+      luaL_error(luaVM,"%s");
     }
   }
-  pLVar4 = LUI_ToElement(param_1,1);
-  bVar8 = true;
-  iVar2 = lua_type(param_1,2);
+  element = LUI_ToElement(luaVM,1);
+  active = true;
+  iVar2 = lua_type(luaVM,2);
   if (iVar2 == 1) {
-    iVar2 = lua_toboolean(param_1,2);
-    bVar8 = iVar2 == 1;
+    iVar2 = lua_toboolean(luaVM,2);
+    active = iVar2 == 1;
   }
-  lua_getfield(param_1,1,"m_LUITextEditField");
-  iVar2 = lua_isuserdata(param_1,-1);
+  lua_getfield(luaVM,1,"m_LUITextEditField");
+  iVar2 = lua_isuserdata(luaVM,-1);
   if (iVar2 == 0) {
-    lua_settop(param_1,-2);
+    lua_settop(luaVM,-2);
     return 0;
   }
-  pLVar5 = lua_touserdata(param_1,-1);
-  lua_settop(param_1,-2);
-  LVar3 = CL_Mgr_GetClientFromController(pLVar5->controllerIndex);
-  pLVar5->flags = pLVar5->flags & 0xfffffffd;
-  if (bVar8 == false) {
-    LUI_TextEdit_Finish(LVar3,pLVar4,pLVar5,false,false,false,param_1);
+  editPtr = lua_touserdata(luaVM,-1);
+  lua_settop(luaVM,-2);
+  localClientNum = CL_Mgr_GetClientFromController(editPtr->controllerIndex);
+  editPtr->flags = editPtr->flags & 0xfffffffd;
+  if (active == false) {
+    LUI_TextEdit_Finish(localClientNum,element,editPtr,false,false,false,luaVM);
   }
   else {
-    pLVar6 = LUI_Interface_GetTextEditActive(LVar3,param_1);
-    if (pLVar6 != pLVar4) {
-      if (pLVar6 != (LUIElement *)0x0) {
-        bVar1 = LUI_ElementHasWeakTableEntry(pLVar6,param_1);
+    element_00 = LUI_Interface_GetTextEditActive(localClientNum,luaVM);
+    if (element_00 != element) {
+      if (element_00 != (LUIElement *)0x0) {
+        bVar1 = LUI_ElementHasWeakTableEntry(element_00,luaVM);
         if (bVar1) {
-          LUI_PutElementOnTopOfStack(pLVar6,param_1);
-          lua_getfield(param_1,-1,"m_LUITextEditField");
-          iVar2 = lua_isuserdata(param_1,-1);
+          LUI_PutElementOnTopOfStack(element_00,luaVM);
+          lua_getfield(luaVM,-1,"m_LUITextEditField");
+          iVar2 = lua_isuserdata(luaVM,-1);
           if (iVar2 != 0) {
-            pLVar7 = lua_touserdata(param_1,-1);
-            LUI_TextEdit_Finish(LVar3,pLVar6,pLVar7,false,bVar8,true,param_1);
+            editPtr_00 = lua_touserdata(luaVM,-1);
+            LUI_TextEdit_Finish(localClientNum,element_00,editPtr_00,false,active,true,luaVM);
           }
-          lua_settop(param_1,-3);
+          lua_settop(luaVM,-3);
         }
       }
-      (pLVar4->currentAnimationState).field7_0x48.userData = 1.4013e-45;
-      LUI_Interface_SetTextEditActive(LVar3,pLVar4,true,param_1);
+      (element->currentAnimationState).field7_0x48.userData = 1.4013e-45;
+      LUI_Interface_SetTextEditActive(localClientNum,element,true,luaVM);
     }
-    if ((pLVar5->flags & 0x80) == 0) {
-      pLVar5->selectionPos = -1;
-      pLVar5->selectionLength = 0;
+    if ((editPtr->flags & 0x80) == 0) {
+      editPtr->selectionPos = -1;
+      editPtr->selectionLength = 0;
     }
     else {
-      pLVar5->selectionPos = 0;
-      pLVar5->selectionLength = pLVar5->length;
+      editPtr->selectionPos = 0;
+      editPtr->selectionLength = editPtr->length;
     }
   }
-  lua_pushboolean(param_1,(uint)(0 < pLVar5->length));
+  lua_pushboolean(luaVM,(uint)(0 < editPtr->length));
   return 1;
 }
 
@@ -1691,18 +1697,18 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUIElement_setTextEditText__(void
 
 // 142603D20  LUI_LuaCall_LUIElement_setTextEditText  (lui/lui_customelement_textedit.cpp:1048)
 
-int __cdecl LUI_LuaCall_LUIElement_setTextEditText(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIElement_setTextEditText(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUI_LuaCall_LUIElement_setTextEditText_impl(param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUI_LuaCall_LUIElement_setTextEditText_impl(luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -1721,82 +1727,82 @@ int __cdecl LUI_LuaCall_LUIElement_setTextEditText(lua_State *param_1)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_LUIElement_setTextEditText_impl(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIElement_setTextEditText_impl(lua_State *luaVM)
 
 {
   int iVar1;
   wchar32 wVar2;
-  LUIElement *pLVar3;
-  char *pcVar4;
-  wchar32 *pwVar5;
-  uchar *puVar6;
-  wchar32 wVar7;
-  wchar32 wVar8;
+  LUIElement *element;
+  char *text;
+  wchar32 *chars;
+  uchar *utf8Stream;
+  wchar32 wVar3;
+  wchar32 wVar4;
   undefined1 auStack_2c8 [32];
   int local_2a8 [4];
   char local_298 [608];
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStack_2c8;
-  iVar1 = lua_isuserdata(param_1,1);
+  iVar1 = lua_isuserdata(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  pLVar3 = LUI_ToElement(param_1,1);
-  lua_getfield(param_1,1,"m_LUITextEditField");
-  iVar1 = lua_isuserdata(param_1,-1);
+  element = LUI_ToElement(luaVM,1);
+  lua_getfield(luaVM,1,"m_LUITextEditField");
+  iVar1 = lua_isuserdata(luaVM,-1);
   if (iVar1 == 0) {
-    lua_settop(param_1,-2);
-    iVar1 = lua_isstring(param_1,2);
+    lua_settop(luaVM,-2);
+    iVar1 = lua_isstring(luaVM,2);
     if (iVar1 == 0) {
       return 0;
     }
-    pcVar4 = lua_tolstring(param_1,2,(ulong64 *)0x0);
-    LUI_LUIElement_SetText(pLVar3,pcVar4,param_1);
+    text = lua_tolstring(luaVM,2,(ulong64 *)0x0);
+    LUI_LUIElement_SetText(element,text,luaVM);
     return 0;
   }
-  pwVar5 = lua_touserdata(param_1,-1);
-  lua_settop(param_1,-2);
-  iVar1 = lua_type(param_1,4);
+  chars = lua_touserdata(luaVM,-1);
+  lua_settop(luaVM,-2);
+  iVar1 = lua_type(luaVM,4);
   if (iVar1 == 1) {
-    iVar1 = lua_toboolean(param_1,4);
-    wVar8 = L'\x96';
+    iVar1 = lua_toboolean(luaVM,4);
+    wVar4 = L'\x96';
     if (iVar1 != 0) goto LAB_142603e93;
   }
-  wVar8 = pwVar5[0x9a];
+  wVar4 = chars[0x9a];
 LAB_142603e93:
-  iVar1 = lua_isstring(param_1,2);
+  iVar1 = lua_isstring(luaVM,2);
   if (iVar1 != 0) {
-    wVar7 = L'\0';
-    pwVar5[0x96] = L'\0';
-    puVar6 = (uchar *)lua_tolstring(param_1,2,(ulong64 *)0x0);
+    wVar3 = L'\0';
+    chars[0x96] = L'\0';
+    utf8Stream = (uchar *)lua_tolstring(luaVM,2,(ulong64 *)0x0);
     while( true ) {
       local_2a8[0] = 0;
-      wVar2 = GetGlyphFromUTF8(puVar6,local_2a8);
+      wVar2 = GetGlyphFromUTF8(utf8Stream,local_2a8);
       if (wVar2 == L'\xffffffff') {
                     /* WARNING: Subroutine does not return */
-        luaL_error(param_1,"Invalid utf8 string passed to setTextEditText");
+        luaL_error(luaVM,"Invalid utf8 string passed to setTextEditText");
       }
-      puVar6 = puVar6 + local_2a8[0];
-      if ((wVar2 == L'\0') || (pwVar5[0x96] == wVar8)) break;
+      utf8Stream = utf8Stream + local_2a8[0];
+      if ((wVar2 == L'\0') || (chars[0x96] == wVar4)) break;
       if ((0x1f < (uint)wVar2) && (((uint)wVar2 < 0x7f || (0x9f < (uint)wVar2)))) {
-        pwVar5[pwVar5[0x96]] = wVar2;
-        pwVar5[0x96] = pwVar5[0x96] + L'\x01';
+        chars[chars[0x96]] = wVar2;
+        chars[0x96] = chars[0x96] + L'\x01';
       }
     }
-    iVar1 = lua_type(param_1,3);
-    if ((iVar1 == 1) && (iVar1 = lua_toboolean(param_1,3), iVar1 != 0)) {
-      wVar7 = pwVar5[0x96] - pwVar5[0x97];
-      pwVar5[0x99] = pwVar5[0x97];
+    iVar1 = lua_type(luaVM,3);
+    if ((iVar1 == 1) && (iVar1 = lua_toboolean(luaVM,3), iVar1 != 0)) {
+      wVar3 = chars[0x96] - chars[0x97];
+      chars[0x99] = chars[0x97];
     }
     else {
-      pwVar5[0x97] = pwVar5[0x96];
+      chars[0x97] = chars[0x96];
     }
-    pwVar5[0x98] = wVar7;
-    pwVar5[0xa0] = pwVar5[0xa0] | 2;
-    LUI_TextEdit_Utf32ToUtf8(pwVar5,pwVar5[0x96],local_298,0x25b);
-    LUI_LUIElement_SetText(pLVar3,local_298,param_1);
+    chars[0x98] = wVar3;
+    chars[0xa0] = chars[0xa0] | 2;
+    LUI_TextEdit_Utf32ToUtf8(chars,chars[0x96],local_298,0x25b);
+    LUI_LUIElement_SetText(element,local_298,luaVM);
   }
   return 0;
 }
@@ -1817,7 +1823,7 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUIElement_setDisableAfterEdit__(
 
 // 1426036B0  LUI_LuaCall_LUIElement_setDisableAfterEdit  (lui/lui_customelement_textedit.cpp:1116)
 
-int __cdecl LUI_LuaCall_LUIElement_setDisableAfterEdit(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIElement_setDisableAfterEdit(lua_State *luaVM)
 
 {
   int iVar1;
@@ -1825,44 +1831,44 @@ int __cdecl LUI_LuaCall_LUIElement_setDisableAfterEdit(lua_State *param_1)
   uint uVar3;
   bool bVar4;
   
-  iVar1 = lua_isuserdata(param_1,1);
+  iVar1 = lua_isuserdata(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 1) {
-    iVar1 = lua_type(param_1,2);
+    iVar1 = lua_type(luaVM,2);
     if (iVar1 != 1) {
                     /* WARNING: Subroutine does not return */
-      luaL_error(param_1,"%s");
+      luaL_error(luaVM,"%s");
     }
   }
   bVar4 = true;
-  iVar1 = lua_type(param_1,2);
+  iVar1 = lua_type(luaVM,2);
   if (iVar1 == 1) {
-    iVar1 = lua_toboolean(param_1,2);
+    iVar1 = lua_toboolean(luaVM,2);
     bVar4 = iVar1 == 1;
   }
-  lua_getfield(param_1,1,"m_LUITextEditField");
-  iVar1 = lua_isuserdata(param_1,-1);
+  lua_getfield(luaVM,1,"m_LUITextEditField");
+  iVar1 = lua_isuserdata(luaVM,-1);
   if (iVar1 == 0) {
-    lua_settop(param_1,-2);
+    lua_settop(luaVM,-2);
   }
   else {
-    pvVar2 = lua_touserdata(param_1,-1);
-    lua_settop(param_1,-2);
+    pvVar2 = lua_touserdata(luaVM,-1);
+    lua_settop(luaVM,-2);
     uVar3 = *(uint *)((longlong)pvVar2 + 0x280) | 8;
     if (!bVar4) {
       uVar3 = *(uint *)((longlong)pvVar2 + 0x280) & 0xfffffff7;
     }
     *(uint *)((longlong)pvVar2 + 0x280) = uVar3;
   }
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -1885,7 +1891,7 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUIElement_setTextSelectionHighli
 
 // 1426040A0  LUI_LuaCall_LUIElement_setTextSelectionHighlightColor  (lui/lui_customelement_textedit.cpp:1149)
 
-int __cdecl LUI_LuaCall_LUIElement_setTextSelectionHighlightColor(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIElement_setTextSelectionHighlightColor(lua_State *luaVM)
 
 {
   int iVar1;
@@ -1896,54 +1902,54 @@ int __cdecl LUI_LuaCall_LUIElement_setTextSelectionHighlightColor(lua_State *par
   float fVar6;
   float fVar7;
   
-  iVar1 = lua_isuserdata(param_1,1);
+  iVar1 = lua_isuserdata(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
   fVar6 = 0.0;
   fVar3 = 0.0;
-  iVar1 = lua_isnumber(param_1,2);
+  iVar1 = lua_isnumber(luaVM,2);
   fVar7 = 0.003921569;
   if (iVar1 != 0) {
-    fVar3 = lui_tonumber32(param_1,2);
+    fVar3 = lui_tonumber32(luaVM,2);
     fVar3 = fVar3 * fVar7;
   }
   fVar4 = 0.0;
-  iVar1 = lua_isnumber(param_1,3);
+  iVar1 = lua_isnumber(luaVM,3);
   if (iVar1 != 0) {
-    fVar4 = lui_tonumber32(param_1,3);
+    fVar4 = lui_tonumber32(luaVM,3);
     fVar4 = fVar4 * fVar7;
   }
   fVar5 = 0.0;
-  iVar1 = lua_isnumber(param_1,4);
+  iVar1 = lua_isnumber(luaVM,4);
   if (iVar1 != 0) {
-    fVar5 = lui_tonumber32(param_1,4);
+    fVar5 = lui_tonumber32(luaVM,4);
     fVar5 = fVar5 * fVar7;
   }
-  iVar1 = lua_isnumber(param_1,5);
+  iVar1 = lua_isnumber(luaVM,5);
   if (iVar1 != 0) {
-    fVar6 = lui_tonumber32(param_1,5);
+    fVar6 = lui_tonumber32(luaVM,5);
     fVar6 = fVar6 * fVar7;
   }
-  lua_getfield(param_1,1,"m_LUITextEditField");
-  iVar1 = lua_isuserdata(param_1,-1);
+  lua_getfield(luaVM,1,"m_LUITextEditField");
+  iVar1 = lua_isuserdata(luaVM,-1);
   if (iVar1 == 0) {
-    lua_settop(param_1,-2);
+    lua_settop(luaVM,-2);
   }
   else {
-    pvVar2 = lua_touserdata(param_1,-1);
-    lua_settop(param_1,-2);
+    pvVar2 = lua_touserdata(luaVM,-1);
+    lua_settop(luaVM,-2);
     *(float *)((longlong)pvVar2 + 0x270) = fVar3;
     *(float *)((longlong)pvVar2 + 0x274) = fVar4;
     *(float *)((longlong)pvVar2 + 0x278) = fVar5;
     *(float *)((longlong)pvVar2 + 0x27c) = fVar6;
   }
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -1966,7 +1972,7 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUIElement_setShowPassword__(void
 
 // 142603840  LUI_LuaCall_LUIElement_setShowPassword  (lui/lui_customelement_textedit.cpp:1192)
 
-int __cdecl LUI_LuaCall_LUIElement_setShowPassword(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIElement_setShowPassword(lua_State *luaVM)
 
 {
   int iVar1;
@@ -1974,44 +1980,44 @@ int __cdecl LUI_LuaCall_LUIElement_setShowPassword(lua_State *param_1)
   uint uVar3;
   bool bVar4;
   
-  iVar1 = lua_isuserdata(param_1,1);
+  iVar1 = lua_isuserdata(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 1) {
-    iVar1 = lua_type(param_1,2);
+    iVar1 = lua_type(luaVM,2);
     if (iVar1 != 1) {
                     /* WARNING: Subroutine does not return */
-      luaL_error(param_1,"%s");
+      luaL_error(luaVM,"%s");
     }
   }
   bVar4 = true;
-  iVar1 = lua_type(param_1,2);
+  iVar1 = lua_type(luaVM,2);
   if (iVar1 == 1) {
-    iVar1 = lua_toboolean(param_1,2);
+    iVar1 = lua_toboolean(luaVM,2);
     bVar4 = iVar1 == 1;
   }
-  lua_getfield(param_1,1,"m_LUITextEditField");
-  iVar1 = lua_isuserdata(param_1,-1);
+  lua_getfield(luaVM,1,"m_LUITextEditField");
+  iVar1 = lua_isuserdata(luaVM,-1);
   if (iVar1 == 0) {
-    lua_settop(param_1,-2);
+    lua_settop(luaVM,-2);
   }
   else {
-    pvVar2 = lua_touserdata(param_1,-1);
-    lua_settop(param_1,-2);
+    pvVar2 = lua_touserdata(luaVM,-1);
+    lua_settop(luaVM,-2);
     uVar3 = *(uint *)((longlong)pvVar2 + 0x280) | 2;
     if (!bVar4) {
       uVar3 = *(uint *)((longlong)pvVar2 + 0x280) & 0xfffffffd;
     }
     *(uint *)((longlong)pvVar2 + 0x280) = uVar3;
   }
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }

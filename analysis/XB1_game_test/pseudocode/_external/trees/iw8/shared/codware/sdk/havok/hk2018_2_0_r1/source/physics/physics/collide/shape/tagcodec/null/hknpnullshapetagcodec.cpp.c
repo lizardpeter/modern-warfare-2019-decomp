@@ -19,10 +19,10 @@ hknpNullShapeTagCodec::hknpNullShapeTagCodec(hknpNullShapeTagCodec *this)
 
 void __thiscall
 hknpNullShapeTagCodec::decode
-          (hknpNullShapeTagCodec *this,ushort param_1,Enum param_2,hknpBody *param_3,
-          hknpShape *param_4,hknpShape *param_5,
-          hkHandle<unsigned_int,4294967295,hknpShapeKeyDiscriminant> param_6,hknpShape *param_7,
-          hknpQueryFilterData *param_8)
+          (hknpNullShapeTagCodec *this,ushort shapeTag,Enum queryType,hknpBody *body,
+          hknpShape *rootShape,hknpShape *parentShape,
+          hkHandle<unsigned_int,4294967295,hknpShapeKeyDiscriminant> shapeKey,hknpShape *shape,
+          hknpQueryFilterData *decodedDataOut)
 
 {
   return;

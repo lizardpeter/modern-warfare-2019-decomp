@@ -40,7 +40,7 @@ void __thiscall bdLinkable::~bdLinkable(bdLinkable *this)
 
 // 1437302D0  link  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdplatform/bdplatformpatterns/bdlinkable.cpp:24)
 
-void __thiscall bdLinkable::link(bdLinkable *this,bdLinkable **param_1)
+void __thiscall bdLinkable::link(bdLinkable *this,bdLinkable **head)
 
 {
   bdLinkable **ppbVar1;
@@ -59,14 +59,14 @@ void __thiscall bdLinkable::link(bdLinkable *this,bdLinkable **param_1)
   this->m_previous = (bdLinkable *)0x0;
   this->m_next = (bdLinkable *)0x0;
   this->m_headPtr = (bdLinkable **)0x0;
-  if (param_1 != (bdLinkable **)0x0) {
-    pbVar2 = *param_1;
+  if (head != (bdLinkable **)0x0) {
+    pbVar2 = *head;
     this->m_next = pbVar2;
     if (pbVar2 != (bdLinkable *)0x0) {
       pbVar2->m_previous = this;
     }
-    *param_1 = this;
-    this->m_headPtr = param_1;
+    *head = this;
+    this->m_headPtr = head;
   }
   return;
 }
@@ -107,7 +107,7 @@ bdLinkable * __thiscall bdLinkable::getNext(bdLinkable *this)
 
 // 1437302A0  find  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdplatform/bdplatformpatterns/bdlinkable.cpp:82)
 
-bool __cdecl bdLinkable::find(bdLinkable *param_1,bdLinkable *param_2)
+bool __cdecl bdLinkable::find(bdLinkable *list,bdLinkable *link)
 
 {
   bool bVar1;
@@ -115,12 +115,12 @@ bool __cdecl bdLinkable::find(bdLinkable *param_1,bdLinkable *param_2)
   
   bVar1 = false;
   do {
-    if (param_1 == (bdLinkable *)0x0) {
+    if (list == (bdLinkable *)0x0) {
       return bVar1;
     }
-    bVar1 = param_1 == param_2;
-    bVar2 = param_1 != param_2;
-    param_1 = param_1->m_next;
+    bVar1 = list == link;
+    bVar2 = list != link;
+    list = list->m_next;
   } while (bVar2);
   return bVar1;
 }

@@ -6,7 +6,7 @@
 /* WARNING: Enum "bdMimeType": Some values do not have unique names */
 
 bdHandleStatus __thiscall
-bdRESTResponse::handleReplySuccess(bdRESTResponse *this,bdRESTResponseMessage *param_1)
+bdRESTResponse::handleReplySuccess(bdRESTResponse *this,bdRESTResponseMessage *__formal)
 
 {
   return BD_NOT_HANDLED;
@@ -19,7 +19,7 @@ bdRESTResponse::handleReplySuccess(bdRESTResponse *this,bdRESTResponseMessage *p
 /* WARNING: Enum "bdMimeType": Some values do not have unique names */
 
 bdHandleStatus __thiscall
-bdRESTResponse::handleReplyError(bdRESTResponse *this,bdRESTResponseMessage *param_1)
+bdRESTResponse::handleReplyError(bdRESTResponse *this,bdRESTResponseMessage *__formal)
 
 {
   return BD_NOT_HANDLED;
@@ -43,10 +43,10 @@ bdRESTResponse::getErrorMap(bdRESTResponse *this,bdRESTErrorMap *__return_storag
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __thiscall bdRESTResponse::setTaskErrorCode(bdRESTResponse *this,bdLobbyErrorCode param_1)
+void __thiscall bdRESTResponse::setTaskErrorCode(bdRESTResponse *this,bdLobbyErrorCode errorCode)
 
 {
-  this->m_bdrest_handlerErrorCode = param_1;
+  this->m_bdrest_handlerErrorCode = errorCode;
   this->m_bdrest_handlerSetErrorCode = true;
   return;
 }
@@ -141,27 +141,27 @@ void __thiscall bdRESTResponse::reset(bdRESTResponse *this)
 
 // 1435AE530  setStatus  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdrestrequestmanager/bdrestresponse.cpp:75)
 
-void __thiscall bdRESTLegacyTask::setStatus(bdRESTLegacyTask *this,bdStatus param_1)
+void __thiscall bdRESTLegacyTask::setStatus(bdRESTLegacyTask *this,bdStatus status)
 
 {
-  *(bdStatus *)&this->field_0x1c = param_1;
+  *(bdStatus *)&this->field_0x1c = status;
   return;
 }
 
 
 // 1435AE520  setRequestTimeout  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdrestrequestmanager/bdrestresponse.cpp:80)
 
-void __thiscall bdRESTLegacyTask::setRequestTimeout(bdRESTLegacyTask *this,float param_1)
+void __thiscall bdRESTLegacyTask::setRequestTimeout(bdRESTLegacyTask *this,float timeout)
 
 {
-  *(float *)&this->field_0x18 = param_1;
+  *(float *)&this->field_0x18 = timeout;
   return;
 }
 
 
 // 1435AE550  setTimeout  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdrestrequestmanager/bdrestresponse.cpp:85)
 
-void __thiscall bdRESTLegacyTask::setTimeout(bdRESTLegacyTask *this,float param_1)
+void __thiscall bdRESTLegacyTask::setTimeout(bdRESTLegacyTask *this,float __formal)
 
 {
   bdHandleAssert(false,"false",

@@ -4,8 +4,8 @@
 
 hknpCollisionShapeKeyArrayCache * __cdecl
 hknpCollisionShapeKeyArrayCache::construct
-          (hkHandle<unsigned_int,4294967295,hknpShapeKeyDiscriminant> *param_1,int param_2,
-          hknpCollisionCacheWriter *param_3)
+          (hkHandle<unsigned_int,4294967295,hknpShapeKeyDiscriminant> *keys,int numKeys,
+          hknpCollisionCacheWriter *cacheWriterInOut)
 
 {
   undefined1 auVar1 [16];
@@ -13,18 +13,19 @@ hknpCollisionShapeKeyArrayCache::construct
   uint uVar3;
   int iVar4;
   
-  auVar1 = vpminsd_avx(ZEXT416(param_2 - 1),ZEXT416(0x1d5));
+  auVar1 = vpminsd_avx(ZEXT416(numKeys - 1),ZEXT416(0x1d5));
   auVar1 = vpmaxsd_avx(ZEXT416(0),ZEXT416(auVar1._0_4_));
   uVar3 = (auVar1._0_4_ * 4 + 0x1cU & 0xfffffff0) + 0x10;
-  if ((int)(*(int *)&param_3->field_0x18 + uVar3) < 0xee1) {
+  if ((int)(*(int *)&cacheWriterInOut->field_0x18 + uVar3) < 0xee1) {
     phVar2 = (hknpCollisionShapeKeyArrayCache *)
-             (*(longlong *)&param_3->field_0x10 + 0x20 + (longlong)*(int *)&param_3->field_0x18);
+             (*(longlong *)&cacheWriterInOut->field_0x10 + 0x20 +
+             (longlong)*(int *)&cacheWriterInOut->field_0x18);
   }
   else {
-    phVar2 = hkBlockStream::Writer::allocateAndAccessNewBlock((Writer *)param_3);
+    phVar2 = hkBlockStream::Writer::allocateAndAccessNewBlock((Writer *)cacheWriterInOut);
   }
   phVar2->field_0x8 = 8;
-  auVar1 = vpminsd_avx(ZEXT416((uint)param_2),ZEXT416(0x1d6));
+  auVar1 = vpminsd_avx(ZEXT416((uint)numKeys),ZEXT416(0x1d6));
   iVar4 = auVar1._0_4_;
   phVar2->field_0x9 = (char)(uVar3 >> 4);
   *(undefined4 *)&phVar2->field_0xa = 0;
@@ -32,10 +33,10 @@ hknpCollisionShapeKeyArrayCache::construct
   phVar2->m_numKeys = iVar4;
   phVar2->m_capacity = iVar4;
   if (0 < iVar4) {
-    memcpy(&phVar2->m_firstKey,param_1,(longlong)iVar4 << 2);
+    memcpy(&phVar2->m_firstKey,keys,(longlong)iVar4 << 2);
   }
-  *(uint *)&param_3->field_0x18 = *(int *)&param_3->field_0x18 + uVar3;
-  *(int *)&param_3->field_0x1c = *(int *)&param_3->field_0x1c + 1;
+  *(uint *)&cacheWriterInOut->field_0x18 = *(int *)&cacheWriterInOut->field_0x18 + uVar3;
+  *(int *)&cacheWriterInOut->field_0x1c = *(int *)&cacheWriterInOut->field_0x1c + 1;
   return phVar2;
 }
 
@@ -48,8 +49,8 @@ hknpCollisionShapeKeyArrayCache::construct
 
 void __thiscall
 hknpCollisionCache::destructAndKillJacobian
-          (hknpCollisionCache *this,hknpSimulationThreadContext *param_1,
-          hknpCollisionCacheBatchConsumer *param_2,hknpBodyId param_3,hknpBodyId param_4)
+          (hknpCollisionCache *this,hknpSimulationThreadContext *tl,
+          hknpCollisionCacheBatchConsumer *childCacheConsumer,hknpBodyId bodyIdA,hknpBodyId bodyIdB)
 
 {
   hknpCollisionDetector *phVar1;
@@ -63,14 +64,14 @@ hknpCollisionCache::destructAndKillJacobian
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStack_a8;
-  hknpModifierSharedData::initSt(&local_58,(hknpWorld *)param_1->m_world);
+  hknpModifierSharedData::initSt(&local_58,(hknpWorld *)tl->m_world);
   local_68 = 0xffffffff;
   local_70 = 0xffffffff;
-  phVar1 = param_1->m_modifierManager->m_collisionDetectors[(this->m_type).m_storage];
-  local_78 = param_4.m_serialAndIndex;
-  local_88 = param_2;
-  local_80 = param_3.m_serialAndIndex;
-  (**(code **)(phVar1->_padding_ + 0x18))(phVar1,param_1,&local_58,this);
+  phVar1 = tl->m_modifierManager->m_collisionDetectors[(this->m_type).m_storage];
+  local_78 = bodyIdB.m_serialAndIndex;
+  local_88 = childCacheConsumer;
+  local_80 = bodyIdA.m_serialAndIndex;
+  (**(code **)(phVar1->_padding_ + 0x18))(phVar1,tl,&local_58,this);
   return;
 }
 
@@ -88,11 +89,12 @@ void __thiscall hknpCollisionCache::checkDeterminism(hknpCollisionCache *this)
 
 void __thiscall
 hknpCollisionCacheStreams::init
-          (hknpCollisionCacheStreams *this,hkThreadLocalBlockStreamAllocator *param_1,char *param_2)
+          (hknpCollisionCacheStreams *this,hkThreadLocalBlockStreamAllocator *tlAllocator,
+          char *debugName)
 
 {
-  hkBlockStream::init((hkBlockStream *)this,param_1,param_2);
-  hkBlockStream::init((hkBlockStream *)&this->m_children,param_1,param_2);
+  hkBlockStream::init((hkBlockStream *)this,tlAllocator,debugName);
+  hkBlockStream::init((hkBlockStream *)&this->m_children,tlAllocator,debugName);
   return;
 }
 
@@ -101,11 +103,11 @@ hknpCollisionCacheStreams::init
 
 void __thiscall
 hknpCollisionCacheStreams::reset
-          (hknpCollisionCacheStreams *this,hkThreadLocalBlockStreamAllocator *param_1)
+          (hknpCollisionCacheStreams *this,hkThreadLocalBlockStreamAllocator *tlAllocator)
 
 {
-  hkBlockStream::reset((hkBlockStream *)this,param_1);
-  hkBlockStream::reset((hkBlockStream *)&this->m_children,param_1);
+  hkBlockStream::reset((hkBlockStream *)this,tlAllocator);
+  hkBlockStream::reset((hkBlockStream *)&this->m_children,tlAllocator);
   return;
 }
 
@@ -114,11 +116,11 @@ hknpCollisionCacheStreams::reset
 
 void __thiscall
 hknpCollisionCacheStreams::clear
-          (hknpCollisionCacheStreams *this,hkThreadLocalBlockStreamAllocator *param_1)
+          (hknpCollisionCacheStreams *this,hkThreadLocalBlockStreamAllocator *tlAllocator)
 
 {
-  hkBlockStream::clear((hkBlockStream *)this,param_1);
-  hkBlockStream::clear((hkBlockStream *)&this->m_children,param_1);
+  hkBlockStream::clear((hkBlockStream *)this,tlAllocator);
+  hkBlockStream::clear((hkBlockStream *)&this->m_children,tlAllocator);
   return;
 }
 
@@ -127,13 +129,13 @@ hknpCollisionCacheStreams::clear
 
 void __thiscall
 hknpCollisionCacheStreams::append
-          (hknpCollisionCacheStreams *this,hkThreadLocalBlockStreamAllocator *param_1,
-          hknpCollisionCacheStreams *param_2)
+          (hknpCollisionCacheStreams *this,hkThreadLocalBlockStreamAllocator *tlAllocator,
+          hknpCollisionCacheStreams *in)
 
 {
-  hkBlockStream::append((hkBlockStream *)this,param_1,(hkBlockStream *)param_2);
+  hkBlockStream::append((hkBlockStream *)this,tlAllocator,(hkBlockStream *)in);
   hkBlockStream::append
-            ((hkBlockStream *)&this->m_children,param_1,(hkBlockStream *)&param_2->m_children);
+            ((hkBlockStream *)&this->m_children,tlAllocator,(hkBlockStream *)&in->m_children);
   return;
 }
 
@@ -142,15 +144,15 @@ hknpCollisionCacheStreams::append
 
 void __thiscall
 hknpCollisionCacheStreams::clearAndSteal
-          (hknpCollisionCacheStreams *this,hkThreadLocalBlockStreamAllocator *param_1,
-          hknpCollisionCacheStreams *param_2)
+          (hknpCollisionCacheStreams *this,hkThreadLocalBlockStreamAllocator *tlAllocator,
+          hknpCollisionCacheStreams *in)
 
 {
-  hkBlockStream::clear((hkBlockStream *)this,param_1);
-  hkBlockStream::append((hkBlockStream *)this,param_1,(hkBlockStream *)param_2);
-  hkBlockStream::clear((hkBlockStream *)&this->m_children,param_1);
+  hkBlockStream::clear((hkBlockStream *)this,tlAllocator);
+  hkBlockStream::append((hkBlockStream *)this,tlAllocator,(hkBlockStream *)in);
+  hkBlockStream::clear((hkBlockStream *)&this->m_children,tlAllocator);
   hkBlockStream::append
-            ((hkBlockStream *)&this->m_children,param_1,(hkBlockStream *)&param_2->m_children);
+            ((hkBlockStream *)&this->m_children,tlAllocator,(hkBlockStream *)&in->m_children);
   return;
 }
 
@@ -159,8 +161,8 @@ hknpCollisionCacheStreams::clearAndSteal
 
 void __thiscall
 hknpCollisionCacheStreams::setFromCopy
-          (hknpCollisionCacheStreams *this,hknpModifierManager *param_1,
-          hkThreadLocalBlockStreamAllocator *param_2,hknpCollisionCacheStreams *param_3)
+          (hknpCollisionCacheStreams *this,hknpModifierManager *modMgr,
+          hkThreadLocalBlockStreamAllocator *tlAllocator,hknpCollisionCacheStreams *in)
 
 {
   byte *pbVar1;
@@ -175,16 +177,17 @@ hknpCollisionCacheStreams::setFromCopy
   Writer local_70;
   Writer local_48;
   
-  hkBlockStream::reset((hkBlockStream *)this,param_2);
-  hkBlockStream::reset((hkBlockStream *)&this->m_children,param_2);
-  if (*(int *)&(param_3->m_caches).field_0x8 != 0) {
+  hkBlockStream::reset((hkBlockStream *)this,tlAllocator);
+  hkBlockStream::reset((hkBlockStream *)&this->m_children,tlAllocator);
+  if (*(int *)&(in->m_caches).field_0x8 != 0) {
     local_70.m_accessSize.member = 0;
     local_70.m_blockStream = (hkBlockStream *)0x0;
-    hkBlockStream::Writer::setToEndOfStream(&local_70,param_2,(hkBlockStream *)this);
+    hkBlockStream::Writer::setToEndOfStream(&local_70,tlAllocator,(hkBlockStream *)this);
     local_48.m_accessSize.member = 0;
     local_48.m_blockStream = (hkBlockStream *)0x0;
-    hkBlockStream::Writer::setToEndOfStream(&local_48,param_2,(hkBlockStream *)&this->m_children);
-    hkBlockStream::Reader::setToStartOfStream(&local_88,(hkBlockStream *)param_3);
+    hkBlockStream::Writer::setToEndOfStream
+              (&local_48,tlAllocator,(hkBlockStream *)&this->m_children);
+    hkBlockStream::Reader::setToStartOfStream(&local_88,(hkBlockStream *)in);
     pcVar7 = local_88.m_currentByteLocation;
     while (pcVar7 != (char *)0x0) {
       uVar6 = (uint)(byte)pcVar7[9];
@@ -205,7 +208,7 @@ hknpCollisionCacheStreams::setFromCopy
         *(undefined8 *)(pcVar7 + lVar5 + 8) = uVar3;
         pcVar7 = pcVar7 + 0x10;
       } while (0 < (int)uVar6);
-      phVar2 = param_1->m_collisionDetectors[puVar4[8]];
+      phVar2 = modMgr->m_collisionDetectors[puVar4[8]];
       if ((puVar4[8] == 2) && (2 < puVar4[9])) {
         puVar4[0x28] = '\0';
         puVar4[0x29] = '\0';

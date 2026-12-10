@@ -2,7 +2,7 @@
 
 // 14377E020  DLog_Serialize_JsonValue  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_serializers.cpp:28)
 
-bool __cdecl DLog_Serialize_JsonValue(DLogReadContext *param_1,JsonSerializer *param_2)
+bool __cdecl DLog_Serialize_JsonValue(DLogReadContext *context,JsonSerializer *s)
 
 {
   char *pcVar1;
@@ -10,45 +10,45 @@ bool __cdecl DLog_Serialize_JsonValue(DLogReadContext *param_1,JsonSerializer *p
   longlong lVar3;
   undefined4 uVar4;
   char *pcVar5;
-  undefined8 uVar6;
+  undefined8 name;
   DLogCmd local_48;
   
-  DLog_GetNextCmd(param_1,&local_48);
+  DLog_GetNextCmd(context,&local_48);
   if (local_48.type == DLOG_CMD_EVENT) {
-    JsonSerializer::BeginObject(param_2,local_48.field1_0x8.event.name);
-    bVar2 = DLog_GetNextCmdType(param_1,DLOG_CMD_EVENT_END);
+    JsonSerializer::BeginObject(s,local_48.field1_0x8.event.name);
+    bVar2 = DLog_GetNextCmdType(context,DLOG_CMD_EVENT_END);
     while (!bVar2) {
-      DLog_Serialize_JsonValue(param_1,param_2);
-      bVar2 = DLog_GetNextCmdType(param_1,DLOG_CMD_EVENT_END);
+      DLog_Serialize_JsonValue(context,s);
+      bVar2 = DLog_GetNextCmdType(context,DLOG_CMD_EVENT_END);
     }
 LAB_14377e10f:
-    JsonSerializer::EndObject(param_2);
+    JsonSerializer::EndObject(s);
     return true;
   }
   if (local_48.type == DLOG_CMD_ROW_ARRAY) {
-    JsonSerializer::BeginArray(param_2,local_48.field1_0x8.event.name);
-    bVar2 = DLog_GetNextCmdType(param_1,DLOG_CMD_ROW_ARRAY_END);
+    JsonSerializer::BeginArray(s,local_48.field1_0x8.event.name);
+    bVar2 = DLog_GetNextCmdType(context,DLOG_CMD_ROW_ARRAY_END);
     if (!bVar2) {
       do {
-        DLog_Serialize_JsonValue(param_1,param_2);
-        bVar2 = DLog_GetNextCmdType(param_1,DLOG_CMD_ROW_ARRAY_END);
+        DLog_Serialize_JsonValue(context,s);
+        bVar2 = DLog_GetNextCmdType(context,DLOG_CMD_ROW_ARRAY_END);
       } while (!bVar2);
-      JsonSerializer::EndArray(param_2);
+      JsonSerializer::EndArray(s);
       return true;
     }
   }
   else {
     if (local_48.type == DLOG_CMD_ROW) {
       if (local_48.field1_0x8.row.arrayIndex < 0) {
-        JsonSerializer::BeginObject(param_2,local_48.field1_0x8.event.name);
+        JsonSerializer::BeginObject(s,local_48.field1_0x8.event.name);
       }
       else {
-        JsonSerializer::BeginObject(param_2);
+        JsonSerializer::BeginObject(s);
       }
-      bVar2 = DLog_GetNextCmdType(param_1,DLOG_CMD_ROW_END);
+      bVar2 = DLog_GetNextCmdType(context,DLOG_CMD_ROW_END);
       while (!bVar2) {
-        DLog_Serialize_JsonValue(param_1,param_2);
-        bVar2 = DLog_GetNextCmdType(param_1,DLOG_CMD_ROW_END);
+        DLog_Serialize_JsonValue(context,s);
+        bVar2 = DLog_GetNextCmdType(context,DLOG_CMD_ROW_END);
       }
       goto LAB_14377e10f;
     }
@@ -62,86 +62,85 @@ LAB_14377e10f:
       return false;
     }
     pcVar5 = (char *)0x0;
-    uVar6 = local_48.field1_0x8.event.name;
+    name = local_48.field1_0x8.event.name;
     uVar4 = 1;
     if (-1 < local_48.field1_0x8.column.arrayCount) {
-      JsonSerializer::BeginArray(param_2,local_48.field1_0x8.event.name);
-      uVar6 = pcVar5;
+      JsonSerializer::BeginArray(s,local_48.field1_0x8.event.name);
+      name = pcVar5;
       uVar4 = local_48.field1_0x8.column.arrayCount;
     }
     if (0 < (int)uVar4) {
       do {
         switch(local_48.field1_0x8.row.arrayIndex & 0xff) {
         case 3:
-          JsonSerializer::Null(param_2,(char *)uVar6);
+          JsonSerializer::Null(s,(char *)name);
           break;
         case 4:
           JsonSerializer::Bool
-                    (param_2,(char *)uVar6,
-                     pcVar5[(longlong)local_48.field1_0x8.column.field4_0x18] != '\0');
+                    (s,(char *)name,pcVar5[(longlong)local_48.field1_0x8.column.field4_0x18] != '\0'
+                    );
           break;
         case 5:
           JsonSerializer::Float
-                    (param_2,(char *)uVar6,
+                    (s,(char *)name,
                      (double)*(float *)((longlong)local_48.field1_0x8.column.field4_0x18 +
                                        (longlong)pcVar5 * 4));
           break;
         case 6:
           JsonSerializer::Float
-                    (param_2,(char *)uVar6,
+                    (s,(char *)name,
                      *(double *)
                       ((longlong)local_48.field1_0x8.column.field4_0x18 + (longlong)pcVar5 * 8));
           break;
         case 7:
-          JsonSerializer::Int(param_2,(char *)uVar6,
+          JsonSerializer::Int(s,(char *)name,
                               (longlong)pcVar5[(longlong)local_48.field1_0x8.column.field4_0x18]);
           break;
         case 8:
-          JsonSerializer::Int(param_2,(char *)uVar6,
+          JsonSerializer::Int(s,(char *)name,
                               (longlong)
                               *(short *)((longlong)local_48.field1_0x8.column.field4_0x18 +
                                         (longlong)pcVar5 * 2));
           break;
         case 9:
-          JsonSerializer::Int(param_2,(char *)uVar6,
+          JsonSerializer::Int(s,(char *)name,
                               (longlong)
                               (int)*(uint *)((longlong)local_48.field1_0x8.column.field4_0x18 +
                                             (longlong)pcVar5 * 4));
           break;
         case 10:
-          JsonSerializer::Int(param_2,(char *)uVar6,
+          JsonSerializer::Int(s,(char *)name,
                               *(long64 *)
                                ((longlong)local_48.field1_0x8.column.field4_0x18 +
                                (longlong)pcVar5 * 8));
           break;
         case 0xb:
           JsonSerializer::UInt
-                    (param_2,(char *)uVar6,
+                    (s,(char *)name,
                      (ulonglong)(byte)pcVar5[(longlong)local_48.field1_0x8.column.field4_0x18]);
           break;
         case 0xc:
           JsonSerializer::UInt
-                    (param_2,(char *)uVar6,
+                    (s,(char *)name,
                      (ulonglong)
                      *(ushort *)
                       ((longlong)local_48.field1_0x8.column.field4_0x18 + (longlong)pcVar5 * 2));
           break;
         case 0xd:
           JsonSerializer::UInt
-                    (param_2,(char *)uVar6,
+                    (s,(char *)name,
                      (ulonglong)
                      *(uint *)((longlong)local_48.field1_0x8.column.field4_0x18 +
                               (longlong)pcVar5 * 4));
           break;
         case 0xe:
           JsonSerializer::UInt
-                    (param_2,(char *)uVar6,
+                    (s,(char *)name,
                      *(ulong64 *)
                       ((longlong)local_48.field1_0x8.column.field4_0x18 + (longlong)pcVar5 * 8));
           break;
         case 0xf:
-          JsonSerializer::String
-                    (param_2,(char *)uVar6,(char *)local_48.field1_0x8.column.field4_0x18);
+          JsonSerializer::String(s,(char *)name,(char *)local_48.field1_0x8.column.field4_0x18);
           lVar3 = -1;
           do {
             pcVar1 = (undefined1 *)((longlong)local_48.field1_0x8.column.field4_0x18 + 1) + lVar3;
@@ -153,8 +152,7 @@ LAB_14377e10f:
           break;
         case 0x10:
           JsonSerializer::Bytes
-                    (param_2,(char *)uVar6,
-                     (uchar *)((longlong)local_48.field1_0x8.column.field4_0x18 + 4),
+                    (s,(char *)name,(uchar *)((longlong)local_48.field1_0x8.column.field4_0x18 + 4),
                      (ulonglong)*(uint *)local_48.field1_0x8.column.field4_0x18);
           break;
         default:
@@ -169,7 +167,7 @@ LAB_14377e10f:
       return true;
     }
   }
-  JsonSerializer::EndArray(param_2);
+  JsonSerializer::EndArray(s);
   return true;
 }
 
@@ -180,7 +178,7 @@ LAB_14377e10f:
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 int __cdecl
-DLog_Serialize_Json(DLogReadContext *param_1,DLogEventInfo *param_2,void *param_3,int param_4)
+DLog_Serialize_Json(DLogReadContext *context,DLogEventInfo *eventInfo,void *buffer,int bufferSize)
 
 {
   ulong64 uVar1;
@@ -189,14 +187,14 @@ DLog_Serialize_Json(DLogReadContext *param_1,DLogEventInfo *param_2,void *param_
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_138;
-  JsonSerializer::JsonSerializer(&local_118,(char *)0x0,param_3,(longlong)param_4);
+  JsonSerializer::JsonSerializer(&local_118,(char *)0x0,buffer,(longlong)bufferSize);
   JsonSerializer::BeginObject(&local_118);
-  DLog_Serialize_JsonValue(param_1,&local_118);
+  DLog_Serialize_JsonValue(context,&local_118);
   JsonSerializer::EndObject(&local_118);
   uVar1 = JsonSerializer::Size(&local_118);
-  *(undefined1 *)(uVar1 + (longlong)param_3) = 10;
+  *(undefined1 *)(uVar1 + (longlong)buffer) = 10;
   uVar1 = JsonSerializer::Size(&local_118);
-  *(undefined1 *)(uVar1 + 1 + (longlong)param_3) = 0;
+  *(undefined1 *)(uVar1 + 1 + (longlong)buffer) = 0;
   uVar1 = JsonSerializer::Size(&local_118);
   return (int)uVar1 + 1;
 }
@@ -205,7 +203,7 @@ DLog_Serialize_Json(DLogReadContext *param_1,DLogEventInfo *param_2,void *param_
 // 14377E9A0  DLog_Serialize_ProtobufValue  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_serializers.cpp:164)
 
 int __cdecl
-DLog_Serialize_ProtobufValue(DLogReadContext *param_1,ProtobufSerializer *param_2,int param_3)
+DLog_Serialize_ProtobufValue(DLogReadContext *context,ProtobufSerializer *s,int columnIndexOffset)
 
 {
   char *pcVar1;
@@ -216,88 +214,88 @@ DLog_Serialize_ProtobufValue(DLogReadContext *param_1,ProtobufSerializer *param_
   undefined4 uVar6;
   longlong lVar7;
   int iVar8;
-  undefined8 uVar9;
+  undefined8 value;
   DLogCmd local_48;
   
-  DLog_GetNextCmd(param_1,&local_48);
+  DLog_GetNextCmd(context,&local_48);
   uVar2 = local_48.field1_0x8.column.type;
   if (local_48.type == DLOG_CMD_ROW_ARRAY) {
-    bVar3 = DLog_GetNextCmdType(param_1,DLOG_CMD_ROW_ARRAY_END);
+    bVar3 = DLog_GetNextCmdType(context,DLOG_CMD_ROW_ARRAY_END);
     while (!bVar3) {
-      DLog_Serialize_ProtobufValue(param_1,param_2,0);
-      bVar3 = DLog_GetNextCmdType(param_1,DLOG_CMD_ROW_ARRAY_END);
+      DLog_Serialize_ProtobufValue(context,s,0);
+      bVar3 = DLog_GetNextCmdType(context,DLOG_CMD_ROW_ARRAY_END);
     }
   }
   else if (local_48.type == DLOG_CMD_ROW) {
-    ProtobufSerializer::BeginMessage(param_2,(longlong)(local_48.field1_0x8.event.index + 1));
-    bVar3 = DLog_GetNextCmdType(param_1,DLOG_CMD_ROW_END);
+    ProtobufSerializer::BeginMessage(s,(longlong)(local_48.field1_0x8.event.index + 1));
+    bVar3 = DLog_GetNextCmdType(context,DLOG_CMD_ROW_END);
     while (!bVar3) {
-      DLog_Serialize_ProtobufValue(param_1,param_2,0);
-      bVar3 = DLog_GetNextCmdType(param_1,DLOG_CMD_ROW_END);
+      DLog_Serialize_ProtobufValue(context,s,0);
+      bVar3 = DLog_GetNextCmdType(context,DLOG_CMD_ROW_END);
     }
-    ProtobufSerializer::EndMessage(param_2);
+    ProtobufSerializer::EndMessage(s);
   }
   else if (local_48.type == DLOG_CMD_COLUMN) {
-    iVar8 = local_48.field1_0x8.event.index + 1 + param_3;
+    iVar8 = local_48.field1_0x8.event.index + 1 + columnIndexOffset;
     uVar6 = 1;
     if ((-1 < local_48.field1_0x8.column.arrayCount) &&
        (uVar6 = local_48.field1_0x8.column.arrayCount,
        1 < (byte)(local_48.field1_0x8.column.type - DLOG_TYPE_STRING))) {
-      ProtobufSerializer::BeginPacked(param_2,(longlong)iVar8);
+      ProtobufSerializer::BeginPacked(s,(longlong)iVar8);
     }
     if (0 < (int)uVar6) {
       lVar7 = 0;
-      uVar9 = local_48.field1_0x8.column.field4_0x18;
+      value = local_48.field1_0x8.column.field4_0x18;
       do {
         switch(uVar2) {
         case 3:
           break;
         case 4:
-          ProtobufSerializer::Bool(param_2,(longlong)iVar8,*(uchar *)(uVar9 + lVar7) != '\0');
-          uVar9 = local_48.field1_0x8.column.field4_0x18;
+          ProtobufSerializer::Bool(s,(longlong)iVar8,*(uchar *)(value + lVar7) != '\0');
+          value = local_48.field1_0x8.column.field4_0x18;
           break;
         case 5:
-          ProtobufSerializer::Float32(param_2,(longlong)iVar8,*(float *)(uVar9 + lVar7 * 4));
-          uVar9 = local_48.field1_0x8.column.field4_0x18;
+          ProtobufSerializer::Float32(s,(longlong)iVar8,*(float *)(value + lVar7 * 4));
+          value = local_48.field1_0x8.column.field4_0x18;
           break;
         case 6:
-          ProtobufSerializer::Float64(param_2,(longlong)iVar8,*(double *)(uVar9 + lVar7 * 8));
-          uVar9 = local_48.field1_0x8.column.field4_0x18;
+          ProtobufSerializer::Float64(s,(longlong)iVar8,*(double *)(value + lVar7 * 8));
+          value = local_48.field1_0x8.column.field4_0x18;
           break;
         case 7:
-          ProtobufSerializer::Int32(param_2,(longlong)iVar8,(int)*(char *)(uVar9 + lVar7));
-          uVar9 = local_48.field1_0x8.column.field4_0x18;
+          ProtobufSerializer::Int32(s,(longlong)iVar8,(int)*(char *)(value + lVar7));
+          value = local_48.field1_0x8.column.field4_0x18;
           break;
         case 8:
-          ProtobufSerializer::Int32(param_2,(longlong)iVar8,(int)*(short *)(uVar9 + lVar7 * 2));
-          uVar9 = local_48.field1_0x8.column.field4_0x18;
+          ProtobufSerializer::Int32(s,(longlong)iVar8,(int)*(short *)(value + lVar7 * 2));
+          value = local_48.field1_0x8.column.field4_0x18;
           break;
         case 9:
-          ProtobufSerializer::Int32(param_2,(longlong)iVar8,*(int *)(uVar9 + lVar7 * 4));
-          uVar9 = local_48.field1_0x8.column.field4_0x18;
+          ProtobufSerializer::Int32(s,(longlong)iVar8,*(int *)(value + lVar7 * 4));
+          value = local_48.field1_0x8.column.field4_0x18;
           break;
         case 10:
-          ProtobufSerializer::Int64(param_2,(longlong)iVar8,*(long64 *)(uVar9 + lVar7 * 8));
-          uVar9 = local_48.field1_0x8.column.field4_0x18;
+          ProtobufSerializer::Int64(s,(longlong)iVar8,*(long64 *)(value + lVar7 * 8));
+          value = local_48.field1_0x8.column.field4_0x18;
           break;
         case 0xb:
-          ProtobufSerializer::UInt32(param_2,(longlong)iVar8,(uint)*(byte *)(uVar9 + lVar7));
-          uVar9 = local_48.field1_0x8.column.field4_0x18;
+          ProtobufSerializer::UInt32(s,(longlong)iVar8,(uint)*(byte *)(value + lVar7));
+          value = local_48.field1_0x8.column.field4_0x18;
           break;
         case 0xc:
-          ProtobufSerializer::UInt32(param_2,(longlong)iVar8,(uint)*(ushort *)(uVar9 + lVar7 * 2));
-          uVar9 = local_48.field1_0x8.column.field4_0x18;
+          ProtobufSerializer::UInt32(s,(longlong)iVar8,(uint)*(ushort *)(value + lVar7 * 2));
+          value = local_48.field1_0x8.column.field4_0x18;
           break;
         case 0xd:
-          ProtobufSerializer::UInt32(param_2,(longlong)iVar8,*(uint *)(uVar9 + lVar7 * 4));
-          uVar9 = local_48.field1_0x8.column.field4_0x18;
+          ProtobufSerializer::UInt32(s,(longlong)iVar8,*(uint *)(value + lVar7 * 4));
+          value = local_48.field1_0x8.column.field4_0x18;
           break;
         case 0xe:
-          ProtobufSerializer::UInt64(param_2,(longlong)iVar8,*(ulong64 *)(uVar9 + lVar7 * 8));
-          uVar9 = local_48.field1_0x8.column.field4_0x18;
+          ProtobufSerializer::UInt64(s,(longlong)iVar8,*(ulong64 *)(value + lVar7 * 8));
+          value = local_48.field1_0x8.column.field4_0x18;
           break;
         case 0xf:
-          ProtobufSerializer::String(param_2,(longlong)iVar8,(char *)uVar9);
+          ProtobufSerializer::String(s,(longlong)iVar8,(char *)value);
           lVar4 = -1;
           do {
             pcVar1 = (undefined1 *)((longlong)local_48.field1_0x8.column.field4_0x18 + 1) + lVar4;
@@ -306,29 +304,29 @@ DLog_Serialize_ProtobufValue(DLogReadContext *param_1,ProtobufSerializer *param_
           local_48.field1_0x8.column.field4_0x18 =
                (DLogCmdColumn_u_24)
                ((undefined1 *)((longlong)local_48.field1_0x8.column.field4_0x18 + 1) + lVar4);
-          uVar9 = local_48.field1_0x8.column.field4_0x18.u8;
+          value = local_48.field1_0x8.column.field4_0x18.u8;
           break;
         case 0x10:
           ProtobufSerializer::Bytes
-                    (param_2,(longlong)iVar8,((<unnamed_type_bytes> *)uVar9)->data,
-                     (ulonglong)*(uint *)uVar9);
-          uVar9 = local_48.field1_0x8.column.field4_0x18;
+                    (s,(longlong)iVar8,((<unnamed_type_bytes> *)value)->data,
+                     (ulonglong)*(uint *)value);
+          value = local_48.field1_0x8.column.field4_0x18;
           break;
         default:
           DLog_Assert(false,"false",
                       "c:\\workspace\\iw8\\code_source\\external\\dlog\\src\\dlog\\dlog_serializers.cpp"
                       ,"DLog_Serialize_ProtobufValue",0xfc);
-          uVar9 = local_48.field1_0x8.column.field4_0x18;
+          value = local_48.field1_0x8.column.field4_0x18;
         }
         lVar7 = lVar7 + 1;
       } while (lVar7 < (int)uVar6);
     }
     if ((-1 < local_48.field1_0x8.column.arrayCount) &&
        (1 < (byte)(local_48.field1_0x8.column.type - DLOG_TYPE_STRING))) {
-      ProtobufSerializer::EndPacked(param_2);
+      ProtobufSerializer::EndPacked(s);
     }
   }
-  uVar5 = ProtobufSerializer::Size(param_2);
+  uVar5 = ProtobufSerializer::Size(s);
   return (int)uVar5;
 }
 
@@ -336,7 +334,8 @@ DLog_Serialize_ProtobufValue(DLogReadContext *param_1,ProtobufSerializer *param_
 // 14377B7E0  DLog_Serialize_Protobuf  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_serializers.cpp:272)
 
 int __cdecl
-DLog_Serialize_Protobuf(DLogReadContext *param_1,DLogEventInfo *param_2,void *param_3,int param_4)
+DLog_Serialize_Protobuf
+          (DLogReadContext *context,DLogEventInfo *eventInfo,void *buffer,int bufferSize)
 
 {
   int iVar1;
@@ -349,37 +348,37 @@ DLog_Serialize_Protobuf(DLogReadContext *param_1,DLogEventInfo *param_2,void *pa
   ulong64 uVar8;
   longlong lVar9;
   undefined4 uVar10;
-  undefined8 uVar11;
+  undefined8 value;
   DLogCmd local_1b8;
   DLogCmd local_190;
   ProtobufSerializer local_168;
   
-  ProtobufSerializer::ProtobufSerializer(&local_168,param_3,(longlong)param_4);
-  DLog_GetNextCmd(param_1,&local_190);
+  ProtobufSerializer::ProtobufSerializer(&local_168,buffer,(longlong)bufferSize);
+  DLog_GetNextCmd(context,&local_190);
   DLog_Assert(local_190.type == DLOG_CMD_EVENT,"cmd.type == DLOG_CMD_EVENT",
               "c:\\workspace\\iw8\\code_source\\external\\dlog\\src\\dlog\\dlog_serializers.cpp",
               "DLog_Serialize_Protobuf",0x116);
   if ((local_190.type == DLOG_CMD_EVENT) && (pDVar6 = DLog_GetSchema(), pDVar6 != (DLogSchema *)0x0)
      ) {
     iVar3 = pDVar6->events[local_190.field1_0x8.event.index].rowCount;
-    bVar5 = DLog_GetNextCmdType(param_1,DLOG_CMD_EVENT_END);
+    bVar5 = DLog_GetNextCmdType(context,DLOG_CMD_EVENT_END);
     while (!bVar5) {
-      DLog_GetNextCmd(param_1,&local_1b8);
+      DLog_GetNextCmd(context,&local_1b8);
       uVar4 = local_1b8.field1_0x8.column.type;
       if (local_1b8.type == DLOG_CMD_ROW_ARRAY) {
-        bVar5 = DLog_GetNextCmdType(param_1,DLOG_CMD_ROW_ARRAY_END);
+        bVar5 = DLog_GetNextCmdType(context,DLOG_CMD_ROW_ARRAY_END);
         while (!bVar5) {
-          DLog_Serialize_ProtobufValue(param_1,&local_168,0);
-          bVar5 = DLog_GetNextCmdType(param_1,DLOG_CMD_ROW_ARRAY_END);
+          DLog_Serialize_ProtobufValue(context,&local_168,0);
+          bVar5 = DLog_GetNextCmdType(context,DLOG_CMD_ROW_ARRAY_END);
         }
       }
       else if (local_1b8.type == DLOG_CMD_ROW) {
         ProtobufSerializer::BeginMessage
                   (&local_168,(longlong)(local_1b8.field1_0x8.event.index + 1));
-        bVar5 = DLog_GetNextCmdType(param_1,DLOG_CMD_ROW_END);
+        bVar5 = DLog_GetNextCmdType(context,DLOG_CMD_ROW_END);
         while (!bVar5) {
-          DLog_Serialize_ProtobufValue(param_1,&local_168,0);
-          bVar5 = DLog_GetNextCmdType(param_1,DLOG_CMD_ROW_END);
+          DLog_Serialize_ProtobufValue(context,&local_168,0);
+          bVar5 = DLog_GetNextCmdType(context,DLOG_CMD_ROW_END);
         }
         ProtobufSerializer::EndMessage(&local_168);
       }
@@ -392,65 +391,63 @@ DLog_Serialize_Protobuf(DLogReadContext *param_1,DLogEventInfo *param_2,void *pa
           ProtobufSerializer::BeginPacked(&local_168,(longlong)iVar1);
         }
         lVar9 = 0;
-        uVar11 = local_1b8.field1_0x8.column.field4_0x18;
+        value = local_1b8.field1_0x8.column.field4_0x18;
         if (0 < (int)uVar10) {
           do {
             switch(uVar4) {
             case 3:
               break;
             case 4:
-              ProtobufSerializer::Bool
-                        (&local_168,(longlong)iVar1,*(uchar *)(uVar11 + lVar9) != '\0');
-              uVar11 = local_1b8.field1_0x8.column.field4_0x18;
+              ProtobufSerializer::Bool(&local_168,(longlong)iVar1,*(uchar *)(value + lVar9) != '\0')
+              ;
+              value = local_1b8.field1_0x8.column.field4_0x18;
               break;
             case 5:
-              ProtobufSerializer::Float32(&local_168,(longlong)iVar1,*(float *)(uVar11 + lVar9 * 4))
-              ;
-              uVar11 = local_1b8.field1_0x8.column.field4_0x18;
+              ProtobufSerializer::Float32(&local_168,(longlong)iVar1,*(float *)(value + lVar9 * 4));
+              value = local_1b8.field1_0x8.column.field4_0x18;
               break;
             case 6:
-              ProtobufSerializer::Float64
-                        (&local_168,(longlong)iVar1,*(double *)(uVar11 + lVar9 * 8));
-              uVar11 = local_1b8.field1_0x8.column.field4_0x18;
+              ProtobufSerializer::Float64(&local_168,(longlong)iVar1,*(double *)(value + lVar9 * 8))
+              ;
+              value = local_1b8.field1_0x8.column.field4_0x18;
               break;
             case 7:
-              ProtobufSerializer::Int32(&local_168,(longlong)iVar1,(int)*(char *)(uVar11 + lVar9));
-              uVar11 = local_1b8.field1_0x8.column.field4_0x18;
+              ProtobufSerializer::Int32(&local_168,(longlong)iVar1,(int)*(char *)(value + lVar9));
+              value = local_1b8.field1_0x8.column.field4_0x18;
               break;
             case 8:
               ProtobufSerializer::Int32
-                        (&local_168,(longlong)iVar1,(int)*(short *)(uVar11 + lVar9 * 2));
-              uVar11 = local_1b8.field1_0x8.column.field4_0x18;
+                        (&local_168,(longlong)iVar1,(int)*(short *)(value + lVar9 * 2));
+              value = local_1b8.field1_0x8.column.field4_0x18;
               break;
             case 9:
-              ProtobufSerializer::Int32(&local_168,(longlong)iVar1,*(int *)(uVar11 + lVar9 * 4));
-              uVar11 = local_1b8.field1_0x8.column.field4_0x18;
+              ProtobufSerializer::Int32(&local_168,(longlong)iVar1,*(int *)(value + lVar9 * 4));
+              value = local_1b8.field1_0x8.column.field4_0x18;
               break;
             case 10:
-              ProtobufSerializer::Int64(&local_168,(longlong)iVar1,*(long64 *)(uVar11 + lVar9 * 8));
-              uVar11 = local_1b8.field1_0x8.column.field4_0x18;
+              ProtobufSerializer::Int64(&local_168,(longlong)iVar1,*(long64 *)(value + lVar9 * 8));
+              value = local_1b8.field1_0x8.column.field4_0x18;
               break;
             case 0xb:
-              ProtobufSerializer::UInt32(&local_168,(longlong)iVar1,(uint)*(byte *)(uVar11 + lVar9))
-              ;
-              uVar11 = local_1b8.field1_0x8.column.field4_0x18;
+              ProtobufSerializer::UInt32(&local_168,(longlong)iVar1,(uint)*(byte *)(value + lVar9));
+              value = local_1b8.field1_0x8.column.field4_0x18;
               break;
             case 0xc:
               ProtobufSerializer::UInt32
-                        (&local_168,(longlong)iVar1,(uint)*(ushort *)(uVar11 + lVar9 * 2));
-              uVar11 = local_1b8.field1_0x8.column.field4_0x18;
+                        (&local_168,(longlong)iVar1,(uint)*(ushort *)(value + lVar9 * 2));
+              value = local_1b8.field1_0x8.column.field4_0x18;
               break;
             case 0xd:
-              ProtobufSerializer::UInt32(&local_168,(longlong)iVar1,*(uint *)(uVar11 + lVar9 * 4));
-              uVar11 = local_1b8.field1_0x8.column.field4_0x18;
+              ProtobufSerializer::UInt32(&local_168,(longlong)iVar1,*(uint *)(value + lVar9 * 4));
+              value = local_1b8.field1_0x8.column.field4_0x18;
               break;
             case 0xe:
-              ProtobufSerializer::UInt64
-                        (&local_168,(longlong)iVar1,*(ulong64 *)(uVar11 + lVar9 * 8));
-              uVar11 = local_1b8.field1_0x8.column.field4_0x18;
+              ProtobufSerializer::UInt64(&local_168,(longlong)iVar1,*(ulong64 *)(value + lVar9 * 8))
+              ;
+              value = local_1b8.field1_0x8.column.field4_0x18;
               break;
             case 0xf:
-              ProtobufSerializer::String(&local_168,(longlong)iVar1,(char *)uVar11);
+              ProtobufSerializer::String(&local_168,(longlong)iVar1,(char *)value);
               lVar7 = -1;
               do {
                 pcVar2 = (undefined1 *)((longlong)local_1b8.field1_0x8.column.field4_0x18 + 1) +
@@ -460,19 +457,19 @@ DLog_Serialize_Protobuf(DLogReadContext *param_1,DLogEventInfo *param_2,void *pa
               local_1b8.field1_0x8.column.field4_0x18 =
                    (DLogCmdColumn_u_24)
                    ((undefined1 *)((longlong)local_1b8.field1_0x8.column.field4_0x18 + 1) + lVar7);
-              uVar11 = local_1b8.field1_0x8.column.field4_0x18.u8;
+              value = local_1b8.field1_0x8.column.field4_0x18.u8;
               break;
             case 0x10:
               ProtobufSerializer::Bytes
-                        (&local_168,(longlong)iVar1,((<unnamed_type_bytes> *)uVar11)->data,
-                         (ulonglong)*(uint *)uVar11);
-              uVar11 = local_1b8.field1_0x8.column.field4_0x18;
+                        (&local_168,(longlong)iVar1,((<unnamed_type_bytes> *)value)->data,
+                         (ulonglong)*(uint *)value);
+              value = local_1b8.field1_0x8.column.field4_0x18;
               break;
             default:
               DLog_Assert(false,"false",
                           "c:\\workspace\\iw8\\code_source\\external\\dlog\\src\\dlog\\dlog_serializers.cpp"
                           ,"DLog_Serialize_ProtobufValue",0xfc);
-              uVar11 = local_1b8.field1_0x8.column.field4_0x18;
+              value = local_1b8.field1_0x8.column.field4_0x18;
             }
             lVar9 = lVar9 + 1;
           } while (lVar9 < (int)uVar10);
@@ -483,14 +480,14 @@ DLog_Serialize_Protobuf(DLogReadContext *param_1,DLogEventInfo *param_2,void *pa
         }
       }
       ProtobufSerializer::Size(&local_168);
-      bVar5 = DLog_GetNextCmdType(param_1,DLOG_CMD_EVENT_END);
+      bVar5 = DLog_GetNextCmdType(context,DLOG_CMD_EVENT_END);
     }
-    uVar8 = param_2->event->protoGuid;
-    param_2->guid = uVar8;
+    uVar8 = eventInfo->event->protoGuid;
+    eventInfo->guid = uVar8;
     DLog_Assert(uVar8 != 0,"eventInfo->guid != 0",
                 "c:\\workspace\\iw8\\code_source\\external\\dlog\\src\\dlog\\dlog_serializers.cpp",
                 "DLog_Serialize_Protobuf",0x129);
-    param_2->serializationFormat = 2;
+    eventInfo->serializationFormat = 2;
     uVar8 = ProtobufSerializer::Size(&local_168);
     return (int)uVar8;
   }
@@ -500,7 +497,7 @@ DLog_Serialize_Protobuf(DLogReadContext *param_1,DLogEventInfo *param_2,void *pa
 
 // 14377E4E0  DLog_Serialize_MsgPackValue  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_serializers.cpp:307)
 
-bool __cdecl DLog_Serialize_MsgPackValue(DLogReadContext *param_1,MsgPackSerializer *param_2)
+bool __cdecl DLog_Serialize_MsgPackValue(DLogReadContext *context,MsgPackSerializer *s)
 
 {
   char *pcVar1;
@@ -508,45 +505,45 @@ bool __cdecl DLog_Serialize_MsgPackValue(DLogReadContext *param_1,MsgPackSeriali
   longlong lVar3;
   undefined4 uVar4;
   char *pcVar5;
-  undefined8 uVar6;
+  undefined8 key;
   DLogCmd local_48;
   
-  DLog_GetNextCmd(param_1,&local_48);
+  DLog_GetNextCmd(context,&local_48);
   if (local_48.type == DLOG_CMD_EVENT) {
-    MsgPackSerializer::BeginMap(param_2,local_48.field1_0x8.event.name);
-    bVar2 = DLog_GetNextCmdType(param_1,DLOG_CMD_EVENT_END);
+    MsgPackSerializer::BeginMap(s,local_48.field1_0x8.event.name);
+    bVar2 = DLog_GetNextCmdType(context,DLOG_CMD_EVENT_END);
     while (!bVar2) {
-      DLog_Serialize_MsgPackValue(param_1,param_2);
-      bVar2 = DLog_GetNextCmdType(param_1,DLOG_CMD_EVENT_END);
+      DLog_Serialize_MsgPackValue(context,s);
+      bVar2 = DLog_GetNextCmdType(context,DLOG_CMD_EVENT_END);
     }
 LAB_14377e5cf:
-    MsgPackSerializer::EndMap(param_2);
+    MsgPackSerializer::EndMap(s);
     return true;
   }
   if (local_48.type == DLOG_CMD_ROW_ARRAY) {
-    MsgPackSerializer::BeginArray(param_2,local_48.field1_0x8.event.name);
-    bVar2 = DLog_GetNextCmdType(param_1,DLOG_CMD_ROW_ARRAY_END);
+    MsgPackSerializer::BeginArray(s,local_48.field1_0x8.event.name);
+    bVar2 = DLog_GetNextCmdType(context,DLOG_CMD_ROW_ARRAY_END);
     if (!bVar2) {
       do {
-        DLog_Serialize_MsgPackValue(param_1,param_2);
-        bVar2 = DLog_GetNextCmdType(param_1,DLOG_CMD_ROW_ARRAY_END);
+        DLog_Serialize_MsgPackValue(context,s);
+        bVar2 = DLog_GetNextCmdType(context,DLOG_CMD_ROW_ARRAY_END);
       } while (!bVar2);
-      MsgPackSerializer::EndArray(param_2);
+      MsgPackSerializer::EndArray(s);
       return true;
     }
   }
   else {
     if (local_48.type == DLOG_CMD_ROW) {
       if (local_48.field1_0x8.row.arrayIndex < 0) {
-        MsgPackSerializer::BeginMap(param_2,local_48.field1_0x8.event.name);
+        MsgPackSerializer::BeginMap(s,local_48.field1_0x8.event.name);
       }
       else {
-        MsgPackSerializer::BeginMap(param_2);
+        MsgPackSerializer::BeginMap(s);
       }
-      bVar2 = DLog_GetNextCmdType(param_1,DLOG_CMD_ROW_END);
+      bVar2 = DLog_GetNextCmdType(context,DLOG_CMD_ROW_END);
       while (!bVar2) {
-        DLog_Serialize_MsgPackValue(param_1,param_2);
-        bVar2 = DLog_GetNextCmdType(param_1,DLOG_CMD_ROW_END);
+        DLog_Serialize_MsgPackValue(context,s);
+        bVar2 = DLog_GetNextCmdType(context,DLOG_CMD_ROW_END);
       }
       goto LAB_14377e5cf;
     }
@@ -560,89 +557,88 @@ LAB_14377e5cf:
       return false;
     }
     pcVar5 = (char *)0x0;
-    uVar6 = local_48.field1_0x8.event.name;
+    key = local_48.field1_0x8.event.name;
     uVar4 = 1;
     if (-1 < local_48.field1_0x8.column.arrayCount) {
-      MsgPackSerializer::BeginArray(param_2,local_48.field1_0x8.event.name);
-      uVar6 = pcVar5;
+      MsgPackSerializer::BeginArray(s,local_48.field1_0x8.event.name);
+      key = pcVar5;
       uVar4 = local_48.field1_0x8.column.arrayCount;
     }
     if (0 < (int)uVar4) {
       do {
         switch(local_48.field1_0x8.row.arrayIndex & 0xff) {
         case 3:
-          MsgPackSerializer::Null(param_2,(char *)uVar6);
+          MsgPackSerializer::Null(s,(char *)key);
           break;
         case 4:
           MsgPackSerializer::Bool
-                    (param_2,(char *)uVar6,
-                     pcVar5[(longlong)local_48.field1_0x8.column.field4_0x18] != '\0');
+                    (s,(char *)key,pcVar5[(longlong)local_48.field1_0x8.column.field4_0x18] != '\0')
+          ;
           break;
         case 5:
           MsgPackSerializer::Float32
-                    (param_2,(char *)uVar6,
+                    (s,(char *)key,
                      *(float *)((longlong)local_48.field1_0x8.column.field4_0x18 +
                                (longlong)pcVar5 * 4));
           break;
         case 6:
           MsgPackSerializer::Float64
-                    (param_2,(char *)uVar6,
+                    (s,(char *)key,
                      *(double *)
                       ((longlong)local_48.field1_0x8.column.field4_0x18 + (longlong)pcVar5 * 8));
           break;
         case 7:
           MsgPackSerializer::Int
-                    (param_2,(char *)uVar6,
+                    (s,(char *)key,
                      (longlong)pcVar5[(longlong)local_48.field1_0x8.column.field4_0x18]);
           break;
         case 8:
           MsgPackSerializer::Int
-                    (param_2,(char *)uVar6,
+                    (s,(char *)key,
                      (longlong)
                      *(short *)((longlong)local_48.field1_0x8.column.field4_0x18 +
                                (longlong)pcVar5 * 2));
           break;
         case 9:
           MsgPackSerializer::Int
-                    (param_2,(char *)uVar6,
+                    (s,(char *)key,
                      (longlong)
                      (int)*(uint *)((longlong)local_48.field1_0x8.column.field4_0x18 +
                                    (longlong)pcVar5 * 4));
           break;
         case 10:
           MsgPackSerializer::Int
-                    (param_2,(char *)uVar6,
+                    (s,(char *)key,
                      *(long64 *)
                       ((longlong)local_48.field1_0x8.column.field4_0x18 + (longlong)pcVar5 * 8));
           break;
         case 0xb:
           MsgPackSerializer::UInt
-                    (param_2,(char *)uVar6,
+                    (s,(char *)key,
                      (ulonglong)(byte)pcVar5[(longlong)local_48.field1_0x8.column.field4_0x18]);
           break;
         case 0xc:
           MsgPackSerializer::UInt
-                    (param_2,(char *)uVar6,
+                    (s,(char *)key,
                      (ulonglong)
                      *(ushort *)
                       ((longlong)local_48.field1_0x8.column.field4_0x18 + (longlong)pcVar5 * 2));
           break;
         case 0xd:
           MsgPackSerializer::UInt
-                    (param_2,(char *)uVar6,
+                    (s,(char *)key,
                      (ulonglong)
                      *(uint *)((longlong)local_48.field1_0x8.column.field4_0x18 +
                               (longlong)pcVar5 * 4));
           break;
         case 0xe:
           MsgPackSerializer::UInt
-                    (param_2,(char *)uVar6,
+                    (s,(char *)key,
                      *(ulong64 *)
                       ((longlong)local_48.field1_0x8.column.field4_0x18 + (longlong)pcVar5 * 8));
           break;
         case 0xf:
-          MsgPackSerializer::String
-                    (param_2,(char *)uVar6,(char *)local_48.field1_0x8.column.field4_0x18);
+          MsgPackSerializer::String(s,(char *)key,(char *)local_48.field1_0x8.column.field4_0x18);
           lVar3 = -1;
           do {
             pcVar1 = (undefined1 *)((longlong)local_48.field1_0x8.column.field4_0x18 + 1) + lVar3;
@@ -654,8 +650,7 @@ LAB_14377e5cf:
           break;
         case 0x10:
           MsgPackSerializer::Bytes
-                    (param_2,(char *)uVar6,
-                     (uchar *)((longlong)local_48.field1_0x8.column.field4_0x18 + 4),
+                    (s,(char *)key,(uchar *)((longlong)local_48.field1_0x8.column.field4_0x18 + 4),
                      (ulonglong)*(uint *)local_48.field1_0x8.column.field4_0x18);
           break;
         default:
@@ -670,33 +665,33 @@ LAB_14377e5cf:
       return true;
     }
   }
-  MsgPackSerializer::EndArray(param_2);
+  MsgPackSerializer::EndArray(s);
   return true;
 }
 
 
 // 14377D3B0  DLog_sprintf<8>  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog.h:396)
 
-ulong64 __cdecl DLog_sprintf<8>(char (*param_1) [8],char *param_2)
+ulong64 __cdecl DLog_sprintf<8>(char (*dest) [8],char *fmt)
 
 {
   ulong64 uVar1;
   char local_res18 [16];
   
-  uVar1 = DLog_vsprintf(*param_1,8,param_2,local_res18);
+  uVar1 = DLog_vsprintf(*dest,8,fmt,local_res18);
   return uVar1;
 }
 
 
 // 14377D3F0  DLog_sprintf<33>  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog.h:396)
 
-ulong64 __cdecl DLog_sprintf<33>(char (*param_1) [33],char *param_2)
+ulong64 __cdecl DLog_sprintf<33>(char (*dest) [33],char *fmt)
 
 {
   ulong64 uVar1;
   char local_res18 [16];
   
-  uVar1 = DLog_vsprintf(*param_1,0x21,param_2,local_res18);
+  uVar1 = DLog_vsprintf(*dest,0x21,fmt,local_res18);
   return uVar1;
 }
 
@@ -707,7 +702,8 @@ ulong64 __cdecl DLog_sprintf<33>(char (*param_1) [33],char *param_2)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 int __cdecl
-DLog_Serialize_MsgPack(DLogReadContext *param_1,DLogEventInfo *param_2,void *param_3,int param_4)
+DLog_Serialize_MsgPack
+          (DLogReadContext *context,DLogEventInfo *eventInfo,void *buffer,int bufferSize)
 
 {
   ulong64 uVar1;
@@ -716,11 +712,11 @@ DLog_Serialize_MsgPack(DLogReadContext *param_1,DLogEventInfo *param_2,void *par
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStack_368;
-  MsgPackSerializer::MsgPackSerializer(&local_348,param_3,(longlong)param_4);
+  MsgPackSerializer::MsgPackSerializer(&local_348,buffer,(longlong)bufferSize);
   MsgPackSerializer::BeginMap(&local_348);
-  DLog_Serialize_MsgPackValue(param_1,&local_348);
+  DLog_Serialize_MsgPackValue(context,&local_348);
   MsgPackSerializer::EndMap(&local_348);
-  param_2->serializationFormat = 4;
+  eventInfo->serializationFormat = 4;
   uVar1 = MsgPackSerializer::Size(&local_348);
   return (int)uVar1;
 }
@@ -728,18 +724,18 @@ DLog_Serialize_MsgPack(DLogReadContext *param_1,DLogEventInfo *param_2,void *par
 
 // 143780CF0  tdefl_output_stream  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_serializers.cpp:454)
 
-int __cdecl tdefl_output_stream(void *param_1,int param_2,void *param_3)
+int __cdecl tdefl_output_stream(void *buffer,int bufferSize,void *userdata)
 
 {
   size_t _Size;
   
-  _Size = (size_t)param_2;
-  if (*(ulonglong *)((longlong)param_3 + 0x10) <=
-      (longlong)*(void **)((longlong)param_3 + 8) + _Size) {
+  _Size = (size_t)bufferSize;
+  if (*(ulonglong *)((longlong)userdata + 0x10) <=
+      (longlong)*(void **)((longlong)userdata + 8) + _Size) {
     return 0;
   }
-  memcpy(*(void **)((longlong)param_3 + 8),param_1,_Size);
-  *(longlong *)((longlong)param_3 + 8) = *(longlong *)((longlong)param_3 + 8) + _Size;
+  memcpy(*(void **)((longlong)userdata + 8),buffer,_Size);
+  *(longlong *)((longlong)userdata + 8) = *(longlong *)((longlong)userdata + 8) + _Size;
   return 1;
 }
 
@@ -759,7 +755,7 @@ int __cdecl tdefl_output_stream(void *param_1,int param_2,void *param_3)
 // global tdefl 1565640ac HighGlobal undefined8 (8)
 
 int __cdecl
-DLog_Serialize_ZLib(DLogReadContext *param_1,DLogEventInfo *param_2,void *param_3,int param_4)
+DLog_Serialize_ZLib(DLogReadContext *context,DLogEventInfo *eventInfo,void *buffer,int bufferSize)
 
 {
   undefined1 auVar1 [16];
@@ -784,15 +780,15 @@ DLog_Serialize_ZLib(DLogReadContext *param_1,DLogEventInfo *param_2,void *param_
   void *local_20;
   longlong local_18;
   
-  local_18 = (longlong)param_4 + (longlong)param_3;
+  local_18 = (longlong)bufferSize + (longlong)buffer;
   tdefl.m_pPut_buf_func = tdefl_output_stream;
   tdefl.m_pPut_buf_user = &local_28;
   tdefl.m_flags = 0x1080;
   tdefl.m_max_probes[0] = 0x2c;
   tdefl.m_max_probes[1] = 0xc;
   tdefl.m_greedy_parsing = 0;
-  local_28 = param_3;
-  local_20 = param_3;
+  local_28 = buffer;
+  local_20 = buffer;
   memset(tdefl.m_hash,0,0x10000);
   tdefl.m_lz_code_buf_dict_pos = 0;
   tdefl.m_bits_in = 0;
@@ -858,8 +854,8 @@ DLog_Serialize_ZLib(DLogReadContext *param_1,DLogEventInfo *param_2,void *param_
   tdefl.m_huff_count[1][0x1d] = 0;
   tdefl.m_huff_count[1][0x1e] = 0;
   tdefl.m_huff_count[1][0x1f] = 0;
-  tdefl.m_src_buf_left = (ulong64)param_1->bufferSize;
-  pbVar14 = param_1->buffer;
+  tdefl.m_src_buf_left = (ulong64)context->bufferSize;
+  pbVar14 = context->buffer;
   auVar2._8_8_ = 0;
   auVar2._0_8_ = local_res18;
   tdefl._144_16_ = auVar2 << 0x40;
@@ -967,7 +963,7 @@ LAB_14377c1c9:
   if (tdefl.m_prev_return_status != TDEFL_STATUS_DONE) {
     return 0;
   }
-  param_2->compressionType = 2;
+  eventInfo->compressionType = 2;
   return (int)local_20 - (int)local_28;
 }
 
@@ -978,7 +974,7 @@ LAB_14377c1c9:
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 tdefl_sym_freq * __cdecl
-tdefl_radix_sort_syms(uint param_1,tdefl_sym_freq *param_2,tdefl_sym_freq *param_3)
+tdefl_radix_sort_syms(uint num_syms,tdefl_sym_freq *pSyms0,tdefl_sym_freq *pSyms1)
 
 {
   ushort uVar1;
@@ -1001,9 +997,9 @@ tdefl_radix_sort_syms(uint param_1,tdefl_sym_freq *param_2,tdefl_sym_freq *param
   local_28 = __security_cookie ^ (ulonglong)auStack_c48;
   memset(local_828,0,0x800);
   uVar6 = 2;
-  if (param_1 != 0) {
-    uVar10 = (ulonglong)param_1;
-    ptVar9 = param_2;
+  if (num_syms != 0) {
+    uVar10 = (ulonglong)num_syms;
+    ptVar9 = pSyms0;
     do {
       uVar1 = ptVar9->m_key;
       ptVar9 = ptVar9 + 1;
@@ -1015,18 +1011,18 @@ tdefl_radix_sort_syms(uint param_1,tdefl_sym_freq *param_2,tdefl_sym_freq *param
   do {
     uVar11 = uVar6;
     uVar6 = uVar11 - 1;
-    if (param_1 != local_828[uVar6 * 0x100]) break;
+    if (num_syms != local_828[uVar6 * 0x100]) break;
   } while (1 < uVar6);
-  if (param_1 != local_828[uVar6 * 0x100]) {
+  if (num_syms != local_828[uVar6 * 0x100]) {
     uVar6 = uVar11;
   }
   bVar7 = 0;
   uVar11 = 0;
-  ptVar9 = param_2;
-  ptVar8 = param_3;
+  ptVar9 = pSyms0;
+  ptVar8 = pSyms1;
   if (uVar6 != 0) {
     do {
-      param_2 = ptVar8;
+      pSyms0 = ptVar8;
       ptVar8 = ptVar9;
       uVar4 = 0;
       puVar3 = local_c28;
@@ -1040,10 +1036,10 @@ tdefl_radix_sort_syms(uint param_1,tdefl_sym_freq *param_2,tdefl_sym_freq *param
         lVar5 = lVar5 + -1;
       } while (lVar5 != 0);
       ptVar9 = ptVar8;
-      uVar10 = (ulonglong)param_1;
-      if (param_1 != 0) {
+      uVar10 = (ulonglong)num_syms;
+      if (num_syms != 0) {
         do {
-          param_2[local_c28[(byte)(((uint)*ptVar9 & 0xffff) >> (bVar7 & 0x3f))]] = *ptVar9;
+          pSyms0[local_c28[(byte)(((uint)*ptVar9 & 0xffff) >> (bVar7 & 0x3f))]] = *ptVar9;
           local_c28[(byte)(ptVar9->m_key >> (bVar7 & 0x3f))] =
                local_c28[(byte)(ptVar9->m_key >> (bVar7 & 0x3f))] + 1;
           uVar10 = uVar10 - 1;
@@ -1052,31 +1048,31 @@ tdefl_radix_sort_syms(uint param_1,tdefl_sym_freq *param_2,tdefl_sym_freq *param
       }
       uVar11 = uVar11 + 1;
       bVar7 = bVar7 + 8;
-      ptVar9 = param_2;
+      ptVar9 = pSyms0;
     } while (uVar11 < uVar6);
   }
-  return param_2;
+  return pSyms0;
 }
 
 
 // 14377C310  DLog_Serialize_Size  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_serializers.cpp:498)
 
 int __cdecl
-DLog_Serialize_Size(DLogReadContext *param_1,DLogEventInfo *param_2,void *param_3,int param_4)
+DLog_Serialize_Size(DLogReadContext *context,DLogEventInfo *eventInfo,void *buffer,int bufferSize)
 
 {
-  if ((ulonglong)(longlong)param_4 < (longlong)param_1->bufferSize + 4U) {
+  if ((ulonglong)(longlong)bufferSize < (longlong)context->bufferSize + 4U) {
     return 0;
   }
-  *(int *)param_3 = param_1->bufferSize;
-  memcpy((void *)((longlong)param_3 + 4),param_1->buffer,(longlong)param_1->bufferSize);
-  return param_1->bufferSize + 4;
+  *(int *)buffer = context->bufferSize;
+  memcpy((void *)((longlong)buffer + 4),context->buffer,(longlong)context->bufferSize);
+  return context->bufferSize + 4;
 }
 
 
 // 14377ED80  tdefl_calculate_minimum_redundancy  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/miniz.c:512)
 
-void __cdecl tdefl_calculate_minimum_redundancy(tdefl_sym_freq *param_1,int param_2)
+void __cdecl tdefl_calculate_minimum_redundancy(tdefl_sym_freq *A,int n)
 
 {
   ushort *puVar1;
@@ -1094,24 +1090,24 @@ void __cdecl tdefl_calculate_minimum_redundancy(tdefl_sym_freq *param_1,int para
   ulonglong uVar13;
   int iVar14;
   
-  if (param_2 != 0) {
+  if (n != 0) {
     iVar12 = 1;
     iVar10 = 1;
-    if (param_2 == 1) {
-      param_1->m_key = 1;
+    if (n == 1) {
+      A->m_key = 1;
       return;
     }
-    param_1->m_key = param_1->m_key + param_1[1].m_key;
-    iVar9 = param_2 + -1;
+    A->m_key = A->m_key + A[1].m_key;
+    iVar9 = n + -1;
     iVar14 = 0;
     iVar8 = 2;
     if (1 < iVar9) {
-      ptVar7 = param_1 + 2;
-      ptVar4 = param_1;
-      ptVar6 = param_1;
+      ptVar7 = A + 2;
+      ptVar4 = A;
+      ptVar6 = A;
       do {
         ptVar6 = ptVar6 + 1;
-        if ((iVar8 < param_2) && (ptVar7->m_key <= ptVar4->m_key)) {
+        if ((iVar8 < n) && (ptVar7->m_key <= ptVar4->m_key)) {
           iVar8 = iVar8 + 1;
           ptVar6->m_key = ptVar7->m_key;
           ptVar7 = ptVar7 + 1;
@@ -1122,7 +1118,7 @@ void __cdecl tdefl_calculate_minimum_redundancy(tdefl_sym_freq *param_1,int para
           ptVar4->m_key = (ushort)iVar10;
           ptVar4 = ptVar4 + 1;
         }
-        if (iVar8 < param_2) {
+        if (iVar8 < n) {
           if ((iVar14 < iVar10) && (uVar2 = ptVar4->m_key, uVar2 < ptVar7->m_key))
           goto LAB_14377ee36;
           iVar8 = iVar8 + 1;
@@ -1141,21 +1137,21 @@ LAB_14377ee36:
         iVar10 = iVar10 + 1;
       } while (iVar10 < iVar9);
     }
-    iVar10 = param_2 + -3;
-    lVar3 = (longlong)param_2 + -2;
-    param_1[lVar3].m_key = 0;
+    iVar10 = n + -3;
+    lVar3 = (longlong)n + -2;
+    A[lVar3].m_key = 0;
     if (-1 < iVar10) {
-      ptVar7 = param_1 + (longlong)param_2 + -3;
+      ptVar7 = A + (longlong)n + -3;
       do {
         iVar10 = iVar10 + -1;
-        ptVar7->m_key = param_1[ptVar7->m_key].m_key + 1;
+        ptVar7->m_key = A[ptVar7->m_key].m_key + 1;
         ptVar7 = ptVar7 + -1;
       } while (-1 < iVar10);
     }
     uVar11 = 0;
     do {
       iVar10 = 0;
-      while ((-1 < lVar3 && (param_1[lVar3].m_key == uVar11))) {
+      while ((-1 < lVar3 && (A[lVar3].m_key == uVar11))) {
         iVar10 = iVar10 + 1;
         lVar3 = lVar3 + -1;
       }
@@ -1164,7 +1160,7 @@ LAB_14377ee36:
         do {
           lVar5 = (longlong)iVar9;
           iVar9 = iVar9 + -1;
-          param_1[lVar5].m_key = (ushort)uVar11;
+          A[lVar5].m_key = (ushort)uVar11;
           uVar13 = uVar13 - 1;
         } while (uVar13 != 0);
       }
@@ -1186,24 +1182,24 @@ LAB_14377ee36:
 
 int __cdecl
 DLog_Serialize_MessageEnvelope
-          (DLogReadContext *param_1,DLogEventInfo *param_2,void *param_3,int param_4)
+          (DLogReadContext *context,DLogEventInfo *eventInfo,void *buffer,int bufferSize)
 
 {
   bool bVar1;
   DLogSample DVar2;
   DLogSampleType DVar3;
-  DLogEnv DVar4;
-  DLogGluttonInfo *pDVar5;
-  ulong64 uVar6;
-  ulong64 uVar7;
+  DLogEnv env;
+  DLogGluttonInfo *pDVar4;
+  ulong64 uVar5;
+  ulong64 value;
+  longlong lVar6;
+  longlong lVar7;
   longlong lVar8;
   longlong lVar9;
   longlong lVar10;
-  longlong lVar11;
-  longlong lVar12;
-  ulong64 uVar13;
-  int iVar14;
-  float fVar15;
+  ulong64 uVar11;
+  int iVar12;
+  float value_00;
   undefined1 auStackY_248 [32];
   ProtobufSerializer local_1f8;
   int local_c8 [10];
@@ -1216,60 +1212,60 @@ DLog_Serialize_MessageEnvelope
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_248;
   DLog_sprintf<33>((char (*) [33])local_90,"%016llx");
-  uVar13 = param_1->userId;
-  if ((uVar13 == 0) && (pDVar5 = DLog_GetGluttonInfo(), pDVar5 != (DLogGluttonInfo *)0x0)) {
-    uVar13 = pDVar5->userId;
+  uVar11 = context->userId;
+  if ((uVar11 == 0) && (pDVar4 = DLog_GetGluttonInfo(), pDVar4 != (DLogGluttonInfo *)0x0)) {
+    uVar11 = pDVar4->userId;
   }
-  if (uVar13 == 0) {
+  if (uVar11 == 0) {
     return 0;
   }
-  pDVar5 = DLog_GetGluttonInfo();
-  if (pDVar5 == (DLogGluttonInfo *)0x0) {
+  pDVar4 = DLog_GetGluttonInfo();
+  if (pDVar4 == (DLogGluttonInfo *)0x0) {
     return 0;
   }
-  uVar6 = DLog_GetUnoIdFromUserId(uVar13);
-  if (uVar6 == 0) {
-    uVar6 = pDVar5->unoId;
+  uVar5 = DLog_GetUnoIdFromUserId(uVar11);
+  if (uVar5 == 0) {
+    uVar5 = pDVar4->unoId;
   }
-  uVar7 = DLog_GetFirstPartyUserIdFromUserId(uVar13);
-  if (uVar7 == 0) {
-    uVar7 = pDVar5->firstPartyUserId;
+  value = DLog_GetFirstPartyUserIdFromUserId(uVar11);
+  if (value == 0) {
+    value = pDVar4->firstPartyUserId;
   }
-  lVar8 = _Xtime_get_ticks();
-  lVar9 = _Query_perf_frequency();
-  lVar10 = _Query_perf_counter();
-  lVar9 = ((lVar10 / lVar9) * 1000000000 + ((lVar10 % lVar9) * 1000000000) / lVar9) / 1000;
-  lVar8 = SUB168(SEXT816(-0x29406b2a1a85bd43) * SEXT816(lVar8),8) + lVar8;
+  lVar6 = _Xtime_get_ticks();
+  lVar7 = _Query_perf_frequency();
+  lVar8 = _Query_perf_counter();
+  lVar7 = ((lVar8 / lVar7) * 1000000000 + ((lVar8 % lVar7) * 1000000000) / lVar7) / 1000;
+  lVar6 = SUB168(SEXT816(-0x29406b2a1a85bd43) * SEXT816(lVar6),8) + lVar6;
   if (DAT_1565eff98 == 0) {
-    lVar11 = _Xtime_get_ticks();
-    lVar10 = _Query_perf_frequency();
-    lVar12 = _Query_perf_counter();
-    lVar10 = ((lVar12 / lVar10) * 1000000000 + ((lVar12 % lVar10) * 1000000000) / lVar10) / 1000;
-    lVar11 = SUB168(SEXT816(-0x29406b2a1a85bd43) * SEXT816(lVar11),8) + lVar11;
-    DAT_1565eff98 = (((lVar11 >> 0x17) - (lVar11 >> 0x3f)) - lVar10 / 1000000) * 1000000 + lVar10;
+    lVar9 = _Xtime_get_ticks();
+    lVar8 = _Query_perf_frequency();
+    lVar10 = _Query_perf_counter();
+    lVar8 = ((lVar10 / lVar8) * 1000000000 + ((lVar10 % lVar8) * 1000000000) / lVar8) / 1000;
+    lVar9 = SUB168(SEXT816(-0x29406b2a1a85bd43) * SEXT816(lVar9),8) + lVar9;
+    DAT_1565eff98 = (((lVar9 >> 0x17) - (lVar9 >> 0x3f)) - lVar8 / 1000000) * 1000000 + lVar8;
     DLog_GetTrulyRandom(&DAT_1565effa8,8);
   }
   DAT_1565eff98 = DAT_1565eff98 + 1;
   local_96 = DAT_1565effa8;
   local_92 = DAT_1565effac;
   local_a0 = DAT_1565eff98 & 0xf1ffffffffffffff | 0x100000000000000;
-  local_98 = (ushort)uVar13 | 7;
-  ProtobufSerializer::ProtobufSerializer(&local_1f8,param_3,(longlong)param_4);
+  local_98 = (ushort)uVar11 | 7;
+  ProtobufSerializer::ProtobufSerializer(&local_1f8,buffer,(longlong)bufferSize);
   bVar1 = ProtobufSerializer::BeginMessage(&local_1f8,1);
   if ((((bVar1) && (bVar1 = ProtobufSerializer::Bytes(&local_1f8,2,&local_a0,0x10), bVar1)) &&
       (bVar1 = ProtobufSerializer::UInt64
                          (&local_1f8,3,
-                          (((lVar8 >> 0x17) - (lVar8 >> 0x3f)) - lVar9 / 1000000) * 1000000 + lVar9)
+                          (((lVar6 >> 0x17) - (lVar6 >> 0x3f)) - lVar7 / 1000000) * 1000000 + lVar7)
       , bVar1)) &&
-     ((bVar1 = ProtobufSerializer::UInt64(&local_1f8,8,(longlong)pDVar5->titleId), bVar1 &&
+     ((bVar1 = ProtobufSerializer::UInt64(&local_1f8,8,(longlong)pDVar4->titleId), bVar1 &&
       (bVar1 = ProtobufSerializer::BeginMessage(&local_1f8,0xb), bVar1)))) {
     bVar1 = true;
   }
   else {
     bVar1 = false;
   }
-  iVar14 = 0;
-  if (pDVar5->firstPartyAccountType < DLOG_FIRST_PARTY_ACCOUNT_TYPE_COUNT) {
+  iVar12 = 0;
+  if (pDVar4->firstPartyAccountType < DLOG_FIRST_PARTY_ACCOUNT_TYPE_COUNT) {
     local_c8[0] = 0;
     local_c8[1] = 0x13;
     local_c8[2] = 6;
@@ -1280,27 +1276,27 @@ DLog_Serialize_MessageEnvelope
     local_c8[7] = 0;
     local_c8[8] = 0x19;
     local_c8[9] = 4;
-    iVar14 = local_c8[(int)pDVar5->firstPartyAccountType];
+    iVar12 = local_c8[(int)pDVar4->firstPartyAccountType];
   }
   if (((bVar1) &&
-      (bVar1 = ProtobufSerializer::UInt64(&local_1f8,3,(ulonglong)pDVar5->platform), bVar1)) &&
-     ((bVar1 = ProtobufSerializer::UInt64(&local_1f8,4,(longlong)iVar14), bVar1 &&
-      ((((bVar1 = ProtobufSerializer::UInt64(&local_1f8,5,uVar7), bVar1 &&
-         (bVar1 = ProtobufSerializer::UInt64(&local_1f8,6,uVar6), bVar1)) &&
+      (bVar1 = ProtobufSerializer::UInt64(&local_1f8,3,(ulonglong)pDVar4->platform), bVar1)) &&
+     ((bVar1 = ProtobufSerializer::UInt64(&local_1f8,4,(longlong)iVar12), bVar1 &&
+      ((((bVar1 = ProtobufSerializer::UInt64(&local_1f8,5,value), bVar1 &&
+         (bVar1 = ProtobufSerializer::UInt64(&local_1f8,6,uVar5), bVar1)) &&
         (bVar1 = ProtobufSerializer::EndMessage(&local_1f8), bVar1)) &&
        (bVar1 = ProtobufSerializer::BeginMessage(&local_1f8,0xc), bVar1)))))) {
-    uVar13 = 0xffffffffffffffff;
+    uVar11 = 0xffffffffffffffff;
     do {
-      uVar6 = uVar13 + 1;
-      lVar9 = uVar13 + 1;
-      uVar13 = uVar6;
-    } while (local_90[lVar9] != '\0');
-    bVar1 = ProtobufSerializer::Bytes(&local_1f8,1,local_90,uVar6);
+      uVar5 = uVar11 + 1;
+      lVar7 = uVar11 + 1;
+      uVar11 = uVar5;
+    } while (local_90[lVar7] != '\0');
+    bVar1 = ProtobufSerializer::Bytes(&local_1f8,1,local_90,uVar5);
     if (((bVar1) && (bVar1 = ProtobufSerializer::EndMessage(&local_1f8), bVar1)) &&
-       (((bVar1 = ProtobufSerializer::String(&local_1f8,0xd,param_2->categoryName), bVar1 &&
+       (((bVar1 = ProtobufSerializer::String(&local_1f8,0xd,eventInfo->categoryName), bVar1 &&
          ((bVar1 = ProtobufSerializer::UInt64
-                             (&local_1f8,0xe,(ulonglong)param_2->serializationFormat), bVar1 &&
-          (bVar1 = ProtobufSerializer::UInt64(&local_1f8,0xf,(ulonglong)param_2->compressionType),
+                             (&local_1f8,0xe,(ulonglong)eventInfo->serializationFormat), bVar1 &&
+          (bVar1 = ProtobufSerializer::UInt64(&local_1f8,0xf,(ulonglong)eventInfo->compressionType),
           bVar1)))) && (bVar1 = ProtobufSerializer::BeginMessage(&local_1f8,0x10), bVar1)))) {
       bVar1 = true;
       goto LAB_14377c813;
@@ -1308,38 +1304,38 @@ DLog_Serialize_MessageEnvelope
   }
   bVar1 = false;
 LAB_14377c813:
-  DLog_Assert(param_2->event != (DLogEvent *)0x0,"eventInfo->event",
+  DLog_Assert(eventInfo->event != (DLogEvent *)0x0,"eventInfo->event",
               "c:\\workspace\\iw8\\code_source\\external\\dlog\\src\\dlog\\dlog_serializers.cpp",
               "DLog_Serialize_MessageEnvelope",0x299);
-  DLog_Assert(param_2->channelRef != (DLogChannelRef *)0x0,"eventInfo->channelRef",
+  DLog_Assert(eventInfo->channelRef != (DLogChannelRef *)0x0,"eventInfo->channelRef",
               "c:\\workspace\\iw8\\code_source\\external\\dlog\\src\\dlog\\dlog_serializers.cpp",
               "DLog_Serialize_MessageEnvelope",0x29a);
-  DVar4 = DLog_GetEnv();
+  env = DLog_GetEnv();
   DVar2 = DLog_GetEventChannelSample
-                    (param_2->event->name,param_2->channelRef->channel->name,DVar4,
-                     param_2->channelRef->sample[(int)DVar4]);
+                    (eventInfo->event->name,eventInfo->channelRef->channel->name,env,
+                     eventInfo->channelRef->sample[(int)env]);
   if (DVar2 == DLOG_SAMPLE_GROUP) {
-    DVar3 = DLog_GetEventSampleType(param_2->event->name,(param_2->event->sampleGroup).type);
-    fVar15 = DLog_GetEventSampleRate(param_2->event->name,(param_2->event->sampleGroup).rate);
+    DVar3 = DLog_GetEventSampleType(eventInfo->event->name,(eventInfo->event->sampleGroup).type);
+    value_00 = DLog_GetEventSampleRate(eventInfo->event->name,(eventInfo->event->sampleGroup).rate);
   }
   else {
     DVar3 = DLOG_SAMPLE_TYPE_NONE;
     if (DVar2 == DLOG_SAMPLE_ALL) {
-      fVar15 = 1.0;
+      value_00 = 1.0;
     }
     else {
-      fVar15 = 0.0;
+      value_00 = 0.0;
       DVar3 = DLOG_SAMPLE_TYPE_NONE;
     }
   }
   if ((((bVar1) && (bVar1 = ProtobufSerializer::UInt64(&local_1f8,1,(ulonglong)DVar3), bVar1)) &&
-      (bVar1 = ProtobufSerializer::Float32(&local_1f8,2,fVar15), bVar1)) &&
+      (bVar1 = ProtobufSerializer::Float32(&local_1f8,2,value_00), bVar1)) &&
      (((bVar1 = ProtobufSerializer::EndMessage(&local_1f8), bVar1 &&
        (bVar1 = ProtobufSerializer::Bytes
-                          (&local_1f8,100,param_1->buffer,(longlong)param_1->bufferSize), bVar1)) &&
+                          (&local_1f8,100,context->buffer,(longlong)context->bufferSize), bVar1)) &&
       (bVar1 = ProtobufSerializer::EndMessage(&local_1f8), bVar1)))) {
-    uVar13 = ProtobufSerializer::Size(&local_1f8);
-    return (int)uVar13;
+    uVar11 = ProtobufSerializer::Size(&local_1f8);
+    return (int)uVar11;
   }
   return 0;
 }
@@ -1352,33 +1348,33 @@ LAB_14377c813:
 
 void __cdecl
 tdefl_optimize_huffman_table
-          (tdefl_compressor *param_1,int param_2,int param_3,int param_4,int param_5)
+          (tdefl_compressor *d,int table_num,int table_len,int code_size_limit,int static_table)
 
 {
   longlong lVar1;
   uchar *puVar2;
   int iVar3;
   uint uVar4;
-  tdefl_sym_freq *ptVar5;
-  byte bVar6;
-  uchar (*pauVar7) [288];
-  ushort *puVar8;
-  longlong lVar9;
-  uint uVar10;
-  ulonglong uVar11;
-  tdefl_sym_freq *ptVar12;
-  ushort *puVar13;
-  longlong lVar14;
-  int iVar15;
-  byte bVar16;
-  uint uVar17;
-  int iVar18;
-  tdefl_sym_freq tVar19;
-  uint *puVar20;
-  int iVar21;
-  ulonglong uVar22;
-  longlong lVar23;
-  int iVar24;
+  tdefl_sym_freq *A;
+  byte bVar5;
+  uchar (*pauVar6) [288];
+  ushort *puVar7;
+  longlong lVar8;
+  uint uVar9;
+  ulonglong uVar10;
+  tdefl_sym_freq *ptVar11;
+  ushort *puVar12;
+  longlong lVar13;
+  int iVar14;
+  byte bVar15;
+  uint uVar16;
+  int iVar17;
+  tdefl_sym_freq tVar18;
+  uint *puVar19;
+  int iVar20;
+  ulonglong uVar21;
+  longlong lVar22;
+  int iVar23;
   undefined1 auStack_a08 [32];
   tdefl_sym_freq *local_9e8;
   uint *local_9e0;
@@ -1389,159 +1385,159 @@ tdefl_optimize_huffman_table
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStack_a08;
-  uVar22 = (ulonglong)(uint)param_3;
-  lVar14 = (longlong)param_2;
-  lVar23 = (longlong)param_4;
+  uVar21 = (ulonglong)(uint)table_len;
+  lVar13 = (longlong)table_num;
+  lVar22 = (longlong)code_size_limit;
   memset(local_9d8,0,0x84);
-  if (param_5 == 0) {
+  if (static_table == 0) {
     uVar4 = 0;
-    local_9e0 = param_1->m_max_probes + lVar14 * 0x90 + -5;
-    puVar13 = (ushort *)((longlong)local_9e0 + 0x81ca);
+    local_9e0 = d->m_max_probes + lVar13 * 0x90 + -5;
+    puVar12 = (ushort *)((longlong)local_9e0 + 0x81ca);
     iVar3 = 0;
-    if (0 < param_3) {
-      puVar8 = &local_948[0].m_sym_index;
+    if (0 < table_len) {
+      puVar7 = &local_948[0].m_sym_index;
       do {
-        if (*puVar13 != 0) {
+        if (*puVar12 != 0) {
           uVar4 = uVar4 + 1;
-          ((tdefl_sym_freq *)(puVar8 + -1))->m_key = *puVar13;
-          *puVar8 = (ushort)iVar3;
-          puVar8 = puVar8 + 2;
+          ((tdefl_sym_freq *)(puVar7 + -1))->m_key = *puVar12;
+          *puVar7 = (ushort)iVar3;
+          puVar7 = puVar7 + 2;
         }
         iVar3 = iVar3 + 1;
-        puVar13 = puVar13 + 1;
-      } while (iVar3 < param_3);
+        puVar12 = puVar12 + 1;
+      } while (iVar3 < table_len);
     }
-    ptVar5 = tdefl_radix_sort_syms(uVar4,local_948,local_4c8);
-    local_9e8 = ptVar5;
-    tdefl_calculate_minimum_redundancy(ptVar5,uVar4);
+    A = tdefl_radix_sort_syms(uVar4,local_948,local_4c8);
+    local_9e8 = A;
+    tdefl_calculate_minimum_redundancy(A,uVar4);
     if (0 < (int)uVar4) {
-      uVar11 = (ulonglong)uVar4;
-      ptVar12 = ptVar5;
+      uVar10 = (ulonglong)uVar4;
+      ptVar11 = A;
       do {
-        puVar13 = &ptVar12->m_key;
-        ptVar12 = ptVar12 + 1;
-        local_9d8[*puVar13] = local_9d8[*puVar13] + 1;
-        uVar11 = uVar11 - 1;
-      } while (uVar11 != 0);
+        puVar12 = &ptVar11->m_key;
+        ptVar11 = ptVar11 + 1;
+        local_9d8[*puVar12] = local_9d8[*puVar12] + 1;
+        uVar10 = uVar10 - 1;
+      } while (uVar10 != 0);
     }
-    iVar18 = 0;
+    iVar17 = 0;
     iVar3 = 1;
     if (1 < (int)uVar4) {
-      lVar9 = (longlong)(param_4 + 1);
-      if (lVar9 < 0x21) {
-        uVar10 = local_9d8[lVar23];
+      lVar8 = (longlong)(code_size_limit + 1);
+      if (lVar8 < 0x21) {
+        uVar9 = local_9d8[lVar22];
         do {
-          uVar10 = uVar10 + local_9d8[lVar9];
-          lVar9 = lVar9 + 1;
-          local_9d8[lVar23] = uVar10;
-        } while (lVar9 < 0x21);
+          uVar9 = uVar9 + local_9d8[lVar8];
+          lVar8 = lVar8 + 1;
+          local_9d8[lVar22] = uVar9;
+        } while (lVar8 < 0x21);
       }
-      iVar21 = 0;
-      iVar24 = 0;
-      lVar9 = lVar23;
-      iVar15 = param_4;
-      if (1 < lVar23) {
-        bVar16 = 0;
-        iVar15 = param_4 + (int)(lVar23 - 2U >> 1) * -2 + -2;
+      iVar20 = 0;
+      iVar23 = 0;
+      lVar8 = lVar22;
+      iVar14 = code_size_limit;
+      if (1 < lVar22) {
+        bVar15 = 0;
+        iVar14 = code_size_limit + (int)(lVar22 - 2U >> 1) * -2 + -2;
         do {
-          bVar6 = bVar16 + 1;
-          iVar21 = iVar21 + (local_9d8[lVar9] << (bVar16 & 0x1f));
-          bVar16 = bVar16 + 2;
-          lVar1 = lVar9 + -1;
-          lVar9 = lVar9 + -2;
-          iVar24 = iVar24 + (local_9d8[lVar1] << (bVar6 & 0x1f));
-        } while (1 < lVar9);
+          bVar5 = bVar15 + 1;
+          iVar20 = iVar20 + (local_9d8[lVar8] << (bVar15 & 0x1f));
+          bVar15 = bVar15 + 2;
+          lVar1 = lVar8 + -1;
+          lVar8 = lVar8 + -2;
+          iVar23 = iVar23 + (local_9d8[lVar1] << (bVar5 & 0x1f));
+        } while (1 < lVar8);
       }
-      if (0 < lVar9) {
-        iVar18 = local_9d8[lVar9] << ((byte)param_4 - (char)iVar15 & 0x1f);
+      if (0 < lVar8) {
+        iVar17 = local_9d8[lVar8] << ((byte)code_size_limit - (char)iVar14 & 0x1f);
       }
-      iVar18 = iVar18 + iVar24 + iVar21;
-      iVar15 = 1 << ((byte)param_4 & 0x1f);
-      ptVar5 = local_9e8;
-      if (iVar18 != iVar15) {
-        uVar11 = (ulonglong)(uint)(iVar18 - iVar15);
+      iVar17 = iVar17 + iVar23 + iVar20;
+      iVar14 = 1 << ((byte)code_size_limit & 0x1f);
+      A = local_9e8;
+      if (iVar17 != iVar14) {
+        uVar10 = (ulonglong)(uint)(iVar17 - iVar14);
         do {
-          local_9d8[lVar23] = local_9d8[lVar23] - 1;
-          lVar9 = lVar23;
+          local_9d8[lVar22] = local_9d8[lVar22] - 1;
+          lVar8 = lVar22;
           do {
-            lVar1 = lVar9;
-            lVar9 = lVar1 + -1;
-            if (lVar9 < 1) goto LAB_143780aa4;
-          } while (local_9d8[lVar9] == 0);
+            lVar1 = lVar8;
+            lVar8 = lVar1 + -1;
+            if (lVar8 < 1) goto LAB_143780aa4;
+          } while (local_9d8[lVar8] == 0);
           local_9d8[lVar1] = local_9d8[lVar1] + 2;
-          local_9d8[lVar9] = local_9d8[lVar9] - 1;
+          local_9d8[lVar8] = local_9d8[lVar8] - 1;
 LAB_143780aa4:
-          uVar11 = uVar11 - 1;
-        } while (uVar11 != 0);
+          uVar10 = uVar10 - 1;
+        } while (uVar10 != 0);
       }
     }
-    memset(param_1->m_huff_code_sizes + lVar14,0,0x120);
+    memset(d->m_huff_code_sizes + lVar13,0,0x120);
     memset((ushort *)((longlong)local_9e0 + 0x888a),0,0x240);
-    if (0 < param_4) {
-      lVar23 = (longlong)(int)uVar4;
-      puVar20 = local_9d8;
+    if (0 < code_size_limit) {
+      lVar22 = (longlong)(int)uVar4;
+      puVar19 = local_9d8;
       do {
-        puVar20 = puVar20 + 1;
-        uVar11 = (ulonglong)*puVar20;
-        if (0 < (int)*puVar20) {
-          puVar13 = &ptVar5[lVar23].m_sym_index;
-          lVar23 = lVar23 - uVar11;
+        puVar19 = puVar19 + 1;
+        uVar10 = (ulonglong)*puVar19;
+        if (0 < (int)*puVar19) {
+          puVar12 = &A[lVar22].m_sym_index;
+          lVar22 = lVar22 - uVar10;
           do {
-            puVar8 = puVar13 + -2;
-            puVar13 = puVar13 + -2;
-            uVar4 = (int)uVar11 - 1;
-            uVar11 = (ulonglong)uVar4;
-            param_1->m_huff_code_sizes[lVar14][*puVar8] = (uchar)iVar3;
+            puVar7 = puVar12 + -2;
+            puVar12 = puVar12 + -2;
+            uVar4 = (int)uVar10 - 1;
+            uVar10 = (ulonglong)uVar4;
+            d->m_huff_code_sizes[lVar13][*puVar7] = (uchar)iVar3;
           } while (0 < (int)uVar4);
         }
         iVar3 = iVar3 + 1;
-      } while (iVar3 <= param_4);
+      } while (iVar3 <= code_size_limit);
     }
   }
-  else if (0 < param_3) {
-    pauVar7 = param_1->m_huff_code_sizes + lVar14;
-    uVar11 = uVar22;
+  else if (0 < table_len) {
+    pauVar6 = d->m_huff_code_sizes + lVar13;
+    uVar10 = uVar21;
     do {
-      puVar2 = *pauVar7;
-      pauVar7 = (uchar (*) [288])(*pauVar7 + 1);
+      puVar2 = *pauVar6;
+      pauVar6 = (uchar (*) [288])(*pauVar6 + 1);
       local_9d8[*puVar2] = local_9d8[*puVar2] + 1;
-      uVar11 = uVar11 - 1;
-    } while (uVar11 != 0);
+      uVar10 = uVar10 - 1;
+    } while (uVar10 != 0);
   }
   iVar3 = 0;
   local_948[1].m_key = 0;
   local_948[1].m_sym_index = 0;
-  if (1 < param_4) {
-    uVar11 = (ulonglong)(param_4 - 1);
-    lVar23 = 0;
+  if (1 < code_size_limit) {
+    uVar10 = (ulonglong)(code_size_limit - 1);
+    lVar22 = 0;
     do {
-      iVar3 = (iVar3 + *(int *)((longlong)local_9d8 + lVar23 + 4)) * 2;
-      *(int *)((longlong)aiStack_940 + lVar23) = iVar3;
-      uVar11 = uVar11 - 1;
-      lVar23 = lVar23 + 4;
-    } while (uVar11 != 0);
+      iVar3 = (iVar3 + *(int *)((longlong)local_9d8 + lVar22 + 4)) * 2;
+      *(int *)((longlong)aiStack_940 + lVar22) = iVar3;
+      uVar10 = uVar10 - 1;
+      lVar22 = lVar22 + 4;
+    } while (uVar10 != 0);
   }
-  if (0 < param_3) {
-    lVar23 = 0;
+  if (0 < table_len) {
+    lVar22 = 0;
     do {
-      bVar16 = param_1->m_huff_code_sizes[lVar14][lVar23];
-      uVar11 = (ulonglong)bVar16;
+      bVar15 = d->m_huff_code_sizes[lVar13][lVar22];
+      uVar10 = (ulonglong)bVar15;
       uVar4 = 0;
-      if (bVar16 != 0) {
-        tVar19 = local_948[uVar11];
-        local_948[uVar11] = (tdefl_sym_freq)((int)tVar19 + 1);
+      if (bVar15 != 0) {
+        tVar18 = local_948[uVar10];
+        local_948[uVar10] = (tdefl_sym_freq)((int)tVar18 + 1);
         do {
-          uVar10 = (uint)tVar19 & 1;
-          tVar19 = (tdefl_sym_freq)((uint)tVar19 >> 1);
-          uVar17 = (int)uVar11 - 1;
-          uVar11 = (ulonglong)uVar17;
-          uVar4 = uVar10 | uVar4 * 2;
-        } while (0 < (int)uVar17);
-        param_1->m_huff_codes[lVar14][lVar23] = (ushort)uVar4;
+          uVar9 = (uint)tVar18 & 1;
+          tVar18 = (tdefl_sym_freq)((uint)tVar18 >> 1);
+          uVar16 = (int)uVar10 - 1;
+          uVar10 = (ulonglong)uVar16;
+          uVar4 = uVar9 | uVar4 * 2;
+        } while (0 < (int)uVar16);
+        d->m_huff_codes[lVar13][lVar22] = (ushort)uVar4;
       }
-      lVar23 = lVar23 + 1;
-      uVar22 = uVar22 - 1;
-    } while (uVar22 != 0);
+      lVar22 = lVar22 + 1;
+      uVar21 = uVar21 - 1;
+    } while (uVar21 != 0);
   }
   return;
 }
@@ -1553,7 +1549,7 @@ LAB_143780aa4:
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 int __cdecl
-DLog_Serialize_CmdStreamValue(DLogReadContext *param_1,int param_2,char *param_3,char *param_4)
+DLog_Serialize_CmdStreamValue(DLogReadContext *context,int indent,char *output,char *end)
 
 {
   bool bVar1;
@@ -1606,52 +1602,52 @@ DLog_Serialize_CmdStreamValue(DLogReadContext *param_1,int param_2,char *param_3
   uStack_80 = 0x2020202020202020;
   uStack_78 = 0x2020202020202020;
   uStack_70 = 0x2020202020202020;
-  local_140 = param_3;
-  DLog_GetNextCmd(param_1,&local_168);
-  iVar7 = (int)param_3;
+  local_140 = output;
+  DLog_GetNextCmd(context,&local_168);
+  iVar7 = (int)output;
   if (local_168.type == DLOG_CMD_EVENT) {
-    uVar3 = DLog_sprintf(param_3,(longlong)param_4 - (longlong)param_3,"%*.sEVENT %s\n");
-    pcVar8 = param_3 + uVar3;
-    bVar1 = DLog_GetNextCmdType(param_1,DLOG_CMD_EVENT_END);
+    uVar3 = DLog_sprintf(output,(longlong)end - (longlong)output,"%*.sEVENT %s\n");
+    pcVar8 = output + uVar3;
+    bVar1 = DLog_GetNextCmdType(context,DLOG_CMD_EVENT_END);
     while (!bVar1) {
-      iVar2 = DLog_Serialize_CmdStreamValue(param_1,param_2 + 4,pcVar8,param_4);
+      iVar2 = DLog_Serialize_CmdStreamValue(context,indent + 4,pcVar8,end);
       pcVar8 = pcVar8 + iVar2;
-      bVar1 = DLog_GetNextCmdType(param_1,DLOG_CMD_EVENT_END);
+      bVar1 = DLog_GetNextCmdType(context,DLOG_CMD_EVENT_END);
     }
-    uVar3 = DLog_sprintf(pcVar8,(longlong)param_4 - (longlong)pcVar8,"%*.sEVENT_END\n");
+    uVar3 = DLog_sprintf(pcVar8,(longlong)end - (longlong)pcVar8,"%*.sEVENT_END\n");
     pcVar8[uVar3] = '\0';
     iVar7 = (int)(pcVar8 + uVar3) - iVar7;
   }
   else if (local_168.type == DLOG_CMD_ROW_ARRAY) {
-    uVar3 = DLog_sprintf(param_3,(longlong)param_4 - (longlong)param_3,"%*.sARRAY %s\n");
-    pcVar8 = param_3 + uVar3;
-    bVar1 = DLog_GetNextCmdType(param_1,DLOG_CMD_ROW_ARRAY_END);
+    uVar3 = DLog_sprintf(output,(longlong)end - (longlong)output,"%*.sARRAY %s\n");
+    pcVar8 = output + uVar3;
+    bVar1 = DLog_GetNextCmdType(context,DLOG_CMD_ROW_ARRAY_END);
     while (!bVar1) {
-      iVar2 = DLog_Serialize_CmdStreamValue(param_1,param_2 + 4,pcVar8,param_4);
+      iVar2 = DLog_Serialize_CmdStreamValue(context,indent + 4,pcVar8,end);
       pcVar8 = pcVar8 + iVar2;
-      bVar1 = DLog_GetNextCmdType(param_1,DLOG_CMD_ROW_ARRAY_END);
+      bVar1 = DLog_GetNextCmdType(context,DLOG_CMD_ROW_ARRAY_END);
     }
-    uVar3 = DLog_sprintf(pcVar8,(longlong)param_4 - (longlong)pcVar8,"%*.sArrayEnd\n");
+    uVar3 = DLog_sprintf(pcVar8,(longlong)end - (longlong)pcVar8,"%*.sArrayEnd\n");
     pcVar8[uVar3] = '\0';
     iVar7 = (int)(pcVar8 + uVar3) - iVar7;
   }
   else if (local_168.type == DLOG_CMD_ROW) {
-    uVar3 = DLog_sprintf(param_3,(longlong)param_4 - (longlong)param_3,"%*.sROW %s\n");
-    pcVar8 = param_3 + uVar3;
-    bVar1 = DLog_GetNextCmdType(param_1,DLOG_CMD_ROW_END);
+    uVar3 = DLog_sprintf(output,(longlong)end - (longlong)output,"%*.sROW %s\n");
+    pcVar8 = output + uVar3;
+    bVar1 = DLog_GetNextCmdType(context,DLOG_CMD_ROW_END);
     while (!bVar1) {
-      iVar2 = DLog_Serialize_CmdStreamValue(param_1,param_2 + 4,pcVar8,param_4);
+      iVar2 = DLog_Serialize_CmdStreamValue(context,indent + 4,pcVar8,end);
       pcVar8 = pcVar8 + iVar2;
-      bVar1 = DLog_GetNextCmdType(param_1,DLOG_CMD_ROW_END);
+      bVar1 = DLog_GetNextCmdType(context,DLOG_CMD_ROW_END);
     }
-    uVar3 = DLog_sprintf(pcVar8,(longlong)param_4 - (longlong)pcVar8,"%*.sROW_END\n");
+    uVar3 = DLog_sprintf(pcVar8,(longlong)end - (longlong)pcVar8,"%*.sROW_END\n");
     pcVar8[uVar3] = '\0';
     iVar7 = (int)(pcVar8 + uVar3) - iVar7;
   }
   else if (local_168.type == DLOG_CMD_BREAK) {
-    uVar3 = DLog_sprintf(param_3,(longlong)param_4 - (longlong)param_3,"%*.sBREAK\n");
-    param_3[uVar3] = '\0';
-    iVar7 = (int)(param_3 + uVar3) - iVar7;
+    uVar3 = DLog_sprintf(output,(longlong)end - (longlong)output,"%*.sBREAK\n");
+    output[uVar3] = '\0';
+    iVar7 = (int)(output + uVar3) - iVar7;
   }
   else if (local_168.type == DLOG_CMD_COLUMN) {
     uVar5 = 1;
@@ -1675,26 +1671,26 @@ DLog_Serialize_CmdStreamValue(DLogReadContext *param_1,int param_2,char *param_3
     local_c8 = "UINT64";
     local_c0 = "STRING";
     local_b8 = "BYTES";
-    uVar3 = DLog_sprintf(param_3,(longlong)param_4 - (longlong)param_3,"%*.s%s %s ");
-    pcVar8 = param_3 + uVar3;
+    uVar3 = DLog_sprintf(output,(longlong)end - (longlong)output,"%*.s%s %s ");
+    pcVar8 = output + uVar3;
     if (0 < (int)uVar5) {
       lVar6 = 0;
       do {
         switch(local_168.field1_0x8.column.type) {
         case DLOG_TYPE_NULL:
-          uVar3 = DLog_sprintf(pcVar8,(longlong)param_4 - (longlong)pcVar8,"NULL ");
+          uVar3 = DLog_sprintf(pcVar8,(longlong)end - (longlong)pcVar8,"NULL ");
           pcVar8 = pcVar8 + uVar3;
           break;
         case DLOG_TYPE_BOOL:
-          uVar3 = DLog_sprintf(pcVar8,(longlong)param_4 - (longlong)pcVar8,"%s ");
+          uVar3 = DLog_sprintf(pcVar8,(longlong)end - (longlong)pcVar8,"%s ");
           pcVar8 = pcVar8 + uVar3;
           break;
         case DLOG_TYPE_FLOAT32:
-          uVar3 = DLog_sprintf(pcVar8,(longlong)param_4 - (longlong)pcVar8,"%f ");
+          uVar3 = DLog_sprintf(pcVar8,(longlong)end - (longlong)pcVar8,"%f ");
           pcVar8 = pcVar8 + uVar3;
           break;
         case DLOG_TYPE_FLOAT64:
-          uVar3 = DLog_sprintf(pcVar8,(longlong)param_4 - (longlong)pcVar8,"%f ");
+          uVar3 = DLog_sprintf(pcVar8,(longlong)end - (longlong)pcVar8,"%f ");
           pcVar8 = pcVar8 + uVar3;
           break;
         case DLOG_TYPE_INT8:
@@ -1706,7 +1702,7 @@ LAB_14377dc8c:
           pcVar9 = "%d ";
           goto LAB_14377dc93;
         case DLOG_TYPE_INT64:
-          uVar3 = DLog_sprintf(pcVar8,(longlong)param_4 - (longlong)pcVar8,"%lli ");
+          uVar3 = DLog_sprintf(pcVar8,(longlong)end - (longlong)pcVar8,"%lli ");
           pcVar8 = pcVar8 + uVar3;
           break;
         case DLOG_TYPE_UINT8:
@@ -1719,11 +1715,11 @@ LAB_14377dc8c:
           pcVar9 = "%u ";
           goto LAB_14377dc93;
         case DLOG_TYPE_UINT64:
-          uVar3 = DLog_sprintf(pcVar8,(longlong)param_4 - (longlong)pcVar8,"%llu ");
+          uVar3 = DLog_sprintf(pcVar8,(longlong)end - (longlong)pcVar8,"%llu ");
           pcVar8 = pcVar8 + uVar3;
           break;
         case DLOG_TYPE_STRING:
-          uVar3 = DLog_sprintf(pcVar8,(longlong)param_4 - (longlong)pcVar8,"%s ");
+          uVar3 = DLog_sprintf(pcVar8,(longlong)end - (longlong)pcVar8,"%s ");
           pcVar8 = pcVar8 + uVar3;
           lVar4 = -1;
           do {
@@ -1737,7 +1733,7 @@ LAB_14377dc8c:
         case DLOG_TYPE_BYTES:
           pcVar9 = "[%u] ";
 LAB_14377dc93:
-          uVar3 = DLog_sprintf(pcVar8,(longlong)param_4 - (longlong)pcVar8,pcVar9);
+          uVar3 = DLog_sprintf(pcVar8,(longlong)end - (longlong)pcVar8,pcVar9);
           pcVar8 = pcVar8 + uVar3;
           break;
         default:
@@ -1746,12 +1742,12 @@ LAB_14377dc93:
                       ,"DLog_Serialize_CmdStreamValue",0x33f);
         }
         lVar6 = lVar6 + 1;
-        param_3 = local_140;
+        output = local_140;
       } while (lVar6 < (int)uVar5);
     }
-    uVar3 = DLog_sprintf(pcVar8,(longlong)param_4 - (longlong)pcVar8,"\n");
+    uVar3 = DLog_sprintf(pcVar8,(longlong)end - (longlong)pcVar8,"\n");
     pcVar8[uVar3] = '\0';
-    iVar7 = (int)(pcVar8 + uVar3) - (int)param_3;
+    iVar7 = (int)(pcVar8 + uVar3) - (int)output;
   }
   else {
     DLog_Assert(true,"\"Unhandled cmd.type\"",
@@ -1768,7 +1764,7 @@ LAB_14377dc93:
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl tdefl_start_dynamic_block(tdefl_compressor *param_1)
+void __cdecl tdefl_start_dynamic_block(tdefl_compressor *d)
 
 {
   ushort *puVar1;
@@ -1803,49 +1799,49 @@ void __cdecl tdefl_start_dynamic_block(tdefl_compressor *param_1)
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_2e8;
   uVar23 = 0;
-  param_1->m_huff_count[0][0x100] = 1;
+  d->m_huff_count[0][0x100] = 1;
   uVar6 = 0;
   uVar16 = 0xff;
-  tdefl_optimize_huffman_table(param_1,0,0x120,0xf,0);
-  tdefl_optimize_huffman_table(param_1,1,0x20,0xf,0);
+  tdefl_optimize_huffman_table(d,0,0x120,0xf,0);
+  tdefl_optimize_huffman_table(d,1,0x20,0xf,0);
   iVar25 = 0x11e;
   lVar4 = 0x11e;
   do {
-    if (*(char *)((longlong)param_1->m_huff_codes[2] + lVar4 + 0x23f) != '\0') break;
+    if (*(char *)((longlong)d->m_huff_codes[2] + lVar4 + 0x23f) != '\0') break;
     iVar25 = iVar25 + -1;
     lVar4 = lVar4 + -1;
   } while (0x101 < lVar4);
   iVar24 = 0x1e;
   lVar4 = 0x1e;
   do {
-    if (param_1->m_huff_code_sizes[0][lVar4 + 0x11f] != '\0') break;
+    if (d->m_huff_code_sizes[0][lVar4 + 0x11f] != '\0') break;
     iVar24 = iVar24 + -1;
     lVar4 = lVar4 + -1;
   } while (1 < lVar4);
-  memcpy(local_178,param_1->m_huff_code_sizes,(longlong)iVar25);
-  memcpy(local_178 + iVar25,param_1->m_huff_code_sizes + 1,(longlong)iVar24);
-  *(ushort *)((longlong)(param_1->m_huff_count + 2) + 0) = 0;
-  *(ushort *)((longlong)(param_1->m_huff_count + 2) + 2) = 0;
-  *(ushort *)((longlong)(param_1->m_huff_count + 2) + 4) = 0;
-  *(ushort *)((longlong)(param_1->m_huff_count + 2) + 6) = 0;
-  pauVar3 = param_1->m_huff_count;
+  memcpy(local_178,d->m_huff_code_sizes,(longlong)iVar25);
+  memcpy(local_178 + iVar25,d->m_huff_code_sizes + 1,(longlong)iVar24);
+  *(ushort *)((longlong)(d->m_huff_count + 2) + 0) = 0;
+  *(ushort *)((longlong)(d->m_huff_count + 2) + 2) = 0;
+  *(ushort *)((longlong)(d->m_huff_count + 2) + 4) = 0;
+  *(ushort *)((longlong)(d->m_huff_count + 2) + 6) = 0;
+  pauVar3 = d->m_huff_count;
   *(ushort *)((longlong)(pauVar3 + 2) + 8) = 0;
   *(ushort *)((longlong)(pauVar3 + 2) + 10) = 0;
   *(ushort *)((longlong)(pauVar3 + 2) + 0xc) = 0;
   *(ushort *)((longlong)(pauVar3 + 2) + 0xe) = 0;
-  pauVar3 = param_1->m_huff_count;
+  pauVar3 = d->m_huff_count;
   *(ushort *)((longlong)(pauVar3 + 2) + 0x10) = 0;
   *(ushort *)((longlong)(pauVar3 + 2) + 0x12) = 0;
   *(ushort *)((longlong)(pauVar3 + 2) + 0x14) = 0;
   *(ushort *)((longlong)(pauVar3 + 2) + 0x16) = 0;
-  pauVar3 = param_1->m_huff_count;
+  pauVar3 = d->m_huff_count;
   *(ushort *)((longlong)(pauVar3 + 2) + 0x18) = 0;
   *(ushort *)((longlong)(pauVar3 + 2) + 0x1a) = 0;
   *(ushort *)((longlong)(pauVar3 + 2) + 0x1c) = 0;
   *(ushort *)((longlong)(pauVar3 + 2) + 0x1e) = 0;
-  *(ushort *)((longlong)(param_1->m_huff_count + 2) + 0x20) = 0;
-  *(ushort *)((longlong)(param_1->m_huff_count + 2) + 0x22) = 0;
-  param_1->m_huff_count[2][0x12] = 0;
+  *(ushort *)((longlong)(d->m_huff_count + 2) + 0x20) = 0;
+  *(ushort *)((longlong)(d->m_huff_count + 2) + 0x22) = 0;
+  d->m_huff_count[2][0x12] = 0;
   if (iVar24 + iVar25 == 0) goto LAB_14378126f;
   pbVar20 = local_178;
   uVar8 = uVar23;
@@ -1862,7 +1858,7 @@ void __cdecl tdefl_start_dynamic_block(tdefl_compressor *param_1)
     if (bVar11 == 0) {
       if (uVar6 != 0) {
         if (uVar6 < 3) {
-          puVar1 = param_1->m_huff_count[2] + uVar16;
+          puVar1 = d->m_huff_count[2] + uVar16;
           *puVar1 = *puVar1 + (short)uVar8;
           uVar16 = uVar18;
           do {
@@ -1875,7 +1871,7 @@ void __cdecl tdefl_start_dynamic_block(tdefl_compressor *param_1)
           } while (uVar6 != 0);
         }
         else {
-          puVar1 = param_1->m_huff_count[2] + 0x10;
+          puVar1 = d->m_huff_count[2] + 0x10;
           *puVar1 = *puVar1 + 1;
           abStack_2b8[uVar18] = 0x10;
           abStack_2b8[iVar17 + 1] = (char)uVar8 - 3;
@@ -1885,7 +1881,7 @@ void __cdecl tdefl_start_dynamic_block(tdefl_compressor *param_1)
       }
       uVar12 = (ulonglong)(uVar21 + 1);
       if (uVar21 + 1 == 0x8a) {
-        puVar1 = param_1->m_huff_count[2] + 0x12;
+        puVar1 = d->m_huff_count[2] + 0x12;
         *puVar1 = *puVar1 + 1;
         uVar6 = (int)uVar18 + 1;
         abStack_2b8[uVar18] = 0x12;
@@ -1898,7 +1894,7 @@ void __cdecl tdefl_start_dynamic_block(tdefl_compressor *param_1)
       uVar12 = uVar13;
       if (uVar21 != 0) {
         if (uVar21 < 3) {
-          param_1->m_huff_count[2][0] = param_1->m_huff_count[2][0] + (short)uVar13;
+          d->m_huff_count[2][0] = d->m_huff_count[2][0] + (short)uVar13;
           uVar19 = uVar18;
           do {
             uVar21 = (int)uVar13 - 1;
@@ -1912,13 +1908,13 @@ void __cdecl tdefl_start_dynamic_block(tdefl_compressor *param_1)
         }
         else {
           if (uVar21 < 0xb) {
-            puVar1 = param_1->m_huff_count[2] + 0x11;
+            puVar1 = d->m_huff_count[2] + 0x11;
             *puVar1 = *puVar1 + 1;
             bVar10 = (char)uVar13 - 3;
             abStack_2b8[uVar18] = 0x11;
           }
           else {
-            puVar1 = param_1->m_huff_count[2] + 0x12;
+            puVar1 = d->m_huff_count[2] + 0x12;
             *puVar1 = *puVar1 + 1;
             bVar10 = (char)uVar13 - 0xb;
             abStack_2b8[uVar18] = 0x12;
@@ -1932,7 +1928,7 @@ void __cdecl tdefl_start_dynamic_block(tdefl_compressor *param_1)
       if (bVar11 == bVar14) {
         uVar9 = (ulonglong)(uVar6 + 1);
         if (uVar6 + 1 != 6) goto LAB_1437811c2;
-        puVar1 = param_1->m_huff_count[2] + 0x10;
+        puVar1 = d->m_huff_count[2] + 0x10;
         *puVar1 = *puVar1 + 1;
         uVar6 = iVar17 + 1;
         abStack_2b8[uVar18] = 0x10;
@@ -1942,7 +1938,7 @@ void __cdecl tdefl_start_dynamic_block(tdefl_compressor *param_1)
       else {
         if (uVar6 != 0) {
           if (uVar6 < 3) {
-            puVar1 = param_1->m_huff_count[2] + uVar16;
+            puVar1 = d->m_huff_count[2] + uVar16;
             *puVar1 = *puVar1 + (short)uVar8;
             uVar16 = uVar18;
             do {
@@ -1955,7 +1951,7 @@ void __cdecl tdefl_start_dynamic_block(tdefl_compressor *param_1)
             } while (uVar6 != 0);
           }
           else {
-            puVar1 = param_1->m_huff_count[2] + 0x10;
+            puVar1 = d->m_huff_count[2] + 0x10;
             *puVar1 = *puVar1 + 1;
             abStack_2b8[uVar18] = 0x10;
             abStack_2b8[iVar17 + 1] = (char)uVar8 - 3;
@@ -1964,7 +1960,7 @@ void __cdecl tdefl_start_dynamic_block(tdefl_compressor *param_1)
           }
         }
         uVar6 = (uint)uVar18;
-        puVar1 = param_1->m_huff_count[2] + bVar11;
+        puVar1 = d->m_huff_count[2] + bVar11;
         *puVar1 = *puVar1 + 1;
         abStack_2b8[uVar18] = bVar11;
       }
@@ -1984,7 +1980,7 @@ LAB_1437811c2:
     uVar21 = (uint)uVar12;
     if (uVar21 == 0) goto LAB_14378126f;
     if (uVar21 < 3) {
-      param_1->m_huff_count[2][0] = param_1->m_huff_count[2][0] + (short)uVar12;
+      d->m_huff_count[2][0] = d->m_huff_count[2][0] + (short)uVar12;
       do {
         uVar21 = (int)uVar12 - 1;
         uVar12 = (ulonglong)uVar21;
@@ -2000,13 +1996,13 @@ LAB_14378152b:
       goto LAB_14378126f;
     }
     if (uVar21 < 0xb) {
-      puVar1 = param_1->m_huff_count[2] + 0x11;
+      puVar1 = d->m_huff_count[2] + 0x11;
       *puVar1 = *puVar1 + 1;
       bVar11 = (char)uVar12 - 3;
       abStack_2b8[uVar18] = 0x11;
     }
     else {
-      puVar1 = param_1->m_huff_count[2] + 0x12;
+      puVar1 = d->m_huff_count[2] + 0x12;
       *puVar1 = *puVar1 + 1;
       bVar11 = (char)uVar12 - 0xb;
       abStack_2b8[uVar18] = 0x12;
@@ -2015,7 +2011,7 @@ LAB_14378152b:
   }
   else {
     if ((uint)uVar9 < 3) {
-      puVar1 = param_1->m_huff_count[2] + bVar11;
+      puVar1 = d->m_huff_count[2] + bVar11;
       *puVar1 = *puVar1 + (short)uVar9;
       do {
         uVar6 = (int)uVar18 + 1;
@@ -2026,99 +2022,99 @@ LAB_14378152b:
       } while (uVar21 != 0);
       goto LAB_14378126f;
     }
-    puVar1 = param_1->m_huff_count[2] + 0x10;
+    puVar1 = d->m_huff_count[2] + 0x10;
     *puVar1 = *puVar1 + 1;
     abStack_2b8[uVar18] = 0x10;
     abStack_2b8[uVar6 + 1] = (char)uVar9 - 3;
   }
   uVar6 = uVar6 + 2;
 LAB_14378126f:
-  tdefl_optimize_huffman_table(param_1,2,0x13,7,0);
-  uVar21 = param_1->m_bits_in + 2;
-  uVar15 = 2 << ((byte)param_1->m_bits_in & 0x1f) | param_1->m_bit_buffer;
-  param_1->m_bit_buffer = uVar15;
-  param_1->m_bits_in = uVar21;
+  tdefl_optimize_huffman_table(d,2,0x13,7,0);
+  uVar21 = d->m_bits_in + 2;
+  uVar15 = 2 << ((byte)d->m_bits_in & 0x1f) | d->m_bit_buffer;
+  d->m_bit_buffer = uVar15;
+  d->m_bits_in = uVar21;
   while (7 < uVar21) {
-    if (param_1->m_pOutput_buf < param_1->m_pOutput_buf_end) {
-      *param_1->m_pOutput_buf = (uchar)uVar15;
-      param_1->m_pOutput_buf = param_1->m_pOutput_buf + 1;
+    if (d->m_pOutput_buf < d->m_pOutput_buf_end) {
+      *d->m_pOutput_buf = (uchar)uVar15;
+      d->m_pOutput_buf = d->m_pOutput_buf + 1;
     }
-    uVar15 = param_1->m_bit_buffer >> 8;
-    uVar21 = param_1->m_bits_in - 8;
-    param_1->m_bit_buffer = uVar15;
-    param_1->m_bits_in = uVar21;
+    uVar15 = d->m_bit_buffer >> 8;
+    uVar21 = d->m_bits_in - 8;
+    d->m_bit_buffer = uVar15;
+    d->m_bits_in = uVar21;
   }
   uVar7 = uVar21 + 5;
   uVar15 = iVar25 + -0x101 << ((byte)uVar21 & 0x1f) | uVar15;
-  param_1->m_bits_in = uVar7;
-  param_1->m_bit_buffer = uVar15;
+  d->m_bits_in = uVar7;
+  d->m_bit_buffer = uVar15;
   while (7 < uVar7) {
-    if (param_1->m_pOutput_buf < param_1->m_pOutput_buf_end) {
-      *param_1->m_pOutput_buf = (uchar)uVar15;
-      param_1->m_pOutput_buf = param_1->m_pOutput_buf + 1;
+    if (d->m_pOutput_buf < d->m_pOutput_buf_end) {
+      *d->m_pOutput_buf = (uchar)uVar15;
+      d->m_pOutput_buf = d->m_pOutput_buf + 1;
     }
-    uVar15 = param_1->m_bit_buffer >> 8;
-    uVar7 = param_1->m_bits_in - 8;
-    param_1->m_bit_buffer = uVar15;
-    param_1->m_bits_in = uVar7;
+    uVar15 = d->m_bit_buffer >> 8;
+    uVar7 = d->m_bits_in - 8;
+    d->m_bit_buffer = uVar15;
+    d->m_bits_in = uVar7;
   }
   uVar21 = uVar7 + 5;
-  param_1->m_bits_in = uVar21;
+  d->m_bits_in = uVar21;
   uVar15 = iVar24 + -1 << ((byte)uVar7 & 0x1f) | uVar15;
-  param_1->m_bit_buffer = uVar15;
+  d->m_bit_buffer = uVar15;
   while (7 < uVar21) {
-    if (param_1->m_pOutput_buf < param_1->m_pOutput_buf_end) {
-      *param_1->m_pOutput_buf = (uchar)uVar15;
-      param_1->m_pOutput_buf = param_1->m_pOutput_buf + 1;
+    if (d->m_pOutput_buf < d->m_pOutput_buf_end) {
+      *d->m_pOutput_buf = (uchar)uVar15;
+      d->m_pOutput_buf = d->m_pOutput_buf + 1;
     }
-    param_1->m_bit_buffer = param_1->m_bit_buffer >> 8;
-    param_1->m_bits_in = param_1->m_bits_in - 8;
-    uVar15 = (uint)(byte)param_1->m_bit_buffer;
-    uVar21 = param_1->m_bits_in;
+    d->m_bit_buffer = d->m_bit_buffer >> 8;
+    d->m_bits_in = d->m_bits_in - 8;
+    uVar15 = (uint)(byte)d->m_bit_buffer;
+    uVar21 = d->m_bits_in;
   }
   iVar25 = 0x12;
   lVar4 = 0x12;
   do {
-    if (param_1->m_huff_code_sizes[2][s_tdefl_packed_code_size_syms_swizzle[lVar4]] != '\0') break;
+    if (d->m_huff_code_sizes[2][s_tdefl_packed_code_size_syms_swizzle[lVar4]] != '\0') break;
     iVar25 = iVar25 + -1;
     lVar4 = lVar4 + -1;
   } while (-1 < lVar4);
-  uVar21 = param_1->m_bits_in;
+  uVar21 = d->m_bits_in;
   iVar25 = iVar25 + 1;
   if (iVar25 < 4) {
     iVar25 = 4;
   }
   uVar15 = uVar21 + 4;
-  param_1->m_bits_in = uVar15;
-  uVar21 = iVar25 + -4 << ((byte)uVar21 & 0x1f) | param_1->m_bit_buffer;
-  param_1->m_bit_buffer = uVar21;
+  d->m_bits_in = uVar15;
+  uVar21 = iVar25 + -4 << ((byte)uVar21 & 0x1f) | d->m_bit_buffer;
+  d->m_bit_buffer = uVar21;
   while (7 < uVar15) {
-    if (param_1->m_pOutput_buf < param_1->m_pOutput_buf_end) {
-      *param_1->m_pOutput_buf = (uchar)uVar21;
-      param_1->m_pOutput_buf = param_1->m_pOutput_buf + 1;
+    if (d->m_pOutput_buf < d->m_pOutput_buf_end) {
+      *d->m_pOutput_buf = (uchar)uVar21;
+      d->m_pOutput_buf = d->m_pOutput_buf + 1;
     }
-    param_1->m_bit_buffer = param_1->m_bit_buffer >> 8;
-    param_1->m_bits_in = param_1->m_bits_in - 8;
-    uVar21 = (uint)(byte)param_1->m_bit_buffer;
-    uVar15 = param_1->m_bits_in;
+    d->m_bit_buffer = d->m_bit_buffer >> 8;
+    d->m_bits_in = d->m_bits_in - 8;
+    uVar21 = (uint)(byte)d->m_bit_buffer;
+    uVar15 = d->m_bits_in;
   }
   uVar16 = uVar23;
   if (0 < iVar25) {
     do {
-      uVar21 = param_1->m_bits_in + 3;
-      uVar15 = (uint)param_1->m_huff_code_sizes[2][s_tdefl_packed_code_size_syms_swizzle[uVar16]] <<
-               ((byte)param_1->m_bits_in & 0x1f) | param_1->m_bit_buffer;
-      param_1->m_bit_buffer = uVar15;
-      param_1->m_bits_in = uVar21;
+      uVar21 = d->m_bits_in + 3;
+      uVar15 = (uint)d->m_huff_code_sizes[2][s_tdefl_packed_code_size_syms_swizzle[uVar16]] <<
+               ((byte)d->m_bits_in & 0x1f) | d->m_bit_buffer;
+      d->m_bit_buffer = uVar15;
+      d->m_bits_in = uVar21;
       while (7 < uVar21) {
-        if (param_1->m_pOutput_buf < param_1->m_pOutput_buf_end) {
-          *param_1->m_pOutput_buf = (uchar)uVar15;
-          param_1->m_pOutput_buf = param_1->m_pOutput_buf + 1;
+        if (d->m_pOutput_buf < d->m_pOutput_buf_end) {
+          *d->m_pOutput_buf = (uchar)uVar15;
+          d->m_pOutput_buf = d->m_pOutput_buf + 1;
         }
-        param_1->m_bit_buffer = param_1->m_bit_buffer >> 8;
-        param_1->m_bits_in = param_1->m_bits_in - 8;
-        uVar15 = (uint)(byte)param_1->m_bit_buffer;
-        uVar21 = param_1->m_bits_in;
+        d->m_bit_buffer = d->m_bit_buffer >> 8;
+        d->m_bits_in = d->m_bits_in - 8;
+        uVar15 = (uint)(byte)d->m_bit_buffer;
+        uVar21 = d->m_bits_in;
       }
       uVar21 = (int)uVar16 + 1;
       uVar16 = (ulonglong)uVar21;
@@ -2129,41 +2125,40 @@ LAB_14378126f:
       bVar11 = abStack_2b8[uVar23];
       iVar25 = (int)uVar23;
       uVar23 = (ulonglong)(iVar25 + 1);
-      uVar21 = (uint)param_1->m_huff_code_sizes[2][bVar11] + param_1->m_bits_in;
-      uVar15 = (uint)param_1->m_huff_codes[2][bVar11] << ((byte)param_1->m_bits_in & 0x1f) |
-               param_1->m_bit_buffer;
-      param_1->m_bit_buffer = uVar15;
-      param_1->m_bits_in = uVar21;
+      uVar21 = (uint)d->m_huff_code_sizes[2][bVar11] + d->m_bits_in;
+      uVar15 = (uint)d->m_huff_codes[2][bVar11] << ((byte)d->m_bits_in & 0x1f) | d->m_bit_buffer;
+      d->m_bit_buffer = uVar15;
+      d->m_bits_in = uVar21;
       uVar7 = uVar15;
       while (7 < uVar21) {
-        if (param_1->m_pOutput_buf < param_1->m_pOutput_buf_end) {
-          *param_1->m_pOutput_buf = (uchar)uVar7;
-          param_1->m_pOutput_buf = param_1->m_pOutput_buf + 1;
+        if (d->m_pOutput_buf < d->m_pOutput_buf_end) {
+          *d->m_pOutput_buf = (uchar)uVar7;
+          d->m_pOutput_buf = d->m_pOutput_buf + 1;
         }
-        uVar15 = param_1->m_bit_buffer >> 8;
-        uVar21 = param_1->m_bits_in - 8;
-        param_1->m_bit_buffer = uVar15;
+        uVar15 = d->m_bit_buffer >> 8;
+        uVar21 = d->m_bits_in - 8;
+        d->m_bit_buffer = uVar15;
         uVar7 = uVar15 & 0xff;
-        param_1->m_bits_in = uVar21;
+        d->m_bits_in = uVar21;
       }
       if (0xf < bVar11) {
         cVar2 = "\x02\x03\a"[bVar11 - 0x10];
         uVar15 = (uint)abStack_2b8[uVar23] << ((byte)uVar21 & 0x1f) | uVar15;
-        param_1->m_bits_in = (int)cVar2 + uVar21;
+        d->m_bits_in = (int)cVar2 + uVar21;
         uVar23 = (ulonglong)(iVar25 + 2);
-        param_1->m_bit_buffer = uVar15;
+        d->m_bit_buffer = uVar15;
         if (7 < (int)cVar2 + uVar21) {
-          puVar5 = param_1->m_pOutput_buf;
+          puVar5 = d->m_pOutput_buf;
           do {
-            if (puVar5 < param_1->m_pOutput_buf_end) {
+            if (puVar5 < d->m_pOutput_buf_end) {
               *puVar5 = (uchar)uVar15;
-              param_1->m_pOutput_buf = param_1->m_pOutput_buf + 1;
-              puVar5 = param_1->m_pOutput_buf;
+              d->m_pOutput_buf = d->m_pOutput_buf + 1;
+              puVar5 = d->m_pOutput_buf;
             }
-            param_1->m_bit_buffer = param_1->m_bit_buffer >> 8;
-            param_1->m_bits_in = param_1->m_bits_in - 8;
-            uVar15 = (uint)(byte)param_1->m_bit_buffer;
-          } while (7 < param_1->m_bits_in);
+            d->m_bit_buffer = d->m_bit_buffer >> 8;
+            d->m_bits_in = d->m_bits_in - 8;
+            uVar15 = (uint)(byte)d->m_bit_buffer;
+          } while (7 < d->m_bits_in);
         }
       }
     } while ((uint)uVar23 < uVar6);
@@ -2177,7 +2172,7 @@ LAB_14378126f:
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl tdefl_start_static_block(tdefl_compressor *param_1)
+void __cdecl tdefl_start_static_block(tdefl_compressor *d)
 
 {
   int iVar1;
@@ -2201,7 +2196,7 @@ void __cdecl tdefl_start_static_block(tdefl_compressor *param_1)
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStack_168;
-  pauVar5 = param_1->m_huff_code_sizes;
+  pauVar5 = d->m_huff_code_sizes;
   lVar3 = 2;
   pauVar15 = pauVar5;
   do {
@@ -2218,21 +2213,21 @@ void __cdecl tdefl_start_static_block(tdefl_compressor *param_1)
     pauVar15 = (uchar (*) [288])(*pauVar4 + 0x40);
   } while (lVar3 != 0);
   builtin_memcpy(*pauVar4 + 0x40,"\b\b\b\b\b\b\b\b",8);
-  pauVar15 = param_1->m_huff_code_sizes + 1;
+  pauVar15 = d->m_huff_code_sizes + 1;
   builtin_memcpy((uchar *)((longlong)pauVar4 + 0x48),"\b\b\b\b\b\b\b\b",8);
-  puVar9 = param_1->m_huff_code_sizes[0] + 0x90;
+  puVar9 = d->m_huff_code_sizes[0] + 0x90;
   for (lVar3 = 0x70; lVar3 != 0; lVar3 = lVar3 + -1) {
     *puVar9 = '\t';
     puVar9 = puVar9 + 1;
   }
-  builtin_memcpy((uchar *)((longlong)(param_1->m_huff_code_sizes + 0) + 0x100),
+  builtin_memcpy((uchar *)((longlong)(d->m_huff_code_sizes + 0) + 0x100),
                  "\a\a\a\a\a\a\a\a\a\a\a\a\a\a\a\a\a\a\a\a\a\a\a\a\b\b\b\b\b\b\b\b",0x20);
   builtin_memcpy(pauVar15,"\x05\x05\x05\x05\x05\x05\x05\x05",8);
-  builtin_memcpy((uchar *)((longlong)(param_1->m_huff_code_sizes + 1) + 8),
+  builtin_memcpy((uchar *)((longlong)(d->m_huff_code_sizes + 1) + 8),
                  "\x05\x05\x05\x05\x05\x05\x05\x05",8);
-  builtin_memcpy((uchar *)((longlong)(param_1->m_huff_code_sizes + 1) + 0x10),
+  builtin_memcpy((uchar *)((longlong)(d->m_huff_code_sizes + 1) + 0x10),
                  "\x05\x05\x05\x05\x05\x05\x05\x05",8);
-  builtin_memcpy((uchar *)((longlong)(param_1->m_huff_code_sizes + 1) + 0x18),
+  builtin_memcpy((uchar *)((longlong)(d->m_huff_code_sizes + 1) + 0x18),
                  "\x05\x05\x05\x05\x05\x05\x05\x05",8);
   memset(local_148,0,0x84);
   lVar14 = 0x120;
@@ -2255,7 +2250,7 @@ void __cdecl tdefl_start_static_block(tdefl_compressor *param_1)
     lVar10 = lVar10 + -1;
     lVar3 = lVar3 + 4;
   } while (lVar10 != 0);
-  pauVar13 = param_1->m_huff_codes;
+  pauVar13 = d->m_huff_codes;
   do {
     uVar11 = (ulonglong)(*pauVar5)[0];
     uVar6 = 0;
@@ -2294,7 +2289,7 @@ void __cdecl tdefl_start_static_block(tdefl_compressor *param_1)
     lVar7 = lVar7 + -1;
     lVar3 = lVar3 + 4;
   } while (lVar7 != 0);
-  pauVar13 = param_1->m_huff_codes + 1;
+  pauVar13 = d->m_huff_codes + 1;
   do {
     uVar11 = (ulonglong)(*pauVar15)[0];
     uVar6 = 0;
@@ -2314,19 +2309,19 @@ void __cdecl tdefl_start_static_block(tdefl_compressor *param_1)
     pauVar15 = (uchar (*) [288])(*pauVar15 + 1);
     lVar14 = lVar14 + -1;
   } while (lVar14 != 0);
-  uVar12 = param_1->m_bit_buffer | 1 << (param_1->m_bits_in & 0x1f);
-  uVar6 = param_1->m_bits_in + 2;
-  param_1->m_bit_buffer = uVar12;
-  param_1->m_bits_in = uVar6;
+  uVar12 = d->m_bit_buffer | 1 << (d->m_bits_in & 0x1f);
+  uVar6 = d->m_bits_in + 2;
+  d->m_bit_buffer = uVar12;
+  d->m_bits_in = uVar6;
   while (7 < uVar6) {
-    if (param_1->m_pOutput_buf < param_1->m_pOutput_buf_end) {
-      *param_1->m_pOutput_buf = (uchar)uVar12;
-      param_1->m_pOutput_buf = param_1->m_pOutput_buf + 1;
+    if (d->m_pOutput_buf < d->m_pOutput_buf_end) {
+      *d->m_pOutput_buf = (uchar)uVar12;
+      d->m_pOutput_buf = d->m_pOutput_buf + 1;
     }
-    param_1->m_bit_buffer = param_1->m_bit_buffer >> 8;
-    param_1->m_bits_in = param_1->m_bits_in - 8;
-    uVar12 = (uint)(byte)param_1->m_bit_buffer;
-    uVar6 = param_1->m_bits_in;
+    d->m_bit_buffer = d->m_bit_buffer >> 8;
+    d->m_bits_in = d->m_bits_in - 8;
+    uVar12 = (uint)(byte)d->m_bit_buffer;
+    uVar6 = d->m_bits_in;
   }
   return;
 }
@@ -2334,7 +2329,7 @@ void __cdecl tdefl_start_static_block(tdefl_compressor *param_1)
 
 // 14377EF50  tdefl_compress_lz_codes  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/miniz.c:826)
 
-int __cdecl tdefl_compress_lz_codes(tdefl_compressor *param_1)
+int __cdecl tdefl_compress_lz_codes(tdefl_compressor *d)
 
 {
   byte bVar1;
@@ -2350,12 +2345,12 @@ int __cdecl tdefl_compress_lz_codes(tdefl_compressor *param_1)
   byte bVar11;
   uchar *puVar12;
   
-  uVar3 = param_1->m_bits_in;
+  uVar3 = d->m_bits_in;
   uVar7 = 1;
-  puVar12 = param_1->m_lz_code_buf;
-  if (puVar12 < param_1->m_pLZ_code_buf) {
-    uVar10 = param_1->m_bit_buffer;
-    puVar4 = param_1->m_pOutput_buf;
+  puVar12 = d->m_lz_code_buf;
+  if (puVar12 < d->m_pLZ_code_buf) {
+    uVar10 = d->m_bit_buffer;
+    puVar4 = d->m_pOutput_buf;
     do {
       if (uVar7 == 1) {
         uVar7 = *puVar12 | 0x100;
@@ -2365,24 +2360,24 @@ int __cdecl tdefl_compress_lz_codes(tdefl_compressor *param_1)
       bVar11 = (byte)uVar3;
       if ((uVar7 & 1) == 0) {
         puVar12 = puVar12 + 1;
-        uVar3 = uVar3 + param_1->m_huff_code_sizes[0][bVar5];
-        uVar10 = (uint)param_1->m_huff_codes[0][bVar5] << (bVar11 & 0x1f) | uVar10;
-        param_1->m_bits_in = uVar3;
-        param_1->m_bit_buffer = uVar10;
+        uVar3 = uVar3 + d->m_huff_code_sizes[0][bVar5];
+        uVar10 = (uint)d->m_huff_codes[0][bVar5] << (bVar11 & 0x1f) | uVar10;
+        d->m_bits_in = uVar3;
+        d->m_bit_buffer = uVar10;
         if (uVar3 < 8) {
-          puVar4 = param_1->m_pOutput_buf;
+          puVar4 = d->m_pOutput_buf;
         }
         else {
           do {
-            if (puVar4 < param_1->m_pOutput_buf_end) {
+            if (puVar4 < d->m_pOutput_buf_end) {
               *puVar4 = (uchar)uVar10;
-              param_1->m_pOutput_buf = param_1->m_pOutput_buf + 1;
-              puVar4 = param_1->m_pOutput_buf;
+              d->m_pOutput_buf = d->m_pOutput_buf + 1;
+              puVar4 = d->m_pOutput_buf;
             }
-            uVar10 = param_1->m_bit_buffer >> 8;
-            uVar3 = param_1->m_bits_in - 8;
-            param_1->m_bit_buffer = uVar10;
-            param_1->m_bits_in = uVar3;
+            uVar10 = d->m_bit_buffer >> 8;
+            uVar3 = d->m_bits_in - 8;
+            d->m_bit_buffer = uVar10;
+            d->m_bits_in = uVar3;
           } while (7 < uVar3);
         }
       }
@@ -2390,38 +2385,38 @@ int __cdecl tdefl_compress_lz_codes(tdefl_compressor *param_1)
         uVar2 = *(ushort *)(puVar12 + 1);
         puVar12 = puVar12 + 3;
         uVar8 = (uint)uVar2;
-        bVar1 = param_1->m_huff_code_sizes[0][s_tdefl_len_sym[bVar5]];
-        uVar10 = (uint)param_1->m_huff_codes[0][s_tdefl_len_sym[bVar5]] << (bVar11 & 0x1f) | uVar10;
-        param_1->m_bit_buffer = uVar10;
+        bVar1 = d->m_huff_code_sizes[0][s_tdefl_len_sym[bVar5]];
+        uVar10 = (uint)d->m_huff_codes[0][s_tdefl_len_sym[bVar5]] << (bVar11 & 0x1f) | uVar10;
+        d->m_bit_buffer = uVar10;
         uVar3 = uVar3 + bVar1;
-        param_1->m_bits_in = uVar3;
+        d->m_bits_in = uVar3;
         while (7 < uVar3) {
-          puVar4 = param_1->m_pOutput_buf;
-          if (puVar4 < param_1->m_pOutput_buf_end) {
+          puVar4 = d->m_pOutput_buf;
+          if (puVar4 < d->m_pOutput_buf_end) {
             *puVar4 = (uchar)uVar10;
-            param_1->m_pOutput_buf = param_1->m_pOutput_buf + 1;
-            puVar4 = param_1->m_pOutput_buf;
+            d->m_pOutput_buf = d->m_pOutput_buf + 1;
+            puVar4 = d->m_pOutput_buf;
           }
-          uVar10 = param_1->m_bit_buffer >> 8;
-          uVar3 = param_1->m_bits_in - 8;
-          param_1->m_bit_buffer = uVar10;
-          param_1->m_bits_in = uVar3;
+          uVar10 = d->m_bit_buffer >> 8;
+          uVar3 = d->m_bits_in - 8;
+          d->m_bit_buffer = uVar10;
+          d->m_bits_in = uVar3;
         }
         uVar10 = (mz_bitmasks[""[bVar5]] & (uint)bVar5) << ((byte)uVar3 & 0x1f) | uVar10;
         uVar3 = ""[bVar5] + uVar3;
-        param_1->m_bit_buffer = uVar10;
-        param_1->m_bits_in = uVar3;
+        d->m_bit_buffer = uVar10;
+        d->m_bits_in = uVar3;
         while (7 < uVar3) {
-          puVar4 = param_1->m_pOutput_buf;
-          if (puVar4 < param_1->m_pOutput_buf_end) {
+          puVar4 = d->m_pOutput_buf;
+          if (puVar4 < d->m_pOutput_buf_end) {
             *puVar4 = (uchar)uVar10;
-            param_1->m_pOutput_buf = param_1->m_pOutput_buf + 1;
-            puVar4 = param_1->m_pOutput_buf;
+            d->m_pOutput_buf = d->m_pOutput_buf + 1;
+            puVar4 = d->m_pOutput_buf;
           }
-          uVar10 = param_1->m_bit_buffer >> 8;
-          uVar3 = param_1->m_bits_in - 8;
-          param_1->m_bit_buffer = uVar10;
-          param_1->m_bits_in = uVar3;
+          uVar10 = d->m_bit_buffer >> 8;
+          uVar3 = d->m_bits_in - 8;
+          d->m_bit_buffer = uVar10;
+          d->m_bits_in = uVar3;
         }
         if (uVar8 < 0x200) {
           bVar5 = ""[uVar8];
@@ -2432,152 +2427,153 @@ int __cdecl tdefl_compress_lz_codes(tdefl_compressor *param_1)
           bVar5 = ""[uVar2];
           bVar11 = ""[uVar2];
         }
-        uVar10 = (uint)param_1->m_huff_codes[1][bVar5] << ((byte)uVar3 & 0x1f) | uVar10;
-        uVar9 = uVar3 + param_1->m_huff_code_sizes[1][bVar5];
-        param_1->m_bit_buffer = uVar10;
-        param_1->m_bits_in = uVar9;
+        uVar10 = (uint)d->m_huff_codes[1][bVar5] << ((byte)uVar3 & 0x1f) | uVar10;
+        uVar9 = uVar3 + d->m_huff_code_sizes[1][bVar5];
+        d->m_bit_buffer = uVar10;
+        d->m_bits_in = uVar9;
         if (uVar9 < 8) {
-          puVar4 = param_1->m_pOutput_buf;
+          puVar4 = d->m_pOutput_buf;
           uVar6 = uVar10;
         }
         else {
           do {
-            if (puVar4 < param_1->m_pOutput_buf_end) {
+            if (puVar4 < d->m_pOutput_buf_end) {
               *puVar4 = (uchar)uVar10;
-              param_1->m_pOutput_buf = param_1->m_pOutput_buf + 1;
-              puVar4 = param_1->m_pOutput_buf;
+              d->m_pOutput_buf = d->m_pOutput_buf + 1;
+              puVar4 = d->m_pOutput_buf;
             }
-            uVar6 = param_1->m_bit_buffer >> 8;
-            uVar9 = param_1->m_bits_in - 8;
-            param_1->m_bit_buffer = uVar6;
+            uVar6 = d->m_bit_buffer >> 8;
+            uVar9 = d->m_bits_in - 8;
+            d->m_bit_buffer = uVar6;
             uVar10 = uVar6 & 0xff;
-            param_1->m_bits_in = uVar9;
+            d->m_bits_in = uVar9;
           } while (7 < uVar9);
         }
         uVar10 = mz_bitmasks[bVar11];
         uVar3 = bVar11 + uVar9;
-        param_1->m_bits_in = uVar3;
+        d->m_bits_in = uVar3;
         uVar10 = (uVar10 & uVar8) << ((byte)uVar9 & 0x1f) | uVar6;
-        param_1->m_bit_buffer = uVar10;
+        d->m_bit_buffer = uVar10;
         while (7 < uVar3) {
-          if (puVar4 < param_1->m_pOutput_buf_end) {
+          if (puVar4 < d->m_pOutput_buf_end) {
             *puVar4 = (uchar)uVar10;
-            param_1->m_pOutput_buf = param_1->m_pOutput_buf + 1;
-            puVar4 = param_1->m_pOutput_buf;
+            d->m_pOutput_buf = d->m_pOutput_buf + 1;
+            puVar4 = d->m_pOutput_buf;
           }
-          uVar10 = param_1->m_bit_buffer >> 8;
-          uVar3 = param_1->m_bits_in - 8;
-          param_1->m_bit_buffer = uVar10;
-          param_1->m_bits_in = uVar3;
+          uVar10 = d->m_bit_buffer >> 8;
+          uVar3 = d->m_bits_in - 8;
+          d->m_bit_buffer = uVar10;
+          d->m_bits_in = uVar3;
         }
       }
       uVar7 = uVar7 >> 1;
-    } while (puVar12 < param_1->m_pLZ_code_buf);
+    } while (puVar12 < d->m_pLZ_code_buf);
   }
   else {
-    uVar10 = param_1->m_bit_buffer;
+    uVar10 = d->m_bit_buffer;
   }
-  uVar7 = uVar3 + param_1->m_huff_code_sizes[0][0x100];
-  uVar10 = (uint)param_1->m_huff_codes[0][0x100] << ((byte)uVar3 & 0x1f) | uVar10;
-  param_1->m_bits_in = uVar7;
-  param_1->m_bit_buffer = uVar10;
+  uVar7 = uVar3 + d->m_huff_code_sizes[0][0x100];
+  uVar10 = (uint)d->m_huff_codes[0][0x100] << ((byte)uVar3 & 0x1f) | uVar10;
+  d->m_bits_in = uVar7;
+  d->m_bit_buffer = uVar10;
   if (uVar7 < 8) {
-    return (int)(param_1->m_pOutput_buf < param_1->m_pOutput_buf_end);
+    return (int)(d->m_pOutput_buf < d->m_pOutput_buf_end);
   }
   do {
-    puVar12 = param_1->m_pOutput_buf;
-    if (puVar12 < param_1->m_pOutput_buf_end) {
+    puVar12 = d->m_pOutput_buf;
+    if (puVar12 < d->m_pOutput_buf_end) {
       *puVar12 = (uchar)uVar10;
-      param_1->m_pOutput_buf = param_1->m_pOutput_buf + 1;
-      puVar12 = param_1->m_pOutput_buf;
+      d->m_pOutput_buf = d->m_pOutput_buf + 1;
+      puVar12 = d->m_pOutput_buf;
     }
-    param_1->m_bit_buffer = param_1->m_bit_buffer >> 8;
-    param_1->m_bits_in = param_1->m_bits_in - 8;
-    uVar10 = (uint)(byte)param_1->m_bit_buffer;
-  } while (7 < param_1->m_bits_in);
-  return (int)(puVar12 < param_1->m_pOutput_buf_end);
+    d->m_bit_buffer = d->m_bit_buffer >> 8;
+    d->m_bits_in = d->m_bits_in - 8;
+    uVar10 = (uint)(byte)d->m_bit_buffer;
+  } while (7 < d->m_bits_in);
+  return (int)(puVar12 < d->m_pOutput_buf_end);
 }
 
 
 // 14377CB20  DLog_Serialize_CmdStream  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_serializers.cpp:849)
 
 int __cdecl
-DLog_Serialize_CmdStream(DLogReadContext *param_1,DLogEventInfo *param_2,void *param_3,int param_4)
+DLog_Serialize_CmdStream
+          (DLogReadContext *context,DLogEventInfo *eventInfo,void *buffer,int bufferSize)
 
 {
   int iVar1;
   
   iVar1 = DLog_Serialize_CmdStreamValue
-                    (param_1,0,param_3,(char *)((longlong)param_4 + (longlong)param_3));
+                    (context,0,buffer,(char *)((longlong)bufferSize + (longlong)buffer));
   return iVar1;
 }
 
 
 // 14377D440  DLogDictionary_Add  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_serializers.cpp:873)
 
-int __cdecl DLogDictionary_Add(DLogDictionary *param_1,char *param_2)
+int __cdecl DLogDictionary_Add(DLogDictionary *dict,char *str)
 
 {
   char cVar1;
   char cVar2;
   int iVar3;
-  bool bVar4;
-  uint uVar5;
-  ulonglong uVar6;
-  int iVar7;
-  char *pcVar8;
-  longlong lVar9;
+  bool expr;
+  uint uVar4;
+  ulonglong uVar5;
+  int iVar6;
+  char *pcVar7;
+  longlong lVar8;
   ulonglong _Size;
   
-  uVar5 = 0x1505;
-  for (pcVar8 = param_2; (pcVar8 != (char *)0x0 && (*pcVar8 != '\0')); pcVar8 = pcVar8 + 1) {
-    uVar5 = uVar5 * 0x21 + (int)*pcVar8;
+  uVar4 = 0x1505;
+  for (pcVar7 = str; (pcVar7 != (char *)0x0 && (*pcVar7 != '\0')); pcVar7 = pcVar7 + 1) {
+    uVar4 = uVar4 * 0x21 + (int)*pcVar7;
   }
-  uVar6 = (ulonglong)(uVar5 & 0xfff);
+  uVar5 = (ulonglong)(uVar4 & 0xfff);
   DLog_EnterCriticalSection(DLOG_CRITSECT_INFLUXDB);
-  uVar5 = param_1->hashIndices[uVar6];
+  uVar4 = dict->hashIndices[uVar5];
   do {
-    if (uVar5 == 0xffffffff) {
-      DLog_Assert((uint)param_1->stringCount < 0x554,
-                  "dict->stringCount < ARRAY_COUNT( dict->strings )",
+    if (uVar4 == 0xffffffff) {
+      DLog_Assert((uint)dict->stringCount < 0x554,"dict->stringCount < ARRAY_COUNT( dict->strings )"
+                  ,
                   "c:\\workspace\\iw8\\code_source\\external\\dlog\\src\\dlog\\dlog_serializers.cpp"
                   ,"DLogDictionary_Add",0x385);
-      if ((uint)param_1->stringCount < 0x554) {
-        lVar9 = -1;
+      if ((uint)dict->stringCount < 0x554) {
+        lVar8 = -1;
         do {
-          lVar9 = lVar9 + 1;
-        } while (param_2[lVar9] != '\0');
-        iVar7 = (int)lVar9 + 1;
-        _Size = (ulonglong)iVar7;
-        DLog_Assert(_Size < 0x20000U - (longlong)param_1->memorySize,
+          lVar8 = lVar8 + 1;
+        } while (str[lVar8] != '\0');
+        iVar6 = (int)lVar8 + 1;
+        _Size = (ulonglong)iVar6;
+        DLog_Assert(_Size < 0x20000U - (longlong)dict->memorySize,
                     "length < sizeof( dict->memory ) - dict->memorySize",
                     "c:\\workspace\\iw8\\code_source\\external\\dlog\\src\\dlog\\dlog_serializers.cpp"
                     ,"DLogDictionary_Add",0x38f);
-        if (_Size < 0x20000U - (longlong)param_1->memorySize) {
-          iVar3 = param_1->hashIndices[uVar6];
+        if (_Size < 0x20000U - (longlong)dict->memorySize) {
+          iVar3 = dict->hashIndices[uVar5];
           while (iVar3 != -1) {
-            uVar6 = (ulonglong)((int)uVar6 + 1U & 0xfff);
-            iVar3 = param_1->hashIndices[uVar6];
+            uVar5 = (ulonglong)((int)uVar5 + 1U & 0xfff);
+            iVar3 = dict->hashIndices[uVar5];
           }
-          if ((uint)(param_1->memorySize + iVar7) < 0x20000) {
-            param_1->hashIndices[uVar6] = param_1->stringCount;
-            memcpy(param_1->memory + param_1->memorySize,param_2,_Size);
-            param_1->strings[param_1->stringCount] = param_1->memory + param_1->memorySize;
-            param_1->memorySize = param_1->memorySize + iVar7;
-            param_1->stringCount = param_1->stringCount + 1;
+          if ((uint)(dict->memorySize + iVar6) < 0x20000) {
+            dict->hashIndices[uVar5] = dict->stringCount;
+            memcpy(dict->memory + dict->memorySize,str,_Size);
+            dict->strings[dict->stringCount] = dict->memory + dict->memorySize;
+            dict->memorySize = dict->memorySize + iVar6;
+            dict->stringCount = dict->stringCount + 1;
             DLog_LeaveCriticalSection(DLOG_CRITSECT_INFLUXDB);
-            iVar7 = param_1->hashIndices[uVar6];
+            iVar6 = dict->hashIndices[uVar5];
           }
           else {
             DLog_Assert(false,"0 && \"insufficient memory to store string\"",
                         "c:\\workspace\\iw8\\code_source\\external\\dlog\\src\\dlog\\dlog_serializers.cpp"
                         ,"DLogDictionary_Add",0x39f);
-            iVar7 = -1;
+            iVar6 = -1;
           }
         }
         else {
           DLog_LeaveCriticalSection(DLOG_CRITSECT_INFLUXDB);
-          iVar7 = -1;
+          iVar6 = -1;
         }
       }
       else {
@@ -2585,40 +2581,40 @@ int __cdecl DLogDictionary_Add(DLogDictionary *param_1,char *param_2)
                     "c:\\workspace\\iw8\\code_source\\external\\dlog\\src\\dlog\\dlog_serializers.cpp"
                     ,"DLogDictionary_Add",0x388);
         DLog_LeaveCriticalSection(DLOG_CRITSECT_INFLUXDB);
-        iVar7 = -1;
+        iVar6 = -1;
       }
-      return iVar7;
+      return iVar6;
     }
-    if (((int)uVar5 < 0) || (0x553 < uVar5)) {
-      bVar4 = false;
+    if (((int)uVar4 < 0) || (0x553 < uVar4)) {
+      expr = false;
     }
     else {
-      bVar4 = true;
+      expr = true;
     }
-    DLog_Assert(bVar4,"0 <= index && index < ARRAY_COUNT( dict->strings )",
+    DLog_Assert(expr,"0 <= index && index < ARRAY_COUNT( dict->strings )",
                 "c:\\workspace\\iw8\\code_source\\external\\dlog\\src\\dlog\\dlog_serializers.cpp",
                 "DLogDictionary_Add",0x378);
-    pcVar8 = param_1->strings[(int)uVar5];
-    lVar9 = (longlong)param_2 - (longlong)pcVar8;
+    pcVar7 = dict->strings[(int)uVar4];
+    lVar8 = (longlong)str - (longlong)pcVar7;
     do {
-      cVar1 = *pcVar8;
-      cVar2 = pcVar8[lVar9];
+      cVar1 = *pcVar7;
+      cVar2 = pcVar7[lVar8];
       if (cVar1 != cVar2) break;
-      pcVar8 = pcVar8 + 1;
+      pcVar7 = pcVar7 + 1;
     } while (cVar2 != '\0');
     if (cVar1 == cVar2) {
       DLog_LeaveCriticalSection(DLOG_CRITSECT_INFLUXDB);
-      return uVar5;
+      return uVar4;
     }
-    uVar6 = (ulonglong)((int)uVar6 + 1U & 0xfff);
-    uVar5 = param_1->hashIndices[uVar6];
+    uVar5 = (ulonglong)((int)uVar5 + 1U & 0xfff);
+    uVar4 = dict->hashIndices[uVar5];
   } while( true );
 }
 
 
 // 14377FF10  tdefl_flush_block  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/miniz.c:882)
 
-int __cdecl tdefl_flush_block(tdefl_compressor *param_1,int param_2)
+int __cdecl tdefl_flush_block(tdefl_compressor *d,int flush)
 
 {
   ulong64 uVar1;
@@ -2632,370 +2628,369 @@ int __cdecl tdefl_flush_block(tdefl_compressor *param_1,int param_2)
   uchar *puVar9;
   
   iVar4 = 0;
-  if (((param_1->m_flags & 0x80000) == 0) ||
-     (param_1->m_dict_size < param_1->m_lookahead_pos - param_1->m_lz_code_buf_dict_pos)) {
+  if (((d->m_flags & 0x80000) == 0) ||
+     (d->m_dict_size < d->m_lookahead_pos - d->m_lz_code_buf_dict_pos)) {
     bVar2 = false;
   }
   else {
     bVar2 = true;
   }
-  if ((param_1->m_pPut_buf_func == (_func___cdecl_int_void_ptr_int_void_ptr *)0x0) &&
-     (0x14ccb < *param_1->m_pOut_buf_size - param_1->m_out_buf_ofs)) {
-    puVar9 = (uchar *)((longlong)param_1->m_pOut_buf + param_1->m_out_buf_ofs);
+  if ((d->m_pPut_buf_func == (_func___cdecl_int_void_ptr_int_void_ptr *)0x0) &&
+     (0x14ccb < *d->m_pOut_buf_size - d->m_out_buf_ofs)) {
+    puVar9 = (uchar *)((longlong)d->m_pOut_buf + d->m_out_buf_ofs);
   }
   else {
-    puVar9 = param_1->m_output_buf;
+    puVar9 = d->m_output_buf;
   }
-  param_1->m_pOutput_buf_end = puVar9 + 0x14cbc;
-  param_1->m_pOutput_buf = puVar9;
-  param_1->m_output_flush_ofs = 0;
-  param_1->m_output_flush_remaining = 0;
-  *param_1->m_pLZ_flags = *param_1->m_pLZ_flags >> ((byte)param_1->m_num_flags_left & 0x1f);
-  param_1->m_pLZ_code_buf = param_1->m_pLZ_code_buf + -(ulonglong)(param_1->m_num_flags_left == 8);
-  if (((param_1->m_flags & 0x1000) != 0) && (param_1->m_block_index == 0)) {
-    uVar6 = 0x78 << ((byte)param_1->m_bits_in & 0x1f) | param_1->m_bit_buffer;
-    param_1->m_bit_buffer = uVar6;
-    uVar3 = param_1->m_bits_in + 8;
-    param_1->m_bits_in = uVar3;
+  d->m_pOutput_buf_end = puVar9 + 0x14cbc;
+  d->m_pOutput_buf = puVar9;
+  d->m_output_flush_ofs = 0;
+  d->m_output_flush_remaining = 0;
+  *d->m_pLZ_flags = *d->m_pLZ_flags >> ((byte)d->m_num_flags_left & 0x1f);
+  d->m_pLZ_code_buf = d->m_pLZ_code_buf + -(ulonglong)(d->m_num_flags_left == 8);
+  if (((d->m_flags & 0x1000) != 0) && (d->m_block_index == 0)) {
+    uVar6 = 0x78 << ((byte)d->m_bits_in & 0x1f) | d->m_bit_buffer;
+    d->m_bit_buffer = uVar6;
+    uVar3 = d->m_bits_in + 8;
+    d->m_bits_in = uVar3;
     while (7 < uVar3) {
-      if (param_1->m_pOutput_buf < param_1->m_pOutput_buf_end) {
-        *param_1->m_pOutput_buf = (uchar)uVar6;
-        param_1->m_pOutput_buf = param_1->m_pOutput_buf + 1;
+      if (d->m_pOutput_buf < d->m_pOutput_buf_end) {
+        *d->m_pOutput_buf = (uchar)uVar6;
+        d->m_pOutput_buf = d->m_pOutput_buf + 1;
       }
-      uVar6 = param_1->m_bit_buffer >> 8;
-      uVar3 = param_1->m_bits_in - 8;
-      param_1->m_bit_buffer = uVar6;
-      param_1->m_bits_in = uVar3;
+      uVar6 = d->m_bit_buffer >> 8;
+      uVar3 = d->m_bits_in - 8;
+      d->m_bit_buffer = uVar6;
+      d->m_bits_in = uVar3;
     }
     uVar6 = uVar6 | 1 << (uVar3 & 0x1f);
     uVar3 = uVar3 + 8;
-    param_1->m_bit_buffer = uVar6;
-    param_1->m_bits_in = uVar3;
+    d->m_bit_buffer = uVar6;
+    d->m_bits_in = uVar3;
     while (7 < uVar3) {
-      if (param_1->m_pOutput_buf < param_1->m_pOutput_buf_end) {
-        *param_1->m_pOutput_buf = (uchar)uVar6;
-        param_1->m_pOutput_buf = param_1->m_pOutput_buf + 1;
+      if (d->m_pOutput_buf < d->m_pOutput_buf_end) {
+        *d->m_pOutput_buf = (uchar)uVar6;
+        d->m_pOutput_buf = d->m_pOutput_buf + 1;
       }
-      param_1->m_bit_buffer = param_1->m_bit_buffer >> 8;
-      param_1->m_bits_in = param_1->m_bits_in - 8;
-      uVar6 = (uint)(byte)param_1->m_bit_buffer;
-      uVar3 = param_1->m_bits_in;
+      d->m_bit_buffer = d->m_bit_buffer >> 8;
+      d->m_bits_in = d->m_bits_in - 8;
+      uVar6 = (uint)(byte)d->m_bit_buffer;
+      uVar3 = d->m_bits_in;
     }
   }
-  uVar3 = param_1->m_bits_in + 1;
-  uVar6 = (uint)(param_2 == 4) << ((byte)param_1->m_bits_in & 0x1f) | param_1->m_bit_buffer;
-  param_1->m_bit_buffer = uVar6;
-  param_1->m_bits_in = uVar3;
+  uVar3 = d->m_bits_in + 1;
+  uVar6 = (uint)(flush == 4) << ((byte)d->m_bits_in & 0x1f) | d->m_bit_buffer;
+  d->m_bit_buffer = uVar6;
+  d->m_bits_in = uVar3;
   if (uVar3 < 8) {
-    puVar7 = param_1->m_pOutput_buf;
+    puVar7 = d->m_pOutput_buf;
     uVar8 = uVar6;
   }
   else {
     do {
-      puVar7 = param_1->m_pOutput_buf;
-      if (puVar7 < param_1->m_pOutput_buf_end) {
+      puVar7 = d->m_pOutput_buf;
+      if (puVar7 < d->m_pOutput_buf_end) {
         *puVar7 = (uchar)uVar6;
-        param_1->m_pOutput_buf = param_1->m_pOutput_buf + 1;
-        puVar7 = param_1->m_pOutput_buf;
+        d->m_pOutput_buf = d->m_pOutput_buf + 1;
+        puVar7 = d->m_pOutput_buf;
       }
-      uVar8 = param_1->m_bit_buffer >> 8;
-      param_1->m_bit_buffer = uVar8;
-      uVar3 = param_1->m_bits_in - 8;
+      uVar8 = d->m_bit_buffer >> 8;
+      d->m_bit_buffer = uVar8;
+      uVar3 = d->m_bits_in - 8;
       uVar6 = uVar8 & 0xff;
-      param_1->m_bits_in = uVar3;
+      d->m_bits_in = uVar3;
     } while (7 < uVar3);
   }
   if (bVar2) {
 LAB_1437800e0:
-    if (param_1->m_lookahead_pos - param_1->m_lz_code_buf_dict_pos <= param_1->m_dict_size) {
+    if (d->m_lookahead_pos - d->m_lz_code_buf_dict_pos <= d->m_dict_size) {
       uVar3 = uVar3 + 2;
-      param_1->m_pOutput_buf = puVar7;
-      param_1->m_bit_buffer = uVar8;
-      param_1->m_bits_in = uVar3;
+      d->m_pOutput_buf = puVar7;
+      d->m_bit_buffer = uVar8;
+      d->m_bits_in = uVar3;
       if (uVar3 < 8) {
-        uVar6 = param_1->m_bit_buffer;
+        uVar6 = d->m_bit_buffer;
       }
       else {
         do {
-          if (puVar7 < param_1->m_pOutput_buf_end) {
+          if (puVar7 < d->m_pOutput_buf_end) {
             *puVar7 = (uchar)uVar8;
-            param_1->m_pOutput_buf = param_1->m_pOutput_buf + 1;
-            puVar7 = param_1->m_pOutput_buf;
+            d->m_pOutput_buf = d->m_pOutput_buf + 1;
+            puVar7 = d->m_pOutput_buf;
           }
-          uVar8 = param_1->m_bit_buffer >> 8;
-          uVar3 = param_1->m_bits_in - 8;
-          param_1->m_bit_buffer = uVar8;
-          param_1->m_bits_in = uVar3;
+          uVar8 = d->m_bit_buffer >> 8;
+          uVar3 = d->m_bits_in - 8;
+          d->m_bit_buffer = uVar8;
+          d->m_bits_in = uVar3;
           uVar6 = uVar8;
         } while (7 < uVar3);
       }
       uVar5 = 0;
       if (uVar3 != 0) {
-        param_1->m_bit_buffer = uVar8;
-        param_1->m_bits_in = 8;
+        d->m_bit_buffer = uVar8;
+        d->m_bits_in = 8;
         do {
-          if (puVar7 < param_1->m_pOutput_buf_end) {
+          if (puVar7 < d->m_pOutput_buf_end) {
             *puVar7 = (uchar)uVar8;
-            param_1->m_pOutput_buf = param_1->m_pOutput_buf + 1;
-            puVar7 = param_1->m_pOutput_buf;
+            d->m_pOutput_buf = d->m_pOutput_buf + 1;
+            puVar7 = d->m_pOutput_buf;
           }
-          uVar6 = param_1->m_bit_buffer >> 8;
-          uVar5 = param_1->m_bits_in - 8;
-          param_1->m_bit_buffer = uVar6;
+          uVar6 = d->m_bit_buffer >> 8;
+          uVar5 = d->m_bits_in - 8;
+          d->m_bit_buffer = uVar6;
           uVar8 = uVar6 & 0xff;
-          param_1->m_bits_in = uVar5;
+          d->m_bits_in = uVar5;
         } while (7 < uVar5);
       }
-      uVar3 = param_1->m_total_lz_bytes;
+      uVar3 = d->m_total_lz_bytes;
       uVar8 = uVar5 + 0x10;
       uVar6 = (uVar3 & 0xffff) << ((byte)uVar5 & 0x1f) | uVar6;
-      param_1->m_bits_in = uVar8;
-      param_1->m_bit_buffer = uVar6;
+      d->m_bits_in = uVar8;
+      d->m_bit_buffer = uVar6;
       if (7 < uVar8) {
         do {
-          if (puVar7 < param_1->m_pOutput_buf_end) {
+          if (puVar7 < d->m_pOutput_buf_end) {
             *puVar7 = (uchar)uVar6;
-            param_1->m_pOutput_buf = param_1->m_pOutput_buf + 1;
+            d->m_pOutput_buf = d->m_pOutput_buf + 1;
           }
-          puVar7 = param_1->m_pOutput_buf;
-          uVar8 = param_1->m_bits_in - 8;
-          uVar6 = param_1->m_bit_buffer >> 8;
-          param_1->m_bit_buffer = uVar6;
-          param_1->m_bits_in = uVar8;
+          puVar7 = d->m_pOutput_buf;
+          uVar8 = d->m_bits_in - 8;
+          uVar6 = d->m_bit_buffer >> 8;
+          d->m_bit_buffer = uVar6;
+          d->m_bits_in = uVar8;
         } while (7 < uVar8);
-        uVar3 = param_1->m_total_lz_bytes;
+        uVar3 = d->m_total_lz_bytes;
       }
       uVar3 = uVar3 ^ 0xffff;
-      param_1->m_total_lz_bytes = uVar3;
-      param_1->m_bit_buffer = (uVar3 & 0xffff) << ((byte)uVar8 & 0x1f) | uVar6;
-      param_1->m_bits_in = uVar8 + 0x10;
+      d->m_total_lz_bytes = uVar3;
+      d->m_bit_buffer = (uVar3 & 0xffff) << ((byte)uVar8 & 0x1f) | uVar6;
+      d->m_bits_in = uVar8 + 0x10;
       if (7 < uVar8 + 0x10) {
         do {
-          if (param_1->m_pOutput_buf < param_1->m_pOutput_buf_end) {
-            *param_1->m_pOutput_buf = (uchar)param_1->m_bit_buffer;
-            param_1->m_pOutput_buf = param_1->m_pOutput_buf + 1;
+          if (d->m_pOutput_buf < d->m_pOutput_buf_end) {
+            *d->m_pOutput_buf = (uchar)d->m_bit_buffer;
+            d->m_pOutput_buf = d->m_pOutput_buf + 1;
           }
-          param_1->m_bit_buffer = param_1->m_bit_buffer >> 8;
-          param_1->m_bits_in = param_1->m_bits_in - 8;
-        } while (7 < param_1->m_bits_in);
-        uVar3 = param_1->m_total_lz_bytes;
+          d->m_bit_buffer = d->m_bit_buffer >> 8;
+          d->m_bits_in = d->m_bits_in - 8;
+        } while (7 < d->m_bits_in);
+        uVar3 = d->m_total_lz_bytes;
       }
       uVar6 = 0;
-      param_1->m_total_lz_bytes = uVar3 ^ 0xffff;
+      d->m_total_lz_bytes = uVar3 ^ 0xffff;
       if ((uVar3 ^ 0xffff) != 0) {
         do {
-          uVar3 = param_1->m_bits_in + 8;
-          uVar8 = (uint)param_1->m_dict[param_1->m_lz_code_buf_dict_pos + uVar6 & 0x7fff] <<
-                  ((byte)param_1->m_bits_in & 0x1f) | param_1->m_bit_buffer;
-          param_1->m_bit_buffer = uVar8;
-          param_1->m_bits_in = uVar3;
+          uVar3 = d->m_bits_in + 8;
+          uVar8 = (uint)d->m_dict[d->m_lz_code_buf_dict_pos + uVar6 & 0x7fff] <<
+                  ((byte)d->m_bits_in & 0x1f) | d->m_bit_buffer;
+          d->m_bit_buffer = uVar8;
+          d->m_bits_in = uVar3;
           while (7 < uVar3) {
-            if (param_1->m_pOutput_buf < param_1->m_pOutput_buf_end) {
-              *param_1->m_pOutput_buf = (uchar)uVar8;
-              param_1->m_pOutput_buf = param_1->m_pOutput_buf + 1;
+            if (d->m_pOutput_buf < d->m_pOutput_buf_end) {
+              *d->m_pOutput_buf = (uchar)uVar8;
+              d->m_pOutput_buf = d->m_pOutput_buf + 1;
             }
-            param_1->m_bit_buffer = param_1->m_bit_buffer >> 8;
-            param_1->m_bits_in = param_1->m_bits_in - 8;
-            uVar8 = (uint)(byte)param_1->m_bit_buffer;
-            uVar3 = param_1->m_bits_in;
+            d->m_bit_buffer = d->m_bit_buffer >> 8;
+            d->m_bits_in = d->m_bits_in - 8;
+            uVar8 = (uint)(byte)d->m_bit_buffer;
+            uVar3 = d->m_bits_in;
           }
           uVar6 = uVar6 + 1;
-        } while (uVar6 < param_1->m_total_lz_bytes);
+        } while (uVar6 < d->m_total_lz_bytes);
       }
       goto LAB_143780297;
     }
   }
   else {
-    if (((param_1->m_flags & 0x40000) == 0) && (0x2f < param_1->m_total_lz_bytes)) {
-      tdefl_start_dynamic_block(param_1);
+    if (((d->m_flags & 0x40000) == 0) && (0x2f < d->m_total_lz_bytes)) {
+      tdefl_start_dynamic_block(d);
     }
     else {
-      tdefl_start_static_block(param_1);
+      tdefl_start_static_block(d);
     }
-    iVar4 = tdefl_compress_lz_codes(param_1);
-    if ((param_1->m_total_lz_bytes != 0) &&
-       ((longlong)(ulonglong)param_1->m_total_lz_bytes <=
-        (longlong)(param_1->m_pOutput_buf + (1 - (longlong)puVar7)))) goto LAB_1437800e0;
+    iVar4 = tdefl_compress_lz_codes(d);
+    if ((d->m_total_lz_bytes != 0) &&
+       ((longlong)(ulonglong)d->m_total_lz_bytes <=
+        (longlong)(d->m_pOutput_buf + (1 - (longlong)puVar7)))) goto LAB_1437800e0;
   }
   if (iVar4 == 0) {
-    param_1->m_pOutput_buf = puVar7;
-    param_1->m_bit_buffer = uVar8;
-    param_1->m_bits_in = uVar3;
-    tdefl_start_static_block(param_1);
-    tdefl_compress_lz_codes(param_1);
+    d->m_pOutput_buf = puVar7;
+    d->m_bit_buffer = uVar8;
+    d->m_bits_in = uVar3;
+    tdefl_start_static_block(d);
+    tdefl_compress_lz_codes(d);
   }
 LAB_143780297:
-  if (param_2 != 0) {
-    if (param_2 == 4) {
+  if (flush != 0) {
+    if (flush == 4) {
       uVar3 = 0;
-      if (param_1->m_bits_in != 0) {
-        uVar6 = (uint)(byte)param_1->m_bit_buffer;
-        param_1->m_bits_in = 8;
+      if (d->m_bits_in != 0) {
+        uVar6 = (uint)(byte)d->m_bit_buffer;
+        d->m_bits_in = 8;
         do {
-          if (param_1->m_pOutput_buf < param_1->m_pOutput_buf_end) {
-            *param_1->m_pOutput_buf = (uchar)uVar6;
-            param_1->m_pOutput_buf = param_1->m_pOutput_buf + 1;
+          if (d->m_pOutput_buf < d->m_pOutput_buf_end) {
+            *d->m_pOutput_buf = (uchar)uVar6;
+            d->m_pOutput_buf = d->m_pOutput_buf + 1;
           }
-          param_1->m_bit_buffer = param_1->m_bit_buffer >> 8;
-          uVar3 = param_1->m_bits_in - 8;
-          uVar6 = param_1->m_bit_buffer;
-          param_1->m_bits_in = uVar3;
+          d->m_bit_buffer = d->m_bit_buffer >> 8;
+          uVar3 = d->m_bits_in - 8;
+          uVar6 = d->m_bit_buffer;
+          d->m_bits_in = uVar3;
         } while (7 < uVar3);
       }
-      if ((param_1->m_flags & 0x1000) != 0) {
-        uVar8 = param_1->m_adler32;
+      if ((d->m_flags & 0x1000) != 0) {
+        uVar8 = d->m_adler32;
         uVar6 = uVar3 + 8;
-        uVar3 = (uVar8 >> 0x18) << ((byte)uVar3 & 0x1f) | param_1->m_bit_buffer;
-        param_1->m_bit_buffer = uVar3;
-        param_1->m_bits_in = uVar6;
+        uVar3 = (uVar8 >> 0x18) << ((byte)uVar3 & 0x1f) | d->m_bit_buffer;
+        d->m_bit_buffer = uVar3;
+        d->m_bits_in = uVar6;
         while (7 < uVar6) {
-          if (param_1->m_pOutput_buf < param_1->m_pOutput_buf_end) {
-            *param_1->m_pOutput_buf = (uchar)uVar3;
-            param_1->m_pOutput_buf = param_1->m_pOutput_buf + 1;
+          if (d->m_pOutput_buf < d->m_pOutput_buf_end) {
+            *d->m_pOutput_buf = (uchar)uVar3;
+            d->m_pOutput_buf = d->m_pOutput_buf + 1;
           }
-          uVar3 = param_1->m_bit_buffer >> 8;
-          uVar6 = param_1->m_bits_in - 8;
-          param_1->m_bit_buffer = uVar3;
-          param_1->m_bits_in = uVar6;
+          uVar3 = d->m_bit_buffer >> 8;
+          uVar6 = d->m_bits_in - 8;
+          d->m_bit_buffer = uVar3;
+          d->m_bits_in = uVar6;
         }
         uVar5 = uVar6 + 8;
         uVar3 = ((uVar8 & 0xffffff) >> 0x10) << ((byte)uVar6 & 0x1f) | uVar3;
-        param_1->m_bits_in = uVar5;
-        param_1->m_bit_buffer = uVar3;
+        d->m_bits_in = uVar5;
+        d->m_bit_buffer = uVar3;
         if (7 < uVar5) {
           do {
-            if (param_1->m_pOutput_buf < param_1->m_pOutput_buf_end) {
-              *param_1->m_pOutput_buf = (uchar)param_1->m_bit_buffer;
-              param_1->m_pOutput_buf = param_1->m_pOutput_buf + 1;
+            if (d->m_pOutput_buf < d->m_pOutput_buf_end) {
+              *d->m_pOutput_buf = (uchar)d->m_bit_buffer;
+              d->m_pOutput_buf = d->m_pOutput_buf + 1;
             }
-            param_1->m_bit_buffer = param_1->m_bit_buffer >> 8;
-            uVar5 = param_1->m_bits_in - 8;
-            param_1->m_bits_in = uVar5;
+            d->m_bit_buffer = d->m_bit_buffer >> 8;
+            uVar5 = d->m_bits_in - 8;
+            d->m_bits_in = uVar5;
           } while (7 < uVar5);
-          uVar3 = param_1->m_bit_buffer;
+          uVar3 = d->m_bit_buffer;
         }
-        param_1->m_bit_buffer = ((uVar8 & 0xffff) >> 8) << ((byte)uVar5 & 0x1f) | uVar3;
-        param_1->m_bits_in = param_1->m_bits_in + 8;
-        uVar3 = param_1->m_bits_in;
+        d->m_bit_buffer = ((uVar8 & 0xffff) >> 8) << ((byte)uVar5 & 0x1f) | uVar3;
+        d->m_bits_in = d->m_bits_in + 8;
+        uVar3 = d->m_bits_in;
         while (7 < uVar3) {
-          if (param_1->m_pOutput_buf < param_1->m_pOutput_buf_end) {
-            *param_1->m_pOutput_buf = (uchar)param_1->m_bit_buffer;
-            param_1->m_pOutput_buf = param_1->m_pOutput_buf + 1;
+          if (d->m_pOutput_buf < d->m_pOutput_buf_end) {
+            *d->m_pOutput_buf = (uchar)d->m_bit_buffer;
+            d->m_pOutput_buf = d->m_pOutput_buf + 1;
           }
-          param_1->m_bit_buffer = param_1->m_bit_buffer >> 8;
-          uVar3 = param_1->m_bits_in - 8;
-          param_1->m_bits_in = uVar3;
+          d->m_bit_buffer = d->m_bit_buffer >> 8;
+          uVar3 = d->m_bits_in - 8;
+          d->m_bits_in = uVar3;
         }
-        param_1->m_bit_buffer = param_1->m_bit_buffer | (uVar8 & 0xff) << ((byte)uVar3 & 0x1f);
-        param_1->m_bits_in = param_1->m_bits_in + 8;
-        uVar3 = param_1->m_bits_in;
+        d->m_bit_buffer = d->m_bit_buffer | (uVar8 & 0xff) << ((byte)uVar3 & 0x1f);
+        d->m_bits_in = d->m_bits_in + 8;
+        uVar3 = d->m_bits_in;
         while (7 < uVar3) {
-          if (param_1->m_pOutput_buf < param_1->m_pOutput_buf_end) {
-            *param_1->m_pOutput_buf = (uchar)param_1->m_bit_buffer;
-            param_1->m_pOutput_buf = param_1->m_pOutput_buf + 1;
+          if (d->m_pOutput_buf < d->m_pOutput_buf_end) {
+            *d->m_pOutput_buf = (uchar)d->m_bit_buffer;
+            d->m_pOutput_buf = d->m_pOutput_buf + 1;
           }
-          param_1->m_bit_buffer = param_1->m_bit_buffer >> 8;
-          param_1->m_bits_in = param_1->m_bits_in - 8;
-          uVar3 = param_1->m_bits_in;
+          d->m_bit_buffer = d->m_bit_buffer >> 8;
+          d->m_bits_in = d->m_bits_in - 8;
+          uVar3 = d->m_bits_in;
         }
       }
     }
     else {
-      uVar3 = param_1->m_bit_buffer;
-      uVar6 = param_1->m_bits_in + 3;
-      param_1->m_bits_in = uVar6;
+      uVar3 = d->m_bit_buffer;
+      uVar6 = d->m_bits_in + 3;
+      d->m_bits_in = uVar6;
       while (7 < uVar6) {
-        if (param_1->m_pOutput_buf < param_1->m_pOutput_buf_end) {
-          *param_1->m_pOutput_buf = (uchar)uVar3;
-          param_1->m_pOutput_buf = param_1->m_pOutput_buf + 1;
+        if (d->m_pOutput_buf < d->m_pOutput_buf_end) {
+          *d->m_pOutput_buf = (uchar)uVar3;
+          d->m_pOutput_buf = d->m_pOutput_buf + 1;
         }
-        uVar3 = param_1->m_bit_buffer >> 8;
-        uVar6 = param_1->m_bits_in - 8;
-        param_1->m_bit_buffer = uVar3;
-        param_1->m_bits_in = uVar6;
+        uVar3 = d->m_bit_buffer >> 8;
+        uVar6 = d->m_bits_in - 8;
+        d->m_bit_buffer = uVar3;
+        d->m_bits_in = uVar6;
       }
       uVar8 = 0;
       uVar5 = uVar3;
       if (uVar6 != 0) {
-        param_1->m_bit_buffer = uVar3;
-        param_1->m_bits_in = 8;
+        d->m_bit_buffer = uVar3;
+        d->m_bits_in = 8;
         do {
-          if (param_1->m_pOutput_buf < param_1->m_pOutput_buf_end) {
-            *param_1->m_pOutput_buf = (uchar)uVar3;
-            param_1->m_pOutput_buf = param_1->m_pOutput_buf + 1;
+          if (d->m_pOutput_buf < d->m_pOutput_buf_end) {
+            *d->m_pOutput_buf = (uchar)uVar3;
+            d->m_pOutput_buf = d->m_pOutput_buf + 1;
           }
-          uVar5 = param_1->m_bit_buffer >> 8;
-          uVar8 = param_1->m_bits_in - 8;
-          param_1->m_bit_buffer = uVar5;
+          uVar5 = d->m_bit_buffer >> 8;
+          uVar8 = d->m_bits_in - 8;
+          d->m_bit_buffer = uVar5;
           uVar3 = uVar5 & 0xff;
-          param_1->m_bits_in = uVar8;
+          d->m_bits_in = uVar8;
         } while (7 < uVar8);
       }
       uVar8 = uVar8 + 0x10;
-      param_1->m_bit_buffer = uVar5;
-      param_1->m_bits_in = uVar8;
+      d->m_bit_buffer = uVar5;
+      d->m_bits_in = uVar8;
       while (7 < uVar8) {
-        if (param_1->m_pOutput_buf < param_1->m_pOutput_buf_end) {
-          *param_1->m_pOutput_buf = (uchar)uVar5;
-          param_1->m_pOutput_buf = param_1->m_pOutput_buf + 1;
+        if (d->m_pOutput_buf < d->m_pOutput_buf_end) {
+          *d->m_pOutput_buf = (uchar)uVar5;
+          d->m_pOutput_buf = d->m_pOutput_buf + 1;
         }
-        uVar5 = param_1->m_bit_buffer >> 8;
-        uVar8 = param_1->m_bits_in - 8;
-        param_1->m_bit_buffer = uVar5;
-        param_1->m_bits_in = uVar8;
+        uVar5 = d->m_bit_buffer >> 8;
+        uVar8 = d->m_bits_in - 8;
+        d->m_bit_buffer = uVar5;
+        d->m_bits_in = uVar8;
       }
       uVar3 = uVar8 + 0x10;
-      param_1->m_bits_in = uVar3;
-      param_1->m_bit_buffer = 0xffff << ((byte)uVar8 & 0x1f) | uVar5;
+      d->m_bits_in = uVar3;
+      d->m_bit_buffer = 0xffff << ((byte)uVar8 & 0x1f) | uVar5;
       while (7 < uVar3) {
-        if (param_1->m_pOutput_buf < param_1->m_pOutput_buf_end) {
-          *param_1->m_pOutput_buf = (uchar)param_1->m_bit_buffer;
-          param_1->m_pOutput_buf = param_1->m_pOutput_buf + 1;
+        if (d->m_pOutput_buf < d->m_pOutput_buf_end) {
+          *d->m_pOutput_buf = (uchar)d->m_bit_buffer;
+          d->m_pOutput_buf = d->m_pOutput_buf + 1;
         }
-        param_1->m_bit_buffer = param_1->m_bit_buffer >> 8;
-        param_1->m_bits_in = param_1->m_bits_in - 8;
-        uVar3 = param_1->m_bits_in;
+        d->m_bit_buffer = d->m_bit_buffer >> 8;
+        d->m_bits_in = d->m_bits_in - 8;
+        uVar3 = d->m_bits_in;
       }
     }
   }
-  memset(param_1->m_huff_count,0,0x280);
-  param_1->m_block_index = param_1->m_block_index + 1;
-  param_1->m_pLZ_code_buf = param_1->m_lz_code_buf + 1;
-  param_1->m_pLZ_flags = param_1->m_lz_code_buf;
-  param_1->m_lz_code_buf_dict_pos = param_1->m_lz_code_buf_dict_pos + param_1->m_total_lz_bytes;
-  param_1->m_num_flags_left = 8;
-  param_1->m_total_lz_bytes = 0;
-  uVar3 = *(int *)&param_1->m_pOutput_buf - (int)puVar9;
+  memset(d->m_huff_count,0,0x280);
+  d->m_block_index = d->m_block_index + 1;
+  d->m_pLZ_code_buf = d->m_lz_code_buf + 1;
+  d->m_pLZ_flags = d->m_lz_code_buf;
+  d->m_lz_code_buf_dict_pos = d->m_lz_code_buf_dict_pos + d->m_total_lz_bytes;
+  d->m_num_flags_left = 8;
+  d->m_total_lz_bytes = 0;
+  uVar3 = *(int *)&d->m_pOutput_buf - (int)puVar9;
   if (uVar3 != 0) {
-    if (param_1->m_pPut_buf_func == (_func___cdecl_int_void_ptr_int_void_ptr *)0x0) {
-      if (puVar9 == param_1->m_output_buf) {
-        uVar1 = param_1->m_out_buf_ofs;
-        uVar6 = (int)*param_1->m_pOut_buf_size - (int)uVar1;
-        if ((ulonglong)(longlong)(int)uVar3 < *param_1->m_pOut_buf_size - uVar1) {
+    if (d->m_pPut_buf_func == (_func___cdecl_int_void_ptr_int_void_ptr *)0x0) {
+      if (puVar9 == d->m_output_buf) {
+        uVar1 = d->m_out_buf_ofs;
+        uVar6 = (int)*d->m_pOut_buf_size - (int)uVar1;
+        if ((ulonglong)(longlong)(int)uVar3 < *d->m_pOut_buf_size - uVar1) {
           uVar6 = uVar3;
         }
-        memcpy((void *)(uVar1 + (longlong)param_1->m_pOut_buf),param_1->m_output_buf,
-               (longlong)(int)uVar6);
-        param_1->m_out_buf_ofs = param_1->m_out_buf_ofs + (longlong)(int)uVar6;
+        memcpy((void *)(uVar1 + (longlong)d->m_pOut_buf),d->m_output_buf,(longlong)(int)uVar6);
+        d->m_out_buf_ofs = d->m_out_buf_ofs + (longlong)(int)uVar6;
         if (uVar3 - uVar6 != 0) {
-          param_1->m_output_flush_ofs = uVar6;
-          param_1->m_output_flush_remaining = uVar3 - uVar6;
+          d->m_output_flush_ofs = uVar6;
+          d->m_output_flush_remaining = uVar3 - uVar6;
         }
       }
       else {
-        param_1->m_out_buf_ofs = param_1->m_out_buf_ofs + (longlong)(int)uVar3;
+        d->m_out_buf_ofs = d->m_out_buf_ofs + (longlong)(int)uVar3;
       }
     }
     else {
-      *param_1->m_pIn_buf_size = (longlong)param_1->m_pSrc - (longlong)param_1->m_pIn_buf;
-      iVar4 = (*param_1->m_pPut_buf_func)(param_1->m_output_buf,uVar3,param_1->m_pPut_buf_user);
+      *d->m_pIn_buf_size = (longlong)d->m_pSrc - (longlong)d->m_pIn_buf;
+      iVar4 = (*d->m_pPut_buf_func)(d->m_output_buf,uVar3,d->m_pPut_buf_user);
       if (iVar4 == 0) {
-        param_1->m_prev_return_status = TDEFL_STATUS_PUT_BUF_FAILED;
+        d->m_prev_return_status = TDEFL_STATUS_PUT_BUF_FAILED;
         return -1;
       }
     }
   }
-  return param_1->m_output_flush_remaining;
+  return d->m_output_flush_remaining;
 }
 
 
@@ -3020,7 +3015,7 @@ void __cdecl DLog_InfluxDBResetDictionaries(void)
 
 int __cdecl
 DLog_Serialize_InfluxDBPacked
-          (DLogReadContext *param_1,DLogEventInfo *param_2,void *param_3,int param_4)
+          (DLogReadContext *context,DLogEventInfo *info,void *buffer,int bufferSize)
 
 {
   bool bVar1;
@@ -3028,7 +3023,7 @@ DLog_Serialize_InfluxDBPacked
   int iVar3;
   int iVar4;
   ulong64 uVar5;
-  longlong lVar6;
+  longlong key;
   undefined1 auStackY_558 [32];
   DLogCmd local_528;
   MsgPackSerializer local_4f8;
@@ -3037,18 +3032,18 @@ DLog_Serialize_InfluxDBPacked
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_558;
-  DLog_GetNextCmd(param_1,&local_528);
+  DLog_GetNextCmd(context,&local_528);
   if (local_528.type == DLOG_CMD_EVENT) {
     uVar5 = CONCAT71(local_528.field1_0x8.event.timestamp._1_7_,local_528.field1_0x8.column.type);
-    MsgPackSerializer::MsgPackSerializer(&local_4f8,param_3,(longlong)param_4);
+    MsgPackSerializer::MsgPackSerializer(&local_4f8,buffer,(longlong)bufferSize);
     MsgPackSerializer::BeginArray(&local_4f8);
     iVar3 = DLogDictionary_Add(&s_influxDictionary,local_528.field1_0x8.event.name);
     MsgPackSerializer::Int(&local_4f8,(longlong)iVar3);
     MsgPackSerializer::BeginMap(&local_4f8);
     bVar1 = false;
-    bVar2 = DLog_GetNextCmdType(param_1,DLOG_CMD_EVENT_END);
+    bVar2 = DLog_GetNextCmdType(context,DLOG_CMD_EVENT_END);
     while (!bVar2) {
-      DLog_GetNextCmd(param_1,&local_528);
+      DLog_GetNextCmd(context,&local_528);
       if (local_528.type != DLOG_CMD_COLUMN) {
         if (local_528.type != DLOG_CMD_BREAK) {
           DLog_Assert(false,"0 && \"Unsupported cmd type\"",
@@ -3065,15 +3060,14 @@ DLog_Serialize_InfluxDBPacked
       }
       if (bVar1) {
         iVar3 = DLogDictionary_Add(&s_influxDictionary,local_528.field1_0x8.event.name);
-        lVar6 = (longlong)iVar3;
+        key = (longlong)iVar3;
         switch(local_528.field1_0x8.column.type) {
         case DLOG_TYPE_BOOL:
-          MsgPackSerializer::Bool(&local_4f8,lVar6,*(bool *)local_528.field1_0x8.column.field4_0x18)
-          ;
+          MsgPackSerializer::Bool(&local_4f8,key,*(bool *)local_528.field1_0x8.column.field4_0x18);
           break;
         case DLOG_TYPE_FLOAT32:
           MsgPackSerializer::Float32
-                    (&local_4f8,lVar6,*(float *)local_528.field1_0x8.column.field4_0x18);
+                    (&local_4f8,key,*(float *)local_528.field1_0x8.column.field4_0x18);
           break;
         default:
           DLog_Assert(false,"0 && \"Unsupported field type\"",
@@ -3082,31 +3076,30 @@ DLog_Serialize_InfluxDBPacked
           return 0;
         case DLOG_TYPE_INT32:
           MsgPackSerializer::Int
-                    (&local_4f8,lVar6,
-                     (longlong)(int)*(float *)local_528.field1_0x8.column.field4_0x18);
+                    (&local_4f8,key,(longlong)(int)*(float *)local_528.field1_0x8.column.field4_0x18
+                    );
           break;
         case DLOG_TYPE_UINT8:
           MsgPackSerializer::UInt
-                    (&local_4f8,lVar6,(ulonglong)*(byte *)local_528.field1_0x8.column.field4_0x18);
+                    (&local_4f8,key,(ulonglong)*(byte *)local_528.field1_0x8.column.field4_0x18);
           break;
         case DLOG_TYPE_UINT16:
           MsgPackSerializer::UInt
-                    (&local_4f8,lVar6,(ulonglong)*(ushort *)local_528.field1_0x8.column.field4_0x18)
-          ;
+                    (&local_4f8,key,(ulonglong)*(ushort *)local_528.field1_0x8.column.field4_0x18);
           break;
         case DLOG_TYPE_UINT32:
           MsgPackSerializer::UInt
-                    (&local_4f8,lVar6,
+                    (&local_4f8,key,
                      (ulonglong)(uint)*(float *)local_528.field1_0x8.column.field4_0x18);
           break;
         case DLOG_TYPE_UINT64:
           MsgPackSerializer::UInt
-                    (&local_4f8,lVar6,*(ulong64 *)local_528.field1_0x8.column.field4_0x18);
+                    (&local_4f8,key,*(ulong64 *)local_528.field1_0x8.column.field4_0x18);
           break;
         case DLOG_TYPE_STRING:
           DLogDictionary_Add(&s_influxDictionary,(char *)local_528.field1_0x8.column.field4_0x18);
           DLog_sprintf<8>((char (*) [8])acStack_1d8,"%d");
-          MsgPackSerializer::String(&local_4f8,lVar6,acStack_1d8);
+          MsgPackSerializer::String(&local_4f8,key,acStack_1d8);
         }
         goto LAB_14377ceb8;
       }
@@ -3144,7 +3137,7 @@ LAB_14377cc6c:
       iVar4 = DLogDictionary_Add(&s_influxDictionary,local_1c8);
       MsgPackSerializer::Int(&local_4f8,(longlong)iVar3,(longlong)iVar4);
 LAB_14377ceb8:
-      bVar2 = DLog_GetNextCmdType(param_1,DLOG_CMD_EVENT_END);
+      bVar2 = DLog_GetNextCmdType(context,DLOG_CMD_EVENT_END);
     }
     MsgPackSerializer::EndMap(&local_4f8);
     MsgPackSerializer::UInt(&local_4f8,uVar5);
@@ -3168,85 +3161,85 @@ LAB_14377ceb8:
 
 int __cdecl
 DLog_Serialize_InfluxDBPackedPost
-          (DLogReadContext *param_1,DLogEventInfo *param_2,void *param_3,int param_4)
+          (DLogReadContext *context,DLogEventInfo *info,void *buffer,int bufferSize)
 
 {
-  void *pvVar1;
-  int iVar2;
-  ulong64 uVar3;
-  longlong lVar4;
+  void *output;
+  int iVar1;
+  ulong64 uVar2;
+  longlong key;
   byte *_Dst;
-  byte *pbVar5;
+  byte *pbVar3;
   undefined1 auStackY_398 [32];
   MsgPackSerializer local_368;
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_398;
-  DLog_Assert(param_1 != (DLogReadContext *)0x0,"context != nullptr",
+  DLog_Assert(context != (DLogReadContext *)0x0,"context != nullptr",
               "c:\\workspace\\iw8\\code_source\\external\\dlog\\src\\dlog\\dlog_serializers.cpp",
               "DLog_Serialize_InfluxDBPackedPost",0x43e);
-  DLog_Assert(param_2 != (DLogEventInfo *)0x0,"info != nullptr",
+  DLog_Assert(info != (DLogEventInfo *)0x0,"info != nullptr",
               "c:\\workspace\\iw8\\code_source\\external\\dlog\\src\\dlog\\dlog_serializers.cpp",
               "DLog_Serialize_InfluxDBPackedPost",0x43f);
-  DLog_Assert(param_3 != (void *)0x0,"buffer != nullptr",
+  DLog_Assert(buffer != (void *)0x0,"buffer != nullptr",
               "c:\\workspace\\iw8\\code_source\\external\\dlog\\src\\dlog\\dlog_serializers.cpp",
               "DLog_Serialize_InfluxDBPackedPost",0x440);
-  DLog_Assert(0 < param_4,"bufferSize > 0",
+  DLog_Assert(0 < bufferSize,"bufferSize > 0",
               "c:\\workspace\\iw8\\code_source\\external\\dlog\\src\\dlog\\dlog_serializers.cpp",
               "DLog_Serialize_InfluxDBPackedPost",0x441);
-  pvVar1 = (void *)((longlong)param_3 + 1);
-  *(undefined1 *)param_3 = 0x92;
+  output = (void *)((longlong)buffer + 1);
+  *(undefined1 *)buffer = 0x92;
   MsgPackSerializer::MsgPackSerializer
-            (&local_368,pvVar1,(longlong)param_3 + ((longlong)param_4 - (longlong)pvVar1));
+            (&local_368,output,(longlong)buffer + ((longlong)bufferSize - (longlong)output));
   MsgPackSerializer::BeginMap(&local_368);
-  lVar4 = 0;
+  key = 0;
   if (0 < s_influxDictionary.stringCount) {
     do {
-      MsgPackSerializer::String(&local_368,lVar4,s_influxDictionary.strings[lVar4]);
-      lVar4 = lVar4 + 1;
-    } while (lVar4 < s_influxDictionary.stringCount);
+      MsgPackSerializer::String(&local_368,key,s_influxDictionary.strings[key]);
+      key = key + 1;
+    } while (key < s_influxDictionary.stringCount);
   }
   MsgPackSerializer::EndMap(&local_368);
-  uVar3 = MsgPackSerializer::Size(&local_368);
-  pbVar5 = (byte *)((longlong)pvVar1 + uVar3);
-  iVar2 = param_2->eventCount;
-  _Dst = pbVar5 + 1;
-  if (iVar2 < 0x10) {
-    *pbVar5 = (byte)iVar2 | 0x90;
+  uVar2 = MsgPackSerializer::Size(&local_368);
+  pbVar3 = (byte *)((longlong)output + uVar2);
+  iVar1 = info->eventCount;
+  _Dst = pbVar3 + 1;
+  if (iVar1 < 0x10) {
+    *pbVar3 = (byte)iVar1 | 0x90;
   }
-  else if (iVar2 < 0x10000) {
-    *pbVar5 = 0xdc;
-    *_Dst = (byte)((uint)param_2->eventCount >> 8);
-    pbVar5[2] = (byte)param_2->eventCount;
-    _Dst = pbVar5 + 3;
+  else if (iVar1 < 0x10000) {
+    *pbVar3 = 0xdc;
+    *_Dst = (byte)((uint)info->eventCount >> 8);
+    pbVar3[2] = (byte)info->eventCount;
+    _Dst = pbVar3 + 3;
   }
   else {
-    *pbVar5 = 0xdd;
-    *_Dst = *(byte *)((longlong)&param_2->eventCount + 3);
-    pbVar5[2] = *(byte *)((longlong)&param_2->eventCount + 2);
-    pbVar5[3] = (byte)((uint)param_2->eventCount >> 8);
-    pbVar5[4] = (byte)param_2->eventCount;
-    _Dst = pbVar5 + 5;
+    *pbVar3 = 0xdd;
+    *_Dst = *(byte *)((longlong)&info->eventCount + 3);
+    pbVar3[2] = *(byte *)((longlong)&info->eventCount + 2);
+    pbVar3[3] = (byte)((uint)info->eventCount >> 8);
+    pbVar3[4] = (byte)info->eventCount;
+    _Dst = pbVar3 + 5;
   }
-  if ((longlong)param_1->bufferSize < (longlong)param_3 + ((longlong)param_4 - (longlong)_Dst)) {
-    memcpy(_Dst,param_1->buffer,(longlong)param_1->bufferSize);
-    iVar2 = param_1->bufferSize;
-    param_2->serializationFormat = 6;
-    iVar2 = (iVar2 + (int)_Dst) - (int)param_3;
+  if ((longlong)context->bufferSize < (longlong)buffer + ((longlong)bufferSize - (longlong)_Dst)) {
+    memcpy(_Dst,context->buffer,(longlong)context->bufferSize);
+    iVar1 = context->bufferSize;
+    info->serializationFormat = 6;
+    iVar1 = (iVar1 + (int)_Dst) - (int)buffer;
   }
   else {
     DLog_Assert(false,"0 && \"insufficient space to store influx payload\"",
                 "c:\\workspace\\iw8\\code_source\\external\\dlog\\src\\dlog\\dlog_serializers.cpp",
                 "DLog_Serialize_InfluxDBPackedPost",0x468);
-    iVar2 = 0;
+    iVar1 = 0;
   }
-  return iVar2;
+  return iVar1;
 }
 
 
 // 14377F3C0  tdefl_compress_normal  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/miniz.c:1125)
 
-int __cdecl tdefl_compress_normal(tdefl_compressor *param_1)
+int __cdecl tdefl_compress_normal(tdefl_compressor *d)
 
 {
   uint *puVar1;
@@ -3283,58 +3276,57 @@ int __cdecl tdefl_compress_normal(tdefl_compressor *param_1)
   byte *local_70;
   ulong64 local_68;
   
-  pbVar18 = param_1->m_pSrc;
-  uVar29 = param_1->m_src_buf_left;
-  tVar8 = param_1->m_flush;
+  pbVar18 = d->m_pSrc;
+  uVar29 = d->m_src_buf_left;
+  tVar8 = d->m_flush;
   local_70 = pbVar18;
   local_68 = uVar29;
   do {
     uVar19 = 0;
-    if ((uVar29 == 0) && ((tVar8 == TDEFL_NO_FLUSH || (param_1->m_lookahead_size == 0)))) {
+    if ((uVar29 == 0) && ((tVar8 == TDEFL_NO_FLUSH || (d->m_lookahead_size == 0)))) {
 LAB_14377fc98:
-      param_1->m_pSrc = pbVar18;
-      param_1->m_src_buf_left = uVar29;
+      d->m_pSrc = pbVar18;
+      d->m_src_buf_left = uVar29;
       return 1;
     }
-    uVar30 = param_1->m_lookahead_size;
-    if (param_1->m_dict_size + uVar30 < 2) {
+    uVar30 = d->m_lookahead_size;
+    if (d->m_dict_size + uVar30 < 2) {
       while ((uVar29 != 0 && (local_70 = pbVar18, local_68 = uVar29, uVar30 < 0x102))) {
         uVar29 = uVar29 - 1;
         bVar6 = *pbVar18;
-        uVar30 = param_1->m_lookahead_pos + uVar30 & 0x7fff;
+        uVar30 = d->m_lookahead_pos + uVar30 & 0x7fff;
         pbVar18 = pbVar18 + 1;
-        param_1->m_dict[uVar30] = bVar6;
+        d->m_dict[uVar30] = bVar6;
         if (uVar30 < 0x101) {
-          param_1->m_dict[uVar30 + 0x8000] = bVar6;
+          d->m_dict[uVar30 + 0x8000] = bVar6;
         }
-        uVar24 = param_1->m_lookahead_size;
+        uVar24 = d->m_lookahead_size;
         uVar30 = uVar24 + 1;
-        param_1->m_lookahead_size = uVar30;
+        d->m_lookahead_size = uVar30;
         local_70 = pbVar18;
         local_68 = uVar29;
-        if (2 < param_1->m_dict_size + uVar30) {
-          uVar30 = (uVar24 - 2) + param_1->m_lookahead_pos;
-          uVar16 = (ulonglong)((uint)param_1->m_dict[uVar30 + 1 & 0x7fff] << 5 ^ (uint)bVar6) ^
-                   (ulonglong)(param_1->m_dict[uVar30 & 0x7fff] & 0x1f) << 10;
-          param_1->m_next[uVar30 & 0x7fff] = param_1->m_hash[uVar16];
-          param_1->m_hash[uVar16] = (ushort)uVar30;
-          uVar30 = param_1->m_lookahead_size;
+        if (2 < d->m_dict_size + uVar30) {
+          uVar30 = (uVar24 - 2) + d->m_lookahead_pos;
+          uVar16 = (ulonglong)((uint)d->m_dict[uVar30 + 1 & 0x7fff] << 5 ^ (uint)bVar6) ^
+                   (ulonglong)(d->m_dict[uVar30 & 0x7fff] & 0x1f) << 10;
+          d->m_next[uVar30 & 0x7fff] = d->m_hash[uVar16];
+          d->m_hash[uVar16] = (ushort)uVar30;
+          uVar30 = d->m_lookahead_size;
         }
       }
     }
     else {
-      uVar13 = param_1->m_lookahead_pos + uVar30;
+      uVar13 = d->m_lookahead_pos + uVar30;
       uVar24 = uVar13 - 2;
       uVar16 = uVar29 & 0xffffffff;
       uVar21 = (ulonglong)
-               ((uint)param_1->m_dict[uVar24 & 0x7fff] << 5 ^
-               (uint)param_1->m_dict[uVar13 - 1 & 0x7fff]);
+               ((uint)d->m_dict[uVar24 & 0x7fff] << 5 ^ (uint)d->m_dict[uVar13 - 1 & 0x7fff]);
       if (0x102 - uVar30 <= uVar29) {
         uVar16 = (ulonglong)(0x102 - uVar30);
       }
       uVar30 = uVar30 + (int)uVar16;
       uVar29 = uVar29 - uVar16;
-      param_1->m_lookahead_size = uVar30;
+      d->m_lookahead_size = uVar30;
       pbVar3 = pbVar18 + uVar16;
       local_68 = uVar29;
       if (pbVar18 != pbVar3) {
@@ -3342,69 +3334,69 @@ LAB_14377fc98:
           uVar13 = uVar13 & 0x7fff;
           bVar6 = *pbVar18;
           pbVar18 = pbVar18 + 1;
-          param_1->m_dict[uVar13] = bVar6;
+          d->m_dict[uVar13] = bVar6;
           if (uVar13 < 0x101) {
-            param_1->m_dict[uVar13 + 0x8000] = bVar6;
+            d->m_dict[uVar13 + 0x8000] = bVar6;
           }
           uVar21 = (ulonglong)(((int)uVar21 << 5 ^ (uint)bVar6) & 0x7fff);
           uVar13 = uVar13 + 1;
-          param_1->m_next[uVar24 & 0x7fff] = param_1->m_hash[uVar21];
-          param_1->m_hash[uVar21] = (ushort)uVar24;
+          d->m_next[uVar24 & 0x7fff] = d->m_hash[uVar21];
+          d->m_hash[uVar21] = (ushort)uVar24;
           uVar24 = uVar24 + 1;
         } while (pbVar18 != pbVar3);
-        uVar30 = param_1->m_lookahead_size;
+        uVar30 = d->m_lookahead_size;
         local_70 = pbVar18;
       }
     }
     uVar24 = 0x8000 - uVar30;
-    if (param_1->m_dict_size <= 0x8000 - uVar30) {
-      uVar24 = param_1->m_dict_size;
+    if (d->m_dict_size <= 0x8000 - uVar30) {
+      uVar24 = d->m_dict_size;
     }
-    param_1->m_dict_size = uVar24;
+    d->m_dict_size = uVar24;
     if ((tVar8 == TDEFL_NO_FLUSH) && (uVar30 < 0x102)) goto LAB_14377fc98;
-    uVar13 = param_1->m_saved_match_len;
-    puVar1 = &param_1->m_saved_match_len;
-    uVar15 = param_1->m_flags;
+    uVar13 = d->m_saved_match_len;
+    puVar1 = &d->m_saved_match_len;
+    uVar15 = d->m_flags;
     local_res18 = 0;
     uVar17 = 2;
     if (uVar13 != 0) {
       uVar17 = uVar13;
     }
-    uVar20 = param_1->m_lookahead_pos & 0x7fff;
+    uVar20 = d->m_lookahead_pos & 0x7fff;
     if ((uVar15 & 0x90000) == 0) {
-      puVar4 = param_1->m_dict + uVar20;
+      puVar4 = d->m_dict + uVar20;
       lVar12 = 0x14;
       if (0x1f < uVar17) {
         lVar12 = 0x18;
       }
       uVar16 = (ulonglong)uVar20;
-      iVar11 = *(int *)((longlong)param_1->m_max_probes + lVar12 + -0x14);
-      sVar28 = *(short *)(param_1->m_dict + ((uVar20 - 1) + uVar17));
+      iVar11 = *(int *)((longlong)d->m_max_probes + lVar12 + -0x14);
+      sVar28 = *(short *)(d->m_dict + ((uVar20 - 1) + uVar17));
       uVar15 = uVar17;
       if (uVar17 < uVar30) {
 LAB_14377f6ef:
         iVar11 = iVar11 + -1;
         uVar19 = local_res18;
-        if ((iVar11 != 0) && (uVar7 = param_1->m_next[uVar16], uVar7 != 0)) {
-          sVar9 = (short)param_1->m_lookahead_pos;
+        if ((iVar11 != 0) && (uVar7 = d->m_next[uVar16], uVar7 != 0)) {
+          sVar9 = (short)d->m_lookahead_pos;
           uVar27 = (uint)(ushort)(sVar9 - uVar7);
           if (uVar27 <= uVar24) {
             uVar16 = (ulonglong)(uVar7 & 0x7fff);
-            if (*(short *)(param_1->m_dict + (((uVar7 & 0x7fff) - 1) + uVar15)) == sVar28)
+            if (*(short *)(d->m_dict + (((uVar7 & 0x7fff) - 1) + uVar15)) == sVar28)
             goto LAB_14377f7be;
-            uVar7 = param_1->m_next[uVar16];
+            uVar7 = d->m_next[uVar16];
             if ((uVar7 != 0) && (uVar27 = (uint)(ushort)(sVar9 - uVar7), uVar27 <= uVar24)) {
               uVar16 = (ulonglong)(uVar7 & 0x7fff);
-              if (*(short *)(param_1->m_dict + (((uVar7 & 0x7fff) - 1) + uVar15)) == sVar28)
+              if (*(short *)(d->m_dict + (((uVar7 & 0x7fff) - 1) + uVar15)) == sVar28)
               goto LAB_14377f7be;
-              uVar7 = param_1->m_next[uVar16];
+              uVar7 = d->m_next[uVar16];
               if ((uVar7 != 0) && (uVar27 = (uint)(ushort)(sVar9 - uVar7), uVar27 <= uVar24)) break;
             }
           }
         }
       }
 LAB_14377f8b9:
-      uVar15 = param_1->m_flags;
+      uVar15 = d->m_flags;
       pbVar18 = local_70;
       uVar29 = local_68;
 LAB_14377f8d6:
@@ -3418,10 +3410,10 @@ LAB_14377f8f4:
       uVar17 = 0;
       if (uVar30 != 0) {
         do {
-          if (param_1->m_dict[uVar20 + uVar17] != param_1->m_dict[uVar20 - 1 & 0x7fff]) break;
+          if (d->m_dict[uVar20 + uVar17] != d->m_dict[uVar20 - 1 & 0x7fff]) break;
           uVar17 = uVar17 + 1;
         } while (uVar17 < uVar30);
-        uVar15 = param_1->m_flags;
+        uVar15 = d->m_flags;
         if (2 < uVar17) {
           uVar19 = 1;
           goto LAB_14377f8d6;
@@ -3434,164 +3426,162 @@ LAB_14377f8e4:
     uVar30 = 1;
     if (uVar13 == 0) {
       if (uVar19 == 0) {
-        bVar6 = param_1->m_dict[uVar20];
-        param_1->m_total_lz_bytes = param_1->m_total_lz_bytes + 1;
-        *param_1->m_pLZ_code_buf = bVar6;
-        param_1->m_pLZ_code_buf = param_1->m_pLZ_code_buf + 1;
-        *param_1->m_pLZ_flags = *param_1->m_pLZ_flags >> 1;
-        puVar1 = &param_1->m_num_flags_left;
+        bVar6 = d->m_dict[uVar20];
+        d->m_total_lz_bytes = d->m_total_lz_bytes + 1;
+        *d->m_pLZ_code_buf = bVar6;
+        d->m_pLZ_code_buf = d->m_pLZ_code_buf + 1;
+        *d->m_pLZ_flags = *d->m_pLZ_flags >> 1;
+        puVar1 = &d->m_num_flags_left;
         *puVar1 = *puVar1 - 1;
         if (*puVar1 == 0) {
-          param_1->m_num_flags_left = 8;
-          param_1->m_pLZ_flags = param_1->m_pLZ_code_buf;
-          param_1->m_pLZ_code_buf = param_1->m_pLZ_code_buf + 1;
+          d->m_num_flags_left = 8;
+          d->m_pLZ_flags = d->m_pLZ_code_buf;
+          d->m_pLZ_code_buf = d->m_pLZ_code_buf + 1;
         }
-        puVar5 = param_1->m_huff_count[0] + bVar6;
+        puVar5 = d->m_huff_count[0] + bVar6;
         *puVar5 = *puVar5 + 1;
         uVar17 = uVar30;
       }
-      else if (((param_1->m_greedy_parsing == 0) && ((uVar15 >> 0x10 & 1) == 0)) && (uVar17 < 0x80))
-      {
-        param_1->m_saved_lit = (uint)param_1->m_dict[uVar20];
-        param_1->m_saved_match_dist = uVar19;
+      else if (((d->m_greedy_parsing == 0) && ((uVar15 >> 0x10 & 1) == 0)) && (uVar17 < 0x80)) {
+        d->m_saved_lit = (uint)d->m_dict[uVar20];
+        d->m_saved_match_dist = uVar19;
         *puVar1 = uVar17;
         uVar17 = uVar30;
       }
       else {
-        param_1->m_total_lz_bytes = param_1->m_total_lz_bytes + uVar17;
+        d->m_total_lz_bytes = d->m_total_lz_bytes + uVar17;
         uVar19 = uVar19 - 1;
-        *param_1->m_pLZ_code_buf = (char)uVar17 + 0xfd;
-        param_1->m_pLZ_code_buf[1] = (uchar)uVar19;
-        param_1->m_pLZ_code_buf[2] = (uchar)(uVar19 >> 8);
-        param_1->m_pLZ_code_buf = param_1->m_pLZ_code_buf + 3;
-        *param_1->m_pLZ_flags = *param_1->m_pLZ_flags >> 1 | 0x80;
-        puVar1 = &param_1->m_num_flags_left;
+        *d->m_pLZ_code_buf = (char)uVar17 + 0xfd;
+        d->m_pLZ_code_buf[1] = (uchar)uVar19;
+        d->m_pLZ_code_buf[2] = (uchar)(uVar19 >> 8);
+        d->m_pLZ_code_buf = d->m_pLZ_code_buf + 3;
+        *d->m_pLZ_flags = *d->m_pLZ_flags >> 1 | 0x80;
+        puVar1 = &d->m_num_flags_left;
         *puVar1 = *puVar1 - 1;
         if (*puVar1 == 0) {
-          param_1->m_num_flags_left = 8;
-          param_1->m_pLZ_flags = param_1->m_pLZ_code_buf;
-          param_1->m_pLZ_code_buf = param_1->m_pLZ_code_buf + 1;
+          d->m_num_flags_left = 8;
+          d->m_pLZ_flags = d->m_pLZ_code_buf;
+          d->m_pLZ_code_buf = d->m_pLZ_code_buf + 1;
         }
         bVar6 = ""[uVar19 >> 8 & 0x7f];
         if (uVar19 < 0x200) {
           bVar6 = ""[uVar19 & 0x1ff];
         }
-        puVar5 = param_1->m_huff_count[1] + bVar6;
+        puVar5 = d->m_huff_count[1] + bVar6;
         *puVar5 = *puVar5 + 1;
         if (2 < uVar17) {
-          puVar5 = param_1->m_huff_count[0] + s_tdefl_len_sym[uVar17 - 3];
+          puVar5 = d->m_huff_count[0] + s_tdefl_len_sym[uVar17 - 3];
           *puVar5 = *puVar5 + 1;
         }
       }
     }
     else if (uVar13 < uVar17) {
-      param_1->m_total_lz_bytes = param_1->m_total_lz_bytes + 1;
-      bVar6 = (byte)param_1->m_saved_lit;
-      *param_1->m_pLZ_code_buf = bVar6;
-      param_1->m_pLZ_code_buf = param_1->m_pLZ_code_buf + 1;
-      *param_1->m_pLZ_flags = *param_1->m_pLZ_flags >> 1;
-      puVar2 = &param_1->m_num_flags_left;
+      d->m_total_lz_bytes = d->m_total_lz_bytes + 1;
+      bVar6 = (byte)d->m_saved_lit;
+      *d->m_pLZ_code_buf = bVar6;
+      d->m_pLZ_code_buf = d->m_pLZ_code_buf + 1;
+      *d->m_pLZ_flags = *d->m_pLZ_flags >> 1;
+      puVar2 = &d->m_num_flags_left;
       *puVar2 = *puVar2 - 1;
       if (*puVar2 == 0) {
-        param_1->m_num_flags_left = 8;
-        param_1->m_pLZ_flags = param_1->m_pLZ_code_buf;
-        param_1->m_pLZ_code_buf = param_1->m_pLZ_code_buf + 1;
+        d->m_num_flags_left = 8;
+        d->m_pLZ_flags = d->m_pLZ_code_buf;
+        d->m_pLZ_code_buf = d->m_pLZ_code_buf + 1;
       }
-      puVar5 = param_1->m_huff_count[0] + bVar6;
+      puVar5 = d->m_huff_count[0] + bVar6;
       *puVar5 = *puVar5 + 1;
       if (uVar17 < 0x80) {
-        param_1->m_saved_lit = (uint)param_1->m_dict[uVar20];
-        param_1->m_saved_match_dist = uVar19;
+        d->m_saved_lit = (uint)d->m_dict[uVar20];
+        d->m_saved_match_dist = uVar19;
         *puVar1 = uVar17;
         uVar17 = uVar30;
       }
       else {
-        param_1->m_total_lz_bytes = param_1->m_total_lz_bytes + uVar17;
+        d->m_total_lz_bytes = d->m_total_lz_bytes + uVar17;
         uVar19 = uVar19 - 1;
-        *param_1->m_pLZ_code_buf = (char)uVar17 + 0xfd;
-        param_1->m_pLZ_code_buf[1] = (uchar)uVar19;
-        param_1->m_pLZ_code_buf[2] = (uchar)(uVar19 >> 8);
-        param_1->m_pLZ_code_buf = param_1->m_pLZ_code_buf + 3;
-        *param_1->m_pLZ_flags = *param_1->m_pLZ_flags >> 1 | 0x80;
-        puVar2 = &param_1->m_num_flags_left;
+        *d->m_pLZ_code_buf = (char)uVar17 + 0xfd;
+        d->m_pLZ_code_buf[1] = (uchar)uVar19;
+        d->m_pLZ_code_buf[2] = (uchar)(uVar19 >> 8);
+        d->m_pLZ_code_buf = d->m_pLZ_code_buf + 3;
+        *d->m_pLZ_flags = *d->m_pLZ_flags >> 1 | 0x80;
+        puVar2 = &d->m_num_flags_left;
         *puVar2 = *puVar2 - 1;
         if (*puVar2 == 0) {
-          param_1->m_num_flags_left = 8;
-          param_1->m_pLZ_flags = param_1->m_pLZ_code_buf;
-          param_1->m_pLZ_code_buf = param_1->m_pLZ_code_buf + 1;
+          d->m_num_flags_left = 8;
+          d->m_pLZ_flags = d->m_pLZ_code_buf;
+          d->m_pLZ_code_buf = d->m_pLZ_code_buf + 1;
         }
         bVar6 = ""[uVar19 >> 8 & 0x7f];
         if (uVar19 < 0x200) {
           bVar6 = ""[uVar19 & 0x1ff];
         }
-        puVar5 = param_1->m_huff_count[1] + bVar6;
+        puVar5 = d->m_huff_count[1] + bVar6;
         *puVar5 = *puVar5 + 1;
         if (2 < uVar17) {
-          puVar5 = param_1->m_huff_count[0] + s_tdefl_len_sym[uVar17 - 3];
+          puVar5 = d->m_huff_count[0] + s_tdefl_len_sym[uVar17 - 3];
           *puVar5 = *puVar5 + 1;
         }
         *puVar1 = 0;
       }
     }
     else {
-      param_1->m_total_lz_bytes = param_1->m_total_lz_bytes + uVar13;
-      uVar19 = param_1->m_saved_match_dist;
-      *param_1->m_pLZ_code_buf = (char)uVar13 - 3;
+      d->m_total_lz_bytes = d->m_total_lz_bytes + uVar13;
+      uVar19 = d->m_saved_match_dist;
+      *d->m_pLZ_code_buf = (char)uVar13 - 3;
       uVar19 = uVar19 - 1;
-      param_1->m_pLZ_code_buf[1] = (uchar)uVar19;
-      param_1->m_pLZ_code_buf[2] = (uchar)(uVar19 >> 8);
-      param_1->m_pLZ_code_buf = param_1->m_pLZ_code_buf + 3;
-      *param_1->m_pLZ_flags = *param_1->m_pLZ_flags >> 1 | 0x80;
-      puVar2 = &param_1->m_num_flags_left;
+      d->m_pLZ_code_buf[1] = (uchar)uVar19;
+      d->m_pLZ_code_buf[2] = (uchar)(uVar19 >> 8);
+      d->m_pLZ_code_buf = d->m_pLZ_code_buf + 3;
+      *d->m_pLZ_flags = *d->m_pLZ_flags >> 1 | 0x80;
+      puVar2 = &d->m_num_flags_left;
       *puVar2 = *puVar2 - 1;
       if (*puVar2 == 0) {
-        param_1->m_num_flags_left = 8;
-        param_1->m_pLZ_flags = param_1->m_pLZ_code_buf;
-        param_1->m_pLZ_code_buf = param_1->m_pLZ_code_buf + 1;
+        d->m_num_flags_left = 8;
+        d->m_pLZ_flags = d->m_pLZ_code_buf;
+        d->m_pLZ_code_buf = d->m_pLZ_code_buf + 1;
       }
       bVar6 = ""[uVar19 >> 8 & 0x7f];
       if (uVar19 < 0x200) {
         bVar6 = ""[uVar19 & 0x1ff];
       }
-      puVar5 = param_1->m_huff_count[1] + bVar6;
+      puVar5 = d->m_huff_count[1] + bVar6;
       *puVar5 = *puVar5 + 1;
       if (2 < uVar13) {
-        puVar5 = param_1->m_huff_count[0] + s_tdefl_len_sym[uVar13 - 3];
+        puVar5 = d->m_huff_count[0] + s_tdefl_len_sym[uVar13 - 3];
         *puVar5 = *puVar5 + 1;
       }
       uVar19 = *puVar1;
       *puVar1 = 0;
       uVar17 = uVar19 - 1;
     }
-    param_1->m_lookahead_pos = param_1->m_lookahead_pos + uVar17;
-    uVar30 = param_1->m_dict_size + uVar17;
-    param_1->m_lookahead_size = param_1->m_lookahead_size - uVar17;
+    d->m_lookahead_pos = d->m_lookahead_pos + uVar17;
+    uVar30 = d->m_dict_size + uVar17;
+    d->m_lookahead_size = d->m_lookahead_size - uVar17;
     uVar19 = 0x8000;
     if (uVar30 < 0x8000) {
       uVar19 = uVar30;
     }
-    param_1->m_dict_size = uVar19;
-    if ((param_1->m_lz_code_buf + 0xfff8 < param_1->m_pLZ_code_buf) ||
-       ((0x7c00 < param_1->m_total_lz_bytes &&
-        ((param_1->m_total_lz_bytes <=
-          ((int)param_1->m_pLZ_code_buf - (int)param_1) * 0x73 - 0x41e25eU >> 7 ||
-         ((param_1->m_flags & 0x80000) != 0)))))) {
-      param_1->m_pSrc = pbVar18;
-      param_1->m_src_buf_left = uVar29;
-      iVar11 = tdefl_flush_block(param_1,0);
+    d->m_dict_size = uVar19;
+    if ((d->m_lz_code_buf + 0xfff8 < d->m_pLZ_code_buf) ||
+       ((0x7c00 < d->m_total_lz_bytes &&
+        ((d->m_total_lz_bytes <= ((int)d->m_pLZ_code_buf - (int)d) * 0x73 - 0x41e25eU >> 7 ||
+         ((d->m_flags & 0x80000) != 0)))))) {
+      d->m_pSrc = pbVar18;
+      d->m_src_buf_left = uVar29;
+      iVar11 = tdefl_flush_block(d,0);
       if (iVar11 != 0) {
         return (uint)(-1 < iVar11);
       }
     }
   } while( true );
   uVar16 = (ulonglong)(uVar7 & 0x7fff);
-  if (*(short *)(param_1->m_dict + (((uVar7 & 0x7fff) - 1) + uVar15)) == sVar28) {
+  if (*(short *)(d->m_dict + (((uVar7 & 0x7fff) - 1) + uVar15)) == sVar28) {
 LAB_14377f7be:
     if (uVar27 == 0) goto LAB_14377f8b9;
-    if (*(short *)(param_1->m_dict + uVar16) == *(short *)puVar4) {
+    if (*(short *)(d->m_dict + uVar16) == *(short *)puVar4) {
       iVar14 = 0x20;
       puVar22 = puVar4;
-      puVar25 = param_1->m_dict + uVar16;
+      puVar25 = d->m_dict + uVar16;
       while( true ) {
         puVar26 = puVar25 + 2;
         puVar23 = puVar22 + 2;
@@ -3622,7 +3612,7 @@ LAB_14377f7be:
           uVar17 = uVar30;
         }
         if (uVar17 == uVar30) goto LAB_14377f8b9;
-        sVar28 = *(short *)(param_1->m_dict + ((uVar17 - 1) + uVar20));
+        sVar28 = *(short *)(d->m_dict + ((uVar17 - 1) + uVar20));
         local_res18 = uVar27;
         uVar15 = uVar17;
       }
@@ -3654,27 +3644,27 @@ void __cdecl DLog_RegisterBuiltinSerializers(void)
 
 // 1437807B0  tdefl_flush_output_buffer  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/miniz.c:1270)
 
-tdefl_status __cdecl tdefl_flush_output_buffer(tdefl_compressor *param_1)
+tdefl_status __cdecl tdefl_flush_output_buffer(tdefl_compressor *d)
 
 {
   ulonglong _Size;
   
-  if (param_1->m_pIn_buf_size != (ulong64 *)0x0) {
-    *param_1->m_pIn_buf_size = (longlong)param_1->m_pSrc - (longlong)param_1->m_pIn_buf;
+  if (d->m_pIn_buf_size != (ulong64 *)0x0) {
+    *d->m_pIn_buf_size = (longlong)d->m_pSrc - (longlong)d->m_pIn_buf;
   }
-  if (param_1->m_pOut_buf_size != (ulong64 *)0x0) {
-    _Size = *param_1->m_pOut_buf_size - param_1->m_out_buf_ofs;
-    if (param_1->m_output_flush_remaining <= _Size) {
-      _Size = (ulonglong)param_1->m_output_flush_remaining;
+  if (d->m_pOut_buf_size != (ulong64 *)0x0) {
+    _Size = *d->m_pOut_buf_size - d->m_out_buf_ofs;
+    if (d->m_output_flush_remaining <= _Size) {
+      _Size = (ulonglong)d->m_output_flush_remaining;
     }
-    memcpy((void *)(param_1->m_out_buf_ofs + (longlong)param_1->m_pOut_buf),
-           param_1->m_output_buf + param_1->m_output_flush_ofs,_Size);
-    param_1->m_output_flush_ofs = param_1->m_output_flush_ofs + (int)_Size;
-    param_1->m_output_flush_remaining = param_1->m_output_flush_remaining - (int)_Size;
-    param_1->m_out_buf_ofs = param_1->m_out_buf_ofs + _Size;
-    *param_1->m_pOut_buf_size = param_1->m_out_buf_ofs;
+    memcpy((void *)(d->m_out_buf_ofs + (longlong)d->m_pOut_buf),
+           d->m_output_buf + d->m_output_flush_ofs,_Size);
+    d->m_output_flush_ofs = d->m_output_flush_ofs + (int)_Size;
+    d->m_output_flush_remaining = d->m_output_flush_remaining - (int)_Size;
+    d->m_out_buf_ofs = d->m_out_buf_ofs + _Size;
+    *d->m_pOut_buf_size = d->m_out_buf_ofs;
   }
-  if ((param_1->m_finished != 0) && (param_1->m_output_flush_remaining == 0)) {
+  if ((d->m_finished != 0) && (d->m_output_flush_remaining == 0)) {
     return TDEFL_STATUS_DONE;
   }
   return TDEFL_STATUS_OKAY;

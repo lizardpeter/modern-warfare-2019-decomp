@@ -4,19 +4,19 @@
 
 bdRelayInitBind * __thiscall
 bdRelayInitBind::bdRelayInitBind
-          (bdRelayInitBind *this,bdRelayAuthToken *param_1,bdClientAuthToken *param_2,uchar *param_3
-          )
+          (bdRelayInitBind *this,bdRelayAuthToken *relayAuthToken,bdClientAuthToken *clientAuthToken
+          ,uchar *clientRandom)
 
 {
   undefined8 uVar1;
   
   bdRelayBasePacket::bdRelayBasePacket((bdRelayBasePacket *)this,BD_RELAY_PACKET_INIT_BIND,0x10);
-  this->m_relayAuthToken = param_1;
+  this->m_relayAuthToken = relayAuthToken;
   this->_padding_ = (longlong)&_vftable_;
-  this->m_clientAuthToken = param_2;
-  if (param_3 != (uchar *)0x0) {
-    uVar1 = *(undefined8 *)(param_3 + 8);
-    *(undefined8 *)this->m_clientRandom = *(undefined8 *)param_3;
+  this->m_clientAuthToken = clientAuthToken;
+  if (clientRandom != (uchar *)0x0) {
+    uVar1 = *(undefined8 *)(clientRandom + 8);
+    *(undefined8 *)this->m_clientRandom = *(undefined8 *)clientRandom;
     *(undefined8 *)(this->m_clientRandom + 8) = uVar1;
   }
   return this;
@@ -30,86 +30,86 @@ bdRelayInitBind::bdRelayInitBind
 
 bool __thiscall
 bdRelayInitBind::serialize
-          (bdRelayInitBind *this,void *param_1,uint param_2,uint param_3,uint *param_4)
+          (bdRelayInitBind *this,void *data,uint dataSize,uint offset,uint *newOffset)
 
 {
   void *_Dst;
   bool bVar1;
   char cVar2;
-  uchar *puVar3;
-  uchar *puVar4;
-  uint uVar5;
-  ulonglong uVar6;
+  uchar *relaySecret;
+  uchar *clientSecret;
+  uint uVar3;
+  ulonglong uVar4;
   undefined1 auStackY_a8 [32];
   uint local_68 [2];
   uchar local_60 [16];
   ulonglong local_50;
   
   local_50 = __security_cookie ^ (ulonglong)auStackY_a8;
-  local_68[0] = param_3;
+  local_68[0] = offset;
   bVar1 = bdRelayBasePacket::serializeHeader
-                    ((bdRelayBasePacket *)this,param_1,param_2,param_3,local_68);
+                    ((bdRelayBasePacket *)this,data,dataSize,offset,local_68);
   if (bVar1) {
-    uVar6 = (ulonglong)local_68[0];
-    uVar5 = local_68[0] + 1;
-    if ((param_2 < uVar5) && (param_1 != (void *)0x0)) {
+    uVar4 = (ulonglong)local_68[0];
+    uVar3 = local_68[0] + 1;
+    if ((dataSize < uVar3) && (data != (void *)0x0)) {
       bVar1 = false;
     }
     else {
       bVar1 = true;
     }
-    local_68[0] = uVar5;
+    local_68[0] = uVar3;
     bdHandleAssert(bVar1,"ok || (buffer == BD_NULL)",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.h"
                    ,"bdBytePacker::appendBasicType",0x37,"Not enough room left to write %u bytes.");
-    if (param_1 == (void *)0x0) {
+    if (data == (void *)0x0) {
 LAB_1437717d1:
-      if (param_2 < uVar5) goto LAB_1437717d5;
+      if (dataSize < uVar3) goto LAB_1437717d5;
     }
     else {
-      if (uVar5 <= param_2) {
-        *(undefined1 *)(uVar6 + (longlong)param_1) = 2;
+      if (uVar3 <= dataSize) {
+        *(undefined1 *)(uVar4 + (longlong)data) = 2;
         goto LAB_1437717d1;
       }
 LAB_1437717d5:
-      if (param_1 != (void *)0x0) goto LAB_143771903;
+      if (data != (void *)0x0) goto LAB_143771903;
     }
     cVar2 = (**(code **)(this->m_clientAuthToken->_padding_ + 0x20))
-                      (this->m_clientAuthToken,param_1,param_2,local_68[0]);
+                      (this->m_clientAuthToken,data,dataSize,local_68[0]);
     if (cVar2 == '\0') goto LAB_143771903;
     cVar2 = (**(code **)(this->m_relayAuthToken->_padding_ + 0x20))
-                      (this->m_relayAuthToken,param_1,param_2,local_68[0]);
+                      (this->m_relayAuthToken,data,dataSize,local_68[0]);
     if (cVar2 == '\0') goto LAB_143771903;
-    bVar1 = bdBytePacker::appendBuffer
-                      (param_1,param_2,local_68[0],local_68,this->m_clientRandom,0x10);
+    bVar1 = bdBytePacker::appendBuffer(data,dataSize,local_68[0],local_68,this->m_clientRandom,0x10)
+    ;
     if (!bVar1) goto LAB_143771903;
-    uVar6 = (ulonglong)local_68[0];
-    uVar5 = local_68[0] + 4;
-    if ((param_2 < uVar5) && (param_1 != (void *)0x0)) {
+    uVar4 = (ulonglong)local_68[0];
+    uVar3 = local_68[0] + 4;
+    if ((dataSize < uVar3) && (data != (void *)0x0)) {
       bVar1 = false;
     }
     else {
       bVar1 = true;
     }
-    local_68[0] = uVar5;
+    local_68[0] = uVar3;
     bdHandleAssert(bVar1,"ok || (buffer == BD_NULL)",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.h"
                    ,"bdBytePacker::appendBasicType",0x37,"Not enough room left to write %u bytes.");
-    if (param_1 == (void *)0x0) {
+    if (data == (void *)0x0) {
 LAB_1437718b9:
-      if (param_2 < uVar5) goto LAB_1437718bd;
+      if (dataSize < uVar3) goto LAB_1437718bd;
     }
     else {
-      if (uVar5 <= param_2) {
-        *(undefined4 *)(uVar6 + (longlong)param_1) = 0x6b;
+      if (uVar3 <= dataSize) {
+        *(undefined4 *)(uVar4 + (longlong)data) = 0x6b;
         goto LAB_1437718b9;
       }
 LAB_1437718bd:
-      if (param_1 != (void *)0x0) goto LAB_143771903;
+      if (data != (void *)0x0) goto LAB_143771903;
     }
-    bVar1 = bdBytePacker::skipBytes(param_1,param_2,local_68[0],local_68,100);
+    bVar1 = bdBytePacker::skipBytes(data,dataSize,local_68[0],local_68,100);
     if (!bVar1) goto LAB_143771903;
-    _Dst = (void *)(((ulonglong)local_68[0] - 100) + (longlong)param_1);
+    _Dst = (void *)(((ulonglong)local_68[0] - 100) + (longlong)data);
     memset(_Dst,0,100);
     if (_Dst == (void *)0x0) goto LAB_143771903;
     bVar1 = true;
@@ -118,13 +118,13 @@ LAB_1437718bd:
 LAB_143771903:
     bVar1 = false;
   }
-  puVar3 = bdRelayAuthToken::getSecret(this->m_relayAuthToken);
-  puVar4 = bdClientAuthToken::getSecret(this->m_clientAuthToken);
-  bdRelayFunctions::generateInitPacketKey(puVar4,puVar3,this->m_clientRandom,local_60);
+  relaySecret = bdRelayAuthToken::getSecret(this->m_relayAuthToken);
+  clientSecret = bdClientAuthToken::getSecret(this->m_clientAuthToken);
+  bdRelayFunctions::generateInitPacketKey(clientSecret,relaySecret,this->m_clientRandom,local_60);
   if (bVar1) {
     bVar1 = bdRelayBasePacket::sign
-                      ((bdRelayBasePacket *)this,param_1,param_2,local_68[0] - param_3,param_3,
-                       local_68,local_60);
+                      ((bdRelayBasePacket *)this,data,dataSize,local_68[0] - offset,offset,local_68,
+                       local_60);
     if (bVar1) {
       bVar1 = true;
       goto LAB_14377197b;
@@ -133,9 +133,9 @@ LAB_143771903:
   bVar1 = false;
 LAB_14377197b:
   if (bVar1 != false) {
-    param_3 = local_68[0];
+    offset = local_68[0];
   }
-  *param_4 = param_3;
+  *newOffset = offset;
   return bVar1;
 }
 
@@ -144,7 +144,7 @@ LAB_14377197b:
 
 bool __thiscall
 bdRelayInitBind::deserialize
-          (bdRelayInitBind *this,void *param_1,uint param_2,uint param_3,uint *param_4)
+          (bdRelayInitBind *this,void *data,uint dataSize,uint offset,uint *newOffset)
 
 {
   bool bVar1;
@@ -153,51 +153,51 @@ bdRelayInitBind::deserialize
   uint uVar4;
   uint local_res20 [2];
   
-  local_res20[0] = param_3;
-  bVar1 = bdRelayBasePacket::deserialize
-                    ((bdRelayBasePacket *)this,param_1,param_2,param_3,local_res20);
+  local_res20[0] = offset;
+  bVar1 = bdRelayBasePacket::deserialize((bdRelayBasePacket *)this,data,dataSize,offset,local_res20)
+  ;
   if (bVar1) {
     uVar3 = (ulonglong)local_res20[0];
     cVar2 = '\0';
     uVar4 = local_res20[0] + 1;
     local_res20[0] = uVar4;
-    if (param_1 != (void *)0x0) {
-      if (param_2 < uVar4) {
+    if (data != (void *)0x0) {
+      if (dataSize < uVar4) {
         bdLogMessage(BD_LOG_WARNING,"warn/","byte packer",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.h"
                      ,"bdBytePacker::removeBasicType",0xa2,"Not enough data left to read %u bytes.")
         ;
       }
       else {
-        cVar2 = *(char *)(uVar3 + (longlong)param_1);
+        cVar2 = *(char *)(uVar3 + (longlong)data);
       }
     }
-    if (((uVar4 <= param_2) || (param_1 == (void *)0x0)) && (cVar2 == '\x02')) {
+    if (((uVar4 <= dataSize) || (data == (void *)0x0)) && (cVar2 == '\x02')) {
       cVar2 = (**(code **)(this->m_clientAuthToken->_padding_ + 0x28))
-                        (this->m_clientAuthToken,param_1,param_2,local_res20[0],local_res20);
+                        (this->m_clientAuthToken,data,dataSize,local_res20[0],local_res20);
       if (cVar2 != '\0') {
         cVar2 = (**(code **)(this->m_relayAuthToken->_padding_ + 0x28))
-                          (this->m_relayAuthToken,param_1,param_2,local_res20[0],local_res20);
+                          (this->m_relayAuthToken,data,dataSize,local_res20[0],local_res20);
         if (cVar2 != '\0') {
           bVar1 = bdBytePacker::removeBuffer
-                            (param_1,param_2,local_res20[0],local_res20,this->m_clientRandom,0x10);
+                            (data,dataSize,local_res20[0],local_res20,this->m_clientRandom,0x10);
           if (bVar1) {
             uVar3 = (ulonglong)local_res20[0];
             uVar4 = local_res20[0] + 4;
             local_res20[0] = uVar4;
-            if (param_1 != (void *)0x0) {
-              if (param_2 < uVar4) {
+            if (data != (void *)0x0) {
+              if (dataSize < uVar4) {
                 bdLogMessage(BD_LOG_WARNING,"warn/","byte packer",
                              "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.h"
                              ,"bdBytePacker::removeBasicType",0xa2,
                              "Not enough data left to read %u bytes.");
               }
               else {
-                this->m_platformID = *(bdPlatformID *)(uVar3 + (longlong)param_1);
+                this->m_platformID = *(bdPlatformID *)(uVar3 + (longlong)data);
               }
             }
-            if ((uVar4 <= param_2) || (param_1 == (void *)0x0)) {
-              bVar1 = bdBytePacker::skipBytes(param_1,param_2,local_res20[0],local_res20,100);
+            if ((uVar4 <= dataSize) || (data == (void *)0x0)) {
+              bVar1 = bdBytePacker::skipBytes(data,dataSize,local_res20[0],local_res20,100);
               if (bVar1) {
                 bVar1 = true;
                 goto LAB_1437714c8;
@@ -211,9 +211,9 @@ bdRelayInitBind::deserialize
   bVar1 = false;
 LAB_1437714c8:
   if (bVar1 != false) {
-    param_3 = local_res20[0];
+    offset = local_res20[0];
   }
-  *param_4 = param_3;
+  *newOffset = offset;
   return bVar1;
 }
 
@@ -224,22 +224,23 @@ LAB_1437714c8:
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 bool __thiscall
-bdRelayInitBind::verifyHmac(bdRelayInitBind *this,void *param_1,uint param_2,uint param_3)
+bdRelayInitBind::verifyHmac(bdRelayInitBind *this,void *data,uint dataSize,uint payloadSize)
 
 {
   bool bVar1;
-  uchar *puVar2;
-  uchar *puVar3;
+  uchar *relaySecret;
+  uchar *clientSecret;
   undefined1 auStackY_78 [32];
   uchar local_48 [16];
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_78;
   *(undefined1 *)&this->_padding_ = 1;
-  puVar2 = bdRelayAuthToken::getSecret(this->m_relayAuthToken);
-  puVar3 = bdClientAuthToken::getSecret(this->m_clientAuthToken);
-  bdRelayFunctions::generateInitPacketKey(puVar3,puVar2,this->m_clientRandom,local_48);
-  bVar1 = bdRelayBasePacket::verifyHmac((bdRelayBasePacket *)this,param_1,param_2,param_3,local_48);
+  relaySecret = bdRelayAuthToken::getSecret(this->m_relayAuthToken);
+  clientSecret = bdClientAuthToken::getSecret(this->m_clientAuthToken);
+  bdRelayFunctions::generateInitPacketKey(clientSecret,relaySecret,this->m_clientRandom,local_48);
+  bVar1 = bdRelayBasePacket::verifyHmac
+                    ((bdRelayBasePacket *)this,data,dataSize,payloadSize,local_48);
   return bVar1;
 }
 
@@ -259,7 +260,8 @@ uchar * __thiscall bdRelayInitBind::getClientRandom(bdRelayInitBind *this)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __cdecl
-bdRelayFunctions::generateInitPacketKey(uchar *param_1,uchar *param_2,uchar *param_3,uchar *param_4)
+bdRelayFunctions::generateInitPacketKey
+          (uchar *clientSecret,uchar *relaySecret,uchar *random,uchar *result)
 
 {
   undefined1 auStackY_d8 [32];
@@ -270,9 +272,9 @@ bdRelayFunctions::generateInitPacketKey(uchar *param_1,uchar *param_2,uchar *par
   
   local_20 = __security_cookie ^ (ulonglong)auStackY_d8;
   local_98[0] = 0;
-  bdBytePacker::appendBuffer(local_90 + 0x20,0x30,0,local_98,param_1,0x10);
-  bdBytePacker::appendBuffer(local_90 + 0x20,0x30,local_98[0],local_98,param_2,0x10);
-  bdBytePacker::appendBuffer(local_90 + 0x20,0x30,local_98[0],local_98,param_3,0x10);
+  bdBytePacker::appendBuffer(local_90 + 0x20,0x30,0,local_98,clientSecret,0x10);
+  bdBytePacker::appendBuffer(local_90 + 0x20,0x30,local_98[0],local_98,relaySecret,0x10);
+  bdBytePacker::appendBuffer(local_90 + 0x20,0x30,local_98[0],local_98,random,0x10);
   local_90[0] = '\0';
   local_90[1] = '\0';
   local_90[2] = '\0';
@@ -306,7 +308,7 @@ bdRelayFunctions::generateInitPacketKey(uchar *param_1,uchar *param_2,uchar *par
   local_90[0x1e] = '\0';
   local_90[0x1f] = '\0';
   bdCryptoUtils::hkdfExtractSHA256((uchar (*) [32])local_90,local_90 + 0x20,0x30,&local_40);
-  bdCryptoUtils::hkdfExpand(local_40,0x20,"GceTGCsU2PYWfEYWJ0wA",0x15,param_4,0x10,BD_HASH_SHA256);
+  bdCryptoUtils::hkdfExpand(local_40,0x20,"GceTGCsU2PYWfEYWJ0wA",0x15,result,0x10,BD_HASH_SHA256);
   return;
 }
 

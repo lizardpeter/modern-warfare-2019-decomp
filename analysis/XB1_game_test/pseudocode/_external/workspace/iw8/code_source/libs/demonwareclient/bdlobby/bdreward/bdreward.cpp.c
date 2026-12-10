@@ -4,11 +4,12 @@
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bdReward * __thiscall bdReward::bdReward(bdReward *this,bdRemoteTaskManager *param_1,char *param_2)
+bdReward * __thiscall
+bdReward::bdReward(bdReward *this,bdRemoteTaskManager *remoteTaskManager,char *context)
 
 {
-  this->m_remoteTaskManager = param_1;
-  bdStrlcpy(this->m_context,param_2,0x10);
+  this->m_remoteTaskManager = remoteTaskManager;
+  bdStrlcpy(this->m_context,context,0x10);
   return this;
 }
 
@@ -29,8 +30,8 @@ void __thiscall bdReward::~bdReward(bdReward *this)
 
 bool __thiscall
 bdStructBufferSerializer::writeObjectArray<bdRewardUserGameEventsList_const_*>
-          (bdStructBufferSerializer *this,uint param_1,uint param_2,
-          bdRewardUserGameEventsList **param_3)
+          (bdStructBufferSerializer *this,uint tag,uint numObjects,
+          bdRewardUserGameEventsList **objects)
 
 {
   bool bVar1;
@@ -39,20 +40,20 @@ bdStructBufferSerializer::writeObjectArray<bdRewardUserGameEventsList_const_*>
   
   uVar3 = 0;
   bVar1 = true;
-  if (param_2 != 0) {
+  if (numObjects != 0) {
     do {
       if (bVar1 == false) {
 LAB_1436681b0:
         bVar1 = false;
       }
       else {
-        bVar1 = writeObject(this,param_1,(bdStructBufferSerializable *)(*param_3 + uVar3));
+        bVar1 = writeObject(this,tag,(bdStructBufferSerializable *)(*objects + uVar3));
         if (!bVar1) goto LAB_1436681b0;
         bVar1 = true;
       }
       uVar2 = (int)uVar3 + 1;
       uVar3 = (ulonglong)uVar2;
-    } while (uVar2 < param_2);
+    } while (uVar2 < numObjects);
   }
   return bVar1;
 }
@@ -63,29 +64,29 @@ LAB_1436681b0:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdReward::incrementTime(bdReward *this,uint param_1,uint param_2)
+bdReward::incrementTime(bdReward *this,uint rewardType,uint value)
 
 {
   char cVar1;
   bool bVar2;
   undefined4 in_register_00000014;
-  bdRemoteTask *pbVar3;
+  bdRemoteTask *newTask;
   undefined4 in_register_00000084;
-  undefined7 uVar4;
+  undefined7 uVar3;
   uint in_R9D;
   bdTaskParams local_68;
   
-  pbVar3 = (bdRemoteTask *)CONCAT44(in_register_00000014,param_1);
-  pbVar3->_padding_ = 0;
-  uVar4 = (undefined7)(CONCAT44(in_register_00000084,param_2) >> 8);
+  newTask = (bdRemoteTask *)CONCAT44(in_register_00000014,rewardType);
+  newTask->_padding_ = 0;
+  uVar3 = (undefined7)(CONCAT44(in_register_00000084,value) >> 8);
   bdTaskParams::bdTaskParams(&local_68,0x8b,'\x01',0x400,0xffff);
-  cVar1 = (**(code **)(local_68._padding_ + 8))(&local_68,8,CONCAT71(uVar4,1));
+  cVar1 = (**(code **)(local_68._padding_ + 8))(&local_68,8,CONCAT71(uVar3,1));
   if (cVar1 != '\0') {
     if ((char)local_68._padding_ != '\0') {
       local_68._padding_._4_4_ = local_68._padding_._4_4_ + -1;
     }
     if ((char)local_68._padding_ != '\0') {
-      bVar2 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_68._padding_,(ulonglong)param_2);
+      bVar2 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_68._padding_,(ulonglong)value);
       local_68._padding_._0_1_ = '\x01';
       if (bVar2) goto LAB_143668c7c;
     }
@@ -106,9 +107,9 @@ LAB_143668c7c:
   }
 LAB_143668cb9:
   bdRemoteTaskManager::startTask
-            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)pbVar3,&local_68);
+            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)newTask,&local_68);
   bdTaskParams::~bdTaskParams(&local_68);
-  return (bdReference<bdRemoteTask>)pbVar3;
+  return (bdReference<bdRemoteTask>)newTask;
 }
 
 
@@ -116,7 +117,8 @@ LAB_143668cb9:
 
 bool __thiscall
 bdStructBufferSerializer::writeObjectPtrArray<bdRewardGameEvent_const_*_*>
-          (bdStructBufferSerializer *this,uint param_1,uint param_2,bdRewardGameEvent ***param_3)
+          (bdStructBufferSerializer *this,uint tag,uint numObjectPtrs,
+          bdRewardGameEvent ***objectPtrs)
 
 {
   bool bVar1;
@@ -124,14 +126,13 @@ bdStructBufferSerializer::writeObjectPtrArray<bdRewardGameEvent_const_*_*>
   ulonglong uVar3;
   
   bVar1 = true;
-  if (param_2 != 0) {
+  if (numObjectPtrs != 0) {
     lVar2 = 0;
-    uVar3 = (ulonglong)param_2;
+    uVar3 = (ulonglong)numObjectPtrs;
     do {
       if ((bVar1 == false) ||
-         (bVar1 = writeObject(this,param_1,
-                              *(bdStructBufferSerializable **)((longlong)*param_3 + lVar2)), !bVar1)
-         ) {
+         (bVar1 = writeObject(this,tag,*(bdStructBufferSerializable **)
+                                        ((longlong)*objectPtrs + lVar2)), !bVar1)) {
         bVar1 = false;
       }
       else {
@@ -173,17 +174,18 @@ bdReference<bdRemoteTask> __thiscall bdReward::claimRewardRoll(bdReward *this)
 
 bdReference<bdRemoteTask> __thiscall
 bdReward::claimClientAchievements
-          (bdReward *this,bdUserAchievement *param_1,ushort param_2,bdSessionID *param_3)
+          (bdReward *this,bdUserAchievement *userAchievements,ushort numAchievements,
+          bdSessionID *sessionID)
 
 {
   char cVar1;
   bool bVar2;
-  bdSerializable *pbVar3;
-  ulonglong uVar4;
+  bdSerializable *param;
+  ulonglong uVar3;
   undefined6 in_register_00000082;
-  char *pcVar5;
-  undefined7 uVar6;
-  ushort uVar7;
+  char *pcVar4;
+  undefined7 uVar5;
+  ushort u;
   longlong in_stack_00000028;
   undefined1 auStackY_e8 [32];
   undefined1 local_a8 [16];
@@ -195,59 +197,59 @@ bdReward::claimClientAchievements
   bdUserAchievement *local_50;
   ulonglong local_40;
   
-  pbVar3 = (bdSerializable *)CONCAT62(in_register_00000082,param_2);
+  param = (bdSerializable *)CONCAT62(in_register_00000082,numAchievements);
   local_58 = 0xfffffffffffffffe;
   local_40 = __security_cookie ^ (ulonglong)auStackY_e8;
-  uVar7 = (ushort)param_3;
-  *(undefined8 *)param_1 = 0;
-  local_50 = param_1;
-  bdHandleAssert(pbVar3 != (bdSerializable *)0x0,"(userAchievements != BD_NULL)",
+  u = (ushort)sessionID;
+  *(undefined8 *)userAchievements = 0;
+  local_50 = userAchievements;
+  bdHandleAssert(param != (bdSerializable *)0x0,"(userAchievements != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdreward\\bdreward.cpp"
                  ,"bdReward::claimClientAchievements",0x42,
                  "Cannot call claimClientAchievements() with a NULL userAchievements.");
-  pcVar5 = "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdreward\\bdreward.cpp"
+  pcVar4 = "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdreward\\bdreward.cpp"
   ;
-  bdHandleAssert(uVar7 != 0,"(numAchievements > 0)",
+  bdHandleAssert(u != 0,"(numAchievements > 0)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdreward\\bdreward.cpp"
                  ,"bdReward::claimClientAchievements",0x43,
                  "Cannot call claimClientAchievements() with zero numAchievements.");
-  if ((pbVar3 == (bdSerializable *)0x0) || (uVar7 == 0)) goto LAB_143668767;
-  uVar6 = (undefined7)((ulonglong)pcVar5 >> 8);
+  if ((param == (bdSerializable *)0x0) || (u == 0)) goto LAB_143668767;
+  uVar5 = (undefined7)((ulonglong)pcVar4 >> 8);
   bdTaskParams::bdTaskParams((bdTaskParams *)local_a8,0x8b,'\x03',0x400,0xffff);
   bdTaskParams::addContext((bdTaskParams *)local_a8,this->m_context);
-  cVar1 = (**(code **)(local_a8._0_8_ + 8))(local_a8,2,CONCAT71(uVar6,1));
+  cVar1 = (**(code **)(local_a8._0_8_ + 8))(local_a8,2,CONCAT71(uVar5,1));
   if (cVar1 != '\0') {
     if (local_88 != false) {
       local_84 = local_84 + -1;
     }
     if (local_98 != false) {
-      bVar2 = bdByteBuffer::writeUInt16(local_90.m_ptr,uVar7);
+      bVar2 = bdByteBuffer::writeUInt16(local_90.m_ptr,u);
       local_98 = true;
       if (bVar2) goto LAB_14366871d;
     }
     local_98 = false;
   }
 LAB_14366871d:
-  if (uVar7 != 0) {
-    uVar4 = (ulonglong)param_3 & 0xffff;
+  if (u != 0) {
+    uVar3 = (ulonglong)sessionID & 0xffff;
     do {
-      bdBufferParams::addSerializable((bdBufferParams *)local_a8,pbVar3);
-      pbVar3 = (bdSerializable *)&pbVar3[3].field_0x10;
-      uVar4 = uVar4 - 1;
-    } while (uVar4 != 0);
+      bdBufferParams::addSerializable((bdBufferParams *)local_a8,param);
+      param = (bdSerializable *)&param[3].field_0x10;
+      uVar3 = uVar3 - 1;
+    } while (uVar3 != 0);
   }
   bdBufferParams::addSerializable
             ((bdBufferParams *)local_a8,(bdSerializable *)(in_stack_00000028 + 0x10));
   bdRemoteTaskManager::startTask
-            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,(bdTaskParams *)local_a8
-            );
+            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)userAchievements,
+             (bdTaskParams *)local_a8);
   bdTaskParams::~bdTaskParams((bdTaskParams *)local_a8);
 LAB_143668767:
   bdSecurityID::~bdSecurityID((bdSecurityID *)(in_stack_00000028 + 0x20));
   bdSerializable::~bdSerializable((bdSerializable *)(in_stack_00000028 + 0x20));
   bdTaskResult::~bdTaskResult((bdTaskResult *)(in_stack_00000028 + 0x10));
   bdReferencable::~bdReferencable((bdReferencable *)(in_stack_00000028 + 0x28));
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)userAchievements;
 }
 
 
@@ -256,7 +258,7 @@ LAB_143668767:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdReward::reportRewardEvents(bdReward *this,bdRewardEvent **param_1,ushort param_2)
+bdReward::reportRewardEvents(bdReward *this,bdRewardEvent **events,ushort numEvents)
 
 {
   longlong lVar1;
@@ -275,8 +277,8 @@ bdReward::reportRewardEvents(bdReward *this,bdRewardEvent **param_1,ushort param
   bool local_58;
   int local_54;
   
-  plVar4 = (longlong *)CONCAT62(in_register_00000082,param_2);
-  *param_1 = (bdRewardEvent *)0x0;
+  plVar4 = (longlong *)CONCAT62(in_register_00000082,numEvents);
+  *events = (bdRewardEvent *)0x0;
   bdHandleAssert(plVar4 != (longlong *)0x0,"(events != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdreward\\bdreward.cpp"
                  ,"bdReward::reportRewardEvents",0x5b,
@@ -286,16 +288,16 @@ bdReward::reportRewardEvents(bdReward *this,bdRewardEvent **param_1,ushort param
                  ,"bdReward::reportRewardEvents",0x5c,
                  "Cannot call reportRewardEvents() with zero numEvents.");
   if (plVar4 == (longlong *)0x0) {
-    return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+    return (bdReference<bdRemoteTask>)(bdRemoteTask *)events;
   }
   if (in_R9W == 0) {
-    return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+    return (bdReference<bdRemoteTask>)(bdRemoteTask *)events;
   }
   bVar8 = true;
   uVar7 = 0;
   do {
     if (!bVar8) {
-      return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+      return (bdReference<bdRemoteTask>)(bdRemoteTask *)events;
     }
     pcVar5 = 
     "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdreward\\bdreward.cpp";
@@ -308,7 +310,7 @@ bdReward::reportRewardEvents(bdReward *this,bdRewardEvent **param_1,ushort param
     uVar7 = uVar7 + 1;
   } while (uVar7 < in_R9W);
   if (lVar1 == 0) {
-    return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+    return (bdReference<bdRemoteTask>)(bdRemoteTask *)events;
   }
   uVar6 = (undefined7)((ulonglong)pcVar5 >> 8);
   bdTaskParams::bdTaskParams((bdTaskParams *)local_78,0x8b,'\x04',0x400,0xffff);
@@ -336,10 +338,10 @@ LAB_143668ee7:
     } while (uVar3 != 0);
   }
   bdRemoteTaskManager::startTask
-            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,(bdTaskParams *)local_78
-            );
+            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)events,(bdTaskParams *)local_78)
+  ;
   bdTaskParams::~bdTaskParams((bdTaskParams *)local_78);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)events;
 }
 
 
@@ -347,14 +349,14 @@ LAB_143668ee7:
 
 bool __thiscall
 bdReportRewardGameEventsRequest::serialize
-          (bdReportRewardGameEventsRequest *this,bdStructBufferSerializer *param_1)
+          (bdReportRewardGameEventsRequest *this,bdStructBufferSerializer *serializer)
 
 {
   bool bVar1;
   longlong lVar2;
   ulonglong uVar3;
   
-  bVar1 = bdStructBufferSerializer::writeString(param_1,1,this->m_context,0x10);
+  bVar1 = bdStructBufferSerializer::writeString(serializer,1,this->m_context,0x10);
   if (!bVar1) {
     return false;
   }
@@ -365,7 +367,7 @@ bdReportRewardGameEventsRequest::serialize
     do {
       if ((bVar1) &&
          (bVar1 = bdStructBufferSerializer::writeObject
-                            (param_1,2,
+                            (serializer,2,
                              *(bdStructBufferSerializable **)((longlong)this->m_events + lVar2)),
          bVar1)) {
         bVar1 = true;
@@ -388,7 +390,7 @@ bdReportRewardGameEventsRequest::serialize
 
 bool __thiscall
 bdReportRewardGameEventsRequest::deserialize
-          (bdReportRewardGameEventsRequest *this,bdStructBufferDeserializer *param_1)
+          (bdReportRewardGameEventsRequest *this,bdStructBufferDeserializer *__formal)
 
 {
   return true;
@@ -402,7 +404,7 @@ bdReportRewardGameEventsRequest::deserialize
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdReward::reportRewardGameEvents(bdReward *this,bdRewardGameEvent **param_1,ushort param_2)
+bdReward::reportRewardGameEvents(bdReward *this,bdRewardGameEvent **gameEvents,ushort numEvents)
 
 {
   longlong *plVar1;
@@ -423,7 +425,7 @@ bdReward::reportRewardGameEvents(bdReward *this,bdRewardGameEvent **param_1,usho
   bdReferencable local_68;
   ulonglong local_58;
   
-  lVar5 = CONCAT62(in_register_00000082,param_2);
+  lVar5 = CONCAT62(in_register_00000082,numEvents);
   local_a8 = 0xfffffffffffffffe;
   local_58 = __security_cookie ^ (ulonglong)auStackY_f8;
   local_b0 = 0;
@@ -476,7 +478,7 @@ bdReward::reportRewardGameEvents(bdReward *this,bdRewardGameEvent **param_1,usho
     }
   }
 LAB_1436695f7:
-  *param_1 = (bdRewardGameEvent *)local_b8.m_ptr;
+  *gameEvents = (bdRewardGameEvent *)local_b8.m_ptr;
   if ((bdRewardGameEvent *)local_b8.m_ptr != (bdRewardGameEvent *)0x0) {
     LOCK();
     *(int *)&(local_b8.m_ptr)->_padding_ = (int)(local_b8.m_ptr)->_padding_ + 1;
@@ -490,7 +492,7 @@ LAB_1436695f7:
       (**(code **)(local_b8.m_ptr)->_padding_)(local_b8.m_ptr,1);
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)gameEvents;
 }
 
 
@@ -502,17 +504,17 @@ LAB_1436695f7:
 
 bdReference<bdRemoteTask> __thiscall
 bdReward::reportRewardGameEventsForUser
-          (bdReward *this,bdUserAccountID *param_1,bdRewardGameEvent **param_2,ushort param_3)
+          (bdReward *this,bdUserAccountID *userID,bdRewardGameEvent **gameEvents,ushort numEvents)
 
 {
   int *piVar1;
   int iVar2;
   undefined8 *puVar3;
   longlong lVar4;
-  bdUserAccountID *pbVar5;
-  bdReference<bdRemoteTask> bVar6;
+  bdUserAccountID *user;
+  bdReference<bdRemoteTask> bVar5;
   undefined6 in_register_0000008a;
-  bdRewardGameEvent **ppbVar7;
+  bdRewardGameEvent **eventsList;
   ushort in_stack_00000028;
   undefined1 auStackY_208 [32];
   undefined8 *local_1d0;
@@ -531,12 +533,12 @@ bdReward::reportRewardGameEventsForUser
   bdReferencable local_60;
   ulonglong local_48;
   
-  ppbVar7 = (bdRewardGameEvent **)CONCAT62(in_register_0000008a,param_3);
+  eventsList = (bdRewardGameEvent **)CONCAT62(in_register_0000008a,numEvents);
   local_1c8 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStackY_208;
-  *(undefined8 *)param_1 = 0;
-  local_1c0 = param_1;
-  bdHandleAssert(ppbVar7 != (bdRewardGameEvent **)0x0,"(gameEvents != BD_NULL)",
+  *(undefined8 *)userID = 0;
+  local_1c0 = userID;
+  bdHandleAssert(eventsList != (bdRewardGameEvent **)0x0,"(gameEvents != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdreward\\bdreward.cpp"
                  ,"bdReward::reportRewardGameEventsForUser",0xc3,
                  "Cannot call reportRewardGameEventsForUser() with NULL gameEvents.");
@@ -544,10 +546,10 @@ bdReward::reportRewardGameEventsForUser
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdreward\\bdreward.cpp"
                  ,"bdReward::reportRewardGameEventsForUser",0xc4,
                  "Cannot call reportRewardGameEventsForUser() with zero numEvents.");
-  if ((ppbVar7 != (bdRewardGameEvent **)0x0) && (in_stack_00000028 != 0)) {
-    pbVar5 = bdUserAccountID::bdUserAccountID(&local_1b8,(bdUserAccountID *)param_2);
+  if ((eventsList != (bdRewardGameEvent **)0x0) && (in_stack_00000028 != 0)) {
+    user = bdUserAccountID::bdUserAccountID(&local_1b8,(bdUserAccountID *)gameEvents);
     bdRewardUserGameEventsList::bdRewardUserGameEventsList
-              ((bdRewardUserGameEventsList *)local_168,pbVar5,(uint)in_stack_00000028,ppbVar7);
+              ((bdRewardUserGameEventsList *)local_168,user,(uint)in_stack_00000028,eventsList);
     local_d0[0] = (bdRewardGameEvent **)&bdRewardUserGameEventsList::_vbtable_;
     bdReferencable::bdReferencable
               (&local_60,(bdReferencable *)(local_168 + (longlong)*(int *)(local_168._8_8_ + 4) + 8)
@@ -561,21 +563,21 @@ bdReward::reportRewardGameEventsForUser
     local_d0[1] = local_158;
     local_c0 = local_150;
     bdStructUserAccountID::bdStructUserAccountID(&local_b8,&local_148);
-    bVar6 = reportRewardGameEventsForUsers
+    bVar5 = reportRewardGameEventsForUsers
                       (this,(bdRewardUserGameEventsList *)&local_1d0,(uint)local_d8);
-    if (bVar6.m_ptr != (bdRemoteTask *)param_1) {
-      if (*(longlong *)param_1 != 0) {
+    if (bVar5.m_ptr != (bdRemoteTask *)userID) {
+      if (*(longlong *)userID != 0) {
         LOCK();
-        piVar1 = (int *)(*(longlong *)param_1 + 8);
+        piVar1 = (int *)(*(longlong *)userID + 8);
         iVar2 = *piVar1;
         *piVar1 = *piVar1 + -1;
         UNLOCK();
-        if ((iVar2 == 1) && (puVar3 = *(undefined8 **)param_1, puVar3 != (undefined8 *)0x0)) {
+        if ((iVar2 == 1) && (puVar3 = *(undefined8 **)userID, puVar3 != (undefined8 *)0x0)) {
           (**(code **)*puVar3)(puVar3,1);
         }
       }
-      lVar4 = (bVar6.m_ptr)->_padding_;
-      *(longlong *)param_1 = lVar4;
+      lVar4 = (bVar5.m_ptr)->_padding_;
+      *(longlong *)userID = lVar4;
       if (lVar4 != 0) {
         LOCK();
         *(int *)(lVar4 + 8) = *(int *)(lVar4 + 8) + 1;
@@ -596,7 +598,7 @@ bdReward::reportRewardGameEventsForUser
     bdRewardUserGameEventsList::~bdRewardUserGameEventsList((bdRewardUserGameEventsList *)local_f0);
     bdReferencable::~bdReferencable((bdReferencable *)local_f0);
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)userID;
 }
 
 
@@ -604,7 +606,7 @@ bdReward::reportRewardGameEventsForUser
 
 bool __thiscall
 bdReportRewardGameEventsForUsersRequest::serialize
-          (bdReportRewardGameEventsForUsersRequest *this,bdStructBufferSerializer *param_1)
+          (bdReportRewardGameEventsForUsersRequest *this,bdStructBufferSerializer *serializer)
 
 {
   uint uVar1;
@@ -612,7 +614,7 @@ bdReportRewardGameEventsForUsersRequest::serialize
   uint uVar3;
   ulonglong uVar4;
   
-  bVar2 = bdStructBufferSerializer::writeString(param_1,1,this->m_context,0x10);
+  bVar2 = bdStructBufferSerializer::writeString(serializer,1,this->m_context,0x10);
   if (bVar2) {
     uVar1 = this->m_numUsers;
     uVar4 = 0;
@@ -621,7 +623,8 @@ bdReportRewardGameEventsForUsersRequest::serialize
       do {
         if (bVar2) {
           bVar2 = bdStructBufferSerializer::writeObject
-                            (param_1,2,(bdStructBufferSerializable *)(this->m_userEvents + uVar4));
+                            (serializer,2,(bdStructBufferSerializable *)(this->m_userEvents + uVar4)
+                            );
           if (!bVar2) goto LAB_143669f14;
           bVar2 = true;
         }
@@ -648,7 +651,7 @@ LAB_143669f24:
 
 bool __thiscall
 bdReportRewardGameEventsForUsersRequest::deserialize
-          (bdReportRewardGameEventsForUsersRequest *this,bdStructBufferDeserializer *param_1)
+          (bdReportRewardGameEventsForUsersRequest *this,bdStructBufferDeserializer *__formal)
 
 {
   return true;
@@ -663,7 +666,7 @@ bdReportRewardGameEventsForUsersRequest::deserialize
 
 bdReference<bdRemoteTask> __thiscall
 bdReward::reportRewardGameEventsForUsers
-          (bdReward *this,bdRewardUserGameEventsList *param_1,uint param_2)
+          (bdReward *this,bdRewardUserGameEventsList *userGameEvents,uint numUsers)
 
 {
   bdLobbyErrorCode bVar1;
@@ -687,12 +690,12 @@ bdReward::reportRewardGameEventsForUsers
   bdReferencable local_68;
   ulonglong local_58;
   
-  lVar7 = CONCAT44(in_register_00000084,param_2);
+  lVar7 = CONCAT44(in_register_00000084,numUsers);
   local_a0 = 0xfffffffffffffffe;
   local_58 = __security_cookie ^ (ulonglong)auStackY_f8;
   local_b0 = 0;
   local_b8.m_ptr = (bdStructBufferTask *)0x0;
-  local_a8 = param_1;
+  local_a8 = userGameEvents;
   bdHandleAssert(lVar7 != 0,"(userGameEvents != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdreward\\bdreward.cpp"
                  ,"bdReward::reportRewardGameEventsForUsers",0xf7,
@@ -717,7 +720,7 @@ bdReward::reportRewardGameEventsForUsers
       uVar5 = 0;
       if ((int)plVar6[1] != 0) {
         do {
-          param_1 = local_a8;
+          userGameEvents = local_a8;
           if (!bVar8) break;
           bdHandleAssert(*(longlong *)(lVar2 + uVar5 * 8) != 0,
                          "(userGameEvents[i].m_events[j] != BD_NULL)",
@@ -729,7 +732,7 @@ bdReward::reportRewardGameEventsForUsers
           bVar8 = *(longlong *)(lVar2 + uVar5 * 8) != 0;
           uVar4 = (int)uVar5 + 1;
           uVar5 = (ulonglong)uVar4;
-          param_1 = local_a8;
+          userGameEvents = local_a8;
         } while (uVar4 < *(uint *)(plVar6 + 1));
       }
       uVar3 = uVar3 + 1;
@@ -763,7 +766,7 @@ bdReward::reportRewardGameEventsForUsers
     }
   }
 LAB_143669cb3:
-  *(bdStructBufferTask **)param_1 = local_b8.m_ptr;
+  *(bdStructBufferTask **)userGameEvents = local_b8.m_ptr;
   if (local_b8.m_ptr != (bdStructBufferTask *)0x0) {
     LOCK();
     *(int *)&(local_b8.m_ptr)->_padding_ = (int)(local_b8.m_ptr)->_padding_ + 1;
@@ -777,7 +780,7 @@ LAB_143669cb3:
       (**(code **)(local_b8.m_ptr)->_padding_)(local_b8.m_ptr,1);
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)userGameEvents;
 }
 
 
@@ -787,8 +790,8 @@ LAB_143669cb3:
 
 bdReference<bdRemoteTask> __thiscall
 bdReward::reportRewardEventsSync
-          (bdReward *this,bdRewardEvent **param_1,ushort param_2,bdRewardEvent *param_3,
-          ushort param_4)
+          (bdReward *this,bdRewardEvent **events,ushort numEvents,bdRewardEvent *resultEvents,
+          ushort maxResults)
 
 {
   bdTaskResult *pbVar1;
@@ -799,8 +802,8 @@ bdReward::reportRewardEventsSync
   undefined6 in_register_00000082;
   char *pcVar6;
   undefined7 uVar7;
-  ushort uVar8;
-  bool bVar9;
+  ushort u;
+  bool bVar8;
   undefined6 in_stack_0000002a;
   ushort in_stack_00000030;
   undefined1 local_78 [16];
@@ -812,45 +815,45 @@ bdReward::reportRewardEventsSync
   bdTaskResult **local_40;
   uint local_38;
   
-  plVar5 = (longlong *)CONCAT62(in_register_00000082,param_2);
-  uVar8 = (ushort)param_3;
+  plVar5 = (longlong *)CONCAT62(in_register_00000082,numEvents);
+  u = (ushort)resultEvents;
   uVar3 = 0;
-  *param_1 = (bdRewardEvent *)0x0;
+  *events = (bdRewardEvent *)0x0;
   bdHandleAssert(plVar5 != (longlong *)0x0,"(events != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdreward\\bdreward.cpp"
                  ,"bdReward::reportRewardEventsSync",0x121,
                  "Cannot call reportRewardEvents() with NULL events.");
   pcVar6 = "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdreward\\bdreward.cpp"
   ;
-  bdHandleAssert(uVar8 != 0,"(numEvents > 0)",
+  bdHandleAssert(u != 0,"(numEvents > 0)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdreward\\bdreward.cpp"
                  ,"bdReward::reportRewardEventsSync",0x122,
                  "Cannot call reportRewardEvents() with zero numEvents.");
-  bVar9 = false;
-  if ((plVar5 != (longlong *)0x0) && (uVar8 != 0)) {
-    bVar9 = true;
+  bVar8 = false;
+  if ((plVar5 != (longlong *)0x0) && (u != 0)) {
+    bVar8 = true;
     do {
-      if (!bVar9) break;
+      if (!bVar8) break;
       pcVar6 = 
       "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdreward\\bdreward.cpp";
       bdHandleAssert(plVar5[uVar3] != 0,"(events[i] != BD_NULL)",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdreward\\bdreward.cpp"
                      ,"bdReward::reportRewardEventsSync",300,
                      "Cannot call reportRewardEventsSynchronous() with NULL bdRewardEvent events.");
-      bVar9 = plVar5[uVar3] != 0;
+      bVar8 = plVar5[uVar3] != 0;
       uVar4 = (short)uVar3 + 1;
       uVar3 = (ulonglong)uVar4;
-    } while (uVar4 < uVar8);
+    } while (uVar4 < u);
   }
   uVar4 = 0;
-  pbVar1 = (bdTaskResult *)CONCAT62(in_stack_0000002a,param_4);
+  pbVar1 = (bdTaskResult *)CONCAT62(in_stack_0000002a,maxResults);
   if (((in_stack_00000030 != 0) && (pbVar1 != (bdTaskResult *)0x0)) && (in_stack_00000030 != 0)) {
     do {
-      if (!bVar9) goto LAB_143669295;
-      bVar9 = (ulonglong)uVar4 * 0x38 + (longlong)pbVar1 != 0;
+      if (!bVar8) goto LAB_143669295;
+      bVar8 = (ulonglong)uVar4 * 0x38 + (longlong)pbVar1 != 0;
       pcVar6 = 
       "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdreward\\bdreward.cpp";
-      bdHandleAssert(bVar9,"(&resultEvents[i] != BD_NULL)",
+      bdHandleAssert(bVar8,"(&resultEvents[i] != BD_NULL)",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdreward\\bdreward.cpp"
                      ,"bdReward::reportRewardEventsSync",0x136,
                      "Cannot call reportRewardEventsSynchronous() with NULL bdRewardEvent resultEvents."
@@ -858,12 +861,12 @@ bdReward::reportRewardEventsSync
       uVar4 = uVar4 + 1;
     } while (uVar4 < in_stack_00000030);
   }
-  if (!bVar9) {
+  if (!bVar8) {
 LAB_143669295:
     bdLogMessage(BD_LOG_ERROR,"err/","bdReward",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdreward\\bdreward.cpp"
                  ,"bdReward::reportRewardEventsSync",0x151,"Invalid RewardEvent pointers");
-    return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+    return (bdReference<bdRemoteTask>)(bdRemoteTask *)events;
   }
   uVar7 = (undefined7)((ulonglong)pcVar6 >> 8);
   bdTaskParams::bdTaskParams((bdTaskParams *)local_78,0x8b,'\x05',0x400,0xffff);
@@ -874,15 +877,15 @@ LAB_143669295:
       local_54 = local_54 + -1;
     }
     if (local_68 != false) {
-      bVar9 = bdByteBuffer::writeUInt16(local_60.m_ptr,uVar8);
+      bVar8 = bdByteBuffer::writeUInt16(local_60.m_ptr,u);
       local_68 = true;
-      if (bVar9) goto LAB_1436691d8;
+      if (bVar8) goto LAB_1436691d8;
     }
     local_68 = false;
   }
 LAB_1436691d8:
-  if (uVar8 != 0) {
-    uVar3 = (ulonglong)param_3 & 0xffff;
+  if (u != 0) {
+    uVar3 = (ulonglong)resultEvents & 0xffff;
     do {
       bdBufferParams::addSerializable((bdBufferParams *)local_78,(bdSerializable *)(*plVar5 + 0x10))
       ;
@@ -904,10 +907,10 @@ LAB_1436691d8:
     }
   }
   bdRemoteTaskManager::startTask
-            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,(bdTaskParams *)local_78
-            );
+            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)events,(bdTaskParams *)local_78)
+  ;
   bdTaskParams::~bdTaskParams((bdTaskParams *)local_78);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)events;
 }
 
 
@@ -915,16 +918,16 @@ LAB_1436691d8:
 
 bool __thiscall
 bdGetRulesDefinitionRequest::serialize
-          (bdGetRulesDefinitionRequest *this,bdStructBufferSerializer *param_1)
+          (bdGetRulesDefinitionRequest *this,bdStructBufferSerializer *serializer)
 
 {
   bool bVar1;
   
-  bVar1 = bdStructBufferSerializer::writeString(param_1,1,this->m_context,0x10);
+  bVar1 = bdStructBufferSerializer::writeString(serializer,1,this->m_context,0x10);
   if (bVar1) {
-    bVar1 = bdStructBufferSerializer::writeUInt16(param_1,5,this->m_limit);
+    bVar1 = bdStructBufferSerializer::writeUInt16(serializer,5,this->m_limit);
     if (bVar1) {
-      bVar1 = bdStructBufferSerializer::writeString(param_1,6,this->m_pageToken,0x14);
+      bVar1 = bdStructBufferSerializer::writeString(serializer,6,this->m_pageToken,0x14);
       if (bVar1) {
         bVar1 = true;
         goto LAB_143669e4e;
@@ -935,7 +938,7 @@ bdGetRulesDefinitionRequest::serialize
 LAB_143669e4e:
   if (this->m_kind != 0) {
     if (bVar1 != false) {
-      bVar1 = bdStructBufferSerializer::writeUInt16(param_1,7,this->m_kind);
+      bVar1 = bdStructBufferSerializer::writeUInt16(serializer,7,this->m_kind);
       if (bVar1) {
         return true;
       }
@@ -950,7 +953,7 @@ LAB_143669e4e:
 
 bool __thiscall
 bdGetRulesDefinitionRequest::deserialize
-          (bdGetRulesDefinitionRequest *this,bdStructBufferDeserializer *param_1)
+          (bdGetRulesDefinitionRequest *this,bdStructBufferDeserializer *__formal)
 
 {
   return true;
@@ -965,7 +968,8 @@ bdGetRulesDefinitionRequest::deserialize
 
 bdReference<bdRemoteTask> __thiscall
 bdReward::getRulesDefinition
-          (bdReward *this,bdRulesDefinition *param_1,char *param_2,ushort param_3,ushort param_4)
+          (bdReward *this,bdRulesDefinition *definedRulesInfo,char *pageToken,ushort kind,
+          ushort limit)
 
 {
   longlong *plVar1;
@@ -985,13 +989,13 @@ bdReward::getRulesDefinition
   local_a8 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStackY_f8;
   local_b0 = 0;
-  local_b8.m_ptr = (bdStructBufferTask *)param_1;
-  bdHandleAssert(param_2 != (char *)0x0,"(definedRulesInfo != BD_NULL)",
+  local_b8.m_ptr = (bdStructBufferTask *)definedRulesInfo;
+  bdHandleAssert(pageToken != (char *)0x0,"(definedRulesInfo != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdreward\\bdreward.cpp"
                  ,"bdReward::getRulesDefinition",0x187,
                  "Cannot call getRulesDefinition() with NULL definedRulesInfo.");
-  bdHandleAssert((char *)CONCAT62(in_register_0000008a,param_3) != (char *)0x0,
-                 "(pageToken != BD_NULL)",
+  bdHandleAssert((char *)CONCAT62(in_register_0000008a,kind) != (char *)0x0,"(pageToken != BD_NULL)"
+                 ,
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdreward\\bdreward.cpp"
                  ,"bdReward::getRulesDefinition",0x188,
                  "Cannot call getRulesDefinition() with NULL pageToken.");
@@ -1003,20 +1007,20 @@ bdReward::getRulesDefinition
   local_98 = &bdGetRulesDefinitionRequest::_vftable__for__bdStructBufferSerializable__;
   *(undefined ***)((longlong)&local_90 + (longlong)*(int *)(local_90 + 4)) =
        &bdGetRulesDefinitionRequest::_vftable__for__bdReferencable__;
-  local_88._0_2_ = param_4;
+  local_88._0_2_ = limit;
   bdStrlcpy(&local_88.field_0x18,this->m_context,0x10);
-  bdStrlcpy(&local_88.field_0x2,(char *)CONCAT62(in_register_0000008a,param_3),0x14);
+  bdStrlcpy(&local_88.field_0x2,(char *)CONCAT62(in_register_0000008a,kind),0x14);
   local_b8.m_ptr = (bdStructBufferTask *)0x0;
   bVar3 = bdRemoteTaskManager::startStructTask
                     (this->m_remoteTaskManager,&local_b8,0x8b,'\t',
-                     (bdStructBufferSerializable *)&local_98,(bdStructBufferSerializable *)param_2,
-                     (bdLobbyService *)0x0);
+                     (bdStructBufferSerializable *)&local_98,(bdStructBufferSerializable *)pageToken
+                     ,(bdLobbyService *)0x0);
   if (bVar3 != BD_NO_ERROR) {
     bdLogMessage(BD_LOG_WARNING,"warn/","bdReward",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdreward\\bdreward.cpp"
                  ,"bdReward::getRulesDefinition",0x192,"Failed to start task: Error %i");
   }
-  *(bdStructBufferTask **)param_1 = local_b8.m_ptr;
+  *(bdStructBufferTask **)definedRulesInfo = local_b8.m_ptr;
   if (local_b8.m_ptr != (bdStructBufferTask *)0x0) {
     LOCK();
     *(int *)&(local_b8.m_ptr)->_padding_ = (int)(local_b8.m_ptr)->_padding_ + 1;
@@ -1035,7 +1039,7 @@ bdReward::getRulesDefinition
   }
   bdStructBufferSerializable::~bdStructBufferSerializable(&local_88);
   bdReferencable::~bdReferencable(&local_60);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)definedRulesInfo;
 }
 
 

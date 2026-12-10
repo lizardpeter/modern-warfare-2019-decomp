@@ -14,13 +14,13 @@ hkBool __thiscall hkStreamWriter::seekTellSupported(hkStreamWriter *this)
 
 // 142BCBF60  seek  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/io/writer/hkstreamwriter.cpp:17)
 
-hkResult __thiscall hkStreamWriter::seek(hkStreamWriter *this,int param_1,SeekWhence param_2)
+hkResult __thiscall hkStreamWriter::seek(hkStreamWriter *this,int offset,SeekWhence whence)
 
 {
   undefined4 in_register_00000014;
   
-  *(undefined4 *)CONCAT44(in_register_00000014,param_1) = 0x80040200;
-  return (hkResult)param_1;
+  *(undefined4 *)CONCAT44(in_register_00000014,offset) = 0x80040200;
+  return (hkResult)offset;
 }
 
 

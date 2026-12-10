@@ -7,56 +7,56 @@
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-hkStdioStreamReader * __cdecl hkStdioStreamReader::open(char *param_1)
+hkStdioStreamReader * __cdecl hkStdioStreamReader::open(char *nameIn)
 
 {
   WideFromUtf8 *pWVar1;
-  FILE *pFVar2;
-  hkMemoryRouter *phVar3;
+  FILE *handle;
+  hkMemoryRouter *phVar2;
   hkStdioStreamReader *this;
-  hkStdioStreamReader *phVar4;
+  hkStdioStreamReader *phVar3;
   undefined1 auStack_248 [32];
   WideFromUtf8 local_228;
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_248;
-  pWVar1 = hkUtf8::WideFromUtf8::WideFromUtf8(&local_228,param_1);
-  pFVar2 = _wfopen((wchar_t *)(pWVar1->m_wide)._padding_,L"rb");
-  phVar4 = (hkStdioStreamReader *)0x0;
+  pWVar1 = hkUtf8::WideFromUtf8::WideFromUtf8(&local_228,nameIn);
+  handle = _wfopen((wchar_t *)(pWVar1->m_wide)._padding_,L"rb");
+  phVar3 = (hkStdioStreamReader *)0x0;
   local_228.m_wide._padding_._0_4_ = 0;
   if (-1 < (int)local_228.m_wide._padding_._4_4_) {
     hkMemoryAllocator::bufFree2
               ((hkMemoryAllocator *)&hkContainerTempAllocator::s_alloc,
                (void *)local_228.m_wide._padding_,2,local_228.m_wide._padding_._4_4_ & 0x3fffffff);
   }
-  if (pFVar2 == (FILE *)0x0) {
-    phVar4 = (hkStdioStreamReader *)0x0;
+  if (handle == (FILE *)0x0) {
+    phVar3 = (hkStdioStreamReader *)0x0;
   }
   else {
-    phVar3 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-    if (phVar3 == (hkMemoryRouter *)0x0) {
-      phVar3 = hkMemoryRouter::s_fallbackRouter;
+    phVar2 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+    if (phVar2 == (hkMemoryRouter *)0x0) {
+      phVar2 = hkMemoryRouter::s_fallbackRouter;
     }
-    this = (hkStdioStreamReader *)(**(code **)((longlong)*phVar3->m_heap + 8))(phVar3->m_heap,0x28);
+    this = (hkStdioStreamReader *)(**(code **)((longlong)*phVar2->m_heap + 8))(phVar2->m_heap,0x28);
     if (this != (hkStdioStreamReader *)0x0) {
-      phVar4 = hkStdioStreamReader(this,pFVar2);
+      phVar3 = hkStdioStreamReader(this,handle);
     }
   }
-  return phVar4;
+  return phVar3;
 }
 
 
 // 142C1B230  hkStdioStreamReader  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/io/platform/stdio/hkstdiostreamreader.cpp:33)
 
 hkStdioStreamReader * __thiscall
-hkStdioStreamReader::hkStdioStreamReader(hkStdioStreamReader *this,void *param_1)
+hkStdioStreamReader::hkStdioStreamReader(hkStdioStreamReader *this,void *handle)
 
 {
   this->_padding_ = 0;
   this->_padding_ = (longlong)vftable;
   *(undefined4 *)&this->_padding_ = 0x1ffff;
-  this->m_handle = param_1;
-  (this->m_isOk).m_bool = param_1 != (void *)0x0;
+  this->m_handle = handle;
+  (this->m_isOk).m_bool = handle != (void *)0x0;
   return this;
 }
 
@@ -77,12 +77,12 @@ void __thiscall hkStdioStreamReader::~hkStdioStreamReader(hkStdioStreamReader *t
 
 // 142C1B500  read  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/io/platform/stdio/hkstdiostreamreader.cpp:45)
 
-int __thiscall hkStdioStreamReader::read(hkStdioStreamReader *this,void *param_1,int param_2)
+int __thiscall hkStdioStreamReader::read(hkStdioStreamReader *this,void *buf,int nbytes)
 
 {
   size_t sVar1;
   
-  sVar1 = fread(param_1,1,(longlong)param_2,this->m_handle);
+  sVar1 = fread(buf,1,(longlong)nbytes,this->m_handle);
   if ((int)sVar1 < 1) {
     (this->m_isOk).m_bool = '\0';
   }
@@ -104,7 +104,7 @@ hkBool __thiscall hkStdioStreamReader::isOk(hkStdioStreamReader *this)
 
 // 142C1B480  peek  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/io/platform/stdio/hkstdiostreamreader.cpp:61)
 
-int __thiscall hkStdioStreamReader::peek(hkStdioStreamReader *this,void *param_1,int param_2)
+int __thiscall hkStdioStreamReader::peek(hkStdioStreamReader *this,void *buf,int nbytes)
 
 {
   FILE *_File;
@@ -113,7 +113,7 @@ int __thiscall hkStdioStreamReader::peek(hkStdioStreamReader *this,void *param_1
   size_t sVar2;
   
   _File = this->m_handle;
-  sVar2 = fread(param_1,1,(longlong)param_2,_File);
+  sVar2 = fread(buf,1,(longlong)nbytes,_File);
   extraout_EAX = (int)sVar2;
   iVar1 = fseek(_File,-extraout_EAX,1);
   if ((iVar1 < 0) || (extraout_EAX == 0)) {
@@ -126,22 +126,22 @@ int __thiscall hkStdioStreamReader::peek(hkStdioStreamReader *this,void *param_1
 // 142C1B540  seek  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/io/platform/stdio/hkstdiostreamreader.cpp:74)
 
 hkResult __thiscall
-hkStdioStreamReader::seek(hkStdioStreamReader *this,int param_1,SeekWhence param_2)
+hkStdioStreamReader::seek(hkStdioStreamReader *this,int offset,SeekWhence whence)
 
 {
   int iVar1;
   undefined4 in_register_00000014;
   int in_R9D;
   
-  iVar1 = fseek(this->m_handle,param_2,in_R9D);
+  iVar1 = fseek(this->m_handle,whence,in_R9D);
   if (iVar1 == 0) {
     (this->m_isOk).m_bool = '\x01';
-    *(undefined4 *)CONCAT44(in_register_00000014,param_1) = 0;
-    return (hkResult)param_1;
+    *(undefined4 *)CONCAT44(in_register_00000014,offset) = 0;
+    return (hkResult)offset;
   }
-  *(undefined4 *)CONCAT44(in_register_00000014,param_1) = 0x80040200;
+  *(undefined4 *)CONCAT44(in_register_00000014,offset) = 0x80040200;
   (this->m_isOk).m_bool = '\0';
-  return (hkResult)param_1;
+  return (hkResult)offset;
 }
 
 

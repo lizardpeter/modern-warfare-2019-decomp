@@ -4,16 +4,16 @@
 
 void __thiscall
 hkBlockStream::Writer::setToStartOfStream
-          (Writer *this,hkThreadLocalBlockStreamAllocator *param_1,hkBlockStream *param_2)
+          (Writer *this,hkThreadLocalBlockStreamAllocator *allocator,hkBlockStream *blockStream)
 
 {
   Block *pBVar1;
   
-  pBVar1 = *(Block **)(param_2->m_blocks)._padding_;
+  pBVar1 = *(Block **)(blockStream->m_blocks)._padding_;
   this->m_currentByteOffset = 0;
   this->m_currentBlockNumElems = 0;
-  this->m_tlAllocator = param_1;
-  this->m_blockStream = param_2;
+  this->m_tlAllocator = allocator;
+  this->m_blockStream = blockStream;
   this->m_currentBlock = pBVar1;
   return;
 }
@@ -23,20 +23,21 @@ hkBlockStream::Writer::setToStartOfStream
 
 void __thiscall
 hkBlockStream::Writer::setToEndOfStream
-          (Writer *this,hkThreadLocalBlockStreamAllocator *param_1,hkBlockStream *param_2)
+          (Writer *this,hkThreadLocalBlockStreamAllocator *allocator,hkBlockStream *blockStream)
 
 {
   Block *pBVar1;
   uint uVar2;
   
   pBVar1 = *(Block **)
-            ((param_2->m_blocks)._padding_ + -8 + (longlong)(int)(param_2->m_blocks)._padding_ * 8);
-  this->m_tlAllocator = param_1;
-  this->m_blockStream = param_2;
+            ((blockStream->m_blocks)._padding_ + -8 +
+            (longlong)(int)(blockStream->m_blocks)._padding_ * 8);
+  this->m_tlAllocator = allocator;
+  this->m_blockStream = blockStream;
   this->m_currentByteOffset = (uint)*(ushort *)((longlong)&pBVar1->m_numElementsAndBytesUsed + 2);
   uVar2 = (uint)(ushort)pBVar1->m_numElementsAndBytesUsed;
   this->m_currentBlockNumElems = uVar2;
-  param_2->m_numTotalElements = param_2->m_numTotalElements - uVar2;
+  blockStream->m_numTotalElements = blockStream->m_numTotalElements - uVar2;
   this->m_currentBlock = pBVar1;
   return;
 }
@@ -71,7 +72,7 @@ void __thiscall hkBlockStream::Writer::finalize(Writer *this)
 
 // 142B5E190  rewindToStartOfRange  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/blockstream/hkblockstreamiterators.cpp:85)
 
-void __thiscall hkBlockStream::Writer::rewindToStartOfRange(Writer *this,Range *param_1)
+void __thiscall hkBlockStream::Writer::rewindToStartOfRange(Writer *this,Range *rangeIn)
 
 {
   int *piVar1;
@@ -80,49 +81,49 @@ void __thiscall hkBlockStream::Writer::rewindToStartOfRange(Writer *this,Range *
   Block *pBVar4;
   Block *pBVar5;
   hkBlockStream *phVar6;
+  uint numElem;
+  Block *block;
+  hkMemoryAllocator *mem;
   uint uVar7;
-  Block *pBVar8;
-  hkMemoryAllocator *phVar9;
-  uint uVar10;
-  uint uVar11;
-  int iVar12;
+  uint uVar8;
+  int iVar9;
   
-  pBVar4 = param_1->m_startBlock;
-  uVar2 = param_1->m_startByteOffset;
-  iVar12 = 0;
+  pBVar4 = rangeIn->m_startBlock;
+  uVar2 = rangeIn->m_startByteOffset;
+  iVar9 = 0;
   sVar3 = (short)pBVar4->m_numElementsAndBytesUsed;
   pBVar4->m_numElementsAndBytesUsed = CONCAT22(uVar2,sVar3);
-  pBVar4->m_numElementsAndBytesUsed = CONCAT22(uVar2,sVar3 - param_1->m_startBlockNumElements);
-  pBVar8 = pBVar4->m_next;
-  while (pBVar8 != (Block *)0x0) {
-    pBVar5 = pBVar8->m_next;
-    hkThreadLocalBlockStreamAllocator::blockFree(this->m_tlAllocator,pBVar8);
-    iVar12 = iVar12 + 1;
-    pBVar8 = pBVar5;
+  pBVar4->m_numElementsAndBytesUsed = CONCAT22(uVar2,sVar3 - rangeIn->m_startBlockNumElements);
+  block = pBVar4->m_next;
+  while (block != (Block *)0x0) {
+    pBVar5 = block->m_next;
+    hkThreadLocalBlockStreamAllocator::blockFree(this->m_tlAllocator,block);
+    iVar9 = iVar9 + 1;
+    block = pBVar5;
   }
   phVar6 = this->m_blockStream;
-  uVar11 = (int)(phVar6->m_blocks)._padding_ - iVar12;
-  phVar9 = hkMemHeapAllocator();
-  uVar10 = *(uint *)((longlong)&(phVar6->m_blocks)._padding_ + 4) & 0x3fffffff;
-  if ((int)uVar10 < (int)uVar11) {
-    uVar10 = uVar10 * 2;
-    if (0x3ffffffe < uVar10) {
-      uVar10 = 0x3ffffffe;
+  uVar8 = (int)(phVar6->m_blocks)._padding_ - iVar9;
+  mem = hkMemHeapAllocator();
+  uVar7 = *(uint *)((longlong)&(phVar6->m_blocks)._padding_ + 4) & 0x3fffffff;
+  if ((int)uVar7 < (int)uVar8) {
+    uVar7 = uVar7 * 2;
+    if (0x3ffffffe < uVar7) {
+      uVar7 = 0x3ffffffe;
     }
-    uVar7 = uVar11;
-    if ((int)uVar11 < (int)uVar10) {
-      uVar7 = uVar10;
+    numElem = uVar8;
+    if ((int)uVar8 < (int)uVar7) {
+      numElem = uVar7;
     }
-    hkArrayUtil::_reserve(phVar9,&phVar6->m_blocks,uVar7,8);
+    hkArrayUtil::_reserve(mem,&phVar6->m_blocks,numElem,8);
   }
-  *(uint *)&(phVar6->m_blocks)._padding_ = uVar11;
+  *(uint *)&(phVar6->m_blocks)._padding_ = uVar8;
   piVar1 = &this->m_blockStream->m_numTotalElements;
-  *piVar1 = *piVar1 - param_1->m_numElements;
-  this->m_currentByteOffset = (uint)param_1->m_startByteOffset;
-  uVar10 = (uint)(ushort)pBVar4->m_numElementsAndBytesUsed;
-  this->m_currentBlockNumElems = uVar10;
+  *piVar1 = *piVar1 - rangeIn->m_numElements;
+  this->m_currentByteOffset = (uint)rangeIn->m_startByteOffset;
+  uVar7 = (uint)(ushort)pBVar4->m_numElementsAndBytesUsed;
+  this->m_currentBlockNumElems = uVar7;
   piVar1 = &this->m_blockStream->m_numTotalElements;
-  *piVar1 = *piVar1 - uVar10;
+  *piVar1 = *piVar1 - uVar7;
   this->m_currentBlock = pBVar4;
   return;
 }
@@ -165,14 +166,14 @@ void * __thiscall hkBlockStream::Writer::allocateAndAccessNewBlock(Writer *this)
 
 // 142B5E520  setToStartOfStream  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/blockstream/hkblockstreamiterators.cpp:144)
 
-void __thiscall hkBlockStream::Reader::setToStartOfStream(Reader *this,hkBlockStream *param_1)
+void __thiscall hkBlockStream::Reader::setToStartOfStream(Reader *this,hkBlockStream *stream)
 
 {
   ushort uVar1;
   Block *pBVar2;
   uchar *puVar3;
   
-  pBVar2 = *(Block **)(param_1->m_blocks)._padding_;
+  pBVar2 = *(Block **)(stream->m_blocks)._padding_;
   this->m_currentBlock = pBVar2;
   this->m_currentByteLocation = (char *)pBVar2->m_data;
   uVar1 = (ushort)pBVar2->m_numElementsAndBytesUsed;
@@ -222,13 +223,13 @@ void * __thiscall hkBlockStream::Reader::advanceToNewBlock(Reader *this)
 
 // 142B5E150  gotoBookmark  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/blockstream/hkblockstreamiterators.cpp:196)
 
-void __thiscall hkBlockStream::Reader::gotoBookmark(Reader *this,Bookmark *param_1)
+void __thiscall hkBlockStream::Reader::gotoBookmark(Reader *this,Bookmark *bookmark)
 
 {
-  this->m_currentBlock = param_1->m_currentBlock;
-  this->m_currentByteLocation = param_1->m_currentByteLocation;
-  this->m_numElementsToReadInOtherBlocks = param_1->m_numElementsToReadInOtherBlocks;
-  this->m_numElementsToReadInThisBlock = param_1->m_numElementsToReadInThisBlock;
+  this->m_currentBlock = bookmark->m_currentBlock;
+  this->m_currentByteLocation = bookmark->m_currentByteLocation;
+  this->m_numElementsToReadInOtherBlocks = bookmark->m_numElementsToReadInOtherBlocks;
+  this->m_numElementsToReadInThisBlock = bookmark->m_numElementsToReadInThisBlock;
   return;
 }
 
@@ -270,17 +271,17 @@ void * __thiscall hkBlockStream::Modifier::advanceToNewBlock(Modifier *this)
 
 void __thiscall
 hkBlockStream::Consumer::setToStartOfStream
-          (Consumer *this,hkThreadLocalBlockStreamAllocator *param_1,hkBlockStream *param_2)
+          (Consumer *this,hkThreadLocalBlockStreamAllocator *allocator,hkBlockStream *stream)
 
 {
   int iVar1;
   
-  (param_2->m_partiallyFreed).m_bool = '\x01';
-  Reader::setToStartOfStream((Reader *)this,param_2);
+  (stream->m_partiallyFreed).m_bool = '\x01';
+  Reader::setToStartOfStream((Reader *)this,stream);
   iVar1 = *(int *)((longlong)&this->_padding_ + 4);
-  this->m_blockStream = param_2;
+  this->m_blockStream = stream;
   this->m_numElementsToFreeInThisBlock = iVar1;
-  this->m_allocator = param_1;
+  this->m_allocator = allocator;
   return;
 }
 
@@ -289,8 +290,8 @@ hkBlockStream::Consumer::setToStartOfStream
 
 void __thiscall
 hkBlockStream::Consumer::setToStartOfRange
-          (Consumer *this,hkThreadLocalBlockStreamAllocator *param_1,hkBlockStream *param_2,
-          Range *param_3)
+          (Consumer *this,hkThreadLocalBlockStreamAllocator *allocator,hkBlockStream *stream,
+          Range *range)
 
 {
   ushort uVar1;
@@ -298,17 +299,17 @@ hkBlockStream::Consumer::setToStartOfRange
   Block *pBVar3;
   uint uVar4;
   
-  iVar2 = param_3->m_numElements;
+  iVar2 = range->m_numElements;
   if (iVar2 == 0) {
     this->_padding_ = 0;
     return;
   }
-  pBVar3 = param_3->m_startBlock;
-  uVar1 = param_3->m_startByteOffset;
+  pBVar3 = range->m_startBlock;
+  uVar1 = range->m_startByteOffset;
   this->_padding_ = (longlong)pBVar3;
-  (param_2->m_partiallyFreed).m_bool = '\x01';
+  (stream->m_partiallyFreed).m_bool = '\x01';
   this->_padding_ = (longlong)(pBVar3->m_data + uVar1);
-  uVar1 = param_3->m_startBlockNumElements;
+  uVar1 = range->m_startBlockNumElements;
   *(uint *)((longlong)&this->_padding_ + 4) = (uint)uVar1;
   *(uint *)&this->_padding_ = iVar2 - (uint)uVar1;
   uVar4 = (uint)uVar1;
@@ -316,11 +317,11 @@ hkBlockStream::Consumer::setToStartOfRange
     this->_padding_ = 0;
     uVar4 = 0;
   }
-  this->m_allocator = param_1;
+  this->m_allocator = allocator;
   if (pBVar3 == (Block *)0x0) {
     uVar4 = 0;
   }
-  this->m_blockStream = param_2;
+  this->m_blockStream = stream;
   this->m_numElementsToFreeInThisBlock = uVar4;
   return;
 }
@@ -332,22 +333,22 @@ void * __thiscall hkBlockStream::Consumer::freeAndAdvanceToNewBlock(Consumer *th
 
 {
   uint uVar1;
-  Block *pBVar2;
-  void *pvVar3;
+  Block *block;
+  void *pvVar2;
   
-  pBVar2 = (Block *)this->_padding_;
+  block = (Block *)this->_padding_;
   uVar1 = this->m_numElementsToFreeInThisBlock;
-  pvVar3 = Reader::advanceToNewBlock((Reader *)this);
+  pvVar2 = Reader::advanceToNewBlock((Reader *)this);
   this->m_numElementsToFreeInThisBlock = *(int *)((longlong)&this->_padding_ + 4);
-  if ((ushort)pBVar2->m_numElementsAndBytesUsed == uVar1) {
-    freeBlock(this->m_blockStream,this->m_allocator,pBVar2);
+  if ((ushort)block->m_numElementsAndBytesUsed == uVar1) {
+    freeBlock(this->m_blockStream,this->m_allocator,block);
   }
   else {
     LOCK();
-    pBVar2->m_numElementsAndBytesUsed = pBVar2->m_numElementsAndBytesUsed - uVar1;
+    block->m_numElementsAndBytesUsed = block->m_numElementsAndBytesUsed - uVar1;
     UNLOCK();
   }
-  return pvVar3;
+  return pvVar2;
 }
 
 
@@ -357,17 +358,17 @@ void __thiscall hkBlockStream::BatchConsumerBase::consumeData(BatchConsumerBase 
 
 {
   uint uVar1;
-  Block *pBVar2;
+  Block *block;
   
   uVar1 = this->m_numElementsToFreeInThisBlock;
   if (uVar1 != 0) {
-    pBVar2 = this->m_blockToConsume;
-    if ((ushort)pBVar2->m_numElementsAndBytesUsed == uVar1) {
-      freeBlock(this->m_blockStream,this->m_allocator,pBVar2);
+    block = this->m_blockToConsume;
+    if ((ushort)block->m_numElementsAndBytesUsed == uVar1) {
+      freeBlock(this->m_blockStream,this->m_allocator,block);
     }
     else {
       LOCK();
-      pBVar2->m_numElementsAndBytesUsed = pBVar2->m_numElementsAndBytesUsed - uVar1;
+      block->m_numElementsAndBytesUsed = block->m_numElementsAndBytesUsed - uVar1;
       UNLOCK();
     }
     this->m_numElementsToFreeInThisBlock = 0;
@@ -383,7 +384,7 @@ void __thiscall hkBlockStream::BatchConsumerBase::finalizeConsumer(BatchConsumer
 
 {
   uint uVar1;
-  Block *pBVar2;
+  Block *block;
   
   uVar1 = this->m_numElementsToFreeInThisBlock;
   if (uVar1 == 0) {
@@ -391,9 +392,9 @@ void __thiscall hkBlockStream::BatchConsumerBase::finalizeConsumer(BatchConsumer
     this->m_blockStream = (hkBlockStream *)0x0;
     return;
   }
-  pBVar2 = this->m_blockToConsume;
-  if ((ushort)pBVar2->m_numElementsAndBytesUsed == uVar1) {
-    freeBlock(this->m_blockStream,this->m_allocator,pBVar2);
+  block = this->m_blockToConsume;
+  if ((ushort)block->m_numElementsAndBytesUsed == uVar1) {
+    freeBlock(this->m_blockStream,this->m_allocator,block);
     this->m_numElementsToFreeInThisBlock = 0;
     (this->m_blockStream->m_partiallyFreed).m_bool = '\x01';
     this->m_allocator = (hkThreadLocalBlockStreamAllocator *)0x0;
@@ -401,7 +402,7 @@ void __thiscall hkBlockStream::BatchConsumerBase::finalizeConsumer(BatchConsumer
     return;
   }
   LOCK();
-  pBVar2->m_numElementsAndBytesUsed = pBVar2->m_numElementsAndBytesUsed - uVar1;
+  block->m_numElementsAndBytesUsed = block->m_numElementsAndBytesUsed - uVar1;
   UNLOCK();
   this->m_numElementsToFreeInThisBlock = 0;
   (this->m_blockStream->m_partiallyFreed).m_bool = '\x01';
@@ -414,35 +415,35 @@ void __thiscall hkBlockStream::BatchConsumerBase::finalizeConsumer(BatchConsumer
 // 142B5E410  setToStartOfStream  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/blockstream/hkblockstreamiterators.cpp:341)
 
 void __thiscall
-hkBlockStream::BatchConsumer::setToStartOfStream(BatchConsumer *this,hkBlockStream *param_1)
+hkBlockStream::BatchConsumer::setToStartOfStream(BatchConsumer *this,hkBlockStream *stream)
 
 {
   uint uVar1;
-  Block *pBVar2;
+  Block *block;
   
-  if (param_1->m_numTotalElements == 0) {
+  if (stream->m_numTotalElements == 0) {
     *(undefined8 *)&this->field_0x8 = 0;
     return;
   }
   uVar1 = *(uint *)&this->field_0x28;
   if (uVar1 != 0) {
-    pBVar2 = *(Block **)&this->field_0x20;
-    if ((ushort)pBVar2->m_numElementsAndBytesUsed == uVar1) {
+    block = *(Block **)&this->field_0x20;
+    if ((ushort)block->m_numElementsAndBytesUsed == uVar1) {
       freeBlock(*(hkBlockStream **)&this->field_0x18,
-                *(hkThreadLocalBlockStreamAllocator **)&this->field_0x30,pBVar2);
+                *(hkThreadLocalBlockStreamAllocator **)&this->field_0x30,block);
     }
     else {
       LOCK();
-      pBVar2->m_numElementsAndBytesUsed = pBVar2->m_numElementsAndBytesUsed - uVar1;
+      block->m_numElementsAndBytesUsed = block->m_numElementsAndBytesUsed - uVar1;
       UNLOCK();
     }
     *(undefined4 *)&this->field_0x28 = 0;
     *(undefined1 *)(*(longlong *)&this->field_0x18 + 0xc) = 1;
   }
-  Reader::setToStartOfStream((Reader *)this,param_1);
+  Reader::setToStartOfStream((Reader *)this,stream);
   *(undefined8 *)&this->field_0x20 = *(undefined8 *)this;
   *(undefined4 *)&this->field_0x28 = *(undefined4 *)&this->field_0x14;
-  *(hkBlockStream **)&this->field_0x18 = param_1;
+  *(hkBlockStream **)&this->field_0x18 = stream;
   return;
 }
 
@@ -454,30 +455,30 @@ hkBlockStream::BatchConsumerBase::freeAndAdvanceToNewBlock(BatchConsumerBase *th
 
 {
   uint uVar1;
-  Block *pBVar2;
-  void *pvVar3;
-  Block *pBVar4;
+  Block *block;
+  void *pvVar2;
+  Block *pBVar3;
   
-  pvVar3 = Reader::advanceToNewBlock((Reader *)this);
-  pBVar4 = (Block *)this->_padding_;
-  if ((pBVar4 != (Block *)0x0) && (pBVar2 = this->m_blockToConsume, pBVar4 != pBVar2)) {
+  pvVar2 = Reader::advanceToNewBlock((Reader *)this);
+  pBVar3 = (Block *)this->_padding_;
+  if ((pBVar3 != (Block *)0x0) && (block = this->m_blockToConsume, pBVar3 != block)) {
     uVar1 = this->m_numElementsToFreeInThisBlock;
     if (uVar1 != 0) {
-      if ((ushort)pBVar2->m_numElementsAndBytesUsed == uVar1) {
-        freeBlock(this->m_blockStream,this->m_allocator,pBVar2);
+      if ((ushort)block->m_numElementsAndBytesUsed == uVar1) {
+        freeBlock(this->m_blockStream,this->m_allocator,block);
       }
       else {
         LOCK();
-        pBVar2->m_numElementsAndBytesUsed = pBVar2->m_numElementsAndBytesUsed - uVar1;
+        block->m_numElementsAndBytesUsed = block->m_numElementsAndBytesUsed - uVar1;
         UNLOCK();
       }
       (this->m_blockStream->m_partiallyFreed).m_bool = '\x01';
-      pBVar4 = (Block *)this->_padding_;
+      pBVar3 = (Block *)this->_padding_;
     }
     this->m_numElementsToFreeInThisBlock = *(int *)((longlong)&this->_padding_ + 4);
-    this->m_blockToConsume = pBVar4;
+    this->m_blockToConsume = pBVar3;
   }
-  return pvVar3;
+  return pvVar2;
 }
 
 
@@ -485,51 +486,51 @@ hkBlockStream::BatchConsumerBase::freeAndAdvanceToNewBlock(BatchConsumerBase *th
 
 void __thiscall
 hkBlockStream::BatchConsumerRangeOnly::consumeWholeRange
-          (BatchConsumerRangeOnly *this,hkThreadLocalBlockStreamAllocator *param_1,
-          hkBlockStream *param_2,Range *param_3)
+          (BatchConsumerRangeOnly *this,hkThreadLocalBlockStreamAllocator *allocator,
+          hkBlockStream *stream,Range *range)
 
 {
   int *piVar1;
   undefined1 auVar2 [16];
   uint uVar3;
   int iVar4;
+  Block *block;
   Block *pBVar5;
-  Block *pBVar6;
-  uint uVar7;
+  uint uVar6;
   
-  uVar3 = param_3->m_numElements;
-  uVar7 = (uint)param_3->m_startBlockNumElements;
-  pBVar5 = param_3->m_startBlock;
+  uVar3 = range->m_numElements;
+  uVar6 = (uint)range->m_startBlockNumElements;
+  block = range->m_startBlock;
   iVar4 = 0;
   if (uVar3 != 0) {
     do {
-      uVar3 = uVar3 - uVar7;
-      if (uVar7 == (ushort)pBVar5->m_numElementsAndBytesUsed) {
-        pBVar6 = pBVar5->m_next;
-        freeBlock(*(hkBlockStream **)&this->field_0x18,param_1,pBVar5);
-        if (pBVar6 == (Block *)0x0) {
-          uVar7 = 0;
+      uVar3 = uVar3 - uVar6;
+      if (uVar6 == (ushort)block->m_numElementsAndBytesUsed) {
+        pBVar5 = block->m_next;
+        freeBlock(*(hkBlockStream **)&this->field_0x18,allocator,block);
+        if (pBVar5 == (Block *)0x0) {
+          uVar6 = 0;
         }
         else {
-          uVar7 = (uint)(ushort)pBVar6->m_numElementsAndBytesUsed;
+          uVar6 = (uint)(ushort)pBVar5->m_numElementsAndBytesUsed;
         }
-        auVar2 = vpminsd_avx(ZEXT416(uVar3),ZEXT416(uVar7));
-        uVar7 = auVar2._0_4_;
+        auVar2 = vpminsd_avx(ZEXT416(uVar3),ZEXT416(uVar6));
+        uVar6 = auVar2._0_4_;
       }
       else {
         LOCK();
-        pBVar5->m_numElementsAndBytesUsed = pBVar5->m_numElementsAndBytesUsed - uVar7;
+        block->m_numElementsAndBytesUsed = block->m_numElementsAndBytesUsed - uVar6;
         UNLOCK();
         if (uVar3 == 0) break;
-        pBVar6 = pBVar5->m_next;
-        uVar7 = (uint)(ushort)pBVar6->m_numElementsAndBytesUsed;
-        if ((int)uVar3 < (int)uVar7) {
-          uVar7 = uVar3;
+        pBVar5 = block->m_next;
+        uVar6 = (uint)(ushort)pBVar5->m_numElementsAndBytesUsed;
+        if ((int)uVar3 < (int)uVar6) {
+          uVar6 = uVar3;
         }
       }
-      pBVar5 = pBVar6;
+      block = pBVar5;
     } while (uVar3 != 0);
-    iVar4 = param_3->m_numElements;
+    iVar4 = range->m_numElements;
   }
   LOCK();
   piVar1 = (int *)(*(longlong *)&this->field_0x18 + 8);
@@ -544,28 +545,28 @@ hkBlockStream::BatchConsumerRangeOnly::consumeWholeRange
 
 void __thiscall
 hkBlockStream::BatchConsumerRangeOnly::setStreamImpl
-          (BatchConsumerRangeOnly *this,hkBlockStream *param_1)
+          (BatchConsumerRangeOnly *this,hkBlockStream *stream)
 
 {
   uint uVar1;
-  Block *pBVar2;
+  Block *block;
   
   uVar1 = *(uint *)&this->field_0x28;
   if (uVar1 != 0) {
-    pBVar2 = *(Block **)&this->field_0x20;
-    if ((ushort)pBVar2->m_numElementsAndBytesUsed == uVar1) {
+    block = *(Block **)&this->field_0x20;
+    if ((ushort)block->m_numElementsAndBytesUsed == uVar1) {
       freeBlock(*(hkBlockStream **)&this->field_0x18,
-                *(hkThreadLocalBlockStreamAllocator **)&this->field_0x30,pBVar2);
+                *(hkThreadLocalBlockStreamAllocator **)&this->field_0x30,block);
     }
     else {
       LOCK();
-      pBVar2->m_numElementsAndBytesUsed = pBVar2->m_numElementsAndBytesUsed - uVar1;
+      block->m_numElementsAndBytesUsed = block->m_numElementsAndBytesUsed - uVar1;
       UNLOCK();
     }
     *(undefined4 *)&this->field_0x28 = 0;
     *(undefined1 *)(*(longlong *)&this->field_0x18 + 0xc) = 1;
   }
-  *(hkBlockStream **)&this->field_0x18 = param_1;
+  *(hkBlockStream **)&this->field_0x18 = stream;
   return;
 }
 
@@ -575,18 +576,17 @@ hkBlockStream::BatchConsumerRangeOnly::setStreamImpl
 void __thiscall hkBlockStream::RandomAccessConsumer::consumeCurrentBlock(RandomAccessConsumer *this)
 
 {
-  Block *pBVar1;
+  Block *block;
   
   if (this->m_blockStream != (hkBlockStream *)0x0) {
-    pBVar1 = this->m_currentBlock;
-    if ((uint)(ushort)pBVar1->m_numElementsAndBytesUsed == this->m_numElementsToFreeInCurrentBlock)
-    {
-      freeBlock(this->m_blockStream,this->m_allocator,pBVar1);
+    block = this->m_currentBlock;
+    if ((uint)(ushort)block->m_numElementsAndBytesUsed == this->m_numElementsToFreeInCurrentBlock) {
+      freeBlock(this->m_blockStream,this->m_allocator,block);
       return;
     }
     LOCK();
-    pBVar1->m_numElementsAndBytesUsed =
-         pBVar1->m_numElementsAndBytesUsed - this->m_numElementsToFreeInCurrentBlock;
+    block->m_numElementsAndBytesUsed =
+         block->m_numElementsAndBytesUsed - this->m_numElementsToFreeInCurrentBlock;
     UNLOCK();
   }
   return;

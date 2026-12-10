@@ -16,10 +16,11 @@ xbox::services::presence::presence_service::presence_service(presence_service *t
 
 presence_service * __thiscall
 xbox::services::presence::presence_service::presence_service
-          (presence_service *this,shared_ptr<xbox::services::user_context> *param_1,
-          shared_ptr<xbox::services::xbox_live_context_settings> *param_2,
-          shared_ptr<xbox::services::xbox_live_app_config> *param_3,
-          shared_ptr<xbox::services::real_time_activity::real_time_activity_service> *param_4)
+          (presence_service *this,shared_ptr<xbox::services::user_context> *userContext,
+          shared_ptr<xbox::services::xbox_live_context_settings> *xboxLiveContextSettings,
+          shared_ptr<xbox::services::xbox_live_app_config> *appConfig,
+          shared_ptr<xbox::services::real_time_activity::real_time_activity_service>
+          *realTimeActivityService)
 
 {
   longlong *plVar1;
@@ -30,8 +31,9 @@ xbox::services::presence::presence_service::presence_service
   
   std::
   make_shared<xbox::services::presence::presence_service_impl,std::shared_ptr<xbox::services::real_time_activity::real_time_activity_service>_&,std::shared_ptr<xbox::services::user_context>_&,std::shared_ptr<xbox::services::xbox_live_context_settings>_&,std::shared_ptr<xbox::services::xbox_live_app_config>_&>
-            (&this->m_presenceServiceImpl,param_4,param_1,param_2,param_3);
-  plVar4 = *(longlong **)&param_1->field_0x8;
+            (&this->m_presenceServiceImpl,realTimeActivityService,userContext,
+             xboxLiveContextSettings,appConfig);
+  plVar4 = *(longlong **)&userContext->field_0x8;
   if (plVar4 != (longlong *)0x0) {
     LOCK();
     plVar1 = plVar4 + 1;
@@ -50,7 +52,7 @@ xbox::services::presence::presence_service::presence_service
       }
     }
   }
-  plVar4 = *(longlong **)&param_2->field_0x8;
+  plVar4 = *(longlong **)&xboxLiveContextSettings->field_0x8;
   if (plVar4 != (longlong *)0x0) {
     LOCK();
     plVar1 = plVar4 + 1;
@@ -69,7 +71,7 @@ xbox::services::presence::presence_service::presence_service
       }
     }
   }
-  plVar4 = *(longlong **)&param_3->field_0x8;
+  plVar4 = *(longlong **)&appConfig->field_0x8;
   if (plVar4 != (longlong *)0x0) {
     LOCK();
     plVar1 = plVar4 + 1;
@@ -88,7 +90,7 @@ xbox::services::presence::presence_service::presence_service
       }
     }
   }
-  plVar4 = *(longlong **)&param_4->field_0x8;
+  plVar4 = *(longlong **)&realTimeActivityService->field_0x8;
   if (plVar4 != (longlong *)0x0) {
     LOCK();
     plVar1 = plVar4 + 1;
@@ -301,7 +303,7 @@ int __thiscall
 xbox::services::presence::presence_service::add_device_presence_changed_handler
           (presence_service *this,
           function<void___cdecl(xbox::services::presence::device_presence_change_event_args_const_&)>
-          *param_1)
+          *handler)
 
 {
   undefined8 *puVar1;
@@ -314,18 +316,18 @@ xbox::services::presence::presence_service::add_device_presence_changed_handler
   local_50;
   
   local_50._56_8_ = 0;
-  puVar1 = *(undefined8 **)&param_1->field_0x38;
+  puVar1 = *(undefined8 **)&handler->field_0x38;
   if (puVar1 != (undefined8 *)0x0) {
     local_50._56_8_ = (**(code **)*puVar1)(puVar1,&local_50,in_R8,in_R9,0xfffffffffffffffe);
   }
   iVar3 = presence_service_impl::add_device_presence_changed_handler
                     (*(presence_service_impl **)&this->m_presenceServiceImpl,&local_50);
   pfVar2 = *(function<void___cdecl(xbox::services::presence::device_presence_change_event_args_const_&)>
-             **)&param_1->field_0x38;
+             **)&handler->field_0x38;
   if (pfVar2 != (function<void___cdecl(xbox::services::presence::device_presence_change_event_args_const_&)>
                  *)0x0) {
-    (**(code **)(*(longlong *)pfVar2 + 0x20))(pfVar2,pfVar2 != param_1);
-    *(undefined8 *)&param_1->field_0x38 = 0;
+    (**(code **)(*(longlong *)pfVar2 + 0x20))(pfVar2,pfVar2 != handler);
+    *(undefined8 *)&handler->field_0x38 = 0;
   }
   return iVar3;
 }
@@ -335,11 +337,11 @@ xbox::services::presence::presence_service::add_device_presence_changed_handler
 
 void __thiscall
 xbox::services::presence::presence_service::remove_device_presence_changed_handler
-          (presence_service *this,int param_1)
+          (presence_service *this,int context)
 
 {
   presence_service_impl::remove_device_presence_changed_handler
-            (*(presence_service_impl **)&this->m_presenceServiceImpl,param_1);
+            (*(presence_service_impl **)&this->m_presenceServiceImpl,context);
   return;
 }
 
@@ -350,7 +352,7 @@ int __thiscall
 xbox::services::presence::presence_service::add_title_presence_changed_handler
           (presence_service *this,
           function<void___cdecl(xbox::services::presence::title_presence_change_event_args_const_&)>
-          *param_1)
+          *handler)
 
 {
   undefined8 *puVar1;
@@ -363,18 +365,18 @@ xbox::services::presence::presence_service::add_title_presence_changed_handler
   local_50;
   
   local_50._56_8_ = 0;
-  puVar1 = *(undefined8 **)&param_1->field_0x38;
+  puVar1 = *(undefined8 **)&handler->field_0x38;
   if (puVar1 != (undefined8 *)0x0) {
     local_50._56_8_ = (**(code **)*puVar1)(puVar1,&local_50,in_R8,in_R9,0xfffffffffffffffe);
   }
   iVar3 = presence_service_impl::add_title_presence_changed_handler
                     (*(presence_service_impl **)&this->m_presenceServiceImpl,&local_50);
   pfVar2 = *(function<void___cdecl(xbox::services::presence::title_presence_change_event_args_const_&)>
-             **)&param_1->field_0x38;
+             **)&handler->field_0x38;
   if (pfVar2 != (function<void___cdecl(xbox::services::presence::title_presence_change_event_args_const_&)>
                  *)0x0) {
-    (**(code **)(*(longlong *)pfVar2 + 0x20))(pfVar2,pfVar2 != param_1);
-    *(undefined8 *)&param_1->field_0x38 = 0;
+    (**(code **)(*(longlong *)pfVar2 + 0x20))(pfVar2,pfVar2 != handler);
+    *(undefined8 *)&handler->field_0x38 = 0;
   }
   return iVar3;
 }
@@ -384,11 +386,11 @@ xbox::services::presence::presence_service::add_title_presence_changed_handler
 
 void __thiscall
 xbox::services::presence::presence_service::remove_title_presence_changed_handler
-          (presence_service *this,int param_1)
+          (presence_service *this,int context)
 
 {
   presence_service_impl::remove_title_presence_changed_handler
-            (*(presence_service_impl **)&this->m_presenceServiceImpl,param_1);
+            (*(presence_service_impl **)&this->m_presenceServiceImpl,context);
   return;
 }
 
@@ -535,8 +537,8 @@ xbox::services::presence::presence_service::unsubscribe_from_title_presence_chan
 void __cdecl
 std::
 _Enable_shared_from_this<xbox::services::presence::presence_service_impl,xbox::services::presence::presence_service_impl>
-          (shared_ptr<xbox::services::presence::presence_service_impl> *param_1,
-          presence_service_impl *param_2)
+          (shared_ptr<xbox::services::presence::presence_service_impl> *_This,
+          presence_service_impl *_Ptr)
 
 {
   int *piVar1;
@@ -545,24 +547,24 @@ _Enable_shared_from_this<xbox::services::presence::presence_service_impl,xbox::s
   longlong lVar4;
   longlong *plVar5;
   
-  if ((param_2 != (presence_service_impl *)0x0) &&
-     ((param_2->_padding_ == 0 || (*(int *)(param_2->_padding_ + 8) == 0)))) {
+  if ((_Ptr != (presence_service_impl *)0x0) &&
+     ((_Ptr->_padding_ == 0 || (*(int *)(_Ptr->_padding_ + 8) == 0)))) {
     plVar5 = (longlong *)0x0;
-    if (*(longlong *)&param_1->field_0x8 != 0) {
+    if (*(longlong *)&_This->field_0x8 != 0) {
       LOCK();
-      piVar1 = (int *)(*(longlong *)&param_1->field_0x8 + 8);
+      piVar1 = (int *)(*(longlong *)&_This->field_0x8 + 8);
       *piVar1 = *piVar1 + 1;
       UNLOCK();
-      plVar5 = *(longlong **)&param_1->field_0x8;
+      plVar5 = *(longlong **)&_This->field_0x8;
       if (plVar5 != (longlong *)0x0) {
         LOCK();
         *(int *)((longlong)plVar5 + 0xc) = *(int *)((longlong)plVar5 + 0xc) + 1;
         UNLOCK();
       }
     }
-    param_2->_padding_ = (longlong)param_2;
-    plVar3 = (longlong *)param_2->_padding_;
-    param_2->_padding_ = (longlong)plVar5;
+    _Ptr->_padding_ = (longlong)_Ptr;
+    plVar3 = (longlong *)_Ptr->_padding_;
+    _Ptr->_padding_ = (longlong)plVar5;
     if (plVar3 != (longlong *)0x0) {
       LOCK();
       piVar1 = (int *)((longlong)plVar3 + 0xc);

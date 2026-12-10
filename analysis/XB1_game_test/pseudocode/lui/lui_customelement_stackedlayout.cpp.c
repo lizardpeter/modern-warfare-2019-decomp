@@ -24,26 +24,26 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
 LUIStackedLayoutAlignment __cdecl
-LUIElement_StackedLayout_GetAlignment(LUIStackedLayout *param_1,LUIElement *param_2)
+LUIElement_StackedLayout_GetAlignment(LUIStackedLayout *stackedLayout,LUIElement *element)
 
 {
-  char cVar1;
-  LUIHorizontalAlignment LVar2;
+  char alignment;
+  LUIHorizontalAlignment LVar1;
   
-  cVar1 = (param_2->currentAnimationState).alignment;
-  if (param_1->direction == VERTICAL) {
-    LVar2 = LUI_GetVerticalAlignment(cVar1);
+  alignment = (element->currentAnimationState).alignment;
+  if (stackedLayout->direction == VERTICAL) {
+    LVar1 = LUI_GetVerticalAlignment(alignment);
   }
   else {
-    LVar2 = LUI_GetHorizontalAlignment(cVar1);
+    LVar1 = LUI_GetHorizontalAlignment(alignment);
   }
-  if (LVar2 == LEFT) {
+  if (LVar1 == LEFT) {
     return ORIGIN;
   }
-  if (LVar2 == CENTER) {
+  if (LVar1 == CENTER) {
     return CENTER;
   }
-  if (LVar2 != RIGHT) {
+  if (LVar1 != RIGHT) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_stackedlayout.cpp"
                        ,0x42,ASSERT_TYPE_ASSERT,"","Unexpected alignment value");
@@ -62,28 +62,28 @@ LUIElement_StackedLayout_GetAlignment(LUIStackedLayout *param_1,LUIElement *para
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
 LUIStackedLayout * __cdecl
-LUI_LUIElement_AllocateCustomElementData<LUIStackedLayout>(LUIElement *param_1,lua_State *param_2)
+LUI_LUIElement_AllocateCustomElementData<LUIStackedLayout>(LUIElement *element,lua_State *luaVM)
 
 {
   bool bVar1;
   LUIStackedLayout *pLVar2;
   
-  bVar1 = LUI_ElementHasWeakTableEntry(param_1,param_2);
+  bVar1 = LUI_ElementHasWeakTableEntry(element,luaVM);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x30,
                        ASSERT_TYPE_ASSERT,"(LUI_ElementHasWeakTableEntry( element, luaVM ))","%s");
   }
-  LUI_PutElementOnTopOfStack(param_1,param_2);
-  pLVar2 = lua_newuserdata(param_2,4);
-  lua_setfield(param_2,-2,"_customElementData");
-  lua_settop(param_2,-2);
-  if (param_1->customElementData != (void *)0x0) {
+  LUI_PutElementOnTopOfStack(element,luaVM);
+  pLVar2 = lua_newuserdata(luaVM,4);
+  lua_setfield(luaVM,-2,"_customElementData");
+  lua_settop(luaVM,-2);
+  if (element->customElementData != (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x36,
                        ASSERT_TYPE_ASSERT,"(element->customElementData == 0)","%s");
   }
-  param_1->customElementData = pLVar2;
+  element->customElementData = pLVar2;
   pLVar2->direction = HORIZONTAL;
   pLVar2->adjustSizeToContent = false;
   pLVar2->ignoreStretchingChildren = false;
@@ -102,15 +102,15 @@ LUI_LUIElement_AllocateCustomElementData<LUIStackedLayout>(LUIElement *param_1,l
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
 LUIStackedLayout * __cdecl
-LUI_LUIElement_RetrieveCustomElementData<LUIStackedLayout>(LUIElement *param_1,lua_State *param_2)
+LUI_LUIElement_RetrieveCustomElementData<LUIStackedLayout>(LUIElement *element,lua_State *luaVM)
 
 {
-  if (param_1->customElementData == (void *)0x0) {
+  if (element->customElementData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x57,
                        ASSERT_TYPE_ASSERT,"(element->customElementData != 0)","%s");
   }
-  return param_1->customElementData;
+  return element->customElementData;
 }
 
 
@@ -125,7 +125,7 @@ LUI_LUIElement_RetrieveCustomElementData<LUIStackedLayout>(LUIElement *param_1,l
 
 float __cdecl
 LUIElement_StackedLayout_MeasureChildSize
-          (lua_State *param_1,float param_2,LUIElement *param_3,LUIStackedLayout *param_4)
+          (lua_State *luaVM,float unitScale,LUIElement *child,LUIStackedLayout *stackedLayout)
 
 {
   LUIStackedLayoutDirection LVar1;
@@ -135,25 +135,25 @@ LUIElement_StackedLayout_MeasureChildSize
   float local_48 [4];
   LUIElementAxisPosition local_38 [2];
   
-  LVar1 = param_4->direction;
-  bVar2 = LUIElement_IsTextLike(param_3);
+  LVar1 = stackedLayout->direction;
+  bVar2 = LUIElement_IsTextLike(child);
   if (LVar1 == VERTICAL) {
     if (bVar2) {
-      LUI_MeasureTextElement(param_2,param_3,param_1,local_48,local_res20);
+      LUI_MeasureTextElement(unitScale,child,luaVM,local_48,local_res20);
       return local_res20[0];
     }
-    local_38[0].offsets = *&(param_3->currentAnimationState).position.y.offsets;
-    local_38[0].global = *&(param_3->currentAnimationState).position.y.global;
-    local_38[0].anchors = *&(param_3->currentAnimationState).position.y.anchors;
+    local_38[0].offsets = *&(child->currentAnimationState).position.y.offsets;
+    local_38[0].global = *&(child->currentAnimationState).position.y.global;
+    local_38[0].anchors = *&(child->currentAnimationState).position.y.anchors;
   }
   else {
     if (bVar2) {
-      LUI_MeasureTextElement(param_2,param_3,param_1,local_48,local_res20);
+      LUI_MeasureTextElement(unitScale,child,luaVM,local_48,local_res20);
       return local_48[0];
     }
-    local_38[0].offsets = *&(param_3->currentAnimationState).position.x.offsets;
-    local_38[0].global = *&(param_3->currentAnimationState).position.x.global;
-    local_38[0].anchors = *&(param_3->currentAnimationState).position.x.anchors;
+    local_38[0].offsets = *&(child->currentAnimationState).position.x.offsets;
+    local_38[0].global = *&(child->currentAnimationState).position.x.global;
+    local_38[0].anchors = *&(child->currentAnimationState).position.x.anchors;
   }
   fVar3 = LUI_Measure(local_38);
   return fVar3;
@@ -171,178 +171,178 @@ LUIElement_StackedLayout_MeasureChildSize
 
 void __cdecl
 LUIElement_StackedLayout
-          (LocalClientNum_t param_1,LUIElement *param_2,float param_3,int param_4,lua_State *param_5
-          )
+          (LocalClientNum_t localClientNum,LUIElement *element,float unitScale,int deltaTime,
+          lua_State *luaVM)
 
 {
   float fVar1;
-  LUIStackedLayout *pLVar2;
-  LUIElement *pLVar3;
-  LUIStackedLayoutAlignment LVar4;
-  LUIElement *pLVar5;
+  LUIStackedLayout *stackedLayout;
+  LUIElement *pLVar2;
+  LUIStackedLayoutAlignment LVar3;
+  LUIElement *pLVar4;
+  float fVar5;
   float fVar6;
   float fVar7;
   float fVar8;
   float fVar9;
   float fVar10;
   float fVar11;
-  float fVar12;
   LUIElementAxisPosition local_c8 [6];
   
-  if (param_2->customElementData == (void *)0x0) {
+  if (element->customElementData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x57,
                        ASSERT_TYPE_ASSERT,"(element->customElementData != 0)","%s");
   }
-  pLVar2 = param_2->customElementData;
-  LUIElement_UpdateLayout(param_2,param_3,param_4,param_5);
-  fVar12 = (param_2->currentAnimationState).field7_0x48.userData;
-  fVar11 = 1.0;
-  fVar10 = 0.0;
-  fVar7 = 0.0;
-  for (pLVar3 = param_2->firstChild; pLVar3 != (LUIElement *)0x0; pLVar3 = pLVar3->nextSibling) {
-    LUIElement_Layout(param_1,pLVar3,param_3,param_4,param_5);
-    fVar6 = LUIElement_StackedLayout_MeasureChildSize(param_5,param_3,pLVar3,pLVar2);
-    if (pLVar2->ignoreStretchingChildren == false) {
+  stackedLayout = element->customElementData;
+  LUIElement_UpdateLayout(element,unitScale,deltaTime,luaVM);
+  fVar11 = (element->currentAnimationState).field7_0x48.userData;
+  fVar10 = 1.0;
+  fVar9 = 0.0;
+  fVar6 = 0.0;
+  for (pLVar2 = element->firstChild; pLVar2 != (LUIElement *)0x0; pLVar2 = pLVar2->nextSibling) {
+    LUIElement_Layout(localClientNum,pLVar2,unitScale,deltaTime,luaVM);
+    fVar5 = LUIElement_StackedLayout_MeasureChildSize(luaVM,unitScale,pLVar2,stackedLayout);
+    if (stackedLayout->ignoreStretchingChildren == false) {
 LAB_1425fd1ac:
-      if ((((pLVar2->ignoreInvisibleChildren == false) ||
-           (fVar10 < (pLVar3->currentAnimationState).alpha)) &&
-          (fVar7 = fVar7 + fVar6, pLVar3->nextSibling != (LUIElement *)0x0)) && (fVar6 != fVar10)) {
-        fVar7 = fVar7 + fVar12;
+      if ((((stackedLayout->ignoreInvisibleChildren == false) ||
+           (fVar9 < (pLVar2->currentAnimationState).alpha)) &&
+          (fVar6 = fVar6 + fVar5, pLVar2->nextSibling != (LUIElement *)0x0)) && (fVar5 != fVar9)) {
+        fVar6 = fVar6 + fVar11;
       }
     }
     else {
-      pLVar5 = (LUIElement *)&(pLVar3->currentAnimationState).position.y;
-      if (pLVar2->direction != VERTICAL) {
-        pLVar5 = pLVar3;
+      pLVar4 = (LUIElement *)&(pLVar2->currentAnimationState).position.y;
+      if (stackedLayout->direction != VERTICAL) {
+        pLVar4 = pLVar2;
       }
-      fVar9 = (pLVar5->currentAnimationState).position.x.anchors[0];
-      fVar1 = (pLVar5->currentAnimationState).position.x.anchors[1];
-      if (((fVar9 == fVar10) && (fVar1 == fVar11)) || ((fVar9 == fVar11 && (fVar1 == fVar10))))
+      fVar8 = (pLVar4->currentAnimationState).position.x.anchors[0];
+      fVar1 = (pLVar4->currentAnimationState).position.x.anchors[1];
+      if (((fVar8 == fVar9) && (fVar1 == fVar10)) || ((fVar8 == fVar10 && (fVar1 == fVar9))))
       goto LAB_1425fd1ac;
     }
   }
-  if (pLVar2->adjustSizeToContent != false) {
-    if (param_2->parent == (LUIElement *)0x0) {
+  if (stackedLayout->adjustSizeToContent != false) {
+    if (element->parent == (LUIElement *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_stackedlayout.cpp"
                          ,0xbb,ASSERT_TYPE_ASSERT,"(element->parent)","%s");
     }
-    pLVar5 = (LUIElement *)&(param_2->parent->currentAnimationState).position.y;
-    pLVar3 = (LUIElement *)&(param_2->currentAnimationState).position.y;
-    if (pLVar2->direction != VERTICAL) {
-      pLVar5 = param_2->parent;
-      pLVar3 = param_2;
+    pLVar4 = (LUIElement *)&(element->parent->currentAnimationState).position.y;
+    pLVar2 = (LUIElement *)&(element->currentAnimationState).position.y;
+    if (stackedLayout->direction != VERTICAL) {
+      pLVar4 = element->parent;
+      pLVar2 = element;
     }
-    LVar4 = LUIElement_StackedLayout_GetAlignment(pLVar2,param_2);
-    if (LVar4 == ORIGIN) {
-      fVar6 = (pLVar3->currentAnimationState).position.x.offsets[0];
-      (pLVar3->currentAnimationState).position.x.anchors[1] =
-           fVar11 - (pLVar3->currentAnimationState).position.x.anchors[0];
-      (pLVar3->currentAnimationState).position.x.offsets[1] = fVar7 + fVar6;
+    LVar3 = LUIElement_StackedLayout_GetAlignment(stackedLayout,element);
+    if (LVar3 == ORIGIN) {
+      fVar5 = (pLVar2->currentAnimationState).position.x.offsets[0];
+      (pLVar2->currentAnimationState).position.x.anchors[1] =
+           fVar10 - (pLVar2->currentAnimationState).position.x.anchors[0];
+      (pLVar2->currentAnimationState).position.x.offsets[1] = fVar6 + fVar5;
     }
-    else if (LVar4 == CENTER) {
-      fVar6 = (pLVar5->currentAnimationState).position.x.global[1];
-      fVar8 = ((pLVar3->currentAnimationState).position.x.global[1] +
-              (pLVar3->currentAnimationState).position.x.global[0]) * 0.5;
-      fVar9 = (pLVar5->currentAnimationState).position.x.global[0];
-      fVar1 = (pLVar3->currentAnimationState).position.x.anchors[1];
-      (pLVar3->currentAnimationState).position.x.offsets[0] =
-           (fVar8 - fVar7 * 0.5) -
-           ((fVar11 - (pLVar3->currentAnimationState).position.x.anchors[0]) * fVar9 +
-           fVar6 * (pLVar3->currentAnimationState).position.x.anchors[0]);
-      (pLVar3->currentAnimationState).position.x.offsets[1] =
-           (fVar7 * 0.5 + fVar8) -
-           ((fVar11 - (pLVar3->currentAnimationState).position.x.anchors[1]) * fVar6 + fVar9 * fVar1
+    else if (LVar3 == CENTER) {
+      fVar5 = (pLVar4->currentAnimationState).position.x.global[1];
+      fVar7 = ((pLVar2->currentAnimationState).position.x.global[1] +
+              (pLVar2->currentAnimationState).position.x.global[0]) * 0.5;
+      fVar8 = (pLVar4->currentAnimationState).position.x.global[0];
+      fVar1 = (pLVar2->currentAnimationState).position.x.anchors[1];
+      (pLVar2->currentAnimationState).position.x.offsets[0] =
+           (fVar7 - fVar6 * 0.5) -
+           ((fVar10 - (pLVar2->currentAnimationState).position.x.anchors[0]) * fVar8 +
+           fVar5 * (pLVar2->currentAnimationState).position.x.anchors[0]);
+      (pLVar2->currentAnimationState).position.x.offsets[1] =
+           (fVar6 * 0.5 + fVar7) -
+           ((fVar10 - (pLVar2->currentAnimationState).position.x.anchors[1]) * fVar5 + fVar8 * fVar1
            );
     }
     else {
-      if (LVar4 != END) {
+      if (LVar3 != END) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_stackedlayout.cpp"
                            ,0xe9,ASSERT_TYPE_ASSERT,"","Unexpected alignment");
       }
-      fVar6 = (pLVar3->currentAnimationState).position.x.anchors[1];
-      (pLVar3->currentAnimationState).position.x.offsets[0] =
-           (pLVar3->currentAnimationState).position.x.offsets[1] - fVar7;
-      (pLVar3->currentAnimationState).position.x.anchors[0] = fVar11 - fVar6;
+      fVar5 = (pLVar2->currentAnimationState).position.x.anchors[1];
+      (pLVar2->currentAnimationState).position.x.offsets[0] =
+           (pLVar2->currentAnimationState).position.x.offsets[1] - fVar6;
+      (pLVar2->currentAnimationState).position.x.anchors[0] = fVar10 - fVar5;
     }
-    LUIElement_CalculateGlobalRectangle(param_2,&param_2->currentAnimationState);
-    LUIElement_SetDimensions(param_2,param_3);
+    LUIElement_CalculateGlobalRectangle(element,&element->currentAnimationState);
+    LUIElement_SetDimensions(element,unitScale);
   }
-  if (pLVar2->direction == VERTICAL) {
-    local_c8[0].offsets = *&(param_2->currentAnimationState).position.y.offsets;
-    local_c8[0].global = *&(param_2->currentAnimationState).position.y.global;
-    local_c8[0].anchors = *&(param_2->currentAnimationState).position.y.anchors;
+  if (stackedLayout->direction == VERTICAL) {
+    local_c8[0].offsets = *&(element->currentAnimationState).position.y.offsets;
+    local_c8[0].global = *&(element->currentAnimationState).position.y.global;
+    local_c8[0].anchors = *&(element->currentAnimationState).position.y.anchors;
   }
   else {
-    local_c8[0].offsets = *&(param_2->currentAnimationState).position.x.offsets;
-    local_c8[0].global = *&(param_2->currentAnimationState).position.x.global;
-    local_c8[0].anchors = *&(param_2->currentAnimationState).position.x.anchors;
+    local_c8[0].offsets = *&(element->currentAnimationState).position.x.offsets;
+    local_c8[0].global = *&(element->currentAnimationState).position.x.global;
+    local_c8[0].anchors = *&(element->currentAnimationState).position.x.anchors;
   }
-  fVar6 = LUI_Measure(local_c8);
-  LVar4 = LUIElement_StackedLayout_GetAlignment(pLVar2,param_2);
-  if (LVar4 == CENTER) {
-    fVar9 = (fVar6 - fVar7) * 0.5;
+  fVar5 = LUI_Measure(local_c8);
+  LVar3 = LUIElement_StackedLayout_GetAlignment(stackedLayout,element);
+  if (LVar3 == CENTER) {
+    fVar8 = (fVar5 - fVar6) * 0.5;
   }
   else {
-    fVar9 = fVar10;
-    if (LVar4 == END) {
-      fVar9 = fVar6 - fVar7;
+    fVar8 = fVar9;
+    if (LVar3 == END) {
+      fVar8 = fVar5 - fVar6;
     }
   }
-  pLVar3 = param_2->firstChild;
-  param_2->layoutDeeplyCached = param_2->canCacheLayout;
+  pLVar2 = element->firstChild;
+  element->layoutDeeplyCached = element->canCacheLayout;
   do {
-    if (pLVar3 == (LUIElement *)0x0) {
-      LUI_QuadCache_Element_Invalidate(param_2);
-      param_2->layoutCached = param_2->canCacheLayout;
+    if (pLVar2 == (LUIElement *)0x0) {
+      LUI_QuadCache_Element_Invalidate(element);
+      element->layoutCached = element->canCacheLayout;
       return;
     }
-    if (pLVar2->ignoreStretchingChildren == false) {
+    if (stackedLayout->ignoreStretchingChildren == false) {
 LAB_1425fd422:
-      if ((pLVar2->ignoreInvisibleChildren != false) &&
-         ((pLVar3->currentAnimationState).alpha <= fVar10)) goto LAB_1425fd42f;
-      fVar7 = LUIElement_StackedLayout_MeasureChildSize(param_5,param_3,pLVar3,pLVar2);
-      pLVar5 = (LUIElement *)&(pLVar3->currentAnimationState).position.y;
-      if (pLVar2->direction != VERTICAL) {
-        pLVar5 = pLVar3;
+      if ((stackedLayout->ignoreInvisibleChildren != false) &&
+         ((pLVar2->currentAnimationState).alpha <= fVar9)) goto LAB_1425fd42f;
+      fVar6 = LUIElement_StackedLayout_MeasureChildSize(luaVM,unitScale,pLVar2,stackedLayout);
+      pLVar4 = (LUIElement *)&(pLVar2->currentAnimationState).position.y;
+      if (stackedLayout->direction != VERTICAL) {
+        pLVar4 = pLVar2;
       }
-      local_c8[0].offsets = *&(pLVar5->currentAnimationState).position.x.offsets;
-      local_c8[0].global = *&(pLVar5->currentAnimationState).position.x.global;
-      local_c8[0].anchors = *&(pLVar5->currentAnimationState).position.x.anchors;
-      fVar8 = LUI_Measure(local_c8);
-      fVar6 = (pLVar5->currentAnimationState).position.x.global[0];
-      fVar1 = (pLVar5->currentAnimationState).position.x.global[1];
-      (pLVar5->currentAnimationState).position.x.offsets[0] = fVar9;
-      (pLVar5->currentAnimationState).position.x.offsets[1] = fVar8 + fVar9;
-      (pLVar5->currentAnimationState).position.x.anchors[0] = 0.0;
-      (pLVar5->currentAnimationState).position.x.anchors[1] = 1.0;
-      if (fVar1 < fVar6) {
-        (pLVar5->currentAnimationState).position.x.offsets[0] = fVar8 + fVar9;
-        (pLVar5->currentAnimationState).position.x.offsets[1] = fVar9;
+      local_c8[0].offsets = *&(pLVar4->currentAnimationState).position.x.offsets;
+      local_c8[0].global = *&(pLVar4->currentAnimationState).position.x.global;
+      local_c8[0].anchors = *&(pLVar4->currentAnimationState).position.x.anchors;
+      fVar7 = LUI_Measure(local_c8);
+      fVar5 = (pLVar4->currentAnimationState).position.x.global[0];
+      fVar1 = (pLVar4->currentAnimationState).position.x.global[1];
+      (pLVar4->currentAnimationState).position.x.offsets[0] = fVar8;
+      (pLVar4->currentAnimationState).position.x.offsets[1] = fVar7 + fVar8;
+      (pLVar4->currentAnimationState).position.x.anchors[0] = 0.0;
+      (pLVar4->currentAnimationState).position.x.anchors[1] = 1.0;
+      if (fVar1 < fVar5) {
+        (pLVar4->currentAnimationState).position.x.offsets[0] = fVar7 + fVar8;
+        (pLVar4->currentAnimationState).position.x.offsets[1] = fVar8;
       }
-      pLVar3->layoutCached = false;
-      LUIElement_Layout(param_1,pLVar3,param_3,param_4,param_5);
-      if (fVar10 < fVar7) {
-        fVar9 = fVar9 + fVar7 + fVar12;
+      pLVar2->layoutCached = false;
+      LUIElement_Layout(localClientNum,pLVar2,unitScale,deltaTime,luaVM);
+      if (fVar9 < fVar6) {
+        fVar8 = fVar8 + fVar6 + fVar11;
       }
     }
     else {
-      pLVar5 = (LUIElement *)&(pLVar3->currentAnimationState).position.y;
-      if (pLVar2->direction != VERTICAL) {
-        pLVar5 = pLVar3;
+      pLVar4 = (LUIElement *)&(pLVar2->currentAnimationState).position.y;
+      if (stackedLayout->direction != VERTICAL) {
+        pLVar4 = pLVar2;
       }
-      fVar7 = (pLVar5->currentAnimationState).position.x.anchors[0];
-      fVar6 = (pLVar5->currentAnimationState).position.x.anchors[1];
-      if (((fVar7 == fVar10) && (fVar6 == fVar11)) || ((fVar7 == fVar11 && (fVar6 == fVar10))))
+      fVar6 = (pLVar4->currentAnimationState).position.x.anchors[0];
+      fVar5 = (pLVar4->currentAnimationState).position.x.anchors[1];
+      if (((fVar6 == fVar9) && (fVar5 == fVar10)) || ((fVar6 == fVar10 && (fVar5 == fVar9))))
       goto LAB_1425fd422;
 LAB_1425fd42f:
-      pLVar3->layoutCached = false;
-      LUIElement_Layout(param_1,pLVar3,param_3,param_4,param_5);
+      pLVar2->layoutCached = false;
+      LUIElement_Layout(localClientNum,pLVar2,unitScale,deltaTime,luaVM);
     }
-    param_2->layoutDeeplyCached = (bool)(param_2->layoutDeeplyCached & pLVar3->layoutDeeplyCached);
-    pLVar3 = pLVar3->nextSibling;
+    element->layoutDeeplyCached = (bool)(element->layoutDeeplyCached & pLVar2->layoutDeeplyCached);
+    pLVar2 = pLVar2->nextSibling;
   } while( true );
 }
 
@@ -369,46 +369,46 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUIElement_SetDirection__(void)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_LUIElement_SetDirection(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIElement_SetDirection(lua_State *luaVM)
 
 {
   undefined1 *puVar1;
   int iVar2;
-  LUIElement *pLVar3;
+  LUIElement *self;
   
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 != 2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_stackedlayout.cpp"
                        ,0x13d,ASSERT_TYPE_ASSERT,"(lua_gettop( luaVM ) == 2)","%s");
   }
-  iVar2 = lua_isuserdata(param_1,1);
+  iVar2 = lua_isuserdata(luaVM,1);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_stackedlayout.cpp"
                        ,0x13e,ASSERT_TYPE_ASSERT,"(lua_isuserdata( luaVM, 1 ))","%s");
   }
-  iVar2 = lua_isnumber(param_1,2);
+  iVar2 = lua_isnumber(luaVM,2);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_stackedlayout.cpp"
                        ,0x13f,ASSERT_TYPE_ASSERT,"(lua_isnumber( luaVM, 2 ))","%s");
   }
-  pLVar3 = LUI_ToElement(param_1,1);
-  if (pLVar3->customElementData == (void *)0x0) {
+  self = LUI_ToElement(luaVM,1);
+  if (self->customElementData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x57,
                        ASSERT_TYPE_ASSERT,"(element->customElementData != 0)","%s");
   }
-  puVar1 = pLVar3->customElementData;
-  iVar2 = lui_tointeger32(param_1,2);
+  puVar1 = self->customElementData;
+  iVar2 = lui_tointeger32(luaVM,2);
   *puVar1 = (char)iVar2;
-  LUI_LUIElement_InvalidateLayout(pLVar3);
-  iVar2 = lua_gettop(param_1);
+  LUI_LUIElement_InvalidateLayout(self);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -438,46 +438,46 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUIElement_SetIgnoreStretchingChi
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_LUIElement_SetIgnoreStretchingChildren(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIElement_SetIgnoreStretchingChildren(lua_State *luaVM)
 
 {
   void *pvVar1;
   int iVar2;
-  LUIElement *pLVar3;
+  LUIElement *self;
   
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 != 2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_stackedlayout.cpp"
                        ,0x14a,ASSERT_TYPE_ASSERT,"(lua_gettop( luaVM ) == 2)","%s");
   }
-  iVar2 = lua_isuserdata(param_1,1);
+  iVar2 = lua_isuserdata(luaVM,1);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_stackedlayout.cpp"
                        ,0x14b,ASSERT_TYPE_ASSERT,"(lua_isuserdata( luaVM, 1 ))","%s");
   }
-  iVar2 = lua_type(param_1,2);
+  iVar2 = lua_type(luaVM,2);
   if (iVar2 != 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_stackedlayout.cpp"
                        ,0x14c,ASSERT_TYPE_ASSERT,"((lua_type(luaVM, (2)) == 1))","%s");
   }
-  pLVar3 = LUI_ToElement(param_1,1);
-  if (pLVar3->customElementData == (void *)0x0) {
+  self = LUI_ToElement(luaVM,1);
+  if (self->customElementData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x57,
                        ASSERT_TYPE_ASSERT,"(element->customElementData != 0)","%s");
   }
-  pvVar1 = pLVar3->customElementData;
-  iVar2 = lua_toboolean(param_1,2);
+  pvVar1 = self->customElementData;
+  iVar2 = lua_toboolean(luaVM,2);
   *(bool *)((longlong)pvVar1 + 2) = 0 < iVar2;
-  LUI_LUIElement_InvalidateLayout(pLVar3);
-  iVar2 = lua_gettop(param_1);
+  LUI_LUIElement_InvalidateLayout(self);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -507,46 +507,46 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUIElement_SetIgnoreInvisibleChil
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_LUIElement_SetIgnoreInvisibleChildren(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIElement_SetIgnoreInvisibleChildren(lua_State *luaVM)
 
 {
   void *pvVar1;
   int iVar2;
-  LUIElement *pLVar3;
+  LUIElement *self;
   
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 != 2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_stackedlayout.cpp"
                        ,0x157,ASSERT_TYPE_ASSERT,"(lua_gettop( luaVM ) == 2)","%s");
   }
-  iVar2 = lua_isuserdata(param_1,1);
+  iVar2 = lua_isuserdata(luaVM,1);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_stackedlayout.cpp"
                        ,0x158,ASSERT_TYPE_ASSERT,"(lua_isuserdata( luaVM, 1 ))","%s");
   }
-  iVar2 = lua_type(param_1,2);
+  iVar2 = lua_type(luaVM,2);
   if (iVar2 != 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_stackedlayout.cpp"
                        ,0x159,ASSERT_TYPE_ASSERT,"((lua_type(luaVM, (2)) == 1))","%s");
   }
-  pLVar3 = LUI_ToElement(param_1,1);
-  if (pLVar3->customElementData == (void *)0x0) {
+  self = LUI_ToElement(luaVM,1);
+  if (self->customElementData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x57,
                        ASSERT_TYPE_ASSERT,"(element->customElementData != 0)","%s");
   }
-  pvVar1 = pLVar3->customElementData;
-  iVar2 = lua_toboolean(param_1,2);
+  pvVar1 = self->customElementData;
+  iVar2 = lua_toboolean(luaVM,2);
   *(bool *)((longlong)pvVar1 + 3) = 0 < iVar2;
-  LUI_LUIElement_InvalidateLayout(pLVar3);
-  iVar2 = lua_gettop(param_1);
+  LUI_LUIElement_InvalidateLayout(self);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -576,46 +576,46 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUIElement_SetAdjustSizeToContent
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_LUIElement_SetAdjustSizeToContent(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIElement_SetAdjustSizeToContent(lua_State *luaVM)
 
 {
   void *pvVar1;
   int iVar2;
-  LUIElement *pLVar3;
+  LUIElement *self;
   
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 != 2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_stackedlayout.cpp"
                        ,0x164,ASSERT_TYPE_ASSERT,"(lua_gettop( luaVM ) == 2)","%s");
   }
-  iVar2 = lua_isuserdata(param_1,1);
+  iVar2 = lua_isuserdata(luaVM,1);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_stackedlayout.cpp"
                        ,0x165,ASSERT_TYPE_ASSERT,"(lua_isuserdata( luaVM, 1 ))","%s");
   }
-  iVar2 = lua_type(param_1,2);
+  iVar2 = lua_type(luaVM,2);
   if (iVar2 != 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_stackedlayout.cpp"
                        ,0x166,ASSERT_TYPE_ASSERT,"((lua_type(luaVM, (2)) == 1))","%s");
   }
-  pLVar3 = LUI_ToElement(param_1,1);
-  if (pLVar3->customElementData == (void *)0x0) {
+  self = LUI_ToElement(luaVM,1);
+  if (self->customElementData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x57,
                        ASSERT_TYPE_ASSERT,"(element->customElementData != 0)","%s");
   }
-  pvVar1 = pLVar3->customElementData;
-  iVar2 = lua_toboolean(param_1,2);
+  pvVar1 = self->customElementData;
+  iVar2 = lua_toboolean(luaVM,2);
   *(bool *)((longlong)pvVar1 + 1) = 0 < iVar2;
-  LUI_LUIElement_InvalidateLayout(pLVar3);
-  iVar2 = lua_gettop(param_1);
+  LUI_LUIElement_InvalidateLayout(self);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -638,18 +638,18 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUIElement_SetupStackedLayout__(v
 
 // 1425FE000  LUI_LuaCall_LUIElement_SetupStackedLayout  (lui/lui_customelement_stackedlayout.cpp:367)
 
-int __cdecl LUI_LuaCall_LUIElement_SetupStackedLayout(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIElement_SetupStackedLayout(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUI_LuaCall_LUIElement_SetupStackedLayout_impl(param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUI_LuaCall_LUIElement_SetupStackedLayout_impl(luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -666,79 +666,79 @@ int __cdecl LUI_LuaCall_LUIElement_SetupStackedLayout(lua_State *param_1)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_LUIElement_SetupStackedLayout_impl(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIElement_SetupStackedLayout_impl(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
-  LUIElement *pLVar3;
-  undefined4 *puVar4;
+  LUIElement *element;
+  undefined4 *puVar3;
   
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 != 2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_stackedlayout.cpp"
                        ,0x171,ASSERT_TYPE_ASSERT,"(lua_gettop( luaVM ) == 2)","%s");
   }
-  iVar2 = lua_isuserdata(param_1,1);
+  iVar2 = lua_isuserdata(luaVM,1);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_stackedlayout.cpp"
                        ,0x172,ASSERT_TYPE_ASSERT,"(lua_isuserdata( luaVM, 1 ))","%s");
   }
-  iVar2 = lua_type(param_1,2);
+  iVar2 = lua_type(luaVM,2);
   if (iVar2 != 5) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_stackedlayout.cpp"
                        ,0x173,ASSERT_TYPE_ASSERT,"((lua_type(luaVM, (2)) == 5))","%s");
   }
-  pLVar3 = LUI_ToElement(param_1,1);
-  pLVar3->layoutFunction = LUIElement_StackedLayout;
-  bVar1 = LUI_ElementHasWeakTableEntry(pLVar3,param_1);
+  element = LUI_ToElement(luaVM,1);
+  element->layoutFunction = LUIElement_StackedLayout;
+  bVar1 = LUI_ElementHasWeakTableEntry(element,luaVM);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x30,
                        ASSERT_TYPE_ASSERT,"(LUI_ElementHasWeakTableEntry( element, luaVM ))","%s");
   }
-  LUI_PutElementOnTopOfStack(pLVar3,param_1);
-  puVar4 = lua_newuserdata(param_1,4);
-  lua_setfield(param_1,-2,"_customElementData");
-  lua_settop(param_1,-2);
-  if (pLVar3->customElementData != (void *)0x0) {
+  LUI_PutElementOnTopOfStack(element,luaVM);
+  puVar3 = lua_newuserdata(luaVM,4);
+  lua_setfield(luaVM,-2,"_customElementData");
+  lua_settop(luaVM,-2);
+  if (element->customElementData != (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x36,
                        ASSERT_TYPE_ASSERT,"(element->customElementData == 0)","%s");
   }
-  pLVar3->customElementData = puVar4;
-  *puVar4 = 0;
-  lua_getfield(param_1,2,"direction");
-  iVar2 = lua_isnumber(param_1,-1);
+  element->customElementData = puVar3;
+  *puVar3 = 0;
+  lua_getfield(luaVM,2,"direction");
+  iVar2 = lua_isnumber(luaVM,-1);
   if (iVar2 != 0) {
-    iVar2 = lui_tointeger32(param_1,-1);
-    *(char *)puVar4 = (char)iVar2;
+    iVar2 = lui_tointeger32(luaVM,-1);
+    *(char *)puVar3 = (char)iVar2;
   }
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"adjustSizeToContent");
-  iVar2 = lua_type(param_1,-1);
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"adjustSizeToContent");
+  iVar2 = lua_type(luaVM,-1);
   if (iVar2 == 1) {
-    iVar2 = lua_toboolean(param_1,-1);
-    *(bool *)((longlong)puVar4 + 1) = 0 < iVar2;
+    iVar2 = lua_toboolean(luaVM,-1);
+    *(bool *)((longlong)puVar3 + 1) = 0 < iVar2;
   }
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"ignoreStretchingChildren");
-  iVar2 = lua_type(param_1,-1);
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"ignoreStretchingChildren");
+  iVar2 = lua_type(luaVM,-1);
   if (iVar2 == 1) {
-    iVar2 = lua_toboolean(param_1,-1);
-    *(bool *)((longlong)puVar4 + 2) = 0 < iVar2;
+    iVar2 = lua_toboolean(luaVM,-1);
+    *(bool *)((longlong)puVar3 + 2) = 0 < iVar2;
   }
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"ignoreInvisibleChildren");
-  iVar2 = lua_type(param_1,-1);
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"ignoreInvisibleChildren");
+  iVar2 = lua_type(luaVM,-1);
   if (iVar2 == 1) {
-    iVar2 = lua_toboolean(param_1,-1);
-    *(bool *)((longlong)puVar4 + 3) = 0 < iVar2;
+    iVar2 = lua_toboolean(luaVM,-1);
+    *(bool *)((longlong)puVar3 + 3) = 0 < iVar2;
   }
-  lua_settop(param_1,-2);
+  lua_settop(luaVM,-2);
   return 0;
 }
 

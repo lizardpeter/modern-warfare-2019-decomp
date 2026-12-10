@@ -2,13 +2,12 @@
 
 // 141BC2890  Matches  (<external>/workspace/iw8/shared/codware/iwhavokphysics/havokphysicsshapelist.cpp:29)
 
-bool __thiscall
-HavokPhysicsShapeList::ShapeTagData::Matches(ShapeTagData *this,ShapeTagData *param_1)
+bool __thiscall HavokPhysicsShapeList::ShapeTagData::Matches(ShapeTagData *this,ShapeTagData *other)
 
 {
-  if ((((param_1->m_collisionFilterInfo == this->m_collisionFilterInfo) &&
-       (param_1->m_materialCRC == this->m_materialCRC)) &&
-      (param_1->m_materialId == this->m_materialId)) && (param_1->m_userData == this->m_userData)) {
+  if ((((other->m_collisionFilterInfo == this->m_collisionFilterInfo) &&
+       (other->m_materialCRC == this->m_materialCRC)) && (other->m_materialId == this->m_materialId)
+      ) && (other->m_userData == this->m_userData)) {
     return true;
   }
   return false;
@@ -17,32 +16,32 @@ HavokPhysicsShapeList::ShapeTagData::Matches(ShapeTagData *this,ShapeTagData *pa
 
 // 141BC27D0  HavokPhysicsShapeList_GenerateShapeTagOffsetCodecInfo  (<external>/workspace/iw8/shared/codware/iwhavokphysics/havokphysicsshapelist.cpp:55)
 
-uint __cdecl HavokPhysicsShapeList_GenerateShapeTagOffsetCodecInfo(uint param_1)
+uint __cdecl HavokPhysicsShapeList_GenerateShapeTagOffsetCodecInfo(uint index)
 
 {
-  if (0x7ffffffe < param_1) {
+  if (0x7ffffffe < index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\iwhavokphysics\\havokphysicsshapelist.cpp"
                        ,0x3a,ASSERT_TYPE_ASSERT,"( index ) < ( ((1u << 31) -1) )",
                        "%s < %s\n\t%u, %u");
   }
-  return param_1 | 0x80000000;
+  return index | 0x80000000;
 }
 
 
 // 141BC2860  HavokPhysicsShapeList_IsShapeTagOffsetCodecInfo  (<external>/workspace/iw8/shared/codware/iwhavokphysics/havokphysicsshapelist.cpp:64)
 
-bool __cdecl HavokPhysicsShapeList_IsShapeTagOffsetCodecInfo(uint param_1,uint *param_2)
+bool __cdecl HavokPhysicsShapeList_IsShapeTagOffsetCodecInfo(uint codecInfo,uint *indexOptionalOut)
 
 {
   bool bVar1;
   
-  if (param_1 == 0xffffffff) {
+  if (codecInfo == 0xffffffff) {
     return false;
   }
-  bVar1 = (bool)-(char)((int)param_1 >> 0x1f);
-  if ((bVar1 != false) && (param_2 != (uint *)0x0)) {
-    *param_2 = param_1 & 0x7fffffff;
+  bVar1 = (bool)-(char)((int)codecInfo >> 0x1f);
+  if ((bVar1 != false) && (indexOptionalOut != (uint *)0x0)) {
+    *indexOptionalOut = codecInfo & 0x7fffffff;
   }
   return bVar1;
 }
@@ -50,12 +49,12 @@ bool __cdecl HavokPhysicsShapeList_IsShapeTagOffsetCodecInfo(uint param_1,uint *
 
 // 141BC28D0  registerHavokPhysicsShapeListPatches  (<external>/workspace/iw8/shared/codware/iwhavokphysics/havokphysicsshapelist.cpp:84)
 
-void __cdecl registerHavokPhysicsShapeListPatches(PatchHandler *param_1)
+void __cdecl registerHavokPhysicsShapeListPatches(PatchHandler *man)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000141bc28da. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)(param_1->_padding_ + 8))(param_1,&pinfo);
+  (**(code **)(man->_padding_ + 8))(man,&pinfo);
   return;
 }
 

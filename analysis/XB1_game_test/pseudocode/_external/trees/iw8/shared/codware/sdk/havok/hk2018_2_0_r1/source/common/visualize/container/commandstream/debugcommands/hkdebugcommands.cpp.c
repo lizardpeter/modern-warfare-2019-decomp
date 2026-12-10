@@ -4,19 +4,19 @@
 // global singleton 1564af8f0 HighGlobal RefPtrNoDtor<hkDebugDisplay> (8)
 // global s_tag 1564af824 HighGlobal int (4)
 
-void __thiscall hkDebugCommandProcessor::exec(hkDebugCommandProcessor *this,hkCommand *param_1)
+void __thiscall hkDebugCommandProcessor::exec(hkDebugCommandProcessor *this,hkCommand *command)
 
 {
   undefined4 uVar1;
   undefined1 local_res10 [24];
   
-  if (param_1->m_secondaryType == 0) {
-    uVar1._0_1_ = param_1[1].m_filterBits;
-    uVar1._1_1_ = param_1[1].m_primaryType;
-    uVar1._2_2_ = param_1[1].m_secondaryType;
+  if (command->m_secondaryType == 0) {
+    uVar1._0_1_ = command[1].m_filterBits;
+    uVar1._1_1_ = command[1].m_primaryType;
+    uVar1._2_2_ = command[1].m_secondaryType;
     (**(code **)(*(longlong *)hkDebugDisplay::singleton + 0xb0))
-              (hkDebugDisplay::singleton,local_res10,0,&param_1[2].m_secondaryType,
-               &param_1[5].m_filterBits,uVar1,hkDebugDisplayProcess::s_tag);
+              (hkDebugDisplay::singleton,local_res10,0,&command[2].m_secondaryType,
+               &command[5].m_filterBits,uVar1,hkDebugDisplayProcess::s_tag);
   }
   return;
 }
@@ -25,23 +25,23 @@ void __thiscall hkDebugCommandProcessor::exec(hkDebugCommandProcessor *this,hkCo
 // 1439515D0  print  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/visualize/container/commandstream/debugcommands/hkdebugcommands.cpp:39)
 
 void __thiscall
-hkDebugCommandProcessor::print(hkDebugCommandProcessor *this,hkCommand *param_1,hkOstream *param_2)
+hkDebugCommandProcessor::print(hkDebugCommandProcessor *this,hkCommand *command,hkOstream *stream)
 
 {
-  uint uVar1;
-  hkOstream *phVar2;
+  uint u;
+  hkOstream *phVar1;
   
-  switch(param_1->m_secondaryType) {
+  switch(command->m_secondaryType) {
   case 0:
-    phVar2 = hkOstream::operator<<(param_2,"hkDebugLineCommand Start=");
-    phVar2 = hkOstream::operator<<(phVar2,(hkVector4f *)&param_1[2].m_secondaryType);
-    phVar2 = hkOstream::operator<<(phVar2," End=");
-    phVar2 = hkOstream::operator<<(phVar2,(hkVector4f *)&param_1[5].m_filterBits);
-    phVar2 = hkOstream::operator<<(phVar2," Color=");
-    uVar1._0_1_ = param_1[1].m_filterBits;
-    uVar1._1_1_ = param_1[1].m_primaryType;
-    uVar1._2_2_ = param_1[1].m_secondaryType;
-    hkOstream::operator<<(phVar2,uVar1);
+    phVar1 = hkOstream::operator<<(stream,"hkDebugLineCommand Start=");
+    phVar1 = hkOstream::operator<<(phVar1,(hkVector4f *)&command[2].m_secondaryType);
+    phVar1 = hkOstream::operator<<(phVar1," End=");
+    phVar1 = hkOstream::operator<<(phVar1,(hkVector4f *)&command[5].m_filterBits);
+    phVar1 = hkOstream::operator<<(phVar1," Color=");
+    u._0_1_ = command[1].m_filterBits;
+    u._1_1_ = command[1].m_primaryType;
+    u._2_2_ = command[1].m_secondaryType;
+    hkOstream::operator<<(phVar1,u);
   }
   return;
 }

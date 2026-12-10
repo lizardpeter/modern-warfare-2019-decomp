@@ -5,7 +5,8 @@
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-char * __cdecl PlayerCards_GetTableStringByRef(char *param_1,uint param_2,uint param_3,uint param_4)
+char * __cdecl
+PlayerCards_GetTableStringByRef(char *tablePath,uint refId,uint refColumnNum,uint resultColumnNum)
 
 {
   int iVar1;
@@ -16,7 +17,7 @@ char * __cdecl PlayerCards_GetTableStringByRef(char *param_1,uint param_2,uint p
   ulonglong local_30;
   
   local_30 = __security_cookie ^ (ulonglong)auStackY_78;
-  if (param_1 == (char *)0x0) {
+  if (tablePath == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\playercards\\playercards_data.cpp",
                        0x22,ASSERT_TYPE_ASSERT,"(tablePath)","%s");
@@ -28,13 +29,13 @@ char * __cdecl PlayerCards_GetTableStringByRef(char *param_1,uint param_2,uint p
     pcVar2 = "";
   }
   else {
-    StringTable_GetAsset(param_1,&local_48);
+    StringTable_GetAsset(tablePath,&local_48);
     if (local_48 == (StringTable *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\playercards\\playercards_data.cpp",
                          0x2b,ASSERT_TYPE_SANITY,"( table )","%s");
     }
-    pcVar2 = StringTable_Lookup(local_48,param_3,local_40,param_4);
+    pcVar2 = StringTable_Lookup(local_48,refColumnNum,local_40,resultColumnNum);
     if (pcVar2 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\playercards\\playercards_data.cpp",
@@ -66,12 +67,12 @@ uint __cdecl PlayerCards_GetPatchCount(void)
 
 // 1426BB330  PlayerCards_GetPatchImageNameByRef  (playercards/playercards_data.cpp:63)
 
-char * __cdecl PlayerCards_GetPatchImageNameByRef(uint param_1)
+char * __cdecl PlayerCards_GetPatchImageNameByRef(uint refId)
 
 {
   char *pcVar1;
   
-  pcVar1 = PlayerCards_GetTableStringByRef("mp/emblemtable.csv",param_1,0,2);
+  pcVar1 = PlayerCards_GetTableStringByRef("mp/emblemtable.csv",refId,0,2);
   return pcVar1;
 }
 
@@ -81,16 +82,16 @@ char * __cdecl PlayerCards_GetPatchImageNameByRef(uint param_1)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-GfxImage * __cdecl PlayerCards_GetPatchImageByRef(uint param_1)
+GfxImage * __cdecl PlayerCards_GetPatchImageByRef(uint refId)
 
 {
-  char *pcVar1;
-  GfxImage *pGVar2;
+  char *imageName;
+  GfxImage *pGVar1;
   
-  pcVar1 = PlayerCards_GetTableStringByRef("mp/emblemtable.csv",param_1,0,2);
-  if ((pcVar1 != (char *)0x0) && (*pcVar1 != '\0')) {
-    pGVar2 = Image_Register(pcVar1,IMAGE_TRACK_UI);
-    return pGVar2;
+  imageName = PlayerCards_GetTableStringByRef("mp/emblemtable.csv",refId,0,2);
+  if ((imageName != (char *)0x0) && (*imageName != '\0')) {
+    pGVar1 = Image_Register(imageName,IMAGE_TRACK_UI);
+    return pGVar1;
   }
   return (GfxImage *)0x0;
 }
@@ -98,37 +99,37 @@ GfxImage * __cdecl PlayerCards_GetPatchImageByRef(uint param_1)
 
 // 1426BB350  PlayerCards_GetPatchNameByRef  (playercards/playercards_data.cpp:82)
 
-char * __cdecl PlayerCards_GetPatchNameByRef(uint param_1)
+char * __cdecl PlayerCards_GetPatchNameByRef(uint refId)
 
 {
   char *pcVar1;
   
-  pcVar1 = PlayerCards_GetTableStringByRef("mp/emblemtable.csv",param_1,0,3);
+  pcVar1 = PlayerCards_GetTableStringByRef("mp/emblemtable.csv",refId,0,3);
   return pcVar1;
 }
 
 
 // 1426BB1D0  PlayerCards_GetPatchCategoryByRef  (playercards/playercards_data.cpp:88)
 
-char * __cdecl PlayerCards_GetPatchCategoryByRef(uint param_1)
+char * __cdecl PlayerCards_GetPatchCategoryByRef(uint refId)
 
 {
   char *pcVar1;
   
-  pcVar1 = PlayerCards_GetTableStringByRef("mp/emblemtable.csv",param_1,0,4);
+  pcVar1 = PlayerCards_GetTableStringByRef("mp/emblemtable.csv",refId,0,4);
   return pcVar1;
 }
 
 
 // 1426BB190  PlayerCards_GetEntitlementID  (playercards/playercards_data.cpp:93)
 
-uint __cdecl PlayerCards_GetEntitlementID(uint param_1)
+uint __cdecl PlayerCards_GetEntitlementID(uint refId)
 
 {
   uint uVar1;
   char *_Str;
   
-  _Str = PlayerCards_GetTableStringByRef("mp/emblemtable.csv",param_1,0,5);
+  _Str = PlayerCards_GetTableStringByRef("mp/emblemtable.csv",refId,0,5);
                     /* WARNING: Could not recover jumptable at 0x0001426bb1b2. Too many branches */
                     /* WARNING: Treating indirect jump as call */
   uVar1 = atoi(_Str);
@@ -138,7 +139,7 @@ uint __cdecl PlayerCards_GetEntitlementID(uint param_1)
 
 // 1426BB280  PlayerCards_GetPatchHideUnlessUnlocked  (playercards/playercards_data.cpp:100)
 
-bool __cdecl PlayerCards_GetPatchHideUnlessUnlocked(uint param_1)
+bool __cdecl PlayerCards_GetPatchHideUnlessUnlocked(uint refId)
 
 {
   char cVar1;
@@ -146,7 +147,7 @@ bool __cdecl PlayerCards_GetPatchHideUnlessUnlocked(uint param_1)
   longlong lVar3;
   longlong lVar4;
   
-  pcVar2 = PlayerCards_GetTableStringByRef("mp/emblemtable.csv",param_1,0,6);
+  pcVar2 = PlayerCards_GetTableStringByRef("mp/emblemtable.csv",refId,0,6);
   lVar3 = 0;
   do {
     cVar1 = (&s_TRUE)[lVar3];
@@ -181,12 +182,12 @@ uint __cdecl PlayerCards_GetBackgroundCount(void)
 
 // 1426BB170  PlayerCards_GetBackgroundImageNameByRef  (playercards/playercards_data.cpp:113)
 
-char * __cdecl PlayerCards_GetBackgroundImageNameByRef(uint param_1)
+char * __cdecl PlayerCards_GetBackgroundImageNameByRef(uint refId)
 
 {
   char *pcVar1;
   
-  pcVar1 = PlayerCards_GetTableStringByRef("mp/callingCards.csv",param_1,0,2);
+  pcVar1 = PlayerCards_GetTableStringByRef("mp/callingCards.csv",refId,0,2);
   return pcVar1;
 }
 
@@ -196,16 +197,16 @@ char * __cdecl PlayerCards_GetBackgroundImageNameByRef(uint param_1)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-GfxImage * __cdecl PlayerCards_GetBackgroundImageByRef(uint param_1)
+GfxImage * __cdecl PlayerCards_GetBackgroundImageByRef(uint refId)
 
 {
-  char *pcVar1;
-  GfxImage *pGVar2;
+  char *imageName;
+  GfxImage *pGVar1;
   
-  pcVar1 = PlayerCards_GetTableStringByRef("mp/callingCards.csv",param_1,0,2);
-  if ((pcVar1 != (char *)0x0) && (*pcVar1 != '\0')) {
-    pGVar2 = Image_Register(pcVar1,IMAGE_TRACK_UI);
-    return pGVar2;
+  imageName = PlayerCards_GetTableStringByRef("mp/callingCards.csv",refId,0,2);
+  if ((imageName != (char *)0x0) && (*imageName != '\0')) {
+    pGVar1 = Image_Register(imageName,IMAGE_TRACK_UI);
+    return pGVar1;
   }
   return (GfxImage *)0x0;
 }
@@ -213,7 +214,7 @@ GfxImage * __cdecl PlayerCards_GetBackgroundImageByRef(uint param_1)
 
 // 1426BB0C0  PlayerCards_GetBackgroundHideUnlessUnlocked  (playercards/playercards_data.cpp:132)
 
-bool __cdecl PlayerCards_GetBackgroundHideUnlessUnlocked(uint param_1)
+bool __cdecl PlayerCards_GetBackgroundHideUnlessUnlocked(uint refId)
 
 {
   char cVar1;
@@ -221,7 +222,7 @@ bool __cdecl PlayerCards_GetBackgroundHideUnlessUnlocked(uint param_1)
   longlong lVar3;
   longlong lVar4;
   
-  pcVar2 = PlayerCards_GetTableStringByRef("mp/callingCards.csv",param_1,0,6);
+  pcVar2 = PlayerCards_GetTableStringByRef("mp/callingCards.csv",refId,0,6);
   lVar3 = 0;
   do {
     cVar1 = (&s_TRUE)[lVar3];

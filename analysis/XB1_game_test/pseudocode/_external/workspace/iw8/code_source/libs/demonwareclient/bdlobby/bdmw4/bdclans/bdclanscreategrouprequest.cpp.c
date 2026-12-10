@@ -4,8 +4,8 @@
 
 bdClansCreateGroupRequest * __thiscall
 bdClansCreateGroupRequest::bdClansCreateGroupRequest
-          (bdClansCreateGroupRequest *this,ushort param_1,char *param_2,char *param_3,ushort param_4
-          ,ulong64 param_5,ushort param_6)
+          (bdClansCreateGroupRequest *this,ushort kind,char *name,char *uniqueTag,ushort rootKind,
+          ulong64 rootID,ushort privacyLevel)
 
 {
   int in_stack_00000040;
@@ -16,7 +16,7 @@ bdClansCreateGroupRequest::bdClansCreateGroupRequest
     *(undefined4 *)&this->field_0x2b0 = 0;
   }
   bdClansGroupInfo::bdClansGroupInfo
-            ((bdClansGroupInfo *)this,param_1,0,param_2,param_3,param_6,param_4,param_5);
+            ((bdClansGroupInfo *)this,kind,0,name,uniqueTag,privacyLevel,rootKind,rootID);
   *(undefined ***)this = &_vftable__for__bdStructBufferSerializable__;
   *(undefined ***)(&this->field_0x8 + *(int *)(*(longlong *)&this->field_0x8 + 4)) =
        &_vftable__for__bdReferencable__;
@@ -28,22 +28,22 @@ bdClansCreateGroupRequest::bdClansCreateGroupRequest
 
 bool __thiscall
 bdClansCreateGroupRequest::serialize
-          (bdClansCreateGroupRequest *this,bdStructBufferSerializer *param_1)
+          (bdClansCreateGroupRequest *this,bdStructBufferSerializer *serializer)
 
 {
   bool bVar1;
   
-  bVar1 = bdStructBufferSerializer::writeUInt16(param_1,1,*(ushort *)&this->field_0x10);
+  bVar1 = bdStructBufferSerializer::writeUInt16(serializer,1,*(ushort *)&this->field_0x10);
   if (bVar1) {
-    bVar1 = bdStructBufferSerializer::writeUInt16(param_1,3,*(ushort *)&this->field_0x20);
+    bVar1 = bdStructBufferSerializer::writeUInt16(serializer,3,*(ushort *)&this->field_0x20);
     if (bVar1) {
-      bVar1 = bdStructBufferSerializer::writeUInt64(param_1,4,*(ulong64 *)&this->field_0x28);
+      bVar1 = bdStructBufferSerializer::writeUInt64(serializer,4,*(ulong64 *)&this->field_0x28);
       if (bVar1) {
-        bVar1 = bdStructBufferSerializer::writeString(param_1,5,&this->field_0x30,0xff);
+        bVar1 = bdStructBufferSerializer::writeString(serializer,5,&this->field_0x30,0xff);
         if (bVar1) {
-          bVar1 = bdStructBufferSerializer::writeUInt16(param_1,7,*(ushort *)&this->field_0x230);
+          bVar1 = bdStructBufferSerializer::writeUInt16(serializer,7,*(ushort *)&this->field_0x230);
           if (bVar1) {
-            bVar1 = bdStructBufferSerializer::writeString(param_1,0xc,&this->field_0x130,0xff);
+            bVar1 = bdStructBufferSerializer::writeString(serializer,0xc,&this->field_0x130,0xff);
             if (bVar1) {
               return true;
             }
@@ -60,7 +60,7 @@ bdClansCreateGroupRequest::serialize
 
 bool __thiscall
 bdClansCreateGroupRequest::deserialize
-          (bdClansCreateGroupRequest *this,bdStructBufferDeserializer *param_1)
+          (bdClansCreateGroupRequest *this,bdStructBufferDeserializer *__formal)
 
 {
   bdHandleAssert(false,"false",

@@ -4,11 +4,11 @@
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-CgMissileSP * __thiscall CgMissileSP::CgMissileSP(CgMissileSP *this,LocalClientNum_t param_1)
+CgMissileSP * __thiscall CgMissileSP::CgMissileSP(CgMissileSP *this,LocalClientNum_t localClientNum)
 
 {
   BgMissile::BgMissile((BgMissile *)this);
-  *(LocalClientNum_t *)&this->field_0x18 = param_1;
+  *(LocalClientNum_t *)&this->field_0x18 = localClientNum;
   *(undefined ***)this = &_vftable_;
   *(undefined4 *)&this->field_0x1c = 0x1000000;
   this->field_0xb = 1;
@@ -61,14 +61,14 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __thiscall CgMissileSP::ShouldImpactBounceCopySurfaceFlags(CgMissileSP *this,int param_1)
+bool __thiscall CgMissileSP::ShouldImpactBounceCopySurfaceFlags(CgMissileSP *this,int entNum)
 
 {
   centity_t *pcVar1;
   entityType_s eVar2;
   uint uVar3;
   
-  if (0x7ff < (uint)param_1) {
+  if (0x7ff < (uint)entNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_missile_sp.cpp",0x25,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entNum ) < (unsigned)( ( 2048 ) )",
@@ -95,13 +95,13 @@ bool __thiscall CgMissileSP::ShouldImpactBounceCopySurfaceFlags(CgMissileSP *thi
                        ASSERT_TYPE_ASSERT,"(ms_entitySystemArray[localClientNum])",
                        "%s\n\tTrying to access unallocated entity system for localClientNum %d\n");
   }
-  if (0x7ff < (uint)param_1) {
+  if (0x7ff < (uint)entNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x206,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entityIndex ) < (unsigned)( (( 2048 ) + 0) )"
                        ,"entityIndex doesn\'t index MAX_LOCAL_CENTITIES\n\t%i not in [0, %i)");
   }
-  pcVar1 = CgEntitySystem::ms_entitySystemArray[(int)uVar3]->m_entities + param_1;
+  pcVar1 = CgEntitySystem::ms_entitySystemArray[(int)uVar3]->m_entities + entNum;
   if (((pcVar1 != (centity_t *)0x0) && ((pcVar1->flags & 1) != 0)) &&
      ((eVar2 = (pcVar1->nextState).eType, eVar2 == ET_PLAYER || (eVar2 == ET_ACTOR)))) {
     return true;
@@ -118,8 +118,8 @@ bool __thiscall CgMissileSP::ShouldImpactBounceCopySurfaceFlags(CgMissileSP *thi
 
 void __thiscall
 CgMissileSP::AddMissileTrajectoryEvent
-          (CgMissileSP *this,BgEntityData *param_1,vec3_t *param_2,ushort param_3,
-          scr_string_t param_4)
+          (CgMissileSP *this,BgEntityData *entityData,vec3_t *hitPos,ushort hitEntNum,
+          scr_string_t hitPartName)
 
 {
   return;

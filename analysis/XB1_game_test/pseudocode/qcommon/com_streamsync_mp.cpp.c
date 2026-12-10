@@ -17,10 +17,10 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 // 1413BF010  Com_StreamSync_SetEnabled  (qcommon/com_streamsync_mp.cpp:79)
 // global s_streamSyncEnabled 14cdc15a0 HighGlobal bool (1)
 
-void __cdecl Com_StreamSync_SetEnabled(bool param_1)
+void __cdecl Com_StreamSync_SetEnabled(bool enabled)
 
 {
-  s_streamSyncEnabled = param_1;
+  s_streamSyncEnabled = enabled;
   return;
 }
 
@@ -54,13 +54,13 @@ bool __cdecl Com_StreamSync_IsEnabled(void)
 
 /* WARNING: Enum "StreamSyncClientType": Some values do not have unique names */
 
-uint __cdecl Com_StreamSync_GetBitCount(StreamSyncClientType param_1)
+uint __cdecl Com_StreamSync_GetBitCount(StreamSyncClientType clientStreamType)
 
 {
   uint uVar1;
   undefined7 in_register_00000009;
   
-  uVar1 = (uint)CONCAT71(in_register_00000009,param_1);
+  uVar1 = (uint)CONCAT71(in_register_00000009,clientStreamType);
   if (5 < uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_streamsync_mp.cpp",0x62,
@@ -78,13 +78,13 @@ uint __cdecl Com_StreamSync_GetBitCount(StreamSyncClientType param_1)
 
 /* WARNING: Enum "StreamSyncClientType": Some values do not have unique names */
 
-uint __cdecl Com_StreamSync_GetModelLimit(StreamSyncClientType param_1)
+uint __cdecl Com_StreamSync_GetModelLimit(StreamSyncClientType clientStreamType)
 
 {
   uint uVar1;
   undefined7 in_register_00000009;
   
-  uVar1 = (uint)CONCAT71(in_register_00000009,param_1);
+  uVar1 = (uint)CONCAT71(in_register_00000009,clientStreamType);
   if (5 < uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_streamsync_mp.cpp",0x69,
@@ -102,13 +102,13 @@ uint __cdecl Com_StreamSync_GetModelLimit(StreamSyncClientType param_1)
 
 /* WARNING: Enum "StreamSyncClientType": Some values do not have unique names */
 
-char * __cdecl Com_StreamSync_GetTypeName(StreamSyncClientType param_1)
+char * __cdecl Com_StreamSync_GetTypeName(StreamSyncClientType clientStreamType)
 
 {
   uint uVar1;
   undefined7 in_register_00000009;
   
-  uVar1 = (uint)CONCAT71(in_register_00000009,param_1);
+  uVar1 = (uint)CONCAT71(in_register_00000009,clientStreamType);
   if (5 < uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_streamsync_mp.cpp",0x70,
@@ -127,13 +127,13 @@ char * __cdecl Com_StreamSync_GetTypeName(StreamSyncClientType param_1)
 /* WARNING: Enum "StreamSyncClientType": Some values do not have unique names */
 
 StreamSyncClientType __cdecl
-Com_StreamSync_GetStreamTypeForCustomization(CustomizationModelType param_1)
+Com_StreamSync_GetStreamTypeForCustomization(CustomizationModelType customizationType)
 
 {
   int iVar1;
   undefined7 in_register_00000009;
   
-  iVar1 = (int)CONCAT71(in_register_00000009,param_1);
+  iVar1 = (int)CONCAT71(in_register_00000009,customizationType);
   if (iVar1 == 0) {
     return STREAM_SYNC_CLIENT_TYPE_FIRST_WORLD_MODEL;
   }
@@ -153,28 +153,29 @@ Com_StreamSync_GetStreamTypeForCustomization(CustomizationModelType param_1)
 // global DVARINT_com_maxStreamedClientsCp 14cdca228 HighGlobal dvar_t * (8)
 // global DVARINT_com_maxStreamedClientsMp 14cdca210 HighGlobal dvar_t * (8)
 
-uint __cdecl Com_StreamSync_GetMaxStreamedClients(GameModeType param_1,uint param_2)
+uint __cdecl
+Com_StreamSync_GetMaxStreamedClients(GameModeType currentGamemode,uint serverClientCount)
 
 {
-  dvar_t *pdVar1;
+  dvar_t *dvar;
   
-  pdVar1 = DVARINT_com_maxStreamedClientsCp;
-  if ((param_1 != CP) && (pdVar1 = DVARINT_com_maxStreamedClientsMp, param_1 != MP)) {
+  dvar = DVARINT_com_maxStreamedClientsCp;
+  if ((currentGamemode != CP) && (dvar = DVARINT_com_maxStreamedClientsMp, currentGamemode != MP)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_streamsync_mp.cpp",0x93,
                        ASSERT_TYPE_ASSERT,"(currentGamemode == GameModeType::MP)","%s");
   }
-  if (pdVar1 == (dvar_t *)0x0) {
+  if (dvar == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
-  Dvar_CheckFrontendServerThread(pdVar1);
-  if ((pdVar1->current).unsignedInt < param_2) {
-    param_2 = (pdVar1->current).unsignedInt;
+  Dvar_CheckFrontendServerThread(dvar);
+  if ((dvar->current).unsignedInt < serverClientCount) {
+    serverClientCount = (dvar->current).unsignedInt;
   }
-  if (param_2 < 0x15) {
-    return param_2;
+  if (serverClientCount < 0x15) {
+    return serverClientCount;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_streamsync_mp.cpp",0x98,
@@ -190,16 +191,16 @@ uint __cdecl Com_StreamSync_GetMaxStreamedClients(GameModeType param_1,uint para
 
 uint __cdecl
 Com_StreamSync_GetMaxStreamedCharacters
-          (GameModeType param_1,StreamSyncClientType param_2,uint param_3)
+          (GameModeType currentGamemode,StreamSyncClientType streamSyncType,uint serverClientCount)
 
 {
-  dvar_t *pdVar1;
+  dvar_t *dvar;
+  uint uVar1;
   uint uVar2;
-  uint uVar3;
   undefined7 in_register_00000011;
   
-  uVar3 = (uint)CONCAT71(in_register_00000011,param_2);
-  if (5 < uVar3) {
+  uVar2 = (uint)CONCAT71(in_register_00000011,streamSyncType);
+  if (5 < uVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_streamsync_mp.cpp",0xb5,
                        ASSERT_TYPE_ASSERT,
@@ -207,33 +208,34 @@ Com_StreamSync_GetMaxStreamedCharacters
                        "streamSyncType doesn\'t index STREAM_SYNC_CLIENT_TYPE_COUNT\n\t%i not in [0, %i)"
                       );
   }
-  if ((uVar3 != 0) && (uVar3 != 1)) {
-    if (uVar3 == 2) {
-      pdVar1 = DVARINT_com_maxStreamedAgentsCp;
-      if ((param_1 != CP) && (pdVar1 = DVARINT_com_maxStreamedAgentsMp, param_1 != MP)) {
+  if ((uVar2 != 0) && (uVar2 != 1)) {
+    if (uVar2 == 2) {
+      dvar = DVARINT_com_maxStreamedAgentsCp;
+      if ((currentGamemode != CP) && (dvar = DVARINT_com_maxStreamedAgentsMp, currentGamemode != MP)
+         ) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_streamsync_mp.cpp",
                            0xa8,ASSERT_TYPE_ASSERT,"(currentGamemode == GameModeType::MP)","%s");
       }
-      if (pdVar1 == (dvar_t *)0x0) {
+      if (dvar == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                            ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration"
                           );
       }
-      Dvar_CheckFrontendServerThread(pdVar1);
-      uVar3 = (pdVar1->current).unsignedInt;
-      if (8 < uVar3) {
+      Dvar_CheckFrontendServerThread(dvar);
+      uVar2 = (dvar->current).unsignedInt;
+      if (8 < uVar2) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_streamsync_mp.cpp",
                            0xac,ASSERT_TYPE_ASSERT,"( maxStreamedAgents ) <= ( (8) )",
                            "%s <= %s\n\t%i, %i");
       }
-      uVar2 = Com_StreamSync_GetMaxStreamedClients(param_1,param_3);
-      uVar3 = uVar3 + uVar2;
+      uVar1 = Com_StreamSync_GetMaxStreamedClients(currentGamemode,serverClientCount);
+      uVar2 = uVar2 + uVar1;
       goto LAB_1413be930;
     }
-    if (uVar3 != 3) {
+    if (uVar2 != 3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_streamsync_mp.cpp",0xd1
                          ,ASSERT_TYPE_ASSERT,"",
@@ -241,13 +243,13 @@ Com_StreamSync_GetMaxStreamedCharacters
                         );
     }
   }
-  uVar3 = Com_StreamSync_GetMaxStreamedClients(param_1,param_3);
+  uVar2 = Com_StreamSync_GetMaxStreamedClients(currentGamemode,serverClientCount);
 LAB_1413be930:
-  uVar2 = 0x14;
-  if ((int)uVar3 < 0x14) {
-    uVar2 = uVar3;
+  uVar1 = 0x14;
+  if ((int)uVar2 < 0x14) {
+    uVar1 = uVar2;
   }
-  return uVar2;
+  return uVar1;
 }
 
 
@@ -257,7 +259,7 @@ LAB_1413be930:
 // global DVARBOOL_com_maxStreamedModelsForLargePlayerCountEnabled 14cdca268 HighGlobal dvar_t * (8)
 // global DVARINT_com_maxStreamedHeadsForLargePlayerCounts 14cdca250 HighGlobal dvar_t * (8)
 
-uint __cdecl Com_StreamSync_GetMaxHeads(GameModeType param_1,uint param_2)
+uint __cdecl Com_StreamSync_GetMaxHeads(GameModeType currentGamemode,uint serverClientCount)
 
 {
   uint uVar1;
@@ -267,7 +269,7 @@ uint __cdecl Com_StreamSync_GetMaxHeads(GameModeType param_1,uint param_2)
   
   pdVar3 = DVARINT_com_maxStreamedHeadsCp;
   pdVar2 = DVARINT_com_maxStreamedHeadsMp;
-  if (param_1 == CP) {
+  if (currentGamemode == CP) {
     if (DVARINT_com_maxStreamedHeadsCp == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -277,7 +279,7 @@ uint __cdecl Com_StreamSync_GetMaxHeads(GameModeType param_1,uint param_2)
     uVar4 = (pdVar3->current).unsignedInt;
   }
   else {
-    if (param_1 != MP) {
+    if (currentGamemode != MP) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_streamsync_mp.cpp",0xe7
                          ,ASSERT_TYPE_ASSERT,"(currentGamemode == GameModeType::MP)","%s");
@@ -298,7 +300,7 @@ uint __cdecl Com_StreamSync_GetMaxHeads(GameModeType param_1,uint param_2)
     Dvar_CheckFrontendServerThread(DVARBOOL_com_maxStreamedModelsForLargePlayerCountEnabled);
     pdVar2 = DVARINT_com_maxStreamedHeadsForLargePlayerCounts;
     uVar4 = uVar1;
-    if (((pdVar3->current).enabled != false) && (0x14 < param_2)) {
+    if (((pdVar3->current).enabled != false) && (0x14 < serverClientCount)) {
       if (DVARINT_com_maxStreamedHeadsForLargePlayerCounts == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -329,7 +331,7 @@ uint __cdecl Com_StreamSync_GetMaxHeads(GameModeType param_1,uint param_2)
 // global DVARBOOL_com_maxStreamedModelsForLargePlayerCountEnabled 14cdca268 HighGlobal dvar_t * (8)
 // global DVARINT_com_maxStreamedBodiesForLargePlayerCounts 14cdca258 HighGlobal dvar_t * (8)
 
-uint __cdecl Com_StreamSync_GetMaxBodies(GameModeType param_1,uint param_2)
+uint __cdecl Com_StreamSync_GetMaxBodies(GameModeType currentGamemode,uint serverClientCount)
 
 {
   uint uVar1;
@@ -339,7 +341,7 @@ uint __cdecl Com_StreamSync_GetMaxBodies(GameModeType param_1,uint param_2)
   
   pdVar3 = DVARINT_com_maxStreamedBodiesCp;
   pdVar2 = DVARINT_com_maxStreamedBodiesMp;
-  if (param_1 == CP) {
+  if (currentGamemode == CP) {
     if (DVARINT_com_maxStreamedBodiesCp == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -349,7 +351,7 @@ uint __cdecl Com_StreamSync_GetMaxBodies(GameModeType param_1,uint param_2)
     uVar4 = (pdVar3->current).unsignedInt;
   }
   else {
-    if (param_1 != MP) {
+    if (currentGamemode != MP) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_streamsync_mp.cpp",
                          0x101,ASSERT_TYPE_ASSERT,"(currentGamemode == GameModeType::MP)","%s");
@@ -370,7 +372,7 @@ uint __cdecl Com_StreamSync_GetMaxBodies(GameModeType param_1,uint param_2)
     Dvar_CheckFrontendServerThread(DVARBOOL_com_maxStreamedModelsForLargePlayerCountEnabled);
     pdVar2 = DVARINT_com_maxStreamedBodiesForLargePlayerCounts;
     uVar4 = uVar1;
-    if (((pdVar3->current).enabled != false) && (0x14 < param_2)) {
+    if (((pdVar3->current).enabled != false) && (0x14 < serverClientCount)) {
       if (DVARINT_com_maxStreamedBodiesForLargePlayerCounts == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -401,7 +403,7 @@ uint __cdecl Com_StreamSync_GetMaxBodies(GameModeType param_1,uint param_2)
 // global DVARBOOL_com_maxStreamedModelsForLargePlayerCountEnabled 14cdca268 HighGlobal dvar_t * (8)
 // global DVARINT_com_maxStreamedViewWeaponsForLargePlayerCounts 14cdca260 HighGlobal dvar_t * (8)
 
-uint __cdecl Com_StreamSync_GetMaxViewWeapons(GameModeType param_1,uint param_2)
+uint __cdecl Com_StreamSync_GetMaxViewWeapons(GameModeType currentGamemode,uint serverClientCount)
 
 {
   uint uVar1;
@@ -411,7 +413,7 @@ uint __cdecl Com_StreamSync_GetMaxViewWeapons(GameModeType param_1,uint param_2)
   
   pdVar3 = DVARINT_com_maxStreamedViewWeaponsCp;
   pdVar2 = DVARINT_com_maxStreamedViewWeaponsMp;
-  if (param_1 == CP) {
+  if (currentGamemode == CP) {
     if (DVARINT_com_maxStreamedViewWeaponsCp == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -421,7 +423,7 @@ uint __cdecl Com_StreamSync_GetMaxViewWeapons(GameModeType param_1,uint param_2)
     uVar4 = (pdVar3->current).unsignedInt;
   }
   else {
-    if (param_1 != MP) {
+    if (currentGamemode != MP) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_streamsync_mp.cpp",
                          0x141,ASSERT_TYPE_ASSERT,"(currentGamemode == GameModeType::MP)","%s");
@@ -442,7 +444,7 @@ uint __cdecl Com_StreamSync_GetMaxViewWeapons(GameModeType param_1,uint param_2)
     Dvar_CheckFrontendServerThread(DVARBOOL_com_maxStreamedModelsForLargePlayerCountEnabled);
     pdVar2 = DVARINT_com_maxStreamedViewWeaponsForLargePlayerCounts;
     uVar4 = uVar1;
-    if (((pdVar3->current).enabled != false) && (0x14 < param_2)) {
+    if (((pdVar3->current).enabled != false) && (0x14 < serverClientCount)) {
       if (DVARINT_com_maxStreamedViewWeaponsForLargePlayerCounts == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -475,44 +477,48 @@ uint __cdecl Com_StreamSync_GetMaxViewWeapons(GameModeType param_1,uint param_2)
 
 /* WARNING: Enum "StreamSyncClientType": Some values do not have unique names */
 
-uint __cdecl Com_StreamSync_GetMaxEntryCount(StreamSyncClientType param_1,uint param_2,uint param_3)
+uint __cdecl
+Com_StreamSync_GetMaxEntryCount
+          (StreamSyncClientType streamType,uint serverClientCount,uint localClientCount)
 
 {
   dvar_t *pdVar1;
-  GameModeType GVar2;
+  GameModeType currentGamemode;
+  uint uVar2;
   uint uVar3;
   uint uVar4;
-  uint uVar5;
   undefined7 in_register_00000009;
   
-  GVar2 = Com_GameMode_GetActiveGameMode();
-  switch((int)CONCAT71(in_register_00000009,param_1)) {
+  currentGamemode = Com_GameMode_GetActiveGameMode();
+  switch((int)CONCAT71(in_register_00000009,streamType)) {
   case 0:
-    uVar3 = Com_StreamSync_GetMaxStreamedCharacters
-                      (GVar2,STREAM_SYNC_CLIENT_TYPE_FIRST_WORLD_MODEL,param_2);
-    uVar4 = Com_StreamSync_GetMaxHeads(GVar2,param_2);
+    uVar2 = Com_StreamSync_GetMaxStreamedCharacters
+                      (currentGamemode,STREAM_SYNC_CLIENT_TYPE_FIRST_WORLD_MODEL,serverClientCount);
+    uVar3 = Com_StreamSync_GetMaxHeads(currentGamemode,serverClientCount);
     goto LAB_1413bdded;
   case 1:
-    uVar3 = Com_StreamSync_GetMaxStreamedCharacters(GVar2,STREAM_SYNC_CLIENT_TYPE_BODY,param_2);
-    uVar4 = Com_StreamSync_GetMaxBodies(GVar2,param_2);
+    uVar2 = Com_StreamSync_GetMaxStreamedCharacters
+                      (currentGamemode,STREAM_SYNC_CLIENT_TYPE_BODY,serverClientCount);
+    uVar3 = Com_StreamSync_GetMaxBodies(currentGamemode,serverClientCount);
 LAB_1413bdded:
-    uVar5 = 0x14;
-    if (uVar3 < 0x15) {
-      uVar5 = uVar3;
+    uVar4 = 0x14;
+    if (uVar2 < 0x15) {
+      uVar4 = uVar2;
     }
-    uVar3 = uVar5 * 2 + 8;
-    if (uVar3 < uVar4) {
-      uVar4 = uVar3;
+    uVar2 = uVar4 * 2 + 8;
+    if (uVar2 < uVar3) {
+      uVar3 = uVar2;
     }
-    if (uVar4 < uVar3) {
-      uVar3 = uVar4;
+    if (uVar3 < uVar2) {
+      uVar2 = uVar3;
     }
     break;
   case 2:
-    uVar4 = Com_StreamSync_GetMaxStreamedCharacters
-                      (GVar2,STREAM_SYNC_CLIENT_TYPE_LAST_WORLD_MODEL,param_2);
+    uVar3 = Com_StreamSync_GetMaxStreamedCharacters
+                      (currentGamemode,STREAM_SYNC_CLIENT_TYPE_LAST_WORLD_MODEL,serverClientCount);
     pdVar1 = DVARINT_com_maxStreamedWeaponsCp;
-    if ((GVar2 != CP) && (pdVar1 = DVARINT_com_maxStreamedWeaponsMp, GVar2 != MP)) {
+    if ((currentGamemode != CP) &&
+       (pdVar1 = DVARINT_com_maxStreamedWeaponsMp, currentGamemode != MP)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_streamsync_mp.cpp",
                          0x11b,ASSERT_TYPE_ASSERT,"(currentGamemode == GameModeType::MP)","%s");
@@ -523,31 +529,32 @@ LAB_1413bdded:
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(pdVar1);
-    uVar5 = (pdVar1->current).unsignedInt;
-    if (0x40 < uVar5) {
+    uVar4 = (pdVar1->current).unsignedInt;
+    if (0x40 < uVar4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_streamsync_mp.cpp",
                          0x11f,ASSERT_TYPE_ASSERT,
                          "( maxWeapons ) <= ( ( ((2) * (((1 >= 200) ? 1 : 200) <= (20) ? ((1 >= 200) ? 1 : 200) : (20)) + 16 + (8)) ) )"
                          ,"%s <= %s\n\t%i, %i");
     }
-    uVar3 = 0x14;
-    if (uVar4 < 0x15) {
-      uVar3 = uVar4;
+    uVar2 = 0x14;
+    if (uVar3 < 0x15) {
+      uVar2 = uVar3;
     }
-    uVar3 = uVar3 * 2 + 0x18;
-    if (uVar3 < uVar5) {
-      uVar5 = uVar3;
+    uVar2 = uVar2 * 2 + 0x18;
+    if (uVar2 < uVar4) {
+      uVar4 = uVar2;
     }
-    if (uVar5 < uVar3) {
-      uVar3 = uVar5;
+    if (uVar4 < uVar2) {
+      uVar2 = uVar4;
     }
     break;
   case 3:
-    uVar4 = Com_StreamSync_GetMaxStreamedCharacters
-                      (GVar2,STREAM_SYNC_CLIENT_TYPE_FIRST_VIEW_MODEL,param_2);
+    uVar3 = Com_StreamSync_GetMaxStreamedCharacters
+                      (currentGamemode,STREAM_SYNC_CLIENT_TYPE_FIRST_VIEW_MODEL,serverClientCount);
     pdVar1 = DVARINT_com_maxStreamedViewArmsCp;
-    if ((GVar2 != CP) && (pdVar1 = DVARINT_com_maxStreamedViewArmsMp, GVar2 != MP)) {
+    if ((currentGamemode != CP) &&
+       (pdVar1 = DVARINT_com_maxStreamedViewArmsMp, currentGamemode != MP)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_streamsync_mp.cpp",
                          0x12e,ASSERT_TYPE_ASSERT,"(currentGamemode == GameModeType::MP)","%s");
@@ -558,56 +565,57 @@ LAB_1413bdded:
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(pdVar1);
-    uVar5 = (pdVar1->current).unsignedInt;
-    if (0x14 < uVar5) {
+    uVar4 = (pdVar1->current).unsignedInt;
+    if (0x14 < uVar4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_streamsync_mp.cpp",
                          0x132,ASSERT_TYPE_ASSERT,
                          "( maxViewArms ) <= ( ((((1 >= 200) ? 1 : 200) <= (20) ? ((1 >= 200) ? 1 : 200) : (20))) )"
                          ,"%s <= %s\n\t%i, %i");
     }
-    uVar3 = 0x14;
-    if (uVar4 < 0x15) {
-      uVar3 = uVar4;
+    uVar2 = 0x14;
+    if (uVar3 < 0x15) {
+      uVar2 = uVar3;
     }
-    if (uVar3 < uVar5) {
-      uVar5 = uVar3;
+    if (uVar2 < uVar4) {
+      uVar4 = uVar2;
     }
-    if (uVar5 == 0) {
+    if (uVar4 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_streamsync_mp.cpp",
                          0x186,ASSERT_TYPE_ASSERT,"( ( maxItemCount >= MIN_VIEW_ARMS_STREAMED ) )",
                          "( maxItemCount ) = %i");
     }
-    uVar3 = uVar3 * 2 + 0x18;
-    if (uVar5 < uVar3) {
-      uVar3 = uVar5;
+    uVar2 = uVar2 * 2 + 0x18;
+    if (uVar4 < uVar2) {
+      uVar2 = uVar4;
     }
     break;
   case 4:
-    if ((int)param_3 < 1) {
-      param_3 = 1;
+    if ((int)localClientCount < 1) {
+      localClientCount = 1;
     }
-    uVar4 = (uint)(0x18 / (longlong)(int)param_3);
-    if (uVar4 < 7) {
+    uVar3 = (uint)(0x18 / (longlong)(int)localClientCount);
+    if (uVar3 < 7) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_streamsync_mp.cpp",
                          0x18c,ASSERT_TYPE_ASSERT,
                          "( ( maxItemCount >= MIN_VIEW_WEAPONS_STREAMED ) )","( maxItemCount ) = %i"
                         );
     }
-    uVar5 = Com_StreamSync_GetMaxViewWeapons(GVar2,param_2);
-    if (uVar4 < uVar5) {
-      uVar5 = uVar4;
+    uVar4 = Com_StreamSync_GetMaxViewWeapons(currentGamemode,serverClientCount);
+    if (uVar3 < uVar4) {
+      uVar4 = uVar3;
     }
-    uVar3 = 0x18;
-    if (uVar5 < 0x18) {
-      uVar3 = uVar5;
+    uVar2 = 0x18;
+    if (uVar4 < 0x18) {
+      uVar2 = uVar4;
     }
     break;
   case 5:
     pdVar1 = DVARINT_com_maxStreamedClientModelsCp;
-    if ((GVar2 != CP) && (pdVar1 = DVARINT_com_maxStreamedClientModelsMp, GVar2 != MP)) {
+    if ((currentGamemode != CP) &&
+       (pdVar1 = DVARINT_com_maxStreamedClientModelsMp, currentGamemode != MP)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_streamsync_mp.cpp",
                          0x15b,ASSERT_TYPE_ASSERT,"(currentGamemode == GameModeType::MP)","%s");
@@ -618,26 +626,26 @@ LAB_1413bdded:
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(pdVar1);
-    uVar4 = (pdVar1->current).unsignedInt;
-    if (0x20 < uVar4) {
+    uVar3 = (pdVar1->current).unsignedInt;
+    if (0x20 < uVar3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_streamsync_mp.cpp",
                          0x15f,ASSERT_TYPE_ASSERT,"( maxClientModels ) <= ( (32) )",
                          "%s <= %s\n\t%i, %i");
     }
-    if (0x20 < (int)uVar4) {
-      uVar4 = 0x20;
+    if (0x20 < (int)uVar3) {
+      uVar3 = 0x20;
     }
-    if (uVar4 == 0) {
+    if (uVar3 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_streamsync_mp.cpp",
                          0x193,ASSERT_TYPE_ASSERT,
                          "( ( maxItemCount >= MIN_CLIENTMODELS_STREAMED ) )","( maxItemCount ) = %i"
                         );
     }
-    uVar3 = 0x20;
-    if (uVar4 < 0x20) {
-      uVar3 = uVar4;
+    uVar2 = 0x20;
+    if (uVar3 < 0x20) {
+      uVar2 = uVar3;
     }
     break;
   default:
@@ -645,8 +653,8 @@ LAB_1413bdded:
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_streamsync_mp.cpp",0x198,
                        ASSERT_TYPE_ASSERT,"","Unhandled type");
   }
-  if (uVar3 < 0x41) {
-    return uVar3;
+  if (uVar2 < 0x41) {
+    return uVar2;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_streamsync_mp.cpp",0x19d,
@@ -660,12 +668,13 @@ LAB_1413bdded:
 
 /* WARNING: Enum "StreamSyncClientType": Some values do not have unique names */
 
-uint __cdecl Com_StreamSync_GetMaxWorldEntryCount(StreamSyncWorldType param_1,uint param_2)
+uint __cdecl
+Com_StreamSync_GetMaxWorldEntryCount(StreamSyncWorldType streamType,uint serverClientCount)
 
 {
   uint uVar1;
   
-  uVar1 = Com_StreamSync_GetMaxEntryCount(param_1,param_2,0);
+  uVar1 = Com_StreamSync_GetMaxEntryCount(streamType,serverClientCount,0);
   return uVar1;
 }
 
@@ -674,13 +683,13 @@ uint __cdecl Com_StreamSync_GetMaxWorldEntryCount(StreamSyncWorldType param_1,ui
 
 /* WARNING: Enum "StreamSyncClientType": Some values do not have unique names */
 
-ComStreamSyncEntryType __cdecl Com_StreamSyncEntry_GetType(StreamSyncClientType param_1)
+ComStreamSyncEntryType __cdecl Com_StreamSyncEntry_GetType(StreamSyncClientType type)
 
 {
   uint uVar1;
   undefined7 in_register_00000009;
   
-  uVar1 = (uint)CONCAT71(in_register_00000009,param_1);
+  uVar1 = (uint)CONCAT71(in_register_00000009,type);
   if (0x3ff < uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_streamsync_mp.cpp",0x1ad,
@@ -698,41 +707,41 @@ ComStreamSyncEntryType __cdecl Com_StreamSyncEntry_GetType(StreamSyncClientType 
 
 void __cdecl
 Com_StreamSyncEntry_DebugPrint
-          (char *param_1,uint param_2,ComStreamSyncEntry *param_3,StreamSyncClientType param_4)
+          (char *buf,uint bufSize,ComStreamSyncEntry *syncEntry,StreamSyncClientType type)
 
 {
-  char *pcVar1;
-  uint uVar2;
+  char *fmt;
+  uint uVar1;
   undefined7 in_register_00000089;
   
-  uVar2 = (uint)CONCAT71(in_register_00000089,param_4);
-  if (param_1 == (char *)0x0) {
+  uVar1 = (uint)CONCAT71(in_register_00000089,type);
+  if (buf == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_streamsync_mp.cpp",0x1b5,
                        ASSERT_TYPE_ASSERT,"( buf )","%s");
   }
-  if (0x3ff < uVar2) {
+  if (0x3ff < uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_streamsync_mp.cpp",0x1ad,
                        ASSERT_TYPE_ASSERT,"(unsigned)( type ) < (unsigned)( (1024) )",
                        "type doesn\'t index STREAM_SYNC_BODY_MODEL_COUNT\n\t%i not in [0, %i)");
   }
-  if (S_STREAM_SYNC_ENTRY_TYPES[(int)uVar2] == SINGLEMODEL) {
-    pcVar1 = "%d";
+  if (S_STREAM_SYNC_ENTRY_TYPES[(int)uVar1] == SINGLEMODEL) {
+    fmt = "%d";
   }
   else {
-    if (S_STREAM_SYNC_ENTRY_TYPES[(int)uVar2] != WEAPON) {
+    if (S_STREAM_SYNC_ENTRY_TYPES[(int)uVar1] != WEAPON) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_streamsync_mp.cpp",
                          0x1d1,ASSERT_TYPE_ASSERT,"","Unknown ComStreamSyncModelType : %d");
     }
     if (bg_lastParsedWeaponIndex != 0) {
-      BG_GetWeaponName(&param_3->weapon,param_1,param_2);
+      BG_GetWeaponName(&syncEntry->weapon,buf,bufSize);
       return;
     }
-    pcVar1 = "weaponIdx=%d";
+    fmt = "weaponIdx=%d";
   }
-  Com_sprintf(param_1,(ulonglong)param_2,pcVar1);
+  Com_sprintf(buf,(ulonglong)bufSize,fmt);
   return;
 }
 
@@ -743,14 +752,14 @@ Com_StreamSyncEntry_DebugPrint
 
 bool __cdecl
 Com_StreamSyncEntry_AreEqual
-          (ComStreamSyncEntry *param_1,ComStreamSyncEntry *param_2,StreamSyncClientType param_3)
+          (ComStreamSyncEntry *syncEntry1,ComStreamSyncEntry *syncEntry2,StreamSyncClientType type)
 
 {
   int iVar1;
   uint uVar2;
   undefined7 in_register_00000081;
   
-  uVar2 = (uint)CONCAT71(in_register_00000081,param_3);
+  uVar2 = (uint)CONCAT71(in_register_00000081,type);
   if (0x3ff < uVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_streamsync_mp.cpp",0x1ad,
@@ -763,9 +772,9 @@ Com_StreamSyncEntry_AreEqual
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_streamsync_mp.cpp",
                          0x1eb,ASSERT_TYPE_ASSERT,"","Unknown ComStreamSyncModelType : %d");
     }
-    iVar1 = memcmp(param_1,param_2,0x3c);
+    iVar1 = memcmp(syncEntry1,syncEntry2,0x3c);
     return iVar1 == 0;
   }
-  return param_1->singleModelIndex == param_2->singleModelIndex;
+  return syncEntry1->singleModelIndex == syncEntry2->singleModelIndex;
 }
 

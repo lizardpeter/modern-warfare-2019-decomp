@@ -11,7 +11,7 @@ bdPlatformThread * __thiscall bdPlatformThread::bdPlatformThread(bdPlatformThrea
 
 // 14372E750  allocateStackPointer  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdplatform/bdplatformthread/bdplatformthread.cpp:20)
 
-void * __cdecl bdPlatformThread::allocateStackPointer(void *param_1,uint param_2)
+void * __cdecl bdPlatformThread::allocateStackPointer(void *stackPointer,uint stackSize)
 
 {
   return (void *)0x0;
@@ -20,14 +20,14 @@ void * __cdecl bdPlatformThread::allocateStackPointer(void *param_1,uint param_2
 
 // 14372E760  getThreadName  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdplatform/bdplatformthread/bdplatformthread.cpp:30)
 
-bool __cdecl bdPlatformThread::getThreadName(void **param_1,char *param_2)
+bool __cdecl bdPlatformThread::getThreadName(void **handle,char *threadName)
 
 {
   bdHandleAssert(true,"s != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                  ,"bdStrlen",0x110,"null ptr in bdStrlen");
-  if (param_2 != (char *)0x0) {
-    *param_2 = '\0';
+  if (threadName != (char *)0x0) {
+    *threadName = '\0';
   }
   return false;
 }
@@ -35,7 +35,7 @@ bool __cdecl bdPlatformThread::getThreadName(void **param_1,char *param_2)
 
 // 14372E7C0  threadExit  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdplatform/bdplatformthread/bdplatformthread.cpp:41)
 
-void __cdecl bdPlatformThread::threadExit(uint param_1)
+void __cdecl bdPlatformThread::threadExit(uint ret)
 
 {
   return;

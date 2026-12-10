@@ -33,11 +33,12 @@ hkpRotationalConstraintData::hkpRotationalConstraintData(hkpRotationalConstraint
 
 void __thiscall
 hkpRotationalConstraintData::setInWorldSpace
-          (hkpRotationalConstraintData *this,hkQuaternionf *param_1,hkQuaternionf *param_2)
+          (hkpRotationalConstraintData *this,hkQuaternionf *bodyARotation,
+          hkQuaternionf *bodyBRotation)
 
 {
-  hkRotationImpl<float>::set(&(this->m_atoms).m_rotations.m_rotationA,param_1);
-  hkRotationImpl<float>::set(&(this->m_atoms).m_rotations.m_rotationB,param_2);
+  hkRotationImpl<float>::set(&(this->m_atoms).m_rotations.m_rotationA,bodyARotation);
+  hkRotationImpl<float>::set(&(this->m_atoms).m_rotations.m_rotationB,bodyBRotation);
   return;
 }
 
@@ -46,14 +47,13 @@ hkpRotationalConstraintData::setInWorldSpace
 // global g_vectorfConstants 1486ed080 HighGlobal __m128 (16)
 
 void __thiscall
-hkpRotationalConstraintData::setInBodySpace
-          (hkpRotationalConstraintData *this,hkQuaternionf *param_1)
+hkpRotationalConstraintData::setInBodySpace(hkpRotationalConstraintData *this,hkQuaternionf *aTb)
 
 {
   *(__m128 *)&(this->m_atoms).m_rotations.m_rotationA = g_vectorfConstants[0x20];
   *(__m128 *)&(this->m_atoms).m_rotations.m_rotationA.field_0x10 = g_vectorfConstants[0x21];
   *(__m128 *)&(this->m_atoms).m_rotations.m_rotationA.field_0x20 = g_vectorfConstants[0x22];
-  hkRotationImpl<float>::set(&(this->m_atoms).m_rotations.m_rotationB,param_1);
+  hkRotationImpl<float>::set(&(this->m_atoms).m_rotations.m_rotationB,aTb);
   return;
 }
 
@@ -62,10 +62,10 @@ hkpRotationalConstraintData::setInBodySpace
 
 void __thiscall
 hkpRotationalConstraintData::getConstraintInfo
-          (hkpRotationalConstraintData *this,ConstraintInfo *param_1)
+          (hkpRotationalConstraintData *this,ConstraintInfo *infoOut)
 
 {
-  hkpConstraintData::getConstraintInfoUtil((hkpConstraintAtom *)&this->m_atoms,0x80,param_1);
+  hkpConstraintData::getConstraintInfoUtil((hkpConstraintAtom *)&this->m_atoms,0x80,infoOut);
   return;
 }
 
@@ -74,11 +74,11 @@ hkpRotationalConstraintData::getConstraintInfo
 
 void __thiscall
 hkpRotationalConstraintData::getRuntimeInfo
-          (hkpRotationalConstraintData *this,hkBool param_1,RuntimeInfo *param_2)
+          (hkpRotationalConstraintData *this,hkBool wantRuntime,RuntimeInfo *infoOut)
 
 {
-  param_2->m_numSolverResults = -(uint)(param_1.m_bool != '\0') & 3;
-  param_2->m_sizeOfExternalRuntime = -(uint)(param_1.m_bool != '\0') & 0x18;
+  infoOut->m_numSolverResults = -(uint)(wantRuntime.m_bool != '\0') & 3;
+  infoOut->m_sizeOfExternalRuntime = -(uint)(wantRuntime.m_bool != '\0') & 0x18;
   return;
 }
 
@@ -117,15 +117,15 @@ int __thiscall hkpRotationalConstraintData::getType(hkpRotationalConstraintData 
 
 void __thiscall
 hkpRotationalConstraintData::getAppliedLinearImpulse
-          (hkpRotationalConstraintData *this,hkTransformf *param_1,hkTransformf *param_2,
-          hkpConstraintRuntime *param_3,hkVector4f *param_4)
+          (hkpRotationalConstraintData *this,hkTransformf *worldFromBodyA,
+          hkTransformf *worldFromBodyB,hkpConstraintRuntime *runtime,hkVector4f *impulseOut)
 
 {
   __m128 _Var1;
   
   _Var1._0_12_ = ZEXT812(0);
   _Var1.m128_f32[3] = 0.0;
-  param_4->m_quad = _Var1;
+  impulseOut->m_quad = _Var1;
   return;
 }
 
@@ -134,7 +134,8 @@ hkpRotationalConstraintData::getAppliedLinearImpulse
 
 void __thiscall
 hkpRotationalConstraintData::getAppliedImpulsesInSolverSpace
-          (hkpRotationalConstraintData *this,hkpConstraintRuntime *param_1,AppliedImpulses *param_2)
+          (hkpRotationalConstraintData *this,hkpConstraintRuntime *runtime,
+          AppliedImpulses *impulseOut)
 
 {
   undefined1 auVar1 [16];
@@ -143,12 +144,12 @@ hkpRotationalConstraintData::getAppliedImpulsesInSolverSpace
   
   auVar1._0_12_ = ZEXT812(0);
   auVar1._12_4_ = 0;
-  param_2->m_homolitic = (Impulse)ZEXT1632(auVar1);
-  param_2->m_friction = (Impulse)ZEXT1632(auVar1);
-  param_2->m_motor = (Impulse)ZEXT1632(auVar1);
-  param_2->m_limit = (Impulse)ZEXT1632(auVar1);
+  impulseOut->m_homolitic = (Impulse)ZEXT1632(auVar1);
+  impulseOut->m_friction = (Impulse)ZEXT1632(auVar1);
+  impulseOut->m_motor = (Impulse)ZEXT1632(auVar1);
+  impulseOut->m_limit = (Impulse)ZEXT1632(auVar1);
   hkpConstraintDataUtils::getSolverImpulsesInSolverSpaceFromAtom
-            ((hkpConstraintAtom *)&(this->m_atoms).m_ang,(hkpSolverResults *)param_1,param_2,
+            ((hkpConstraintAtom *)&(this->m_atoms).m_ang,(hkpSolverResults *)runtime,impulseOut,
              local_res10,local_res8);
   return;
 }

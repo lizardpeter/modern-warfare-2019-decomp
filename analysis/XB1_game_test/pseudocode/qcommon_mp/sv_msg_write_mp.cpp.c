@@ -81,7 +81,7 @@ int __cdecl ComCharacterLimits::GetClientMaxCount(void)
 
 /* WARNING: Enum "NetFieldList_ID": Some values do not have unique names */
 
-void __cdecl MSG_SetupNetFieldListsForGame(char *param_1)
+void __cdecl MSG_SetupNetFieldListsForGame(char *gameType)
 
 {
   uint uVar1;
@@ -90,69 +90,71 @@ void __cdecl MSG_SetupNetFieldListsForGame(char *param_1)
   uint uVar4;
   ulonglong uVar5;
   
-  MSG_GetNetFieldListsNameForGameType(param_1);
+  MSG_GetNetFieldListsNameForGameType(gameType);
   Com_Printf(0x19,"MSG_SetupNetFieldListsForGame( %s ): choose netfield lists \'%s\'\n");
-  g_newEntityStateNetFieldList[0] = MSG_GetNetFieldList(param_1,NetFieldList_ID_generalStateFields);
+  g_newEntityStateNetFieldList[0] = MSG_GetNetFieldList(gameType,NetFieldList_ID_generalStateFields)
+  ;
   g_newEntityStateNetFieldList[1] =
-       MSG_GetNetFieldList(param_1,NetFieldList_ID_playerEntityStateFields);
+       MSG_GetNetFieldList(gameType,NetFieldList_ID_playerEntityStateFields);
   g_newEntityStateNetFieldList[2] =
-       MSG_GetNetFieldList(param_1,NetFieldList_ID_corpseEntityStateFields);
+       MSG_GetNetFieldList(gameType,NetFieldList_ID_corpseEntityStateFields);
   g_newEntityStateNetFieldList[3] =
-       MSG_GetNetFieldList(param_1,NetFieldList_ID_itemEntityStateFields);
+       MSG_GetNetFieldList(gameType,NetFieldList_ID_itemEntityStateFields);
   g_newEntityStateNetFieldList[4] =
-       MSG_GetNetFieldList(param_1,NetFieldList_ID_missileEntityStateFields);
-  g_newEntityStateNetFieldList[5] = MSG_GetNetFieldList(param_1,NetFieldList_ID_FIRST);
+       MSG_GetNetFieldList(gameType,NetFieldList_ID_missileEntityStateFields);
+  g_newEntityStateNetFieldList[5] = MSG_GetNetFieldList(gameType,NetFieldList_ID_FIRST);
   g_newEntityStateNetFieldList[6] =
-       MSG_GetNetFieldList(param_1,NetFieldList_ID_scriptMoverStateFields);
+       MSG_GetNetFieldList(gameType,NetFieldList_ID_scriptMoverStateFields);
   g_newEntityStateNetFieldList[7] =
-       MSG_GetNetFieldList(param_1,NetFieldList_ID_soundEntityStateFields);
-  g_newEntityStateNetFieldList[8] = MSG_GetNetFieldList(param_1,NetFieldList_ID_fxStateFields);
+       MSG_GetNetFieldList(gameType,NetFieldList_ID_soundEntityStateFields);
+  g_newEntityStateNetFieldList[8] = MSG_GetNetFieldList(gameType,NetFieldList_ID_fxStateFields);
   g_newEntityStateNetFieldList[9] =
-       MSG_GetNetFieldList(param_1,NetFieldList_ID_loopFxEntityStateFields);
-  g_newEntityStateNetFieldList[10] = MSG_GetNetFieldList(param_1,NetFieldList_ID_primaryLightFields)
-  ;
-  g_newEntityStateNetFieldList[0xb] = MSG_GetNetFieldList(param_1,NetFieldList_ID_turretStateFields)
-  ;
+       MSG_GetNetFieldList(gameType,NetFieldList_ID_loopFxEntityStateFields);
+  g_newEntityStateNetFieldList[10] =
+       MSG_GetNetFieldList(gameType,NetFieldList_ID_primaryLightFields);
+  g_newEntityStateNetFieldList[0xb] =
+       MSG_GetNetFieldList(gameType,NetFieldList_ID_turretStateFields);
   g_newEntityStateNetFieldList[0xc] =
-       MSG_GetNetFieldList(param_1,NetFieldList_ID_helicopterEntityStateFields);
-  g_newEntityStateNetFieldList[0xd] = MSG_GetNetFieldList(param_1,NetFieldList_ID_planeStateFields);
+       MSG_GetNetFieldList(gameType,NetFieldList_ID_helicopterEntityStateFields);
+  g_newEntityStateNetFieldList[0xd] = MSG_GetNetFieldList(gameType,NetFieldList_ID_planeStateFields)
+  ;
   g_newEntityStateNetFieldList[0xe] =
-       MSG_GetNetFieldList(param_1,NetFieldList_ID_vehicleEntityStateFields);
-  g_newEntityStateNetFieldList[0xf] = MSG_GetNetFieldList(param_1,NetFieldList_ID_FIRST);
-  g_newEntityStateNetFieldList[0x10] = MSG_GetNetFieldList(param_1,NetFieldList_ID_FIRST);
+       MSG_GetNetFieldList(gameType,NetFieldList_ID_vehicleEntityStateFields);
+  g_newEntityStateNetFieldList[0xf] = MSG_GetNetFieldList(gameType,NetFieldList_ID_FIRST);
+  g_newEntityStateNetFieldList[0x10] = MSG_GetNetFieldList(gameType,NetFieldList_ID_FIRST);
   g_newEntityStateNetFieldList[0x11] =
-       MSG_GetNetFieldList(param_1,NetFieldList_ID_agentEntityStateFields);
+       MSG_GetNetFieldList(gameType,NetFieldList_ID_agentEntityStateFields);
   g_newEntityStateNetFieldList[0x12] =
-       MSG_GetNetFieldList(param_1,NetFieldList_ID_agentCorpseEntityStateFields);
-  g_newEntityStateNetFieldList[0x13] = MSG_GetNetFieldList(param_1,NetFieldList_ID_FIRST);
-  g_newEntityStateNetFieldList[0x14] = MSG_GetNetFieldList(param_1,NetFieldList_ID_FIRST);
-  g_newEntityStateNetFieldList[0x15] = MSG_GetNetFieldList(param_1,NetFieldList_ID_FIRST);
+       MSG_GetNetFieldList(gameType,NetFieldList_ID_agentCorpseEntityStateFields);
+  g_newEntityStateNetFieldList[0x13] = MSG_GetNetFieldList(gameType,NetFieldList_ID_FIRST);
+  g_newEntityStateNetFieldList[0x14] = MSG_GetNetFieldList(gameType,NetFieldList_ID_FIRST);
+  g_newEntityStateNetFieldList[0x15] = MSG_GetNetFieldList(gameType,NetFieldList_ID_FIRST);
   g_newEntityStateNetFieldList[0x16] =
-       MSG_GetNetFieldList(param_1,NetFieldList_ID_physicsChildEntityStateFields);
+       MSG_GetNetFieldList(gameType,NetFieldList_ID_physicsChildEntityStateFields);
   g_newEntityStateNetFieldList[0x17] =
-       MSG_GetNetFieldList(param_1,NetFieldList_ID_beamEntityStateFields);
+       MSG_GetNetFieldList(gameType,NetFieldList_ID_beamEntityStateFields);
   g_newEntityStateNetFieldList[0x18] =
-       MSG_GetNetFieldList(param_1,NetFieldList_ID_scriptCharacterStateFields);
+       MSG_GetNetFieldList(gameType,NetFieldList_ID_scriptCharacterStateFields);
   g_newEntityStateNetFieldList[0x19] =
-       MSG_GetNetFieldList(param_1,NetFieldList_ID_ragdollConstraintStateFields);
+       MSG_GetNetFieldList(gameType,NetFieldList_ID_ragdollConstraintStateFields);
   g_newEntityStateNetFieldList[0x1a] =
-       MSG_GetNetFieldList(param_1,NetFieldList_ID_physicsVolumeEntityStateFields);
+       MSG_GetNetFieldList(gameType,NetFieldList_ID_physicsVolumeEntityStateFields);
   g_newEntityStateNetFieldList[0x1b] =
-       MSG_GetNetFieldList(param_1,NetFieldList_ID_coverWallEntityStateFields);
-  g_newEntityStateNetFieldList[0x1c] = MSG_GetNetFieldList(param_1,NetFieldList_ID_FIRST);
+       MSG_GetNetFieldList(gameType,NetFieldList_ID_coverWallEntityStateFields);
+  g_newEntityStateNetFieldList[0x1c] = MSG_GetNetFieldList(gameType,NetFieldList_ID_FIRST);
   g_newEntityStateNetFieldList[0x1d] =
-       MSG_GetNetFieldList(param_1,NetFieldList_ID_eventEntityStateFields);
-  g_newNetFieldList[0] = MSG_GetNetFieldList(param_1,NetFieldList_ID_clientStateFields);
-  g_newNetFieldList[1] = MSG_GetNetFieldList(param_1,NetFieldList_ID_agentStateFields);
-  g_newNetFieldList[2] = MSG_GetNetFieldList(param_1,NetFieldList_ID_playerStateFields);
-  g_newNetFieldList[3] = MSG_GetNetFieldList(param_1,NetFieldList_ID_objectiveFields);
-  g_newNetFieldList[4] = MSG_GetNetFieldList(param_1,NetFieldList_ID_headIconFields);
-  g_newNetFieldList[5] = MSG_GetNetFieldList(param_1,NetFieldList_ID_headIconExtendedFields);
-  g_newNetFieldList[6] = MSG_GetNetFieldList(param_1,NetFieldList_ID_targetMarkerGroupFields);
-  g_newNetFieldList[10] = MSG_GetNetFieldList(param_1,NetFieldList_ID_LAST);
-  g_newNetFieldList[7] = MSG_GetNetFieldList(param_1,NetFieldList_ID_hudElemFields);
-  g_newNetFieldList[8] = MSG_GetNetFieldList(param_1,NetFieldList_ID_FIRST);
-  g_newNetFieldList[9] = MSG_GetNetFieldList(param_1,NetFieldList_ID_mlgSpectatorFields);
+       MSG_GetNetFieldList(gameType,NetFieldList_ID_eventEntityStateFields);
+  g_newNetFieldList[0] = MSG_GetNetFieldList(gameType,NetFieldList_ID_clientStateFields);
+  g_newNetFieldList[1] = MSG_GetNetFieldList(gameType,NetFieldList_ID_agentStateFields);
+  g_newNetFieldList[2] = MSG_GetNetFieldList(gameType,NetFieldList_ID_playerStateFields);
+  g_newNetFieldList[3] = MSG_GetNetFieldList(gameType,NetFieldList_ID_objectiveFields);
+  g_newNetFieldList[4] = MSG_GetNetFieldList(gameType,NetFieldList_ID_headIconFields);
+  g_newNetFieldList[5] = MSG_GetNetFieldList(gameType,NetFieldList_ID_headIconExtendedFields);
+  g_newNetFieldList[6] = MSG_GetNetFieldList(gameType,NetFieldList_ID_targetMarkerGroupFields);
+  g_newNetFieldList[10] = MSG_GetNetFieldList(gameType,NetFieldList_ID_LAST);
+  g_newNetFieldList[7] = MSG_GetNetFieldList(gameType,NetFieldList_ID_hudElemFields);
+  g_newNetFieldList[8] = MSG_GetNetFieldList(gameType,NetFieldList_ID_FIRST);
+  g_newNetFieldList[9] = MSG_GetNetFieldList(gameType,NetFieldList_ID_mlgSpectatorFields);
   pNVar3 = g_newEntityStateNetFieldList[1];
   truncate_cast<short,int>(-4);
   uVar1 = pNVar3->count;
@@ -175,7 +177,7 @@ void __cdecl MSG_SetupNetFieldListsForGame(char *param_1)
 
 // 141436F30  NOWARN_UNUSED_VARIABLE<short>  (universal/com_types.h:171)
 
-void __cdecl NOWARN_UNUSED_VARIABLE<short>(short *param_1)
+void __cdecl NOWARN_UNUSED_VARIABLE<short>(short *__formal)
 
 {
   return;
@@ -184,7 +186,7 @@ void __cdecl NOWARN_UNUSED_VARIABLE<short>(short *param_1)
 
 // 141436F40  NOWARN_UNUSED_VARIABLE<ServerEntityHeader_*>  (universal/com_types.h:171)
 
-void __cdecl NOWARN_UNUSED_VARIABLE<ServerEntityHeader_*>(ServerEntityHeader **param_1)
+void __cdecl NOWARN_UNUSED_VARIABLE<ServerEntityHeader_*>(ServerEntityHeader **__formal)
 
 {
   return;
@@ -201,7 +203,7 @@ void __cdecl NOWARN_UNUSED_VARIABLE<ServerEntityHeader_*>(ServerEntityHeader **p
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 /* WARNING: Enum "PacketEntityType_e": Some values do not have unique names */
 
-void __cdecl NOWARN_UNUSED_VARIABLE<SnapshotInfo_const_*___restrict>(SnapshotInfo **param_1)
+void __cdecl NOWARN_UNUSED_VARIABLE<SnapshotInfo_const_*___restrict>(SnapshotInfo **__formal)
 
 {
   return;
@@ -212,14 +214,14 @@ void __cdecl NOWARN_UNUSED_VARIABLE<SnapshotInfo_const_*___restrict>(SnapshotInf
 
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 
-NetFieldList * __cdecl MSG_GetStateFieldListForEntityType(entityType_s param_1)
+NetFieldList * __cdecl MSG_GetStateFieldListForEntityType(entityType_s eType)
 
 {
   entityType_s eVar1;
   
   eVar1 = ET_EVENTS;
-  if ((short)param_1 < 0x1d) {
-    eVar1 = param_1;
+  if ((short)eType < 0x1d) {
+    eVar1 = eType;
   }
   return g_newEntityStateNetFieldList[(short)eVar1];
 }
@@ -229,14 +231,14 @@ NetFieldList * __cdecl MSG_GetStateFieldListForEntityType(entityType_s param_1)
 
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 
-uint __cdecl MSG_GetNetFieldsCountForEntityType(entityType_s param_1)
+uint __cdecl MSG_GetNetFieldsCountForEntityType(entityType_s eType)
 
 {
   entityType_s eVar1;
   
   eVar1 = ET_EVENTS;
-  if ((short)param_1 < 0x1d) {
-    eVar1 = param_1;
+  if ((short)eType < 0x1d) {
+    eVar1 = eType;
   }
   return g_newEntityStateNetFieldList[(short)eVar1]->count;
 }
@@ -246,16 +248,16 @@ uint __cdecl MSG_GetNetFieldsCountForEntityType(entityType_s param_1)
 
 /* WARNING: Enum "netFieldTypes_t": Some values do not have unique names */
 
-NetFieldList * __cdecl MSG_GetNetFieldListForNetFieldType(netFieldTypes_t param_1)
+NetFieldList * __cdecl MSG_GetNetFieldListForNetFieldType(netFieldTypes_t netFieldType)
 
 {
-  return g_newNetFieldList[(int)param_1];
+  return g_newNetFieldList[(int)netFieldType];
 }
 
 
 // 141446980  MSG_WriteReliableCommandToBuffer  (qcommon_mp/sv_msg_write_mp.cpp:282)
 
-uint __cdecl MSG_WriteReliableCommandToBuffer(char *param_1,char *param_2,uint param_3)
+uint __cdecl MSG_WriteReliableCommandToBuffer(char *pszCommand,char *pszBuffer,uint iBufferSize)
 
 {
   char cVar1;
@@ -265,17 +267,17 @@ uint __cdecl MSG_WriteReliableCommandToBuffer(char *param_1,char *param_2,uint p
   ulonglong uVar6;
   longlong lVar3;
   
-  if (param_1 == (char *)0x0) {
+  if (pszCommand == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",0x11e
                        ,ASSERT_TYPE_ASSERT,"(pszCommand)","%s");
   }
-  if (param_2 == (char *)0x0) {
+  if (pszBuffer == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",0x11f
                        ,ASSERT_TYPE_ASSERT,"(pszBuffer)","%s");
   }
-  if (param_3 == 0) {
+  if (iBufferSize == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",0x120
                        ,ASSERT_TYPE_ASSERT,"(iBufferSize > 0)","%s");
@@ -284,8 +286,8 @@ uint __cdecl MSG_WriteReliableCommandToBuffer(char *param_1,char *param_2,uint p
   do {
     lVar3 = lVar2;
     lVar2 = lVar3 + 1;
-  } while (param_1[lVar2] != '\0');
-  if ((uint)lVar2 < param_3) {
+  } while (pszCommand[lVar2] != '\0');
+  if ((uint)lVar2 < iBufferSize) {
     if ((uint)lVar2 == 0) {
       Com_PrintWarning((int)lVar3 + 0x11,"WARNING: Empty reliable command\n");
     }
@@ -296,70 +298,70 @@ uint __cdecl MSG_WriteReliableCommandToBuffer(char *param_1,char *param_2,uint p
                     );
   }
   uVar6 = 0;
-  if (param_3 != 0) {
-    pcVar4 = param_2;
+  if (iBufferSize != 0) {
+    pcVar4 = pszBuffer;
     do {
       uVar5 = (uint)uVar6;
-      if (pcVar4[(longlong)param_1 - (longlong)param_2] == '\0') {
-        if (uVar5 < param_3) {
-          param_2[uVar6] = '\0';
+      if (pcVar4[(longlong)pszCommand - (longlong)pszBuffer] == '\0') {
+        if (uVar5 < iBufferSize) {
+          pszBuffer[uVar6] = '\0';
           return uVar5 + 1;
         }
         break;
       }
-      cVar1 = I_CleanChar(pcVar4[(longlong)param_1 - (longlong)param_2]);
+      cVar1 = I_CleanChar(pcVar4[(longlong)pszCommand - (longlong)pszBuffer]);
       *pcVar4 = cVar1;
       if (cVar1 == '%') {
         *pcVar4 = '.';
       }
       uVar6 = (ulonglong)(uVar5 + 1);
       pcVar4 = pcVar4 + 1;
-    } while (uVar5 + 1 < param_3);
+    } while (uVar5 + 1 < iBufferSize);
   }
-  param_2[param_3 - 1] = '\0';
-  return param_3;
+  pszBuffer[iBufferSize - 1] = '\0';
+  return iBufferSize;
 }
 
 
 // 1414467C0  MSG_WriteReliableCommandDataToBuffer  (qcommon_mp/sv_msg_write_mp.cpp:334)
 
 uint __cdecl
-MSG_WriteReliableCommandDataToBuffer(uchar *param_1,uint param_2,char *param_3,uint param_4)
+MSG_WriteReliableCommandDataToBuffer(uchar *data,uint dataSize,char *pszBuffer,uint iBufferSize)
 
 {
-  if (param_1 == (uchar *)0x0) {
+  if (data == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",0x14f
                        ,ASSERT_TYPE_ASSERT,"(data)","%s");
   }
-  if (param_2 == 0) {
+  if (dataSize == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",0x150
                        ,ASSERT_TYPE_ASSERT,"(dataSize > 0)","%s");
   }
-  if (param_3 == (char *)0x0) {
+  if (pszBuffer == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",0x151
                        ,ASSERT_TYPE_ASSERT,"(pszBuffer)","%s");
   }
-  if (param_4 == 0) {
+  if (iBufferSize == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",0x152
                        ,ASSERT_TYPE_ASSERT,"(iBufferSize > 0)","%s");
   }
-  if (param_4 < param_2) {
+  if (iBufferSize < dataSize) {
     Com_PrintWarning(0x10,
                      "WARNING: Reliable command message is too long (%i/%i) and will be truncated.\n"
                     );
   }
-  else if (param_2 == 0) {
+  else if (dataSize == 0) {
     Com_PrintWarning(0x10,"WARNING: Empty reliable command\n");
   }
-  if (param_4 < param_2) {
-    param_2 = param_4;
+  if (iBufferSize < dataSize) {
+    dataSize = iBufferSize;
   }
-  memcpy(param_3,param_1,(ulonglong)param_2);
-  return param_2;
+  memcpy(pszBuffer,data,(ulonglong)dataSize);
+  return dataSize;
 }
 
 
@@ -368,26 +370,26 @@ MSG_WriteReliableCommandDataToBuffer(uchar *param_1,uint param_2,char *param_3,u
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-void __cdecl SV_MsgMP_ValidateEntityState(entityState_t *param_1)
+void __cdecl SV_MsgMP_ValidateEntityState(entityState_t *entState)
 
 {
   entityType_s eVar1;
   bool bVar2;
-  int iVar3;
+  int line;
   
-  eVar1 = param_1->eType;
+  eVar1 = entState->eType;
   if (eVar1 == ET_PLAYER) {
-    if ((int)param_1->number != param_1->clientNum) {
-      iVar3 = 0x170;
+    if ((int)entState->number != entState->clientNum) {
+      line = 0x170;
 LAB_1414474e8:
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",
-                         iVar3,ASSERT_TYPE_ASSERT,"( entState->number ) == ( entState->clientNum )",
+                         line,ASSERT_TYPE_ASSERT,"( entState->number ) == ( entState->clientNum )",
                          "%s == %s\n\t%i, %i");
     }
   }
   else if (eVar1 == ET_ITEM) {
-    if ((param_1->weaponHandle).m_mapEntryId == 0) {
+    if ((entState->weaponHandle).m_mapEntryId == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",
                          0x175,ASSERT_TYPE_ASSERT,"(!entState->weaponHandle.IsNull())","%s");
@@ -395,11 +397,11 @@ LAB_1414474e8:
   }
   else if ((eVar1 == ET_SCRIPTMOVER) || (eVar1 == ET_PLANE)) {
     bVar2 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-            ::TestFlagInternal(&param_1->lerp,ACTIVE,1);
+            ::TestFlagInternal(&entState->lerp,ACTIVE,1);
     if (bVar2) {
-      bVar2 = R_IsValidBrushModel((param_1->index).brushModel);
+      bVar2 = R_IsValidBrushModel((entState->index).brushModel);
       if (!bVar2) {
-        bVar2 = BG_IsValidCollMapBrushIndex((param_1->index).brushModel);
+        bVar2 = BG_IsValidCollMapBrushIndex((entState->index).brushModel);
         if (!bVar2) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp"
@@ -411,8 +413,8 @@ LAB_1414474e8:
     }
   }
   else if (eVar1 == ET_AGENT) {
-    if ((int)param_1->number != param_1->clientNum) {
-      iVar3 = 0x185;
+    if ((int)entState->number != entState->clientNum) {
+      line = 0x185;
       goto LAB_1414474e8;
     }
   }
@@ -432,7 +434,7 @@ LAB_1414474e8:
 
 void __cdecl
 MSG_WriteOriginExpGolomb
-          (SnapshotInfo *param_1,msg_t *param_2,int param_3,uint param_4,float param_5,float param_6
+          (SnapshotInfo *snapInfo,msg_t *msg,int kBits,uint precisionBits,float value,float oldValue
           )
 
 {
@@ -443,19 +445,19 @@ MSG_WriteOriginExpGolomb
   float fVar5;
   undefined1 auVar6 [64];
   
-  if (param_2->readOnly != 0) {
+  if (msg->readOnly != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",0x191
                        ,ASSERT_TYPE_ASSERT,"( !msg->readOnly )","%s");
   }
-  fVar5 = (float)(1 << ((byte)param_4 & 0x1f));
+  fVar5 = (float)(1 << ((byte)precisionBits & 0x1f));
   auVar6 = ZEXT1264(ZEXT812(0));
-  iVar3 = MSG_GetUsedBitCount(param_2);
-  auVar1 = vroundss_avx(auVar6._0_16_,ZEXT416((uint)(fVar5 * param_6 + 0.5)),1);
-  auVar2 = vroundss_avx(auVar6._0_16_,ZEXT416((uint)(fVar5 * param_5 + 0.5)),1);
-  MSG_WriteSignedExpGolomb(param_2,(int)auVar2._0_4_ - (int)auVar1._0_4_,param_3);
-  if ((param_1->fromBaseline == false) && (param_1->archived == false)) {
-    iVar4 = MSG_GetUsedBitCount(param_2);
+  iVar3 = MSG_GetUsedBitCount(msg);
+  auVar1 = vroundss_avx(auVar6._0_16_,ZEXT416((uint)(fVar5 * oldValue + 0.5)),1);
+  auVar2 = vroundss_avx(auVar6._0_16_,ZEXT416((uint)(fVar5 * value + 0.5)),1);
+  MSG_WriteSignedExpGolomb(msg,(int)auVar2._0_4_ - (int)auVar1._0_4_,kBits);
+  if ((snapInfo->fromBaseline == false) && (snapInfo->archived == false)) {
+    iVar4 = MSG_GetUsedBitCount(msg);
     SV_TrackOriginExpGolombBits(iVar4 - iVar3);
   }
   return;
@@ -474,23 +476,21 @@ MSG_WriteOriginExpGolomb
 
 void __cdecl
 MSG_WriteOriginFloat
-          (SnapshotInfo *param_1,vec3_t *param_2,msg_t *param_3,int param_4,float param_5,
-          float param_6)
+          (SnapshotInfo *snapInfo,vec3_t *mapCenter,msg_t *msg,int bits,float value,float oldValue)
 
 {
-  uint uVar1;
+  uint precisionBits;
   
-  if (((0x20 < param_4 + 0x72U) ||
-      ((0x180c00303U >> ((ulonglong)(param_4 + 0x72U) & 0x3f) & 1) == 0)) && (1 < param_4 + 0x27U))
-  {
+  if (((0x20 < bits + 0x72U) || ((0x180c00303U >> ((ulonglong)(bits + 0x72U) & 0x3f) & 1) == 0)) &&
+     (1 < bits + 0x27U)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",0x1bd
                        ,ASSERT_TYPE_ASSERT,
                        "(bits == (-92) || bits == (-83) || bits == (-106) || bits == (-113) || bits == (-91) || bits == (-82) || bits == (-105) || bits == (-114) || bits == (-39) || bits == (-38))"
                        ,"%s");
   }
-  uVar1 = MSG_GetOriginExtraPrecisionBitsForField(param_4);
-  MSG_WriteOriginExpGolomb(param_1,param_3,4,uVar1,param_5,param_6);
+  precisionBits = MSG_GetOriginExtraPrecisionBitsForField(bits);
+  MSG_WriteOriginExpGolomb(snapInfo,msg,4,precisionBits,value,oldValue);
   return;
 }
 
@@ -535,43 +535,42 @@ uint __cdecl LerpEntityStateBeamScript::GetBitCount(void)
 
 void __cdecl
 MSG_WriteOriginPhysics
-          (SnapshotInfo *param_1,vec3_t *param_2,msg_t *param_3,int param_4,float param_5,
-          float param_6)
+          (SnapshotInfo *snapInfo,vec3_t *mapCenter,msg_t *msg,int bits,float value,float oldValue)
 
 {
   uint uVar1;
-  uint uVar2;
-  longlong lVar3;
-  undefined1 auVar4 [16];
-  undefined1 auVar5 [64];
+  uint width;
+  longlong lVar2;
+  undefined1 auVar3 [16];
+  undefined1 auVar4 [64];
   
-  if (param_3->readOnly != 0) {
+  if (msg->readOnly != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",0x260
                        ,ASSERT_TYPE_ASSERT,"( !msg->readOnly )","%s");
   }
-  auVar4._0_12_ = ZEXT812(0);
-  auVar4._12_4_ = 0;
-  auVar5 = ZEXT1664(auVar4);
-  auVar4 = vroundss_avx(auVar4,ZEXT416((uint)((param_5 - param_6) * 10.0 + 0.5)),1);
-  uVar1 = (int)auVar4._0_4_ + 0x80;
+  auVar3._0_12_ = ZEXT812(0);
+  auVar3._12_4_ = 0;
+  auVar4 = ZEXT1664(auVar3);
+  auVar3 = vroundss_avx(auVar3,ZEXT416((uint)((value - oldValue) * 10.0 + 0.5)),1);
+  uVar1 = (int)auVar3._0_4_ + 0x80;
   if (uVar1 < 0x100) {
-    MSG_WriteBit1(param_3);
-    uVar2 = 8;
+    MSG_WriteBit1(msg);
+    width = 8;
   }
   else {
-    MSG_WriteBit0(param_3);
-    lVar3 = 0;
-    if (param_4 != -0x71) {
-      if (param_4 != -0x72) {
+    MSG_WriteBit0(msg);
+    lVar2 = 0;
+    if (bits != -0x71) {
+      if (bits != -0x72) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",
                            0x279,ASSERT_TYPE_ASSERT,"(bits == (-114))","%s");
       }
-      lVar3 = 1;
+      lVar2 = 1;
     }
-    auVar4 = vroundss_avx(auVar5._0_16_,ZEXT416((uint)(param_2->v[lVar3] + 0.5)),1);
-    uVar1 = 0xffffa - (int)((param_5 - (float)(int)auVar4._0_4_) * -10.0);
+    auVar3 = vroundss_avx(auVar4._0_16_,ZEXT416((uint)(mapCenter->v[lVar2] + 0.5)),1);
+    uVar1 = 0xffffa - (int)((value - (float)(int)auVar3._0_4_) * -10.0);
     if (0x1ffff4 < uVar1) {
       Com_PrintError(1,
                      "MSG_WriteOriginPhysics: Not enough range available for physics origin \'%f\' [%i]\n"
@@ -580,12 +579,12 @@ MSG_WriteOriginPhysics
     if (0x1ffff4 < (int)uVar1) {
       uVar1 = 0x1ffff4;
     }
-    uVar2 = 0x15;
+    width = 0x15;
     if ((int)uVar1 < 0) {
       uVar1 = 0;
     }
   }
-  MSG_WriteBits(param_3,(longlong)(int)uVar1,uVar2);
+  MSG_WriteBits(msg,(longlong)(int)uVar1,width);
   return;
 }
 
@@ -602,121 +601,120 @@ MSG_WriteOriginPhysics
 
 bool __cdecl
 MSG_ShouldSendPSField
-          (SnapshotInfo *param_1,bool param_2,bool param_3,playerState_s *param_4,
-          playerState_s *param_5,NetField *param_6)
+          (SnapshotInfo *snapInfo,bool sendOriginAndVel,bool sendVehicleState,playerState_s *ps,
+          playerState_s *oldPs,NetField *field)
 
 {
-  undefined1 (*pauVar1) [16];
-  undefined1 (*pauVar2) [16];
-  uchar uVar3;
-  undefined1 auVar4 [16];
-  bool bVar5;
-  bool bVar6;
-  uint uVar7;
-  uint uVar8;
+  undefined1 (*first) [16];
+  undefined1 (*second) [16];
+  uchar uVar1;
+  undefined1 auVar2 [16];
+  bool bVar3;
+  bool bVar4;
+  uint uVar5;
+  uint size;
   
-  if (param_6->bits == -0x57) {
-    bVar5 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-            ::TestFlagInternal(&param_5->eFlags,ACTIVE,2);
-    bVar6 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-            ::TestFlagInternal(&param_4->eFlags,ACTIVE,2);
-    if (bVar6 != bVar5) {
+  if (field->bits == -0x57) {
+    bVar3 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
+            ::TestFlagInternal(&oldPs->eFlags,ACTIVE,2);
+    bVar4 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
+            ::TestFlagInternal(&ps->eFlags,ACTIVE,2);
+    if (bVar4 != bVar3) {
       return true;
     }
-    bVar5 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
-            TestFlagStrict(&param_4->otherFlags,SPECTATE);
-    if (bVar5) {
-      bVar5 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>
-              ::TestFlagStrict(&param_5->otherFlags,SPECTATE);
+    bVar3 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
+            TestFlagStrict(&ps->otherFlags,SPECTATE);
+    if (bVar3) {
+      bVar3 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>
+              ::TestFlagStrict(&oldPs->otherFlags,SPECTATE);
     }
     else {
-      if (param_1->archived != false) goto LAB_1414390c4;
-      if (param_4->viewlocked_entNum != 0x7ff) {
-        if (param_4->viewlocked_entNum != param_5->viewlocked_entNum) {
+      if (snapInfo->archived != false) goto LAB_1414390c4;
+      if (ps->viewlocked_entNum != 0x7ff) {
+        if (ps->viewlocked_entNum != oldPs->viewlocked_entNum) {
           return true;
         }
         goto LAB_1414390c4;
       }
-      if (param_4->pm_type == 6) {
-        if (param_5->pm_type != 6) {
+      if (ps->pm_type == 6) {
+        if (oldPs->pm_type != 6) {
           return true;
         }
         goto LAB_1414390c4;
       }
-      if ((param_4->pm_type == 1) || (((param_4->linkFlags).m_flags[0] >> 2 & 1) != 0))
-      goto LAB_1414390c4;
-      bVar5 = BG_IsUfoViewmodel(param_4);
-      if (bVar5) {
-        bVar5 = BG_IsUfoViewmodel(param_5);
+      if ((ps->pm_type == 1) || (((ps->linkFlags).m_flags[0] >> 2 & 1) != 0)) goto LAB_1414390c4;
+      bVar3 = BG_IsUfoViewmodel(ps);
+      if (bVar3) {
+        bVar3 = BG_IsUfoViewmodel(oldPs);
       }
       else {
-        bVar5 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>
-                ::TestFlagInternal(&param_4->pm_flags,ACTIVE,6);
-        if (bVar5) goto LAB_1414390c4;
-        bVar5 = BG_ContextMount_IsActive(param_4);
-        if (bVar5) {
-          bVar5 = BG_ContextMount_IsActive(param_5);
+        bVar3 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>
+                ::TestFlagInternal(&ps->pm_flags,ACTIVE,6);
+        if (bVar3) goto LAB_1414390c4;
+        bVar3 = BG_ContextMount_IsActive(ps);
+        if (bVar3) {
+          bVar3 = BG_ContextMount_IsActive(oldPs);
         }
         else {
-          bVar5 = BG_IsPlayerInExecution(param_4);
-          if (!bVar5) {
+          bVar3 = BG_IsPlayerInExecution(ps);
+          if (!bVar3) {
             return false;
           }
-          bVar5 = BG_IsPlayerInExecution(param_5);
+          bVar3 = BG_IsPlayerInExecution(oldPs);
         }
       }
     }
   }
   else {
-    if (param_1->archived != false) goto LAB_1414390c4;
-    uVar3 = param_6->changeHints;
-    if (uVar3 == '\x03') {
-      return param_2;
+    if (snapInfo->archived != false) goto LAB_1414390c4;
+    uVar1 = field->changeHints;
+    if (uVar1 == '\x03') {
+      return sendOriginAndVel;
     }
-    if (uVar3 == '\x04') {
-      return param_3;
+    if (uVar1 == '\x04') {
+      return sendVehicleState;
     }
-    if (uVar3 != '\a') goto LAB_1414390c4;
-    bVar5 = BG_IsSpectatingOrSpectator(param_4);
-    if (!bVar5) {
+    if (uVar1 != '\a') goto LAB_1414390c4;
+    bVar3 = BG_IsSpectatingOrSpectator(ps);
+    if (!bVar3) {
       return false;
     }
-    bVar5 = BG_IsSpectatingOrSpectator(param_5);
+    bVar3 = BG_IsSpectatingOrSpectator(oldPs);
   }
-  if (bVar5 == false) {
+  if (bVar3 == false) {
     return true;
   }
 LAB_1414390c4:
-  uVar8 = (uint)param_6->size;
-  pauVar1 = (undefined1 (*) [16])
-            ((longlong)(param_5->pm_flags).m_flags + ((ulonglong)param_6->offset - 0x14));
-  pauVar2 = (undefined1 (*) [16])
-            ((longlong)(param_4->pm_flags).m_flags + ((ulonglong)param_6->offset - 0x14));
-  uVar7 = (uVar8 ^ (int)uVar8 >> 0x1f) - ((int)uVar8 >> 0x1f);
-  if ((uVar7 < 0x11) &&
-     (auVar4 = vpcmpeqb_avx(*pauVar2,*pauVar1), uVar7 = (1 << ((byte)uVar7 & 0x1f)) - 1,
-     ((ushort)((ushort)(SUB161(auVar4 >> 7,0) & 1) | (ushort)(SUB161(auVar4 >> 0xf,0) & 1) << 1 |
-               (ushort)(SUB161(auVar4 >> 0x17,0) & 1) << 2 |
-               (ushort)(SUB161(auVar4 >> 0x1f,0) & 1) << 3 |
-               (ushort)(SUB161(auVar4 >> 0x27,0) & 1) << 4 |
-               (ushort)(SUB161(auVar4 >> 0x2f,0) & 1) << 5 |
-               (ushort)(SUB161(auVar4 >> 0x37,0) & 1) << 6 |
-               (ushort)(SUB161(auVar4 >> 0x3f,0) & 1) << 7 |
-               (ushort)(SUB161(auVar4 >> 0x47,0) & 1) << 8 |
-               (ushort)(SUB161(auVar4 >> 0x4f,0) & 1) << 9 |
-               (ushort)(SUB161(auVar4 >> 0x57,0) & 1) << 10 |
-               (ushort)(SUB161(auVar4 >> 0x5f,0) & 1) << 0xb |
-               (ushort)(SUB161(auVar4 >> 0x67,0) & 1) << 0xc |
-               (ushort)(SUB161(auVar4 >> 0x6f,0) & 1) << 0xd |
-               (ushort)(SUB161(auVar4 >> 0x77,0) & 1) << 0xe |
-              (ushort)(byte)(auVar4[0xf] >> 7) << 0xf) & uVar7) == uVar7)) {
-    bVar5 = false;
+  size = (uint)field->size;
+  first = (undefined1 (*) [16])
+          ((longlong)(oldPs->pm_flags).m_flags + ((ulonglong)field->offset - 0x14));
+  second = (undefined1 (*) [16])
+           ((longlong)(ps->pm_flags).m_flags + ((ulonglong)field->offset - 0x14));
+  uVar5 = (size ^ (int)size >> 0x1f) - ((int)size >> 0x1f);
+  if ((uVar5 < 0x11) &&
+     (auVar2 = vpcmpeqb_avx(*second,*first), uVar5 = (1 << ((byte)uVar5 & 0x1f)) - 1,
+     ((ushort)((ushort)(SUB161(auVar2 >> 7,0) & 1) | (ushort)(SUB161(auVar2 >> 0xf,0) & 1) << 1 |
+               (ushort)(SUB161(auVar2 >> 0x17,0) & 1) << 2 |
+               (ushort)(SUB161(auVar2 >> 0x1f,0) & 1) << 3 |
+               (ushort)(SUB161(auVar2 >> 0x27,0) & 1) << 4 |
+               (ushort)(SUB161(auVar2 >> 0x2f,0) & 1) << 5 |
+               (ushort)(SUB161(auVar2 >> 0x37,0) & 1) << 6 |
+               (ushort)(SUB161(auVar2 >> 0x3f,0) & 1) << 7 |
+               (ushort)(SUB161(auVar2 >> 0x47,0) & 1) << 8 |
+               (ushort)(SUB161(auVar2 >> 0x4f,0) & 1) << 9 |
+               (ushort)(SUB161(auVar2 >> 0x57,0) & 1) << 10 |
+               (ushort)(SUB161(auVar2 >> 0x5f,0) & 1) << 0xb |
+               (ushort)(SUB161(auVar2 >> 0x67,0) & 1) << 0xc |
+               (ushort)(SUB161(auVar2 >> 0x6f,0) & 1) << 0xd |
+               (ushort)(SUB161(auVar2 >> 0x77,0) & 1) << 0xe |
+              (ushort)(byte)(auVar2[0xf] >> 7) << 0xf) & uVar5) == uVar5)) {
+    bVar3 = false;
   }
   else {
-    bVar5 = MSG_ValuesAreEqualPost(pauVar1,pauVar2,(int)param_6->bits,uVar8);
-    bVar5 = !bVar5;
+    bVar3 = MSG_ValuesAreEqualPost(first,second,(int)field->bits,size);
+    bVar3 = !bVar3;
   }
-  return bVar5;
+  return bVar3;
 }
 
 
@@ -724,21 +722,21 @@ LAB_1414390c4:
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl MSG_WriteNoDeltaBit(msg_t *param_1)
+void __cdecl MSG_WriteNoDeltaBit(msg_t *msg)
 
 {
   uint uVar1;
   
-  uVar1 = param_1->bit;
-  if (param_1->maxsize << 3 < (int)(uVar1 + 1)) {
-    param_1->overflowed = 1;
+  uVar1 = msg->bit;
+  if (msg->maxsize << 3 < (int)(uVar1 + 1)) {
+    msg->overflowed = 1;
     return;
   }
-  if (param_1->overflowed == 0) {
-    param_1->data[(uint)((int)uVar1 >> 3)] =
-         param_1->data[(uint)((int)uVar1 >> 3)] & ~(byte)(1 << (uVar1 & 7));
-    param_1->bit = param_1->bit + 1;
-    param_1->cursize = param_1->bit + 7 >> 3;
+  if (msg->overflowed == 0) {
+    msg->data[(uint)((int)uVar1 >> 3)] =
+         msg->data[(uint)((int)uVar1 >> 3)] & ~(byte)(1 << (uVar1 & 7));
+    msg->bit = msg->bit + 1;
+    msg->cursize = msg->bit + 7 >> 3;
   }
   return;
 }
@@ -748,21 +746,21 @@ void __cdecl MSG_WriteNoDeltaBit(msg_t *param_1)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl MSG_WriteDeltaBit(msg_t *param_1)
+void __cdecl MSG_WriteDeltaBit(msg_t *msg)
 
 {
   uint uVar1;
   
-  uVar1 = param_1->bit;
-  if (param_1->maxsize << 3 < (int)(uVar1 + 1)) {
-    param_1->overflowed = 1;
+  uVar1 = msg->bit;
+  if (msg->maxsize << 3 < (int)(uVar1 + 1)) {
+    msg->overflowed = 1;
     return;
   }
-  if (param_1->overflowed == 0) {
-    param_1->data[(uint)((int)uVar1 >> 3)] =
-         param_1->data[(uint)((int)uVar1 >> 3)] | (byte)(1 << (uVar1 & 7));
-    param_1->bit = param_1->bit + 1;
-    param_1->cursize = param_1->bit + 7 >> 3;
+  if (msg->overflowed == 0) {
+    msg->data[(uint)((int)uVar1 >> 3)] =
+         msg->data[(uint)((int)uVar1 >> 3)] | (byte)(1 << (uVar1 & 7));
+    msg->bit = msg->bit + 1;
+    msg->cursize = msg->bit + 7 >> 3;
   }
   return;
 }
@@ -778,35 +776,35 @@ void __cdecl MSG_WriteDeltaBit(msg_t *param_1)
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 /* WARNING: Enum "PacketEntityType_e": Some values do not have unique names */
 
-void __cdecl MSG_WriteEntityLoD(SnapshotInfo *param_1,msg_t *param_2,NetFieldLoD param_3)
+void __cdecl MSG_WriteEntityLoD(SnapshotInfo *snapInfo,msg_t *msg,NetFieldLoD lod)
 
 {
-  int iVar1;
-  char *pcVar2;
+  int line;
+  char *expr;
   
-  if (param_1->sendNetfieldLoDBit == false) {
-    if (param_3 != NetFieldLoD_High) {
+  if (snapInfo->sendNetfieldLoDBit == false) {
+    if (lod != NetFieldLoD_High) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",
                          0x34d,ASSERT_TYPE_ASSERT,"( lod == NetFieldLoD_High )","%s");
     }
     return;
   }
-  if (param_3 == NetFieldLoD_Invalid) {
-    iVar1 = 0x344;
-    pcVar2 = "( lod != NetFieldLoD_Invalid )";
+  if (lod == NetFieldLoD_Invalid) {
+    line = 0x344;
+    expr = "( lod != NetFieldLoD_Invalid )";
   }
   else {
-    if ((int)param_3 < 2) {
-      MSG_WriteBool(param_2,param_3 != NetFieldLoD_Low);
+    if ((int)lod < 2) {
+      MSG_WriteBool(msg,lod != NetFieldLoD_Low);
       return;
     }
-    iVar1 = 0x345;
-    pcVar2 = "( lod < NetFieldLoD_Count )";
+    line = 0x345;
+    expr = "( lod < NetFieldLoD_Count )";
   }
                     /* WARNING: Subroutine does not return */
-  CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",iVar1,
-                     ASSERT_TYPE_ASSERT,pcVar2,"%s");
+  CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",line,
+                     ASSERT_TYPE_ASSERT,expr,"%s");
 }
 
 
@@ -825,65 +823,65 @@ void __cdecl MSG_WriteEntityLoD(SnapshotInfo *param_1,msg_t *param_2,NetFieldLoD
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 /* WARNING: Enum "PacketEntityType_e": Some values do not have unique names */
 
-void __cdecl MSG_WriteEntityIndex(SnapshotInfo *param_1,msg_t *param_2,int param_3,int param_4)
+void __cdecl MSG_WriteEntityIndex(SnapshotInfo *snapInfo,msg_t *msg,int index,int indexBits)
 
 {
   bool bVar1;
   int iVar2;
   int iVar3;
   
-  if (param_2->readOnly != 0) {
+  if (msg->readOnly != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",0x35a
                        ,ASSERT_TYPE_ASSERT,"( !msg->readOnly )","%s");
   }
-  iVar2 = MSG_GetUsedBitCount(param_2);
+  iVar2 = MSG_GetUsedBitCount(msg);
   if (((msg_printEntityNums->current).enabled != false) &&
      (bVar1 = SV_IsSnapshotNetworkData(), bVar1)) {
     Com_Printf(0xf,"Writing entity num %i\n");
   }
-  if (0 < param_3 - param_2->lastEntityRef) {
-    if (param_3 - param_2->lastEntityRef == 1) {
+  if (0 < index - msg->lastEntityRef) {
+    if (index - msg->lastEntityRef == 1) {
       if (((msg_printEntityNums->current).enabled != false) &&
          (bVar1 = SV_IsSnapshotNetworkData(), bVar1)) {
         Com_Printf(0x10,"Wrote entity num: 1 bit (inc)\n");
       }
-      MSG_WriteBit1(param_2);
+      MSG_WriteBit1(msg);
     }
     else {
-      MSG_WriteBit0(param_2);
-      if ((param_4 == 0xb) && (param_3 - param_2->lastEntityRef < 0x200)) {
+      MSG_WriteBit0(msg);
+      if ((indexBits == 0xb) && (index - msg->lastEntityRef < 0x200)) {
         if (((msg_printEntityNums->current).enabled != false) &&
            (bVar1 = SV_IsSnapshotNetworkData(), bVar1)) {
           Com_Printf(0x10,"Wrote entity num: %i bits (delta)\n");
         }
-        if (param_3 - param_2->lastEntityRef < 1) {
+        if (index - msg->lastEntityRef < 1) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp"
                              ,0x380,ASSERT_TYPE_ASSERT,"(index - msg->lastEntityRef > 0)",
                              "%s\n\tindex was %i, lastEntityRef is %i");
         }
-        MSG_WriteBit0(param_2);
-        param_4 = 9;
-        iVar3 = param_3 - param_2->lastEntityRef;
+        MSG_WriteBit0(msg);
+        indexBits = 9;
+        iVar3 = index - msg->lastEntityRef;
       }
       else {
         if (((msg_printEntityNums->current).enabled != false) &&
            (bVar1 = SV_IsSnapshotNetworkData(), bVar1)) {
           Com_Printf(0x10,"Wrote entity num: %i bits (full)\n");
         }
-        iVar3 = param_3;
-        if (param_4 == 0xb) {
-          MSG_WriteBit1(param_2);
+        iVar3 = index;
+        if (indexBits == 0xb) {
+          MSG_WriteBit1(msg);
         }
       }
-      MSG_WriteBits(param_2,(longlong)iVar3,param_4);
+      MSG_WriteBits(msg,(longlong)iVar3,indexBits);
     }
-    bVar1 = param_1->archived;
-    param_2->lastEntityRef = param_3;
+    bVar1 = snapInfo->archived;
+    msg->lastEntityRef = index;
     if (bVar1 == false) {
-      iVar3 = MSG_GetUsedBitCount(param_2);
-      SV_BandwidthProfile_AddEntityIndexToSnapshot(param_1,iVar3 - iVar2);
+      iVar3 = MSG_GetUsedBitCount(msg);
+      SV_BandwidthProfile_AddEntityIndexToSnapshot(snapInfo,iVar3 - iVar2);
     }
     return;
   }
@@ -932,25 +930,26 @@ uint __cdecl AgentAttachModelData::GetBitCount(void)
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 /* WARNING: Enum "PacketEntityType_e": Some values do not have unique names */
 
-void __cdecl MSG_WriteLastChangedField(SnapshotInfo *param_1,msg_t *param_2,int param_3,int param_4)
+void __cdecl
+MSG_WriteLastChangedField(SnapshotInfo *snapInfo,msg_t *msg,int lastChangedFieldNum,int numFields)
 
 {
-  uint uVar1;
+  uint width;
   
-  if (param_2->readOnly != 0) {
+  if (msg->readOnly != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",0x3a6
                        ,ASSERT_TYPE_ASSERT,"( !msg->readOnly )","%s");
   }
-  if (param_4 <= param_3) {
+  if (numFields <= lastChangedFieldNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",0x3a7
                        ,ASSERT_TYPE_ASSERT,"( lastChangedFieldNum < numFields )","%s");
   }
-  uVar1 = GetMinBitCountForNum(param_4);
-  MSG_WriteBits(param_2,(longlong)param_3,uVar1);
-  if (param_1->archived == false) {
-    SV_BandwidthProfile_AddLastChangedFieldToSnapshot(param_1,uVar1);
+  width = GetMinBitCountForNum(numFields);
+  MSG_WriteBits(msg,(longlong)lastChangedFieldNum,width);
+  if (snapInfo->archived == false) {
+    SV_BandwidthProfile_AddLastChangedFieldToSnapshot(snapInfo,width);
   }
   return;
 }
@@ -960,21 +959,21 @@ void __cdecl MSG_WriteLastChangedField(SnapshotInfo *param_1,msg_t *param_2,int 
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl MSG_WriteDeltaTime(msg_t *param_1,int param_2,int param_3)
+void __cdecl MSG_WriteDeltaTime(msg_t *msg,int timeBase,int time)
 
 {
-  if (param_1->readOnly != 0) {
+  if (msg->readOnly != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",0x3c5
                        ,ASSERT_TYPE_ASSERT,"( !msg->readOnly )","%s");
   }
-  if ((param_3 - param_2) + 0xffU < 0x100) {
-    MSG_WriteBit0(param_1);
-    MSG_WriteBits(param_1,(longlong)-(param_3 - param_2),8);
+  if ((time - timeBase) + 0xffU < 0x100) {
+    MSG_WriteBit0(msg);
+    MSG_WriteBits(msg,(longlong)-(time - timeBase),8);
   }
   else {
-    MSG_WriteBit1(param_1);
-    MSG_WriteLong(param_1,param_3);
+    MSG_WriteBit1(msg);
+    MSG_WriteLong(msg,time);
   }
   return;
 }
@@ -985,10 +984,10 @@ void __cdecl MSG_WriteDeltaTime(msg_t *param_1,int param_2,int param_3)
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "PacketEntityType_e": Some values do not have unique names */
 
-PacketEntityType_e __cdecl MSG_GetPacketEntityTypeForEType(entityType_s param_1)
+PacketEntityType_e __cdecl MSG_GetPacketEntityTypeForEType(entityType_s eType)
 
 {
-  switch(param_1) {
+  switch(eType) {
   case ET_FIRST:
     return ANALYZE_DATATYPE_ENTITYTYPE_FIRST;
   case ET_PLAYER:
@@ -1055,14 +1054,14 @@ PacketEntityType_e __cdecl MSG_GetPacketEntityTypeForEType(entityType_s param_1)
 
 // 141447220  QuantizeRange01ToByte  (universal/com_math.h:1151)
 
-uchar __cdecl QuantizeRange01ToByte(float param_1)
+uchar __cdecl QuantizeRange01ToByte(float value)
 
 {
   undefined1 auVar1 [16];
   uchar uVar2;
   
-  if ((0.0 <= param_1) && (param_1 <= 1.0)) {
-    auVar1 = vroundss_avx(ZEXT416(0) << 0x20,ZEXT416((uint)(param_1 * 256.0)),1);
+  if ((0.0 <= value) && (value <= 1.0)) {
+    auVar1 = vroundss_avx(ZEXT416(0) << 0x20,ZEXT416((uint)(value * 256.0)),1);
     uVar2 = (uchar)(int)auVar1._0_4_;
     if (0xff < (int)auVar1._0_4_) {
       uVar2 = 0xff;
@@ -1080,7 +1079,7 @@ uchar __cdecl QuantizeRange01ToByte(float param_1)
 
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 
-int __cdecl MSG_GetBitCount(bool *param_1,uchar *param_2,uchar *param_3,NetField *param_4)
+int __cdecl MSG_GetBitCount(bool *estimate,uchar *fromData,uchar *toData,NetField *field)
 
 {
   ushort uVar1;
@@ -1089,54 +1088,54 @@ int __cdecl MSG_GetBitCount(bool *param_1,uchar *param_2,uchar *param_3,NetField
   uint uVar4;
   uint uVar5;
   
-  uVar4 = (uint)param_4->bits;
-  if ((param_2 == (uchar *)0x0) || (param_3 == (uchar *)0x0)) {
+  uVar4 = (uint)field->bits;
+  if ((fromData == (uchar *)0x0) || (toData == (uchar *)0x0)) {
     uVar3 = 0;
     uVar5 = 0xffffffff;
   }
   else {
-    uVar3 = *(uint *)(param_2 + param_4->offset);
-    uVar5 = *(uint *)(param_3 + param_4->offset);
+    uVar3 = *(uint *)(fromData + field->offset);
+    uVar5 = *(uint *)(toData + field->offset);
   }
-  if ((param_4->bits == 0) ||
+  if ((field->bits == 0) ||
      ((uVar4 + 0x6c < 0x1f && ((0x50000001U >> (uVar4 + 0x6c & 0x1f) & 1) != 0))))
   goto LAB_141437edb;
   if (uVar4 == 0xffffff95) {
-    *param_1 = true;
+    *estimate = true;
     return 0x1c;
   }
   if (uVar4 == 0xffffff92) {
 LAB_141437ec3:
-    *param_1 = true;
+    *estimate = true;
     return 8;
   }
   if (uVar4 == 0xffffff90) {
 LAB_141437eab:
-    *param_1 = true;
+    *estimate = true;
     return 7;
   }
   if (((2 < uVar4 + 0x6a) && (2 < uVar4 + 0x27)) && (uVar4 != 0xffffffa7)) {
     if (uVar4 == 0xffffffa8) {
 LAB_141437e93:
-      *param_1 = false;
+      *estimate = false;
       return 0x20;
     }
     if (uVar4 != 0xffffff9d) {
       if ((uVar4 + 0x65 < 2) || (uVar4 == 0xffffffb1)) {
-        *param_1 = false;
+        *estimate = false;
       }
       else {
         if (uVar4 == 0xffffffa9) {
-          *param_1 = false;
+          *estimate = false;
           return 0x10;
         }
         if (uVar4 == 0xffffffaa) {
 LAB_141437e63:
-          *param_1 = false;
+          *estimate = false;
           return 6;
         }
         if (uVar4 == 0xffffff9a) {
-          *param_1 = false;
+          *estimate = false;
           if (3999 < (int)uVar3) {
             return 0x11;
           }
@@ -1145,7 +1144,7 @@ LAB_141437e63:
         else {
           if (uVar4 != 0xffffff99) {
             if (uVar4 == 0xffffffab) {
-              *param_1 = false;
+              *estimate = false;
               if (((uVar5 ^ uVar3) & 0xffffff00) != 0) {
                 return 0x22;
               }
@@ -1160,203 +1159,203 @@ LAB_141437e63:
               return 10;
             }
             if (uVar4 == 0xffffffac) {
-              *param_1 = false;
+              *estimate = false;
               return 0x1d;
             }
             if ((uVar4 + 0x61 < 0x1c) && ((0x8800001U >> (uVar4 + 0x61 & 0x1f) & 1) != 0)) {
 LAB_141437e1b:
-              *param_1 = true;
+              *estimate = true;
               return 9;
             }
             if (uVar4 == 0xffffffbb) {
-              *param_1 = false;
+              *estimate = false;
               return 9;
             }
             if (uVar4 != 0xffffffbc) {
               if (uVar4 == 0xffffffbd) {
-                *param_1 = false;
+                *estimate = false;
                 return 0xd;
               }
               if (uVar4 != 0xffffffbe) {
                 if (uVar4 == 0xffffffd8) {
-                  *param_1 = false;
+                  *estimate = false;
                   return 0xb;
                 }
                 if (uVar4 == 0xffffffc0) {
-                  *param_1 = false;
+                  *estimate = false;
                   return 0xc;
                 }
                 if (uVar4 == 0xffffff9e) goto LAB_141437e63;
                 if (uVar4 == 0xffffffa0) {
-                  *param_1 = true;
+                  *estimate = true;
                   return 3;
                 }
                 if (uVar4 == 0xffffffb5) goto LAB_141437eab;
                 if (uVar4 == 0xffffffa2) {
-                  *param_1 = false;
+                  *estimate = false;
                   return 0x2a;
                 }
                 if (uVar4 == 0xffffff91) {
-                  *param_1 = false;
+                  *estimate = false;
                   uVar1 = BgWeaponMap::GetRuntimeMapIndexBits();
                   return (int)uVar1;
                 }
                 if (uVar4 == 0xffffffb3) {
-                  *param_1 = false;
+                  *estimate = false;
                   return 8;
                 }
                 if (uVar4 == 0xffffffa3) goto LAB_141437e93;
                 if ((uVar4 + 0x5c < 3) || (uVar4 + 0x53 < 3)) {
-                  *param_1 = true;
+                  *estimate = true;
                   return 0x11;
                 }
                 if (2 < uVar4 + 0x73) {
                   if (uVar4 == 0xffffffa1) {
-                    *param_1 = false;
+                    *estimate = false;
                     return 7;
                   }
                   if (uVar4 != 0xffffffb4) {
                     if (uVar4 == 0xffffff93) {
-                      *param_1 = false;
+                      *estimate = false;
                       if (uVar5 != 0) {
                         return 0x21;
                       }
                     }
                     else {
                       if (uVar4 == 0xffffffbf) {
-                        *param_1 = true;
+                        *estimate = true;
                         return 100;
                       }
                       if (uVar4 == 0xffffffb7) {
-                        *param_1 = false;
+                        *estimate = false;
                         uVar4 = NetConstStrings_GetBitsNeededForType(NETCONSTSTRINGTYPE_HINTSTRING);
                         return uVar4;
                       }
                       if (uVar4 == 0xffffffb8) {
-                        *param_1 = false;
+                        *estimate = false;
                         uVar4 = NetConstStrings_GetBitsNeededForType(NETCONSTSTRINGTYPE_LOCSTRING);
                         return uVar4;
                       }
                       if (uVar4 == 0xffffffb9) {
-                        *param_1 = false;
+                        *estimate = false;
                         uVar4 = NetConstStrings_GetBitsNeededForType(NETCONSTSTRINGTYPE_XMODEL);
                         return uVar4;
                       }
                       if (uVar4 == 0xffffffcb) {
-                        *param_1 = false;
+                        *estimate = false;
                         uVar4 = NetConstStrings_GetBitsNeededForType(NETCONSTSTRINGTYPE_ANIM);
                         return uVar4;
                       }
                       if (uVar4 == 0xffffffcc) {
-                        *param_1 = false;
+                        *estimate = false;
                         uVar4 = NetConstStrings_GetBitsNeededForType(NETCONSTSTRINGTYPE_VISIONSET);
                         return uVar4;
                       }
                       if (uVar4 == 0xffffffc2) {
-                        *param_1 = false;
+                        *estimate = false;
                         uVar4 = NetConstStrings_GetBitsNeededForType(NETCONSTSTRINGTYPE_HEADICON);
                         return uVar4;
                       }
                       if (uVar4 == 0xffffffd0) {
-                        *param_1 = false;
+                        *estimate = false;
                         uVar4 = NetConstStrings_GetBitsNeededForType(NETCONSTSTRINGTYPE_LUI);
                         return uVar4;
                       }
                       if (uVar4 == 0xffffffd1) {
-                        *param_1 = false;
+                        *estimate = false;
                         uVar4 = NetConstStrings_GetBitsNeededForType(NETCONSTSTRINGTYPE_IMAGE);
                         return uVar4;
                       }
                       if (uVar4 == 0xffffffcf) {
-                        *param_1 = false;
+                        *estimate = false;
                         uVar4 = NetConstStrings_GetBitsNeededForType
                                           (NETCONSTSTRINGTYPE_OBJECTIVEICON);
                         return uVar4;
                       }
                       if (uVar4 == 0xffffffc3) {
-                        *param_1 = false;
+                        *estimate = false;
                         uVar4 = NetConstStrings_GetBitsNeededForType(NETCONSTSTRINGTYPE_SHOCK);
                         return uVar4;
                       }
                       if (uVar4 == 0xffffffc4) {
-                        *param_1 = false;
+                        *estimate = false;
                         uVar4 = NetConstStrings_GetBitsNeededForType(NETCONSTSTRINGTYPE_CLIENT_TAGS)
                         ;
                         return uVar4;
                       }
                       if (uVar4 == 0xffffffc7) {
-                        *param_1 = false;
+                        *estimate = false;
                         uVar4 = NetConstStrings_GetBitsNeededForType(NETCONSTSTRINGTYPE_SUIT);
                         return uVar4;
                       }
                       if (uVar4 == 0xffffffd6) {
-                        *param_1 = false;
+                        *estimate = false;
                         uVar4 = NetConstStrings_GetBitsNeededForType(NETCONSTSTRINGTYPE_CARRYOBJECT)
                         ;
                         return uVar4;
                       }
                       if (uVar4 == 0xffffffca) {
-                        *param_1 = false;
+                        *estimate = false;
                         uVar4 = NetConstStrings_GetBitsNeededForType(NETCONSTSTRINGTYPE_MATERIAL);
                         return uVar4;
                       }
                       if (uVar4 == 0xffffffcd) {
-                        *param_1 = false;
+                        *estimate = false;
                         uVar4 = NetConstStrings_GetBitsNeededForType(NETCONSTSTRINGTYPE_VFX);
                         return uVar4;
                       }
                       if (uVar4 == 0xffffffce) {
-                        *param_1 = false;
+                        *estimate = false;
                         uVar4 = NetConstStrings_GetBitsNeededForType(NETCONSTSTRINGTYPE_MINIMAPICON)
                         ;
                         return uVar4;
                       }
                       if (uVar4 == 0xffffffc5) {
-                        *param_1 = false;
+                        *estimate = false;
                         uVar4 = BgDynamicLimits::GetClientAttachTagBits();
                         return uVar4 + 0xb;
                       }
                       if (uVar4 == 0xffffffc6) {
-                        *param_1 = false;
+                        *estimate = false;
                         uVar4 = LerpEntityStateBeamScript::GetBitCount();
                         return uVar4;
                       }
                       if (uVar4 == 0xffffffc1) {
-                        *param_1 = false;
+                        *estimate = false;
                         uVar4 = NetConstStrings_GetBitsNeededForType(NETCONSTSTRINGTYPE_VEHICLES);
                         return uVar4 + 7;
                       }
                       if (uVar4 == 0xffffffc8) {
-                        *param_1 = false;
+                        *estimate = false;
                         uVar4 = AgentAttachModelData::GetBitCount();
                         return uVar4;
                       }
                       if (uVar4 == 0xffffffc9) {
-                        *param_1 = false;
+                        *estimate = false;
                         uVar4 = BgDynamicLimits::GetEntityStateIndexBits();
                         return uVar4;
                       }
                       if (uVar4 == 0xffffffd2) {
-                        *param_1 = false;
+                        *estimate = false;
                         uVar4 = ComCharacterLimits::GetClientBits();
                         return uVar4;
                       }
                       if (uVar4 == 0xffffffd4) {
-                        *param_1 = false;
+                        *estimate = false;
                         uVar4 = ComCharacterLimits::GetCharacterBits();
                         return uVar4;
                       }
                       if (uVar4 == 0xffffffd5) {
-                        *param_1 = true;
+                        *estimate = true;
                         return 0x1f;
                       }
                       if (uVar4 == 0xffffffd3) {
-                        *param_1 = false;
+                        *estimate = false;
                         iVar2 = ComCharacterLimits::GetClientMaxCount();
                         return iVar2;
                       }
                       if (uVar4 == 0xffffffd7) {
-                        *param_1 = false;
+                        *estimate = false;
                         return 0x12;
                       }
                       if ((int)uVar4 < -0x32) {
@@ -1365,7 +1364,7 @@ LAB_141437e1b:
                                            ,0x5f1,ASSERT_TYPE_ASSERT,"",
                                            "Missed a MSG_ case in MSG_GetBitCount - value is %i");
                       }
-                      *param_1 = false;
+                      *estimate = false;
                       if (uVar5 != 0) {
                         return ((uVar4 ^ (int)uVar4 >> 0x1f) - ((int)uVar4 >> 0x1f)) + 1;
                       }
@@ -1377,10 +1376,10 @@ LAB_141437e1b:
                 goto LAB_141437e1b;
               }
             }
-            *param_1 = false;
+            *estimate = false;
             return 0xf;
           }
-          *param_1 = false;
+          *estimate = false;
           if (799 < (int)uVar3) {
             return 0x11;
           }
@@ -1394,7 +1393,7 @@ LAB_141437e1b:
     }
   }
 LAB_141437edb:
-  *param_1 = true;
+  *estimate = true;
   return 0x21;
 }
 
@@ -1403,21 +1402,21 @@ LAB_141437edb:
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl MSG_WriteValueNoXor(msg_t *param_1,long64 param_2,int param_3,char *param_4)
+void __cdecl MSG_WriteValueNoXor(msg_t *msg,long64 value,int bits,char *fieldName)
 
 {
   ulonglong uVar1;
   uint uVar2;
   uint uVar3;
   
-  uVar3 = (param_3 ^ param_3 >> 0x1f) - (param_3 >> 0x1f);
-  if (-1 < param_3) {
-    if (param_2 < 0) {
-      uVar1 = ~param_2;
+  uVar3 = (bits ^ bits >> 0x1f) - (bits >> 0x1f);
+  if (-1 < bits) {
+    if (value < 0) {
+      uVar1 = ~value;
       uVar2 = uVar3 - 1;
     }
     else {
-      uVar1 = param_2;
+      uVar1 = value;
       uVar2 = uVar3;
       if ((int)uVar3 < 0) {
         uVar2 = ((uVar3 ^ (int)uVar3 >> 0x1f) - ((int)uVar3 >> 0x1f)) - 1;
@@ -1433,13 +1432,13 @@ void __cdecl MSG_WriteValueNoXor(msg_t *param_1,long64 param_2,int param_3,char 
   }
   uVar2 = uVar3 & 7;
   if (uVar2 != 0) {
-    MSG_WriteBits(param_1,param_2,uVar2);
+    MSG_WriteBits(msg,value,uVar2);
     uVar3 = uVar3 - uVar2;
-    param_2 = param_2 >> (sbyte)uVar2;
+    value = value >> (sbyte)uVar2;
   }
   for (; uVar3 != 0; uVar3 = uVar3 - 8) {
-    MSG_WriteByte(param_1,param_2);
-    param_2 = param_2 >> 8;
+    MSG_WriteByte(msg,value);
+    value = value >> 8;
   }
   return;
 }
@@ -1449,8 +1448,7 @@ void __cdecl MSG_WriteValueNoXor(msg_t *param_1,long64 param_2,int param_3,char 
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl
-MSG_WriteValue(msg_t *param_1,void *param_2,void *param_3,int param_4,int param_5,char *param_6)
+void __cdecl MSG_WriteValue(msg_t *msg,void *fromF,void *toF,int bits,int size,char *fieldName)
 
 {
   ulonglong uVar1;
@@ -1458,25 +1456,25 @@ MSG_WriteValue(msg_t *param_1,void *param_2,void *param_3,int param_4,int param_
   uint uVar3;
   ulonglong uVar4;
   
-  uVar1 = MSG_GetField(param_2,param_5);
-  uVar2 = MSG_GetField(param_3,param_5);
+  uVar1 = MSG_GetField(fromF,size);
+  uVar2 = MSG_GetField(toF,size);
   if ((longlong)uVar2 < 0) {
     uVar4 = -uVar2 - 1;
-    uVar3 = param_4 - 1;
+    uVar3 = bits - 1;
   }
   else {
     uVar4 = uVar2;
-    uVar3 = param_4;
-    if (param_4 < 0) {
-      uVar3 = ((param_4 ^ param_4 >> 0x1f) - (param_4 >> 0x1f)) - 1;
+    uVar3 = bits;
+    if (bits < 0) {
+      uVar3 = ((bits ^ bits >> 0x1f) - (bits >> 0x1f)) - 1;
     }
   }
   if (0x40U - (int)LZCOUNT(uVar4) <= uVar3) {
     uVar2 = uVar2 ^ uVar1;
-    if ((-1 < param_4) && (param_4 != 0x40)) {
-      uVar2 = uVar2 & (1L << ((byte)param_4 & 0x3f)) - 1U;
+    if ((-1 < bits) && (bits != 0x40)) {
+      uVar2 = uVar2 & (1L << ((byte)bits & 0x3f)) - 1U;
     }
-    MSG_WriteValueNoXor(param_1,uVar2,param_4,param_6);
+    MSG_WriteValueNoXor(msg,uVar2,bits,fieldName);
     return;
   }
   Com_PrintError(1,"MSG_WriteValue: Not enough bits written: %lld for %s (%d)\n");
@@ -1492,26 +1490,25 @@ MSG_WriteValue(msg_t *param_1,void *param_2,void *param_3,int param_4,int param_
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 
-void __cdecl
-MSG_WriteNetConstString(msg_t *param_1,NetField *param_2,void *param_3,NetConstStringType param_4)
+void __cdecl MSG_WriteNetConstString(msg_t *msg,NetField *field,void *toF,NetConstStringType type)
 
 {
-  uint uVar1;
-  long64 lVar2;
+  uint bits;
+  long64 value;
   
-  if (param_1 == (msg_t *)0x0) {
+  if (msg == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",0x689
                        ,ASSERT_TYPE_ASSERT,"( msg )","%s");
   }
-  if (param_3 == (void *)0x0) {
+  if (toF == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",0x68a
                        ,ASSERT_TYPE_ASSERT,"( toF )","%s");
   }
-  uVar1 = NetConstStrings_GetBitsNeededForType(param_4);
-  lVar2 = MSG_GetField(param_3,(int)param_2->size);
-  MSG_WriteValueNoXor(param_1,lVar2,uVar1,param_2->name);
+  bits = NetConstStrings_GetBitsNeededForType(type);
+  value = MSG_GetField(toF,(int)field->size);
+  MSG_WriteValueNoXor(msg,value,bits,field->name);
   return;
 }
 
@@ -1520,23 +1517,23 @@ MSG_WriteNetConstString(msg_t *param_1,NetField *param_2,void *param_3,NetConstS
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl MSG_WriteDynamicIndexField(msg_t *param_1,NetField *param_2,void *param_3,int param_4)
+void __cdecl MSG_WriteDynamicIndexField(msg_t *msg,NetField *field,void *toF,int bits)
 
 {
-  long64 lVar1;
+  long64 value;
   
-  if (param_1 == (msg_t *)0x0) {
+  if (msg == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",0x6c4
                        ,ASSERT_TYPE_ASSERT,"( msg )","%s");
   }
-  if (param_3 == (void *)0x0) {
+  if (toF == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",0x6c5
                        ,ASSERT_TYPE_ASSERT,"( toF )","%s");
   }
-  lVar1 = MSG_GetField(param_3,(int)param_2->size);
-  MSG_WriteValueNoXor(param_1,lVar1,param_4,param_2->name);
+  value = MSG_GetField(toF,(int)field->size);
+  MSG_WriteValueNoXor(msg,value,bits,field->name);
   return;
 }
 
@@ -1551,45 +1548,44 @@ void __cdecl MSG_WriteDynamicIndexField(msg_t *param_1,NetField *param_2,void *p
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 /* WARNING: Enum "PacketEntityType_e": Some values do not have unique names */
 
-void __cdecl
-MSG_WriteEvent(SnapshotInfo *param_1,msg_t *param_2,uchar *param_3,uchar *param_4,NetField *param_5)
+void __cdecl MSG_WriteEvent(SnapshotInfo *snapInfo,msg_t *msg,uchar *from,uchar *to,NetField *field)
 
 {
   int *piVar1;
   ushort uVar2;
-  int iVar3;
-  int iVar4;
-  uint uVar5;
-  int iVar6;
-  ulonglong uVar7;
-  int iVar8;
-  int iVar9;
+  int bits;
+  int typeSent;
+  uint uVar3;
+  int parmSent;
+  ulonglong uVar4;
+  int eventTypeBits;
+  int eventOverheadBits;
   
-  if (param_2->readOnly != 0) {
+  if (msg->readOnly != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",0x6f9
                        ,ASSERT_TYPE_ASSERT,"( !msg->readOnly )","%s");
   }
-  uVar2 = param_5->offset;
-  piVar1 = (int *)(param_4 + uVar2);
-  uVar5 = (int)param_5->size >> 0x1f;
-  if (((int)param_5->size ^ uVar5) - uVar5 != 8) {
+  uVar2 = field->offset;
+  piVar1 = (int *)(to + uVar2);
+  uVar3 = (int)field->size >> 0x1f;
+  if (((int)field->size ^ uVar3) - uVar3 != 8) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",0x6fd
                        ,ASSERT_TYPE_ASSERT,"(abs( field->size ) == sizeof( *toEvent ))","%s");
   }
-  iVar3 = MSG_GetEventParamBits(*piVar1);
-  uVar7 = 0xffffffffffffffff;
-  if ((iVar3 != 0x40) && (uVar7 = ~(-1L << ((byte)iVar3 & 0x3f)), 0x40 < iVar3)) {
+  bits = MSG_GetEventParamBits(*piVar1);
+  uVar4 = 0xffffffffffffffff;
+  if ((bits != 0x40) && (uVar4 = ~(-1L << ((byte)bits & 0x3f)), 0x40 < bits)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",0x702
                        ,ASSERT_TYPE_ASSERT,"(bits <= 64)","%s");
   }
-  if (*(int *)(param_3 + uVar2) == *piVar1) {
-    MSG_WriteBit0(param_2);
-    uVar5 = piVar1[1];
-    if (iVar3 != 0) {
-      if ((uVar5 & uVar7) != (ulonglong)uVar5) {
+  if (*(int *)(from + uVar2) == *piVar1) {
+    MSG_WriteBit0(msg);
+    uVar3 = piVar1[1];
+    if (bits != 0) {
+      if ((uVar3 & uVar4) != (ulonglong)uVar3) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",
                            0x711,ASSERT_TYPE_ASSERT,
@@ -1597,56 +1593,56 @@ MSG_WriteEvent(SnapshotInfo *param_1,msg_t *param_2,uchar *param_3,uchar *param_
                            "%s\n\tEvent %d requires %d bit parameter, but has more than %d bits set"
                           );
       }
-      MSG_WriteValueNoXor(param_2,(ulonglong)(uint)piVar1[1],iVar3,param_5->name);
-      if (param_1->archived != false) {
+      MSG_WriteValueNoXor(msg,(ulonglong)(uint)piVar1[1],bits,field->name);
+      if (snapInfo->archived != false) {
         return;
       }
-      if (param_1->fromBaseline != false) {
+      if (snapInfo->fromBaseline != false) {
         return;
       }
-      iVar8 = 0;
-      iVar9 = 1;
-      iVar4 = 0;
-      iVar6 = 1;
+      eventTypeBits = 0;
+      eventOverheadBits = 1;
+      typeSent = 0;
+      parmSent = 1;
       goto LAB_141445b1e;
     }
-    if (uVar5 != 0) {
+    if (uVar3 != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",
                          0x70b,ASSERT_TYPE_ASSERT,"(toEvent->eventParm == 0)",
                          "%s\n\tEvent %d requires no parameter, but has a parameter set");
     }
-    if (param_1->archived != false) {
+    if (snapInfo->archived != false) {
       return;
     }
-    if (param_1->fromBaseline != false) {
+    if (snapInfo->fromBaseline != false) {
       return;
     }
-    iVar8 = 0;
-    iVar9 = 1;
-    iVar4 = 0;
+    eventTypeBits = 0;
+    eventOverheadBits = 1;
+    typeSent = 0;
   }
   else {
-    MSG_WriteBit1(param_2);
-    MSG_WriteByte(param_2,(longlong)*piVar1);
-    uVar5 = piVar1[1];
-    if (iVar3 == 0) {
-      if (uVar5 != 0) {
+    MSG_WriteBit1(msg);
+    MSG_WriteByte(msg,(longlong)*piVar1);
+    uVar3 = piVar1[1];
+    if (bits == 0) {
+      if (uVar3 != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",
                            0x727,ASSERT_TYPE_ASSERT,"(toEvent->eventParm == 0)",
                            "%s\n\tEvent %d requires no parameter, but has a parameter set");
       }
-      if (param_1->archived != false) {
+      if (snapInfo->archived != false) {
         return;
       }
-      if (param_1->fromBaseline != false) {
+      if (snapInfo->fromBaseline != false) {
         return;
       }
-      iVar9 = 1;
+      eventOverheadBits = 1;
     }
     else {
-      if ((uVar5 & uVar7) != (ulonglong)uVar5) {
+      if ((uVar3 & uVar4) != (ulonglong)uVar3) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",
                            0x72c,ASSERT_TYPE_ASSERT,
@@ -1654,37 +1650,37 @@ MSG_WriteEvent(SnapshotInfo *param_1,msg_t *param_2,uchar *param_3,uchar *param_
                            "%s\n\tEvent %d requires %d bit parameter, but has more than %d bits set"
                           );
       }
-      if ((*(uint *)((longlong)(param_3 + uVar2) + 4) & uVar7) != ((uint)piVar1[1] & uVar7)) {
-        MSG_WriteBit1(param_2);
-        MSG_WriteValueNoXor(param_2,(ulonglong)(uint)piVar1[1],iVar3,param_5->name);
-        if (param_1->archived != false) {
+      if ((*(uint *)((longlong)(from + uVar2) + 4) & uVar4) != ((uint)piVar1[1] & uVar4)) {
+        MSG_WriteBit1(msg);
+        MSG_WriteValueNoXor(msg,(ulonglong)(uint)piVar1[1],bits,field->name);
+        if (snapInfo->archived != false) {
           return;
         }
-        if (param_1->fromBaseline != false) {
+        if (snapInfo->fromBaseline != false) {
           return;
         }
-        iVar6 = 1;
-        iVar9 = 2;
-        iVar4 = 1;
-        iVar8 = 8;
+        parmSent = 1;
+        eventOverheadBits = 2;
+        typeSent = 1;
+        eventTypeBits = 8;
         goto LAB_141445b1e;
       }
-      MSG_WriteBit0(param_2);
-      if (param_1->archived != false) {
+      MSG_WriteBit0(msg);
+      if (snapInfo->archived != false) {
         return;
       }
-      if (param_1->fromBaseline != false) {
+      if (snapInfo->fromBaseline != false) {
         return;
       }
-      iVar9 = 2;
+      eventOverheadBits = 2;
     }
-    iVar8 = 8;
-    iVar4 = 1;
+    eventTypeBits = 8;
+    typeSent = 1;
   }
-  iVar3 = 0;
-  iVar6 = 0;
+  bits = 0;
+  parmSent = 0;
 LAB_141445b1e:
-  SV_TrackEventSend(iVar4,iVar6,iVar8,iVar3,iVar9);
+  SV_TrackEventSend(typeSent,parmSent,eventTypeBits,bits,eventOverheadBits);
   return;
 }
 
@@ -1693,22 +1689,22 @@ LAB_141445b1e:
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl MSG_WriteDeltaAngleShort(msg_t *param_1,short param_2,short param_3)
+void __cdecl MSG_WriteDeltaAngleShort(msg_t *msg,short from,short to)
 
 {
   int iVar1;
   uint uVar2;
   
-  uVar2 = (int)param_3 - (int)param_2;
+  uVar2 = (int)to - (int)from;
   iVar1 = (uVar2 ^ (int)uVar2 >> 0x1f) - ((int)uVar2 >> 0x1f);
   if (iVar1 < 0x1000) {
-    MSG_WriteBit1(param_1);
-    MSG_WriteBool(param_1,SUB41(uVar2 >> 0x1f,0));
-    MSG_WriteBits(param_1,(longlong)iVar1,0xc);
+    MSG_WriteBit1(msg);
+    MSG_WriteBool(msg,SUB41(uVar2 >> 0x1f,0));
+    MSG_WriteBits(msg,(longlong)iVar1,0xc);
   }
   else {
-    MSG_WriteBit0(param_1);
-    MSG_WriteShort(param_1,(int)param_3);
+    MSG_WriteBit0(msg);
+    MSG_WriteShort(msg,(int)to);
   }
   return;
 }
@@ -1718,7 +1714,7 @@ void __cdecl MSG_WriteDeltaAngleShort(msg_t *param_1,short param_2,short param_3
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl MSG_WriteFloatCase(msg_t *param_1,int *param_2,int *param_3)
+void __cdecl MSG_WriteFloatCase(msg_t *msg,int *fromF,int *toF)
 
 {
   float fVar1;
@@ -1726,27 +1722,27 @@ void __cdecl MSG_WriteFloatCase(msg_t *param_1,int *param_2,int *param_3)
   uint uVar3;
   float fVar4;
   
-  fVar1 = (float)*param_2;
-  fVar4 = (float)*param_3;
+  fVar1 = (float)*fromF;
+  fVar4 = (float)*toF;
   iVar2 = (int)fVar4;
   if (fVar4 == 0.0) {
-    MSG_WriteBit0(param_1);
+    MSG_WriteBit0(msg);
     if (fVar4 == -0.0) {
-      MSG_WriteBit1(param_1);
+      MSG_WriteBit1(msg);
     }
     else {
-      MSG_WriteBit0(param_1);
+      MSG_WriteBit0(msg);
     }
   }
   else {
-    MSG_WriteBit1(param_1);
+    MSG_WriteBit1(msg);
     if ((((fVar4 == -0.0) || ((float)iVar2 != fVar4)) || (uVar3 = iVar2 + 0x1000, 0x1fff < uVar3))
        || (0x1fff < (int)fVar1 + 0x1000U)) {
-      MSG_WriteBit1(param_1);
-      MSG_WriteLong(param_1,*param_2 ^ *param_3);
+      MSG_WriteBit1(msg);
+      MSG_WriteLong(msg,*fromF ^ *toF);
     }
     else {
-      MSG_WriteBit0(param_1);
+      MSG_WriteBit0(msg);
       uVar3 = (int)fVar1 + 0x1000U ^ uVar3;
       if (0x1fff < uVar3) {
                     /* WARNING: Subroutine does not return */
@@ -1755,8 +1751,8 @@ void __cdecl MSG_WriteFloatCase(msg_t *param_1,int *param_2,int *param_3)
                            "( 0 ) <= ( trunc ) && ( trunc ) <= ( (1 << 13) - 1 )",
                            "trunc not in [0, (1 << FLOAT_INT_BITS) - 1]\n\t%i not in [%i, %i]");
       }
-      MSG_WriteBits(param_1,(longlong)(int)uVar3,5);
-      MSG_WriteByte(param_1,(longlong)(int)uVar3 >> 5);
+      MSG_WriteBits(msg,(longlong)(int)uVar3,5);
+      MSG_WriteByte(msg,(longlong)(int)uVar3 >> 5);
     }
   }
   return;
@@ -1768,31 +1764,30 @@ void __cdecl MSG_WriteFloatCase(msg_t *param_1,int *param_2,int *param_3)
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
 void __cdecl
-MSG_WriteFloatByRangeAndBits
-          (msg_t *param_1,float *param_2,float *param_3,float param_4,uint param_5)
+MSG_WriteFloatByRangeAndBits(msg_t *msg,float *fromF,float *toF,float maxValue,uint bitCount)
 
 {
   uint uVar1;
   uint uVar2;
-  float fVar3;
-  float fVar4;
+  float value;
+  float value_00;
   
-  fVar3 = *param_3;
-  fVar4 = *param_2;
-  if (fVar3 == 0.0) {
-    MSG_WriteBit0(param_1);
-    if (fVar3 == -0.0) {
-      MSG_WriteBit1(param_1);
+  value = *toF;
+  value_00 = *fromF;
+  if (value == 0.0) {
+    MSG_WriteBit0(msg);
+    if (value == -0.0) {
+      MSG_WriteBit1(msg);
     }
     else {
-      MSG_WriteBit0(param_1);
+      MSG_WriteBit0(msg);
     }
   }
   else {
-    MSG_WriteBit1(param_1);
-    uVar1 = MSG_PackSignedFloat(fVar3,param_4,param_5);
-    uVar2 = MSG_PackSignedFloat(fVar4,param_4,param_5);
-    MSG_WriteBits(param_1,(longlong)(int)(uVar2 ^ uVar1),param_5);
+    MSG_WriteBit1(msg);
+    uVar1 = MSG_PackSignedFloat(value,maxValue,bitCount);
+    uVar2 = MSG_PackSignedFloat(value_00,maxValue,bitCount);
+    MSG_WriteBits(msg,(longlong)(int)(uVar2 ^ uVar1),bitCount);
   }
   return;
 }
@@ -1802,96 +1797,94 @@ MSG_WriteFloatByRangeAndBits
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl MSG_WriteAnimData(msg_t *param_1,int *param_2,int *param_3)
+void __cdecl MSG_WriteAnimData(msg_t *msg,int *fromF,int *toF)
 
 {
   bool bVar1;
   uint uVar2;
   uint uVar3;
   
-  if ((*param_3 & 1) == 0) {
+  if ((*toF & 1) == 0) {
     bVar1 = PlayerASM_IsEnabled();
-    MSG_WriteBit0(param_1);
-    uVar2 = (uint)*param_2 >> 1 & 3;
-    uVar3 = (uint)*param_3 >> 1 & 3;
+    MSG_WriteBit0(msg);
+    uVar2 = (uint)*fromF >> 1 & 3;
+    uVar3 = (uint)*toF >> 1 & 3;
     if (bVar1) {
       if (uVar2 == uVar3) {
-        MSG_WriteBit0(param_1);
+        MSG_WriteBit0(msg);
       }
       else {
-        MSG_WriteBit1(param_1);
-        MSG_WriteBits(param_1,(ulonglong)((uint)*param_3 >> 1 & 3),2);
+        MSG_WriteBit1(msg);
+        MSG_WriteBits(msg,(ulonglong)((uint)*toF >> 1 & 3),2);
       }
-      if ((*(ushort *)((longlong)param_3 + 2) & 0x2000 | (uint)*param_3 >> 3 & 0x1fff) ==
-          (*(ushort *)((longlong)param_2 + 2) & 0x2000 | (uint)*param_2 >> 3 & 0x1fff)) {
-        MSG_WriteBit0(param_1);
+      if ((*(ushort *)((longlong)toF + 2) & 0x2000 | (uint)*toF >> 3 & 0x1fff) ==
+          (*(ushort *)((longlong)fromF + 2) & 0x2000 | (uint)*fromF >> 3 & 0x1fff)) {
+        MSG_WriteBit0(msg);
       }
       else {
-        MSG_WriteBit1(param_1);
-        MSG_WriteBits(param_1,(ulonglong)
-                              (((uint)*param_3 >> 0xd & 0x10000 | *param_3 & 0xfff8U) >> 3),0xe);
+        MSG_WriteBit1(msg);
+        MSG_WriteBits(msg,(ulonglong)(((uint)*toF >> 0xd & 0x10000 | *toF & 0xfff8U) >> 3),0xe);
       }
-      if (((uint)*param_3 >> 1 & 0x20000000 | *param_3 & 0x1fff0000U) !=
-          ((uint)*param_2 >> 1 & 0x20000000 | *param_2 & 0x1fff0000U)) {
-        MSG_WriteBit1(param_1);
-        MSG_WriteBits(param_1,(ulonglong)
-                              (((uint)*param_3 >> 1 & 0x20000000 | *param_3 & 0x1fff0000U) >> 0x10),
+      if (((uint)*toF >> 1 & 0x20000000 | *toF & 0x1fff0000U) !=
+          ((uint)*fromF >> 1 & 0x20000000 | *fromF & 0x1fff0000U)) {
+        MSG_WriteBit1(msg);
+        MSG_WriteBits(msg,(ulonglong)(((uint)*toF >> 1 & 0x20000000 | *toF & 0x1fff0000U) >> 0x10),
                       0xe);
         return;
       }
     }
     else {
       if (uVar3 == uVar2) {
-        MSG_WriteBit0(param_1);
+        MSG_WriteBit0(msg);
       }
       else {
-        MSG_WriteBit1(param_1);
-        MSG_WriteBits(param_1,(ulonglong)((uint)*param_3 >> 1 & 3),2);
+        MSG_WriteBit1(msg);
+        MSG_WriteBits(msg,(ulonglong)((uint)*toF >> 1 & 3),2);
       }
-      if (((*param_2 ^ *param_3) & 0x1ffe000U) == 0) {
-        MSG_WriteBit0(param_1);
+      if (((*fromF ^ *toF) & 0x1ffe000U) == 0) {
+        MSG_WriteBit0(msg);
       }
       else {
-        MSG_WriteBit1(param_1);
-        MSG_WriteBits(param_1,(ulonglong)((uint)*param_3 >> 0xd & 0xfff),0xc);
+        MSG_WriteBit1(msg);
+        MSG_WriteBits(msg,(ulonglong)((uint)*toF >> 0xd & 0xfff),0xc);
       }
-      if (((*param_2 ^ *param_3) & 0x1ff8U) != 0) {
-        MSG_WriteBit1(param_1);
-        MSG_WriteBits(param_1,(ulonglong)((uint)*param_3 >> 3 & 0x3ff),10);
+      if (((*fromF ^ *toF) & 0x1ff8U) != 0) {
+        MSG_WriteBit1(msg);
+        MSG_WriteBits(msg,(ulonglong)((uint)*toF >> 3 & 0x3ff),10);
         return;
       }
     }
-    MSG_WriteBit0(param_1);
+    MSG_WriteBit0(msg);
   }
   else {
-    MSG_WriteBit1(param_1);
-    if (((*param_2 ^ *param_3) & 0xfc0000U) == 0) {
-      MSG_WriteBit0(param_1);
+    MSG_WriteBit1(msg);
+    if (((*fromF ^ *toF) & 0xfc0000U) == 0) {
+      MSG_WriteBit0(msg);
     }
     else {
-      MSG_WriteBit1(param_1);
-      MSG_WriteBits(param_1,(ulonglong)((uint)*param_3 >> 0x12 & 0x3f),6);
+      MSG_WriteBit1(msg);
+      MSG_WriteBits(msg,(ulonglong)((uint)*toF >> 0x12 & 0x3f),6);
     }
-    if (s_animStateSnapData.animStateCount[(uint)*param_3 >> 0x12 & 0x3f] != 0) {
-      if (((*param_3 ^ *param_2) & 0x7feU) == 0) {
-        MSG_WriteBit0(param_1);
+    if (s_animStateSnapData.animStateCount[(uint)*toF >> 0x12 & 0x3f] != 0) {
+      if (((*toF ^ *fromF) & 0x7feU) == 0) {
+        MSG_WriteBit0(msg);
       }
       else {
         uVar2 = GetMinBitCountForNum
-                          ((uint)s_animStateSnapData.animStateCount[(uint)*param_3 >> 0x12 & 0x3f]);
-        MSG_WriteBit1(param_1);
-        MSG_WriteBits(param_1,(ulonglong)((uint)*param_3 >> 1 & 0x3ff),uVar2);
+                          ((uint)s_animStateSnapData.animStateCount[(uint)*toF >> 0x12 & 0x3f]);
+        MSG_WriteBit1(msg);
+        MSG_WriteBits(msg,(ulonglong)((uint)*toF >> 1 & 0x3ff),uVar2);
       }
-      uVar2 = *param_3;
-      if (((uVar2 ^ *param_2) & 0x3f800) == 0) {
-        MSG_WriteBit0(param_1);
+      uVar2 = *toF;
+      if (((uVar2 ^ *fromF) & 0x3f800) == 0) {
+        MSG_WriteBit0(msg);
       }
       else {
         uVar2 = GetMinBitCountForNum
                           ((uint)s_animStateSnapData.animEntryCount[uVar2 >> 0x12 & 0x3f]
                                  [uVar2 >> 1 & 0x3ff]);
-        MSG_WriteBit1(param_1);
-        MSG_WriteBits(param_1,(ulonglong)((uint)*param_3 >> 0xb & 0x7f),uVar2);
+        MSG_WriteBit1(msg);
+        MSG_WriteBits(msg,(ulonglong)((uint)*toF >> 0xb & 0x7f),uVar2);
       }
     }
   }
@@ -1904,42 +1897,42 @@ void __cdecl MSG_WriteAnimData(msg_t *param_1,int *param_2,int *param_3)
 void __cdecl SV_MsgMP_InitAnimClassData(void)
 
 {
-  scr_string_t sVar1;
-  uint uVar2;
-  int iVar3;
-  int iVar4;
-  int iVar5;
-  uchar (*pauVar6) [1024];
-  uchar (*pauVar7) [1024];
-  AnimStateSnapData *pAVar8;
+  scr_string_t animsetName;
+  uint uVar1;
+  int iVar2;
+  int stateIndex;
+  int animsetIndex;
+  uchar (*pauVar3) [1024];
+  uchar (*pauVar4) [1024];
+  AnimStateSnapData *pAVar5;
   
-  pAVar8 = &s_animStateSnapData;
+  pAVar5 = &s_animStateSnapData;
   memset(&s_animStateSnapData,0,0x10080);
-  pauVar7 = s_animStateSnapData.animEntryCount;
-  iVar5 = 0;
+  pauVar4 = s_animStateSnapData.animEntryCount;
+  animsetIndex = 0;
   do {
-    sVar1 = BG_AnimationState_GetAnimsetNameByIndex(iVar5);
-    if (sVar1 == 0) {
-      pAVar8->animStateCount[0] = 0;
+    animsetName = BG_AnimationState_GetAnimsetNameByIndex(animsetIndex);
+    if (animsetName == 0) {
+      pAVar5->animStateCount[0] = 0;
     }
     else {
-      uVar2 = BG_Animset_GetNumStates(sVar1);
-      iVar4 = 0;
-      pAVar8->animStateCount[0] = (ushort)uVar2;
-      pauVar6 = pauVar7;
-      if ((uVar2 & 0xffff) != 0) {
+      uVar1 = BG_Animset_GetNumStates(animsetName);
+      stateIndex = 0;
+      pAVar5->animStateCount[0] = (ushort)uVar1;
+      pauVar3 = pauVar4;
+      if ((uVar1 & 0xffff) != 0) {
         do {
-          iVar3 = BG_Animset_GetNumEntriesForStateIndex(sVar1,iVar4);
-          iVar4 = iVar4 + 1;
-          (*pauVar6)[0] = (uchar)iVar3;
-          pauVar6 = (uchar (*) [1024])(*pauVar6 + 1);
-        } while (iVar4 < (int)(uVar2 & 0xffff));
+          iVar2 = BG_Animset_GetNumEntriesForStateIndex(animsetName,stateIndex);
+          stateIndex = stateIndex + 1;
+          (*pauVar3)[0] = (uchar)iVar2;
+          pauVar3 = (uchar (*) [1024])(*pauVar3 + 1);
+        } while (stateIndex < (int)(uVar1 & 0xffff));
       }
     }
-    iVar5 = iVar5 + 1;
-    pAVar8 = (AnimStateSnapData *)(pAVar8->animStateCount + 1);
-    pauVar7 = pauVar7 + 1;
-  } while (iVar5 < 0x40);
+    animsetIndex = animsetIndex + 1;
+    pAVar5 = (AnimStateSnapData *)(pAVar5->animStateCount + 1);
+    pauVar4 = pauVar4 + 1;
+  } while (animsetIndex < 0x40);
   return;
 }
 
@@ -1958,47 +1951,47 @@ void __cdecl SV_MsgMP_InitAnimClassData(void)
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 
 bool __cdecl
-MSG_WriteDeltaField(SnapshotInfo *param_1,msg_t *param_2,int param_3,uchar *param_4,uchar *param_5,
-                   NetField *param_6,int param_7,bool param_8,bool param_9,int param_10,int param_11
-                   ,bool param_12,ServerEntityHeader *param_13)
+MSG_WriteDeltaField(SnapshotInfo *snapInfo,msg_t *msg,int time,uchar *from,uchar *to,NetField *field
+                   ,int fieldNum,bool forceSend,bool xorValue,int lastChangedField,
+                   int skippedFieldBits,bool sendSkippedFields,ServerEntityHeader *outHeader)
 
 {
-  PacketEntityType_e PVar1;
-  bool bVar2;
+  PacketEntityType_e packetEntityType;
+  bool bVar1;
+  byte bVar2;
   byte bVar3;
-  byte bVar4;
-  short sVar5;
-  ushort uVar6;
-  uint uVar7;
+  short sVar4;
+  ushort uVar5;
+  uint uVar6;
+  int iVar7;
   int iVar8;
-  int iVar9;
-  long64 lVar10;
-  short *psVar11;
-  undefined8 uVar12;
-  ulonglong uVar13;
-  int iVar14;
-  undefined1 (*pauVar15) [16];
-  ulonglong uVar16;
-  longlong lVar17;
-  tmat33_t<vec3_t> *ptVar18;
-  uint uVar19;
-  char cVar20;
-  uint uVar21;
-  undefined1 auVar22 [16];
-  float fVar23;
-  float fVar24;
+  long64 lVar9;
+  short *psVar10;
+  undefined8 fromF;
+  ulonglong value;
+  int iVar11;
+  undefined1 (*first) [16];
+  ulonglong uVar12;
+  longlong lVar13;
+  tmat33_t<vec3_t> *axis;
+  uint uVar14;
+  char cVar15;
+  uint uVar16;
+  undefined1 auVar17 [16];
+  float fVar18;
+  float fVar19;
   undefined8 unaff_XMM6_Qa;
   undefined8 unaff_XMM6_Qb;
-  undefined1 auVar25 [16];
+  undefined1 auVar20 [16];
   undefined8 unaff_XMM7_Qa;
   undefined8 unaff_XMM7_Qb;
-  undefined1 auVar26 [64];
+  undefined1 auVar21 [64];
   undefined8 unaff_XMM8_Qa;
   undefined8 unaff_XMM8_Qb;
   undefined8 unaff_XMM9_Qa;
   undefined8 unaff_XMM9_Qb;
   undefined1 auStackY_178 [32];
-  char *pcVar27;
+  char *fieldName;
   float local_118 [2];
   uint local_110;
   int local_10c;
@@ -2020,155 +2013,155 @@ MSG_WriteDeltaField(SnapshotInfo *param_1,msg_t *param_2,int param_3,uchar *para
   undefined8 uStack_50;
   
   local_98 = __security_cookie ^ (ulonglong)auStackY_178;
-  local_110 = param_7;
-  local_f8 = param_13;
+  local_110 = fieldNum;
+  local_f8 = outHeader;
   local_108 = 0;
   local_10c = 0;
-  local_118[0] = (float)param_3;
-  if (param_1 == (SnapshotInfo *)0x0) {
+  local_118[0] = (float)time;
+  if (snapInfo == (SnapshotInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",0x94d
                        ,ASSERT_TYPE_ASSERT,"( snapInfo )","%s");
   }
-  if (param_2 == (msg_t *)0x0) {
+  if (msg == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",0x94e
                        ,ASSERT_TYPE_ASSERT,"( msg )","%s");
   }
-  if (param_2->readOnly != 0) {
+  if (msg->readOnly != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",0x94f
                        ,ASSERT_TYPE_ASSERT,"( !msg->readOnly )","%s");
   }
-  if (param_4 == (uchar *)0x0) {
+  if (from == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",0x950
                        ,ASSERT_TYPE_ASSERT,"( from )","%s");
   }
-  if (param_5 == (uchar *)0x0) {
+  if (to == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",0x951
                        ,ASSERT_TYPE_ASSERT,"( to )","%s");
   }
-  if (param_6 == (NetField *)0x0) {
+  if (field == (NetField *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",0x952
                        ,ASSERT_TYPE_ASSERT,"( field )","%s");
   }
-  cVar20 = param_1->archived;
-  if ((bool)cVar20 == false) {
-    local_108 = MSG_GetUsedBitCount(param_2);
+  cVar15 = snapInfo->archived;
+  if ((bool)cVar15 == false) {
+    local_108 = MSG_GetUsedBitCount(msg);
   }
-  pauVar15 = (undefined1 (*) [16])(param_4 + param_6->offset);
+  first = (undefined1 (*) [16])(from + field->offset);
   local_100 = 0;
-  ptVar18 = (tmat33_t<vec3_t> *)(param_5 + param_6->offset);
-  local_f0 = ptVar18;
-  uVar12 = (undefined1 (*) [16])&local_100;
-  if (param_9) {
-    uVar12 = pauVar15;
+  axis = (tmat33_t<vec3_t> *)(to + field->offset);
+  local_f0 = axis;
+  fromF = (undefined1 (*) [16])&local_100;
+  if (xorValue) {
+    fromF = first;
   }
-  local_e8._0_8_ = uVar12;
-  if (param_12) {
-    if (param_11 < 1) {
+  local_e8._0_8_ = fromF;
+  if (sendSkippedFields) {
+    if (skippedFieldBits < 1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",
                          0x96d,ASSERT_TYPE_ASSERT,"( skippedFieldBits > 0 )","%s");
     }
-    if (!param_8) {
-      uVar19 = (uint)param_6->size;
-      uVar7 = (uVar19 ^ (int)uVar19 >> 0x1f) - ((int)uVar19 >> 0x1f);
-      if (((uVar7 < 0x11) &&
-          (auVar22 = vpcmpeqb_avx(*pauVar15,*(undefined1 (*) [16])ptVar18),
-          uVar7 = (1 << ((byte)uVar7 & 0x1f)) - 1,
-          ((ushort)((ushort)(SUB161(auVar22 >> 7,0) & 1) |
-                    (ushort)(SUB161(auVar22 >> 0xf,0) & 1) << 1 |
-                    (ushort)(SUB161(auVar22 >> 0x17,0) & 1) << 2 |
-                    (ushort)(SUB161(auVar22 >> 0x1f,0) & 1) << 3 |
-                    (ushort)(SUB161(auVar22 >> 0x27,0) & 1) << 4 |
-                    (ushort)(SUB161(auVar22 >> 0x2f,0) & 1) << 5 |
-                    (ushort)(SUB161(auVar22 >> 0x37,0) & 1) << 6 |
-                    (ushort)(SUB161(auVar22 >> 0x3f,0) & 1) << 7 |
-                    (ushort)(SUB161(auVar22 >> 0x47,0) & 1) << 8 |
-                    (ushort)(SUB161(auVar22 >> 0x4f,0) & 1) << 9 |
-                    (ushort)(SUB161(auVar22 >> 0x57,0) & 1) << 10 |
-                    (ushort)(SUB161(auVar22 >> 0x5f,0) & 1) << 0xb |
-                    (ushort)(SUB161(auVar22 >> 0x67,0) & 1) << 0xc |
-                    (ushort)(SUB161(auVar22 >> 0x6f,0) & 1) << 0xd |
-                    (ushort)(SUB161(auVar22 >> 0x77,0) & 1) << 0xe |
-                   (ushort)(byte)(auVar22[0xf] >> 7) << 0xf) & uVar7) == uVar7)) ||
-         (bVar2 = MSG_ValuesAreEqualPost(pauVar15,ptVar18,(int)param_6->bits,uVar19), bVar2)) {
+    if (!forceSend) {
+      uVar14 = (uint)field->size;
+      uVar6 = (uVar14 ^ (int)uVar14 >> 0x1f) - ((int)uVar14 >> 0x1f);
+      if (((uVar6 < 0x11) &&
+          (auVar17 = vpcmpeqb_avx(*first,*(undefined1 (*) [16])axis),
+          uVar6 = (1 << ((byte)uVar6 & 0x1f)) - 1,
+          ((ushort)((ushort)(SUB161(auVar17 >> 7,0) & 1) |
+                    (ushort)(SUB161(auVar17 >> 0xf,0) & 1) << 1 |
+                    (ushort)(SUB161(auVar17 >> 0x17,0) & 1) << 2 |
+                    (ushort)(SUB161(auVar17 >> 0x1f,0) & 1) << 3 |
+                    (ushort)(SUB161(auVar17 >> 0x27,0) & 1) << 4 |
+                    (ushort)(SUB161(auVar17 >> 0x2f,0) & 1) << 5 |
+                    (ushort)(SUB161(auVar17 >> 0x37,0) & 1) << 6 |
+                    (ushort)(SUB161(auVar17 >> 0x3f,0) & 1) << 7 |
+                    (ushort)(SUB161(auVar17 >> 0x47,0) & 1) << 8 |
+                    (ushort)(SUB161(auVar17 >> 0x4f,0) & 1) << 9 |
+                    (ushort)(SUB161(auVar17 >> 0x57,0) & 1) << 10 |
+                    (ushort)(SUB161(auVar17 >> 0x5f,0) & 1) << 0xb |
+                    (ushort)(SUB161(auVar17 >> 0x67,0) & 1) << 0xc |
+                    (ushort)(SUB161(auVar17 >> 0x6f,0) & 1) << 0xd |
+                    (ushort)(SUB161(auVar17 >> 0x77,0) & 1) << 0xe |
+                   (ushort)(byte)(auVar17[0xf] >> 7) << 0xf) & uVar6) == uVar6)) ||
+         (bVar1 = MSG_ValuesAreEqualPost(first,axis,(int)field->bits,uVar14), bVar1)) {
         return false;
       }
     }
-    if (((param_6->changeHints == '\x01') &&
-        ((PVar1 = param_1->packetEntityType, 0x1d < (int)PVar1 ||
-         (*(short *)(param_4 + 8) == *(short *)(param_5 + 8))))) &&
-       ((param_1->fromBaseline == false || (local_110 != 0)))) {
-      MSG_PrintNetFieldValue((void *)uVar12,param_6,local_b8,0x20);
-      MSG_PrintNetFieldValue(ptVar18,param_6,local_d8,0x20);
-      SV_GetEntityTypeString(PVar1);
+    if (((field->changeHints == '\x01') &&
+        ((packetEntityType = snapInfo->packetEntityType, 0x1d < (int)packetEntityType ||
+         (*(short *)(from + 8) == *(short *)(to + 8))))) &&
+       ((snapInfo->fromBaseline == false || (local_110 != 0)))) {
+      MSG_PrintNetFieldValue((void *)fromF,field,local_b8,0x20);
+      MSG_PrintNetFieldValue(axis,field,local_d8,0x20);
+      SV_GetEntityTypeString(packetEntityType);
       Com_PrintError(0xf,
                      "Field %s changed for eType %s when we thought it never would (baseline = %d): from %s to %s\n"
                     );
     }
-    iVar14 = local_110 - param_10;
-    if (iVar14 < 1) {
+    iVar11 = local_110 - lastChangedField;
+    if (iVar11 < 1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",
                          0x602,ASSERT_TYPE_ASSERT,"( ( numFieldsSkipped > 0 ) )",
                          "( numFieldsSkipped ) = %i");
     }
-    if (param_11 < 1) {
+    if (skippedFieldBits < 1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",
                          0x603,ASSERT_TYPE_ASSERT,"(skippedFieldBits > 0)","%s");
     }
-    cVar20 = param_1->archived;
-    if (((bool)cVar20 == false) && (param_1->fromBaseline == false)) {
-      SV_TrackNumFieldsSkipped(param_1->packetEntityType,iVar14,local_f8,param_6);
+    cVar15 = snapInfo->archived;
+    if (((bool)cVar15 == false) && (snapInfo->fromBaseline == false)) {
+      SV_TrackNumFieldsSkipped(snapInfo->packetEntityType,iVar11,local_f8,field);
     }
-    if (param_11 == 1) {
-      if (iVar14 < 2) {
+    if (skippedFieldBits == 1) {
+      if (iVar11 < 2) {
 LAB_14143a636:
-        MSG_WriteBit1(param_2);
+        MSG_WriteBit1(msg);
       }
       else {
-        uVar16 = (ulonglong)(iVar14 - 1);
+        uVar12 = (ulonglong)(iVar11 - 1);
         do {
-          MSG_WriteBit0(param_2);
-          uVar16 = uVar16 - 1;
-        } while (uVar16 != 0);
-        MSG_WriteBit1(param_2);
+          MSG_WriteBit0(msg);
+          uVar12 = uVar12 - 1;
+        } while (uVar12 != 0);
+        MSG_WriteBit1(msg);
       }
     }
     else {
-      if (iVar14 == 1) goto LAB_14143a636;
-      MSG_WriteBit0(param_2);
-      iVar14 = iVar14 + -1;
-      iVar9 = 1 << ((byte)param_11 & 0x1f);
-      if (iVar9 + -1 <= iVar14) {
+      if (iVar11 == 1) goto LAB_14143a636;
+      MSG_WriteBit0(msg);
+      iVar11 = iVar11 + -1;
+      iVar8 = 1 << ((byte)skippedFieldBits & 0x1f);
+      if (iVar8 + -1 <= iVar11) {
         do {
-          MSG_WriteBits(param_2,-1,param_11);
-          iVar14 = iVar14 + (1 - iVar9);
-          uVar12 = local_e8._0_8_;
-          ptVar18 = local_f0;
-        } while (iVar9 + -1 <= iVar14);
+          MSG_WriteBits(msg,-1,skippedFieldBits);
+          iVar11 = iVar11 + (1 - iVar8);
+          fromF = local_e8._0_8_;
+          axis = local_f0;
+        } while (iVar8 + -1 <= iVar11);
       }
-      MSG_WriteBits(param_2,(longlong)iVar14,param_11);
+      MSG_WriteBits(msg,(longlong)iVar11,skippedFieldBits);
     }
-    if ((bool)cVar20 == false) {
-      local_10c = MSG_GetUsedBitCount(param_2);
+    if ((bool)cVar15 == false) {
+      local_10c = MSG_GetUsedBitCount(msg);
     }
   }
-  if ((cVar20 == '\0') && (param_1->fromBaseline == false)) {
-    lVar17 = (longlong)(int)local_110;
-    if ((uint)param_1->fieldChangesCount <= local_110) {
+  if ((cVar15 == '\0') && (snapInfo->fromBaseline == false)) {
+    lVar13 = (longlong)(int)local_110;
+    if ((uint)snapInfo->fieldChangesCount <= local_110) {
       CrashReport_TriggerNow();
     }
-    Sys_InterlockedIncrement(param_1->fieldChanges + lVar17);
-    cVar20 = param_1->archived;
+    Sys_InterlockedIncrement(snapInfo->fieldChanges + lVar13);
+    cVar15 = snapInfo->archived;
   }
-  sVar5 = param_6->bits;
+  sVar4 = field->bits;
   local_58 = unaff_XMM6_Qa;
   uStack_50 = unaff_XMM6_Qb;
   local_68 = unaff_XMM7_Qa;
@@ -2177,107 +2170,107 @@ LAB_14143a636:
   uStack_70 = unaff_XMM8_Qb;
   local_88 = unaff_XMM9_Qa;
   uStack_80 = unaff_XMM9_Qb;
-  switch(sVar5) {
+  switch(sVar4) {
   case -0x73:
-    uVar7 = (int)param_6->size >> 0x1f;
-    if (((int)param_6->size ^ uVar7) - uVar7 != 4) {
+    uVar6 = (int)field->size >> 0x1f;
+    if (((int)field->size ^ uVar6) - uVar6 != 4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",
                          0xaf3,ASSERT_TYPE_ASSERT,"(abs( field->size ) == 4)","%s");
     }
-    fVar24 = *(float *)ptVar18;
-    if (param_2->readOnly != 0) {
+    fVar19 = *(float *)axis;
+    if (msg->readOnly != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",
                          0x293,ASSERT_TYPE_ASSERT,"( !msg->readOnly )","%s");
     }
-    fVar23 = 0.5;
-    auVar26 = ZEXT1664(ZEXT816(0));
-    auVar22 = vroundss_avx(ZEXT816(0),
-                           ZEXT416((uint)((fVar24 - *(float *)*(undefined1 (*) [16])uVar12) * 10.0 +
+    fVar18 = 0.5;
+    auVar21 = ZEXT1664(ZEXT816(0));
+    auVar17 = vroundss_avx(ZEXT816(0),
+                           ZEXT416((uint)((fVar19 - *(float *)*(undefined1 (*) [16])fromF) * 10.0 +
                                          0.5)),1);
-    uVar7 = (int)auVar22._0_4_ + 0x80;
-    if (uVar7 < 0x100) {
-      MSG_WriteBit1(param_2);
-      MSG_WriteBits(param_2,(longlong)(int)uVar7,8);
+    uVar6 = (int)auVar17._0_4_ + 0x80;
+    if (uVar6 < 0x100) {
+      MSG_WriteBit1(msg);
+      MSG_WriteBits(msg,(longlong)(int)uVar6,8);
     }
     else {
-      MSG_WriteBit0(param_2);
-      auVar22 = vroundss_avx(auVar26._0_16_,ZEXT416((uint)(fVar23 + (param_1->mapCenter).v[2])),1);
-      uVar7 = 0xffffa - (int)((fVar24 - (float)(int)auVar22._0_4_) * -10.0);
-      if (0x1ffff4 < uVar7) {
+      MSG_WriteBit0(msg);
+      auVar17 = vroundss_avx(auVar21._0_16_,ZEXT416((uint)(fVar18 + (snapInfo->mapCenter).v[2])),1);
+      uVar6 = 0xffffa - (int)((fVar19 - (float)(int)auVar17._0_4_) * -10.0);
+      if (0x1ffff4 < uVar6) {
         Com_PrintError(1,
                        "MSG_WriteOriginPhysicsZ: Not enough range available for physics origin \'%f\'\'\n"
                       );
       }
-      if (0x1ffff4 < (int)uVar7) {
-        uVar7 = 0x1ffff4;
+      if (0x1ffff4 < (int)uVar6) {
+        uVar6 = 0x1ffff4;
       }
-      if ((int)uVar7 < 0) {
-        uVar7 = 0;
+      if ((int)uVar6 < 0) {
+        uVar6 = 0;
       }
-      MSG_WriteBits(param_2,(longlong)(int)uVar7,0x15);
+      MSG_WriteBits(msg,(longlong)(int)uVar6,0x15);
     }
     break;
   case -0x72:
   case -0x71:
-    uVar7 = (int)param_6->size >> 0x1f;
-    if (((int)param_6->size ^ uVar7) - uVar7 != 4) {
+    uVar6 = (int)field->size >> 0x1f;
+    if (((int)field->size ^ uVar6) - uVar6 != 4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",
                          0xae9,ASSERT_TYPE_ASSERT,"(abs( field->size ) == 4)","%s");
     }
     MSG_WriteOriginPhysics
-              (param_1,&param_1->mapCenter,param_2,(int)sVar5,*(float *)ptVar18,
-               *(float *)*(undefined1 (*) [16])uVar12);
+              (snapInfo,&snapInfo->mapCenter,msg,(int)sVar4,*(float *)axis,
+               *(float *)*(undefined1 (*) [16])fromF);
     break;
   case -0x70:
-    if (((*(uint *)*(undefined1 (*) [16])uVar12 ^ *(uint *)ptVar18) & 0x3f) != 0) {
-      MSG_WriteBit1(param_2);
-      MSG_WriteBits(param_2,(ulonglong)(*(uint *)ptVar18 & 0x3f),6);
+    if (((*(uint *)*(undefined1 (*) [16])fromF ^ *(uint *)axis) & 0x3f) != 0) {
+      MSG_WriteBit1(msg);
+      MSG_WriteBits(msg,(ulonglong)(*(uint *)axis & 0x3f),6);
       break;
     }
     goto LAB_14143aab0;
   case -0x6f:
-    uVar6 = BgWeaponMap::GetRuntimeMapIndexBits();
-    iVar14 = (int)param_6->size;
-    uVar7 = (uint)uVar6;
-    pcVar27 = param_6->name;
+    uVar5 = BgWeaponMap::GetRuntimeMapIndexBits();
+    iVar11 = (int)field->size;
+    uVar6 = (uint)uVar5;
+    fieldName = field->name;
     goto LAB_14143c503;
   case -0x6e:
-    if (((*(uint *)*(undefined1 (*) [16])uVar12 ^ *(uint *)ptVar18) & 0x3f) == 0) {
-      MSG_WriteBit0(param_2);
+    if (((*(uint *)*(undefined1 (*) [16])fromF ^ *(uint *)axis) & 0x3f) == 0) {
+      MSG_WriteBit0(msg);
     }
     else {
-      MSG_WriteBit1(param_2);
-      MSG_WriteBits(param_2,(ulonglong)(*(uint *)ptVar18 & 0x3f),6);
+      MSG_WriteBit1(msg);
+      MSG_WriteBits(msg,(ulonglong)(*(uint *)axis & 0x3f),6);
     }
-    MSG_WriteBits(param_2,(ulonglong)(*(uint *)ptVar18 >> 6 & 1),1);
-    MSG_WriteBits(param_2,(ulonglong)(*(uint *)ptVar18 >> 7 & 3),2);
+    MSG_WriteBits(msg,(ulonglong)(*(uint *)axis >> 6 & 1),1);
+    MSG_WriteBits(msg,(ulonglong)(*(uint *)axis >> 7 & 3),2);
     break;
   case -0x6d:
-    if (param_6->size != 4) {
+    if (field->size != 4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",
                          0xb1e,ASSERT_TYPE_ASSERT,"(field->size == 4)","%s");
     }
-    if (*(int *)ptVar18 == 0) {
-      MSG_WriteBit0(param_2);
+    if (*(int *)axis == 0) {
+      MSG_WriteBit0(msg);
       break;
     }
     goto LAB_14143aa24;
   case -0x6c:
   case 0:
-    uVar7 = (int)param_6->size >> 0x1f;
-    if (((int)param_6->size ^ uVar7) - uVar7 != 4) {
+    uVar6 = (int)field->size >> 0x1f;
+    if (((int)field->size ^ uVar6) - uVar6 != 4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",
                          0x9c4,ASSERT_TYPE_ASSERT,"(abs( field->size ) == 4)","%s");
     }
-    MSG_WriteFloatCase(param_2,(int *)uVar12,(int *)ptVar18);
+    MSG_WriteFloatCase(msg,(int *)fromF,(int *)axis);
     break;
   case -0x6b:
-    MSG_WriteAnimData(param_2,(int *)uVar12,(int *)ptVar18);
+    MSG_WriteAnimData(msg,(int *)fromF,(int *)axis);
     break;
   case -0x6a:
   case -0x69:
@@ -2285,166 +2278,166 @@ LAB_14143a636:
   case -0x27:
   case -0x26:
   case -0x25:
-    uVar7 = (int)param_6->size >> 0x1f;
-    if (((int)param_6->size ^ uVar7) - uVar7 != 4) {
+    uVar6 = (int)field->size >> 0x1f;
+    if (((int)field->size ^ uVar6) - uVar6 != 4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",
                          0x9bc,ASSERT_TYPE_ASSERT,"(abs( field->size ) == 4)","%s");
     }
-    fVar24 = *(float *)*(undefined1 (*) [16])uVar12;
-    iVar14 = (int)sVar5;
-    uVar7 = MSG_GetOriginExtraPrecisionBitsForField(iVar14);
-    fVar23 = (float)(uint)(1 << ((byte)uVar7 & 0x1f));
-    auVar22._0_12_ = ZEXT812(0);
-    auVar22._12_4_ = 0;
-    auVar22 = vroundss_avx(auVar22,ZEXT416((uint)(fVar23 * fVar24 + 0.5)),1);
-    fVar23 = (float)(int)auVar22._0_4_ / fVar23;
-    local_118[0] = fVar23;
-    if ((param_1->highPrecisionOrigin == false) &&
-       (bVar2 = Com_GameMode_SupportsFeature(NETWORK_FIELD_QUANTIZATION), bVar2)) {
-      MSG_WriteBit0(param_2);
-      fVar24 = *(float *)ptVar18;
-      if ((iVar14 == -0x68) || (iVar14 == -0x25)) {
-        uVar7 = MSG_GetOriginExtraPrecisionBitsForField(iVar14);
-        MSG_WriteOriginExpGolomb(param_1,param_2,2,uVar7,fVar24,fVar23);
+    fVar19 = *(float *)*(undefined1 (*) [16])fromF;
+    iVar11 = (int)sVar4;
+    uVar6 = MSG_GetOriginExtraPrecisionBitsForField(iVar11);
+    fVar18 = (float)(uint)(1 << ((byte)uVar6 & 0x1f));
+    auVar17._0_12_ = ZEXT812(0);
+    auVar17._12_4_ = 0;
+    auVar17 = vroundss_avx(auVar17,ZEXT416((uint)(fVar18 * fVar19 + 0.5)),1);
+    fVar18 = (float)(int)auVar17._0_4_ / fVar18;
+    local_118[0] = fVar18;
+    if ((snapInfo->highPrecisionOrigin == false) &&
+       (bVar1 = Com_GameMode_SupportsFeature(NETWORK_FIELD_QUANTIZATION), bVar1)) {
+      MSG_WriteBit0(msg);
+      fVar19 = *(float *)axis;
+      if ((iVar11 == -0x68) || (iVar11 == -0x25)) {
+        uVar6 = MSG_GetOriginExtraPrecisionBitsForField(iVar11);
+        MSG_WriteOriginExpGolomb(snapInfo,msg,2,uVar6,fVar19,fVar18);
       }
       else {
-        MSG_WriteOriginFloat(param_1,&param_1->mapCenter,param_2,iVar14,fVar24,fVar23);
+        MSG_WriteOriginFloat(snapInfo,&snapInfo->mapCenter,msg,iVar11,fVar19,fVar18);
       }
     }
     else {
-      MSG_WriteBit1(param_2);
-      MSG_WriteFloatCase(param_2,(int *)local_118,(int *)ptVar18);
+      MSG_WriteBit1(msg);
+      MSG_WriteFloatCase(msg,(int *)local_118,(int *)axis);
     }
     break;
   case -0x67:
-    uVar7 = (int)param_6->size >> 0x1f;
-    if (((int)param_6->size ^ uVar7) - uVar7 != 4) {
+    uVar6 = (int)field->size >> 0x1f;
+    if (((int)field->size ^ uVar6) - uVar6 != 4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",
                          0xa63,ASSERT_TYPE_ASSERT,"(abs( field->size ) == 4)","%s");
     }
-    iVar14 = *(int *)ptVar18;
-    if ((iVar14 < 800) && (iVar14 == (iVar14 / 0x32) * 0x32)) {
-      MSG_WriteBit0(param_2);
-      MSG_WriteBits(param_2,(longlong)(iVar14 / 0x32),4);
+    iVar11 = *(int *)axis;
+    if ((iVar11 < 800) && (iVar11 == (iVar11 / 0x32) * 0x32)) {
+      MSG_WriteBit0(msg);
+      MSG_WriteBits(msg,(longlong)(iVar11 / 0x32),4);
     }
     else {
-      MSG_WriteBit1(param_2);
-      MSG_WriteBits(param_2,(longlong)iVar14,0x10);
+      MSG_WriteBit1(msg);
+      MSG_WriteBits(msg,(longlong)iVar11,0x10);
     }
     break;
   case -0x66:
-    uVar7 = (int)param_6->size >> 0x1f;
-    if (((int)param_6->size ^ uVar7) - uVar7 != 4) {
+    uVar6 = (int)field->size >> 0x1f;
+    if (((int)field->size ^ uVar6) - uVar6 != 4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",
                          0xa51,ASSERT_TYPE_ASSERT,"(abs( field->size ) == 4)","%s");
     }
-    iVar14 = *(int *)ptVar18;
-    if ((iVar14 < 4000) && (iVar14 == (iVar14 / 0xfa) * 0xfa)) {
-      MSG_WriteBit0(param_2);
-      MSG_WriteBits(param_2,(longlong)(iVar14 / 0xfa),4);
+    iVar11 = *(int *)axis;
+    if ((iVar11 < 4000) && (iVar11 == (iVar11 / 0xfa) * 0xfa)) {
+      MSG_WriteBit0(msg);
+      MSG_WriteBits(msg,(longlong)(iVar11 / 0xfa),4);
     }
     else {
-      MSG_WriteBit1(param_2);
-      MSG_WriteBits(param_2,(longlong)*(int *)ptVar18,0x10);
+      MSG_WriteBit1(msg);
+      MSG_WriteBits(msg,(longlong)*(int *)axis,0x10);
     }
     break;
   case -0x65:
-    lVar10 = MSG_GetField(ptVar18,(int)param_6->size);
-    sVar5 = truncate_cast<short,__int64>(lVar10);
-    if (sVar5 != 0) {
-      MSG_WriteBit1(param_2);
-      MSG_WriteShort(param_2,(int)sVar5);
+    lVar9 = MSG_GetField(axis,(int)field->size);
+    sVar4 = truncate_cast<short,__int64>(lVar9);
+    if (sVar4 != 0) {
+      MSG_WriteBit1(msg);
+      MSG_WriteShort(msg,(int)sVar4);
       break;
     }
     goto LAB_14143aab0;
   case -100:
   case -0x4f:
-    uVar7 = (int)param_6->size >> 0x1f;
-    if (((int)param_6->size ^ uVar7) - uVar7 != 4) {
+    uVar6 = (int)field->size >> 0x1f;
+    if (((int)field->size ^ uVar6) - uVar6 != 4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",
                          0xa30,ASSERT_TYPE_ASSERT,"(abs( field->size ) == 4)","%s");
     }
-    fVar24 = *(float *)ptVar18;
-    auVar25._0_12_ = ZEXT812(0);
-    auVar25._12_4_ = 0;
-    auVar22 = vroundss_avx(auVar25,ZEXT416((uint)(*(float *)*(undefined1 (*) [16])uVar12 * 182.04445
+    fVar19 = *(float *)axis;
+    auVar20._0_12_ = ZEXT812(0);
+    auVar20._12_4_ = 0;
+    auVar17 = vroundss_avx(auVar20,ZEXT416((uint)(*(float *)*(undefined1 (*) [16])fromF * 182.04445
                                                  + 0.5)),1);
-    auVar25 = vroundss_avx(auVar25,ZEXT416((uint)(fVar24 * 182.04445 + 0.5)),1);
-    uVar7 = (int)(short)(int)auVar25._0_4_ - (int)(short)(int)auVar22._0_4_;
-    iVar9 = (uVar7 ^ (int)uVar7 >> 0x1f) - ((int)uVar7 >> 0x1f);
-    psVar11 = g_commonAngleDeltas;
-    iVar14 = 0;
+    auVar20 = vroundss_avx(auVar20,ZEXT416((uint)(fVar19 * 182.04445 + 0.5)),1);
+    uVar6 = (int)(short)(int)auVar20._0_4_ - (int)(short)(int)auVar17._0_4_;
+    iVar8 = (uVar6 ^ (int)uVar6 >> 0x1f) - ((int)uVar6 >> 0x1f);
+    psVar10 = g_commonAngleDeltas;
+    iVar11 = 0;
     do {
-      if (*psVar11 == iVar9) {
-        MSG_WriteBit1(param_2);
-        if ((int)uVar7 < 0) {
-          MSG_WriteBit1(param_2);
+      if (*psVar10 == iVar8) {
+        MSG_WriteBit1(msg);
+        if ((int)uVar6 < 0) {
+          MSG_WriteBit1(msg);
         }
         else {
-          MSG_WriteBit0(param_2);
+          MSG_WriteBit0(msg);
         }
-        uVar7 = GetMinBitCountForNum(7);
-        MSG_WriteBits(param_2,(longlong)iVar14,uVar7);
+        uVar6 = GetMinBitCountForNum(7);
+        MSG_WriteBits(msg,(longlong)iVar11,uVar6);
         goto LAB_14143c51e;
       }
-      iVar14 = iVar14 + 1;
-      psVar11 = psVar11 + 1;
-    } while ((longlong)psVar11 < 0x147ef2566);
-    MSG_WriteBit0(param_2);
-    if ((iVar9 == 0) || (0xfff < iVar9)) {
-      if ((param_1->archived == false) && (param_1->fromBaseline == false)) {
+      iVar11 = iVar11 + 1;
+      psVar10 = psVar10 + 1;
+    } while ((longlong)psVar10 < 0x147ef2566);
+    MSG_WriteBit0(msg);
+    if ((iVar8 == 0) || (0xfff < iVar8)) {
+      if ((snapInfo->archived == false) && (snapInfo->fromBaseline == false)) {
         SV_TrackAngleFullSend();
       }
-      MSG_WriteBit0(param_2);
-      MSG_WriteAngle16(param_2,fVar24);
+      MSG_WriteBit0(msg);
+      MSG_WriteAngle16(msg,fVar19);
     }
     else {
-      if ((param_1->archived == false) && (param_1->fromBaseline == false)) {
-        SV_TrackAngleDeltaBits(uVar7);
+      if ((snapInfo->archived == false) && (snapInfo->fromBaseline == false)) {
+        SV_TrackAngleDeltaBits(uVar6);
       }
-      MSG_WriteBit1(param_2);
-      if ((int)uVar7 < 0) {
-        MSG_WriteBit1(param_2);
+      MSG_WriteBit1(msg);
+      if ((int)uVar6 < 0) {
+        MSG_WriteBit1(msg);
       }
       else {
-        MSG_WriteBit0(param_2);
+        MSG_WriteBit0(msg);
       }
-      MSG_WriteBits(param_2,(longlong)iVar9,0xc);
+      MSG_WriteBits(msg,(longlong)iVar8,0xc);
     }
     break;
   case -99:
-    fVar24 = *(float *)ptVar18;
-    fVar23 = *(float *)*(undefined1 (*) [16])uVar12;
-    uVar7 = (int)param_6->size >> 0x1f;
-    iVar14 = (int)fVar24;
-    if (((int)param_6->size ^ uVar7) - uVar7 != 4) {
+    fVar19 = *(float *)axis;
+    fVar18 = *(float *)*(undefined1 (*) [16])fromF;
+    uVar6 = (int)field->size >> 0x1f;
+    iVar11 = (int)fVar19;
+    if (((int)field->size ^ uVar6) - uVar6 != 4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",
                          0xa0e,ASSERT_TYPE_ASSERT,"(abs( field->size ) == 4)","%s");
     }
-    if ((fVar24 == 0.0) && (local_118[0] = fVar24, fVar24 != -0.0)) {
-      MSG_WriteBit0(param_2);
+    if ((fVar19 == 0.0) && (local_118[0] = fVar19, fVar19 != -0.0)) {
+      MSG_WriteBit0(msg);
     }
     else {
-      MSG_WriteBit1(param_2);
-      local_118[0] = fVar24;
-      if ((fVar24 == -0.0) || (((float)iVar14 != fVar24 || (uVar7 = iVar14 + 0x800, 0xfff < uVar7)))
+      MSG_WriteBit1(msg);
+      local_118[0] = fVar19;
+      if ((fVar19 == -0.0) || (((float)iVar11 != fVar19 || (uVar6 = iVar11 + 0x800, 0xfff < uVar6)))
          ) {
-        MSG_WriteBit1(param_2);
-        MSG_WriteLong(param_2,*(uint *)*(undefined1 (*) [16])uVar12 ^ *(uint *)ptVar18);
+        MSG_WriteBit1(msg);
+        MSG_WriteLong(msg,*(uint *)*(undefined1 (*) [16])fromF ^ *(uint *)axis);
       }
       else {
-        MSG_WriteBit0(param_2);
-        lVar17 = (longlong)(int)((int)fVar23 + 0x800U ^ uVar7);
-        MSG_WriteBits(param_2,lVar17,4);
-        MSG_WriteByte(param_2,lVar17 >> 4);
+        MSG_WriteBit0(msg);
+        lVar13 = (longlong)(int)((int)fVar18 + 0x800U ^ uVar6);
+        MSG_WriteBits(msg,lVar13,4);
+        MSG_WriteByte(msg,lVar13 >> 4);
       }
     }
-    if (0xfff < (uint)(longlong)(*(float *)ptVar18 + 2048.0)) {
+    if (0xfff < (uint)(longlong)(*(float *)axis + 2048.0)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",
                          0xa29,ASSERT_TYPE_ASSERT,
@@ -2454,595 +2447,591 @@ LAB_14143a636:
     }
     break;
   case -0x62:
-    uVar7 = (int)param_6->size >> 0x1f;
-    if (((int)param_6->size ^ uVar7) - uVar7 != 4) {
+    uVar6 = (int)field->size >> 0x1f;
+    if (((int)field->size ^ uVar6) - uVar6 != 4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",
                          0xaac,ASSERT_TYPE_ASSERT,"(abs( field->size ) == 4)","%s");
     }
-    uVar7 = *(uint *)ptVar18;
-    if (param_2->readOnly != 0) {
+    uVar6 = *(uint *)axis;
+    if (msg->readOnly != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",
                          0x3d9,ASSERT_TYPE_ASSERT,"( !msg->readOnly )","%s");
     }
-    uVar19 = (*(uint *)*(undefined1 (*) [16])uVar12 ^ uVar7) & 0x3fffffff;
-    if ((uVar19 == 0) || ((uVar19 & uVar19 - 1) != 0)) {
-      MSG_WriteBit1(param_2);
-      MSG_WriteBits(param_2,(longlong)(int)uVar7,0x1e);
+    uVar14 = (*(uint *)*(undefined1 (*) [16])fromF ^ uVar6) & 0x3fffffff;
+    if ((uVar14 == 0) || ((uVar14 & uVar14 - 1) != 0)) {
+      MSG_WriteBit1(msg);
+      MSG_WriteBits(msg,(longlong)(int)uVar6,0x1e);
     }
     else {
-      uVar7 = 0x1f - LZCOUNT(uVar19);
-      if (0x1d < uVar7) {
+      uVar6 = 0x1f - LZCOUNT(uVar14);
+      if (0x1d < uVar6) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",
                            0x3e9,ASSERT_TYPE_ASSERT,
                            "( ( changedBitIndex >= 0 && changedBitIndex < 30 ) )",
                            "%s\n\t( changedBitIndex ) = %i");
       }
-      if (uVar19 != 1 << (uVar7 & 0x1f)) {
+      if (uVar14 != 1 << (uVar6 & 0x1f)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",
                            0x3ea,ASSERT_TYPE_ASSERT,
                            "( ( ((oldFlags ^ newFlags) & ((1 << 30) - 1)) ^ (1 << changedBitIndex)) == 0 )"
                            ,"%s");
       }
-      MSG_WriteBit0(param_2);
-      MSG_WriteBits(param_2,(longlong)(int)uVar7,5);
+      MSG_WriteBit0(msg);
+      MSG_WriteBits(msg,(longlong)(int)uVar6,5);
     }
     break;
   case -0x61:
   case -0x4a:
   case -0x46:
-    sVar5 = param_6->size;
-    uVar7 = (int)sVar5 >> 0x1f;
-    if (4 < (int)(((int)sVar5 ^ uVar7) - uVar7)) {
+    sVar4 = field->size;
+    uVar6 = (int)sVar4 >> 0x1f;
+    if (4 < (int)(((int)sVar4 ^ uVar6) - uVar6)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",
                          0xaa5,ASSERT_TYPE_ASSERT,"(abs( field->size ) <= 4)","%s");
     }
-    lVar10 = MSG_GetField(ptVar18,(int)sVar5);
-    iVar14 = truncate_cast<int,__int64>(lVar10);
-    MSG_WriteDeltaTime(param_2,(int)local_118[0],iVar14);
+    lVar9 = MSG_GetField(axis,(int)sVar4);
+    iVar11 = truncate_cast<int,__int64>(lVar9);
+    MSG_WriteDeltaTime(msg,(int)local_118[0],iVar11);
     break;
   case -0x60:
-    sVar5 = param_6->size;
-    uVar7 = (int)sVar5 >> 0x1f;
-    if (4 < (int)(((int)sVar5 ^ uVar7) - uVar7)) {
+    sVar4 = field->size;
+    uVar6 = (int)sVar4 >> 0x1f;
+    if (4 < (int)(((int)sVar4 ^ uVar6) - uVar6)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",
                          0xab3,ASSERT_TYPE_ASSERT,"(abs( field->size ) <= 4)","%s");
     }
-    lVar10 = MSG_GetField(ptVar18,(int)sVar5);
-    iVar14 = truncate_cast<int,__int64>(lVar10);
-    if (param_2->readOnly != 0) {
+    lVar9 = MSG_GetField(axis,(int)sVar4);
+    iVar11 = truncate_cast<int,__int64>(lVar9);
+    if (msg->readOnly != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",
                          0x3fa,ASSERT_TYPE_ASSERT,"( !msg->readOnly )","%s");
     }
-    if ((iVar14 != 0x7fe) && (MSG_WriteBit0(param_2), iVar14 != 0)) {
-      MSG_WriteBit0(param_2);
-      MSG_WriteBits(param_2,(longlong)iVar14,3);
-      MSG_WriteByte(param_2,(longlong)(iVar14 >> 3));
+    if ((iVar11 != 0x7fe) && (MSG_WriteBit0(msg), iVar11 != 0)) {
+      MSG_WriteBit0(msg);
+      MSG_WriteBits(msg,(longlong)iVar11,3);
+      MSG_WriteByte(msg,(longlong)(iVar11 >> 3));
       break;
     }
 LAB_14143b11c:
-    MSG_WriteBit1(param_2);
+    MSG_WriteBit1(msg);
     break;
   case -0x5f:
-    uVar7 = (int)param_6->size >> 0x1f;
-    if (((int)param_6->size ^ uVar7) - uVar7 != 4) {
+    uVar6 = (int)field->size >> 0x1f;
+    if (((int)field->size ^ uVar6) - uVar6 != 4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",
                          0xafd,ASSERT_TYPE_ASSERT,"(abs( field->size ) == 4)","%s");
     }
-    iVar14 = *(int *)ptVar18;
-    if (cVar20 == '\0') {
+    iVar11 = *(int *)axis;
+    if (cVar15 == '\0') {
       SV_LogSnapshotContent
-                (param_1->clientNum,"Sending %i as playerstate timer value (%ims granularity)\n");
+                (snapInfo->clientNum,"Sending %i as playerstate timer value (%ims granularity)\n");
     }
-    MSG_WriteBits(param_2,(longlong)(iVar14 / 100),7);
+    MSG_WriteBits(msg,(longlong)(iVar11 / 100),7);
     break;
   case -0x5e:
-    MSG_WriteEvent(param_1,param_2,param_4,param_5,param_6);
+    MSG_WriteEvent(snapInfo,msg,from,to,field);
     break;
   case -0x5d:
-    uVar7 = (int)param_6->size >> 0x1f;
-    if (((int)param_6->size ^ uVar7) - uVar7 != 4) {
+    uVar6 = (int)field->size >> 0x1f;
+    if (((int)field->size ^ uVar6) - uVar6 != 4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",
                          0xabe,ASSERT_TYPE_ASSERT,"(abs( field->size ) == 4)","%s");
     }
-    if (param_2->readOnly != 0) {
+    if (msg->readOnly != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",
                          0x421,ASSERT_TYPE_ASSERT,"( !msg->readOnly )","%s");
     }
-    MSG_WriteLong(param_2,*(int *)ptVar18);
+    MSG_WriteLong(msg,*(int *)axis);
     break;
   case -0x5c:
   case -0x5b:
   case -0x53:
   case -0x52:
-    uVar7 = (int)param_6->size >> 0x1f;
-    if (((int)param_6->size ^ uVar7) - uVar7 != 4) {
+    uVar6 = (int)field->size >> 0x1f;
+    if (((int)field->size ^ uVar6) - uVar6 != 4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",
                          0xad4,ASSERT_TYPE_ASSERT,"(abs( field->size ) == 4)","%s");
     }
     MSG_WriteOriginFloat
-              (param_1,&param_1->mapCenter,param_2,(int)sVar5,*(float *)ptVar18,
-               *(float *)*(undefined1 (*) [16])uVar12);
+              (snapInfo,&snapInfo->mapCenter,msg,(int)sVar4,*(float *)axis,
+               *(float *)*(undefined1 (*) [16])fromF);
     break;
   case -0x5a:
   case -0x51:
-    uVar7 = (int)param_6->size >> 0x1f;
-    if (((int)param_6->size ^ uVar7) - uVar7 != 4) {
+    uVar6 = (int)field->size >> 0x1f;
+    if (((int)field->size ^ uVar6) - uVar6 != 4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",
                          0xadf,ASSERT_TYPE_ASSERT,"(abs( field->size ) == 4)","%s");
     }
-    fVar24 = *(float *)ptVar18;
-    fVar23 = *(float *)*(undefined1 (*) [16])uVar12;
-    uVar7 = MSG_GetOriginExtraPrecisionBitsForField((int)sVar5);
-    MSG_WriteOriginExpGolomb(param_1,param_2,2,uVar7,fVar24,fVar23);
+    fVar19 = *(float *)axis;
+    fVar18 = *(float *)*(undefined1 (*) [16])fromF;
+    uVar6 = MSG_GetOriginExtraPrecisionBitsForField((int)sVar4);
+    MSG_WriteOriginExpGolomb(snapInfo,msg,2,uVar6,fVar19,fVar18);
     break;
   case -0x59:
-    fVar24 = *(float *)ptVar18;
-    fVar23 = *(float *)*(undefined1 (*) [16])uVar12;
-    uVar7 = (int)param_6->size >> 0x1f;
-    if (((int)param_6->size ^ uVar7) - uVar7 != 4) {
+    fVar19 = *(float *)axis;
+    fVar18 = *(float *)*(undefined1 (*) [16])fromF;
+    uVar6 = (int)field->size >> 0x1f;
+    if (((int)field->size ^ uVar6) - uVar6 != 4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",
                          0x9d2,ASSERT_TYPE_ASSERT,"(abs( field->size ) == 4)","%s");
     }
-    if ((((float)(int)fVar24 == fVar24) && (local_118[0] = fVar24, fVar24 != -0.0)) &&
-       (uVar7 = (int)fVar24 + 0x1000, uVar7 < 0x2000)) {
-      MSG_WriteBit0(param_2);
-      lVar17 = (longlong)(int)((int)fVar23 + 0x1000U ^ uVar7);
-      MSG_WriteBits(param_2,lVar17,5);
-      MSG_WriteByte(param_2,lVar17 >> 5);
+    if ((((float)(int)fVar19 == fVar19) && (local_118[0] = fVar19, fVar19 != -0.0)) &&
+       (uVar6 = (int)fVar19 + 0x1000, uVar6 < 0x2000)) {
+      MSG_WriteBit0(msg);
+      lVar13 = (longlong)(int)((int)fVar18 + 0x1000U ^ uVar6);
+      MSG_WriteBits(msg,lVar13,5);
+      MSG_WriteByte(msg,lVar13 >> 5);
       break;
     }
 LAB_14143aa24:
-    MSG_WriteBit1(param_2);
-    MSG_WriteLong(param_2,*(uint *)*(undefined1 (*) [16])uVar12 ^ *(uint *)ptVar18);
+    MSG_WriteBit1(msg);
+    MSG_WriteLong(msg,*(uint *)*(undefined1 (*) [16])fromF ^ *(uint *)axis);
     break;
   case -0x58:
-    uVar7 = (int)param_6->size >> 0x1f;
-    if (((int)param_6->size ^ uVar7) - uVar7 != 4) {
+    uVar6 = (int)field->size >> 0x1f;
+    if (((int)field->size ^ uVar6) - uVar6 != 4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",
                          0xa00,ASSERT_TYPE_ASSERT,"(abs( field->size ) == 4)","%s");
     }
-    MSG_WriteLong(param_2,*(uint *)*(undefined1 (*) [16])uVar12 ^ *(uint *)ptVar18);
+    MSG_WriteLong(msg,*(uint *)*(undefined1 (*) [16])fromF ^ *(uint *)axis);
     break;
   case -0x57:
-    uVar7 = (int)param_6->size >> 0x1f;
-    if (((int)param_6->size ^ uVar7) - uVar7 != 4) {
+    uVar6 = (int)field->size >> 0x1f;
+    if (((int)field->size ^ uVar6) - uVar6 != 4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",
                          0xa3a,ASSERT_TYPE_ASSERT,"(abs( field->size ) == 4)","%s");
     }
-    MSG_WriteAngle16(param_2,*(float *)ptVar18);
+    MSG_WriteAngle16(msg,*(float *)axis);
     break;
   case -0x56:
-    uVar7 = (int)param_6->size >> 0x1f;
-    if (((int)param_6->size ^ uVar7) - uVar7 != 4) {
+    uVar6 = (int)field->size >> 0x1f;
+    if (((int)field->size ^ uVar6) - uVar6 != 4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",
                          0xa42,ASSERT_TYPE_ASSERT,"(abs( field->size ) == 4)","%s");
     }
-    auVar22 = vroundss_avx(ZEXT816(0),ZEXT416((uint)(*(float *)ptVar18 * 10.0 + 0.5)),1);
-    uVar13 = (ulonglong)(int)auVar22._0_4_;
-    uVar16 = uVar13;
-    if ((longlong)uVar13 < 0) {
-      uVar16 = ~uVar13;
+    auVar17 = vroundss_avx(ZEXT816(0),ZEXT416((uint)(*(float *)axis * 10.0 + 0.5)),1);
+    value = (ulonglong)(int)auVar17._0_4_;
+    uVar12 = value;
+    if ((longlong)value < 0) {
+      uVar12 = ~value;
     }
-    if ((-1 < (longlong)uVar13) + 5 < 0x40U - (int)LZCOUNT(uVar16)) {
+    if ((-1 < (longlong)value) + 5 < 0x40U - (int)LZCOUNT(uVar12)) {
       Com_PrintError(0xf,"MSG_WriteDeltaField: Not enough bits written for fontScale %f\n");
     }
-    MSG_WriteBits(param_2,uVar13,6);
+    MSG_WriteBits(msg,value,6);
     break;
   case -0x55:
-    uVar7 = (int)param_6->size >> 0x1f;
-    if (((int)param_6->size ^ uVar7) - uVar7 != 4) {
+    uVar6 = (int)field->size >> 0x1f;
+    if (((int)field->size ^ uVar6) - uVar6 != 4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",
                          0xa78,ASSERT_TYPE_ASSERT,"(abs( field->size ) == sizeof( *toColor ))","%s")
       ;
     }
-    if ((*(undefined1 (*) [16])uVar12)[3] == -1) {
-      if (*(char *)((longlong)&(ptVar18->_s_1).row0 + 3) == '\0') {
+    if ((*(undefined1 (*) [16])fromF)[3] == -1) {
+      if (*(char *)((longlong)&(axis->_s_1).row0 + 3) == '\0') {
 LAB_14143b10b:
-        if ((*(short *)*(undefined1 (*) [16])uVar12 == *(short *)ptVar18) &&
-           ((*(undefined1 (*) [16])uVar12)[2] == *(char *)((longlong)&(ptVar18->_s_1).row0 + 2)))
+        if ((*(short *)*(undefined1 (*) [16])fromF == *(short *)axis) &&
+           ((*(undefined1 (*) [16])fromF)[2] == *(char *)((longlong)&(axis->_s_1).row0 + 2)))
         goto LAB_14143b11c;
       }
     }
-    else if (((*(undefined1 (*) [16])uVar12)[3] == '\0') &&
-            (*(char *)((longlong)&(ptVar18->_s_1).row0 + 3) == -1)) goto LAB_14143b10b;
-    MSG_WriteBit0(param_2);
-    if (((*(undefined1 (*) [16])uVar12)[0] == *(char *)ptVar18) &&
-       (((*(undefined1 (*) [16])uVar12)[1] == *(char *)((longlong)&(ptVar18->_s_1).row0 + 1) &&
-        ((*(undefined1 (*) [16])uVar12)[2] == *(char *)((longlong)&(ptVar18->_s_1).row0 + 2))))) {
-      MSG_WriteBit1(param_2);
+    else if (((*(undefined1 (*) [16])fromF)[3] == '\0') &&
+            (*(char *)((longlong)&(axis->_s_1).row0 + 3) == -1)) goto LAB_14143b10b;
+    MSG_WriteBit0(msg);
+    if (((*(undefined1 (*) [16])fromF)[0] == *(char *)axis) &&
+       (((*(undefined1 (*) [16])fromF)[1] == *(char *)((longlong)&(axis->_s_1).row0 + 1) &&
+        ((*(undefined1 (*) [16])fromF)[2] == *(char *)((longlong)&(axis->_s_1).row0 + 2))))) {
+      MSG_WriteBit1(msg);
     }
     else {
-      MSG_WriteBit0(param_2);
-      MSG_WriteByte(param_2,(ulonglong)*(byte *)ptVar18);
-      MSG_WriteByte(param_2,(ulonglong)*(byte *)((longlong)&(ptVar18->_s_1).row0 + 1));
-      MSG_WriteByte(param_2,(ulonglong)*(byte *)((longlong)&(ptVar18->_s_1).row0 + 2));
+      MSG_WriteBit0(msg);
+      MSG_WriteByte(msg,(ulonglong)*(byte *)axis);
+      MSG_WriteByte(msg,(ulonglong)*(byte *)((longlong)&(axis->_s_1).row0 + 1));
+      MSG_WriteByte(msg,(ulonglong)*(byte *)((longlong)&(axis->_s_1).row0 + 2));
     }
-    MSG_WriteBits(param_2,(ulonglong)*(byte *)((longlong)&(ptVar18->_s_1).row0 + 3),8);
+    MSG_WriteBits(msg,(ulonglong)*(byte *)((longlong)&(axis->_s_1).row0 + 3),8);
     break;
   case -0x54:
-    uVar7 = (int)param_6->size >> 0x1f;
-    if (((int)param_6->size ^ uVar7) - uVar7 != 4) {
+    uVar6 = (int)field->size >> 0x1f;
+    if (((int)field->size ^ uVar6) - uVar6 != 4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",
                          0xa9c,ASSERT_TYPE_ASSERT,"(abs( field->size ) == 4)","%s");
     }
-    MSG_WriteBits(param_2,(longlong)*(int *)ptVar18,0x1d);
+    MSG_WriteBits(msg,(longlong)*(int *)axis,0x1d);
     break;
   case -0x50:
   case -0x4e:
-    uVar7 = (int)param_6->size >> 0x1f;
-    if (((int)param_6->size ^ uVar7) - uVar7 != 4) {
+    uVar6 = (int)field->size >> 0x1f;
+    if (((int)field->size ^ uVar6) - uVar6 != 4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",
                          0x9ea,ASSERT_TYPE_ASSERT,"(abs( field->size ) == 4)","%s");
     }
-    MSG_WriteLong(param_2,*(int *)ptVar18);
+    MSG_WriteLong(msg,*(int *)axis);
     break;
   case -0x4d:
-    lVar10 = MSG_GetField(ptVar18,(int)param_6->size);
-    if (0xffff < lVar10 + 0x8000U) {
+    lVar9 = MSG_GetField(axis,(int)field->size);
+    if (0xffff < lVar9 + 0x8000U) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                          ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
     }
-    MSG_WriteValueNoXor(param_2,(longlong)(short)lVar10,8,param_6->name);
+    MSG_WriteValueNoXor(msg,(longlong)(short)lVar9,8,field->name);
     break;
   case -0x4c:
-    uVar7 = (int)param_6->size >> 0x1f;
-    if (((int)param_6->size ^ uVar7) - uVar7 != 2) {
+    uVar6 = (int)field->size >> 0x1f;
+    if (((int)field->size ^ uVar6) - uVar6 != 2) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",
                          0xb08,ASSERT_TYPE_ASSERT,"(abs( field->size ) == 2)","%s");
     }
-    uVar7 = (int)*(short *)ptVar18 - (int)*(short *)*(undefined1 (*) [16])uVar12;
-    if ((cVar20 == '\0') && (param_1->fromBaseline == false)) {
-      SV_TrackMovementDirDelta(uVar7);
+    uVar6 = (int)*(short *)axis - (int)*(short *)*(undefined1 (*) [16])fromF;
+    if ((cVar15 == '\0') && (snapInfo->fromBaseline == false)) {
+      SV_TrackMovementDirDelta(uVar6);
     }
-    if ((int)((uVar7 ^ (int)uVar7 >> 0x1f) - ((int)uVar7 >> 0x1f)) < 8) {
-      MSG_WriteBit1(param_2);
-      MSG_WriteBits(param_2,(longlong)(int)(uVar7 + 8),4);
+    if ((int)((uVar6 ^ (int)uVar6 >> 0x1f) - ((int)uVar6 >> 0x1f)) < 8) {
+      MSG_WriteBit1(msg);
+      MSG_WriteBits(msg,(longlong)(int)(uVar6 + 8),4);
       break;
     }
-    MSG_WriteBit0(param_2);
-    pcVar27 = param_6->name;
-    iVar14 = (int)param_6->size;
-    uVar7 = 8;
+    MSG_WriteBit0(msg);
+    fieldName = field->name;
+    iVar11 = (int)field->size;
+    uVar6 = 8;
     goto LAB_14143c503;
   case -0x4b:
-    sVar5 = param_6->size;
-    uVar7 = (int)sVar5 >> 0x1f;
-    if (4 < (int)(((int)sVar5 ^ uVar7) - uVar7)) {
+    sVar4 = field->size;
+    uVar6 = (int)sVar4 >> 0x1f;
+    if (4 < (int)(((int)sVar4 ^ uVar6) - uVar6)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",
                          0xa95,ASSERT_TYPE_ASSERT,"(abs( field->size ) <= 4)","%s");
     }
-    iVar14 = (int)sVar5;
-    lVar10 = MSG_GetField(ptVar18,iVar14);
-    iVar9 = truncate_cast<int,__int64>(lVar10);
-    lVar10 = MSG_GetField((void *)uVar12,iVar14);
-    iVar8 = truncate_cast<int,__int64>(lVar10);
-    iVar9 = iVar9 - iVar8;
-    if (iVar9 - 1U < 0x10) {
-      if ((cVar20 == '\0') && (param_1->fromBaseline == false)) {
-        SV_TrackEventSeqDeltaSend(iVar9);
+    iVar11 = (int)sVar4;
+    lVar9 = MSG_GetField(axis,iVar11);
+    iVar8 = truncate_cast<int,__int64>(lVar9);
+    lVar9 = MSG_GetField((void *)fromF,iVar11);
+    iVar7 = truncate_cast<int,__int64>(lVar9);
+    iVar8 = iVar8 - iVar7;
+    if (iVar8 - 1U < 0x10) {
+      if ((cVar15 == '\0') && (snapInfo->fromBaseline == false)) {
+        SV_TrackEventSeqDeltaSend(iVar8);
       }
-      MSG_WriteBit1(param_2);
-      uVar7 = GetMinBitCountForNum(0x10);
-      MSG_WriteBits(param_2,(longlong)(iVar9 + -1),uVar7);
+      MSG_WriteBit1(msg);
+      uVar6 = GetMinBitCountForNum(0x10);
+      MSG_WriteBits(msg,(longlong)(iVar8 + -1),uVar6);
       break;
     }
-    if ((cVar20 == '\0') && (param_1->fromBaseline == false)) {
-      SV_TrackEventSeqFullSend(iVar9);
+    if ((cVar15 == '\0') && (snapInfo->fromBaseline == false)) {
+      SV_TrackEventSeqFullSend(iVar8);
     }
-    MSG_WriteBit0(param_2);
-    pcVar27 = param_6->name;
-    uVar7 = 8;
+    MSG_WriteBit0(msg);
+    fieldName = field->name;
+    uVar6 = 8;
     goto LAB_14143c503;
   case -0x49:
-    MSG_WriteNetConstString(param_2,param_6,ptVar18,NETCONSTSTRINGTYPE_HINTSTRING);
+    MSG_WriteNetConstString(msg,field,axis,NETCONSTSTRINGTYPE_HINTSTRING);
     break;
   case -0x48:
-    MSG_WriteNetConstString(param_2,param_6,ptVar18,NETCONSTSTRINGTYPE_LOCSTRING);
+    MSG_WriteNetConstString(msg,field,axis,NETCONSTSTRINGTYPE_LOCSTRING);
     break;
   case -0x47:
-    MSG_WriteNetConstString(param_2,param_6,ptVar18,NETCONSTSTRINGTYPE_XMODEL);
+    MSG_WriteNetConstString(msg,field,axis,NETCONSTSTRINGTYPE_XMODEL);
     break;
   case -0x45:
-    uVar7 = (int)param_6->size >> 0x1f;
-    if (((int)param_6->size ^ uVar7) - uVar7 != 4) {
+    uVar6 = (int)field->size >> 0x1f;
+    if (((int)field->size ^ uVar6) - uVar6 != 4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",
                          0xb2c,ASSERT_TYPE_ASSERT,"(abs( field->size ) == 4)","%s");
     }
-    if ((*(float *)ptVar18 < 0.0) || (1.0 < *(float *)ptVar18)) {
+    if ((*(float *)axis < 0.0) || (1.0 < *(float *)axis)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",
                          0xb2f,ASSERT_TYPE_ASSERT,"(0.f <= *newValue && *newValue <= 1.f)",
                          "%s\n\tnetfield %s can\'t be serialized with bits %d, value %f is not within range\n"
                         );
     }
-    fVar24 = *(float *)ptVar18;
-    fVar23 = *(float *)*(undefined1 (*) [16])uVar12;
-    if ((fVar24 < 0.0) || (1.0 < fVar24)) {
+    fVar19 = *(float *)axis;
+    fVar18 = *(float *)*(undefined1 (*) [16])fromF;
+    if ((fVar19 < 0.0) || (1.0 < fVar19)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",
                          0x7d6,ASSERT_TYPE_ASSERT,
                          "( 0.f ) <= ( newValue ) && ( newValue ) <= ( 1.f )",
                          "newValue not in [0.f, 1.f]\n\t%g not in [%g, %g]");
     }
-    if (fVar24 != 0.0) {
-      MSG_WriteBit1(param_2);
-      bVar3 = QuantizeRange01ToByte(fVar24);
-      bVar4 = QuantizeRange01ToByte(fVar23);
-      MSG_WriteByte(param_2,(ulonglong)(bVar4 ^ bVar3));
+    if (fVar19 != 0.0) {
+      MSG_WriteBit1(msg);
+      bVar2 = QuantizeRange01ToByte(fVar19);
+      bVar3 = QuantizeRange01ToByte(fVar18);
+      MSG_WriteByte(msg,(ulonglong)(bVar3 ^ bVar2));
       break;
     }
-    MSG_WriteBit0(param_2);
-    local_118[0] = fVar24;
-    if (fVar24 == -0.0) {
-      MSG_WriteBit1(param_2);
+    MSG_WriteBit0(msg);
+    local_118[0] = fVar19;
+    if (fVar19 == -0.0) {
+      MSG_WriteBit1(msg);
       break;
     }
 LAB_14143aab0:
-    MSG_WriteBit0(param_2);
+    MSG_WriteBit0(msg);
     break;
   case -0x44:
-    uVar7 = (int)param_6->size >> 0x1f;
-    if (((int)param_6->size ^ uVar7) - uVar7 != 4) {
+    uVar6 = (int)field->size >> 0x1f;
+    if (((int)field->size ^ uVar6) - uVar6 != 4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",
                          0xb36,ASSERT_TYPE_ASSERT,"(abs( field->size ) == 4)","%s");
     }
-    MSG_WriteFloatByRangeAndBits(param_2,(float *)uVar12,(float *)ptVar18,10000.0,0xe);
+    MSG_WriteFloatByRangeAndBits(msg,(float *)fromF,(float *)axis,10000.0,0xe);
     break;
   case -0x43:
-    uVar7 = (int)param_6->size >> 0x1f;
-    if (((int)param_6->size ^ uVar7) - uVar7 != 4) {
+    uVar6 = (int)field->size >> 0x1f;
+    if (((int)field->size ^ uVar6) - uVar6 != 4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",
                          0xb3d,ASSERT_TYPE_ASSERT,"(abs( field->size ) == 4)","%s");
     }
-    MSG_WriteFloatByRangeAndBits(param_2,(float *)uVar12,(float *)ptVar18,5.0,0xc);
+    MSG_WriteFloatByRangeAndBits(msg,(float *)fromF,(float *)axis,5.0,0xc);
     break;
   case -0x42:
-    uVar7 = (int)param_6->size >> 0x1f;
-    if (((int)param_6->size ^ uVar7) - uVar7 != 4) {
+    uVar6 = (int)field->size >> 0x1f;
+    if (((int)field->size ^ uVar6) - uVar6 != 4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",
                          0xb44,ASSERT_TYPE_ASSERT,"(abs( field->size ) == 4)","%s");
     }
-    MSG_WriteFloatByRangeAndBits(param_2,(float *)uVar12,(float *)ptVar18,11.0,0xe);
+    MSG_WriteFloatByRangeAndBits(msg,(float *)fromF,(float *)axis,11.0,0xe);
     break;
   case -0x41:
-    uVar7 = (int)param_6->size >> 0x1f;
-    if (((int)param_6->size ^ uVar7) - uVar7 != 0x24) {
+    uVar6 = (int)field->size >> 0x1f;
+    if (((int)field->size ^ uVar6) - uVar6 != 0x24) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",
                          0xbd0,ASSERT_TYPE_ASSERT,"(abs( field->size ) == sizeof( toBasis ))","%s");
     }
-    if (((1e-12 < *(float *)ptVar18 * *(float *)ptVar18 +
-                  (ptVar18->_s_1).row0.v[1] * (ptVar18->_s_1).row0.v[1] +
-                  (ptVar18->_s_1).row0.v[2] * (ptVar18->_s_1).row0.v[2]) ||
-        (1e-12 < ptVar18->m[1].v[0] * ptVar18->m[1].v[0] +
-                 (ptVar18->_s_1).row1.v[1] * (ptVar18->_s_1).row1.v[1] +
-                 (ptVar18->_s_1).row1.v[2] * (ptVar18->_s_1).row1.v[2])) ||
-       (1e-12 < ptVar18->m[2].v[0] * ptVar18->m[2].v[0] +
-                (ptVar18->_s_1).row2.v[1] * (ptVar18->_s_1).row2.v[1] +
-                (ptVar18->_s_1).row2.v[2] * (ptVar18->_s_1).row2.v[2])) {
-      MSG_WriteBit1(param_2);
-      AxisToPackedQuat(ptVar18,&local_e8);
-      MSG_WriteFloat(param_2,local_e8.v[0]);
-      MSG_WriteFloat(param_2,local_e8.v[1]);
-      MSG_WriteFloat(param_2,local_e8.v[2]);
+    if (((1e-12 < *(float *)axis * *(float *)axis + (axis->_s_1).row0.v[1] * (axis->_s_1).row0.v[1]
+                  + (axis->_s_1).row0.v[2] * (axis->_s_1).row0.v[2]) ||
+        (1e-12 < axis->m[1].v[0] * axis->m[1].v[0] + (axis->_s_1).row1.v[1] * (axis->_s_1).row1.v[1]
+                 + (axis->_s_1).row1.v[2] * (axis->_s_1).row1.v[2])) ||
+       (1e-12 < axis->m[2].v[0] * axis->m[2].v[0] + (axis->_s_1).row2.v[1] * (axis->_s_1).row2.v[1]
+                + (axis->_s_1).row2.v[2] * (axis->_s_1).row2.v[2])) {
+      MSG_WriteBit1(msg);
+      AxisToPackedQuat(axis,&local_e8);
+      MSG_WriteFloat(msg,local_e8.v[0]);
+      MSG_WriteFloat(msg,local_e8.v[1]);
+      MSG_WriteFloat(msg,local_e8.v[2]);
     }
     else {
-      MSG_WriteBit0(param_2);
+      MSG_WriteBit0(msg);
     }
     break;
   case -0x40:
-    uVar7 = (int)param_6->size >> 0x1f;
-    if (((int)param_6->size ^ uVar7) - uVar7 != 4) {
+    uVar6 = (int)field->size >> 0x1f;
+    if (((int)field->size ^ uVar6) - uVar6 != 4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",
                          0xb52,ASSERT_TYPE_ASSERT,"(abs( field->size ) == 4)","%s");
     }
-    MSG_WriteFloatByRangeAndBits(param_2,(float *)uVar12,(float *)ptVar18,90.0,0xb);
+    MSG_WriteFloatByRangeAndBits(msg,(float *)fromF,(float *)axis,90.0,0xb);
     break;
   case -0x3f:
-    if (ptVar18 == (tmat33_t<vec3_t> *)0x0) {
+    if (axis == (tmat33_t<vec3_t> *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",
                          0x6a0,ASSERT_TYPE_ASSERT,"( toF )","%s");
     }
-    uVar7 = NetConstStrings_GetBitsNeededForType(NETCONSTSTRINGTYPE_VEHICLES);
-    lVar10 = MSG_GetField(ptVar18,(int)param_6->size);
-    MSG_WriteValueNoXor(param_2,lVar10,uVar7 + 7,param_6->name);
+    uVar6 = NetConstStrings_GetBitsNeededForType(NETCONSTSTRINGTYPE_VEHICLES);
+    lVar9 = MSG_GetField(axis,(int)field->size);
+    MSG_WriteValueNoXor(msg,lVar9,uVar6 + 7,field->name);
     break;
   case -0x3e:
-    MSG_WriteNetConstString(param_2,param_6,ptVar18,NETCONSTSTRINGTYPE_HEADICON);
+    MSG_WriteNetConstString(msg,field,axis,NETCONSTSTRINGTYPE_HEADICON);
     break;
   case -0x3d:
-    MSG_WriteNetConstString(param_2,param_6,ptVar18,NETCONSTSTRINGTYPE_SHOCK);
+    MSG_WriteNetConstString(msg,field,axis,NETCONSTSTRINGTYPE_SHOCK);
     break;
   case -0x3c:
-    MSG_WriteNetConstString(param_2,param_6,ptVar18,NETCONSTSTRINGTYPE_CLIENT_TAGS);
+    MSG_WriteNetConstString(msg,field,axis,NETCONSTSTRINGTYPE_CLIENT_TAGS);
     break;
   case -0x3b:
-    if (ptVar18 == (tmat33_t<vec3_t> *)0x0) {
+    if (axis == (tmat33_t<vec3_t> *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",
                          0x6b4,ASSERT_TYPE_ASSERT,"( toF )","%s");
     }
-    uVar7 = BgDynamicLimits::GetClientAttachTagBits();
-    lVar10 = MSG_GetField(ptVar18,(int)param_6->size);
-    MSG_WriteValueNoXor(param_2,lVar10,uVar7 + 0xb,param_6->name);
+    uVar6 = BgDynamicLimits::GetClientAttachTagBits();
+    lVar9 = MSG_GetField(axis,(int)field->size);
+    MSG_WriteValueNoXor(msg,lVar9,uVar6 + 0xb,field->name);
     break;
   case -0x3a:
-    if (ptVar18 == (tmat33_t<vec3_t> *)0x0) {
+    if (axis == (tmat33_t<vec3_t> *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",
                          0x6b4,ASSERT_TYPE_ASSERT,"( toF )","%s");
     }
-    uVar7 = LerpEntityStateBeamScript::GetBitCount();
+    uVar6 = LerpEntityStateBeamScript::GetBitCount();
     goto LAB_14143c115;
   case -0x39:
-    MSG_WriteNetConstString(param_2,param_6,ptVar18,NETCONSTSTRINGTYPE_SUIT);
+    MSG_WriteNetConstString(msg,field,axis,NETCONSTSTRINGTYPE_SUIT);
     break;
   case -0x38:
-    if (ptVar18 == (tmat33_t<vec3_t> *)0x0) {
+    if (axis == (tmat33_t<vec3_t> *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",
                          0x6b4,ASSERT_TYPE_ASSERT,"( toF )","%s");
     }
-    uVar7 = AgentAttachModelData::GetBitCount();
+    uVar6 = AgentAttachModelData::GetBitCount();
 LAB_14143c115:
-    lVar10 = MSG_GetField(ptVar18,(int)param_6->size);
-    MSG_WriteValueNoXor(param_2,lVar10,uVar7,param_6->name);
+    lVar9 = MSG_GetField(axis,(int)field->size);
+    MSG_WriteValueNoXor(msg,lVar9,uVar6,field->name);
     break;
   case -0x37:
-    uVar7 = BgDynamicLimits::GetEntityStateIndexBits();
+    uVar6 = BgDynamicLimits::GetEntityStateIndexBits();
     goto LAB_14143c1ee;
   case -0x36:
-    MSG_WriteNetConstString(param_2,param_6,ptVar18,NETCONSTSTRINGTYPE_MATERIAL);
+    MSG_WriteNetConstString(msg,field,axis,NETCONSTSTRINGTYPE_MATERIAL);
     break;
   case -0x35:
-    MSG_WriteNetConstString(param_2,param_6,ptVar18,NETCONSTSTRINGTYPE_ANIM);
+    MSG_WriteNetConstString(msg,field,axis,NETCONSTSTRINGTYPE_ANIM);
     break;
   case -0x34:
-    MSG_WriteNetConstString(param_2,param_6,ptVar18,NETCONSTSTRINGTYPE_VISIONSET);
+    MSG_WriteNetConstString(msg,field,axis,NETCONSTSTRINGTYPE_VISIONSET);
     break;
   case -0x33:
-    MSG_WriteNetConstString(param_2,param_6,ptVar18,NETCONSTSTRINGTYPE_VFX);
+    MSG_WriteNetConstString(msg,field,axis,NETCONSTSTRINGTYPE_VFX);
     break;
   case -0x32:
-    MSG_WriteNetConstString(param_2,param_6,ptVar18,NETCONSTSTRINGTYPE_MINIMAPICON);
+    MSG_WriteNetConstString(msg,field,axis,NETCONSTSTRINGTYPE_MINIMAPICON);
     break;
   case -0x31:
-    MSG_WriteNetConstString(param_2,param_6,ptVar18,NETCONSTSTRINGTYPE_OBJECTIVEICON);
+    MSG_WriteNetConstString(msg,field,axis,NETCONSTSTRINGTYPE_OBJECTIVEICON);
     break;
   case -0x30:
-    MSG_WriteNetConstString(param_2,param_6,ptVar18,NETCONSTSTRINGTYPE_LUI);
+    MSG_WriteNetConstString(msg,field,axis,NETCONSTSTRINGTYPE_LUI);
     break;
   case -0x2f:
-    MSG_WriteNetConstString(param_2,param_6,ptVar18,NETCONSTSTRINGTYPE_IMAGE);
+    MSG_WriteNetConstString(msg,field,axis,NETCONSTSTRINGTYPE_IMAGE);
     break;
   case -0x2e:
-    uVar7 = ComCharacterLimits::GetClientBits();
+    uVar6 = ComCharacterLimits::GetClientBits();
     goto LAB_14143c1ee;
   case -0x2d:
     local_118[0] = 0.0;
-    MSG_WriteDeltaClientBitsKey(param_2,(int *)local_118,(void *)uVar12,ptVar18);
+    MSG_WriteDeltaClientBitsKey(msg,(int *)local_118,(void *)fromF,axis);
     break;
   case -0x2c:
-    uVar7 = ComCharacterLimits::GetCharacterBits();
+    uVar6 = ComCharacterLimits::GetCharacterBits();
 LAB_14143c1ee:
-    MSG_WriteDynamicIndexField(param_2,param_6,ptVar18,uVar7);
+    MSG_WriteDynamicIndexField(msg,field,axis,uVar6);
     break;
   case -0x2b:
-    uVar7 = *(uint *)ptVar18;
-    uVar19 = uVar7 >> 0x1d;
-    MSG_WriteBits(param_2,(ulonglong)uVar19,3);
-    uVar21 = 0;
-    if (uVar19 != 0) {
+    uVar6 = *(uint *)axis;
+    uVar14 = uVar6 >> 0x1d;
+    MSG_WriteBits(msg,(ulonglong)uVar14,3);
+    uVar16 = 0;
+    if (uVar14 != 0) {
       do {
-        bVar3 = (char)uVar21 * '\x04';
-        MSG_WriteBits(param_2,(ulonglong)((0xf << (bVar3 & 0x1f) & uVar7) >> (bVar3 & 0x3f)),4);
-        uVar21 = uVar21 + 1;
-      } while (uVar21 < uVar19);
+        bVar2 = (char)uVar16 * '\x04';
+        MSG_WriteBits(msg,(ulonglong)((0xf << (bVar2 & 0x1f) & uVar6) >> (bVar2 & 0x3f)),4);
+        uVar16 = uVar16 + 1;
+      } while (uVar16 < uVar14);
     }
     break;
   case -0x2a:
-    MSG_WriteNetConstString(param_2,param_6,ptVar18,NETCONSTSTRINGTYPE_CARRYOBJECT);
+    MSG_WriteNetConstString(msg,field,axis,NETCONSTSTRINGTYPE_CARRYOBJECT);
     break;
   case -0x29:
-    uVar16 = MSG_GetField(ptVar18,(int)param_6->size);
-    if (((longlong)uVar16 < 0) || (0xffffffff < uVar16)) {
+    uVar12 = MSG_GetField(axis,(int)field->size);
+    if (((longlong)uVar12 < 0) || (0xffffffff < uVar12)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                          ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
     }
-    MSG_WriteBits(param_2,(ulonglong)((int)uVar16 + 1),0x12);
+    MSG_WriteBits(msg,(ulonglong)((int)uVar12 + 1),0x12);
     break;
   case -0x28:
-    uVar7 = (int)param_6->size >> 0x1f;
-    if (((int)param_6->size ^ uVar7) - uVar7 != 4) {
+    uVar6 = (int)field->size >> 0x1f;
+    if (((int)field->size ^ uVar6) - uVar6 != 4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",
                          0xb4b,ASSERT_TYPE_ASSERT,"(abs( field->size ) == 4)","%s");
     }
-    MSG_WriteFloatByRangeAndBits(param_2,(float *)uVar12,(float *)ptVar18,20.0,10);
+    MSG_WriteFloatByRangeAndBits(msg,(float *)fromF,(float *)axis,20.0,10);
     break;
   default:
-    if (0x20 < sVar5) {
+    if (0x20 < sVar4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",
                          0xbf2,ASSERT_TYPE_ASSERT,"(field->bits <= 32)",
                          "%s\n\tFields must be less or equal to 32 bits. Enforced via MSG_CheckFields"
                         );
     }
-    if (sVar5 < -0x32) {
+    if (sVar4 < -0x32) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",
                          0xbf7,ASSERT_TYPE_ASSERT,"",
                          "Missed a MSG_ case in MSG_WriteDeltaField - value is %i");
     }
-    iVar14 = (int)param_6->size;
-    lVar10 = MSG_GetField(ptVar18,iVar14);
-    if (lVar10 == 0) {
-      MSG_WriteBit0(param_2);
+    iVar11 = (int)field->size;
+    lVar9 = MSG_GetField(axis,iVar11);
+    if (lVar9 == 0) {
+      MSG_WriteBit0(msg);
       break;
     }
-    MSG_WriteBit1(param_2);
-    pcVar27 = param_6->name;
-    uVar7 = (uint)param_6->bits;
+    MSG_WriteBit1(msg);
+    fieldName = field->name;
+    uVar6 = (uint)field->bits;
 LAB_14143c503:
-    MSG_WriteValue(param_2,(void *)uVar12,ptVar18,uVar7,iVar14,pcVar27);
+    MSG_WriteValue(msg,(void *)fromF,axis,uVar6,iVar11,fieldName);
   }
 LAB_14143c51e:
-  if (param_1->archived == false) {
-    iVar9 = MSG_GetUsedBitCount(param_2);
-    uVar7 = local_110;
-    iVar14 = local_10c;
-    if (!param_12) {
-      iVar14 = local_108;
+  if (snapInfo->archived == false) {
+    iVar8 = MSG_GetUsedBitCount(msg);
+    uVar6 = local_110;
+    iVar11 = local_10c;
+    if (!sendSkippedFields) {
+      iVar11 = local_108;
     }
-    iVar9 = iVar9 - iVar14;
-    iVar14 = local_10c - local_108;
-    if (!param_12) {
-      iVar14 = 0;
+    iVar8 = iVar8 - iVar11;
+    iVar11 = local_10c - local_108;
+    if (!sendSkippedFields) {
+      iVar11 = 0;
     }
-    if (param_1->fromBaseline == false) {
+    if (snapInfo->fromBaseline == false) {
       SV_TrackFieldWritten
-                (param_1->clientNum,param_1->packetEntityType,local_110,param_4,param_5,iVar14,iVar9
-                );
+                (snapInfo->clientNum,snapInfo->packetEntityType,local_110,from,to,iVar11,iVar8);
     }
-    if (iVar9 < 1) {
+    if (iVar8 < 1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",
                          0xc36,ASSERT_TYPE_ASSERT,"( dataBits > 0 )","%s");
     }
-    if (param_1->clientNum == -1) {
-      SV_BandwidthProfile_AddNetFieldToServerMsg(param_1,*(short *)param_5,uVar7,iVar14,iVar9);
+    if (snapInfo->clientNum == -1) {
+      SV_BandwidthProfile_AddNetFieldToServerMsg(snapInfo,*(short *)to,uVar6,iVar11,iVar8);
     }
     else {
-      SV_BandwidthProfile_AddNetFieldToSnapshot(param_1,uVar7,iVar14,iVar9);
+      SV_BandwidthProfile_AddNetFieldToSnapshot(snapInfo,uVar6,iVar11,iVar8);
     }
   }
   return true;
@@ -3061,90 +3050,90 @@ LAB_14143c51e:
 
 void __cdecl
 MSG_WriteDeltaFields
-          (SnapshotInfo *param_1,msg_t *param_2,int param_3,uchar *param_4,uchar *param_5,
-          int param_6,int param_7,int param_8,NetField *param_9,int param_10,
-          ServerEntityHeader *param_11)
+          (SnapshotInfo *snapInfo,msg_t *msg,int time,uchar *from,uchar *to,int force,
+          int lastChanged,int numFields,NetField *stateFields,int skippedFieldBits,
+          ServerEntityHeader *outHeader)
 
 {
   bool bVar1;
-  int iVar2;
-  int iVar3;
-  longlong lVar4;
-  longlong lVar5;
-  NetField *pNVar6;
-  int iVar7;
+  int lastChangedField;
+  int fieldNum;
+  longlong lVar2;
+  longlong lVar3;
+  NetField *field;
+  int iVar4;
   
-  if (param_2->readOnly != 0) {
+  if (msg->readOnly != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",0xc5b
                        ,ASSERT_TYPE_ASSERT,"( !msg->readOnly )","%s");
   }
-  lVar5 = (longlong)param_7;
-  if (param_8 <= param_7) {
+  lVar3 = (longlong)lastChanged;
+  if (numFields <= lastChanged) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",0xc5c
                        ,ASSERT_TYPE_ASSERT,"( lastChanged < numFields )","%s");
   }
-  if (param_1->entJustUnlinked != false) {
+  if (snapInfo->entJustUnlinked != false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",0xc5d
                        ,ASSERT_TYPE_ASSERT,"(!snapInfo->entJustUnlinked)",
                        "%s\n\tEntities should not be serialized with MSG_WriteDeltaFields. Use MSG_WriteEntityDelta.\n"
                       );
   }
-  if ((param_6 == 0) && (param_7 < 0)) {
-    if (param_1->archived == false) {
-      SV_LogSnapshotContent(param_1->clientNum,"Writing bit 0 to say no delta\n");
+  if ((force == 0) && (lastChanged < 0)) {
+    if (snapInfo->archived == false) {
+      SV_LogSnapshotContent(snapInfo->clientNum,"Writing bit 0 to say no delta\n");
     }
-    MSG_WriteBit0(param_2);
+    MSG_WriteBit0(msg);
     return;
   }
-  MSG_WriteBit1(param_2);
-  if (param_7 < 0) {
+  MSG_WriteBit1(msg);
+  if (lastChanged < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",0xc67
                        ,ASSERT_TYPE_ASSERT,"(lastChanged >= 0)","%s");
   }
-  if (param_1->archived == false) {
-    SV_LogSnapshotContent(param_1->clientNum,"Writing byte for how many fields changed (%i)\n");
+  if (snapInfo->archived == false) {
+    SV_LogSnapshotContent(snapInfo->clientNum,"Writing byte for how many fields changed (%i)\n");
   }
-  MSG_WriteLastChangedField(param_1,param_2,param_7,param_8);
-  if (param_4 != (uchar *)0x0) {
-    iVar7 = 0;
-    iVar2 = -1;
-    if (-1 < param_7) {
-      lVar4 = 0;
-      iVar2 = -1;
-      pNVar6 = param_9;
+  MSG_WriteLastChangedField(snapInfo,msg,lastChanged,numFields);
+  if (from != (uchar *)0x0) {
+    iVar4 = 0;
+    lastChangedField = -1;
+    if (-1 < lastChanged) {
+      lVar2 = 0;
+      lastChangedField = -1;
+      field = stateFields;
       do {
-        if (((pNVar6->changeHints != '\x02') || (lVar4 == lVar5)) &&
-           (bVar1 = MSG_WriteDeltaField(param_1,param_2,param_3,param_4,param_5,pNVar6,iVar7,false,
-                                        true,iVar2,param_10,true,param_11), bVar1)) {
-          iVar2 = iVar7;
+        if (((field->changeHints != '\x02') || (lVar2 == lVar3)) &&
+           (bVar1 = MSG_WriteDeltaField(snapInfo,msg,time,from,to,field,iVar4,false,true,
+                                        lastChangedField,skippedFieldBits,true,outHeader), bVar1)) {
+          lastChangedField = iVar4;
         }
-        iVar7 = iVar7 + 1;
-        lVar4 = lVar4 + 1;
-        pNVar6 = pNVar6 + 1;
-      } while (lVar4 <= lVar5);
+        iVar4 = iVar4 + 1;
+        lVar2 = lVar2 + 1;
+        field = field + 1;
+      } while (lVar2 <= lVar3);
     }
-    iVar7 = -1;
-    iVar3 = 0;
-    if (iVar2 == param_7) {
-      if (0 < lVar5) {
+    iVar4 = -1;
+    fieldNum = 0;
+    if (lastChangedField == lastChanged) {
+      if (0 < lVar3) {
         do {
-          if ((param_9->changeHints == '\x02') &&
-             (bVar1 = MSG_WriteDeltaField(param_1,param_2,param_3,param_4,param_5,param_9,iVar3,true
-                                          ,true,iVar7,param_10,false,param_11), iVar7 = iVar3,
+          if ((stateFields->changeHints == '\x02') &&
+             (bVar1 = MSG_WriteDeltaField(snapInfo,msg,time,from,to,stateFields,fieldNum,true,true,
+                                          iVar4,skippedFieldBits,false,outHeader), iVar4 = fieldNum,
              !bVar1)) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp"
                                ,0xc95,ASSERT_TYPE_ASSERT,"",
                                "An ALWAYS_CHANGES field (%s) didn\'t have its delta written?");
           }
-          iVar3 = iVar3 + 1;
-          param_9 = param_9 + 1;
-          lVar5 = lVar5 + -1;
-        } while (lVar5 != 0);
+          fieldNum = fieldNum + 1;
+          stateFields = stateFields + 1;
+          lVar3 = lVar3 + -1;
+        } while (lVar3 != 0);
       }
       return;
     }
@@ -3172,122 +3161,122 @@ MSG_WriteDeltaFields
 
 void __cdecl
 MSG_WriteEntityDeltaFields
-          (SnapshotInfo *param_1,msg_t *param_2,int param_3,entityState_t *param_4,
-          entityState_t *param_5,int param_6,int param_7,NetField *param_8,int *param_9,
-          ServerEntityHeader *param_10,int param_11)
+          (SnapshotInfo *snapInfo,msg_t *msg,int time,entityState_t *fromES,entityState_t *toES,
+          int lastChanged,int numFields,NetField *stateFields,int *fieldsChanged,
+          ServerEntityHeader *outHeader,int skippedNetfieldBits)
 
 {
   bool bVar1;
   short sVar2;
   int iVar3;
   NetFieldLoD NVar4;
-  int iVar5;
-  short *psVar6;
-  int iVar7;
+  int lastChangedField;
+  short *psVar5;
+  int iVar6;
+  longlong lVar7;
   longlong lVar8;
-  longlong lVar9;
-  uint uVar10;
+  uint uVar9;
   
-  if (param_2->readOnly != 0) {
+  if (msg->readOnly != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",0xcdd
                        ,ASSERT_TYPE_ASSERT,"( !msg->readOnly )","%s");
   }
-  lVar8 = (longlong)param_6;
-  if (param_6 < 0) {
+  lVar7 = (longlong)lastChanged;
+  if (lastChanged < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",0xcde
                        ,ASSERT_TYPE_ASSERT,"( lastChanged >= 0 )","%s");
   }
-  if (param_7 <= param_6) {
+  if (numFields <= lastChanged) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",0xcdf
                        ,ASSERT_TYPE_ASSERT,"( lastChanged < numFields )","%s");
   }
   SV_BandwidthProfile_AddSerializedEntityToSnapshot
-            (param_1,param_5->number,param_1->highPrecisionOrigin);
-  if (param_10 == (ServerEntityHeader *)0x0) {
-    MSG_WriteBool(param_2,param_1->entJustUnlinked);
+            (snapInfo,toES->number,snapInfo->highPrecisionOrigin);
+  if (outHeader == (ServerEntityHeader *)0x0) {
+    MSG_WriteBool(msg,snapInfo->entJustUnlinked);
   }
-  else if (param_1->entJustUnlinked == false) {
-    param_10->m_flags = param_10->m_flags & ~UNLINKED;
+  else if (snapInfo->entJustUnlinked == false) {
+    outHeader->m_flags = outHeader->m_flags & ~UNLINKED;
   }
   else {
-    param_10->m_flags = param_10->m_flags | UNLINKED;
+    outHeader->m_flags = outHeader->m_flags | UNLINKED;
   }
-  if (param_1->archived == false) {
-    SV_LogSnapshotContent(param_1->clientNum,"lastChanged netfield %i\n");
+  if (snapInfo->archived == false) {
+    SV_LogSnapshotContent(snapInfo->clientNum,"lastChanged netfield %i\n");
   }
-  if (param_7 < 0x45) {
-    if (param_10 == (ServerEntityHeader *)0x0) {
-      MSG_WriteLastChangedField(param_1,param_2,param_6,0x44);
+  if (numFields < 0x45) {
+    if (outHeader == (ServerEntityHeader *)0x0) {
+      MSG_WriteLastChangedField(snapInfo,msg,lastChanged,0x44);
     }
     else {
-      sVar2 = truncate_cast<short,int>(param_6);
-      param_10->m_lastChangedField[1] = sVar2;
+      sVar2 = truncate_cast<short,int>(lastChanged);
+      outHeader->m_lastChangedField[1] = sVar2;
     }
-    iVar5 = -1;
-    iVar7 = 0;
-    if (-1 < lVar8) {
-      uVar10 = 1;
-      psVar6 = &param_8->bits;
-      lVar9 = 0;
+    lastChangedField = -1;
+    iVar6 = 0;
+    if (-1 < lVar7) {
+      uVar9 = 1;
+      psVar5 = &stateFields->bits;
+      lVar8 = 0;
       do {
-        if (((param_9[(longlong)iVar7 >> 5] & uVar10) != 0) &&
-           ((*(uchar *)(psVar6 + 1) != '\x02' || (lVar9 == lVar8)))) {
-          if (((param_1->entJustUnlinked == false) ||
-              ((*psVar6 != -0x6c && (5 < (int)*psVar6 + 0x53U)))) &&
-             ((param_4->eType == param_5->eType && (*psVar6 != -0x4d)))) {
+        if (((fieldsChanged[(longlong)iVar6 >> 5] & uVar9) != 0) &&
+           ((*(uchar *)(psVar5 + 1) != '\x02' || (lVar8 == lVar7)))) {
+          if (((snapInfo->entJustUnlinked == false) ||
+              ((*psVar5 != -0x6c && (5 < (int)*psVar5 + 0x53U)))) &&
+             ((fromES->eType == toES->eType && (*psVar5 != -0x4d)))) {
             bVar1 = true;
           }
           else {
             bVar1 = false;
           }
-          bVar1 = MSG_WriteDeltaField(param_1,param_2,param_3,(uchar *)param_4,(uchar *)param_5,
-                                      (NetField *)(psVar6 + -6),iVar7,true,bVar1,iVar5,param_11,true
-                                      ,param_10);
+          bVar1 = MSG_WriteDeltaField(snapInfo,msg,time,(uchar *)fromES,(uchar *)toES,
+                                      (NetField *)(psVar5 + -6),iVar6,true,bVar1,lastChangedField,
+                                      skippedNetfieldBits,true,outHeader);
           if (!bVar1) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp"
                                ,0xd0f,ASSERT_TYPE_ASSERT,"",
                                "We expected to send a field and it didn\'t send!");
           }
-          iVar5 = iVar7;
-          if ((param_10 != (ServerEntityHeader *)0x0) &&
-             (*(NetFieldLoD *)(psVar6 + 2) == NetFieldLoD_Low)) {
-            iVar3 = MSG_GetUsedBitCount(param_2);
-            param_1->lastLowLoDBitWritten = iVar3;
+          lastChangedField = iVar6;
+          if ((outHeader != (ServerEntityHeader *)0x0) &&
+             (*(NetFieldLoD *)(psVar5 + 2) == NetFieldLoD_Low)) {
+            iVar3 = MSG_GetUsedBitCount(msg);
+            snapInfo->lastLowLoDBitWritten = iVar3;
           }
         }
-        iVar7 = iVar7 + 1;
-        uVar10 = uVar10 << 1 | (uint)((int)uVar10 < 0);
-        lVar9 = lVar9 + 1;
-        psVar6 = psVar6 + 0xc;
-      } while (lVar9 <= lVar8);
+        iVar6 = iVar6 + 1;
+        uVar9 = uVar9 << 1 | (uint)((int)uVar9 < 0);
+        lVar8 = lVar8 + 1;
+        psVar5 = psVar5 + 0xc;
+      } while (lVar8 <= lVar7);
     }
-    iVar7 = -1;
+    iVar6 = -1;
     iVar3 = 0;
-    if (iVar5 != param_6) {
+    if (lastChangedField != lastChanged) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",
                          0xd13,ASSERT_TYPE_ASSERT,"(lastChanged == numFields)","%s");
     }
-    if (((param_10 != (ServerEntityHeader *)0x0) ||
-        (NVar4 = SV_SnapshotMP_GetNewEntityLoD(param_1,(int)param_5->number),
-        NVar4 != NetFieldLoD_Low)) && (0 < lVar8)) {
+    if (((outHeader != (ServerEntityHeader *)0x0) ||
+        (NVar4 = SV_SnapshotMP_GetNewEntityLoD(snapInfo,(int)toES->number), NVar4 != NetFieldLoD_Low
+        )) && (0 < lVar7)) {
       do {
-        if (param_8->changeHints == '\x02') {
-          if (((param_1->entJustUnlinked == false) ||
-              ((param_8->bits != -0x6c && (5 < (int)param_8->bits + 0x53U)))) &&
-             (param_4->eType == param_5->eType)) {
+        if (stateFields->changeHints == '\x02') {
+          if (((snapInfo->entJustUnlinked == false) ||
+              ((stateFields->bits != -0x6c && (5 < (int)stateFields->bits + 0x53U)))) &&
+             (fromES->eType == toES->eType)) {
             bVar1 = true;
           }
           else {
             bVar1 = false;
           }
-          bVar1 = MSG_WriteDeltaField(param_1,param_2,param_3,(uchar *)param_4,(uchar *)param_5,
-                                      param_8,iVar3,true,bVar1,iVar7,param_11,false,param_10);
-          iVar7 = iVar3;
+          bVar1 = MSG_WriteDeltaField(snapInfo,msg,time,(uchar *)fromES,(uchar *)toES,stateFields,
+                                      iVar3,true,bVar1,iVar6,skippedNetfieldBits,false,outHeader);
+          iVar6 = iVar3;
           if (!bVar1) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp"
@@ -3296,9 +3285,9 @@ MSG_WriteEntityDeltaFields
           }
         }
         iVar3 = iVar3 + 1;
-        param_8 = param_8 + 1;
-        lVar8 = lVar8 + -1;
-      } while (lVar8 != 0);
+        stateFields = stateFields + 1;
+        lVar7 = lVar7 + -1;
+      } while (lVar7 != 0);
     }
     return;
   }
@@ -3320,33 +3309,33 @@ MSG_WriteEntityDeltaFields
 
 int __cdecl
 MSG_GetLastChangedField
-          (SnapshotInfo *param_1,uchar *param_2,uchar *param_3,int param_4,NetField *param_5,
-          int param_6)
+          (SnapshotInfo *snapInfo,uchar *from,uchar *to,int numFields,NetField *stateFields,
+          int entityIndex)
 
 {
   undefined1 auVar1 [16];
   bool bVar2;
   uint uVar3;
+  int field;
   int iVar4;
-  int iVar5;
-  short *psVar6;
-  uint uVar7;
+  short *psVar5;
+  uint size;
   
-  iVar5 = 0;
-  if (param_2 == (uchar *)0x0) {
+  iVar4 = 0;
+  if (from == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",0xd4f
                        ,ASSERT_TYPE_ASSERT,"( from )","%s");
   }
-  iVar4 = 0;
-  if (0 < param_4) {
-    psVar6 = &param_5->size;
+  field = 0;
+  if (0 < numFields) {
+    psVar5 = &stateFields->size;
     do {
-      uVar7 = (uint)*psVar6;
-      uVar3 = (uVar7 ^ (int)uVar7 >> 0x1f) - ((int)uVar7 >> 0x1f);
+      size = (uint)*psVar5;
+      uVar3 = (size ^ (int)size >> 0x1f) - ((int)size >> 0x1f);
       if ((0x10 < uVar3) ||
-         (auVar1 = vpcmpeqb_avx(*(undefined1 (*) [16])(param_3 + (ushort)psVar6[1]),
-                                *(undefined1 (*) [16])(param_2 + (ushort)psVar6[1])),
+         (auVar1 = vpcmpeqb_avx(*(undefined1 (*) [16])(to + (ushort)psVar5[1]),
+                                *(undefined1 (*) [16])(from + (ushort)psVar5[1])),
          uVar3 = (1 << ((byte)uVar3 & 0x1f)) - 1,
          ((ushort)((ushort)(SUB161(auVar1 >> 7,0) & 1) | (ushort)(SUB161(auVar1 >> 0xf,0) & 1) << 1
                    | (ushort)(SUB161(auVar1 >> 0x17,0) & 1) << 2 |
@@ -3364,22 +3353,22 @@ MSG_GetLastChangedField
                    (ushort)(SUB161(auVar1 >> 0x77,0) & 1) << 0xe |
                   (ushort)(byte)(auVar1[0xf] >> 7) << 0xf) & uVar3) != uVar3)) {
         bVar2 = MSG_ValuesAreEqualPost
-                          ((undefined1 (*) [16])(param_2 + (ushort)psVar6[1]),
-                           (undefined1 (*) [16])(param_3 + (ushort)psVar6[1]),(int)psVar6[2],uVar7);
+                          ((undefined1 (*) [16])(from + (ushort)psVar5[1]),
+                           (undefined1 (*) [16])(to + (ushort)psVar5[1]),(int)psVar5[2],size);
         if (!bVar2) {
-          if ((param_1->archived == false) && (param_1->fromBaseline == false)) {
-            SV_TrackFieldChange(param_1->clientNum,param_1->packetEntityType,iVar4,param_6);
+          if ((snapInfo->archived == false) && (snapInfo->fromBaseline == false)) {
+            SV_TrackFieldChange(snapInfo->clientNum,snapInfo->packetEntityType,field,entityIndex);
           }
-          iVar5 = iVar4 + 1;
+          iVar4 = field + 1;
         }
       }
-      psVar6 = psVar6 + 0xc;
-      iVar4 = iVar4 + 1;
-    } while (iVar4 < param_4);
-    if (iVar5 < 0) goto LAB_141438206;
+      psVar5 = psVar5 + 0xc;
+      field = field + 1;
+    } while (field < numFields);
+    if (iVar4 < 0) goto LAB_141438206;
   }
-  if (iVar5 <= param_4) {
-    return iVar5;
+  if (iVar4 <= numFields) {
+    return iVar4;
   }
 LAB_141438206:
                     /* WARNING: Subroutine does not return */
@@ -3400,9 +3389,9 @@ LAB_141438206:
 
 int __cdecl
 MSG_WriteDeltaStruct
-          (SnapshotInfo *param_1,msg_t *param_2,int param_3,uchar *param_4,uchar *param_5,
-          int param_6,int param_7,int param_8,int param_9,int param_10,NetField *param_11,
-          int param_12,ServerEntityHeader *param_13)
+          (SnapshotInfo *snapInfo,msg_t *msg,int time,uchar *from,uchar *to,int force,int writeIndex
+          ,int numFields,int indexBits,int indexSize,NetField *stateFields,int skippedFieldBits,
+          ServerEntityHeader *outHeader)
 
 {
   short sVar1;
@@ -3410,70 +3399,70 @@ MSG_WriteDeltaStruct
   int iVar3;
   long64 lVar4;
   
-  iVar2 = MSG_GetUsedBitCount(param_2);
-  if (param_2->readOnly != 0) {
+  iVar2 = MSG_GetUsedBitCount(msg);
+  if (msg->readOnly != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",0xd78
                        ,ASSERT_TYPE_ASSERT,"( !msg->readOnly )","%s");
   }
-  if (param_5 == (uchar *)0x0) {
+  if (to == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",0xd79
                        ,ASSERT_TYPE_ASSERT,"( to )","%s");
   }
-  lVar4 = MSG_GetField(param_5,param_10);
+  lVar4 = MSG_GetField(to,indexSize);
   sVar1 = truncate_cast<short,__int64>(lVar4);
-  if (1L << ((byte)param_9 & 0x3f) <= (longlong)sVar1) {
+  if (1L << ((byte)indexBits & 0x3f) <= (longlong)sVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",0xd7d
                        ,ASSERT_TYPE_ASSERT,"(entityIndex < (1ll << indexBits))",
                        "%s\n\tto = %d, bits = %i");
   }
-  iVar3 = MSG_GetLastChangedField(param_1,param_4,param_5,param_8,param_11,(int)sVar1);
+  iVar3 = MSG_GetLastChangedField(snapInfo,from,to,numFields,stateFields,(int)sVar1);
   if (iVar3 == 0) {
-    if (param_6 == 0) {
+    if (force == 0) {
       return 0;
     }
-    if (param_1->archived == false) {
+    if (snapInfo->archived == false) {
       SV_LogSnapshotContent
-                (param_1->clientNum,
+                (snapInfo->clientNum,
                  "Struct %u did not change, but we\'re forcing a send to say this\n");
     }
-    MSG_WriteBit1(param_2);
-    if (param_7 != 0) {
-      MSG_WriteEntityIndex(param_1,param_2,(int)sVar1,param_9);
+    MSG_WriteBit1(msg);
+    if (writeIndex != 0) {
+      MSG_WriteEntityIndex(snapInfo,msg,(int)sVar1,indexBits);
     }
-    MSG_WriteBit0(param_2);
-    MSG_WriteBit0(param_2);
+    MSG_WriteBit0(msg);
+    MSG_WriteBit0(msg);
   }
   else {
-    if (param_1->archived == false) {
-      SV_LogSnapshotContent(param_1->clientNum,"Struct had a delta\n");
-      if (param_1->archived == false) {
-        SV_LogSnapshotContent(param_1->clientNum,"Writing 1 for bChangeBit\n");
+    if (snapInfo->archived == false) {
+      SV_LogSnapshotContent(snapInfo->clientNum,"Struct had a delta\n");
+      if (snapInfo->archived == false) {
+        SV_LogSnapshotContent(snapInfo->clientNum,"Writing 1 for bChangeBit\n");
       }
     }
-    MSG_WriteBit1(param_2);
-    if (param_1->archived == false) {
-      MSG_GetField(param_5,param_10);
-      SV_LogSnapshotContent(param_1->clientNum,"%sWriting index number %lld\n");
+    MSG_WriteBit1(msg);
+    if (snapInfo->archived == false) {
+      MSG_GetField(to,indexSize);
+      SV_LogSnapshotContent(snapInfo->clientNum,"%sWriting index number %lld\n");
     }
-    lVar4 = MSG_GetField(param_5,param_10);
+    lVar4 = MSG_GetField(to,indexSize);
     sVar1 = truncate_cast<short,__int64>(lVar4);
-    if (param_7 != 0) {
-      MSG_WriteEntityIndex(param_1,param_2,(int)sVar1,param_9);
+    if (writeIndex != 0) {
+      MSG_WriteEntityIndex(snapInfo,msg,(int)sVar1,indexBits);
     }
-    if (param_1->archived == false) {
+    if (snapInfo->archived == false) {
       SV_LogSnapshotContent
-                (param_1->clientNum,"Writing 0,1 to say it\'s not removed and we have a delta\n");
+                (snapInfo->clientNum,"Writing 0,1 to say it\'s not removed and we have a delta\n");
     }
-    MSG_WriteBit0(param_2);
+    MSG_WriteBit0(msg);
     MSG_WriteDeltaFields
-              (param_1,param_2,param_3,param_4,param_5,param_6,iVar3 + -1,param_8,param_11,param_12,
-               param_13);
-    SV_BandwidthProfile_AddSerializedEntityToSnapshot(param_1,sVar1,false);
+              (snapInfo,msg,time,from,to,force,iVar3 + -1,numFields,stateFields,skippedFieldBits,
+               outHeader);
+    SV_BandwidthProfile_AddSerializedEntityToSnapshot(snapInfo,sVar1,false);
   }
-  iVar3 = MSG_GetUsedBitCount(param_2);
+  iVar3 = MSG_GetUsedBitCount(msg);
   return iVar3 - iVar2;
 }
 
@@ -3503,31 +3492,35 @@ MSG_WriteDeltaStruct
 
 bool __cdecl
 MSG_ShouldSendEntityField
-          (SnapshotInfo *param_1,entityState_t *param_2,entityState_t *param_3,NetField *param_4)
+          (SnapshotInfo *snapInfo,entityState_t *from,entityState_t *to,NetField *field)
 
 {
-  undefined1 (*pauVar1) [16];
-  undefined1 (*pauVar2) [16];
-  float fVar3;
-  undefined4 uVar4;
-  byte bVar5;
-  char cVar6;
-  undefined8 *puVar7;
+  undefined1 (*first) [16];
+  undefined1 (*second) [16];
+  float fVar1;
+  undefined4 uVar2;
+  byte bVar3;
+  char cVar4;
+  undefined8 *puVar5;
   hkMonitorStream *this;
-  float *pfVar8;
-  longlong lVar9;
-  undefined8 uVar10;
-  bool bVar11;
-  uint uVar12;
-  char *pcVar13;
-  uint uVar14;
-  undefined1 *puVar16;
+  float *pfVar6;
+  longlong lVar7;
+  undefined8 uVar8;
+  bool bVar9;
+  uint uVar10;
+  char *pcVar11;
+  uint bits;
+  undefined1 *puVar13;
   longlong unaff_RBP;
   longlong unaff_RSI;
-  uint uVar17;
+  uint size;
   Input *unaff_R12;
   longlong unaff_R14;
   undefined8 unaff_R15;
+  undefined1 auVar14 [16];
+  undefined1 auVar15 [16];
+  undefined1 auVar16 [16];
+  undefined1 auVar17 [16];
   undefined1 auVar18 [16];
   undefined1 auVar19 [16];
   undefined1 auVar20 [16];
@@ -3536,28 +3529,24 @@ MSG_ShouldSendEntityField
   undefined1 auVar23 [16];
   undefined1 auVar24 [16];
   undefined1 auVar25 [16];
-  undefined1 auVar26 [16];
+  __m128 _Var26;
   undefined1 auVar27 [16];
-  undefined1 auVar28 [16];
-  undefined1 auVar29 [16];
-  __m128 _Var30;
-  undefined1 auVar31 [16];
+  float fVar28;
+  float fVar29;
+  float fVar30;
+  float fVar31;
   float fVar32;
   float fVar33;
   float fVar34;
   float fVar35;
-  float fVar36;
-  float fVar37;
-  float fVar38;
-  float fVar39;
   undefined1 auStack_28 [8];
   undefined1 auStack_20 [24];
-  char *pcVar15;
+  char *pcVar12;
   
-  puVar16 = auStack_28;
-  uVar14 = (uint)param_4->bits;
-  pcVar15 = (char *)(ulonglong)uVar14;
-  switch(uVar14 + 0x6c) {
+  puVar13 = auStack_28;
+  bits = (uint)field->bits;
+  pcVar12 = (char *)(ulonglong)bits;
+  switch(bits + 0x6c) {
   case 0:
   case 0x19:
   case 0x1a:
@@ -3565,7 +3554,7 @@ MSG_ShouldSendEntityField
   case 0x1c:
   case 0x1d:
   case 0x1e:
-    if (param_1->entJustUnlinked != false) {
+    if (snapInfo->entJustUnlinked != false) {
       switchD_14300e9b1::caseD_2.e_cparhdr._1_1_ = 0;
       switchD_14300e9b1::caseD_2.e_ip._1_1_ = 0;
       switchD_14300e9b1::caseD_2.e_ovno._1_1_ = 0;
@@ -3606,172 +3595,172 @@ MSG_ShouldSendEntityField
   default:
     goto switchD_141438e36_default;
   }
-  bVar5 = *(byte *)((longlong)&UINT_141438f34 + (longlong)(int)(uVar14 + 0x6c));
-  pcVar13 = (char *)(ulonglong)bVar5;
-  uVar12 = (&switchD_141438e61::switchdataD_141438f24)[(longlong)pcVar13] + 0x40000000;
+  bVar3 = *(byte *)((longlong)&UINT_141438f34 + (longlong)(int)(bits + 0x6c));
+  pcVar11 = (char *)(ulonglong)bVar3;
+  uVar10 = (&switchD_141438e61::switchdataD_141438f24)[(longlong)pcVar11] + 0x40000000;
                     /* WARNING (jumptable): Sanity check requires truncation of jumptable */
                     /* WARNING: Could not find normalized switch variable to match jumptable */
-  switch(bVar5) {
+  switch(bVar3) {
   case 0:
-    bVar11 = (param_3->clientLinkInfo).parentId == 0;
+    bVar9 = (to->clientLinkInfo).parentId == 0;
     break;
   case 1:
   case 3:
     goto switchD_141438e36_default;
   case 2:
-    if ((param_3->clientLinkInfo).parentId == 0) goto switchD_141438e36_default;
-    bVar11 = param_3->eType == ET_PLAYER;
+    if ((to->clientLinkInfo).parentId == 0) goto switchD_141438e36_default;
+    bVar9 = to->eType == ET_PLAYER;
     break;
   case 4:
-    puVar16 = auStack_20;
-    uVar12 = (uint)CONCAT11(auStack_28[1] << 1 | auStack_28[1] < '\0',auStack_28[0]);
+    puVar13 = auStack_20;
+    uVar10 = (uint)CONCAT11(auStack_28[1] << 1 | auStack_28[1] < '\0',auStack_28[0]);
   default:
-    *(undefined8 *)(puVar16 + -8) = 0x143030308;
-    func_0x000104c7d061(uVar12);
-    auVar29 = vsubps_avx((undefined1  [16])g_vectorfConstants[5],
+    *(undefined8 *)(puVar13 + -8) = 0x143030308;
+    func_0x000104c7d061(uVar10);
+    auVar25 = vsubps_avx((undefined1  [16])g_vectorfConstants[5],
                          *(undefined1 (*) [16])(unaff_RBP + -0x70));
-    *(undefined1 (*) [16])(puVar16 + 0x70) = auVar29;
-    *(undefined8 *)(puVar16 + -8) = 0x143030333;
+    *(undefined1 (*) [16])(puVar13 + 0x70) = auVar25;
+    *(undefined8 *)(puVar13 + -8) = 0x143030333;
     hkVector4f::setRotatedInverseDir
               (&(unaff_R12->m_transformA).m_comLocal,(hkQuaternionf *)(unaff_RBP + -0x80),
-               (hkVector4f *)(puVar16 + 0x70));
-    auVar29 = *(undefined1 (*) [16])(unaff_R12->m_transformA).m_orientation0.m_vec.m_quad.m128_f32;
-    fVar32 = (unaff_R12->m_transformA).m_orientation0.m_vec.m_quad.m128_f32[3];
-    auVar28 = *(undefined1 (*) [16])(unaff_RBP + -0x80);
-    puVar7 = *(undefined8 **)(puVar16 + 0x50);
+               (hkVector4f *)(puVar13 + 0x70));
+    auVar25 = *(undefined1 (*) [16])(unaff_R12->m_transformA).m_orientation0.m_vec.m_quad.m128_f32;
+    fVar28 = (unaff_R12->m_transformA).m_orientation0.m_vec.m_quad.m128_f32[3];
+    auVar24 = *(undefined1 (*) [16])(unaff_RBP + -0x80);
+    puVar5 = *(undefined8 **)(puVar13 + 0x50);
     this = *(hkMonitorStream **)(unaff_RBP + -0x60);
-    auVar31 = vshufps_avx(auVar28,auVar28,0xff);
-    auVar22 = vshufps_avx(auVar29,auVar29,0xc9);
-    fVar33 = auVar28._0_4_;
-    auVar24._0_4_ = auVar22._0_4_ * fVar33;
-    fVar34 = auVar28._4_4_;
-    auVar24._4_4_ = auVar22._4_4_ * fVar34;
-    fVar35 = auVar28._8_4_;
-    auVar24._8_4_ = auVar22._8_4_ * fVar35;
-    fVar3 = auVar28._12_4_;
-    auVar24._12_4_ = auVar22._12_4_ * fVar3;
-    auVar22 = vdpps_avx(auVar29,auVar28,0x7f);
-    fVar36 = auVar31._0_4_;
-    auVar18._0_4_ = fVar36 * fVar32;
-    fVar37 = auVar31._4_4_;
-    auVar18._4_4_ = fVar37 * fVar32;
-    fVar38 = auVar31._8_4_;
-    auVar18._8_4_ = fVar38 * fVar32;
-    fVar39 = auVar31._12_4_;
-    auVar18._12_4_ = fVar39 * fVar32;
-    auVar18 = vsubps_avx(auVar18,auVar22);
-    auVar31 = vshufps_avx(auVar28,auVar28,0xc9);
-    auVar22._0_4_ = auVar29._0_4_ * auVar31._0_4_;
-    auVar22._4_4_ = auVar29._4_4_ * auVar31._4_4_;
-    auVar22._8_4_ = auVar29._8_4_ * auVar31._8_4_;
-    auVar22._12_4_ = auVar29._12_4_ * auVar31._12_4_;
-    auVar22 = vsubps_avx(auVar22,auVar24);
-    auVar22 = vshufps_avx(auVar22,auVar22,0xc9);
-    auVar25._0_4_ = auVar22._0_4_ + fVar33 * fVar32 + auVar29._0_4_ * fVar36;
-    auVar25._4_4_ = auVar22._4_4_ + fVar34 * fVar32 + auVar29._4_4_ * fVar37;
-    auVar25._8_4_ = auVar22._8_4_ + fVar35 * fVar32 + auVar29._8_4_ * fVar38;
-    auVar25._12_4_ = auVar22._12_4_ + fVar3 * fVar32 + auVar29._12_4_ * fVar39;
-    auVar22 = vblendps_avx(auVar25,auVar18,8);
-    *(undefined1 (*) [16])(unaff_R12->m_transformA).m_orientation0.m_vec.m_quad.m128_f32 = auVar22;
-    auVar29 = *(undefined1 (*) [16])(unaff_R12->m_transformA).m_orientation1.m_vec.m_quad.m128_f32;
-    fVar32 = (unaff_R12->m_transformA).m_orientation1.m_vec.m_quad.m128_f32[3];
-    auVar18 = vshufps_avx(auVar29,auVar29,0xc9);
-    auVar26._0_4_ = auVar18._0_4_ * fVar33;
-    auVar26._4_4_ = auVar18._4_4_ * fVar34;
-    auVar26._8_4_ = auVar18._8_4_ * fVar35;
-    auVar26._12_4_ = auVar18._12_4_ * fVar3;
-    auVar23._0_4_ = auVar29._0_4_ * auVar31._0_4_;
-    auVar23._4_4_ = auVar29._4_4_ * auVar31._4_4_;
-    auVar23._8_4_ = auVar29._8_4_ * auVar31._8_4_;
-    auVar23._12_4_ = auVar29._12_4_ * auVar31._12_4_;
-    auVar31 = vsubps_avx(auVar23,auVar26);
-    auVar31 = vshufps_avx(auVar31,auVar31,0xc9);
-    auVar28 = vdpps_avx(auVar29,auVar28,0x7f);
-    auVar19._0_4_ = fVar36 * fVar32;
-    auVar19._4_4_ = fVar37 * fVar32;
-    auVar19._8_4_ = fVar38 * fVar32;
-    auVar19._12_4_ = fVar39 * fVar32;
-    auVar28 = vsubps_avx(auVar19,auVar28);
-    auVar27._0_4_ = auVar31._0_4_ + fVar33 * fVar32 + auVar29._0_4_ * fVar36;
-    auVar27._4_4_ = auVar31._4_4_ + fVar34 * fVar32 + auVar29._4_4_ * fVar37;
-    auVar27._8_4_ = auVar31._8_4_ + fVar35 * fVar32 + auVar29._8_4_ * fVar38;
-    auVar27._12_4_ = auVar31._12_4_ + fVar3 * fVar32 + auVar29._12_4_ * fVar39;
-    auVar29 = vblendps_avx(auVar27,auVar28,8);
-    *(undefined1 (*) [16])(unaff_R12->m_transformA).m_orientation1.m_vec.m_quad.m128_f32 = auVar29;
-    _Var30._0_4_ = auVar29._0_4_ + auVar22._0_4_;
-    _Var30._4_4_ = auVar29._4_4_ + auVar22._4_4_;
-    _Var30._8_4_ = auVar29._8_4_ + auVar22._8_4_;
-    _Var30._12_4_ = auVar29._12_4_ + auVar22._12_4_;
-    (unaff_R12->m_transformA).m_orientationMid.m_vec.m_quad = _Var30;
-    auVar29 = vdpps_avx((undefined1  [16])_Var30,(undefined1  [16])_Var30,0xff);
-    auVar28 = vrsqrtps_avx(auVar29);
-    fVar32 = auVar28._0_4_;
-    fVar33 = auVar28._4_4_;
-    fVar34 = auVar28._8_4_;
-    fVar35 = auVar28._12_4_;
-    auVar28._0_4_ = auVar29._0_4_ * fVar32 * fVar32;
-    auVar28._4_4_ = auVar29._4_4_ * fVar33 * fVar33;
-    auVar28._8_4_ = auVar29._8_4_ * fVar34 * fVar34;
-    auVar28._12_4_ = auVar29._12_4_ * fVar35 * fVar35;
-    auVar29 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatThree,auVar28);
+    auVar27 = vshufps_avx(auVar24,auVar24,0xff);
+    auVar18 = vshufps_avx(auVar25,auVar25,0xc9);
+    fVar29 = auVar24._0_4_;
+    auVar20._0_4_ = auVar18._0_4_ * fVar29;
+    fVar30 = auVar24._4_4_;
+    auVar20._4_4_ = auVar18._4_4_ * fVar30;
+    fVar31 = auVar24._8_4_;
+    auVar20._8_4_ = auVar18._8_4_ * fVar31;
+    fVar1 = auVar24._12_4_;
+    auVar20._12_4_ = auVar18._12_4_ * fVar1;
+    auVar18 = vdpps_avx(auVar25,auVar24,0x7f);
+    fVar32 = auVar27._0_4_;
+    auVar14._0_4_ = fVar32 * fVar28;
+    fVar33 = auVar27._4_4_;
+    auVar14._4_4_ = fVar33 * fVar28;
+    fVar34 = auVar27._8_4_;
+    auVar14._8_4_ = fVar34 * fVar28;
+    fVar35 = auVar27._12_4_;
+    auVar14._12_4_ = fVar35 * fVar28;
+    auVar14 = vsubps_avx(auVar14,auVar18);
+    auVar27 = vshufps_avx(auVar24,auVar24,0xc9);
+    auVar18._0_4_ = auVar25._0_4_ * auVar27._0_4_;
+    auVar18._4_4_ = auVar25._4_4_ * auVar27._4_4_;
+    auVar18._8_4_ = auVar25._8_4_ * auVar27._8_4_;
+    auVar18._12_4_ = auVar25._12_4_ * auVar27._12_4_;
+    auVar18 = vsubps_avx(auVar18,auVar20);
+    auVar18 = vshufps_avx(auVar18,auVar18,0xc9);
+    auVar21._0_4_ = auVar18._0_4_ + fVar29 * fVar28 + auVar25._0_4_ * fVar32;
+    auVar21._4_4_ = auVar18._4_4_ + fVar30 * fVar28 + auVar25._4_4_ * fVar33;
+    auVar21._8_4_ = auVar18._8_4_ + fVar31 * fVar28 + auVar25._8_4_ * fVar34;
+    auVar21._12_4_ = auVar18._12_4_ + fVar1 * fVar28 + auVar25._12_4_ * fVar35;
+    auVar18 = vblendps_avx(auVar21,auVar14,8);
+    *(undefined1 (*) [16])(unaff_R12->m_transformA).m_orientation0.m_vec.m_quad.m128_f32 = auVar18;
+    auVar25 = *(undefined1 (*) [16])(unaff_R12->m_transformA).m_orientation1.m_vec.m_quad.m128_f32;
+    fVar28 = (unaff_R12->m_transformA).m_orientation1.m_vec.m_quad.m128_f32[3];
+    auVar14 = vshufps_avx(auVar25,auVar25,0xc9);
+    auVar22._0_4_ = auVar14._0_4_ * fVar29;
+    auVar22._4_4_ = auVar14._4_4_ * fVar30;
+    auVar22._8_4_ = auVar14._8_4_ * fVar31;
+    auVar22._12_4_ = auVar14._12_4_ * fVar1;
+    auVar19._0_4_ = auVar25._0_4_ * auVar27._0_4_;
+    auVar19._4_4_ = auVar25._4_4_ * auVar27._4_4_;
+    auVar19._8_4_ = auVar25._8_4_ * auVar27._8_4_;
+    auVar19._12_4_ = auVar25._12_4_ * auVar27._12_4_;
+    auVar27 = vsubps_avx(auVar19,auVar22);
+    auVar27 = vshufps_avx(auVar27,auVar27,0xc9);
+    auVar24 = vdpps_avx(auVar25,auVar24,0x7f);
+    auVar15._0_4_ = fVar32 * fVar28;
+    auVar15._4_4_ = fVar33 * fVar28;
+    auVar15._8_4_ = fVar34 * fVar28;
+    auVar15._12_4_ = fVar35 * fVar28;
+    auVar24 = vsubps_avx(auVar15,auVar24);
+    auVar23._0_4_ = auVar27._0_4_ + fVar29 * fVar28 + auVar25._0_4_ * fVar32;
+    auVar23._4_4_ = auVar27._4_4_ + fVar30 * fVar28 + auVar25._4_4_ * fVar33;
+    auVar23._8_4_ = auVar27._8_4_ + fVar31 * fVar28 + auVar25._8_4_ * fVar34;
+    auVar23._12_4_ = auVar27._12_4_ + fVar1 * fVar28 + auVar25._12_4_ * fVar35;
+    auVar25 = vblendps_avx(auVar23,auVar24,8);
+    *(undefined1 (*) [16])(unaff_R12->m_transformA).m_orientation1.m_vec.m_quad.m128_f32 = auVar25;
+    _Var26._0_4_ = auVar25._0_4_ + auVar18._0_4_;
+    _Var26._4_4_ = auVar25._4_4_ + auVar18._4_4_;
+    _Var26._8_4_ = auVar25._8_4_ + auVar18._8_4_;
+    _Var26._12_4_ = auVar25._12_4_ + auVar18._12_4_;
+    (unaff_R12->m_transformA).m_orientationMid.m_vec.m_quad = _Var26;
+    auVar25 = vdpps_avx((undefined1  [16])_Var26,(undefined1  [16])_Var26,0xff);
+    auVar24 = vrsqrtps_avx(auVar25);
+    fVar28 = auVar24._0_4_;
+    fVar29 = auVar24._4_4_;
+    fVar30 = auVar24._8_4_;
+    fVar31 = auVar24._12_4_;
+    auVar24._0_4_ = auVar25._0_4_ * fVar28 * fVar28;
+    auVar24._4_4_ = auVar25._4_4_ * fVar29 * fVar29;
+    auVar24._8_4_ = auVar25._8_4_ * fVar30 * fVar30;
+    auVar24._12_4_ = auVar25._12_4_ * fVar31 * fVar31;
+    auVar25 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatThree,auVar24);
     (unaff_R12->m_transformA).m_orientationMid.m_vec.m_quad.m128_f32[0] =
-         auVar29._0_4_ * fVar32 * (float)0x3f000000 * _Var30._0_4_;
+         auVar25._0_4_ * fVar28 * (float)0x3f000000 * _Var26._0_4_;
     (unaff_R12->m_transformA).m_orientationMid.m_vec.m_quad.m128_f32[1] =
-         auVar29._4_4_ * fVar33 * (float)0x3f000000 * _Var30._4_4_;
+         auVar25._4_4_ * fVar29 * (float)0x3f000000 * _Var26._4_4_;
     (unaff_R12->m_transformA).m_orientationMid.m_vec.m_quad.m128_f32[2] =
-         auVar29._8_4_ * fVar34 * (float)0x3f000000 * _Var30._8_4_;
+         auVar25._8_4_ * fVar30 * (float)0x3f000000 * _Var26._8_4_;
     (unaff_R12->m_transformA).m_orientationMid.m_vec.m_quad.m128_f32[3] =
-         auVar29._12_4_ * fVar35 * (float)0x3f000000 * _Var30._12_4_;
-    uVar10 = puVar7[1];
-    *(undefined8 *)(pcVar15 + 0x330) = *puVar7;
-    *(undefined8 *)(pcVar15 + 0x338) = uVar10;
-    uVar10 = puVar7[3];
-    *(undefined8 *)(pcVar15 + 0x340) = puVar7[2];
-    *(undefined8 *)(pcVar15 + 0x348) = uVar10;
-    uVar10 = puVar7[5];
-    *(undefined8 *)(pcVar15 + 0x350) = puVar7[4];
-    *(undefined8 *)(pcVar15 + 0x358) = uVar10;
-    uVar10 = puVar7[7];
-    *(undefined8 *)(pcVar15 + 0x360) = puVar7[6];
-    *(undefined8 *)(pcVar15 + 0x368) = uVar10;
+         auVar25._12_4_ * fVar31 * (float)0x3f000000 * _Var26._12_4_;
+    uVar8 = puVar5[1];
+    *(undefined8 *)(pcVar12 + 0x330) = *puVar5;
+    *(undefined8 *)(pcVar12 + 0x338) = uVar8;
+    uVar8 = puVar5[3];
+    *(undefined8 *)(pcVar12 + 0x340) = puVar5[2];
+    *(undefined8 *)(pcVar12 + 0x348) = uVar8;
+    uVar8 = puVar5[5];
+    *(undefined8 *)(pcVar12 + 0x350) = puVar5[4];
+    *(undefined8 *)(pcVar12 + 0x358) = uVar8;
+    uVar8 = puVar5[7];
+    *(undefined8 *)(pcVar12 + 0x360) = puVar5[6];
+    *(undefined8 *)(pcVar12 + 0x368) = uVar8;
     if (this != (hkMonitorStream *)0x0) {
-      *(undefined8 *)(puVar16 + -8) = 0x14303047f;
+      *(undefined8 *)(puVar13 + -8) = 0x14303047f;
       hkMonitorStream::timerEnd(this,"Et");
     }
-    *(undefined8 *)(puVar16 + -8) = 0x143030493;
+    *(undefined8 *)(puVar13 + -8) = 0x143030493;
     hknpContinuousGsk::calculateToiStaticB
               ((hknpContinuousGsk *)(unaff_RBP + 0x10),unaff_R12,
                (Cache *)&switchD_14300e9b1::caseD_2.e_sp,(Output *)(unaff_RBP + -0x40));
-    pfVar8 = *(float **)(unaff_R14 + 0x30);
-    auVar29 = *(undefined1 (*) [16])(unaff_RBP + -0x20);
-    auVar28 = vshufps_avx(auVar29,auVar29,0x55);
-    auVar22 = vshufps_avx(auVar29,auVar29,0);
-    auVar31 = vshufps_avx(auVar29,auVar29,0xaa);
-    auVar29 = *(undefined1 (*) [16])(unaff_RBP + -0x30);
-    fVar32 = auVar28._0_4_ * pfVar8[4] + auVar22._0_4_ * *pfVar8 + auVar31._0_4_ * pfVar8[8];
-    fVar33 = auVar28._4_4_ * pfVar8[5] + auVar22._4_4_ * pfVar8[1] + auVar31._4_4_ * pfVar8[9];
-    fVar34 = auVar28._8_4_ * pfVar8[6] + auVar22._8_4_ * pfVar8[2] + auVar31._8_4_ * pfVar8[10];
-    fVar35 = auVar28._12_4_ * pfVar8[7] + auVar22._12_4_ * pfVar8[3] + auVar31._12_4_ * pfVar8[0xb];
-    *(float *)(unaff_RBP + -0x20) = fVar32;
-    *(float *)(unaff_RBP + -0x1c) = fVar33;
-    *(float *)(unaff_RBP + -0x18) = fVar34;
-    *(float *)(unaff_RBP + -0x14) = fVar35;
-    auVar28 = vshufps_avx(auVar29,auVar29,0x55);
-    auVar22 = vshufps_avx(auVar29,auVar29,0);
-    auVar29 = vshufps_avx(auVar29,auVar29,0xaa);
-    auVar31._0_4_ =
-         auVar28._0_4_ * pfVar8[4] + auVar22._0_4_ * *pfVar8 + auVar29._0_4_ * pfVar8[8] +
-         pfVar8[0xc];
-    auVar31._4_4_ =
-         auVar28._4_4_ * pfVar8[5] + auVar22._4_4_ * pfVar8[1] + auVar29._4_4_ * pfVar8[9] +
-         pfVar8[0xd];
-    auVar31._8_4_ =
-         auVar28._8_4_ * pfVar8[6] + auVar22._8_4_ * pfVar8[2] + auVar29._8_4_ * pfVar8[10] +
-         pfVar8[0xe];
-    auVar31._12_4_ =
-         auVar28._12_4_ * pfVar8[7] + auVar22._12_4_ * pfVar8[3] + auVar29._12_4_ * pfVar8[0xb] +
-         pfVar8[0xf];
-    *(undefined1 (*) [16])(unaff_RBP + -0x30) = auVar31;
+    pfVar6 = *(float **)(unaff_R14 + 0x30);
+    auVar25 = *(undefined1 (*) [16])(unaff_RBP + -0x20);
+    auVar24 = vshufps_avx(auVar25,auVar25,0x55);
+    auVar18 = vshufps_avx(auVar25,auVar25,0);
+    auVar27 = vshufps_avx(auVar25,auVar25,0xaa);
+    auVar25 = *(undefined1 (*) [16])(unaff_RBP + -0x30);
+    fVar28 = auVar24._0_4_ * pfVar6[4] + auVar18._0_4_ * *pfVar6 + auVar27._0_4_ * pfVar6[8];
+    fVar29 = auVar24._4_4_ * pfVar6[5] + auVar18._4_4_ * pfVar6[1] + auVar27._4_4_ * pfVar6[9];
+    fVar30 = auVar24._8_4_ * pfVar6[6] + auVar18._8_4_ * pfVar6[2] + auVar27._8_4_ * pfVar6[10];
+    fVar31 = auVar24._12_4_ * pfVar6[7] + auVar18._12_4_ * pfVar6[3] + auVar27._12_4_ * pfVar6[0xb];
+    *(float *)(unaff_RBP + -0x20) = fVar28;
+    *(float *)(unaff_RBP + -0x1c) = fVar29;
+    *(float *)(unaff_RBP + -0x18) = fVar30;
+    *(float *)(unaff_RBP + -0x14) = fVar31;
+    auVar24 = vshufps_avx(auVar25,auVar25,0x55);
+    auVar18 = vshufps_avx(auVar25,auVar25,0);
+    auVar25 = vshufps_avx(auVar25,auVar25,0xaa);
+    auVar27._0_4_ =
+         auVar24._0_4_ * pfVar6[4] + auVar18._0_4_ * *pfVar6 + auVar25._0_4_ * pfVar6[8] +
+         pfVar6[0xc];
+    auVar27._4_4_ =
+         auVar24._4_4_ * pfVar6[5] + auVar18._4_4_ * pfVar6[1] + auVar25._4_4_ * pfVar6[9] +
+         pfVar6[0xd];
+    auVar27._8_4_ =
+         auVar24._8_4_ * pfVar6[6] + auVar18._8_4_ * pfVar6[2] + auVar25._8_4_ * pfVar6[10] +
+         pfVar6[0xe];
+    auVar27._12_4_ =
+         auVar24._12_4_ * pfVar6[7] + auVar18._12_4_ * pfVar6[3] + auVar25._12_4_ * pfVar6[0xb] +
+         pfVar6[0xf];
+    *(undefined1 (*) [16])(unaff_RBP + -0x30) = auVar27;
     switchD_14300e9b1::caseD_2.e_program._56_4_ = *(float *)(unaff_RBP + -0x3c);
                     /* WARNING: Read-only address (ram,0x000140000078) is written */
     if (unaff_R12->m_endTime <= (float)switchD_14300e9b1::caseD_2.e_program._56_4_) {
@@ -3781,61 +3770,61 @@ MSG_ShouldSendEntityField
                     /* WARNING: Read-only address (ram,0x00014000001c) is written */
                     /* WARNING: Read-only address (ram,0x000140000078) is written */
                     /* WARNING: Read-only address (ram,0x000144575c60) is written */
-      bVar11 = false;
+      bVar9 = false;
     }
     else {
-      cVar6 = *(char *)(unaff_RBP + -0x40);
-      auVar28 = vshufps_avx(ZEXT416((uint)switchD_14300e9b1::caseD_2.e_program._56_4_),
+      cVar4 = *(char *)(unaff_RBP + -0x40);
+      auVar24 = vshufps_avx(ZEXT416((uint)switchD_14300e9b1::caseD_2.e_program._56_4_),
                             ZEXT416((uint)switchD_14300e9b1::caseD_2.e_program._56_4_),0);
-      auVar29 = vminps_avx(*(undefined1 (*) [16])(pcVar15 + 0x2c0),auVar28);
-      *(undefined1 (*) [16])(pcVar15 + 0x2c0) = auVar29;
-      if (cVar6 != '\0') {
-        fVar3 = *(float *)(unaff_RBP + -0x38);
-        auVar29 = vminps_avx(*(undefined1 (*) [16])(pcVar15 + 0x2d0),auVar28);
-        auVar20._0_4_ = auVar28._0_4_ + *(float *)(pcVar15 + 0x2e0);
-        auVar20._4_4_ = auVar28._4_4_ + *(float *)(pcVar15 + 0x2e4);
-        auVar20._8_4_ = auVar28._8_4_ + *(float *)(pcVar15 + 0x2e8);
-        auVar20._12_4_ = auVar28._12_4_ + *(float *)(pcVar15 + 0x2ec);
-        *(undefined1 (*) [16])(pcVar15 + 0x2d0) = auVar29;
-        fVar36 = unaff_R12->m_endTime;
-        auVar29._4_4_ = fVar36;
-        auVar29._0_4_ = fVar36;
-        auVar29._8_4_ = fVar36;
-        auVar29._12_4_ = fVar36;
-        auVar29 = vminps_avx(auVar29,auVar20);
-        unaff_R12->m_endTime = auVar29._0_4_;
-        lVar9 = *(longlong *)(unaff_RSI + 0x28);
-        auVar29 = vshufps_avx(ZEXT416((uint)fVar3),ZEXT416((uint)fVar3),0);
-        auVar21._0_4_ = auVar29._0_4_ * fVar32;
-        auVar21._4_4_ = auVar29._4_4_ * fVar33;
-        auVar21._8_4_ = auVar29._8_4_ * fVar34;
-        auVar21._12_4_ = auVar29._12_4_ * fVar35;
-        auVar29 = vsubps_avx(auVar31,auVar21);
-        uVar4 = *(undefined4 *)(*(longlong *)(unaff_R14 + 0x28) + 0x20);
-        *(undefined1 (*) [16])(puVar16 + 0x60) = auVar29;
-        fVar32 = *(float *)(lVar9 + 0x20);
-        *(undefined8 *)(puVar16 + 0x28) = unaff_R15;
-        *(undefined4 *)(puVar16 + 0x20) = uVar4;
-        *(undefined8 *)(puVar16 + -8) = 0x143030b5c;
+      auVar25 = vminps_avx(*(undefined1 (*) [16])(pcVar12 + 0x2c0),auVar24);
+      *(undefined1 (*) [16])(pcVar12 + 0x2c0) = auVar25;
+      if (cVar4 != '\0') {
+        fVar1 = *(float *)(unaff_RBP + -0x38);
+        auVar25 = vminps_avx(*(undefined1 (*) [16])(pcVar12 + 0x2d0),auVar24);
+        auVar16._0_4_ = auVar24._0_4_ + *(float *)(pcVar12 + 0x2e0);
+        auVar16._4_4_ = auVar24._4_4_ + *(float *)(pcVar12 + 0x2e4);
+        auVar16._8_4_ = auVar24._8_4_ + *(float *)(pcVar12 + 0x2e8);
+        auVar16._12_4_ = auVar24._12_4_ + *(float *)(pcVar12 + 0x2ec);
+        *(undefined1 (*) [16])(pcVar12 + 0x2d0) = auVar25;
+        fVar32 = unaff_R12->m_endTime;
+        auVar25._4_4_ = fVar32;
+        auVar25._0_4_ = fVar32;
+        auVar25._8_4_ = fVar32;
+        auVar25._12_4_ = fVar32;
+        auVar25 = vminps_avx(auVar25,auVar16);
+        unaff_R12->m_endTime = auVar25._0_4_;
+        lVar7 = *(longlong *)(unaff_RSI + 0x28);
+        auVar25 = vshufps_avx(ZEXT416((uint)fVar1),ZEXT416((uint)fVar1),0);
+        auVar17._0_4_ = auVar25._0_4_ * fVar28;
+        auVar17._4_4_ = auVar25._4_4_ * fVar29;
+        auVar17._8_4_ = auVar25._8_4_ * fVar30;
+        auVar17._12_4_ = auVar25._12_4_ * fVar31;
+        auVar25 = vsubps_avx(auVar27,auVar17);
+        uVar2 = *(undefined4 *)(*(longlong *)(unaff_R14 + 0x28) + 0x20);
+        *(undefined1 (*) [16])(puVar13 + 0x60) = auVar25;
+        fVar28 = *(float *)(lVar7 + 0x20);
+        *(undefined8 *)(puVar13 + 0x28) = unaff_R15;
+        *(undefined4 *)(puVar13 + 0x20) = uVar2;
+        *(undefined8 *)(puVar13 + -8) = 0x143030b5c;
         hknpFullCast::updateManifold
-                  ((hkVector4f *)(unaff_RBP + -0x20),(hkVector4f *)(puVar16 + 0x60),fVar3,fVar32,
-                   *(float *)(puVar16 + 0x20),*(hknpManifold **)(puVar16 + 0x28));
+                  ((hkVector4f *)(unaff_RBP + -0x20),(hkVector4f *)(puVar13 + 0x60),fVar1,fVar28,
+                   *(float *)(puVar13 + 0x20),*(hknpManifold **)(puVar13 + 0x28));
       }
-      bVar11 = true;
+      bVar9 = true;
                     /* WARNING: Read-only address (ram,0x000140000009) is written */
       switchD_14300e9b1::caseD_2.e_cparhdr._1_1_ = 3;
     }
-    *(undefined8 *)(puVar16 + -8) = 0x143030bd9;
-    return bVar11;
+    *(undefined8 *)(puVar13 + -8) = 0x143030bd9;
+    return bVar9;
   case 10:
-    *pcVar15 = *pcVar15 + bVar5;
-    *pcVar13 = *pcVar13 + bVar5;
-    *(char *)((longlong)pcVar13 * 2) = *(char *)((longlong)pcVar13 * 2) + bVar5;
-    *pcVar13 = *pcVar13 + bVar5;
+    *pcVar12 = *pcVar12 + bVar3;
+    *pcVar11 = *pcVar11 + bVar3;
+    *(char *)((longlong)pcVar11 * 2) = *(char *)((longlong)pcVar11 * 2) + bVar3;
+    *pcVar11 = *pcVar11 + bVar3;
                     /* WARNING: Bad instruction - Truncating control flow here */
     halt_baddata();
   }
-  if (!bVar11) {
+  if (!bVar9) {
     switchD_14300e9b1::caseD_2.e_cparhdr._1_1_ = 0;
     switchD_14300e9b1::caseD_2.e_ip._1_1_ = 0;
     switchD_14300e9b1::caseD_2.e_ovno._1_1_ = 0;
@@ -3848,29 +3837,27 @@ MSG_ShouldSendEntityField
     return false;
   }
 switchD_141438e36_default:
-  uVar17 = (uint)param_4->size;
-  pauVar1 = (undefined1 (*) [16])
-            ((longlong)(&(param_2->lerp).eFlags + -3) + (ulonglong)param_4->offset);
-  pauVar2 = (undefined1 (*) [16])
-            ((longlong)(&(param_3->lerp).eFlags + -3) + (ulonglong)param_4->offset);
-  uVar12 = (uVar17 ^ (int)uVar17 >> 0x1f) - ((int)uVar17 >> 0x1f);
-  if ((uVar12 < 0x11) &&
-     (auVar29 = vpcmpeqb_avx(*pauVar2,*pauVar1), uVar12 = (1 << ((byte)uVar12 & 0x1f)) - 1,
-     ((ushort)((ushort)(SUB161(auVar29 >> 7,0) & 1) | (ushort)(SUB161(auVar29 >> 0xf,0) & 1) << 1 |
-               (ushort)(SUB161(auVar29 >> 0x17,0) & 1) << 2 |
-               (ushort)(SUB161(auVar29 >> 0x1f,0) & 1) << 3 |
-               (ushort)(SUB161(auVar29 >> 0x27,0) & 1) << 4 |
-               (ushort)(SUB161(auVar29 >> 0x2f,0) & 1) << 5 |
-               (ushort)(SUB161(auVar29 >> 0x37,0) & 1) << 6 |
-               (ushort)(SUB161(auVar29 >> 0x3f,0) & 1) << 7 |
-               (ushort)(SUB161(auVar29 >> 0x47,0) & 1) << 8 |
-               (ushort)(SUB161(auVar29 >> 0x4f,0) & 1) << 9 |
-               (ushort)(SUB161(auVar29 >> 0x57,0) & 1) << 10 |
-               (ushort)(SUB161(auVar29 >> 0x5f,0) & 1) << 0xb |
-               (ushort)(SUB161(auVar29 >> 0x67,0) & 1) << 0xc |
-               (ushort)(SUB161(auVar29 >> 0x6f,0) & 1) << 0xd |
-               (ushort)(SUB161(auVar29 >> 0x77,0) & 1) << 0xe |
-              (ushort)(byte)(auVar29[0xf] >> 7) << 0xf) & uVar12) == uVar12)) {
+  size = (uint)field->size;
+  first = (undefined1 (*) [16])((longlong)(&(from->lerp).eFlags + -3) + (ulonglong)field->offset);
+  second = (undefined1 (*) [16])((longlong)(&(to->lerp).eFlags + -3) + (ulonglong)field->offset);
+  uVar10 = (size ^ (int)size >> 0x1f) - ((int)size >> 0x1f);
+  if ((uVar10 < 0x11) &&
+     (auVar25 = vpcmpeqb_avx(*second,*first), uVar10 = (1 << ((byte)uVar10 & 0x1f)) - 1,
+     ((ushort)((ushort)(SUB161(auVar25 >> 7,0) & 1) | (ushort)(SUB161(auVar25 >> 0xf,0) & 1) << 1 |
+               (ushort)(SUB161(auVar25 >> 0x17,0) & 1) << 2 |
+               (ushort)(SUB161(auVar25 >> 0x1f,0) & 1) << 3 |
+               (ushort)(SUB161(auVar25 >> 0x27,0) & 1) << 4 |
+               (ushort)(SUB161(auVar25 >> 0x2f,0) & 1) << 5 |
+               (ushort)(SUB161(auVar25 >> 0x37,0) & 1) << 6 |
+               (ushort)(SUB161(auVar25 >> 0x3f,0) & 1) << 7 |
+               (ushort)(SUB161(auVar25 >> 0x47,0) & 1) << 8 |
+               (ushort)(SUB161(auVar25 >> 0x4f,0) & 1) << 9 |
+               (ushort)(SUB161(auVar25 >> 0x57,0) & 1) << 10 |
+               (ushort)(SUB161(auVar25 >> 0x5f,0) & 1) << 0xb |
+               (ushort)(SUB161(auVar25 >> 0x67,0) & 1) << 0xc |
+               (ushort)(SUB161(auVar25 >> 0x6f,0) & 1) << 0xd |
+               (ushort)(SUB161(auVar25 >> 0x77,0) & 1) << 0xe |
+              (ushort)(byte)(auVar25[0xf] >> 7) << 0xf) & uVar10) == uVar10)) {
     switchD_14300e9b1::caseD_2.e_cparhdr._1_1_ = 0;
     switchD_14300e9b1::caseD_2.e_ip._1_1_ = 0;
     switchD_14300e9b1::caseD_2.e_ovno._1_1_ = 0;
@@ -3882,8 +3869,8 @@ switchD_141438e36_default:
     switchD_14300e9b1::caseD_2.e_program[0x3b] = 0;
     return false;
   }
-  bVar11 = MSG_ValuesAreEqualPost(pauVar1,pauVar2,uVar14,uVar17);
-  return !bVar11;
+  bVar9 = MSG_ValuesAreEqualPost(first,second,bits,size);
+  return !bVar9;
 }
 
 
@@ -3907,180 +3894,180 @@ switchD_141438e36_default:
 
 int __cdecl
 MSG_WriteEntityDelta
-          (SnapshotInfo *param_1,msg_t *param_2,int param_3,entityState_t *param_4,
-          entityState_t *param_5,int param_6,ServerEntityHeader *param_7,int param_8,int param_9,
-          NetField *param_10)
+          (SnapshotInfo *snapInfo,msg_t *msg,int time,entityState_t *fromES,entityState_t *toES,
+          int forceEntitySerialization,ServerEntityHeader *outHeader,int numFields,int indexBits,
+          NetField *stateFields)
 
 {
   ServerEntityHeaderFlags SVar1;
-  int iVar2;
-  NetFieldLoD NVar3;
-  NetFieldList *pNVar4;
-  uint uVar5;
-  bool bVar6;
-  ServerEntityHeaderFlags SVar7;
-  short sVar8;
-  int iVar9;
-  NetFieldLoD NVar10;
-  char *pcVar11;
-  NetFieldList *pNVar12;
-  uint uVar13;
-  uint uVar14;
-  int iVar15;
-  NetFieldLoD *pNVar16;
+  int skippedNetfieldBits;
+  NetFieldLoD NVar2;
+  NetFieldList *pNVar3;
+  uint uVar4;
+  bool bVar5;
+  ServerEntityHeaderFlags SVar6;
+  short sVar7;
+  int iVar8;
+  NetFieldLoD NVar9;
+  char *gameType;
+  NetFieldList *pNVar10;
+  uint lastChanged;
+  uint field;
+  int iVar11;
+  NetFieldLoD *pNVar12;
   undefined1 auStackY_108 [32];
   uint local_a8;
   uint local_68 [4];
   ulonglong local_58;
   
-  pNVar4 = g_newNetFieldList[8];
+  pNVar3 = g_newNetFieldList[8];
   local_58 = __security_cookie ^ (ulonglong)auStackY_108;
-  if (param_5 == (entityState_t *)0x0) {
+  if (toES == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",0xe9f
                        ,ASSERT_TYPE_ASSERT,"( toES != nullptr )","%s");
   }
-  if (param_4 == (entityState_t *)0x0) {
+  if (fromES == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",0xea0
                        ,ASSERT_TYPE_ASSERT,"( fromES != nullptr )","%s");
   }
-  if (param_2->readOnly != 0) {
+  if (msg->readOnly != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",0xea1
                        ,ASSERT_TYPE_ASSERT,"( !msg->readOnly )","%s");
   }
-  iVar15 = (int)param_5->number;
-  NVar10 = NetFieldLoD_High;
-  if (1 << ((byte)param_9 & 0x1f) <= iVar15) {
+  iVar11 = (int)toES->number;
+  NVar9 = NetFieldLoD_High;
+  if (1 << ((byte)indexBits & 0x1f) <= iVar11) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",0xeab
                        ,ASSERT_TYPE_ASSERT,"(entityIndex < (1 << indexBits))",
                        "%s\n\tto = %i, bits = %i");
   }
-  iVar2 = g_newNetFieldList[8]->skippedNetfieldBits;
-  pcVar11 = SV_GameMP_GetGameType();
-  pNVar12 = MSG_GetNetFieldList(pcVar11,NetFieldList_ID_FIRST);
-  if (pNVar12->count != pNVar4->count) {
+  skippedNetfieldBits = g_newNetFieldList[8]->skippedNetfieldBits;
+  gameType = SV_GameMP_GetGameType();
+  pNVar10 = MSG_GetNetFieldList(gameType,NetFieldList_ID_FIRST);
+  if (pNVar10->count != pNVar3->count) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",0xeb3
                        ,ASSERT_TYPE_ASSERT,
                        "(MSG_GetNetFieldList( SV_GameMP_GetGameType(), NetFieldList_ID_entityStateFields )->count == netFieldList->count)"
                        ,"%s");
   }
-  if (0x44 < param_8) {
+  if (0x44 < numFields) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",0xeb4
                        ,ASSERT_TYPE_ASSERT,"(numFields <= 68)","%s");
   }
-  iVar9 = MSG_GetUsedBitCount(param_2);
-  uVar13 = 0xffffffff;
+  iVar8 = MSG_GetUsedBitCount(msg);
+  lastChanged = 0xffffffff;
   local_a8 = 0xffffffff;
-  sVar8 = param_5->number;
+  sVar7 = toES->number;
   local_68[0] = 0;
   local_68[1] = 0;
   local_68[2] = 0;
-  if (param_7 == (ServerEntityHeader *)0x0) {
-    NVar10 = SV_SnapshotMP_GetNewEntityLoD(param_1,(int)sVar8);
+  if (outHeader == (ServerEntityHeader *)0x0) {
+    NVar9 = SV_SnapshotMP_GetNewEntityLoD(snapInfo,(int)sVar7);
   }
-  uVar14 = 0;
-  if (0 < param_8) {
-    pNVar16 = &param_10->netfieldLoD;
+  field = 0;
+  if (0 < numFields) {
+    pNVar12 = &stateFields->netfieldLoD;
     do {
-      if ((NVar10 == NetFieldLoD_Low) && (*pNVar16 == NetFieldLoD_High)) break;
-      bVar6 = MSG_ShouldSendEntityField(param_1,param_4,param_5,(NetField *)(pNVar16 + -4));
-      uVar5 = local_a8;
-      if (bVar6) {
-        if ((param_1->fromBaseline == false) && (param_1->archived == false)) {
-          SV_TrackFieldChange(param_1->clientNum,param_1->packetEntityType,uVar14,(int)sVar8);
+      if ((NVar9 == NetFieldLoD_Low) && (*pNVar12 == NetFieldLoD_High)) break;
+      bVar5 = MSG_ShouldSendEntityField(snapInfo,fromES,toES,(NetField *)(pNVar12 + -4));
+      uVar4 = local_a8;
+      if (bVar5) {
+        if ((snapInfo->fromBaseline == false) && (snapInfo->archived == false)) {
+          SV_TrackFieldChange(snapInfo->clientNum,snapInfo->packetEntityType,field,(int)sVar7);
         }
-        NVar3 = *pNVar16;
-        local_68[(longlong)(int)uVar14 >> 5] =
-             local_68[(longlong)(int)uVar14 >> 5] | 1 << (uVar14 & 0x1f);
-        uVar13 = uVar14;
-        uVar5 = uVar14;
-        if (NVar3 != NetFieldLoD_Low) {
-          uVar5 = local_a8;
+        NVar2 = *pNVar12;
+        local_68[(longlong)(int)field >> 5] =
+             local_68[(longlong)(int)field >> 5] | 1 << (field & 0x1f);
+        lastChanged = field;
+        uVar4 = field;
+        if (NVar2 != NetFieldLoD_Low) {
+          uVar4 = local_a8;
         }
       }
-      local_a8 = uVar5;
-      uVar14 = uVar14 + 1;
-      pNVar16 = pNVar16 + 6;
-    } while ((int)uVar14 < param_8);
+      local_a8 = uVar4;
+      field = field + 1;
+      pNVar12 = pNVar12 + 6;
+    } while ((int)field < numFields);
   }
-  if (((int)uVar13 < -1) || (param_8 < (int)uVar13)) {
+  if (((int)lastChanged < -1) || (numFields < (int)lastChanged)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",0xeb9
                        ,ASSERT_TYPE_ASSERT,"( ( lc >= -1 && lc <= numFields ) )","%s\n\t( lc ) = %i"
                       );
   }
-  if ((int)uVar13 < 0) {
-    if (param_6 == 0) {
-      if (param_7 != (ServerEntityHeader *)0x0) {
-        param_7->m_flags = param_7->m_flags | (SKIP_HIGH_LOD|SKIP_LOW_LOD);
+  if ((int)lastChanged < 0) {
+    if (forceEntitySerialization == 0) {
+      if (outHeader != (ServerEntityHeader *)0x0) {
+        outHeader->m_flags = outHeader->m_flags | (SKIP_HIGH_LOD|SKIP_LOW_LOD);
       }
       return 0;
     }
-    if (param_1->archived == false) {
+    if (snapInfo->archived == false) {
       SV_LogSnapshotContent
-                (param_1->clientNum,"Entity did not change, but we\'re forcing a send to say this\n"
-                );
+                (snapInfo->clientNum,
+                 "Entity did not change, but we\'re forcing a send to say this\n");
     }
-    if (param_7 == (ServerEntityHeader *)0x0) {
-      MSG_WriteEntityIndex(param_1,param_2,iVar15,param_9);
-      MSG_WriteBit0(param_2);
-      NVar10 = SV_SnapshotMP_GetNewEntityLoD(param_1,iVar15);
-      MSG_WriteEntityLoD(param_1,param_2,NVar10);
-      MSG_WriteBit0(param_2);
+    if (outHeader == (ServerEntityHeader *)0x0) {
+      MSG_WriteEntityIndex(snapInfo,msg,iVar11,indexBits);
+      MSG_WriteBit0(msg);
+      NVar9 = SV_SnapshotMP_GetNewEntityLoD(snapInfo,iVar11);
+      MSG_WriteEntityLoD(snapInfo,msg,NVar9);
+      MSG_WriteBit0(msg);
     }
     else {
-      param_7->m_flags = param_7->m_flags & ~(REMOVED|DELTA_HIGH_LOD|DELTA_LOW_LOD);
+      outHeader->m_flags = outHeader->m_flags & ~(REMOVED|DELTA_HIGH_LOD|DELTA_LOW_LOD);
     }
   }
   else {
-    if (param_1->archived == false) {
-      SV_LogSnapshotContent(param_1->clientNum,"Send delta %sfor entityNum %i %s\n");
+    if (snapInfo->archived == false) {
+      SV_LogSnapshotContent(snapInfo->clientNum,"Send delta %sfor entityNum %i %s\n");
     }
-    if (param_7 == (ServerEntityHeader *)0x0) {
-      MSG_WriteEntityIndex(param_1,param_2,iVar15,param_9);
-      MSG_WriteBit0(param_2);
-      NVar10 = SV_SnapshotMP_GetNewEntityLoD(param_1,iVar15);
-      MSG_WriteEntityLoD(param_1,param_2,NVar10);
-      MSG_WriteBit1(param_2);
+    if (outHeader == (ServerEntityHeader *)0x0) {
+      MSG_WriteEntityIndex(snapInfo,msg,iVar11,indexBits);
+      MSG_WriteBit0(msg);
+      NVar9 = SV_SnapshotMP_GetNewEntityLoD(snapInfo,iVar11);
+      MSG_WriteEntityLoD(snapInfo,msg,NVar9);
+      MSG_WriteBit1(msg);
     }
     else {
-      SVar1 = param_7->m_flags;
-      SVar7 = SVar1 & ~REMOVED;
-      param_7->m_flags = SVar7 | DELTA_HIGH_LOD;
+      SVar1 = outHeader->m_flags;
+      SVar6 = SVar1 & ~REMOVED;
+      outHeader->m_flags = SVar6 | DELTA_HIGH_LOD;
       if ((int)local_a8 < 0) {
-        if (param_6 == 0) {
-          SVar7 = SVar7 | (DELTA_HIGH_LOD|SKIP_LOW_LOD);
+        if (forceEntitySerialization == 0) {
+          SVar6 = SVar6 | (DELTA_HIGH_LOD|SKIP_LOW_LOD);
         }
         else {
-          SVar7 = SVar1 & ~(REMOVED|DELTA_LOW_LOD) | DELTA_HIGH_LOD;
+          SVar6 = SVar1 & ~(REMOVED|DELTA_LOW_LOD) | DELTA_HIGH_LOD;
         }
       }
       else {
-        SVar7 = SVar7 | (DELTA_HIGH_LOD|DELTA_LOW_LOD);
+        SVar6 = SVar6 | (DELTA_HIGH_LOD|DELTA_LOW_LOD);
       }
-      param_7->m_flags = SVar7;
-      sVar8 = truncate_cast<short,int>(local_a8);
-      param_7->m_lastChangedField[0] = sVar8;
+      outHeader->m_flags = SVar6;
+      sVar7 = truncate_cast<short,int>(local_a8);
+      outHeader->m_lastChangedField[0] = sVar7;
     }
-    if ((local_68[(longlong)(int)uVar13 >> 5] >> (uVar13 & 0x1f) & 1) == 0) {
+    if ((local_68[(longlong)(int)lastChanged >> 5] >> (lastChanged & 0x1f) & 1) == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",
                          0xede,ASSERT_TYPE_ASSERT,
                          "( fieldsChangedBitField[lc >> 5] & ( 1 << ( lc & 31 ) ) )","%s");
     }
-    g_outOfMapDebug.m_currEnt = iVar15;
+    g_outOfMapDebug.m_currEnt = iVar11;
     MSG_WriteEntityDeltaFields
-              (param_1,param_2,param_3,param_4,param_5,uVar13,param_8,param_10,(int *)local_68,
-               param_7,iVar2);
+              (snapInfo,msg,time,fromES,toES,lastChanged,numFields,stateFields,(int *)local_68,
+               outHeader,skippedNetfieldBits);
     g_outOfMapDebug.m_currEnt = -1;
   }
-  iVar15 = MSG_GetUsedBitCount(param_2);
-  return iVar15 - iVar9;
+  iVar11 = MSG_GetUsedBitCount(msg);
+  return iVar11 - iVar8;
 }
 
 
@@ -4097,22 +4084,22 @@ MSG_WriteEntityDelta
 
 void __cdecl
 MSG_WriteEntityRemoval
-          (SnapshotInfo *param_1,msg_t *param_2,uchar *param_3,int param_4,int param_5,
-          ServerEntityHeader *param_6,bool param_7)
+          (SnapshotInfo *snapInfo,msg_t *msg,uchar *from,int indexBits,int indexSize,
+          ServerEntityHeader *outHeader,bool changeBit)
 
 {
   dvar_t *pdVar1;
   dvar_t *pdVar2;
   short sVar3;
-  long64 lVar4;
+  long64 val;
   
   pdVar1 = DVARINT_cl_shownet;
-  if (param_3 == (uchar *)0x0) {
+  if (from == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",0xef4
                        ,ASSERT_TYPE_ASSERT,"( from )","%s");
   }
-  if (param_2->readOnly != 0) {
+  if (msg->readOnly != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",0xef5
                        ,ASSERT_TYPE_ASSERT,"( !msg->readOnly )","%s");
@@ -4133,20 +4120,20 @@ MSG_WriteEntityRemoval
     Com_Printf(0x10,"W|%3i: #%-3i remove\n");
   }
 LAB_1414456b7:
-  if (param_1->archived == false) {
-    SV_LogSnapshotContent(param_1->clientNum,"Entity was removed\n");
+  if (snapInfo->archived == false) {
+    SV_LogSnapshotContent(snapInfo->clientNum,"Entity was removed\n");
   }
-  if (param_7) {
-    MSG_WriteBit1(param_2);
+  if (changeBit) {
+    MSG_WriteBit1(msg);
   }
-  lVar4 = MSG_GetField(param_3,param_5);
-  sVar3 = truncate_cast<short,__int64>(lVar4);
-  if (param_6 != (ServerEntityHeader *)0x0) {
-    param_6->m_flags = param_6->m_flags | REMOVED;
+  val = MSG_GetField(from,indexSize);
+  sVar3 = truncate_cast<short,__int64>(val);
+  if (outHeader != (ServerEntityHeader *)0x0) {
+    outHeader->m_flags = outHeader->m_flags | REMOVED;
     return;
   }
-  MSG_WriteEntityIndex(param_1,param_2,(int)sVar3,param_4);
-  MSG_WriteBit1(param_2);
+  MSG_WriteEntityIndex(snapInfo,msg,(int)sVar3,indexBits);
+  MSG_WriteBit1(msg);
   return;
 }
 
@@ -4184,54 +4171,54 @@ LAB_1414456b7:
 
 void __cdecl
 MSG_WriteEntityDeltaForEType
-          (SnapshotInfo *param_1,msg_t *param_2,int param_3,entityType_s param_4,
-          entityState_t *param_5,entityState_t *param_6,ServerEntityHeader *param_7,int param_8)
+          (SnapshotInfo *snapInfo,msg_t *msg,int time,entityType_s eType,entityState_t *from,
+          entityState_t *to,ServerEntityHeader *outHeader,int force)
 
 {
   short sVar1;
-  uint uVar2;
-  NetFieldList *pNVar3;
-  dvar_t *pdVar4;
-  bool bVar5;
-  int iVar6;
-  entityType_s eVar7;
+  uint numFields;
+  NetFieldList *pNVar2;
+  dvar_t *pdVar3;
+  bool bVar4;
+  int bits;
+  entityType_s eVar5;
   undefined1 auStackY_118 [32];
   char local_98 [64];
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_118;
-  if (param_2->readOnly != 0) {
+  if (msg->readOnly != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",0xf1e
                        ,ASSERT_TYPE_ASSERT,"( !msg->readOnly )","%s");
   }
-  if (param_6 == (entityState_t *)0x0) {
+  if (to == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",0xf1f
                        ,ASSERT_TYPE_ASSERT,"( to )","%s");
   }
-  eVar7 = ET_EVENTS;
-  if ((short)param_4 < 0x1d) {
-    eVar7 = param_4;
+  eVar5 = ET_EVENTS;
+  if ((short)eType < 0x1d) {
+    eVar5 = eType;
   }
-  pNVar3 = g_newEntityStateNetFieldList[(short)eVar7];
-  uVar2 = pNVar3->count;
-  if ((param_6 == (entityState_t *)0x0) ||
-     (bVar5 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-              ::TestFlagInternal(&param_6->lerp,GameModeFlagValues::ms_mpValue,0x1f), !bVar5)) {
-    bVar5 = false;
+  pNVar2 = g_newEntityStateNetFieldList[(short)eVar5];
+  numFields = pNVar2->count;
+  if ((to == (entityState_t *)0x0) ||
+     (bVar4 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
+              ::TestFlagInternal(&to->lerp,GameModeFlagValues::ms_mpValue,0x1f), !bVar4)) {
+    bVar4 = false;
   }
   else {
-    bVar5 = true;
+    bVar4 = true;
   }
-  param_1->highPrecisionOrigin = bVar5;
-  if (0x1d < (short)eVar7) {
+  snapInfo->highPrecisionOrigin = bVar4;
+  if (0x1d < (short)eVar5) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",
                        0x1221,ASSERT_TYPE_ASSERT,"( entType ) <= ( ET_EVENTS )",
                        "entType not in [0, ET_EVENTS]\n\t%u not in [0, %u]");
   }
-  if (ET_EVENTS < eVar7) {
+  if (ET_EVENTS < eVar5) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",
                        0x1222,ASSERT_TYPE_ASSERT,
@@ -4240,32 +4227,30 @@ MSG_WriteEntityDeltaForEType
                        "entType doesn\'t index ARRAY_COUNT( orderInfo.entState )\n\t%i not in [0, %i)"
                       );
   }
-  param_1->fieldChangesCount = 0x44;
-  param_1->fieldChanges = orderInfo.entState[(short)eVar7];
-  iVar6 = MSG_WriteEntityDelta
-                    (param_1,param_2,param_3,param_5,param_6,param_8,param_7,uVar2,0xb,pNVar3->array
-                    );
-  if ((param_1->archived == false) && (param_1->fromBaseline == false)) {
-    SV_TrackETypeBytes((int)(short)param_4,iVar6);
+  snapInfo->fieldChangesCount = 0x44;
+  snapInfo->fieldChanges = orderInfo.entState[(short)eVar5];
+  bits = MSG_WriteEntityDelta(snapInfo,msg,time,from,to,force,outHeader,numFields,0xb,pNVar2->array)
+  ;
+  if ((snapInfo->archived == false) && (snapInfo->fromBaseline == false)) {
+    SV_TrackETypeBytes((int)(short)eType,bits);
   }
-  pdVar4 = DCONST_DVARBOOL_bg_impulse_field_instrumentation_enabled;
+  pdVar3 = DCONST_DVARBOOL_bg_impulse_field_instrumentation_enabled;
   if (DCONST_DVARBOOL_bg_impulse_field_instrumentation_enabled == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_bg_impulse_field_instrumentation_enabled);
-  if ((((pdVar4->current).enabled != false) &&
-      (g_entities[param_6->number].s.eType == ET_SCRIPTMOVER)) &&
-     ((*(byte *)((longlong)&g_entities[param_6->number].s.lerp.u + 8) & 4) != 0)) {
+  if ((((pdVar3->current).enabled != false) && (g_entities[to->number].s.eType == ET_SCRIPTMOVER))
+     && ((*(byte *)((longlong)&g_entities[to->number].s.lerp.u + 8) & 4) != 0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",0xf39
                        ,ASSERT_TYPE_ASSERT,
                        "((g_entities[to->number].s.eType != ET_SCRIPTMOVER) || !(g_entities[to->number].s.lerp.u.scriptMover.flags & (1 << 2)))"
                        ,"%s");
   }
-  if (iVar6 != 0) {
-    eVar7 = param_6->eType;
+  if (bits != 0) {
+    eVar5 = to->eType;
     local_98[0] = '\0';
     local_98[1] = '\0';
     local_98[2] = '\0';
@@ -4330,12 +4315,12 @@ MSG_WriteEntityDeltaForEType
     local_98[0x3d] = '\0';
     local_98[0x3e] = '\0';
     local_98[0x3f] = '\0';
-    if ((eVar7 == ET_SCRIPTMOVER) && ((param_6->staticState).turret.carrierEntNum != 0)) {
+    if ((eVar5 == ET_SCRIPTMOVER) && ((to->staticState).turret.carrierEntNum != 0)) {
       Com_sprintf(local_98,0x40," - scriptable");
     }
-    if (param_1->archived == false) {
-      BG_GetEntityTypeName(eVar7);
-      sVar1 = param_6->number;
+    if (snapInfo->archived == false) {
+      BG_GetEntityTypeName(eVar5);
+      sVar1 = to->number;
       if ((g_entities[sVar1].classname != 0) && (0x7fffff < g_entities[sVar1].classname << 4)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_stringlist.h",0x9f,
@@ -4356,8 +4341,8 @@ MSG_WriteEntityDeltaForEType
                            ASSERT_TYPE_ASSERT,"( stringValue * MT_NODE_SIZE < MT_SIZE )","%s");
       }
       SV_LogSnapshotContent
-                (param_1->clientNum,"Entity %i (%s - %s - %s) type %i (%s%s) delta %stook %i bits\n"
-                );
+                (snapInfo->clientNum,
+                 "Entity %i (%s - %s - %s) type %i (%s%s) delta %stook %i bits\n");
     }
   }
   return;
@@ -4378,8 +4363,8 @@ MSG_WriteEntityDeltaForEType
 
 bool __cdecl
 MSG_WriteNeverChangesEntity
-          (SnapshotInfo *param_1,entityState_t *param_2,entityState_t *param_3,
-          ServerEntityHeader *param_4)
+          (SnapshotInfo *snapInfo,entityState_t *from,entityState_t *to,
+          ServerEntityHeader *outHeader)
 
 {
   uint uVar1;
@@ -4388,49 +4373,49 @@ MSG_WriteNeverChangesEntity
   int iVar4;
   NetFieldLoD NVar5;
   entityType_s eVar6;
-  NetField *pNVar7;
-  ulonglong uVar8;
+  NetField *field;
+  ulonglong uVar7;
   
-  if (param_2 == (entityState_t *)0x0) {
+  if (from == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",3999,
                        ASSERT_TYPE_ASSERT,"( from )","%s");
   }
-  if (param_3 != (entityState_t *)0x0) {
-    if (((param_2->number != 0) && (param_1->fromBaseline == false)) &&
-       (iVar4 = memcmp(param_2,param_3,0xf8), iVar4 != 0)) {
+  if (to != (entityState_t *)0x0) {
+    if (((from->number != 0) && (snapInfo->fromBaseline == false)) &&
+       (iVar4 = memcmp(from,to,0xf8), iVar4 != 0)) {
       eVar6 = ET_EVENTS;
-      if ((short)param_3->eType < 0x1d) {
-        eVar6 = param_3->eType;
+      if ((short)to->eType < 0x1d) {
+        eVar6 = to->eType;
       }
       bVar3 = false;
       uVar1 = g_newEntityStateNetFieldList[(short)eVar6]->count;
-      pNVar7 = g_newEntityStateNetFieldList[(short)eVar6]->array;
+      field = g_newEntityStateNetFieldList[(short)eVar6]->array;
       if (uVar1 != 0) {
-        uVar8 = (ulonglong)uVar1;
+        uVar7 = (ulonglong)uVar1;
         do {
-          bVar2 = MSG_ShouldSendEntityField(param_1,param_2,param_3,pNVar7);
+          bVar2 = MSG_ShouldSendEntityField(snapInfo,from,to,field);
           if (bVar2) {
             Com_DPrintf(0x19,"Field %s changed from %i to %i\n");
             bVar3 = true;
           }
-          pNVar7 = pNVar7 + 1;
-          uVar8 = uVar8 - 1;
-        } while (uVar8 != 0);
+          field = field + 1;
+          uVar7 = uVar7 - 1;
+        } while (uVar7 != 0);
         if (bVar3) {
           G_Debug_PrintEntityLineWithMessage
-                    (0x19,param_3,
+                    (0x19,to,
                      "is flagged as \'willNeverChange\' but changed.  This won\'t show up in killcam. See log above for changed fields."
                     );
         }
       }
     }
-    if (param_4 == (ServerEntityHeader *)0x0) {
-      NVar5 = SV_SnapshotMP_GetOldEntityLoD(param_1,(int)param_3->number);
+    if (outHeader == (ServerEntityHeader *)0x0) {
+      NVar5 = SV_SnapshotMP_GetOldEntityLoD(snapInfo,(int)to->number);
       if ((NVar5 == NetFieldLoD_Low) &&
          (bVar3 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-                  ::TestFlagStrict(&param_2->lerp,NEVERCHANGES), !bVar3)) {
-        NVar5 = SV_SnapshotMP_GetNewEntityLoD(param_1,(int)param_3->number);
+                  ::TestFlagStrict(&from->lerp,NEVERCHANGES), !bVar3)) {
+        NVar5 = SV_SnapshotMP_GetNewEntityLoD(snapInfo,(int)to->number);
         if (NVar5 == NetFieldLoD_High) {
           return true;
         }
@@ -4442,7 +4427,7 @@ MSG_WriteNeverChangesEntity
       }
     }
     else {
-      param_4->m_flags = param_4->m_flags | (SKIP_HIGH_LOD|SKIP_LOW_LOD);
+      outHeader->m_flags = outHeader->m_flags | (SKIP_HIGH_LOD|SKIP_LOW_LOD);
     }
     return false;
   }
@@ -4468,29 +4453,28 @@ MSG_WriteNeverChangesEntity
 /* WARNING: Enum "PacketEntityType_e": Some values do not have unique names */
 
 bool __cdecl
-MSG_WriteEntity(SnapshotInfo *param_1,msg_t *param_2,int param_3,int param_4,int param_5,
-               entityState_t *param_6,entityState_t *param_7,ServerEntityHeader *param_8,
-               bool param_9)
+MSG_WriteEntity(SnapshotInfo *snapInfo,msg_t *msg,int timeDeltaFrom,int timeDeltaTo,int time,
+               entityState_t *from,entityState_t *to,ServerEntityHeader *outHeader,bool force)
 
 {
+  entityType_s eType;
   entityType_s eVar1;
-  entityType_s eVar2;
-  uchar uVar3;
-  bool bVar4;
-  GameModeFlagContainer<EntityStateFlagsCommon,EntityStateFlagsSP,EntityStateFlagsMP,32> GVar5;
-  undefined8 uVar6;
+  uchar uVar2;
+  bool bVar3;
+  GameModeFlagContainer<EntityStateFlagsCommon,EntityStateFlagsSP,EntityStateFlagsMP,32> GVar4;
+  undefined8 uVar5;
+  int iVar6;
   int iVar7;
-  int iVar8;
-  float fVar9;
-  int iVar10;
+  float fVar8;
+  int iVar9;
+  undefined8 uVar10;
   undefined8 uVar11;
   undefined8 uVar12;
-  undefined8 uVar13;
-  bool bVar14;
-  NetFieldLoD NVar15;
-  PacketEntityType_e PVar16;
-  NetFieldLoD NVar17;
-  int iVar18;
+  bool bVar13;
+  NetFieldLoD NVar14;
+  PacketEntityType_e PVar15;
+  NetFieldLoD NVar16;
+  int iVar17;
   undefined1 auStackY_308 [32];
   byte local_2c0;
   undefined1 local_280 [88];
@@ -4531,14 +4515,14 @@ MSG_WriteEntity(SnapshotInfo *param_1,msg_t *param_2,int param_3,int param_4,int
   
   local_80 = __security_cookie ^ (ulonglong)auStackY_308;
   Profile_Begin(0x17d);
-  if (param_2->readOnly != 0) {
+  if (msg->readOnly != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",0xff7
                        ,ASSERT_TYPE_ASSERT,"( !msg->readOnly )","%s");
   }
-  if (param_8 != (ServerEntityHeader *)0x0) {
-    NVar15 = SV_SnapshotMP_GetNewEntityLoD(param_1,(int)param_7->number);
-    if (NVar15 != NetFieldLoD_High) {
+  if (outHeader != (ServerEntityHeader *)0x0) {
+    NVar14 = SV_SnapshotMP_GetNewEntityLoD(snapInfo,(int)to->number);
+    if (NVar14 != NetFieldLoD_High) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",
                          0xffc,ASSERT_TYPE_ASSERT,
@@ -4547,8 +4531,8 @@ MSG_WriteEntity(SnapshotInfo *param_1,msg_t *param_2,int param_3,int param_4,int
                          "%s\n\tEntity %d `to` LoD should be set to NetFieldLoD_High when writing a server message\n"
                         );
     }
-    NVar15 = SV_SnapshotMP_GetOldEntityLoD(param_1,(int)param_7->number);
-    if (NVar15 != NetFieldLoD_High) {
+    NVar14 = SV_SnapshotMP_GetOldEntityLoD(snapInfo,(int)to->number);
+    if (NVar14 != NetFieldLoD_High) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",
                          0xffd,ASSERT_TYPE_ASSERT,
@@ -4558,264 +4542,264 @@ MSG_WriteEntity(SnapshotInfo *param_1,msg_t *param_2,int param_3,int param_4,int
                         );
     }
   }
-  if (((param_1->packetIsDelta != false) && (param_1->entNeverChanges != false)) &&
-     (bVar14 = MSG_WriteNeverChangesEntity(param_1,param_6,param_7,param_8), !bVar14)) {
+  if (((snapInfo->packetIsDelta != false) && (snapInfo->entNeverChanges != false)) &&
+     (bVar13 = MSG_WriteNeverChangesEntity(snapInfo,from,to,outHeader), !bVar13)) {
     Profile_EndInternal((double *)0x0);
     return false;
   }
-  if (param_6 == (entityState_t *)0x0) {
+  if (from == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",
                        0x100a,ASSERT_TYPE_ASSERT,"( from )","%s");
   }
-  if (param_1->fromBaseline == false) {
-    SV_MsgMP_ValidateEntityState(param_6);
+  if (snapInfo->fromBaseline == false) {
+    SV_MsgMP_ValidateEntityState(from);
   }
-  if (param_7 == (entityState_t *)0x0) {
+  if (to == (entityState_t *)0x0) {
     if (GameModeFlagValues::ms_mpValue != ACTIVE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_gamemode_flags.h",0xbe,
                          ASSERT_TYPE_ASSERT,"(IsFlagActive( index ))",
                          "%s\n\tThis function must be used in a MP-only context");
     }
-    bVar14 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-             ::TestFlagInternal(&param_6->lerp,ACTIVE,0x1e);
-    if (bVar14) {
+    bVar13 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
+             ::TestFlagInternal(&from->lerp,ACTIVE,0x1e);
+    if (bVar13) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",
                          0x1013,ASSERT_TYPE_ASSERT,
                          "( !from->lerp.eFlags.TestFlagStrict( EntityStateFlagsMP::NEVERCHANGES ) )"
                          ,"%s");
     }
-    if (param_6 == (entityState_t *)0x0) {
+    if (from == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",
                          0x1014,ASSERT_TYPE_ASSERT,"( from )","%s");
     }
-    if (param_8 != (ServerEntityHeader *)0x0) {
+    if (outHeader != (ServerEntityHeader *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",
                          0x1015,ASSERT_TYPE_ASSERT,"( outHeader == nullptr )","%s");
     }
-    if (param_1->archived == false) {
-      BG_GetEntityTypeName(param_6->eType);
-      SV_LogSnapshotContent(param_1->clientNum,"Removing entity %i - object is type %i (%s)\n");
+    if (snapInfo->archived == false) {
+      BG_GetEntityTypeName(from->eType);
+      SV_LogSnapshotContent(snapInfo->clientNum,"Removing entity %i - object is type %i (%s)\n");
     }
-    PVar16 = MSG_GetPacketEntityTypeForEType(param_6->eType);
-    param_1->packetEntityType = PVar16;
-    MSG_WriteEntityRemoval(param_1,param_2,(uchar *)param_6,0xb,2,(ServerEntityHeader *)0x0,false);
+    PVar15 = MSG_GetPacketEntityTypeForEType(from->eType);
+    snapInfo->packetEntityType = PVar15;
+    MSG_WriteEntityRemoval(snapInfo,msg,(uchar *)from,0xb,2,(ServerEntityHeader *)0x0,false);
     goto LAB_141443c40;
   }
-  SV_MsgMP_ValidateEntityState(param_7);
-  eVar1 = param_7->eType;
-  PVar16 = MSG_GetPacketEntityTypeForEType(eVar1);
-  param_1->packetEntityType = PVar16;
-  if (param_8 == (ServerEntityHeader *)0x0) {
-    NVar15 = SV_SnapshotMP_GetNewEntityLoD(param_1,(int)param_7->number);
-    NVar17 = SV_SnapshotMP_GetOldEntityLoD(param_1,(int)param_7->number);
-    if (NVar15 == NVar17) goto LAB_14144394f;
-    bVar14 = NVar17 == NetFieldLoD_Low;
+  SV_MsgMP_ValidateEntityState(to);
+  eType = to->eType;
+  PVar15 = MSG_GetPacketEntityTypeForEType(eType);
+  snapInfo->packetEntityType = PVar15;
+  if (outHeader == (ServerEntityHeader *)0x0) {
+    NVar14 = SV_SnapshotMP_GetNewEntityLoD(snapInfo,(int)to->number);
+    NVar16 = SV_SnapshotMP_GetOldEntityLoD(snapInfo,(int)to->number);
+    if (NVar14 == NVar16) goto LAB_14144394f;
+    bVar13 = NVar16 == NetFieldLoD_Low;
     local_2c0 = 1;
-    if (!bVar14) goto LAB_141443955;
+    if (!bVar13) goto LAB_141443955;
 LAB_14144395e:
-    local_280._0_2_ = param_6->number;
-    local_280._2_2_ = param_6->otherEntityNum;
-    local_280._4_2_ = param_6->attackerEntityNum;
-    local_280._6_2_ = param_6->groundEntityNum;
-    local_280._8_2_ = param_6->eType;
-    local_280[10] = param_6->surfType;
-    local_280[0xb] = param_6->inAltWeaponMode;
-    local_280._12_4_ = (param_6->lerp).eFlags.m_flags[0];
-    local_280[0x10] = (param_6->lerp).pos.trType;
-    local_280._17_3_ = *(undefined3 *)&(param_6->lerp).pos.field_0x1;
-    local_280._20_4_ = (param_6->lerp).pos.trTime;
-    local_280._24_8_ = *(undefined8 *)&(param_6->lerp).pos.trDuration;
-    LStack_228._24_8_ = *(undefined8 *)((longlong)&(param_6->lerp).u + 0x18);
-    unique0x100003f9 = *(undefined8 *)((longlong)&(param_6->lerp).u + 0x20);
-    uStack_200 = *(undefined8 *)((longlong)&param_6->staticState + 4);
-    iStack_1f8 = param_6->time2;
-    iStack_1f4 = param_6->loopSound;
-    local_280._32_8_ = *(undefined8 *)((longlong)&(param_6->lerp).pos.trBase + 4);
-    local_280._40_8_ = *(undefined8 *)&(param_6->lerp).pos.trDelta;
-    local_280._48_8_ = *(undefined8 *)((longlong)&(param_6->lerp).pos.trDelta + 8);
-    local_280._56_8_ = *(undefined8 *)&(param_6->lerp).apos.field_0x4;
-    local_280._64_8_ = *(undefined8 *)&(param_6->lerp).apos.field_0xc;
-    local_280._72_8_ = *(undefined8 *)&(param_6->lerp).apos.field_0x14;
-    local_280._80_8_ = *(undefined8 *)&(param_6->lerp).apos.field_0x1c;
-    LStack_228.event._0_4_ = (undefined4)*(uint *)&(param_6->lerp).u;
-    LStack_228.anonymous.data[1] = *(uint *)((longlong)&(param_6->lerp).u + 4);
-    LStack_228._8_8_ = *(undefined8 *)((longlong)&(param_6->lerp).u + 8);
-    LStack_228._16_8_ = *(undefined8 *)((longlong)&(param_6->lerp).u + 0x10);
-    local_1f0._0_4_ = param_6->clientNum;
-    local_1f0._4_4_ = param_6->hudData;
-    uStack_1e8._0_4_ = param_6->eventSequence;
-    uStack_1e8._4_4_ = param_6->eventParm;
-    EStack_1e0 = param_6->events[0];
-    EStack_1d8 = param_6->events[1];
-    local_1d0 = param_6->events[2];
-    EStack_1c8 = param_6->events[3];
-    uStack_1c0._0_4_ = param_6->index;
-    uStack_1c0._4_4_ = param_6->eventParm2;
-    uStack_1b8._0_4_ = param_6->un;
-    uStack_1b8._4_4_ = (param_6->animInfo).animTime;
-    local_1b0 = *(undefined8 *)&(param_6->animInfo).field1_0x4;
-    DStack_1a8._0_8_ = *(undefined8 *)&param_6->partBits;
-    DStack_1a8._8_8_ = *(undefined8 *)&(param_6->partBits).field_0x8;
-    DStack_1a8._16_8_ = *(undefined8 *)&(param_6->partBits).field_0x10;
-    DStack_1a8._24_8_ = *(undefined8 *)&(param_6->partBits).field_0x18;
-    if (param_3 != 0) {
+    local_280._0_2_ = from->number;
+    local_280._2_2_ = from->otherEntityNum;
+    local_280._4_2_ = from->attackerEntityNum;
+    local_280._6_2_ = from->groundEntityNum;
+    local_280._8_2_ = from->eType;
+    local_280[10] = from->surfType;
+    local_280[0xb] = from->inAltWeaponMode;
+    local_280._12_4_ = (from->lerp).eFlags.m_flags[0];
+    local_280[0x10] = (from->lerp).pos.trType;
+    local_280._17_3_ = *(undefined3 *)&(from->lerp).pos.field_0x1;
+    local_280._20_4_ = (from->lerp).pos.trTime;
+    local_280._24_8_ = *(undefined8 *)&(from->lerp).pos.trDuration;
+    LStack_228._24_8_ = *(undefined8 *)((longlong)&(from->lerp).u + 0x18);
+    unique0x100003f9 = *(undefined8 *)((longlong)&(from->lerp).u + 0x20);
+    uStack_200 = *(undefined8 *)((longlong)&from->staticState + 4);
+    iStack_1f8 = from->time2;
+    iStack_1f4 = from->loopSound;
+    local_280._32_8_ = *(undefined8 *)((longlong)&(from->lerp).pos.trBase + 4);
+    local_280._40_8_ = *(undefined8 *)&(from->lerp).pos.trDelta;
+    local_280._48_8_ = *(undefined8 *)((longlong)&(from->lerp).pos.trDelta + 8);
+    local_280._56_8_ = *(undefined8 *)&(from->lerp).apos.field_0x4;
+    local_280._64_8_ = *(undefined8 *)&(from->lerp).apos.field_0xc;
+    local_280._72_8_ = *(undefined8 *)&(from->lerp).apos.field_0x14;
+    local_280._80_8_ = *(undefined8 *)&(from->lerp).apos.field_0x1c;
+    LStack_228.event._0_4_ = (undefined4)*(uint *)&(from->lerp).u;
+    LStack_228.anonymous.data[1] = *(uint *)((longlong)&(from->lerp).u + 4);
+    LStack_228._8_8_ = *(undefined8 *)((longlong)&(from->lerp).u + 8);
+    LStack_228._16_8_ = *(undefined8 *)((longlong)&(from->lerp).u + 0x10);
+    local_1f0._0_4_ = from->clientNum;
+    local_1f0._4_4_ = from->hudData;
+    uStack_1e8._0_4_ = from->eventSequence;
+    uStack_1e8._4_4_ = from->eventParm;
+    EStack_1e0 = from->events[0];
+    EStack_1d8 = from->events[1];
+    local_1d0 = from->events[2];
+    EStack_1c8 = from->events[3];
+    uStack_1c0._0_4_ = from->index;
+    uStack_1c0._4_4_ = from->eventParm2;
+    uStack_1b8._0_4_ = from->un;
+    uStack_1b8._4_4_ = (from->animInfo).animTime;
+    local_1b0 = *(undefined8 *)&(from->animInfo).field1_0x4;
+    DStack_1a8._0_8_ = *(undefined8 *)&from->partBits;
+    DStack_1a8._8_8_ = *(undefined8 *)&(from->partBits).field_0x8;
+    DStack_1a8._16_8_ = *(undefined8 *)&(from->partBits).field_0x10;
+    DStack_1a8._24_8_ = *(undefined8 *)&(from->partBits).field_0x18;
+    if (timeDeltaFrom != 0) {
       if (local_280._20_4_ != 0) {
-        local_280._20_4_ = local_280._20_4_ + param_3;
+        local_280._20_4_ = local_280._20_4_ + timeDeltaFrom;
       }
       if (local_280._56_4_ != 0) {
-        local_280._56_4_ = local_280._56_4_ + param_3;
+        local_280._56_4_ = local_280._56_4_ + timeDeltaFrom;
       }
       if (iStack_1f8 != 0) {
-        iStack_1f8 = iStack_1f8 + param_3;
+        iStack_1f8 = iStack_1f8 + timeDeltaFrom;
       }
       if ((local_280._8_2_ == ET_MISSILE) && (LStack_228.anonymous.data[2] != 0)) {
         LStack_228.anonymous.data[3] = (int)((ulonglong)LStack_228._8_8_ >> 0x20);
-        LStack_228.anonymous.data[2] = LStack_228.anonymous.data[2] + param_3;
+        LStack_228.anonymous.data[2] = LStack_228.anonymous.data[2] + timeDeltaFrom;
       }
       else if ((LStack_228.anonymous.data[0] == 0) ||
               ((local_280._8_2_ != ET_FIRST && (local_280._8_2_ != 0x91)))) {
         if (local_280._8_2_ == ET_SCRIPTMOVER) {
           if (LStack_228.anonymous.data[4] != 0) {
             LStack_228.anonymous.data[5] = (int)((ulonglong)LStack_228._16_8_ >> 0x20);
-            LStack_228.anonymous.data[4] = LStack_228.anonymous.data[4] + param_3;
+            LStack_228.anonymous.data[4] = LStack_228.anonymous.data[4] + timeDeltaFrom;
           }
           if (LStack_228.anonymous.data[5] != 0) {
-            LStack_228.anonymous.data[5] = LStack_228.anonymous.data[5] + param_3;
+            LStack_228.anonymous.data[5] = LStack_228.anonymous.data[5] + timeDeltaFrom;
           }
         }
       }
       else {
-        LStack_228.anonymous.data[0] = LStack_228.anonymous.data[0] + param_3;
+        LStack_228.anonymous.data[0] = LStack_228.anonymous.data[0] + timeDeltaFrom;
       }
     }
-    if (bVar14) {
+    if (bVar13) {
       MSG_ResetEntityToLowLoD((entityState_t *)local_280);
     }
-    param_6 = (entityState_t *)local_280;
+    from = (entityState_t *)local_280;
   }
   else {
 LAB_14144394f:
     local_2c0 = 0;
-    bVar14 = false;
+    bVar13 = false;
 LAB_141443955:
-    if (param_3 != 0) goto LAB_14144395e;
+    if (timeDeltaFrom != 0) goto LAB_14144395e;
   }
-  if (param_4 != 0) {
-    eVar2 = param_7->eType;
-    uVar3 = param_7->surfType;
-    bVar4 = param_7->inAltWeaponMode;
-    GVar5.m_flags[0] = (param_7->lerp).eFlags.m_flags[0];
-    uVar6._0_1_ = (param_7->lerp).pos.trType;
-    uVar6._1_3_ = *(undefined3 *)&(param_7->lerp).pos.field_0x1;
-    uVar6._4_4_ = (param_7->lerp).pos.trTime;
-    iVar7 = param_7->time2;
-    iVar8 = param_7->loopSound;
-    local_180._0_2_ = param_7->number;
-    local_180._2_2_ = param_7->otherEntityNum;
-    local_180._4_2_ = param_7->attackerEntityNum;
-    local_180._6_2_ = param_7->groundEntityNum;
-    local_180._8_2_ = eVar2;
-    local_180[10] = uVar3;
-    local_180[0xb] = bVar4;
-    local_180._12_4_ = GVar5.m_flags[0];
-    local_180[0x10] = (trType_t)uVar6;
-    local_180._17_3_ = uVar6._1_3_;
-    local_180._20_4_ = uVar6._4_4_;
-    local_180._24_8_ = *(undefined8 *)&(param_7->lerp).pos.trDuration;
-    local_180._56_8_ = *(undefined8 *)&(param_7->lerp).apos.field_0x4;
-    local_180._32_8_ = *(undefined8 *)((longlong)&(param_7->lerp).pos.trBase + 4);
-    local_180._40_8_ = *(undefined8 *)&(param_7->lerp).pos.trDelta;
-    local_180._48_8_ = *(undefined8 *)((longlong)&(param_7->lerp).pos.trDelta + 8);
-    uVar12 = local_180._56_8_;
-    fVar9 = (float)*(uint *)&(param_7->lerp).u;
-    iVar10 = *(uint *)((longlong)&(param_7->lerp).u + 4);
-    local_180._64_8_ = *(undefined8 *)&(param_7->lerp).apos.field_0xc;
-    local_180._72_8_ = *(undefined8 *)&(param_7->lerp).apos.field_0x14;
-    local_180._80_8_ = *(undefined8 *)&(param_7->lerp).apos.field_0x1c;
-    LStack_128.event._0_4_ = (undefined4)fVar9;
-    LStack_128.anonymous.data[1] = iVar10;
-    LStack_128._8_8_ = *(undefined8 *)((longlong)&(param_7->lerp).u + 8);
-    LStack_128._16_8_ = *(undefined8 *)((longlong)&(param_7->lerp).u + 0x10);
-    uVar11 = LStack_128._8_8_;
-    uVar13 = LStack_128._16_8_;
-    LStack_128._24_8_ = *(undefined8 *)((longlong)&(param_7->lerp).u + 0x18);
-    stack0xfffffffffffffef8 = *(undefined8 *)((longlong)&(param_7->lerp).u + 0x20);
-    uStack_100 = *(undefined8 *)((longlong)&param_7->staticState + 4);
-    iStack_f8 = iVar7;
-    iStack_f4 = iVar8;
-    local_f0 = param_7->clientNum;
-    HStack_ec = param_7->hudData;
-    EStack_e8 = param_7->eventSequence;
-    uStack_e4 = param_7->eventParm;
-    EStack_e0 = param_7->events[0];
-    EStack_d8 = param_7->events[1];
-    local_d0 = param_7->events[2];
-    EStack_c8 = param_7->events[3];
-    <Stack_c0 = param_7->index;
-    uStack_bc = param_7->eventParm2;
-    uStack_b8 = param_7->un;
-    iStack_b4 = (param_7->animInfo).animTime;
-    local_b0 = *(undefined8 *)&(param_7->animInfo).field1_0x4;
-    DStack_a8._0_8_ = *(undefined8 *)&param_7->partBits;
-    DStack_a8._8_8_ = *(undefined8 *)&(param_7->partBits).field_0x8;
-    DStack_a8._16_8_ = *(undefined8 *)&(param_7->partBits).field_0x10;
-    DStack_a8._24_8_ = *(undefined8 *)&(param_7->partBits).field_0x18;
-    if (uVar6._4_4_ != 0) {
-      local_180._16_4_ = (undefined4)uVar6;
-      local_180._20_4_ = uVar6._4_4_ + param_4;
+  if (timeDeltaTo != 0) {
+    eVar1 = to->eType;
+    uVar2 = to->surfType;
+    bVar3 = to->inAltWeaponMode;
+    GVar4.m_flags[0] = (to->lerp).eFlags.m_flags[0];
+    uVar5._0_1_ = (to->lerp).pos.trType;
+    uVar5._1_3_ = *(undefined3 *)&(to->lerp).pos.field_0x1;
+    uVar5._4_4_ = (to->lerp).pos.trTime;
+    iVar6 = to->time2;
+    iVar7 = to->loopSound;
+    local_180._0_2_ = to->number;
+    local_180._2_2_ = to->otherEntityNum;
+    local_180._4_2_ = to->attackerEntityNum;
+    local_180._6_2_ = to->groundEntityNum;
+    local_180._8_2_ = eVar1;
+    local_180[10] = uVar2;
+    local_180[0xb] = bVar3;
+    local_180._12_4_ = GVar4.m_flags[0];
+    local_180[0x10] = (trType_t)uVar5;
+    local_180._17_3_ = uVar5._1_3_;
+    local_180._20_4_ = uVar5._4_4_;
+    local_180._24_8_ = *(undefined8 *)&(to->lerp).pos.trDuration;
+    local_180._56_8_ = *(undefined8 *)&(to->lerp).apos.field_0x4;
+    local_180._32_8_ = *(undefined8 *)((longlong)&(to->lerp).pos.trBase + 4);
+    local_180._40_8_ = *(undefined8 *)&(to->lerp).pos.trDelta;
+    local_180._48_8_ = *(undefined8 *)((longlong)&(to->lerp).pos.trDelta + 8);
+    uVar11 = local_180._56_8_;
+    fVar8 = (float)*(uint *)&(to->lerp).u;
+    iVar9 = *(uint *)((longlong)&(to->lerp).u + 4);
+    local_180._64_8_ = *(undefined8 *)&(to->lerp).apos.field_0xc;
+    local_180._72_8_ = *(undefined8 *)&(to->lerp).apos.field_0x14;
+    local_180._80_8_ = *(undefined8 *)&(to->lerp).apos.field_0x1c;
+    LStack_128.event._0_4_ = (undefined4)fVar8;
+    LStack_128.anonymous.data[1] = iVar9;
+    LStack_128._8_8_ = *(undefined8 *)((longlong)&(to->lerp).u + 8);
+    LStack_128._16_8_ = *(undefined8 *)((longlong)&(to->lerp).u + 0x10);
+    uVar10 = LStack_128._8_8_;
+    uVar12 = LStack_128._16_8_;
+    LStack_128._24_8_ = *(undefined8 *)((longlong)&(to->lerp).u + 0x18);
+    stack0xfffffffffffffef8 = *(undefined8 *)((longlong)&(to->lerp).u + 0x20);
+    uStack_100 = *(undefined8 *)((longlong)&to->staticState + 4);
+    iStack_f8 = iVar6;
+    iStack_f4 = iVar7;
+    local_f0 = to->clientNum;
+    HStack_ec = to->hudData;
+    EStack_e8 = to->eventSequence;
+    uStack_e4 = to->eventParm;
+    EStack_e0 = to->events[0];
+    EStack_d8 = to->events[1];
+    local_d0 = to->events[2];
+    EStack_c8 = to->events[3];
+    <Stack_c0 = to->index;
+    uStack_bc = to->eventParm2;
+    uStack_b8 = to->un;
+    iStack_b4 = (to->animInfo).animTime;
+    local_b0 = *(undefined8 *)&(to->animInfo).field1_0x4;
+    DStack_a8._0_8_ = *(undefined8 *)&to->partBits;
+    DStack_a8._8_8_ = *(undefined8 *)&(to->partBits).field_0x8;
+    DStack_a8._16_8_ = *(undefined8 *)&(to->partBits).field_0x10;
+    DStack_a8._24_8_ = *(undefined8 *)&(to->partBits).field_0x18;
+    if (uVar5._4_4_ != 0) {
+      local_180._16_4_ = (undefined4)uVar5;
+      local_180._20_4_ = uVar5._4_4_ + timeDeltaTo;
     }
     if (local_180._56_4_ != 0) {
-      local_180._56_4_ = local_180._56_4_ + param_4;
-      uVar12 = local_180._56_8_;
+      local_180._56_4_ = local_180._56_4_ + timeDeltaTo;
+      uVar11 = local_180._56_8_;
     }
-    local_180._56_8_ = uVar12;
-    if (iVar7 != 0) {
-      iStack_f8 = iVar7 + param_4;
+    local_180._56_8_ = uVar11;
+    if (iVar6 != 0) {
+      iStack_f8 = iVar6 + timeDeltaTo;
     }
-    if ((eVar2 == ET_MISSILE) && (LStack_128.anonymous.data[2] != 0)) {
+    if ((eVar1 == ET_MISSILE) && (LStack_128.anonymous.data[2] != 0)) {
       LStack_128.anonymous.data[3] = (int)((ulonglong)LStack_128._8_8_ >> 0x20);
-      LStack_128.anonymous.data[2] = LStack_128.anonymous.data[2] + param_4;
+      LStack_128.anonymous.data[2] = LStack_128.anonymous.data[2] + timeDeltaTo;
     }
     else {
-      LStack_128._8_8_ = uVar11;
-      if ((fVar9 == 0.0) || ((eVar2 != ET_FIRST && (eVar2 != 0x91)))) {
-        if (eVar2 == ET_SCRIPTMOVER) {
+      LStack_128._8_8_ = uVar10;
+      if ((fVar8 == 0.0) || ((eVar1 != ET_FIRST && (eVar1 != 0x91)))) {
+        if (eVar1 == ET_SCRIPTMOVER) {
           if (LStack_128.anonymous.data[4] != 0) {
             LStack_128.anonymous.data[5] = (int)((ulonglong)LStack_128._16_8_ >> 0x20);
-            LStack_128.anonymous.data[4] = LStack_128.anonymous.data[4] + param_4;
-            uVar13 = LStack_128._16_8_;
+            LStack_128.anonymous.data[4] = LStack_128.anonymous.data[4] + timeDeltaTo;
+            uVar12 = LStack_128._16_8_;
           }
-          LStack_128._16_8_ = uVar13;
+          LStack_128._16_8_ = uVar12;
           if (LStack_128.anonymous.data[5] != 0) {
-            LStack_128.anonymous.data[5] = LStack_128.anonymous.data[5] + param_4;
+            LStack_128.anonymous.data[5] = LStack_128.anonymous.data[5] + timeDeltaTo;
           }
         }
       }
       else {
-        LStack_128.anonymous.data[0] = (int)fVar9 + param_4;
+        LStack_128.anonymous.data[0] = (int)fVar8 + timeDeltaTo;
       }
     }
-    param_7 = (entityState_t *)local_180;
+    to = (entityState_t *)local_180;
   }
-  if (((param_7->clientLinkInfo).parentId == 0) && ((param_6->clientLinkInfo).parentId != 0)) {
-    bVar14 = true;
+  if (((to->clientLinkInfo).parentId == 0) && ((from->clientLinkInfo).parentId != 0)) {
+    bVar13 = true;
   }
   else {
-    bVar14 = false;
+    bVar13 = false;
   }
-  param_1->entJustUnlinked = bVar14;
-  if ((((param_9) || (local_2c0 != 0)) || (bVar14 != false)) ||
-     ((param_6 == (entityState_t *)0x0 || (iVar18 = memcmp(param_6,param_7,0xf8), iVar18 != 0)))) {
+  snapInfo->entJustUnlinked = bVar13;
+  if ((((force) || (local_2c0 != 0)) || (bVar13 != false)) ||
+     ((from == (entityState_t *)0x0 || (iVar17 = memcmp(from,to,0xf8), iVar17 != 0)))) {
     MSG_WriteEntityDeltaForEType
-              (param_1,param_2,param_5,eVar1,param_6,param_7,param_8,(uint)(local_2c0 | param_9));
+              (snapInfo,msg,time,eType,from,to,outHeader,(uint)(local_2c0 | force));
   }
-  else if (param_8 != (ServerEntityHeader *)0x0) {
-    param_8->m_flags = param_8->m_flags | (SKIP_HIGH_LOD|SKIP_LOW_LOD);
+  else if (outHeader != (ServerEntityHeader *)0x0) {
+    outHeader->m_flags = outHeader->m_flags | (SKIP_HIGH_LOD|SKIP_LOW_LOD);
   }
 LAB_141443c40:
   Profile_EndInternal((double *)0x0);
@@ -4837,8 +4821,8 @@ LAB_141443c40:
 
 void __cdecl
 MSG_WriteDeltaArchivedEntity
-          (SnapshotInfo *param_1,msg_t *param_2,int param_3,entityState_t *param_4,
-          entityState_t *param_5,char *param_6,char *param_7,uint param_8)
+          (SnapshotInfo *snapInfo,msg_t *msg,int time,entityState_t *from,entityState_t *to,
+          char *fromClientMask,char *toClientMask,uint clientMaskSize)
 
 {
   bool bVar1;
@@ -4846,33 +4830,33 @@ MSG_WriteDeltaArchivedEntity
   NetFieldLoD NVar3;
   int iVar4;
   
-  if (param_2->readOnly != 0) {
+  if (msg->readOnly != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",
                        0x108a,ASSERT_TYPE_ASSERT,"( !msg->readOnly )","%s");
   }
-  if (param_1->archived == false) {
+  if (snapInfo->archived == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",
                        0x108b,ASSERT_TYPE_ASSERT,"( snapInfo->archived )","%s");
   }
-  if (param_5 == (entityState_t *)0x0) {
+  if (to == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",
                        0x108c,ASSERT_TYPE_ASSERT,"( to != 0 )","%s");
   }
-  PVar2 = MSG_GetPacketEntityTypeForEType(param_5->eType);
-  param_1->packetEntityType = PVar2;
-  if (param_4 != (entityState_t *)0x0) {
-    SV_MsgMP_ValidateEntityState(param_4);
+  PVar2 = MSG_GetPacketEntityTypeForEType(to->eType);
+  snapInfo->packetEntityType = PVar2;
+  if (from != (entityState_t *)0x0) {
+    SV_MsgMP_ValidateEntityState(from);
   }
-  SV_MsgMP_ValidateEntityState(param_5);
-  if (param_1->sendNetfieldLoDBit != false) {
+  SV_MsgMP_ValidateEntityState(to);
+  if (snapInfo->sendNetfieldLoDBit != false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",
                        0x10a0,ASSERT_TYPE_ASSERT,"( snapInfo->sendNetfieldLoDBit == false )","%s");
   }
-  NVar3 = SV_SnapshotMP_GetNewEntityLoD(param_1,(int)param_5->number);
+  NVar3 = SV_SnapshotMP_GetNewEntityLoD(snapInfo,(int)to->number);
   if (NVar3 != NetFieldLoD_High) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",
@@ -4880,7 +4864,7 @@ MSG_WriteDeltaArchivedEntity
                        "( SV_SnapshotMP_GetNewEntityLoD( snapInfo, to->number ) == NetFieldLoD_High )"
                        ,"%s");
   }
-  NVar3 = SV_SnapshotMP_GetOldEntityLoD(param_1,(int)param_5->number);
+  NVar3 = SV_SnapshotMP_GetOldEntityLoD(snapInfo,(int)to->number);
   if (NVar3 != NetFieldLoD_High) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",
@@ -4888,20 +4872,19 @@ MSG_WriteDeltaArchivedEntity
                        "( SV_SnapshotMP_GetOldEntityLoD( snapInfo, to->number ) == NetFieldLoD_High )"
                        ,"%s");
   }
-  if (((param_1->fromBaseline == false) && ((param_5->clientLinkInfo).parentId == 0)) &&
-     ((param_4->clientLinkInfo).parentId != 0)) {
+  if (((snapInfo->fromBaseline == false) && ((to->clientLinkInfo).parentId == 0)) &&
+     ((from->clientLinkInfo).parentId != 0)) {
     bVar1 = true;
   }
   else {
     bVar1 = false;
   }
-  param_1->entJustUnlinked = bVar1;
-  MSG_WriteEntityDeltaForEType
-            (param_1,param_2,param_3,param_5->eType,param_4,param_5,(ServerEntityHeader *)0x0,1);
-  iVar4 = memcmp(param_6,param_7,(ulonglong)param_8);
-  MSG_WriteBool(param_2,iVar4 != 0);
+  snapInfo->entJustUnlinked = bVar1;
+  MSG_WriteEntityDeltaForEType(snapInfo,msg,time,to->eType,from,to,(ServerEntityHeader *)0x0,1);
+  iVar4 = memcmp(fromClientMask,toClientMask,(ulonglong)clientMaskSize);
+  MSG_WriteBool(msg,iVar4 != 0);
   if (iVar4 != 0) {
-    MSG_WriteData(param_2,param_7,param_8);
+    MSG_WriteData(msg,toClientMask,clientMaskSize);
   }
   return;
 }
@@ -4927,54 +4910,54 @@ MSG_WriteDeltaArchivedEntity
 
 void __cdecl
 MSG_WriteDeltaClient
-          (SnapshotInfo *param_1,msg_t *param_2,int param_3,clientState_t *param_4,
-          clientState_t *param_5,int param_6,int param_7)
+          (SnapshotInfo *snapInfo,msg_t *msg,int time,clientState_t *from,clientState_t *to,
+          int writeIndex,int force)
 
 {
-  uint uVar1;
-  NetField *pNVar2;
-  uint uVar3;
-  int iVar4;
+  uint numFields;
+  NetField *stateFields;
+  uint indexBits;
+  int iVar1;
   undefined1 auStackY_278 [32];
   clientState_t local_1f8;
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_278;
-  if (param_2->readOnly != 0) {
+  if (msg->readOnly != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",
                        0x10cc,ASSERT_TYPE_ASSERT,"( !msg->readOnly )","%s");
   }
-  uVar3 = ComCharacterLimits::GetClientBits();
-  if (param_4 == (clientState_t *)0x0) {
-    param_4 = &local_1f8;
+  indexBits = ComCharacterLimits::GetClientBits();
+  if (from == (clientState_t *)0x0) {
+    from = &local_1f8;
     memset(&local_1f8,0,0x198);
   }
-  param_1->packetEntityType = ANALYZE_DATATYPE_ENTITYTYPE_CLIENTSTATE;
-  if (param_5 == (clientState_t *)0x0) {
-    if (param_6 == 0) {
+  snapInfo->packetEntityType = ANALYZE_DATATYPE_ENTITYTYPE_CLIENTSTATE;
+  if (to == (clientState_t *)0x0) {
+    if (writeIndex == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",
                          0x10db,ASSERT_TYPE_ASSERT,"(writeIndex)","%s");
     }
-    MSG_WriteEntityRemoval(param_1,param_2,(uchar *)param_4,uVar3,4,(ServerEntityHeader *)0x0,true);
+    MSG_WriteEntityRemoval(snapInfo,msg,(uchar *)from,indexBits,4,(ServerEntityHeader *)0x0,true);
   }
   else {
-    iVar4 = g_newNetFieldList[0]->skippedNetfieldBits;
-    uVar1 = g_newNetFieldList[0]->count;
-    pNVar2 = g_newNetFieldList[0]->array;
-    if (param_1 == (SnapshotInfo *)0x0) {
+    iVar1 = g_newNetFieldList[0]->skippedNetfieldBits;
+    numFields = g_newNetFieldList[0]->count;
+    stateFields = g_newNetFieldList[0]->array;
+    if (snapInfo == (SnapshotInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",
                          0x11e5,ASSERT_TYPE_ASSERT,"( outSnapInfo )","%s");
     }
-    param_1->fieldChanges = orderInfo.clientState;
-    param_1->fieldChangesCount = 0x76;
-    iVar4 = MSG_WriteDeltaStruct
-                      (param_1,param_2,param_3,(uchar *)param_4,(uchar *)param_5,param_7,param_6,
-                       uVar1,uVar3,4,pNVar2,iVar4,(ServerEntityHeader *)0x0);
-    if ((iVar4 != 0) && (param_1->archived == false)) {
-      SV_LogSnapshotContent(param_1->clientNum,"Client state delta for client %i took %i bits\n");
+    snapInfo->fieldChanges = orderInfo.clientState;
+    snapInfo->fieldChangesCount = 0x76;
+    iVar1 = MSG_WriteDeltaStruct
+                      (snapInfo,msg,time,(uchar *)from,(uchar *)to,force,writeIndex,numFields,
+                       indexBits,4,stateFields,iVar1,(ServerEntityHeader *)0x0);
+    if ((iVar1 != 0) && (snapInfo->archived == false)) {
+      SV_LogSnapshotContent(snapInfo->clientNum,"Client state delta for client %i took %i bits\n");
     }
   }
   return;
@@ -4999,31 +4982,31 @@ MSG_WriteDeltaClient
 /* WARNING: Enum "PacketEntityType_e": Some values do not have unique names */
 
 void __cdecl
-MSG_WriteDeltaAgent(SnapshotInfo *param_1,msg_t *param_2,int param_3,agentState_s *param_4,
-                   agentState_s *param_5,int param_6,int param_7)
+MSG_WriteDeltaAgent(SnapshotInfo *snapInfo,msg_t *msg,int time,agentState_s *from,agentState_s *to,
+                   int writeIndex,int force)
 
 {
-  uint uVar1;
-  NetField *pNVar2;
-  uint uVar3;
-  NetFieldList *pNVar4;
-  int iVar5;
+  uint numFields;
+  NetField *stateFields;
+  uint indexBits;
+  NetFieldList *pNVar1;
+  int iVar2;
   undefined1 auStackY_1b8 [32];
   agentState_s local_148;
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_1b8;
-  if (param_2->readOnly != 0) {
+  if (msg->readOnly != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",
                        0x110a,ASSERT_TYPE_ASSERT,"( !msg->readOnly )","%s");
   }
-  if (param_4 == (agentState_s *)0x0) {
-    param_4 = &local_148;
+  if (from == (agentState_s *)0x0) {
+    from = &local_148;
     memset(&local_148,0,0xfc);
   }
-  pNVar4 = g_newNetFieldList[1];
-  uVar3 = ComCharacterLimits::ms_gameData.m_agentBits;
+  pNVar1 = g_newNetFieldList[1];
+  indexBits = ComCharacterLimits::ms_gameData.m_agentBits;
   if (ComCharacterLimits::ms_isGameDataValid == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h",0x5d,
@@ -5034,28 +5017,28 @@ MSG_WriteDeltaAgent(SnapshotInfo *param_1,msg_t *param_2,int param_3,agentState_
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h",0x5e,
                        ASSERT_TYPE_ASSERT,"(ms_gameData.m_agentBits > 0)","%s");
   }
-  if (param_5 == (agentState_s *)0x0) {
-    if (param_6 == 0) {
+  if (to == (agentState_s *)0x0) {
+    if (writeIndex == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",
                          0x1116,ASSERT_TYPE_ASSERT,"(writeIndex)","%s");
     }
     MSG_WriteEntityRemoval
-              (param_1,param_2,(uchar *)param_4,ComCharacterLimits::ms_gameData.m_agentBits,2,
+              (snapInfo,msg,(uchar *)from,ComCharacterLimits::ms_gameData.m_agentBits,2,
                (ServerEntityHeader *)0x0,true);
   }
   else {
-    param_1->packetEntityType = ANALYZE_DATATYPE_ENTITYTYPE_AGENTSTATE;
-    param_1->fieldChangesCount = 0x5a;
-    iVar5 = pNVar4->skippedNetfieldBits;
-    pNVar2 = pNVar4->array;
-    uVar1 = pNVar4->count;
-    param_1->fieldChanges = orderInfo.agentState;
-    iVar5 = MSG_WriteDeltaStruct
-                      (param_1,param_2,param_3,(uchar *)param_4,(uchar *)param_5,param_7,param_6,
-                       uVar1,uVar3,2,pNVar2,iVar5,(ServerEntityHeader *)0x0);
-    if ((iVar5 != 0) && (param_1->archived == false)) {
-      SV_LogSnapshotContent(param_1->clientNum,"Agent state delta for agent %i - %i bits\n");
+    snapInfo->packetEntityType = ANALYZE_DATATYPE_ENTITYTYPE_AGENTSTATE;
+    snapInfo->fieldChangesCount = 0x5a;
+    iVar2 = pNVar1->skippedNetfieldBits;
+    stateFields = pNVar1->array;
+    numFields = pNVar1->count;
+    snapInfo->fieldChanges = orderInfo.agentState;
+    iVar2 = MSG_WriteDeltaStruct
+                      (snapInfo,msg,time,(uchar *)from,(uchar *)to,force,writeIndex,numFields,
+                       indexBits,2,stateFields,iVar2,(ServerEntityHeader *)0x0);
+    if ((iVar2 != 0) && (snapInfo->archived == false)) {
+      SV_LogSnapshotContent(snapInfo->clientNum,"Agent state delta for agent %i - %i bits\n");
     }
   }
   return;
@@ -5074,52 +5057,52 @@ MSG_WriteDeltaAgent(SnapshotInfo *param_1,msg_t *param_2,int param_3,agentState_
 
 void __cdecl
 MSG_WriteDeltaEntityLoD
-          (SnapshotInfo *param_1,msg_t *param_2,clientLoDInfo_t *param_3,EntityLoDs *param_4,
-          int param_5)
+          (SnapshotInfo *snapInfo,msg_t *msg,clientLoDInfo_t *fromLoD,EntityLoDs *entityLoDBits,
+          int clientIndex)
 
 {
   bool bVar1;
-  uint uVar2;
+  uint indexBits;
+  int iVar2;
   int iVar3;
-  int iVar4;
-  EntityLoDs *pEVar5;
-  longlong lVar6;
+  EntityLoDs *pEVar4;
+  longlong lVar5;
   
-  if (param_4 == (EntityLoDs *)0x0) {
+  if (entityLoDBits == (EntityLoDs *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",
                        0x1139,ASSERT_TYPE_ASSERT,"( entityLoDBits != nullptr )","%s");
   }
-  MSG_WriteBit1(param_2);
-  uVar2 = ComCharacterLimits::GetClientBits();
-  MSG_WriteEntityIndex(param_1,param_2,param_5,uVar2);
-  iVar3 = MSG_GetUsedBitCount(param_2);
-  MSG_WriteBit1(param_2);
+  MSG_WriteBit1(msg);
+  indexBits = ComCharacterLimits::GetClientBits();
+  MSG_WriteEntityIndex(snapInfo,msg,clientIndex,indexBits);
+  iVar2 = MSG_GetUsedBitCount(msg);
+  MSG_WriteBit1(msg);
   bVar1 = false;
-  lVar6 = 0x40;
-  pEVar5 = param_4;
+  lVar5 = 0x40;
+  pEVar4 = entityLoDBits;
   do {
-    if (param_3 == (clientLoDInfo_t *)0x0) {
-      iVar4 = -1;
+    if (fromLoD == (clientLoDInfo_t *)0x0) {
+      iVar3 = -1;
     }
     else {
-      iVar4 = *(int *)((longlong)param_3 + (4 - (longlong)param_4) + (longlong)pEVar5);
+      iVar3 = *(int *)((longlong)fromLoD + (4 - (longlong)entityLoDBits) + (longlong)pEVar4);
     }
-    if (iVar4 == *(int *)pEVar5) {
-      MSG_WriteBit0(param_2);
+    if (iVar3 == *(int *)pEVar4) {
+      MSG_WriteBit0(msg);
     }
     else {
-      MSG_WriteBit1(param_2);
-      MSG_WriteLong(param_2,*(int *)pEVar5);
+      MSG_WriteBit1(msg);
+      MSG_WriteLong(msg,*(int *)pEVar4);
       bVar1 = true;
     }
-    pEVar5 = (EntityLoDs *)&pEVar5->field_0x4;
-    lVar6 = lVar6 + -1;
-  } while (lVar6 != 0);
+    pEVar4 = (EntityLoDs *)&pEVar4->field_0x4;
+    lVar5 = lVar5 + -1;
+  } while (lVar5 != 0);
   if (!bVar1) {
-    param_2->bit = iVar3;
-    param_2->cursize = iVar3 + 7 >> 3;
-    MSG_WriteBit0(param_2);
+    msg->bit = iVar2;
+    msg->cursize = iVar2 + 7 >> 3;
+    MSG_WriteBit0(msg);
   }
   return;
 }
@@ -5143,200 +5126,200 @@ MSG_WriteDeltaEntityLoD
 
 void __cdecl
 MSG_WriteDeltaHudElems
-          (SnapshotInfo *param_1,msg_t *param_2,int param_3,hudelem_t *param_4,hudelem_t *param_5,
-          int param_6,int param_7)
+          (SnapshotInfo *snapInfo,msg_t *msg,int time,hudelem_t *from,hudelem_t *to,int count,
+          int hudelemIndexBits)
 
 {
-  undefined1 (*pauVar1) [16];
-  undefined1 (*pauVar2) [16];
-  PacketEntityType_e PVar3;
-  uint uVar4;
-  NetField *pNVar5;
-  undefined1 auVar6 [16];
-  byte bVar7;
-  bool bVar8;
-  uint uVar9;
-  hudelem_t *phVar10;
-  longlong lVar11;
-  int iVar12;
+  undefined1 (*second) [16];
+  undefined1 (*first) [16];
+  PacketEntityType_e PVar1;
+  uint uVar2;
+  NetField *pNVar3;
+  undefined1 auVar4 [16];
+  byte bVar5;
+  bool bVar6;
+  uint uVar7;
+  hudelem_t *phVar8;
+  longlong lVar9;
+  int iVar10;
+  uint fieldNum;
+  ulonglong uVar11;
+  ulonglong uVar12;
   uint uVar13;
-  ulonglong uVar14;
-  ulonglong uVar15;
-  uint uVar16;
-  int *piVar17;
-  int iVar18;
+  int *piVar14;
+  int iVar15;
   int local_res8;
   int local_78;
   
-  if (param_2->readOnly != 0) {
+  if (msg->readOnly != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",
                        0x1181,ASSERT_TYPE_ASSERT,"( !msg->readOnly )","%s");
   }
-  if ((param_6 != 0xf) && (param_6 != 0x1e)) {
+  if ((count != 0xf) && (count != 0x1e)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",
                        0x1182,ASSERT_TYPE_ASSERT,"( count == 15 || count == 30 )","%s");
   }
-  PVar3 = param_1->packetEntityType;
-  iVar18 = 0;
-  param_1->packetEntityType = ANALYZE_DATATYPE_ENTITYTYPE_HUDELEM;
+  PVar1 = snapInfo->packetEntityType;
+  iVar15 = 0;
+  snapInfo->packetEntityType = ANALYZE_DATATYPE_ENTITYTYPE_HUDELEM;
   local_res8 = 0;
-  if (0 < param_6) {
-    lVar11 = 0;
-    phVar10 = param_5;
+  if (0 < count) {
+    lVar9 = 0;
+    phVar8 = to;
     do {
-      local_res8 = iVar18;
-      if (phVar10->type == HE_TYPE_FREE) break;
-      iVar18 = iVar18 + 1;
-      lVar11 = lVar11 + 1;
-      phVar10 = phVar10 + 1;
-      local_res8 = iVar18;
-    } while (lVar11 < param_6);
+      local_res8 = iVar15;
+      if (phVar8->type == HE_TYPE_FREE) break;
+      iVar15 = iVar15 + 1;
+      lVar9 = lVar9 + 1;
+      phVar8 = phVar8 + 1;
+      local_res8 = iVar15;
+    } while (lVar9 < count);
   }
-  MSG_WriteBits(param_2,(longlong)local_res8,param_7);
+  MSG_WriteBits(msg,(longlong)local_res8,hudelemIndexBits);
   local_78 = 0;
-  iVar18 = g_newNetFieldList[7]->skippedNetfieldBits;
-  uVar4 = g_newNetFieldList[7]->count;
-  pNVar5 = g_newNetFieldList[7]->array;
+  iVar15 = g_newNetFieldList[7]->skippedNetfieldBits;
+  uVar2 = g_newNetFieldList[7]->count;
+  pNVar3 = g_newNetFieldList[7]->array;
   if (local_res8 < 1) {
-    param_1->packetEntityType = PVar3;
+    snapInfo->packetEntityType = PVar1;
   }
   else {
-    piVar17 = &param_4->alignOrg;
-    lVar11 = (longlong)param_5 - (longlong)param_4;
+    piVar14 = &from->alignOrg;
+    lVar9 = (longlong)to - (longlong)from;
     do {
-      if ((*piVar17 & 0xfffffff0U) != 0) {
+      if ((*piVar14 & 0xfffffff0U) != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",
                            0x119b,ASSERT_TYPE_ASSERT,"( ( !(from[i].alignOrg & ~15) ) )",
                            "( from[i].alignOrg ) = %i");
       }
-      if ((*(uint *)(lVar11 + (longlong)piVar17) & 0xfffffff0) != 0) {
+      if ((*(uint *)(lVar9 + (longlong)piVar14) & 0xfffffff0) != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",
                            0x119c,ASSERT_TYPE_ASSERT,"( ( !(to[i].alignOrg & ~15) ) )",
                            "( from[i].alignOrg ) = %i");
       }
-      if ((((*piVar17 & 0xcU) != 0) && (bVar7 = (byte)*piVar17, (bVar7 & 0xc) != 4)) &&
-         ((bVar7 & 0xc) != 8)) {
+      if ((((*piVar14 & 0xcU) != 0) && (bVar5 = (byte)*piVar14, (bVar5 & 0xc) != 4)) &&
+         ((bVar5 & 0xc) != 8)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",
                            0x119f,ASSERT_TYPE_ASSERT,
                            "( ( alignX == 0 || alignX == 1 || alignX == 2 ) )",
                            "( from[i].alignOrg ) = %i");
       }
-      if (2 < ((byte)*piVar17 & 3)) {
+      if (2 < ((byte)*piVar14 & 3)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",
                            0x11a2,ASSERT_TYPE_ASSERT,
                            "( ( alignY == 0 || alignY == 1 || alignY == 2 ) )",
                            "( from[i].alignOrg ) = %i");
       }
-      if ((((*(uint *)(lVar11 + (longlong)piVar17) & 0xc) != 0) &&
-          (bVar7 = (byte)*(uint *)(lVar11 + (longlong)piVar17), (bVar7 & 0xc) != 4)) &&
-         ((bVar7 & 0xc) != 8)) {
+      if ((((*(uint *)(lVar9 + (longlong)piVar14) & 0xc) != 0) &&
+          (bVar5 = (byte)*(uint *)(lVar9 + (longlong)piVar14), (bVar5 & 0xc) != 4)) &&
+         ((bVar5 & 0xc) != 8)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",
                            0x11a5,ASSERT_TYPE_ASSERT,
                            "( ( alignX == 0 || alignX == 1 || alignX == 2 ) )",
                            "( to[i].alignOrg ) = %i");
       }
-      if (2 < ((byte)*(undefined4 *)(lVar11 + (longlong)piVar17) & 3)) {
+      if (2 < ((byte)*(undefined4 *)(lVar9 + (longlong)piVar14) & 3)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",
                            0x11a8,ASSERT_TYPE_ASSERT,
                            "( ( alignY == 0 || alignY == 1 || alignY == 2 ) )",
                            "( to[i].alignOrg ) = %i");
       }
-      uVar14 = 0;
-      uVar15 = 0xffffffff;
-      uVar9 = 0xffffffff;
-      if (0 < (int)uVar4) {
+      uVar11 = 0;
+      uVar12 = 0xffffffff;
+      uVar7 = 0xffffffff;
+      if (0 < (int)uVar2) {
         do {
-          uVar16 = (uint)pNVar5[uVar14].size;
-          pauVar2 = (undefined1 (*) [16])
-                    (((ulonglong)pNVar5[uVar14].offset - 0x38) + (longlong)piVar17);
-          pauVar1 = (undefined1 (*) [16])
-                    ((longlong)piVar17 + (ulonglong)pNVar5[uVar14].offset + lVar11 + -0x38);
-          uVar9 = (uVar16 ^ (int)uVar16 >> 0x1f) - ((int)uVar16 >> 0x1f);
-          if (((0x10 < uVar9) ||
-              (auVar6 = vpcmpeqb_avx(*pauVar1,*pauVar2), uVar9 = (1 << ((byte)uVar9 & 0x1f)) - 1,
-              ((ushort)((ushort)(SUB161(auVar6 >> 7,0) & 1) |
-                        (ushort)(SUB161(auVar6 >> 0xf,0) & 1) << 1 |
-                        (ushort)(SUB161(auVar6 >> 0x17,0) & 1) << 2 |
-                        (ushort)(SUB161(auVar6 >> 0x1f,0) & 1) << 3 |
-                        (ushort)(SUB161(auVar6 >> 0x27,0) & 1) << 4 |
-                        (ushort)(SUB161(auVar6 >> 0x2f,0) & 1) << 5 |
-                        (ushort)(SUB161(auVar6 >> 0x37,0) & 1) << 6 |
-                        (ushort)(SUB161(auVar6 >> 0x3f,0) & 1) << 7 |
-                        (ushort)(SUB161(auVar6 >> 0x47,0) & 1) << 8 |
-                        (ushort)(SUB161(auVar6 >> 0x4f,0) & 1) << 9 |
-                        (ushort)(SUB161(auVar6 >> 0x57,0) & 1) << 10 |
-                        (ushort)(SUB161(auVar6 >> 0x5f,0) & 1) << 0xb |
-                        (ushort)(SUB161(auVar6 >> 0x67,0) & 1) << 0xc |
-                        (ushort)(SUB161(auVar6 >> 0x6f,0) & 1) << 0xd |
-                        (ushort)(SUB161(auVar6 >> 0x77,0) & 1) << 0xe |
-                       (ushort)(byte)(auVar6[0xf] >> 7) << 0xf) & uVar9) != uVar9)) &&
-             (bVar8 = MSG_ValuesAreEqualPost(pauVar2,pauVar1,(int)pNVar5[uVar14].bits,uVar16),
-             !bVar8)) {
-            if ((param_1->archived == false) && ((msg_hudelemspew->current).enabled != false)) {
-              MSG_GetBitCount((bool *)&param_6,(uchar *)param_4,
-                              (uchar *)(lVar11 + (longlong)param_4),pNVar5 + uVar14);
+          uVar13 = (uint)pNVar3[uVar11].size;
+          first = (undefined1 (*) [16])
+                  (((ulonglong)pNVar3[uVar11].offset - 0x38) + (longlong)piVar14);
+          second = (undefined1 (*) [16])
+                   ((longlong)piVar14 + (ulonglong)pNVar3[uVar11].offset + lVar9 + -0x38);
+          uVar7 = (uVar13 ^ (int)uVar13 >> 0x1f) - ((int)uVar13 >> 0x1f);
+          if (((0x10 < uVar7) ||
+              (auVar4 = vpcmpeqb_avx(*second,*first), uVar7 = (1 << ((byte)uVar7 & 0x1f)) - 1,
+              ((ushort)((ushort)(SUB161(auVar4 >> 7,0) & 1) |
+                        (ushort)(SUB161(auVar4 >> 0xf,0) & 1) << 1 |
+                        (ushort)(SUB161(auVar4 >> 0x17,0) & 1) << 2 |
+                        (ushort)(SUB161(auVar4 >> 0x1f,0) & 1) << 3 |
+                        (ushort)(SUB161(auVar4 >> 0x27,0) & 1) << 4 |
+                        (ushort)(SUB161(auVar4 >> 0x2f,0) & 1) << 5 |
+                        (ushort)(SUB161(auVar4 >> 0x37,0) & 1) << 6 |
+                        (ushort)(SUB161(auVar4 >> 0x3f,0) & 1) << 7 |
+                        (ushort)(SUB161(auVar4 >> 0x47,0) & 1) << 8 |
+                        (ushort)(SUB161(auVar4 >> 0x4f,0) & 1) << 9 |
+                        (ushort)(SUB161(auVar4 >> 0x57,0) & 1) << 10 |
+                        (ushort)(SUB161(auVar4 >> 0x5f,0) & 1) << 0xb |
+                        (ushort)(SUB161(auVar4 >> 0x67,0) & 1) << 0xc |
+                        (ushort)(SUB161(auVar4 >> 0x6f,0) & 1) << 0xd |
+                        (ushort)(SUB161(auVar4 >> 0x77,0) & 1) << 0xe |
+                       (ushort)(byte)(auVar4[0xf] >> 7) << 0xf) & uVar7) != uVar7)) &&
+             (bVar6 = MSG_ValuesAreEqualPost(first,second,(int)pNVar3[uVar11].bits,uVar13), !bVar6))
+          {
+            if ((snapInfo->archived == false) && ((msg_hudelemspew->current).enabled != false)) {
+              MSG_GetBitCount((bool *)&count,(uchar *)from,(uchar *)(lVar9 + (longlong)from),
+                              pNVar3 + uVar11);
               Com_Printf(0xf,
                          "Hudelem write delta %d/%d type %x client %d field %d (%s) from 0x%x to 0x%x bits%s %d\n"
                         );
             }
-            SV_TrackFieldChange(param_1->clientNum,param_1->packetEntityType,(int)uVar14,
-                                param_5->targetEntNum);
-            uVar15 = uVar14;
+            SV_TrackFieldChange(snapInfo->clientNum,snapInfo->packetEntityType,(int)uVar11,
+                                to->targetEntNum);
+            uVar12 = uVar11;
           }
-          uVar9 = (uint)uVar15;
-          uVar16 = (int)uVar14 + 1;
-          uVar14 = (ulonglong)uVar16;
-        } while ((int)uVar16 < (int)uVar4);
+          uVar7 = (uint)uVar12;
+          uVar13 = (int)uVar11 + 1;
+          uVar11 = (ulonglong)uVar13;
+        } while ((int)uVar13 < (int)uVar2);
       }
-      iVar12 = uVar9 + 1;
-      if ((iVar12 < 0) || ((int)uVar4 < iVar12)) {
+      iVar10 = uVar7 + 1;
+      if ((iVar10 < 0) || ((int)uVar2 < iVar10)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",
                            0x11c4,ASSERT_TYPE_ASSERT,
                            "( ( lc+1 >= 0 && lc+1 <= static_cast<int>( numFields ) ) )",
                            "( lc ) = %i");
       }
-      MSG_WriteBits(param_2,(longlong)iVar12,6);
-      uVar13 = 0;
-      param_1->fieldChangesCount = 0x2e;
-      uVar16 = 0xffffffff;
-      param_1->fieldChanges = orderInfo.hudElem;
-      if (-1 < (int)uVar9) {
+      MSG_WriteBits(msg,(longlong)iVar10,6);
+      fieldNum = 0;
+      snapInfo->fieldChangesCount = 0x2e;
+      uVar13 = 0xffffffff;
+      snapInfo->fieldChanges = orderInfo.hudElem;
+      if (-1 < (int)uVar7) {
         do {
-          bVar8 = MSG_WriteDeltaField(param_1,param_2,param_3,(uchar *)param_4,
-                                      (uchar *)(lVar11 + (longlong)param_4),pNVar5 + uVar13,uVar13,
-                                      false,true,uVar16,iVar18,true,(ServerEntityHeader *)0x0);
-          if (bVar8) {
-            uVar16 = uVar13;
+          bVar6 = MSG_WriteDeltaField(snapInfo,msg,time,(uchar *)from,
+                                      (uchar *)(lVar9 + (longlong)from),pNVar3 + fieldNum,fieldNum,
+                                      false,true,uVar13,iVar15,true,(ServerEntityHeader *)0x0);
+          if (bVar6) {
+            uVar13 = fieldNum;
           }
-          uVar13 = uVar13 + 1;
-        } while ((int)uVar13 <= (int)uVar9);
+          fieldNum = fieldNum + 1;
+        } while ((int)fieldNum <= (int)uVar7);
       }
-      if (uVar16 != uVar9) {
+      if (uVar13 != uVar7) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",
                            0x11d7,ASSERT_TYPE_ASSERT,"(lastChanged == lc)","%s\n\t%i != %i");
       }
-      iVar12 = param_5->targetEntNum;
-      if (0xffff < iVar12 + 0x8000U) {
+      iVar10 = to->targetEntNum;
+      if (0xffff < iVar10 + 0x8000U) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                            ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
       }
-      SV_BandwidthProfile_AddSerializedEntityToSnapshot(param_1,(short)iVar12,false);
+      SV_BandwidthProfile_AddSerializedEntityToSnapshot(snapInfo,(short)iVar10,false);
       local_78 = local_78 + 1;
-      param_4 = param_4 + 1;
-      piVar17 = piVar17 + 0x2e;
+      from = from + 1;
+      piVar14 = piVar14 + 0x2e;
     } while (local_78 < local_res8);
-    param_1->packetEntityType = PVar3;
+    snapInfo->packetEntityType = PVar1;
   }
   return;
 }
@@ -5353,42 +5336,42 @@ MSG_WriteDeltaHudElems
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 /* WARNING: Enum "PacketEntityType_e": Some values do not have unique names */
 
-void __cdecl MSG_SetupSnapInfoForNetfieldType(netFieldTypes_t param_1,SnapshotInfo *param_2)
+void __cdecl MSG_SetupSnapInfoForNetfieldType(netFieldTypes_t fieldType,SnapshotInfo *outSnapInfo)
 
 {
-  if (param_2 != (SnapshotInfo *)0x0) {
-    switch(param_1) {
+  if (outSnapInfo != (SnapshotInfo *)0x0) {
+    switch(fieldType) {
     case NET_FIELD_TYPE_CLIENT_STATE:
-      param_2->fieldChangesCount = 0x76;
-      param_2->fieldChanges = orderInfo.clientState;
+      outSnapInfo->fieldChangesCount = 0x76;
+      outSnapInfo->fieldChanges = orderInfo.clientState;
       return;
     case NET_FIELD_TYPE_AGENT_STATE:
-      param_2->fieldChangesCount = 0x5a;
-      param_2->fieldChanges = orderInfo.agentState;
+      outSnapInfo->fieldChangesCount = 0x5a;
+      outSnapInfo->fieldChanges = orderInfo.agentState;
       return;
     case NET_FIELD_TYPE_PLAYERSTATE:
-      param_2->fieldChangesCount = 0x23f;
-      param_2->fieldChanges = orderInfo.playerState;
+      outSnapInfo->fieldChangesCount = 0x23f;
+      outSnapInfo->fieldChanges = orderInfo.playerState;
       return;
     case NET_FIELD_TYPE_OBJECTIVE:
-      param_2->fieldChangesCount = 0x2f;
-      param_2->fieldChanges = orderInfo.objective;
+      outSnapInfo->fieldChangesCount = 0x2f;
+      outSnapInfo->fieldChanges = orderInfo.objective;
       return;
     case NET_FIELD_TYPE_HEAD_ICON:
-      param_2->fieldChangesCount = 6;
-      param_2->fieldChanges = orderInfo.headIcon;
+      outSnapInfo->fieldChangesCount = 6;
+      outSnapInfo->fieldChanges = orderInfo.headIcon;
       return;
     case NET_FIELD_TYPE_HEAD_ICON_EXTENDED_DATA:
-      param_2->fieldChangesCount = 5;
-      param_2->fieldChanges = orderInfo.headIconExtendedData;
+      outSnapInfo->fieldChangesCount = 5;
+      outSnapInfo->fieldChanges = orderInfo.headIconExtendedData;
       return;
     case NET_FIELD_TYPE_TARGET_MARKER:
-      param_2->fieldChangesCount = 0x3e;
-      param_2->fieldChanges = orderInfo.targetMarkers;
+      outSnapInfo->fieldChangesCount = 0x3e;
+      outSnapInfo->fieldChanges = orderInfo.targetMarkers;
       return;
     case NET_FIELD_TYPE_HUDELEMS:
-      param_2->fieldChangesCount = 0x2e;
-      param_2->fieldChanges = orderInfo.hudElem;
+      outSnapInfo->fieldChangesCount = 0x2e;
+      outSnapInfo->fieldChanges = orderInfo.hudElem;
       return;
     case NET_FIELD_TYPE_ENTITY_STATE:
                     /* WARNING: Subroutine does not return */
@@ -5397,12 +5380,12 @@ void __cdecl MSG_SetupSnapInfoForNetfieldType(netFieldTypes_t param_1,SnapshotIn
                          "Invalid call to MSG_SetupSnapInfoForNetfieldType. Use MSG_SetupSnapInfoForEntityType instead.\n"
                         );
     case NET_FIELD_TYPE_MLG_SPECTATOR:
-      param_2->fieldChangesCount = 0x37;
-      param_2->fieldChanges = orderInfo.mlgSpectator;
+      outSnapInfo->fieldChangesCount = 0x37;
+      outSnapInfo->fieldChanges = orderInfo.mlgSpectator;
       return;
     case NET_FIELD_TYPE_CALLOUT_MARKER_PING:
-      param_2->fieldChangesCount = 8;
-      param_2->fieldChanges = orderInfo.calloutMarkers;
+      outSnapInfo->fieldChangesCount = 8;
+      outSnapInfo->fieldChanges = orderInfo.calloutMarkers;
       return;
     default:
                     /* WARNING: Subroutine does not return */
@@ -5427,21 +5410,21 @@ void __cdecl MSG_SetupSnapInfoForNetfieldType(netFieldTypes_t param_1,SnapshotIn
 /* WARNING: Enum "PacketEntityType_e": Some values do not have unique names */
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 
-void __cdecl MSG_SetupSnapInfoForEntityType(entityType_s param_1,SnapshotInfo *param_2)
+void __cdecl MSG_SetupSnapInfoForEntityType(entityType_s entType,SnapshotInfo *outSnapInfo)
 
 {
-  if (param_2 == (SnapshotInfo *)0x0) {
+  if (outSnapInfo == (SnapshotInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",
                        0x1220,ASSERT_TYPE_ASSERT,"( outSnapInfo )","%s");
   }
-  if (0x1d < (short)param_1) {
+  if (0x1d < (short)entType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",
                        0x1221,ASSERT_TYPE_ASSERT,"( entType ) <= ( ET_EVENTS )",
                        "entType not in [0, ET_EVENTS]\n\t%u not in [0, %u]");
   }
-  if (ET_EVENTS < param_1) {
+  if (ET_EVENTS < entType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",
                        0x1222,ASSERT_TYPE_ASSERT,
@@ -5450,8 +5433,8 @@ void __cdecl MSG_SetupSnapInfoForEntityType(entityType_s param_1,SnapshotInfo *p
                        "entType doesn\'t index ARRAY_COUNT( orderInfo.entState )\n\t%i not in [0, %i)"
                       );
   }
-  param_2->fieldChangesCount = 0x44;
-  param_2->fieldChanges = orderInfo.entState[(short)param_1];
+  outSnapInfo->fieldChangesCount = 0x44;
+  outSnapInfo->fieldChanges = orderInfo.entState[(short)entType];
   return;
 }
 
@@ -5494,8 +5477,7 @@ void __cdecl MSG_SetupSnapInfoForEntityType(entityType_s param_1,SnapshotInfo *p
 
 void __cdecl
 MSG_WriteDeltaPlayerstate
-          (SnapshotInfo *param_1,msg_t *param_2,int param_3,playerState_s *param_4,
-          playerState_s *param_5)
+          (SnapshotInfo *snapInfo,msg_t *msg,int time,playerState_s *from,playerState_s *to)
 
 {
   ObjectiveView *_Buf2;
@@ -5570,41 +5552,41 @@ MSG_WriteDeltaPlayerstate
   uint uVar69;
   bool bVar70;
   bool bVar71;
-  short sVar72;
+  short entityNum;
+  int iVar72;
   int iVar73;
-  int iVar74;
-  uint uVar75;
-  OmnvarDef *pOVar76;
-  uint uVar77;
-  int iVar78;
-  char *pcVar79;
-  ulonglong uVar80;
-  int *piVar81;
-  int *piVar82;
-  bool *pbVar83;
-  Weapon *pWVar84;
-  uchar *puVar85;
-  NetField *pNVar86;
-  msg_t *pmVar87;
-  BgWeaponHandle *pBVar88;
-  uint uVar89;
-  ObjectiveView *_Buf1;
-  HeadIconView *_Buf1_00;
-  HeadIconExtendedView *_Buf1_01;
-  TargetMarkerGroupView *_Buf1_02;
-  CalloutMarkerPingView *_Buf1_03;
-  uint uVar90;
-  SnapshotInfo *pSVar91;
-  playerState_s *ppVar92;
-  playerState_s *ppVar93;
-  playerState_s *ppVar94;
-  uint uVar95;
-  ulonglong uVar96;
-  longlong lVar97;
-  SnapshotInfo *pSVar98;
-  longlong lVar99;
-  float fVar100;
-  float fVar101;
+  uint uVar74;
+  OmnvarDef *omnvarDefs;
+  uint fieldNum;
+  int iVar75;
+  char *pcVar76;
+  ulonglong uVar77;
+  int *piVar78;
+  int *piVar79;
+  bool *pbVar80;
+  Weapon *pWVar81;
+  uchar *puVar82;
+  NetField *pNVar83;
+  msg_t *pmVar84;
+  BgWeaponHandle *pBVar85;
+  uint uVar86;
+  ObjectiveView *from_00;
+  HeadIconView *from_01;
+  HeadIconExtendedView *from_02;
+  TargetMarkerGroupView *from_03;
+  CalloutMarkerPingView *from_04;
+  uint uVar87;
+  SnapshotInfo *snapInfo_00;
+  playerState_s *ppVar88;
+  playerState_s *ppVar89;
+  playerState_s *ppVar90;
+  uint uVar91;
+  ulonglong uVar92;
+  longlong lVar93;
+  SnapshotInfo *value;
+  longlong lVar94;
+  float fVar95;
+  float fVar96;
   undefined1 auStackY_5558 [32];
   bool local_54e8;
   bool local_54e0;
@@ -5628,13 +5610,13 @@ MSG_WriteDeltaPlayerstate
   ulonglong local_88;
   
   local_88 = __security_cookie ^ (ulonglong)auStackY_5558;
-  local_54c0 = param_5;
+  local_54c0 = to;
   local_5490.meleeReaction.m_packed = 0;
-  local_54dc = param_3;
-  local_54d0 = param_4;
-  local_54a8 = param_1;
-  local_54a0 = param_2;
-  if (param_2->readOnly != 0) {
+  local_54dc = time;
+  local_54d0 = from;
+  local_54a8 = snapInfo;
+  local_54a0 = msg;
+  if (msg->readOnly != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",
                        0x1286,ASSERT_TYPE_ASSERT,"( !msg->readOnly )","%s");
@@ -5657,59 +5639,59 @@ MSG_WriteDeltaPlayerstate
   local_e8[0xf] = 0;
   local_e8[0x10] = 0;
   local_e8[0x11] = 0;
-  bVar70 = BG_IsPlayerPositionQuantized(param_5);
+  bVar70 = BG_IsPlayerPositionQuantized(to);
   auVar64 = vpcmpeqd_avx(ZEXT116(bVar70),ZEXT416(0));
   auVar64 = vblendvps_avx(SUB6416(ZEXT464(0x3c23d70a),0),SUB6416(ZEXT464(0x38d1b717),0),auVar64);
-  fVar100 = auVar64._0_4_;
+  fVar95 = auVar64._0_4_;
   Profile_Begin(0x178);
-  local_54b0 = MSG_GetUsedBitCount(param_2);
-  bVar70 = param_1->archived;
+  local_54b0 = MSG_GetUsedBitCount(msg);
+  bVar70 = snapInfo->archived;
   if (bVar70 == false) {
     SV_LogSnapshotContent
-              (param_1->clientNum,"Writing playerstate for client #%i to->clientNum %d\n");
+              (snapInfo->clientNum,"Writing playerstate for client #%i to->clientNum %d\n");
   }
-  param_1->packetEntityType = ANALYZE_DATATYPE_ENTITYTYPE_PLAYERSTATE;
-  if (param_4 == (playerState_s *)0x0) {
-    param_4 = &local_5490;
-    local_54d0 = param_4;
+  snapInfo->packetEntityType = ANALYZE_DATATYPE_ENTITYTYPE_PLAYERSTATE;
+  if (from == (playerState_s *)0x0) {
+    from = &local_5490;
+    local_54d0 = from;
     memset(&local_5490,0,0x53a4);
     BG_InitPlayerState_PrepareForUseAsDelta(&local_5490,0,true);
   }
-  if ((bVar70 == false) && (param_1->demoSnapshot == false)) {
-    sVar72 = truncate_cast<short,int>(param_5->clientNum);
-    SV_BandwidthProfile_AddSerializedEntityToSnapshot(param_1,sVar72,false);
-    pSVar4 = param_1->predictedResult;
+  if ((bVar70 == false) && (snapInfo->demoSnapshot == false)) {
+    entityNum = truncate_cast<short,int>(to->clientNum);
+    SV_BandwidthProfile_AddSerializedEntityToSnapshot(snapInfo,entityNum,false);
+    pSVar4 = snapInfo->predictedResult;
     if (pSVar4 == (SvClientPredictedOrigin *)0x0) {
-      fVar101 = 0.0;
+      fVar96 = 0.0;
     }
     else {
-      fVar101 = (param_5->origin).v[0] - (pSVar4->origin).v[0];
-      fVar65 = (param_5->origin).v[1] - (pSVar4->origin).v[1];
-      fVar66 = (param_5->origin).v[2] - (pSVar4->origin).v[2];
-      pSVar5 = param_1->client;
-      fVar101 = fVar65 * fVar65 + fVar101 * fVar101 + fVar66 * fVar66;
+      fVar96 = (to->origin).v[0] - (pSVar4->origin).v[0];
+      fVar65 = (to->origin).v[1] - (pSVar4->origin).v[1];
+      fVar66 = (to->origin).v[2] - (pSVar4->origin).v[2];
+      pSVar5 = snapInfo->client;
+      fVar96 = fVar65 * fVar65 + fVar96 * fVar96 + fVar66 * fVar66;
       if (pSVar5 == (SvClientMP *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",
                            0x12b4,ASSERT_TYPE_ASSERT,"( client )","%s");
       }
       if (pSVar5->isForceMispredict != false) {
-        fVar101 = fVar100 + 1.0;
+        fVar96 = fVar95 + 1.0;
         pSVar5->isForceMispredict = false;
       }
     }
-    if (((param_4 == (playerState_s *)0x0) || (pSVar4 == (SvClientPredictedOrigin *)0x0)) ||
-       (fVar100 < fVar101)) {
+    if (((from == (playerState_s *)0x0) || (pSVar4 == (SvClientPredictedOrigin *)0x0)) ||
+       (fVar95 < fVar96)) {
       fVar65 = (msg_logPredictionPositionErrors->current).value;
-      if ((fVar65 <= 0.0) || (fVar65 * fVar65 <= fVar101)) {
+      if ((fVar65 <= 0.0) || (fVar65 * fVar65 <= fVar96)) {
 LAB_14143ec33:
-        if (fVar101 <= fVar100) goto LAB_14143ec40;
+        if (fVar96 <= fVar95) goto LAB_14143ec40;
         SV_TrackPSOriginPredictionSend();
       }
       else {
-        if (fVar100 < fVar101) {
-          if (param_1->archived == false) {
-            if (SvClient::ms_clientCount <= (uint)param_5->clientNum) {
+        if (fVar95 < fVar96) {
+          if (snapInfo->archived == false) {
+            if (SvClient::ms_clientCount <= (uint)to->clientNum) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp"
                                  ,0x12cf,ASSERT_TYPE_ASSERT,
@@ -5730,26 +5712,26 @@ LAB_14143ec40:
         }
       }
       local_54e0 = true;
-      MSG_WriteBit1(param_2);
+      MSG_WriteBit1(msg);
     }
     else {
       local_54e0 = false;
-      MSG_WriteBit0(param_2);
+      MSG_WriteBit0(msg);
     }
-    if (((param_5->vehicleState).entity == 0x7ff) ||
-       (((param_4 != (playerState_s *)0x0 && (pSVar4 != (SvClientPredictedOrigin *)0x0)) &&
+    if (((to->vehicleState).entity == 0x7ff) ||
+       (((from != (playerState_s *)0x0 && (pSVar4 != (SvClientPredictedOrigin *)0x0)) &&
         ((pSVar4->hasVehicleData != false &&
-         (((uint)pSVar4->vehicleTargetEntity == (param_5->vehicleState).targetEntity &&
-          (fVar101 = (param_5->vehicleState).origin.v[0] - (pSVar4->vehicleOrigin).v[0],
-          fVar65 = (param_5->vehicleState).origin.v[1] - (pSVar4->vehicleOrigin).v[1],
-          fVar66 = (param_5->vehicleState).origin.v[2] - (pSVar4->vehicleOrigin).v[2],
-          fVar65 * fVar65 + fVar101 * fVar101 + fVar66 * fVar66 <= fVar100)))))))) {
-      MSG_WriteBit0(param_2);
+         (((uint)pSVar4->vehicleTargetEntity == (to->vehicleState).targetEntity &&
+          (fVar96 = (to->vehicleState).origin.v[0] - (pSVar4->vehicleOrigin).v[0],
+          fVar65 = (to->vehicleState).origin.v[1] - (pSVar4->vehicleOrigin).v[1],
+          fVar66 = (to->vehicleState).origin.v[2] - (pSVar4->vehicleOrigin).v[2],
+          fVar65 * fVar65 + fVar96 * fVar96 + fVar66 * fVar66 <= fVar95)))))))) {
+      MSG_WriteBit0(msg);
       bVar70 = false;
       local_54e8 = false;
     }
     else {
-      MSG_WriteBit1(param_2);
+      MSG_WriteBit1(msg);
       bVar70 = true;
       local_54e8 = true;
     }
@@ -5758,23 +5740,23 @@ LAB_14143ec40:
     bVar70 = true;
     local_54e0 = true;
     local_54e8 = true;
-    MSG_WriteBit1(param_2);
-    MSG_WriteBit1(param_2);
+    MSG_WriteBit1(msg);
+    MSG_WriteBit1(msg);
   }
-  uVar95 = 0;
-  iVar73 = g_newNetFieldList[2]->skippedNetfieldBits;
-  pNVar86 = g_newNetFieldList[2]->array;
+  uVar91 = 0;
+  iVar72 = g_newNetFieldList[2]->skippedNetfieldBits;
+  pNVar83 = g_newNetFieldList[2]->array;
   local_54d8 = 0xffffffff;
   local_54c8 = (Weapon *)CONCAT44(local_54c8._4_4_,g_newNetFieldList[2]->count);
-  local_54b8 = pNVar86;
+  local_54b8 = pNVar83;
   if (0 < (int)g_newNetFieldList[2]->count) {
-    lVar99 = 0;
+    lVar94 = 0;
     do {
-      bVar71 = MSG_ShouldSendPSField(param_1,local_54e0,bVar70,param_5,local_54d0,pNVar86);
+      bVar71 = MSG_ShouldSendPSField(snapInfo,local_54e0,bVar70,to,local_54d0,pNVar83);
       if (bVar71) {
-        if ((param_1->archived == false) && (param_1->fromBaseline == false)) {
-          SV_TrackFieldChange(param_1->clientNum,ANALYZE_DATATYPE_ENTITYTYPE_PLAYERSTATE,uVar95,
-                              param_5->clientNum);
+        if ((snapInfo->archived == false) && (snapInfo->fromBaseline == false)) {
+          SV_TrackFieldChange(snapInfo->clientNum,ANALYZE_DATATYPE_ENTITYTYPE_PLAYERSTATE,uVar91,
+                              to->clientNum);
           pdVar68 = DVARBOOL_sv_debugPlayerstate;
           if (DVARBOOL_sv_debugPlayerstate == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -5785,72 +5767,72 @@ LAB_14143ec40:
           Dvar_CheckFrontendServerThread(DVARBOOL_sv_debugPlayerstate);
           bVar70 = local_54e8;
           if ((pdVar68->current).enabled != false) {
-            pcVar79 = "commandTime";
-            if (pNVar86->name == (char *)0x0) {
+            pcVar76 = "commandTime";
+            if (pNVar83->name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
                                  ASSERT_TYPE_SANITY,"( s0 )","%s");
             }
-            lVar97 = 0x7fffffff;
+            lVar93 = 0x7fffffff;
             do {
-              pcVar1 = pcVar79 + (longlong)(pNVar86->name + -0x14402ea78);
-              cVar2 = *pcVar79;
-              pcVar79 = pcVar79 + 1;
-              param_5 = local_54c0;
-              if (lVar97 == 0) break;
+              pcVar1 = pcVar76 + (longlong)(pNVar83->name + -0x14402ea78);
+              cVar2 = *pcVar76;
+              pcVar76 = pcVar76 + 1;
+              to = local_54c0;
+              if (lVar93 == 0) break;
               if (*pcVar1 != cVar2) {
-                MSG_GetBitCount(local_54df,(uchar *)local_54d0,(uchar *)local_54c0,pNVar86);
+                MSG_GetBitCount(local_54df,(uchar *)local_54d0,(uchar *)local_54c0,pNVar83);
                 Com_Printf(0x10,"PS field %d %s changed, %d bits%s\n");
                 break;
               }
-              lVar97 = lVar97 + -1;
+              lVar93 = lVar93 + -1;
             } while (*pcVar1 != '\0');
           }
         }
-        local_e8[lVar99 >> 5] = local_e8[lVar99 >> 5] | 1 << (uVar95 & 0x1f);
-        local_54d8 = uVar95;
+        local_e8[lVar94 >> 5] = local_e8[lVar94 >> 5] | 1 << (uVar91 & 0x1f);
+        local_54d8 = uVar91;
       }
-      uVar95 = uVar95 + 1;
-      lVar99 = lVar99 + 1;
-      pNVar86 = pNVar86 + 1;
-      param_2 = local_54a0;
-    } while ((int)uVar95 < (int)local_54c8);
+      uVar91 = uVar91 + 1;
+      lVar94 = lVar94 + 1;
+      pNVar83 = pNVar83 + 1;
+      msg = local_54a0;
+    } while ((int)uVar91 < (int)local_54c8);
   }
-  param_1->fieldChanges = orderInfo.playerState;
-  param_1->fieldChangesCount = 0x23f;
-  if (param_1->archived == false) {
-    SV_LogSnapshotContent(param_1->clientNum,"Writing byte for number of fields changed (%i)\n");
+  snapInfo->fieldChanges = orderInfo.playerState;
+  snapInfo->fieldChangesCount = 0x23f;
+  if (snapInfo->archived == false) {
+    SV_LogSnapshotContent(snapInfo->clientNum,"Writing byte for number of fields changed (%i)\n");
   }
   if ((int)local_54d8 < -1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",
                        0x1329,ASSERT_TYPE_ASSERT,"(lc >= -1)","%s");
   }
-  MSG_WriteLastChangedField(param_1,param_2,local_54d8 + 1,(int)local_54c8 + 1);
-  uVar80 = 0;
-  uVar75 = 0xffffffff;
-  uVar95 = 0xffffffff;
+  MSG_WriteLastChangedField(snapInfo,msg,local_54d8 + 1,(int)local_54c8 + 1);
+  uVar77 = 0;
+  uVar74 = 0xffffffff;
+  uVar91 = 0xffffffff;
   if (-1 < (int)local_54d8) {
-    uVar89 = 1;
-    pNVar86 = local_54b8;
-    uVar96 = uVar80;
-    uVar90 = local_54d8;
+    uVar86 = 1;
+    pNVar83 = local_54b8;
+    uVar92 = uVar77;
+    uVar87 = local_54d8;
     do {
-      uVar3 = pNVar86->changeHints;
-      uVar77 = (uint)uVar80;
-      if (((uVar3 != '\x02') || (uVar69 = uVar77, uVar77 == uVar90)) &&
-         (uVar69 = uVar75, (local_e8[(longlong)uVar96 >> 5] & uVar89) != 0)) {
-        if (((param_1->archived == false) && ((uVar3 - 3 & 0xfa) == 0)) && (uVar3 != '\b')) {
+      uVar3 = pNVar83->changeHints;
+      fieldNum = (uint)uVar77;
+      if (((uVar3 != '\x02') || (uVar69 = fieldNum, fieldNum == uVar87)) &&
+         (uVar69 = uVar74, (local_e8[(longlong)uVar92 >> 5] & uVar86) != 0)) {
+        if (((snapInfo->archived == false) && ((uVar3 - 3 & 0xfa) == 0)) && (uVar3 != '\b')) {
           bVar70 = false;
         }
         else {
           bVar70 = true;
         }
-        bVar70 = MSG_WriteDeltaField(param_1,param_2,local_54dc,(uchar *)local_54d0,
-                                     (uchar *)local_54c0,pNVar86,uVar77,true,bVar70,uVar95,iVar73,
-                                     true,(ServerEntityHeader *)0x0);
-        uVar95 = uVar77;
-        uVar90 = local_54d8;
+        bVar70 = MSG_WriteDeltaField(snapInfo,msg,local_54dc,(uchar *)local_54d0,(uchar *)local_54c0
+                                     ,pNVar83,fieldNum,true,bVar70,uVar91,iVar72,true,
+                                     (ServerEntityHeader *)0x0);
+        uVar91 = fieldNum;
+        uVar87 = local_54d8;
         if (!bVar70) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp"
@@ -5858,868 +5840,869 @@ LAB_14143ec40:
                              "%s\n\tfield %s changed but wasn\'t sent to the client\n");
         }
       }
-      uVar75 = uVar69;
-      uVar80 = (ulonglong)(uVar77 + 1);
-      uVar89 = uVar89 << 1 | (uint)((int)uVar89 < 0);
-      uVar96 = uVar96 + 1;
-      pNVar86 = pNVar86 + 1;
-    } while ((int)(uVar77 + 1) <= (int)uVar90);
-    if ((-1 < (int)uVar90) && (uVar95 != uVar90)) {
+      uVar74 = uVar69;
+      uVar77 = (ulonglong)(fieldNum + 1);
+      uVar86 = uVar86 << 1 | (uint)((int)uVar86 < 0);
+      uVar92 = uVar92 + 1;
+      pNVar83 = pNVar83 + 1;
+    } while ((int)(fieldNum + 1) <= (int)uVar87);
+    if ((-1 < (int)uVar87) && (uVar91 != uVar87)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",
                          0x134b,ASSERT_TYPE_ASSERT,"(lastChanged == lc)","%s");
     }
   }
-  iVar74 = -1;
-  iVar78 = 0;
-  pNVar86 = local_54b8;
-  if (-1 < (int)uVar75) {
+  iVar73 = -1;
+  iVar75 = 0;
+  pNVar83 = local_54b8;
+  if (-1 < (int)uVar74) {
     do {
-      if ((pNVar86->changeHints == '\x02') &&
-         (bVar70 = MSG_WriteDeltaField(param_1,param_2,local_54dc,(uchar *)local_54d0,
-                                       (uchar *)local_54c0,pNVar86,iVar78,true,true,iVar74,iVar73,
+      if ((pNVar83->changeHints == '\x02') &&
+         (bVar70 = MSG_WriteDeltaField(snapInfo,msg,local_54dc,(uchar *)local_54d0,
+                                       (uchar *)local_54c0,pNVar83,iVar75,true,true,iVar73,iVar72,
                                        false,(ServerEntityHeader *)0x0), bVar70)) {
-        iVar74 = iVar78;
+        iVar73 = iVar75;
       }
-      iVar78 = iVar78 + 1;
-      pNVar86 = pNVar86 + 1;
-    } while (iVar78 <= (int)uVar75);
+      iVar75 = iVar75 + 1;
+      pNVar83 = pNVar83 + 1;
+    } while (iVar75 <= (int)uVar74);
   }
-  if ((int)local_54d8 < iVar74) {
+  if ((int)local_54d8 < iVar73) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",
                        0x135d,ASSERT_TYPE_ASSERT,"(lastChanged <= lc)","%s");
   }
-  iVar73 = MSG_GetUsedBitCount(param_2);
-  SV_TrackPSBitsForSegment(param_1,iVar73 - local_54b0,PLAYERSTATE_SEGMENT_FIELDDELTAS);
-  ppVar92 = local_54c0;
-  ppVar94 = local_54d0;
+  iVar72 = MSG_GetUsedBitCount(msg);
+  SV_TrackPSBitsForSegment(snapInfo,iVar72 - local_54b0,PLAYERSTATE_SEGMENT_FIELDDELTAS);
+  ppVar88 = local_54c0;
+  ppVar90 = local_54d0;
   bVar70 = local_54c0->stats[0] != local_54d0->stats[0];
-  uVar95 = (uint)bVar70;
+  uVar91 = (uint)bVar70;
   if (local_54c0->stats[1] != local_54d0->stats[1]) {
-    uVar95 = bVar70 | 2;
+    uVar91 = bVar70 | 2;
   }
   if (local_54c0->stats[2] != local_54d0->stats[2]) {
-    uVar95 = uVar95 | 4;
+    uVar91 = uVar91 | 4;
   }
   if (local_54c0->stats[3] != local_54d0->stats[3]) {
-    uVar95 = uVar95 | 8;
+    uVar91 = uVar91 | 8;
   }
   if (local_54c0->stats[4] != local_54d0->stats[4]) {
-    uVar95 = uVar95 | 0x10;
+    uVar91 = uVar91 | 0x10;
   }
-  bVar70 = param_1->archived;
-  if (uVar95 == 0) {
+  bVar70 = snapInfo->archived;
+  if (uVar91 == 0) {
     if (bVar70 == false) {
-      SV_LogSnapshotContent(param_1->clientNum,"Writing 0 to say no player stats changed\n");
+      SV_LogSnapshotContent(snapInfo->clientNum,"Writing 0 to say no player stats changed\n");
     }
-    MSG_WriteBit0(param_2);
+    MSG_WriteBit0(msg);
   }
   else {
     if (bVar70 == false) {
       SV_LogSnapshotContent
-                (param_1->clientNum,
+                (snapInfo->clientNum,
                  "Sending player stats changes - bit 1 to say it changed, %i bits for which changed\n"
                 );
     }
-    MSG_WriteBit1(param_2);
-    MSG_WriteBits(param_2,(longlong)(int)uVar95,5);
-    if ((uVar95 & 1) != 0) {
+    MSG_WriteBit1(msg);
+    MSG_WriteBits(msg,(longlong)(int)uVar91,5);
+    if ((uVar91 & 1) != 0) {
       if (bVar70 == false) {
-        SV_LogSnapshotContent(param_1->clientNum,"Sending player health stat (value is %i)\n");
+        SV_LogSnapshotContent(snapInfo->clientNum,"Sending player health stat (value is %i)\n");
       }
-      MSG_WriteShort(param_2,ppVar92->stats[0]);
+      MSG_WriteShort(msg,ppVar88->stats[0]);
     }
-    if ((uVar95 & 2) != 0) {
+    if ((uVar91 & 2) != 0) {
       if (bVar70 == false) {
-        SV_LogSnapshotContent(param_1->clientNum,"Sending player dead yaw stat (value is %i)\n");
+        SV_LogSnapshotContent(snapInfo->clientNum,"Sending player dead yaw stat (value is %i)\n");
       }
-      MSG_WriteShort(param_2,ppVar92->stats[1]);
+      MSG_WriteShort(msg,ppVar88->stats[1]);
     }
-    if ((uVar95 & 4) != 0) {
+    if ((uVar91 & 4) != 0) {
       if (bVar70 == false) {
         SV_LogSnapshotContent
-                  (param_1->clientNum,"Sending player maximum health stat (value is %i)\n");
+                  (snapInfo->clientNum,"Sending player maximum health stat (value is %i)\n");
       }
-      MSG_WriteShort(param_2,ppVar92->stats[2]);
+      MSG_WriteShort(msg,ppVar88->stats[2]);
     }
-    if ((uVar95 & 8) != 0) {
+    if ((uVar91 & 8) != 0) {
       if (bVar70 == false) {
-        SV_LogSnapshotContent(param_1->clientNum,"Sending player spawn count stat (value is %i)\n");
+        SV_LogSnapshotContent(snapInfo->clientNum,"Sending player spawn count stat (value is %i)\n")
+        ;
       }
-      MSG_WriteByte(param_2,(longlong)ppVar92->stats[3]);
+      MSG_WriteByte(msg,(longlong)ppVar88->stats[3]);
     }
-    if ((uVar95 & 0x10) != 0) {
+    if ((uVar91 & 0x10) != 0) {
       if (bVar70 == false) {
-        SV_LogSnapshotContent(param_1->clientNum,"Sending player killer vehicle (value is %i)\n");
+        SV_LogSnapshotContent(snapInfo->clientNum,"Sending player killer vehicle (value is %i)\n");
       }
-      MSG_WriteShort(param_2,ppVar92->stats[4]);
+      MSG_WriteShort(msg,ppVar88->stats[4]);
     }
   }
-  iVar74 = MSG_GetUsedBitCount(param_2);
-  SV_TrackPSBitsForSegment(param_1,iVar74 - iVar73,PLAYERSTATE_SEGMENT_STATS);
-  SV_BandwidthProfile_AddPlayerStateSegmentToSnapshot(param_1,iVar74 - iVar73,1);
-  local_54df[0] = param_1->archived;
+  iVar73 = MSG_GetUsedBitCount(msg);
+  SV_TrackPSBitsForSegment(snapInfo,iVar73 - iVar72,PLAYERSTATE_SEGMENT_STATS);
+  SV_BandwidthProfile_AddPlayerStateSegmentToSnapshot(snapInfo,iVar73 - iVar72,1);
+  local_54df[0] = snapInfo->archived;
   if (local_54df[0] == false) {
-    SV_LogSnapshotContent(param_1->clientNum,"sending ammo and weapons\n");
+    SV_LogSnapshotContent(snapInfo->clientNum,"sending ammo and weapons\n");
   }
-  pWVar84 = (Weapon *)(ppVar92->weapCommon).ammoInClip;
-  local_98 = (longlong)ppVar94 - (longlong)pWVar84;
+  pWVar81 = (Weapon *)(ppVar88->weapCommon).ammoInClip;
+  local_98 = (longlong)ppVar90 - (longlong)pWVar81;
   local_54b8 = (NetField *)0x0;
-  piVar81 = (ppVar92->weapCommon).ammoInClip[0].chamberedCount;
+  piVar78 = (ppVar88->weapCommon).ammoInClip[0].chamberedCount;
   local_54a0 = (msg_t *)0xf;
   do {
-    pmVar87 = local_54a0;
-    pNVar86 = local_54b8;
-    local_54c8 = pWVar84;
-    local_5498 = piVar81;
-    iVar73 = memcmp(pWVar84,pWVar84[0x30].attachmentVariationIndices + local_98 + 0x19,0x58);
-    piVar82 = piVar81;
-    if (iVar73 != 0) {
-      MSG_WriteBit1(param_2);
-      MSG_WriteBits(param_2,(long64)pNVar86,4);
-      MSG_WriteBits(param_2,(longlong)piVar81[-1],1);
-      MSG_WriteWeapon(param_2,pWVar84);
+    pmVar84 = local_54a0;
+    pNVar83 = local_54b8;
+    local_54c8 = pWVar81;
+    local_5498 = piVar78;
+    iVar72 = memcmp(pWVar81,pWVar81[0x30].attachmentVariationIndices + local_98 + 0x19,0x58);
+    piVar79 = piVar78;
+    if (iVar72 != 0) {
+      MSG_WriteBit1(msg);
+      MSG_WriteBits(msg,(long64)pNVar83,4);
+      MSG_WriteBits(msg,(longlong)piVar78[-1],1);
+      MSG_WriteWeapon(msg,pWVar81);
       bVar70 = local_54df[0];
-      lVar97 = 2;
-      lVar99 = (longlong)ppVar94 - (longlong)ppVar92;
+      lVar93 = 2;
+      lVar94 = (longlong)ppVar90 - (longlong)ppVar88;
       do {
-        if (*piVar81 == *(int *)(lVar99 + (longlong)piVar81)) {
-          MSG_WriteBit0(param_2);
+        if (*piVar78 == *(int *)(lVar94 + (longlong)piVar78)) {
+          MSG_WriteBit0(msg);
         }
         else {
-          MSG_WriteBit1(param_2);
-          iVar73 = *piVar81;
-          if (0x1f < iVar73) {
-            iVar73 = 0x1f;
+          MSG_WriteBit1(msg);
+          iVar72 = *piVar78;
+          if (0x1f < iVar72) {
+            iVar72 = 0x1f;
           }
-          if (iVar73 < 0) {
-            iVar73 = 0;
+          if (iVar72 < 0) {
+            iVar72 = 0;
           }
-          MSG_WriteBits(param_2,(longlong)iVar73,5);
+          MSG_WriteBits(msg,(longlong)iVar72,5);
         }
-        if (piVar81[2] == *(int *)(lVar99 + 8 + (longlong)piVar81)) {
-          MSG_WriteBit0(param_2);
-        }
-        else {
-          MSG_WriteBit1(param_2);
-          iVar73 = piVar81[2];
-          if (0x1f < iVar73) {
-            iVar73 = 0x1f;
-          }
-          if (iVar73 < 0) {
-            iVar73 = 0;
-          }
-          MSG_WriteBits(param_2,(longlong)iVar73,5);
-        }
-        if (piVar81[4] == *(int *)(lVar99 + 0x10 + (longlong)piVar81)) {
-          MSG_WriteBit0(param_2);
+        if (piVar78[2] == *(int *)(lVar94 + 8 + (longlong)piVar78)) {
+          MSG_WriteBit0(msg);
         }
         else {
-          MSG_WriteBit1(param_2);
-          iVar73 = piVar81[4];
-          if ((0x1ff < iVar73) && (iVar73 = 0x1ff, bVar70 == false)) {
+          MSG_WriteBit1(msg);
+          iVar72 = piVar78[2];
+          if (0x1f < iVar72) {
+            iVar72 = 0x1f;
+          }
+          if (iVar72 < 0) {
+            iVar72 = 0;
+          }
+          MSG_WriteBits(msg,(longlong)iVar72,5);
+        }
+        if (piVar78[4] == *(int *)(lVar94 + 0x10 + (longlong)piVar78)) {
+          MSG_WriteBit0(msg);
+        }
+        else {
+          MSG_WriteBit1(msg);
+          iVar72 = piVar78[4];
+          if ((0x1ff < iVar72) && (iVar72 = 0x1ff, bVar70 == false)) {
             Com_Printf(0xf,"Clip ammo clamped to %i when packed into message.\n");
           }
-          MSG_WriteBits(param_2,(longlong)iVar73,9);
+          MSG_WriteBits(msg,(longlong)iVar72,9);
         }
-        piVar81 = piVar81 + 1;
-        lVar97 = lVar97 + -1;
-        piVar82 = local_5498;
-        pmVar87 = local_54a0;
-        pNVar86 = local_54b8;
-        pWVar84 = local_54c8;
-        ppVar92 = local_54c0;
-        ppVar94 = local_54d0;
-      } while (lVar97 != 0);
+        piVar78 = piVar78 + 1;
+        lVar93 = lVar93 + -1;
+        piVar79 = local_5498;
+        pmVar84 = local_54a0;
+        pNVar83 = local_54b8;
+        pWVar81 = local_54c8;
+        ppVar88 = local_54c0;
+        ppVar90 = local_54d0;
+      } while (lVar93 != 0);
     }
-    local_54b8 = (NetField *)((longlong)pNVar86 + 1);
-    pWVar84 = (Weapon *)(pWVar84[1].attachmentVariationIndices + 1);
-    piVar81 = piVar82 + 0x16;
-    local_54a0 = (msg_t *)((longlong)pmVar87 + -1);
+    local_54b8 = (NetField *)((longlong)pNVar83 + 1);
+    pWVar81 = (Weapon *)(pWVar81[1].attachmentVariationIndices + 1);
+    piVar78 = piVar79 + 0x16;
+    local_54a0 = (msg_t *)((longlong)pmVar84 + -1);
   } while (local_54a0 != (msg_t *)0x0);
-  local_54c8 = pWVar84;
-  local_5498 = piVar81;
-  MSG_WriteBit0(param_2);
-  pSVar91 = local_54a8;
-  pBVar88 = ppVar92->weaponsEquipped;
+  local_54c8 = pWVar81;
+  local_5498 = piVar78;
+  MSG_WriteBit0(msg);
+  snapInfo_00 = local_54a8;
+  pBVar85 = ppVar88->weaponsEquipped;
   local_98 = 0;
   local_90 = 0;
   bVar70 = false;
   local_8c = 0;
   local_8a = 0;
-  if (((pBVar88->m_mapEntryId != ppVar94->weaponsEquipped[0].m_mapEntryId) ||
-      (lVar99._0_1_ = ppVar92->weapEquippedData[0].usedBefore,
-      lVar99._1_1_ = ppVar92->weapEquippedData[0].dualWielding,
-      lVar99._2_1_ = ppVar92->weapEquippedData[0].inAltMode,
-      lVar99._3_1_ = ppVar92->weapEquippedData[0].field_0x3,
-      lVar99._4_4_ = ppVar92->weapEquippedData[0].zoomLevelIndex,
-      lVar97._0_1_ = ppVar94->weapEquippedData[0].usedBefore,
-      lVar97._1_1_ = ppVar94->weapEquippedData[0].dualWielding,
-      lVar97._2_1_ = ppVar94->weapEquippedData[0].inAltMode,
-      lVar97._3_1_ = ppVar94->weapEquippedData[0].field_0x3,
-      lVar97._4_4_ = ppVar94->weapEquippedData[0].zoomLevelIndex, lVar99 != lVar97)) ||
-     (lVar6._0_1_ = ppVar92->weapEquippedData[0].thermalEnabled,
-     lVar6._1_1_ = ppVar92->weapEquippedData[0].hybridScope,
-     lVar6._2_1_ = ppVar92->weapEquippedData[0].offhandSlot,
-     lVar6._3_1_ = ppVar92->weapEquippedData[0].field_0xb,
-     lVar6._4_4_ = ppVar92->weapEquippedData[0].slot,
-     lVar7._0_1_ = ppVar94->weapEquippedData[0].thermalEnabled,
-     lVar7._1_1_ = ppVar94->weapEquippedData[0].hybridScope,
-     lVar7._2_1_ = ppVar94->weapEquippedData[0].offhandSlot,
-     lVar7._3_1_ = ppVar94->weapEquippedData[0].field_0xb,
-     lVar7._4_4_ = ppVar94->weapEquippedData[0].slot, lVar6 != lVar7)) {
+  if (((pBVar85->m_mapEntryId != ppVar90->weaponsEquipped[0].m_mapEntryId) ||
+      (lVar94._0_1_ = ppVar88->weapEquippedData[0].usedBefore,
+      lVar94._1_1_ = ppVar88->weapEquippedData[0].dualWielding,
+      lVar94._2_1_ = ppVar88->weapEquippedData[0].inAltMode,
+      lVar94._3_1_ = ppVar88->weapEquippedData[0].field_0x3,
+      lVar94._4_4_ = ppVar88->weapEquippedData[0].zoomLevelIndex,
+      lVar93._0_1_ = ppVar90->weapEquippedData[0].usedBefore,
+      lVar93._1_1_ = ppVar90->weapEquippedData[0].dualWielding,
+      lVar93._2_1_ = ppVar90->weapEquippedData[0].inAltMode,
+      lVar93._3_1_ = ppVar90->weapEquippedData[0].field_0x3,
+      lVar93._4_4_ = ppVar90->weapEquippedData[0].zoomLevelIndex, lVar94 != lVar93)) ||
+     (lVar6._0_1_ = ppVar88->weapEquippedData[0].thermalEnabled,
+     lVar6._1_1_ = ppVar88->weapEquippedData[0].hybridScope,
+     lVar6._2_1_ = ppVar88->weapEquippedData[0].offhandSlot,
+     lVar6._3_1_ = ppVar88->weapEquippedData[0].field_0xb,
+     lVar6._4_4_ = ppVar88->weapEquippedData[0].slot,
+     lVar7._0_1_ = ppVar90->weapEquippedData[0].thermalEnabled,
+     lVar7._1_1_ = ppVar90->weapEquippedData[0].hybridScope,
+     lVar7._2_1_ = ppVar90->weapEquippedData[0].offhandSlot,
+     lVar7._3_1_ = ppVar90->weapEquippedData[0].field_0xb,
+     lVar7._4_4_ = ppVar90->weapEquippedData[0].slot, lVar6 != lVar7)) {
     local_98 = 1;
     bVar70 = true;
   }
-  if (((ppVar92->weaponsEquipped[1].m_mapEntryId != ppVar94->weaponsEquipped[1].m_mapEntryId) ||
-      (lVar8._0_1_ = ppVar92->weapEquippedData[1].usedBefore,
-      lVar8._1_1_ = ppVar92->weapEquippedData[1].dualWielding,
-      lVar8._2_1_ = ppVar92->weapEquippedData[1].inAltMode,
-      lVar8._3_1_ = ppVar92->weapEquippedData[1].field_0x3,
-      lVar8._4_4_ = ppVar92->weapEquippedData[1].zoomLevelIndex,
-      lVar9._0_1_ = ppVar94->weapEquippedData[1].usedBefore,
-      lVar9._1_1_ = ppVar94->weapEquippedData[1].dualWielding,
-      lVar9._2_1_ = ppVar94->weapEquippedData[1].inAltMode,
-      lVar9._3_1_ = ppVar94->weapEquippedData[1].field_0x3,
-      lVar9._4_4_ = ppVar94->weapEquippedData[1].zoomLevelIndex, lVar8 != lVar9)) ||
-     (lVar10._0_1_ = ppVar92->weapEquippedData[1].thermalEnabled,
-     lVar10._1_1_ = ppVar92->weapEquippedData[1].hybridScope,
-     lVar10._2_1_ = ppVar92->weapEquippedData[1].offhandSlot,
-     lVar10._3_1_ = ppVar92->weapEquippedData[1].field_0xb,
-     lVar10._4_4_ = ppVar92->weapEquippedData[1].slot,
-     lVar11._0_1_ = ppVar94->weapEquippedData[1].thermalEnabled,
-     lVar11._1_1_ = ppVar94->weapEquippedData[1].hybridScope,
-     lVar11._2_1_ = ppVar94->weapEquippedData[1].offhandSlot,
-     lVar11._3_1_ = ppVar94->weapEquippedData[1].field_0xb,
-     lVar11._4_4_ = ppVar94->weapEquippedData[1].slot, lVar10 != lVar11)) {
+  if (((ppVar88->weaponsEquipped[1].m_mapEntryId != ppVar90->weaponsEquipped[1].m_mapEntryId) ||
+      (lVar8._0_1_ = ppVar88->weapEquippedData[1].usedBefore,
+      lVar8._1_1_ = ppVar88->weapEquippedData[1].dualWielding,
+      lVar8._2_1_ = ppVar88->weapEquippedData[1].inAltMode,
+      lVar8._3_1_ = ppVar88->weapEquippedData[1].field_0x3,
+      lVar8._4_4_ = ppVar88->weapEquippedData[1].zoomLevelIndex,
+      lVar9._0_1_ = ppVar90->weapEquippedData[1].usedBefore,
+      lVar9._1_1_ = ppVar90->weapEquippedData[1].dualWielding,
+      lVar9._2_1_ = ppVar90->weapEquippedData[1].inAltMode,
+      lVar9._3_1_ = ppVar90->weapEquippedData[1].field_0x3,
+      lVar9._4_4_ = ppVar90->weapEquippedData[1].zoomLevelIndex, lVar8 != lVar9)) ||
+     (lVar10._0_1_ = ppVar88->weapEquippedData[1].thermalEnabled,
+     lVar10._1_1_ = ppVar88->weapEquippedData[1].hybridScope,
+     lVar10._2_1_ = ppVar88->weapEquippedData[1].offhandSlot,
+     lVar10._3_1_ = ppVar88->weapEquippedData[1].field_0xb,
+     lVar10._4_4_ = ppVar88->weapEquippedData[1].slot,
+     lVar11._0_1_ = ppVar90->weapEquippedData[1].thermalEnabled,
+     lVar11._1_1_ = ppVar90->weapEquippedData[1].hybridScope,
+     lVar11._2_1_ = ppVar90->weapEquippedData[1].offhandSlot,
+     lVar11._3_1_ = ppVar90->weapEquippedData[1].field_0xb,
+     lVar11._4_4_ = ppVar90->weapEquippedData[1].slot, lVar10 != lVar11)) {
     local_98._0_2_ = CONCAT11(1,(undefined1)local_98);
     local_98 = (ulonglong)(ushort)local_98;
     bVar70 = true;
   }
-  if (((ppVar92->weaponsEquipped[2].m_mapEntryId != ppVar94->weaponsEquipped[2].m_mapEntryId) ||
-      (lVar12._0_1_ = ppVar92->weapEquippedData[2].usedBefore,
-      lVar12._1_1_ = ppVar92->weapEquippedData[2].dualWielding,
-      lVar12._2_1_ = ppVar92->weapEquippedData[2].inAltMode,
-      lVar12._3_1_ = ppVar92->weapEquippedData[2].field_0x3,
-      lVar12._4_4_ = ppVar92->weapEquippedData[2].zoomLevelIndex,
-      lVar13._0_1_ = ppVar94->weapEquippedData[2].usedBefore,
-      lVar13._1_1_ = ppVar94->weapEquippedData[2].dualWielding,
-      lVar13._2_1_ = ppVar94->weapEquippedData[2].inAltMode,
-      lVar13._3_1_ = ppVar94->weapEquippedData[2].field_0x3,
-      lVar13._4_4_ = ppVar94->weapEquippedData[2].zoomLevelIndex, lVar12 != lVar13)) ||
-     (lVar14._0_1_ = ppVar92->weapEquippedData[2].thermalEnabled,
-     lVar14._1_1_ = ppVar92->weapEquippedData[2].hybridScope,
-     lVar14._2_1_ = ppVar92->weapEquippedData[2].offhandSlot,
-     lVar14._3_1_ = ppVar92->weapEquippedData[2].field_0xb,
-     lVar14._4_4_ = ppVar92->weapEquippedData[2].slot,
-     lVar15._0_1_ = ppVar94->weapEquippedData[2].thermalEnabled,
-     lVar15._1_1_ = ppVar94->weapEquippedData[2].hybridScope,
-     lVar15._2_1_ = ppVar94->weapEquippedData[2].offhandSlot,
-     lVar15._3_1_ = ppVar94->weapEquippedData[2].field_0xb,
-     lVar15._4_4_ = ppVar94->weapEquippedData[2].slot, lVar14 != lVar15)) {
+  if (((ppVar88->weaponsEquipped[2].m_mapEntryId != ppVar90->weaponsEquipped[2].m_mapEntryId) ||
+      (lVar12._0_1_ = ppVar88->weapEquippedData[2].usedBefore,
+      lVar12._1_1_ = ppVar88->weapEquippedData[2].dualWielding,
+      lVar12._2_1_ = ppVar88->weapEquippedData[2].inAltMode,
+      lVar12._3_1_ = ppVar88->weapEquippedData[2].field_0x3,
+      lVar12._4_4_ = ppVar88->weapEquippedData[2].zoomLevelIndex,
+      lVar13._0_1_ = ppVar90->weapEquippedData[2].usedBefore,
+      lVar13._1_1_ = ppVar90->weapEquippedData[2].dualWielding,
+      lVar13._2_1_ = ppVar90->weapEquippedData[2].inAltMode,
+      lVar13._3_1_ = ppVar90->weapEquippedData[2].field_0x3,
+      lVar13._4_4_ = ppVar90->weapEquippedData[2].zoomLevelIndex, lVar12 != lVar13)) ||
+     (lVar14._0_1_ = ppVar88->weapEquippedData[2].thermalEnabled,
+     lVar14._1_1_ = ppVar88->weapEquippedData[2].hybridScope,
+     lVar14._2_1_ = ppVar88->weapEquippedData[2].offhandSlot,
+     lVar14._3_1_ = ppVar88->weapEquippedData[2].field_0xb,
+     lVar14._4_4_ = ppVar88->weapEquippedData[2].slot,
+     lVar15._0_1_ = ppVar90->weapEquippedData[2].thermalEnabled,
+     lVar15._1_1_ = ppVar90->weapEquippedData[2].hybridScope,
+     lVar15._2_1_ = ppVar90->weapEquippedData[2].offhandSlot,
+     lVar15._3_1_ = ppVar90->weapEquippedData[2].field_0xb,
+     lVar15._4_4_ = ppVar90->weapEquippedData[2].slot, lVar14 != lVar15)) {
     local_98._0_3_ = CONCAT12(1,(ushort)local_98);
     local_98 = (ulonglong)(uint3)local_98;
     bVar70 = true;
   }
-  if (((ppVar92->weaponsEquipped[3].m_mapEntryId != ppVar94->weaponsEquipped[3].m_mapEntryId) ||
-      (lVar16._0_1_ = ppVar92->weapEquippedData[3].usedBefore,
-      lVar16._1_1_ = ppVar92->weapEquippedData[3].dualWielding,
-      lVar16._2_1_ = ppVar92->weapEquippedData[3].inAltMode,
-      lVar16._3_1_ = ppVar92->weapEquippedData[3].field_0x3,
-      lVar16._4_4_ = ppVar92->weapEquippedData[3].zoomLevelIndex,
-      lVar17._0_1_ = ppVar94->weapEquippedData[3].usedBefore,
-      lVar17._1_1_ = ppVar94->weapEquippedData[3].dualWielding,
-      lVar17._2_1_ = ppVar94->weapEquippedData[3].inAltMode,
-      lVar17._3_1_ = ppVar94->weapEquippedData[3].field_0x3,
-      lVar17._4_4_ = ppVar94->weapEquippedData[3].zoomLevelIndex, lVar16 != lVar17)) ||
-     (lVar18._0_1_ = ppVar92->weapEquippedData[3].thermalEnabled,
-     lVar18._1_1_ = ppVar92->weapEquippedData[3].hybridScope,
-     lVar18._2_1_ = ppVar92->weapEquippedData[3].offhandSlot,
-     lVar18._3_1_ = ppVar92->weapEquippedData[3].field_0xb,
-     lVar18._4_4_ = ppVar92->weapEquippedData[3].slot,
-     lVar19._0_1_ = ppVar94->weapEquippedData[3].thermalEnabled,
-     lVar19._1_1_ = ppVar94->weapEquippedData[3].hybridScope,
-     lVar19._2_1_ = ppVar94->weapEquippedData[3].offhandSlot,
-     lVar19._3_1_ = ppVar94->weapEquippedData[3].field_0xb,
-     lVar19._4_4_ = ppVar94->weapEquippedData[3].slot, lVar18 != lVar19)) {
+  if (((ppVar88->weaponsEquipped[3].m_mapEntryId != ppVar90->weaponsEquipped[3].m_mapEntryId) ||
+      (lVar16._0_1_ = ppVar88->weapEquippedData[3].usedBefore,
+      lVar16._1_1_ = ppVar88->weapEquippedData[3].dualWielding,
+      lVar16._2_1_ = ppVar88->weapEquippedData[3].inAltMode,
+      lVar16._3_1_ = ppVar88->weapEquippedData[3].field_0x3,
+      lVar16._4_4_ = ppVar88->weapEquippedData[3].zoomLevelIndex,
+      lVar17._0_1_ = ppVar90->weapEquippedData[3].usedBefore,
+      lVar17._1_1_ = ppVar90->weapEquippedData[3].dualWielding,
+      lVar17._2_1_ = ppVar90->weapEquippedData[3].inAltMode,
+      lVar17._3_1_ = ppVar90->weapEquippedData[3].field_0x3,
+      lVar17._4_4_ = ppVar90->weapEquippedData[3].zoomLevelIndex, lVar16 != lVar17)) ||
+     (lVar18._0_1_ = ppVar88->weapEquippedData[3].thermalEnabled,
+     lVar18._1_1_ = ppVar88->weapEquippedData[3].hybridScope,
+     lVar18._2_1_ = ppVar88->weapEquippedData[3].offhandSlot,
+     lVar18._3_1_ = ppVar88->weapEquippedData[3].field_0xb,
+     lVar18._4_4_ = ppVar88->weapEquippedData[3].slot,
+     lVar19._0_1_ = ppVar90->weapEquippedData[3].thermalEnabled,
+     lVar19._1_1_ = ppVar90->weapEquippedData[3].hybridScope,
+     lVar19._2_1_ = ppVar90->weapEquippedData[3].offhandSlot,
+     lVar19._3_1_ = ppVar90->weapEquippedData[3].field_0xb,
+     lVar19._4_4_ = ppVar90->weapEquippedData[3].slot, lVar18 != lVar19)) {
     local_98._0_4_ = CONCAT13(1,(uint3)local_98);
     local_98 = (ulonglong)(uint)local_98;
     bVar70 = true;
   }
-  if (((ppVar92->weaponsEquipped[4].m_mapEntryId != ppVar94->weaponsEquipped[4].m_mapEntryId) ||
-      (lVar20._0_1_ = ppVar92->weapEquippedData[4].usedBefore,
-      lVar20._1_1_ = ppVar92->weapEquippedData[4].dualWielding,
-      lVar20._2_1_ = ppVar92->weapEquippedData[4].inAltMode,
-      lVar20._3_1_ = ppVar92->weapEquippedData[4].field_0x3,
-      lVar20._4_4_ = ppVar92->weapEquippedData[4].zoomLevelIndex,
-      lVar21._0_1_ = ppVar94->weapEquippedData[4].usedBefore,
-      lVar21._1_1_ = ppVar94->weapEquippedData[4].dualWielding,
-      lVar21._2_1_ = ppVar94->weapEquippedData[4].inAltMode,
-      lVar21._3_1_ = ppVar94->weapEquippedData[4].field_0x3,
-      lVar21._4_4_ = ppVar94->weapEquippedData[4].zoomLevelIndex, lVar20 != lVar21)) ||
-     (lVar22._0_1_ = ppVar92->weapEquippedData[4].thermalEnabled,
-     lVar22._1_1_ = ppVar92->weapEquippedData[4].hybridScope,
-     lVar22._2_1_ = ppVar92->weapEquippedData[4].offhandSlot,
-     lVar22._3_1_ = ppVar92->weapEquippedData[4].field_0xb,
-     lVar22._4_4_ = ppVar92->weapEquippedData[4].slot,
-     lVar23._0_1_ = ppVar94->weapEquippedData[4].thermalEnabled,
-     lVar23._1_1_ = ppVar94->weapEquippedData[4].hybridScope,
-     lVar23._2_1_ = ppVar94->weapEquippedData[4].offhandSlot,
-     lVar23._3_1_ = ppVar94->weapEquippedData[4].field_0xb,
-     lVar23._4_4_ = ppVar94->weapEquippedData[4].slot, lVar22 != lVar23)) {
+  if (((ppVar88->weaponsEquipped[4].m_mapEntryId != ppVar90->weaponsEquipped[4].m_mapEntryId) ||
+      (lVar20._0_1_ = ppVar88->weapEquippedData[4].usedBefore,
+      lVar20._1_1_ = ppVar88->weapEquippedData[4].dualWielding,
+      lVar20._2_1_ = ppVar88->weapEquippedData[4].inAltMode,
+      lVar20._3_1_ = ppVar88->weapEquippedData[4].field_0x3,
+      lVar20._4_4_ = ppVar88->weapEquippedData[4].zoomLevelIndex,
+      lVar21._0_1_ = ppVar90->weapEquippedData[4].usedBefore,
+      lVar21._1_1_ = ppVar90->weapEquippedData[4].dualWielding,
+      lVar21._2_1_ = ppVar90->weapEquippedData[4].inAltMode,
+      lVar21._3_1_ = ppVar90->weapEquippedData[4].field_0x3,
+      lVar21._4_4_ = ppVar90->weapEquippedData[4].zoomLevelIndex, lVar20 != lVar21)) ||
+     (lVar22._0_1_ = ppVar88->weapEquippedData[4].thermalEnabled,
+     lVar22._1_1_ = ppVar88->weapEquippedData[4].hybridScope,
+     lVar22._2_1_ = ppVar88->weapEquippedData[4].offhandSlot,
+     lVar22._3_1_ = ppVar88->weapEquippedData[4].field_0xb,
+     lVar22._4_4_ = ppVar88->weapEquippedData[4].slot,
+     lVar23._0_1_ = ppVar90->weapEquippedData[4].thermalEnabled,
+     lVar23._1_1_ = ppVar90->weapEquippedData[4].hybridScope,
+     lVar23._2_1_ = ppVar90->weapEquippedData[4].offhandSlot,
+     lVar23._3_1_ = ppVar90->weapEquippedData[4].field_0xb,
+     lVar23._4_4_ = ppVar90->weapEquippedData[4].slot, lVar22 != lVar23)) {
     local_98._0_5_ = CONCAT14(1,(uint)local_98);
     local_98 = (ulonglong)(uint5)local_98;
     bVar70 = true;
   }
-  if (((ppVar92->weaponsEquipped[5].m_mapEntryId != ppVar94->weaponsEquipped[5].m_mapEntryId) ||
-      (lVar24._0_1_ = ppVar92->weapEquippedData[5].usedBefore,
-      lVar24._1_1_ = ppVar92->weapEquippedData[5].dualWielding,
-      lVar24._2_1_ = ppVar92->weapEquippedData[5].inAltMode,
-      lVar24._3_1_ = ppVar92->weapEquippedData[5].field_0x3,
-      lVar24._4_4_ = ppVar92->weapEquippedData[5].zoomLevelIndex,
-      lVar25._0_1_ = ppVar94->weapEquippedData[5].usedBefore,
-      lVar25._1_1_ = ppVar94->weapEquippedData[5].dualWielding,
-      lVar25._2_1_ = ppVar94->weapEquippedData[5].inAltMode,
-      lVar25._3_1_ = ppVar94->weapEquippedData[5].field_0x3,
-      lVar25._4_4_ = ppVar94->weapEquippedData[5].zoomLevelIndex, lVar24 != lVar25)) ||
-     (lVar26._0_1_ = ppVar92->weapEquippedData[5].thermalEnabled,
-     lVar26._1_1_ = ppVar92->weapEquippedData[5].hybridScope,
-     lVar26._2_1_ = ppVar92->weapEquippedData[5].offhandSlot,
-     lVar26._3_1_ = ppVar92->weapEquippedData[5].field_0xb,
-     lVar26._4_4_ = ppVar92->weapEquippedData[5].slot,
-     lVar27._0_1_ = ppVar94->weapEquippedData[5].thermalEnabled,
-     lVar27._1_1_ = ppVar94->weapEquippedData[5].hybridScope,
-     lVar27._2_1_ = ppVar94->weapEquippedData[5].offhandSlot,
-     lVar27._3_1_ = ppVar94->weapEquippedData[5].field_0xb,
-     lVar27._4_4_ = ppVar94->weapEquippedData[5].slot, lVar26 != lVar27)) {
+  if (((ppVar88->weaponsEquipped[5].m_mapEntryId != ppVar90->weaponsEquipped[5].m_mapEntryId) ||
+      (lVar24._0_1_ = ppVar88->weapEquippedData[5].usedBefore,
+      lVar24._1_1_ = ppVar88->weapEquippedData[5].dualWielding,
+      lVar24._2_1_ = ppVar88->weapEquippedData[5].inAltMode,
+      lVar24._3_1_ = ppVar88->weapEquippedData[5].field_0x3,
+      lVar24._4_4_ = ppVar88->weapEquippedData[5].zoomLevelIndex,
+      lVar25._0_1_ = ppVar90->weapEquippedData[5].usedBefore,
+      lVar25._1_1_ = ppVar90->weapEquippedData[5].dualWielding,
+      lVar25._2_1_ = ppVar90->weapEquippedData[5].inAltMode,
+      lVar25._3_1_ = ppVar90->weapEquippedData[5].field_0x3,
+      lVar25._4_4_ = ppVar90->weapEquippedData[5].zoomLevelIndex, lVar24 != lVar25)) ||
+     (lVar26._0_1_ = ppVar88->weapEquippedData[5].thermalEnabled,
+     lVar26._1_1_ = ppVar88->weapEquippedData[5].hybridScope,
+     lVar26._2_1_ = ppVar88->weapEquippedData[5].offhandSlot,
+     lVar26._3_1_ = ppVar88->weapEquippedData[5].field_0xb,
+     lVar26._4_4_ = ppVar88->weapEquippedData[5].slot,
+     lVar27._0_1_ = ppVar90->weapEquippedData[5].thermalEnabled,
+     lVar27._1_1_ = ppVar90->weapEquippedData[5].hybridScope,
+     lVar27._2_1_ = ppVar90->weapEquippedData[5].offhandSlot,
+     lVar27._3_1_ = ppVar90->weapEquippedData[5].field_0xb,
+     lVar27._4_4_ = ppVar90->weapEquippedData[5].slot, lVar26 != lVar27)) {
     local_98._0_6_ = CONCAT15(1,(uint5)local_98);
     local_98 = (ulonglong)(uint6)local_98;
     bVar70 = true;
   }
-  if (((ppVar92->weaponsEquipped[6].m_mapEntryId != ppVar94->weaponsEquipped[6].m_mapEntryId) ||
-      (lVar28._0_1_ = ppVar92->weapEquippedData[6].usedBefore,
-      lVar28._1_1_ = ppVar92->weapEquippedData[6].dualWielding,
-      lVar28._2_1_ = ppVar92->weapEquippedData[6].inAltMode,
-      lVar28._3_1_ = ppVar92->weapEquippedData[6].field_0x3,
-      lVar28._4_4_ = ppVar92->weapEquippedData[6].zoomLevelIndex,
-      lVar29._0_1_ = ppVar94->weapEquippedData[6].usedBefore,
-      lVar29._1_1_ = ppVar94->weapEquippedData[6].dualWielding,
-      lVar29._2_1_ = ppVar94->weapEquippedData[6].inAltMode,
-      lVar29._3_1_ = ppVar94->weapEquippedData[6].field_0x3,
-      lVar29._4_4_ = ppVar94->weapEquippedData[6].zoomLevelIndex, lVar28 != lVar29)) ||
-     (lVar30._0_1_ = ppVar92->weapEquippedData[6].thermalEnabled,
-     lVar30._1_1_ = ppVar92->weapEquippedData[6].hybridScope,
-     lVar30._2_1_ = ppVar92->weapEquippedData[6].offhandSlot,
-     lVar30._3_1_ = ppVar92->weapEquippedData[6].field_0xb,
-     lVar30._4_4_ = ppVar92->weapEquippedData[6].slot,
-     lVar31._0_1_ = ppVar94->weapEquippedData[6].thermalEnabled,
-     lVar31._1_1_ = ppVar94->weapEquippedData[6].hybridScope,
-     lVar31._2_1_ = ppVar94->weapEquippedData[6].offhandSlot,
-     lVar31._3_1_ = ppVar94->weapEquippedData[6].field_0xb,
-     lVar31._4_4_ = ppVar94->weapEquippedData[6].slot, lVar30 != lVar31)) {
+  if (((ppVar88->weaponsEquipped[6].m_mapEntryId != ppVar90->weaponsEquipped[6].m_mapEntryId) ||
+      (lVar28._0_1_ = ppVar88->weapEquippedData[6].usedBefore,
+      lVar28._1_1_ = ppVar88->weapEquippedData[6].dualWielding,
+      lVar28._2_1_ = ppVar88->weapEquippedData[6].inAltMode,
+      lVar28._3_1_ = ppVar88->weapEquippedData[6].field_0x3,
+      lVar28._4_4_ = ppVar88->weapEquippedData[6].zoomLevelIndex,
+      lVar29._0_1_ = ppVar90->weapEquippedData[6].usedBefore,
+      lVar29._1_1_ = ppVar90->weapEquippedData[6].dualWielding,
+      lVar29._2_1_ = ppVar90->weapEquippedData[6].inAltMode,
+      lVar29._3_1_ = ppVar90->weapEquippedData[6].field_0x3,
+      lVar29._4_4_ = ppVar90->weapEquippedData[6].zoomLevelIndex, lVar28 != lVar29)) ||
+     (lVar30._0_1_ = ppVar88->weapEquippedData[6].thermalEnabled,
+     lVar30._1_1_ = ppVar88->weapEquippedData[6].hybridScope,
+     lVar30._2_1_ = ppVar88->weapEquippedData[6].offhandSlot,
+     lVar30._3_1_ = ppVar88->weapEquippedData[6].field_0xb,
+     lVar30._4_4_ = ppVar88->weapEquippedData[6].slot,
+     lVar31._0_1_ = ppVar90->weapEquippedData[6].thermalEnabled,
+     lVar31._1_1_ = ppVar90->weapEquippedData[6].hybridScope,
+     lVar31._2_1_ = ppVar90->weapEquippedData[6].offhandSlot,
+     lVar31._3_1_ = ppVar90->weapEquippedData[6].field_0xb,
+     lVar31._4_4_ = ppVar90->weapEquippedData[6].slot, lVar30 != lVar31)) {
     local_98._0_7_ = CONCAT16(1,(uint6)local_98);
     local_98 = (ulonglong)(uint7)local_98;
     bVar70 = true;
   }
-  if (((ppVar92->weaponsEquipped[7].m_mapEntryId != ppVar94->weaponsEquipped[7].m_mapEntryId) ||
-      (lVar32._0_1_ = ppVar92->weapEquippedData[7].usedBefore,
-      lVar32._1_1_ = ppVar92->weapEquippedData[7].dualWielding,
-      lVar32._2_1_ = ppVar92->weapEquippedData[7].inAltMode,
-      lVar32._3_1_ = ppVar92->weapEquippedData[7].field_0x3,
-      lVar32._4_4_ = ppVar92->weapEquippedData[7].zoomLevelIndex,
-      lVar33._0_1_ = ppVar94->weapEquippedData[7].usedBefore,
-      lVar33._1_1_ = ppVar94->weapEquippedData[7].dualWielding,
-      lVar33._2_1_ = ppVar94->weapEquippedData[7].inAltMode,
-      lVar33._3_1_ = ppVar94->weapEquippedData[7].field_0x3,
-      lVar33._4_4_ = ppVar94->weapEquippedData[7].zoomLevelIndex, lVar32 != lVar33)) ||
-     (lVar34._0_1_ = ppVar92->weapEquippedData[7].thermalEnabled,
-     lVar34._1_1_ = ppVar92->weapEquippedData[7].hybridScope,
-     lVar34._2_1_ = ppVar92->weapEquippedData[7].offhandSlot,
-     lVar34._3_1_ = ppVar92->weapEquippedData[7].field_0xb,
-     lVar34._4_4_ = ppVar92->weapEquippedData[7].slot,
-     lVar35._0_1_ = ppVar94->weapEquippedData[7].thermalEnabled,
-     lVar35._1_1_ = ppVar94->weapEquippedData[7].hybridScope,
-     lVar35._2_1_ = ppVar94->weapEquippedData[7].offhandSlot,
-     lVar35._3_1_ = ppVar94->weapEquippedData[7].field_0xb,
-     lVar35._4_4_ = ppVar94->weapEquippedData[7].slot, lVar34 != lVar35)) {
+  if (((ppVar88->weaponsEquipped[7].m_mapEntryId != ppVar90->weaponsEquipped[7].m_mapEntryId) ||
+      (lVar32._0_1_ = ppVar88->weapEquippedData[7].usedBefore,
+      lVar32._1_1_ = ppVar88->weapEquippedData[7].dualWielding,
+      lVar32._2_1_ = ppVar88->weapEquippedData[7].inAltMode,
+      lVar32._3_1_ = ppVar88->weapEquippedData[7].field_0x3,
+      lVar32._4_4_ = ppVar88->weapEquippedData[7].zoomLevelIndex,
+      lVar33._0_1_ = ppVar90->weapEquippedData[7].usedBefore,
+      lVar33._1_1_ = ppVar90->weapEquippedData[7].dualWielding,
+      lVar33._2_1_ = ppVar90->weapEquippedData[7].inAltMode,
+      lVar33._3_1_ = ppVar90->weapEquippedData[7].field_0x3,
+      lVar33._4_4_ = ppVar90->weapEquippedData[7].zoomLevelIndex, lVar32 != lVar33)) ||
+     (lVar34._0_1_ = ppVar88->weapEquippedData[7].thermalEnabled,
+     lVar34._1_1_ = ppVar88->weapEquippedData[7].hybridScope,
+     lVar34._2_1_ = ppVar88->weapEquippedData[7].offhandSlot,
+     lVar34._3_1_ = ppVar88->weapEquippedData[7].field_0xb,
+     lVar34._4_4_ = ppVar88->weapEquippedData[7].slot,
+     lVar35._0_1_ = ppVar90->weapEquippedData[7].thermalEnabled,
+     lVar35._1_1_ = ppVar90->weapEquippedData[7].hybridScope,
+     lVar35._2_1_ = ppVar90->weapEquippedData[7].offhandSlot,
+     lVar35._3_1_ = ppVar90->weapEquippedData[7].field_0xb,
+     lVar35._4_4_ = ppVar90->weapEquippedData[7].slot, lVar34 != lVar35)) {
     local_98 = CONCAT17(1,(uint7)local_98);
     bVar70 = true;
   }
-  if (((ppVar92->weaponsEquipped[8].m_mapEntryId != ppVar94->weaponsEquipped[8].m_mapEntryId) ||
-      (lVar36._0_1_ = ppVar92->weapEquippedData[8].usedBefore,
-      lVar36._1_1_ = ppVar92->weapEquippedData[8].dualWielding,
-      lVar36._2_1_ = ppVar92->weapEquippedData[8].inAltMode,
-      lVar36._3_1_ = ppVar92->weapEquippedData[8].field_0x3,
-      lVar36._4_4_ = ppVar92->weapEquippedData[8].zoomLevelIndex,
-      lVar37._0_1_ = ppVar94->weapEquippedData[8].usedBefore,
-      lVar37._1_1_ = ppVar94->weapEquippedData[8].dualWielding,
-      lVar37._2_1_ = ppVar94->weapEquippedData[8].inAltMode,
-      lVar37._3_1_ = ppVar94->weapEquippedData[8].field_0x3,
-      lVar37._4_4_ = ppVar94->weapEquippedData[8].zoomLevelIndex, lVar36 != lVar37)) ||
-     (lVar38._0_1_ = ppVar92->weapEquippedData[8].thermalEnabled,
-     lVar38._1_1_ = ppVar92->weapEquippedData[8].hybridScope,
-     lVar38._2_1_ = ppVar92->weapEquippedData[8].offhandSlot,
-     lVar38._3_1_ = ppVar92->weapEquippedData[8].field_0xb,
-     lVar38._4_4_ = ppVar92->weapEquippedData[8].slot,
-     lVar39._0_1_ = ppVar94->weapEquippedData[8].thermalEnabled,
-     lVar39._1_1_ = ppVar94->weapEquippedData[8].hybridScope,
-     lVar39._2_1_ = ppVar94->weapEquippedData[8].offhandSlot,
-     lVar39._3_1_ = ppVar94->weapEquippedData[8].field_0xb,
-     lVar39._4_4_ = ppVar94->weapEquippedData[8].slot, lVar38 != lVar39)) {
+  if (((ppVar88->weaponsEquipped[8].m_mapEntryId != ppVar90->weaponsEquipped[8].m_mapEntryId) ||
+      (lVar36._0_1_ = ppVar88->weapEquippedData[8].usedBefore,
+      lVar36._1_1_ = ppVar88->weapEquippedData[8].dualWielding,
+      lVar36._2_1_ = ppVar88->weapEquippedData[8].inAltMode,
+      lVar36._3_1_ = ppVar88->weapEquippedData[8].field_0x3,
+      lVar36._4_4_ = ppVar88->weapEquippedData[8].zoomLevelIndex,
+      lVar37._0_1_ = ppVar90->weapEquippedData[8].usedBefore,
+      lVar37._1_1_ = ppVar90->weapEquippedData[8].dualWielding,
+      lVar37._2_1_ = ppVar90->weapEquippedData[8].inAltMode,
+      lVar37._3_1_ = ppVar90->weapEquippedData[8].field_0x3,
+      lVar37._4_4_ = ppVar90->weapEquippedData[8].zoomLevelIndex, lVar36 != lVar37)) ||
+     (lVar38._0_1_ = ppVar88->weapEquippedData[8].thermalEnabled,
+     lVar38._1_1_ = ppVar88->weapEquippedData[8].hybridScope,
+     lVar38._2_1_ = ppVar88->weapEquippedData[8].offhandSlot,
+     lVar38._3_1_ = ppVar88->weapEquippedData[8].field_0xb,
+     lVar38._4_4_ = ppVar88->weapEquippedData[8].slot,
+     lVar39._0_1_ = ppVar90->weapEquippedData[8].thermalEnabled,
+     lVar39._1_1_ = ppVar90->weapEquippedData[8].hybridScope,
+     lVar39._2_1_ = ppVar90->weapEquippedData[8].offhandSlot,
+     lVar39._3_1_ = ppVar90->weapEquippedData[8].field_0xb,
+     lVar39._4_4_ = ppVar90->weapEquippedData[8].slot, lVar38 != lVar39)) {
     local_90 = 1;
     bVar70 = true;
   }
-  if (((ppVar92->weaponsEquipped[9].m_mapEntryId != ppVar94->weaponsEquipped[9].m_mapEntryId) ||
-      (lVar40._0_1_ = ppVar92->weapEquippedData[9].usedBefore,
-      lVar40._1_1_ = ppVar92->weapEquippedData[9].dualWielding,
-      lVar40._2_1_ = ppVar92->weapEquippedData[9].inAltMode,
-      lVar40._3_1_ = ppVar92->weapEquippedData[9].field_0x3,
-      lVar40._4_4_ = ppVar92->weapEquippedData[9].zoomLevelIndex,
-      lVar41._0_1_ = ppVar94->weapEquippedData[9].usedBefore,
-      lVar41._1_1_ = ppVar94->weapEquippedData[9].dualWielding,
-      lVar41._2_1_ = ppVar94->weapEquippedData[9].inAltMode,
-      lVar41._3_1_ = ppVar94->weapEquippedData[9].field_0x3,
-      lVar41._4_4_ = ppVar94->weapEquippedData[9].zoomLevelIndex, lVar40 != lVar41)) ||
-     (lVar42._0_1_ = ppVar92->weapEquippedData[9].thermalEnabled,
-     lVar42._1_1_ = ppVar92->weapEquippedData[9].hybridScope,
-     lVar42._2_1_ = ppVar92->weapEquippedData[9].offhandSlot,
-     lVar42._3_1_ = ppVar92->weapEquippedData[9].field_0xb,
-     lVar42._4_4_ = ppVar92->weapEquippedData[9].slot,
-     lVar43._0_1_ = ppVar94->weapEquippedData[9].thermalEnabled,
-     lVar43._1_1_ = ppVar94->weapEquippedData[9].hybridScope,
-     lVar43._2_1_ = ppVar94->weapEquippedData[9].offhandSlot,
-     lVar43._3_1_ = ppVar94->weapEquippedData[9].field_0xb,
-     lVar43._4_4_ = ppVar94->weapEquippedData[9].slot, lVar42 != lVar43)) {
+  if (((ppVar88->weaponsEquipped[9].m_mapEntryId != ppVar90->weaponsEquipped[9].m_mapEntryId) ||
+      (lVar40._0_1_ = ppVar88->weapEquippedData[9].usedBefore,
+      lVar40._1_1_ = ppVar88->weapEquippedData[9].dualWielding,
+      lVar40._2_1_ = ppVar88->weapEquippedData[9].inAltMode,
+      lVar40._3_1_ = ppVar88->weapEquippedData[9].field_0x3,
+      lVar40._4_4_ = ppVar88->weapEquippedData[9].zoomLevelIndex,
+      lVar41._0_1_ = ppVar90->weapEquippedData[9].usedBefore,
+      lVar41._1_1_ = ppVar90->weapEquippedData[9].dualWielding,
+      lVar41._2_1_ = ppVar90->weapEquippedData[9].inAltMode,
+      lVar41._3_1_ = ppVar90->weapEquippedData[9].field_0x3,
+      lVar41._4_4_ = ppVar90->weapEquippedData[9].zoomLevelIndex, lVar40 != lVar41)) ||
+     (lVar42._0_1_ = ppVar88->weapEquippedData[9].thermalEnabled,
+     lVar42._1_1_ = ppVar88->weapEquippedData[9].hybridScope,
+     lVar42._2_1_ = ppVar88->weapEquippedData[9].offhandSlot,
+     lVar42._3_1_ = ppVar88->weapEquippedData[9].field_0xb,
+     lVar42._4_4_ = ppVar88->weapEquippedData[9].slot,
+     lVar43._0_1_ = ppVar90->weapEquippedData[9].thermalEnabled,
+     lVar43._1_1_ = ppVar90->weapEquippedData[9].hybridScope,
+     lVar43._2_1_ = ppVar90->weapEquippedData[9].offhandSlot,
+     lVar43._3_1_ = ppVar90->weapEquippedData[9].field_0xb,
+     lVar43._4_4_ = ppVar90->weapEquippedData[9].slot, lVar42 != lVar43)) {
     local_90._0_2_ = CONCAT11(1,(undefined1)local_90);
     local_90 = (uint)(ushort)local_90;
     bVar70 = true;
   }
-  if (((ppVar92->weaponsEquipped[10].m_mapEntryId != ppVar94->weaponsEquipped[10].m_mapEntryId) ||
-      (lVar44._0_1_ = ppVar92->weapEquippedData[10].usedBefore,
-      lVar44._1_1_ = ppVar92->weapEquippedData[10].dualWielding,
-      lVar44._2_1_ = ppVar92->weapEquippedData[10].inAltMode,
-      lVar44._3_1_ = ppVar92->weapEquippedData[10].field_0x3,
-      lVar44._4_4_ = ppVar92->weapEquippedData[10].zoomLevelIndex,
-      lVar45._0_1_ = ppVar94->weapEquippedData[10].usedBefore,
-      lVar45._1_1_ = ppVar94->weapEquippedData[10].dualWielding,
-      lVar45._2_1_ = ppVar94->weapEquippedData[10].inAltMode,
-      lVar45._3_1_ = ppVar94->weapEquippedData[10].field_0x3,
-      lVar45._4_4_ = ppVar94->weapEquippedData[10].zoomLevelIndex, lVar44 != lVar45)) ||
-     (lVar46._0_1_ = ppVar92->weapEquippedData[10].thermalEnabled,
-     lVar46._1_1_ = ppVar92->weapEquippedData[10].hybridScope,
-     lVar46._2_1_ = ppVar92->weapEquippedData[10].offhandSlot,
-     lVar46._3_1_ = ppVar92->weapEquippedData[10].field_0xb,
-     lVar46._4_4_ = ppVar92->weapEquippedData[10].slot,
-     lVar47._0_1_ = ppVar94->weapEquippedData[10].thermalEnabled,
-     lVar47._1_1_ = ppVar94->weapEquippedData[10].hybridScope,
-     lVar47._2_1_ = ppVar94->weapEquippedData[10].offhandSlot,
-     lVar47._3_1_ = ppVar94->weapEquippedData[10].field_0xb,
-     lVar47._4_4_ = ppVar94->weapEquippedData[10].slot, lVar46 != lVar47)) {
+  if (((ppVar88->weaponsEquipped[10].m_mapEntryId != ppVar90->weaponsEquipped[10].m_mapEntryId) ||
+      (lVar44._0_1_ = ppVar88->weapEquippedData[10].usedBefore,
+      lVar44._1_1_ = ppVar88->weapEquippedData[10].dualWielding,
+      lVar44._2_1_ = ppVar88->weapEquippedData[10].inAltMode,
+      lVar44._3_1_ = ppVar88->weapEquippedData[10].field_0x3,
+      lVar44._4_4_ = ppVar88->weapEquippedData[10].zoomLevelIndex,
+      lVar45._0_1_ = ppVar90->weapEquippedData[10].usedBefore,
+      lVar45._1_1_ = ppVar90->weapEquippedData[10].dualWielding,
+      lVar45._2_1_ = ppVar90->weapEquippedData[10].inAltMode,
+      lVar45._3_1_ = ppVar90->weapEquippedData[10].field_0x3,
+      lVar45._4_4_ = ppVar90->weapEquippedData[10].zoomLevelIndex, lVar44 != lVar45)) ||
+     (lVar46._0_1_ = ppVar88->weapEquippedData[10].thermalEnabled,
+     lVar46._1_1_ = ppVar88->weapEquippedData[10].hybridScope,
+     lVar46._2_1_ = ppVar88->weapEquippedData[10].offhandSlot,
+     lVar46._3_1_ = ppVar88->weapEquippedData[10].field_0xb,
+     lVar46._4_4_ = ppVar88->weapEquippedData[10].slot,
+     lVar47._0_1_ = ppVar90->weapEquippedData[10].thermalEnabled,
+     lVar47._1_1_ = ppVar90->weapEquippedData[10].hybridScope,
+     lVar47._2_1_ = ppVar90->weapEquippedData[10].offhandSlot,
+     lVar47._3_1_ = ppVar90->weapEquippedData[10].field_0xb,
+     lVar47._4_4_ = ppVar90->weapEquippedData[10].slot, lVar46 != lVar47)) {
     local_90._0_3_ = CONCAT12(1,(ushort)local_90);
     local_90 = (uint)(uint3)local_90;
     bVar70 = true;
   }
-  if (((ppVar92->weaponsEquipped[0xb].m_mapEntryId != ppVar94->weaponsEquipped[0xb].m_mapEntryId) ||
-      (lVar48._0_1_ = ppVar92->weapEquippedData[0xb].usedBefore,
-      lVar48._1_1_ = ppVar92->weapEquippedData[0xb].dualWielding,
-      lVar48._2_1_ = ppVar92->weapEquippedData[0xb].inAltMode,
-      lVar48._3_1_ = ppVar92->weapEquippedData[0xb].field_0x3,
-      lVar48._4_4_ = ppVar92->weapEquippedData[0xb].zoomLevelIndex,
-      lVar49._0_1_ = ppVar94->weapEquippedData[0xb].usedBefore,
-      lVar49._1_1_ = ppVar94->weapEquippedData[0xb].dualWielding,
-      lVar49._2_1_ = ppVar94->weapEquippedData[0xb].inAltMode,
-      lVar49._3_1_ = ppVar94->weapEquippedData[0xb].field_0x3,
-      lVar49._4_4_ = ppVar94->weapEquippedData[0xb].zoomLevelIndex, lVar48 != lVar49)) ||
-     (lVar50._0_1_ = ppVar92->weapEquippedData[0xb].thermalEnabled,
-     lVar50._1_1_ = ppVar92->weapEquippedData[0xb].hybridScope,
-     lVar50._2_1_ = ppVar92->weapEquippedData[0xb].offhandSlot,
-     lVar50._3_1_ = ppVar92->weapEquippedData[0xb].field_0xb,
-     lVar50._4_4_ = ppVar92->weapEquippedData[0xb].slot,
-     lVar51._0_1_ = ppVar94->weapEquippedData[0xb].thermalEnabled,
-     lVar51._1_1_ = ppVar94->weapEquippedData[0xb].hybridScope,
-     lVar51._2_1_ = ppVar94->weapEquippedData[0xb].offhandSlot,
-     lVar51._3_1_ = ppVar94->weapEquippedData[0xb].field_0xb,
-     lVar51._4_4_ = ppVar94->weapEquippedData[0xb].slot, lVar50 != lVar51)) {
+  if (((ppVar88->weaponsEquipped[0xb].m_mapEntryId != ppVar90->weaponsEquipped[0xb].m_mapEntryId) ||
+      (lVar48._0_1_ = ppVar88->weapEquippedData[0xb].usedBefore,
+      lVar48._1_1_ = ppVar88->weapEquippedData[0xb].dualWielding,
+      lVar48._2_1_ = ppVar88->weapEquippedData[0xb].inAltMode,
+      lVar48._3_1_ = ppVar88->weapEquippedData[0xb].field_0x3,
+      lVar48._4_4_ = ppVar88->weapEquippedData[0xb].zoomLevelIndex,
+      lVar49._0_1_ = ppVar90->weapEquippedData[0xb].usedBefore,
+      lVar49._1_1_ = ppVar90->weapEquippedData[0xb].dualWielding,
+      lVar49._2_1_ = ppVar90->weapEquippedData[0xb].inAltMode,
+      lVar49._3_1_ = ppVar90->weapEquippedData[0xb].field_0x3,
+      lVar49._4_4_ = ppVar90->weapEquippedData[0xb].zoomLevelIndex, lVar48 != lVar49)) ||
+     (lVar50._0_1_ = ppVar88->weapEquippedData[0xb].thermalEnabled,
+     lVar50._1_1_ = ppVar88->weapEquippedData[0xb].hybridScope,
+     lVar50._2_1_ = ppVar88->weapEquippedData[0xb].offhandSlot,
+     lVar50._3_1_ = ppVar88->weapEquippedData[0xb].field_0xb,
+     lVar50._4_4_ = ppVar88->weapEquippedData[0xb].slot,
+     lVar51._0_1_ = ppVar90->weapEquippedData[0xb].thermalEnabled,
+     lVar51._1_1_ = ppVar90->weapEquippedData[0xb].hybridScope,
+     lVar51._2_1_ = ppVar90->weapEquippedData[0xb].offhandSlot,
+     lVar51._3_1_ = ppVar90->weapEquippedData[0xb].field_0xb,
+     lVar51._4_4_ = ppVar90->weapEquippedData[0xb].slot, lVar50 != lVar51)) {
     local_90 = CONCAT13(1,(uint3)local_90);
     bVar70 = true;
   }
-  if (((ppVar92->weaponsEquipped[0xc].m_mapEntryId != ppVar94->weaponsEquipped[0xc].m_mapEntryId) ||
-      (lVar52._0_1_ = ppVar92->weapEquippedData[0xc].usedBefore,
-      lVar52._1_1_ = ppVar92->weapEquippedData[0xc].dualWielding,
-      lVar52._2_1_ = ppVar92->weapEquippedData[0xc].inAltMode,
-      lVar52._3_1_ = ppVar92->weapEquippedData[0xc].field_0x3,
-      lVar52._4_4_ = ppVar92->weapEquippedData[0xc].zoomLevelIndex,
-      lVar53._0_1_ = ppVar94->weapEquippedData[0xc].usedBefore,
-      lVar53._1_1_ = ppVar94->weapEquippedData[0xc].dualWielding,
-      lVar53._2_1_ = ppVar94->weapEquippedData[0xc].inAltMode,
-      lVar53._3_1_ = ppVar94->weapEquippedData[0xc].field_0x3,
-      lVar53._4_4_ = ppVar94->weapEquippedData[0xc].zoomLevelIndex, lVar52 != lVar53)) ||
-     (lVar54._0_1_ = ppVar92->weapEquippedData[0xc].thermalEnabled,
-     lVar54._1_1_ = ppVar92->weapEquippedData[0xc].hybridScope,
-     lVar54._2_1_ = ppVar92->weapEquippedData[0xc].offhandSlot,
-     lVar54._3_1_ = ppVar92->weapEquippedData[0xc].field_0xb,
-     lVar54._4_4_ = ppVar92->weapEquippedData[0xc].slot,
-     lVar55._0_1_ = ppVar94->weapEquippedData[0xc].thermalEnabled,
-     lVar55._1_1_ = ppVar94->weapEquippedData[0xc].hybridScope,
-     lVar55._2_1_ = ppVar94->weapEquippedData[0xc].offhandSlot,
-     lVar55._3_1_ = ppVar94->weapEquippedData[0xc].field_0xb,
-     lVar55._4_4_ = ppVar94->weapEquippedData[0xc].slot, lVar54 != lVar55)) {
+  if (((ppVar88->weaponsEquipped[0xc].m_mapEntryId != ppVar90->weaponsEquipped[0xc].m_mapEntryId) ||
+      (lVar52._0_1_ = ppVar88->weapEquippedData[0xc].usedBefore,
+      lVar52._1_1_ = ppVar88->weapEquippedData[0xc].dualWielding,
+      lVar52._2_1_ = ppVar88->weapEquippedData[0xc].inAltMode,
+      lVar52._3_1_ = ppVar88->weapEquippedData[0xc].field_0x3,
+      lVar52._4_4_ = ppVar88->weapEquippedData[0xc].zoomLevelIndex,
+      lVar53._0_1_ = ppVar90->weapEquippedData[0xc].usedBefore,
+      lVar53._1_1_ = ppVar90->weapEquippedData[0xc].dualWielding,
+      lVar53._2_1_ = ppVar90->weapEquippedData[0xc].inAltMode,
+      lVar53._3_1_ = ppVar90->weapEquippedData[0xc].field_0x3,
+      lVar53._4_4_ = ppVar90->weapEquippedData[0xc].zoomLevelIndex, lVar52 != lVar53)) ||
+     (lVar54._0_1_ = ppVar88->weapEquippedData[0xc].thermalEnabled,
+     lVar54._1_1_ = ppVar88->weapEquippedData[0xc].hybridScope,
+     lVar54._2_1_ = ppVar88->weapEquippedData[0xc].offhandSlot,
+     lVar54._3_1_ = ppVar88->weapEquippedData[0xc].field_0xb,
+     lVar54._4_4_ = ppVar88->weapEquippedData[0xc].slot,
+     lVar55._0_1_ = ppVar90->weapEquippedData[0xc].thermalEnabled,
+     lVar55._1_1_ = ppVar90->weapEquippedData[0xc].hybridScope,
+     lVar55._2_1_ = ppVar90->weapEquippedData[0xc].offhandSlot,
+     lVar55._3_1_ = ppVar90->weapEquippedData[0xc].field_0xb,
+     lVar55._4_4_ = ppVar90->weapEquippedData[0xc].slot, lVar54 != lVar55)) {
     local_8c = 1;
     bVar70 = true;
   }
-  if (((ppVar92->weaponsEquipped[0xd].m_mapEntryId != ppVar94->weaponsEquipped[0xd].m_mapEntryId) ||
-      (lVar56._0_1_ = ppVar92->weapEquippedData[0xd].usedBefore,
-      lVar56._1_1_ = ppVar92->weapEquippedData[0xd].dualWielding,
-      lVar56._2_1_ = ppVar92->weapEquippedData[0xd].inAltMode,
-      lVar56._3_1_ = ppVar92->weapEquippedData[0xd].field_0x3,
-      lVar56._4_4_ = ppVar92->weapEquippedData[0xd].zoomLevelIndex,
-      lVar57._0_1_ = ppVar94->weapEquippedData[0xd].usedBefore,
-      lVar57._1_1_ = ppVar94->weapEquippedData[0xd].dualWielding,
-      lVar57._2_1_ = ppVar94->weapEquippedData[0xd].inAltMode,
-      lVar57._3_1_ = ppVar94->weapEquippedData[0xd].field_0x3,
-      lVar57._4_4_ = ppVar94->weapEquippedData[0xd].zoomLevelIndex, lVar56 != lVar57)) ||
-     (lVar58._0_1_ = ppVar92->weapEquippedData[0xd].thermalEnabled,
-     lVar58._1_1_ = ppVar92->weapEquippedData[0xd].hybridScope,
-     lVar58._2_1_ = ppVar92->weapEquippedData[0xd].offhandSlot,
-     lVar58._3_1_ = ppVar92->weapEquippedData[0xd].field_0xb,
-     lVar58._4_4_ = ppVar92->weapEquippedData[0xd].slot,
-     lVar59._0_1_ = ppVar94->weapEquippedData[0xd].thermalEnabled,
-     lVar59._1_1_ = ppVar94->weapEquippedData[0xd].hybridScope,
-     lVar59._2_1_ = ppVar94->weapEquippedData[0xd].offhandSlot,
-     lVar59._3_1_ = ppVar94->weapEquippedData[0xd].field_0xb,
-     lVar59._4_4_ = ppVar94->weapEquippedData[0xd].slot, lVar58 != lVar59)) {
+  if (((ppVar88->weaponsEquipped[0xd].m_mapEntryId != ppVar90->weaponsEquipped[0xd].m_mapEntryId) ||
+      (lVar56._0_1_ = ppVar88->weapEquippedData[0xd].usedBefore,
+      lVar56._1_1_ = ppVar88->weapEquippedData[0xd].dualWielding,
+      lVar56._2_1_ = ppVar88->weapEquippedData[0xd].inAltMode,
+      lVar56._3_1_ = ppVar88->weapEquippedData[0xd].field_0x3,
+      lVar56._4_4_ = ppVar88->weapEquippedData[0xd].zoomLevelIndex,
+      lVar57._0_1_ = ppVar90->weapEquippedData[0xd].usedBefore,
+      lVar57._1_1_ = ppVar90->weapEquippedData[0xd].dualWielding,
+      lVar57._2_1_ = ppVar90->weapEquippedData[0xd].inAltMode,
+      lVar57._3_1_ = ppVar90->weapEquippedData[0xd].field_0x3,
+      lVar57._4_4_ = ppVar90->weapEquippedData[0xd].zoomLevelIndex, lVar56 != lVar57)) ||
+     (lVar58._0_1_ = ppVar88->weapEquippedData[0xd].thermalEnabled,
+     lVar58._1_1_ = ppVar88->weapEquippedData[0xd].hybridScope,
+     lVar58._2_1_ = ppVar88->weapEquippedData[0xd].offhandSlot,
+     lVar58._3_1_ = ppVar88->weapEquippedData[0xd].field_0xb,
+     lVar58._4_4_ = ppVar88->weapEquippedData[0xd].slot,
+     lVar59._0_1_ = ppVar90->weapEquippedData[0xd].thermalEnabled,
+     lVar59._1_1_ = ppVar90->weapEquippedData[0xd].hybridScope,
+     lVar59._2_1_ = ppVar90->weapEquippedData[0xd].offhandSlot,
+     lVar59._3_1_ = ppVar90->weapEquippedData[0xd].field_0xb,
+     lVar59._4_4_ = ppVar90->weapEquippedData[0xd].slot, lVar58 != lVar59)) {
     local_8c = CONCAT11(1,(undefined1)local_8c);
     bVar70 = true;
   }
-  if (((ppVar92->weaponsEquipped[0xe].m_mapEntryId == ppVar94->weaponsEquipped[0xe].m_mapEntryId) &&
-      (lVar60._0_1_ = ppVar92->weapEquippedData[0xe].usedBefore,
-      lVar60._1_1_ = ppVar92->weapEquippedData[0xe].dualWielding,
-      lVar60._2_1_ = ppVar92->weapEquippedData[0xe].inAltMode,
-      lVar60._3_1_ = ppVar92->weapEquippedData[0xe].field_0x3,
-      lVar60._4_4_ = ppVar92->weapEquippedData[0xe].zoomLevelIndex,
-      lVar61._0_1_ = ppVar94->weapEquippedData[0xe].usedBefore,
-      lVar61._1_1_ = ppVar94->weapEquippedData[0xe].dualWielding,
-      lVar61._2_1_ = ppVar94->weapEquippedData[0xe].inAltMode,
-      lVar61._3_1_ = ppVar94->weapEquippedData[0xe].field_0x3,
-      lVar61._4_4_ = ppVar94->weapEquippedData[0xe].zoomLevelIndex, lVar60 == lVar61)) &&
-     (lVar62._0_1_ = ppVar92->weapEquippedData[0xe].thermalEnabled,
-     lVar62._1_1_ = ppVar92->weapEquippedData[0xe].hybridScope,
-     lVar62._2_1_ = ppVar92->weapEquippedData[0xe].offhandSlot,
-     lVar62._3_1_ = ppVar92->weapEquippedData[0xe].field_0xb,
-     lVar62._4_4_ = ppVar92->weapEquippedData[0xe].slot,
-     lVar63._0_1_ = ppVar94->weapEquippedData[0xe].thermalEnabled,
-     lVar63._1_1_ = ppVar94->weapEquippedData[0xe].hybridScope,
-     lVar63._2_1_ = ppVar94->weapEquippedData[0xe].offhandSlot,
-     lVar63._3_1_ = ppVar94->weapEquippedData[0xe].field_0xb,
-     lVar63._4_4_ = ppVar94->weapEquippedData[0xe].slot, lVar62 == lVar63)) {
+  if (((ppVar88->weaponsEquipped[0xe].m_mapEntryId == ppVar90->weaponsEquipped[0xe].m_mapEntryId) &&
+      (lVar60._0_1_ = ppVar88->weapEquippedData[0xe].usedBefore,
+      lVar60._1_1_ = ppVar88->weapEquippedData[0xe].dualWielding,
+      lVar60._2_1_ = ppVar88->weapEquippedData[0xe].inAltMode,
+      lVar60._3_1_ = ppVar88->weapEquippedData[0xe].field_0x3,
+      lVar60._4_4_ = ppVar88->weapEquippedData[0xe].zoomLevelIndex,
+      lVar61._0_1_ = ppVar90->weapEquippedData[0xe].usedBefore,
+      lVar61._1_1_ = ppVar90->weapEquippedData[0xe].dualWielding,
+      lVar61._2_1_ = ppVar90->weapEquippedData[0xe].inAltMode,
+      lVar61._3_1_ = ppVar90->weapEquippedData[0xe].field_0x3,
+      lVar61._4_4_ = ppVar90->weapEquippedData[0xe].zoomLevelIndex, lVar60 == lVar61)) &&
+     (lVar62._0_1_ = ppVar88->weapEquippedData[0xe].thermalEnabled,
+     lVar62._1_1_ = ppVar88->weapEquippedData[0xe].hybridScope,
+     lVar62._2_1_ = ppVar88->weapEquippedData[0xe].offhandSlot,
+     lVar62._3_1_ = ppVar88->weapEquippedData[0xe].field_0xb,
+     lVar62._4_4_ = ppVar88->weapEquippedData[0xe].slot,
+     lVar63._0_1_ = ppVar90->weapEquippedData[0xe].thermalEnabled,
+     lVar63._1_1_ = ppVar90->weapEquippedData[0xe].hybridScope,
+     lVar63._2_1_ = ppVar90->weapEquippedData[0xe].offhandSlot,
+     lVar63._3_1_ = ppVar90->weapEquippedData[0xe].field_0xb,
+     lVar63._4_4_ = ppVar90->weapEquippedData[0xe].slot, lVar62 == lVar63)) {
     if (!bVar70) {
-      MSG_WriteBit0(param_2);
-      ppVar93 = ppVar92;
+      MSG_WriteBit0(msg);
+      ppVar89 = ppVar88;
       goto LAB_14143fa66;
     }
   }
   else {
     local_8a = 1;
   }
-  MSG_WriteBit1(param_2);
-  pbVar83 = &ppVar92->weapEquippedData[0].dualWielding;
-  lVar99 = 0;
+  MSG_WriteBit1(msg);
+  pbVar80 = &ppVar88->weapEquippedData[0].dualWielding;
+  lVar94 = 0;
   do {
-    if (*(char *)((longlong)&local_98 + lVar99) == '\0') {
+    if (*(char *)((longlong)&local_98 + lVar94) == '\0') {
 LAB_14143fa41:
-      MSG_WriteBit0(param_2);
+      MSG_WriteBit0(msg);
     }
     else {
-      MSG_WriteBit1(param_2);
-      if (pBVar88->m_mapEntryId ==
-          *(uint *)((longlong)pBVar88 + ((longlong)ppVar94 - (longlong)ppVar92))) {
-        MSG_WriteBit0(param_2);
+      MSG_WriteBit1(msg);
+      if (pBVar85->m_mapEntryId ==
+          *(uint *)((longlong)pBVar85 + ((longlong)ppVar90 - (longlong)ppVar88))) {
+        MSG_WriteBit0(msg);
       }
       else {
-        MSG_WriteBit1(param_2);
+        MSG_WriteBit1(msg);
         if (BgWeaponMap::ms_runtimeSizeInitialized == false) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapon_map.h",0xeb,
                              ASSERT_TYPE_ASSERT,"(ms_runtimeSizeInitialized)","%s");
         }
-        MSG_WriteBits(param_2,(ulonglong)pBVar88->m_mapEntryId,
-                      (uint)BgWeaponMap::ms_runtimeIndexBits);
+        MSG_WriteBits(msg,(ulonglong)pBVar85->m_mapEntryId,(uint)BgWeaponMap::ms_runtimeIndexBits);
       }
-      if (((PlayerEquippedWeaponState *)(pbVar83 + -1))->usedBefore == false) {
-        MSG_WriteBit0(param_2);
-      }
-      else {
-        MSG_WriteBit1(param_2);
-      }
-      if (*pbVar83 == false) {
-        MSG_WriteBit0(param_2);
+      if (((PlayerEquippedWeaponState *)(pbVar80 + -1))->usedBefore == false) {
+        MSG_WriteBit0(msg);
       }
       else {
-        MSG_WriteBit1(param_2);
+        MSG_WriteBit1(msg);
       }
-      if (pbVar83[1] == false) {
-        MSG_WriteBit0(param_2);
-      }
-      else {
-        MSG_WriteBit1(param_2);
-      }
-      MSG_WriteBits(param_2,(longlong)*(int *)(pbVar83 + 3),2);
-      MSG_WriteBits(param_2,(ulonglong)pbVar83[9],3);
-      MSG_WriteBits(param_2,(longlong)(int)*(WeaponSlot *)(pbVar83 + 0xb),3);
-      if (pbVar83[7] == false) {
-        MSG_WriteBit0(param_2);
+      if (*pbVar80 == false) {
+        MSG_WriteBit0(msg);
       }
       else {
-        MSG_WriteBit1(param_2);
+        MSG_WriteBit1(msg);
       }
-      if (pbVar83[8] == false) goto LAB_14143fa41;
-      MSG_WriteBit1(param_2);
+      if (pbVar80[1] == false) {
+        MSG_WriteBit0(msg);
+      }
+      else {
+        MSG_WriteBit1(msg);
+      }
+      MSG_WriteBits(msg,(longlong)*(int *)(pbVar80 + 3),2);
+      MSG_WriteBits(msg,(ulonglong)pbVar80[9],3);
+      MSG_WriteBits(msg,(longlong)(int)*(WeaponSlot *)(pbVar80 + 0xb),3);
+      if (pbVar80[7] == false) {
+        MSG_WriteBit0(msg);
+      }
+      else {
+        MSG_WriteBit1(msg);
+      }
+      if (pbVar80[8] == false) goto LAB_14143fa41;
+      MSG_WriteBit1(msg);
     }
-    lVar99 = lVar99 + 1;
-    pBVar88 = pBVar88 + 1;
-    pbVar83 = pbVar83 + 0x10;
-    pSVar91 = local_54a8;
-    ppVar93 = local_54c0;
-  } while (lVar99 < 0xf);
+    lVar94 = lVar94 + 1;
+    pBVar85 = pBVar85 + 1;
+    pbVar80 = pbVar80 + 0x10;
+    snapInfo_00 = local_54a8;
+    ppVar89 = local_54c0;
+  } while (lVar94 < 0xf);
 LAB_14143fa66:
-  iVar73 = 0;
-  pWVar84 = (Weapon *)(ppVar93->weapCommon).ammoNotInClip;
+  iVar72 = 0;
+  pWVar81 = (Weapon *)(ppVar89->weapCommon).ammoNotInClip;
   local_54a8 = (SnapshotInfo *)0x0;
-  piVar81 = &(ppVar93->weapCommon).ammoNotInClip[0].ammoCount;
-  local_98 = (longlong)local_54d0 - (longlong)pWVar84;
+  piVar78 = &(ppVar89->weapCommon).ammoNotInClip[0].ammoCount;
+  local_98 = (longlong)local_54d0 - (longlong)pWVar81;
   do {
-    pSVar98 = local_54a8;
-    iVar78 = memcmp(pWVar84,pWVar84[0x1f].attachmentVariationIndices + local_98 + 0x19,0x44);
-    if (iVar78 != 0) {
-      bVar70 = pSVar91->archived;
+    value = local_54a8;
+    iVar75 = memcmp(pWVar81,pWVar81[0x1f].attachmentVariationIndices + local_98 + 0x19,0x44);
+    if (iVar75 != 0) {
+      bVar70 = snapInfo_00->archived;
       if (bVar70 == false) {
         SV_LogSnapshotContent
-                  (pSVar91->clientNum,
+                  (snapInfo_00->clientNum,
                    "ammo changed, sending %d bits as flag bit, %i bit index (value is %i) followed by the ammo value as short\n"
                   );
       }
-      MSG_WriteBit1(param_2);
-      MSG_WriteBits(param_2,(long64)pSVar98,4);
-      MSG_WriteBits(param_2,(longlong)piVar81[-1],1);
-      MSG_WriteWeapon(param_2,pWVar84);
-      iVar78 = *piVar81;
-      if ((0x3ff < iVar78) && (iVar78 = 0x3ff, bVar70 == false)) {
+      MSG_WriteBit1(msg);
+      MSG_WriteBits(msg,(long64)value,4);
+      MSG_WriteBits(msg,(longlong)piVar78[-1],1);
+      MSG_WriteWeapon(msg,pWVar81);
+      iVar75 = *piVar78;
+      if ((0x3ff < iVar75) && (iVar75 = 0x3ff, bVar70 == false)) {
         Com_Printf(0xf,"Stored ammo clamped to %i when packed into message.\n");
       }
-      MSG_WriteBits(param_2,(longlong)iVar78,10);
-      pSVar98 = local_54a8;
+      MSG_WriteBits(msg,(longlong)iVar75,10);
+      value = local_54a8;
     }
-    local_54a8 = (SnapshotInfo *)((longlong)pSVar98 + 1);
-    iVar73 = iVar73 + 1;
-    pWVar84 = (Weapon *)(pWVar84[1].stickerIndices + 3);
-    piVar81 = piVar81 + 0x11;
-  } while (iVar73 < 0xf);
-  MSG_WriteBit0(param_2);
-  iVar73 = MSG_GetUsedBitCount(param_2);
-  local_54c8 = (Weapon *)CONCAT44(local_54c8._4_4_,iVar73);
-  SV_TrackPSBitsForSegment(pSVar91,iVar73 - iVar74,PLAYERSTATE_SEGMENT_AMMO);
-  SV_BandwidthProfile_AddPlayerStateSegmentToSnapshot(pSVar91,iVar73 - iVar74,2);
-  ppVar94 = local_54c0;
-  _Buf1 = local_54d0->objectives;
+    local_54a8 = (SnapshotInfo *)((longlong)value + 1);
+    iVar72 = iVar72 + 1;
+    pWVar81 = (Weapon *)(pWVar81[1].stickerIndices + 3);
+    piVar78 = piVar78 + 0x11;
+  } while (iVar72 < 0xf);
+  MSG_WriteBit0(msg);
+  iVar72 = MSG_GetUsedBitCount(msg);
+  local_54c8 = (Weapon *)CONCAT44(local_54c8._4_4_,iVar72);
+  SV_TrackPSBitsForSegment(snapInfo_00,iVar72 - iVar73,PLAYERSTATE_SEGMENT_AMMO);
+  SV_BandwidthProfile_AddPlayerStateSegmentToSnapshot(snapInfo_00,iVar72 - iVar73,2);
+  ppVar90 = local_54c0;
+  from_00 = local_54d0->objectives;
   _Buf2 = local_54c0->objectives;
-  iVar73 = memcmp(_Buf1,_Buf2,0x1580);
+  iVar72 = memcmp(from_00,_Buf2,0x1580);
   pNVar67 = g_newNetFieldList[3];
-  if (iVar73 == 0) {
-    MSG_WriteBit0(param_2);
+  if (iVar72 == 0) {
+    MSG_WriteBit0(msg);
   }
   else {
-    pSVar91->fieldChangesCount = 0x2f;
-    iVar73 = pNVar67->skippedNetfieldBits;
-    uVar95 = pNVar67->count;
-    pNVar86 = pNVar67->array;
-    pSVar91->fieldChanges = orderInfo.objective;
-    MSG_WriteBit1(param_2);
-    local_98 = (longlong)_Buf2 - (longlong)_Buf1;
-    iVar74 = 0;
+    snapInfo_00->fieldChangesCount = 0x2f;
+    iVar72 = pNVar67->skippedNetfieldBits;
+    uVar91 = pNVar67->count;
+    pNVar83 = pNVar67->array;
+    snapInfo_00->fieldChanges = orderInfo.objective;
+    MSG_WriteBit1(msg);
+    local_98 = (longlong)_Buf2 - (longlong)from_00;
+    iVar73 = 0;
     do {
-      lVar99 = local_98;
-      if (pSVar91->archived == false) {
-        SV_LogSnapshotContent(pSVar91->clientNum,"sending objective %i\n");
+      lVar94 = local_98;
+      if (snapInfo_00->archived == false) {
+        SV_LogSnapshotContent(snapInfo_00->clientNum,"sending objective %i\n");
       }
-      puVar85 = (uchar *)((longlong)_Buf1->entNum + lVar99);
-      local_54d8 = MSG_GetLastChangedField(pSVar91,(uchar *)_Buf1,puVar85,uVar95,pNVar86,iVar74);
+      puVar82 = (uchar *)((longlong)from_00->entNum + lVar94);
+      local_54d8 = MSG_GetLastChangedField
+                             (snapInfo_00,(uchar *)from_00,puVar82,uVar91,pNVar83,iVar73);
       MSG_WriteDeltaFields
-                (pSVar91,param_2,local_54dc,(uchar *)_Buf1,puVar85,0,local_54d8 - 1,uVar95,pNVar86,
-                 iVar73,(ServerEntityHeader *)0x0);
-      iVar74 = iVar74 + 1;
-      _Buf1 = _Buf1 + 1;
-      ppVar94 = local_54c0;
-    } while (iVar74 < 0x20);
+                (snapInfo_00,msg,local_54dc,(uchar *)from_00,puVar82,0,local_54d8 - 1,uVar91,pNVar83
+                 ,iVar72,(ServerEntityHeader *)0x0);
+      iVar73 = iVar73 + 1;
+      from_00 = from_00 + 1;
+      ppVar90 = local_54c0;
+    } while (iVar73 < 0x20);
   }
-  iVar73 = MSG_GetUsedBitCount(param_2);
-  iVar74 = iVar73 - (int)local_54c8;
-  SV_TrackPSBitsForSegment(pSVar91,iVar74,PLAYERSTATE_SEGMENT_OBJECTIVES);
-  SV_BandwidthProfile_AddPlayerStateSegmentToSnapshot(pSVar91,iVar74,3);
-  ppVar92 = local_54d0;
-  bVar70 = pSVar91->archived;
-  iVar74 = memcmp(&local_54d0->hud,&ppVar94->hud,0x2058);
-  if (iVar74 == 0) {
+  iVar72 = MSG_GetUsedBitCount(msg);
+  iVar73 = iVar72 - (int)local_54c8;
+  SV_TrackPSBitsForSegment(snapInfo_00,iVar73,PLAYERSTATE_SEGMENT_OBJECTIVES);
+  SV_BandwidthProfile_AddPlayerStateSegmentToSnapshot(snapInfo_00,iVar73,3);
+  ppVar88 = local_54d0;
+  bVar70 = snapInfo_00->archived;
+  iVar73 = memcmp(&local_54d0->hud,&ppVar90->hud,0x2058);
+  if (iVar73 == 0) {
     if (bVar70 == false) {
-      SV_LogSnapshotContent(pSVar91->clientNum,"no hudelems changed\n");
+      SV_LogSnapshotContent(snapInfo_00->clientNum,"no hudelems changed\n");
     }
-    MSG_WriteBit0(param_2);
+    MSG_WriteBit0(msg);
   }
   else {
     if (bVar70 == false) {
-      SV_LogSnapshotContent(pSVar91->clientNum,"hudelems changed\n");
+      SV_LogSnapshotContent(snapInfo_00->clientNum,"hudelems changed\n");
     }
-    MSG_WriteBit1(param_2);
+    MSG_WriteBit1(msg);
     if (bVar70 == false) {
-      SV_LogSnapshotContent(pSVar91->clientNum,"sending archived hudelems\n");
+      SV_LogSnapshotContent(snapInfo_00->clientNum,"sending archived hudelems\n");
     }
-    iVar74 = local_54dc;
+    iVar73 = local_54dc;
     MSG_WriteDeltaHudElems
-              (pSVar91,param_2,local_54dc,(ppVar92->hud).archival,(ppVar94->hud).archival,0xf,4);
-    if (pSVar91->archived == false) {
-      SV_LogSnapshotContent(pSVar91->clientNum,"sending current hudelems\n");
+              (snapInfo_00,msg,local_54dc,(ppVar88->hud).archival,(ppVar90->hud).archival,0xf,4);
+    if (snapInfo_00->archived == false) {
+      SV_LogSnapshotContent(snapInfo_00->clientNum,"sending current hudelems\n");
     }
     MSG_WriteDeltaHudElems
-              (pSVar91,param_2,iVar74,(ppVar92->hud).current,(ppVar94->hud).current,0x1e,5);
+              (snapInfo_00,msg,iVar73,(ppVar88->hud).current,(ppVar90->hud).current,0x1e,5);
   }
-  iVar74 = MSG_GetUsedBitCount(param_2);
-  SV_TrackPSBitsForSegment(pSVar91,iVar74 - iVar73,PLAYERSTATE_SEGMENT_HUDELEMS);
-  SV_BandwidthProfile_AddPlayerStateSegmentToSnapshot(pSVar91,iVar74 - iVar73,4);
-  pOVar76 = BG_Omnvar_GetPlayerStateDefs();
-  uVar95 = BG_Omnvar_PerPlayerstateCount();
-  uVar75 = BG_Omnvar_PerPlayerstateMinBitsForIndex();
-  iVar73 = MSG_GetUsedBitCount(param_2);
-  uVar95 = MSG_WriteDeltaOmnvars_Internal
-                     (pSVar91,param_2,local_54dc,uVar95,uVar75,local_54d0->rxvOmnvars,
-                      ppVar94->rxvOmnvars,pOVar76);
-  iVar74 = MSG_GetUsedBitCount(param_2);
-  SV_BandwidthProfile_AddPlayerStateOmnvarsToSnapshot(pSVar91,iVar74 - iVar73,uVar95);
-  _Buf1_00 = local_54d0->headIcons;
-  iVar73 = MSG_GetUsedBitCount(param_2);
-  local_54c8 = (Weapon *)CONCAT44(local_54c8._4_4_,iVar73);
-  pSVar91->fieldChangesCount = 6;
-  pSVar91->fieldChanges = orderInfo.headIcon;
-  iVar73 = memcmp(_Buf1_00,ppVar94->headIcons,0x300);
-  if (iVar73 == 0) {
-    MSG_WriteBit0(param_2);
-  }
-  else {
-    iVar73 = g_newNetFieldList[4]->skippedNetfieldBits;
-    uVar95 = g_newNetFieldList[4]->count;
-    pNVar86 = g_newNetFieldList[4]->array;
-    MSG_WriteBit1(param_2);
-    local_98 = (longlong)ppVar94->headIcons - (longlong)_Buf1_00;
-    iVar74 = 0;
-    do {
-      puVar85 = (uchar *)((longlong)&_Buf1_00->entityNumber + local_98);
-      iVar78 = MSG_GetLastChangedField(pSVar91,(uchar *)_Buf1_00,puVar85,uVar95,pNVar86,iVar74);
-      MSG_WriteDeltaFields
-                (pSVar91,param_2,local_54dc,(uchar *)_Buf1_00,puVar85,0,iVar78 + -1,uVar95,pNVar86,
-                 iVar73,(ServerEntityHeader *)0x0);
-      iVar74 = iVar74 + 1;
-      _Buf1_00 = _Buf1_00 + 1;
-      ppVar94 = local_54c0;
-    } while (iVar74 < 0x20);
-  }
-  iVar73 = MSG_GetUsedBitCount(param_2);
-  iVar73 = iVar73 - (int)local_54c8;
-  SV_TrackPSBitsForSegment(pSVar91,iVar73,PLAYERSTATE_SEGMENT_HEADICONS);
-  SV_BandwidthProfile_AddPlayerStateSegmentToSnapshot(pSVar91,iVar73,5);
-  _Buf1_01 = local_54d0->headIconsExtendedData;
-  iVar73 = MSG_GetUsedBitCount(param_2);
-  local_54c8 = (Weapon *)CONCAT44(local_54c8._4_4_,iVar73);
-  pSVar91->fieldChangesCount = 5;
-  pSVar91->fieldChanges = orderInfo.headIconExtendedData;
-  iVar73 = memcmp(_Buf1_01,ppVar94->headIconsExtendedData,0x200);
-  if (iVar73 == 0) {
-    MSG_WriteBit0(param_2);
+  iVar73 = MSG_GetUsedBitCount(msg);
+  SV_TrackPSBitsForSegment(snapInfo_00,iVar73 - iVar72,PLAYERSTATE_SEGMENT_HUDELEMS);
+  SV_BandwidthProfile_AddPlayerStateSegmentToSnapshot(snapInfo_00,iVar73 - iVar72,4);
+  omnvarDefs = BG_Omnvar_GetPlayerStateDefs();
+  uVar91 = BG_Omnvar_PerPlayerstateCount();
+  uVar74 = BG_Omnvar_PerPlayerstateMinBitsForIndex();
+  iVar72 = MSG_GetUsedBitCount(msg);
+  uVar91 = MSG_WriteDeltaOmnvars_Internal
+                     (snapInfo_00,msg,local_54dc,uVar91,uVar74,local_54d0->rxvOmnvars,
+                      ppVar90->rxvOmnvars,omnvarDefs);
+  iVar73 = MSG_GetUsedBitCount(msg);
+  SV_BandwidthProfile_AddPlayerStateOmnvarsToSnapshot(snapInfo_00,iVar73 - iVar72,uVar91);
+  from_01 = local_54d0->headIcons;
+  iVar72 = MSG_GetUsedBitCount(msg);
+  local_54c8 = (Weapon *)CONCAT44(local_54c8._4_4_,iVar72);
+  snapInfo_00->fieldChangesCount = 6;
+  snapInfo_00->fieldChanges = orderInfo.headIcon;
+  iVar72 = memcmp(from_01,ppVar90->headIcons,0x300);
+  if (iVar72 == 0) {
+    MSG_WriteBit0(msg);
   }
   else {
-    iVar73 = g_newNetFieldList[5]->skippedNetfieldBits;
-    uVar95 = g_newNetFieldList[5]->count;
-    pNVar86 = g_newNetFieldList[5]->array;
-    MSG_WriteBit1(param_2);
-    local_98 = (longlong)ppVar94->headIconsExtendedData - (longlong)_Buf1_01;
-    iVar74 = 0;
+    iVar72 = g_newNetFieldList[4]->skippedNetfieldBits;
+    uVar91 = g_newNetFieldList[4]->count;
+    pNVar83 = g_newNetFieldList[4]->array;
+    MSG_WriteBit1(msg);
+    local_98 = (longlong)ppVar90->headIcons - (longlong)from_01;
+    iVar73 = 0;
     do {
-      puVar85 = (uchar *)((longlong)&_Buf1_01->worldOrigin + local_98);
-      iVar78 = MSG_GetLastChangedField(pSVar91,(uchar *)_Buf1_01,puVar85,uVar95,pNVar86,iVar74);
+      puVar82 = (uchar *)((longlong)&from_01->entityNumber + local_98);
+      iVar75 = MSG_GetLastChangedField(snapInfo_00,(uchar *)from_01,puVar82,uVar91,pNVar83,iVar73);
       MSG_WriteDeltaFields
-                (pSVar91,param_2,local_54dc,(uchar *)_Buf1_01,puVar85,0,iVar78 + -1,uVar95,pNVar86,
-                 iVar73,(ServerEntityHeader *)0x0);
-      iVar74 = iVar74 + 1;
-      _Buf1_01 = _Buf1_01 + 1;
-      ppVar94 = local_54c0;
-    } while (iVar74 < 0x20);
+                (snapInfo_00,msg,local_54dc,(uchar *)from_01,puVar82,0,iVar75 + -1,uVar91,pNVar83,
+                 iVar72,(ServerEntityHeader *)0x0);
+      iVar73 = iVar73 + 1;
+      from_01 = from_01 + 1;
+      ppVar90 = local_54c0;
+    } while (iVar73 < 0x20);
   }
-  iVar73 = MSG_GetUsedBitCount(param_2);
-  iVar73 = iVar73 - (int)local_54c8;
-  SV_TrackPSBitsForSegment(pSVar91,iVar73,PLAYERSTATE_SEGMENT_HEADICONS_EXTENDED);
-  SV_BandwidthProfile_AddPlayerStateSegmentToSnapshot(pSVar91,iVar73,6);
-  _Buf1_02 = local_54d0->targetMarkerGroups;
-  iVar73 = MSG_GetUsedBitCount(param_2);
-  local_54c8 = (Weapon *)CONCAT44(local_54c8._4_4_,iVar73);
-  pSVar91->fieldChangesCount = 0x3e;
-  pSVar91->fieldChanges = orderInfo.targetMarkers;
-  iVar73 = memcmp(_Buf1_02,ppVar94->targetMarkerGroups,0xb0);
-  if (iVar73 == 0) {
-    MSG_WriteBit0(param_2);
+  iVar72 = MSG_GetUsedBitCount(msg);
+  iVar72 = iVar72 - (int)local_54c8;
+  SV_TrackPSBitsForSegment(snapInfo_00,iVar72,PLAYERSTATE_SEGMENT_HEADICONS);
+  SV_BandwidthProfile_AddPlayerStateSegmentToSnapshot(snapInfo_00,iVar72,5);
+  from_02 = local_54d0->headIconsExtendedData;
+  iVar72 = MSG_GetUsedBitCount(msg);
+  local_54c8 = (Weapon *)CONCAT44(local_54c8._4_4_,iVar72);
+  snapInfo_00->fieldChangesCount = 5;
+  snapInfo_00->fieldChanges = orderInfo.headIconExtendedData;
+  iVar72 = memcmp(from_02,ppVar90->headIconsExtendedData,0x200);
+  if (iVar72 == 0) {
+    MSG_WriteBit0(msg);
   }
   else {
-    iVar73 = g_newNetFieldList[6]->skippedNetfieldBits;
-    uVar95 = g_newNetFieldList[6]->count;
-    pNVar86 = g_newNetFieldList[6]->array;
-    MSG_WriteBit1(param_2);
-    local_98 = (longlong)ppVar94->targetMarkerGroups - (longlong)_Buf1_02;
-    iVar74 = 0;
+    iVar72 = g_newNetFieldList[5]->skippedNetfieldBits;
+    uVar91 = g_newNetFieldList[5]->count;
+    pNVar83 = g_newNetFieldList[5]->array;
+    MSG_WriteBit1(msg);
+    local_98 = (longlong)ppVar90->headIconsExtendedData - (longlong)from_02;
+    iVar73 = 0;
     do {
-      puVar85 = (uchar *)((longlong)_Buf1_02->entityNumbers + local_98);
-      iVar78 = MSG_GetLastChangedField(pSVar91,(uchar *)_Buf1_02,puVar85,uVar95,pNVar86,iVar74);
+      puVar82 = (uchar *)((longlong)&from_02->worldOrigin + local_98);
+      iVar75 = MSG_GetLastChangedField(snapInfo_00,(uchar *)from_02,puVar82,uVar91,pNVar83,iVar73);
       MSG_WriteDeltaFields
-                (pSVar91,param_2,local_54dc,(uchar *)_Buf1_02,puVar85,0,iVar78 + -1,uVar95,pNVar86,
-                 iVar73,(ServerEntityHeader *)0x0);
-      iVar74 = iVar74 + 1;
-      _Buf1_02 = _Buf1_02 + 1;
-      ppVar94 = local_54c0;
-    } while (iVar74 < 2);
+                (snapInfo_00,msg,local_54dc,(uchar *)from_02,puVar82,0,iVar75 + -1,uVar91,pNVar83,
+                 iVar72,(ServerEntityHeader *)0x0);
+      iVar73 = iVar73 + 1;
+      from_02 = from_02 + 1;
+      ppVar90 = local_54c0;
+    } while (iVar73 < 0x20);
   }
-  iVar73 = MSG_GetUsedBitCount(param_2);
-  iVar73 = iVar73 - (int)local_54c8;
-  SV_TrackPSBitsForSegment(pSVar91,iVar73,PLAYERSTATE_SEGMENT_TARGETMARKERS);
-  SV_BandwidthProfile_AddPlayerStateSegmentToSnapshot(pSVar91,iVar73,7);
-  _Buf1_03 = local_54d0->calloutMarkerPings;
-  iVar73 = MSG_GetUsedBitCount(param_2);
-  local_54c8 = (Weapon *)CONCAT44(local_54c8._4_4_,iVar73);
-  pSVar91->fieldChangesCount = 8;
-  pSVar91->fieldChanges = orderInfo.calloutMarkers;
-  iVar73 = memcmp(_Buf1_03,ppVar94->calloutMarkerPings,0x1a0);
-  if (iVar73 == 0) {
-    MSG_WriteBit0(param_2);
+  iVar72 = MSG_GetUsedBitCount(msg);
+  iVar72 = iVar72 - (int)local_54c8;
+  SV_TrackPSBitsForSegment(snapInfo_00,iVar72,PLAYERSTATE_SEGMENT_HEADICONS_EXTENDED);
+  SV_BandwidthProfile_AddPlayerStateSegmentToSnapshot(snapInfo_00,iVar72,6);
+  from_03 = local_54d0->targetMarkerGroups;
+  iVar72 = MSG_GetUsedBitCount(msg);
+  local_54c8 = (Weapon *)CONCAT44(local_54c8._4_4_,iVar72);
+  snapInfo_00->fieldChangesCount = 0x3e;
+  snapInfo_00->fieldChanges = orderInfo.targetMarkers;
+  iVar72 = memcmp(from_03,ppVar90->targetMarkerGroups,0xb0);
+  if (iVar72 == 0) {
+    MSG_WriteBit0(msg);
   }
   else {
-    iVar73 = g_newNetFieldList[10]->skippedNetfieldBits;
-    uVar95 = g_newNetFieldList[10]->count;
-    pNVar86 = g_newNetFieldList[10]->array;
-    MSG_WriteBit1(param_2);
-    local_98 = (longlong)ppVar94->calloutMarkerPings - (longlong)_Buf1_03;
-    iVar74 = 0;
+    iVar72 = g_newNetFieldList[6]->skippedNetfieldBits;
+    uVar91 = g_newNetFieldList[6]->count;
+    pNVar83 = g_newNetFieldList[6]->array;
+    MSG_WriteBit1(msg);
+    local_98 = (longlong)ppVar90->targetMarkerGroups - (longlong)from_03;
+    iVar73 = 0;
     do {
-      puVar85 = (uchar *)(local_98 + (longlong)_Buf1_03);
-      iVar78 = MSG_GetLastChangedField(pSVar91,(uchar *)_Buf1_03,puVar85,uVar95,pNVar86,iVar74);
+      puVar82 = (uchar *)((longlong)from_03->entityNumbers + local_98);
+      iVar75 = MSG_GetLastChangedField(snapInfo_00,(uchar *)from_03,puVar82,uVar91,pNVar83,iVar73);
       MSG_WriteDeltaFields
-                (pSVar91,param_2,local_54dc,(uchar *)_Buf1_03,puVar85,0,iVar78 + -1,uVar95,pNVar86,
-                 iVar73,(ServerEntityHeader *)0x0);
-      iVar74 = iVar74 + 1;
-      _Buf1_03 = _Buf1_03 + 1;
-    } while (iVar74 < 0x34);
+                (snapInfo_00,msg,local_54dc,(uchar *)from_03,puVar82,0,iVar75 + -1,uVar91,pNVar83,
+                 iVar72,(ServerEntityHeader *)0x0);
+      iVar73 = iVar73 + 1;
+      from_03 = from_03 + 1;
+      ppVar90 = local_54c0;
+    } while (iVar73 < 2);
   }
-  iVar73 = MSG_GetUsedBitCount(param_2);
-  iVar73 = iVar73 - (int)local_54c8;
-  SV_TrackPSBitsForSegment(pSVar91,iVar73,PLAYERSTATE_SEGMENT_CALLOUTMARKERS);
-  SV_BandwidthProfile_AddPlayerStateSegmentToSnapshot(pSVar91,iVar73,8);
-  iVar73 = MSG_GetUsedBitCount(param_2);
-  SV_TrackPSBitsForSegment(pSVar91,iVar73 - local_54b0,PLAYERSTATE_SEGMENT_LAST);
-  if ((pSVar91->archived == false) && (pSVar91->fromBaseline == false)) {
+  iVar72 = MSG_GetUsedBitCount(msg);
+  iVar72 = iVar72 - (int)local_54c8;
+  SV_TrackPSBitsForSegment(snapInfo_00,iVar72,PLAYERSTATE_SEGMENT_TARGETMARKERS);
+  SV_BandwidthProfile_AddPlayerStateSegmentToSnapshot(snapInfo_00,iVar72,7);
+  from_04 = local_54d0->calloutMarkerPings;
+  iVar72 = MSG_GetUsedBitCount(msg);
+  local_54c8 = (Weapon *)CONCAT44(local_54c8._4_4_,iVar72);
+  snapInfo_00->fieldChangesCount = 8;
+  snapInfo_00->fieldChanges = orderInfo.calloutMarkers;
+  iVar72 = memcmp(from_04,ppVar90->calloutMarkerPings,0x1a0);
+  if (iVar72 == 0) {
+    MSG_WriteBit0(msg);
+  }
+  else {
+    iVar72 = g_newNetFieldList[10]->skippedNetfieldBits;
+    uVar91 = g_newNetFieldList[10]->count;
+    pNVar83 = g_newNetFieldList[10]->array;
+    MSG_WriteBit1(msg);
+    local_98 = (longlong)ppVar90->calloutMarkerPings - (longlong)from_04;
+    iVar73 = 0;
+    do {
+      puVar82 = (uchar *)(local_98 + (longlong)from_04);
+      iVar75 = MSG_GetLastChangedField(snapInfo_00,(uchar *)from_04,puVar82,uVar91,pNVar83,iVar73);
+      MSG_WriteDeltaFields
+                (snapInfo_00,msg,local_54dc,(uchar *)from_04,puVar82,0,iVar75 + -1,uVar91,pNVar83,
+                 iVar72,(ServerEntityHeader *)0x0);
+      iVar73 = iVar73 + 1;
+      from_04 = from_04 + 1;
+    } while (iVar73 < 0x34);
+  }
+  iVar72 = MSG_GetUsedBitCount(msg);
+  iVar72 = iVar72 - (int)local_54c8;
+  SV_TrackPSBitsForSegment(snapInfo_00,iVar72,PLAYERSTATE_SEGMENT_CALLOUTMARKERS);
+  SV_BandwidthProfile_AddPlayerStateSegmentToSnapshot(snapInfo_00,iVar72,8);
+  iVar72 = MSG_GetUsedBitCount(msg);
+  SV_TrackPSBitsForSegment(snapInfo_00,iVar72 - local_54b0,PLAYERSTATE_SEGMENT_LAST);
+  if ((snapInfo_00->archived == false) && (snapInfo_00->fromBaseline == false)) {
     SV_TrackFieldsChanged(local_54d8);
   }
   Profile_EndInternal((double *)0x0);
@@ -6744,34 +6727,33 @@ LAB_14143fa66:
 
 void __cdecl
 MSG_WriteDeltaScoreboard
-          (SnapshotInfo *param_1,msg_t *param_2,int param_3,ScoreboardInfo *param_4,
-          ScoreboardInfo *param_5)
+          (SnapshotInfo *snapInfo,msg_t *msg,int time,ScoreboardInfo *from,ScoreboardInfo *to)
 
 {
   ushort uVar1;
   byte bVar2;
   bool bVar3;
-  SnapshotInfo *pSVar4;
-  ScoreboardInfo *pSVar5;
-  uint uVar6;
-  int iVar7;
-  uchar *puVar8;
-  ulonglong uVar9;
+  SnapshotInfo *snapInfo_00;
+  ScoreboardInfo *pSVar4;
+  uint uVar5;
+  int iVar6;
+  uchar *puVar7;
+  ulonglong uVar8;
+  long64 lVar9;
   long64 lVar10;
-  long64 lVar11;
-  ulonglong uVar12;
-  long64 lVar13;
+  ulonglong uVar11;
+  long64 lVar12;
+  char cVar13;
   char cVar14;
-  char cVar15;
-  int *piVar16;
-  ScoreInfo *pSVar17;
-  SnapshotInfo *pSVar18;
+  int *piVar15;
+  ScoreInfo *pSVar16;
+  SnapshotInfo *pSVar17;
+  longlong lVar18;
   longlong lVar19;
-  longlong lVar20;
-  char *pcVar21;
-  ulonglong uVar22;
-  uint uVar23;
-  longlong lVar24;
+  char *pcVar20;
+  ulonglong uVar21;
+  uint uVar22;
+  longlong lVar23;
   undefined1 auStackY_1948 [32];
   uint local_1908;
   uint local_1904;
@@ -6792,12 +6774,12 @@ MSG_WriteDeltaScoreboard
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_1948;
-  local_18b8 = param_5;
-  local_18f8 = param_1;
-  local_18e0 = param_4;
-  if (param_4 == (ScoreboardInfo *)0x0) {
-    param_4 = &local_18a8;
-    local_18e0 = param_4;
+  local_18b8 = to;
+  local_18f8 = snapInfo;
+  local_18e0 = from;
+  if (from == (ScoreboardInfo *)0x0) {
+    from = &local_18a8;
+    local_18e0 = from;
     memset(&local_18a8,0,0x1784);
   }
   if (199 < SvClient::ms_clientCount - 1) {
@@ -6809,133 +6791,132 @@ MSG_WriteDeltaScoreboard
                        "SvClient::GetClientCount() not in [1, MAX_CLIENTS_MP]\n\t%i not in [%i, %i]"
                       );
   }
-  cVar15 = '\0';
+  cVar14 = '\0';
   local_1900 = '\0';
-  if ((param_4->teamScores[0] == param_5->teamScores[0]) &&
-     (param_4->teamScores[1] == param_5->teamScores[1])) {
+  if ((from->teamScores[0] == to->teamScores[0]) && (from->teamScores[1] == to->teamScores[1])) {
     bVar3 = false;
   }
   else {
     bVar3 = true;
   }
   if (0 < (int)SvClient::ms_clientCount) {
-    uVar22 = (ulonglong)SvClient::ms_clientCount;
-    lVar20 = (longlong)param_5 - (longlong)param_4;
-    pcVar21 = local_118;
-    puVar8 = &param_4->clientScores[0].status;
+    uVar21 = (ulonglong)SvClient::ms_clientCount;
+    lVar19 = (longlong)to - (longlong)from;
+    pcVar20 = local_118;
+    puVar7 = &from->clientScores[0].status;
     do {
-      if (((((puVar8[lVar20] == *puVar8) &&
-            (*(ushort *)(puVar8 + lVar20 + 2) == *(ushort *)(puVar8 + 2))) &&
-           (*(ushort *)(puVar8 + lVar20 + 4) == *(ushort *)(puVar8 + 4))) &&
-          (((*(ushort *)(puVar8 + lVar20 + 6) == *(ushort *)(puVar8 + 6) &&
-            (*(ushort *)(puVar8 + lVar20 + 8) == *(ushort *)(puVar8 + 8))) &&
-           ((*(ushort *)(puVar8 + lVar20 + 10) == *(ushort *)(puVar8 + 10) &&
-            ((*(ushort *)(puVar8 + lVar20 + 0xc) == *(ushort *)(puVar8 + 0xc) &&
-             (*(ushort *)(puVar8 + lVar20 + 0xe) == *(ushort *)(puVar8 + 0xe))))))))) &&
-         (*(ushort *)(puVar8 + lVar20 + 0x10) == *(ushort *)(puVar8 + 0x10))) {
-        cVar14 = '\0';
+      if (((((puVar7[lVar19] == *puVar7) &&
+            (*(ushort *)(puVar7 + lVar19 + 2) == *(ushort *)(puVar7 + 2))) &&
+           (*(ushort *)(puVar7 + lVar19 + 4) == *(ushort *)(puVar7 + 4))) &&
+          (((*(ushort *)(puVar7 + lVar19 + 6) == *(ushort *)(puVar7 + 6) &&
+            (*(ushort *)(puVar7 + lVar19 + 8) == *(ushort *)(puVar7 + 8))) &&
+           ((*(ushort *)(puVar7 + lVar19 + 10) == *(ushort *)(puVar7 + 10) &&
+            ((*(ushort *)(puVar7 + lVar19 + 0xc) == *(ushort *)(puVar7 + 0xc) &&
+             (*(ushort *)(puVar7 + lVar19 + 0xe) == *(ushort *)(puVar7 + 0xe))))))))) &&
+         (*(ushort *)(puVar7 + lVar19 + 0x10) == *(ushort *)(puVar7 + 0x10))) {
+        cVar13 = '\0';
       }
       else {
+        cVar13 = '\x01';
+      }
+      *pcVar20 = cVar13;
+      if ((cVar14 != '\0') ||
+         (*(ushort *)(puVar7 + lVar19 + -2) != ((ScoreInfo *)(puVar7 + -2))->ping)) {
         cVar14 = '\x01';
       }
-      *pcVar21 = cVar14;
-      if ((cVar15 != '\0') ||
-         (*(ushort *)(puVar8 + lVar20 + -2) != ((ScoreInfo *)(puVar8 + -2))->ping)) {
-        cVar15 = '\x01';
-      }
-      if (((bVar3) || (cVar15 != '\0')) || (cVar14 != '\0')) {
+      if (((bVar3) || (cVar14 != '\0')) || (cVar13 != '\0')) {
         bVar3 = true;
       }
-      pcVar21 = pcVar21 + 1;
-      puVar8 = puVar8 + 0x1a;
-      uVar22 = uVar22 - 1;
-      local_1900 = cVar15;
-    } while (uVar22 != 0);
+      pcVar20 = pcVar20 + 1;
+      puVar7 = puVar7 + 0x1a;
+      uVar21 = uVar21 - 1;
+      local_1900 = cVar14;
+    } while (uVar21 != 0);
   }
   if (bVar3) {
-    local_18d8 = MSG_GetUsedBitCount(param_2);
-    MSG_WriteBit1(param_2);
-    local_18d0 = (longlong)param_5 - (longlong)param_4;
-    lVar20 = 2;
+    local_18d8 = MSG_GetUsedBitCount(msg);
+    MSG_WriteBit1(msg);
+    local_18d0 = (longlong)to - (longlong)from;
+    lVar19 = 2;
     do {
-      uVar6 = *(uint *)((longlong)param_4->teamScores + local_18d0);
-      uVar23 = param_4->teamScores[0];
-      local_18ec = uVar6;
-      local_18e8[0] = uVar23;
-      if (0xffff < (int)uVar6) {
+      uVar5 = *(uint *)((longlong)from->teamScores + local_18d0);
+      uVar22 = from->teamScores[0];
+      local_18ec = uVar5;
+      local_18e8[0] = uVar22;
+      if (0xffff < (int)uVar5) {
         Com_PrintWarning(0x19,
                          "%d exceeds max value of %d for scoreboard parameter \'%s\' may get truncated\n"
                         );
       }
-      if (uVar23 == uVar6) {
-        MSG_WriteBit0(param_2);
+      if (uVar22 == uVar5) {
+        MSG_WriteBit0(msg);
       }
       else {
-        MSG_WriteBit1(param_2);
-        lVar10 = MSG_GetField(local_18e8,-4);
-        lVar11 = MSG_GetField(&local_18ec,-4);
-        if (lVar11 < 0) {
-          uVar6 = 0xf;
-          lVar13 = -1 - lVar11;
+        MSG_WriteBit1(msg);
+        lVar9 = MSG_GetField(local_18e8,-4);
+        lVar10 = MSG_GetField(&local_18ec,-4);
+        if (lVar10 < 0) {
+          uVar5 = 0xf;
+          lVar12 = -1 - lVar10;
         }
         else {
-          uVar6 = 0x10;
-          lVar13 = lVar11;
+          uVar5 = 0x10;
+          lVar12 = lVar10;
         }
-        if (uVar6 < 0x40U - (int)LZCOUNT(lVar13)) {
+        if (uVar5 < 0x40U - (int)LZCOUNT(lVar12)) {
           Com_PrintError(1,"MSG_WriteValue: Not enough bits written: %lld for %s (%d)\n");
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp"
                              ,0x671,ASSERT_TYPE_ASSERT,"",
                              "MSG_WriteValue: Not enough bits written: %lld for %s (%d)\n");
         }
-        uVar22 = (ulonglong)(ushort)((ushort)lVar11 ^ (ushort)lVar10);
-        if (0x10 < 0x40U - (int)LZCOUNT(uVar22)) {
+        uVar21 = (ulonglong)(ushort)((ushort)lVar10 ^ (ushort)lVar9);
+        if (0x10 < 0x40U - (int)LZCOUNT(uVar21)) {
           Com_PrintError(1,"MSG_WriteValueNoXor: Not enough bits written: %lld for %s (%d)\n");
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp"
                              ,0x654,ASSERT_TYPE_ASSERT,"",
                              "MSG_WriteValueNoXor: Not enough bits written: %lld for %s (%d)\n");
         }
-        lVar19 = 2;
+        lVar18 = 2;
         do {
-          MSG_WriteByte(param_2,uVar22);
-          uVar22 = (longlong)uVar22 >> 8;
-          lVar19 = lVar19 + -1;
-        } while (lVar19 != 0);
+          MSG_WriteByte(msg,uVar21);
+          uVar21 = (longlong)uVar21 >> 8;
+          lVar18 = lVar18 + -1;
+        } while (lVar18 != 0);
         if (local_18f8->archived == false) {
           SV_LogSnapshotContent(local_18f8->clientNum,"scoreboard value %s changed from %d to %d\n")
           ;
         }
       }
-      lVar19 = local_18d0;
-      param_4 = (ScoreboardInfo *)(param_4->teamScores + 1);
-      lVar20 = lVar20 + -1;
-    } while (lVar20 != 0);
-    lVar20 = 0;
+      lVar18 = local_18d0;
+      from = (ScoreboardInfo *)(from->teamScores + 1);
+      lVar19 = lVar19 + -1;
+    } while (lVar19 != 0);
+    lVar19 = 0;
     local_18c8 = 0;
-    piVar16 = local_18e0->teamPlacement;
-    lVar24 = 0xcb;
+    piVar15 = local_18e0->teamPlacement;
+    lVar23 = 0xcb;
     do {
-      iVar7 = *(int *)(lVar19 + (longlong)piVar16);
-      if (*piVar16 != iVar7) {
-        MSG_WriteBit1(param_2);
-        MSG_WriteBits(param_2,lVar20,8);
-        MSG_WriteBits(param_2,(longlong)iVar7,8);
+      iVar6 = *(int *)(lVar18 + (longlong)piVar15);
+      if (*piVar15 != iVar6) {
+        MSG_WriteBit1(msg);
+        MSG_WriteBits(msg,lVar19,8);
+        MSG_WriteBits(msg,(longlong)iVar6,8);
       }
-      lVar20 = lVar20 + 1;
-      piVar16 = piVar16 + 1;
-      lVar24 = lVar24 + -1;
-    } while (lVar24 != 0);
-    MSG_WriteBit0(param_2);
-    pSVar4 = local_18f8;
-    cVar15 = local_18f8->archived;
-    if ((bool)cVar15 == false) {
+      lVar19 = lVar19 + 1;
+      piVar15 = piVar15 + 1;
+      lVar23 = lVar23 + -1;
+    } while (lVar23 != 0);
+    MSG_WriteBit0(msg);
+    snapInfo_00 = local_18f8;
+    cVar14 = local_18f8->archived;
+    if ((bool)cVar14 == false) {
       SV_LogSnapshotContent(local_18f8->clientNum,"%d bytes written (after team scores)\n");
     }
-    uVar6 = NetConstStrings_GetCountForType(NETCONSTSTRINGTYPE_STATUSICON);
-    uVar6 = uVar6 + 1;
-    local_18ec = uVar6;
+    uVar5 = NetConstStrings_GetCountForType(NETCONSTSTRINGTYPE_STATUSICON);
+    uVar5 = uVar5 + 1;
+    local_18ec = uVar5;
     local_18f0 = NetConstStrings_GetBitsNeededForType(NETCONSTSTRINGTYPE_STATUSICON);
     local_18e8[0] = 0;
     if (0 < (int)SvClient::ms_clientCount) {
@@ -6943,93 +6924,93 @@ MSG_WriteDeltaScoreboard
       local_18b0 = 1L << bVar2 | 1UL >> 0x40 - bVar2;
       local_18c0 = 0;
       do {
-        lVar20 = local_18c0;
-        pSVar5 = local_18e0;
-        pSVar18 = (SnapshotInfo *)((longlong)local_18b8->teamScores + local_18c0 * 0x1a);
-        local_18f8 = pSVar18;
+        lVar19 = local_18c0;
+        pSVar4 = local_18e0;
+        pSVar17 = (SnapshotInfo *)((longlong)local_18b8->teamScores + local_18c0 * 0x1a);
+        local_18f8 = pSVar17;
         if (local_118[local_18c0] == '\0') {
-          MSG_WriteBit0(param_2);
-          cVar15 = pSVar4->archived;
+          MSG_WriteBit0(msg);
+          cVar14 = snapInfo_00->archived;
         }
         else {
-          MSG_WriteBit1(param_2);
-          bVar2 = pSVar18[1].oldEntitiesLoD.field_0x8a;
-          uVar23 = (uint)pSVar5->clientScores[lVar20].status;
+          MSG_WriteBit1(msg);
+          bVar2 = pSVar17[1].oldEntitiesLoD.field_0x8a;
+          uVar22 = (uint)pSVar4->clientScores[lVar19].status;
           local_1904 = (uint)bVar2;
-          local_1908 = uVar23;
-          if (bVar2 != uVar6 && (int)uVar6 <= (int)local_1904) {
+          local_1908 = uVar22;
+          if (bVar2 != uVar5 && (int)uVar5 <= (int)local_1904) {
             Com_PrintWarning(0x19,
                              "%d exceeds max value of %d for scoreboard parameter \'%s\' may get truncated\n"
                             );
           }
-          if (uVar23 == bVar2) {
-            MSG_WriteBit0(param_2);
+          if (uVar22 == bVar2) {
+            MSG_WriteBit0(msg);
           }
           else {
-            MSG_WriteBit1(param_2);
-            uVar22 = MSG_GetField(&local_1908,-4);
-            uVar9 = MSG_GetField(&local_1904,-4);
-            if ((longlong)uVar9 < 0) {
-              uVar12 = -uVar9 - 1;
-              uVar6 = local_18f0 - 1;
+            MSG_WriteBit1(msg);
+            uVar21 = MSG_GetField(&local_1908,-4);
+            uVar8 = MSG_GetField(&local_1904,-4);
+            if ((longlong)uVar8 < 0) {
+              uVar11 = -uVar8 - 1;
+              uVar5 = local_18f0 - 1;
             }
             else {
-              uVar12 = uVar9;
-              uVar6 = local_18f0;
+              uVar11 = uVar8;
+              uVar5 = local_18f0;
               if ((int)local_18f0 < 0) {
-                uVar6 = ((local_18f0 ^ (int)local_18f0 >> 0x1f) - ((int)local_18f0 >> 0x1f)) - 1;
+                uVar5 = ((local_18f0 ^ (int)local_18f0 >> 0x1f) - ((int)local_18f0 >> 0x1f)) - 1;
               }
             }
-            if (uVar6 < 0x40U - (int)LZCOUNT(uVar12)) {
+            if (uVar5 < 0x40U - (int)LZCOUNT(uVar11)) {
               Com_PrintError(1,"MSG_WriteValue: Not enough bits written: %lld for %s (%d)\n");
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp"
                                  ,0x671,ASSERT_TYPE_ASSERT,"",
                                  "MSG_WriteValue: Not enough bits written: %lld for %s (%d)\n");
             }
-            uVar9 = uVar9 ^ uVar22;
+            uVar8 = uVar8 ^ uVar21;
             if ((-1 < (int)local_18f0) && (local_18f0 != 0x40)) {
-              uVar9 = uVar9 & local_18b0 - 1;
+              uVar8 = uVar8 & local_18b0 - 1;
             }
-            MSG_WriteValueNoXor(param_2,uVar9,local_18f0,"status");
-            if (pSVar4->archived == false) {
-              SV_LogSnapshotContent(pSVar4->clientNum,"scoreboard value %s changed from %d to %d\n")
-              ;
+            MSG_WriteValueNoXor(msg,uVar8,local_18f0,"status");
+            if (snapInfo_00->archived == false) {
+              SV_LogSnapshotContent
+                        (snapInfo_00->clientNum,"scoreboard value %s changed from %d to %d\n");
             }
           }
-          uVar6 = (uint)pSVar5->clientScores[lVar20].deaths;
+          uVar5 = (uint)pSVar4->clientScores[lVar19].deaths;
           uVar1 = *(ushort *)&local_18f8[1].oldEntitiesLoD.field_0x90;
           local_1908 = (uint)uVar1;
-          local_1904 = uVar6;
+          local_1904 = uVar5;
           if (999 < local_1908) {
             Com_PrintWarning(0x19,
                              "%d exceeds max value of %d for scoreboard parameter \'%s\' may get truncated\n"
                             );
           }
-          if (uVar6 == uVar1) {
-            MSG_WriteBit0(param_2);
+          if (uVar5 == uVar1) {
+            MSG_WriteBit0(msg);
           }
           else {
-            MSG_WriteBit1(param_2);
-            lVar10 = MSG_GetField(&local_1904,-4);
-            lVar11 = MSG_GetField(&local_1908,-4);
-            if (lVar11 < 0) {
-              uVar6 = 9;
-              lVar13 = -1 - lVar11;
+            MSG_WriteBit1(msg);
+            lVar9 = MSG_GetField(&local_1904,-4);
+            lVar10 = MSG_GetField(&local_1908,-4);
+            if (lVar10 < 0) {
+              uVar5 = 9;
+              lVar12 = -1 - lVar10;
             }
             else {
-              uVar6 = 10;
-              lVar13 = lVar11;
+              uVar5 = 10;
+              lVar12 = lVar10;
             }
-            if (uVar6 < 0x40U - (int)LZCOUNT(lVar13)) {
+            if (uVar5 < 0x40U - (int)LZCOUNT(lVar12)) {
               Com_PrintError(1,"MSG_WriteValue: Not enough bits written: %lld for %s (%d)\n");
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp"
                                  ,0x671,ASSERT_TYPE_ASSERT,"",
                                  "MSG_WriteValue: Not enough bits written: %lld for %s (%d)\n");
             }
-            uVar6 = ((uint)lVar11 ^ (uint)lVar10) & 0x3ff;
-            if (10 < 0x40U - (int)LZCOUNT((ulonglong)uVar6)) {
+            uVar5 = ((uint)lVar10 ^ (uint)lVar9) & 0x3ff;
+            if (10 < 0x40U - (int)LZCOUNT((ulonglong)uVar5)) {
               Com_PrintError(1,"MSG_WriteValueNoXor: Not enough bits written: %lld for %s (%d)\n");
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp"
@@ -7037,46 +7018,46 @@ MSG_WriteDeltaScoreboard
                                  "MSG_WriteValueNoXor: Not enough bits written: %lld for %s (%d)\n")
               ;
             }
-            MSG_WriteBits(param_2,(ulonglong)uVar6,2);
-            MSG_WriteByte(param_2,(ulonglong)(uVar6 >> 2));
-            if (pSVar4->archived == false) {
-              SV_LogSnapshotContent(pSVar4->clientNum,"scoreboard value %s changed from %d to %d\n")
-              ;
+            MSG_WriteBits(msg,(ulonglong)uVar5,2);
+            MSG_WriteByte(msg,(ulonglong)(uVar5 >> 2));
+            if (snapInfo_00->archived == false) {
+              SV_LogSnapshotContent
+                        (snapInfo_00->clientNum,"scoreboard value %s changed from %d to %d\n");
             }
           }
-          uVar6 = (uint)pSVar5->clientScores[lVar20].score;
+          uVar5 = (uint)pSVar4->clientScores[lVar19].score;
           uVar1 = *(ushort *)&local_18f8[1].oldEntitiesLoD.field_0x8c;
           local_1908 = (uint)uVar1;
-          local_1904 = uVar6;
+          local_1904 = uVar5;
           if (0xffff < local_1908) {
             Com_PrintWarning(0x19,
                              "%d exceeds max value of %d for scoreboard parameter \'%s\' may get truncated\n"
                             );
           }
-          if (uVar6 == uVar1) {
-            MSG_WriteBit0(param_2);
+          if (uVar5 == uVar1) {
+            MSG_WriteBit0(msg);
           }
           else {
-            MSG_WriteBit1(param_2);
-            lVar10 = MSG_GetField(&local_1904,-4);
-            lVar11 = MSG_GetField(&local_1908,-4);
-            if (lVar11 < 0) {
-              uVar6 = 0xf;
-              lVar13 = -1 - lVar11;
+            MSG_WriteBit1(msg);
+            lVar9 = MSG_GetField(&local_1904,-4);
+            lVar10 = MSG_GetField(&local_1908,-4);
+            if (lVar10 < 0) {
+              uVar5 = 0xf;
+              lVar12 = -1 - lVar10;
             }
             else {
-              uVar6 = 0x10;
-              lVar13 = lVar11;
+              uVar5 = 0x10;
+              lVar12 = lVar10;
             }
-            if (uVar6 < 0x40U - (int)LZCOUNT(lVar13)) {
+            if (uVar5 < 0x40U - (int)LZCOUNT(lVar12)) {
               Com_PrintError(1,"MSG_WriteValue: Not enough bits written: %lld for %s (%d)\n");
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp"
                                  ,0x671,ASSERT_TYPE_ASSERT,"",
                                  "MSG_WriteValue: Not enough bits written: %lld for %s (%d)\n");
             }
-            uVar22 = (ulonglong)(ushort)((ushort)lVar11 ^ (ushort)lVar10);
-            if (0x10 < 0x40U - (int)LZCOUNT(uVar22)) {
+            uVar21 = (ulonglong)(ushort)((ushort)lVar10 ^ (ushort)lVar9);
+            if (0x10 < 0x40U - (int)LZCOUNT(uVar21)) {
               Com_PrintError(1,"MSG_WriteValueNoXor: Not enough bits written: %lld for %s (%d)\n");
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp"
@@ -7084,50 +7065,50 @@ MSG_WriteDeltaScoreboard
                                  "MSG_WriteValueNoXor: Not enough bits written: %lld for %s (%d)\n")
               ;
             }
-            lVar19 = 2;
+            lVar18 = 2;
             do {
-              MSG_WriteByte(param_2,uVar22);
-              uVar22 = (longlong)uVar22 >> 8;
-              lVar19 = lVar19 + -1;
-            } while (lVar19 != 0);
-            if (pSVar4->archived == false) {
-              SV_LogSnapshotContent(pSVar4->clientNum,"scoreboard value %s changed from %d to %d\n")
-              ;
+              MSG_WriteByte(msg,uVar21);
+              uVar21 = (longlong)uVar21 >> 8;
+              lVar18 = lVar18 + -1;
+            } while (lVar18 != 0);
+            if (snapInfo_00->archived == false) {
+              SV_LogSnapshotContent
+                        (snapInfo_00->clientNum,"scoreboard value %s changed from %d to %d\n");
             }
           }
-          uVar6 = (uint)pSVar5->clientScores[lVar20].kills;
+          uVar5 = (uint)pSVar4->clientScores[lVar19].kills;
           uVar1 = *(ushort *)&local_18f8[1].oldEntitiesLoD.field_0x8e;
           local_1908 = (uint)uVar1;
-          local_1904 = uVar6;
+          local_1904 = uVar5;
           if (15000 < local_1908) {
             Com_PrintWarning(0x19,
                              "%d exceeds max value of %d for scoreboard parameter \'%s\' may get truncated\n"
                             );
           }
-          if (uVar6 == uVar1) {
-            MSG_WriteBit0(param_2);
+          if (uVar5 == uVar1) {
+            MSG_WriteBit0(msg);
           }
           else {
-            MSG_WriteBit1(param_2);
-            lVar10 = MSG_GetField(&local_1904,-4);
-            lVar11 = MSG_GetField(&local_1908,-4);
-            if (lVar11 < 0) {
-              uVar6 = 0xd;
-              lVar13 = -1 - lVar11;
+            MSG_WriteBit1(msg);
+            lVar9 = MSG_GetField(&local_1904,-4);
+            lVar10 = MSG_GetField(&local_1908,-4);
+            if (lVar10 < 0) {
+              uVar5 = 0xd;
+              lVar12 = -1 - lVar10;
             }
             else {
-              uVar6 = 0xe;
-              lVar13 = lVar11;
+              uVar5 = 0xe;
+              lVar12 = lVar10;
             }
-            if (uVar6 < 0x40U - (int)LZCOUNT(lVar13)) {
+            if (uVar5 < 0x40U - (int)LZCOUNT(lVar12)) {
               Com_PrintError(1,"MSG_WriteValue: Not enough bits written: %lld for %s (%d)\n");
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp"
                                  ,0x671,ASSERT_TYPE_ASSERT,"",
                                  "MSG_WriteValue: Not enough bits written: %lld for %s (%d)\n");
             }
-            uVar6 = ((uint)lVar11 ^ (uint)lVar10) & 0x3fff;
-            if (0xe < 0x40U - (int)LZCOUNT((ulonglong)uVar6)) {
+            uVar5 = ((uint)lVar10 ^ (uint)lVar9) & 0x3fff;
+            if (0xe < 0x40U - (int)LZCOUNT((ulonglong)uVar5)) {
               Com_PrintError(1,"MSG_WriteValueNoXor: Not enough bits written: %lld for %s (%d)\n");
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp"
@@ -7135,46 +7116,46 @@ MSG_WriteDeltaScoreboard
                                  "MSG_WriteValueNoXor: Not enough bits written: %lld for %s (%d)\n")
               ;
             }
-            MSG_WriteBits(param_2,(ulonglong)uVar6,6);
-            MSG_WriteByte(param_2,(ulonglong)(uVar6 >> 6));
-            if (pSVar4->archived == false) {
-              SV_LogSnapshotContent(pSVar4->clientNum,"scoreboard value %s changed from %d to %d\n")
-              ;
+            MSG_WriteBits(msg,(ulonglong)uVar5,6);
+            MSG_WriteByte(msg,(ulonglong)(uVar5 >> 6));
+            if (snapInfo_00->archived == false) {
+              SV_LogSnapshotContent
+                        (snapInfo_00->clientNum,"scoreboard value %s changed from %d to %d\n");
             }
           }
-          uVar6 = (uint)pSVar5->clientScores[lVar20].assists;
+          uVar5 = (uint)pSVar4->clientScores[lVar19].assists;
           uVar1 = *(ushort *)&local_18f8[1].oldEntitiesLoD.field_0x92;
           local_1908 = (uint)uVar1;
-          local_1904 = uVar6;
+          local_1904 = uVar5;
           if (999 < local_1908) {
             Com_PrintWarning(0x19,
                              "%d exceeds max value of %d for scoreboard parameter \'%s\' may get truncated\n"
                             );
           }
-          if (uVar6 == uVar1) {
-            MSG_WriteBit0(param_2);
+          if (uVar5 == uVar1) {
+            MSG_WriteBit0(msg);
           }
           else {
-            MSG_WriteBit1(param_2);
-            lVar10 = MSG_GetField(&local_1904,-4);
-            lVar11 = MSG_GetField(&local_1908,-4);
-            if (lVar11 < 0) {
-              uVar6 = 9;
-              lVar13 = -1 - lVar11;
+            MSG_WriteBit1(msg);
+            lVar9 = MSG_GetField(&local_1904,-4);
+            lVar10 = MSG_GetField(&local_1908,-4);
+            if (lVar10 < 0) {
+              uVar5 = 9;
+              lVar12 = -1 - lVar10;
             }
             else {
-              uVar6 = 10;
-              lVar13 = lVar11;
+              uVar5 = 10;
+              lVar12 = lVar10;
             }
-            if (uVar6 < 0x40U - (int)LZCOUNT(lVar13)) {
+            if (uVar5 < 0x40U - (int)LZCOUNT(lVar12)) {
               Com_PrintError(1,"MSG_WriteValue: Not enough bits written: %lld for %s (%d)\n");
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp"
                                  ,0x671,ASSERT_TYPE_ASSERT,"",
                                  "MSG_WriteValue: Not enough bits written: %lld for %s (%d)\n");
             }
-            uVar6 = ((uint)lVar11 ^ (uint)lVar10) & 0x3ff;
-            if (10 < 0x40U - (int)LZCOUNT((ulonglong)uVar6)) {
+            uVar5 = ((uint)lVar10 ^ (uint)lVar9) & 0x3ff;
+            if (10 < 0x40U - (int)LZCOUNT((ulonglong)uVar5)) {
               Com_PrintError(1,"MSG_WriteValueNoXor: Not enough bits written: %lld for %s (%d)\n");
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp"
@@ -7182,46 +7163,46 @@ MSG_WriteDeltaScoreboard
                                  "MSG_WriteValueNoXor: Not enough bits written: %lld for %s (%d)\n")
               ;
             }
-            MSG_WriteBits(param_2,(ulonglong)uVar6,2);
-            MSG_WriteByte(param_2,(ulonglong)(uVar6 >> 2));
-            if (pSVar4->archived == false) {
-              SV_LogSnapshotContent(pSVar4->clientNum,"scoreboard value %s changed from %d to %d\n")
-              ;
+            MSG_WriteBits(msg,(ulonglong)uVar5,2);
+            MSG_WriteByte(msg,(ulonglong)(uVar5 >> 2));
+            if (snapInfo_00->archived == false) {
+              SV_LogSnapshotContent
+                        (snapInfo_00->clientNum,"scoreboard value %s changed from %d to %d\n");
             }
           }
-          uVar6 = (uint)pSVar5->clientScores[lVar20].extrascore0;
+          uVar5 = (uint)pSVar4->clientScores[lVar19].extrascore0;
           uVar1 = *(ushort *)&local_18f8[1].oldEntitiesLoD.field_0x94;
           local_1908 = (uint)uVar1;
-          local_1904 = uVar6;
+          local_1904 = uVar5;
           if (0xffff < local_1908) {
             Com_PrintWarning(0x19,
                              "%d exceeds max value of %d for scoreboard parameter \'%s\' may get truncated\n"
                             );
           }
-          if (uVar6 == uVar1) {
-            MSG_WriteBit0(param_2);
+          if (uVar5 == uVar1) {
+            MSG_WriteBit0(msg);
           }
           else {
-            MSG_WriteBit1(param_2);
-            lVar10 = MSG_GetField(&local_1904,-4);
-            lVar11 = MSG_GetField(&local_1908,-4);
-            if (lVar11 < 0) {
-              uVar6 = 0xf;
-              lVar13 = -1 - lVar11;
+            MSG_WriteBit1(msg);
+            lVar9 = MSG_GetField(&local_1904,-4);
+            lVar10 = MSG_GetField(&local_1908,-4);
+            if (lVar10 < 0) {
+              uVar5 = 0xf;
+              lVar12 = -1 - lVar10;
             }
             else {
-              uVar6 = 0x10;
-              lVar13 = lVar11;
+              uVar5 = 0x10;
+              lVar12 = lVar10;
             }
-            if (uVar6 < 0x40U - (int)LZCOUNT(lVar13)) {
+            if (uVar5 < 0x40U - (int)LZCOUNT(lVar12)) {
               Com_PrintError(1,"MSG_WriteValue: Not enough bits written: %lld for %s (%d)\n");
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp"
                                  ,0x671,ASSERT_TYPE_ASSERT,"",
                                  "MSG_WriteValue: Not enough bits written: %lld for %s (%d)\n");
             }
-            uVar22 = (ulonglong)(ushort)((ushort)lVar11 ^ (ushort)lVar10);
-            if (0x10 < 0x40U - (int)LZCOUNT(uVar22)) {
+            uVar21 = (ulonglong)(ushort)((ushort)lVar10 ^ (ushort)lVar9);
+            if (0x10 < 0x40U - (int)LZCOUNT(uVar21)) {
               Com_PrintError(1,"MSG_WriteValueNoXor: Not enough bits written: %lld for %s (%d)\n");
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp"
@@ -7229,50 +7210,50 @@ MSG_WriteDeltaScoreboard
                                  "MSG_WriteValueNoXor: Not enough bits written: %lld for %s (%d)\n")
               ;
             }
-            lVar19 = 2;
+            lVar18 = 2;
             do {
-              MSG_WriteByte(param_2,uVar22);
-              uVar22 = (longlong)uVar22 >> 8;
-              lVar19 = lVar19 + -1;
-            } while (lVar19 != 0);
-            if (pSVar4->archived == false) {
-              SV_LogSnapshotContent(pSVar4->clientNum,"scoreboard value %s changed from %d to %d\n")
-              ;
+              MSG_WriteByte(msg,uVar21);
+              uVar21 = (longlong)uVar21 >> 8;
+              lVar18 = lVar18 + -1;
+            } while (lVar18 != 0);
+            if (snapInfo_00->archived == false) {
+              SV_LogSnapshotContent
+                        (snapInfo_00->clientNum,"scoreboard value %s changed from %d to %d\n");
             }
           }
-          uVar6 = (uint)pSVar5->clientScores[lVar20].extrascore1;
+          uVar5 = (uint)pSVar4->clientScores[lVar19].extrascore1;
           uVar1 = *(ushort *)&local_18f8[1].oldEntitiesLoD.field_0x96;
           local_1908 = (uint)uVar1;
-          local_1904 = uVar6;
+          local_1904 = uVar5;
           if (0xff < local_1908) {
             Com_PrintWarning(0x19,
                              "%d exceeds max value of %d for scoreboard parameter \'%s\' may get truncated\n"
                             );
           }
-          if (uVar6 == uVar1) {
-            MSG_WriteBit0(param_2);
+          if (uVar5 == uVar1) {
+            MSG_WriteBit0(msg);
           }
           else {
-            MSG_WriteBit1(param_2);
-            lVar10 = MSG_GetField(&local_1904,-4);
-            lVar11 = MSG_GetField(&local_1908,-4);
-            if (lVar11 < 0) {
-              uVar6 = 7;
-              lVar13 = -1 - lVar11;
+            MSG_WriteBit1(msg);
+            lVar9 = MSG_GetField(&local_1904,-4);
+            lVar10 = MSG_GetField(&local_1908,-4);
+            if (lVar10 < 0) {
+              uVar5 = 7;
+              lVar12 = -1 - lVar10;
             }
             else {
-              uVar6 = 8;
-              lVar13 = lVar11;
+              uVar5 = 8;
+              lVar12 = lVar10;
             }
-            if (uVar6 < 0x40U - (int)LZCOUNT(lVar13)) {
+            if (uVar5 < 0x40U - (int)LZCOUNT(lVar12)) {
               Com_PrintError(1,"MSG_WriteValue: Not enough bits written: %lld for %s (%d)\n");
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp"
                                  ,0x671,ASSERT_TYPE_ASSERT,"",
                                  "MSG_WriteValue: Not enough bits written: %lld for %s (%d)\n");
             }
-            uVar22 = (ulonglong)(byte)((byte)lVar11 ^ (byte)lVar10);
-            if (8 < 0x40U - (int)LZCOUNT(uVar22)) {
+            uVar21 = (ulonglong)(byte)((byte)lVar10 ^ (byte)lVar9);
+            if (8 < 0x40U - (int)LZCOUNT(uVar21)) {
               Com_PrintError(1,"MSG_WriteValueNoXor: Not enough bits written: %lld for %s (%d)\n");
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp"
@@ -7280,45 +7261,45 @@ MSG_WriteDeltaScoreboard
                                  "MSG_WriteValueNoXor: Not enough bits written: %lld for %s (%d)\n")
               ;
             }
-            MSG_WriteByte(param_2,uVar22);
-            if (pSVar4->archived == false) {
-              SV_LogSnapshotContent(pSVar4->clientNum,"scoreboard value %s changed from %d to %d\n")
-              ;
+            MSG_WriteByte(msg,uVar21);
+            if (snapInfo_00->archived == false) {
+              SV_LogSnapshotContent
+                        (snapInfo_00->clientNum,"scoreboard value %s changed from %d to %d\n");
             }
           }
-          uVar6 = (uint)pSVar5->clientScores[lVar20].extrascore2;
+          uVar5 = (uint)pSVar4->clientScores[lVar19].extrascore2;
           uVar1 = *(ushort *)&local_18f8[1].oldEntitiesLoD.field_0x98;
           local_1908 = (uint)uVar1;
-          local_1904 = uVar6;
+          local_1904 = uVar5;
           if (0xffff < local_1908) {
             Com_PrintWarning(0x19,
                              "%d exceeds max value of %d for scoreboard parameter \'%s\' may get truncated\n"
                             );
           }
-          if (uVar6 == uVar1) {
-            MSG_WriteBit0(param_2);
+          if (uVar5 == uVar1) {
+            MSG_WriteBit0(msg);
           }
           else {
-            MSG_WriteBit1(param_2);
-            lVar10 = MSG_GetField(&local_1904,-4);
-            lVar11 = MSG_GetField(&local_1908,-4);
-            if (lVar11 < 0) {
-              uVar6 = 0xf;
-              lVar13 = -1 - lVar11;
+            MSG_WriteBit1(msg);
+            lVar9 = MSG_GetField(&local_1904,-4);
+            lVar10 = MSG_GetField(&local_1908,-4);
+            if (lVar10 < 0) {
+              uVar5 = 0xf;
+              lVar12 = -1 - lVar10;
             }
             else {
-              uVar6 = 0x10;
-              lVar13 = lVar11;
+              uVar5 = 0x10;
+              lVar12 = lVar10;
             }
-            if (uVar6 < 0x40U - (int)LZCOUNT(lVar13)) {
+            if (uVar5 < 0x40U - (int)LZCOUNT(lVar12)) {
               Com_PrintError(1,"MSG_WriteValue: Not enough bits written: %lld for %s (%d)\n");
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp"
                                  ,0x671,ASSERT_TYPE_ASSERT,"",
                                  "MSG_WriteValue: Not enough bits written: %lld for %s (%d)\n");
             }
-            uVar22 = (ulonglong)(ushort)((ushort)lVar11 ^ (ushort)lVar10);
-            if (0x10 < 0x40U - (int)LZCOUNT(uVar22)) {
+            uVar21 = (ulonglong)(ushort)((ushort)lVar10 ^ (ushort)lVar9);
+            if (0x10 < 0x40U - (int)LZCOUNT(uVar21)) {
               Com_PrintError(1,"MSG_WriteValueNoXor: Not enough bits written: %lld for %s (%d)\n");
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp"
@@ -7326,51 +7307,51 @@ MSG_WriteDeltaScoreboard
                                  "MSG_WriteValueNoXor: Not enough bits written: %lld for %s (%d)\n")
               ;
             }
-            lVar19 = 2;
+            lVar18 = 2;
             do {
-              MSG_WriteByte(param_2,uVar22);
-              uVar22 = (longlong)uVar22 >> 8;
-              lVar19 = lVar19 + -1;
-            } while (lVar19 != 0);
-            if (pSVar4->archived == false) {
-              SV_LogSnapshotContent(pSVar4->clientNum,"scoreboard value %s changed from %d to %d\n")
-              ;
+              MSG_WriteByte(msg,uVar21);
+              uVar21 = (longlong)uVar21 >> 8;
+              lVar18 = lVar18 + -1;
+            } while (lVar18 != 0);
+            if (snapInfo_00->archived == false) {
+              SV_LogSnapshotContent
+                        (snapInfo_00->clientNum,"scoreboard value %s changed from %d to %d\n");
             }
           }
-          uVar6 = (uint)pSVar5->clientScores[lVar20].extrascore3;
+          uVar5 = (uint)pSVar4->clientScores[lVar19].extrascore3;
           uVar1 = *(ushort *)&local_18f8[1].oldEntitiesLoD.field_0x9a;
           local_1908 = (uint)uVar1;
-          local_1904 = uVar6;
+          local_1904 = uVar5;
           if (0xffff < local_1908) {
             Com_PrintWarning(0x19,
                              "%d exceeds max value of %d for scoreboard parameter \'%s\' may get truncated\n"
                             );
           }
-          if (uVar6 == uVar1) {
-            MSG_WriteBit0(param_2);
-            cVar15 = pSVar4->archived;
+          if (uVar5 == uVar1) {
+            MSG_WriteBit0(msg);
+            cVar14 = snapInfo_00->archived;
           }
           else {
-            MSG_WriteBit1(param_2);
-            lVar10 = MSG_GetField(&local_1904,-4);
-            lVar11 = MSG_GetField(&local_1908,-4);
-            if (lVar11 < 0) {
-              uVar6 = 0xf;
-              lVar13 = -1 - lVar11;
+            MSG_WriteBit1(msg);
+            lVar9 = MSG_GetField(&local_1904,-4);
+            lVar10 = MSG_GetField(&local_1908,-4);
+            if (lVar10 < 0) {
+              uVar5 = 0xf;
+              lVar12 = -1 - lVar10;
             }
             else {
-              uVar6 = 0x10;
-              lVar13 = lVar11;
+              uVar5 = 0x10;
+              lVar12 = lVar10;
             }
-            if (uVar6 < 0x40U - (int)LZCOUNT(lVar13)) {
+            if (uVar5 < 0x40U - (int)LZCOUNT(lVar12)) {
               Com_PrintError(1,"MSG_WriteValue: Not enough bits written: %lld for %s (%d)\n");
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp"
                                  ,0x671,ASSERT_TYPE_ASSERT,"",
                                  "MSG_WriteValue: Not enough bits written: %lld for %s (%d)\n");
             }
-            uVar22 = (ulonglong)(ushort)((ushort)lVar11 ^ (ushort)lVar10);
-            if (0x10 < 0x40U - (int)LZCOUNT(uVar22)) {
+            uVar21 = (ulonglong)(ushort)((ushort)lVar10 ^ (ushort)lVar9);
+            if (0x10 < 0x40U - (int)LZCOUNT(uVar21)) {
               Com_PrintError(1,"MSG_WriteValueNoXor: Not enough bits written: %lld for %s (%d)\n");
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp"
@@ -7378,52 +7359,52 @@ MSG_WriteDeltaScoreboard
                                  "MSG_WriteValueNoXor: Not enough bits written: %lld for %s (%d)\n")
               ;
             }
-            lVar19 = 2;
+            lVar18 = 2;
             do {
-              MSG_WriteByte(param_2,uVar22);
-              uVar22 = (longlong)uVar22 >> 8;
-              lVar19 = lVar19 + -1;
-            } while (lVar19 != 0);
-            cVar15 = pSVar4->archived;
-            if ((bool)cVar15 == false) {
-              SV_LogSnapshotContent(pSVar4->clientNum,"scoreboard value %s changed from %d to %d\n")
-              ;
+              MSG_WriteByte(msg,uVar21);
+              uVar21 = (longlong)uVar21 >> 8;
+              lVar18 = lVar18 + -1;
+            } while (lVar18 != 0);
+            cVar14 = snapInfo_00->archived;
+            if ((bool)cVar14 == false) {
+              SV_LogSnapshotContent
+                        (snapInfo_00->clientNum,"scoreboard value %s changed from %d to %d\n");
             }
           }
-          uVar6 = (uint)pSVar5->clientScores[lVar20].adrenaline;
+          uVar5 = (uint)pSVar4->clientScores[lVar19].adrenaline;
           uVar1 = *(ushort *)&local_18f8[1].oldEntitiesLoD.field_0x9e;
           local_1908 = (uint)uVar1;
-          local_1904 = uVar6;
+          local_1904 = uVar5;
           if (0x3f < local_1908) {
             Com_PrintWarning(0x19,
                              "%d exceeds max value of %d for scoreboard parameter \'%s\' may get truncated\n"
                             );
-            cVar15 = pSVar4->archived;
+            cVar14 = snapInfo_00->archived;
           }
-          if (uVar6 == uVar1) {
-            MSG_WriteBit0(param_2);
+          if (uVar5 == uVar1) {
+            MSG_WriteBit0(msg);
           }
           else {
-            MSG_WriteBit1(param_2);
-            lVar10 = MSG_GetField(&local_1904,-4);
-            lVar11 = MSG_GetField(&local_1908,-4);
-            if (lVar11 < 0) {
-              uVar6 = 5;
-              lVar13 = -1 - lVar11;
+            MSG_WriteBit1(msg);
+            lVar9 = MSG_GetField(&local_1904,-4);
+            lVar10 = MSG_GetField(&local_1908,-4);
+            if (lVar10 < 0) {
+              uVar5 = 5;
+              lVar12 = -1 - lVar10;
             }
             else {
-              uVar6 = 6;
-              lVar13 = lVar11;
+              uVar5 = 6;
+              lVar12 = lVar10;
             }
-            if (uVar6 < 0x40U - (int)LZCOUNT(lVar13)) {
+            if (uVar5 < 0x40U - (int)LZCOUNT(lVar12)) {
               Com_PrintError(1,"MSG_WriteValue: Not enough bits written: %lld for %s (%d)\n");
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp"
                                  ,0x671,ASSERT_TYPE_ASSERT,"",
                                  "MSG_WriteValue: Not enough bits written: %lld for %s (%d)\n");
             }
-            uVar22 = (ulonglong)(((uint)lVar11 ^ (uint)lVar10) & 0x3f);
-            if (6 < 0x40U - (int)LZCOUNT(uVar22)) {
+            uVar21 = (ulonglong)(((uint)lVar10 ^ (uint)lVar9) & 0x3f);
+            if (6 < 0x40U - (int)LZCOUNT(uVar21)) {
               Com_PrintError(1,"MSG_WriteValueNoXor: Not enough bits written: %lld for %s (%d)\n");
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp"
@@ -7431,47 +7412,47 @@ MSG_WriteDeltaScoreboard
                                  "MSG_WriteValueNoXor: Not enough bits written: %lld for %s (%d)\n")
               ;
             }
-            MSG_WriteBits(param_2,uVar22,6);
-            cVar15 = pSVar4->archived;
-            if ((bool)cVar15 == false) {
-              SV_LogSnapshotContent(pSVar4->clientNum,"scoreboard value %s changed from %d to %d\n")
-              ;
+            MSG_WriteBits(msg,uVar21,6);
+            cVar14 = snapInfo_00->archived;
+            if ((bool)cVar14 == false) {
+              SV_LogSnapshotContent
+                        (snapInfo_00->clientNum,"scoreboard value %s changed from %d to %d\n");
             }
           }
-          uVar6 = (uint)pSVar5->clientScores[lVar20].deathTimerLength;
+          uVar5 = (uint)pSVar4->clientScores[lVar19].deathTimerLength;
           uVar1 = *(ushort *)&local_18f8[1].oldEntitiesLoD.field_0xa0;
           local_1908 = (uint)uVar1;
-          local_1904 = uVar6;
+          local_1904 = uVar5;
           if (0x3ff < local_1908) {
             Com_PrintWarning(0x19,
                              "%d exceeds max value of %d for scoreboard parameter \'%s\' may get truncated\n"
                             );
           }
-          if (uVar6 == uVar1) {
-            MSG_WriteBit0(param_2);
-            uVar6 = local_18ec;
+          if (uVar5 == uVar1) {
+            MSG_WriteBit0(msg);
+            uVar5 = local_18ec;
           }
           else {
-            MSG_WriteBit1(param_2);
-            lVar10 = MSG_GetField(&local_1904,-4);
-            lVar11 = MSG_GetField(&local_1908,-4);
-            if (lVar11 < 0) {
-              uVar6 = 9;
-              lVar13 = -1 - lVar11;
+            MSG_WriteBit1(msg);
+            lVar9 = MSG_GetField(&local_1904,-4);
+            lVar10 = MSG_GetField(&local_1908,-4);
+            if (lVar10 < 0) {
+              uVar5 = 9;
+              lVar12 = -1 - lVar10;
             }
             else {
-              uVar6 = 10;
-              lVar13 = lVar11;
+              uVar5 = 10;
+              lVar12 = lVar10;
             }
-            if (uVar6 < 0x40U - (int)LZCOUNT(lVar13)) {
+            if (uVar5 < 0x40U - (int)LZCOUNT(lVar12)) {
               Com_PrintError(1,"MSG_WriteValue: Not enough bits written: %lld for %s (%d)\n");
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp"
                                  ,0x671,ASSERT_TYPE_ASSERT,"",
                                  "MSG_WriteValue: Not enough bits written: %lld for %s (%d)\n");
             }
-            uVar6 = ((uint)lVar11 ^ (uint)lVar10) & 0x3ff;
-            if (10 < 0x40U - (int)LZCOUNT((ulonglong)uVar6)) {
+            uVar5 = ((uint)lVar10 ^ (uint)lVar9) & 0x3ff;
+            if (10 < 0x40U - (int)LZCOUNT((ulonglong)uVar5)) {
               Com_PrintError(1,"MSG_WriteValueNoXor: Not enough bits written: %lld for %s (%d)\n");
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp"
@@ -7479,14 +7460,14 @@ MSG_WriteDeltaScoreboard
                                  "MSG_WriteValueNoXor: Not enough bits written: %lld for %s (%d)\n")
               ;
             }
-            MSG_WriteBits(param_2,(ulonglong)uVar6,2);
-            MSG_WriteByte(param_2,(ulonglong)(uVar6 >> 2));
-            cVar15 = pSVar4->archived;
-            uVar6 = local_18ec;
-            if ((bool)cVar15 == false) {
-              SV_LogSnapshotContent(pSVar4->clientNum,"scoreboard value %s changed from %d to %d\n")
-              ;
-              uVar6 = local_18ec;
+            MSG_WriteBits(msg,(ulonglong)uVar5,2);
+            MSG_WriteByte(msg,(ulonglong)(uVar5 >> 2));
+            cVar14 = snapInfo_00->archived;
+            uVar5 = local_18ec;
+            if ((bool)cVar14 == false) {
+              SV_LogSnapshotContent
+                        (snapInfo_00->clientNum,"scoreboard value %s changed from %d to %d\n");
+              uVar5 = local_18ec;
             }
           }
         }
@@ -7494,53 +7475,53 @@ MSG_WriteDeltaScoreboard
         local_18c0 = local_18c0 + 1;
       } while ((int)local_18e8[0] < (int)SvClient::ms_clientCount);
     }
-    uVar22 = 0;
-    if (cVar15 == '\0') {
-      SV_LogSnapshotContent(pSVar4->clientNum,"%d bytes written (after client scores)\n");
+    uVar21 = 0;
+    if (cVar14 == '\0') {
+      SV_LogSnapshotContent(snapInfo_00->clientNum,"%d bytes written (after client scores)\n");
     }
     if (local_1900 == '\0') {
-      MSG_WriteBit0(param_2);
+      MSG_WriteBit0(msg);
     }
     else {
-      MSG_WriteBit1(param_2);
+      MSG_WriteBit1(msg);
       if (0 < (int)SvClient::ms_clientCount) {
-        pSVar17 = local_18e0->clientScores;
+        pSVar16 = local_18e0->clientScores;
         do {
-          iVar7 = (int)uVar22;
-          uVar6 = (uint)pSVar17->ping;
-          uVar1 = *(ushort *)((longlong)&pSVar17->ping + local_18d0);
+          iVar6 = (int)uVar21;
+          uVar5 = (uint)pSVar16->ping;
+          uVar1 = *(ushort *)((longlong)&pSVar16->ping + local_18d0);
           local_1908 = (uint)uVar1;
-          local_1904 = uVar6;
+          local_1904 = uVar5;
           if (0x3ff < local_1908) {
             Com_PrintWarning(0x19,
                              "%d exceeds max value of %d for scoreboard parameter \'%s\' may get truncated\n"
                             );
           }
-          if (uVar6 == uVar1) {
-            MSG_WriteBit0(param_2);
-            cVar15 = pSVar4->archived;
+          if (uVar5 == uVar1) {
+            MSG_WriteBit0(msg);
+            cVar14 = snapInfo_00->archived;
           }
           else {
-            MSG_WriteBit1(param_2);
-            lVar10 = MSG_GetField(&local_1904,-4);
-            lVar11 = MSG_GetField(&local_1908,-4);
-            if (lVar11 < 0) {
-              uVar6 = 9;
-              lVar13 = -1 - lVar11;
+            MSG_WriteBit1(msg);
+            lVar9 = MSG_GetField(&local_1904,-4);
+            lVar10 = MSG_GetField(&local_1908,-4);
+            if (lVar10 < 0) {
+              uVar5 = 9;
+              lVar12 = -1 - lVar10;
             }
             else {
-              uVar6 = 10;
-              lVar13 = lVar11;
+              uVar5 = 10;
+              lVar12 = lVar10;
             }
-            if (uVar6 < 0x40U - (int)LZCOUNT(lVar13)) {
+            if (uVar5 < 0x40U - (int)LZCOUNT(lVar12)) {
               Com_PrintError(1,"MSG_WriteValue: Not enough bits written: %lld for %s (%d)\n");
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp"
                                  ,0x671,ASSERT_TYPE_ASSERT,"",
                                  "MSG_WriteValue: Not enough bits written: %lld for %s (%d)\n");
             }
-            uVar6 = ((uint)lVar11 ^ (uint)lVar10) & 0x3ff;
-            if (10 < 0x40U - (int)LZCOUNT((ulonglong)uVar6)) {
+            uVar5 = ((uint)lVar10 ^ (uint)lVar9) & 0x3ff;
+            if (10 < 0x40U - (int)LZCOUNT((ulonglong)uVar5)) {
               Com_PrintError(1,"MSG_WriteValueNoXor: Not enough bits written: %lld for %s (%d)\n");
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp"
@@ -7548,29 +7529,29 @@ MSG_WriteDeltaScoreboard
                                  "MSG_WriteValueNoXor: Not enough bits written: %lld for %s (%d)\n")
               ;
             }
-            MSG_WriteBits(param_2,(ulonglong)uVar6,2);
-            MSG_WriteByte(param_2,(ulonglong)(uVar6 >> 2));
-            cVar15 = pSVar4->archived;
-            if ((bool)cVar15 == false) {
-              SV_LogSnapshotContent(pSVar4->clientNum,"scoreboard value %s changed from %d to %d\n")
-              ;
+            MSG_WriteBits(msg,(ulonglong)uVar5,2);
+            MSG_WriteByte(msg,(ulonglong)(uVar5 >> 2));
+            cVar14 = snapInfo_00->archived;
+            if ((bool)cVar14 == false) {
+              SV_LogSnapshotContent
+                        (snapInfo_00->clientNum,"scoreboard value %s changed from %d to %d\n");
             }
-            iVar7 = (int)local_18c8;
+            iVar6 = (int)local_18c8;
           }
-          uVar22 = (ulonglong)(iVar7 + 1U);
-          pSVar17 = pSVar17 + 1;
-          local_18c8 = uVar22;
-        } while ((int)(iVar7 + 1U) < (int)SvClient::ms_clientCount);
+          uVar21 = (ulonglong)(iVar6 + 1U);
+          pSVar16 = pSVar16 + 1;
+          local_18c8 = uVar21;
+        } while ((int)(iVar6 + 1U) < (int)SvClient::ms_clientCount);
       }
-      if (cVar15 == '\0') {
-        SV_LogSnapshotContent(pSVar4->clientNum,"%d bytes written (after ping scores)\n");
+      if (cVar14 == '\0') {
+        SV_LogSnapshotContent(snapInfo_00->clientNum,"%d bytes written (after ping scores)\n");
       }
     }
-    iVar7 = MSG_GetUsedBitCount(param_2);
-    SV_BandwidthProfile_AddScoreboardToSnapshot(pSVar4,iVar7 - local_18d8);
+    iVar6 = MSG_GetUsedBitCount(msg);
+    SV_BandwidthProfile_AddScoreboardToSnapshot(snapInfo_00,iVar6 - local_18d8);
   }
   else {
-    MSG_WriteBit0(param_2);
+    MSG_WriteBit0(msg);
   }
   return;
 }
@@ -7593,96 +7574,95 @@ MSG_WriteDeltaScoreboard
 
 bool __cdecl
 MSG_WriteDeltaMLGSpectatorInfo
-          (SnapshotInfo *param_1,msg_t *param_2,int param_3,MLGSpectatorClientInfo *param_4,
-          MLGSpectatorClientInfo *param_5)
+          (SnapshotInfo *snapInfo,msg_t *msg,int time,MLGSpectatorClientInfo *from,
+          MLGSpectatorClientInfo *to)
 
 {
-  undefined1 (*pauVar1) [16];
-  undefined1 (*pauVar2) [16];
-  undefined1 auVar3 [16];
-  bool bVar4;
-  uint uVar5;
-  int iVar6;
-  longlong lVar7;
-  short *psVar8;
-  NetField *pNVar9;
-  int iVar10;
-  uint uVar11;
-  int iVar12;
+  undefined1 (*first) [16];
+  undefined1 (*second) [16];
+  undefined1 auVar1 [16];
+  bool bVar2;
+  uint uVar3;
+  int iVar4;
+  longlong lVar5;
+  short *psVar6;
+  NetField *field;
+  int iVar7;
+  uint size;
+  int iVar8;
   undefined1 auStackY_1c8 [32];
   MLGSpectatorClientInfo local_138;
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_1c8;
-  uVar5 = g_newNetFieldList[9]->count;
-  lVar7 = (longlong)(int)uVar5;
-  pNVar9 = g_newNetFieldList[9]->array;
-  if (param_4 == (MLGSpectatorClientInfo *)0x0) {
-    param_4 = &local_138;
+  uVar3 = g_newNetFieldList[9]->count;
+  lVar5 = (longlong)(int)uVar3;
+  field = g_newNetFieldList[9]->array;
+  if (from == (MLGSpectatorClientInfo *)0x0) {
+    from = &local_138;
     memset(&local_138,0,0xd8);
   }
-  iVar10 = 0;
-  if (0 < (int)uVar5) {
-    psVar8 = &pNVar9->size;
-    iVar6 = -1;
+  iVar7 = 0;
+  if (0 < (int)uVar3) {
+    psVar6 = &field->size;
+    iVar4 = -1;
     do {
-      uVar11 = (uint)*psVar8;
-      pauVar1 = (undefined1 (*) [16])
-                ((longlong)param_4->killstreakIndexes + ((ulonglong)(ushort)psVar8[1] - 0xc));
-      pauVar2 = (undefined1 (*) [16])
-                ((longlong)param_5->killstreakIndexes + ((ulonglong)(ushort)psVar8[1] - 0xc));
-      uVar5 = (uVar11 ^ (int)uVar11 >> 0x1f) - ((int)uVar11 >> 0x1f);
-      if ((uVar5 < 0x11) &&
-         (auVar3 = vpcmpeqb_avx(*pauVar2,*pauVar1), uVar5 = (1 << ((byte)uVar5 & 0x1f)) - 1,
-         ((ushort)((ushort)(SUB161(auVar3 >> 7,0) & 1) | (ushort)(SUB161(auVar3 >> 0xf,0) & 1) << 1
-                   | (ushort)(SUB161(auVar3 >> 0x17,0) & 1) << 2 |
-                   (ushort)(SUB161(auVar3 >> 0x1f,0) & 1) << 3 |
-                   (ushort)(SUB161(auVar3 >> 0x27,0) & 1) << 4 |
-                   (ushort)(SUB161(auVar3 >> 0x2f,0) & 1) << 5 |
-                   (ushort)(SUB161(auVar3 >> 0x37,0) & 1) << 6 |
-                   (ushort)(SUB161(auVar3 >> 0x3f,0) & 1) << 7 |
-                   (ushort)(SUB161(auVar3 >> 0x47,0) & 1) << 8 |
-                   (ushort)(SUB161(auVar3 >> 0x4f,0) & 1) << 9 |
-                   (ushort)(SUB161(auVar3 >> 0x57,0) & 1) << 10 |
-                   (ushort)(SUB161(auVar3 >> 0x5f,0) & 1) << 0xb |
-                   (ushort)(SUB161(auVar3 >> 0x67,0) & 1) << 0xc |
-                   (ushort)(SUB161(auVar3 >> 0x6f,0) & 1) << 0xd |
-                   (ushort)(SUB161(auVar3 >> 0x77,0) & 1) << 0xe |
-                  (ushort)(byte)(auVar3[0xf] >> 7) << 0xf) & uVar5) == uVar5)) {
-        bVar4 = true;
+      size = (uint)*psVar6;
+      first = (undefined1 (*) [16])
+              ((longlong)from->killstreakIndexes + ((ulonglong)(ushort)psVar6[1] - 0xc));
+      second = (undefined1 (*) [16])
+               ((longlong)to->killstreakIndexes + ((ulonglong)(ushort)psVar6[1] - 0xc));
+      uVar3 = (size ^ (int)size >> 0x1f) - ((int)size >> 0x1f);
+      if ((uVar3 < 0x11) &&
+         (auVar1 = vpcmpeqb_avx(*second,*first), uVar3 = (1 << ((byte)uVar3 & 0x1f)) - 1,
+         ((ushort)((ushort)(SUB161(auVar1 >> 7,0) & 1) | (ushort)(SUB161(auVar1 >> 0xf,0) & 1) << 1
+                   | (ushort)(SUB161(auVar1 >> 0x17,0) & 1) << 2 |
+                   (ushort)(SUB161(auVar1 >> 0x1f,0) & 1) << 3 |
+                   (ushort)(SUB161(auVar1 >> 0x27,0) & 1) << 4 |
+                   (ushort)(SUB161(auVar1 >> 0x2f,0) & 1) << 5 |
+                   (ushort)(SUB161(auVar1 >> 0x37,0) & 1) << 6 |
+                   (ushort)(SUB161(auVar1 >> 0x3f,0) & 1) << 7 |
+                   (ushort)(SUB161(auVar1 >> 0x47,0) & 1) << 8 |
+                   (ushort)(SUB161(auVar1 >> 0x4f,0) & 1) << 9 |
+                   (ushort)(SUB161(auVar1 >> 0x57,0) & 1) << 10 |
+                   (ushort)(SUB161(auVar1 >> 0x5f,0) & 1) << 0xb |
+                   (ushort)(SUB161(auVar1 >> 0x67,0) & 1) << 0xc |
+                   (ushort)(SUB161(auVar1 >> 0x6f,0) & 1) << 0xd |
+                   (ushort)(SUB161(auVar1 >> 0x77,0) & 1) << 0xe |
+                  (ushort)(byte)(auVar1[0xf] >> 7) << 0xf) & uVar3) == uVar3)) {
+        bVar2 = true;
       }
       else {
-        bVar4 = MSG_ValuesAreEqualPost(pauVar1,pauVar2,(int)psVar8[2],uVar11);
+        bVar2 = MSG_ValuesAreEqualPost(first,second,(int)psVar6[2],size);
       }
-      iVar12 = iVar10;
-      if (bVar4 != false) {
-        iVar12 = iVar6;
+      iVar8 = iVar7;
+      if (bVar2 != false) {
+        iVar8 = iVar4;
       }
-      iVar10 = iVar10 + 1;
-      psVar8 = psVar8 + 0xc;
-      lVar7 = lVar7 + -1;
-      iVar6 = iVar12;
-    } while (lVar7 != 0);
-    iVar10 = -1;
-    if (iVar12 != -1) {
-      MSG_WriteBit1(param_2);
-      iVar12 = iVar12 + 1;
-      MSG_WriteBits(param_2,(longlong)iVar12,6);
-      if (param_1 != (SnapshotInfo *)0x0) {
-        param_1->fieldChangesCount = 0x37;
-        param_1->fieldChanges = orderInfo.mlgSpectator;
-        iVar6 = 0;
-        if (0 < iVar12) {
+      iVar7 = iVar7 + 1;
+      psVar6 = psVar6 + 0xc;
+      lVar5 = lVar5 + -1;
+      iVar4 = iVar8;
+    } while (lVar5 != 0);
+    iVar7 = -1;
+    if (iVar8 != -1) {
+      MSG_WriteBit1(msg);
+      iVar8 = iVar8 + 1;
+      MSG_WriteBits(msg,(longlong)iVar8,6);
+      if (snapInfo != (SnapshotInfo *)0x0) {
+        snapInfo->fieldChangesCount = 0x37;
+        snapInfo->fieldChanges = orderInfo.mlgSpectator;
+        iVar4 = 0;
+        if (0 < iVar8) {
           do {
-            bVar4 = MSG_WriteDeltaField(param_1,param_2,param_3,(uchar *)param_4,(uchar *)param_5,
-                                        pNVar9,iVar6,false,true,iVar10,0,false,
-                                        (ServerEntityHeader *)0x0);
-            if (bVar4) {
-              iVar10 = iVar6;
+            bVar2 = MSG_WriteDeltaField(snapInfo,msg,time,(uchar *)from,(uchar *)to,field,iVar4,
+                                        false,true,iVar7,0,false,(ServerEntityHeader *)0x0);
+            if (bVar2) {
+              iVar7 = iVar4;
             }
-            iVar6 = iVar6 + 1;
-            pNVar9 = pNVar9 + 1;
-          } while (iVar6 < iVar12);
+            iVar4 = iVar4 + 1;
+            field = field + 1;
+          } while (iVar4 < iVar8);
         }
         return true;
       }
@@ -7691,40 +7671,40 @@ MSG_WriteDeltaMLGSpectatorInfo
                          0x11e5,ASSERT_TYPE_ASSERT,"( outSnapInfo )","%s");
     }
   }
-  MSG_WriteBit0(param_2);
+  MSG_WriteBit0(msg);
   return false;
 }
 
 
 // 141447040  Omnvar_HasChanged  (qcommon_mp/sv_msg_write_mp.cpp:5598)
 
-bool __cdecl Omnvar_HasChanged(OmnvarDef *param_1,OmnvarData *param_2,OmnvarData *param_3)
+bool __cdecl Omnvar_HasChanged(OmnvarDef *def,OmnvarData *from,OmnvarData *to)
 
 {
   bool bVar1;
   
-  if (param_1 == (OmnvarDef *)0x0) {
+  if (def == (OmnvarDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",
                        0x15df,ASSERT_TYPE_ASSERT,"( def )","%s");
   }
-  if (param_2 == (OmnvarData *)0x0) {
+  if (from == (OmnvarData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",
                        0x15e0,ASSERT_TYPE_ASSERT,"( from )","%s");
   }
-  if (param_3 == (OmnvarData *)0x0) {
+  if (to == (OmnvarData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",
                        0x15e1,ASSERT_TYPE_ASSERT,"( to )","%s");
   }
-  if ((param_2->timeModified == param_3->timeModified) || ((param_1->flags & 0x40) == 0)) {
-    switch(param_1->type) {
+  if ((from->timeModified == to->timeModified) || ((def->flags & 0x40) == 0)) {
+    switch(def->type) {
     case OMNVAR_TYPE_BOOL:
-      bVar1 = (param_2->current).enabled != (param_3->current).enabled;
+      bVar1 = (from->current).enabled != (to->current).enabled;
       break;
     case OMNVAR_TYPE_FLOAT:
-      if ((param_3->current).value == (param_2->current).value) {
+      if ((to->current).value == (from->current).value) {
         return false;
       }
       goto LAB_141447147;
@@ -7732,7 +7712,7 @@ bool __cdecl Omnvar_HasChanged(OmnvarDef *param_1,OmnvarData *param_2,OmnvarData
     case OMNVAR_TYPE_UINT:
     case OMNVAR_TYPE_TIME:
     case OMNVAR_TYPE_NCS_LUI:
-      bVar1 = (param_2->current).integer != (param_3->current).integer;
+      bVar1 = (from->current).integer != (to->current).integer;
       break;
     default:
                     /* WARNING: Subroutine does not return */
@@ -7762,8 +7742,8 @@ LAB_141447147:
 
 void __cdecl
 MSG_WriteDeltaOmnvar
-          (SnapshotInfo *param_1,msg_t *param_2,uint param_3,OmnvarDef *param_4,OmnvarData *param_5,
-          OmnvarData *param_6)
+          (SnapshotInfo *snapInfo,msg_t *msg,uint timeBase,OmnvarDef *def,OmnvarData *from,
+          OmnvarData *to)
 
 {
   undefined1 auStackY_c8 [32];
@@ -7772,71 +7752,68 @@ MSG_WriteDeltaOmnvar
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_c8;
-  if (param_4 == (OmnvarDef *)0x0) {
+  if (def == (OmnvarDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",
                        0x15ff,ASSERT_TYPE_ASSERT,"( def )","%s");
   }
-  if (param_6 != (OmnvarData *)0x0) {
-    if (param_5 == (OmnvarData *)0x0) {
+  if (to != (OmnvarData *)0x0) {
+    if (from == (OmnvarData *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",
                          0x1601,ASSERT_TYPE_ASSERT,"( from )","%s");
     }
-    if ((param_4->flags & 0x40) != 0) {
-      MSG_WriteDeltaTime(param_2,param_3,param_6->timeModified);
+    if ((def->flags & 0x40) != 0) {
+      MSG_WriteDeltaTime(msg,timeBase,to->timeModified);
     }
-    switch(param_4->type) {
+    switch(def->type) {
     case OMNVAR_TYPE_BOOL:
-      if (param_1->archived == false) {
+      if (snapInfo->archived == false) {
         Com_sprintf(local_68,0x20,"%d");
         Com_sprintf(local_88,0x20,"%d");
       }
-      MSG_WriteBool(param_2,(param_6->current).enabled);
+      MSG_WriteBool(msg,(to->current).enabled);
       break;
     case OMNVAR_TYPE_FLOAT:
-      if (param_1->archived == false) {
+      if (snapInfo->archived == false) {
         Com_sprintf(local_68,0x20,"%f");
         Com_sprintf(local_88,0x20,"%f");
       }
-      MSG_WriteFloatCase(param_2,&(param_5->current).integer,&(param_6->current).integer);
+      MSG_WriteFloatCase(msg,&(from->current).integer,&(to->current).integer);
       break;
     case OMNVAR_TYPE_INT:
-      MSG_WriteValue(param_2,&param_5->current,&param_6->current,(uint)param_4->numbits,-4,
-                     param_4->name);
+      MSG_WriteValue(msg,&from->current,&to->current,(uint)def->numbits,-4,def->name);
       break;
     case OMNVAR_TYPE_UINT:
-      if (param_1->archived == false) {
+      if (snapInfo->archived == false) {
         Com_sprintf(local_68,0x20,"%d");
         Com_sprintf(local_88,0x20,"%d");
       }
-      MSG_WriteValue(param_2,&param_5->current,&param_6->current,(uint)param_4->numbits,-4,
-                     param_4->name);
+      MSG_WriteValue(msg,&from->current,&to->current,(uint)def->numbits,-4,def->name);
       break;
     case OMNVAR_TYPE_TIME:
-      if (param_1->archived == false) {
+      if (snapInfo->archived == false) {
         Com_sprintf(local_68,0x20,"%d");
         Com_sprintf(local_88,0x20,"%d");
       }
-      MSG_WriteDeltaTime(param_2,param_3,(param_6->current).integer);
+      MSG_WriteDeltaTime(msg,timeBase,(to->current).integer);
       break;
     case OMNVAR_TYPE_NCS_LUI:
-      if (param_1->archived == false) {
+      if (snapInfo->archived == false) {
         Com_sprintf(local_68,0x20,"%u");
         Com_sprintf(local_88,0x20,"%u");
       }
-      if (param_4->numbits == '\0') {
+      if (def->numbits == '\0') {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",
                            0x163e,ASSERT_TYPE_ASSERT,"(def->numbits)",
                            "%s\n\tomnvar for lui ncs was not initialized");
       }
-      MSG_WriteValue(param_2,&param_5->current,&param_6->current,(uint)param_4->numbits,4,
-                     param_4->name);
+      MSG_WriteValue(msg,&from->current,&to->current,(uint)def->numbits,4,def->name);
     }
-    if (param_1->archived == false) {
+    if (snapInfo->archived == false) {
       SV_LogSnapshotContent
-                (param_1->clientNum,"Omnvar - (%s, %d bits, flags: %d, type %d) from %s to %s\n");
+                (snapInfo->clientNum,"Omnvar - (%s, %d bits, flags: %d, type %d) from %s to %s\n");
     }
     return;
   }
@@ -7858,8 +7835,8 @@ MSG_WriteDeltaOmnvar
 
 uint __cdecl
 MSG_WriteDeltaOmnvars_Internal
-          (SnapshotInfo *param_1,msg_t *param_2,int param_3,uint param_4,uint param_5,
-          OmnvarData *param_6,OmnvarData *param_7,OmnvarDef *param_8)
+          (SnapshotInfo *snapInfo,msg_t *msg,int time,uint omnvarCount,uint omnvarIdxBits,
+          OmnvarData *fromOmnvars,OmnvarData *toOmnvars,OmnvarDef *omnvarDefs)
 
 {
   bool bVar1;
@@ -7870,38 +7847,38 @@ MSG_WriteDeltaOmnvars_Internal
   
   uVar4 = 0;
   uVar5 = 0;
-  if (param_4 != 0) {
+  if (omnvarCount != 0) {
     do {
       uVar2 = (ulonglong)uVar5;
-      pOVar3 = param_8 + uVar2;
-      bVar1 = Omnvar_HasChanged(pOVar3,param_6 + uVar2,param_7 + uVar2);
+      pOVar3 = omnvarDefs + uVar2;
+      bVar1 = Omnvar_HasChanged(pOVar3,fromOmnvars + uVar2,toOmnvars + uVar2);
       if (bVar1) {
-        MSG_WriteBit1(param_2);
-        MSG_WriteBits(param_2,uVar2,param_5);
-        MSG_WriteDeltaOmnvar(param_1,param_2,param_3,pOVar3,param_6 + uVar2,param_7 + uVar2);
+        MSG_WriteBit1(msg);
+        MSG_WriteBits(msg,uVar2,omnvarIdxBits);
+        MSG_WriteDeltaOmnvar(snapInfo,msg,time,pOVar3,fromOmnvars + uVar2,toOmnvars + uVar2);
         uVar4 = uVar4 + 1;
-        SV_BandwidthProfile_AddOmnvarName(param_1,pOVar3->name);
+        SV_BandwidthProfile_AddOmnvarName(snapInfo,pOVar3->name);
         uVar2 = (ulonglong)(uVar5 + 1);
-        if (uVar5 + 1 < param_4) {
-          pOVar3 = param_8 + uVar2;
+        if (uVar5 + 1 < omnvarCount) {
+          pOVar3 = omnvarDefs + uVar2;
           do {
-            bVar1 = Omnvar_HasChanged(pOVar3,param_6 + uVar2,param_7 + uVar2);
+            bVar1 = Omnvar_HasChanged(pOVar3,fromOmnvars + uVar2,toOmnvars + uVar2);
             if (!bVar1) break;
-            MSG_WriteBit1(param_2);
-            MSG_WriteDeltaOmnvar(param_1,param_2,param_3,pOVar3,param_6 + uVar2,param_7 + uVar2);
+            MSG_WriteBit1(msg);
+            MSG_WriteDeltaOmnvar(snapInfo,msg,time,pOVar3,fromOmnvars + uVar2,toOmnvars + uVar2);
             uVar4 = uVar4 + 1;
-            SV_BandwidthProfile_AddOmnvarName(param_1,pOVar3->name);
+            SV_BandwidthProfile_AddOmnvarName(snapInfo,pOVar3->name);
             uVar5 = (uint)uVar2;
             uVar2 = (ulonglong)(uVar5 + 1);
             pOVar3 = pOVar3 + 1;
-          } while (uVar5 + 1 < param_4);
+          } while (uVar5 + 1 < omnvarCount);
         }
-        MSG_WriteBit0(param_2);
+        MSG_WriteBit0(msg);
       }
       uVar5 = uVar5 + 1;
-    } while (uVar5 < param_4);
+    } while (uVar5 < omnvarCount);
   }
-  MSG_WriteBit0(param_2);
+  MSG_WriteBit0(msg);
   return uVar4;
 }
 
@@ -7918,23 +7895,23 @@ MSG_WriteDeltaOmnvars_Internal
 
 void __cdecl
 MSG_WriteDeltaOmnvars
-          (SnapshotInfo *param_1,msg_t *param_2,int param_3,OmnvarData *param_4,OmnvarData *param_5)
+          (SnapshotInfo *snapInfo,msg_t *msg,int time,OmnvarData *fromOmnvars,OmnvarData *toOmnvars)
 
 {
   uint uVar1;
-  uint uVar2;
+  uint omnvarIdxBits;
+  int iVar2;
   int iVar3;
-  int iVar4;
-  OmnvarDef *pOVar5;
+  OmnvarDef *omnvarDefs;
   
-  pOVar5 = BG_Omnvar_GetDefs();
+  omnvarDefs = BG_Omnvar_GetDefs();
   uVar1 = BG_Omnvar_PerSnapCount();
-  uVar2 = BG_Omnvar_PerSnapMinBitsForIndex();
-  iVar3 = MSG_GetUsedBitCount(param_2);
-  uVar1 = MSG_WriteDeltaOmnvars_Internal(param_1,param_2,param_3,uVar1,uVar2,param_4,param_5,pOVar5)
-  ;
-  iVar4 = MSG_GetUsedBitCount(param_2);
-  SV_BandwidthProfile_AddWorldOmnvarsToSnapshot(param_1,iVar4 - iVar3,uVar1);
+  omnvarIdxBits = BG_Omnvar_PerSnapMinBitsForIndex();
+  iVar2 = MSG_GetUsedBitCount(msg);
+  uVar1 = MSG_WriteDeltaOmnvars_Internal
+                    (snapInfo,msg,time,uVar1,omnvarIdxBits,fromOmnvars,toOmnvars,omnvarDefs);
+  iVar3 = MSG_GetUsedBitCount(msg);
+  SV_BandwidthProfile_AddWorldOmnvarsToSnapshot(snapInfo,iVar3 - iVar2,uVar1);
   return;
 }
 
@@ -7951,23 +7928,23 @@ MSG_WriteDeltaOmnvars
 
 void __cdecl
 MSG_WriteDeltaPlayerstateOmnvars
-          (SnapshotInfo *param_1,msg_t *param_2,int param_3,OmnvarData *param_4,OmnvarData *param_5)
+          (SnapshotInfo *snapInfo,msg_t *msg,int time,OmnvarData *fromOmnvars,OmnvarData *toOmnvars)
 
 {
   uint uVar1;
-  uint uVar2;
+  uint omnvarIdxBits;
+  int iVar2;
   int iVar3;
-  int iVar4;
-  OmnvarDef *pOVar5;
+  OmnvarDef *omnvarDefs;
   
-  pOVar5 = BG_Omnvar_GetPlayerStateDefs();
+  omnvarDefs = BG_Omnvar_GetPlayerStateDefs();
   uVar1 = BG_Omnvar_PerPlayerstateCount();
-  uVar2 = BG_Omnvar_PerPlayerstateMinBitsForIndex();
-  iVar3 = MSG_GetUsedBitCount(param_2);
-  uVar1 = MSG_WriteDeltaOmnvars_Internal(param_1,param_2,param_3,uVar1,uVar2,param_4,param_5,pOVar5)
-  ;
-  iVar4 = MSG_GetUsedBitCount(param_2);
-  SV_BandwidthProfile_AddPlayerStateOmnvarsToSnapshot(param_1,iVar4 - iVar3,uVar1);
+  omnvarIdxBits = BG_Omnvar_PerPlayerstateMinBitsForIndex();
+  iVar2 = MSG_GetUsedBitCount(msg);
+  uVar1 = MSG_WriteDeltaOmnvars_Internal
+                    (snapInfo,msg,time,uVar1,omnvarIdxBits,fromOmnvars,toOmnvars,omnvarDefs);
+  iVar3 = MSG_GetUsedBitCount(msg);
+  SV_BandwidthProfile_AddPlayerStateOmnvarsToSnapshot(snapInfo,iVar3 - iVar2,uVar1);
   return;
 }
 
@@ -7978,49 +7955,49 @@ MSG_WriteDeltaPlayerstateOmnvars
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl MSG_WriteWeaponMapEntry_Index(msg_t *param_1,int param_2)
+void __cdecl MSG_WriteWeaponMapEntry_Index(msg_t *msg,int itemIndex)
 
 {
   ushort uVar1;
   int iVar2;
-  uint uVar3;
+  uint width;
   
-  if (param_1 == (msg_t *)0x0) {
+  if (msg == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",
                        0x16bc,ASSERT_TYPE_ASSERT,"( msg )","%s");
   }
-  if (-1 < param_2) {
+  if (-1 < itemIndex) {
     if (!BgWeaponMap::ms_runtimeSizeInitialized) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapon_map.h",0xe4,
                          ASSERT_TYPE_ASSERT,"(ms_runtimeSizeInitialized)","%s");
     }
-    if (param_2 <= (int)(uint)BgWeaponMap::ms_runtimeSize) {
-      iVar2 = param_2 - param_1->lastEntityRef;
+    if (itemIndex <= (int)(uint)BgWeaponMap::ms_runtimeSize) {
+      iVar2 = itemIndex - msg->lastEntityRef;
       if (iVar2 < 1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",
                            0x16c1,ASSERT_TYPE_ASSERT,"( itemIndexDiff > 0 )","%s");
       }
       if (iVar2 == 1) {
-        MSG_WriteBit1(param_1);
+        MSG_WriteBit1(msg);
       }
       else {
-        MSG_WriteBit0(param_1);
+        MSG_WriteBit0(msg);
         if (iVar2 < 8) {
-          MSG_WriteBit1(param_1);
-          uVar3 = 3;
+          MSG_WriteBit1(msg);
+          width = 3;
         }
         else {
-          MSG_WriteBit0(param_1);
+          MSG_WriteBit0(msg);
           uVar1 = BgWeaponMap::GetRuntimeMapIndexBits();
-          uVar3 = (uint)uVar1;
-          iVar2 = param_2;
+          width = (uint)uVar1;
+          iVar2 = itemIndex;
         }
-        MSG_WriteBits(param_1,(longlong)iVar2,uVar3);
+        MSG_WriteBits(msg,(longlong)iVar2,width);
       }
-      param_1->lastEntityRef = param_2;
+      msg->lastEntityRef = itemIndex;
       return;
     }
   }
@@ -8049,35 +8026,35 @@ void __cdecl MSG_WriteWeaponMapEntry_Index(msg_t *param_1,int param_2)
 
 void __cdecl
 MSG_WriteDeltaArchivedWeaponMapEntry
-          (SnapshotInfo *param_1,msg_t *param_2,int param_3,WeaponMapEntry *param_4,
-          WeaponMapEntry *param_5)
+          (SnapshotInfo *snapInfo,msg_t *msg,int weaponMapIndex,WeaponMapEntry *from,
+          WeaponMapEntry *to)
 
 {
   int iVar1;
   
-  if (param_1 == (SnapshotInfo *)0x0) {
+  if (snapInfo == (SnapshotInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",
                        0x16de,ASSERT_TYPE_ASSERT,"(snapInfo)","%s");
   }
-  if (param_2 == (msg_t *)0x0) {
+  if (msg == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",
                        0x16df,ASSERT_TYPE_ASSERT,"(msg)","%s");
   }
-  if (param_5 == (WeaponMapEntry *)0x0) {
+  if (to == (WeaponMapEntry *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",
                        0x16e0,ASSERT_TYPE_ASSERT,"(to)","%s");
   }
-  MSG_WriteWeaponMapEntry_Index(param_2,param_3);
-  if ((param_4 != (WeaponMapEntry *)0x0) &&
-     (iVar1 = memcmp(&param_4->weapon,&param_5->weapon,0x3c), iVar1 == 0)) {
-    MSG_WriteBit1(param_2);
+  MSG_WriteWeaponMapEntry_Index(msg,weaponMapIndex);
+  if ((from != (WeaponMapEntry *)0x0) &&
+     (iVar1 = memcmp(&from->weapon,&to->weapon,0x3c), iVar1 == 0)) {
+    MSG_WriteBit1(msg);
     return;
   }
-  MSG_WriteBit0(param_2);
-  MSG_WriteWeapon(param_2,&param_5->weapon);
+  MSG_WriteBit0(msg);
+  MSG_WriteWeapon(msg,&to->weapon);
   return;
 }
 
@@ -8094,58 +8071,58 @@ MSG_WriteDeltaArchivedWeaponMapEntry
 
 void __cdecl
 MSG_WriteDeltaWeaponMapEntry
-          (SnapshotInfo *param_1,msg_t *param_2,int param_3,WeaponMapEntry *param_4,
-          WeaponMapEntry *param_5)
+          (SnapshotInfo *snapInfo,msg_t *msg,int weaponMapIndex,WeaponMapEntry *from,
+          WeaponMapEntry *to)
 
 {
   int iVar1;
   int iVar2;
   
-  if (param_1 == (SnapshotInfo *)0x0) {
+  if (snapInfo == (SnapshotInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",
                        0x16f6,ASSERT_TYPE_ASSERT,"(snapInfo)","%s");
   }
-  if (param_2 == (msg_t *)0x0) {
+  if (msg == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",
                        0x16f7,ASSERT_TYPE_ASSERT,"(msg)","%s");
   }
-  if (param_5 == (WeaponMapEntry *)0x0) {
-    if (param_4 != (WeaponMapEntry *)0x0) {
-      if ((param_4->weapon).weaponIdx == 0) {
+  if (to == (WeaponMapEntry *)0x0) {
+    if (from != (WeaponMapEntry *)0x0) {
+      if ((from->weapon).weaponIdx == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",
                            0x16fd,ASSERT_TYPE_ASSERT,"(!BG_IsNullWeapon( from->weapon ))","%s");
       }
-      MSG_WriteWeaponMapEntry_Index(param_2,param_3);
-      MSG_WriteBit1(param_2);
+      MSG_WriteWeaponMapEntry_Index(msg,weaponMapIndex);
+      MSG_WriteBit1(msg);
     }
   }
   else {
-    if ((param_5->weapon).weaponIdx == 0) {
+    if ((to->weapon).weaponIdx == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",
                          0x1706,ASSERT_TYPE_ASSERT,"(!BG_IsNullWeapon( to->weapon ))","%s");
     }
-    if (param_4 != (WeaponMapEntry *)0x0) {
-      if ((param_4->weapon).weaponIdx == 0) {
+    if (from != (WeaponMapEntry *)0x0) {
+      if ((from->weapon).weaponIdx == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\sv_msg_write_mp.cpp",
                            0x1707,ASSERT_TYPE_ASSERT,
                            "((from == nullptr) || !BG_IsNullWeapon( from->weapon ))","%s");
       }
-      iVar1 = memcmp(&param_4->weapon,&param_5->weapon,0x3c);
+      iVar1 = memcmp(&from->weapon,&to->weapon,0x3c);
       if (iVar1 == 0) {
         return;
       }
     }
-    iVar1 = MSG_GetUsedBitCount(param_2);
-    MSG_WriteWeaponMapEntry_Index(param_2,param_3);
-    MSG_WriteBit0(param_2);
-    MSG_WriteWeapon(param_2,&param_5->weapon);
-    iVar2 = MSG_GetUsedBitCount(param_2);
-    SV_BandwidthProfile_AddWeaponMapEntryToSnapshot(param_1,iVar2 - iVar1);
+    iVar1 = MSG_GetUsedBitCount(msg);
+    MSG_WriteWeaponMapEntry_Index(msg,weaponMapIndex);
+    MSG_WriteBit0(msg);
+    MSG_WriteWeapon(msg,&to->weapon);
+    iVar2 = MSG_GetUsedBitCount(msg);
+    SV_BandwidthProfile_AddWeaponMapEntryToSnapshot(snapInfo,iVar2 - iVar1);
   }
   return;
 }

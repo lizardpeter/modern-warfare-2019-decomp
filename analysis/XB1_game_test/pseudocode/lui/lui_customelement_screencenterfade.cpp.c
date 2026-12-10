@@ -10,15 +10,15 @@
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
 LUIScreenCenterFade * __cdecl
-LUIElement_ScreenCenterFade_GetConfigData(LUIElement *param_1,lua_State *param_2)
+LUIElement_ScreenCenterFade_GetConfigData(LUIElement *element,lua_State *luaVM)
 
 {
-  if (param_1->customElementData == (void *)0x0) {
+  if (element->customElementData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x57,
                        ASSERT_TYPE_ASSERT,"(element->customElementData != 0)","%s");
   }
-  return param_1->customElementData;
+  return element->customElementData;
 }
 
 
@@ -68,8 +68,8 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 float __cdecl
 LUIElement_ScreenCenterFade_GetAlpha
-          (LocalClientNum_t param_1,LUIScreenCenterFade *param_2,float param_3,vec2_t *param_4,
-          vec2_t *param_5,lua_State *param_6)
+          (LocalClientNum_t localClientNum,LUIScreenCenterFade *configData,float unitScale,
+          vec2_t *topleft,vec2_t *bottomRight,lua_State *luaVM)
 
 {
   undefined1 auVar1 [16];
@@ -77,22 +77,22 @@ LUIElement_ScreenCenterFade_GetAlpha
   float fVar3;
   float fVar4;
   ScreenPlacement *pSVar5;
-  int iVar6;
-  char *pcVar7;
+  int line;
+  char *fmt;
   
-  if (param_2->radius <= 0.0) {
+  if (configData->radius <= 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_screencenterfade.cpp"
                        ,0x23,ASSERT_TYPE_ASSERT,"(configData->radius > 0.f)","%s");
   }
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_globals.h",0x4a9,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (cg_t::ms_allocatedCount <= (int)param_1) {
+  if (cg_t::ms_allocatedCount <= (int)localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_screencenterfade.cpp"
                        ,0x25,ASSERT_TYPE_ASSERT,"(cg_t::IsClientAllocated( localClientNum ))","%s");
@@ -103,25 +103,27 @@ LUIElement_ScreenCenterFade_GetAlpha
   else {
     if (activeScreenPlacementMode != SCRMODE_DISPLAY) {
       if (activeScreenPlacementMode == SCRMODE_INVALID) {
-        iVar6 = 0x7f;
-        pcVar7 = "ScrPlace_GetActivePlacement() called when outside of a valid render loop.";
+        line = 0x7f;
+        fmt = "ScrPlace_GetActivePlacement() called when outside of a valid render loop.";
       }
       else {
-        iVar6 = 0x82;
-        pcVar7 = "Unsupported activeScreenPlacementMode";
+        line = 0x82;
+        fmt = "Unsupported activeScreenPlacementMode";
       }
                     /* WARNING: Subroutine does not return */
-      CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\screen_placement.h",iVar6,
-                         ASSERT_TYPE_ASSERT,"",pcVar7);
+      CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\screen_placement.h",line,
+                         ASSERT_TYPE_ASSERT,"",fmt);
     }
-    pSVar5 = scrPlaceViewDisplay + (int)param_1;
+    pSVar5 = scrPlaceViewDisplay + (int)localClientNum;
   }
-  fVar3 = (pSVar5->realViewportSize).v[0] * 0.5 - (param_4->v[0] + param_5->v[0]) * 0.5 * param_3;
-  fVar4 = (pSVar5->realViewportSize).v[1] * 0.5 - (param_4->v[1] + param_5->v[1]) * 0.5 * param_3;
-  fVar2 = param_3 * param_2->radius;
+  fVar3 = (pSVar5->realViewportSize).v[0] * 0.5 -
+          (topleft->v[0] + bottomRight->v[0]) * 0.5 * unitScale;
+  fVar4 = (pSVar5->realViewportSize).v[1] * 0.5 -
+          (topleft->v[1] + bottomRight->v[1]) * 0.5 * unitScale;
+  fVar2 = unitScale * configData->radius;
   auVar1 = vminss_avx(ZEXT416((uint)((fVar4 * fVar4 + fVar3 * fVar3) / (fVar2 * fVar2))),
                       SUB6416(ZEXT464(0x3f800000),0));
-  if ((uint)cg_t::ms_allocatedCount <= param_1) {
+  if ((uint)cg_t::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_globals.h",0x48e,
                        ASSERT_TYPE_ASSERT,
@@ -129,7 +131,7 @@ LUIElement_ScreenCenterFade_GetAlpha
                        "localClientNum doesn\'t index cg_t::ms_allocatedCount\n\t%i not in [0, %i)")
     ;
   }
-  if (cg_t::ms_cgArray[(int)param_1] == (cg_t *)0x0) {
+  if (cg_t::ms_cgArray[(int)localClientNum] == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_globals.h",0x48f,
                        ASSERT_TYPE_ASSERT,"(cg_t::ms_cgArray[localClientNum])",
@@ -143,9 +145,9 @@ LUIElement_ScreenCenterFade_GetAlpha
                        "%s\n\tTrying to access client globals for localClientNum %d but the client global type is not known\n"
                       );
   }
-  fVar2 = (cg_t::ms_cgArray[(int)param_1]->predictedPlayerState).weapCommon.fWeaponPosFrac;
-  return ((1.0 - fVar2) * param_2->minAlpha + fVar2 * param_2->minAlphaADS) * (1.0 - auVar1._0_4_) +
-         auVar1._0_4_;
+  fVar2 = (cg_t::ms_cgArray[(int)localClientNum]->predictedPlayerState).weapCommon.fWeaponPosFrac;
+  return ((1.0 - fVar2) * configData->minAlpha + fVar2 * configData->minAlphaADS) *
+         (1.0 - auVar1._0_4_) + auVar1._0_4_;
 }
 
 
@@ -159,29 +161,28 @@ LUIElement_ScreenCenterFade_GetAlpha
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
 LUIScreenCenterFade * __cdecl
-LUI_LUIElement_AllocateCustomElementData<LUIScreenCenterFade>
-          (LUIElement *param_1,lua_State *param_2)
+LUI_LUIElement_AllocateCustomElementData<LUIScreenCenterFade>(LUIElement *element,lua_State *luaVM)
 
 {
   bool bVar1;
   LUIScreenCenterFade *pLVar2;
   
-  bVar1 = LUI_ElementHasWeakTableEntry(param_1,param_2);
+  bVar1 = LUI_ElementHasWeakTableEntry(element,luaVM);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x30,
                        ASSERT_TYPE_ASSERT,"(LUI_ElementHasWeakTableEntry( element, luaVM ))","%s");
   }
-  LUI_PutElementOnTopOfStack(param_1,param_2);
-  pLVar2 = lua_newuserdata(param_2,0x20);
-  lua_setfield(param_2,-2,"_customElementData");
-  lua_settop(param_2,-2);
-  if (param_1->customElementData != (void *)0x0) {
+  LUI_PutElementOnTopOfStack(element,luaVM);
+  pLVar2 = lua_newuserdata(luaVM,0x20);
+  lua_setfield(luaVM,-2,"_customElementData");
+  lua_settop(luaVM,-2);
+  if (element->customElementData != (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x36,
                        ASSERT_TYPE_ASSERT,"(element->customElementData == 0)","%s");
   }
-  param_1->customElementData = pLVar2;
+  element->customElementData = pLVar2;
   *(undefined8 *)pLVar2 = 0;
   pLVar2->proxyElement = (LUIElement *)0x0;
   pLVar2->minAlpha = 0.0;
@@ -204,36 +205,36 @@ LUI_LUIElement_AllocateCustomElementData<LUIScreenCenterFade>
 
 void __cdecl
 LUIElement_ScreenCenterFade_Layout
-          (LocalClientNum_t param_1,LUIElement *param_2,float param_3,int param_4,lua_State *param_5
-          )
+          (LocalClientNum_t localClientNum,LUIElement *element,float unitScale,int deltaTime,
+          lua_State *luaVM)
 
 {
-  LUIScreenCenterFade *pLVar1;
-  LUIElement *pLVar2;
-  float fVar3;
+  LUIScreenCenterFade *configData;
+  LUIElement *pLVar1;
+  float fVar2;
   undefined1 auStackY_88 [32];
   vec2_t local_58;
   vec2_t local_50;
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_88;
-  if (param_2->customElementData != (void *)0x0) {
-    pLVar1 = param_2->customElementData;
-    LUIElement_UpdateLayout(param_2,param_3,param_4,param_5);
-    if (pLVar1->fadeEnabled != false) {
-      pLVar2 = pLVar1->proxyElement;
-      local_50.v[0] = pLVar2->left;
-      local_50.v[1] = pLVar2->top;
-      local_58.v[0] = pLVar2->right;
-      local_58.v[1] = pLVar2->bottom;
-      if (0.0 < pLVar1->radius) {
-        fVar3 = LUIElement_ScreenCenterFade_GetAlpha(param_1,pLVar1,1.0,&local_50,&local_58,param_5)
-        ;
-        (param_2->currentAnimationState).alpha = fVar3;
+  if (element->customElementData != (void *)0x0) {
+    configData = element->customElementData;
+    LUIElement_UpdateLayout(element,unitScale,deltaTime,luaVM);
+    if (configData->fadeEnabled != false) {
+      pLVar1 = configData->proxyElement;
+      local_50.v[0] = pLVar1->left;
+      local_50.v[1] = pLVar1->top;
+      local_58.v[0] = pLVar1->right;
+      local_58.v[1] = pLVar1->bottom;
+      if (0.0 < configData->radius) {
+        fVar2 = LUIElement_ScreenCenterFade_GetAlpha
+                          (localClientNum,configData,1.0,&local_50,&local_58,luaVM);
+        (element->currentAnimationState).alpha = fVar2;
       }
     }
-    for (pLVar2 = param_2->firstChild; pLVar2 != (LUIElement *)0x0; pLVar2 = pLVar2->nextSibling) {
-      LUIElement_Layout(param_1,pLVar2,param_3,param_4,param_5);
+    for (pLVar1 = element->firstChild; pLVar1 != (LUIElement *)0x0; pLVar1 = pLVar1->nextSibling) {
+      LUIElement_Layout(localClientNum,pLVar1,unitScale,deltaTime,luaVM);
     }
     return;
   }
@@ -253,16 +254,15 @@ LUIElement_ScreenCenterFade_Layout
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
 LUIScreenCenterFade * __cdecl
-LUI_LUIElement_RetrieveCustomElementData<LUIScreenCenterFade>
-          (LUIElement *param_1,lua_State *param_2)
+LUI_LUIElement_RetrieveCustomElementData<LUIScreenCenterFade>(LUIElement *element,lua_State *luaVM)
 
 {
-  if (param_1->customElementData == (void *)0x0) {
+  if (element->customElementData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x57,
                        ASSERT_TYPE_ASSERT,"(element->customElementData != 0)","%s");
   }
-  return param_1->customElementData;
+  return element->customElementData;
 }
 
 
@@ -275,31 +275,31 @@ LUI_LUIElement_RetrieveCustomElementData<LUIScreenCenterFade>
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUIElement_ScreenCenterFade_EnableFade(lua_State *param_1)
+int __cdecl LUIElement_ScreenCenterFade_EnableFade(lua_State *luaVM)
 
 {
   int iVar1;
-  LUIElement *pLVar2;
-  LUIScreenCenterFade *pLVar3;
+  LUIElement *element;
+  LUIScreenCenterFade *pLVar2;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 1) {
-    iVar1 = lua_isuserdata(param_1,1);
+    iVar1 = lua_isuserdata(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_gettop(param_1);
+      iVar1 = lua_gettop(luaVM);
       if (iVar1 == 1) {
-        iVar1 = lua_isuserdata(param_1,1);
+        iVar1 = lua_isuserdata(luaVM,1);
         if (iVar1 != 0) {
-          pLVar2 = LUI_ToElement(param_1,1);
-          pLVar3 = LUIElement_ScreenCenterFade_GetConfigData(pLVar2,param_1);
-          pLVar3->fadeEnabled = true;
+          element = LUI_ToElement(luaVM,1);
+          pLVar2 = LUIElement_ScreenCenterFade_GetConfigData(element,luaVM);
+          pLVar2->fadeEnabled = true;
         }
       }
-      iVar1 = lua_gettop(param_1);
+      iVar1 = lua_gettop(luaVM);
       if (iVar1 < 0) {
-        lua_gettop(param_1);
+        lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-        luaL_error(param_1,
+        luaL_error(luaVM,
                    "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                   );
       }
@@ -307,7 +307,7 @@ int __cdecl LUIElement_ScreenCenterFade_EnableFade(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: element:EnableFade()");
+  luaL_error(luaVM,"USAGE: element:EnableFade()");
 }
 
 
@@ -320,31 +320,31 @@ int __cdecl LUIElement_ScreenCenterFade_EnableFade(lua_State *param_1)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUIElement_ScreenCenterFade_DisableFade(lua_State *param_1)
+int __cdecl LUIElement_ScreenCenterFade_DisableFade(lua_State *luaVM)
 
 {
   int iVar1;
-  LUIElement *pLVar2;
-  LUIScreenCenterFade *pLVar3;
+  LUIElement *element;
+  LUIScreenCenterFade *pLVar2;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 1) {
-    iVar1 = lua_isuserdata(param_1,1);
+    iVar1 = lua_isuserdata(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_gettop(param_1);
+      iVar1 = lua_gettop(luaVM);
       if (iVar1 == 1) {
-        iVar1 = lua_isuserdata(param_1,1);
+        iVar1 = lua_isuserdata(luaVM,1);
         if (iVar1 != 0) {
-          pLVar2 = LUI_ToElement(param_1,1);
-          pLVar3 = LUIElement_ScreenCenterFade_GetConfigData(pLVar2,param_1);
-          pLVar3->fadeEnabled = false;
+          element = LUI_ToElement(luaVM,1);
+          pLVar2 = LUIElement_ScreenCenterFade_GetConfigData(element,luaVM);
+          pLVar2->fadeEnabled = false;
         }
       }
-      iVar1 = lua_gettop(param_1);
+      iVar1 = lua_gettop(luaVM);
       if (iVar1 < 0) {
-        lua_gettop(param_1);
+        lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-        luaL_error(param_1,
+        luaL_error(luaVM,
                    "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                   );
       }
@@ -352,7 +352,7 @@ int __cdecl LUIElement_ScreenCenterFade_DisableFade(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: element:DisableFade()");
+  luaL_error(luaVM,"USAGE: element:DisableFade()");
 }
 
 
@@ -371,18 +371,18 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUIElement_SetupScreenCenterFadeE
 
 // 140B55FB0  LUI_LuaCall_LUIElement_SetupScreenCenterFadeElement  (lui/lui_customelement_screencenterfade.cpp:133)
 
-int __cdecl LUI_LuaCall_LUIElement_SetupScreenCenterFadeElement(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIElement_SetupScreenCenterFadeElement(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUI_LuaCall_LUIElement_SetupScreenCenterFadeElement_impl(param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUI_LuaCall_LUIElement_SetupScreenCenterFadeElement_impl(luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -399,7 +399,7 @@ int __cdecl LUI_LuaCall_LUIElement_SetupScreenCenterFadeElement(lua_State *param
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_LUIElement_SetupScreenCenterFadeElement_impl(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIElement_SetupScreenCenterFadeElement_impl(lua_State *luaVM)
 
 {
   undefined1 auVar1 [16];
@@ -407,112 +407,112 @@ int __cdecl LUI_LuaCall_LUIElement_SetupScreenCenterFadeElement_impl(lua_State *
   undefined1 auVar3 [16];
   bool bVar4;
   int iVar5;
-  LUIElement *pLVar6;
-  LUIScreenCenterFade *pLVar7;
-  float fVar8;
+  LUIElement *element;
+  LUIScreenCenterFade *pLVar6;
+  float fVar7;
   undefined1 extraout_var [12];
   undefined1 extraout_var_00 [12];
   undefined1 extraout_var_01 [12];
-  undefined1 auVar9 [16];
-  undefined1 auVar10 [64];
+  undefined1 auVar8 [16];
+  undefined1 auVar9 [64];
   
-  iVar5 = lua_gettop(param_1);
+  iVar5 = lua_gettop(luaVM);
   if (iVar5 != 2) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  iVar5 = lua_isuserdata(param_1,1);
+  iVar5 = lua_isuserdata(luaVM,1);
   if (iVar5 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  iVar5 = lua_type(param_1,2);
+  iVar5 = lua_type(luaVM,2);
   if (iVar5 != 5) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  pLVar6 = LUI_ToElement(param_1,1);
-  pLVar6->layoutFunction = LUIElement_ScreenCenterFade_Layout;
-  pLVar6->usageFlags = pLVar6->usageFlags | (RUN_LAYOUT_EVERY_FRAME|DISABLE_QUADCACHE);
-  LUI_LUIElement_RegisterMethods(pLVar6,param_1,s_fadeMethods);
-  if (pLVar6->customElementData == (void *)0x0) {
-    bVar4 = LUI_ElementHasWeakTableEntry(pLVar6,param_1);
+  element = LUI_ToElement(luaVM,1);
+  element->layoutFunction = LUIElement_ScreenCenterFade_Layout;
+  element->usageFlags = element->usageFlags | (RUN_LAYOUT_EVERY_FRAME|DISABLE_QUADCACHE);
+  LUI_LUIElement_RegisterMethods(element,luaVM,s_fadeMethods);
+  if (element->customElementData == (void *)0x0) {
+    bVar4 = LUI_ElementHasWeakTableEntry(element,luaVM);
     if (!bVar4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x30,
                          ASSERT_TYPE_ASSERT,"(LUI_ElementHasWeakTableEntry( element, luaVM ))","%s")
       ;
     }
-    LUI_PutElementOnTopOfStack(pLVar6,param_1);
-    pLVar7 = lua_newuserdata(param_1,0x20);
-    lua_setfield(param_1,-2,"_customElementData");
-    lua_settop(param_1,-2);
-    if (pLVar6->customElementData != (void *)0x0) {
+    LUI_PutElementOnTopOfStack(element,luaVM);
+    pLVar6 = lua_newuserdata(luaVM,0x20);
+    lua_setfield(luaVM,-2,"_customElementData");
+    lua_settop(luaVM,-2);
+    if (element->customElementData != (void *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x36,
                          ASSERT_TYPE_ASSERT,"(element->customElementData == 0)","%s");
     }
-    pLVar6->customElementData = pLVar7;
-    *(undefined8 *)pLVar7 = 0;
-    pLVar7->proxyElement = (LUIElement *)0x0;
-    pLVar7->minAlpha = 0.0;
-    pLVar7->minAlphaADS = 0.0;
-    *(undefined8 *)&pLVar7->fadeEnabled = 0;
+    element->customElementData = pLVar6;
+    *(undefined8 *)pLVar6 = 0;
+    pLVar6->proxyElement = (LUIElement *)0x0;
+    pLVar6->minAlpha = 0.0;
+    pLVar6->minAlphaADS = 0.0;
+    *(undefined8 *)&pLVar6->fadeEnabled = 0;
   }
   else {
-    pLVar7 = LUI_LUIElement_RetrieveCustomElementData<LUIScreenCenterFade>(pLVar6,param_1);
+    pLVar6 = LUI_LUIElement_RetrieveCustomElementData<LUIScreenCenterFade>(element,luaVM);
   }
-  lua_getfield(param_1,2,"radius");
-  iVar5 = lua_isnumber(param_1,-1);
+  lua_getfield(luaVM,2,"radius");
+  iVar5 = lua_isnumber(luaVM,-1);
   if (iVar5 == 0) {
-    auVar9._0_12_ = ZEXT812(0);
-    auVar9._12_4_ = 0;
-    fVar8 = 0.0;
+    auVar8._0_12_ = ZEXT812(0);
+    auVar8._12_4_ = 0;
+    fVar7 = 0.0;
   }
   else {
-    fVar8 = lui_tonumber32(param_1,-1);
-    auVar9._0_12_ = ZEXT812(0);
-    auVar9._12_4_ = 0;
+    fVar7 = lui_tonumber32(luaVM,-1);
+    auVar8._0_12_ = ZEXT812(0);
+    auVar8._12_4_ = 0;
     auVar1._4_12_ = extraout_var;
-    auVar1._0_4_ = fVar8;
-    auVar1 = vmaxss_avx(auVar1,auVar9);
-    fVar8 = auVar1._0_4_;
+    auVar1._0_4_ = fVar7;
+    auVar1 = vmaxss_avx(auVar1,auVar8);
+    fVar7 = auVar1._0_4_;
   }
-  auVar10 = ZEXT1664(auVar9);
-  pLVar7->radius = fVar8;
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"proxyElement");
-  iVar5 = lua_isuserdata(param_1,-1);
+  auVar9 = ZEXT1664(auVar8);
+  pLVar6->radius = fVar7;
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"proxyElement");
+  iVar5 = lua_isuserdata(luaVM,-1);
   if (iVar5 != 0) {
-    pLVar6 = LUI_ToElement(param_1,-1);
+    element = LUI_ToElement(luaVM,-1);
   }
-  pLVar7->proxyElement = pLVar6;
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"minAlpha");
-  iVar5 = lua_isnumber(param_1,-1);
+  pLVar6->proxyElement = element;
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"minAlpha");
+  iVar5 = lua_isnumber(luaVM,-1);
   if (iVar5 == 0) {
-    fVar8 = 0.2;
+    fVar7 = 0.2;
   }
   else {
-    fVar8 = lui_tonumber32(param_1,-1);
+    fVar7 = lui_tonumber32(luaVM,-1);
     auVar2._4_12_ = extraout_var_00;
-    auVar2._0_4_ = fVar8;
-    auVar9 = vmaxss_avx(auVar2,auVar10._0_16_);
-    fVar8 = auVar9._0_4_;
+    auVar2._0_4_ = fVar7;
+    auVar8 = vmaxss_avx(auVar2,auVar9._0_16_);
+    fVar7 = auVar8._0_4_;
   }
-  pLVar7->minAlpha = fVar8;
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"minAlphaADS");
-  iVar5 = lua_isnumber(param_1,-1);
+  pLVar6->minAlpha = fVar7;
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"minAlphaADS");
+  iVar5 = lua_isnumber(luaVM,-1);
   if (iVar5 != 0) {
-    fVar8 = lui_tonumber32(param_1,-1);
+    fVar7 = lui_tonumber32(luaVM,-1);
     auVar3._4_12_ = extraout_var_01;
-    auVar3._0_4_ = fVar8;
-    auVar9 = vmaxss_avx(auVar3,auVar10._0_16_);
-    auVar10 = ZEXT1664(auVar9);
+    auVar3._0_4_ = fVar7;
+    auVar8 = vmaxss_avx(auVar3,auVar9._0_16_);
+    auVar9 = ZEXT1664(auVar8);
   }
-  pLVar7->minAlphaADS = auVar10._0_4_;
-  lua_settop(param_1,-2);
+  pLVar6->minAlphaADS = auVar9._0_4_;
+  lua_settop(luaVM,-2);
   return 0;
 }
 

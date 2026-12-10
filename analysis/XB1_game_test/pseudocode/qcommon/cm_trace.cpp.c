@@ -4,36 +4,36 @@
 
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 
-ushort __cdecl Trace_GetEntityHitId(trace_t *param_1)
+ushort __cdecl Trace_GetEntityHitId(trace_t *trace)
 
 {
   TraceHitType TVar1;
   ushort uVar2;
   
-  if (param_1 == (trace_t *)0x0) {
+  if (trace == (trace_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\cm_trace.cpp",0x1c,
                        ASSERT_TYPE_ASSERT,"(trace)","%s");
   }
-  if (TRACE_HITTYPE_CLIENT_MODEL < param_1->hitType) {
+  if (TRACE_HITTYPE_CLIENT_MODEL < trace->hitType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\cm_trace.cpp",0x1d,
                        ASSERT_TYPE_ASSERT,
                        "((trace->hitType >= TRACE_HITTYPE_BEGIN) && (trace->hitType <= TRACE_HITTYPE_END))"
                        ,"%s");
   }
-  TVar1 = param_1->hitType;
+  TVar1 = trace->hitType;
   if (TVar1 - TRACE_HITTYPE_DYNENT_MODEL < 5) {
     return 0x7fe;
   }
   if (TVar1 == TRACE_HITTYPE_ENTITY) {
-    if (0x7ff < param_1->hitId) {
+    if (0x7ff < trace->hitId) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\cm_trace.cpp",0x2b,
                          ASSERT_TYPE_ASSERT,"(unsigned)( trace->hitId ) < (unsigned)( ( 2048 ) )",
                          "trace->hitId doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
     }
-    uVar2 = truncate_cast<unsigned_short,unsigned_int>(param_1->hitId);
+    uVar2 = truncate_cast<unsigned_short,unsigned_int>(trace->hitId);
     return uVar2;
   }
   if (TVar1 != TRACE_HITTYPE_BEGIN) {
@@ -63,23 +63,23 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 
-ushort __cdecl Trace_GetGlassHitId(trace_t *param_1)
+ushort __cdecl Trace_GetGlassHitId(trace_t *trace)
 
 {
   ushort uVar1;
   
-  if (param_1 == (trace_t *)0x0) {
+  if (trace == (trace_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\cm_trace.cpp",0x39,
                        ASSERT_TYPE_ASSERT,"(trace)","%s");
   }
-  if (param_1->hitType == TRACE_HITTYPE_GLASS) {
-    if (param_1->hitId == 0) {
+  if (trace->hitType == TRACE_HITTYPE_GLASS) {
+    if (trace->hitId == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\cm_trace.cpp",0x3d,
                          ASSERT_TYPE_ASSERT,"(trace->hitId != 0)","%s");
     }
-    uVar1 = truncate_cast<unsigned_short,unsigned_int>(param_1->hitId);
+    uVar1 = truncate_cast<unsigned_short,unsigned_int>(trace->hitId);
     return uVar1;
   }
   return 0;
@@ -90,23 +90,23 @@ ushort __cdecl Trace_GetGlassHitId(trace_t *param_1)
 
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 
-uint __cdecl Trace_GetScriptableHitId(trace_t *param_1)
+uint __cdecl Trace_GetScriptableHitId(trace_t *trace)
 
 {
-  if (param_1 == (trace_t *)0x0) {
+  if (trace == (trace_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\cm_trace.cpp",0x47,
                        ASSERT_TYPE_ASSERT,"(trace)","%s");
   }
-  if (TRACE_HITTYPE_CLIENT_MODEL < param_1->hitType) {
+  if (TRACE_HITTYPE_CLIENT_MODEL < trace->hitType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\cm_trace.cpp",0x48,
                        ASSERT_TYPE_ASSERT,
                        "((trace->hitType >= TRACE_HITTYPE_BEGIN) && (trace->hitType <= TRACE_HITTYPE_END))"
                        ,"%s");
   }
-  if (param_1->hitType == TRACE_HITTYPE_SCRIPTABLE) {
-    return param_1->hitId;
+  if (trace->hitType == TRACE_HITTYPE_SCRIPTABLE) {
+    return trace->hitId;
   }
   return 0xffffffff;
 }
@@ -166,10 +166,10 @@ uint __cdecl CM_GetBrushModelCount(void)
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-bool __cdecl CM_BrushModelIsValid(uint param_1)
+bool __cdecl CM_BrushModelIsValid(uint bmodelIndex)
 
 {
-  return param_1 < (cm.mapEnts)->numSubModels;
+  return bmodelIndex < (cm.mapEnts)->numSubModels;
 }
 
 
@@ -196,17 +196,17 @@ bool __cdecl CM_BrushModelIsValid(uint param_1)
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-cmodel_t * __cdecl CM_GetBrushModel(uint param_1)
+cmodel_t * __cdecl CM_GetBrushModel(uint bmodelIndex)
 
 {
-  if ((cm.mapEnts)->numSubModels <= param_1) {
+  if ((cm.mapEnts)->numSubModels <= bmodelIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\cm_trace.cpp",0x68,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( bmodelIndex ) < (unsigned)( cm.mapEnts->numSubModels )",
                        "bmodelIndex doesn\'t index cm.mapEnts->numSubModels\n\t%i not in [0, %i)");
   }
-  return (cm.mapEnts)->cmodels + param_1;
+  return (cm.mapEnts)->cmodels + bmodelIndex;
 }
 
 
@@ -233,12 +233,12 @@ cmodel_t * __cdecl CM_GetBrushModel(uint param_1)
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-int __cdecl CM_ContentsOfBrushModel(uint param_1)
+int __cdecl CM_ContentsOfBrushModel(uint bmodelIndex)
 
 {
   int iVar1;
   
-  if ((cm.mapEnts)->numSubModels <= param_1) {
+  if ((cm.mapEnts)->numSubModels <= bmodelIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\cm_trace.cpp",0x71,
                        ASSERT_TYPE_ASSERT,
@@ -246,7 +246,7 @@ int __cdecl CM_ContentsOfBrushModel(uint param_1)
                        "bmodelIndex doesn\'t index cm.mapEnts->numSubModels\n\t%i not in [0, %i)");
   }
   iVar1 = Physics_GetShapeOverrideContents
-                    ((uint)(cm.mapEnts)->cmodels[param_1].physicsShapeOverrideIdx);
+                    ((uint)(cm.mapEnts)->cmodels[bmodelIndex].physicsShapeOverrideIdx);
   return iVar1;
 }
 

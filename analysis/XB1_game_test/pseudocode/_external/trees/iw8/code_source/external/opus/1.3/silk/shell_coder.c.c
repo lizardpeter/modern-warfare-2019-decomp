@@ -2,79 +2,79 @@
 
 // 1435227D0  silk_shell_encoder  (<external>/trees/iw8/code_source/external/opus/1.3/silk/shell_coder.c:82)
 
-void __cdecl silk_shell_encoder(ec_ctx *param_1,int *param_2)
+void __cdecl silk_shell_encoder(ec_ctx *psRangeEnc,int *pulses0)
 
 {
+  int _s;
   int iVar1;
+  int _s_00;
   int iVar2;
+  int _s_01;
   int iVar3;
   int iVar4;
   int iVar5;
   int iVar6;
-  int iVar7;
-  int iVar8;
-  int iVar9;
-  int iVar10;
-  int iVar11;
-  int iVar12;
+  int _s_02;
+  int _s_03;
+  int _s_04;
   
-  iVar6 = param_2[3] + param_2[2];
-  iVar12 = param_2[1] + *param_2;
-  iVar7 = param_2[7] + param_2[6];
-  iVar10 = param_2[5] + param_2[4];
-  iVar3 = param_2[9] + param_2[8];
-  iVar11 = iVar7 + iVar10 + iVar12 + iVar6;
-  iVar9 = param_2[0xb] + param_2[10];
-  iVar5 = param_2[0xd] + param_2[0xc];
-  iVar1 = iVar9 + iVar3;
-  iVar8 = param_2[0xf] + param_2[0xe];
-  iVar2 = iVar8 + iVar5;
-  iVar4 = iVar2 + iVar1 + iVar11;
-  if (0 < iVar4) {
-    ec_enc_icdf(param_1,iVar11,silk_shell_code_table3 + ""[iVar4],8);
+  iVar3 = pulses0[3] + pulses0[2];
+  _s_04 = pulses0[1] + *pulses0;
+  iVar4 = pulses0[7] + pulses0[6];
+  _s_02 = pulses0[5] + pulses0[4];
+  _s_00 = pulses0[9] + pulses0[8];
+  _s_03 = iVar4 + _s_02 + _s_04 + iVar3;
+  iVar6 = pulses0[0xb] + pulses0[10];
+  _s_01 = pulses0[0xd] + pulses0[0xc];
+  _s = iVar6 + _s_00;
+  iVar5 = pulses0[0xf] + pulses0[0xe];
+  iVar1 = iVar5 + _s_01;
+  iVar2 = iVar1 + _s + _s_03;
+  if (0 < iVar2) {
+    ec_enc_icdf(psRangeEnc,_s_03,silk_shell_code_table3 + ""[iVar2],8);
   }
-  iVar4 = iVar12 + iVar6;
-  if (0 < iVar11) {
-    ec_enc_icdf(param_1,iVar4,silk_shell_code_table2 + ""[iVar11],8);
-  }
-  if (0 < iVar4) {
-    ec_enc_icdf(param_1,iVar12,silk_shell_code_table1 + ""[iVar4],8);
-  }
-  if (0 < iVar12) {
-    ec_enc_icdf(param_1,*param_2,silk_shell_code_table0 + ""[iVar12],8);
-  }
-  if (0 < iVar6) {
-    ec_enc_icdf(param_1,param_2[2],silk_shell_code_table0 + ""[iVar6],8);
-  }
-  if (0 < iVar7 + iVar10) {
-    ec_enc_icdf(param_1,iVar10,silk_shell_code_table1 + ""[iVar7 + iVar10],8);
-  }
-  if (0 < iVar10) {
-    ec_enc_icdf(param_1,param_2[4],silk_shell_code_table0 + ""[iVar10],8);
-  }
-  if (0 < iVar7) {
-    ec_enc_icdf(param_1,param_2[6],silk_shell_code_table0 + ""[iVar7],8);
-  }
-  if (0 < iVar1 + iVar2) {
-    ec_enc_icdf(param_1,iVar1,silk_shell_code_table2 + ""[iVar1 + iVar2],8);
-  }
-  if (0 < iVar1) {
-    ec_enc_icdf(param_1,iVar3,silk_shell_code_table1 + ""[iVar1],8);
-  }
-  if (0 < iVar3) {
-    ec_enc_icdf(param_1,param_2[8],silk_shell_code_table0 + ""[iVar3],8);
-  }
-  if (0 < iVar9) {
-    ec_enc_icdf(param_1,param_2[10],silk_shell_code_table0 + ""[iVar9],8);
+  iVar2 = _s_04 + iVar3;
+  if (0 < _s_03) {
+    ec_enc_icdf(psRangeEnc,iVar2,silk_shell_code_table2 + ""[_s_03],8);
   }
   if (0 < iVar2) {
-    ec_enc_icdf(param_1,iVar5,silk_shell_code_table1 + ""[iVar2],8);
+    ec_enc_icdf(psRangeEnc,_s_04,silk_shell_code_table1 + ""[iVar2],8);
+  }
+  if (0 < _s_04) {
+    ec_enc_icdf(psRangeEnc,*pulses0,silk_shell_code_table0 + ""[_s_04],8);
+  }
+  if (0 < iVar3) {
+    ec_enc_icdf(psRangeEnc,pulses0[2],silk_shell_code_table0 + ""[iVar3],8);
+  }
+  if (0 < iVar4 + _s_02) {
+    ec_enc_icdf(psRangeEnc,_s_02,silk_shell_code_table1 + ""[iVar4 + _s_02],8);
+  }
+  if (0 < _s_02) {
+    ec_enc_icdf(psRangeEnc,pulses0[4],silk_shell_code_table0 + ""[_s_02],8);
+  }
+  if (0 < iVar4) {
+    ec_enc_icdf(psRangeEnc,pulses0[6],silk_shell_code_table0 + ""[iVar4],8);
+  }
+  if (0 < _s + iVar1) {
+    ec_enc_icdf(psRangeEnc,_s,silk_shell_code_table2 + ""[_s + iVar1],8);
+  }
+  if (0 < _s) {
+    ec_enc_icdf(psRangeEnc,_s_00,silk_shell_code_table1 + ""[_s],8);
+  }
+  if (0 < _s_00) {
+    ec_enc_icdf(psRangeEnc,pulses0[8],silk_shell_code_table0 + ""[_s_00],8);
+  }
+  if (0 < iVar6) {
+    ec_enc_icdf(psRangeEnc,pulses0[10],silk_shell_code_table0 + ""[iVar6],8);
+  }
+  if (0 < iVar1) {
+    ec_enc_icdf(psRangeEnc,_s_01,silk_shell_code_table1 + ""[iVar1],8);
+  }
+  if (0 < _s_01) {
+    ec_enc_icdf(psRangeEnc,pulses0[0xc],silk_shell_code_table0 + ""[_s_01],8);
   }
   if (0 < iVar5) {
-    ec_enc_icdf(param_1,param_2[0xc],silk_shell_code_table0 + ""[iVar5],8);
-  }
-  if (0 < iVar8) {
-    ec_enc_icdf(param_1,param_2[0xe],silk_shell_code_table0 + ""[iVar8],8);
+    ec_enc_icdf(psRangeEnc,pulses0[0xe],silk_shell_code_table0 + ""[iVar5],8);
   }
   return;
 }
@@ -82,7 +82,7 @@ void __cdecl silk_shell_encoder(ec_ctx *param_1,int *param_2)
 
 // 1435223A0  silk_shell_decoder  (<external>/trees/iw8/code_source/external/opus/1.3/silk/shell_coder.c:124)
 
-void __cdecl silk_shell_decoder(short *param_1,ec_ctx *param_2,int param_3)
+void __cdecl silk_shell_decoder(short *pulses0,ec_ctx *psRangeDec,int pulses4)
 
 {
   short sVar1;
@@ -95,20 +95,20 @@ void __cdecl silk_shell_decoder(short *param_1,ec_ctx *param_2,int param_3)
   sVar6 = 0;
   sVar5 = sVar6;
   sVar4 = sVar6;
-  if (param_3 < 1) {
+  if (pulses4 < 1) {
 LAB_143522458:
     sVar3 = 0;
   }
   else {
-    iVar2 = ec_dec_icdf(param_2,silk_shell_code_table3 + ""[param_3],8);
+    iVar2 = ec_dec_icdf(psRangeDec,silk_shell_code_table3 + ""[pulses4],8);
     sVar3 = (short)iVar2;
-    sVar5 = (short)param_3 - sVar3;
+    sVar5 = (short)pulses4 - sVar3;
     if (sVar3 < 1) goto LAB_143522458;
-    iVar2 = ec_dec_icdf(param_2,silk_shell_code_table2 + ""[sVar3],8);
+    iVar2 = ec_dec_icdf(psRangeDec,silk_shell_code_table2 + ""[sVar3],8);
     sVar1 = (short)iVar2;
     sVar4 = sVar3 - sVar1;
     if (sVar1 < 1) goto LAB_143522458;
-    iVar2 = ec_dec_icdf(param_2,silk_shell_code_table1 + ""[sVar1],8);
+    iVar2 = ec_dec_icdf(psRangeDec,silk_shell_code_table1 + ""[sVar1],8);
     sVar3 = (short)iVar2;
     sVar6 = sVar1 - sVar3;
   }
@@ -117,29 +117,29 @@ LAB_143522458:
     sVar1 = 0;
   }
   else {
-    iVar2 = ec_dec_icdf(param_2,silk_shell_code_table0 + ""[sVar3],8);
+    iVar2 = ec_dec_icdf(psRangeDec,silk_shell_code_table0 + ""[sVar3],8);
     sVar1 = (short)iVar2;
     sVar3 = sVar3 - sVar1;
   }
-  *param_1 = sVar1;
-  param_1[1] = sVar3;
+  *pulses0 = sVar1;
+  pulses0[1] = sVar3;
   if (sVar6 < 1) {
     sVar6 = 0;
     sVar3 = 0;
   }
   else {
-    iVar2 = ec_dec_icdf(param_2,silk_shell_code_table0 + ""[sVar6],8);
+    iVar2 = ec_dec_icdf(psRangeDec,silk_shell_code_table0 + ""[sVar6],8);
     sVar3 = (short)iVar2;
     sVar6 = sVar6 - sVar3;
   }
-  param_1[2] = sVar3;
-  param_1[3] = sVar6;
+  pulses0[2] = sVar3;
+  pulses0[3] = sVar6;
   if (sVar4 < 1) {
     sVar4 = 0;
     sVar6 = 0;
   }
   else {
-    iVar2 = ec_dec_icdf(param_2,silk_shell_code_table1 + ""[sVar4],8);
+    iVar2 = ec_dec_icdf(psRangeDec,silk_shell_code_table1 + ""[sVar4],8);
     sVar6 = (short)iVar2;
     sVar4 = sVar4 - sVar6;
   }
@@ -148,32 +148,32 @@ LAB_143522458:
     sVar3 = 0;
   }
   else {
-    iVar2 = ec_dec_icdf(param_2,silk_shell_code_table0 + ""[sVar6],8);
+    iVar2 = ec_dec_icdf(psRangeDec,silk_shell_code_table0 + ""[sVar6],8);
     sVar3 = (short)iVar2;
     sVar6 = sVar6 - sVar3;
   }
-  param_1[4] = sVar3;
-  param_1[5] = sVar6;
+  pulses0[4] = sVar3;
+  pulses0[5] = sVar6;
   if (sVar4 < 1) {
     sVar4 = 0;
     sVar6 = 0;
   }
   else {
-    iVar2 = ec_dec_icdf(param_2,silk_shell_code_table0 + ""[sVar4],8);
+    iVar2 = ec_dec_icdf(psRangeDec,silk_shell_code_table0 + ""[sVar4],8);
     sVar6 = (short)iVar2;
     sVar4 = sVar4 - sVar6;
   }
-  param_1[6] = sVar6;
-  param_1[7] = sVar4;
+  pulses0[6] = sVar6;
+  pulses0[7] = sVar4;
   if (sVar5 < 1) {
     sVar5 = 0;
   }
   else {
-    iVar2 = ec_dec_icdf(param_2,silk_shell_code_table2 + ""[sVar5],8);
+    iVar2 = ec_dec_icdf(psRangeDec,silk_shell_code_table2 + ""[sVar5],8);
     sVar4 = (short)iVar2;
     sVar5 = sVar5 - sVar4;
     if (0 < sVar4) {
-      iVar2 = ec_dec_icdf(param_2,silk_shell_code_table1 + ""[sVar4],8);
+      iVar2 = ec_dec_icdf(psRangeDec,silk_shell_code_table1 + ""[sVar4],8);
       sVar6 = (short)iVar2;
       sVar4 = sVar4 - sVar6;
       goto LAB_1435225d6;
@@ -187,29 +187,29 @@ LAB_1435225d6:
     sVar3 = 0;
   }
   else {
-    iVar2 = ec_dec_icdf(param_2,silk_shell_code_table0 + ""[sVar6],8);
+    iVar2 = ec_dec_icdf(psRangeDec,silk_shell_code_table0 + ""[sVar6],8);
     sVar3 = (short)iVar2;
     sVar6 = sVar6 - sVar3;
   }
-  param_1[8] = sVar3;
-  param_1[9] = sVar6;
+  pulses0[8] = sVar3;
+  pulses0[9] = sVar6;
   if (sVar4 < 1) {
     sVar4 = 0;
     sVar6 = 0;
   }
   else {
-    iVar2 = ec_dec_icdf(param_2,silk_shell_code_table0 + ""[sVar4],8);
+    iVar2 = ec_dec_icdf(psRangeDec,silk_shell_code_table0 + ""[sVar4],8);
     sVar6 = (short)iVar2;
     sVar4 = sVar4 - sVar6;
   }
-  param_1[10] = sVar6;
-  param_1[0xb] = sVar4;
+  pulses0[10] = sVar6;
+  pulses0[0xb] = sVar4;
   if (sVar5 < 1) {
     sVar5 = 0;
     sVar4 = 0;
   }
   else {
-    iVar2 = ec_dec_icdf(param_2,silk_shell_code_table1 + ""[sVar5],8);
+    iVar2 = ec_dec_icdf(psRangeDec,silk_shell_code_table1 + ""[sVar5],8);
     sVar4 = (short)iVar2;
     sVar5 = sVar5 - sVar4;
   }
@@ -218,20 +218,20 @@ LAB_1435225d6:
     sVar6 = 0;
   }
   else {
-    iVar2 = ec_dec_icdf(param_2,silk_shell_code_table0 + ""[sVar4],8);
+    iVar2 = ec_dec_icdf(psRangeDec,silk_shell_code_table0 + ""[sVar4],8);
     sVar6 = (short)iVar2;
     sVar4 = sVar4 - sVar6;
   }
-  param_1[0xc] = sVar6;
-  param_1[0xd] = sVar4;
+  pulses0[0xc] = sVar6;
+  pulses0[0xd] = sVar4;
   if (sVar5 < 1) {
-    param_1[0xe] = 0;
-    param_1[0xf] = 0;
+    pulses0[0xe] = 0;
+    pulses0[0xf] = 0;
   }
   else {
-    iVar2 = ec_dec_icdf(param_2,silk_shell_code_table0 + ""[sVar5],8);
-    param_1[0xe] = (short)iVar2;
-    param_1[0xf] = sVar5 - (short)iVar2;
+    iVar2 = ec_dec_icdf(psRangeDec,silk_shell_code_table0 + ""[sVar5],8);
+    pulses0[0xe] = (short)iVar2;
+    pulses0[0xf] = sVar5 - (short)iVar2;
   }
   return;
 }

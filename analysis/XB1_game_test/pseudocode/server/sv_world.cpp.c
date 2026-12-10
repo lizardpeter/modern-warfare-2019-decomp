@@ -17,10 +17,10 @@
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl SV_UnlinkEntity(gentity_s *param_1)
+void __cdecl SV_UnlinkEntity(gentity_s *gEnt)
 
 {
-  (param_1->r).isLinked = '\0';
+  (gEnt->r).isLinked = '\0';
   return;
 }
 
@@ -61,7 +61,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl SV_LinkEntity(gentity_s *param_1)
+void __cdecl SV_LinkEntity(gentity_s *gEnt)
 
 {
   LerpEntityState *this;
@@ -83,7 +83,7 @@ void __cdecl SV_LinkEntity(gentity_s *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xc4,
                        ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
   }
-  lVar5 = ((longlong)param_1 - (longlong)g_entities) / 0x5b0;
+  lVar5 = ((longlong)gEnt - (longlong)g_entities) / 0x5b0;
   if (0x7ff < (uint)lVar5) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",199,
@@ -114,8 +114,8 @@ void __cdecl SV_LinkEntity(gentity_s *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server\\sv_world.cpp",0x2b,
                        ASSERT_TYPE_ASSERT,"(G_IsEntityInUse( G_GetEntityIndex( gEnt ) ))","%s");
   }
-  this = &(param_1->s).lerp;
-  if ((param_1->r).modelType == '\x05') {
+  this = &(gEnt->s).lerp;
+  if ((gEnt->r).modelType == '\x05') {
     GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
     ::SetFlagInternal(this,ACTIVE,1);
   }
@@ -123,18 +123,18 @@ void __cdecl SV_LinkEntity(gentity_s *param_1)
     GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
     ::ClearFlagInternal(this,ACTIVE,1);
   }
-  if (((((uint)(param_1->r).currentAngles.v[0] & 0x7f800000) == 0x7f800000) ||
-      (((uint)(param_1->r).currentAngles.v[1] & 0x7f800000) == 0x7f800000)) ||
-     (((uint)(param_1->r).currentAngles.v[2] & 0x7f800000) == 0x7f800000)) {
+  if (((((uint)(gEnt->r).currentAngles.v[0] & 0x7f800000) == 0x7f800000) ||
+      (((uint)(gEnt->r).currentAngles.v[1] & 0x7f800000) == 0x7f800000)) ||
+     (((uint)(gEnt->r).currentAngles.v[2] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server\\sv_world.cpp",0x3e,
                        ASSERT_TYPE_SANITY,
                        "( !IS_NAN( ( angles )[0] ) && !IS_NAN( ( angles )[1] ) && !IS_NAN( ( angles )[2] ) )"
                        ,"%s");
   }
-  if (((((uint)(param_1->r).currentOrigin.v[0] & 0x7f800000) == 0x7f800000) ||
-      (((uint)(param_1->r).currentOrigin.v[1] & 0x7f800000) == 0x7f800000)) ||
-     (((uint)(param_1->r).currentOrigin.v[2] & 0x7f800000) == 0x7f800000)) {
+  if (((((uint)(gEnt->r).currentOrigin.v[0] & 0x7f800000) == 0x7f800000) ||
+      (((uint)(gEnt->r).currentOrigin.v[1] & 0x7f800000) == 0x7f800000)) ||
+     (((uint)(gEnt->r).currentOrigin.v[2] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server\\sv_world.cpp",0x3f,
                        ASSERT_TYPE_SANITY,
@@ -143,7 +143,7 @@ void __cdecl SV_LinkEntity(gentity_s *param_1)
   }
   bVar6 = Com_GameMode_SupportsFeature(NETWORK_FIELD_QUANTIZATION);
   if (bVar6) {
-    pvVar7 = &(param_1->r).currentAngles;
+    pvVar7 = &(gEnt->r).currentAngles;
     uVar9 = 0;
     auVar12._0_12_ = ZEXT812(0);
     auVar12._12_4_ = 0;
@@ -178,55 +178,52 @@ void __cdecl SV_LinkEntity(gentity_s *param_1)
       pvVar7 = (vec3_t *)((longlong)pvVar7 + 4);
     } while ((int)uVar9 < 3);
   }
-  if ((param_1->r).modelType == '\0') {
-    fVar10 = (param_1->r).currentOrigin.v[0] + (param_1->r).box.midPoint.v[0];
+  if ((gEnt->r).modelType == '\0') {
+    fVar10 = (gEnt->r).currentOrigin.v[0] + (gEnt->r).box.midPoint.v[0];
   }
   else {
-    if (((param_1->r).currentAngles.v[0] != 0.0) || ((param_1->r).currentAngles.v[2] != 0.0)) {
-      fVar10 = ABS((param_1->r).box.midPoint.v[0]) + (param_1->r).box.halfSize.v[0];
-      fVar1 = ABS((param_1->r).box.midPoint.v[1]) + (param_1->r).box.halfSize.v[1];
-      fVar2 = ABS((param_1->r).box.midPoint.v[2]) + (param_1->r).box.halfSize.v[2];
-      (param_1->r).absBox.midPoint.v[0] = (param_1->r).currentOrigin.v[0];
-      (param_1->r).absBox.midPoint.v[1] = (param_1->r).currentOrigin.v[1];
-      (param_1->r).absBox.midPoint.v[2] = (param_1->r).currentOrigin.v[2];
+    if (((gEnt->r).currentAngles.v[0] != 0.0) || ((gEnt->r).currentAngles.v[2] != 0.0)) {
+      fVar10 = ABS((gEnt->r).box.midPoint.v[0]) + (gEnt->r).box.halfSize.v[0];
+      fVar1 = ABS((gEnt->r).box.midPoint.v[1]) + (gEnt->r).box.halfSize.v[1];
+      fVar2 = ABS((gEnt->r).box.midPoint.v[2]) + (gEnt->r).box.halfSize.v[2];
+      (gEnt->r).absBox.midPoint.v[0] = (gEnt->r).currentOrigin.v[0];
+      (gEnt->r).absBox.midPoint.v[1] = (gEnt->r).currentOrigin.v[1];
+      (gEnt->r).absBox.midPoint.v[2] = (gEnt->r).currentOrigin.v[2];
       fVar10 = SQRT(fVar1 * fVar1 + fVar10 * fVar10 + fVar2 * fVar2);
-      (param_1->r).absBox.halfSize.v[0] = fVar10;
-      (param_1->r).absBox.halfSize.v[1] = fVar10;
-      (param_1->r).absBox.halfSize.v[2] = fVar10;
+      (gEnt->r).absBox.halfSize.v[0] = fVar10;
+      (gEnt->r).absBox.halfSize.v[1] = fVar10;
+      (gEnt->r).absBox.halfSize.v[2] = fVar10;
       goto LAB_1416e5ede;
     }
-    fVar10 = (param_1->r).box.midPoint.v[0];
-    if ((param_1->r).currentAngles.v[1] != 0.0) {
-      fVar2 = (param_1->r).currentOrigin.v[0];
-      fVar11 = ABS(fVar10) + (param_1->r).box.halfSize.v[0];
-      fVar3 = ABS((param_1->r).box.midPoint.v[1]) + (param_1->r).box.halfSize.v[1];
-      fVar10 = (param_1->r).box.halfSize.v[2];
-      fVar1 = (param_1->r).currentOrigin.v[1];
+    fVar10 = (gEnt->r).box.midPoint.v[0];
+    if ((gEnt->r).currentAngles.v[1] != 0.0) {
+      fVar2 = (gEnt->r).currentOrigin.v[0];
+      fVar11 = ABS(fVar10) + (gEnt->r).box.halfSize.v[0];
+      fVar3 = ABS((gEnt->r).box.midPoint.v[1]) + (gEnt->r).box.halfSize.v[1];
+      fVar10 = (gEnt->r).box.halfSize.v[2];
+      fVar1 = (gEnt->r).currentOrigin.v[1];
       fVar11 = SQRT(fVar3 * fVar3 + fVar11 * fVar11);
-      (param_1->r).absBox.midPoint.v[2] =
-           (param_1->r).box.midPoint.v[2] + (param_1->r).currentOrigin.v[2];
-      (param_1->r).absBox.midPoint.v[1] = fVar1;
-      (param_1->r).absBox.midPoint.v[0] = fVar2;
-      (param_1->r).absBox.halfSize.v[0] = fVar11;
-      (param_1->r).absBox.halfSize.v[1] = fVar11;
-      (param_1->r).absBox.halfSize.v[2] = fVar10;
+      (gEnt->r).absBox.midPoint.v[2] = (gEnt->r).box.midPoint.v[2] + (gEnt->r).currentOrigin.v[2];
+      (gEnt->r).absBox.midPoint.v[1] = fVar1;
+      (gEnt->r).absBox.midPoint.v[0] = fVar2;
+      (gEnt->r).absBox.halfSize.v[0] = fVar11;
+      (gEnt->r).absBox.halfSize.v[1] = fVar11;
+      (gEnt->r).absBox.halfSize.v[2] = fVar10;
       goto LAB_1416e5ede;
     }
-    fVar10 = fVar10 + (param_1->r).currentOrigin.v[0];
+    fVar10 = fVar10 + (gEnt->r).currentOrigin.v[0];
   }
-  (param_1->r).absBox.midPoint.v[0] = fVar10;
-  (param_1->r).absBox.midPoint.v[1] =
-       (param_1->r).box.midPoint.v[1] + (param_1->r).currentOrigin.v[1];
-  (param_1->r).absBox.midPoint.v[2] =
-       (param_1->r).box.midPoint.v[2] + (param_1->r).currentOrigin.v[2];
-  (param_1->r).absBox.halfSize.v[0] = (param_1->r).box.halfSize.v[0];
-  (param_1->r).absBox.halfSize.v[1] = (param_1->r).box.halfSize.v[1];
-  (param_1->r).absBox.halfSize.v[2] = (param_1->r).box.halfSize.v[2];
+  (gEnt->r).absBox.midPoint.v[0] = fVar10;
+  (gEnt->r).absBox.midPoint.v[1] = (gEnt->r).box.midPoint.v[1] + (gEnt->r).currentOrigin.v[1];
+  (gEnt->r).absBox.midPoint.v[2] = (gEnt->r).box.midPoint.v[2] + (gEnt->r).currentOrigin.v[2];
+  (gEnt->r).absBox.halfSize.v[0] = (gEnt->r).box.halfSize.v[0];
+  (gEnt->r).absBox.halfSize.v[1] = (gEnt->r).box.halfSize.v[1];
+  (gEnt->r).absBox.halfSize.v[2] = (gEnt->r).box.halfSize.v[2];
 LAB_1416e5ede:
-  (param_1->r).absBox.halfSize.v[0] = (param_1->r).absBox.halfSize.v[0] + 1.0;
-  (param_1->r).absBox.halfSize.v[1] = (param_1->r).absBox.halfSize.v[1] + 1.0;
-  (param_1->r).absBox.halfSize.v[2] = (param_1->r).absBox.halfSize.v[2] + 1.0;
-  (param_1->r).isLinked = '\x01';
+  (gEnt->r).absBox.halfSize.v[0] = (gEnt->r).absBox.halfSize.v[0] + 1.0;
+  (gEnt->r).absBox.halfSize.v[1] = (gEnt->r).absBox.halfSize.v[1] + 1.0;
+  (gEnt->r).absBox.halfSize.v[2] = (gEnt->r).absBox.halfSize.v[2] + 1.0;
+  (gEnt->r).isLinked = '\x01';
   return;
 }
 

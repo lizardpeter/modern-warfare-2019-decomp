@@ -4,7 +4,7 @@
 
 hknpCompoundShapeInternalsSimdTreeKeyMask * __thiscall
 hknpCompoundShapeInternalsSimdTreeKeyMask::hknpCompoundShapeInternalsSimdTreeKeyMask
-          (hknpCompoundShapeInternalsSimdTreeKeyMask *this,hknpCompoundShape *param_1)
+          (hknpCompoundShapeInternalsSimdTreeKeyMask *this,hknpCompoundShape *shape)
 
 {
   ushort uVar1;
@@ -30,7 +30,7 @@ hknpCompoundShapeInternalsSimdTreeKeyMask::hknpCompoundShapeInternalsSimdTreeKey
   
   pvVar12 = (void *)0x0;
   this->_padding_ = (longlong)vftable;
-  (this->m_shape).m_ptr = param_1;
+  (this->m_shape).m_ptr = shape;
   *(undefined8 *)&this->m_instanceMasks = 0;
   *(undefined4 *)&(this->m_instanceMasks).field_0x8 = 0;
   *(undefined4 *)&(this->m_instanceMasks).field_0xc = 0x80000000;
@@ -53,7 +53,7 @@ hknpCompoundShapeInternalsSimdTreeKeyMask::hknpCompoundShapeInternalsSimdTreeKey
   local_38 = (ushort *)0x0;
   *(int *)&(this->m_enableInstances).field_0xc = iVar4;
   *(undefined4 *)&(this->m_enableInstances).field_0x10 = 0;
-  uVar11 = *(uint *)&(param_1->m_instances).m_elements.field_0x8;
+  uVar11 = *(uint *)&(shape->m_instances).m_elements.field_0x8;
   local_30 = 0;
   local_2c = 0x80000000;
   phVar5 = hkMemHeapAllocator();
@@ -73,7 +73,7 @@ hknpCompoundShapeInternalsSimdTreeKeyMask::hknpCompoundShapeInternalsSimdTreeKey
   if (0 < (int)uVar11) {
     do {
       if (*(char *)(((ulonglong)pvVar6 & 0xffff) * 0x70 + 0x5c +
-                   *(longlong *)&(param_1->m_instances).m_elements) == '\0') {
+                   *(longlong *)&(shape->m_instances).m_elements) == '\0') {
         local_38[(int)uVar9] = (ushort)pvVar6;
         uVar9 = local_30 + 1;
         local_30 = uVar9;
@@ -129,7 +129,7 @@ hknpCompoundShapeInternalsSimdTreeKeyMask::hknpCompoundShapeInternalsSimdTreeKey
     do {
       uVar1 = *(ushort *)((longlong)pvVar6 + (longlong)local_38);
       plVar2 = *(longlong **)
-                ((ulonglong)uVar1 * 0x70 + 0x50 + *(longlong *)&(param_1->m_instances).m_elements);
+                ((ulonglong)uVar1 * 0x70 + 0x50 + *(longlong *)&(shape->m_instances).m_elements);
       if (*(char *)((longlong)plVar2 + 0x1c) == '\x03') {
         lVar8 = *(longlong *)&this->m_instanceMasks;
         uVar7 = (**(code **)(*plVar2 + 0x98))();
@@ -244,7 +244,7 @@ hknpCompoundShapeInternalsSimdTreeKeyMask::commitChanges
 
 uint __cdecl
 hkcdTreeFilterUtils::computeValidBranchesMask<hknpCompoundShapeCdDynamicTree>
-          (hknpCompoundShapeCdDynamicTree *param_1,uint *param_2)
+          (hknpCompoundShapeCdDynamicTree *tree,uint *masksOut)
 
 {
   uint uVar1;
@@ -254,15 +254,15 @@ hkcdTreeFilterUtils::computeValidBranchesMask<hknpCompoundShapeCdDynamicTree>
   ulong64 *local_18;
   ushort local_10;
   
-  local_10 = *(ushort *)&param_1->field_0x20;
+  local_10 = *(ushort *)&tree->field_0x20;
   if (local_10 != 0) {
-    local_18 = (ulong64 *)((ulonglong)local_10 * 0x20 + *(longlong *)param_1);
+    local_18 = (ulong64 *)((ulonglong)local_10 * 0x20 + *(longlong *)tree);
     auVar2 = vpslldq_avx(*(undefined1 (*) [16])(local_18 + 2),4);
     local_38.m128_u64[0] = *local_18;
     local_38.m128_u64[1] = local_18[1];
     local_28 = vpsrldq_avx(auVar2,4);
     uVar1 = computeValidBranchesMask<hknpCompoundShapeCdDynamicTree>
-                      (param_1,(NodeContext *)&local_38,param_2);
+                      (tree,(NodeContext *)&local_38,masksOut);
     return uVar1;
   }
   return 0;
@@ -274,7 +274,7 @@ hkcdTreeFilterUtils::computeValidBranchesMask<hknpCompoundShapeCdDynamicTree>
 void __thiscall
 hknpCompoundShapeInternalsSimdTreeKeyMask::setShapeKeyEnabled
           (hknpCompoundShapeInternalsSimdTreeKeyMask *this,
-          hkHandle<unsigned_int,4294967295,hknpShapeKeyDiscriminant> param_1,bool param_2)
+          hkHandle<unsigned_int,4294967295,hknpShapeKeyDiscriminant> key,bool isEnabled)
 
 {
   uint *puVar1;
@@ -283,16 +283,16 @@ hknpCompoundShapeInternalsSimdTreeKeyMask::setShapeKeyEnabled
   uint uVar4;
   
   bVar2 = *(byte *)((longlong)&((this->m_shape).m_ptr)->_padding_ + 3);
-  uVar4 = param_1.m_value >> (0x20 - bVar2 & 0x1f);
+  uVar4 = key.m_value >> (0x20 - bVar2 & 0x1f);
   plVar3 = *(longlong **)(*(longlong *)&this->m_instanceMasks + (ulonglong)(uVar4 & 0xffff) * 8);
   if (plVar3 != (longlong *)0x0) {
                     /* WARNING: Could not recover jumptable at 0x000142f64ef3. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    (**(code **)(*plVar3 + 0x10))(plVar3,(param_1.m_value + 1 << (bVar2 & 0x1f)) + -1,param_2);
+    (**(code **)(*plVar3 + 0x10))(plVar3,(key.m_value + 1 << (bVar2 & 0x1f)) + -1,isEnabled);
     return;
   }
   uVar4 = uVar4 & 0xffff;
-  if (param_2) {
+  if (isEnabled) {
     puVar1 = (uint *)(*(longlong *)&this->m_enableInstances +
                      ((ulonglong)(longlong)(int)uVar4 >> 5) * 4);
     *puVar1 = *puVar1 | 1 << ((byte)uVar4 & 0x1f);
@@ -311,7 +311,7 @@ hknpCompoundShapeInternalsSimdTreeKeyMask::setShapeKeyEnabled
 
 uint __cdecl
 hkcdTreeFilterUtils::computeValidBranchesMask<hknpCompoundShapeCdDynamicTree>
-          (hknpCompoundShapeCdDynamicTree *param_1,NodeContext *param_2,uint *param_3)
+          (hknpCompoundShapeCdDynamicTree *tree,NodeContext *node,uint *masksOut)
 
 {
   ushort uVar1;
@@ -331,30 +331,30 @@ hkcdTreeFilterUtils::computeValidBranchesMask<hknpCompoundShapeCdDynamicTree>
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStack_a8;
-  local_60 = (param_2->m_node->m_aabb).m_max.m_quad.m128_u16[6];
+  local_60 = (node->m_node->m_aabb).m_max.m_quad.m128_u16[6];
   if (local_60 == 0) {
-    uVar2 = param_3[param_2->m_index >> 5] >> ((byte)param_2->m_index & 0x1f) & 1;
+    uVar2 = masksOut[node->m_index >> 5] >> ((byte)node->m_index & 0x1f) & 1;
   }
   else {
-    local_68 = (ulong64 *)((ulonglong)local_60 * 0x20 + *(longlong *)param_1);
+    local_68 = (ulong64 *)((ulonglong)local_60 * 0x20 + *(longlong *)tree);
     auVar5 = vpslldq_avx(*(undefined1 (*) [16])(local_68 + 2),4);
     local_78 = vpsrldq_avx(auVar5,4);
     local_88.m128_u64[0] = *local_68;
     local_88.m128_u64[1] = local_68[1];
-    local_30 = (param_2->m_node->m_aabb).m_max.m_quad.m128_u16[7];
-    local_38 = (ulong64 *)((ulonglong)local_30 * 0x20 + *(longlong *)param_1);
+    local_30 = (node->m_node->m_aabb).m_max.m_quad.m128_u16[7];
+    local_38 = (ulong64 *)((ulonglong)local_30 * 0x20 + *(longlong *)tree);
     auVar5 = vpslldq_avx(*(undefined1 (*) [16])(local_38 + 2),4);
     local_48 = vpsrldq_avx(auVar5,4);
     local_58.m128_u64[0] = *local_38;
     local_58.m128_u64[1] = local_38[1];
     uVar2 = computeValidBranchesMask<hknpCompoundShapeCdDynamicTree>
-                      (param_1,(NodeContext *)&local_58,param_3);
+                      (tree,(NodeContext *)&local_58,masksOut);
     uVar3 = computeValidBranchesMask<hknpCompoundShapeCdDynamicTree>
-                      (param_1,(NodeContext *)&local_88,param_3);
+                      (tree,(NodeContext *)&local_88,masksOut);
     uVar2 = uVar2 | uVar3;
-    uVar1 = param_2->m_index >> 5;
-    bVar4 = (byte)param_2->m_index & 0x1f;
-    param_3[uVar1] = ~(1 << bVar4) & param_3[uVar1] | (uint)(uVar2 != 0) << bVar4;
+    uVar1 = node->m_index >> 5;
+    bVar4 = (byte)node->m_index & 0x1f;
+    masksOut[uVar1] = ~(1 << bVar4) & masksOut[uVar1] | (uint)(uVar2 != 0) << bVar4;
   }
   return uVar2;
 }
@@ -365,7 +365,7 @@ hkcdTreeFilterUtils::computeValidBranchesMask<hknpCompoundShapeCdDynamicTree>
 bool __thiscall
 hknpCompoundShapeInternalsSimdTreeKeyMask::isShapeKeyEnabled
           (hknpCompoundShapeInternalsSimdTreeKeyMask *this,
-          hkHandle<unsigned_int,4294967295,hknpShapeKeyDiscriminant> param_1)
+          hkHandle<unsigned_int,4294967295,hknpShapeKeyDiscriminant> key)
 
 {
   byte bVar1;
@@ -375,12 +375,12 @@ hknpCompoundShapeInternalsSimdTreeKeyMask::isShapeKeyEnabled
   uint uVar5;
   
   bVar1 = *(byte *)((longlong)&((this->m_shape).m_ptr)->_padding_ + 3);
-  uVar5 = param_1.m_value >> (0x20 - bVar1 & 0x1f);
+  uVar5 = key.m_value >> (0x20 - bVar1 & 0x1f);
   plVar2 = *(longlong **)(*(longlong *)&this->m_instanceMasks + (ulonglong)(uVar5 & 0xffff) * 8);
   if (plVar2 != (longlong *)0x0) {
                     /* WARNING: Could not recover jumptable at 0x000142f64db3. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    uVar3 = (**(code **)(*plVar2 + 0x20))(plVar2,(param_1.m_value + 1 << (bVar1 & 0x1f)) + -1);
+    uVar3 = (**(code **)(*plVar2 + 0x20))(plVar2,(key.m_value + 1 << (bVar1 & 0x1f)) + -1);
     return (bool)uVar3;
   }
   iVar4 = (**(code **)(this->_padding_ + 0x28))(this,uVar5 & 0xffff);
@@ -393,11 +393,11 @@ hknpCompoundShapeInternalsSimdTreeKeyMask::isShapeKeyEnabled
 uint __thiscall
 hknpCompoundShapeInternalsSimdTreeKeyMask::isInstanceEnabled
           (hknpCompoundShapeInternalsSimdTreeKeyMask *this,
-          hkHandle<unsigned_short,65535,hknpShapeInstanceIdDiscriminant> param_1)
+          hkHandle<unsigned_short,65535,hknpShapeInstanceIdDiscriminant> id)
 
 {
-  return *(uint *)(*(longlong *)&this->m_enableInstances + (ulonglong)(param_1.m_value >> 5) * 4) >>
-         ((byte)param_1.m_value & 0x1f) & 1;
+  return *(uint *)(*(longlong *)&this->m_enableInstances + (ulonglong)(id.m_value >> 5) * 4) >>
+         ((byte)id.m_value & 0x1f) & 1;
 }
 
 
@@ -405,7 +405,7 @@ hknpCompoundShapeInternalsSimdTreeKeyMask::isInstanceEnabled
 
 hknpCompoundShapeInternalsCdDynamicTreeKeyMask * __thiscall
 hknpCompoundShapeInternalsCdDynamicTreeKeyMask::hknpCompoundShapeInternalsCdDynamicTreeKeyMask
-          (hknpCompoundShapeInternalsCdDynamicTreeKeyMask *this,hknpCompoundShape *param_1)
+          (hknpCompoundShapeInternalsCdDynamicTreeKeyMask *this,hknpCompoundShape *shape)
 
 {
   ushort uVar1;
@@ -432,14 +432,14 @@ hknpCompoundShapeInternalsCdDynamicTreeKeyMask::hknpCompoundShapeInternalsCdDyna
   
   uVar12 = 0;
   this->_padding_ = (longlong)vftable;
-  (this->m_shape).m_ptr = param_1;
+  (this->m_shape).m_ptr = shape;
   *(undefined8 *)&this->m_instanceMasks = 0;
   *(undefined4 *)&(this->m_instanceMasks).field_0x8 = 0;
   *(undefined4 *)&(this->m_instanceMasks).field_0xc = 0x80000000;
   *(undefined8 *)&this->m_filter = 0;
   *(undefined4 *)&(this->m_filter).field_0x8 = 0;
   *(undefined4 *)&(this->m_filter).field_0xc = 0x80000000;
-  iVar4 = *(int *)&(param_1->m_boundingVolumeData).m_aabbTree.field_0x8 + 0x1f;
+  iVar4 = *(int *)&(shape->m_boundingVolumeData).m_aabbTree.field_0x8 + 0x1f;
   uVar13 = (int)((iVar4 >> 0x1f & 0x1fU) + iVar4) >> 5;
   phVar5 = hkMemHeapAllocator();
   uVar7 = *(uint *)&(this->m_filter).field_0xc & 0x3fffffff;
@@ -464,7 +464,7 @@ hknpCompoundShapeInternalsCdDynamicTreeKeyMask::hknpCompoundShapeInternalsCdDyna
     }
   }
   *(uint *)&(this->m_filter).field_0x8 = uVar13;
-  uVar7 = *(uint *)&(param_1->m_instances).m_elements.field_0x8;
+  uVar7 = *(uint *)&(shape->m_instances).m_elements.field_0x8;
   local_38 = (ushort *)0x0;
   uVar13 = 0;
   local_30 = 0;
@@ -485,8 +485,8 @@ hknpCompoundShapeInternalsCdDynamicTreeKeyMask::hknpCompoundShapeInternalsCdDyna
   uVar11 = local_30;
   if (0 < (int)uVar7) {
     do {
-      if (*(char *)((uVar14 & 0xffff) * 0x70 + 0x5c +
-                   *(longlong *)&(param_1->m_instances).m_elements) == '\0') {
+      if (*(char *)((uVar14 & 0xffff) * 0x70 + 0x5c + *(longlong *)&(shape->m_instances).m_elements)
+          == '\0') {
         local_38[(int)uVar11] = (ushort)uVar14;
         uVar11 = local_30 + 1;
         local_30 = uVar11;
@@ -538,7 +538,7 @@ hknpCompoundShapeInternalsCdDynamicTreeKeyMask::hknpCompoundShapeInternalsCdDyna
     do {
       uVar1 = *(ushort *)(uVar14 + (longlong)local_38);
       plVar2 = *(longlong **)
-                ((ulonglong)uVar1 * 0x70 + 0x50 + *(longlong *)&(param_1->m_instances).m_elements);
+                ((ulonglong)uVar1 * 0x70 + 0x50 + *(longlong *)&(shape->m_instances).m_elements);
       if (*(char *)((longlong)plVar2 + 0x1c) == '\x03') {
         lVar8 = *(longlong *)&this->m_instanceMasks;
         uVar6 = (**(code **)(*plVar2 + 0x98))();
@@ -614,7 +614,7 @@ hknpCompoundShapeInternalsCdDynamicTreeKeyMask::~hknpCompoundShapeInternalsCdDyn
 void __thiscall
 hknpCompoundShapeInternalsCdDynamicTreeKeyMask::setShapeKeyEnabled
           (hknpCompoundShapeInternalsCdDynamicTreeKeyMask *this,
-          hkHandle<unsigned_int,4294967295,hknpShapeKeyDiscriminant> param_1,bool param_2)
+          hkHandle<unsigned_int,4294967295,hknpShapeKeyDiscriminant> key,bool isEnabled)
 
 {
   uint uVar1;
@@ -628,12 +628,12 @@ hknpCompoundShapeInternalsCdDynamicTreeKeyMask::setShapeKeyEnabled
   
   phVar2 = (this->m_shape).m_ptr;
   bVar6 = *(byte *)((longlong)&phVar2->_padding_ + 3);
-  uVar7 = (ulonglong)(param_1.m_value >> (0x20 - bVar6 & 0x1f) & 0xffff);
+  uVar7 = (ulonglong)(key.m_value >> (0x20 - bVar6 & 0x1f) & 0xffff);
   plVar3 = *(longlong **)(*(longlong *)&this->m_instanceMasks + uVar7 * 8);
   if (plVar3 != (longlong *)0x0) {
                     /* WARNING: Could not recover jumptable at 0x000142f64e33. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    (**(code **)(*plVar3 + 0x10))(plVar3,(param_1.m_value + 1 << (bVar6 & 0x1f)) + -1,param_2);
+    (**(code **)(*plVar3 + 0x10))(plVar3,(key.m_value + 1 << (bVar6 & 0x1f)) + -1,isEnabled);
     return;
   }
   uVar1 = *(uint *)(uVar7 * 0x70 + 0x3c + *(longlong *)&(phVar2->m_instances).m_elements);
@@ -643,7 +643,7 @@ hknpCompoundShapeInternalsCdDynamicTreeKeyMask::setShapeKeyEnabled
   lVar5 = (longlong)(iVar4 >> 5);
   *(uint *)(*(longlong *)&this->m_filter + lVar5 * 4) =
        ~(1 << (bVar6 & 0x1f)) & *(uint *)(*(longlong *)&this->m_filter + lVar5 * 4) |
-       (uint)param_2 << (bVar6 & 0x1f);
+       (uint)isEnabled << (bVar6 & 0x1f);
   return;
 }
 
@@ -697,7 +697,7 @@ hknpCompoundShapeInternalsCdDynamicTreeKeyMask::commitChanges
 bool __thiscall
 hknpCompoundShapeInternalsCdDynamicTreeKeyMask::isShapeKeyEnabled
           (hknpCompoundShapeInternalsCdDynamicTreeKeyMask *this,
-          hkHandle<unsigned_int,4294967295,hknpShapeKeyDiscriminant> param_1)
+          hkHandle<unsigned_int,4294967295,hknpShapeKeyDiscriminant> key)
 
 {
   byte bVar1;
@@ -711,12 +711,12 @@ hknpCompoundShapeInternalsCdDynamicTreeKeyMask::isShapeKeyEnabled
   
   phVar3 = (this->m_shape).m_ptr;
   bVar1 = *(byte *)((longlong)&phVar3->_padding_ + 3);
-  uVar7 = (ulonglong)(param_1.m_value >> (0x20 - bVar1 & 0x1f) & 0xffff);
+  uVar7 = (ulonglong)(key.m_value >> (0x20 - bVar1 & 0x1f) & 0xffff);
   plVar4 = *(longlong **)(*(longlong *)&this->m_instanceMasks + uVar7 * 8);
   if (plVar4 != (longlong *)0x0) {
                     /* WARNING: Could not recover jumptable at 0x000142f64d08. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    uVar5 = (**(code **)(*plVar4 + 0x20))(plVar4,(param_1.m_value + 1 << (bVar1 & 0x1f)) + -1);
+    uVar5 = (**(code **)(*plVar4 + 0x20))(plVar4,(key.m_value + 1 << (bVar1 & 0x1f)) + -1);
     return (bool)uVar5;
   }
   uVar2 = *(uint *)(uVar7 * 0x70 + 0x3c + *(longlong *)&(phVar3->m_instances).m_elements);
@@ -732,14 +732,14 @@ hknpCompoundShapeInternalsCdDynamicTreeKeyMask::isShapeKeyEnabled
 uint __thiscall
 hknpCompoundShapeInternalsCdDynamicTreeKeyMask::isInstanceEnabled
           (hknpCompoundShapeInternalsCdDynamicTreeKeyMask *this,
-          hkHandle<unsigned_short,65535,hknpShapeInstanceIdDiscriminant> param_1)
+          hkHandle<unsigned_short,65535,hknpShapeInstanceIdDiscriminant> id)
 
 {
   uint uVar1;
   int iVar2;
   uint uVar3;
   
-  uVar1 = *(uint *)((ulonglong)param_1.m_value * 0x70 + 0x3c +
+  uVar1 = *(uint *)((ulonglong)id.m_value * 0x70 + 0x3c +
                    *(longlong *)&(((this->m_shape).m_ptr)->m_instances).m_elements);
   uVar3 = (int)uVar1 >> 0x1f & 0x1f;
   iVar2 = (uVar1 & 0xc0ffffff) + uVar3;

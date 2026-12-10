@@ -10,7 +10,8 @@
 /* WARNING: Removing unreachable block (ram,0x0001426fdaf3) */
 
 void __cdecl
-SD_WriteBinkDataToVoice(int param_1,short *param_2,float *param_3,float *param_4,uint param_5)
+SD_WriteBinkDataToVoice
+          (int numChannels,short *shortBuffer,float *leftBuffer,float *rightBuffer,uint frameCount)
 
 {
   uint uVar1;
@@ -57,19 +58,19 @@ SD_WriteBinkDataToVoice(int param_1,short *param_2,float *param_3,float *param_4
   
   uStack_48 = 0x1426fd937;
   local_60 = __security_cookie ^ (ulonglong)auStackY_10c8;
-  SND_DspShort8ToFloat4(param_1 << 8,param_2,afStack_880 + 8);
-  if (param_1 == 1) {
-    if (((ulonglong)param_3 & 0x1f) != 0) {
+  SND_DspShort8ToFloat4(numChannels << 8,shortBuffer,afStack_880 + 8);
+  if (numChannels == 1) {
+    if (((ulonglong)leftBuffer & 0x1f) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_dsp.h",0x255,
                          ASSERT_TYPE_ASSERT,"( ( ( ( ( uintptr_t )( out ) ) & 31 ) == 0 ) )",
                          "( ( ( uintptr_t )out ) ) = 0x%llx");
     }
     lVar31 = 4;
-    pfVar25 = param_3 + 8;
+    pfVar25 = leftBuffer + 8;
     lVar33 = 4;
     do {
-      pfVar3 = (float *)((longlong)afStack_880 + -(longlong)param_3 + (longlong)pfVar25);
+      pfVar3 = (float *)((longlong)afStack_880 + -(longlong)leftBuffer + (longlong)pfVar25);
       fVar9 = pfVar3[1];
       fVar10 = pfVar3[2];
       fVar11 = pfVar3[3];
@@ -77,7 +78,7 @@ SD_WriteBinkDataToVoice(int param_1,short *param_2,float *param_3,float *param_4
       fVar13 = pfVar3[5];
       fVar14 = pfVar3[6];
       fVar15 = pfVar3[7];
-      pfVar2 = (float *)((longlong)afStack_880 + -(longlong)param_3 + 0x20 + (longlong)pfVar25);
+      pfVar2 = (float *)((longlong)afStack_880 + -(longlong)leftBuffer + 0x20 + (longlong)pfVar25);
       fVar16 = *pfVar2;
       fVar17 = pfVar2[1];
       fVar18 = pfVar2[2];
@@ -94,7 +95,7 @@ SD_WriteBinkDataToVoice(int param_1,short *param_2,float *param_3,float *param_4
       pfVar25[-3] = fVar13 * 0.5 + pfVar25[-3];
       pfVar25[-2] = fVar14 * 0.5 + pfVar25[-2];
       pfVar25[-1] = fVar15 * 0.5 + pfVar25[-1];
-      pfVar2 = (float *)((longlong)afStack_880 + (0x40 - (longlong)param_3) + (longlong)pfVar25);
+      pfVar2 = (float *)((longlong)afStack_880 + (0x40 - (longlong)leftBuffer) + (longlong)pfVar25);
       fVar9 = *pfVar2;
       fVar10 = pfVar2[1];
       fVar11 = pfVar2[2];
@@ -111,7 +112,7 @@ SD_WriteBinkDataToVoice(int param_1,short *param_2,float *param_3,float *param_4
       pfVar25[5] = fVar21 * 0.5 + pfVar25[5];
       pfVar25[6] = fVar22 * 0.5 + pfVar25[6];
       pfVar25[7] = fVar23 * 0.5 + pfVar25[7];
-      pfVar2 = (float *)((longlong)afStack_880 + (0x60 - (longlong)param_3) + (longlong)pfVar25);
+      pfVar2 = (float *)((longlong)afStack_880 + (0x60 - (longlong)leftBuffer) + (longlong)pfVar25);
       fVar16 = *pfVar2;
       fVar17 = pfVar2[1];
       fVar18 = pfVar2[2];
@@ -128,7 +129,7 @@ SD_WriteBinkDataToVoice(int param_1,short *param_2,float *param_3,float *param_4
       pfVar25[0xd] = fVar14 * 0.5 + pfVar25[0xd];
       pfVar25[0xe] = fVar15 * 0.5 + pfVar25[0xe];
       pfVar25[0xf] = fVar24 * 0.5 + pfVar25[0xf];
-      pfVar2 = (float *)((longlong)afStack_880 + (0x80 - (longlong)param_3) + (longlong)pfVar25);
+      pfVar2 = (float *)((longlong)afStack_880 + (0x80 - (longlong)leftBuffer) + (longlong)pfVar25);
       fVar9 = *pfVar2;
       fVar10 = pfVar2[1];
       fVar11 = pfVar2[2];
@@ -145,7 +146,7 @@ SD_WriteBinkDataToVoice(int param_1,short *param_2,float *param_3,float *param_4
       pfVar25[0x15] = fVar21 * 0.5 + pfVar25[0x15];
       pfVar25[0x16] = fVar22 * 0.5 + pfVar25[0x16];
       pfVar25[0x17] = fVar23 * 0.5 + pfVar25[0x17];
-      pfVar2 = (float *)((longlong)local_7f0 + (0x10 - (longlong)param_3) + (longlong)pfVar25);
+      pfVar2 = (float *)((longlong)local_7f0 + (0x10 - (longlong)leftBuffer) + (longlong)pfVar25);
       fVar16 = *pfVar2;
       fVar17 = pfVar2[1];
       fVar18 = pfVar2[2];
@@ -162,7 +163,7 @@ SD_WriteBinkDataToVoice(int param_1,short *param_2,float *param_3,float *param_4
       pfVar25[0x1d] = fVar14 * 0.5 + pfVar25[0x1d];
       pfVar25[0x1e] = fVar15 * 0.5 + pfVar25[0x1e];
       pfVar25[0x1f] = fVar24 * 0.5 + pfVar25[0x1f];
-      pfVar2 = (float *)((longlong)local_7f0 + (0x30 - (longlong)param_3) + (longlong)pfVar25);
+      pfVar2 = (float *)((longlong)local_7f0 + (0x30 - (longlong)leftBuffer) + (longlong)pfVar25);
       fVar9 = *pfVar2;
       fVar10 = pfVar2[1];
       fVar11 = pfVar2[2];
@@ -179,7 +180,7 @@ SD_WriteBinkDataToVoice(int param_1,short *param_2,float *param_3,float *param_4
       pfVar25[0x25] = fVar21 * 0.5 + pfVar25[0x25];
       pfVar25[0x26] = fVar22 * 0.5 + pfVar25[0x26];
       pfVar25[0x27] = fVar23 * 0.5 + pfVar25[0x27];
-      pfVar2 = (float *)((longlong)pfVar25 + (longlong)local_7f0 + (0x50 - (longlong)param_3));
+      pfVar2 = (float *)((longlong)pfVar25 + (longlong)local_7f0 + (0x50 - (longlong)leftBuffer));
       fVar16 = *pfVar2;
       fVar17 = pfVar2[1];
       fVar18 = pfVar2[2];
@@ -207,15 +208,15 @@ SD_WriteBinkDataToVoice(int param_1,short *param_2,float *param_3,float *param_4
       pfVar25 = pfVar25 + 0x40;
       lVar33 = lVar33 + -1;
     } while (lVar33 != 0);
-    if (((ulonglong)param_4 & 0x1f) != 0) {
+    if (((ulonglong)rightBuffer & 0x1f) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_dsp.h",0x255,
                          ASSERT_TYPE_ASSERT,"( ( ( ( ( uintptr_t )( out ) ) & 31 ) == 0 ) )",
                          "( ( ( uintptr_t )out ) ) = 0x%llx");
     }
-    pfVar25 = param_4 + 8;
+    pfVar25 = rightBuffer + 8;
     do {
-      pfVar3 = (float *)((longlong)pfVar25 + (longlong)afStack_880 + -(longlong)param_4);
+      pfVar3 = (float *)((longlong)pfVar25 + (longlong)afStack_880 + -(longlong)rightBuffer);
       fVar9 = pfVar3[1];
       fVar10 = pfVar3[2];
       fVar11 = pfVar3[3];
@@ -223,7 +224,7 @@ SD_WriteBinkDataToVoice(int param_1,short *param_2,float *param_3,float *param_4
       fVar13 = pfVar3[5];
       fVar14 = pfVar3[6];
       fVar15 = pfVar3[7];
-      pfVar2 = (float *)((longlong)afStack_880 + -(longlong)param_4 + 0x20 + (longlong)pfVar25);
+      pfVar2 = (float *)((longlong)afStack_880 + -(longlong)rightBuffer + 0x20 + (longlong)pfVar25);
       fVar16 = *pfVar2;
       fVar17 = pfVar2[1];
       fVar18 = pfVar2[2];
@@ -240,7 +241,8 @@ SD_WriteBinkDataToVoice(int param_1,short *param_2,float *param_3,float *param_4
       pfVar25[-3] = fVar13 * 0.5 + pfVar25[-3];
       pfVar25[-2] = fVar14 * 0.5 + pfVar25[-2];
       pfVar25[-1] = fVar15 * 0.5 + pfVar25[-1];
-      pfVar2 = (float *)((longlong)afStack_880 + (0x40 - (longlong)param_4) + (longlong)pfVar25);
+      pfVar2 = (float *)((longlong)afStack_880 + (0x40 - (longlong)rightBuffer) + (longlong)pfVar25)
+      ;
       fVar9 = *pfVar2;
       fVar10 = pfVar2[1];
       fVar11 = pfVar2[2];
@@ -257,7 +259,8 @@ SD_WriteBinkDataToVoice(int param_1,short *param_2,float *param_3,float *param_4
       pfVar25[5] = fVar21 * 0.5 + pfVar25[5];
       pfVar25[6] = fVar22 * 0.5 + pfVar25[6];
       pfVar25[7] = fVar23 * 0.5 + pfVar25[7];
-      pfVar2 = (float *)((longlong)afStack_880 + (0x60 - (longlong)param_4) + (longlong)pfVar25);
+      pfVar2 = (float *)((longlong)afStack_880 + (0x60 - (longlong)rightBuffer) + (longlong)pfVar25)
+      ;
       fVar16 = *pfVar2;
       fVar17 = pfVar2[1];
       fVar18 = pfVar2[2];
@@ -274,7 +277,8 @@ SD_WriteBinkDataToVoice(int param_1,short *param_2,float *param_3,float *param_4
       pfVar25[0xd] = fVar14 * 0.5 + pfVar25[0xd];
       pfVar25[0xe] = fVar15 * 0.5 + pfVar25[0xe];
       pfVar25[0xf] = fVar24 * 0.5 + pfVar25[0xf];
-      pfVar2 = (float *)((longlong)afStack_880 + (0x80 - (longlong)param_4) + (longlong)pfVar25);
+      pfVar2 = (float *)((longlong)afStack_880 + (0x80 - (longlong)rightBuffer) + (longlong)pfVar25)
+      ;
       fVar9 = *pfVar2;
       fVar10 = pfVar2[1];
       fVar11 = pfVar2[2];
@@ -291,7 +295,7 @@ SD_WriteBinkDataToVoice(int param_1,short *param_2,float *param_3,float *param_4
       pfVar25[0x15] = fVar21 * 0.5 + pfVar25[0x15];
       pfVar25[0x16] = fVar22 * 0.5 + pfVar25[0x16];
       pfVar25[0x17] = fVar23 * 0.5 + pfVar25[0x17];
-      pfVar2 = (float *)((longlong)local_7f0 + (0x10 - (longlong)param_4) + (longlong)pfVar25);
+      pfVar2 = (float *)((longlong)local_7f0 + (0x10 - (longlong)rightBuffer) + (longlong)pfVar25);
       fVar16 = *pfVar2;
       fVar17 = pfVar2[1];
       fVar18 = pfVar2[2];
@@ -308,7 +312,7 @@ SD_WriteBinkDataToVoice(int param_1,short *param_2,float *param_3,float *param_4
       pfVar25[0x1d] = fVar14 * 0.5 + pfVar25[0x1d];
       pfVar25[0x1e] = fVar15 * 0.5 + pfVar25[0x1e];
       pfVar25[0x1f] = fVar24 * 0.5 + pfVar25[0x1f];
-      pfVar2 = (float *)((longlong)local_7f0 + (0x30 - (longlong)param_4) + (longlong)pfVar25);
+      pfVar2 = (float *)((longlong)local_7f0 + (0x30 - (longlong)rightBuffer) + (longlong)pfVar25);
       fVar9 = *pfVar2;
       fVar10 = pfVar2[1];
       fVar11 = pfVar2[2];
@@ -325,7 +329,7 @@ SD_WriteBinkDataToVoice(int param_1,short *param_2,float *param_3,float *param_4
       pfVar25[0x25] = fVar21 * 0.5 + pfVar25[0x25];
       pfVar25[0x26] = fVar22 * 0.5 + pfVar25[0x26];
       pfVar25[0x27] = fVar23 * 0.5 + pfVar25[0x27];
-      pfVar2 = (float *)((longlong)local_7f0 + (0x50 - (longlong)param_4) + (longlong)pfVar25);
+      pfVar2 = (float *)((longlong)local_7f0 + (0x50 - (longlong)rightBuffer) + (longlong)pfVar25);
       fVar16 = *pfVar2;
       fVar17 = pfVar2[1];
       fVar18 = pfVar2[2];
@@ -403,7 +407,7 @@ SD_WriteBinkDataToVoice(int param_1,short *param_2,float *param_3,float *param_4
       pauVar26 = pauVar26 + 8;
       pauVar28 = pauVar28 + 0x10;
     } while (lVar31 != 0);
-    if (((ulonglong)param_3 & 0x1f) != 0) {
+    if (((ulonglong)leftBuffer & 0x1f) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_dsp.h",0x241,
                          ASSERT_TYPE_ASSERT,"( ( ( ( ( uintptr_t )( out ) ) & 31 ) == 0 ) )",
@@ -421,7 +425,7 @@ SD_WriteBinkDataToVoice(int param_1,short *param_2,float *param_3,float *param_4
       fVar13 = local_1060[uVar29 * 8 + 5];
       fVar14 = local_1060[uVar29 * 8 + 6];
       fVar15 = local_1060[uVar29 * 8 + 7];
-      pfVar25 = param_3 + uVar29 * 8;
+      pfVar25 = leftBuffer + uVar29 * 8;
       fVar16 = pfVar25[1];
       fVar17 = pfVar25[2];
       fVar18 = pfVar25[3];
@@ -429,7 +433,7 @@ SD_WriteBinkDataToVoice(int param_1,short *param_2,float *param_3,float *param_4
       fVar20 = pfVar25[5];
       fVar21 = pfVar25[6];
       fVar22 = pfVar25[7];
-      pfVar2 = param_3 + uVar29 * 8;
+      pfVar2 = leftBuffer + uVar29 * 8;
       *pfVar2 = local_1060[uVar29 * 8] + *pfVar25;
       pfVar2[1] = fVar9 + fVar16;
       pfVar2[2] = fVar10 + fVar17;
@@ -446,7 +450,7 @@ SD_WriteBinkDataToVoice(int param_1,short *param_2,float *param_3,float *param_4
       fVar13 = local_1060[uVar29 * 8 + 5];
       fVar14 = local_1060[uVar29 * 8 + 6];
       fVar15 = local_1060[uVar29 * 8 + 7];
-      pfVar25 = param_3 + uVar29 * 8;
+      pfVar25 = leftBuffer + uVar29 * 8;
       fVar16 = pfVar25[1];
       fVar17 = pfVar25[2];
       fVar18 = pfVar25[3];
@@ -454,7 +458,7 @@ SD_WriteBinkDataToVoice(int param_1,short *param_2,float *param_3,float *param_4
       fVar20 = pfVar25[5];
       fVar21 = pfVar25[6];
       fVar22 = pfVar25[7];
-      pfVar2 = param_3 + uVar29 * 8;
+      pfVar2 = leftBuffer + uVar29 * 8;
       *pfVar2 = local_1060[uVar29 * 8] + *pfVar25;
       pfVar2[1] = fVar9 + fVar16;
       pfVar2[2] = fVar10 + fVar17;
@@ -470,7 +474,7 @@ SD_WriteBinkDataToVoice(int param_1,short *param_2,float *param_3,float *param_4
       fVar13 = local_1060[uVar27 * 8 + 5];
       fVar14 = local_1060[uVar27 * 8 + 6];
       fVar15 = local_1060[uVar27 * 8 + 7];
-      pfVar25 = param_3 + uVar27 * 8;
+      pfVar25 = leftBuffer + uVar27 * 8;
       fVar16 = pfVar25[1];
       fVar17 = pfVar25[2];
       fVar18 = pfVar25[3];
@@ -478,7 +482,7 @@ SD_WriteBinkDataToVoice(int param_1,short *param_2,float *param_3,float *param_4
       fVar20 = pfVar25[5];
       fVar21 = pfVar25[6];
       fVar22 = pfVar25[7];
-      pfVar2 = param_3 + uVar27 * 8;
+      pfVar2 = leftBuffer + uVar27 * 8;
       *pfVar2 = local_1060[uVar27 * 8] + *pfVar25;
       pfVar2[1] = fVar9 + fVar16;
       pfVar2[2] = fVar10 + fVar17;
@@ -495,7 +499,7 @@ SD_WriteBinkDataToVoice(int param_1,short *param_2,float *param_3,float *param_4
       fVar13 = local_1060[uVar27 * 8 + 5];
       fVar14 = local_1060[uVar27 * 8 + 6];
       fVar15 = local_1060[uVar27 * 8 + 7];
-      pfVar25 = param_3 + uVar27 * 8;
+      pfVar25 = leftBuffer + uVar27 * 8;
       fVar16 = pfVar25[1];
       fVar17 = pfVar25[2];
       fVar18 = pfVar25[3];
@@ -503,7 +507,7 @@ SD_WriteBinkDataToVoice(int param_1,short *param_2,float *param_3,float *param_4
       fVar20 = pfVar25[5];
       fVar21 = pfVar25[6];
       fVar22 = pfVar25[7];
-      pfVar2 = param_3 + uVar27 * 8;
+      pfVar2 = leftBuffer + uVar27 * 8;
       *pfVar2 = local_1060[uVar27 * 8] + *pfVar25;
       pfVar2[1] = fVar9 + fVar16;
       pfVar2[2] = fVar10 + fVar17;
@@ -520,7 +524,7 @@ SD_WriteBinkDataToVoice(int param_1,short *param_2,float *param_3,float *param_4
       fVar13 = local_1060[uVar27 * 8 + 5];
       fVar14 = local_1060[uVar27 * 8 + 6];
       fVar15 = local_1060[uVar27 * 8 + 7];
-      pfVar25 = param_3 + uVar27 * 8;
+      pfVar25 = leftBuffer + uVar27 * 8;
       fVar16 = pfVar25[1];
       fVar17 = pfVar25[2];
       fVar18 = pfVar25[3];
@@ -528,7 +532,7 @@ SD_WriteBinkDataToVoice(int param_1,short *param_2,float *param_3,float *param_4
       fVar20 = pfVar25[5];
       fVar21 = pfVar25[6];
       fVar22 = pfVar25[7];
-      pfVar2 = param_3 + uVar27 * 8;
+      pfVar2 = leftBuffer + uVar27 * 8;
       *pfVar2 = local_1060[uVar27 * 8] + *pfVar25;
       pfVar2[1] = fVar9 + fVar16;
       pfVar2[2] = fVar10 + fVar17;
@@ -545,7 +549,7 @@ SD_WriteBinkDataToVoice(int param_1,short *param_2,float *param_3,float *param_4
       fVar13 = local_1060[uVar27 * 8 + 5];
       fVar14 = local_1060[uVar27 * 8 + 6];
       fVar15 = local_1060[uVar27 * 8 + 7];
-      pfVar25 = param_3 + uVar27 * 8;
+      pfVar25 = leftBuffer + uVar27 * 8;
       fVar16 = pfVar25[1];
       fVar17 = pfVar25[2];
       fVar18 = pfVar25[3];
@@ -553,7 +557,7 @@ SD_WriteBinkDataToVoice(int param_1,short *param_2,float *param_3,float *param_4
       fVar20 = pfVar25[5];
       fVar21 = pfVar25[6];
       fVar22 = pfVar25[7];
-      pfVar2 = param_3 + uVar27 * 8;
+      pfVar2 = leftBuffer + uVar27 * 8;
       *pfVar2 = local_1060[uVar27 * 8] + *pfVar25;
       pfVar2[1] = fVar9 + fVar16;
       pfVar2[2] = fVar10 + fVar17;
@@ -570,7 +574,7 @@ SD_WriteBinkDataToVoice(int param_1,short *param_2,float *param_3,float *param_4
       fVar13 = local_1060[uVar27 * 8 + 5];
       fVar14 = local_1060[uVar27 * 8 + 6];
       fVar15 = local_1060[uVar27 * 8 + 7];
-      pfVar25 = param_3 + uVar27 * 8;
+      pfVar25 = leftBuffer + uVar27 * 8;
       fVar16 = pfVar25[1];
       fVar17 = pfVar25[2];
       fVar18 = pfVar25[3];
@@ -578,7 +582,7 @@ SD_WriteBinkDataToVoice(int param_1,short *param_2,float *param_3,float *param_4
       fVar20 = pfVar25[5];
       fVar21 = pfVar25[6];
       fVar22 = pfVar25[7];
-      pfVar2 = param_3 + uVar27 * 8;
+      pfVar2 = leftBuffer + uVar27 * 8;
       *pfVar2 = local_1060[uVar27 * 8] + *pfVar25;
       pfVar2[1] = fVar9 + fVar16;
       pfVar2[2] = fVar10 + fVar17;
@@ -595,7 +599,7 @@ SD_WriteBinkDataToVoice(int param_1,short *param_2,float *param_3,float *param_4
       fVar13 = local_1060[uVar27 * 8 + 5];
       fVar14 = local_1060[uVar27 * 8 + 6];
       fVar15 = local_1060[uVar27 * 8 + 7];
-      pfVar25 = param_3 + uVar27 * 8;
+      pfVar25 = leftBuffer + uVar27 * 8;
       fVar16 = pfVar25[1];
       fVar17 = pfVar25[2];
       fVar18 = pfVar25[3];
@@ -603,7 +607,7 @@ SD_WriteBinkDataToVoice(int param_1,short *param_2,float *param_3,float *param_4
       fVar20 = pfVar25[5];
       fVar21 = pfVar25[6];
       fVar22 = pfVar25[7];
-      pfVar2 = param_3 + uVar27 * 8;
+      pfVar2 = leftBuffer + uVar27 * 8;
       *pfVar2 = local_1060[uVar27 * 8] + *pfVar25;
       pfVar2[1] = fVar9 + fVar16;
       pfVar2[2] = fVar10 + fVar17;
@@ -620,7 +624,7 @@ SD_WriteBinkDataToVoice(int param_1,short *param_2,float *param_3,float *param_4
       fVar13 = local_1060[uVar27 * 8 + 5];
       fVar14 = local_1060[uVar27 * 8 + 6];
       fVar15 = local_1060[uVar27 * 8 + 7];
-      pfVar25 = param_3 + uVar27 * 8;
+      pfVar25 = leftBuffer + uVar27 * 8;
       fVar16 = pfVar25[1];
       fVar17 = pfVar25[2];
       fVar18 = pfVar25[3];
@@ -628,7 +632,7 @@ SD_WriteBinkDataToVoice(int param_1,short *param_2,float *param_3,float *param_4
       fVar20 = pfVar25[5];
       fVar21 = pfVar25[6];
       fVar22 = pfVar25[7];
-      pfVar2 = param_3 + uVar27 * 8;
+      pfVar2 = leftBuffer + uVar27 * 8;
       *pfVar2 = local_1060[uVar27 * 8] + *pfVar25;
       pfVar2[1] = fVar9 + fVar16;
       pfVar2[2] = fVar10 + fVar17;
@@ -645,7 +649,7 @@ SD_WriteBinkDataToVoice(int param_1,short *param_2,float *param_3,float *param_4
       fVar13 = local_1060[uVar27 * 8 + 5];
       fVar14 = local_1060[uVar27 * 8 + 6];
       fVar15 = local_1060[uVar27 * 8 + 7];
-      pfVar25 = param_3 + uVar27 * 8;
+      pfVar25 = leftBuffer + uVar27 * 8;
       fVar16 = pfVar25[1];
       fVar17 = pfVar25[2];
       fVar18 = pfVar25[3];
@@ -653,7 +657,7 @@ SD_WriteBinkDataToVoice(int param_1,short *param_2,float *param_3,float *param_4
       fVar20 = pfVar25[5];
       fVar21 = pfVar25[6];
       fVar22 = pfVar25[7];
-      pfVar2 = param_3 + uVar27 * 8;
+      pfVar2 = leftBuffer + uVar27 * 8;
       *pfVar2 = local_1060[uVar27 * 8] + *pfVar25;
       pfVar2[1] = fVar9 + fVar16;
       pfVar2[2] = fVar10 + fVar17;
@@ -670,7 +674,7 @@ SD_WriteBinkDataToVoice(int param_1,short *param_2,float *param_3,float *param_4
       fVar13 = local_1060[uVar27 * 8 + 5];
       fVar14 = local_1060[uVar27 * 8 + 6];
       fVar15 = local_1060[uVar27 * 8 + 7];
-      pfVar25 = param_3 + uVar27 * 8;
+      pfVar25 = leftBuffer + uVar27 * 8;
       fVar16 = pfVar25[1];
       fVar17 = pfVar25[2];
       fVar18 = pfVar25[3];
@@ -678,7 +682,7 @@ SD_WriteBinkDataToVoice(int param_1,short *param_2,float *param_3,float *param_4
       fVar20 = pfVar25[5];
       fVar21 = pfVar25[6];
       fVar22 = pfVar25[7];
-      pfVar2 = param_3 + uVar27 * 8;
+      pfVar2 = leftBuffer + uVar27 * 8;
       *pfVar2 = local_1060[uVar27 * 8] + *pfVar25;
       pfVar2[1] = fVar9 + fVar16;
       pfVar2[2] = fVar10 + fVar17;
@@ -695,7 +699,7 @@ SD_WriteBinkDataToVoice(int param_1,short *param_2,float *param_3,float *param_4
       fVar13 = local_1060[uVar27 * 8 + 5];
       fVar14 = local_1060[uVar27 * 8 + 6];
       fVar15 = local_1060[uVar27 * 8 + 7];
-      pfVar25 = param_3 + uVar27 * 8;
+      pfVar25 = leftBuffer + uVar27 * 8;
       fVar16 = pfVar25[1];
       fVar17 = pfVar25[2];
       fVar18 = pfVar25[3];
@@ -703,7 +707,7 @@ SD_WriteBinkDataToVoice(int param_1,short *param_2,float *param_3,float *param_4
       fVar20 = pfVar25[5];
       fVar21 = pfVar25[6];
       fVar22 = pfVar25[7];
-      pfVar2 = param_3 + uVar27 * 8;
+      pfVar2 = leftBuffer + uVar27 * 8;
       *pfVar2 = local_1060[uVar27 * 8] + *pfVar25;
       pfVar2[1] = fVar9 + fVar16;
       pfVar2[2] = fVar10 + fVar17;
@@ -720,7 +724,7 @@ SD_WriteBinkDataToVoice(int param_1,short *param_2,float *param_3,float *param_4
       fVar13 = local_1060[uVar27 * 8 + 5];
       fVar14 = local_1060[uVar27 * 8 + 6];
       fVar15 = local_1060[uVar27 * 8 + 7];
-      pfVar25 = param_3 + uVar27 * 8;
+      pfVar25 = leftBuffer + uVar27 * 8;
       fVar16 = pfVar25[1];
       fVar17 = pfVar25[2];
       fVar18 = pfVar25[3];
@@ -728,7 +732,7 @@ SD_WriteBinkDataToVoice(int param_1,short *param_2,float *param_3,float *param_4
       fVar20 = pfVar25[5];
       fVar21 = pfVar25[6];
       fVar22 = pfVar25[7];
-      pfVar2 = param_3 + uVar27 * 8;
+      pfVar2 = leftBuffer + uVar27 * 8;
       *pfVar2 = local_1060[uVar27 * 8] + *pfVar25;
       pfVar2[1] = fVar9 + fVar16;
       pfVar2[2] = fVar10 + fVar17;
@@ -745,7 +749,7 @@ SD_WriteBinkDataToVoice(int param_1,short *param_2,float *param_3,float *param_4
       fVar13 = local_1060[uVar27 * 8 + 5];
       fVar14 = local_1060[uVar27 * 8 + 6];
       fVar15 = local_1060[uVar27 * 8 + 7];
-      pfVar25 = param_3 + uVar27 * 8;
+      pfVar25 = leftBuffer + uVar27 * 8;
       fVar16 = pfVar25[1];
       fVar17 = pfVar25[2];
       fVar18 = pfVar25[3];
@@ -753,7 +757,7 @@ SD_WriteBinkDataToVoice(int param_1,short *param_2,float *param_3,float *param_4
       fVar20 = pfVar25[5];
       fVar21 = pfVar25[6];
       fVar22 = pfVar25[7];
-      pfVar2 = param_3 + uVar27 * 8;
+      pfVar2 = leftBuffer + uVar27 * 8;
       *pfVar2 = local_1060[uVar27 * 8] + *pfVar25;
       pfVar2[1] = fVar9 + fVar16;
       pfVar2[2] = fVar10 + fVar17;
@@ -770,7 +774,7 @@ SD_WriteBinkDataToVoice(int param_1,short *param_2,float *param_3,float *param_4
       fVar13 = local_1060[uVar27 * 8 + 5];
       fVar14 = local_1060[uVar27 * 8 + 6];
       fVar15 = local_1060[uVar27 * 8 + 7];
-      pfVar25 = param_3 + uVar27 * 8;
+      pfVar25 = leftBuffer + uVar27 * 8;
       fVar16 = pfVar25[1];
       fVar17 = pfVar25[2];
       fVar18 = pfVar25[3];
@@ -778,7 +782,7 @@ SD_WriteBinkDataToVoice(int param_1,short *param_2,float *param_3,float *param_4
       fVar20 = pfVar25[5];
       fVar21 = pfVar25[6];
       fVar22 = pfVar25[7];
-      pfVar2 = param_3 + uVar27 * 8;
+      pfVar2 = leftBuffer + uVar27 * 8;
       *pfVar2 = local_1060[uVar27 * 8] + *pfVar25;
       pfVar2[1] = fVar9 + fVar16;
       pfVar2[2] = fVar10 + fVar17;
@@ -794,7 +798,7 @@ SD_WriteBinkDataToVoice(int param_1,short *param_2,float *param_3,float *param_4
       fVar13 = local_1060[uVar30 * 8 + 5];
       fVar14 = local_1060[uVar30 * 8 + 6];
       fVar15 = local_1060[uVar30 * 8 + 7];
-      pfVar25 = param_3 + uVar30 * 8;
+      pfVar25 = leftBuffer + uVar30 * 8;
       fVar16 = pfVar25[1];
       fVar17 = pfVar25[2];
       fVar18 = pfVar25[3];
@@ -802,7 +806,7 @@ SD_WriteBinkDataToVoice(int param_1,short *param_2,float *param_3,float *param_4
       fVar20 = pfVar25[5];
       fVar21 = pfVar25[6];
       fVar22 = pfVar25[7];
-      pfVar2 = param_3 + uVar30 * 8;
+      pfVar2 = leftBuffer + uVar30 * 8;
       *pfVar2 = local_1060[uVar30 * 8] + *pfVar25;
       pfVar2[1] = fVar9 + fVar16;
       pfVar2[2] = fVar10 + fVar17;
@@ -814,7 +818,7 @@ SD_WriteBinkDataToVoice(int param_1,short *param_2,float *param_3,float *param_4
       uVar1 = uVar32 + 0xe;
       uVar32 = uVar32 + 0x10;
     } while (uVar1 < 0x20);
-    SND_DspSum(0x100,local_c60,param_4);
+    SND_DspSum(0x100,local_c60,rightBuffer);
   }
   return;
 }
@@ -843,26 +847,26 @@ int __cdecl AllocVoice(void)
 
 // 1426FCFE0  ConsumeCircBufData  (snd/sd_bink.cpp:96)
 
-bool __cdecl ConsumeCircBufData(SDBinkCircularBuffer *param_1,int param_2,void *param_3)
+bool __cdecl ConsumeCircBufData(SDBinkCircularBuffer *circ,int count,void *outputBuffer)
 
 {
   long *plVar1;
   uint uVar2;
   int iVar3;
   
-  plVar1 = &param_1->count;
-  if (param_1->count < param_2) {
+  plVar1 = &circ->count;
+  if (circ->count < count) {
     return false;
   }
-  uVar2 = param_1->tail;
-  if (0x2ee00 - (ulonglong)uVar2 < (ulonglong)(longlong)param_2) {
+  uVar2 = circ->tail;
+  if (0x2ee00 - (ulonglong)uVar2 < (ulonglong)(longlong)count) {
     iVar3 = 0x2ee00 - uVar2;
-    memcpy(param_3,param_1->buffer + uVar2,(longlong)iVar3);
-    memcpy((void *)((longlong)iVar3 + (longlong)param_3),param_1->buffer,(longlong)(param_2 - iVar3)
+    memcpy(outputBuffer,circ->buffer + uVar2,(longlong)iVar3);
+    memcpy((void *)((longlong)iVar3 + (longlong)outputBuffer),circ->buffer,(longlong)(count - iVar3)
           );
   }
   else {
-    memcpy(param_3,param_1->buffer + uVar2,(longlong)param_2);
+    memcpy(outputBuffer,circ->buffer + uVar2,(longlong)count);
   }
   if (((ulonglong)plVar1 & 3) != 0) {
                     /* WARNING: Subroutine does not return */
@@ -871,9 +875,9 @@ bool __cdecl ConsumeCircBufData(SDBinkCircularBuffer *param_1,int param_2,void *
                        "( addend ) = %p");
   }
   LOCK();
-  *plVar1 = *plVar1 - param_2;
+  *plVar1 = *plVar1 - count;
   UNLOCK();
-  param_1->tail = (param_1->tail + param_2) % 0x2ee00;
+  circ->tail = (circ->tail + count) % 0x2ee00;
   return true;
 }
 
@@ -893,7 +897,7 @@ MonoFrame * __thiscall SD_DSP::MonoFrame::MonoFrame(MonoFrame *this)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __cdecl SD_MixBinkAsVoice(float *param_1,float *param_2,uint param_3)
+bool __cdecl SD_MixBinkAsVoice(float *leftBuffer,float *rightBuffer,uint frameCount)
 
 {
   bool bVar1;
@@ -918,7 +922,7 @@ bool __cdecl SD_MixBinkAsVoice(float *param_1,float *param_2,uint param_3)
           return false;
         }
         if ((uint)(((ulonglong)(longlong)*plVar4 >> 1) / (ulonglong)(longlong)plVar4[-0x48]) <
-            param_3) {
+            frameCount) {
           return false;
         }
         iVar6 = iVar6 + 1;
@@ -932,7 +936,7 @@ bool __cdecl SD_MixBinkAsVoice(float *param_1,float *param_2,uint param_3)
         if ((((SDBinkVoiceInstance *)(piVar2 + -1))->inUse != false) &&
            (bVar1 = ConsumeCircBufData((SDBinkCircularBuffer *)(piVar2 + 0x46),*piVar2 << 9,
                                        local_440), bVar1)) {
-          SD_WriteBinkDataToVoice(*piVar2,local_440,param_1,param_2,param_3);
+          SD_WriteBinkDataToVoice(*piVar2,local_440,leftBuffer,rightBuffer,frameCount);
         }
         uVar3 = uVar3 + 1;
         piVar2 = piVar2 + 0xbbca;
@@ -1001,27 +1005,27 @@ void __cdecl SD_BinkResetBuffer(void)
 /* WARNING: Removing unreachable block (ram,0x0001426fe70e) */
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 
-bool __cdecl SoundCallback(SequentialBufferRefType<SD_DSP::AtmosFrame,256> *param_1)
+bool __cdecl SoundCallback(SequentialBufferRefType<SD_DSP::AtmosFrame,256> *destination)
 
 {
   undefined1 auVar1 [16];
   undefined1 auVar2 [16];
   bool bVar3;
-  ConstSampleBufferRefType<256> *pCVar4;
-  MonoFrame *pMVar5;
+  ConstSampleBufferRefType<256> *incoming;
+  MonoFrame *pMVar4;
   StereoFrame *this;
-  uint uVar6;
-  undefined1 (*pauVar7) [16];
-  longlong lVar8;
-  short *psVar9;
-  longlong *plVar10;
-  bool *pbVar11;
-  float *pfVar12;
-  uint uVar13;
-  ConstSampleBufferRefType<256> CVar14;
-  int iVar15;
-  ConstSampleBufferRefType<256> CVar16;
-  float fVar17;
+  uint uVar5;
+  undefined1 (*pauVar6) [16];
+  longlong lVar7;
+  short *psVar8;
+  longlong *plVar9;
+  bool *pbVar10;
+  float *startGains;
+  uint uVar11;
+  ConstSampleBufferRefType<256> endGains;
+  int iVar12;
+  ConstSampleBufferRefType<256> CVar13;
+  float fVar14;
   undefined1 in_ZMM7 [64];
   undefined1 auStackY_1138 [32];
   uint local_1100;
@@ -1042,127 +1046,127 @@ bool __cdecl SoundCallback(SequentialBufferRefType<SD_DSP::AtmosFrame,256> *para
   local_60 = 0xfffffffffffffffe;
   local_48 = in_ZMM7._0_16_;
   local_80 = __security_cookie ^ (ulonglong)auStackY_1138;
-  iVar15 = 0;
+  iVar12 = 0;
   if (s_onOff) {
-    uVar13 = 0;
-    pbVar11 = &s_binkVoices[0].needsReset;
+    uVar11 = 0;
+    pbVar10 = &s_binkVoices[0].needsReset;
     do {
-      if (((((SDBinkVoiceInstance *)(pbVar11 + -0x11))->inUse != false) && (pbVar11[-1] == false))
-         && (*pbVar11 == false)) {
-        if (*(int *)(pbVar11 + -5) == 0) {
+      if (((((SDBinkVoiceInstance *)(pbVar10 + -0x11))->inUse != false) && (pbVar10[-1] == false))
+         && (*pbVar10 == false)) {
+        if (*(int *)(pbVar10 + -5) == 0) {
           return false;
         }
-        if ((uint)(((ulonglong)(longlong)*(int *)(pbVar11 + 0x113) >> 1) /
-                  (ulonglong)(longlong)*(int *)(pbVar11 + -0xd)) < 0x100) {
+        if ((uint)(((ulonglong)(longlong)*(int *)(pbVar10 + 0x113) >> 1) /
+                  (ulonglong)(longlong)*(int *)(pbVar10 + -0xd)) < 0x100) {
           return false;
         }
-        iVar15 = iVar15 + 1;
+        iVar12 = iVar12 + 1;
       }
-      uVar13 = uVar13 + 1;
-      pbVar11 = pbVar11 + 0x2ef28;
-    } while (uVar13 < 5);
-    if (iVar15 != 0) {
+      uVar11 = uVar11 + 1;
+      pbVar10 = pbVar10 + 0x2ef28;
+    } while (uVar11 < 5);
+    if (iVar12 != 0) {
       local_1100 = 0;
       local_10e8.data = s_binkVoices[0].pan;
-      fVar17 = 3.051851e-05;
-      local_10e0 = param_1;
+      fVar14 = 3.051851e-05;
+      local_10e0 = destination;
       do {
-        CVar14.data = local_10e8.data;
-        CVar16.data = CVar14.data;
+        endGains.data = local_10e8.data;
+        CVar13.data = endGains.data;
         if ((((SDBinkVoiceInstance *)(local_10e8.data + -0x27))->inUse != false) &&
            (bVar3 = ConsumeCircBufData((SDBinkCircularBuffer *)(local_10e8.data + 0x20),
                                        (int)local_10e8.data[-0x26] << 9,local_480), bVar3)) {
-          if (CVar14.data[-0x26] == 1.4013e-45) {
-            pMVar5 = local_1080;
-            lVar8 = 0x100;
+          if (endGains.data[-0x26] == 1.4013e-45) {
+            pMVar4 = local_1080;
+            lVar7 = 0x100;
             do {
-              SD_DSP::MonoFrame::MonoFrame(pMVar5);
-              pMVar5 = pMVar5 + 1;
-              lVar8 = lVar8 + -1;
-            } while (lVar8 != 0);
-            pMVar5 = local_1080;
-            psVar9 = local_480;
-            lVar8 = 0x100;
+              SD_DSP::MonoFrame::MonoFrame(pMVar4);
+              pMVar4 = pMVar4 + 1;
+              lVar7 = lVar7 + -1;
+            } while (lVar7 != 0);
+            pMVar4 = local_1080;
+            psVar8 = local_480;
+            lVar7 = 0x100;
             do {
-              if (psVar9 == (short *)0x0) {
+              if (psVar8 == (short *)0x0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_dsp_transpose.h",
                                    0x1d,ASSERT_TYPE_ASSERT,"(in != nullptr)","%s");
               }
-              if (pMVar5 == (MonoFrame *)0x0) {
+              if (pMVar4 == (MonoFrame *)0x0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_dsp_transpose.h",
                                    0x23,ASSERT_TYPE_ASSERT,"(outChannel != nullptr)","%s");
               }
-              pMVar5->val = (float)(int)*psVar9 * fVar17;
-              pMVar5 = pMVar5 + 1;
-              psVar9 = psVar9 + 1;
-              lVar8 = lVar8 + -1;
-            } while (lVar8 != 0);
+              pMVar4->val = (float)(int)*psVar8 * fVar14;
+              pMVar4 = pMVar4 + 1;
+              psVar8 = psVar8 + 1;
+              lVar7 = lVar7 + -1;
+            } while (lVar7 != 0);
             local_10e8.data = &local_1080[0].val;
-            pfVar12 = CVar14.data + -0x20;
-            pCVar4 = &local_10e8;
+            startGains = endGains.data + -0x20;
+            incoming = &local_10e8;
           }
           else {
-            if (CVar14.data[-0x26] != 2.8026e-45) {
+            if (endGains.data[-0x26] != 2.8026e-45) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_bink.cpp",0xee,
                                  ASSERT_TYPE_ASSERT,"(voice->numChannels == 2)","%s");
             }
             this = local_c80;
-            lVar8 = 0x100;
+            lVar7 = 0x100;
             do {
               SD_DSP::StereoFrame::StereoFrame(this);
-              CVar16.data = local_10e8.data;
+              CVar13.data = local_10e8.data;
               auVar1 = ___xmm_00000000000000080000000000000008;
               this = this + 1;
-              lVar8 = lVar8 + -1;
-            } while (lVar8 != 0);
-            uVar13 = 0;
-            pauVar7 = local_10a0;
+              lVar7 = lVar7 + -1;
+            } while (lVar7 != 0);
+            uVar11 = 0;
+            pauVar6 = local_10a0;
             do {
-              if (local_c80[0].val + (uVar13 << 8) == (float *)0x0) {
+              if (local_c80[0].val + (uVar11 << 8) == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_dsp_core.h",0x1c4,
                                    ASSERT_TYPE_ASSERT,"(in != nullptr)","%s");
               }
-              *(float **)*pauVar7 = local_c80[0].val + (uVar13 << 8);
-              uVar13 = uVar13 + 1;
-              pauVar7 = (undefined1 (*) [16])(*pauVar7 + 8);
-            } while (uVar13 < 2);
+              *(float **)*pauVar6 = local_c80[0].val + (uVar11 << 8);
+              uVar11 = uVar11 + 1;
+              pauVar6 = (undefined1 (*) [16])(*pauVar6 + 8);
+            } while (uVar11 < 2);
             local_10c0._0_16_ = local_10a0[0];
             auVar2 = local_10c0._0_16_;
             local_10d0 = local_10a0[0];
-            psVar9 = local_480;
+            psVar8 = local_480;
             local_10f0.data = (float *)&DAT_00000080;
             do {
-              if (psVar9 == (short *)0x0) {
+              if (psVar8 == (short *)0x0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_dsp_transpose.h",
                                    0x1d,ASSERT_TYPE_ASSERT,"(in != nullptr)","%s");
               }
-              uVar13 = 0;
+              uVar11 = 0;
               local_10f8.data = local_10f8.data & 0xffffffff00000000;
-              lVar8 = 0;
+              lVar7 = 0;
               do {
-                uVar6 = 0;
-                plVar10 = (longlong *)local_10d0;
+                uVar5 = 0;
+                plVar9 = (longlong *)local_10d0;
                 do {
-                  if (*plVar10 == 0) {
+                  if (*plVar9 == 0) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_dsp_transpose.h"
                                        ,0x23,ASSERT_TYPE_ASSERT,"(outChannel != nullptr)","%s");
                   }
-                  *(float *)(lVar8 + *plVar10) = (float)(int)psVar9[uVar13 * 2 + uVar6] * fVar17;
-                  uVar6 = uVar6 + 1;
-                  plVar10 = plVar10 + 1;
-                } while (uVar6 < 2);
-                uVar13 = (uint)local_10f8.data + 1;
-                local_10f8.data._0_4_ = uVar13;
-                lVar8 = lVar8 + 4;
-              } while (uVar13 < 2);
+                  *(float *)(lVar7 + *plVar9) = (float)(int)psVar8[uVar11 * 2 + uVar5] * fVar14;
+                  uVar5 = uVar5 + 1;
+                  plVar9 = plVar9 + 1;
+                } while (uVar5 < 2);
+                uVar11 = (uint)local_10f8.data + 1;
+                local_10f8.data._0_4_ = uVar11;
+                lVar7 = lVar7 + 4;
+              } while (uVar11 < 2);
               local_10d0 = vpaddq_avx(auVar1,local_10d0);
-              psVar9 = psVar9 + 4;
+              psVar8 = psVar8 + 4;
               local_10f0.data = local_10f0.data + -1;
             } while (local_10f0.data != (float *)0x0);
             local_10c0._0_8_ = local_10a0[0]._0_8_;
@@ -1171,31 +1175,31 @@ bool __cdecl SoundCallback(SequentialBufferRefType<SD_DSP::AtmosFrame,256> *para
             SD_DSP::SequentialBufferRefType<SD_DSP::AtmosFrame,256>::MatrixSum
                       (local_10e0,&local_10f0,local_10e8.data + -0x20,local_10e8.data);
             local_10f8.data = (float *)local_10c0._8_8_;
-            pfVar12 = CVar16.data + -0x10;
-            CVar14.data = CVar16.data + 0x10;
-            pCVar4 = &local_10f8;
+            startGains = CVar13.data + -0x10;
+            endGains.data = CVar13.data + 0x10;
+            incoming = &local_10f8;
           }
           SD_DSP::SequentialBufferRefType<SD_DSP::AtmosFrame,256>::MatrixSum
-                    (local_10e0,pCVar4,pfVar12,CVar14.data);
+                    (local_10e0,incoming,startGains,endGains.data);
         }
-        *(undefined8 *)(CVar16.data + -0x20) = *(undefined8 *)CVar16.data;
-        *(undefined8 *)(CVar16.data + -0x1e) = *(undefined8 *)(CVar16.data + 2);
-        *(undefined8 *)(CVar16.data + -0x1c) = *(undefined8 *)(CVar16.data + 4);
-        *(undefined8 *)(CVar16.data + -0x1a) = *(undefined8 *)(CVar16.data + 6);
-        *(undefined8 *)(CVar16.data + -0x18) = *(undefined8 *)(CVar16.data + 8);
-        *(undefined8 *)(CVar16.data + -0x16) = *(undefined8 *)(CVar16.data + 10);
-        *(undefined8 *)(CVar16.data + -0x14) = *(undefined8 *)(CVar16.data + 0xc);
-        *(undefined8 *)(CVar16.data + -0x12) = *(undefined8 *)(CVar16.data + 0xe);
-        *(undefined8 *)(CVar16.data + -0x10) = *(undefined8 *)(CVar16.data + 0x10);
-        *(undefined8 *)(CVar16.data + -0xe) = *(undefined8 *)(CVar16.data + 0x12);
-        *(undefined8 *)(CVar16.data + -0xc) = *(undefined8 *)(CVar16.data + 0x14);
-        *(undefined8 *)(CVar16.data + -10) = *(undefined8 *)(CVar16.data + 0x16);
-        *(undefined8 *)(CVar16.data + -8) = *(undefined8 *)(CVar16.data + 0x18);
-        *(undefined8 *)(CVar16.data + -6) = *(undefined8 *)(CVar16.data + 0x1a);
-        *(undefined8 *)(CVar16.data + -4) = *(undefined8 *)(CVar16.data + 0x1c);
-        *(undefined8 *)(CVar16.data + -2) = *(undefined8 *)(CVar16.data + 0x1e);
+        *(undefined8 *)(CVar13.data + -0x20) = *(undefined8 *)CVar13.data;
+        *(undefined8 *)(CVar13.data + -0x1e) = *(undefined8 *)(CVar13.data + 2);
+        *(undefined8 *)(CVar13.data + -0x1c) = *(undefined8 *)(CVar13.data + 4);
+        *(undefined8 *)(CVar13.data + -0x1a) = *(undefined8 *)(CVar13.data + 6);
+        *(undefined8 *)(CVar13.data + -0x18) = *(undefined8 *)(CVar13.data + 8);
+        *(undefined8 *)(CVar13.data + -0x16) = *(undefined8 *)(CVar13.data + 10);
+        *(undefined8 *)(CVar13.data + -0x14) = *(undefined8 *)(CVar13.data + 0xc);
+        *(undefined8 *)(CVar13.data + -0x12) = *(undefined8 *)(CVar13.data + 0xe);
+        *(undefined8 *)(CVar13.data + -0x10) = *(undefined8 *)(CVar13.data + 0x10);
+        *(undefined8 *)(CVar13.data + -0xe) = *(undefined8 *)(CVar13.data + 0x12);
+        *(undefined8 *)(CVar13.data + -0xc) = *(undefined8 *)(CVar13.data + 0x14);
+        *(undefined8 *)(CVar13.data + -10) = *(undefined8 *)(CVar13.data + 0x16);
+        *(undefined8 *)(CVar13.data + -8) = *(undefined8 *)(CVar13.data + 0x18);
+        *(undefined8 *)(CVar13.data + -6) = *(undefined8 *)(CVar13.data + 0x1a);
+        *(undefined8 *)(CVar13.data + -4) = *(undefined8 *)(CVar13.data + 0x1c);
+        *(undefined8 *)(CVar13.data + -2) = *(undefined8 *)(CVar13.data + 0x1e);
         local_1100 = local_1100 + 1;
-        local_10e8.data = CVar16.data + 0xbbca;
+        local_10e8.data = CVar13.data + 0xbbca;
         if (4 < local_1100) {
           return true;
         }
@@ -1209,23 +1213,23 @@ bool __cdecl SoundCallback(SequentialBufferRefType<SD_DSP::AtmosFrame,256> *para
 
 // 1426FD3C0  GetSDBinkContext  (snd/sd_bink.cpp:326)
 
-SDBinkContext * __cdecl GetSDBinkContext(BINKSND *param_1)
+SDBinkContext * __cdecl GetSDBinkContext(BINKSND *bs)
 
 {
   SDBinkContext *pSVar1;
   
-  if (param_1 == (BINKSND *)0x0) {
+  if (bs == (BINKSND *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_bink.cpp",0x147,
                        ASSERT_TYPE_ASSERT,"(bs)","%s");
   }
-  if (param_1 == (BINKSND *)0xffffffffffffff94) {
+  if (bs == (BINKSND *)0xffffffffffffff94) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_bink.cpp",0x149,
                        ASSERT_TYPE_ASSERT,"(ptr)","%s");
   }
-  pSVar1 = (SDBinkContext *)((ulonglong)(param_1->snddata + 7) & 0xfffffffffffffff8);
-  if (0x100 < (ulonglong)((longlong)pSVar1 + (-0x5c - (longlong)param_1))) {
+  pSVar1 = (SDBinkContext *)((ulonglong)(bs->snddata + 7) & 0xfffffffffffffff8);
+  if (0x100 < (ulonglong)((longlong)pSVar1 + (-0x5c - (longlong)bs))) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_bink.cpp",0x14e,
                        ASSERT_TYPE_ASSERT,
@@ -1238,7 +1242,7 @@ SDBinkContext * __cdecl GetSDBinkContext(BINKSND *param_1)
 
 // 1426FD620  Ready  (snd/sd_bink.cpp:342)
 
-int __cdecl Ready(BINKSND *param_1)
+int __cdecl Ready(BINKSND *bs)
 
 {
   int iVar1;
@@ -1246,15 +1250,15 @@ int __cdecl Ready(BINKSND *param_1)
   int iVar3;
   uint uVar4;
   
-  pSVar2 = GetSDBinkContext(param_1);
+  pSVar2 = GetSDBinkContext(bs);
   iVar1 = pSVar2->voiceIndex;
-  if ((s_binkVoices[iVar1].paused == false) && (param_1->OnOff != 0)) {
+  if ((s_binkVoices[iVar1].paused == false) && (bs->OnOff != 0)) {
     iVar3 = s_binkVoices[iVar1].numChannels * 96000;
     if (s_binkVoices[iVar1].needsReset == false) {
       if (iVar3 - s_binkVoices[iVar1].buffer.count < s_binkVoices[iVar1].chunkSize) {
         if (s_binkVoices[iVar1].buffer.count < s_binkVoices[iVar1].preloadsize) {
           s_binkVoices[iVar1].status = 0;
-          param_1->SoundDroppedOut = 1;
+          bs->SoundDroppedOut = 1;
         }
         goto LAB_1426fd6e8;
       }
@@ -1282,21 +1286,21 @@ LAB_1426fd6e8:
 
 // 1426FD4E0  Lock  (snd/sd_bink.cpp:387)
 
-int __cdecl Lock(BINKSND *param_1,uchar **param_2,uint *param_3)
+int __cdecl Lock(BINKSND *bs,uchar **addr,uint *len)
 
 {
   SDBinkContext *pSVar1;
   uint uVar2;
   longlong lVar3;
   
-  pSVar1 = GetSDBinkContext(param_1);
+  pSVar1 = GetSDBinkContext(bs);
   lVar3 = (longlong)pSVar1->voiceIndex;
-  *param_2 = (uchar *)((ulonglong)s_binkVoices[lVar3].buffer.head + lVar3 * 0x2ef28 + 0x155b2e3b8);
+  *addr = (uchar *)((ulonglong)s_binkVoices[lVar3].buffer.head + lVar3 * 0x2ef28 + 0x155b2e3b8);
   uVar2 = 0x2ee00 - s_binkVoices[lVar3].buffer.head;
   if (s_binkVoices[lVar3].chunkSize < (int)uVar2) {
     uVar2 = s_binkVoices[lVar3].chunkSize;
   }
-  *param_3 = uVar2;
+  *len = uVar2;
   return 1;
 }
 
@@ -1305,14 +1309,14 @@ int __cdecl Lock(BINKSND *param_1,uchar **param_2,uint *param_3)
 
 /* WARNING: Removing unreachable block (ram,0x0001426fed07) */
 
-int __cdecl Unlock(BINKSND *param_1,uint param_2)
+int __cdecl Unlock(BINKSND *bs,uint filled)
 
 {
   long *plVar1;
   int iVar2;
   SDBinkContext *pSVar3;
   
-  pSVar3 = GetSDBinkContext(param_1);
+  pSVar3 = GetSDBinkContext(bs);
   iVar2 = pSVar3->voiceIndex;
   if ((s_binkVoices[iVar2].status == 0) &&
      (s_binkVoices[iVar2].preloadsize < s_binkVoices[iVar2].buffer.count)) {
@@ -1320,16 +1324,16 @@ int __cdecl Unlock(BINKSND *param_1,uint param_2)
   }
   plVar1 = &s_binkVoices[iVar2].buffer.count;
   LOCK();
-  *plVar1 = *plVar1 + param_2;
+  *plVar1 = *plVar1 + filled;
   UNLOCK();
-  s_binkVoices[iVar2].buffer.head = (s_binkVoices[iVar2].buffer.head + param_2) % 0x2ee00;
+  s_binkVoices[iVar2].buffer.head = (s_binkVoices[iVar2].buffer.head + filled) % 0x2ee00;
   return 1;
 }
 
 
 // 1426FEDC0  Volume  (snd/sd_bink.cpp:425)
 
-void __cdecl Volume(BINKSND *param_1,int param_2)
+void __cdecl Volume(BINKSND *bs,int volume)
 
 {
                     /* WARNING: Subroutine does not return */
@@ -1340,7 +1344,7 @@ void __cdecl Volume(BINKSND *param_1,int param_2)
 
 // 1426FD560  Pan  (snd/sd_bink.cpp:432)
 
-void __cdecl Pan(BINKSND *param_1,int param_2)
+void __cdecl Pan(BINKSND *bs,int pan)
 
 {
                     /* WARNING: Subroutine does not return */
@@ -1352,79 +1356,79 @@ void __cdecl Pan(BINKSND *param_1,int param_2)
 // 1426FE300  SetOnOff  (snd/sd_bink.cpp:439)
 // global s_onOff 155c18e58 HighGlobal bool (1)
 
-int __cdecl SetOnOff(BINKSND *param_1,int param_2)
+int __cdecl SetOnOff(BINKSND *bs,int status)
 
 {
-  param_1->OnOff = param_2;
-  s_onOff = param_2 != 0;
+  bs->OnOff = status;
+  s_onOff = status != 0;
   return 1;
 }
 
 
 // 1426FD5B0  Pause  (snd/sd_bink.cpp:449)
 
-int __cdecl Pause(BINKSND *param_1,int param_2)
+int __cdecl Pause(BINKSND *bs,int status)
 
 {
   SDBinkContext *pSVar1;
   longlong lVar2;
   
-  pSVar1 = GetSDBinkContext(param_1);
+  pSVar1 = GetSDBinkContext(bs);
   lVar2 = (longlong)pSVar1->voiceIndex;
-  if (param_2 == -1) {
+  if (status == -1) {
     s_binkVoices[lVar2].buffer.count = 0;
     s_binkVoices[lVar2].buffer.head = 0;
     s_binkVoices[lVar2].buffer.tail = 0;
     s_binkVoices[lVar2].status = 0;
   }
-  *(bool *)(lVar2 * 0x2ef28 + 0x155b2e2a0) = param_2 != 0;
+  *(bool *)(lVar2 * 0x2ef28 + 0x155b2e2a0) = status != 0;
   return 1;
 }
 
 
 // 1426FEAD0  SpeakerVolumes  (snd/sd_bink.cpp:471)
 
-void __cdecl SpeakerVolumes(BINKSND *param_1,float *param_2,uint param_3)
+void __cdecl SpeakerVolumes(BINKSND *bs,float *volumes,uint total)
 
 {
   int iVar1;
   SDBinkContext *pSVar2;
   
-  pSVar2 = GetSDBinkContext(param_1);
+  pSVar2 = GetSDBinkContext(bs);
   iVar1 = pSVar2->voiceIndex;
-  if (param_3 != 8) {
+  if (total != 8) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_bink.cpp",0x1df,
                        ASSERT_TYPE_ASSERT,"(total == 8)","%s");
   }
-  s_binkVoices[iVar1].pan[0] = *param_2;
-  s_binkVoices[iVar1].pan[0x10] = param_2[1];
-  s_binkVoices[iVar1].pan[1] = param_2[(uint)s_binkVoices[iVar1].numChannels];
-  s_binkVoices[iVar1].pan[0x11] = param_2[s_binkVoices[iVar1].numChannels + 1];
-  s_binkVoices[iVar1].pan[2] = param_2[(uint)(s_binkVoices[iVar1].numChannels * 2)];
-  s_binkVoices[iVar1].pan[0x12] = param_2[s_binkVoices[iVar1].numChannels * 2 + 1];
-  s_binkVoices[iVar1].pan[3] = param_2[(uint)(s_binkVoices[iVar1].numChannels * 3)];
-  s_binkVoices[iVar1].pan[0x13] = param_2[s_binkVoices[iVar1].numChannels * 3 + 1];
-  s_binkVoices[iVar1].pan[4] = param_2[(uint)(s_binkVoices[iVar1].numChannels << 2)];
-  s_binkVoices[iVar1].pan[0x14] = param_2[s_binkVoices[iVar1].numChannels * 4 + 1];
-  s_binkVoices[iVar1].pan[5] = param_2[(uint)(s_binkVoices[iVar1].numChannels * 5)];
-  s_binkVoices[iVar1].pan[0x15] = param_2[s_binkVoices[iVar1].numChannels * 5 + 1];
-  s_binkVoices[iVar1].pan[6] = param_2[(uint)(s_binkVoices[iVar1].numChannels * 6)];
-  s_binkVoices[iVar1].pan[0x16] = param_2[s_binkVoices[iVar1].numChannels * 6 + 1];
-  s_binkVoices[iVar1].pan[7] = param_2[(uint)(s_binkVoices[iVar1].numChannels * 7)];
-  s_binkVoices[iVar1].pan[0x17] = param_2[s_binkVoices[iVar1].numChannels * 7 + 1];
+  s_binkVoices[iVar1].pan[0] = *volumes;
+  s_binkVoices[iVar1].pan[0x10] = volumes[1];
+  s_binkVoices[iVar1].pan[1] = volumes[(uint)s_binkVoices[iVar1].numChannels];
+  s_binkVoices[iVar1].pan[0x11] = volumes[s_binkVoices[iVar1].numChannels + 1];
+  s_binkVoices[iVar1].pan[2] = volumes[(uint)(s_binkVoices[iVar1].numChannels * 2)];
+  s_binkVoices[iVar1].pan[0x12] = volumes[s_binkVoices[iVar1].numChannels * 2 + 1];
+  s_binkVoices[iVar1].pan[3] = volumes[(uint)(s_binkVoices[iVar1].numChannels * 3)];
+  s_binkVoices[iVar1].pan[0x13] = volumes[s_binkVoices[iVar1].numChannels * 3 + 1];
+  s_binkVoices[iVar1].pan[4] = volumes[(uint)(s_binkVoices[iVar1].numChannels << 2)];
+  s_binkVoices[iVar1].pan[0x14] = volumes[s_binkVoices[iVar1].numChannels * 4 + 1];
+  s_binkVoices[iVar1].pan[5] = volumes[(uint)(s_binkVoices[iVar1].numChannels * 5)];
+  s_binkVoices[iVar1].pan[0x15] = volumes[s_binkVoices[iVar1].numChannels * 5 + 1];
+  s_binkVoices[iVar1].pan[6] = volumes[(uint)(s_binkVoices[iVar1].numChannels * 6)];
+  s_binkVoices[iVar1].pan[0x16] = volumes[s_binkVoices[iVar1].numChannels * 6 + 1];
+  s_binkVoices[iVar1].pan[7] = volumes[(uint)(s_binkVoices[iVar1].numChannels * 7)];
+  s_binkVoices[iVar1].pan[0x17] = volumes[s_binkVoices[iVar1].numChannels * 7 + 1];
   return;
 }
 
 
 // 1426FCFA0  Close  (snd/sd_bink.cpp:490)
 
-void __cdecl Close(BINKSND *param_1)
+void __cdecl Close(BINKSND *bs)
 
 {
   SDBinkContext *pSVar1;
   
-  pSVar1 = GetSDBinkContext(param_1);
+  pSVar1 = GetSDBinkContext(bs);
   SD_SetAuxCallback((_func___cdecl_bool_SequentialBufferRefType<SD_DSP::AtmosFrame,256>_ptr *)0x0);
   s_binkVoices[pSVar1->voiceIndex].inUse = false;
   return;
@@ -1433,7 +1437,7 @@ void __cdecl Close(BINKSND *param_1)
 
 // 1426FD140  CustomAudioOpen  (snd/sd_bink.cpp:500)
 
-int __cdecl CustomAudioOpen(BINKSND *param_1,uint param_2,int param_3,uint param_4,BINK *param_5)
+int __cdecl CustomAudioOpen(BINKSND *bs,uint freq,int chans,uint flags,BINK *bink)
 
 {
   int iVar1;
@@ -1443,8 +1447,8 @@ int __cdecl CustomAudioOpen(BINKSND *param_1,uint param_2,int param_3,uint param
   uint uVar5;
   SDBinkVoiceInstance *pSVar6;
   
-  pSVar2 = GetSDBinkContext(param_1);
-  memset(param_1,0,0x1c0);
+  pSVar2 = GetSDBinkContext(bs);
+  memset(bs,0,0x1c0);
   uVar5 = 0;
   pSVar6 = s_binkVoices;
   do {
@@ -1460,35 +1464,35 @@ LAB_1426fd19f:
     iVar1 = 0;
   }
   else {
-    s_binkVoices[(int)uVar5].numChannels = param_3;
-    param_1->SoundDroppedOut = 0;
-    if (param_2 == 48000) {
-      if (param_3 < 3) {
-        param_1->chans = param_3;
-        param_1->freq = 48000;
-        param_5->limit_speakers = 8;
-        pSVar2->bink = param_5;
+    s_binkVoices[(int)uVar5].numChannels = chans;
+    bs->SoundDroppedOut = 0;
+    if (freq == 48000) {
+      if (chans < 3) {
+        bs->chans = chans;
+        bs->freq = 48000;
+        bink->limit_speakers = 8;
+        pSVar2->bink = bink;
         s_binkVoices[(int)uVar5].paused = false;
         s_binkVoices[(int)uVar5].needsReset = false;
-        param_1->OnOff = 1;
+        bs->OnOff = 1;
         s_binkVoices[(int)uVar5].buffer.count = 0;
         s_binkVoices[(int)uVar5].buffer.head = 0;
         s_binkVoices[(int)uVar5].buffer.tail = 0;
-        iVar1 = param_1->chans;
-        param_1->Ready = Ready;
-        param_1->Lock = Lock;
-        param_1->Unlock = Unlock;
-        param_1->Volume = Volume;
-        param_1->Pan = Pan;
-        param_1->Pause = Pause;
-        param_1->SetOnOff = SetOnOff;
-        param_1->Close = Close;
-        param_1->SpeakerVols = SpeakerVolumes;
+        iVar1 = bs->chans;
+        bs->Ready = Ready;
+        bs->Lock = Lock;
+        bs->Unlock = Unlock;
+        bs->Volume = Volume;
+        bs->Pan = Pan;
+        bs->Pause = Pause;
+        bs->SetOnOff = SetOnOff;
+        bs->Close = Close;
+        bs->SpeakerVols = SpeakerVolumes;
         iVar4 = iVar1 * 96000;
-        if ((param_5->FrameRate != 0) && (param_5->FrameRateDiv != 0)) {
+        if ((bink->FrameRate != 0) && (bink->FrameRateDiv != 0)) {
           iVar4 = (int)((longlong)
-                        ((ulonglong)param_5->Frames * (ulonglong)param_5->FrameRateDiv *
-                        (longlong)iVar4) / (longlong)(ulonglong)param_5->FrameRate);
+                        ((ulonglong)bink->Frames * (ulonglong)bink->FrameRateDiv * (longlong)iVar4)
+                       / (longlong)(ulonglong)bink->FrameRate);
         }
         s_binkVoices[(int)uVar5].status = 0;
         s_binkVoices[(int)uVar5].chunkSize = iVar1 * 6000;
@@ -1522,7 +1526,7 @@ LAB_1426fd19f:
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl SND_DspSum(uint param_1,float *param_2,float *param_3)
+void __cdecl SND_DspSum(uint count,float *in,float *out)
 
 {
   float *pfVar1;
@@ -1544,37 +1548,37 @@ void __cdecl SND_DspSum(uint param_1,float *param_2,float *param_3)
   ulonglong uVar17;
   longlong lVar18;
   
-  if (((ulonglong)param_2 & 0x1f) != 0) {
+  if (((ulonglong)in & 0x1f) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_dsp.h",0x240,
                        ASSERT_TYPE_ASSERT,"( ( ( ( ( uintptr_t )( in ) ) & 31 ) == 0 ) )",
                        "( ( ( uintptr_t )in ) ) = 0x%llx");
   }
-  if (((ulonglong)param_3 & 0x1f) != 0) {
+  if (((ulonglong)out & 0x1f) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_dsp.h",0x241,
                        ASSERT_TYPE_ASSERT,"( ( ( ( ( uintptr_t )( out ) ) & 31 ) == 0 ) )",
                        "( ( ( uintptr_t )out ) ) = 0x%llx");
   }
-  if ((param_1 & 7) != 0) {
+  if ((count & 7) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_dsp.h",0x242,
                        ASSERT_TYPE_ASSERT,"( ( ( ( ( uintptr_t )( count ) ) & 7 ) == 0 ) )",
                        "( ( ( uintptr_t )count ) ) = 0x%llx");
   }
-  if (param_1 >> 3 != 0) {
-    uVar17 = (ulonglong)(param_1 >> 3);
-    lVar18 = (longlong)param_3 - (longlong)param_2;
+  if (count >> 3 != 0) {
+    uVar17 = (ulonglong)(count >> 3);
+    lVar18 = (longlong)out - (longlong)in;
     do {
-      fVar2 = *param_2;
-      fVar3 = param_2[1];
-      fVar4 = param_2[2];
-      fVar5 = param_2[3];
-      fVar6 = param_2[4];
-      fVar7 = param_2[5];
-      fVar8 = param_2[6];
-      fVar9 = param_2[7];
-      pfVar1 = (float *)(lVar18 + (longlong)param_2);
+      fVar2 = *in;
+      fVar3 = in[1];
+      fVar4 = in[2];
+      fVar5 = in[3];
+      fVar6 = in[4];
+      fVar7 = in[5];
+      fVar8 = in[6];
+      fVar9 = in[7];
+      pfVar1 = (float *)(lVar18 + (longlong)in);
       fVar10 = pfVar1[1];
       fVar11 = pfVar1[2];
       fVar12 = pfVar1[3];
@@ -1582,17 +1586,17 @@ void __cdecl SND_DspSum(uint param_1,float *param_2,float *param_3)
       fVar14 = pfVar1[5];
       fVar15 = pfVar1[6];
       fVar16 = pfVar1[7];
-      param_2 = param_2 + 8;
-      *param_3 = fVar2 + *pfVar1;
-      param_3[1] = fVar3 + fVar10;
-      param_3[2] = fVar4 + fVar11;
-      param_3[3] = fVar5 + fVar12;
-      param_3[4] = fVar6 + fVar13;
-      param_3[5] = fVar7 + fVar14;
-      param_3[6] = fVar8 + fVar15;
-      param_3[7] = fVar9 + fVar16;
+      in = in + 8;
+      *out = fVar2 + *pfVar1;
+      out[1] = fVar3 + fVar10;
+      out[2] = fVar4 + fVar11;
+      out[3] = fVar5 + fVar12;
+      out[4] = fVar6 + fVar13;
+      out[5] = fVar7 + fVar14;
+      out[6] = fVar8 + fVar15;
+      out[7] = fVar9 + fVar16;
       uVar17 = uVar17 - 1;
-      param_3 = param_3 + 8;
+      out = out + 8;
     } while (uVar17 != 0);
   }
   return;
@@ -1602,8 +1606,7 @@ void __cdecl SND_DspSum(uint param_1,float *param_2,float *param_3)
 // 1426FCF50  BinkOpenSDSoundSystem  (snd/sd_bink.cpp:585)
 // global s_onOff 155c18e58 HighGlobal bool (1)
 
-_func___cdecl_int_BINKSND_ptr_uint_int_uint_BINK_ptr * __cdecl
-BinkOpenSDSoundSystem(ulong64 param_1)
+_func___cdecl_int_BINKSND_ptr_uint_int_uint_BINK_ptr * __cdecl BinkOpenSDSoundSystem(ulong64 param)
 
 {
   memset(s_binkVoices,0,0xeabc8);

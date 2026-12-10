@@ -20,58 +20,58 @@ ulong __cdecl zlibCompileFlags(void)
 
 // 1437CAB90  zError  (zlib/zutil.c:183)
 
-char * __cdecl zError(int param_1)
+char * __cdecl zError(int err)
 
 {
-  return z_errmsg_zlib[2 - param_1];
+  return z_errmsg_zlib[2 - err];
 }
 
 
 // 1437CA9E0  Zip_InitThreadMemory  (zlib/zutil.c:352)
 
-void __cdecl Zip_InitThreadMemory(z_stream_s *param_1,void *param_2,int param_3)
+void __cdecl Zip_InitThreadMemory(z_stream_s *stream,void *memory,int size)
 
 {
-  if (param_1->opaque != (void *)0x0) {
+  if (stream->opaque != (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\zlib\\zutil.c",0x163,
                        ASSERT_TYPE_ASSERT,"(!stream->opaque)","%s");
   }
-  if ((param_3 - 0x20000U & 0xfffbffff) != 0) {
+  if ((size - 0x20000U & 0xfffbffff) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\zlib\\zutil.c",0x164,
                        ASSERT_TYPE_ASSERT,"(size == (128 * 1024) || size == (384 * 1024))","%s");
   }
-  *(int *)((longlong)param_2 + 0x204) = param_3 + -0x210;
-  *(longlong *)((longlong)param_2 + 0x208) = (longlong)param_2 + 0x210;
-  *(undefined8 *)param_2 = 0;
-  param_1->zalloc = zcalloc;
-  param_1->opaque = param_2;
-  param_1->zfree = zcfree;
+  *(int *)((longlong)memory + 0x204) = size + -0x210;
+  *(longlong *)((longlong)memory + 0x208) = (longlong)memory + 0x210;
+  *(undefined8 *)memory = 0;
+  stream->zalloc = zcalloc;
+  stream->opaque = memory;
+  stream->zfree = zcfree;
   return;
 }
 
 
 // 1437CAB10  Zip_ShutdownThreadMemory  (zlib/zutil.c:371)
 
-void __cdecl Zip_ShutdownThreadMemory(z_stream_s *param_1)
+void __cdecl Zip_ShutdownThreadMemory(z_stream_s *stream)
 
 {
-  if (param_1->opaque == (void *)0x0) {
+  if (stream->opaque == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\zlib\\zutil.c",0x174,
                        ASSERT_TYPE_ASSERT,"(stream->opaque)","%s");
   }
-  param_1->opaque = (void *)0x0;
-  param_1->zfree = (_func___cdecl_void_void_ptr_void_ptr *)0x0;
-  param_1->zalloc = (_func___cdecl_void_ptr_void_ptr_uint_uint *)0x0;
+  stream->opaque = (void *)0x0;
+  stream->zfree = (_func___cdecl_void_void_ptr_void_ptr *)0x0;
+  stream->zalloc = (_func___cdecl_void_ptr_void_ptr_uint_uint *)0x0;
   return;
 }
 
 
 // 1437CA6A0  zcalloc  (zlib/zutil.c:412)
 
-void * __cdecl zcalloc(void *param_1,uint param_2,uint param_3)
+void * __cdecl zcalloc(void *opaque,uint items,uint size)
 
 {
   int iVar1;
@@ -79,22 +79,22 @@ void * __cdecl zcalloc(void *param_1,uint param_2,uint param_3)
   longlong lVar3;
   int iVar4;
   
-  if (param_1 == (void *)0x0) {
+  if (opaque == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\zlib\\zutil.c",0x1a2,
                        ASSERT_TYPE_ASSERT,"(zipInfo)","%s");
   }
-  if (param_1 == (void *)0x0) {
+  if (opaque == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\zlib\\zutil.c",0x180,
                        ASSERT_TYPE_ASSERT,"(zipInfo)","%s");
   }
-  if (param_2 * param_3 == 0) {
+  if (items * size == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\zlib\\zutil.c",0x181,
                        ASSERT_TYPE_ASSERT,"(size)","%s");
   }
-  if (0x7e < *(uint *)param_1) {
+  if (0x7e < *(uint *)opaque) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\zlib\\zutil.c",0x182,
                        ASSERT_TYPE_ASSERT,
@@ -103,43 +103,43 @@ void * __cdecl zcalloc(void *param_1,uint param_2,uint param_3)
                        "zipInfo->offsetCount doesn\'t index ARRAY_COUNT( zipInfo->offsets ) - 1\n\t%i not in [0, %i)"
                       );
   }
-  iVar1 = *(int *)((longlong)param_1 + (longlong)*(int *)param_1 * 4 + 4);
-  iVar4 = iVar1 + param_2 * param_3;
-  lVar3 = *(longlong *)((longlong)param_1 + 0x208);
-  if (*(int *)((longlong)param_1 + 0x204) < iVar4) {
+  iVar1 = *(int *)((longlong)opaque + (longlong)*(int *)opaque * 4 + 4);
+  iVar4 = iVar1 + items * size;
+  lVar3 = *(longlong *)((longlong)opaque + 0x208);
+  if (*(int *)((longlong)opaque + 0x204) < iVar4) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\zlib\\zutil.c",0x188,
                        ASSERT_TYPE_ASSERT,"( ( offset <= zipInfo->size ) )","( offset ) = %i");
   }
-  iVar2 = *(int *)param_1;
-  *(int *)param_1 = iVar2 + 1;
-  *(int *)((longlong)param_1 + (longlong)iVar2 * 4 + 8) = iVar4;
+  iVar2 = *(int *)opaque;
+  *(int *)opaque = iVar2 + 1;
+  *(int *)((longlong)opaque + (longlong)iVar2 * 4 + 8) = iVar4;
   return (void *)(iVar1 + lVar3);
 }
 
 
 // 1437CA880  zcfree  (zlib/zutil.c:431)
 
-void __cdecl zcfree(void *param_1,void *param_2)
+void __cdecl zcfree(void *opaque,void *ptr)
 
 {
   int iVar1;
   
-  if (param_1 == (void *)0x0) {
+  if (opaque == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\zlib\\zutil.c",0x1b5,
                        ASSERT_TYPE_ASSERT,"(zipInfo)","%s");
   }
-  if (*(int *)param_1 < 1) {
+  if (*(int *)opaque < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\zlib\\zutil.c",0x193,
                        ASSERT_TYPE_ASSERT,"( ( zipInfo->offsetCount > 0 ) )",
                        "( zipInfo->offsetCount ) = %i");
   }
-  iVar1 = *(int *)param_1;
-  *(int *)param_1 = iVar1 + -1;
-  if ((longlong)param_2 - *(longlong *)((longlong)param_1 + 0x208) !=
-      (longlong)*(int *)((longlong)param_1 + (longlong)iVar1 * 4)) {
+  iVar1 = *(int *)opaque;
+  *(int *)opaque = iVar1 + -1;
+  if ((longlong)ptr - *(longlong *)((longlong)opaque + 0x208) !=
+      (longlong)*(int *)((longlong)opaque + (longlong)iVar1 * 4)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\zlib\\zutil.c",0x195,
                        ASSERT_TYPE_ASSERT,

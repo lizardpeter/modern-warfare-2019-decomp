@@ -2,86 +2,86 @@
 
 // 143A92FD0  createSharedMutex  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdplatform/bdplatformthread/bdplatformsharedmutex-win32.cpp:20)
 
-void * __cdecl bdPlatformSharedMutex::createSharedMutex(_RTL_SRWLOCK *param_1)
+void * __cdecl bdPlatformSharedMutex::createSharedMutex(_RTL_SRWLOCK *storage)
 
 {
-  if (param_1 != (_RTL_SRWLOCK *)0x0) {
-    InitializeSRWLock((PSRWLOCK)param_1);
+  if (storage != (_RTL_SRWLOCK *)0x0) {
+    InitializeSRWLock((PSRWLOCK)storage);
   }
-  return param_1;
+  return storage;
 }
 
 
 // 143A93000  destroy  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdplatform/bdplatformthread/bdplatformsharedmutex-win32.cpp:31)
 
-bool __cdecl bdPlatformSharedMutex::destroy(void **param_1)
+bool __cdecl bdPlatformSharedMutex::destroy(void **handle)
 
 {
-  *param_1 = (void *)0x0;
+  *handle = (void *)0x0;
   return true;
 }
 
 
 // 143A93010  lock  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdplatform/bdplatformthread/bdplatformsharedmutex-win32.cpp:37)
 
-bool __cdecl bdPlatformSharedMutex::lock(void **param_1)
+bool __cdecl bdPlatformSharedMutex::lock(void **handle)
 
 {
-  AcquireSRWLockExclusive(*param_1);
+  AcquireSRWLockExclusive(*handle);
   return true;
 }
 
 
 // 143A93050  tryLock  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdplatform/bdplatformthread/bdplatformsharedmutex-win32.cpp:43)
 
-bool __cdecl bdPlatformSharedMutex::tryLock(void **param_1)
+bool __cdecl bdPlatformSharedMutex::tryLock(void **handle)
 
 {
   BOOLEAN BVar1;
   
-  BVar1 = TryAcquireSRWLockExclusive(*param_1);
+  BVar1 = TryAcquireSRWLockExclusive(*handle);
   return BVar1 != '\0';
 }
 
 
 // 143A93090  unlock  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdplatform/bdplatformthread/bdplatformsharedmutex-win32.cpp:49)
 
-bool __cdecl bdPlatformSharedMutex::unlock(void **param_1)
+bool __cdecl bdPlatformSharedMutex::unlock(void **handle)
 
 {
-  ReleaseSRWLockExclusive(*param_1);
+  ReleaseSRWLockExclusive(*handle);
   return true;
 }
 
 
 // 143A93030  lockShared  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdplatform/bdplatformthread/bdplatformsharedmutex-win32.cpp:55)
 
-bool __cdecl bdPlatformSharedMutex::lockShared(void **param_1)
+bool __cdecl bdPlatformSharedMutex::lockShared(void **handle)
 
 {
-  AcquireSRWLockShared(*param_1);
+  AcquireSRWLockShared(*handle);
   return true;
 }
 
 
 // 143A93070  tryLockShared  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdplatform/bdplatformthread/bdplatformsharedmutex-win32.cpp:61)
 
-bool __cdecl bdPlatformSharedMutex::tryLockShared(void **param_1)
+bool __cdecl bdPlatformSharedMutex::tryLockShared(void **handle)
 
 {
   BOOLEAN BVar1;
   
-  BVar1 = TryAcquireSRWLockShared(*param_1);
+  BVar1 = TryAcquireSRWLockShared(*handle);
   return BVar1 != '\0';
 }
 
 
 // 143A930B0  unlockShared  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdplatform/bdplatformthread/bdplatformsharedmutex-win32.cpp:67)
 
-bool __cdecl bdPlatformSharedMutex::unlockShared(void **param_1)
+bool __cdecl bdPlatformSharedMutex::unlockShared(void **handle)
 
 {
-  ReleaseSRWLockShared(*param_1);
+  ReleaseSRWLockShared(*handle);
   return true;
 }
 

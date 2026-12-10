@@ -50,15 +50,15 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 void __thiscall
 AnalyticsStream::Init
-          (AnalyticsStream *this,PooledStorageFileTypes param_1,AnalyticsBuffer *param_2,int param_3
-          ,int param_4)
+          (AnalyticsStream *this,PooledStorageFileTypes streamType,AnalyticsBuffer *buffers,
+          int numBuffers,int maxSizeOfEachBuffer)
 
 {
   bool bVar1;
-  AnalyticsBuffer *pAVar2;
-  ulonglong uVar3;
-  uint uVar4;
-  ulonglong uVar5;
+  AnalyticsBuffer *buffer;
+  ulonglong uVar2;
+  uint uVar3;
+  ulonglong uVar4;
   
   bVar1 = Sys_IsMainThread();
   if (!bVar1) {
@@ -66,28 +66,28 @@ AnalyticsStream::Init
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_analytics_streamer.cpp"
                        ,0x25,ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
   }
-  if (param_1 == ANALYTICS_STREAMER_LOG_FILE) {
-    if (1 < param_3) {
-      uVar3 = 0;
+  if (streamType == ANALYTICS_STREAMER_LOG_FILE) {
+    if (1 < numBuffers) {
+      uVar2 = 0;
       this->m_streamType = ANALYTICS_STREAMER_LOG_FILE;
       this->m_bufferBeingWrittenTo = (AnalyticsBuffer *)0x0;
-      this->m_numBuffers = param_3;
-      this->m_maxSizeOfEachBuffer = param_4;
-      this->m_buffers = param_2;
-      uVar5 = uVar3;
-      if (0 < param_3) {
+      this->m_numBuffers = numBuffers;
+      this->m_maxSizeOfEachBuffer = maxSizeOfEachBuffer;
+      this->m_buffers = buffers;
+      uVar4 = uVar2;
+      if (0 < numBuffers) {
         do {
-          pAVar2 = (AnalyticsBuffer *)
-                   ((this->m_buffers->m_uploadFileWriteInfo).m_fileName + (uVar3 - 0x1c));
-          (pAVar2->m_uploadFileWriteInfo).m_successCallback = AnalyticsStreamer_FileUploadSuccessful
+          buffer = (AnalyticsBuffer *)
+                   ((this->m_buffers->m_uploadFileWriteInfo).m_fileName + (uVar2 - 0x1c));
+          (buffer->m_uploadFileWriteInfo).m_successCallback = AnalyticsStreamer_FileUploadSuccessful
           ;
-          (pAVar2->m_uploadFileWriteInfo).m_failureCallback = AnalyticsStreamer_FileUploadFailure;
-          (pAVar2->m_uploadFileWriteInfo).m_userData = this->m_buffers + (int)uVar5;
-          ResetBuffer(this,pAVar2);
-          uVar4 = (int)uVar5 + 1;
-          uVar3 = uVar3 + 0x4190;
-          uVar5 = (ulonglong)uVar4;
-        } while ((int)uVar4 < this->m_numBuffers);
+          (buffer->m_uploadFileWriteInfo).m_failureCallback = AnalyticsStreamer_FileUploadFailure;
+          (buffer->m_uploadFileWriteInfo).m_userData = this->m_buffers + (int)uVar4;
+          ResetBuffer(this,buffer);
+          uVar3 = (int)uVar4 + 1;
+          uVar2 = uVar2 + 0x4190;
+          uVar4 = (ulonglong)uVar3;
+        } while ((int)uVar3 < this->m_numBuffers);
       }
       this->m_filenamePrefix[0] = '\0';
       this->m_fileChunkIndex = 0;
@@ -112,7 +112,7 @@ AnalyticsStream::Init
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __thiscall AnalyticsStream::ResetBuffer(AnalyticsStream *this,AnalyticsBuffer *param_1)
+void __thiscall AnalyticsStream::ResetBuffer(AnalyticsStream *this,AnalyticsBuffer *buffer)
 
 {
   int iVar1;
@@ -120,20 +120,20 @@ void __thiscall AnalyticsStream::ResetBuffer(AnalyticsStream *this,AnalyticsBuff
   
   iVar1 = Sys_Milliseconds();
   uVar2 = 0;
-  *param_1->m_data = '\0';
-  param_1->m_writeOffset = 0;
-  param_1->m_flushState = Idle;
-  param_1->m_nextStreamUploadAttemptTime = iVar1;
-  param_1->m_uploadFailureCount = 0;
-  (param_1->m_uploadFileWriteInfo).m_category = 0;
-  (param_1->m_uploadFileWriteInfo).m_dataCallback = (_func___cdecl_uint_void_ptr_uint_uint *)0x0;
-  (param_1->m_uploadFileWriteInfo).m_uploadHandler = (bdUploadInterceptor *)0x0;
-  (param_1->m_uploadFileWriteInfo).m_fileData = (uchar *)0x0;
-  (param_1->m_uploadFileWriteInfo).m_fileSize = 0;
-  (param_1->m_uploadFileWriteInfo).m_fileName[0] = '\0';
-  (param_1->m_uploadFileWriteInfo).m_numTags = 0;
+  *buffer->m_data = '\0';
+  buffer->m_writeOffset = 0;
+  buffer->m_flushState = Idle;
+  buffer->m_nextStreamUploadAttemptTime = iVar1;
+  buffer->m_uploadFailureCount = 0;
+  (buffer->m_uploadFileWriteInfo).m_category = 0;
+  (buffer->m_uploadFileWriteInfo).m_dataCallback = (_func___cdecl_uint_void_ptr_uint_uint *)0x0;
+  (buffer->m_uploadFileWriteInfo).m_uploadHandler = (bdUploadInterceptor *)0x0;
+  (buffer->m_uploadFileWriteInfo).m_fileData = (uchar *)0x0;
+  (buffer->m_uploadFileWriteInfo).m_fileSize = 0;
+  (buffer->m_uploadFileWriteInfo).m_fileName[0] = '\0';
+  (buffer->m_uploadFileWriteInfo).m_numTags = 0;
   do {
-    bdTag::set((param_1->m_uploadFileWriteInfo).m_tags + (int)uVar2,0,0);
+    bdTag::set((buffer->m_uploadFileWriteInfo).m_tags + (int)uVar2,0,0);
     uVar2 = uVar2 + 1;
   } while (uVar2 < 0x100);
   Com_Printf(0x19,"AnalyticsStream::ResetBuffer called for stream %d\n");
@@ -177,10 +177,10 @@ bool __thiscall AnalyticsStream::AnyBufferBeingFlushed(AnalyticsStream *this)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bool __thiscall AnalyticsStream::IsAvailableForWrite(AnalyticsStream *this,AnalyticsBuffer *param_1)
+bool __thiscall AnalyticsStream::IsAvailableForWrite(AnalyticsStream *this,AnalyticsBuffer *buffer)
 
 {
-  return param_1->m_flushState == Idle;
+  return buffer->m_flushState == Idle;
 }
 
 
@@ -244,12 +244,12 @@ LAB_140ba7e76:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __thiscall AnalyticsStream::UploadBufferData(AnalyticsStream *this,AnalyticsBuffer *param_1)
+bool __thiscall AnalyticsStream::UploadBufferData(AnalyticsStream *this,AnalyticsBuffer *buffer)
 
 {
   dvar_t *pdVar1;
   bool bVar2;
-  int iVar3;
+  int controllerIndex;
   
   bVar2 = Sys_IsMainThread();
   pdVar1 = DVARBOOL_online_analytics_streamer_enabled;
@@ -269,19 +269,19 @@ bool __thiscall AnalyticsStream::UploadBufferData(AnalyticsStream *this,Analytic
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_analytics_streamer.cpp"
                        ,0x83,ASSERT_TYPE_ASSERT,"(AnalyticsStreamer_IsSystemEnabled())","%s");
   }
-  if ((param_1->m_uploadFileWriteInfo).m_fileData == (uchar *)0x0) {
+  if ((buffer->m_uploadFileWriteInfo).m_fileData == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_analytics_streamer.cpp"
                        ,0x86,ASSERT_TYPE_ASSERT,"(buffer->m_uploadFileWriteInfo.m_fileData)","%s");
   }
-  if ((param_1->m_uploadFileWriteInfo).m_fileSize == 0) {
+  if ((buffer->m_uploadFileWriteInfo).m_fileSize == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_analytics_streamer.cpp"
                        ,0x87,ASSERT_TYPE_ASSERT,"(buffer->m_uploadFileWriteInfo.m_fileSize > 0)",
                        "%s");
   }
-  iVar3 = CL_Mgr_GetControllerFromClient(LOCAL_CLIENT_0);
-  bVar2 = PooledStorage_FileManager_UploadFile(iVar3,&param_1->m_uploadFileWriteInfo);
+  controllerIndex = CL_Mgr_GetControllerFromClient(LOCAL_CLIENT_0);
+  bVar2 = PooledStorage_FileManager_UploadFile(controllerIndex,&buffer->m_uploadFileWriteInfo);
   if (!bVar2) {
     Com_PrintError(0x19,
                    "AnalyticsStreamer_UploadBufferData: request cancelled for file %s  for stream %d\n"
@@ -303,7 +303,7 @@ bool __thiscall AnalyticsStream::UploadBufferData(AnalyticsStream *this,Analytic
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __thiscall AnalyticsStream::TryFlush(AnalyticsStream *this,AnalyticsBuffer *param_1)
+bool __thiscall AnalyticsStream::TryFlush(AnalyticsStream *this,AnalyticsBuffer *buffer)
 
 {
   dvar_t *pdVar1;
@@ -331,7 +331,7 @@ bool __thiscall AnalyticsStream::TryFlush(AnalyticsStream *this,AnalyticsBuffer 
                        ,0xa1,ASSERT_TYPE_ASSERT,"(AnalyticsStreamer_IsSystemEnabled())","%s");
   }
   iVar3 = Sys_Milliseconds();
-  if (0 < iVar3 - param_1->m_nextStreamUploadAttemptTime) {
+  if (0 < iVar3 - buffer->m_nextStreamUploadAttemptTime) {
     bVar2 = Sys_IsMainThread();
     pdVar1 = DVARBOOL_online_analytics_streamer_enabled;
     if (!bVar2) {
@@ -350,20 +350,20 @@ bool __thiscall AnalyticsStream::TryFlush(AnalyticsStream *this,AnalyticsBuffer 
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_analytics_streamer.cpp"
                          ,0x83,ASSERT_TYPE_ASSERT,"(AnalyticsStreamer_IsSystemEnabled())","%s");
     }
-    if ((param_1->m_uploadFileWriteInfo).m_fileData == (uchar *)0x0) {
+    if ((buffer->m_uploadFileWriteInfo).m_fileData == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_analytics_streamer.cpp"
                          ,0x86,ASSERT_TYPE_ASSERT,"(buffer->m_uploadFileWriteInfo.m_fileData)","%s")
       ;
     }
-    if ((param_1->m_uploadFileWriteInfo).m_fileSize == 0) {
+    if ((buffer->m_uploadFileWriteInfo).m_fileSize == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_analytics_streamer.cpp"
                          ,0x87,ASSERT_TYPE_ASSERT,"(buffer->m_uploadFileWriteInfo.m_fileSize > 0)",
                          "%s");
     }
     iVar4 = CL_Mgr_GetControllerFromClient(LOCAL_CLIENT_0);
-    bVar2 = PooledStorage_FileManager_UploadFile(iVar4,&param_1->m_uploadFileWriteInfo);
+    bVar2 = PooledStorage_FileManager_UploadFile(iVar4,&buffer->m_uploadFileWriteInfo);
     if (bVar2) {
       Com_Printf(0x19,
                  "AnalyticsStreamer_UploadBufferData: request attempted for file %s for stream %d\n"
@@ -382,10 +382,10 @@ bool __thiscall AnalyticsStream::TryFlush(AnalyticsStream *this,AnalyticsBuffer 
     Dvar_CheckFrontendServerThread
               (DVARINT_online_analytics_streamer_upload_failure_backoff_count_max);
     iVar4 = (pdVar1->current).integer;
-    param_1->m_uploadFailureCount = param_1->m_uploadFailureCount + 1;
-    iVar5 = param_1->m_uploadFailureCount;
+    buffer->m_uploadFailureCount = buffer->m_uploadFailureCount + 1;
+    iVar5 = buffer->m_uploadFailureCount;
     if (iVar4 < iVar5) {
-      param_1->m_uploadFailureCount = iVar4;
+      buffer->m_uploadFailureCount = iVar4;
       iVar5 = iVar4;
     }
     pdVar1 = DVARINT_online_analytics_streamer_upload_min_delay_ms;
@@ -395,7 +395,7 @@ bool __thiscall AnalyticsStream::TryFlush(AnalyticsStream *this,AnalyticsBuffer 
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARINT_online_analytics_streamer_upload_min_delay_ms);
-    param_1->m_nextStreamUploadAttemptTime =
+    buffer->m_nextStreamUploadAttemptTime =
          ((pdVar1->current).unsignedInt << ((byte)iVar5 & 0x1f)) + iVar3;
   }
   return false;
@@ -408,21 +408,21 @@ bool __thiscall AnalyticsStream::TryFlush(AnalyticsStream *this,AnalyticsBuffer 
 
 void __thiscall
 AnalyticsStream::ResetPooledStorageWriteInfo
-          (AnalyticsStream *this,pooledStorageWriteFileInfo *param_1)
+          (AnalyticsStream *this,pooledStorageWriteFileInfo *writeInfo)
 
 {
   uint uVar1;
   
   uVar1 = 0;
-  param_1->m_category = 0;
-  param_1->m_dataCallback = (_func___cdecl_uint_void_ptr_uint_uint *)0x0;
-  param_1->m_uploadHandler = (bdUploadInterceptor *)0x0;
-  param_1->m_fileData = (uchar *)0x0;
-  param_1->m_fileSize = 0;
-  param_1->m_fileName[0] = '\0';
-  param_1->m_numTags = 0;
+  writeInfo->m_category = 0;
+  writeInfo->m_dataCallback = (_func___cdecl_uint_void_ptr_uint_uint *)0x0;
+  writeInfo->m_uploadHandler = (bdUploadInterceptor *)0x0;
+  writeInfo->m_fileData = (uchar *)0x0;
+  writeInfo->m_fileSize = 0;
+  writeInfo->m_fileName[0] = '\0';
+  writeInfo->m_numTags = 0;
   do {
-    bdTag::set(param_1->m_tags + (int)uVar1,0,0);
+    bdTag::set(writeInfo->m_tags + (int)uVar1,0,0);
     uVar1 = uVar1 + 1;
   } while (uVar1 < 0x100);
   return;
@@ -453,11 +453,11 @@ void __thiscall AnalyticsStream::AssignNextBufferToWriteTo(AnalyticsStream *this
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __thiscall AnalyticsStream::AddTag(AnalyticsStream *this,ulong64 param_1,ulong64 param_2)
+void __thiscall AnalyticsStream::AddTag(AnalyticsStream *this,ulong64 priTag,ulong64 secTag)
 
 {
   if ((uint)this->m_numTags < 0x100) {
-    bdTag::set(this->m_tags + this->m_numTags,param_1,param_2);
+    bdTag::set(this->m_tags + this->m_numTags,priTag,secTag);
     this->m_numTags = this->m_numTags + 1;
   }
   return;
@@ -561,7 +561,7 @@ void __thiscall AnalyticsStream::MarkCurrentBufferToBeFlushed(AnalyticsStream *t
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __thiscall AnalyticsStream::StartStream(AnalyticsStream *this,char *param_1)
+void __thiscall AnalyticsStream::StartStream(AnalyticsStream *this,char *fileNamePrefix)
 
 {
   long *plVar1;
@@ -632,7 +632,7 @@ void __thiscall AnalyticsStream::StartStream(AnalyticsStream *this,char *param_1
     uVar3 = 0xffffffffffffffff;
     do {
       uVar3 = uVar3 + 1;
-    } while (param_1[uVar3] != '\0');
+    } while (fileNamePrefix[uVar3] != '\0');
     if (0xf6 < uVar3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_analytics_streamer.cpp"
@@ -724,7 +724,7 @@ void __thiscall AnalyticsStream::EndStream(AnalyticsStream *this)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __thiscall AnalyticsStream::WriteToBuffer(AnalyticsStream *this,char *param_1,int param_2)
+void __thiscall AnalyticsStream::WriteToBuffer(AnalyticsStream *this,char *data,int dataSize)
 
 {
   int *piVar1;
@@ -781,7 +781,7 @@ void __thiscall AnalyticsStream::WriteToBuffer(AnalyticsStream *this,char *param
   pAVar5 = this->m_bufferBeingWrittenTo;
   if (pAVar5->m_flushState == Idle) {
     iVar6 = this->m_maxSizeOfEachBuffer;
-    if (iVar6 * this->m_numBuffers < pAVar5->m_writeOffset + param_2) {
+    if (iVar6 * this->m_numBuffers < pAVar5->m_writeOffset + dataSize) {
       Com_PrintError(0x19,
                      "AnalyticsStream::WriteToBuffer: Data buffer exhausted. Received data of size ( %d ), current buffer index ( %d ), total buffer size ( %d ) for stream %d\n"
                     );
@@ -792,9 +792,9 @@ void __thiscall AnalyticsStream::WriteToBuffer(AnalyticsStream *this,char *param
       iVar6 = this->m_maxSizeOfEachBuffer;
     }
     iVar7 = pAVar5->m_writeOffset;
-    if (iVar6 < iVar7 + param_2) {
+    if (iVar6 < iVar7 + dataSize) {
       iVar6 = iVar6 - iVar7;
-      memcpy(pAVar5->m_data + iVar7,param_1,(longlong)iVar6);
+      memcpy(pAVar5->m_data + iVar7,data,(longlong)iVar6);
       this->m_bufferBeingWrittenTo->m_writeOffset = this->m_maxSizeOfEachBuffer;
       MarkCurrentBufferToBeFlushed(this);
       this->m_fileChunkIndex = this->m_fileChunkIndex + 1;
@@ -816,10 +816,10 @@ void __thiscall AnalyticsStream::WriteToBuffer(AnalyticsStream *this,char *param
       }
       if (this->m_bufferBeingWrittenTo->m_flushState == Idle) {
         iVar7 = this->m_maxSizeOfEachBuffer;
-        if (param_2 - iVar6 <= this->m_maxSizeOfEachBuffer) {
-          iVar7 = param_2 - iVar6;
+        if (dataSize - iVar6 <= this->m_maxSizeOfEachBuffer) {
+          iVar7 = dataSize - iVar6;
         }
-        memcpy(this->m_bufferBeingWrittenTo->m_data,param_1 + iVar6,(longlong)iVar7);
+        memcpy(this->m_bufferBeingWrittenTo->m_data,data + iVar6,(longlong)iVar7);
         piVar1 = &this->m_bufferBeingWrittenTo->m_writeOffset;
         *piVar1 = *piVar1 + iVar7;
         if (this->m_maxSizeOfEachBuffer < this->m_bufferBeingWrittenTo->m_writeOffset) {
@@ -841,9 +841,9 @@ void __thiscall AnalyticsStream::WriteToBuffer(AnalyticsStream *this,char *param
       }
     }
     else {
-      memcpy(pAVar5->m_data + iVar7,param_1,(longlong)param_2);
+      memcpy(pAVar5->m_data + iVar7,data,(longlong)dataSize);
       piVar1 = &this->m_bufferBeingWrittenTo->m_writeOffset;
-      *piVar1 = *piVar1 + param_2;
+      *piVar1 = *piVar1 + dataSize;
     }
   }
   if (((ulonglong)plVar2 & 3) != 0) {
@@ -948,10 +948,10 @@ void __thiscall AnalyticsStream::MarkCurrentBufferToBeFlushedIfStreamActive(Anal
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl AnalyticsStreamer_StartStream(PooledStorageFileTypes param_1,char *param_2)
+void __cdecl AnalyticsStreamer_StartStream(PooledStorageFileTypes streamType,char *fileNamePrefix)
 
 {
-  if (param_1 != ANALYTICS_STREAMER_LOG_FILE) {
+  if (streamType != ANALYTICS_STREAMER_LOG_FILE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_analytics_streamer.cpp"
                        ,0x1d4,ASSERT_TYPE_ASSERT,
@@ -960,7 +960,7 @@ void __cdecl AnalyticsStreamer_StartStream(PooledStorageFileTypes param_1,char *
                        "streamType doesn\'t index ARRAY_COUNT( s_analyticStreams )\n\t%i not in [0, %i)"
                       );
   }
-  AnalyticsStream::StartStream(s_analyticStreams,param_2);
+  AnalyticsStream::StartStream(s_analyticStreams,fileNamePrefix);
   return;
 }
 
@@ -969,10 +969,10 @@ void __cdecl AnalyticsStreamer_StartStream(PooledStorageFileTypes param_1,char *
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl AnalyticsStreamer_EndStream(PooledStorageFileTypes param_1)
+void __cdecl AnalyticsStreamer_EndStream(PooledStorageFileTypes streamType)
 
 {
-  if (param_1 != ANALYTICS_STREAMER_LOG_FILE) {
+  if (streamType != ANALYTICS_STREAMER_LOG_FILE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_analytics_streamer.cpp"
                        ,0x1da,ASSERT_TYPE_ASSERT,
@@ -992,10 +992,10 @@ void __cdecl AnalyticsStreamer_EndStream(PooledStorageFileTypes param_1)
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 void __cdecl
-AnalyticsStreamer_WriteToBuffer(PooledStorageFileTypes param_1,char *param_2,int param_3)
+AnalyticsStreamer_WriteToBuffer(PooledStorageFileTypes streamType,char *data,int dataSize)
 
 {
-  if (param_1 != ANALYTICS_STREAMER_LOG_FILE) {
+  if (streamType != ANALYTICS_STREAMER_LOG_FILE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_analytics_streamer.cpp"
                        ,0x1e1,ASSERT_TYPE_ASSERT,
@@ -1004,7 +1004,7 @@ AnalyticsStreamer_WriteToBuffer(PooledStorageFileTypes param_1,char *param_2,int
                        "streamType doesn\'t index ARRAY_COUNT( s_analyticStreams )\n\t%i not in [0, %i)"
                       );
   }
-  AnalyticsStream::WriteToBuffer(s_analyticStreams,param_2,param_3);
+  AnalyticsStream::WriteToBuffer(s_analyticStreams,data,dataSize);
   return;
 }
 
@@ -1015,10 +1015,10 @@ AnalyticsStreamer_WriteToBuffer(PooledStorageFileTypes param_1,char *param_2,int
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 void __cdecl
-AnalyticsStreamer_AddTag(PooledStorageFileTypes param_1,ulong64 param_2,ulong64 param_3)
+AnalyticsStreamer_AddTag(PooledStorageFileTypes streamType,ulong64 priTag,ulong64 secTag)
 
 {
-  if (param_1 != ANALYTICS_STREAMER_LOG_FILE) {
+  if (streamType != ANALYTICS_STREAMER_LOG_FILE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_analytics_streamer.cpp"
                        ,0x1e8,ASSERT_TYPE_ASSERT,
@@ -1028,7 +1028,7 @@ AnalyticsStreamer_AddTag(PooledStorageFileTypes param_1,ulong64 param_2,ulong64 
                       );
   }
   if ((uint)s_analyticStreams[0].m_numTags < 0x100) {
-    bdTag::set(s_analyticStreams[0].m_tags + s_analyticStreams[0].m_numTags,param_2,param_3);
+    bdTag::set(s_analyticStreams[0].m_tags + s_analyticStreams[0].m_numTags,priTag,secTag);
     s_analyticStreams[0].m_numTags = s_analyticStreams[0].m_numTags + 1;
   }
   return;
@@ -1037,20 +1037,21 @@ AnalyticsStreamer_AddTag(PooledStorageFileTypes param_1,ulong64 param_2,ulong64 
 
 // 140BA7350  AnalyticsStreamer_FileUploadSuccessful  (online/online_analytics_streamer.cpp:494)
 
-void __cdecl AnalyticsStreamer_FileUploadSuccessful(int param_1,ulong64 param_2,void *param_3)
+void __cdecl
+AnalyticsStreamer_FileUploadSuccessful(int controllerIndex,ulong64 fileID,void *userData)
 
 {
   Com_Printf(0x10,"AnalyticsStreamer_FileUploadSuccessful: File %s uploaded\n");
-  if (*(int *)((longlong)param_3 + 0xc) != 2) {
+  if (*(int *)((longlong)userData + 0xc) != 2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_analytics_streamer.cpp"
                        ,499,ASSERT_TYPE_ASSERT,"(buffer->m_flushState == FlushState::Flushing)","%s"
                       );
   }
-  *(undefined8 *)((longlong)param_3 + 0x10) = 0;
-  *(undefined4 *)((longlong)param_3 + 0x18) = 0;
-  *(undefined4 *)((longlong)param_3 + 0x418c) = 0;
-  *(undefined4 *)((longlong)param_3 + 0xc) = 0;
+  *(undefined8 *)((longlong)userData + 0x10) = 0;
+  *(undefined4 *)((longlong)userData + 0x18) = 0;
+  *(undefined4 *)((longlong)userData + 0x418c) = 0;
+  *(undefined4 *)((longlong)userData + 0xc) = 0;
   return;
 }
 
@@ -1065,7 +1066,7 @@ void __cdecl AnalyticsStreamer_FileUploadSuccessful(int param_1,ulong64 param_2,
 
 void __cdecl
 AnalyticsStreamer_FileUploadFailure
-          (int param_1,bdLobbyErrorCode param_2,ulong64 param_3,void *param_4)
+          (int controllerIndex,bdLobbyErrorCode error,ulong64 transactionId,void *userData)
 
 {
   undefined4 uVar1;
@@ -1078,14 +1079,14 @@ AnalyticsStreamer_FileUploadFailure
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_188;
-  if (param_4 == (void *)0x0) {
+  if (userData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_analytics_streamer.cpp"
                        ,0x203,ASSERT_TYPE_ASSERT,"(buffer)","%s");
   }
   Com_PrintError(0x10,"AnalyticsStreamer_FileUploadFailure: Failed to write file %s\n");
   pdVar3 = DVARINT_online_analytics_streamer_upload_failure_backoff_count_max;
-  if (*(int *)((longlong)param_4 + 0xc) != 2) {
+  if (*(int *)((longlong)userData + 0xc) != 2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_analytics_streamer.cpp"
                        ,0x205,ASSERT_TYPE_ASSERT,"(buffer->m_flushState == FlushState::Flushing)",
@@ -1099,13 +1100,13 @@ AnalyticsStreamer_FileUploadFailure
   Dvar_CheckFrontendServerThread(DVARINT_online_analytics_streamer_upload_failure_backoff_count_max)
   ;
   iVar4 = (pdVar3->current).integer;
-  *(int *)((longlong)param_4 + 0x418c) = *(int *)((longlong)param_4 + 0x418c) + 1;
-  if (iVar4 < *(int *)((longlong)param_4 + 0x418c)) {
-    *(int *)((longlong)param_4 + 0x418c) = iVar4;
+  *(int *)((longlong)userData + 0x418c) = *(int *)((longlong)userData + 0x418c) + 1;
+  if (iVar4 < *(int *)((longlong)userData + 0x418c)) {
+    *(int *)((longlong)userData + 0x418c) = iVar4;
   }
   iVar4 = Sys_Milliseconds();
   pdVar3 = DVARINT_online_analytics_streamer_upload_min_delay_ms;
-  uVar1 = *(undefined4 *)((longlong)param_4 + 0x418c);
+  uVar1 = *(undefined4 *)((longlong)userData + 0x418c);
   if (DVARINT_online_analytics_streamer_upload_min_delay_ms == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -1113,8 +1114,8 @@ AnalyticsStreamer_FileUploadFailure
   }
   Dvar_CheckFrontendServerThread(DVARINT_online_analytics_streamer_upload_min_delay_ms);
   uVar2 = (pdVar3->current).unsignedInt;
-  *(undefined4 *)((longlong)param_4 + 0xc) = 1;
-  *(uint *)((longlong)param_4 + 0x4188) = (uVar2 << ((byte)uVar1 & 0x1f)) + iVar4;
+  *(undefined4 *)((longlong)userData + 0xc) = 1;
+  *(uint *)((longlong)userData + 0x4188) = (uVar2 << ((byte)uVar1 & 0x1f)) + iVar4;
   Com_sprintf(local_148,0x100,"%d,%llu");
   this = Online_ErrorReporting::GetInstancePtr();
   Online_ErrorReporting::ReportError(this,ANALYTICS_STREAMER_UPLOAD_FAILURE,local_148);
@@ -1132,7 +1133,7 @@ void __cdecl AnalyticsStreamer_EnableSystemBasedOnPackageTypeIfRequired(void)
 {
   dvar_t *pdVar1;
   int iVar2;
-  char *pcVar3;
+  char *s0;
   
   pdVar1 = DVARBOOL_online_analytics_streamer_should_be_enabled_based_on_package;
   if (DVARBOOL_online_analytics_streamer_should_be_enabled_based_on_package == (dvar_t *)0x0) {
@@ -1145,12 +1146,12 @@ void __cdecl AnalyticsStreamer_EnableSystemBasedOnPackageTypeIfRequired(void)
   if ((pdVar1->current).enabled == false) {
     return;
   }
-  pcVar3 = DS_GetCompassBuildName();
+  s0 = DS_GetCompassBuildName();
   Com_Printf(0x19,
              "AnalyticsStreamer_EnableSystemBasedOnPackageTypeIfRequired, with package name %s\n");
-  iVar2 = I_strcmp(pcVar3,"autobuild");
-  if (((iVar2 != 0) && (iVar2 = I_strcmp(pcVar3,"autobuild_mp"), iVar2 != 0)) &&
-     (iVar2 = I_strcmp(pcVar3,"current_mp_fnf"), iVar2 != 0)) {
+  iVar2 = I_strcmp(s0,"autobuild");
+  if (((iVar2 != 0) && (iVar2 = I_strcmp(s0,"autobuild_mp"), iVar2 != 0)) &&
+     (iVar2 = I_strcmp(s0,"current_mp_fnf"), iVar2 != 0)) {
     return;
   }
   Dvar_SetBool_Internal(DVARBOOL_online_analytics_streamer_enabled,true);
@@ -1170,7 +1171,7 @@ void __cdecl AnalyticsStreamer_PublisherVariablesFetched(void)
 {
   dvar_t *pdVar1;
   int iVar2;
-  char *pcVar3;
+  char *s0;
   
   pdVar1 = DVARBOOL_online_analytics_streamer_should_be_enabled_based_on_package;
   if (DVARBOOL_online_analytics_streamer_should_be_enabled_based_on_package == (dvar_t *)0x0) {
@@ -1183,12 +1184,12 @@ void __cdecl AnalyticsStreamer_PublisherVariablesFetched(void)
   if ((pdVar1->current).enabled == false) {
     return;
   }
-  pcVar3 = DS_GetCompassBuildName();
+  s0 = DS_GetCompassBuildName();
   Com_Printf(0x19,
              "AnalyticsStreamer_EnableSystemBasedOnPackageTypeIfRequired, with package name %s\n");
-  iVar2 = I_strcmp(pcVar3,"autobuild");
-  if (((iVar2 != 0) && (iVar2 = I_strcmp(pcVar3,"autobuild_mp"), iVar2 != 0)) &&
-     (iVar2 = I_strcmp(pcVar3,"current_mp_fnf"), iVar2 != 0)) {
+  iVar2 = I_strcmp(s0,"autobuild");
+  if (((iVar2 != 0) && (iVar2 = I_strcmp(s0,"autobuild_mp"), iVar2 != 0)) &&
+     (iVar2 = I_strcmp(s0,"current_mp_fnf"), iVar2 != 0)) {
     return;
   }
   Dvar_SetBool_Internal(DVARBOOL_online_analytics_streamer_enabled,true);
@@ -1212,14 +1213,14 @@ void __cdecl AnalyticsStreamer_PublisherVariablesFetched(void)
 void __cdecl AnalyticsStreamer_Init(void)
 
 {
-  AnalyticsBuffer *pAVar1;
-  bool bVar2;
+  AnalyticsBuffer *buffer;
+  bool bVar1;
   PublisherVariableManager *this;
-  int iVar3;
-  longlong lVar4;
+  int iVar2;
+  longlong lVar3;
   
-  bVar2 = Sys_IsMainThread();
-  if (!bVar2) {
+  bVar1 = Sys_IsMainThread();
+  if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_analytics_streamer.cpp"
                        ,0x239,ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
@@ -1227,26 +1228,26 @@ void __cdecl AnalyticsStreamer_Init(void)
   Com_Printf(0x19,"AnalyticsStreamer_Init\n");
   s_mpAnalyticsLogBuffers[0].m_data = s_mpAnalyticsLogBufferData[0];
   s_mpAnalyticsLogBuffers[1].m_data = s_mpAnalyticsLogBufferData[1];
-  bVar2 = Sys_IsMainThread();
-  if (bVar2) {
+  bVar1 = Sys_IsMainThread();
+  if (bVar1) {
     s_analyticStreams[0].m_streamType = ANALYTICS_STREAMER_LOG_FILE;
-    iVar3 = 0;
+    iVar2 = 0;
     s_analyticStreams[0].m_buffers = s_mpAnalyticsLogBuffers;
-    lVar4 = 0;
+    lVar3 = 0;
     s_analyticStreams[0].m_bufferBeingWrittenTo = (AnalyticsBuffer *)0x0;
     s_analyticStreams[0].m_numBuffers = 2;
     s_analyticStreams[0].m_maxSizeOfEachBuffer = 0x10000;
     do {
-      pAVar1 = (AnalyticsBuffer *)
-               (((s_analyticStreams[0].m_buffers)->m_uploadFileWriteInfo).m_fileName + lVar4 + -0x1c
+      buffer = (AnalyticsBuffer *)
+               (((s_analyticStreams[0].m_buffers)->m_uploadFileWriteInfo).m_fileName + lVar3 + -0x1c
                );
-      (pAVar1->m_uploadFileWriteInfo).m_successCallback = AnalyticsStreamer_FileUploadSuccessful;
-      (pAVar1->m_uploadFileWriteInfo).m_failureCallback = AnalyticsStreamer_FileUploadFailure;
-      (pAVar1->m_uploadFileWriteInfo).m_userData = s_analyticStreams[0].m_buffers + iVar3;
-      AnalyticsStream::ResetBuffer(s_analyticStreams,pAVar1);
-      iVar3 = iVar3 + 1;
-      lVar4 = lVar4 + 0x4190;
-    } while (iVar3 < s_analyticStreams[0].m_numBuffers);
+      (buffer->m_uploadFileWriteInfo).m_successCallback = AnalyticsStreamer_FileUploadSuccessful;
+      (buffer->m_uploadFileWriteInfo).m_failureCallback = AnalyticsStreamer_FileUploadFailure;
+      (buffer->m_uploadFileWriteInfo).m_userData = s_analyticStreams[0].m_buffers + iVar2;
+      AnalyticsStream::ResetBuffer(s_analyticStreams,buffer);
+      iVar2 = iVar2 + 1;
+      lVar3 = lVar3 + 0x4190;
+    } while (iVar2 < s_analyticStreams[0].m_numBuffers);
     s_analyticStreams[0].m_filenamePrefix[0] = '\0';
     s_analyticStreams[0].m_fileChunkIndex = 0;
     Com_Printf(0x19,"AnalyticsStream::Init called for stream %d\n");
@@ -1350,7 +1351,7 @@ LAB_140ba759e:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 void __cdecl
-AnalyticsStreamer_MarkCurrentBufferToBeFlushedIfStreamActive(PooledStorageFileTypes param_1)
+AnalyticsStreamer_MarkCurrentBufferToBeFlushedIfStreamActive(PooledStorageFileTypes streamType)
 
 {
   bool bVar1;
@@ -1360,7 +1361,8 @@ AnalyticsStreamer_MarkCurrentBufferToBeFlushedIfStreamActive(PooledStorageFileTy
     Com_Printf(0x19,
                "AnalyticsStreamer_MarkCurrentBufferToBeFlushedIfStreamActive called for stream %d\n"
               );
-    AnalyticsStream::MarkCurrentBufferToBeFlushedIfStreamActive(s_analyticStreams + (int)param_1);
+    AnalyticsStream::MarkCurrentBufferToBeFlushedIfStreamActive(s_analyticStreams + (int)streamType)
+    ;
     return;
   }
   return;

@@ -45,84 +45,84 @@ void __cdecl DevGui_RegisterDvars(void)
 
 {
   float fVar1;
-  float fVar2;
-  float fVar3;
-  float fVar4;
-  float fVar5;
-  float fVar6;
-  float fVar7;
+  float a;
+  float value;
+  float r;
+  float g;
+  float value_00;
+  float r_00;
   
   Dvar_BeginPermanentRegistration();
-  fVar5 = 0.1;
-  fVar4 = 0.8;
+  g = 0.1;
+  r = 0.8;
   devgui_colorBgnd =
        Dvar_RegisterColor("devgui_colorBgnd",0.1,0.1,0.1,0.8,0,"Color background for the devgui");
-  fVar7 = 1.0;
+  r_00 = 1.0;
   devgui_colorText =
        Dvar_RegisterColor("devgui_colorText",0.6,0.6,0.6,1.0,0,"Text color for the devgui");
-  fVar2 = 0.3;
+  a = 0.3;
   devgui_colorBgndSel =
-       Dvar_RegisterColor("devgui_colorBgndSel",fVar7,0.0,0.0,0.3,0,
+       Dvar_RegisterColor("devgui_colorBgndSel",r_00,0.0,0.0,0.3,0,
                           "Selection background color for the devgui");
   devgui_colorTextSel =
-       Dvar_RegisterColor("devgui_colorTextSel",fVar7,fVar7,fVar7,fVar7,0,
+       Dvar_RegisterColor("devgui_colorTextSel",r_00,r_00,r_00,r_00,0,
                           "Selection text color for the devgui");
-  fVar6 = 0.2;
+  value_00 = 0.2;
   fVar1 = 0.9;
   devgui_colorBgndGray =
        Dvar_RegisterColor("devgui_colorBgndGray",0.2,0.2,0.2,0.9,0,
                           "Grayed out background color for the devgui");
-  fVar3 = 0.7;
+  value = 0.7;
   devgui_colorTextGray =
-       Dvar_RegisterColor("devgui_colorTextGray",0.7,0.7,0.7,fVar7,0,
+       Dvar_RegisterColor("devgui_colorTextGray",0.7,0.7,0.7,r_00,0,
                           "Greyed out text color for the devgui");
   devgui_colorBgndGraySel =
        Dvar_RegisterColor("devgui_colorBgndGraySel",0.4,0.4,0.4,fVar1,0,
                           "Greyed out, selected background color for the devgui");
   devgui_colorTextGraySel =
-       Dvar_RegisterColor("devgui_colorTextGraySel",fVar7,fVar7,0.0,fVar7,0,
+       Dvar_RegisterColor("devgui_colorTextGraySel",r_00,r_00,0.0,r_00,0,
                           "Greyed out, selected text color for the devgui");
   devgui_colorBgndFocus =
-       Dvar_RegisterColor("devgui_colorBgndFocus",fVar7,fVar5,fVar5,fVar2,0,
+       Dvar_RegisterColor("devgui_colorBgndFocus",r_00,g,g,a,0,
                           "Button color while the mouse hovers over it.");
   fVar1 = 0.5;
   devgui_colorBgndHeld =
-       Dvar_RegisterColor("devgui_colorBgndHeld",0.5,0.5,fVar7,fVar7,0,
+       Dvar_RegisterColor("devgui_colorBgndHeld",0.5,0.5,r_00,r_00,0,
                           "Button color when pressed by the mouse.");
   devgui_colorSliderBgnd =
-       Dvar_RegisterColor("devgui_colorSliderBgnd",fVar7,fVar7,fVar7,0.75,0,
+       Dvar_RegisterColor("devgui_colorSliderBgnd",r_00,r_00,r_00,0.75,0,
                           "Color slider background for the devgui");
   devgui_colorSliderBgndFocus =
-       Dvar_RegisterColor("devgui_colorSliderBgndFocus",fVar7,fVar5,fVar5,fVar2,0,
+       Dvar_RegisterColor("devgui_colorSliderBgndFocus",r_00,g,g,a,0,
                           "Focused color slider background for the devgui");
   devgui_colorSliderBgndHeld =
-       Dvar_RegisterColor("devgui_colorSliderBgndHeld",fVar1,fVar1,fVar1,fVar7,0,
+       Dvar_RegisterColor("devgui_colorSliderBgndHeld",fVar1,fVar1,fVar1,r_00,0,
                           "Held color slider background for the devgui");
   devgui_colorSliderKnob =
-       Dvar_RegisterColor("devgui_colorSliderKnob",fVar7,fVar7,fVar7,fVar7,0,
-                          "Knob color for the devgui");
+       Dvar_RegisterColor("devgui_colorSliderKnob",r_00,r_00,r_00,r_00,0,"Knob color for the devgui"
+                         );
   devgui_colorSliderKnobFocus =
-       Dvar_RegisterColor("devgui_colorSliderKnobFocus",fVar4,fVar2,fVar2,fVar7,0,
+       Dvar_RegisterColor("devgui_colorSliderKnobFocus",r,a,a,r_00,0,
                           "Focused knob color for the devgui");
   devgui_colorSliderKnobHeld =
-       Dvar_RegisterColor("devgui_colorSliderKnobHeld",fVar7,fVar5,fVar5,fVar7,0,
+       Dvar_RegisterColor("devgui_colorSliderKnobHeld",r_00,g,g,r_00,0,
                           "Held knob color for the devgui");
   devgui_colorSliderKnobSel =
-       Dvar_RegisterColor("devgui_colorSliderKnobSel",fVar7,0.0,0.0,fVar7,0,
+       Dvar_RegisterColor("devgui_colorSliderKnobSel",r_00,0.0,0.0,r_00,0,
                           "Selected knob color for the devgui");
   devgui_bevelShade =
-       Dvar_RegisterFloat("devgui_bevelShade",fVar3,0.0,fVar7,0,"Bevel shade for the devgui");
+       Dvar_RegisterFloat("devgui_bevelShade",value,0.0,r_00,0,"Bevel shade for the devgui");
   devgui_colorGraphKnotNormal =
-       Dvar_RegisterColor("devgui_colorGraphKnotNormal",0.0,fVar7,fVar7,fVar3,0,
+       Dvar_RegisterColor("devgui_colorGraphKnotNormal",0.0,r_00,r_00,value,0,
                           "Devgiu Color graph knot normal color");
   devgui_colorGraphKnotSelected =
-       Dvar_RegisterColor("devgui_colorGraphKnotSelected",fVar7,0.0,0.0,fVar3,0,
+       Dvar_RegisterColor("devgui_colorGraphKnotSelected",r_00,0.0,0.0,value,0,
                           "Devgui color graph knot selected color");
   devgui_colorGraphKnotEditing =
-       Dvar_RegisterColor("devgui_colorGraphKnotEditing",fVar7,0.0,fVar7,fVar7,0,
+       Dvar_RegisterColor("devgui_colorGraphKnotEditing",r_00,0.0,r_00,r_00,0,
                           "Devgui color graph knot editing color");
   devgui_mouseScrollDelay =
-       Dvar_RegisterFloat("devgui_mouseScrollDelay",fVar6,0.0,fVar7,0,
+       Dvar_RegisterFloat("devgui_mouseScrollDelay",value_00,0.0,r_00,0,
                           "Delay before scrolling when holding the slider bar with the left mouse button."
                          );
   devgui_mouseScrollSpeed =
@@ -141,17 +141,17 @@ void __cdecl DevGui_RegisterDvars(void)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-DevMenuItem * __cdecl DevGui_GetMenu(ushort param_1)
+DevMenuItem * __cdecl DevGui_GetMenu(ushort handle)
 
 {
-  if (7999 < (ushort)(param_1 - 1)) {
+  if (7999 < (ushort)(handle - 1)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui.cpp",0xb0,
                        ASSERT_TYPE_ASSERT,
                        "( 1 ) <= ( handle ) && ( handle ) <= ( ( sizeof( *array_counter( devguiGlob.menus ) ) + 0 ) )"
                        ,"handle not in [1, ARRAY_COUNT( devguiGlob.menus )]\n\t%i not in [%i, %i]");
   }
-  return (DevMenuItem *)(&devgui_colorGraphKnotSelected + (ulonglong)param_1 * 9);
+  return (DevMenuItem *)(&devgui_colorGraphKnotSelected + (ulonglong)handle * 9);
 }
 
 
@@ -159,24 +159,24 @@ DevMenuItem * __cdecl DevGui_GetMenu(ushort param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl DevGui_CompareMenus(DevMenuItem *param_1,DevMenuItem *param_2)
+int __cdecl DevGui_CompareMenus(DevMenuItem *menu0,DevMenuItem *menu1)
 
 {
   int iVar1;
   
-  if (param_1 == (DevMenuItem *)0x0) {
+  if (menu0 == (DevMenuItem *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui.cpp",0xe9,
                        ASSERT_TYPE_ASSERT,"(menu0)","%s");
   }
-  if (param_2 == (DevMenuItem *)0x0) {
+  if (menu1 == (DevMenuItem *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui.cpp",0xea,
                        ASSERT_TYPE_ASSERT,"(menu1)","%s");
   }
-  iVar1 = (int)param_1->sortKey - (int)param_2->sortKey;
+  iVar1 = (int)menu0->sortKey - (int)menu1->sortKey;
   if (iVar1 == 0) {
-    iVar1 = I_stricmp(param_1->label,param_2->label);
+    iVar1 = I_stricmp(menu0->label,menu1->label);
   }
   return iVar1;
 }
@@ -189,18 +189,18 @@ int __cdecl DevGui_CompareMenus(DevMenuItem *param_1,DevMenuItem *param_2)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl DevGui_FreeMenu_r(ushort param_1)
+void __cdecl DevGui_FreeMenu_r(ushort handle)
 
 {
   DevMenuItem *pDVar1;
   
-  if (param_1 != 0) {
-    if (devguiGlob.selectedMenu == param_1) {
+  if (handle != 0) {
+    if (devguiGlob.selectedMenu == handle) {
       devguiGlob.selectedMenu = 0;
       devguiGlob.isActive = false;
       devguiGlob.editingMenuItem = false;
     }
-    pDVar1 = DevGui_GetMenu(param_1);
+    pDVar1 = DevGui_GetMenu(handle);
     if (pDVar1 == (DevMenuItem *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui.cpp",0x101,
@@ -226,7 +226,7 @@ void __cdecl DevGui_FreeMenu_r(ushort param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-ushort __cdecl DevGui_CreateMenu(ushort param_1,char *param_2,short param_3)
+ushort __cdecl DevGui_CreateMenu(ushort parentHandle,char *label,short sortKey)
 
 {
   DevMenuChild *pDVar1;
@@ -254,23 +254,23 @@ ushort __cdecl DevGui_CreateMenu(ushort param_1,char *param_2,short param_3)
                        "( 1 ) <= ( handle ) && ( handle ) <= ( ( sizeof( *array_counter( devguiGlob.menus ) ) + 0 ) )"
                        ,"handle not in [1, ARRAY_COUNT( devguiGlob.menus )]\n\t%i not in [%i, %i]");
   }
-  lVar7 = (longlong)pDVar6 - (longlong)param_2;
+  lVar7 = (longlong)pDVar6 - (longlong)label;
   do {
-    cVar2 = *param_2;
-    param_2[lVar7] = cVar2;
-    param_2 = param_2 + 1;
+    cVar2 = *label;
+    label[lVar7] = cVar2;
+    label = label + 1;
   } while (cVar2 != '\0');
-  pDVar6->sortKey = param_3;
+  pDVar6->sortKey = sortKey;
   uVar8 = 0;
   pDVar6->childType = '\0';
   pDVar6->childMenuMemory = '\0';
-  pDVar6->parent = param_1;
+  pDVar6->parent = parentHandle;
   (pDVar6->child).menu = 0;
-  if (param_1 == 0) {
+  if (parentHandle == 0) {
     pDVar5 = &devguiGlob.topmostMenu;
   }
   else {
-    pDVar5 = DevGui_GetMenu(param_1);
+    pDVar5 = DevGui_GetMenu(parentHandle);
   }
   pDVar1 = &pDVar5->child;
   uVar3 = (pDVar5->child).menu;
@@ -313,7 +313,7 @@ ushort __cdecl DevGui_CreateMenu(ushort param_1,char *param_2,short param_3)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-ushort __cdecl DevGui_FindMenu(ushort param_1,char *param_2)
+ushort __cdecl DevGui_FindMenu(ushort parentHandle,char *label)
 
 {
   byte bVar1;
@@ -326,11 +326,11 @@ ushort __cdecl DevGui_FindMenu(ushort param_1,char *param_2)
   longlong lVar8;
   longlong lVar9;
   
-  if (param_1 == 0) {
+  if (parentHandle == 0) {
     pDVar5 = &devguiGlob.topmostMenu;
   }
   else {
-    pDVar5 = DevGui_GetMenu(param_1);
+    pDVar5 = DevGui_GetMenu(parentHandle);
   }
   if (pDVar5->childType != '\0') {
                     /* WARNING: Subroutine does not return */
@@ -356,7 +356,7 @@ joined_r0x000141fa1adf:
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui.cpp",0x155,
                        ASSERT_TYPE_ASSERT,"(childMenu)","%s");
   }
-  if (param_2 == (char *)0x0) {
+  if (label == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
@@ -366,7 +366,7 @@ joined_r0x000141fa1adf:
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd5,
                        ASSERT_TYPE_SANITY,"( s1 )","%s");
   }
-  lVar9 = (longlong)param_2 - (longlong)ppdVar7;
+  lVar9 = (longlong)label - (longlong)ppdVar7;
   lVar8 = 0x7fffffff;
   do {
     bVar1 = *(byte *)((longlong)ppdVar7 + lVar9);
@@ -399,7 +399,7 @@ joined_r0x000141fa1adf:
 
 // 141FA3AB0  DevGui_PathToken  (devgui/devgui.cpp:362)
 
-DevGuiTokenResult __cdecl DevGui_PathToken(char **param_1,char *param_2,short *param_3)
+DevGuiTokenResult __cdecl DevGui_PathToken(char **pathInOut,char *label,short *sortKeyOut)
 
 {
   char cVar1;
@@ -413,31 +413,31 @@ DevGuiTokenResult __cdecl DevGui_PathToken(char **param_1,char *param_2,short *p
   int iVar9;
   bool bVar10;
   
-  if (param_1 == (char **)0x0) {
+  if (pathInOut == (char **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui.cpp",0x170,
                        ASSERT_TYPE_ASSERT,"(pathInOut)","%s");
   }
-  if (*param_1 == (char *)0x0) {
+  if (*pathInOut == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui.cpp",0x171,
                        ASSERT_TYPE_ASSERT,"(*pathInOut)","%s");
   }
-  if (param_2 == (char *)0x0) {
+  if (label == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui.cpp",0x172,
                        ASSERT_TYPE_ASSERT,"(label)","%s");
   }
-  if (param_3 == (short *)0x0) {
+  if (sortKeyOut == (short *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui.cpp",0x173,
                        ASSERT_TYPE_ASSERT,"(sortKeyOut)","%s");
   }
-  pcVar4 = *param_1;
-  *param_3 = 0x7fff;
+  pcVar4 = *pathInOut;
+  *sortKeyOut = 0x7fff;
   iVar9 = 0;
   cVar5 = *pcVar4;
-  pcVar8 = param_2;
+  pcVar8 = label;
   if (cVar5 != '\0') {
     do {
       if (cVar5 == ':') {
@@ -466,7 +466,7 @@ LAB_141fa3c02:
           pcVar2 = pcVar4;
           cVar5 = cVar1;
         } while (cVar1 < ':');
-        *param_3 = sVar7 * sVar6;
+        *sortKeyOut = sVar7 * sVar6;
         if (*pcVar4 != '\0') {
           if (*pcVar4 != '/') {
             return DEVGUI_TOKEN_ERROR;
@@ -477,15 +477,15 @@ LAB_141fa3c02:
       }
       else {
         if ((cVar5 == '/') && (pcVar4 = pcVar4 + 1, *pcVar4 != '/')) {
-          param_2[iVar9] = '\0';
-          *param_1 = pcVar4;
+          label[iVar9] = '\0';
+          *pathInOut = pcVar4;
           return DEVGUI_TOKEN_MORE;
         }
         *pcVar8 = cVar5;
         pcVar4 = pcVar4 + 1;
         pcVar8 = pcVar8 + 1;
         iVar9 = iVar9 + 1;
-        bVar10 = (longlong)pcVar8 - (longlong)param_2 == 0x34;
+        bVar10 = (longlong)pcVar8 - (longlong)label == 0x34;
 LAB_141fa3c84:
         if (bVar10) {
           return DEVGUI_TOKEN_ERROR;
@@ -494,8 +494,8 @@ LAB_141fa3c84:
       cVar5 = *pcVar4;
     } while (cVar5 != '\0');
     if (iVar9 != 0) {
-      *param_1 = pcVar4;
-      param_2[iVar9] = '\0';
+      *pathInOut = pcVar4;
+      label[iVar9] = '\0';
       return DEVGUI_TOKEN_LAST;
     }
   }
@@ -508,7 +508,7 @@ LAB_141fa3c84:
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-ushort __cdecl DevGui_ConstructPath_r(ushort param_1,char *param_2)
+ushort __cdecl DevGui_ConstructPath_r(ushort parent,char *path)
 
 {
   ushort uVar1;
@@ -520,7 +520,7 @@ ushort __cdecl DevGui_ConstructPath_r(ushort param_1,char *param_2)
   ulonglong local_20;
   
   local_20 = __security_cookie ^ (ulonglong)auStackY_98;
-  local_60 = param_2;
+  local_60 = path;
   do {
     DVar2 = DevGui_PathToken(&local_60,local_58,local_68);
     if (DVar2 == DEVGUI_TOKEN_ERROR) {
@@ -528,13 +528,13 @@ ushort __cdecl DevGui_ConstructPath_r(ushort param_1,char *param_2)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui.cpp",0x1c3,
                          ASSERT_TYPE_ASSERT,"(tokResult != DEVGUI_TOKEN_ERROR)","%s");
     }
-    uVar1 = DevGui_FindMenu(param_1,local_58);
+    uVar1 = DevGui_FindMenu(parent,local_58);
     if (uVar1 == 0) {
-      uVar1 = DevGui_CreateMenu(param_1,local_58,local_68[0]);
+      uVar1 = DevGui_CreateMenu(parent,local_58,local_68[0]);
     }
-    param_1 = uVar1;
+    parent = uVar1;
   } while (DVar2 != DEVGUI_TOKEN_LAST);
-  return param_1;
+  return parent;
 }
 
 
@@ -543,7 +543,7 @@ ushort __cdecl DevGui_ConstructPath_r(ushort param_1,char *param_2)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __cdecl DevGui_IsValidPath(char *param_1)
+bool __cdecl DevGui_IsValidPath(char *path)
 
 {
   DevGuiTokenResult DVar1;
@@ -562,8 +562,8 @@ bool __cdecl DevGui_IsValidPath(char *param_1)
   ulonglong local_30;
   
   local_30 = __security_cookie ^ (ulonglong)auStackY_a8;
-  local_70 = param_1;
-  if (param_1 == (char *)0x0) {
+  local_70 = path;
+  if (path == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui.cpp",0x1d2,
                        ASSERT_TYPE_ASSERT,"(path)","%s");
@@ -572,7 +572,7 @@ bool __cdecl DevGui_IsValidPath(char *param_1)
   uVar2 = 0xffffffffffffffff;
   do {
     uVar2 = uVar2 + 1;
-  } while (param_1[uVar2] != '\0');
+  } while (path[uVar2] != '\0');
   if (uVar2 < 0x79) {
     DVar1 = DevGui_PathToken(&local_70,local_68,local_78);
     if (DVar1 == DEVGUI_TOKEN_LAST) {
@@ -644,7 +644,7 @@ LAB_141fa2745:
   else {
     do {
       lVar7 = lVar7 + 1;
-    } while (param_1[lVar7] != '\0');
+    } while (path[lVar7] != '\0');
     Com_Printf(0xb,"Path \'%s\' must be no longer than %i characters (currently %zu).\n");
   }
   return false;
@@ -655,47 +655,47 @@ LAB_141fa2745:
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl DevGui_AddDvar(char *param_1,dvar_t *param_2)
+void __cdecl DevGui_AddDvar(char *path,dvar_t *dvar)
 
 {
   bool bVar1;
-  ushort uVar2;
-  DevMenuItem *pDVar3;
+  ushort handle;
+  DevMenuItem *pDVar2;
   
-  if (param_1 == (char *)0x0) {
+  if (path == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui.cpp",0x1f5,
                        ASSERT_TYPE_ASSERT,"(path)","%s");
   }
-  if (param_2 == (dvar_t *)0x0) {
+  if (dvar == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui.cpp",0x1f6,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s");
   }
-  bVar1 = DevGui_IsValidPath(param_1);
+  bVar1 = DevGui_IsValidPath(path);
   if (bVar1) {
-    uVar2 = DevGui_ConstructPath_r(0,param_1);
-    pDVar3 = DevGui_GetMenu(uVar2);
-    if (pDVar3 == (DevMenuItem *)0x0) {
+    handle = DevGui_ConstructPath_r(0,path);
+    pDVar2 = DevGui_GetMenu(handle);
+    if (pDVar2 == (DevMenuItem *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui.cpp",0x1fd,
                          ASSERT_TYPE_ASSERT,"(menu)","%s");
     }
-    if (pDVar3->childType == '\0') {
-      if ((pDVar3->child).menu != 0) {
+    if (pDVar2->childType == '\0') {
+      if ((pDVar2->child).menu != 0) {
         return;
       }
     }
     else {
-      if (pDVar3->childType != '\x01') {
+      if (pDVar2->childType != '\x01') {
         return;
       }
-      if ((dvar_t *)(pDVar3->child).command != param_2) {
+      if ((dvar_t *)(pDVar2->child).command != dvar) {
         return;
       }
     }
-    pDVar3->childType = '\x01';
-    (pDVar3->child).dvar = param_2;
+    pDVar2->childType = '\x01';
+    (pDVar2->child).dvar = dvar;
   }
   return;
 }
@@ -705,49 +705,49 @@ void __cdecl DevGui_AddDvar(char *param_1,dvar_t *param_2)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl DevGui_AddCommand(char *param_1,char *param_2)
+void __cdecl DevGui_AddCommand(char *path,char *command)
 
 {
   bool bVar1;
-  ushort uVar2;
-  DevMenuItem *pDVar3;
-  char *pcVar4;
+  ushort handle;
+  DevMenuItem *pDVar2;
+  char *pcVar3;
   
-  if (param_1 == (char *)0x0) {
+  if (path == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui.cpp",0x20e,
                        ASSERT_TYPE_ASSERT,"(path)","%s");
   }
-  if (param_2 == (char *)0x0) {
+  if (command == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui.cpp",0x20f,
                        ASSERT_TYPE_ASSERT,"(command)","%s");
   }
-  bVar1 = DevGui_IsValidPath(param_1);
+  bVar1 = DevGui_IsValidPath(path);
   if (bVar1) {
-    uVar2 = DevGui_ConstructPath_r(0,param_1);
-    pDVar3 = DevGui_GetMenu(uVar2);
-    if (pDVar3 == (DevMenuItem *)0x0) {
+    handle = DevGui_ConstructPath_r(0,path);
+    pDVar2 = DevGui_GetMenu(handle);
+    if (pDVar2 == (DevMenuItem *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui.cpp",0x216,
                          ASSERT_TYPE_ASSERT,"(menu)","%s");
     }
-    if (pDVar3->childType == '\0') {
-      if ((pDVar3->child).menu != 0) {
+    if (pDVar2->childType == '\0') {
+      if ((pDVar2->child).menu != 0) {
         return;
       }
     }
     else {
-      if (pDVar3->childType != '\x02') {
+      if (pDVar2->childType != '\x02') {
         return;
       }
-      if ((pDVar3->child).command != param_2) {
+      if ((pDVar2->child).command != command) {
         return;
       }
     }
-    pDVar3->childType = '\x02';
-    pcVar4 = SL_AllocString_Copy(param_2);
-    (pDVar3->child).command = pcVar4;
+    pDVar2->childType = '\x02';
+    pcVar3 = SL_AllocString_Copy(command);
+    (pDVar2->child).command = pcVar3;
   }
   return;
 }
@@ -757,65 +757,65 @@ void __cdecl DevGui_AddCommand(char *param_1,char *param_2)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl DevGui_AddGraph(char *param_1,DevGraph *param_2)
+void __cdecl DevGui_AddGraph(char *path,DevGraph *graph)
 
 {
   bool bVar1;
-  ushort uVar2;
-  DevMenuItem *pDVar3;
+  ushort handle;
+  DevMenuItem *pDVar2;
   
-  if (param_2 == (DevGraph *)0x0) {
+  if (graph == (DevGraph *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui.cpp",0x227,
                        ASSERT_TYPE_ASSERT,"(graph)","%s");
   }
-  if (param_2->knots == (vec2_t *)0x0) {
+  if (graph->knots == (vec2_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui.cpp",0x227,
                        ASSERT_TYPE_ASSERT,"(graph->knots)","%s");
   }
-  if (param_2->knotCount == (ushort *)0x0) {
+  if (graph->knotCount == (ushort *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui.cpp",0x227,
                        ASSERT_TYPE_ASSERT,"(graph->knotCount)","%s");
   }
-  if (param_2->knotCountMax != 0) {
-    if (param_1 == (char *)0x0) {
+  if (graph->knotCountMax != 0) {
+    if (path == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui.cpp",0x228,
                          ASSERT_TYPE_ASSERT,"(path)","%s");
     }
-    if ((*param_2->knotCount < 2) || (param_2->knotCountMax < *param_2->knotCount)) {
+    if ((*graph->knotCount < 2) || (graph->knotCountMax < *graph->knotCount)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui.cpp",0x22a,
                          ASSERT_TYPE_ASSERT,
                          "(*graph->knotCount >= 2 && *graph->knotCount <= graph->knotCountMax)","%s"
                         );
     }
-    bVar1 = DevGui_IsValidPath(param_1);
+    bVar1 = DevGui_IsValidPath(path);
     if (bVar1) {
-      uVar2 = DevGui_ConstructPath_r(0,param_1);
-      pDVar3 = DevGui_GetMenu(uVar2);
-      if (pDVar3 == (DevMenuItem *)0x0) {
+      handle = DevGui_ConstructPath_r(0,path);
+      pDVar2 = DevGui_GetMenu(handle);
+      if (pDVar2 == (DevMenuItem *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui.cpp",0x231,
                            ASSERT_TYPE_ASSERT,"(menu)","%s");
       }
-      if (pDVar3->childType == '\0') {
-        if ((pDVar3->child).menu != 0) {
+      if (pDVar2->childType == '\0') {
+        if ((pDVar2->child).menu != 0) {
           return;
         }
       }
       else {
-        if (pDVar3->childType != '\x03') {
+        if (pDVar2->childType != '\x03') {
           return;
         }
-        if ((DevGraph *)(pDVar3->child).command != param_2) {
+        if ((DevGraph *)(pDVar2->child).command != graph) {
           return;
         }
       }
-      pDVar3->childType = '\x03';
-      (pDVar3->child).graph = param_2;
+      pDVar2->childType = '\x03';
+      (pDVar2->child).graph = graph;
     }
     return;
   }
@@ -830,12 +830,12 @@ void __cdecl DevGui_AddGraph(char *param_1,DevGraph *param_2)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __cdecl DevGui_DoesMenuExist(char *param_1)
+bool __cdecl DevGui_DoesMenuExist(char *path)
 
 {
   bool bVar1;
-  ushort uVar2;
-  DevGuiTokenResult DVar3;
+  ushort parentHandle;
+  DevGuiTokenResult DVar2;
   undefined1 auStackY_88 [32];
   short local_58 [4];
   char *local_50;
@@ -843,25 +843,25 @@ bool __cdecl DevGui_DoesMenuExist(char *param_1)
   ulonglong local_10;
   
   local_10 = __security_cookie ^ (ulonglong)auStackY_88;
-  local_50 = param_1;
-  if (param_1 == (char *)0x0) {
+  local_50 = path;
+  if (path == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui.cpp",0x244,
                        ASSERT_TYPE_ASSERT,"(path)","%s");
   }
-  bVar1 = DevGui_IsValidPath(param_1);
+  bVar1 = DevGui_IsValidPath(path);
   if (bVar1) {
-    uVar2 = 0;
+    parentHandle = 0;
     do {
-      DVar3 = DevGui_PathToken(&local_50,local_48,local_58);
-      if (DVar3 == DEVGUI_TOKEN_ERROR) {
+      DVar2 = DevGui_PathToken(&local_50,local_48,local_58);
+      if (DVar2 == DEVGUI_TOKEN_ERROR) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui.cpp",0x24e,
                            ASSERT_TYPE_ASSERT,"(tokResult != DEVGUI_TOKEN_ERROR)","%s");
       }
-      uVar2 = DevGui_FindMenu(uVar2,local_48);
-      if (uVar2 == 0) goto LAB_141f9f5f8;
-    } while (DVar3 != DEVGUI_TOKEN_LAST);
+      parentHandle = DevGui_FindMenu(parentHandle,local_48);
+      if (parentHandle == 0) goto LAB_141f9f5f8;
+    } while (DVar2 != DEVGUI_TOKEN_LAST);
     bVar1 = true;
   }
   else {
@@ -876,51 +876,51 @@ LAB_141f9f5f8:
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl DevGui_InitGraphData(DevGraph *param_1)
+void __cdecl DevGui_InitGraphData(DevGraph *graph)
 
 {
   longlong lVar1;
   int iVar2;
   
-  if (param_1 == (DevGraph *)0x0) {
+  if (graph == (DevGraph *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui.cpp",0x25d,
                        ASSERT_TYPE_ASSERT,"(graph)","%s");
   }
-  if (param_1->knots == (vec2_t *)0x0) {
+  if (graph->knots == (vec2_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui.cpp",0x25d,
                        ASSERT_TYPE_ASSERT,"(graph->knots)","%s");
   }
-  if (param_1->knotCount == (ushort *)0x0) {
+  if (graph->knotCount == (ushort *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui.cpp",0x25d,
                        ASSERT_TYPE_ASSERT,"(graph->knotCount)","%s");
   }
-  if (param_1->knotCountMax == 0) {
+  if (graph->knotCountMax == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui.cpp",0x25d,
                        ASSERT_TYPE_ASSERT,"(graph->knotCountMax > 0)","%s");
   }
   iVar2 = 2;
-  param_1->knots->v[0] = 0.0;
-  param_1->knots->v[1] = 0.0;
-  param_1->knots[1].v[0] = 1.0;
-  *(undefined4 *)((longlong)param_1->knots + 0xc) = 0x3f800000;
-  *param_1->knotCount = 2;
-  if (2 < param_1->knotCountMax) {
+  graph->knots->v[0] = 0.0;
+  graph->knots->v[1] = 0.0;
+  graph->knots[1].v[0] = 1.0;
+  *(undefined4 *)((longlong)graph->knots + 0xc) = 0x3f800000;
+  *graph->knotCount = 2;
+  if (2 < graph->knotCountMax) {
     lVar1 = 0x10;
     do {
       iVar2 = iVar2 + 1;
-      *(undefined4 *)(lVar1 + (longlong)param_1->knots) = 0xbf800000;
-      *(undefined4 *)(lVar1 + 4 + (longlong)param_1->knots) = 0xbf800000;
+      *(undefined4 *)(lVar1 + (longlong)graph->knots) = 0xbf800000;
+      *(undefined4 *)(lVar1 + 4 + (longlong)graph->knots) = 0xbf800000;
       lVar1 = lVar1 + 8;
-    } while (iVar2 < (int)(uint)param_1->knotCountMax);
+    } while (iVar2 < (int)(uint)graph->knotCountMax);
   }
-  param_1->selectedKnot = 0;
-  param_1->textCallback = (_func___cdecl_void_DevGraph_ptr_float_float_char_ptr_int *)0x0;
-  param_1->eventCallback = (_func___cdecl_void_DevGraph_ptr_DevEventType_LocalClientNum_t *)0x0;
-  param_1->data = (void *)0x0;
+  graph->selectedKnot = 0;
+  graph->textCallback = (_func___cdecl_void_DevGraph_ptr_float_float_char_ptr_int *)0x0;
+  graph->eventCallback = (_func___cdecl_void_DevGraph_ptr_DevEventType_LocalClientNum_t *)0x0;
+  graph->data = (void *)0x0;
   return;
 }
 
@@ -931,14 +931,14 @@ void __cdecl DevGui_InitGraphData(DevGraph *param_1)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl DevGui_RemoveMenu(char *param_1)
+void __cdecl DevGui_RemoveMenu(char *path)
 
 {
   bool bVar1;
-  ushort uVar2;
-  DevGuiTokenResult DVar3;
+  ushort parentHandle;
+  DevGuiTokenResult DVar2;
+  DevMenuItem *pDVar3;
   DevMenuItem *pDVar4;
-  DevMenuItem *pDVar5;
   undefined1 auStackY_a8 [32];
   short local_68 [4];
   char *local_60;
@@ -946,59 +946,59 @@ void __cdecl DevGui_RemoveMenu(char *param_1)
   ulonglong local_20;
   
   local_20 = __security_cookie ^ (ulonglong)auStackY_a8;
-  local_60 = param_1;
-  bVar1 = DevGui_IsValidPath(param_1);
+  local_60 = path;
+  bVar1 = DevGui_IsValidPath(path);
   if (bVar1) {
-    uVar2 = 0;
+    parentHandle = 0;
     do {
-      DVar3 = DevGui_PathToken(&local_60,local_58,local_68);
-      if (DVar3 == DEVGUI_TOKEN_ERROR) {
+      DVar2 = DevGui_PathToken(&local_60,local_58,local_68);
+      if (DVar2 == DEVGUI_TOKEN_ERROR) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui.cpp",0x283,
                            ASSERT_TYPE_ASSERT,"(tokResult != DEVGUI_TOKEN_ERROR)","%s");
       }
-      uVar2 = DevGui_FindMenu(uVar2,local_58);
-      if (uVar2 == 0) {
+      parentHandle = DevGui_FindMenu(parentHandle,local_58);
+      if (parentHandle == 0) {
         return;
       }
-    } while (DVar3 != DEVGUI_TOKEN_LAST);
-    pDVar4 = DevGui_GetMenu(uVar2);
-    if (pDVar4 == (DevMenuItem *)0x0) {
+    } while (DVar2 != DEVGUI_TOKEN_LAST);
+    pDVar3 = DevGui_GetMenu(parentHandle);
+    if (pDVar3 == (DevMenuItem *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui.cpp",0x28d,
                          ASSERT_TYPE_ASSERT,"(menu)","%s");
     }
-    if (pDVar4->nextSibling != 0) {
-      pDVar5 = DevGui_GetMenu(pDVar4->nextSibling);
-      pDVar5->prevSibling = pDVar4->prevSibling;
+    if (pDVar3->nextSibling != 0) {
+      pDVar4 = DevGui_GetMenu(pDVar3->nextSibling);
+      pDVar4->prevSibling = pDVar3->prevSibling;
     }
-    if (pDVar4->prevSibling == 0) {
-      if (pDVar4->parent == 0) {
+    if (pDVar3->prevSibling == 0) {
+      if (pDVar3->parent == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui.cpp",0x29a,
                            ASSERT_TYPE_ASSERT,"(menu->parent)","%s");
       }
-      pDVar5 = DevGui_GetMenu(pDVar4->parent);
-      if (pDVar5 == (DevMenuItem *)0x0) {
+      pDVar4 = DevGui_GetMenu(pDVar3->parent);
+      if (pDVar4 == (DevMenuItem *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui.cpp",0x29c,
                            ASSERT_TYPE_ASSERT,"(parent)","%s");
       }
-      if (pDVar5->childType != '\0') {
+      if (pDVar4->childType != '\0') {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui.cpp",0x29d,
                            ASSERT_TYPE_ASSERT,"(parent->childType == DEV_CHILD_MENU)",
                            "%s\n\tmenu %s type %i");
       }
-      (pDVar5->child).menu = pDVar4->nextSibling;
+      (pDVar4->child).menu = pDVar3->nextSibling;
     }
     else {
-      pDVar5 = DevGui_GetMenu(pDVar4->prevSibling);
-      pDVar5->nextSibling = pDVar4->nextSibling;
+      pDVar4 = DevGui_GetMenu(pDVar3->prevSibling);
+      pDVar4->nextSibling = pDVar3->nextSibling;
     }
-    pDVar4->nextSibling = 0;
-    pDVar4->prevSibling = 0;
-    DevGui_FreeMenu_r(uVar2);
+    pDVar3->nextSibling = 0;
+    pDVar3->prevSibling = 0;
+    DevGui_FreeMenu_r(parentHandle);
   }
   return;
 }
@@ -1013,14 +1013,14 @@ void __cdecl DevGui_RemoveMenu(char *param_1)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl DevGui_OpenMenu(char *param_1)
+void __cdecl DevGui_OpenMenu(char *path)
 
 {
   uchar uVar1;
   bool bVar2;
-  ushort uVar3;
-  DevGuiTokenResult DVar4;
-  DevMenuItem *pDVar5;
+  ushort parentHandle;
+  DevGuiTokenResult DVar3;
+  DevMenuItem *pDVar4;
   undefined1 auStackY_98 [32];
   short local_68 [4];
   char *local_60;
@@ -1028,44 +1028,44 @@ void __cdecl DevGui_OpenMenu(char *param_1)
   ulonglong local_20;
   
   local_20 = __security_cookie ^ (ulonglong)auStackY_98;
-  local_60 = param_1;
-  bVar2 = DevGui_IsValidPath(param_1);
+  local_60 = path;
+  bVar2 = DevGui_IsValidPath(path);
   if (!bVar2) {
     return;
   }
-  uVar3 = 0;
+  parentHandle = 0;
   do {
-    DVar4 = DevGui_PathToken(&local_60,local_58,local_68);
-    if (DVar4 == DEVGUI_TOKEN_ERROR) {
+    DVar3 = DevGui_PathToken(&local_60,local_58,local_68);
+    if (DVar3 == DEVGUI_TOKEN_ERROR) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui.cpp",0x2b6,
                          ASSERT_TYPE_ASSERT,"(tokResult != DEVGUI_TOKEN_ERROR)","%s");
     }
-    uVar3 = DevGui_FindMenu(uVar3,local_58);
-    if (uVar3 == 0) {
+    parentHandle = DevGui_FindMenu(parentHandle,local_58);
+    if (parentHandle == 0) {
       return;
     }
-  } while (DVar4 != DEVGUI_TOKEN_LAST);
-  pDVar5 = DevGui_GetMenu(uVar3);
-  if (pDVar5->childType == '\x02') {
-    Cbuf_InsertSuperUserText(LOCAL_CLIENT_0,(pDVar5->child).command);
+  } while (DVar3 != DEVGUI_TOKEN_LAST);
+  pDVar4 = DevGui_GetMenu(parentHandle);
+  if (pDVar4->childType == '\x02') {
+    Cbuf_InsertSuperUserText(LOCAL_CLIENT_0,(pDVar4->child).command);
     return;
   }
-  devguiGlob.selectedMenu = uVar3;
-  if (pDVar5->childType == '\x03') {
+  devguiGlob.selectedMenu = parentHandle;
+  if (pDVar4->childType == '\x03') {
 LAB_141fa39f9:
     devguiGlob.editingMenuItem = true;
   }
   else {
-    if (pDVar5->childType == '\x01') {
-      uVar1 = ((pDVar5->child).dvar)->type;
+    if (pDVar4->childType == '\x01') {
+      uVar1 = ((pDVar4->child).dvar)->type;
       if ((uVar1 != '\t') &&
-         ((uVar1 != '\b' || ((((pDVar5->child).dvar)->domain).enumeration.stringCount != 0))))
+         ((uVar1 != '\b' || ((((pDVar4->child).dvar)->domain).enumeration.stringCount != 0))))
       goto LAB_141fa39f9;
     }
     devguiGlob.editingMenuItem = false;
-    if (pDVar5->childType == '\0') {
-      devguiGlob.selectedMenu = (pDVar5->child).menu;
+    if (pDVar4->childType == '\0') {
+      devguiGlob.selectedMenu = (pDVar4->child).menu;
     }
   }
   devguiGlob.selRow = 0;
@@ -1092,24 +1092,24 @@ LAB_141fa39f9:
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-int __cdecl DevGui_DVarEnumValueWidth(dvar_t *param_1)
+int __cdecl DevGui_DVarEnumValueWidth(dvar_t *dvar)
 
 {
-  GfxFont *pGVar1;
+  GfxFont *font;
+  int iVar1;
   int iVar2;
-  int iVar3;
-  char *pcVar4;
+  char *text;
   
-  pGVar1 = cls.consoleFont;
-  if (param_1 == (dvar_t *)0x0) {
+  font = cls.consoleFont;
+  if (dvar == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui.cpp",0x303,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s");
   }
-  pcVar4 = Dvar_DisplayableLatchedValue(param_1);
-  iVar2 = R_TextWidth(pcVar4,0,pGVar1);
-  iVar3 = R_TextWidth("  ",0,cls.consoleFont);
-  return iVar3 + iVar2;
+  text = Dvar_DisplayableLatchedValue(dvar);
+  iVar1 = R_TextWidth(text,0,font);
+  iVar2 = R_TextWidth("  ",0,cls.consoleFont);
+  return iVar2 + iVar1;
 }
 
 
@@ -1130,48 +1130,48 @@ int __cdecl DevGui_DVarEnumValueWidth(dvar_t *param_1)
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-int __cdecl DevGui_MenuItemWidth(DevMenuItem *param_1)
+int __cdecl DevGui_MenuItemWidth(DevMenuItem *menu)
 
 {
-  dvar_t *pdVar1;
-  uchar uVar2;
+  dvar_t *dvar;
+  uchar uVar1;
+  int iVar2;
   int iVar3;
   int iVar4;
   int iVar5;
   int iVar6;
   int iVar7;
-  int iVar8;
   
-  iVar3 = R_TextWidth(param_1->label,0,cls.consoleFont);
-  iVar3 = iVar3 + 8;
-  uVar2 = param_1->childType;
-  if (uVar2 == '\0') {
-    if ((param_1->child).menu == 0) {
-      return iVar3;
+  iVar2 = R_TextWidth(menu->label,0,cls.consoleFont);
+  iVar2 = iVar2 + 8;
+  uVar1 = menu->childType;
+  if (uVar1 == '\0') {
+    if ((menu->child).menu == 0) {
+      return iVar2;
     }
-    iVar4 = R_TextWidth(">",0,cls.consoleFont);
-    iVar5 = R_TextWidth("  ",0,cls.consoleFont);
-    iVar3 = iVar3 + iVar5 + iVar4;
-    uVar2 = param_1->childType;
+    iVar3 = R_TextWidth(">",0,cls.consoleFont);
+    iVar4 = R_TextWidth("  ",0,cls.consoleFont);
+    iVar2 = iVar2 + iVar4 + iVar3;
+    uVar1 = menu->childType;
   }
-  if ((uVar2 == '\x01') && (pdVar1 = (param_1->child).dvar, pdVar1 != (dvar_t *)0x0)) {
-    if (pdVar1->type == '\0') {
-      iVar5 = R_TextWidth("on",0,cls.consoleFont);
-      iVar6 = R_TextWidth("  ",0,cls.consoleFont);
-      iVar7 = R_TextWidth("off",0,cls.consoleFont);
-      iVar8 = R_TextWidth("  ",0,cls.consoleFont);
-      iVar4 = iVar8 + iVar7;
-      if (iVar8 + iVar7 < iVar5 + iVar6) {
-        iVar4 = iVar5 + iVar6;
+  if ((uVar1 == '\x01') && (dvar = (menu->child).dvar, dvar != (dvar_t *)0x0)) {
+    if (dvar->type == '\0') {
+      iVar4 = R_TextWidth("on",0,cls.consoleFont);
+      iVar5 = R_TextWidth("  ",0,cls.consoleFont);
+      iVar6 = R_TextWidth("off",0,cls.consoleFont);
+      iVar7 = R_TextWidth("  ",0,cls.consoleFont);
+      iVar3 = iVar7 + iVar6;
+      if (iVar7 + iVar6 < iVar4 + iVar5) {
+        iVar3 = iVar4 + iVar5;
       }
-      return iVar4 + iVar3;
+      return iVar3 + iVar2;
     }
-    if (pdVar1->type == '\b') {
-      iVar4 = DevGui_DVarEnumValueWidth(pdVar1);
-      return iVar4 + iVar3;
+    if (dvar->type == '\b') {
+      iVar3 = DevGui_DVarEnumValueWidth(dvar);
+      return iVar3 + iVar2;
     }
   }
-  return iVar3;
+  return iVar2;
 }
 
 
@@ -1179,21 +1179,21 @@ int __cdecl DevGui_MenuItemWidth(DevMenuItem *param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl DevGui_MaxChildMenuWidth(DevMenuItem *param_1)
+int __cdecl DevGui_MaxChildMenuWidth(DevMenuItem *menu)
 
 {
   ushort uVar1;
   int iVar2;
   int iVar3;
   
-  if (param_1 == (DevMenuItem *)0x0) {
+  if (menu == (DevMenuItem *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui.cpp",0x32c,
                        ASSERT_TYPE_ASSERT,"(menu)","%s");
   }
-  if (param_1->childType == '\0') {
-    iVar2 = DevGui_MenuItemWidth(param_1);
-    uVar1 = (param_1->child).menu;
+  if (menu->childType == '\0') {
+    iVar2 = DevGui_MenuItemWidth(menu);
+    uVar1 = (menu->child).menu;
     while( true ) {
       if (uVar1 == 0) {
         return iVar2;
@@ -1237,7 +1237,8 @@ int __cdecl DevGui_MaxChildMenuWidth(DevMenuItem *param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-DevGui_GetButtonColor(uchar (*param_1) [4],uchar (*param_2) [4],ushort param_3,bool param_4)
+DevGui_GetButtonColor
+          (uchar (*outBoxColor) [4],uchar (*outTextColor) [4],ushort buttonHandle,bool selected)
 
 {
   uchar uVar1;
@@ -1246,7 +1247,7 @@ DevGui_GetButtonColor(uchar (*param_1) [4],uchar (*param_2) [4],ushort param_3,b
   dvar_t *pdVar4;
   DvarValue *pDVar5;
   
-  pDVar3 = DevGui_GetMenu(param_3);
+  pDVar3 = DevGui_GetMenu(buttonHandle);
   if (pDVar3->childType == '\x01') {
     uVar1 = ((pDVar3->child).dvar)->type;
     if ((uVar1 == '\t') ||
@@ -1261,13 +1262,13 @@ DevGui_GetButtonColor(uchar (*param_1) [4],uchar (*param_2) [4],ushort param_3,b
     bVar2 = false;
   }
   pdVar4 = devgui_colorBgndFocus;
-  if (param_3 == devguiGlob.heldButtonHandle) {
+  if (buttonHandle == devguiGlob.heldButtonHandle) {
     if (devguiGlob.heldButtonHandle == devguiGlob.focusButtonHandle) {
       pdVar4 = devgui_colorBgndHeld;
     }
 LAB_141fa1ec4:
     pDVar5 = &pdVar4->current;
-    if (param_4) {
+    if (selected) {
       pdVar4 = devgui_colorTextSel;
       if (bVar2) {
         pdVar4 = devgui_colorTextGraySel;
@@ -1279,9 +1280,9 @@ LAB_141fa1ef4:
     if (bVar2) goto LAB_141fa1f14;
   }
   else {
-    if ((param_3 == devguiGlob.focusButtonHandle) && (devguiGlob.heldButtonHandle == 0))
+    if ((buttonHandle == devguiGlob.focusButtonHandle) && (devguiGlob.heldButtonHandle == 0))
     goto LAB_141fa1ec4;
-    if (param_4) {
+    if (selected) {
       pdVar4 = devgui_colorBgndGraySel;
       if (!bVar2) {
         pdVar4 = devgui_colorBgndSel;
@@ -1296,8 +1297,8 @@ LAB_141fa1ef4:
   }
   pdVar4 = devgui_colorText;
 LAB_141fa1f14:
-  *param_1 = (uchar  [4])pDVar5->integer;
-  *param_2 = (uchar  [4])(pdVar4->current).integer;
+  *outBoxColor = (uchar  [4])pDVar5->integer;
+  *outTextColor = (uchar  [4])(pdVar4->current).integer;
   return;
 }
 
@@ -1337,28 +1338,28 @@ LAB_141fa1f14:
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-void __cdecl DevGui_DrawMenuVertically(DevMenuItem *param_1,ushort param_2,int *param_3)
+void __cdecl DevGui_DrawMenuVertically(DevMenuItem *menu,ushort activeChild,int *origin)
 
 {
   longlong lVar1;
   char cVar2;
-  int iVar3;
-  longlong lVar4;
-  bool bVar5;
+  int x;
+  longlong lVar3;
+  bool bVar4;
+  int w;
+  int iVar5;
   int iVar6;
   int iVar7;
-  int iVar8;
+  ulonglong uVar8;
+  char *text;
   int iVar9;
-  ulonglong uVar10;
-  char *pcVar11;
-  int iVar12;
-  dvar_t *pdVar13;
-  dvar_t *pdVar14;
-  ushort uVar15;
-  int iVar16;
-  int iVar17;
-  float fVar18;
-  float fVar19;
+  dvar_t *pdVar10;
+  dvar_t *pdVar11;
+  ushort uVar12;
+  int iVar13;
+  int y;
+  float shade;
+  float fVar14;
   int local_res8;
   int local_res20 [2];
   int local_80;
@@ -1366,27 +1367,27 @@ void __cdecl DevGui_DrawMenuVertically(DevMenuItem *param_1,ushort param_2,int *
   int local_78;
   int local_74;
   
-  if (param_1 == (DevMenuItem *)0x0) {
+  if (menu == (DevMenuItem *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui.cpp",0x368,
                        ASSERT_TYPE_ASSERT,"(menu)","%s");
   }
-  iVar3 = *param_3;
-  iVar17 = param_3[1];
-  local_78 = iVar17;
-  iVar6 = DevGui_MaxChildMenuWidth(param_1);
+  x = *origin;
+  y = origin[1];
+  local_78 = y;
+  w = DevGui_MaxChildMenuWidth(menu);
   local_7c = R_TextHeight(cls.consoleFont);
   local_7c = local_7c + 8;
-  iVar7 = R_TextWidth(">",0,cls.consoleFont);
-  iVar8 = R_TextWidth("  ",0,cls.consoleFont);
-  iVar9 = local_7c;
-  iVar16 = 0;
-  local_74 = (((iVar6 - iVar7) + iVar3) - iVar8) + -4;
-  iVar7 = 0;
-  for (uVar15 = (param_1->child).menu; uVar15 != 0;
-      uVar15 = *(ushort *)
-                ((longlong)&VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4 + (ulonglong)uVar15 * 0x48)) {
-    if (7999 < (ushort)(uVar15 - 1)) {
+  iVar5 = R_TextWidth(">",0,cls.consoleFont);
+  iVar6 = R_TextWidth("  ",0,cls.consoleFont);
+  iVar7 = local_7c;
+  iVar13 = 0;
+  local_74 = (((w - iVar5) + x) - iVar6) + -4;
+  iVar5 = 0;
+  for (uVar12 = (menu->child).menu; uVar12 != 0;
+      uVar12 = *(ushort *)
+                ((longlong)&VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4 + (ulonglong)uVar12 * 0x48)) {
+    if (7999 < (ushort)(uVar12 - 1)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui.cpp",0xb0,
                          ASSERT_TYPE_ASSERT,
@@ -1394,36 +1395,35 @@ void __cdecl DevGui_DrawMenuVertically(DevMenuItem *param_1,ushort param_2,int *
                          ,"handle not in [1, ARRAY_COUNT( devguiGlob.menus )]\n\t%i not in [%i, %i]"
                         );
     }
-    iVar8 = iVar16;
-    if (uVar15 != param_2) {
-      iVar8 = iVar7;
+    iVar6 = iVar13;
+    if (uVar12 != activeChild) {
+      iVar6 = iVar5;
     }
-    iVar16 = iVar16 + 1;
-    iVar17 = local_78;
-    iVar7 = iVar8;
+    iVar13 = iVar13 + 1;
+    y = local_78;
+    iVar5 = iVar6;
   }
-  iVar8 = 0;
-  local_78 = ((devguiGlob.bottom - local_7c) - iVar17) / local_7c;
+  iVar6 = 0;
+  local_78 = ((devguiGlob.bottom - local_7c) - y) / local_7c;
   local_res8 = 0;
   if (local_78 < 1) {
     local_78 = 1;
   }
-  iVar12 = 0;
-  if (((2 < iVar16) && (iVar12 = 0, local_78 < iVar16)) && (local_78 <= iVar7)) {
+  iVar9 = 0;
+  if (((2 < iVar13) && (iVar9 = 0, local_78 < iVar13)) && (local_78 <= iVar5)) {
     local_80 = (devgui_colorBgnd->current).integer;
     local_res20[0] = (devgui_colorText->current).integer;
-    DevGui_DrawBevelBox(iVar3,iVar17,iVar6,local_7c,(devgui_bevelShade->current).value,
-                        (uchar *)&local_80);
-    DevGui_DrawFont(iVar3 + 4,iVar17 + 4,(uchar *)local_res20,"...");
-    iVar17 = iVar17 + iVar9;
-    iVar12 = 1;
+    DevGui_DrawBevelBox(x,y,w,local_7c,(devgui_bevelShade->current).value,(uchar *)&local_80);
+    DevGui_DrawFont(x + 4,y + 4,(uchar *)local_res20,"...");
+    y = y + iVar7;
+    iVar9 = 1;
     local_res8 = 1;
   }
-  uVar15 = (param_1->child).menu;
-  if (uVar15 != 0) {
-    fVar19 = 2.0;
+  uVar12 = (menu->child).menu;
+  if (uVar12 != 0) {
+    fVar14 = 2.0;
     do {
-      if (7999 < (ushort)(uVar15 - 1)) {
+      if (7999 < (ushort)(uVar12 - 1)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui.cpp",0xb0,
                            ASSERT_TYPE_ASSERT,
@@ -1432,10 +1432,10 @@ void __cdecl DevGui_DrawMenuVertically(DevMenuItem *param_1,ushort param_2,int *
                            "handle not in [1, ARRAY_COUNT( devguiGlob.menus )]\n\t%i not in [%i, %i]"
                           );
       }
-      uVar10 = (ulonglong)uVar15;
-      lVar1 = uVar10 * 0x48;
-      if (((iVar12 == 0) || (iVar7 <= iVar8)) || ((iVar12 - local_78) + iVar7 < iVar8)) {
-        if (7999 < (ushort)(uVar15 - 1)) {
+      uVar8 = (ulonglong)uVar12;
+      lVar1 = uVar8 * 0x48;
+      if (((iVar9 == 0) || (iVar5 <= iVar6)) || ((iVar9 - local_78) + iVar5 < iVar6)) {
+        if (7999 < (ushort)(uVar12 - 1)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui.cpp",0xb0,
                              ASSERT_TYPE_ASSERT,
@@ -1444,105 +1444,104 @@ void __cdecl DevGui_DrawMenuVertically(DevMenuItem *param_1,ushort param_2,int *
                              "handle not in [1, ARRAY_COUNT( devguiGlob.menus )]\n\t%i not in [%i, %i]"
                             );
         }
-        if ((&DAT_15153517c)[uVar10 * 0x48] == '\x01') {
-          lVar4 = *(longlong *)((longlong)&VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4 + uVar10 * 0x48 + 8)
-          ;
-          cVar2 = *(char *)(lVar4 + 0x1d);
-          if ((cVar2 == '\t') || ((cVar2 == '\b' && (*(int *)(lVar4 + 0x58) == 0)))) {
-            bVar5 = true;
+        if ((&DAT_15153517c)[uVar8 * 0x48] == '\x01') {
+          lVar3 = *(longlong *)((longlong)&VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4 + uVar8 * 0x48 + 8);
+          cVar2 = *(char *)(lVar3 + 0x1d);
+          if ((cVar2 == '\t') || ((cVar2 == '\b' && (*(int *)(lVar3 + 0x58) == 0)))) {
+            bVar4 = true;
           }
           else {
-            bVar5 = false;
+            bVar4 = false;
           }
         }
         else {
-          bVar5 = false;
+          bVar4 = false;
         }
-        pdVar13 = devgui_colorBgndFocus;
-        if (uVar15 == devguiGlob.heldButtonHandle) {
+        pdVar10 = devgui_colorBgndFocus;
+        if (uVar12 == devguiGlob.heldButtonHandle) {
           if (devguiGlob.heldButtonHandle == devguiGlob.focusButtonHandle) {
-            pdVar13 = devgui_colorBgndHeld;
+            pdVar10 = devgui_colorBgndHeld;
           }
         }
-        else if ((uVar15 != devguiGlob.focusButtonHandle) || (devguiGlob.heldButtonHandle != 0)) {
-          if (uVar15 == param_2) {
-            pdVar13 = devgui_colorBgndSel;
-            if (bVar5) {
-              pdVar13 = devgui_colorBgndGraySel;
+        else if ((uVar12 != devguiGlob.focusButtonHandle) || (devguiGlob.heldButtonHandle != 0)) {
+          if (uVar12 == activeChild) {
+            pdVar10 = devgui_colorBgndSel;
+            if (bVar4) {
+              pdVar10 = devgui_colorBgndGraySel;
             }
           }
           else {
-            pdVar13 = devgui_colorBgndGray;
-            if (!bVar5) {
-              pdVar13 = devgui_colorBgnd;
+            pdVar10 = devgui_colorBgndGray;
+            if (!bVar4) {
+              pdVar10 = devgui_colorBgnd;
             }
           }
         }
-        if (uVar15 == param_2) {
-          pdVar14 = devgui_colorTextSel;
-          if (bVar5) {
-            pdVar14 = devgui_colorTextGraySel;
+        if (uVar12 == activeChild) {
+          pdVar11 = devgui_colorTextSel;
+          if (bVar4) {
+            pdVar11 = devgui_colorTextGraySel;
           }
         }
         else {
-          pdVar14 = devgui_colorTextGray;
-          if (!bVar5) {
-            pdVar14 = devgui_colorText;
+          pdVar11 = devgui_colorTextGray;
+          if (!bVar4) {
+            pdVar11 = devgui_colorText;
           }
         }
-        local_80 = (pdVar13->current).integer;
-        local_res20[0] = (pdVar14->current).integer;
-        fVar18 = (devgui_bevelShade->current).value;
-        if (uVar15 == param_2) {
-          *param_3 = iVar6 + iVar3;
-          param_3[1] = iVar17;
-          if ((uVar15 == devguiGlob.selectedMenu) &&
-             (bVar5 = DevGui_IsButtonDown(INPUT_ACCEPT), bVar5)) {
-            fVar18 = fVar19 - (devgui_bevelShade->current).value;
+        local_80 = (pdVar10->current).integer;
+        local_res20[0] = (pdVar11->current).integer;
+        shade = (devgui_bevelShade->current).value;
+        if (uVar12 == activeChild) {
+          *origin = w + x;
+          origin[1] = y;
+          if ((uVar12 == devguiGlob.selectedMenu) &&
+             (bVar4 = DevGui_IsButtonDown(INPUT_ACCEPT), bVar4)) {
+            shade = fVar14 - (devgui_bevelShade->current).value;
           }
         }
-        DevGui_DrawBevelBox(iVar3,iVar17,iVar6,local_7c,fVar18,(uchar *)&local_80);
-        DevGui_DrawFont(iVar3 + 4,iVar17 + 4,(uchar *)local_res20,
-                        (char *)(&devgui_colorGraphKnotSelected + uVar10 * 9));
+        DevGui_DrawBevelBox(x,y,w,local_7c,shade,(uchar *)&local_80);
+        DevGui_DrawFont(x + 4,y + 4,(uchar *)local_res20,
+                        (char *)(&devgui_colorGraphKnotSelected + uVar8 * 9));
         if ((&DAT_15153517c)[lVar1] == '\0') {
           if (*(short *)((longlong)&VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4 + lVar1 + 8) != 0) {
-            pcVar11 = va("%s%s");
-            iVar16 = local_74;
+            text = va("%s%s");
+            iVar13 = local_74;
             goto LAB_141fa1073;
           }
         }
         else if (((&DAT_15153517c)[lVar1] == '\x01') &&
-                (pdVar13 = *(dvar_t **)((longlong)&VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4 + lVar1 + 8)
-                , pdVar13 != (dvar_t *)0x0)) {
-          if (pdVar13->type == '\0') {
-            if ((pdVar13->latched).enabled == false) {
-              iVar16 = R_TextWidth("off",0,cls.consoleFont);
+                (pdVar10 = *(dvar_t **)((longlong)&VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4 + lVar1 + 8)
+                , pdVar10 != (dvar_t *)0x0)) {
+          if (pdVar10->type == '\0') {
+            if ((pdVar10->latched).enabled == false) {
+              iVar13 = R_TextWidth("off",0,cls.consoleFont);
             }
             else {
-              iVar16 = R_TextWidth("on",0,cls.consoleFont);
+              iVar13 = R_TextWidth("on",0,cls.consoleFont);
             }
-            iVar9 = R_TextWidth("  ",0,cls.consoleFont);
-            pcVar11 = va("%s%s");
-            iVar16 = ((iVar3 - iVar16) - iVar9) + -4 + iVar6;
+            iVar7 = R_TextWidth("  ",0,cls.consoleFont);
+            text = va("%s%s");
+            iVar13 = ((x - iVar13) - iVar7) + -4 + w;
           }
           else {
-            if (pdVar13->type != '\b') goto LAB_141fa1082;
-            iVar16 = DevGui_DVarEnumValueWidth(pdVar13);
-            iVar16 = ((iVar6 + iVar3) - iVar16) + -4;
+            if (pdVar10->type != '\b') goto LAB_141fa1082;
+            iVar13 = DevGui_DVarEnumValueWidth(pdVar10);
+            iVar13 = ((w + x) - iVar13) + -4;
             Dvar_DisplayableLatchedValue
                       (*(dvar_t **)((longlong)&VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4 + lVar1 + 8));
-            pcVar11 = va("%s%s");
+            text = va("%s%s");
           }
 LAB_141fa1073:
-          DevGui_DrawFont(iVar16,iVar17 + 4,(uchar *)local_res20,pcVar11);
+          DevGui_DrawFont(iVar13,y + 4,(uchar *)local_res20,text);
         }
 LAB_141fa1082:
-        iVar17 = iVar17 + local_7c;
-        iVar12 = local_res8;
+        y = y + local_7c;
+        iVar9 = local_res8;
       }
-      uVar15 = *(ushort *)((longlong)&VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4 + lVar1);
-      iVar8 = iVar8 + 1;
-    } while (uVar15 != 0);
+      uVar12 = *(ushort *)((longlong)&VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4 + lVar1);
+      iVar6 = iVar6 + 1;
+    } while (uVar12 != 0);
   }
   return;
 }
@@ -1568,38 +1567,38 @@ LAB_141fa1082:
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-void __cdecl DevGui_DrawMenu(ushort param_1,ushort param_2,int *param_3)
+void __cdecl DevGui_DrawMenu(ushort menuHandle,ushort activeChild,int *origin)
 
 {
-  undefined2 uVar1;
-  int iVar2;
-  int iVar3;
-  int iVar4;
-  DevMenuItem *pDVar5;
-  int iVar6;
+  undefined2 buttonHandle;
+  int y;
+  int iVar1;
+  int w;
+  DevMenuItem *menu;
+  int x;
   uchar local_res18 [8];
   uchar local_res20 [8];
   
-  if (param_3 == (int *)0x0) {
+  if (origin == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui.cpp",0x3ef,
                        ASSERT_TYPE_ASSERT,"(origin)","%s");
   }
-  pDVar5 = DevGui_GetMenu(param_1);
-  if (pDVar5 == (DevMenuItem *)0x0) {
+  menu = DevGui_GetMenu(menuHandle);
+  if (menu == (DevMenuItem *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui.cpp",0x3f2,
                        ASSERT_TYPE_ASSERT,"(menu)","%s");
   }
-  if (pDVar5->parent == 0) {
-    iVar2 = param_3[1];
-    iVar6 = *param_3;
-    iVar3 = R_TextHeight(cls.consoleFont);
-    for (uVar1 = devguiGlob.topmostMenu.child.menu; uVar1 != 0;
-        uVar1 = *(ushort *)
-                 ((longlong)&VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4 + (ulonglong)(ushort)uVar1 * 0x48)
-        ) {
-      if (7999 < (ushort)(uVar1 - 1)) {
+  if (menu->parent == 0) {
+    y = origin[1];
+    x = *origin;
+    iVar1 = R_TextHeight(cls.consoleFont);
+    for (buttonHandle = devguiGlob.topmostMenu.child.menu; buttonHandle != 0;
+        buttonHandle = *(ushort *)
+                        ((longlong)&VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4 +
+                        (ulonglong)(ushort)buttonHandle * 0x48)) {
+      if (7999 < (ushort)(buttonHandle - 1)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui.cpp",0xb0,
                            ASSERT_TYPE_ASSERT,
@@ -1608,26 +1607,27 @@ void __cdecl DevGui_DrawMenu(ushort param_1,ushort param_2,int *param_3)
                            "handle not in [1, ARRAY_COUNT( devguiGlob.menus )]\n\t%i not in [%i, %i]"
                           );
       }
-      iVar4 = DevGui_MenuItemWidth
-                        ((DevMenuItem *)
-                         (&devgui_colorGraphKnotSelected + (ulonglong)(ushort)uVar1 * 9));
-      if (uVar1 == param_1) {
-        *param_3 = iVar6;
-        param_3[1] = iVar3 + 8 + iVar2;
+      w = DevGui_MenuItemWidth
+                    ((DevMenuItem *)
+                     (&devgui_colorGraphKnotSelected + (ulonglong)(ushort)buttonHandle * 9));
+      if (buttonHandle == menuHandle) {
+        *origin = x;
+        origin[1] = iVar1 + 8 + y;
       }
       DevGui_GetButtonColor
-                ((uchar (*) [4])local_res18,(uchar (*) [4])local_res20,uVar1,uVar1 == param_1);
-      DevGui_DrawBevelBox(iVar6,iVar2,iVar4,iVar3 + 8,(devgui_bevelShade->current).value,local_res18
-                         );
-      DevGui_DrawFont(iVar6 + 4,iVar2 + 4,local_res20,
-                      (char *)(&devgui_colorGraphKnotSelected + (ulonglong)(ushort)uVar1 * 9));
-      iVar6 = iVar6 + iVar4;
+                ((uchar (*) [4])local_res18,(uchar (*) [4])local_res20,buttonHandle,
+                 buttonHandle == menuHandle);
+      DevGui_DrawBevelBox(x,y,w,iVar1 + 8,(devgui_bevelShade->current).value,local_res18);
+      DevGui_DrawFont(x + 4,y + 4,local_res20,
+                      (char *)(&devgui_colorGraphKnotSelected + (ulonglong)(ushort)buttonHandle * 9)
+                     );
+      x = x + w;
     }
   }
   else {
-    DevGui_DrawMenu(pDVar5->parent,param_1,param_3);
+    DevGui_DrawMenu(menu->parent,menuHandle,origin);
   }
-  DevGui_DrawMenuVertically(pDVar5,param_2,param_3);
+  DevGui_DrawMenuVertically(menu,activeChild,origin);
   return;
 }
 
@@ -1639,7 +1639,7 @@ void __cdecl DevGui_DrawMenu(ushort param_1,ushort param_2,int *param_3)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl DevGui_ChooseOrigin(int *param_1)
+void __cdecl DevGui_ChooseOrigin(int *origin)
 
 {
   ushort uVar1;
@@ -1659,10 +1659,10 @@ void __cdecl DevGui_ChooseOrigin(int *param_1)
     if (uVar2 == 0) {
       while( true ) {
         if (uVar1 == uVar3) {
-          *param_1 = devguiGlob.left;
-          param_1[1] = devguiGlob.top;
+          *origin = devguiGlob.left;
+          origin[1] = devguiGlob.top;
           if (devguiGlob.right - devguiGlob.left < iVar6) {
-            *param_1 = *param_1 + ((devguiGlob.right - devguiGlob.left) - iVar6);
+            *origin = *origin + ((devguiGlob.right - devguiGlob.left) - iVar6);
           }
           return;
         }
@@ -1707,37 +1707,37 @@ void __cdecl DevGui_ChooseOrigin(int *param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl DevGui_GetSliderPath(ushort param_1,char *param_2,int param_3)
+int __cdecl DevGui_GetSliderPath(ushort menuHandle,char *path,int pathLen)
 
 {
   int iVar1;
   DevMenuItem *_Src;
-  ulong64 uVar2;
+  ulong64 val;
   
-  _Src = DevGui_GetMenu(param_1);
+  _Src = DevGui_GetMenu(menuHandle);
   if (_Src == (DevMenuItem *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui.cpp",0x422,
                        ASSERT_TYPE_ASSERT,"(menu)","%s");
   }
   if (_Src->parent != 0) {
-    iVar1 = DevGui_GetSliderPath(_Src->parent,param_2,param_3);
-    param_2[iVar1] = '/';
-    param_3 = iVar1 + 1;
+    iVar1 = DevGui_GetSliderPath(_Src->parent,path,pathLen);
+    path[iVar1] = '/';
+    pathLen = iVar1 + 1;
   }
-  uVar2 = 0xffffffffffffffff;
+  val = 0xffffffffffffffff;
   do {
-    uVar2 = uVar2 + 1;
-  } while (_Src->label[uVar2] != '\0');
-  iVar1 = truncate_cast<int,unsigned___int64>(uVar2);
-  if (0x78 < iVar1 + param_3) {
+    val = val + 1;
+  } while (_Src->label[val] != '\0');
+  iVar1 = truncate_cast<int,unsigned___int64>(val);
+  if (0x78 < iVar1 + pathLen) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui.cpp",0x42b,
                        ASSERT_TYPE_ASSERT,"( ( pathLen + labelLen <= 120 ) )",
                        "( path + pathLen ) = %s");
   }
-  memcpy(param_2 + param_3,_Src,(longlong)(iVar1 + 1));
-  return iVar1 + param_3;
+  memcpy(path + pathLen,_Src,(longlong)(iVar1 + 1));
+  return iVar1 + pathLen;
 }
 
 
@@ -1750,7 +1750,7 @@ int __cdecl DevGui_GetSliderPath(ushort param_1,char *param_2,int param_3)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl DevGui_DrawSliderPath(int param_1,int param_2)
+void __cdecl DevGui_DrawSliderPath(int x,int y)
 
 {
   undefined1 auStack_b8 [32];
@@ -1759,7 +1759,7 @@ void __cdecl DevGui_DrawSliderPath(int param_1,int param_2)
   
   local_18 = __security_cookie ^ (ulonglong)auStack_b8;
   DevGui_GetSliderPath(devguiGlob.selectedMenu,local_98,0);
-  DevGui_DrawFont(param_1,param_2,(devgui_colorText->current).color,local_98);
+  DevGui_DrawFont(x,y,(devgui_colorText->current).color,local_98);
   return;
 }
 
@@ -1780,29 +1780,28 @@ void __cdecl DevGui_DrawSliderPath(int param_1,int param_2)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl
-DevGui_DrawSingleSlider(int param_1,int param_2,int param_3,int param_4,float param_5,int param_6)
+void __cdecl DevGui_DrawSingleSlider(int x,int y,int rowWidth,int rowHeight,float fraction,int row)
 
 {
   undefined1 auVar1 [16];
   dvar_t *pdVar2;
   
-  if ((param_6 != devguiGlob.focusRow) ||
+  if ((row != devguiGlob.focusRow) ||
      ((pdVar2 = devgui_colorSliderBgndHeld, !devguiGlob.slider.held &&
       (pdVar2 = devgui_colorSliderBgndFocus, !devguiGlob.slider.focus)))) {
     pdVar2 = devgui_colorSliderBgnd;
   }
-  DevGui_DrawBevelBox(param_1,param_2,param_3,param_4,(devgui_bevelShade->current).value,
+  DevGui_DrawBevelBox(x,y,rowWidth,rowHeight,(devgui_bevelShade->current).value,
                       (pdVar2->current).color);
   auVar1 = vroundss_avx(ZEXT816(0) << 0x40,
-                        ZEXT416((uint)((float)(param_3 + -8) * param_5 + (float)param_1 + 0.5)),1);
-  if (((param_6 != devguiGlob.focusRow) ||
+                        ZEXT416((uint)((float)(rowWidth + -8) * fraction + (float)x + 0.5)),1);
+  if (((row != devguiGlob.focusRow) ||
       ((pdVar2 = devgui_colorSliderKnobHeld, devguiGlob.slider.knobHeld == false &&
        (pdVar2 = devgui_colorSliderKnobFocus, devguiGlob.slider.knobFocus == false)))) &&
-     (pdVar2 = devgui_colorSliderKnobSel, param_6 != devguiGlob.selRow)) {
+     (pdVar2 = devgui_colorSliderKnobSel, row != devguiGlob.selRow)) {
     pdVar2 = devgui_colorSliderKnob;
   }
-  DevGui_DrawBevelBox((int)auVar1._0_4_,param_2,8,param_4,(devgui_bevelShade->current).value,
+  DevGui_DrawBevelBox((int)auVar1._0_4_,y,8,rowHeight,(devgui_bevelShade->current).value,
                       (pdVar2->current).color);
   return;
 }
@@ -1810,12 +1809,12 @@ DevGui_DrawSingleSlider(int param_1,int param_2,int param_3,int param_4,float pa
 
 // 141FA1A10  DevGui_DvarRowCount  (devgui/devgui.cpp:1136)
 
-int __cdecl DevGui_DvarRowCount(dvar_t *param_1)
+int __cdecl DevGui_DvarRowCount(dvar_t *dvar)
 
 {
   uchar uVar1;
   
-  uVar1 = param_1->type;
+  uVar1 = dvar->type;
   if (uVar1 == '\x02') {
     return 2;
   }
@@ -1834,7 +1833,7 @@ int __cdecl DevGui_DvarRowCount(dvar_t *param_1)
 
 // 141FA9870  DevGui_Vec3ToHSV  (devgui/devgui.cpp:1160)
 
-void __cdecl DevGui_Vec3ToHSV(vec3_t *param_1,vec3_t *param_2,float param_3)
+void __cdecl DevGui_Vec3ToHSV(vec3_t *rgb,vec3_t *hsv,float scale)
 
 {
   undefined1 auVar1 [16];
@@ -1853,26 +1852,26 @@ void __cdecl DevGui_Vec3ToHSV(vec3_t *param_1,vec3_t *param_2,float param_3)
   
   fVar4 = 0.0;
   fVar9 = 0.0;
-  if (param_3 <= 0.0) {
+  if (scale <= 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui.cpp",0x48c,
                        ASSERT_TYPE_ASSERT,"( ( scale > 0.0f ) )","( scale ) = %g");
   }
   fVar11 = 1.0;
   fVar10 = 1.0;
-  fVar3 = 1.0 / param_3;
-  fVar6 = fVar3 * param_1->v[0];
+  fVar3 = 1.0 / scale;
+  fVar6 = fVar3 * rgb->v[0];
   auVar7 = ZEXT464((uint)fVar6);
-  fVar2 = fVar3 * param_1->v[1];
+  fVar2 = fVar3 * rgb->v[1];
   auVar5 = ZEXT464((uint)fVar2);
-  fVar3 = fVar3 * param_1->v[2];
+  fVar3 = fVar3 * rgb->v[2];
   auVar8 = ZEXT464((uint)fVar3);
   auVar1 = vminss_avx(ZEXT416((uint)fVar2),ZEXT416((uint)fVar6));
   auVar1 = vminss_avx(auVar1,ZEXT416((uint)fVar3));
   fVar12 = auVar1._0_4_;
   auVar13 = ZEXT1664(auVar1);
   if ((fVar6 == fVar2) && (fVar2 == fVar3)) {
-    param_2->v[0] = 0.0;
+    hsv->v[0] = 0.0;
   }
   else {
     fVar9 = fVar4;
@@ -1900,19 +1899,19 @@ void __cdecl DevGui_Vec3ToHSV(vec3_t *param_1,vec3_t *param_2,float param_3)
       fVar6 = auVar7._0_4_;
       fVar12 = auVar13._0_4_;
     }
-    param_2->v[0] = fVar4;
+    hsv->v[0] = fVar4;
   }
-  param_2->v[2] = fVar6;
+  hsv->v[2] = fVar6;
   if (fVar6 == fVar9) {
     fVar4 = 0.0;
   }
   else {
     fVar4 = fVar10 - fVar12 / fVar6;
   }
-  param_2->v[1] = fVar4;
-  if ((fVar9 <= param_2->v[0]) && (param_2->v[0] <= fVar10)) {
-    if ((fVar9 <= param_2->v[1]) && (param_2->v[1] <= fVar10)) {
-      fVar4 = param_2->v[2];
+  hsv->v[1] = fVar4;
+  if ((fVar9 <= hsv->v[0]) && (hsv->v[0] <= fVar10)) {
+    if ((fVar9 <= hsv->v[1]) && (hsv->v[1] <= fVar10)) {
+      fVar4 = hsv->v[2];
       if ((fVar9 <= fVar4) && (fVar4 <= fVar10)) {
         return;
       }
@@ -1935,7 +1934,7 @@ void __cdecl DevGui_Vec3ToHSV(vec3_t *param_1,vec3_t *param_2,float param_3)
 
 // 141FA94E0  DevGui_Vec3FromHSV  (devgui/devgui.cpp:1205)
 
-void __cdecl DevGui_Vec3FromHSV(vec3_t *param_1,vec3_t *param_2,float param_3)
+void __cdecl DevGui_Vec3FromHSV(vec3_t *rgb,vec3_t *hsv,float scale)
 
 {
   float fVar1;
@@ -1943,72 +1942,72 @@ void __cdecl DevGui_Vec3FromHSV(vec3_t *param_1,vec3_t *param_2,float param_3)
   float fVar3;
   float fVar4;
   
-  if (param_3 <= 0.0) {
+  if (scale <= 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui.cpp",0x4ba,
                        ASSERT_TYPE_ASSERT,"( ( scale > 0.0f ) )","( scale ) = %g");
   }
-  if ((param_2->v[0] < 0.0) || (1.0 < param_2->v[0])) {
+  if ((hsv->v[0] < 0.0) || (1.0 < hsv->v[0])) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui.cpp",0x4bb,
                        ASSERT_TYPE_ASSERT,"( 0.0f ) <= ( hsv[0] ) && ( hsv[0] ) <= ( 1.0f )",
                        "hsv[0] not in [0.0f, 1.0f]\n\t%g not in [%g, %g]");
   }
-  if ((param_2->v[1] < 0.0) || (1.0 < param_2->v[1])) {
+  if ((hsv->v[1] < 0.0) || (1.0 < hsv->v[1])) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui.cpp",0x4bc,
                        ASSERT_TYPE_ASSERT,"( 0.0f ) <= ( hsv[1] ) && ( hsv[1] ) <= ( 1.0f )",
                        "hsv[1] not in [0.0f, 1.0f]\n\t%g not in [%g, %g]");
   }
-  if ((param_2->v[2] < 0.0) || (1.0 < param_2->v[2])) {
+  if ((hsv->v[2] < 0.0) || (1.0 < hsv->v[2])) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui.cpp",0x4bd,
                        ASSERT_TYPE_ASSERT,"( 0.0f ) <= ( hsv[2] ) && ( hsv[2] ) <= ( 1.0f )",
                        "hsv[2] not in [0.0f, 1.0f]\n\t%g not in [%g, %g]");
   }
-  fVar1 = param_2->v[1];
-  fVar2 = param_2->v[2];
+  fVar1 = hsv->v[1];
+  fVar2 = hsv->v[2];
   fVar4 = (1.0 - fVar1) * fVar2;
-  fVar3 = param_2->v[0] * 6.0;
+  fVar3 = hsv->v[0] * 6.0;
   if (1.0 <= fVar3) {
     if (2.0 <= fVar3) {
       if (3.0 <= fVar3) {
         if (fVar3 < 4.0) {
-          param_1->v[0] = fVar4;
-          param_1->v[1] = (1.0 - (fVar3 - 3.0) * param_2->v[1]) * param_2->v[2];
-          fVar4 = param_2->v[2];
+          rgb->v[0] = fVar4;
+          rgb->v[1] = (1.0 - (fVar3 - 3.0) * hsv->v[1]) * hsv->v[2];
+          fVar4 = hsv->v[2];
           goto LAB_141fa9769;
         }
-        param_1->v[1] = fVar4;
+        rgb->v[1] = fVar4;
         if (fVar3 < 5.0) {
-          param_1->v[0] = (1.0 - (1.0 - (fVar3 - 4.0)) * fVar1) * fVar2;
-          fVar4 = param_2->v[2];
+          rgb->v[0] = (1.0 - (1.0 - (fVar3 - 4.0)) * fVar1) * fVar2;
+          fVar4 = hsv->v[2];
           goto LAB_141fa9769;
         }
-        param_1->v[0] = fVar2;
+        rgb->v[0] = fVar2;
         fVar3 = fVar3 - 5.0;
       }
       else {
-        param_1->v[0] = fVar4;
-        param_1->v[1] = param_2->v[2];
+        rgb->v[0] = fVar4;
+        rgb->v[1] = hsv->v[2];
         fVar3 = 1.0 - (fVar3 - 2.0);
       }
-      fVar4 = (1.0 - fVar3 * param_2->v[1]) * param_2->v[2];
+      fVar4 = (1.0 - fVar3 * hsv->v[1]) * hsv->v[2];
     }
     else {
-      param_1->v[0] = (1.0 - (fVar3 - 1.0) * fVar1) * fVar2;
-      param_1->v[1] = param_2->v[2];
+      rgb->v[0] = (1.0 - (fVar3 - 1.0) * fVar1) * fVar2;
+      rgb->v[1] = hsv->v[2];
     }
   }
   else {
-    param_1->v[0] = fVar2;
-    param_1->v[1] = (1.0 - (1.0 - fVar3) * param_2->v[1]) * param_2->v[2];
+    rgb->v[0] = fVar2;
+    rgb->v[1] = (1.0 - (1.0 - fVar3) * hsv->v[1]) * hsv->v[2];
   }
 LAB_141fa9769:
-  param_1->v[2] = fVar4;
-  param_1->v[0] = param_3 * param_1->v[0];
-  param_1->v[2] = param_3 * param_1->v[2];
-  param_1->v[1] = param_3 * param_1->v[1];
+  rgb->v[2] = fVar4;
+  rgb->v[0] = scale * rgb->v[0];
+  rgb->v[2] = scale * rgb->v[2];
+  rgb->v[1] = scale * rgb->v[1];
   return;
 }
 
@@ -2023,8 +2022,7 @@ LAB_141fa9769:
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl
-DevGui_DrawFloat3ColorSliders(int *param_1,int *param_2,dvar_t *param_3,int param_4,int param_5)
+void __cdecl DevGui_DrawFloat3ColorSliders(int *x,int *y,dvar_t *dvar,int rowWidth,int rowHeight)
 
 {
   undefined1 auVar1 [16];
@@ -2051,23 +2049,23 @@ DevGui_DrawFloat3ColorSliders(int *param_1,int *param_2,dvar_t *param_3,int para
   
   local_88 = __security_cookie ^ (ulonglong)auStackY_e8;
   fVar10 = 0.0;
-  if ((param_3->domain).value.min != 0.0) {
+  if ((dvar->domain).value.min != 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui.cpp",0x4fc,
                        ASSERT_TYPE_ASSERT,"( ( dvar->domain.vector.min == 0.0f ) )",
                        "( dvar->domain.vector.min ) = %g");
   }
-  if ((param_3->domain).value.max <= 0.0) {
+  if ((dvar->domain).value.max <= 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui.cpp",0x4fd,
                        ASSERT_TYPE_ASSERT,"( ( dvar->domain.vector.max > 0.0f ) )",
                        "( dvar->domain.vector.max ) = %g");
   }
-  fVar8 = 1.0 / (param_3->domain).value.max;
-  pDVar5 = &param_3->latched;
-  local_8c = fVar8 * *(float *)((longlong)&param_3->latched + 0xc);
-  local_98._4_4_ = fVar8 * *(float *)((longlong)&param_3->latched + 4);
-  local_98._8_4_ = fVar8 * *(float *)((longlong)&param_3->latched + 8);
+  fVar8 = 1.0 / (dvar->domain).value.max;
+  pDVar5 = &dvar->latched;
+  local_8c = fVar8 * *(float *)((longlong)&dvar->latched + 0xc);
+  local_98._4_4_ = fVar8 * *(float *)((longlong)&dvar->latched + 4);
+  local_98._8_4_ = fVar8 * *(float *)((longlong)&dvar->latched + 8);
   auVar9._0_12_ = ZEXT812(0);
   auVar9._12_4_ = 0;
   auVar1 = vroundss_avx(auVar9,ZEXT416((uint)(fVar8 * pDVar5->value * 255.0 + 0.5)),1);
@@ -2100,23 +2098,23 @@ DevGui_DrawFloat3ColorSliders(int *param_1,int *param_2,dvar_t *param_3,int para
   if (iVar2 < 0) {
     local_a6 = 0;
   }
-  *param_2 = *param_2 + param_5 + 2;
-  DevGui_DrawBox(*param_1,*param_2,param_4,param_5,&local_a8);
+  *y = *y + rowHeight + 2;
+  DevGui_DrawBox(*x,*y,rowWidth,rowHeight,&local_a8);
   iVar2 = DevGui_GetFontWidth(labels[0]);
   local_a4 = iVar2 * 2;
   uVar3 = 0;
-  iVar2 = param_4 + iVar2 * -2;
+  iVar2 = rowWidth + iVar2 * -2;
   local_98._0_8_ = labels;
   local_a0 = iVar2;
   do {
-    *param_2 = *param_2 + param_5 + 2;
-    if ((param_3->domain).value.min != fVar10) {
+    *y = *y + rowHeight + 2;
+    if ((dvar->domain).value.min != fVar10) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui.cpp",0x50c,
                          ASSERT_TYPE_ASSERT,"( ( dvar->domain.vector.min == 0.0f ) )",
                          "( dvar->domain.vector.min ) = %g");
     }
-    if ((param_3->domain).value.max <= fVar10) {
+    if ((dvar->domain).value.max <= fVar10) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui.cpp",0x50d,
                          ASSERT_TYPE_ASSERT,"( ( dvar->domain.vector.max > 0.0f ) )",
@@ -2134,9 +2132,8 @@ DevGui_DrawFloat3ColorSliders(int *param_1,int *param_2,dvar_t *param_3,int para
       pdVar7 = devgui_colorTextGray;
     }
     DevGui_DrawSingleSlider
-              (local_a4 + *param_1,*param_2,iVar2,param_5,
-               pDVar5->value / (param_3->domain).value.max,uVar3);
-    DevGui_DrawFont(*param_1,*param_2,(pdVar7->current).color,*(char **)local_98._0_8_);
+              (local_a4 + *x,*y,iVar2,rowHeight,pDVar5->value / (dvar->domain).value.max,uVar3);
+    DevGui_DrawFont(*x,*y,(pdVar7->current).color,*(char **)local_98._0_8_);
     local_98._0_8_ = local_98._0_8_ + 8;
     pDVar5 = (DvarValue *)((longlong)pDVar5 + 4);
     uVar3 = uVar3 + 1;
@@ -2145,8 +2142,8 @@ DevGui_DrawFloat3ColorSliders(int *param_1,int *param_2,dvar_t *param_3,int para
   pfVar4 = (float *)local_98;
   uVar3 = local_9c;
   do {
-    DevGui_Vec3ToHSV((vec3_t *)&param_3->latched,(vec3_t *)local_98,(param_3->domain).value.max);
-    *param_2 = *param_2 + param_5 + 2;
+    DevGui_Vec3ToHSV((vec3_t *)&dvar->latched,(vec3_t *)local_98,(dvar->domain).value.max);
+    *y = *y + rowHeight + 2;
     if (2 < uVar3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x35,
@@ -2158,8 +2155,8 @@ DevGui_DrawFloat3ColorSliders(int *param_1,int *param_2,dvar_t *param_3,int para
     if (uVar3 + 3 != devguiGlob.selRow) {
       pdVar7 = devgui_colorTextGray;
     }
-    DevGui_DrawSingleSlider(local_a4 + *param_1,*param_2,local_a0,param_5,*pfVar4,uVar3 + 3);
-    DevGui_DrawFont(*param_1,*param_2,(pdVar7->current).color,*ppcVar6);
+    DevGui_DrawSingleSlider(local_a4 + *x,*y,local_a0,rowHeight,*pfVar4,uVar3 + 3);
+    DevGui_DrawFont(*x,*y,(pdVar7->current).color,*ppcVar6);
     pfVar4 = pfVar4 + 1;
     ppcVar6 = ppcVar6 + 1;
     uVar3 = uVar3 + 1;
@@ -2179,105 +2176,105 @@ DevGui_DrawFloat3ColorSliders(int *param_1,int *param_2,dvar_t *param_3,int para
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl DevGui_DrawSliders(DevMenuItem *param_1)
+void __cdecl DevGui_DrawSliders(DevMenuItem *menu)
 
 {
   uchar uVar1;
   int iVar2;
-  dvar_t *pdVar3;
-  undefined1 auVar4 [16];
+  dvar_t *dvar;
+  undefined1 auVar3 [16];
+  int rowWidth;
+  int rowHeight;
+  int iVar4;
+  char *text;
   int iVar5;
-  int iVar6;
-  int iVar7;
-  char *pcVar8;
-  int iVar9;
-  ulonglong uVar10;
-  uint uVar11;
-  ulonglong uVar12;
-  int iVar13;
-  longlong lVar14;
-  float fVar15;
-  undefined1 auVar16 [16];
+  ulonglong uVar6;
+  uint row;
+  ulonglong uVar7;
+  int iVar8;
+  longlong lVar9;
+  float fVar10;
+  undefined1 auVar11 [16];
   int local_res8 [2];
   int local_res10 [2];
   
-  iVar5 = devguiGlob.slider.width;
-  if (param_1->childType != '\x01') {
+  rowWidth = devguiGlob.slider.width;
+  if (menu->childType != '\x01') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui.cpp",0x531,
                        ASSERT_TYPE_ASSERT,"(menu->childType == DEV_CHILD_DVAR)",
                        "%s\n\tmenu %s type %i");
   }
-  pdVar3 = (param_1->child).dvar;
-  if (pdVar3 == (dvar_t *)0x0) {
+  dvar = (menu->child).dvar;
+  if (dvar == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui.cpp",0x533,
                        ASSERT_TYPE_ASSERT,"( ( dvar ) )","( menu->label ) = %s");
   }
-  iVar6 = DevGui_GetFontHeight();
-  iVar13 = devguiGlob.left;
-  uVar1 = pdVar3->type;
+  rowHeight = DevGui_GetFontHeight();
+  iVar8 = devguiGlob.left;
+  uVar1 = dvar->type;
   if (uVar1 == '\x02') {
-    iVar9 = 4;
-    iVar7 = 0x12;
-    lVar14 = 2;
+    iVar5 = 4;
+    iVar4 = 0x12;
+    lVar9 = 2;
   }
   else if (uVar1 == '\x03') {
-    iVar9 = 5;
-    iVar7 = 0x14;
-    lVar14 = 3;
+    iVar5 = 5;
+    iVar4 = 0x14;
+    lVar9 = 3;
   }
   else if ((uVar1 == '\x04') || (uVar1 == '\n')) {
-    iVar9 = 6;
-    iVar7 = 0x16;
-    lVar14 = 4;
+    iVar5 = 6;
+    iVar4 = 0x16;
+    lVar9 = 4;
   }
   else if (uVar1 == '\v') {
-    iVar9 = 8;
-    iVar7 = 0x1a;
-    lVar14 = 6;
+    iVar5 = 8;
+    iVar4 = 0x1a;
+    lVar9 = 6;
   }
   else {
-    iVar9 = 3;
-    iVar7 = 0x10;
-    lVar14 = 1;
+    iVar5 = 3;
+    iVar4 = 0x10;
+    lVar9 = 1;
   }
-  iVar7 = iVar9 * iVar6 + iVar7;
+  iVar4 = iVar5 * rowHeight + iVar4;
   if ((byte)(uVar1 - 10) < 2) {
-    iVar7 = iVar7 + 2 + iVar6;
+    iVar4 = iVar4 + 2 + rowHeight;
   }
-  iVar9 = devguiGlob.bottom - iVar7;
-  DevGui_DrawBevelBox(devguiGlob.left,iVar9 + -0x19,iVar5 + 8,iVar7,
+  iVar5 = devguiGlob.bottom - iVar4;
+  DevGui_DrawBevelBox(devguiGlob.left,iVar5 + -0x19,rowWidth + 8,iVar4,
                       (devgui_bevelShade->current).value,(devgui_colorBgnd->current).color);
-  iVar13 = iVar13 + 4;
-  iVar7 = iVar9 + -0x13;
-  local_res8[0] = iVar13;
-  local_res10[0] = iVar7;
-  DevGui_DrawSliderPath(iVar13,iVar7);
-  uVar1 = pdVar3->type;
+  iVar8 = iVar8 + 4;
+  iVar4 = iVar5 + -0x13;
+  local_res8[0] = iVar8;
+  local_res10[0] = iVar4;
+  DevGui_DrawSliderPath(iVar8,iVar4);
+  uVar1 = dvar->type;
   if (uVar1 == '\n') {
-    iVar7 = iVar9 + -0x11 + iVar6;
-    DevGui_DrawBox(iVar13,iVar7,iVar5,iVar6,(pdVar3->latched).color);
-    fVar15 = 0.003921569;
-    uVar10 = 0;
-    uVar12 = uVar10;
+    iVar4 = iVar5 + -0x11 + rowHeight;
+    DevGui_DrawBox(iVar8,iVar4,rowWidth,rowHeight,(dvar->latched).color);
+    fVar10 = 0.003921569;
+    uVar6 = 0;
+    uVar7 = uVar6;
     do {
-      iVar7 = iVar7 + iVar6 + 2;
+      iVar4 = iVar4 + rowHeight + 2;
       DevGui_DrawSingleSlider
-                (iVar13,iVar7,iVar5,iVar6,(float)(pdVar3->latched).color[uVar10] * fVar15,
-                 (int)uVar12);
-      uVar12 = (ulonglong)((int)uVar12 + 1);
-      uVar10 = uVar10 + 1;
-    } while ((longlong)uVar10 < lVar14);
+                (iVar8,iVar4,rowWidth,rowHeight,(float)(dvar->latched).color[uVar6] * fVar10,
+                 (int)uVar7);
+      uVar7 = (ulonglong)((int)uVar7 + 1);
+      uVar6 = uVar6 + 1;
+    } while ((longlong)uVar6 < lVar9);
     goto LAB_141fa186a;
   }
   if ((byte)(uVar1 - 2) < 3) {
-    uVar10 = 0;
-    uVar12 = uVar10;
+    uVar6 = 0;
+    uVar7 = uVar6;
     do {
-      iVar7 = iVar7 + iVar6 + 2;
-      uVar11 = (uint)uVar12;
-      if (3 < uVar11) {
+      iVar4 = iVar4 + rowHeight + 2;
+      row = (uint)uVar7;
+      if (3 < row) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x5d,
                            ASSERT_TYPE_SANITY,
@@ -2285,43 +2282,43 @@ void __cdecl DevGui_DrawSliders(DevMenuItem *param_1)
                            ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
       }
       DevGui_DrawSingleSlider
-                (iVar13,iVar7,iVar5,iVar6,
-                 (*(float *)((longlong)&pdVar3->latched + uVar10 * 4) - (pdVar3->domain).value.min)
-                 / ((pdVar3->domain).value.max - (pdVar3->domain).value.min),uVar11);
-      uVar12 = (ulonglong)(uVar11 + 1);
-      uVar10 = uVar10 + 1;
-    } while ((longlong)uVar10 < lVar14);
+                (iVar8,iVar4,rowWidth,rowHeight,
+                 (*(float *)((longlong)&dvar->latched + uVar6 * 4) - (dvar->domain).value.min) /
+                 ((dvar->domain).value.max - (dvar->domain).value.min),row);
+      uVar7 = (ulonglong)(row + 1);
+      uVar6 = uVar6 + 1;
+    } while ((longlong)uVar6 < lVar9);
     goto LAB_141fa186a;
   }
   if (uVar1 == '\v') {
-    DevGui_DrawFloat3ColorSliders(local_res8,local_res10,pdVar3,iVar5,iVar6);
-    iVar7 = local_res10[0];
-    iVar13 = local_res8[0];
+    DevGui_DrawFloat3ColorSliders(local_res8,local_res10,dvar,rowWidth,rowHeight);
+    iVar4 = local_res10[0];
+    iVar8 = local_res8[0];
     goto LAB_141fa186a;
   }
-  iVar7 = iVar9 + -0x11 + iVar6;
+  iVar4 = iVar5 + -0x11 + rowHeight;
   if (uVar1 == '\0') {
-    auVar4 = vpcmpeqd_avx(ZEXT116((pdVar3->latched).color[0]),ZEXT416(0));
-    auVar16._0_12_ = ZEXT812(0);
-    auVar16._12_4_ = 0;
-    auVar4 = vblendvps_avx(SUB6416(ZEXT464(0x3f800000),0),auVar16,auVar4);
-    fVar15 = auVar4._0_4_;
+    auVar3 = vpcmpeqd_avx(ZEXT116((dvar->latched).color[0]),ZEXT416(0));
+    auVar11._0_12_ = ZEXT812(0);
+    auVar11._12_4_ = 0;
+    auVar3 = vblendvps_avx(SUB6416(ZEXT464(0x3f800000),0),auVar11,auVar3);
+    fVar10 = auVar3._0_4_;
   }
   else if (uVar1 == '\x05') {
-    iVar9 = (pdVar3->domain).integer.max;
-    iVar2 = (pdVar3->domain).enumeration.stringCount;
-    if (iVar9 == iVar2) {
+    iVar5 = (dvar->domain).integer.max;
+    iVar2 = (dvar->domain).enumeration.stringCount;
+    if (iVar5 == iVar2) {
 LAB_141fa17af:
-      fVar15 = 0.5;
+      fVar10 = 0.5;
     }
     else {
-      fVar15 = (float)((pdVar3->latched).integer - iVar2) / (float)(iVar9 - iVar2);
+      fVar10 = (float)((dvar->latched).integer - iVar2) / (float)(iVar5 - iVar2);
     }
   }
   else if (uVar1 == '\b') {
-    iVar9 = (pdVar3->domain).enumeration.stringCount;
-    if (iVar9 < 2) goto LAB_141fa17af;
-    fVar15 = (float)(pdVar3->latched).integer / (float)(iVar9 + -1);
+    iVar5 = (dvar->domain).enumeration.stringCount;
+    if (iVar5 < 2) goto LAB_141fa17af;
+    fVar10 = (float)(dvar->latched).integer / (float)(iVar5 + -1);
   }
   else {
     if (uVar1 != '\x01') {
@@ -2329,25 +2326,25 @@ LAB_141fa17af:
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui.cpp",0x57e,
                          ASSERT_TYPE_SANITY,"","unhandled dvar type %i");
     }
-    fVar15 = ((pdVar3->latched).value - (pdVar3->domain).value.min) /
-             ((pdVar3->domain).value.max - (pdVar3->domain).value.min);
+    fVar10 = ((dvar->latched).value - (dvar->domain).value.min) /
+             ((dvar->domain).value.max - (dvar->domain).value.min);
   }
-  DevGui_DrawSingleSlider(iVar13,iVar7,iVar5,iVar6,fVar15,0);
+  DevGui_DrawSingleSlider(iVar8,iVar4,rowWidth,rowHeight,fVar10,0);
 LAB_141fa186a:
-  uVar1 = pdVar3->type;
+  uVar1 = dvar->type;
   if (uVar1 == '\0') {
-    pcVar8 = "Off";
-    if ((pdVar3->latched).enabled != false) {
-      pcVar8 = "On";
+    text = "Off";
+    if ((dvar->latched).enabled != false) {
+      text = "On";
     }
   }
   else {
-    pcVar8 = Dvar_DisplayableLatchedValue(pdVar3);
+    text = Dvar_DisplayableLatchedValue(dvar);
     if (uVar1 == '\b') {
-      pcVar8 = va("%i: %s");
+      text = va("%i: %s");
     }
   }
-  DevGui_DrawFont(iVar13,iVar7 + 2 + iVar6,(devgui_colorText->current).color,pcVar8);
+  DevGui_DrawFont(iVar8,iVar4 + 2 + rowHeight,(devgui_colorText->current).color,text);
   return;
 }
 
@@ -2373,35 +2370,34 @@ LAB_141fa186a:
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-int __cdecl
-DevGui_WrapDescription(char *param_1,int param_2,int param_3,int param_4,int param_5,bool param_6)
+int __cdecl DevGui_WrapDescription(char *text,int wrapWidth,int x,int y,int rowHeight,bool draw)
 
 {
   int iVar1;
   char *pcVar2;
   int iVar3;
-  float fVar4;
+  float scale;
   undefined1 auStackY_198 [32];
   char local_168 [256];
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_198;
   iVar3 = 0;
-  if (*param_1 != '\0') {
-    fVar4 = 1.0;
+  if (*text != '\0') {
+    scale = 1.0;
     do {
-      pcVar2 = R_TextLineWrapPosition(param_1,0x100,param_2,cls.consoleFont,fVar4);
-      if (param_6) {
-        Core_strncpy(local_168,0x100,param_1,(longlong)pcVar2 - (longlong)param_1);
-        DevGui_DrawFont(param_3,param_4,(devgui_colorText->current).color,local_168);
-        param_4 = param_4 + param_5;
+      pcVar2 = R_TextLineWrapPosition(text,0x100,wrapWidth,cls.consoleFont,scale);
+      if (draw) {
+        Core_strncpy(local_168,0x100,text,(longlong)pcVar2 - (longlong)text);
+        DevGui_DrawFont(x,y,(devgui_colorText->current).color,local_168);
+        y = y + rowHeight;
       }
       iVar1 = isspace((int)*pcVar2);
-      for (param_1 = pcVar2; (iVar1 != 0 && (*param_1 != '\n')); param_1 = param_1 + 1) {
-        iVar1 = isspace((int)param_1[1]);
+      for (text = pcVar2; (iVar1 != 0 && (*text != '\n')); text = text + 1) {
+        iVar1 = isspace((int)text[1]);
       }
       iVar3 = iVar3 + 1;
-    } while (*param_1 != '\0');
+    } while (*text != '\0');
   }
   return iVar3;
 }
@@ -2439,18 +2435,18 @@ DevGui_WrapDescription(char *param_1,int param_2,int param_3,int param_4,int par
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-void __cdecl DevGui_DrawMenuDescription(DevMenuItem *param_1,bool param_2)
+void __cdecl DevGui_DrawMenuDescription(DevMenuItem *menu,bool slider)
 
 {
-  dvar_t *pdVar1;
-  bool bVar2;
+  dvar_t *dvar;
+  bool bVar1;
+  int iVar2;
   int iVar3;
   int iVar4;
-  int iVar5;
-  char *pcVar6;
+  char *pcVar5;
+  int iVar6;
   int iVar7;
-  int iVar8;
-  float fVar9;
+  float scale;
   undefined1 auStackY_578 [32];
   int local_538 [4];
   DvarValue local_528;
@@ -2460,69 +2456,68 @@ void __cdecl DevGui_DrawMenuDescription(DevMenuItem *param_1,bool param_2)
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_578;
-  if (param_1->childType != '\x01') {
+  if (menu->childType != '\x01') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui.cpp",0x5e7,
                        ASSERT_TYPE_ASSERT,"(menu->childType == DEV_CHILD_DVAR)",
                        "%s\n\tmenu %s type %i");
   }
-  pdVar1 = (param_1->child).dvar;
-  if (pdVar1 == (dvar_t *)0x0) {
+  dvar = (menu->child).dvar;
+  if (dvar == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui.cpp",0x5e9,
                        ASSERT_TYPE_ASSERT,"( ( dvar ) )","( menu->label ) = %s");
   }
-  iVar3 = DevGui_GetFontHeight();
-  iVar7 = 0;
-  pcVar6 = pdVar1->description;
-  iVar3 = iVar3 + 2;
-  iVar4 = (devguiGlob.right - devguiGlob.left) / 2;
-  if (*pcVar6 != '\0') {
-    fVar9 = 1.0;
+  iVar2 = DevGui_GetFontHeight();
+  iVar6 = 0;
+  pcVar5 = dvar->description;
+  iVar2 = iVar2 + 2;
+  iVar3 = (devguiGlob.right - devguiGlob.left) / 2;
+  if (*pcVar5 != '\0') {
+    scale = 1.0;
     do {
-      pcVar6 = R_TextLineWrapPosition(pcVar6,0x100,iVar4 + -0x10,cls.consoleFont,fVar9);
-      iVar5 = isspace((int)*pcVar6);
-      for (; (iVar5 != 0 && (*pcVar6 != '\n')); pcVar6 = pcVar6 + 1) {
-        iVar5 = isspace((int)pcVar6[1]);
+      pcVar5 = R_TextLineWrapPosition(pcVar5,0x100,iVar3 + -0x10,cls.consoleFont,scale);
+      iVar4 = isspace((int)*pcVar5);
+      for (; (iVar4 != 0 && (*pcVar5 != '\n')); pcVar5 = pcVar5 + 1) {
+        iVar4 = isspace((int)pcVar5[1]);
       }
-      iVar7 = iVar7 + 1;
-    } while (*pcVar6 != '\0');
+      iVar6 = iVar6 + 1;
+    } while (*pcVar5 != '\0');
   }
-  iVar5 = devguiGlob.left;
-  iVar8 = (iVar7 + 1) * iVar3 + 0x12;
-  iVar7 = (devguiGlob.bottom + (uint)param_2 * -0x4b) - iVar8;
-  DevGui_DrawBevelBox(devguiGlob.left,iVar7 + -0x19,iVar4,iVar8,(devgui_bevelShade->current).value,
+  iVar4 = devguiGlob.left;
+  iVar7 = (iVar6 + 1) * iVar2 + 0x12;
+  iVar6 = (devguiGlob.bottom + (uint)slider * -0x4b) - iVar7;
+  DevGui_DrawBevelBox(devguiGlob.left,iVar6 + -0x19,iVar3,iVar7,(devgui_bevelShade->current).value,
                       (devgui_colorBgnd->current).color);
-  pcVar6 = Dvar_DevGetUnobfuscatedName(pdVar1->name);
-  DevGui_DrawFont(iVar5 + 8,iVar7 + -0x11,(devgui_colorTextSel->current).color,pcVar6);
-  DevGui_WrapDescription
-            (pdVar1->description,iVar4 + -0x10,iVar5 + 8,iVar7 + -0xf + iVar3,iVar3,true);
-  Dvar_DomainToString_GetLines(pdVar1,local_458,0x400,local_538);
+  pcVar5 = Dvar_DevGetUnobfuscatedName(dvar->name);
+  DevGui_DrawFont(iVar4 + 8,iVar6 + -0x11,(devgui_colorTextSel->current).color,pcVar5);
+  DevGui_WrapDescription(dvar->description,iVar3 + -0x10,iVar4 + 8,iVar6 + -0xf + iVar2,iVar2,true);
+  Dvar_DomainToString_GetLines(dvar,local_458,0x400,local_538);
   local_538[0] = local_538[0] + 1;
-  bVar2 = Dvar_FlagsToString(pdVar1,local_518,0x40);
-  iVar3 = DevGui_GetFontHeight();
-  iVar4 = devguiGlob.right - devguiGlob.left;
-  iVar3 = iVar3 + 2;
-  iVar4 = iVar4 / 3 + (iVar4 >> 0x1f) +
-          (int)(((longlong)iVar4 / 3 + ((longlong)iVar4 >> 0x3f) & 0xffffffffU) >> 0x1f);
-  iVar7 = devguiGlob.right - iVar4;
-  iVar8 = (bVar2 + 1 + local_538[0]) * iVar3 + 0x10;
-  iVar5 = devguiGlob.bottom - iVar8;
-  DevGui_DrawBevelBox(iVar7 + -0x1e,iVar5 + -0x19,iVar4,iVar8,(devgui_bevelShade->current).value,
+  bVar1 = Dvar_FlagsToString(dvar,local_518,0x40);
+  iVar2 = DevGui_GetFontHeight();
+  iVar3 = devguiGlob.right - devguiGlob.left;
+  iVar2 = iVar2 + 2;
+  iVar3 = iVar3 / 3 + (iVar3 >> 0x1f) +
+          (int)(((longlong)iVar3 / 3 + ((longlong)iVar3 >> 0x3f) & 0xffffffffU) >> 0x1f);
+  iVar6 = devguiGlob.right - iVar3;
+  iVar7 = (bVar1 + 1 + local_538[0]) * iVar2 + 0x10;
+  iVar4 = devguiGlob.bottom - iVar7;
+  DevGui_DrawBevelBox(iVar6 + -0x1e,iVar4 + -0x19,iVar3,iVar7,(devgui_bevelShade->current).value,
                       (devgui_colorBgnd->current).color);
-  local_528.integer64 = (pdVar1->current).integer64;
-  local_528._8_8_ = *(undefined8 *)((longlong)&pdVar1->current + 8);
-  iVar7 = iVar7 + -0x16;
-  iVar5 = iVar5 + -0x11;
-  Dvar_ValueToString(pdVar1,&local_528);
+  local_528.integer64 = (dvar->current).integer64;
+  local_528._8_8_ = *(undefined8 *)((longlong)&dvar->current + 8);
+  iVar6 = iVar6 + -0x16;
+  iVar4 = iVar4 + -0x11;
+  Dvar_ValueToString(dvar,&local_528);
   Com_sprintf(local_4d8,0x80,"value = %s");
-  DevGui_DrawFont(iVar7,iVar5,(devgui_colorTextSel->current).color,local_4d8);
-  iVar5 = iVar5 + iVar3;
-  if (bVar2) {
-    DevGui_DrawFont(iVar7,iVar5,(devgui_colorText->current).color,local_518);
-    iVar5 = iVar5 + iVar3;
+  DevGui_DrawFont(iVar6,iVar4,(devgui_colorTextSel->current).color,local_4d8);
+  iVar4 = iVar4 + iVar2;
+  if (bVar1) {
+    DevGui_DrawFont(iVar6,iVar4,(devgui_colorText->current).color,local_518);
+    iVar4 = iVar4 + iVar2;
   }
-  DevGui_DrawFont(iVar7,iVar5,(devgui_colorText->current).color,local_458);
+  DevGui_DrawFont(iVar6,iVar4,(devgui_colorText->current).color,local_458);
   return;
 }
 
@@ -2549,7 +2544,7 @@ void __cdecl DevGui_DrawMenuDescription(DevMenuItem *param_1,bool param_2)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl DevGui_DrawGraph(DevMenuItem *param_1,LocalClientNum_t param_2)
+void __cdecl DevGui_DrawGraph(DevMenuItem *menu,LocalClientNum_t localClientNum)
 
 {
   ushort uVar1;
@@ -2557,34 +2552,34 @@ void __cdecl DevGui_DrawGraph(DevMenuItem *param_1,LocalClientNum_t param_2)
   vec2_t *pvVar3;
   int iVar4;
   dvar_t *pdVar5;
-  int iVar6;
+  int y;
+  ulonglong uVar6;
   ulonglong uVar7;
-  ulonglong uVar8;
-  uint uVar9;
+  uint uVar8;
+  int w;
+  int iVar10;
   int iVar11;
   int iVar12;
-  int iVar13;
-  int iVar14;
+  float fVar13;
+  float fVar14;
   float fVar15;
   float fVar16;
-  float fVar17;
-  float fVar18;
   undefined1 auStackY_1e8 [32];
   vec2_t local_1a0;
   vec2_t local_198 [2];
   char local_188 [256];
   ulonglong local_88;
-  ulonglong uVar10;
+  ulonglong uVar9;
   
-  iVar12 = devguiGlob.slider.width;
+  iVar10 = devguiGlob.slider.width;
   local_88 = __security_cookie ^ (ulonglong)auStackY_1e8;
-  if (param_1->childType != '\x03') {
+  if (menu->childType != '\x03') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui.cpp",0x62e,
                        ASSERT_TYPE_ASSERT,"(menu->childType == DEV_CHILD_GRAPH)",
                        "%s\n\tmenu %s type %i");
   }
-  pDVar2 = (param_1->child).graph;
+  pDVar2 = (menu->child).graph;
   if (pDVar2 == (DevGraph *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui.cpp",0x631,
@@ -2598,67 +2593,67 @@ void __cdecl DevGui_DrawGraph(DevMenuItem *param_1,LocalClientNum_t param_2)
   if (pDVar2->knotCount != (ushort *)0x0) {
     if (pDVar2->knotCountMax != 0) {
       iVar4 = DevGui_GetFontHeight();
-      iVar12 = iVar12 + 8;
-      iVar14 = iVar4 * 3 + 0x10;
-      iVar6 = devguiGlob.bottom - iVar14;
-      iVar13 = devguiGlob.left + ((devguiGlob.right - devguiGlob.left) - iVar12) / 2;
-      DevGui_DrawBevelBox(iVar13,iVar6,iVar12,iVar14,(devgui_bevelShade->current).value,
+      iVar10 = iVar10 + 8;
+      iVar12 = iVar4 * 3 + 0x10;
+      y = devguiGlob.bottom - iVar12;
+      iVar11 = devguiGlob.left + ((devguiGlob.right - devguiGlob.left) - iVar10) / 2;
+      DevGui_DrawBevelBox(iVar11,y,iVar10,iVar12,(devgui_bevelShade->current).value,
                           (devgui_colorBgnd->current).color);
-      iVar14 = (int)((float)iVar6 * 0.95);
-      DevGui_DrawBox(iVar13,iVar14,iVar12,2,(devgui_colorBgndSel->current).color);
-      iVar13 = iVar13 + 4;
-      DevGui_DrawSliderPath(iVar13,iVar6 + 6);
-      uVar8 = 0;
+      iVar12 = (int)((float)y * 0.95);
+      DevGui_DrawBox(iVar11,iVar12,iVar10,2,(devgui_colorBgndSel->current).color);
+      iVar11 = iVar11 + 4;
+      DevGui_DrawSliderPath(iVar11,y + 6);
+      uVar7 = 0;
       uVar1 = 0;
       if (*pDVar2->knotCount != 0) {
-        fVar15 = (float)iVar12;
-        fVar16 = (float)(iVar14 + -0x30);
-        uVar7 = uVar8;
-        uVar10 = uVar8;
+        fVar13 = (float)iVar10;
+        fVar14 = (float)(iVar12 + -0x30);
+        uVar6 = uVar7;
+        uVar9 = uVar7;
         do {
-          if ((int)uVar10 == pDVar2->selectedKnot) {
+          if ((int)uVar9 == pDVar2->selectedKnot) {
             if (devguiGlob.editingKnot == false) {
-              iVar11 = 0x10;
+              w = 0x10;
               pdVar5 = devgui_colorGraphKnotSelected;
             }
             else {
-              iVar11 = 0x13;
+              w = 0x13;
               pdVar5 = devgui_colorGraphKnotEditing;
             }
           }
           else {
-            iVar11 = 0xc;
+            w = 0xc;
             pdVar5 = devgui_colorGraphKnotNormal;
           }
           DevGui_DrawBoxCentered
-                    ((int)(fVar15 * *(float *)(uVar7 + (longlong)pDVar2->knots)) + iVar13,
-                     iVar14 - (int)(fVar16 * *(float *)(uVar7 + 4 + (longlong)pDVar2->knots)),iVar11
-                     ,iVar11,(pdVar5->current).color);
-          uVar9 = (int)uVar10 + 1;
-          uVar10 = (ulonglong)uVar9;
-          uVar7 = uVar7 + 8;
+                    ((int)(fVar13 * *(float *)(uVar6 + (longlong)pDVar2->knots)) + iVar11,
+                     iVar12 - (int)(fVar14 * *(float *)(uVar6 + 4 + (longlong)pDVar2->knots)),w,w,
+                     (pdVar5->current).color);
+          uVar8 = (int)uVar9 + 1;
+          uVar9 = (ulonglong)uVar8;
+          uVar6 = uVar6 + 8;
           uVar1 = *pDVar2->knotCount;
-        } while ((int)uVar9 < (int)(uint)uVar1);
+        } while ((int)uVar8 < (int)(uint)uVar1);
       }
       if (0 < (int)(uVar1 - 1)) {
-        fVar18 = (float)iVar12;
-        fVar15 = (float)iVar13;
-        fVar16 = (float)iVar14;
-        fVar17 = (float)(iVar14 + -0x30);
-        uVar7 = uVar8;
+        fVar16 = (float)iVar10;
+        fVar13 = (float)iVar11;
+        fVar14 = (float)iVar12;
+        fVar15 = (float)(iVar12 + -0x30);
+        uVar6 = uVar7;
         do {
           pvVar3 = pDVar2->knots;
-          local_198[0]._0_4_ = fVar18 * *(float *)(uVar7 + (longlong)pvVar3) + fVar15;
-          local_198[0]._4_4_ = fVar16 - fVar17 * *(float *)(uVar7 + 4 + (longlong)pvVar3);
-          local_1a0.v[0] = fVar18 * *(float *)(uVar7 + 8 + (longlong)pvVar3) + fVar15;
-          local_1a0.v[1] = fVar16 - fVar17 * *(float *)(uVar7 + 0xc + (longlong)pvVar3);
+          local_198[0]._0_4_ = fVar16 * *(float *)(uVar6 + (longlong)pvVar3) + fVar13;
+          local_198[0]._4_4_ = fVar14 - fVar15 * *(float *)(uVar6 + 4 + (longlong)pvVar3);
+          local_1a0.v[0] = fVar16 * *(float *)(uVar6 + 8 + (longlong)pvVar3) + fVar13;
+          local_1a0.v[1] = fVar14 - fVar15 * *(float *)(uVar6 + 0xc + (longlong)pvVar3);
           DevGui_DrawLine(local_198,&local_1a0,2,(devgui_colorGraphKnotNormal->current).color);
-          uVar9 = (int)uVar8 + 1;
-          uVar8 = (ulonglong)uVar9;
-          uVar7 = uVar7 + 8;
-        } while ((int)uVar9 < (int)(*pDVar2->knotCount - 1));
+          uVar8 = (int)uVar7 + 1;
+          uVar7 = (ulonglong)uVar8;
+          uVar6 = uVar6 + 8;
+        } while ((int)uVar8 < (int)(*pDVar2->knotCount - 1));
       }
-      iVar12 = iVar6 + 8 + iVar4;
+      iVar10 = y + 8 + iVar4;
       if (pDVar2->textCallback == (_func___cdecl_void_DevGraph_ptr_float_float_char_ptr_int *)0x0) {
         sprintf(local_188,"X: %.4f, Y: %.4f");
       }
@@ -2668,11 +2663,11 @@ void __cdecl DevGui_DrawGraph(DevMenuItem *param_1,LocalClientNum_t param_2)
                    *(float *)((longlong)pDVar2->knots + (longlong)pDVar2->selectedKnot * 8 + 4),
                    local_188,0x100);
       }
-      DevGui_DrawFont(iVar13,iVar12,(devgui_colorText->current).color,local_188);
-      DevGui_DrawFont(iVar13,iVar12 + 2 + iVar4,(devgui_colorText->current).color,MYINSTRUCTIONS);
+      DevGui_DrawFont(iVar11,iVar10,(devgui_colorText->current).color,local_188);
+      DevGui_DrawFont(iVar11,iVar10 + 2 + iVar4,(devgui_colorText->current).color,MYINSTRUCTIONS);
       if (pDVar2->eventCallback !=
           (_func___cdecl_void_DevGraph_ptr_DevEventType_LocalClientNum_t *)0x0) {
-        (*pDVar2->eventCallback)(pDVar2,EVENT_DRAW,param_2);
+        (*pDVar2->eventCallback)(pDVar2,EVENT_DRAW,localClientNum);
       }
       return;
     }
@@ -2693,15 +2688,15 @@ void __cdecl DevGui_DrawGraph(DevMenuItem *param_1,LocalClientNum_t param_2)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl DevGui_Draw(LocalClientNum_t param_1)
+void __cdecl DevGui_Draw(LocalClientNum_t localClientNum)
 
 {
-  ushort uVar1;
-  bool bVar2;
+  ushort menuHandle;
+  bool bVar1;
+  int iVar2;
   int iVar3;
-  int iVar4;
-  DevMenuItem *pDVar5;
-  uchar uVar6;
+  DevMenuItem *pDVar4;
+  uchar opacity;
   uchar local_res10 [8];
   uchar local_res18 [8];
   int local_res20;
@@ -2711,40 +2706,40 @@ void __cdecl DevGui_Draw(LocalClientNum_t param_1)
     GpuTimerPage::SetOpacity('U');
     return;
   }
-  bVar2 = Dvar_GetBoolSafe("MSTMNTRNOS");
-  if (!bVar2) {
-    pDVar5 = DevGui_GetMenu(devguiGlob.selectedMenu);
+  bVar1 = Dvar_GetBoolSafe("MSTMNTRNOS");
+  if (!bVar1) {
+    pDVar4 = DevGui_GetMenu(devguiGlob.selectedMenu);
     if (devguiGlob.editingMenuItem == false) {
       local_res20 = devguiGlob.left;
       local_res24 = devguiGlob.top;
-      if (pDVar5->childType == '\x01') {
-        DevGui_DrawMenuDescription(pDVar5,false);
+      if (pDVar4->childType == '\x01') {
+        DevGui_DrawMenuDescription(pDVar4,false);
       }
-      pDVar5 = DevGui_GetMenu(devguiGlob.selectedMenu);
-      uVar1 = pDVar5->parent;
+      pDVar4 = DevGui_GetMenu(devguiGlob.selectedMenu);
+      menuHandle = pDVar4->parent;
       DevGui_ChooseOrigin(&local_res20);
-      DevGui_DrawMenu(uVar1,devguiGlob.selectedMenu,&local_res20);
-      uVar6 = '\x15';
+      DevGui_DrawMenu(menuHandle,devguiGlob.selectedMenu,&local_res20);
+      opacity = '\x15';
     }
     else {
-      if ((pDVar5->childType - 1 & 0xfd) != 0) {
+      if ((pDVar4->childType - 1 & 0xfd) != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui.cpp",0x698,
                            ASSERT_TYPE_ASSERT,
                            "( ( menuItem->childType == DEV_CHILD_GRAPH || menuItem->childType == DEV_CHILD_DVAR ) )"
                            ,"( menuItem->childType ) = %i");
       }
-      if (pDVar5->childType == '\x01') {
-        DevGui_DrawMenuDescription(pDVar5,true);
-        DevGui_DrawSliders(pDVar5);
-        uVar6 = 'U';
+      if (pDVar4->childType == '\x01') {
+        DevGui_DrawMenuDescription(pDVar4,true);
+        DevGui_DrawSliders(pDVar4);
+        opacity = 'U';
       }
       else {
-        DevGui_DrawGraph(pDVar5,param_1);
-        uVar6 = 'U';
+        DevGui_DrawGraph(pDVar4,localClientNum);
+        opacity = 'U';
       }
     }
-    GpuTimerPage::SetOpacity(uVar6);
+    GpuTimerPage::SetOpacity(opacity);
     if (devguiGlob.bindNextKey != false) {
       local_res10[0] = '\0';
       local_res10[1] = '\0';
@@ -2752,14 +2747,14 @@ void __cdecl DevGui_Draw(LocalClientNum_t param_1)
       local_res10[3] = 0xaa;
       DevGui_DrawBox(devguiGlob.left,devguiGlob.top,devguiGlob.right - devguiGlob.left,
                      devguiGlob.bottom - devguiGlob.top,local_res10);
-      iVar3 = DevGui_GetFontWidth("Press key to bind (ESC to cancel)...");
-      iVar4 = DevGui_GetFontHeight();
+      iVar2 = DevGui_GetFontWidth("Press key to bind (ESC to cancel)...");
+      iVar3 = DevGui_GetFontHeight();
       local_res18[0] = 0xff;
       local_res18[1] = 0xff;
       local_res18[2] = 0xff;
       local_res18[3] = 0xff;
-      DevGui_DrawFont(((devguiGlob.right - iVar3) + devguiGlob.left) / 2,
-                      ((devguiGlob.bottom - iVar4) + devguiGlob.top) / 2,local_res18,
+      DevGui_DrawFont(((devguiGlob.right - iVar2) + devguiGlob.left) / 2,
+                      ((devguiGlob.bottom - iVar3) + devguiGlob.top) / 2,local_res18,
                       "Press key to bind (ESC to cancel)...");
     }
   }
@@ -2772,13 +2767,13 @@ void __cdecl DevGui_Draw(LocalClientNum_t param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl DevGui_AdvanceChildNum(int param_1)
+void __cdecl DevGui_AdvanceChildNum(int numberToAdvance)
 
 {
   ushort uVar1;
   int iVar2;
   
-  if (param_1 != 0) {
+  if (numberToAdvance != 0) {
     iVar2 = 0;
     do {
       if (7999 < (ushort)(devguiGlob.selectedMenu - 1)) {
@@ -2807,7 +2802,7 @@ void __cdecl DevGui_AdvanceChildNum(int param_1)
                           );
       }
       iVar2 = iVar2 + 1;
-    } while (iVar2 != param_1);
+    } while (iVar2 != numberToAdvance);
   }
   return;
 }
@@ -3134,42 +3129,42 @@ int __cdecl DevGui_MoveSelectionHorizontally(void)
 /* WARNING: Removing unreachable block (ram,0x000141f9e1c7) */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl DevGui_Accept(LocalClientNum_t param_1)
+void __cdecl DevGui_Accept(LocalClientNum_t localClientNum)
 
 {
   uchar uVar1;
   DevGraph *pDVar2;
-  dvar_t *pdVar3;
-  DevMenuItem *pDVar4;
-  bool bVar5;
+  dvar_t *dvar;
+  DevMenuItem *pDVar3;
+  bool bVar4;
   
   devguiGlob.heldButtonHandle = 0;
-  pDVar4 = DevGui_GetMenu(devguiGlob.selectedMenu);
-  if (pDVar4 == (DevMenuItem *)0x0) {
+  pDVar3 = DevGui_GetMenu(devguiGlob.selectedMenu);
+  if (pDVar3 == (DevMenuItem *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui.cpp",0x7a0,
                        ASSERT_TYPE_ASSERT,"(menu)","%s");
   }
-  uVar1 = pDVar4->childType;
+  uVar1 = pDVar3->childType;
   if (uVar1 == '\0') {
-    devguiGlob.selectedMenu = (pDVar4->child).menu;
-    DevGui_AdvanceChildNum((uint)pDVar4->childMenuMemory);
+    devguiGlob.selectedMenu = (pDVar3->child).menu;
+    DevGui_AdvanceChildNum((uint)pDVar3->childMenuMemory);
   }
   else if (uVar1 == '\x01') {
-    pdVar3 = (pDVar4->child).dvar;
-    if ((pdVar3->type != '\t') &&
-       ((pdVar3->type != '\b' || ((pdVar3->domain).enumeration.stringCount != 0)))) {
-      if ((pdVar3 != (dvar_t *)0x0) && (pdVar3->type == '\0')) {
-        Dvar_SetBoolFromSource(pdVar3,(pdVar3->latched).enabled == false,DVAR_SOURCE_DEVGUI);
+    dvar = (pDVar3->child).dvar;
+    if ((dvar->type != '\t') &&
+       ((dvar->type != '\b' || ((dvar->domain).enumeration.stringCount != 0)))) {
+      if ((dvar != (dvar_t *)0x0) && (dvar->type == '\0')) {
+        Dvar_SetBoolFromSource(dvar,(dvar->latched).enabled == false,DVAR_SOURCE_DEVGUI);
         return;
       }
-      bVar5 = devguiGlob.editingMenuItem == false;
-      if (!bVar5) {
-        Dvar_MakeLatchedValueCurrent(pdVar3);
-        Dvar_SetModified((pDVar4->child).dvar);
-        bVar5 = devguiGlob.editingMenuItem == false;
+      bVar4 = devguiGlob.editingMenuItem == false;
+      if (!bVar4) {
+        Dvar_MakeLatchedValueCurrent(dvar);
+        Dvar_SetModified((pDVar3->child).dvar);
+        bVar4 = devguiGlob.editingMenuItem == false;
       }
-      devguiGlob.editingMenuItem = bVar5;
+      devguiGlob.editingMenuItem = bVar4;
       devguiGlob.selRow = 0;
       devguiGlob.focusRow = 0;
       return;
@@ -3177,7 +3172,7 @@ void __cdecl DevGui_Accept(LocalClientNum_t param_1)
   }
   else {
     if (uVar1 == '\x02') {
-      Cbuf_InsertSuperUserText(LOCAL_CLIENT_0,(pDVar4->child).command);
+      Cbuf_InsertSuperUserText(LOCAL_CLIENT_0,(pDVar3->child).command);
       return;
     }
     if (uVar1 != '\x03') {
@@ -3188,13 +3183,13 @@ void __cdecl DevGui_Accept(LocalClientNum_t param_1)
     devguiGlob.editingMenuItem = devguiGlob.editingMenuItem == false;
     devguiGlob.selRow = 0;
     devguiGlob.focusRow = 0;
-    pDVar2 = (pDVar4->child).graph;
+    pDVar2 = (pDVar3->child).graph;
     if ((pDVar2 != (DevGraph *)0x0) &&
        (pDVar2->eventCallback !=
         (_func___cdecl_void_DevGraph_ptr_DevEventType_LocalClientNum_t *)0x0)) {
                     /* WARNING: Could not recover jumptable at 0x000141f9e1a4. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-      (*pDVar2->eventCallback)(pDVar2,EVENT_ACTIVATE,param_1);
+      (*pDVar2->eventCallback)(pDVar2,EVENT_ACTIVATE,localClientNum);
       return;
     }
   }
@@ -3506,7 +3501,7 @@ LAB_141fa93d1:
 
 // 141FA3D60  DevGui_PickFloatScrollStep  (devgui/devgui.cpp:2198)
 
-float __cdecl DevGui_PickFloatScrollStep(float param_1,float param_2,float param_3)
+float __cdecl DevGui_PickFloatScrollStep(float min,float max,float stepOverride)
 
 {
   float fVar1;
@@ -3514,18 +3509,18 @@ float __cdecl DevGui_PickFloatScrollStep(float param_1,float param_2,float param
   float fVar3;
   undefined1 auVar4 [16];
   
-  if (param_3 == 0.0) {
+  if (stepOverride == 0.0) {
     auVar2._4_8_ = SUB128(ZEXT812(0),4);
-    auVar2._0_4_ = param_2 + 0.5;
+    auVar2._0_4_ = max + 0.5;
     auVar2._12_4_ = 0;
     auVar4._0_12_ = ZEXT812(0);
     auVar4._12_4_ = 0;
     auVar2 = vroundss_avx(auVar4,auVar2,1);
     auVar2 = vcvtdq2ps_avx(ZEXT416((uint)(int)auVar2._0_4_));
-    fVar1 = param_2 - param_1;
-    if ((param_2 == auVar2._0_4_) &&
-       (auVar2 = vroundss_avx(auVar4,ZEXT416((uint)(param_1 + 0.5)),1),
-       param_1 == (float)(int)auVar2._0_4_)) {
+    fVar1 = max - min;
+    if ((max == auVar2._0_4_) &&
+       (auVar2 = vroundss_avx(auVar4,ZEXT416((uint)(min + 0.5)),1), min == (float)(int)auVar2._0_4_)
+       ) {
       fVar3 = 1.0;
       if (100.0 < fVar1) {
         do {
@@ -3547,7 +3542,7 @@ float __cdecl DevGui_PickFloatScrollStep(float param_1,float param_2,float param
     }
     return fVar3;
   }
-  return param_3;
+  return stepOverride;
 }
 
 
@@ -3558,17 +3553,17 @@ float __cdecl DevGui_PickFloatScrollStep(float param_1,float param_2,float param
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl DevGui_UpdateDvar(float param_1)
+void __cdecl DevGui_UpdateDvar(float deltaTime)
 
 {
-  dvar_t *pdVar1;
-  ulong64 uVar2;
-  int iVar3;
-  int iVar4;
-  float fVar5;
-  float fVar6;
-  float fVar7;
-  float fVar8;
+  dvar_t *dvar;
+  ulong64 value;
+  int min;
+  int iVar1;
+  float fVar2;
+  float fVar3;
+  float fVar4;
+  float min_00;
   undefined8 unaff_XMM6_Qa;
   undefined8 unaff_XMM6_Qb;
   undefined8 unaff_XMM7_Qa;
@@ -3588,8 +3583,8 @@ void __cdecl DevGui_UpdateDvar(float param_1)
   undefined8 uStack_20;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_c8;
-  pdVar1 = DevGui_SelectedDvar();
-  if (pdVar1 == (dvar_t *)0x0) {
+  dvar = DevGui_SelectedDvar();
+  if (dvar == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui.cpp",0x8c3,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s");
@@ -3600,31 +3595,31 @@ void __cdecl DevGui_UpdateDvar(float param_1)
   uStack_30 = unaff_XMM7_Qb;
   local_58 = unaff_XMM9_Qa;
   uStack_50 = unaff_XMM9_Qb;
-  switch(pdVar1->type) {
+  switch(dvar->type) {
   case '\0':
-    iVar4 = DevGui_UpdateIntScroll
-                      (param_1,(uint)((pdVar1->latched).enabled != false),0,1,SCROLL_XAXIS);
-    if ((iVar4 != 0) != (pdVar1->latched).enabled) {
-      Dvar_SetBoolFromSource(pdVar1,iVar4 != 0,DVAR_SOURCE_DEVGUI);
+    iVar1 = DevGui_UpdateIntScroll
+                      (deltaTime,(uint)((dvar->latched).enabled != false),0,1,SCROLL_XAXIS);
+    if ((iVar1 != 0) != (dvar->latched).enabled) {
+      Dvar_SetBoolFromSource(dvar,iVar1 != 0,DVAR_SOURCE_DEVGUI);
     }
     break;
   case '\x01':
-    fVar7 = DevGui_PickFloatScrollStep
-                      ((pdVar1->domain).value.min,(pdVar1->domain).value.max,
-                       (pdVar1->domain).value.devguiStep);
-    fVar7 = DevGui_UpdateFloatScroll
-                      (param_1,(pdVar1->latched).value,(pdVar1->domain).value.min,
-                       (pdVar1->domain).value.max,fVar7,SCROLL_XAXIS,0.0);
-    if (fVar7 != (pdVar1->latched).value) {
-      Dvar_SetFloatFromSource(pdVar1,fVar7,DVAR_SOURCE_DEVGUI);
+    fVar4 = DevGui_PickFloatScrollStep
+                      ((dvar->domain).value.min,(dvar->domain).value.max,
+                       (dvar->domain).value.devguiStep);
+    fVar4 = DevGui_UpdateFloatScroll
+                      (deltaTime,(dvar->latched).value,(dvar->domain).value.min,
+                       (dvar->domain).value.max,fVar4,SCROLL_XAXIS,0.0);
+    if (fVar4 != (dvar->latched).value) {
+      Dvar_SetFloatFromSource(dvar,fVar4,DVAR_SOURCE_DEVGUI);
     }
     break;
   case '\x02':
-    fVar7 = (pdVar1->domain).value.max;
-    fVar6 = (pdVar1->domain).value.min;
-    fVar5 = DevGui_PickFloatScrollStep(fVar6,fVar7,(pdVar1->domain).value.devguiStep);
-    auStack_88._0_4_ = (pdVar1->latched).value;
-    auStack_88._4_4_ = *(float *)((longlong)&pdVar1->latched + 4);
+    fVar4 = (dvar->domain).value.max;
+    fVar3 = (dvar->domain).value.min;
+    fVar2 = DevGui_PickFloatScrollStep(fVar3,fVar4,(dvar->domain).value.devguiStep);
+    auStack_88._0_4_ = (dvar->latched).value;
+    auStack_88._4_4_ = *(float *)((longlong)&dvar->latched + 4);
     if (3 < (uint)devguiGlob.selRow) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x62,
@@ -3632,9 +3627,9 @@ void __cdecl DevGui_UpdateDvar(float param_1)
                          "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )",
                          "idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
     }
-    fVar7 = DevGui_UpdateFloatScroll
-                      (param_1,*(float *)(auStack_88 + (longlong)devguiGlob.selRow * 4),fVar6,fVar7,
-                       fVar5,SCROLL_XAXIS,0.0);
+    fVar4 = DevGui_UpdateFloatScroll
+                      (deltaTime,*(float *)(auStack_88 + (longlong)devguiGlob.selRow * 4),fVar3,
+                       fVar4,fVar2,SCROLL_XAXIS,0.0);
     if (3 < (uint)devguiGlob.selRow) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x62,
@@ -3642,19 +3637,19 @@ void __cdecl DevGui_UpdateDvar(float param_1)
                          "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )",
                          "idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
     }
-    *(float *)(auStack_88 + (longlong)devguiGlob.selRow * 4) = fVar7;
-    if (((float)auStack_88._0_4_ != (pdVar1->latched).value) ||
-       ((float)auStack_88._4_4_ != *(float *)((longlong)&pdVar1->latched + 4))) {
+    *(float *)(auStack_88 + (longlong)devguiGlob.selRow * 4) = fVar4;
+    if (((float)auStack_88._0_4_ != (dvar->latched).value) ||
+       ((float)auStack_88._4_4_ != *(float *)((longlong)&dvar->latched + 4))) {
       Dvar_SetVec2FromSource
-                (pdVar1,(float)auStack_88._0_4_,(float)auStack_88._4_4_,DVAR_SOURCE_DEVGUI);
+                (dvar,(float)auStack_88._0_4_,(float)auStack_88._4_4_,DVAR_SOURCE_DEVGUI);
     }
     break;
   case '\x03':
-    fVar5 = (pdVar1->domain).value.max;
-    fVar8 = (pdVar1->domain).value.min;
-    fVar7 = DevGui_PickFloatScrollStep(fVar8,fVar5,(pdVar1->domain).value.devguiStep);
-    stack0xffffffffffffff80 = CONCAT44(fStack_7c,*(undefined4 *)((longlong)&pdVar1->latched + 8));
-    auStack_88._0_8_ = (pdVar1->latched).integer64;
+    fVar2 = (dvar->domain).value.max;
+    min_00 = (dvar->domain).value.min;
+    fVar4 = DevGui_PickFloatScrollStep(min_00,fVar2,(dvar->domain).value.devguiStep);
+    stack0xffffffffffffff80 = CONCAT44(fStack_7c,*(undefined4 *)((longlong)&dvar->latched + 8));
+    auStack_88._0_8_ = (dvar->latched).integer64;
     if (3 < (uint)devguiGlob.selRow) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x62,
@@ -3662,11 +3657,11 @@ void __cdecl DevGui_UpdateDvar(float param_1)
                          "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )",
                          "idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
     }
-    fVar6 = 0.0;
+    fVar3 = 0.0;
 LAB_141fa7fdd:
-    fVar7 = DevGui_UpdateFloatScroll
-                      (param_1,*(float *)(auStack_88 + (longlong)devguiGlob.selRow * 4),fVar8,fVar5,
-                       fVar7,SCROLL_XAXIS,fVar6);
+    fVar4 = DevGui_UpdateFloatScroll
+                      (deltaTime,*(float *)(auStack_88 + (longlong)devguiGlob.selRow * 4),min_00,
+                       fVar2,fVar4,SCROLL_XAXIS,fVar3);
     if (3 < (uint)devguiGlob.selRow) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x62,
@@ -3674,14 +3669,14 @@ LAB_141fa7fdd:
                          "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )",
                          "idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
     }
-    *(float *)(auStack_88 + (longlong)devguiGlob.selRow * 4) = fVar7;
+    *(float *)(auStack_88 + (longlong)devguiGlob.selRow * 4) = fVar4;
     goto LAB_141fa8044;
   case '\x04':
-    fVar7 = (pdVar1->domain).value.max;
-    fVar6 = (pdVar1->domain).value.min;
-    fVar5 = DevGui_PickFloatScrollStep(fVar6,fVar7,(pdVar1->domain).value.devguiStep);
-    auStack_88._0_8_ = *(undefined8 *)&pdVar1->latched;
-    stack0xffffffffffffff80 = *(undefined8 *)((longlong)&pdVar1->latched + 8);
+    fVar4 = (dvar->domain).value.max;
+    fVar3 = (dvar->domain).value.min;
+    fVar2 = DevGui_PickFloatScrollStep(fVar3,fVar4,(dvar->domain).value.devguiStep);
+    auStack_88._0_8_ = *(undefined8 *)&dvar->latched;
+    stack0xffffffffffffff80 = *(undefined8 *)((longlong)&dvar->latched + 8);
     if (3 < (uint)devguiGlob.selRow) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x62,
@@ -3689,9 +3684,9 @@ LAB_141fa7fdd:
                          "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )",
                          "idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
     }
-    fVar7 = DevGui_UpdateFloatScroll
-                      (param_1,*(float *)(auStack_88 + (longlong)devguiGlob.selRow * 4),fVar6,fVar7,
-                       fVar5,SCROLL_XAXIS,0.0);
+    fVar4 = DevGui_UpdateFloatScroll
+                      (deltaTime,*(float *)(auStack_88 + (longlong)devguiGlob.selRow * 4),fVar3,
+                       fVar4,fVar2,SCROLL_XAXIS,0.0);
     if (3 < (uint)devguiGlob.selRow) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x62,
@@ -3699,41 +3694,41 @@ LAB_141fa7fdd:
                          "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )",
                          "idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
     }
-    *(float *)(auStack_88 + (longlong)devguiGlob.selRow * 4) = fVar7;
-    if (((((float)auStack_88._0_4_ != (pdVar1->latched).value) ||
-         ((float)auStack_88._4_4_ != *(float *)((longlong)&pdVar1->latched + 4))) ||
-        ((float)auStack_88._8_4_ != *(float *)((longlong)&pdVar1->latched + 8))) ||
-       (fStack_7c != *(float *)((longlong)&pdVar1->latched + 0xc))) {
+    *(float *)(auStack_88 + (longlong)devguiGlob.selRow * 4) = fVar4;
+    if (((((float)auStack_88._0_4_ != (dvar->latched).value) ||
+         ((float)auStack_88._4_4_ != *(float *)((longlong)&dvar->latched + 4))) ||
+        ((float)auStack_88._8_4_ != *(float *)((longlong)&dvar->latched + 8))) ||
+       (fStack_7c != *(float *)((longlong)&dvar->latched + 0xc))) {
       Dvar_SetVec4FromSource
-                (pdVar1,(float)auStack_88._0_4_,(float)auStack_88._4_4_,(float)auStack_88._8_4_,
+                (dvar,(float)auStack_88._0_4_,(float)auStack_88._4_4_,(float)auStack_88._8_4_,
                  fStack_7c,DVAR_SOURCE_DEVGUI);
     }
     break;
   case '\x05':
-    iVar4 = (pdVar1->domain).integer.max;
-    iVar3 = (pdVar1->domain).enumeration.stringCount;
+    iVar1 = (dvar->domain).integer.max;
+    min = (dvar->domain).enumeration.stringCount;
     goto LAB_141fa8203;
   case '\x06':
-    uVar2 = DevGui_UpdateInt64Scroll
-                      (param_1,(pdVar1->latched).integer64,(pdVar1->domain).integer64.min,
-                       (pdVar1->domain).integer64.max,SCROLL_XAXIS);
+    value = DevGui_UpdateInt64Scroll
+                      (deltaTime,(dvar->latched).integer64,(dvar->domain).integer64.min,
+                       (dvar->domain).integer64.max,SCROLL_XAXIS);
     goto LAB_141fa8254;
   case '\a':
-    uVar2 = DevGui_UpdateUInt64Scroll
-                      (param_1,(pdVar1->latched).unsignedInt64,(pdVar1->domain).unsignedInt64.min,
-                       (pdVar1->domain).unsignedInt64.max,SCROLL_XAXIS);
+    value = DevGui_UpdateUInt64Scroll
+                      (deltaTime,(dvar->latched).unsignedInt64,(dvar->domain).unsignedInt64.min,
+                       (dvar->domain).unsignedInt64.max,SCROLL_XAXIS);
 LAB_141fa8254:
-    if (uVar2 != (pdVar1->latched).integer64) {
-      Dvar_SetInt64FromSource(pdVar1,uVar2,DVAR_SOURCE_DEVGUI);
+    if (value != (dvar->latched).integer64) {
+      Dvar_SetInt64FromSource(dvar,value,DVAR_SOURCE_DEVGUI);
     }
     break;
   case '\b':
-    iVar4 = (pdVar1->domain).enumeration.stringCount + -1;
-    iVar3 = 0;
+    iVar1 = (dvar->domain).enumeration.stringCount + -1;
+    min = 0;
 LAB_141fa8203:
-    iVar4 = DevGui_UpdateIntScroll(param_1,(pdVar1->latched).integer,iVar3,iVar4,SCROLL_XAXIS);
-    if (iVar4 != (pdVar1->latched).integer) {
-      Dvar_SetIntFromSource(pdVar1,iVar4,DVAR_SOURCE_DEVGUI);
+    iVar1 = DevGui_UpdateIntScroll(deltaTime,(dvar->latched).integer,min,iVar1,SCROLL_XAXIS);
+    if (iVar1 != (dvar->latched).integer) {
+      Dvar_SetIntFromSource(dvar,iVar1,DVAR_SOURCE_DEVGUI);
     }
     break;
   default:
@@ -3741,10 +3736,10 @@ LAB_141fa8203:
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui.cpp",0x927,
                        ASSERT_TYPE_SANITY,"","invalid dvar type %i");
   case '\n':
-    auStack_88._0_4_ = (float)(pdVar1->latched).color[0] * 0.003921569;
-    auStack_88._4_4_ = (float)(pdVar1->latched).color[1] * 0.003921569;
-    auStack_88._8_4_ = (float)(pdVar1->latched).color[2] * 0.003921569;
-    fStack_7c = (float)(pdVar1->latched).color[3] * 0.003921569;
+    auStack_88._0_4_ = (float)(dvar->latched).color[0] * 0.003921569;
+    auStack_88._4_4_ = (float)(dvar->latched).color[1] * 0.003921569;
+    auStack_88._8_4_ = (float)(dvar->latched).color[2] * 0.003921569;
+    fStack_7c = (float)(dvar->latched).color[3] * 0.003921569;
     if (3 < (uint)devguiGlob.selRow) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x62,
@@ -3752,7 +3747,7 @@ LAB_141fa8203:
                          "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )",
                          "idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
     }
-    fVar7 = *(float *)(auStack_88 + (longlong)devguiGlob.selRow * 4);
+    fVar4 = *(float *)(auStack_88 + (longlong)devguiGlob.selRow * 4);
     if (3 < (uint)devguiGlob.selRow) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x62,
@@ -3760,8 +3755,8 @@ LAB_141fa8203:
                          "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )",
                          "idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
     }
-    fVar6 = DevGui_UpdateFloatScroll
-                      (param_1,*(float *)(auStack_88 + (longlong)devguiGlob.selRow * 4),0.0,1.0,
+    fVar3 = DevGui_UpdateFloatScroll
+                      (deltaTime,*(float *)(auStack_88 + (longlong)devguiGlob.selRow * 4),0.0,1.0,
                        0.003921569,SCROLL_XAXIS,0.003921569);
     if (3 < (uint)devguiGlob.selRow) {
                     /* WARNING: Subroutine does not return */
@@ -3770,7 +3765,7 @@ LAB_141fa8203:
                          "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )",
                          "idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
     }
-    *(float *)(auStack_88 + (longlong)devguiGlob.selRow * 4) = fVar6;
+    *(float *)(auStack_88 + (longlong)devguiGlob.selRow * 4) = fVar3;
     if (3 < (uint)devguiGlob.selRow) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x62,
@@ -3778,32 +3773,32 @@ LAB_141fa8203:
                          "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )",
                          "idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
     }
-    if (fVar7 != *(float *)(auStack_88 + (longlong)devguiGlob.selRow * 4)) {
+    if (fVar4 != *(float *)(auStack_88 + (longlong)devguiGlob.selRow * 4)) {
       Dvar_SetColorFromSource
-                (pdVar1,(float)auStack_88._0_4_,(float)auStack_88._4_4_,(float)auStack_88._8_4_,
+                (dvar,(float)auStack_88._0_4_,(float)auStack_88._4_4_,(float)auStack_88._8_4_,
                  fStack_7c,DVAR_SOURCE_DEVGUI);
     }
     break;
   case '\v':
-    fVar5 = 1.0;
-    fVar6 = 0.0;
-    fVar7 = DevGui_PickFloatScrollStep(0.0,1.0,0.0);
-    stack0xffffffffffffff80 = CONCAT44(fStack_7c,*(undefined4 *)((longlong)&pdVar1->latched + 8));
-    auStack_88._0_8_ = (pdVar1->latched).integer64;
+    fVar2 = 1.0;
+    fVar3 = 0.0;
+    fVar4 = DevGui_PickFloatScrollStep(0.0,1.0,0.0);
+    stack0xffffffffffffff80 = CONCAT44(fStack_7c,*(undefined4 *)((longlong)&dvar->latched + 8));
+    auStack_88._0_8_ = (dvar->latched).integer64;
     if (devguiGlob.selRow < 3) {
-      if ((pdVar1->domain).value.min != fVar6) {
+      if ((dvar->domain).value.min != fVar3) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui.cpp",0x914,
                            ASSERT_TYPE_ASSERT,"( ( dvar->domain.vector.min == 0.0f ) )",
                            "( dvar->domain.vector.min ) = %g");
       }
-      if ((pdVar1->domain).value.max <= fVar6) {
+      if ((dvar->domain).value.max <= fVar3) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui.cpp",0x915,
                            ASSERT_TYPE_ASSERT,"( ( dvar->domain.vector.max > 0.0f ) )",
                            "( dvar->domain.vector.max ) = %g");
       }
-      fVar5 = (pdVar1->domain).value.max;
+      fVar2 = (dvar->domain).value.max;
       if (3 < (uint)devguiGlob.selRow) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x62,
@@ -3811,7 +3806,7 @@ LAB_141fa8203:
                            "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                            ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
       }
-      fVar8 = 0.0;
+      min_00 = 0.0;
       goto LAB_141fa7fdd;
     }
     if (5 < devguiGlob.selRow) {
@@ -3819,7 +3814,7 @@ LAB_141fa8203:
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui.cpp",0x91b,
                          ASSERT_TYPE_ASSERT,"(devguiGlob.selRow < 6)","%s");
     }
-    DevGui_Vec3ToHSV((vec3_t *)auStack_88,&vStack_78,(pdVar1->domain).value.max);
+    DevGui_Vec3ToHSV((vec3_t *)auStack_88,&vStack_78,(dvar->domain).value.max);
     if (2 < devguiGlob.selRow - 3U) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x35,
@@ -3827,10 +3822,10 @@ LAB_141fa8203:
                          "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )",
                          "idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
     }
-    fVar7 = DevGui_UpdateFloatScroll
-                      (param_1,*(float *)((longlong)&vStack_78 +
-                                         (longlong)(int)(devguiGlob.selRow - 3U) * 4),0.0,fVar5,
-                       fVar7,SCROLL_XAXIS,fVar6);
+    fVar4 = DevGui_UpdateFloatScroll
+                      (deltaTime,
+                       *(float *)((longlong)&vStack_78 + (longlong)(int)(devguiGlob.selRow - 3U) * 4
+                                 ),0.0,fVar2,fVar4,SCROLL_XAXIS,fVar3);
     if (2 < devguiGlob.selRow - 3U) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x35,
@@ -3838,15 +3833,15 @@ LAB_141fa8203:
                          "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )",
                          "idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
     }
-    fVar6 = (pdVar1->domain).value.max;
-    *(float *)((longlong)&vStack_78 + (longlong)(int)(devguiGlob.selRow - 3U) * 4) = fVar7;
-    DevGui_Vec3FromHSV((vec3_t *)auStack_88,&vStack_78,fVar6);
+    fVar3 = (dvar->domain).value.max;
+    *(float *)((longlong)&vStack_78 + (longlong)(int)(devguiGlob.selRow - 3U) * 4) = fVar4;
+    DevGui_Vec3FromHSV((vec3_t *)auStack_88,&vStack_78,fVar3);
 LAB_141fa8044:
-    if ((((float)auStack_88._0_4_ != (pdVar1->latched).value) ||
-        ((float)auStack_88._4_4_ != *(float *)((longlong)&pdVar1->latched + 4))) ||
-       ((float)auStack_88._8_4_ != *(float *)((longlong)&pdVar1->latched + 8))) {
+    if ((((float)auStack_88._0_4_ != (dvar->latched).value) ||
+        ((float)auStack_88._4_4_ != *(float *)((longlong)&dvar->latched + 4))) ||
+       ((float)auStack_88._8_4_ != *(float *)((longlong)&dvar->latched + 8))) {
       Dvar_SetVec3FromSource
-                (pdVar1,(float)auStack_88._0_4_,(float)auStack_88._4_4_,(float)auStack_88._8_4_,
+                (dvar,(float)auStack_88._0_4_,(float)auStack_88._4_4_,(float)auStack_88._8_4_,
                  DVAR_SOURCE_DEVGUI);
     }
   }
@@ -3858,7 +3853,7 @@ LAB_141fa8044:
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl DevGui_AddGraphKnot(DevGraph *param_1,LocalClientNum_t param_2)
+void __cdecl DevGui_AddGraphKnot(DevGraph *graph,LocalClientNum_t localClientNum)
 
 {
   float fVar1;
@@ -3872,44 +3867,44 @@ void __cdecl DevGui_AddGraphKnot(DevGraph *param_1,LocalClientNum_t param_2)
   int iVar9;
   ulonglong uVar10;
   
-  if (param_1 == (DevGraph *)0x0) {
+  if (graph == (DevGraph *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui.cpp",0x934,
                        ASSERT_TYPE_ASSERT,"(graph)","%s");
   }
-  if (param_1->knots == (vec2_t *)0x0) {
+  if (graph->knots == (vec2_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui.cpp",0x934,
                        ASSERT_TYPE_ASSERT,"(graph->knots)","%s");
   }
-  if (param_1->knotCount == (ushort *)0x0) {
+  if (graph->knotCount == (ushort *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui.cpp",0x934,
                        ASSERT_TYPE_ASSERT,"(graph->knotCount)","%s");
   }
-  if (param_1->knotCountMax == 0) {
+  if (graph->knotCountMax == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui.cpp",0x934,
                        ASSERT_TYPE_ASSERT,"(graph->knotCountMax > 0)","%s");
   }
-  if (param_1->selectedKnot < 0) {
+  if (graph->selectedKnot < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui.cpp",0x935,
                        ASSERT_TYPE_ASSERT,"(graph->selectedKnot >= 0)","%s");
   }
-  if ((int)(uint)*param_1->knotCount <= param_1->selectedKnot) {
+  if ((int)(uint)*graph->knotCount <= graph->selectedKnot) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui.cpp",0x936,
                        ASSERT_TYPE_ASSERT,"(graph->selectedKnot < *graph->knotCount)","%s");
   }
-  uVar5 = *param_1->knotCount;
-  if (uVar5 == param_1->knotCountMax) {
+  uVar5 = *graph->knotCount;
+  if (uVar5 == graph->knotCountMax) {
     Com_Printf(0xb,"^3Maximum number of knots have reached for this graph\n");
     return;
   }
-  pvVar8 = param_1->knots;
+  pvVar8 = graph->knots;
   uVar10 = (ulonglong)uVar5;
-  iVar6 = param_1->selectedKnot;
+  iVar6 = graph->selectedKnot;
   lVar7 = (longlong)iVar6;
   if (iVar6 + 1 < (int)(uint)uVar5) {
     fVar1 = pvVar8[lVar7 + 1].v[0];
@@ -3920,20 +3915,20 @@ void __cdecl DevGui_AddGraphKnot(DevGraph *param_1,LocalClientNum_t param_2)
     if (iVar6 <= iVar9) {
       lVar7 = (longlong)(int)(uint)uVar5 * 8;
       do {
-        pvVar8 = param_1->knots;
+        pvVar8 = graph->knots;
         iVar9 = iVar9 + -1;
         *(undefined4 *)((longlong)pvVar8 + lVar7) = *(undefined4 *)((longlong)pvVar8 + lVar7 + -8);
         *(undefined4 *)((longlong)pvVar8 + lVar7 + 4) =
              *(undefined4 *)((longlong)pvVar8 + lVar7 + -4);
-        iVar6 = param_1->selectedKnot;
+        iVar6 = graph->selectedKnot;
         lVar7 = lVar7 + -8;
       } while (iVar6 <= iVar9);
-      pvVar8 = param_1->knots;
+      pvVar8 = graph->knots;
     }
     pvVar8[(longlong)iVar6 + 1].v[0] = (fVar1 + fVar2) * 0.5;
-    *(float *)((longlong)param_1->knots + (longlong)param_1->selectedKnot * 8 + 0xc) =
+    *(float *)((longlong)graph->knots + (longlong)graph->selectedKnot * 8 + 0xc) =
          (fVar3 + fVar4) * 0.5;
-    param_1->selectedKnot = param_1->selectedKnot + 1;
+    graph->selectedKnot = graph->selectedKnot + 1;
   }
   else {
     fVar1 = pvVar8[lVar7 + -1].v[0];
@@ -3943,13 +3938,13 @@ void __cdecl DevGui_AddGraphKnot(DevGraph *param_1,LocalClientNum_t param_2)
     pvVar8[uVar10].v[0] = pvVar8[uVar10 - 1].v[0];
     *(undefined4 *)((longlong)pvVar8 + uVar10 * 8 + 4) =
          *(undefined4 *)((longlong)pvVar8 + uVar10 * 8 + -4);
-    param_1->knots[uVar10 - 1].v[0] = (fVar1 + fVar2) * 0.5;
-    *(float *)((longlong)param_1->knots + uVar10 * 8 + -4) = (fVar3 + fVar4) * 0.5;
+    graph->knots[uVar10 - 1].v[0] = (fVar1 + fVar2) * 0.5;
+    *(float *)((longlong)graph->knots + uVar10 * 8 + -4) = (fVar3 + fVar4) * 0.5;
   }
-  *param_1->knotCount = *param_1->knotCount + 1;
-  if (param_1->eventCallback != (_func___cdecl_void_DevGraph_ptr_DevEventType_LocalClientNum_t *)0x0
-     ) {
-    (*param_1->eventCallback)(param_1,EVENT_UPDATE,param_2);
+  *graph->knotCount = *graph->knotCount + 1;
+  if (graph->eventCallback != (_func___cdecl_void_DevGraph_ptr_DevEventType_LocalClientNum_t *)0x0)
+  {
+    (*graph->eventCallback)(graph,EVENT_UPDATE,localClientNum);
   }
   return;
 }
@@ -3959,7 +3954,7 @@ void __cdecl DevGui_AddGraphKnot(DevGraph *param_1,LocalClientNum_t param_2)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl DevGui_RemoveGraphKnot(DevGraph *param_1,LocalClientNum_t param_2)
+void __cdecl DevGui_RemoveGraphKnot(DevGraph *graph,LocalClientNum_t localClientNum)
 
 {
   longlong lVar1;
@@ -3971,39 +3966,39 @@ void __cdecl DevGui_RemoveGraphKnot(DevGraph *param_1,LocalClientNum_t param_2)
   longlong lVar7;
   longlong lVar8;
   
-  if (param_1 == (DevGraph *)0x0) {
+  if (graph == (DevGraph *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui.cpp",0x966,
                        ASSERT_TYPE_ASSERT,"(graph)","%s");
   }
-  if (param_1->knots == (vec2_t *)0x0) {
+  if (graph->knots == (vec2_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui.cpp",0x966,
                        ASSERT_TYPE_ASSERT,"(graph->knots)","%s");
   }
-  if (param_1->knotCount == (ushort *)0x0) {
+  if (graph->knotCount == (ushort *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui.cpp",0x966,
                        ASSERT_TYPE_ASSERT,"(graph->knotCount)","%s");
   }
-  if (param_1->knotCountMax == 0) {
+  if (graph->knotCountMax == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui.cpp",0x966,
                        ASSERT_TYPE_ASSERT,"(graph->knotCountMax > 0)","%s");
   }
-  if (param_1->selectedKnot < 0) {
+  if (graph->selectedKnot < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui.cpp",0x968,
                        ASSERT_TYPE_ASSERT,"(graph->selectedKnot >= 0)","%s");
   }
-  if ((int)(uint)*param_1->knotCount <= param_1->selectedKnot) {
+  if ((int)(uint)*graph->knotCount <= graph->selectedKnot) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui.cpp",0x969,
                        ASSERT_TYPE_ASSERT,"(graph->selectedKnot < *graph->knotCount)","%s");
   }
-  iVar3 = param_1->selectedKnot;
+  iVar3 = graph->selectedKnot;
   lVar5 = (longlong)iVar3;
-  uVar2 = *param_1->knotCount;
+  uVar2 = *graph->knotCount;
   if ((iVar3 != 0) && (uVar6 = (uint)uVar2, iVar3 + 1U != uVar6)) {
     lVar1 = (ulonglong)uVar2 - 1;
     if (lVar5 < lVar1) {
@@ -4013,22 +4008,22 @@ void __cdecl DevGui_RemoveGraphKnot(DevGraph *param_1,LocalClientNum_t param_2)
         lVar5 = lVar5 + lVar8 * 4;
         lVar7 = lVar7 + 0x18;
         do {
-          pvVar4 = param_1->knots;
+          pvVar4 = graph->knots;
           *(undefined4 *)(lVar7 + -0x18 + (longlong)pvVar4) =
                *(undefined4 *)(lVar7 + -0x10 + (longlong)pvVar4);
           *(undefined4 *)(lVar7 + -0x14 + (longlong)pvVar4) =
                *(undefined4 *)(lVar7 + -0xc + (longlong)pvVar4);
-          pvVar4 = param_1->knots;
+          pvVar4 = graph->knots;
           *(undefined4 *)(lVar7 + -0x10 + (longlong)pvVar4) =
                *(undefined4 *)(lVar7 + -8 + (longlong)pvVar4);
           *(undefined4 *)(lVar7 + -0xc + (longlong)pvVar4) =
                *(undefined4 *)(lVar7 + -4 + (longlong)pvVar4);
-          pvVar4 = param_1->knots;
+          pvVar4 = graph->knots;
           *(undefined4 *)(lVar7 + -8 + (longlong)pvVar4) = *(undefined4 *)(lVar7 + (longlong)pvVar4)
           ;
           *(undefined4 *)(lVar7 + -4 + (longlong)pvVar4) =
                *(undefined4 *)(lVar7 + 4 + (longlong)pvVar4);
-          pvVar4 = param_1->knots;
+          pvVar4 = graph->knots;
           *(undefined4 *)(lVar7 + (longlong)pvVar4) = *(undefined4 *)(lVar7 + 8 + (longlong)pvVar4);
           *(undefined4 *)(lVar7 + 4 + (longlong)pvVar4) =
                *(undefined4 *)(lVar7 + 0xc + (longlong)pvVar4);
@@ -4037,18 +4032,18 @@ void __cdecl DevGui_RemoveGraphKnot(DevGraph *param_1,LocalClientNum_t param_2)
         } while (lVar8 != 0);
       }
       for (; lVar5 < lVar1; lVar5 = lVar5 + 1) {
-        pvVar4 = param_1->knots;
+        pvVar4 = graph->knots;
         pvVar4[lVar5].v[0] = pvVar4[lVar5 + 1].v[0];
         *(undefined4 *)((longlong)pvVar4 + lVar5 * 8 + 4) =
              *(undefined4 *)((longlong)pvVar4 + lVar5 * 8 + 0xc);
       }
     }
-    param_1->knots[(ulonglong)uVar6 - 1].v[0] = -1.0;
-    *(undefined4 *)((longlong)param_1->knots + (ulonglong)uVar6 * 8 + -4) = 0xbf800000;
-    *param_1->knotCount = *param_1->knotCount - 1;
-    if (param_1->eventCallback !=
-        (_func___cdecl_void_DevGraph_ptr_DevEventType_LocalClientNum_t *)0x0) {
-      (*param_1->eventCallback)(param_1,EVENT_UPDATE,param_2);
+    graph->knots[(ulonglong)uVar6 - 1].v[0] = -1.0;
+    *(undefined4 *)((longlong)graph->knots + (ulonglong)uVar6 * 8 + -4) = 0xbf800000;
+    *graph->knotCount = *graph->knotCount - 1;
+    if (graph->eventCallback != (_func___cdecl_void_DevGraph_ptr_DevEventType_LocalClientNum_t *)0x0
+       ) {
+      (*graph->eventCallback)(graph,EVENT_UPDATE,localClientNum);
     }
   }
   return;
@@ -4061,165 +4056,165 @@ void __cdecl DevGui_RemoveGraphKnot(DevGraph *param_1,LocalClientNum_t param_2)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl DevGui_UpdateGraph(LocalClientNum_t param_1,float param_2)
+void __cdecl DevGui_UpdateGraph(LocalClientNum_t localClientNum,float deltaTime)
 
 {
   ushort uVar1;
-  DevGraph *pDVar2;
-  vec2_t *pvVar3;
-  bool bVar4;
-  short sVar5;
-  int iVar6;
-  DevMenuItem *pDVar7;
-  longlong lVar8;
-  uint uVar9;
+  DevGraph *graph;
+  vec2_t *pvVar2;
+  bool bVar3;
+  short sVar4;
+  int iVar5;
+  DevMenuItem *pDVar6;
+  longlong lVar7;
+  uint uVar8;
+  float fVar9;
   float fVar10;
   float fVar11;
-  float fVar12;
-  float fVar13;
-  float fVar14;
-  float fVar15;
+  float minChange;
+  float value;
+  float max;
   
-  pDVar7 = DevGui_GetMenu(devguiGlob.selectedMenu);
-  if (pDVar7 == (DevMenuItem *)0x0) {
+  pDVar6 = DevGui_GetMenu(devguiGlob.selectedMenu);
+  if (pDVar6 == (DevMenuItem *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui.cpp",0x98d,
                        ASSERT_TYPE_ASSERT,"(menu)","%s");
   }
-  if (pDVar7->childType != '\x03') {
+  if (pDVar6->childType != '\x03') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui.cpp",0x98e,
                        ASSERT_TYPE_ASSERT,"(menu->childType == DEV_CHILD_GRAPH)","%s");
   }
-  if ((pDVar7->child).command == (char *)0x0) {
+  if ((pDVar6->child).command == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui.cpp",0x98f,
                        ASSERT_TYPE_ASSERT,"(menu->child.graph)","%s");
   }
-  pDVar2 = (pDVar7->child).graph;
-  if (pDVar2 == (DevGraph *)0x0) {
+  graph = (pDVar6->child).graph;
+  if (graph == (DevGraph *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui.cpp",0x993,
                        ASSERT_TYPE_ASSERT,"(graph)","%s");
   }
-  if (pDVar2->knots == (vec2_t *)0x0) {
+  if (graph->knots == (vec2_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui.cpp",0x993,
                        ASSERT_TYPE_ASSERT,"(graph->knots)","%s");
   }
-  if (pDVar2->knotCount == (ushort *)0x0) {
+  if (graph->knotCount == (ushort *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui.cpp",0x993,
                        ASSERT_TYPE_ASSERT,"(graph->knotCount)","%s");
   }
-  if (pDVar2->knotCountMax == 0) {
+  if (graph->knotCountMax == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui.cpp",0x993,
                        ASSERT_TYPE_ASSERT,"(graph->knotCountMax > 0)","%s");
   }
-  uVar1 = *pDVar2->knotCount;
+  uVar1 = *graph->knotCount;
   if ((1 < uVar1) &&
-     (uVar9 = (uint)uVar1, (uint)uVar1 < (uint)pDVar2->knotCountMax || uVar9 == pDVar2->knotCountMax
-     )) {
-    if ((pDVar2->selectedKnot < 0) || ((int)uVar9 <= pDVar2->selectedKnot)) {
-      pDVar2->selectedKnot = 0;
+     (uVar8 = (uint)uVar1, (uint)uVar1 < (uint)graph->knotCountMax || uVar8 == graph->knotCountMax))
+  {
+    if ((graph->selectedKnot < 0) || ((int)uVar8 <= graph->selectedKnot)) {
+      graph->selectedKnot = 0;
     }
-    bVar4 = DevGui_IsButtonPressed(INPUT_GRAPH_EDIT);
-    if (bVar4) {
+    bVar3 = DevGui_IsButtonPressed(INPUT_GRAPH_EDIT);
+    if (bVar3) {
       devguiGlob.editingKnot = devguiGlob.editingKnot == false;
     }
-    bVar4 = DevGui_IsButtonPressed(INPUT_GRAPH_ADD);
-    if (bVar4) {
-      DevGui_AddGraphKnot(pDVar2,param_1);
+    bVar3 = DevGui_IsButtonPressed(INPUT_GRAPH_ADD);
+    if (bVar3) {
+      DevGui_AddGraphKnot(graph,localClientNum);
       devguiGlob.editingKnot = false;
     }
     else {
-      bVar4 = DevGui_IsButtonPressed(INPUT_GRAPH_REMOVE);
-      if (bVar4) {
-        DevGui_RemoveGraphKnot(pDVar2,param_1);
+      bVar3 = DevGui_IsButtonPressed(INPUT_GRAPH_REMOVE);
+      if (bVar3) {
+        DevGui_RemoveGraphKnot(graph,localClientNum);
         devguiGlob.editingKnot = false;
       }
       else {
-        bVar4 = DevGui_IsButtonPressed(INPUT_GRAPH_SAVE);
-        if (bVar4) {
-          if (pDVar2->eventCallback !=
+        bVar3 = DevGui_IsButtonPressed(INPUT_GRAPH_SAVE);
+        if (bVar3) {
+          if (graph->eventCallback !=
               (_func___cdecl_void_DevGraph_ptr_DevEventType_LocalClientNum_t *)0x0) {
-            (*pDVar2->eventCallback)(pDVar2,EVENT_SAVE,param_1);
+            (*graph->eventCallback)(graph,EVENT_SAVE,localClientNum);
           }
         }
         else {
-          bVar4 = DevGui_IsButtonPressed(INPUT_ACCEPT);
-          if (bVar4) {
-            if (pDVar2->eventCallback !=
+          bVar3 = DevGui_IsButtonPressed(INPUT_ACCEPT);
+          if (bVar3) {
+            if (graph->eventCallback !=
                 (_func___cdecl_void_DevGraph_ptr_DevEventType_LocalClientNum_t *)0x0) {
-              (*pDVar2->eventCallback)(pDVar2,EVENT_ACCEPT,param_1);
+              (*graph->eventCallback)(graph,EVENT_ACCEPT,localClientNum);
             }
           }
           else {
-            bVar4 = DevGui_IsButtonPressed(INPUT_REJECT);
-            if (bVar4) {
-              if (pDVar2->eventCallback !=
+            bVar3 = DevGui_IsButtonPressed(INPUT_REJECT);
+            if (bVar3) {
+              if (graph->eventCallback !=
                   (_func___cdecl_void_DevGraph_ptr_DevEventType_LocalClientNum_t *)0x0) {
-                (*pDVar2->eventCallback)(pDVar2,EVENT_DEACTIVATE,param_1);
+                (*graph->eventCallback)(graph,EVENT_DEACTIVATE,localClientNum);
               }
               devguiGlob.editingMenuItem = false;
             }
             else if (devguiGlob.editingKnot == false) {
-              sVar5 = DevGui_GetMenuScroll(SCROLL_XAXIS);
-              if ((sVar5 < 0) && (0 < pDVar2->selectedKnot)) {
-                pDVar2->selectedKnot = pDVar2->selectedKnot + -1;
+              sVar4 = DevGui_GetMenuScroll(SCROLL_XAXIS);
+              if ((sVar4 < 0) && (0 < graph->selectedKnot)) {
+                graph->selectedKnot = graph->selectedKnot + -1;
                 DevGui_UpdateSelection();
               }
               else {
-                if ((0 < sVar5) && (iVar6 = pDVar2->selectedKnot + 1, iVar6 < (int)uVar9)) {
-                  pDVar2->selectedKnot = iVar6;
+                if ((0 < sVar4) && (iVar5 = graph->selectedKnot + 1, iVar5 < (int)uVar8)) {
+                  graph->selectedKnot = iVar5;
                 }
                 DevGui_UpdateSelection();
               }
             }
             else {
-              fVar11 = 0.03;
-              fVar12 = *(float *)((longlong)pDVar2->knots + (longlong)pDVar2->selectedKnot * 8 + 4);
-              fVar14 = pDVar2->knots[pDVar2->selectedKnot].v[0];
-              fVar15 = 1.0;
-              fVar13 = 0.0;
-              fVar10 = DevGui_UpdateFloatScroll(param_2,fVar14,0.0,1.0,0.03,SCROLL_XAXIS,0.0);
-              fVar11 = DevGui_UpdateFloatScroll
-                                 (param_2,fVar12,0.0,fVar15,fVar11,SCROLL_YAXIS,fVar13);
-              iVar6 = pDVar2->selectedKnot;
-              lVar8 = (longlong)iVar6;
-              if ((iVar6 < 1) || ((int)(uint)uVar1 <= iVar6 + 1)) {
-                if (pDVar2->disableEditingEndPoints != false) {
+              fVar10 = 0.03;
+              fVar11 = *(float *)((longlong)graph->knots + (longlong)graph->selectedKnot * 8 + 4);
+              value = graph->knots[graph->selectedKnot].v[0];
+              max = 1.0;
+              minChange = 0.0;
+              fVar9 = DevGui_UpdateFloatScroll(deltaTime,value,0.0,1.0,0.03,SCROLL_XAXIS,0.0);
+              fVar10 = DevGui_UpdateFloatScroll
+                                 (deltaTime,fVar11,0.0,max,fVar10,SCROLL_YAXIS,minChange);
+              iVar5 = graph->selectedKnot;
+              lVar7 = (longlong)iVar5;
+              if ((iVar5 < 1) || ((int)(uint)uVar1 <= iVar5 + 1)) {
+                if (graph->disableEditingEndPoints != false) {
                   return;
                 }
-                *(float *)((longlong)pDVar2->knots + lVar8 * 8 + 4) =
-                     (fVar11 - fVar12) * 4.0 + *(float *)((longlong)pDVar2->knots + lVar8 * 8 + 4);
-                bVar4 = 1e-06 < ABS(fVar11 - fVar12);
+                *(float *)((longlong)graph->knots + lVar7 * 8 + 4) =
+                     (fVar10 - fVar11) * 4.0 + *(float *)((longlong)graph->knots + lVar7 * 8 + 4);
+                bVar3 = 1e-06 < ABS(fVar10 - fVar11);
               }
               else {
-                if ((1e-06 < ABS(fVar10 - fVar14)) || (1e-06 < ABS(fVar11 - fVar12))) {
-                  bVar4 = true;
+                if ((1e-06 < ABS(fVar9 - value)) || (1e-06 < ABS(fVar10 - fVar11))) {
+                  bVar3 = true;
                 }
                 else {
-                  bVar4 = false;
+                  bVar3 = false;
                 }
-                pDVar2->knots[lVar8].v[0] = (fVar10 - fVar14) * 3.0 + pDVar2->knots[lVar8].v[0];
-                *(float *)((longlong)pDVar2->knots + (longlong)pDVar2->selectedKnot * 8 + 4) =
-                     (fVar11 - fVar12) * 4.0 +
-                     *(float *)((longlong)pDVar2->knots + (longlong)pDVar2->selectedKnot * 8 + 4);
-                lVar8 = (longlong)pDVar2->selectedKnot;
-                pvVar3 = pDVar2->knots;
-                fVar12 = I_fclamp(pvVar3[lVar8].v[0],pvVar3[lVar8 + -1].v[0] + 0.005,
-                                  pvVar3[lVar8 + 1].v[0] - 0.005);
-                pDVar2->knots[pDVar2->selectedKnot].v[0] = fVar12;
+                graph->knots[lVar7].v[0] = (fVar9 - value) * 3.0 + graph->knots[lVar7].v[0];
+                *(float *)((longlong)graph->knots + (longlong)graph->selectedKnot * 8 + 4) =
+                     (fVar10 - fVar11) * 4.0 +
+                     *(float *)((longlong)graph->knots + (longlong)graph->selectedKnot * 8 + 4);
+                lVar7 = (longlong)graph->selectedKnot;
+                pvVar2 = graph->knots;
+                fVar11 = I_fclamp(pvVar2[lVar7].v[0],pvVar2[lVar7 + -1].v[0] + 0.005,
+                                  pvVar2[lVar7 + 1].v[0] - 0.005);
+                graph->knots[graph->selectedKnot].v[0] = fVar11;
               }
-              fVar12 = I_fclamp(*(float *)((longlong)pDVar2->knots +
-                                          (longlong)pDVar2->selectedKnot * 8 + 4),0.0,fVar15);
-              *(float *)((longlong)pDVar2->knots + (longlong)pDVar2->selectedKnot * 8 + 4) = fVar12;
-              if ((bVar4) &&
-                 (pDVar2->eventCallback !=
+              fVar11 = I_fclamp(*(float *)((longlong)graph->knots +
+                                          (longlong)graph->selectedKnot * 8 + 4),0.0,max);
+              *(float *)((longlong)graph->knots + (longlong)graph->selectedKnot * 8 + 4) = fVar11;
+              if ((bVar3) &&
+                 (graph->eventCallback !=
                   (_func___cdecl_void_DevGraph_ptr_DevEventType_LocalClientNum_t *)0x0)) {
-                (*pDVar2->eventCallback)(pDVar2,EVENT_UPDATE,param_1);
+                (*graph->eventCallback)(graph,EVENT_UPDATE,localClientNum);
               }
             }
           }
@@ -4257,50 +4252,50 @@ void __cdecl DevGui_Shutdown(void)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl DevGui_KeyPressed(int param_1,int param_2,int param_3)
+void __cdecl DevGui_KeyPressed(int key,int repeats,int down)
 
 {
   DevMenuItem *pDVar1;
-  char *pcVar2;
-  MouseButton MVar3;
-  ushort uVar4;
+  char *bindingCheat;
+  MouseButton button;
+  ushort menuHandle;
   undefined1 auStackY_d8 [32];
   char local_a8 [128];
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_d8;
-  if (param_1 - 0xbbU < 9) {
-    if (param_1 == 0xbb) {
-      MVar3 = MOUSEBUTTON_LEFT;
+  if (key - 0xbbU < 9) {
+    if (key == 0xbb) {
+      button = MOUSEBUTTON_LEFT;
     }
-    else if (param_1 == 0xbc) {
-      MVar3 = MOUSEBUTTON_RIGHT;
+    else if (key == 0xbc) {
+      button = MOUSEBUTTON_RIGHT;
     }
     else {
-      if (param_1 != 0xbd) {
-        if (param_1 == 0xc0) {
-          if (param_3 == 0) {
+      if (key != 0xbd) {
+        if (key == 0xc0) {
+          if (down == 0) {
             return;
           }
           DevMouse::MouseScroll(&g_devMouse,-1);
         }
-        else if (param_1 == 0xc1) {
-          if (param_3 == 0) {
+        else if (key == 0xc1) {
+          if (down == 0) {
             return;
           }
           DevMouse::MouseScroll(&g_devMouse,1);
         }
         goto LAB_141fa28ff;
       }
-      MVar3 = MOUSEBUTTON_MIDDLE;
+      button = MOUSEBUTTON_MIDDLE;
     }
-    DevMouse::MouseButtonEvent(&g_devMouse,MVar3,param_3);
+    DevMouse::MouseButtonEvent(&g_devMouse,button,down);
   }
 LAB_141fa28ff:
-  uVar4 = devguiGlob.selectedMenu;
-  if ((((param_3 != 0) && (param_2 == 1)) && (devguiGlob.bindNextKey != false)) &&
-     (devguiGlob.bindNextKey = false, param_1 != 0x1b)) {
-    if ((param_1 == 9) || (param_1 == 0x9a)) {
+  menuHandle = devguiGlob.selectedMenu;
+  if ((((down != 0) && (repeats == 1)) && (devguiGlob.bindNextKey != false)) &&
+     (devguiGlob.bindNextKey = false, key != 0x1b)) {
+    if ((key == 9) || (key == 0x9a)) {
       Com_Printf(0xb,"Can\'t rebind \'tab\' or \'F1\'\n");
     }
     else {
@@ -4318,11 +4313,11 @@ LAB_141fa28ff:
       if ((pDVar1->parent != 0) &&
          ((pDVar1->childType == '\0' ||
           ((pDVar1->childType == '\x01' && (devguiGlob.editingMenuItem == false)))))) {
-        uVar4 = pDVar1->parent;
+        menuHandle = pDVar1->parent;
       }
-      DevGui_GetSliderPath(uVar4,local_a8,0);
-      pcVar2 = va("devgui_open \"%s\"");
-      CL_Keys_SetBindingCheat(LOCAL_CLIENT_0,param_1,pcVar2);
+      DevGui_GetSliderPath(menuHandle,local_a8,0);
+      bindingCheat = va("devgui_open \"%s\"");
+      CL_Keys_SetBindingCheat(LOCAL_CLIENT_0,key,bindingCheat);
     }
   }
   return;
@@ -4333,8 +4328,9 @@ LAB_141fa28ff:
 
 bool __cdecl
 DevGui_PickSingleSliderPoint
-          (DevGui_SliderPoint *param_1,int param_2,int param_3,ushort param_4,uint param_5,
-          int param_6,int param_7,int param_8,int param_9,float param_10)
+          (DevGui_SliderPoint *outSliderPoint,int keyX,int keyY,ushort sliderHandle,
+          uint componentIndex,int sliderX,int sliderY,int sliderWidth,int sliderHeight,
+          float knobFraction)
 
 {
   undefined1 auVar1 [16];
@@ -4342,35 +4338,36 @@ DevGui_PickSingleSliderPoint
   int iVar3;
   float fVar4;
   
-  if (param_1 == (DevGui_SliderPoint *)0x0) {
+  if (outSliderPoint == (DevGui_SliderPoint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui.cpp",0xa8f,
                        ASSERT_TYPE_ASSERT,"(outSliderPoint)","%s");
   }
-  param_1->handle = param_4;
+  outSliderPoint->handle = sliderHandle;
   auVar1 = vroundss_avx(ZEXT816(0) << 0x40,
-                        ZEXT416((uint)((float)(param_8 + -8) * param_10 + (float)param_6 + 0.5)),1);
+                        ZEXT416((uint)((float)(sliderWidth + -8) * knobFraction + (float)sliderX +
+                                      0.5)),1);
   iVar3 = (int)auVar1._0_4_;
-  if (0xff < param_5) {
+  if (0xff < componentIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                        ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
   }
-  param_1->componentIndex = (uchar)param_5;
-  if ((((param_2 < iVar3 + -4) || (param_3 < param_7)) || (iVar3 + 0xc <= param_2)) ||
-     (param_7 + param_9 <= param_3)) {
+  outSliderPoint->componentIndex = (uchar)componentIndex;
+  if ((((keyX < iVar3 + -4) || (keyY < sliderY)) || (iVar3 + 0xc <= keyX)) ||
+     (sliderY + sliderHeight <= keyY)) {
     bVar2 = false;
   }
   else {
     bVar2 = true;
   }
-  fVar4 = 1.0 / (float)(param_8 + -8);
-  param_1->hitKnob = bVar2;
-  param_1->pos = (float)((param_2 - param_6) + -4) * fVar4;
-  param_1->knobPos = (float)(iVar3 - param_6) * fVar4;
-  param_1->fraction = param_10;
-  if (((param_2 < param_6) || (param_3 < param_7)) ||
-     ((param_6 + param_8 <= param_2 || (param_7 + param_9 <= param_3)))) {
+  fVar4 = 1.0 / (float)(sliderWidth + -8);
+  outSliderPoint->hitKnob = bVar2;
+  outSliderPoint->pos = (float)((keyX - sliderX) + -4) * fVar4;
+  outSliderPoint->knobPos = (float)(iVar3 - sliderX) * fVar4;
+  outSliderPoint->fraction = knobFraction;
+  if (((keyX < sliderX) || (keyY < sliderY)) ||
+     ((sliderX + sliderWidth <= keyX || (sliderY + sliderHeight <= keyY)))) {
     bVar2 = false;
   }
   else {
@@ -4389,38 +4386,40 @@ DevGui_PickSingleSliderPoint
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl DevGui_PickSliderPoint(DevGui_SliderPoint *param_1,int param_2,int param_3,int param_4)
+bool __cdecl
+DevGui_PickSliderPoint
+          (DevGui_SliderPoint *outSliderPoint,int keyX,int keyY,int restrictComponentIndex)
 
 {
   uchar uVar1;
   dvar_t *pdVar2;
   undefined1 auVar3 [16];
-  ushort uVar4;
+  ushort sliderHandle;
+  int sliderWidth;
+  bool bVar4;
+  int sliderHeight;
   int iVar5;
-  bool bVar6;
-  int iVar7;
-  int iVar8;
-  DevMenuItem *pDVar9;
-  float *pfVar10;
-  uint uVar11;
-  int iVar12;
+  DevMenuItem *pDVar6;
+  float *pfVar7;
+  uint uVar8;
+  int iVar9;
+  uint componentIndex;
+  int sliderY;
+  int iVar11;
+  undefined8 outSliderPoint_00;
+  uint uVar12;
   uint uVar13;
-  int iVar15;
-  int iVar16;
-  undefined8 uVar17;
-  uint uVar18;
-  uint uVar19;
-  undefined1 auVar20 [16];
-  float fVar21;
+  undefined1 auVar14 [16];
+  float fVar15;
   undefined1 auStackY_d8 [32];
-  float fVar22;
+  float fVar16;
   vec3_t local_70;
   ulonglong local_60;
-  ulonglong uVar14;
+  ulonglong uVar10;
   
   local_60 = __security_cookie ^ (ulonglong)auStackY_d8;
-  local_70._0_8_ = param_1;
-  if (param_1 == (DevGui_SliderPoint *)0x0) {
+  local_70._0_8_ = outSliderPoint;
+  if (outSliderPoint == (DevGui_SliderPoint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui.cpp",0xaa4,
                        ASSERT_TYPE_ASSERT,"(outSliderPoint)","%s");
@@ -4435,103 +4434,103 @@ bool __cdecl DevGui_PickSliderPoint(DevGui_SliderPoint *param_1,int param_2,int 
                         );
     }
     if ((&DAT_15153517c)[(ulonglong)devguiGlob.selectedMenu * 0x48] == '\x01') {
-      DebugWipe(param_1,0x10);
-      uVar4 = devguiGlob.selectedMenu;
-      pDVar9 = DevGui_GetMenu(devguiGlob.selectedMenu);
-      iVar5 = devguiGlob.slider.width;
-      pdVar2 = (pDVar9->child).dvar;
+      DebugWipe(outSliderPoint,0x10);
+      sliderHandle = devguiGlob.selectedMenu;
+      pDVar6 = DevGui_GetMenu(devguiGlob.selectedMenu);
+      sliderWidth = devguiGlob.slider.width;
+      pdVar2 = (pDVar6->child).dvar;
       if (pdVar2 == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui.cpp",0xaac,
                            ASSERT_TYPE_ASSERT,"( ( dvar ) )","( control->label ) = %s");
       }
-      iVar7 = DevGui_GetFontHeight();
+      sliderHeight = DevGui_GetFontHeight();
       uVar1 = pdVar2->type;
       if (uVar1 == '\x02') {
-        uVar18 = 2;
+        uVar12 = 2;
       }
       else if (uVar1 == '\x03') {
-        uVar18 = 3;
+        uVar12 = 3;
       }
       else if ((uVar1 == '\x04') || (uVar1 == '\n')) {
-        uVar18 = 4;
+        uVar12 = 4;
       }
       else if (uVar1 == '\v') {
-        uVar18 = 6;
+        uVar12 = 6;
       }
       else {
-        uVar18 = 1;
+        uVar12 = 1;
       }
-      if ((param_4 != -1) && ((int)uVar18 <= param_4)) {
+      if ((restrictComponentIndex != -1) && ((int)uVar12 <= restrictComponentIndex)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui.cpp",0xab1,
                            ASSERT_TYPE_ASSERT,
                            "(restrictComponentIndex == -1 || restrictComponentIndex < static_cast<int>( componentCount ))"
                            ,"%s");
       }
-      uVar19 = iVar7 + 2;
-      uVar13 = 0;
-      uVar14 = 0;
-      uVar11 = uVar19;
+      uVar13 = sliderHeight + 2;
+      componentIndex = 0;
+      uVar10 = 0;
+      uVar8 = uVar13;
       if (1 < (byte)(pdVar2->type - 10)) {
-        uVar11 = uVar13;
+        uVar8 = componentIndex;
       }
-      iVar16 = devguiGlob.left + 4;
-      iVar15 = (devguiGlob.bottom - ((uVar18 + 2) * iVar7 + uVar11 + 0xe + uVar18 * 2)) + -0x13 +
-               uVar19;
+      iVar11 = devguiGlob.left + 4;
+      sliderY = (devguiGlob.bottom - ((uVar12 + 2) * sliderHeight + uVar8 + 0xe + uVar12 * 2)) +
+                -0x13 + uVar13;
       switch(pdVar2->type) {
       case '\0':
         auVar3 = vpcmpeqd_avx(ZEXT116((pdVar2->latched).color[0]),ZEXT416(0));
-        auVar20._0_12_ = ZEXT812(0);
-        auVar20._12_4_ = 0;
-        auVar3 = vblendvps_avx(SUB6416(ZEXT464(0x3f800000),0),auVar20,auVar3);
-        fVar22 = auVar3._0_4_;
+        auVar14._0_12_ = ZEXT812(0);
+        auVar14._12_4_ = 0;
+        auVar3 = vblendvps_avx(SUB6416(ZEXT464(0x3f800000),0),auVar14,auVar3);
+        fVar16 = auVar3._0_4_;
         break;
       case '\x01':
-        fVar22 = (pdVar2->domain).value.max - (pdVar2->domain).value.min;
-        if (fVar22 <= 0.0) {
+        fVar16 = (pdVar2->domain).value.max - (pdVar2->domain).value.min;
+        if (fVar16 <= 0.0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui.cpp",0xac2,
                              ASSERT_TYPE_ASSERT,"(dvarRange > 0.0f)","%s");
         }
-        fVar22 = ((pdVar2->latched).value - (pdVar2->domain).value.min) / fVar22;
+        fVar16 = ((pdVar2->latched).value - (pdVar2->domain).value.min) / fVar16;
         break;
       case '\x02':
       case '\x03':
       case '\x04':
-        fVar22 = 0.0;
+        fVar16 = 0.0;
         do {
-          uVar11 = (uint)uVar14;
-          if ((param_4 < 0) || (uVar11 == param_4)) {
-            fVar21 = (pdVar2->domain).value.max - (pdVar2->domain).value.min;
-            if (fVar21 <= fVar22) {
+          uVar8 = (uint)uVar10;
+          if ((restrictComponentIndex < 0) || (uVar8 == restrictComponentIndex)) {
+            fVar15 = (pdVar2->domain).value.max - (pdVar2->domain).value.min;
+            if (fVar15 <= fVar16) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui.cpp",0xad0,
                                  ASSERT_TYPE_ASSERT,"(dvarRange > 0.0f)","%s");
             }
-            pfVar10 = vec4_t::operator[]((vec4_t *)&(pdVar2->latched).enabled,uVar11);
-            bVar6 = DevGui_PickSingleSliderPoint
-                              ((DevGui_SliderPoint *)local_70._0_8_,param_2,param_3,uVar4,uVar11,
-                               iVar16,iVar15,iVar5,iVar7,
-                               (*pfVar10 - (pdVar2->domain).value.min) / fVar21);
-            if (bVar6) {
+            pfVar7 = vec4_t::operator[]((vec4_t *)&(pdVar2->latched).enabled,uVar8);
+            bVar4 = DevGui_PickSingleSliderPoint
+                              ((DevGui_SliderPoint *)local_70._0_8_,keyX,keyY,sliderHandle,uVar8,
+                               iVar11,sliderY,sliderWidth,sliderHeight,
+                               (*pfVar7 - (pdVar2->domain).value.min) / fVar15);
+            if (bVar4) {
               return true;
             }
           }
-          iVar15 = iVar15 + uVar19;
-          uVar14 = (ulonglong)(uVar11 + 1);
-          if (uVar11 + 1 == uVar18) {
+          sliderY = sliderY + uVar13;
+          uVar10 = (ulonglong)(uVar8 + 1);
+          if (uVar8 + 1 == uVar12) {
             return false;
           }
         } while( true );
       case '\x05':
-        iVar8 = (pdVar2->domain).enumeration.stringCount;
-        iVar12 = (pdVar2->domain).integer.max - iVar8;
-        if (iVar12 == 0) {
-          fVar22 = 0.5;
+        iVar5 = (pdVar2->domain).enumeration.stringCount;
+        iVar9 = (pdVar2->domain).integer.max - iVar5;
+        if (iVar9 == 0) {
+          fVar16 = 0.5;
         }
         else {
-          fVar22 = (float)((pdVar2->latched).integer - iVar8) / (float)iVar12;
+          fVar16 = (float)((pdVar2->latched).integer - iVar5) / (float)iVar9;
         }
         break;
       default:
@@ -4539,12 +4538,12 @@ bool __cdecl DevGui_PickSliderPoint(DevGui_SliderPoint *param_1,int param_2,int 
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui.cpp",0xb23,
                            ASSERT_TYPE_ASSERT,"(( 0, ( 0 ) ))","%s");
       case '\b':
-        iVar8 = (pdVar2->domain).enumeration.stringCount + -1;
-        if (iVar8 == 0) {
-          fVar22 = 0.5;
+        iVar5 = (pdVar2->domain).enumeration.stringCount + -1;
+        if (iVar5 == 0) {
+          fVar16 = 0.5;
         }
         else {
-          fVar22 = (float)(pdVar2->latched).integer / (float)iVar8;
+          fVar16 = (float)(pdVar2->latched).integer / (float)iVar5;
         }
         break;
       case '\t':
@@ -4552,16 +4551,17 @@ bool __cdecl DevGui_PickSliderPoint(DevGui_SliderPoint *param_1,int param_2,int 
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui.cpp",0xae8,
                            ASSERT_TYPE_ASSERT,"","DVAR_TYPE_STRING: unhandled dvar type");
       case '\n':
-        fVar22 = 0.003921569;
+        fVar16 = 0.003921569;
         while( true ) {
-          iVar15 = iVar15 + uVar19;
-          uVar11 = (uint)uVar14;
-          if (((param_4 < 0) || (uVar11 == param_4)) &&
-             (bVar6 = DevGui_PickSingleSliderPoint
-                                (param_1,param_2,param_3,uVar4,uVar11,iVar16,iVar15,iVar5,iVar7,
-                                 (float)(pdVar2->latched).color[uVar14] * fVar22), bVar6)) break;
-          uVar14 = (ulonglong)(uVar11 + 1);
-          if (uVar11 + 1 == uVar18) {
+          sliderY = sliderY + uVar13;
+          uVar8 = (uint)uVar10;
+          if (((restrictComponentIndex < 0) || (uVar8 == restrictComponentIndex)) &&
+             (bVar4 = DevGui_PickSingleSliderPoint
+                                (outSliderPoint,keyX,keyY,sliderHandle,uVar8,iVar11,sliderY,
+                                 sliderWidth,sliderHeight,
+                                 (float)(pdVar2->latched).color[uVar10] * fVar16), bVar4)) break;
+          uVar10 = (ulonglong)(uVar8 + 1);
+          if (uVar8 + 1 == uVar12) {
             return false;
           }
         }
@@ -4579,52 +4579,54 @@ bool __cdecl DevGui_PickSliderPoint(DevGui_SliderPoint *param_1,int param_2,int 
                              ASSERT_TYPE_ASSERT,"( ( dvar->domain.vector.max > 0.0f ) )",
                              "( dvar->domain.vector.max ) = %g");
         }
-        iVar8 = DevGui_GetFontWidth("R");
-        iVar16 = iVar16 + iVar8 * 2;
+        iVar5 = DevGui_GetFontWidth("R");
+        iVar11 = iVar11 + iVar5 * 2;
         do {
-          iVar15 = iVar15 + uVar19;
-          if ((param_4 < 0) || (uVar17 = local_70._0_8_, uVar13 == param_4)) {
-            pfVar10 = vec4_t::operator[]((vec4_t *)&(pdVar2->latched).enabled,uVar13);
-            uVar17 = local_70._0_8_;
-            bVar6 = DevGui_PickSingleSliderPoint
-                              ((DevGui_SliderPoint *)local_70._0_8_,param_2,param_3,uVar4,uVar13,
-                               iVar16,iVar15,iVar5 + iVar8 * -2,iVar7,
-                               *pfVar10 / (pdVar2->domain).value.max);
-            if (bVar6) {
+          sliderY = sliderY + uVar13;
+          if ((restrictComponentIndex < 0) ||
+             (outSliderPoint_00 = local_70._0_8_, componentIndex == restrictComponentIndex)) {
+            pfVar7 = vec4_t::operator[]((vec4_t *)&(pdVar2->latched).enabled,componentIndex);
+            outSliderPoint_00 = local_70._0_8_;
+            bVar4 = DevGui_PickSingleSliderPoint
+                              ((DevGui_SliderPoint *)local_70._0_8_,keyX,keyY,sliderHandle,
+                               componentIndex,iVar11,sliderY,sliderWidth + iVar5 * -2,sliderHeight,
+                               *pfVar7 / (pdVar2->domain).value.max);
+            if (bVar4) {
               return true;
             }
           }
-          uVar13 = uVar13 + 1;
-        } while (uVar13 != 3);
+          componentIndex = componentIndex + 1;
+        } while (componentIndex != 3);
         do {
-          iVar15 = iVar15 + uVar19;
-          uVar18 = (uint)uVar14;
-          if ((param_4 < 0) || (uVar18 + 3 == param_4)) {
+          sliderY = sliderY + uVar13;
+          uVar12 = (uint)uVar10;
+          if ((restrictComponentIndex < 0) || (uVar12 + 3 == restrictComponentIndex)) {
             DevGui_Vec3ToHSV((vec3_t *)&pdVar2->latched,&local_70,(pdVar2->domain).value.max);
-            if (2 < uVar18) {
+            if (2 < uVar12) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui.cpp",0xb19,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( componentIndex - 3 ) < (unsigned)( 3 )",
                                  "componentIndex - 3 doesn\'t index 3\n\t%i not in [0, %i)");
             }
-            bVar6 = DevGui_PickSingleSliderPoint
-                              ((DevGui_SliderPoint *)uVar17,param_2,param_3,uVar4,uVar18 + 3,iVar16,
-                               iVar15,iVar5 + iVar8 * -2,iVar7,
-                               *(float *)((longlong)&local_70 + (longlong)(int)uVar18 * 4));
-            if (bVar6) {
+            bVar4 = DevGui_PickSingleSliderPoint
+                              ((DevGui_SliderPoint *)outSliderPoint_00,keyX,keyY,sliderHandle,
+                               uVar12 + 3,iVar11,sliderY,sliderWidth + iVar5 * -2,sliderHeight,
+                               *(float *)((longlong)&local_70 + (longlong)(int)uVar12 * 4));
+            if (bVar4) {
               return true;
             }
           }
-          uVar14 = (ulonglong)(uVar18 + 1);
-          if (uVar18 + 1 == 3) {
+          uVar10 = (ulonglong)(uVar12 + 1);
+          if (uVar12 + 1 == 3) {
             return false;
           }
         } while( true );
       }
-      bVar6 = DevGui_PickSingleSliderPoint
-                        (param_1,param_2,param_3,uVar4,0,iVar16,iVar15,iVar5,iVar7,fVar22);
-      return bVar6;
+      bVar4 = DevGui_PickSingleSliderPoint
+                        (outSliderPoint,keyX,keyY,sliderHandle,0,iVar11,sliderY,sliderWidth,
+                         sliderHeight,fVar16);
+      return bVar4;
     }
   }
                     /* WARNING: Subroutine does not return */
@@ -4652,7 +4654,7 @@ bool __cdecl DevGui_PickSliderPoint(DevGui_SliderPoint *param_1,int param_2,int 
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
 ushort __cdecl
-DevGui_PickMenuVertically(DevMenuItem *param_1,ushort param_2,int param_3,int param_4,int *param_5)
+DevGui_PickMenuVertically(DevMenuItem *menu,ushort activeChild,int keyX,int keyY,int *origin)
 
 {
   int iVar1;
@@ -4666,19 +4668,19 @@ DevGui_PickMenuVertically(DevMenuItem *param_1,ushort param_2,int param_3,int pa
   int iVar9;
   int iVar10;
   
-  if (param_1 == (DevMenuItem *)0x0) {
+  if (menu == (DevMenuItem *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui.cpp",0xb33,
                        ASSERT_TYPE_ASSERT,"(menu)","%s");
   }
-  iVar1 = *param_5;
-  iVar3 = DevGui_MaxChildMenuWidth(param_1);
+  iVar1 = *origin;
+  iVar3 = DevGui_MaxChildMenuWidth(menu);
   iVar4 = R_TextHeight(cls.consoleFont);
-  iVar10 = param_5[1];
+  iVar10 = origin[1];
   iVar9 = 0;
   iVar4 = iVar4 + 8;
   iVar2 = 0;
-  for (uVar8 = (param_1->child).menu; uVar8 != 0;
+  for (uVar8 = (menu->child).menu; uVar8 != 0;
       uVar8 = *(ushort *)((longlong)&VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4 + (ulonglong)uVar8 * 0x48)
       ) {
     if (7999 < (ushort)(uVar8 - 1)) {
@@ -4690,7 +4692,7 @@ DevGui_PickMenuVertically(DevMenuItem *param_1,ushort param_2,int param_3,int pa
                         );
     }
     iVar5 = iVar9;
-    if (uVar8 != param_2) {
+    if (uVar8 != activeChild) {
       iVar5 = iVar2;
     }
     iVar9 = iVar9 + 1;
@@ -4702,7 +4704,7 @@ DevGui_PickMenuVertically(DevMenuItem *param_1,ushort param_2,int param_3,int pa
     iVar10 = iVar10 + iVar4;
     iVar5 = 1;
   }
-  uVar8 = (param_1->child).menu;
+  uVar8 = (menu->child).menu;
   iVar9 = 0;
   if (uVar8 != 0) {
     do {
@@ -4717,12 +4719,11 @@ DevGui_PickMenuVertically(DevMenuItem *param_1,ushort param_2,int param_3,int pa
       }
       if (iVar2 + (iVar5 - iVar6) < iVar9) {
         iVar7 = iVar3 + iVar1;
-        if (uVar8 == param_2) {
-          *param_5 = iVar7;
-          param_5[1] = iVar10;
+        if (uVar8 == activeChild) {
+          *origin = iVar7;
+          origin[1] = iVar10;
         }
-        if ((((iVar1 <= param_3) && (iVar10 <= param_4)) && (param_3 < iVar7)) &&
-           (param_4 < iVar10 + iVar4)) {
+        if ((((iVar1 <= keyX) && (iVar10 <= keyY)) && (keyX < iVar7)) && (keyY < iVar10 + iVar4)) {
           return uVar8;
         }
         iVar10 = iVar10 + iVar4;
@@ -4754,7 +4755,7 @@ DevGui_PickMenuVertically(DevMenuItem *param_1,ushort param_2,int param_3,int pa
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-ushort __cdecl DevGui_PickMenu(ushort param_1,ushort param_2,int param_3,int param_4,int *param_5)
+ushort __cdecl DevGui_PickMenu(ushort menuHandle,ushort activeChild,int keyX,int keyY,int *origin)
 
 {
   int iVar1;
@@ -4762,24 +4763,24 @@ ushort __cdecl DevGui_PickMenu(ushort param_1,ushort param_2,int param_3,int par
   ushort uVar3;
   int iVar4;
   int iVar5;
-  DevMenuItem *pDVar6;
+  DevMenuItem *menu;
+  int iVar6;
   int iVar7;
-  int iVar8;
   
-  if (param_5 == (int *)0x0) {
+  if (origin == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui.cpp",0xb85,
                        ASSERT_TYPE_ASSERT,"(origin)","%s");
   }
-  pDVar6 = DevGui_GetMenu(param_1);
-  if (pDVar6 == (DevMenuItem *)0x0) {
+  menu = DevGui_GetMenu(menuHandle);
+  if (menu == (DevMenuItem *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui.cpp",0xb87,
                        ASSERT_TYPE_ASSERT,"(menu)","%s");
   }
-  if (pDVar6->parent == 0) {
-    iVar8 = *param_5;
-    iVar1 = param_5[1];
+  if (menu->parent == 0) {
+    iVar7 = *origin;
+    iVar1 = origin[1];
     iVar4 = R_TextHeight(cls.consoleFont);
     for (uVar2 = devguiGlob.topmostMenu.child.menu; uVar2 != 0;
         uVar2 = *(ushort *)
@@ -4797,31 +4798,31 @@ ushort __cdecl DevGui_PickMenu(ushort param_1,ushort param_2,int param_3,int par
       iVar5 = DevGui_MenuItemWidth
                         ((DevMenuItem *)
                          (&devgui_colorGraphKnotSelected + (ulonglong)(ushort)uVar2 * 9));
-      iVar7 = iVar4 + 8 + iVar1;
-      if (uVar2 == param_1) {
-        *param_5 = iVar8;
-        param_5[1] = iVar7;
+      iVar6 = iVar4 + 8 + iVar1;
+      if (uVar2 == menuHandle) {
+        *origin = iVar7;
+        origin[1] = iVar6;
       }
-      if ((((iVar8 <= param_3) && (iVar1 <= param_4)) && (param_3 < iVar5 + iVar8)) &&
-         (param_4 < iVar7)) goto joined_r0x000141fa4112;
-      iVar8 = iVar8 + iVar5;
+      if ((((iVar7 <= keyX) && (iVar1 <= keyY)) && (keyX < iVar5 + iVar7)) && (keyY < iVar6))
+      goto joined_r0x000141fa4112;
+      iVar7 = iVar7 + iVar5;
     }
   }
   else {
-    uVar2 = DevGui_PickMenu(pDVar6->parent,param_1,param_3,param_4,param_5);
+    uVar2 = DevGui_PickMenu(menu->parent,menuHandle,keyX,keyY,origin);
 joined_r0x000141fa4112:
     if (uVar2 != 0) {
       return uVar2;
     }
   }
-  uVar3 = DevGui_PickMenuVertically(pDVar6,param_2,param_3,param_4,param_5);
+  uVar3 = DevGui_PickMenuVertically(menu,activeChild,keyX,keyY,origin);
   return uVar3;
 }
 
 
 // 141FA1F80  DevGui_GetFloatFractionStep  (devgui/devgui.cpp:2969)
 
-float __cdecl DevGui_GetFloatFractionStep(float param_1,float param_2)
+float __cdecl DevGui_GetFloatFractionStep(float min,float max)
 
 {
   float fVar1;
@@ -4829,7 +4830,7 @@ float __cdecl DevGui_GetFloatFractionStep(float param_1,float param_2)
   undefined1 auVar3 [16];
   undefined1 auVar4 [16];
   
-  fVar2 = param_2 - param_1;
+  fVar2 = max - min;
   fVar1 = 1.0;
   if (1.0 <= ABS(fVar2)) {
     fVar1 = log10f(ABS(fVar2));
@@ -4841,7 +4842,7 @@ float __cdecl DevGui_GetFloatFractionStep(float param_1,float param_2)
     auVar3 = vroundss_avx(auVar3,auVar4,1);
     fVar1 = (float)(int)auVar3._0_4_;
   }
-  if (param_2 <= param_1) {
+  if (max <= min) {
     fVar2 = 0.0;
   }
   else {
@@ -4857,21 +4858,21 @@ float __cdecl DevGui_GetFloatFractionStep(float param_1,float param_2)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl DevGui_SetDvarBySliderFraction(int param_1,float param_2)
+void __cdecl DevGui_SetDvarBySliderFraction(int componentIndex,float fraction)
 
 {
   bool bVar1;
-  dvar_t *pdVar2;
-  uint uVar3;
-  longlong lVar4;
-  double dVar5;
+  dvar_t *dvar;
+  uint uVar2;
+  longlong lVar3;
+  double dVar4;
+  undefined1 auVar5 [16];
   undefined1 auVar6 [16];
-  undefined1 auVar7 [16];
-  float fVar8;
-  double dVar9;
+  float fVar7;
+  double dVar8;
+  undefined1 auVar9 [16];
   undefined1 auVar10 [16];
   undefined1 auVar11 [16];
-  undefined1 auVar12 [16];
   undefined1 auStackY_a8 [32];
   undefined1 auStack_58 [16];
   undefined1 auStack_48 [12];
@@ -4879,59 +4880,59 @@ void __cdecl DevGui_SetDvarBySliderFraction(int param_1,float param_2)
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_a8;
-  lVar4 = (longlong)param_1;
-  pdVar2 = DevGui_SelectedDvar();
-  if (pdVar2 == (dvar_t *)0x0) {
+  lVar3 = (longlong)componentIndex;
+  dvar = DevGui_SelectedDvar();
+  if (dvar == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui.cpp",0xbc5,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s");
   }
-  if (param_1 < 0) {
+  if (componentIndex < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui.cpp",0xbc6,
                        ASSERT_TYPE_ASSERT,"(componentIndex >= 0)","%s");
   }
-  switch(pdVar2->type) {
+  switch(dvar->type) {
   case '\0':
-    if (0 < param_1) {
+    if (0 < componentIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui.cpp",0xbf5,
                          ASSERT_TYPE_ASSERT,"(componentIndex < 1)","%s");
     }
-    if (0.5 <= param_2 != (pdVar2->latched).enabled) {
-      Dvar_SetBoolFromSource(pdVar2,0.5 <= param_2,DVAR_SOURCE_DEVGUI);
+    if (0.5 <= fraction != (dvar->latched).enabled) {
+      Dvar_SetBoolFromSource(dvar,0.5 <= fraction,DVAR_SOURCE_DEVGUI);
     }
     break;
   case '\x01':
-    if (0 < param_1) {
+    if (0 < componentIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui.cpp",0xbcc,
                          ASSERT_TYPE_ASSERT,"(componentIndex < 1)","%s");
     }
-    fVar8 = (1.0 - param_2) * (pdVar2->domain).value.min + param_2 * (pdVar2->domain).value.max;
-    if (fVar8 != (pdVar2->latched).value) {
-      Dvar_SetFloatFromSource(pdVar2,fVar8,DVAR_SOURCE_DEVGUI);
+    fVar7 = (1.0 - fraction) * (dvar->domain).value.min + fraction * (dvar->domain).value.max;
+    if (fVar7 != (dvar->latched).value) {
+      Dvar_SetFloatFromSource(dvar,fVar7,DVAR_SOURCE_DEVGUI);
     }
     break;
   case '\x02':
-    if (1 < param_1) {
+    if (1 < componentIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui.cpp",0xbd5,
                          ASSERT_TYPE_ASSERT,"(componentIndex < 2)","%s");
     }
-    auStack_58._4_4_ = *(float *)((longlong)&pdVar2->latched + 4);
-    auStack_58._0_4_ = (pdVar2->latched).value;
-    if (1 < (uint)param_1) {
+    auStack_58._4_4_ = *(float *)((longlong)&dvar->latched + 4);
+    auStack_58._0_4_ = (dvar->latched).value;
+    if (1 < (uint)componentIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x15,
                          ASSERT_TYPE_SANITY,
                          "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )",
                          "idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
     }
-    *(float *)(auStack_58 + lVar4 * 4) =
-         (1.0 - param_2) * (pdVar2->domain).value.min + param_2 * (pdVar2->domain).value.max;
-    if (((float)auStack_58._0_4_ == (pdVar2->latched).value) &&
-       ((float)auStack_58._4_4_ == *(float *)((longlong)&pdVar2->latched + 4))) {
+    *(float *)(auStack_58 + lVar3 * 4) =
+         (1.0 - fraction) * (dvar->domain).value.min + fraction * (dvar->domain).value.max;
+    if (((float)auStack_58._0_4_ == (dvar->latched).value) &&
+       ((float)auStack_58._4_4_ == *(float *)((longlong)&dvar->latched + 4))) {
       bVar1 = true;
     }
     else {
@@ -4939,30 +4940,30 @@ void __cdecl DevGui_SetDvarBySliderFraction(int param_1,float param_2)
     }
     if (!bVar1) {
       Dvar_SetVec2FromSource
-                (pdVar2,(float)auStack_58._0_4_,(float)auStack_58._4_4_,DVAR_SOURCE_DEVGUI);
+                (dvar,(float)auStack_58._0_4_,(float)auStack_58._4_4_,DVAR_SOURCE_DEVGUI);
     }
     break;
   case '\x03':
-    if (2 < param_1) {
+    if (2 < componentIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui.cpp",0xbe0,
                          ASSERT_TYPE_ASSERT,"(componentIndex < 3)","%s");
     }
-    auStack_58._4_4_ = *(float *)((longlong)&pdVar2->latched + 4);
-    auStack_58._0_4_ = (pdVar2->latched).value;
-    auStack_58._8_4_ = *(float *)((longlong)&pdVar2->latched + 8);
-    if (2 < (uint)param_1) {
+    auStack_58._4_4_ = *(float *)((longlong)&dvar->latched + 4);
+    auStack_58._0_4_ = (dvar->latched).value;
+    auStack_58._8_4_ = *(float *)((longlong)&dvar->latched + 8);
+    if (2 < (uint)componentIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x35,
                          ASSERT_TYPE_SANITY,
                          "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )",
                          "idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
     }
-    *(float *)(auStack_58 + lVar4 * 4) =
-         (1.0 - param_2) * (pdVar2->domain).value.min + param_2 * (pdVar2->domain).value.max;
-    if ((((float)auStack_58._0_4_ == (pdVar2->latched).value) &&
-        ((float)auStack_58._4_4_ == *(float *)((longlong)&pdVar2->latched + 4))) &&
-       ((float)auStack_58._8_4_ == *(float *)((longlong)&pdVar2->latched + 8))) {
+    *(float *)(auStack_58 + lVar3 * 4) =
+         (1.0 - fraction) * (dvar->domain).value.min + fraction * (dvar->domain).value.max;
+    if ((((float)auStack_58._0_4_ == (dvar->latched).value) &&
+        ((float)auStack_58._4_4_ == *(float *)((longlong)&dvar->latched + 4))) &&
+       ((float)auStack_58._8_4_ == *(float *)((longlong)&dvar->latched + 8))) {
       bVar1 = true;
     }
     else {
@@ -4971,26 +4972,26 @@ LAB_141fa6a3a:
     }
     goto LAB_141fa6a3c;
   case '\x04':
-    if (3 < param_1) {
+    if (3 < componentIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui.cpp",0xbeb,
                          ASSERT_TYPE_ASSERT,"(componentIndex < 4)","%s");
     }
-    auStack_48._0_8_ = *(undefined8 *)&pdVar2->latched;
-    unique0x10001037 = *(undefined8 *)((longlong)&pdVar2->latched + 8);
-    if (3 < (uint)param_1) {
+    auStack_48._0_8_ = *(undefined8 *)&dvar->latched;
+    unique0x10001037 = *(undefined8 *)((longlong)&dvar->latched + 8);
+    if (3 < (uint)componentIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x62,
                          ASSERT_TYPE_SANITY,
                          "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )",
                          "idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
     }
-    *(float *)(auStack_48 + lVar4 * 4) =
-         (1.0 - param_2) * (pdVar2->domain).value.min + param_2 * (pdVar2->domain).value.max;
-    if (((((float)auStack_48._0_4_ == (pdVar2->latched).value) &&
-         ((float)auStack_48._4_4_ == *(float *)((longlong)&pdVar2->latched + 4))) &&
-        ((float)auStack_48._8_4_ == *(float *)((longlong)&pdVar2->latched + 8))) &&
-       (fStack_3c == *(float *)((longlong)&pdVar2->latched + 0xc))) {
+    *(float *)(auStack_48 + lVar3 * 4) =
+         (1.0 - fraction) * (dvar->domain).value.min + fraction * (dvar->domain).value.max;
+    if (((((float)auStack_48._0_4_ == (dvar->latched).value) &&
+         ((float)auStack_48._4_4_ == *(float *)((longlong)&dvar->latched + 4))) &&
+        ((float)auStack_48._8_4_ == *(float *)((longlong)&dvar->latched + 8))) &&
+       (fStack_3c == *(float *)((longlong)&dvar->latched + 0xc))) {
       bVar1 = true;
     }
     else {
@@ -4998,77 +4999,77 @@ LAB_141fa6a3a:
     }
     if (!bVar1) {
       Dvar_SetVec4FromSource
-                (pdVar2,(float)auStack_48._0_4_,(float)auStack_48._4_4_,(float)auStack_48._8_4_,
+                (dvar,(float)auStack_48._0_4_,(float)auStack_48._4_4_,(float)auStack_48._8_4_,
                  fStack_3c,DVAR_SOURCE_DEVGUI);
     }
     break;
   case '\x05':
-    if (0 < param_1) {
+    if (0 < componentIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui.cpp",0xbfd,
                          ASSERT_TYPE_ASSERT,"(componentIndex < 1)","%s");
     }
-    auVar7 = vcvtdq2ps_avx(ZEXT416((uint)(pdVar2->domain).enumeration.stringCount));
-    auVar12 = vcvtdq2ps_avx(ZEXT416((uint)(pdVar2->domain).integer.max));
-    fVar8 = auVar7._0_4_ * (1.0 - param_2) + auVar12._0_4_ * param_2;
+    auVar6 = vcvtdq2ps_avx(ZEXT416((uint)(dvar->domain).enumeration.stringCount));
+    auVar11 = vcvtdq2ps_avx(ZEXT416((uint)(dvar->domain).integer.max));
+    fVar7 = auVar6._0_4_ * (1.0 - fraction) + auVar11._0_4_ * fraction;
     goto LAB_141fa6c10;
   case '\x06':
-    if (0 < param_1) {
+    if (0 < componentIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui.cpp",0xc06,
                          ASSERT_TYPE_ASSERT,"(componentIndex < 1)","%s");
     }
-    auVar11._8_8_ = 0;
-    auVar11._0_8_ =
-         (double)(pdVar2->domain).integer64.min * (1.0 - (double)param_2) +
-         (double)(pdVar2->domain).integer64.max * (double)param_2 + 0.5;
-    auVar7 = vroundsd_avx(ZEXT816(0) << 0x40,auVar11,1);
-    if ((longlong)auVar7._0_8_ != (pdVar2->latched).integer64) {
-      Dvar_SetInt64FromSource(pdVar2,(longlong)auVar7._0_8_,DVAR_SOURCE_DEVGUI);
+    auVar10._8_8_ = 0;
+    auVar10._0_8_ =
+         (double)(dvar->domain).integer64.min * (1.0 - (double)fraction) +
+         (double)(dvar->domain).integer64.max * (double)fraction + 0.5;
+    auVar6 = vroundsd_avx(ZEXT816(0) << 0x40,auVar10,1);
+    if ((longlong)auVar6._0_8_ != (dvar->latched).integer64) {
+      Dvar_SetInt64FromSource(dvar,(longlong)auVar6._0_8_,DVAR_SOURCE_DEVGUI);
     }
     break;
   case '\a':
-    if (0 < param_1) {
+    if (0 < componentIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui.cpp",0xc0f,
                          ASSERT_TYPE_ASSERT,"(componentIndex < 1)","%s");
     }
-    lVar4 = (pdVar2->domain).integer64.min;
-    dVar9 = (double)lVar4;
-    if (lVar4 < 0) {
-      dVar9 = dVar9 + 1.8446744073709552e+19;
+    lVar3 = (dvar->domain).integer64.min;
+    dVar8 = (double)lVar3;
+    if (lVar3 < 0) {
+      dVar8 = dVar8 + 1.8446744073709552e+19;
     }
-    lVar4 = (pdVar2->domain).integer64.max;
-    dVar5 = (double)lVar4;
-    if (lVar4 < 0) {
-      dVar5 = dVar5 + 1.8446744073709552e+19;
+    lVar3 = (dvar->domain).integer64.max;
+    dVar4 = (double)lVar3;
+    if (lVar3 < 0) {
+      dVar4 = dVar4 + 1.8446744073709552e+19;
     }
-    auVar10._8_8_ = 0;
-    auVar10._0_8_ = dVar9 * (1.0 - (double)param_2) + dVar5 * (double)param_2 + 0.5;
-    auVar7 = vroundsd_avx(ZEXT816(0),auVar10,1);
-    dVar9 = auVar7._0_8_;
-    lVar4 = 0;
-    if ((9.223372036854776e+18 <= dVar9) &&
-       (dVar9 = dVar9 - 9.223372036854776e+18, dVar9 < 9.223372036854776e+18)) {
-      lVar4 = -0x8000000000000000;
+    auVar9._8_8_ = 0;
+    auVar9._0_8_ = dVar8 * (1.0 - (double)fraction) + dVar4 * (double)fraction + 0.5;
+    auVar6 = vroundsd_avx(ZEXT816(0),auVar9,1);
+    dVar8 = auVar6._0_8_;
+    lVar3 = 0;
+    if ((9.223372036854776e+18 <= dVar8) &&
+       (dVar8 = dVar8 - 9.223372036854776e+18, dVar8 < 9.223372036854776e+18)) {
+      lVar3 = -0x8000000000000000;
     }
-    if ((longlong)dVar9 + lVar4 != (pdVar2->latched).integer64) {
-      Dvar_SetUInt64FromSource(pdVar2,(longlong)dVar9 + lVar4,DVAR_SOURCE_DEVGUI);
+    if ((longlong)dVar8 + lVar3 != (dvar->latched).integer64) {
+      Dvar_SetUInt64FromSource(dvar,(longlong)dVar8 + lVar3,DVAR_SOURCE_DEVGUI);
     }
     break;
   case '\b':
-    if (0 < param_1) {
+    if (0 < componentIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui.cpp",0xc18,
                          ASSERT_TYPE_ASSERT,"(componentIndex < 1)","%s");
     }
-    fVar8 = (float)((pdVar2->domain).enumeration.stringCount + -1) * param_2;
+    fVar7 = (float)((dvar->domain).enumeration.stringCount + -1) * fraction;
 LAB_141fa6c10:
-    auVar6._0_12_ = ZEXT812(0);
-    auVar6._12_4_ = 0;
-    auVar7 = vroundss_avx(auVar6,ZEXT416((uint)(fVar8 + 0.5)),1);
-    if ((int)auVar7._0_4_ != (pdVar2->latched).integer) {
-      Dvar_SetIntFromSource(pdVar2,(int)auVar7._0_4_,DVAR_SOURCE_DEVGUI);
+    auVar5._0_12_ = ZEXT812(0);
+    auVar5._12_4_ = 0;
+    auVar6 = vroundss_avx(auVar5,ZEXT416((uint)(fVar7 + 0.5)),1);
+    if ((int)auVar6._0_4_ != (dvar->latched).integer) {
+      Dvar_SetIntFromSource(dvar,(int)auVar6._0_4_,DVAR_SOURCE_DEVGUI);
     }
     break;
   default:
@@ -5076,73 +5077,73 @@ LAB_141fa6c10:
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui.cpp",0xc42,
                        ASSERT_TYPE_ASSERT,"(( 0, ( 0 ) ))","%s");
   case '\n':
-    if (2 < param_1) {
+    if (2 < componentIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui.cpp",0xc21,
                          ASSERT_TYPE_ASSERT,"(componentIndex < 3)","%s");
     }
-    auVar12._4_8_ = SUB128(ZEXT812(0),4);
-    auVar12._0_4_ = param_2 * 255.0 + 0.5;
-    auVar12._12_4_ = 0;
-    auVar7._0_12_ = ZEXT812(0);
-    auVar7._12_4_ = 0;
-    auVar7 = vroundss_avx(auVar7,auVar12,1);
-    uVar3 = (uint)auVar7._0_4_;
-    if (((int)uVar3 < 0) || (0xff < uVar3)) {
+    auVar11._4_8_ = SUB128(ZEXT812(0),4);
+    auVar11._0_4_ = fraction * 255.0 + 0.5;
+    auVar11._12_4_ = 0;
+    auVar6._0_12_ = ZEXT812(0);
+    auVar6._12_4_ = 0;
+    auVar6 = vroundss_avx(auVar6,auVar11,1);
+    uVar2 = (uint)auVar6._0_4_;
+    if (((int)uVar2 < 0) || (0xff < uVar2)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                          ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
     }
-    if ((uchar)uVar3 != (pdVar2->latched).color[lVar4]) {
-      auStack_58._0_4_ = (pdVar2->latched).unsignedInt;
-      auStack_58[lVar4] = (uchar)uVar3;
+    if ((uchar)uVar2 != (dvar->latched).color[lVar3]) {
+      auStack_58._0_4_ = (dvar->latched).unsignedInt;
+      auStack_58[lVar3] = (uchar)uVar2;
       Dvar_SetColorFromSource
-                (pdVar2,(float)(auStack_58._0_4_ & 0xff),(float)((uint)auStack_58._0_4_ >> 8 & 0xff)
-                 ,(float)((uint)auStack_58._0_4_ >> 0x10 & 0xff),
+                (dvar,(float)(auStack_58._0_4_ & 0xff),(float)((uint)auStack_58._0_4_ >> 8 & 0xff),
+                 (float)((uint)auStack_58._0_4_ >> 0x10 & 0xff),
                  (float)((uint)auStack_58._0_4_ >> 0x18),DVAR_SOURCE_DEVGUI);
     }
     break;
   case '\v':
-    auStack_58._0_4_ = (pdVar2->latched).value;
-    auStack_58._4_4_ = *(float *)((longlong)&pdVar2->latched + 4);
-    auStack_58._8_4_ = *(float *)((longlong)&pdVar2->latched + 8);
-    if (param_1 < 3) {
-      if (2 < (uint)param_1) {
+    auStack_58._0_4_ = (dvar->latched).value;
+    auStack_58._4_4_ = *(float *)((longlong)&dvar->latched + 4);
+    auStack_58._8_4_ = *(float *)((longlong)&dvar->latched + 8);
+    if (componentIndex < 3) {
+      if (2 < (uint)componentIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x35,
                            ASSERT_TYPE_SANITY,
                            "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                            ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
       }
-      *(float *)(auStack_58 + lVar4 * 4) =
-           (1.0 - param_2) * (pdVar2->domain).value.min + param_2 * (pdVar2->domain).value.max;
+      *(float *)(auStack_58 + lVar3 * 4) =
+           (1.0 - fraction) * (dvar->domain).value.min + fraction * (dvar->domain).value.max;
     }
     else {
-      if (5 < param_1) {
+      if (5 < componentIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui.cpp",0xc37,
                            ASSERT_TYPE_ASSERT,"(componentIndex < 6)","%s");
       }
-      DevGui_Vec3ToHSV((vec3_t *)auStack_58,(vec3_t *)auStack_48,(pdVar2->domain).value.max);
-      if (2 < param_1 - 3U) {
+      DevGui_Vec3ToHSV((vec3_t *)auStack_58,(vec3_t *)auStack_48,(dvar->domain).value.max);
+      if (2 < componentIndex - 3U) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x35,
                            ASSERT_TYPE_SANITY,
                            "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                            ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
       }
-      fVar8 = (pdVar2->domain).value.max;
-      *(float *)(auStack_58 + lVar4 * 4 + 4) = param_2;
-      DevGui_Vec3FromHSV((vec3_t *)auStack_58,(vec3_t *)auStack_48,fVar8);
+      fVar7 = (dvar->domain).value.max;
+      *(float *)(auStack_58 + lVar3 * 4 + 4) = fraction;
+      DevGui_Vec3FromHSV((vec3_t *)auStack_58,(vec3_t *)auStack_48,fVar7);
     }
-    if ((((float)auStack_58._0_4_ != (pdVar2->latched).value) ||
-        ((float)auStack_58._4_4_ != *(float *)((longlong)&pdVar2->latched + 4))) ||
-       ((float)auStack_58._8_4_ != *(float *)((longlong)&pdVar2->latched + 8))) goto LAB_141fa6a3a;
+    if ((((float)auStack_58._0_4_ != (dvar->latched).value) ||
+        ((float)auStack_58._4_4_ != *(float *)((longlong)&dvar->latched + 4))) ||
+       ((float)auStack_58._8_4_ != *(float *)((longlong)&dvar->latched + 8))) goto LAB_141fa6a3a;
     bVar1 = true;
 LAB_141fa6a3c:
     if (!bVar1) {
       Dvar_SetVec3FromSource
-                (pdVar2,(float)auStack_58._0_4_,(float)auStack_58._4_4_,(float)auStack_58._8_4_,
+                (dvar,(float)auStack_58._0_4_,(float)auStack_58._4_4_,(float)auStack_58._8_4_,
                  DVAR_SOURCE_DEVGUI);
     }
   }
@@ -5165,7 +5166,8 @@ LAB_141fa6a3c:
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl DevGui_MouseEditSlider(LocalClientNum_t param_1,int param_2,int param_3,float param_4)
+void __cdecl
+DevGui_MouseEditSlider(LocalClientNum_t localClientNum,int mouseX,int mouseY,float deltaTime)
 
 {
   int iVar1;
@@ -5215,7 +5217,7 @@ LAB_141fa2ea9:
     devguiGlob.slider.knobHeld = false;
     iVar5 = -1;
   }
-  bVar4 = DevGui_PickSliderPoint(&local_80,param_2,param_3,iVar5);
+  bVar4 = DevGui_PickSliderPoint(&local_80,mouseX,mouseY,iVar5);
   auVar13 = ZEXT464(0x3f800000);
   auVar10 = auVar13._0_16_;
   auVar14._0_12_ = ZEXT812(0);
@@ -5330,7 +5332,7 @@ LAB_141fa314a:
           DevGui_SetDvarBySliderFraction(devguiGlob.focusRow,fVar9);
         }
       }
-      devguiGlob.slider.heldScrollTimer = fVar8 + param_4;
+      devguiGlob.slider.heldScrollTimer = fVar8 + deltaTime;
     }
   }
   else {
@@ -5353,112 +5355,112 @@ LAB_141fa3161:
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl DevGui_Update(LocalClientNum_t param_1,float param_2)
+void __cdecl DevGui_Update(LocalClientNum_t localClientNum,float deltaTime)
 
 {
-  ushort uVar1;
-  bool bVar2;
-  short sVar3;
+  ushort activeChild;
+  bool bVar1;
+  short sVar2;
+  int iVar3;
   int iVar4;
-  int iVar5;
+  DevMenuItem *pDVar5;
   DevMenuItem *pDVar6;
-  DevMenuItem *pDVar7;
-  uint uVar8;
-  ulonglong uVar9;
-  uint uVar10;
-  bool bVar11;
+  uint uVar7;
+  ulonglong uVar8;
+  uint uVar9;
+  bool bVar10;
   int local_res18;
   int local_res1c;
   
-  uVar8 = 0;
+  uVar7 = 0;
   do {
-    uVar9 = (ulonglong)uVar8;
-    bVar2 = devguiGlob.mouseButtonDown[uVar9];
-    iVar4 = CL_Keys_IsKeyDown(param_1,uVar8 + 0xbb);
-    bVar11 = iVar4 != 0;
-    devguiGlob.mouseButtonDownPrev[uVar9] = bVar2;
-    uVar8 = uVar8 + 1;
-    *(bool *)(uVar9 + 0x1515c1c0e) = bVar11;
-    devguiGlob.mouseButtonPressed[uVar9] = (bool)((bVar11 ^ bVar2) & bVar11);
-    devguiGlob.mouseButtonReleased[uVar9] = (bool)((bVar11 ^ bVar2) & bVar2);
-  } while (uVar8 != 2);
+    uVar8 = (ulonglong)uVar7;
+    bVar1 = devguiGlob.mouseButtonDown[uVar8];
+    iVar3 = CL_Keys_IsKeyDown(localClientNum,uVar7 + 0xbb);
+    bVar10 = iVar3 != 0;
+    devguiGlob.mouseButtonDownPrev[uVar8] = bVar1;
+    uVar7 = uVar7 + 1;
+    *(bool *)(uVar8 + 0x1515c1c0e) = bVar10;
+    devguiGlob.mouseButtonPressed[uVar8] = (bool)((bVar10 ^ bVar1) & bVar10);
+    devguiGlob.mouseButtonReleased[uVar8] = (bool)((bVar10 ^ bVar1) & bVar1);
+  } while (uVar7 != 2);
   devguiGlob.focusButtonHandle = 0;
   devguiGlob.slider.focus = false;
   devguiGlob.slider.knobFocus = false;
   if (((devguiGlob.isActive == false) || (devguiGlob.editingMenuItem == false)) ||
-     (pDVar6 = DevGui_GetMenu(devguiGlob.selectedMenu), pDVar6->childType != '\x01')) {
+     (pDVar5 = DevGui_GetMenu(devguiGlob.selectedMenu), pDVar5->childType != '\x01')) {
     devguiGlob.slider.held = false;
     devguiGlob.slider.knobHeld = false;
   }
   if (((devguiGlob.isActive != false) && (devguiGlob.bindNextKey == false)) &&
-     (bVar2 = DevGui_InputUpdate(param_1,param_2,true), bVar2)) {
-    bVar2 = DevGui_IsButtonReleased(INPUT_BIND);
-    if ((bVar2) && (devguiGlob.selectedMenu != 0)) {
+     (bVar1 = DevGui_InputUpdate(localClientNum,deltaTime,true), bVar1)) {
+    bVar1 = DevGui_IsButtonReleased(INPUT_BIND);
+    if ((bVar1) && (devguiGlob.selectedMenu != 0)) {
       devguiGlob.bindNextKey = true;
     }
     else {
-      pDVar6 = DevGui_GetMenu(devguiGlob.selectedMenu);
-      if (pDVar6 == (DevMenuItem *)0x0) {
+      pDVar5 = DevGui_GetMenu(devguiGlob.selectedMenu);
+      if (pDVar5 == (DevMenuItem *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui.cpp",0xcfc,
                            ASSERT_TYPE_ASSERT,"(selMenuItem)","%s");
       }
-      if ((devguiGlob.editingMenuItem == false) || (pDVar6->childType != '\x03')) {
-        uVar10 = 0;
-        uVar8 = uVar10;
+      if ((devguiGlob.editingMenuItem == false) || (pDVar5->childType != '\x03')) {
+        uVar9 = 0;
+        uVar7 = uVar9;
         if (devguiGlob.editingMenuItem == false) {
           if ((((devguiGlob.moveSelectionDelay <= 0.0) && (devguiGlob.heldButtonHandle == 0)) &&
               (devguiGlob.slider.held == false)) && (devguiGlob.slider.knobHeld == false)) {
-            uVar8 = DevGui_MoveSelectionHorizontally();
-            sVar3 = DevGui_GetMenuScroll(SCROLL_YAXIS);
-            iVar4 = (int)sVar3;
-            bVar2 = sVar3 != 0;
-            if (sVar3 < 0) {
-              uVar9 = (ulonglong)(uint)-iVar4;
-              iVar4 = 0;
+            uVar7 = DevGui_MoveSelectionHorizontally();
+            sVar2 = DevGui_GetMenuScroll(SCROLL_YAXIS);
+            iVar3 = (int)sVar2;
+            bVar1 = sVar2 != 0;
+            if (sVar2 < 0) {
+              uVar8 = (ulonglong)(uint)-iVar3;
+              iVar3 = 0;
               do {
                 DevGui_MoveDown();
-                uVar9 = uVar9 - 1;
-              } while (uVar9 != 0);
-              sVar3 = 0;
+                uVar8 = uVar8 - 1;
+              } while (uVar8 != 0);
+              sVar2 = 0;
             }
-            if (sVar3 != 0) {
+            if (sVar2 != 0) {
               do {
                 DevGui_MoveUp();
-                iVar4 = iVar4 + -1;
-              } while (0 < iVar4);
+                iVar3 = iVar3 + -1;
+              } while (0 < iVar3);
             }
-            uVar8 = uVar8 | bVar2;
+            uVar7 = uVar7 | bVar1;
           }
         }
         else {
-          if (pDVar6->childType != '\x01') {
+          if (pDVar5->childType != '\x01') {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui.cpp",0xd08,
                                ASSERT_TYPE_ASSERT,"(selMenuItem->childType == DEV_CHILD_DVAR)","%s")
             ;
           }
-          DevGui_UpdateDvar(param_2);
-          uVar8 = 0;
+          DevGui_UpdateDvar(deltaTime);
+          uVar7 = 0;
           if (((devguiGlob.moveSelectionDelay <= 0.0) &&
-              (uVar8 = uVar10, devguiGlob.heldButtonHandle == 0)) &&
+              (uVar7 = uVar9, devguiGlob.heldButtonHandle == 0)) &&
              ((devguiGlob.slider.held == false && (devguiGlob.slider.knobHeld == false)))) {
-            uVar8 = DevGui_UpdateSelection();
+            uVar7 = DevGui_UpdateSelection();
           }
         }
-        iVar4 = CL_Mgr_GetControllerFromClient(param_1);
-        iVar4 = IN_IsMouseActive(iVar4);
-        if (iVar4 != 0) {
+        iVar3 = CL_Mgr_GetControllerFromClient(localClientNum);
+        iVar3 = IN_IsMouseActive(iVar3);
+        if (iVar3 != 0) {
           if (devguiGlob.editingMenuItem == false) {
             local_res18 = devguiGlob.left;
             local_res1c = devguiGlob.top;
             DevGui_ChooseOrigin(&local_res18);
-            iVar4 = DevGui_GetMouseY();
-            iVar5 = DevGui_GetMouseX();
-            uVar1 = devguiGlob.selectedMenu;
-            pDVar6 = DevGui_GetMenu(devguiGlob.selectedMenu);
+            iVar3 = DevGui_GetMouseY();
+            iVar4 = DevGui_GetMouseX();
+            activeChild = devguiGlob.selectedMenu;
+            pDVar5 = DevGui_GetMenu(devguiGlob.selectedMenu);
             devguiGlob.focusButtonHandle =
-                 DevGui_PickMenu(pDVar6->parent,uVar1,iVar5,iVar4,&local_res18);
+                 DevGui_PickMenu(pDVar5->parent,activeChild,iVar4,iVar3,&local_res18);
             if (devguiGlob.heldButtonHandle == 0) {
               if (devguiGlob.mouseButtonPressed[0] != false) {
                 devguiGlob.heldButtonHandle = devguiGlob.focusButtonHandle;
@@ -5467,13 +5469,13 @@ void __cdecl DevGui_Update(LocalClientNum_t param_1,float param_2)
             else if (devguiGlob.mouseButtonDown[0] == false) {
               if (devguiGlob.focusButtonHandle == devguiGlob.heldButtonHandle) {
                 devguiGlob.selectedMenu = devguiGlob.heldButtonHandle;
-                DevGui_Accept(param_1);
+                DevGui_Accept(localClientNum);
               }
               devguiGlob.heldButtonHandle = 0;
             }
           }
           else if ((devguiGlob.isActive == false) ||
-                  (pDVar6 = DevGui_GetMenu(devguiGlob.selectedMenu), pDVar6->childType != '\x01')) {
+                  (pDVar5 = DevGui_GetMenu(devguiGlob.selectedMenu), pDVar5->childType != '\x01')) {
             if ((devguiGlob.slider.held != false) || (devguiGlob.slider.knobHeld != false)) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui.cpp",0xcaa,
@@ -5483,34 +5485,34 @@ void __cdecl DevGui_Update(LocalClientNum_t param_1,float param_2)
             }
           }
           else {
-            iVar4 = DevGui_GetMouseY();
-            iVar5 = DevGui_GetMouseX();
-            DevGui_MouseEditSlider(param_1,iVar5,iVar4,param_2);
+            iVar3 = DevGui_GetMouseY();
+            iVar4 = DevGui_GetMouseX();
+            DevGui_MouseEditSlider(localClientNum,iVar4,iVar3,deltaTime);
           }
         }
-        bVar2 = devguiGlob.mouseButtonReleased[1];
-        devguiGlob.moveSelectionDelay = devguiGlob.moveSelectionDelay - param_2;
-        if (uVar8 != 0) {
+        bVar1 = devguiGlob.mouseButtonReleased[1];
+        devguiGlob.moveSelectionDelay = devguiGlob.moveSelectionDelay - deltaTime;
+        if (uVar7 != 0) {
           devguiGlob.moveSelectionDelay = (devgui_moveSelectionDelay->current).value;
         }
         if (((devguiGlob.heldButtonHandle == 0) && (devguiGlob.slider.held == false)) &&
            (devguiGlob.slider.knobHeld == false)) {
-          bVar11 = DevGui_IsButtonReleased(INPUT_ACCEPT);
-          if ((bVar11) || (bVar2 != false)) {
-            DevGui_Accept(param_1);
+          bVar10 = DevGui_IsButtonReleased(INPUT_ACCEPT);
+          if ((bVar10) || (bVar1 != false)) {
+            DevGui_Accept(localClientNum);
           }
-          bVar2 = DevGui_IsButtonReleased(INPUT_REJECT);
-          if (bVar2) {
+          bVar1 = DevGui_IsButtonReleased(INPUT_REJECT);
+          if (bVar1) {
             devguiGlob.heldButtonHandle = 0;
             if (devguiGlob.selectedMenu == 0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui.cpp",0x7d8,
                                  ASSERT_TYPE_ASSERT,"(devguiGlob.selectedMenu)","%s");
             }
-            pDVar6 = DevGui_GetMenu(devguiGlob.selectedMenu);
+            pDVar5 = DevGui_GetMenu(devguiGlob.selectedMenu);
             if (devguiGlob.editingMenuItem == false) {
-              if ((pDVar6->parent == 0) ||
-                 (pDVar7 = DevGui_GetMenu(pDVar6->parent), pDVar7->parent == 0)) {
+              if ((pDVar5->parent == 0) ||
+                 (pDVar6 = DevGui_GetMenu(pDVar5->parent), pDVar6->parent == 0)) {
                 if (devguiGlob.topmostMenu.child.menu == 0) {
                   if (devguiGlob.isActive != false) {
                     /* WARNING: Subroutine does not return */
@@ -5537,24 +5539,24 @@ void __cdecl DevGui_Update(LocalClientNum_t param_1,float param_2)
                   }
                   devguiGlob.isActive = devguiGlob.isActive == false;
                   if (devguiGlob.isActive) {
-                    iVar4 = Cmd_LocalControllerIndex();
-                    DevGui_SelectGamepad(iVar4);
+                    iVar3 = Cmd_LocalControllerIndex();
+                    DevGui_SelectGamepad(iVar3);
                   }
                 }
               }
               else {
-                devguiGlob.selectedMenu = pDVar6->parent;
+                devguiGlob.selectedMenu = pDVar5->parent;
               }
             }
             else {
-              Dvar_ClearLatchedValue((pDVar6->child).dvar);
+              Dvar_ClearLatchedValue((pDVar5->child).dvar);
               devguiGlob.editingMenuItem = false;
             }
           }
         }
       }
       else {
-        DevGui_UpdateGraph(param_1,param_2);
+        DevGui_UpdateGraph(localClientNum,deltaTime);
       }
     }
   }
@@ -5572,7 +5574,7 @@ void __cdecl DevGui_Update(LocalClientNum_t param_1,float param_2)
 void __cdecl DevGui_Toggle(void)
 
 {
-  int iVar1;
+  int gamePadIndex;
   
   if (devguiGlob.topmostMenu.child.menu == 0) {
     if (!devguiGlob.isActive) {
@@ -5602,8 +5604,8 @@ void __cdecl DevGui_Toggle(void)
   if (!devguiGlob.isActive) {
     return;
   }
-  iVar1 = Cmd_LocalControllerIndex();
-  DevGui_SelectGamepad(iVar1);
+  gamePadIndex = Cmd_LocalControllerIndex();
+  DevGui_SelectGamepad(gamePadIndex);
   return;
 }
 

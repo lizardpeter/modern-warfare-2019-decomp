@@ -3,21 +3,22 @@
 // 142678C30  Online_HardwareSurvey_SetJSONMember  (online/online_hardwaresurvey_xb3.cpp:17)
 
 void __cdecl
-Online_HardwareSurvey_SetJSONMember(bdJSONValue *param_1,char *param_2,bdJSONValue *param_3)
+Online_HardwareSurvey_SetJSONMember
+          (bdJSONValue *r_jsonRoot,char *memberName,bdJSONValue *r_setValue)
 
 {
   bdJSONObject *pbVar1;
   bdJSONValue *this;
   
-  pbVar1 = bdJSONValue::getObject(param_1);
+  pbVar1 = bdJSONValue::getObject(r_jsonRoot);
   if (pbVar1 == (bdJSONObject *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_hardwaresurvey_xb3.cpp"
                        ,0x12,ASSERT_TYPE_ASSERT,"(r_jsonRoot.getObject())","%s");
   }
-  pbVar1 = bdJSONValue::getObject(param_1);
-  this = bdJSONObject::operator[](pbVar1,param_2);
-  bdJSONValue::operator=(this,param_3);
+  pbVar1 = bdJSONValue::getObject(r_jsonRoot);
+  this = bdJSONObject::operator[](pbVar1,memberName);
+  bdJSONValue::operator=(this,r_setValue);
   return;
 }
 
@@ -33,21 +34,21 @@ Online_HardwareSurvey_SetJSONMember(bdJSONValue *param_1,char *param_2,bdJSONVal
 /* WARNING: Enum "GfxRootSignatureType": Some values do not have unique names */
 
 void __thiscall
-Online_HardwareSurvey::Plat_GenerateReport(Online_HardwareSurvey *this,bdJSONValue *param_1)
+Online_HardwareSurvey::Plat_GenerateReport(Online_HardwareSurvey *this,bdJSONValue *r_jsonRoot)
 
 {
   longlong *plVar1;
   bool bVar2;
-  long lVar3;
-  int iVar4;
-  uint uVar5;
-  bdJSONValue *pbVar6;
-  bdJSONObject *pbVar7;
-  bdJSONValue *pbVar8;
+  long __hrArg;
+  int iVar3;
+  uint uVar4;
+  bdJSONValue *pbVar5;
+  bdJSONObject *pbVar6;
+  bdJSONValue *pbVar7;
   LPCWSTR lpWideCharStr;
   wchar_t *_Str;
-  char *pcVar9;
-  undefined8 uVar10;
+  char *str;
+  undefined8 uVar8;
   undefined1 auStackY_8c8 [32];
   longlong local_888;
   bdJSONValue local_880;
@@ -64,20 +65,20 @@ Online_HardwareSurvey::Plat_GenerateReport(Online_HardwareSurvey *this,bdJSONVal
   local_848 = 0xfffffffffffffffe;
   local_38 = __security_cookie ^ (ulonglong)auStackY_8c8;
   bVar2 = Sys_GetUsingPCHostHDDFolders();
-  pcVar9 = "0";
+  str = "0";
   if (bVar2) {
-    pcVar9 = "1";
+    str = "1";
   }
-  pbVar6 = bdJSONValue::bdJSONValue((bdJSONValue *)local_870,pcVar9);
-  pbVar7 = bdJSONValue::getObject(param_1);
-  if (pbVar7 == (bdJSONObject *)0x0) {
+  pbVar5 = bdJSONValue::bdJSONValue((bdJSONValue *)local_870,str);
+  pbVar6 = bdJSONValue::getObject(r_jsonRoot);
+  if (pbVar6 == (bdJSONObject *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_hardwaresurvey_xb3.cpp"
                        ,0x12,ASSERT_TYPE_ASSERT,"(r_jsonRoot.getObject())","%s");
   }
-  pbVar7 = bdJSONValue::getObject(param_1);
-  pbVar8 = bdJSONObject::operator[](pbVar7,"UsingPCHost");
-  bdJSONValue::operator=(pbVar8,pbVar6);
+  pbVar6 = bdJSONValue::getObject(r_jsonRoot);
+  pbVar7 = bdJSONObject::operator[](pbVar6,"UsingPCHost");
+  bdJSONValue::operator=(pbVar7,pbVar5);
   bdJSONValue::~bdJSONValue((bdJSONValue *)local_870);
   local_870._0_4_ = 0x8ed5ee10;
   local_870._4_2_ = 0xc3c2;
@@ -85,18 +86,18 @@ Online_HardwareSurvey::Plat_GenerateReport(Online_HardwareSurvey *this,bdJSONVal
   local_870._8_4_ = 0x3232c7a3;
   local_870._12_4_ = 0xc3255b3c;
   local_858 = (longlong *)0x0;
-  lVar3 = __winRT::__getActivationFactoryByPCWSTR
-                    (L"Windows.System.Profile.AnalyticsInfo",(Guid *)local_870,&local_858);
-  if (lVar3 < 0) {
+  __hrArg = __winRT::__getActivationFactoryByPCWSTR
+                      (L"Windows.System.Profile.AnalyticsInfo",(Guid *)local_870,&local_858);
+  if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(lVar3);
+    __abi_WinRTraiseException(__hrArg);
   }
   local_860 = (longlong *)0x0;
-  iVar4 = (**(code **)(*local_858 + 0x30))(local_858,&local_860);
+  iVar3 = (**(code **)(*local_858 + 0x30))(local_858,&local_860);
   plVar1 = local_860;
-  if (iVar4 < 0) {
+  if (iVar3 < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar4);
+    __abi_WinRTraiseException(iVar3);
   }
   if (local_860 != (longlong *)0x0) {
     (**(code **)(*local_860 + 8))();
@@ -110,62 +111,62 @@ Online_HardwareSurvey::Plat_GenerateReport(Online_HardwareSurvey *this,bdJSONVal
   }
   local_840 = plVar1;
   local_888 = 0;
-  iVar4 = (**(code **)(*plVar1 + 0x30))(plVar1);
-  if (iVar4 < 0) {
+  iVar3 = (**(code **)(*plVar1 + 0x30))(plVar1);
+  if (iVar3 < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar4);
+    __abi_WinRTraiseException(iVar3);
   }
-  uVar10 = 0;
+  uVar8 = 0;
   if ((local_888 != 0) &&
-     (iVar4 = __Platform_WindowsDuplicateString(), uVar10 = local_850, iVar4 < 0)) {
+     (iVar3 = __Platform_WindowsDuplicateString(), uVar8 = local_850, iVar3 < 0)) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar4);
+    __abi_WinRTraiseException(iVar3);
   }
   __Platform_WindowsDeleteString(local_888);
-  lpWideCharStr = (LPCWSTR)__Platform_WindowsGetStringRawBuffer(uVar10);
-  __Platform_WindowsDeleteString(uVar10);
+  lpWideCharStr = (LPCWSTR)__Platform_WindowsGetStringRawBuffer(uVar8);
+  __Platform_WindowsDeleteString(uVar8);
   memset(local_838,0,0x400);
   memset(local_438,0,0x400);
   WideCharToMultiByte(0xfde9,0,lpWideCharStr,-1,local_838,0x400,(LPCSTR)0x0,(LPBOOL)0x0);
   local_888 = 0;
-  iVar4 = (**(code **)(*plVar1 + 0x38))(plVar1,&local_888);
-  if (iVar4 < 0) {
+  iVar3 = (**(code **)(*plVar1 + 0x38))(plVar1,&local_888);
+  if (iVar3 < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar4);
+    __abi_WinRTraiseException(iVar3);
   }
-  uVar10 = 0;
+  uVar8 = 0;
   if ((local_888 != 0) &&
-     (iVar4 = __Platform_WindowsDuplicateString(local_888,&local_850), uVar10 = local_850, iVar4 < 0
-     )) {
+     (iVar3 = __Platform_WindowsDuplicateString(local_888,&local_850), uVar8 = local_850, iVar3 < 0)
+     ) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar4);
+    __abi_WinRTraiseException(iVar3);
   }
   __Platform_WindowsDeleteString(local_888);
-  _Str = (wchar_t *)__Platform_WindowsGetStringRawBuffer(uVar10,0);
+  _Str = (wchar_t *)__Platform_WindowsGetStringRawBuffer(uVar8,0);
   local_880._0_8_ = _wtoi64(_Str);
-  __Platform_WindowsDeleteString(uVar10);
+  __Platform_WindowsDeleteString(uVar8);
   Com_sprintf(local_438,0x400,"%u.%u.%u.%u");
-  pbVar6 = bdJSONValue::bdJSONValue(&local_880,local_838);
-  pbVar7 = bdJSONValue::getObject(param_1);
-  if (pbVar7 == (bdJSONObject *)0x0) {
+  pbVar5 = bdJSONValue::bdJSONValue(&local_880,local_838);
+  pbVar6 = bdJSONValue::getObject(r_jsonRoot);
+  if (pbVar6 == (bdJSONObject *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_hardwaresurvey_xb3.cpp"
                        ,0x12,ASSERT_TYPE_ASSERT,"(r_jsonRoot.getObject())","%s");
   }
-  pbVar7 = bdJSONValue::getObject(param_1);
-  pbVar8 = bdJSONObject::operator[](pbVar7,"DeviceFamily");
-  bdJSONValue::operator=(pbVar8,pbVar6);
+  pbVar6 = bdJSONValue::getObject(r_jsonRoot);
+  pbVar7 = bdJSONObject::operator[](pbVar6,"DeviceFamily");
+  bdJSONValue::operator=(pbVar7,pbVar5);
   bdJSONValue::~bdJSONValue(&local_880);
-  pbVar6 = bdJSONValue::bdJSONValue(&local_880,local_438);
-  pbVar7 = bdJSONValue::getObject(param_1);
-  if (pbVar7 == (bdJSONObject *)0x0) {
+  pbVar5 = bdJSONValue::bdJSONValue(&local_880,local_438);
+  pbVar6 = bdJSONValue::getObject(r_jsonRoot);
+  if (pbVar6 == (bdJSONObject *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_hardwaresurvey_xb3.cpp"
                        ,0x12,ASSERT_TYPE_ASSERT,"(r_jsonRoot.getObject())","%s");
   }
-  pbVar7 = bdJSONValue::getObject(param_1);
-  pbVar8 = bdJSONObject::operator[](pbVar7,"DeviceFamilyVersion");
-  bdJSONValue::operator=(pbVar8,pbVar6);
+  pbVar6 = bdJSONValue::getObject(r_jsonRoot);
+  pbVar7 = bdJSONObject::operator[](pbVar6,"DeviceFamilyVersion");
+  bdJSONValue::operator=(pbVar7,pbVar5);
   bdJSONValue::~bdJSONValue(&local_880);
   if (g_dx.gpuConfig.GpuFrequency == 0) {
                     /* WARNING: Subroutine does not return */
@@ -173,44 +174,44 @@ Online_HardwareSurvey::Plat_GenerateReport(Online_HardwareSurvey *this,bdJSONVal
                        ,0x2d,ASSERT_TYPE_ASSERT,"(g_dx.gpuConfig.GpuFrequency)","%s");
   }
   if (g_dx.gpuConfig.HardwareVersion == D3D12XBOX_HARDWARE_VERSION_XBOX_ONE) {
-    pbVar6 = bdJSONValue::bdJSONValue(&local_880,"XB1");
-    Online_HardwareSurvey_SetJSONMember(param_1,"HWVersion",pbVar6);
+    pbVar5 = bdJSONValue::bdJSONValue(&local_880,"XB1");
+    Online_HardwareSurvey_SetJSONMember(r_jsonRoot,"HWVersion",pbVar5);
   }
   else if (g_dx.gpuConfig.HardwareVersion == D3D12XBOX_HARDWARE_VERSION_XBOX_ONE_S) {
-    pbVar6 = bdJSONValue::bdJSONValue(&local_880,"XB1-S");
-    Online_HardwareSurvey_SetJSONMember(param_1,"HWVersion",pbVar6);
+    pbVar5 = bdJSONValue::bdJSONValue(&local_880,"XB1-S");
+    Online_HardwareSurvey_SetJSONMember(r_jsonRoot,"HWVersion",pbVar5);
   }
   else if (g_dx.gpuConfig.HardwareVersion == D3D12XBOX_HARDWARE_VERSION_XBOX_ONE_X) {
-    pbVar6 = bdJSONValue::bdJSONValue(&local_880,"XB1-X");
-    Online_HardwareSurvey_SetJSONMember(param_1,"HWVersion",pbVar6);
+    pbVar5 = bdJSONValue::bdJSONValue(&local_880,"XB1-X");
+    Online_HardwareSurvey_SetJSONMember(r_jsonRoot,"HWVersion",pbVar5);
   }
   else if (g_dx.gpuConfig.HardwareVersion == D3D12XBOX_HARDWARE_VERSION_XBOX_ONE_X_DEVKIT) {
-    pbVar6 = bdJSONValue::bdJSONValue(&local_880,"XB1-X-Dev");
-    Online_HardwareSurvey_SetJSONMember(param_1,"HWVersion",pbVar6);
+    pbVar5 = bdJSONValue::bdJSONValue(&local_880,"XB1-X-Dev");
+    Online_HardwareSurvey_SetJSONMember(r_jsonRoot,"HWVersion",pbVar5);
   }
   else {
-    pbVar6 = bdJSONValue::bdJSONValue(&local_880,"Unknown");
-    Online_HardwareSurvey_SetJSONMember(param_1,"HWVersion",pbVar6);
+    pbVar5 = bdJSONValue::bdJSONValue(&local_880,"Unknown");
+    Online_HardwareSurvey_SetJSONMember(r_jsonRoot,"HWVersion",pbVar5);
   }
   bdJSONValue::~bdJSONValue(&local_880);
-  pbVar6 = bdJSONValue::bdJSONValue(&local_880,g_dx.gpuConfig.GpuFrequency);
-  Online_HardwareSurvey_SetJSONMember(param_1,"GPUHz",pbVar6);
+  pbVar5 = bdJSONValue::bdJSONValue(&local_880,g_dx.gpuConfig.GpuFrequency);
+  Online_HardwareSurvey_SetJSONMember(r_jsonRoot,"GPUHz",pbVar5);
   bdJSONValue::~bdJSONValue(&local_880);
-  uVar5 = SND_GetHDMIChannelCount();
-  pbVar6 = bdJSONValue::bdJSONValue(&local_880,(ulonglong)uVar5);
-  pbVar7 = bdJSONValue::getObject(param_1);
-  if (pbVar7 != (bdJSONObject *)0x0) {
-    pbVar7 = bdJSONValue::getObject(param_1);
-    pbVar8 = bdJSONObject::operator[](pbVar7,"HDMIChannels");
-    bdJSONValue::operator=(pbVar8,pbVar6);
+  uVar4 = SND_GetHDMIChannelCount();
+  pbVar5 = bdJSONValue::bdJSONValue(&local_880,(ulonglong)uVar4);
+  pbVar6 = bdJSONValue::getObject(r_jsonRoot);
+  if (pbVar6 != (bdJSONObject *)0x0) {
+    pbVar6 = bdJSONValue::getObject(r_jsonRoot);
+    pbVar7 = bdJSONObject::operator[](pbVar6,"HDMIChannels");
+    bdJSONValue::operator=(pbVar7,pbVar5);
     bdJSONValue::~bdJSONValue(&local_880);
-    uVar5 = SND_GetSPDIFChannelCount();
-    pbVar6 = bdJSONValue::bdJSONValue(&local_880,(ulonglong)uVar5);
-    pbVar7 = bdJSONValue::getObject(param_1);
-    if (pbVar7 != (bdJSONObject *)0x0) {
-      pbVar7 = bdJSONValue::getObject(param_1);
-      pbVar8 = bdJSONObject::operator[](pbVar7,"SPDIFChannels");
-      bdJSONValue::operator=(pbVar8,pbVar6);
+    uVar4 = SND_GetSPDIFChannelCount();
+    pbVar5 = bdJSONValue::bdJSONValue(&local_880,(ulonglong)uVar4);
+    pbVar6 = bdJSONValue::getObject(r_jsonRoot);
+    if (pbVar6 != (bdJSONObject *)0x0) {
+      pbVar6 = bdJSONValue::getObject(r_jsonRoot);
+      pbVar7 = bdJSONObject::operator[](pbVar6,"SPDIFChannels");
+      bdJSONValue::operator=(pbVar7,pbVar5);
       bdJSONValue::~bdJSONValue(&local_880);
       if (plVar1 != (longlong *)0x0) {
         (**(code **)(*plVar1 + 0x10))(plVar1);
@@ -295,15 +296,15 @@ Windows::System::Profile::IAnalyticsInfoStatics::VersionInfo::get(void *this)
 
 {
   AnalyticsVersionInfo *pAVar1;
-  int iVar2;
+  int __hrArg;
   undefined8 in_R8;
   undefined8 in_R9;
   AnalyticsVersionInfo *local_res8 [4];
   
   local_res8[0] = (AnalyticsVersionInfo *)0x0;
-  iVar2 = (**(code **)(*(longlong *)this + 0x30))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
+  __hrArg = (**(code **)(*(longlong *)this + 0x30))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
   pAVar1 = local_res8[0];
-  if (-1 < iVar2) {
+  if (-1 < __hrArg) {
     if (local_res8[0] != (AnalyticsVersionInfo *)0x0) {
       (**(code **)(*(longlong *)local_res8[0] + 8))();
     }
@@ -313,7 +314,7 @@ Windows::System::Profile::IAnalyticsInfoStatics::VersionInfo::get(void *this)
     return pAVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 

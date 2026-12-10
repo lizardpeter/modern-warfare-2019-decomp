@@ -2,7 +2,7 @@
 
 // 140B35150  AddStackName  (iwmem/gamelog/iwmem_dump_hierarchy.cpp:49)
 
-void __thiscall IWMemDumpHierarchyData::AddStackName(IWMemDumpHierarchyData *this,char *param_1)
+void __thiscall IWMemDumpHierarchyData::AddStackName(IWMemDumpHierarchyData *this,char *str)
 
 {
   longlong lVar1;
@@ -13,7 +13,7 @@ void __thiscall IWMemDumpHierarchyData::AddStackName(IWMemDumpHierarchyData *thi
   do {
     lVar2 = lVar1;
     lVar1 = lVar2 + 1;
-  } while (param_1[lVar1] != '\0');
+  } while (str[lVar1] != '\0');
   iVar3 = this->stackNameLen;
   if ((ulonglong)(longlong)((int)lVar2 + 3) < 0x200U - (longlong)iVar3) {
     if (0 < iVar3) {
@@ -21,7 +21,7 @@ void __thiscall IWMemDumpHierarchyData::AddStackName(IWMemDumpHierarchyData *thi
       this->stackNameLen = this->stackNameLen + 1;
       iVar3 = this->stackNameLen;
     }
-    Core_strcpy(this->stackName + iVar3,0x200 - (longlong)iVar3,param_1);
+    Core_strcpy(this->stackName + iVar3,0x200 - (longlong)iVar3,str);
     this->stackNameLen = this->stackNameLen + (int)lVar1;
   }
   return;
@@ -30,16 +30,16 @@ void __thiscall IWMemDumpHierarchyData::AddStackName(IWMemDumpHierarchyData *thi
 
 // 140B35730  TruncateStackName  (iwmem/gamelog/iwmem_dump_hierarchy.cpp:67)
 
-void __thiscall IWMemDumpHierarchyData::TruncateStackName(IWMemDumpHierarchyData *this,int param_1)
+void __thiscall IWMemDumpHierarchyData::TruncateStackName(IWMemDumpHierarchyData *this,int len)
 
 {
-  if (0x200 < (uint)param_1) {
+  if (0x200 < (uint)len) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_dump_hierarchy.cpp"
                        ,0x44,ASSERT_TYPE_ASSERT,"(len <= sizeof( stackName ))","%s");
   }
-  this->stackNameLen = param_1;
-  this->stackName[param_1] = '\0';
+  this->stackNameLen = len;
+  this->stackName[len] = '\0';
   return;
 }
 
@@ -51,59 +51,59 @@ void __thiscall IWMemDumpHierarchyData::TruncateStackName(IWMemDumpHierarchyData
 
 ulong64 __cdecl
 IWMem_Dump_Hierarchy_RecurseProfileTree
-          (IWMemDumpHierarchyData *param_1,IWMemAllocator *param_2,IWMemProfileNode *param_3,
-          int param_4)
+          (IWMemDumpHierarchyData *data,IWMemAllocator *r_allocator,IWMemProfileNode *r_node,
+          int depth)
 
 {
   uint uVar1;
-  IWMemProfileNode *pIVar2;
-  longlong lVar3;
-  ulong64 uVar4;
-  int iVar5;
-  longlong lVar6;
-  ulong64 uVar7;
+  IWMemProfileNode *r_node_00;
+  longlong lVar2;
+  ulong64 uVar3;
+  int iVar4;
+  longlong lVar5;
+  ulong64 uVar6;
   undefined1 auStackY_1a8 [32];
   SizeEntry local_170;
   char local_158 [256];
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_1a8;
-  uVar7 = 0;
-  if (0 < param_4) {
-    IWMemProfileNode::GetSanitizedName(param_3,local_158,0x100);
-    lVar3 = -1;
+  uVar6 = 0;
+  if (0 < depth) {
+    IWMemProfileNode::GetSanitizedName(r_node,local_158,0x100);
+    lVar2 = -1;
     do {
-      lVar6 = lVar3;
-      lVar3 = lVar6 + 1;
-    } while (local_158[lVar6 + 1] != '\0');
-    iVar5 = param_1->stackNameLen;
-    if ((ulonglong)(longlong)((int)lVar6 + 3) < 0x200U - (longlong)iVar5) {
-      if (0 < iVar5) {
-        param_1->stackName[iVar5] = ',';
-        param_1->stackNameLen = param_1->stackNameLen + 1;
-        iVar5 = param_1->stackNameLen;
+      lVar5 = lVar2;
+      lVar2 = lVar5 + 1;
+    } while (local_158[lVar5 + 1] != '\0');
+    iVar4 = data->stackNameLen;
+    if ((ulonglong)(longlong)((int)lVar5 + 3) < 0x200U - (longlong)iVar4) {
+      if (0 < iVar4) {
+        data->stackName[iVar4] = ',';
+        data->stackNameLen = data->stackNameLen + 1;
+        iVar4 = data->stackNameLen;
       }
-      Core_strcpy(param_1->stackName + iVar5,0x200 - (longlong)iVar5,local_158);
-      param_1->stackNameLen = param_1->stackNameLen + (int)(lVar6 + 1);
+      Core_strcpy(data->stackName + iVar4,0x200 - (longlong)iVar4,local_158);
+      data->stackNameLen = data->stackNameLen + (int)(lVar5 + 1);
     }
   }
-  pIVar2 = (IWMemProfileNode *)param_3->_padding_;
-  uVar1 = param_1->stackNameLen;
+  r_node_00 = (IWMemProfileNode *)r_node->_padding_;
+  uVar1 = data->stackNameLen;
   while( true ) {
-    if (pIVar2 == (IWMemProfileNode *)0x0) {
-      IWMemDumpSizeTree::GetSizeEntry(&param_1->sizeTree,&local_170,param_3);
+    if (r_node_00 == (IWMemProfileNode *)0x0) {
+      IWMemDumpSizeTree::GetSizeEntry(&data->sizeTree,&local_170,r_node);
       if (local_170.size != 0) {
-        uVar7 = uVar7 + local_170.size;
+        uVar6 = uVar6 + local_170.size;
         IWMem_Printf("%s,%zu\n");
       }
-      return uVar7;
+      return uVar6;
     }
-    uVar4 = IWMem_Dump_Hierarchy_RecurseProfileTree(param_1,param_2,pIVar2,param_4 + 1);
-    uVar7 = uVar7 + uVar4;
+    uVar3 = IWMem_Dump_Hierarchy_RecurseProfileTree(data,r_allocator,r_node_00,depth + 1);
+    uVar6 = uVar6 + uVar3;
     if (0x200 < uVar1) break;
-    param_1->stackNameLen = uVar1;
-    param_1->stackName[(int)uVar1] = '\0';
-    pIVar2 = (IWMemProfileNode *)pIVar2->_padding_;
+    data->stackNameLen = uVar1;
+    data->stackName[(int)uVar1] = '\0';
+    r_node_00 = (IWMemProfileNode *)r_node_00->_padding_;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_dump_hierarchy.cpp"
@@ -114,73 +114,73 @@ IWMem_Dump_Hierarchy_RecurseProfileTree
 // 140B35290  IWMem_Dump_Hierarchy_Recurse  (iwmem/gamelog/iwmem_dump_hierarchy.cpp:121)
 
 ulong64 __cdecl
-IWMem_Dump_Hierarchy_Recurse(IWMemDumpHierarchyData *param_1,IWMemAllocator *param_2)
+IWMem_Dump_Hierarchy_Recurse(IWMemDumpHierarchyData *data,IWMemAllocator *r_allocator)
 
 {
-  uint uVar1;
-  bool bVar2;
-  IWMemAllocator *pIVar3;
+  uint len;
+  bool bVar1;
+  IWMemAllocator *pIVar2;
+  ulong64 uVar3;
+  IWMemProfileNode *r_node;
   ulong64 uVar4;
-  IWMemProfileNode *pIVar5;
-  ulong64 uVar6;
-  char *pcVar7;
-  uint uVar8;
-  ulonglong uVar10;
-  ulonglong uVar9;
+  char *fmt;
+  uint uVar5;
+  ulonglong uVar7;
+  ulonglong uVar6;
   
-  uVar9 = 0;
-  IWMemDumpHierarchyData::AddStackName(param_1,param_2->m_name);
-  uVar1 = param_1->stackNameLen;
-  uVar10 = uVar9;
-  if (param_1->numAllocators != 0) {
+  uVar6 = 0;
+  IWMemDumpHierarchyData::AddStackName(data,r_allocator->m_name);
+  len = data->stackNameLen;
+  uVar7 = uVar6;
+  if (data->numAllocators != 0) {
     do {
-      pIVar3 = IWMemAllocator::GetParentAllocator(param_1->allocators[uVar9]);
-      if (pIVar3 == param_2) {
-        uVar4 = IWMem_Dump_Hierarchy_Recurse(param_1,param_1->allocators[uVar9]);
-        uVar10 = uVar10 + uVar4;
-        if (0x200 < uVar1) {
+      pIVar2 = IWMemAllocator::GetParentAllocator(data->allocators[uVar6]);
+      if (pIVar2 == r_allocator) {
+        uVar3 = IWMem_Dump_Hierarchy_Recurse(data,data->allocators[uVar6]);
+        uVar7 = uVar7 + uVar3;
+        if (0x200 < len) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_dump_hierarchy.cpp"
                              ,0x44,ASSERT_TYPE_ASSERT,"(len <= sizeof( stackName ))","%s");
         }
-        param_1->stackNameLen = uVar1;
-        param_1->stackName[(int)uVar1] = '\0';
+        data->stackNameLen = len;
+        data->stackName[(int)len] = '\0';
       }
-      uVar8 = (int)uVar9 + 1;
-      uVar9 = (ulonglong)uVar8;
-    } while (uVar8 < param_1->numAllocators);
+      uVar5 = (int)uVar6 + 1;
+      uVar6 = (ulonglong)uVar5;
+    } while (uVar5 < data->numAllocators);
   }
-  uVar4 = IWMemAllocator::GetCommitSize(param_2);
-  if (uVar4 == 0) goto LAB_140b35437;
-  if (uVar10 == 0) {
-    if (param_2->m_type == PageReserve) goto LAB_140b35437;
-    pIVar5 = IWMemDumpSizeTree::CreateSizeTree(&param_1->sizeTree,param_2);
-    if ((pIVar5 != (IWMemProfileNode *)0x0) &&
-       (bVar2 = IWMemAllocator::UseTableLogging(param_2), bVar2)) {
-      uVar6 = IWMem_Dump_Hierarchy_RecurseProfileTree(param_1,param_2,pIVar5,0);
-      IWMemDumpHierarchyData::TruncateStackName(param_1,uVar1);
-      if (uVar6 != uVar4) {
+  uVar3 = IWMemAllocator::GetCommitSize(r_allocator);
+  if (uVar3 == 0) goto LAB_140b35437;
+  if (uVar7 == 0) {
+    if (r_allocator->m_type == PageReserve) goto LAB_140b35437;
+    r_node = IWMemDumpSizeTree::CreateSizeTree(&data->sizeTree,r_allocator);
+    if ((r_node != (IWMemProfileNode *)0x0) &&
+       (bVar1 = IWMemAllocator::UseTableLogging(r_allocator), bVar1)) {
+      uVar4 = IWMem_Dump_Hierarchy_RecurseProfileTree(data,r_allocator,r_node,0);
+      IWMemDumpHierarchyData::TruncateStackName(data,len);
+      if (uVar4 != uVar3) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_dump_hierarchy.cpp"
                            ,0x9a,ASSERT_TYPE_ASSERT,"(childProfileUsage == totalUsedSize)","%s");
       }
       goto LAB_140b35437;
     }
-    pcVar7 = "%s,%zu\n";
+    fmt = "%s,%zu\n";
   }
   else {
-    if (uVar4 <= uVar10) goto LAB_140b35437;
-    pcVar7 = "%s,commit slop,%zu\n";
-    if (param_2->m_type != PageCommit) {
-      pcVar7 = "%s,unknown slop,%zu\n";
+    if (uVar3 <= uVar7) goto LAB_140b35437;
+    fmt = "%s,commit slop,%zu\n";
+    if (r_allocator->m_type != PageCommit) {
+      fmt = "%s,unknown slop,%zu\n";
     }
   }
-  IWMem_Printf(pcVar7);
+  IWMem_Printf(fmt);
 LAB_140b35437:
-  if (uVar4 < uVar10) {
-    uVar4 = uVar10;
+  if (uVar3 < uVar7) {
+    uVar3 = uVar7;
   }
-  return uVar4;
+  return uVar3;
 }
 
 

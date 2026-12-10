@@ -21,13 +21,13 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 void __cdecl FX_ClearAllMarks(void)
 
 {
-  LocalClientNum_t LVar1;
+  LocalClientNum_t localClientNum;
   
-  LVar1 = LOCAL_CLIENT_0;
+  localClientNum = LOCAL_CLIENT_0;
   do {
-    FX_ClearMarks(LVar1);
-    LVar1 = LVar1 + LOCAL_CLIENT_1;
-  } while (LVar1 < LOCAL_CLIENT_COUNT);
+    FX_ClearMarks(localClientNum);
+    localClientNum = localClientNum + LOCAL_CLIENT_1;
+  } while (localClientNum < LOCAL_CLIENT_COUNT);
   R_DecalVolumesMarks_DebugClear();
   return;
 }
@@ -62,7 +62,7 @@ void __cdecl FX_ClearAllMarks(void)
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 
-void __cdecl FX_InitSystem(LocalClientNum_t param_1,bool param_2)
+void __cdecl FX_InitSystem(LocalClientNum_t localClientNum,bool isHighPlayerCount)
 
 {
   bool bVar1;
@@ -70,42 +70,42 @@ void __cdecl FX_InitSystem(LocalClientNum_t param_1,bool param_2)
   FxSystemCommand *_Dst_00;
   FxSystemBuffers *_Dst_01;
   
-  if ((uint)fx_maxLocalClients <= param_1) {
+  if ((uint)fx_maxLocalClients <= localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_system_init.cpp",0x123
                        ,ASSERT_TYPE_ASSERT,
                        "(unsigned)( clientIndex ) < (unsigned)( (fx_maxLocalClients) )",
                        "clientIndex doesn\'t index FX_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)");
   }
-  _Dst = fx_systemPool + (int)param_1;
+  _Dst = fx_systemPool + (int)localClientNum;
   if (_Dst == (FxSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_system_init.cpp",0x6f,
                        ASSERT_TYPE_ASSERT,"(system)","%s");
   }
   memset(_Dst,0,0x240);
-  if ((uint)fx_maxLocalClients <= param_1) {
+  if ((uint)fx_maxLocalClients <= localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_system_init.cpp",0x12a
                        ,ASSERT_TYPE_ASSERT,
                        "(unsigned)( clientIndex ) < (unsigned)( (fx_maxLocalClients) )",
                        "clientIndex doesn\'t index FX_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)");
   }
-  _Dst_01 = fx_systemBufferPool + (int)param_1;
+  _Dst_01 = fx_systemBufferPool + (int)localClientNum;
   if (_Dst_01 == (FxSystemBuffers *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_system_init.cpp",0x72,
                        ASSERT_TYPE_ASSERT,"(systemBuffers)","%s");
   }
   memset(_Dst_01,0,0x2080);
-  if ((uint)fx_maxLocalClients <= param_1) {
+  if ((uint)fx_maxLocalClients <= localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_system_init.cpp",0x131
                        ,ASSERT_TYPE_ASSERT,
                        "(unsigned)( clientIndex ) < (unsigned)( (fx_maxLocalClients) )",
                        "clientIndex doesn\'t index FX_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)");
   }
-  _Dst_00 = fx_systemCommandPool + (int)param_1;
+  _Dst_00 = fx_systemCommandPool + (int)localClientNum;
   if (_Dst_00 == (FxSystemCommand *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_system_init.cpp",0x75,
@@ -128,14 +128,14 @@ void __cdecl FX_InitSystem(LocalClientNum_t param_1,bool param_2)
   _Dst->command->numThroughWithEffectIndex = 0;
   _Dst->command->numKillEffectDefIndex = 0;
   _Dst->command->requestIndex = 0;
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.h",
                        0x362,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  ParticleManager::Release(g_particleManager + (int)param_1);
+  ParticleManager::Release(g_particleManager + (int)localClientNum);
   _Dst->msecNow = 0;
   _Dst->msecDraw = -1;
   if (_Dst->cameraPrevArray[0].frustumPlaneCount != '\0') {
@@ -146,25 +146,25 @@ void __cdecl FX_InitSystem(LocalClientNum_t param_1,bool param_2)
   }
   _Dst->cameraPrevArray[0].isValid = 0;
   _Dst->frameCount = 1;
-  FX_InitMarksSystem(param_1);
-  _Dst->localClientNum = param_1;
+  FX_InitMarksSystem(localClientNum);
+  _Dst->localClientNum = localClientNum;
   _Dst->systemFlags = 0x10;
   bVar1 = Com_GameMode_SupportsFeature(FX_MULTIPLAYER);
   _Dst->singleClientOnly = (uint)!bVar1;
-  fx_serverVisClient = param_1;
+  fx_serverVisClient = localClientNum;
   memset(&fx_glassVisInfo,0,0xfff04);
   _Dst->threadingCheckExclusiveWrite = 0;
   _Dst->threadingCheckMultipleReaders = 0;
   _Dst->threadingCheckUpdate4Pass = 0;
-  FX_ResetParticleDeferredState(param_1);
-  if (LOCAL_CLIENT_1 < param_1) {
+  FX_ResetParticleDeferredState(localClientNum);
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.h",
                        0x362,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  ParticleManager::Init(g_particleManager + (int)param_1,param_1,param_2);
+  ParticleManager::Init(g_particleManager + (int)localClientNum,localClientNum,isHighPlayerCount);
   Cmd_AddCommandInternal("fx_marks_clear",FX_ClearAllMarks,&FX_ClearAllMarks_VAR);
   return;
 }
@@ -193,7 +193,7 @@ void __cdecl FX_InitSystem(LocalClientNum_t param_1,bool param_2)
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 
-void __cdecl FX_ShutdownSystem(LocalClientNum_t param_1)
+void __cdecl FX_ShutdownSystem(LocalClientNum_t localClientNum)
 
 {
   FxSystem *_Dst;
@@ -201,13 +201,13 @@ void __cdecl FX_ShutdownSystem(LocalClientNum_t param_1)
   ParticleManager *this;
   
   if (fx_systemPool != (FxSystem *)0x0) {
-    _Dst = FX_GetSystem(param_1);
+    _Dst = FX_GetSystem(localClientNum);
     if (_Dst == (FxSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_system_init.cpp",
                          0xb1,ASSERT_TYPE_ASSERT,"(system)","%s");
     }
-    _Dst_00 = FX_GetSystemBuffers(param_1);
+    _Dst_00 = FX_GetSystemBuffers(localClientNum);
     if (_Dst_00 == (FxSystemBuffers *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_system_init.cpp",
@@ -235,7 +235,7 @@ void __cdecl FX_ShutdownSystem(LocalClientNum_t param_1)
     memset(_Dst,0,0x240);
     memset(_Dst_00,0,0x2080);
     fx_serverVisClient = LOCAL_CLIENT_0;
-    this = ParticleManager::GetParticleManager(param_1);
+    this = ParticleManager::GetParticleManager(localClientNum);
     ParticleManager::Release(this);
   }
   return;
@@ -296,28 +296,28 @@ void __cdecl FX_ErrorCleanup(void)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl FX_AllocateClientMemory(HunkUser *param_1,int param_2)
+void __cdecl FX_AllocateClientMemory(HunkUser *hunkUser,int maxLocalClients)
 
 {
   longlong lVar1;
   
-  lVar1 = (longlong)param_2;
-  if (2 < param_2) {
+  lVar1 = (longlong)maxLocalClients;
+  if (2 < maxLocalClients) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_system_init.cpp",0xdf,
                        ASSERT_TYPE_ASSERT,"( maxLocalClients ) <= ( (2) )","%s <= %s\n\t%i, %i");
   }
-  fx_maxLocalClients = param_2;
-  fx_systemPool = Mem_HunkUser_AllocInternal(param_1,lVar1 * 0x240,0x80,"FX_AllocateClientMemory");
+  fx_maxLocalClients = maxLocalClients;
+  fx_systemPool = Mem_HunkUser_AllocInternal(hunkUser,lVar1 * 0x240,0x80,"FX_AllocateClientMemory");
   fx_systemBufferPool =
-       Mem_HunkUser_AllocInternal(param_1,lVar1 * 0x2080,0x80,"FX_AllocateClientMemory");
+       Mem_HunkUser_AllocInternal(hunkUser,lVar1 * 0x2080,0x80,"FX_AllocateClientMemory");
   fx_systemCommandPool =
-       Mem_HunkUser_AllocInternal(param_1,lVar1 * 0x280,0x80,"FX_AllocateClientMemory");
+       Mem_HunkUser_AllocInternal(hunkUser,lVar1 * 0x280,0x80,"FX_AllocateClientMemory");
   memset(fx_systemPool,0,lVar1 * 0x240);
   memset(fx_systemBufferPool,0,lVar1 * 0x2080);
   memset(fx_systemCommandPool,0,lVar1 * 0x280);
-  ParticleManager::AllocateMemory(param_1,param_2);
-  Mem_HunkUser_GetFreeReserveAmount(param_1);
+  ParticleManager::AllocateMemory(hunkUser,maxLocalClients);
+  Mem_HunkUser_GetFreeReserveAmount(hunkUser);
   Com_Printf(10,"GameAllocate: Free client hunk memory (Post-FX): %zu kb\n");
   return;
 }
@@ -359,14 +359,14 @@ FxGlassVisInfo * __cdecl FX_GetGlassVisInfo(void)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 void __cdecl
-FX_LinkSystemBuffers(FxSystem *param_1,FxSystemBuffers *param_2,FxSystemCommand *param_3)
+FX_LinkSystemBuffers(FxSystem *system,FxSystemBuffers *systemBuffers,FxSystemCommand *systemCommand)
 
 {
-  param_1->visState = param_2->visState;
-  param_1->spawnCmdWrite = &param_3->spawnCmdWrite;
-  param_1->lock = &param_3->accessLock;
-  param_1->spawnCmdRead = &param_3->spawnCmdRead;
-  param_1->command = param_3;
+  system->visState = systemBuffers->visState;
+  system->spawnCmdWrite = &systemCommand->spawnCmdWrite;
+  system->lock = &systemCommand->accessLock;
+  system->spawnCmdRead = &systemCommand->spawnCmdRead;
+  system->command = systemCommand;
   return;
 }
 
@@ -379,17 +379,17 @@ FX_LinkSystemBuffers(FxSystem *param_1,FxSystemBuffers *param_2,FxSystemCommand 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-FxSystem * __cdecl FX_GetSystemConst(int param_1)
+FxSystem * __cdecl FX_GetSystemConst(int clientIndex)
 
 {
-  if ((uint)fx_maxLocalClients <= (uint)param_1) {
+  if ((uint)fx_maxLocalClients <= (uint)clientIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_system_init.cpp",0x11c
                        ,ASSERT_TYPE_ASSERT,
                        "(unsigned)( clientIndex ) < (unsigned)( (fx_maxLocalClients) )",
                        "clientIndex doesn\'t index FX_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)");
   }
-  return fx_systemPool + param_1;
+  return fx_systemPool + clientIndex;
 }
 
 
@@ -401,17 +401,17 @@ FxSystem * __cdecl FX_GetSystemConst(int param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-FxSystem * __cdecl FX_GetSystem(int param_1)
+FxSystem * __cdecl FX_GetSystem(int clientIndex)
 
 {
-  if ((uint)fx_maxLocalClients <= (uint)param_1) {
+  if ((uint)fx_maxLocalClients <= (uint)clientIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_system_init.cpp",0x123
                        ,ASSERT_TYPE_ASSERT,
                        "(unsigned)( clientIndex ) < (unsigned)( (fx_maxLocalClients) )",
                        "clientIndex doesn\'t index FX_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)");
   }
-  return fx_systemPool + param_1;
+  return fx_systemPool + clientIndex;
 }
 
 
@@ -420,17 +420,17 @@ FxSystem * __cdecl FX_GetSystem(int param_1)
 // global fx_systemBufferPool 151940220 HighGlobal FxSystemBuffers * (8)
 // ptradd PTRADD 151940220 -1 8320
 
-FxSystemBuffers * __cdecl FX_GetSystemBuffers(int param_1)
+FxSystemBuffers * __cdecl FX_GetSystemBuffers(int clientIndex)
 
 {
-  if ((uint)fx_maxLocalClients <= (uint)param_1) {
+  if ((uint)fx_maxLocalClients <= (uint)clientIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_system_init.cpp",0x12a
                        ,ASSERT_TYPE_ASSERT,
                        "(unsigned)( clientIndex ) < (unsigned)( (fx_maxLocalClients) )",
                        "clientIndex doesn\'t index FX_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)");
   }
-  return fx_systemBufferPool + param_1;
+  return fx_systemBufferPool + clientIndex;
 }
 
 
@@ -439,17 +439,17 @@ FxSystemBuffers * __cdecl FX_GetSystemBuffers(int param_1)
 // global fx_systemCommandPool 151940228 HighGlobal FxSystemCommand * (8)
 // ptradd PTRADD 151940228 -1 640
 
-FxSystemCommand * __cdecl FX_GetSystemCommand(int param_1)
+FxSystemCommand * __cdecl FX_GetSystemCommand(int clientIndex)
 
 {
-  if ((uint)fx_maxLocalClients <= (uint)param_1) {
+  if ((uint)fx_maxLocalClients <= (uint)clientIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_system_init.cpp",0x131
                        ,ASSERT_TYPE_ASSERT,
                        "(unsigned)( clientIndex ) < (unsigned)( (fx_maxLocalClients) )",
                        "clientIndex doesn\'t index FX_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)");
   }
-  return fx_systemCommandPool + param_1;
+  return fx_systemCommandPool + clientIndex;
 }
 
 
@@ -461,12 +461,12 @@ FxSystemCommand * __cdecl FX_GetSystemCommand(int param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-int __cdecl FX_IsSystemInit(LocalClientNum_t param_1)
+int __cdecl FX_IsSystemInit(LocalClientNum_t clientIndex)
 
 {
-  if (((-1 < (int)param_1) && ((int)param_1 < fx_maxLocalClients)) &&
+  if (((-1 < (int)clientIndex) && ((int)clientIndex < fx_maxLocalClients)) &&
      (fx_systemPool != (FxSystem *)0x0)) {
-    return fx_systemPool[(int)param_1].systemFlags & 0x10;
+    return fx_systemPool[(int)clientIndex].systemFlags & 0x10;
   }
   return 0;
 }

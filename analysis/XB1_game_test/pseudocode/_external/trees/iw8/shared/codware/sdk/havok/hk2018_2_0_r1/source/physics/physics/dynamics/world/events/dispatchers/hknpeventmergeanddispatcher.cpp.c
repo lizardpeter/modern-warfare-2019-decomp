@@ -6,10 +6,10 @@
 
 hknpEventMergeAndDispatcher * __thiscall
 hknpEventMergeAndDispatcher::hknpEventMergeAndDispatcher
-          (hknpEventMergeAndDispatcher *this,hknpWorldEx *param_1)
+          (hknpEventMergeAndDispatcher *this,hknpWorldEx *world)
 
 {
-  hknpEventDispatcher::hknpEventDispatcher((hknpEventDispatcher *)this,(hknpWorld *)param_1);
+  hknpEventDispatcher::hknpEventDispatcher((hknpEventDispatcher *)this,(hknpWorld *)world);
   this->m_raiseTriggerUpdatedEvents = false;
   this->_padding_ = (longlong)vftable;
   *(undefined8 *)&this->m_triggerEvents = 0;
@@ -26,7 +26,7 @@ hknpEventMergeAndDispatcher::hknpEventMergeAndDispatcher
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 void __thiscall
-hknpEventMergeAndDispatcher::exec(hknpEventMergeAndDispatcher *this,hkCommand *param_1)
+hknpEventMergeAndDispatcher::exec(hknpEventMergeAndDispatcher *this,hkCommand *command)
 
 {
   undefined8 *puVar1;
@@ -34,75 +34,75 @@ hknpEventMergeAndDispatcher::exec(hknpEventMergeAndDispatcher *this,hkCommand *p
   int iVar3;
   int iVar4;
   int iVar5;
-  uint uVar8;
+  uint uVar7;
   ushort uVar6;
-  hkMemoryAllocator *phVar7;
-  longlong lVar9;
-  int *piVar10;
-  ulonglong uVar11;
-  uint uVar12;
-  ulonglong uVar13;
-  int iVar14;
-  uchar *puVar15;
+  hkMemoryAllocator *mem;
+  longlong lVar8;
+  int *piVar9;
+  ulonglong uVar10;
+  uint uVar11;
+  ulonglong uVar12;
+  int iVar13;
+  uchar *puVar14;
   undefined1 auStack_68 [32];
   hknpEventHandlerInput local_48;
   ulonglong local_20;
   
   local_20 = __security_cookie ^ (ulonglong)auStack_68;
-  if (param_1->m_secondaryType == 0) {
-    iVar14 = -1;
-    if (param_1[3].m_filterBits == '\0') {
-      iVar14 = 1;
+  if (command->m_secondaryType == 0) {
+    iVar13 = -1;
+    if (command[3].m_filterBits == '\0') {
+      iVar13 = 1;
     }
     iVar2 = *(int *)&(this->m_triggerEvents).field_0x8;
-    uVar11 = 0;
+    uVar10 = 0;
     if (0 < iVar2) {
-      iVar3._0_1_ = param_1[1].m_filterBits;
-      iVar3._1_1_ = param_1[1].m_primaryType;
-      iVar3._2_2_ = param_1[1].m_secondaryType;
-      piVar10 = (int *)(*(longlong *)&this->m_triggerEvents + 0xc);
-      uVar13 = uVar11;
+      iVar3._0_1_ = command[1].m_filterBits;
+      iVar3._1_1_ = command[1].m_primaryType;
+      iVar3._2_2_ = command[1].m_secondaryType;
+      piVar9 = (int *)(*(longlong *)&this->m_triggerEvents + 0xc);
+      uVar12 = uVar10;
       do {
-        if ((((piVar10[-1] == iVar3) &&
-             (iVar4._0_2_ = param_1[2].m_sizePaddedTo16, iVar4._2_1_ = param_1[2].m_filterBits,
-             iVar4._3_1_ = param_1[2].m_primaryType, *piVar10 == iVar4)) &&
-            (iVar5._0_2_ = param_1[4].m_sizePaddedTo16, iVar5._2_1_ = param_1[4].m_filterBits,
-            iVar5._3_1_ = param_1[4].m_primaryType, piVar10[3] == iVar5)) &&
-           (piVar10[4] == *(int *)&param_1[4].m_secondaryType)) {
-          piVar10 = (int *)(*(longlong *)&this->m_triggerEvents + 0x20 +
-                           (longlong)(int)uVar13 * 0x24);
-          *piVar10 = *piVar10 + iVar14;
+        if ((((piVar9[-1] == iVar3) &&
+             (iVar4._0_2_ = command[2].m_sizePaddedTo16, iVar4._2_1_ = command[2].m_filterBits,
+             iVar4._3_1_ = command[2].m_primaryType, *piVar9 == iVar4)) &&
+            (iVar5._0_2_ = command[4].m_sizePaddedTo16, iVar5._2_1_ = command[4].m_filterBits,
+            iVar5._3_1_ = command[4].m_primaryType, piVar9[3] == iVar5)) &&
+           (piVar9[4] == *(int *)&command[4].m_secondaryType)) {
+          piVar9 = (int *)(*(longlong *)&this->m_triggerEvents + 0x20 + (longlong)(int)uVar12 * 0x24
+                          );
+          *piVar9 = *piVar9 + iVar13;
           return;
         }
-        uVar13 = (ulonglong)((int)uVar13 + 1);
-        uVar11 = uVar11 + 1;
-        piVar10 = piVar10 + 9;
-      } while ((longlong)uVar11 < (longlong)iVar2);
+        uVar12 = (ulonglong)((int)uVar12 + 1);
+        uVar10 = uVar10 + 1;
+        piVar9 = piVar9 + 9;
+      } while ((longlong)uVar10 < (longlong)iVar2);
     }
-    local_48.m_world = *(hknpWorld **)param_1;
-    local_48.m_solverData = *(hknpSolverData **)&param_1[1].m_filterBits;
-    local_48.m_commandWriter = *(Writer **)&param_1[2].m_secondaryType;
-    local_48.m_simulationThreadContext = *(hknpSimulationThreadContext **)(param_1 + 4);
-    phVar7 = hkMemHeapAllocator();
-    uVar8 = *(uint *)&(this->m_triggerEvents).field_0x8;
-    if (uVar8 == (*(uint *)&(this->m_triggerEvents).field_0xc & 0x3fffffff)) {
-      hkArrayUtil::_reserveMore(phVar7,&this->m_triggerEvents,0x24);
-      uVar8 = *(uint *)&(this->m_triggerEvents).field_0x8;
+    local_48.m_world = *(hknpWorld **)command;
+    local_48.m_solverData = *(hknpSolverData **)&command[1].m_filterBits;
+    local_48.m_commandWriter = *(Writer **)&command[2].m_secondaryType;
+    local_48.m_simulationThreadContext = *(hknpSimulationThreadContext **)(command + 4);
+    mem = hkMemHeapAllocator();
+    uVar7 = *(uint *)&(this->m_triggerEvents).field_0x8;
+    if (uVar7 == (*(uint *)&(this->m_triggerEvents).field_0xc & 0x3fffffff)) {
+      hkArrayUtil::_reserveMore(mem,&this->m_triggerEvents,0x24);
+      uVar7 = *(uint *)&(this->m_triggerEvents).field_0x8;
     }
-    puVar1 = (undefined8 *)(*(longlong *)&this->m_triggerEvents + (longlong)(int)uVar8 * 0x24);
+    puVar1 = (undefined8 *)(*(longlong *)&this->m_triggerEvents + (longlong)(int)uVar7 * 0x24);
     if (puVar1 != (undefined8 *)0x0) {
       *puVar1 = local_48.m_world;
       puVar1[1] = local_48.m_solverData;
       puVar1[2] = local_48.m_commandWriter;
       puVar1[3] = local_48.m_simulationThreadContext;
-      *(int *)(puVar1 + 4) = iVar14;
-      uVar8 = *(uint *)&(this->m_triggerEvents).field_0x8;
+      *(int *)(puVar1 + 4) = iVar13;
+      uVar7 = *(uint *)&(this->m_triggerEvents).field_0x8;
     }
-    *(uint *)&(this->m_triggerEvents).field_0x8 = uVar8 + 1;
+    *(uint *)&(this->m_triggerEvents).field_0x8 = uVar7 + 1;
   }
   else {
     local_48.m_world = (hknpWorld *)this->_padding_;
-    uVar11 = 0;
+    uVar10 = 0;
     local_48.m_solverData = (hknpSolverData *)this->_padding_;
     local_48.m_commandWriter = (Writer *)this->_padding_;
     local_48.m_simulationThreadContext = (hknpSimulationThreadContext *)this->_padding_;
@@ -110,72 +110,72 @@ hknpEventMergeAndDispatcher::exec(hknpEventMergeAndDispatcher *this,hkCommand *p
     uVar6 = (ushort)this->_padding_;
     local_48.m_bodiesAreReversed = 0;
     if (uVar6 != 0xffff) {
-      lVar9 = this->_padding_;
+      lVar8 = this->_padding_;
       do {
-        uVar13 = (ulonglong)uVar6;
-        if (param_1->m_secondaryType == *(ushort *)(lVar9 + 2 + uVar13 * 0x10)) {
+        uVar12 = (ulonglong)uVar6;
+        if (command->m_secondaryType == *(ushort *)(lVar8 + 2 + uVar12 * 0x10)) {
           hkSignal2<hknpEventHandlerInput_const_&,hknpEvent_const_&>::fire
                     ((hkSignal2<hknpEventHandlerInput_const_&,hknpEvent_const_&> *)
-                     (lVar9 + uVar13 * 0x10 + 8),&local_48,(hknpEvent *)param_1);
-          lVar9 = this->_padding_;
+                     (lVar8 + uVar12 * 0x10 + 8),&local_48,(hknpEvent *)command);
+          lVar8 = this->_padding_;
         }
-        uVar6 = *(ushort *)(lVar9 + uVar13 * 0x10);
+        uVar6 = *(ushort *)(lVar8 + uVar12 * 0x10);
       } while (uVar6 != 0xffff);
     }
-    if (param_1->m_secondaryType < 0xc) {
-      puVar15 = &param_1[1].m_filterBits;
-      uVar13 = uVar11;
+    if (command->m_secondaryType < 0xc) {
+      puVar14 = &command[1].m_filterBits;
+      uVar12 = uVar10;
       do {
-        uVar8 = *(uint *)puVar15 & 0xffffff;
-        uVar12 = (uint)uVar13;
-        if (((uVar8 != 0xffffff) && (uVar8 < (uint)this->_padding_)) &&
-           (uVar6 = *(ushort *)(this->_padding_ + (ulonglong)(*(uint *)puVar15 & 0xffffff) * 2),
-           local_48.m_bodiesAreReversed = uVar12, uVar6 != 0xffff)) {
-          lVar9 = this->_padding_;
+        uVar7 = *(uint *)puVar14 & 0xffffff;
+        uVar11 = (uint)uVar12;
+        if (((uVar7 != 0xffffff) && (uVar7 < (uint)this->_padding_)) &&
+           (uVar6 = *(ushort *)(this->_padding_ + (ulonglong)(*(uint *)puVar14 & 0xffffff) * 2),
+           local_48.m_bodiesAreReversed = uVar11, uVar6 != 0xffff)) {
+          lVar8 = this->_padding_;
           do {
-            uVar13 = (ulonglong)uVar6;
-            if (param_1->m_secondaryType == *(ushort *)(lVar9 + 2 + uVar13 * 0x10)) {
+            uVar12 = (ulonglong)uVar6;
+            if (command->m_secondaryType == *(ushort *)(lVar8 + 2 + uVar12 * 0x10)) {
               hkSignal2<hknpEventHandlerInput_const_&,hknpEvent_const_&>::fire
                         ((hkSignal2<hknpEventHandlerInput_const_&,hknpEvent_const_&> *)
-                         (lVar9 + uVar13 * 0x10 + 8),&local_48,(hknpEvent *)param_1);
-              lVar9 = this->_padding_;
+                         (lVar8 + uVar12 * 0x10 + 8),&local_48,(hknpEvent *)command);
+              lVar8 = this->_padding_;
             }
-            uVar6 = *(ushort *)(lVar9 + uVar13 * 0x10);
+            uVar6 = *(ushort *)(lVar8 + uVar12 * 0x10);
           } while (uVar6 != 0xffff);
         }
-        uVar13 = (ulonglong)(uVar12 + 1);
-        puVar15 = puVar15 + 4;
-      } while ((int)(uVar12 + 1) < 2);
+        uVar12 = (ulonglong)(uVar11 + 1);
+        puVar14 = puVar14 + 4;
+      } while ((int)(uVar11 + 1) < 2);
     }
-    else if (((ushort)(param_1->m_secondaryType - 0xd) < 0xc) &&
-            (uVar8._0_1_ = param_1[1].m_filterBits, uVar8._1_1_ = param_1[1].m_primaryType,
-            uVar8._2_2_ = param_1[1].m_secondaryType, (uVar8 & 0xffffff) < (uint)this->_padding_)) {
+    else if (((ushort)(command->m_secondaryType - 0xd) < 0xc) &&
+            (uVar7._0_1_ = command[1].m_filterBits, uVar7._1_1_ = command[1].m_primaryType,
+            uVar7._2_2_ = command[1].m_secondaryType, (uVar7 & 0xffffff) < (uint)this->_padding_)) {
       local_48.m_bodiesAreReversed = 0;
-      uVar6 = *(ushort *)(this->_padding_ + (ulonglong)(uVar8 & 0xffffff) * 2);
+      uVar6 = *(ushort *)(this->_padding_ + (ulonglong)(uVar7 & 0xffffff) * 2);
       if (uVar6 != 0xffff) {
-        lVar9 = this->_padding_;
+        lVar8 = this->_padding_;
         do {
-          uVar13 = (ulonglong)uVar6;
-          if (param_1->m_secondaryType == *(ushort *)(lVar9 + 2 + uVar13 * 0x10)) {
+          uVar12 = (ulonglong)uVar6;
+          if (command->m_secondaryType == *(ushort *)(lVar8 + 2 + uVar12 * 0x10)) {
             hkSignal2<hknpEventHandlerInput_const_&,hknpEvent_const_&>::fire
                       ((hkSignal2<hknpEventHandlerInput_const_&,hknpEvent_const_&> *)
-                       (lVar9 + uVar13 * 0x10 + 8),&local_48,(hknpEvent *)param_1);
-            lVar9 = this->_padding_;
+                       (lVar8 + uVar12 * 0x10 + 8),&local_48,(hknpEvent *)command);
+            lVar8 = this->_padding_;
           }
-          uVar6 = *(ushort *)(lVar9 + uVar13 * 0x10);
+          uVar6 = *(ushort *)(lVar8 + uVar12 * 0x10);
         } while (uVar6 != 0xffff);
       }
     }
     *(undefined1 *)((longlong)&this->_padding_ + 2) = 0;
-    uVar13 = uVar11;
+    uVar12 = uVar10;
     if (0 < (int)this->_padding_) {
       do {
         hknpEventDispatcher::freeEntries
-                  ((hknpEventDispatcher *)this,*(ushort *)(uVar11 + this->_padding_));
-        uVar8 = (int)uVar13 + 1;
-        uVar11 = uVar11 + 2;
-        uVar13 = (ulonglong)uVar8;
-      } while ((int)uVar8 < (int)this->_padding_);
+                  ((hknpEventDispatcher *)this,*(ushort *)(uVar10 + this->_padding_));
+        uVar7 = (int)uVar12 + 1;
+        uVar10 = uVar10 + 2;
+        uVar12 = (ulonglong)uVar7;
+      } while ((int)uVar7 < (int)this->_padding_);
     }
     *(undefined4 *)&this->_padding_ = 0;
   }
@@ -197,14 +197,14 @@ void __thiscall hknpEventMergeAndDispatcher::flushRemainingEvents(hknpEventMerge
   uint uVar5;
   ulonglong uVar6;
   ulonglong uVar7;
-  hknpEvent *phVar8;
-  ulonglong uVar9;
-  uint *puVar10;
-  ulonglong uVar11;
+  hknpEvent *p1;
+  ulonglong uVar8;
+  uint *puVar9;
+  ulonglong uVar10;
   hknpEventHandlerInput local_58;
   
   uVar6 = 0;
-  uVar11 = uVar6;
+  uVar10 = uVar6;
   if (*(int *)&(this->m_triggerEvents).field_0x8 < 1) {
     *(undefined4 *)&(this->m_triggerEvents).field_0x8 = 0;
     return;
@@ -212,22 +212,22 @@ void __thiscall hknpEventMergeAndDispatcher::flushRemainingEvents(hknpEventMerge
   do {
     uVar5 = 0;
     lVar4 = *(longlong *)&this->m_triggerEvents;
-    iVar1 = *(int *)(uVar11 + 0x20 + lVar4);
+    iVar1 = *(int *)(uVar10 + 0x20 + lVar4);
     if (iVar1 < 1) {
       if (iVar1 < 0) {
-        *(undefined1 *)(uVar11 + 0x14 + lVar4) = 1;
+        *(undefined1 *)(uVar10 + 0x14 + lVar4) = 1;
         goto LAB_142f7be7e;
       }
       if (this->m_raiseTriggerUpdatedEvents != false) {
-        *(undefined1 *)(uVar11 + 0x14 + lVar4) = 2;
+        *(undefined1 *)(uVar10 + 0x14 + lVar4) = 2;
         goto LAB_142f7be7e;
       }
     }
     else {
-      *(undefined1 *)(uVar11 + 0x14 + lVar4) = 0;
+      *(undefined1 *)(uVar10 + 0x14 + lVar4) = 0;
 LAB_142f7be7e:
       local_58.m_world = (hknpWorld *)this->_padding_;
-      phVar8 = (hknpEvent *)(*(longlong *)&this->m_triggerEvents + uVar11);
+      p1 = (hknpEvent *)(*(longlong *)&this->m_triggerEvents + uVar10);
       local_58.m_solverData = (hknpSolverData *)this->_padding_;
       local_58.m_commandWriter = (Writer *)this->_padding_;
       local_58.m_simulationThreadContext = (hknpSimulationThreadContext *)this->_padding_;
@@ -237,74 +237,74 @@ LAB_142f7be7e:
       if (uVar2 != 0xffff) {
         lVar4 = this->_padding_;
         do {
-          uVar9 = (ulonglong)uVar2;
-          if (*(short *)&phVar8->field_0x4 == *(short *)(lVar4 + 2 + uVar9 * 0x10)) {
+          uVar8 = (ulonglong)uVar2;
+          if (*(short *)&p1->field_0x4 == *(short *)(lVar4 + 2 + uVar8 * 0x10)) {
             hkSignal2<hknpEventHandlerInput_const_&,hknpEvent_const_&>::fire
                       ((hkSignal2<hknpEventHandlerInput_const_&,hknpEvent_const_&> *)
-                       (lVar4 + uVar9 * 0x10 + 8),&local_58,phVar8);
+                       (lVar4 + uVar8 * 0x10 + 8),&local_58,p1);
             lVar4 = this->_padding_;
           }
-          uVar2 = *(ushort *)(lVar4 + uVar9 * 0x10);
+          uVar2 = *(ushort *)(lVar4 + uVar8 * 0x10);
         } while (uVar2 != 0xffff);
       }
-      if (*(ushort *)&phVar8->field_0x4 < 0xc) {
-        puVar10 = (uint *)&phVar8[1].field_0x2;
+      if (*(ushort *)&p1->field_0x4 < 0xc) {
+        puVar9 = (uint *)&p1[1].field_0x2;
         do {
-          uVar3 = *puVar10 & 0xffffff;
+          uVar3 = *puVar9 & 0xffffff;
           if (((uVar3 != 0xffffff) && (uVar3 < (uint)this->_padding_)) &&
-             (uVar2 = *(ushort *)(this->_padding_ + (ulonglong)(*puVar10 & 0xffffff) * 2),
+             (uVar2 = *(ushort *)(this->_padding_ + (ulonglong)(*puVar9 & 0xffffff) * 2),
              local_58.m_bodiesAreReversed = uVar5, uVar2 != 0xffff)) {
             lVar4 = this->_padding_;
             do {
-              uVar9 = (ulonglong)uVar2;
-              if (*(short *)&phVar8->field_0x4 == *(short *)(lVar4 + 2 + uVar9 * 0x10)) {
+              uVar8 = (ulonglong)uVar2;
+              if (*(short *)&p1->field_0x4 == *(short *)(lVar4 + 2 + uVar8 * 0x10)) {
                 hkSignal2<hknpEventHandlerInput_const_&,hknpEvent_const_&>::fire
                           ((hkSignal2<hknpEventHandlerInput_const_&,hknpEvent_const_&> *)
-                           (lVar4 + uVar9 * 0x10 + 8),&local_58,phVar8);
+                           (lVar4 + uVar8 * 0x10 + 8),&local_58,p1);
                 lVar4 = this->_padding_;
               }
-              uVar2 = *(ushort *)(lVar4 + uVar9 * 0x10);
+              uVar2 = *(ushort *)(lVar4 + uVar8 * 0x10);
             } while (uVar2 != 0xffff);
           }
           uVar5 = uVar5 + 1;
-          puVar10 = puVar10 + 1;
+          puVar9 = puVar9 + 1;
         } while ((int)uVar5 < 2);
       }
-      else if (((ushort)(*(ushort *)&phVar8->field_0x4 - 0xd) < 0xc) &&
-              (uVar5 = *(uint *)&phVar8[1].field_0x2 & 0xffffff, uVar5 < (uint)this->_padding_)) {
+      else if (((ushort)(*(ushort *)&p1->field_0x4 - 0xd) < 0xc) &&
+              (uVar5 = *(uint *)&p1[1].field_0x2 & 0xffffff, uVar5 < (uint)this->_padding_)) {
         local_58.m_bodiesAreReversed = 0;
         uVar2 = *(ushort *)(this->_padding_ + (ulonglong)uVar5 * 2);
         if (uVar2 != 0xffff) {
           lVar4 = this->_padding_;
           do {
-            uVar9 = (ulonglong)uVar2;
-            if (*(short *)&phVar8->field_0x4 == *(short *)(lVar4 + 2 + uVar9 * 0x10)) {
+            uVar8 = (ulonglong)uVar2;
+            if (*(short *)&p1->field_0x4 == *(short *)(lVar4 + 2 + uVar8 * 0x10)) {
               hkSignal2<hknpEventHandlerInput_const_&,hknpEvent_const_&>::fire
                         ((hkSignal2<hknpEventHandlerInput_const_&,hknpEvent_const_&> *)
-                         (lVar4 + uVar9 * 0x10 + 8),&local_58,phVar8);
+                         (lVar4 + uVar8 * 0x10 + 8),&local_58,p1);
               lVar4 = this->_padding_;
             }
-            uVar2 = *(ushort *)(lVar4 + uVar9 * 0x10);
+            uVar2 = *(ushort *)(lVar4 + uVar8 * 0x10);
           } while (uVar2 != 0xffff);
         }
       }
       uVar7 = 0;
       *(undefined1 *)((longlong)&this->_padding_ + 2) = 0;
-      uVar9 = uVar7;
+      uVar8 = uVar7;
       if (0 < (int)this->_padding_) {
         do {
           hknpEventDispatcher::freeEntries
-                    ((hknpEventDispatcher *)this,*(ushort *)(uVar9 + this->_padding_));
+                    ((hknpEventDispatcher *)this,*(ushort *)(uVar8 + this->_padding_));
           uVar5 = (int)uVar7 + 1;
           uVar7 = (ulonglong)uVar5;
-          uVar9 = uVar9 + 2;
+          uVar8 = uVar8 + 2;
         } while ((int)uVar5 < (int)this->_padding_);
       }
       *(undefined4 *)&this->_padding_ = 0;
     }
     uVar5 = (int)uVar6 + 1;
     uVar6 = (ulonglong)uVar5;
-    uVar11 = uVar11 + 0x24;
+    uVar10 = uVar10 + 0x24;
     if (*(int *)&(this->m_triggerEvents).field_0x8 <= (int)uVar5) {
       *(undefined4 *)&(this->m_triggerEvents).field_0x8 = 0;
       return;

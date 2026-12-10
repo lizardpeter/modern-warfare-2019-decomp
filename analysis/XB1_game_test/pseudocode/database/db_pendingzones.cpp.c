@@ -27,7 +27,7 @@ void __thiscall DB_PendingList::CheckSizeForAdd(DB_PendingList *this)
 // 140C1B6A0  AddTail  (database/db_pendingzones.cpp:50)
 
 void __thiscall
-DB_PendingList::AddTail(DB_PendingList *this,DB_PendingZoneInfo *param_1,bool param_2)
+DB_PendingList::AddTail(DB_PendingList *this,DB_PendingZoneInfo *pendingInfo,bool wasUnpaused)
 
 {
   undefined1 *puVar1;
@@ -52,24 +52,24 @@ DB_PendingList::AddTail(DB_PendingList *this,DB_PendingZoneInfo *param_1,bool pa
   undefined4 local_18;
   
   CheckSizeForAdd(this);
-  uVar4 = *(undefined8 *)(param_1->parentZoneName + 0x20);
-  uVar5 = *(undefined8 *)(param_1->parentZoneName + 0x28);
-  uVar6 = *(undefined8 *)(param_1->parentZoneName + 0x30);
-  uVar7 = *(undefined8 *)(param_1->parentZoneName + 0x38);
-  uVar8 = *(undefined8 *)param_1->fastfileName;
-  uVar9 = *(undefined8 *)(param_1->fastfileName + 8);
-  uVar10 = *(undefined8 *)(param_1->fastfileName + 0x10);
-  uVar11 = *(undefined8 *)(param_1->fastfileName + 0x18);
-  uVar12 = *(undefined8 *)(param_1->parentZoneName + 8);
-  uVar13 = *(undefined8 *)(param_1->parentZoneName + 0x10);
-  uVar14 = *(undefined8 *)(param_1->parentZoneName + 0x18);
-  uVar15 = *(undefined8 *)(param_1->fastfileName + 0x20);
-  uVar16 = *(undefined8 *)(param_1->fastfileName + 0x28);
-  uVar17 = *(undefined8 *)(param_1->fastfileName + 0x30);
-  uVar18 = *(undefined8 *)(param_1->fastfileName + 0x38);
-  uVar2 = *(undefined8 *)&param_1->flags;
-  uVar3 = *(undefined8 *)&param_1->isBaseMap;
-  local_18 = CONCAT31(local_18._1_3_,param_2);
+  uVar4 = *(undefined8 *)(pendingInfo->parentZoneName + 0x20);
+  uVar5 = *(undefined8 *)(pendingInfo->parentZoneName + 0x28);
+  uVar6 = *(undefined8 *)(pendingInfo->parentZoneName + 0x30);
+  uVar7 = *(undefined8 *)(pendingInfo->parentZoneName + 0x38);
+  uVar8 = *(undefined8 *)pendingInfo->fastfileName;
+  uVar9 = *(undefined8 *)(pendingInfo->fastfileName + 8);
+  uVar10 = *(undefined8 *)(pendingInfo->fastfileName + 0x10);
+  uVar11 = *(undefined8 *)(pendingInfo->fastfileName + 0x18);
+  uVar12 = *(undefined8 *)(pendingInfo->parentZoneName + 8);
+  uVar13 = *(undefined8 *)(pendingInfo->parentZoneName + 0x10);
+  uVar14 = *(undefined8 *)(pendingInfo->parentZoneName + 0x18);
+  uVar15 = *(undefined8 *)(pendingInfo->fastfileName + 0x20);
+  uVar16 = *(undefined8 *)(pendingInfo->fastfileName + 0x28);
+  uVar17 = *(undefined8 *)(pendingInfo->fastfileName + 0x30);
+  uVar18 = *(undefined8 *)(pendingInfo->fastfileName + 0x38);
+  uVar2 = *(undefined8 *)&pendingInfo->flags;
+  uVar3 = *(undefined8 *)&pendingInfo->isBaseMap;
+  local_18 = CONCAT31(local_18._1_3_,wasUnpaused);
   if (0x7a3 < *(ulonglong *)&(this->m_list).field_0x46ad0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",0xbe,
@@ -77,7 +77,7 @@ DB_PendingList::AddTail(DB_PendingList *this,DB_PendingZoneInfo *param_1,bool pa
   }
   puVar19 = (undefined8 *)
             (&(this->m_list).field_0x0 + *(longlong *)&(this->m_list).field_0x46ad0 * 0x94);
-  *puVar19 = *(undefined8 *)param_1->parentZoneName;
+  *puVar19 = *(undefined8 *)pendingInfo->parentZoneName;
   puVar19[1] = uVar12;
   puVar19[2] = uVar13;
   puVar19[3] = uVar14;
@@ -106,7 +106,7 @@ DB_PendingList::AddTail(DB_PendingList *this,DB_PendingZoneInfo *param_1,bool pa
 
 /* WARNING: Type propagation algorithm not settling */
 
-void __thiscall DB_PendingList::AddHead(DB_PendingList *this,DB_PendingZoneInfo *param_1)
+void __thiscall DB_PendingList::AddHead(DB_PendingList *this,DB_PendingZoneInfo *pendingInfo)
 
 {
   undefined8 uVar1;
@@ -251,140 +251,140 @@ void __thiscall DB_PendingList::AddHead(DB_PendingList *this,DB_PendingZoneInfo 
   uint local_18;
   
   CheckSizeForAdd(this);
-  cVar5 = param_1->parentZoneName[0];
-  cVar6 = param_1->parentZoneName[1];
-  cVar7 = param_1->parentZoneName[2];
-  cVar8 = param_1->parentZoneName[3];
-  cVar9 = param_1->parentZoneName[4];
-  cVar10 = param_1->parentZoneName[5];
-  cVar11 = param_1->parentZoneName[6];
-  cVar12 = param_1->parentZoneName[7];
-  cVar13 = param_1->parentZoneName[8];
-  cVar14 = param_1->parentZoneName[9];
-  cVar15 = param_1->parentZoneName[10];
-  cVar16 = param_1->parentZoneName[0xb];
-  cVar17 = param_1->parentZoneName[0xc];
-  cVar18 = param_1->parentZoneName[0xd];
-  cVar19 = param_1->parentZoneName[0xe];
-  cVar20 = param_1->parentZoneName[0xf];
-  cVar21 = param_1->parentZoneName[0x10];
-  cVar22 = param_1->parentZoneName[0x11];
-  cVar23 = param_1->parentZoneName[0x12];
-  cVar24 = param_1->parentZoneName[0x13];
-  cVar25 = param_1->parentZoneName[0x14];
-  cVar26 = param_1->parentZoneName[0x15];
-  cVar27 = param_1->parentZoneName[0x16];
-  cVar28 = param_1->parentZoneName[0x17];
-  cVar29 = param_1->parentZoneName[0x18];
-  cVar30 = param_1->parentZoneName[0x19];
-  cVar31 = param_1->parentZoneName[0x1a];
-  cVar32 = param_1->parentZoneName[0x1b];
-  cVar33 = param_1->parentZoneName[0x1c];
-  cVar34 = param_1->parentZoneName[0x1d];
-  cVar35 = param_1->parentZoneName[0x1e];
-  cVar36 = param_1->parentZoneName[0x1f];
-  cVar37 = param_1->parentZoneName[0x20];
-  cVar38 = param_1->parentZoneName[0x21];
-  cVar39 = param_1->parentZoneName[0x22];
-  cVar40 = param_1->parentZoneName[0x23];
-  cVar41 = param_1->parentZoneName[0x24];
-  cVar42 = param_1->parentZoneName[0x25];
-  cVar43 = param_1->parentZoneName[0x26];
-  cVar44 = param_1->parentZoneName[0x27];
-  cVar45 = param_1->parentZoneName[0x28];
-  cVar46 = param_1->parentZoneName[0x29];
-  cVar47 = param_1->parentZoneName[0x2a];
-  cVar48 = param_1->parentZoneName[0x2b];
-  cVar49 = param_1->parentZoneName[0x2c];
-  cVar50 = param_1->parentZoneName[0x2d];
-  cVar51 = param_1->parentZoneName[0x2e];
-  cVar52 = param_1->parentZoneName[0x2f];
-  cVar53 = param_1->parentZoneName[0x30];
-  cVar54 = param_1->parentZoneName[0x31];
-  cVar55 = param_1->parentZoneName[0x32];
-  cVar56 = param_1->parentZoneName[0x33];
-  cVar57 = param_1->parentZoneName[0x34];
-  cVar58 = param_1->parentZoneName[0x35];
-  cVar59 = param_1->parentZoneName[0x36];
-  cVar60 = param_1->parentZoneName[0x37];
-  cVar61 = param_1->parentZoneName[0x38];
-  cVar62 = param_1->parentZoneName[0x39];
-  cVar63 = param_1->parentZoneName[0x3a];
-  cVar64 = param_1->parentZoneName[0x3b];
-  cVar65 = param_1->parentZoneName[0x3c];
-  cVar66 = param_1->parentZoneName[0x3d];
-  cVar67 = param_1->parentZoneName[0x3e];
-  cVar68 = param_1->parentZoneName[0x3f];
-  cVar69 = param_1->fastfileName[0];
-  cVar70 = param_1->fastfileName[1];
-  cVar71 = param_1->fastfileName[2];
-  cVar72 = param_1->fastfileName[3];
-  cVar73 = param_1->fastfileName[4];
-  cVar74 = param_1->fastfileName[5];
-  cVar75 = param_1->fastfileName[6];
-  cVar76 = param_1->fastfileName[7];
-  cVar77 = param_1->fastfileName[8];
-  cVar78 = param_1->fastfileName[9];
-  cVar79 = param_1->fastfileName[10];
-  cVar80 = param_1->fastfileName[0xb];
-  cVar81 = param_1->fastfileName[0xc];
-  cVar82 = param_1->fastfileName[0xd];
-  cVar83 = param_1->fastfileName[0xe];
-  cVar84 = param_1->fastfileName[0xf];
-  cVar85 = param_1->fastfileName[0x10];
-  cVar86 = param_1->fastfileName[0x11];
-  cVar87 = param_1->fastfileName[0x12];
-  cVar88 = param_1->fastfileName[0x13];
-  cVar89 = param_1->fastfileName[0x14];
-  cVar90 = param_1->fastfileName[0x15];
-  cVar91 = param_1->fastfileName[0x16];
-  cVar92 = param_1->fastfileName[0x17];
-  cVar93 = param_1->fastfileName[0x18];
-  cVar94 = param_1->fastfileName[0x19];
-  cVar95 = param_1->fastfileName[0x1a];
-  cVar96 = param_1->fastfileName[0x1b];
-  cVar97 = param_1->fastfileName[0x1c];
-  cVar98 = param_1->fastfileName[0x1d];
-  cVar99 = param_1->fastfileName[0x1e];
-  cVar100 = param_1->fastfileName[0x1f];
-  cVar101 = param_1->fastfileName[0x20];
-  cVar102 = param_1->fastfileName[0x21];
-  cVar103 = param_1->fastfileName[0x22];
-  cVar104 = param_1->fastfileName[0x23];
-  cVar105 = param_1->fastfileName[0x24];
-  cVar106 = param_1->fastfileName[0x25];
-  cVar107 = param_1->fastfileName[0x26];
-  cVar108 = param_1->fastfileName[0x27];
-  cVar109 = param_1->fastfileName[0x28];
-  cVar110 = param_1->fastfileName[0x29];
-  cVar111 = param_1->fastfileName[0x2a];
-  cVar112 = param_1->fastfileName[0x2b];
-  cVar113 = param_1->fastfileName[0x2c];
-  cVar114 = param_1->fastfileName[0x2d];
-  cVar115 = param_1->fastfileName[0x2e];
-  cVar116 = param_1->fastfileName[0x2f];
-  cVar117 = param_1->fastfileName[0x30];
-  cVar118 = param_1->fastfileName[0x31];
-  cVar119 = param_1->fastfileName[0x32];
-  cVar120 = param_1->fastfileName[0x33];
-  cVar121 = param_1->fastfileName[0x34];
-  cVar122 = param_1->fastfileName[0x35];
-  cVar123 = param_1->fastfileName[0x36];
-  cVar124 = param_1->fastfileName[0x37];
-  cVar125 = param_1->fastfileName[0x38];
-  cVar126 = param_1->fastfileName[0x39];
-  cVar127 = param_1->fastfileName[0x3a];
-  cVar128 = param_1->fastfileName[0x3b];
-  cVar129 = param_1->fastfileName[0x3c];
-  cVar130 = param_1->fastfileName[0x3d];
-  cVar131 = param_1->fastfileName[0x3e];
-  cVar132 = param_1->fastfileName[0x3f];
+  cVar5 = pendingInfo->parentZoneName[0];
+  cVar6 = pendingInfo->parentZoneName[1];
+  cVar7 = pendingInfo->parentZoneName[2];
+  cVar8 = pendingInfo->parentZoneName[3];
+  cVar9 = pendingInfo->parentZoneName[4];
+  cVar10 = pendingInfo->parentZoneName[5];
+  cVar11 = pendingInfo->parentZoneName[6];
+  cVar12 = pendingInfo->parentZoneName[7];
+  cVar13 = pendingInfo->parentZoneName[8];
+  cVar14 = pendingInfo->parentZoneName[9];
+  cVar15 = pendingInfo->parentZoneName[10];
+  cVar16 = pendingInfo->parentZoneName[0xb];
+  cVar17 = pendingInfo->parentZoneName[0xc];
+  cVar18 = pendingInfo->parentZoneName[0xd];
+  cVar19 = pendingInfo->parentZoneName[0xe];
+  cVar20 = pendingInfo->parentZoneName[0xf];
+  cVar21 = pendingInfo->parentZoneName[0x10];
+  cVar22 = pendingInfo->parentZoneName[0x11];
+  cVar23 = pendingInfo->parentZoneName[0x12];
+  cVar24 = pendingInfo->parentZoneName[0x13];
+  cVar25 = pendingInfo->parentZoneName[0x14];
+  cVar26 = pendingInfo->parentZoneName[0x15];
+  cVar27 = pendingInfo->parentZoneName[0x16];
+  cVar28 = pendingInfo->parentZoneName[0x17];
+  cVar29 = pendingInfo->parentZoneName[0x18];
+  cVar30 = pendingInfo->parentZoneName[0x19];
+  cVar31 = pendingInfo->parentZoneName[0x1a];
+  cVar32 = pendingInfo->parentZoneName[0x1b];
+  cVar33 = pendingInfo->parentZoneName[0x1c];
+  cVar34 = pendingInfo->parentZoneName[0x1d];
+  cVar35 = pendingInfo->parentZoneName[0x1e];
+  cVar36 = pendingInfo->parentZoneName[0x1f];
+  cVar37 = pendingInfo->parentZoneName[0x20];
+  cVar38 = pendingInfo->parentZoneName[0x21];
+  cVar39 = pendingInfo->parentZoneName[0x22];
+  cVar40 = pendingInfo->parentZoneName[0x23];
+  cVar41 = pendingInfo->parentZoneName[0x24];
+  cVar42 = pendingInfo->parentZoneName[0x25];
+  cVar43 = pendingInfo->parentZoneName[0x26];
+  cVar44 = pendingInfo->parentZoneName[0x27];
+  cVar45 = pendingInfo->parentZoneName[0x28];
+  cVar46 = pendingInfo->parentZoneName[0x29];
+  cVar47 = pendingInfo->parentZoneName[0x2a];
+  cVar48 = pendingInfo->parentZoneName[0x2b];
+  cVar49 = pendingInfo->parentZoneName[0x2c];
+  cVar50 = pendingInfo->parentZoneName[0x2d];
+  cVar51 = pendingInfo->parentZoneName[0x2e];
+  cVar52 = pendingInfo->parentZoneName[0x2f];
+  cVar53 = pendingInfo->parentZoneName[0x30];
+  cVar54 = pendingInfo->parentZoneName[0x31];
+  cVar55 = pendingInfo->parentZoneName[0x32];
+  cVar56 = pendingInfo->parentZoneName[0x33];
+  cVar57 = pendingInfo->parentZoneName[0x34];
+  cVar58 = pendingInfo->parentZoneName[0x35];
+  cVar59 = pendingInfo->parentZoneName[0x36];
+  cVar60 = pendingInfo->parentZoneName[0x37];
+  cVar61 = pendingInfo->parentZoneName[0x38];
+  cVar62 = pendingInfo->parentZoneName[0x39];
+  cVar63 = pendingInfo->parentZoneName[0x3a];
+  cVar64 = pendingInfo->parentZoneName[0x3b];
+  cVar65 = pendingInfo->parentZoneName[0x3c];
+  cVar66 = pendingInfo->parentZoneName[0x3d];
+  cVar67 = pendingInfo->parentZoneName[0x3e];
+  cVar68 = pendingInfo->parentZoneName[0x3f];
+  cVar69 = pendingInfo->fastfileName[0];
+  cVar70 = pendingInfo->fastfileName[1];
+  cVar71 = pendingInfo->fastfileName[2];
+  cVar72 = pendingInfo->fastfileName[3];
+  cVar73 = pendingInfo->fastfileName[4];
+  cVar74 = pendingInfo->fastfileName[5];
+  cVar75 = pendingInfo->fastfileName[6];
+  cVar76 = pendingInfo->fastfileName[7];
+  cVar77 = pendingInfo->fastfileName[8];
+  cVar78 = pendingInfo->fastfileName[9];
+  cVar79 = pendingInfo->fastfileName[10];
+  cVar80 = pendingInfo->fastfileName[0xb];
+  cVar81 = pendingInfo->fastfileName[0xc];
+  cVar82 = pendingInfo->fastfileName[0xd];
+  cVar83 = pendingInfo->fastfileName[0xe];
+  cVar84 = pendingInfo->fastfileName[0xf];
+  cVar85 = pendingInfo->fastfileName[0x10];
+  cVar86 = pendingInfo->fastfileName[0x11];
+  cVar87 = pendingInfo->fastfileName[0x12];
+  cVar88 = pendingInfo->fastfileName[0x13];
+  cVar89 = pendingInfo->fastfileName[0x14];
+  cVar90 = pendingInfo->fastfileName[0x15];
+  cVar91 = pendingInfo->fastfileName[0x16];
+  cVar92 = pendingInfo->fastfileName[0x17];
+  cVar93 = pendingInfo->fastfileName[0x18];
+  cVar94 = pendingInfo->fastfileName[0x19];
+  cVar95 = pendingInfo->fastfileName[0x1a];
+  cVar96 = pendingInfo->fastfileName[0x1b];
+  cVar97 = pendingInfo->fastfileName[0x1c];
+  cVar98 = pendingInfo->fastfileName[0x1d];
+  cVar99 = pendingInfo->fastfileName[0x1e];
+  cVar100 = pendingInfo->fastfileName[0x1f];
+  cVar101 = pendingInfo->fastfileName[0x20];
+  cVar102 = pendingInfo->fastfileName[0x21];
+  cVar103 = pendingInfo->fastfileName[0x22];
+  cVar104 = pendingInfo->fastfileName[0x23];
+  cVar105 = pendingInfo->fastfileName[0x24];
+  cVar106 = pendingInfo->fastfileName[0x25];
+  cVar107 = pendingInfo->fastfileName[0x26];
+  cVar108 = pendingInfo->fastfileName[0x27];
+  cVar109 = pendingInfo->fastfileName[0x28];
+  cVar110 = pendingInfo->fastfileName[0x29];
+  cVar111 = pendingInfo->fastfileName[0x2a];
+  cVar112 = pendingInfo->fastfileName[0x2b];
+  cVar113 = pendingInfo->fastfileName[0x2c];
+  cVar114 = pendingInfo->fastfileName[0x2d];
+  cVar115 = pendingInfo->fastfileName[0x2e];
+  cVar116 = pendingInfo->fastfileName[0x2f];
+  cVar117 = pendingInfo->fastfileName[0x30];
+  cVar118 = pendingInfo->fastfileName[0x31];
+  cVar119 = pendingInfo->fastfileName[0x32];
+  cVar120 = pendingInfo->fastfileName[0x33];
+  cVar121 = pendingInfo->fastfileName[0x34];
+  cVar122 = pendingInfo->fastfileName[0x35];
+  cVar123 = pendingInfo->fastfileName[0x36];
+  cVar124 = pendingInfo->fastfileName[0x37];
+  cVar125 = pendingInfo->fastfileName[0x38];
+  cVar126 = pendingInfo->fastfileName[0x39];
+  cVar127 = pendingInfo->fastfileName[0x3a];
+  cVar128 = pendingInfo->fastfileName[0x3b];
+  cVar129 = pendingInfo->fastfileName[0x3c];
+  cVar130 = pendingInfo->fastfileName[0x3d];
+  cVar131 = pendingInfo->fastfileName[0x3e];
+  cVar132 = pendingInfo->fastfileName[0x3f];
   local_18 = local_18 & 0xffffff00;
-  uVar133 = param_1->flags;
-  uVar134 = param_1->priority;
-  bVar135 = param_1->isBaseMap;
-  uVar136 = *(undefined3 *)&param_1->field_0x89;
-  DVar137 = param_1->failureMode;
+  uVar133 = pendingInfo->flags;
+  uVar134 = pendingInfo->priority;
+  bVar135 = pendingInfo->isBaseMap;
+  uVar136 = *(undefined3 *)&pendingInfo->field_0x89;
+  DVar137 = pendingInfo->failureMode;
   if (*(longlong *)&(this->m_list).field_0x46ad0 == 0x7a4) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",0x11c,
@@ -610,7 +610,8 @@ void __thiscall DB_PendingList::AddHead(DB_PendingList *this,DB_PendingZoneInfo 
 
 bool __thiscall
 DB_PendingList::TryGetNextByZone
-          (DB_PendingList *this,DB_PendingZoneInfo *param_1,DB_FastfileInfo *param_2,uint param_3)
+          (DB_PendingList *this,DB_PendingZoneInfo *outZoneInfo,DB_FastfileInfo *zoneInfo,
+          uint zoneCount)
 
 {
   undefined1 *puVar1;
@@ -659,7 +660,7 @@ DB_PendingList::TryGetNextByZone
   DB_PendingList *pDVar44;
   DB_PendingList *pDVar45;
   
-  if (param_2 == (DB_FastfileInfo *)0x0) {
+  if (zoneInfo == (DB_FastfileInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_pendingzones.cpp",0x5a,
                        ASSERT_TYPE_ASSERT,"(zoneInfo)","%s");
@@ -669,10 +670,10 @@ DB_PendingList::TryGetNextByZone
               (&(this->m_list).field_0x0 + *(longlong *)&(this->m_list).field_0x46ad0 * 0x94)) {
     do {
       uVar42 = 0;
-      if (param_3 != 0) {
+      if (zoneCount != 0) {
         do {
           bVar40 = DB_Zones_FastfileInfoMatches
-                             (param_2 + uVar42,*(uint *)&(pDVar44->m_list).field_0x80,
+                             (zoneInfo + uVar42,*(uint *)&(pDVar44->m_list).field_0x80,
                               (char *)pDVar44);
           if (bVar40) {
             uVar6 = (pDVar44->m_list).field_0x1;
@@ -706,38 +707,38 @@ DB_PendingList::TryGetNextByZone
             uVar34 = (pDVar44->m_list).field_0x1d;
             uVar35 = (pDVar44->m_list).field_0x1e;
             uVar36 = (pDVar44->m_list).field_0x1f;
-            param_1->parentZoneName[0] = (pDVar44->m_list).field_0x0;
-            param_1->parentZoneName[1] = uVar6;
-            param_1->parentZoneName[2] = uVar7;
-            param_1->parentZoneName[3] = uVar8;
-            param_1->parentZoneName[4] = uVar9;
-            param_1->parentZoneName[5] = uVar10;
-            param_1->parentZoneName[6] = uVar11;
-            param_1->parentZoneName[7] = uVar12;
-            param_1->parentZoneName[8] = uVar13;
-            param_1->parentZoneName[9] = uVar14;
-            param_1->parentZoneName[10] = uVar15;
-            param_1->parentZoneName[0xb] = uVar16;
-            param_1->parentZoneName[0xc] = uVar17;
-            param_1->parentZoneName[0xd] = uVar18;
-            param_1->parentZoneName[0xe] = uVar19;
-            param_1->parentZoneName[0xf] = uVar20;
-            param_1->parentZoneName[0x10] = uVar21;
-            param_1->parentZoneName[0x11] = uVar22;
-            param_1->parentZoneName[0x12] = uVar23;
-            param_1->parentZoneName[0x13] = uVar24;
-            param_1->parentZoneName[0x14] = uVar25;
-            param_1->parentZoneName[0x15] = uVar26;
-            param_1->parentZoneName[0x16] = uVar27;
-            param_1->parentZoneName[0x17] = uVar28;
-            param_1->parentZoneName[0x18] = uVar29;
-            param_1->parentZoneName[0x19] = uVar30;
-            param_1->parentZoneName[0x1a] = uVar31;
-            param_1->parentZoneName[0x1b] = uVar32;
-            param_1->parentZoneName[0x1c] = uVar33;
-            param_1->parentZoneName[0x1d] = uVar34;
-            param_1->parentZoneName[0x1e] = uVar35;
-            param_1->parentZoneName[0x1f] = uVar36;
+            outZoneInfo->parentZoneName[0] = (pDVar44->m_list).field_0x0;
+            outZoneInfo->parentZoneName[1] = uVar6;
+            outZoneInfo->parentZoneName[2] = uVar7;
+            outZoneInfo->parentZoneName[3] = uVar8;
+            outZoneInfo->parentZoneName[4] = uVar9;
+            outZoneInfo->parentZoneName[5] = uVar10;
+            outZoneInfo->parentZoneName[6] = uVar11;
+            outZoneInfo->parentZoneName[7] = uVar12;
+            outZoneInfo->parentZoneName[8] = uVar13;
+            outZoneInfo->parentZoneName[9] = uVar14;
+            outZoneInfo->parentZoneName[10] = uVar15;
+            outZoneInfo->parentZoneName[0xb] = uVar16;
+            outZoneInfo->parentZoneName[0xc] = uVar17;
+            outZoneInfo->parentZoneName[0xd] = uVar18;
+            outZoneInfo->parentZoneName[0xe] = uVar19;
+            outZoneInfo->parentZoneName[0xf] = uVar20;
+            outZoneInfo->parentZoneName[0x10] = uVar21;
+            outZoneInfo->parentZoneName[0x11] = uVar22;
+            outZoneInfo->parentZoneName[0x12] = uVar23;
+            outZoneInfo->parentZoneName[0x13] = uVar24;
+            outZoneInfo->parentZoneName[0x14] = uVar25;
+            outZoneInfo->parentZoneName[0x15] = uVar26;
+            outZoneInfo->parentZoneName[0x16] = uVar27;
+            outZoneInfo->parentZoneName[0x17] = uVar28;
+            outZoneInfo->parentZoneName[0x18] = uVar29;
+            outZoneInfo->parentZoneName[0x19] = uVar30;
+            outZoneInfo->parentZoneName[0x1a] = uVar31;
+            outZoneInfo->parentZoneName[0x1b] = uVar32;
+            outZoneInfo->parentZoneName[0x1c] = uVar33;
+            outZoneInfo->parentZoneName[0x1d] = uVar34;
+            outZoneInfo->parentZoneName[0x1e] = uVar35;
+            outZoneInfo->parentZoneName[0x1f] = uVar36;
             uVar6 = (pDVar44->m_list).field_0x21;
             uVar7 = (pDVar44->m_list).field_0x22;
             uVar8 = (pDVar44->m_list).field_0x23;
@@ -769,38 +770,38 @@ DB_PendingList::TryGetNextByZone
             uVar34 = (pDVar44->m_list).field_0x3d;
             uVar35 = (pDVar44->m_list).field_0x3e;
             uVar36 = (pDVar44->m_list).field_0x3f;
-            param_1->parentZoneName[0x20] = (pDVar44->m_list).field_0x20;
-            param_1->parentZoneName[0x21] = uVar6;
-            param_1->parentZoneName[0x22] = uVar7;
-            param_1->parentZoneName[0x23] = uVar8;
-            param_1->parentZoneName[0x24] = uVar9;
-            param_1->parentZoneName[0x25] = uVar10;
-            param_1->parentZoneName[0x26] = uVar11;
-            param_1->parentZoneName[0x27] = uVar12;
-            param_1->parentZoneName[0x28] = uVar13;
-            param_1->parentZoneName[0x29] = uVar14;
-            param_1->parentZoneName[0x2a] = uVar15;
-            param_1->parentZoneName[0x2b] = uVar16;
-            param_1->parentZoneName[0x2c] = uVar17;
-            param_1->parentZoneName[0x2d] = uVar18;
-            param_1->parentZoneName[0x2e] = uVar19;
-            param_1->parentZoneName[0x2f] = uVar20;
-            param_1->parentZoneName[0x30] = uVar21;
-            param_1->parentZoneName[0x31] = uVar22;
-            param_1->parentZoneName[0x32] = uVar23;
-            param_1->parentZoneName[0x33] = uVar24;
-            param_1->parentZoneName[0x34] = uVar25;
-            param_1->parentZoneName[0x35] = uVar26;
-            param_1->parentZoneName[0x36] = uVar27;
-            param_1->parentZoneName[0x37] = uVar28;
-            param_1->parentZoneName[0x38] = uVar29;
-            param_1->parentZoneName[0x39] = uVar30;
-            param_1->parentZoneName[0x3a] = uVar31;
-            param_1->parentZoneName[0x3b] = uVar32;
-            param_1->parentZoneName[0x3c] = uVar33;
-            param_1->parentZoneName[0x3d] = uVar34;
-            param_1->parentZoneName[0x3e] = uVar35;
-            param_1->parentZoneName[0x3f] = uVar36;
+            outZoneInfo->parentZoneName[0x20] = (pDVar44->m_list).field_0x20;
+            outZoneInfo->parentZoneName[0x21] = uVar6;
+            outZoneInfo->parentZoneName[0x22] = uVar7;
+            outZoneInfo->parentZoneName[0x23] = uVar8;
+            outZoneInfo->parentZoneName[0x24] = uVar9;
+            outZoneInfo->parentZoneName[0x25] = uVar10;
+            outZoneInfo->parentZoneName[0x26] = uVar11;
+            outZoneInfo->parentZoneName[0x27] = uVar12;
+            outZoneInfo->parentZoneName[0x28] = uVar13;
+            outZoneInfo->parentZoneName[0x29] = uVar14;
+            outZoneInfo->parentZoneName[0x2a] = uVar15;
+            outZoneInfo->parentZoneName[0x2b] = uVar16;
+            outZoneInfo->parentZoneName[0x2c] = uVar17;
+            outZoneInfo->parentZoneName[0x2d] = uVar18;
+            outZoneInfo->parentZoneName[0x2e] = uVar19;
+            outZoneInfo->parentZoneName[0x2f] = uVar20;
+            outZoneInfo->parentZoneName[0x30] = uVar21;
+            outZoneInfo->parentZoneName[0x31] = uVar22;
+            outZoneInfo->parentZoneName[0x32] = uVar23;
+            outZoneInfo->parentZoneName[0x33] = uVar24;
+            outZoneInfo->parentZoneName[0x34] = uVar25;
+            outZoneInfo->parentZoneName[0x35] = uVar26;
+            outZoneInfo->parentZoneName[0x36] = uVar27;
+            outZoneInfo->parentZoneName[0x37] = uVar28;
+            outZoneInfo->parentZoneName[0x38] = uVar29;
+            outZoneInfo->parentZoneName[0x39] = uVar30;
+            outZoneInfo->parentZoneName[0x3a] = uVar31;
+            outZoneInfo->parentZoneName[0x3b] = uVar32;
+            outZoneInfo->parentZoneName[0x3c] = uVar33;
+            outZoneInfo->parentZoneName[0x3d] = uVar34;
+            outZoneInfo->parentZoneName[0x3e] = uVar35;
+            outZoneInfo->parentZoneName[0x3f] = uVar36;
             uVar6 = (pDVar44->m_list).field_0x41;
             uVar7 = (pDVar44->m_list).field_0x42;
             uVar8 = (pDVar44->m_list).field_0x43;
@@ -832,38 +833,38 @@ DB_PendingList::TryGetNextByZone
             uVar34 = (pDVar44->m_list).field_0x5d;
             uVar35 = (pDVar44->m_list).field_0x5e;
             uVar36 = (pDVar44->m_list).field_0x5f;
-            param_1->fastfileName[0] = (pDVar44->m_list).field_0x40;
-            param_1->fastfileName[1] = uVar6;
-            param_1->fastfileName[2] = uVar7;
-            param_1->fastfileName[3] = uVar8;
-            param_1->fastfileName[4] = uVar9;
-            param_1->fastfileName[5] = uVar10;
-            param_1->fastfileName[6] = uVar11;
-            param_1->fastfileName[7] = uVar12;
-            param_1->fastfileName[8] = uVar13;
-            param_1->fastfileName[9] = uVar14;
-            param_1->fastfileName[10] = uVar15;
-            param_1->fastfileName[0xb] = uVar16;
-            param_1->fastfileName[0xc] = uVar17;
-            param_1->fastfileName[0xd] = uVar18;
-            param_1->fastfileName[0xe] = uVar19;
-            param_1->fastfileName[0xf] = uVar20;
-            param_1->fastfileName[0x10] = uVar21;
-            param_1->fastfileName[0x11] = uVar22;
-            param_1->fastfileName[0x12] = uVar23;
-            param_1->fastfileName[0x13] = uVar24;
-            param_1->fastfileName[0x14] = uVar25;
-            param_1->fastfileName[0x15] = uVar26;
-            param_1->fastfileName[0x16] = uVar27;
-            param_1->fastfileName[0x17] = uVar28;
-            param_1->fastfileName[0x18] = uVar29;
-            param_1->fastfileName[0x19] = uVar30;
-            param_1->fastfileName[0x1a] = uVar31;
-            param_1->fastfileName[0x1b] = uVar32;
-            param_1->fastfileName[0x1c] = uVar33;
-            param_1->fastfileName[0x1d] = uVar34;
-            param_1->fastfileName[0x1e] = uVar35;
-            param_1->fastfileName[0x1f] = uVar36;
+            outZoneInfo->fastfileName[0] = (pDVar44->m_list).field_0x40;
+            outZoneInfo->fastfileName[1] = uVar6;
+            outZoneInfo->fastfileName[2] = uVar7;
+            outZoneInfo->fastfileName[3] = uVar8;
+            outZoneInfo->fastfileName[4] = uVar9;
+            outZoneInfo->fastfileName[5] = uVar10;
+            outZoneInfo->fastfileName[6] = uVar11;
+            outZoneInfo->fastfileName[7] = uVar12;
+            outZoneInfo->fastfileName[8] = uVar13;
+            outZoneInfo->fastfileName[9] = uVar14;
+            outZoneInfo->fastfileName[10] = uVar15;
+            outZoneInfo->fastfileName[0xb] = uVar16;
+            outZoneInfo->fastfileName[0xc] = uVar17;
+            outZoneInfo->fastfileName[0xd] = uVar18;
+            outZoneInfo->fastfileName[0xe] = uVar19;
+            outZoneInfo->fastfileName[0xf] = uVar20;
+            outZoneInfo->fastfileName[0x10] = uVar21;
+            outZoneInfo->fastfileName[0x11] = uVar22;
+            outZoneInfo->fastfileName[0x12] = uVar23;
+            outZoneInfo->fastfileName[0x13] = uVar24;
+            outZoneInfo->fastfileName[0x14] = uVar25;
+            outZoneInfo->fastfileName[0x15] = uVar26;
+            outZoneInfo->fastfileName[0x16] = uVar27;
+            outZoneInfo->fastfileName[0x17] = uVar28;
+            outZoneInfo->fastfileName[0x18] = uVar29;
+            outZoneInfo->fastfileName[0x19] = uVar30;
+            outZoneInfo->fastfileName[0x1a] = uVar31;
+            outZoneInfo->fastfileName[0x1b] = uVar32;
+            outZoneInfo->fastfileName[0x1c] = uVar33;
+            outZoneInfo->fastfileName[0x1d] = uVar34;
+            outZoneInfo->fastfileName[0x1e] = uVar35;
+            outZoneInfo->fastfileName[0x1f] = uVar36;
             uVar6 = (pDVar44->m_list).field_0x61;
             uVar7 = (pDVar44->m_list).field_0x62;
             uVar8 = (pDVar44->m_list).field_0x63;
@@ -895,47 +896,47 @@ DB_PendingList::TryGetNextByZone
             uVar34 = (pDVar44->m_list).field_0x7d;
             uVar35 = (pDVar44->m_list).field_0x7e;
             uVar36 = (pDVar44->m_list).field_0x7f;
-            param_1->fastfileName[0x20] = (pDVar44->m_list).field_0x60;
-            param_1->fastfileName[0x21] = uVar6;
-            param_1->fastfileName[0x22] = uVar7;
-            param_1->fastfileName[0x23] = uVar8;
-            param_1->fastfileName[0x24] = uVar9;
-            param_1->fastfileName[0x25] = uVar10;
-            param_1->fastfileName[0x26] = uVar11;
-            param_1->fastfileName[0x27] = uVar12;
-            param_1->fastfileName[0x28] = uVar13;
-            param_1->fastfileName[0x29] = uVar14;
-            param_1->fastfileName[0x2a] = uVar15;
-            param_1->fastfileName[0x2b] = uVar16;
-            param_1->fastfileName[0x2c] = uVar17;
-            param_1->fastfileName[0x2d] = uVar18;
-            param_1->fastfileName[0x2e] = uVar19;
-            param_1->fastfileName[0x2f] = uVar20;
-            param_1->fastfileName[0x30] = uVar21;
-            param_1->fastfileName[0x31] = uVar22;
-            param_1->fastfileName[0x32] = uVar23;
-            param_1->fastfileName[0x33] = uVar24;
-            param_1->fastfileName[0x34] = uVar25;
-            param_1->fastfileName[0x35] = uVar26;
-            param_1->fastfileName[0x36] = uVar27;
-            param_1->fastfileName[0x37] = uVar28;
-            param_1->fastfileName[0x38] = uVar29;
-            param_1->fastfileName[0x39] = uVar30;
-            param_1->fastfileName[0x3a] = uVar31;
-            param_1->fastfileName[0x3b] = uVar32;
-            param_1->fastfileName[0x3c] = uVar33;
-            param_1->fastfileName[0x3d] = uVar34;
-            param_1->fastfileName[0x3e] = uVar35;
-            param_1->fastfileName[0x3f] = uVar36;
+            outZoneInfo->fastfileName[0x20] = (pDVar44->m_list).field_0x60;
+            outZoneInfo->fastfileName[0x21] = uVar6;
+            outZoneInfo->fastfileName[0x22] = uVar7;
+            outZoneInfo->fastfileName[0x23] = uVar8;
+            outZoneInfo->fastfileName[0x24] = uVar9;
+            outZoneInfo->fastfileName[0x25] = uVar10;
+            outZoneInfo->fastfileName[0x26] = uVar11;
+            outZoneInfo->fastfileName[0x27] = uVar12;
+            outZoneInfo->fastfileName[0x28] = uVar13;
+            outZoneInfo->fastfileName[0x29] = uVar14;
+            outZoneInfo->fastfileName[0x2a] = uVar15;
+            outZoneInfo->fastfileName[0x2b] = uVar16;
+            outZoneInfo->fastfileName[0x2c] = uVar17;
+            outZoneInfo->fastfileName[0x2d] = uVar18;
+            outZoneInfo->fastfileName[0x2e] = uVar19;
+            outZoneInfo->fastfileName[0x2f] = uVar20;
+            outZoneInfo->fastfileName[0x30] = uVar21;
+            outZoneInfo->fastfileName[0x31] = uVar22;
+            outZoneInfo->fastfileName[0x32] = uVar23;
+            outZoneInfo->fastfileName[0x33] = uVar24;
+            outZoneInfo->fastfileName[0x34] = uVar25;
+            outZoneInfo->fastfileName[0x35] = uVar26;
+            outZoneInfo->fastfileName[0x36] = uVar27;
+            outZoneInfo->fastfileName[0x37] = uVar28;
+            outZoneInfo->fastfileName[0x38] = uVar29;
+            outZoneInfo->fastfileName[0x39] = uVar30;
+            outZoneInfo->fastfileName[0x3a] = uVar31;
+            outZoneInfo->fastfileName[0x3b] = uVar32;
+            outZoneInfo->fastfileName[0x3c] = uVar33;
+            outZoneInfo->fastfileName[0x3d] = uVar34;
+            outZoneInfo->fastfileName[0x3e] = uVar35;
+            outZoneInfo->fastfileName[0x3f] = uVar36;
             uVar37 = *(undefined4 *)&(pDVar44->m_list).field_0x84;
             uVar6 = (pDVar44->m_list).field_0x88;
             uVar38 = *(undefined3 *)&(pDVar44->m_list).field_0x89;
             uVar39 = *(undefined4 *)&(pDVar44->m_list).field_0x8c;
-            param_1->flags = *(undefined4 *)&(pDVar44->m_list).field_0x80;
-            param_1->priority = uVar37;
-            param_1->isBaseMap = (bool)uVar6;
-            *(undefined3 *)&param_1->field_0x89 = uVar38;
-            param_1->failureMode = uVar39;
+            outZoneInfo->flags = *(undefined4 *)&(pDVar44->m_list).field_0x80;
+            outZoneInfo->priority = uVar37;
+            outZoneInfo->isBaseMap = (bool)uVar6;
+            *(undefined3 *)&outZoneInfo->field_0x89 = uVar38;
+            outZoneInfo->failureMode = uVar39;
             if (*(longlong *)&(this->m_list).field_0x46ad0 == 0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h"
@@ -1035,7 +1036,7 @@ DB_PendingList::TryGetNextByZone
           }
           uVar41 = (int)uVar42 + 1;
           uVar42 = (ulonglong)uVar41;
-        } while (uVar41 < param_3);
+        } while (uVar41 < zoneCount);
       }
       pDVar44 = (DB_PendingList *)&(pDVar44->m_list).field_0x94;
     } while (pDVar44 !=
@@ -1048,7 +1049,7 @@ DB_PendingList::TryGetNextByZone
 
 // 140C1B810  Cancel  (database/db_pendingzones.cpp:121)
 
-void __thiscall DB_PendingList::Cancel(DB_PendingList *this,DB_FastfileInfo *param_1)
+void __thiscall DB_PendingList::Cancel(DB_PendingList *this,DB_FastfileInfo *info)
 
 {
   undefined1 *puVar1;
@@ -1061,14 +1062,13 @@ void __thiscall DB_PendingList::Cancel(DB_PendingList *this,DB_FastfileInfo *par
   ulonglong uVar8;
   DB_PendingList *pDVar9;
   DB_PendingList *pDVar10;
-  DB_PendingList *pDVar11;
+  DB_PendingList *name;
   
-  pDVar11 = this;
+  name = this;
   if (this != (DB_PendingList *)
               (&(this->m_list).field_0x0 + *(longlong *)&(this->m_list).field_0x46ad0 * 0x94)) {
     do {
-      bVar7 = DB_Zones_FastfileInfoMatches
-                        (param_1,*(uint *)&(pDVar11->m_list).field_0x80,(char *)pDVar11);
+      bVar7 = DB_Zones_FastfileInfoMatches(info,*(uint *)&(name->m_list).field_0x80,(char *)name);
       if (bVar7) {
         Com_Printf(0x10,"DB_PendingZones::Cancel : %s cancelled\n");
         if (*(longlong *)&(this->m_list).field_0x46ad0 == 0) {
@@ -1076,16 +1076,16 @@ void __thiscall DB_PendingList::Cancel(DB_PendingList *this,DB_FastfileInfo *par
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",
                              0x155,ASSERT_TYPE_ASSERT,"( empty() == false )","%s");
         }
-        if ((pDVar11 < this) ||
+        if ((name < this) ||
            ((DB_PendingList *)
-            (&(this->m_list).field_0x0 + *(longlong *)&(this->m_list).field_0x46ad0 * 0x94) <
-            pDVar11)) {
+            (&(this->m_list).field_0x0 + *(longlong *)&(this->m_list).field_0x46ad0 * 0x94) < name))
+        {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",
                              0x1ee,ASSERT_TYPE_ASSERT,"( ( iter >= begin()) && ( iter <= end()) )",
                              "%s");
         }
-        uVar8 = (longlong)pDVar11 - (longlong)this;
+        uVar8 = (longlong)name - (longlong)this;
         if (uVar8 != (uVar8 / 0x94) * 0x94) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",
@@ -1093,31 +1093,31 @@ void __thiscall DB_PendingList::Cancel(DB_PendingList *this,DB_FastfileInfo *par
                              "( (( reinterpret_cast< ntl_size_t >( iter ) - reinterpret_cast< ntl_size_t >( begin())) % sizeof( value_type )) == 0 )"
                              ,"%s");
         }
-        if (pDVar11 ==
-            (DB_PendingList *)
-            (&(this->m_list).field_0x0 + *(longlong *)&(this->m_list).field_0x46ad0 * 0x94)) {
+        if (name == (DB_PendingList *)
+                    (&(this->m_list).field_0x0 + *(longlong *)&(this->m_list).field_0x46ad0 * 0x94))
+        {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",
                              0x157,ASSERT_TYPE_ASSERT,"( citer != end() )","%s");
         }
         lVar2 = *(longlong *)&(this->m_list).field_0x46ad0;
-        pDVar11 = this;
+        name = this;
         if (lVar2 != 0) {
-          pDVar11 = (DB_PendingList *)(&(this->m_list).field_0x0 + ((longlong)uVar8 / 0x94) * 0x94);
+          name = (DB_PendingList *)(&(this->m_list).field_0x0 + ((longlong)uVar8 / 0x94) * 0x94);
         }
-        pDVar9 = (DB_PendingList *)&(pDVar11->m_list).field_0x94;
+        pDVar9 = (DB_PendingList *)&(name->m_list).field_0x94;
         pDVar10 = (DB_PendingList *)(&(this->m_list).field_0x0 + lVar2 * 0x94);
-        if (pDVar9 == pDVar11) {
+        if (pDVar9 == name) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",
                              0x1cc,ASSERT_TYPE_ASSERT,"( first != result )","%s");
         }
-        if (pDVar10 == pDVar11) {
+        if (pDVar10 == name) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",
                              0x1cd,ASSERT_TYPE_ASSERT,"( last != result )","%s");
         }
-        pDVar6 = pDVar11;
+        pDVar6 = name;
         if (pDVar10 < pDVar9) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",
@@ -1162,11 +1162,11 @@ void __thiscall DB_PendingList::Cancel(DB_PendingList *this,DB_FastfileInfo *par
         *(longlong *)puVar1 = *(longlong *)puVar1 + -1;
       }
       else {
-        pDVar11 = (DB_PendingList *)&(pDVar11->m_list).field_0x94;
+        name = (DB_PendingList *)&(name->m_list).field_0x94;
       }
-    } while (pDVar11 !=
-             (DB_PendingList *)
-             (&(this->m_list).field_0x0 + *(longlong *)&(this->m_list).field_0x46ad0 * 0x94));
+    } while (name != (DB_PendingList *)
+                     (&(this->m_list).field_0x0 + *(longlong *)&(this->m_list).field_0x46ad0 * 0x94)
+            );
   }
   return;
 }
@@ -1175,7 +1175,7 @@ void __thiscall DB_PendingList::Cancel(DB_PendingList *this,DB_FastfileInfo *par
 // 140C1E520  InsertInPriorityOrder  (database/db_pendingzones.cpp:139)
 
 void __thiscall
-DB_PendingList::InsertInPriorityOrder(DB_PendingList *this,DB_PendingZoneInfoQueueEntry *param_1)
+DB_PendingList::InsertInPriorityOrder(DB_PendingList *this,DB_PendingZoneInfoQueueEntry *entry)
 
 {
   undefined1 *puVar1;
@@ -1229,7 +1229,7 @@ DB_PendingList::InsertInPriorityOrder(DB_PendingList *this,DB_PendingZoneInfoQue
     pDVar44 = (DB_PendingZoneInfoQueueEntry *)this;
     do {
       if (*(uint *)&((fixed_vector<DB_PendingZoneInfoQueueEntry,1956,0> *)&pDVar44->info)->
-                    field_0x84 < (param_1->info).priority) {
+                    field_0x84 < (entry->info).priority) {
         if (uVar2 == 0x7a4) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",
@@ -1252,10 +1252,10 @@ DB_PendingList::InsertInPriorityOrder(DB_PendingList *this,DB_PendingZoneInfoQue
                              "( (( reinterpret_cast< ntl_size_t >( iter ) - reinterpret_cast< ntl_size_t >( begin())) % sizeof( value_type )) == 0 )"
                              ,"%s");
         }
-        if ((pDVar44 <= param_1) &&
-           (param_1 < (DB_PendingZoneInfoQueueEntry *)
-                      (&(this->m_list).field_0x0 + *(longlong *)&(this->m_list).field_0x46ad0 * 0x94
-                      ))) {
+        if ((pDVar44 <= entry) &&
+           (entry < (DB_PendingZoneInfoQueueEntry *)
+                    (&(this->m_list).field_0x0 + *(longlong *)&(this->m_list).field_0x46ad0 * 0x94))
+           ) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",
                              0x120,ASSERT_TYPE_ASSERT,
@@ -1330,38 +1330,38 @@ DB_PendingList::InsertInPriorityOrder(DB_PendingList *this,DB_PendingZoneInfoQue
         }
         puVar1 = &(this->m_list).field_0x46ad0;
         *(longlong *)puVar1 = *(longlong *)puVar1 + 1;
-        cVar11 = (param_1->info).parentZoneName[1];
-        cVar12 = (param_1->info).parentZoneName[2];
-        cVar13 = (param_1->info).parentZoneName[3];
-        cVar14 = (param_1->info).parentZoneName[4];
-        cVar15 = (param_1->info).parentZoneName[5];
-        cVar16 = (param_1->info).parentZoneName[6];
-        cVar17 = (param_1->info).parentZoneName[7];
-        cVar18 = (param_1->info).parentZoneName[8];
-        cVar19 = (param_1->info).parentZoneName[9];
-        cVar20 = (param_1->info).parentZoneName[10];
-        cVar21 = (param_1->info).parentZoneName[0xb];
-        cVar22 = (param_1->info).parentZoneName[0xc];
-        cVar23 = (param_1->info).parentZoneName[0xd];
-        cVar24 = (param_1->info).parentZoneName[0xe];
-        cVar25 = (param_1->info).parentZoneName[0xf];
-        cVar26 = (param_1->info).parentZoneName[0x10];
-        cVar27 = (param_1->info).parentZoneName[0x11];
-        cVar28 = (param_1->info).parentZoneName[0x12];
-        cVar29 = (param_1->info).parentZoneName[0x13];
-        cVar30 = (param_1->info).parentZoneName[0x14];
-        cVar31 = (param_1->info).parentZoneName[0x15];
-        cVar32 = (param_1->info).parentZoneName[0x16];
-        cVar33 = (param_1->info).parentZoneName[0x17];
-        cVar34 = (param_1->info).parentZoneName[0x18];
-        cVar35 = (param_1->info).parentZoneName[0x19];
-        cVar36 = (param_1->info).parentZoneName[0x1a];
-        cVar37 = (param_1->info).parentZoneName[0x1b];
-        cVar38 = (param_1->info).parentZoneName[0x1c];
-        cVar39 = (param_1->info).parentZoneName[0x1d];
-        cVar40 = (param_1->info).parentZoneName[0x1e];
-        cVar41 = (param_1->info).parentZoneName[0x1f];
-        (pDVar44->info).parentZoneName[0] = (param_1->info).parentZoneName[0];
+        cVar11 = (entry->info).parentZoneName[1];
+        cVar12 = (entry->info).parentZoneName[2];
+        cVar13 = (entry->info).parentZoneName[3];
+        cVar14 = (entry->info).parentZoneName[4];
+        cVar15 = (entry->info).parentZoneName[5];
+        cVar16 = (entry->info).parentZoneName[6];
+        cVar17 = (entry->info).parentZoneName[7];
+        cVar18 = (entry->info).parentZoneName[8];
+        cVar19 = (entry->info).parentZoneName[9];
+        cVar20 = (entry->info).parentZoneName[10];
+        cVar21 = (entry->info).parentZoneName[0xb];
+        cVar22 = (entry->info).parentZoneName[0xc];
+        cVar23 = (entry->info).parentZoneName[0xd];
+        cVar24 = (entry->info).parentZoneName[0xe];
+        cVar25 = (entry->info).parentZoneName[0xf];
+        cVar26 = (entry->info).parentZoneName[0x10];
+        cVar27 = (entry->info).parentZoneName[0x11];
+        cVar28 = (entry->info).parentZoneName[0x12];
+        cVar29 = (entry->info).parentZoneName[0x13];
+        cVar30 = (entry->info).parentZoneName[0x14];
+        cVar31 = (entry->info).parentZoneName[0x15];
+        cVar32 = (entry->info).parentZoneName[0x16];
+        cVar33 = (entry->info).parentZoneName[0x17];
+        cVar34 = (entry->info).parentZoneName[0x18];
+        cVar35 = (entry->info).parentZoneName[0x19];
+        cVar36 = (entry->info).parentZoneName[0x1a];
+        cVar37 = (entry->info).parentZoneName[0x1b];
+        cVar38 = (entry->info).parentZoneName[0x1c];
+        cVar39 = (entry->info).parentZoneName[0x1d];
+        cVar40 = (entry->info).parentZoneName[0x1e];
+        cVar41 = (entry->info).parentZoneName[0x1f];
+        (pDVar44->info).parentZoneName[0] = (entry->info).parentZoneName[0];
         (pDVar44->info).parentZoneName[1] = cVar11;
         (pDVar44->info).parentZoneName[2] = cVar12;
         (pDVar44->info).parentZoneName[3] = cVar13;
@@ -1393,38 +1393,38 @@ DB_PendingList::InsertInPriorityOrder(DB_PendingList *this,DB_PendingZoneInfoQue
         (pDVar44->info).parentZoneName[0x1d] = cVar39;
         (pDVar44->info).parentZoneName[0x1e] = cVar40;
         (pDVar44->info).parentZoneName[0x1f] = cVar41;
-        cVar11 = (param_1->info).parentZoneName[0x21];
-        cVar12 = (param_1->info).parentZoneName[0x22];
-        cVar13 = (param_1->info).parentZoneName[0x23];
-        cVar14 = (param_1->info).parentZoneName[0x24];
-        cVar15 = (param_1->info).parentZoneName[0x25];
-        cVar16 = (param_1->info).parentZoneName[0x26];
-        cVar17 = (param_1->info).parentZoneName[0x27];
-        cVar18 = (param_1->info).parentZoneName[0x28];
-        cVar19 = (param_1->info).parentZoneName[0x29];
-        cVar20 = (param_1->info).parentZoneName[0x2a];
-        cVar21 = (param_1->info).parentZoneName[0x2b];
-        cVar22 = (param_1->info).parentZoneName[0x2c];
-        cVar23 = (param_1->info).parentZoneName[0x2d];
-        cVar24 = (param_1->info).parentZoneName[0x2e];
-        cVar25 = (param_1->info).parentZoneName[0x2f];
-        cVar26 = (param_1->info).parentZoneName[0x30];
-        cVar27 = (param_1->info).parentZoneName[0x31];
-        cVar28 = (param_1->info).parentZoneName[0x32];
-        cVar29 = (param_1->info).parentZoneName[0x33];
-        cVar30 = (param_1->info).parentZoneName[0x34];
-        cVar31 = (param_1->info).parentZoneName[0x35];
-        cVar32 = (param_1->info).parentZoneName[0x36];
-        cVar33 = (param_1->info).parentZoneName[0x37];
-        cVar34 = (param_1->info).parentZoneName[0x38];
-        cVar35 = (param_1->info).parentZoneName[0x39];
-        cVar36 = (param_1->info).parentZoneName[0x3a];
-        cVar37 = (param_1->info).parentZoneName[0x3b];
-        cVar38 = (param_1->info).parentZoneName[0x3c];
-        cVar39 = (param_1->info).parentZoneName[0x3d];
-        cVar40 = (param_1->info).parentZoneName[0x3e];
-        cVar41 = (param_1->info).parentZoneName[0x3f];
-        (pDVar44->info).parentZoneName[0x20] = (param_1->info).parentZoneName[0x20];
+        cVar11 = (entry->info).parentZoneName[0x21];
+        cVar12 = (entry->info).parentZoneName[0x22];
+        cVar13 = (entry->info).parentZoneName[0x23];
+        cVar14 = (entry->info).parentZoneName[0x24];
+        cVar15 = (entry->info).parentZoneName[0x25];
+        cVar16 = (entry->info).parentZoneName[0x26];
+        cVar17 = (entry->info).parentZoneName[0x27];
+        cVar18 = (entry->info).parentZoneName[0x28];
+        cVar19 = (entry->info).parentZoneName[0x29];
+        cVar20 = (entry->info).parentZoneName[0x2a];
+        cVar21 = (entry->info).parentZoneName[0x2b];
+        cVar22 = (entry->info).parentZoneName[0x2c];
+        cVar23 = (entry->info).parentZoneName[0x2d];
+        cVar24 = (entry->info).parentZoneName[0x2e];
+        cVar25 = (entry->info).parentZoneName[0x2f];
+        cVar26 = (entry->info).parentZoneName[0x30];
+        cVar27 = (entry->info).parentZoneName[0x31];
+        cVar28 = (entry->info).parentZoneName[0x32];
+        cVar29 = (entry->info).parentZoneName[0x33];
+        cVar30 = (entry->info).parentZoneName[0x34];
+        cVar31 = (entry->info).parentZoneName[0x35];
+        cVar32 = (entry->info).parentZoneName[0x36];
+        cVar33 = (entry->info).parentZoneName[0x37];
+        cVar34 = (entry->info).parentZoneName[0x38];
+        cVar35 = (entry->info).parentZoneName[0x39];
+        cVar36 = (entry->info).parentZoneName[0x3a];
+        cVar37 = (entry->info).parentZoneName[0x3b];
+        cVar38 = (entry->info).parentZoneName[0x3c];
+        cVar39 = (entry->info).parentZoneName[0x3d];
+        cVar40 = (entry->info).parentZoneName[0x3e];
+        cVar41 = (entry->info).parentZoneName[0x3f];
+        (pDVar44->info).parentZoneName[0x20] = (entry->info).parentZoneName[0x20];
         (pDVar44->info).parentZoneName[0x21] = cVar11;
         (pDVar44->info).parentZoneName[0x22] = cVar12;
         (pDVar44->info).parentZoneName[0x23] = cVar13;
@@ -1456,38 +1456,38 @@ DB_PendingList::InsertInPriorityOrder(DB_PendingList *this,DB_PendingZoneInfoQue
         (pDVar44->info).parentZoneName[0x3d] = cVar39;
         (pDVar44->info).parentZoneName[0x3e] = cVar40;
         (pDVar44->info).parentZoneName[0x3f] = cVar41;
-        cVar11 = (param_1->info).fastfileName[1];
-        cVar12 = (param_1->info).fastfileName[2];
-        cVar13 = (param_1->info).fastfileName[3];
-        cVar14 = (param_1->info).fastfileName[4];
-        cVar15 = (param_1->info).fastfileName[5];
-        cVar16 = (param_1->info).fastfileName[6];
-        cVar17 = (param_1->info).fastfileName[7];
-        cVar18 = (param_1->info).fastfileName[8];
-        cVar19 = (param_1->info).fastfileName[9];
-        cVar20 = (param_1->info).fastfileName[10];
-        cVar21 = (param_1->info).fastfileName[0xb];
-        cVar22 = (param_1->info).fastfileName[0xc];
-        cVar23 = (param_1->info).fastfileName[0xd];
-        cVar24 = (param_1->info).fastfileName[0xe];
-        cVar25 = (param_1->info).fastfileName[0xf];
-        cVar26 = (param_1->info).fastfileName[0x10];
-        cVar27 = (param_1->info).fastfileName[0x11];
-        cVar28 = (param_1->info).fastfileName[0x12];
-        cVar29 = (param_1->info).fastfileName[0x13];
-        cVar30 = (param_1->info).fastfileName[0x14];
-        cVar31 = (param_1->info).fastfileName[0x15];
-        cVar32 = (param_1->info).fastfileName[0x16];
-        cVar33 = (param_1->info).fastfileName[0x17];
-        cVar34 = (param_1->info).fastfileName[0x18];
-        cVar35 = (param_1->info).fastfileName[0x19];
-        cVar36 = (param_1->info).fastfileName[0x1a];
-        cVar37 = (param_1->info).fastfileName[0x1b];
-        cVar38 = (param_1->info).fastfileName[0x1c];
-        cVar39 = (param_1->info).fastfileName[0x1d];
-        cVar40 = (param_1->info).fastfileName[0x1e];
-        cVar41 = (param_1->info).fastfileName[0x1f];
-        (pDVar44->info).fastfileName[0] = (param_1->info).fastfileName[0];
+        cVar11 = (entry->info).fastfileName[1];
+        cVar12 = (entry->info).fastfileName[2];
+        cVar13 = (entry->info).fastfileName[3];
+        cVar14 = (entry->info).fastfileName[4];
+        cVar15 = (entry->info).fastfileName[5];
+        cVar16 = (entry->info).fastfileName[6];
+        cVar17 = (entry->info).fastfileName[7];
+        cVar18 = (entry->info).fastfileName[8];
+        cVar19 = (entry->info).fastfileName[9];
+        cVar20 = (entry->info).fastfileName[10];
+        cVar21 = (entry->info).fastfileName[0xb];
+        cVar22 = (entry->info).fastfileName[0xc];
+        cVar23 = (entry->info).fastfileName[0xd];
+        cVar24 = (entry->info).fastfileName[0xe];
+        cVar25 = (entry->info).fastfileName[0xf];
+        cVar26 = (entry->info).fastfileName[0x10];
+        cVar27 = (entry->info).fastfileName[0x11];
+        cVar28 = (entry->info).fastfileName[0x12];
+        cVar29 = (entry->info).fastfileName[0x13];
+        cVar30 = (entry->info).fastfileName[0x14];
+        cVar31 = (entry->info).fastfileName[0x15];
+        cVar32 = (entry->info).fastfileName[0x16];
+        cVar33 = (entry->info).fastfileName[0x17];
+        cVar34 = (entry->info).fastfileName[0x18];
+        cVar35 = (entry->info).fastfileName[0x19];
+        cVar36 = (entry->info).fastfileName[0x1a];
+        cVar37 = (entry->info).fastfileName[0x1b];
+        cVar38 = (entry->info).fastfileName[0x1c];
+        cVar39 = (entry->info).fastfileName[0x1d];
+        cVar40 = (entry->info).fastfileName[0x1e];
+        cVar41 = (entry->info).fastfileName[0x1f];
+        (pDVar44->info).fastfileName[0] = (entry->info).fastfileName[0];
         (pDVar44->info).fastfileName[1] = cVar11;
         (pDVar44->info).fastfileName[2] = cVar12;
         (pDVar44->info).fastfileName[3] = cVar13;
@@ -1519,38 +1519,38 @@ DB_PendingList::InsertInPriorityOrder(DB_PendingList *this,DB_PendingZoneInfoQue
         (pDVar44->info).fastfileName[0x1d] = cVar39;
         (pDVar44->info).fastfileName[0x1e] = cVar40;
         (pDVar44->info).fastfileName[0x1f] = cVar41;
-        cVar11 = (param_1->info).fastfileName[0x21];
-        cVar12 = (param_1->info).fastfileName[0x22];
-        cVar13 = (param_1->info).fastfileName[0x23];
-        cVar14 = (param_1->info).fastfileName[0x24];
-        cVar15 = (param_1->info).fastfileName[0x25];
-        cVar16 = (param_1->info).fastfileName[0x26];
-        cVar17 = (param_1->info).fastfileName[0x27];
-        cVar18 = (param_1->info).fastfileName[0x28];
-        cVar19 = (param_1->info).fastfileName[0x29];
-        cVar20 = (param_1->info).fastfileName[0x2a];
-        cVar21 = (param_1->info).fastfileName[0x2b];
-        cVar22 = (param_1->info).fastfileName[0x2c];
-        cVar23 = (param_1->info).fastfileName[0x2d];
-        cVar24 = (param_1->info).fastfileName[0x2e];
-        cVar25 = (param_1->info).fastfileName[0x2f];
-        cVar26 = (param_1->info).fastfileName[0x30];
-        cVar27 = (param_1->info).fastfileName[0x31];
-        cVar28 = (param_1->info).fastfileName[0x32];
-        cVar29 = (param_1->info).fastfileName[0x33];
-        cVar30 = (param_1->info).fastfileName[0x34];
-        cVar31 = (param_1->info).fastfileName[0x35];
-        cVar32 = (param_1->info).fastfileName[0x36];
-        cVar33 = (param_1->info).fastfileName[0x37];
-        cVar34 = (param_1->info).fastfileName[0x38];
-        cVar35 = (param_1->info).fastfileName[0x39];
-        cVar36 = (param_1->info).fastfileName[0x3a];
-        cVar37 = (param_1->info).fastfileName[0x3b];
-        cVar38 = (param_1->info).fastfileName[0x3c];
-        cVar39 = (param_1->info).fastfileName[0x3d];
-        cVar40 = (param_1->info).fastfileName[0x3e];
-        cVar41 = (param_1->info).fastfileName[0x3f];
-        (pDVar44->info).fastfileName[0x20] = (param_1->info).fastfileName[0x20];
+        cVar11 = (entry->info).fastfileName[0x21];
+        cVar12 = (entry->info).fastfileName[0x22];
+        cVar13 = (entry->info).fastfileName[0x23];
+        cVar14 = (entry->info).fastfileName[0x24];
+        cVar15 = (entry->info).fastfileName[0x25];
+        cVar16 = (entry->info).fastfileName[0x26];
+        cVar17 = (entry->info).fastfileName[0x27];
+        cVar18 = (entry->info).fastfileName[0x28];
+        cVar19 = (entry->info).fastfileName[0x29];
+        cVar20 = (entry->info).fastfileName[0x2a];
+        cVar21 = (entry->info).fastfileName[0x2b];
+        cVar22 = (entry->info).fastfileName[0x2c];
+        cVar23 = (entry->info).fastfileName[0x2d];
+        cVar24 = (entry->info).fastfileName[0x2e];
+        cVar25 = (entry->info).fastfileName[0x2f];
+        cVar26 = (entry->info).fastfileName[0x30];
+        cVar27 = (entry->info).fastfileName[0x31];
+        cVar28 = (entry->info).fastfileName[0x32];
+        cVar29 = (entry->info).fastfileName[0x33];
+        cVar30 = (entry->info).fastfileName[0x34];
+        cVar31 = (entry->info).fastfileName[0x35];
+        cVar32 = (entry->info).fastfileName[0x36];
+        cVar33 = (entry->info).fastfileName[0x37];
+        cVar34 = (entry->info).fastfileName[0x38];
+        cVar35 = (entry->info).fastfileName[0x39];
+        cVar36 = (entry->info).fastfileName[0x3a];
+        cVar37 = (entry->info).fastfileName[0x3b];
+        cVar38 = (entry->info).fastfileName[0x3c];
+        cVar39 = (entry->info).fastfileName[0x3d];
+        cVar40 = (entry->info).fastfileName[0x3e];
+        cVar41 = (entry->info).fastfileName[0x3f];
+        (pDVar44->info).fastfileName[0x20] = (entry->info).fastfileName[0x20];
         (pDVar44->info).fastfileName[0x21] = cVar11;
         (pDVar44->info).fastfileName[0x22] = cVar12;
         (pDVar44->info).fastfileName[0x23] = cVar13;
@@ -1582,17 +1582,17 @@ DB_PendingList::InsertInPriorityOrder(DB_PendingList *this,DB_PendingZoneInfoQue
         (pDVar44->info).fastfileName[0x3d] = cVar39;
         (pDVar44->info).fastfileName[0x3e] = cVar40;
         (pDVar44->info).fastfileName[0x3f] = cVar41;
-        uVar7 = (param_1->info).priority;
-        bVar8 = (param_1->info).isBaseMap;
-        uVar9 = *(undefined3 *)&(param_1->info).field_0x89;
-        DVar10 = (param_1->info).failureMode;
-        (pDVar44->info).flags = (param_1->info).flags;
+        uVar7 = (entry->info).priority;
+        bVar8 = (entry->info).isBaseMap;
+        uVar9 = *(undefined3 *)&(entry->info).field_0x89;
+        DVar10 = (entry->info).failureMode;
+        (pDVar44->info).flags = (entry->info).flags;
         (pDVar44->info).priority = uVar7;
         (pDVar44->info).isBaseMap = bVar8;
         *(undefined3 *)&(pDVar44->info).field_0x89 = uVar9;
         (pDVar44->info).failureMode = DVar10;
-        uVar9 = *(undefined3 *)&param_1->field_0x91;
-        pDVar44->wasUnpaused = param_1->wasUnpaused;
+        uVar9 = *(undefined3 *)&entry->field_0x91;
+        pDVar44->wasUnpaused = entry->wasUnpaused;
         *(undefined3 *)&pDVar44->field_0x91 = uVar9;
         return;
       }
@@ -1604,40 +1604,40 @@ DB_PendingList::InsertInPriorityOrder(DB_PendingList *this,DB_PendingZoneInfoQue
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",0xbe,
                        ASSERT_TYPE_ASSERT,"( size() < max_size() )","%s");
   }
-  uVar3 = *(undefined8 *)((param_1->info).parentZoneName + 8);
-  uVar4 = *(undefined8 *)((param_1->info).parentZoneName + 0x10);
-  uVar5 = *(undefined8 *)((param_1->info).parentZoneName + 0x18);
+  uVar3 = *(undefined8 *)((entry->info).parentZoneName + 8);
+  uVar4 = *(undefined8 *)((entry->info).parentZoneName + 0x10);
+  uVar5 = *(undefined8 *)((entry->info).parentZoneName + 0x18);
   puVar43 = (undefined8 *)
             (&(this->m_list).field_0x0 + *(longlong *)&(this->m_list).field_0x46ad0 * 0x94);
-  *puVar43 = *(undefined8 *)(param_1->info).parentZoneName;
+  *puVar43 = *(undefined8 *)(entry->info).parentZoneName;
   puVar43[1] = uVar3;
   puVar43[2] = uVar4;
   puVar43[3] = uVar5;
-  uVar3 = *(undefined8 *)((param_1->info).parentZoneName + 0x28);
-  uVar4 = *(undefined8 *)((param_1->info).parentZoneName + 0x30);
-  uVar5 = *(undefined8 *)((param_1->info).parentZoneName + 0x38);
-  puVar43[4] = *(undefined8 *)((param_1->info).parentZoneName + 0x20);
+  uVar3 = *(undefined8 *)((entry->info).parentZoneName + 0x28);
+  uVar4 = *(undefined8 *)((entry->info).parentZoneName + 0x30);
+  uVar5 = *(undefined8 *)((entry->info).parentZoneName + 0x38);
+  puVar43[4] = *(undefined8 *)((entry->info).parentZoneName + 0x20);
   puVar43[5] = uVar3;
   puVar43[6] = uVar4;
   puVar43[7] = uVar5;
-  uVar3 = *(undefined8 *)((param_1->info).fastfileName + 8);
-  uVar4 = *(undefined8 *)((param_1->info).fastfileName + 0x10);
-  uVar5 = *(undefined8 *)((param_1->info).fastfileName + 0x18);
-  puVar43[8] = *(undefined8 *)(param_1->info).fastfileName;
+  uVar3 = *(undefined8 *)((entry->info).fastfileName + 8);
+  uVar4 = *(undefined8 *)((entry->info).fastfileName + 0x10);
+  uVar5 = *(undefined8 *)((entry->info).fastfileName + 0x18);
+  puVar43[8] = *(undefined8 *)(entry->info).fastfileName;
   puVar43[9] = uVar3;
   puVar43[10] = uVar4;
   puVar43[0xb] = uVar5;
-  uVar3 = *(undefined8 *)((param_1->info).fastfileName + 0x28);
-  uVar4 = *(undefined8 *)((param_1->info).fastfileName + 0x30);
-  uVar5 = *(undefined8 *)((param_1->info).fastfileName + 0x38);
-  puVar43[0xc] = *(undefined8 *)((param_1->info).fastfileName + 0x20);
+  uVar3 = *(undefined8 *)((entry->info).fastfileName + 0x28);
+  uVar4 = *(undefined8 *)((entry->info).fastfileName + 0x30);
+  uVar5 = *(undefined8 *)((entry->info).fastfileName + 0x38);
+  puVar43[0xc] = *(undefined8 *)((entry->info).fastfileName + 0x20);
   puVar43[0xd] = uVar3;
   puVar43[0xe] = uVar4;
   puVar43[0xf] = uVar5;
-  uVar3 = *(undefined8 *)&(param_1->info).isBaseMap;
-  puVar43[0x10] = *(undefined8 *)&(param_1->info).flags;
+  uVar3 = *(undefined8 *)&(entry->info).isBaseMap;
+  puVar43[0x10] = *(undefined8 *)&(entry->info).flags;
   puVar43[0x11] = uVar3;
-  *(undefined4 *)(puVar43 + 0x12) = *(undefined4 *)&param_1->wasUnpaused;
+  *(undefined4 *)(puVar43 + 0x12) = *(undefined4 *)&entry->wasUnpaused;
   puVar1 = &(this->m_list).field_0x46ad0;
   *(longlong *)puVar1 = *(longlong *)puVar1 + 1;
   return;
@@ -1647,7 +1647,7 @@ DB_PendingList::InsertInPriorityOrder(DB_PendingList *this,DB_PendingZoneInfoQue
 // 140C1EB20  SetInflightTransientPriority  (database/db_pendingzones.cpp:152)
 
 void __thiscall
-DB_PendingList::SetInflightTransientPriority(DB_PendingList *this,char *param_1,uint param_2)
+DB_PendingList::SetInflightTransientPriority(DB_PendingList *this,char *zoneName,uint priority)
 
 {
   undefined1 *puVar1;
@@ -1662,7 +1662,7 @@ DB_PendingList::SetInflightTransientPriority(DB_PendingList *this,char *param_1,
   DB_PendingList *pDVar10;
   DB_PendingZoneInfoQueueEntry local_a8;
   
-  if (param_1 == (char *)0x0) {
+  if (zoneName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_pendingzones.cpp",0x99,
                        ASSERT_TYPE_ASSERT,"(zoneName)","%s");
@@ -1672,11 +1672,11 @@ DB_PendingList::SetInflightTransientPriority(DB_PendingList *this,char *param_1,
               (&(this->m_list).field_0x0 + *(longlong *)&(this->m_list).field_0x46ad0 * 0x94)) {
     do {
       if (((*(uint *)&(pDVar7->m_list).field_0x80 & 0x3cff000) != 0) &&
-         (iVar6 = I_strnicmp(param_1,&(pDVar7->m_list).field_0x40,0x7fffffff), iVar6 == 0)) {
-        if (*(uint *)&(pDVar7->m_list).field_0x84 == param_2) {
+         (iVar6 = I_strnicmp(zoneName,&(pDVar7->m_list).field_0x40,0x7fffffff), iVar6 == 0)) {
+        if (*(uint *)&(pDVar7->m_list).field_0x84 == priority) {
           return;
         }
-        *(uint *)&(pDVar7->m_list).field_0x84 = param_2;
+        *(uint *)&(pDVar7->m_list).field_0x84 = priority;
         uVar9 = *(ulonglong *)&(this->m_list).field_0x46ad0;
         if (uVar9 < 2) {
           return;
@@ -1917,7 +1917,7 @@ DB_PendingList::SetInflightTransientPriority(DB_PendingList *this,char *param_1,
 
 // 140C1EF90  TryFastTransientCancel  (database/db_pendingzones.cpp:181)
 
-bool __thiscall DB_PendingList::TryFastTransientCancel(DB_PendingList *this,char *param_1)
+bool __thiscall DB_PendingList::TryFastTransientCancel(DB_PendingList *this,char *zoneName)
 
 {
   undefined1 *puVar1;
@@ -1931,7 +1931,7 @@ bool __thiscall DB_PendingList::TryFastTransientCancel(DB_PendingList *this,char
   ulonglong uVar9;
   DB_PendingList *pDVar10;
   
-  if (param_1 == (char *)0x0) {
+  if (zoneName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_pendingzones.cpp",0xb6,
                        ASSERT_TYPE_ASSERT,"(zoneName)","%s");
@@ -1941,7 +1941,7 @@ bool __thiscall DB_PendingList::TryFastTransientCancel(DB_PendingList *this,char
               (&(this->m_list).field_0x0 + *(longlong *)&(this->m_list).field_0x46ad0 * 0x94)) {
     do {
       if (((*(uint *)&(pDVar7->m_list).field_0x80 & 0x3cff000) != 0) &&
-         (iVar6 = I_strnicmp(param_1,&(pDVar7->m_list).field_0x40,0x7fffffff), iVar6 == 0)) {
+         (iVar6 = I_strnicmp(zoneName,&(pDVar7->m_list).field_0x40,0x7fffffff), iVar6 == 0)) {
         Com_Printf(0x10,"DB_PendingZones::TryFastTransientCancel : %s cancelled\n");
         if (*(longlong *)&(this->m_list).field_0x46ad0 == 0) {
                     /* WARNING: Subroutine does not return */
@@ -2050,14 +2050,14 @@ bool __thiscall DB_PendingList::TryFastTransientCancel(DB_PendingList *this,char
 
 // 140C1E9D0  IsPending  (database/db_pendingzones.cpp:230)
 
-bool __thiscall DB_PendingList::IsPending(DB_PendingList *this,char *param_1,bool param_2)
+bool __thiscall DB_PendingList::IsPending(DB_PendingList *this,char *zoneName,bool parentLookup)
 
 {
   int iVar1;
   longlong lVar2;
   DB_PendingList *pDVar3;
   
-  if (param_1 == (char *)0x0) {
+  if (zoneName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_pendingzones.cpp",0xe7,
                        ASSERT_TYPE_ASSERT,"(zoneName)","%s");
@@ -2066,7 +2066,7 @@ bool __thiscall DB_PendingList::IsPending(DB_PendingList *this,char *param_1,boo
   pDVar3 = this;
   if (this != (DB_PendingList *)(&(this->m_list).field_0x0 + lVar2 * 0x94)) {
     do {
-      iVar1 = I_strnicmp(param_1,&(pDVar3->m_list).field_0x40,0x7fffffff);
+      iVar1 = I_strnicmp(zoneName,&(pDVar3->m_list).field_0x40,0x7fffffff);
       if (iVar1 == 0) {
         return true;
       }
@@ -2074,10 +2074,10 @@ bool __thiscall DB_PendingList::IsPending(DB_PendingList *this,char *param_1,boo
       pDVar3 = (DB_PendingList *)&(pDVar3->m_list).field_0x94;
     } while (pDVar3 != (DB_PendingList *)(&(this->m_list).field_0x0 + lVar2 * 0x94));
   }
-  if ((param_2) &&
+  if ((parentLookup) &&
      (pDVar3 = this, this != (DB_PendingList *)(&(this->m_list).field_0x0 + lVar2 * 0x94))) {
     do {
-      iVar1 = I_strnicmp(param_1,(char *)pDVar3,0x7fffffff);
+      iVar1 = I_strnicmp(zoneName,(char *)pDVar3,0x7fffffff);
       if (iVar1 == 0) {
         return true;
       }
@@ -2107,76 +2107,76 @@ void __cdecl _dynamic_initializer_for__s_pendingZones__(void)
 
 void __cdecl
 DB_Zones_AddPendingZoneInternal
-          (char *param_1,char *param_2,uint param_3,bool param_4,DB_FastFileFailureMode param_5,
-          uint param_6)
+          (char *parentZone,char *fastfileName,uint zoneFlags,bool isBaseMap,
+          DB_FastFileFailureMode failureMode,uint priority)
 
 {
   char *pcVar1;
   char cVar2;
-  int iVar3;
-  char cVar4;
-  char *pcVar5;
+  int channel;
+  char cVar3;
+  char *pcVar4;
   undefined1 auStackY_f8 [32];
   DB_PendingZoneInfo local_c8;
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_f8;
-  if (param_1 == (char *)0x0) {
+  if (parentZone == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_pendingzones.cpp",0x118,
                        ASSERT_TYPE_ASSERT,"(parentZone)","%s");
   }
-  if (param_2 == (char *)0x0) {
+  if (fastfileName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_pendingzones.cpp",0x119,
                        ASSERT_TYPE_ASSERT,"(fastfileName)","%s");
   }
-  iVar3 = DB_GetLogChannel();
-  Com_Printf(iVar3,"Loading fastfile %s (%s)\n");
-  if (param_1 == (char *)0x0) {
+  channel = DB_GetLogChannel();
+  Com_Printf(channel,"Loading fastfile %s (%s)\n");
+  if (parentZone == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetnamefix.h",100,
                        ASSERT_TYPE_ASSERT,"(name)","%s");
   }
-  pcVar5 = param_1;
-  cVar2 = *param_1;
-  if (' ' < *param_1) {
+  pcVar4 = parentZone;
+  cVar2 = *parentZone;
+  if (' ' < *parentZone) {
     do {
-      cVar4 = cVar2;
-      if (((byte)(cVar4 + 0xbfU) < 0x1a) ||
-         ((((byte)(cVar4 - 0x20U) < 0x3d &&
-           ((0x1000000000001001U >> ((longlong)(char)(cVar4 - 0x20U) & 0x3fU) & 1) != 0)) ||
-          (cVar4 == '|')))) goto LAB_140c1e30f;
-      pcVar1 = pcVar5 + 1;
-      pcVar5 = pcVar5 + 1;
+      cVar3 = cVar2;
+      if (((byte)(cVar3 + 0xbfU) < 0x1a) ||
+         ((((byte)(cVar3 - 0x20U) < 0x3d &&
+           ((0x1000000000001001U >> ((longlong)(char)(cVar3 - 0x20U) & 0x3fU) & 1) != 0)) ||
+          (cVar3 == '|')))) goto LAB_140c1e30f;
+      pcVar1 = pcVar4 + 1;
+      pcVar4 = pcVar4 + 1;
       cVar2 = *pcVar1;
     } while (*pcVar1 != '\0');
-    if (' ' < cVar4) {
-      if (param_2 == (char *)0x0) {
+    if (' ' < cVar3) {
+      if (fastfileName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetnamefix.h",100,
                            ASSERT_TYPE_ASSERT,"(name)","%s");
       }
-      pcVar5 = param_2;
-      cVar2 = *param_2;
-      if (' ' < *param_2) {
+      pcVar4 = fastfileName;
+      cVar2 = *fastfileName;
+      if (' ' < *fastfileName) {
         do {
-          cVar4 = cVar2;
-          if ((((byte)(cVar4 + 0xbfU) < 0x1a) ||
-              (((byte)(cVar4 - 0x20U) < 0x3d &&
-               ((0x1000000000001001U >> ((longlong)(char)(cVar4 - 0x20U) & 0x3fU) & 1) != 0)))) ||
-             (cVar4 == '|')) goto LAB_140c1e3aa;
-          pcVar1 = pcVar5 + 1;
-          pcVar5 = pcVar5 + 1;
+          cVar3 = cVar2;
+          if ((((byte)(cVar3 + 0xbfU) < 0x1a) ||
+              (((byte)(cVar3 - 0x20U) < 0x3d &&
+               ((0x1000000000001001U >> ((longlong)(char)(cVar3 - 0x20U) & 0x3fU) & 1) != 0)))) ||
+             (cVar3 == '|')) goto LAB_140c1e3aa;
+          pcVar1 = pcVar4 + 1;
+          pcVar4 = pcVar4 + 1;
           cVar2 = *pcVar1;
         } while (*pcVar1 != '\0');
-        if (' ' < cVar4) {
-          Core_strcpy(local_c8.parentZoneName,0x40,param_1);
-          Core_strcpy(local_c8.fastfileName,0x40,param_2);
-          local_c8.failureMode = param_5;
-          local_c8.priority = param_6;
-          local_c8.flags = param_3;
-          local_c8.isBaseMap = param_4;
+        if (' ' < cVar3) {
+          Core_strcpy(local_c8.parentZoneName,0x40,parentZone);
+          Core_strcpy(local_c8.fastfileName,0x40,fastfileName);
+          local_c8.failureMode = failureMode;
+          local_c8.priority = priority;
+          local_c8.flags = zoneFlags;
+          local_c8.isBaseMap = isBaseMap;
           DB_PendingList::AddTail(&s_pendingZones.pendingList,&local_c8,false);
           return;
         }
@@ -2206,8 +2206,8 @@ LAB_140c1e30f:
 
 void __cdecl
 DB_PendingZones_QueueZoneSet
-          (char *param_1,uint param_2,bool param_3,bool param_4,DB_FastFileFailureMode param_5,
-          uint param_6)
+          (char *parentName,uint zoneFlags,bool isBaseMap,bool loadServerZone,
+          DB_FastFileFailureMode failureMode,uint priority)
 
 {
   char *pcVar1;
@@ -2241,21 +2241,21 @@ DB_PendingZones_QueueZoneSet
   }
   Sys_LockWrite(&s_pendingZones.lock);
   uVar6 = s_pendingZones.pendingList.m_list._289488_8_;
-  if ((param_2 & param_2 - 1) != 0) {
+  if ((zoneFlags & zoneFlags - 1) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_pendingzones.cpp",0x138,
                        ASSERT_TYPE_ASSERT,"(IsPowerOf2( zoneFlags ))","%s");
   }
   pcVar12 = "mp_frontend";
-  bVar15 = ~(byte)(param_2 >> 9) & 1;
-  if (param_1 == (char *)0x0) {
+  bVar15 = ~(byte)(zoneFlags >> 9) & 1;
+  if (parentName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
   }
   lVar13 = 0xb;
   while( true ) {
-    bVar2 = (param_1 + -0x143dff688)[(longlong)pcVar12];
+    bVar2 = (parentName + -0x143dff688)[(longlong)pcVar12];
     uVar11 = (uint)bVar2;
     bVar3 = *pcVar12;
     pcVar12 = pcVar12 + 1;
@@ -2288,16 +2288,17 @@ LAB_140c1d002:
                        ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
   }
   local_a4 = 7;
-  if ((param_2 & 0xff000) == 0) {
-    if (((param_2 & 0x3f00000) != 0) && (bVar8 = DB_Zones_IsTransientZoneName(param_1), bVar8)) {
+  if ((zoneFlags & 0xff000) == 0) {
+    if (((zoneFlags & 0x3f00000) != 0) && (bVar8 = DB_Zones_IsTransientZoneName(parentName), bVar8))
+    {
       bVar15 = 0;
     }
   }
   else {
     bVar15 = 0;
     bVar5 = true;
-    if ((param_2 & 0x5000) == 0) {
-      if ((param_2 & 0xfa000) != 0) {
+    if ((zoneFlags & 0x5000) == 0) {
+      if ((zoneFlags & 0xfa000) != 0) {
         local_a4 = 1;
       }
     }
@@ -2306,14 +2307,14 @@ LAB_140c1d002:
     }
   }
   pcVar12 = "mychanges";
-  if (param_1 == (char *)0x0) {
+  if (parentName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
   }
   lVar13 = 0x7fffffff;
   do {
-    bVar2 = (param_1 + -0x143dff698)[(longlong)pcVar12];
+    bVar2 = (parentName + -0x143dff698)[(longlong)pcVar12];
     uVar11 = (uint)bVar2;
     bVar3 = *pcVar12;
     pcVar12 = pcVar12 + 1;
@@ -2329,7 +2330,7 @@ LAB_140c1d002:
       }
       if (uVar11 != uVar10) {
         pcVar12 = "mychanges_original";
-        if (param_1 == (char *)0x0) {
+        if (parentName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                              ASSERT_TYPE_SANITY,"( s0 )","%s");
@@ -2353,7 +2354,7 @@ LAB_140c1d002:
       }
       if (uVar11 != uVar10) {
         pcVar12 = "myparticles";
-        if (param_1 == (char *)0x0) {
+        if (parentName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                              ASSERT_TYPE_SANITY,"( s0 )","%s");
@@ -2365,7 +2366,7 @@ LAB_140c1d002:
     lVar13 = lVar13 + -1;
     if (uVar11 == 0) break;
 LAB_140c1d1c4:
-    bVar2 = (param_1 + -0x143dff6a8)[(longlong)pcVar12];
+    bVar2 = (parentName + -0x143dff6a8)[(longlong)pcVar12];
     uVar11 = (uint)bVar2;
     bVar3 = *pcVar12;
     pcVar12 = pcVar12 + 1;
@@ -2380,7 +2381,7 @@ LAB_140c1d1c4:
     lVar13 = lVar13 + -1;
     if (*pcVar1 == '\0') break;
 LAB_140c1d3c3:
-    pcVar1 = param_1 + -0x143ce66b8 + (longlong)pcVar12;
+    pcVar1 = parentName + -0x143ce66b8 + (longlong)pcVar12;
     cVar4 = *pcVar12;
     pcVar12 = pcVar12 + 1;
     if (lVar13 == 0) break;
@@ -2401,7 +2402,7 @@ LAB_140c1d3c3:
     lVar13 = lVar13 + -1;
     if (uVar11 == 0) break;
 LAB_140c1d24f:
-    bVar2 = (param_1 + -0x143dff6c0)[(longlong)pcVar12];
+    bVar2 = (parentName + -0x143dff6c0)[(longlong)pcVar12];
     uVar11 = (uint)bVar2;
     bVar3 = *pcVar12;
     pcVar12 = pcVar12 + 1;
@@ -2410,22 +2411,22 @@ LAB_140c1d24f:
 LAB_140c1d291:
   bVar15 = 0;
 LAB_140c1d294:
-  if ((param_2 & 0x3001fe) == 0) {
+  if ((zoneFlags & 0x3001fe) == 0) {
     pcVar12 = "common";
-    if (param_1 == (char *)0x0) {
+    if (parentName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
                          ASSERT_TYPE_SANITY,"( s0 )","%s");
     }
     lVar13 = 0x7fffffff;
     do {
-      pcVar1 = param_1 + -0x143d4e8ec + (longlong)pcVar12;
+      pcVar1 = parentName + -0x143d4e8ec + (longlong)pcVar12;
       cVar4 = *pcVar12;
       pcVar12 = pcVar12 + 1;
       if (lVar13 == 0) break;
       if (*pcVar1 != cVar4) {
         pcVar12 = "global";
-        if (param_1 == (char *)0x0) {
+        if (parentName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
                              ASSERT_TYPE_SANITY,"( s0 )","%s");
@@ -2440,19 +2441,19 @@ LAB_140c1d300:
   bVar8 = true;
 LAB_140c1d303:
   pcVar12 = "techsets_";
-  if (param_1 == (char *)0x0) {
+  if (parentName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
   }
   lVar13 = 9;
   while( true ) {
-    pcVar1 = param_1 + -0x143dff6d0 + (longlong)pcVar12;
+    pcVar1 = parentName + -0x143dff6d0 + (longlong)pcVar12;
     cVar4 = *pcVar12;
     pcVar12 = pcVar12 + 1;
     if (lVar13 == 0) break;
     if (*pcVar1 != cVar4) {
-      bVar9 = DB_Zones_IsTransientZoneName(param_1);
+      bVar9 = DB_Zones_IsTransientZoneName(parentName);
       if (!bVar9) {
         if (bVar5) {
                     /* WARNING: Subroutine does not return */
@@ -2460,7 +2461,7 @@ LAB_140c1d303:
                              0x180,ASSERT_TYPE_ASSERT,"(!transientLoad)","%s");
         }
         Com_sprintf(local_88,0x40,"dev_%s");
-        DB_Zones_AddPendingZoneInternal(param_1,local_88,param_2,false,param_5,param_6);
+        DB_Zones_AddPendingZoneInternal(parentName,local_88,zoneFlags,false,failureMode,priority);
         pdVar7 = DVARBOOL_loadDebugShaderFastFiles;
         if (DVARBOOL_loadDebugShaderFastFiles == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -2480,7 +2481,8 @@ LAB_140c1d303:
         }
         if ((pdVar7->current).enabled != false) {
           Com_sprintf(local_88,0x40,"dbgshd_%s");
-          DB_Zones_AddPendingZoneInternal(param_1,local_88,param_2,false,ALLOW_MISSING,param_6);
+          DB_Zones_AddPendingZoneInternal
+                    (parentName,local_88,zoneFlags,false,ALLOW_MISSING,priority);
         }
       }
       if (bVar8) {
@@ -2491,7 +2493,7 @@ LAB_140c1d303:
                              "%s\n\tTransients should not use techsets");
         }
         Com_sprintf(local_88,0x40,"techsets_%s");
-        DB_Zones_AddPendingZoneInternal(param_1,local_88,param_2,false,param_5,param_6);
+        DB_Zones_AddPendingZoneInternal(parentName,local_88,zoneFlags,false,failureMode,priority);
       }
       if (bVar15 != 0) {
         if (bVar5) {
@@ -2501,26 +2503,26 @@ LAB_140c1d303:
         }
         RG_GetCurrentRegionCode();
         Com_sprintf(local_88,0x40,"%s_%s");
-        DB_Zones_AddPendingZoneInternal(param_1,local_88,param_2,false,param_5,param_6);
+        DB_Zones_AddPendingZoneInternal(parentName,local_88,zoneFlags,false,failureMode,priority);
         SEH_GetCurrentLanguageCode();
         Com_sprintf(local_88,0x40,"%s_%s");
-        DB_Zones_AddPendingZoneInternal(param_1,local_88,param_2,false,param_5,param_6);
+        DB_Zones_AddPendingZoneInternal(parentName,local_88,zoneFlags,false,failureMode,priority);
       }
-      if (iVar14 != 0 && (param_3 && param_4)) {
+      if (iVar14 != 0 && (isBaseMap && loadServerZone)) {
         if (bVar5) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_pendingzones.cpp",
                              0x1aa,ASSERT_TYPE_ASSERT,"(!transientLoad)","%s");
         }
         Com_sprintf(local_88,0x40,"srv_%s");
-        DB_Zones_AddPendingZoneInternal(param_1,local_88,param_2,false,param_5,param_6);
+        DB_Zones_AddPendingZoneInternal(parentName,local_88,zoneFlags,false,failureMode,priority);
       }
       break;
     }
     lVar13 = lVar13 + -1;
     if (*pcVar1 == '\0') break;
   }
-  DB_Zones_AddPendingZoneInternal(param_1,param_1,param_2,param_3,param_5,param_6);
+  DB_Zones_AddPendingZoneInternal(parentName,parentName,zoneFlags,isBaseMap,failureMode,priority);
   if (0xffffffff < (ulonglong)s_pendingZones.pendingList.m_list._289488_8_) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
@@ -2534,7 +2536,7 @@ LAB_140c1d303:
                        "%s\n\tToo many zones queued, review expected multipliers to ensure buffer limits are correct"
                       );
   }
-  DB_Zones_AddInUseFlags(param_2);
+  DB_Zones_AddInUseFlags(zoneFlags);
   Sys_UnlockWrite(&s_pendingZones.lock);
   return;
 }
@@ -2630,10 +2632,10 @@ bool __cdecl DB_PendingZones_CheckPendingZonesForPostLoad(void)
 
 {
   threadId_t tVar1;
-  char *pcVar2;
+  char *fmt;
+  bool bVar2;
   bool bVar3;
-  bool bVar4;
-  DB_PendingZonesGlob *pDVar5;
+  DB_PendingZonesGlob *pDVar4;
   
   tVar1 = Sys_GetCurrentThreadId();
   if (s_pendingZones.lock.writeThreadId == tVar1) {
@@ -2649,24 +2651,24 @@ bool __cdecl DB_PendingZones_CheckPendingZonesForPostLoad(void)
   while (s_pendingZones.lock.writeCount != 0) {
     Sys_Sleep(0);
   }
+  bVar2 = false;
   bVar3 = false;
-  bVar4 = false;
-  pDVar5 = &s_pendingZones;
+  pDVar4 = &s_pendingZones;
   s_pendingZones.lock.writeCount = 0;
   if (s_pendingZones.pendingList.m_list._289488_8_ * 0x94 != 0) {
     do {
-      pcVar2 = "Pending zone in queue that wasn\'t unpaused: %s (THIS IS BAD)\n";
-      if ((pDVar5->pendingList).m_list.field_0x90 == '\0') {
-        bVar4 = true;
+      fmt = "Pending zone in queue that wasn\'t unpaused: %s (THIS IS BAD)\n";
+      if ((pDVar4->pendingList).m_list.field_0x90 == '\0') {
+        bVar3 = true;
       }
       else {
-        pcVar2 = "Pending zone in queue that was unpaused: %s\n";
-        bVar4 = bVar3;
+        fmt = "Pending zone in queue that was unpaused: %s\n";
+        bVar3 = bVar2;
       }
-      Com_Printf(0x10,pcVar2);
-      pDVar5 = (DB_PendingZonesGlob *)&(pDVar5->pendingList).m_list.field_0x94;
-      bVar3 = bVar4;
-    } while (pDVar5 != (DB_PendingZonesGlob *)
+      Com_Printf(0x10,fmt);
+      pDVar4 = (DB_PendingZonesGlob *)&(pDVar4->pendingList).m_list.field_0x94;
+      bVar2 = bVar3;
+    } while (pDVar4 != (DB_PendingZonesGlob *)
                        (&s_pendingZones.pendingList.m_list.field_0x0 +
                        s_pendingZones.pendingList.m_list._289488_8_ * 0x94));
   }
@@ -2674,7 +2676,7 @@ bool __cdecl DB_PendingZones_CheckPendingZonesForPostLoad(void)
     LOCK();
     s_pendingZones.lock.readCount = s_pendingZones.lock.readCount + -1;
     UNLOCK();
-    return bVar4;
+    return bVar3;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock.h",0x5a,
@@ -2745,13 +2747,13 @@ uint __cdecl DB_PendingZones_GetFlags(void)
 /* WARNING: Removing unreachable block (ram,0x000140c1c7d4) */
 /* WARNING: Removing unreachable block (ram,0x000140c1c70e) */
 
-bool __cdecl DB_PendingZones_IsZonePending(char *param_1,bool param_2)
+bool __cdecl DB_PendingZones_IsZonePending(char *zoneName,bool parentLookup)
 
 {
   bool bVar1;
   threadId_t tVar2;
   
-  if (param_1 == (char *)0x0) {
+  if (zoneName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_pendingzones.cpp",0x1fc,
                        ASSERT_TYPE_ASSERT,"(zoneName)","%s");
@@ -2777,7 +2779,7 @@ bool __cdecl DB_PendingZones_IsZonePending(char *param_1,bool param_2)
   while (s_pendingZones.lock.writeCount != 0) {
     Sys_Sleep(0);
   }
-  bVar1 = DB_PendingList::IsPending(&s_pendingZones.pendingList,param_1,param_2);
+  bVar1 = DB_PendingList::IsPending(&s_pendingZones.pendingList,zoneName,parentLookup);
   if (s_pendingZones.lock.readCount < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock.h",0x5a,
@@ -2797,13 +2799,13 @@ bool __cdecl DB_PendingZones_IsZonePending(char *param_1,bool param_2)
 /* WARNING: Removing unreachable block (ram,0x000140c1ca64) */
 /* WARNING: Removing unreachable block (ram,0x000140c1c99e) */
 
-bool __cdecl DB_PendingZones_IsZonePendingPaused(char *param_1,bool param_2)
+bool __cdecl DB_PendingZones_IsZonePendingPaused(char *zoneName,bool parentLookup)
 
 {
   bool bVar1;
   threadId_t tVar2;
   
-  if (param_1 == (char *)0x0) {
+  if (zoneName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_pendingzones.cpp",0x20c,
                        ASSERT_TYPE_ASSERT,"(zoneName)","%s");
@@ -2829,7 +2831,7 @@ bool __cdecl DB_PendingZones_IsZonePendingPaused(char *param_1,bool param_2)
   while (s_pendingZones.lock.writeCount != 0) {
     Sys_Sleep(0);
   }
-  bVar1 = DB_PendingList::IsPending(&s_pendingZones.pausedList,param_1,param_2);
+  bVar1 = DB_PendingList::IsPending(&s_pendingZones.pausedList,zoneName,parentLookup);
   if (s_pendingZones.lock.readCount < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock.h",0x5a,
@@ -2850,7 +2852,7 @@ bool __cdecl DB_PendingZones_IsZonePendingPaused(char *param_1,bool param_2)
 
 /* WARNING: Type propagation algorithm not settling */
 
-bool __cdecl DB_PendingZones_TryGetNext(DB_PendingZoneInfo *param_1)
+bool __cdecl DB_PendingZones_TryGetNext(DB_PendingZoneInfo *outInfo)
 
 {
   DB_PendingZonesGlob *pDVar1;
@@ -2877,7 +2879,7 @@ bool __cdecl DB_PendingZones_TryGetNext(DB_PendingZoneInfo *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_pendingzones.cpp",0x21c,
                        ASSERT_TYPE_ASSERT,"(Sys_IsDatabaseThread())","%s");
   }
-  if (param_1 == (DB_PendingZoneInfo *)0x0) {
+  if (outInfo == (DB_PendingZoneInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_pendingzones.cpp",0x21d,
                        ASSERT_TYPE_ASSERT,"(outInfo)","%s");
@@ -2897,15 +2899,15 @@ bool __cdecl DB_PendingZones_TryGetNext(DB_PendingZoneInfo *param_1)
     uVar6 = s_pendingZones.pendingList.m_list._5_1_;
     uVar7 = s_pendingZones.pendingList.m_list._6_1_;
     uVar8 = s_pendingZones.pendingList.m_list._7_1_;
-    param_1->parentZoneName[0] = s_pendingZones.pendingList.m_list._0_1_;
+    outInfo->parentZoneName[0] = s_pendingZones.pendingList.m_list._0_1_;
     uVar12 = s_pendingZones.pendingList.m_list._8_8_;
-    param_1->parentZoneName[1] = uVar2;
-    param_1->parentZoneName[2] = uVar3;
-    param_1->parentZoneName[3] = uVar4;
-    param_1->parentZoneName[4] = uVar5;
-    param_1->parentZoneName[5] = uVar6;
-    param_1->parentZoneName[6] = uVar7;
-    param_1->parentZoneName[7] = uVar8;
+    outInfo->parentZoneName[1] = uVar2;
+    outInfo->parentZoneName[2] = uVar3;
+    outInfo->parentZoneName[3] = uVar4;
+    outInfo->parentZoneName[4] = uVar5;
+    outInfo->parentZoneName[5] = uVar6;
+    outInfo->parentZoneName[6] = uVar7;
+    outInfo->parentZoneName[7] = uVar8;
     s_pendingZones.pendingList.m_list._8_1_ = SUB81(uVar13,0);
     s_pendingZones.pendingList.m_list._9_1_ = SUB81(uVar13,1);
     uVar2 = s_pendingZones.pendingList.m_list._9_1_;
@@ -2921,16 +2923,16 @@ bool __cdecl DB_PendingZones_TryGetNext(DB_PendingZoneInfo *param_1)
     uVar7 = s_pendingZones.pendingList.m_list._14_1_;
     s_pendingZones.pendingList.m_list._15_1_ = SUB81(uVar13,7);
     uVar8 = s_pendingZones.pendingList.m_list._15_1_;
-    param_1->parentZoneName[8] = s_pendingZones.pendingList.m_list._8_1_;
+    outInfo->parentZoneName[8] = s_pendingZones.pendingList.m_list._8_1_;
     s_pendingZones.pendingList.m_list._8_8_ = uVar12;
     uVar13 = s_pendingZones.pendingList.m_list._16_8_;
-    param_1->parentZoneName[9] = uVar2;
-    param_1->parentZoneName[10] = uVar3;
-    param_1->parentZoneName[0xb] = uVar4;
-    param_1->parentZoneName[0xc] = uVar5;
-    param_1->parentZoneName[0xd] = uVar6;
-    param_1->parentZoneName[0xe] = uVar7;
-    param_1->parentZoneName[0xf] = uVar8;
+    outInfo->parentZoneName[9] = uVar2;
+    outInfo->parentZoneName[10] = uVar3;
+    outInfo->parentZoneName[0xb] = uVar4;
+    outInfo->parentZoneName[0xc] = uVar5;
+    outInfo->parentZoneName[0xd] = uVar6;
+    outInfo->parentZoneName[0xe] = uVar7;
+    outInfo->parentZoneName[0xf] = uVar8;
     s_pendingZones.pendingList.m_list._16_1_ = SUB81(uVar14,0);
     s_pendingZones.pendingList.m_list._17_1_ = SUB81(uVar14,1);
     uVar2 = s_pendingZones.pendingList.m_list._17_1_;
@@ -2946,16 +2948,16 @@ bool __cdecl DB_PendingZones_TryGetNext(DB_PendingZoneInfo *param_1)
     uVar7 = s_pendingZones.pendingList.m_list._22_1_;
     s_pendingZones.pendingList.m_list._23_1_ = SUB81(uVar14,7);
     uVar8 = s_pendingZones.pendingList.m_list._23_1_;
-    param_1->parentZoneName[0x10] = s_pendingZones.pendingList.m_list._16_1_;
+    outInfo->parentZoneName[0x10] = s_pendingZones.pendingList.m_list._16_1_;
     s_pendingZones.pendingList.m_list._16_8_ = uVar13;
     uVar13 = s_pendingZones.pendingList.m_list._24_8_;
-    param_1->parentZoneName[0x11] = uVar2;
-    param_1->parentZoneName[0x12] = uVar3;
-    param_1->parentZoneName[0x13] = uVar4;
-    param_1->parentZoneName[0x14] = uVar5;
-    param_1->parentZoneName[0x15] = uVar6;
-    param_1->parentZoneName[0x16] = uVar7;
-    param_1->parentZoneName[0x17] = uVar8;
+    outInfo->parentZoneName[0x11] = uVar2;
+    outInfo->parentZoneName[0x12] = uVar3;
+    outInfo->parentZoneName[0x13] = uVar4;
+    outInfo->parentZoneName[0x14] = uVar5;
+    outInfo->parentZoneName[0x15] = uVar6;
+    outInfo->parentZoneName[0x16] = uVar7;
+    outInfo->parentZoneName[0x17] = uVar8;
     s_pendingZones.pendingList.m_list._24_1_ = SUB81(uVar9,0);
     s_pendingZones.pendingList.m_list._25_1_ = SUB81(uVar9,1);
     uVar2 = s_pendingZones.pendingList.m_list._25_1_;
@@ -2971,18 +2973,18 @@ bool __cdecl DB_PendingZones_TryGetNext(DB_PendingZoneInfo *param_1)
     uVar7 = s_pendingZones.pendingList.m_list._30_1_;
     s_pendingZones.pendingList.m_list._31_1_ = SUB81(uVar9,7);
     uVar8 = s_pendingZones.pendingList.m_list._31_1_;
-    param_1->parentZoneName[0x18] = s_pendingZones.pendingList.m_list._24_1_;
+    outInfo->parentZoneName[0x18] = s_pendingZones.pendingList.m_list._24_1_;
     s_pendingZones.pendingList.m_list._24_8_ = uVar13;
     uVar12 = s_pendingZones.pendingList.m_list._56_8_;
     uVar9 = s_pendingZones.pendingList.m_list._48_8_;
     uVar13 = s_pendingZones.pendingList.m_list._40_8_;
-    param_1->parentZoneName[0x19] = uVar2;
-    param_1->parentZoneName[0x1a] = uVar3;
-    param_1->parentZoneName[0x1b] = uVar4;
-    param_1->parentZoneName[0x1c] = uVar5;
-    param_1->parentZoneName[0x1d] = uVar6;
-    param_1->parentZoneName[0x1e] = uVar7;
-    param_1->parentZoneName[0x1f] = uVar8;
+    outInfo->parentZoneName[0x19] = uVar2;
+    outInfo->parentZoneName[0x1a] = uVar3;
+    outInfo->parentZoneName[0x1b] = uVar4;
+    outInfo->parentZoneName[0x1c] = uVar5;
+    outInfo->parentZoneName[0x1d] = uVar6;
+    outInfo->parentZoneName[0x1e] = uVar7;
+    outInfo->parentZoneName[0x1f] = uVar8;
     uVar2 = s_pendingZones.pendingList.m_list._33_1_;
     uVar3 = s_pendingZones.pendingList.m_list._34_1_;
     uVar4 = s_pendingZones.pendingList.m_list._35_1_;
@@ -2990,15 +2992,15 @@ bool __cdecl DB_PendingZones_TryGetNext(DB_PendingZoneInfo *param_1)
     uVar6 = s_pendingZones.pendingList.m_list._37_1_;
     uVar7 = s_pendingZones.pendingList.m_list._38_1_;
     uVar8 = s_pendingZones.pendingList.m_list._39_1_;
-    param_1->parentZoneName[0x20] = s_pendingZones.pendingList.m_list._32_1_;
+    outInfo->parentZoneName[0x20] = s_pendingZones.pendingList.m_list._32_1_;
     uVar14 = s_pendingZones.pendingList.m_list._40_8_;
-    param_1->parentZoneName[0x21] = uVar2;
-    param_1->parentZoneName[0x22] = uVar3;
-    param_1->parentZoneName[0x23] = uVar4;
-    param_1->parentZoneName[0x24] = uVar5;
-    param_1->parentZoneName[0x25] = uVar6;
-    param_1->parentZoneName[0x26] = uVar7;
-    param_1->parentZoneName[0x27] = uVar8;
+    outInfo->parentZoneName[0x21] = uVar2;
+    outInfo->parentZoneName[0x22] = uVar3;
+    outInfo->parentZoneName[0x23] = uVar4;
+    outInfo->parentZoneName[0x24] = uVar5;
+    outInfo->parentZoneName[0x25] = uVar6;
+    outInfo->parentZoneName[0x26] = uVar7;
+    outInfo->parentZoneName[0x27] = uVar8;
     s_pendingZones.pendingList.m_list._40_1_ = SUB81(uVar13,0);
     s_pendingZones.pendingList.m_list._41_1_ = SUB81(uVar13,1);
     uVar2 = s_pendingZones.pendingList.m_list._41_1_;
@@ -3014,16 +3016,16 @@ bool __cdecl DB_PendingZones_TryGetNext(DB_PendingZoneInfo *param_1)
     uVar7 = s_pendingZones.pendingList.m_list._46_1_;
     s_pendingZones.pendingList.m_list._47_1_ = SUB81(uVar13,7);
     uVar8 = s_pendingZones.pendingList.m_list._47_1_;
-    param_1->parentZoneName[0x28] = s_pendingZones.pendingList.m_list._40_1_;
+    outInfo->parentZoneName[0x28] = s_pendingZones.pendingList.m_list._40_1_;
     s_pendingZones.pendingList.m_list._40_8_ = uVar14;
     uVar13 = s_pendingZones.pendingList.m_list._48_8_;
-    param_1->parentZoneName[0x29] = uVar2;
-    param_1->parentZoneName[0x2a] = uVar3;
-    param_1->parentZoneName[0x2b] = uVar4;
-    param_1->parentZoneName[0x2c] = uVar5;
-    param_1->parentZoneName[0x2d] = uVar6;
-    param_1->parentZoneName[0x2e] = uVar7;
-    param_1->parentZoneName[0x2f] = uVar8;
+    outInfo->parentZoneName[0x29] = uVar2;
+    outInfo->parentZoneName[0x2a] = uVar3;
+    outInfo->parentZoneName[0x2b] = uVar4;
+    outInfo->parentZoneName[0x2c] = uVar5;
+    outInfo->parentZoneName[0x2d] = uVar6;
+    outInfo->parentZoneName[0x2e] = uVar7;
+    outInfo->parentZoneName[0x2f] = uVar8;
     s_pendingZones.pendingList.m_list._48_1_ = SUB81(uVar9,0);
     s_pendingZones.pendingList.m_list._49_1_ = SUB81(uVar9,1);
     uVar2 = s_pendingZones.pendingList.m_list._49_1_;
@@ -3039,16 +3041,16 @@ bool __cdecl DB_PendingZones_TryGetNext(DB_PendingZoneInfo *param_1)
     uVar7 = s_pendingZones.pendingList.m_list._54_1_;
     s_pendingZones.pendingList.m_list._55_1_ = SUB81(uVar9,7);
     uVar8 = s_pendingZones.pendingList.m_list._55_1_;
-    param_1->parentZoneName[0x30] = s_pendingZones.pendingList.m_list._48_1_;
+    outInfo->parentZoneName[0x30] = s_pendingZones.pendingList.m_list._48_1_;
     s_pendingZones.pendingList.m_list._48_8_ = uVar13;
     uVar13 = s_pendingZones.pendingList.m_list._56_8_;
-    param_1->parentZoneName[0x31] = uVar2;
-    param_1->parentZoneName[0x32] = uVar3;
-    param_1->parentZoneName[0x33] = uVar4;
-    param_1->parentZoneName[0x34] = uVar5;
-    param_1->parentZoneName[0x35] = uVar6;
-    param_1->parentZoneName[0x36] = uVar7;
-    param_1->parentZoneName[0x37] = uVar8;
+    outInfo->parentZoneName[0x31] = uVar2;
+    outInfo->parentZoneName[0x32] = uVar3;
+    outInfo->parentZoneName[0x33] = uVar4;
+    outInfo->parentZoneName[0x34] = uVar5;
+    outInfo->parentZoneName[0x35] = uVar6;
+    outInfo->parentZoneName[0x36] = uVar7;
+    outInfo->parentZoneName[0x37] = uVar8;
     s_pendingZones.pendingList.m_list._56_1_ = SUB81(uVar12,0);
     s_pendingZones.pendingList.m_list._57_1_ = SUB81(uVar12,1);
     uVar2 = s_pendingZones.pendingList.m_list._57_1_;
@@ -3064,18 +3066,18 @@ bool __cdecl DB_PendingZones_TryGetNext(DB_PendingZoneInfo *param_1)
     uVar7 = s_pendingZones.pendingList.m_list._62_1_;
     s_pendingZones.pendingList.m_list._63_1_ = SUB81(uVar12,7);
     uVar8 = s_pendingZones.pendingList.m_list._63_1_;
-    param_1->parentZoneName[0x38] = s_pendingZones.pendingList.m_list._56_1_;
+    outInfo->parentZoneName[0x38] = s_pendingZones.pendingList.m_list._56_1_;
     s_pendingZones.pendingList.m_list._56_8_ = uVar13;
     uVar12 = s_pendingZones.pendingList.m_list._88_8_;
     uVar9 = s_pendingZones.pendingList.m_list._80_8_;
     uVar13 = s_pendingZones.pendingList.m_list._72_8_;
-    param_1->parentZoneName[0x39] = uVar2;
-    param_1->parentZoneName[0x3a] = uVar3;
-    param_1->parentZoneName[0x3b] = uVar4;
-    param_1->parentZoneName[0x3c] = uVar5;
-    param_1->parentZoneName[0x3d] = uVar6;
-    param_1->parentZoneName[0x3e] = uVar7;
-    param_1->parentZoneName[0x3f] = uVar8;
+    outInfo->parentZoneName[0x39] = uVar2;
+    outInfo->parentZoneName[0x3a] = uVar3;
+    outInfo->parentZoneName[0x3b] = uVar4;
+    outInfo->parentZoneName[0x3c] = uVar5;
+    outInfo->parentZoneName[0x3d] = uVar6;
+    outInfo->parentZoneName[0x3e] = uVar7;
+    outInfo->parentZoneName[0x3f] = uVar8;
     uVar2 = s_pendingZones.pendingList.m_list._65_1_;
     uVar3 = s_pendingZones.pendingList.m_list._66_1_;
     uVar4 = s_pendingZones.pendingList.m_list._67_1_;
@@ -3083,15 +3085,15 @@ bool __cdecl DB_PendingZones_TryGetNext(DB_PendingZoneInfo *param_1)
     uVar6 = s_pendingZones.pendingList.m_list._69_1_;
     uVar7 = s_pendingZones.pendingList.m_list._70_1_;
     uVar8 = s_pendingZones.pendingList.m_list._71_1_;
-    param_1->fastfileName[0] = s_pendingZones.pendingList.m_list._64_1_;
+    outInfo->fastfileName[0] = s_pendingZones.pendingList.m_list._64_1_;
     uVar14 = s_pendingZones.pendingList.m_list._72_8_;
-    param_1->fastfileName[1] = uVar2;
-    param_1->fastfileName[2] = uVar3;
-    param_1->fastfileName[3] = uVar4;
-    param_1->fastfileName[4] = uVar5;
-    param_1->fastfileName[5] = uVar6;
-    param_1->fastfileName[6] = uVar7;
-    param_1->fastfileName[7] = uVar8;
+    outInfo->fastfileName[1] = uVar2;
+    outInfo->fastfileName[2] = uVar3;
+    outInfo->fastfileName[3] = uVar4;
+    outInfo->fastfileName[4] = uVar5;
+    outInfo->fastfileName[5] = uVar6;
+    outInfo->fastfileName[6] = uVar7;
+    outInfo->fastfileName[7] = uVar8;
     s_pendingZones.pendingList.m_list._72_1_ = SUB81(uVar13,0);
     s_pendingZones.pendingList.m_list._73_1_ = SUB81(uVar13,1);
     uVar2 = s_pendingZones.pendingList.m_list._73_1_;
@@ -3107,16 +3109,16 @@ bool __cdecl DB_PendingZones_TryGetNext(DB_PendingZoneInfo *param_1)
     uVar7 = s_pendingZones.pendingList.m_list._78_1_;
     s_pendingZones.pendingList.m_list._79_1_ = SUB81(uVar13,7);
     uVar8 = s_pendingZones.pendingList.m_list._79_1_;
-    param_1->fastfileName[8] = s_pendingZones.pendingList.m_list._72_1_;
+    outInfo->fastfileName[8] = s_pendingZones.pendingList.m_list._72_1_;
     s_pendingZones.pendingList.m_list._72_8_ = uVar14;
     uVar13 = s_pendingZones.pendingList.m_list._80_8_;
-    param_1->fastfileName[9] = uVar2;
-    param_1->fastfileName[10] = uVar3;
-    param_1->fastfileName[0xb] = uVar4;
-    param_1->fastfileName[0xc] = uVar5;
-    param_1->fastfileName[0xd] = uVar6;
-    param_1->fastfileName[0xe] = uVar7;
-    param_1->fastfileName[0xf] = uVar8;
+    outInfo->fastfileName[9] = uVar2;
+    outInfo->fastfileName[10] = uVar3;
+    outInfo->fastfileName[0xb] = uVar4;
+    outInfo->fastfileName[0xc] = uVar5;
+    outInfo->fastfileName[0xd] = uVar6;
+    outInfo->fastfileName[0xe] = uVar7;
+    outInfo->fastfileName[0xf] = uVar8;
     s_pendingZones.pendingList.m_list._80_1_ = SUB81(uVar9,0);
     s_pendingZones.pendingList.m_list._81_1_ = SUB81(uVar9,1);
     uVar2 = s_pendingZones.pendingList.m_list._81_1_;
@@ -3132,16 +3134,16 @@ bool __cdecl DB_PendingZones_TryGetNext(DB_PendingZoneInfo *param_1)
     uVar7 = s_pendingZones.pendingList.m_list._86_1_;
     s_pendingZones.pendingList.m_list._87_1_ = SUB81(uVar9,7);
     uVar8 = s_pendingZones.pendingList.m_list._87_1_;
-    param_1->fastfileName[0x10] = s_pendingZones.pendingList.m_list._80_1_;
+    outInfo->fastfileName[0x10] = s_pendingZones.pendingList.m_list._80_1_;
     s_pendingZones.pendingList.m_list._80_8_ = uVar13;
     uVar13 = s_pendingZones.pendingList.m_list._88_8_;
-    param_1->fastfileName[0x11] = uVar2;
-    param_1->fastfileName[0x12] = uVar3;
-    param_1->fastfileName[0x13] = uVar4;
-    param_1->fastfileName[0x14] = uVar5;
-    param_1->fastfileName[0x15] = uVar6;
-    param_1->fastfileName[0x16] = uVar7;
-    param_1->fastfileName[0x17] = uVar8;
+    outInfo->fastfileName[0x11] = uVar2;
+    outInfo->fastfileName[0x12] = uVar3;
+    outInfo->fastfileName[0x13] = uVar4;
+    outInfo->fastfileName[0x14] = uVar5;
+    outInfo->fastfileName[0x15] = uVar6;
+    outInfo->fastfileName[0x16] = uVar7;
+    outInfo->fastfileName[0x17] = uVar8;
     s_pendingZones.pendingList.m_list._88_1_ = SUB81(uVar12,0);
     s_pendingZones.pendingList.m_list._89_1_ = SUB81(uVar12,1);
     uVar2 = s_pendingZones.pendingList.m_list._89_1_;
@@ -3157,18 +3159,18 @@ bool __cdecl DB_PendingZones_TryGetNext(DB_PendingZoneInfo *param_1)
     uVar7 = s_pendingZones.pendingList.m_list._94_1_;
     s_pendingZones.pendingList.m_list._95_1_ = SUB81(uVar12,7);
     uVar8 = s_pendingZones.pendingList.m_list._95_1_;
-    param_1->fastfileName[0x18] = s_pendingZones.pendingList.m_list._88_1_;
+    outInfo->fastfileName[0x18] = s_pendingZones.pendingList.m_list._88_1_;
     s_pendingZones.pendingList.m_list._88_8_ = uVar13;
     uVar12 = s_pendingZones.pendingList.m_list._120_8_;
     uVar9 = s_pendingZones.pendingList.m_list._112_8_;
     uVar13 = s_pendingZones.pendingList.m_list._104_8_;
-    param_1->fastfileName[0x19] = uVar2;
-    param_1->fastfileName[0x1a] = uVar3;
-    param_1->fastfileName[0x1b] = uVar4;
-    param_1->fastfileName[0x1c] = uVar5;
-    param_1->fastfileName[0x1d] = uVar6;
-    param_1->fastfileName[0x1e] = uVar7;
-    param_1->fastfileName[0x1f] = uVar8;
+    outInfo->fastfileName[0x19] = uVar2;
+    outInfo->fastfileName[0x1a] = uVar3;
+    outInfo->fastfileName[0x1b] = uVar4;
+    outInfo->fastfileName[0x1c] = uVar5;
+    outInfo->fastfileName[0x1d] = uVar6;
+    outInfo->fastfileName[0x1e] = uVar7;
+    outInfo->fastfileName[0x1f] = uVar8;
     uVar2 = s_pendingZones.pendingList.m_list._97_1_;
     uVar3 = s_pendingZones.pendingList.m_list._98_1_;
     uVar4 = s_pendingZones.pendingList.m_list._99_1_;
@@ -3176,15 +3178,15 @@ bool __cdecl DB_PendingZones_TryGetNext(DB_PendingZoneInfo *param_1)
     uVar6 = s_pendingZones.pendingList.m_list._101_1_;
     uVar7 = s_pendingZones.pendingList.m_list._102_1_;
     uVar8 = s_pendingZones.pendingList.m_list._103_1_;
-    param_1->fastfileName[0x20] = s_pendingZones.pendingList.m_list._96_1_;
+    outInfo->fastfileName[0x20] = s_pendingZones.pendingList.m_list._96_1_;
     uVar14 = s_pendingZones.pendingList.m_list._104_8_;
-    param_1->fastfileName[0x21] = uVar2;
-    param_1->fastfileName[0x22] = uVar3;
-    param_1->fastfileName[0x23] = uVar4;
-    param_1->fastfileName[0x24] = uVar5;
-    param_1->fastfileName[0x25] = uVar6;
-    param_1->fastfileName[0x26] = uVar7;
-    param_1->fastfileName[0x27] = uVar8;
+    outInfo->fastfileName[0x21] = uVar2;
+    outInfo->fastfileName[0x22] = uVar3;
+    outInfo->fastfileName[0x23] = uVar4;
+    outInfo->fastfileName[0x24] = uVar5;
+    outInfo->fastfileName[0x25] = uVar6;
+    outInfo->fastfileName[0x26] = uVar7;
+    outInfo->fastfileName[0x27] = uVar8;
     s_pendingZones.pendingList.m_list._104_1_ = SUB81(uVar13,0);
     s_pendingZones.pendingList.m_list._105_1_ = SUB81(uVar13,1);
     uVar2 = s_pendingZones.pendingList.m_list._105_1_;
@@ -3200,16 +3202,16 @@ bool __cdecl DB_PendingZones_TryGetNext(DB_PendingZoneInfo *param_1)
     uVar7 = s_pendingZones.pendingList.m_list._110_1_;
     s_pendingZones.pendingList.m_list._111_1_ = SUB81(uVar13,7);
     uVar8 = s_pendingZones.pendingList.m_list._111_1_;
-    param_1->fastfileName[0x28] = s_pendingZones.pendingList.m_list._104_1_;
+    outInfo->fastfileName[0x28] = s_pendingZones.pendingList.m_list._104_1_;
     s_pendingZones.pendingList.m_list._104_8_ = uVar14;
     uVar13 = s_pendingZones.pendingList.m_list._112_8_;
-    param_1->fastfileName[0x29] = uVar2;
-    param_1->fastfileName[0x2a] = uVar3;
-    param_1->fastfileName[0x2b] = uVar4;
-    param_1->fastfileName[0x2c] = uVar5;
-    param_1->fastfileName[0x2d] = uVar6;
-    param_1->fastfileName[0x2e] = uVar7;
-    param_1->fastfileName[0x2f] = uVar8;
+    outInfo->fastfileName[0x29] = uVar2;
+    outInfo->fastfileName[0x2a] = uVar3;
+    outInfo->fastfileName[0x2b] = uVar4;
+    outInfo->fastfileName[0x2c] = uVar5;
+    outInfo->fastfileName[0x2d] = uVar6;
+    outInfo->fastfileName[0x2e] = uVar7;
+    outInfo->fastfileName[0x2f] = uVar8;
     s_pendingZones.pendingList.m_list._112_1_ = SUB81(uVar9,0);
     s_pendingZones.pendingList.m_list._113_1_ = SUB81(uVar9,1);
     uVar2 = s_pendingZones.pendingList.m_list._113_1_;
@@ -3225,16 +3227,16 @@ bool __cdecl DB_PendingZones_TryGetNext(DB_PendingZoneInfo *param_1)
     uVar7 = s_pendingZones.pendingList.m_list._118_1_;
     s_pendingZones.pendingList.m_list._119_1_ = SUB81(uVar9,7);
     uVar8 = s_pendingZones.pendingList.m_list._119_1_;
-    param_1->fastfileName[0x30] = s_pendingZones.pendingList.m_list._112_1_;
+    outInfo->fastfileName[0x30] = s_pendingZones.pendingList.m_list._112_1_;
     s_pendingZones.pendingList.m_list._112_8_ = uVar13;
     uVar13 = s_pendingZones.pendingList.m_list._120_8_;
-    param_1->fastfileName[0x31] = uVar2;
-    param_1->fastfileName[0x32] = uVar3;
-    param_1->fastfileName[0x33] = uVar4;
-    param_1->fastfileName[0x34] = uVar5;
-    param_1->fastfileName[0x35] = uVar6;
-    param_1->fastfileName[0x36] = uVar7;
-    param_1->fastfileName[0x37] = uVar8;
+    outInfo->fastfileName[0x31] = uVar2;
+    outInfo->fastfileName[0x32] = uVar3;
+    outInfo->fastfileName[0x33] = uVar4;
+    outInfo->fastfileName[0x34] = uVar5;
+    outInfo->fastfileName[0x35] = uVar6;
+    outInfo->fastfileName[0x36] = uVar7;
+    outInfo->fastfileName[0x37] = uVar8;
     s_pendingZones.pendingList.m_list._120_1_ = SUB81(uVar12,0);
     s_pendingZones.pendingList.m_list._121_1_ = SUB81(uVar12,1);
     uVar2 = s_pendingZones.pendingList.m_list._121_1_;
@@ -3250,29 +3252,29 @@ bool __cdecl DB_PendingZones_TryGetNext(DB_PendingZoneInfo *param_1)
     uVar7 = s_pendingZones.pendingList.m_list._126_1_;
     s_pendingZones.pendingList.m_list._127_1_ = SUB81(uVar12,7);
     uVar8 = s_pendingZones.pendingList.m_list._127_1_;
-    param_1->fastfileName[0x38] = s_pendingZones.pendingList.m_list._120_1_;
+    outInfo->fastfileName[0x38] = s_pendingZones.pendingList.m_list._120_1_;
     s_pendingZones.pendingList.m_list._120_8_ = uVar13;
     uVar13 = s_pendingZones.pendingList.m_list._136_8_;
-    param_1->fastfileName[0x39] = uVar2;
-    param_1->fastfileName[0x3a] = uVar3;
-    param_1->fastfileName[0x3b] = uVar4;
-    param_1->fastfileName[0x3c] = uVar5;
-    param_1->fastfileName[0x3d] = uVar6;
-    param_1->fastfileName[0x3e] = uVar7;
-    param_1->fastfileName[0x3f] = uVar8;
+    outInfo->fastfileName[0x39] = uVar2;
+    outInfo->fastfileName[0x3a] = uVar3;
+    outInfo->fastfileName[0x3b] = uVar4;
+    outInfo->fastfileName[0x3c] = uVar5;
+    outInfo->fastfileName[0x3d] = uVar6;
+    outInfo->fastfileName[0x3e] = uVar7;
+    outInfo->fastfileName[0x3f] = uVar8;
     uVar10 = s_pendingZones.pendingList.m_list._132_4_;
-    param_1->flags = s_pendingZones.pendingList.m_list._128_4_;
+    outInfo->flags = s_pendingZones.pendingList.m_list._128_4_;
     uVar14 = s_pendingZones.pendingList.m_list._136_8_;
-    param_1->priority = uVar10;
+    outInfo->priority = uVar10;
     s_pendingZones.pendingList.m_list._136_1_ = SUB81(uVar13,0);
     s_pendingZones.pendingList.m_list._137_3_ = SUB83(uVar13,1);
     uVar11 = s_pendingZones.pendingList.m_list._137_3_;
     s_pendingZones.pendingList.m_list._140_4_ = SUB84(uVar13,4);
     uVar10 = s_pendingZones.pendingList.m_list._140_4_;
-    param_1->isBaseMap = (bool)s_pendingZones.pendingList.m_list._136_1_;
+    outInfo->isBaseMap = (bool)s_pendingZones.pendingList.m_list._136_1_;
     s_pendingZones.pendingList.m_list._136_8_ = uVar14;
-    *(undefined3 *)&param_1->field_0x89 = uVar11;
-    param_1->failureMode = uVar10;
+    *(undefined3 *)&outInfo->field_0x89 = uVar11;
+    outInfo->failureMode = uVar10;
     if (s_pendingZones.pendingList.m_list._289488_8_ == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",0x155,
@@ -3339,30 +3341,30 @@ bool __cdecl DB_PendingZones_TryGetNext(DB_PendingZoneInfo *param_1)
 
 // 140C1BCC0  DB_PendingZones_Cancel  (database/db_pendingzones.cpp:554)
 
-void __cdecl DB_PendingZones_Cancel(DB_FastfileInfo *param_1,uint param_2)
+void __cdecl DB_PendingZones_Cancel(DB_FastfileInfo *zoneInfo,uint zoneCount)
 
 {
   bool bVar1;
   ulonglong uVar2;
   
-  uVar2 = (ulonglong)param_2;
+  uVar2 = (ulonglong)zoneCount;
   bVar1 = Sys_IsMainThread();
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_pendingzones.cpp",0x22b,
                        ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
   }
-  if (param_1 == (DB_FastfileInfo *)0x0) {
+  if (zoneInfo == (DB_FastfileInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_pendingzones.cpp",0x22c,
                        ASSERT_TYPE_ASSERT,"(zoneInfo)","%s");
   }
   Sys_LockWrite(&s_pendingZones.lock);
-  if (param_2 != 0) {
+  if (zoneCount != 0) {
     do {
-      DB_PendingList::Cancel(&s_pendingZones.pendingList,param_1);
-      DB_PendingList::Cancel(&s_pendingZones.pausedList,param_1);
-      param_1 = param_1 + 1;
+      DB_PendingList::Cancel(&s_pendingZones.pendingList,zoneInfo);
+      DB_PendingList::Cancel(&s_pendingZones.pausedList,zoneInfo);
+      zoneInfo = zoneInfo + 1;
       uVar2 = uVar2 - 1;
     } while (uVar2 != 0);
   }
@@ -3374,7 +3376,7 @@ void __cdecl DB_PendingZones_Cancel(DB_FastfileInfo *param_1,uint param_2)
 // 140C1CB40  DB_PendingZones_Pause  (database/db_pendingzones.cpp:571)
 // global s_pendingZones 14a3a27d8 HighGlobal undefined8 (8)
 
-void __cdecl DB_PendingZones_Pause(DB_FastfileInfo *param_1,uint param_2)
+void __cdecl DB_PendingZones_Pause(DB_FastfileInfo *zoneInfo,uint zoneCount)
 
 {
   bool bVar1;
@@ -3388,9 +3390,10 @@ void __cdecl DB_PendingZones_Pause(DB_FastfileInfo *param_1,uint param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_pendingzones.cpp",0x23e,
                        ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
   }
-  if (param_1 != (DB_FastfileInfo *)0x0) {
+  if (zoneInfo != (DB_FastfileInfo *)0x0) {
     Sys_LockWrite(&s_pendingZones.lock);
-    bVar1 = DB_PendingList::TryGetNextByZone(&s_pendingZones.pendingList,local_148,param_1,param_2);
+    bVar1 = DB_PendingList::TryGetNextByZone
+                      (&s_pendingZones.pendingList,local_148,zoneInfo,zoneCount);
     if (bVar1) {
       do {
         if (s_pendingZones.pausedList.m_list._289488_8_ == 0x7a4) {
@@ -3448,7 +3451,7 @@ void __cdecl DB_PendingZones_Pause(DB_FastfileInfo *param_1,uint param_2)
         s_pendingZones.pausedList.m_list._289488_8_ =
              s_pendingZones.pausedList.m_list._289488_8_ + 1;
         bVar1 = DB_PendingList::TryGetNextByZone
-                          (&s_pendingZones.pendingList,local_148,param_1,param_2);
+                          (&s_pendingZones.pendingList,local_148,zoneInfo,zoneCount);
       } while (bVar1);
     }
     Sys_UnlockWrite(&s_pendingZones.lock);
@@ -3463,7 +3466,7 @@ void __cdecl DB_PendingZones_Pause(DB_FastfileInfo *param_1,uint param_2)
 // 140C1DF30  DB_PendingZones_Unpause  (database/db_pendingzones.cpp:589)
 // global s_pendingZones 14a35bd00 HighGlobal undefined8 (8)
 
-void __cdecl DB_PendingZones_Unpause(DB_FastfileInfo *param_1,uint param_2)
+void __cdecl DB_PendingZones_Unpause(DB_FastfileInfo *zoneInfo,uint zoneCount)
 
 {
   bool bVar1;
@@ -3478,9 +3481,10 @@ void __cdecl DB_PendingZones_Unpause(DB_FastfileInfo *param_1,uint param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_pendingzones.cpp",0x250,
                        ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
   }
-  if (param_1 != (DB_FastfileInfo *)0x0) {
+  if (zoneInfo != (DB_FastfileInfo *)0x0) {
     Sys_LockWrite(&s_pendingZones.lock);
-    bVar1 = DB_PendingList::TryGetNextByZone(&s_pendingZones.pausedList,local_148,param_1,param_2);
+    bVar1 = DB_PendingList::TryGetNextByZone
+                      (&s_pendingZones.pausedList,local_148,zoneInfo,zoneCount);
     if (bVar1) {
       do {
         if (s_pendingZones.pendingList.m_list._289488_8_ == 0x7a4) {
@@ -3540,7 +3544,7 @@ void __cdecl DB_PendingZones_Unpause(DB_FastfileInfo *param_1,uint param_2)
         s_pendingZones.pendingList.m_list._289488_8_ =
              s_pendingZones.pendingList.m_list._289488_8_ + 1;
         bVar1 = DB_PendingList::TryGetNextByZone
-                          (&s_pendingZones.pausedList,local_148,param_1,param_2);
+                          (&s_pendingZones.pausedList,local_148,zoneInfo,zoneCount);
       } while (bVar1);
     }
     Sys_UnlockWrite(&s_pendingZones.lock);
@@ -3554,7 +3558,7 @@ void __cdecl DB_PendingZones_Unpause(DB_FastfileInfo *param_1,uint param_2)
 
 // 140C1CDF0  DB_PendingZones_QueuePaused  (database/db_pendingzones.cpp:607)
 
-void __cdecl DB_PendingZones_QueuePaused(DB_PendingZoneInfo *param_1)
+void __cdecl DB_PendingZones_QueuePaused(DB_PendingZoneInfo *zoneInfo)
 
 {
   bool bVar1;
@@ -3566,7 +3570,7 @@ void __cdecl DB_PendingZones_QueuePaused(DB_PendingZoneInfo *param_1)
                        ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
   }
   Sys_LockWrite(&s_pendingZones.lock);
-  DB_PendingList::AddHead(&s_pendingZones.pausedList,param_1);
+  DB_PendingList::AddHead(&s_pendingZones.pausedList,zoneInfo);
   Sys_UnlockWrite(&s_pendingZones.lock);
   return;
 }
@@ -3574,7 +3578,7 @@ void __cdecl DB_PendingZones_QueuePaused(DB_PendingZoneInfo *param_1)
 
 // 140C1DA70  DB_PendingZones_SetInflightTransientPriority  (database/db_pendingzones.cpp:620)
 
-void __cdecl DB_PendingZones_SetInflightTransientPriority(char *param_1,uint param_2)
+void __cdecl DB_PendingZones_SetInflightTransientPriority(char *zoneName,uint priority)
 
 {
   bool bVar1;
@@ -3586,7 +3590,7 @@ void __cdecl DB_PendingZones_SetInflightTransientPriority(char *param_1,uint par
                        ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
   }
   Sys_LockWrite(&s_pendingZones.lock);
-  DB_PendingList::SetInflightTransientPriority(&s_pendingZones.pendingList,param_1,param_2);
+  DB_PendingList::SetInflightTransientPriority(&s_pendingZones.pendingList,zoneName,priority);
   Sys_UnlockWrite(&s_pendingZones.lock);
   return;
 }
@@ -3594,7 +3598,7 @@ void __cdecl DB_PendingZones_SetInflightTransientPriority(char *param_1,uint par
 
 // 140C1DB20  DB_PendingZones_TryFastTransientCancel  (database/db_pendingzones.cpp:632)
 
-bool __cdecl DB_PendingZones_TryFastTransientCancel(char *param_1)
+bool __cdecl DB_PendingZones_TryFastTransientCancel(char *zoneName)
 
 {
   bool bVar1;
@@ -3606,7 +3610,7 @@ bool __cdecl DB_PendingZones_TryFastTransientCancel(char *param_1)
                        ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
   }
   Sys_LockWrite(&s_pendingZones.lock);
-  bVar1 = DB_PendingList::TryFastTransientCancel(&s_pendingZones.pendingList,param_1);
+  bVar1 = DB_PendingList::TryFastTransientCancel(&s_pendingZones.pendingList,zoneName);
   Sys_UnlockWrite(&s_pendingZones.lock);
   return bVar1;
 }

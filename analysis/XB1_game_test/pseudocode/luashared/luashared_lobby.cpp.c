@@ -21,17 +21,17 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LuaShared_LuaCall_IsInPrivateParty(lua_State *param_1)
+int __cdecl LuaShared_LuaCall_IsInPrivateParty(lua_State *luaVM)
 
 {
   int iVar1;
   
-  lua_pushboolean(param_1,g_partyData.inParty);
-  iVar1 = lua_gettop(param_1);
+  lua_pushboolean(luaVM,g_partyData.inParty);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -45,7 +45,7 @@ int __cdecl LuaShared_LuaCall_IsInPrivateParty(lua_State *param_1)
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LuaShared_LuaCall_IsAloneInPrivateParty(lua_State *param_1)
+int __cdecl LuaShared_LuaCall_IsAloneInPrivateParty(lua_State *luaVM)
 
 {
   uint uVar1;
@@ -54,12 +54,12 @@ int __cdecl LuaShared_LuaCall_IsAloneInPrivateParty(lua_State *param_1)
   
   uVar1 = Party_CountAllMembersEvenIfInactive(&g_partyData);
   uVar2 = Party_CountLocalMembers(&g_partyData);
-  lua_pushboolean(param_1,(uint)(uVar1 == uVar2));
-  iVar3 = lua_gettop(param_1);
+  lua_pushboolean(luaVM,(uint)(uVar1 == uVar2));
+  iVar3 = lua_gettop(luaVM);
   if (iVar3 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -73,47 +73,47 @@ int __cdecl LuaShared_LuaCall_IsAloneInPrivateParty(lua_State *param_1)
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LuaShared_LuaCall_GetMatchmakerStatus(lua_State *param_1)
+int __cdecl LuaShared_LuaCall_GetMatchmakerStatus(lua_State *luaVM)
 
 {
   int iVar1;
   MatchmakerUIState MVar2;
   int iVar3;
   PartyData *pPVar4;
-  char *pcVar5;
+  char *key;
   MatchmakerUIStateData_u_0 local_res10 [6];
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
   pPVar4 = Lobby_GetPartyData();
   if (pPVar4->party_systemActive == 0) {
-    lua_pushinteger(param_1,0);
+    lua_pushinteger(luaVM,0);
     iVar1 = 1;
     goto LAB_142424fd3;
   }
   MVar2 = OnlineMatchmakerOmniscient::GetUIState
                     (&OnlineMatchmakerOmniscient::ms_instance,(MatchmakerUIStateData *)local_res10);
-  lua_pushinteger(param_1,(longlong)(int)MVar2);
-  lua_createtable(param_1,0,0);
+  lua_pushinteger(luaVM,(longlong)(int)MVar2);
+  lua_createtable(luaVM,0,0);
   if (MVar2 == SEARCHING) {
-    pcVar5 = "maxPing";
+    key = "maxPing";
 LAB_142424fc1:
-    LuaShared_SetTableInt(pcVar5,(longlong)local_res10[0].numQoSPlayers,param_1);
+    LuaShared_SetTableInt(key,(longlong)local_res10[0].numQoSPlayers,luaVM);
   }
   else if (MVar2 == QOSING) {
-    pcVar5 = "numQoSPlayers";
+    key = "numQoSPlayers";
     goto LAB_142424fc1;
   }
   iVar1 = 2;
 LAB_142424fd3:
-  iVar3 = lua_gettop(param_1);
+  iVar3 = lua_gettop(luaVM);
   if (iVar3 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -127,33 +127,33 @@ LAB_142424fd3:
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LuaShared_LuaCall_IsInDWLobby(lua_State *param_1)
+int __cdecl LuaShared_LuaCall_IsInDWLobby(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
   PartyData *pPVar3;
-  uint uVar4;
+  uint b;
   
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 != 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
   pPVar3 = Lobby_GetPartyData();
   if (pPVar3->party_systemActive == 0) {
-    uVar4 = 0;
+    b = 0;
   }
   else {
     bVar1 = OnlineMatchmakerOmniscient::IsInDWLobby(&OnlineMatchmakerOmniscient::ms_instance);
-    uVar4 = (uint)bVar1;
+    b = (uint)bVar1;
   }
-  lua_pushboolean(param_1,uVar4);
-  iVar2 = lua_gettop(param_1);
+  lua_pushboolean(luaVM,b);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -167,38 +167,38 @@ int __cdecl LuaShared_LuaCall_IsInDWLobby(lua_State *param_1)
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LuaShared_LuaCall_GetPartyStatus(lua_State *param_1)
+int __cdecl LuaShared_LuaCall_GetPartyStatus(lua_State *luaVM)
 
 {
   int iVar1;
   PartyUIState PVar2;
   int iVar3;
-  PartyData *pPVar4;
+  PartyData *party;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  pPVar4 = Party_GetActiveParty();
-  PVar2 = PartyUI_GetStatus(pPVar4);
+  party = Party_GetActiveParty();
+  PVar2 = PartyUI_GetStatus(party);
   iVar1 = Sys_Milliseconds();
-  lua_pushinteger(param_1,(longlong)(int)PVar2);
-  lua_createtable(param_1,0,0);
+  lua_pushinteger(luaVM,(longlong)(int)PVar2);
+  lua_createtable(luaVM,0,0);
   if (PVar2 == INTERMISSION) {
-    iVar3 = pPVar4->interEndTime;
+    iVar3 = party->interEndTime;
   }
   else {
     if (PVar2 != STARTING) goto LAB_1424250d6;
-    iVar3 = Party_GetGameStartTime(pPVar4);
+    iVar3 = Party_GetGameStartTime(party);
   }
-  LuaShared_SetTableInt("timeRemaining",(longlong)(iVar3 - iVar1),param_1);
+  LuaShared_SetTableInt("timeRemaining",(longlong)(iVar3 - iVar1),luaVM);
 LAB_1424250d6:
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 2) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -213,7 +213,7 @@ LAB_1424250d6:
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LuaShared_LuaCall_IsSearching(lua_State *param_1)
+int __cdecl LuaShared_LuaCall_IsSearching(lua_State *luaVM)
 
 {
   dvar_t *pdVar1;
@@ -236,12 +236,12 @@ int __cdecl LuaShared_LuaCall_IsSearching(lua_State *param_1)
   }
   iVar2 = 0;
 LAB_1424251e8:
-  lua_pushboolean(param_1,iVar2);
-  iVar2 = lua_gettop(param_1);
+  lua_pushboolean(luaVM,iVar2);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -251,11 +251,11 @@ LAB_1424251e8:
 
 // 142425310  LuaShared_RegisterLobbyFunctions  (luashared/luashared_lobby.cpp:197)
 
-void __cdecl LuaShared_RegisterLobbyFunctions(lua_State *param_1)
+void __cdecl LuaShared_RegisterLobbyFunctions(lua_State *luaVM)
 
 {
-  luaL_register(param_1,"Lobby",Lobby_methods);
-  lua_settop(param_1,-2);
+  luaL_register(luaVM,"Lobby",Lobby_methods);
+  lua_settop(luaVM,-2);
   return;
 }
 

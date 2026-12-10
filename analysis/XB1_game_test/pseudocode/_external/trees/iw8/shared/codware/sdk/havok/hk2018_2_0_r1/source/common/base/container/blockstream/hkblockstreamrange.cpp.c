@@ -2,7 +2,7 @@
 
 // 142B5E590  setEndPoint  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/blockstream/hkblockstreamrange.cpp:13)
 
-void __thiscall hkBlockStream::Range::setEndPoint(Range *this,Writer *param_1)
+void __thiscall hkBlockStream::Range::setEndPoint(Range *this,Writer *it)
 
 {
   int iVar1;
@@ -10,15 +10,15 @@ void __thiscall hkBlockStream::Range::setEndPoint(Range *this,Writer *param_1)
   Block *pBVar3;
   int iVar4;
   
-  iVar1 = param_1->m_currentBlockNumElems;
-  iVar4 = param_1->m_blockStream->m_numTotalElements + this->m_numElements + iVar1;
+  iVar1 = it->m_currentBlockNumElems;
+  iVar4 = it->m_blockStream->m_numTotalElements + this->m_numElements + iVar1;
   if (iVar4 == 0) {
 LAB_142b5e5e9:
     this->m_numElements = iVar4;
     return;
   }
   pBVar3 = this->m_startBlock;
-  pBVar2 = param_1->m_currentBlock;
+  pBVar2 = it->m_currentBlock;
   if (pBVar3 != pBVar2) {
     if ((ushort)pBVar3->m_numElementsAndBytesUsed == this->m_startBlockNumElements) {
       pBVar3 = pBVar3->m_next;

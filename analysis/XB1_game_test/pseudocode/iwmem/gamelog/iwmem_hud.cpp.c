@@ -33,44 +33,44 @@ void __cdecl _dynamic_initializer_for__BAR_COLORS__(void)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __thiscall IWMemHUDDraw::Init(IWMemHUDDraw *this,LocalClientNum_t param_1)
+bool __thiscall IWMemHUDDraw::Init(IWMemHUDDraw *this,LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
   int iVar2;
   uint uVar3;
-  GfxFont *pGVar4;
-  ScreenPlacement *pSVar5;
-  float fVar6;
-  float fVar7;
-  char *pcVar8;
+  GfxFont *font;
+  ScreenPlacement *scrPlace;
+  float fVar4;
+  float fVar5;
+  char *fmt;
   
   if (activeScreenPlacementMode == SCRMODE_FULL) {
-    pSVar5 = &scrPlaceFull;
+    scrPlace = &scrPlaceFull;
   }
   else {
     if (activeScreenPlacementMode != SCRMODE_DISPLAY) {
       if (activeScreenPlacementMode == SCRMODE_INVALID) {
-        pcVar8 = "ScrPlace_GetActivePlacement() called when outside of a valid render loop.";
+        fmt = "ScrPlace_GetActivePlacement() called when outside of a valid render loop.";
         iVar2 = 0x7f;
       }
       else {
-        pcVar8 = "Unsupported activeScreenPlacementMode";
+        fmt = "Unsupported activeScreenPlacementMode";
         iVar2 = 0x82;
       }
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\screen_placement.h",iVar2,
-                         ASSERT_TYPE_ASSERT,"",pcVar8);
+                         ASSERT_TYPE_ASSERT,"",fmt);
     }
-    pSVar5 = scrPlaceViewDisplay + (int)param_1;
+    scrPlace = scrPlaceViewDisplay + (int)localClientNum;
   }
-  this->scrPlace = pSVar5;
-  pGVar4 = UI_GetFontHandle(pSVar5,5,1.0);
-  this->font = pGVar4;
-  iVar2 = R_TextWidth("#",1,pGVar4);
-  fVar7 = (float)iVar2;
-  fVar6 = R_NormalizedTextScale(this->font,0.2);
-  this->charWidth = fVar6 * fVar7;
+  this->scrPlace = scrPlace;
+  font = UI_GetFontHandle(scrPlace,5,1.0);
+  this->font = font;
+  iVar2 = R_TextWidth("#",1,font);
+  fVar5 = (float)iVar2;
+  fVar4 = R_NormalizedTextScale(this->font,0.2);
+  this->charWidth = fVar4 * fVar5;
   this->allocatorCount = 0;
   bVar1 = IWMem_HasHadInternalError();
   if (bVar1) {
@@ -88,9 +88,7 @@ bool __thiscall IWMemHUDDraw::Init(IWMemHUDDraw *this,LocalClientNum_t param_1)
 // 140B36980  DrawBar  (iwmem/gamelog/iwmem_hud.cpp:113)
 
 float __thiscall
-IWMemHUDDraw::DrawBar
-          (IWMemHUDDraw *this,float param_1,float param_2,float param_3,vec4_t *param_4,bool param_5
-          )
+IWMemHUDDraw::DrawBar(IWMemHUDDraw *this,float xPos,float yPos,float width,vec4_t *color,bool trim)
 
 {
   longlong lVar1;
@@ -105,19 +103,19 @@ IWMemHUDDraw::DrawBar
   ulonglong uVar5;
   
   auVar9._4_60_ = in_register_000012c4;
-  auVar9._0_4_ = param_3;
+  auVar9._0_4_ = width;
   fVar6 = 0.0;
   auVar8 = ZEXT1664(auVar9._0_16_);
-  if (0.0 <= param_3) {
+  if (0.0 <= width) {
     uVar5 = 0xffffffffffffffff;
     do {
       uVar4 = uVar5 + 1;
       lVar1 = uVar5 + 1;
       uVar5 = uVar4;
     } while (this->captionName[lVar1] != '\0');
-    uVar2 = (uint)((param_3 - 8.0) / this->charWidth);
+    uVar2 = (uint)((width - 8.0) / this->charWidth);
     iVar3 = (int)uVar4;
-    if (param_5) {
+    if (trim) {
       auVar9 = ZEXT1664(auVar9._0_16_);
       uVar4 = uVar4 & 0xffffffff;
       if ((int)uVar2 < iVar3) {
@@ -127,13 +125,13 @@ IWMemHUDDraw::DrawBar
     else {
       auVar9 = ZEXT464((uint)((float)iVar3 * this->charWidth + 8.0));
     }
-    UI_FillRect(this->scrPlace,param_1,param_2,auVar9._0_4_,12.0,1,1,&colorBlack);
+    UI_FillRect(this->scrPlace,xPos,yPos,auVar9._0_4_,12.0,1,1,&colorBlack);
     fVar7 = 10.0;
-    UI_FillRect(this->scrPlace,param_1 + 1.0,param_2 + 1.0,auVar8._0_4_ - 2.0,10.0,1,1,param_4);
+    UI_FillRect(this->scrPlace,xPos + 1.0,yPos + 1.0,auVar8._0_4_ - 2.0,10.0,1,1,color);
     fVar6 = auVar9._0_4_;
     if (0 < (int)uVar4) {
-      UI_DrawText(this->scrPlace,this->captionName,(int)uVar4,this->font,param_1 + 2.0,
-                  param_2 + fVar7,1,1,0.2,&colorWhite,3);
+      UI_DrawText(this->scrPlace,this->captionName,(int)uVar4,this->font,xPos + 2.0,yPos + fVar7,1,1
+                  ,0.2,&colorWhite,3);
       fVar6 = auVar9._0_4_;
     }
   }
@@ -143,27 +141,26 @@ IWMemHUDDraw::DrawBar
 
 // 140B36BC0  DrawLabel  (iwmem/gamelog/iwmem_hud.cpp:149)
 
-void __thiscall
-IWMemHUDDraw::DrawLabel(IWMemHUDDraw *this,float param_1,float param_2,char *param_3)
+void __thiscall IWMemHUDDraw::DrawLabel(IWMemHUDDraw *this,float xPos,float yPos,char *caption)
 
 {
-  int iVar1;
-  longlong lVar2;
+  int maxChars;
+  longlong lVar1;
   
-  if (param_3 == (char *)0x0) {
+  if (caption == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_hud.cpp",0x96,
                        ASSERT_TYPE_ASSERT,"(caption)","%s");
   }
-  lVar2 = -1;
+  lVar1 = -1;
   do {
-    lVar2 = lVar2 + 1;
-  } while (param_3[lVar2] != '\0');
-  iVar1 = (int)lVar2;
-  if (0 < iVar1) {
-    UI_FillRect(this->scrPlace,param_1,param_2,(float)iVar1 * this->charWidth + 8.0,12.0,1,1,
+    lVar1 = lVar1 + 1;
+  } while (caption[lVar1] != '\0');
+  maxChars = (int)lVar1;
+  if (0 < maxChars) {
+    UI_FillRect(this->scrPlace,xPos,yPos,(float)maxChars * this->charWidth + 8.0,12.0,1,1,
                 &colorBlack);
-    UI_DrawText(this->scrPlace,param_3,iVar1,this->font,param_1 + 2.0,param_2 + 10.0,1,1,0.2,
+    UI_DrawText(this->scrPlace,caption,maxChars,this->font,xPos + 2.0,yPos + 10.0,1,1,0.2,
                 &colorWhite,3);
   }
   return;
@@ -176,7 +173,7 @@ IWMemHUDDraw::DrawLabel(IWMemHUDDraw *this,float param_1,float param_2,char *par
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl IWMem_HUD_DrawUsageBars(LocalClientNum_t param_1)
+void __cdecl IWMem_HUD_DrawUsageBars(LocalClientNum_t localClientNum)
 
 {
   byte bVar1;
@@ -189,63 +186,63 @@ void __cdecl IWMem_HUD_DrawUsageBars(LocalClientNum_t param_1)
   IWMemAllocator *pIVar7;
   ulong64 uVar8;
   IWMemAllocatorType IVar9;
-  int iVar11;
-  longlong lVar12;
-  uint uVar14;
+  int maxChars;
+  longlong lVar11;
+  uint uVar13;
+  ulonglong uVar15;
   ulonglong uVar16;
-  ulonglong uVar17;
-  float fVar18;
-  float fVar19;
-  undefined1 auVar20 [64];
-  float fVar21;
-  undefined1 auVar22 [64];
-  undefined1 auVar23 [16];
-  undefined1 auVar24 [64];
+  float width;
+  float fVar17;
+  undefined1 auVar18 [64];
+  float x;
+  undefined1 auVar19 [64];
+  undefined1 auVar20 [16];
+  undefined1 auVar21 [64];
+  float fVar22;
+  float fVar23;
+  float fVar24;
+  float height;
   float fVar25;
-  float fVar26;
-  float fVar27;
-  float fVar28;
-  float fVar29;
   undefined1 auStackY_e68 [32];
   IWMemHUDDraw local_df8;
   ulonglong local_d0;
   ulonglong uVar10;
-  longlong lVar13;
-  ulonglong uVar15;
+  longlong lVar12;
+  ulonglong uVar14;
   
   local_d0 = __security_cookie ^ (ulonglong)auStackY_e68;
   Sys_ProfBeginNamedEvent(0xff808000,"IWMem_HUD_DrawUsageBars");
-  bVar5 = IWMemHUDDraw::Init(&local_df8,param_1);
+  bVar5 = IWMemHUDDraw::Init(&local_df8,localClientNum);
   if (bVar5) {
-    fVar19 = 0.0;
-    fVar21 = 0.0;
-    auVar24 = ZEXT1264(ZEXT812(0));
-    uVar17 = 0;
+    fVar17 = 0.0;
+    x = 0.0;
+    auVar21 = ZEXT1264(ZEXT812(0));
+    uVar16 = 0;
     if (local_df8.allocatorCount != 0) {
-      fVar29 = 0.001;
-      fVar26 = 720.0;
-      fVar27 = 2.0;
-      fVar28 = 10.0;
-      uVar15 = uVar17;
+      fVar25 = 0.001;
+      fVar23 = 720.0;
+      fVar24 = 2.0;
+      height = 10.0;
+      uVar14 = uVar16;
       do {
-        if (local_df8.allocators[uVar15] == (IWMemAllocator *)0x0) {
+        if (local_df8.allocators[uVar14] == (IWMemAllocator *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_hud.cpp",
                              0x115,ASSERT_TYPE_ASSERT,"(draw.allocators[i])","%s");
         }
-        this = local_df8.allocators[uVar15];
-        uVar10 = uVar17;
+        this = local_df8.allocators[uVar14];
+        uVar10 = uVar16;
         if ((this->m_type == SystemRoot) || (this->m_type == PageReserve)) {
 LAB_140b37937:
-          fVar25 = (float)(longlong)uVar10;
+          fVar22 = (float)(longlong)uVar10;
           if ((longlong)uVar10 < 0) {
-            fVar25 = fVar25 + 1.8446744e+19;
+            fVar22 = fVar22 + 1.8446744e+19;
           }
-          auVar22 = ZEXT464((uint)(fVar25 * 1.9073486e-06));
+          auVar19 = ZEXT464((uint)(fVar22 * 1.9073486e-06));
           bVar1 = this->m_name[0];
           IVar9 = SystemRoot;
           pIVar7 = this;
-          uVar10 = uVar17;
+          uVar10 = uVar16;
           while (bVar1 != 0) {
             pIVar7 = (IWMemAllocator *)(pIVar7->m_name + 1);
             IVar9 = (int)uVar10 * 0x1000193 ^ (uint)bVar1;
@@ -253,86 +250,85 @@ LAB_140b37937:
             bVar1 = pIVar7->m_name[0];
           }
           IVar2 = this->m_type;
-          if (fVar29 < fVar25 * 1.9073486e-06) {
+          if (fVar25 < fVar22 * 1.9073486e-06) {
             do {
-              auVar23 = auVar24._0_16_;
-              if (fVar26 <= fVar21) {
+              auVar20 = auVar21._0_16_;
+              if (fVar23 <= x) {
                 bVar5 = true;
 LAB_140b37b44:
-                fVar21 = fVar19;
-                fVar19 = fVar21;
+                x = fVar17;
+                fVar17 = x;
               }
               else {
-                auVar23 = vminss_avx(ZEXT416((uint)(fVar26 - fVar21)),auVar22._0_16_);
-                auVar20 = ZEXT1664(auVar23);
-                bVar5 = fVar26 - fVar21 <= auVar22._0_4_;
-                auVar22 = ZEXT464((uint)(auVar22._0_4_ - auVar23._0_4_));
+                auVar20 = vminss_avx(ZEXT416((uint)(fVar23 - x)),auVar19._0_16_);
+                auVar18 = ZEXT1664(auVar20);
+                bVar5 = fVar23 - x <= auVar19._0_4_;
+                auVar19 = ZEXT464((uint)(auVar19._0_4_ - auVar20._0_4_));
                 IWMem_GetAllocatorTypeName(this->m_type);
                 Com_sprintf(local_df8.captionName,0x100,"%s (%s-%.2fmb)");
-                auVar23 = auVar24._0_16_;
-                fVar18 = auVar20._0_4_;
-                fVar25 = fVar19;
-                if (fVar19 <= fVar18) {
-                  lVar13 = -1;
+                auVar20 = auVar21._0_16_;
+                width = auVar18._0_4_;
+                fVar22 = fVar17;
+                if (fVar17 <= width) {
+                  lVar12 = -1;
                   do {
-                    lVar12 = lVar13 + 1;
-                    lVar4 = lVar13 + 1;
-                    lVar13 = lVar12;
+                    lVar11 = lVar12 + 1;
+                    lVar4 = lVar12 + 1;
+                    lVar12 = lVar11;
                   } while (local_df8.captionName[lVar4] != '\0');
-                  iVar6 = (int)((fVar18 - 8.0) / local_df8.charWidth);
-                  iVar11 = (int)lVar12;
-                  if (iVar6 < iVar11) {
-                    iVar11 = iVar6;
+                  iVar6 = (int)((width - 8.0) / local_df8.charWidth);
+                  maxChars = (int)lVar11;
+                  if (iVar6 < maxChars) {
+                    maxChars = iVar6;
                   }
-                  UI_FillRect(local_df8.scrPlace,fVar21,auVar24._0_4_,fVar18,12.0,1,1,&colorBlack);
-                  fVar25 = fVar19;
-                  UI_FillRect(local_df8.scrPlace,fVar21 + 1.0,auVar24._0_4_ + 1.0,
-                              auVar20._0_4_ - fVar27,fVar28,1,1,
-                              BAR_COLORS + (ulonglong)(IVar9 ^ IVar2) % 9);
-                  auVar23 = auVar24._0_16_;
-                  fVar19 = auVar20._0_4_;
-                  if (0 < iVar11) {
-                    UI_DrawText(local_df8.scrPlace,local_df8.captionName,iVar11,local_df8.font,
-                                fVar21 + fVar27,auVar24._0_4_ + fVar28,1,1,0.2,&colorWhite,3);
-                    auVar23 = auVar24._0_16_;
-                    fVar19 = auVar20._0_4_;
+                  UI_FillRect(local_df8.scrPlace,x,auVar21._0_4_,width,12.0,1,1,&colorBlack);
+                  fVar22 = fVar17;
+                  UI_FillRect(local_df8.scrPlace,x + 1.0,auVar21._0_4_ + 1.0,auVar18._0_4_ - fVar24,
+                              height,1,1,BAR_COLORS + (ulonglong)(IVar9 ^ IVar2) % 9);
+                  auVar20 = auVar21._0_16_;
+                  fVar17 = auVar18._0_4_;
+                  if (0 < maxChars) {
+                    UI_DrawText(local_df8.scrPlace,local_df8.captionName,maxChars,local_df8.font,
+                                x + fVar24,auVar21._0_4_ + height,1,1,0.2,&colorWhite,3);
+                    auVar20 = auVar21._0_16_;
+                    fVar17 = auVar18._0_4_;
                   }
                 }
-                fVar21 = fVar21 + fVar19;
-                fVar19 = fVar25;
+                x = x + fVar17;
+                fVar17 = fVar22;
                 if (bVar5) goto LAB_140b37b44;
               }
               auVar3 = vpcmpeqd_avx(ZEXT116(bVar5),ZEXT416(0));
-              auVar23 = vblendvps_avx(ZEXT416((uint)(auVar23._0_4_ + 11.0)),auVar23,auVar3);
-              auVar24 = ZEXT1664(auVar23);
-            } while (fVar29 < auVar22._0_4_);
+              auVar20 = vblendvps_avx(ZEXT416((uint)(auVar20._0_4_ + 11.0)),auVar20,auVar3);
+              auVar21 = ZEXT1664(auVar20);
+            } while (fVar25 < auVar19._0_4_);
           }
         }
         else {
-          uVar16 = uVar17;
+          uVar15 = uVar16;
           if (local_df8.allocatorCount != 0) {
             do {
               pIVar7 = IWMemAllocator::GetParentAllocator(local_df8.allocators[uVar10]);
               if (pIVar7 == this) {
                 uVar8 = IWMemAllocator::GetCommitSize(local_df8.allocators[uVar10]);
-                uVar16 = uVar16 + uVar8;
+                uVar15 = uVar15 + uVar8;
               }
-              uVar14 = (int)uVar10 + 1;
-              uVar10 = (ulonglong)uVar14;
-            } while (uVar14 < local_df8.allocatorCount);
+              uVar13 = (int)uVar10 + 1;
+              uVar10 = (ulonglong)uVar13;
+            } while (uVar13 < local_df8.allocatorCount);
           }
           uVar8 = IWMemAllocator::GetCommitSize(this);
-          if (uVar8 < uVar16) {
+          if (uVar8 < uVar15) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_hud.cpp"
                                ,0xe5,ASSERT_TYPE_ASSERT,"(childUsage <= thisUsage)","%s");
           }
-          uVar10 = uVar8 - uVar16;
-          if (uVar8 - uVar16 < 0x200000001) goto LAB_140b37937;
+          uVar10 = uVar8 - uVar15;
+          if (uVar8 - uVar15 < 0x200000001) goto LAB_140b37937;
         }
-        uVar14 = (int)uVar15 + 1;
-        uVar15 = (ulonglong)uVar14;
-      } while (uVar14 < local_df8.allocatorCount);
+        uVar13 = (int)uVar14 + 1;
+        uVar14 = (ulonglong)uVar13;
+      } while (uVar13 < local_df8.allocatorCount);
     }
     IWMem_DumpUnlock();
   }
@@ -349,7 +345,7 @@ LAB_140b37b44:
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl IWMem_HUD_DrawHierarchy(LocalClientNum_t param_1)
+void __cdecl IWMem_HUD_DrawHierarchy(LocalClientNum_t localClientNum)
 
 {
   IWMemAllocator *this;
@@ -376,9 +372,9 @@ void __cdecl IWMem_HUD_DrawHierarchy(LocalClientNum_t param_1)
   undefined1 auVar22 [64];
   undefined1 auVar23 [16];
   undefined1 auVar24 [64];
-  float fVar25;
-  undefined1 auVar26 [64];
-  float fVar27;
+  float height;
+  undefined1 auVar25 [64];
+  float fVar26;
   undefined1 auStackY_1478 [32];
   uint local_1418;
   IWMemHUDDraw local_13f8;
@@ -388,16 +384,16 @@ void __cdecl IWMem_HUD_DrawHierarchy(LocalClientNum_t param_1)
   
   local_d0 = __security_cookie ^ (ulonglong)auStackY_1478;
   Sys_ProfBeginNamedEvent(0xff808000,"IWMem_HUD_DrawHierarchy");
-  bVar3 = IWMemHUDDraw::Init(&local_13f8,param_1);
+  bVar3 = IWMemHUDDraw::Init(&local_13f8,localClientNum);
   if (bVar3) {
     memset(local_6d8,0,0x600);
-    auVar26 = ZEXT1264(ZEXT812(0));
+    auVar25 = ZEXT1264(ZEXT812(0));
     auVar24 = ZEXT1264(ZEXT812(0));
     uVar13 = 0;
     local_1418 = 0;
     if (local_13f8.allocatorCount != 0) {
-      fVar25 = 10.0;
-      fVar27 = 2.0;
+      height = 10.0;
+      fVar26 = 2.0;
       fVar17 = 11.0;
       uVar9 = uVar13;
       do {
@@ -443,7 +439,7 @@ void __cdecl IWMem_HUD_DrawHierarchy(LocalClientNum_t param_1)
           fVar21 = fVar21 + 1.8446744e+19;
         }
         auVar20 = ZEXT464((uint)(fVar21 * 1.9073486e-06));
-        auVar22 = ZEXT464((uint)((float)(int)uVar8 * fVar25));
+        auVar22 = ZEXT464((uint)((float)(int)uVar8 * height));
         uVar8 = IWMem_AllocatorManager_GetAllocatorIndex(this);
         if (0x17f < uVar8) {
                     /* WARNING: Subroutine does not return */
@@ -470,7 +466,7 @@ void __cdecl IWMem_HUD_DrawHierarchy(LocalClientNum_t param_1)
                                 );
             }
             fVar17 = local_6d8[uVar4];
-            fVar18 = auVar22._0_4_ - fVar25;
+            fVar18 = auVar22._0_4_ - height;
             auVar1 = vminss_avx(ZEXT416((uint)fVar18),auVar22._0_16_);
             auVar23 = vmaxss_avx(ZEXT416((uint)fVar18),auVar22._0_16_);
             fVar21 = auVar24._0_4_ + 5.5;
@@ -488,7 +484,7 @@ void __cdecl IWMem_HUD_DrawHierarchy(LocalClientNum_t param_1)
           fVar21 = 0.001;
           if (auVar20._0_4_ <= 0.001) {
             IWMemHUDDraw::DrawBar
-                      (&local_13f8,auVar22._0_4_,auVar24._0_4_,auVar26._0_4_,&colorBlack,false);
+                      (&local_13f8,auVar22._0_4_,auVar24._0_4_,auVar25._0_4_,&colorBlack,false);
           }
           else {
             auVar15 = ZEXT464((uint)(720.0 - auVar22._0_4_));
@@ -504,7 +500,7 @@ void __cdecl IWMem_HUD_DrawHierarchy(LocalClientNum_t param_1)
               fVar19 = auVar20._0_4_;
               fVar18 = auVar15._0_4_;
               auVar20 = ZEXT464((uint)(fVar19 - auVar1._0_4_));
-              if (auVar26._0_4_ <= auVar1._0_4_) {
+              if (auVar25._0_4_ <= auVar1._0_4_) {
                 lVar11 = -1;
                 do {
                   lVar10 = lVar11 + 1;
@@ -515,11 +511,11 @@ void __cdecl IWMem_HUD_DrawHierarchy(LocalClientNum_t param_1)
                 UI_FillRect(local_13f8.scrPlace,auVar22._0_4_,auVar24._0_4_,
                             (float)iVar5 * local_13f8.charWidth + 8.0,12.0,1,1,&colorBlack);
                 UI_FillRect(local_13f8.scrPlace,auVar22._0_4_ + 1.0,auVar24._0_4_ + 1.0,
-                            auVar16._0_4_ - fVar27,fVar25,1,1,BAR_COLORS + (ulonglong)uVar8 % 9);
+                            auVar16._0_4_ - fVar26,height,1,1,BAR_COLORS + (ulonglong)uVar8 % 9);
                 auVar23 = auVar24._0_16_;
                 if (0 < iVar5) {
                   UI_DrawText(local_13f8.scrPlace,local_13f8.captionName,iVar5,local_13f8.font,
-                              auVar22._0_4_ + fVar27,auVar24._0_4_ + fVar25,1,1,0.2,&colorWhite,3);
+                              auVar22._0_4_ + fVar26,auVar24._0_4_ + height,1,1,0.2,&colorWhite,3);
                   auVar23 = auVar24._0_16_;
                 }
               }
@@ -536,11 +532,11 @@ void __cdecl IWMem_HUD_DrawHierarchy(LocalClientNum_t param_1)
       } while (local_1418 < local_13f8.allocatorCount);
     }
     IWMem_DumpUnlock();
-    iVar5 = CL_Keys_IsKeyDown(param_1,0xaa);
+    iVar5 = CL_Keys_IsKeyDown(localClientNum,0xaa);
     if ((iVar5 != 0) && (s_iwMemHUDHierarchyOffset != 0)) {
       s_iwMemHUDHierarchyOffset = s_iwMemHUDHierarchyOffset - 1;
     }
-    iVar5 = CL_Keys_IsKeyDown(param_1,0xb0);
+    iVar5 = CL_Keys_IsKeyDown(localClientNum,0xb0);
     if (iVar5 != 0) {
       s_iwMemHUDHierarchyOffset = s_iwMemHUDHierarchyOffset + 1;
     }
@@ -550,7 +546,7 @@ void __cdecl IWMem_HUD_DrawHierarchy(LocalClientNum_t param_1)
     UI_FillRect(local_13f8.scrPlace,500.0,-10.0,local_13f8.charWidth * 40.0 + 8.0,12.0,1,1,
                 &colorBlack);
     UI_DrawText(local_13f8.scrPlace,"iwmem: Use Numpad arrow keys to navigate",0x28,local_13f8.font,
-                502.0,auVar26._0_4_,1,1,0.2,&colorWhite,3);
+                502.0,auVar25._0_4_,1,1,0.2,&colorWhite,3);
   }
   Sys_ProfEndNamedEvent();
   return;

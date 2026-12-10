@@ -4,7 +4,8 @@
 
 float __cdecl
 `anonymous_namespace'::nopConstraintStiffnessFunc
-          (hclSimClothInstance *param_1,hclConstraintSet *param_2,int param_3,int param_4)
+          (hclSimClothInstance *simClothInstance,hclConstraintSet *constraintSet,int subStepIndex,
+          int numSubSteps)
 
 {
   return 1.0;
@@ -15,7 +16,8 @@ float __cdecl
 
 float __cdecl
 `anonymous_namespace'::legacyConstraintStiffnessFunc
-          (hclSimClothInstance *param_1,hclConstraintSet *param_2,int param_3,int param_4)
+          (hclSimClothInstance *simClothInstance,hclConstraintSet *constraintSet,int subStepIndex,
+          int numSubSteps)
 
 {
   return 1.0;
@@ -26,29 +28,30 @@ float __cdecl
 
 float __cdecl
 `anonymous_namespace'::defaultConstraintStiffnessFunc
-          (hclSimClothInstance *param_1,hclConstraintSet *param_2,int param_3,int param_4)
+          (hclSimClothInstance *simClothInstance,hclConstraintSet *constraintSet,int subStepIndex,
+          int numSubSteps)
 
 {
   uint uVar1;
   undefined1 auVar2 [16];
   float fVar3;
   
-  if (((param_4 == 1) && (param_1->m_slowMotionFactor == 1.0)) &&
-     (param_1->m_worldSteppingFactor == 1.0)) {
+  if (((numSubSteps == 1) && (simClothInstance->m_slowMotionFactor == 1.0)) &&
+     (simClothInstance->m_worldSteppingFactor == 1.0)) {
     return 1.0;
   }
-  uVar1 = (param_2->m_type).m_storage;
+  uVar1 = (constraintSet->m_type).m_storage;
   if (uVar1 != 5) {
     if (uVar1 == 8) {
-      return (float)(param_3 + 1) / (float)param_4;
+      return (float)(subStepIndex + 1) / (float)numSubSteps;
     }
     if (uVar1 != 10) {
-      fVar3 = hkMath::pow((float)param_4 * param_1->m_slowMotionFactor *
-                          param_1->m_worldSteppingFactor,-1.725);
+      fVar3 = hkMath::pow((float)numSubSteps * simClothInstance->m_slowMotionFactor *
+                          simClothInstance->m_worldSteppingFactor,-1.725);
       return fVar3;
     }
   }
-  auVar2 = vpcmpeqd_avx(ZEXT416((uint)param_3),ZEXT416(param_4 - 1));
+  auVar2 = vpcmpeqd_avx(ZEXT416((uint)subStepIndex),ZEXT416(numSubSteps - 1));
   auVar2 = vblendvps_avx(ZEXT816(0),SUB6416(ZEXT464(0x3f800000),0),auVar2);
   return auVar2._0_4_;
 }
@@ -61,9 +64,9 @@ hclConstraintStiffnessDispatcher::hclConstraintStiffnessDispatcher
           (hclConstraintStiffnessDispatcher *this)
 
 {
-  hkMemoryAllocator *phVar1;
-  uint uVar2;
-  uint uVar3;
+  hkMemoryAllocator *mem;
+  uint uVar1;
+  uint numElem;
   
   this->_padding_ = 0;
   *(undefined4 *)&this->_padding_ = 0x1ffff;
@@ -71,18 +74,18 @@ hclConstraintStiffnessDispatcher::hclConstraintStiffnessDispatcher
   *(undefined8 *)&this->m_constraintStiffnessDispatchTable = 0;
   *(undefined4 *)&(this->m_constraintStiffnessDispatchTable).field_0x8 = 0;
   *(undefined4 *)&(this->m_constraintStiffnessDispatchTable).field_0xc = 0x80000000;
-  phVar1 = hkMemHeapAllocator();
-  uVar2 = *(uint *)&(this->m_constraintStiffnessDispatchTable).field_0xc & 0x3fffffff;
-  if (uVar2 < 7) {
-    uVar2 = uVar2 * 2;
-    if (0x3ffffffe < uVar2) {
-      uVar2 = 0x3ffffffe;
+  mem = hkMemHeapAllocator();
+  uVar1 = *(uint *)&(this->m_constraintStiffnessDispatchTable).field_0xc & 0x3fffffff;
+  if (uVar1 < 7) {
+    uVar1 = uVar1 * 2;
+    if (0x3ffffffe < uVar1) {
+      uVar1 = 0x3ffffffe;
     }
-    uVar3 = 7;
-    if (7 < uVar2) {
-      uVar3 = uVar2;
+    numElem = 7;
+    if (7 < uVar1) {
+      numElem = uVar1;
     }
-    hkArrayUtil::_reserve(phVar1,&this->m_constraintStiffnessDispatchTable,uVar3,8);
+    hkArrayUtil::_reserve(mem,&this->m_constraintStiffnessDispatchTable,numElem,8);
   }
   *(undefined4 *)&(this->m_constraintStiffnessDispatchTable).field_0x8 = 7;
   **(undefined8 **)&this->m_constraintStiffnessDispatchTable =
@@ -111,8 +114,8 @@ hclConstraintStiffnessDispatcher::hclConstraintStiffnessDispatcher
 
 float __thiscall
 hclConstraintStiffnessDispatcher::getStiffness
-          (hclConstraintStiffnessDispatcher *this,hclSimClothInstance *param_1,Type param_2,
-          hclConstraintSet *param_3,int param_4,int param_5)
+          (hclConstraintStiffnessDispatcher *this,hclSimClothInstance *simClothInstance,
+          Type dispatcherType,hclConstraintSet *constraintSet,int subStepIndex,int numSubSteps)
 
 {
   float fVar1;
@@ -120,7 +123,8 @@ hclConstraintStiffnessDispatcher::getStiffness
                     /* WARNING: Could not recover jumptable at 0x000142d98b90. Too many branches */
                     /* WARNING: Treating indirect jump as call */
   fVar1 = (float)(**(code **)(*(longlong *)&this->m_constraintStiffnessDispatchTable +
-                             (longlong)(int)param_2 * 8))(param_1,param_3,param_4,param_5);
+                             (longlong)(int)dispatcherType * 8))
+                           (simClothInstance,constraintSet,subStepIndex,numSubSteps);
   return fVar1;
 }
 

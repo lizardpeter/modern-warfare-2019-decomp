@@ -113,7 +113,7 @@ bdUserPresenceInfoV3::bdUserPresenceInfoV3(bdUserPresenceInfoV3 *this)
 
 bdStructOptionalObject<bdLocalizationToken> * __thiscall
 bdStructOptionalObject<bdLocalizationToken>::bdStructOptionalObject<bdLocalizationToken>
-          (bdStructOptionalObject<bdLocalizationToken> *this,bdLocalizationToken *param_1)
+          (bdStructOptionalObject<bdLocalizationToken> *this,bdLocalizationToken *v)
 
 {
   undefined8 uVar1;
@@ -122,79 +122,79 @@ bdStructOptionalObject<bdLocalizationToken>::bdStructOptionalObject<bdLocalizati
   
   this->m_hasValue = true;
   (this->m_value)._padding_ = (longlong)&bdLocalizationToken::_vftable_;
-  uVar1 = *(undefined8 *)((param_1->m_stringSetIdentifier).m_buffer + 8);
-  uVar2 = *(undefined8 *)((param_1->m_stringSetIdentifier).m_buffer + 0x10);
-  uVar3 = *(undefined8 *)((param_1->m_stringSetIdentifier).m_buffer + 0x18);
+  uVar1 = *(undefined8 *)((v->m_stringSetIdentifier).m_buffer + 8);
+  uVar2 = *(undefined8 *)((v->m_stringSetIdentifier).m_buffer + 0x10);
+  uVar3 = *(undefined8 *)((v->m_stringSetIdentifier).m_buffer + 0x18);
   *(undefined8 *)(this->m_value).m_stringSetIdentifier.m_buffer =
-       *(undefined8 *)(param_1->m_stringSetIdentifier).m_buffer;
+       *(undefined8 *)(v->m_stringSetIdentifier).m_buffer;
   *(undefined8 *)((this->m_value).m_stringSetIdentifier.m_buffer + 8) = uVar1;
   *(undefined8 *)((this->m_value).m_stringSetIdentifier.m_buffer + 0x10) = uVar2;
   *(undefined8 *)((this->m_value).m_stringSetIdentifier.m_buffer + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((param_1->m_stringSetIdentifier).m_buffer + 0x28);
-  uVar2 = *(undefined8 *)((param_1->m_stringSetIdentifier).m_buffer + 0x30);
-  uVar3 = *(undefined8 *)((param_1->m_stringSetIdentifier).m_buffer + 0x38);
+  uVar1 = *(undefined8 *)((v->m_stringSetIdentifier).m_buffer + 0x28);
+  uVar2 = *(undefined8 *)((v->m_stringSetIdentifier).m_buffer + 0x30);
+  uVar3 = *(undefined8 *)((v->m_stringSetIdentifier).m_buffer + 0x38);
   *(undefined8 *)((this->m_value).m_stringSetIdentifier.m_buffer + 0x20) =
-       *(undefined8 *)((param_1->m_stringSetIdentifier).m_buffer + 0x20);
+       *(undefined8 *)((v->m_stringSetIdentifier).m_buffer + 0x20);
   *(undefined8 *)((this->m_value).m_stringSetIdentifier.m_buffer + 0x28) = uVar1;
   *(undefined8 *)((this->m_value).m_stringSetIdentifier.m_buffer + 0x30) = uVar2;
   *(undefined8 *)((this->m_value).m_stringSetIdentifier.m_buffer + 0x38) = uVar3;
   *(undefined8 *)((this->m_value).m_stringSetIdentifier.m_buffer + 0x40) =
-       *(undefined8 *)((param_1->m_stringSetIdentifier).m_buffer + 0x40);
+       *(undefined8 *)((v->m_stringSetIdentifier).m_buffer + 0x40);
   *(undefined4 *)((this->m_value).m_stringSetIdentifier.m_buffer + 0x48) =
-       *(undefined4 *)((param_1->m_stringSetIdentifier).m_buffer + 0x48);
+       *(undefined4 *)((v->m_stringSetIdentifier).m_buffer + 0x48);
   *(undefined2 *)((this->m_value).m_stringSetIdentifier.m_buffer + 0x4c) =
-       *(undefined2 *)((param_1->m_stringSetIdentifier).m_buffer + 0x4c);
-  uVar1 = *(undefined8 *)((param_1->m_localizationToken).m_buffer + 8);
+       *(undefined2 *)((v->m_stringSetIdentifier).m_buffer + 0x4c);
+  uVar1 = *(undefined8 *)((v->m_localizationToken).m_buffer + 8);
   *(undefined8 *)(this->m_value).m_localizationToken.m_buffer =
-       *(undefined8 *)(param_1->m_localizationToken).m_buffer;
+       *(undefined8 *)(v->m_localizationToken).m_buffer;
   *(undefined8 *)((this->m_value).m_localizationToken.m_buffer + 8) = uVar1;
-  uVar1 = *(undefined8 *)((param_1->m_localizationToken).m_buffer + 0x18);
+  uVar1 = *(undefined8 *)((v->m_localizationToken).m_buffer + 0x18);
   *(undefined8 *)((this->m_value).m_localizationToken.m_buffer + 0x10) =
-       *(undefined8 *)((param_1->m_localizationToken).m_buffer + 0x10);
+       *(undefined8 *)((v->m_localizationToken).m_buffer + 0x10);
   *(undefined8 *)((this->m_value).m_localizationToken.m_buffer + 0x18) = uVar1;
-  uVar1 = *(undefined8 *)((param_1->m_localizationToken).m_buffer + 0x28);
+  uVar1 = *(undefined8 *)((v->m_localizationToken).m_buffer + 0x28);
   *(undefined8 *)((this->m_value).m_localizationToken.m_buffer + 0x20) =
-       *(undefined8 *)((param_1->m_localizationToken).m_buffer + 0x20);
+       *(undefined8 *)((v->m_localizationToken).m_buffer + 0x20);
   *(undefined8 *)((this->m_value).m_localizationToken.m_buffer + 0x28) = uVar1;
-  uVar1 = *(undefined8 *)((param_1->m_localizationToken).m_buffer + 0x38);
+  uVar1 = *(undefined8 *)((v->m_localizationToken).m_buffer + 0x38);
   *(undefined8 *)((this->m_value).m_localizationToken.m_buffer + 0x30) =
-       *(undefined8 *)((param_1->m_localizationToken).m_buffer + 0x30);
+       *(undefined8 *)((v->m_localizationToken).m_buffer + 0x30);
   *(undefined8 *)((this->m_value).m_localizationToken.m_buffer + 0x38) = uVar1;
-  uVar1 = *(undefined8 *)((param_1->m_localizationToken).m_buffer + 0x48);
+  uVar1 = *(undefined8 *)((v->m_localizationToken).m_buffer + 0x48);
   *(undefined8 *)((this->m_value).m_localizationToken.m_buffer + 0x40) =
-       *(undefined8 *)((param_1->m_localizationToken).m_buffer + 0x40);
+       *(undefined8 *)((v->m_localizationToken).m_buffer + 0x40);
   *(undefined8 *)((this->m_value).m_localizationToken.m_buffer + 0x48) = uVar1;
-  uVar1 = *(undefined8 *)((param_1->m_localizationToken).m_buffer + 0x58);
+  uVar1 = *(undefined8 *)((v->m_localizationToken).m_buffer + 0x58);
   *(undefined8 *)((this->m_value).m_localizationToken.m_buffer + 0x50) =
-       *(undefined8 *)((param_1->m_localizationToken).m_buffer + 0x50);
+       *(undefined8 *)((v->m_localizationToken).m_buffer + 0x50);
   *(undefined8 *)((this->m_value).m_localizationToken.m_buffer + 0x58) = uVar1;
-  uVar1 = *(undefined8 *)((param_1->m_localizationToken).m_buffer + 0x68);
+  uVar1 = *(undefined8 *)((v->m_localizationToken).m_buffer + 0x68);
   *(undefined8 *)((this->m_value).m_localizationToken.m_buffer + 0x60) =
-       *(undefined8 *)((param_1->m_localizationToken).m_buffer + 0x60);
+       *(undefined8 *)((v->m_localizationToken).m_buffer + 0x60);
   *(undefined8 *)((this->m_value).m_localizationToken.m_buffer + 0x68) = uVar1;
-  uVar1 = *(undefined8 *)((param_1->m_localizationToken).m_buffer + 0x78);
+  uVar1 = *(undefined8 *)((v->m_localizationToken).m_buffer + 0x78);
   *(undefined8 *)((this->m_value).m_localizationToken.m_buffer + 0x70) =
-       *(undefined8 *)((param_1->m_localizationToken).m_buffer + 0x70);
+       *(undefined8 *)((v->m_localizationToken).m_buffer + 0x70);
   *(undefined8 *)((this->m_value).m_localizationToken.m_buffer + 0x78) = uVar1;
-  uVar1 = *(undefined8 *)((param_1->m_localizationToken).m_buffer + 0x88);
+  uVar1 = *(undefined8 *)((v->m_localizationToken).m_buffer + 0x88);
   *(undefined8 *)((this->m_value).m_localizationToken.m_buffer + 0x80) =
-       *(undefined8 *)((param_1->m_localizationToken).m_buffer + 0x80);
+       *(undefined8 *)((v->m_localizationToken).m_buffer + 0x80);
   *(undefined8 *)((this->m_value).m_localizationToken.m_buffer + 0x88) = uVar1;
-  uVar1 = *(undefined8 *)((param_1->m_localizationToken).m_buffer + 0x98);
+  uVar1 = *(undefined8 *)((v->m_localizationToken).m_buffer + 0x98);
   *(undefined8 *)((this->m_value).m_localizationToken.m_buffer + 0x90) =
-       *(undefined8 *)((param_1->m_localizationToken).m_buffer + 0x90);
+       *(undefined8 *)((v->m_localizationToken).m_buffer + 0x90);
   *(undefined8 *)((this->m_value).m_localizationToken.m_buffer + 0x98) = uVar1;
-  uVar1 = *(undefined8 *)((param_1->m_localizationToken).m_buffer + 0xa8);
+  uVar1 = *(undefined8 *)((v->m_localizationToken).m_buffer + 0xa8);
   *(undefined8 *)((this->m_value).m_localizationToken.m_buffer + 0xa0) =
-       *(undefined8 *)((param_1->m_localizationToken).m_buffer + 0xa0);
+       *(undefined8 *)((v->m_localizationToken).m_buffer + 0xa0);
   *(undefined8 *)((this->m_value).m_localizationToken.m_buffer + 0xa8) = uVar1;
-  uVar1 = *(undefined8 *)((param_1->m_localizationToken).m_buffer + 0xb8);
+  uVar1 = *(undefined8 *)((v->m_localizationToken).m_buffer + 0xb8);
   *(undefined8 *)((this->m_value).m_localizationToken.m_buffer + 0xb0) =
-       *(undefined8 *)((param_1->m_localizationToken).m_buffer + 0xb0);
+       *(undefined8 *)((v->m_localizationToken).m_buffer + 0xb0);
   *(undefined8 *)((this->m_value).m_localizationToken.m_buffer + 0xb8) = uVar1;
   *(undefined4 *)((this->m_value).m_localizationToken.m_buffer + 0xc0) =
-       *(undefined4 *)((param_1->m_localizationToken).m_buffer + 0xc0);
-  (this->m_value).m_apiVersion = param_1->m_apiVersion;
+       *(undefined4 *)((v->m_localizationToken).m_buffer + 0xc0);
+  (this->m_value).m_apiVersion = v->m_apiVersion;
   return this;
 }
 
@@ -206,7 +206,7 @@ bdStructOptionalObject<bdLocalizationToken>::bdStructOptionalObject<bdLocalizati
 
 bdUserPresenceInfoV3 * __thiscall
 bdUserPresenceInfoV3::bdUserPresenceInfoV3
-          (bdUserPresenceInfoV3 *this,bool param_1,char *param_2,bdPresenceData *param_3)
+          (bdUserPresenceInfoV3 *this,bool online,char *platform,bdPresenceData *data)
 
 {
   ulong64 uVar1;
@@ -219,8 +219,8 @@ bdUserPresenceInfoV3::bdUserPresenceInfoV3
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_98;
-  this->m_online = param_1;
-  uVar1 = bdStrlcpy((char *)&local_40,param_2,0x11);
+  this->m_online = online;
+  uVar1 = bdStrlcpy((char *)&local_40,platform,0x11);
   if (0x10 < uVar1) {
     bdHandleAssert(false,"\"sLength <= MaxLength\" && false",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizestring.inl"
@@ -252,7 +252,7 @@ bdUserPresenceInfoV3::bdUserPresenceInfoV3
   bdLocalizationToken::bdLocalizationToken(&(this->m_presenceToken).m_value);
   (this->m_titleID).m_hasValue = false;
   (this->m_data).m_hasValue = true;
-  bdPresenceData::bdPresenceData(&(this->m_data).m_value,param_3);
+  bdPresenceData::bdPresenceData(&(this->m_data).m_value,data);
   (this->m_updateTime).m_hasValue = true;
   (this->m_updateTime).m_value = 0;
   return this;
@@ -278,8 +278,8 @@ bdStructOptionalObject<bdPresenceData>::~bdStructOptionalObject<bdPresenceData>
 
 bdUserPresenceInfoV3 * __thiscall
 bdUserPresenceInfoV3::bdUserPresenceInfoV3
-          (bdUserPresenceInfoV3 *this,bool param_1,char *param_2,bdLocalizationToken *param_3,
-          bdLocalizationToken *param_4,bdPresenceData *param_5)
+          (bdUserPresenceInfoV3 *this,bool online,char *platform,bdLocalizationToken *titleToken,
+          bdLocalizationToken *presenceToken,bdPresenceData *data)
 
 {
   ulong64 uVar1;
@@ -292,8 +292,8 @@ bdUserPresenceInfoV3::bdUserPresenceInfoV3
   ulonglong local_20;
   
   local_20 = __security_cookie ^ (ulonglong)auStackY_88;
-  this->m_online = param_1;
-  uVar1 = bdStrlcpy((char *)&local_38,param_2,0x11);
+  this->m_online = online;
+  uVar1 = bdStrlcpy((char *)&local_38,platform,0x11);
   if (0x10 < uVar1) {
     bdHandleAssert(false,"\"sLength <= MaxLength\" && false",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizestring.inl"
@@ -320,12 +320,12 @@ bdUserPresenceInfoV3::bdUserPresenceInfoV3
                  ,"bdStructFixedSizeString<16>::~bdStructFixedSizeString",0x1f,
                  "Buffer overrun detected");
   bdStructOptionalObject<bdLocalizationToken>::bdStructOptionalObject<bdLocalizationToken>
-            (&this->m_titleToken,param_3);
+            (&this->m_titleToken,titleToken);
   bdStructOptionalObject<bdLocalizationToken>::bdStructOptionalObject<bdLocalizationToken>
-            (&this->m_presenceToken,param_4);
+            (&this->m_presenceToken,presenceToken);
   (this->m_titleID).m_hasValue = false;
   (this->m_data).m_hasValue = true;
-  bdPresenceData::bdPresenceData(&(this->m_data).m_value,param_5);
+  bdPresenceData::bdPresenceData(&(this->m_data).m_value,data);
   (this->m_updateTime).m_hasValue = true;
   (this->m_updateTime).m_value = 0;
   return this;
@@ -339,8 +339,8 @@ bdUserPresenceInfoV3::bdUserPresenceInfoV3
 
 bdUserPresenceInfoV3 * __thiscall
 bdUserPresenceInfoV3::bdUserPresenceInfoV3
-          (bdUserPresenceInfoV3 *this,bool param_1,char *param_2,bdPresenceData *param_3,
-          ulong64 param_4)
+          (bdUserPresenceInfoV3 *this,bool online,char *platform,bdPresenceData *data,
+          ulong64 updateTime)
 
 {
   ulong64 uVar1;
@@ -353,8 +353,8 @@ bdUserPresenceInfoV3::bdUserPresenceInfoV3
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_98;
-  this->m_online = param_1;
-  uVar1 = bdStrlcpy((char *)&local_40,param_2,0x11);
+  this->m_online = online;
+  uVar1 = bdStrlcpy((char *)&local_40,platform,0x11);
   if (0x10 < uVar1) {
     bdHandleAssert(false,"\"sLength <= MaxLength\" && false",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizestring.inl"
@@ -386,9 +386,9 @@ bdUserPresenceInfoV3::bdUserPresenceInfoV3
   bdLocalizationToken::bdLocalizationToken(&(this->m_presenceToken).m_value);
   (this->m_titleID).m_hasValue = false;
   (this->m_data).m_hasValue = true;
-  bdPresenceData::bdPresenceData(&(this->m_data).m_value,param_3);
+  bdPresenceData::bdPresenceData(&(this->m_data).m_value,data);
   (this->m_updateTime).m_hasValue = true;
-  (this->m_updateTime).m_value = param_4;
+  (this->m_updateTime).m_value = updateTime;
   return this;
 }
 
@@ -456,8 +456,8 @@ bdStructOptionalObject<bdPresenceData>::getValue(bdStructOptionalObject<bdPresen
 
 bdUserPresenceInfoV3 * __thiscall
 bdUserPresenceInfoV3::bdUserPresenceInfoV3
-          (bdUserPresenceInfoV3 *this,bool param_1,char *param_2,bdLocalizationToken *param_3,
-          bdLocalizationToken *param_4,bdPresenceData *param_5,ulong64 param_6)
+          (bdUserPresenceInfoV3 *this,bool online,char *platform,bdLocalizationToken *titleToken,
+          bdLocalizationToken *presenceToken,bdPresenceData *data,ulong64 updateTime)
 
 {
   ulong64 uVar1;
@@ -470,8 +470,8 @@ bdUserPresenceInfoV3::bdUserPresenceInfoV3
   ulonglong local_20;
   
   local_20 = __security_cookie ^ (ulonglong)auStackY_88;
-  this->m_online = param_1;
-  uVar1 = bdStrlcpy((char *)&local_38,param_2,0x11);
+  this->m_online = online;
+  uVar1 = bdStrlcpy((char *)&local_38,platform,0x11);
   if (0x10 < uVar1) {
     bdHandleAssert(false,"\"sLength <= MaxLength\" && false",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizestring.inl"
@@ -498,14 +498,14 @@ bdUserPresenceInfoV3::bdUserPresenceInfoV3
                  ,"bdStructFixedSizeString<16>::~bdStructFixedSizeString",0x1f,
                  "Buffer overrun detected");
   bdStructOptionalObject<bdLocalizationToken>::bdStructOptionalObject<bdLocalizationToken>
-            (&this->m_titleToken,param_3);
+            (&this->m_titleToken,titleToken);
   bdStructOptionalObject<bdLocalizationToken>::bdStructOptionalObject<bdLocalizationToken>
-            (&this->m_presenceToken,param_4);
+            (&this->m_presenceToken,presenceToken);
   (this->m_titleID).m_hasValue = false;
   (this->m_data).m_hasValue = true;
-  bdPresenceData::bdPresenceData(&(this->m_data).m_value,param_5);
+  bdPresenceData::bdPresenceData(&(this->m_data).m_value,data);
   (this->m_updateTime).m_hasValue = true;
-  (this->m_updateTime).m_value = param_6;
+  (this->m_updateTime).m_value = updateTime;
   return this;
 }
 
@@ -579,10 +579,10 @@ bool __thiscall bdUserPresenceInfoV3::hasUpdateTime(bdUserPresenceInfoV3 *this)
 
 // 14368E0F0  setOnline  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcrossplatformpresence/presence/bduserpresenceinfov3.cpp:102)
 
-void __thiscall bdUserPresenceInfoV3::setOnline(bdUserPresenceInfoV3 *this,bool param_1)
+void __thiscall bdUserPresenceInfoV3::setOnline(bdUserPresenceInfoV3 *this,bool online)
 
 {
-  this->m_online = param_1;
+  this->m_online = online;
   return;
 }
 
@@ -592,7 +592,7 @@ void __thiscall bdUserPresenceInfoV3::setOnline(bdUserPresenceInfoV3 *this,bool 
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __thiscall bdUserPresenceInfoV3::setPlatform(bdUserPresenceInfoV3 *this,char *param_1)
+void __thiscall bdUserPresenceInfoV3::setPlatform(bdUserPresenceInfoV3 *this,char *platform)
 
 {
   ulong64 uVar1;
@@ -607,7 +607,7 @@ void __thiscall bdUserPresenceInfoV3::setPlatform(bdUserPresenceInfoV3 *this,cha
   ulonglong local_10;
   
   local_10 = __security_cookie ^ (ulonglong)auStackY_88;
-  uVar1 = bdStrlcpy(local_40,param_1,0x11);
+  uVar1 = bdStrlcpy(local_40,platform,0x11);
   if (0x10 < uVar1) {
     bdHandleAssert(false,"\"sLength <= MaxLength\" && false",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizestring.inl"
@@ -661,7 +661,7 @@ void __thiscall bdUserPresenceInfoV3::setPlatform(bdUserPresenceInfoV3 *this,cha
 // 14368E440  setTitleToken  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcrossplatformpresence/presence/bduserpresenceinfov3.cpp:113)
 
 void __thiscall
-bdUserPresenceInfoV3::setTitleToken(bdUserPresenceInfoV3 *this,bdLocalizationToken *param_1)
+bdUserPresenceInfoV3::setTitleToken(bdUserPresenceInfoV3 *this,bdLocalizationToken *titleToken)
 
 {
   undefined8 uVar1;
@@ -669,79 +669,79 @@ bdUserPresenceInfoV3::setTitleToken(bdUserPresenceInfoV3 *this,bdLocalizationTok
   undefined8 uVar3;
   
   (this->m_titleToken).m_hasValue = true;
-  uVar1 = *(undefined8 *)((param_1->m_stringSetIdentifier).m_buffer + 8);
-  uVar2 = *(undefined8 *)((param_1->m_stringSetIdentifier).m_buffer + 0x10);
-  uVar3 = *(undefined8 *)((param_1->m_stringSetIdentifier).m_buffer + 0x18);
+  uVar1 = *(undefined8 *)((titleToken->m_stringSetIdentifier).m_buffer + 8);
+  uVar2 = *(undefined8 *)((titleToken->m_stringSetIdentifier).m_buffer + 0x10);
+  uVar3 = *(undefined8 *)((titleToken->m_stringSetIdentifier).m_buffer + 0x18);
   *(undefined8 *)(this->m_titleToken).m_value.m_stringSetIdentifier.m_buffer =
-       *(undefined8 *)(param_1->m_stringSetIdentifier).m_buffer;
+       *(undefined8 *)(titleToken->m_stringSetIdentifier).m_buffer;
   *(undefined8 *)((this->m_titleToken).m_value.m_stringSetIdentifier.m_buffer + 8) = uVar1;
   *(undefined8 *)((this->m_titleToken).m_value.m_stringSetIdentifier.m_buffer + 0x10) = uVar2;
   *(undefined8 *)((this->m_titleToken).m_value.m_stringSetIdentifier.m_buffer + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((param_1->m_stringSetIdentifier).m_buffer + 0x28);
-  uVar2 = *(undefined8 *)((param_1->m_stringSetIdentifier).m_buffer + 0x30);
-  uVar3 = *(undefined8 *)((param_1->m_stringSetIdentifier).m_buffer + 0x38);
+  uVar1 = *(undefined8 *)((titleToken->m_stringSetIdentifier).m_buffer + 0x28);
+  uVar2 = *(undefined8 *)((titleToken->m_stringSetIdentifier).m_buffer + 0x30);
+  uVar3 = *(undefined8 *)((titleToken->m_stringSetIdentifier).m_buffer + 0x38);
   *(undefined8 *)((this->m_titleToken).m_value.m_stringSetIdentifier.m_buffer + 0x20) =
-       *(undefined8 *)((param_1->m_stringSetIdentifier).m_buffer + 0x20);
+       *(undefined8 *)((titleToken->m_stringSetIdentifier).m_buffer + 0x20);
   *(undefined8 *)((this->m_titleToken).m_value.m_stringSetIdentifier.m_buffer + 0x28) = uVar1;
   *(undefined8 *)((this->m_titleToken).m_value.m_stringSetIdentifier.m_buffer + 0x30) = uVar2;
   *(undefined8 *)((this->m_titleToken).m_value.m_stringSetIdentifier.m_buffer + 0x38) = uVar3;
   *(undefined8 *)((this->m_titleToken).m_value.m_stringSetIdentifier.m_buffer + 0x40) =
-       *(undefined8 *)((param_1->m_stringSetIdentifier).m_buffer + 0x40);
+       *(undefined8 *)((titleToken->m_stringSetIdentifier).m_buffer + 0x40);
   *(undefined4 *)((this->m_titleToken).m_value.m_stringSetIdentifier.m_buffer + 0x48) =
-       *(undefined4 *)((param_1->m_stringSetIdentifier).m_buffer + 0x48);
+       *(undefined4 *)((titleToken->m_stringSetIdentifier).m_buffer + 0x48);
   *(undefined2 *)((this->m_titleToken).m_value.m_stringSetIdentifier.m_buffer + 0x4c) =
-       *(undefined2 *)((param_1->m_stringSetIdentifier).m_buffer + 0x4c);
-  uVar1 = *(undefined8 *)((param_1->m_localizationToken).m_buffer + 8);
+       *(undefined2 *)((titleToken->m_stringSetIdentifier).m_buffer + 0x4c);
+  uVar1 = *(undefined8 *)((titleToken->m_localizationToken).m_buffer + 8);
   *(undefined8 *)(this->m_titleToken).m_value.m_localizationToken.m_buffer =
-       *(undefined8 *)(param_1->m_localizationToken).m_buffer;
+       *(undefined8 *)(titleToken->m_localizationToken).m_buffer;
   *(undefined8 *)((this->m_titleToken).m_value.m_localizationToken.m_buffer + 8) = uVar1;
-  uVar1 = *(undefined8 *)((param_1->m_localizationToken).m_buffer + 0x18);
+  uVar1 = *(undefined8 *)((titleToken->m_localizationToken).m_buffer + 0x18);
   *(undefined8 *)((this->m_titleToken).m_value.m_localizationToken.m_buffer + 0x10) =
-       *(undefined8 *)((param_1->m_localizationToken).m_buffer + 0x10);
+       *(undefined8 *)((titleToken->m_localizationToken).m_buffer + 0x10);
   *(undefined8 *)((this->m_titleToken).m_value.m_localizationToken.m_buffer + 0x18) = uVar1;
-  uVar1 = *(undefined8 *)((param_1->m_localizationToken).m_buffer + 0x28);
+  uVar1 = *(undefined8 *)((titleToken->m_localizationToken).m_buffer + 0x28);
   *(undefined8 *)((this->m_titleToken).m_value.m_localizationToken.m_buffer + 0x20) =
-       *(undefined8 *)((param_1->m_localizationToken).m_buffer + 0x20);
+       *(undefined8 *)((titleToken->m_localizationToken).m_buffer + 0x20);
   *(undefined8 *)((this->m_titleToken).m_value.m_localizationToken.m_buffer + 0x28) = uVar1;
-  uVar1 = *(undefined8 *)((param_1->m_localizationToken).m_buffer + 0x38);
+  uVar1 = *(undefined8 *)((titleToken->m_localizationToken).m_buffer + 0x38);
   *(undefined8 *)((this->m_titleToken).m_value.m_localizationToken.m_buffer + 0x30) =
-       *(undefined8 *)((param_1->m_localizationToken).m_buffer + 0x30);
+       *(undefined8 *)((titleToken->m_localizationToken).m_buffer + 0x30);
   *(undefined8 *)((this->m_titleToken).m_value.m_localizationToken.m_buffer + 0x38) = uVar1;
-  uVar1 = *(undefined8 *)((param_1->m_localizationToken).m_buffer + 0x48);
+  uVar1 = *(undefined8 *)((titleToken->m_localizationToken).m_buffer + 0x48);
   *(undefined8 *)((this->m_titleToken).m_value.m_localizationToken.m_buffer + 0x40) =
-       *(undefined8 *)((param_1->m_localizationToken).m_buffer + 0x40);
+       *(undefined8 *)((titleToken->m_localizationToken).m_buffer + 0x40);
   *(undefined8 *)((this->m_titleToken).m_value.m_localizationToken.m_buffer + 0x48) = uVar1;
-  uVar1 = *(undefined8 *)((param_1->m_localizationToken).m_buffer + 0x58);
+  uVar1 = *(undefined8 *)((titleToken->m_localizationToken).m_buffer + 0x58);
   *(undefined8 *)((this->m_titleToken).m_value.m_localizationToken.m_buffer + 0x50) =
-       *(undefined8 *)((param_1->m_localizationToken).m_buffer + 0x50);
+       *(undefined8 *)((titleToken->m_localizationToken).m_buffer + 0x50);
   *(undefined8 *)((this->m_titleToken).m_value.m_localizationToken.m_buffer + 0x58) = uVar1;
-  uVar1 = *(undefined8 *)((param_1->m_localizationToken).m_buffer + 0x68);
+  uVar1 = *(undefined8 *)((titleToken->m_localizationToken).m_buffer + 0x68);
   *(undefined8 *)((this->m_titleToken).m_value.m_localizationToken.m_buffer + 0x60) =
-       *(undefined8 *)((param_1->m_localizationToken).m_buffer + 0x60);
+       *(undefined8 *)((titleToken->m_localizationToken).m_buffer + 0x60);
   *(undefined8 *)((this->m_titleToken).m_value.m_localizationToken.m_buffer + 0x68) = uVar1;
-  uVar1 = *(undefined8 *)((param_1->m_localizationToken).m_buffer + 0x78);
+  uVar1 = *(undefined8 *)((titleToken->m_localizationToken).m_buffer + 0x78);
   *(undefined8 *)((this->m_titleToken).m_value.m_localizationToken.m_buffer + 0x70) =
-       *(undefined8 *)((param_1->m_localizationToken).m_buffer + 0x70);
+       *(undefined8 *)((titleToken->m_localizationToken).m_buffer + 0x70);
   *(undefined8 *)((this->m_titleToken).m_value.m_localizationToken.m_buffer + 0x78) = uVar1;
-  uVar1 = *(undefined8 *)((param_1->m_localizationToken).m_buffer + 0x88);
+  uVar1 = *(undefined8 *)((titleToken->m_localizationToken).m_buffer + 0x88);
   *(undefined8 *)((this->m_titleToken).m_value.m_localizationToken.m_buffer + 0x80) =
-       *(undefined8 *)((param_1->m_localizationToken).m_buffer + 0x80);
+       *(undefined8 *)((titleToken->m_localizationToken).m_buffer + 0x80);
   *(undefined8 *)((this->m_titleToken).m_value.m_localizationToken.m_buffer + 0x88) = uVar1;
-  uVar1 = *(undefined8 *)((param_1->m_localizationToken).m_buffer + 0x98);
+  uVar1 = *(undefined8 *)((titleToken->m_localizationToken).m_buffer + 0x98);
   *(undefined8 *)((this->m_titleToken).m_value.m_localizationToken.m_buffer + 0x90) =
-       *(undefined8 *)((param_1->m_localizationToken).m_buffer + 0x90);
+       *(undefined8 *)((titleToken->m_localizationToken).m_buffer + 0x90);
   *(undefined8 *)((this->m_titleToken).m_value.m_localizationToken.m_buffer + 0x98) = uVar1;
-  uVar1 = *(undefined8 *)((param_1->m_localizationToken).m_buffer + 0xa8);
+  uVar1 = *(undefined8 *)((titleToken->m_localizationToken).m_buffer + 0xa8);
   *(undefined8 *)((this->m_titleToken).m_value.m_localizationToken.m_buffer + 0xa0) =
-       *(undefined8 *)((param_1->m_localizationToken).m_buffer + 0xa0);
+       *(undefined8 *)((titleToken->m_localizationToken).m_buffer + 0xa0);
   *(undefined8 *)((this->m_titleToken).m_value.m_localizationToken.m_buffer + 0xa8) = uVar1;
-  uVar1 = *(undefined8 *)((param_1->m_localizationToken).m_buffer + 0xb8);
+  uVar1 = *(undefined8 *)((titleToken->m_localizationToken).m_buffer + 0xb8);
   *(undefined8 *)((this->m_titleToken).m_value.m_localizationToken.m_buffer + 0xb0) =
-       *(undefined8 *)((param_1->m_localizationToken).m_buffer + 0xb0);
+       *(undefined8 *)((titleToken->m_localizationToken).m_buffer + 0xb0);
   *(undefined8 *)((this->m_titleToken).m_value.m_localizationToken.m_buffer + 0xb8) = uVar1;
   *(undefined4 *)((this->m_titleToken).m_value.m_localizationToken.m_buffer + 0xc0) =
-       *(undefined4 *)((param_1->m_localizationToken).m_buffer + 0xc0);
-  (this->m_titleToken).m_value.m_apiVersion = param_1->m_apiVersion;
+       *(undefined4 *)((titleToken->m_localizationToken).m_buffer + 0xc0);
+  (this->m_titleToken).m_value.m_apiVersion = titleToken->m_apiVersion;
   return;
 }
 
@@ -749,7 +749,8 @@ bdUserPresenceInfoV3::setTitleToken(bdUserPresenceInfoV3 *this,bdLocalizationTok
 // 14368E2C0  setPresenceToken  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcrossplatformpresence/presence/bduserpresenceinfov3.cpp:118)
 
 void __thiscall
-bdUserPresenceInfoV3::setPresenceToken(bdUserPresenceInfoV3 *this,bdLocalizationToken *param_1)
+bdUserPresenceInfoV3::setPresenceToken
+          (bdUserPresenceInfoV3 *this,bdLocalizationToken *presenceToken)
 
 {
   undefined8 uVar1;
@@ -757,93 +758,93 @@ bdUserPresenceInfoV3::setPresenceToken(bdUserPresenceInfoV3 *this,bdLocalization
   undefined8 uVar3;
   
   (this->m_presenceToken).m_hasValue = true;
-  uVar1 = *(undefined8 *)((param_1->m_stringSetIdentifier).m_buffer + 8);
-  uVar2 = *(undefined8 *)((param_1->m_stringSetIdentifier).m_buffer + 0x10);
-  uVar3 = *(undefined8 *)((param_1->m_stringSetIdentifier).m_buffer + 0x18);
+  uVar1 = *(undefined8 *)((presenceToken->m_stringSetIdentifier).m_buffer + 8);
+  uVar2 = *(undefined8 *)((presenceToken->m_stringSetIdentifier).m_buffer + 0x10);
+  uVar3 = *(undefined8 *)((presenceToken->m_stringSetIdentifier).m_buffer + 0x18);
   *(undefined8 *)(this->m_presenceToken).m_value.m_stringSetIdentifier.m_buffer =
-       *(undefined8 *)(param_1->m_stringSetIdentifier).m_buffer;
+       *(undefined8 *)(presenceToken->m_stringSetIdentifier).m_buffer;
   *(undefined8 *)((this->m_presenceToken).m_value.m_stringSetIdentifier.m_buffer + 8) = uVar1;
   *(undefined8 *)((this->m_presenceToken).m_value.m_stringSetIdentifier.m_buffer + 0x10) = uVar2;
   *(undefined8 *)((this->m_presenceToken).m_value.m_stringSetIdentifier.m_buffer + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((param_1->m_stringSetIdentifier).m_buffer + 0x28);
-  uVar2 = *(undefined8 *)((param_1->m_stringSetIdentifier).m_buffer + 0x30);
-  uVar3 = *(undefined8 *)((param_1->m_stringSetIdentifier).m_buffer + 0x38);
+  uVar1 = *(undefined8 *)((presenceToken->m_stringSetIdentifier).m_buffer + 0x28);
+  uVar2 = *(undefined8 *)((presenceToken->m_stringSetIdentifier).m_buffer + 0x30);
+  uVar3 = *(undefined8 *)((presenceToken->m_stringSetIdentifier).m_buffer + 0x38);
   *(undefined8 *)((this->m_presenceToken).m_value.m_stringSetIdentifier.m_buffer + 0x20) =
-       *(undefined8 *)((param_1->m_stringSetIdentifier).m_buffer + 0x20);
+       *(undefined8 *)((presenceToken->m_stringSetIdentifier).m_buffer + 0x20);
   *(undefined8 *)((this->m_presenceToken).m_value.m_stringSetIdentifier.m_buffer + 0x28) = uVar1;
   *(undefined8 *)((this->m_presenceToken).m_value.m_stringSetIdentifier.m_buffer + 0x30) = uVar2;
   *(undefined8 *)((this->m_presenceToken).m_value.m_stringSetIdentifier.m_buffer + 0x38) = uVar3;
   *(undefined8 *)((this->m_presenceToken).m_value.m_stringSetIdentifier.m_buffer + 0x40) =
-       *(undefined8 *)((param_1->m_stringSetIdentifier).m_buffer + 0x40);
+       *(undefined8 *)((presenceToken->m_stringSetIdentifier).m_buffer + 0x40);
   *(undefined4 *)((this->m_presenceToken).m_value.m_stringSetIdentifier.m_buffer + 0x48) =
-       *(undefined4 *)((param_1->m_stringSetIdentifier).m_buffer + 0x48);
+       *(undefined4 *)((presenceToken->m_stringSetIdentifier).m_buffer + 0x48);
   *(undefined2 *)((this->m_presenceToken).m_value.m_stringSetIdentifier.m_buffer + 0x4c) =
-       *(undefined2 *)((param_1->m_stringSetIdentifier).m_buffer + 0x4c);
-  uVar1 = *(undefined8 *)((param_1->m_localizationToken).m_buffer + 8);
+       *(undefined2 *)((presenceToken->m_stringSetIdentifier).m_buffer + 0x4c);
+  uVar1 = *(undefined8 *)((presenceToken->m_localizationToken).m_buffer + 8);
   *(undefined8 *)(this->m_presenceToken).m_value.m_localizationToken.m_buffer =
-       *(undefined8 *)(param_1->m_localizationToken).m_buffer;
+       *(undefined8 *)(presenceToken->m_localizationToken).m_buffer;
   *(undefined8 *)((this->m_presenceToken).m_value.m_localizationToken.m_buffer + 8) = uVar1;
-  uVar1 = *(undefined8 *)((param_1->m_localizationToken).m_buffer + 0x18);
+  uVar1 = *(undefined8 *)((presenceToken->m_localizationToken).m_buffer + 0x18);
   *(undefined8 *)((this->m_presenceToken).m_value.m_localizationToken.m_buffer + 0x10) =
-       *(undefined8 *)((param_1->m_localizationToken).m_buffer + 0x10);
+       *(undefined8 *)((presenceToken->m_localizationToken).m_buffer + 0x10);
   *(undefined8 *)((this->m_presenceToken).m_value.m_localizationToken.m_buffer + 0x18) = uVar1;
-  uVar1 = *(undefined8 *)((param_1->m_localizationToken).m_buffer + 0x28);
+  uVar1 = *(undefined8 *)((presenceToken->m_localizationToken).m_buffer + 0x28);
   *(undefined8 *)((this->m_presenceToken).m_value.m_localizationToken.m_buffer + 0x20) =
-       *(undefined8 *)((param_1->m_localizationToken).m_buffer + 0x20);
+       *(undefined8 *)((presenceToken->m_localizationToken).m_buffer + 0x20);
   *(undefined8 *)((this->m_presenceToken).m_value.m_localizationToken.m_buffer + 0x28) = uVar1;
-  uVar1 = *(undefined8 *)((param_1->m_localizationToken).m_buffer + 0x38);
+  uVar1 = *(undefined8 *)((presenceToken->m_localizationToken).m_buffer + 0x38);
   *(undefined8 *)((this->m_presenceToken).m_value.m_localizationToken.m_buffer + 0x30) =
-       *(undefined8 *)((param_1->m_localizationToken).m_buffer + 0x30);
+       *(undefined8 *)((presenceToken->m_localizationToken).m_buffer + 0x30);
   *(undefined8 *)((this->m_presenceToken).m_value.m_localizationToken.m_buffer + 0x38) = uVar1;
-  uVar1 = *(undefined8 *)((param_1->m_localizationToken).m_buffer + 0x48);
+  uVar1 = *(undefined8 *)((presenceToken->m_localizationToken).m_buffer + 0x48);
   *(undefined8 *)((this->m_presenceToken).m_value.m_localizationToken.m_buffer + 0x40) =
-       *(undefined8 *)((param_1->m_localizationToken).m_buffer + 0x40);
+       *(undefined8 *)((presenceToken->m_localizationToken).m_buffer + 0x40);
   *(undefined8 *)((this->m_presenceToken).m_value.m_localizationToken.m_buffer + 0x48) = uVar1;
-  uVar1 = *(undefined8 *)((param_1->m_localizationToken).m_buffer + 0x58);
+  uVar1 = *(undefined8 *)((presenceToken->m_localizationToken).m_buffer + 0x58);
   *(undefined8 *)((this->m_presenceToken).m_value.m_localizationToken.m_buffer + 0x50) =
-       *(undefined8 *)((param_1->m_localizationToken).m_buffer + 0x50);
+       *(undefined8 *)((presenceToken->m_localizationToken).m_buffer + 0x50);
   *(undefined8 *)((this->m_presenceToken).m_value.m_localizationToken.m_buffer + 0x58) = uVar1;
-  uVar1 = *(undefined8 *)((param_1->m_localizationToken).m_buffer + 0x68);
+  uVar1 = *(undefined8 *)((presenceToken->m_localizationToken).m_buffer + 0x68);
   *(undefined8 *)((this->m_presenceToken).m_value.m_localizationToken.m_buffer + 0x60) =
-       *(undefined8 *)((param_1->m_localizationToken).m_buffer + 0x60);
+       *(undefined8 *)((presenceToken->m_localizationToken).m_buffer + 0x60);
   *(undefined8 *)((this->m_presenceToken).m_value.m_localizationToken.m_buffer + 0x68) = uVar1;
-  uVar1 = *(undefined8 *)((param_1->m_localizationToken).m_buffer + 0x78);
+  uVar1 = *(undefined8 *)((presenceToken->m_localizationToken).m_buffer + 0x78);
   *(undefined8 *)((this->m_presenceToken).m_value.m_localizationToken.m_buffer + 0x70) =
-       *(undefined8 *)((param_1->m_localizationToken).m_buffer + 0x70);
+       *(undefined8 *)((presenceToken->m_localizationToken).m_buffer + 0x70);
   *(undefined8 *)((this->m_presenceToken).m_value.m_localizationToken.m_buffer + 0x78) = uVar1;
-  uVar1 = *(undefined8 *)((param_1->m_localizationToken).m_buffer + 0x88);
+  uVar1 = *(undefined8 *)((presenceToken->m_localizationToken).m_buffer + 0x88);
   *(undefined8 *)((this->m_presenceToken).m_value.m_localizationToken.m_buffer + 0x80) =
-       *(undefined8 *)((param_1->m_localizationToken).m_buffer + 0x80);
+       *(undefined8 *)((presenceToken->m_localizationToken).m_buffer + 0x80);
   *(undefined8 *)((this->m_presenceToken).m_value.m_localizationToken.m_buffer + 0x88) = uVar1;
-  uVar1 = *(undefined8 *)((param_1->m_localizationToken).m_buffer + 0x98);
+  uVar1 = *(undefined8 *)((presenceToken->m_localizationToken).m_buffer + 0x98);
   *(undefined8 *)((this->m_presenceToken).m_value.m_localizationToken.m_buffer + 0x90) =
-       *(undefined8 *)((param_1->m_localizationToken).m_buffer + 0x90);
+       *(undefined8 *)((presenceToken->m_localizationToken).m_buffer + 0x90);
   *(undefined8 *)((this->m_presenceToken).m_value.m_localizationToken.m_buffer + 0x98) = uVar1;
-  uVar1 = *(undefined8 *)((param_1->m_localizationToken).m_buffer + 0xa8);
+  uVar1 = *(undefined8 *)((presenceToken->m_localizationToken).m_buffer + 0xa8);
   *(undefined8 *)((this->m_presenceToken).m_value.m_localizationToken.m_buffer + 0xa0) =
-       *(undefined8 *)((param_1->m_localizationToken).m_buffer + 0xa0);
+       *(undefined8 *)((presenceToken->m_localizationToken).m_buffer + 0xa0);
   *(undefined8 *)((this->m_presenceToken).m_value.m_localizationToken.m_buffer + 0xa8) = uVar1;
-  uVar1 = *(undefined8 *)((param_1->m_localizationToken).m_buffer + 0xb8);
+  uVar1 = *(undefined8 *)((presenceToken->m_localizationToken).m_buffer + 0xb8);
   *(undefined8 *)((this->m_presenceToken).m_value.m_localizationToken.m_buffer + 0xb0) =
-       *(undefined8 *)((param_1->m_localizationToken).m_buffer + 0xb0);
+       *(undefined8 *)((presenceToken->m_localizationToken).m_buffer + 0xb0);
   *(undefined8 *)((this->m_presenceToken).m_value.m_localizationToken.m_buffer + 0xb8) = uVar1;
   *(undefined4 *)((this->m_presenceToken).m_value.m_localizationToken.m_buffer + 0xc0) =
-       *(undefined4 *)((param_1->m_localizationToken).m_buffer + 0xc0);
-  (this->m_presenceToken).m_value.m_apiVersion = param_1->m_apiVersion;
+       *(undefined4 *)((presenceToken->m_localizationToken).m_buffer + 0xc0);
+  (this->m_presenceToken).m_value.m_apiVersion = presenceToken->m_apiVersion;
   return;
 }
 
 
 // 14368E420  setTitleID  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcrossplatformpresence/presence/bduserpresenceinfov3.cpp:123)
 
-void __thiscall bdUserPresenceInfoV3::setTitleID(bdUserPresenceInfoV3 *this,uint param_1)
+void __thiscall bdUserPresenceInfoV3::setTitleID(bdUserPresenceInfoV3 *this,uint titleID)
 
 {
   undefined1 local_res8 [32];
   
   if (&this->m_titleID != (bdStructOptionalObject<unsigned_int> *)local_res8) {
     (this->m_titleID).m_hasValue = true;
-    (this->m_titleID).m_value = param_1;
+    (this->m_titleID).m_value = titleID;
   }
   return;
 }
@@ -851,14 +852,14 @@ void __thiscall bdUserPresenceInfoV3::setTitleID(bdUserPresenceInfoV3 *this,uint
 
 // 14368E080  setData  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcrossplatformpresence/presence/bduserpresenceinfov3.cpp:128)
 
-void __thiscall bdUserPresenceInfoV3::setData(bdUserPresenceInfoV3 *this,bdPresenceData *param_1)
+void __thiscall bdUserPresenceInfoV3::setData(bdUserPresenceInfoV3 *this,bdPresenceData *data)
 
 {
   bool local_30 [8];
   bdCrossPlatformUserMetadata local_28;
   
   local_30[0] = true;
-  bdPresenceData::bdPresenceData((bdPresenceData *)&local_28,param_1);
+  bdPresenceData::bdPresenceData((bdPresenceData *)&local_28,data);
   if (&this->m_data != (bdStructOptionalObject<bdPresenceData> *)local_30) {
     (this->m_data).m_hasValue = local_30[0];
     bdCrossPlatformUserMetadata::operator=
@@ -871,14 +872,14 @@ void __thiscall bdUserPresenceInfoV3::setData(bdUserPresenceInfoV3 *this,bdPrese
 
 // 14368E580  setUpdateTime  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcrossplatformpresence/presence/bduserpresenceinfov3.cpp:133)
 
-void __thiscall bdUserPresenceInfoV3::setUpdateTime(bdUserPresenceInfoV3 *this,ulong64 param_1)
+void __thiscall bdUserPresenceInfoV3::setUpdateTime(bdUserPresenceInfoV3 *this,ulong64 updateTime)
 
 {
   undefined1 local_18 [24];
   
   if (&this->m_updateTime != (bdStructOptionalObject<unsigned___int64> *)local_18) {
     (this->m_updateTime).m_hasValue = true;
-    (this->m_updateTime).m_value = param_1;
+    (this->m_updateTime).m_value = updateTime;
   }
   return;
 }
@@ -976,15 +977,15 @@ ulong64 __thiscall bdUserPresenceInfoV3::getUpdateTime(bdUserPresenceInfoV3 *thi
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 bool __thiscall
-bdUserPresenceInfoV3::serialize(bdUserPresenceInfoV3 *this,bdJSONSerializer *param_1)
+bdUserPresenceInfoV3::serialize(bdUserPresenceInfoV3 *this,bdJSONSerializer *serializer)
 
 {
   bool bVar1;
   char cVar2;
-  bdStructFixedSizeString<16> *pbVar3;
-  bdLocalizationToken *pbVar4;
-  bdPresenceData *pbVar5;
-  uint *puVar6;
+  bdStructFixedSizeString<16> *value;
+  bdLocalizationToken *pbVar3;
+  bdPresenceData *pbVar4;
+  uint *puVar5;
   undefined1 auStack_2b8 [32];
   undefined8 local_298;
   bdJSONSerializer local_288;
@@ -993,14 +994,14 @@ bdUserPresenceInfoV3::serialize(bdUserPresenceInfoV3 *this,bdJSONSerializer *par
   
   local_298 = 0xfffffffffffffffe;
   local_28 = __security_cookie ^ (ulonglong)auStack_2b8;
-  if (param_1 == (bdJSONSerializer *)0x0) {
+  if (serializer == (bdJSONSerializer *)0x0) {
 LAB_14368dfc7:
     bVar1 = true;
   }
   else {
-    bVar1 = bdJSONSerializer::writeBeginObject(param_1);
-    if ((bVar1) && (bVar1 = bdJSONSerializer::writeBoolean(param_1,"online",this->m_online), bVar1))
-    {
+    bVar1 = bdJSONSerializer::writeBeginObject(serializer);
+    if ((bVar1) &&
+       (bVar1 = bdJSONSerializer::writeBoolean(serializer,"online",this->m_online), bVar1)) {
       bVar1 = true;
     }
     else {
@@ -1011,10 +1012,10 @@ LAB_14368dfc7:
 LAB_14368de61:
         if ((this->m_titleToken).m_hasValue != false) {
           bdJSONSerializer::bdJSONSerializer(&local_288,local_168,0x138);
-          pbVar4 = bdStructOptionalObject<bdLocalizationToken>::getValue(&this->m_titleToken);
-          bVar1 = bdLocalizationToken::serialize(pbVar4,&local_288);
+          pbVar3 = bdStructOptionalObject<bdLocalizationToken>::getValue(&this->m_titleToken);
+          bVar1 = bdLocalizationToken::serialize(pbVar3,&local_288);
           if (((bVar1) && (bVar1 = bdJSONSerializer::validate(&local_288), bVar1)) &&
-             (bVar1 = bdJSONSerializer::writeString(param_1,"titleName",local_168), bVar1)) {
+             (bVar1 = bdJSONSerializer::writeString(serializer,"titleName",local_168), bVar1)) {
             bVar1 = true;
           }
           else {
@@ -1024,12 +1025,12 @@ LAB_14368de61:
         }
         if ((bVar1 != false) && ((this->m_presenceToken).m_hasValue != false)) {
           bdJSONSerializer::bdJSONSerializer(&local_288,local_168,0x138);
-          pbVar4 = bdStructOptionalObject<bdLocalizationToken>::getValue(&this->m_presenceToken);
-          bVar1 = bdLocalizationToken::serialize(pbVar4,&local_288);
+          pbVar3 = bdStructOptionalObject<bdLocalizationToken>::getValue(&this->m_presenceToken);
+          bVar1 = bdLocalizationToken::serialize(pbVar3,&local_288);
           if ((bVar1) &&
              ((bVar1 = bdJSONSerializer::validate(&local_288), bVar1 &&
-              (bVar1 = bdJSONSerializer::writeString(param_1,"presenceString",local_168), bVar1))))
-          {
+              (bVar1 = bdJSONSerializer::writeString(serializer,"presenceString",local_168), bVar1))
+             )) {
             bVar1 = true;
           }
           else {
@@ -1041,8 +1042,8 @@ LAB_14368de61:
     }
     else {
       if (bVar1 != false) {
-        pbVar3 = bdStructOptionalObject<bdStructFixedSizeString<16>_>::getValue(&this->m_platform);
-        bVar1 = bdJSONSerializer::writeString(param_1,"platform",pbVar3->m_buffer);
+        value = bdStructOptionalObject<bdStructFixedSizeString<16>_>::getValue(&this->m_platform);
+        bVar1 = bdJSONSerializer::writeString(serializer,"platform",value->m_buffer);
         if (bVar1) {
           bVar1 = true;
           goto LAB_14368de61;
@@ -1052,8 +1053,8 @@ LAB_14368de61:
     }
     if ((this->m_data).m_hasValue != false) {
       if (bVar1 != false) {
-        pbVar5 = bdStructOptionalObject<bdPresenceData>::getValue(&this->m_data);
-        cVar2 = (**(code **)(*(longlong *)pbVar5 + 8))(pbVar5,"data",param_1);
+        pbVar4 = bdStructOptionalObject<bdPresenceData>::getValue(&this->m_data);
+        cVar2 = (**(code **)(*(longlong *)pbVar4 + 8))(pbVar4,"data",serializer);
         if (cVar2 != '\0') {
           bVar1 = true;
           goto LAB_14368df85;
@@ -1064,12 +1065,12 @@ LAB_14368de61:
 LAB_14368df85:
     if ((this->m_titleID).m_hasValue == false) {
 LAB_14368dfb5:
-      if ((bVar1 != false) && (bVar1 = bdJSONSerializer::writeEndObject(param_1), bVar1))
+      if ((bVar1 != false) && (bVar1 = bdJSONSerializer::writeEndObject(serializer), bVar1))
       goto LAB_14368dfc7;
     }
     else if (bVar1 != false) {
-      puVar6 = bdStructOptionalObject<unsigned_int>::getValue(&this->m_titleID);
-      bVar1 = bdJSONSerializer::writeUInt32(param_1,"titleID",*puVar6,false);
+      puVar5 = bdStructOptionalObject<unsigned_int>::getValue(&this->m_titleID);
+      bVar1 = bdJSONSerializer::writeUInt32(serializer,"titleID",*puVar5,false);
       goto LAB_14368dfb5;
     }
     bVar1 = false;
@@ -1085,7 +1086,7 @@ LAB_14368dfb5:
 
 bool __thiscall
 bdUserPresenceInfoV3::deserialize
-          (bdUserPresenceInfoV3 *this,char *param_1,bdJSONDeserializer *param_2)
+          (bdUserPresenceInfoV3 *this,char *presenceKey,bdJSONDeserializer *deserializer)
 
 {
   longlong lVar1;
@@ -1117,7 +1118,7 @@ bdUserPresenceInfoV3::deserialize
   local_530 = 0xfffffffffffffffe;
   local_38 = __security_cookie ^ (ulonglong)auStackY_5d8;
   bdJSONDeserializer::bdJSONDeserializer(&local_570);
-  bVar2 = bdJSONDeserializer::getObject(param_2,param_1,&local_570);
+  bVar2 = bdJSONDeserializer::getObject(deserializer,presenceKey,&local_570);
   local_598[0] = false;
   local_2c8[0] = '\0';
   local_2c8[1] = '\0';

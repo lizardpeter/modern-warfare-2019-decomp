@@ -55,13 +55,13 @@ hclStateTransition::BlendOpTransitionData::BlendOpTransitionData(BlendOpTransiti
 // 142C81660  hclStateTransition  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/state/transition/hclstatetransition.cpp:40)
 
 hclStateTransition * __thiscall
-hclStateTransition::hclStateTransition(hclStateTransition *this,char *param_1)
+hclStateTransition::hclStateTransition(hclStateTransition *this,char *name)
 
 {
   this->_padding_ = 0;
   *(undefined4 *)&this->_padding_ = 0x1ffff;
   this->_padding_ = (longlong)vftable;
-  hkStringPtr::hkStringPtr(&this->m_name,param_1);
+  hkStringPtr::hkStringPtr(&this->m_name,name);
   *(undefined8 *)&this->m_stateIds = 0;
   *(undefined4 *)&(this->m_stateIds).field_0x8 = 0;
   *(undefined4 *)&(this->m_stateIds).field_0xc = 0x80000000;
@@ -169,10 +169,11 @@ uint __thiscall hclStateTransition::getToState(hclStateTransition *this)
 
 // 142C81AE0  initialize  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/state/transition/hclstatetransition.cpp:60)
 
-void __thiscall hclStateTransition::initialize(hclStateTransition *this,hclClothInstance *param_1)
+void __thiscall
+hclStateTransition::initialize(hclStateTransition *this,hclClothInstance *clothInstance)
 
 {
-  initializeState(this,param_1,0,0.0);
+  initializeState(this,clothInstance,0,0.0);
   return;
 }
 
@@ -184,30 +185,30 @@ void __thiscall hclStateTransition::initialize(hclStateTransition *this,hclCloth
 
 void __thiscall
 hclStateTransition::initializeState
-          (hclStateTransition *this,hclClothInstance *param_1,int param_2,float param_3)
+          (hclStateTransition *this,hclClothInstance *clothInstance,int stateIdx,float timeStep)
 
 {
   int iVar1;
-  hclSimClothInstance *phVar2;
+  hclSimClothInstance *simClothInstance;
   hclBlendOperatorInstanceData *this_00;
+  bool bVar2;
   bool bVar3;
-  bool bVar4;
-  uint uVar5;
-  int *piVar6;
-  longlong lVar7;
-  hclTransitionConstraintInstanceData *phVar8;
-  int iVar9;
-  int *piVar10;
-  longlong lVar11;
-  longlong lVar12;
-  int iVar13;
-  int iVar14;
+  uint state;
+  int *piVar4;
+  longlong lVar5;
+  hclTransitionConstraintInstanceData *phVar6;
+  int iVar7;
+  int *piVar8;
+  longlong lVar9;
+  longlong lVar10;
+  int iVar11;
+  int iVar12;
+  longlong lVar13;
+  longlong lVar14;
   longlong lVar15;
   longlong lVar16;
   longlong lVar17;
-  longlong lVar18;
-  longlong lVar19;
-  float fVar20;
+  float fVar18;
   undefined1 auStack_128 [32];
   hclClothInstance *local_108;
   uint local_100;
@@ -220,212 +221,218 @@ hclStateTransition::initializeState
   ulonglong local_78;
   
   local_78 = __security_cookie ^ (ulonglong)auStack_128;
-  lVar18 = (longlong)*(int *)&(param_1->m_clothData->m_simClothDatas).field_0x8;
-  local_108 = param_1;
-  local_e8 = lVar18;
-  if (param_2 < *(int *)&(this->m_stateIds).field_0x8) {
-    param_1->m_stateTransitionStateIndex = param_2;
-    lVar15 = *(longlong *)&this->m_stateTransitionData;
-    local_100 = *(uint *)(*(longlong *)&this->m_stateIds + (longlong)param_2 * 4);
-    lVar12 = (longlong)param_2 * 5;
-    local_f8 = lVar12;
-    local_f0 = lVar15;
-    if (0 < lVar18) {
-      lVar19 = 0;
+  lVar16 = (longlong)*(int *)&(clothInstance->m_clothData->m_simClothDatas).field_0x8;
+  local_108 = clothInstance;
+  local_e8 = lVar16;
+  if (stateIdx < *(int *)&(this->m_stateIds).field_0x8) {
+    clothInstance->m_stateTransitionStateIndex = stateIdx;
+    lVar13 = *(longlong *)&this->m_stateTransitionData;
+    local_100 = *(uint *)(*(longlong *)&this->m_stateIds + (longlong)stateIdx * 4);
+    lVar10 = (longlong)stateIdx * 5;
+    local_f8 = lVar10;
+    local_f0 = lVar13;
+    if (0 < lVar16) {
+      lVar17 = 0;
+      lVar14 = 0;
       lVar16 = 0;
-      lVar18 = 0;
-      fVar20 = 0.0;
+      fVar18 = 0.0;
       do {
-        lVar11 = *(longlong *)(lVar15 + lVar12 * 8);
-        phVar2 = *(hclSimClothInstance **)
-                  (*(longlong *)&local_108->m_simClothInstances + lVar16 * 8);
-        iVar13 = *(int *)(lVar18 + 0x18 + lVar11);
-        if ((iVar13 == 1) || (iVar13 == 0x40)) {
+        lVar9 = *(longlong *)(lVar13 + lVar10 * 8);
+        simClothInstance =
+             *(hclSimClothInstance **)(*(longlong *)&local_108->m_simClothInstances + lVar14 * 8);
+        iVar11 = *(int *)(lVar16 + 0x18 + lVar9);
+        if ((iVar11 == 1) || (iVar11 == 0x40)) {
+          bVar2 = true;
+        }
+        else {
+          bVar2 = false;
+        }
+        if ((iVar11 == 4) || (iVar11 == 0x100)) {
           bVar3 = true;
         }
         else {
           bVar3 = false;
         }
-        if ((iVar13 == 4) || (iVar13 == 0x100)) {
-          bVar4 = true;
-        }
-        else {
-          bVar4 = false;
-        }
-        if (bVar3) {
-          hclCharacterUtils::repositionPerInstanceCollidables(phVar2);
-          if ((phVar2->m_transferMotionEnabled).m_bool != '\0') {
+        if (bVar2) {
+          hclCharacterUtils::repositionPerInstanceCollidables(simClothInstance);
+          if ((simClothInstance->m_transferMotionEnabled).m_bool != '\0') {
 LAB_142c81d13:
-            hclCharacterUtils::resetPreviousTransferMotionTransform(phVar2);
+            hclCharacterUtils::resetPreviousTransferMotionTransform(simClothInstance);
           }
         }
-        else if ((bVar4) &&
-                (hclCharacterUtils::repositionPerInstanceCollidables(phVar2),
-                (phVar2->m_transferMotionEnabled).m_bool != '\0')) {
+        else if ((bVar3) &&
+                (hclCharacterUtils::repositionPerInstanceCollidables(simClothInstance),
+                (simClothInstance->m_transferMotionEnabled).m_bool != '\0')) {
           hkQsTransformf::set(&local_a8,
                               (hkMatrix4Impl<float> *)
                               ((longlong)
-                               (int)(phVar2->m_simClothData->m_transferMotionData).m_transformIndex
-                               * 0x40 + *(longlong *)
-                                         (*(longlong *)
-                                           (*(longlong *)&local_108->m_transformSets +
-                                           (longlong)
-                                           (int)(phVar2->m_simClothData->m_transferMotionData).
-                                                m_transformSetIndex * 8) + 0x18)));
+                               (int)(simClothInstance->m_simClothData->m_transferMotionData).
+                                    m_transformIndex * 0x40 +
+                              *(longlong *)
+                               (*(longlong *)
+                                 (*(longlong *)&local_108->m_transformSets +
+                                 (longlong)
+                                 (int)(simClothInstance->m_simClothData->m_transferMotionData).
+                                      m_transformSetIndex * 8) + 0x18)));
           local_d8.m128_u64[0] =
-               (phVar2->m_previousTransferWorldFromModel).m_translation.m_quad.m128_u64[0];
+               (simClothInstance->m_previousTransferWorldFromModel).m_translation.m_quad.m128_u64[0]
+          ;
           local_d8.m128_u64[1] =
-               (phVar2->m_previousTransferWorldFromModel).m_translation.m_quad.m128_u64[1];
-          hkQuaternionf::set(local_c8,&(phVar2->m_previousTransferWorldFromModel).m_rotation);
-          hclCharacterUtils::transferMotion(phVar2,(hkQsTransformf *)&local_d8,&local_a8,param_3);
+               (simClothInstance->m_previousTransferWorldFromModel).m_translation.m_quad.m128_u64[1]
+          ;
+          hkQuaternionf::set(local_c8,&(simClothInstance->m_previousTransferWorldFromModel).
+                                       m_rotation);
+          hclCharacterUtils::transferMotion
+                    (simClothInstance,(hkQsTransformf *)&local_d8,&local_a8,timeStep);
           goto LAB_142c81d13;
         }
-        if (*(char *)(lVar18 + lVar11) != '\0') {
-          if (param_3 != fVar20) {
-            phVar2->m_lastTimeStepUsed = param_3;
+        if (*(char *)(lVar16 + lVar9) != '\0') {
+          if (timeStep != fVar18) {
+            simClothInstance->m_lastTimeStepUsed = timeStep;
           }
-          lVar7 = *(longlong *)&this->m_simClothTransitionConstraints;
-          iVar13 = 0;
-          lVar12 = local_f8;
-          if (0 < *(int *)(lVar7 + 8 + lVar19)) {
-            lVar17 = 0;
+          lVar5 = *(longlong *)&this->m_simClothTransitionConstraints;
+          iVar11 = 0;
+          lVar10 = local_f8;
+          if (0 < *(int *)(lVar5 + 8 + lVar17)) {
+            lVar15 = 0;
             do {
-              iVar9 = 0;
-              iVar14 = *(int *)&(phVar2->m_constraintInstanceDatas).field_0x8;
-              lVar15 = 0;
-              iVar1 = *(int *)(lVar17 + *(longlong *)(lVar19 + lVar7));
-              if (0 < iVar14) {
-                piVar6 = *(int **)&phVar2->m_constraintInstanceDatas;
+              iVar7 = 0;
+              iVar12 = *(int *)&(simClothInstance->m_constraintInstanceDatas).field_0x8;
+              lVar13 = 0;
+              iVar1 = *(int *)(lVar15 + *(longlong *)(lVar17 + lVar5));
+              if (0 < iVar12) {
+                piVar4 = *(int **)&simClothInstance->m_constraintInstanceDatas;
                 do {
-                  if (*piVar6 == iVar1) {
-                    phVar8 = *(hclTransitionConstraintInstanceData **)
-                              (*(int **)&phVar2->m_constraintInstanceDatas + lVar15 * 4 + 2);
+                  if (*piVar4 == iVar1) {
+                    phVar6 = *(hclTransitionConstraintInstanceData **)
+                              (*(int **)&simClothInstance->m_constraintInstanceDatas +
+                              lVar13 * 4 + 2);
                     goto LAB_142c81d80;
                   }
-                  iVar9 = iVar9 + 1;
-                  lVar15 = lVar15 + 1;
-                  piVar6 = piVar6 + 4;
-                } while (iVar9 < iVar14);
+                  iVar7 = iVar7 + 1;
+                  lVar13 = lVar13 + 1;
+                  piVar4 = piVar4 + 4;
+                } while (iVar7 < iVar12);
               }
-              phVar8 = (hclTransitionConstraintInstanceData *)0x0;
+              phVar6 = (hclTransitionConstraintInstanceData *)0x0;
 LAB_142c81d80:
-              iVar14 = *(int *)(lVar18 + 0x10 + lVar11);
-              iVar9 = 0;
-              lVar15 = 0;
-              if (0 < iVar14) {
-                piVar6 = *(int **)(lVar18 + 8 + lVar11);
+              iVar12 = *(int *)(lVar16 + 0x10 + lVar9);
+              iVar7 = 0;
+              lVar13 = 0;
+              if (0 < iVar12) {
+                piVar4 = *(int **)(lVar16 + 8 + lVar9);
                 do {
-                  if (*piVar6 == iVar1) {
-                    if ((-1 < iVar9) && (iVar14 = *(int *)(lVar18 + 0x18 + lVar11), iVar14 != 0)) {
-                      if (iVar14 == 2) {
+                  if (*piVar4 == iVar1) {
+                    if ((-1 < iVar7) && (iVar12 = *(int *)(lVar16 + 0x18 + lVar9), iVar12 != 0)) {
+                      if (iVar12 == 2) {
 LAB_142c81ebf:
-                        hclTransitionConstraintInstanceData::transitionToAnimation(phVar8);
+                        hclTransitionConstraintInstanceData::transitionToAnimation(phVar6);
                       }
                       else {
-                        if (iVar14 != 4) {
-                          if (iVar14 == 0x80) goto LAB_142c81ebf;
-                          if (iVar14 != 0x100) goto LAB_142c81dbf;
+                        if (iVar12 != 4) {
+                          if (iVar12 == 0x80) goto LAB_142c81ebf;
+                          if (iVar12 != 0x100) goto LAB_142c81dbf;
                         }
-                        hclTransitionConstraintInstanceData::transitionToSimulation(phVar8);
+                        hclTransitionConstraintInstanceData::transitionToSimulation(phVar6);
                       }
                       goto LAB_142c81dbf;
                     }
                     break;
                   }
-                  iVar9 = iVar9 + 1;
-                  lVar15 = lVar15 + 1;
-                  piVar6 = piVar6 + 1;
-                } while (lVar15 < iVar14);
+                  iVar7 = iVar7 + 1;
+                  lVar13 = lVar13 + 1;
+                  piVar4 = piVar4 + 1;
+                } while (lVar13 < iVar12);
               }
-              hclTransitionConstraintInstanceData::forceSimulate(phVar8);
+              hclTransitionConstraintInstanceData::forceSimulate(phVar6);
 LAB_142c81dbf:
-              lVar7 = *(longlong *)&this->m_simClothTransitionConstraints;
-              iVar13 = iVar13 + 1;
-              lVar17 = lVar17 + 4;
-              lVar12 = local_f8;
-              lVar15 = local_f0;
-            } while (iVar13 < *(int *)(lVar7 + 8 + lVar19));
+              lVar5 = *(longlong *)&this->m_simClothTransitionConstraints;
+              iVar11 = iVar11 + 1;
+              lVar15 = lVar15 + 4;
+              lVar10 = local_f8;
+              lVar13 = local_f0;
+            } while (iVar11 < *(int *)(lVar5 + 8 + lVar17));
           }
         }
-        lVar16 = lVar16 + 1;
-        lVar18 = lVar18 + 0x20;
-        lVar19 = lVar19 + 0x10;
-      } while (lVar16 < local_e8);
+        lVar14 = lVar14 + 1;
+        lVar16 = lVar16 + 0x20;
+        lVar17 = lVar17 + 0x10;
+      } while (lVar14 < local_e8);
     }
-    uVar5 = local_100;
-    iVar13 = *(int *)(lVar15 + 0x18 + lVar12 * 8);
-    if ((iVar13 != 0) && (iVar14 = 0, 0 < iVar13)) {
-      lVar18 = 0;
+    state = local_100;
+    iVar11 = *(int *)(lVar13 + 0x18 + lVar10 * 8);
+    if ((iVar11 != 0) && (iVar12 = 0, 0 < iVar11)) {
+      lVar16 = 0;
       do {
-        lVar16 = *(longlong *)(lVar15 + 0x10 + lVar12 * 8);
-        iVar13 = *(int *)(lVar18 + 0x28 + lVar16);
-        if (iVar13 != 0x7fffffff) {
+        lVar14 = *(longlong *)(lVar13 + 0x10 + lVar10 * 8);
+        iVar11 = *(int *)(lVar16 + 0x28 + lVar14);
+        if (iVar11 != 0x7fffffff) {
           iVar1 = *(int *)&(local_108->m_operatorsInstanceData).field_0x8;
-          iVar9 = 0;
-          lVar19 = 0;
+          iVar7 = 0;
+          lVar17 = 0;
           if (0 < iVar1) {
-            piVar6 = *(int **)&local_108->m_operatorsInstanceData;
+            piVar4 = *(int **)&local_108->m_operatorsInstanceData;
             do {
-              if (*piVar6 == iVar13) {
+              if (*piVar4 == iVar11) {
                 this_00 = *(hclBlendOperatorInstanceData **)
-                           (*(int **)&local_108->m_operatorsInstanceData + lVar19 * 4 + 2);
+                           (*(int **)&local_108->m_operatorsInstanceData + lVar17 * 4 + 2);
                 if (this_00 != (hclBlendOperatorInstanceData *)0x0) {
                   hclBlendOperatorInstanceData::setBlendWeightType
-                            (this_00,*(BlendWeightType *)(lVar18 + 0x24 + lVar16));
+                            (this_00,*(BlendWeightType *)(lVar16 + 0x24 + lVar14));
                 }
                 break;
               }
-              iVar9 = iVar9 + 1;
-              lVar19 = lVar19 + 1;
-              piVar6 = piVar6 + 4;
-            } while (iVar9 < iVar1);
+              iVar7 = iVar7 + 1;
+              lVar17 = lVar17 + 1;
+              piVar4 = piVar4 + 4;
+            } while (iVar7 < iVar1);
           }
         }
-        iVar14 = iVar14 + 1;
-        lVar18 = lVar18 + 0x30;
-      } while (iVar14 < *(int *)(lVar15 + 0x18 + lVar12 * 8));
+        iVar12 = iVar12 + 1;
+        lVar16 = lVar16 + 0x30;
+      } while (iVar12 < *(int *)(lVar13 + 0x18 + lVar10 * 8));
     }
-    hclClothInstance::setCurrentState(local_108,uVar5);
+    hclClothInstance::setCurrentState(local_108,state);
   }
   else {
-    if (0 < lVar18) {
-      lVar15 = *(longlong *)&this->m_simClothTransitionConstraints;
-      lVar16 = 0;
-      lVar12 = 0;
+    if (0 < lVar16) {
+      lVar13 = *(longlong *)&this->m_simClothTransitionConstraints;
+      lVar14 = 0;
+      lVar10 = 0;
       do {
-        iVar13 = 0;
-        lVar19 = *(longlong *)(*(longlong *)&param_1->m_simClothInstances + lVar16 * 8);
-        if (0 < *(int *)(lVar15 + 8 + lVar12)) {
-          lVar11 = 0;
+        iVar11 = 0;
+        lVar17 = *(longlong *)(*(longlong *)&clothInstance->m_simClothInstances + lVar14 * 8);
+        if (0 < *(int *)(lVar13 + 8 + lVar10)) {
+          lVar9 = 0;
           do {
-            lVar7 = 0;
-            iVar14 = *(int *)(lVar19 + 0x160);
-            if (0 < iVar14) {
-              piVar6 = *(int **)(lVar19 + 0x158);
-              piVar10 = piVar6;
+            lVar5 = 0;
+            iVar12 = *(int *)(lVar17 + 0x160);
+            if (0 < iVar12) {
+              piVar4 = *(int **)(lVar17 + 0x158);
+              piVar8 = piVar4;
               do {
-                if (*piVar10 == *(int *)(lVar11 + *(longlong *)(lVar12 + lVar15))) {
-                  phVar8 = *(hclTransitionConstraintInstanceData **)(piVar6 + lVar7 * 4 + 2);
+                if (*piVar8 == *(int *)(lVar9 + *(longlong *)(lVar10 + lVar13))) {
+                  phVar6 = *(hclTransitionConstraintInstanceData **)(piVar4 + lVar5 * 4 + 2);
                   goto LAB_142c81bb2;
                 }
-                lVar7 = lVar7 + 1;
-                piVar10 = piVar10 + 4;
-              } while (lVar7 < iVar14);
+                lVar5 = lVar5 + 1;
+                piVar8 = piVar8 + 4;
+              } while (lVar5 < iVar12);
             }
-            phVar8 = (hclTransitionConstraintInstanceData *)0x0;
+            phVar6 = (hclTransitionConstraintInstanceData *)0x0;
 LAB_142c81bb2:
-            hclTransitionConstraintInstanceData::forceSimulate(phVar8);
-            lVar15 = *(longlong *)&this->m_simClothTransitionConstraints;
-            iVar13 = iVar13 + 1;
-            lVar11 = lVar11 + 4;
-            param_1 = local_108;
-          } while (iVar13 < *(int *)(lVar15 + 8 + lVar12));
+            hclTransitionConstraintInstanceData::forceSimulate(phVar6);
+            lVar13 = *(longlong *)&this->m_simClothTransitionConstraints;
+            iVar11 = iVar11 + 1;
+            lVar9 = lVar9 + 4;
+            clothInstance = local_108;
+          } while (iVar11 < *(int *)(lVar13 + 8 + lVar10));
         }
-        lVar16 = lVar16 + 1;
-        lVar12 = lVar12 + 0x10;
-      } while (lVar16 < lVar18);
+        lVar14 = lVar14 + 1;
+        lVar10 = lVar10 + 0x10;
+      } while (lVar14 < lVar16);
     }
-    hclClothInstance::setStateTransition(param_1,0x7fffffff);
+    hclClothInstance::setStateTransition(clothInstance,0x7fffffff);
   }
   return;
 }
@@ -434,7 +441,7 @@ LAB_142c81bb2:
 // 142C82040  step  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/state/transition/hclstatetransition.cpp:209)
 
 void __thiscall
-hclStateTransition::step(hclStateTransition *this,hclClothInstance *param_1,float param_2)
+hclStateTransition::step(hclStateTransition *this,hclClothInstance *clothInstance,float timeStep)
 
 {
   int iVar1;
@@ -462,11 +469,11 @@ hclStateTransition::step(hclStateTransition *this,hclClothInstance *param_1,floa
   
   lVar3 = *(longlong *)&this->m_stateTransitionData;
   bVar18 = true;
-  lVar8 = (longlong)(int)param_1->m_stateTransitionStateIndex;
-  auVar19 = ZEXT1664(CONCAT124(in_register_00001284,param_2));
+  lVar8 = (longlong)(int)clothInstance->m_stateTransitionStateIndex;
+  auVar19 = ZEXT1664(CONCAT124(in_register_00001284,timeStep));
   bVar7 = true;
   if (*(char *)(lVar3 + 0x20 + lVar8 * 0x28) != '\0') {
-    lVar10 = (longlong)*(int *)&(param_1->m_clothData->m_simClothDatas).field_0x8;
+    lVar10 = (longlong)*(int *)&(clothInstance->m_clothData->m_simClothDatas).field_0x8;
     if (0 < lVar10) {
       lVar16 = 0;
       lVar15 = 0;
@@ -481,7 +488,8 @@ hclStateTransition::step(hclStateTransition *this,hclClothInstance *param_1,floa
               lVar17 = 0;
               bVar6 = false;
               do {
-                lVar5 = *(longlong *)(*(longlong *)&param_1->m_simClothInstances + lVar16 * 8);
+                lVar5 = *(longlong *)(*(longlong *)&clothInstance->m_simClothInstances + lVar16 * 8)
+                ;
                 lVar11 = 0;
                 iVar1 = *(int *)(lVar5 + 0x160);
                 if (0 < iVar1) {
@@ -538,21 +546,21 @@ LAB_142c8217e:
         lVar15 = lVar15 + 0x20;
       } while (lVar16 < lVar10);
     }
-    param_2 = auVar19._0_4_;
+    timeStep = auVar19._0_4_;
     iVar1 = *(int *)(lVar3 + 0x18 + lVar8 * 0x28);
     if ((iVar1 != 0) && (iVar14 = 0, 0 < iVar1)) {
       lVar10 = 0;
       do {
         iVar1 = *(int *)(lVar10 + 0x28 + *(longlong *)(lVar3 + 0x10 + lVar8 * 0x28));
         if (iVar1 != 0x7fffffff) {
-          iVar2 = *(int *)&(param_1->m_operatorsInstanceData).field_0x8;
+          iVar2 = *(int *)&(clothInstance->m_operatorsInstanceData).field_0x8;
           lVar15 = 0;
           if (0 < iVar2) {
-            piVar12 = *(int **)&param_1->m_operatorsInstanceData;
+            piVar12 = *(int **)&clothInstance->m_operatorsInstanceData;
             do {
               if (*piVar12 == iVar1) {
                 this_00 = *(hclBlendOperatorInstanceData **)
-                           (*(int **)&param_1->m_operatorsInstanceData + lVar15 * 4 + 2);
+                           (*(int **)&clothInstance->m_operatorsInstanceData + lVar15 * 4 + 2);
                 if (this_00 != (hclBlendOperatorInstanceData *)0x0) {
                   hclBlendOperatorInstanceData::step(this_00,auVar19._0_4_);
                   if ((bVar18) && (this_00->m_blendWeightType - CUSTOM_WEIGHT < 3)) {
@@ -569,7 +577,7 @@ LAB_142c8217e:
             } while (lVar15 < iVar2);
           }
         }
-        param_2 = auVar19._0_4_;
+        timeStep = auVar19._0_4_;
         iVar14 = iVar14 + 1;
         lVar10 = lVar10 + 0x30;
       } while (iVar14 < *(int *)(lVar3 + 0x18 + lVar8 * 0x28));
@@ -578,7 +586,7 @@ LAB_142c8217e:
       return;
     }
   }
-  initializeState(this,param_1,param_1->m_stateTransitionStateIndex + 1,param_2);
+  initializeState(this,clothInstance,clothInstance->m_stateTransitionStateIndex + 1,timeStep);
   return;
 }
 

@@ -7,8 +7,8 @@
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __cdecl
-silk_decode_core(silk_decoder_state *param_1,silk_decoder_control *param_2,short *param_3,
-                short *param_4,int param_5)
+silk_decode_core(silk_decoder_state *psDec,silk_decoder_control *psDecCtrl,short *xq,short *pulses,
+                int arch)
 
 {
   short *psVar1;
@@ -87,24 +87,24 @@ silk_decode_core(silk_decoder_state *param_1,silk_decoder_control *param_2,short
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)local_108;
-  local_a8 = param_3;
-  uVar20 = (longlong)param_1->ltp_mem_length * 2;
-  psStack_c0 = param_2;
+  local_a8 = xq;
+  uVar20 = (longlong)psDec->ltp_mem_length * 2;
+  psStack_c0 = psDecCtrl;
   uVar19 = uVar20 + 0xf;
   if (uVar19 <= uVar20) {
     uVar19 = 0xffffffffffffff0;
   }
   auStack_140[0] = 0x143529cf0;
-  iVar13 = param_1->frame_length;
+  iVar13 = psDec->frame_length;
   lVar7 = -(uVar19 & 0xfffffffffffffff0);
   lStack_a0 = (longlong)local_108 + lVar7;
-  uVar20 = (longlong)(iVar13 + param_1->ltp_mem_length) * 4;
+  uVar20 = (longlong)(iVar13 + psDec->ltp_mem_length) * 4;
   uVar19 = uVar20 + 0xf;
   if (uVar19 <= uVar20) {
     uVar19 = 0xffffffffffffff0;
   }
   *(undefined8 *)((longlong)auStack_140 + lVar7) = 0x143529d23;
-  iVar18 = param_1->subfr_length;
+  iVar18 = psDec->subfr_length;
   lVar8 = -(uVar19 & 0xfffffffffffffff0);
   local_e0 = (longlong)local_108 + lVar8 + lVar7;
   uVar20 = (longlong)iVar18 * 4;
@@ -126,15 +126,15 @@ silk_decode_core(silk_decoder_state *param_1,silk_decoder_control *param_2,short
   iVar31 = 0;
   piVar27 = (int *)((longlong)local_108 + lVar2 + lVar9 + lVar8 + lVar7);
   local_d8 = piVar27;
-  sVar17 = silk_Quantization_Offsets_Q10[(longlong)(param_1->indices).signalType >> 1]
-           [(param_1->indices).quantOffsetType];
-  iVar18 = (int)(param_1->indices).Seed;
-  local_108[0]._0_1_ = (param_1->indices).NLSFInterpCoef_Q2;
-  psVar23 = param_1;
+  sVar17 = silk_Quantization_Offsets_Q10[(longlong)(psDec->indices).signalType >> 1]
+           [(psDec->indices).quantOffsetType];
+  iVar18 = (int)(psDec->indices).Seed;
+  local_108[0]._0_1_ = (psDec->indices).NLSFInterpCoef_Q2;
+  psVar23 = psDec;
   if (0 < iVar13) {
     do {
       psVar23 = (silk_decoder_state *)psVar23->exc_Q14;
-      sVar4 = *param_4;
+      sVar4 = *pulses;
       iVar13 = sVar4 * 0x4000;
       *(int *)psVar23 = iVar13;
       iVar18 = iVar18 * 0xbb38435 + 0x3619636b;
@@ -153,44 +153,44 @@ silk_decode_core(silk_decoder_state *param_1,silk_decoder_control *param_2,short
         *(int *)psVar23 = -iVar13;
       }
       iVar31 = iVar31 + 1;
-      iVar18 = iVar18 + *param_4;
-      param_4 = param_4 + 1;
-    } while (iVar31 < param_1->frame_length);
+      iVar18 = iVar18 + *pulses;
+      pulses = pulses + 1;
+    } while (iVar31 < psDec->frame_length);
   }
-  uVar10 = *(undefined8 *)(param_1->sLPC_Q14_buf + 2);
-  uVar11 = *(undefined8 *)(param_1->sLPC_Q14_buf + 4);
-  uVar12 = *(undefined8 *)(param_1->sLPC_Q14_buf + 6);
-  *(undefined8 *)piVar27 = *(undefined8 *)param_1->sLPC_Q14_buf;
+  uVar10 = *(undefined8 *)(psDec->sLPC_Q14_buf + 2);
+  uVar11 = *(undefined8 *)(psDec->sLPC_Q14_buf + 4);
+  uVar12 = *(undefined8 *)(psDec->sLPC_Q14_buf + 6);
+  *(undefined8 *)piVar27 = *(undefined8 *)psDec->sLPC_Q14_buf;
   *(undefined8 *)((longlong)&local_100 + lVar2 + lVar9 + lVar8 + lVar7) = uVar10;
   *(undefined8 *)((longlong)&local_f8 + lVar2 + lVar9 + lVar8 + lVar7) = uVar11;
   *(undefined8 *)((longlong)local_e8 + lVar2 + lVar9 + lVar8 + lVar7 + -8) = uVar12;
-  uVar10 = *(undefined8 *)(param_1->sLPC_Q14_buf + 10);
-  uVar11 = *(undefined8 *)(param_1->sLPC_Q14_buf + 0xc);
-  uVar12 = *(undefined8 *)(param_1->sLPC_Q14_buf + 0xe);
-  local_d0 = param_3;
+  uVar10 = *(undefined8 *)(psDec->sLPC_Q14_buf + 10);
+  uVar11 = *(undefined8 *)(psDec->sLPC_Q14_buf + 0xc);
+  uVar12 = *(undefined8 *)(psDec->sLPC_Q14_buf + 0xe);
+  local_d0 = xq;
   *(undefined8 *)((longlong)local_e8 + lVar2 + lVar9 + lVar8 + lVar7) =
-       *(undefined8 *)(param_1->sLPC_Q14_buf + 8);
+       *(undefined8 *)(psDec->sLPC_Q14_buf + 8);
   *(undefined8 *)((longlong)&local_e0 + lVar2 + lVar9 + lVar8 + lVar7) = uVar10;
   *(undefined8 *)((longlong)&local_d8 + lVar2 + lVar9 + lVar8 + lVar7) = uVar11;
   *(undefined8 *)((longlong)&local_d0 + lVar2 + lVar9 + lVar8 + lVar7) = uVar12;
-  local_100 = (longlong)param_1->ltp_mem_length;
-  local_f0 = param_1->exc_Q14;
-  local_f8 = param_1->ltp_mem_length;
+  local_100 = (longlong)psDec->ltp_mem_length;
+  local_f0 = psDec->exc_Q14;
+  local_f8 = psDec->ltp_mem_length;
   local_108[1] = 0;
-  if (0 < param_1->nb_subfr) {
+  if (0 < psDec->nb_subfr) {
     lVar24 = 0;
     local_c8 = 0;
     local_f4 = 0xf8000000;
     do {
-      iVar13 = param_1->LPC_order;
+      iVar13 = psDec->LPC_order;
       lVar33 = (longlong)local_108[1];
       piStack_b8 = piVar21;
       *(undefined8 *)((longlong)auStack_140 + lVar2 + lVar9 + lVar8 + lVar7) = 0x143529ea1;
-      memcpy(&local_68,param_2->PredCoef_Q12 + (lVar33 >> 1),(longlong)iVar13 * 2);
+      memcpy(&local_68,psDecCtrl->PredCoef_Q12 + (lVar33 >> 1),(longlong)iVar13 * 2);
       piVar21 = local_d8;
-      cVar3 = (param_1->indices).signalType;
-      psVar26 = param_2->LTPCoef_Q14 + lVar24 * 5;
-      uVar15 = param_2->Gains_Q16[lVar24];
+      cVar3 = (psDec->indices).signalType;
+      psVar26 = psDecCtrl->LTPCoef_Q14 + lVar24 * 5;
+      uVar15 = psDecCtrl->Gains_Q16[lVar24];
       local_e8[0] = (int)uVar15 >> 6;
       uVar28 = (uVar15 ^ (int)uVar15 >> 0x1f) - ((int)uVar15 >> 0x1f);
       if (uVar28 == 0) {
@@ -246,7 +246,7 @@ LAB_143529f69:
       else {
         iVar13 = 0;
       }
-      uVar5 = param_1->prev_gain_Q16;
+      uVar5 = psDec->prev_gain_Q16;
       if (uVar15 == uVar5) {
         iVar18 = 0x10000;
       }
@@ -336,11 +336,11 @@ LAB_14352a056:
       }
       psVar1 = local_a8;
       iVar31 = local_108[1];
-      param_1->prev_gain_Q16 = psStack_c0->Gains_Q16[local_c8];
-      if ((((param_1->lossCnt == 0) || (param_1->prevSignalType != 2)) ||
-          ((param_1->indices).signalType == '\x02')) || (1 < local_108[1])) {
+      psDec->prev_gain_Q16 = psStack_c0->Gains_Q16[local_c8];
+      if ((((psDec->lossCnt == 0) || (psDec->prevSignalType != 2)) ||
+          ((psDec->indices).signalType == '\x02')) || (1 < local_108[1])) {
         if (cVar3 == '\x02') goto LAB_14352a1d2;
-        iVar13 = param_1->subfr_length;
+        iVar13 = psDec->subfr_length;
         piVar22 = local_f0;
       }
       else {
@@ -350,29 +350,29 @@ LAB_14352a056:
         psVar26[3] = 0;
         psVar26[4] = 0;
         psVar26[2] = 0x1000;
-        psStack_c0->pitchL[local_c8] = param_1->lagPrev;
+        psStack_c0->pitchL[local_c8] = psDec->lagPrev;
 LAB_14352a1d2:
         iVar29 = psStack_c0->pitchL[local_c8];
         if ((local_108[1] == 0) || ((local_108[1] == 2 && ((char)local_108[0] < '\x04')))) {
-          iVar18 = param_1->ltp_mem_length;
-          iVar30 = param_1->LPC_order;
+          iVar18 = psDec->ltp_mem_length;
+          iVar30 = psDec->LPC_order;
           iVar34 = ((iVar18 - iVar30) - iVar29) + -2;
           if (local_108[1] == 2) {
-            iVar30 = param_1->subfr_length;
+            iVar30 = psDec->subfr_length;
             *(undefined8 *)((longlong)auStack_140 + lVar2 + lVar9 + lVar8 + lVar7) = 0x14352a27c;
-            memcpy(param_1->outBuf + iVar18,psVar1,(longlong)(iVar30 * 2) * 2);
-            iVar30 = param_1->LPC_order;
-            iVar18 = param_1->ltp_mem_length;
+            memcpy(psDec->outBuf + iVar18,psVar1,(longlong)(iVar30 * 2) * 2);
+            iVar30 = psDec->LPC_order;
+            iVar18 = psDec->ltp_mem_length;
           }
           lVar24 = lStack_a0;
-          iVar6 = param_1->subfr_length;
+          iVar6 = psDec->subfr_length;
           psVar1 = (short *)(lStack_a0 + (longlong)iVar34 * 2);
-          *(int *)((longlong)aiStack_118 + lVar2 + lVar9 + lVar8 + lVar7 + 8) = param_5;
+          *(int *)((longlong)aiStack_118 + lVar2 + lVar9 + lVar8 + lVar7 + 8) = arch;
           *(int *)((longlong)aiStack_118 + lVar2 + lVar9 + lVar8 + lVar7) = iVar30;
           *(undefined8 *)((longlong)auStack_140 + lVar2 + lVar9 + lVar8 + lVar7) = 0x14352a2c5;
           silk_LPC_analysis_filter
-                    (psVar1,param_1->outBuf + (iVar6 * iVar31 + iVar34),
-                     param_2->PredCoef_Q12[lVar33 >> 1],iVar18 - iVar34,
+                    (psVar1,psDec->outBuf + (iVar6 * iVar31 + iVar34),
+                     psDecCtrl->PredCoef_Q12[lVar33 >> 1],iVar18 - iVar34,
                      *(int *)((longlong)aiStack_118 + lVar2 + lVar9 + lVar8 + lVar7),
                      *(int *)((longlong)aiStack_118 + lVar2 + lVar9 + lVar8 + lVar7 + 8));
           if (iVar31 == 0) {
@@ -385,7 +385,7 @@ LAB_14352a1d2:
           if (0 < iVar29 + 2) {
             puVar25 = (undefined4 *)(local_e0 + -4 + local_100 * 4);
             do {
-              iVar31 = param_1->ltp_mem_length - iVar18;
+              iVar31 = psDec->ltp_mem_length - iVar18;
               iVar18 = iVar18 + 1;
               *puVar25 = (int)((ulonglong)
                                ((longlong)*(short *)(lVar24 + -2 + (longlong)iVar31 * 2) *
@@ -404,7 +404,7 @@ LAB_14352a1d2:
           } while (lVar24 != 0);
         }
         iVar18 = 0;
-        iVar13 = param_1->subfr_length;
+        iVar13 = psDec->subfr_length;
         piVar22 = piStack_b8;
         if (0 < iVar13) {
           lVar24 = local_100;
@@ -424,7 +424,7 @@ LAB_14352a1d2:
             *piVar27 = iVar13;
             *(int *)(local_e0 + lVar24 * 4) = iVar13 * 2;
             lVar24 = lVar24 + 1;
-            iVar13 = param_1->subfr_length;
+            iVar13 = psDec->subfr_length;
             piVar21 = piVar21 + 1;
             piVar27 = piVar27 + 1;
           } while (iVar18 < iVar13);
@@ -433,7 +433,7 @@ LAB_14352a1d2:
         }
       }
       piVar21 = piStack_b0;
-      param_2 = psStack_c0;
+      psDecCtrl = psStack_c0;
       piVar27 = local_d8;
       iVar18 = 0;
       if (0 < iVar13) {
@@ -457,8 +457,8 @@ LAB_14352a1d2:
                    (int)((ulonglong)((longlong)piVar32[-1] * (longlong)local_64) >> 0x10) +
                    (int)((ulonglong)((longlong)piVar32[1] * (longlong)local_68) >> 0x10) +
                    (int)((ulonglong)((longlong)*piVar32 * (longlong)local_66) >> 0x10) +
-                   (param_1->LPC_order >> 1);
-          if (param_1->LPC_order == 0x10) {
+                   (psDec->LPC_order >> 1);
+          if (psDec->LPC_order == 0x10) {
             uVar15 = (int)((ulonglong)((longlong)piVar32[-0xc] * (longlong)local_4e) >> 0x10) +
                      (int)((ulonglong)((longlong)piVar32[-0xe] * (longlong)local_4a) >> 0x10) +
                      uVar15 + (int)((ulonglong)((longlong)piVar32[-0xd] * (longlong)local_4c) >>
@@ -530,7 +530,7 @@ LAB_14352a66c:
           }
           *psVar26 = sVar17;
           iVar18 = iVar18 + 1;
-          iVar13 = param_1->subfr_length;
+          iVar13 = psDec->subfr_length;
           psVar26 = psVar26 + 1;
           piVar32 = piVar32 + 1;
         } while (iVar18 < iVar13);
@@ -553,25 +553,25 @@ LAB_14352a66c:
       *(undefined8 *)(piVar27 + 10) = uVar10;
       *(undefined8 *)(piVar27 + 0xc) = uVar11;
       *(undefined8 *)(piVar27 + 0xe) = uVar12;
-      local_f0 = local_f0 + param_1->subfr_length;
+      local_f0 = local_f0 + psDec->subfr_length;
       local_108[1] = local_108[1] + 1;
-      local_d0 = local_d0 + param_1->subfr_length;
-    } while (local_108[1] < param_1->nb_subfr);
+      local_d0 = local_d0 + psDec->subfr_length;
+    } while (local_108[1] < psDec->nb_subfr);
   }
   uVar10 = *(undefined8 *)(piVar27 + 2);
   uVar11 = *(undefined8 *)(piVar27 + 4);
   uVar12 = *(undefined8 *)(piVar27 + 6);
-  *(undefined8 *)param_1->sLPC_Q14_buf = *(undefined8 *)piVar27;
-  *(undefined8 *)(param_1->sLPC_Q14_buf + 2) = uVar10;
-  *(undefined8 *)(param_1->sLPC_Q14_buf + 4) = uVar11;
-  *(undefined8 *)(param_1->sLPC_Q14_buf + 6) = uVar12;
+  *(undefined8 *)psDec->sLPC_Q14_buf = *(undefined8 *)piVar27;
+  *(undefined8 *)(psDec->sLPC_Q14_buf + 2) = uVar10;
+  *(undefined8 *)(psDec->sLPC_Q14_buf + 4) = uVar11;
+  *(undefined8 *)(psDec->sLPC_Q14_buf + 6) = uVar12;
   uVar10 = *(undefined8 *)(piVar27 + 10);
   uVar11 = *(undefined8 *)(piVar27 + 0xc);
   uVar12 = *(undefined8 *)(piVar27 + 0xe);
-  *(undefined8 *)(param_1->sLPC_Q14_buf + 8) = *(undefined8 *)(piVar27 + 8);
-  *(undefined8 *)(param_1->sLPC_Q14_buf + 10) = uVar10;
-  *(undefined8 *)(param_1->sLPC_Q14_buf + 0xc) = uVar11;
-  *(undefined8 *)(param_1->sLPC_Q14_buf + 0xe) = uVar12;
+  *(undefined8 *)(psDec->sLPC_Q14_buf + 8) = *(undefined8 *)(piVar27 + 8);
+  *(undefined8 *)(psDec->sLPC_Q14_buf + 10) = uVar10;
+  *(undefined8 *)(psDec->sLPC_Q14_buf + 0xc) = uVar11;
+  *(undefined8 *)(psDec->sLPC_Q14_buf + 0xe) = uVar12;
   *(undefined8 *)((longlong)auStack_140 + lVar2 + lVar9 + lVar8 + lVar7) = 0x14352a75d;
   return;
 }

@@ -29,7 +29,7 @@ bdEntityIDKeyValueTriplet::bdEntityIDKeyValueTriplet(bdEntityIDKeyValueTriplet *
 
 bdEntityIDKeyValueTriplet * __thiscall
 bdEntityIDKeyValueTriplet::bdEntityIDKeyValueTriplet
-          (bdEntityIDKeyValueTriplet *this,ulong64 param_1,bdKeyValuePair *param_2)
+          (bdEntityIDKeyValueTriplet *this,ulong64 entityID,bdKeyValuePair *keyValuePair)
 
 {
   uchar uVar1;
@@ -46,10 +46,10 @@ bdEntityIDKeyValueTriplet::bdEntityIDKeyValueTriplet
   *(undefined ***)this = &_vftable__for__bdSerializable__;
   *(undefined ***)(&this->field_0x8 + *(int *)(*(longlong *)&this->field_0x8 + 4)) =
        &_vftable__for__bdReferencable__;
-  uVar1 = param_2->m_updateType;
-  lVar3 = param_2->m_value;
-  uVar2 = param_2->m_index;
-  this->m_entityID = param_1;
+  uVar1 = keyValuePair->m_updateType;
+  lVar3 = keyValuePair->m_value;
+  uVar2 = keyValuePair->m_index;
+  this->m_entityID = entityID;
   this->m_index = uVar2;
   this->m_value = lVar3;
   this->m_updateType = uVar1;
@@ -60,18 +60,18 @@ bdEntityIDKeyValueTriplet::bdEntityIDKeyValueTriplet
 // 1436FDFC0  serialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdkeyarchive/bdentityidkeyvaluetriplet.cpp:23)
 
 bool __thiscall
-bdEntityIDKeyValueTriplet::serialize(bdEntityIDKeyValueTriplet *this,bdByteBuffer *param_1)
+bdEntityIDKeyValueTriplet::serialize(bdEntityIDKeyValueTriplet *this,bdByteBuffer *buffer)
 
 {
   bool bVar1;
   
-  bVar1 = bdByteBuffer::writeUInt64(param_1,this->m_entityID);
+  bVar1 = bdByteBuffer::writeUInt64(buffer,this->m_entityID);
   if (bVar1) {
-    bVar1 = bdByteBuffer::writeUInt16(param_1,this->m_index);
+    bVar1 = bdByteBuffer::writeUInt16(buffer,this->m_index);
     if (bVar1) {
-      bVar1 = bdByteBuffer::writeInt64(param_1,this->m_value);
+      bVar1 = bdByteBuffer::writeInt64(buffer,this->m_value);
       if (bVar1) {
-        bVar1 = bdByteBuffer::writeUByte8(param_1,this->m_updateType);
+        bVar1 = bdByteBuffer::writeUByte8(buffer,this->m_updateType);
         if (bVar1) {
           return true;
         }
@@ -99,18 +99,18 @@ void __thiscall bdEntityIDKeyValueTriplet::reset(bdEntityIDKeyValueTriplet *this
 
 void __thiscall
 bdEntityIDKeyValueTriplet::reset
-          (bdEntityIDKeyValueTriplet *this,ulong64 param_1,bdKeyValuePair *param_2)
+          (bdEntityIDKeyValueTriplet *this,ulong64 entityID,bdKeyValuePair *keyValuePair)
 
 {
   uchar uVar1;
   long64 lVar2;
   
-  uVar1 = param_2->m_updateType;
-  lVar2 = param_2->m_value;
-  this->m_index = param_2->m_index;
+  uVar1 = keyValuePair->m_updateType;
+  lVar2 = keyValuePair->m_value;
+  this->m_index = keyValuePair->m_index;
   this->m_value = lVar2;
   this->m_updateType = uVar1;
-  this->m_entityID = param_1;
+  this->m_entityID = entityID;
   return;
 }
 
@@ -119,14 +119,14 @@ bdEntityIDKeyValueTriplet::reset
 
 void __thiscall
 bdEntityIDKeyValueTriplet::reset
-          (bdEntityIDKeyValueTriplet *this,ulong64 param_1,ushort param_2,long64 param_3,
-          uchar param_4)
+          (bdEntityIDKeyValueTriplet *this,ulong64 entityID,ushort index,long64 value,
+          uchar updateType)
 
 {
-  this->m_updateType = param_4;
-  this->m_entityID = param_1;
-  this->m_index = param_2;
-  this->m_value = param_3;
+  this->m_updateType = updateType;
+  this->m_entityID = entityID;
+  this->m_index = index;
+  this->m_value = value;
   return;
 }
 

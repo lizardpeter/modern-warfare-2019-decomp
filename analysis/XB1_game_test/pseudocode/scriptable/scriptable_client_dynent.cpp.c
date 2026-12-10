@@ -39,7 +39,8 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
 void __cdecl
-ScriptableCl_AssociateDynEntInstance(LocalClientNum_t param_1,uint param_2,uint param_3)
+ScriptableCl_AssociateDynEntInstance
+          (LocalClientNum_t localClientNum,uint dynEntId,uint scriptableMapIndex)
 
 {
   uint uVar1;
@@ -52,7 +53,7 @@ ScriptableCl_AssociateDynEntInstance(LocalClientNum_t param_1,uint param_2,uint 
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_common_utility.h"
                        ,0x71,ASSERT_TYPE_ASSERT,"( cm.mapEnts != nullptr )","%s");
   }
-  if (((cm.mapEnts)->scriptableMapEnts).mapInstanceCount <= param_3) {
+  if (((cm.mapEnts)->scriptableMapEnts).mapInstanceCount <= scriptableMapIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client_dynent.cpp"
                        ,0x32,ASSERT_TYPE_ASSERT,
@@ -62,7 +63,7 @@ ScriptableCl_AssociateDynEntInstance(LocalClientNum_t param_1,uint param_2,uint 
                       );
   }
   uVar3 = ScriptableCommon_GetMapInstanceStartOffset();
-  uVar3 = param_3 + uVar3;
+  uVar3 = scriptableMapIndex + uVar3;
   ScriptableCommon_AssertCountsInitialized();
   if (g_scriptableWorldCounts.totalInstanceCount <= uVar3) {
     ScriptableCommon_AssertCountsInitialized();
@@ -74,9 +75,9 @@ ScriptableCl_AssociateDynEntInstance(LocalClientNum_t param_1,uint param_2,uint 
                        "scriptableIndex doesn\'t index ScriptableCommon_GetTotalInstanceCount()\n\t%i not in [0, %i)"
                       );
   }
-  bVar2 = ScriptableCl_GetInstanceInUse(param_1,uVar3);
+  bVar2 = ScriptableCl_GetInstanceInUse(localClientNum,uVar3);
   if (bVar2) {
-    pSVar4 = ScriptableCl_GetInstanceCommonContext(param_1,uVar3);
+    pSVar4 = ScriptableCl_GetInstanceCommonContext(localClientNum,uVar3);
     if (pSVar4->def == (ScriptableDef *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client_dynent.cpp"
@@ -92,8 +93,8 @@ ScriptableCl_AssociateDynEntInstance(LocalClientNum_t param_1,uint param_2,uint 
                          "%s\n\t%s is a server scriptable being used by the dynent system - in all likelyhood, this def is in a patch and a change to the def has changed its fundamental type, which is not permitted"
                         );
     }
-    ScriptableCl_SetLink(param_1,uVar3,SCRIPTABLE_LINK_DYNENT,param_2);
-    ScriptableCl_MarkClientUpdateRequired(param_1,uVar3,SCRIPTABLE_UPDATE_INIT);
+    ScriptableCl_SetLink(localClientNum,uVar3,SCRIPTABLE_LINK_DYNENT,dynEntId);
+    ScriptableCl_MarkClientUpdateRequired(localClientNum,uVar3,SCRIPTABLE_UPDATE_INIT);
   }
   return;
 }
@@ -124,7 +125,8 @@ ScriptableCl_AssociateDynEntInstance(LocalClientNum_t param_1,uint param_2,uint 
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
 void __cdecl
-ScriptableCl_DisassociateDynEntInstance(LocalClientNum_t param_1,uint param_2,uint param_3)
+ScriptableCl_DisassociateDynEntInstance
+          (LocalClientNum_t localClientNum,uint dynEntId,uint scriptableMapIndex)
 
 {
   uint uVar1;
@@ -138,7 +140,7 @@ ScriptableCl_DisassociateDynEntInstance(LocalClientNum_t param_1,uint param_2,ui
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_common_utility.h"
                        ,0x71,ASSERT_TYPE_ASSERT,"( cm.mapEnts != nullptr )","%s");
   }
-  if (((cm.mapEnts)->scriptableMapEnts).mapInstanceCount <= param_3) {
+  if (((cm.mapEnts)->scriptableMapEnts).mapInstanceCount <= scriptableMapIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client_dynent.cpp"
                        ,0x4f,ASSERT_TYPE_ASSERT,
@@ -148,7 +150,7 @@ ScriptableCl_DisassociateDynEntInstance(LocalClientNum_t param_1,uint param_2,ui
                       );
   }
   uVar3 = ScriptableCommon_GetMapInstanceStartOffset();
-  uVar3 = param_3 + uVar3;
+  uVar3 = scriptableMapIndex + uVar3;
   ScriptableCommon_AssertCountsInitialized();
   if (g_scriptableWorldCounts.totalInstanceCount <= uVar3) {
     ScriptableCommon_AssertCountsInitialized();
@@ -160,9 +162,9 @@ ScriptableCl_DisassociateDynEntInstance(LocalClientNum_t param_1,uint param_2,ui
                        "scriptableIndex doesn\'t index ScriptableCommon_GetTotalInstanceCount()\n\t%i not in [0, %i)"
                       );
   }
-  bVar2 = ScriptableCl_GetInstanceInUse(param_1,uVar3);
+  bVar2 = ScriptableCl_GetInstanceInUse(localClientNum,uVar3);
   if (bVar2) {
-    pSVar5 = ScriptableCl_GetInstanceCommonContext(param_1,uVar3);
+    pSVar5 = ScriptableCl_GetInstanceCommonContext(localClientNum,uVar3);
     if (pSVar5->def == (ScriptableDef *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client_dynent.cpp"
@@ -176,10 +178,10 @@ ScriptableCl_DisassociateDynEntInstance(LocalClientNum_t param_1,uint param_2,ui
                          "(!ScriptableDef_HasServerInstance( def ) || !ScriptableDef_HasEntitySupport( def ))"
                          ,"%s");
     }
-    iVar4 = ScriptableCl_GetLinkEquals(param_1,uVar3,SCRIPTABLE_LINK_DYNENT,param_2);
+    iVar4 = ScriptableCl_GetLinkEquals(localClientNum,uVar3,SCRIPTABLE_LINK_DYNENT,dynEntId);
     if (iVar4 == 0) {
-      ScriptableCl_GetLinkObject(param_1,uVar3);
-      ScriptableCl_GetInstanceCommonContext(param_1,uVar3);
+      ScriptableCl_GetLinkObject(localClientNum,uVar3);
+      ScriptableCl_GetInstanceCommonContext(localClientNum,uVar3);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client_dynent.cpp"
                          ,0x60,ASSERT_TYPE_ASSERT,
@@ -188,8 +190,8 @@ ScriptableCl_DisassociateDynEntInstance(LocalClientNum_t param_1,uint param_2,ui
                          "%s\n\tDisassociating from dynent that we don\'t match for scriptable (%i %s) that\'s already linked (%d)."
                         );
     }
-    ScriptableCl_MarkClientUpdateRequired(param_1,uVar3,SCRIPTABLE_UPDATE_SHUTDOWN);
-    ScriptableCl_ClearLink(param_1,uVar3);
+    ScriptableCl_MarkClientUpdateRequired(localClientNum,uVar3,SCRIPTABLE_UPDATE_SHUTDOWN);
+    ScriptableCl_ClearLink(localClientNum,uVar3);
   }
   return;
 }
@@ -215,8 +217,8 @@ ScriptableCl_DisassociateDynEntInstance(LocalClientNum_t param_1,uint param_2,ui
 
 bool __cdecl
 ScriptableCl_AssociateDynEntPhysics_Event
-          (LocalClientNum_t param_1,uint param_2,uint param_3,ScriptableEventDef *param_4,
-          uint param_5,uint *param_6)
+          (LocalClientNum_t localClientNum,uint dynEntId,uint scriptableIndex,
+          ScriptableEventDef *eventDef,uint scriptableSubIndex,uint *foundCount)
 
 {
   ScriptablePartDef *pSVar1;
@@ -228,63 +230,64 @@ ScriptableCl_AssociateDynEntPhysics_Event
   scr_string_t sVar7;
   ulonglong uVar8;
   
-  switch(param_4->type) {
+  switch(eventDef->type) {
   case Scriptable_EventType_Random:
     uVar4 = 0;
     uVar6 = 0;
-    if ((param_4->data).stateChange.stateIdx != 0) {
+    if ((eventDef->data).stateChange.stateIdx != 0) {
       do {
         bVar2 = ScriptableCl_AssociateDynEntPhysics_Event
-                          (param_1,param_2,param_3,
+                          (localClientNum,dynEntId,scriptableIndex,
                            (ScriptableEventDef *)
-                           ((ulonglong)uVar6 * 0xb0 + (longlong)(param_4->data).stateChange.part),
-                           param_5,param_6);
+                           ((ulonglong)uVar6 * 0xb0 + (longlong)(eventDef->data).stateChange.part),
+                           scriptableSubIndex,foundCount);
         if (bVar2) {
           return true;
         }
         uVar6 = uVar6 + 1;
-      } while (uVar6 < (param_4->data).stateChange.stateIdx);
+      } while (uVar6 < (eventDef->data).stateChange.stateIdx);
     }
-    if ((param_4->data).random.eventBCount != 0) {
+    if ((eventDef->data).random.eventBCount != 0) {
       do {
         bVar2 = ScriptableCl_AssociateDynEntPhysics_Event
-                          (param_1,param_2,param_3,(param_4->data).random.eventsB + uVar4,param_5,
-                           param_6);
+                          (localClientNum,dynEntId,scriptableIndex,
+                           (eventDef->data).random.eventsB + uVar4,scriptableSubIndex,foundCount);
         if (bVar2) {
           return true;
         }
         uVar4 = uVar4 + 1;
-      } while (uVar4 < (param_4->data).random.eventBCount);
+      } while (uVar4 < (eventDef->data).random.eventBCount);
     }
     break;
   case Scriptable_EventType_Animation:
     uVar4 = 0;
-    if ((param_4->data).animation.eventAtEndCount != 0) {
+    if ((eventDef->data).animation.eventAtEndCount != 0) {
       do {
         bVar2 = ScriptableCl_AssociateDynEntPhysics_Event
-                          (param_1,param_2,param_3,(param_4->data).animation.eventsAtEnd + uVar4,
-                           param_5,param_6);
+                          (localClientNum,dynEntId,scriptableIndex,
+                           (eventDef->data).animation.eventsAtEnd + uVar4,scriptableSubIndex,
+                           foundCount);
         if (bVar2) {
           return true;
         }
         uVar4 = uVar4 + 1;
-      } while (uVar4 < (param_4->data).animation.eventAtEndCount);
+      } while (uVar4 < (eventDef->data).animation.eventAtEndCount);
     }
     break;
   case Scriptable_EventType_NoteTrack:
     uVar4 = 0;
-    if ((param_4->data).noteTrack.noteTrackCount != 0) {
+    if ((eventDef->data).noteTrack.noteTrackCount != 0) {
       do {
         uVar6 = 0;
-        pSVar1 = (param_4->data).stateChange.part;
+        pSVar1 = (eventDef->data).stateChange.part;
         if ((&pSVar1->serverInstanceFlatId)[(ulonglong)uVar4 * 8] != 0) {
           do {
             bVar2 = ScriptableCl_AssociateDynEntPhysics_Event
-                              (param_1,param_2,param_3,
+                              (localClientNum,dynEntId,scriptableIndex,
                                (ScriptableEventDef *)
                                ((ulonglong)uVar6 * 0xb0 +
                                *(longlong *)(&pSVar1->serverControlledFlatId + (ulonglong)uVar4 * 8)
-                               ),param_5,param_6);
+                               ),scriptableSubIndex,foundCount);
             if (bVar2) {
               return true;
             }
@@ -292,15 +295,15 @@ ScriptableCl_AssociateDynEntPhysics_Event
           } while (uVar6 < (&pSVar1->serverInstanceFlatId)[(ulonglong)uVar4 * 8]);
         }
         uVar4 = uVar4 + 1;
-      } while (uVar4 < (param_4->data).noteTrack.noteTrackCount);
+      } while (uVar4 < (eventDef->data).noteTrack.noteTrackCount);
     }
     break;
   case Scriptable_EventType_SpawnDynent:
-    if (*param_6 == param_5) {
-      pSVar3 = ScriptableCl_GetInstanceCommonContext(param_1,param_3);
-      uVar8 = (ulonglong)(param_4->data).spawnDynent.eventStreamBufferOffsetClient;
+    if (*foundCount == scriptableSubIndex) {
+      pSVar3 = ScriptableCl_GetInstanceCommonContext(localClientNum,scriptableIndex);
+      uVar8 = (ulonglong)(eventDef->data).spawnDynent.eventStreamBufferOffsetClient;
       if (uVar8 + 4 <= (ulonglong)pSVar3->eventStreamBufferSize) {
-        *(uint *)(pSVar3->eventStreamBuffer + uVar8) = param_2;
+        *(uint *)(pSVar3->eventStreamBuffer + uVar8) = dynEntId;
         return true;
       }
                     /* WARNING: Subroutine does not return */
@@ -309,64 +312,64 @@ ScriptableCl_AssociateDynEntPhysics_Event
                          "(eventBufferOffset + sizeof( uint ) <= r_context.eventStreamBufferSize)",
                          "%s");
     }
-    *param_6 = *param_6 + 1;
+    *foundCount = *foundCount + 1;
     break;
   case Scriptable_EventType_ClientViewSelector:
     uVar4 = 0;
     uVar6 = 0;
-    if ((param_4->data).noteTrack.noteTrackCount != 0) {
+    if ((eventDef->data).noteTrack.noteTrackCount != 0) {
       do {
         bVar2 = ScriptableCl_AssociateDynEntPhysics_Event
-                          (param_1,param_2,param_3,
+                          (localClientNum,dynEntId,scriptableIndex,
                            (ScriptableEventDef *)
-                           ((ulonglong)uVar6 * 0xb0 + (longlong)(param_4->data).stateChange.part),
-                           param_5,param_6);
+                           ((ulonglong)uVar6 * 0xb0 + (longlong)(eventDef->data).stateChange.part),
+                           scriptableSubIndex,foundCount);
         if (bVar2) {
           return true;
         }
         uVar6 = uVar6 + 1;
-      } while (uVar6 < (param_4->data).noteTrack.noteTrackCount);
+      } while (uVar6 < (eventDef->data).noteTrack.noteTrackCount);
     }
-    if ((param_4->data).random.eventBCount != 0) {
+    if ((eventDef->data).random.eventBCount != 0) {
       do {
         bVar2 = ScriptableCl_AssociateDynEntPhysics_Event
-                          (param_1,param_2,param_3,(param_4->data).random.eventsB + uVar4,param_5,
-                           param_6);
+                          (localClientNum,dynEntId,scriptableIndex,
+                           (eventDef->data).random.eventsB + uVar4,scriptableSubIndex,foundCount);
         if (bVar2) {
           return true;
         }
         uVar4 = uVar4 + 1;
-      } while (uVar4 < (param_4->data).random.eventBCount);
+      } while (uVar4 < (eventDef->data).random.eventBCount);
     }
     break;
   case Scriptable_EventType_TeamSelector:
     sVar5 = 0;
     sVar7 = 0;
-    if ((param_4->data).script.scrNotification != 0) {
+    if ((eventDef->data).script.scrNotification != 0) {
       do {
         bVar2 = ScriptableCl_AssociateDynEntPhysics_Event
-                          (param_1,param_2,param_3,
+                          (localClientNum,dynEntId,scriptableIndex,
                            (ScriptableEventDef *)
-                           ((param_4->data).spawnDynent.tagName + (ulonglong)sVar7 * 0xb0),param_5,
-                           param_6);
+                           ((eventDef->data).spawnDynent.tagName + (ulonglong)sVar7 * 0xb0),
+                           scriptableSubIndex,foundCount);
         if (bVar2) {
           return true;
         }
         sVar7 = sVar7 + 1;
-      } while (sVar7 < (param_4->data).script.scrNotification);
+      } while (sVar7 < (eventDef->data).script.scrNotification);
     }
-    if ((param_4->data).spawnDynent.scrTagName != 0) {
+    if ((eventDef->data).spawnDynent.scrTagName != 0) {
       do {
         bVar2 = ScriptableCl_AssociateDynEntPhysics_Event
-                          (param_1,param_2,param_3,
+                          (localClientNum,dynEntId,scriptableIndex,
                            (ScriptableEventDef *)
-                           ((ulonglong)sVar5 * 0xb0 + (longlong)(param_4->data).chunkDynent.part),
-                           param_5,param_6);
+                           ((ulonglong)sVar5 * 0xb0 + (longlong)(eventDef->data).chunkDynent.part),
+                           scriptableSubIndex,foundCount);
         if (bVar2) {
           return true;
         }
         sVar5 = sVar5 + 1;
-      } while (sVar5 < (param_4->data).spawnDynent.scrTagName);
+      } while (sVar5 < (eventDef->data).spawnDynent.scrTagName);
     }
   }
   return false;
@@ -393,8 +396,8 @@ ScriptableCl_AssociateDynEntPhysics_Event
 
 bool __cdecl
 ScriptableCl_AssociateDynEntPhysics_State
-          (LocalClientNum_t param_1,uint param_2,uint param_3,ScriptableStateDef *param_4,
-          uint param_5,uint *param_6)
+          (LocalClientNum_t localClientNum,uint dynEntId,uint scriptableIndex,
+          ScriptableStateDef *stateDef,uint scriptableSubIndex,uint *foundCount)
 
 {
   ScriptableEventDef *pSVar1;
@@ -410,19 +413,20 @@ ScriptableCl_AssociateDynEntPhysics_State
   
   uVar4 = 0;
   local_48 = 0;
-  if ((param_4->base).numEvents != 0) {
+  if ((stateDef->base).numEvents != 0) {
     do {
-      pSVar1 = (param_4->base).events;
+      pSVar1 = (stateDef->base).events;
       switch(pSVar1[uVar4].type) {
       case Scriptable_EventType_Random:
         uVar6 = 0;
         if (pSVar1[uVar4].data.stateChange.stateIdx != 0) {
           do {
             bVar3 = ScriptableCl_AssociateDynEntPhysics_Event
-                              (param_1,param_2,param_3,
+                              (localClientNum,dynEntId,scriptableIndex,
                                (ScriptableEventDef *)
                                ((ulonglong)uVar6 * 0xb0 +
-                               (longlong)pSVar1[uVar4].data.stateChange.part),param_5,param_6);
+                               (longlong)pSVar1[uVar4].data.stateChange.part),scriptableSubIndex,
+                               foundCount);
             if (bVar3) {
               return true;
             }
@@ -433,8 +437,9 @@ ScriptableCl_AssociateDynEntPhysics_State
         if (pSVar1[uVar4].data.random.eventBCount != 0) {
           do {
             bVar3 = ScriptableCl_AssociateDynEntPhysics_Event
-                              (param_1,param_2,param_3,pSVar1[uVar4].data.random.eventsB + uVar8,
-                               param_5,param_6);
+                              (localClientNum,dynEntId,scriptableIndex,
+                               pSVar1[uVar4].data.random.eventsB + uVar8,scriptableSubIndex,
+                               foundCount);
             if (bVar3) {
               return true;
             }
@@ -448,8 +453,9 @@ ScriptableCl_AssociateDynEntPhysics_State
         if (pSVar1[uVar4].data.animation.eventAtEndCount != 0) {
           do {
             bVar3 = ScriptableCl_AssociateDynEntPhysics_Event
-                              (param_1,param_2,param_3,
-                               pSVar1[uVar4].data.animation.eventsAtEnd + uVar8,param_5,param_6);
+                              (localClientNum,dynEntId,scriptableIndex,
+                               pSVar1[uVar4].data.animation.eventsAtEnd + uVar8,scriptableSubIndex,
+                               foundCount);
             if (bVar3) {
               return true;
             }
@@ -467,11 +473,11 @@ ScriptableCl_AssociateDynEntPhysics_State
             if ((&pSVar2->serverInstanceFlatId)[uVar8 * 8] != 0) {
               do {
                 bVar3 = ScriptableCl_AssociateDynEntPhysics_Event
-                                  (param_1,param_2,param_3,
+                                  (localClientNum,dynEntId,scriptableIndex,
                                    (ScriptableEventDef *)
                                    (uVar9 * 0xb0 +
                                    *(longlong *)(&pSVar2->serverControlledFlatId + uVar8 * 8)),
-                                   param_5,param_6);
+                                   scriptableSubIndex,foundCount);
                 if (bVar3) {
                   return true;
                 }
@@ -485,11 +491,11 @@ ScriptableCl_AssociateDynEntPhysics_State
         }
         break;
       case Scriptable_EventType_SpawnDynent:
-        if (*param_6 == param_5) {
-          pSVar5 = ScriptableCl_GetInstanceCommonContext(param_1,param_3);
+        if (*foundCount == scriptableSubIndex) {
+          pSVar5 = ScriptableCl_GetInstanceCommonContext(localClientNum,scriptableIndex);
           uVar4 = (ulonglong)pSVar1[uVar4].data.spawnDynent.eventStreamBufferOffsetClient;
           if (uVar4 + 4 <= (ulonglong)pSVar5->eventStreamBufferSize) {
-            *(uint *)(pSVar5->eventStreamBuffer + uVar4) = param_2;
+            *(uint *)(pSVar5->eventStreamBuffer + uVar4) = dynEntId;
             return true;
           }
                     /* WARNING: Subroutine does not return */
@@ -498,17 +504,18 @@ ScriptableCl_AssociateDynEntPhysics_State
                              "(eventBufferOffset + sizeof( uint ) <= r_context.eventStreamBufferSize)"
                              ,"%s");
         }
-        *param_6 = *param_6 + 1;
+        *foundCount = *foundCount + 1;
         break;
       case Scriptable_EventType_ClientViewSelector:
         uVar6 = 0;
         if (pSVar1[uVar4].data.noteTrack.noteTrackCount != 0) {
           do {
             bVar3 = ScriptableCl_AssociateDynEntPhysics_Event
-                              (param_1,param_2,param_3,
+                              (localClientNum,dynEntId,scriptableIndex,
                                (ScriptableEventDef *)
                                ((ulonglong)uVar6 * 0xb0 +
-                               (longlong)pSVar1[uVar4].data.stateChange.part),param_5,param_6);
+                               (longlong)pSVar1[uVar4].data.stateChange.part),scriptableSubIndex,
+                               foundCount);
             if (bVar3) {
               return true;
             }
@@ -519,8 +526,9 @@ ScriptableCl_AssociateDynEntPhysics_State
         if (pSVar1[uVar4].data.random.eventBCount != 0) {
           do {
             bVar3 = ScriptableCl_AssociateDynEntPhysics_Event
-                              (param_1,param_2,param_3,pSVar1[uVar4].data.random.eventsB + uVar8,
-                               param_5,param_6);
+                              (localClientNum,dynEntId,scriptableIndex,
+                               pSVar1[uVar4].data.random.eventsB + uVar8,scriptableSubIndex,
+                               foundCount);
             if (bVar3) {
               return true;
             }
@@ -534,10 +542,10 @@ ScriptableCl_AssociateDynEntPhysics_State
         if (pSVar1[uVar4].data.script.scrNotification != 0) {
           do {
             bVar3 = ScriptableCl_AssociateDynEntPhysics_Event
-                              (param_1,param_2,param_3,
+                              (localClientNum,dynEntId,scriptableIndex,
                                (ScriptableEventDef *)
                                (pSVar1[uVar4].data.spawnDynent.tagName + (ulonglong)sVar7 * 0xb0),
-                               param_5,param_6);
+                               scriptableSubIndex,foundCount);
             if (bVar3) {
               return true;
             }
@@ -548,10 +556,10 @@ ScriptableCl_AssociateDynEntPhysics_State
         if (pSVar1[uVar4].data.spawnDynent.scrTagName != 0) {
           do {
             bVar3 = ScriptableCl_AssociateDynEntPhysics_Event
-                              (param_1,param_2,param_3,
+                              (localClientNum,dynEntId,scriptableIndex,
                                (ScriptableEventDef *)
                                (uVar8 * 0xb0 + (longlong)pSVar1[uVar4].data.chunkDynent.part),
-                               param_5,param_6);
+                               scriptableSubIndex,foundCount);
             if (bVar3) {
               return true;
             }
@@ -562,7 +570,7 @@ ScriptableCl_AssociateDynEntPhysics_State
       }
       local_48 = local_48 + 1;
       uVar4 = (ulonglong)local_48;
-    } while (local_48 < (param_4->base).numEvents);
+    } while (local_48 < (stateDef->base).numEvents);
   }
   return false;
 }
@@ -588,8 +596,8 @@ ScriptableCl_AssociateDynEntPhysics_State
 
 bool __cdecl
 ScriptableCl_AssociateDynEntPhysics_Part
-          (LocalClientNum_t param_1,uint param_2,uint param_3,ScriptablePartDef *param_4,
-          uint param_5,uint *param_6)
+          (LocalClientNum_t localClientNum,uint dynEntId,uint scriptableIndex,
+          ScriptablePartDef *partDef,uint scriptableSubIndex,uint *foundCount)
 
 {
   bool bVar1;
@@ -598,25 +606,27 @@ ScriptableCl_AssociateDynEntPhysics_Part
   
   uVar2 = 0;
   uVar3 = 0;
-  if (param_4->numStates != 0) {
+  if (partDef->numStates != 0) {
     do {
       bVar1 = ScriptableCl_AssociateDynEntPhysics_State
-                        (param_1,param_2,param_3,param_4->states + uVar3,param_5,param_6);
+                        (localClientNum,dynEntId,scriptableIndex,partDef->states + uVar3,
+                         scriptableSubIndex,foundCount);
       if (bVar1) {
         return true;
       }
       uVar3 = uVar3 + 1;
-    } while (uVar3 < param_4->numStates);
+    } while (uVar3 < partDef->numStates);
   }
-  if (param_4->numChildParts != 0) {
+  if (partDef->numChildParts != 0) {
     do {
       bVar1 = ScriptableCl_AssociateDynEntPhysics_Part
-                        (param_1,param_2,param_3,param_4->childParts + uVar2,param_5,param_6);
+                        (localClientNum,dynEntId,scriptableIndex,partDef->childParts + uVar2,
+                         scriptableSubIndex,foundCount);
       if (bVar1) {
         return true;
       }
       uVar2 = uVar2 + 1;
-    } while (uVar2 < param_4->numChildParts);
+    } while (uVar2 < partDef->numChildParts);
   }
   return false;
 }
@@ -650,7 +660,9 @@ ScriptableCl_AssociateDynEntPhysics_Part
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
 void __cdecl
-ScriptableCl_AssociateDynEntPhysics(LocalClientNum_t param_1,uint param_2,uint param_3,uint param_4)
+ScriptableCl_AssociateDynEntPhysics
+          (LocalClientNum_t localClientNum,uint dynEntId,uint scriptableMapIndex,
+          uint scriptableSubIndex)
 
 {
   ScriptableDef *pSVar1;
@@ -662,16 +674,17 @@ ScriptableCl_AssociateDynEntPhysics(LocalClientNum_t param_1,uint param_2,uint p
   uint local_res18 [4];
   
   ScriptableCommon_AssertCountsInitialized();
-  if (g_scriptableWorldCounts.totalInstanceCount <= param_3) {
-    ((cm.mapEnts)->scriptableMapEnts).reservedDynents[(int)param_1].reservedDynents[param_4].
-    dynentId = param_2;
-    uVar2 = (ulonglong)(param_4 + 1) %
+  if (g_scriptableWorldCounts.totalInstanceCount <= scriptableMapIndex) {
+    ((cm.mapEnts)->scriptableMapEnts).reservedDynents[(int)localClientNum].reservedDynents
+    [scriptableSubIndex].dynentId = dynEntId;
+    uVar2 = (ulonglong)(scriptableSubIndex + 1) %
             (ulonglong)
-            ((cm.mapEnts)->scriptableMapEnts).reservedDynents[(int)param_1].numReservedDynents;
+            ((cm.mapEnts)->scriptableMapEnts).reservedDynents[(int)localClientNum].
+            numReservedDynents;
     uVar4 = (uint)uVar2;
     if ((uVar4 < 0x80000000) && (uVar4 + 0x8000 < 0x10000)) {
-      ((cm.mapEnts)->scriptableMapEnts).reservedDynents[(int)param_1].reservedDynents[param_4].next
-           = (short)uVar2;
+      ((cm.mapEnts)->scriptableMapEnts).reservedDynents[(int)localClientNum].reservedDynents
+      [scriptableSubIndex].next = (short)uVar2;
       return;
     }
                     /* WARNING: Subroutine does not return */
@@ -683,9 +696,9 @@ ScriptableCl_AssociateDynEntPhysics(LocalClientNum_t param_1,uint param_2,uint p
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_common_utility.h"
                        ,0x71,ASSERT_TYPE_ASSERT,"( cm.mapEnts != nullptr )","%s");
   }
-  if (param_3 < ((cm.mapEnts)->scriptableMapEnts).mapInstanceCount) {
+  if (scriptableMapIndex < ((cm.mapEnts)->scriptableMapEnts).mapInstanceCount) {
     uVar4 = ScriptableCommon_GetMapInstanceStartOffset();
-    uVar4 = param_3 + uVar4;
+    uVar4 = scriptableMapIndex + uVar4;
     ScriptableCommon_AssertCountsInitialized();
     if (g_scriptableWorldCounts.totalInstanceCount <= uVar4) {
       ScriptableCommon_AssertCountsInitialized();
@@ -697,16 +710,17 @@ ScriptableCl_AssociateDynEntPhysics(LocalClientNum_t param_1,uint param_2,uint p
                          "scriptableIndex doesn\'t index ScriptableCommon_GetTotalInstanceCount()\n\t%i not in [0, %i)"
                         );
     }
-    bVar3 = ScriptableCl_GetInstanceInUse(param_1,uVar4);
+    bVar3 = ScriptableCl_GetInstanceInUse(localClientNum,uVar4);
     if (bVar3) {
-      pSVar5 = ScriptableCl_GetInstanceCommonContext(param_1,uVar4);
+      pSVar5 = ScriptableCl_GetInstanceCommonContext(localClientNum,uVar4);
       uVar6 = 0;
       pSVar1 = pSVar5->def;
       local_res18[0] = 0;
       if (pSVar1->numParts != 0) {
         do {
           bVar3 = ScriptableCl_AssociateDynEntPhysics_Part
-                            (param_1,param_2,uVar4,pSVar1->parts + uVar6,param_4,local_res18);
+                            (localClientNum,dynEntId,uVar4,pSVar1->parts + uVar6,scriptableSubIndex,
+                             local_res18);
           if (bVar3) {
             return;
           }
@@ -738,7 +752,7 @@ ScriptableCl_AssociateDynEntPhysics(LocalClientNum_t param_1,uint param_2,uint p
 
 bool __cdecl
 ScriptableCl_TryRequestDynEntCollisionActivationChange
-          (LocalClientNum_t param_1,uint param_2,bool param_3)
+          (LocalClientNum_t localClientNum,uint scriptableMapIndex,bool activate)
 
 {
   bool bVar1;
@@ -746,7 +760,8 @@ ScriptableCl_TryRequestDynEntCollisionActivationChange
   
   uVar2 = ScriptableCommon_GetMapInstanceStartOffset();
   bVar1 = ScriptableCl_QueueClientCollisionUpdate
-                    (param_1,param_2 + uVar2,param_3 ^ SCRIPTABLE_COLLISION_UPDATE_DEACTIVATION);
+                    (localClientNum,scriptableMapIndex + uVar2,
+                     activate ^ SCRIPTABLE_COLLISION_UPDATE_DEACTIVATION);
   return bVar1;
 }
 
@@ -777,18 +792,19 @@ ScriptableCl_TryRequestDynEntCollisionActivationChange
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-uint __cdecl ScriptableCl_GetReservedDynent(LocalClientNum_t param_1)
+uint __cdecl ScriptableCl_GetReservedDynent(LocalClientNum_t localClientNum)
 
 {
   short sVar1;
   
   CG_EntityWorkers_EnterCriticalSection_ScriptableCl(NONE_LEGACY);
-  sVar1 = ((cm.mapEnts)->scriptableMapEnts).reservedDynents[(int)param_1].freeHead;
-  ((cm.mapEnts)->scriptableMapEnts).reservedDynents[(int)param_1].freeHead =
+  sVar1 = ((cm.mapEnts)->scriptableMapEnts).reservedDynents[(int)localClientNum].freeHead;
+  ((cm.mapEnts)->scriptableMapEnts).reservedDynents[(int)localClientNum].freeHead =
        (short)(((int)sVar1 + 1U) %
-              ((cm.mapEnts)->scriptableMapEnts).reservedDynents[(int)param_1].numReservedDynents);
+              ((cm.mapEnts)->scriptableMapEnts).reservedDynents[(int)localClientNum].
+              numReservedDynents);
   CG_EntityWorkers_LeaveCriticalSection_ScriptableCl(NONE_LEGACY);
-  return ((cm.mapEnts)->scriptableMapEnts).reservedDynents[(int)param_1].reservedDynents[sVar1].
-         dynentId;
+  return ((cm.mapEnts)->scriptableMapEnts).reservedDynents[(int)localClientNum].reservedDynents
+         [sVar1].dynentId;
 }
 

@@ -4,8 +4,8 @@
 
 void __thiscall
 hknpShapeTagCodec::overrideInitialFilterData
-          (hknpShapeTagCodec *this,Enum param_1,hknpBody *param_2,hknpShape *param_3,
-          hknpQueryFilterData *param_4)
+          (hknpShapeTagCodec *this,Enum queryType,hknpBody *body,hknpShape *rootShape,
+          hknpQueryFilterData *filterDataOut)
 
 {
   return;

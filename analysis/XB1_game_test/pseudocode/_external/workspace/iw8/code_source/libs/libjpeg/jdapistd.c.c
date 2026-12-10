@@ -2,162 +2,162 @@
 
 // 14385DEE0  jpeg_start_decompress  (<external>/workspace/iw8/code_source/libs/libjpeg/jdapistd.c:39)
 
-uchar __cdecl jpeg_start_decompress(jpeg_decompress_struct *param_1)
+uchar __cdecl jpeg_start_decompress(jpeg_decompress_struct *cinfo)
 
 {
   jpeg_progress_mgr *pjVar1;
   uchar uVar2;
   int iVar3;
   
-  iVar3 = param_1->global_state;
+  iVar3 = cinfo->global_state;
   if (iVar3 == 0xca) {
-    jinit_master_decompress(param_1);
-    if (param_1->buffered_image != '\0') {
-      param_1->global_state = 0xcf;
+    jinit_master_decompress(cinfo);
+    if (cinfo->buffered_image != '\0') {
+      cinfo->global_state = 0xcf;
       return '\x01';
     }
-    param_1->global_state = 0xcb;
+    cinfo->global_state = 0xcb;
   }
   else if (iVar3 != 0xcb) {
     if (iVar3 != 0xcc) {
-      param_1->err->msg_code = 0x14;
-      (param_1->err->msg_parm).i[0] = param_1->global_state;
-      (*param_1->err->error_exit)((jpeg_common_struct *)param_1);
+      cinfo->err->msg_code = 0x14;
+      (cinfo->err->msg_parm).i[0] = cinfo->global_state;
+      (*cinfo->err->error_exit)((jpeg_common_struct *)cinfo);
     }
-    uVar2 = output_pass_setup(param_1);
+    uVar2 = output_pass_setup(cinfo);
     return uVar2;
   }
-  if (param_1->inputctl->has_multiple_scans != '\0') {
+  if (cinfo->inputctl->has_multiple_scans != '\0') {
     while( true ) {
-      if (param_1->progress != (jpeg_progress_mgr *)0x0) {
-        (*param_1->progress->progress_monitor)((jpeg_common_struct *)param_1);
+      if (cinfo->progress != (jpeg_progress_mgr *)0x0) {
+        (*cinfo->progress->progress_monitor)((jpeg_common_struct *)cinfo);
       }
-      iVar3 = (*param_1->inputctl->consume_input)(param_1);
+      iVar3 = (*cinfo->inputctl->consume_input)(cinfo);
       if (iVar3 == 0) {
         return '\0';
       }
       if (iVar3 == 2) break;
-      pjVar1 = param_1->progress;
+      pjVar1 = cinfo->progress;
       if ((pjVar1 != (jpeg_progress_mgr *)0x0) && ((iVar3 == 3 || (iVar3 == 1)))) {
         pjVar1->pass_counter = pjVar1->pass_counter + 1;
-        iVar3 = param_1->progress->pass_limit;
+        iVar3 = cinfo->progress->pass_limit;
         if (iVar3 <= pjVar1->pass_counter) {
-          param_1->progress->pass_limit = param_1->total_iMCU_rows + iVar3;
+          cinfo->progress->pass_limit = cinfo->total_iMCU_rows + iVar3;
         }
       }
     }
   }
-  param_1->output_scan_number = param_1->input_scan_number;
-  uVar2 = output_pass_setup(param_1);
+  cinfo->output_scan_number = cinfo->input_scan_number;
+  uVar2 = output_pass_setup(cinfo);
   return uVar2;
 }
 
 
 // 14385E0A0  output_pass_setup  (<external>/workspace/iw8/code_source/libs/libjpeg/jdapistd.c:96)
 
-uchar __cdecl output_pass_setup(jpeg_decompress_struct *param_1)
+uchar __cdecl output_pass_setup(jpeg_decompress_struct *cinfo)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (param_1->global_state != 0xcc) {
-    (*param_1->master->prepare_for_output_pass)(param_1);
-    param_1->output_scanline = 0;
-    param_1->global_state = 0xcc;
+  if (cinfo->global_state != 0xcc) {
+    (*cinfo->master->prepare_for_output_pass)(cinfo);
+    cinfo->output_scanline = 0;
+    cinfo->global_state = 0xcc;
   }
-  if (param_1->master->is_dummy_pass != '\0') {
-    uVar1 = param_1->output_scanline;
+  if (cinfo->master->is_dummy_pass != '\0') {
+    uVar1 = cinfo->output_scanline;
     do {
-      if (uVar1 < param_1->output_height) {
+      if (uVar1 < cinfo->output_height) {
         do {
           uVar2 = uVar1;
-          if (param_1->progress != (jpeg_progress_mgr *)0x0) {
-            param_1->progress->pass_counter = uVar1;
-            param_1->progress->pass_limit = param_1->output_height;
-            (*param_1->progress->progress_monitor)((jpeg_common_struct *)param_1);
-            uVar2 = param_1->output_scanline;
+          if (cinfo->progress != (jpeg_progress_mgr *)0x0) {
+            cinfo->progress->pass_counter = uVar1;
+            cinfo->progress->pass_limit = cinfo->output_height;
+            (*cinfo->progress->progress_monitor)((jpeg_common_struct *)cinfo);
+            uVar2 = cinfo->output_scanline;
           }
-          (*param_1->main->process_data)(param_1,(uchar **)0x0,&param_1->output_scanline,0);
-          uVar1 = param_1->output_scanline;
+          (*cinfo->main->process_data)(cinfo,(uchar **)0x0,&cinfo->output_scanline,0);
+          uVar1 = cinfo->output_scanline;
           if (uVar1 == uVar2) {
             return '\0';
           }
-        } while (uVar1 < param_1->output_height);
+        } while (uVar1 < cinfo->output_height);
       }
-      (*param_1->master->finish_output_pass)(param_1);
-      (*param_1->master->prepare_for_output_pass)(param_1);
-      param_1->output_scanline = 0;
+      (*cinfo->master->finish_output_pass)(cinfo);
+      (*cinfo->master->prepare_for_output_pass)(cinfo);
+      cinfo->output_scanline = 0;
       uVar1 = 0;
-    } while (param_1->master->is_dummy_pass != '\0');
+    } while (cinfo->master->is_dummy_pass != '\0');
   }
-  param_1->global_state = (param_1->raw_data_out != '\0') + 0xcd;
+  cinfo->global_state = (cinfo->raw_data_out != '\0') + 0xcd;
   return '\x01';
 }
 
 
 // 14385DDD0  jpeg_read_scanlines  (<external>/workspace/iw8/code_source/libs/libjpeg/jdapistd.c:154)
 
-uint __cdecl jpeg_read_scanlines(jpeg_decompress_struct *param_1,uchar **param_2,uint param_3)
+uint __cdecl jpeg_read_scanlines(jpeg_decompress_struct *cinfo,uchar **scanlines,uint max_lines)
 
 {
   uint local_res8 [2];
   
-  if (param_1->global_state != 0xcd) {
-    param_1->err->msg_code = 0x14;
-    (param_1->err->msg_parm).i[0] = param_1->global_state;
-    (*param_1->err->error_exit)((jpeg_common_struct *)param_1);
+  if (cinfo->global_state != 0xcd) {
+    cinfo->err->msg_code = 0x14;
+    (cinfo->err->msg_parm).i[0] = cinfo->global_state;
+    (*cinfo->err->error_exit)((jpeg_common_struct *)cinfo);
   }
-  if (param_1->output_height <= param_1->output_scanline) {
-    param_1->err->msg_code = 0x7b;
-    (*param_1->err->emit_message)((jpeg_common_struct *)param_1,-1);
+  if (cinfo->output_height <= cinfo->output_scanline) {
+    cinfo->err->msg_code = 0x7b;
+    (*cinfo->err->emit_message)((jpeg_common_struct *)cinfo,-1);
     return 0;
   }
-  if (param_1->progress != (jpeg_progress_mgr *)0x0) {
-    param_1->progress->pass_counter = param_1->output_scanline;
-    param_1->progress->pass_limit = param_1->output_height;
-    (*param_1->progress->progress_monitor)((jpeg_common_struct *)param_1);
+  if (cinfo->progress != (jpeg_progress_mgr *)0x0) {
+    cinfo->progress->pass_counter = cinfo->output_scanline;
+    cinfo->progress->pass_limit = cinfo->output_height;
+    (*cinfo->progress->progress_monitor)((jpeg_common_struct *)cinfo);
   }
   local_res8[0] = 0;
-  (*param_1->main->process_data)(param_1,param_2,local_res8,param_3);
-  param_1->output_scanline = param_1->output_scanline + local_res8[0];
+  (*cinfo->main->process_data)(cinfo,scanlines,local_res8,max_lines);
+  cinfo->output_scanline = cinfo->output_scanline + local_res8[0];
   return local_res8[0];
 }
 
 
 // 14385DCA0  jpeg_read_raw_data  (<external>/workspace/iw8/code_source/libs/libjpeg/jdapistd.c:187)
 
-uint __cdecl jpeg_read_raw_data(jpeg_decompress_struct *param_1,uchar ***param_2,uint param_3)
+uint __cdecl jpeg_read_raw_data(jpeg_decompress_struct *cinfo,uchar ***data,uint max_lines)
 
 {
   int iVar1;
   uint uVar2;
   uint uVar3;
   
-  if (param_1->global_state != 0xce) {
-    param_1->err->msg_code = 0x14;
-    (param_1->err->msg_parm).i[0] = param_1->global_state;
-    (*param_1->err->error_exit)((jpeg_common_struct *)param_1);
+  if (cinfo->global_state != 0xce) {
+    cinfo->err->msg_code = 0x14;
+    (cinfo->err->msg_parm).i[0] = cinfo->global_state;
+    (*cinfo->err->error_exit)((jpeg_common_struct *)cinfo);
   }
-  if (param_1->output_height <= param_1->output_scanline) {
-    param_1->err->msg_code = 0x7b;
-    (*param_1->err->emit_message)((jpeg_common_struct *)param_1,-1);
+  if (cinfo->output_height <= cinfo->output_scanline) {
+    cinfo->err->msg_code = 0x7b;
+    (*cinfo->err->emit_message)((jpeg_common_struct *)cinfo,-1);
     return 0;
   }
-  if (param_1->progress != (jpeg_progress_mgr *)0x0) {
-    param_1->progress->pass_counter = param_1->output_scanline;
-    param_1->progress->pass_limit = param_1->output_height;
-    (*param_1->progress->progress_monitor)((jpeg_common_struct *)param_1);
+  if (cinfo->progress != (jpeg_progress_mgr *)0x0) {
+    cinfo->progress->pass_counter = cinfo->output_scanline;
+    cinfo->progress->pass_limit = cinfo->output_height;
+    (*cinfo->progress->progress_monitor)((jpeg_common_struct *)cinfo);
   }
-  uVar3 = param_1->min_DCT_scaled_size * param_1->max_v_samp_factor;
-  if (param_3 < uVar3) {
-    param_1->err->msg_code = 0x17;
-    (*param_1->err->error_exit)((jpeg_common_struct *)param_1);
+  uVar3 = cinfo->min_DCT_scaled_size * cinfo->max_v_samp_factor;
+  if (max_lines < uVar3) {
+    cinfo->err->msg_code = 0x17;
+    (*cinfo->err->error_exit)((jpeg_common_struct *)cinfo);
   }
-  iVar1 = (*param_1->coef->decompress_data)(param_1,param_2);
+  iVar1 = (*cinfo->coef->decompress_data)(cinfo,data);
   uVar2 = 0;
   if (iVar1 != 0) {
-    param_1->output_scanline = param_1->output_scanline + uVar3;
+    cinfo->output_scanline = cinfo->output_scanline + uVar3;
     uVar2 = uVar3;
   }
   return uVar2;
@@ -166,56 +166,56 @@ uint __cdecl jpeg_read_raw_data(jpeg_decompress_struct *param_1,uchar ***param_2
 
 // 14385E010  jpeg_start_output  (<external>/workspace/iw8/code_source/libs/libjpeg/jdapistd.c:229)
 
-uchar __cdecl jpeg_start_output(jpeg_decompress_struct *param_1,int param_2)
+uchar __cdecl jpeg_start_output(jpeg_decompress_struct *cinfo,int scan_number)
 
 {
   uchar uVar1;
   int iVar2;
   
-  if ((param_1->global_state != 0xcf) && (param_1->global_state != 0xcc)) {
-    param_1->err->msg_code = 0x14;
-    (param_1->err->msg_parm).i[0] = param_1->global_state;
-    (*param_1->err->error_exit)((jpeg_common_struct *)param_1);
+  if ((cinfo->global_state != 0xcf) && (cinfo->global_state != 0xcc)) {
+    cinfo->err->msg_code = 0x14;
+    (cinfo->err->msg_parm).i[0] = cinfo->global_state;
+    (*cinfo->err->error_exit)((jpeg_common_struct *)cinfo);
   }
   iVar2 = 1;
-  if (0 < param_2) {
-    iVar2 = param_2;
+  if (0 < scan_number) {
+    iVar2 = scan_number;
   }
-  if ((param_1->inputctl->eoi_reached != '\0') && (param_1->input_scan_number < iVar2)) {
-    iVar2 = param_1->input_scan_number;
+  if ((cinfo->inputctl->eoi_reached != '\0') && (cinfo->input_scan_number < iVar2)) {
+    iVar2 = cinfo->input_scan_number;
   }
-  param_1->output_scan_number = iVar2;
-  uVar1 = output_pass_setup(param_1);
+  cinfo->output_scan_number = iVar2;
+  uVar1 = output_pass_setup(cinfo);
   return uVar1;
 }
 
 
 // 14385DBD0  jpeg_finish_output  (<external>/workspace/iw8/code_source/libs/libjpeg/jdapistd.c:254)
 
-uchar __cdecl jpeg_finish_output(jpeg_decompress_struct *param_1)
+uchar __cdecl jpeg_finish_output(jpeg_decompress_struct *cinfo)
 
 {
   int iVar1;
   
-  if ((param_1->global_state - 0xcdU < 2) && (param_1->buffered_image != '\0')) {
-    (*param_1->master->finish_output_pass)(param_1);
-    param_1->global_state = 0xd0;
+  if ((cinfo->global_state - 0xcdU < 2) && (cinfo->buffered_image != '\0')) {
+    (*cinfo->master->finish_output_pass)(cinfo);
+    cinfo->global_state = 0xd0;
   }
-  else if (param_1->global_state != 0xd0) {
-    param_1->err->msg_code = 0x14;
-    (param_1->err->msg_parm).i[0] = param_1->global_state;
-    (*param_1->err->error_exit)((jpeg_common_struct *)param_1);
+  else if (cinfo->global_state != 0xd0) {
+    cinfo->err->msg_code = 0x14;
+    (cinfo->err->msg_parm).i[0] = cinfo->global_state;
+    (*cinfo->err->error_exit)((jpeg_common_struct *)cinfo);
   }
-  if (param_1->input_scan_number <= param_1->output_scan_number) {
+  if (cinfo->input_scan_number <= cinfo->output_scan_number) {
     do {
-      if (param_1->inputctl->eoi_reached != '\0') break;
-      iVar1 = (*param_1->inputctl->consume_input)(param_1);
+      if (cinfo->inputctl->eoi_reached != '\0') break;
+      iVar1 = (*cinfo->inputctl->consume_input)(cinfo);
       if (iVar1 == 0) {
         return '\0';
       }
-    } while (param_1->input_scan_number <= param_1->output_scan_number);
+    } while (cinfo->input_scan_number <= cinfo->output_scan_number);
   }
-  param_1->global_state = 0xcf;
+  cinfo->global_state = 0xcf;
   return '\x01';
 }
 

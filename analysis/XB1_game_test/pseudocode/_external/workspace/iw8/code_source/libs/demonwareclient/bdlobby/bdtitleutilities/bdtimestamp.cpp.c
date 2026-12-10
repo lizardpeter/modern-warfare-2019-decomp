@@ -23,7 +23,7 @@ bdTimeStamp * __thiscall bdTimeStamp::bdTimeStamp(bdTimeStamp *this)
 
 // 14369DFE0  deserialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdtitleutilities/bdtimestamp.cpp:20)
 
-bool __thiscall bdTimeStamp::deserialize(bdTimeStamp *this,bdReference<bdByteBuffer> param_1)
+bool __thiscall bdTimeStamp::deserialize(bdTimeStamp *this,bdReference<bdByteBuffer> buffer)
 
 {
   int *piVar1;
@@ -34,19 +34,19 @@ bool __thiscall bdTimeStamp::deserialize(bdTimeStamp *this,bdReference<bdByteBuf
   undefined8 uVar5;
   
   uVar5 = 0xfffffffffffffffe;
-  bVar4 = bdByteBuffer::readUInt32((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->m_timeStamp);
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  bVar4 = bdByteBuffer::readUInt32((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_timeStamp);
+  if ((buffer.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((buffer.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(buffer.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1,(undefined8 *)*puVar3,in_R9,uVar5);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (buffer.m_ptr)->_padding_ = 0;
     }
   }
   return bVar4;

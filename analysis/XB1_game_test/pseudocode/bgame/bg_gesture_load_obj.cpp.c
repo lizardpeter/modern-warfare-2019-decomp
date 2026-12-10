@@ -43,17 +43,17 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-Gesture * __cdecl Gesture_Register(char *param_1)
+Gesture * __cdecl Gesture_Register(char *name)
 
 {
   XAssetHeader XVar1;
   
-  if (param_1 == (char *)0x0) {
+  if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_gesture_load_obj.cpp",0x23e,
                        ASSERT_TYPE_ASSERT,"(name)","%s");
   }
-  XVar1 = DB_FindXAssetHeader(ASSET_TYPE_GESTURE,param_1,1);
+  XVar1 = DB_FindXAssetHeader(ASSET_TYPE_GESTURE,name,1);
   return (Gesture *)XVar1.physicsLibrary;
 }
 

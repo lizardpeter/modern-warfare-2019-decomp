@@ -6,10 +6,10 @@
 
 bdCrossPlatformPresence * __thiscall
 bdCrossPlatformPresence::bdCrossPlatformPresence
-          (bdCrossPlatformPresence *this,bdLobbyService *param_1)
+          (bdCrossPlatformPresence *this,bdLobbyService *lobbyService)
 
 {
-  this->m_lobbyService = param_1;
+  this->m_lobbyService = lobbyService;
   return this;
 }
 
@@ -20,15 +20,15 @@ bdCrossPlatformPresence::bdCrossPlatformPresence
 
 bdReference<bdRemoteTask> __thiscall
 bdCrossPlatformPresence::setUserPresence
-          (bdCrossPlatformPresence *this,bdSetUserPresenceRequest *param_1,
-          bdSetUserPresenceResponse *param_2)
+          (bdCrossPlatformPresence *this,bdSetUserPresenceRequest *request,
+          bdSetUserPresenceResponse *response)
 
 {
   bdRESTTaskManager *this_00;
   
   this_00 = bdLobbyService::getRestTaskManager(this->m_lobbyService);
-  bdRESTTaskManager::startRequest(this_00,(bdRESTRequest *)param_1,(bdRESTResponse *)param_2);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  bdRESTTaskManager::startRequest(this_00,(bdRESTRequest *)request,(bdRESTResponse *)response);
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 
@@ -38,15 +38,15 @@ bdCrossPlatformPresence::setUserPresence
 
 bdReference<bdRemoteTask> __thiscall
 bdCrossPlatformPresence::setUserPresenceV3
-          (bdCrossPlatformPresence *this,bdSetUserPresenceRequestV3 *param_1,
-          bdSetUserPresenceResponse *param_2)
+          (bdCrossPlatformPresence *this,bdSetUserPresenceRequestV3 *request,
+          bdSetUserPresenceResponse *response)
 
 {
   bdRESTTaskManager *this_00;
   
   this_00 = bdLobbyService::getRestTaskManager(this->m_lobbyService);
-  bdRESTTaskManager::startRequest(this_00,(bdRESTRequest *)param_1,(bdRESTResponse *)param_2);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  bdRESTTaskManager::startRequest(this_00,(bdRESTRequest *)request,(bdRESTResponse *)response);
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 
@@ -56,15 +56,15 @@ bdCrossPlatformPresence::setUserPresenceV3
 
 bdReference<bdRemoteTask> __thiscall
 bdCrossPlatformPresence::getUsersPresence
-          (bdCrossPlatformPresence *this,bdGetUsersPresenceRequest *param_1,
-          bdGetUsersPresenceResponse *param_2)
+          (bdCrossPlatformPresence *this,bdGetUsersPresenceRequest *request,
+          bdGetUsersPresenceResponse *response)
 
 {
   bdRESTTaskManager *this_00;
   
   this_00 = bdLobbyService::getRestTaskManager(this->m_lobbyService);
-  bdRESTTaskManager::startRequest(this_00,(bdRESTRequest *)param_1,(bdRESTResponse *)param_2);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  bdRESTTaskManager::startRequest(this_00,(bdRESTRequest *)request,(bdRESTResponse *)response);
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 
@@ -74,15 +74,15 @@ bdCrossPlatformPresence::getUsersPresence
 
 bdReference<bdRemoteTask> __thiscall
 bdCrossPlatformPresence::getUsersPresenceV3
-          (bdCrossPlatformPresence *this,bdGetUsersPresenceRequestV3 *param_1,
-          bdGetUsersPresenceResponseV3 *param_2)
+          (bdCrossPlatformPresence *this,bdGetUsersPresenceRequestV3 *request,
+          bdGetUsersPresenceResponseV3 *response)
 
 {
   bdRESTTaskManager *this_00;
   
   this_00 = bdLobbyService::getRestTaskManager(this->m_lobbyService);
-  bdRESTTaskManager::startRequest(this_00,(bdRESTRequest *)param_1,(bdRESTResponse *)param_2);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  bdRESTTaskManager::startRequest(this_00,(bdRESTRequest *)request,(bdRESTResponse *)response);
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 
@@ -92,15 +92,15 @@ bdCrossPlatformPresence::getUsersPresenceV3
 
 bdReference<bdRemoteTask> __thiscall
 bdCrossPlatformPresence::subscribeToUsersPresence
-          (bdCrossPlatformPresence *this,bdSubscribeToUsersPresenceRequest *param_1,
-          bdSubscribeToUsersPresenceResponse *param_2)
+          (bdCrossPlatformPresence *this,bdSubscribeToUsersPresenceRequest *request,
+          bdSubscribeToUsersPresenceResponse *response)
 
 {
   bdRESTTaskManager *this_00;
   
   this_00 = bdLobbyService::getRestTaskManager(this->m_lobbyService);
-  bdRESTTaskManager::startRequest(this_00,(bdRESTRequest *)param_1,(bdRESTResponse *)param_2);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  bdRESTTaskManager::startRequest(this_00,(bdRESTRequest *)request,(bdRESTResponse *)response);
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 
@@ -110,15 +110,15 @@ bdCrossPlatformPresence::subscribeToUsersPresence
 
 bdReference<bdRemoteTask> __thiscall
 bdCrossPlatformPresence::subscribeToUsersPresenceV3
-          (bdCrossPlatformPresence *this,bdSubscribeToUsersPresenceRequestV3 *param_1,
-          bdSubscribeToUsersPresenceResponseV3 *param_2)
+          (bdCrossPlatformPresence *this,bdSubscribeToUsersPresenceRequestV3 *request,
+          bdSubscribeToUsersPresenceResponseV3 *response)
 
 {
   bdRESTTaskManager *this_00;
   
   this_00 = bdLobbyService::getRestTaskManager(this->m_lobbyService);
-  bdRESTTaskManager::startRequest(this_00,(bdRESTRequest *)param_1,(bdRESTResponse *)param_2);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  bdRESTTaskManager::startRequest(this_00,(bdRESTRequest *)request,(bdRESTResponse *)response);
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 
@@ -128,15 +128,15 @@ bdCrossPlatformPresence::subscribeToUsersPresenceV3
 
 bdReference<bdRemoteTask> __thiscall
 bdCrossPlatformPresence::getPresenceSubscriptions
-          (bdCrossPlatformPresence *this,bdGetPresenceSubscriptionsRequest *param_1,
-          bdGetPresenceSubscriptionsResponse *param_2)
+          (bdCrossPlatformPresence *this,bdGetPresenceSubscriptionsRequest *request,
+          bdGetPresenceSubscriptionsResponse *response)
 
 {
   bdRESTTaskManager *this_00;
   
   this_00 = bdLobbyService::getRestTaskManager(this->m_lobbyService);
-  bdRESTTaskManager::startRequest(this_00,(bdRESTRequest *)param_1,(bdRESTResponse *)param_2);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  bdRESTTaskManager::startRequest(this_00,(bdRESTRequest *)request,(bdRESTResponse *)response);
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 
@@ -146,15 +146,15 @@ bdCrossPlatformPresence::getPresenceSubscriptions
 
 bdReference<bdRemoteTask> __thiscall
 bdCrossPlatformPresence::unsubscribeFromUsers
-          (bdCrossPlatformPresence *this,bdUnsubscribeFromUsersPresenceRequest *param_1,
-          bdUnsubscribeFromUsersPresenceResponse *param_2)
+          (bdCrossPlatformPresence *this,bdUnsubscribeFromUsersPresenceRequest *request,
+          bdUnsubscribeFromUsersPresenceResponse *response)
 
 {
   bdRESTTaskManager *this_00;
   
   this_00 = bdLobbyService::getRestTaskManager(this->m_lobbyService);
-  bdRESTTaskManager::startRequest(this_00,(bdRESTRequest *)param_1,(bdRESTResponse *)param_2);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  bdRESTTaskManager::startRequest(this_00,(bdRESTRequest *)request,(bdRESTResponse *)response);
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 
@@ -164,15 +164,15 @@ bdCrossPlatformPresence::unsubscribeFromUsers
 
 bdReference<bdRemoteTask> __thiscall
 bdCrossPlatformPresence::acquirePresenceLease
-          (bdCrossPlatformPresence *this,bdAcquirePresenceLeaseRequest *param_1,
-          bdAcquirePresenceLeaseResponse *param_2)
+          (bdCrossPlatformPresence *this,bdAcquirePresenceLeaseRequest *request,
+          bdAcquirePresenceLeaseResponse *response)
 
 {
   bdRESTTaskManager *this_00;
   
   this_00 = bdLobbyService::getRestTaskManager(this->m_lobbyService);
-  bdRESTTaskManager::startRequest(this_00,(bdRESTRequest *)param_1,(bdRESTResponse *)param_2);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  bdRESTTaskManager::startRequest(this_00,(bdRESTRequest *)request,(bdRESTResponse *)response);
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 
@@ -182,18 +182,18 @@ bdCrossPlatformPresence::acquirePresenceLease
 
 bool __thiscall
 bdCrossPlatformPresence::registerPushMessageHandler
-          (bdCrossPlatformPresence *this,bdCrossPlatformPresencePushMessageHandler *param_1)
+          (bdCrossPlatformPresence *this,bdCrossPlatformPresencePushMessageHandler *handler)
 
 {
   bdLobbyService *this_00;
   bool bVar1;
-  bdString bVar2;
+  bdString sender;
   bdString local_res8;
   
   this_00 = this->m_lobbyService;
-  bVar2.m_string = (char *)bdString::bdString(&local_res8,"presence");
+  sender.m_string = (char *)bdString::bdString(&local_res8,"presence");
   bVar1 = bdLobbyService::registerPushMessageHandler
-                    (this_00,bVar2,(bdDemonataPushMessageHandler *)param_1);
+                    (this_00,sender,(bdDemonataPushMessageHandler *)handler);
   return bVar1;
 }
 
@@ -204,17 +204,17 @@ bdCrossPlatformPresence::registerPushMessageHandler
 
 bool __thiscall
 bdCrossPlatformPresence::unregisterPushMessageHandler
-          (bdCrossPlatformPresence *this,bdCrossPlatformPresencePushMessageHandler *param_1)
+          (bdCrossPlatformPresence *this,bdCrossPlatformPresencePushMessageHandler *__formal)
 
 {
   bdLobbyService *this_00;
   bool bVar1;
-  bdString bVar2;
+  bdString sender;
   bdString local_res8 [4];
   
   this_00 = this->m_lobbyService;
-  bVar2.m_string = (char *)bdString::bdString(local_res8,"presence");
-  bVar1 = bdLobbyService::unregisterPushMessageHandler(this_00,bVar2);
+  sender.m_string = (char *)bdString::bdString(local_res8,"presence");
+  bVar1 = bdLobbyService::unregisterPushMessageHandler(this_00,sender);
   return bVar1;
 }
 

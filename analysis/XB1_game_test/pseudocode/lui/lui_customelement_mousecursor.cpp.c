@@ -11,26 +11,26 @@
 
 void __cdecl
 LUIElement_MouseCursor_Render
-          (LocalClientNum_t param_1,LUIElement *param_2,LUIElement *param_3,float param_4,
-          float param_5,float param_6,float param_7,lua_State *param_8)
+          (LocalClientNum_t localClientNum,LUIElement *element,LUIElement *root,float alpha,
+          float red,float green,float blue,lua_State *luaVM)
 
 {
   bool bVar1;
   
-  bVar1 = LUIElement_IsImageLike(param_2);
+  bVar1 = LUIElement_IsImageLike(element);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_mousecursor.cpp"
                        ,0xd,ASSERT_TYPE_ASSERT,"(LUIElement_IsImageLike( element ))","%s");
   }
-  if ((param_2->field36_0x110).imageData.image != (GfxImage *)0x0) {
-    if (0xffffffff < (longlong)param_2->customElementData + 0x80000000U) {
+  if ((element->field36_0x110).imageData.image != (GfxImage *)0x0) {
+    if (0xffffffff < (longlong)element->customElementData + 0x80000000U) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                          ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
     }
     LUI_Render_DrawMouseCursor
-              (param_1,param_2,param_5,param_6,param_7,param_4,(int)param_2->customElementData);
+              (localClientNum,element,red,green,blue,alpha,(int)element->customElementData);
   }
   return;
 }
@@ -58,35 +58,35 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUIElement_SetMouseCursorControll
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_LUIElement_SetMouseCursorController(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIElement_SetMouseCursorController(lua_State *luaVM)
 
 {
   int iVar1;
   LUIElement *pLVar2;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 2) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  iVar1 = lua_isuserdata(param_1,1);
+  iVar1 = lua_isuserdata(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  iVar1 = lua_isnumber(param_1,2);
+  iVar1 = lua_isnumber(luaVM,2);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  pLVar2 = LUI_ToElement(param_1,1);
-  iVar1 = lui_tointeger32(param_1,2);
+  pLVar2 = LUI_ToElement(luaVM,1);
+  iVar1 = lui_tointeger32(luaVM,2);
   pLVar2->customElementData = (void *)(longlong)iVar1;
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -130,30 +130,30 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUIElement_SetupMouseCursor__(voi
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_LUIElement_SetupMouseCursor(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIElement_SetupMouseCursor(lua_State *luaVM)
 
 {
   int iVar1;
   LUIElement *pLVar2;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 1) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  iVar1 = lua_isuserdata(param_1,1);
+  iVar1 = lua_isuserdata(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  pLVar2 = LUI_ToElement(param_1,1);
+  pLVar2 = LUI_ToElement(luaVM,1);
   pLVar2->usageFlags = pLVar2->usageFlags | DISABLE_QUADCACHE;
   pLVar2->renderFunction = LUIElement_MouseCursor_Render;
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }

@@ -2,47 +2,47 @@
 
 // 14048C210  DB_File_OpenDBFile  (database/db_file_common.cpp:16)
 
-bool __cdecl DB_File_OpenDBFile(DBFileHandle *param_1,char *param_2)
+bool __cdecl DB_File_OpenDBFile(DBFileHandle *dbFile,char *filename)
 
 {
   bool bVar1;
   FileStreamFileID FVar2;
   ulong64 uVar3;
-  Sys_Folder SVar4;
+  Sys_Folder folder;
   
-  if (param_1 == (DBFileHandle *)0x0) {
+  if (dbFile == (DBFileHandle *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_file_common.cpp",0x11,
                        ASSERT_TYPE_ASSERT,"(dbFile)","%s");
   }
-  if (param_2 == (char *)0x0) {
+  if (filename == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_file_common.cpp",0x12,
                        ASSERT_TYPE_ASSERT,"(filename)","%s");
   }
-  if (param_1 == (DBFileHandle *)0x0) {
+  if (dbFile == (DBFileHandle *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_file_common.cpp",0x4f,
                        ASSERT_TYPE_ASSERT,"(dbFile)","%s");
   }
-  if ((param_1->fileID == INVALID) && (param_1->dcacheFileID == 0)) {
-    bVar1 = DB_Zones_IsLocalizedZoneName(param_2);
+  if ((dbFile->fileID == INVALID) && (dbFile->dcacheFileID == 0)) {
+    bVar1 = DB_Zones_IsLocalizedZoneName(filename);
     if (bVar1) {
-      SVar4 = SF_ZONE_LOC;
+      folder = SF_ZONE_LOC;
     }
     else {
-      bVar1 = DB_Zones_IsRegionalZoneName(param_2);
-      SVar4 = SF_ZONE;
+      bVar1 = DB_Zones_IsRegionalZoneName(filename);
+      folder = SF_ZONE;
       if (bVar1) {
-        SVar4 = SF_ZONE_REGION;
+        folder = SF_ZONE_REGION;
       }
     }
-    if (param_2 != (char *)0x0) {
-      uVar3 = DCache_GetFileIDByFilename(param_2,DCACHE_TYPE_PERSISTENT,DCACHE_LOC_PATCH_MAN);
-      param_1->dcacheFileID = uVar3;
+    if (filename != (char *)0x0) {
+      uVar3 = DCache_GetFileIDByFilename(filename,DCACHE_TYPE_PERSISTENT,DCACHE_LOC_PATCH_MAN);
+      dbFile->dcacheFileID = uVar3;
       if (uVar3 == 0) {
-        FVar2 = FileStream_OpenFile(SVar4,param_2,0x19);
-        param_1->fileID = FVar2;
+        FVar2 = FileStream_OpenFile(folder,filename,0x19);
+        dbFile->fileID = FVar2;
         if (FVar2 == INVALID) {
           return false;
         }
@@ -76,23 +76,23 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 14048C420  DB_File_OpenDBFileWithFolder  (database/db_file_common.cpp:34)
 
-bool __cdecl DB_File_OpenDBFileWithFolder(DBFileHandle *param_1,Sys_Folder param_2,char *param_3)
+bool __cdecl DB_File_OpenDBFileWithFolder(DBFileHandle *dbFile,Sys_Folder folder,char *filename)
 
 {
   FileStreamFileID FVar1;
   ulong64 uVar2;
   
-  if (param_1 == (DBFileHandle *)0x0) {
+  if (dbFile == (DBFileHandle *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_file_common.cpp",0x23,
                        ASSERT_TYPE_ASSERT,"(dbFile)","%s");
   }
-  if (param_3 != (char *)0x0) {
-    uVar2 = DCache_GetFileIDByFilename(param_3,DCACHE_TYPE_PERSISTENT,DCACHE_LOC_PATCH_MAN);
-    param_1->dcacheFileID = uVar2;
+  if (filename != (char *)0x0) {
+    uVar2 = DCache_GetFileIDByFilename(filename,DCACHE_TYPE_PERSISTENT,DCACHE_LOC_PATCH_MAN);
+    dbFile->dcacheFileID = uVar2;
     if (uVar2 == 0) {
-      FVar1 = FileStream_OpenFile(param_2,param_3,0x19);
-      param_1->fileID = FVar1;
+      FVar1 = FileStream_OpenFile(folder,filename,0x19);
+      dbFile->fileID = FVar1;
       if (FVar1 == INVALID) {
         return false;
       }
@@ -107,29 +107,29 @@ bool __cdecl DB_File_OpenDBFileWithFolder(DBFileHandle *param_1,Sys_Folder param
 
 // 14048BE30  DB_File_CloseDBFile  (database/db_file_common.cpp:56)
 
-void __cdecl DB_File_CloseDBFile(DBFileHandle *param_1)
+void __cdecl DB_File_CloseDBFile(DBFileHandle *dbFile)
 
 {
-  FileStreamFileID FVar1;
+  FileStreamFileID handle;
   
-  if (param_1 == (DBFileHandle *)0x0) {
+  if (dbFile == (DBFileHandle *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_file_common.cpp",0x39,
                        ASSERT_TYPE_ASSERT,"(dbFile)","%s");
   }
-  FVar1 = param_1->fileID;
-  if (param_1->dcacheFileID != 0) {
-    if (FVar1 != INVALID) {
+  handle = dbFile->fileID;
+  if (dbFile->dcacheFileID != 0) {
+    if (handle != INVALID) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_file_common.cpp",0x3e,
                          ASSERT_TYPE_ASSERT,"(dbFile->fileID == FileStreamFileID::INVALID)","%s");
     }
-    param_1->dcacheFileID = 0;
+    dbFile->dcacheFileID = 0;
     return;
   }
-  if (FVar1 != INVALID) {
-    FileStream_CloseFile(FVar1);
-    param_1->fileID = INVALID;
+  if (handle != INVALID) {
+    FileStream_CloseFile(handle);
+    dbFile->fileID = INVALID;
   }
   return;
 }
@@ -137,15 +137,15 @@ void __cdecl DB_File_CloseDBFile(DBFileHandle *param_1)
 
 // 14048C120  DB_File_IsDBFileOpen  (database/db_file_common.cpp:78)
 
-bool __cdecl DB_File_IsDBFileOpen(DBFileHandle *param_1)
+bool __cdecl DB_File_IsDBFileOpen(DBFileHandle *dbFile)
 
 {
-  if (param_1 == (DBFileHandle *)0x0) {
+  if (dbFile == (DBFileHandle *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_file_common.cpp",0x4f,
                        ASSERT_TYPE_ASSERT,"(dbFile)","%s");
   }
-  if ((param_1->fileID == INVALID) && (param_1->dcacheFileID == 0)) {
+  if ((dbFile->fileID == INVALID) && (dbFile->dcacheFileID == 0)) {
     return false;
   }
   return true;
@@ -154,46 +154,46 @@ bool __cdecl DB_File_IsDBFileOpen(DBFileHandle *param_1)
 
 // 14048BF60  DB_File_GetDBFileSize  (database/db_file_common.cpp:90)
 
-ulong64 __cdecl DB_File_GetDBFileSize(DBFileHandle *param_1)
+ulong64 __cdecl DB_File_GetDBFileSize(DBFileHandle *dbFile)
 
 {
   int iVar1;
   ulong64 uVar2;
   
-  if (param_1 == (DBFileHandle *)0x0) {
+  if (dbFile == (DBFileHandle *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_file_common.cpp",0x5b,
                        ASSERT_TYPE_ASSERT,"(dbFile)","%s");
   }
-  if (param_1->dcacheFileID != 0) {
-    iVar1 = DCache_GetFileSize(DCACHE_TYPE_PERSISTENT,param_1->dcacheFileID,DCACHE_LOC_PATCH_MAN);
+  if (dbFile->dcacheFileID != 0) {
+    iVar1 = DCache_GetFileSize(DCACHE_TYPE_PERSISTENT,dbFile->dcacheFileID,DCACHE_LOC_PATCH_MAN);
     return (longlong)iVar1;
   }
-  uVar2 = FileStream_Easy_FileSize(param_1->fileID);
+  uVar2 = FileStream_Easy_FileSize(dbFile->fileID);
   return uVar2;
 }
 
 
 // 14048C040  DB_File_HandlesMatch  (database/db_file_common.cpp:107)
 
-bool __cdecl DB_File_HandlesMatch(DBFileHandle *param_1,DBFileHandle *param_2)
+bool __cdecl DB_File_HandlesMatch(DBFileHandle *first,DBFileHandle *second)
 
 {
   longlong lVar1;
   
-  if (param_1 == (DBFileHandle *)0x0) {
+  if (first == (DBFileHandle *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_file_common.cpp",0x6c,
                        ASSERT_TYPE_ASSERT,"(first)","%s");
   }
-  if (param_2 == (DBFileHandle *)0x0) {
+  if (second == (DBFileHandle *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_file_common.cpp",0x6d,
                        ASSERT_TYPE_ASSERT,"(second)","%s");
   }
-  lVar1 = *(longlong *)param_1 - *(longlong *)param_2;
+  lVar1 = *(longlong *)first - *(longlong *)second;
   if (lVar1 == 0) {
-    lVar1 = param_1->dcacheFileID - param_2->dcacheFileID;
+    lVar1 = first->dcacheFileID - second->dcacheFileID;
   }
   return lVar1 == 0;
 }
@@ -201,14 +201,14 @@ bool __cdecl DB_File_HandlesMatch(DBFileHandle *param_1,DBFileHandle *param_2)
 
 // 14048C1A0  DB_File_IsFileCacheFileHandle  (database/db_file_common.cpp:117)
 
-bool __cdecl DB_File_IsFileCacheFileHandle(DBFileHandle *param_1)
+bool __cdecl DB_File_IsFileCacheFileHandle(DBFileHandle *dbFile)
 
 {
-  if (param_1 == (DBFileHandle *)0x0) {
+  if (dbFile == (DBFileHandle *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_file_common.cpp",0x76,
                        ASSERT_TYPE_ASSERT,"(dbFile)","%s");
   }
-  return param_1->dcacheFileID != 0;
+  return dbFile->dcacheFileID != 0;
 }
 

@@ -27,35 +27,36 @@
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-Weapon * __cdecl CG_GetWeaponForHud(cg_t *param_1)
+Weapon * __cdecl CG_GetWeaponForHud(cg_t *cgameGlob)
 
 {
   Weapon *pWVar1;
   
-  if (param_1 == (cg_t *)0x0) {
+  if (cgameGlob == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_ammocounter.cpp",0x20,
                        ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
   }
-  if (CgWeaponMap::ms_instance[(int)param_1->localClientNum] == (CgWeaponMap *)0x0) {
+  if (CgWeaponMap::ms_instance[(int)cgameGlob->localClientNum] == (CgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapon_map.h",0x3c,
                        ASSERT_TYPE_ASSERT,"(ms_instance[localClientNum])","%s");
   }
-  if ((BgWeaponMap *)CgWeaponMap::ms_instance[(int)param_1->localClientNum] == (BgWeaponMap *)0x0) {
+  if ((BgWeaponMap *)CgWeaponMap::ms_instance[(int)cgameGlob->localClientNum] == (BgWeaponMap *)0x0)
+  {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x375,
                        ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
   }
-  if (param_1 == (cg_t *)0xfffffffffffffff8) {
+  if (cgameGlob == (cg_t *)0xfffffffffffffff8) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x376,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
   pWVar1 = BgWeaponMap::GetWeapon
-                     ((BgWeaponMap *)CgWeaponMap::ms_instance[(int)param_1->localClientNum],
+                     ((BgWeaponMap *)CgWeaponMap::ms_instance[(int)cgameGlob->localClientNum],
                       (BgWeaponHandle)
-                      (param_1->predictedPlayerState).weapCommon.weaponHandle.m_mapEntryId);
+                      (cgameGlob->predictedPlayerState).weapCommon.weaponHandle.m_mapEntryId);
   return pWVar1;
 }
 
@@ -101,7 +102,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-Weapon * __cdecl CG_GetSecondPrimaryWeapon(cg_t *param_1,playerState_s *param_2)
+Weapon * __cdecl CG_GetSecondPrimaryWeapon(cg_t *cgameGlob,playerState_s *ps)
 
 {
   BgWeaponMap *this;
@@ -112,21 +113,21 @@ Weapon * __cdecl CG_GetSecondPrimaryWeapon(cg_t *param_1,playerState_s *param_2)
   WeaponSlot *pWVar4;
   BgWeaponHandle *pBVar5;
   
-  if (param_1 == (cg_t *)0x0) {
+  if (cgameGlob == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_ammocounter.cpp",0x2a,
                        ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
   }
-  pWVar2 = CG_GetWeaponForHud(param_1);
-  if (CgWeaponMap::ms_instance[(int)param_1->localClientNum] == (CgWeaponMap *)0x0) {
+  pWVar2 = CG_GetWeaponForHud(cgameGlob);
+  if (CgWeaponMap::ms_instance[(int)cgameGlob->localClientNum] == (CgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapon_map.h",0x3c,
                        ASSERT_TYPE_ASSERT,"(ms_instance[localClientNum])","%s");
   }
-  this = (BgWeaponMap *)CgWeaponMap::ms_instance[(int)param_1->localClientNum];
-  pWVar4 = &param_2->weapEquippedData[0].slot;
+  this = (BgWeaponMap *)CgWeaponMap::ms_instance[(int)cgameGlob->localClientNum];
+  pWVar4 = &ps->weapEquippedData[0].slot;
   uVar3 = 0;
-  pBVar5 = param_2->weaponsEquipped;
+  pBVar5 = ps->weaponsEquipped;
   do {
     if (pBVar5->m_mapEntryId != 0) {
       if (this == (BgWeaponMap *)0x0) {
@@ -134,7 +135,7 @@ Weapon * __cdecl CG_GetSecondPrimaryWeapon(cg_t *param_1,playerState_s *param_2)
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x347,
                            ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
       }
-      if (param_2 == (playerState_s *)0x0) {
+      if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x348,
                            ASSERT_TYPE_ASSERT,"(ps)","%s");
@@ -147,11 +148,11 @@ Weapon * __cdecl CG_GetSecondPrimaryWeapon(cg_t *param_1,playerState_s *param_2)
         ;
       }
       _Buf2 = BgWeaponMap::GetWeapon
-                        (this,(BgWeaponHandle)param_2->weaponsEquipped[(int)uVar3].m_mapEntryId);
+                        (this,(BgWeaponHandle)ps->weaponsEquipped[(int)uVar3].m_mapEntryId);
       iVar1 = memcmp(pWVar2,_Buf2,0x3c);
       if ((iVar1 != 0) && (*pWVar4 == WEAPON_SLOT_PRIMARY)) {
         pWVar2 = BgWeaponMap::GetWeapon
-                           (this,(BgWeaponHandle)param_2->weaponsEquipped[(int)uVar3].m_mapEntryId);
+                           (this,(BgWeaponHandle)ps->weaponsEquipped[(int)uVar3].m_mapEntryId);
         return pWVar2;
       }
     }
@@ -173,18 +174,18 @@ Weapon * __cdecl CG_GetSecondPrimaryWeapon(cg_t *param_1,playerState_s *param_2)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-bool __cdecl CG_GetUsingAltForHud(playerState_s *param_1)
+bool __cdecl CG_GetUsingAltForHud(playerState_s *ps)
 
 {
   bool bVar1;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_util.h",0x58e,
                        ASSERT_TYPE_ASSERT,"(playerState)","%s");
   }
   bVar1 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
-          ::TestFlagInternal(&(param_1->weapCommon).weapFlags,GameModeFlagValues::ms_mpValue,0x35);
+          ::TestFlagInternal(&(ps->weapCommon).weapFlags,GameModeFlagValues::ms_mpValue,0x35);
   if (bVar1) {
     bVar1 = Com_GameMode_SupportsFeature(WEAPON_OFFHAND_UNDERBARREL);
     if (!bVar1) {
@@ -196,7 +197,7 @@ bool __cdecl CG_GetUsingAltForHud(playerState_s *param_1)
     }
   }
   else {
-    bVar1 = BG_UsingAlternate(param_1);
+    bVar1 = BG_UsingAlternate(ps);
     if (bVar1) {
       return true;
     }
@@ -347,52 +348,52 @@ LAB_141bd2840:
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-int __cdecl CG_GetPlayerWeaponAmmoStock(LocalClientNum_t param_1)
+int __cdecl CG_GetPlayerWeaponAmmoStock(LocalClientNum_t localClientNum)
 
 {
-  playerState_s *ppVar1;
-  bool bVar2;
-  ammoCounterClipType_t aVar3;
-  int iVar4;
-  cg_t *pcVar5;
-  Weapon *pWVar6;
-  BgWeaponMap *pBVar7;
+  playerState_s *ps;
+  bool bVar1;
+  ammoCounterClipType_t aVar2;
+  int iVar3;
+  cg_t *cgameGlob;
+  Weapon *pWVar4;
+  BgWeaponMap *weaponMap;
   undefined1 auStackY_88 [32];
   Weapon local_58;
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_88;
-  pcVar5 = CG_GetLocalClientGlobals(param_1);
-  ppVar1 = &pcVar5->predictedPlayerState;
-  pWVar6 = CG_GetWeaponForHud(pcVar5);
-  local_58.weaponIdx = pWVar6->weaponIdx;
-  local_58.stickerIndices[0] = pWVar6->stickerIndices[0];
-  local_58.stickerIndices[1] = pWVar6->stickerIndices[1];
-  local_58.stickerIndices[2] = pWVar6->stickerIndices[2];
-  local_58._8_8_ = *(undefined8 *)(pWVar6->stickerIndices + 3);
-  local_58.weaponAttachments._2_8_ = *(undefined8 *)(pWVar6->weaponAttachments + 2);
-  local_58._24_8_ = *(undefined8 *)(pWVar6->weaponAttachments + 10);
+  cgameGlob = CG_GetLocalClientGlobals(localClientNum);
+  ps = &cgameGlob->predictedPlayerState;
+  pWVar4 = CG_GetWeaponForHud(cgameGlob);
+  local_58.weaponIdx = pWVar4->weaponIdx;
+  local_58.stickerIndices[0] = pWVar4->stickerIndices[0];
+  local_58.stickerIndices[1] = pWVar4->stickerIndices[1];
+  local_58.stickerIndices[2] = pWVar4->stickerIndices[2];
+  local_58._8_8_ = *(undefined8 *)(pWVar4->stickerIndices + 3);
+  local_58.weaponAttachments._2_8_ = *(undefined8 *)(pWVar4->weaponAttachments + 2);
+  local_58._24_8_ = *(undefined8 *)(pWVar4->weaponAttachments + 10);
   local_58.attachmentVariationIndices._5_8_ =
-       *(undefined8 *)(pWVar6->attachmentVariationIndices + 5);
+       *(undefined8 *)(pWVar4->attachmentVariationIndices + 5);
   local_58.attachmentVariationIndices._13_8_ =
-       *(undefined8 *)(pWVar6->attachmentVariationIndices + 0xd);
+       *(undefined8 *)(pWVar4->attachmentVariationIndices + 0xd);
   local_58.attachmentVariationIndices._21_8_ =
-       *(undefined8 *)(pWVar6->attachmentVariationIndices + 0x15);
-  local_58.weaponCamo = pWVar6->weaponCamo;
-  local_58.weaponLootId = pWVar6->weaponLootId;
-  local_58.scopeVariation = pWVar6->scopeVariation;
-  local_58.visualAttachmentHighAddr = pWVar6->visualAttachmentHighAddr;
-  if (ppVar1 == (playerState_s *)0x0) {
+       *(undefined8 *)(pWVar4->attachmentVariationIndices + 0x15);
+  local_58.weaponCamo = pWVar4->weaponCamo;
+  local_58.weaponLootId = pWVar4->weaponLootId;
+  local_58.scopeVariation = pWVar4->scopeVariation;
+  local_58.visualAttachmentHighAddr = pWVar4->visualAttachmentHighAddr;
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_util.h",0x58e,
                        ASSERT_TYPE_ASSERT,"(playerState)","%s");
   }
-  bVar2 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
-          ::TestFlagInternal(&(pcVar5->predictedPlayerState).weapCommon.weapFlags,
+  bVar1 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
+          ::TestFlagInternal(&(cgameGlob->predictedPlayerState).weapCommon.weapFlags,
                              GameModeFlagValues::ms_mpValue,0x35);
-  if (bVar2) {
-    bVar2 = Com_GameMode_SupportsFeature(WEAPON_OFFHAND_UNDERBARREL);
-    if (!bVar2) {
+  if (bVar1) {
+    bVar1 = Com_GameMode_SupportsFeature(WEAPON_OFFHAND_UNDERBARREL);
+    if (!bVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_util.h",0x592,
                          ASSERT_TYPE_ASSERT,
@@ -400,16 +401,16 @@ int __cdecl CG_GetPlayerWeaponAmmoStock(LocalClientNum_t param_1)
                          ,"%s");
     }
 LAB_141bd2973:
-    bVar2 = false;
+    bVar1 = false;
   }
   else {
-    bVar2 = BG_UsingAlternate(ppVar1);
-    if (!bVar2) goto LAB_141bd2973;
-    bVar2 = true;
+    bVar1 = BG_UsingAlternate(ps);
+    if (!bVar1) goto LAB_141bd2973;
+    bVar1 = true;
   }
   if (local_58.weaponIdx != 0) {
-    aVar3 = BG_AmmoCounterClip(&local_58,bVar2);
-    if (aVar3 == AMMO_COUNTER_CLIP_NONE) {
+    aVar2 = BG_AmmoCounterClip(&local_58,bVar1);
+    if (aVar2 == AMMO_COUNTER_CLIP_NONE) {
       local_58.weaponIdx = 0;
       local_58.stickerIndices[0] = 0;
       local_58.stickerIndices[1] = 0;
@@ -486,13 +487,13 @@ LAB_141bd29d4:
   local_58.attachmentVariationIndices[3] = local_58.attachmentVariationIndices[3];
   local_58.attachmentVariationIndices[4] = local_58.attachmentVariationIndices[4];
   if (local_58.weaponIdx == 0) {
-    iVar4 = 0;
+    iVar3 = 0;
   }
   else {
-    pBVar7 = (BgWeaponMap *)CgWeaponMap::GetInstance(param_1);
-    iVar4 = BG_GetTotalAmmoReserve(pBVar7,ppVar1,&local_58,bVar2);
+    weaponMap = (BgWeaponMap *)CgWeaponMap::GetInstance(localClientNum);
+    iVar3 = BG_GetTotalAmmoReserve(weaponMap,ps,&local_58,bVar1);
   }
-  return iVar4;
+  return iVar3;
 }
 
 
@@ -528,30 +529,30 @@ LAB_141bd29d4:
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl CG_ActionSlotIsUsable(LocalClientNum_t param_1,uint param_2)
+bool __cdecl CG_ActionSlotIsUsable(LocalClientNum_t localClientNum,uint slotIdx)
 
 {
-  playerState_s *ppVar1;
-  ActionSlotType AVar2;
-  dvar_t *pdVar3;
-  bool bVar4;
-  int iVar5;
-  cg_t *pcVar6;
-  BgWeaponMap *pBVar7;
-  Weapon *pWVar8;
-  uint uVar9;
-  PlayerEquippedWeaponState *pPVar10;
+  playerState_s *ps;
+  ActionSlotType AVar1;
+  dvar_t *pdVar2;
+  bool bVar3;
+  int iVar4;
+  cg_t *cgameGlob;
+  BgWeaponMap *pBVar5;
+  Weapon *pWVar6;
+  uint uVar7;
+  PlayerEquippedWeaponState *pPVar8;
   undefined1 auStackY_b8 [32];
   Weapon WStack_78;
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_b8;
-  bVar4 = Com_GameMode_SupportsFeature(ACTION_SLOTS_EXTRA);
-  uVar9 = 3;
-  if (bVar4) {
-    uVar9 = 6;
+  bVar3 = Com_GameMode_SupportsFeature(ACTION_SLOTS_EXTRA);
+  uVar7 = 3;
+  if (bVar3) {
+    uVar7 = 6;
   }
-  if (uVar9 < param_2) {
+  if (uVar7 < slotIdx) {
     Com_GameMode_SupportsFeature(ACTION_SLOTS_EXTRA);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_ammocounter.cpp",0x70,
@@ -559,114 +560,114 @@ bool __cdecl CG_ActionSlotIsUsable(LocalClientNum_t param_1,uint param_2)
                        "slotIdx not in [0, ( BG_ActionSlots_GetMaxCount() - 1 )]\n\t%u not in [0, %u]"
                       );
   }
-  pcVar6 = CG_GetLocalClientGlobals(param_1);
-  ppVar1 = &pcVar6->predictedPlayerState;
-  if ((pcVar6->predictedPlayerState).weaponHudIconOverrides[param_2 + 3] != 0) {
+  cgameGlob = CG_GetLocalClientGlobals(localClientNum);
+  ps = &cgameGlob->predictedPlayerState;
+  if ((cgameGlob->predictedPlayerState).weaponHudIconOverrides[slotIdx + 3] != 0) {
 LAB_141bd25d0:
     return true;
   }
-  AVar2 = (pcVar6->predictedPlayerState).actionSlotType[param_2];
-  switch(AVar2) {
+  AVar1 = (cgameGlob->predictedPlayerState).actionSlotType[slotIdx];
+  switch(AVar1) {
   case ACTIONSLOTTYPE_SPECIFYWEAPON:
-    pBVar7 = (BgWeaponMap *)CgWeaponMap::GetInstance(param_1);
-    if (pBVar7 == (BgWeaponMap *)0x0) {
+    pBVar5 = (BgWeaponMap *)CgWeaponMap::GetInstance(localClientNum);
+    if (pBVar5 == (BgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x402,
                          ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
     }
-    if (ppVar1 == (playerState_s *)0x0) {
+    if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x403,
                          ASSERT_TYPE_ASSERT,"(ps)","%s");
     }
-    if (6 < param_2) {
+    if (6 < slotIdx) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x404,
                          ASSERT_TYPE_ASSERT,"(unsigned)( actionSlotIndex ) < (unsigned)( 7 )",
                          "actionSlotIndex doesn\'t index ACTIONSLOTS_COUNT_STATIC\n\t%i not in [0, %i)"
                         );
     }
-    bVar4 = BG_ActionSlotIsWeaponType(ppVar1,param_2);
-    if (!bVar4) {
+    bVar3 = BG_ActionSlotIsWeaponType(ps,slotIdx);
+    if (!bVar3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x405,
                          ASSERT_TYPE_ASSERT,"(BG_ActionSlotIsWeaponType( ps, actionSlotIndex ))",
                          "%s");
     }
-    pWVar8 = BgWeaponMap::GetWeapon
-                       (pBVar7,(BgWeaponHandle)
-                               (pcVar6->predictedPlayerState).actionSlotParam[(int)param_2].
+    pWVar6 = BgWeaponMap::GetWeapon
+                       (pBVar5,(BgWeaponHandle)
+                               (cgameGlob->predictedPlayerState).actionSlotParam[(int)slotIdx].
                                specifyWeapon.weaponHandle.m_mapEntryId);
-    pdVar3 = DVARBOOL_bg_giveAll;
-    WStack_78.weaponIdx = pWVar8->weaponIdx;
-    WStack_78.stickerIndices[0] = pWVar8->stickerIndices[0];
-    WStack_78.stickerIndices[1] = pWVar8->stickerIndices[1];
-    WStack_78.stickerIndices[2] = pWVar8->stickerIndices[2];
-    WStack_78.stickerIndices[3] = pWVar8->stickerIndices[3];
-    WStack_78.weaponClientLoadout = pWVar8->weaponClientLoadout;
-    WStack_78.weaponOthers = pWVar8->weaponOthers;
-    WStack_78.weaponAttachments._0_2_ = *(undefined2 *)pWVar8->weaponAttachments;
-    WStack_78.weaponAttachments._2_2_ = *(undefined2 *)(pWVar8->weaponAttachments + 2);
-    WStack_78.weaponAttachments._4_2_ = *(undefined2 *)(pWVar8->weaponAttachments + 4);
-    WStack_78.weaponAttachments._6_2_ = *(undefined2 *)(pWVar8->weaponAttachments + 6);
-    WStack_78.weaponAttachments._8_2_ = *(undefined2 *)(pWVar8->weaponAttachments + 8);
-    WStack_78.weaponAttachments._10_2_ = *(undefined2 *)(pWVar8->weaponAttachments + 10);
-    WStack_78._26_2_ = *(undefined2 *)(pWVar8->weaponAttachments + 0xc);
+    pdVar2 = DVARBOOL_bg_giveAll;
+    WStack_78.weaponIdx = pWVar6->weaponIdx;
+    WStack_78.stickerIndices[0] = pWVar6->stickerIndices[0];
+    WStack_78.stickerIndices[1] = pWVar6->stickerIndices[1];
+    WStack_78.stickerIndices[2] = pWVar6->stickerIndices[2];
+    WStack_78.stickerIndices[3] = pWVar6->stickerIndices[3];
+    WStack_78.weaponClientLoadout = pWVar6->weaponClientLoadout;
+    WStack_78.weaponOthers = pWVar6->weaponOthers;
+    WStack_78.weaponAttachments._0_2_ = *(undefined2 *)pWVar6->weaponAttachments;
+    WStack_78.weaponAttachments._2_2_ = *(undefined2 *)(pWVar6->weaponAttachments + 2);
+    WStack_78.weaponAttachments._4_2_ = *(undefined2 *)(pWVar6->weaponAttachments + 4);
+    WStack_78.weaponAttachments._6_2_ = *(undefined2 *)(pWVar6->weaponAttachments + 6);
+    WStack_78.weaponAttachments._8_2_ = *(undefined2 *)(pWVar6->weaponAttachments + 8);
+    WStack_78.weaponAttachments._10_2_ = *(undefined2 *)(pWVar6->weaponAttachments + 10);
+    WStack_78._26_2_ = *(undefined2 *)(pWVar6->weaponAttachments + 0xc);
     WStack_78.attachmentVariationIndices._1_2_ =
-         *(undefined2 *)(pWVar8->attachmentVariationIndices + 1);
+         *(undefined2 *)(pWVar6->attachmentVariationIndices + 1);
     WStack_78.attachmentVariationIndices._3_2_ =
-         *(undefined2 *)(pWVar8->attachmentVariationIndices + 3);
+         *(undefined2 *)(pWVar6->attachmentVariationIndices + 3);
     WStack_78.attachmentVariationIndices._5_8_ =
-         *(undefined8 *)(pWVar8->attachmentVariationIndices + 5);
+         *(undefined8 *)(pWVar6->attachmentVariationIndices + 5);
     WStack_78.attachmentVariationIndices._13_8_ =
-         *(undefined8 *)(pWVar8->attachmentVariationIndices + 0xd);
+         *(undefined8 *)(pWVar6->attachmentVariationIndices + 0xd);
     WStack_78.attachmentVariationIndices._21_8_ =
-         *(undefined8 *)(pWVar8->attachmentVariationIndices + 0x15);
-    WStack_78.weaponCamo = pWVar8->weaponCamo;
-    WStack_78.weaponLootId = pWVar8->weaponLootId;
-    WStack_78.scopeVariation = pWVar8->scopeVariation;
-    WStack_78.visualAttachmentHighAddr = pWVar8->visualAttachmentHighAddr;
+         *(undefined8 *)(pWVar6->attachmentVariationIndices + 0x15);
+    WStack_78.weaponCamo = pWVar6->weaponCamo;
+    WStack_78.weaponLootId = pWVar6->weaponLootId;
+    WStack_78.scopeVariation = pWVar6->scopeVariation;
+    WStack_78.visualAttachmentHighAddr = pWVar6->visualAttachmentHighAddr;
     if (WStack_78.weaponIdx != 0) {
-      if (pBVar7 == (BgWeaponMap *)0x0) {
+      if (pBVar5 == (BgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x451,
                            ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
       }
-      if (ppVar1 == (playerState_s *)0x0) {
+      if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x452,
                            ASSERT_TYPE_ASSERT,"(ps)","%s");
       }
       if ((DVARBOOL_bg_giveAll == (dvar_t *)0x0) ||
-         (Dvar_CheckFrontendServerThread(DVARBOOL_bg_giveAll), (pdVar3->current).enabled == false))
+         (Dvar_CheckFrontendServerThread(DVARBOOL_bg_giveAll), (pdVar2->current).enabled == false))
       {
-        if (pBVar7 == (BgWeaponMap *)0x0) {
+        if (pBVar5 == (BgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x441,
                              ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
         }
-        if (ppVar1 == (playerState_s *)0x0) {
+        if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x442,
                              ASSERT_TYPE_ASSERT,"(ps)","%s");
         }
         if ((WStack_78.weaponIdx == 0) ||
-           (iVar5 = BG_GetEquippedWeaponIndex(pBVar7,ppVar1,&WStack_78), iVar5 < 0)) {
-          pPVar10 = (PlayerEquippedWeaponState *)0x0;
+           (iVar4 = BG_GetEquippedWeaponIndex(pBVar5,ps,&WStack_78), iVar4 < 0)) {
+          pPVar8 = (PlayerEquippedWeaponState *)0x0;
         }
         else {
-          pPVar10 = ppVar1->weapEquippedData + iVar5;
+          pPVar8 = ps->weapEquippedData + iVar4;
         }
-        if (pPVar10 == (PlayerEquippedWeaponState *)0x0) {
+        if (pPVar8 == (PlayerEquippedWeaponState *)0x0) {
           return false;
         }
       }
-      if (ppVar1 == (playerState_s *)0x0) {
+      if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_util.h",0x568,
                            ASSERT_TYPE_ASSERT,"(ps)","%s");
       }
-      bVar4 = BG_UsingAlternate(ppVar1);
+      bVar3 = BG_UsingAlternate(ps);
       if (bg_lastParsedWeaponIndex < WStack_78.weaponIdx) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_util.h",0x4b3,
@@ -681,23 +682,23 @@ LAB_141bd25d0:
       if (bg_weaponDefs[WStack_78.weaponIdx]->disableSwitchToWhenEmpty == false) {
         return true;
       }
-      iVar5 = BG_WeaponAmmo(pBVar7,ppVar1,&WStack_78,bVar4);
-      if (iVar5 != 0) {
+      iVar4 = BG_WeaponAmmo(pBVar5,ps,&WStack_78,bVar3);
+      if (iVar4 != 0) {
         return true;
       }
     }
     break;
   case ACTIONSLOTTYPE_ALTWEAPONTOGGLE:
-    pBVar7 = (BgWeaponMap *)CgWeaponMap::GetInstance(param_1);
-    pWVar8 = CG_GetWeaponForHud(pcVar6);
-    if ((pWVar8->weaponIdx != 0) &&
-       (bVar4 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>
-                ::TestFlagInternal(&(pcVar6->predictedPlayerState).pm_flags,ACTIVE,6), !bVar4)) {
-      uVar9 = 0;
-      while ((pWVar8 = BG_GetEquippedWeaponForPlayer(pBVar7,ppVar1,uVar9), pWVar8->weaponIdx == 0 ||
-             (bVar4 = BG_HasUnderbarrelAmmo(pWVar8), !bVar4))) {
-        uVar9 = uVar9 + 1;
-        if (0xe < uVar9) {
+    pBVar5 = (BgWeaponMap *)CgWeaponMap::GetInstance(localClientNum);
+    pWVar6 = CG_GetWeaponForHud(cgameGlob);
+    if ((pWVar6->weaponIdx != 0) &&
+       (bVar3 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>
+                ::TestFlagInternal(&(cgameGlob->predictedPlayerState).pm_flags,ACTIVE,6), !bVar3)) {
+      uVar7 = 0;
+      while ((pWVar6 = BG_GetEquippedWeaponForPlayer(pBVar5,ps,uVar7), pWVar6->weaponIdx == 0 ||
+             (bVar3 = BG_HasUnderbarrelAmmo(pWVar6), !bVar3))) {
+        uVar7 = uVar7 + 1;
+        if (0xe < uVar7) {
           return false;
         }
       }
@@ -709,14 +710,14 @@ LAB_141bd25d0:
   case ACTIONSLOTTYPE_ZEROGRAV_ROLL_RIGHT:
   case ACTIONSLOTTYPE_ZEROGRAV_ROLL_LEFT:
   case ACTIONSLOTTYPE_ZEROGRAV_AUTO_LEVEL:
-    bVar4 = BG_IsPlayerZeroG(ppVar1);
-    return bVar4;
+    bVar3 = BG_IsPlayerZeroG(ps);
+    return bVar3;
   case ACTIONSLOTTYPE_TAUNT:
-    pBVar7 = (BgWeaponMap *)CgWeaponMap::GetInstance(param_1);
-    pWVar8 = BG_GetFirstEquippedOffhandBySlot(pBVar7,ppVar1,OFFHAND_SLOT_TAUNT);
-    return pWVar8->weaponIdx != 0;
+    pBVar5 = (BgWeaponMap *)CgWeaponMap::GetInstance(localClientNum);
+    pWVar6 = BG_GetFirstEquippedOffhandBySlot(pBVar5,ps,OFFHAND_SLOT_TAUNT);
+    return pWVar6->weaponIdx != 0;
   default:
-    if (AVar2 != ACTIONSLOTTYPE_DONOTHING) {
+    if (AVar1 != ACTIONSLOTTYPE_DONOTHING) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_ammocounter.cpp",0xb3,
                          ASSERT_TYPE_ASSERT,

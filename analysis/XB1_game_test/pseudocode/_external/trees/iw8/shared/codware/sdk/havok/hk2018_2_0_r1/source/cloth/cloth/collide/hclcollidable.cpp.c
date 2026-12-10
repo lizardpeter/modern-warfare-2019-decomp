@@ -2,7 +2,7 @@
 
 // 142C7D250  hclCollidable  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/collide/hclcollidable.cpp:15)
 
-hclCollidable * __thiscall hclCollidable::hclCollidable(hclCollidable *this,hclCollidable *param_1)
+hclCollidable * __thiscall hclCollidable::hclCollidable(hclCollidable *this,hclCollidable *other)
 
 {
   hclShape *this_00;
@@ -13,39 +13,38 @@ hclCollidable * __thiscall hclCollidable::hclCollidable(hclCollidable *this,hclC
   *(undefined4 *)&this->_padding_ = 0x1ffff;
   this->_padding_ = (longlong)vftable;
   (this->m_name).m_stringAndFlag = (char *)0x0;
-  this_00 = param_1->m_shape;
+  this_00 = other->m_shape;
   this->m_shape = this_00;
   hkReferencedObject::addReference((hkReferencedObject *)this_00);
-  uVar1 = *(undefined8 *)&(param_1->m_transform).m_rotation.field_0x8;
-  *(undefined8 *)&(this->m_transform).m_rotation = *(undefined8 *)&(param_1->m_transform).m_rotation
-  ;
+  uVar1 = *(undefined8 *)&(other->m_transform).m_rotation.field_0x8;
+  *(undefined8 *)&(this->m_transform).m_rotation = *(undefined8 *)&(other->m_transform).m_rotation;
   *(undefined8 *)&(this->m_transform).m_rotation.field_0x8 = uVar1;
-  uVar1 = *(undefined8 *)&(param_1->m_transform).m_rotation.field_0x18;
+  uVar1 = *(undefined8 *)&(other->m_transform).m_rotation.field_0x18;
   *(undefined8 *)&(this->m_transform).m_rotation.field_0x10 =
-       *(undefined8 *)&(param_1->m_transform).m_rotation.field_0x10;
+       *(undefined8 *)&(other->m_transform).m_rotation.field_0x10;
   *(undefined8 *)&(this->m_transform).m_rotation.field_0x18 = uVar1;
-  uVar1 = *(undefined8 *)&(param_1->m_transform).m_rotation.field_0x28;
+  uVar1 = *(undefined8 *)&(other->m_transform).m_rotation.field_0x28;
   *(undefined8 *)&(this->m_transform).m_rotation.field_0x20 =
-       *(undefined8 *)&(param_1->m_transform).m_rotation.field_0x20;
+       *(undefined8 *)&(other->m_transform).m_rotation.field_0x20;
   *(undefined8 *)&(this->m_transform).m_rotation.field_0x28 = uVar1;
-  uVar2 = (param_1->m_transform).m_translation.m_quad.m128_u64[1];
+  uVar2 = (other->m_transform).m_translation.m_quad.m128_u64[1];
   (this->m_transform).m_translation.m_quad.m128_u64[0] =
-       (param_1->m_transform).m_translation.m_quad.m128_u64[0];
+       (other->m_transform).m_translation.m_quad.m128_u64[0];
   (this->m_transform).m_translation.m_quad.m128_u64[1] = uVar2;
-  uVar2 = (param_1->m_linearVelocity).m_quad.m128_u64[1];
-  (this->m_linearVelocity).m_quad.m128_u64[0] = (param_1->m_linearVelocity).m_quad.m128_u64[0];
+  uVar2 = (other->m_linearVelocity).m_quad.m128_u64[1];
+  (this->m_linearVelocity).m_quad.m128_u64[0] = (other->m_linearVelocity).m_quad.m128_u64[0];
   (this->m_linearVelocity).m_quad.m128_u64[1] = uVar2;
-  uVar2 = (param_1->m_angularVelocity).m_quad.m128_u64[1];
-  (this->m_angularVelocity).m_quad.m128_u64[0] = (param_1->m_angularVelocity).m_quad.m128_u64[0];
+  uVar2 = (other->m_angularVelocity).m_quad.m128_u64[1];
+  (this->m_angularVelocity).m_quad.m128_u64[0] = (other->m_angularVelocity).m_quad.m128_u64[0];
   (this->m_angularVelocity).m_quad.m128_u64[1] = uVar2;
-  hkStringPtr::operator=(&this->m_name,&param_1->m_name);
-  (this->m_pinchDetectionEnabled).m_bool = (param_1->m_pinchDetectionEnabled).m_bool;
-  this->m_pinchDetectionPriority = param_1->m_pinchDetectionPriority;
-  this->m_pinchDetectionRadius = param_1->m_pinchDetectionRadius;
+  hkStringPtr::operator=(&this->m_name,&other->m_name);
+  (this->m_pinchDetectionEnabled).m_bool = (other->m_pinchDetectionEnabled).m_bool;
+  this->m_pinchDetectionPriority = other->m_pinchDetectionPriority;
+  this->m_pinchDetectionRadius = other->m_pinchDetectionRadius;
   (this->m_virtualCollisionPointCollisionEnabled).m_bool =
-       (param_1->m_virtualCollisionPointCollisionEnabled).m_bool;
-  this->m_userData = param_1->m_userData;
-  (this->m_enabled).m_bool = (param_1->m_enabled).m_bool;
+       (other->m_virtualCollisionPointCollisionEnabled).m_bool;
+  this->m_userData = other->m_userData;
+  (this->m_enabled).m_bool = (other->m_enabled).m_bool;
   return this;
 }
 
@@ -81,8 +80,8 @@ hclCollidable * __thiscall hclCollidable::createCopy(hclCollidable *this)
 
 void __thiscall
 hclCollidable::implicitSet
-          (hclCollidable *this,hkTransformf *param_1,hkVector4f *param_2,hkVector4f *param_3,
-          float param_4)
+          (hclCollidable *this,hkTransformf *goal,hkVector4f *linearVelocity,
+          hkVector4f *angularVelocity,float timeStep)
 
 {
   undefined1 auVar1 [16];
@@ -109,19 +108,20 @@ hclCollidable::implicitSet
   
   local_58 = __security_cookie ^ (ulonglong)auStack_b8;
   uVar15 = 0x80000000;
-  auVar1 = vshufps_avx(ZEXT416((uint)-param_4),ZEXT416((uint)-param_4),0);
-  fVar14 = (param_2->m_quad).m128_f32[1];
-  fVar2 = (param_2->m_quad).m128_f32[2];
-  fVar3 = (param_2->m_quad).m128_f32[3];
-  fVar4 = (param_1->m_translation).m_quad.m128_f32[1];
-  fVar5 = (param_1->m_translation).m_quad.m128_f32[2];
-  fVar6 = (param_1->m_translation).m_quad.m128_f32[3];
+  auVar1 = vshufps_avx(ZEXT416((uint)-timeStep),ZEXT416((uint)-timeStep),0);
+  fVar14 = (linearVelocity->m_quad).m128_f32[1];
+  fVar2 = (linearVelocity->m_quad).m128_f32[2];
+  fVar3 = (linearVelocity->m_quad).m128_f32[3];
+  fVar4 = (goal->m_translation).m_quad.m128_f32[1];
+  fVar5 = (goal->m_translation).m_quad.m128_f32[2];
+  fVar6 = (goal->m_translation).m_quad.m128_f32[3];
   (this->m_transform).m_translation.m_quad.m128_f32[0] =
-       auVar1._0_4_ * (param_2->m_quad).m128_f32[0] + (param_1->m_translation).m_quad.m128_f32[0];
+       auVar1._0_4_ * (linearVelocity->m_quad).m128_f32[0] +
+       (goal->m_translation).m_quad.m128_f32[0];
   (this->m_transform).m_translation.m_quad.m128_f32[1] = auVar1._4_4_ * fVar14 + fVar4;
   (this->m_transform).m_translation.m_quad.m128_f32[2] = auVar1._8_4_ * fVar2 + fVar5;
   (this->m_transform).m_translation.m_quad.m128_f32[3] = auVar1._12_4_ * fVar3 + fVar6;
-  auVar1 = *(undefined1 (*) [16])(param_3->m_quad).m128_f32;
+  auVar1 = *(undefined1 (*) [16])(angularVelocity->m_quad).m128_f32;
   auVar13 = vdpps_avx(auVar1,auVar1,0x7f);
   auVar11 = vrsqrtps_avx(auVar13);
   fVar14 = auVar11._0_4_;
@@ -134,16 +134,16 @@ hclCollidable::implicitSet
   fVar14 = (float)(~auVar11._0_4_ &
                   (uint)(auVar10._0_4_ * fVar14 * (float)0x3f000000 * auVar13._0_4_));
   if (fVar14 <= 0.0) {
-    uVar7 = *(undefined8 *)&(param_1->m_rotation).field_0x8;
-    *(undefined8 *)&(this->m_transform).m_rotation = *(undefined8 *)&param_1->m_rotation;
+    uVar7 = *(undefined8 *)&(goal->m_rotation).field_0x8;
+    *(undefined8 *)&(this->m_transform).m_rotation = *(undefined8 *)&goal->m_rotation;
     *(undefined8 *)&(this->m_transform).m_rotation.field_0x8 = uVar7;
-    uVar7 = *(undefined8 *)&(param_1->m_rotation).field_0x18;
+    uVar7 = *(undefined8 *)&(goal->m_rotation).field_0x18;
     *(undefined8 *)&(this->m_transform).m_rotation.field_0x10 =
-         *(undefined8 *)&(param_1->m_rotation).field_0x10;
+         *(undefined8 *)&(goal->m_rotation).field_0x10;
     *(undefined8 *)&(this->m_transform).m_rotation.field_0x18 = uVar7;
-    uVar7 = *(undefined8 *)&(param_1->m_rotation).field_0x28;
+    uVar7 = *(undefined8 *)&(goal->m_rotation).field_0x28;
     *(undefined8 *)&(this->m_transform).m_rotation.field_0x20 =
-         *(undefined8 *)&(param_1->m_rotation).field_0x20;
+         *(undefined8 *)&(goal->m_rotation).field_0x20;
     *(undefined8 *)&(this->m_transform).m_rotation.field_0x28 = uVar7;
   }
   else {
@@ -152,10 +152,10 @@ hclCollidable::implicitSet
     local_98.m128_f32[1] = auVar11._4_4_ * auVar1._4_4_;
     local_98.m128_f32[2] = auVar11._8_4_ * auVar1._8_4_;
     local_98.m128_f32[3] = auVar11._12_4_ * auVar1._12_4_;
-    hkQuaternionf::set((hkQuaternionf *)&local_78,&param_1->m_rotation);
+    hkQuaternionf::set((hkQuaternionf *)&local_78,&goal->m_rotation);
     hkQuaternionf::setAxisAngle
               ((hkQuaternionf *)&local_88,(hkVector4f *)&local_98,
-               (float)((uint)(fVar14 * param_4) ^ uVar15));
+               (float)((uint)(fVar14 * timeStep) ^ uVar15));
     auVar1 = vshufps_avx((undefined1  [16])local_78,(undefined1  [16])local_78,0xc9);
     auVar13._0_4_ = auVar1._0_4_ * local_88.m128_f32[0];
     auVar13._4_4_ = auVar1._4_4_ * local_88.m128_f32[1];
@@ -191,11 +191,11 @@ hclCollidable::implicitSet
     local_68 = (__m128)vblendps_avx(auVar12,auVar1,8);
     hkRotationImpl<float>::set(&(this->m_transform).m_rotation,(hkQuaternionf *)&local_68);
   }
-  uVar8 = (param_2->m_quad).m128_u64[1];
-  (this->m_linearVelocity).m_quad.m128_u64[0] = (param_2->m_quad).m128_u64[0];
+  uVar8 = (linearVelocity->m_quad).m128_u64[1];
+  (this->m_linearVelocity).m_quad.m128_u64[0] = (linearVelocity->m_quad).m128_u64[0];
   (this->m_linearVelocity).m_quad.m128_u64[1] = uVar8;
-  uVar8 = (param_3->m_quad).m128_u64[1];
-  (this->m_angularVelocity).m_quad.m128_u64[0] = (param_3->m_quad).m128_u64[0];
+  uVar8 = (angularVelocity->m_quad).m128_u64[1];
+  (this->m_angularVelocity).m_quad.m128_u64[0] = (angularVelocity->m_quad).m128_u64[0];
   (this->m_angularVelocity).m_quad.m128_u64[1] = uVar8;
   return;
 }
@@ -210,8 +210,8 @@ hclCollidable::implicitSet
 
 void __thiscall
 hclCollidable::implicitSet
-          (hclCollidable *this,hkTransformf *param_1,hkTransformf *param_2,float param_3,
-          bool param_4)
+          (hclCollidable *this,hkTransformf *goal,hkTransformf *transform,float timeStep,
+          bool normalize)
 
 {
   undefined8 uVar1;
@@ -240,27 +240,27 @@ hclCollidable::implicitSet
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStack_b8;
-  uVar1 = *(undefined8 *)&(param_2->m_rotation).field_0x8;
-  *(undefined8 *)&(this->m_transform).m_rotation = *(undefined8 *)&param_2->m_rotation;
+  uVar1 = *(undefined8 *)&(transform->m_rotation).field_0x8;
+  *(undefined8 *)&(this->m_transform).m_rotation = *(undefined8 *)&transform->m_rotation;
   *(undefined8 *)&(this->m_transform).m_rotation.field_0x8 = uVar1;
-  uVar1 = *(undefined8 *)&(param_2->m_rotation).field_0x18;
+  uVar1 = *(undefined8 *)&(transform->m_rotation).field_0x18;
   *(undefined8 *)&(this->m_transform).m_rotation.field_0x10 =
-       *(undefined8 *)&(param_2->m_rotation).field_0x10;
+       *(undefined8 *)&(transform->m_rotation).field_0x10;
   *(undefined8 *)&(this->m_transform).m_rotation.field_0x18 = uVar1;
-  uVar1 = *(undefined8 *)&(param_2->m_rotation).field_0x28;
+  uVar1 = *(undefined8 *)&(transform->m_rotation).field_0x28;
   *(undefined8 *)&(this->m_transform).m_rotation.field_0x20 =
-       *(undefined8 *)&(param_2->m_rotation).field_0x20;
+       *(undefined8 *)&(transform->m_rotation).field_0x20;
   *(undefined8 *)&(this->m_transform).m_rotation.field_0x28 = uVar1;
-  uVar2 = (param_2->m_translation).m_quad.m128_u64[1];
-  (this->m_transform).m_translation.m_quad.m128_u64[0] = (param_2->m_translation).m_quad.m128_u64[0]
-  ;
+  uVar2 = (transform->m_translation).m_quad.m128_u64[1];
+  (this->m_transform).m_translation.m_quad.m128_u64[0] =
+       (transform->m_translation).m_quad.m128_u64[0];
   (this->m_transform).m_translation.m_quad.m128_u64[1] = uVar2;
   _Var17.m128_f32 =
-       (float  [4])vsubps_avx((param_1->m_translation).m_quad,(param_2->m_translation).m_quad);
+       (float  [4])vsubps_avx((goal->m_translation).m_quad,(transform->m_translation).m_quad);
   (this->m_linearVelocity).m_quad = _Var17;
-  hkQuaternionf::set((hkQuaternionf *)&local_98,&param_1->m_rotation);
+  hkQuaternionf::set((hkQuaternionf *)&local_98,&goal->m_rotation);
   hkQuaternionf::set((hkQuaternionf *)&local_88,&(this->m_transform).m_rotation);
-  if (param_4) {
+  if (normalize) {
     auVar11 = vdpps_avx((undefined1  [16])local_98,(undefined1  [16])local_98,0xff);
     auVar8 = vrsqrtps_avx(auVar11);
     fVar4 = auVar8._0_4_;
@@ -344,7 +344,7 @@ hclCollidable::implicitSet
       auVar14._8_4_ = fVar6 * auVar11._8_4_ * fVar6;
       auVar14._12_4_ = fVar7 * auVar11._12_4_ * fVar7;
       auVar10 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatThree,auVar14);
-      auVar11 = ZEXT416((uint)((1.0 / param_3) * (phVar3->m_real).m128_f32[0]));
+      auVar11 = ZEXT416((uint)((1.0 / timeStep) * (phVar3->m_real).m128_f32[0]));
       auVar11 = vshufps_avx(auVar11,auVar11,0);
       fVar4 = (float)((uint)((float)(~auVar8._0_4_ &
                                     (uint)(auVar10._0_4_ * fVar4 * (float)0x3f000000)) *
@@ -364,7 +364,7 @@ hclCollidable::implicitSet
   (this->m_angularVelocity).m_quad.m128_f32[1] = fVar5;
   (this->m_angularVelocity).m_quad.m128_f32[2] = fVar6;
   (this->m_angularVelocity).m_quad.m128_f32[3] = fVar7;
-  auVar11 = vshufps_avx(ZEXT416((uint)(1.0 / param_3)),ZEXT416((uint)(1.0 / param_3)),0);
+  auVar11 = vshufps_avx(ZEXT416((uint)(1.0 / timeStep)),ZEXT416((uint)(1.0 / timeStep)),0);
   fVar4 = (this->m_linearVelocity).m_quad.m128_f32[1];
   fVar5 = (this->m_linearVelocity).m_quad.m128_f32[2];
   fVar6 = (this->m_linearVelocity).m_quad.m128_f32[3];

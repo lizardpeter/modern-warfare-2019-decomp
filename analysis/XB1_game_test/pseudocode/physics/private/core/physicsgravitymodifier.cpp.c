@@ -5,10 +5,10 @@
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
 PhysicsGravityModifier * __thiscall
-PhysicsGravityModifier::PhysicsGravityModifier(PhysicsGravityModifier *this,Physics_WorldId param_1)
+PhysicsGravityModifier::PhysicsGravityModifier(PhysicsGravityModifier *this,Physics_WorldId worldId)
 
 {
-  this->m_worldId = param_1;
+  this->m_worldId = worldId;
   this->_padding_ = (longlong)&_vftable_;
   return this;
 }
@@ -31,8 +31,8 @@ int __thiscall PhysicsGravityModifier::getEnabledFunctions(PhysicsGravityModifie
 
 void __thiscall
 PhysicsGravityModifier::modifyMotionGravity
-          (PhysicsGravityModifier *this,hknpSimulationThreadContext *param_1,hknpMotionId param_2,
-          hkVector4f *param_3)
+          (PhysicsGravityModifier *this,hknpSimulationThreadContext *tl,hknpMotionId motionId,
+          hkVector4f *gravity)
 
 {
   vec3_t *pvVar1;
@@ -47,9 +47,9 @@ PhysicsGravityModifier::modifyMotionGravity
   float fVar10;
   float fVar11;
   
-  uVar4 = (ulonglong)(uint)param_2;
+  uVar4 = (ulonglong)(uint)motionId;
   if ((uint)*(hknpMotionId *)(s_physicsGravityModifierMotionCounts + (int)this->m_worldId) <
-      (uint)param_2) {
+      (uint)motionId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsgravitymodifier.cpp"
                        ,0x4b,ASSERT_TYPE_ASSERT,
@@ -78,28 +78,28 @@ PhysicsGravityModifier::modifyMotionGravity
                          ,0x56,ASSERT_TYPE_ASSERT,"( gravityScalars ) != ( nullptr )",
                          "%s != %s\n\t%p, %p");
     }
-    (param_3->m_quad).m128_f32[0] = pvVar1[uVar4].v[0] * 0.03125;
-    (param_3->m_quad).m128_f32[1] = *(float *)((longlong)pvVar1 + uVar4 * 0xc + 4) * 0.03125;
-    (param_3->m_quad).m128_f32[2] = *(float *)((longlong)pvVar1 + uVar4 * 0xc + 8) * 0.03125;
-    (param_3->m_quad).m128_f32[3] = 0.0;
+    (gravity->m_quad).m128_f32[0] = pvVar1[uVar4].v[0] * 0.03125;
+    (gravity->m_quad).m128_f32[1] = *(float *)((longlong)pvVar1 + uVar4 * 0xc + 4) * 0.03125;
+    (gravity->m_quad).m128_f32[2] = *(float *)((longlong)pvVar1 + uVar4 * 0xc + 8) * 0.03125;
+    (gravity->m_quad).m128_f32[3] = 0.0;
     fVar11 = pfVar2[uVar4];
-    fVar8 = fVar11 * (param_3->m_quad).m128_f32[0];
-    fVar9 = fVar11 * (param_3->m_quad).m128_f32[1];
-    fVar10 = fVar11 * (param_3->m_quad).m128_f32[2];
-    fVar11 = fVar11 * (param_3->m_quad).m128_f32[3];
-    (param_3->m_quad).m128_f32[0] = fVar8;
-    (param_3->m_quad).m128_f32[1] = fVar9;
-    (param_3->m_quad).m128_f32[2] = fVar10;
-    (param_3->m_quad).m128_f32[3] = fVar11;
-    if ((param_1->m_solverStepInfo != (hknpSolverStepInfo *)0x0) &&
-       (phVar3 = param_1->m_solverStepInfo->m_solverInfo, phVar3 != (hknpSolverInfo *)0x0)) {
+    fVar8 = fVar11 * (gravity->m_quad).m128_f32[0];
+    fVar9 = fVar11 * (gravity->m_quad).m128_f32[1];
+    fVar10 = fVar11 * (gravity->m_quad).m128_f32[2];
+    fVar11 = fVar11 * (gravity->m_quad).m128_f32[3];
+    (gravity->m_quad).m128_f32[0] = fVar8;
+    (gravity->m_quad).m128_f32[1] = fVar9;
+    (gravity->m_quad).m128_f32[2] = fVar10;
+    (gravity->m_quad).m128_f32[3] = fVar11;
+    if ((tl->m_solverStepInfo != (hknpSolverStepInfo *)0x0) &&
+       (phVar3 = tl->m_solverStepInfo->m_solverInfo, phVar3 != (hknpSolverInfo *)0x0)) {
       fVar5 = (phVar3->m_subStepDeltaTime).m_real.m128_f32[1];
       fVar6 = (phVar3->m_subStepDeltaTime).m_real.m128_f32[2];
       fVar7 = (phVar3->m_subStepDeltaTime).m_real.m128_f32[3];
-      (param_3->m_quad).m128_f32[0] = fVar8 * (phVar3->m_subStepDeltaTime).m_real.m128_f32[0];
-      (param_3->m_quad).m128_f32[1] = fVar9 * fVar5;
-      (param_3->m_quad).m128_f32[2] = fVar10 * fVar6;
-      (param_3->m_quad).m128_f32[3] = fVar11 * fVar7;
+      (gravity->m_quad).m128_f32[0] = fVar8 * (phVar3->m_subStepDeltaTime).m_real.m128_f32[0];
+      (gravity->m_quad).m128_f32[1] = fVar9 * fVar5;
+      (gravity->m_quad).m128_f32[2] = fVar10 * fVar6;
+      (gravity->m_quad).m128_f32[3] = fVar11 * fVar7;
     }
   }
   return;
@@ -110,7 +110,7 @@ PhysicsGravityModifier::modifyMotionGravity
 
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-void __cdecl PhysicsGravityModifier_Init(Physics_WorldId param_1,uint param_2)
+void __cdecl PhysicsGravityModifier_Init(Physics_WorldId worldId,uint numMotions)
 
 {
   char *pcVar1;
@@ -118,8 +118,8 @@ void __cdecl PhysicsGravityModifier_Init(Physics_WorldId param_1,uint param_2)
   ulonglong uVar3;
   ulonglong uVar4;
   
-  uVar2 = (ulonglong)param_2;
-  if (PHYSICS_WORLD_ID_COUNT < param_1) {
+  uVar2 = (ulonglong)numMotions;
+  if (PHYSICS_WORLD_ID_COUNT < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsgravitymodifier.cpp"
                        ,0x69,ASSERT_TYPE_ASSERT,
@@ -128,16 +128,16 @@ void __cdecl PhysicsGravityModifier_Init(Physics_WorldId param_1,uint param_2)
                        "worldId not in [PHYSICS_WORLD_ID_FIRST, PHYSICS_WORLD_ID_COUNT]\n\t%i not in [%i, %i]"
                       );
   }
-  if (param_2 == 0) {
+  if (numMotions == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsgravitymodifier.cpp"
                        ,0x6a,ASSERT_TYPE_ASSERT,"( numMotions ) > ( 0 )","%s > %s\n\t%u, %u");
   }
   uVar4 = uVar2 * 0xc + 0xf & 0xfffffff0;
-  s_physicsGravityModifierMotionCounts[(int)param_1] = param_2;
+  s_physicsGravityModifierMotionCounts[(int)worldId] = numMotions;
   uVar3 = uVar4 + 0xf + uVar2 * 4 & 0xfffffff0;
   uVar2 = uVar2 + 0xf + uVar3 & 0xfffffff0;
-  if (s_physicsGravityModifierMotionAllocations[(int)param_1] != (char *)0x0) {
+  if (s_physicsGravityModifierMotionAllocations[(int)worldId] != (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsgravitymodifier.cpp"
                        ,0x7f,ASSERT_TYPE_ASSERT,
@@ -145,7 +145,7 @@ void __cdecl PhysicsGravityModifier_Init(Physics_WorldId param_1,uint param_2)
                        "%s == %s\n\t%p, %p");
   }
   pcVar1 = Mem_Virtual_Alloc(uVar2,"PhysicsGravityModifier",TRACK_MISC);
-  s_physicsGravityModifierMotionAllocations[(int)param_1] = pcVar1;
+  s_physicsGravityModifierMotionAllocations[(int)worldId] = pcVar1;
   if (pcVar1 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsgravitymodifier.cpp"
@@ -153,49 +153,49 @@ void __cdecl PhysicsGravityModifier_Init(Physics_WorldId param_1,uint param_2)
                        "( s_physicsGravityModifierMotionAllocations[worldId] ) != ( nullptr )",
                        "%s != %s\n\t%p, %p");
   }
-  memset(s_physicsGravityModifierMotionAllocations[(int)param_1],0,uVar2);
-  if (s_physicsGravityModifierMotionGravityVectors[(int)param_1] != (vec3_t *)0x0) {
+  memset(s_physicsGravityModifierMotionAllocations[(int)worldId],0,uVar2);
+  if (s_physicsGravityModifierMotionGravityVectors[(int)worldId] != (vec3_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsgravitymodifier.cpp"
                        ,0x85,ASSERT_TYPE_ASSERT,
                        "( s_physicsGravityModifierMotionGravityVectors[worldId] ) == ( nullptr )",
                        "%s == %s\n\t%p, %p");
   }
-  s_physicsGravityModifierMotionGravityVectors[(int)param_1] =
-       (vec3_t *)s_physicsGravityModifierMotionAllocations[(int)param_1];
-  if ((vec3_t *)s_physicsGravityModifierMotionAllocations[(int)param_1] == (vec3_t *)0x0) {
+  s_physicsGravityModifierMotionGravityVectors[(int)worldId] =
+       (vec3_t *)s_physicsGravityModifierMotionAllocations[(int)worldId];
+  if ((vec3_t *)s_physicsGravityModifierMotionAllocations[(int)worldId] == (vec3_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsgravitymodifier.cpp"
                        ,0x87,ASSERT_TYPE_ASSERT,
                        "( s_physicsGravityModifierMotionGravityVectors[worldId] ) != ( nullptr )",
                        "%s != %s\n\t%p, %p");
   }
-  if (s_physicsGravityModifierMotionGravityScalars[(int)param_1] != (float *)0x0) {
+  if (s_physicsGravityModifierMotionGravityScalars[(int)worldId] != (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsgravitymodifier.cpp"
                        ,0x89,ASSERT_TYPE_ASSERT,
                        "( s_physicsGravityModifierMotionGravityScalars[worldId] ) == ( nullptr )",
                        "%s == %s\n\t%p, %p");
   }
-  s_physicsGravityModifierMotionGravityScalars[(int)param_1] =
-       (float *)(s_physicsGravityModifierMotionAllocations[(int)param_1] + uVar4);
-  if ((float *)(s_physicsGravityModifierMotionAllocations[(int)param_1] + uVar4) == (float *)0x0) {
+  s_physicsGravityModifierMotionGravityScalars[(int)worldId] =
+       (float *)(s_physicsGravityModifierMotionAllocations[(int)worldId] + uVar4);
+  if ((float *)(s_physicsGravityModifierMotionAllocations[(int)worldId] + uVar4) == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsgravitymodifier.cpp"
                        ,0x8b,ASSERT_TYPE_ASSERT,
                        "( s_physicsGravityModifierMotionGravityScalars[worldId] ) != ( nullptr )",
                        "%s != %s\n\t%p, %p");
   }
-  if (s_physicsGravityModifierMotionEntryValids[(int)param_1] != (bool *)0x0) {
+  if (s_physicsGravityModifierMotionEntryValids[(int)worldId] != (bool *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsgravitymodifier.cpp"
                        ,0x8d,ASSERT_TYPE_ASSERT,
                        "( s_physicsGravityModifierMotionEntryValids[worldId] ) == ( nullptr )",
                        "%s == %s\n\t%p, %p");
   }
-  s_physicsGravityModifierMotionEntryValids[(int)param_1] =
-       (bool *)(s_physicsGravityModifierMotionAllocations[(int)param_1] + uVar3);
-  if ((bool *)(s_physicsGravityModifierMotionAllocations[(int)param_1] + uVar3) == (bool *)0x0) {
+  s_physicsGravityModifierMotionEntryValids[(int)worldId] =
+       (bool *)(s_physicsGravityModifierMotionAllocations[(int)worldId] + uVar3);
+  if ((bool *)(s_physicsGravityModifierMotionAllocations[(int)worldId] + uVar3) == (bool *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsgravitymodifier.cpp"
                        ,0x8f,ASSERT_TYPE_ASSERT,
@@ -220,8 +220,8 @@ void __thiscall hknpModifier::~hknpModifier(hknpModifier *this)
 
 void __thiscall
 hknpModifier::manifoldCreatedCallback
-          (hknpModifier *this,hknpSimulationThreadContext *param_1,hknpModifierSharedData *param_2,
-          hknpCdBody *param_3,hknpCdBody *param_4,ManifoldCreatedCallbackInput *param_5)
+          (hknpModifier *this,hknpSimulationThreadContext *tl,hknpModifierSharedData *sharedData,
+          hknpCdBody *cdBodyA,hknpCdBody *cdBodyB,ManifoldCreatedCallbackInput *input)
 
 {
   return;
@@ -232,10 +232,10 @@ hknpModifier::manifoldCreatedCallback
 
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-void __cdecl PhysicsGravityModifier_Shutdown(Physics_WorldId param_1)
+void __cdecl PhysicsGravityModifier_Shutdown(Physics_WorldId worldId)
 
 {
-  if (PHYSICS_WORLD_ID_COUNT < param_1) {
+  if (PHYSICS_WORLD_ID_COUNT < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsgravitymodifier.cpp"
                        ,0x96,ASSERT_TYPE_ASSERT,
@@ -244,40 +244,40 @@ void __cdecl PhysicsGravityModifier_Shutdown(Physics_WorldId param_1)
                        "worldId not in [PHYSICS_WORLD_ID_FIRST, PHYSICS_WORLD_ID_COUNT]\n\t%i not in [%i, %i]"
                       );
   }
-  if (s_physicsGravityModifierMotionGravityVectors[(int)param_1] == (vec3_t *)0x0) {
+  if (s_physicsGravityModifierMotionGravityVectors[(int)worldId] == (vec3_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsgravitymodifier.cpp"
                        ,0x99,ASSERT_TYPE_ASSERT,
                        "( s_physicsGravityModifierMotionGravityVectors[worldId] ) != ( nullptr )",
                        "%s != %s\n\t%p, %p");
   }
-  s_physicsGravityModifierMotionGravityVectors[(int)param_1] = (vec3_t *)0x0;
-  if (s_physicsGravityModifierMotionGravityScalars[(int)param_1] == (float *)0x0) {
+  s_physicsGravityModifierMotionGravityVectors[(int)worldId] = (vec3_t *)0x0;
+  if (s_physicsGravityModifierMotionGravityScalars[(int)worldId] == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsgravitymodifier.cpp"
                        ,0x9c,ASSERT_TYPE_ASSERT,
                        "( s_physicsGravityModifierMotionGravityScalars[worldId] ) != ( nullptr )",
                        "%s != %s\n\t%p, %p");
   }
-  s_physicsGravityModifierMotionGravityScalars[(int)param_1] = (float *)0x0;
-  if (s_physicsGravityModifierMotionEntryValids[(int)param_1] == (bool *)0x0) {
+  s_physicsGravityModifierMotionGravityScalars[(int)worldId] = (float *)0x0;
+  if (s_physicsGravityModifierMotionEntryValids[(int)worldId] == (bool *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsgravitymodifier.cpp"
                        ,0x9f,ASSERT_TYPE_ASSERT,
                        "( s_physicsGravityModifierMotionEntryValids[worldId] ) != ( nullptr )",
                        "%s != %s\n\t%p, %p");
   }
-  s_physicsGravityModifierMotionEntryValids[(int)param_1] = (bool *)0x0;
-  if (s_physicsGravityModifierMotionAllocations[(int)param_1] == (char *)0x0) {
+  s_physicsGravityModifierMotionEntryValids[(int)worldId] = (bool *)0x0;
+  if (s_physicsGravityModifierMotionAllocations[(int)worldId] == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsgravitymodifier.cpp"
                        ,0xa3,ASSERT_TYPE_ASSERT,
                        "( s_physicsGravityModifierMotionAllocations[worldId] ) != ( nullptr )",
                        "%s != %s\n\t%p, %p");
   }
-  Mem_Virtual_Free(s_physicsGravityModifierMotionAllocations[(int)param_1]);
-  s_physicsGravityModifierMotionAllocations[(int)param_1] = (char *)0x0;
-  s_physicsGravityModifierMotionCounts[(int)param_1] = 0;
+  Mem_Virtual_Free(s_physicsGravityModifierMotionAllocations[(int)worldId]);
+  s_physicsGravityModifierMotionAllocations[(int)worldId] = (char *)0x0;
+  s_physicsGravityModifierMotionCounts[(int)worldId] = 0;
   return;
 }
 
@@ -286,8 +286,8 @@ void __cdecl PhysicsGravityModifier_Shutdown(Physics_WorldId param_1)
 
 void __thiscall
 hknpModifier::manifoldProcessCallback
-          (hknpModifier *this,hknpSimulationThreadContext *param_1,hknpModifierSharedData *param_2,
-          hknpCdBodyBase *param_3,hknpCdBodyBase *param_4,hknpManifold *param_5)
+          (hknpModifier *this,hknpSimulationThreadContext *tl,hknpModifierSharedData *sharedData,
+          hknpCdBodyBase *cdBodyA,hknpCdBodyBase *cdBodyB,hknpManifold *manifold)
 
 {
   return;
@@ -298,11 +298,11 @@ hknpModifier::manifoldProcessCallback
 
 void __thiscall
 hknpModifier::manifoldDestroyedCallback
-          (hknpModifier *this,hknpSimulationThreadContext *param_1,hknpModifierSharedData *param_2,
-          hknpBodyId *param_3,hknpBodyId *param_4,
-          hkHandle<unsigned_int,4294967295,hknpShapeKeyDiscriminant> *param_5,
-          hkHandle<unsigned_int,4294967295,hknpShapeKeyDiscriminant> *param_6,
-          hknpManifoldCollisionCache *param_7)
+          (hknpModifier *this,hknpSimulationThreadContext *tl,hknpModifierSharedData *sharedData,
+          hknpBodyId *bodyIdA,hknpBodyId *bodyIdB,
+          hkHandle<unsigned_int,4294967295,hknpShapeKeyDiscriminant> *shapeKeyA,
+          hkHandle<unsigned_int,4294967295,hknpShapeKeyDiscriminant> *shapeKeyB,
+          hknpManifoldCollisionCache *cache)
 
 {
   return;
@@ -313,8 +313,8 @@ hknpModifier::manifoldDestroyedCallback
 
 void __thiscall
 hknpModifier::manifoldFullCastCallback
-          (hknpModifier *this,hknpSimulationThreadContext *param_1,hknpModifierSharedData *param_2,
-          hknpCdBody *param_3,hknpCdBody *param_4,ManifoldFullCastCallbackInput *param_5)
+          (hknpModifier *this,hknpSimulationThreadContext *tl,hknpModifierSharedData *sharedData,
+          hknpCdBody *cdBodyA,hknpCdBody *cdBodyB,ManifoldFullCastCallbackInput *input)
 
 {
   return;
@@ -325,10 +325,10 @@ hknpModifier::manifoldFullCastCallback
 
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-bool __cdecl PhysicsGravityModifier_IsInitialized(Physics_WorldId param_1)
+bool __cdecl PhysicsGravityModifier_IsInitialized(Physics_WorldId worldId)
 
 {
-  if (PHYSICS_WORLD_ID_COUNT < param_1) {
+  if (PHYSICS_WORLD_ID_COUNT < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsgravitymodifier.cpp"
                        ,0xaf,ASSERT_TYPE_ASSERT,
@@ -337,7 +337,7 @@ bool __cdecl PhysicsGravityModifier_IsInitialized(Physics_WorldId param_1)
                        "worldId not in [PHYSICS_WORLD_ID_FIRST, PHYSICS_WORLD_ID_COUNT]\n\t%i not in [%i, %i]"
                       );
   }
-  return s_physicsGravityModifierMotionCounts[(int)param_1] != 0;
+  return s_physicsGravityModifierMotionCounts[(int)worldId] != 0;
 }
 
 
@@ -345,13 +345,14 @@ bool __cdecl PhysicsGravityModifier_IsInitialized(Physics_WorldId param_1)
 
 int __thiscall
 hknpModifier::postCompositeQueryAabb
-          (hknpModifier *this,hknpSimulationThreadContext *param_1,hknpModifierSharedData *param_2,
-          hknpAabbQuery *param_3,hknpShapeQueryInfo *param_4,hknpShapeQueryInfo *param_5,
-          hkHandle<unsigned_int,4294967295,hknpShapeKeyDiscriminant> *param_6,int param_7,
-          int param_8)
+          (hknpModifier *this,hknpSimulationThreadContext *tl,hknpModifierSharedData *sharedData,
+          hknpAabbQuery *aabbQuery,hknpShapeQueryInfo *queryShapeInfo,
+          hknpShapeQueryInfo *targetShapeInfo,
+          hkHandle<unsigned_int,4294967295,hknpShapeKeyDiscriminant> *keys,int numKeys,
+          int maxNumKeys)
 
 {
-  return param_7;
+  return numKeys;
 }
 
 
@@ -361,13 +362,13 @@ hknpModifier::postCompositeQueryAabb
 
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-hknpModifier * __cdecl PhysicsGravityModifier_Create(Physics_WorldId param_1)
+hknpModifier * __cdecl PhysicsGravityModifier_Create(Physics_WorldId worldId)
 
 {
   hkMemoryRouter *phVar1;
   hknpModifier *phVar2;
   
-  if (PHYSICS_WORLD_ID_COUNT < param_1) {
+  if (PHYSICS_WORLD_ID_COUNT < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsgravitymodifier.cpp"
                        ,0xb7,ASSERT_TYPE_ASSERT,
@@ -382,7 +383,7 @@ hknpModifier * __cdecl PhysicsGravityModifier_Create(Physics_WorldId param_1)
   }
   phVar2 = (hknpModifier *)(**(code **)((longlong)*phVar1->m_heap + 8))(phVar1->m_heap,0x10);
   if (phVar2 != (hknpModifier *)0x0) {
-    *(Physics_WorldId *)(phVar2 + 1) = param_1;
+    *(Physics_WorldId *)(phVar2 + 1) = worldId;
     *phVar2 = (hknpModifier)&PhysicsGravityModifier::_vftable_;
     return phVar2;
   }
@@ -396,9 +397,9 @@ hknpModifier * __cdecl PhysicsGravityModifier_Create(Physics_WorldId param_1)
 
 void __thiscall
 hknpModifier::postContactJacobianSetup
-          (hknpModifier *this,hknpSimulationThreadContext *param_1,hknpSolverInfo *param_2,
-          hknpCdBodyBase *param_3,hknpCdBodyBase *param_4,hknpManifoldCollisionCache *param_5,
-          hknpManifold *param_6,hknpStreamContactJacobian *param_7)
+          (hknpModifier *this,hknpSimulationThreadContext *tl,hknpSolverInfo *solverInfo,
+          hknpCdBodyBase *cdBodyA,hknpCdBodyBase *cdBodyB,hknpManifoldCollisionCache *cache,
+          hknpManifold *manifold,hknpStreamContactJacobian *jacobian)
 
 {
   return;
@@ -409,9 +410,9 @@ hknpModifier::postContactJacobianSetup
 
 void __thiscall
 hknpModifier::postContactJacobianReused
-          (hknpModifier *this,hknpSimulationThreadContext *param_1,hknpSolverInfo *param_2,
-          hknpCdBodyBase *param_3,hknpCdBodyBase *param_4,hknpManifoldCollisionCache *param_5,
-          hknpStreamContactJacobian *param_6)
+          (hknpModifier *this,hknpSimulationThreadContext *tl,hknpSolverInfo *solverInfo,
+          hknpCdBodyBase *cdBodyA,hknpCdBodyBase *cdBodyB,hknpManifoldCollisionCache *cache,
+          hknpStreamContactJacobian *jacobian)
 
 {
   return;
@@ -420,17 +421,17 @@ hknpModifier::postContactJacobianReused
 
 // 140EDAF10  PhysicsGravityModifier_Destroy  (physics/private/core/physicsgravitymodifier.cpp:197)
 
-void __cdecl PhysicsGravityModifier_Destroy(hknpModifier *param_1)
+void __cdecl PhysicsGravityModifier_Destroy(hknpModifier *modifier)
 
 {
-  if (param_1 == (hknpModifier *)0x0) {
+  if (modifier == (hknpModifier *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsgravitymodifier.cpp"
                        ,0xc6,ASSERT_TYPE_ASSERT,"( modifier ) != ( nullptr )","%s != %s\n\t%p, %p");
   }
                     /* WARNING: Could not recover jumptable at 0x000140edaf7a. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)*param_1)(param_1,1);
+  (**(code **)*modifier)(modifier,1);
   return;
 }
 
@@ -439,8 +440,8 @@ void __cdecl PhysicsGravityModifier_Destroy(hknpModifier *param_1)
 
 void __thiscall
 hknpModifier::postContactSolve
-          (hknpModifier *this,hknpSimulationThreadContext *param_1,
-          ContactSolverCallbackInput *param_2,hkVector4f *param_3,float param_4)
+          (hknpModifier *this,hknpSimulationThreadContext *tl,ContactSolverCallbackInput *input,
+          hkVector4f *contactImpulses,float frictionFactor)
 
 {
   return;
@@ -451,10 +452,10 @@ hknpModifier::postContactSolve
 
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-void __cdecl PhysicsGravityModifier_ClearCache(Physics_WorldId param_1)
+void __cdecl PhysicsGravityModifier_ClearCache(Physics_WorldId worldId)
 
 {
-  if (PHYSICS_WORLD_ID_COUNT < param_1) {
+  if (PHYSICS_WORLD_ID_COUNT < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsgravitymodifier.cpp"
                        ,0xd1,ASSERT_TYPE_ASSERT,
@@ -463,14 +464,14 @@ void __cdecl PhysicsGravityModifier_ClearCache(Physics_WorldId param_1)
                        "worldId not in [PHYSICS_WORLD_ID_FIRST, PHYSICS_WORLD_ID_COUNT]\n\t%i not in [%i, %i]"
                       );
   }
-  if (s_physicsGravityModifierMotionEntryValids[(int)param_1] == (bool *)0x0) {
+  if (s_physicsGravityModifierMotionEntryValids[(int)worldId] == (bool *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsgravitymodifier.cpp"
                        ,0xd4,ASSERT_TYPE_ASSERT,"( entryValids ) != ( nullptr )",
                        "%s != %s\n\t%p, %p");
   }
-  memset(s_physicsGravityModifierMotionEntryValids[(int)param_1],0,
-         (ulonglong)s_physicsGravityModifierMotionCounts[(int)param_1]);
+  memset(s_physicsGravityModifierMotionEntryValids[(int)worldId],0,
+         (ulonglong)s_physicsGravityModifierMotionCounts[(int)worldId]);
   return;
 }
 
@@ -479,8 +480,8 @@ void __cdecl PhysicsGravityModifier_ClearCache(Physics_WorldId param_1)
 
 void __thiscall
 hknpModifier::postContactImpulseClipped
-          (hknpModifier *this,hknpSimulationThreadContext *param_1,
-          ContactSolverCallbackInput *param_2,float *param_3,float *param_4)
+          (hknpModifier *this,hknpSimulationThreadContext *tl,ContactSolverCallbackInput *input,
+          float *sumContactImpulseUnclipped,float *sumContactImpulseClipped)
 
 {
   return;
@@ -491,8 +492,8 @@ hknpModifier::postContactImpulseClipped
 
 void __thiscall
 hknpModifier::preConstraintJacobianSetup
-          (hknpModifier *this,hknpSimulationThreadContext *param_1,hknpConstraint *param_2,
-          hkVector4f *param_3,hkVector4f *param_4)
+          (hknpModifier *this,hknpSimulationThreadContext *tl,hknpConstraint *constraintIn,
+          hkVector4f *invMassFactorAInOut,hkVector4f *invMassFactorBInOut)
 
 {
   return;
@@ -521,7 +522,7 @@ hknpModifier::preConstraintJacobianSetup
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 void __cdecl
-PhysicsGravityModifier_SetGravityScalar(Physics_WorldId param_1,uint param_2,float param_3)
+PhysicsGravityModifier_SetGravityScalar(Physics_WorldId worldId,uint motionId,float scalar)
 
 {
   undefined1 auVar1 [16];
@@ -536,10 +537,10 @@ PhysicsGravityModifier_SetGravityScalar(Physics_WorldId param_1,uint param_2,flo
   undefined1 auVar9 [64];
   
   auVar8._4_60_ = in_register_00001284;
-  auVar8._0_4_ = param_3;
+  auVar8._0_4_ = scalar;
   auVar9 = ZEXT1664(auVar8._0_16_);
-  uVar7 = (ulonglong)param_2;
-  if (s_physicsGravityModifierMotionCounts[(int)param_1] <= param_2) {
+  uVar7 = (ulonglong)motionId;
+  if (s_physicsGravityModifierMotionCounts[(int)worldId] <= motionId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsgravitymodifier.cpp"
                        ,0xdf,ASSERT_TYPE_ASSERT,
@@ -548,21 +549,21 @@ PhysicsGravityModifier_SetGravityScalar(Physics_WorldId param_1,uint param_2,flo
                        "motionId doesn\'t index s_physicsGravityModifierMotionCounts[worldId]\n\t%i not in [0, %i)"
                       );
   }
-  pvVar2 = s_physicsGravityModifierMotionGravityVectors[(int)param_1];
+  pvVar2 = s_physicsGravityModifierMotionGravityVectors[(int)worldId];
   if (pvVar2 == (vec3_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsgravitymodifier.cpp"
                        ,0xe2,ASSERT_TYPE_ASSERT,"( gravityVectors ) != ( nullptr )",
                        "%s != %s\n\t%p, %p");
   }
-  pfVar3 = s_physicsGravityModifierMotionGravityScalars[(int)param_1];
+  pfVar3 = s_physicsGravityModifierMotionGravityScalars[(int)worldId];
   if (pfVar3 == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsgravitymodifier.cpp"
                        ,0xe5,ASSERT_TYPE_ASSERT,"( gravityScalars ) != ( nullptr )",
                        "%s != %s\n\t%p, %p");
   }
-  pbVar4 = s_physicsGravityModifierMotionEntryValids[(int)param_1];
+  pbVar4 = s_physicsGravityModifierMotionEntryValids[(int)worldId];
   if (pbVar4 == (bool *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsgravitymodifier.cpp"
@@ -576,14 +577,14 @@ PhysicsGravityModifier_SetGravityScalar(Physics_WorldId param_1,uint param_2,flo
                          ,0x2a,ASSERT_TYPE_ASSERT,"(g_physicsInitialized)",
                          "%s\n\tPhysics: Trying to Get Gravity when system is not initialized");
     }
-    if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+    if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                          ,0x2b,ASSERT_TYPE_ASSERT,
                          "(worldId >= PHYSICS_WORLD_ID_FIRST && worldId <= PHYSICS_WORLD_ID_LAST)",
                          "%s\n\tPhysics: Trying to Get Gravity with invalid world index %i");
     }
-    pHVar6 = HavokPhysics_GetConstWorld(param_1);
+    pHVar6 = HavokPhysics_GetConstWorld(worldId);
     auVar1 = *(undefined1 (*) [16])(pHVar6->world->m_gravity).m_quad.m128_f32;
     pvVar2[uVar7].v[0] = auVar1._0_4_ * 32.0;
     auVar5 = vshufps_avx(auVar1,auVar1,0x55);
@@ -605,8 +606,8 @@ PhysicsGravityModifier_SetGravityScalar(Physics_WorldId param_1,uint param_2,flo
 
 void __thiscall
 hknpModifier::postConstraintExport
-          (hknpModifier *this,hknpSimulationThreadContext *param_1,
-          ConstraintSolverCallbackInput *param_2,hkpSolverResults *param_3)
+          (hknpModifier *this,hknpSimulationThreadContext *tl,ConstraintSolverCallbackInput *input,
+          hkpSolverResults *solverResults)
 
 {
   return;
@@ -619,8 +620,8 @@ hknpModifier::postConstraintExport
 
 void __thiscall
 hknpModifier::postParticlesCollidedWithBodies
-          (hknpModifier *this,hknpParticleSimulationThreadContext *param_1,
-          hknpParticlesCollider *param_2,hkArrayView<int> *param_3)
+          (hknpModifier *this,hknpParticleSimulationThreadContext *tl,
+          hknpParticlesCollider *particlesCollider,hkArrayView<int> *particlesCollided)
 
 {
   return;
@@ -633,8 +634,9 @@ hknpModifier::postParticlesCollidedWithBodies
 
 void __thiscall
 hknpModifier::postParticlesCollidedWithParticles
-          (hknpModifier *this,hknpParticleSimulationThreadContext *param_1,
-          hknpParticlesCollider *param_2,hkArrayView<hknpParticleCollisionPair> *param_3)
+          (hknpModifier *this,hknpParticleSimulationThreadContext *tl,
+          hknpParticlesCollider *particlesCollider,
+          hkArrayView<hknpParticleCollisionPair> *particlesCollided)
 
 {
   return;
@@ -645,15 +647,16 @@ hknpModifier::postParticlesCollidedWithParticles
 
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-void __cdecl PhysicsGravityModifier_SetGravity(Physics_WorldId param_1,uint param_2,vec3_t *param_3)
+void __cdecl
+PhysicsGravityModifier_SetGravity(Physics_WorldId worldId,uint motionId,vec3_t *gravity)
 
 {
   vec3_t *pvVar1;
   bool *pbVar2;
   ulonglong uVar3;
   
-  uVar3 = (ulonglong)param_2;
-  if (s_physicsGravityModifierMotionCounts[(int)param_1] <= param_2) {
+  uVar3 = (ulonglong)motionId;
+  if (s_physicsGravityModifierMotionCounts[(int)worldId] <= motionId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsgravitymodifier.cpp"
                        ,0xfc,ASSERT_TYPE_ASSERT,
@@ -662,20 +665,20 @@ void __cdecl PhysicsGravityModifier_SetGravity(Physics_WorldId param_1,uint para
                        "motionId doesn\'t index s_physicsGravityModifierMotionCounts[worldId]\n\t%i not in [0, %i)"
                       );
   }
-  pvVar1 = s_physicsGravityModifierMotionGravityVectors[(int)param_1];
+  pvVar1 = s_physicsGravityModifierMotionGravityVectors[(int)worldId];
   if (pvVar1 == (vec3_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsgravitymodifier.cpp"
                        ,0xff,ASSERT_TYPE_ASSERT,"( gravityVectors ) != ( nullptr )",
                        "%s != %s\n\t%p, %p");
   }
-  if (s_physicsGravityModifierMotionGravityScalars[(int)param_1] == (float *)0x0) {
+  if (s_physicsGravityModifierMotionGravityScalars[(int)worldId] == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsgravitymodifier.cpp"
                        ,0x102,ASSERT_TYPE_ASSERT,"( gravityScalars ) != ( nullptr )",
                        "%s != %s\n\t%p, %p");
   }
-  pbVar2 = s_physicsGravityModifierMotionEntryValids[(int)param_1];
+  pbVar2 = s_physicsGravityModifierMotionEntryValids[(int)worldId];
   if (pbVar2 == (bool *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsgravitymodifier.cpp"
@@ -683,12 +686,12 @@ void __cdecl PhysicsGravityModifier_SetGravity(Physics_WorldId param_1,uint para
                        "%s != %s\n\t%p, %p");
   }
   if (pbVar2[uVar3] == false) {
-    s_physicsGravityModifierMotionGravityScalars[(int)param_1][uVar3] = 1.0;
+    s_physicsGravityModifierMotionGravityScalars[(int)worldId][uVar3] = 1.0;
     pbVar2[uVar3] = true;
   }
-  pvVar1[uVar3].v[0] = param_3->v[0];
-  *(float *)((longlong)pvVar1 + uVar3 * 0xc + 4) = param_3->v[1];
-  *(float *)((longlong)pvVar1 + uVar3 * 0xc + 8) = param_3->v[2];
+  pvVar1[uVar3].v[0] = gravity->v[0];
+  *(float *)((longlong)pvVar1 + uVar3 * 0xc + 4) = gravity->v[1];
+  *(float *)((longlong)pvVar1 + uVar3 * 0xc + 8) = gravity->v[2];
   return;
 }
 
@@ -699,8 +702,9 @@ void __cdecl PhysicsGravityModifier_SetGravity(Physics_WorldId param_1,uint para
 
 void __thiscall
 hknpModifier::postParticleBodyImpulseApplied
-          (hknpModifier *this,hknpParticleSimulationThreadContext *param_1,
-          hknpParticlesCollider *param_2,int param_3,hkArrayView<hknpParticleBodyContact> *param_4)
+          (hknpModifier *this,hknpParticleSimulationThreadContext *tl,
+          hknpParticlesCollider *particlesCollider,int particleIndex,
+          hkArrayView<hknpParticleBodyContact> *contacts)
 
 {
   return;
@@ -713,8 +717,8 @@ hknpModifier::postParticleBodyImpulseApplied
 
 void __thiscall
 hknpModifier::postParticleParticleImpulseApplied
-          (hknpModifier *this,hknpParticleSimulationThreadContext *param_1,
-          hknpParticlesCollider *param_2,hknpParticleParticleContact *param_3)
+          (hknpModifier *this,hknpParticleSimulationThreadContext *tl,
+          hknpParticlesCollider *particlesCollider,hknpParticleParticleContact *hit)
 
 {
   return;
@@ -727,8 +731,8 @@ hknpModifier::postParticleParticleImpulseApplied
 
 void __thiscall
 hknpModifier::postParticlesExitedBroadPhase
-          (hknpModifier *this,hknpParticleSimulationThreadContext *param_1,
-          hknpParticlesCollider *param_2,hkArrayView<int> *param_3)
+          (hknpModifier *this,hknpParticleSimulationThreadContext *tl,
+          hknpParticlesCollider *particlesCollider,hkArrayView<int> *particleIndices)
 
 {
   return;
@@ -739,8 +743,8 @@ hknpModifier::postParticlesExitedBroadPhase
 
 void __thiscall
 hknpModifier::modifyMotionGravity
-          (hknpModifier *this,hknpSimulationThreadContext *param_1,hknpMotionId param_2,
-          hkVector4f *param_3)
+          (hknpModifier *this,hknpSimulationThreadContext *tl,hknpMotionId motionId,
+          hkVector4f *gravityInOut)
 
 {
   return;
@@ -749,7 +753,7 @@ hknpModifier::modifyMotionGravity
 
 // 140EDBDE0  PhysicsGravityModifier_Write  (physics/private/core/physicsgravitymodifier.cpp:280)
 
-void __cdecl PhysicsGravityModifier_Write(MemoryFile *param_1)
+void __cdecl PhysicsGravityModifier_Write(MemoryFile *memFile)
 
 {
   uint uVar1;
@@ -762,13 +766,13 @@ void __cdecl PhysicsGravityModifier_Write(MemoryFile *param_1)
   do {
     uVar1 = *puVar2;
     local_res10[0] = uVar1;
-    MemFile_WriteData(param_1,4,local_res10);
+    MemFile_WriteData(memFile,4,local_res10);
     if (uVar1 != 0) {
-      MemFile_WriteData(param_1,(ulonglong)uVar1 * 0xc,
+      MemFile_WriteData(memFile,(ulonglong)uVar1 * 0xc,
                         *(void **)((longlong)s_physicsGravityModifierMotionGravityVectors + lVar3));
-      MemFile_WriteData(param_1,(ulonglong)uVar1 * 4,
+      MemFile_WriteData(memFile,(ulonglong)uVar1 * 4,
                         *(void **)((longlong)s_physicsGravityModifierMotionGravityScalars + lVar3));
-      MemFile_WriteData(param_1,(ulonglong)uVar1,
+      MemFile_WriteData(memFile,(ulonglong)uVar1,
                         *(void **)((longlong)s_physicsGravityModifierMotionEntryValids + lVar3));
     }
     puVar2 = puVar2 + 1;
@@ -782,8 +786,8 @@ void __cdecl PhysicsGravityModifier_Write(MemoryFile *param_1)
 
 void __thiscall
 hknpModifier::modifyAirDensityAndVelocity
-          (hknpModifier *this,hknpSimulationThreadContext *param_1,hknpMotionId param_2,
-          hknpMotion *param_3,float *param_4,hkVector4f *param_5)
+          (hknpModifier *this,hknpSimulationThreadContext *tl,hknpMotionId motionId,
+          hknpMotion *motion,float *airDensityInOut,hkVector4f *airVelocityInOut)
 
 {
   return;
@@ -794,8 +798,8 @@ hknpModifier::modifyAirDensityAndVelocity
 
 void __thiscall
 hknpModifier::modifyMotionIntegration
-          (hknpModifier *this,hknpSimulationThreadContext *param_1,hknpMotionId param_2,
-          hknpMotion *param_3,Velocity *param_4)
+          (hknpModifier *this,hknpSimulationThreadContext *tl,hknpMotionId motionId,
+          hknpMotion *oldVelocityIn,Velocity *velocityInOut)
 
 {
   return;
@@ -804,33 +808,33 @@ hknpModifier::modifyMotionIntegration
 
 // 140EDB4E0  PhysicsGravityModifier_Load  (physics/private/core/physicsgravitymodifier.cpp:298)
 
-void __cdecl PhysicsGravityModifier_Load(SaveGame *param_1)
+void __cdecl PhysicsGravityModifier_Load(SaveGame *save)
 
 {
-  MemoryFile *pMVar1;
-  uint *puVar2;
-  longlong lVar3;
-  ulonglong uVar4;
+  MemoryFile *memFile;
+  uint *puVar1;
+  longlong lVar2;
+  ulonglong byteCount;
   uint local_res10 [2];
   
-  pMVar1 = &param_1->memFile;
-  puVar2 = s_physicsGravityModifierMotionCounts;
-  lVar3 = 0;
+  memFile = &save->memFile;
+  puVar1 = s_physicsGravityModifierMotionCounts;
+  lVar2 = 0;
   do {
-    MemFile_ReadData(pMVar1,4,local_res10);
-    *puVar2 = local_res10[0];
+    MemFile_ReadData(memFile,4,local_res10);
+    *puVar1 = local_res10[0];
     if (local_res10[0] != 0) {
-      uVar4 = (ulonglong)local_res10[0];
-      MemFile_ReadData(pMVar1,(ulonglong)local_res10[0] * 0xc,
-                       *(void **)((longlong)s_physicsGravityModifierMotionGravityVectors + lVar3));
-      MemFile_ReadData(pMVar1,uVar4 * 4,
-                       *(void **)((longlong)s_physicsGravityModifierMotionGravityScalars + lVar3));
-      MemFile_ReadData(pMVar1,uVar4,
-                       *(void **)((longlong)s_physicsGravityModifierMotionEntryValids + lVar3));
+      byteCount = (ulonglong)local_res10[0];
+      MemFile_ReadData(memFile,(ulonglong)local_res10[0] * 0xc,
+                       *(void **)((longlong)s_physicsGravityModifierMotionGravityVectors + lVar2));
+      MemFile_ReadData(memFile,byteCount * 4,
+                       *(void **)((longlong)s_physicsGravityModifierMotionGravityScalars + lVar2));
+      MemFile_ReadData(memFile,byteCount,
+                       *(void **)((longlong)s_physicsGravityModifierMotionEntryValids + lVar2));
     }
-    puVar2 = puVar2 + 1;
-    lVar3 = lVar3 + 8;
-  } while ((longlong)puVar2 < 0x14b805a15);
+    puVar1 = puVar1 + 1;
+    lVar2 = lVar2 + 8;
+  } while ((longlong)puVar1 < 0x14b805a15);
   return;
 }
 

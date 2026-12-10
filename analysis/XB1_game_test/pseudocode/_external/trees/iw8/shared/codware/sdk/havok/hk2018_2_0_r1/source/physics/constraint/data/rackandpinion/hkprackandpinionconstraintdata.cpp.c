@@ -39,8 +39,10 @@ hkpRackAndPinionConstraintData::hkpRackAndPinionConstraintData(hkpRackAndPinionC
 
 void __thiscall
 hkpRackAndPinionConstraintData::setInWorldSpace
-          (hkpRackAndPinionConstraintData *this,hkTransformf *param_1,hkTransformf *param_2,
-          hkVector4f *param_3,hkVector4f *param_4,hkVector4f *param_5,float param_6,Type param_7)
+          (hkpRackAndPinionConstraintData *this,hkTransformf *bodyATransform,
+          hkTransformf *bodyBTransform,hkVector4f *pinionARotationPivot,
+          hkVector4f *pinionARotationAxis,hkVector4f *rackBShiftAxis,float pinionRadiusOrScrewPitch,
+          Type type)
 
 {
   undefined1 auVar1 [16];
@@ -71,10 +73,10 @@ hkpRackAndPinionConstraintData::setInWorldSpace
   
   auVar23._0_12_ = ZEXT812(0);
   auVar23._12_4_ = 0;
-  auVar1 = *(undefined1 (*) [16])(param_4->m_quad).m128_f32;
+  auVar1 = *(undefined1 (*) [16])(pinionARotationAxis->m_quad).m128_f32;
   auVar7 = vpslldq_avx(auVar1,4);
   auVar22 = vpsrldq_avx(auVar7,4);
-  auVar7 = *(undefined1 (*) [16])(param_5->m_quad).m128_f32;
+  auVar7 = *(undefined1 (*) [16])(rackBShiftAxis->m_quad).m128_f32;
   auVar10 = vshufps_avx(auVar22,auVar22,0xce);
   auVar8 = vdpps_avx(auVar1,auVar1,0x3f);
   auVar2 = vpinsrw_avx((undefined1  [16])0x0,0x8000,1);
@@ -109,7 +111,7 @@ hkpRackAndPinionConstraintData::setInWorldSpace
   auVar12._4_4_ = auVar8._4_4_ ^ uVar4;
   auVar12._8_4_ = auVar8._8_4_ ^ uVar5;
   auVar12._12_4_ = auVar8._12_4_ ^ uVar6;
-  auVar8 = *(undefined1 (*) [16])&param_1->m_rotation;
+  auVar8 = *(undefined1 (*) [16])&bodyATransform->m_rotation;
   auVar22 = vblendvps_avx(auVar12,auVar19,auVar10);
   auVar12 = vdpps_avx(auVar2,auVar2,0x7f);
   auVar10 = vrsqrtps_avx(auVar12);
@@ -144,8 +146,8 @@ hkpRackAndPinionConstraintData::setInWorldSpace
   auVar10._8_4_ = fVar16 * auVar2._8_4_ * fVar16;
   auVar10._12_4_ = fVar17 * auVar2._12_4_ * fVar17;
   auVar9 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatThree,auVar10);
-  auVar2 = *(undefined1 (*) [16])&(param_1->m_rotation).field_0x20;
-  auVar10 = *(undefined1 (*) [16])&(param_1->m_rotation).field_0x10;
+  auVar2 = *(undefined1 (*) [16])&(bodyATransform->m_rotation).field_0x20;
+  auVar10 = *(undefined1 (*) [16])&(bodyATransform->m_rotation).field_0x10;
   auVar25._0_4_ =
        (float)(~auVar12._0_4_ & (uint)(auVar9._0_4_ * fVar11 * (float)0x3f000000)) * auVar22._0_4_;
   auVar25._4_4_ =
@@ -194,9 +196,9 @@ hkpRackAndPinionConstraintData::setInWorldSpace
   auVar2 = vdpps_avx(auVar2,auVar9,0x74);
   *(undefined1 (*) [16])&(this->m_atoms).m_transforms.m_transformA.m_rotation.field_0x20 =
        auVar1 | auVar8 | auVar2;
-  auVar1 = *(undefined1 (*) [16])&param_2->m_rotation;
-  auVar8 = *(undefined1 (*) [16])&(param_2->m_rotation).field_0x10;
-  auVar2 = *(undefined1 (*) [16])&(param_2->m_rotation).field_0x20;
+  auVar1 = *(undefined1 (*) [16])&bodyBTransform->m_rotation;
+  auVar8 = *(undefined1 (*) [16])&(bodyBTransform->m_rotation).field_0x10;
+  auVar2 = *(undefined1 (*) [16])&(bodyBTransform->m_rotation).field_0x20;
   auVar10 = vdpps_avx(auVar8,auVar7,0x72);
   auVar22 = vdpps_avx(auVar1,auVar7,0x71);
   auVar7 = vdpps_avx(auVar2,auVar7,0x74);
@@ -213,11 +215,13 @@ hkpRackAndPinionConstraintData::setInWorldSpace
   *(undefined1 (*) [16])&(this->m_atoms).m_transforms.m_transformB.m_rotation.field_0x20 =
        auVar7 | auVar1 | auVar8;
   hkVector4f::setTransformedInversePos
-            (&(this->m_atoms).m_transforms.m_transformA.m_translation,param_1,param_3);
+            (&(this->m_atoms).m_transforms.m_transformA.m_translation,bodyATransform,
+             pinionARotationPivot);
   hkVector4f::setTransformedInversePos
-            (&(this->m_atoms).m_transforms.m_transformB.m_translation,param_2,param_3);
-  (this->m_atoms).m_rackAndPinion.m_pinionRadiusOrScrewPitch = param_6;
-  (this->m_atoms).m_rackAndPinion.m_isScrew.m_bool = param_7 == TYPE_SCREW;
+            (&(this->m_atoms).m_transforms.m_transformB.m_translation,bodyBTransform,
+             pinionARotationPivot);
+  (this->m_atoms).m_rackAndPinion.m_pinionRadiusOrScrewPitch = pinionRadiusOrScrewPitch;
+  (this->m_atoms).m_rackAndPinion.m_isScrew.m_bool = type == TYPE_SCREW;
   return;
 }
 
@@ -229,8 +233,9 @@ hkpRackAndPinionConstraintData::setInWorldSpace
 
 void __thiscall
 hkpRackAndPinionConstraintData::setInBodySpace
-          (hkpRackAndPinionConstraintData *this,hkVector4f *param_1,hkVector4f *param_2,
-          hkVector4f *param_3,hkVector4f *param_4,float param_5,Type param_6)
+          (hkpRackAndPinionConstraintData *this,hkVector4f *pinionARotationPivotInA,
+          hkVector4f *pinionARotationPivotInB,hkVector4f *pinionARotationAxisInA,
+          hkVector4f *rackBShiftAxisInB,float pinionRadiusOrScrewPitch,Type type)
 
 {
   uint uVar1;
@@ -256,13 +261,15 @@ hkpRackAndPinionConstraintData::setInBodySpace
   undefined1 auVar21 [16];
   undefined1 auVar22 [16];
   
-  uVar5 = (param_3->m_quad).m128_u64[1];
-  *(ulong64 *)&(this->m_atoms).m_transforms.m_transformA.m_rotation = (param_3->m_quad).m128_u64[0];
+  uVar5 = (pinionARotationAxisInA->m_quad).m128_u64[1];
+  *(ulong64 *)&(this->m_atoms).m_transforms.m_transformA.m_rotation =
+       (pinionARotationAxisInA->m_quad).m128_u64[0];
   *(ulong64 *)&(this->m_atoms).m_transforms.m_transformA.m_rotation.field_0x8 = uVar5;
   auVar22._0_12_ = ZEXT812(0);
   auVar22._12_4_ = 0;
-  uVar5 = (param_4->m_quad).m128_u64[1];
-  *(ulong64 *)&(this->m_atoms).m_transforms.m_transformB.m_rotation = (param_4->m_quad).m128_u64[0];
+  uVar5 = (rackBShiftAxisInB->m_quad).m128_u64[1];
+  *(ulong64 *)&(this->m_atoms).m_transforms.m_transformB.m_rotation =
+       (rackBShiftAxisInB->m_quad).m128_u64[0];
   *(ulong64 *)&(this->m_atoms).m_transforms.m_transformB.m_rotation.field_0x8 = uVar5;
   auVar10 = *(undefined1 (*) [16])&(this->m_atoms).m_transforms.m_transformA.m_rotation;
   auVar7 = vpslldq_avx(auVar10,4);
@@ -379,16 +386,16 @@ hkpRackAndPinionConstraintData::setInBodySpace
   auVar10 = vsubps_avx(auVar11,auVar15);
   auVar10 = vshufps_avx(auVar10,auVar10,0xc9);
   *(undefined1 (*) [16])&(this->m_atoms).m_transforms.m_transformB.m_rotation.field_0x20 = auVar10;
-  uVar5 = (param_1->m_quad).m128_u64[1];
+  uVar5 = (pinionARotationPivotInA->m_quad).m128_u64[1];
   (this->m_atoms).m_transforms.m_transformA.m_translation.m_quad.m128_u64[0] =
-       (param_1->m_quad).m128_u64[0];
+       (pinionARotationPivotInA->m_quad).m128_u64[0];
   (this->m_atoms).m_transforms.m_transformA.m_translation.m_quad.m128_u64[1] = uVar5;
-  uVar5 = (param_2->m_quad).m128_u64[0];
-  uVar6 = (param_2->m_quad).m128_u64[1];
-  (this->m_atoms).m_rackAndPinion.m_pinionRadiusOrScrewPitch = param_5;
+  uVar5 = (pinionARotationPivotInB->m_quad).m128_u64[0];
+  uVar6 = (pinionARotationPivotInB->m_quad).m128_u64[1];
+  (this->m_atoms).m_rackAndPinion.m_pinionRadiusOrScrewPitch = pinionRadiusOrScrewPitch;
   (this->m_atoms).m_transforms.m_transformB.m_translation.m_quad.m128_u64[0] = uVar5;
   (this->m_atoms).m_transforms.m_transformB.m_translation.m_quad.m128_u64[1] = uVar6;
-  (this->m_atoms).m_rackAndPinion.m_isScrew.m_bool = param_6 == TYPE_SCREW;
+  (this->m_atoms).m_rackAndPinion.m_isScrew.m_bool = type == TYPE_SCREW;
   return;
 }
 
@@ -430,10 +437,10 @@ int __thiscall hkpRackAndPinionConstraintData::getType(hkpRackAndPinionConstrain
 
 void __thiscall
 hkpRackAndPinionConstraintData::getConstraintInfo
-          (hkpRackAndPinionConstraintData *this,ConstraintInfo *param_1)
+          (hkpRackAndPinionConstraintData *this,ConstraintInfo *infoOut)
 
 {
-  hkpConstraintData::getConstraintInfoUtil((hkpConstraintAtom *)&this->m_atoms,0xa0,param_1);
+  hkpConstraintData::getConstraintInfoUtil((hkpConstraintAtom *)&this->m_atoms,0xa0,infoOut);
   return;
 }
 
@@ -442,11 +449,11 @@ hkpRackAndPinionConstraintData::getConstraintInfo
 
 void __thiscall
 hkpRackAndPinionConstraintData::getRuntimeInfo
-          (hkpRackAndPinionConstraintData *this,hkBool param_1,RuntimeInfo *param_2)
+          (hkpRackAndPinionConstraintData *this,hkBool wantRuntime,RuntimeInfo *infoOut)
 
 {
-  param_2->m_numSolverResults = 1;
-  param_2->m_sizeOfExternalRuntime = 0x14;
+  infoOut->m_numSolverResults = 1;
+  infoOut->m_sizeOfExternalRuntime = 0x14;
   return;
 }
 
@@ -455,15 +462,15 @@ hkpRackAndPinionConstraintData::getRuntimeInfo
 
 void __thiscall
 hkpRackAndPinionConstraintData::getAppliedLinearImpulse
-          (hkpRackAndPinionConstraintData *this,hkTransformf *param_1,hkTransformf *param_2,
-          hkpConstraintRuntime *param_3,hkVector4f *param_4)
+          (hkpRackAndPinionConstraintData *this,hkTransformf *worldFromBodyA,
+          hkTransformf *worldFromBodyB,hkpConstraintRuntime *runtime,hkVector4f *impulseOut)
 
 {
   __m128 _Var1;
   
   _Var1._0_12_ = ZEXT812(0);
   _Var1.m128_f32[3] = 0.0;
-  param_4->m_quad = _Var1;
+  impulseOut->m_quad = _Var1;
   return;
 }
 
@@ -472,8 +479,8 @@ hkpRackAndPinionConstraintData::getAppliedLinearImpulse
 
 void __thiscall
 hkpRackAndPinionConstraintData::getAppliedImpulsesInSolverSpace
-          (hkpRackAndPinionConstraintData *this,hkpConstraintRuntime *param_1,
-          AppliedImpulses *param_2)
+          (hkpRackAndPinionConstraintData *this,hkpConstraintRuntime *runtime,
+          AppliedImpulses *impulseOut)
 
 {
   undefined1 auVar1 [16];
@@ -482,13 +489,13 @@ hkpRackAndPinionConstraintData::getAppliedImpulsesInSolverSpace
   
   auVar1._0_12_ = ZEXT812(0);
   auVar1._12_4_ = 0;
-  param_2->m_homolitic = (Impulse)ZEXT1632(auVar1);
-  param_2->m_friction = (Impulse)ZEXT1632(auVar1);
-  param_2->m_motor = (Impulse)ZEXT1632(auVar1);
-  param_2->m_limit = (Impulse)ZEXT1632(auVar1);
+  impulseOut->m_homolitic = (Impulse)ZEXT1632(auVar1);
+  impulseOut->m_friction = (Impulse)ZEXT1632(auVar1);
+  impulseOut->m_motor = (Impulse)ZEXT1632(auVar1);
+  impulseOut->m_limit = (Impulse)ZEXT1632(auVar1);
   hkpConstraintDataUtils::getSolverImpulsesInSolverSpaceFromAtom
-            ((hkpConstraintAtom *)&(this->m_atoms).m_rackAndPinion,(hkpSolverResults *)param_1,
-             param_2,local_res10,local_res8);
+            ((hkpConstraintAtom *)&(this->m_atoms).m_rackAndPinion,(hkpSolverResults *)runtime,
+             impulseOut,local_res10,local_res8);
   return;
 }
 

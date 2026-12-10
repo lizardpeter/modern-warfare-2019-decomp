@@ -3,18 +3,18 @@
 // 143591DC0  bdThread  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdthread/bdthread.cpp:21)
 
 bdThread * __thiscall
-bdThread::bdThread(bdThread *this,bdRunnable *param_1,int param_2,uint param_3,int param_4)
+bdThread::bdThread(bdThread *this,bdRunnable *runnable,int priority,uint stackSize,int coreAffinity)
 
 {
-  this->m_runnable = param_1;
+  this->m_runnable = runnable;
   (this->m_threadArgs).m_args = (void *)0x0;
   (this->m_threadArgs).m_runnable = (bdRunnable *)0x0;
   (this->m_threadArgs).m_thread = (bdThread *)0x0;
-  this->m_coreAffinity = param_4;
+  this->m_coreAffinity = coreAffinity;
   (this->m_threadArgs).m_runnable = this->m_runnable;
   this->m_isRunning = false;
-  this->m_stackSize = param_3;
-  this->m_startPriority = param_2;
+  this->m_stackSize = stackSize;
+  this->m_startPriority = priority;
   this->m_stackPointer = (void *)0x0;
   (this->m_threadArgs).m_thread = this;
   return this;
@@ -26,11 +26,11 @@ bdThread::bdThread(bdThread *this,bdRunnable *param_1,int param_2,uint param_3,i
 void __thiscall bdThread::~bdThread(bdThread *this)
 
 {
-  void *pvVar1;
+  void *p;
   
-  pvVar1 = (this->m_threadArgs).m_args;
-  if (pvVar1 != (void *)0x0) {
-    bdMemory::deallocate(pvVar1);
+  p = (this->m_threadArgs).m_args;
+  if (p != (void *)0x0) {
+    bdMemory::deallocate(p);
   }
   if (this->m_stackPointer != (void *)0x0) {
     bdMemory::alignedDeallocate(this->m_stackPointer);
@@ -43,7 +43,7 @@ void __thiscall bdThread::~bdThread(bdThread *this)
 
 // 143591FE0  start  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdthread/bdthread.cpp:46)
 
-bool __thiscall bdThread::start(bdThread *this,void *param_1,ulong64 param_2,char *param_3)
+bool __thiscall bdThread::start(bdThread *this,void *args,ulong64 size,char *threadName)
 
 {
   bool bVar1;
@@ -59,10 +59,10 @@ bool __thiscall bdThread::start(bdThread *this,void *param_1,ulong64 param_2,cha
   }
   (this->m_threadArgs).m_args = (void *)0x0;
   if (bVar1) {
-    if (param_2 != 0) {
-      pvVar2 = bdMemory::allocate(param_2);
+    if (size != 0) {
+      pvVar2 = bdMemory::allocate(size);
       (this->m_threadArgs).m_args = pvVar2;
-      memcpy(pvVar2,param_1,param_2);
+      memcpy(pvVar2,args,size);
       this_00 = this->m_runnable;
     }
     this->m_isRunning = true;
@@ -71,10 +71,10 @@ bool __thiscall bdThread::start(bdThread *this,void *param_1,ulong64 param_2,cha
     this->m_stackPointer = pvVar2;
     bVar1 = bdPlatformThread::createThread
                       (threadProc,&this->m_threadArgs,&this->m_handle,this->m_startPriority,
-                       this->m_stackSize,pvVar2,this->m_coreAffinity,param_3);
+                       this->m_stackSize,pvVar2,this->m_coreAffinity,threadName);
     if (((bVar1) &&
         (bVar1 = bdPlatformThread::startThread(&this->m_handle,&this->m_threadArgs,0x18), bVar1)) &&
-       (bVar1 = bdPlatformThread::nameThread(&this->m_handle,param_3), bVar1)) {
+       (bVar1 = bdPlatformThread::nameThread(&this->m_handle,threadName), bVar1)) {
       return true;
     }
   }
@@ -84,12 +84,12 @@ bool __thiscall bdThread::start(bdThread *this,void *param_1,ulong64 param_2,cha
 
 // 143591F70  getThreadName  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdthread/bdthread.cpp:74)
 
-bool __thiscall bdThread::getThreadName(bdThread *this,char *param_1)
+bool __thiscall bdThread::getThreadName(bdThread *this,char *threadName)
 
 {
   bool bVar1;
   
-  bVar1 = bdPlatformThread::getThreadName(&this->m_handle,param_1);
+  bVar1 = bdPlatformThread::getThreadName(&this->m_handle,threadName);
   return bVar1;
 }
 
@@ -111,12 +111,12 @@ void __thiscall bdThread::stop(bdThread *this)
 void __thiscall bdThread::join(bdThread *this)
 
 {
-  void *pvVar1;
+  void *p;
   
   bdPlatformThread::joinThread(&this->m_handle);
-  pvVar1 = (this->m_threadArgs).m_args;
-  if (pvVar1 != (void *)0x0) {
-    bdMemory::deallocate(pvVar1);
+  p = (this->m_threadArgs).m_args;
+  if (p != (void *)0x0) {
+    bdMemory::deallocate(p);
     (this->m_threadArgs).m_args = (void *)0x0;
   }
   return;
@@ -128,14 +128,14 @@ void __thiscall bdThread::join(bdThread *this)
 void __thiscall bdThread::cancel(bdThread *this)
 
 {
-  void *pvVar1;
+  void *p;
   
   if (this->m_isRunning != false) {
     bdPlatformThread::cancelThread(&this->m_handle);
   }
-  pvVar1 = (this->m_threadArgs).m_args;
-  if (pvVar1 != (void *)0x0) {
-    bdMemory::deallocate(pvVar1);
+  p = (this->m_threadArgs).m_args;
+  if (p != (void *)0x0) {
+    bdMemory::deallocate(p);
     (this->m_threadArgs).m_args = (void *)0x0;
   }
   return;
@@ -149,11 +149,11 @@ void __thiscall bdThread::cancel(bdThread *this)
 void __thiscall bdThread::cleanup(bdThread *this)
 
 {
-  void *pvVar1;
+  void *p;
   
-  pvVar1 = (this->m_threadArgs).m_args;
-  if (pvVar1 != (void *)0x0) {
-    bdMemory::deallocate(pvVar1);
+  p = (this->m_threadArgs).m_args;
+  if (p != (void *)0x0) {
+    bdMemory::deallocate(p);
     (this->m_threadArgs).m_args = (void *)0x0;
   }
   if (this->m_stackPointer != (void *)0x0) {
@@ -168,10 +168,10 @@ void __thiscall bdThread::cleanup(bdThread *this)
 
 // 143591FD0  setPriority  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdthread/bdthread.cpp:119)
 
-void __thiscall bdThread::setPriority(bdThread *this,int param_1)
+void __thiscall bdThread::setPriority(bdThread *this,int priority)
 
 {
-  bdPlatformThread::setPriority(&this->m_handle,param_1);
+  bdPlatformThread::setPriority(&this->m_handle,priority);
   return;
 }
 
@@ -227,14 +227,14 @@ void __thiscall bdThread::wakeupJoiningThread(bdThread *this)
 
 // 143592140  threadProc  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdthread/bdthread.cpp:154)
 
-int __cdecl bdThread::threadProc(bdThreadArgs *param_1)
+int __cdecl bdThread::threadProc(bdThreadArgs *args)
 
 {
-  uint uVar1;
+  uint ret;
   
-  uVar1 = (**(code **)(param_1->m_runnable->_padding_ + 8))(param_1->m_runnable,param_1->m_args);
-  param_1->m_thread->m_isRunning = false;
-  bdPlatformThread::threadExit(uVar1);
-  return uVar1;
+  ret = (**(code **)(args->m_runnable->_padding_ + 8))(args->m_runnable,args->m_args);
+  args->m_thread->m_isRunning = false;
+  bdPlatformThread::threadExit(ret);
+  return ret;
 }
 

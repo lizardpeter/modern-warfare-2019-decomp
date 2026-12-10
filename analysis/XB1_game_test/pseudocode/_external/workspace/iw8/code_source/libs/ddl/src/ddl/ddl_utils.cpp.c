@@ -2,7 +2,7 @@
 
 // 143798D40  DDL_DoesAssetExist  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_utils.cpp:125)
 
-bool __cdecl DDL::DDL_DoesAssetExist(char *param_1)
+bool __cdecl DDL::DDL_DoesAssetExist(char *fileName)
 
 {
   bool bVar1;
@@ -13,7 +13,7 @@ bool __cdecl DDL::DDL_DoesAssetExist(char *param_1)
      (pDVar2->f_doesAssetExist != (_func___cdecl_bool_char_ptr *)0x0)) {
                     /* WARNING: Could not recover jumptable at 0x000143798d64. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    bVar1 = (*pDVar2->f_doesAssetExist)(param_1);
+    bVar1 = (*pDVar2->f_doesAssetExist)(fileName);
     return bVar1;
   }
   return false;
@@ -22,7 +22,7 @@ bool __cdecl DDL::DDL_DoesAssetExist(char *param_1)
 
 // 143798EA0  DDL_GetAsset  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_utils.cpp:138)
 
-DDLFile * __cdecl DDL::DDL_GetAsset(char *param_1)
+DDLFile * __cdecl DDL::DDL_GetAsset(char *fileName)
 
 {
   DDLConfigParams *pDVar1;
@@ -33,7 +33,7 @@ DDLFile * __cdecl DDL::DDL_GetAsset(char *param_1)
      (pDVar1->f_getAsset != (_func___cdecl_DDLFile_ptr_char_ptr *)0x0)) {
                     /* WARNING: Could not recover jumptable at 0x000143798ec7. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    pDVar2 = (*pDVar1->f_getAsset)(param_1);
+    pDVar2 = (*pDVar1->f_getAsset)(fileName);
     return pDVar2;
   }
   return (DDLFile *)0x0;
@@ -42,7 +42,7 @@ DDLFile * __cdecl DDL::DDL_GetAsset(char *param_1)
 
 // 143798DC0  DDL_FileReadOpen  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_utils.cpp:151)
 
-int __cdecl DDL::DDL_FileReadOpen(char *param_1,char **param_2)
+int __cdecl DDL::DDL_FileReadOpen(char *path,char **buffer)
 
 {
   int iVar1;
@@ -53,7 +53,7 @@ int __cdecl DDL::DDL_FileReadOpen(char *param_1,char **param_2)
      (pDVar2->f_fileReadOpen != (_func___cdecl_int_char_ptr_char_ptr_ptr *)0x0)) {
                     /* WARNING: Could not recover jumptable at 0x000143798df3. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    iVar1 = (*pDVar2->f_fileReadOpen)(param_1,param_2);
+    iVar1 = (*pDVar2->f_fileReadOpen)(path,buffer);
     return iVar1;
   }
   return 0;
@@ -62,7 +62,7 @@ int __cdecl DDL::DDL_FileReadOpen(char *param_1,char **param_2)
 
 // 143798D80  DDL_FileReadFree  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_utils.cpp:164)
 
-void __cdecl DDL::DDL_FileReadFree(void *param_1)
+void __cdecl DDL::DDL_FileReadFree(void *buffer)
 
 {
   DDLConfigParams *pDVar1;
@@ -72,7 +72,7 @@ void __cdecl DDL::DDL_FileReadFree(void *param_1)
      (pDVar1->f_fileReadFree != (_func___cdecl_void_void_ptr *)0x0)) {
                     /* WARNING: Could not recover jumptable at 0x000143798da4. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    (*pDVar1->f_fileReadFree)(param_1);
+    (*pDVar1->f_fileReadFree)(buffer);
     return;
   }
   return;
@@ -81,7 +81,7 @@ void __cdecl DDL::DDL_FileReadFree(void *param_1)
 
 // 143798E60  DDL_FileWriteOpen  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_utils.cpp:175)
 
-_iobuf * __cdecl DDL::DDL_FileWriteOpen(char *param_1)
+_iobuf * __cdecl DDL::DDL_FileWriteOpen(char *fileName)
 
 {
   DDLConfigParams *pDVar1;
@@ -92,7 +92,7 @@ _iobuf * __cdecl DDL::DDL_FileWriteOpen(char *param_1)
      (pDVar1->f_fileWriteOpen != (_func___cdecl__iobuf_ptr_char_ptr *)0x0)) {
                     /* WARNING: Could not recover jumptable at 0x000143798e84. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    p_Var2 = (*pDVar1->f_fileWriteOpen)(param_1);
+    p_Var2 = (*pDVar1->f_fileWriteOpen)(fileName);
     return p_Var2;
   }
   return (_iobuf *)0x0;
@@ -101,7 +101,7 @@ _iobuf * __cdecl DDL::DDL_FileWriteOpen(char *param_1)
 
 // 143798E20  DDL_FileWriteClose  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_utils.cpp:188)
 
-void __cdecl DDL::DDL_FileWriteClose(_iobuf *param_1)
+void __cdecl DDL::DDL_FileWriteClose(_iobuf *fp)
 
 {
   DDLConfigParams *pDVar1;
@@ -111,7 +111,7 @@ void __cdecl DDL::DDL_FileWriteClose(_iobuf *param_1)
      (pDVar1->f_fileWriteClose != (_func___cdecl_void__iobuf_ptr *)0x0)) {
                     /* WARNING: Could not recover jumptable at 0x000143798e44. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    (*pDVar1->f_fileWriteClose)(param_1);
+    (*pDVar1->f_fileWriteClose)(fp);
     return;
   }
   return;
@@ -120,7 +120,7 @@ void __cdecl DDL::DDL_FileWriteClose(_iobuf *param_1)
 
 // 143798CF0  DDL_Alloc  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_utils.cpp:199)
 
-void * __cdecl DDL::DDL_Alloc(int param_1)
+void * __cdecl DDL::DDL_Alloc(int size)
 
 {
   DDLConfigParams *pDVar1;
@@ -131,7 +131,7 @@ void * __cdecl DDL::DDL_Alloc(int param_1)
   {
                     /* WARNING: Could not recover jumptable at 0x000143798d12. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    pvVar2 = (*pDVar1->f_alloc)(param_1);
+    pvVar2 = (*pDVar1->f_alloc)(size);
     return pvVar2;
   }
   return (void *)0x0;
@@ -140,54 +140,54 @@ void * __cdecl DDL::DDL_Alloc(int param_1)
 
 // 1437992C0  DDL_strlen  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_utils.cpp:216)
 
-int __cdecl DDL::DDL_strlen(char *param_1)
+int __cdecl DDL::DDL_strlen(char *s)
 
 {
   longlong lVar1;
   
-  if (param_1 == (char *)0x0) {
+  if (s == (char *)0x0) {
     return 0;
   }
   lVar1 = -1;
   do {
     lVar1 = lVar1 + 1;
-  } while (param_1[lVar1] != '\0');
+  } while (s[lVar1] != '\0');
   return (int)lVar1;
 }
 
 
 // 1437993A0  DDL_strncpy  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_utils.cpp:228)
 
-void __cdecl DDL::DDL_strncpy(char *param_1,ulong64 param_2,char *param_3,ulong64 param_4)
+void __cdecl DDL::DDL_strncpy(char *dest,ulong64 destsize,char *src,ulong64 count)
 
 {
   char cVar1;
   char *pcVar2;
   ulong64 uVar3;
   
-  if ((param_2 != 0) && (param_1 != (char *)0x0)) {
-    if ((param_3 != (char *)0x0) && (param_4 != 0)) {
-      uVar3 = param_4;
-      if (param_2 <= param_4) {
-        param_4 = param_2 - 1;
-        uVar3 = param_2;
+  if ((destsize != 0) && (dest != (char *)0x0)) {
+    if ((src != (char *)0x0) && (count != 0)) {
+      uVar3 = count;
+      if (destsize <= count) {
+        count = destsize - 1;
+        uVar3 = destsize;
       }
       if (uVar3 != 0) {
-        pcVar2 = param_3 + -1;
+        pcVar2 = src + -1;
         do {
           cVar1 = pcVar2[1];
           pcVar2 = pcVar2 + 1;
-          pcVar2[(longlong)(param_1 + (-1 - (longlong)(param_3 + -1)))] = cVar1;
+          pcVar2[(longlong)(dest + (-1 - (longlong)(src + -1)))] = cVar1;
           if (cVar1 == '\0') {
             return;
           }
           uVar3 = uVar3 - 1;
         } while (uVar3 != 0);
       }
-      param_1[param_4] = '\0';
+      dest[count] = '\0';
       return;
     }
-    *param_1 = '\0';
+    *dest = '\0';
   }
   return;
 }
@@ -195,28 +195,28 @@ void __cdecl DDL::DDL_strncpy(char *param_1,ulong64 param_2,char *param_3,ulong6
 
 // 1437991D0  DDL_strcpy  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_utils.cpp:259)
 
-void __cdecl DDL::DDL_strcpy(char *param_1,ulong64 param_2,char *param_3)
+void __cdecl DDL::DDL_strcpy(char *dest,ulong64 destsize,char *src)
 
 {
   longlong lVar1;
   char cVar2;
   char *pcVar3;
   
-  if ((param_2 != 0) && (param_1 != (char *)0x0)) {
-    if (param_3 == (char *)0x0) {
-      *param_1 = '\0';
+  if ((destsize != 0) && (dest != (char *)0x0)) {
+    if (src == (char *)0x0) {
+      *dest = '\0';
     }
     else {
-      lVar1 = param_2 - 1;
-      pcVar3 = param_3 + -1;
+      lVar1 = destsize - 1;
+      pcVar3 = src + -1;
       while( true ) {
         cVar2 = pcVar3[1];
         pcVar3 = pcVar3 + 1;
-        pcVar3[(longlong)(param_1 + (-1 - (longlong)(param_3 + -1)))] = cVar2;
+        pcVar3[(longlong)(dest + (-1 - (longlong)(src + -1)))] = cVar2;
         if (cVar2 == '\0') break;
-        param_2 = param_2 - 1;
-        if (param_2 == 0) {
-          param_1[lVar1] = '\0';
+        destsize = destsize - 1;
+        if (destsize == 0) {
+          dest[lVar1] = '\0';
           return;
         }
       }
@@ -228,7 +228,7 @@ void __cdecl DDL::DDL_strcpy(char *param_1,ulong64 param_2,char *param_3)
 
 // 1437990E0  DDL_strcat  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_utils.cpp:265)
 
-void __cdecl DDL::DDL_strcat(char *param_1,ulong64 param_2,char *param_3)
+void __cdecl DDL::DDL_strcat(char *dest,ulong64 destsize,char *src)
 
 {
   longlong lVar1;
@@ -237,28 +237,28 @@ void __cdecl DDL::DDL_strcat(char *param_1,ulong64 param_2,char *param_3)
   char *pcVar4;
   longlong lVar5;
   
-  if (param_1 == (char *)0x0) {
+  if (dest == (char *)0x0) {
     lVar5 = 0;
   }
   else {
     lVar5 = -1;
     do {
       lVar5 = lVar5 + 1;
-    } while (param_1[lVar5] != '\0');
+    } while (dest[lVar5] != '\0');
   }
-  pcVar2 = param_1 + (int)lVar5;
-  lVar5 = param_2 - (longlong)(int)lVar5;
+  pcVar2 = dest + (int)lVar5;
+  lVar5 = destsize - (longlong)(int)lVar5;
   if ((lVar5 != 0) && (pcVar2 != (char *)0x0)) {
-    if (param_3 == (char *)0x0) {
+    if (src == (char *)0x0) {
       *pcVar2 = '\0';
     }
     else {
       lVar1 = lVar5 + -1;
-      pcVar4 = param_3 + -1;
+      pcVar4 = src + -1;
       while( true ) {
         cVar3 = pcVar4[1];
         pcVar4 = pcVar4 + 1;
-        pcVar4[(longlong)(pcVar2 + (-1 - (longlong)(param_3 + -1)))] = cVar3;
+        pcVar4[(longlong)(pcVar2 + (-1 - (longlong)(src + -1)))] = cVar3;
         if (cVar3 == '\0') break;
         lVar5 = lVar5 + -1;
         if (lVar5 == 0) {
@@ -274,24 +274,24 @@ void __cdecl DDL::DDL_strcat(char *param_1,ulong64 param_2,char *param_3)
 
 // 143799040  DDL_isupper  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_utils.cpp:277)
 
-bool __cdecl DDL::DDL_isupper(int param_1)
+bool __cdecl DDL::DDL_isupper(int c)
 
 {
-  return param_1 - 0x41U < 0x1a;
+  return c - 0x41U < 0x1a;
 }
 
 
 // 1437992E0  DDL_strlwr  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_utils.cpp:282)
 
-char * __cdecl DDL::DDL_strlwr(char *param_1)
+char * __cdecl DDL::DDL_strlwr(char *s)
 
 {
   char *pcVar1;
   char cVar2;
   char *pcVar3;
   
-  cVar2 = *param_1;
-  pcVar3 = param_1;
+  cVar2 = *s;
+  pcVar3 = s;
   while (cVar2 != '\0') {
     if ((byte)(cVar2 + 0xbfU) < 0x1a) {
       *pcVar3 = cVar2 + ' ';
@@ -300,13 +300,13 @@ char * __cdecl DDL::DDL_strlwr(char *param_1)
     pcVar3 = pcVar3 + 1;
     cVar2 = *pcVar1;
   }
-  return param_1;
+  return s;
 }
 
 
 // 143799420  DDL_strnicmp  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_utils.cpp:294)
 
-int __cdecl DDL::DDL_strnicmp(char *param_1,char *param_2,ulong64 param_3)
+int __cdecl DDL::DDL_strnicmp(char *s0,char *s1,ulong64 n)
 
 {
   byte bVar1;
@@ -316,16 +316,16 @@ int __cdecl DDL::DDL_strnicmp(char *param_1,char *param_2,ulong64 param_3)
   uint uVar5;
   longlong lVar6;
   
-  if ((param_1 == (char *)0x0) || (param_2 == (char *)0x0)) {
-    return (int)param_2 - (int)param_1;
+  if ((s0 == (char *)0x0) || (s1 == (char *)0x0)) {
+    return (int)s1 - (int)s0;
   }
-  lVar6 = (longlong)param_1 - (longlong)param_2;
+  lVar6 = (longlong)s0 - (longlong)s1;
   do {
-    bVar1 = param_2[lVar6];
+    bVar1 = s1[lVar6];
     uVar3 = (uint)bVar1;
-    bVar2 = *param_2;
-    param_2 = param_2 + 1;
-    if (param_3 == 0) {
+    bVar2 = *s1;
+    s1 = s1 + 1;
+    if (n == 0) {
       return 0;
     }
     if ((uint)bVar1 != (uint)bVar2) {
@@ -345,7 +345,7 @@ int __cdecl DDL::DDL_strnicmp(char *param_1,char *param_2,ulong64 param_3)
         return iVar4;
       }
     }
-    param_3 = param_3 - 1;
+    n = n - 1;
     if (uVar3 == 0) {
       return 0;
     }
@@ -355,7 +355,7 @@ int __cdecl DDL::DDL_strnicmp(char *param_1,char *param_2,ulong64 param_3)
 
 // 143799330  DDL_strncmp  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_utils.cpp:330)
 
-int __cdecl DDL::DDL_strncmp(char *param_1,char *param_2,ulong64 param_3)
+int __cdecl DDL::DDL_strncmp(char *s0,char *s1,ulong64 n)
 
 {
   char cVar1;
@@ -363,17 +363,17 @@ int __cdecl DDL::DDL_strncmp(char *param_1,char *param_2,ulong64 param_3)
   int iVar3;
   longlong lVar4;
   
-  if ((param_1 != (char *)0x0) && (param_2 != (char *)0x0)) {
-    lVar4 = (longlong)param_1 - (longlong)param_2;
+  if ((s0 != (char *)0x0) && (s1 != (char *)0x0)) {
+    lVar4 = (longlong)s0 - (longlong)s1;
     while( true ) {
-      cVar1 = param_2[lVar4];
-      cVar2 = *param_2;
-      param_2 = param_2 + 1;
-      if (param_3 == 0) {
+      cVar1 = s1[lVar4];
+      cVar2 = *s1;
+      s1 = s1 + 1;
+      if (n == 0) {
         return 0;
       }
       if (cVar1 != cVar2) break;
-      param_3 = param_3 - 1;
+      n = n - 1;
       if (cVar1 == '\0') {
         return 0;
       }
@@ -384,13 +384,13 @@ int __cdecl DDL::DDL_strncmp(char *param_1,char *param_2,ulong64 param_3)
     }
     return iVar3;
   }
-  return (int)param_2 - (int)param_1;
+  return (int)s1 - (int)s0;
 }
 
 
 // 143799220  DDL_stricmp  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_utils.cpp:356)
 
-int __cdecl DDL::DDL_stricmp(char *param_1,char *param_2)
+int __cdecl DDL::DDL_stricmp(char *s0,char *s1)
 
 {
   byte bVar1;
@@ -401,16 +401,16 @@ int __cdecl DDL::DDL_stricmp(char *param_1,char *param_2)
   longlong lVar6;
   longlong lVar7;
   
-  if ((param_1 == (char *)0x0) || (param_2 == (char *)0x0)) {
-    return (int)param_2 - (int)param_1;
+  if ((s0 == (char *)0x0) || (s1 == (char *)0x0)) {
+    return (int)s1 - (int)s0;
   }
-  lVar7 = (longlong)param_1 - (longlong)param_2;
+  lVar7 = (longlong)s0 - (longlong)s1;
   lVar6 = 0x7fffffff;
   do {
-    bVar1 = param_2[lVar7];
+    bVar1 = s1[lVar7];
     uVar3 = (uint)bVar1;
-    bVar2 = *param_2;
-    param_2 = param_2 + 1;
+    bVar2 = *s1;
+    s1 = s1 + 1;
     if (lVar6 == 0) {
       return 0;
     }
@@ -441,7 +441,7 @@ int __cdecl DDL::DDL_stricmp(char *param_1,char *param_2)
 
 // 143799160  DDL_strcmp  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_utils.cpp:363)
 
-int __cdecl DDL::DDL_strcmp(char *param_1,char *param_2)
+int __cdecl DDL::DDL_strcmp(char *s0,char *s1)
 
 {
   char cVar1;
@@ -450,13 +450,13 @@ int __cdecl DDL::DDL_strcmp(char *param_1,char *param_2)
   longlong lVar4;
   longlong lVar5;
   
-  if ((param_1 != (char *)0x0) && (param_2 != (char *)0x0)) {
-    lVar5 = (longlong)param_1 - (longlong)param_2;
+  if ((s0 != (char *)0x0) && (s1 != (char *)0x0)) {
+    lVar5 = (longlong)s0 - (longlong)s1;
     lVar4 = 0x7fffffff;
     while( true ) {
-      cVar1 = param_2[lVar5];
-      cVar2 = *param_2;
-      param_2 = param_2 + 1;
+      cVar1 = s1[lVar5];
+      cVar2 = *s1;
+      s1 = s1 + 1;
       if (lVar4 == 0) {
         return 0;
       }
@@ -472,13 +472,13 @@ int __cdecl DDL::DDL_strcmp(char *param_1,char *param_2)
     }
     return iVar3;
   }
-  return (int)param_2 - (int)param_1;
+  return (int)s1 - (int)s0;
 }
 
 
 // 143799050  DDL_sprintf  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_utils.cpp:370)
 
-int __cdecl DDL::DDL_sprintf(char *param_1,ulong64 param_2,char *param_3)
+int __cdecl DDL::DDL_sprintf(char *dest,ulong64 size,char *fmt)
 
 {
   int iVar1;
@@ -486,8 +486,8 @@ int __cdecl DDL::DDL_sprintf(char *param_1,ulong64 param_2,char *param_3)
   undefined1 local_res20 [8];
   
   puVar2 = __local_stdio_printf_options();
-  iVar1 = __stdio_common_vsprintf(*puVar2 | 2,param_1,param_2,param_3,0,local_res20);
-  param_1[param_2 - 1] = '\0';
+  iVar1 = __stdio_common_vsprintf(*puVar2 | 2,dest,size,fmt,0,local_res20);
+  dest[size - 1] = '\0';
   if (iVar1 < 0) {
     iVar1 = -1;
   }
@@ -497,15 +497,15 @@ int __cdecl DDL::DDL_sprintf(char *param_1,ulong64 param_2,char *param_3)
 
 // 143799570  DDL_vsprintf  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_utils.cpp:382)
 
-int __cdecl DDL::DDL_vsprintf(char *param_1,ulong64 param_2,char *param_3,char *param_4)
+int __cdecl DDL::DDL_vsprintf(char *dest,ulong64 size,char *fmt,char *ap)
 
 {
   int iVar1;
   ulong64 *puVar2;
   
   puVar2 = __local_stdio_printf_options();
-  iVar1 = __stdio_common_vsprintf(*puVar2 | 2,param_1,param_2,param_3,0,param_4);
-  param_1[param_2 - 1] = '\0';
+  iVar1 = __stdio_common_vsprintf(*puVar2 | 2,dest,size,fmt,0,ap);
+  dest[size - 1] = '\0';
   if (iVar1 < 0) {
     iVar1 = -1;
   }
@@ -516,7 +516,7 @@ int __cdecl DDL::DDL_vsprintf(char *param_1,ulong64 param_2,char *param_3,char *
 // 1437994B0  DDL_va  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_utils.cpp:402)
 // global s_vaInfo 156672420 HighGlobal int (4)
 
-char * __cdecl DDL::DDL_va(char *param_1)
+char * __cdecl DDL::DDL_va(char *format)
 
 {
   ulong64 *puVar1;
@@ -529,7 +529,7 @@ char * __cdecl DDL::DDL_va(char *param_1)
     s_vaInfo.index = (s_vaInfo.index - 1U | 0xfffffffc) + 1;
   }
   puVar1 = __local_stdio_printf_options();
-  __stdio_common_vsprintf(*puVar1 | 2,s_vaInfo.va_string + lVar2,0x400,param_1,0,local_res10);
+  __stdio_common_vsprintf(*puVar1 | 2,s_vaInfo.va_string + lVar2,0x400,format,0,local_res10);
   s_vaInfo.va_string[lVar2][0x3ff] = '\0';
   return s_vaInfo.va_string[lVar2];
 }
@@ -537,7 +537,7 @@ char * __cdecl DDL::DDL_va(char *param_1)
 
 // 143798FC0  DDL_atoui  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_utils.cpp:428)
 
-uint __cdecl DDL::DDL_atoui(char *param_1)
+uint __cdecl DDL::DDL_atoui(char *str)
 
 {
   uint uVar1;
@@ -545,27 +545,27 @@ uint __cdecl DDL::DDL_atoui(char *param_1)
   longlong lVar3;
   int iVar4;
   
-  if ((param_1 == (char *)0x0) || (*param_1 == '\0')) {
+  if ((str == (char *)0x0) || (*str == '\0')) {
     return 0;
   }
   lVar3 = -1;
   do {
     lVar3 = lVar3 + 1;
-  } while (param_1[lVar3] != '\0');
+  } while (str[lVar3] != '\0');
   uVar1 = 0;
   iVar4 = 0;
   uVar2 = uVar1;
   if (0 < (int)lVar3) {
     do {
-      if (9 < (byte)(*param_1 - 0x30U)) {
+      if (9 < (byte)(*str - 0x30U)) {
         return 0;
       }
-      uVar1 = *param_1 + -0x30 + uVar2 * 10;
+      uVar1 = *str + -0x30 + uVar2 * 10;
       if (uVar1 < uVar2) {
         return 0xffffffff;
       }
       iVar4 = iVar4 + 1;
-      param_1 = param_1 + 1;
+      str = str + 1;
       uVar2 = uVar1;
     } while (iVar4 < (int)lVar3);
   }
@@ -575,31 +575,30 @@ uint __cdecl DDL::DDL_atoui(char *param_1)
 
 // 143798F90  DDL_atof  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_utils.cpp:467)
 
-float __cdecl DDL::DDL_atof(char *param_1)
+float __cdecl DDL::DDL_atof(char *s)
 
 {
   double dVar1;
   
-  dVar1 = atof(param_1);
+  dVar1 = atof(s);
   return (float)dVar1;
 }
 
 
 // 143798F40  DDL_HashStringDefault  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_utils.cpp:476)
 
-uint __cdecl DDL::DDL_HashStringDefault(char *param_1,int param_2)
+uint __cdecl DDL::DDL_HashStringDefault(char *str,int len)
 
 {
   char cVar1;
   char *pcVar2;
   uint uVar3;
   
-  if (param_1 != (char *)0x0) {
+  if (str != (char *)0x0) {
     uVar3 = 0;
-    cVar1 = *param_1;
-    pcVar2 = param_1;
-    while ((cVar1 != '\0' &&
-           ((param_2 == 0 || ((longlong)pcVar2 - (longlong)param_1 < (longlong)param_2))))) {
+    cVar1 = *str;
+    pcVar2 = str;
+    while ((cVar1 != '\0' && ((len == 0 || ((longlong)pcVar2 - (longlong)str < (longlong)len))))) {
       cVar1 = *pcVar2;
       pcVar2 = pcVar2 + 1;
       uVar3 = uVar3 * 0x1f + (int)cVar1;
@@ -613,7 +612,7 @@ uint __cdecl DDL::DDL_HashStringDefault(char *param_1,int param_2)
 
 // 143798EE0  DDL_HashString  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_utils.cpp:495)
 
-uint __cdecl DDL::DDL_HashString(char *param_1,int param_2)
+uint __cdecl DDL::DDL_HashString(char *str,int len)
 
 {
   uint uVar1;
@@ -624,7 +623,7 @@ uint __cdecl DDL::DDL_HashString(char *param_1,int param_2)
      (pDVar2->f_stringHash != (_func___cdecl_uint_char_ptr_int *)0x0)) {
                     /* WARNING: Could not recover jumptable at 0x000143798f11. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    uVar1 = (*pDVar2->f_stringHash)(param_1,param_2);
+    uVar1 = (*pDVar2->f_stringHash)(str,len);
     return uVar1;
   }
   return 0;
@@ -633,12 +632,12 @@ uint __cdecl DDL::DDL_HashString(char *param_1,int param_2)
 
 // 143798D30  DDL_BlockChecksum32  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_utils.cpp:506)
 
-uint __cdecl DDL::DDL_BlockChecksum32(void *param_1,int param_2,uint param_3)
+uint __cdecl DDL::DDL_BlockChecksum32(void *data,int length,uint initialCrc)
 
 {
   uint uVar1;
   
-  uVar1 = DDL_XXH32(param_1,(longlong)param_2,param_3);
+  uVar1 = DDL_XXH32(data,(longlong)length,initialCrc);
   return uVar1;
 }
 

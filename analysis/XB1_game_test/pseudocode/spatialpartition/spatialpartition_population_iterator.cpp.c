@@ -5,18 +5,18 @@
 void __thiscall
 SpatialPartition_Population_Tree_AABBPartitionIterator::Init
           (SpatialPartition_Population_Tree_AABBPartitionIterator *this,
-          SpatialPartition_Population_Tree *param_1,Bounds *param_2)
+          SpatialPartition_Population_Tree *tree,Bounds *bounds)
 
 {
-  (this->m_extents).mins.v[0] = (param_2->midPoint).v[0] - (param_2->halfSize).v[0];
-  (this->m_extents).mins.v[1] = (param_2->midPoint).v[1] - (param_2->halfSize).v[1];
-  (this->m_extents).mins.v[2] = (param_2->midPoint).v[2] - (param_2->halfSize).v[2];
-  (this->m_extents).maxs.v[0] = (param_2->midPoint).v[0] + (param_2->halfSize).v[0];
-  (this->m_extents).maxs.v[1] = (param_2->halfSize).v[1] + (param_2->midPoint).v[1];
-  (this->m_extents).maxs.v[2] = (param_2->halfSize).v[2] + (param_2->midPoint).v[2];
-  this->m_tree = param_1;
+  (this->m_extents).mins.v[0] = (bounds->midPoint).v[0] - (bounds->halfSize).v[0];
+  (this->m_extents).mins.v[1] = (bounds->midPoint).v[1] - (bounds->halfSize).v[1];
+  (this->m_extents).mins.v[2] = (bounds->midPoint).v[2] - (bounds->halfSize).v[2];
+  (this->m_extents).maxs.v[0] = (bounds->midPoint).v[0] + (bounds->halfSize).v[0];
+  (this->m_extents).maxs.v[1] = (bounds->halfSize).v[1] + (bounds->midPoint).v[1];
+  (this->m_extents).maxs.v[2] = (bounds->halfSize).v[2] + (bounds->midPoint).v[2];
+  this->m_tree = tree;
   this->m_curPartition = 0xffffffff;
-  if (param_1 != (SpatialPartition_Population_Tree *)0x0) {
+  if (tree != (SpatialPartition_Population_Tree *)0x0) {
     this->m_stackDepth = 1;
     this->m_stack[0] = 0;
   }
@@ -93,7 +93,7 @@ SpatialPartition_Population_Tree_AABBPartitionIterator::Advance
 void __thiscall
 SpatialPartition_Population_Tree_SpherePartitionIterator::Init
           (SpatialPartition_Population_Tree_SpherePartitionIterator *this,
-          SpatialPartition_Population_Tree *param_1,vec3_t *param_2,float param_3)
+          SpatialPartition_Population_Tree *tree,vec3_t *sphereCentre,float sphereRadius)
 
 {
   __m128 _Var1;
@@ -101,15 +101,15 @@ SpatialPartition_Population_Tree_SpherePartitionIterator::Init
   undefined1 local_28 [12];
   
   auVar2._4_8_ = local_28._4_8_;
-  auVar2._0_4_ = param_2->v[0];
+  auVar2._0_4_ = sphereCentre->v[0];
   auVar2._12_4_ = 0;
-  auVar2 = vinsertps_avx(auVar2,ZEXT416((uint)param_2->v[1]),0x10);
-  _Var1 = (__m128)vinsertps_avx(auVar2,ZEXT416((uint)param_2->v[2]),0x20);
-  this->m_tree = param_1;
+  auVar2 = vinsertps_avx(auVar2,ZEXT416((uint)sphereCentre->v[1]),0x10);
+  _Var1 = (__m128)vinsertps_avx(auVar2,ZEXT416((uint)sphereCentre->v[2]),0x20);
+  this->m_tree = tree;
   this->m_curPartition = 0xffffffff;
   (this->m_sphereCenter).v = _Var1;
-  this->m_sphereRadiusSq = param_3 * param_3;
-  if (param_1 != (SpatialPartition_Population_Tree *)0x0) {
+  this->m_sphereRadiusSq = sphereRadius * sphereRadius;
+  if (tree != (SpatialPartition_Population_Tree *)0x0) {
     this->m_stackDepth = 1;
     this->m_stack[0] = 0;
   }
@@ -244,8 +244,8 @@ SpatialPartition_Population_Tree_SpherePartitionIterator::Advance
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 
 void __cdecl
-FrustumVsAABB(Plane4 *param_1,uint param_2,ExtentBounds *param_3,ExtentBounds *param_4,bool *param_5
-             ,bool *param_6)
+FrustumVsAABB(Plane4 *planes4,uint numPlanes4,ExtentBounds *leftBox,ExtentBounds *rightBox,
+             bool *leftResult,bool *rightResult)
 
 {
   undefined1 auVar1 [16];
@@ -319,18 +319,18 @@ FrustumVsAABB(Plane4 *param_1,uint param_2,ExtentBounds *param_3,ExtentBounds *p
   float fStack_d0;
   float fStack_cc;
   
-  auVar29 = *(undefined1 (*) [16])&param_3->maxs;
-  auVar30 = vsubps_avx(auVar29,*(undefined1 (*) [16])param_3);
-  auVar26._0_4_ = auVar29._0_4_ + (param_3->mins).v[0];
-  auVar26._4_4_ = auVar29._4_4_ + (param_3->mins).v[1];
-  auVar26._8_4_ = auVar29._8_4_ + (param_3->mins).v[2];
-  auVar26._12_4_ = auVar29._12_4_ + (param_3->maxs).v[0];
-  auVar29 = *(undefined1 (*) [16])&param_4->maxs;
-  auVar25._0_4_ = auVar29._0_4_ + (param_4->mins).v[0];
-  auVar25._4_4_ = auVar29._4_4_ + (param_4->mins).v[1];
-  auVar25._8_4_ = auVar29._8_4_ + (param_4->mins).v[2];
-  auVar25._12_4_ = auVar29._12_4_ + (param_4->maxs).v[0];
-  auVar29 = vsubps_avx(auVar29,*(undefined1 (*) [16])param_4);
+  auVar29 = *(undefined1 (*) [16])&leftBox->maxs;
+  auVar30 = vsubps_avx(auVar29,*(undefined1 (*) [16])leftBox);
+  auVar26._0_4_ = auVar29._0_4_ + (leftBox->mins).v[0];
+  auVar26._4_4_ = auVar29._4_4_ + (leftBox->mins).v[1];
+  auVar26._8_4_ = auVar29._8_4_ + (leftBox->mins).v[2];
+  auVar26._12_4_ = auVar29._12_4_ + (leftBox->maxs).v[0];
+  auVar29 = *(undefined1 (*) [16])&rightBox->maxs;
+  auVar25._0_4_ = auVar29._0_4_ + (rightBox->mins).v[0];
+  auVar25._4_4_ = auVar29._4_4_ + (rightBox->mins).v[1];
+  auVar25._8_4_ = auVar29._8_4_ + (rightBox->mins).v[2];
+  auVar25._12_4_ = auVar29._12_4_ + (rightBox->maxs).v[0];
+  auVar29 = vsubps_avx(auVar29,*(undefined1 (*) [16])rightBox);
   auVar1 = vshufps_avx(auVar30,auVar30,0x55);
   auVar2 = vshufps_avx(auVar30,auVar30,0xaa);
   auVar3 = vshufps_avx(auVar25,auVar25,0);
@@ -345,9 +345,9 @@ FrustumVsAABB(Plane4 *param_1,uint param_2,ExtentBounds *param_3,ExtentBounds *p
   auVar26 = vshufps_avx(auVar26,auVar26,0);
   auVar29 = ___xmm_3f8000003f8000003f8000003f800000;
   auVar30 = ___xmm_3f8000003f8000003f8000003f800000;
-  if (param_2 != 0) {
-    uVar24 = (ulonglong)param_2;
-    pfVar23 = &param_1->m_planeZ;
+  if (numPlanes4 != 0) {
+    uVar24 = (ulonglong)numPlanes4;
+    pfVar23 = &planes4->m_planeZ;
     do {
       fVar11 = (((Plane4 *)(pfVar23 + -2))->m_planeX).v.m128_f32[0];
       fVar12 = (((Plane4 *)(pfVar23 + -2))->m_planeX).v.m128_f32[1];
@@ -447,10 +447,10 @@ FrustumVsAABB(Plane4 *param_1,uint param_2,ExtentBounds *param_3,ExtentBounds *p
       pfVar23 = pfVar23 + 4;
     } while (uVar24 != 0);
   }
-  *param_5 = (((SUB161(auVar29 >> 0x1f,0) & 1) == 0 && (SUB161(auVar29 >> 0x3f,0) & 1) == 0) &&
-             (SUB161(auVar29 >> 0x5f,0) & 1) == 0) && -1 < auVar29[0xf];
-  *param_6 = (((SUB161(auVar30 >> 0x1f,0) & 1) == 0 && (SUB161(auVar30 >> 0x3f,0) & 1) == 0) &&
-             (SUB161(auVar30 >> 0x5f,0) & 1) == 0) && -1 < auVar30[0xf];
+  *leftResult = (((SUB161(auVar29 >> 0x1f,0) & 1) == 0 && (SUB161(auVar29 >> 0x3f,0) & 1) == 0) &&
+                (SUB161(auVar29 >> 0x5f,0) & 1) == 0) && -1 < auVar29[0xf];
+  *rightResult = (((SUB161(auVar30 >> 0x1f,0) & 1) == 0 && (SUB161(auVar30 >> 0x3f,0) & 1) == 0) &&
+                 (SUB161(auVar30 >> 0x5f,0) & 1) == 0) && -1 < auVar30[0xf];
   return;
 }
 
@@ -462,7 +462,7 @@ FrustumVsAABB(Plane4 *param_1,uint param_2,ExtentBounds *param_3,ExtentBounds *p
 void __thiscall
 SpatialPartition_Population_Tree_FrustumPartitionIterator::Init
           (SpatialPartition_Population_Tree_FrustumPartitionIterator *this,
-          SpatialPartition_Population_Tree *param_1,vec4_t *param_2,uint param_3)
+          SpatialPartition_Population_Tree *tree,vec4_t *planes,uint numPlanes)
 
 {
   float4 *pfVar1;
@@ -481,11 +481,11 @@ SpatialPartition_Population_Tree_FrustumPartitionIterator::Init
   vec4_t *pvVar14;
   uint uVar15;
   
-  if (param_3 != 0) {
-    uVar9 = param_3 + 3 >> 2;
+  if (numPlanes != 0) {
+    uVar9 = numPlanes + 3 >> 2;
     this->m_numPlanes4 = uVar9;
     if (uVar9 != 0) {
-      uVar11 = param_3 - 1;
+      uVar11 = numPlanes - 1;
       uVar9 = 0;
       do {
         uVar12 = uVar9 * 4;
@@ -493,18 +493,18 @@ SpatialPartition_Population_Tree_FrustumPartitionIterator::Init
         if (uVar12 < uVar11) {
           uVar15 = uVar12;
         }
-        pvVar14 = param_2 + uVar15;
+        pvVar14 = planes + uVar15;
         uVar15 = uVar11;
         if (uVar12 + 1 < uVar11) {
           uVar15 = uVar12 + 1;
         }
-        pvVar13 = param_2 + uVar15;
+        pvVar13 = planes + uVar15;
         uVar15 = uVar11;
         if (uVar12 + 2 < uVar11) {
           uVar15 = uVar12 + 2;
         }
         auVar2 = vinsertps_avx(ZEXT416((uint)pvVar14->v[0]),ZEXT416((uint)pvVar13->v[0]),0x10);
-        pvVar10 = param_2 + uVar15;
+        pvVar10 = planes + uVar15;
         auVar3 = vinsertps_avx(ZEXT416((uint)pvVar14->v[3]),ZEXT416((uint)pvVar13->v[3]),0x10);
         uVar15 = uVar11;
         if (uVar12 + 3 < uVar11) {
@@ -513,7 +513,7 @@ SpatialPartition_Population_Tree_FrustumPartitionIterator::Init
         auVar2 = vinsertps_avx(auVar2,ZEXT416((uint)pvVar10->v[0]),0x20);
         auVar4 = vinsertps_avx(ZEXT416((uint)pvVar14->v[1]),ZEXT416((uint)pvVar13->v[1]),0x10);
         auVar5 = vinsertps_avx(ZEXT416((uint)pvVar14->v[2]),ZEXT416((uint)pvVar13->v[2]),0x10);
-        pvVar14 = param_2 + uVar15;
+        pvVar14 = planes + uVar15;
         auVar3 = vinsertps_avx(auVar3,ZEXT416((uint)pvVar10->v[3]),0x20);
         auVar4 = vinsertps_avx(auVar4,ZEXT416((uint)pvVar10->v[1]),0x20);
         auVar5 = vinsertps_avx(auVar5,ZEXT416((uint)pvVar10->v[2]),0x20);
@@ -533,9 +533,9 @@ SpatialPartition_Population_Tree_FrustumPartitionIterator::Init
         uVar9 = uVar15;
       } while (uVar15 < this->m_numPlanes4);
     }
-    this->m_tree = param_1;
+    this->m_tree = tree;
     this->m_curPartition = 0xffffffff;
-    if (param_1 != (SpatialPartition_Population_Tree *)0x0) {
+    if (tree != (SpatialPartition_Population_Tree *)0x0) {
       this->m_stackDepth = 1;
       this->m_stack[0] = 0;
     }
@@ -612,14 +612,14 @@ SpatialPartition_Population_Tree_FrustumPartitionIterator::Advance
 
 void __thiscall
 SpatialPartition_Population_NodeIterator::Init
-          (SpatialPartition_Population_NodeIterator *this,SpatialPartition_Population *param_1,
-          uint param_2)
+          (SpatialPartition_Population_NodeIterator *this,SpatialPartition_Population *population,
+          uint partitionIndex)
 
 {
   SpatialPartition_Population_Node *pSVar1;
   
-  this->m_population = param_1;
-  if (param_1->partitionCount <= param_2) {
+  this->m_population = population;
+  if (population->partitionCount <= partitionIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population_iterator.cpp"
                        ,0x111,ASSERT_TYPE_ASSERT,
@@ -629,7 +629,7 @@ SpatialPartition_Population_NodeIterator::Init
   }
   pSVar1 = this->m_population->buckets;
   this->m_curIndex = 0xffffffff;
-  this->m_curNode = pSVar1 + param_2;
+  this->m_curNode = pSVar1 + partitionIndex;
   return;
 }
 
@@ -669,13 +669,13 @@ SpatialPartition_Population_NodeIterator::Advance(SpatialPartition_Population_No
 void __thiscall
 SpatialPartition_TransientPopulation_NodeIterator::Init
           (SpatialPartition_TransientPopulation_NodeIterator *this,
-          SpatialPartition_TransientPopulation *param_1,uint param_2)
+          SpatialPartition_TransientPopulation *population,uint partitionLocalIndex)
 
 {
   SpatialPartition_Population_Node *pSVar1;
   
-  this->m_population = param_1;
-  if (param_1->partitionCount <= param_2) {
+  this->m_population = population;
+  if (population->partitionCount <= partitionLocalIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population_iterator.cpp"
                        ,0x129,ASSERT_TYPE_ASSERT,
@@ -686,8 +686,8 @@ SpatialPartition_TransientPopulation_NodeIterator::Init
   }
   pSVar1 = this->m_population->buckets;
   this->m_curIndex = 0xffffffff;
-  this->m_curNode = pSVar1 + param_2;
-  this->m_lastIndex = this->m_population->bucketTails[param_2].spatialNodeNext;
+  this->m_curNode = pSVar1 + partitionLocalIndex;
+  this->m_lastIndex = this->m_population->bucketTails[partitionLocalIndex].spatialNodeNext;
   return;
 }
 

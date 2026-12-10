@@ -5,8 +5,8 @@
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
 bool __cdecl
-Nav_Trace(nav_space_s *param_1,vec3_t *param_2,vec3_t *param_3,AINavLayer param_4,PathSpec *param_5,
-         nav_probe_results_s *param_6)
+Nav_Trace(nav_space_s *pSpace,vec3_t *startPos,vec3_t *endPos,AINavLayer layer,PathSpec *pathSpec,
+         nav_probe_results_s *pOutResults)
 
 {
   ulonglong uVar1;
@@ -35,29 +35,29 @@ Nav_Trace(nav_space_s *param_1,vec3_t *param_2,vec3_t *param_3,AINavLayer param_
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_query.cpp",0x15,
                        ASSERT_TYPE_ASSERT,"( Nav_MeshLoaded() )","%s");
   }
-  if (param_1 == (nav_space_s *)0x0) {
+  if (pSpace == (nav_space_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_query.cpp",0x16,
                        ASSERT_TYPE_ASSERT,"( pSpace )","%s");
   }
-  if (param_5 == (PathSpec *)0x0) {
+  if (pathSpec == (PathSpec *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_query.cpp",0x17,
                        ASSERT_TYPE_ASSERT,"( pathSpec )","%s");
   }
-  if (NAV_LAYER_TANK_MED < param_4) {
+  if (NAV_LAYER_TANK_MED < layer) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_query.cpp",0x18,
                        ASSERT_TYPE_ASSERT,"(unsigned)( layer ) < (unsigned)( NAV_NUM_LAYERS )",
                        "layer doesn\'t index NAV_NUM_LAYERS\n\t%i not in [0, %i)");
   }
   Sys_ProfBeginNamedEvent(0xffffffff,"Nav_Trace");
-  local_c8[0].m_x = param_2->v[0];
-  local_d8.m_x = param_3->v[0] - local_c8[0].m_x;
-  local_c8[0].m_y = param_2->v[1];
-  local_d8.m_y = param_3->v[1] - local_c8[0].m_y;
-  local_c8[0].m_z = param_2->v[2];
-  local_d8.m_z = param_3->v[2] - local_c8[0].m_z;
+  local_c8[0].m_x = startPos->v[0];
+  local_d8.m_x = endPos->v[0] - local_c8[0].m_x;
+  local_c8[0].m_y = startPos->v[1];
+  local_d8.m_y = endPos->v[1] - local_c8[0].m_y;
+  local_c8[0].m_z = startPos->v[2];
+  local_d8.m_z = endPos->v[2] - local_c8[0].m_z;
   auVar8 = ZEXT416((uint)SQRT(local_d8.m_y * local_d8.m_y + local_d8.m_x * local_d8.m_x +
                               local_d8.m_z * local_d8.m_z));
   auVar10 = ZEXT1664(auVar8);
@@ -73,15 +73,15 @@ Nav_Trace(nav_space_s *param_1,vec3_t *param_2,vec3_t *param_3,AINavLayer param_
   local_110.m_collideEdgeIndex = -1;
   local_110.m_generatePath = false;
   bfx::PolylinePathRCPtr::PolylinePathRCPtr(&local_110.m_path);
-  bfx::NavProbe(&param_1->hSpace,local_c8,&local_d8,auVar10._0_4_,param_4,param_5,local_128,
-                &local_110);
-  if (param_6 != (nav_probe_results_s *)0x0) {
-    (param_6->m_EndPos).v[0] = local_110.m_endPos.m_x;
-    (param_6->m_EndPos).v[1] = local_110.m_endPos.m_y;
-    (param_6->m_EndPos).v[2] = local_110.m_endPos.m_z;
-    param_6->m_bCollided = local_110.m_collided;
-    param_6->m_DistTraveled = local_110.m_distTravelled;
-    bfx::AreaHandle::operator=(&param_6->m_hEndArea,&local_110.m_endArea);
+  bfx::NavProbe(&pSpace->hSpace,local_c8,&local_d8,auVar10._0_4_,layer,pathSpec,local_128,&local_110
+               );
+  if (pOutResults != (nav_probe_results_s *)0x0) {
+    (pOutResults->m_EndPos).v[0] = local_110.m_endPos.m_x;
+    (pOutResults->m_EndPos).v[1] = local_110.m_endPos.m_y;
+    (pOutResults->m_EndPos).v[2] = local_110.m_endPos.m_z;
+    pOutResults->m_bCollided = local_110.m_collided;
+    pOutResults->m_DistTraveled = local_110.m_distTravelled;
+    bfx::AreaHandle::operator=(&pOutResults->m_hEndArea,&local_110.m_endArea);
     if (local_110.m_collided != false) {
       pVVar6 = bfx::AreaHandle::GetEdgeStartPos
                          (&local_110.m_endArea,&local_120,local_110.m_collideEdgeIndex);
@@ -101,18 +101,18 @@ Nav_Trace(nav_space_s *param_1,vec3_t *param_2,vec3_t *param_3,AINavLayer param_
       auVar8._8_8_ = 0;
       auVar8._0_8_ = uVar3;
       local_120.m_z = pVVar6->m_z;
-      (param_6->m_edgeStartPos).v[0] = auVar9._0_4_;
+      (pOutResults->m_edgeStartPos).v[0] = auVar9._0_4_;
       auVar4 = vshufps_avx(auVar9._0_16_,auVar9._0_16_,0x55);
-      (param_6->m_edgeStartPos).v[1] = auVar4._0_4_;
-      (param_6->m_edgeStartPos).v[2] = local_b0;
-      (param_6->m_edgeEndPos).v[0] = auVar10._0_4_;
+      (pOutResults->m_edgeStartPos).v[1] = auVar4._0_4_;
+      (pOutResults->m_edgeStartPos).v[2] = local_b0;
+      (pOutResults->m_edgeEndPos).v[0] = auVar10._0_4_;
       auVar4 = vshufps_avx(auVar10._0_16_,auVar10._0_16_,0x55);
-      (param_6->m_edgeEndPos).v[1] = auVar4._0_4_;
-      (param_6->m_edgeEndPos).v[2] = local_a0;
-      (param_6->m_areaNormal).v[0] = (float)(undefined4)uVar3;
+      (pOutResults->m_edgeEndPos).v[1] = auVar4._0_4_;
+      (pOutResults->m_edgeEndPos).v[2] = local_a0;
+      (pOutResults->m_areaNormal).v[0] = (float)(undefined4)uVar3;
       auVar4 = vshufps_avx(auVar8,auVar8,0x55);
-      (param_6->m_areaNormal).v[1] = auVar4._0_4_;
-      (param_6->m_areaNormal).v[2] = local_120.m_z;
+      (pOutResults->m_areaNormal).v[1] = auVar4._0_4_;
+      (pOutResults->m_areaNormal).v[2] = local_120.m_z;
     }
   }
   Sys_ProfEndNamedEvent();
@@ -144,7 +144,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
 bool __cdecl
-Nav_Trace(nav_space_s *param_1,vec3_t *param_2,vec3_t *param_3,AINavLayer param_4,PathSpec *param_5)
+Nav_Trace(nav_space_s *pSpace,vec3_t *startPos,vec3_t *endPos,AINavLayer layer,PathSpec *pathSpec)
 
 {
   bool bVar1;
@@ -159,24 +159,24 @@ Nav_Trace(nav_space_s *param_1,vec3_t *param_2,vec3_t *param_3,AINavLayer param_
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_query.cpp",0x48,
                        ASSERT_TYPE_ASSERT,"( Nav_MeshLoaded() )","%s");
   }
-  if (param_1 == (nav_space_s *)0x0) {
+  if (pSpace == (nav_space_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_query.cpp",0x49,
                        ASSERT_TYPE_ASSERT,"( pSpace )","%s");
   }
-  if (param_5 == (PathSpec *)0x0) {
+  if (pathSpec == (PathSpec *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_query.cpp",0x4a,
                        ASSERT_TYPE_ASSERT,"( pathSpec )","%s");
   }
-  if (NAV_LAYER_TANK_MED < param_4) {
+  if (NAV_LAYER_TANK_MED < layer) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_query.cpp",0x4b,
                        ASSERT_TYPE_ASSERT,"(unsigned)( layer ) < (unsigned)( NAV_NUM_LAYERS )",
                        "layer doesn\'t index NAV_NUM_LAYERS\n\t%i not in [0, %i)");
   }
   bfx::AreaHandle::AreaHandle(&local_98.m_hEndArea);
-  bVar1 = Nav_Trace(param_1,param_2,param_3,param_4,param_5,&local_98);
+  bVar1 = Nav_Trace(pSpace,startPos,endPos,layer,pathSpec,&local_98);
   bfx::AreaHandle::~AreaHandle(&local_98.m_hEndArea);
   return bVar1;
 }
@@ -185,8 +185,8 @@ Nav_Trace(nav_space_s *param_1,vec3_t *param_2,vec3_t *param_3,AINavLayer param_
 // 140D6D3D0  Nav_Trace  (game/nav_query.cpp:85)
 
 bool __cdecl
-Nav_Trace(vec3_t *param_1,AreaHandle *param_2,vec3_t *param_3,PathSpec *param_4,
-         nav_probe_results_s *param_5)
+Nav_Trace(vec3_t *startPos,AreaHandle *hStartArea,vec3_t *endPos,PathSpec *pathSpec,
+         nav_probe_results_s *pOutResults)
 
 {
   ulonglong uVar1;
@@ -215,18 +215,18 @@ Nav_Trace(vec3_t *param_1,AreaHandle *param_2,vec3_t *param_3,PathSpec *param_4,
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_query.cpp",0x56,
                        ASSERT_TYPE_ASSERT,"( Nav_MeshLoaded() )","%s");
   }
-  if (param_4 == (PathSpec *)0x0) {
+  if (pathSpec == (PathSpec *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_query.cpp",0x57,
                        ASSERT_TYPE_ASSERT,"( pathSpec )","%s");
   }
   Sys_ProfBeginNamedEvent(0xffffffff,"Nav_Trace");
-  local_b8[0].m_x = param_1->v[0];
-  local_c8.m_x = param_3->v[0] - local_b8[0].m_x;
-  local_b8[0].m_y = param_1->v[1];
-  local_c8.m_y = param_3->v[1] - local_b8[0].m_y;
-  local_b8[0].m_z = param_1->v[2];
-  local_c8.m_z = param_3->v[2] - local_b8[0].m_z;
+  local_b8[0].m_x = startPos->v[0];
+  local_c8.m_x = endPos->v[0] - local_b8[0].m_x;
+  local_b8[0].m_y = startPos->v[1];
+  local_c8.m_y = endPos->v[1] - local_b8[0].m_y;
+  local_b8[0].m_z = startPos->v[2];
+  local_c8.m_z = endPos->v[2] - local_b8[0].m_z;
   auVar8 = ZEXT416((uint)SQRT(local_c8.m_y * local_c8.m_y + local_c8.m_x * local_c8.m_x +
                               local_c8.m_z * local_c8.m_z));
   auVar10 = ZEXT1664(auVar8);
@@ -242,14 +242,14 @@ Nav_Trace(vec3_t *param_1,AreaHandle *param_2,vec3_t *param_3,PathSpec *param_4,
   local_100.m_collideEdgeIndex = -1;
   local_100.m_generatePath = false;
   bfx::PolylinePathRCPtr::PolylinePathRCPtr(&local_100.m_path);
-  bfx::NavProbe(param_2,local_b8,&local_c8,auVar10._0_4_,param_4,local_118,&local_100);
-  if (param_5 != (nav_probe_results_s *)0x0) {
-    (param_5->m_EndPos).v[0] = local_100.m_endPos.m_x;
-    (param_5->m_EndPos).v[1] = local_100.m_endPos.m_y;
-    (param_5->m_EndPos).v[2] = local_100.m_endPos.m_z;
-    param_5->m_bCollided = local_100.m_collided;
-    param_5->m_DistTraveled = local_100.m_distTravelled;
-    bfx::AreaHandle::operator=(&param_5->m_hEndArea,&local_100.m_endArea);
+  bfx::NavProbe(hStartArea,local_b8,&local_c8,auVar10._0_4_,pathSpec,local_118,&local_100);
+  if (pOutResults != (nav_probe_results_s *)0x0) {
+    (pOutResults->m_EndPos).v[0] = local_100.m_endPos.m_x;
+    (pOutResults->m_EndPos).v[1] = local_100.m_endPos.m_y;
+    (pOutResults->m_EndPos).v[2] = local_100.m_endPos.m_z;
+    pOutResults->m_bCollided = local_100.m_collided;
+    pOutResults->m_DistTraveled = local_100.m_distTravelled;
+    bfx::AreaHandle::operator=(&pOutResults->m_hEndArea,&local_100.m_endArea);
     if (local_100.m_collided != false) {
       pVVar6 = bfx::AreaHandle::GetEdgeStartPos
                          (&local_100.m_endArea,&local_110,local_100.m_collideEdgeIndex);
@@ -269,18 +269,18 @@ Nav_Trace(vec3_t *param_1,AreaHandle *param_2,vec3_t *param_3,PathSpec *param_4,
       auVar8._8_8_ = 0;
       auVar8._0_8_ = uVar3;
       local_110.m_z = pVVar6->m_z;
-      (param_5->m_edgeStartPos).v[0] = auVar9._0_4_;
+      (pOutResults->m_edgeStartPos).v[0] = auVar9._0_4_;
       auVar4 = vshufps_avx(auVar9._0_16_,auVar9._0_16_,0x55);
-      (param_5->m_edgeStartPos).v[1] = auVar4._0_4_;
-      (param_5->m_edgeStartPos).v[2] = local_a0;
-      (param_5->m_edgeEndPos).v[0] = auVar10._0_4_;
+      (pOutResults->m_edgeStartPos).v[1] = auVar4._0_4_;
+      (pOutResults->m_edgeStartPos).v[2] = local_a0;
+      (pOutResults->m_edgeEndPos).v[0] = auVar10._0_4_;
       auVar4 = vshufps_avx(auVar10._0_16_,auVar10._0_16_,0x55);
-      (param_5->m_edgeEndPos).v[1] = auVar4._0_4_;
-      (param_5->m_edgeEndPos).v[2] = local_90;
-      (param_5->m_areaNormal).v[0] = (float)(undefined4)uVar3;
+      (pOutResults->m_edgeEndPos).v[1] = auVar4._0_4_;
+      (pOutResults->m_edgeEndPos).v[2] = local_90;
+      (pOutResults->m_areaNormal).v[0] = (float)(undefined4)uVar3;
       auVar4 = vshufps_avx(auVar8,auVar8,0x55);
-      (param_5->m_areaNormal).v[1] = auVar4._0_4_;
-      (param_5->m_areaNormal).v[2] = local_110.m_z;
+      (pOutResults->m_areaNormal).v[1] = auVar4._0_4_;
+      (pOutResults->m_areaNormal).v[2] = local_110.m_z;
     }
   }
   Sys_ProfEndNamedEvent();
@@ -296,8 +296,8 @@ Nav_Trace(vec3_t *param_1,AreaHandle *param_2,vec3_t *param_3,PathSpec *param_4,
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
 bool __cdecl
-Nav_CheckBoxFit(vec3_t *param_1,vec4_t *param_2,float param_3,float param_4,float param_5,
-               AINavLayer param_6,PathSpec *param_7,SpaceHandle *param_8)
+Nav_CheckBoxFit(vec3_t *centerPoint,vec4_t *qRot,float length,float width,float height,
+               AINavLayer layer,PathSpec *pathSpec,SpaceHandle *spaceHandle)
 
 {
   bool bVar1;
@@ -311,17 +311,17 @@ Nav_CheckBoxFit(vec3_t *param_1,vec4_t *param_2,float param_3,float param_4,floa
   local_50.m_snappedCenterPos.m_x = 0.0;
   local_50.m_snappedCenterPos.m_y = 0.0;
   local_50.m_snappedCenterPos.m_z = 0.0;
-  local_60.m_x = param_1->v[0];
-  local_60.m_y = param_1->v[1];
-  local_60.m_z = param_1->v[2];
-  local_40[0].m_x = param_2->v[0];
-  local_40[0].m_y = param_2->v[1];
-  local_40[0].m_z = param_2->v[2];
-  local_40[0].m_w = param_2->v[3];
-  local_70.m_height = param_5;
-  local_70.m_length = param_3;
-  local_70.m_width = param_4;
-  bVar1 = bfx::CheckBoxFit(param_8,&local_60,local_40,&local_70,param_6,param_7,&local_50);
+  local_60.m_x = centerPoint->v[0];
+  local_60.m_y = centerPoint->v[1];
+  local_60.m_z = centerPoint->v[2];
+  local_40[0].m_x = qRot->v[0];
+  local_40[0].m_y = qRot->v[1];
+  local_40[0].m_z = qRot->v[2];
+  local_40[0].m_w = qRot->v[3];
+  local_70.m_height = height;
+  local_70.m_length = length;
+  local_70.m_width = width;
+  bVar1 = bfx::CheckBoxFit(spaceHandle,&local_60,local_40,&local_70,layer,pathSpec,&local_50);
   Sys_ProfEndNamedEvent();
   return bVar1;
 }
@@ -332,7 +332,7 @@ Nav_CheckBoxFit(vec3_t *param_1,vec4_t *param_2,float param_3,float param_4,floa
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __cdecl Nav_Trace(vec3_t *param_1,AreaHandle *param_2,vec3_t *param_3,PathSpec *param_4)
+bool __cdecl Nav_Trace(vec3_t *startPos,AreaHandle *hStartArea,vec3_t *endPos,PathSpec *pathSpec)
 
 {
   bool bVar1;
@@ -347,13 +347,13 @@ bool __cdecl Nav_Trace(vec3_t *param_1,AreaHandle *param_2,vec3_t *param_3,PathS
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_query.cpp",0x98,
                        ASSERT_TYPE_ASSERT,"( Nav_MeshLoaded() )","%s");
   }
-  if (param_4 == (PathSpec *)0x0) {
+  if (pathSpec == (PathSpec *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_query.cpp",0x99,
                        ASSERT_TYPE_ASSERT,"( pathSpec )","%s");
   }
   bfx::AreaHandle::AreaHandle(&local_88.m_hEndArea);
-  bVar1 = Nav_Trace(param_1,param_2,param_3,param_4,&local_88);
+  bVar1 = Nav_Trace(startPos,hStartArea,endPos,pathSpec,&local_88);
   bfx::AreaHandle::~AreaHandle(&local_88.m_hEndArea);
   return bVar1;
 }
@@ -362,14 +362,14 @@ bool __cdecl Nav_Trace(vec3_t *param_1,AreaHandle *param_2,vec3_t *param_3,PathS
 // 140D6CD30  Nav_Trace3D  (game/nav_query.cpp:163)
 
 bool __cdecl
-Nav_Trace3D(nav_space_s *param_1,vec3_t *param_2,vec3_t *param_3,Path3DSpec *param_4,
-           nav_probe_results_3D_s *param_5)
+Nav_Trace3D(nav_space_s *pSpace,vec3_t *startPos,vec3_t *endPos,Path3DSpec *pathSpec,
+           nav_probe_results_3D_s *pOutResults)
 
 {
   undefined1 auVar1 [16];
   bool bVar2;
   float fVar3;
-  float fVar4;
+  float dist;
   Probe3DResults local_a8;
   Vector3 local_88;
   Vector3 local_78 [6];
@@ -380,39 +380,39 @@ Nav_Trace3D(nav_space_s *param_1,vec3_t *param_2,vec3_t *param_3,Path3DSpec *par
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_query.cpp",0xa4,
                        ASSERT_TYPE_ASSERT,"( Nav_AnyVolumesLoaded() )","%s");
   }
-  if (param_1 == (nav_space_s *)0x0) {
+  if (pSpace == (nav_space_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_query.cpp",0xa5,
                        ASSERT_TYPE_ASSERT,"( pSpace )","%s");
   }
-  if (param_4 == (Path3DSpec *)0x0) {
+  if (pathSpec == (Path3DSpec *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_query.cpp",0xa6,
                        ASSERT_TYPE_ASSERT,"( pathSpec )","%s");
   }
-  local_78[0].m_x = param_2->v[0];
-  local_78[0].m_y = param_2->v[1];
-  local_78[0].m_z = param_2->v[2];
-  local_88.m_x = param_3->v[0] - local_78[0].m_x;
-  local_88.m_y = param_3->v[1] - local_78[0].m_y;
-  local_88.m_z = param_3->v[2] - local_78[0].m_z;
-  fVar4 = SQRT(local_88.m_y * local_88.m_y + local_88.m_x * local_88.m_x +
-               local_88.m_z * local_88.m_z);
-  auVar1 = vcmpss_avx(ZEXT416((uint)fVar4),ZEXT416(0x80000000),2);
-  auVar1 = vblendvps_avx(ZEXT416((uint)fVar4),SUB6416(ZEXT464(0x3f800000),0),auVar1);
+  local_78[0].m_x = startPos->v[0];
+  local_78[0].m_y = startPos->v[1];
+  local_78[0].m_z = startPos->v[2];
+  local_88.m_x = endPos->v[0] - local_78[0].m_x;
+  local_88.m_y = endPos->v[1] - local_78[0].m_y;
+  local_88.m_z = endPos->v[2] - local_78[0].m_z;
+  dist = SQRT(local_88.m_y * local_88.m_y + local_88.m_x * local_88.m_x +
+              local_88.m_z * local_88.m_z);
+  auVar1 = vcmpss_avx(ZEXT416((uint)dist),ZEXT416(0x80000000),2);
+  auVar1 = vblendvps_avx(ZEXT416((uint)dist),SUB6416(ZEXT464(0x3f800000),0),auVar1);
   fVar3 = 1.0 / auVar1._0_4_;
   local_a8.m_collided = false;
   local_88.m_x = local_88.m_x * fVar3;
   local_88.m_y = local_88.m_y * fVar3;
   local_88.m_z = local_88.m_z * fVar3;
-  bfx::NavProbe3D(&param_1->hSpace,local_78,&local_88,fVar4,param_4,&local_a8);
-  if (param_5 != (nav_probe_results_3D_s *)0x0) {
-    *(undefined8 *)&param_5->m_EndPos = local_a8.m_endPos._0_8_;
-    *(undefined8 *)((longlong)&param_5->m_EndPos + 8) = local_a8._8_8_;
-    (param_5->m_Normal).v[1] = local_a8.m_endNorm.m_y;
-    (param_5->m_Normal).v[2] = local_a8.m_endNorm.m_z;
-    param_5->m_DistTraveled = local_a8.m_distTravelled;
-    param_5->m_bCollided = local_a8.m_collided;
+  bfx::NavProbe3D(&pSpace->hSpace,local_78,&local_88,dist,pathSpec,&local_a8);
+  if (pOutResults != (nav_probe_results_3D_s *)0x0) {
+    *(undefined8 *)&pOutResults->m_EndPos = local_a8.m_endPos._0_8_;
+    *(undefined8 *)((longlong)&pOutResults->m_EndPos + 8) = local_a8._8_8_;
+    (pOutResults->m_Normal).v[1] = local_a8.m_endNorm.m_y;
+    (pOutResults->m_Normal).v[2] = local_a8.m_endNorm.m_z;
+    pOutResults->m_DistTraveled = local_a8.m_distTravelled;
+    pOutResults->m_bCollided = local_a8.m_collided;
   }
   return local_a8.m_collided;
 }
@@ -420,7 +420,7 @@ Nav_Trace3D(nav_space_s *param_1,vec3_t *param_2,vec3_t *param_3,Path3DSpec *par
 
 // 140D6CC20  Nav_Trace3D  (game/nav_query.cpp:194)
 
-bool __cdecl Nav_Trace3D(nav_space_s *param_1,vec3_t *param_2,vec3_t *param_3)
+bool __cdecl Nav_Trace3D(nav_space_s *pSpace,vec3_t *startPos,vec3_t *endPos)
 
 {
   bool bVar1;
@@ -432,7 +432,7 @@ bool __cdecl Nav_Trace3D(nav_space_s *param_1,vec3_t *param_2,vec3_t *param_3)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_query.cpp",0xc3,
                        ASSERT_TYPE_ASSERT,"( Nav_AnyVolumesLoaded() )","%s");
   }
-  if (param_1 == (nav_space_s *)0x0) {
+  if (pSpace == (nav_space_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_query.cpp",0xc4,
                        ASSERT_TYPE_ASSERT,"( pSpace )","%s");
@@ -440,7 +440,7 @@ bool __cdecl Nav_Trace3D(nav_space_s *param_1,vec3_t *param_2,vec3_t *param_3)
   local_18.m_volumeUsageFlags = 0xffffffff;
   local_18.m_applyPenaltyFlags = 0xffffffff;
   local_18.m_maxSearchDist = 0.0;
-  bVar1 = Nav_Trace3D(param_1,param_2,param_3,&local_18,(nav_probe_results_3D_s *)0x0);
+  bVar1 = Nav_Trace3D(pSpace,startPos,endPos,&local_18,(nav_probe_results_3D_s *)0x0);
   return bVar1;
 }
 
@@ -449,56 +449,56 @@ bool __cdecl Nav_Trace3D(nav_space_s *param_1,vec3_t *param_2,vec3_t *param_3)
 
 bool __cdecl
 Nav_Trace3DAllowEdgeHit
-          (nav_space_s *param_1,vec3_t *param_2,vec3_t *param_3,Path3DSpec *param_4,
-          nav_probe_results_3D_s *param_5)
+          (nav_space_s *pSpace,vec3_t *startPos,vec3_t *endPos,Path3DSpec *pathSpec,
+          nav_probe_results_3D_s *pOutResults)
 
 {
   undefined1 auVar1 [16];
   bool bVar2;
   float fVar3;
-  float fVar4;
+  float dist;
   Vector3 local_c8;
   Vector3 local_b8;
   Probe3DResults local_a8 [3];
-  undefined1 auVar5 [16];
-  undefined1 auVar6 [64];
+  undefined1 auVar4 [16];
+  undefined1 auVar5 [64];
   
-  bVar2 = Nav_Trace3D(param_1,param_2,param_3,param_4,param_5);
+  bVar2 = Nav_Trace3D(pSpace,startPos,endPos,pathSpec,pOutResults);
   if ((bVar2) &&
-     (fVar3 = param_5->m_DistTraveled -
-              SQRT((param_3->v[1] - param_2->v[1]) * (param_3->v[1] - param_2->v[1]) +
-                   (param_3->v[0] - param_2->v[0]) * (param_3->v[0] - param_2->v[0]) +
-                   (param_3->v[2] - param_2->v[2]) * (param_3->v[2] - param_2->v[2])),
+     (fVar3 = pOutResults->m_DistTraveled -
+              SQRT((endPos->v[1] - startPos->v[1]) * (endPos->v[1] - startPos->v[1]) +
+                   (endPos->v[0] - startPos->v[0]) * (endPos->v[0] - startPos->v[0]) +
+                   (endPos->v[2] - startPos->v[2]) * (endPos->v[2] - startPos->v[2])),
      0.0025 <= fVar3 * fVar3)) {
-    if (param_1 == (nav_space_s *)0x0) {
+    if (pSpace == (nav_space_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_query.cpp",0x45a,
                          ASSERT_TYPE_ASSERT,"(pSpace)","%s");
     }
-    if (param_4 == (Path3DSpec *)0x0) {
+    if (pathSpec == (Path3DSpec *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_query.cpp",0x45b,
                          ASSERT_TYPE_ASSERT,"(pPathSpec)","%s");
     }
-    local_b8.m_x = param_2->v[0];
-    local_b8.m_y = param_2->v[1];
-    local_b8.m_z = param_2->v[2];
-    local_c8.m_x = param_3->v[0] - local_b8.m_x;
-    local_c8.m_y = param_3->v[1] - local_b8.m_y;
-    local_c8.m_z = param_3->v[2] - local_b8.m_z;
-    fVar4 = SQRT(local_c8.m_y * local_c8.m_y + local_c8.m_x * local_c8.m_x +
-                 local_c8.m_z * local_c8.m_z);
-    auVar5 = ZEXT416((uint)fVar4);
-    auVar6 = ZEXT1664(auVar5);
-    auVar1 = vcmpss_avx(auVar5,ZEXT416(0x80000000),2);
-    auVar1 = vblendvps_avx(auVar5,SUB6416(ZEXT464(0x3f800000),0),auVar1);
+    local_b8.m_x = startPos->v[0];
+    local_b8.m_y = startPos->v[1];
+    local_b8.m_z = startPos->v[2];
+    local_c8.m_x = endPos->v[0] - local_b8.m_x;
+    local_c8.m_y = endPos->v[1] - local_b8.m_y;
+    local_c8.m_z = endPos->v[2] - local_b8.m_z;
+    dist = SQRT(local_c8.m_y * local_c8.m_y + local_c8.m_x * local_c8.m_x +
+                local_c8.m_z * local_c8.m_z);
+    auVar4 = ZEXT416((uint)dist);
+    auVar5 = ZEXT1664(auVar4);
+    auVar1 = vcmpss_avx(auVar4,ZEXT416(0x80000000),2);
+    auVar1 = vblendvps_avx(auVar4,SUB6416(ZEXT464(0x3f800000),0),auVar1);
     fVar3 = 1.0 / auVar1._0_4_;
     local_c8.m_y = local_c8.m_y * fVar3;
     local_a8[0].m_collided = false;
     local_c8.m_x = local_c8.m_x * fVar3;
     local_c8.m_z = local_c8.m_z * fVar3;
-    bfx::NavProbe3D(&param_1->hSpace,&local_b8,&local_c8,fVar4,param_4,local_a8);
-    if ((local_a8[0].m_collided != false) && (0.003 <= auVar6._0_4_ - local_a8[0].m_distTravelled))
+    bfx::NavProbe3D(&pSpace->hSpace,&local_b8,&local_c8,dist,pathSpec,local_a8);
+    if ((local_a8[0].m_collided != false) && (0.003 <= auVar5._0_4_ - local_a8[0].m_distTravelled))
     {
       return true;
     }
@@ -515,8 +515,7 @@ Nav_Trace3DAllowEdgeHit
 
 bool __cdecl
 Nav_IsStraightLineReachable
-          (nav_space_s *param_1,vec3_t *param_2,vec3_t *param_3,AINavLayer param_4,PathSpec *param_5
-          )
+          (nav_space_s *pSpace,vec3_t *startPos,vec3_t *endPos,AINavLayer layer,PathSpec *pPathSpec)
 
 {
   bool bVar1;
@@ -535,9 +534,9 @@ Nav_IsStraightLineReachable
   Profile_Begin(0x10f);
   bfx::AreaHandle::AreaHandle(&local_68);
   bfx::AreaHandle::AreaHandle(&local_78);
-  bVar1 = Nav_IsPointOnMeshCustom(param_1,param_2,param_4,param_5,&local_50,&local_68);
+  bVar1 = Nav_IsPointOnMeshCustom(pSpace,startPos,layer,pPathSpec,&local_50,&local_68);
   if (bVar1) {
-    bVar1 = Nav_IsPointOnMeshCustom(param_1,param_3,param_4,param_5,&local_40,&local_78);
+    bVar1 = Nav_IsPointOnMeshCustom(pSpace,endPos,layer,pPathSpec,&local_40,&local_78);
     if (bVar1) {
       local_88.m_x = local_50.v[0];
       local_88.m_y = local_50.v[1];
@@ -545,7 +544,7 @@ Nav_IsStraightLineReachable
       local_98.m_x = local_40.v[0];
       local_98.m_y = local_40.v[1];
       local_98.m_z = local_40.v[2];
-      bVar1 = bfx::IsStraightLineReachable(&local_88,&local_68,&local_98,&local_78,param_5);
+      bVar1 = bfx::IsStraightLineReachable(&local_88,&local_68,&local_98,&local_78,pPathSpec);
       Profile_EndInternal((double *)0x0);
       goto LAB_140d6b8c7;
     }
@@ -563,8 +562,8 @@ LAB_140d6b8c7:
 
 bool __cdecl
 Nav_IsStraightLineReachable
-          (vec3_t *param_1,AreaHandle *param_2,vec3_t *param_3,AreaHandle *param_4,PathSpec *param_5
-          )
+          (vec3_t *startPos,AreaHandle *hStartArea,vec3_t *endPos,AreaHandle *hEndArea,
+          PathSpec *pPathSpec)
 
 {
   bool bVar1;
@@ -572,15 +571,15 @@ Nav_IsStraightLineReachable
   Vector3 local_18;
   
   Profile_Begin(0x10f);
-  bVar1 = bfx::AreaHandle::IsUsable(param_2,param_5);
-  if ((bVar1) && (bVar1 = bfx::AreaHandle::IsUsable(param_4,param_5), bVar1)) {
-    local_18.m_x = param_1->v[0];
-    local_18.m_y = param_1->v[1];
-    local_18.m_z = param_1->v[2];
-    local_28.m_x = param_3->v[0];
-    local_28.m_y = param_3->v[1];
-    local_28.m_z = param_3->v[2];
-    bVar1 = bfx::IsStraightLineReachable(&local_18,param_2,&local_28,param_4,param_5);
+  bVar1 = bfx::AreaHandle::IsUsable(hStartArea,pPathSpec);
+  if ((bVar1) && (bVar1 = bfx::AreaHandle::IsUsable(hEndArea,pPathSpec), bVar1)) {
+    local_18.m_x = startPos->v[0];
+    local_18.m_y = startPos->v[1];
+    local_18.m_z = startPos->v[2];
+    local_28.m_x = endPos->v[0];
+    local_28.m_y = endPos->v[1];
+    local_28.m_z = endPos->v[2];
+    bVar1 = bfx::IsStraightLineReachable(&local_18,hStartArea,&local_28,hEndArea,pPathSpec);
     Profile_EndInternal((double *)0x0);
     return bVar1;
   }
@@ -595,7 +594,7 @@ Nav_IsStraightLineReachable
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-bool __cdecl Nav_IsPointOnMesh(nav_space_s *param_1,vec3_t *param_2,AINavLayer param_3)
+bool __cdecl Nav_IsPointOnMesh(nav_space_s *pSpace,vec3_t *pos,AINavLayer layer)
 
 {
   bool bVar1;
@@ -616,7 +615,7 @@ bool __cdecl Nav_IsPointOnMesh(nav_space_s *param_1,vec3_t *param_2,AINavLayer p
   local_88.m_usePathSharingPenalty = false;
   bfx::PenaltyTable::PenaltyTable(&local_88.m_penaltyTable);
   local_88.m_snapMode = SNAP_CLOSEST;
-  bVar1 = Nav_IsPointOnMeshCustom(param_1,param_2,param_3,&local_88,&local_38,(AreaHandle *)0x0);
+  bVar1 = Nav_IsPointOnMeshCustom(pSpace,pos,layer,&local_88,&local_38,(AreaHandle *)0x0);
   return bVar1;
 }
 
@@ -627,13 +626,13 @@ bool __cdecl Nav_IsPointOnMesh(nav_space_s *param_1,vec3_t *param_2,AINavLayer p
 
 bool __cdecl
 Nav_IsPointOnMeshCustom
-          (nav_space_s *param_1,vec3_t *param_2,AINavLayer param_3,PathSpec *param_4,vec3_t *param_5
-          )
+          (nav_space_s *pSpace,vec3_t *pos,AINavLayer layer,PathSpec *pPathSpec,
+          vec3_t *outSnappedPos)
 
 {
   bool bVar1;
   
-  bVar1 = Nav_IsPointOnMeshCustom(param_1,param_2,param_3,param_4,param_5,(AreaHandle *)0x0);
+  bVar1 = Nav_IsPointOnMeshCustom(pSpace,pos,layer,pPathSpec,outSnappedPos,(AreaHandle *)0x0);
   return bVar1;
 }
 
@@ -646,8 +645,8 @@ Nav_IsPointOnMeshCustom
 
 bool __cdecl
 Nav_IsPointOnMeshCustom
-          (nav_space_s *param_1,vec3_t *param_2,AINavLayer param_3,PathSpec *param_4,vec3_t *param_5
-          ,AreaHandle *param_6)
+          (nav_space_s *pSpace,vec3_t *pos,AINavLayer layer,PathSpec *pPathSpec,
+          vec3_t *outSnappedPos,AreaHandle *outAreaHandle)
 
 {
   bool bVar1;
@@ -658,22 +657,22 @@ Nav_IsPointOnMeshCustom
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_98;
-  if (param_1 == (nav_space_s *)0x0) {
+  if (pSpace == (nav_space_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_query.cpp",0x127,
                        ASSERT_TYPE_ASSERT,"( pSpace )","%s");
   }
-  if (param_4 == (PathSpec *)0x0) {
+  if (pPathSpec == (PathSpec *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_query.cpp",0x128,
                        ASSERT_TYPE_ASSERT,"( pPathSpec )","%s");
   }
-  Nav_GetSpaceUp(param_1,&local_58);
+  Nav_GetSpaceUp(pSpace,&local_58);
   bVar1 = Nav_GetClosestVerticalPos
-                    (param_2,&local_58,param_3,&param_1->hSpace,param_4,param_5,param_6);
+                    (pos,&local_58,layer,&pSpace->hSpace,pPathSpec,outSnappedPos,outAreaHandle);
   bVar2 = false;
   if (bVar1) {
-    fVar3 = Nav_Get2DDistanceSqWithUp(param_2,param_5,&local_58);
+    fVar3 = Nav_Get2DDistanceSqWithUp(pos,outSnappedPos,&local_58);
     bVar2 = fVar3 < 0.003;
   }
   return bVar2;
@@ -688,8 +687,8 @@ Nav_IsPointOnMeshCustom
 
 bool __cdecl
 Nav_IsPointOnMeshCustomWithHint
-          (nav_space_s *param_1,vec3_t *param_2,AINavLayer param_3,PathSpec *param_4,vec3_t *param_5
-          ,AreaHandle *param_6,AreaHandle *param_7)
+          (nav_space_s *pSpace,vec3_t *pos,AINavLayer layer,PathSpec *pPathSpec,
+          vec3_t *outSnappedPos,AreaHandle *hHintArea,AreaHandle *outAreaHandle)
 
 {
   bool bVar1;
@@ -700,22 +699,23 @@ Nav_IsPointOnMeshCustomWithHint
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_a8;
-  if (param_1 == (nav_space_s *)0x0) {
+  if (pSpace == (nav_space_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_query.cpp",0x13a,
                        ASSERT_TYPE_ASSERT,"( pSpace )","%s");
   }
-  if (param_4 == (PathSpec *)0x0) {
+  if (pPathSpec == (PathSpec *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_query.cpp",0x13b,
                        ASSERT_TYPE_ASSERT,"( pPathSpec )","%s");
   }
-  Nav_GetSpaceUp(param_1,&local_68);
+  Nav_GetSpaceUp(pSpace,&local_68);
   bVar1 = Nav_GetClosestVerticalPosWithHint
-                    (param_2,&local_68,param_3,&param_1->hSpace,param_4,param_5,param_6,param_7);
+                    (pos,&local_68,layer,&pSpace->hSpace,pPathSpec,outSnappedPos,hHintArea,
+                     outAreaHandle);
   bVar2 = false;
   if (bVar1) {
-    fVar3 = Nav_Get2DDistanceSqWithUp(param_2,param_5,&local_68);
+    fVar3 = Nav_Get2DDistanceSqWithUp(pos,outSnappedPos,&local_68);
     bVar2 = fVar3 < 0.003;
   }
   return bVar2;
@@ -724,7 +724,7 @@ Nav_IsPointOnMeshCustomWithHint
 
 // 140D6A7E0  Nav_GetPointOnPath  (game/nav_query.cpp:332)
 
-void __cdecl Nav_GetPointOnPath(PolylinePathRCPtr param_1,int param_2,vec3_t *param_3)
+void __cdecl Nav_GetPointOnPath(PolylinePathRCPtr path,int pointIdx,vec3_t *outPoint)
 
 {
   float fVar1;
@@ -736,24 +736,24 @@ void __cdecl Nav_GetPointOnPath(PolylinePathRCPtr param_1,int param_2,vec3_t *pa
   Vector3 *pVVar6;
   LinkSegment *this_00;
   
-  bVar3 = bfx::PolylinePathRCPtr::IsValid(param_1.m_pProxy);
+  bVar3 = bfx::PolylinePathRCPtr::IsValid(path.m_pProxy);
   if (!bVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_query.cpp",0x14d,
                        ASSERT_TYPE_ASSERT,"( path.IsValid() )","%s");
   }
-  uVar4 = bfx::PolylinePathRCPtr::GetNumSegments(param_1.m_pProxy);
-  if (uVar4 <= (uint)param_2) {
-    bfx::PolylinePathRCPtr::GetNumSegments(param_1.m_pProxy);
+  uVar4 = bfx::PolylinePathRCPtr::GetNumSegments(path.m_pProxy);
+  if (uVar4 <= (uint)pointIdx) {
+    bfx::PolylinePathRCPtr::GetNumSegments(path.m_pProxy);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_query.cpp",0x14e,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( pointIdx ) < (unsigned)( path.GetNumSegments() )",
                        "pointIdx doesn\'t index path.GetNumSegments()\n\t%i not in [0, %i)");
   }
-  SVar5 = bfx::PolylinePathRCPtr::GetSegmentType(param_1.m_pProxy,param_2);
+  SVar5 = bfx::PolylinePathRCPtr::GetSegmentType(path.m_pProxy,pointIdx);
   if (SVar5 == SURFACE_SEGMENT) {
-    this = bfx::PolylinePathRCPtr::GetSurfaceSegment(param_1.m_pProxy,param_2);
+    this = bfx::PolylinePathRCPtr::GetSurfaceSegment(path.m_pProxy,pointIdx);
     pVVar6 = bfx::SurfaceSegment::GetEndPos(this);
   }
   else {
@@ -762,15 +762,15 @@ void __cdecl Nav_GetPointOnPath(PolylinePathRCPtr param_1,int param_2,vec3_t *pa
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_query.cpp",0x158,
                          ASSERT_TYPE_ASSERT,"( segmentType == bfx::LINK_SEGMENT )","%s");
     }
-    this_00 = bfx::PolylinePathRCPtr::GetLinkSegment(param_1.m_pProxy,param_2);
+    this_00 = bfx::PolylinePathRCPtr::GetLinkSegment(path.m_pProxy,pointIdx);
     pVVar6 = bfx::LinkSegment::GetEndPos(this_00);
   }
   fVar1 = pVVar6->m_y;
   fVar2 = pVVar6->m_x;
-  param_3->v[2] = pVVar6->m_z;
-  param_3->v[1] = fVar1;
-  param_3->v[0] = fVar2;
-  bfx::PolylinePathRCPtr::~PolylinePathRCPtr(param_1.m_pProxy);
+  outPoint->v[2] = pVVar6->m_z;
+  outPoint->v[1] = fVar1;
+  outPoint->v[0] = fVar2;
+  bfx::PolylinePathRCPtr::~PolylinePathRCPtr(path.m_pProxy);
   return;
 }
 
@@ -782,8 +782,8 @@ void __cdecl Nav_GetPointOnPath(PolylinePathRCPtr param_1,int param_2,vec3_t *pa
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
 int __cdecl
-Nav_SimplifyPath(nav_space_s *param_1,vec3_t *param_2,PolylinePathRCPtr param_3,AINavLayer param_4,
-                PathSpec *param_5,int param_6,vec3_t *param_7)
+Nav_SimplifyPath(nav_space_s *pSpace,vec3_t *startPt,PolylinePathRCPtr path,AINavLayer layer,
+                PathSpec *pPathSpec,int maxNumPoints,vec3_t *outPath)
 
 {
   float fVar1;
@@ -805,11 +805,11 @@ Nav_SimplifyPath(nav_space_s *param_1,vec3_t *param_2,PolylinePathRCPtr param_3,
   LinkSegment *this_00;
   int iVar17;
   int iVar18;
-  int iVar19;
+  int i;
+  float fVar19;
   float fVar20;
   float fVar21;
-  float fVar22;
-  float fVar23;
+  float epsilon;
   undefined1 auStackY_1e8 [32];
   AreaHandle local_1a8;
   AINavLayer local_198;
@@ -833,39 +833,39 @@ Nav_SimplifyPath(nav_space_s *param_1,vec3_t *param_2,PolylinePathRCPtr param_3,
   
   local_160 = 0xfffffffffffffffe;
   local_98 = __security_cookie ^ (ulonglong)auStackY_1e8;
-  local_198 = param_4;
-  local_190 = param_2;
-  local_168 = param_1;
-  local_158 = param_3.m_pProxy;
-  if (param_1 == (nav_space_s *)0x0) {
+  local_198 = layer;
+  local_190 = startPt;
+  local_168 = pSpace;
+  local_158 = path.m_pProxy;
+  if (pSpace == (nav_space_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_query.cpp",0x163,
                        ASSERT_TYPE_ASSERT,"( pSpace )","%s");
   }
-  bVar11 = bfx::PolylinePathRCPtr::IsValid(param_3.m_pProxy);
+  bVar11 = bfx::PolylinePathRCPtr::IsValid(path.m_pProxy);
   if (!bVar11) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_query.cpp",0x164,
                        ASSERT_TYPE_ASSERT,"( path.IsValid() )","%s");
   }
-  if (param_7 == (vec3_t *)0x0) {
+  if (outPath == (vec3_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_query.cpp",0x165,
                        ASSERT_TYPE_ASSERT,"( outPath )","%s");
   }
   Sys_ProfBeginNamedEvent(0xffffffff,"Nav_SimplifyPath");
-  iVar12 = bfx::PolylinePathRCPtr::GetNumSegments(param_3.m_pProxy);
-  param_7->v[0] = param_2->v[0];
-  param_7->v[1] = param_2->v[1];
-  param_7->v[2] = param_2->v[2];
+  iVar12 = bfx::PolylinePathRCPtr::GetNumSegments(path.m_pProxy);
+  outPath->v[0] = startPt->v[0];
+  outPath->v[1] = startPt->v[1];
+  outPath->v[2] = startPt->v[2];
   iVar17 = 1;
   iVar18 = iVar17;
-  if (param_6 < 2) {
+  if (maxNumPoints < 2) {
     Sys_ProfEndNamedEvent();
   }
   else {
     bfx::AreaHandle::AreaHandle(&local_1a8);
-    iVar19 = 0;
+    i = 0;
     local_e8.m_obstacleMode = BLOCKED_IF_ANY_MATCH;
     local_e8.m_obstacleBlockageFlags = 0xffffffff;
     local_e8.m_areaUsageFlags = 0xffffffff;
@@ -877,28 +877,28 @@ Nav_SimplifyPath(nav_space_s *param_1,vec3_t *param_2,PolylinePathRCPtr param_3,
     local_e8._32_8_ = local_e8._32_8_ & 0xffffffff00000000;
     bfx::PenaltyTable::PenaltyTable(&local_e8.m_penaltyTable);
     local_e8.m_snapMode = SNAP_CLOSEST;
-    if (param_5 != (PathSpec *)0x0) {
-      uVar3 = param_5->m_obstacleMode;
-      uVar4 = param_5->m_obstacleBlockageFlags;
-      uVar5 = param_5->m_areaUsageFlags;
-      uVar6 = param_5->m_areaPenaltyFlags;
-      uVar7 = param_5->m_linkUsageFlags;
-      uVar8 = param_5->m_usePathSharingPenalty;
-      uVar10 = *(undefined3 *)&param_5->field_0x15;
+    if (pPathSpec != (PathSpec *)0x0) {
+      uVar3 = pPathSpec->m_obstacleMode;
+      uVar4 = pPathSpec->m_obstacleBlockageFlags;
+      uVar5 = pPathSpec->m_areaUsageFlags;
+      uVar6 = pPathSpec->m_areaPenaltyFlags;
+      uVar7 = pPathSpec->m_linkUsageFlags;
+      uVar8 = pPathSpec->m_usePathSharingPenalty;
+      uVar10 = *(undefined3 *)&pPathSpec->field_0x15;
       uVar9 = CONCAT31(uVar10,uVar8);
-      local_e8.m_pathSharingPenalty = param_5->m_pathSharingPenalty;
-      local_e8.m_maxPathSharingPenalty = param_5->m_maxPathSharingPenalty;
-      local_e8.m_maxSearchDist = param_5->m_maxSearchDist;
-      local_e8.m_penaltyTable.m_mode = (param_5->m_penaltyTable).m_mode;
+      local_e8.m_pathSharingPenalty = pPathSpec->m_pathSharingPenalty;
+      local_e8.m_maxPathSharingPenalty = pPathSpec->m_maxPathSharingPenalty;
+      local_e8.m_maxSearchDist = pPathSpec->m_maxSearchDist;
+      local_e8.m_penaltyTable.m_mode = (pPathSpec->m_penaltyTable).m_mode;
       local_e8.m_penaltyTable.m_perFlagPenalties._0_8_ =
-           *(undefined8 *)(param_5->m_penaltyTable).m_perFlagPenalties;
+           *(undefined8 *)(pPathSpec->m_penaltyTable).m_perFlagPenalties;
       local_e8.m_penaltyTable.m_perFlagPenalties._8_8_ =
-           *(undefined8 *)((param_5->m_penaltyTable).m_perFlagPenalties + 8);
+           *(undefined8 *)((pPathSpec->m_penaltyTable).m_perFlagPenalties + 8);
       local_e8.m_penaltyTable.m_perFlagPenalties._16_8_ =
-           *(undefined8 *)((param_5->m_penaltyTable).m_perFlagPenalties + 0x10);
+           *(undefined8 *)((pPathSpec->m_penaltyTable).m_perFlagPenalties + 0x10);
       local_e8.m_penaltyTable.m_perFlagPenalties._24_8_ =
-           *(undefined8 *)((param_5->m_penaltyTable).m_perFlagPenalties + 0x18);
-      local_e8._72_8_ = *(undefined8 *)&(param_5->m_penaltyTable).m_fixedPointDenominator;
+           *(undefined8 *)((pPathSpec->m_penaltyTable).m_perFlagPenalties + 0x18);
+      local_e8._72_8_ = *(undefined8 *)&(pPathSpec->m_penaltyTable).m_fixedPointDenominator;
       local_e8.m_obstacleMode = uVar3;
       local_e8.m_obstacleBlockageFlags = uVar4;
       local_e8.m_areaUsageFlags = uVar5;
@@ -907,39 +907,39 @@ Nav_SimplifyPath(nav_space_s *param_1,vec3_t *param_2,PolylinePathRCPtr param_3,
       local_e8._20_4_ = uVar9;
     }
     if (0 < iVar12) {
-      fVar23 = 0.001;
+      epsilon = 0.001;
       do {
-        SVar13 = bfx::PolylinePathRCPtr::GetSegmentType(param_3.m_pProxy,iVar19);
+        SVar13 = bfx::PolylinePathRCPtr::GetSegmentType(path.m_pProxy,i);
         if (SVar13 == SURFACE_SEGMENT) {
-          this = bfx::PolylinePathRCPtr::GetSurfaceSegment(param_3.m_pProxy,iVar19);
+          this = bfx::PolylinePathRCPtr::GetSurfaceSegment(path.m_pProxy,i);
           if (this == (SurfaceSegment *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_query.cpp",0x180,
                                ASSERT_TYPE_ASSERT,"( pSegment )","%s");
           }
-          if (iVar19 == 0) {
+          if (i == 0) {
             pVVar14 = bfx::SurfaceSegment::GetStartPos(this);
             local_f8 = pVVar14->m_z;
             local_fc = pVVar14->m_y;
             local_100 = pVVar14->m_x;
-            bVar11 = VecNCompareCustomEpsilon(param_2->v,&local_100,fVar23,3);
+            bVar11 = VecNCompareCustomEpsilon(startPt->v,&local_100,epsilon,3);
             if (!bVar11) {
               lVar15 = (longlong)iVar17;
-              param_7[lVar15].v[0] = local_100;
-              *(float *)((longlong)param_7 + lVar15 * 0xc + 4) = local_fc;
-              *(float *)((longlong)param_7 + lVar15 * 0xc + 8) = local_f8;
+              outPath[lVar15].v[0] = local_100;
+              *(float *)((longlong)outPath + lVar15 * 0xc + 4) = local_fc;
+              *(float *)((longlong)outPath + lVar15 * 0xc + 8) = local_f8;
               iVar17 = iVar17 + 1;
               iVar18 = iVar17;
-              if (param_6 <= iVar17) break;
+              if (maxNumPoints <= iVar17) break;
             }
             pAVar16 = bfx::SurfaceSegment::GetArea(this,&local_150);
             bfx::AreaHandle::operator=(&local_1a8,pAVar16);
             bfx::AreaHandle::~AreaHandle(&local_150);
           }
           pVVar14 = bfx::SurfaceSegment::GetEndPos(this);
-          fVar20 = pVVar14->m_z;
-          fVar21 = pVVar14->m_y;
-          fVar22 = pVVar14->m_x;
+          fVar19 = pVVar14->m_z;
+          fVar20 = pVVar14->m_y;
+          fVar21 = pVVar14->m_x;
           bVar11 = bfx::AreaHandle::IsValid(&local_1a8);
           if (!bVar11) {
                     /* WARNING: Subroutine does not return */
@@ -951,12 +951,12 @@ Nav_SimplifyPath(nav_space_s *param_1,vec3_t *param_2,PolylinePathRCPtr param_3,
           Profile_Begin(0x10f);
           bVar11 = bfx::AreaHandle::IsUsable(&local_1a8,&local_e8);
           if ((bVar11) && (bVar11 = bfx::AreaHandle::IsUsable(pAVar16,&local_e8), bVar11)) {
-            local_178.m_x = param_7[lVar15 + -1].v[0];
-            local_178.m_y = *(float *)((longlong)param_7 + lVar15 * 0xc + -8);
-            local_178.m_z = *(float *)((longlong)param_7 + lVar15 * 0xc + -4);
-            local_188.m_x = fVar22;
-            local_188.m_y = fVar21;
-            local_188.m_z = fVar20;
+            local_178.m_x = outPath[lVar15 + -1].v[0];
+            local_178.m_y = *(float *)((longlong)outPath + lVar15 * 0xc + -8);
+            local_178.m_z = *(float *)((longlong)outPath + lVar15 * 0xc + -4);
+            local_188.m_x = fVar21;
+            local_188.m_y = fVar20;
+            local_188.m_z = fVar19;
             bVar11 = bfx::IsStraightLineReachable
                                (&local_178,&local_1a8,&local_188,pAVar16,&local_e8);
             Profile_EndInternal((double *)0x0);
@@ -970,29 +970,29 @@ Nav_SimplifyPath(nav_space_s *param_1,vec3_t *param_2,PolylinePathRCPtr param_3,
             pVVar14 = bfx::SurfaceSegment::GetStartPos(this);
             fVar1 = pVVar14->m_z;
             fVar2 = pVVar14->m_y;
-            param_7[lVar15].v[0] = pVVar14->m_x;
-            *(float *)((longlong)param_7 + lVar15 * 0xc + 4) = fVar2;
-            *(float *)((longlong)param_7 + lVar15 * 0xc + 8) = fVar1;
+            outPath[lVar15].v[0] = pVVar14->m_x;
+            *(float *)((longlong)outPath + lVar15 * 0xc + 4) = fVar2;
+            *(float *)((longlong)outPath + lVar15 * 0xc + 8) = fVar1;
             iVar17 = iVar17 + 1;
             iVar18 = iVar17;
-            if (param_6 <= iVar17) break;
+            if (maxNumPoints <= iVar17) break;
             pAVar16 = bfx::SurfaceSegment::GetArea(this,&local_130);
             bfx::AreaHandle::operator=(&local_1a8,pAVar16);
             bfx::AreaHandle::~AreaHandle(&local_130);
           }
-          param_2 = local_190;
-          if (iVar19 == iVar12 + -1) {
+          startPt = local_190;
+          if (i == iVar12 + -1) {
             lVar15 = (longlong)iVar17;
-            param_7[lVar15].v[0] = fVar22;
-            *(float *)((longlong)param_7 + lVar15 * 0xc + 4) = fVar21;
-            *(float *)((longlong)param_7 + lVar15 * 0xc + 8) = fVar20;
+            outPath[lVar15].v[0] = fVar21;
+            *(float *)((longlong)outPath + lVar15 * 0xc + 4) = fVar20;
+            *(float *)((longlong)outPath + lVar15 * 0xc + 8) = fVar19;
             iVar17 = iVar17 + 1;
             iVar18 = iVar17;
-            if (param_6 <= iVar17) break;
+            if (maxNumPoints <= iVar17) break;
             pAVar16 = bfx::SurfaceSegment::GetArea(this,&local_120);
             bfx::AreaHandle::operator=(&local_1a8,pAVar16);
             bfx::AreaHandle::~AreaHandle(&local_120);
-            param_2 = local_190;
+            startPt = local_190;
           }
         }
         else {
@@ -1001,7 +1001,7 @@ Nav_SimplifyPath(nav_space_s *param_1,vec3_t *param_2,PolylinePathRCPtr param_3,
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_query.cpp",0x1a7,
                                ASSERT_TYPE_ASSERT,"( segmentType == bfx::LINK_SEGMENT )","%s");
           }
-          this_00 = bfx::PolylinePathRCPtr::GetLinkSegment(param_3.m_pProxy,iVar19);
+          this_00 = bfx::PolylinePathRCPtr::GetLinkSegment(path.m_pProxy,i);
           if (this_00 == (LinkSegment *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_query.cpp",0x1aa,
@@ -1009,22 +1009,22 @@ Nav_SimplifyPath(nav_space_s *param_1,vec3_t *param_2,PolylinePathRCPtr param_3,
           }
           lVar15 = (longlong)iVar17;
           pVVar14 = bfx::LinkSegment::GetStartPos(this_00);
-          fVar20 = pVVar14->m_z;
-          fVar21 = pVVar14->m_y;
-          param_7[lVar15].v[0] = pVVar14->m_x;
-          *(float *)((longlong)param_7 + lVar15 * 0xc + 4) = fVar21;
-          *(float *)((longlong)param_7 + lVar15 * 0xc + 8) = fVar20;
+          fVar19 = pVVar14->m_z;
+          fVar20 = pVVar14->m_y;
+          outPath[lVar15].v[0] = pVVar14->m_x;
+          *(float *)((longlong)outPath + lVar15 * 0xc + 4) = fVar20;
+          *(float *)((longlong)outPath + lVar15 * 0xc + 8) = fVar19;
           iVar18 = iVar17 + 1;
-          if (param_6 <= iVar18) break;
+          if (maxNumPoints <= iVar18) break;
           lVar15 = (longlong)iVar18;
           pVVar14 = bfx::LinkSegment::GetEndPos(this_00);
-          fVar20 = pVVar14->m_z;
-          fVar21 = pVVar14->m_y;
-          param_7[lVar15].v[0] = pVVar14->m_x;
-          *(float *)((longlong)param_7 + lVar15 * 0xc + 4) = fVar21;
-          *(float *)((longlong)param_7 + lVar15 * 0xc + 8) = fVar20;
+          fVar19 = pVVar14->m_z;
+          fVar20 = pVVar14->m_y;
+          outPath[lVar15].v[0] = pVVar14->m_x;
+          *(float *)((longlong)outPath + lVar15 * 0xc + 4) = fVar20;
+          *(float *)((longlong)outPath + lVar15 * 0xc + 8) = fVar19;
           iVar18 = iVar17 + 2;
-          if (param_6 <= iVar18) break;
+          if (maxNumPoints <= iVar18) break;
           pVVar14 = bfx::LinkSegment::GetEndPos(this_00);
           pAVar16 = bfx::GetClosestArea(&local_110,&local_168->hSpace,pVVar14,local_198,
                                         &bfx::g_defaultPathSpec);
@@ -1032,9 +1032,9 @@ Nav_SimplifyPath(nav_space_s *param_1,vec3_t *param_2,PolylinePathRCPtr param_3,
           bfx::AreaHandle::~AreaHandle(&local_110);
           iVar17 = iVar18;
         }
-        iVar19 = iVar19 + 1;
+        i = i + 1;
         iVar18 = iVar17;
-      } while (iVar19 < iVar12);
+      } while (i < iVar12);
       if (iVar18 < 1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_query.cpp",0x1b9,
@@ -1044,7 +1044,7 @@ Nav_SimplifyPath(nav_space_s *param_1,vec3_t *param_2,PolylinePathRCPtr param_3,
     Sys_ProfEndNamedEvent();
     bfx::AreaHandle::~AreaHandle(&local_1a8);
   }
-  bfx::PolylinePathRCPtr::~PolylinePathRCPtr(param_3.m_pProxy);
+  bfx::PolylinePathRCPtr::~PolylinePathRCPtr(path.m_pProxy);
   return iVar18;
 }
 
@@ -1055,8 +1055,8 @@ Nav_SimplifyPath(nav_space_s *param_1,vec3_t *param_2,PolylinePathRCPtr param_3,
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 PolylinePathRCPtr __cdecl
-Nav_FindPathCustom(nav_space_s *param_1,vec3_t *param_2,vec3_t *param_3,uint param_4,uint param_5,
-                  uint param_6,uint param_7)
+Nav_FindPathCustom(nav_space_s *pSpace,vec3_t *startPos,vec3_t *goalPos,uint layer,
+                  uint areaUsageFlags,uint linkUsageFlags,uint obstacleBlockageFlags)
 
 {
   undefined4 in_register_0000008c;
@@ -1085,21 +1085,21 @@ Nav_FindPathCustom(nav_space_s *param_1,vec3_t *param_2,vec3_t *param_3,uint par
   local_84 = 0xffffffffffffffff;
   local_7c = 0xffffffffffffffff;
   local_74 = 0;
-  local_b0 = param_1;
+  local_b0 = pSpace;
   bfx::PenaltyTable::PenaltyTable(&local_64);
-  local_a0[0].m_x = param_3->v[0];
-  local_a0[0].m_y = param_3->v[1];
-  local_a0[0].m_z = param_3->v[2];
-  local_7c = CONCAT44(param_7,(undefined4)local_7c);
-  local_b0 = *(nav_space_s **)CONCAT44(in_register_0000008c,param_4);
-  local_a8 = *(undefined4 *)((undefined8 *)CONCAT44(in_register_0000008c,param_4) + 1);
-  local_84 = CONCAT44(param_6,in_stack_00000040);
+  local_a0[0].m_x = goalPos->v[0];
+  local_a0[0].m_y = goalPos->v[1];
+  local_a0[0].m_z = goalPos->v[2];
+  local_7c = CONCAT44(obstacleBlockageFlags,(undefined4)local_7c);
+  local_b0 = *(nav_space_s **)CONCAT44(in_register_0000008c,layer);
+  local_a8 = *(undefined4 *)((undefined8 *)CONCAT44(in_register_0000008c,layer) + 1);
+  local_84 = CONCAT44(linkUsageFlags,in_stack_00000040);
   local_3c = 0;
   bfx::CreatePolylinePath
-            (&param_1->hSpace,(Vector3 *)&param_2->_s_1,local_a0,(uint)&local_b0,
-             (PathSpec *)CONCAT44(in_stack_ffffffffffffff2c,param_5),
+            (&pSpace->hSpace,(Vector3 *)&startPos->_s_1,local_a0,(uint)&local_b0,
+             (PathSpec *)CONCAT44(in_stack_ffffffffffffff2c,areaUsageFlags),
              (PathCreationOptions *)&local_88);
-  return (PolylinePathRCPtr)param_1;
+  return (PolylinePathRCPtr)pSpace;
 }
 
 
@@ -1109,7 +1109,7 @@ Nav_FindPathCustom(nav_space_s *param_1,vec3_t *param_2,vec3_t *param_3,uint par
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 PolylinePathRCPtr __cdecl
-Nav_FindPath(nav_space_s *param_1,vec3_t *param_2,vec3_t *param_3,uint param_4)
+Nav_FindPath(nav_space_s *pSpace,vec3_t *startPos,vec3_t *goalPos,uint layer)
 
 {
   undefined4 in_register_0000008c;
@@ -1138,21 +1138,21 @@ Nav_FindPath(nav_space_s *param_1,vec3_t *param_2,vec3_t *param_3,uint param_4)
   local_84 = 0xffffffffffffffff;
   local_7c = 0xffffffffffffffff;
   local_74 = 0;
-  local_b0 = param_1;
+  local_b0 = pSpace;
   bfx::PenaltyTable::PenaltyTable(&local_64);
-  local_a0[0].m_x = param_3->v[0];
-  local_a0[0].m_y = param_3->v[1];
-  local_a0[0].m_z = param_3->v[2];
+  local_a0[0].m_x = goalPos->v[0];
+  local_a0[0].m_y = goalPos->v[1];
+  local_a0[0].m_z = goalPos->v[2];
   local_3c = 0;
-  local_b0 = *(nav_space_s **)CONCAT44(in_register_0000008c,param_4);
-  local_a8 = *(undefined4 *)((undefined8 *)CONCAT44(in_register_0000008c,param_4) + 1);
+  local_b0 = *(nav_space_s **)CONCAT44(in_register_0000008c,layer);
+  local_a8 = *(undefined4 *)((undefined8 *)CONCAT44(in_register_0000008c,layer) + 1);
   local_84 = 0xffffffffffffffff;
   local_7c = CONCAT44(0x7ff,(undefined4)local_7c);
   bfx::CreatePolylinePath
-            (&param_1->hSpace,(Vector3 *)&param_2->_s_1,local_a0,(uint)&local_b0,
+            (&pSpace->hSpace,(Vector3 *)&startPos->_s_1,local_a0,(uint)&local_b0,
              (PathSpec *)CONCAT44(in_stack_ffffffffffffff2c,in_stack_00000028),
              (PathCreationOptions *)&local_88);
-  return (PolylinePathRCPtr)param_1;
+  return (PolylinePathRCPtr)pSpace;
 }
 
 
@@ -1160,8 +1160,8 @@ Nav_FindPath(nav_space_s *param_1,vec3_t *param_2,vec3_t *param_3,uint param_4)
 
 bool __cdecl
 Nav_GetModifierLocationOnPath
-          (PolylinePathRCPtr *param_1,uint param_2,int param_3,float param_4,float param_5,
-          vec3_t *param_6,vec3_t *param_7)
+          (PolylinePathRCPtr *path,uint flags,int curSegment,float minCheckDist,float maxCheckDist,
+          vec3_t *outStartPoint,vec3_t *outEndPoint)
 
 {
   bool bVar1;
@@ -1171,17 +1171,17 @@ Nav_GetModifierLocationOnPath
   int iVar5;
   SurfaceSegment *this;
   Vector3 *pVVar6;
-  AreaHandle *pAVar7;
-  ObstacleDat *pOVar8;
+  AreaHandle *rhs;
+  ObstacleDat *pOVar7;
   LinkSegment *this_00;
-  int iVar9;
+  int iVar8;
+  float fVar9;
   float fVar10;
   float fVar11;
   float fVar12;
   float fVar13;
   float fVar14;
   float fVar15;
-  float fVar16;
   AreaHandle local_120;
   ObstacleHandle local_110;
   undefined8 local_100;
@@ -1189,58 +1189,58 @@ Nav_GetModifierLocationOnPath
   ObstacleDat local_e8 [5];
   
   local_100 = 0xfffffffffffffffe;
-  bVar1 = bfx::PolylinePathRCPtr::IsValid(param_1);
+  bVar1 = bfx::PolylinePathRCPtr::IsValid(path);
   bVar2 = false;
   if (bVar1) {
-    iVar3 = bfx::PolylinePathRCPtr::GetNumSegments(param_1);
+    iVar3 = bfx::PolylinePathRCPtr::GetNumSegments(path);
     bfx::AreaHandle::AreaHandle(&local_120);
-    fVar13 = 0.0;
-    if (param_3 < iVar3) {
-      while (fVar13 <= param_5) {
-        SVar4 = bfx::PolylinePathRCPtr::GetSegmentType(param_1,param_3);
+    fVar12 = 0.0;
+    if (curSegment < iVar3) {
+      while (fVar12 <= maxCheckDist) {
+        SVar4 = bfx::PolylinePathRCPtr::GetSegmentType(path,curSegment);
         if (SVar4 == SURFACE_SEGMENT) {
-          this = bfx::PolylinePathRCPtr::GetSurfaceSegment(param_1,param_3);
+          this = bfx::PolylinePathRCPtr::GetSurfaceSegment(path,curSegment);
           if (this == (SurfaceSegment *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_query.cpp",0x1f1,
                                ASSERT_TYPE_ASSERT,"( pSegment )","%s");
           }
           pVVar6 = bfx::SurfaceSegment::GetStartPos(this);
-          fVar10 = pVVar6->m_z;
-          fVar11 = pVVar6->m_y;
-          fVar12 = pVVar6->m_x;
+          fVar9 = pVVar6->m_z;
+          fVar10 = pVVar6->m_y;
+          fVar11 = pVVar6->m_x;
           pVVar6 = bfx::SurfaceSegment::GetEndPos(this);
-          fVar14 = pVVar6->m_z;
-          fVar15 = pVVar6->m_y;
-          fVar16 = pVVar6->m_x;
-          if (param_4 <= fVar13) {
-            pAVar7 = bfx::SurfaceSegment::GetArea(this,&local_f8);
-            bfx::AreaHandle::operator=(&local_120,pAVar7);
+          fVar13 = pVVar6->m_z;
+          fVar14 = pVVar6->m_y;
+          fVar15 = pVVar6->m_x;
+          if (minCheckDist <= fVar12) {
+            rhs = bfx::SurfaceSegment::GetArea(this,&local_f8);
+            bfx::AreaHandle::operator=(&local_120,rhs);
             bfx::AreaHandle::~AreaHandle(&local_f8);
             iVar5 = bfx::AreaHandle::GetNumObstacles(&local_120);
-            iVar9 = 0;
+            iVar8 = 0;
             if (0 < iVar5) {
               do {
-                bfx::AreaHandle::GetObstacle(&local_120,&local_110,iVar9);
-                pOVar8 = bfx::ObstacleHandle::GetObstacleDat(&local_110,local_e8);
-                if ((pOVar8->m_userData & (ulonglong)param_2) != 0) {
-                  param_6->v[0] = fVar12;
-                  param_6->v[1] = fVar11;
-                  param_6->v[2] = fVar10;
-                  param_7->v[0] = fVar16;
-                  param_7->v[1] = fVar15;
-                  param_7->v[2] = fVar14;
+                bfx::AreaHandle::GetObstacle(&local_120,&local_110,iVar8);
+                pOVar7 = bfx::ObstacleHandle::GetObstacleDat(&local_110,local_e8);
+                if ((pOVar7->m_userData & (ulonglong)flags) != 0) {
+                  outStartPoint->v[0] = fVar11;
+                  outStartPoint->v[1] = fVar10;
+                  outStartPoint->v[2] = fVar9;
+                  outEndPoint->v[0] = fVar15;
+                  outEndPoint->v[1] = fVar14;
+                  outEndPoint->v[2] = fVar13;
                   bfx::ObstacleHandle::~ObstacleHandle(&local_110);
                   bVar2 = true;
                   goto LAB_140d6a4e2;
                 }
                 bfx::ObstacleHandle::~ObstacleHandle(&local_110);
-                iVar9 = iVar9 + 1;
-              } while (iVar9 < iVar5);
+                iVar8 = iVar8 + 1;
+              } while (iVar8 < iVar5);
             }
           }
-          fVar10 = (fVar16 - fVar12) * (fVar16 - fVar12) + (fVar15 - fVar11) * (fVar15 - fVar11) +
-                   (fVar14 - fVar10) * (fVar14 - fVar10);
+          fVar9 = (fVar15 - fVar11) * (fVar15 - fVar11) + (fVar14 - fVar10) * (fVar14 - fVar10) +
+                  (fVar13 - fVar9) * (fVar13 - fVar9);
         }
         else {
           if (SVar4 != LINK_SEGMENT) {
@@ -1248,25 +1248,25 @@ Nav_GetModifierLocationOnPath
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_query.cpp",0x20c,
                                ASSERT_TYPE_ASSERT,"( segType == bfx::LINK_SEGMENT )","%s");
           }
-          this_00 = bfx::PolylinePathRCPtr::GetLinkSegment(param_1,param_3);
+          this_00 = bfx::PolylinePathRCPtr::GetLinkSegment(path,curSegment);
           if (this_00 == (LinkSegment *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_query.cpp",0x20e,
                                ASSERT_TYPE_ASSERT,"( pSegment )","%s");
           }
           pVVar6 = bfx::LinkSegment::GetStartPos(this_00);
-          fVar10 = pVVar6->m_z;
-          fVar11 = pVVar6->m_y;
-          fVar12 = pVVar6->m_x;
+          fVar9 = pVVar6->m_z;
+          fVar10 = pVVar6->m_y;
+          fVar11 = pVVar6->m_x;
           pVVar6 = bfx::LinkSegment::GetEndPos(this_00);
-          fVar12 = pVVar6->m_x - fVar12;
-          fVar11 = pVVar6->m_y - fVar11;
-          fVar10 = pVVar6->m_z - fVar10;
-          fVar10 = fVar11 * fVar11 + fVar12 * fVar12 + fVar10 * fVar10;
+          fVar11 = pVVar6->m_x - fVar11;
+          fVar10 = pVVar6->m_y - fVar10;
+          fVar9 = pVVar6->m_z - fVar9;
+          fVar9 = fVar10 * fVar10 + fVar11 * fVar11 + fVar9 * fVar9;
         }
-        param_3 = param_3 + 1;
-        fVar13 = fVar13 + SQRT(fVar10);
-        if (iVar3 <= param_3) break;
+        curSegment = curSegment + 1;
+        fVar12 = fVar12 + SQRT(fVar9);
+        if (iVar3 <= curSegment) break;
       }
     }
     bVar2 = false;
@@ -1283,16 +1283,17 @@ LAB_140d6a4e2:
 
 int __cdecl
 Nav_FindFirstNCornersOnPath
-          (nav_space_s *param_1,vec3_t *param_2,AreaHandle *param_3,vec3_t *param_4,
-          AreaHandle *param_5,AINavLayer param_6,PathSpec *param_7,int param_8,vec3_t *param_9)
+          (nav_space_s *pSpace,vec3_t *startPos,AreaHandle *hStartArea,vec3_t *goalPos,
+          AreaHandle *hGoalArea,AINavLayer layer,PathSpec *pPathSpec,int numCorners,
+          vec3_t *cornerArray)
 
 {
-  PathSpec *pPVar1;
-  vec3_t *pvVar2;
-  bool bVar3;
-  int iVar4;
-  MultiPathRCPtr MVar5;
-  PolylinePathRCPtr PVar6;
+  PathSpec *pPathSpec_00;
+  vec3_t *outPath;
+  bool bVar1;
+  int iVar2;
+  MultiPathRCPtr MVar3;
+  PolylinePathRCPtr path;
   MultiPathRCPtr local_res10;
   AreaHandle *local_res18;
   undefined1 local_res20;
@@ -1304,65 +1305,65 @@ Nav_FindFirstNCornersOnPath
   undefined8 local_48;
   
   local_48 = 0xfffffffffffffffe;
-  local_res18 = param_3;
+  local_res18 = hStartArea;
   Sys_ProfBeginNamedEvent(0xffffffff,"FindFirstNCornersOnPath");
-  pvVar2 = param_9;
-  pPVar1 = param_7;
-  if (param_7 == (PathSpec *)0x0) {
+  outPath = cornerArray;
+  pPathSpec_00 = pPathSpec;
+  if (pPathSpec == (PathSpec *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_query.cpp",0x21e,
                        ASSERT_TYPE_ASSERT,"( pPathSpec )","%s");
   }
-  if (param_9 != (vec3_t *)0x0) {
-    local_b8._0_4_ = param_2->v[0];
-    local_b8._4_4_ = param_2->v[1];
-    local_b8._8_4_ = param_2->v[2];
+  if (cornerArray != (vec3_t *)0x0) {
+    local_b8._0_4_ = startPos->v[0];
+    local_b8._4_4_ = startPos->v[1];
+    local_b8._8_4_ = startPos->v[2];
     local_res20 = 1;
-    local_res24 = (float)param_8;
+    local_res24 = (float)numCorners;
     _eh_vector_constructor_iterator_
               (local_b8 + 0x10,0x28,1,bfx::MultiPathGoal::MultiPathGoal,
                bfx::MultiPathGoal::~MultiPathGoal);
-    local_b8._16_4_ = param_4->v[0];
-    local_b8._20_4_ = param_4->v[1];
-    local_a0 = param_4->v[2];
-    bfx::AreaHandle::operator=(&local_9c,param_5);
+    local_b8._16_4_ = goalPos->v[0];
+    local_b8._20_4_ = goalPos->v[1];
+    local_a0 = goalPos->v[2];
+    bfx::AreaHandle::operator=(&local_9c,hGoalArea);
     bfx::MultiPathRCPtr::MultiPathRCPtr(&local_res10);
-    bVar3 = bfx::AreaHandle::IsValid(param_3);
-    iVar4 = (int)local_b8 + 0x10;
-    if (bVar3) {
-      MVar5 = bfx::SearchToMultipleGoals
-                        ((AreaHandle *)&param_7,(Vector3 *)param_3,(PathSpec *)local_b8,
-                         (MultiPathSpec *)pPVar1,(MultiPathGoal *)&local_res20,iVar4);
-      bfx::MultiPathRCPtr::operator=(&local_res10,MVar5.m_pProxy);
+    bVar1 = bfx::AreaHandle::IsValid(hStartArea);
+    iVar2 = (int)local_b8 + 0x10;
+    if (bVar1) {
+      MVar3 = bfx::SearchToMultipleGoals
+                        ((AreaHandle *)&pPathSpec,(Vector3 *)hStartArea,(PathSpec *)local_b8,
+                         (MultiPathSpec *)pPathSpec_00,(MultiPathGoal *)&local_res20,iVar2);
+      bfx::MultiPathRCPtr::operator=(&local_res10,MVar3.m_pProxy);
     }
     else {
-      MVar5 = bfx::SearchToMultipleGoals
-                        ((SpaceHandle *)&param_7,(Vector3 *)param_1,(uint)(PathSpec *)local_b8,
-                         (PathSpec *)(ulonglong)param_6,(MultiPathSpec *)pPVar1,
-                         (MultiPathGoal *)&local_res20,iVar4);
-      bfx::MultiPathRCPtr::operator=(&local_res10,MVar5.m_pProxy);
+      MVar3 = bfx::SearchToMultipleGoals
+                        ((SpaceHandle *)&pPathSpec,(Vector3 *)pSpace,(uint)(PathSpec *)local_b8,
+                         (PathSpec *)(ulonglong)layer,(MultiPathSpec *)pPathSpec_00,
+                         (MultiPathGoal *)&local_res20,iVar2);
+      bfx::MultiPathRCPtr::operator=(&local_res10,MVar3.m_pProxy);
     }
-    bfx::MultiPathRCPtr::~MultiPathRCPtr((MultiPathRCPtr *)&param_7);
-    bVar3 = bfx::MultiPathRCPtr::IsValid(&local_res10);
-    if (bVar3) {
+    bfx::MultiPathRCPtr::~MultiPathRCPtr((MultiPathRCPtr *)&pPathSpec);
+    bVar1 = bfx::MultiPathRCPtr::IsValid(&local_res10);
+    if (bVar1) {
       bfx::MultiPathGoalOutput::MultiPathGoalOutput(&local_80);
-      bVar3 = bfx::MultiPathRCPtr::GetGoalOutput(&local_res10,0,&local_80);
-      if ((bVar3) && (local_80.m_goalReached != false)) {
-        bVar3 = bfx::PolylinePathRCPtr::IsValid(&local_80.m_path);
-        if (bVar3) {
-          PVar6.m_pProxy =
+      bVar1 = bfx::MultiPathRCPtr::GetGoalOutput(&local_res10,0,&local_80);
+      if ((bVar1) && (local_80.m_goalReached != false)) {
+        bVar1 = bfx::PolylinePathRCPtr::IsValid(&local_80.m_path);
+        if (bVar1) {
+          path.m_pProxy =
                bfx::PolylinePathRCPtr::PolylinePathRCPtr
-                         ((PolylinePathRCPtr *)&param_7,&local_80.m_path);
-          iVar4 = Nav_SimplifyPath(param_1,param_2,PVar6,param_6,pPVar1,param_8,pvVar2);
+                         ((PolylinePathRCPtr *)&pPathSpec,&local_80.m_path);
+          iVar2 = Nav_SimplifyPath(pSpace,startPos,path,layer,pPathSpec_00,numCorners,outPath);
           Sys_ProfEndNamedEvent();
           bfx::PolylinePathRCPtr::~PolylinePathRCPtr(&local_80.m_path);
           bfx::AreaHandle::~AreaHandle(&local_80.m_goalArea);
           bfx::MultiPathRCPtr::~MultiPathRCPtr(&local_res10);
           _eh_vector_destructor_iterator_(local_b8 + 0x10,0x28,1,bfx::MultiPathGoal::~MultiPathGoal)
           ;
-          bfx::AreaHandle::~AreaHandle(param_3);
-          bfx::AreaHandle::~AreaHandle(param_5);
-          return iVar4;
+          bfx::AreaHandle::~AreaHandle(hStartArea);
+          bfx::AreaHandle::~AreaHandle(hGoalArea);
+          return iVar2;
         }
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_query.cpp",0x23a,
@@ -1374,8 +1375,8 @@ Nav_FindFirstNCornersOnPath
     Sys_ProfEndNamedEvent();
     bfx::MultiPathRCPtr::~MultiPathRCPtr(&local_res10);
     _eh_vector_destructor_iterator_(local_b8 + 0x10,0x28,1,bfx::MultiPathGoal::~MultiPathGoal);
-    bfx::AreaHandle::~AreaHandle(param_3);
-    bfx::AreaHandle::~AreaHandle(param_5);
+    bfx::AreaHandle::~AreaHandle(hStartArea);
+    bfx::AreaHandle::~AreaHandle(hGoalArea);
     return 0;
   }
                     /* WARNING: Subroutine does not return */
@@ -1388,8 +1389,8 @@ Nav_FindFirstNCornersOnPath
 
 PolylinePath3DRCPtr __cdecl
 Nav_FindPath3DCustom
-          (nav_space_s *param_1,vec3_t *param_2,vec3_t *param_3,uint param_4,uint param_5,
-          float param_6)
+          (nav_space_s *pSpace,vec3_t *startPos,vec3_t *endPos,uint volumeUsageFlags,
+          uint applyPenaltyFlags,float maxSearchDist)
 
 {
   bool bVar1;
@@ -1398,8 +1399,8 @@ Nav_FindPath3DCustom
   Path3DSpec local_38;
   Vector3 local_28;
   
-  puVar2 = (uint *)CONCAT44(in_register_0000008c,param_4);
-  if (param_2 == (vec3_t *)0x0) {
+  puVar2 = (uint *)CONCAT44(in_register_0000008c,volumeUsageFlags);
+  if (startPos == (vec3_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_query.cpp",0x248,
                        ASSERT_TYPE_ASSERT,"( pSpace )","%s");
@@ -1410,32 +1411,32 @@ Nav_FindPath3DCustom
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_query.cpp",0x249,
                        ASSERT_TYPE_ASSERT,"( Nav_AnyVolumesLoaded() )","%s");
   }
-  local_28.m_x = param_3->v[0];
-  local_28.m_y = param_3->v[1];
-  local_28.m_z = param_3->v[2];
+  local_28.m_x = endPos->v[0];
+  local_28.m_y = endPos->v[1];
+  local_28.m_z = endPos->v[2];
   local_38.m_volumeUsageFlags = *puVar2;
   local_38.m_applyPenaltyFlags = puVar2[1];
   local_38.m_maxSearchDist = (float)puVar2[2];
   Profile_Begin(0x113);
-  bfx::CreatePolylinePath3D(&param_1->hSpace,(Vector3 *)&param_2->_s_1,&local_28,&local_38);
+  bfx::CreatePolylinePath3D(&pSpace->hSpace,(Vector3 *)&startPos->_s_1,&local_28,&local_38);
   Profile_EndInternal((double *)0x0);
-  return (PolylinePath3DRCPtr)param_1;
+  return (PolylinePath3DRCPtr)pSpace;
 }
 
 
 // 140D69640  Nav_FindPath3D  (game/nav_query.cpp:607)
 
-PolylinePath3DRCPtr __cdecl Nav_FindPath3D(vec3_t *param_1,vec3_t *param_2)
+PolylinePath3DRCPtr __cdecl Nav_FindPath3D(vec3_t *startPos,vec3_t *endPos)
 
 {
   bool bVar1;
-  nav_space_s *pnVar2;
+  nav_space_s *startPos_00;
   uint *in_R8;
   Path3DSpec local_38;
   Vector3 local_28;
   
-  pnVar2 = Nav_GetDefaultSpace();
-  if (pnVar2 == (nav_space_s *)0x0) {
+  startPos_00 = Nav_GetDefaultSpace();
+  if (startPos_00 == (nav_space_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_query.cpp",0x248,
                        ASSERT_TYPE_ASSERT,"( pSpace )","%s");
@@ -1446,22 +1447,23 @@ PolylinePath3DRCPtr __cdecl Nav_FindPath3D(vec3_t *param_1,vec3_t *param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_query.cpp",0x249,
                        ASSERT_TYPE_ASSERT,"( Nav_AnyVolumesLoaded() )","%s");
   }
-  local_28.m_x = param_2->v[0];
-  local_28.m_y = param_2->v[1];
-  local_28.m_z = param_2->v[2];
+  local_28.m_x = endPos->v[0];
+  local_28.m_y = endPos->v[1];
+  local_28.m_z = endPos->v[2];
   local_38.m_volumeUsageFlags = *in_R8;
   local_38.m_applyPenaltyFlags = in_R8[1];
   local_38.m_maxSearchDist = (float)in_R8[2];
   Profile_Begin(0x113);
-  bfx::CreatePolylinePath3D((SpaceHandle *)&param_1->_s_1,(Vector3 *)pnVar2,&local_28,&local_38);
+  bfx::CreatePolylinePath3D
+            ((SpaceHandle *)&startPos->_s_1,(Vector3 *)startPos_00,&local_28,&local_38);
   Profile_EndInternal((double *)0x0);
-  return (PolylinePath3DRCPtr)param_1;
+  return (PolylinePath3DRCPtr)startPos;
 }
 
 
 // 140D6A660  Nav_GetPointOn3DPath  (game/nav_query.cpp:614)
 
-void __cdecl Nav_GetPointOn3DPath(PolylinePath3DRCPtr param_1,int param_2,vec3_t *param_3)
+void __cdecl Nav_GetPointOn3DPath(PolylinePath3DRCPtr path,int pointIdx,vec3_t *outPoint)
 
 {
   float fVar1;
@@ -1471,22 +1473,22 @@ void __cdecl Nav_GetPointOn3DPath(PolylinePath3DRCPtr param_1,int param_2,vec3_t
   VolumePathSegment *this;
   Vector3 *pVVar5;
   
-  bVar3 = bfx::PolylinePath3DRCPtr::IsValid(param_1.m_pProxy);
+  bVar3 = bfx::PolylinePath3DRCPtr::IsValid(path.m_pProxy);
   if (!bVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_query.cpp",0x267,
                        ASSERT_TYPE_ASSERT,"( path.IsValid() )","%s");
   }
-  uVar4 = bfx::PolylinePath3DRCPtr::GetNumSegments(param_1.m_pProxy);
-  if (uVar4 <= (uint)param_2) {
-    bfx::PolylinePath3DRCPtr::GetNumSegments(param_1.m_pProxy);
+  uVar4 = bfx::PolylinePath3DRCPtr::GetNumSegments(path.m_pProxy);
+  if (uVar4 <= (uint)pointIdx) {
+    bfx::PolylinePath3DRCPtr::GetNumSegments(path.m_pProxy);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_query.cpp",0x268,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( pointIdx ) < (unsigned)( path.GetNumSegments() )",
                        "pointIdx doesn\'t index path.GetNumSegments()\n\t%i not in [0, %i)");
   }
-  this = bfx::PolylinePath3DRCPtr::GetSegment(param_1.m_pProxy,param_2);
+  this = bfx::PolylinePath3DRCPtr::GetSegment(path.m_pProxy,pointIdx);
   if (this == (VolumePathSegment *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_query.cpp",0x26b,
@@ -1495,10 +1497,10 @@ void __cdecl Nav_GetPointOn3DPath(PolylinePath3DRCPtr param_1,int param_2,vec3_t
   pVVar5 = bfx::VolumePathSegment::GetEndPos(this);
   fVar1 = pVVar5->m_z;
   fVar2 = pVVar5->m_y;
-  param_3->v[0] = pVVar5->m_x;
-  param_3->v[1] = fVar2;
-  param_3->v[2] = fVar1;
-  bfx::PolylinePath3DRCPtr::~PolylinePath3DRCPtr(param_1.m_pProxy);
+  outPoint->v[0] = pVVar5->m_x;
+  outPoint->v[1] = fVar2;
+  outPoint->v[2] = fVar1;
+  bfx::PolylinePath3DRCPtr::~PolylinePath3DRCPtr(path.m_pProxy);
   return;
 }
 
@@ -1509,8 +1511,8 @@ void __cdecl Nav_GetPointOn3DPath(PolylinePath3DRCPtr param_1,int param_2,vec3_t
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 int __cdecl
-Nav_Simplify3DPath(nav_space_s *param_1,vec3_t *param_2,vec3_t *param_3,int param_4,int param_5,
-                  vec3_t *param_6)
+Nav_Simplify3DPath(nav_space_s *pSpace,vec3_t *startPt,vec3_t *sourcePath,int segmentCount,
+                  int maxNumPoints,vec3_t *outPath)
 
 {
   longlong lVar1;
@@ -1535,45 +1537,45 @@ Nav_Simplify3DPath(nav_space_s *param_1,vec3_t *param_2,vec3_t *param_3,int para
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_c8;
-  local_70 = param_3;
-  if (param_1 == (nav_space_s *)0x0) {
+  local_70 = sourcePath;
+  if (pSpace == (nav_space_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_query.cpp",0x273,
                        ASSERT_TYPE_ASSERT,"( pSpace )","%s");
   }
-  if (param_6 == (vec3_t *)0x0) {
+  if (outPath == (vec3_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_query.cpp",0x274,
                        ASSERT_TYPE_ASSERT,"( outPath )","%s");
   }
-  if (param_3 == (vec3_t *)0x0) {
+  if (sourcePath == (vec3_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_query.cpp",0x275,
                        ASSERT_TYPE_ASSERT,"( sourcePath )","%s");
   }
   Profile_Begin(0x114);
-  local_68.v[0] = param_2->v[0];
-  local_68.v[1] = param_2->v[1];
-  local_68.v[2] = param_2->v[2];
+  local_68.v[0] = startPt->v[0];
+  local_68.v[1] = startPt->v[1];
+  local_68.v[2] = startPt->v[2];
   iVar9 = -1;
   local_98 = 0;
   iVar5 = 0;
-  if (-1 < param_4 + -1) {
-    pfVar3 = param_6->v + 2;
+  if (-1 < segmentCount + -1) {
+    pfVar3 = outPath->v + 2;
     local_90 = 0;
     lVar10 = -1;
     fVar12 = 0.0;
     do {
       iVar5 = local_98;
-      if (param_5 <= local_90) break;
+      if (maxNumPoints <= local_90) break;
       iVar8 = iVar9 + 1;
       lVar11 = lVar10 + 1;
       iVar5 = iVar9 + 2;
       lVar1 = lVar10 + 2;
       lVar10 = lVar11;
       iVar9 = iVar8;
-      if (iVar5 < param_4) {
-        pfVar7 = (float *)((longlong)param_3 + lVar1 * 0xc + 8);
+      if (iVar5 < segmentCount) {
+        pfVar7 = (float *)((longlong)sourcePath + lVar1 * 0xc + 8);
         do {
           lVar6 = lVar1;
           local_58.v[0] = pfVar7[-2];
@@ -1585,7 +1587,7 @@ Nav_Simplify3DPath(nav_space_s *param_1,vec3_t *param_2,vec3_t *param_3,int para
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_query.cpp",0xc3,
                                ASSERT_TYPE_ASSERT,"( Nav_AnyVolumesLoaded() )","%s");
           }
-          if (param_1 == (nav_space_s *)0x0) {
+          if (pSpace == (nav_space_s *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_query.cpp",0xc4,
                                ASSERT_TYPE_ASSERT,"( pSpace )","%s");
@@ -1593,8 +1595,8 @@ Nav_Simplify3DPath(nav_space_s *param_1,vec3_t *param_2,vec3_t *param_3,int para
           local_80.m_volumeUsageFlags = 0xffffffff;
           local_80.m_applyPenaltyFlags = 0xffffffff;
           local_80.m_maxSearchDist = fVar12;
-          bVar2 = Nav_Trace3D(param_1,&local_68,&local_58,&local_80,(nav_probe_results_3D_s *)0x0);
-          param_3 = local_70;
+          bVar2 = Nav_Trace3D(pSpace,&local_68,&local_58,&local_80,(nav_probe_results_3D_s *)0x0);
+          sourcePath = local_70;
           lVar10 = lVar11;
           iVar9 = iVar8;
           if (bVar2) break;
@@ -1606,11 +1608,11 @@ Nav_Simplify3DPath(nav_space_s *param_1,vec3_t *param_2,vec3_t *param_3,int para
           iVar9 = iVar5;
           iVar8 = iVar5;
           iVar5 = iVar4;
-        } while (iVar4 < param_4);
+        } while (iVar4 < segmentCount);
       }
-      local_68.v[0] = param_3[lVar10].v[0];
-      local_68.v[1] = *(float *)((longlong)param_3 + lVar10 * 0xc + 4);
-      local_68.v[2] = *(float *)((longlong)param_3 + lVar10 * 0xc + 8);
+      local_68.v[0] = sourcePath[lVar10].v[0];
+      local_68.v[1] = *(float *)((longlong)sourcePath + lVar10 * 0xc + 4);
+      local_68.v[2] = *(float *)((longlong)sourcePath + lVar10 * 0xc + 8);
       iVar5 = local_98 + 1;
       local_90 = local_90 + 1;
       pfVar3[-2] = local_68.v[0];
@@ -1618,9 +1620,9 @@ Nav_Simplify3DPath(nav_space_s *param_1,vec3_t *param_2,vec3_t *param_3,int para
       *pfVar3 = local_68.v[2];
       pfVar3 = pfVar3 + 3;
       local_98 = iVar5;
-    } while (iVar9 < param_4 + -1);
+    } while (iVar9 < segmentCount + -1);
   }
-  if ((param_4 != 0) && (iVar5 < 1)) {
+  if ((segmentCount != 0) && (iVar5 < 1)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_query.cpp",0x297,
                        ASSERT_TYPE_ASSERT,"( segmentCount == 0 || numPoints > 0 )","%s");
@@ -1636,17 +1638,17 @@ Nav_Simplify3DPath(nav_space_s *param_1,vec3_t *param_2,vec3_t *param_3,int para
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 int __cdecl
-Nav_Simplify3DPath(nav_space_s *param_1,vec3_t *param_2,PolylinePath3DRCPtr param_3,int param_4,
-                  vec3_t *param_5)
+Nav_Simplify3DPath(nav_space_s *pSpace,vec3_t *startPt,PolylinePath3DRCPtr path,int maxNumPoints,
+                  vec3_t *outPath)
 
 {
   bool bVar1;
   uint uVar2;
   PolylinePath3DRCPtr PVar3;
   float *pfVar4;
+  int pointIdx;
   int iVar5;
-  int iVar6;
-  float fVar7;
+  float fVar6;
   undefined1 auStackY_f8 [32];
   int local_c8;
   longlong local_c0;
@@ -1662,86 +1664,86 @@ Nav_Simplify3DPath(nav_space_s *param_1,vec3_t *param_2,PolylinePath3DRCPtr para
   
   local_80 = 0xfffffffffffffffe;
   local_50 = __security_cookie ^ (ulonglong)auStackY_f8;
-  local_78 = param_3.m_pProxy;
-  if (param_1 == (nav_space_s *)0x0) {
+  local_78 = path.m_pProxy;
+  if (pSpace == (nav_space_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_query.cpp",0x2a2,
                        ASSERT_TYPE_ASSERT,"( pSpace )","%s");
   }
-  bVar1 = bfx::PolylinePath3DRCPtr::IsValid(param_3.m_pProxy);
+  bVar1 = bfx::PolylinePath3DRCPtr::IsValid(path.m_pProxy);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_query.cpp",0x2a3,
                        ASSERT_TYPE_ASSERT,"( path.IsValid() )","%s");
   }
-  if (param_5 == (vec3_t *)0x0) {
+  if (outPath == (vec3_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_query.cpp",0x2a4,
                        ASSERT_TYPE_ASSERT,"( outPath )","%s");
   }
   Profile_Begin(0x114);
-  uVar2 = bfx::PolylinePath3DRCPtr::GetNumSegments(param_3.m_pProxy);
+  uVar2 = bfx::PolylinePath3DRCPtr::GetNumSegments(path.m_pProxy);
   local_c8 = 0;
-  local_70.v[0] = param_2->v[0];
-  local_70.v[1] = param_2->v[1];
-  local_70.v[2] = param_2->v[2];
-  iVar5 = -1;
-  iVar6 = 0;
+  local_70.v[0] = startPt->v[0];
+  local_70.v[1] = startPt->v[1];
+  local_70.v[2] = startPt->v[2];
+  pointIdx = -1;
+  iVar5 = 0;
   if (-1 < (int)(uVar2 - 1)) {
     local_c0 = 0;
-    pfVar4 = param_5->v + 2;
-    fVar7 = 0.0;
-    local_90 = (longlong)param_4;
+    pfVar4 = outPath->v + 2;
+    fVar6 = 0.0;
+    local_90 = (longlong)maxNumPoints;
     do {
-      iVar6 = local_c8;
+      iVar5 = local_c8;
       if (local_90 <= local_c0) break;
-      iVar5 = iVar5 + 1;
-      for (iVar6 = iVar5 + 2; iVar6 < (int)uVar2; iVar6 = iVar6 + 1) {
-        PVar3.m_pProxy = bfx::PolylinePath3DRCPtr::PolylinePath3DRCPtr(&local_a0,param_3.m_pProxy);
-        Nav_GetPointOn3DPath(PVar3,iVar6,&local_60);
+      pointIdx = pointIdx + 1;
+      for (iVar5 = pointIdx + 2; iVar5 < (int)uVar2; iVar5 = iVar5 + 1) {
+        PVar3.m_pProxy = bfx::PolylinePath3DRCPtr::PolylinePath3DRCPtr(&local_a0,path.m_pProxy);
+        Nav_GetPointOn3DPath(PVar3,iVar5,&local_60);
         bVar1 = Nav_AnyVolumesLoaded();
         if (!bVar1) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_query.cpp",0xc3,
                              ASSERT_TYPE_ASSERT,"( Nav_AnyVolumesLoaded() )","%s");
         }
-        if (param_1 == (nav_space_s *)0x0) {
+        if (pSpace == (nav_space_s *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_query.cpp",0xc4,
                              ASSERT_TYPE_ASSERT,"( pSpace )","%s");
         }
         local_b0.m_volumeUsageFlags = 0xffffffff;
         local_b0.m_applyPenaltyFlags = 0xffffffff;
-        local_b0.m_maxSearchDist = fVar7;
-        bVar1 = Nav_Trace3D(param_1,&local_70,&local_60,&local_b0,(nav_probe_results_3D_s *)0x0);
+        local_b0.m_maxSearchDist = fVar6;
+        bVar1 = Nav_Trace3D(pSpace,&local_70,&local_60,&local_b0,(nav_probe_results_3D_s *)0x0);
         if (bVar1) break;
-        iVar5 = iVar6;
+        pointIdx = iVar5;
       }
-      PVar3.m_pProxy = bfx::PolylinePath3DRCPtr::PolylinePath3DRCPtr(&local_98,param_3.m_pProxy);
-      Nav_GetPointOn3DPath(PVar3,iVar5,&local_70);
+      PVar3.m_pProxy = bfx::PolylinePath3DRCPtr::PolylinePath3DRCPtr(&local_98,path.m_pProxy);
+      Nav_GetPointOn3DPath(PVar3,pointIdx,&local_70);
       pfVar4[-2] = local_70.v[0];
       pfVar4[-1] = local_70.v[1];
       *pfVar4 = local_70.v[2];
-      iVar6 = local_c8 + 1;
+      iVar5 = local_c8 + 1;
       local_c0 = local_c0 + 1;
       pfVar4 = pfVar4 + 3;
-      local_c8 = iVar6;
-    } while (iVar5 < (int)(uVar2 - 1));
+      local_c8 = iVar5;
+    } while (pointIdx < (int)(uVar2 - 1));
   }
-  if ((uVar2 != 0) && (iVar6 < 1)) {
+  if ((uVar2 != 0) && (iVar5 < 1)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_query.cpp",0x2c8,
                        ASSERT_TYPE_ASSERT,"( segmentCount == 0 || numPoints > 0 )","%s");
   }
   Profile_EndInternal((double *)0x0);
-  bfx::PolylinePath3DRCPtr::~PolylinePath3DRCPtr(param_3.m_pProxy);
-  return iVar6;
+  bfx::PolylinePath3DRCPtr::~PolylinePath3DRCPtr(path.m_pProxy);
+  return iVar5;
 }
 
 
 // 140D6B950  Nav_PointWithinTriangle  (game/nav_query.cpp:736)
 
-bool __cdecl Nav_PointWithinTriangle(Triangle_conflict *param_1,vec3_t *param_2)
+bool __cdecl Nav_PointWithinTriangle(Triangle_conflict *pTri,vec3_t *point)
 
 {
   float fVar1;
@@ -1750,7 +1752,7 @@ bool __cdecl Nav_PointWithinTriangle(Triangle_conflict *param_1,vec3_t *param_2)
   int iVar4;
   bool bVar5;
   
-  if (param_1 == (Triangle_conflict *)0x0) {
+  if (pTri == (Triangle_conflict *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_query.cpp",0x2e1,
                        ASSERT_TYPE_ASSERT,"( pTri )","%s");
@@ -1764,11 +1766,11 @@ bool __cdecl Nav_PointWithinTriangle(Triangle_conflict *param_1,vec3_t *param_2)
             (iVar4 + (iVar4 / 3 + (iVar4 >> 0x1f) +
                      (int)(((longlong)iVar4 / 3 + ((longlong)iVar4 >> 0x3f) & 0xffffffffU) >> 0x1f))
                      * -3);
-    fVar1 = (param_1->m_vert[lVar2].v[0] - param_1->m_vert[lVar3].v[0]) *
-            (param_2->v[1] - *(float *)((longlong)param_1->m_vert + lVar3 * 0xc + 4)) -
-            (*(float *)((longlong)param_1->m_vert + lVar2 * 0xc + 4) -
-            *(float *)((longlong)param_1->m_vert + lVar3 * 0xc + 4)) *
-            (param_2->v[0] - param_1->m_vert[lVar3].v[0]);
+    fVar1 = (pTri->m_vert[lVar2].v[0] - pTri->m_vert[lVar3].v[0]) *
+            (point->v[1] - *(float *)((longlong)pTri->m_vert + lVar3 * 0xc + 4)) -
+            (*(float *)((longlong)pTri->m_vert + lVar2 * 0xc + 4) -
+            *(float *)((longlong)pTri->m_vert + lVar3 * 0xc + 4)) *
+            (point->v[0] - pTri->m_vert[lVar3].v[0]);
     if ((-0.03 < fVar1) && (fVar1 < 0.03)) {
       return true;
     }
@@ -1787,8 +1789,7 @@ bool __cdecl Nav_PointWithinTriangle(Triangle_conflict *param_1,vec3_t *param_2)
 // 140D68020  AdjustPtToWithinRadiusSq  (game/nav_query.cpp:765)
 
 bool __cdecl
-AdjustPtToWithinRadiusSq
-          (vec3_t *param_1,vec3_t *param_2,vec3_t *param_3,float param_4,vec3_t *param_5)
+AdjustPtToWithinRadiusSq(vec3_t *pt,vec3_t *origin,vec3_t *centroid,float radiusSq,vec3_t *outPoint)
 
 {
   float fVar1;
@@ -1803,12 +1804,12 @@ AdjustPtToWithinRadiusSq
   float fVar10;
   float fVar11;
   
-  fVar3 = param_1->v[0] - param_3->v[0];
-  fVar4 = param_1->v[2] - param_3->v[2];
-  fVar5 = param_3->v[1] - param_2->v[1];
-  fVar11 = param_3->v[2] - param_2->v[2];
-  fVar6 = param_3->v[0] - param_2->v[0];
-  fVar7 = param_1->v[1] - param_3->v[1];
+  fVar3 = pt->v[0] - centroid->v[0];
+  fVar4 = pt->v[2] - centroid->v[2];
+  fVar5 = centroid->v[1] - origin->v[1];
+  fVar11 = centroid->v[2] - origin->v[2];
+  fVar6 = centroid->v[0] - origin->v[0];
+  fVar7 = pt->v[1] - centroid->v[1];
   fVar9 = SQRT(fVar7 * fVar7 + fVar3 * fVar3 + fVar4 * fVar4);
   auVar2 = vcmpss_avx(ZEXT416((uint)fVar9),ZEXT416(0x80000000),2);
   auVar2 = vblendvps_avx(ZEXT416((uint)fVar9),SUB6416(ZEXT464(0x3f800000),0),auVar2);
@@ -1819,7 +1820,7 @@ AdjustPtToWithinRadiusSq
   fVar10 = fVar7 * fVar7 + fVar3 * fVar3 + fVar4 * fVar4;
   fVar1 = fVar7 * fVar5 + fVar3 * fVar6 + fVar4 * fVar11;
   fVar11 = SQRT(fVar1 * fVar1 * 4.0 -
-                ((fVar5 * fVar5 + fVar6 * fVar6 + fVar11 * fVar11) - param_4) * fVar10 * 4.0);
+                ((fVar5 * fVar5 + fVar6 * fVar6 + fVar11 * fVar11) - radiusSq) * fVar10 * 4.0);
   fVar10 = 1.0 / fVar10;
   fVar5 = (fVar11 * 0.5 - fVar1) * fVar10;
   fVar10 = (fVar1 * -2.0 - fVar11) * 0.5 * fVar10;
@@ -1827,9 +1828,9 @@ AdjustPtToWithinRadiusSq
     auVar2 = vmaxss_avx(ZEXT416((uint)fVar10),ZEXT416((uint)fVar5));
     auVar2 = vminss_avx(auVar2,ZEXT416((uint)fVar9));
     fVar10 = auVar2._0_4_;
-    param_5->v[0] = fVar10 * fVar3 + param_3->v[0];
-    param_5->v[1] = fVar10 * fVar7 + param_3->v[1];
-    param_5->v[2] = fVar10 * fVar4 + param_3->v[2];
+    outPoint->v[0] = fVar10 * fVar3 + centroid->v[0];
+    outPoint->v[1] = fVar10 * fVar7 + centroid->v[1];
+    outPoint->v[2] = fVar10 * fVar4 + centroid->v[2];
     bVar8 = true;
   }
   else {
@@ -1846,16 +1847,18 @@ AdjustPtToWithinRadiusSq
 
 void __cdecl
 GetRandomPointsInTriangles
-          (Triangle_conflict *param_1,int param_2,float param_3,vec3_t *param_4,int param_5)
+          (Triangle_conflict *triangles,int numTriangles,float totalArea,vec3_t *outPoints,
+          int numPoints)
 
 {
   float fVar1;
   float fVar2;
   bool bVar3;
   longlong lVar4;
-  Triangle_conflict *pTVar5;
-  longlong lVar6;
-  float *pfVar7;
+  Triangle_conflict *pTri;
+  longlong lVar5;
+  float *pfVar6;
+  float fVar7;
   float fVar8;
   float fVar9;
   float fVar10;
@@ -1865,54 +1868,53 @@ GetRandomPointsInTriangles
   float fVar14;
   float fVar15;
   float fVar16;
-  float fVar17;
   undefined1 auStackY_128 [32];
   vec3_t local_e8;
   ulonglong local_d8;
   
   local_d8 = __security_cookie ^ (ulonglong)auStackY_128;
-  lVar6 = (longlong)param_5;
-  if (0 < lVar6) {
-    pfVar7 = param_4->v + 2;
-    fVar13 = 1.0;
-    fVar11 = param_3;
+  lVar5 = (longlong)numPoints;
+  if (0 < lVar5) {
+    pfVar6 = outPoints->v + 2;
+    fVar12 = 1.0;
+    fVar10 = totalArea;
     do {
-      fVar12 = 0.0;
-      fVar8 = G_random();
+      fVar11 = 0.0;
+      fVar7 = G_random();
       lVar4 = 0;
-      if (0 < (longlong)param_2) {
-        pTVar5 = param_1;
+      if (0 < (longlong)numTriangles) {
+        pTri = triangles;
         do {
-          fVar12 = fVar12 + (fVar13 / fVar11) * pTVar5->m_area;
-          if (fVar8 <= fVar12) {
+          fVar11 = fVar11 + (fVar12 / fVar10) * pTri->m_area;
+          if (fVar7 <= fVar11) {
+            fVar8 = G_random();
             fVar9 = G_random();
-            fVar10 = G_random();
-            fVar11 = pTVar5->m_vert[0].v[0];
-            fVar12 = pTVar5->m_vert[0].v[1];
-            fVar8 = pTVar5->m_vert[0].v[2];
-            fVar14 = pTVar5->m_vert[1].v[0] - fVar11;
-            fVar15 = *(float *)((longlong)pTVar5->m_vert + 0x10) - fVar12;
-            fVar16 = *(float *)((longlong)pTVar5->m_vert + 0x14) - fVar8;
-            fVar1 = *(float *)((longlong)pTVar5->m_vert + 0x1c) - fVar12;
-            fVar17 = pTVar5->m_vert[2].v[0] - fVar11;
-            fVar2 = *(float *)((longlong)pTVar5->m_vert + 0x20) - fVar8;
-            fVar11 = fVar14 * fVar9 + fVar17 * fVar10 + fVar11;
-            fVar12 = fVar15 * fVar9 + fVar1 * fVar10 + fVar12;
-            fVar8 = fVar16 * fVar9 + fVar2 * fVar10 + fVar8;
-            local_e8.v[0] = fVar11;
-            local_e8.v[1] = fVar12;
-            local_e8.v[2] = fVar8;
-            bVar3 = Nav_PointWithinTriangle(pTVar5,&local_e8);
+            fVar10 = pTri->m_vert[0].v[0];
+            fVar11 = pTri->m_vert[0].v[1];
+            fVar7 = pTri->m_vert[0].v[2];
+            fVar13 = pTri->m_vert[1].v[0] - fVar10;
+            fVar14 = *(float *)((longlong)pTri->m_vert + 0x10) - fVar11;
+            fVar15 = *(float *)((longlong)pTri->m_vert + 0x14) - fVar7;
+            fVar1 = *(float *)((longlong)pTri->m_vert + 0x1c) - fVar11;
+            fVar16 = pTri->m_vert[2].v[0] - fVar10;
+            fVar2 = *(float *)((longlong)pTri->m_vert + 0x20) - fVar7;
+            fVar10 = fVar13 * fVar8 + fVar16 * fVar9 + fVar10;
+            fVar11 = fVar14 * fVar8 + fVar1 * fVar9 + fVar11;
+            fVar7 = fVar15 * fVar8 + fVar2 * fVar9 + fVar7;
+            local_e8.v[0] = fVar10;
+            local_e8.v[1] = fVar11;
+            local_e8.v[2] = fVar7;
+            bVar3 = Nav_PointWithinTriangle(pTri,&local_e8);
             if (!bVar3) {
-              fVar9 = fVar13 - fVar9;
-              fVar10 = fVar13 - fVar10;
-              fVar11 = fVar9 * fVar14 + fVar10 * fVar17 + pTVar5->m_vert[0].v[0];
-              fVar12 = fVar9 * fVar15 + fVar10 * fVar1 + pTVar5->m_vert[0].v[1];
-              fVar8 = fVar9 * fVar16 + fVar10 * fVar2 + pTVar5->m_vert[0].v[2];
-              local_e8.v[0] = fVar11;
-              local_e8.v[1] = fVar12;
-              local_e8.v[2] = fVar8;
-              bVar3 = Nav_PointWithinTriangle(pTVar5,&local_e8);
+              fVar8 = fVar12 - fVar8;
+              fVar9 = fVar12 - fVar9;
+              fVar10 = fVar8 * fVar13 + fVar9 * fVar16 + pTri->m_vert[0].v[0];
+              fVar11 = fVar8 * fVar14 + fVar9 * fVar1 + pTri->m_vert[0].v[1];
+              fVar7 = fVar8 * fVar15 + fVar9 * fVar2 + pTri->m_vert[0].v[2];
+              local_e8.v[0] = fVar10;
+              local_e8.v[1] = fVar11;
+              local_e8.v[2] = fVar7;
+              bVar3 = Nav_PointWithinTriangle(pTri,&local_e8);
               if (!bVar3) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_query.cpp",0x33d
@@ -1920,19 +1922,19 @@ GetRandomPointsInTriangles
                                    "%s");
               }
             }
-            pfVar7[-1] = fVar12;
-            pfVar7[-2] = fVar11;
-            *pfVar7 = fVar8;
-            fVar11 = param_3;
+            pfVar6[-1] = fVar11;
+            pfVar6[-2] = fVar10;
+            *pfVar6 = fVar7;
+            fVar10 = totalArea;
             break;
           }
           lVar4 = lVar4 + 1;
-          pTVar5 = pTVar5 + 1;
-        } while (lVar4 < param_2);
+          pTri = pTri + 1;
+        } while (lVar4 < numTriangles);
       }
-      pfVar7 = pfVar7 + 3;
-      lVar6 = lVar6 + -1;
-    } while (lVar6 != 0);
+      pfVar6 = pfVar6 + 3;
+      lVar5 = lVar5 + -1;
+    } while (lVar5 != 0);
   }
   return;
 }
@@ -1946,8 +1948,8 @@ GetRandomPointsInTriangles
 
 bool __cdecl
 Nav_GetRandomReachablePoints
-          (nav_space_s *param_1,vec3_t *param_2,float param_3,int param_4,PathSpec *param_5,
-          int param_6,vec3_t *param_7)
+          (nav_space_s *pSpace,vec3_t *origin,float radius,int layer,PathSpec *pathSpec,
+          int numPoints,vec3_t *outPoints)
 
 {
   float *pfVar1;
@@ -1963,12 +1965,12 @@ Nav_GetRandomReachablePoints
   ulonglong uVar11;
   char cVar12;
   longlong lVar13;
-  AreaHandle *pAVar14;
+  AreaHandle *rhs;
+  float radiusSq;
+  float totalArea;
+  float fVar14;
   float fVar15;
   float fVar16;
-  float fVar17;
-  float fVar18;
-  float fVar19;
   undefined1 auStackY_2dd8 [32];
   int local_2da4;
   Vector3 local_2da0;
@@ -1990,8 +1992,8 @@ Nav_GetRandomReachablePoints
   
   local_2d28 = 0xfffffffffffffffe;
   local_e8 = __security_cookie ^ (ulonglong)auStackY_2dd8;
-  local_2d40 = param_7;
-  if (param_1 == (nav_space_s *)0x0) {
+  local_2d40 = outPoints;
+  if (pSpace == (nav_space_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_query.cpp",0x34d,
                        ASSERT_TYPE_ASSERT,"( pSpace )","%s");
@@ -2002,26 +2004,26 @@ Nav_GetRandomReachablePoints
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_query.cpp",0x34e,
                        ASSERT_TYPE_ASSERT,"( Nav_MeshLoaded() )","%s");
   }
-  if (param_7 == (vec3_t *)0x0) {
+  if (outPoints == (vec3_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_query.cpp",0x34f,
                        ASSERT_TYPE_ASSERT,"( outPoints )","%s");
   }
-  fVar15 = param_3 * param_3;
+  radiusSq = radius * radius;
   _eh_vector_constructor_iterator_
             (local_2ce8,0x10,0x40,bfx::AreaHandle::AreaHandle,bfx::AreaHandle::~AreaHandle);
   local_2da4 = 0;
-  local_2d50.m_x = param_2->v[0];
-  local_2d50.m_y = param_2->v[1];
-  local_2d50.m_z = param_2->v[2];
-  bfx::GetClosestArea(&local_2d38,&param_1->hSpace,&local_2d50,param_4,param_5);
+  local_2d50.m_x = origin->v[0];
+  local_2d50.m_y = origin->v[1];
+  local_2d50.m_z = origin->v[2];
+  bfx::GetClosestArea(&local_2d38,&pSpace->hSpace,&local_2d50,layer,pathSpec);
   bVar5 = bfx::AreaHandle::IsValid(&local_2d38);
   if (!bVar5) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_query.cpp",0x35d,
                        ASSERT_TYPE_ASSERT,"( startArea.IsValid() )","%s");
   }
-  uVar7 = bfx::GetFloodFillAreas(&local_2d38,param_5,0x40,local_2ce8);
+  uVar7 = bfx::GetFloodFillAreas(&local_2d38,pathSpec,0x40,local_2ce8);
   uVar11 = (ulonglong)uVar7;
   if ((int)uVar7 < 1) {
                     /* WARNING: Subroutine does not return */
@@ -2029,26 +2031,26 @@ Nav_GetRandomReachablePoints
                        ASSERT_TYPE_ASSERT,"( numAreas > 0 )","%s");
   }
   bfx::AreaHandle::AreaHandle(&local_2d70);
-  fVar16 = 0.0;
+  totalArea = 0.0;
   if (0 < (int)uVar7) {
     lVar13 = 0;
-    pAVar14 = local_2ce8;
+    rhs = local_2ce8;
     do {
-      local_2d60 = pAVar14;
+      local_2d60 = rhs;
       local_2d58 = uVar11;
-      bfx::AreaHandle::operator=(&local_2d70,pAVar14);
+      bfx::AreaHandle::operator=(&local_2d70,rhs);
       bfx::AreaHandle::CalcCentroid(&local_2d70,&local_2da0);
       iVar8 = bfx::AreaHandle::GetNumEdges(&local_2d70);
       local_2d20.v[2] = local_2da0.m_z;
-      bVar5 = (param_2->v[1] - local_2da0.m_y) * (param_2->v[1] - local_2da0.m_y) +
-              (param_2->v[0] - local_2da0.m_x) * (param_2->v[0] - local_2da0.m_x) +
-              (param_2->v[2] - local_2da0.m_z) * (param_2->v[2] - local_2da0.m_z) < fVar15;
+      bVar5 = (origin->v[1] - local_2da0.m_y) * (origin->v[1] - local_2da0.m_y) +
+              (origin->v[0] - local_2da0.m_x) * (origin->v[0] - local_2da0.m_x) +
+              (origin->v[2] - local_2da0.m_z) * (origin->v[2] - local_2da0.m_z) < radiusSq;
       iVar9 = 0;
       if (0 < iVar8) {
         pfVar10 = (float *)(local_28e8 + lVar13 * 0x28 + 0x10);
-        fVar17 = local_2da0.m_z;
-        fVar18 = local_2da0.m_y;
-        fVar19 = local_2da0.m_x;
+        fVar14 = local_2da0.m_z;
+        fVar15 = local_2da0.m_y;
+        fVar16 = local_2da0.m_x;
         do {
           pfVar1 = pfVar10 + -4;
           bfx::AreaHandle::GetEdgeStartPos(&local_2d70,&local_2d90,iVar9);
@@ -2057,26 +2059,26 @@ Nav_GetRandomReachablePoints
           local_2d10.v[2] = local_2d90.m_z;
           local_2d00[0]._0_8_ = CONCAT44(local_2d80.m_y,local_2d80.m_x);
           local_2d00[0].v[2] = local_2d80.m_z;
-          fVar2 = param_2->v[0] - local_2d90.m_x;
-          fVar3 = param_2->v[1] - local_2d90.m_y;
-          fVar4 = param_2->v[2] - local_2d90.m_z;
-          bVar6 = fVar3 * fVar3 + fVar2 * fVar2 + fVar4 * fVar4 < fVar15;
-          fVar2 = param_2->v[0] - local_2d80.m_x;
-          fVar3 = param_2->v[1] - local_2d80.m_y;
-          fVar4 = param_2->v[2] - local_2d80.m_z;
-          cVar12 = fVar15 <= fVar3 * fVar3 + fVar2 * fVar2 + fVar4 * fVar4;
+          fVar2 = origin->v[0] - local_2d90.m_x;
+          fVar3 = origin->v[1] - local_2d90.m_y;
+          fVar4 = origin->v[2] - local_2d90.m_z;
+          bVar6 = fVar3 * fVar3 + fVar2 * fVar2 + fVar4 * fVar4 < radiusSq;
+          fVar2 = origin->v[0] - local_2d80.m_x;
+          fVar3 = origin->v[1] - local_2d80.m_y;
+          fVar4 = origin->v[2] - local_2d80.m_z;
+          cVar12 = radiusSq <= fVar3 * fVar3 + fVar2 * fVar2 + fVar4 * fVar4;
           if (bVar5) {
 LAB_140d6ad81:
             if ((bVar6) ||
-               (bVar6 = AdjustPtToWithinRadiusSq(&local_2d10,param_2,&local_2d20,fVar15,&local_2d10)
-               , bVar6)) {
+               (bVar6 = AdjustPtToWithinRadiusSq
+                                  (&local_2d10,origin,&local_2d20,radiusSq,&local_2d10), bVar6)) {
 LAB_140d6adab:
               if ((cVar12 == '\0') ||
-                 (bVar6 = AdjustPtToWithinRadiusSq(local_2d00,param_2,&local_2d20,fVar15,local_2d00)
-                 , bVar6)) {
-                *pfVar1 = fVar19;
-                pfVar10[-3] = fVar18;
-                pfVar10[-2] = fVar17;
+                 (bVar6 = AdjustPtToWithinRadiusSq
+                                    (local_2d00,origin,&local_2d20,radiusSq,local_2d00), bVar6)) {
+                *pfVar1 = fVar16;
+                pfVar10[-3] = fVar15;
+                pfVar10[-2] = fVar14;
                 pfVar10[-1] = local_2d10.v[0];
                 *pfVar10 = local_2d10.v[1];
                 pfVar10[1] = local_2d10.v[2];
@@ -2100,7 +2102,7 @@ LAB_140d6adab:
                                      0x395,ASSERT_TYPE_ASSERT,"(numTriangles < cMaxNumTriangles)",
                                      "%s\n\tran out of triangles on stack. need to increase.");
                 }
-                fVar16 = fVar16 + fVar2;
+                totalArea = totalArea + fVar2;
               }
             }
           }
@@ -2110,17 +2112,17 @@ LAB_140d6adab:
           }
           iVar9 = iVar9 + 1;
           uVar11 = local_2d58;
-          pAVar14 = local_2d60;
+          rhs = local_2d60;
         } while (iVar9 < iVar8);
       }
-      pAVar14 = pAVar14 + 1;
+      rhs = rhs + 1;
       uVar11 = uVar11 - 1;
     } while (uVar11 != 0);
-    local_2d60 = pAVar14;
+    local_2d60 = rhs;
     local_2d58 = uVar11;
     if (local_2da4 != 0) {
       GetRandomPointsInTriangles
-                ((Triangle_conflict *)local_28e8,local_2da4,fVar16,local_2d40,param_6);
+                ((Triangle_conflict *)local_28e8,local_2da4,totalArea,local_2d40,numPoints);
       bVar5 = true;
       goto LAB_140d6af47;
     }
@@ -2138,28 +2140,28 @@ LAB_140d6af47:
 
 int __cdecl
 Nav_GetKindaRandomReachablePoints
-          (nav_space_s *param_1,vec3_t *param_2,float param_3,int param_4,PathSpec *param_5,
-          int param_6,vec3_t *param_7)
+          (nav_space_s *pSpace,vec3_t *origin,float radius,int layer,PathSpec *pathSpec,
+          int numPoints,vec3_t *outPoints)
 
 {
   ulonglong uVar1;
   bool bVar2;
   Vector3 *pVVar3;
-  AreaHandle *pAVar4;
-  longlong lVar5;
+  AreaHandle *rhs;
+  longlong lVar4;
+  int iVar5;
   int iVar6;
   int iVar7;
-  int iVar8;
+  float fVar8;
   float fVar9;
-  float fVar10;
-  undefined1 auVar11 [16];
-  undefined1 auVar12 [64];
+  undefined1 auVar10 [16];
+  undefined1 auVar11 [64];
+  float fVar12;
   float fVar13;
   float fVar14;
   float fVar15;
   float fVar16;
   float fVar17;
-  float fVar18;
   ClosestPosData local_158;
   AreaHandle local_150;
   Vector3 local_140;
@@ -2172,7 +2174,7 @@ Nav_GetKindaRandomReachablePoints
   Vector3 local_e8 [14];
   
   local_100 = 0xfffffffffffffffe;
-  if (param_1 == (nav_space_s *)0x0) {
+  if (pSpace == (nav_space_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_query.cpp",0x3d1,
                        ASSERT_TYPE_ASSERT,"( pSpace )","%s");
@@ -2183,102 +2185,102 @@ Nav_GetKindaRandomReachablePoints
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_query.cpp",0x3d2,
                        ASSERT_TYPE_ASSERT,"( Nav_MeshLoaded() )","%s");
   }
-  if (param_7 == (vec3_t *)0x0) {
+  if (outPoints == (vec3_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_query.cpp",0x3d3,
                        ASSERT_TYPE_ASSERT,"( outPoints )","%s");
   }
-  local_140.m_x = param_2->v[0];
-  local_140.m_y = param_2->v[1];
-  local_140.m_z = param_2->v[2];
-  bfx::GetClosestArea(&local_110,&param_1->hSpace,&local_140,param_4,param_5);
+  local_140.m_x = origin->v[0];
+  local_140.m_y = origin->v[1];
+  local_140.m_z = origin->v[2];
+  bfx::GetClosestArea(&local_110,&pSpace->hSpace,&local_140,layer,pathSpec);
   bVar2 = bfx::AreaHandle::IsValid(&local_110);
   if (!bVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_query.cpp",0x3d9,
                        ASSERT_TYPE_ASSERT,"( startArea.IsValid() )","%s");
   }
+  iVar6 = 0;
   iVar7 = 0;
-  iVar8 = 0;
-  lVar5 = 0;
-  fVar17 = 3.1415927;
-  fVar18 = 2.0;
-  fVar16 = 6.0;
+  lVar4 = 0;
+  fVar16 = 3.1415927;
+  fVar17 = 2.0;
+  fVar15 = 6.0;
   do {
-    if (param_6 <= lVar5) break;
+    if (numPoints <= lVar4) break;
+    fVar8 = G_random();
+    fVar8 = fVar8 * fVar16 * fVar17;
     fVar9 = G_random();
-    fVar9 = fVar9 * fVar17 * fVar18;
-    fVar10 = G_random();
-    fVar10 = fVar10 * param_3;
-    auVar12 = ZEXT1264(CONCAT84(SUB128(ZEXT812(0),4),fVar9));
+    fVar9 = fVar9 * radius;
+    auVar11 = ZEXT1264(CONCAT84(SUB128(ZEXT812(0),4),fVar8));
     __libm_sse2_sincosf_();
-    auVar11 = vshufps_avx(auVar12._0_16_,auVar12._0_16_,1);
-    fVar15 = auVar11._0_4_ * fVar10 + param_2->v[0];
-    fVar10 = auVar12._0_4_ * fVar10 + param_2->v[1];
-    fVar9 = param_2->v[2];
-    iVar6 = 0;
+    auVar10 = vshufps_avx(auVar11._0_16_,auVar11._0_16_,1);
+    fVar14 = auVar10._0_4_ * fVar9 + origin->v[0];
+    fVar9 = auVar11._0_4_ * fVar9 + origin->v[1];
+    fVar8 = origin->v[2];
+    iVar5 = 0;
     bfx::AreaHandle::AreaHandle(&local_150,&local_110);
     do {
       local_158.m_isEdgePos = false;
       local_158.m_edgeIndex = -1;
-      local_130.m_x = fVar15;
-      local_130.m_y = fVar10;
-      local_130.m_z = fVar9;
+      local_130.m_x = fVar14;
+      local_130.m_y = fVar9;
+      local_130.m_z = fVar8;
       pVVar3 = bfx::AreaHandle::GetClosestPosInArea(&local_150,local_e8,&local_130,&local_158);
       uVar1._0_4_ = pVVar3->m_x;
       uVar1._4_4_ = pVVar3->m_y;
-      auVar11._8_8_ = 0;
-      auVar11._0_8_ = uVar1;
-      fVar13 = pVVar3->m_z;
-      auVar11 = vshufps_avx(auVar11,auVar11,0x55);
-      auVar12 = ZEXT1664(auVar11);
-      fVar14 = auVar11._0_4_;
+      auVar10._8_8_ = 0;
+      auVar10._0_8_ = uVar1;
+      fVar12 = pVVar3->m_z;
+      auVar10 = vshufps_avx(auVar10,auVar10,0x55);
+      auVar11 = ZEXT1664(auVar10);
+      fVar13 = auVar10._0_4_;
       local_120 = uVar1;
-      local_118 = fVar13;
+      local_118 = fVar12;
       if (local_158.m_isEdgePos == false) {
-        param_7->v[0] = (float)uVar1;
-        param_7->v[1] = fVar14;
-        param_7->v[2] = fVar13;
+        outPoints->v[0] = (float)uVar1;
+        outPoints->v[1] = fVar13;
+        outPoints->v[2] = fVar12;
 LAB_140d69ff9:
-        iVar8 = iVar8 + 1;
-        lVar5 = lVar5 + 1;
-        param_7 = param_7 + 1;
+        iVar7 = iVar7 + 1;
+        lVar4 = lVar4 + 1;
+        outPoints = outPoints + 1;
         break;
       }
-      pAVar4 = bfx::AreaHandle::GetAdjacentArea(&local_150,&local_f8,local_158.m_edgeIndex);
-      bfx::AreaHandle::operator=(&local_150,pAVar4);
+      rhs = bfx::AreaHandle::GetAdjacentArea(&local_150,&local_f8,local_158.m_edgeIndex);
+      bfx::AreaHandle::operator=(&local_150,rhs);
       bfx::AreaHandle::~AreaHandle(&local_f8);
       bVar2 = bfx::AreaHandle::IsValid(&local_150);
-      fVar14 = auVar12._0_4_;
+      fVar13 = auVar11._0_4_;
       if (!bVar2) {
 LAB_140d69f96:
-        param_7->v[0] = (float)uVar1;
-        param_7->v[1] = fVar14;
-        param_7->v[2] = fVar13;
-        if (SQRT((param_2->v[1] - fVar14) * (param_2->v[1] - fVar14) +
-                 (param_2->v[0] - (float)uVar1) * (param_2->v[0] - (float)uVar1) +
-                 (param_2->v[2] - fVar13) * (param_2->v[2] - fVar13)) < param_3 + fVar16)
+        outPoints->v[0] = (float)uVar1;
+        outPoints->v[1] = fVar13;
+        outPoints->v[2] = fVar12;
+        if (SQRT((origin->v[1] - fVar13) * (origin->v[1] - fVar13) +
+                 (origin->v[0] - (float)uVar1) * (origin->v[0] - (float)uVar1) +
+                 (origin->v[2] - fVar12) * (origin->v[2] - fVar12)) < radius + fVar15)
         goto LAB_140d69ff9;
-        iVar7 = iVar7 + 1;
+        iVar6 = iVar6 + 1;
         break;
       }
-      bVar2 = bfx::AreaHandle::IsUsable(&local_150,param_5);
-      fVar14 = auVar12._0_4_;
+      bVar2 = bfx::AreaHandle::IsUsable(&local_150,pathSpec);
+      fVar13 = auVar11._0_4_;
       if (!bVar2) goto LAB_140d69f96;
-      iVar6 = iVar6 + 1;
-    } while (iVar6 < 6);
-    if (iVar6 == 6) {
-      param_7->v[0] = (float)uVar1;
-      param_7->v[1] = fVar14;
-      param_7->v[2] = fVar13;
-      iVar8 = iVar8 + 1;
-      lVar5 = lVar5 + 1;
-      param_7 = param_7 + 1;
+      iVar5 = iVar5 + 1;
+    } while (iVar5 < 6);
+    if (iVar5 == 6) {
+      outPoints->v[0] = (float)uVar1;
+      outPoints->v[1] = fVar13;
+      outPoints->v[2] = fVar12;
+      iVar7 = iVar7 + 1;
+      lVar4 = lVar4 + 1;
+      outPoints = outPoints + 1;
     }
     bfx::AreaHandle::~AreaHandle(&local_150);
-  } while (iVar7 < 3);
+  } while (iVar6 < 3);
   bfx::AreaHandle::~AreaHandle(&local_110);
-  return iVar8;
+  return iVar7;
 }
 
 
@@ -2286,27 +2288,28 @@ LAB_140d69f96:
 
 bool __cdecl
 Nav3D_GetClosestReachableVolume
-          (VolumeHandle param_1,vec3_t *param_2,Path3DSpec *param_3,VolumeHandle *param_4)
+          (VolumeHandle startVolume,vec3_t *origin,Path3DSpec *pPathSpec,
+          VolumeHandle *pClosestVolume)
 
 {
   bool bVar1;
-  VolumeHandle VVar2;
+  VolumeHandle rhs;
   VolumeHandle local_res10;
   Path3DSpec local_30 [2];
   
-  if (param_4 == (VolumeHandle *)0x0) {
+  if (pClosestVolume == (VolumeHandle *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_query.cpp",0x419,
                        ASSERT_TYPE_ASSERT,"(pClosestVolume)","%s");
   }
-  local_30[0].m_volumeUsageFlags = (uint)param_2->v[0];
-  local_30[0].m_applyPenaltyFlags = (uint)param_2->v[1];
-  local_30[0].m_maxSearchDist = param_2->v[2];
-  VVar2 = bfx::GetClosestReachableVolume(&local_res10,param_1.m_pProxy,local_30);
-  bfx::VolumeHandle::operator=(param_4,VVar2.m_pProxy);
+  local_30[0].m_volumeUsageFlags = (uint)origin->v[0];
+  local_30[0].m_applyPenaltyFlags = (uint)origin->v[1];
+  local_30[0].m_maxSearchDist = origin->v[2];
+  rhs = bfx::GetClosestReachableVolume(&local_res10,startVolume.m_pProxy,local_30);
+  bfx::VolumeHandle::operator=(pClosestVolume,rhs.m_pProxy);
   bfx::VolumeHandle::~VolumeHandle(&local_res10);
-  bVar1 = bfx::VolumeHandle::IsValid(param_4);
-  bfx::VolumeHandle::~VolumeHandle(param_1.m_pProxy);
+  bVar1 = bfx::VolumeHandle::IsValid(pClosestVolume);
+  bfx::VolumeHandle::~VolumeHandle(startVolume.m_pProxy);
   return bVar1;
 }
 
@@ -2315,36 +2318,36 @@ Nav3D_GetClosestReachableVolume
 
 bool __cdecl
 Nav3D_GetClosestVolume
-          (nav_space_s *param_1,vec3_t *param_2,Path3DSpec *param_3,VolumeHandle *param_4)
+          (nav_space_s *pSpace,vec3_t *origin,Path3DSpec *pPathSpec,VolumeHandle *pClosestVolume)
 
 {
   bool bVar1;
-  VolumeHandle VVar2;
+  VolumeHandle rhs;
   SpaceHandle local_res8;
   Path3DSpec local_30 [2];
   
-  if (param_4 == (VolumeHandle *)0x0) {
+  if (pClosestVolume == (VolumeHandle *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_query.cpp",0x422,
                        ASSERT_TYPE_ASSERT,"(pClosestVolume)","%s");
   }
-  if (param_1 == (nav_space_s *)0x0) {
+  if (pSpace == (nav_space_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_query.cpp",0x423,
                        ASSERT_TYPE_ASSERT,"(pSpace)","%s");
   }
   bVar1 = Nav_IsRunning();
   if (bVar1) {
-    local_30[0].m_volumeUsageFlags = (uint)param_2->v[0];
-    local_30[0].m_applyPenaltyFlags = (uint)param_2->v[1];
-    local_30[0].m_maxSearchDist = param_2->v[2];
-    VVar2 = bfx::GetClosestVolume(&local_res8,(Vector3 *)param_1,local_30);
-    bfx::VolumeHandle::operator=(param_4,VVar2.m_pProxy);
+    local_30[0].m_volumeUsageFlags = (uint)origin->v[0];
+    local_30[0].m_applyPenaltyFlags = (uint)origin->v[1];
+    local_30[0].m_maxSearchDist = origin->v[2];
+    rhs = bfx::GetClosestVolume(&local_res8,(Vector3 *)pSpace,local_30);
+    bfx::VolumeHandle::operator=(pClosestVolume,rhs.m_pProxy);
     bfx::VolumeHandle::~VolumeHandle((VolumeHandle *)&local_res8);
-    bVar1 = bfx::VolumeHandle::IsValid(param_4);
+    bVar1 = bfx::VolumeHandle::IsValid(pClosestVolume);
   }
   else {
-    bfx::VolumeHandle::Release(param_4);
+    bfx::VolumeHandle::Release(pClosestVolume);
     bVar1 = false;
   }
   return bVar1;
@@ -2353,7 +2356,8 @@ Nav3D_GetClosestVolume
 
 // 140D68660  Nav3D_GetClosestPointInsideVolume  (game/nav_query.cpp:1074)
 
-void __cdecl Nav3D_GetClosestPointInsideVolume(vec3_t *param_1,VolumeHandle param_2,vec3_t *param_3)
+void __cdecl
+Nav3D_GetClosestPointInsideVolume(vec3_t *testPos,VolumeHandle hVolume,vec3_t *outClosestPos)
 
 {
   ulonglong uVar1;
@@ -2362,65 +2366,65 @@ void __cdecl Nav3D_GetClosestPointInsideVolume(vec3_t *param_1,VolumeHandle para
   Vector3 local_30;
   Vector3 local_20 [2];
   
-  local_30.m_x = param_1->v[0];
-  local_30.m_y = param_1->v[1];
-  local_30.m_z = param_1->v[2];
-  pVVar2 = bfx::VolumeHandle::GetClosestPos(param_2.m_pProxy,local_20,&local_30);
+  local_30.m_x = testPos->v[0];
+  local_30.m_y = testPos->v[1];
+  local_30.m_z = testPos->v[2];
+  pVVar2 = bfx::VolumeHandle::GetClosestPos(hVolume.m_pProxy,local_20,&local_30);
   uVar1._0_4_ = pVVar2->m_x;
   uVar1._4_4_ = pVVar2->m_y;
   auVar3._8_8_ = 0;
   auVar3._0_8_ = uVar1;
   local_20[0].m_z = pVVar2->m_z;
-  param_3->v[0] = (float)(undefined4)uVar1;
+  outClosestPos->v[0] = (float)(undefined4)uVar1;
   auVar3 = vshufps_avx(auVar3,auVar3,0x55);
-  param_3->v[1] = auVar3._0_4_;
-  param_3->v[2] = local_20[0].m_z;
-  bfx::VolumeHandle::~VolumeHandle(param_2.m_pProxy);
+  outClosestPos->v[1] = auVar3._0_4_;
+  outClosestPos->v[2] = local_20[0].m_z;
+  bfx::VolumeHandle::~VolumeHandle(hVolume.m_pProxy);
   return;
 }
 
 
 // 140D68C00  Nav3D_IsPointOnMesh  (game/nav_query.cpp:1083)
 
-bool __cdecl Nav3D_IsPointOnMesh(nav_space_s *param_1,vec3_t *param_2,Path3DSpec *param_3)
+bool __cdecl Nav3D_IsPointOnMesh(nav_space_s *pSpace,vec3_t *testPos,Path3DSpec *pPathSpec)
 
 {
   bool bVar1;
-  VolumeHandle VVar2;
+  VolumeHandle rhs;
   VolumeHandle local_res8;
   SpaceHandle local_res18;
   Path3DSpec local_40;
   Vector3 local_30 [2];
   
-  if (param_1 == (nav_space_s *)0x0) {
+  if (pSpace == (nav_space_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_query.cpp",0x43c,
                        ASSERT_TYPE_ASSERT,"(pSpace)","%s");
   }
-  if (param_3 == (Path3DSpec *)0x0) {
+  if (pPathSpec == (Path3DSpec *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_query.cpp",0x43d,
                        ASSERT_TYPE_ASSERT,"(pPathSpec)","%s");
   }
   bfx::VolumeHandle::VolumeHandle(&local_res8);
-  if (param_1 == (nav_space_s *)0x0) {
+  if (pSpace == (nav_space_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_query.cpp",0x423,
                        ASSERT_TYPE_ASSERT,"(pSpace)","%s");
   }
   bVar1 = Nav_IsRunning();
   if (bVar1) {
-    local_40.m_volumeUsageFlags = (uint)param_2->v[0];
-    local_40.m_applyPenaltyFlags = (uint)param_2->v[1];
-    local_40.m_maxSearchDist = param_2->v[2];
-    VVar2 = bfx::GetClosestVolume(&local_res18,(Vector3 *)param_1,&local_40);
-    bfx::VolumeHandle::operator=(&local_res8,VVar2.m_pProxy);
+    local_40.m_volumeUsageFlags = (uint)testPos->v[0];
+    local_40.m_applyPenaltyFlags = (uint)testPos->v[1];
+    local_40.m_maxSearchDist = testPos->v[2];
+    rhs = bfx::GetClosestVolume(&local_res18,(Vector3 *)pSpace,&local_40);
+    bfx::VolumeHandle::operator=(&local_res8,rhs.m_pProxy);
     bfx::VolumeHandle::~VolumeHandle((VolumeHandle *)&local_res18);
     bVar1 = bfx::VolumeHandle::IsValid(&local_res8);
     if (bVar1) {
-      local_30[0].m_x = param_2->v[0];
-      local_30[0].m_y = param_2->v[1];
-      local_30[0].m_z = param_2->v[2];
+      local_30[0].m_x = testPos->v[0];
+      local_30[0].m_y = testPos->v[1];
+      local_30[0].m_z = testPos->v[2];
       bVar1 = bfx::VolumeHandle::IsPosInside(&local_res8,local_30);
       goto LAB_140d68cea;
     }
@@ -2439,11 +2443,11 @@ LAB_140d68cea:
 
 bool __cdecl
 Nav3D_GetClosestReachablePos
-          (VolumeHandle param_1,vec3_t *param_2,Path3DSpec *param_3,vec3_t *param_4)
+          (VolumeHandle startVolume,vec3_t *origin,Path3DSpec *pPathSpec,vec3_t *outClosestPos)
 
 {
   bool bVar1;
-  VolumeHandle VVar2;
+  VolumeHandle rhs;
   VolumeHandle local_res10;
   VolumeHandle local_38;
   undefined8 local_30;
@@ -2451,23 +2455,23 @@ Nav3D_GetClosestReachablePos
   
   local_30 = 0xfffffffffffffffe;
   bfx::VolumeHandle::VolumeHandle(&local_res10);
-  local_28.m_volumeUsageFlags = (uint)param_2->v[0];
-  local_28.m_applyPenaltyFlags = (uint)param_2->v[1];
-  local_28.m_maxSearchDist = param_2->v[2];
-  VVar2 = bfx::GetClosestReachableVolume(&local_38,param_1.m_pProxy,&local_28);
-  bfx::VolumeHandle::operator=(&local_res10,VVar2.m_pProxy);
+  local_28.m_volumeUsageFlags = (uint)origin->v[0];
+  local_28.m_applyPenaltyFlags = (uint)origin->v[1];
+  local_28.m_maxSearchDist = origin->v[2];
+  rhs = bfx::GetClosestReachableVolume(&local_38,startVolume.m_pProxy,&local_28);
+  bfx::VolumeHandle::operator=(&local_res10,rhs.m_pProxy);
   bfx::VolumeHandle::~VolumeHandle(&local_38);
   bVar1 = bfx::VolumeHandle::IsValid(&local_res10);
   if (!bVar1) {
     bfx::VolumeHandle::~VolumeHandle(&local_res10);
-    bfx::VolumeHandle::~VolumeHandle(param_1.m_pProxy);
+    bfx::VolumeHandle::~VolumeHandle(startVolume.m_pProxy);
     return false;
   }
-  param_4->v[0] = (float)local_28.m_volumeUsageFlags;
-  param_4->v[1] = (float)local_28.m_applyPenaltyFlags;
-  param_4->v[2] = local_28.m_maxSearchDist;
+  outClosestPos->v[0] = (float)local_28.m_volumeUsageFlags;
+  outClosestPos->v[1] = (float)local_28.m_applyPenaltyFlags;
+  outClosestPos->v[2] = local_28.m_maxSearchDist;
   bfx::VolumeHandle::~VolumeHandle(&local_res10);
-  bfx::VolumeHandle::~VolumeHandle(param_1.m_pProxy);
+  bfx::VolumeHandle::~VolumeHandle(startVolume.m_pProxy);
   return true;
 }
 
@@ -2476,48 +2480,48 @@ Nav3D_GetClosestReachablePos
 
 bool __cdecl
 Nav3D_IsStraightLineReachable
-          (nav_space_s *param_1,vec3_t *param_2,vec3_t *param_3,Path3DSpec *param_4)
+          (nav_space_s *pSpace,vec3_t *startPos,vec3_t *endPos,Path3DSpec *pPathSpec)
 
 {
   undefined1 auVar1 [16];
   bool bVar2;
   float fVar3;
-  float fVar4;
+  float dist;
   Vector3 local_a8;
   Vector3 local_98;
   Probe3DResults local_88 [3];
-  undefined1 auVar5 [16];
-  undefined1 auVar6 [64];
+  undefined1 auVar4 [16];
+  undefined1 auVar5 [64];
   
-  if (param_1 == (nav_space_s *)0x0) {
+  if (pSpace == (nav_space_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_query.cpp",0x45a,
                        ASSERT_TYPE_ASSERT,"(pSpace)","%s");
   }
-  if (param_4 == (Path3DSpec *)0x0) {
+  if (pPathSpec == (Path3DSpec *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_query.cpp",0x45b,
                        ASSERT_TYPE_ASSERT,"(pPathSpec)","%s");
   }
-  local_98.m_x = param_2->v[0];
-  local_98.m_y = param_2->v[1];
-  local_98.m_z = param_2->v[2];
-  local_a8.m_x = param_3->v[0] - local_98.m_x;
-  local_a8.m_y = param_3->v[1] - local_98.m_y;
-  local_a8.m_z = param_3->v[2] - local_98.m_z;
-  fVar4 = SQRT(local_a8.m_y * local_a8.m_y + local_a8.m_x * local_a8.m_x +
-               local_a8.m_z * local_a8.m_z);
-  auVar5 = ZEXT416((uint)fVar4);
-  auVar6 = ZEXT1664(auVar5);
-  auVar1 = vcmpss_avx(auVar5,ZEXT416(0x80000000),2);
-  auVar1 = vblendvps_avx(auVar5,SUB6416(ZEXT464(0x3f800000),0),auVar1);
+  local_98.m_x = startPos->v[0];
+  local_98.m_y = startPos->v[1];
+  local_98.m_z = startPos->v[2];
+  local_a8.m_x = endPos->v[0] - local_98.m_x;
+  local_a8.m_y = endPos->v[1] - local_98.m_y;
+  local_a8.m_z = endPos->v[2] - local_98.m_z;
+  dist = SQRT(local_a8.m_y * local_a8.m_y + local_a8.m_x * local_a8.m_x +
+              local_a8.m_z * local_a8.m_z);
+  auVar4 = ZEXT416((uint)dist);
+  auVar5 = ZEXT1664(auVar4);
+  auVar1 = vcmpss_avx(auVar4,ZEXT416(0x80000000),2);
+  auVar1 = vblendvps_avx(auVar4,SUB6416(ZEXT464(0x3f800000),0),auVar1);
   fVar3 = 1.0 / auVar1._0_4_;
   local_a8.m_y = local_a8.m_y * fVar3;
   local_88[0].m_collided = false;
   local_a8.m_x = local_a8.m_x * fVar3;
   local_a8.m_z = local_a8.m_z * fVar3;
-  bfx::NavProbe3D(&param_1->hSpace,&local_98,&local_a8,fVar4,param_4,local_88);
-  if ((local_88[0].m_collided == false) || (auVar6._0_4_ - local_88[0].m_distTravelled < 0.003)) {
+  bfx::NavProbe3D(&pSpace->hSpace,&local_98,&local_a8,dist,pPathSpec,local_88);
+  if ((local_88[0].m_collided == false) || (auVar5._0_4_ - local_88[0].m_distTravelled < 0.003)) {
     bVar2 = true;
   }
   else {
@@ -2531,7 +2535,7 @@ Nav3D_IsStraightLineReachable
 
 bool __cdecl
 Nav3D_GetClosestPointOnMesh
-          (nav_space_s *param_1,Path3DSpec *param_2,vec3_t *param_3,vec3_t *param_4)
+          (nav_space_s *pSpace,Path3DSpec *pathSpec,vec3_t *pos,vec3_t *outClosestPos)
 
 {
   ulonglong uVar1;
@@ -2551,12 +2555,12 @@ Nav3D_GetClosestPointOnMesh
   bfx::VolumeHandle::VolumeHandle(&local_58);
   bVar2 = Nav_MeshLoaded();
   if (bVar2) {
-    bVar2 = Nav3D_GetClosestVolume(param_1,param_3,param_2,&local_58);
+    bVar2 = Nav3D_GetClosestVolume(pSpace,pos,pathSpec,&local_58);
     if (bVar2) {
       this = bfx::VolumeHandle::VolumeHandle(&local_50,&local_58);
-      local_30.m_x = param_3->v[0];
-      local_30.m_y = param_3->v[1];
-      local_30.m_z = param_3->v[2];
+      local_30.m_x = pos->v[0];
+      local_30.m_y = pos->v[1];
+      local_30.m_z = pos->v[2];
       local_40 = this;
       pVVar3 = bfx::VolumeHandle::GetClosestPos(this,local_20,&local_30);
       uVar1._0_4_ = pVVar3->m_x;
@@ -2564,18 +2568,18 @@ Nav3D_GetClosestPointOnMesh
       auVar4._8_8_ = 0;
       auVar4._0_8_ = uVar1;
       local_38 = pVVar3->m_z;
-      param_4->v[0] = (float)(undefined4)uVar1;
+      outClosestPos->v[0] = (float)(undefined4)uVar1;
       auVar4 = vshufps_avx(auVar4,auVar4,0x55);
-      param_4->v[1] = auVar4._0_4_;
-      param_4->v[2] = local_38;
+      outClosestPos->v[1] = auVar4._0_4_;
+      outClosestPos->v[2] = local_38;
       bfx::VolumeHandle::~VolumeHandle(this);
       bVar2 = true;
       goto LAB_140d687f5;
     }
   }
-  param_4->v[0] = param_3->v[0];
-  param_4->v[1] = param_3->v[1];
-  param_4->v[2] = param_3->v[2];
+  outClosestPos->v[0] = pos->v[0];
+  outClosestPos->v[1] = pos->v[1];
+  outClosestPos->v[2] = pos->v[2];
   bVar2 = false;
 LAB_140d687f5:
   bfx::VolumeHandle::~VolumeHandle(&local_58);
@@ -2585,31 +2589,33 @@ LAB_140d687f5:
 
 // 140D6B180  Nav_IsPointInRepulsorBadplace  (game/nav_query.cpp:1162)
 
-bool __cdecl Nav_IsPointInRepulsorBadplace(vec3_t *param_1,int param_2,int param_3,int param_4)
+bool __cdecl
+Nav_IsPointInRepulsorBadplace(vec3_t *pos,int usageFlags,int ignoreEntNum,int ignoreEntNum2)
 
 {
   float fVar1;
   float fVar2;
-  nav_repulsor_s *pnVar3;
-  uint uVar4;
-  float fVar5;
+  nav_repulsor_s *pRepulsor;
+  uint uVar3;
+  float fVar4;
   
-  pnVar3 = Nav_GetFirstRepulsor();
-  if (pnVar3 != (nav_repulsor_s *)0x0) {
-    uVar4 = 0x7fffffff;
-    fVar5 = 80.0;
+  pRepulsor = Nav_GetFirstRepulsor();
+  if (pRepulsor != (nav_repulsor_s *)0x0) {
+    uVar3 = 0x7fffffff;
+    fVar4 = 80.0;
     do {
-      if ((((pnVar3->bBadplace != false) && ((param_3 == 0x7ff || (pnVar3->entNum != param_3)))) &&
-          ((param_4 == 0x7ff || (pnVar3->entNum != param_4)))) &&
-         ((((pnVar3->usageFlags & param_2) != 0 &&
-           ((float)((uint)((pnVar3->origin).v[2] - param_1->v[2]) & uVar4) <= fVar5)) &&
-          (fVar1 = param_1->v[0] - (pnVar3->origin).v[0],
-          fVar2 = param_1->v[1] - (pnVar3->origin).v[1],
-          fVar2 * fVar2 + fVar1 * fVar1 < pnVar3->radius * pnVar3->radius)))) {
+      if ((((pRepulsor->bBadplace != false) &&
+           ((ignoreEntNum == 0x7ff || (pRepulsor->entNum != ignoreEntNum)))) &&
+          ((ignoreEntNum2 == 0x7ff || (pRepulsor->entNum != ignoreEntNum2)))) &&
+         ((((pRepulsor->usageFlags & usageFlags) != 0 &&
+           ((float)((uint)((pRepulsor->origin).v[2] - pos->v[2]) & uVar3) <= fVar4)) &&
+          (fVar1 = pos->v[0] - (pRepulsor->origin).v[0],
+          fVar2 = pos->v[1] - (pRepulsor->origin).v[1],
+          fVar2 * fVar2 + fVar1 * fVar1 < pRepulsor->radius * pRepulsor->radius)))) {
         return true;
       }
-      pnVar3 = Nav_GetNextRepulsor(pnVar3);
-    } while (pnVar3 != (nav_repulsor_s *)0x0);
+      pRepulsor = Nav_GetNextRepulsor(pRepulsor);
+    } while (pRepulsor != (nav_repulsor_s *)0x0);
   }
   return false;
 }
@@ -2621,28 +2627,28 @@ float __cdecl Nav_GetLargestRepulsorBadplaceRadius(void)
 
 {
   undefined1 auVar1 [16];
-  nav_repulsor_s *pnVar2;
-  float fVar3;
-  undefined1 auVar4 [64];
+  nav_repulsor_s *pRepulsor;
+  float fVar2;
+  undefined1 auVar3 [64];
   
-  auVar4 = ZEXT464(0xbf800000);
-  pnVar2 = Nav_GetFirstRepulsor();
-  fVar3 = auVar4._0_4_;
-  while (pnVar2 != (nav_repulsor_s *)0x0) {
-    if (pnVar2->bBadplace != false) {
-      auVar1 = vmaxss_avx(ZEXT416((uint)pnVar2->radius),auVar4._0_16_);
-      auVar4 = ZEXT1664(auVar1);
+  auVar3 = ZEXT464(0xbf800000);
+  pRepulsor = Nav_GetFirstRepulsor();
+  fVar2 = auVar3._0_4_;
+  while (pRepulsor != (nav_repulsor_s *)0x0) {
+    if (pRepulsor->bBadplace != false) {
+      auVar1 = vmaxss_avx(ZEXT416((uint)pRepulsor->radius),auVar3._0_16_);
+      auVar3 = ZEXT1664(auVar1);
     }
-    pnVar2 = Nav_GetNextRepulsor(pnVar2);
-    fVar3 = auVar4._0_4_;
+    pRepulsor = Nav_GetNextRepulsor(pRepulsor);
+    fVar2 = auVar3._0_4_;
   }
-  return fVar3;
+  return fVar2;
 }
 
 
 // 140D691E0  Nav_DrawPolyLinePath  (game/nav_query.cpp:1220)
 
-void __cdecl Nav_DrawPolyLinePath(PolylinePathRCPtr param_1)
+void __cdecl Nav_DrawPolyLinePath(PolylinePathRCPtr path)
 
 {
   Color local_20;
@@ -2651,8 +2657,8 @@ void __cdecl Nav_DrawPolyLinePath(PolylinePathRCPtr param_1)
   local_20.m_g = 0.0;
   local_20.m_b = 0.0;
   local_20.m_a = 1.0;
-  bfx::PolylinePathRCPtr::Draw(param_1.m_pProxy,&local_20);
-  bfx::PolylinePathRCPtr::~PolylinePathRCPtr(param_1.m_pProxy);
+  bfx::PolylinePathRCPtr::Draw(path.m_pProxy,&local_20);
+  bfx::PolylinePathRCPtr::~PolylinePathRCPtr(path.m_pProxy);
   return;
 }
 

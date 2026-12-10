@@ -2,13 +2,13 @@
 
 // 1413A4880  Com_BuildPlayerProfilePath  (qcommon/com_playerprofile.cpp:5)
 
-int __cdecl Com_BuildPlayerProfilePath(char *param_1,int param_2,char *param_3)
+int __cdecl Com_BuildPlayerProfilePath(char *path,int pathSize,char *format)
 
 {
   int iVar1;
   char local_res20 [8];
   
-  iVar1 = Com_vsprintf(param_1,(longlong)param_2,param_3,local_res20);
+  iVar1 = Com_vsprintf(path,(longlong)pathSize,format,local_res20);
   return iVar1;
 }
 

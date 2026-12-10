@@ -18,23 +18,23 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl CL_Input_SequenceGetEndTime(ClInputSequenceDef *param_1)
+int __cdecl CL_Input_SequenceGetEndTime(ClInputSequenceDef *def)
 
 {
   int iVar1;
   
-  if (param_1 == (ClInputSequenceDef *)0x0) {
+  if (def == (ClInputSequenceDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_input_sequence.cpp",0xcb,
                        ASSERT_TYPE_ASSERT,"(def)","%s");
   }
-  if (param_1->endTimeOverride != (_func___cdecl_int *)0x0) {
+  if (def->endTimeOverride != (_func___cdecl_int *)0x0) {
                     /* WARNING: Could not recover jumptable at 0x000141a22184. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    iVar1 = (*param_1->endTimeOverride)();
+    iVar1 = (*def->endTimeOverride)();
     return iVar1;
   }
-  return param_1->timeWindowEndMs;
+  return def->timeWindowEndMs;
 }
 
 
@@ -107,7 +107,7 @@ void __cdecl CL_Input_SequenceValidate(void)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CL_Input_SequenceUpdate(LocalClientNum_t param_1)
+void __cdecl CL_Input_SequenceUpdate(LocalClientNum_t localClientNum)
 
 {
   int iVar1;
@@ -137,15 +137,15 @@ void __cdecl CL_Input_SequenceUpdate(LocalClientNum_t param_1)
   _func___cdecl_void_LocalClientNum_t **local_100;
   longlong local_f8;
   
-  pCVar8 = ClActiveClient::GetClient(param_1);
+  pCVar8 = ClActiveClient::GetClient(localClientNum);
   if (pCVar8 != (ClActiveClient *)0x0) {
-    pCVar9 = ClActiveClient::GetClient(param_1);
+    pCVar9 = ClActiveClient::GetClient(localClientNum);
     if (pCVar9 != (ClActiveClient *)0x0) {
       pCVar14 = pCVar9->cmdSequenceAxisKeys;
-      auVar20._0_4_ = CL_GamepadAxisValue(param_1,1);
+      auVar20._0_4_ = CL_GamepadAxisValue(localClientNum,1);
       auVar20._4_60_ = extraout_var;
       auVar22 = ZEXT1664(auVar20._0_16_);
-      fVar18 = CL_GamepadAxisValue(param_1,0);
+      fVar18 = CL_GamepadAxisValue(localClientNum,0);
       uVar11 = 0x80000000;
       auVar21 = ZEXT464(0x3f800000);
       fVar23 = 0.8;
@@ -225,7 +225,7 @@ LAB_141a223c4:
                           );
       }
       iVar1 = pCVar13->nextCommand;
-      pCVar8 = ClActiveClient::GetClient(param_1);
+      pCVar8 = ClActiveClient::GetClient(localClientNum);
       uVar11 = 0;
       if (pCVar8 != (ClActiveClient *)0x0) {
         uVar17 = 0;
@@ -249,7 +249,7 @@ LAB_141a223c4:
                                  "(unsigned)( key ) < (unsigned)( NUM_BUTTONS )",
                                  "key doesn\'t index NUM_BUTTONS\n\t%i not in [0, %i)");
             }
-            uVar11 = g_playersKb[(int)param_1][(int)uVar2].downtime;
+            uVar11 = g_playersKb[(int)localClientNum][(int)uVar2].downtime;
           }
           else {
             if (4 < uVar2 - 0x44) {
@@ -271,7 +271,7 @@ LAB_141a223c4:
       }
       if (((_func___cdecl_bool_LocalClientNum_t_int *)local_100[-1] ==
            (_func___cdecl_bool_LocalClientNum_t_int *)0x0) ||
-         (bVar6 = (*local_100[-1])(param_1,iVar15), bVar6)) {
+         (bVar6 = (*local_100[-1])(localClientNum,iVar15), bVar6)) {
         uVar12 = pCVar13->nextCommand;
         if ((uVar12 == 0) || (com_frameTime <= iVar10 + iVar7)) {
           bVar6 = false;
@@ -300,7 +300,7 @@ LAB_141a223c4:
           pCVar13->nextCommand = uVar11;
           pCVar13->prevTimeMs = com_frameTime;
           if ((0xf < (int)uVar11) || (*(int *)(local_100 + (longlong)(int)uVar12 * 2 + 4) < 0)) {
-            (**local_100)(param_1);
+            (**local_100)(localClientNum);
             pCVar13->nextCommand = 0;
             goto LAB_141a2275e;
           }
@@ -329,18 +329,18 @@ LAB_141a2275e:
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl Sequence_DoubleAds_IsValid(LocalClientNum_t param_1,int param_2)
+bool __cdecl Sequence_DoubleAds_IsValid(LocalClientNum_t localClientNum,int seqIndex)
 
 {
   bool bVar1;
   int iVar2;
   
-  bVar1 = CL_Input_IsGamepadEnabled(param_1);
+  bVar1 = CL_Input_IsGamepadEnabled(localClientNum);
   if (bVar1) {
-    iVar2 = GamerProfile_GetMountButton(param_1);
+    iVar2 = GamerProfile_GetMountButton(localClientNum);
     return iVar2 == 2;
   }
-  iVar2 = GamerProfile_GetMountButtonKBM(param_1);
+  iVar2 = GamerProfile_GetMountButtonKBM(localClientNum);
   return iVar2 == 2;
 }
 
@@ -349,12 +349,12 @@ bool __cdecl Sequence_DoubleAds_IsValid(LocalClientNum_t param_1,int param_2)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Sequence_DoubleAds_Activate(LocalClientNum_t param_1)
+void __cdecl Sequence_DoubleAds_Activate(LocalClientNum_t localClientNum)
 
 {
   ClActiveClient *pCVar1;
   
-  pCVar1 = ClActiveClient::GetClient(param_1);
+  pCVar1 = ClActiveClient::GetClient(localClientNum);
   if (pCVar1 != (ClActiveClient *)0x0) {
     pCVar1->isDoubleAdsMountHeld = true;
   }
@@ -368,7 +368,7 @@ void __cdecl Sequence_DoubleAds_Activate(LocalClientNum_t param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 bool __cdecl
-Sequence_OffhandPrimaryDetonate_IsValid_DoubleClick(LocalClientNum_t param_1,int param_2)
+Sequence_OffhandPrimaryDetonate_IsValid_DoubleClick(LocalClientNum_t localClientNum,int seqIndex)
 
 {
   dvar_t *pdVar1;
@@ -388,12 +388,12 @@ Sequence_OffhandPrimaryDetonate_IsValid_DoubleClick(LocalClientNum_t param_1,int
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Sequence_OffhandPrimaryDetonate_Activate(LocalClientNum_t param_1)
+void __cdecl Sequence_OffhandPrimaryDetonate_Activate(LocalClientNum_t localClientNum)
 
 {
   ClActiveClient *pCVar1;
   
-  pCVar1 = ClActiveClient::GetClient(param_1);
+  pCVar1 = ClActiveClient::GetClient(localClientNum);
   if (pCVar1 != (ClActiveClient *)0x0) {
     pCVar1->detonateOffhandPrimary = true;
   }
@@ -426,7 +426,7 @@ int __cdecl Sequence_OffhandPrimaryDetonate_EndTime(void)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 bool __cdecl
-Sequence_OffhandSecondaryDetonate_IsValid_DoubleClick(LocalClientNum_t param_1,int param_2)
+Sequence_OffhandSecondaryDetonate_IsValid_DoubleClick(LocalClientNum_t localClientNum,int seqIndex)
 
 {
   dvar_t *pdVar1;
@@ -446,12 +446,12 @@ Sequence_OffhandSecondaryDetonate_IsValid_DoubleClick(LocalClientNum_t param_1,i
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Sequence_OffhandSecondaryDetonate_Activate(LocalClientNum_t param_1)
+void __cdecl Sequence_OffhandSecondaryDetonate_Activate(LocalClientNum_t localClientNum)
 
 {
   ClActiveClient *pCVar1;
   
-  pCVar1 = ClActiveClient::GetClient(param_1);
+  pCVar1 = ClActiveClient::GetClient(localClientNum);
   if (pCVar1 != (ClActiveClient *)0x0) {
     pCVar1->detonateOffhandSecondary = true;
   }
@@ -508,13 +508,13 @@ int __cdecl Sequence_SuperSprint_EndTime(void)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-bool __cdecl Sequence_SuperSprint_IsValid_DoubleClick(LocalClientNum_t param_1,int param_2)
+bool __cdecl Sequence_SuperSprint_IsValid_DoubleClick(LocalClientNum_t localClientNum,int seqIndex)
 
 {
   dvar_t *pdVar1;
   bool bVar2;
   ClActiveClient *pCVar3;
-  playerState_s *ppVar4;
+  playerState_s *ps;
   
   pdVar1 = DCONST_DVARMPBOOL_enableGamepadSingleTapSuperSprint;
   if (DCONST_DVARMPBOOL_enableGamepadSingleTapSuperSprint == (dvar_t *)0x0) {
@@ -524,8 +524,8 @@ bool __cdecl Sequence_SuperSprint_IsValid_DoubleClick(LocalClientNum_t param_1,i
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARMPBOOL_enableGamepadSingleTapSuperSprint);
   if (((pdVar1->current).enabled == false) &&
-     (bVar2 = CL_Input_IsGamepadEnabled(param_1), pdVar1 = DCONST_DVARINT_superSprintControlType,
-     bVar2)) {
+     (bVar2 = CL_Input_IsGamepadEnabled(localClientNum),
+     pdVar1 = DCONST_DVARINT_superSprintControlType, bVar2)) {
     if (DCONST_DVARINT_superSprintControlType == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -533,16 +533,16 @@ bool __cdecl Sequence_SuperSprint_IsValid_DoubleClick(LocalClientNum_t param_1,i
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARINT_superSprintControlType);
     if (((pdVar1->current).integer == 0) &&
-       (pCVar3 = ClActiveClient::GetClient(param_1), pCVar3 != (ClActiveClient *)0x0)) {
-      ppVar4 = (playerState_s *)(**(code **)(pCVar3->_padding_ + 0x10))(pCVar3);
-      if (ppVar4 == (playerState_s *)0x0) {
+       (pCVar3 = ClActiveClient::GetClient(localClientNum), pCVar3 != (ClActiveClient *)0x0)) {
+      ps = (playerState_s *)(**(code **)(pCVar3->_padding_ + 0x10))(pCVar3);
+      if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_input_sequence.cpp",
                            0x206,ASSERT_TYPE_ASSERT,"(ps)","%s");
       }
       bVar2 = Dvar_GetBool_Internal_DebugName
                         (DCONST_DVARMPBOOL_superSprintEnable,"superSprintEnable");
-      if ((bVar2) && (bVar2 = BG_IsSuperSprinting(ppVar4), !bVar2)) {
+      if ((bVar2) && (bVar2 = BG_IsSuperSprinting(ps), !bVar2)) {
         return true;
       }
     }
@@ -569,7 +569,7 @@ bool __cdecl Sequence_SuperSprint_IsValid_DoubleClick(LocalClientNum_t param_1,i
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-bool __cdecl Sequence_SuperSprint_IsValid(LocalClientNum_t param_1,int param_2)
+bool __cdecl Sequence_SuperSprint_IsValid(LocalClientNum_t localClientNum,int seqIndex)
 
 {
   uint uVar1;
@@ -577,13 +577,13 @@ bool __cdecl Sequence_SuperSprint_IsValid(LocalClientNum_t param_1,int param_2)
   dvar_t *pdVar3;
   int iVar4;
   bool bVar5;
+  int cmdNumber;
   int iVar6;
-  int iVar7;
-  ClActiveClient *pCVar8;
-  playerState_s *ppVar9;
+  ClActiveClient *pCVar7;
+  playerState_s *ps;
+  float fVar8;
+  uint uVar9;
   float fVar10;
-  uint uVar11;
-  float fVar12;
   undefined1 auStackY_1c8 [32];
   vec3_t local_188;
   usercmd_s local_178;
@@ -606,10 +606,10 @@ bool __cdecl Sequence_SuperSprint_IsValid(LocalClientNum_t param_1,int param_2)
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARINT_superSprintControlType);
     if (((pdVar3->current).integer == 1) &&
-       (pCVar8 = ClActiveClient::GetClient(param_1), pCVar8 != (ClActiveClient *)0x0)) {
-      ppVar9 = (playerState_s *)(**(code **)(pCVar8->_padding_ + 0x10))(pCVar8);
+       (pCVar7 = ClActiveClient::GetClient(localClientNum), pCVar7 != (ClActiveClient *)0x0)) {
+      ps = (playerState_s *)(**(code **)(pCVar7->_padding_ + 0x10))(pCVar7);
       pdVar2 = DCONST_DVARMPBOOL_superSprintEnable;
-      if (ppVar9 == (playerState_s *)0x0) {
+      if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_input_sequence.cpp",
                            0x22d,ASSERT_TYPE_ASSERT,"(ps)","%s");
@@ -621,8 +621,8 @@ bool __cdecl Sequence_SuperSprint_IsValid(LocalClientNum_t param_1,int param_2)
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARMPBOOL_superSprintEnable);
-      if (((pdVar2->current).enabled != false) && (bVar5 = BG_IsSuperSprinting(ppVar9), !bVar5)) {
-        if (0xf < (uint)pCVar8->cmdSequenceState[param_2].nextCommand) {
+      if (((pdVar2->current).enabled != false) && (bVar5 = BG_IsSuperSprinting(ps), !bVar5)) {
+        if (0xf < (uint)pCVar7->cmdSequenceState[seqIndex].nextCommand) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_input_sequence.cpp",
                              0x23b,ASSERT_TYPE_ASSERT,
@@ -630,27 +630,27 @@ bool __cdecl Sequence_SuperSprint_IsValid(LocalClientNum_t param_1,int param_2)
                              "state->nextCommand doesn\'t index INPUT_SEQUENCE_MAX_COMMANDS_PER_SEQUENCE\n\t%i not in [0, %i)"
                             );
         }
-        uVar1 = pCVar8->cmdSequenceState[param_2].nextCommand;
+        uVar1 = pCVar7->cmdSequenceState[seqIndex].nextCommand;
         if (uVar1 < 2) {
-          pCVar8 = ClActiveClient::GetClient(param_1);
-          iVar6 = ClActiveClient_GetCmdNumber(pCVar8);
-          iVar7 = CL_GetUserCmd(param_1,iVar6,&local_178);
+          pCVar7 = ClActiveClient::GetClient(localClientNum);
+          cmdNumber = ClActiveClient_GetCmdNumber(pCVar7);
+          iVar6 = CL_GetUserCmd(localClientNum,cmdNumber,&local_178);
           iVar4 = local_178.commandTime;
-          if (iVar7 != 0) {
-            if (iVar6 < 0) {
+          if (iVar6 != 0) {
+            if (cmdNumber < 0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_input_sequence.cpp"
                                  ,0x248,ASSERT_TYPE_ASSERT,"(current >= 0)","%s");
             }
-            if (iVar6 != 0) {
-              uVar11 = 0x7fffffff;
-              fVar12 = 1000.0;
-              while (iVar7 = CL_GetUserCmd(param_1,iVar6,&local_178), iVar7 != 0) {
+            if (cmdNumber != 0) {
+              uVar9 = 0x7fffffff;
+              fVar10 = 1000.0;
+              while (iVar6 = CL_GetUserCmd(localClientNum,cmdNumber,&local_178), iVar6 != 0) {
                 BG_GetNormalizedMovementCmd(&local_178,&local_188);
-                fVar10 = Dvar_GetFloat_Internal_DebugName
-                                   (DCONST_DVARFLT_superSprintControlMaxRightDeflection,
-                                    "superSprintControlMaxRightDeflection");
-                if (fVar10 < (float)((uint)local_188.v[1] & uVar11)) {
+                fVar8 = Dvar_GetFloat_Internal_DebugName
+                                  (DCONST_DVARFLT_superSprintControlMaxRightDeflection,
+                                   "superSprintControlMaxRightDeflection");
+                if (fVar8 < (float)((uint)local_188.v[1] & uVar9)) {
                   return false;
                 }
                 if (SUPER_SPRINT_FORWARD_THRESHOLD < local_188.v[0]) goto LAB_141a21505;
@@ -660,14 +660,14 @@ bool __cdecl Sequence_SuperSprint_IsValid(LocalClientNum_t param_1,int param_2)
                                      ,0x263,ASSERT_TYPE_ASSERT,
                                      "(cmd.commandTime <= currCmd.commandTime)","%s");
                 }
-                fVar10 = Dvar_GetFloat_Internal_DebugName
-                                   (DCONST_DVARFLT_superSprintControlMaxInputTime,
-                                    "superSprintControlMaxInputTime");
-                if ((int)(fVar10 * fVar12) < iVar4 - local_178.commandTime) {
+                fVar8 = Dvar_GetFloat_Internal_DebugName
+                                  (DCONST_DVARFLT_superSprintControlMaxInputTime,
+                                   "superSprintControlMaxInputTime");
+                if ((int)(fVar8 * fVar10) < iVar4 - local_178.commandTime) {
                   return false;
                 }
-                iVar6 = iVar6 + -1;
-                if (iVar6 == 0) {
+                cmdNumber = cmdNumber + -1;
+                if (cmdNumber == 0) {
                   return false;
                 }
               }
@@ -680,8 +680,8 @@ LAB_141a21505:
                             (DCONST_DVARBOOL_superSprintFromWalk,"superSprintFromWalk");
           if ((((bVar5) || (uVar1 != 1)) ||
               (bVar5 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>
-                       ::TestFlagInternal(&ppVar9->pm_flags,ACTIVE,0x14), bVar5)) ||
-             (ppVar9->serverTime - (ppVar9->sprintState).lastSprintEnd <
+                       ::TestFlagInternal(&ps->pm_flags,ACTIVE,0x14), bVar5)) ||
+             (ps->serverTime - (ps->sprintState).lastSprintEnd <
               SUPER_SPRINT_FROM_SPRINT_TIME_THRESHOLD_MS)) {
             return true;
           }
@@ -698,7 +698,7 @@ LAB_141a21505:
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Sequence_SuperSprint_Activate(LocalClientNum_t param_1)
+void __cdecl Sequence_SuperSprint_Activate(LocalClientNum_t localClientNum)
 
 {
   dvar_t *pdVar1;
@@ -712,7 +712,7 @@ void __cdecl Sequence_SuperSprint_Activate(LocalClientNum_t param_1)
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARMPBOOL_enableGamepadSingleTapSuperSprint);
   if ((pdVar1->current).enabled == false) {
-    pCVar2 = ClActiveClient::GetClient(param_1);
+    pCVar2 = ClActiveClient::GetClient(localClientNum);
     if (pCVar2 != (ClActiveClient *)0x0) {
       pCVar2->triggerSuperSprint = true;
     }
@@ -750,17 +750,17 @@ int __cdecl Sequence_AutoForward_EndTime(void)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl Sequence_AutoForward_IsValid(LocalClientNum_t param_1,int param_2)
+bool __cdecl Sequence_AutoForward_IsValid(LocalClientNum_t localClientNum,int seqIndex)
 
 {
   dvar_t *pdVar1;
   dvar_t *pdVar2;
   bool bVar3;
   int iVar4;
+  int cmdNumber;
   int iVar5;
-  int iVar6;
-  ClActiveClient *pCVar7;
-  uint uVar8;
+  ClActiveClient *pCVar6;
+  uint uVar7;
   undefined1 auStackY_1b8 [32];
   vec3_t local_178;
   usercmd_s local_168;
@@ -775,11 +775,11 @@ bool __cdecl Sequence_AutoForward_IsValid(LocalClientNum_t param_1,int param_2)
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_autoForwardEnable);
   if ((pdVar1->current).enabled != false) {
-    iVar4 = CL_Mgr_GetControllerFromClient(param_1);
+    iVar4 = CL_Mgr_GetControllerFromClient(localClientNum);
     bVar3 = GamerProfile_GetAutoForwardInputSequenceEnable(iVar4);
     if (bVar3) {
-      pCVar7 = ClActiveClient::GetClient(param_1);
-      if (0xf < (uint)pCVar7->cmdSequenceState[param_2].nextCommand) {
+      pCVar6 = ClActiveClient::GetClient(localClientNum);
+      if (0xf < (uint)pCVar6->cmdSequenceState[seqIndex].nextCommand) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_input_sequence.cpp",
                            0x2b2,ASSERT_TYPE_ASSERT,
@@ -787,22 +787,22 @@ bool __cdecl Sequence_AutoForward_IsValid(LocalClientNum_t param_1,int param_2)
                            "state->nextCommand doesn\'t index INPUT_SEQUENCE_MAX_COMMANDS_PER_SEQUENCE\n\t%i not in [0, %i)"
                           );
       }
-      if (1 < (uint)pCVar7->cmdSequenceState[param_2].nextCommand) {
+      if (1 < (uint)pCVar6->cmdSequenceState[seqIndex].nextCommand) {
         return true;
       }
-      pCVar7 = ClActiveClient::GetClient(param_1);
-      iVar5 = ClActiveClient_GetCmdNumber(pCVar7);
-      iVar6 = CL_GetUserCmd(param_1,iVar5,&local_168);
+      pCVar6 = ClActiveClient::GetClient(localClientNum);
+      cmdNumber = ClActiveClient_GetCmdNumber(pCVar6);
+      iVar5 = CL_GetUserCmd(localClientNum,cmdNumber,&local_168);
       iVar4 = local_168.commandTime;
-      if (iVar6 != 0) {
-        if (iVar5 < 0) {
+      if (iVar5 != 0) {
+        if (cmdNumber < 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_input_sequence.cpp",
                              0x2bf,ASSERT_TYPE_ASSERT,"(current >= 0)","%s");
         }
-        if (iVar5 != 0) {
-          uVar8 = 0x7fffffff;
-          while (iVar6 = CL_GetUserCmd(param_1,iVar5,&local_168), iVar6 != 0) {
+        if (cmdNumber != 0) {
+          uVar7 = 0x7fffffff;
+          while (iVar5 = CL_GetUserCmd(localClientNum,cmdNumber,&local_168), iVar5 != 0) {
             BG_GetNormalizedMovementCmd(&local_168,&local_178);
             pdVar1 = DCONST_DVARFLT_cl_autoForwardControlMaxRightDeflection;
             if (DCONST_DVARFLT_cl_autoForwardControlMaxRightDeflection == (dvar_t *)0x0) {
@@ -813,7 +813,7 @@ bool __cdecl Sequence_AutoForward_IsValid(LocalClientNum_t param_1,int param_2)
             }
             Dvar_CheckFrontendServerThread(DCONST_DVARFLT_cl_autoForwardControlMaxRightDeflection);
             pdVar2 = DCONST_DVARFLT_cl_autoForwardControlMinForwardDeflection;
-            if ((pdVar1->current).value < (float)((uint)local_178.v[1] & uVar8)) {
+            if ((pdVar1->current).value < (float)((uint)local_178.v[1] & uVar7)) {
               return false;
             }
             if (DCONST_DVARFLT_cl_autoForwardControlMinForwardDeflection == (dvar_t *)0x0) {
@@ -833,14 +833,14 @@ bool __cdecl Sequence_AutoForward_IsValid(LocalClientNum_t param_1,int param_2)
                                  ,0x2da,ASSERT_TYPE_ASSERT,
                                  "(cmd.commandTime <= currCmd.commandTime)","%s");
             }
-            iVar6 = Dvar_GetInt_Internal_DebugName
+            iVar5 = Dvar_GetInt_Internal_DebugName
                               (DCONST_DVARINT_cl_autoForwardDoubleForwardInputTime,
                                "cl_autoForwardDoubleForwardInputTime");
-            if (iVar6 < iVar4 - local_168.commandTime) {
+            if (iVar5 < iVar4 - local_168.commandTime) {
               return false;
             }
-            iVar5 = iVar5 + -1;
-            if (iVar5 == 0) {
+            cmdNumber = cmdNumber + -1;
+            if (cmdNumber == 0) {
               return false;
             }
           }
@@ -857,7 +857,7 @@ bool __cdecl Sequence_AutoForward_IsValid(LocalClientNum_t param_1,int param_2)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Sequence_AutoForward_Activate(LocalClientNum_t param_1)
+void __cdecl Sequence_AutoForward_Activate(LocalClientNum_t localClientNum)
 
 {
   dvar_t *pdVar1;
@@ -871,7 +871,7 @@ void __cdecl Sequence_AutoForward_Activate(LocalClientNum_t param_1)
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_autoForwardEnable);
   if ((pdVar1->current).enabled != false) {
-    pCVar2 = ClActiveClient::GetClient(param_1);
+    pCVar2 = ClActiveClient::GetClient(localClientNum);
     if (pCVar2 != (ClActiveClient *)0x0) {
       pCVar2->autoForward = pCVar2->autoForward == false;
     }
@@ -884,7 +884,7 @@ void __cdecl Sequence_AutoForward_Activate(LocalClientNum_t param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Sequence_KCode_Activate(LocalClientNum_t param_1)
+void __cdecl Sequence_KCode_Activate(LocalClientNum_t localClientNum)
 
 {
   return;

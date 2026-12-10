@@ -5,10 +5,10 @@
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdRelayService * __thiscall
-bdRelayService::bdRelayService(bdRelayService *this,bdRemoteTaskManager *param_1)
+bdRelayService::bdRelayService(bdRelayService *this,bdRemoteTaskManager *remoteTaskManager)
 
 {
-  this->m_remoteTaskManager = param_1;
+  this->m_remoteTaskManager = remoteTaskManager;
   return this;
 }
 
@@ -30,15 +30,15 @@ void __thiscall bdRelayService::~bdRelayService(bdRelayService *this)
 
 bdReference<bdRemoteTask> __thiscall
 bdRelayService::getCredentials
-          (bdRelayService *this,bdRelayCredentials *param_1,uint param_2,
-          bdRelayServiceConnTypeHint param_3,bdRelayServicePlatform param_4)
+          (bdRelayService *this,bdRelayCredentials *credentials,uint messageRelayLibVersion,
+          bdRelayServiceConnTypeHint connType,bdRelayServicePlatform platform)
 
 {
   longlong *plVar1;
   longlong lVar2;
   bool bVar3;
   bdLobbyErrorCode bVar4;
-  uint uVar5;
+  uint u;
   undefined4 in_register_00000084;
   uint in_stack_00000030;
   bdReference<bdTaskByteBuffer> local_30;
@@ -46,9 +46,9 @@ bdRelayService::getCredentials
   bdTaskByteBuffer *local_20;
   
   local_28 = 0xfffffffffffffffe;
-  uVar5 = 7;
+  u = 7;
   if (in_stack_00000030 != 0xff) {
-    uVar5 = in_stack_00000030;
+    u = in_stack_00000030;
   }
   local_20 = bdMemory::allocate(0x58);
   if (local_20 == (bdTaskByteBuffer *)0x0) {
@@ -62,21 +62,21 @@ bdRelayService::getCredentials
     *(int *)&(local_30.m_ptr)->_padding_ = (int)(local_30.m_ptr)->_padding_ + 1;
     UNLOCK();
   }
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)credentials = 0;
   bdRemoteTaskManager::initTaskBuffer(&local_30,'I','\x02');
-  bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_30.m_ptr,param_3);
+  bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_30.m_ptr,connType);
   if (bVar3) {
-    bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_30.m_ptr,uVar5);
+    bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_30.m_ptr,u);
     if (bVar3) {
-      bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_30.m_ptr,param_4);
+      bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_30.m_ptr,platform);
       if (bVar3) {
         bVar4 = bdRemoteTaskManager::startTask
-                          (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,&local_30)
-        ;
+                          (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)credentials,
+                           &local_30);
         if (bVar4 == BD_NO_ERROR) {
           bdRemoteTask::setTaskResult
-                    (*(bdRemoteTask **)param_1,
-                     (bdTaskResult *)CONCAT44(in_register_00000084,param_2),1);
+                    (*(bdRemoteTask **)credentials,
+                     (bdTaskResult *)CONCAT44(in_register_00000084,messageRelayLibVersion),1);
         }
         else {
           bdLogMessage(BD_LOG_WARNING,"warn/","bdRelayService",
@@ -102,7 +102,7 @@ LAB_1436d5bc0:
       (**(code **)(local_30.m_ptr)->_padding_)(local_30.m_ptr,1);
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)credentials;
 }
 
 

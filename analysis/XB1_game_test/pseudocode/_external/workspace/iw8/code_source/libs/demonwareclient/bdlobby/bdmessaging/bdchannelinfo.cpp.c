@@ -98,7 +98,7 @@ void __thiscall bdChannelInfo::reset(bdChannelInfo *this)
 
 // 1435AC7F0  deserialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdmessaging/bdchannelinfo.cpp:35)
 
-bool __thiscall bdChannelInfo::deserialize(bdChannelInfo *this,bdReference<bdByteBuffer> param_1)
+bool __thiscall bdChannelInfo::deserialize(bdChannelInfo *this,bdReference<bdByteBuffer> buffer)
 
 {
   int *piVar1;
@@ -109,26 +109,25 @@ bool __thiscall bdChannelInfo::deserialize(bdChannelInfo *this,bdReference<bdByt
   undefined8 uVar5;
   
   uVar5 = 0xfffffffffffffffe;
-  bVar4 = bdByteBuffer::readUInt64((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->m_channelID);
+  bVar4 = bdByteBuffer::readUInt64((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_channelID);
   if (bVar4) {
     bVar4 = bdByteBuffer::readUInt32
-                      ((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->m_numSubscribers);
+                      ((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_numSubscribers);
     if (bVar4) {
       bVar4 = bdByteBuffer::readUInt32
-                        ((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->m_maxSubscribers);
+                        ((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_maxSubscribers);
       if (bVar4) {
-        bVar4 = bdByteBuffer::readUInt64
-                          ((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->m_adminID);
+        bVar4 = bdByteBuffer::readUInt64((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_adminID)
+        ;
         if (bVar4) {
           bVar4 = bdByteBuffer::readBool
-                            ((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->m_isPasswordRequired)
-          ;
+                            ((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_isPasswordRequired);
           if (bVar4) {
             bVar4 = bdByteBuffer::readBool
-                              ((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->m_isPublicChannel);
+                              ((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_isPublicChannel);
             if (bVar4) {
               bVar4 = bdByteBuffer::readUInt32
-                                ((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->m_dataVersion);
+                                ((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_dataVersion);
               if (bVar4) {
                 bVar4 = true;
                 goto LAB_1435ac886;
@@ -141,18 +140,18 @@ bool __thiscall bdChannelInfo::deserialize(bdChannelInfo *this,bdReference<bdByt
   }
   bVar4 = false;
 LAB_1435ac886:
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((buffer.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((buffer.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(buffer.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1,(undefined8 *)*puVar3,in_R9,uVar5);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (buffer.m_ptr)->_padding_ = 0;
     }
   }
   return bVar4;
@@ -162,7 +161,7 @@ LAB_1435ac886:
 // 1435AC900  deserializeWithCategory  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdmessaging/bdchannelinfo.cpp:50)
 
 bool __thiscall
-bdChannelInfo::deserializeWithCategory(bdChannelInfo *this,bdReference<bdByteBuffer> param_1)
+bdChannelInfo::deserializeWithCategory(bdChannelInfo *this,bdReference<bdByteBuffer> buffer)
 
 {
   int *piVar1;
@@ -173,30 +172,29 @@ bdChannelInfo::deserializeWithCategory(bdChannelInfo *this,bdReference<bdByteBuf
   undefined8 uVar5;
   
   uVar5 = 0xfffffffffffffffe;
-  bVar4 = bdByteBuffer::readString((bdByteBuffer *)(param_1.m_ptr)->_padding_,this->m_category,0x10)
-  ;
+  bVar4 = bdByteBuffer::readString((bdByteBuffer *)(buffer.m_ptr)->_padding_,this->m_category,0x10);
   if (bVar4) {
-    bVar4 = bdByteBuffer::readUInt64((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->m_channelID);
+    bVar4 = bdByteBuffer::readUInt64((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_channelID);
     if (bVar4) {
       bVar4 = bdByteBuffer::readUInt32
-                        ((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->m_numSubscribers);
+                        ((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_numSubscribers);
       if (bVar4) {
         bVar4 = bdByteBuffer::readUInt32
-                          ((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->m_maxSubscribers);
+                          ((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_maxSubscribers);
         if (bVar4) {
           bVar4 = bdByteBuffer::readUInt64
-                            ((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->m_adminID);
+                            ((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_adminID);
           if (bVar4) {
             bVar4 = bdByteBuffer::readBool
-                              ((bdByteBuffer *)(param_1.m_ptr)->_padding_,
-                               &this->m_isPasswordRequired);
+                              ((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_isPasswordRequired
+                              );
             if (bVar4) {
               bVar4 = bdByteBuffer::readBool
-                                ((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->m_isPublicChannel
-                                );
+                                ((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_isPublicChannel)
+              ;
               if (bVar4) {
                 bVar4 = bdByteBuffer::readUInt32
-                                  ((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->m_dataVersion);
+                                  ((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_dataVersion);
                 if (bVar4) {
                   bVar4 = true;
                   goto LAB_1435ac9ac;
@@ -210,18 +208,18 @@ bdChannelInfo::deserializeWithCategory(bdChannelInfo *this,bdReference<bdByteBuf
   }
   bVar4 = false;
 LAB_1435ac9ac:
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((buffer.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((buffer.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(buffer.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1,(undefined8 *)*puVar3,in_R9,uVar5);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (buffer.m_ptr)->_padding_ = 0;
     }
   }
   return bVar4;
@@ -230,27 +228,31 @@ LAB_1435ac9ac:
 
 // 1435AC6D0  deserialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdmessaging/bdchannelinfo.cpp:66)
 
-bool __thiscall bdChannelInfo::deserialize(bdChannelInfo *this,bdStructBufferDeserializer *param_1)
+bool __thiscall
+bdChannelInfo::deserialize(bdChannelInfo *this,bdStructBufferDeserializer *deserializer)
 
 {
   bool bVar1;
   
-  bVar1 = bdStructBufferDeserializer::readString(param_1,1,&this->field_0x10,0x10);
+  bVar1 = bdStructBufferDeserializer::readString(deserializer,1,&this->field_0x10,0x10);
   if (bVar1) {
-    bVar1 = bdStructBufferDeserializer::readUInt64(param_1,2,(ulong64 *)this->m_category);
+    bVar1 = bdStructBufferDeserializer::readUInt64(deserializer,2,(ulong64 *)this->m_category);
     if (bVar1) {
-      bVar1 = bdStructBufferDeserializer::readUInt32(param_1,3,(uint *)(this->m_category + 8));
+      bVar1 = bdStructBufferDeserializer::readUInt32(deserializer,3,(uint *)(this->m_category + 8));
       if (bVar1) {
-        bVar1 = bdStructBufferDeserializer::readUInt32(param_1,4,(uint *)(this->m_category + 0xc));
+        bVar1 = bdStructBufferDeserializer::readUInt32
+                          (deserializer,4,(uint *)(this->m_category + 0xc));
         if (bVar1) {
-          bVar1 = bdStructBufferDeserializer::readUInt64(param_1,5,&this->m_channelID);
+          bVar1 = bdStructBufferDeserializer::readUInt64(deserializer,5,&this->m_channelID);
           if (bVar1) {
-            bVar1 = bdStructBufferDeserializer::readBool(param_1,6,(bool *)&this->m_numSubscribers);
+            bVar1 = bdStructBufferDeserializer::readBool
+                              (deserializer,6,(bool *)&this->m_numSubscribers);
             if (bVar1) {
               bVar1 = bdStructBufferDeserializer::readBool
-                                (param_1,7,(bool *)((longlong)&this->m_numSubscribers + 1));
+                                (deserializer,7,(bool *)((longlong)&this->m_numSubscribers + 1));
               if (bVar1) {
-                bVar1 = bdStructBufferDeserializer::readUInt32(param_1,8,&this->m_maxSubscribers);
+                bVar1 = bdStructBufferDeserializer::readUInt32
+                                  (deserializer,8,&this->m_maxSubscribers);
                 if (bVar1) {
                   return true;
                 }

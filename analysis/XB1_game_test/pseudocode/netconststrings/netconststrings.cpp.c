@@ -24,8 +24,8 @@ ushort __thiscall
 IWHashTable_Base<NetConstStringsLookup::NcsHashTableNode,NetConstStringsLookup::NcsHashTableNode::Hasher>
 ::BaseFind<NetConstStringLookupKey>
           (IWHashTable_Base<NetConstStringsLookup::NcsHashTableNode,NetConstStringsLookup::NcsHashTableNode::Hasher>
-           *this,NetConstStringLookupKey *param_1,uint param_2,
-          IWHashTable_Bucket<unsigned_short> *param_3,uint param_4,NcsHashTableNode *param_5)
+           *this,NetConstStringLookupKey *key,uint hash,IWHashTable_Bucket<unsigned_short> *buckets,
+          uint bucketMask,NcsHashTableNode *nodes)
 
 {
   NcsHashTableNode *pNVar1;
@@ -34,12 +34,12 @@ IWHashTable_Base<NetConstStringsLookup::NcsHashTableNode,NetConstStringsLookup::
   NetConstStringType NVar4;
   int iVar5;
   
-  uVar2 = param_3[param_2 & param_4].headNodeIndex;
+  uVar2 = buckets[hash & bucketMask].headNodeIndex;
   while( true ) {
     if (uVar2 == 0xffff) {
       return 0xffff;
     }
-    pNVar1 = param_5 + uVar2;
+    pNVar1 = nodes + uVar2;
     if (pNVar1 == (NcsHashTableNode *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\netconststrings\\netconststrings.cpp"
@@ -60,7 +60,7 @@ IWHashTable_Base<NetConstStringsLookup::NcsHashTableNode,NetConstStringsLookup::
     if (pNVar3->stringType != NETCONSTSTRINGTYPE_XCOMPOSITEMODEL) {
       NVar4 = pNVar3->stringType;
     }
-    if (NVar4 == param_1->m_type) {
+    if (NVar4 == key->m_type) {
       if (pNVar3->stringList == (char **)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\netconststrings\\netconststrings.cpp"
@@ -74,7 +74,7 @@ IWHashTable_Base<NetConstStringsLookup::NcsHashTableNode,NetConstStringsLookup::
                            "node->m_entryIndex doesn\'t index ncsAsset->entryCount\n\t%i not in [0, %i)"
                           );
       }
-      iVar5 = I_strcmp(pNVar3->stringList[pNVar1->m_entryIndex],param_1->m_name);
+      iVar5 = I_strcmp(pNVar3->stringList[pNVar1->m_entryIndex],key->m_name);
       if (iVar5 == 0) {
         return uVar2;
       }
@@ -99,7 +99,7 @@ void __cdecl _dynamic_initializer_for__s_netConstStringLookupTable__(void)
 
 // 140FC9E60  NetConstStrings_GetDevTypeByName  (netconststrings/netconststrings.cpp:413)
 
-bool __cdecl NetConstStrings_GetDevTypeByName(char *param_1,uint *param_2)
+bool __cdecl NetConstStrings_GetDevTypeByName(char *name,uint *outIndex)
 
 {
   char *pcVar1;
@@ -109,12 +109,12 @@ bool __cdecl NetConstStrings_GetDevTypeByName(char *param_1,uint *param_2)
   longlong lVar5;
   char **ppcVar6;
   
-  if (param_1 == (char *)0x0) {
+  if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\netconststrings\\netconststrings.cpp",
                        0x19e,ASSERT_TYPE_ASSERT,"(name)","%s");
   }
-  if (param_2 == (uint *)0x0) {
+  if (outIndex == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\netconststrings\\netconststrings.cpp",
                        0x19f,ASSERT_TYPE_ASSERT,"(outIndex)","%s");
@@ -127,15 +127,15 @@ bool __cdecl NetConstStrings_GetDevTypeByName(char *param_1,uint *param_2)
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
                          ASSERT_TYPE_SANITY,"( s0 )","%s");
     }
-    if (param_1 == (char *)0x0) {
+    if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb6,
                          ASSERT_TYPE_SANITY,"( s1 )","%s");
     }
-    pcVar3 = param_1;
+    pcVar3 = name;
     lVar5 = 0x7fffffff;
     while( true ) {
-      pcVar1 = pcVar3 + ((longlong)*ppcVar6 - (longlong)param_1);
+      pcVar1 = pcVar3 + ((longlong)*ppcVar6 - (longlong)name);
       cVar2 = *pcVar3;
       pcVar3 = pcVar3 + 1;
       if (lVar5 == 0) goto LAB_140fc9f9f;
@@ -143,7 +143,7 @@ bool __cdecl NetConstStrings_GetDevTypeByName(char *param_1,uint *param_2)
       lVar5 = lVar5 + -1;
       if (*pcVar1 == '\0') {
 LAB_140fc9f9f:
-        *param_2 = uVar4;
+        *outIndex = uVar4;
         return true;
       }
     }
@@ -158,10 +158,10 @@ LAB_140fc9f9f:
 
 // 140FCA5E0  NetConstStrings_GetTypeDevName  (netconststrings/netconststrings.cpp:431)
 
-char * __cdecl NetConstStrings_GetTypeDevName(uint param_1)
+char * __cdecl NetConstStrings_GetTypeDevName(uint netConstStringType)
 
 {
-  if (0x28 < param_1) {
+  if (0x28 < netConstStringType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\netconststrings\\netconststrings.cpp",
                        0x1b0,ASSERT_TYPE_ASSERT,
@@ -170,7 +170,7 @@ char * __cdecl NetConstStrings_GetTypeDevName(uint param_1)
                        "netConstStringType doesn\'t index ARRAY_COUNT( s_netConstStringTypeNames )\n\t%i not in [0, %i)"
                       );
   }
-  return s_netConstStringTypeNames[param_1];
+  return s_netConstStringTypeNames[netConstStringType];
 }
 
 
@@ -178,10 +178,10 @@ char * __cdecl NetConstStrings_GetTypeDevName(uint param_1)
 
 /* WARNING: Enum "XAssetType": Some values do not have unique names */
 
-XAssetType __cdecl NetConstStrings_GetActualAssetType(uint param_1)
+XAssetType __cdecl NetConstStrings_GetActualAssetType(uint netConstStringType)
 
 {
-  if (0x28 < param_1) {
+  if (0x28 < netConstStringType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\netconststrings\\netconststrings.cpp",
                        0x1c0,ASSERT_TYPE_ASSERT,
@@ -190,7 +190,7 @@ XAssetType __cdecl NetConstStrings_GetActualAssetType(uint param_1)
                        "netConstStringType doesn\'t index ARRAY_COUNT( s_netConstStringTypeAssetData )\n\t%i not in [0, %i)"
                       );
   }
-  return s_netConstStringTypeAssetData[param_1].actualAssetType;
+  return s_netConstStringTypeAssetData[netConstStringType].actualAssetType;
 }
 
 
@@ -198,10 +198,10 @@ XAssetType __cdecl NetConstStrings_GetActualAssetType(uint param_1)
 
 /* WARNING: Enum "XAssetType": Some values do not have unique names */
 
-char * __cdecl NetConstStrings_GetParseString(uint param_1)
+char * __cdecl NetConstStrings_GetParseString(uint netConstStringType)
 
 {
-  if (0x28 < param_1) {
+  if (0x28 < netConstStringType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\netconststrings\\netconststrings.cpp",
                        0x1c6,ASSERT_TYPE_ASSERT,
@@ -210,7 +210,7 @@ char * __cdecl NetConstStrings_GetParseString(uint param_1)
                        "netConstStringType doesn\'t index ARRAY_COUNT( s_netConstStringTypeAssetData )\n\t%i not in [0, %i)"
                       );
   }
-  return s_netConstStringTypeAssetData[param_1].assetParseString;
+  return s_netConstStringTypeAssetData[netConstStringType].assetParseString;
 }
 
 
@@ -218,10 +218,10 @@ char * __cdecl NetConstStrings_GetParseString(uint param_1)
 
 /* WARNING: Enum "XAssetType": Some values do not have unique names */
 
-char * __cdecl NetConstStrings_GetTypeTagName(uint param_1)
+char * __cdecl NetConstStrings_GetTypeTagName(uint netConstStringType)
 
 {
-  if (0x28 < param_1) {
+  if (0x28 < netConstStringType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\netconststrings\\netconststrings.cpp",
                        0x1cd,ASSERT_TYPE_ASSERT,
@@ -230,31 +230,33 @@ char * __cdecl NetConstStrings_GetTypeTagName(uint param_1)
                        "netConstStringType doesn\'t index ARRAY_COUNT( s_netConstStringTypeAssetData )\n\t%i not in [0, %i)"
                       );
   }
-  return s_netConstStringTypeAssetData[param_1].constStringTypeTag;
+  return s_netConstStringTypeAssetData[netConstStringType].constStringTypeTag;
 }
 
 
 // 140FC8450  NetConstStrings_BuildAssetName  (netconststrings/netconststrings.cpp:467)
 
-void __cdecl NetConstStrings_BuildAssetName(char *param_1,uint param_2,uint param_3,char *param_4)
+void __cdecl
+NetConstStrings_BuildAssetName
+          (char *nameBuf,uint nameBufLen,uint netConstStringType,char *assetNameSuffix)
 
 {
-  if (param_1 == (char *)0x0) {
+  if (nameBuf == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\netconststrings\\netconststrings.cpp",
                        0x1d4,ASSERT_TYPE_ASSERT,"(nameBuf)","%s");
   }
-  if (param_2 == 0) {
+  if (nameBufLen == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\netconststrings\\netconststrings.cpp",
                        0x1d5,ASSERT_TYPE_ASSERT,"(nameBufLen)","%s");
   }
-  if (param_4 == (char *)0x0) {
+  if (assetNameSuffix == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\netconststrings\\netconststrings.cpp",
                        0x1d6,ASSERT_TYPE_ASSERT,"(assetNameSuffix)","%s");
   }
-  if (0x28 < param_3) {
+  if (0x28 < netConstStringType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\netconststrings\\netconststrings.cpp",
                        0x1cd,ASSERT_TYPE_ASSERT,
@@ -263,7 +265,7 @@ void __cdecl NetConstStrings_BuildAssetName(char *param_1,uint param_2,uint para
                        "netConstStringType doesn\'t index ARRAY_COUNT( s_netConstStringTypeAssetData )\n\t%i not in [0, %i)"
                       );
   }
-  Com_sprintf(param_1,(ulonglong)param_2,"ncs_%s_%s");
+  Com_sprintf(nameBuf,(ulonglong)nameBufLen,"ncs_%s_%s");
   return;
 }
 
@@ -273,18 +275,18 @@ void __cdecl NetConstStrings_BuildAssetName(char *param_1,uint param_2,uint para
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 /* WARNING: Enum "NetConstStringSource": Some values do not have unique names */
 
-NetConstStringType __cdecl NetConstString_GetAdjustedType(NetConstStrings *param_1)
+NetConstStringType __cdecl NetConstString_GetAdjustedType(NetConstStrings *ncsAsset)
 
 {
   NetConstStringType NVar1;
   
-  if (param_1 == (NetConstStrings *)0x0) {
+  if (ncsAsset == (NetConstStrings *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\netconststrings\\netconststrings.cpp",
                        0x1e1,ASSERT_TYPE_ASSERT,"(ncsAsset)","%s");
   }
-  NVar1 = param_1->stringType;
-  if (param_1->stringType == NETCONSTSTRINGTYPE_XCOMPOSITEMODEL) {
+  NVar1 = ncsAsset->stringType;
+  if (ncsAsset->stringType == NETCONSTSTRINGTYPE_XCOMPOSITEMODEL) {
     NVar1 = NETCONSTSTRINGTYPE_XMODEL;
   }
   return NVar1;
@@ -299,46 +301,46 @@ NetConstStringType __cdecl NetConstString_GetAdjustedType(NetConstStrings *param
 
 void __thiscall
 NetConstStringsLookup::AddString
-          (NetConstStringsLookup *this,NetConstStringLookupKey *param_1,ulong64 param_2,
-          ushort param_3,ushort param_4)
+          (NetConstStringsLookup *this,NetConstStringLookupKey *ncsLookupKey,ulong64 ncsStringLen,
+          ushort listIndex,ushort entryIndex)
 
 {
-  NcsHashTableNode *pNVar1;
-  ushort *puVar2;
-  char cVar3;
-  char *pcVar4;
+  NcsHashTableNode *nodes;
+  ushort *puVar1;
+  char cVar2;
+  char *pcVar3;
+  ushort uVar4;
   ushort uVar5;
-  ushort uVar6;
-  char *pcVar7;
-  NetConstStringType NVar8;
+  char *pcVar6;
+  NetConstStringType hash;
   
-  if (param_1->m_type == NETCONSTSTRINGTYPE_XCOMPOSITEMODEL) {
+  if (ncsLookupKey->m_type == NETCONSTSTRINGTYPE_XCOMPOSITEMODEL) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\netconststrings\\netconststrings.cpp",
                        0x235,ASSERT_TYPE_ASSERT,
                        "( ncsLookupKey.m_type != NETCONSTSTRINGTYPE_XCOMPOSITEMODEL )",
                        "CompositeModels share the XModel NCS Map and shouldn\'t be accessed.");
   }
-  pcVar4 = param_1->m_name;
-  NVar8 = param_1->m_type;
-  if (pcVar4 + param_2 < pcVar4) {
-    param_2 = 0;
+  pcVar3 = ncsLookupKey->m_name;
+  hash = ncsLookupKey->m_type;
+  if (pcVar3 + ncsStringLen < pcVar3) {
+    ncsStringLen = 0;
   }
-  pcVar7 = pcVar4;
-  if (param_2 != 0) {
+  pcVar6 = pcVar3;
+  if (ncsStringLen != 0) {
     do {
-      cVar3 = *pcVar7;
-      pcVar7 = pcVar7 + 1;
-      NVar8 = NVar8 * 0x21 + (int)cVar3;
-    } while ((longlong)pcVar7 - (longlong)pcVar4 != param_2);
+      cVar2 = *pcVar6;
+      pcVar6 = pcVar6 + 1;
+      hash = hash * 0x21 + (int)cVar2;
+    } while ((longlong)pcVar6 - (longlong)pcVar3 != ncsStringLen);
   }
-  pNVar1 = this->m_tableNodes;
-  uVar5 = IWHashTable_Base<NetConstStringsLookup::NcsHashTableNode,NetConstStringsLookup::NcsHashTableNode::Hasher>
+  nodes = this->m_tableNodes;
+  uVar4 = IWHashTable_Base<NetConstStringsLookup::NcsHashTableNode,NetConstStringsLookup::NcsHashTableNode::Hasher>
           ::BaseFind<NetConstStringLookupKey>
                     ((IWHashTable_Base<NetConstStringsLookup::NcsHashTableNode,NetConstStringsLookup::NcsHashTableNode::Hasher>
-                      *)this,param_1,NVar8,(IWHashTable_Bucket<unsigned_short> *)this,0x3fff,pNVar1)
-  ;
-  if (uVar5 == 0xffff) {
+                      *)this,ncsLookupKey,hash,(IWHashTable_Bucket<unsigned_short> *)this,0x3fff,
+                     nodes);
+  if (uVar4 == 0xffff) {
     if (11999 < this->m_tableNodeCount) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\netconststrings\\netconststrings.cpp"
@@ -346,29 +348,29 @@ NetConstStringsLookup::AddString
                          "(unsigned)( m_tableNodeCount ) < (unsigned)( ( sizeof( *array_counter( m_tableNodes ) ) + 0 ) )"
                          ,"m_tableNodeCount doesn\'t index m_tableNodes\n\t%i not in [0, %i)");
     }
-    uVar5 = this->m_tableNodeCount;
-    uVar6 = IWHashTable_Base<NetConstStringsLookup::NcsHashTableNode,NetConstStringsLookup::NcsHashTableNode::Hasher>
+    uVar4 = this->m_tableNodeCount;
+    uVar5 = IWHashTable_Base<NetConstStringsLookup::NcsHashTableNode,NetConstStringsLookup::NcsHashTableNode::Hasher>
             ::BaseFind<NetConstStringLookupKey>
                       ((IWHashTable_Base<NetConstStringsLookup::NcsHashTableNode,NetConstStringsLookup::NcsHashTableNode::Hasher>
-                        *)this,param_1,NVar8,(IWHashTable_Bucket<unsigned_short> *)this,0x3fff,
-                       pNVar1);
-    if (uVar6 != 0xffff) {
+                        *)this,ncsLookupKey,hash,(IWHashTable_Bucket<unsigned_short> *)this,0x3fff,
+                       nodes);
+    if (uVar5 != 0xffff) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\containers\\hash_table.h",0x174,
                          ASSERT_TYPE_ASSERT,
                          "(this->Find( key, hash, nodes ) == Base::s_nullNodeIndex)","%s");
     }
-    uVar6 = (this->m_hashTable).buckets[NVar8 & 0x3fff].headNodeIndex;
-    (this->m_hashTable).buckets[NVar8 & 0x3fff].headNodeIndex = uVar5;
-    pNVar1[uVar5].m_nextAssetIndex = uVar6;
-    uVar5 = this->m_tableNodeCount;
-    this->m_tableNodes[uVar5].m_entryIndex = param_4;
-    this->m_tableNodes[uVar5].m_listIndex = param_3;
+    uVar5 = (this->m_hashTable).buckets[hash & 0x3fff].headNodeIndex;
+    (this->m_hashTable).buckets[hash & 0x3fff].headNodeIndex = uVar4;
+    nodes[uVar4].m_nextAssetIndex = uVar5;
+    uVar4 = this->m_tableNodeCount;
+    this->m_tableNodes[uVar4].m_entryIndex = entryIndex;
+    this->m_tableNodes[uVar4].m_listIndex = listIndex;
     this->m_tableNodeCount = this->m_tableNodeCount + 1;
   }
   else {
-    puVar2 = &this->m_tableNodes[uVar5].m_listIndex;
-    if (s_netConstStringMapListCount <= *puVar2) {
+    puVar1 = &this->m_tableNodes[uVar4].m_listIndex;
+    if (s_netConstStringMapListCount <= *puVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\netconststrings\\netconststrings.cpp"
                          ,0x20d,ASSERT_TYPE_ASSERT,
@@ -376,12 +378,12 @@ NetConstStringsLookup::AddString
                          "m_listIndex doesn\'t index s_netConstStringMapListCount\n\t%i not in [0, %i)"
                         );
     }
-    if (s_netConstStringMapLists[*puVar2].ncs == (NetConstStrings *)0x0) {
+    if (s_netConstStringMapLists[*puVar1].ncs == (NetConstStrings *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\netconststrings\\netconststrings.cpp"
                          ,0x20f,ASSERT_TYPE_ASSERT,"(ncsAsset)","%s");
     }
-    if (NETCONSTSTRINGTYPE_VEHICLE_CAMO < param_1->m_type) {
+    if (NETCONSTSTRINGTYPE_VEHICLE_CAMO < ncsLookupKey->m_type) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\netconststrings\\netconststrings.cpp"
                          ,0x1b0,ASSERT_TYPE_ASSERT,
@@ -404,7 +406,7 @@ NetConstStringsLookup::AddString
 
 bool __thiscall
 NetConstStringsLookup::FindString
-          (NetConstStringsLookup *this,NetConstStringLookupKey *param_1,ushort *param_2)
+          (NetConstStringsLookup *this,NetConstStringLookupKey *ncsLookupKey,ushort *outIndex)
 
 {
   char cVar1;
@@ -413,15 +415,15 @@ NetConstStringsLookup::FindString
   NetConstStringType NVar4;
   NetConstStringType NVar5;
   
-  if (param_1->m_type == NETCONSTSTRINGTYPE_XCOMPOSITEMODEL) {
+  if (ncsLookupKey->m_type == NETCONSTSTRINGTYPE_XCOMPOSITEMODEL) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\netconststrings\\netconststrings.cpp",
                        0x253,ASSERT_TYPE_ASSERT,
                        "( ncsLookupKey.m_type != NETCONSTSTRINGTYPE_XCOMPOSITEMODEL )",
                        "CompositeModels share the XModel NCS Map and shouldn\'t be accessed.");
   }
-  pcVar2 = param_1->m_name;
-  NVar5 = param_1->m_type;
+  pcVar2 = ncsLookupKey->m_name;
+  NVar5 = ncsLookupKey->m_type;
   cVar1 = *pcVar2;
   while (cVar1 != '\0') {
     pcVar2 = pcVar2 + 1;
@@ -431,7 +433,7 @@ NetConstStringsLookup::FindString
   uVar3 = IWHashTable_Base<NetConstStringsLookup::NcsHashTableNode,NetConstStringsLookup::NcsHashTableNode::Hasher>
           ::BaseFind<NetConstStringLookupKey>
                     ((IWHashTable_Base<NetConstStringsLookup::NcsHashTableNode,NetConstStringsLookup::NcsHashTableNode::Hasher>
-                      *)this,param_1,NVar5,(IWHashTable_Bucket<unsigned_short> *)this,0x3fff,
+                      *)this,ncsLookupKey,NVar5,(IWHashTable_Bucket<unsigned_short> *)this,0x3fff,
                      this->m_tableNodes);
   if (uVar3 == 0xffff) {
     return false;
@@ -462,7 +464,7 @@ NetConstStringsLookup::FindString
   if (NVar5 != NETCONSTSTRINGTYPE_XCOMPOSITEMODEL) {
     NVar4 = NVar5;
   }
-  if (NVar4 == param_1->m_type) {
+  if (NVar4 == ncsLookupKey->m_type) {
     if (s_netConstStringMapListCount <= this->m_tableNodes[uVar3].m_listIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\netconststrings\\netconststrings.cpp"
@@ -488,8 +490,8 @@ NetConstStringsLookup::FindString
                          "m_entryIndex doesn\'t index s_netConstStringMapLists[m_listIndex].ncs->entryCount\n\t%i not in [0, %i)"
                         );
     }
-    *param_2 = s_netConstStringMapLists[this->m_tableNodes[uVar3].m_listIndex].ncsOffset +
-               this->m_tableNodes[uVar3].m_entryIndex;
+    *outIndex = s_netConstStringMapLists[this->m_tableNodes[uVar3].m_listIndex].ncsOffset +
+                this->m_tableNodes[uVar3].m_entryIndex;
     return true;
   }
   if (s_netConstStringMapListCount <= this->m_tableNodes[uVar3].m_listIndex) {
@@ -569,7 +571,7 @@ void __cdecl NetConstStrings_Clear(void)
 
 // 140FCB690  NetConstStrings_SyncError  (netconststrings/netconststrings.cpp:657)
 
-void __cdecl NetConstStrings_SyncError(uint param_1,char *param_2,char *param_3)
+void __cdecl NetConstStrings_SyncError(uint index,char *value,char *source)
 
 {
   Com_PrintError(0xe,
@@ -584,12 +586,12 @@ void __cdecl NetConstStrings_SyncError(uint param_1,char *param_2,char *param_3)
 // 140FC95A0  NetConstStrings_EnableRestrictions  (netconststrings/netconststrings.cpp:671)
 // global s_netConstStringsTypeRestrictionsEnabled 14bb209b3 HighGlobal bool (1)
 
-void __cdecl NetConstStrings_EnableRestrictions(bool param_1)
+void __cdecl NetConstStrings_EnableRestrictions(bool enableRestrictions)
 
 {
   bool bVar1;
   
-  if (param_1) {
+  if (enableRestrictions) {
     bVar1 = Com_GameMode_SupportsFeature(NET_CONST_STRING_CONFIG_STRINGS);
     if (bVar1) {
                     /* WARNING: Subroutine does not return */
@@ -608,7 +610,7 @@ void __cdecl NetConstStrings_EnableRestrictions(bool param_1)
     }
   }
   Com_Printf(0xe,"NetConstStrings: Setting restrictions to %i\n");
-  s_netConstStringsTypeRestrictionsEnabled = param_1;
+  s_netConstStringsTypeRestrictionsEnabled = enableRestrictions;
   return;
 }
 
@@ -618,7 +620,7 @@ void __cdecl NetConstStrings_EnableRestrictions(bool param_1)
 
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 
-bool __cdecl NetConstStrings_IsSupportedType(NetConstStringType param_1)
+bool __cdecl NetConstStrings_IsSupportedType(NetConstStringType netConstStringType)
 
 {
   GameModeType GVar1;
@@ -634,7 +636,7 @@ bool __cdecl NetConstStrings_IsSupportedType(NetConstStringType param_1)
                        "(Com_GameMode_GetActiveGameMode() == GameModeType::SP)",
                        "%s\n\tReview the list below if this were to change");
   }
-  if (NETCONSTSTRINGTYPE_VEHICLE_CAMO < param_1) {
+  if (NETCONSTSTRINGTYPE_VEHICLE_CAMO < netConstStringType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\netconststrings\\netconststrings.cpp",
                        0x2ae,ASSERT_TYPE_ASSERT,
@@ -643,16 +645,16 @@ bool __cdecl NetConstStrings_IsSupportedType(NetConstStringType param_1)
                        "netConstStringType doesn\'t index ARRAY_COUNT( S_NCS_ALLOWED_IN_SP )\n\t%i not in [0, %i)"
                       );
   }
-  return S_NCS_ALLOWED_IN_SP[param_1];
+  return S_NCS_ALLOWED_IN_SP[netConstStringType];
 }
 
 
 // 140FCA2E0  NetConstStrings_GetStaticMaxCount  (netconststrings/netconststrings.cpp:748)
 
-uint __cdecl NetConstStrings_GetStaticMaxCount(uint param_1)
+uint __cdecl NetConstStrings_GetStaticMaxCount(uint netConstStringType)
 
 {
-  if (param_1 == 0x24) {
+  if (netConstStringType == 0x24) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\netconststrings\\netconststrings.cpp",
                        0x2ed,ASSERT_TYPE_ASSERT,
@@ -661,7 +663,7 @@ uint __cdecl NetConstStrings_GetStaticMaxCount(uint param_1)
                        "%s\n\tXCompositeModels share the XModel NCS Map and shouldn\'t be accessed."
                       );
   }
-  if (0x28 < param_1) {
+  if (0x28 < netConstStringType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\netconststrings\\netconststrings.cpp",
                        0x2ee,ASSERT_TYPE_ASSERT,
@@ -670,7 +672,7 @@ uint __cdecl NetConstStrings_GetStaticMaxCount(uint param_1)
                        "netConstStringType doesn\'t index ARRAY_COUNT( S_NCS_STATIC_CAP )\n\t%i not in [0, %i)"
                       );
   }
-  return S_NCS_STATIC_CAP[param_1];
+  return S_NCS_STATIC_CAP[netConstStringType];
 }
 
 
@@ -682,8 +684,8 @@ uint __cdecl NetConstStrings_GetStaticMaxCount(uint param_1)
 
 void __cdecl
 NetConstStrings_ForEach_Internal
-          (_func___cdecl_void_uint_char_ptr *param_1,NetConstStringType param_2,
-          NetConstStringType param_3,NetConstStringSource param_4,uint param_5)
+          (_func___cdecl_void_uint_char_ptr *callback,NetConstStringType stringType,
+          NetConstStringType filterType,NetConstStringSource stringSource,uint startIndex)
 
 {
   NetConstStringMapList *pNVar1;
@@ -692,7 +694,7 @@ NetConstStrings_ForEach_Internal
   uint uVar4;
   ulonglong uVar5;
   
-  if (param_1 == (_func___cdecl_void_uint_char_ptr *)0x0) {
+  if (callback == (_func___cdecl_void_uint_char_ptr *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\netconststrings\\netconststrings.cpp",
                        0x2fe,ASSERT_TYPE_ASSERT,"(callback)","%s");
@@ -704,14 +706,14 @@ NetConstStrings_ForEach_Internal
                        "%s\n\tNet const strings should be loaded at all times when doing lookups, otherwise inconsistent results will occur."
                       );
   }
-  bVar3 = NetConstStrings_IsSupportedType(param_2);
+  bVar3 = NetConstStrings_IsSupportedType(stringType);
   if (!bVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\netconststrings\\netconststrings.cpp",
                        0x301,ASSERT_TYPE_ASSERT,"(NetConstStrings_IsSupportedType( stringType ))",
                        "%s");
   }
-  if (param_2 == NETCONSTSTRINGTYPE_XCOMPOSITEMODEL) {
+  if (stringType == NETCONSTSTRINGTYPE_XCOMPOSITEMODEL) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\netconststrings\\netconststrings.cpp",
                        0x302,ASSERT_TYPE_ASSERT,
@@ -719,7 +721,7 @@ NetConstStrings_ForEach_Internal
                        "%s\n\tXCompositeModels share the XModel NCS Map and shouldn\'t be accessed."
                       );
   }
-  pNVar1 = s_netConstStringMaps[(int)param_2].head;
+  pNVar1 = s_netConstStringMaps[(int)stringType].head;
   while( true ) {
     if (pNVar1 == (NetConstStringMapList *)0x0) {
       return;
@@ -731,17 +733,17 @@ NetConstStrings_ForEach_Internal
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\netconststrings\\netconststrings.cpp"
                          ,0x30a,ASSERT_TYPE_ASSERT,"(netConstStringsEntry->stringList)","%s");
     }
-    if ((pNVar2->stringType == param_3) &&
-       (((param_4 == NETCONSTSTRINGSOURCE_COUNT || (pNVar2->sourceType == param_4)) &&
+    if ((pNVar2->stringType == filterType) &&
+       (((stringSource == NETCONSTSTRINGSOURCE_COUNT || (pNVar2->sourceType == stringSource)) &&
         (uVar5 = 0, pNVar2->entryCount != 0)))) {
       do {
-        (*param_1)((int)uVar5 + param_5,pNVar2->stringList[uVar5]);
+        (*callback)((int)uVar5 + startIndex,pNVar2->stringList[uVar5]);
         uVar4 = (int)uVar5 + 1;
         uVar5 = (ulonglong)uVar4;
       } while (uVar4 < pNVar2->entryCount);
     }
     pNVar1 = pNVar1->next;
-    param_5 = param_5 + pNVar2->entryCount;
+    startIndex = startIndex + pNVar2->entryCount;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\netconststrings\\netconststrings.cpp",
@@ -757,7 +759,7 @@ NetConstStrings_ForEach_Internal
 
 void __cdecl
 NetConstString_ForEachCommon_Internal
-          (_func___cdecl_void_uint_char_ptr *param_1,NetConstStringType param_2,uint param_3)
+          (_func___cdecl_void_uint_char_ptr *callback,NetConstStringType stringType,uint startIndex)
 
 {
   NetConstStringMapList *pNVar1;
@@ -770,7 +772,7 @@ NetConstString_ForEachCommon_Internal
   
   NVar7 = NETCONSTSTRINGSOURCE_GLOBAL;
   while( true ) {
-    if (param_1 == (_func___cdecl_void_uint_char_ptr *)0x0) {
+    if (callback == (_func___cdecl_void_uint_char_ptr *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\netconststrings\\netconststrings.cpp"
                          ,0x2fe,ASSERT_TYPE_ASSERT,"(callback)","%s");
@@ -782,17 +784,17 @@ NetConstString_ForEachCommon_Internal
                          "%s\n\tNet const strings should be loaded at all times when doing lookups, otherwise inconsistent results will occur."
                         );
     }
-    bVar3 = NetConstStrings_IsSupportedType(param_2);
+    bVar3 = NetConstStrings_IsSupportedType(stringType);
     if (!bVar3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\netconststrings\\netconststrings.cpp"
                          ,0x301,ASSERT_TYPE_ASSERT,"(NetConstStrings_IsSupportedType( stringType ))"
                          ,"%s");
     }
-    if (param_2 == NETCONSTSTRINGTYPE_XCOMPOSITEMODEL) break;
-    uVar6 = param_3;
-    for (pNVar1 = s_netConstStringMaps[(int)param_2].head; pNVar1 != (NetConstStringMapList *)0x0;
-        pNVar1 = pNVar1->next) {
+    if (stringType == NETCONSTSTRINGTYPE_XCOMPOSITEMODEL) break;
+    uVar6 = startIndex;
+    for (pNVar1 = s_netConstStringMaps[(int)stringType].head; pNVar1 != (NetConstStringMapList *)0x0
+        ; pNVar1 = pNVar1->next) {
       pNVar2 = pNVar1->ncs;
       if (pNVar2->entryCount == 0) {
                     /* WARNING: Subroutine does not return */
@@ -804,11 +806,11 @@ NetConstString_ForEachCommon_Internal
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\netconststrings\\netconststrings.cpp"
                            ,0x30a,ASSERT_TYPE_ASSERT,"(netConstStringsEntry->stringList)","%s");
       }
-      if ((pNVar2->stringType == param_2) &&
+      if ((pNVar2->stringType == stringType) &&
          (((NVar7 == NETCONSTSTRINGSOURCE_COUNT || (pNVar2->sourceType == NVar7)) &&
           (uVar5 = 0, pNVar2->entryCount != 0)))) {
         do {
-          (*param_1)((int)uVar5 + uVar6,pNVar2->stringList[uVar5]);
+          (*callback)((int)uVar5 + uVar6,pNVar2->stringList[uVar5]);
           uVar4 = (int)uVar5 + 1;
           uVar5 = (ulonglong)uVar4;
         } while (uVar4 < pNVar2->entryCount);
@@ -836,7 +838,7 @@ NetConstString_ForEachCommon_Internal
 
 void __cdecl
 NetConstString_ForEachLevel_Internal
-          (_func___cdecl_void_uint_char_ptr *param_1,NetConstStringType param_2,uint param_3)
+          (_func___cdecl_void_uint_char_ptr *callback,NetConstStringType stringType,uint startIndex)
 
 {
   NetConstStringMapList *pNVar1;
@@ -849,7 +851,7 @@ NetConstString_ForEachLevel_Internal
   
   NVar7 = NETCONSTSTRINGSOURCE_PRE_MAP;
   while( true ) {
-    if (param_1 == (_func___cdecl_void_uint_char_ptr *)0x0) {
+    if (callback == (_func___cdecl_void_uint_char_ptr *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\netconststrings\\netconststrings.cpp"
                          ,0x2fe,ASSERT_TYPE_ASSERT,"(callback)","%s");
@@ -861,17 +863,17 @@ NetConstString_ForEachLevel_Internal
                          "%s\n\tNet const strings should be loaded at all times when doing lookups, otherwise inconsistent results will occur."
                         );
     }
-    bVar3 = NetConstStrings_IsSupportedType(param_2);
+    bVar3 = NetConstStrings_IsSupportedType(stringType);
     if (!bVar3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\netconststrings\\netconststrings.cpp"
                          ,0x301,ASSERT_TYPE_ASSERT,"(NetConstStrings_IsSupportedType( stringType ))"
                          ,"%s");
     }
-    if (param_2 == NETCONSTSTRINGTYPE_XCOMPOSITEMODEL) break;
-    uVar6 = param_3;
-    for (pNVar1 = s_netConstStringMaps[(int)param_2].head; pNVar1 != (NetConstStringMapList *)0x0;
-        pNVar1 = pNVar1->next) {
+    if (stringType == NETCONSTSTRINGTYPE_XCOMPOSITEMODEL) break;
+    uVar6 = startIndex;
+    for (pNVar1 = s_netConstStringMaps[(int)stringType].head; pNVar1 != (NetConstStringMapList *)0x0
+        ; pNVar1 = pNVar1->next) {
       pNVar2 = pNVar1->ncs;
       if (pNVar2->entryCount == 0) {
                     /* WARNING: Subroutine does not return */
@@ -883,11 +885,11 @@ NetConstString_ForEachLevel_Internal
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\netconststrings\\netconststrings.cpp"
                            ,0x30a,ASSERT_TYPE_ASSERT,"(netConstStringsEntry->stringList)","%s");
       }
-      if ((pNVar2->stringType == param_2) &&
+      if ((pNVar2->stringType == stringType) &&
          (((NVar7 == NETCONSTSTRINGSOURCE_COUNT || (pNVar2->sourceType == NVar7)) &&
           (uVar5 = 0, pNVar2->entryCount != 0)))) {
         do {
-          (*param_1)((int)uVar5 + uVar6,pNVar2->stringList[uVar5]);
+          (*callback)((int)uVar5 + uVar6,pNVar2->stringList[uVar5]);
           uVar4 = (int)uVar5 + 1;
           uVar5 = (ulonglong)uVar4;
         } while (uVar4 < pNVar2->entryCount);
@@ -915,8 +917,8 @@ NetConstString_ForEachLevel_Internal
 
 void __cdecl
 NetConstString_ForEachCommonFiltered_Internal
-          (_func___cdecl_void_uint_char_ptr *param_1,NetConstStringType param_2,
-          NetConstStringType param_3,uint param_4)
+          (_func___cdecl_void_uint_char_ptr *callback,NetConstStringType stringType,
+          NetConstStringType filterType,uint startIndex)
 
 {
   NetConstStringMap *pNVar1;
@@ -928,11 +930,11 @@ NetConstString_ForEachCommonFiltered_Internal
   NetConstStringMapList *pNVar7;
   NetConstStringSource NVar8;
   
-  uVar6 = (ulonglong)(int)param_2;
+  uVar6 = (ulonglong)(int)stringType;
   NVar8 = NETCONSTSTRINGSOURCE_GLOBAL;
   pNVar1 = s_netConstStringMaps + uVar6;
   while( true ) {
-    if (param_1 == (_func___cdecl_void_uint_char_ptr *)0x0) {
+    if (callback == (_func___cdecl_void_uint_char_ptr *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\netconststrings\\netconststrings.cpp"
                          ,0x2fe,ASSERT_TYPE_ASSERT,"(callback)","%s");
@@ -953,7 +955,7 @@ NetConstString_ForEachCommonFiltered_Internal
     }
     if ((NetConstStringType)uVar6 == NETCONSTSTRINGTYPE_XCOMPOSITEMODEL) break;
     pNVar7 = pNVar1->head;
-    uVar5 = param_4;
+    uVar5 = startIndex;
     if (pNVar7 != (NetConstStringMapList *)0x0) {
       do {
         pNVar2 = pNVar7->ncs;
@@ -967,11 +969,11 @@ NetConstString_ForEachCommonFiltered_Internal
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\netconststrings\\netconststrings.cpp"
                              ,0x30a,ASSERT_TYPE_ASSERT,"(netConstStringsEntry->stringList)","%s");
         }
-        if ((pNVar2->stringType == param_3) &&
+        if ((pNVar2->stringType == filterType) &&
            (((NVar8 == NETCONSTSTRINGSOURCE_COUNT || (pNVar2->sourceType == NVar8)) &&
             (uVar6 = 0, pNVar2->entryCount != 0)))) {
           do {
-            (*param_1)((int)uVar6 + uVar5,pNVar2->stringList[uVar6]);
+            (*callback)((int)uVar6 + uVar5,pNVar2->stringList[uVar6]);
             uVar4 = (int)uVar6 + 1;
             uVar6 = (ulonglong)uVar4;
           } while (uVar4 < pNVar2->entryCount);
@@ -979,7 +981,7 @@ NetConstString_ForEachCommonFiltered_Internal
         pNVar7 = pNVar7->next;
         uVar5 = uVar5 + pNVar2->entryCount;
       } while (pNVar7 != (NetConstStringMapList *)0x0);
-      uVar6 = (ulonglong)param_2;
+      uVar6 = (ulonglong)stringType;
     }
     NVar8 = NVar8 + NETCONSTSTRINGSOURCE_COMMON;
     if (NETCONSTSTRINGSOURCE_COMMON < NVar8) {
@@ -1002,8 +1004,8 @@ NetConstString_ForEachCommonFiltered_Internal
 
 void __cdecl
 NetConstString_ForEachLevelFiltered_Internal
-          (_func___cdecl_void_uint_char_ptr *param_1,NetConstStringType param_2,
-          NetConstStringType param_3,uint param_4)
+          (_func___cdecl_void_uint_char_ptr *callback,NetConstStringType stringType,
+          NetConstStringType filterType,uint startIndex)
 
 {
   NetConstStringMap *pNVar1;
@@ -1015,11 +1017,11 @@ NetConstString_ForEachLevelFiltered_Internal
   NetConstStringMapList *pNVar7;
   NetConstStringSource NVar8;
   
-  uVar6 = (ulonglong)(int)param_2;
+  uVar6 = (ulonglong)(int)stringType;
   NVar8 = NETCONSTSTRINGSOURCE_PRE_MAP;
   pNVar1 = s_netConstStringMaps + uVar6;
   while( true ) {
-    if (param_1 == (_func___cdecl_void_uint_char_ptr *)0x0) {
+    if (callback == (_func___cdecl_void_uint_char_ptr *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\netconststrings\\netconststrings.cpp"
                          ,0x2fe,ASSERT_TYPE_ASSERT,"(callback)","%s");
@@ -1040,7 +1042,7 @@ NetConstString_ForEachLevelFiltered_Internal
     }
     if ((NetConstStringType)uVar6 == NETCONSTSTRINGTYPE_XCOMPOSITEMODEL) break;
     pNVar7 = pNVar1->head;
-    uVar5 = param_4;
+    uVar5 = startIndex;
     if (pNVar7 != (NetConstStringMapList *)0x0) {
       do {
         pNVar2 = pNVar7->ncs;
@@ -1054,11 +1056,11 @@ NetConstString_ForEachLevelFiltered_Internal
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\netconststrings\\netconststrings.cpp"
                              ,0x30a,ASSERT_TYPE_ASSERT,"(netConstStringsEntry->stringList)","%s");
         }
-        if ((pNVar2->stringType == param_3) &&
+        if ((pNVar2->stringType == filterType) &&
            (((NVar8 == NETCONSTSTRINGSOURCE_COUNT || (pNVar2->sourceType == NVar8)) &&
             (uVar6 = 0, pNVar2->entryCount != 0)))) {
           do {
-            (*param_1)((int)uVar6 + uVar5,pNVar2->stringList[uVar6]);
+            (*callback)((int)uVar6 + uVar5,pNVar2->stringList[uVar6]);
             uVar4 = (int)uVar6 + 1;
             uVar6 = (ulonglong)uVar4;
           } while (uVar4 < pNVar2->entryCount);
@@ -1066,7 +1068,7 @@ NetConstString_ForEachLevelFiltered_Internal
         pNVar7 = pNVar7->next;
         uVar5 = uVar5 + pNVar2->entryCount;
       } while (pNVar7 != (NetConstStringMapList *)0x0);
-      uVar6 = (ulonglong)param_2;
+      uVar6 = (ulonglong)stringType;
     }
     NVar8 = NVar8 + NETCONSTSTRINGSOURCE_COMMON;
     if (NETCONSTSTRINGSOURCE_MYCHANGES < NVar8) {
@@ -1085,7 +1087,7 @@ NetConstString_ForEachLevelFiltered_Internal
 
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 
-void __cdecl NetConstStrings_CallForCommonModels(_func___cdecl_void_uint_char_ptr *param_1)
+void __cdecl NetConstStrings_CallForCommonModels(_func___cdecl_void_uint_char_ptr *callback)
 
 {
   bool bVar1;
@@ -1097,7 +1099,7 @@ void __cdecl NetConstStrings_CallForCommonModels(_func___cdecl_void_uint_char_pt
                        0x352,ASSERT_TYPE_ASSERT,"(NetConstStrings_AutoPrecacheEnabled())","%s");
   }
   NetConstString_ForEachCommonFiltered_Internal
-            (param_1,NETCONSTSTRINGTYPE_XMODEL,NETCONSTSTRINGTYPE_XMODEL,1);
+            (callback,NETCONSTSTRINGTYPE_XMODEL,NETCONSTSTRINGTYPE_XMODEL,1);
   return;
 }
 
@@ -1106,7 +1108,7 @@ void __cdecl NetConstStrings_CallForCommonModels(_func___cdecl_void_uint_char_pt
 
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 
-void __cdecl NetConstStrings_CallForLevelModels(_func___cdecl_void_uint_char_ptr *param_1)
+void __cdecl NetConstStrings_CallForLevelModels(_func___cdecl_void_uint_char_ptr *callback)
 
 {
   bool bVar1;
@@ -1118,7 +1120,7 @@ void __cdecl NetConstStrings_CallForLevelModels(_func___cdecl_void_uint_char_ptr
                        0x35a,ASSERT_TYPE_ASSERT,"(NetConstStrings_AutoPrecacheEnabled())","%s");
   }
   NetConstString_ForEachLevelFiltered_Internal
-            (param_1,NETCONSTSTRINGTYPE_XMODEL,NETCONSTSTRINGTYPE_XMODEL,1);
+            (callback,NETCONSTSTRINGTYPE_XMODEL,NETCONSTSTRINGTYPE_XMODEL,1);
   return;
 }
 
@@ -1127,11 +1129,12 @@ void __cdecl NetConstStrings_CallForLevelModels(_func___cdecl_void_uint_char_ptr
 
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 
-void __cdecl NetConstStrings_CallForCommonCompositeModels(_func___cdecl_void_uint_char_ptr *param_1)
+void __cdecl
+NetConstStrings_CallForCommonCompositeModels(_func___cdecl_void_uint_char_ptr *callback)
 
 {
   NetConstString_ForEachCommonFiltered_Internal
-            (param_1,NETCONSTSTRINGTYPE_XMODEL,NETCONSTSTRINGTYPE_XCOMPOSITEMODEL,1);
+            (callback,NETCONSTSTRINGTYPE_XMODEL,NETCONSTSTRINGTYPE_XCOMPOSITEMODEL,1);
   return;
 }
 
@@ -1140,11 +1143,11 @@ void __cdecl NetConstStrings_CallForCommonCompositeModels(_func___cdecl_void_uin
 
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 
-void __cdecl NetConstStrings_CallForLevelCompositeModels(_func___cdecl_void_uint_char_ptr *param_1)
+void __cdecl NetConstStrings_CallForLevelCompositeModels(_func___cdecl_void_uint_char_ptr *callback)
 
 {
   NetConstString_ForEachLevelFiltered_Internal
-            (param_1,NETCONSTSTRINGTYPE_XMODEL,NETCONSTSTRINGTYPE_XCOMPOSITEMODEL,1);
+            (callback,NETCONSTSTRINGTYPE_XMODEL,NETCONSTSTRINGTYPE_XCOMPOSITEMODEL,1);
   return;
 }
 
@@ -1153,10 +1156,10 @@ void __cdecl NetConstStrings_CallForLevelCompositeModels(_func___cdecl_void_uint
 
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 
-void __cdecl NetConstStrings_CallForCommonShockStrings(_func___cdecl_void_uint_char_ptr *param_1)
+void __cdecl NetConstStrings_CallForCommonShockStrings(_func___cdecl_void_uint_char_ptr *callback)
 
 {
-  NetConstString_ForEachCommon_Internal(param_1,NETCONSTSTRINGTYPE_SHOCK,1);
+  NetConstString_ForEachCommon_Internal(callback,NETCONSTSTRINGTYPE_SHOCK,1);
   return;
 }
 
@@ -1165,10 +1168,10 @@ void __cdecl NetConstStrings_CallForCommonShockStrings(_func___cdecl_void_uint_c
 
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 
-void __cdecl NetConstStrings_CallForLevelShockStrings(_func___cdecl_void_uint_char_ptr *param_1)
+void __cdecl NetConstStrings_CallForLevelShockStrings(_func___cdecl_void_uint_char_ptr *callback)
 
 {
-  NetConstString_ForEachLevel_Internal(param_1,NETCONSTSTRINGTYPE_SHOCK,1);
+  NetConstString_ForEachLevel_Internal(callback,NETCONSTSTRINGTYPE_SHOCK,1);
   return;
 }
 
@@ -1177,10 +1180,10 @@ void __cdecl NetConstStrings_CallForLevelShockStrings(_func___cdecl_void_uint_ch
 
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 
-void __cdecl NetConstStrings_CallForCommonWeaponStrings(_func___cdecl_void_uint_char_ptr *param_1)
+void __cdecl NetConstStrings_CallForCommonWeaponStrings(_func___cdecl_void_uint_char_ptr *callback)
 
 {
-  NetConstString_ForEachCommon_Internal(param_1,NETCONSTSTRINGTYPE_WEAPON,1);
+  NetConstString_ForEachCommon_Internal(callback,NETCONSTSTRINGTYPE_WEAPON,1);
   return;
 }
 
@@ -1189,10 +1192,10 @@ void __cdecl NetConstStrings_CallForCommonWeaponStrings(_func___cdecl_void_uint_
 
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 
-void __cdecl NetConstStrings_CallForLevelWeaponStrings(_func___cdecl_void_uint_char_ptr *param_1)
+void __cdecl NetConstStrings_CallForLevelWeaponStrings(_func___cdecl_void_uint_char_ptr *callback)
 
 {
-  NetConstString_ForEachLevel_Internal(param_1,NETCONSTSTRINGTYPE_WEAPON,1);
+  NetConstString_ForEachLevel_Internal(callback,NETCONSTSTRINGTYPE_WEAPON,1);
   return;
 }
 
@@ -1202,11 +1205,11 @@ void __cdecl NetConstStrings_CallForLevelWeaponStrings(_func___cdecl_void_uint_c
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 /* WARNING: Enum "NetConstStringSource": Some values do not have unique names */
 
-void __cdecl NetConstStrings_CallForAllVehicleStrings(_func___cdecl_void_uint_char_ptr *param_1)
+void __cdecl NetConstStrings_CallForAllVehicleStrings(_func___cdecl_void_uint_char_ptr *callback)
 
 {
   NetConstStrings_ForEach_Internal
-            (param_1,NETCONSTSTRINGTYPE_VEHICLES,NETCONSTSTRINGTYPE_VEHICLES,
+            (callback,NETCONSTSTRINGTYPE_VEHICLES,NETCONSTSTRINGTYPE_VEHICLES,
              NETCONSTSTRINGSOURCE_COUNT,0);
   return;
 }
@@ -1217,11 +1220,11 @@ void __cdecl NetConstStrings_CallForAllVehicleStrings(_func___cdecl_void_uint_ch
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 /* WARNING: Enum "NetConstStringSource": Some values do not have unique names */
 
-void __cdecl NetConstStrings_CallForAllSuitStrings(_func___cdecl_void_uint_char_ptr *param_1)
+void __cdecl NetConstStrings_CallForAllSuitStrings(_func___cdecl_void_uint_char_ptr *callback)
 
 {
   NetConstStrings_ForEach_Internal
-            (param_1,NETCONSTSTRINGTYPE_SUIT,NETCONSTSTRINGTYPE_SUIT,NETCONSTSTRINGSOURCE_COUNT,0);
+            (callback,NETCONSTSTRINGTYPE_SUIT,NETCONSTSTRINGTYPE_SUIT,NETCONSTSTRINGSOURCE_COUNT,0);
   return;
 }
 
@@ -1231,12 +1234,12 @@ void __cdecl NetConstStrings_CallForAllSuitStrings(_func___cdecl_void_uint_char_
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 /* WARNING: Enum "NetConstStringSource": Some values do not have unique names */
 
-void __cdecl NetConstStrings_CallForAllCameraStrings(_func___cdecl_void_uint_char_ptr *param_1)
+void __cdecl NetConstStrings_CallForAllCameraStrings(_func___cdecl_void_uint_char_ptr *callback)
 
 {
   NetConstStrings_ForEach_Internal
-            (param_1,NETCONSTSTRINGTYPE_CAMERA,NETCONSTSTRINGTYPE_CAMERA,NETCONSTSTRINGSOURCE_COUNT,
-             0);
+            (callback,NETCONSTSTRINGTYPE_CAMERA,NETCONSTSTRINGTYPE_CAMERA,NETCONSTSTRINGSOURCE_COUNT
+             ,0);
   return;
 }
 
@@ -1246,11 +1249,11 @@ void __cdecl NetConstStrings_CallForAllCameraStrings(_func___cdecl_void_uint_cha
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 /* WARNING: Enum "NetConstStringSource": Some values do not have unique names */
 
-void __cdecl NetConstStrings_CallForAllHudOutlineStrings(_func___cdecl_void_uint_char_ptr *param_1)
+void __cdecl NetConstStrings_CallForAllHudOutlineStrings(_func___cdecl_void_uint_char_ptr *callback)
 
 {
   NetConstStrings_ForEach_Internal
-            (param_1,NETCONSTSTRINGTYPE_HUDOUTLINE,NETCONSTSTRINGTYPE_HUDOUTLINE,
+            (callback,NETCONSTSTRINGTYPE_HUDOUTLINE,NETCONSTSTRINGTYPE_HUDOUTLINE,
              NETCONSTSTRINGSOURCE_COUNT,0);
   return;
 }
@@ -1261,11 +1264,11 @@ void __cdecl NetConstStrings_CallForAllHudOutlineStrings(_func___cdecl_void_uint
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 /* WARNING: Enum "NetConstStringSource": Some values do not have unique names */
 
-void __cdecl NetConstStrings_CallForAllGestureStrings(_func___cdecl_void_uint_char_ptr *param_1)
+void __cdecl NetConstStrings_CallForAllGestureStrings(_func___cdecl_void_uint_char_ptr *callback)
 
 {
   NetConstStrings_ForEach_Internal
-            (param_1,NETCONSTSTRINGTYPE_GESTURE,NETCONSTSTRINGTYPE_GESTURE,
+            (callback,NETCONSTSTRINGTYPE_GESTURE,NETCONSTSTRINGTYPE_GESTURE,
              NETCONSTSTRINGSOURCE_COUNT,0);
   return;
 }
@@ -1276,11 +1279,11 @@ void __cdecl NetConstStrings_CallForAllGestureStrings(_func___cdecl_void_uint_ch
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 /* WARNING: Enum "NetConstStringSource": Some values do not have unique names */
 
-void __cdecl NetConstStrings_CallForAllXAnimCurveStrings(_func___cdecl_void_uint_char_ptr *param_1)
+void __cdecl NetConstStrings_CallForAllXAnimCurveStrings(_func___cdecl_void_uint_char_ptr *callback)
 
 {
   NetConstStrings_ForEach_Internal
-            (param_1,NETCONSTSTRINGTYPE_XANIMCURVE,NETCONSTSTRINGTYPE_XANIMCURVE,
+            (callback,NETCONSTSTRINGTYPE_XANIMCURVE,NETCONSTSTRINGTYPE_XANIMCURVE,
              NETCONSTSTRINGSOURCE_COUNT,0);
   return;
 }
@@ -1292,11 +1295,11 @@ void __cdecl NetConstStrings_CallForAllXAnimCurveStrings(_func___cdecl_void_uint
 /* WARNING: Enum "NetConstStringSource": Some values do not have unique names */
 
 void __cdecl
-NetConstStrings_CallForAllSpaceshipTargetStrings(_func___cdecl_void_uint_char_ptr *param_1)
+NetConstStrings_CallForAllSpaceshipTargetStrings(_func___cdecl_void_uint_char_ptr *callback)
 
 {
   NetConstStrings_ForEach_Internal
-            (param_1,NETCONSTSTRINGTYPE_SPACESHIPTARGET,NETCONSTSTRINGTYPE_SPACESHIPTARGET,
+            (callback,NETCONSTSTRINGTYPE_SPACESHIPTARGET,NETCONSTSTRINGTYPE_SPACESHIPTARGET,
              NETCONSTSTRINGSOURCE_COUNT,0);
   return;
 }
@@ -1308,11 +1311,11 @@ NetConstStrings_CallForAllSpaceshipTargetStrings(_func___cdecl_void_uint_char_pt
 /* WARNING: Enum "NetConstStringSource": Some values do not have unique names */
 
 void __cdecl
-NetConstStrings_CallForAllBlendSpace2DStrings(_func___cdecl_void_uint_char_ptr *param_1)
+NetConstStrings_CallForAllBlendSpace2DStrings(_func___cdecl_void_uint_char_ptr *callback)
 
 {
   NetConstStrings_ForEach_Internal
-            (param_1,NETCONSTSTRINGTYPE_BLENDSPACE2D,NETCONSTSTRINGTYPE_BLENDSPACE2D,
+            (callback,NETCONSTSTRINGTYPE_BLENDSPACE2D,NETCONSTSTRINGTYPE_BLENDSPACE2D,
              NETCONSTSTRINGSOURCE_COUNT,0);
   return;
 }
@@ -1324,11 +1327,11 @@ NetConstStrings_CallForAllBlendSpace2DStrings(_func___cdecl_void_uint_char_ptr *
 /* WARNING: Enum "NetConstStringSource": Some values do not have unique names */
 
 void __cdecl
-NetConstStrings_CallForAllCinematicMotionStrings(_func___cdecl_void_uint_char_ptr *param_1)
+NetConstStrings_CallForAllCinematicMotionStrings(_func___cdecl_void_uint_char_ptr *callback)
 
 {
   NetConstStrings_ForEach_Internal
-            (param_1,NETCONSTSTRINGTYPE_CINEMATICMOTION,NETCONSTSTRINGTYPE_CINEMATICMOTION,
+            (callback,NETCONSTSTRINGTYPE_CINEMATICMOTION,NETCONSTSTRINGTYPE_CINEMATICMOTION,
              NETCONSTSTRINGSOURCE_COUNT,0);
   return;
 }
@@ -1339,11 +1342,11 @@ NetConstStrings_CallForAllCinematicMotionStrings(_func___cdecl_void_uint_char_pt
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 /* WARNING: Enum "NetConstStringSource": Some values do not have unique names */
 
-void __cdecl NetConstStrings_CallForAllWeaponCamoStrings(_func___cdecl_void_uint_char_ptr *param_1)
+void __cdecl NetConstStrings_CallForAllWeaponCamoStrings(_func___cdecl_void_uint_char_ptr *callback)
 
 {
   NetConstStrings_ForEach_Internal
-            (param_1,NETCONSTSTRINGTYPE_CAMO,NETCONSTSTRINGTYPE_CAMO,NETCONSTSTRINGSOURCE_COUNT,0);
+            (callback,NETCONSTSTRINGTYPE_CAMO,NETCONSTSTRINGTYPE_CAMO,NETCONSTSTRINGSOURCE_COUNT,0);
   return;
 }
 
@@ -1353,11 +1356,12 @@ void __cdecl NetConstStrings_CallForAllWeaponCamoStrings(_func___cdecl_void_uint
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 /* WARNING: Enum "NetConstStringSource": Some values do not have unique names */
 
-void __cdecl NetConstStrings_CallForAllVehicleCamoStrings(_func___cdecl_void_uint_char_ptr *param_1)
+void __cdecl
+NetConstStrings_CallForAllVehicleCamoStrings(_func___cdecl_void_uint_char_ptr *callback)
 
 {
   NetConstStrings_ForEach_Internal
-            (param_1,NETCONSTSTRINGTYPE_VEHICLE_CAMO,NETCONSTSTRINGTYPE_VEHICLE_CAMO,
+            (callback,NETCONSTSTRINGTYPE_VEHICLE_CAMO,NETCONSTSTRINGTYPE_VEHICLE_CAMO,
              NETCONSTSTRINGSOURCE_COUNT,0);
   return;
 }
@@ -1368,11 +1372,11 @@ void __cdecl NetConstStrings_CallForAllVehicleCamoStrings(_func___cdecl_void_uin
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 /* WARNING: Enum "NetConstStringSource": Some values do not have unique names */
 
-void __cdecl NetConstStrings_CallForAllAccessoryStrings(_func___cdecl_void_uint_char_ptr *param_1)
+void __cdecl NetConstStrings_CallForAllAccessoryStrings(_func___cdecl_void_uint_char_ptr *callback)
 
 {
   NetConstStrings_ForEach_Internal
-            (param_1,NETCONSTSTRINGTYPE_ACCESSORY,NETCONSTSTRINGTYPE_ACCESSORY,
+            (callback,NETCONSTSTRINGTYPE_ACCESSORY,NETCONSTSTRINGTYPE_ACCESSORY,
              NETCONSTSTRINGSOURCE_COUNT,0);
   return;
 }
@@ -1383,11 +1387,11 @@ void __cdecl NetConstStrings_CallForAllAccessoryStrings(_func___cdecl_void_uint_
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 /* WARNING: Enum "NetConstStringSource": Some values do not have unique names */
 
-void __cdecl NetConstStrings_CallForAllExecutionStrings(_func___cdecl_void_uint_char_ptr *param_1)
+void __cdecl NetConstStrings_CallForAllExecutionStrings(_func___cdecl_void_uint_char_ptr *callback)
 
 {
   NetConstStrings_ForEach_Internal
-            (param_1,NETCONSTSTRINGTYPE_EXECUTION,NETCONSTSTRINGTYPE_EXECUTION,
+            (callback,NETCONSTSTRINGTYPE_EXECUTION,NETCONSTSTRINGTYPE_EXECUTION,
              NETCONSTSTRINGSOURCE_COUNT,0);
   return;
 }
@@ -1398,11 +1402,12 @@ void __cdecl NetConstStrings_CallForAllExecutionStrings(_func___cdecl_void_uint_
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 /* WARNING: Enum "NetConstStringSource": Some values do not have unique names */
 
-void __cdecl NetConstStrings_CallForAllCarryObjectStrings(_func___cdecl_void_uint_char_ptr *param_1)
+void __cdecl
+NetConstStrings_CallForAllCarryObjectStrings(_func___cdecl_void_uint_char_ptr *callback)
 
 {
   NetConstStrings_ForEach_Internal
-            (param_1,NETCONSTSTRINGTYPE_CARRYOBJECT,NETCONSTSTRINGTYPE_CARRYOBJECT,
+            (callback,NETCONSTSTRINGTYPE_CARRYOBJECT,NETCONSTSTRINGTYPE_CARRYOBJECT,
              NETCONSTSTRINGSOURCE_COUNT,0);
   return;
 }
@@ -1413,12 +1418,12 @@ void __cdecl NetConstStrings_CallForAllCarryObjectStrings(_func___cdecl_void_uin
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 /* WARNING: Enum "NetConstStringSource": Some values do not have unique names */
 
-void __cdecl NetConstStrings_CallForAllRumbleString(_func___cdecl_void_uint_char_ptr *param_1)
+void __cdecl NetConstStrings_CallForAllRumbleString(_func___cdecl_void_uint_char_ptr *callback)
 
 {
   NetConstStrings_ForEach_Internal
-            (param_1,NETCONSTSTRINGTYPE_RUMBLE,NETCONSTSTRINGTYPE_RUMBLE,NETCONSTSTRINGSOURCE_COUNT,
-             0);
+            (callback,NETCONSTSTRINGTYPE_RUMBLE,NETCONSTSTRINGTYPE_RUMBLE,NETCONSTSTRINGSOURCE_COUNT
+             ,0);
   return;
 }
 
@@ -1428,11 +1433,11 @@ void __cdecl NetConstStrings_CallForAllRumbleString(_func___cdecl_void_uint_char
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 /* WARNING: Enum "NetConstStringSource": Some values do not have unique names */
 
-void __cdecl NetConstStrings_CallForAllScriptableDefs(_func___cdecl_void_uint_char_ptr *param_1)
+void __cdecl NetConstStrings_CallForAllScriptableDefs(_func___cdecl_void_uint_char_ptr *callback)
 
 {
   NetConstStrings_ForEach_Internal
-            (param_1,NETCONSTSTRINGTYPE_SCRIPTABLEDEF,NETCONSTSTRINGTYPE_SCRIPTABLEDEF,
+            (callback,NETCONSTSTRINGTYPE_SCRIPTABLEDEF,NETCONSTSTRINGTYPE_SCRIPTABLEDEF,
              NETCONSTSTRINGSOURCE_COUNT,0);
   return;
 }
@@ -1445,10 +1450,10 @@ void __cdecl NetConstStrings_CallForAllScriptableDefs(_func___cdecl_void_uint_ch
 
 void __cdecl
 NetConstStrings_CallForAllOfType
-          (NetConstStringType param_1,uint param_2,_func___cdecl_void_uint_char_ptr *param_3)
+          (NetConstStringType type,uint offset,_func___cdecl_void_uint_char_ptr *callback)
 
 {
-  NetConstStrings_ForEach_Internal(param_3,param_1,param_1,NETCONSTSTRINGSOURCE_COUNT,param_2);
+  NetConstStrings_ForEach_Internal(callback,type,type,NETCONSTSTRINGSOURCE_COUNT,offset);
   return;
 }
 
@@ -1460,18 +1465,18 @@ NetConstStrings_CallForAllOfType
 
 void __cdecl
 NetConstStrings_CallForAllModelsOfType
-          (NetConstStringType param_1,uint param_2,_func___cdecl_void_uint_char_ptr *param_3)
+          (NetConstStringType filterType,uint offset,_func___cdecl_void_uint_char_ptr *callback)
 
 {
   NetConstStrings_ForEach_Internal
-            (param_3,NETCONSTSTRINGTYPE_XMODEL,param_1,NETCONSTSTRINGSOURCE_COUNT,param_2);
+            (callback,NETCONSTSTRINGTYPE_XMODEL,filterType,NETCONSTSTRINGSOURCE_COUNT,offset);
   return;
 }
 
 
 // 140FC9580  NetConstStrings_DumpAllStringsOfType_Callback  (netconststrings/netconststrings.cpp:1021)
 
-void __cdecl NetConstStrings_DumpAllStringsOfType_Callback(uint param_1,char *param_2)
+void __cdecl NetConstStrings_DumpAllStringsOfType_Callback(uint index,char *string)
 
 {
   Com_Printf(0x10,"%i: %s\n");
@@ -1485,7 +1490,7 @@ void __cdecl NetConstStrings_DumpAllStringsOfType_Callback(uint param_1,char *pa
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 /* WARNING: Enum "NetConstStringSource": Some values do not have unique names */
 
-void __cdecl NetConstStrings_DumpAllStringsOfType(NetConstStringType param_1)
+void __cdecl NetConstStrings_DumpAllStringsOfType(NetConstStringType type)
 
 {
   if (s_netConstStringsLoaded) {
@@ -1494,7 +1499,7 @@ void __cdecl NetConstStrings_DumpAllStringsOfType(NetConstStringType param_1)
                        0x406,ASSERT_TYPE_ASSERT,"( !NetConstStrings_AreStringsLoaded() )",
                        "Expected to call this function only when we fail during registration");
   }
-  if (NETCONSTSTRINGTYPE_VEHICLE_CAMO < param_1) {
+  if (NETCONSTSTRINGTYPE_VEHICLE_CAMO < type) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\netconststrings\\netconststrings.cpp",
                        0x1b0,ASSERT_TYPE_ASSERT,
@@ -1506,8 +1511,7 @@ void __cdecl NetConstStrings_DumpAllStringsOfType(NetConstStringType param_1)
   Com_Printf(0x10,"NetConstStrings (%s): Dumping all registered strings:\n");
   s_netConstStringsLoaded = true;
   NetConstStrings_ForEach_Internal
-            (NetConstStrings_DumpAllStringsOfType_Callback,param_1,param_1,
-             NETCONSTSTRINGSOURCE_COUNT,0);
+            (NetConstStrings_DumpAllStringsOfType_Callback,type,type,NETCONSTSTRINGSOURCE_COUNT,0);
   s_netConstStringsLoaded = false;
   return;
 }
@@ -1518,7 +1522,7 @@ void __cdecl NetConstStrings_DumpAllStringsOfType(NetConstStringType param_1)
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 /* WARNING: Enum "NetConstStringSource": Some values do not have unique names */
 
-void __cdecl NetConstStrings_RemoveDuplicates(NetConstStrings *param_1)
+void __cdecl NetConstStrings_RemoveDuplicates(NetConstStrings *ncsAsset)
 
 {
   bool bVar1;
@@ -1531,28 +1535,28 @@ void __cdecl NetConstStrings_RemoveDuplicates(NetConstStrings *param_1)
   uint local_res10;
   NetConstStringLookupKey local_48;
   
-  if (param_1 == (NetConstStrings *)0x0) {
+  if (ncsAsset == (NetConstStrings *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\netconststrings\\netconststrings.cpp",
                        0x417,ASSERT_TYPE_ASSERT,"(ncsAsset)","%s");
   }
-  if (param_1->sourceType == NETCONSTSTRINGSOURCE_MYCHANGES) {
+  if (ncsAsset->sourceType == NETCONSTSTRINGSOURCE_MYCHANGES) {
     local_48.m_type = NETCONSTSTRINGTYPE_XMODEL;
-    if (param_1->stringType != NETCONSTSTRINGTYPE_XCOMPOSITEMODEL) {
-      local_48.m_type = param_1->stringType;
+    if (ncsAsset->stringType != NETCONSTSTRINGTYPE_XCOMPOSITEMODEL) {
+      local_48.m_type = ncsAsset->stringType;
     }
-    uVar4 = param_1->entryCount;
+    uVar4 = ncsAsset->entryCount;
     iVar3 = uVar4 - 1;
     local_res10 = uVar4;
     if (-1 < iVar3) {
       lVar5 = (longlong)iVar3 * 8;
       uVar6 = uVar4;
       do {
-        local_48.m_name = *(char **)(lVar5 + (longlong)param_1->stringList);
+        local_48.m_name = *(char **)(lVar5 + (longlong)ncsAsset->stringList);
         bVar1 = NetConstStringsLookup::FindString(&s_netConstStringLookupTable,&local_48,local_res8)
         ;
         if (bVar1) {
-          if (NETCONSTSTRINGTYPE_VEHICLE_CAMO < param_1->stringType) {
+          if (NETCONSTSTRINGTYPE_VEHICLE_CAMO < ncsAsset->stringType) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\netconststrings\\netconststrings.cpp"
                                ,0x1b0,ASSERT_TYPE_ASSERT,
@@ -1562,29 +1566,29 @@ void __cdecl NetConstStrings_RemoveDuplicates(NetConstStrings *param_1)
                               );
           }
           Com_Printf(0x10,"NetConstStrings: [%s] MyChanges Dupe Removed \'%s\'\n");
-          uVar4 = param_1->entryCount;
+          uVar4 = ncsAsset->entryCount;
           iVar2 = (uVar4 - iVar3) + -1;
           if (0 < iVar2) {
-            memmove(param_1->stringList + iVar3,param_1->stringList + (int)uVar6,
+            memmove(ncsAsset->stringList + iVar3,ncsAsset->stringList + (int)uVar6,
                     (longlong)iVar2 << 3);
-            uVar4 = param_1->entryCount;
+            uVar4 = ncsAsset->entryCount;
           }
           if (uVar4 == 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\netconststrings\\netconststrings.cpp"
                                ,0x431,ASSERT_TYPE_ASSERT,"(ncsAsset->entryCount > 0)","%s");
           }
-          param_1->stringList[param_1->entryCount - 1] = (char *)0x0;
-          param_1->entryCount = param_1->entryCount - 1;
+          ncsAsset->stringList[ncsAsset->entryCount - 1] = (char *)0x0;
+          ncsAsset->entryCount = ncsAsset->entryCount - 1;
         }
-        uVar4 = param_1->entryCount;
+        uVar4 = ncsAsset->entryCount;
         uVar6 = uVar6 - 1;
         lVar5 = lVar5 + -8;
         iVar3 = iVar3 + -1;
       } while (-1 < iVar3);
     }
     if (uVar4 < local_res10) {
-      if (NETCONSTSTRINGTYPE_VEHICLE_CAMO < param_1->stringType) {
+      if (NETCONSTSTRINGTYPE_VEHICLE_CAMO < ncsAsset->stringType) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\netconststrings\\netconststrings.cpp"
                            ,0x1b0,ASSERT_TYPE_ASSERT,
@@ -1609,7 +1613,7 @@ void __cdecl NetConstStrings_RemoveDuplicates(NetConstStrings *param_1)
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 /* WARNING: Enum "NetConstStringSource": Some values do not have unique names */
 
-bool __cdecl NetConstStrings_ProcessNetConstStringMap(NetConstStrings *param_1)
+bool __cdecl NetConstStrings_ProcessNetConstStringMap(NetConstStrings *netConstStringsAsset)
 
 {
   byte *pbVar1;
@@ -1619,52 +1623,52 @@ bool __cdecl NetConstStrings_ProcessNetConstStringMap(NetConstStrings *param_1)
   byte bVar5;
   NetConstStringMapList *pNVar6;
   dvar_t *pdVar7;
-  ushort uVar8;
-  bool bVar9;
-  ushort uVar10;
-  NetConstStringType NVar11;
-  uint uVar12;
-  ulonglong uVar13;
-  uint uVar14;
-  char *pcVar15;
+  ushort listIndex;
+  bool bVar8;
+  ushort uVar9;
+  NetConstStringType NVar10;
+  uint uVar11;
+  ulonglong uVar12;
+  uint uVar13;
+  char *pcVar14;
+  ulong64 ncsStringLen;
+  longlong lVar15;
   ulong64 uVar16;
-  longlong lVar17;
-  ulong64 uVar18;
-  ulonglong uVar19;
-  uint uVar20;
+  ulonglong uVar17;
+  uint uVar18;
   NetConstStringLookupKey local_38;
   
-  if (param_1 == (NetConstStrings *)0x0) {
+  if (netConstStringsAsset == (NetConstStrings *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\netconststrings\\netconststrings.cpp",
                        0x441,ASSERT_TYPE_ASSERT,"(netConstStringsAsset)","%s");
   }
-  NetConstStrings_RemoveDuplicates(param_1);
-  if ((param_1->entryCount == 0) ||
-     (bVar9 = NetConstStrings_IsSupportedType(param_1->stringType), !bVar9)) {
+  NetConstStrings_RemoveDuplicates(netConstStringsAsset);
+  if ((netConstStringsAsset->entryCount == 0) ||
+     (bVar8 = NetConstStrings_IsSupportedType(netConstStringsAsset->stringType), !bVar8)) {
     return true;
   }
-  if (param_1->stringList == (char **)0x0) {
+  if (netConstStringsAsset->stringList == (char **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\netconststrings\\netconststrings.cpp",
                        1099,ASSERT_TYPE_ASSERT,"(netConstStringsAsset->stringList)","%s");
   }
-  pcVar15 = "void";
-  if (param_1->name == (char *)0x0) {
+  pcVar14 = "void";
+  if (netConstStringsAsset->name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
   }
-  lVar17 = 0x7fffffff;
+  lVar15 = 0x7fffffff;
   do {
-    pcVar2 = pcVar15 + (longlong)(param_1->name + -0x143cb7b0c);
-    cVar4 = *pcVar15;
-    pcVar15 = pcVar15 + 1;
-    if (lVar17 == 0) break;
+    pcVar2 = pcVar14 + (longlong)(netConstStringsAsset->name + -0x143cb7b0c);
+    cVar4 = *pcVar14;
+    pcVar14 = pcVar14 + 1;
+    if (lVar15 == 0) break;
     if (*pcVar2 != cVar4) {
-      NVar11 = NetConstString_GetAdjustedType(param_1);
-      uVar8 = s_netConstStringMapListCount;
-      if (NETCONSTSTRINGTYPE_VEHICLE_CAMO < NVar11) {
+      NVar10 = NetConstString_GetAdjustedType(netConstStringsAsset);
+      listIndex = s_netConstStringMapListCount;
+      if (NETCONSTSTRINGTYPE_VEHICLE_CAMO < NVar10) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\netconststrings\\netconststrings.cpp"
                            ,0x451,ASSERT_TYPE_ASSERT,
@@ -1680,7 +1684,7 @@ bool __cdecl NetConstStrings_ProcessNetConstStringMap(NetConstStrings *param_1)
                            "( s_netConstStringMapListCount ) <= ( ( sizeof( *array_counter( s_netConstStringMapLists ) ) + 0 ) )"
                            ,"%s <= %s\n\t%i, %i");
       }
-      if (NVar11 == NETCONSTSTRINGTYPE_XCOMPOSITEMODEL) {
+      if (NVar10 == NETCONSTSTRINGTYPE_XCOMPOSITEMODEL) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\netconststrings\\netconststrings.cpp"
                            ,0x2ed,ASSERT_TYPE_ASSERT,
@@ -1689,7 +1693,7 @@ bool __cdecl NetConstStrings_ProcessNetConstStringMap(NetConstStrings *param_1)
                            "%s\n\tXCompositeModels share the XModel NCS Map and shouldn\'t be accessed."
                           );
       }
-      if (NETCONSTSTRINGTYPE_VEHICLE_CAMO < NVar11) {
+      if (NETCONSTSTRINGTYPE_VEHICLE_CAMO < NVar10) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\netconststrings\\netconststrings.cpp"
                            ,0x2ee,ASSERT_TYPE_ASSERT,
@@ -1698,22 +1702,22 @@ bool __cdecl NetConstStrings_ProcessNetConstStringMap(NetConstStrings *param_1)
                            "netConstStringType doesn\'t index ARRAY_COUNT( S_NCS_STATIC_CAP )\n\t%i not in [0, %i)"
                           );
       }
-      uVar13 = (ulonglong)s_netConstStringMapListCount;
-      uVar19 = 0;
-      uVar14 = S_NCS_STATIC_CAP[NVar11];
+      uVar12 = (ulonglong)s_netConstStringMapListCount;
+      uVar17 = 0;
+      uVar13 = S_NCS_STATIC_CAP[NVar10];
       s_netConstStringMapListCount = s_netConstStringMapListCount + 1;
-      pNVar3 = s_netConstStringMapLists + uVar13;
-      s_netConstStringMapLists[uVar13].ncsOffset = s_netConstStringMaps[(int)NVar11].ncsCount;
-      pNVar6 = s_netConstStringMaps[(int)NVar11].tail;
-      s_netConstStringMapLists[uVar13].next = (NetConstStringMapList *)0x0;
-      pNVar3->ncs = param_1;
-      if (s_netConstStringMaps[(int)NVar11].head == (NetConstStringMapList *)0x0) {
+      pNVar3 = s_netConstStringMapLists + uVar12;
+      s_netConstStringMapLists[uVar12].ncsOffset = s_netConstStringMaps[(int)NVar10].ncsCount;
+      pNVar6 = s_netConstStringMaps[(int)NVar10].tail;
+      s_netConstStringMapLists[uVar12].next = (NetConstStringMapList *)0x0;
+      pNVar3->ncs = netConstStringsAsset;
+      if (s_netConstStringMaps[(int)NVar10].head == (NetConstStringMapList *)0x0) {
         if (pNVar6 != (NetConstStringMapList *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\netconststrings\\netconststrings.cpp"
                              ,0x463,ASSERT_TYPE_ASSERT,"(ncsMaps->tail == nullptr)","%s");
         }
-        s_netConstStringMaps[(int)NVar11].head = pNVar3;
+        s_netConstStringMaps[(int)NVar10].head = pNVar3;
       }
       else {
         if (pNVar6 == (NetConstStringMapList *)0x0) {
@@ -1721,53 +1725,53 @@ bool __cdecl NetConstStrings_ProcessNetConstStringMap(NetConstStrings *param_1)
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\netconststrings\\netconststrings.cpp"
                              ,0x468,ASSERT_TYPE_ASSERT,"(ncsMaps->tail != nullptr)","%s");
         }
-        (s_netConstStringMaps[(int)NVar11].tail)->next = pNVar3;
+        (s_netConstStringMaps[(int)NVar10].tail)->next = pNVar3;
       }
-      uVar10 = s_netConstStringMaps[(int)NVar11].ncsCount;
-      s_netConstStringMaps[(int)NVar11].tail = pNVar3;
-      uVar20 = (uint)uVar10 + param_1->entryCount;
-      NetConstStrings_GetTypeDevName(param_1->stringType);
+      uVar9 = s_netConstStringMaps[(int)NVar10].ncsCount;
+      s_netConstStringMaps[(int)NVar10].tail = pNVar3;
+      uVar18 = (uint)uVar9 + netConstStringsAsset->entryCount;
+      NetConstStrings_GetTypeDevName(netConstStringsAsset->stringType);
       Com_Printf(0x10,"NetConstStrings: [%s] %i (max %i) - Adding %i from \'%s\'\n");
-      if (uVar20 < 0x2ee1) {
-        if ((uint)s_netConstStringTotalCount + param_1->entryCount < 0x2ee1) {
-          uVar12 = GetMinBitCountForNum(uVar20);
-          if (uVar12 == 0) {
+      if (uVar18 < 0x2ee1) {
+        if ((uint)s_netConstStringTotalCount + netConstStringsAsset->entryCount < 0x2ee1) {
+          uVar11 = GetMinBitCountForNum(uVar18);
+          if (uVar11 == 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\netconststrings\\netconststrings.cpp"
                                ,0x485,ASSERT_TYPE_ASSERT,"(projectedStringBits > 0)","%s");
           }
-          if ((uVar14 != 0) && (uVar14 < uVar20)) {
-            NetConstStrings_GetTypeDevName(param_1->stringType);
+          if ((uVar13 != 0) && (uVar13 < uVar18)) {
+            NetConstStrings_GetTypeDevName(netConstStringsAsset->stringType);
             Com_PrintError(0xe,
                            "\nNetConstStrings: [%s] Too many strings (%i/%i). Need to increase the asset limit for type %i\n"
                           );
             goto LAB_140fcaebe;
           }
-          if (uVar12 < 0x21) {
-            uVar10 = truncate_cast<unsigned_short,unsigned_int>(uVar20);
-            s_netConstStringMaps[(int)NVar11].ncsCount = uVar10;
-            s_netConstStringMaps[(int)NVar11].ncsBits = uVar12;
-            uVar14 = 0;
-            local_38.m_type = NVar11;
-            if (param_1->entryCount != 0) {
+          if (uVar11 < 0x21) {
+            uVar9 = truncate_cast<unsigned_short,unsigned_int>(uVar18);
+            s_netConstStringMaps[(int)NVar10].ncsCount = uVar9;
+            s_netConstStringMaps[(int)NVar10].ncsBits = uVar11;
+            uVar13 = 0;
+            local_38.m_type = NVar10;
+            if (netConstStringsAsset->entryCount != 0) {
               do {
-                uVar16 = 0xffffffffffffffff;
-                local_38.m_name = param_1->stringList[uVar19];
+                ncsStringLen = 0xffffffffffffffff;
+                local_38.m_name = netConstStringsAsset->stringList[uVar17];
                 do {
-                  uVar16 = uVar16 + 1;
-                } while (local_38.m_name[uVar16] != 0);
-                uVar14 = ~s_netConstStringChecksum;
+                  ncsStringLen = ncsStringLen + 1;
+                } while (local_38.m_name[ncsStringLen] != 0);
+                uVar13 = ~s_netConstStringChecksum;
                 pbVar1 = (byte *)local_38.m_name;
-                for (uVar18 = uVar16; uVar18 != 0; uVar18 = uVar18 - 1) {
+                for (uVar16 = ncsStringLen; uVar16 != 0; uVar16 = uVar16 - 1) {
                   bVar5 = *pbVar1;
                   pbVar1 = pbVar1 + 1;
-                  uVar14 = g_crc32Table[(ulonglong)(uVar14 & 0xff) ^ (ulonglong)bVar5] ^ uVar14 >> 8
+                  uVar13 = g_crc32Table[(ulonglong)(uVar13 & 0xff) ^ (ulonglong)bVar5] ^ uVar13 >> 8
                   ;
                 }
-                s_netConstStringChecksum = ~uVar14;
-                uVar10 = truncate_cast<unsigned_short,unsigned_int>((uint)uVar19);
+                s_netConstStringChecksum = ~uVar13;
+                uVar9 = truncate_cast<unsigned_short,unsigned_int>((uint)uVar17);
                 NetConstStringsLookup::AddString
-                          (&s_netConstStringLookupTable,&local_38,uVar16,uVar8,uVar10);
+                          (&s_netConstStringLookupTable,&local_38,ncsStringLen,listIndex,uVar9);
                 pdVar7 = DCONST_DVARBOOL_netconststrings_debug_checksum;
                 if (DCONST_DVARBOOL_netconststrings_debug_checksum == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1779,41 +1783,41 @@ bool __cdecl NetConstStrings_ProcessNetConstStringMap(NetConstStrings *param_1)
                 if ((pdVar7->current).enabled != false) {
                   Com_Printf(0x10,"NCSDEBUG: %s\n");
                 }
-                uVar14 = param_1->entryCount;
-                uVar20 = (uint)uVar19 + 1;
-                uVar19 = (ulonglong)uVar20;
-              } while (uVar20 < uVar14);
+                uVar13 = netConstStringsAsset->entryCount;
+                uVar18 = (uint)uVar17 + 1;
+                uVar17 = (ulonglong)uVar18;
+              } while (uVar18 < uVar13);
             }
             s_netConstStringTotalCount =
-                 truncate_cast<unsigned_short,unsigned_int>(s_netConstStringTotalCount + uVar14);
-            NetConstStrings_GetTypeDevName(param_1->stringType);
+                 truncate_cast<unsigned_short,unsigned_int>(s_netConstStringTotalCount + uVar13);
+            NetConstStrings_GetTypeDevName(netConstStringsAsset->stringType);
             Com_Printf(0x10,"NetConstStrings: [%s] Checksum 0x%x\n");
             return true;
           }
-          NetConstStrings_GetTypeDevName(param_1->stringType);
-          pcVar15 = 
+          NetConstStrings_GetTypeDevName(netConstStringsAsset->stringType);
+          pcVar14 = 
           "\nNetConstStrings: [%s] Bit count overflow. Need to review message write code for type %i\n"
           ;
         }
         else {
-          NetConstStrings_GetTypeDevName(param_1->stringType);
-          pcVar15 = 
+          NetConstStrings_GetTypeDevName(netConstStringsAsset->stringType);
+          pcVar14 = 
           "\nNetConstStrings: [%s] Too many global strings (%d). Need to increase the total capacity (NCS_MAX_STRING_COUNT)\n"
           ;
         }
       }
       else {
-        NetConstStrings_GetTypeDevName(param_1->stringType);
-        pcVar15 = 
+        NetConstStrings_GetTypeDevName(netConstStringsAsset->stringType);
+        pcVar14 = 
         "\nNetConstStrings: [%s] Too many strings for this type (%d). Need to increase the total capacity (NCS_MAX_STRING_COUNT)\n"
         ;
       }
-      Com_PrintError(0xe,pcVar15);
+      Com_PrintError(0xe,pcVar14);
 LAB_140fcaebe:
-      NetConstStrings_DumpAllStringsOfType(param_1->stringType);
+      NetConstStrings_DumpAllStringsOfType(netConstStringsAsset->stringType);
       return false;
     }
-    lVar17 = lVar17 + -1;
+    lVar15 = lVar15 + -1;
   } while (*pcVar2 != '\0');
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\netconststrings\\netconststrings.cpp",
@@ -1824,7 +1828,7 @@ LAB_140fcaebe:
 
 // 140FC8C50  NetConstStrings_BuildStringMap_SortCompare  (netconststrings/netconststrings.cpp:1206)
 
-int __cdecl NetConstStrings_BuildStringMap_SortCompare(void *param_1,void *param_2)
+int __cdecl NetConstStrings_BuildStringMap_SortCompare(void *e0,void *e1)
 
 {
   undefined8 *puVar1;
@@ -1832,38 +1836,38 @@ int __cdecl NetConstStrings_BuildStringMap_SortCompare(void *param_1,void *param
   int iVar3;
   int iVar4;
   
-  if (param_1 == (void *)0x0) {
+  if (e0 == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\netconststrings\\netconststrings.cpp",
                        0x4ba,ASSERT_TYPE_ASSERT,"(asset0)","%s");
   }
-  if (*(longlong *)param_1 == 0) {
+  if (*(longlong *)e0 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\netconststrings\\netconststrings.cpp",
                        0x4bb,ASSERT_TYPE_ASSERT,"(asset0->netConstStrings)","%s");
   }
-  if (**(longlong **)param_1 == 0) {
+  if (**(longlong **)e0 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\netconststrings\\netconststrings.cpp",
                        0x4bc,ASSERT_TYPE_ASSERT,"(asset0->netConstStrings->name)","%s");
   }
-  if (param_2 == (void *)0x0) {
+  if (e1 == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\netconststrings\\netconststrings.cpp",
                        0x4bd,ASSERT_TYPE_ASSERT,"(asset1)","%s");
   }
-  if (*(longlong *)param_2 == 0) {
+  if (*(longlong *)e1 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\netconststrings\\netconststrings.cpp",
                        0x4be,ASSERT_TYPE_ASSERT,"(asset1->netConstStrings)","%s");
   }
-  if (**(longlong **)param_2 == 0) {
+  if (**(longlong **)e1 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\netconststrings\\netconststrings.cpp",
                        0x4bf,ASSERT_TYPE_ASSERT,"(asset1->netConstStrings->name)","%s");
   }
-  puVar1 = *(undefined8 **)param_1;
-  puVar2 = *(undefined8 **)param_2;
+  puVar1 = *(undefined8 **)e0;
+  puVar2 = *(undefined8 **)e1;
   iVar3 = *(int *)(puVar1 + 1);
   iVar4 = *(int *)(puVar2 + 1);
   if (iVar3 == iVar4) {
@@ -1920,21 +1924,21 @@ int __cdecl NetConstStrings_BuildStringMap_SortCompare(void *param_1,void *param
 void __cdecl NetConstStrings_BuildStringMap(void)
 
 {
-  NetConstStrings *pNVar1;
-  dvar_t *pdVar2;
-  bool bVar3;
+  NetConstStrings *netConstStringsAsset;
+  dvar_t *pdVar1;
+  bool bVar2;
+  int iVar3;
   int iVar4;
-  int iVar5;
-  XAssetHeader XVar6;
+  XAssetHeader XVar5;
   DB_AssetEntryPool *this;
-  NetConstStringType NVar7;
-  uint uVar8;
+  NetConstStringType NVar6;
+  uint uVar7;
+  NetConstStringType blockOffset;
+  uint *puVar8;
   NetConstStringType NVar9;
-  uint *puVar10;
-  NetConstStringType NVar11;
-  DB_AssetEntryFlags *pDVar12;
-  XAssetHeader *pXVar13;
-  uint *puVar14;
+  DB_AssetEntryFlags *pDVar10;
+  XAssetHeader *pXVar11;
+  uint *puVar12;
   undefined1 auStackY_5e8 [32];
   GetAllXAssetFunctor local_598;
   XAssetHeader local_578 [160];
@@ -1946,24 +1950,24 @@ void __cdecl NetConstStrings_BuildStringMap(void)
     Com_Printf(0x10,"NetConstStrings: Rebuilding the string map that was previously generated.\n");
     NetConstStrings_Clear();
   }
-  bVar3 = Com_GameMode_SupportsFeature(NET_CONST_STRING_NETWORK_DVARS);
-  iVar4 = NetConstStrings_GetDvarChecksum();
-  NVar11 = NETCONSTSTRINGTYPE_XMODEL;
-  iVar5 = iVar4;
-  if ((!bVar3) && (iVar5 = 0, iVar4 != 0)) {
+  bVar2 = Com_GameMode_SupportsFeature(NET_CONST_STRING_NETWORK_DVARS);
+  iVar3 = NetConstStrings_GetDvarChecksum();
+  NVar9 = NETCONSTSTRINGTYPE_XMODEL;
+  iVar4 = iVar3;
+  if ((!bVar2) && (iVar4 = 0, iVar3 != 0)) {
     NetConstStrings_GetDvarChecksum();
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\netconststrings\\netconststrings.cpp",
                        0x513,ASSERT_TYPE_ASSERT,"( NetConstStrings_GetDvarChecksum() ) == ( 0 )",
                        "%s == %s\n\t%i, %i");
   }
-  s_netConstStringChecksum = iVar5;
+  s_netConstStringChecksum = iVar4;
   Com_Printf(0x10,"NetConstStrings: [Dvars] Checksum 0x%x\n");
-  NVar7 = NVar11;
+  NVar6 = NVar9;
   do {
-    bVar3 = NetConstStrings_IsSupportedType(NVar7);
-    if (bVar3) {
-      if (NETCONSTSTRINGTYPE_VEHICLE_CAMO < NVar7) {
+    bVar2 = NetConstStrings_IsSupportedType(NVar6);
+    if (bVar2) {
+      if (NETCONSTSTRINGTYPE_VEHICLE_CAMO < NVar6) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\netconststrings\\netconststrings.cpp"
                            ,0x1cd,ASSERT_TYPE_ASSERT,
@@ -1973,53 +1977,53 @@ void __cdecl NetConstStrings_BuildStringMap(void)
                           );
       }
       Com_sprintf(local_78,0x40,"ncs_%s_%s");
-      XVar6 = DB_FindXAssetHeader(ASSET_TYPE_NET_CONST_STRINGS,local_78,0);
-      if (XVar6.physicsLibrary == (PhysicsLibrary *)0x0) {
+      XVar5 = DB_FindXAssetHeader(ASSET_TYPE_NET_CONST_STRINGS,local_78,0);
+      if (XVar5.physicsLibrary == (PhysicsLibrary *)0x0) {
         Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143f015c0);
       }
     }
-    NVar7 = NVar7 + NETCONSTSTRINGTYPE_MATERIAL;
-  } while (NVar7 < NETCONSTSTRINGTYPE_ASSET_COUNT);
+    NVar6 = NVar6 + NETCONSTSTRINGTYPE_MATERIAL;
+  } while (NVar6 < NETCONSTSTRINGTYPE_ASSET_COUNT);
   local_598.assets = local_578;
   local_598.type = ASSET_TYPE_NET_CONST_STRINGS;
   local_598.assetCount = NETCONSTSTRINGTYPE_XMODEL;
   local_598.maxCount = 0xa0;
   DB_LockHashRead();
   this = DB_GetAssetEntryPool();
-  pDVar12 = &s_assetManager.table.m_headEntries;
-  NVar7 = NVar11;
-  NVar9 = NVar11;
+  pDVar10 = &s_assetManager.table.m_headEntries;
+  NVar6 = NVar9;
+  blockOffset = NVar9;
   do {
     DB_AssetEntryPool::MutableForEachInBlock<GetAllXAssetFunctor>
-              (this,&s_assetManager.table.m_headEntries,(pDVar12->m_flags).m_data[0],NVar9,
+              (this,&s_assetManager.table.m_headEntries,(pDVar10->m_flags).m_data[0],blockOffset,
                &local_598);
-    NVar9 = NVar9 + 0x40;
-    NVar7 = NVar7 + NETCONSTSTRINGTYPE_MATERIAL;
-    pDVar12 = (DB_AssetEntryFlags *)((pDVar12->m_flags).m_data + 1);
-  } while (NVar7 < 0x1768);
+    blockOffset = blockOffset + 0x40;
+    NVar6 = NVar6 + NETCONSTSTRINGTYPE_MATERIAL;
+    pDVar10 = (DB_AssetEntryFlags *)((pDVar10->m_flags).m_data + 1);
+  } while (NVar6 < 0x1768);
   DB_UnlockHashRead();
-  iVar5 = local_598.assetCount;
+  iVar4 = local_598.assetCount;
   qsort(local_578,(ulonglong)(uint)local_598.assetCount,8,NetConstStrings_BuildStringMap_SortCompare
        );
-  if (iVar5 != NETCONSTSTRINGTYPE_XMODEL) {
-    pXVar13 = local_578;
-    NVar7 = NVar11;
+  if (iVar4 != NETCONSTSTRINGTYPE_XMODEL) {
+    pXVar11 = local_578;
+    NVar6 = NVar9;
     do {
-      pNVar1 = pXVar13->netConstStrings;
-      if (pNVar1 == (NetConstStrings *)0x0) {
+      netConstStringsAsset = pXVar11->netConstStrings;
+      if (netConstStringsAsset == (NetConstStrings *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\netconststrings\\netconststrings.cpp"
                            ,0x532,ASSERT_TYPE_ASSERT,"(ncs != nullptr)","%s");
       }
-      bVar3 = Com_FrontEndScene_IsActive();
-      if (bVar3) {
-        if (pNVar1 == (NetConstStrings *)0x0) {
+      bVar2 = Com_FrontEndScene_IsActive();
+      if (bVar2) {
+        if (netConstStringsAsset == (NetConstStrings *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\netconststrings\\netconststrings.cpp"
                              ,0x4ea,ASSERT_TYPE_ASSERT,"(netConstStringsAsset)","%s");
         }
-        if (pNVar1->sourceType != NETCONSTSTRINGSOURCE_COMMON) goto LAB_140fc8954;
-        if (NETCONSTSTRINGTYPE_VEHICLE_CAMO < pNVar1->stringType) {
+        if (netConstStringsAsset->sourceType != NETCONSTSTRINGSOURCE_COMMON) goto LAB_140fc8954;
+        if (NETCONSTSTRINGTYPE_VEHICLE_CAMO < netConstStringsAsset->stringType) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\netconststrings\\netconststrings.cpp"
                              ,0x1b0,ASSERT_TYPE_ASSERT,
@@ -2032,38 +2036,38 @@ void __cdecl NetConstStrings_BuildStringMap(void)
       }
       else {
 LAB_140fc8954:
-        bVar3 = NetConstStrings_ProcessNetConstStringMap(pNVar1);
-        if (!bVar3) {
+        bVar2 = NetConstStrings_ProcessNetConstStringMap(netConstStringsAsset);
+        if (!bVar2) {
           Com_PrintError(0xe,"NetConstStrings: Load Error: %s.\n");
           NetConstStrings_Clear();
           Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143f004a0);
           return;
         }
       }
-      NVar7 = NVar7 + NETCONSTSTRINGTYPE_MATERIAL;
-      pXVar13 = pXVar13 + 1;
-    } while (NVar7 < (uint)iVar5);
+      NVar6 = NVar6 + NETCONSTSTRINGTYPE_MATERIAL;
+      pXVar11 = pXVar11 + 1;
+    } while (NVar6 < (uint)iVar4);
   }
-  bVar3 = Com_GameMode_SupportsFeature(NET_CONST_STRING_CONFIG_STRINGS);
-  pdVar2 = DCONST_DVARBOOL_netconststrings_enforcement_override;
-  if (bVar3) {
+  bVar2 = Com_GameMode_SupportsFeature(NET_CONST_STRING_CONFIG_STRINGS);
+  pdVar1 = DCONST_DVARBOOL_netconststrings_enforcement_override;
+  if (bVar2) {
     if (DCONST_DVARBOOL_netconststrings_enforcement_override == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_netconststrings_enforcement_override);
-    if ((pdVar2->current).enabled == false) {
+    if ((pdVar1->current).enabled == false) {
       s_netConstStringsLoaded = true;
       return;
     }
   }
-  puVar10 = &s_netConstStringMaps[0].ncsBits;
-  puVar14 = S_NCS_RUNTIME_GROWTH_BIT_EXPANSION;
+  puVar8 = &s_netConstStringMaps[0].ncsBits;
+  puVar12 = S_NCS_RUNTIME_GROWTH_BIT_EXPANSION;
   do {
-    uVar8 = *puVar14;
-    if (uVar8 != 0) {
-      if (NVar11 == NETCONSTSTRINGTYPE_XCOMPOSITEMODEL) {
+    uVar7 = *puVar12;
+    if (uVar7 != 0) {
+      if (NVar9 == NETCONSTSTRINGTYPE_XCOMPOSITEMODEL) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\netconststrings\\netconststrings.cpp"
                            ,0x4df,ASSERT_TYPE_ASSERT,
@@ -2071,15 +2075,15 @@ LAB_140fc8954:
                            "%s\n\tXCompositeModels share the XModel NCS Map and shouldn\'t be accessed."
                           );
       }
-      if (uVar8 < *puVar10) {
-        uVar8 = *puVar10;
+      if (uVar7 < *puVar8) {
+        uVar7 = *puVar8;
       }
-      *puVar10 = uVar8;
+      *puVar8 = uVar7;
     }
-    NVar11 = NVar11 + NETCONSTSTRINGTYPE_MATERIAL;
-    puVar14 = puVar14 + 1;
-    puVar10 = puVar10 + 6;
-  } while (NVar11 < NETCONSTSTRINGTYPE_ASSET_COUNT);
+    NVar9 = NVar9 + NETCONSTSTRINGTYPE_MATERIAL;
+    puVar12 = puVar12 + 1;
+    puVar8 = puVar8 + 6;
+  } while (NVar9 < NETCONSTSTRINGTYPE_ASSET_COUNT);
   s_netConstStringsLoaded = true;
   return;
 }
@@ -2140,7 +2144,7 @@ uint __cdecl NetConstStrings_GetStringTotalCount(void)
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 /* WARNING: Enum "NetConstStringSource": Some values do not have unique names */
 
-uint __cdecl NetConstStrings_GetStringCountForType(NetConstStringType param_1)
+uint __cdecl NetConstStrings_GetStringCountForType(NetConstStringType stringType)
 
 {
   GameModeType GVar1;
@@ -2152,7 +2156,7 @@ uint __cdecl NetConstStrings_GetStringCountForType(NetConstStringType param_1)
                        "%s\n\tNet const strings should be loaded at all times when doing lookups, otherwise inconsistent results will occur."
                       );
   }
-  if (NETCONSTSTRINGTYPE_VEHICLE_CAMO < param_1) {
+  if (NETCONSTSTRINGTYPE_VEHICLE_CAMO < stringType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\netconststrings\\netconststrings.cpp",
                        0x566,ASSERT_TYPE_ASSERT,
@@ -2168,7 +2172,7 @@ uint __cdecl NetConstStrings_GetStringCountForType(NetConstStringType param_1)
                          "(Com_GameMode_GetActiveGameMode() == GameModeType::SP)",
                          "%s\n\tReview the list below if this were to change");
     }
-    if (NETCONSTSTRINGTYPE_VEHICLE_CAMO < param_1) {
+    if (NETCONSTSTRINGTYPE_VEHICLE_CAMO < stringType) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\netconststrings\\netconststrings.cpp"
                          ,0x2ae,ASSERT_TYPE_ASSERT,
@@ -2177,14 +2181,14 @@ uint __cdecl NetConstStrings_GetStringCountForType(NetConstStringType param_1)
                          "netConstStringType doesn\'t index ARRAY_COUNT( S_NCS_ALLOWED_IN_SP )\n\t%i not in [0, %i)"
                         );
     }
-    if (S_NCS_ALLOWED_IN_SP[param_1] == false) {
+    if (S_NCS_ALLOWED_IN_SP[stringType] == false) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\netconststrings\\netconststrings.cpp"
                          ,0x567,ASSERT_TYPE_ASSERT,"(NetConstStrings_IsSupportedType( stringType ))"
                          ,"%s");
     }
   }
-  if (param_1 == NETCONSTSTRINGTYPE_XCOMPOSITEMODEL) {
+  if (stringType == NETCONSTSTRINGTYPE_XCOMPOSITEMODEL) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\netconststrings\\netconststrings.cpp",
                        0x568,ASSERT_TYPE_ASSERT,
@@ -2192,7 +2196,7 @@ uint __cdecl NetConstStrings_GetStringCountForType(NetConstStringType param_1)
                        "%s\n\tXCompositeModels share the XModel NCS Map and shouldn\'t be accessed."
                       );
   }
-  return (uint)s_netConstStringMaps[(int)param_1].ncsCount;
+  return (uint)s_netConstStringMaps[(int)stringType].ncsCount;
 }
 
 
@@ -2203,7 +2207,7 @@ uint __cdecl NetConstStrings_GetStringCountForType(NetConstStringType param_1)
 /* WARNING: Enum "NetConstStringSource": Some values do not have unique names */
 
 bool __cdecl
-NetConstStringMap_GetStringAtIndex(NetConstStringType param_1,uint param_2,char **param_3)
+NetConstStringMap_GetStringAtIndex(NetConstStringType stringType,uint index,char **outStringValue)
 
 {
   NetConstStringMapList *pNVar1;
@@ -2218,14 +2222,14 @@ NetConstStringMap_GetStringAtIndex(NetConstStringType param_1,uint param_2,char 
                        "%s\n\tNet const strings should be loaded at all times when doing lookups, otherwise inconsistent results will occur between client and server."
                       );
   }
-  bVar3 = NetConstStrings_IsSupportedType(param_1);
+  bVar3 = NetConstStrings_IsSupportedType(stringType);
   if (!bVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\netconststrings\\netconststrings.cpp",
                        0x57e,ASSERT_TYPE_ASSERT,"(NetConstStrings_IsSupportedType( stringType ))",
                        "%s");
   }
-  if (param_1 == NETCONSTSTRINGTYPE_XCOMPOSITEMODEL) {
+  if (stringType == NETCONSTSTRINGTYPE_XCOMPOSITEMODEL) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\netconststrings\\netconststrings.cpp",
                        0x57f,ASSERT_TYPE_ASSERT,
@@ -2233,10 +2237,10 @@ NetConstStringMap_GetStringAtIndex(NetConstStringType param_1,uint param_2,char 
                        "%s\n\tXCompositeModels share the XModel NCS Map and shouldn\'t be accessed."
                       );
   }
-  pNVar1 = s_netConstStringMaps[(int)param_1].head;
+  pNVar1 = s_netConstStringMaps[(int)stringType].head;
   while( true ) {
     if (pNVar1 == (NetConstStringMapList *)0x0) {
-      *param_3 = (char *)0x0;
+      *outStringValue = (char *)0x0;
       return false;
     }
     pNVar2 = pNVar1->ncs;
@@ -2250,12 +2254,12 @@ NetConstStringMap_GetStringAtIndex(NetConstStringType param_1,uint param_2,char 
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\netconststrings\\netconststrings.cpp"
                          ,0x587,ASSERT_TYPE_ASSERT,"(netConstStringsEntry->stringList)","%s");
     }
-    if (param_2 < (uint)pNVar1->ncsOffset + pNVar2->entryCount) break;
+    if (index < (uint)pNVar1->ncsOffset + pNVar2->entryCount) break;
     pNVar1 = pNVar1->next;
   }
-  uVar4 = param_2 - pNVar1->ncsOffset;
+  uVar4 = index - pNVar1->ncsOffset;
   if (uVar4 < pNVar2->entryCount) {
-    *param_3 = pNVar2->stringList[uVar4];
+    *outStringValue = pNVar2->stringList[uVar4];
     return true;
   }
                     /* WARNING: Subroutine does not return */
@@ -2275,7 +2279,7 @@ NetConstStringMap_GetStringAtIndex(NetConstStringType param_1,uint param_2,char 
 
 bool __cdecl
 NetConstString_GetIndexForStringLegacy
-          (NetConstStringType param_1,char *param_2,uint param_3,uint *param_4)
+          (NetConstStringType stringType,char *string,uint offset,uint *out_index)
 
 {
   char *pcVar1;
@@ -2287,7 +2291,7 @@ NetConstString_GetIndexForStringLegacy
   longlong lVar7;
   NetConstStringMapList *pNVar8;
   
-  pNVar8 = s_netConstStringMaps[(int)param_1].head;
+  pNVar8 = s_netConstStringMaps[(int)stringType].head;
   do {
     if (pNVar8 == (NetConstStringMapList *)0x0) {
       return false;
@@ -2311,15 +2315,15 @@ NetConstString_GetIndexForStringLegacy
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
                              ASSERT_TYPE_SANITY,"( s0 )","%s");
         }
-        if (param_2 == (char *)0x0) {
+        if (string == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb6,
                              ASSERT_TYPE_SANITY,"( s1 )","%s");
         }
-        pcVar4 = param_2;
+        pcVar4 = string;
         lVar7 = 0x7fffffff;
         while( true ) {
-          pcVar1 = pcVar4 + ((longlong)pNVar3->stringList[uVar6] - (longlong)param_2);
+          pcVar1 = pcVar4 + ((longlong)pNVar3->stringList[uVar6] - (longlong)string);
           cVar2 = *pcVar4;
           pcVar4 = pcVar4 + 1;
           if (lVar7 == 0) goto LAB_140fc837e;
@@ -2327,11 +2331,11 @@ NetConstString_GetIndexForStringLegacy
           lVar7 = lVar7 + -1;
           if (*pcVar1 == '\0') {
 LAB_140fc837e:
-            *param_4 = param_3;
+            *out_index = offset;
             return true;
           }
         }
-        param_3 = param_3 + 1;
+        offset = offset + 1;
         uVar5 = (int)uVar6 + 1;
         uVar6 = (ulonglong)uVar5;
       } while (uVar5 < pNVar3->entryCount);
@@ -2348,7 +2352,7 @@ LAB_140fc837e:
 
 bool __cdecl
 NetConstString_GetIndexForString
-          (NetConstStringType param_1,char *param_2,uint param_3,uint *param_4)
+          (NetConstStringType stringType,char *string,uint offset,uint *out_index)
 
 {
   char *pcVar1;
@@ -2367,14 +2371,14 @@ NetConstString_GetIndexForString
                        "%s\n\tNet const strings should be loaded at all times when doing lookups, otherwise inconsistent results will occur."
                       );
   }
-  bVar3 = NetConstStrings_IsSupportedType(param_1);
+  bVar3 = NetConstStrings_IsSupportedType(stringType);
   if (!bVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\netconststrings\\netconststrings.cpp",
                        0x5c0,ASSERT_TYPE_ASSERT,"(NetConstStrings_IsSupportedType( stringType ))",
                        "%s");
   }
-  if (param_1 == NETCONSTSTRINGTYPE_XCOMPOSITEMODEL) {
+  if (stringType == NETCONSTSTRINGTYPE_XCOMPOSITEMODEL) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\netconststrings\\netconststrings.cpp",
                        0x5c1,ASSERT_TYPE_ASSERT,
@@ -2382,11 +2386,11 @@ NetConstString_GetIndexForString
                        "%s\n\tXCompositeModels share the XModel NCS Map and shouldn\'t be accessed."
                       );
   }
-  local_38.m_type = param_1;
-  local_38.m_name = param_2;
+  local_38.m_type = stringType;
+  local_38.m_name = string;
   bVar3 = NetConstStringsLookup::FindString(&s_netConstStringLookupTable,&local_38,local_res8);
   if (!bVar3) {
-    bVar3 = NetConstString_GetIndexForStringLegacy(param_1,param_2,param_3,param_4);
+    bVar3 = NetConstString_GetIndexForStringLegacy(stringType,string,offset,out_index);
     if (!bVar3) {
       return false;
     }
@@ -2396,7 +2400,7 @@ NetConstString_GetIndexForString
                        "(!NetConstString_GetIndexForStringLegacy( stringType, string, offset, out_index ))"
                        ,"%s");
   }
-  bVar3 = NetConstStringMap_GetStringAtIndex(param_1,(uint)local_res8[0],&local_res10);
+  bVar3 = NetConstStringMap_GetStringAtIndex(stringType,(uint)local_res8[0],&local_res10);
   if (!bVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\netconststrings\\netconststrings.cpp",
@@ -2409,15 +2413,15 @@ NetConstString_GetIndexForString
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
   }
-  if (param_2 == (char *)0x0) {
+  if (string == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb6,
                        ASSERT_TYPE_SANITY,"( s1 )","%s");
   }
-  pcVar4 = param_2;
+  pcVar4 = string;
   lVar5 = 0x7fffffff;
   do {
-    pcVar1 = pcVar4 + ((longlong)local_res10 - (longlong)param_2);
+    pcVar1 = pcVar4 + ((longlong)local_res10 - (longlong)string);
     cVar2 = *pcVar4;
     pcVar4 = pcVar4 + 1;
     if (lVar5 == 0) break;
@@ -2429,7 +2433,7 @@ NetConstString_GetIndexForString
     }
     lVar5 = lVar5 + -1;
   } while (*pcVar1 != '\0');
-  bVar3 = NetConstString_GetIndexForStringLegacy(param_1,param_2,param_3,param_4);
+  bVar3 = NetConstString_GetIndexForStringLegacy(stringType,string,offset,out_index);
   if (!bVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\netconststrings\\netconststrings.cpp",
@@ -2437,8 +2441,8 @@ NetConstString_GetIndexForString
                        "(NetConstString_GetIndexForStringLegacy( stringType, string, offset, out_index ))"
                        ,"%s");
   }
-  if (*param_4 == local_res8[0] + param_3) {
-    *param_4 = local_res8[0] + param_3;
+  if (*out_index == local_res8[0] + offset) {
+    *out_index = local_res8[0] + offset;
     return true;
   }
                     /* WARNING: Subroutine does not return */
@@ -2452,13 +2456,12 @@ NetConstString_GetIndexForString
 
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 
-bool __cdecl
-NetConstStrings_GetIndexFromName(NetConstStringType param_1,char *param_2,uint *param_3)
+bool __cdecl NetConstStrings_GetIndexFromName(NetConstStringType type,char *name,uint *outIndex)
 
 {
   bool bVar1;
   
-  bVar1 = NetConstString_GetIndexForString(param_1,param_2,0,param_3);
+  bVar1 = NetConstString_GetIndexForString(type,name,0,outIndex);
   return bVar1;
 }
 
@@ -2468,12 +2471,12 @@ NetConstStrings_GetIndexFromName(NetConstStringType param_1,char *param_2,uint *
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 
 bool __cdecl
-NetConstStrings_GetIndexPlusOneFromName(NetConstStringType param_1,char *param_2,uint *param_3)
+NetConstStrings_GetIndexPlusOneFromName(NetConstStringType type,char *name,uint *outIndex)
 
 {
   bool bVar1;
   
-  bVar1 = NetConstString_GetIndexForString(param_1,param_2,1,param_3);
+  bVar1 = NetConstString_GetIndexForString(type,name,1,outIndex);
   return bVar1;
 }
 
@@ -2484,8 +2487,7 @@ NetConstStrings_GetIndexPlusOneFromName(NetConstStringType param_1,char *param_2
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 /* WARNING: Enum "NetConstStringSource": Some values do not have unique names */
 
-bool __cdecl
-NetConstStrings_GetNameFromIndex(NetConstStringType param_1,uint param_2,char **param_3)
+bool __cdecl NetConstStrings_GetNameFromIndex(NetConstStringType type,uint index,char **outName)
 
 {
   NetConstStringMapList *pNVar1;
@@ -2500,14 +2502,14 @@ NetConstStrings_GetNameFromIndex(NetConstStringType param_1,uint param_2,char **
                        "%s\n\tNet const strings should be loaded at all times when doing lookups, otherwise inconsistent results will occur between client and server."
                       );
   }
-  bVar3 = NetConstStrings_IsSupportedType(param_1);
+  bVar3 = NetConstStrings_IsSupportedType(type);
   if (!bVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\netconststrings\\netconststrings.cpp",
                        0x57e,ASSERT_TYPE_ASSERT,"(NetConstStrings_IsSupportedType( stringType ))",
                        "%s");
   }
-  if (param_1 == NETCONSTSTRINGTYPE_XCOMPOSITEMODEL) {
+  if (type == NETCONSTSTRINGTYPE_XCOMPOSITEMODEL) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\netconststrings\\netconststrings.cpp",
                        0x57f,ASSERT_TYPE_ASSERT,
@@ -2515,10 +2517,10 @@ NetConstStrings_GetNameFromIndex(NetConstStringType param_1,uint param_2,char **
                        "%s\n\tXCompositeModels share the XModel NCS Map and shouldn\'t be accessed."
                       );
   }
-  pNVar1 = s_netConstStringMaps[(int)param_1].head;
+  pNVar1 = s_netConstStringMaps[(int)type].head;
   while( true ) {
     if (pNVar1 == (NetConstStringMapList *)0x0) {
-      *param_3 = (char *)0x0;
+      *outName = (char *)0x0;
       return false;
     }
     pNVar2 = pNVar1->ncs;
@@ -2532,12 +2534,12 @@ NetConstStrings_GetNameFromIndex(NetConstStringType param_1,uint param_2,char **
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\netconststrings\\netconststrings.cpp"
                          ,0x587,ASSERT_TYPE_ASSERT,"(netConstStringsEntry->stringList)","%s");
     }
-    if (param_2 < (uint)pNVar1->ncsOffset + pNVar2->entryCount) break;
+    if (index < (uint)pNVar1->ncsOffset + pNVar2->entryCount) break;
     pNVar1 = pNVar1->next;
   }
-  uVar4 = param_2 - pNVar1->ncsOffset;
+  uVar4 = index - pNVar1->ncsOffset;
   if (uVar4 < pNVar2->entryCount) {
-    *param_3 = pNVar2->stringList[uVar4];
+    *outName = pNVar2->stringList[uVar4];
     return true;
   }
                     /* WARNING: Subroutine does not return */
@@ -2555,17 +2557,17 @@ NetConstStrings_GetNameFromIndex(NetConstStringType param_1,uint param_2,char **
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 
 bool __cdecl
-NetConstStrings_GetNameFromIndexPlusOne(NetConstStringType param_1,uint param_2,char **param_3)
+NetConstStrings_GetNameFromIndexPlusOne(NetConstStringType type,uint index,char **outName)
 
 {
   bool bVar1;
   
-  if (param_2 == 0) {
+  if (index == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\netconststrings\\netconststrings.cpp",
                        0x5f3,ASSERT_TYPE_ASSERT,"(index != 0)","%s");
   }
-  bVar1 = NetConstStringMap_GetStringAtIndex(param_1,param_2 - 1,param_3);
+  bVar1 = NetConstStringMap_GetStringAtIndex(type,index - 1,outName);
   return bVar1;
 }
 
@@ -2577,7 +2579,7 @@ NetConstStrings_GetNameFromIndexPlusOne(NetConstStringType param_1,uint param_2,
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 /* WARNING: Enum "NetConstStringSource": Some values do not have unique names */
 
-uint __cdecl NetConstStrings_GetCountForType(NetConstStringType param_1)
+uint __cdecl NetConstStrings_GetCountForType(NetConstStringType type)
 
 {
   GameModeType GVar1;
@@ -2589,7 +2591,7 @@ uint __cdecl NetConstStrings_GetCountForType(NetConstStringType param_1)
                        "%s\n\tNet const strings should be loaded at all times when doing lookups, otherwise inconsistent results will occur."
                       );
   }
-  if (NETCONSTSTRINGTYPE_VEHICLE_CAMO < param_1) {
+  if (NETCONSTSTRINGTYPE_VEHICLE_CAMO < type) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\netconststrings\\netconststrings.cpp",
                        0x566,ASSERT_TYPE_ASSERT,
@@ -2605,7 +2607,7 @@ uint __cdecl NetConstStrings_GetCountForType(NetConstStringType param_1)
                          "(Com_GameMode_GetActiveGameMode() == GameModeType::SP)",
                          "%s\n\tReview the list below if this were to change");
     }
-    if (NETCONSTSTRINGTYPE_VEHICLE_CAMO < param_1) {
+    if (NETCONSTSTRINGTYPE_VEHICLE_CAMO < type) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\netconststrings\\netconststrings.cpp"
                          ,0x2ae,ASSERT_TYPE_ASSERT,
@@ -2614,14 +2616,14 @@ uint __cdecl NetConstStrings_GetCountForType(NetConstStringType param_1)
                          "netConstStringType doesn\'t index ARRAY_COUNT( S_NCS_ALLOWED_IN_SP )\n\t%i not in [0, %i)"
                         );
     }
-    if (S_NCS_ALLOWED_IN_SP[param_1] == false) {
+    if (S_NCS_ALLOWED_IN_SP[type] == false) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\netconststrings\\netconststrings.cpp"
                          ,0x567,ASSERT_TYPE_ASSERT,"(NetConstStrings_IsSupportedType( stringType ))"
                          ,"%s");
     }
   }
-  if (param_1 == NETCONSTSTRINGTYPE_XCOMPOSITEMODEL) {
+  if (type == NETCONSTSTRINGTYPE_XCOMPOSITEMODEL) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\netconststrings\\netconststrings.cpp",
                        0x568,ASSERT_TYPE_ASSERT,
@@ -2629,7 +2631,7 @@ uint __cdecl NetConstStrings_GetCountForType(NetConstStringType param_1)
                        "%s\n\tXCompositeModels share the XModel NCS Map and shouldn\'t be accessed."
                       );
   }
-  return (uint)s_netConstStringMaps[(int)param_1].ncsCount;
+  return (uint)s_netConstStringMaps[(int)type].ncsCount;
 }
 
 
@@ -2639,7 +2641,7 @@ uint __cdecl NetConstStrings_GetCountForType(NetConstStringType param_1)
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 /* WARNING: Enum "NetConstStringSource": Some values do not have unique names */
 
-uint __cdecl NetConstStrings_GetBitsNeededForType(NetConstStringType param_1)
+uint __cdecl NetConstStrings_GetBitsNeededForType(NetConstStringType type)
 
 {
   bool bVar1;
@@ -2651,21 +2653,21 @@ uint __cdecl NetConstStrings_GetBitsNeededForType(NetConstStringType param_1)
                        "%s\n\tNet const strings should be loaded at all times when doing lookups, otherwise inconsistent results will occur."
                       );
   }
-  if (NETCONSTSTRINGTYPE_VEHICLE_CAMO < param_1) {
+  if (NETCONSTSTRINGTYPE_VEHICLE_CAMO < type) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\netconststrings\\netconststrings.cpp",
                        0x571,ASSERT_TYPE_ASSERT,
                        "(unsigned)( stringType ) < (unsigned)( NETCONSTSTRINGTYPE_COUNT )",
                        "stringType doesn\'t index NETCONSTSTRINGTYPE_COUNT\n\t%i not in [0, %i)");
   }
-  bVar1 = NetConstStrings_IsSupportedType(param_1);
+  bVar1 = NetConstStrings_IsSupportedType(type);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\netconststrings\\netconststrings.cpp",
                        0x572,ASSERT_TYPE_ASSERT,"(NetConstStrings_IsSupportedType( stringType ))",
                        "%s");
   }
-  if (param_1 == NETCONSTSTRINGTYPE_XCOMPOSITEMODEL) {
+  if (type == NETCONSTSTRINGTYPE_XCOMPOSITEMODEL) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\netconststrings\\netconststrings.cpp",
                        0x573,ASSERT_TYPE_ASSERT,
@@ -2673,7 +2675,7 @@ uint __cdecl NetConstStrings_GetBitsNeededForType(NetConstStringType param_1)
                        "%s\n\tXCompositeModels share the XModel NCS Map and shouldn\'t be accessed."
                       );
   }
-  return s_netConstStringMaps[(int)param_1].ncsBits;
+  return s_netConstStringMaps[(int)type].ncsBits;
 }
 
 
@@ -2681,12 +2683,14 @@ uint __cdecl NetConstStrings_GetBitsNeededForType(NetConstStringType param_1)
 
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 
-int __cdecl NetConstStrings_GetSpaceshipTargetIndex(char *param_1,uint *param_2)
+int __cdecl
+NetConstStrings_GetSpaceshipTargetIndex(char *spaceshipTargetName,uint *spaceshipTargetIndex)
 
 {
   bool bVar1;
   
-  bVar1 = NetConstString_GetIndexForString(NETCONSTSTRINGTYPE_SPACESHIPTARGET,param_1,0,param_2);
+  bVar1 = NetConstString_GetIndexForString
+                    (NETCONSTSTRINGTYPE_SPACESHIPTARGET,spaceshipTargetName,0,spaceshipTargetIndex);
   return (int)bVar1;
 }
 
@@ -2695,12 +2699,13 @@ int __cdecl NetConstStrings_GetSpaceshipTargetIndex(char *param_1,uint *param_2)
 
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 
-int __cdecl NetConstStrings_GetAccessoryIndex(char *param_1,uint *param_2)
+int __cdecl NetConstStrings_GetAccessoryIndex(char *accessoryName,uint *outAccessoryIndex)
 
 {
   bool bVar1;
   
-  bVar1 = NetConstString_GetIndexForString(NETCONSTSTRINGTYPE_ACCESSORY,param_1,0,param_2);
+  bVar1 = NetConstString_GetIndexForString
+                    (NETCONSTSTRINGTYPE_ACCESSORY,accessoryName,0,outAccessoryIndex);
   return (int)bVar1;
 }
 
@@ -2709,17 +2714,18 @@ int __cdecl NetConstStrings_GetAccessoryIndex(char *param_1,uint *param_2)
 
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 
-int __cdecl NetConstStrings_GetAccessoryName(uint param_1,char **param_2)
+int __cdecl NetConstStrings_GetAccessoryName(uint accessoryIndex,char **outAccessoryName)
 
 {
   bool bVar1;
   
-  if (param_2 == (char **)0x0) {
+  if (outAccessoryName == (char **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\netconststrings\\netconststrings.cpp",
                        0x612,ASSERT_TYPE_ASSERT,"(outAccessoryName)","%s");
   }
-  bVar1 = NetConstStringMap_GetStringAtIndex(NETCONSTSTRINGTYPE_ACCESSORY,param_1,param_2);
+  bVar1 = NetConstStringMap_GetStringAtIndex
+                    (NETCONSTSTRINGTYPE_ACCESSORY,accessoryIndex,outAccessoryName);
   return (int)bVar1;
 }
 
@@ -2728,12 +2734,13 @@ int __cdecl NetConstStrings_GetAccessoryName(uint param_1,char **param_2)
 
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 
-int __cdecl NetConstStrings_GetExecutionIndex(char *param_1,uint *param_2)
+int __cdecl NetConstStrings_GetExecutionIndex(char *executionName,uint *outExecutionIndex)
 
 {
   bool bVar1;
   
-  bVar1 = NetConstString_GetIndexForString(NETCONSTSTRINGTYPE_EXECUTION,param_1,0,param_2);
+  bVar1 = NetConstString_GetIndexForString
+                    (NETCONSTSTRINGTYPE_EXECUTION,executionName,0,outExecutionIndex);
   return (int)bVar1;
 }
 
@@ -2742,12 +2749,12 @@ int __cdecl NetConstStrings_GetExecutionIndex(char *param_1,uint *param_2)
 
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 
-int __cdecl NetConstStrings_GetLuiStringIndex(char *param_1,uint *param_2)
+int __cdecl NetConstStrings_GetLuiStringIndex(char *luiString,uint *luiStringIndex)
 
 {
   bool bVar1;
   
-  bVar1 = NetConstString_GetIndexForString(NETCONSTSTRINGTYPE_LUI,param_1,0,param_2);
+  bVar1 = NetConstString_GetIndexForString(NETCONSTSTRINGTYPE_LUI,luiString,0,luiStringIndex);
   return (int)bVar1;
 }
 
@@ -2756,19 +2763,19 @@ int __cdecl NetConstStrings_GetLuiStringIndex(char *param_1,uint *param_2)
 
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 
-int __cdecl NetConstStrings_GetLuiStringName(uint param_1,char **param_2)
+int __cdecl NetConstStrings_GetLuiStringName(uint luiStringIndex,char **outLuiString)
 
 {
   bool bVar1;
   
-  if (param_2 == (char **)0x0) {
+  if (outLuiString == (char **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\netconststrings\\netconststrings.cpp",
                        0x625,ASSERT_TYPE_ASSERT,"(outLuiString)","%s");
   }
-  bVar1 = NetConstStringMap_GetStringAtIndex(NETCONSTSTRINGTYPE_LUI,param_1,param_2);
+  bVar1 = NetConstStringMap_GetStringAtIndex(NETCONSTSTRINGTYPE_LUI,luiStringIndex,outLuiString);
   if (!bVar1) {
-    *param_2 = (char *)0x0;
+    *outLuiString = (char *)0x0;
     return 0;
   }
   return 1;
@@ -2793,12 +2800,13 @@ uint __cdecl NetConstStrings_GetLuiStringCount(void)
 
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 
-bool __cdecl NetConstStrings_GetClientTagIndex(char *param_1,uint *param_2)
+bool __cdecl NetConstStrings_GetClientTagIndex(char *clientTagName,uint *clientTagIndex)
 
 {
   bool bVar1;
   
-  bVar1 = NetConstString_GetIndexForString(NETCONSTSTRINGTYPE_CLIENT_TAGS,param_1,0,param_2);
+  bVar1 = NetConstString_GetIndexForString
+                    (NETCONSTSTRINGTYPE_CLIENT_TAGS,clientTagName,0,clientTagIndex);
   return bVar1;
 }
 
@@ -2807,17 +2815,18 @@ bool __cdecl NetConstStrings_GetClientTagIndex(char *param_1,uint *param_2)
 
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 
-bool __cdecl NetConstStrings_GetClientTagName(uint param_1,char **param_2)
+bool __cdecl NetConstStrings_GetClientTagName(uint clientTagIndex,char **outClientTagName)
 
 {
   bool bVar1;
   
-  if (param_2 == (char **)0x0) {
+  if (outClientTagName == (char **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\netconststrings\\netconststrings.cpp",
                        0x643,ASSERT_TYPE_ASSERT,"(outClientTagName)","%s");
   }
-  bVar1 = NetConstStringMap_GetStringAtIndex(NETCONSTSTRINGTYPE_CLIENT_TAGS,param_1,param_2);
+  bVar1 = NetConstStringMap_GetStringAtIndex
+                    (NETCONSTSTRINGTYPE_CLIENT_TAGS,clientTagIndex,outClientTagName);
   return bVar1;
 }
 
@@ -2828,7 +2837,7 @@ bool __cdecl NetConstStrings_GetClientTagName(uint param_1,char **param_2)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 
-bool __cdecl NetConstStrings_GetVisionSetIndex(char *param_1,uint *param_2)
+bool __cdecl NetConstStrings_GetVisionSetIndex(char *visionSetName,uint *outVisionSetIndex)
 
 {
   bool bVar1;
@@ -2838,7 +2847,8 @@ bool __cdecl NetConstStrings_GetVisionSetIndex(char *param_1,uint *param_2)
   
   local_18 = __security_cookie ^ (ulonglong)auStack_78;
   Com_sprintf(local_58,0x40,"vision/%s.vision");
-  bVar1 = NetConstString_GetIndexForString(NETCONSTSTRINGTYPE_VISIONSET,local_58,1,param_2);
+  bVar1 = NetConstString_GetIndexForString
+                    (NETCONSTSTRINGTYPE_VISIONSET,local_58,1,outVisionSetIndex);
   return bVar1;
 }
 
@@ -2847,22 +2857,23 @@ bool __cdecl NetConstStrings_GetVisionSetIndex(char *param_1,uint *param_2)
 
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 
-bool __cdecl NetConstStrings_GetVisionSetName(uint param_1,char **param_2)
+bool __cdecl NetConstStrings_GetVisionSetName(uint visionSetIndex,char **outVisionSetName)
 
 {
   bool bVar1;
   
-  if (param_2 == (char **)0x0) {
+  if (outVisionSetName == (char **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\netconststrings\\netconststrings.cpp",
                        0x653,ASSERT_TYPE_ASSERT,"(outVisionSetName)","%s");
   }
-  if (param_1 == 0) {
+  if (visionSetIndex == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\netconststrings\\netconststrings.cpp",
                        0x654,ASSERT_TYPE_ASSERT,"(visionSetIndex != 0)","%s");
   }
-  bVar1 = NetConstStringMap_GetStringAtIndex(NETCONSTSTRINGTYPE_VISIONSET,param_1 - 1,param_2);
+  bVar1 = NetConstStringMap_GetStringAtIndex
+                    (NETCONSTSTRINGTYPE_VISIONSET,visionSetIndex - 1,outVisionSetName);
   return bVar1;
 }
 
@@ -2885,12 +2896,12 @@ uint __cdecl NetConstStrings_GetVisionSetStringCount(void)
 
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 
-bool __cdecl NetConstStrings_GetAtrIndex(char *param_1,uint *param_2)
+bool __cdecl NetConstStrings_GetAtrIndex(char *atrName,uint *outAtrIndex)
 
 {
   bool bVar1;
   
-  bVar1 = NetConstString_GetIndexForString(NETCONSTSTRINGTYPE_ATR,param_1,0,param_2);
+  bVar1 = NetConstString_GetIndexForString(NETCONSTSTRINGTYPE_ATR,atrName,0,outAtrIndex);
   return bVar1;
 }
 
@@ -2899,17 +2910,17 @@ bool __cdecl NetConstStrings_GetAtrIndex(char *param_1,uint *param_2)
 
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 
-bool __cdecl NetConstStrings_GetAtrName(uint param_1,char **param_2)
+bool __cdecl NetConstStrings_GetAtrName(uint atrIndex,char **outAtrName)
 
 {
   bool bVar1;
   
-  if (param_2 == (char **)0x0) {
+  if (outAtrName == (char **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\netconststrings\\netconststrings.cpp",
                        0x667,ASSERT_TYPE_ASSERT,"(outAtrName)","%s");
   }
-  bVar1 = NetConstStringMap_GetStringAtIndex(NETCONSTSTRINGTYPE_ATR,param_1,param_2);
+  bVar1 = NetConstStringMap_GetStringAtIndex(NETCONSTSTRINGTYPE_ATR,atrIndex,outAtrName);
   return bVar1;
 }
 
@@ -2918,12 +2929,12 @@ bool __cdecl NetConstStrings_GetAtrName(uint param_1,char **param_2)
 
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 
-bool __cdecl NetConstStrings_GetClientCharacterIndex(char *param_1,uint *param_2)
+bool __cdecl NetConstStrings_GetClientCharacterIndex(char *name,uint *outIndex)
 
 {
   bool bVar1;
   
-  bVar1 = NetConstString_GetIndexForString(NETCONSTSTRINGTYPE_CLIENTCHARACTER,param_1,0,param_2);
+  bVar1 = NetConstString_GetIndexForString(NETCONSTSTRINGTYPE_CLIENTCHARACTER,name,0,outIndex);
   return bVar1;
 }
 
@@ -2932,17 +2943,17 @@ bool __cdecl NetConstStrings_GetClientCharacterIndex(char *param_1,uint *param_2
 
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 
-bool __cdecl NetConstStrings_GetClientCharacterName(uint param_1,char **param_2)
+bool __cdecl NetConstStrings_GetClientCharacterName(uint index,char **outName)
 
 {
   bool bVar1;
   
-  if (param_2 == (char **)0x0) {
+  if (outName == (char **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\netconststrings\\netconststrings.cpp",
                        0x674,ASSERT_TYPE_ASSERT,"(outName)","%s");
   }
-  bVar1 = NetConstStringMap_GetStringAtIndex(NETCONSTSTRINGTYPE_CLIENTCHARACTER,param_1,param_2);
+  bVar1 = NetConstStringMap_GetStringAtIndex(NETCONSTSTRINGTYPE_CLIENTCHARACTER,index,outName);
   return bVar1;
 }
 
@@ -2951,12 +2962,12 @@ bool __cdecl NetConstStrings_GetClientCharacterName(uint param_1,char **param_2)
 
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 
-bool __cdecl NetConstStrings_GetXAnimCurveIndex(char *param_1,uint *param_2)
+bool __cdecl NetConstStrings_GetXAnimCurveIndex(char *name,uint *outIndex)
 
 {
   bool bVar1;
   
-  bVar1 = NetConstString_GetIndexForString(NETCONSTSTRINGTYPE_XANIMCURVE,param_1,0,param_2);
+  bVar1 = NetConstString_GetIndexForString(NETCONSTSTRINGTYPE_XANIMCURVE,name,0,outIndex);
   return bVar1;
 }
 
@@ -2965,17 +2976,17 @@ bool __cdecl NetConstStrings_GetXAnimCurveIndex(char *param_1,uint *param_2)
 
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 
-bool __cdecl NetConstStrings_GetXAnimCurveName(uint param_1,char **param_2)
+bool __cdecl NetConstStrings_GetXAnimCurveName(uint index,char **outName)
 
 {
   bool bVar1;
   
-  if (param_2 == (char **)0x0) {
+  if (outName == (char **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\netconststrings\\netconststrings.cpp",
                        0x681,ASSERT_TYPE_ASSERT,"(outName)","%s");
   }
-  bVar1 = NetConstStringMap_GetStringAtIndex(NETCONSTSTRINGTYPE_XANIMCURVE,param_1,param_2);
+  bVar1 = NetConstStringMap_GetStringAtIndex(NETCONSTSTRINGTYPE_XANIMCURVE,index,outName);
   return bVar1;
 }
 
@@ -3008,10 +3019,10 @@ bool __cdecl NetConstStrings_IsPrecacheAllowed(void)
 
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 
-void __cdecl NetConstStrings_ReportMissingString(NetConstStringType param_1,char *param_2)
+void __cdecl NetConstStrings_ReportMissingString(NetConstStringType type,char *string)
 
 {
-  if (NETCONSTSTRINGTYPE_VEHICLE_CAMO < param_1) {
+  if (NETCONSTSTRINGTYPE_VEHICLE_CAMO < type) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\netconststrings\\netconststrings.cpp",
                        0x1b0,ASSERT_TYPE_ASSERT,

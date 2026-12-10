@@ -4,36 +4,36 @@
 
 void __cdecl
 TextureAtlas_GetCoords_ByIndex_Pow2
-          (uint param_1,uint param_2,uint param_3,float *param_4,float *param_5,float *param_6,
-          float *param_7)
+          (uint tileIndex,uint tilesWidePow2,uint tilesHighPow2,float *s0,float *ds,float *t0,
+          float *dt)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (param_2 == 0) {
+  if (tilesWidePow2 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\textureatlas.cpp",0x17,
                        ASSERT_TYPE_ASSERT,"(tilesWidePow2 > 0)","%s");
   }
-  if (param_3 == 0) {
+  if (tilesHighPow2 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\textureatlas.cpp",0x18,
                        ASSERT_TYPE_ASSERT,"(tilesHighPow2 > 0)","%s");
   }
-  if ((param_2 & param_2 - 1) != 0) {
+  if ((tilesWidePow2 & tilesWidePow2 - 1) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\textureatlas.cpp",0x19,
                        ASSERT_TYPE_ASSERT,"(IsPowerOf2( tilesWidePow2 ))","%s");
   }
-  if ((param_3 & param_3 - 1) != 0) {
+  if ((tilesHighPow2 & tilesHighPow2 - 1) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\textureatlas.cpp",0x1a,
                        ASSERT_TYPE_ASSERT,"(IsPowerOf2( tilesHighPow2 ))","%s");
   }
-  uVar1 = 1 << ((byte)param_2 & 0x1f);
-  uVar2 = 1 << ((byte)param_3 & 0x1f);
-  if (uVar2 * uVar1 <= param_1) {
+  uVar1 = 1 << ((byte)tilesWidePow2 & 0x1f);
+  uVar2 = 1 << ((byte)tilesHighPow2 & 0x1f);
+  if (uVar2 * uVar1 <= tileIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\textureatlas.cpp",0x1b,
                        ASSERT_TYPE_ASSERT,
@@ -42,10 +42,10 @@ TextureAtlas_GetCoords_ByIndex_Pow2
                        "tileIndex doesn\'t index ( 1 << tilesWidePow2 ) * ( 1 << tilesHighPow2 )\n\t%i not in [0, %i)"
                       );
   }
-  *param_5 = 1.0 / (float)uVar1;
-  *param_7 = 1.0 / (float)uVar2;
-  *param_4 = (float)(param_2 - 1 & param_1) * *param_5;
-  *param_6 = (float)((ulonglong)param_1 / (ulonglong)param_2) * *param_7;
+  *ds = 1.0 / (float)uVar1;
+  *dt = 1.0 / (float)uVar2;
+  *s0 = (float)(tilesWidePow2 - 1 & tileIndex) * *ds;
+  *t0 = (float)((ulonglong)tileIndex / (ulonglong)tilesWidePow2) * *dt;
   return;
 }
 
@@ -54,31 +54,30 @@ TextureAtlas_GetCoords_ByIndex_Pow2
 
 void __cdecl
 TextureAtlas_GetCoords_ByIndex
-          (uint param_1,uint param_2,uint param_3,float *param_4,float *param_5,float *param_6,
-          float *param_7)
+          (uint tileIndex,uint tilesWide,uint tilesHigh,float *s0,float *ds,float *t0,float *dt)
 
 {
-  if (param_2 == 0) {
+  if (tilesWide == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\textureatlas.cpp",0x28,
                        ASSERT_TYPE_ASSERT,"(tilesWide > 0)","%s");
   }
-  if (param_3 == 0) {
+  if (tilesHigh == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\textureatlas.cpp",0x29,
                        ASSERT_TYPE_ASSERT,"(tilesHigh > 0)","%s");
   }
-  if (param_2 * param_3 <= param_1) {
+  if (tilesWide * tilesHigh <= tileIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\textureatlas.cpp",0x2a,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( tileIndex ) < (unsigned)( tilesWide * tilesHigh )",
                        "tileIndex doesn\'t index tilesWide * tilesHigh\n\t%i not in [0, %i)");
   }
-  *param_5 = 1.0 / (float)param_2;
-  *param_7 = 1.0 / (float)param_3;
-  *param_4 = (float)((ulonglong)param_1 % (ulonglong)param_2) * *param_5;
-  *param_6 = (float)((ulonglong)param_1 / (ulonglong)param_2) * *param_7;
+  *ds = 1.0 / (float)tilesWide;
+  *dt = 1.0 / (float)tilesHigh;
+  *s0 = (float)((ulonglong)tileIndex % (ulonglong)tilesWide) * *ds;
+  *t0 = (float)((ulonglong)tileIndex / (ulonglong)tilesWide) * *dt;
   return;
 }
 
@@ -87,46 +86,46 @@ TextureAtlas_GetCoords_ByIndex
 
 void __cdecl
 TextureAtlas_GetCoords_ByPercent
-          (float param_1,uint param_2,uint param_3,uint param_4,float *param_5,float *param_6,
-          float *param_7,float *param_8)
+          (float percent,uint tileCount,uint tilesWide,uint tilesHigh,float *s0,float *ds,float *t0,
+          float *dt)
 
 {
   undefined1 auVar1 [16];
   uint uVar2;
   
-  if (param_1 < 0.0) {
+  if (percent < 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\textureatlas.cpp",0x36,
                        ASSERT_TYPE_ASSERT,"(percent >= 0.0f)","%s");
   }
-  if (param_1 < 1.0) {
-    auVar1 = vroundss_avx(ZEXT416(0) << 0x20,ZEXT416((uint)((float)param_2 * param_1)),1);
+  if (percent < 1.0) {
+    auVar1 = vroundss_avx(ZEXT416(0) << 0x20,ZEXT416((uint)((float)tileCount * percent)),1);
     uVar2 = (uint)auVar1._0_4_;
   }
   else {
-    uVar2 = param_2 - 1;
+    uVar2 = tileCount - 1;
   }
-  if (param_3 == 0) {
+  if (tilesWide == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\textureatlas.cpp",0x28,
                        ASSERT_TYPE_ASSERT,"(tilesWide > 0)","%s");
   }
-  if (param_4 == 0) {
+  if (tilesHigh == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\textureatlas.cpp",0x29,
                        ASSERT_TYPE_ASSERT,"(tilesHigh > 0)","%s");
   }
-  if (param_3 * param_4 <= uVar2) {
+  if (tilesWide * tilesHigh <= uVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\textureatlas.cpp",0x2a,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( tileIndex ) < (unsigned)( tilesWide * tilesHigh )",
                        "tileIndex doesn\'t index tilesWide * tilesHigh\n\t%i not in [0, %i)");
   }
-  *param_6 = 1.0 / (float)param_3;
-  *param_8 = 1.0 / (float)param_4;
-  *param_5 = (float)((ulonglong)uVar2 % (ulonglong)param_3) * *param_6;
-  *param_7 = (float)((ulonglong)uVar2 / (ulonglong)param_3) * *param_8;
+  *ds = 1.0 / (float)tilesWide;
+  *dt = 1.0 / (float)tilesHigh;
+  *s0 = (float)((ulonglong)uVar2 % (ulonglong)tilesWide) * *ds;
+  *t0 = (float)((ulonglong)uVar2 / (ulonglong)tilesWide) * *dt;
   return;
 }
 

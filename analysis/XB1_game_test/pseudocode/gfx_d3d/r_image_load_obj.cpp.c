@@ -5,14 +5,14 @@
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-uint __cdecl Image_GetStreamedPartCount(GfxImage *param_1)
+uint __cdecl Image_GetStreamedPartCount(GfxImage *image)
 
 {
-  if (param_1 == (GfxImage *)0x0) {
+  if (image == (GfxImage *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_load_obj.cpp",0x53f,
                        ASSERT_TYPE_ASSERT,"(image)","%s");
   }
-  return (uint)param_1->streamedPartCount;
+  return (uint)image->streamedPartCount;
 }
 

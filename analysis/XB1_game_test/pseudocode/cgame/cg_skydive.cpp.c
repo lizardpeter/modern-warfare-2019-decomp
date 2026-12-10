@@ -30,7 +30,8 @@
 /* WARNING: Enum "PlayerCustomAnimHandlerType": Some values do not have unique names */
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 
-void __cdecl CG_Skydive_GetTurnRates(LocalClientNum_t param_1,float *param_2,float *param_3)
+void __cdecl
+CG_Skydive_GetTurnRates(LocalClientNum_t localClientNum,float *outPitchRate,float *outYawRate)
 
 {
   bool bVar1;
@@ -39,24 +40,24 @@ void __cdecl CG_Skydive_GetTurnRates(LocalClientNum_t param_1,float *param_2,flo
   float fVar4;
   float fVar5;
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_skydive.cpp",0x16,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (param_2 == (float *)0x0) {
+  if (outPitchRate == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_skydive.cpp",0x17,
                        ASSERT_TYPE_ASSERT,"(outPitchRate)","%s");
   }
-  if (param_3 == (float *)0x0) {
+  if (outYawRate == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_skydive.cpp",0x18,
                        ASSERT_TYPE_ASSERT,"(outYawRate)","%s");
   }
-  pcVar2 = CG_GetLocalClientGlobals(param_1);
+  pcVar2 = CG_GetLocalClientGlobals(localClientNum);
   if (pcVar2 != (cg_t *)0x0) {
     bVar1 = BG_Skydive_IsSkydiving(&pcVar2->predictedPlayerState);
     if (!bVar1) {
@@ -85,8 +86,8 @@ void __cdecl CG_Skydive_GetTurnRates(LocalClientNum_t param_1,float *param_2,flo
                            ASSERT_TYPE_ASSERT,"",
                            "Unhandled skydive state %d while retrieving suit field values.");
       }
-      *param_2 = fVar4;
-      *param_3 = fVar5;
+      *outPitchRate = fVar4;
+      *outYawRate = fVar5;
       return;
     }
                     /* WARNING: Subroutine does not return */
@@ -142,12 +143,15 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 void __cdecl
 CG_Skydive_PlaySounds
-          (cg_t *param_1,int param_2,vec3_t *param_3,SkydivePhaseSoundState *param_4,
-          SndAliasList *param_5,float param_6,float param_7,float param_8,float param_9,
-          float param_10,float param_11,float param_12,float param_13,SndAliasList *param_14,
-          float param_15,float param_16,float param_17,float param_18,float param_19,float param_20,
-          float param_21,float param_22,float param_23,float param_24,float param_25,float param_26,
-          bool *param_27,bool *param_28)
+          (cg_t *cgameGlob,int entitynum,vec3_t *origin,SkydivePhaseSoundState *phaseSoundState,
+          SndAliasList *ambientSoundAlias,float ambientMinVolume,float ambientMaxVolume,
+          float ambientMinPitch,float ambientMaxPitch,float ambientMinGroundSpeed,
+          float ambientMaxGroundSpeed,float ambientMinFallSpeed,float ambientMaxFallSpeed,
+          SndAliasList *highSpeedSoundAlias,float highSpeedMinVolume,float highSpeedMaxVolume,
+          float highSpeedMinPitch,float highSpeedMaxPitch,float highSpeedMinGroundSpeed,
+          float highSpeedMaxGroundSpeed,float highSpeedMinFallSpeed,float highSpeedMaxFallSpeed,
+          float ambientGroundSpeedWeight,float highSpeedGroundSpeedWeight,float groundSpeed,
+          float fallSpeed,bool *outStopAmbientSound,bool *outStopHighSpeedSound)
 
 {
   CgSoundSystem *pCVar1;
@@ -155,42 +159,44 @@ CG_Skydive_PlaySounds
   float fVar3;
   float fVar4;
   
-  *param_27 = true;
-  *param_28 = true;
-  param_4->ambientVolume = 0.0;
-  param_4->ambientPitch = 0.0;
-  param_4->highSpeedVolume = 0.0;
-  param_4->highSpeedPitch = 0.0;
-  pCVar1 = CgSoundSystem::GetSoundSystem(param_1->localClientNum);
+  *outStopAmbientSound = true;
+  *outStopHighSpeedSound = true;
+  phaseSoundState->ambientVolume = 0.0;
+  phaseSoundState->ambientPitch = 0.0;
+  phaseSoundState->highSpeedVolume = 0.0;
+  phaseSoundState->highSpeedPitch = 0.0;
+  pCVar1 = CgSoundSystem::GetSoundSystem(cgameGlob->localClientNum);
   fVar4 = 1.0;
-  if (param_5 != (SndAliasList *)0x0) {
-    *param_27 = false;
-    fVar2 = I_fclamp(param_25,param_10,param_11);
-    fVar2 = I_fdistnormalized(param_10,param_11,fVar2);
-    fVar3 = I_fclamp(param_26,param_12,param_13);
-    fVar3 = I_fdistnormalized(param_12,param_13,fVar3);
-    fVar2 = fVar3 * (fVar4 - param_23) + fVar2 * param_23;
-    fVar3 = (fVar4 - fVar2) * param_6 + fVar2 * param_7;
-    fVar2 = (fVar4 - fVar2) * param_8 + fVar2 * param_9;
-    param_4->ambientPitch = fVar2;
-    param_4->ambientVolume = fVar3;
-    (**(code **)(pCVar1->_padding_ + 0x20))(pCVar1,param_2,param_3,param_5,fVar3,fVar2,0);
-    param_4->stoppedAmbientSound = false;
+  if (ambientSoundAlias != (SndAliasList *)0x0) {
+    *outStopAmbientSound = false;
+    fVar2 = I_fclamp(groundSpeed,ambientMinGroundSpeed,ambientMaxGroundSpeed);
+    fVar2 = I_fdistnormalized(ambientMinGroundSpeed,ambientMaxGroundSpeed,fVar2);
+    fVar3 = I_fclamp(fallSpeed,ambientMinFallSpeed,ambientMaxFallSpeed);
+    fVar3 = I_fdistnormalized(ambientMinFallSpeed,ambientMaxFallSpeed,fVar3);
+    fVar2 = fVar3 * (fVar4 - ambientGroundSpeedWeight) + fVar2 * ambientGroundSpeedWeight;
+    fVar3 = (fVar4 - fVar2) * ambientMinVolume + fVar2 * ambientMaxVolume;
+    fVar2 = (fVar4 - fVar2) * ambientMinPitch + fVar2 * ambientMaxPitch;
+    phaseSoundState->ambientPitch = fVar2;
+    phaseSoundState->ambientVolume = fVar3;
+    (**(code **)(pCVar1->_padding_ + 0x20))(pCVar1,entitynum,origin,ambientSoundAlias,fVar3,fVar2,0)
+    ;
+    phaseSoundState->stoppedAmbientSound = false;
   }
-  if (param_14 != (SndAliasList *)0x0) {
-    fVar2 = I_fclamp(param_25,param_19,param_20);
-    fVar2 = I_fdistnormalized(param_19,param_20,fVar2);
-    fVar3 = I_fclamp(param_26,param_21,param_22);
-    fVar3 = I_fdistnormalized(param_21,param_22,fVar3);
-    fVar2 = fVar3 * (fVar4 - param_24) + fVar2 * param_24;
+  if (highSpeedSoundAlias != (SndAliasList *)0x0) {
+    fVar2 = I_fclamp(groundSpeed,highSpeedMinGroundSpeed,highSpeedMaxGroundSpeed);
+    fVar2 = I_fdistnormalized(highSpeedMinGroundSpeed,highSpeedMaxGroundSpeed,fVar2);
+    fVar3 = I_fclamp(fallSpeed,highSpeedMinFallSpeed,highSpeedMaxFallSpeed);
+    fVar3 = I_fdistnormalized(highSpeedMinFallSpeed,highSpeedMaxFallSpeed,fVar3);
+    fVar2 = fVar3 * (fVar4 - highSpeedGroundSpeedWeight) + fVar2 * highSpeedGroundSpeedWeight;
     if (0.0 < fVar2) {
-      *param_28 = false;
-      fVar3 = (fVar4 - fVar2) * param_15 + fVar2 * param_16;
-      fVar4 = (fVar4 - fVar2) * param_17 + fVar2 * param_18;
-      param_4->highSpeedPitch = fVar4;
-      param_4->highSpeedVolume = fVar3;
-      (**(code **)(pCVar1->_padding_ + 0x20))(pCVar1,param_2,param_3,param_14,fVar3,fVar4,0);
-      param_4->stoppedHighSpeedSound = false;
+      *outStopHighSpeedSound = false;
+      fVar3 = (fVar4 - fVar2) * highSpeedMinVolume + fVar2 * highSpeedMaxVolume;
+      fVar4 = (fVar4 - fVar2) * highSpeedMinPitch + fVar2 * highSpeedMaxPitch;
+      phaseSoundState->highSpeedPitch = fVar4;
+      phaseSoundState->highSpeedVolume = fVar3;
+      (**(code **)(pCVar1->_padding_ + 0x20))
+                (pCVar1,entitynum,origin,highSpeedSoundAlias,fVar3,fVar4,0);
+      phaseSoundState->stoppedHighSpeedSound = false;
     }
   }
   return;
@@ -204,18 +210,18 @@ CG_Skydive_PlaySounds
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-SkydiveSoundType __cdecl CG_SkydiveGetCurrentSoundType(playerState_s *param_1)
+SkydiveSoundType __cdecl CG_SkydiveGetCurrentSoundType(playerState_s *ps)
 
 {
   SkydiveState SVar1;
   SkydiveSoundType SVar2;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_skydive.cpp",0x91,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  SVar1 = (param_1->skydivePlayerState).state;
+  SVar1 = (ps->skydivePlayerState).state;
   if ((SVar1 - FreeFall & 0xfb) != 0) {
     SVar2 = None;
     if (SVar1 == ParachuteDeployed) {
@@ -234,15 +240,15 @@ SkydiveSoundType __cdecl CG_SkydiveGetCurrentSoundType(playerState_s *param_1)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-bool __cdecl CG_SkydiveUseCanopySounds(playerState_s *param_1)
+bool __cdecl CG_SkydiveUseCanopySounds(playerState_s *ps)
 
 {
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_skydive.cpp",0xa6,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  return (param_1->skydivePlayerState).state == ParachuteDeployed;
+  return (ps->skydivePlayerState).state == ParachuteDeployed;
 }
 
 
@@ -276,7 +282,7 @@ bool __cdecl CG_SkydiveUseCanopySounds(playerState_s *param_1)
 /* WARNING: Enum "PlayerCustomAnimHandlerType": Some values do not have unique names */
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 
-void __cdecl CG_Skydive_SoundUpdate(cg_t *param_1,playerState_s *param_2)
+void __cdecl CG_Skydive_SoundUpdate(cg_t *cgameGlob,playerState_s *ps)
 
 {
   float fVar1;
@@ -292,10 +298,11 @@ void __cdecl CG_Skydive_SoundUpdate(cg_t *param_1,playerState_s *param_2)
   SuitDef *pSVar11;
   SndAliasList *pSVar12;
   SndAliasList *pSVar13;
-  ulong64 uVar14;
+  ulong64 sndEnt;
+  char cVar14;
   char cVar15;
   char cVar16;
-  char cVar17;
+  float fVar17;
   float fVar18;
   float fVar19;
   float fVar20;
@@ -305,40 +312,39 @@ void __cdecl CG_Skydive_SoundUpdate(cg_t *param_1,playerState_s *param_2)
   float fVar24;
   float fVar25;
   float fVar26;
-  float fVar27;
-  float fVar28;
+  float ambientMaxVolume;
   float local_res8 [2];
   float local_res10 [2];
   float local_res18 [2];
   bool local_res20 [8];
   
-  if (param_1 == (cg_t *)0x0) {
+  if (cgameGlob == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_skydive.cpp",0xb0,
                        ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
   }
-  if (param_2 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_skydive.cpp",0xb1,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  pSVar11 = BG_GetSuitDef(param_2->suitIndex);
+  pSVar11 = BG_GetSuitDef(ps->suitIndex);
   if (pSVar11 == (SuitDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_skydive.cpp",0xb4,
                        ASSERT_TYPE_ASSERT,"(suitDef)","%s");
   }
-  SVar10 = (param_2->skydivePlayerState).state;
-  cVar15 = '\x01';
+  SVar10 = (ps->skydivePlayerState).state;
+  cVar14 = '\x01';
   local_res10[0] = (float)CONCAT31(local_res10[0]._1_3_,1);
   local_res18[0] = (float)CONCAT31(local_res18[0]._1_3_,1);
   local_res8[0] = (float)CONCAT31(local_res8[0]._1_3_,1);
   local_res20[0] = true;
   if ((SVar10 - FreeFall & 0xfb) == 0) {
     local_res8[0] = pSVar11->skydive_freefallHighSpeedSoundGroundSpeedWeight;
-    fVar20 = (param_2->velocity).v[1];
-    fVar19 = (param_2->velocity).v[0];
-    fVar18 = (param_2->velocity).v[2];
+    fVar19 = (ps->velocity).v[1];
+    fVar18 = (ps->velocity).v[0];
+    fVar17 = (ps->velocity).v[2];
     fVar1 = pSVar11->skydive_freefallAmbientSoundGroundSpeedWeight;
     fVar2 = pSVar11->skydive_freefallHighSpeedSoundMaxFallSpeed;
     fVar3 = pSVar11->skydive_freefallHighSpeedSoundMinFallSpeed;
@@ -349,33 +355,33 @@ void __cdecl CG_Skydive_SoundUpdate(cg_t *param_1,playerState_s *param_2)
     fVar8 = pSVar11->skydive_freefallHighSpeedSoundMaxVolume;
     fVar9 = pSVar11->skydive_freefallHighSpeedSoundMinVolume;
     pSVar12 = SND_FindAlias((pSVar11->skydive_freefallHighSpeedSound).name);
-    fVar21 = pSVar11->skydive_freefallAmbientSoundMinVolume;
-    fVar22 = pSVar11->skydive_freefallAmbientSoundMaxFallSpeed;
-    fVar23 = pSVar11->skydive_freefallAmbientSoundMinFallSpeed;
-    fVar24 = pSVar11->skydive_freefallAmbientSoundMaxGroundSpeed;
-    fVar25 = pSVar11->skydive_freefallAmbientSoundMinGroundSpeed;
-    fVar26 = pSVar11->skydive_freefallAmbientSoundMaxPitch;
-    fVar27 = pSVar11->skydive_freefallAmbientSoundMinPitch;
-    fVar28 = pSVar11->skydive_freefallAmbientSoundMaxVolume;
+    fVar20 = pSVar11->skydive_freefallAmbientSoundMinVolume;
+    fVar21 = pSVar11->skydive_freefallAmbientSoundMaxFallSpeed;
+    fVar22 = pSVar11->skydive_freefallAmbientSoundMinFallSpeed;
+    fVar23 = pSVar11->skydive_freefallAmbientSoundMaxGroundSpeed;
+    fVar24 = pSVar11->skydive_freefallAmbientSoundMinGroundSpeed;
+    fVar25 = pSVar11->skydive_freefallAmbientSoundMaxPitch;
+    fVar26 = pSVar11->skydive_freefallAmbientSoundMinPitch;
+    ambientMaxVolume = pSVar11->skydive_freefallAmbientSoundMaxVolume;
     pSVar13 = SND_FindAlias((pSVar11->skydive_freefallAmbientSound).name);
     CG_Skydive_PlaySounds
-              (param_1,param_2->clientNum,&param_2->origin,
-               &(param_1->skydiveClientState).soundState.freefall,pSVar13,fVar21,fVar28,fVar27,
-               fVar26,fVar25,fVar24,fVar23,fVar22,pSVar12,fVar9,fVar8,fVar7,fVar6,fVar5,fVar4,fVar3,
-               fVar2,fVar1,local_res8[0],SQRT(fVar19 * fVar19 + fVar20 * fVar20) * 0.0254,
-               ABS(fVar18) * 0.0254,(bool *)local_res10,(bool *)local_res18);
-    cVar17 = local_res18[0]._0_1_;
-    cVar16 = local_res10[0]._0_1_;
+              (cgameGlob,ps->clientNum,&ps->origin,
+               &(cgameGlob->skydiveClientState).soundState.freefall,pSVar13,fVar20,ambientMaxVolume,
+               fVar26,fVar25,fVar24,fVar23,fVar22,fVar21,pSVar12,fVar9,fVar8,fVar7,fVar6,fVar5,fVar4
+               ,fVar3,fVar2,fVar1,local_res8[0],SQRT(fVar18 * fVar18 + fVar19 * fVar19) * 0.0254,
+               ABS(fVar17) * 0.0254,(bool *)local_res10,(bool *)local_res18);
+    cVar16 = local_res18[0]._0_1_;
+    cVar15 = local_res10[0]._0_1_;
   }
   else {
-    cVar17 = '\x01';
-    cVar15 = '\x01';
     cVar16 = '\x01';
+    cVar14 = '\x01';
+    cVar15 = '\x01';
     if (SVar10 == ParachuteDeployed) {
       local_res10[0] = pSVar11->skydive_canopyHighSpeedSoundGroundSpeedWeight;
-      fVar20 = (param_2->velocity).v[1];
-      fVar19 = (param_2->velocity).v[0];
-      fVar18 = (param_2->velocity).v[2];
+      fVar19 = (ps->velocity).v[1];
+      fVar18 = (ps->velocity).v[0];
+      fVar17 = (ps->velocity).v[2];
       local_res18[0] = pSVar11->skydive_canopyAmbientSoundGroundSpeedWeight;
       fVar1 = pSVar11->skydive_canopyHighSpeedSoundMaxFallSpeed;
       fVar2 = pSVar11->skydive_canopyHighSpeedSoundMinFallSpeed;
@@ -387,45 +393,45 @@ void __cdecl CG_Skydive_SoundUpdate(cg_t *param_1,playerState_s *param_2)
       fVar8 = pSVar11->skydive_canopyHighSpeedSoundMinVolume;
       pSVar12 = SND_FindAlias((pSVar11->skydive_canopyHighSpeedSound).name);
       fVar9 = pSVar11->skydive_canopyAmbientSoundMinVolume;
-      fVar21 = pSVar11->skydive_canopyAmbientSoundMaxFallSpeed;
-      fVar22 = pSVar11->skydive_canopyAmbientSoundMinFallSpeed;
-      fVar23 = pSVar11->skydive_canopyAmbientSoundMaxGroundSpeed;
-      fVar24 = pSVar11->skydive_canopyAmbientSoundMinGroundSpeed;
-      fVar25 = pSVar11->skydive_canopyAmbientSoundMaxPitch;
-      fVar26 = pSVar11->skydive_canopyAmbientSoundMinPitch;
-      fVar27 = pSVar11->skydive_canopyAmbientSoundMaxVolume;
+      fVar20 = pSVar11->skydive_canopyAmbientSoundMaxFallSpeed;
+      fVar21 = pSVar11->skydive_canopyAmbientSoundMinFallSpeed;
+      fVar22 = pSVar11->skydive_canopyAmbientSoundMaxGroundSpeed;
+      fVar23 = pSVar11->skydive_canopyAmbientSoundMinGroundSpeed;
+      fVar24 = pSVar11->skydive_canopyAmbientSoundMaxPitch;
+      fVar25 = pSVar11->skydive_canopyAmbientSoundMinPitch;
+      fVar26 = pSVar11->skydive_canopyAmbientSoundMaxVolume;
       pSVar13 = SND_FindAlias((pSVar11->skydive_canopyAmbientSound).name);
       CG_Skydive_PlaySounds
-                (param_1,param_2->clientNum,&param_2->origin,
-                 &(param_1->skydiveClientState).soundState.canopy,pSVar13,fVar9,fVar27,fVar26,fVar25
-                 ,fVar24,fVar23,fVar22,fVar21,pSVar12,fVar8,fVar7,fVar6,fVar5,fVar4,fVar3,fVar2,
-                 fVar1,local_res18[0],local_res10[0],
-                 SQRT(fVar19 * fVar19 + fVar20 * fVar20) * 0.0254,ABS(fVar18) * 0.0254,
+                (cgameGlob,ps->clientNum,&ps->origin,
+                 &(cgameGlob->skydiveClientState).soundState.canopy,pSVar13,fVar9,fVar26,fVar25,
+                 fVar24,fVar23,fVar22,fVar21,fVar20,pSVar12,fVar8,fVar7,fVar6,fVar5,fVar4,fVar3,
+                 fVar2,fVar1,local_res18[0],local_res10[0],
+                 SQRT(fVar18 * fVar18 + fVar19 * fVar19) * 0.0254,ABS(fVar17) * 0.0254,
                  (bool *)local_res8,local_res20);
-      cVar17 = '\x01';
-      cVar15 = local_res8[0]._0_1_;
+      cVar16 = '\x01';
+      cVar14 = local_res8[0]._0_1_;
     }
   }
-  uVar14 = CG_GenerateSndEntHandle(param_1->localClientNum,param_2->clientNum);
-  if ((cVar16 != '\0') &&
-     ((param_1->skydiveClientState).soundState.freefall.stoppedAmbientSound == false)) {
-    SND_StopSoundAliasOnEnt(uVar14,(pSVar11->skydive_freefallAmbientSound).name);
-    (param_1->skydiveClientState).soundState.freefall.stoppedAmbientSound = true;
-  }
-  if ((cVar17 != '\0') &&
-     ((param_1->skydiveClientState).soundState.freefall.stoppedHighSpeedSound == false)) {
-    SND_StopSoundAliasOnEnt(uVar14,(pSVar11->skydive_freefallHighSpeedSound).name);
-    (param_1->skydiveClientState).soundState.freefall.stoppedHighSpeedSound = true;
-  }
+  sndEnt = CG_GenerateSndEntHandle(cgameGlob->localClientNum,ps->clientNum);
   if ((cVar15 != '\0') &&
-     ((param_1->skydiveClientState).soundState.canopy.stoppedAmbientSound == false)) {
-    SND_StopSoundAliasOnEnt(uVar14,(pSVar11->skydive_canopyAmbientSound).name);
-    (param_1->skydiveClientState).soundState.canopy.stoppedAmbientSound = true;
+     ((cgameGlob->skydiveClientState).soundState.freefall.stoppedAmbientSound == false)) {
+    SND_StopSoundAliasOnEnt(sndEnt,(pSVar11->skydive_freefallAmbientSound).name);
+    (cgameGlob->skydiveClientState).soundState.freefall.stoppedAmbientSound = true;
+  }
+  if ((cVar16 != '\0') &&
+     ((cgameGlob->skydiveClientState).soundState.freefall.stoppedHighSpeedSound == false)) {
+    SND_StopSoundAliasOnEnt(sndEnt,(pSVar11->skydive_freefallHighSpeedSound).name);
+    (cgameGlob->skydiveClientState).soundState.freefall.stoppedHighSpeedSound = true;
+  }
+  if ((cVar14 != '\0') &&
+     ((cgameGlob->skydiveClientState).soundState.canopy.stoppedAmbientSound == false)) {
+    SND_StopSoundAliasOnEnt(sndEnt,(pSVar11->skydive_canopyAmbientSound).name);
+    (cgameGlob->skydiveClientState).soundState.canopy.stoppedAmbientSound = true;
   }
   if ((local_res20[0] != false) &&
-     ((param_1->skydiveClientState).soundState.canopy.stoppedHighSpeedSound == false)) {
-    SND_StopSoundAliasOnEnt(uVar14,(pSVar11->skydive_canopyHighSpeedSound).name);
-    (param_1->skydiveClientState).soundState.canopy.stoppedHighSpeedSound = true;
+     ((cgameGlob->skydiveClientState).soundState.canopy.stoppedHighSpeedSound == false)) {
+    SND_StopSoundAliasOnEnt(sndEnt,(pSVar11->skydive_canopyHighSpeedSound).name);
+    (cgameGlob->skydiveClientState).soundState.canopy.stoppedHighSpeedSound = true;
   }
   return;
 }
@@ -458,40 +464,40 @@ void __cdecl CG_Skydive_SoundUpdate(cg_t *param_1,playerState_s *param_2)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_Skydive_Update(LocalClientNum_t param_1)
+void __cdecl CG_Skydive_Update(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
-  cg_t *pcVar2;
+  cg_t *cgameGlob;
   float local_res8 [2];
   float local_res10 [2];
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_skydive.cpp",0x120,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  pcVar2 = CG_GetLocalClientGlobals(param_1);
-  if (pcVar2 == (cg_t *)0x0) {
+  cgameGlob = CG_GetLocalClientGlobals(localClientNum);
+  if (cgameGlob == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_skydive.cpp",0x123,
                        ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
   }
-  CG_Skydive_SoundUpdate(pcVar2,&pcVar2->predictedPlayerState);
-  bVar1 = BG_Skydive_IsSkydiving(&pcVar2->predictedPlayerState);
+  CG_Skydive_SoundUpdate(cgameGlob,&cgameGlob->predictedPlayerState);
+  bVar1 = BG_Skydive_IsSkydiving(&cgameGlob->predictedPlayerState);
   if (bVar1) {
-    bVar1 = CL_Input_IsGamepadEnabled(param_1);
+    bVar1 = CL_Input_IsGamepadEnabled(localClientNum);
     if (bVar1) {
-      CG_Skydive_GetTurnRates(param_1,local_res10,local_res8);
+      CG_Skydive_GetTurnRates(localClientNum,local_res10,local_res8);
       goto LAB_1403ec4c0;
     }
   }
   local_res8[0] = 0.0;
   local_res10[0] = 0.0;
 LAB_1403ec4c0:
-  CL_CapTurnRate(param_1,TURNRATECAPTYPE_SKYDIVE,local_res10[0],local_res8[0]);
+  CL_CapTurnRate(localClientNum,TURNRATECAPTYPE_SKYDIVE,local_res10[0],local_res8[0]);
   return;
 }
 
@@ -524,7 +530,7 @@ LAB_1403ec4c0:
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-SkydiveViewmodelState __cdecl CG_Skydive_GetViewmodelState(LocalClientNum_t param_1)
+SkydiveViewmodelState __cdecl CG_Skydive_GetViewmodelState(LocalClientNum_t localClientNum)
 
 {
   int iVar1;
@@ -532,14 +538,14 @@ SkydiveViewmodelState __cdecl CG_Skydive_GetViewmodelState(LocalClientNum_t para
   bool bVar3;
   cg_t *pcVar4;
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_skydive.cpp",0x13c,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  pcVar4 = CG_GetLocalClientGlobals(param_1);
+  pcVar4 = CG_GetLocalClientGlobals(localClientNum);
   if (pcVar4 == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_skydive.cpp",0x13f,
@@ -589,25 +595,25 @@ SkydiveViewmodelState __cdecl CG_Skydive_GetViewmodelState(LocalClientNum_t para
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-float __cdecl CG_Skydive_GetFovDeltaCurrent(cg_t *param_1,SkydiveClientState *param_2)
+float __cdecl CG_Skydive_GetFovDeltaCurrent(cg_t *cgameGlob,SkydiveClientState *skydiveClientState)
 
 {
   float fVar1;
   undefined1 auVar2 [16];
   undefined1 auVar3 [64];
   
-  if (param_1 == (cg_t *)0x0) {
+  if (cgameGlob == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_skydive.cpp",0x16f,
                        ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
   }
   auVar3 = ZEXT464(0x3f800000);
-  if (param_2->fovChangeLerpTime < 1) {
+  if (skydiveClientState->fovChangeLerpTime < 1) {
     fVar1 = 1.0;
   }
   else {
-    auVar2._0_4_ = (float)(param_1->time - param_2->fovChangeTime) /
-                   (float)param_2->fovChangeLerpTime;
+    auVar2._0_4_ = (float)(cgameGlob->time - skydiveClientState->fovChangeTime) /
+                   (float)skydiveClientState->fovChangeLerpTime;
     auVar2._4_8_ = SUB128(ZEXT812(0),4);
     auVar2._12_4_ = 0;
     auVar2 = vminss_avx(auVar2,auVar3._0_16_);
@@ -615,7 +621,8 @@ float __cdecl CG_Skydive_GetFovDeltaCurrent(cg_t *param_1,SkydiveClientState *pa
   }
   fVar1 = sinf((fVar1 - 0.5) * 3.1415927);
   fVar1 = (fVar1 + auVar3._0_4_) * 0.5;
-  return (auVar3._0_4_ - fVar1) * param_2->fovChangeStart + fVar1 * param_2->fovChangeGoal;
+  return (auVar3._0_4_ - fVar1) * skydiveClientState->fovChangeStart +
+         fVar1 * skydiveClientState->fovChangeGoal;
 }
 
 
@@ -658,7 +665,7 @@ float __cdecl CG_Skydive_GetFovDeltaCurrent(cg_t *param_1,SkydiveClientState *pa
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_Skydive_FovUpdate(LocalClientNum_t param_1)
+void __cdecl CG_Skydive_FovUpdate(LocalClientNum_t localClientNum)
 
 {
   SkydiveState SVar1;
@@ -669,22 +676,22 @@ void __cdecl CG_Skydive_FovUpdate(LocalClientNum_t param_1)
   dvar_t *pdVar6;
   bool bVar7;
   bool bVar8;
-  cg_t *pcVar9;
+  cg_t *cgameGlob;
+  float fVar9;
   float fVar10;
-  float fVar11;
   undefined1 extraout_var [60];
-  undefined1 auVar12 [64];
+  undefined1 auVar11 [64];
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_skydive.cpp",0x19f,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  pcVar9 = CG_GetLocalClientGlobals(param_1);
-  iVar2 = (pcVar9->predictedPlayerState).pm_type;
-  SVar1 = (pcVar9->predictedPlayerState).skydivePlayerState.state;
+  cgameGlob = CG_GetLocalClientGlobals(localClientNum);
+  iVar2 = (cgameGlob->predictedPlayerState).pm_type;
+  SVar1 = (cgameGlob->predictedPlayerState).skydivePlayerState.state;
   if ((SVar1 == None) || (SVar1 == FallDeath)) {
     bVar8 = false;
   }
@@ -692,44 +699,44 @@ void __cdecl CG_Skydive_FovUpdate(LocalClientNum_t param_1)
     bVar8 = true;
   }
   bVar7 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-          TestFlagInternal(&(pcVar9->predictedPlayerState).pm_flags,ACTIVE,6);
+          TestFlagInternal(&(cgameGlob->predictedPlayerState).pm_flags,ACTIVE,6);
   if (iVar2 == 0) {
     if (bVar8) {
-      (pcVar9->skydiveClientState).stillInAirAfterSkydiving = true;
+      (cgameGlob->skydiveClientState).stillInAirAfterSkydiving = true;
     }
-    else if ((((pcVar9->predictedPlayerState).pm_type == 3) ||
-             (bVar8 = BG_IsInAir(&pcVar9->predictedPlayerState,false), !bVar8)) || (bVar7))
+    else if ((((cgameGlob->predictedPlayerState).pm_type == 3) ||
+             (bVar8 = BG_IsInAir(&cgameGlob->predictedPlayerState,false), !bVar8)) || (bVar7))
     goto LAB_1403e9afc;
   }
   else {
 LAB_1403e9afc:
-    (pcVar9->skydiveClientState).stillInAirAfterSkydiving = false;
+    (cgameGlob->skydiveClientState).stillInAirAfterSkydiving = false;
   }
-  if (pcVar9 == (cg_t *)0x0) {
+  if (cgameGlob == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_skydive.cpp",0x177,
                        ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
   }
-  if ((byte)((pcVar9->predictedPlayerState).skydivePlayerState.state - DeployingParachute) < 2) {
+  if ((byte)((cgameGlob->predictedPlayerState).skydivePlayerState.state - DeployingParachute) < 2) {
     bVar8 = true;
 LAB_1403e9b73:
-    if (((pcVar9->skydiveClientState).stillInAirAfterSkydiving != false) && (bVar8 == false))
+    if (((cgameGlob->skydiveClientState).stillInAirAfterSkydiving != false) && (bVar8 == false))
     goto LAB_1403e9b92;
 LAB_1403e9b81:
-    (pcVar9->skydiveClientState).parachuteCutTime = 0;
+    (cgameGlob->skydiveClientState).parachuteCutTime = 0;
   }
   else {
     bVar8 = false;
-    if ((pcVar9->skydiveClientState).wasUsingParachute == false) goto LAB_1403e9b73;
-    if ((pcVar9->skydiveClientState).stillInAirAfterSkydiving == false) goto LAB_1403e9b81;
-    (pcVar9->skydiveClientState).parachuteCutTime = pcVar9->time;
+    if ((cgameGlob->skydiveClientState).wasUsingParachute == false) goto LAB_1403e9b73;
+    if ((cgameGlob->skydiveClientState).stillInAirAfterSkydiving == false) goto LAB_1403e9b81;
+    (cgameGlob->skydiveClientState).parachuteCutTime = cgameGlob->time;
   }
-  (pcVar9->skydiveClientState).parachuteCutStateIsActive = false;
+  (cgameGlob->skydiveClientState).parachuteCutStateIsActive = false;
 LAB_1403e9b92:
   pdVar5 = DVARINT_cg_skydive_parachute_cut_look_down_grace_period;
-  iVar2 = (pcVar9->skydiveClientState).parachuteCutTime;
+  iVar2 = (cgameGlob->skydiveClientState).parachuteCutTime;
   if (0 < iVar2) {
-    iVar3 = pcVar9->time;
+    iVar3 = cgameGlob->time;
     if (DVARINT_cg_skydive_parachute_cut_look_down_grace_period == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -738,7 +745,7 @@ LAB_1403e9b92:
     Dvar_CheckFrontendServerThread(DVARINT_cg_skydive_parachute_cut_look_down_grace_period);
     pdVar6 = DVARFLT_cg_skydive_parachute_cut_pitch_threshold;
     if (iVar3 - iVar2 <= (pdVar5->current).integer) {
-      fVar11 = (pcVar9->predictedPlayerState).viewangles.v[0];
+      fVar10 = (cgameGlob->predictedPlayerState).viewangles.v[0];
       if (DVARFLT_cg_skydive_parachute_cut_pitch_threshold == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -746,28 +753,28 @@ LAB_1403e9b92:
                           );
       }
       Dvar_CheckFrontendServerThread(DVARFLT_cg_skydive_parachute_cut_pitch_threshold);
-      if ((pdVar6->current).value < fVar11) {
-        (pcVar9->skydiveClientState).parachuteCutStateIsActive = true;
+      if ((pdVar6->current).value < fVar10) {
+        (cgameGlob->skydiveClientState).parachuteCutStateIsActive = true;
       }
     }
   }
-  (pcVar9->skydiveClientState).wasUsingParachute = bVar8;
-  iVar2 = (pcVar9->predictedPlayerState).pm_type;
-  bVar8 = (pcVar9->skydiveClientState).fovChangeIsForParachuteCut;
-  fVar11 = 0.0;
+  (cgameGlob->skydiveClientState).wasUsingParachute = bVar8;
+  iVar2 = (cgameGlob->predictedPlayerState).pm_type;
+  bVar8 = (cgameGlob->skydiveClientState).fovChangeIsForParachuteCut;
+  fVar10 = 0.0;
   if ((iVar2 != 5) ||
      (bVar7 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>
-              ::TestFlagStrict(&(pcVar9->predictedPlayerState).otherFlags,SPECTATE), bVar7)) {
+              ::TestFlagStrict(&(cgameGlob->predictedPlayerState).otherFlags,SPECTATE), bVar7)) {
     bVar7 = false;
   }
   else {
     bVar7 = true;
   }
   if (((iVar2 != 3) && (!bVar7)) &&
-     ((pcVar9->predictedPlayerState).weapCommon.fWeaponPosFrac <= fVar11)) {
-    bVar7 = CG_Skydive_IsSuperDiveActive(param_1);
+     ((cgameGlob->predictedPlayerState).weapCommon.fWeaponPosFrac <= fVar10)) {
+    bVar7 = CG_Skydive_IsSuperDiveActive(localClientNum);
     if (bVar7) {
-      (pcVar9->skydiveClientState).fovChangeIsForParachuteCut = false;
+      (cgameGlob->skydiveClientState).fovChangeIsForParachuteCut = false;
       pdVar5 = DVARFLT_cg_skydive_super_dive_fov_delta;
       if (DVARFLT_cg_skydive_super_dive_fov_delta == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -776,13 +783,13 @@ LAB_1403e9b92:
                           );
       }
       Dvar_CheckFrontendServerThread(DVARFLT_cg_skydive_super_dive_fov_delta);
-      fVar11 = (pdVar5->current).value;
-      if ((pcVar9->skydiveClientState).parachuteCutStateIsActive == false) {
-        (pcVar9->skydiveClientState).parachuteCutStateIsActive = true;
+      fVar10 = (pdVar5->current).value;
+      if ((cgameGlob->skydiveClientState).parachuteCutStateIsActive == false) {
+        (cgameGlob->skydiveClientState).parachuteCutStateIsActive = true;
       }
     }
-    else if ((pcVar9->skydiveClientState).parachuteCutStateIsActive != false) {
-      (pcVar9->skydiveClientState).fovChangeIsForParachuteCut = true;
+    else if ((cgameGlob->skydiveClientState).parachuteCutStateIsActive != false) {
+      (cgameGlob->skydiveClientState).fovChangeIsForParachuteCut = true;
       pdVar5 = DVARFLT_cg_skydive_parachute_cut_fov_delta;
       if (DVARFLT_cg_skydive_parachute_cut_fov_delta == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -791,16 +798,16 @@ LAB_1403e9b92:
                           );
       }
       Dvar_CheckFrontendServerThread(DVARFLT_cg_skydive_parachute_cut_fov_delta);
-      fVar11 = (pdVar5->current).value;
+      fVar10 = (pdVar5->current).value;
     }
   }
-  if (fVar11 != (pcVar9->skydiveClientState).fovChangeGoal) {
-    fVar10 = CG_Skydive_GetFovDeltaCurrent(pcVar9,&pcVar9->skydiveClientState);
-    (pcVar9->skydiveClientState).fovChangeStart = fVar10;
-    (pcVar9->skydiveClientState).fovChangeGoal = fVar11;
+  if (fVar10 != (cgameGlob->skydiveClientState).fovChangeGoal) {
+    fVar9 = CG_Skydive_GetFovDeltaCurrent(cgameGlob,&cgameGlob->skydiveClientState);
+    (cgameGlob->skydiveClientState).fovChangeStart = fVar9;
+    (cgameGlob->skydiveClientState).fovChangeGoal = fVar10;
     pdVar5 = DVARINT_cg_skydive_land_fov_blend_out_time;
-    if (fVar11 <= fVar10) {
-      if ((pcVar9->skydiveClientState).stillInAirAfterSkydiving == false) {
+    if (fVar10 <= fVar9) {
+      if ((cgameGlob->skydiveClientState).stillInAirAfterSkydiving == false) {
         if (DVARINT_cg_skydive_land_fov_blend_out_time == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -808,7 +815,7 @@ LAB_1403e9b92:
                              "%s\n\tDvar %s accessed after deregistration");
         }
         Dvar_CheckFrontendServerThread(DVARINT_cg_skydive_land_fov_blend_out_time);
-        (pcVar9->skydiveClientState).fovChangeLerpTime = (pdVar5->current).integer;
+        (cgameGlob->skydiveClientState).fovChangeLerpTime = (pdVar5->current).integer;
       }
       pdVar5 = DVARINT_cg_skydive_super_dive_fov_blend_out_time;
       if (bVar8 != false) {
@@ -817,7 +824,7 @@ LAB_1403e9b92:
     }
     else {
       pdVar5 = DVARINT_cg_skydive_super_dive_fov_blend_in_time;
-      if ((pcVar9->skydiveClientState).fovChangeIsForParachuteCut != false) {
+      if ((cgameGlob->skydiveClientState).fovChangeIsForParachuteCut != false) {
         pdVar5 = DVARINT_cg_skydive_parachute_cut_fov_blend_in_time;
       }
     }
@@ -827,46 +834,46 @@ LAB_1403e9b92:
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(pdVar5);
-    (pcVar9->skydiveClientState).fovChangeLerpTime = (pdVar5->current).integer;
-    (pcVar9->skydiveClientState).fovChangeTime = pcVar9->time;
+    (cgameGlob->skydiveClientState).fovChangeLerpTime = (pdVar5->current).integer;
+    (cgameGlob->skydiveClientState).fovChangeTime = cgameGlob->time;
   }
-  auVar12._0_4_ = CG_Skydive_GetFovDeltaCurrent(pcVar9,&pcVar9->skydiveClientState);
-  auVar12._4_60_ = extraout_var;
-  (pcVar9->skydiveClientState).fovChangeThisFrame = auVar12._0_4_;
+  auVar11._0_4_ = CG_Skydive_GetFovDeltaCurrent(cgameGlob,&cgameGlob->skydiveClientState);
+  auVar11._4_60_ = extraout_var;
+  (cgameGlob->skydiveClientState).fovChangeThisFrame = auVar11._0_4_;
   pdVar5 = DVARFLT_cg_skydive_super_dive_fov_delta;
-  auVar12 = ZEXT1664(auVar12._0_16_);
+  auVar11 = ZEXT1664(auVar11._0_16_);
   if (DVARFLT_cg_skydive_super_dive_fov_delta == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARFLT_cg_skydive_super_dive_fov_delta);
-  auVar12 = ZEXT1664(CONCAT124(auVar12._4_12_,auVar12._0_4_ / (pdVar5->current).value));
-  if (((pcVar9->predictedPlayerState).pm_type == 0) &&
+  auVar11 = ZEXT1664(CONCAT124(auVar11._4_12_,auVar11._0_4_ / (pdVar5->current).value));
+  if (((cgameGlob->predictedPlayerState).pm_type == 0) &&
      ((pdVar5 = DVARFLT_cg_skydive_rmb_freefall_weight_min,
-      (pcVar9->predictedPlayerState).skydivePlayerState.state == FreeFall ||
+      (cgameGlob->predictedPlayerState).skydivePlayerState.state == FreeFall ||
       (pdVar5 = DVARFLT_cg_skydive_rmb_parachute_cut_weight_min,
-      0 < (pcVar9->skydiveClientState).parachuteCutTime)))) {
+      0 < (cgameGlob->skydiveClientState).parachuteCutTime)))) {
     if (pdVar5 == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(pdVar5);
-    auVar4 = vmaxss_avx(ZEXT416((pdVar5->current).unsignedInt),auVar12._0_16_);
-    auVar12 = ZEXT1664(auVar4);
+    auVar4 = vmaxss_avx(ZEXT416((pdVar5->current).unsignedInt),auVar11._0_16_);
+    auVar11 = ZEXT1664(auVar4);
   }
   pdVar5 = DVARFLT_cg_skydive_rmb_track_speed;
-  fVar11 = (float)pcVar9->frametime * 0.001;
+  fVar10 = (float)cgameGlob->frametime * 0.001;
   if (DVARFLT_cg_skydive_rmb_track_speed == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARFLT_cg_skydive_rmb_track_speed);
-  fVar11 = DiffTrack(auVar12._0_4_,(pcVar9->skydiveClientState).rmbWeight,(pdVar5->current).value,
-                     fVar11);
-  (pcVar9->skydiveClientState).rmbWeight = fVar11;
+  fVar10 = DiffTrack(auVar11._0_4_,(cgameGlob->skydiveClientState).rmbWeight,(pdVar5->current).value
+                     ,fVar10);
+  (cgameGlob->skydiveClientState).rmbWeight = fVar10;
   return;
 }
 
@@ -910,7 +917,7 @@ LAB_1403e9b92:
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_Skydive_PostPlayerStateUpdate(LocalClientNum_t param_1)
+void __cdecl CG_Skydive_PostPlayerStateUpdate(LocalClientNum_t localClientNum)
 
 {
   SkydiveState SVar1;
@@ -921,22 +928,22 @@ void __cdecl CG_Skydive_PostPlayerStateUpdate(LocalClientNum_t param_1)
   dvar_t *pdVar6;
   bool bVar7;
   bool bVar8;
-  cg_t *pcVar9;
+  cg_t *cgameGlob;
+  float fVar9;
   float fVar10;
-  float fVar11;
   undefined1 extraout_var [60];
-  undefined1 auVar12 [64];
+  undefined1 auVar11 [64];
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_skydive.cpp",0x19f,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  pcVar9 = CG_GetLocalClientGlobals(param_1);
-  iVar2 = (pcVar9->predictedPlayerState).pm_type;
-  SVar1 = (pcVar9->predictedPlayerState).skydivePlayerState.state;
+  cgameGlob = CG_GetLocalClientGlobals(localClientNum);
+  iVar2 = (cgameGlob->predictedPlayerState).pm_type;
+  SVar1 = (cgameGlob->predictedPlayerState).skydivePlayerState.state;
   if ((SVar1 == None) || (SVar1 == FallDeath)) {
     bVar8 = false;
   }
@@ -944,44 +951,44 @@ void __cdecl CG_Skydive_PostPlayerStateUpdate(LocalClientNum_t param_1)
     bVar8 = true;
   }
   bVar7 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-          TestFlagInternal(&(pcVar9->predictedPlayerState).pm_flags,ACTIVE,6);
+          TestFlagInternal(&(cgameGlob->predictedPlayerState).pm_flags,ACTIVE,6);
   if (iVar2 == 0) {
     if (bVar8) {
-      (pcVar9->skydiveClientState).stillInAirAfterSkydiving = true;
+      (cgameGlob->skydiveClientState).stillInAirAfterSkydiving = true;
     }
-    else if ((((pcVar9->predictedPlayerState).pm_type == 3) ||
-             (bVar8 = BG_IsInAir(&pcVar9->predictedPlayerState,false), !bVar8)) || (bVar7))
+    else if ((((cgameGlob->predictedPlayerState).pm_type == 3) ||
+             (bVar8 = BG_IsInAir(&cgameGlob->predictedPlayerState,false), !bVar8)) || (bVar7))
     goto LAB_1403e9afc;
   }
   else {
 LAB_1403e9afc:
-    (pcVar9->skydiveClientState).stillInAirAfterSkydiving = false;
+    (cgameGlob->skydiveClientState).stillInAirAfterSkydiving = false;
   }
-  if (pcVar9 == (cg_t *)0x0) {
+  if (cgameGlob == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_skydive.cpp",0x177,
                        ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
   }
-  if ((byte)((pcVar9->predictedPlayerState).skydivePlayerState.state - DeployingParachute) < 2) {
+  if ((byte)((cgameGlob->predictedPlayerState).skydivePlayerState.state - DeployingParachute) < 2) {
     bVar8 = true;
 LAB_1403e9b73:
-    if (((pcVar9->skydiveClientState).stillInAirAfterSkydiving != false) && (bVar8 == false))
+    if (((cgameGlob->skydiveClientState).stillInAirAfterSkydiving != false) && (bVar8 == false))
     goto LAB_1403e9b92;
 LAB_1403e9b81:
-    (pcVar9->skydiveClientState).parachuteCutTime = 0;
+    (cgameGlob->skydiveClientState).parachuteCutTime = 0;
   }
   else {
     bVar8 = false;
-    if ((pcVar9->skydiveClientState).wasUsingParachute == false) goto LAB_1403e9b73;
-    if ((pcVar9->skydiveClientState).stillInAirAfterSkydiving == false) goto LAB_1403e9b81;
-    (pcVar9->skydiveClientState).parachuteCutTime = pcVar9->time;
+    if ((cgameGlob->skydiveClientState).wasUsingParachute == false) goto LAB_1403e9b73;
+    if ((cgameGlob->skydiveClientState).stillInAirAfterSkydiving == false) goto LAB_1403e9b81;
+    (cgameGlob->skydiveClientState).parachuteCutTime = cgameGlob->time;
   }
-  (pcVar9->skydiveClientState).parachuteCutStateIsActive = false;
+  (cgameGlob->skydiveClientState).parachuteCutStateIsActive = false;
 LAB_1403e9b92:
   pdVar5 = DVARINT_cg_skydive_parachute_cut_look_down_grace_period;
-  iVar2 = (pcVar9->skydiveClientState).parachuteCutTime;
+  iVar2 = (cgameGlob->skydiveClientState).parachuteCutTime;
   if (0 < iVar2) {
-    iVar3 = pcVar9->time;
+    iVar3 = cgameGlob->time;
     if (DVARINT_cg_skydive_parachute_cut_look_down_grace_period == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -990,7 +997,7 @@ LAB_1403e9b92:
     Dvar_CheckFrontendServerThread(DVARINT_cg_skydive_parachute_cut_look_down_grace_period);
     pdVar6 = DVARFLT_cg_skydive_parachute_cut_pitch_threshold;
     if (iVar3 - iVar2 <= (pdVar5->current).integer) {
-      fVar11 = (pcVar9->predictedPlayerState).viewangles.v[0];
+      fVar10 = (cgameGlob->predictedPlayerState).viewangles.v[0];
       if (DVARFLT_cg_skydive_parachute_cut_pitch_threshold == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -998,28 +1005,28 @@ LAB_1403e9b92:
                           );
       }
       Dvar_CheckFrontendServerThread(DVARFLT_cg_skydive_parachute_cut_pitch_threshold);
-      if ((pdVar6->current).value < fVar11) {
-        (pcVar9->skydiveClientState).parachuteCutStateIsActive = true;
+      if ((pdVar6->current).value < fVar10) {
+        (cgameGlob->skydiveClientState).parachuteCutStateIsActive = true;
       }
     }
   }
-  (pcVar9->skydiveClientState).wasUsingParachute = bVar8;
-  iVar2 = (pcVar9->predictedPlayerState).pm_type;
-  bVar8 = (pcVar9->skydiveClientState).fovChangeIsForParachuteCut;
-  fVar11 = 0.0;
+  (cgameGlob->skydiveClientState).wasUsingParachute = bVar8;
+  iVar2 = (cgameGlob->predictedPlayerState).pm_type;
+  bVar8 = (cgameGlob->skydiveClientState).fovChangeIsForParachuteCut;
+  fVar10 = 0.0;
   if ((iVar2 != 5) ||
      (bVar7 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>
-              ::TestFlagStrict(&(pcVar9->predictedPlayerState).otherFlags,SPECTATE), bVar7)) {
+              ::TestFlagStrict(&(cgameGlob->predictedPlayerState).otherFlags,SPECTATE), bVar7)) {
     bVar7 = false;
   }
   else {
     bVar7 = true;
   }
   if (((iVar2 != 3) && (!bVar7)) &&
-     ((pcVar9->predictedPlayerState).weapCommon.fWeaponPosFrac <= fVar11)) {
-    bVar7 = CG_Skydive_IsSuperDiveActive(param_1);
+     ((cgameGlob->predictedPlayerState).weapCommon.fWeaponPosFrac <= fVar10)) {
+    bVar7 = CG_Skydive_IsSuperDiveActive(localClientNum);
     if (bVar7) {
-      (pcVar9->skydiveClientState).fovChangeIsForParachuteCut = false;
+      (cgameGlob->skydiveClientState).fovChangeIsForParachuteCut = false;
       pdVar5 = DVARFLT_cg_skydive_super_dive_fov_delta;
       if (DVARFLT_cg_skydive_super_dive_fov_delta == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1028,13 +1035,13 @@ LAB_1403e9b92:
                           );
       }
       Dvar_CheckFrontendServerThread(DVARFLT_cg_skydive_super_dive_fov_delta);
-      fVar11 = (pdVar5->current).value;
-      if ((pcVar9->skydiveClientState).parachuteCutStateIsActive == false) {
-        (pcVar9->skydiveClientState).parachuteCutStateIsActive = true;
+      fVar10 = (pdVar5->current).value;
+      if ((cgameGlob->skydiveClientState).parachuteCutStateIsActive == false) {
+        (cgameGlob->skydiveClientState).parachuteCutStateIsActive = true;
       }
     }
-    else if ((pcVar9->skydiveClientState).parachuteCutStateIsActive != false) {
-      (pcVar9->skydiveClientState).fovChangeIsForParachuteCut = true;
+    else if ((cgameGlob->skydiveClientState).parachuteCutStateIsActive != false) {
+      (cgameGlob->skydiveClientState).fovChangeIsForParachuteCut = true;
       pdVar5 = DVARFLT_cg_skydive_parachute_cut_fov_delta;
       if (DVARFLT_cg_skydive_parachute_cut_fov_delta == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1043,16 +1050,16 @@ LAB_1403e9b92:
                           );
       }
       Dvar_CheckFrontendServerThread(DVARFLT_cg_skydive_parachute_cut_fov_delta);
-      fVar11 = (pdVar5->current).value;
+      fVar10 = (pdVar5->current).value;
     }
   }
-  if (fVar11 != (pcVar9->skydiveClientState).fovChangeGoal) {
-    fVar10 = CG_Skydive_GetFovDeltaCurrent(pcVar9,&pcVar9->skydiveClientState);
-    (pcVar9->skydiveClientState).fovChangeStart = fVar10;
-    (pcVar9->skydiveClientState).fovChangeGoal = fVar11;
+  if (fVar10 != (cgameGlob->skydiveClientState).fovChangeGoal) {
+    fVar9 = CG_Skydive_GetFovDeltaCurrent(cgameGlob,&cgameGlob->skydiveClientState);
+    (cgameGlob->skydiveClientState).fovChangeStart = fVar9;
+    (cgameGlob->skydiveClientState).fovChangeGoal = fVar10;
     pdVar5 = DVARINT_cg_skydive_land_fov_blend_out_time;
-    if (fVar11 <= fVar10) {
-      if ((pcVar9->skydiveClientState).stillInAirAfterSkydiving == false) {
+    if (fVar10 <= fVar9) {
+      if ((cgameGlob->skydiveClientState).stillInAirAfterSkydiving == false) {
         if (DVARINT_cg_skydive_land_fov_blend_out_time == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -1060,7 +1067,7 @@ LAB_1403e9b92:
                              "%s\n\tDvar %s accessed after deregistration");
         }
         Dvar_CheckFrontendServerThread(DVARINT_cg_skydive_land_fov_blend_out_time);
-        (pcVar9->skydiveClientState).fovChangeLerpTime = (pdVar5->current).integer;
+        (cgameGlob->skydiveClientState).fovChangeLerpTime = (pdVar5->current).integer;
       }
       pdVar5 = DVARINT_cg_skydive_super_dive_fov_blend_out_time;
       if (bVar8 != false) {
@@ -1069,7 +1076,7 @@ LAB_1403e9b92:
     }
     else {
       pdVar5 = DVARINT_cg_skydive_super_dive_fov_blend_in_time;
-      if ((pcVar9->skydiveClientState).fovChangeIsForParachuteCut != false) {
+      if ((cgameGlob->skydiveClientState).fovChangeIsForParachuteCut != false) {
         pdVar5 = DVARINT_cg_skydive_parachute_cut_fov_blend_in_time;
       }
     }
@@ -1079,46 +1086,46 @@ LAB_1403e9b92:
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(pdVar5);
-    (pcVar9->skydiveClientState).fovChangeLerpTime = (pdVar5->current).integer;
-    (pcVar9->skydiveClientState).fovChangeTime = pcVar9->time;
+    (cgameGlob->skydiveClientState).fovChangeLerpTime = (pdVar5->current).integer;
+    (cgameGlob->skydiveClientState).fovChangeTime = cgameGlob->time;
   }
-  auVar12._0_4_ = CG_Skydive_GetFovDeltaCurrent(pcVar9,&pcVar9->skydiveClientState);
-  auVar12._4_60_ = extraout_var;
-  (pcVar9->skydiveClientState).fovChangeThisFrame = auVar12._0_4_;
+  auVar11._0_4_ = CG_Skydive_GetFovDeltaCurrent(cgameGlob,&cgameGlob->skydiveClientState);
+  auVar11._4_60_ = extraout_var;
+  (cgameGlob->skydiveClientState).fovChangeThisFrame = auVar11._0_4_;
   pdVar5 = DVARFLT_cg_skydive_super_dive_fov_delta;
-  auVar12 = ZEXT1664(auVar12._0_16_);
+  auVar11 = ZEXT1664(auVar11._0_16_);
   if (DVARFLT_cg_skydive_super_dive_fov_delta == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARFLT_cg_skydive_super_dive_fov_delta);
-  auVar12 = ZEXT1664(CONCAT124(auVar12._4_12_,auVar12._0_4_ / (pdVar5->current).value));
-  if (((pcVar9->predictedPlayerState).pm_type == 0) &&
+  auVar11 = ZEXT1664(CONCAT124(auVar11._4_12_,auVar11._0_4_ / (pdVar5->current).value));
+  if (((cgameGlob->predictedPlayerState).pm_type == 0) &&
      ((pdVar5 = DVARFLT_cg_skydive_rmb_freefall_weight_min,
-      (pcVar9->predictedPlayerState).skydivePlayerState.state == FreeFall ||
+      (cgameGlob->predictedPlayerState).skydivePlayerState.state == FreeFall ||
       (pdVar5 = DVARFLT_cg_skydive_rmb_parachute_cut_weight_min,
-      0 < (pcVar9->skydiveClientState).parachuteCutTime)))) {
+      0 < (cgameGlob->skydiveClientState).parachuteCutTime)))) {
     if (pdVar5 == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(pdVar5);
-    auVar4 = vmaxss_avx(ZEXT416((pdVar5->current).unsignedInt),auVar12._0_16_);
-    auVar12 = ZEXT1664(auVar4);
+    auVar4 = vmaxss_avx(ZEXT416((pdVar5->current).unsignedInt),auVar11._0_16_);
+    auVar11 = ZEXT1664(auVar4);
   }
   pdVar5 = DVARFLT_cg_skydive_rmb_track_speed;
-  fVar11 = (float)pcVar9->frametime * 0.001;
+  fVar10 = (float)cgameGlob->frametime * 0.001;
   if (DVARFLT_cg_skydive_rmb_track_speed == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARFLT_cg_skydive_rmb_track_speed);
-  fVar11 = DiffTrack(auVar12._0_4_,(pcVar9->skydiveClientState).rmbWeight,(pdVar5->current).value,
-                     fVar11);
-  (pcVar9->skydiveClientState).rmbWeight = fVar11;
+  fVar10 = DiffTrack(auVar11._0_4_,(cgameGlob->skydiveClientState).rmbWeight,(pdVar5->current).value
+                     ,fVar10);
+  (cgameGlob->skydiveClientState).rmbWeight = fVar10;
   return;
 }
 
@@ -1150,19 +1157,19 @@ LAB_1403e9b92:
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-float __cdecl CG_Skydive_GetFovDelta(LocalClientNum_t param_1)
+float __cdecl CG_Skydive_GetFovDelta(LocalClientNum_t localClientNum)
 
 {
   cg_t *pcVar1;
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_skydive.cpp",0x213,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  pcVar1 = CG_GetLocalClientGlobals(param_1);
+  pcVar1 = CG_GetLocalClientGlobals(localClientNum);
   return -(pcVar1->skydiveClientState).fovChangeThisFrame;
 }
 
@@ -1194,7 +1201,7 @@ float __cdecl CG_Skydive_GetFovDelta(LocalClientNum_t param_1)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl CG_Skydive_IsSuperDiveActive(LocalClientNum_t param_1)
+bool __cdecl CG_Skydive_IsSuperDiveActive(LocalClientNum_t localClientNum)
 
 {
   ulong64 *puVar1;
@@ -1218,14 +1225,14 @@ bool __cdecl CG_Skydive_IsSuperDiveActive(LocalClientNum_t param_1)
   schar local_8b;
   
   lVar14 = 2;
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_skydive.cpp",0x21d,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  pcVar9 = CG_GetLocalClientGlobals(param_1);
+  pcVar9 = CG_GetLocalClientGlobals(localClientNum);
   if (pcVar9 != (cg_t *)0x0) {
     if (&pcVar9->predictedPlayerState == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1332,27 +1339,27 @@ bool __cdecl CG_Skydive_IsSuperDiveActive(LocalClientNum_t param_1)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl CG_Skydive_IsActiveForShake(LocalClientNum_t param_1,playerState_s *param_2)
+bool __cdecl CG_Skydive_IsActiveForShake(LocalClientNum_t localClientNum,playerState_s *ps)
 
 {
   SkydiveState SVar1;
   cg_t *pcVar2;
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_skydive.cpp",0x231,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (param_2 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_skydive.cpp",0x232,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  SVar1 = (param_2->skydivePlayerState).state;
+  SVar1 = (ps->skydivePlayerState).state;
   if ((SVar1 == None) || (SVar1 == FallDeath)) {
-    pcVar2 = CG_GetLocalClientGlobals(param_1);
+    pcVar2 = CG_GetLocalClientGlobals(localClientNum);
     if (pcVar2 == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_skydive.cpp",0x23a,
@@ -1399,7 +1406,7 @@ bool __cdecl CG_Skydive_IsActiveForShake(LocalClientNum_t param_1,playerState_s 
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-float __cdecl CG_Skydive_GetCameraShakeVelocity(LocalClientNum_t param_1,playerState_s *param_2)
+float __cdecl CG_Skydive_GetCameraShakeVelocity(LocalClientNum_t localClientNum,playerState_s *ps)
 
 {
   int iVar1;
@@ -1410,21 +1417,21 @@ float __cdecl CG_Skydive_GetCameraShakeVelocity(LocalClientNum_t param_1,playerS
   cg_t *pcVar6;
   float fVar7;
   float fVar8;
-  float fVar9;
+  float cur;
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_skydive.cpp",0x242,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (param_2 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_skydive.cpp",0x243,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  pcVar6 = CG_GetLocalClientGlobals(param_1);
+  pcVar6 = CG_GetLocalClientGlobals(localClientNum);
   pdVar3 = DVARINT_cg_skydive_parachute_cut_cam_shake_min_time;
   if (pcVar6 == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1438,11 +1445,11 @@ float __cdecl CG_Skydive_GetCameraShakeVelocity(LocalClientNum_t param_1,playerS
     pdVar5 = DVARFLT_cg_skydive_parachute_cut_cam_shake_blend_out_speed;
     pdVar4 = DVARFLT_cg_skydive_parachute_cut_cam_shake_blend_in_speed;
     if (((pdVar3->current).integer < iVar1 - iVar2) &&
-       ((param_2->skydivePlayerState).state != WeaponRaise)) {
+       ((ps->skydivePlayerState).state != WeaponRaise)) {
       fVar7 = (float)pcVar6->frametime * 0.001;
-      fVar8 = SQRT((param_2->velocity).v[0] * (param_2->velocity).v[0] +
-                   (param_2->velocity).v[1] * (param_2->velocity).v[1] +
-                   (param_2->velocity).v[2] * (param_2->velocity).v[2]);
+      fVar8 = SQRT((ps->velocity).v[0] * (ps->velocity).v[0] +
+                   (ps->velocity).v[1] * (ps->velocity).v[1] +
+                   (ps->velocity).v[2] * (ps->velocity).v[2]);
       if (DVARFLT_cg_skydive_parachute_cut_cam_shake_blend_out_speed == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -1470,7 +1477,7 @@ float __cdecl CG_Skydive_GetCameraShakeVelocity(LocalClientNum_t param_1,playerS
       Dvar_CheckFrontendServerThread(DVARFLT_cg_skydive_parachute_cut_cam_shake_blend_in_speed);
       pdVar3 = DVARFLT_cg_skydive_parachute_cut_cam_shake_fake_speed;
       fVar8 = (pdVar4->current).value;
-      fVar9 = (pcVar6->skydiveClientState).speedForCameraShake;
+      cur = (pcVar6->skydiveClientState).speedForCameraShake;
       if (DVARFLT_cg_skydive_parachute_cut_cam_shake_fake_speed == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -1478,7 +1485,7 @@ float __cdecl CG_Skydive_GetCameraShakeVelocity(LocalClientNum_t param_1,playerS
                           );
       }
       Dvar_CheckFrontendServerThread(DVARFLT_cg_skydive_parachute_cut_cam_shake_fake_speed);
-      fVar7 = DiffTrack((pdVar3->current).value,fVar9,fVar8,fVar7);
+      fVar7 = DiffTrack((pdVar3->current).value,cur,fVar8,fVar7);
       (pcVar6->skydiveClientState).speedForCameraShake = fVar7;
       (pcVar6->skydiveClientState).waitForBlendIntoNormalVelocityForCameraShake = true;
     }
@@ -1521,7 +1528,7 @@ float __cdecl CG_Skydive_GetCameraShakeVelocity(LocalClientNum_t param_1,playerS
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 CinematicMotionDef * __cdecl
-CG_Skydive_GetCinematicMotionDef(LocalClientNum_t param_1,playerState_s *param_2)
+CG_Skydive_GetCinematicMotionDef(LocalClientNum_t localClientNum,playerState_s *ps)
 
 {
   SkydiveState SVar1;
@@ -1529,38 +1536,38 @@ CG_Skydive_GetCinematicMotionDef(LocalClientNum_t param_1,playerState_s *param_2
   cg_t *pcVar3;
   CinematicMotionDef *pCVar4;
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_skydive.cpp",0x262,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (param_2 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_skydive.cpp",0x263,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  pSVar2 = BG_GetSuitDef(param_2->suitIndex);
+  pSVar2 = BG_GetSuitDef(ps->suitIndex);
   if (pSVar2 == (SuitDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_skydive.cpp",0x266,
                        ASSERT_TYPE_ASSERT,"(suitDef)","%s");
   }
-  if ((byte)((param_2->skydivePlayerState).state - DeployingParachute) < 2) {
+  if ((byte)((ps->skydivePlayerState).state - DeployingParachute) < 2) {
     pCVar4 = pSVar2->skydive_canopyCinematicMotion;
   }
   else {
-    if (LOCAL_CLIENT_1 < param_1) {
+    if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_skydive.cpp",0x231,
                          ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                          "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                         );
     }
-    SVar1 = (param_2->skydivePlayerState).state;
+    SVar1 = (ps->skydivePlayerState).state;
     if ((SVar1 == None) || (SVar1 == FallDeath)) {
-      pcVar3 = CG_GetLocalClientGlobals(param_1);
+      pcVar3 = CG_GetLocalClientGlobals(localClientNum);
       if (pcVar3 == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_skydive.cpp",0x23a,
@@ -1610,8 +1617,8 @@ CG_Skydive_GetCinematicMotionDef(LocalClientNum_t param_1,playerState_s *param_2
 
 RadialMotionBlurType __cdecl
 CG_Skydive_RadialMotionBlurEnabled
-          (LocalClientNum_t param_1,playerState_s *param_2,float *param_3,float *param_4,
-          float *param_5,float *param_6)
+          (LocalClientNum_t localClientNum,playerState_s *ps,float *minStrength,float *maxStrength,
+          float *minRadius,float *maxRadius)
 
 {
   dvar_t *pdVar1;
@@ -1619,32 +1626,32 @@ CG_Skydive_RadialMotionBlurEnabled
   cg_t *pcVar3;
   float fVar4;
   
-  if (param_2 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_skydive.cpp",0x27c,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if (param_3 == (float *)0x0) {
+  if (minStrength == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_skydive.cpp",0x27d,
                        ASSERT_TYPE_ASSERT,"(minStrength)","%s");
   }
-  if (param_4 == (float *)0x0) {
+  if (maxStrength == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_skydive.cpp",0x27e,
                        ASSERT_TYPE_ASSERT,"(maxStrength)","%s");
   }
-  if (param_5 == (float *)0x0) {
+  if (minRadius == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_skydive.cpp",0x27f,
                        ASSERT_TYPE_ASSERT,"(minRadius)","%s");
   }
-  if (param_6 == (float *)0x0) {
+  if (maxRadius == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_skydive.cpp",0x280,
                        ASSERT_TYPE_ASSERT,"(maxRadius)","%s");
   }
-  pcVar3 = CG_GetLocalClientGlobals(param_1);
+  pcVar3 = CG_GetLocalClientGlobals(localClientNum);
   pdVar1 = DVARFLT_cg_skydive_rmb_strength_min;
   if (pcVar3 == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1659,7 +1666,7 @@ CG_Skydive_RadialMotionBlurEnabled
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARFLT_cg_skydive_rmb_strength_min);
-    *param_3 = fVar4 * (pdVar1->current).value;
+    *minStrength = fVar4 * (pdVar1->current).value;
     pdVar1 = DVARFLT_cg_skydive_rmb_strength_max;
     if (DVARFLT_cg_skydive_rmb_strength_max == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1667,7 +1674,7 @@ CG_Skydive_RadialMotionBlurEnabled
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARFLT_cg_skydive_rmb_strength_max);
-    *param_4 = fVar4 * (pdVar1->current).value;
+    *maxStrength = fVar4 * (pdVar1->current).value;
     pdVar1 = DVARFLT_cg_skydive_rmb_radius_min;
     if (DVARFLT_cg_skydive_rmb_radius_min == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1675,7 +1682,7 @@ CG_Skydive_RadialMotionBlurEnabled
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARFLT_cg_skydive_rmb_radius_min);
-    *param_5 = fVar4 * (pdVar1->current).value;
+    *minRadius = fVar4 * (pdVar1->current).value;
     pdVar1 = DVARFLT_cg_skydive_rmb_radius_max;
     if (DVARFLT_cg_skydive_rmb_radius_max == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1684,7 +1691,7 @@ CG_Skydive_RadialMotionBlurEnabled
     }
     Dvar_CheckFrontendServerThread(DVARFLT_cg_skydive_rmb_radius_max);
     RVar2 = SKYDIVE;
-    *param_6 = fVar4 * (pdVar1->current).value;
+    *maxRadius = fVar4 * (pdVar1->current).value;
   }
   else {
     RVar2 = OFF;
@@ -1727,36 +1734,36 @@ CG_Skydive_RadialMotionBlurEnabled
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-void __cdecl CG_Skydive_UpdateClientEntity(LocalClientNum_t param_1,centity_t *param_2)
+void __cdecl CG_Skydive_UpdateClientEntity(LocalClientNum_t localClientNum,centity_t *cent)
 
 {
   entityState_t *peVar1;
   uchar uVar2;
   short sVar3;
-  uint uVar4;
+  uint characterIndex;
+  int iVar4;
   int iVar5;
-  int iVar6;
-  undefined1 auVar7 [16];
-  bool bVar8;
-  char cVar9;
+  undefined1 auVar6 [16];
+  bool bVar7;
+  char cVar8;
   CgGlobalsSP *this;
   CgGlobalsSP *this_00;
-  characterInfo_t *pcVar10;
-  _func___cdecl_void_vec4_t_ptr_vec3_t_ptr *p_Var11;
-  characterInfo_t *pcVar12;
+  characterInfo_t *pcVar9;
+  _func___cdecl_void_vec4_t_ptr_vec3_t_ptr *p_Var10;
+  characterInfo_t *pcVar11;
   CgSoundSystem *this_01;
-  longlong lVar13;
-  vec3_t *pvVar14;
-  SndAliasList *pSVar15;
+  longlong lVar12;
+  vec3_t *pvVar13;
+  SndAliasList *pSVar14;
   vec3_t local_40 [2];
   
-  if (param_2 == (centity_t *)0x0) {
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_skydive.cpp",0x2a0,
                        ASSERT_TYPE_ASSERT,"(cent)","%s");
   }
-  peVar1 = &param_2->nextState;
-  this = (CgGlobalsSP *)CG_GetLocalClientGlobals(param_1);
+  peVar1 = &cent->nextState;
+  this = (CgGlobalsSP *)CG_GetLocalClientGlobals(localClientNum);
   if (this == (CgGlobalsSP *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_skydive.cpp",0x2a4,
@@ -1769,8 +1776,8 @@ void __cdecl CG_Skydive_UpdateClientEntity(LocalClientNum_t param_1,centity_t *p
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
   if ((GameModeFlagValues::ms_mpValue != ACTIVE) ||
-     (bVar8 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>
-              ::TestFlagInternal(&this->field_0x24,ACTIVE,0x22), bVar8)) {
+     (bVar7 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>
+              ::TestFlagInternal(&this->field_0x24,ACTIVE,0x22), bVar7)) {
 LAB_1403ec707:
     if ((int)sVar3 == *(int *)&this->field_0x1d4) {
       return;
@@ -1782,19 +1789,19 @@ LAB_1403ec707:
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_public.h",0x904,
                          ASSERT_TYPE_ASSERT,"(ps)","%s");
     }
-    bVar8 = Com_GameMode_SupportsFeature(AGENTS);
-    if ((bVar8) &&
-       (bVar8 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>
-                ::TestFlagInternal(&this->field_0x24,GameModeFlagValues::ms_mpValue,0x29), bVar8))
+    bVar7 = Com_GameMode_SupportsFeature(AGENTS);
+    if ((bVar7) &&
+       (bVar7 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>
+                ::TestFlagInternal(&this->field_0x24,GameModeFlagValues::ms_mpValue,0x29), bVar7))
     goto LAB_1403ec707;
     if (this == (CgGlobalsSP *)0xfffffffffffffff8) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_public.h",0x8e3,
                          ASSERT_TYPE_ASSERT,"(ps)","%s");
     }
-    bVar8 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
+    bVar7 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
             TestFlagInternal(&this->field_0x24,GameModeFlagValues::ms_mpValue,0x21);
-    if (bVar8) goto LAB_1403ec707;
+    if (bVar7) goto LAB_1403ec707;
   }
   if (CgStatic::ms_allocatedType == NONE) {
                     /* WARNING: Subroutine does not return */
@@ -1803,14 +1810,14 @@ LAB_1403ec707:
                        "%s\n\tTrying to access the client game statics for localClientNum %d but the ype is not known\n"
                       );
   }
-  if ((uint)CgStatic::ms_allocatedCount <= param_1) {
+  if ((uint)CgStatic::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_static.h",0x6f,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( localClientNum ) < (unsigned)( ms_allocatedCount )",
                        "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)");
   }
-  if (CgStatic::ms_cgameStaticsArray[(int)param_1] == (CgStatic *)0x0) {
+  if (CgStatic::ms_cgameStaticsArray[(int)localClientNum] == (CgStatic *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_static.h",0x70,
                        ASSERT_TYPE_ASSERT,"(ms_cgameStaticsArray[localClientNum])",
@@ -1819,16 +1826,16 @@ LAB_1403ec707:
   }
   sVar3 = peVar1->number;
   this_00 = (CgGlobalsSP *)
-            CG_GetLocalClientGlobals(CgStatic::ms_cgameStaticsArray[(int)param_1]->m_localClientNum)
-  ;
+            CG_GetLocalClientGlobals
+                      (CgStatic::ms_cgameStaticsArray[(int)localClientNum]->m_localClientNum);
   if (this_00 == (CgGlobalsSP *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_static_inline.h",0x21,
                        ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
   }
-  cVar9 = (**(code **)(*(longlong *)this_00 + 0x50))(this_00);
-  if (cVar9 == '\0') {
-    pcVar10 = CgGlobalsSP::GetCharacterInfo(this_00,(int)sVar3);
+  cVar8 = (**(code **)(*(longlong *)this_00 + 0x50))(this_00);
+  if (cVar8 == '\0') {
+    pcVar9 = CgGlobalsSP::GetCharacterInfo(this_00,(int)sVar3);
   }
   else {
     if (*(uint *)(this_00->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0x1c) <=
@@ -1841,48 +1848,49 @@ LAB_1403ec707:
                          "characterIndex doesn\'t index static_cast<int>( m_characterInfoCount )\n\t%i not in [0, %i)"
                         );
     }
-    pcVar10 = (characterInfo_t *)
-              ((longlong)sVar3 * 0x39c8 +
-              *(longlong *)(this_00->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0xc));
+    pcVar9 = (characterInfo_t *)
+             ((longlong)sVar3 * 0x39c8 +
+             *(longlong *)(this_00->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0xc));
   }
-  if (pcVar10 == (characterInfo_t *)0x0) {
+  if (pcVar9 == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_skydive.cpp",0x2ad,
                        ASSERT_TYPE_ASSERT,"(ci)","%s");
   }
-  uVar2 = pcVar10->skydiveAnimState;
+  uVar2 = pcVar9->skydiveAnimState;
   if (uVar2 == '\0') {
     return;
   }
-  if (param_2 == (centity_t *)0x0) {
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_pose.h",0x17b,
                        ASSERT_TYPE_ASSERT,"(pose)","%s");
   }
-  if ((param_2->pose).origin.Get_origin == (_func___cdecl_void_vec4_t_ptr_vec3_t_ptr *)0x0) {
+  if ((cent->pose).origin.Get_origin == (_func___cdecl_void_vec4_t_ptr_vec3_t_ptr *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_pose.h",0x17c,
                        ASSERT_TYPE_ASSERT,"(pose->origin.Get_origin)","%s");
   }
-  p_Var11 = ObfuscateGetFunctionPointer_origin((param_2->pose).origin.Get_origin,&param_2->pose);
-  (*p_Var11)((vec4_t *)&(param_2->pose).origin.origin,local_40);
-  if ((param_2->pose).isPosePrecise != '\0') {
-    auVar7 = vcvtdq2pd_avx(ZEXT416((uint)local_40[0]._0_4_));
-    local_40[0]._0_4_ = (undefined4)(auVar7._0_8_ * 0.000244140625);
-    auVar7 = vcvtdq2pd_avx(ZEXT416((uint)local_40[0]._4_4_));
-    local_40[0]._4_4_ = (undefined4)(auVar7._0_8_ * 0.000244140625);
-    auVar7 = vcvtdq2pd_avx(ZEXT416((uint)local_40[0]._8_4_));
-    local_40[0]._8_4_ = (undefined4)(auVar7._0_8_ * 0.000244140625);
+  p_Var10 = ObfuscateGetFunctionPointer_origin((cent->pose).origin.Get_origin,&cent->pose);
+  (*p_Var10)((vec4_t *)&(cent->pose).origin.origin,local_40);
+  if ((cent->pose).isPosePrecise != '\0') {
+    auVar6 = vcvtdq2pd_avx(ZEXT416((uint)local_40[0]._0_4_));
+    local_40[0]._0_4_ = (undefined4)(auVar6._0_8_ * 0.000244140625);
+    auVar6 = vcvtdq2pd_avx(ZEXT416((uint)local_40[0]._4_4_));
+    local_40[0]._4_4_ = (undefined4)(auVar6._0_8_ * 0.000244140625);
+    auVar6 = vcvtdq2pd_avx(ZEXT416((uint)local_40[0]._8_4_));
+    local_40[0]._8_4_ = (undefined4)(auVar6._0_8_ * 0.000244140625);
   }
-  uVar4 = *(uint *)&this->field_0x1d4;
-  cVar9 = (**(code **)(*(longlong *)this + 0x48))(this,uVar4);
-  if (cVar9 != '\0') {
-    cVar9 = (**(code **)(*(longlong *)this + 0x50))(this);
-    if (cVar9 == '\0') {
-      pcVar12 = CgGlobalsSP::GetCharacterInfo(this,uVar4);
+  characterIndex = *(uint *)&this->field_0x1d4;
+  cVar8 = (**(code **)(*(longlong *)this + 0x48))(this,characterIndex);
+  if (cVar8 != '\0') {
+    cVar8 = (**(code **)(*(longlong *)this + 0x50))(this);
+    if (cVar8 == '\0') {
+      pcVar11 = CgGlobalsSP::GetCharacterInfo(this,characterIndex);
     }
     else {
-      if (*(uint *)(this->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0x1c) <= uVar4) {
+      if (*(uint *)(this->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0x1c) <=
+          characterIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_globals_mp_inline.h",
                            0xc,ASSERT_TYPE_ASSERT,
@@ -1891,17 +1899,17 @@ LAB_1403ec707:
                            "characterIndex doesn\'t index static_cast<int>( m_characterInfoCount )\n\t%i not in [0, %i)"
                           );
       }
-      pcVar12 = (characterInfo_t *)
-                ((longlong)(int)uVar4 * 0x39c8 +
+      pcVar11 = (characterInfo_t *)
+                ((longlong)(int)characterIndex * 0x39c8 +
                 *(longlong *)(this->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0xc));
     }
-    if (pcVar12 != (characterInfo_t *)0x0) {
-      iVar5._0_1_ = pcVar10->team;
-      iVar5._1_1_ = pcVar10->field_0xd;
-      iVar5._2_2_ = pcVar10->_padding_;
-      iVar6._0_1_ = pcVar12->team;
-      iVar6._1_1_ = pcVar12->field_0xd;
-      iVar6._2_2_ = pcVar12->_padding_;
+    if (pcVar11 != (characterInfo_t *)0x0) {
+      iVar4._0_1_ = pcVar9->team;
+      iVar4._1_1_ = pcVar9->field_0xd;
+      iVar4._2_2_ = pcVar9->_padding_;
+      iVar5._0_1_ = pcVar11->team;
+      iVar5._1_1_ = pcVar11->field_0xd;
+      iVar5._2_2_ = pcVar11->_padding_;
       if (this == (CgGlobalsSP *)0xfffffffffffffff8) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_teams.h",0xa3,
@@ -1912,48 +1920,48 @@ LAB_1403ec707:
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_teams.h",0xa4,
                            ASSERT_TYPE_ASSERT,"(otherEntityState)","%s");
       }
-      if ((iVar6 == 0) || (iVar6 != iVar5)) {
-        bVar8 = false;
+      if ((iVar5 == 0) || (iVar5 != iVar4)) {
+        bVar7 = false;
       }
       else {
-        bVar8 = true;
+        bVar7 = true;
       }
       this_01 = CgSoundSystem::GetSoundSystem(*(LocalClientNum_t *)&this->field_0x645c);
       switch(uVar2) {
       case '\x01':
       case '\v':
-        pSVar15 = cgMedia.skydiveFreefallSoundThirdPersonEnemy;
-        if (bVar8) {
-          pSVar15 = cgMedia.skydiveFreefallSoundThirdPersonFriendly;
+        pSVar14 = cgMedia.skydiveFreefallSoundThirdPersonEnemy;
+        if (bVar7) {
+          pSVar14 = cgMedia.skydiveFreefallSoundThirdPersonFriendly;
         }
         break;
       case '\x04':
       case '\x05':
       case '\x06':
       case '\a':
-        pSVar15 = cgMedia.skydiveLandingSoundThirdPersonEnemy;
-        if (bVar8) {
-          pSVar15 = cgMedia.skydiveLandingSoundThirdPersonFriendly;
+        pSVar14 = cgMedia.skydiveLandingSoundThirdPersonEnemy;
+        if (bVar7) {
+          pSVar14 = cgMedia.skydiveLandingSoundThirdPersonFriendly;
         }
-        CgSoundSystem::PlaySoundAliasAsync(this_01,(int)peVar1->number,local_40,pSVar15);
+        CgSoundSystem::PlaySoundAliasAsync(this_01,(int)peVar1->number,local_40,pSVar14);
       case '\x02':
       case '\x03':
-        pSVar15 = cgMedia.skydiveCanopySoundThirdPersonEnemy;
-        if (bVar8) {
-          pSVar15 = cgMedia.skydiveCanopySoundThirdPersonFriendly;
+        pSVar14 = cgMedia.skydiveCanopySoundThirdPersonEnemy;
+        if (bVar7) {
+          pSVar14 = cgMedia.skydiveCanopySoundThirdPersonFriendly;
         }
         break;
       default:
         goto switchD_1403ecaef_caseD_8;
       }
-      CgSoundSystem::PlaySoundAliasAsync(this_01,(int)peVar1->number,local_40,pSVar15);
+      CgSoundSystem::PlaySoundAliasAsync(this_01,(int)peVar1->number,local_40,pSVar14);
     }
   }
 switchD_1403ecaef_caseD_8:
-  pvVar14 = local_40;
-  for (lVar13 = 0xc; lVar13 != 0; lVar13 = lVar13 + -1) {
-    *(undefined1 *)pvVar14 = 0;
-    pvVar14 = (vec3_t *)((longlong)&(pvVar14->_s_1).x + 1);
+  pvVar13 = local_40;
+  for (lVar12 = 0xc; lVar12 != 0; lVar12 = lVar12 + -1) {
+    *(undefined1 *)pvVar13 = 0;
+    pvVar13 = (vec3_t *)((longlong)&(pvVar13->_s_1).x + 1);
   }
   return;
 }

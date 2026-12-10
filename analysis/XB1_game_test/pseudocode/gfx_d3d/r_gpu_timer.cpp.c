@@ -146,17 +146,17 @@ void __thiscall TimerTree::Unlock(TimerTree *this)
 
 /* WARNING: Enum "GPUTimerId": Some values do not have unique names */
 
-char * __cdecl R_GPU_TimerGetName(GPUTimerId param_1)
+char * __cdecl R_GPU_TimerGetName(GPUTimerId timerId)
 
 {
-  if (GPU_TIMER_COUNT < param_1) {
+  if (GPU_TIMER_COUNT < timerId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_gpu_timer.cpp",0x121,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( timerId ) && ( timerId ) <= ( GPU_TIMER_COUNT )",
                        "timerId not in [0, GPU_TIMER_COUNT]\n\t%i not in [%i, %i]");
   }
-  return s_timerBarInfo[param_1].name;
+  return s_timerBarInfo[timerId].name;
 }
 
 
@@ -164,17 +164,17 @@ char * __cdecl R_GPU_TimerGetName(GPUTimerId param_1)
 
 /* WARNING: Enum "GPUTimerId": Some values do not have unique names */
 
-GfxColor * __cdecl R_GPU_TimerGetColor(GPUTimerId param_1)
+GfxColor * __cdecl R_GPU_TimerGetColor(GPUTimerId timerId)
 
 {
-  if (GPU_TIMER_COUNT < param_1) {
+  if (GPU_TIMER_COUNT < timerId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_gpu_timer.cpp",0x128,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( timerId ) && ( timerId ) <= ( GPU_TIMER_COUNT )",
                        "timerId not in [0, GPU_TIMER_COUNT]\n\t%i not in [%i, %i]");
   }
-  return &s_timerBarInfo[param_1].color;
+  return &s_timerBarInfo[timerId].color;
 }
 
 
@@ -199,10 +199,10 @@ PageViewConfig * __thiscall PageViewConfig::PageViewConfig(PageViewConfig *this)
 
 /* WARNING: Enum "GPUTimerId": Some values do not have unique names */
 
-GPUTimerLevel __cdecl GetGPUTimerLevel(GPUTimerId param_1)
+GPUTimerLevel __cdecl GetGPUTimerLevel(GPUTimerId id)
 
 {
-  return g_gpuTimerLevels[param_1];
+  return g_gpuTimerLevels[id];
 }
 
 
@@ -589,191 +589,188 @@ void __cdecl _dynamic_initializer_for__s_AllPageConfig__(void)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl RB_GPU_DrawFrameHistogram(GfxCmdBufContext *param_1)
+void __cdecl RB_GPU_DrawFrameHistogram(GfxCmdBufContext *context)
 
 {
-  float fVar1;
-  undefined1 auVar2 [16];
-  dvar_t *pdVar3;
-  GfxColor GVar4;
-  ulonglong uVar5;
+  float y1;
+  undefined1 auVar1 [16];
+  dvar_t *pdVar2;
+  GfxColor color;
+  ulonglong uVar3;
+  int iVar4;
+  char *pcVar5;
   int iVar6;
-  char *pcVar7;
-  int iVar8;
-  ulong64 *puVar9;
-  longlong lVar10;
-  uint uVar11;
-  float *pfVar12;
+  ulong64 *puVar7;
+  longlong lVar8;
+  uint uVar9;
+  float *pfVar10;
+  float fVar11;
+  float fVar12;
   float fVar13;
   float fVar14;
+  float x;
   float fVar15;
   float fVar16;
-  float fVar17;
+  float s1;
+  undefined1 auVar17 [64];
   float fVar18;
-  float fVar19;
-  float fVar20;
-  undefined1 auVar21 [64];
-  float fVar22;
-  float fVar23;
+  float w;
   undefined1 auStackY_148 [32];
   GfxCmdBufContext local_e8;
   ulonglong local_d8;
   
   local_d8 = __security_cookie ^ (ulonglong)auStackY_148;
-  auVar21 = ZEXT464((uint)s_gpuFrameHistogramStyle.tickHeight);
-  fVar19 = 1.8446744e+19;
-  fVar20 = 1.0;
-  puVar9 = s_frameHistogram.swapTime;
-  pcVar7 = s_frameHistogram.delta;
-  uVar11 = 1;
-  pfVar12 = s_frameHistogram.previousFrameDuration;
-  lVar10 = 0xb4;
-  fVar18 = 0.0;
-  fVar17 = s_gpuFrameHistogramStyle.leftEdgeX;
-  fVar22 = s_gpuFrameHistogramStyle.topEdgeY;
-  fVar23 = s_gpuFrameHistogramStyle.tickWidth;
+  auVar17 = ZEXT464((uint)s_gpuFrameHistogramStyle.tickHeight);
+  fVar16 = 1.8446744e+19;
+  s1 = 1.0;
+  puVar7 = s_frameHistogram.swapTime;
+  pcVar5 = s_frameHistogram.delta;
+  uVar9 = 1;
+  pfVar10 = s_frameHistogram.previousFrameDuration;
+  lVar8 = 0xb4;
+  fVar15 = 0.0;
+  x = s_gpuFrameHistogramStyle.leftEdgeX;
+  fVar18 = s_gpuFrameHistogramStyle.topEdgeY;
+  w = s_gpuFrameHistogramStyle.tickWidth;
   do {
-    fVar15 = 0.5;
-    uVar5 = 0;
-    if (s_frameHistogram.swapTime[(uVar11 + 0xb2) % 0xb4] < *puVar9) {
-      uVar5 = (((*puVar9 - s_frameHistogram.swapTime[(uVar11 + 0xb2) % 0xb4]) + 0x208e) / 0x411b) *
+    fVar13 = 0.5;
+    uVar3 = 0;
+    if (s_frameHistogram.swapTime[(uVar9 + 0xb2) % 0xb4] < *puVar7) {
+      uVar3 = (((*puVar7 - s_frameHistogram.swapTime[(uVar9 + 0xb2) % 0xb4]) + 0x208e) / 0x411b) *
               0x411b;
     }
-    fVar13 = (float)(longlong)uVar5;
-    if ((longlong)uVar5 < 0) {
-      fVar13 = fVar13 + fVar19;
+    fVar11 = (float)(longlong)uVar3;
+    if ((longlong)uVar3 < 0) {
+      fVar11 = fVar11 + fVar16;
     }
-    fVar14 = (float)(longlong)s_gpuFrameHistogramStyle.tickMaxUs;
+    fVar12 = (float)(longlong)s_gpuFrameHistogramStyle.tickMaxUs;
     if ((longlong)s_gpuFrameHistogramStyle.tickMaxUs < 0) {
-      fVar14 = fVar14 + fVar19;
+      fVar12 = fVar12 + fVar16;
     }
-    auVar2 = vminss_avx(ZEXT416((uint)((fVar13 * auVar21._0_4_) / fVar14)),auVar21._0_16_);
-    GVar4 = s_gpuFrameHistogramStyle.overMaxColor;
-    if ((uVar5 <= s_gpuFrameHistogramStyle.tickMaxUs) &&
-       (GVar4 = s_gpuFrameHistogramStyle.swapColor, s_gpuFrameHistogramStyle.tickBudgetUs < uVar5))
+    auVar1 = vminss_avx(ZEXT416((uint)((fVar11 * auVar17._0_4_) / fVar12)),auVar17._0_16_);
+    color = s_gpuFrameHistogramStyle.overMaxColor;
+    if ((uVar3 <= s_gpuFrameHistogramStyle.tickMaxUs) &&
+       (color = s_gpuFrameHistogramStyle.swapColor, s_gpuFrameHistogramStyle.tickBudgetUs < uVar3))
     {
-      GVar4 = s_gpuFrameHistogramStyle.overBudgetColor;
+      color = s_gpuFrameHistogramStyle.overBudgetColor;
     }
-    local_e8.source = param_1->source;
-    local_e8.state = param_1->state;
-    fVar13 = auVar21._0_4_ + fVar22;
-    RB_DrawStretchPic(&local_e8,rgp.whiteMaterial,fVar17,fVar13 - auVar2._0_4_,fVar23,auVar2._0_4_,
-                      fVar18,fVar18,fVar20,fVar20,GVar4.packed,GFX_PRIM_STATS_DEBUG);
-    if (*pcVar7 < '\x01') {
-      if (*pcVar7 < '\0') {
-        fVar14 = 2.0;
+    local_e8.source = context->source;
+    local_e8.state = context->state;
+    fVar11 = auVar17._0_4_ + fVar18;
+    RB_DrawStretchPic(&local_e8,rgp.whiteMaterial,x,fVar11 - auVar1._0_4_,w,auVar1._0_4_,fVar15,
+                      fVar15,s1,s1,color.packed,GFX_PRIM_STATS_DEBUG);
+    if (*pcVar5 < '\x01') {
+      if (*pcVar5 < '\0') {
+        fVar12 = 2.0;
+        iVar4 = 0;
+        fVar13 = w * fVar13;
+        fVar15 = fVar13 + x;
         iVar6 = 0;
-        fVar15 = fVar23 * fVar15;
-        fVar18 = fVar15 + fVar17;
-        iVar8 = 0;
-        fVar19 = fVar23 + fVar17;
+        fVar16 = w + x;
         do {
-          local_e8.source = param_1->source;
-          local_e8.state = param_1->state;
-          fVar16 = (float)iVar8 + fVar22 + auVar21._0_4_ + fVar14;
-          fVar1 = fVar16 + fVar15;
-          RB_DrawTriangle2D(&local_e8,fVar18,fVar16,fVar19,fVar1,fVar17,fVar1,
+          local_e8.source = context->source;
+          local_e8.state = context->state;
+          fVar14 = (float)iVar6 + fVar18 + auVar17._0_4_ + fVar12;
+          y1 = fVar14 + fVar13;
+          RB_DrawTriangle2D(&local_e8,fVar15,fVar14,fVar16,y1,x,y1,
                             s_gpuFrameHistogramStyle.endFrameColor.packed);
-          iVar6 = iVar6 + -1;
-          iVar8 = iVar8 + 3;
-        } while (*pcVar7 < iVar6);
-        fVar19 = 1.8446744e+19;
-        if (pcVar7[-0xb4] == '\0') {
-          local_e8.source = param_1->source;
-          local_e8.state = param_1->state;
-          fVar15 = fVar13 + fVar20;
+          iVar4 = iVar4 + -1;
+          iVar6 = iVar6 + 3;
+        } while (*pcVar5 < iVar4);
+        fVar16 = 1.8446744e+19;
+        if (pcVar5[-0xb4] == '\0') {
+          local_e8.source = context->source;
+          local_e8.state = context->state;
+          fVar13 = fVar11 + s1;
           goto LAB_1422bd04d;
         }
         goto LAB_1422bd070;
       }
     }
     else {
+      iVar4 = 0;
+      fVar13 = w * fVar13;
+      fVar15 = fVar13 + x;
       iVar6 = 0;
-      fVar15 = fVar23 * fVar15;
-      fVar18 = fVar15 + fVar17;
-      iVar8 = 0;
-      fVar14 = fVar23 + fVar17;
+      fVar12 = w + x;
       do {
-        local_e8.source = param_1->source;
-        local_e8.state = param_1->state;
-        fVar16 = (float)iVar8 + fVar22 + auVar21._0_4_ + fVar20;
-        RB_DrawTriangle2D(&local_e8,fVar17,fVar16,fVar14,fVar16,fVar18,fVar16 + fVar15,
+        local_e8.source = context->source;
+        local_e8.state = context->state;
+        fVar14 = (float)iVar6 + fVar18 + auVar17._0_4_ + s1;
+        RB_DrawTriangle2D(&local_e8,x,fVar14,fVar12,fVar14,fVar15,fVar14 + fVar13,
                           s_gpuFrameHistogramStyle.endFrameColor.packed);
-        iVar6 = iVar6 + 1;
-        iVar8 = iVar8 + 3;
-      } while (iVar6 < *pcVar7);
-      if (pcVar7[-0xb4] == '\x0f') {
-        local_e8.source = param_1->source;
-        local_e8.state = param_1->state;
-        fVar15 = (float)(iVar6 * 3 + -3) + fVar22 + auVar21._0_4_ + fVar20 + fVar15;
+        iVar4 = iVar4 + 1;
+        iVar6 = iVar6 + 3;
+      } while (iVar4 < *pcVar5);
+      if (pcVar5[-0xb4] == '\x0f') {
+        local_e8.source = context->source;
+        local_e8.state = context->state;
+        fVar13 = (float)(iVar4 * 3 + -3) + fVar18 + auVar17._0_4_ + s1 + fVar13;
 LAB_1422bd04d:
-        RB_DrawRect2D(&local_e8,fVar17,fVar15,fVar23 - fVar20,fVar20,
-                      s_gpuFrameHistogramStyle.endFrameColor);
+        RB_DrawRect2D(&local_e8,x,fVar13,w - s1,s1,s_gpuFrameHistogramStyle.endFrameColor);
       }
 LAB_1422bd070:
-      fVar18 = 0.0;
+      fVar15 = 0.0;
     }
-    local_e8.source = param_1->source;
-    local_e8.state = param_1->state;
-    fVar15 = (float)(longlong)s_gpuFrameHistogramStyle.tickMaxUs;
+    local_e8.source = context->source;
+    local_e8.state = context->state;
+    fVar13 = (float)(longlong)s_gpuFrameHistogramStyle.tickMaxUs;
     if ((longlong)s_gpuFrameHistogramStyle.tickMaxUs < 0) {
-      fVar15 = fVar15 + fVar19;
+      fVar13 = fVar13 + fVar16;
     }
-    fVar14 = 2.0;
-    RB_DrawStretchPic(&local_e8,rgp.whiteMaterial,fVar17 + 2.0,
-                      fVar13 - (auVar21._0_4_ * *pfVar12 * 1000.0) / fVar15,2.0,fVar20,fVar18,fVar18
-                      ,fVar20,fVar20,s_gpuFrameHistogramStyle.durationColor.packed,
-                      GFX_PRIM_STATS_DEBUG);
-    pdVar3 = DVARFLT_r_sceneResDynamicTarget;
+    fVar12 = 2.0;
+    RB_DrawStretchPic(&local_e8,rgp.whiteMaterial,x + 2.0,
+                      fVar11 - (auVar17._0_4_ * *pfVar10 * 1000.0) / fVar13,2.0,s1,fVar15,fVar15,s1,
+                      s1,s_gpuFrameHistogramStyle.durationColor.packed,GFX_PRIM_STATS_DEBUG);
+    pdVar2 = DVARFLT_r_sceneResDynamicTarget;
     if (DVARFLT_r_sceneResDynamicTarget == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARFLT_r_sceneResDynamicTarget);
-    local_e8.source = param_1->source;
-    local_e8.state = param_1->state;
-    fVar15 = (pdVar3->current).value;
-    fVar16 = (float)(longlong)s_gpuFrameHistogramStyle.tickMaxUs;
+    local_e8.source = context->source;
+    local_e8.state = context->state;
+    fVar13 = (pdVar2->current).value;
+    fVar14 = (float)(longlong)s_gpuFrameHistogramStyle.tickMaxUs;
     if ((longlong)s_gpuFrameHistogramStyle.tickMaxUs < 0) {
-      fVar16 = fVar16 + fVar19;
+      fVar14 = fVar14 + fVar16;
     }
-    RB_DrawStretchPic(&local_e8,rgp.whiteMaterial,fVar17,
-                      fVar13 - (fVar15 * auVar21._0_4_ * 1000.0) / fVar16,fVar14,fVar20,fVar18,
-                      fVar18,fVar20,fVar20,s_gpuFrameHistogramStyle.overBudgetColor.packed,
-                      GFX_PRIM_STATS_DEBUG);
-    pdVar3 = DCONST_DVARVEC4_r_sceneResDynamicThreshold;
+    RB_DrawStretchPic(&local_e8,rgp.whiteMaterial,x,
+                      fVar11 - (fVar13 * auVar17._0_4_ * 1000.0) / fVar14,fVar12,s1,fVar15,fVar15,s1
+                      ,s1,s_gpuFrameHistogramStyle.overBudgetColor.packed,GFX_PRIM_STATS_DEBUG);
+    pdVar2 = DCONST_DVARVEC4_r_sceneResDynamicThreshold;
     if (DCONST_DVARVEC4_r_sceneResDynamicThreshold == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2e5,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARVEC4_r_sceneResDynamicThreshold);
-    local_e8.source = param_1->source;
-    local_e8.state = param_1->state;
-    fVar16 = (float)(longlong)s_gpuFrameHistogramStyle.tickMaxUs;
+    local_e8.source = context->source;
+    local_e8.state = context->state;
+    fVar14 = (float)(longlong)s_gpuFrameHistogramStyle.tickMaxUs;
     if ((longlong)s_gpuFrameHistogramStyle.tickMaxUs < 0) {
-      fVar16 = fVar16 + fVar19;
+      fVar14 = fVar14 + fVar16;
     }
-    RB_DrawStretchPic(&local_e8,rgp.whiteMaterial,fVar17,
-                      fVar13 - (*(float *)((longlong)&pdVar3->current + 0xc) * fVar15 *
-                                auVar21._0_4_ * 1000.0) / fVar16,fVar14,fVar20,fVar18,fVar18,fVar20,
-                      fVar20,s_gpuFrameHistogramStyle.endFrameColor.packed,GFX_PRIM_STATS_DEBUG);
-    if (uVar11 % s_gpuFrameHistogramStyle.swapColumns == 0) {
-      fVar22 = fVar22 + s_gpuFrameHistogramStyle.rowPadHeight + s_gpuFrameHistogramStyle.tickHeight;
-      fVar17 = s_gpuFrameHistogramStyle.leftEdgeX;
+    RB_DrawStretchPic(&local_e8,rgp.whiteMaterial,x,
+                      fVar11 - (*(float *)((longlong)&pdVar2->current + 0xc) * fVar13 *
+                                auVar17._0_4_ * 1000.0) / fVar14,fVar12,s1,fVar15,fVar15,s1,s1,
+                      s_gpuFrameHistogramStyle.endFrameColor.packed,GFX_PRIM_STATS_DEBUG);
+    if (uVar9 % s_gpuFrameHistogramStyle.swapColumns == 0) {
+      fVar18 = fVar18 + s_gpuFrameHistogramStyle.rowPadHeight + s_gpuFrameHistogramStyle.tickHeight;
+      x = s_gpuFrameHistogramStyle.leftEdgeX;
     }
     else {
-      fVar17 = fVar17 + s_gpuFrameHistogramStyle.padWidth + s_gpuFrameHistogramStyle.tickWidth;
+      x = x + s_gpuFrameHistogramStyle.padWidth + s_gpuFrameHistogramStyle.tickWidth;
     }
-    uVar11 = uVar11 + 1;
-    puVar9 = puVar9 + 1;
-    pcVar7 = pcVar7 + 1;
-    pfVar12 = pfVar12 + 1;
-    lVar10 = lVar10 + -1;
-    if (lVar10 == 0) {
-      local_e8.source = param_1->source;
-      local_e8.state = param_1->state;
+    uVar9 = uVar9 + 1;
+    puVar7 = puVar7 + 1;
+    pcVar5 = pcVar5 + 1;
+    pfVar10 = pfVar10 + 1;
+    lVar8 = lVar8 + -1;
+    if (lVar8 == 0) {
+      local_e8.source = context->source;
+      local_e8.state = context->state;
       RB_EndSurfaceIfNeeded(&local_e8);
       return;
     }
@@ -784,10 +781,10 @@ LAB_1422bd070:
 // 1422BF000  R_GPU_AddHistogramSwap  (gfx_d3d/r_gpu_timer.cpp:994)
 // global s_frameHistogram 152a781f0 HighGlobal uint (4)
 
-void __cdecl R_GPU_AddHistogramSwap(ulong64 param_1)
+void __cdecl R_GPU_AddHistogramSwap(ulong64 swapTimeUs)
 
 {
-  s_frameHistogram.swapTime[s_frameHistogram.swapIndex] = param_1;
+  s_frameHistogram.swapTime[s_frameHistogram.swapIndex] = swapTimeUs;
   s_frameHistogram.swapIndex = (s_frameHistogram.swapIndex + 1) % 0xb4;
   return;
 }
@@ -797,12 +794,13 @@ void __cdecl R_GPU_AddHistogramSwap(ulong64 param_1)
 // global s_frameHistogram 152a781f0 HighGlobal uint (4)
 // global s_gpuDynamicResolutionHistogram unique:10000131 HighGlobal uint (4)
 
-void __cdecl RB_GPU_AddDynamicResolution(uint param_1,int param_2,float param_3)
+void __cdecl
+RB_GPU_AddDynamicResolution(uint dynamicWidthIndex,int delta,float previousFrameDuration)
 
 {
   ulonglong uVar1;
   
-  if (0xf < param_1) {
+  if (0xf < dynamicWidthIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_gpu_timer.cpp",0x432,
                        ASSERT_TYPE_ASSERT,"(unsigned)( dynamicWidthIndex ) < (unsigned)( 16 )",
@@ -810,12 +808,12 @@ void __cdecl RB_GPU_AddDynamicResolution(uint param_1,int param_2,float param_3)
                       );
   }
   uVar1 = (ulonglong)s_frameHistogram.swapIndex;
-  s_gpuDynamicResolutionHistogram.counts[param_1] =
-       s_gpuDynamicResolutionHistogram.counts[param_1] + 1;
-  s_gpuDynamicResolutionHistogram.current = param_1;
-  s_frameHistogram.dynamicWidth[uVar1] = (uchar)param_1;
-  s_frameHistogram.delta[s_frameHistogram.swapIndex] = (char)param_2;
-  s_frameHistogram.previousFrameDuration[s_frameHistogram.swapIndex] = param_3;
+  s_gpuDynamicResolutionHistogram.counts[dynamicWidthIndex] =
+       s_gpuDynamicResolutionHistogram.counts[dynamicWidthIndex] + 1;
+  s_gpuDynamicResolutionHistogram.current = dynamicWidthIndex;
+  s_frameHistogram.dynamicWidth[uVar1] = (uchar)dynamicWidthIndex;
+  s_frameHistogram.delta[s_frameHistogram.swapIndex] = (char)delta;
+  s_frameHistogram.previousFrameDuration[s_frameHistogram.swapIndex] = previousFrameDuration;
   return;
 }
 
@@ -856,40 +854,40 @@ void __cdecl RB_GPU_AddDynamicResolution(uint param_1,int param_2,float param_3)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl RB_GPU_DrawLatencyHistogram(GfxCmdBufContext *param_1)
+void __cdecl RB_GPU_DrawLatencyHistogram(GfxCmdBufContext *context)
 
 {
+  uint color;
   uint uVar1;
-  uint uVar2;
-  GfxFont *pGVar3;
-  GfxColor GVar4;
-  char *pcVar5;
-  longlong lVar6;
-  wchar_t **ppwVar7;
-  GfxColor *pGVar8;
-  uint uVar9;
-  int iVar10;
-  char **ppcVar11;
-  uint uVar12;
-  double dVar13;
+  GfxFont *pGVar2;
+  GfxColor GVar3;
+  char *pcVar4;
+  longlong lVar5;
+  wchar_t **ppwVar6;
+  GfxColor *pGVar7;
+  uint uVar8;
+  int iVar9;
+  char **ppcVar10;
+  uint uVar11;
+  double dVar12;
+  undefined1 auVar13 [16];
   undefined1 auVar14 [16];
-  undefined1 auVar15 [16];
+  float fVar15;
   float fVar16;
-  float fVar17;
-  undefined1 auVar18 [16];
+  undefined1 auVar17 [16];
+  undefined1 auVar18 [64];
   undefined1 auVar19 [64];
-  undefined1 auVar20 [64];
-  float fVar21;
-  double dVar22;
+  float fVar20;
+  double dVar21;
+  float fVar22;
   float fVar23;
   float fVar24;
+  float x;
   float fVar25;
-  float fVar26;
+  double dVar26;
   float fVar27;
   double dVar28;
-  float fVar29;
-  double dVar30;
-  undefined1 auVar31 [64];
+  undefined1 auVar29 [64];
   undefined1 auStackY_248 [32];
   GfxCmdBufContext local_1d8;
   GfxCmdBufContext local_1c8;
@@ -924,43 +922,43 @@ void __cdecl RB_GPU_DrawLatencyHistogram(GfxCmdBufContext *param_1)
   float local_d4;
   ulonglong local_d0;
   
-  fVar21 = s_gpuLatencyHistogram.rightTime;
+  fVar20 = s_gpuLatencyHistogram.rightTime;
   local_d0 = __security_cookie ^ (ulonglong)auStackY_248;
-  dVar22 = 1.8446744073709552e+19;
+  dVar21 = 1.8446744073709552e+19;
   if (s_gpuLatencyHistogram.drawEnabled) {
     if (!s_gpuLatencyHistogram.calcEnabled) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_gpu_timer.cpp",0x4c3,
                          ASSERT_TYPE_ASSERT,"(s_gpuLatencyHistogram.calcEnabled)","%s");
     }
-    fVar23 = 1.0;
-    fVar26 = ((float)vidConfig.displayWidth - s_gpuLatencyHistogram.width) -
-             s_gpuLatencyHistogram.rightPad;
-    fVar29 = s_gpuLatencyHistogram.eventFontHeight * 4.0 + 200.0;
-    fVar24 = ((float)vidConfig.displayHeight - fVar29) - s_gpuLatencyHistogram.bottomPad;
-    local_1d8.source = param_1->source;
-    local_1d8.state = param_1->state;
-    auVar20 = ZEXT1264(ZEXT812(0));
-    fVar27 = s_gpuLatencyHistogram.rightTime;
-    fVar25 = s_gpuLatencyHistogram.width;
-    fVar16 = fVar24;
-    RB_DrawStretchPic(&local_1d8,rgp.whiteMaterial,fVar26,fVar24,s_gpuLatencyHistogram.width,fVar29,
-                      0.0,0.0,1.0,1.0,s_gpuLatencyHistogram.backColor.packed,GFX_PRIM_STATS_DEBUG);
-    uVar2 = s_gpuLatencyHistogram.latencyIndex;
-    fVar29 = fVar16 + 200.0;
-    uVar12 = 0;
-    dVar30 = 0.005;
+    fVar22 = 1.0;
+    x = ((float)vidConfig.displayWidth - s_gpuLatencyHistogram.width) -
+        s_gpuLatencyHistogram.rightPad;
+    fVar27 = s_gpuLatencyHistogram.eventFontHeight * 4.0 + 200.0;
+    fVar23 = ((float)vidConfig.displayHeight - fVar27) - s_gpuLatencyHistogram.bottomPad;
+    local_1d8.source = context->source;
+    local_1d8.state = context->state;
+    auVar19 = ZEXT1264(ZEXT812(0));
+    fVar25 = s_gpuLatencyHistogram.rightTime;
+    fVar24 = s_gpuLatencyHistogram.width;
+    fVar15 = fVar23;
+    RB_DrawStretchPic(&local_1d8,rgp.whiteMaterial,x,fVar23,s_gpuLatencyHistogram.width,fVar27,0.0,
+                      0.0,1.0,1.0,s_gpuLatencyHistogram.backColor.packed,GFX_PRIM_STATS_DEBUG);
+    uVar1 = s_gpuLatencyHistogram.latencyIndex;
+    fVar27 = fVar15 + 200.0;
+    uVar11 = 0;
+    dVar28 = 0.005;
     local_108 = 0x7f7fffff;
     local_104 = 0x7f7fffff;
     local_118 = 0x7f7fffff;
     uStack_114 = 0x7f7fffff;
     uStack_110 = 0x7f7fffff;
     uStack_10c = 0x7f7fffff;
-    dVar28 = 1.0 / (double)fVar27;
-    local_100 = auVar20._0_4_;
+    dVar26 = 1.0 / (double)fVar25;
+    local_100 = auVar19._0_4_;
     local_d4 = local_100;
     local_ec[0] = local_100;
-    auVar31 = ZEXT464((uint)(fVar26 + fVar25));
+    auVar29 = ZEXT464((uint)(x + fVar24));
     local_fc = local_100;
     local_f8 = local_100;
     local_f4 = local_100;
@@ -971,43 +969,43 @@ void __cdecl RB_GPU_DrawLatencyHistogram(GfxCmdBufContext *param_1)
     local_dc = local_100;
     local_d8 = local_100;
     do {
-      lVar6 = 0;
-      auVar18 = auVar31._0_16_;
-      fVar27 = (fVar16 + 199.0) - (float)uVar12;
-      uVar9 = ((uVar12 + uVar2) % 200) * 6 + 5;
+      lVar5 = 0;
+      auVar17 = auVar29._0_16_;
+      fVar25 = (fVar15 + 199.0) - (float)uVar11;
+      uVar8 = ((uVar11 + uVar1) % 200) * 6 + 5;
       do {
-        dVar13 = (double)(longlong)s_gpuLatencyHistogram.latency[uVar9];
-        if ((longlong)s_gpuLatencyHistogram.latency[uVar9] < 0) {
-          dVar13 = dVar13 + dVar22;
+        dVar12 = (double)(longlong)s_gpuLatencyHistogram.latency[uVar8];
+        if ((longlong)s_gpuLatencyHistogram.latency[uVar8] < 0) {
+          dVar12 = dVar12 + dVar21;
         }
-        dVar13 = dVar13 * msecPerRawTimerTick;
-        uVar1 = *(uint *)((longlong)s_latencyEventColors + lVar6 + 0x14);
-        auVar14._0_4_ = (float)dVar13;
-        auVar14._4_4_ = (int)((ulonglong)dVar13 >> 0x20);
+        dVar12 = dVar12 * msecPerRawTimerTick;
+        color = *(uint *)((longlong)s_latencyEventColors + lVar5 + 0x14);
+        auVar13._0_4_ = (float)dVar12;
+        auVar13._4_4_ = (int)((ulonglong)dVar12 >> 0x20);
+        auVar13._8_8_ = 0;
+        auVar14 = vminss_avx(auVar13,ZEXT416(*(uint *)((longlong)&local_104 + lVar5)));
+        auVar13 = vmaxss_avx(auVar13,ZEXT416(*(uint *)((longlong)&local_d4 + lVar5)));
+        *(int *)((longlong)&local_104 + lVar5) = auVar14._0_4_;
+        *(int *)((longlong)&local_d4 + lVar5) = auVar13._0_4_;
+        *(float *)((longlong)local_ec + lVar5) =
+             (float)(dVar12 * dVar28) + *(float *)((longlong)local_ec + lVar5);
+        dVar12 = (double)fVar24 - (double)fVar24 * dVar12 * dVar26;
+        local_1c8.source = context->source;
+        local_1c8.state = context->state;
+        auVar14._0_4_ = (float)dVar12;
+        auVar14._4_4_ = (int)((ulonglong)dVar12 >> 0x20);
         auVar14._8_8_ = 0;
-        auVar15 = vminss_avx(auVar14,ZEXT416(*(uint *)((longlong)&local_104 + lVar6)));
-        auVar14 = vmaxss_avx(auVar14,ZEXT416(*(uint *)((longlong)&local_d4 + lVar6)));
-        *(int *)((longlong)&local_104 + lVar6) = auVar15._0_4_;
-        *(int *)((longlong)&local_d4 + lVar6) = auVar14._0_4_;
-        *(float *)((longlong)local_ec + lVar6) =
-             (float)(dVar13 * dVar30) + *(float *)((longlong)local_ec + lVar6);
-        dVar13 = (double)fVar25 - (double)fVar25 * dVar13 * dVar28;
-        local_1c8.source = param_1->source;
-        local_1c8.state = param_1->state;
-        auVar15._0_4_ = (float)dVar13;
-        auVar15._4_4_ = (int)((ulonglong)dVar13 >> 0x20);
-        auVar15._8_8_ = 0;
-        auVar14 = vmaxss_avx(auVar15,auVar20._0_16_);
-        fVar17 = auVar14._0_4_ + fVar26;
-        auVar19 = ZEXT464((uint)fVar17);
-        RB_DrawStretchPic(&local_1c8,rgp.whiteMaterial,fVar17,fVar27,auVar18._0_4_ - fVar17,fVar23,
-                          auVar20._0_4_,auVar20._0_4_,fVar23,fVar23,uVar1,GFX_PRIM_STATS_DEBUG);
-        uVar9 = uVar9 - 1;
-        lVar6 = lVar6 + -4;
-        auVar18 = auVar19._0_16_;
-      } while (-0x15 < lVar6);
-      uVar12 = uVar12 + 1;
-    } while (uVar12 < 200);
+        auVar13 = vmaxss_avx(auVar14,auVar19._0_16_);
+        fVar16 = auVar13._0_4_ + x;
+        auVar18 = ZEXT464((uint)fVar16);
+        RB_DrawStretchPic(&local_1c8,rgp.whiteMaterial,fVar16,fVar25,auVar17._0_4_ - fVar16,fVar22,
+                          auVar19._0_4_,auVar19._0_4_,fVar22,fVar22,color,GFX_PRIM_STATS_DEBUG);
+        uVar8 = uVar8 - 1;
+        lVar5 = lVar5 + -4;
+        auVar17 = auVar18._0_16_;
+      } while (-0x15 < lVar5);
+      uVar11 = uVar11 + 1;
+    } while (uVar11 < 200);
     local_130 = 0.0;
     auStack_12c[0] = 0xff;
     auStack_12c[1] = 0xff;
@@ -1017,100 +1015,100 @@ void __cdecl RB_GPU_DrawLatencyHistogram(GfxCmdBufContext *param_1)
     uStack_11c = 0x3cffffff;
     local_138 = (undefined1  [8])0x0;
     local_128 = 0;
-    auVar31 = ZEXT1664(auVar20._0_16_);
-    fVar27 = fVar26 + fVar25;
-    if (auVar20._0_4_ <= fVar21) {
-      fVar23 = fVar23 / fVar21;
+    auVar29 = ZEXT1664(auVar19._0_16_);
+    fVar25 = x + fVar24;
+    if (auVar19._0_4_ <= fVar20) {
+      fVar22 = fVar22 / fVar20;
       do {
-        if (auVar31._0_4_ == auVar20._0_4_) {
-          pcVar5 = "vblank";
+        if (auVar29._0_4_ == auVar19._0_4_) {
+          pcVar4 = "vblank";
         }
         else {
-          pcVar5 = va("%dms");
+          pcVar4 = va("%dms");
         }
-        local_1b8.source = param_1->source;
-        local_1b8.state = param_1->state;
-        fVar16 = fVar27 - auVar31._0_4_ * fVar25 * fVar23;
-        RB_DrawText(&local_1b8,pcVar5,s_gpuLatencyHistogram.tickFont,fVar16,fVar24,
+        local_1b8.source = context->source;
+        local_1b8.state = context->state;
+        fVar15 = fVar25 - auVar29._0_4_ * fVar24 * fVar22;
+        RB_DrawText(&local_1b8,pcVar4,s_gpuLatencyHistogram.tickFont,fVar15,fVar23,
                     s_gpuLatencyHistogram.textColor);
-        local_1a8.source = param_1->source;
-        local_1a8.state = param_1->state;
-        local_138._4_4_ = fVar24;
-        local_138._0_4_ = fVar16;
-        local_130 = auVar20._0_4_;
-        local_128 = CONCAT44(fVar29,fVar16);
+        local_1a8.source = context->source;
+        local_1a8.state = context->state;
+        local_138._4_4_ = fVar23;
+        local_138._0_4_ = fVar15;
+        local_130 = auVar19._0_4_;
+        local_128 = CONCAT44(fVar27,fVar15);
         local_120 = (float)local_130;
         RB_DrawLines2D(&local_1a8,1,1,(GfxPointVertex *)local_138);
-        fVar16 = auVar31._0_4_ + s_gpuLatencyHistogram.tickTime;
-        auVar31 = ZEXT464((uint)fVar16);
-      } while (fVar16 <= fVar21);
+        fVar15 = auVar29._0_4_ + s_gpuLatencyHistogram.tickTime;
+        auVar29 = ZEXT464((uint)fVar15);
+      } while (fVar15 <= fVar20);
     }
-    local_198.source = param_1->source;
-    local_198.state = param_1->state;
-    local_138._4_4_ = fVar29;
-    local_138._0_4_ = fVar26;
-    local_130 = auVar20._0_4_;
-    local_128 = CONCAT44(fVar29,fVar27);
-    _local_120 = CONCAT44(uStack_11c,auVar20._0_4_);
+    local_198.source = context->source;
+    local_198.state = context->state;
+    local_138._4_4_ = fVar27;
+    local_138._0_4_ = x;
+    local_130 = auVar19._0_4_;
+    local_128 = CONCAT44(fVar27,fVar25);
+    _local_120 = CONCAT44(uStack_11c,auVar19._0_4_);
     RB_DrawLines2D(&local_198,1,1,(GfxPointVertex *)local_138);
-    fVar21 = 0.16666667;
-    fVar24 = 2.0;
-    fVar27 = 3.0;
-    fVar16 = 4.0;
-    iVar10 = 0;
-    ppcVar11 = s_latencyEventNames;
-    pGVar8 = s_latencyEventColors;
+    fVar20 = 0.16666667;
+    fVar23 = 2.0;
+    fVar25 = 3.0;
+    fVar15 = 4.0;
+    iVar9 = 0;
+    ppcVar10 = s_latencyEventNames;
+    pGVar7 = s_latencyEventColors;
     do {
-      local_188.source = param_1->source;
-      local_188.state = param_1->state;
-      fVar23 = (float)iVar10 * fVar25 * fVar21 + fVar26;
-      RB_DrawText(&local_188,*ppcVar11,s_gpuLatencyHistogram.eventFont,fVar23,
-                  fVar29 + s_gpuLatencyHistogram.eventFontHeight,*pGVar8);
-      GVar4 = s_gpuLatencyHistogram.textColor;
-      pGVar3 = s_gpuLatencyHistogram.eventFont;
-      fVar17 = fVar24 * s_gpuLatencyHistogram.eventFontHeight + fVar29;
-      pcVar5 = va("%.2fms");
-      local_178.source = param_1->source;
-      local_178.state = param_1->state;
-      RB_DrawText(&local_178,pcVar5,pGVar3,fVar23,fVar17,GVar4);
-      GVar4 = s_gpuLatencyHistogram.textColor;
-      pGVar3 = s_gpuLatencyHistogram.eventFont;
-      fVar17 = fVar27 * s_gpuLatencyHistogram.eventFontHeight + fVar29;
-      pcVar5 = va("%.2fms");
-      local_168.source = param_1->source;
-      local_168.state = param_1->state;
-      RB_DrawText(&local_168,pcVar5,pGVar3,fVar23,fVar17,GVar4);
-      GVar4 = s_gpuLatencyHistogram.textColor;
-      pGVar3 = s_gpuLatencyHistogram.eventFont;
-      fVar17 = fVar16 * s_gpuLatencyHistogram.eventFontHeight + fVar29;
-      pcVar5 = va("%.2fms");
-      local_158.source = param_1->source;
-      local_158.state = param_1->state;
-      RB_DrawText(&local_158,pcVar5,pGVar3,fVar23,fVar17,GVar4);
-      iVar10 = iVar10 + 1;
-      pGVar8 = pGVar8 + 1;
-      ppcVar11 = ppcVar11 + 1;
-    } while (iVar10 < 6);
-    local_148.source = param_1->source;
-    local_148.state = param_1->state;
+      local_188.source = context->source;
+      local_188.state = context->state;
+      fVar22 = (float)iVar9 * fVar24 * fVar20 + x;
+      RB_DrawText(&local_188,*ppcVar10,s_gpuLatencyHistogram.eventFont,fVar22,
+                  fVar27 + s_gpuLatencyHistogram.eventFontHeight,*pGVar7);
+      GVar3 = s_gpuLatencyHistogram.textColor;
+      pGVar2 = s_gpuLatencyHistogram.eventFont;
+      fVar16 = fVar23 * s_gpuLatencyHistogram.eventFontHeight + fVar27;
+      pcVar4 = va("%.2fms");
+      local_178.source = context->source;
+      local_178.state = context->state;
+      RB_DrawText(&local_178,pcVar4,pGVar2,fVar22,fVar16,GVar3);
+      GVar3 = s_gpuLatencyHistogram.textColor;
+      pGVar2 = s_gpuLatencyHistogram.eventFont;
+      fVar16 = fVar25 * s_gpuLatencyHistogram.eventFontHeight + fVar27;
+      pcVar4 = va("%.2fms");
+      local_168.source = context->source;
+      local_168.state = context->state;
+      RB_DrawText(&local_168,pcVar4,pGVar2,fVar22,fVar16,GVar3);
+      GVar3 = s_gpuLatencyHistogram.textColor;
+      pGVar2 = s_gpuLatencyHistogram.eventFont;
+      fVar16 = fVar15 * s_gpuLatencyHistogram.eventFontHeight + fVar27;
+      pcVar4 = va("%.2fms");
+      local_158.source = context->source;
+      local_158.state = context->state;
+      RB_DrawText(&local_158,pcVar4,pGVar2,fVar22,fVar16,GVar3);
+      iVar9 = iVar9 + 1;
+      pGVar7 = pGVar7 + 1;
+      ppcVar10 = ppcVar10 + 1;
+    } while (iVar9 < 6);
+    local_148.source = context->source;
+    local_148.state = context->state;
     RB_EndSurfaceIfNeeded(&local_148);
   }
-  iVar10 = 0;
+  iVar9 = 0;
   if (s_gpuLatencyHistogram.calcEnabled != false) {
-    ppwVar7 = s_latencyEventNamesW;
+    ppwVar6 = s_latencyEventNamesW;
     do {
-      dVar28 = (double)(longlong)
-                       s_gpuLatencyHistogram.latency
-                       [iVar10 + s_gpuLatencyHistogram.latencyIndex * 6];
-      if ((longlong)s_gpuLatencyHistogram.latency[iVar10 + s_gpuLatencyHistogram.latencyIndex * 6] <
+      dVar26 = (double)(longlong)
+                       s_gpuLatencyHistogram.latency[iVar9 + s_gpuLatencyHistogram.latencyIndex * 6]
+      ;
+      if ((longlong)s_gpuLatencyHistogram.latency[iVar9 + s_gpuLatencyHistogram.latencyIndex * 6] <
           0) {
-        dVar28 = dVar28 + dVar22;
+        dVar26 = dVar26 + dVar21;
       }
-      PIXReportCounter(*ppwVar7,CONCAT44((int)((ulonglong)(dVar28 * msecPerRawTimerTick) >> 0x20),
-                                         (float)(dVar28 * msecPerRawTimerTick)));
-      iVar10 = iVar10 + 1;
-      ppwVar7 = ppwVar7 + 1;
-    } while ((longlong)ppwVar7 < 0x147ffe8c8);
+      PIXReportCounter(*ppwVar6,CONCAT44((int)((ulonglong)(dVar26 * msecPerRawTimerTick) >> 0x20),
+                                         (float)(dVar26 * msecPerRawTimerTick)));
+      iVar9 = iVar9 + 1;
+      ppwVar6 = ppwVar6 + 1;
+    } while ((longlong)ppwVar6 < 0x147ffe8c8);
   }
   return;
 }
@@ -1123,14 +1121,14 @@ void __cdecl RB_GPU_DrawLatencyHistogram(GfxCmdBufContext *param_1)
 // ptradd PTRSUB 152a70188 40 1
 // ptradd PTRSUB 152a70190 40 1
 
-void __cdecl R_GPU_RecordLatencyEvent(LatencyEventID param_1,uint param_2)
+void __cdecl R_GPU_RecordLatencyEvent(LatencyEventID eventID,uint frame)
 
 {
   uint uVar1;
   uint uVar2;
   ulonglong uVar3;
   
-  if (param_1 == LATENCY_EVENT_BEGIN_FRAME) {
+  if (eventID == LATENCY_EVENT_BEGIN_FRAME) {
     s_gpuLatencyHistogram.drawEnabled = (r_gpuLatencyHistogram->current).enabled;
     if (((r_gpuLatencyProfToolGraphs->current).enabled == false) &&
        (s_gpuLatencyHistogram.drawEnabled == false)) {
@@ -1141,13 +1139,13 @@ void __cdecl R_GPU_RecordLatencyEvent(LatencyEventID param_1,uint param_2)
     }
   }
   if (s_gpuLatencyHistogram.calcEnabled != false) {
-    uVar2 = s_gpuLatencyHistogram.eventIndex[(int)param_1];
-    uVar1 = uVar2 + param_1 * 4;
+    uVar2 = s_gpuLatencyHistogram.eventIndex[(int)eventID];
+    uVar1 = uVar2 + eventID * 4;
     uVar3 = rdtsc();
     s_gpuLatencyHistogram.eventTime[uVar1] =
-         CONCAT44((int)param_1 >> 0x1f,(int)uVar3) | uVar3 & 0xffffffff00000000;
-    s_gpuLatencyHistogram.eventFrame[uVar1] = param_2;
-    s_gpuLatencyHistogram.eventIndex[(int)param_1] = uVar2 + 1 & 3;
+         CONCAT44((int)eventID >> 0x1f,(int)uVar3) | uVar3 & 0xffffffff00000000;
+    s_gpuLatencyHistogram.eventFrame[uVar1] = frame;
+    s_gpuLatencyHistogram.eventIndex[(int)eventID] = uVar2 + 1 & 3;
   }
   return;
 }
@@ -1160,7 +1158,7 @@ void __cdecl R_GPU_RecordLatencyEvent(LatencyEventID param_1,uint param_2)
 // global s_gpuLatencyHistogram 152a7b378 HighGlobal uint (4)
 // global msecPerRawTimerTick 14ff831c0 HighGlobal double (8)
 
-void __cdecl R_GPU_RecordLatencyStatistics(uint param_1,_DXGIX_FRAME_STATISTICS *param_2)
+void __cdecl R_GPU_RecordLatencyStatistics(uint frameCount,_DXGIX_FRAME_STATISTICS *statistics)
 
 {
   int iVar1;
@@ -1179,13 +1177,13 @@ void __cdecl R_GPU_RecordLatencyStatistics(uint param_1,_DXGIX_FRAME_STATISTICS 
     return;
   }
   uVar10 = 0;
-  if (param_1 == 0) {
+  if (frameCount == 0) {
 LAB_1422bfeb7:
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_gpu_timer.cpp",0x57c,
                        ASSERT_TYPE_ASSERT,"(statisticFrame < frameCount)","%s");
   }
-  puVar2 = &param_2->VSyncCount;
+  puVar2 = &statistics->VSyncCount;
   uVar6 = uVar10;
   uVar7 = backEnd.frameCount;
   while (*puVar2 == 0) {
@@ -1193,21 +1191,21 @@ LAB_1422bfeb7:
     uVar5 = (uint)uVar6 + 1;
     uVar6 = (ulonglong)uVar5;
     puVar2 = puVar2 + 0xf;
-    if (param_1 <= uVar5) goto LAB_1422bfeb7;
+    if (frameCount <= uVar5) goto LAB_1422bfeb7;
   }
-  if (param_1 <= (uint)uVar6) goto LAB_1422bfeb7;
+  if (frameCount <= (uint)uVar6) goto LAB_1422bfeb7;
   if (s_gpuLatencyHistogram.nextVsyncCount == 0) {
-    s_gpuLatencyHistogram.nextVsyncCount = param_2[uVar6].VSyncCount;
+    s_gpuLatencyHistogram.nextVsyncCount = statistics[uVar6].VSyncCount;
   }
   s_gpuLatencyHistogram.eventTime[s_gpuLatencyHistogram.eventIndex[4] + 0x10] =
-       param_2[uVar6].CPUTimePresentCalled;
+       statistics[uVar6].CPUTimePresentCalled;
   s_gpuLatencyHistogram.eventFrame[s_gpuLatencyHistogram.eventIndex[4] + 0x10] = uVar7;
   s_gpuLatencyHistogram.eventIndex[4] = s_gpuLatencyHistogram.eventIndex[4] + 1 & 3;
   s_gpuLatencyHistogram.eventTime[s_gpuLatencyHistogram.eventIndex[5] + 0x14] =
-       param_2[uVar6].CPUTimeFrameComplete;
+       statistics[uVar6].CPUTimeFrameComplete;
   s_gpuLatencyHistogram.eventFrame[s_gpuLatencyHistogram.eventIndex[5] + 0x14] = uVar7;
   s_gpuLatencyHistogram.eventIndex[5] = s_gpuLatencyHistogram.eventIndex[5] + 1 & 3;
-  if (s_gpuLatencyHistogram.nextVsyncCount < param_2[uVar6].VSyncCount) {
+  if (s_gpuLatencyHistogram.nextVsyncCount < statistics[uVar6].VSyncCount) {
     do {
       lVar9 = 6;
       uVar5 = s_gpuLatencyHistogram.latencyIndex * 6;
@@ -1227,10 +1225,10 @@ LAB_1422bfeb7:
       } while (lVar9 != 0);
       s_gpuLatencyHistogram.latencyIndex = (s_gpuLatencyHistogram.latencyIndex + 1) % 200;
       s_gpuLatencyHistogram.nextVsyncCount = s_gpuLatencyHistogram.nextVsyncCount + 1;
-    } while (s_gpuLatencyHistogram.nextVsyncCount < param_2[uVar6].VSyncCount);
+    } while (s_gpuLatencyHistogram.nextVsyncCount < statistics[uVar6].VSyncCount);
   }
   s_gpuLatencyHistogram.nextVsyncCount = s_gpuLatencyHistogram.nextVsyncCount + 1;
-  uVar6 = param_2[uVar6].CPUTimeVSync;
+  uVar6 = statistics[uVar6].CPUTimeVSync;
   uVar4 = uVar10;
   uVar8 = uVar10;
 LAB_1422c0063:
@@ -1275,31 +1273,32 @@ LAB_1422c0063:
 // global bbperf_compute_total 152a77128 HighGlobal int (4)
 
 void __cdecl
-R_GPU_GetMainTotals(float *param_1,float *param_2,float *param_3,float *param_4,float *param_5,
-                   float *param_6,float *param_7,float *param_8,float *param_9,float *param_10,
-                   float *param_11,float *param_12,float *param_13)
+R_GPU_GetMainTotals(float *pOutSunShadow,float *pOutSpotShadow,float *pOutDepthHack,
+                   float *pOutOpaque,float *pOutTrans,float *pOutEmiss,float *pOutLighting,
+                   float *pOutVolumetrics,float *pOutDxr,float *pOutPostFx,float *pOutAntiAliasing,
+                   float *pOutUI,float *pOutCompute)
 
 {
   ulonglong uVar1;
   ulonglong uVar2;
   
   uVar1 = (ulonglong)(uint)bbperf_spotshadow_total;
-  *param_1 = (float)(uint)bbperf_sunshadow_total * 0.001;
+  *pOutSunShadow = (float)(uint)bbperf_sunshadow_total * 0.001;
   uVar2 = (ulonglong)(uint)bbperf_depthhack_total;
-  *param_2 = (float)uVar1 * 0.001;
+  *pOutSpotShadow = (float)uVar1 * 0.001;
   uVar1 = (ulonglong)(uint)bbperf_opaque_total;
-  *param_3 = (float)uVar2 * 0.001;
+  *pOutDepthHack = (float)uVar2 * 0.001;
   uVar2 = (ulonglong)(uint)bbperf_trans_total;
-  *param_4 = (float)uVar1 * 0.001;
-  *param_5 = (float)uVar2 * 0.001;
-  *param_6 = (float)(uint)bbperf_emissive_total * 0.001;
-  *param_7 = (float)(uint)bbperf_lighting_total * 0.001;
-  *param_8 = (float)(uint)bbperf_volumetrics_total * 0.001;
-  *param_9 = (float)(uint)bbperf_dxr_total * 0.001;
-  *param_10 = (float)(uint)bbperf_postfx_total * 0.001;
-  *param_11 = (float)(uint)bbperf_antialias_total * 0.001;
-  *param_12 = (float)(uint)bbperf_ui_total * 0.001;
-  *param_13 = (float)(uint)bbperf_compute_total * 0.001;
+  *pOutOpaque = (float)uVar1 * 0.001;
+  *pOutTrans = (float)uVar2 * 0.001;
+  *pOutEmiss = (float)(uint)bbperf_emissive_total * 0.001;
+  *pOutLighting = (float)(uint)bbperf_lighting_total * 0.001;
+  *pOutVolumetrics = (float)(uint)bbperf_volumetrics_total * 0.001;
+  *pOutDxr = (float)(uint)bbperf_dxr_total * 0.001;
+  *pOutPostFx = (float)(uint)bbperf_postfx_total * 0.001;
+  *pOutAntiAliasing = (float)(uint)bbperf_antialias_total * 0.001;
+  *pOutUI = (float)(uint)bbperf_ui_total * 0.001;
+  *pOutCompute = (float)(uint)bbperf_compute_total * 0.001;
   return;
 }
 
@@ -1814,17 +1813,17 @@ void __cdecl R_GPU_SetAllTimerPageDisplayType(void)
 /* WARNING: Enum "GfxDrawListType": Some values do not have unique names */
 /* WARNING: Enum "GPUTimerId": Some values do not have unique names */
 
-GPUTimerId __cdecl R_GPU_GetTimerIdForDrawListType(GfxDrawListType param_1)
+GPUTimerId __cdecl R_GPU_GetTimerIdForDrawListType(GfxDrawListType drawListType)
 
 {
-  if (s_GPUDrawListTypeToTimerIdMap[(int)param_1].drawListType != param_1) {
+  if (s_GPUDrawListTypeToTimerIdMap[(int)drawListType].drawListType != drawListType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_gpu_timer.cpp",0x81b,
                        ASSERT_TYPE_ASSERT,
                        "(s_GPUDrawListTypeToTimerIdMap[drawListType].drawListType == drawListType)",
                        "%s");
   }
-  if (DRAWLIST_PREPASS_EID_ONLY_STENCIL < param_1) {
+  if (DRAWLIST_PREPASS_EID_ONLY_STENCIL < drawListType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_gpu_timer.cpp",0x81c,
                        ASSERT_TYPE_ASSERT,
@@ -1833,7 +1832,7 @@ GPUTimerId __cdecl R_GPU_GetTimerIdForDrawListType(GfxDrawListType param_1)
                        "drawListType doesn\'t index ARRAY_COUNT( s_GPUDrawListTypeToTimerIdMap )\n\t%i not in [0, %i)"
                       );
   }
-  return s_GPUDrawListTypeToTimerIdMap[(int)param_1].timeId;
+  return s_GPUDrawListTypeToTimerIdMap[(int)drawListType].timeId;
 }
 
 
@@ -1922,11 +1921,11 @@ void __cdecl R_GPU_WriteTimerCounters(void)
 /* WARNING: Enum "GPUTimerId": Some values do not have unique names */
 /* WARNING: Enum "GfxDrawListType": Some values do not have unique names */
 
-void __cdecl R_GPU_BeginTimer(GPUTimerId param_1)
+void __cdecl R_GPU_BeginTimer(GPUTimerId timerId)
 
 {
   if (s_treeDisplayMode != GPU_TIMERTREE_DISPLAY_MODE_DISABLED) {
-    GPUTimerTree::BeginTimer(param_1,DRAWLIST_BACKEND_COUNT,r_glob.backEndFrameCount);
+    GPUTimerTree::BeginTimer(timerId,DRAWLIST_BACKEND_COUNT,r_glob.backEndFrameCount);
     return;
   }
   return;
@@ -1940,14 +1939,14 @@ void __cdecl R_GPU_BeginTimer(GPUTimerId param_1)
 /* WARNING: Enum "GfxDrawListType": Some values do not have unique names */
 /* WARNING: Enum "GPUTimerId": Some values do not have unique names */
 
-void __cdecl R_GPU_BeginRunDrawListTimer(GfxDrawListType param_1)
+void __cdecl R_GPU_BeginRunDrawListTimer(GfxDrawListType drawListType)
 
 {
-  GPUTimerId GVar1;
+  GPUTimerId id;
   
   if (s_treeDisplayMode != GPU_TIMERTREE_DISPLAY_MODE_DISABLED) {
-    GVar1 = R_GPU_GetTimerIdForDrawListType(param_1);
-    GPUTimerTree::BeginTimer(GVar1,param_1,r_glob.backEndFrameCount);
+    id = R_GPU_GetTimerIdForDrawListType(drawListType);
+    GPUTimerTree::BeginTimer(id,drawListType,r_glob.backEndFrameCount);
     return;
   }
   return;
@@ -1961,14 +1960,14 @@ void __cdecl R_GPU_BeginRunDrawListTimer(GfxDrawListType param_1)
 /* WARNING: Enum "GfxDrawListType": Some values do not have unique names */
 /* WARNING: Enum "GPUTimerId": Some values do not have unique names */
 
-void __cdecl R_GPU_BeginRunDrawListTimerOffset(GfxDrawListType param_1,uint param_2)
+void __cdecl R_GPU_BeginRunDrawListTimerOffset(GfxDrawListType drawListType,uint offset)
 
 {
   GPUTimerId GVar1;
   
   if (s_treeDisplayMode != GPU_TIMERTREE_DISPLAY_MODE_DISABLED) {
-    GVar1 = R_GPU_GetTimerIdForDrawListType(param_1);
-    GPUTimerTree::BeginTimer(param_2 + GVar1,param_1,r_glob.backEndFrameCount);
+    GVar1 = R_GPU_GetTimerIdForDrawListType(drawListType);
+    GPUTimerTree::BeginTimer(offset + GVar1,drawListType,r_glob.backEndFrameCount);
   }
   return;
 }
@@ -2073,7 +2072,7 @@ void __cdecl MoveToTargetPos(void)
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 /* WARNING: Enum "GPUTimerId": Some values do not have unique names */
 
-void __cdecl RB_GPU_DrawTimerTrees(GfxCmdBufContext *param_1)
+void __cdecl RB_GPU_DrawTimerTrees(GfxCmdBufContext *gfxContext)
 
 {
   undefined1 auVar1 [16];
@@ -2082,9 +2081,9 @@ void __cdecl RB_GPU_DrawTimerTrees(GfxCmdBufContext *param_1)
   DisplayType DVar4;
   TimerTree *this;
   GPUTimeStampNode *pGVar5;
-  int iVar6;
+  int value;
+  float fVar6;
   float fVar7;
-  float fVar8;
   undefined1 auStackY_138 [32];
   GfxCmdBufContext GStack_e8;
   GfxCmdBufContext GStack_d8;
@@ -2115,19 +2114,19 @@ void __cdecl RB_GPU_DrawTimerTrees(GfxCmdBufContext *param_1)
   if (s_treeDisplayMode == GPU_TIMERTREE_DISPLAY_MODE_HIDDEN) goto switchD_1422be0e3_default;
   fVar2 = s_drawTopOffsetTarget.v[0] - s_drawTopOffset.v[0];
   fVar3 = s_drawTopOffsetTarget.v[1] - s_drawTopOffset.v[1];
-  fVar8 = SQRT(fVar3 * fVar3 + fVar2 * fVar2);
-  auVar1 = vcmpss_avx(ZEXT416((uint)fVar8),ZEXT416(0x80000000),2);
-  auVar1 = vblendvps_avx(ZEXT416((uint)fVar8),SUB6416(ZEXT464(0x3f800000),0),auVar1);
-  fVar7 = 1.0 / auVar1._0_4_;
-  if (fVar8 <= 177.0) {
+  fVar7 = SQRT(fVar3 * fVar3 + fVar2 * fVar2);
+  auVar1 = vcmpss_avx(ZEXT416((uint)fVar7),ZEXT416(0x80000000),2);
+  auVar1 = vblendvps_avx(ZEXT416((uint)fVar7),SUB6416(ZEXT464(0x3f800000),0),auVar1);
+  fVar6 = 1.0 / auVar1._0_4_;
+  if (fVar7 <= 177.0) {
     s_drawTopOffset.v[1] = s_drawTopOffsetTarget.v[1];
     s_drawTopOffset.v[0] = s_drawTopOffsetTarget.v[0];
     local_68.v[0] = s_drawTopOffsetTarget.v[0];
     local_68.v[1] = s_drawTopOffsetTarget.v[1];
   }
   else {
-    s_drawTopOffset.v[0] = s_drawTopOffset.v[0] + fVar2 * fVar7 * 125.0;
-    s_drawTopOffset.v[1] = s_drawTopOffset.v[1] + fVar3 * fVar7 * 125.0;
+    s_drawTopOffset.v[0] = s_drawTopOffset.v[0] + fVar2 * fVar6 * 125.0;
+    s_drawTopOffset.v[1] = s_drawTopOffset.v[1] + fVar3 * fVar6 * 125.0;
     local_68.v[0] = s_drawTopOffset.v[0];
     local_68.v[1] = s_drawTopOffset.v[1];
   }
@@ -2138,60 +2137,60 @@ void __cdecl RB_GPU_DrawTimerTrees(GfxCmdBufContext *param_1)
   switch(s_treeDisplayMode) {
   case GPU_TIMERTREE_DISPLAY_MODE_FRAMEBUDGET:
     R_GPU_SetMainPageDisplayType();
-    GStack_e8.source = param_1->source;
-    GStack_e8.state = param_1->state;
+    GStack_e8.source = gfxContext->source;
+    GStack_e8.state = gfxContext->state;
     GpuTimerPage::Draw(&s_MainTimerPage,&GStack_e8,this,&local_68,&local_60,s_showAvgTimeOnly);
     break;
   case GPU_TIMERTREE_DISPLAY_MODE_FRAMEBUDGET_EXPAND:
     R_GPU_SetMainPageDisplayType();
-    GStack_d8.source = param_1->source;
-    GStack_d8.state = param_1->state;
+    GStack_d8.source = gfxContext->source;
+    GStack_d8.state = gfxContext->state;
     GpuTimerPage::Draw(&s_MainTimerPage,&GStack_d8,this,&local_68,&local_60,s_showAvgTimeOnly);
     break;
   case GPU_TIMERTREE_DISPLAY_MODE_ALL:
     R_GPU_SetAllTimerPageDisplayType();
-    GStack_a8.source = param_1->source;
-    GStack_a8.state = param_1->state;
+    GStack_a8.source = gfxContext->source;
+    GStack_a8.state = gfxContext->state;
     GpuTimerPage::Draw(&s_AllTimerPage,&GStack_a8,this,&local_68,&local_60,s_showAvgTimeOnly);
     break;
   case GPU_TIMERTREE_DISPLAY_MODE_ALL_ACTIVE:
     R_GPU_SetAllTimerPageDisplayType();
-    GStack_c8.source = param_1->source;
-    GStack_c8.state = param_1->state;
+    GStack_c8.source = gfxContext->source;
+    GStack_c8.state = gfxContext->state;
     GpuTimerPage::Draw(&s_AllTimerPage,&GStack_c8,this,&local_68,&local_60,s_showAvgTimeOnly);
     break;
   case GPU_TIMERTREE_DISPLAY_MODE_ALL_ACTIVE_IN_PLACE:
     R_GPU_SetAllTimerPageDisplayType();
-    GStack_b8.source = param_1->source;
-    GStack_b8.state = param_1->state;
+    GStack_b8.source = gfxContext->source;
+    GStack_b8.state = gfxContext->state;
     GpuTimerPage::Draw(&s_AllTimerPage,&GStack_b8,this,&local_68,&local_60,s_showAvgTimeOnly);
     break;
   case GPU_TIMERTREE_DISPLAY_MODE_ALL_IN_PLACE:
     R_GPU_SetAllTimerPageDisplayType();
-    GStack_98.source = param_1->source;
-    GStack_98.state = param_1->state;
+    GStack_98.source = gfxContext->source;
+    GStack_98.state = gfxContext->state;
     GpuTimerPage::Draw(&s_AllTimerPage,&GStack_98,this,&local_68,&local_60,s_showAvgTimeOnly);
     break;
   case GPU_TIMERTREE_DISPLAY_MODE_ALL_ACTIVE_COM_ONLY:
-    GStack_88.source = param_1->source;
-    GStack_88.state = param_1->state;
+    GStack_88.source = gfxContext->source;
+    GStack_88.state = gfxContext->state;
     s_TimerFrameView.m_dispType = PRINT;
     GpuTimerView::Draw(&s_TimerFrameView,&GStack_88,this,0,false,true,&local_68,local_60.v[0],
                        (vec2_t *)0x0);
-    iVar6 = 5;
+    value = 5;
     s_treeDisplayMode = GPU_TIMERTREE_DISPLAY_MODE_ALL_ACTIVE;
     goto LAB_1422be321;
   case GPU_TIMERTREE_DISPLAY_MODE_ALL_COM_ONLY:
-    GStack_78.source = param_1->source;
-    GStack_78.state = param_1->state;
+    GStack_78.source = gfxContext->source;
+    GStack_78.state = gfxContext->state;
     s_TimerFrameView.m_dispType = PRINT;
     GpuTimerView::Draw(&s_TimerFrameView,&GStack_78,this,0,true,true,&local_68,local_60.v[0],
                        (vec2_t *)0x0);
-    iVar6 = 4;
+    value = 4;
     s_treeDisplayMode = GPU_TIMERTREE_DISPLAY_MODE_ALL;
 LAB_1422be321:
     s_TimerFrameView.m_dispType = DVar4;
-    Dvar_SetInt_Internal(r_gpuTimers,iVar6);
+    Dvar_SetInt_Internal(r_gpuTimers,value);
   }
 switchD_1422be0e3_default:
   if ((s_treeDisplayMode == GPU_TIMERTREE_DISPLAY_MODE_HIDDEN) ||
@@ -2331,7 +2330,7 @@ switchD_1422be0e3_default:
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl RB_GPU_DrawTimers(GfxCmdBufContext *param_1)
+void __cdecl RB_GPU_DrawTimers(GfxCmdBufContext *gfxContext)
 
 {
   undefined1 auVar1 [16];
@@ -2343,29 +2342,29 @@ void __cdecl RB_GPU_DrawTimers(GfxCmdBufContext *param_1)
   undefined1 auVar7 [16];
   undefined1 auVar8 [64];
   undefined1 auVar9 [64];
+  float x;
+  float s0;
   float fVar10;
+  float w;
+  float y;
   float fVar11;
   float fVar12;
-  float fVar13;
-  float fVar14;
-  float fVar15;
-  float fVar16;
   GfxCmdBufContext local_a8 [10];
   
   if (s_treeDisplayMode != GPU_TIMERTREE_DISPLAY_MODE_DISABLED) {
     GPUTimerTree::BeginTimer(GPU_TIMER_OVERHEAD,DRAWLIST_BACKEND_COUNT,r_glob.backEndFrameCount);
-    R_ProfBeginNamedEvent((CmdBufState *)param_1->state,"GpuTimer Overhead");
-    local_a8[0].source = param_1->source;
-    local_a8[0].state = param_1->state;
+    R_ProfBeginNamedEvent((CmdBufState *)gfxContext->state,"GpuTimer Overhead");
+    local_a8[0].source = gfxContext->source;
+    local_a8[0].state = gfxContext->state;
     RB_GPU_DrawTimerTrees(local_a8);
-    R_ProfEndNamedEvent((CmdBufState *)param_1->state);
+    R_ProfEndNamedEvent((CmdBufState *)gfxContext->state);
     if (s_treeDisplayMode != GPU_TIMERTREE_DISPLAY_MODE_DISABLED) {
       GPUTimerTree::EndTimer(r_glob.backEndFrameCount);
     }
   }
   if ((r_gpuFrameHistogram->current).enabled != false) {
-    local_a8[0].source = param_1->source;
-    local_a8[0].state = param_1->state;
+    local_a8[0].source = gfxContext->source;
+    local_a8[0].state = gfxContext->state;
     RB_GPU_DrawFrameHistogram(local_a8);
   }
   if ((r_gpuFrameHistogram->current).enabled == false) {
@@ -2386,25 +2385,25 @@ void __cdecl RB_GPU_DrawTimers(GfxCmdBufContext *param_1)
       puVar2 = puVar2 + 4;
       lVar3 = lVar3 + -1;
     } while (lVar3 != 0);
-    fVar16 = s_gpuDynamicResolutionHistogram.cellWidth + s_gpuDynamicResolutionHistogram.gutterWidth
+    fVar12 = s_gpuDynamicResolutionHistogram.cellWidth + s_gpuDynamicResolutionHistogram.gutterWidth
     ;
     auVar8 = ZEXT464(0x3f800000);
     auVar1 = vpaddq_avx(auVar7,auVar1);
     auVar7 = vpsrldq_avx(auVar1,8);
     auVar1 = vpaddq_avx(auVar1,auVar7);
-    local_a8[0].source = param_1->source;
-    local_a8[0].state = param_1->state;
-    fVar10 = s_gpuDynamicResolutionHistogram.rightEdgeX - fVar16;
-    fVar11 = 0.0;
-    fVar13 = s_gpuDynamicResolutionHistogram.cellWidth;
-    fVar14 = s_gpuDynamicResolutionHistogram.topEdgeY;
-    fVar15 = s_gpuDynamicResolutionHistogram.cellHeight;
+    local_a8[0].source = gfxContext->source;
+    local_a8[0].state = gfxContext->state;
+    x = s_gpuDynamicResolutionHistogram.rightEdgeX - fVar12;
+    s0 = 0.0;
+    w = s_gpuDynamicResolutionHistogram.cellWidth;
+    y = s_gpuDynamicResolutionHistogram.topEdgeY;
+    fVar11 = s_gpuDynamicResolutionHistogram.cellHeight;
     RB_DrawStretchPic(local_a8,rgp.whiteMaterial,
-                      fVar10 - (float)s_gpuDynamicResolutionHistogram.current * fVar16,
+                      x - (float)s_gpuDynamicResolutionHistogram.current * fVar12,
                       s_gpuDynamicResolutionHistogram.topEdgeY - 6.0,
                       s_gpuDynamicResolutionHistogram.cellWidth,4.0,0.0,0.0,1.0,1.0,
                       s_gpuDynamicResolutionHistogram.currentHorror.packed,GFX_PRIM_STATS_DEBUG);
-    fVar12 = 1.8446744e+19;
+    fVar10 = 1.8446744e+19;
     fVar6 = (float)auVar1._0_8_;
     if (auVar1._0_8_ < 0) {
       fVar6 = fVar6 + 1.8446744e+19;
@@ -2413,26 +2412,26 @@ void __cdecl RB_GPU_DrawTimers(GfxCmdBufContext *param_1)
     pGVar4 = s_gpuDynamicResolutionHistogram.horror;
     lVar3 = 0x10;
     do {
-      local_a8[0].source = param_1->source;
-      local_a8[0].state = param_1->state;
+      local_a8[0].source = gfxContext->source;
+      local_a8[0].state = gfxContext->state;
       fVar6 = (float)(longlong)*puVar5;
       if ((longlong)*puVar5 < 0) {
-        fVar6 = fVar6 + fVar12;
+        fVar6 = fVar6 + fVar10;
       }
-      auVar1 = vmaxss_avx(ZEXT416((uint)(fVar6 * auVar9._0_4_ * fVar15)),auVar8._0_16_);
-      RB_DrawStretchPic(local_a8,rgp.whiteMaterial,fVar10,fVar14,fVar13,auVar1._0_4_,fVar11,fVar11,
-                        auVar8._0_4_,auVar8._0_4_,pGVar4->packed,GFX_PRIM_STATS_DEBUG);
+      auVar1 = vmaxss_avx(ZEXT416((uint)(fVar6 * auVar9._0_4_ * fVar11)),auVar8._0_16_);
+      RB_DrawStretchPic(local_a8,rgp.whiteMaterial,x,y,w,auVar1._0_4_,s0,s0,auVar8._0_4_,
+                        auVar8._0_4_,pGVar4->packed,GFX_PRIM_STATS_DEBUG);
       pGVar4 = pGVar4 + 1;
       puVar5 = puVar5 + 1;
-      fVar10 = fVar10 - fVar16;
+      x = x - fVar12;
       lVar3 = lVar3 + -1;
     } while (lVar3 != 0);
-    local_a8[0].source = param_1->source;
-    local_a8[0].state = param_1->state;
+    local_a8[0].source = gfxContext->source;
+    local_a8[0].state = gfxContext->state;
     RB_EndSurfaceIfNeeded(local_a8);
   }
-  local_a8[0].source = param_1->source;
-  local_a8[0].state = param_1->state;
+  local_a8[0].source = gfxContext->source;
+  local_a8[0].state = gfxContext->state;
   RB_GPU_DrawLatencyHistogram(local_a8);
   return;
 }
@@ -2441,11 +2440,11 @@ void __cdecl RB_GPU_DrawTimers(GfxCmdBufContext *param_1)
 // 1422C0290  R_GPU_SetDrawTopOffset  (gfx_d3d/r_gpu_timer.cpp:2426)
 // global s_drawTopOffsetTarget 152a71078 HighGlobal partialunion (4)
 
-void __cdecl R_GPU_SetDrawTopOffset(float param_1,float param_2)
+void __cdecl R_GPU_SetDrawTopOffset(float x,float y)
 
 {
-  s_drawTopOffsetTarget.v[0] = param_1;
-  s_drawTopOffsetTarget.v[1] = param_2;
+  s_drawTopOffsetTarget.v[0] = x;
+  s_drawTopOffsetTarget.v[1] = y;
   return;
 }
 
@@ -2454,49 +2453,49 @@ void __cdecl R_GPU_SetDrawTopOffset(float param_1,float param_2)
 
 /* WARNING: Enum "GPUTimerId": Some values do not have unique names */
 
-void __cdecl R_GPU_TimerSetGameModeBudget(bool param_1)
+void __cdecl R_GPU_TimerSetGameModeBudget(bool isSpMode)
 
 {
+  uint budgetUS;
   uint uVar1;
-  uint uVar2;
   
   GpuTimerView::SetBudgets(&s_SunShadowView,400);
   GpuTimerView::SetBudgets(&s_SpotShadowView,500);
-  uVar1 = 1000;
+  budgetUS = 1000;
   GpuTimerView::SetBudgets(&s_DepthHackView,1000);
-  uVar2 = 0x157c;
-  if (!param_1) {
-    uVar2 = 0x1482;
+  uVar1 = 0x157c;
+  if (!isSpMode) {
+    uVar1 = 0x1482;
   }
-  GpuTimerView::SetBudgets(&s_OpaqueView,uVar2);
-  if (!param_1) {
-    uVar1 = 0x2ee;
+  GpuTimerView::SetBudgets(&s_OpaqueView,uVar1);
+  if (!isSpMode) {
+    budgetUS = 0x2ee;
   }
-  GpuTimerView::SetBudgets(&s_TransView,uVar1);
-  uVar2 = 0x6d6;
-  if (!param_1) {
-    uVar2 = 0x640;
+  GpuTimerView::SetBudgets(&s_TransView,budgetUS);
+  uVar1 = 0x6d6;
+  if (!isSpMode) {
+    uVar1 = 0x640;
   }
-  GpuTimerView::SetBudgets(&s_EmissView,uVar2);
+  GpuTimerView::SetBudgets(&s_EmissView,uVar1);
   GpuTimerView::SetBudgets(&s_LightingView,0x2ee);
-  uVar2 = 0x4e2;
-  if (!param_1) {
-    uVar2 = 900;
+  uVar1 = 0x4e2;
+  if (!isSpMode) {
+    uVar1 = 900;
   }
-  GpuTimerView::SetBudgets(&s_VolumetricsView,uVar2);
-  uVar2 = 2000;
+  GpuTimerView::SetBudgets(&s_VolumetricsView,uVar1);
+  uVar1 = 2000;
   GpuTimerView::SetBudgets(&s_Dxr,2000);
-  if (!param_1) {
-    uVar2 = 0x708;
+  if (!isSpMode) {
+    uVar1 = 0x708;
   }
-  GpuTimerView::SetBudgets(&s_PostFxView,uVar2);
+  GpuTimerView::SetBudgets(&s_PostFxView,uVar1);
   GpuTimerView::SetBudgets(&s_AntiAliasView,600);
   GpuTimerView::SetBudgets(&s_UIView,500);
-  uVar2 = 14000;
-  if (!param_1) {
-    uVar2 = 0x3415;
+  uVar1 = 14000;
+  if (!isSpMode) {
+    uVar1 = 0x3415;
   }
-  GpuTimerView::SetBudgets(&s_TimerFrameView,uVar2);
+  GpuTimerView::SetBudgets(&s_TimerFrameView,uVar1);
   return;
 }
 
@@ -2551,17 +2550,17 @@ void __cdecl R_GPU_InitTimers(void)
 {
   int iVar1;
   ulonglong uVar2;
-  GfxFont *pGVar3;
-  GPUTimerId GVar4;
-  char **ppcVar5;
+  GfxFont *font;
+  GPUTimerId GVar3;
+  char **ppcVar4;
+  float fVar5;
   float fVar6;
-  float fVar7;
   
   if (!s_timersInited) {
-    GVar4 = GPU_TIMER_FRAME;
-    ppcVar5 = &s_timerBarInfo[0].name;
+    GVar3 = GPU_TIMER_FRAME;
+    ppcVar4 = &s_timerBarInfo[0].name;
     do {
-      if (((TimerBarInfo *)(ppcVar5 + -1))->id != GVar4) {
+      if (((TimerBarInfo *)(ppcVar4 + -1))->id != GVar3) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_gpu_timer.cpp",0x9e7,
                            ASSERT_TYPE_ASSERT,"(s_timerBarInfo[i].id == static_cast<GPUTimerId>(i))"
@@ -2570,26 +2569,26 @@ void __cdecl R_GPU_InitTimers(void)
       uVar2 = 0xffffffffffffffff;
       do {
         uVar2 = uVar2 + 1;
-      } while ((*ppcVar5)[uVar2] != '\0');
+      } while ((*ppcVar4)[uVar2] != '\0');
       if (0x17 < uVar2) {
         Com_PrintWarning(8,
                          "Warning: GPU Timers - timer description \'%s\' exceeds suggested %d character limit, will likely overlap time column.\n"
                         );
       }
-      GVar4 = GVar4 + GPU_TIMER_COMPUTE_CMDS;
-      ppcVar5 = ppcVar5 + 2;
-    } while (GVar4 < GPU_TIMER_COUNT);
+      GVar3 = GVar3 + GPU_TIMER_COMPUTE_CMDS;
+      ppcVar4 = ppcVar4 + 2;
+    } while (GVar3 < GPU_TIMER_COUNT);
     GPUTimerTree::Init();
     GPUTimerTree::RegisterSystemOverheadTimerId(GPU_TIMER_WAIT_FLIP);
     GPUTimerTree::RegisterSystemOverheadTimerId(GPU_TIMER_OVERHEAD);
-    pGVar3 = R_RegisterFont("fonts/fira_mono_regular.ttf",0x12);
-    GpuTimerView::InitViews(pGVar3);
+    font = R_RegisterFont("fonts/fira_mono_regular.ttf",0x12);
+    GpuTimerView::InitViews(font);
     GpuTimerPage::InitPages();
     R_GPU_SetupGpuTimerPage();
-    fVar7 = 4.0;
-    fVar6 = (float)vidConfig.displayWidth;
-    s_gpuFrameHistogramStyle.leftEdgeX = fVar6 - fVar6 * 0.218;
-    s_gpuFrameHistogramStyle.tickWidth = fVar6 * 0.004166;
+    fVar6 = 4.0;
+    fVar5 = (float)vidConfig.displayWidth;
+    s_gpuFrameHistogramStyle.leftEdgeX = fVar5 - fVar5 * 0.218;
+    s_gpuFrameHistogramStyle.tickWidth = fVar5 * 0.004166;
     s_gpuFrameHistogramStyle.topEdgeY = (float)vidConfig.displayHeight * 0.222;
     s_gpuFrameHistogramStyle.tickHeight = (float)vidConfig.displayHeight * 0.074;
     s_gpuFrameHistogramStyle.overMaxColor.packed = 0x552012b2;
@@ -2605,12 +2604,12 @@ void __cdecl R_GPU_InitTimers(void)
     r_gpuFrameHistogram =
          Dvar_RegisterBool("SLLPMLT",false,0,
                            "Enables a visual histogram of time between page flips.");
-    fVar6 = (float)vidConfig.displayWidth;
-    s_gpuDynamicResolutionHistogram.rightEdgeX = fVar6 - fVar6 * 0.0606;
-    s_gpuDynamicResolutionHistogram.cellWidth = fVar6 * 0.00833;
+    fVar5 = (float)vidConfig.displayWidth;
+    s_gpuDynamicResolutionHistogram.rightEdgeX = fVar5 - fVar5 * 0.0606;
+    s_gpuDynamicResolutionHistogram.cellWidth = fVar5 * 0.00833;
     s_gpuDynamicResolutionHistogram.topEdgeY = (float)vidConfig.displayHeight * 0.777;
     s_gpuDynamicResolutionHistogram.cellHeight = (float)vidConfig.displayHeight * 0.05925;
-    s_gpuLatencyHistogram.width = fVar6 * 0.20833;
+    s_gpuLatencyHistogram.width = fVar5 * 0.20833;
     s_gpuDynamicResolutionHistogram.horror[0xf].packed = 0xff8000ff;
     s_gpuDynamicResolutionHistogram.horror[0xe].packed = 0xff800ff0;
     s_gpuDynamicResolutionHistogram.horror[0xd].packed = 0xff801ee1;
@@ -2630,7 +2629,7 @@ void __cdecl R_GPU_InitTimers(void)
     s_gpuDynamicResolutionHistogram.currentHorror.packed = 0xff00e2ff;
     s_gpuLatencyHistogram.tickTime = 5.0;
     s_gpuLatencyHistogram.rightTime = 60.0;
-    s_gpuDynamicResolutionHistogram.gutterWidth = fVar7;
+    s_gpuDynamicResolutionHistogram.gutterWidth = fVar6;
     s_gpuLatencyHistogram.eventFont = R_RegisterFont("fonts/fira_mono_regular.ttf",0xc);
     s_gpuLatencyHistogram.tickFont = R_RegisterFont("fonts/fira_mono_regular.ttf",10);
     iVar1 = R_TextHeight(s_gpuLatencyHistogram.eventFont);
@@ -2688,17 +2687,17 @@ void __cdecl R_GPU_ShutdownTimers(void)
 // ptradd PTRSUB 152a70128 40 1
 // ptradd PTRSUB 152a70130 40 1
 
-void __cdecl R_GPU_BeginFrame(int param_1,bool param_2)
+void __cdecl R_GPU_BeginFrame(int frameCount,bool splitscreen)
 
 {
   s_treeDisplayMode = (r_gpuTimers->current).unsignedInt;
-  if (param_2) {
+  if (splitscreen) {
     s_treeDisplayMode = GPU_TIMERTREE_DISPLAY_MODE_DISABLED;
   }
   else if (s_treeDisplayMode != GPU_TIMERTREE_DISPLAY_MODE_DISABLED) {
     s_timerTreeDisplayDepth = (r_gpuTimersTimerTreeDisplayDepth->current).integer;
     s_showAvgTimeOnly = (r_gpuTimersShowAvgOnly->current).enabled;
-    GPUTimerTree::BeginFrame(param_1,false);
+    GPUTimerTree::BeginFrame(frameCount,false);
     return;
   }
   GPUFrameTimer::BeginFrame(false);
@@ -2727,12 +2726,12 @@ void __cdecl R_GPU_EndFrame(void)
 
 // 1422BF1E0  R_GPU_EndFrameCallback  (gfx_d3d/r_gpu_timer.cpp:2656)
 
-void __cdecl R_GPU_EndFrameCallback(ulong64 param_1,bool param_2)
+void __cdecl R_GPU_EndFrameCallback(ulong64 callbackGpuTime,bool isProfileEnabled)
 
 {
-  if (param_2) {
+  if (isProfileEnabled) {
     GPUFrameTimer::ClearReadTimer();
-    GPUTimerTree::EndFrameCallback(param_1);
+    GPUTimerTree::EndFrameCallback(callbackGpuTime);
     return;
   }
   GPUTimerTree::ClearReadTree();

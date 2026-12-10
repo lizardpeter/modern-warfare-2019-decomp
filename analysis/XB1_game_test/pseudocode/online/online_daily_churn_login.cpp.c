@@ -72,7 +72,8 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 140BD9B80  OutputCurrentState  (online/online_daily_churn_login.cpp:39)
 
-void __thiscall Online_DailyChurnLogin::OutputCurrentState(Online_DailyChurnLogin *this,int param_1)
+void __thiscall
+Online_DailyChurnLogin::OutputCurrentState(Online_DailyChurnLogin *this,int controllerIndex)
 
 {
   Com_Printf(0x19,"Online_DailyChurnLogin DUMP START controllerIndex %d\n");
@@ -111,7 +112,8 @@ void __thiscall Online_DailyChurnLogin::Frame(Online_DailyChurnLogin *this)
 
 // 140BD9B00  ControllerFrame  (online/online_daily_churn_login.cpp:66)
 
-void __thiscall Online_DailyChurnLogin::ControllerFrame(Online_DailyChurnLogin *this,int param_1)
+void __thiscall
+Online_DailyChurnLogin::ControllerFrame(Online_DailyChurnLogin *this,int controllerIndex)
 
 {
   return;
@@ -122,7 +124,7 @@ void __thiscall Online_DailyChurnLogin::ControllerFrame(Online_DailyChurnLogin *
 
 void __thiscall
 Online_DailyChurnLogin::OnSignedIn
-          (Online_DailyChurnLogin *this,int param_1,GenericSignInState param_2)
+          (Online_DailyChurnLogin *this,int controllerIndex,GenericSignInState signinState)
 
 {
   return;
@@ -133,7 +135,7 @@ Online_DailyChurnLogin::OnSignedIn
 
 void __thiscall
 Online_DailyChurnLogin::OnSignedOut
-          (Online_DailyChurnLogin *this,int param_1,GenericSignOutState param_2)
+          (Online_DailyChurnLogin *this,int controllerIndex,GenericSignOutState signOutState)
 
 {
   return;
@@ -143,7 +145,7 @@ Online_DailyChurnLogin::OnSignedOut
 // 140BD9B30  OnDisconnect  (online/online_daily_churn_login.cpp:84)
 
 void __thiscall
-Online_DailyChurnLogin::OnDisconnect(Online_DailyChurnLogin *this,ONLINE_DISCONNECT param_1)
+Online_DailyChurnLogin::OnDisconnect(Online_DailyChurnLogin *this,ONLINE_DISCONNECT reason)
 
 {
   return;
@@ -159,17 +161,17 @@ Online_DailyChurnLogin::OnDisconnect(Online_DailyChurnLogin *this,ONLINE_DISCONN
 
 bool __thiscall
 Online_DailyChurnLogin::UpdateReward
-          (Online_DailyChurnLogin *this,int param_1,bdJSONDeserializer *param_2,bool param_3)
+          (Online_DailyChurnLogin *this,int controllerIndex,bdJSONDeserializer *json,bool complete)
 
 {
   char *pcVar1;
   char *pcVar2;
-  lua_State *plVar3;
-  bool bVar4;
-  LocalClientNum_t LVar5;
-  longlong lVar6;
-  uint uVar7;
-  longlong lVar8;
+  lua_State *luaVM;
+  bool bVar3;
+  LocalClientNum_t localClient;
+  longlong lVar4;
+  uint index;
+  longlong lVar5;
   undefined1 auStack_c8 [32];
   bdJSONDeserializer local_a8;
   bdJSONDeserializer local_88;
@@ -180,35 +182,37 @@ Online_DailyChurnLogin::UpdateReward
   local_68 = 0xfffffffffffffffe;
   local_40 = __security_cookie ^ (ulonglong)auStack_c8;
   bdJSONDeserializer::bdJSONDeserializer(&local_88);
-  bVar4 = bdJSONDeserializer::hasKey(param_2,"triggers");
-  if (((bVar4) && (bVar4 = bdJSONDeserializer::getArray(param_2,"triggers",&local_88), bVar4)) &&
-     (uVar7 = 0, local_88.m_count != 0)) {
+  bVar3 = bdJSONDeserializer::hasKey(json,"triggers");
+  if (((bVar3) && (bVar3 = bdJSONDeserializer::getArray(json,"triggers",&local_88), bVar3)) &&
+     (index = 0, local_88.m_count != 0)) {
     do {
       bdJSONDeserializer::bdJSONDeserializer(&local_a8);
-      bdJSONDeserializer::getElementByIndex(&local_88,uVar7,&local_a8);
+      bdJSONDeserializer::getElementByIndex(&local_88,index,&local_a8);
       bdJSONDeserializer::getString(&local_a8,"type",local_60,0x20);
-      lVar6 = 0;
-      lVar8 = 0x7fffffff;
+      lVar4 = 0;
+      lVar5 = 0x7fffffff;
       do {
-        pcVar2 = local_60 + lVar6;
-        pcVar1 = "GRANT_PRODUCT" + lVar6;
-        lVar6 = lVar6 + 1;
-        if (lVar8 == 0) break;
+        pcVar2 = local_60 + lVar4;
+        pcVar1 = "GRANT_PRODUCT" + lVar4;
+        lVar4 = lVar4 + 1;
+        if (lVar5 == 0) break;
         if (*pcVar2 != *pcVar1) goto LAB_140bd9fd4;
-        lVar8 = lVar8 + -1;
+        lVar5 = lVar5 + -1;
       } while (*pcVar2 != '\0');
-      bVar4 = bdJSONDeserializer::hasKey(&local_a8,"productID");
-      if (bVar4) {
-        bVar4 = bdJSONDeserializer::getInt32
-                          (&local_a8,"productID",&this->m_dailyChurnLoginReward[param_1].productID);
-        if (bVar4) {
-          this->m_dailyChurnLoginReward[param_1].isNew = true;
-          plVar3 = LUI_luaVM;
-          LVar5 = CL_Mgr_GetClientFromController(param_1);
-          bVar4 = LUI_BeginEvent(LVar5,"daily_login_churn_reward",plVar3);
-          if (bVar4) {
+      bVar3 = bdJSONDeserializer::hasKey(&local_a8,"productID");
+      if (bVar3) {
+        bVar3 = bdJSONDeserializer::getInt32
+                          (&local_a8,"productID",
+                           &this->m_dailyChurnLoginReward[controllerIndex].productID);
+        if (bVar3) {
+          this->m_dailyChurnLoginReward[controllerIndex].isNew = true;
+          luaVM = LUI_luaVM;
+          localClient = CL_Mgr_GetClientFromController(controllerIndex);
+          bVar3 = LUI_BeginEvent(localClient,"daily_login_churn_reward",luaVM);
+          if (bVar3) {
             LUI_SetTableBool("IsNew",true,LUI_luaVM);
-            LUI_SetTableInt("ProductID",(longlong)this->m_dailyChurnLoginReward[param_1].productID,
+            LUI_SetTableInt("ProductID",
+                            (longlong)this->m_dailyChurnLoginReward[controllerIndex].productID,
                             LUI_luaVM);
             LUI_EndEvent(LUI_luaVM);
           }
@@ -216,8 +220,8 @@ Online_DailyChurnLogin::UpdateReward
       }
 LAB_140bd9fd4:
       bdJSONDeserializer::~bdJSONDeserializer(&local_a8);
-      uVar7 = uVar7 + 1;
-    } while (uVar7 < local_88.m_count);
+      index = index + 1;
+    } while (index < local_88.m_count);
   }
   bdJSONDeserializer::~bdJSONDeserializer(&local_88);
   return true;
@@ -226,23 +230,23 @@ LAB_140bd9fd4:
 
 // 140BD9C30  LUI_CoD_LuaCall_SetDailyChurnLoginSeen  (online/online_daily_churn_login.cpp:139)
 
-int __cdecl LUI_CoD_LuaCall_SetDailyChurnLoginSeen(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_SetDailyChurnLoginSeen(lua_State *luaVM)
 
 {
   int iVar1;
   double dVar2;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 1) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: DailyChurnLogin.SetHasBeenSeen( <controller> )\n");
+    luaL_error(luaVM,"USAGE: DailyChurnLogin.SetHasBeenSeen( <controller> )\n");
   }
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: DailyChurnLogin.SetHasBeenSeen( <controller> )\n");
+    luaL_error(luaVM,"USAGE: DailyChurnLogin.SetHasBeenSeen( <controller> )\n");
   }
-  dVar2 = lua_tonumber(param_1,1);
+  dVar2 = lua_tonumber(luaVM,1);
   Online_DailyChurnLogin::s_instance.m_dailyChurnLoginReward[(int)dVar2].isNew = false;
   return 0;
 }
@@ -251,26 +255,26 @@ int __cdecl LUI_CoD_LuaCall_SetDailyChurnLoginSeen(lua_State *param_1)
 // 140BD9CC0  LUI_CoD_LuaCall_GetDailyChurnLoginReward  (online/online_daily_churn_login.cpp:164)
 // global LUI_luaVM 1544e0228 HighGlobal lua_State * (8)
 
-int __cdecl LUI_CoD_LuaCall_GetDailyChurnLoginReward(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_GetDailyChurnLoginReward(lua_State *luaVM)
 
 {
   int iVar1;
   longlong lVar2;
   double dVar3;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 1) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: DailyChurnLogin.GetReward( <controller> )\n");
+    luaL_error(luaVM,"USAGE: DailyChurnLogin.GetReward( <controller> )\n");
   }
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: DailyChurnLogin.GetReward( <controller> )\n");
+    luaL_error(luaVM,"USAGE: DailyChurnLogin.GetReward( <controller> )\n");
   }
-  dVar3 = lua_tonumber(param_1,1);
+  dVar3 = lua_tonumber(luaVM,1);
   lVar2 = (longlong)(int)dVar3;
-  lua_createtable(param_1,0,0);
+  lua_createtable(luaVM,0,0);
   LUI_SetTableInt("ProductID",
                   (longlong)
                   Online_DailyChurnLogin::s_instance.m_dailyChurnLoginReward[lVar2].productID,
@@ -295,11 +299,11 @@ int __cdecl LUI_CoD_LuaCall_GetDailyChurnLoginReward(lua_State *param_1)
 // 140BD9B40  RegisterLuaFunctions  (online/online_daily_churn_login.cpp:196)
 
 void __thiscall
-Online_DailyChurnLogin::RegisterLuaFunctions(Online_DailyChurnLogin *this,lua_State *param_1)
+Online_DailyChurnLogin::RegisterLuaFunctions(Online_DailyChurnLogin *this,lua_State *luaVM)
 
 {
-  luaL_register(param_1,"DailyChurnLogin",DailyChurnLogin_methods);
-  lua_settop(param_1,-2);
+  luaL_register(luaVM,"DailyChurnLogin",DailyChurnLogin_methods);
+  lua_settop(luaVM,-2);
   return;
 }
 

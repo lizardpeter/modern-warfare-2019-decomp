@@ -26,12 +26,12 @@ void __thiscall bfx::BinaryImageIn::~BinaryImageIn(BinaryImageIn *this)
 
 {
   uint uVar1;
-  ResourceSectionHeader **ppRVar2;
+  ResourceSectionHeader **ptr;
   MemoryManager *this_00;
   
-  ppRVar2 = (this->m_sectionStack).m_data;
+  ptr = (this->m_sectionStack).m_data;
   (this->m_sectionStack).m_size = 0;
-  if (ppRVar2 == (ResourceSectionHeader **)0x0) {
+  if (ptr == (ResourceSectionHeader **)0x0) {
     (this->m_sectionStack).m_cap = 0;
     return;
   }
@@ -44,7 +44,7 @@ void __thiscall bfx::BinaryImageIn::~BinaryImageIn(BinaryImageIn *this)
       (this->m_sectionStack).m_cap = 0;
       return;
     }
-    MemoryManager::Free(this_00,ppRVar2);
+    MemoryManager::Free(this_00,ptr);
     (this->m_sectionStack).m_data = (ResourceSectionHeader **)0x0;
     (this->m_sectionStack).m_cap = 0;
     return;
@@ -72,10 +72,10 @@ void __thiscall bfx::ResourceManager::~ResourceManager(ResourceManager *this)
 
 bool __thiscall
 bfx::ResourceManager::RegisterResourceType
-          (ResourceManager *this,uint param_1,
-          _func___cdecl_bool_Space_ptr_uint_BinaryImageIn_ptr_ResourceOffset_ptr *param_2,
-          _func___cdecl_void_Space_ptr_uint_BinaryImageIn_ptr *param_3,
-          _func___cdecl_bool_bool_char_ptr *param_4)
+          (ResourceManager *this,uint id,
+          _func___cdecl_bool_Space_ptr_uint_BinaryImageIn_ptr_ResourceOffset_ptr *initCB,
+          _func___cdecl_void_Space_ptr_uint_BinaryImageIn_ptr *termCB,
+          _func___cdecl_bool_bool_char_ptr *isUpToDateCB)
 
 {
   int *piVar1;
@@ -90,7 +90,7 @@ bfx::ResourceManager::RegisterResourceType
     pRVar3 = (this->m_registry).m_data;
     lVar5 = 0;
     do {
-      if (pRVar3->m_id == param_1) {
+      if (pRVar3->m_id == id) {
         return false;
       }
       lVar5 = lVar5 + 1;
@@ -110,10 +110,10 @@ bfx::ResourceManager::RegisterResourceType
     pRVar3 = (this->m_registry).m_data + iVar4;
   }
   if (pRVar3 != (Registration *)0x0) {
-    *(ulonglong *)pRVar3 = CONCAT44(uStack_24,param_1);
-    pRVar3->m_initCB = param_2;
-    pRVar3->m_termCB = param_3;
-    pRVar3->m_isUpToDateCB = param_4;
+    *(ulonglong *)pRVar3 = CONCAT44(uStack_24,id);
+    pRVar3->m_initCB = initCB;
+    pRVar3->m_termCB = termCB;
+    pRVar3->m_isUpToDateCB = isUpToDateCB;
   }
   piVar1 = &(this->m_registry).m_size;
   *piVar1 = *piVar1 + 1;
@@ -123,7 +123,7 @@ bfx::ResourceManager::RegisterResourceType
 
 // 1429D73D0  FindResourceType  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxresources.cpp:52)
 
-Registration * __thiscall bfx::ResourceManager::FindResourceType(ResourceManager *this,uint param_1)
+Registration * __thiscall bfx::ResourceManager::FindResourceType(ResourceManager *this,uint id)
 
 {
   int iVar1;
@@ -135,7 +135,7 @@ Registration * __thiscall bfx::ResourceManager::FindResourceType(ResourceManager
     lVar3 = 0;
     pRVar2 = (this->m_registry).m_data;
     do {
-      if (pRVar2->m_id == param_1) {
+      if (pRVar2->m_id == id) {
         return pRVar2;
       }
       lVar3 = lVar3 + 1;
@@ -150,8 +150,7 @@ Registration * __thiscall bfx::ResourceManager::FindResourceType(ResourceManager
 
 bool __thiscall
 bfx::ResourceManager::AddResourceSection
-          (ResourceManager *this,Space *param_1,uint param_2,BinaryImageIn *param_3,
-          ResourceOffset *param_4)
+          (ResourceManager *this,Space *pSpace,uint id,BinaryImageIn *image,ResourceOffset *offset)
 
 {
   int iVar1;
@@ -166,21 +165,21 @@ bfx::ResourceManager::AddResourceSection
     pRVar3 = (this->m_registry).m_data;
     pSVar5 = pSVar4;
     do {
-      if (pRVar3->m_id == param_2) {
+      if (pRVar3->m_id == id) {
                     /* WARNING: Could not recover jumptable at 0x0001429d6c24. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-        bVar2 = (*pRVar3->m_initCB)(param_1,param_2,param_3,param_4);
+        bVar2 = (*pRVar3->m_initCB)(pSpace,id,image,offset);
         return bVar2;
       }
       pSVar5 = (SystemInstance *)((longlong)&pSVar5->m_pInternalAllocator + 1);
       pRVar3 = pRVar3 + 1;
     } while ((longlong)pSVar5 < (longlong)iVar1);
   }
-  ComponentManager::GetComponentName(param_2 >> 0x10);
-  if (param_1 != (Space *)0x0) {
-    pSVar4 = param_1->m_pInstance;
+  ComponentManager::GetComponentName(id >> 0x10);
+  if (pSpace != (Space *)0x0) {
+    pSVar4 = pSpace->m_pInstance;
   }
-  bVar2 = ComponentManager::IsComponentRegistered(pSVar4->m_pComponentManager,param_2 >> 0x10);
+  bVar2 = ComponentManager::IsComponentRegistered(pSVar4->m_pComponentManager,id >> 0x10);
   if (bVar2) {
     InternalWarning("AddResource(): component \"%s\" has no resource type 0x%04X registered!\n");
   }
@@ -195,7 +194,7 @@ bfx::ResourceManager::AddResourceSection
 
 void __thiscall
 bfx::ResourceManager::RemoveResourceSection
-          (ResourceManager *this,Space *param_1,uint param_2,BinaryImageIn *param_3)
+          (ResourceManager *this,Space *pSpace,uint id,BinaryImageIn *image)
 
 {
   int iVar1;
@@ -209,10 +208,10 @@ bfx::ResourceManager::RemoveResourceSection
   lVar3 = 0;
   pRVar2 = (this->m_registry).m_data;
   do {
-    if (pRVar2->m_id == param_2) {
+    if (pRVar2->m_id == id) {
                     /* WARNING: Could not recover jumptable at 0x0001429d807d. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-      (*pRVar2->m_termCB)(param_1,param_2,param_3);
+      (*pRVar2->m_termCB)(pSpace,id,image);
       return;
     }
     lVar3 = lVar3 + 1;
@@ -226,7 +225,7 @@ bfx::ResourceManager::RemoveResourceSection
 
 bool __thiscall
 bfx::ResourceManager::IsResourceUpToDate
-          (ResourceManager *this,uint param_1,bool param_2,char *param_3)
+          (ResourceManager *this,uint id,bool isEndianSwapRequired,char *pBinaryImage)
 
 {
   int iVar1;
@@ -239,10 +238,10 @@ bfx::ResourceManager::IsResourceUpToDate
     lVar4 = 0;
     pRVar3 = (this->m_registry).m_data;
     do {
-      if (pRVar3->m_id == param_1) {
+      if (pRVar3->m_id == id) {
                     /* WARNING: Could not recover jumptable at 0x0001429d765f. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-        bVar2 = (*pRVar3->m_isUpToDateCB)(param_2,param_3);
+        bVar2 = (*pRVar3->m_isUpToDateCB)(isEndianSwapRequired,pBinaryImage);
         return bVar2;
       }
       lVar4 = lVar4 + 1;
@@ -275,7 +274,7 @@ void __thiscall bfx::ResourceHeader::EndianSwap(ResourceHeader *this)
 
 // 1429D6FC0  ComputeHostEndianChecksum  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxresources.cpp:134)
 
-uint __cdecl bfx::ComputeHostEndianChecksum(uchar *param_1,int param_2)
+uint __cdecl bfx::ComputeHostEndianChecksum(uchar *pCharBuf,int numBytes)
 
 {
   int *piVar1;
@@ -303,16 +302,16 @@ uint __cdecl bfx::ComputeHostEndianChecksum(uchar *param_1,int param_2)
   uVar6 = 0;
   uVar7 = 0;
   uVar5 = 0;
-  piVar1 = (int *)(param_1 + (longlong)((int)((ulonglong)(longlong)param_2 >> 4) << 2) * 4);
-  piVar2 = (int *)(param_1 + (longlong)((int)(param_2 + (param_2 >> 0x1f & 3U)) >> 2) * 4);
+  piVar1 = (int *)(pCharBuf + (longlong)((int)((ulonglong)(longlong)numBytes >> 4) << 2) * 4);
+  piVar2 = (int *)(pCharBuf + (longlong)((int)(numBytes + (numBytes >> 0x1f & 3U)) >> 2) * 4);
   uVar8 = uVar6;
-  for (; param_1 < piVar1; param_1 = (uchar *)((longlong)param_1 + 0x10)) {
-    uVar7 = (int)uVar8 + *(int *)param_1 + *(int *)((longlong)param_1 + 4) +
-            *(int *)((longlong)param_1 + 8) + *(int *)((longlong)param_1 + 0xc);
+  for (; pCharBuf < piVar1; pCharBuf = (uchar *)((longlong)pCharBuf + 0x10)) {
+    uVar7 = (int)uVar8 + *(int *)pCharBuf + *(int *)((longlong)pCharBuf + 4) +
+            *(int *)((longlong)pCharBuf + 8) + *(int *)((longlong)pCharBuf + 0xc);
     uVar8 = (ulonglong)uVar7;
   }
-  uVar8 = (ulonglong)((longlong)piVar2 + (3 - (longlong)param_1)) >> 2;
-  if (piVar2 < param_1) {
+  uVar8 = (ulonglong)((longlong)piVar2 + (3 - (longlong)pCharBuf)) >> 2;
+  if (piVar2 < pCharBuf) {
     uVar8 = uVar6;
   }
   uVar11 = uVar6;
@@ -326,15 +325,15 @@ uint __cdecl bfx::ComputeHostEndianChecksum(uchar *param_1,int param_2)
     iVar20 = 0;
     iVar21 = 0;
     do {
-      iVar14 = iVar14 + *(int *)param_1;
-      iVar15 = iVar15 + *(int *)((longlong)param_1 + 4);
-      iVar16 = iVar16 + *(int *)((longlong)param_1 + 8);
-      iVar17 = iVar17 + *(int *)((longlong)param_1 + 0xc);
-      iVar18 = iVar18 + *(int *)((longlong)param_1 + 0x10);
-      iVar19 = iVar19 + *(int *)((longlong)param_1 + 0x14);
-      iVar20 = iVar20 + *(int *)((longlong)param_1 + 0x18);
-      iVar21 = iVar21 + *(int *)((longlong)param_1 + 0x1c);
-      param_1 = (uchar *)((longlong)param_1 + 0x20);
+      iVar14 = iVar14 + *(int *)pCharBuf;
+      iVar15 = iVar15 + *(int *)((longlong)pCharBuf + 4);
+      iVar16 = iVar16 + *(int *)((longlong)pCharBuf + 8);
+      iVar17 = iVar17 + *(int *)((longlong)pCharBuf + 0xc);
+      iVar18 = iVar18 + *(int *)((longlong)pCharBuf + 0x10);
+      iVar19 = iVar19 + *(int *)((longlong)pCharBuf + 0x14);
+      iVar20 = iVar20 + *(int *)((longlong)pCharBuf + 0x18);
+      iVar21 = iVar21 + *(int *)((longlong)pCharBuf + 0x1c);
+      pCharBuf = (uchar *)((longlong)pCharBuf + 0x20);
       uVar11 = uVar11 + 8;
     } while (uVar11 < (uVar8 & 0xfffffffffffffff8));
     auVar13._0_4_ = iVar18 + iVar14;
@@ -356,16 +355,16 @@ uint __cdecl bfx::ComputeHostEndianChecksum(uchar *param_1,int param_2)
       uVar11 = uVar11 + lVar4 * 2;
       uVar10 = uVar6;
       do {
-        uVar9 = (int)uVar10 + *(int *)param_1;
+        uVar9 = (int)uVar10 + *(int *)pCharBuf;
         uVar10 = (ulonglong)uVar9;
-        uVar5 = (int)uVar6 + *(int *)((longlong)param_1 + 4);
+        uVar5 = (int)uVar6 + *(int *)((longlong)pCharBuf + 4);
         uVar6 = (ulonglong)uVar5;
-        param_1 = (uchar *)((longlong)param_1 + 8);
+        pCharBuf = (uchar *)((longlong)pCharBuf + 8);
         lVar4 = lVar4 + -1;
       } while (lVar4 != 0);
     }
     if (uVar11 < uVar8) {
-      uVar7 = uVar7 + *(int *)param_1;
+      uVar7 = uVar7 + *(int *)pCharBuf;
     }
     return uVar5 + uVar9 + uVar7;
   }
@@ -375,7 +374,7 @@ uint __cdecl bfx::ComputeHostEndianChecksum(uchar *param_1,int param_2)
 
 // 1429D6E90  ComputeChecksumForBigEndianBuffer  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxresources.cpp:170)
 
-uint __cdecl bfx::ComputeChecksumForBigEndianBuffer(uchar *param_1,int param_2)
+uint __cdecl bfx::ComputeChecksumForBigEndianBuffer(uchar *pCharBuf,int numBytes)
 
 {
   int iVar1;
@@ -385,17 +384,17 @@ uint __cdecl bfx::ComputeChecksumForBigEndianBuffer(uchar *param_1,int param_2)
   uint uVar5;
   
   uVar5 = 0;
-  uVar3 = param_2 & 0x80000003;
+  uVar3 = numBytes & 0x80000003;
   if ((int)uVar3 < 0) {
     uVar3 = (uVar3 - 1 | 0xfffffffc) + 1;
   }
-  iVar1 = param_2 - uVar3;
+  iVar1 = numBytes - uVar3;
   if (uVar3 == 0) {
-    iVar1 = param_2;
+    iVar1 = numBytes;
   }
   if (0 < iVar1) {
     lVar4 = ((longlong)iVar1 - 1U >> 2) + 1;
-    pbVar2 = param_1 + 2;
+    pbVar2 = pCharBuf + 2;
     do {
       uVar5 = uVar5 + pbVar2[1] +
               (uint)pbVar2[-2] * 0x1000000 + (uint)pbVar2[-1] * 0x10000 + (uint)*pbVar2 * 0x100;
@@ -409,7 +408,7 @@ uint __cdecl bfx::ComputeChecksumForBigEndianBuffer(uchar *param_1,int param_2)
 
 // 1429D6F20  ComputeChecksumForLittleEndianBuffer  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxresources.cpp:189)
 
-uint __cdecl bfx::ComputeChecksumForLittleEndianBuffer(uchar *param_1,int param_2)
+uint __cdecl bfx::ComputeChecksumForLittleEndianBuffer(uchar *pCharBuf,int numBytes)
 
 {
   int iVar1;
@@ -419,17 +418,17 @@ uint __cdecl bfx::ComputeChecksumForLittleEndianBuffer(uchar *param_1,int param_
   uint uVar5;
   
   uVar5 = 0;
-  uVar3 = param_2 & 0x80000003;
+  uVar3 = numBytes & 0x80000003;
   if ((int)uVar3 < 0) {
     uVar3 = (uVar3 - 1 | 0xfffffffc) + 1;
   }
-  iVar1 = param_2 - uVar3;
+  iVar1 = numBytes - uVar3;
   if (uVar3 == 0) {
-    iVar1 = param_2;
+    iVar1 = numBytes;
   }
   if (0 < iVar1) {
     lVar4 = ((longlong)iVar1 - 1U >> 2) + 1;
-    pbVar2 = param_1 + 2;
+    pbVar2 = pCharBuf + 2;
     do {
       uVar5 = uVar5 + pbVar2[-2] +
               (uint)pbVar2[1] * 0x1000000 + (uint)pbVar2[-1] * 0x100 + (uint)*pbVar2 * 0x10000;
@@ -443,7 +442,7 @@ uint __cdecl bfx::ComputeChecksumForLittleEndianBuffer(uchar *param_1,int param_
 
 // 1429D6CC0  ComputeChecksum  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxresources.cpp:205)
 
-uint __cdecl bfx::ComputeChecksum(uchar *param_1,int param_2,Endian param_3)
+uint __cdecl bfx::ComputeChecksum(uchar *pCharBuf,int numBytes,Endian endian)
 
 {
   int *piVar1;
@@ -469,20 +468,20 @@ uint __cdecl bfx::ComputeChecksum(uchar *param_1,int param_2,Endian param_3)
   ulonglong uVar10;
   ulonglong uVar12;
   
-  if (param_3 == BFX_LITTLE_ENDIAN) {
+  if (endian == BFX_LITTLE_ENDIAN) {
     uVar7 = 0;
     uVar9 = 0;
     uVar6 = 0;
-    piVar1 = (int *)(param_1 + (longlong)((int)((ulonglong)(longlong)param_2 >> 4) << 2) * 4);
-    piVar2 = (int *)(param_1 + (longlong)((int)(param_2 + (param_2 >> 0x1f & 3U)) >> 2) * 4);
+    piVar1 = (int *)(pCharBuf + (longlong)((int)((ulonglong)(longlong)numBytes >> 4) << 2) * 4);
+    piVar2 = (int *)(pCharBuf + (longlong)((int)(numBytes + (numBytes >> 0x1f & 3U)) >> 2) * 4);
     uVar10 = uVar7;
-    for (; param_1 < piVar1; param_1 = (uchar *)((longlong)param_1 + 0x10)) {
-      uVar9 = (int)uVar10 + *(int *)param_1 + *(int *)((longlong)param_1 + 4) +
-              *(int *)((longlong)param_1 + 8) + *(int *)((longlong)param_1 + 0xc);
+    for (; pCharBuf < piVar1; pCharBuf = (uchar *)((longlong)pCharBuf + 0x10)) {
+      uVar9 = (int)uVar10 + *(int *)pCharBuf + *(int *)((longlong)pCharBuf + 4) +
+              *(int *)((longlong)pCharBuf + 8) + *(int *)((longlong)pCharBuf + 0xc);
       uVar10 = (ulonglong)uVar9;
     }
-    uVar10 = (ulonglong)((longlong)piVar2 + (3 - (longlong)param_1)) >> 2;
-    if (piVar2 < param_1) {
+    uVar10 = (ulonglong)((longlong)piVar2 + (3 - (longlong)pCharBuf)) >> 2;
+    if (piVar2 < pCharBuf) {
       uVar10 = uVar7;
     }
     uVar13 = uVar7;
@@ -496,15 +495,15 @@ uint __cdecl bfx::ComputeChecksum(uchar *param_1,int param_2,Endian param_3)
       iVar21 = 0;
       iVar22 = 0;
       do {
-        iVar4 = iVar4 + *(int *)param_1;
-        iVar16 = iVar16 + *(int *)((longlong)param_1 + 4);
-        iVar17 = iVar17 + *(int *)((longlong)param_1 + 8);
-        iVar18 = iVar18 + *(int *)((longlong)param_1 + 0xc);
-        iVar19 = iVar19 + *(int *)((longlong)param_1 + 0x10);
-        iVar20 = iVar20 + *(int *)((longlong)param_1 + 0x14);
-        iVar21 = iVar21 + *(int *)((longlong)param_1 + 0x18);
-        iVar22 = iVar22 + *(int *)((longlong)param_1 + 0x1c);
-        param_1 = (uchar *)((longlong)param_1 + 0x20);
+        iVar4 = iVar4 + *(int *)pCharBuf;
+        iVar16 = iVar16 + *(int *)((longlong)pCharBuf + 4);
+        iVar17 = iVar17 + *(int *)((longlong)pCharBuf + 8);
+        iVar18 = iVar18 + *(int *)((longlong)pCharBuf + 0xc);
+        iVar19 = iVar19 + *(int *)((longlong)pCharBuf + 0x10);
+        iVar20 = iVar20 + *(int *)((longlong)pCharBuf + 0x14);
+        iVar21 = iVar21 + *(int *)((longlong)pCharBuf + 0x18);
+        iVar22 = iVar22 + *(int *)((longlong)pCharBuf + 0x1c);
+        pCharBuf = (uchar *)((longlong)pCharBuf + 0x20);
         uVar13 = uVar13 + 8;
       } while (uVar13 < (uVar10 & 0xfffffffffffffff8));
       auVar15._0_4_ = iVar19 + iVar4;
@@ -526,33 +525,33 @@ uint __cdecl bfx::ComputeChecksum(uchar *param_1,int param_2,Endian param_3)
         uVar13 = uVar13 + lVar5 * 2;
         uVar12 = uVar7;
         do {
-          uVar11 = (int)uVar12 + *(int *)param_1;
+          uVar11 = (int)uVar12 + *(int *)pCharBuf;
           uVar12 = (ulonglong)uVar11;
-          uVar6 = (int)uVar7 + *(int *)((longlong)param_1 + 4);
+          uVar6 = (int)uVar7 + *(int *)((longlong)pCharBuf + 4);
           uVar7 = (ulonglong)uVar6;
-          param_1 = (uchar *)((longlong)param_1 + 8);
+          pCharBuf = (uchar *)((longlong)pCharBuf + 8);
           lVar5 = lVar5 + -1;
         } while (lVar5 != 0);
       }
       if (uVar13 < uVar10) {
-        uVar9 = uVar9 + *(int *)param_1;
+        uVar9 = uVar9 + *(int *)pCharBuf;
       }
       uVar9 = uVar9 + uVar6 + uVar11;
     }
     return uVar9;
   }
-  uVar9 = param_2 & 0x80000003;
+  uVar9 = numBytes & 0x80000003;
   if ((int)uVar9 < 0) {
     uVar9 = (uVar9 - 1 | 0xfffffffc) + 1;
   }
   uVar6 = 0;
-  iVar4 = param_2 - uVar9;
+  iVar4 = numBytes - uVar9;
   if (uVar9 == 0) {
-    iVar4 = param_2;
+    iVar4 = numBytes;
   }
   if (0 < iVar4) {
     lVar5 = ((longlong)iVar4 - 1U >> 2) + 1;
-    pbVar8 = param_1 + 1;
+    pbVar8 = pCharBuf + 1;
     do {
       uVar6 = uVar6 + pbVar8[2] +
               (uint)pbVar8[-1] * 0x1000000 + (uint)pbVar8[1] * 0x100 + (uint)*pbVar8 * 0x10000;
@@ -567,7 +566,8 @@ uint __cdecl bfx::ComputeChecksum(uchar *param_1,int param_2,Endian param_3)
 // 1429D80A0  ResourceUsingBinaryImageAlreadyLoaded  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxresources.cpp:222)
 
 bool __thiscall
-bfx::ResourceManager::ResourceUsingBinaryImageAlreadyLoaded(ResourceManager *this,char *param_1)
+bfx::ResourceManager::ResourceUsingBinaryImageAlreadyLoaded
+          (ResourceManager *this,char *pBinaryImage)
 
 {
   int iVar1;
@@ -577,7 +577,7 @@ bfx::ResourceManager::ResourceUsingBinaryImageAlreadyLoaded(ResourceManager *thi
   iVar2 = 0;
   if (0 < iVar1) {
     do {
-      if ((this->m_resources).m_data[iVar2]->m_pBinaryImage == param_1) {
+      if ((this->m_resources).m_data[iVar2]->m_pBinaryImage == pBinaryImage) {
         return true;
       }
       iVar2 = iVar2 + 1;
@@ -590,7 +590,7 @@ bfx::ResourceManager::ResourceUsingBinaryImageAlreadyLoaded(ResourceManager *thi
 // 1429D7280  DeleteResourceUsingBinaryImage  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxresources.cpp:236)
 
 void __thiscall
-bfx::ResourceManager::DeleteResourceUsingBinaryImage(ResourceManager *this,char *param_1)
+bfx::ResourceManager::DeleteResourceUsingBinaryImage(ResourceManager *this,char *pBinaryImage)
 
 {
   ResourceImpl *pRVar1;
@@ -604,7 +604,7 @@ bfx::ResourceManager::DeleteResourceUsingBinaryImage(ResourceManager *this,char 
   if (0 < (this->m_resources).m_size) {
     while( true ) {
       pRVar1 = (this->m_resources).m_data[iVar2];
-      if (pRVar1->m_pBinaryImage == param_1) break;
+      if (pRVar1->m_pBinaryImage == pBinaryImage) break;
       iVar2 = iVar2 + 1;
       if ((this->m_resources).m_size <= iVar2) {
         return;
@@ -637,7 +637,7 @@ bfx::ResourceManager::DeleteResourceUsingBinaryImage(ResourceManager *this,char 
 
 ResourceImpl * __thiscall
 bfx::ResourceManager::AddResourceImage
-          (ResourceManager *this,Space *param_1,char *param_2,ResourceOffset *param_3)
+          (ResourceManager *this,Space *pSpace,char *pBinaryImage,ResourceOffset *offset)
 
 {
   ResourceImpl **ppRVar1;
@@ -648,87 +648,87 @@ bfx::ResourceManager::AddResourceImage
   ResourceSectionHeader *pRVar5;
   Registration *pRVar6;
   SystemInstance *pSVar7;
-  char *pcVar8;
-  uint uVar9;
-  int iVar10;
-  SystemInstance *pSVar11;
+  char *fmt;
+  uint uVar8;
+  int iVar9;
+  SystemInstance *pSVar10;
   uint local_res18 [2];
   ResourceOffset *local_res20;
   ResourceHeader local_88;
   BinaryImageIn local_70;
   
-  local_res20 = param_3;
-  if (((ulonglong)param_2 & 3) != 0) {
+  local_res20 = offset;
+  if (((ulonglong)pBinaryImage & 3) != 0) {
     InternalWarning("Binary image must have at least four byte alignment. AddResource aborted.\n");
     return (ResourceImpl *)0x0;
   }
-  iVar10 = (this->m_resources).m_size;
-  pSVar11 = (SystemInstance *)0x0;
-  if (0 < iVar10) {
-    pSVar7 = pSVar11;
+  iVar9 = (this->m_resources).m_size;
+  pSVar10 = (SystemInstance *)0x0;
+  if (0 < iVar9) {
+    pSVar7 = pSVar10;
     do {
-      if ((this->m_resources).m_data[(int)pSVar7]->m_pBinaryImage == param_2) {
+      if ((this->m_resources).m_data[(int)pSVar7]->m_pBinaryImage == pBinaryImage) {
         InternalWarning(
                        "AddResource() was called on a resource which was already in use. AddResource aborted.\n"
                        );
         return (ResourceImpl *)0x0;
       }
-      uVar9 = (int)pSVar7 + 1;
-      pSVar7 = (SystemInstance *)(ulonglong)uVar9;
-    } while ((int)uVar9 < iVar10);
+      uVar8 = (int)pSVar7 + 1;
+      pSVar7 = (SystemInstance *)(ulonglong)uVar8;
+    } while ((int)uVar8 < iVar9);
   }
-  uVar9 = *(uint *)param_2;
-  local_res18[0] = uVar9;
+  uVar8 = *(uint *)pBinaryImage;
+  local_res18[0] = uVar8;
   EndianSwapLong(local_res18);
-  if ((uVar9 == 0xbadbadba) || (local_res18[0] == 0xbadbadba)) {
-    pcVar8 = 
+  if ((uVar8 == 0xbadbadba) || (local_res18[0] == 0xbadbadba)) {
+    fmt = 
     "AddResource was called with the wrong arguments! Instead of passing in NavGraphImage or VolumetricNavGraphImage directly, pass in NavGraphImage->GetPtr() or VolumetricNavGraphImage->GetPtr(). AddResource aborted.\n"
     ;
   }
   else {
-    BinaryImageIn::GetResourceHeader(param_2,&local_88);
+    BinaryImageIn::GetResourceHeader(pBinaryImage,&local_88);
     if (local_88.m_version == 2) {
       if (((byte)local_88.m_runtimeFlags & 1) == 0) {
-        uVar9 = ComputeChecksum((uchar *)(param_2 + 0x18),local_88.m_imageSize,
+        uVar8 = ComputeChecksum((uchar *)(pBinaryImage + 0x18),local_88.m_imageSize,
                                 (uint)((local_88.m_constantFlags & 0x1000001) == 0));
-        if (uVar9 == local_88.m_checksum) {
-          *(uint *)(param_2 + 0x10) = *(uint *)(param_2 + 0x10) | 1;
-          BinaryImageIn::BinaryImageIn(&local_70,param_2,false);
+        if (uVar8 == local_88.m_checksum) {
+          *(uint *)(pBinaryImage + 0x10) = *(uint *)(pBinaryImage + 0x10) | 1;
+          BinaryImageIn::BinaryImageIn(&local_70,pBinaryImage,false);
           if (local_70.m_pRead < local_70.m_pImage + local_70.m_imageSize) {
             do {
               pRVar5 = BinaryImageIn::PushSection(&local_70);
               if (pRVar5->m_pointerSize == 1) {
                 if (pRVar5->m_size != 0) {
-                  uVar9 = pRVar5->m_id;
-                  iVar10 = (this->m_registry).m_size;
-                  if (0 < iVar10) {
+                  uVar8 = pRVar5->m_id;
+                  iVar9 = (this->m_registry).m_size;
+                  if (0 < iVar9) {
                     pRVar6 = (this->m_registry).m_data;
-                    pSVar7 = pSVar11;
+                    pSVar7 = pSVar10;
                     do {
-                      if (pRVar6->m_id == uVar9) {
-                        (*pRVar6->m_initCB)(param_1,uVar9,&local_70,param_3);
+                      if (pRVar6->m_id == uVar8) {
+                        (*pRVar6->m_initCB)(pSpace,uVar8,&local_70,offset);
                         goto LAB_1429d6856;
                       }
                       pSVar7 = (SystemInstance *)((longlong)&pSVar7->m_pInternalAllocator + 1);
                       pRVar6 = pRVar6 + 1;
-                    } while ((longlong)pSVar7 < (longlong)iVar10);
+                    } while ((longlong)pSVar7 < (longlong)iVar9);
                   }
-                  ComponentManager::GetComponentName(uVar9 >> 0x10);
-                  pSVar7 = pSVar11;
-                  if (param_1 != (Space *)0x0) {
-                    pSVar7 = param_1->m_pInstance;
+                  ComponentManager::GetComponentName(uVar8 >> 0x10);
+                  pSVar7 = pSVar10;
+                  if (pSpace != (Space *)0x0) {
+                    pSVar7 = pSpace->m_pInstance;
                   }
                   bVar4 = ComponentManager::IsComponentRegistered
-                                    (pSVar7->m_pComponentManager,uVar9 >> 0x10);
+                                    (pSVar7->m_pComponentManager,uVar8 >> 0x10);
                   if (bVar4) {
                     InternalWarning(
                                    "AddResource(): component \"%s\" has no resource type 0x%04X registered!\n"
                                    );
-                    param_3 = local_res20;
+                    offset = local_res20;
                   }
                   else {
                     InternalWarning("AddResource(): component \"%s\" has not been registered!\n");
-                    param_3 = local_res20;
+                    offset = local_res20;
                   }
                 }
               }
@@ -750,7 +750,7 @@ LAB_1429d6856:
             pSVar7 = MemoryManager::Malloc(this_00,0x18,MEM_BFXSYSTEM,8);
           }
           if (pSVar7 == (SystemInstance *)0x0) {
-            pSVar7 = pSVar11;
+            pSVar7 = pSVar10;
             if (this_00->m_pOutOfMemCB == (_func___cdecl_void *)0x0) {
               OutOfMemoryCrash();
             }
@@ -761,23 +761,23 @@ LAB_1429d6856:
           else {
             pSVar7->m_pMemoryManager = (MemoryManager *)0x0;
             pSVar7->m_pInternalAllocator = (CustomAllocator *)ResourceImpl::vftable;
-            pSVar7->m_pSystemParams = (SystemParams *)param_2;
+            pSVar7->m_pSystemParams = (SystemParams *)pBinaryImage;
           }
-          iVar10 = (this->m_resources).m_size;
+          iVar9 = (this->m_resources).m_size;
           iVar3 = (this->m_resources).m_cap;
-          if (iVar3 == iVar10) {
-            iVar10 = iVar3 * 2;
+          if (iVar3 == iVar9) {
+            iVar9 = iVar3 * 2;
             if (iVar3 == 0) {
-              iVar10 = 1;
+              iVar9 = 1;
             }
-            Array<bfx::ResourceImpl_*>::expand_cap(&this->m_resources,iVar10);
+            Array<bfx::ResourceImpl_*>::expand_cap(&this->m_resources,iVar9);
             ppRVar1 = (this->m_resources).m_data + (this->m_resources).m_size;
             if (ppRVar1 != (ResourceImpl **)0x0) {
               *ppRVar1 = (ResourceImpl *)pSVar7;
             }
           }
           else {
-            ppRVar1 = (this->m_resources).m_data + iVar10;
+            ppRVar1 = (this->m_resources).m_data + iVar9;
             if (ppRVar1 != (ResourceImpl **)0x0) {
               *ppRVar1 = (ResourceImpl *)pSVar7;
             }
@@ -787,21 +787,21 @@ LAB_1429d6856:
           BinaryImageIn::~BinaryImageIn(&local_70);
           return (ResourceImpl *)pSVar7;
         }
-        pcVar8 = "Checksum error. AddResource aborted.\n";
+        fmt = "Checksum error. AddResource aborted.\n";
       }
       else {
-        pcVar8 = 
+        fmt = 
         "This resource has been used previously and cannot be added again. AddResource aborted.\n";
       }
     }
     else {
-      pcVar8 = "The binary image header is corrupted. AddResource aborted.\n";
+      fmt = "The binary image header is corrupted. AddResource aborted.\n";
       if (local_88.m_version < 0x100) {
-        pcVar8 = "ResourceHeader version is out of date. AddResource aborted.\n";
+        fmt = "ResourceHeader version is out of date. AddResource aborted.\n";
       }
     }
   }
-  InternalWarning(pcVar8);
+  InternalWarning(fmt);
   return (ResourceImpl *)0x0;
 }
 
@@ -811,7 +811,7 @@ LAB_1429d6856:
 // ptradd PTRSUB 1564a4080 8 1
 
 void __thiscall
-bfx::ResourceManager::RemoveResourceImage(ResourceManager *this,Space *param_1,char *param_2)
+bfx::ResourceManager::RemoveResourceImage(ResourceManager *this,Space *pSpace,char *pBinaryImage)
 
 {
   ResourceImpl *pRVar1;
@@ -830,13 +830,13 @@ bfx::ResourceManager::RemoveResourceImage(ResourceManager *this,Space *param_1,c
   if (iVar4 < 1) {
     return;
   }
-  while ((this->m_resources).m_data[iVar7]->m_pBinaryImage != param_2) {
+  while ((this->m_resources).m_data[iVar7]->m_pBinaryImage != pBinaryImage) {
     iVar7 = iVar7 + 1;
     if (iVar4 <= iVar7) {
       return;
     }
   }
-  BinaryImageIn::BinaryImageIn(&local_38,param_2,true);
+  BinaryImageIn::BinaryImageIn(&local_38,pBinaryImage,true);
   if (local_38.m_pRead < local_38.m_pImage + local_38.m_imageSize) {
     do {
       pRVar2 = BinaryImageIn::PushSection(&local_38);
@@ -848,7 +848,7 @@ bfx::ResourceManager::RemoveResourceImage(ResourceManager *this,Space *param_1,c
             pRVar3 = (this->m_registry).m_data;
             do {
               if (pRVar3->m_id == pRVar2->m_id) {
-                (*pRVar3->m_termCB)(param_1,pRVar2->m_id,&local_38);
+                (*pRVar3->m_termCB)(pSpace,pRVar2->m_id,&local_38);
                 break;
               }
               lVar5 = lVar5 + 1;
@@ -869,7 +869,7 @@ bfx::ResourceManager::RemoveResourceImage(ResourceManager *this,Space *param_1,c
   if (0 < (this->m_resources).m_size) {
     do {
       pRVar1 = (this->m_resources).m_data[iVar4];
-      if (pRVar1->m_pBinaryImage == param_2) {
+      if (pRVar1->m_pBinaryImage == pBinaryImage) {
         (**(code **)pRVar1->_padding_)(pRVar1,1);
         ppRVar8 = (this->m_resources).m_data;
         iVar7 = (this->m_resources).m_size;
@@ -913,7 +913,7 @@ bfx::ResourceManager::RemoveResourceImage(ResourceManager *this,Space *param_1,c
 // ptradd PTRSUB 1564a4080 8 1
 
 void __thiscall
-bfx::Array<bfx::ResourceImpl_*>::expand_cap(Array<bfx::ResourceImpl_*> *this,int param_1)
+bfx::Array<bfx::ResourceImpl_*>::expand_cap(Array<bfx::ResourceImpl_*> *this,int size)
 
 {
   MemoryManager *this_00;
@@ -922,7 +922,7 @@ bfx::Array<bfx::ResourceImpl_*>::expand_cap(Array<bfx::ResourceImpl_*> *this,int
   int iVar3;
   
   ppRVar1 = MemoryManager::MallocWrapper
-                      (g_pCurInstance->m_pMemoryManager,(longlong)param_1 << 3,
+                      (g_pCurInstance->m_pMemoryManager,(longlong)size << 3,
                        (uint)(byte)this->m_flags);
   iVar3 = 0;
   ppRVar2 = ppRVar1;
@@ -950,7 +950,7 @@ bfx::Array<bfx::ResourceImpl_*>::expand_cap(Array<bfx::ResourceImpl_*> *this,int
       this->m_flags = this->m_flags & 0xfffffeff;
     }
   }
-  this->m_cap = param_1;
+  this->m_cap = size;
   this->m_data = ppRVar1;
   return;
 }
@@ -963,7 +963,7 @@ bfx::Array<bfx::ResourceImpl_*>::expand_cap(Array<bfx::ResourceImpl_*> *this,int
 
 void __thiscall
 bfx::Array<bfx::ResourceManager::Registration>::expand_cap
-          (Array<bfx::ResourceManager::Registration> *this,int param_1)
+          (Array<bfx::ResourceManager::Registration> *this,int size)
 
 {
   undefined8 *puVar1;
@@ -976,8 +976,8 @@ bfx::Array<bfx::ResourceManager::Registration>::expand_cap
   int iVar7;
   
   pRVar5 = MemoryManager::MallocWrapper
-                     (g_pCurInstance->m_pMemoryManager,(longlong)param_1 << 5,
-                      (uint)(byte)this->m_flags);
+                     (g_pCurInstance->m_pMemoryManager,(longlong)size << 5,(uint)(byte)this->m_flags
+                     );
   iVar7 = 0;
   pRVar6 = pRVar5;
   if (0 < this->m_size) {
@@ -1011,7 +1011,7 @@ bfx::Array<bfx::ResourceManager::Registration>::expand_cap
       this->m_flags = this->m_flags & 0xfffffeff;
     }
   }
-  this->m_cap = param_1;
+  this->m_cap = size;
   this->m_data = pRVar5;
   return;
 }
@@ -1019,11 +1019,10 @@ bfx::Array<bfx::ResourceManager::Registration>::expand_cap
 
 // 1429D8450  shrink  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:375)
 
-void __thiscall
-bfx::Array<bfx::ResourceImpl_*>::shrink(Array<bfx::ResourceImpl_*> *this,int param_1)
+void __thiscall bfx::Array<bfx::ResourceImpl_*>::shrink(Array<bfx::ResourceImpl_*> *this,int size)
 
 {
-  this->m_size = param_1;
+  this->m_size = size;
   return;
 }
 
@@ -1032,10 +1031,10 @@ bfx::Array<bfx::ResourceImpl_*>::shrink(Array<bfx::ResourceImpl_*> *this,int par
 
 void __thiscall
 bfx::Array<bfx::ResourceSectionHeader_const_*>::shrink
-          (Array<bfx::ResourceSectionHeader_const_*> *this,int param_1)
+          (Array<bfx::ResourceSectionHeader_const_*> *this,int size)
 
 {
-  this->m_size = param_1;
+  this->m_size = size;
   return;
 }
 
@@ -1044,46 +1043,44 @@ bfx::Array<bfx::ResourceSectionHeader_const_*>::shrink
 
 void __thiscall
 bfx::Array<bfx::ResourceManager::Registration>::shrink
-          (Array<bfx::ResourceManager::Registration> *this,int param_1)
+          (Array<bfx::ResourceManager::Registration> *this,int size)
 
 {
-  this->m_size = param_1;
+  this->m_size = size;
   return;
 }
 
 
 // 1429D73A0  EndianSwapLongIfNeeded  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxresources.cpp:386)
 
-uint __thiscall
-bfx::ResourceConstCursor::EndianSwapLongIfNeeded(ResourceConstCursor *this,uint param_1)
+uint __thiscall bfx::ResourceConstCursor::EndianSwapLongIfNeeded(ResourceConstCursor *this,uint val)
 
 {
   uint local_res10 [6];
   
   if (this->m_swapEndian != false) {
-    local_res10[0] = param_1;
+    local_res10[0] = val;
     EndianSwapLong(local_res10);
     return local_res10[0];
   }
-  return param_1;
+  return val;
 }
 
 
 // 1429D80F0  erase  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:388)
 
 void __thiscall
-bfx::Array<bfx::ResourceImpl_*>::erase(Array<bfx::ResourceImpl_*> *this,ResourceImpl **param_1)
+bfx::Array<bfx::ResourceImpl_*>::erase(Array<bfx::ResourceImpl_*> *this,ResourceImpl **ptr)
 
 {
   longlong lVar1;
   ResourceImpl **ppRVar2;
   
-  if (param_1 < this->m_data + (this->m_size + -1)) {
-    ppRVar2 = param_1;
-    for (lVar1 = ((ulonglong)
-                  ((longlong)(this->m_data + (this->m_size + -1)) + (-1 - (longlong)param_1)) >> 3)
-                 + 1; param_1 = param_1 + 1, lVar1 != 0; lVar1 = lVar1 + -1) {
-      *ppRVar2 = *param_1;
+  if (ptr < this->m_data + (this->m_size + -1)) {
+    ppRVar2 = ptr;
+    for (lVar1 = ((ulonglong)((longlong)(this->m_data + (this->m_size + -1)) + (-1 - (longlong)ptr))
+                 >> 3) + 1; ptr = ptr + 1, lVar1 != 0; lVar1 = lVar1 + -1) {
+      *ppRVar2 = *ptr;
       ppRVar2 = ppRVar2 + 1;
     }
     this->m_size = this->m_size + -1;
@@ -1097,25 +1094,25 @@ bfx::Array<bfx::ResourceImpl_*>::erase(Array<bfx::ResourceImpl_*> *this,Resource
 // 1429D5A00  ResourceConstCursor  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxresources.cpp:395)
 
 ResourceConstCursor * __thiscall
-bfx::ResourceConstCursor::ResourceConstCursor(ResourceConstCursor *this,char *param_1)
+bfx::ResourceConstCursor::ResourceConstCursor(ResourceConstCursor *this,char *pBinaryImage)
 
 {
   int iVar1;
   uint local_res8 [2];
   
-  iVar1 = *(int *)param_1;
+  iVar1 = *(int *)pBinaryImage;
   this->m_swapEndian = iVar1 != 0;
-  local_res8[0] = *(uint *)(param_1 + 4);
+  local_res8[0] = *(uint *)(pBinaryImage + 4);
   if (iVar1 != 0) {
     EndianSwapLong(local_res8);
   }
   if (local_res8[0] == 2) {
-    local_res8[0] = *(uint *)(param_1 + 8);
+    local_res8[0] = *(uint *)(pBinaryImage + 8);
     if (this->m_swapEndian != false) {
       EndianSwapLong(local_res8);
     }
     this->m_bytesRemainingInSections = local_res8[0];
-    this->m_pCurResourceSection = param_1 + 0x18;
+    this->m_pCurResourceSection = pBinaryImage + 0x18;
     return this;
   }
   this->m_bytesRemainingInSections = 0;
@@ -1204,12 +1201,12 @@ void __cdecl bfx::_dynamic_initializer_for__addResourceTimer__(void)
 
 // 1429D75C0  GetResourceSize_Internal  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxresources.cpp:453)
 
-int __cdecl bfx::GetResourceSize_Internal(char *param_1)
+int __cdecl bfx::GetResourceSize_Internal(char *pBinaryImage)
 
 {
   ResourceHeader local_28;
   
-  BinaryImageIn::GetResourceHeader(param_1,&local_28);
+  BinaryImageIn::GetResourceHeader(pBinaryImage,&local_28);
   if (local_28.m_version != 2) {
     return -1;
   }
@@ -1326,13 +1323,13 @@ bfx::Array<bfx::ResourceManager::Registration>::~Array<bfx::ResourceManager::Reg
 
 // 1429D7570  GetResourceSize  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxresources.cpp:464)
 
-int __cdecl bfx::GetResourceSize(char *param_1)
+int __cdecl bfx::GetResourceSize(char *pBinaryImage)
 
 {
   int iVar1;
   ResourceHeader local_28;
   
-  BinaryImageIn::GetResourceHeader(param_1,&local_28);
+  BinaryImageIn::GetResourceHeader(pBinaryImage,&local_28);
   if (local_28.m_version == 2) {
     iVar1 = local_28.m_imageSize + 0x18;
     if (iVar1 != -1) {
@@ -1349,63 +1346,65 @@ int __cdecl bfx::GetResourceSize(char *param_1)
 
 // 1429D57E0  Max<unsigned_int>  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxmath.h:478)
 
-uint __cdecl bfx::Max<unsigned_int>(uint param_1,uint param_2)
+uint __cdecl bfx::Max<unsigned_int>(uint a,uint b)
 
 {
-  if (param_2 < param_1) {
-    param_2 = param_1;
+  if (b < a) {
+    b = a;
   }
-  return param_2;
+  return b;
 }
 
 
 // 1429D7870  ProcessBinaryResourcesForCombining  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxresources.cpp:479)
 
-int __cdecl bfx::ProcessBinaryResourcesForCombining(char *param_1,char *param_2,char *param_3)
+int __cdecl
+bfx::ProcessBinaryResourcesForCombining
+          (char *pImageAStart,char *pImageBStart,char *pCombinedImageOut)
 
 {
+  int numBytes;
   int iVar1;
-  int iVar2;
-  undefined8 uVar3;
-  int iVar4;
-  uint uVar5;
+  undefined8 uVar2;
+  int iVar3;
+  uint uVar4;
   size_t _Size;
   int local_res8 [2];
   int local_res10 [2];
   
-  iVar2 = *(int *)param_1;
-  if ((iVar2 != *(int *)param_2) &&
-     (((*(uint *)(param_1 + 0x14) & 0x1000001) == 0) !=
-      ((*(uint *)(param_2 + 0x14) & 0x1000001) == 0))) {
+  iVar1 = *(int *)pImageAStart;
+  if ((iVar1 != *(int *)pImageBStart) &&
+     (((*(uint *)(pImageAStart + 0x14) & 0x1000001) == 0) !=
+      ((*(uint *)(pImageBStart + 0x14) & 0x1000001) == 0))) {
     InternalWarning("Cannot combine NavGraph images of different endianess\n");
     return -1;
   }
-  if (*(int *)(param_1 + 4) == *(int *)(param_2 + 4)) {
-    local_res8[0] = *(int *)(param_1 + 8);
-    local_res10[0] = *(int *)(param_2 + 8);
-    if (iVar2 != 0) {
+  if (*(int *)(pImageAStart + 4) == *(int *)(pImageBStart + 4)) {
+    local_res8[0] = *(int *)(pImageAStart + 8);
+    local_res10[0] = *(int *)(pImageBStart + 8);
+    if (iVar1 != 0) {
       EndianSwapLong(local_res8);
       EndianSwapLong(local_res10);
     }
-    iVar4 = local_res10[0];
-    iVar1 = local_res10[0] + local_res8[0];
-    if (param_3 != (char *)0x0) {
-      uVar3 = *(undefined8 *)(param_1 + 8);
-      *(undefined8 *)param_3 = *(undefined8 *)param_1;
-      *(undefined8 *)(param_3 + 8) = uVar3;
-      *(undefined8 *)(param_3 + 0x10) = *(undefined8 *)(param_1 + 0x10);
+    iVar3 = local_res10[0];
+    numBytes = local_res10[0] + local_res8[0];
+    if (pCombinedImageOut != (char *)0x0) {
+      uVar2 = *(undefined8 *)(pImageAStart + 8);
+      *(undefined8 *)pCombinedImageOut = *(undefined8 *)pImageAStart;
+      *(undefined8 *)(pCombinedImageOut + 8) = uVar2;
+      *(undefined8 *)(pCombinedImageOut + 0x10) = *(undefined8 *)(pImageAStart + 0x10);
       _Size = (size_t)local_res8[0];
-      *(int *)(param_3 + 8) = iVar1;
-      memcpy(param_3 + 0x18,param_1 + 0x18,_Size);
-      memcpy(param_3 + _Size + 0x18,param_2 + 0x18,(longlong)iVar4);
-      uVar5 = ComputeChecksum((uchar *)(param_3 + 0x18),iVar1,(uint)(iVar2 != 0));
-      *(uint *)(param_3 + 0xc) = uVar5;
-      if (iVar2 != 0) {
-        EndianSwapLong((uint *)(param_3 + 8));
-        EndianSwapLong((uint *)(param_3 + 0xc));
+      *(int *)(pCombinedImageOut + 8) = numBytes;
+      memcpy(pCombinedImageOut + 0x18,pImageAStart + 0x18,_Size);
+      memcpy(pCombinedImageOut + _Size + 0x18,pImageBStart + 0x18,(longlong)iVar3);
+      uVar4 = ComputeChecksum((uchar *)(pCombinedImageOut + 0x18),numBytes,(uint)(iVar1 != 0));
+      *(uint *)(pCombinedImageOut + 0xc) = uVar4;
+      if (iVar1 != 0) {
+        EndianSwapLong((uint *)(pCombinedImageOut + 8));
+        EndianSwapLong((uint *)(pCombinedImageOut + 0xc));
       }
     }
-    return iVar1 + 0x18;
+    return numBytes + 0x18;
   }
   InternalWarning("Cannot combine NavGraph images with different versions\n");
   return -1;
@@ -1414,60 +1413,61 @@ int __cdecl bfx::ProcessBinaryResourcesForCombining(char *param_1,char *param_2,
 
 // 1429D6C90  CalculateCombinedResourceSize  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxresources.cpp:538)
 
-int __cdecl bfx::CalculateCombinedResourceSize(char *param_1,char *param_2)
+int __cdecl bfx::CalculateCombinedResourceSize(char *pBinaryImage1,char *pBinaryImage2)
 
 {
   int iVar1;
   
-  iVar1 = ProcessBinaryResourcesForCombining(param_1,param_2,(char *)0x0);
+  iVar1 = ProcessBinaryResourcesForCombining(pBinaryImage1,pBinaryImage2,(char *)0x0);
   return iVar1;
 }
 
 
 // 1429D6CA0  CombineBinaryResources  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxresources.cpp:545)
 
-void __cdecl bfx::CombineBinaryResources(char *param_1,char *param_2,char *param_3)
+void __cdecl
+bfx::CombineBinaryResources(char *pBinaryImage1,char *pBinaryImage2,char *pBinaryImageOut)
 
 {
+  int numBytes;
   int iVar1;
-  int iVar2;
-  undefined8 uVar3;
-  int iVar4;
-  uint uVar5;
+  undefined8 uVar2;
+  int iVar3;
+  uint uVar4;
   size_t _Size;
   int aiStackX_8 [2];
   int aiStackX_10 [2];
   
-  iVar2 = *(int *)param_1;
-  if ((iVar2 != *(int *)param_2) &&
-     (((*(uint *)(param_1 + 0x14) & 0x1000001) == 0) !=
-      ((*(uint *)(param_2 + 0x14) & 0x1000001) == 0))) {
+  iVar1 = *(int *)pBinaryImage1;
+  if ((iVar1 != *(int *)pBinaryImage2) &&
+     (((*(uint *)(pBinaryImage1 + 0x14) & 0x1000001) == 0) !=
+      ((*(uint *)(pBinaryImage2 + 0x14) & 0x1000001) == 0))) {
     InternalWarning("Cannot combine NavGraph images of different endianess\n");
     return;
   }
-  if (*(int *)(param_1 + 4) == *(int *)(param_2 + 4)) {
-    aiStackX_8[0] = *(int *)(param_1 + 8);
-    aiStackX_10[0] = *(int *)(param_2 + 8);
-    if (iVar2 != 0) {
+  if (*(int *)(pBinaryImage1 + 4) == *(int *)(pBinaryImage2 + 4)) {
+    aiStackX_8[0] = *(int *)(pBinaryImage1 + 8);
+    aiStackX_10[0] = *(int *)(pBinaryImage2 + 8);
+    if (iVar1 != 0) {
       EndianSwapLong(aiStackX_8);
       EndianSwapLong(aiStackX_10);
     }
-    iVar4 = aiStackX_10[0];
-    iVar1 = aiStackX_10[0] + aiStackX_8[0];
-    if (param_3 != (char *)0x0) {
-      uVar3 = *(undefined8 *)(param_1 + 8);
-      *(undefined8 *)param_3 = *(undefined8 *)param_1;
-      *(undefined8 *)(param_3 + 8) = uVar3;
-      *(undefined8 *)(param_3 + 0x10) = *(undefined8 *)(param_1 + 0x10);
+    iVar3 = aiStackX_10[0];
+    numBytes = aiStackX_10[0] + aiStackX_8[0];
+    if (pBinaryImageOut != (char *)0x0) {
+      uVar2 = *(undefined8 *)(pBinaryImage1 + 8);
+      *(undefined8 *)pBinaryImageOut = *(undefined8 *)pBinaryImage1;
+      *(undefined8 *)(pBinaryImageOut + 8) = uVar2;
+      *(undefined8 *)(pBinaryImageOut + 0x10) = *(undefined8 *)(pBinaryImage1 + 0x10);
       _Size = (size_t)aiStackX_8[0];
-      *(int *)(param_3 + 8) = iVar1;
-      memcpy(param_3 + 0x18,param_1 + 0x18,_Size);
-      memcpy(param_3 + _Size + 0x18,param_2 + 0x18,(longlong)iVar4);
-      uVar5 = ComputeChecksum((uchar *)(param_3 + 0x18),iVar1,(uint)(iVar2 != 0));
-      *(uint *)(param_3 + 0xc) = uVar5;
-      if (iVar2 != 0) {
-        EndianSwapLong((uint *)(param_3 + 8));
-        EndianSwapLong((uint *)(param_3 + 0xc));
+      *(int *)(pBinaryImageOut + 8) = numBytes;
+      memcpy(pBinaryImageOut + 0x18,pBinaryImage1 + 0x18,_Size);
+      memcpy(pBinaryImageOut + _Size + 0x18,pBinaryImage2 + 0x18,(longlong)iVar3);
+      uVar4 = ComputeChecksum((uchar *)(pBinaryImageOut + 0x18),numBytes,(uint)(iVar1 != 0));
+      *(uint *)(pBinaryImageOut + 0xc) = uVar4;
+      if (iVar1 != 0) {
+        EndianSwapLong((uint *)(pBinaryImageOut + 8));
+        EndianSwapLong((uint *)(pBinaryImageOut + 0xc));
       }
     }
     return;
@@ -1481,7 +1481,7 @@ void __cdecl bfx::CombineBinaryResources(char *param_1,char *param_2,char *param
 // global g_pCurInstance 1564a4080 HighGlobal SystemInstance * (8)
 // ptradd PTRSUB 1564a4080 144 1
 
-bool __cdecl bfx::IsResourceUpToDate(char *param_1)
+bool __cdecl bfx::IsResourceUpToDate(char *pBinaryImage)
 
 {
   uint uVar1;
@@ -1491,31 +1491,31 @@ bool __cdecl bfx::IsResourceUpToDate(char *param_1)
   uint uVar5;
   Registration *pRVar6;
   longlong lVar7;
-  uint *puVar8;
+  uint *pCharBuf;
   uint local_res10 [2];
   uint local_res18 [4];
   ResourceHeader local_38;
   
-  BinaryImageIn::GetResourceHeader(param_1,&local_38);
+  BinaryImageIn::GetResourceHeader(pBinaryImage,&local_38);
   if (local_38.m_version == 2) {
-    puVar8 = (uint *)(param_1 + 0x18);
-    uVar5 = ComputeChecksum((uchar *)puVar8,local_38.m_imageSize,
+    pCharBuf = (uint *)(pBinaryImage + 0x18);
+    uVar5 = ComputeChecksum((uchar *)pCharBuf,local_38.m_imageSize,
                             (uint)((local_38.m_constantFlags & 0x1000001) == 0));
     if (uVar5 == local_38.m_checksum) {
-      iVar2 = *(int *)param_1;
-      local_res10[0] = *(uint *)(param_1 + 4);
+      iVar2 = *(int *)pBinaryImage;
+      local_res10[0] = *(uint *)(pBinaryImage + 4);
       if (iVar2 != 0) {
         EndianSwapLong(local_res10);
       }
       if (local_res10[0] == 2) {
-        local_res10[0] = *(uint *)(param_1 + 8);
+        local_res10[0] = *(uint *)(pBinaryImage + 8);
         uVar5 = local_res10[0];
         if (iVar2 != 0) {
           EndianSwapLong(local_res10);
           uVar5 = local_res10[0];
         }
         for (; uVar5 != 0; uVar5 = uVar5 - uVar1) {
-          local_res10[0] = *puVar8;
+          local_res10[0] = *pCharBuf;
           if (iVar2 != 0) {
             EndianSwapLong(local_res10);
           }
@@ -1532,16 +1532,16 @@ bool __cdecl bfx::IsResourceUpToDate(char *param_1)
               return false;
             }
           }
-          bVar4 = (*pRVar6->m_isUpToDateCB)(iVar2 != 0,(char *)(puVar8 + 3));
+          bVar4 = (*pRVar6->m_isUpToDateCB)(iVar2 != 0,(char *)(pCharBuf + 3));
           if (!bVar4) {
             return false;
           }
-          local_res18[0] = puVar8[1];
+          local_res18[0] = pCharBuf[1];
           if (iVar2 != 0) {
             EndianSwapLong(local_res18);
           }
           uVar1 = local_res18[0] + 0xc;
-          puVar8 = (uint *)((longlong)puVar8 + (ulonglong)uVar1);
+          pCharBuf = (uint *)((longlong)pCharBuf + (ulonglong)uVar1);
           if (uVar5 < uVar1) {
             return true;
           }
@@ -1557,21 +1557,21 @@ bool __cdecl bfx::IsResourceUpToDate(char *param_1)
 // 1429D8330  push_back  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:568)
 
 void __thiscall
-bfx::Array<bfx::ResourceImpl_*>::push_back(Array<bfx::ResourceImpl_*> *this,ResourceImpl **param_1)
+bfx::Array<bfx::ResourceImpl_*>::push_back(Array<bfx::ResourceImpl_*> *this,ResourceImpl **val)
 
 {
   int iVar1;
   ResourceImpl *pRVar2;
-  int iVar3;
+  int size;
   
   iVar1 = this->m_cap;
   if (iVar1 == this->m_size) {
-    pRVar2 = *param_1;
-    iVar3 = iVar1 * 2;
+    pRVar2 = *val;
+    size = iVar1 * 2;
     if (iVar1 == 0) {
-      iVar3 = 1;
+      size = 1;
     }
-    expand_cap(this,iVar3);
+    expand_cap(this,size);
     if (this->m_data + this->m_size != (ResourceImpl **)0x0) {
       this->m_data[this->m_size] = pRVar2;
     }
@@ -1579,7 +1579,7 @@ bfx::Array<bfx::ResourceImpl_*>::push_back(Array<bfx::ResourceImpl_*> *this,Reso
     return;
   }
   if (this->m_data + this->m_size != (ResourceImpl **)0x0) {
-    this->m_data[this->m_size] = *param_1;
+    this->m_data[this->m_size] = *val;
   }
   this->m_size = this->m_size + 1;
   return;
@@ -1590,7 +1590,7 @@ bfx::Array<bfx::ResourceImpl_*>::push_back(Array<bfx::ResourceImpl_*> *this,Reso
 
 void __thiscall
 bfx::Array<bfx::ResourceManager::Registration>::push_back
-          (Array<bfx::ResourceManager::Registration> *this,Registration *param_1)
+          (Array<bfx::ResourceManager::Registration> *this,Registration *val)
 
 {
   int iVar1;
@@ -1600,20 +1600,20 @@ bfx::Array<bfx::ResourceManager::Registration>::push_back
   uint uVar5;
   undefined4 uVar6;
   Registration *pRVar7;
-  int iVar8;
+  int size;
   
   iVar1 = this->m_cap;
   if (iVar1 == this->m_size) {
-    uVar5 = param_1->m_id;
-    uVar6 = *(undefined4 *)&param_1->field_0x4;
-    p_Var2 = param_1->m_initCB;
-    p_Var3 = param_1->m_termCB;
-    p_Var4 = param_1->m_isUpToDateCB;
-    iVar8 = iVar1 * 2;
+    uVar5 = val->m_id;
+    uVar6 = *(undefined4 *)&val->field_0x4;
+    p_Var2 = val->m_initCB;
+    p_Var3 = val->m_termCB;
+    p_Var4 = val->m_isUpToDateCB;
+    size = iVar1 * 2;
     if (iVar1 == 0) {
-      iVar8 = 1;
+      size = 1;
     }
-    expand_cap(this,iVar8);
+    expand_cap(this,size);
     pRVar7 = this->m_data + this->m_size;
     if (pRVar7 != (Registration *)0x0) {
       pRVar7->m_id = uVar5;
@@ -1628,11 +1628,11 @@ bfx::Array<bfx::ResourceManager::Registration>::push_back
   else {
     pRVar7 = this->m_data + this->m_size;
     if (pRVar7 != (Registration *)0x0) {
-      uVar6 = *(undefined4 *)&param_1->field_0x4;
-      p_Var2 = param_1->m_initCB;
-      p_Var3 = param_1->m_termCB;
-      p_Var4 = param_1->m_isUpToDateCB;
-      pRVar7->m_id = param_1->m_id;
+      uVar6 = *(undefined4 *)&val->field_0x4;
+      p_Var2 = val->m_initCB;
+      p_Var3 = val->m_termCB;
+      p_Var4 = val->m_isUpToDateCB;
+      pRVar7->m_id = val->m_id;
       *(undefined4 *)&pRVar7->field_0x4 = uVar6;
       pRVar7->m_initCB = p_Var2;
       pRVar7->m_termCB = p_Var3;
@@ -1651,71 +1651,29 @@ bfx::Array<bfx::ResourceManager::Registration>::push_back
 // ptradd PTRSUB 1564a4080 88 1
 
 ResourceImpl * __cdecl
-bfx::AddResourceInternal(SpaceHandle *param_1,char *param_2,ResourceOffset *param_3)
+bfx::AddResourceInternal(SpaceHandle *spaceHandle,char *pBinaryImage,ResourceOffset *offset)
 
 {
   uint uVar1;
-  Space *pSVar2;
-  FTimer *pFVar3;
-  uint uVar4;
-  FTimer *pFVar5;
-  
-  pFVar3 = (FTimer *)0x0;
-  pFVar5 = pFVar3;
-  if (g_pCurInstance->m_pDebugOptions->m_drawTimings != false) {
-    pFVar5 = g_pCurInstance->m_pTimerManager->m_pFTimerArray + addResourceTimer.m_timerID;
-    (pFVar5->m_timer).m_running = false;
-    (pFVar5->m_timer).m_accumTicks = 0;
-    Timer::Start(&pFVar5->m_timer);
-  }
-  LogAddResource(param_1,param_2,param_3);
-  pSVar2 = GetSpace(param_1);
-  if (pSVar2 != (Space *)0x0) {
-    pFVar3 = (FTimer *)
-             ResourceManager::AddResourceImage
-                       (pSVar2->m_pInstance->m_pResourceManager,pSVar2,param_2,param_3);
-  }
-  if (pFVar5 != (FTimer *)0x0) {
-    Timer::Stop(&pFVar5->m_timer);
-    uVar1 = Timer::GetMicros(&pFVar5->m_timer);
-    pFVar5->m_frameTime = pFVar5->m_frameTime + uVar1;
-    pFVar5->m_frameCount = pFVar5->m_frameCount + 1;
-    uVar4 = pFVar5->m_maxCallTime;
-    if (pFVar5->m_maxCallTime < uVar1) {
-      uVar4 = uVar1;
-    }
-    pFVar5->m_maxCallTime = uVar4;
-  }
-  return (ResourceImpl *)pFVar3;
-}
-
-
-// 1429D62D0  AddResource  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxresources.cpp:595)
-// global g_pCurInstance 1564a4080 HighGlobal SystemInstance * (8)
-// global addResourceTimer 1486d4000 HighGlobal int (4)
-// ptradd PTRSUB 1564a4080 152 1
-// ptradd PTRSUB 1564a4080 88 1
-
-void __cdecl bfx::AddResource(SpaceHandle *param_1,char *param_2,ResourceOffset *param_3)
-
-{
-  uint uVar1;
-  Space *pSVar2;
+  Space *pSpace;
+  FTimer *pFVar2;
   uint uVar3;
   FTimer *pFVar4;
   
-  pFVar4 = (FTimer *)0x0;
+  pFVar2 = (FTimer *)0x0;
+  pFVar4 = pFVar2;
   if (g_pCurInstance->m_pDebugOptions->m_drawTimings != false) {
     pFVar4 = g_pCurInstance->m_pTimerManager->m_pFTimerArray + addResourceTimer.m_timerID;
     (pFVar4->m_timer).m_running = false;
     (pFVar4->m_timer).m_accumTicks = 0;
     Timer::Start(&pFVar4->m_timer);
   }
-  LogAddResource(param_1,param_2,param_3);
-  pSVar2 = GetSpace(param_1);
-  if (pSVar2 != (Space *)0x0) {
-    ResourceManager::AddResourceImage
-              (pSVar2->m_pInstance->m_pResourceManager,pSVar2,param_2,param_3);
+  LogAddResource(spaceHandle,pBinaryImage,offset);
+  pSpace = GetSpace(spaceHandle);
+  if (pSpace != (Space *)0x0) {
+    pFVar2 = (FTimer *)
+             ResourceManager::AddResourceImage
+                       (pSpace->m_pInstance->m_pResourceManager,pSpace,pBinaryImage,offset);
   }
   if (pFVar4 != (FTimer *)0x0) {
     Timer::Stop(&pFVar4->m_timer);
@@ -1727,6 +1685,48 @@ void __cdecl bfx::AddResource(SpaceHandle *param_1,char *param_2,ResourceOffset 
       uVar3 = uVar1;
     }
     pFVar4->m_maxCallTime = uVar3;
+  }
+  return (ResourceImpl *)pFVar2;
+}
+
+
+// 1429D62D0  AddResource  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxresources.cpp:595)
+// global g_pCurInstance 1564a4080 HighGlobal SystemInstance * (8)
+// global addResourceTimer 1486d4000 HighGlobal int (4)
+// ptradd PTRSUB 1564a4080 152 1
+// ptradd PTRSUB 1564a4080 88 1
+
+void __cdecl bfx::AddResource(SpaceHandle *spaceHandle,char *pBinaryImage,ResourceOffset *offset)
+
+{
+  uint uVar1;
+  Space *pSpace;
+  uint uVar2;
+  FTimer *pFVar3;
+  
+  pFVar3 = (FTimer *)0x0;
+  if (g_pCurInstance->m_pDebugOptions->m_drawTimings != false) {
+    pFVar3 = g_pCurInstance->m_pTimerManager->m_pFTimerArray + addResourceTimer.m_timerID;
+    (pFVar3->m_timer).m_running = false;
+    (pFVar3->m_timer).m_accumTicks = 0;
+    Timer::Start(&pFVar3->m_timer);
+  }
+  LogAddResource(spaceHandle,pBinaryImage,offset);
+  pSpace = GetSpace(spaceHandle);
+  if (pSpace != (Space *)0x0) {
+    ResourceManager::AddResourceImage
+              (pSpace->m_pInstance->m_pResourceManager,pSpace,pBinaryImage,offset);
+  }
+  if (pFVar3 != (FTimer *)0x0) {
+    Timer::Stop(&pFVar3->m_timer);
+    uVar1 = Timer::GetMicros(&pFVar3->m_timer);
+    pFVar3->m_frameTime = pFVar3->m_frameTime + uVar1;
+    pFVar3->m_frameCount = pFVar3->m_frameCount + 1;
+    uVar2 = pFVar3->m_maxCallTime;
+    if (pFVar3->m_maxCallTime < uVar1) {
+      uVar2 = uVar1;
+    }
+    pFVar3->m_maxCallTime = uVar2;
   }
   return;
 }
@@ -1738,36 +1738,37 @@ void __cdecl bfx::AddResource(SpaceHandle *param_1,char *param_2,ResourceOffset 
 // ptradd PTRSUB 1564a4080 152 1
 // ptradd PTRSUB 1564a4080 88 1
 
-void __cdecl bfx::RemoveResource(SpaceHandle *param_1,char *param_2)
+void __cdecl bfx::RemoveResource(SpaceHandle *spaceHandle,char *pBinaryImage)
 
 {
   uint uVar1;
-  Space *pSVar2;
-  uint uVar3;
-  FTimer *pFVar4;
+  Space *pSpace;
+  uint uVar2;
+  FTimer *pFVar3;
   
-  pFVar4 = (FTimer *)0x0;
+  pFVar3 = (FTimer *)0x0;
   if (g_pCurInstance->m_pDebugOptions->m_drawTimings != false) {
-    pFVar4 = g_pCurInstance->m_pTimerManager->m_pFTimerArray + addResourceTimer.m_timerID;
-    (pFVar4->m_timer).m_running = false;
-    (pFVar4->m_timer).m_accumTicks = 0;
-    Timer::Start(&pFVar4->m_timer);
+    pFVar3 = g_pCurInstance->m_pTimerManager->m_pFTimerArray + addResourceTimer.m_timerID;
+    (pFVar3->m_timer).m_running = false;
+    (pFVar3->m_timer).m_accumTicks = 0;
+    Timer::Start(&pFVar3->m_timer);
   }
-  LogRemoveResource(param_1,param_2);
-  pSVar2 = GetSpace(param_1);
-  if (pSVar2 != (Space *)0x0) {
-    ResourceManager::RemoveResourceImage(pSVar2->m_pInstance->m_pResourceManager,pSVar2,param_2);
+  LogRemoveResource(spaceHandle,pBinaryImage);
+  pSpace = GetSpace(spaceHandle);
+  if (pSpace != (Space *)0x0) {
+    ResourceManager::RemoveResourceImage
+              (pSpace->m_pInstance->m_pResourceManager,pSpace,pBinaryImage);
   }
-  if (pFVar4 != (FTimer *)0x0) {
-    Timer::Stop(&pFVar4->m_timer);
-    uVar1 = Timer::GetMicros(&pFVar4->m_timer);
-    pFVar4->m_frameTime = pFVar4->m_frameTime + uVar1;
-    pFVar4->m_frameCount = pFVar4->m_frameCount + 1;
-    uVar3 = pFVar4->m_maxCallTime;
-    if (pFVar4->m_maxCallTime < uVar1) {
-      uVar3 = uVar1;
+  if (pFVar3 != (FTimer *)0x0) {
+    Timer::Stop(&pFVar3->m_timer);
+    uVar1 = Timer::GetMicros(&pFVar3->m_timer);
+    pFVar3->m_frameTime = pFVar3->m_frameTime + uVar1;
+    pFVar3->m_frameCount = pFVar3->m_frameCount + 1;
+    uVar2 = pFVar3->m_maxCallTime;
+    if (pFVar3->m_maxCallTime < uVar1) {
+      uVar2 = uVar1;
     }
-    pFVar4->m_maxCallTime = uVar3;
+    pFVar3->m_maxCallTime = uVar2;
   }
   return;
 }
@@ -1788,14 +1789,14 @@ ResourceHandle * __thiscall bfx::ResourceHandle::ResourceHandle(ResourceHandle *
 // 1429D5AB0  ResourceHandle  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxresources.cpp:640)
 
 ResourceHandle * __thiscall
-bfx::ResourceHandle::ResourceHandle(ResourceHandle *this,ResourceHandle *param_1)
+bfx::ResourceHandle::ResourceHandle(ResourceHandle *this,ResourceHandle *rhs)
 
 {
   uint uVar1;
   void *pvVar2;
   
   if (this != (ResourceHandle *)0x0) {
-    pvVar2 = param_1->m_pProxy;
+    pvVar2 = rhs->m_pProxy;
     this->m_pProxy = pvVar2;
     if (pvVar2 != (void *)0x0) {
       uVar1 = *(uint *)((longlong)pvVar2 + 8);
@@ -1812,7 +1813,7 @@ bfx::ResourceHandle::ResourceHandle(ResourceHandle *this,ResourceHandle *param_1
 // ptradd PTRSUB 1564a4080 8 1
 
 ResourceHandleImpl * __thiscall
-bfx::ResourceHandleImpl::ResourceHandleImpl(ResourceHandleImpl *this,ResourceImpl *param_1)
+bfx::ResourceHandleImpl::ResourceHandleImpl(ResourceHandleImpl *this,ResourceImpl *pResource)
 
 {
   uint uVar1;
@@ -1820,8 +1821,8 @@ bfx::ResourceHandleImpl::ResourceHandleImpl(ResourceHandleImpl *this,ResourceImp
   ResourceHandleImpl this_01;
   
   if ((this != (ResourceHandleImpl *)0x0) &&
-     (*this = (ResourceHandleImpl)0x0, param_1 != (ResourceImpl *)0x0)) {
-    this_01 = (ResourceHandleImpl)param_1->_padding_;
+     (*this = (ResourceHandleImpl)0x0, pResource != (ResourceImpl *)0x0)) {
+    this_01 = (ResourceHandleImpl)pResource->_padding_;
     if (this_01 == (ResourceHandleImpl)0x0) {
       this_00 = g_pCurInstance->m_pMemoryManager;
       if (this_00->m_debugFlags == 0) {
@@ -1843,7 +1844,7 @@ bfx::ResourceHandleImpl::ResourceHandleImpl(ResourceHandleImpl *this,ResourceImp
       else {
         *(uint *)((longlong)this_01 + 8) = *(uint *)((longlong)this_01 + 8) & 0xc0000000;
         *(undefined8 *)this_01 = 0;
-        HandleProxy::ConnectToTarget((HandleProxy *)this_01,(HandleTargetBase *)param_1);
+        HandleProxy::ConnectToTarget((HandleProxy *)this_01,(HandleTargetBase *)pResource);
       }
     }
     *this = this_01;
@@ -1859,7 +1860,7 @@ bfx::ResourceHandleImpl::ResourceHandleImpl(ResourceHandleImpl *this,ResourceImp
 // global MEM_BFXSYSTEM 1564a408c HighGlobal bfxMemTag (4)
 // ptradd PTRSUB 1564a4080 8 1
 
-ResourceHandle __cdecl bfx::CreateResourceHandle(ResourceImpl *param_1)
+ResourceHandle __cdecl bfx::CreateResourceHandle(ResourceImpl *pResource)
 
 {
   uint uVar1;
@@ -1897,15 +1898,15 @@ ResourceHandle __cdecl bfx::CreateResourceHandle(ResourceImpl *param_1)
     uVar1 = *(uint *)&local_res8->m_refCount;
     *(uint *)&local_res8->m_refCount = (uVar1 + 1 ^ uVar1) & 0xffffff ^ uVar1;
   }
-  if ((param_1 != (ResourceImpl *)0x0) &&
-     (param_1->_padding_ = (longlong)local_res8, local_res8 != (HandleProxy *)0x0)) {
+  if ((pResource != (ResourceImpl *)0x0) &&
+     (pResource->_padding_ = (longlong)local_res8, local_res8 != (HandleProxy *)0x0)) {
     uVar1 = *(uint *)&local_res8->m_refCount;
     *(uint *)&local_res8->m_refCount = (uVar1 + 1 ^ uVar1) & 0xffffff ^ uVar1;
   }
   if ((g_pCurInstance != (SystemInstance *)0x0) && (local_res8 != (HandleProxy *)0x0)) {
     HandleProxy::DisconnectFromHandle(local_res8);
   }
-  return (ResourceHandle)param_1;
+  return (ResourceHandle)pResource;
 }
 
 
@@ -1925,18 +1926,17 @@ void __thiscall bfx::ResourceHandle::~ResourceHandle(ResourceHandle *this)
 
 // 1429D6040  operator=  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxresources.cpp:685)
 
-ResourceHandle * __thiscall
-bfx::ResourceHandle::operator=(ResourceHandle *this,ResourceHandle *param_1)
+ResourceHandle * __thiscall bfx::ResourceHandle::operator=(ResourceHandle *this,ResourceHandle *rhs)
 
 {
   uint uVar1;
   void *pvVar2;
   
-  if (param_1 != this) {
+  if (rhs != this) {
     if (this->m_pProxy != (HandleProxy *)0x0) {
       HandleProxy::DisconnectFromHandle(this->m_pProxy);
     }
-    pvVar2 = param_1->m_pProxy;
+    pvVar2 = rhs->m_pProxy;
     this->m_pProxy = pvVar2;
     if (pvVar2 != (void *)0x0) {
       uVar1 = *(uint *)((longlong)pvVar2 + 8);
@@ -1949,7 +1949,7 @@ bfx::ResourceHandle::operator=(ResourceHandle *this,ResourceHandle *param_1)
 
 // 1429D60B0  operator==  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxresources.cpp:697)
 
-bool __thiscall bfx::ResourceHandle::operator==(ResourceHandle *this,ResourceHandle *param_1)
+bool __thiscall bfx::ResourceHandle::operator==(ResourceHandle *this,ResourceHandle *rhs)
 
 {
   longlong lVar1;
@@ -1960,8 +1960,8 @@ bool __thiscall bfx::ResourceHandle::operator==(ResourceHandle *this,ResourceHan
   if (this->m_pProxy != (longlong *)0x0) {
     lVar2 = *(longlong *)this->m_pProxy;
   }
-  if (param_1->m_pProxy != (longlong *)0x0) {
-    lVar1 = *(longlong *)param_1->m_pProxy;
+  if (rhs->m_pProxy != (longlong *)0x0) {
+    lVar1 = *(longlong *)rhs->m_pProxy;
   }
   return lVar2 == lVar1;
 }
@@ -1969,7 +1969,7 @@ bool __thiscall bfx::ResourceHandle::operator==(ResourceHandle *this,ResourceHan
 
 // 1429D60E0  operator!=  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxresources.cpp:707)
 
-bool __thiscall bfx::ResourceHandle::operator!=(ResourceHandle *this,ResourceHandle *param_1)
+bool __thiscall bfx::ResourceHandle::operator!=(ResourceHandle *this,ResourceHandle *rhs)
 
 {
   longlong lVar1;
@@ -1980,8 +1980,8 @@ bool __thiscall bfx::ResourceHandle::operator!=(ResourceHandle *this,ResourceHan
   if (this->m_pProxy != (longlong *)0x0) {
     lVar2 = *(longlong *)this->m_pProxy;
   }
-  if (param_1->m_pProxy != (longlong *)0x0) {
-    lVar1 = *(longlong *)param_1->m_pProxy;
+  if (rhs->m_pProxy != (longlong *)0x0) {
+    lVar1 = *(longlong *)rhs->m_pProxy;
   }
   return lVar2 != lVar1;
 }
@@ -2107,8 +2107,8 @@ bfx::Array<bfx::ResourceManager::Registration>::FreeData
 
 AddResourceTask * __thiscall
 bfx::AddResourceTask::AddResourceTask
-          (AddResourceTask *this,HandleProxy *param_1,SpaceHandle *param_2,char *param_3,
-          ResourceOffset *param_4)
+          (AddResourceTask *this,HandleProxy *pProxy,SpaceHandle *spaceHandle,char *pBinaryImage,
+          ResourceOffset *offset)
 
 {
   undefined8 uVar1;
@@ -2117,16 +2117,16 @@ bfx::AddResourceTask::AddResourceTask
   float fVar4;
   float fVar5;
   
-  Task::Task((Task *)this,param_1);
+  Task::Task((Task *)this,pProxy);
   this->_padding_ = (longlong)vftable;
-  SpaceHandle::SpaceHandle(&this->m_spaceHandle,param_2);
-  this->m_pBinaryImage = param_3;
-  fVar3 = (param_4->m_positionOffset).m_y;
-  uVar1 = *(undefined8 *)&(param_4->m_positionOffset).m_z;
-  fVar4 = (param_4->m_rotationOffset).m_x;
-  fVar5 = (param_4->m_rotationOffset).m_y;
-  uVar2 = *(undefined8 *)&(param_4->m_rotationOffset).m_z;
-  (this->m_offset).m_positionOffset.m_x = (param_4->m_positionOffset).m_x;
+  SpaceHandle::SpaceHandle(&this->m_spaceHandle,spaceHandle);
+  this->m_pBinaryImage = pBinaryImage;
+  fVar3 = (offset->m_positionOffset).m_y;
+  uVar1 = *(undefined8 *)&(offset->m_positionOffset).m_z;
+  fVar4 = (offset->m_rotationOffset).m_x;
+  fVar5 = (offset->m_rotationOffset).m_y;
+  uVar2 = *(undefined8 *)&(offset->m_rotationOffset).m_z;
+  (this->m_offset).m_positionOffset.m_x = (offset->m_positionOffset).m_x;
   (this->m_offset).m_positionOffset.m_y = fVar3;
   *(undefined8 *)&(this->m_offset).m_positionOffset.m_z = uVar1;
   (this->m_offset).m_rotationOffset.m_x = fVar4;
@@ -2141,10 +2141,10 @@ bfx::AddResourceTask::AddResourceTask
 void __thiscall bfx::AddResourceTask::Process(AddResourceTask *this)
 
 {
-  ResourceImpl *pRVar1;
+  ResourceImpl *pTarget;
   
-  pRVar1 = AddResourceInternal(&this->m_spaceHandle,this->m_pBinaryImage,&this->m_offset);
-  HandleProxy::ConnectToTarget((HandleProxy *)this->_padding_,(HandleTargetBase *)pRVar1);
+  pTarget = AddResourceInternal(&this->m_spaceHandle,this->m_pBinaryImage,&this->m_offset);
+  HandleProxy::ConnectToTarget((HandleProxy *)this->_padding_,(HandleTargetBase *)pTarget);
   return;
 }
 
@@ -2157,7 +2157,7 @@ void __thiscall bfx::AddResourceTask::Process(AddResourceTask *this)
 // ptradd PTRSUB 1564a4080 8 1
 
 ResourceHandle __cdecl
-bfx::AddResourceAsync(SpaceHandle *param_1,char *param_2,ResourceOffset *param_3)
+bfx::AddResourceAsync(SpaceHandle *space,char *pBinaryImage,ResourceOffset *offset)
 
 {
   uint uVar1;
@@ -2169,18 +2169,18 @@ bfx::AddResourceAsync(SpaceHandle *param_1,char *param_2,ResourceOffset *param_3
   Space *pSVar7;
   SystemInstance *this;
   SystemInstance *pSVar8;
-  ResourceImpl *pRVar9;
-  SystemInstance *pSVar10;
+  ResourceImpl *pTarget;
+  SystemInstance *pSVar9;
   ResourceOffset *in_R9;
-  SystemInstance *pSVar11;
+  SystemInstance *pSVar10;
   
-  pSVar7 = GetSpace((SpaceHandle *)param_2);
-  pSVar10 = (SystemInstance *)0x0;
-  pSVar11 = pSVar10;
+  pSVar7 = GetSpace((SpaceHandle *)pBinaryImage);
+  pSVar9 = (SystemInstance *)0x0;
+  pSVar10 = pSVar9;
   if (pSVar7 != (Space *)0x0) {
-    pSVar11 = pSVar7->m_pInstance;
+    pSVar10 = pSVar7->m_pInstance;
   }
-  cVar6 = (**(code **)((longlong)*pSVar11->m_pSystemMCore + 0x30))();
+  cVar6 = (**(code **)((longlong)*pSVar10->m_pSystemMCore + 0x30))();
   if (cVar6 == '\0') {
     pMVar2 = g_pCurInstance->m_pMemoryManager;
     if (pMVar2->m_debugFlags == 0) {
@@ -2193,27 +2193,27 @@ bfx::AddResourceAsync(SpaceHandle *param_1,char *param_2,ResourceOffset *param_3
     if (this == (SystemInstance *)0x0) {
       if (pMVar2->m_pOutOfMemCB == (_func___cdecl_void *)0x0) {
         OutOfMemoryCrash();
-        this = pSVar10;
+        this = pSVar9;
       }
       else {
         (*pMVar2->m_pOutOfMemCB)();
-        this = pSVar10;
+        this = pSVar9;
       }
     }
     else {
       *(uint *)&this->m_pMemoryManager = *(uint *)&this->m_pMemoryManager & 0xc0000000;
       this->m_pInternalAllocator = (CustomAllocator *)0x0;
     }
-    pRVar9 = AddResourceInternal((SpaceHandle *)param_2,(char *)param_3,in_R9);
-    HandleProxy::ConnectToTarget((HandleProxy *)this,(HandleTargetBase *)pRVar9);
+    pTarget = AddResourceInternal((SpaceHandle *)pBinaryImage,(char *)offset,in_R9);
+    HandleProxy::ConnectToTarget((HandleProxy *)this,(HandleTargetBase *)pTarget);
     if (this != (SystemInstance *)0x0) {
       uVar1 = *(uint *)&this->m_pMemoryManager;
       *(uint *)&this->m_pMemoryManager = (uVar1 + 1 ^ uVar1) & 0xffffff ^ uVar1;
     }
-    if (param_1 != (SpaceHandle *)0x0) {
-      param_1->m_pProxy = this;
+    if (space != (SpaceHandle *)0x0) {
+      space->m_pProxy = this;
       if (this == (SystemInstance *)0x0) {
-        return (ResourceHandle)param_1;
+        return (ResourceHandle)space;
       }
       uVar1 = *(uint *)&this->m_pMemoryManager;
       *(uint *)&this->m_pMemoryManager = (uVar1 + 1 ^ uVar1) & 0xffffff ^ uVar1;
@@ -2231,11 +2231,11 @@ bfx::AddResourceAsync(SpaceHandle *param_1,char *param_2,ResourceOffset *param_3
     if (this == (SystemInstance *)0x0) {
       if (pMVar2->m_pOutOfMemCB == (_func___cdecl_void *)0x0) {
         OutOfMemoryCrash();
-        this = pSVar10;
+        this = pSVar9;
       }
       else {
         (*pMVar2->m_pOutOfMemCB)();
-        this = pSVar10;
+        this = pSVar9;
       }
     }
     else {
@@ -2251,7 +2251,7 @@ bfx::AddResourceAsync(SpaceHandle *param_1,char *param_2,ResourceOffset *param_3
       pSVar8 = MemoryManager::Malloc(pMVar2,0x40,MEM_BFXSYSTEM,8);
     }
     if (pSVar8 == (SystemInstance *)0x0) {
-      pSVar8 = pSVar10;
+      pSVar8 = pSVar9;
       if (pMVar2->m_pOutOfMemCB == (_func___cdecl_void *)0x0) {
         OutOfMemoryCrash();
       }
@@ -2262,8 +2262,8 @@ bfx::AddResourceAsync(SpaceHandle *param_1,char *param_2,ResourceOffset *param_3
     else {
       Task::Task((Task *)pSVar8,(HandleProxy *)this);
       pSVar8->m_pInternalAllocator = (CustomAllocator *)AddResourceTask::vftable;
-      SpaceHandle::SpaceHandle((SpaceHandle *)&pSVar8->m_pSystemParams,(SpaceHandle *)param_2);
-      pSVar8->m_pComponentManager = (ComponentManager *)param_3;
+      SpaceHandle::SpaceHandle((SpaceHandle *)&pSVar8->m_pSystemParams,(SpaceHandle *)pBinaryImage);
+      pSVar8->m_pComponentManager = (ComponentManager *)offset;
       pDVar3 = *(DefaultWarningLog **)&(in_R9->m_positionOffset).m_z;
       pLVar4 = *(LogDevice **)&(in_R9->m_rotationOffset).m_x;
       pLVar5 = *(LogDevice **)&(in_R9->m_rotationOffset).m_z;
@@ -2272,15 +2272,15 @@ bfx::AddResourceAsync(SpaceHandle *param_1,char *param_2,ResourceOffset *param_3
       pSVar8->m_pScreenLog = pLVar4;
       pSVar8->m_pStdoutLog = pLVar5;
     }
-    (**(code **)((longlong)*pSVar11->m_pSystemMCore + 0x38))(pSVar11->m_pSystemMCore,pSVar8);
+    (**(code **)((longlong)*pSVar10->m_pSystemMCore + 0x38))(pSVar10->m_pSystemMCore,pSVar8);
     if (this != (SystemInstance *)0x0) {
       uVar1 = *(uint *)&this->m_pMemoryManager;
       *(uint *)&this->m_pMemoryManager = (uVar1 + 1 ^ uVar1) & 0xffffff ^ uVar1;
     }
-    if (param_1 != (SpaceHandle *)0x0) {
-      param_1->m_pProxy = this;
+    if (space != (SpaceHandle *)0x0) {
+      space->m_pProxy = this;
       if (this == (SystemInstance *)0x0) {
-        return (ResourceHandle)param_1;
+        return (ResourceHandle)space;
       }
       uVar1 = *(uint *)&this->m_pMemoryManager;
       *(uint *)&this->m_pMemoryManager = (uVar1 + 1 ^ uVar1) & 0xffffff ^ uVar1;
@@ -2289,7 +2289,7 @@ bfx::AddResourceAsync(SpaceHandle *param_1,char *param_2,ResourceOffset *param_3
   if (this != (SystemInstance *)0x0) {
     HandleProxy::DisconnectFromHandle((HandleProxy *)this);
   }
-  return (ResourceHandle)param_1;
+  return (ResourceHandle)space;
 }
 
 
@@ -2299,60 +2299,60 @@ bfx::AddResourceAsync(SpaceHandle *param_1,char *param_2,ResourceOffset *param_3
 // ptradd PTRSUB 1564a4080 152 1
 // ptradd PTRSUB 1564a4080 88 1
 
-void __cdecl bfx::RemoveResource(SpaceHandle *param_1,ResourceHandle *param_2)
+void __cdecl bfx::RemoveResource(SpaceHandle *space,ResourceHandle *resource)
 
 {
   longlong *plVar1;
-  char *pcVar2;
-  int iVar3;
-  uint uVar4;
-  Space *pSVar5;
-  uint uVar6;
-  FTimer *pFVar7;
-  SystemInstance *pSVar8;
+  char *pBinaryImage;
+  int iVar2;
+  uint uVar3;
+  Space *pSVar4;
+  uint uVar5;
+  FTimer *pFVar6;
+  SystemInstance *pSVar7;
   
-  plVar1 = param_2->m_pProxy;
+  plVar1 = resource->m_pProxy;
   if (plVar1 != (longlong *)0x0) {
-    iVar3 = ((int)plVar1[1] << 4) >> 0x1c;
-    if (iVar3 == 2) {
+    iVar2 = ((int)plVar1[1] << 4) >> 0x1c;
+    if (iVar2 == 2) {
       if (*plVar1 != 0) {
-        pFVar7 = (FTimer *)0x0;
-        pcVar2 = *(char **)(*plVar1 + 0x10);
+        pFVar6 = (FTimer *)0x0;
+        pBinaryImage = *(char **)(*plVar1 + 0x10);
         if (g_pCurInstance->m_pDebugOptions->m_drawTimings != false) {
-          pFVar7 = g_pCurInstance->m_pTimerManager->m_pFTimerArray + addResourceTimer.m_timerID;
-          (pFVar7->m_timer).m_running = false;
-          (pFVar7->m_timer).m_accumTicks = 0;
-          Timer::Start(&pFVar7->m_timer);
+          pFVar6 = g_pCurInstance->m_pTimerManager->m_pFTimerArray + addResourceTimer.m_timerID;
+          (pFVar6->m_timer).m_running = false;
+          (pFVar6->m_timer).m_accumTicks = 0;
+          Timer::Start(&pFVar6->m_timer);
         }
-        LogRemoveResource(param_1,pcVar2);
-        pSVar5 = GetSpace(param_1);
-        if (pSVar5 != (Space *)0x0) {
+        LogRemoveResource(space,pBinaryImage);
+        pSVar4 = GetSpace(space);
+        if (pSVar4 != (Space *)0x0) {
           ResourceManager::RemoveResourceImage
-                    (pSVar5->m_pInstance->m_pResourceManager,pSVar5,pcVar2);
+                    (pSVar4->m_pInstance->m_pResourceManager,pSVar4,pBinaryImage);
         }
-        if (pFVar7 != (FTimer *)0x0) {
-          Timer::Stop(&pFVar7->m_timer);
-          uVar4 = Timer::GetMicros(&pFVar7->m_timer);
-          pFVar7->m_frameTime = pFVar7->m_frameTime + uVar4;
-          pFVar7->m_frameCount = pFVar7->m_frameCount + 1;
-          uVar6 = pFVar7->m_maxCallTime;
-          if (pFVar7->m_maxCallTime < uVar4) {
-            uVar6 = uVar4;
+        if (pFVar6 != (FTimer *)0x0) {
+          Timer::Stop(&pFVar6->m_timer);
+          uVar3 = Timer::GetMicros(&pFVar6->m_timer);
+          pFVar6->m_frameTime = pFVar6->m_frameTime + uVar3;
+          pFVar6->m_frameCount = pFVar6->m_frameCount + 1;
+          uVar5 = pFVar6->m_maxCallTime;
+          if (pFVar6->m_maxCallTime < uVar3) {
+            uVar5 = uVar3;
           }
-          pFVar7->m_maxCallTime = uVar6;
+          pFVar6->m_maxCallTime = uVar5;
           return;
         }
       }
     }
-    else if (iVar3 == 1) {
-      pSVar5 = GetSpace(param_1);
-      if (pSVar5 == (Space *)0x0) {
-        pSVar8 = (SystemInstance *)0x0;
+    else if (iVar2 == 1) {
+      pSVar4 = GetSpace(space);
+      if (pSVar4 == (Space *)0x0) {
+        pSVar7 = (SystemInstance *)0x0;
       }
       else {
-        pSVar8 = pSVar5->m_pInstance;
+        pSVar7 = pSVar4->m_pInstance;
       }
-      (**(code **)((longlong)*pSVar8->m_pSystemMCore + 0x40))(pSVar8->m_pSystemMCore,plVar1);
+      (**(code **)((longlong)*pSVar7->m_pSystemMCore + 0x40))(pSVar7->m_pSystemMCore,plVar1);
       if (plVar1 != (longlong *)0x0) {
         *(uint *)(plVar1 + 1) = *(uint *)(plVar1 + 1) & 0xf4ffffff;
         *(uint *)(plVar1 + 1) = *(uint *)(plVar1 + 1) | 0x4000000;
@@ -2381,18 +2381,18 @@ bfx::Handle<bfx::ResourceImpl>::Handle<bfx::ResourceImpl>(Handle<bfx::ResourceIm
 
 Handle<bfx::ResourceImpl> * __thiscall
 bfx::Handle<bfx::ResourceImpl>::Handle<bfx::ResourceImpl>
-          (Handle<bfx::ResourceImpl> *this,ResourceImpl *param_1)
+          (Handle<bfx::ResourceImpl> *this,ResourceImpl *pTarget)
 
 {
   uint uVar1;
   MemoryManager *this_00;
   HandleProxy *this_01;
   
-  if (param_1 == (ResourceImpl *)0x0) {
+  if (pTarget == (ResourceImpl *)0x0) {
     this->m_pProxy = (HandleProxy *)0x0;
     return this;
   }
-  this_01 = (HandleProxy *)param_1->_padding_;
+  this_01 = (HandleProxy *)pTarget->_padding_;
   if (this_01 == (HandleProxy *)0x0) {
     this_00 = g_pCurInstance->m_pMemoryManager;
     if (this_00->m_debugFlags == 0) {
@@ -2415,7 +2415,7 @@ bfx::Handle<bfx::ResourceImpl>::Handle<bfx::ResourceImpl>
     else {
       *(uint *)&this_01->m_refCount = *(uint *)&this_01->m_refCount & 0xc0000000;
       this_01->m_pTarget = (HandleTargetBase *)0x0;
-      HandleProxy::ConnectToTarget(this_01,(HandleTargetBase *)param_1);
+      HandleProxy::ConnectToTarget(this_01,(HandleTargetBase *)pTarget);
     }
   }
   this->m_pProxy = this_01;
@@ -2429,15 +2429,15 @@ bfx::Handle<bfx::ResourceImpl>::Handle<bfx::ResourceImpl>
 
 Handle<bfx::ResourceImpl> * __thiscall
 bfx::Handle<bfx::ResourceImpl>::Handle<bfx::ResourceImpl>
-          (Handle<bfx::ResourceImpl> *this,HandleProxy *param_1)
+          (Handle<bfx::ResourceImpl> *this,HandleProxy *pProxy)
 
 {
   uint uVar1;
   
-  this->m_pProxy = param_1;
-  if (param_1 != (HandleProxy *)0x0) {
-    uVar1 = *(uint *)&param_1->m_refCount;
-    *(uint *)&param_1->m_refCount = (uVar1 + 1 ^ uVar1) & 0xffffff ^ uVar1;
+  this->m_pProxy = pProxy;
+  if (pProxy != (HandleProxy *)0x0) {
+    uVar1 = *(uint *)&pProxy->m_refCount;
+    *(uint *)&pProxy->m_refCount = (uVar1 + 1 ^ uVar1) & 0xffffff ^ uVar1;
   }
   return this;
 }
@@ -2447,13 +2447,13 @@ bfx::Handle<bfx::ResourceImpl>::Handle<bfx::ResourceImpl>
 
 Handle<bfx::ResourceImpl> * __thiscall
 bfx::Handle<bfx::ResourceImpl>::Handle<bfx::ResourceImpl>
-          (Handle<bfx::ResourceImpl> *this,Handle<bfx::ResourceImpl> *param_1)
+          (Handle<bfx::ResourceImpl> *this,Handle<bfx::ResourceImpl> *rhs)
 
 {
   uint uVar1;
   HandleProxy *pHVar2;
   
-  pHVar2 = param_1->m_pProxy;
+  pHVar2 = rhs->m_pProxy;
   this->m_pProxy = pHVar2;
   if (pHVar2 != (HandleProxy *)0x0) {
     uVar1 = *(uint *)&pHVar2->m_refCount;
@@ -2494,17 +2494,17 @@ bfx::Handle<bfx::ResourceImpl>::~Handle<bfx::ResourceImpl>(Handle<bfx::ResourceI
 
 Handle<bfx::ResourceImpl> * __thiscall
 bfx::Handle<bfx::ResourceImpl>::operator=
-          (Handle<bfx::ResourceImpl> *this,Handle<bfx::ResourceImpl> *param_1)
+          (Handle<bfx::ResourceImpl> *this,Handle<bfx::ResourceImpl> *rhs)
 
 {
   uint uVar1;
   HandleProxy *pHVar2;
   
-  if (param_1 != this) {
+  if (rhs != this) {
     if (this->m_pProxy != (HandleProxy *)0x0) {
       HandleProxy::DisconnectFromHandle(this->m_pProxy);
     }
-    pHVar2 = param_1->m_pProxy;
+    pHVar2 = rhs->m_pProxy;
     this->m_pProxy = pHVar2;
     if (pHVar2 != (HandleProxy *)0x0) {
       uVar1 = *(uint *)&pHVar2->m_refCount;
@@ -2518,10 +2518,11 @@ bfx::Handle<bfx::ResourceImpl>::operator=
 // 1429D57D0  ConvertPtr<bfx::ResourceHandle,bfx::ResourceImpl>  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:2246)
 
 ResourceHandle * __cdecl
-bfx::ConvertPtr<bfx::ResourceHandle,bfx::ResourceImpl>(Handle<bfx::ResourceImpl> *param_1)
+bfx::ConvertPtr<bfx::ResourceHandle,bfx::ResourceImpl>
+          (Handle<bfx::ResourceImpl> *pInternalHandleObject)
 
 {
-  return (ResourceHandle *)param_1;
+  return (ResourceHandle *)pInternalHandleObject;
 }
 
 

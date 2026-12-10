@@ -18,7 +18,7 @@ void __cdecl GetBases(void)
   undefined1 auVar1 [16];
   undefined1 auVar2 [16];
   uint uVar3;
-  DWORD dwMilliseconds;
+  DWORD millis;
   ulonglong uVar4;
   longlong lVar5;
   uint uVar6;
@@ -32,15 +32,15 @@ void __cdecl GetBases(void)
       if (uVar6 < 0x12f) {
         uVar6 = uVar6 + 1;
         if (300 < uVar6) {
-          dwMilliseconds = 0;
+          millis = 0;
           goto LAB_142913dc3;
         }
       }
       else {
-        dwMilliseconds = 1;
+        millis = 1;
         uVar6 = 0;
 LAB_142913dc3:
-        Sleep(dwMilliseconds);
+        Sleep(millis);
       }
       uVar3 = rrAtomicCmpXchg3211(&init_lock,2,0);
       if (uVar3 == 1) {

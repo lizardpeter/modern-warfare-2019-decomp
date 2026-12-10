@@ -2,20 +2,20 @@
 
 // 143984520  isValid_m_packedVertices  (<external>/clients/infinityward/2018_2/source/geometry/internal/_auto/types/hkcddefaultstaticmeshtree_types.cxx:51)
 
-bool __cdecl hkcdDefaultStaticMeshTree::_Auto::isValid_m_packedVertices(void *param_1)
+bool __cdecl hkcdDefaultStaticMeshTree::_Auto::isValid_m_packedVertices(void *valuePtr)
 
 {
   uint uVar1;
   bool bVar2;
   
-  if ((-1 < *(int *)((longlong)param_1 + 8)) &&
-     (uVar1 = *(uint *)((longlong)param_1 + 0xc) & 0x3fffffff,
-     *(int *)((longlong)param_1 + 8) <= (int)uVar1)) {
+  if ((-1 < *(int *)((longlong)valuePtr + 8)) &&
+     (uVar1 = *(uint *)((longlong)valuePtr + 0xc) & 0x3fffffff,
+     *(int *)((longlong)valuePtr + 8) <= (int)uVar1)) {
     if (uVar1 == 0) {
-      bVar2 = *(longlong *)param_1 == 0;
+      bVar2 = *(longlong *)valuePtr == 0;
     }
     else {
-      bVar2 = *(longlong *)param_1 != 0;
+      bVar2 = *(longlong *)valuePtr != 0;
     }
     if (bVar2) {
       return true;
@@ -27,7 +27,7 @@ bool __cdecl hkcdDefaultStaticMeshTree::_Auto::isValid_m_packedVertices(void *pa
 
 // 143984890  isValid_m_tree  (<external>/clients/infinityward/2018_2/source/geometry/internal/_auto/types/hkcdaabbtreeinternals_types.cxx:51)
 
-bool __cdecl hkcdStaticAabbTree::Impl::_Auto::isValid_m_tree(void *param_1)
+bool __cdecl hkcdStaticAabbTree::Impl::_Auto::isValid_m_tree(void *valuePtr)
 
 {
   return true;
@@ -36,20 +36,20 @@ bool __cdecl hkcdStaticAabbTree::Impl::_Auto::isValid_m_tree(void *param_1)
 
 // 143984530  isValid_m_sharedVertices  (<external>/clients/infinityward/2018_2/source/geometry/internal/_auto/types/hkcddefaultstaticmeshtree_types.cxx:53)
 
-bool __cdecl hkcdDefaultStaticMeshTree::_Auto::isValid_m_sharedVertices(void *param_1)
+bool __cdecl hkcdDefaultStaticMeshTree::_Auto::isValid_m_sharedVertices(void *valuePtr)
 
 {
   uint uVar1;
   bool bVar2;
   
-  if ((-1 < *(int *)((longlong)param_1 + 8)) &&
-     (uVar1 = *(uint *)((longlong)param_1 + 0xc) & 0x3fffffff,
-     *(int *)((longlong)param_1 + 8) <= (int)uVar1)) {
+  if ((-1 < *(int *)((longlong)valuePtr + 8)) &&
+     (uVar1 = *(uint *)((longlong)valuePtr + 0xc) & 0x3fffffff,
+     *(int *)((longlong)valuePtr + 8) <= (int)uVar1)) {
     if (uVar1 == 0) {
-      bVar2 = *(longlong *)param_1 == 0;
+      bVar2 = *(longlong *)valuePtr == 0;
     }
     else {
-      bVar2 = *(longlong *)param_1 != 0;
+      bVar2 = *(longlong *)valuePtr != 0;
     }
     if (bVar2) {
       return true;
@@ -74,20 +74,20 @@ void __cdecl _dynamic_initializer_for__hkcdDynamicTree_DynamicStoragePtr_typeReg
 
 // 143984540  isValid_m_primitiveDataRuns  (<external>/clients/infinityward/2018_2/source/geometry/internal/_auto/types/hkcddefaultstaticmeshtree_types.cxx:55)
 
-bool __cdecl hkcdDefaultStaticMeshTree::_Auto::isValid_m_primitiveDataRuns(void *param_1)
+bool __cdecl hkcdDefaultStaticMeshTree::_Auto::isValid_m_primitiveDataRuns(void *valuePtr)
 
 {
   uint uVar1;
   bool bVar2;
   
-  if ((-1 < *(int *)((longlong)param_1 + 8)) &&
-     (uVar1 = *(uint *)((longlong)param_1 + 0xc) & 0x3fffffff,
-     *(int *)((longlong)param_1 + 8) <= (int)uVar1)) {
+  if ((-1 < *(int *)((longlong)valuePtr + 8)) &&
+     (uVar1 = *(uint *)((longlong)valuePtr + 0xc) & 0x3fffffff,
+     *(int *)((longlong)valuePtr + 8) <= (int)uVar1)) {
     if (uVar1 == 0) {
-      bVar2 = *(longlong *)param_1 == 0;
+      bVar2 = *(longlong *)valuePtr == 0;
     }
     else {
-      bVar2 = *(longlong *)param_1 != 0;
+      bVar2 = *(longlong *)valuePtr != 0;
     }
     if (bVar2) {
       return true;
@@ -99,38 +99,38 @@ bool __cdecl hkcdDefaultStaticMeshTree::_Auto::isValid_m_primitiveDataRuns(void 
 
 // 1439848A0  isValidPtr  (<external>/clients/infinityward/2018_2/source/geometry/internal/_auto/types/hkcdaabbtreeinternals_types.cxx:55)
 
-bool __cdecl hkcdStaticAabbTree::Impl::_Auto::isValidPtr(void *param_1)
+bool __cdecl hkcdStaticAabbTree::Impl::_Auto::isValidPtr(void *valuePtr)
 
 {
   bool bVar1;
   
   bVar1 = hkcdStaticTree::AabbTree<hkcdCompressedAabbCodecs::Aabb6BytesCodec>::reflectValidate
                     ((AabbTree<hkcdCompressedAabbCodecs::Aabb6BytesCodec> *)
-                     ((longlong)param_1 + 0x20));
+                     ((longlong)valuePtr + 0x20));
   return bVar1;
 }
 
 
 // 143984550  isValidPtr  (<external>/clients/infinityward/2018_2/source/geometry/internal/_auto/types/hkcddefaultstaticmeshtree_types.cxx:59)
 
-bool __cdecl hkcdDefaultStaticMeshTree::_Auto::isValidPtr(void *param_1)
+bool __cdecl hkcdDefaultStaticMeshTree::_Auto::isValidPtr(void *valuePtr)
 
 {
   bool bVar1;
   
-  bVar1 = hkcdStaticMeshTree::Base::reflectValidate(param_1);
+  bVar1 = hkcdStaticMeshTree::Base::reflectValidate(valuePtr);
   if (bVar1) {
     bVar1 = hkArray<unsigned_int,hkContainerHeapAllocator>::reflectValidate
-                      ((hkArray<unsigned_int,hkContainerHeapAllocator> *)((longlong)param_1 + 0x70))
-    ;
+                      ((hkArray<unsigned_int,hkContainerHeapAllocator> *)((longlong)valuePtr + 0x70)
+                      );
     if (bVar1) {
       bVar1 = hkArray<unsigned___int64,hkContainerHeapAllocator>::reflectValidate
                         ((hkArray<unsigned___int64,hkContainerHeapAllocator> *)
-                         ((longlong)param_1 + 0x80));
+                         ((longlong)valuePtr + 0x80));
       if (bVar1) {
         bVar1 = hkArray<hkcdDefaultStaticMeshTree::PrimitiveDataRun,hkContainerHeapAllocator>::
                 reflectValidate((hkArray<hkcdDefaultStaticMeshTree::PrimitiveDataRun,hkContainerHeapAllocator>
-                                 *)((longlong)param_1 + 0x90));
+                                 *)((longlong)valuePtr + 0x90));
         if (bVar1) {
           return true;
         }
@@ -143,7 +143,7 @@ bool __cdecl hkcdDefaultStaticMeshTree::_Auto::isValidPtr(void *param_1)
 
 // 1439848B0  isValid_m_tree  (<external>/clients/infinityward/2018_2/source/geometry/internal/_auto/types/hkcdaabbtreeinternals_types.cxx:61)
 
-bool __cdecl hkcdDynamicAabbTree::Impl::_Auto::isValid_m_tree(void *param_1)
+bool __cdecl hkcdDynamicAabbTree::Impl::_Auto::isValid_m_tree(void *valuePtr)
 
 {
   return true;
@@ -152,7 +152,7 @@ bool __cdecl hkcdDynamicAabbTree::Impl::_Auto::isValid_m_tree(void *param_1)
 
 // 1439848C0  isValidPtr  (<external>/clients/infinityward/2018_2/source/geometry/internal/_auto/types/hkcdaabbtreeinternals_types.cxx:65)
 
-bool __cdecl hkcdDynamicAabbTree::Impl::_Auto::isValidPtr(void *param_1)
+bool __cdecl hkcdDynamicAabbTree::Impl::_Auto::isValidPtr(void *valuePtr)
 
 {
   bool bVar1;
@@ -160,7 +160,7 @@ bool __cdecl hkcdDynamicAabbTree::Impl::_Auto::isValidPtr(void *param_1)
   bVar1 = hkcdDynamicTree::
           Tree<hkcdDynamicTree::DefaultDynamicStorage<hkcdDynamicTree::CodecRaw<unsigned_int>_>_>::
           reflectValidate((Tree<hkcdDynamicTree::DefaultDynamicStorage<hkcdDynamicTree::CodecRaw<unsigned_int>_>_>
-                           *)((longlong)param_1 + 0x18));
+                           *)((longlong)valuePtr + 0x18));
   return bVar1;
 }
 
@@ -168,7 +168,7 @@ bool __cdecl hkcdDynamicAabbTree::Impl::_Auto::isValidPtr(void *param_1)
 // 143985A60  hkcdDynamicAabbTree  (<external>/clients/infinityward/2018_2/source/geometry/internal/_auto/types/hkcddynamicaabbtree_types.cxx:65)
 
 hkcdDynamicAabbTree * __thiscall
-hkcdDynamicAabbTree::hkcdDynamicAabbTree(hkcdDynamicAabbTree *this,BypassCtorFlag param_1)
+hkcdDynamicAabbTree::hkcdDynamicAabbTree(hkcdDynamicAabbTree *this,BypassCtorFlag f)
 
 {
   this->_padding_ = 0;
@@ -264,7 +264,7 @@ void __cdecl _dynamic_initializer_for__hkcdDynamicAabbTree_typeRegNode__(void)
 // 143985910  Impl  (<external>/clients/infinityward/2018_2/source/geometry/internal/_auto/types/hkcdaabbtreeinternals_types.cxx:78)
 // global g_vectorfConstants 1486ed0c0 HighGlobal __m128 (16)
 
-Impl * __thiscall hkcdStaticAabbTree::Impl::Impl(Impl *this,BypassCtorFlag param_1)
+Impl * __thiscall hkcdStaticAabbTree::Impl::Impl(Impl *this,BypassCtorFlag f)
 
 {
   undefined1 auVar1 [16];
@@ -299,7 +299,7 @@ Impl * __thiscall hkcdStaticAabbTree::Impl::Impl(Impl *this,BypassCtorFlag param
 
 hkcdDefaultStaticMeshTree * __thiscall
 hkcdDefaultStaticMeshTree::hkcdDefaultStaticMeshTree
-          (hkcdDefaultStaticMeshTree *this,BypassCtorFlag param_1)
+          (hkcdDefaultStaticMeshTree *this,BypassCtorFlag f)
 
 {
   undefined1 auVar1 [16];
@@ -521,7 +521,7 @@ bool __thiscall hkcdHiResStaticMeshTree::PrimitiveDataRun::reflectValidate(Primi
 // 143985810  BalanceMetric  (<external>/clients/infinityward/2018_2/source/geometry/internal/_auto/types/hkcddynamictreemetrics_types.cxx:119)
 
 BalanceMetric * __thiscall
-hkcdDynamicTree::BalanceMetric::BalanceMetric(BalanceMetric *this,BypassCtorFlag param_1)
+hkcdDynamicTree::BalanceMetric::BalanceMetric(BalanceMetric *this,BypassCtorFlag f)
 
 {
   return this;
@@ -725,7 +725,7 @@ bool __thiscall hkcdDynamicTree::Codec32::reflectValidate(Codec32 *this)
 
 // 143985820  Impl  (<external>/clients/infinityward/2018_2/source/geometry/internal/_auto/types/hkcdaabbtreeinternals_types.cxx:136)
 
-Impl * __thiscall hkcdDynamicAabbTree::Impl::Impl(Impl *this,BypassCtorFlag param_1)
+Impl * __thiscall hkcdDynamicAabbTree::Impl::Impl(Impl *this,BypassCtorFlag f)
 
 {
   uint uVar1;
@@ -1375,7 +1375,7 @@ ReflectionOf<hkcdDynamicTree::DefaultDynamicStorage<hkReflect::Typedef::hkcdDyna
 
 void __cdecl
 hkReflect::Detail::ExplicitWrapper<64,hkcdDynamicTree::CentroidMetric>::func
-          (void *param_1,Type *param_2,int param_3)
+          (void *p,Type *__formal,int num)
 
 {
   return;
@@ -1386,7 +1386,7 @@ hkReflect::Detail::ExplicitWrapper<64,hkcdDynamicTree::CentroidMetric>::func
 
 void __cdecl
 hkReflect::Detail::ExplicitWrapper<64,hkcdDynamicTree::BalanceMetric>::func
-          (void *param_1,Type *param_2,int param_3)
+          (void *p,Type *__formal,int num)
 
 {
   return;
@@ -1397,7 +1397,7 @@ hkReflect::Detail::ExplicitWrapper<64,hkcdDynamicTree::BalanceMetric>::func
 
 void __cdecl
 hkReflect::Detail::ExplicitWrapper<64,hkcdDynamicTree::AnisotropicMetric>::func
-          (void *param_1,Type *param_2,int param_3)
+          (void *p,Type *__formal,int num)
 
 {
   return;
@@ -1408,18 +1408,18 @@ hkReflect::Detail::ExplicitWrapper<64,hkcdDynamicTree::AnisotropicMetric>::func
 
 void __cdecl
 hkReflect::Detail::ExplicitWrapper<64,hkRefPtr<hkcdDynamicAabbTree::Impl>_>::func
-          (void *param_1,Type *param_2,int param_3)
+          (void *p,Type *__formal,int num)
 
 {
   longlong lVar1;
   
-  lVar1 = (longlong)param_3;
-  if (0 < param_3) {
+  lVar1 = (longlong)num;
+  if (0 < num) {
     do {
-      if (param_1 != (undefined8 *)0x0) {
-        *(undefined8 *)param_1 = 0;
+      if (p != (undefined8 *)0x0) {
+        *(undefined8 *)p = 0;
       }
-      param_1 = (void *)((longlong)param_1 + 8);
+      p = (void *)((longlong)p + 8);
       lVar1 = lVar1 + -1;
     } while (lVar1 != 0);
   }
@@ -1432,7 +1432,7 @@ hkReflect::Detail::ExplicitWrapper<64,hkRefPtr<hkcdDynamicAabbTree::Impl>_>::fun
 void __cdecl
 hkReflect::Detail::
 ExplicitWrapper<64,hkcdDynamicTree::DefaultDynamicStorage<hkcdDynamicTree::CodecRaw<unsigned___int64>_>_>
-::func(void *param_1,Type *param_2,int param_3)
+::func(void *p,Type *__formal,int num)
 
 {
   uint *puVar1;
@@ -1440,9 +1440,9 @@ ExplicitWrapper<64,hkcdDynamicTree::DefaultDynamicStorage<hkcdDynamicTree::Codec
   uint *puVar2;
   longlong lVar3;
   
-  if (0 < param_3) {
-    puVar2 = (uint *)((longlong)param_1 + 0xc);
-    lVar3 = (longlong)param_3;
+  if (0 < num) {
+    puVar2 = (uint *)((longlong)p + 0xc);
+    lVar3 = (longlong)num;
     do {
       puVar1 = puVar2 + -3;
       if (puVar1 != (uint *)0x0) {
@@ -1474,7 +1474,7 @@ ExplicitWrapper<64,hkcdDynamicTree::DefaultDynamicStorage<hkcdDynamicTree::Codec
 void __cdecl
 hkReflect::Detail::
 ExplicitWrapper<64,hkcdDynamicTree::DefaultDynamicStorage<hkcdDynamicTree::CodecRaw<unsigned_int>_>_>
-::func(void *param_1,Type *param_2,int param_3)
+::func(void *p,Type *__formal,int num)
 
 {
   uint *puVar1;
@@ -1482,9 +1482,9 @@ ExplicitWrapper<64,hkcdDynamicTree::DefaultDynamicStorage<hkcdDynamicTree::Codec
   uint *puVar2;
   longlong lVar3;
   
-  if (0 < param_3) {
-    puVar2 = (uint *)((longlong)param_1 + 0xc);
-    lVar3 = (longlong)param_3;
+  if (0 < num) {
+    puVar2 = (uint *)((longlong)p + 0xc);
+    lVar3 = (longlong)num;
     do {
       puVar1 = puVar2 + -3;
       if (puVar1 != (uint *)0x0) {
@@ -1515,7 +1515,7 @@ ExplicitWrapper<64,hkcdDynamicTree::DefaultDynamicStorage<hkcdDynamicTree::Codec
 void __cdecl
 hkReflect::Detail::
 ExplicitWrapper<64,hkcdDynamicTree::DefaultDynamicStorage<hkcdDynamicTree::Codec32>_>::func
-          (void *param_1,Type *param_2,int param_3)
+          (void *p,Type *__formal,int num)
 
 {
   uint *puVar1;
@@ -1523,9 +1523,9 @@ ExplicitWrapper<64,hkcdDynamicTree::DefaultDynamicStorage<hkcdDynamicTree::Codec
   uint *puVar2;
   longlong lVar3;
   
-  if (0 < param_3) {
-    puVar2 = (uint *)((longlong)param_1 + 0xc);
-    lVar3 = (longlong)param_3;
+  if (0 < num) {
+    puVar2 = (uint *)((longlong)p + 0xc);
+    lVar3 = (longlong)num;
     do {
       puVar1 = puVar2 + -3;
       if (puVar1 != (uint *)0x0) {
@@ -1556,7 +1556,7 @@ ExplicitWrapper<64,hkcdDynamicTree::DefaultDynamicStorage<hkcdDynamicTree::Codec
 void __cdecl
 hkReflect::Detail::
 ExplicitWrapper<64,hkcdDynamicTree::DefaultDynamicStorage<hkcdDynamicTree::CodecInt16>_>::func
-          (void *param_1,Type *param_2,int param_3)
+          (void *p,Type *__formal,int num)
 
 {
   uint *puVar1;
@@ -1564,9 +1564,9 @@ ExplicitWrapper<64,hkcdDynamicTree::DefaultDynamicStorage<hkcdDynamicTree::Codec
   uint *puVar2;
   longlong lVar3;
   
-  if (0 < param_3) {
-    puVar2 = (uint *)((longlong)param_1 + 0xc);
-    lVar3 = (longlong)param_3;
+  if (0 < num) {
+    puVar2 = (uint *)((longlong)p + 0xc);
+    lVar3 = (longlong)num;
     do {
       puVar1 = puVar2 + -3;
       if (puVar1 != (uint *)0x0) {
@@ -1596,18 +1596,18 @@ ExplicitWrapper<64,hkcdDynamicTree::DefaultDynamicStorage<hkcdDynamicTree::Codec
 
 void __cdecl
 hkReflect::Detail::ExplicitWrapper<64,hkRefPtr<hkcdStaticAabbTree::Impl>_>::func
-          (void *param_1,Type *param_2,int param_3)
+          (void *p,Type *__formal,int num)
 
 {
   longlong lVar1;
   
-  lVar1 = (longlong)param_3;
-  if (0 < param_3) {
+  lVar1 = (longlong)num;
+  if (0 < num) {
     do {
-      if (param_1 != (undefined8 *)0x0) {
-        *(undefined8 *)param_1 = 0;
+      if (p != (undefined8 *)0x0) {
+        *(undefined8 *)p = 0;
       }
-      param_1 = (void *)((longlong)param_1 + 8);
+      p = (void *)((longlong)p + 8);
       lVar1 = lVar1 + -1;
     } while (lVar1 != 0);
   }
@@ -1620,7 +1620,7 @@ hkReflect::Detail::ExplicitWrapper<64,hkRefPtr<hkcdStaticAabbTree::Impl>_>::func
 
 void __cdecl
 hkReflect::Detail::ExplicitWrapper<64,hkcdDefaultStaticMeshTree>::func
-          (void *param_1,Type *param_2,int param_3)
+          (void *p,Type *__formal,int num)
 
 {
   undefined1 auVar1 [16];
@@ -1629,9 +1629,9 @@ hkReflect::Detail::ExplicitWrapper<64,hkcdDefaultStaticMeshTree>::func
   longlong lVar4;
   undefined1 auVar5 [16];
   
-  lVar4 = (longlong)param_3;
-  if (0 < param_3) {
-    puVar3 = (undefined4 *)((longlong)param_1 + 0x48);
+  lVar4 = (longlong)num;
+  if (0 < num) {
+    puVar3 = (undefined4 *)((longlong)p + 0x48);
     do {
       if ((undefined8 *)(puVar3 + -0x12) != (undefined8 *)0x0) {
         *(undefined8 *)(puVar3 + -0x12) = 0;
@@ -1678,19 +1678,18 @@ hkReflect::Detail::ExplicitWrapper<64,hkcdDefaultStaticMeshTree>::func
 // 1439848D0  func  (<external>/clients/infinityward/2018_2/source/common/base/reflect/impl/hkbuiltinimpl.h:386)
 
 void __cdecl
-hkReflect::Detail::ExplicitWrapper<64,hkcdStaticAabbTree>::func
-          (void *param_1,Type *param_2,int param_3)
+hkReflect::Detail::ExplicitWrapper<64,hkcdStaticAabbTree>::func(void *p,Type *__formal,int num)
 
 {
   ulonglong uVar1;
   
-  if (0 < param_3) {
-    uVar1 = (ulonglong)(uint)param_3;
+  if (0 < num) {
+    uVar1 = (ulonglong)(uint)num;
     do {
-      if (param_1 != (hkcdStaticAabbTree *)0x0) {
-        hkcdStaticAabbTree::hkcdStaticAabbTree(param_1);
+      if (p != (hkcdStaticAabbTree *)0x0) {
+        hkcdStaticAabbTree::hkcdStaticAabbTree(p);
       }
-      param_1 = (void *)((longlong)param_1 + 0x20);
+      p = (void *)((longlong)p + 0x20);
       uVar1 = uVar1 - 1;
     } while (uVar1 != 0);
   }
@@ -1703,7 +1702,7 @@ hkReflect::Detail::ExplicitWrapper<64,hkcdStaticAabbTree>::func
 
 void __cdecl
 hkReflect::Detail::ExplicitWrapper<64,hkcdStaticAabbTree::Impl>::func
-          (void *param_1,Type *param_2,int param_3)
+          (void *p,Type *__formal,int num)
 
 {
   undefined1 auVar1 [16];
@@ -1711,9 +1710,9 @@ hkReflect::Detail::ExplicitWrapper<64,hkcdStaticAabbTree::Impl>::func
   longlong lVar3;
   undefined1 auVar4 [16];
   
-  lVar3 = (longlong)param_3;
-  if (0 < param_3) {
-    puVar2 = (undefined4 *)((longlong)param_1 + 0x28);
+  lVar3 = (longlong)num;
+  if (0 < num) {
+    puVar2 = (undefined4 *)((longlong)p + 0x28);
     do {
       if ((undefined8 *)(puVar2 + -10) != (undefined8 *)0x0) {
         *(undefined8 *)(puVar2 + -8) = 0;
@@ -1743,16 +1742,16 @@ hkReflect::Detail::ExplicitWrapper<64,hkcdStaticAabbTree::Impl>::func
 
 void __cdecl
 hkReflect::Detail::ExplicitWrapper<64,hkcdDynamicAabbTree::Impl>::func
-          (void *param_1,Type *param_2,int param_3)
+          (void *p,Type *__formal,int num)
 
 {
   hkMemoryAllocator *phVar1;
   undefined8 *puVar2;
   longlong lVar3;
   
-  if (0 < param_3) {
-    puVar2 = (undefined8 *)((longlong)param_1 + 0x18);
-    lVar3 = (longlong)param_3;
+  if (0 < num) {
+    puVar2 = (undefined8 *)((longlong)p + 0x18);
+    lVar3 = (longlong)num;
     do {
       if (puVar2 + -3 != (undefined8 *)0x0) {
         puVar2[-2] = 0;
@@ -1794,7 +1793,7 @@ hkReflect::Detail::ExplicitWrapper<64,hkcdDynamicAabbTree::Impl>::func
 
 void __cdecl
 hkReflect::Detail::ExplicitWrapper<64,hkcdCompressedAabbCodecs::AabbCodecBase>::func
-          (void *param_1,Type *param_2,int param_3)
+          (void *p,Type *__formal,int num)
 
 {
   return;
@@ -1804,19 +1803,18 @@ hkReflect::Detail::ExplicitWrapper<64,hkcdCompressedAabbCodecs::AabbCodecBase>::
 // 143984D00  func  (<external>/clients/infinityward/2018_2/source/common/base/reflect/impl/hkbuiltinimpl.h:386)
 
 void __cdecl
-hkReflect::Detail::ExplicitWrapper<64,hkcdDynamicAabbTree>::func
-          (void *param_1,Type *param_2,int param_3)
+hkReflect::Detail::ExplicitWrapper<64,hkcdDynamicAabbTree>::func(void *p,Type *__formal,int num)
 
 {
   ulonglong uVar1;
   
-  if (0 < param_3) {
-    uVar1 = (ulonglong)(uint)param_3;
+  if (0 < num) {
+    uVar1 = (ulonglong)(uint)num;
     do {
-      if (param_1 != (hkcdDynamicAabbTree *)0x0) {
-        hkcdDynamicAabbTree::hkcdDynamicAabbTree(param_1);
+      if (p != (hkcdDynamicAabbTree *)0x0) {
+        hkcdDynamicAabbTree::hkcdDynamicAabbTree(p);
       }
-      param_1 = (void *)((longlong)param_1 + 0x20);
+      p = (void *)((longlong)p + 0x20);
       uVar1 = uVar1 - 1;
     } while (uVar1 != 0);
   }
@@ -1829,7 +1827,7 @@ hkReflect::Detail::ExplicitWrapper<64,hkcdDynamicAabbTree>::func
 void __cdecl
 hkReflect::Detail::
 ExplicitWrapper<64,hkcdDynamicTree::DynamicStorage<0,hkcdDynamicTree::AnisotropicMetric,hkcdDynamicTree::CodecRaw<unsigned___int64>_>_>
-::func(void *param_1,Type *param_2,int param_3)
+::func(void *p,Type *__formal,int num)
 
 {
   uint *puVar1;
@@ -1837,9 +1835,9 @@ ExplicitWrapper<64,hkcdDynamicTree::DynamicStorage<0,hkcdDynamicTree::Anisotropi
   uint *puVar2;
   longlong lVar3;
   
-  if (0 < param_3) {
-    puVar2 = (uint *)((longlong)param_1 + 0xc);
-    lVar3 = (longlong)param_3;
+  if (0 < num) {
+    puVar2 = (uint *)((longlong)p + 0xc);
+    lVar3 = (longlong)num;
     do {
       puVar1 = puVar2 + -3;
       if (puVar1 != (uint *)0x0) {
@@ -1871,7 +1869,7 @@ ExplicitWrapper<64,hkcdDynamicTree::DynamicStorage<0,hkcdDynamicTree::Anisotropi
 void __cdecl
 hkReflect::Detail::
 ExplicitWrapper<64,hkcdDynamicTree::DynamicStorage<0,hkcdDynamicTree::AnisotropicMetric,hkcdDynamicTree::CodecRaw<unsigned_int>_>_>
-::func(void *param_1,Type *param_2,int param_3)
+::func(void *p,Type *__formal,int num)
 
 {
   uint *puVar1;
@@ -1879,9 +1877,9 @@ ExplicitWrapper<64,hkcdDynamicTree::DynamicStorage<0,hkcdDynamicTree::Anisotropi
   uint *puVar2;
   longlong lVar3;
   
-  if (0 < param_3) {
-    puVar2 = (uint *)((longlong)param_1 + 0xc);
-    lVar3 = (longlong)param_3;
+  if (0 < num) {
+    puVar2 = (uint *)((longlong)p + 0xc);
+    lVar3 = (longlong)num;
     do {
       puVar1 = puVar2 + -3;
       if (puVar1 != (uint *)0x0) {
@@ -1912,7 +1910,7 @@ ExplicitWrapper<64,hkcdDynamicTree::DynamicStorage<0,hkcdDynamicTree::Anisotropi
 void __cdecl
 hkReflect::Detail::
 ExplicitWrapper<64,hkcdDynamicTree::DynamicStorage<0,hkcdDynamicTree::AnisotropicMetric,hkcdDynamicTree::Codec32>_>
-::func(void *param_1,Type *param_2,int param_3)
+::func(void *p,Type *__formal,int num)
 
 {
   uint *puVar1;
@@ -1920,9 +1918,9 @@ ExplicitWrapper<64,hkcdDynamicTree::DynamicStorage<0,hkcdDynamicTree::Anisotropi
   uint *puVar2;
   longlong lVar3;
   
-  if (0 < param_3) {
-    puVar2 = (uint *)((longlong)param_1 + 0xc);
-    lVar3 = (longlong)param_3;
+  if (0 < num) {
+    puVar2 = (uint *)((longlong)p + 0xc);
+    lVar3 = (longlong)num;
     do {
       puVar1 = puVar2 + -3;
       if (puVar1 != (uint *)0x0) {
@@ -1953,7 +1951,7 @@ ExplicitWrapper<64,hkcdDynamicTree::DynamicStorage<0,hkcdDynamicTree::Anisotropi
 void __cdecl
 hkReflect::Detail::
 ExplicitWrapper<64,hkcdDynamicTree::DynamicStorage<0,hkcdDynamicTree::AnisotropicMetric,hkcdDynamicTree::CodecInt16>_>
-::func(void *param_1,Type *param_2,int param_3)
+::func(void *p,Type *__formal,int num)
 
 {
   uint *puVar1;
@@ -1961,9 +1959,9 @@ ExplicitWrapper<64,hkcdDynamicTree::DynamicStorage<0,hkcdDynamicTree::Anisotropi
   uint *puVar2;
   longlong lVar3;
   
-  if (0 < param_3) {
-    puVar2 = (uint *)((longlong)param_1 + 0xc);
-    lVar3 = (longlong)param_3;
+  if (0 < num) {
+    puVar2 = (uint *)((longlong)p + 0xc);
+    lVar3 = (longlong)num;
     do {
       puVar1 = puVar2 + -3;
       if (puVar1 != (uint *)0x0) {
@@ -1992,7 +1990,7 @@ ExplicitWrapper<64,hkcdDynamicTree::DynamicStorage<0,hkcdDynamicTree::Anisotropi
 // 143985770  func  (<external>/clients/infinityward/2018_2/source/common/base/reflect/impl/hkbuiltinimpl.h:386)
 
 void __cdecl
-hkReflect::Detail::ExplicitWrapper<64,hkcdFourAabb>::func(void *param_1,Type *param_2,int param_3)
+hkReflect::Detail::ExplicitWrapper<64,hkcdFourAabb>::func(void *p,Type *__formal,int num)
 
 {
   return;
@@ -2003,25 +2001,25 @@ hkReflect::Detail::ExplicitWrapper<64,hkcdFourAabb>::func(void *param_1,Type *pa
 
 void __cdecl
 hkReflect::Detail::ExplicitWrapper<128,hkRefPtr<hkcdDynamicAabbTree::Impl>_>::func
-          (void *param_1,void *param_2,Type *param_3,int param_4)
+          (void *target,void *source,Type *__formal,int num)
 
 {
   hkReferencedObject *this;
   longlong lVar1;
   longlong lVar2;
   
-  if (0 < param_4) {
-    lVar2 = (longlong)param_4;
-    lVar1 = (longlong)param_2 - (longlong)param_1;
+  if (0 < num) {
+    lVar2 = (longlong)num;
+    lVar1 = (longlong)source - (longlong)target;
     do {
-      if (param_1 != (undefined8 *)0x0) {
-        this = *(hkReferencedObject **)(lVar1 + (longlong)param_1);
-        *(hkReferencedObject **)param_1 = this;
+      if (target != (undefined8 *)0x0) {
+        this = *(hkReferencedObject **)(lVar1 + (longlong)target);
+        *(hkReferencedObject **)target = this;
         if (this != (hkReferencedObject *)0x0) {
           hkReferencedObject::addReference(this);
         }
       }
-      param_1 = (void *)((longlong)param_1 + 8);
+      target = (void *)((longlong)target + 8);
       lVar2 = lVar2 + -1;
     } while (lVar2 != 0);
   }
@@ -2033,25 +2031,25 @@ hkReflect::Detail::ExplicitWrapper<128,hkRefPtr<hkcdDynamicAabbTree::Impl>_>::fu
 
 void __cdecl
 hkReflect::Detail::ExplicitWrapper<128,hkRefPtr<hkcdStaticAabbTree::Impl>_>::func
-          (void *param_1,void *param_2,Type *param_3,int param_4)
+          (void *target,void *source,Type *__formal,int num)
 
 {
   hkReferencedObject *this;
   longlong lVar1;
   longlong lVar2;
   
-  if (0 < param_4) {
-    lVar2 = (longlong)param_4;
-    lVar1 = (longlong)param_2 - (longlong)param_1;
+  if (0 < num) {
+    lVar2 = (longlong)num;
+    lVar1 = (longlong)source - (longlong)target;
     do {
-      if (param_1 != (undefined8 *)0x0) {
-        this = *(hkReferencedObject **)(lVar1 + (longlong)param_1);
-        *(hkReferencedObject **)param_1 = this;
+      if (target != (undefined8 *)0x0) {
+        this = *(hkReferencedObject **)(lVar1 + (longlong)target);
+        *(hkReferencedObject **)target = this;
         if (this != (hkReferencedObject *)0x0) {
           hkReferencedObject::addReference(this);
         }
       }
-      param_1 = (void *)((longlong)param_1 + 8);
+      target = (void *)((longlong)target + 8);
       lVar2 = lVar2 + -1;
     } while (lVar2 != 0);
   }
@@ -2063,21 +2061,21 @@ hkReflect::Detail::ExplicitWrapper<128,hkRefPtr<hkcdStaticAabbTree::Impl>_>::fun
 
 void __cdecl
 hkReflect::Detail::ExplicitWrapper<128,hkcdDynamicAabbTree>::func
-          (void *param_1,void *param_2,Type *param_3,int param_4)
+          (void *target,void *source,Type *__formal,int num)
 
 {
   longlong lVar1;
   ulonglong uVar2;
   
-  if (0 < param_4) {
-    lVar1 = (longlong)param_2 - (longlong)param_1;
-    uVar2 = (ulonglong)(uint)param_4;
+  if (0 < num) {
+    lVar1 = (longlong)source - (longlong)target;
+    uVar2 = (ulonglong)(uint)num;
     do {
-      if (param_1 != (hkcdDynamicAabbTree *)0x0) {
+      if (target != (hkcdDynamicAabbTree *)0x0) {
         hkcdDynamicAabbTree::hkcdDynamicAabbTree
-                  (param_1,(hkcdDynamicAabbTree *)(lVar1 + (longlong)param_1));
+                  (target,(hkcdDynamicAabbTree *)(lVar1 + (longlong)target));
       }
-      param_1 = (void *)((longlong)param_1 + 0x20);
+      target = (void *)((longlong)target + 0x20);
       uVar2 = uVar2 - 1;
     } while (uVar2 != 0);
   }
@@ -2090,7 +2088,7 @@ hkReflect::Detail::ExplicitWrapper<128,hkcdDynamicAabbTree>::func
 void __cdecl
 hkReflect::Detail::
 ExplicitWrapper<128,hkcdDynamicTree::DynamicStorage<0,hkcdDynamicTree::AnisotropicMetric,hkcdDynamicTree::CodecRaw<unsigned___int64>_>_>
-::func(void *param_1,void *param_2,Type *param_3,int param_4)
+::func(void *target,void *source,Type *__formal,int num)
 
 {
   undefined8 *puVar1;
@@ -2107,10 +2105,10 @@ ExplicitWrapper<128,hkcdDynamicTree::DynamicStorage<0,hkcdDynamicTree::Anisotrop
   longlong lVar11;
   int local_res20 [2];
   
-  if (0 < param_4) {
-    puVar8 = (undefined8 *)((longlong)param_1 + 0x10);
-    lVar11 = (longlong)param_2 - (longlong)param_1;
-    lVar10 = (longlong)param_4;
+  if (0 < num) {
+    puVar8 = (undefined8 *)((longlong)target + 0x10);
+    lVar11 = (longlong)source - (longlong)target;
+    lVar10 = (longlong)num;
     do {
       puVar6 = puVar8 + -2;
       if (puVar6 != (undefined8 *)0x0) {
@@ -2166,7 +2164,7 @@ ExplicitWrapper<128,hkcdDynamicTree::DynamicStorage<0,hkcdDynamicTree::Anisotrop
 void __cdecl
 hkReflect::Detail::
 ExplicitWrapper<128,hkcdDynamicTree::DynamicStorage<0,hkcdDynamicTree::AnisotropicMetric,hkcdDynamicTree::CodecRaw<unsigned_int>_>_>
-::func(void *param_1,void *param_2,Type *param_3,int param_4)
+::func(void *target,void *source,Type *__formal,int num)
 
 {
   undefined8 *puVar1;
@@ -2183,10 +2181,10 @@ ExplicitWrapper<128,hkcdDynamicTree::DynamicStorage<0,hkcdDynamicTree::Anisotrop
   longlong lVar11;
   int local_res20 [2];
   
-  if (0 < param_4) {
-    puVar8 = (undefined4 *)((longlong)param_1 + 0x10);
-    lVar11 = (longlong)param_2 - (longlong)param_1;
-    lVar10 = (longlong)param_4;
+  if (0 < num) {
+    puVar8 = (undefined4 *)((longlong)target + 0x10);
+    lVar11 = (longlong)source - (longlong)target;
+    lVar10 = (longlong)num;
     do {
       puVar6 = (undefined8 *)(puVar8 + -4);
       if (puVar6 != (undefined8 *)0x0) {
@@ -2243,7 +2241,7 @@ ExplicitWrapper<128,hkcdDynamicTree::DynamicStorage<0,hkcdDynamicTree::Anisotrop
 void __cdecl
 hkReflect::Detail::
 ExplicitWrapper<128,hkcdDynamicTree::DynamicStorage<0,hkcdDynamicTree::AnisotropicMetric,hkcdDynamicTree::Codec32>_>
-::func(void *param_1,void *param_2,Type *param_3,int param_4)
+::func(void *target,void *source,Type *__formal,int num)
 
 {
   undefined8 *puVar1;
@@ -2260,10 +2258,10 @@ ExplicitWrapper<128,hkcdDynamicTree::DynamicStorage<0,hkcdDynamicTree::Anisotrop
   longlong lVar11;
   int local_res20 [2];
   
-  if (0 < param_4) {
-    puVar8 = (undefined2 *)((longlong)param_1 + 0x10);
-    lVar11 = (longlong)param_2 - (longlong)param_1;
-    lVar10 = (longlong)param_4;
+  if (0 < num) {
+    puVar8 = (undefined2 *)((longlong)target + 0x10);
+    lVar11 = (longlong)source - (longlong)target;
+    lVar10 = (longlong)num;
     do {
       puVar6 = (undefined8 *)(puVar8 + -8);
       if (puVar6 != (undefined8 *)0x0) {
@@ -2317,7 +2315,7 @@ ExplicitWrapper<128,hkcdDynamicTree::DynamicStorage<0,hkcdDynamicTree::Anisotrop
 void __cdecl
 hkReflect::Detail::
 ExplicitWrapper<128,hkcdDynamicTree::DynamicStorage<0,hkcdDynamicTree::AnisotropicMetric,hkcdDynamicTree::CodecInt16>_>
-::func(void *param_1,void *param_2,Type *param_3,int param_4)
+::func(void *target,void *source,Type *__formal,int num)
 
 {
   undefined8 *puVar1;
@@ -2335,10 +2333,10 @@ ExplicitWrapper<128,hkcdDynamicTree::DynamicStorage<0,hkcdDynamicTree::Anisotrop
   longlong lVar12;
   int local_res20 [2];
   
-  if (0 < param_4) {
-    puVar9 = (undefined4 *)((longlong)param_1 + 0x10);
-    lVar12 = (longlong)param_2 - (longlong)param_1;
-    lVar11 = (longlong)param_4;
+  if (0 < num) {
+    puVar9 = (undefined4 *)((longlong)target + 0x10);
+    lVar12 = (longlong)source - (longlong)target;
+    lVar11 = (longlong)num;
     do {
       puVar1 = (undefined8 *)(puVar9 + -4);
       if (puVar1 != (undefined8 *)0x0) {
@@ -2390,7 +2388,7 @@ ExplicitWrapper<128,hkcdDynamicTree::DynamicStorage<0,hkcdDynamicTree::Anisotrop
 
 void __cdecl
 hkReflect::Detail::ExplicitWrapper<128,hkcdFourAabb>::func
-          (void *param_1,void *param_2,Type *param_3,int param_4)
+          (void *target,void *source,Type *__formal,int num)
 
 {
   undefined8 *puVar1;
@@ -2399,10 +2397,10 @@ hkReflect::Detail::ExplicitWrapper<128,hkcdFourAabb>::func
   longlong lVar4;
   longlong lVar5;
   
-  lVar5 = (longlong)param_4;
-  if (0 < param_4) {
-    puVar3 = (undefined8 *)((longlong)param_1 + 0x10);
-    lVar4 = (longlong)param_2 - (longlong)param_1;
+  lVar5 = (longlong)num;
+  if (0 < num) {
+    puVar3 = (undefined8 *)((longlong)target + 0x10);
+    lVar4 = (longlong)source - (longlong)target;
     do {
       if (puVar3 + -2 != (undefined8 *)0x0) {
         puVar1 = (undefined8 *)(lVar4 + -0x10 + (longlong)puVar3);
@@ -2441,7 +2439,7 @@ hkReflect::Detail::ExplicitWrapper<128,hkcdFourAabb>::func
 
 void __cdecl
 hkReflect::Detail::ReflectConstructionWrapper<hkcdDynamicTree::BalanceMetric>::func
-          (void *param_1,Type *param_2,int param_3)
+          (void *p,Type *__formal,int num)
 
 {
   return;
@@ -2452,19 +2450,19 @@ hkReflect::Detail::ReflectConstructionWrapper<hkcdDynamicTree::BalanceMetric>::f
 
 void __cdecl
 hkReflect::Detail::ReflectConstructionWrapper<hkcdDefaultStaticMeshTree>::func
-          (void *param_1,Type *param_2,int param_3)
+          (void *p,Type *__formal,int num)
 
 {
   ulonglong uVar1;
   BypassCtorFlag local_res18;
   
-  if (0 < param_3) {
-    uVar1 = (ulonglong)(uint)param_3;
+  if (0 < num) {
+    uVar1 = (ulonglong)(uint)num;
     do {
-      if (param_1 != (hkcdDefaultStaticMeshTree *)0x0) {
-        hkcdDefaultStaticMeshTree::hkcdDefaultStaticMeshTree(param_1,local_res18);
+      if (p != (hkcdDefaultStaticMeshTree *)0x0) {
+        hkcdDefaultStaticMeshTree::hkcdDefaultStaticMeshTree(p,local_res18);
       }
-      param_1 = (void *)((longlong)param_1 + 0xa0);
+      p = (void *)((longlong)p + 0xa0);
       uVar1 = uVar1 - 1;
     } while (uVar1 != 0);
   }
@@ -2476,19 +2474,19 @@ hkReflect::Detail::ReflectConstructionWrapper<hkcdDefaultStaticMeshTree>::func
 
 void __cdecl
 hkReflect::Detail::ReflectConstructionWrapper<hkcdStaticAabbTree::Impl>::func
-          (void *param_1,Type *param_2,int param_3)
+          (void *p,Type *__formal,int num)
 
 {
   ulonglong uVar1;
   BypassCtorFlag local_res18;
   
-  if (0 < param_3) {
-    uVar1 = (ulonglong)(uint)param_3;
+  if (0 < num) {
+    uVar1 = (ulonglong)(uint)num;
     do {
-      if (param_1 != (Impl *)0x0) {
-        hkcdStaticAabbTree::Impl::Impl(param_1,local_res18);
+      if (p != (Impl *)0x0) {
+        hkcdStaticAabbTree::Impl::Impl(p,local_res18);
       }
-      param_1 = (void *)((longlong)param_1 + 0x50);
+      p = (void *)((longlong)p + 0x50);
       uVar1 = uVar1 - 1;
     } while (uVar1 != 0);
   }
@@ -2500,19 +2498,19 @@ hkReflect::Detail::ReflectConstructionWrapper<hkcdStaticAabbTree::Impl>::func
 
 void __cdecl
 hkReflect::Detail::ReflectConstructionWrapper<hkcdDynamicAabbTree::Impl>::func
-          (void *param_1,Type *param_2,int param_3)
+          (void *p,Type *__formal,int num)
 
 {
   ulonglong uVar1;
   BypassCtorFlag local_res18;
   
-  if (0 < param_3) {
-    uVar1 = (ulonglong)(uint)param_3;
+  if (0 < num) {
+    uVar1 = (ulonglong)(uint)num;
     do {
-      if (param_1 != (Impl *)0x0) {
-        hkcdDynamicAabbTree::Impl::Impl(param_1,local_res18);
+      if (p != (Impl *)0x0) {
+        hkcdDynamicAabbTree::Impl::Impl(p,local_res18);
       }
-      param_1 = (void *)((longlong)param_1 + 0x40);
+      p = (void *)((longlong)p + 0x40);
       uVar1 = uVar1 - 1;
     } while (uVar1 != 0);
   }
@@ -2524,19 +2522,19 @@ hkReflect::Detail::ReflectConstructionWrapper<hkcdDynamicAabbTree::Impl>::func
 
 void __cdecl
 hkReflect::Detail::ReflectConstructionWrapper<hkcdDynamicAabbTree>::func
-          (void *param_1,Type *param_2,int param_3)
+          (void *p,Type *__formal,int num)
 
 {
   ulonglong uVar1;
   BypassCtorFlag local_res18;
   
-  if (0 < param_3) {
-    uVar1 = (ulonglong)(uint)param_3;
+  if (0 < num) {
+    uVar1 = (ulonglong)(uint)num;
     do {
-      if (param_1 != (hkcdDynamicAabbTree *)0x0) {
-        hkcdDynamicAabbTree::hkcdDynamicAabbTree(param_1,local_res18);
+      if (p != (hkcdDynamicAabbTree *)0x0) {
+        hkcdDynamicAabbTree::hkcdDynamicAabbTree(p,local_res18);
       }
-      param_1 = (void *)((longlong)param_1 + 0x20);
+      p = (void *)((longlong)p + 0x20);
       uVar1 = uVar1 - 1;
     } while (uVar1 != 0);
   }
@@ -2548,16 +2546,16 @@ hkReflect::Detail::ReflectConstructionWrapper<hkcdDynamicAabbTree>::func
 
 void __cdecl
 hkReflect::Detail::ExplicitWrapper<512,hkRefPtr<hkcdDynamicAabbTree::Impl>_>::func
-          (void *param_1,Type *param_2,int param_3)
+          (void *p,Type *__formal,int num)
 
 {
   hkReferencedObject *this;
   longlong lVar1;
   
-  lVar1 = (longlong)(param_3 + -1);
-  if (-1 < param_3 + -1) {
+  lVar1 = (longlong)(num + -1);
+  if (-1 < num + -1) {
     do {
-      this = *(hkReferencedObject **)((longlong)param_1 + lVar1 * 8);
+      this = *(hkReferencedObject **)((longlong)p + lVar1 * 8);
       if (this != (hkReferencedObject *)0x0) {
         hkReferencedObject::removeReference(this);
       }
@@ -2572,16 +2570,16 @@ hkReflect::Detail::ExplicitWrapper<512,hkRefPtr<hkcdDynamicAabbTree::Impl>_>::fu
 
 void __cdecl
 hkReflect::Detail::ExplicitWrapper<512,hkRefPtr<hkcdStaticAabbTree::Impl>_>::func
-          (void *param_1,Type *param_2,int param_3)
+          (void *p,Type *__formal,int num)
 
 {
   hkReferencedObject *this;
   longlong lVar1;
   
-  lVar1 = (longlong)(param_3 + -1);
-  if (-1 < param_3 + -1) {
+  lVar1 = (longlong)(num + -1);
+  if (-1 < num + -1) {
     do {
-      this = *(hkReferencedObject **)((longlong)param_1 + lVar1 * 8);
+      this = *(hkReferencedObject **)((longlong)p + lVar1 * 8);
       if (this != (hkReferencedObject *)0x0) {
         hkReferencedObject::removeReference(this);
       }
@@ -2595,17 +2593,16 @@ hkReflect::Detail::ExplicitWrapper<512,hkRefPtr<hkcdStaticAabbTree::Impl>_>::fun
 // 143984920  func  (<external>/clients/infinityward/2018_2/source/common/base/reflect/impl/hkbuiltinimpl.h:423)
 
 void __cdecl
-hkReflect::Detail::ExplicitWrapper<512,hkcdStaticAabbTree>::func
-          (void *param_1,Type *param_2,int param_3)
+hkReflect::Detail::ExplicitWrapper<512,hkcdStaticAabbTree>::func(void *p,Type *__formal,int num)
 
 {
   int iVar1;
   longlong *plVar2;
   longlong *plVar3;
   
-  iVar1 = param_3 + -1;
+  iVar1 = num + -1;
   if (-1 < iVar1) {
-    plVar2 = (longlong *)((longlong)iVar1 * 0x20 + (longlong)param_1);
+    plVar2 = (longlong *)((longlong)iVar1 * 0x20 + (longlong)p);
     plVar3 = plVar2;
     do {
       (**(code **)(*plVar3 + 8))(plVar2,0);
@@ -2622,16 +2619,16 @@ hkReflect::Detail::ExplicitWrapper<512,hkcdStaticAabbTree>::func
 
 void __cdecl
 hkReflect::Detail::ExplicitWrapper<512,hkcdStaticAabbTree::Impl>::func
-          (void *param_1,Type *param_2,int param_3)
+          (void *p,Type *__formal,int num)
 
 {
   int iVar1;
   longlong *plVar2;
   longlong *plVar3;
   
-  iVar1 = param_3 + -1;
+  iVar1 = num + -1;
   if (-1 < iVar1) {
-    plVar2 = (longlong *)((longlong)iVar1 * 0x50 + (longlong)param_1);
+    plVar2 = (longlong *)((longlong)iVar1 * 0x50 + (longlong)p);
     plVar3 = plVar2;
     do {
       (**(code **)(*plVar3 + 8))(plVar2,0);
@@ -2648,16 +2645,16 @@ hkReflect::Detail::ExplicitWrapper<512,hkcdStaticAabbTree::Impl>::func
 
 void __cdecl
 hkReflect::Detail::ExplicitWrapper<512,hkcdDynamicAabbTree::Impl>::func
-          (void *param_1,Type *param_2,int param_3)
+          (void *p,Type *__formal,int num)
 
 {
   int iVar1;
   longlong *plVar2;
   longlong *plVar3;
   
-  iVar1 = param_3 + -1;
+  iVar1 = num + -1;
   if (-1 < iVar1) {
-    plVar2 = (longlong *)((longlong)iVar1 * 0x40 + (longlong)param_1);
+    plVar2 = (longlong *)((longlong)iVar1 * 0x40 + (longlong)p);
     plVar3 = plVar2;
     do {
       (**(code **)(*plVar3 + 8))(plVar2,0);
@@ -2673,17 +2670,16 @@ hkReflect::Detail::ExplicitWrapper<512,hkcdDynamicAabbTree::Impl>::func
 // 143984DB0  func  (<external>/clients/infinityward/2018_2/source/common/base/reflect/impl/hkbuiltinimpl.h:423)
 
 void __cdecl
-hkReflect::Detail::ExplicitWrapper<512,hkcdDynamicAabbTree>::func
-          (void *param_1,Type *param_2,int param_3)
+hkReflect::Detail::ExplicitWrapper<512,hkcdDynamicAabbTree>::func(void *p,Type *__formal,int num)
 
 {
   int iVar1;
   longlong *plVar2;
   longlong *plVar3;
   
-  iVar1 = param_3 + -1;
+  iVar1 = num + -1;
   if (-1 < iVar1) {
-    plVar2 = (longlong *)((longlong)iVar1 * 0x20 + (longlong)param_1);
+    plVar2 = (longlong *)((longlong)iVar1 * 0x20 + (longlong)p);
     plVar3 = plVar2;
     do {
       (**(code **)(*plVar3 + 8))(plVar2,0);
@@ -2700,26 +2696,26 @@ hkReflect::Detail::ExplicitWrapper<512,hkcdDynamicAabbTree>::func
 
 void __cdecl
 hkReflect::Detail::ExplicitWrapper<1024,hkRefPtr<hkcdDynamicAabbTree::Impl>_>::func
-          (void *param_1,void *param_2,Type *param_3,int param_4)
+          (void *target,void *source,Type *__formal,int num)
 
 {
   hkReferencedObject *this;
   longlong lVar1;
   longlong lVar2;
   
-  if (0 < param_4) {
-    lVar2 = (longlong)param_4;
-    lVar1 = (longlong)param_2 - (longlong)param_1;
+  if (0 < num) {
+    lVar2 = (longlong)num;
+    lVar1 = (longlong)source - (longlong)target;
     do {
-      this = *(hkReferencedObject **)(lVar1 + (longlong)param_1);
+      this = *(hkReferencedObject **)(lVar1 + (longlong)target);
       if (this != (hkReferencedObject *)0x0) {
         hkReferencedObject::addReference(this);
       }
-      if (*(hkReferencedObject **)param_1 != (hkReferencedObject *)0x0) {
-        hkReferencedObject::removeReference(*(hkReferencedObject **)param_1);
+      if (*(hkReferencedObject **)target != (hkReferencedObject *)0x0) {
+        hkReferencedObject::removeReference(*(hkReferencedObject **)target);
       }
-      *(undefined8 *)param_1 = *(undefined8 *)(lVar1 + (longlong)param_1);
-      param_1 = (void *)((longlong)param_1 + 8);
+      *(undefined8 *)target = *(undefined8 *)(lVar1 + (longlong)target);
+      target = (void *)((longlong)target + 8);
       lVar2 = lVar2 + -1;
     } while (lVar2 != 0);
   }
@@ -2731,26 +2727,26 @@ hkReflect::Detail::ExplicitWrapper<1024,hkRefPtr<hkcdDynamicAabbTree::Impl>_>::f
 
 void __cdecl
 hkReflect::Detail::ExplicitWrapper<1024,hkRefPtr<hkcdStaticAabbTree::Impl>_>::func
-          (void *param_1,void *param_2,Type *param_3,int param_4)
+          (void *target,void *source,Type *__formal,int num)
 
 {
   hkReferencedObject *this;
   longlong lVar1;
   longlong lVar2;
   
-  if (0 < param_4) {
-    lVar2 = (longlong)param_4;
-    lVar1 = (longlong)param_2 - (longlong)param_1;
+  if (0 < num) {
+    lVar2 = (longlong)num;
+    lVar1 = (longlong)source - (longlong)target;
     do {
-      this = *(hkReferencedObject **)(lVar1 + (longlong)param_1);
+      this = *(hkReferencedObject **)(lVar1 + (longlong)target);
       if (this != (hkReferencedObject *)0x0) {
         hkReferencedObject::addReference(this);
       }
-      if (*(hkReferencedObject **)param_1 != (hkReferencedObject *)0x0) {
-        hkReferencedObject::removeReference(*(hkReferencedObject **)param_1);
+      if (*(hkReferencedObject **)target != (hkReferencedObject *)0x0) {
+        hkReferencedObject::removeReference(*(hkReferencedObject **)target);
       }
-      *(undefined8 *)param_1 = *(undefined8 *)(lVar1 + (longlong)param_1);
-      param_1 = (void *)((longlong)param_1 + 8);
+      *(undefined8 *)target = *(undefined8 *)(lVar1 + (longlong)target);
+      target = (void *)((longlong)target + 8);
       lVar2 = lVar2 + -1;
     } while (lVar2 != 0);
   }
@@ -2762,18 +2758,18 @@ hkReflect::Detail::ExplicitWrapper<1024,hkRefPtr<hkcdStaticAabbTree::Impl>_>::fu
 
 void __cdecl
 hkReflect::Detail::ExplicitWrapper<1024,hkcdDynamicAabbTree>::func
-          (void *param_1,void *param_2,Type *param_3,int param_4)
+          (void *target,void *source,Type *__formal,int num)
 
 {
   longlong lVar1;
   ulonglong uVar2;
   
-  if (0 < param_4) {
-    lVar1 = (longlong)param_2 - (longlong)param_1;
-    uVar2 = (ulonglong)(uint)param_4;
+  if (0 < num) {
+    lVar1 = (longlong)source - (longlong)target;
+    uVar2 = (ulonglong)(uint)num;
     do {
-      hkcdDynamicAabbTree::operator=(param_1,(hkcdDynamicAabbTree *)(lVar1 + (longlong)param_1));
-      param_1 = (void *)((longlong)param_1 + 0x20);
+      hkcdDynamicAabbTree::operator=(target,(hkcdDynamicAabbTree *)(lVar1 + (longlong)target));
+      target = (void *)((longlong)target + 0x20);
       uVar2 = uVar2 - 1;
     } while (uVar2 != 0);
   }
@@ -3085,7 +3081,7 @@ hkArray<unsigned___int64,hkContainerHeapAllocator>::reflectValidate
 void __cdecl
 hkReflect::Tracker::
 hkArrayHandler<hkcdDynamicTree::CodecRaw<unsigned___int64>,hkContainerHeapAllocator>::func
-          (Var *param_1,hkMemoryTrackerSnapshot *param_2)
+          (Var *var,hkMemoryTrackerSnapshot *snapshot)
 
 {
   return;
@@ -3096,7 +3092,7 @@ hkArrayHandler<hkcdDynamicTree::CodecRaw<unsigned___int64>,hkContainerHeapAlloca
 
 void __cdecl
 hkReflect::Tracker::hkArrayHandler<hkcdDynamicTree::CodecRaw<unsigned_int>,hkContainerHeapAllocator>
-::func(Var *param_1,hkMemoryTrackerSnapshot *param_2)
+::func(Var *var,hkMemoryTrackerSnapshot *snapshot)
 
 {
   return;
@@ -3108,7 +3104,7 @@ hkReflect::Tracker::hkArrayHandler<hkcdDynamicTree::CodecRaw<unsigned_int>,hkCon
 void __cdecl
 hkReflect::Tracker::
 hkArrayHandler<hkcdDefaultStaticMeshTree::PrimitiveDataRun,hkContainerHeapAllocator>::func
-          (Var *param_1,hkMemoryTrackerSnapshot *param_2)
+          (Var *var,hkMemoryTrackerSnapshot *snapshot)
 
 {
   return;
@@ -3120,7 +3116,7 @@ hkArrayHandler<hkcdDefaultStaticMeshTree::PrimitiveDataRun,hkContainerHeapAlloca
 void __cdecl
 hkReflect::Tracker::
 hkArrayHandler<hkReflect::Typedef::hkcdDynamicTree_CodecRawUlong,hkContainerHeapAllocator>::func
-          (Var *param_1,hkMemoryTrackerSnapshot *param_2)
+          (Var *var,hkMemoryTrackerSnapshot *snapshot)
 
 {
   return;
@@ -3132,7 +3128,7 @@ hkArrayHandler<hkReflect::Typedef::hkcdDynamicTree_CodecRawUlong,hkContainerHeap
 void __cdecl
 hkReflect::Tracker::
 hkArrayHandler<hkReflect::Typedef::hkcdDynamicTree_CodecRawUint,hkContainerHeapAllocator>::func
-          (Var *param_1,hkMemoryTrackerSnapshot *param_2)
+          (Var *var,hkMemoryTrackerSnapshot *snapshot)
 
 {
   return;
@@ -3143,7 +3139,7 @@ hkArrayHandler<hkReflect::Typedef::hkcdDynamicTree_CodecRawUint,hkContainerHeapA
 
 void __cdecl
 hkReflect::Tracker::hkArrayHandler<hkcdDynamicTree::Codec32,hkContainerHeapAllocator>::func
-          (Var *param_1,hkMemoryTrackerSnapshot *param_2)
+          (Var *var,hkMemoryTrackerSnapshot *snapshot)
 
 {
   return;
@@ -3154,7 +3150,7 @@ hkReflect::Tracker::hkArrayHandler<hkcdDynamicTree::Codec32,hkContainerHeapAlloc
 
 void __cdecl
 hkReflect::Tracker::hkArrayHandler<hkcdDynamicTree::CodecInt16,hkContainerHeapAllocator>::func
-          (Var *param_1,hkMemoryTrackerSnapshot *param_2)
+          (Var *var,hkMemoryTrackerSnapshot *snapshot)
 
 {
   return;

@@ -2,14 +2,14 @@
 
 // 1413EF230  Init  (qcommon/net_listener_ms.cpp:13)
 
-bool __thiscall NetListener::Init(NetListener *this,ulong64 param_1)
+bool __thiscall NetListener::Init(NetListener *this,ulong64 socket)
 
 {
   int iVar1;
   
   Sys_CreateEvent(0,0,&this->m_sendEvent);
   Sys_CreateEvent(0,0,&this->m_recvEvent);
-  iVar1 = WSAEventSelect(param_1,this->m_recvEvent,1);
+  iVar1 = WSAEventSelect(socket,this->m_recvEvent,1);
   if (iVar1 != 0) {
     Ordinal_111();
     Com_Printf(0x19,"WSAEventSelect failed with %d\n");
@@ -34,10 +34,10 @@ void __thiscall NetListener::Destroy(NetListener *this)
 
 // 1413EF2F0  Signal  (qcommon/net_listener_ms.cpp:51)
 
-void __thiscall NetListener::Signal(NetListener *this,NetEvent param_1)
+void __thiscall NetListener::Signal(NetListener *this,NetEvent event)
 
 {
-  if (param_1 != SEND) {
+  if (event != SEND) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_listener_ms.cpp",0x36,
                        ASSERT_TYPE_ASSERT,"(event == NetEvent::SEND)","%s");
@@ -50,7 +50,7 @@ void __thiscall NetListener::Signal(NetListener *this,NetEvent param_1)
 
 // 1413EF360  Wait  (qcommon/net_listener_ms.cpp:62)
 
-uint __thiscall NetListener::Wait(NetListener *this,int param_1)
+uint __thiscall NetListener::Wait(NetListener *this,int timeout)
 
 {
   DWORD DVar1;
@@ -59,7 +59,7 @@ uint __thiscall NetListener::Wait(NetListener *this,int param_1)
   
   local_18 = this->m_recvEvent;
   local_10 = this->m_sendEvent;
-  DVar1 = WaitForMultipleObjects(2,&local_18,0,param_1);
+  DVar1 = WaitForMultipleObjects(2,&local_18,0,timeout);
   if (DVar1 == 0) {
     this->m_events = this->m_events | 2;
   }
@@ -93,10 +93,10 @@ LAB_1413ef3f2:
 
 // 1413EF1E0  Consume  (qcommon/net_listener_ms.cpp:101)
 
-void __thiscall NetListener::Consume(NetListener *this,NetEvent param_1)
+void __thiscall NetListener::Consume(NetListener *this,NetEvent event)
 
 {
-  this->m_events = this->m_events & ~(uint)param_1;
+  this->m_events = this->m_events & ~(uint)event;
   return;
 }
 
@@ -112,7 +112,7 @@ bool __thiscall NetListener::HasEvents(NetListener *this)
 
 // 1413EF1D0  NOWARN_UNUSED_VARIABLE<enum_NetEvent>  (universal/com_types.h:171)
 
-void __cdecl NOWARN_UNUSED_VARIABLE<enum_NetEvent>(NetEvent *param_1)
+void __cdecl NOWARN_UNUSED_VARIABLE<enum_NetEvent>(NetEvent *__formal)
 
 {
   return;

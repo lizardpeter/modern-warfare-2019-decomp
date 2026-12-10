@@ -167,11 +167,11 @@ PacketStream<NetPacket,1288,65536,0>::Flush(PacketStream<NetPacket,1288,65536,0>
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 
-void __cdecl NET_Start(NetConfig *param_1,NetEventListener *param_2)
+void __cdecl NET_Start(NetConfig *config,NetEventListener *listener)
 
 {
-  s_statics.config = *param_1;
-  NetInit::Start(&s_statics.init,param_2,(bdSocketRouterListener *)&s_statics.routerListener);
+  s_statics.config = *config;
+  NetInit::Start(&s_statics.init,listener,(bdSocketRouterListener *)&s_statics.routerListener);
   return;
 }
 
@@ -195,10 +195,10 @@ void __cdecl NET_Stop(void)
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 
-void __cdecl NET_Configure(NetConfig *param_1)
+void __cdecl NET_Configure(NetConfig *config)
 
 {
-  s_statics.config = *param_1;
+  s_statics.config = *config;
   return;
 }
 
@@ -352,8 +352,7 @@ bool __cdecl NET_IsLocalAddressResolved(void)
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 
-int __cdecl
-NET_SendTo(void *param_1,int param_2,netadr_t *param_3,uint param_4,NetPingInfo *param_5)
+int __cdecl NET_SendTo(void *data,int length,netadr_t *to,uint flags,NetPingInfo *info)
 
 {
   longlong *plVar1;
@@ -375,7 +374,7 @@ NET_SendTo(void *param_1,int param_2,netadr_t *param_3,uint param_4,NetPingInfo 
   
   local_68 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStackY_e8;
-  pNVar4 = NetEndpointBuffer::Get(&s_statics.endpoints,param_3->addrHandleIndex);
+  pNVar4 = NetEndpointBuffer::Get(&s_statics.endpoints,to->addrHandleIndex);
   pNVar5 = NetEndpoint::GetAddress(pNVar4);
   pbVar6 = NetAddress::GetHandle(pNVar5);
   local_b8.m_ptr = pbVar6->m_ptr;
@@ -388,9 +387,9 @@ NET_SendTo(void *param_1,int param_2,netadr_t *param_3,uint param_4,NetPingInfo 
   if (bVar3) {
     bVar3 = NetEndpoint::IsConnected(pNVar4);
     if (bVar3) {
-      param_5->initialized = true;
+      info->initialized = true;
       uVar7 = NetPing::Timestamp();
-      param_5->netTicks = uVar7;
+      info->netTicks = uVar7;
       NetEndpoint::OnSend(pNVar4);
       local_b0 = ((local_b8.m_ptr)->m_endpoint).m_ca.m_ptr;
       if (local_b0 != (bdCommonAddr *)0x0) {
@@ -412,7 +411,7 @@ NET_SendTo(void *param_1,int param_2,netadr_t *param_3,uint param_4,NetPingInfo 
       }
       if (bVar3 == false) {
         bVar3 = Sys_IsMainThread();
-        if ((!bVar3) && ((param_4 & 1) != 0)) {
+        if ((!bVar3) && ((flags & 1) != 0)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_main.cpp",199,
                              ASSERT_TYPE_ASSERT,
@@ -428,55 +427,54 @@ NET_SendTo(void *param_1,int param_2,netadr_t *param_3,uint param_4,NetPingInfo 
         }
         pNVar5 = NetEndpoint::GetAddress(pNVar4);
         bVar3 = NetAddress::IsBacklog(pNVar5);
-        if ((bVar3) && ((param_4 & 1) != 0)) {
+        if ((bVar3) && ((flags & 1) != 0)) {
           pNVar4 = NetBacklog::Graveyard
-                             (&s_statics.backlog,param_3->addrHandleIndex,&s_statics.graveyard);
+                             (&s_statics.backlog,to->addrHandleIndex,&s_statics.graveyard);
           if (pNVar4 == (NetEndpoint *)0x0) {
-            RMsg_DropAddr(param_3,false);
+            RMsg_DropAddr(to,false);
           }
           else {
             pNVar5 = NetEndpoint::GetAddress(pNVar4);
             NetAddress::GetNetadr(pNVar5,&local_60);
-            local_60.localNetID = param_3->localNetID;
-            local_60._13_3_ = *(undefined3 *)&param_3->field_0xd;
-            RMsg_UpdateAddr(param_3,&local_60);
+            local_60.localNetID = to->localNetID;
+            local_60._13_3_ = *(undefined3 *)&to->field_0xd;
+            RMsg_UpdateAddr(to,&local_60);
           }
         }
-        iVar8 = NetThread::SendTo(&s_statics.thread,param_1,param_2,&local_b8,param_5);
+        iVar8 = NetThread::SendTo(&s_statics.thread,data,length,&local_b8,info);
       }
       else {
-        iVar8 = NetLoopback::SendTo(&s_statics.loopback,
-                                    (netsrc_t)*(undefined4 *)&param_3->localNetID,param_1,param_2,
-                                    &local_b8,param_5);
+        iVar8 = NetLoopback::SendTo(&s_statics.loopback,(netsrc_t)*(undefined4 *)&to->localNetID,
+                                    data,length,&local_b8,info);
       }
     }
     else {
-      local_88.type = param_3->type;
-      local_88.ip[0] = param_3->ip[0];
-      local_88.ip[1] = param_3->ip[1];
-      local_88.ip[2] = param_3->ip[2];
-      local_88.ip[3] = param_3->ip[3];
-      local_88.port = param_3->port;
-      local_88.flags = param_3->flags;
-      local_88.localNetID = param_3->localNetID;
-      local_88._13_3_ = *(undefined3 *)&param_3->field_0xd;
-      local_88.addrHandleIndex = param_3->addrHandleIndex;
+      local_88.type = to->type;
+      local_88.ip[0] = to->ip[0];
+      local_88.ip[1] = to->ip[1];
+      local_88.ip[2] = to->ip[2];
+      local_88.ip[3] = to->ip[3];
+      local_88.port = to->port;
+      local_88.flags = to->flags;
+      local_88.localNetID = to->localNetID;
+      local_88._13_3_ = *(undefined3 *)&to->field_0xd;
+      local_88.addrHandleIndex = to->addrHandleIndex;
       NET_AdrToString(&local_88);
       Com_PrintWarning(0x20019,"[NET] Failed to send to \'%s\' - not connected\n");
       iVar8 = -0xb;
     }
   }
   else {
-    local_a8.type = param_3->type;
-    local_a8.ip[0] = param_3->ip[0];
-    local_a8.ip[1] = param_3->ip[1];
-    local_a8.ip[2] = param_3->ip[2];
-    local_a8.ip[3] = param_3->ip[3];
-    local_a8.port = param_3->port;
-    local_a8.flags = param_3->flags;
-    local_a8.localNetID = param_3->localNetID;
-    local_a8._13_3_ = *(undefined3 *)&param_3->field_0xd;
-    local_a8.addrHandleIndex = param_3->addrHandleIndex;
+    local_a8.type = to->type;
+    local_a8.ip[0] = to->ip[0];
+    local_a8.ip[1] = to->ip[1];
+    local_a8.ip[2] = to->ip[2];
+    local_a8.ip[3] = to->ip[3];
+    local_a8.port = to->port;
+    local_a8.flags = to->flags;
+    local_a8.localNetID = to->localNetID;
+    local_a8._13_3_ = *(undefined3 *)&to->field_0xd;
+    local_a8.addrHandleIndex = to->addrHandleIndex;
     NET_AdrToString(&local_a8);
     Com_Printf(0x20019,"[NET] Failed to send to \'%s\' - not opened\n");
     iVar8 = -9;
@@ -500,7 +498,7 @@ NET_SendTo(void *param_1,int param_2,netadr_t *param_3,uint param_4,NetPingInfo 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 
-int __cdecl NET_RecvFrom(void *param_1,int param_2,netadr_t *param_3,NetPingInfo *param_4)
+int __cdecl NET_RecvFrom(void *buffer,int size,netadr_t *outFrom,NetPingInfo *info)
 
 {
   longlong *plVar1;
@@ -516,11 +514,11 @@ int __cdecl NET_RecvFrom(void *param_1,int param_2,netadr_t *param_3,NetPingInfo
   local_10 = 0xfffffffffffffffe;
   bVar3 = dwNetIsStarted();
   if (bVar3) {
-    param_4->initialized = true;
+    info->initialized = true;
     uVar5 = NetPing::Timestamp();
-    param_4->netTicks = uVar5;
+    info->netTicks = uVar5;
     local_18.m_ptr = (bdAddrHandle *)0x0;
-    iVar4 = NetThread::RecvFrom(&s_statics.thread,param_1,param_2,&local_18,param_4);
+    iVar4 = NetThread::RecvFrom(&s_statics.thread,buffer,size,&local_18,info);
     if (0 < iVar4) {
       this = NET_ResolveEndpoint(&local_18);
       if (this == (NetEndpoint *)0x0) {
@@ -536,7 +534,7 @@ int __cdecl NET_RecvFrom(void *param_1,int param_2,netadr_t *param_3,NetPingInfo
         }
         NetEndpoint::OnRecv(this);
         this_00 = NetEndpoint::GetAddress(this);
-        NetAddress::GetNetadr(this_00,param_3);
+        NetAddress::GetNetadr(this_00,outFrom);
       }
       NetTelemetry::GameRecv(&s_statics.telemetry);
     }
@@ -650,7 +648,7 @@ void __cdecl NET_FlushRecvQueue(void)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 
 int __cdecl
-NET_RecvLoopback(netsrc_t param_1,void *param_2,int param_3,netadr_t *param_4,NetPingInfo *param_5)
+NET_RecvLoopback(netsrc_t netId,void *buffer,int size,netadr_t *outFrom,NetPingInfo *info)
 
 {
   longlong *plVar1;
@@ -666,11 +664,11 @@ NET_RecvLoopback(netsrc_t param_1,void *param_2,int param_3,netadr_t *param_4,Ne
   local_10 = 0xfffffffffffffffe;
   bVar3 = dwNetIsStarted();
   if (bVar3) {
-    param_5->initialized = true;
+    info->initialized = true;
     uVar5 = NetPing::Timestamp();
-    param_5->netTicks = uVar5;
+    info->netTicks = uVar5;
     local_18.m_ptr = (bdAddrHandle *)0x0;
-    iVar4 = NetLoopback::RecvFrom(&s_statics.loopback,param_1,param_2,param_3,&local_18,param_5);
+    iVar4 = NetLoopback::RecvFrom(&s_statics.loopback,netId,buffer,size,&local_18,info);
     if (0 < iVar4) {
       this = bdAddrHandle::getUserData(local_18.m_ptr);
       if (this == (NetEndpoint *)0x0) {
@@ -694,7 +692,7 @@ NET_RecvLoopback(netsrc_t param_1,void *param_2,int param_3,netadr_t *param_4,Ne
         }
         NetEndpoint::OnRecv(this);
         pNVar6 = NetEndpoint::GetAddress(this);
-        NetAddress::GetNetadr(pNVar6,param_4);
+        NetAddress::GetNetadr(pNVar6,outFrom);
       }
     }
     if (local_18.m_ptr != (bdAddrHandle *)0x0) {
@@ -720,10 +718,10 @@ NET_RecvLoopback(netsrc_t param_1,void *param_2,int param_3,netadr_t *param_4,Ne
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 
-void __cdecl NET_FlushLoopback(netsrc_t param_1)
+void __cdecl NET_FlushLoopback(netsrc_t sock)
 
 {
-  NetLoopback::Flush(&s_statics.loopback,param_1);
+  NetLoopback::Flush(&s_statics.loopback,sock);
   return;
 }
 
@@ -735,7 +733,7 @@ void __cdecl NET_FlushLoopback(netsrc_t param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 
 bool __cdecl
-NET_OpenConnection(XSESSION_INFO *param_1,XNADDR *param_2,netsrc_t param_3,netadr_t *param_4)
+NET_OpenConnection(XSESSION_INFO *sessionInfo,XNADDR *addr,netsrc_t netId,netadr_t *outAddr)
 
 {
   int *piVar1;
@@ -743,26 +741,26 @@ NET_OpenConnection(XSESSION_INFO *param_1,XNADDR *param_2,netsrc_t param_3,netad
   int iVar3;
   longlong lVar4;
   bool bVar5;
-  bdReference<bdCommonAddr> bVar6;
-  bdSecurityID *pbVar7;
-  XSECURITY_INFO *pXVar8;
+  bdReference<bdCommonAddr> commonAddr;
+  bdSecurityID *pbVar6;
+  XSECURITY_INFO *security;
   NetEndpoint *this;
-  NetSession *pNVar9;
-  NetAddress *pNVar10;
-  bdReference<bdAddrHandle> *pbVar11;
-  uint uVar12;
+  NetSession *session;
+  NetAddress *pNVar7;
+  bdReference<bdAddrHandle> *addrHandle;
+  uint openFlags;
   undefined7 in_register_00000081;
   bdReference<bdAddrHandle> local_res20;
   undefined8 *local_38;
   
-  bVar5 = XSESSION_INFO::IsValidSessionId(param_1);
+  bVar5 = XSESSION_INFO::IsValidSessionId(sessionInfo);
   if (bVar5) {
     Sys_EnterCriticalSection(CRITSECT_DEMONWARE);
     local_res20.m_ptr = (bdAddrHandle *)0x0;
-    bVar6 = XNADDR::ToCommonAddr(param_2);
-    pbVar7 = XSESSION_INFO::GetSecurityId(param_1);
-    dwRegisterAddress(pbVar7,(bdReference<bdCommonAddr> *)bVar6.m_ptr,&local_res20);
-    uVar12 = 0;
+    commonAddr = XNADDR::ToCommonAddr(addr);
+    pbVar6 = XSESSION_INFO::GetSecurityId(sessionInfo);
+    dwRegisterAddress(pbVar6,(bdReference<bdCommonAddr> *)commonAddr.m_ptr,&local_res20);
+    openFlags = 0;
     if (local_38 != (undefined8 *)0x0) {
       LOCK();
       piVar1 = (int *)(local_38 + 1);
@@ -773,13 +771,13 @@ NET_OpenConnection(XSESSION_INFO *param_1,XNADDR *param_2,netsrc_t param_3,netad
         (**(code **)*local_38)(local_38,1);
       }
     }
-    pXVar8 = XSESSION_INFO::GetSecurityInfo(param_1);
-    NetSessionBuffer::Register(&s_statics.sessions,pXVar8);
+    security = XSESSION_INFO::GetSecurityInfo(sessionInfo);
+    NetSessionBuffer::Register(&s_statics.sessions,security);
     this = bdAddrHandle::getUserData(local_res20.m_ptr);
     if (this == (NetEndpoint *)0x0) {
-      pNVar9 = NetSessionBuffer::Get(&s_statics.sessions,&((local_res20.m_ptr)->m_endpoint).m_secID)
-      ;
-      if (pNVar9 == (NetSession *)0x0) {
+      session = NetSessionBuffer::Get
+                          (&s_statics.sessions,&((local_res20.m_ptr)->m_endpoint).m_secID);
+      if (session == (NetSession *)0x0) {
         dwSecurityIdToString(&((local_res20.m_ptr)->m_endpoint).m_secID);
         dwAddrHandleToString(&local_res20);
         Com_PrintWarning(0x20019,
@@ -787,7 +785,7 @@ NET_OpenConnection(XSESSION_INFO *param_1,XNADDR *param_2,netsrc_t param_3,netad
                         );
       }
       else {
-        this = NetBacklog::Add(&s_statics.backlog,&local_res20,pNVar9);
+        this = NetBacklog::Add(&s_statics.backlog,&local_res20,session);
       }
     }
     Sys_LeaveCriticalSection(CRITSECT_DEMONWARE);
@@ -804,18 +802,18 @@ NET_OpenConnection(XSESSION_INFO *param_1,XNADDR *param_2,netsrc_t param_3,netad
         local_res20.m_ptr = (bdAddrHandle *)0x0;
       }
     }
-    pNVar10 = NetEndpoint::GetAddress(this);
-    NetAddress::GetNetadr(pNVar10,param_4);
-    *(int *)&param_4->localNetID = (int)CONCAT71(in_register_00000081,param_3);
-    pNVar10 = NetEndpoint::GetAddress(this);
-    pbVar11 = NetAddress::GetHandle(pNVar10);
-    pbVar7 = XSESSION_INFO::GetSecurityId(param_1);
+    pNVar7 = NetEndpoint::GetAddress(this);
+    NetAddress::GetNetadr(pNVar7,outAddr);
+    *(int *)&outAddr->localNetID = (int)CONCAT71(in_register_00000081,netId);
+    pNVar7 = NetEndpoint::GetAddress(this);
+    addrHandle = NetAddress::GetHandle(pNVar7);
+    pbVar6 = XSESSION_INFO::GetSecurityId(sessionInfo);
     bVar5 = SV_IsDemoPlaying();
     if (bVar5) {
-      uVar12 = 2;
+      openFlags = 2;
     }
     Sys_EnterCriticalSection(CRITSECT_DEMONWARE);
-    bVar5 = dwOpenConnection(pbVar7,pbVar11,uVar12);
+    bVar5 = dwOpenConnection(pbVar6,addrHandle,openFlags);
     Sys_LeaveCriticalSection(CRITSECT_DEMONWARE);
     return bVar5;
   }
@@ -829,14 +827,14 @@ NET_OpenConnection(XSESSION_INFO *param_1,XNADDR *param_2,netsrc_t param_3,netad
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-bool __cdecl NET_OpenConnection(XSESSION_INFO *param_1,netsrc_t param_2,netadr_t *param_3)
+bool __cdecl NET_OpenConnection(XSESSION_INFO *hostInfo,netsrc_t netId,netadr_t *outAddr)
 
 {
   bool bVar1;
-  XNADDR *pXVar2;
+  XNADDR *addr;
   
-  pXVar2 = XSESSION_INFO::GetAddress(param_1);
-  bVar1 = NET_OpenConnection(param_1,pXVar2,param_2,param_3);
+  addr = XSESSION_INFO::GetAddress(hostInfo);
+  bVar1 = NET_OpenConnection(hostInfo,addr,netId,outAddr);
   return bVar1;
 }
 
@@ -846,39 +844,39 @@ bool __cdecl NET_OpenConnection(XSESSION_INFO *param_1,netsrc_t param_2,netadr_t
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-bool __cdecl NET_ReopenConnection(NetConnection *param_1)
+bool __cdecl NET_ReopenConnection(NetConnection *connection)
 
 {
   longlong *plVar1;
   longlong lVar2;
   bool bVar3;
   NetEndpoint *this;
-  bdReference<bdCommonAddr> *pbVar4;
-  bdSecurityID *pbVar5;
+  bdReference<bdCommonAddr> *commonAddr;
+  bdSecurityID *secId;
   NetAddress *this_00;
-  bdReference<bdAddrHandle> *pbVar6;
-  uint uVar7;
+  bdReference<bdAddrHandle> *pbVar4;
+  uint openFlags;
   bdReference<bdAddrHandle> local_res10;
   
-  this = NetConnection::GetEndpoint(param_1);
+  this = NetConnection::GetEndpoint(connection);
   local_res10.m_ptr = (bdAddrHandle *)0x0;
-  pbVar4 = NetEndpoint::GetCommonAddr(this);
-  pbVar5 = NetEndpoint::GetSecurityId(this);
-  uVar7 = 0;
+  commonAddr = NetEndpoint::GetCommonAddr(this);
+  secId = NetEndpoint::GetSecurityId(this);
+  openFlags = 0;
   Sys_EnterCriticalSection(CRITSECT_DEMONWARE);
-  dwRegisterAddress(pbVar5,pbVar4,&local_res10);
+  dwRegisterAddress(secId,commonAddr,&local_res10);
   Sys_LeaveCriticalSection(CRITSECT_DEMONWARE);
   bVar3 = SV_IsDemoPlaying();
   if (bVar3) {
-    uVar7 = 2;
+    openFlags = 2;
   }
   Sys_EnterCriticalSection(CRITSECT_DEMONWARE);
-  bVar3 = dwOpenConnection(pbVar5,&local_res10,uVar7);
+  bVar3 = dwOpenConnection(secId,&local_res10,openFlags);
   Sys_LeaveCriticalSection(CRITSECT_DEMONWARE);
   if (bVar3) {
     this_00 = NetEndpoint::GetAddress(this);
-    pbVar6 = NetAddress::GetHandle(this_00);
-    if (local_res10.m_ptr != pbVar6->m_ptr) {
+    pbVar4 = NetAddress::GetHandle(this_00);
+    if (local_res10.m_ptr != pbVar4->m_ptr) {
       NetEndpoint::Update(this,&local_res10);
     }
   }
@@ -901,26 +899,26 @@ bool __cdecl NET_ReopenConnection(NetConnection *param_1)
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 
-NetEndpoint * __cdecl NET_AcceptConnection(NetConnection *param_1,int param_2)
+NetEndpoint * __cdecl NET_AcceptConnection(NetConnection *connection,int addrHandleIndex)
 
 {
   bool bVar1;
   bool bVar2;
   int iVar3;
-  NetEndpoint *this;
+  NetEndpoint *endpoint;
   
-  iVar3 = NetBacklog::IsBacklogIndex(param_2);
+  iVar3 = NetBacklog::IsBacklogIndex(addrHandleIndex);
   if (iVar3 == 0) {
-    this = NetEndpointBuffer::Get(&s_statics.endpoints,param_2);
-    NetGraveyard::Remove(&s_statics.graveyard,this,true);
+    endpoint = NetEndpointBuffer::Get(&s_statics.endpoints,addrHandleIndex);
+    NetGraveyard::Remove(&s_statics.graveyard,endpoint,true);
   }
   else {
-    this = NetBacklog::Accept(&s_statics.backlog,param_2);
+    endpoint = NetBacklog::Accept(&s_statics.backlog,addrHandleIndex);
   }
-  if ((this != (NetEndpoint *)0x0) && (bVar1 = NetEndpoint::IsOpened(this), bVar1)) {
+  if ((endpoint != (NetEndpoint *)0x0) && (bVar1 = NetEndpoint::IsOpened(endpoint), bVar1)) {
     bVar1 = SV_IsDemoPlaying();
     bVar2 = Sys_IsMainThread();
-    if ((!bVar2) && ((!bVar1 && (iVar3 = NetEndpoint::GetReferenceCount(this), iVar3 < 1)))) {
+    if ((!bVar2) && ((!bVar1 && (iVar3 = NetEndpoint::GetReferenceCount(endpoint), iVar3 < 1)))) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_main.cpp",0x169,
                          ASSERT_TYPE_ASSERT,
@@ -928,7 +926,7 @@ NetEndpoint * __cdecl NET_AcceptConnection(NetConnection *param_1,int param_2)
                          "%s\n\tNot thread safe to register new address handles from other than client context"
                         );
     }
-    return this;
+    return endpoint;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_main.cpp",0x168,
@@ -945,7 +943,7 @@ NetEndpoint * __cdecl NET_AcceptConnection(NetConnection *param_1,int param_2)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 
-void __cdecl NET_CloseConnection(NetConnection *param_1,NetCloseStyle param_2)
+void __cdecl NET_CloseConnection(NetConnection *connection,NetCloseStyle closeStyle)
 
 {
   bool bVar1;
@@ -953,14 +951,14 @@ void __cdecl NET_CloseConnection(NetConnection *param_1,NetCloseStyle param_2)
   int iVar3;
   NetEndpoint *this;
   NetAddress *this_00;
-  bdReference<bdAddrHandle> *pbVar4;
+  bdReference<bdAddrHandle> *addrHandle;
   undefined1 auStackY_58 [32];
   netadr_t local_28;
   ulonglong local_10;
   
   local_10 = __security_cookie ^ (ulonglong)auStackY_58;
-  this = NetConnection::GetEndpoint(param_1);
-  NetConnection::GetNetadr(param_1,&local_28);
+  this = NetConnection::GetEndpoint(connection);
+  NetConnection::GetNetadr(connection,&local_28);
   iVar3 = NetEndpoint::GetConnectionCount(this);
   if (iVar3 != 1) goto LAB_1413e9c5d;
   bVar1 = SV_IsDemoPlaying();
@@ -972,23 +970,23 @@ void __cdecl NET_CloseConnection(NetConnection *param_1,NetCloseStyle param_2)
                        "%s\n\tLast address reference should always be removed from client context");
   }
   FakeLag_FlushPackets();
-  if (param_2 == NET_CLOSE_SOFT) {
+  if (closeStyle == NET_CLOSE_SOFT) {
     bVar1 = RMsg_IsActiveAddr(&local_28,false);
     if (!bVar1) goto LAB_1413e9c5d;
     bVar1 = NetGraveyard::Add(&s_statics.graveyard,this);
     if (bVar1) goto LAB_1413e9c5d;
   }
-  else if (param_2 != NET_CLOSE_HARD) {
-    if (param_2 != NET_CLOSE_DTLS) goto LAB_1413e9c5d;
+  else if (closeStyle != NET_CLOSE_HARD) {
+    if (closeStyle != NET_CLOSE_DTLS) goto LAB_1413e9c5d;
     Sys_EnterCriticalSection(CRITSECT_DEMONWARE);
     this_00 = NetEndpoint::GetAddress(this);
-    pbVar4 = NetAddress::GetHandle(this_00);
-    dwCloseConnection(pbVar4);
+    addrHandle = NetAddress::GetHandle(this_00);
+    dwCloseConnection(addrHandle);
     Sys_LeaveCriticalSection(CRITSECT_DEMONWARE);
   }
   RMsg_DropAddr(&local_28,false);
 LAB_1413e9c5d:
-  NetConnectionBuffer::Unregister(&s_statics.connections,param_1);
+  NetConnectionBuffer::Unregister(&s_statics.connections,connection);
   return;
 }
 
@@ -998,10 +996,10 @@ LAB_1413e9c5d:
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 
-void __cdecl NET_RegisterConnection(NetConnection *param_1)
+void __cdecl NET_RegisterConnection(NetConnection *connection)
 
 {
-  NetConnectionBuffer::Register(&s_statics.connections,param_1);
+  NetConnectionBuffer::Register(&s_statics.connections,connection);
   return;
 }
 
@@ -1011,12 +1009,12 @@ void __cdecl NET_RegisterConnection(NetConnection *param_1)
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 
-NetChannel * __cdecl NET_CreateChannel(NetConnection *param_1)
+NetChannel * __cdecl NET_CreateChannel(NetConnection *connection)
 
 {
   NetChannel *pNVar1;
   
-  pNVar1 = NetChannelBuffer::Open(&s_statics.channels,param_1);
+  pNVar1 = NetChannelBuffer::Open(&s_statics.channels,connection);
   return pNVar1;
 }
 
@@ -1026,10 +1024,10 @@ NetChannel * __cdecl NET_CreateChannel(NetConnection *param_1)
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 
-void __cdecl NET_CloseChannel(NetChannel *param_1)
+void __cdecl NET_CloseChannel(NetChannel *channel)
 
 {
-  NetChannelBuffer::Close(&s_statics.channels,param_1);
+  NetChannelBuffer::Close(&s_statics.channels,channel);
   return;
 }
 
@@ -1039,12 +1037,12 @@ void __cdecl NET_CloseChannel(NetChannel *param_1)
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 
-NetEndpoint * __cdecl NET_GetEndpoint(int param_1)
+NetEndpoint * __cdecl NET_GetEndpoint(int addrHandleIndex)
 
 {
   NetEndpoint *pNVar1;
   
-  pNVar1 = NetEndpointBuffer::Get(&s_statics.endpoints,param_1);
+  pNVar1 = NetEndpointBuffer::Get(&s_statics.endpoints,addrHandleIndex);
   return pNVar1;
 }
 
@@ -1071,13 +1069,13 @@ void __cdecl NET_ResetTelemetry(void)
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 
-bool __cdecl NET_DlogTelemetry(DLogContext *param_1,char *param_2)
+bool __cdecl NET_DlogTelemetry(DLogContext *context,char *name)
 
 {
   bool bVar1;
   
   Sys_EnterCriticalSection(CRITSECT_DEMONWARE);
-  bVar1 = NetTelemetry::Dlog(&s_statics.telemetry,param_1,param_2);
+  bVar1 = NetTelemetry::Dlog(&s_statics.telemetry,context,name);
   Sys_LeaveCriticalSection(CRITSECT_DEMONWARE);
   return bVar1;
 }
@@ -1089,11 +1087,11 @@ bool __cdecl NET_DlogTelemetry(DLogContext *param_1,char *param_2)
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 
-void __cdecl NET_PrintTelemetry(uint *param_1,int param_2,char *param_3)
+void __cdecl NET_PrintTelemetry(uint *percentiles,int percentileCount,char *name)
 
 {
   Sys_EnterCriticalSection(CRITSECT_DEMONWARE);
-  NetTelemetry::Print(&s_statics.telemetry,param_1,param_2,param_3);
+  NetTelemetry::Print(&s_statics.telemetry,percentiles,percentileCount,name);
   Sys_LeaveCriticalSection(CRITSECT_DEMONWARE);
   return;
 }
@@ -1104,13 +1102,13 @@ void __cdecl NET_PrintTelemetry(uint *param_1,int param_2,char *param_3)
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 
-bool __cdecl NET_IsConnectionEstablished(netadr_t *param_1)
+bool __cdecl NET_IsConnectionEstablished(netadr_t *addr)
 
 {
   bool bVar1;
   NetEndpoint *this;
   
-  this = NetEndpointBuffer::Get(&s_statics.endpoints,param_1->addrHandleIndex);
+  this = NetEndpointBuffer::Get(&s_statics.endpoints,addr->addrHandleIndex);
   bVar1 = NetEndpoint::IsConnected(this);
   return bVar1;
 }
@@ -1121,13 +1119,13 @@ bool __cdecl NET_IsConnectionEstablished(netadr_t *param_1)
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 
-bool __cdecl NET_IsConnectionActive(netadr_t *param_1)
+bool __cdecl NET_IsConnectionActive(netadr_t *addr)
 
 {
   bool bVar1;
   NetEndpoint *this;
   
-  this = NetEndpointBuffer::Get(&s_statics.endpoints,param_1->addrHandleIndex);
+  this = NetEndpointBuffer::Get(&s_statics.endpoints,addr->addrHandleIndex);
   bVar1 = NetEndpoint::IsActive(this);
   return bVar1;
 }
@@ -1168,17 +1166,17 @@ int __cdecl NET_GetRecvQueueLength(void)
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 
-void __cdecl NET_CreateSession(XSESSION_INFO *param_1)
+void __cdecl NET_CreateSession(XSESSION_INFO *outSessionInfo)
 
 {
-  XSECURITY_INFO *pXVar1;
-  XNADDR *pXVar2;
+  XSECURITY_INFO *outSecurity;
+  XNADDR *addr;
   
-  pXVar1 = XSESSION_INFO::GetSecurityInfo(param_1);
-  dwCreateSession(pXVar1);
-  pXVar2 = XSESSION_INFO::GetAddress(param_1);
-  NET_GetLocalXnaddr(pXVar2);
-  XSESSION_INFO::operator=(&s_statics.demoSession,param_1);
+  outSecurity = XSESSION_INFO::GetSecurityInfo(outSessionInfo);
+  dwCreateSession(outSecurity);
+  addr = XSESSION_INFO::GetAddress(outSessionInfo);
+  NET_GetLocalXnaddr(addr);
+  XSESSION_INFO::operator=(&s_statics.demoSession,outSessionInfo);
   return;
 }
 
@@ -1202,19 +1200,19 @@ XSESSION_INFO * __cdecl NET_GetDemoSession(void)
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 
-void __cdecl NET_SetDemoSession(XSESSION_INFO *param_1)
+void __cdecl NET_SetDemoSession(XSESSION_INFO *sessionInfo)
 
 {
   longlong *plVar1;
   longlong *plVar2;
   longlong lVar3;
   bool bVar4;
-  bdNATType bVar5;
-  bdCommonAddr *pbVar6;
+  bdNATType natType;
+  bdCommonAddr *pbVar5;
   bdCommonAddr *this;
-  XNADDR *pXVar7;
-  bdAddr *pbVar8;
-  bdFixedArray<bdAddr,5> *pbVar9;
+  XNADDR *buffer;
+  bdAddr *publicAddr;
+  bdFixedArray<bdAddr,5> *localAddrs;
   undefined1 auStackY_558 [32];
   bdCommonAddr *local_528;
   bdCommonAddr *local_520;
@@ -1227,17 +1225,17 @@ void __cdecl NET_SetDemoSession(XSESSION_INFO *param_1)
   local_28 = __security_cookie ^ (ulonglong)auStackY_558;
   local_528 = bdMemory::allocate(0x4e0);
   this = (bdCommonAddr *)0x0;
-  pbVar6 = this;
+  pbVar5 = this;
   if (local_528 != (bdCommonAddr *)0x0) {
-    pbVar6 = bdCommonAddr::bdCommonAddr(local_528);
+    pbVar5 = bdCommonAddr::bdCommonAddr(local_528);
   }
-  plVar1 = &pbVar6->_padding_;
-  if (pbVar6 != (bdCommonAddr *)0x0) {
+  plVar1 = &pbVar5->_padding_;
+  if (pbVar5 != (bdCommonAddr *)0x0) {
     LOCK();
     *(int *)plVar1 = (int)*plVar1 + 1;
     UNLOCK();
   }
-  local_510 = pbVar6;
+  local_510 = pbVar5;
   local_520 = bdMemory::allocate(0x4e0);
   if (local_520 != (bdCommonAddr *)0x0) {
     this = bdCommonAddr::bdCommonAddr(local_520);
@@ -1248,23 +1246,23 @@ void __cdecl NET_SetDemoSession(XSESSION_INFO *param_1)
     UNLOCK();
   }
   local_520 = this;
-  pXVar7 = XSESSION_INFO::GetAddress(param_1);
-  if (pbVar6 != (bdCommonAddr *)0x0) {
+  buffer = XSESSION_INFO::GetAddress(sessionInfo);
+  if (pbVar5 != (bdCommonAddr *)0x0) {
     LOCK();
-    *(int *)&pbVar6->_padding_ = (int)pbVar6->_padding_ + 1;
+    *(int *)&pbVar5->_padding_ = (int)pbVar5->_padding_ + 1;
     UNLOCK();
   }
-  local_528 = pbVar6;
-  bVar4 = bdCommonAddr::deserialize(this,(bdCommonAddr *)&local_528,pXVar7->addrBuff);
+  local_528 = pbVar5;
+  bVar4 = bdCommonAddr::deserialize(this,(bdCommonAddr *)&local_528,buffer->addrBuff);
   if (bVar4) {
-    bVar5 = bdCommonAddr::getNATType(this);
-    pbVar8 = bdCommonAddr::getPublicAddr(this);
-    pbVar9 = bdCommonAddr::getLocalAddrs(this);
-    bdCommonAddr::bdCommonAddr(&local_508,pbVar9,pbVar8,bVar5,BD_PLATFORM_ID_XBOXONE);
+    natType = bdCommonAddr::getNATType(this);
+    publicAddr = bdCommonAddr::getPublicAddr(this);
+    localAddrs = bdCommonAddr::getLocalAddrs(this);
+    bdCommonAddr::bdCommonAddr(&local_508,localAddrs,publicAddr,natType,BD_PLATFORM_ID_XBOXONE);
     NetInit::SetLocalAddr(&s_statics.init,&local_508);
     bdCommonAddr::~bdCommonAddr(&local_508);
   }
-  XSESSION_INFO::operator=(&s_statics.demoSession,param_1);
+  XSESSION_INFO::operator=(&s_statics.demoSession,sessionInfo);
   if (this != (bdCommonAddr *)0x0) {
     LOCK();
     plVar2 = &this->_padding_;
@@ -1275,13 +1273,13 @@ void __cdecl NET_SetDemoSession(XSESSION_INFO *param_1)
       (**(code **)this->_padding_)(this,1);
     }
   }
-  if (pbVar6 != (bdCommonAddr *)0x0) {
+  if (pbVar5 != (bdCommonAddr *)0x0) {
     LOCK();
     lVar3 = *plVar1;
     *(int *)plVar1 = (int)*plVar1 + -1;
     UNLOCK();
     if ((int)lVar3 == 1) {
-      (**(code **)pbVar6->_padding_)(pbVar6,1);
+      (**(code **)pbVar5->_padding_)(pbVar5,1);
     }
   }
   return;
@@ -1367,7 +1365,7 @@ bdReference<bdCommonAddr> * __cdecl NET_GetLocalCommonAddr(void)
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 
-void __cdecl NET_GetLocalXnaddr(XNADDR *param_1)
+void __cdecl NET_GetLocalXnaddr(XNADDR *addr)
 
 {
   bool bVar1;
@@ -1380,7 +1378,7 @@ void __cdecl NET_GetLocalXnaddr(XNADDR *param_1)
                        ASSERT_TYPE_ASSERT,"(s_statics.init.IsLocalAddressResolved())","%s");
   }
   pbVar2 = NetInit::GetLocalAddr(&s_statics.init);
-  bdCommonAddr::serialize(pbVar2->m_ptr,param_1->addrBuff);
+  bdCommonAddr::serialize(pbVar2->m_ptr,addr->addrBuff);
   return;
 }
 
@@ -1417,7 +1415,7 @@ char * __cdecl NET_GetRelayDatacenter(void)
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 
-bool __cdecl NET_IsLocalXnaddr(XNADDR *param_1)
+bool __cdecl NET_IsLocalXnaddr(XNADDR *addr)
 
 {
   bool bVar1;
@@ -1437,7 +1435,7 @@ bool __cdecl NET_IsLocalXnaddr(XNADDR *param_1)
     }
     pbVar2 = NetInit::GetLocalAddr(&s_statics.init);
     bdCommonAddr::serialize(pbVar2->m_ptr,local_78.addrBuff);
-    bVar1 = XNADDR::operator==(&local_78,param_1);
+    bVar1 = XNADDR::operator==(&local_78,addr);
   }
   else {
     bVar1 = false;
@@ -1453,7 +1451,7 @@ bool __cdecl NET_IsLocalXnaddr(XNADDR *param_1)
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 
-bool __cdecl NET_IsRemoteXnaddr(XNADDR *param_1,netadr_t *param_2)
+bool __cdecl NET_IsRemoteXnaddr(XNADDR *xnaddr,netadr_t *remoteAddr)
 
 {
   longlong *plVar1;
@@ -1474,7 +1472,7 @@ bool __cdecl NET_IsRemoteXnaddr(XNADDR *param_1,netadr_t *param_2)
   
   local_98 = 0xfffffffffffffffe;
   local_28 = __security_cookie ^ (ulonglong)auStack_c8;
-  this_00 = NetEndpointBuffer::Get(&s_statics.endpoints,param_2->addrHandleIndex);
+  this_00 = NetEndpointBuffer::Get(&s_statics.endpoints,remoteAddr->addrHandleIndex);
   this_01 = NetEndpoint::GetAddress(this_00);
   pbVar4 = NetAddress::GetHandle(this_01);
   pbVar5 = pbVar4->m_ptr;
@@ -1495,7 +1493,7 @@ bool __cdecl NET_IsRemoteXnaddr(XNADDR *param_1,netadr_t *param_2)
     }
     local_a0 = this;
     bdCommonAddr::serialize(this,local_88);
-    iVar3 = memcmp(param_1,local_88,0x54);
+    iVar3 = memcmp(xnaddr,local_88,0x54);
     bVar6 = iVar3 == 0;
     if (this != (bdCommonAddr *)0x0) {
       LOCK();
@@ -1552,7 +1550,7 @@ int __cdecl NET_GetNatType(void)
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 
-void __cdecl NET_SetNatType(int param_1)
+void __cdecl NET_SetNatType(int natType)
 
 {
   bool bVar1;
@@ -1565,7 +1563,7 @@ void __cdecl NET_SetNatType(int param_1)
                        ASSERT_TYPE_ASSERT,"(s_statics.init.IsLocalAddressResolved())","%s");
   }
   pbVar2 = NetInit::GetLocalAddr(&s_statics.init);
-  bdCommonAddr::setNATType(pbVar2->m_ptr,param_1);
+  bdCommonAddr::setNATType(pbVar2->m_ptr,natType);
   return;
 }
 
@@ -1575,14 +1573,14 @@ void __cdecl NET_SetNatType(int param_1)
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 
-void __cdecl NET_GetRetailDebug(char *param_1,int param_2)
+void __cdecl NET_GetRetailDebug(char *destString,int maxLength)
 
 {
   NetRelay *this;
   
-  dwGetRetailDebug(param_1,param_2);
+  dwGetRetailDebug(destString,maxLength);
   this = NetInit::GetRelay(&s_statics.init);
-  NetRelay::GetRetailDebug(this,param_1,param_2);
+  NetRelay::GetRetailDebug(this,destString,maxLength);
   return;
 }
 
@@ -1683,23 +1681,23 @@ void __cdecl NET_Reset(void)
 
 bool __cdecl
 NET_DemonwareConnect
-          (bdSecurityID *param_1,bdReference<bdCommonAddr> *param_2,
-          bdReference<bdAddrHandle> *param_3)
+          (bdSecurityID *securityId,bdReference<bdCommonAddr> *addr,
+          bdReference<bdAddrHandle> *outAddrHandle)
 
 {
   bool bVar1;
-  uint uVar2;
+  uint openFlags;
   
   Sys_EnterCriticalSection(CRITSECT_DEMONWARE);
-  dwRegisterAddress(param_1,param_2,param_3);
+  dwRegisterAddress(securityId,addr,outAddrHandle);
   Sys_LeaveCriticalSection(CRITSECT_DEMONWARE);
   bVar1 = SV_IsDemoPlaying();
-  uVar2 = 0;
+  openFlags = 0;
   if (bVar1) {
-    uVar2 = 2;
+    openFlags = 2;
   }
   Sys_EnterCriticalSection(CRITSECT_DEMONWARE);
-  bVar1 = dwOpenConnection(param_1,param_3,uVar2);
+  bVar1 = dwOpenConnection(securityId,outAddrHandle,openFlags);
   Sys_LeaveCriticalSection(CRITSECT_DEMONWARE);
   return bVar1;
 }
@@ -1710,21 +1708,21 @@ NET_DemonwareConnect
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 
-NetEndpoint * __cdecl NET_ResolveEndpoint(bdReference<bdAddrHandle> *param_1)
+NetEndpoint * __cdecl NET_ResolveEndpoint(bdReference<bdAddrHandle> *addrHandle)
 
 {
   NetEndpoint *pNVar1;
-  NetSession *pNVar2;
+  NetSession *session;
   
-  pNVar1 = bdAddrHandle::getUserData(param_1->m_ptr);
+  pNVar1 = bdAddrHandle::getUserData(addrHandle->m_ptr);
   if (pNVar1 == (NetEndpoint *)0x0) {
-    pNVar2 = NetSessionBuffer::Get(&s_statics.sessions,&(param_1->m_ptr->m_endpoint).m_secID);
-    if (pNVar2 != (NetSession *)0x0) {
-      pNVar1 = NetBacklog::Add(&s_statics.backlog,param_1,pNVar2);
+    session = NetSessionBuffer::Get(&s_statics.sessions,&(addrHandle->m_ptr->m_endpoint).m_secID);
+    if (session != (NetSession *)0x0) {
+      pNVar1 = NetBacklog::Add(&s_statics.backlog,addrHandle,session);
       return pNVar1;
     }
-    dwSecurityIdToString(&(param_1->m_ptr->m_endpoint).m_secID);
-    dwAddrHandleToString(param_1);
+    dwSecurityIdToString(&(addrHandle->m_ptr->m_endpoint).m_secID);
+    dwAddrHandleToString(addrHandle);
     Com_PrintWarning(0x20019,
                      "[NET] Attempted to resolve address %s for security id %s that is not registered\n"
                     );
@@ -1767,7 +1765,7 @@ int __cdecl NET_GetConnectionCount(void)
 
 void __thiscall
 NetSocketRouterListener::onDtlsClose
-          (NetSocketRouterListener *this,bdReference<bdDTLSAssociation> *param_1)
+          (NetSocketRouterListener *this,bdReference<bdDTLSAssociation> *dtls)
 
 {
   int *piVar1;
@@ -1780,7 +1778,7 @@ NetSocketRouterListener::onDtlsClose
   undefined8 uVar4;
   
   uVar4 = 0xfffffffffffffffe;
-  bVar3 = bdDTLSAssociation::getAddrHandle(param_1->m_ptr);
+  bVar3 = bdDTLSAssociation::getAddrHandle(dtls->m_ptr);
   this_00 = bdAddrHandle::getUserData((bdAddrHandle *)(bVar3.m_ptr)->_padding_);
   if (local_res10 != (undefined8 *)0x0) {
     LOCK();
@@ -1793,7 +1791,7 @@ NetSocketRouterListener::onDtlsClose
     }
   }
   if (this_00 != (NetEndpoint *)0x0) {
-    NetEndpoint::OnClose(this_00,param_1);
+    NetEndpoint::OnClose(this_00,dtls);
   }
   return;
 }

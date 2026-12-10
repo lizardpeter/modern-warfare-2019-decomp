@@ -8,15 +8,15 @@ ecc_point * __cdecl ltc_ecc_new_point(void)
 
 {
   int iVar1;
-  ecc_point *peVar2;
+  ecc_point *a;
   
-  peVar2 = (*ltc_calloc)(1,0x18);
-  if (peVar2 != (ecc_point *)0x0) {
-    iVar1 = ltc_init_multi(&peVar2->x);
+  a = (*ltc_calloc)(1,0x18);
+  if (a != (ecc_point *)0x0) {
+    iVar1 = ltc_init_multi(&a->x);
     if (iVar1 == 0) {
-      return peVar2;
+      return a;
     }
-    (*ltc_free)(peVar2);
+    (*ltc_free)(a);
   }
   return (ecc_point *)0x0;
 }
@@ -25,12 +25,12 @@ ecc_point * __cdecl ltc_ecc_new_point(void)
 // 1437B5010  ltc_ecc_del_point  (<external>/workspace/iw8/code_source/libs/libtomcrypt-1.18/src/pk/ecc/ltc_ecc_points.c:46)
 // global ltc_free 148741558 HighGlobal _func___cdecl_void_void_ptr * (8)
 
-void __cdecl ltc_ecc_del_point(ecc_point *param_1)
+void __cdecl ltc_ecc_del_point(ecc_point *p)
 
 {
-  if (param_1 != (ecc_point *)0x0) {
-    ltc_deinit_multi(param_1->x);
-    (*ltc_free)(param_1);
+  if (p != (ecc_point *)0x0) {
+    ltc_deinit_multi(p->x);
+    (*ltc_free)(p);
   }
   return;
 }

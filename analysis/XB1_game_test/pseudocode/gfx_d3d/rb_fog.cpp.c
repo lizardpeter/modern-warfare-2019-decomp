@@ -41,7 +41,7 @@
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl R_SetFrameFog(GfxViewInfo *param_1)
+void __cdecl R_SetFrameFog(GfxViewInfo *viewInfo)
 
 {
   float fVar1;
@@ -63,229 +63,230 @@ void __cdecl R_SetFrameFog(GfxViewInfo *param_1)
     pBVar4 = &(rgp.world)->bounds;
   }
   else {
-    pBVar4 = &(rgp.world)->voxelTree[(int)(param_1->input).voxelTreeZoneIndex].zoneBound;
+    pBVar4 = &(rgp.world)->voxelTree[(int)(viewInfo->input).voxelTreeZoneIndex].zoneBound;
   }
   auVar9._8_8_ = 0;
   auVar9._0_8_ = *(ulonglong *)&pBVar4->halfSize;
   auVar3 = vshufps_avx(auVar9,auVar9,0x55);
-  *(undefined8 *)((longlong)&(param_1->input).sceneConstants.fogSkyDomeParams + 4) = 0;
-  (param_1->input).sceneConstants.fogSkyDomeParams.v[3] = 0.0;
+  *(undefined8 *)((longlong)&(viewInfo->input).sceneConstants.fogSkyDomeParams + 4) = 0;
+  (viewInfo->input).sceneConstants.fogSkyDomeParams.v[3] = 0.0;
   auVar3 = vminss_avx(auVar9,auVar3);
-  (param_1->input).sceneConstants.fogSkyDomeParams.v[0] = auVar3._0_4_ * 1.4142135;
+  (viewInfo->input).sceneConstants.fogSkyDomeParams.v[0] = auVar3._0_4_ * 1.4142135;
   if ((r_fog->current).enabled == false) {
-    *(undefined8 *)&(param_1->input).sceneConstants.fogParams0 = 0;
-    *(undefined8 *)((longlong)&(param_1->input).sceneConstants.fogParams0 + 8) = 0;
-    *(undefined8 *)&(param_1->input).sceneConstants.fogParams1 = 0;
-    *(undefined8 *)((longlong)&(param_1->input).sceneConstants.fogParams1 + 8) = 0;
-    *(undefined8 *)&(param_1->input).sceneConstants.fogParams2 = 0;
-    *(undefined8 *)((longlong)&(param_1->input).sceneConstants.fogParams2 + 8) = 0;
-    *(undefined8 *)&(param_1->input).sceneConstants.fogParams3 = 0;
-    *(undefined8 *)((longlong)&(param_1->input).sceneConstants.fogParams3 + 8) = 0;
-    *(undefined8 *)&(param_1->input).sceneConstants.fogParams4 = 0;
-    (param_1->input).sceneConstants.fogParams4.v[2] = 0.0;
-    *(undefined8 *)((longlong)&(param_1->input).sceneConstants.fogParams4 + 0xc) = 0x3f800000;
-    *(undefined8 *)((longlong)&(param_1->input).sceneConstants.fogParams5 + 4) = 0;
-    *(undefined8 *)((longlong)&(param_1->input).sceneConstants.fogParams5 + 0xc) = 0;
-    *(undefined8 *)((longlong)&(param_1->input).sceneConstants.fogParams6 + 4) = 0;
-    (param_1->input).sceneConstants.fogParams6.v[3] = 0.0;
-    (param_1->input).sceneConstants.fogCirclePosition = (vec2_t)0x0;
-    *(undefined8 *)&(param_1->input).sceneConstants.fogCircleDistInnerColor = 0;
-    *(undefined8 *)((longlong)&(param_1->input).sceneConstants.fogCircleDistInnerColor + 8) = 0;
-    *(undefined8 *)&(param_1->input).sceneConstants.fogCircleDistOuterColor = 0;
-    *(undefined8 *)((longlong)&(param_1->input).sceneConstants.fogCircleDistOuterColor + 8) = 0;
-    *(undefined8 *)&(param_1->input).sceneConstants.fogCircleVolInnerColor = 0;
-    *(undefined8 *)((longlong)&(param_1->input).sceneConstants.fogCircleVolInnerColor + 8) = 0;
-    *(undefined8 *)&(param_1->input).sceneConstants.fogCircleVolOuterColor = 0;
-    *(undefined8 *)((longlong)&(param_1->input).sceneConstants.fogCircleVolOuterColor + 8) = 0;
-    (param_1->input).sceneConstants.fogCircleVolHeightFalloff = 0.0;
-    (param_1->input).sceneConstants.fogCircleRadius = 0.0;
-    (param_1->input).sceneConstants.fogCircleHeight = 0.0;
-    (param_1->input).sceneConstants.fogCircleVolScale = 0.0;
-    (param_1->input).sceneConstants.fogCircleDistDensity = 0.0;
-    (param_1->input).sceneConstants.fogCircleSkyDistance = 0.0;
-    (param_1->input).sceneConstants.fogCircleAFogBlendOut = 0.0;
-    (param_1->input).sceneConstants.invFogCircleDistanceHeightBlend = 0.0;
-    *(undefined8 *)&(param_1->input).sceneConstants.invFogCircleDistanceHeightViewBlend = 0;
-    (param_1->input).sceneConstants.invFogCircleDistanceHeightBlendStart = 0.0;
-    (param_1->input).sceneConstants.fogCircleDensityScale = 0.0;
-    (param_1->input).sceneConstants.fogCircleDensityBias = 0.0;
-    (param_1->input).sceneConstants.fogCircleNoiseScale = 0.0;
-    (param_1->input).sceneConstants.fogCircleNoiseBias = 0.0;
-    *(undefined8 *)((longlong)&(param_1->input).sceneConstants.fogCircleTiling + 4) = 0;
-    (param_1->input).sceneConstants.fogCircleScroll.v[1] = 0.0;
-    (param_1->input).sceneConstants.heightMapBBoxMin = (vec2_t)0x0;
-    (param_1->input).sceneConstants.invHeightMapBBoxSize = (vec2_t)0x0;
-    (param_1->input).sceneConstants.heightMapStartScale = 0.0;
-    (param_1->input).sceneConstants.heightMapStopScale = 0.0;
-    (param_1->input).sceneConstants.heightMapDensityScale = 0.0;
-    *(undefined8 *)&(param_1->input).sceneConstants.fogCirclePerceptualTint = 0;
-    (param_1->input).sceneConstants.fogCirclePerceptualTint.v[2] = 0.0;
-    (param_1->input).sceneConstants.brCircleRadius = (param_1->brCircle).radius;
-    (param_1->input).codePersistentImages[0x23] = rgp.zero1DImage;
+    *(undefined8 *)&(viewInfo->input).sceneConstants.fogParams0 = 0;
+    *(undefined8 *)((longlong)&(viewInfo->input).sceneConstants.fogParams0 + 8) = 0;
+    *(undefined8 *)&(viewInfo->input).sceneConstants.fogParams1 = 0;
+    *(undefined8 *)((longlong)&(viewInfo->input).sceneConstants.fogParams1 + 8) = 0;
+    *(undefined8 *)&(viewInfo->input).sceneConstants.fogParams2 = 0;
+    *(undefined8 *)((longlong)&(viewInfo->input).sceneConstants.fogParams2 + 8) = 0;
+    *(undefined8 *)&(viewInfo->input).sceneConstants.fogParams3 = 0;
+    *(undefined8 *)((longlong)&(viewInfo->input).sceneConstants.fogParams3 + 8) = 0;
+    *(undefined8 *)&(viewInfo->input).sceneConstants.fogParams4 = 0;
+    (viewInfo->input).sceneConstants.fogParams4.v[2] = 0.0;
+    *(undefined8 *)((longlong)&(viewInfo->input).sceneConstants.fogParams4 + 0xc) = 0x3f800000;
+    *(undefined8 *)((longlong)&(viewInfo->input).sceneConstants.fogParams5 + 4) = 0;
+    *(undefined8 *)((longlong)&(viewInfo->input).sceneConstants.fogParams5 + 0xc) = 0;
+    *(undefined8 *)((longlong)&(viewInfo->input).sceneConstants.fogParams6 + 4) = 0;
+    (viewInfo->input).sceneConstants.fogParams6.v[3] = 0.0;
+    (viewInfo->input).sceneConstants.fogCirclePosition = (vec2_t)0x0;
+    *(undefined8 *)&(viewInfo->input).sceneConstants.fogCircleDistInnerColor = 0;
+    *(undefined8 *)((longlong)&(viewInfo->input).sceneConstants.fogCircleDistInnerColor + 8) = 0;
+    *(undefined8 *)&(viewInfo->input).sceneConstants.fogCircleDistOuterColor = 0;
+    *(undefined8 *)((longlong)&(viewInfo->input).sceneConstants.fogCircleDistOuterColor + 8) = 0;
+    *(undefined8 *)&(viewInfo->input).sceneConstants.fogCircleVolInnerColor = 0;
+    *(undefined8 *)((longlong)&(viewInfo->input).sceneConstants.fogCircleVolInnerColor + 8) = 0;
+    *(undefined8 *)&(viewInfo->input).sceneConstants.fogCircleVolOuterColor = 0;
+    *(undefined8 *)((longlong)&(viewInfo->input).sceneConstants.fogCircleVolOuterColor + 8) = 0;
+    (viewInfo->input).sceneConstants.fogCircleVolHeightFalloff = 0.0;
+    (viewInfo->input).sceneConstants.fogCircleRadius = 0.0;
+    (viewInfo->input).sceneConstants.fogCircleHeight = 0.0;
+    (viewInfo->input).sceneConstants.fogCircleVolScale = 0.0;
+    (viewInfo->input).sceneConstants.fogCircleDistDensity = 0.0;
+    (viewInfo->input).sceneConstants.fogCircleSkyDistance = 0.0;
+    (viewInfo->input).sceneConstants.fogCircleAFogBlendOut = 0.0;
+    (viewInfo->input).sceneConstants.invFogCircleDistanceHeightBlend = 0.0;
+    *(undefined8 *)&(viewInfo->input).sceneConstants.invFogCircleDistanceHeightViewBlend = 0;
+    (viewInfo->input).sceneConstants.invFogCircleDistanceHeightBlendStart = 0.0;
+    (viewInfo->input).sceneConstants.fogCircleDensityScale = 0.0;
+    (viewInfo->input).sceneConstants.fogCircleDensityBias = 0.0;
+    (viewInfo->input).sceneConstants.fogCircleNoiseScale = 0.0;
+    (viewInfo->input).sceneConstants.fogCircleNoiseBias = 0.0;
+    *(undefined8 *)((longlong)&(viewInfo->input).sceneConstants.fogCircleTiling + 4) = 0;
+    (viewInfo->input).sceneConstants.fogCircleScroll.v[1] = 0.0;
+    (viewInfo->input).sceneConstants.heightMapBBoxMin = (vec2_t)0x0;
+    (viewInfo->input).sceneConstants.invHeightMapBBoxSize = (vec2_t)0x0;
+    (viewInfo->input).sceneConstants.heightMapStartScale = 0.0;
+    (viewInfo->input).sceneConstants.heightMapStopScale = 0.0;
+    (viewInfo->input).sceneConstants.heightMapDensityScale = 0.0;
+    *(undefined8 *)&(viewInfo->input).sceneConstants.fogCirclePerceptualTint = 0;
+    (viewInfo->input).sceneConstants.fogCirclePerceptualTint.v[2] = 0.0;
+    (viewInfo->input).sceneConstants.brCircleRadius = (viewInfo->brCircle).radius;
+    (viewInfo->input).codePersistentImages[0x23] = rgp.zero1DImage;
     return;
   }
-  pGVar6 = RB_FogSpline_GetImage(&param_1->fog,param_1->clientIndex);
+  pGVar6 = RB_FogSpline_GetImage(&viewInfo->fog,viewInfo->clientIndex);
   if (pGVar6 == (GfxImage *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_fog.cpp",0x53,
                        ASSERT_TYPE_ASSERT,"(fogSplineImage)","%s");
   }
-  if (param_1 == (GfxViewInfo *)0xfffffffffffff150) {
+  if (viewInfo == (GfxViewInfo *)0xfffffffffffff150) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x5ca,
                        ASSERT_TYPE_ASSERT,"(input)","%s");
   }
   uVar11 = 0x80000000;
-  (param_1->input).codePersistentImages[0x23] = pGVar6;
-  auVar3 = vmaxss_avx(ZEXT416((uint)(*(float *)((longlong)&param_1->field0_0x0 + 0x108) -
-                                    (param_1->fog).heightFogBaseHeight)),
-                      ZEXT416((uint)-(param_1->fog).heightFogMaximumOffset));
-  fVar7 = expf(-(auVar3._0_4_ * (param_1->fog).heightFogDenstiy));
-  fVar8 = (param_1->fog).skyDistance;
-  fVar1 = (param_1->fog).skyFalloffBias;
-  fVar2 = (param_1->fog).skyFalloffScale;
-  (param_1->input).sceneConstants.fogParams0.v[0] = fVar8 - (param_1->fog).startDist;
-  (param_1->input).sceneConstants.fogParams0.v[2] = fVar1;
-  (param_1->input).sceneConstants.fogParams0.v[1] = fVar2;
-  (param_1->input).sceneConstants.fogParams0.v[3] = fVar8;
-  fVar8 = (param_1->fog).startDist;
-  fVar1 = (param_1->fog).sunDir.v[2];
-  fVar2 = (param_1->fog).sunDir.v[0];
+  (viewInfo->input).codePersistentImages[0x23] = pGVar6;
+  auVar3 = vmaxss_avx(ZEXT416((uint)(*(float *)((longlong)&viewInfo->field0_0x0 + 0x108) -
+                                    (viewInfo->fog).heightFogBaseHeight)),
+                      ZEXT416((uint)-(viewInfo->fog).heightFogMaximumOffset));
+  fVar7 = expf(-(auVar3._0_4_ * (viewInfo->fog).heightFogDenstiy));
+  fVar8 = (viewInfo->fog).skyDistance;
+  fVar1 = (viewInfo->fog).skyFalloffBias;
+  fVar2 = (viewInfo->fog).skyFalloffScale;
+  (viewInfo->input).sceneConstants.fogParams0.v[0] = fVar8 - (viewInfo->fog).startDist;
+  (viewInfo->input).sceneConstants.fogParams0.v[2] = fVar1;
+  (viewInfo->input).sceneConstants.fogParams0.v[1] = fVar2;
+  (viewInfo->input).sceneConstants.fogParams0.v[3] = fVar8;
+  fVar8 = (viewInfo->fog).startDist;
+  fVar1 = (viewInfo->fog).sunDir.v[2];
+  fVar2 = (viewInfo->fog).sunDir.v[0];
   auVar14 = ZEXT464(0x3f800000);
-  (param_1->input).sceneConstants.fogParams1.v[1] = (param_1->fog).sunDir.v[1];
-  (param_1->input).sceneConstants.fogParams1.v[2] = fVar1;
-  (param_1->input).sceneConstants.fogParams1.v[0] = fVar2;
-  (param_1->input).sceneConstants.fogParams1.v[3] = (float)((uint)fVar8 ^ uVar11);
-  fVar8 = (param_1->fog).heightFogDenstiy;
-  fVar1 = (param_1->fog).maxOpticalDepth.v[2];
-  fVar2 = (param_1->fog).maxOpticalDepth.v[0];
-  (param_1->input).sceneConstants.fogParams2.v[1] = (param_1->fog).maxOpticalDepth.v[1];
-  (param_1->input).sceneConstants.fogParams2.v[2] = fVar1;
+  (viewInfo->input).sceneConstants.fogParams1.v[1] = (viewInfo->fog).sunDir.v[1];
+  (viewInfo->input).sceneConstants.fogParams1.v[2] = fVar1;
+  (viewInfo->input).sceneConstants.fogParams1.v[0] = fVar2;
+  (viewInfo->input).sceneConstants.fogParams1.v[3] = (float)((uint)fVar8 ^ uVar11);
+  fVar8 = (viewInfo->fog).heightFogDenstiy;
+  fVar1 = (viewInfo->fog).maxOpticalDepth.v[2];
+  fVar2 = (viewInfo->fog).maxOpticalDepth.v[0];
+  (viewInfo->input).sceneConstants.fogParams2.v[1] = (viewInfo->fog).maxOpticalDepth.v[1];
+  (viewInfo->input).sceneConstants.fogParams2.v[2] = fVar1;
   auVar3 = vmaxss_avx(ZEXT416((uint)fVar8),ZEXT416(0x34000000));
-  (param_1->input).sceneConstants.fogParams2.v[3] = auVar3._0_4_;
-  (param_1->input).sceneConstants.fogParams2.v[0] = fVar2;
-  fVar8 = (param_1->fog).mieAnisotropy;
-  fVar1 = (param_1->fog).mieCoeffs.v[2];
-  fVar2 = (param_1->fog).mieCoeffs.v[0];
+  (viewInfo->input).sceneConstants.fogParams2.v[3] = auVar3._0_4_;
+  (viewInfo->input).sceneConstants.fogParams2.v[0] = fVar2;
+  fVar8 = (viewInfo->fog).mieAnisotropy;
+  fVar1 = (viewInfo->fog).mieCoeffs.v[2];
+  fVar2 = (viewInfo->fog).mieCoeffs.v[0];
   auVar13 = ZEXT464(0x3a83126f);
-  (param_1->input).sceneConstants.fogParams3.v[1] = (param_1->fog).mieCoeffs.v[1];
-  (param_1->input).sceneConstants.fogParams3.v[2] = fVar1;
-  (param_1->input).sceneConstants.fogParams3.v[3] = fVar8;
-  (param_1->input).sceneConstants.fogParams3.v[0] = fVar2;
-  fVar8 = (param_1->fog).rayleighCoeffs.v[2];
-  fVar1 = (param_1->fog).rayleighCoeffs.v[0];
-  (param_1->input).sceneConstants.fogParams4.v[1] = (param_1->fog).rayleighCoeffs.v[1];
-  (param_1->input).sceneConstants.fogParams4.v[2] = fVar8;
-  (param_1->input).sceneConstants.fogParams4.v[3] = fVar7;
-  (param_1->input).sceneConstants.fogParams4.v[0] = fVar1;
-  (param_1->input).sceneConstants.fogParams5.v[3] = (param_1->fog).heightFogAdditionalFog;
-  *(undefined8 *)&(param_1->input).sceneConstants.fogParams5 = 0;
-  (param_1->input).sceneConstants.fogParams5.v[2] = 1.0;
-  fVar8 = (param_1->fog).maxDistance;
-  fVar1 = (param_1->fog).sunFalloffScale;
-  auVar9 = vpcmpeqd_avx(ZEXT116((param_1->fog).useAtmosphericScattering),ZEXT416(0));
-  (param_1->input).sceneConstants.fogParams6.v[1] = (param_1->fog).sunFalloffBias;
-  (param_1->input).sceneConstants.fogParams6.v[0] = fVar1;
+  (viewInfo->input).sceneConstants.fogParams3.v[1] = (viewInfo->fog).mieCoeffs.v[1];
+  (viewInfo->input).sceneConstants.fogParams3.v[2] = fVar1;
+  (viewInfo->input).sceneConstants.fogParams3.v[3] = fVar8;
+  (viewInfo->input).sceneConstants.fogParams3.v[0] = fVar2;
+  fVar8 = (viewInfo->fog).rayleighCoeffs.v[2];
+  fVar1 = (viewInfo->fog).rayleighCoeffs.v[0];
+  (viewInfo->input).sceneConstants.fogParams4.v[1] = (viewInfo->fog).rayleighCoeffs.v[1];
+  (viewInfo->input).sceneConstants.fogParams4.v[2] = fVar8;
+  (viewInfo->input).sceneConstants.fogParams4.v[3] = fVar7;
+  (viewInfo->input).sceneConstants.fogParams4.v[0] = fVar1;
+  (viewInfo->input).sceneConstants.fogParams5.v[3] = (viewInfo->fog).heightFogAdditionalFog;
+  *(undefined8 *)&(viewInfo->input).sceneConstants.fogParams5 = 0;
+  (viewInfo->input).sceneConstants.fogParams5.v[2] = 1.0;
+  fVar8 = (viewInfo->fog).maxDistance;
+  fVar1 = (viewInfo->fog).sunFalloffScale;
+  auVar9 = vpcmpeqd_avx(ZEXT116((viewInfo->fog).useAtmosphericScattering),ZEXT416(0));
+  (viewInfo->input).sceneConstants.fogParams6.v[1] = (viewInfo->fog).sunFalloffBias;
+  (viewInfo->input).sceneConstants.fogParams6.v[0] = fVar1;
   auVar12 = auVar13._0_16_;
   auVar3 = vmaxss_avx(ZEXT416((uint)fVar8),auVar12);
   auVar10 = ZEXT816(0) << 0x20;
-  (param_1->input).sceneConstants.fogParams6.v[3] = 1.0 / auVar3._0_4_;
+  (viewInfo->input).sceneConstants.fogParams6.v[3] = 1.0 / auVar3._0_4_;
   auVar3 = vblendvps_avx(auVar10,SUB6416(ZEXT464(0xbf800000),0),auVar9);
-  (param_1->input).sceneConstants.fogParams6.v[2] = auVar3._0_4_;
-  (param_1->input).sceneConstants.fogCirclePosition.v[0] = (param_1->brCircle).position.v[0];
-  (param_1->input).sceneConstants.fogCirclePosition.v[1] = (param_1->brCircle).position.v[1];
-  (param_1->input).sceneConstants.fogCircleDistInnerColor.v[0] =
-       (param_1->brCircle).distanceInnerColor.v[0];
-  (param_1->input).sceneConstants.fogCircleDistInnerColor.v[1] =
-       (param_1->brCircle).distanceInnerColor.v[1];
-  (param_1->input).sceneConstants.fogCircleDistInnerColor.v[2] =
-       (param_1->brCircle).distanceInnerColor.v[2];
-  (param_1->input).sceneConstants.fogCircleDistOuterColor.v[0] =
-       (param_1->brCircle).distanceOuterColor.v[0];
-  (param_1->input).sceneConstants.fogCircleDistOuterColor.v[1] =
-       (param_1->brCircle).distanceOuterColor.v[1];
-  (param_1->input).sceneConstants.fogCircleDistOuterColor.v[2] =
-       (param_1->brCircle).distanceOuterColor.v[2];
-  (param_1->input).sceneConstants.fogCircleVolInnerColor.v[0] =
-       (param_1->brCircle).volumetricInnerColor.v[0];
-  (param_1->input).sceneConstants.fogCircleVolInnerColor.v[1] =
-       (param_1->brCircle).volumetricInnerColor.v[1];
-  (param_1->input).sceneConstants.fogCircleVolInnerColor.v[2] =
-       (param_1->brCircle).volumetricInnerColor.v[2];
-  (param_1->input).sceneConstants.fogCircleVolOuterColor.v[0] =
-       (param_1->brCircle).volumetricOuterColor.v[0];
-  (param_1->input).sceneConstants.fogCircleVolOuterColor.v[1] =
-       (param_1->brCircle).volumetricOuterColor.v[1];
-  (param_1->input).sceneConstants.fogCircleVolOuterColor.v[2] =
-       (param_1->brCircle).volumetricOuterColor.v[2];
-  (param_1->input).sceneConstants.fogCirclePerceptualTint.v[0] =
-       (param_1->brCircle).perceptualTint.v[0];
-  (param_1->input).sceneConstants.fogCirclePerceptualTint.v[1] =
-       (param_1->brCircle).perceptualTint.v[1];
-  (param_1->input).sceneConstants.fogCirclePerceptualTint.v[2] =
-       (param_1->brCircle).perceptualTint.v[2];
-  auVar3 = vmaxss_avx(ZEXT416((uint)(param_1->brCircle).blendDistance),auVar12);
-  (param_1->input).sceneConstants.fogCircleInvBlendDistance = 1.0 / auVar3._0_4_;
-  auVar3 = vmaxss_avx(ZEXT416((uint)(param_1->brCircle).volumetricHeightFalloff),auVar12);
-  (param_1->input).sceneConstants.fogCircleVolHeightFalloff = 1.0 / auVar3._0_4_;
-  auVar3 = vmaxss_avx(ZEXT416((uint)((param_1->brCircle).fogInset + (param_1->brCircle).radius)),
+  (viewInfo->input).sceneConstants.fogParams6.v[2] = auVar3._0_4_;
+  (viewInfo->input).sceneConstants.fogCirclePosition.v[0] = (viewInfo->brCircle).position.v[0];
+  (viewInfo->input).sceneConstants.fogCirclePosition.v[1] = (viewInfo->brCircle).position.v[1];
+  (viewInfo->input).sceneConstants.fogCircleDistInnerColor.v[0] =
+       (viewInfo->brCircle).distanceInnerColor.v[0];
+  (viewInfo->input).sceneConstants.fogCircleDistInnerColor.v[1] =
+       (viewInfo->brCircle).distanceInnerColor.v[1];
+  (viewInfo->input).sceneConstants.fogCircleDistInnerColor.v[2] =
+       (viewInfo->brCircle).distanceInnerColor.v[2];
+  (viewInfo->input).sceneConstants.fogCircleDistOuterColor.v[0] =
+       (viewInfo->brCircle).distanceOuterColor.v[0];
+  (viewInfo->input).sceneConstants.fogCircleDistOuterColor.v[1] =
+       (viewInfo->brCircle).distanceOuterColor.v[1];
+  (viewInfo->input).sceneConstants.fogCircleDistOuterColor.v[2] =
+       (viewInfo->brCircle).distanceOuterColor.v[2];
+  (viewInfo->input).sceneConstants.fogCircleVolInnerColor.v[0] =
+       (viewInfo->brCircle).volumetricInnerColor.v[0];
+  (viewInfo->input).sceneConstants.fogCircleVolInnerColor.v[1] =
+       (viewInfo->brCircle).volumetricInnerColor.v[1];
+  (viewInfo->input).sceneConstants.fogCircleVolInnerColor.v[2] =
+       (viewInfo->brCircle).volumetricInnerColor.v[2];
+  (viewInfo->input).sceneConstants.fogCircleVolOuterColor.v[0] =
+       (viewInfo->brCircle).volumetricOuterColor.v[0];
+  (viewInfo->input).sceneConstants.fogCircleVolOuterColor.v[1] =
+       (viewInfo->brCircle).volumetricOuterColor.v[1];
+  (viewInfo->input).sceneConstants.fogCircleVolOuterColor.v[2] =
+       (viewInfo->brCircle).volumetricOuterColor.v[2];
+  (viewInfo->input).sceneConstants.fogCirclePerceptualTint.v[0] =
+       (viewInfo->brCircle).perceptualTint.v[0];
+  (viewInfo->input).sceneConstants.fogCirclePerceptualTint.v[1] =
+       (viewInfo->brCircle).perceptualTint.v[1];
+  (viewInfo->input).sceneConstants.fogCirclePerceptualTint.v[2] =
+       (viewInfo->brCircle).perceptualTint.v[2];
+  auVar3 = vmaxss_avx(ZEXT416((uint)(viewInfo->brCircle).blendDistance),auVar12);
+  (viewInfo->input).sceneConstants.fogCircleInvBlendDistance = 1.0 / auVar3._0_4_;
+  auVar3 = vmaxss_avx(ZEXT416((uint)(viewInfo->brCircle).volumetricHeightFalloff),auVar12);
+  (viewInfo->input).sceneConstants.fogCircleVolHeightFalloff = 1.0 / auVar3._0_4_;
+  auVar3 = vmaxss_avx(ZEXT416((uint)((viewInfo->brCircle).fogInset + (viewInfo->brCircle).radius)),
                       auVar10);
-  (param_1->input).sceneConstants.fogCircleRadius = auVar3._0_4_;
-  (param_1->input).sceneConstants.fogCircleHeight = (param_1->brCircle).height;
-  (param_1->input).sceneConstants.fogCircleVolDensity = (param_1->brCircle).volumetricDensity;
-  auVar3 = vmaxss_avx(ZEXT416((uint)(param_1->brCircle).volumetricScale),auVar12);
-  (param_1->input).sceneConstants.fogCircleVolScale = 1.0 / auVar3._0_4_;
-  auVar3 = vmaxss_avx(ZEXT416((uint)((param_1->brCircle).distanceHalfPlane *
-                                    (param_1->brCircle).distanceHeightFalloff)),auVar12);
-  (param_1->input).sceneConstants.fogCircleDistDensity =
+  (viewInfo->input).sceneConstants.fogCircleRadius = auVar3._0_4_;
+  (viewInfo->input).sceneConstants.fogCircleHeight = (viewInfo->brCircle).height;
+  (viewInfo->input).sceneConstants.fogCircleVolDensity = (viewInfo->brCircle).volumetricDensity;
+  auVar3 = vmaxss_avx(ZEXT416((uint)(viewInfo->brCircle).volumetricScale),auVar12);
+  (viewInfo->input).sceneConstants.fogCircleVolScale = 1.0 / auVar3._0_4_;
+  auVar3 = vmaxss_avx(ZEXT416((uint)((viewInfo->brCircle).distanceHalfPlane *
+                                    (viewInfo->brCircle).distanceHeightFalloff)),auVar12);
+  (viewInfo->input).sceneConstants.fogCircleDistDensity =
        (0.7213475 / auVar3._0_4_) *
-       (param_1->brCircle).distanceScale * (param_1->brCircle).distanceDensity;
-  auVar9 = ZEXT416((uint)(param_1->fog).skyDistance);
+       (viewInfo->brCircle).distanceScale * (viewInfo->brCircle).distanceDensity;
+  auVar9 = ZEXT416((uint)(viewInfo->fog).skyDistance);
   auVar3 = vcmpss_avx(auVar10,auVar9,1);
   auVar3 = vblendvps_avx(SUB6416(ZEXT464(0x477de800),0),auVar9,auVar3);
-  auVar9 = vmaxss_avx(ZEXT416((uint)(param_1->brCircle).skyDistanceMultiplier),auVar12);
-  (param_1->input).sceneConstants.fogCircleSkyDistance = auVar3._0_4_ / auVar9._0_4_;
-  (param_1->input).sceneConstants.fogCircleDistDensityIntegrationConst =
-       (param_1->brCircle).height * -2.0 - *(float *)((longlong)&param_1->field0_0x0 + 0x108) * 2.0;
-  (param_1->input).sceneConstants.fogCircleAFogColorBlend = (param_1->brCircle).aFogColorBlend;
-  (param_1->input).sceneConstants.fogCircleAFogBlendOut = (param_1->brCircle).aFogDistanceBlend;
-  auVar3 = vmaxss_avx(ZEXT416((uint)(param_1->brCircle).distanceHeightBlend),auVar12);
-  (param_1->input).sceneConstants.invFogCircleDistanceHeightBlend = 1.0 / auVar3._0_4_;
-  auVar3 = vmaxss_avx(ZEXT416((uint)(param_1->brCircle).distanceHeightViewBlend),auVar12);
-  (param_1->input).sceneConstants.invFogCircleDistanceHeightViewBlend = 1.0 / auVar3._0_4_;
-  auVar3 = vmaxss_avx(ZEXT416((uint)(param_1->brCircle).distanceHeightBlendStart),auVar12);
-  (param_1->input).sceneConstants.invFogCircleDistanceHeightBlendStart = 1.0 / auVar3._0_4_;
-  (param_1->input).sceneConstants.fogCircleDensityScale = (param_1->brCircle).densityScale;
-  (param_1->input).sceneConstants.fogCircleDensityBias = (param_1->brCircle).densityBias;
-  (param_1->input).sceneConstants.fogCircleNoiseScale = (param_1->brCircle).densityNoiseScale;
-  (param_1->input).sceneConstants.fogCircleNoiseBias = (param_1->brCircle).densityNoiseBias;
-  (param_1->input).sceneConstants.fogCircleTiling.v[0] = (param_1->brCircle).densityTiling.v[0];
-  (param_1->input).sceneConstants.fogCircleTiling.v[1] = (param_1->brCircle).densityTiling.v[1];
-  fVar8 = fmodf((param_1->sceneDef).floatTime,43200.0);
+  auVar9 = vmaxss_avx(ZEXT416((uint)(viewInfo->brCircle).skyDistanceMultiplier),auVar12);
+  (viewInfo->input).sceneConstants.fogCircleSkyDistance = auVar3._0_4_ / auVar9._0_4_;
+  (viewInfo->input).sceneConstants.fogCircleDistDensityIntegrationConst =
+       (viewInfo->brCircle).height * -2.0 -
+       *(float *)((longlong)&viewInfo->field0_0x0 + 0x108) * 2.0;
+  (viewInfo->input).sceneConstants.fogCircleAFogColorBlend = (viewInfo->brCircle).aFogColorBlend;
+  (viewInfo->input).sceneConstants.fogCircleAFogBlendOut = (viewInfo->brCircle).aFogDistanceBlend;
+  auVar3 = vmaxss_avx(ZEXT416((uint)(viewInfo->brCircle).distanceHeightBlend),auVar12);
+  (viewInfo->input).sceneConstants.invFogCircleDistanceHeightBlend = 1.0 / auVar3._0_4_;
+  auVar3 = vmaxss_avx(ZEXT416((uint)(viewInfo->brCircle).distanceHeightViewBlend),auVar12);
+  (viewInfo->input).sceneConstants.invFogCircleDistanceHeightViewBlend = 1.0 / auVar3._0_4_;
+  auVar3 = vmaxss_avx(ZEXT416((uint)(viewInfo->brCircle).distanceHeightBlendStart),auVar12);
+  (viewInfo->input).sceneConstants.invFogCircleDistanceHeightBlendStart = 1.0 / auVar3._0_4_;
+  (viewInfo->input).sceneConstants.fogCircleDensityScale = (viewInfo->brCircle).densityScale;
+  (viewInfo->input).sceneConstants.fogCircleDensityBias = (viewInfo->brCircle).densityBias;
+  (viewInfo->input).sceneConstants.fogCircleNoiseScale = (viewInfo->brCircle).densityNoiseScale;
+  (viewInfo->input).sceneConstants.fogCircleNoiseBias = (viewInfo->brCircle).densityNoiseBias;
+  (viewInfo->input).sceneConstants.fogCircleTiling.v[0] = (viewInfo->brCircle).densityTiling.v[0];
+  (viewInfo->input).sceneConstants.fogCircleTiling.v[1] = (viewInfo->brCircle).densityTiling.v[1];
+  fVar8 = fmodf((viewInfo->sceneDef).floatTime,43200.0);
   fVar8 = fVar8 * auVar13._0_4_;
-  (param_1->input).sceneConstants.fogCircleScroll.v[0] =
-       fVar8 * (param_1->brCircle).densityScrollingSpeed.v[0];
-  (param_1->input).sceneConstants.fogCircleScroll.v[1] =
-       fVar8 * (param_1->brCircle).densityScrollingSpeed.v[1];
+  (viewInfo->input).sceneConstants.fogCircleScroll.v[0] =
+       fVar8 * (viewInfo->brCircle).densityScrollingSpeed.v[0];
+  (viewInfo->input).sceneConstants.fogCircleScroll.v[1] =
+       fVar8 * (viewInfo->brCircle).densityScrollingSpeed.v[1];
   pdVar5 = r_fogHeightMapBBoxMin;
-  (param_1->input).sceneConstants.heightMapBBoxMin.v[0] =
+  (viewInfo->input).sceneConstants.heightMapBBoxMin.v[0] =
        (float)(r_fogHeightMapBBoxMin->current).integer;
-  (param_1->input).sceneConstants.heightMapBBoxMin.v[1] = *(float *)((longlong)&pdVar5->current + 4)
-  ;
+  (viewInfo->input).sceneConstants.heightMapBBoxMin.v[1] =
+       *(float *)((longlong)&pdVar5->current + 4);
   fVar8 = *(float *)((longlong)&pdVar5->current + 4);
   fVar1 = *(float *)((longlong)&r_fogHeightMapBBoxMax->current + 4);
   auVar3 = vmaxss_avx(ZEXT416((uint)((r_fogHeightMapBBoxMax->current).value -
                                     (pdVar5->current).value)),auVar14._0_16_);
-  (param_1->input).sceneConstants.invHeightMapBBoxSize.v[0] = auVar14._0_4_ / auVar3._0_4_;
+  (viewInfo->input).sceneConstants.invHeightMapBBoxSize.v[0] = auVar14._0_4_ / auVar3._0_4_;
   auVar3 = vmaxss_avx(ZEXT416((uint)(fVar1 - fVar8)),auVar14._0_16_);
-  (param_1->input).sceneConstants.invHeightMapBBoxSize.v[1] = auVar14._0_4_ / auVar3._0_4_;
-  (param_1->input).sceneConstants.heightMapStartScale =
+  (viewInfo->input).sceneConstants.invHeightMapBBoxSize.v[1] = auVar14._0_4_ / auVar3._0_4_;
+  (viewInfo->input).sceneConstants.heightMapStartScale =
        (float)(r_fogHeightMapScale->current).integer;
-  (param_1->input).sceneConstants.heightMapStopScale =
+  (viewInfo->input).sceneConstants.heightMapStopScale =
        *(float *)((longlong)&r_fogHeightMapScale->current + 4);
-  (param_1->input).sceneConstants.heightMapDensityScale =
+  (viewInfo->input).sceneConstants.heightMapDensityScale =
        *(float *)((longlong)&r_fogHeightMapScale->current + 8);
-  (param_1->input).sceneConstants.brCircleRadius = (param_1->brCircle).radius;
+  (viewInfo->input).sceneConstants.brCircleRadius = (viewInfo->brCircle).radius;
   return;
 }
 

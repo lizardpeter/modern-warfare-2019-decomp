@@ -2,19 +2,19 @@
 
 // 1437A97C0  sha384_init  (<external>/workspace/iw8/code_source/libs/libtomcrypt-1.18/src/hashes/sha2/sha384.c:42)
 
-int __cdecl sha384_init(Hash_state *param_1)
+int __cdecl sha384_init(Hash_state *md)
 
 {
-  (param_1->sha512).curlen = 0;
-  (param_1->sha512).length = 0;
-  (param_1->sha512).state[0] = 0xcbbb9d5dc1059ed8;
-  (param_1->sha512).state[1] = 0x629a292a367cd507;
-  (param_1->sha512).state[2] = 0x9159015a3070dd17;
-  (param_1->sha512).state[3] = 0x152fecd8f70e5939;
-  (param_1->sha512).state[4] = 0x67332667ffc00b31;
-  (param_1->sha512).state[5] = 0x8eb44a8768581511;
-  (param_1->sha512).state[6] = 0xdb0c2e0d64f98fa7;
-  (param_1->sha512).state[7] = 0x47b5481dbefa4fa4;
+  (md->sha512).curlen = 0;
+  (md->sha512).length = 0;
+  (md->sha512).state[0] = 0xcbbb9d5dc1059ed8;
+  (md->sha512).state[1] = 0x629a292a367cd507;
+  (md->sha512).state[2] = 0x9159015a3070dd17;
+  (md->sha512).state[3] = 0x152fecd8f70e5939;
+  (md->sha512).state[4] = 0x67332667ffc00b31;
+  (md->sha512).state[5] = 0x8eb44a8768581511;
+  (md->sha512).state[6] = 0xdb0c2e0d64f98fa7;
+  (md->sha512).state[7] = 0x47b5481dbefa4fa4;
   return 0;
 }
 
@@ -24,7 +24,7 @@ int __cdecl sha384_init(Hash_state *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl sha384_done(Hash_state *param_1,uchar *param_2)
+int __cdecl sha384_done(Hash_state *md,uchar *out)
 
 {
   undefined1 auStack_78 [32];
@@ -37,16 +37,16 @@ int __cdecl sha384_done(Hash_state *param_1,uchar *param_2)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_78;
-  if (0x7f < (param_1->sha512).curlen) {
+  if (0x7f < (md->sha512).curlen) {
     return 0x10;
   }
-  sha512_done(param_1,(uchar *)&local_58);
-  *(undefined8 *)param_2 = local_58;
-  *(undefined8 *)(param_2 + 8) = uStack_50;
-  *(undefined8 *)(param_2 + 0x10) = uStack_48;
-  *(undefined8 *)(param_2 + 0x18) = uStack_40;
-  *(undefined8 *)(param_2 + 0x20) = local_38;
-  *(undefined8 *)(param_2 + 0x28) = uStack_30;
+  sha512_done(md,(uchar *)&local_58);
+  *(undefined8 *)out = local_58;
+  *(undefined8 *)(out + 8) = uStack_50;
+  *(undefined8 *)(out + 0x10) = uStack_48;
+  *(undefined8 *)(out + 0x18) = uStack_40;
+  *(undefined8 *)(out + 0x20) = local_38;
+  *(undefined8 *)(out + 0x28) = uStack_30;
   return 0;
 }
 

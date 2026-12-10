@@ -40,7 +40,7 @@ ReactiveMotionEffector::ReactiveMotionEffector(ReactiveMotionEffector *this)
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-void __cdecl UNUSED_VAR<ComputeCmdBufState_*>(ComputeCmdBufState **param_1)
+void __cdecl UNUSED_VAR<ComputeCmdBufState_*>(ComputeCmdBufState **__formal)
 
 {
   return;
@@ -49,7 +49,7 @@ void __cdecl UNUSED_VAR<ComputeCmdBufState_*>(ComputeCmdBufState **param_1)
 
 // 1421D7690  UNUSED_VAR<GfxReactiveMotionFrameData_*>  (<external>/workspace/iw8/shared/codware/core/core_types.h:75)
 
-void __cdecl UNUSED_VAR<GfxReactiveMotionFrameData_*>(GfxReactiveMotionFrameData **param_1)
+void __cdecl UNUSED_VAR<GfxReactiveMotionFrameData_*>(GfxReactiveMotionFrameData **__formal)
 
 {
   return;
@@ -74,23 +74,23 @@ pair<unsigned___int64,unsigned___int64><unsigned___int64,unsigned___int64,0>
 
 uint __thiscall
 ReactiveMotionInplaceBuffer::GetQWOffset
-          (ReactiveMotionInplaceBuffer *this,ulong64 param_1,ulong64 param_2)
+          (ReactiveMotionInplaceBuffer *this,ulong64 addr,ulong64 size)
 
 {
   uint uVar1;
   ulonglong uVar2;
   
-  if ((param_1 & 0xf) != 0) {
+  if ((addr & 0xf) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reactive_motion.cpp",0x8e,
                        ASSERT_TYPE_ASSERT,"((addr & 15) == 0)","%s");
   }
-  if (param_1 < this->bufferBaseAddr) {
+  if (addr < this->bufferBaseAddr) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reactive_motion.cpp",0x8f,
                        ASSERT_TYPE_ASSERT,"(addr >= bufferBaseAddr)","%s");
   }
-  uVar2 = param_1 - this->bufferBaseAddr;
+  uVar2 = addr - this->bufferBaseAddr;
   if ((uVar2 <= this->bufferSize) && ((uVar2 & 0xf) == 0)) {
     uVar1 = truncate_cast<unsigned_int,unsigned___int64>(uVar2 >> 4);
     return uVar1;
@@ -103,7 +103,7 @@ ReactiveMotionInplaceBuffer::GetQWOffset
 
 // 1421D7B40  QuatDec3nToUnitQuat  (universal/com_quat_inline.h:194)
 
-void __cdecl QuatDec3nToUnitQuat(PackedQuatDec3n param_1,vec4_t *param_2,float *param_3)
+void __cdecl QuatDec3nToUnitQuat(PackedQuatDec3n quatPacked,vec4_t *outQuat,float *binormalSign)
 
 {
   undefined1 auVar1 [16];
@@ -115,9 +115,9 @@ void __cdecl QuatDec3nToUnitQuat(PackedQuatDec3n param_1,vec4_t *param_2,float *
   float fVar7;
   float fVar8;
   
-  fVar2 = (float)(param_1.packed & 0x3ff) * 0.001382418 - 0.70710677;
-  fVar7 = (float)(param_1.packed >> 10 & 0x3ff) * 0.001382418 - 0.70710677;
-  fVar3 = (float)(param_1.packed >> 0x14 & 0x1ff) * 0.0027675412 - 0.70710677;
+  fVar2 = (float)(quatPacked.packed & 0x3ff) * 0.001382418 - 0.70710677;
+  fVar7 = (float)(quatPacked.packed >> 10 & 0x3ff) * 0.001382418 - 0.70710677;
+  fVar3 = (float)(quatPacked.packed >> 0x14 & 0x1ff) * 0.0027675412 - 0.70710677;
   fVar4 = fVar7 * fVar7 + fVar2 * fVar2 + fVar3 * fVar3;
   if (fVar4 <= 1.0) {
     fVar4 = SQRT(1.0 - fVar4);
@@ -128,18 +128,19 @@ void __cdecl QuatDec3nToUnitQuat(PackedQuatDec3n param_1,vec4_t *param_2,float *
   fVar8 = fVar2;
   fVar6 = fVar3;
   fVar5 = fVar4;
-  if (((param_1.packed >> 0x1e != 0) && (fVar8 = fVar4, fVar5 = fVar2, param_1.packed >> 0x1e != 1))
-     && (fVar8 = fVar7, fVar7 = fVar3, fVar6 = fVar4, param_1.packed >> 0x1e == 2)) {
+  if (((quatPacked.packed >> 0x1e != 0) &&
+      (fVar8 = fVar4, fVar5 = fVar2, quatPacked.packed >> 0x1e != 1)) &&
+     (fVar8 = fVar7, fVar7 = fVar3, fVar6 = fVar4, quatPacked.packed >> 0x1e == 2)) {
     fVar7 = fVar4;
     fVar6 = fVar3;
   }
-  param_2->v[0] = fVar5;
-  param_2->v[1] = fVar8;
-  param_2->v[2] = fVar7;
-  param_2->v[3] = fVar6;
-  auVar1 = vpcmpeqd_avx(ZEXT416(param_1.packed & 0x20000000),ZEXT416(0));
+  outQuat->v[0] = fVar5;
+  outQuat->v[1] = fVar8;
+  outQuat->v[2] = fVar7;
+  outQuat->v[3] = fVar6;
+  auVar1 = vpcmpeqd_avx(ZEXT416(quatPacked.packed & 0x20000000),ZEXT416(0));
   auVar1 = vblendvps_avx(SUB6416(ZEXT464(0xbf800000),0),ZEXT816(0),auVar1);
-  *param_3 = auVar1._0_4_;
+  *binormalSign = auVar1._0_4_;
   return;
 }
 
@@ -231,10 +232,10 @@ bool __cdecl R_ReactiveMotion_UsingCpuCalc(void)
 
 // 1421DD350  R_ReactiveMotion_UsesClutterPass  (gfx_d3d/r_reactive_motion.cpp:422)
 
-bool __cdecl R_ReactiveMotion_UsesClutterPass(uint param_1)
+bool __cdecl R_ReactiveMotion_UsesClutterPass(uint frame)
 
 {
-  return s_reactiveMotionGlobFrameData.frameData[param_1].bUsesClutterPass;
+  return s_reactiveMotionGlobFrameData.frameData[frame].bUsesClutterPass;
 }
 
 
@@ -246,8 +247,7 @@ bool __cdecl R_ReactiveMotion_UsesClutterPass(uint param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl
-Copy_ReactiveMotionEffector(ReactiveMotionEffector *param_1,ReactiveMotionEffector *param_2)
+void __cdecl Copy_ReactiveMotionEffector(ReactiveMotionEffector *out,ReactiveMotionEffector *in)
 
 {
   undefined8 uVar1;
@@ -258,26 +258,26 @@ Copy_ReactiveMotionEffector(ReactiveMotionEffector *param_1,ReactiveMotionEffect
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_68;
-  if (param_2 == (ReactiveMotionEffector *)0x0) {
+  if (in == (ReactiveMotionEffector *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reactive_motion.cpp",0xd9a,
                        ASSERT_TYPE_ASSERT,"(reactiveMotionEffector)","%s");
   }
-  GetSecureVec3(&param_2->pos,&local_38,s_reactivemotion_aab_X,s_reactivemotion_aab_Y,
+  GetSecureVec3(&in->pos,&local_38,s_reactivemotion_aab_X,s_reactivemotion_aab_Y,
                 s_reactivemotion_aab_Z);
-  uVar1 = *(undefined8 *)((longlong)&param_2->pos + 8);
-  uVar2 = *(undefined8 *)&param_2->velDir;
-  uVar3 = *(undefined8 *)((longlong)&param_2->velDir + 8);
-  *(undefined8 *)&param_1->pos = *(undefined8 *)&param_2->pos;
-  *(undefined8 *)((longlong)&param_1->pos + 8) = uVar1;
-  *(undefined8 *)&param_1->velDir = uVar2;
-  *(undefined8 *)((longlong)&param_1->velDir + 8) = uVar3;
-  if (param_1 == (ReactiveMotionEffector *)0x0) {
+  uVar1 = *(undefined8 *)((longlong)&in->pos + 8);
+  uVar2 = *(undefined8 *)&in->velDir;
+  uVar3 = *(undefined8 *)((longlong)&in->velDir + 8);
+  *(undefined8 *)&out->pos = *(undefined8 *)&in->pos;
+  *(undefined8 *)((longlong)&out->pos + 8) = uVar1;
+  *(undefined8 *)&out->velDir = uVar2;
+  *(undefined8 *)((longlong)&out->velDir + 8) = uVar3;
+  if (out == (ReactiveMotionEffector *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reactive_motion.cpp",0xdad,
                        ASSERT_TYPE_ASSERT,"(reactiveMotionEffector)","%s");
   }
-  SetSecureVec3(&local_38,&param_1->pos,s_reactivemotion_aab_X,s_reactivemotion_aab_Y,
+  SetSecureVec3(&local_38,&out->pos,s_reactivemotion_aab_X,s_reactivemotion_aab_Y,
                 s_reactivemotion_aab_Z);
   return;
 }
@@ -309,31 +309,31 @@ uint __cdecl R_ToggleReactiveMotionFrame(void)
   undefined8 uVar7;
   undefined8 uVar8;
   undefined8 uVar9;
-  dvar_t *pdVar10;
-  uint uVar11;
-  ulonglong uVar13;
+  dvar_t *dvar;
+  uint uVar10;
   ulonglong uVar12;
+  ulonglong uVar11;
   
-  pdVar10 = DVARBOOL_r_reactiveMotionClutter;
+  dvar = DVARBOOL_r_reactiveMotionClutter;
   uVar1 = s_reactiveMotionGlobFrameData.frame;
-  uVar13 = (ulonglong)s_reactiveMotionGlobFrameData.frame;
-  uVar12 = 0;
+  uVar12 = (ulonglong)s_reactiveMotionGlobFrameData.frame;
+  uVar11 = 0;
   s_reactiveMotionGlobFrameData.frameCount = s_reactiveMotionGlobFrameData.frameCount + 1;
   s_reactiveMotionGlobFrameData.frame = s_reactiveMotionGlobFrameData.frameCount % 3;
-  s_reactiveMotionGlobFrameData.frameData[uVar13].frameUploaded = false;
-  s_reactiveMotionGlobFrameData.frameData[uVar13].bUsesCpuCalc = false;
-  s_reactiveMotionGlobFrameData.frameData[uVar13].reactiveMotionDataCurrentIndex = 0;
-  s_reactiveMotionGlobFrameData.frameData[uVar13].reactiveMotionDataCurrentPartIndex = 0;
-  s_reactiveMotionGlobFrameData.frameData[uVar13].reactiveMotionDataCurrentPartTweakIndex = 0;
-  s_reactiveMotionGlobFrameData.frameData[uVar13].numVectorFields = 0;
-  s_reactiveMotionGlobFrameData.frameData[uVar13].numVectorSubFields = 0;
-  s_reactiveMotionGlobFrameData.frameData[uVar13].bUsesClutterPass = false;
-  if (pdVar10 == (dvar_t *)0x0) {
+  s_reactiveMotionGlobFrameData.frameData[uVar12].frameUploaded = false;
+  s_reactiveMotionGlobFrameData.frameData[uVar12].bUsesCpuCalc = false;
+  s_reactiveMotionGlobFrameData.frameData[uVar12].reactiveMotionDataCurrentIndex = 0;
+  s_reactiveMotionGlobFrameData.frameData[uVar12].reactiveMotionDataCurrentPartIndex = 0;
+  s_reactiveMotionGlobFrameData.frameData[uVar12].reactiveMotionDataCurrentPartTweakIndex = 0;
+  s_reactiveMotionGlobFrameData.frameData[uVar12].numVectorFields = 0;
+  s_reactiveMotionGlobFrameData.frameData[uVar12].numVectorSubFields = 0;
+  s_reactiveMotionGlobFrameData.frameData[uVar12].bUsesClutterPass = false;
+  if (dvar == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
-  Dvar_CheckFrontendServerThread(pdVar10);
+  Dvar_CheckFrontendServerThread(dvar);
   g_backendReactiveMotionParams._padding_ = g_reactiveMotionParams._padding_;
   uVar8 = g_reactiveMotionParams.pad._4_8_;
   uVar6 = g_reactiveMotionParams._32_8_;
@@ -343,7 +343,7 @@ uint __cdecl R_ToggleReactiveMotionFrame(void)
   g_backendReactiveMotionParams.windDir._0_8_ = g_reactiveMotionParams.windDir._0_8_;
   g_backendReactiveMotionParams.pad[0] = g_reactiveMotionParams.pad[0];
   g_backendReactiveMotionParams.numEffectors = g_reactiveMotionParams.numEffectors;
-  s_reactiveMotionGlobFrameData.frameData[uVar13].bUsesClutterSupport = (pdVar10->current).enabled;
+  s_reactiveMotionGlobFrameData.frameData[uVar12].bUsesClutterSupport = (dvar->current).enabled;
   uVar9 = g_reactiveMotionParams.pad._4_8_;
   uVar7 = g_reactiveMotionParams._32_8_;
   uVar5 = g_reactiveMotionParams._24_8_;
@@ -369,28 +369,28 @@ uint __cdecl R_ToggleReactiveMotionFrame(void)
   g_reactiveMotionParams._24_8_ = uVar5;
   g_reactiveMotionParams._32_8_ = uVar7;
   g_reactiveMotionParams.pad._4_8_ = uVar9;
-  s_reactiveMotionGlobFrameData.frameData[uVar13].reactiveMotionClutterLayerCount = 0;
-  s_reactiveMotionGlobFrameData.frameData[uVar13].reactiveMotionDataCurrentModelPartOffset = 0;
+  s_reactiveMotionGlobFrameData.frameData[uVar12].reactiveMotionClutterLayerCount = 0;
+  s_reactiveMotionGlobFrameData.frameData[uVar12].reactiveMotionDataCurrentModelPartOffset = 0;
   do {
-    if (g_reactiveMotionParams.numEffectors <= (uint)uVar12) break;
+    if (g_reactiveMotionParams.numEffectors <= (uint)uVar11) break;
     Copy_ReactiveMotionEffector
-              (g_backendReactiveMotionParams.effectors + uVar12,
-               g_reactiveMotionParams.effectors + uVar12);
-    uVar11 = (uint)uVar12 + 1;
-    uVar12 = (ulonglong)uVar11;
-  } while (uVar11 < 0xf);
-  s_reactiveMotionGlobFrameData.frameData[uVar13].firstStaticObjectsIndirectionIndex = 0x200000;
-  s_reactiveMotionGlobFrameData.frameData[uVar13].lastStaticObjectsIndirectionIndex = 0;
+              (g_backendReactiveMotionParams.effectors + uVar11,
+               g_reactiveMotionParams.effectors + uVar11);
+    uVar10 = (uint)uVar11 + 1;
+    uVar11 = (ulonglong)uVar10;
+  } while (uVar10 < 0xf);
+  s_reactiveMotionGlobFrameData.frameData[uVar12].firstStaticObjectsIndirectionIndex = 0x200000;
+  s_reactiveMotionGlobFrameData.frameData[uVar12].lastStaticObjectsIndirectionIndex = 0;
   return uVar1;
 }
 
 
 // 1421DAC80  R_ReactiveMotion_AnyActiveModels  (gfx_d3d/r_reactive_motion.cpp:494)
 
-bool __cdecl R_ReactiveMotion_AnyActiveModels(uint param_1)
+bool __cdecl R_ReactiveMotion_AnyActiveModels(uint frame)
 
 {
-  if (2 < param_1) {
+  if (2 < frame) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reactive_motion.cpp",0x1ef,
                        ASSERT_TYPE_ASSERT,
@@ -399,8 +399,8 @@ bool __cdecl R_ReactiveMotion_AnyActiveModels(uint param_1)
                        "frame doesn\'t index ARRAY_COUNT( s_reactiveMotionGlobFrameData.frameData )\n\t%i not in [0, %i)"
                       );
   }
-  if ((s_reactiveMotionGlobFrameData.frameData[param_1].reactiveMotionDataCurrentIndex == 0) &&
-     (s_reactiveMotionGlobFrameData.frameData[param_1].bUsesClutterPass == false)) {
+  if ((s_reactiveMotionGlobFrameData.frameData[frame].reactiveMotionDataCurrentIndex == 0) &&
+     (s_reactiveMotionGlobFrameData.frameData[frame].bUsesClutterPass == false)) {
     return false;
   }
   return true;
@@ -409,13 +409,13 @@ bool __cdecl R_ReactiveMotion_AnyActiveModels(uint param_1)
 
 // 1421D76C0  CompareReactiveMotionSpheres  (gfx_d3d/r_reactive_motion.cpp:502)
 
-int __cdecl CompareReactiveMotionSpheres(void *param_1,void *param_2)
+int __cdecl CompareReactiveMotionSpheres(void *p0,void *p1)
 
 {
-  if (*(float *)((longlong)param_1 + 0x20) < *(float *)((longlong)param_2 + 0x20)) {
+  if (*(float *)((longlong)p0 + 0x20) < *(float *)((longlong)p1 + 0x20)) {
     return -1;
   }
-  return (int)(*(float *)((longlong)param_2 + 0x20) < *(float *)((longlong)param_1 + 0x20));
+  return (int)(*(float *)((longlong)p1 + 0x20) < *(float *)((longlong)p0 + 0x20));
 }
 
 
@@ -426,7 +426,7 @@ int __cdecl CompareReactiveMotionSpheres(void *param_1,void *param_2)
 // global s_reactivemotionsphere_aab_Y 148003cec HighGlobal uint (4)
 // global s_reactivemotionsphere_aab_Z 148003cf0 HighGlobal uint (4)
 
-void __cdecl R_ReactiveMotion_SortEffectors(vec3_t *param_1)
+void __cdecl R_ReactiveMotion_SortEffectors(vec3_t *cameraPos)
 
 {
   bool bVar1;
@@ -452,9 +452,9 @@ void __cdecl R_ReactiveMotion_SortEffectors(vec3_t *param_1)
       GetSecureVec3(pvVar4,&local_70,s_reactivemotionsphere_aab_X,s_reactivemotionsphere_aab_Y,
                     s_reactivemotionsphere_aab_Z);
       s_reactiveMotionSpheres[lVar2][lVar3].distFromCamera =
-           (param_1->v[1] - local_70.v[1]) * (param_1->v[1] - local_70.v[1]) +
-           (param_1->v[0] - local_70.v[0]) * (param_1->v[0] - local_70.v[0]) +
-           (param_1->v[2] - local_70.v[2]) * (param_1->v[2] - local_70.v[2]);
+           (cameraPos->v[1] - local_70.v[1]) * (cameraPos->v[1] - local_70.v[1]) +
+           (cameraPos->v[0] - local_70.v[0]) * (cameraPos->v[0] - local_70.v[0]) +
+           (cameraPos->v[2] - local_70.v[2]) * (cameraPos->v[2] - local_70.v[2]);
       if (bVar1) {
         pvVar4->v[0] = local_70.v[0];
         s_reactiveMotionSpheres[lVar2][lVar3].pos.v[1] = local_70.v[1];
@@ -499,7 +499,7 @@ void __cdecl R_ReactiveMotion_SortEffectors(vec3_t *param_1)
 /* WARNING: Removing unreachable block (ram,0x0001421dab7b) */
 /* WARNING: Removing unreachable block (ram,0x0001421daa5f) */
 
-void __cdecl R_ReactiveMotion_AddEffector_MT(vec3_t *param_1,vec3_t *param_2,int param_3)
+void __cdecl R_ReactiveMotion_AddEffector_MT(vec3_t *pos,vec3_t *vel,int entIndex)
 
 {
   float fVar1;
@@ -518,15 +518,15 @@ void __cdecl R_ReactiveMotion_AddEffector_MT(vec3_t *param_1,vec3_t *param_2,int
   uVar5 = (ulonglong)s_numReactiveMotionSpheres;
   if (uVar5 < 0x80) {
     lVar4 = (longlong)s_curReactiveMotionSphereFrame;
-    local_30[0]._0_4_ = param_1->v[0];
-    local_30[0]._4_4_ = param_1->v[1];
-    fVar1 = param_1->v[2];
+    local_30[0]._0_4_ = pos->v[0];
+    local_30[0]._4_4_ = pos->v[1];
+    fVar1 = pos->v[2];
     s_numReactiveMotionSpheres = s_numReactiveMotionSpheres + 1;
     s_reactiveMotionSpheres[lVar4][uVar5].radius = s_reactiveMotionGlobFrameData.defaultActorRadius;
     local_30[0]._8_4_ = fVar2 + fVar1;
     ReactiveMotionSphere_SetPos(s_reactiveMotionSpheres[lVar4] + uVar5,local_30);
-    fVar2 = param_2->v[0];
-    fVar1 = param_2->v[1];
+    fVar2 = vel->v[0];
+    fVar1 = vel->v[1];
     auVar8 = ZEXT416((uint)SQRT(fVar1 * fVar1 + fVar2 * fVar2));
     auVar3 = vcmpss_avx(auVar8,ZEXT416(0x80000000),2);
     auVar3 = vblendvps_avx(auVar8,SUB6416(ZEXT464(0x3f800000),0),auVar3);
@@ -538,7 +538,7 @@ void __cdecl R_ReactiveMotion_AddEffector_MT(vec3_t *param_1,vec3_t *param_2,int
     ;
     s_reactiveMotionSpheres[lVar4][uVar5].velMag =
          auVar3._0_4_ / s_reactiveMotionGlobFrameData.defaultActorVelocityMax;
-    s_reactiveMotionSpheres[lVar4][uVar5].entIndex = param_3;
+    s_reactiveMotionSpheres[lVar4][uVar5].entIndex = entIndex;
     pvVar6 = local_30;
     for (lVar4 = 0xc; lVar4 != 0; lVar4 = lVar4 + -1) {
       *(undefined1 *)pvVar6 = 0;
@@ -558,7 +558,7 @@ void __cdecl R_ReactiveMotion_AddEffector_MT(vec3_t *param_1,vec3_t *param_2,int
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl R_DebugCircle(vec3_t *param_1,float param_2,vec3_t *param_3,vec4_t *param_4)
+void __cdecl R_DebugCircle(vec3_t *center,float radius,vec3_t *dir,vec4_t *color)
 
 {
   float fVar1;
@@ -566,12 +566,12 @@ void __cdecl R_DebugCircle(vec3_t *param_1,float param_2,vec3_t *param_3,vec4_t 
   float *pfVar3;
   longlong lVar4;
   uint uVar5;
-  vec3_t *pvVar6;
-  float fVar7;
-  undefined1 auVar8 [16];
+  vec3_t *start;
+  float fVar6;
+  undefined1 auVar7 [16];
+  float fVar8;
   float fVar9;
   float fVar10;
-  float fVar11;
   undefined1 auStackY_188 [32];
   float local_158;
   float local_154;
@@ -581,41 +581,41 @@ void __cdecl R_DebugCircle(vec3_t *param_1,float param_2,vec3_t *param_3,vec4_t 
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_188;
-  fVar10 = param_3->v[1];
-  fVar11 = param_3->v[0];
-  fVar9 = param_3->v[2];
-  auVar8 = ZEXT416((uint)SQRT(fVar11 * fVar11 + fVar10 * fVar10 + fVar9 * fVar9));
-  auVar2 = vcmpss_avx(auVar8,ZEXT416(0x80000000),2);
-  auVar2 = vblendvps_avx(auVar8,SUB6416(ZEXT464(0x3f800000),0),auVar2);
-  fVar7 = 1.0 / auVar2._0_4_;
-  local_150.v[0] = fVar11 * fVar7;
-  local_150.v[2] = fVar9 * fVar7;
-  local_150.v[1] = fVar10 * fVar7;
+  fVar9 = dir->v[1];
+  fVar10 = dir->v[0];
+  fVar8 = dir->v[2];
+  auVar7 = ZEXT416((uint)SQRT(fVar10 * fVar10 + fVar9 * fVar9 + fVar8 * fVar8));
+  auVar2 = vcmpss_avx(auVar7,ZEXT416(0x80000000),2);
+  auVar2 = vblendvps_avx(auVar7,SUB6416(ZEXT464(0x3f800000),0),auVar2);
+  fVar6 = 1.0 / auVar2._0_4_;
+  local_150.v[0] = fVar10 * fVar6;
+  local_150.v[2] = fVar8 * fVar6;
+  local_150.v[1] = fVar9 * fVar6;
   PerpendicularVector(&local_150,local_140);
-  fVar7 = 0.3926991;
-  fVar10 = local_150.v[1] * (float)local_140[0]._8_4_ - local_150.v[2] * (float)local_140[0]._4_4_;
-  fVar11 = local_150.v[2] * (float)local_140[0]._0_4_ - (float)local_140[0]._8_4_ * local_150.v[0];
-  fVar9 = (float)local_140[0]._4_4_ * local_150.v[0] - local_150.v[1] * (float)local_140[0]._0_4_;
+  fVar6 = 0.3926991;
+  fVar9 = local_150.v[1] * (float)local_140[0]._8_4_ - local_150.v[2] * (float)local_140[0]._4_4_;
+  fVar10 = local_150.v[2] * (float)local_140[0]._0_4_ - (float)local_140[0]._8_4_ * local_150.v[0];
+  fVar8 = (float)local_140[0]._4_4_ * local_150.v[0] - local_150.v[1] * (float)local_140[0]._0_4_;
   uVar5 = 0;
   pfVar3 = (float *)(local_128 + 8);
   do {
-    FastSinCos((float)uVar5 * fVar7,&local_158,&local_154);
-    local_158 = param_2 * local_158;
-    local_154 = param_2 * local_154;
-    pfVar3[-2] = fVar10 * local_158 + param_1->v[0] + local_154 * (float)local_140[0]._0_4_;
-    fVar1 = param_1->v[1];
+    FastSinCos((float)uVar5 * fVar6,&local_158,&local_154);
+    local_158 = radius * local_158;
+    local_154 = radius * local_154;
+    pfVar3[-2] = fVar9 * local_158 + center->v[0] + local_154 * (float)local_140[0]._0_4_;
+    fVar1 = center->v[1];
     uVar5 = uVar5 + 1;
-    *pfVar3 = fVar9 * local_158 + param_1->v[2] + local_154 * (float)local_140[0]._8_4_;
-    pfVar3[-1] = fVar11 * local_158 + fVar1 + local_154 * (float)local_140[0]._4_4_;
+    *pfVar3 = fVar8 * local_158 + center->v[2] + local_154 * (float)local_140[0]._8_4_;
+    pfVar3[-1] = fVar10 * local_158 + fVar1 + local_154 * (float)local_140[0]._4_4_;
     pfVar3 = pfVar3 + 3;
   } while (uVar5 < 0x10);
   uVar5 = 1;
-  pvVar6 = (vec3_t *)local_128;
+  start = (vec3_t *)local_128;
   lVar4 = 0x10;
   do {
-    CG_DebugLine(pvVar6,(vec3_t *)(local_128 + (ulonglong)(uVar5 & 0xf) * 0xc),param_4,0,1);
+    CG_DebugLine(start,(vec3_t *)(local_128 + (ulonglong)(uVar5 & 0xf) * 0xc),color,0,1);
     uVar5 = uVar5 + 1;
-    pvVar6 = pvVar6 + 1;
+    start = start + 1;
     lVar4 = lVar4 + -1;
   } while (lVar4 != 0);
   return;
@@ -630,7 +630,7 @@ void __cdecl R_DebugCircle(vec3_t *param_1,float param_2,vec3_t *param_3,vec4_t 
 /* WARNING: Function: __chkstk replaced with injection: alloca_probe */
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl RB_UploadReactiveMotionVectorFieldData(GfxReactiveMotionFrameData *param_1)
+void __cdecl RB_UploadReactiveMotionVectorFieldData(GfxReactiveMotionFrameData *frameData)
 
 {
   bool bVar1;
@@ -836,15 +836,15 @@ LAB_1421d8161:
           bVar5 = bVar6;
         } while (uVar17 != 0);
       }
-      param_1->numVectorFields = local_a3d0;
-      param_1->numVectorSubFields = uVar18;
+      frameData->numVectorFields = local_a3d0;
+      frameData->numVectorSubFields = uVar18;
       if (local_a3d0 != 0) {
         R_UpdateGfxWrappedBuffer
-                  (&param_1->reactiveMotionVectorFieldBuffer,&local_a398,local_a3d0 * 0x54);
+                  (&frameData->reactiveMotionVectorFieldBuffer,&local_a398,local_a3d0 * 0x54);
       }
       if (uVar18 != 0) {
         R_UpdateGfxWrappedBuffer
-                  (&param_1->reactiveMotionVectorSubFieldBuffer,local_3ff8,uVar18 << 5);
+                  (&frameData->reactiveMotionVectorSubFieldBuffer,local_3ff8,uVar18 << 5);
       }
       if (bVar5) {
         Com_PrintWarning(8,"At least one VectorSubField is out of buffer range\n");
@@ -886,7 +886,8 @@ LAB_1421d8161:
 
 void __cdecl
 R_ReactiveMotion_Update
-          (LocalClientNum_t param_1,float param_2,float param_3,vec3_t *param_4,vec3_t *param_5)
+          (LocalClientNum_t localClientNum,float gameTimeSec,float deltaGameTimeSec,
+          vec3_t *clientPos,vec3_t *clientVel)
 
 {
   undefined1 auVar1 [16];
@@ -950,7 +951,7 @@ R_ReactiveMotion_Update
   g_reactiveMotionParams.windAmplitudeScale = local_ec;
   g_reactiveMotionParams.windNoiseScale = local_e4;
   g_reactiveMotionParams.windTimeSec =
-       fmodf(param_3 * local_e8 + g_reactiveMotionParams.windTimeSec,43200.0);
+       fmodf(deltaGameTimeSec * local_e8 + g_reactiveMotionParams.windTimeSec,43200.0);
   bVar4 = Sys_IsMainThread();
   pdVar2 = DVARFLT_r_reactiveMotionPlayerHeightAdjust;
   if (!bVar4) {
@@ -959,9 +960,9 @@ R_ReactiveMotion_Update
                        ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())",
                        "%s\n\tAccessing networked dvars must be done from the main thread");
   }
-  local_140.v[0] = param_4->v[0];
-  local_140.v[1] = param_4->v[1];
-  local_140.v[2] = param_4->v[2];
+  local_140.v[0] = clientPos->v[0];
+  local_140.v[1] = clientPos->v[1];
+  local_140.v[2] = clientPos->v[2];
   if (DVARFLT_r_reactiveMotionPlayerHeightAdjust == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -985,20 +986,20 @@ R_ReactiveMotion_Update
   }
   Dvar_CheckFrontendServerThread(DVARFLT_r_reactiveMotionEffectorStrengthScale);
   g_reactiveMotionParams.effectorStrengthScale = (pdVar2->current).value;
-  R_ReactiveMotion_SortEffectors(param_4);
+  R_ReactiveMotion_SortEffectors(clientPos);
   ReactiveMotionEffector_GetPos(g_reactiveMotionParams.effectors,&local_178);
   lVar11 = 0;
   if (3600.0 < (local_140.v[1] - local_178.v[1]) * (local_140.v[1] - local_178.v[1]) +
                (local_140.v[0] - local_178.v[0]) * (local_140.v[0] - local_178.v[0]) +
                (local_140.v[2] - local_178.v[2]) * (local_140.v[2] - local_178.v[2])) {
-    s_reactiveMotionGlobFrameData.clientData[(int)param_1].avgVel = 0.0;
-    s_reactiveMotionGlobFrameData.clientData[(int)param_1].avgVelPeak = 1.0;
+    s_reactiveMotionGlobFrameData.clientData[(int)localClientNum].avgVel = 0.0;
+    s_reactiveMotionGlobFrameData.clientData[(int)localClientNum].avgVelPeak = 1.0;
   }
   SetSecureVec3(&local_140,&g_reactiveMotionParams.effectors[0].pos,s_reactivemotion_aab_X,
                 s_reactivemotion_aab_Y,s_reactivemotion_aab_Z);
   pdVar2 = DVARFLT_r_reactiveMotionPlayerRadius;
-  auVar16 = ZEXT464((uint)SQRT(param_5->v[0] * param_5->v[0] + param_5->v[1] * param_5->v[1] +
-                               param_5->v[2] * param_5->v[2]));
+  auVar16 = ZEXT464((uint)SQRT(clientVel->v[0] * clientVel->v[0] + clientVel->v[1] * clientVel->v[1]
+                               + clientVel->v[2] * clientVel->v[2]));
   if (DVARFLT_r_reactiveMotionPlayerRadius == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -1030,9 +1031,9 @@ R_ReactiveMotion_Update
   }
   Dvar_CheckFrontendServerThread(DVARFLT_r_reactiveMotionPlayerPushDecay);
   fVar15 = (pdVar3->current).value;
-  fVar18 = s_reactiveMotionGlobFrameData.clientData[(int)param_1].avgVel;
+  fVar18 = s_reactiveMotionGlobFrameData.clientData[(int)localClientNum].avgVel;
   auVar14 = ZEXT464((uint)fVar18);
-  auVar20 = ZEXT464((uint)s_reactiveMotionGlobFrameData.clientData[(int)param_1].avgVelPeak);
+  auVar20 = ZEXT464((uint)s_reactiveMotionGlobFrameData.clientData[(int)localClientNum].avgVelPeak);
   if (0.1 <= auVar16._0_4_) {
     auVar19 = vminss_avx(auVar16._0_16_,auVar23._0_16_);
     fVar12 = auVar19._0_4_;
@@ -1052,8 +1053,8 @@ R_ReactiveMotion_Update
   auVar1 = vminss_avx(ZEXT416((uint)(fVar18 * fVar15)),auVar19);
   fVar18 = auVar19._0_4_;
   fVar15 = (fVar18 - auVar1._0_4_) / fVar18;
-  s_reactiveMotionGlobFrameData.clientData[(int)param_1].avgVelPeak = fVar18;
-  s_reactiveMotionGlobFrameData.clientData[(int)param_1].avgVel = auVar1._0_4_;
+  s_reactiveMotionGlobFrameData.clientData[(int)localClientNum].avgVelPeak = fVar18;
+  s_reactiveMotionGlobFrameData.clientData[(int)localClientNum].avgVel = auVar1._0_4_;
   fVar13 = sinf(fVar15 * 6.2831855 * fVar13);
   fVar15 = expf(fVar15 * -3.0);
   g_reactiveMotionParams.effectors[0].radius = fVar22 - fVar13 * fVar15 * auVar17._0_4_ * fVar21;
@@ -1177,36 +1178,33 @@ R_ReactiveMotion_Update
 
 // 1421D7A10  MatrixTransformPosition44  (universal/com_math.h:1092)
 
-void __cdecl MatrixTransformPosition44(vec3_t *param_1,tmat44_t<vec4_t> *param_2,vec3_t *param_3)
+void __cdecl MatrixTransformPosition44(vec3_t *in1,tmat44_t<vec4_t> *in2,vec3_t *out)
 
 {
-  if (param_1 == param_3) {
+  if (in1 == out) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.h",0x445,
                        ASSERT_TYPE_ASSERT,"( &in1 != &out )","%s");
   }
-  param_3->v[0] =
-       param_2->m[1].v[0] * param_1->v[1] + param_1->v[0] * *(float *)param_2 +
-       param_2->m[2].v[0] * param_1->v[2] + param_2->m[3].v[0];
-  param_3->v[1] =
-       (param_2->_s_1).row0.v[1] * param_1->v[0] + (param_2->_s_1).row1.v[1] * param_1->v[1] +
-       (param_2->_s_1).row2.v[1] * param_1->v[2] + (param_2->_s_1).row3.v[1];
-  param_3->v[2] =
-       (param_2->_s_1).row0.v[2] * param_1->v[0] + (param_2->_s_1).row1.v[2] * param_1->v[1] +
-       (param_2->_s_1).row2.v[2] * param_1->v[2] + (param_2->_s_1).row3.v[2];
+  out->v[0] = in2->m[1].v[0] * in1->v[1] + in1->v[0] * *(float *)in2 + in2->m[2].v[0] * in1->v[2] +
+              in2->m[3].v[0];
+  out->v[1] = (in2->_s_1).row0.v[1] * in1->v[0] + (in2->_s_1).row1.v[1] * in1->v[1] +
+              (in2->_s_1).row2.v[1] * in1->v[2] + (in2->_s_1).row3.v[1];
+  out->v[2] = (in2->_s_1).row0.v[2] * in1->v[0] + (in2->_s_1).row1.v[2] * in1->v[1] +
+              (in2->_s_1).row2.v[2] * in1->v[2] + (in2->_s_1).row3.v[2];
   return;
 }
 
 
 // 1421DB0A0  R_ReactiveMotion_GetDebugClutterInstanceCount  (gfx_d3d/r_reactive_motion.cpp:1854)
 
-uint __cdecl R_ReactiveMotion_GetDebugClutterInstanceCount(uint param_1)
+uint __cdecl R_ReactiveMotion_GetDebugClutterInstanceCount(uint frame)
 
 {
   int *piVar1;
   ulonglong uVar2;
   
-  uVar2 = (ulonglong)param_1;
+  uVar2 = (ulonglong)frame;
   if (((uVar2 * 0x220 != -0x147ffb8f0) &&
       (s_reactiveMotionGlobFrameData.frameData[uVar2].bUsesClutterPass != false)) &&
      (piVar1 = (int *)s_reactiveMotionGlobFrameData.frameData[uVar2].reactiveMotionCounts._padding_,
@@ -1236,9 +1234,9 @@ uint __cdecl R_ReactiveMotion_GetDebugClutterInstanceCount(uint param_1)
 
 void __cdecl
 R_ReactiveMotion_GetReactiveMotionModelInfoGPU
-          (GfxReactiveMotionFrameData *param_1,uint param_2,uint param_3,uint param_4,uint param_5,
-          uint param_6,XModel *param_7,vector4 *param_8,float param_9,
-          ReactiveMotionModelInfoGpu *param_10)
+          (GfxReactiveMotionFrameData *frameData,uint smodelInstanceIndex,uint basePartIndex,
+          uint baseModelPartOffset,uint reactiveIndex,uint flags,XModel *model,
+          vector4 *modelTransform,float modelTransformScale,ReactiveMotionModelInfoGpu *modelInfo)
 
 {
   ReactiveMotionModelInfo *pRVar1;
@@ -1247,30 +1245,30 @@ R_ReactiveMotion_GetReactiveMotionModelInfoGPU
   int iVar4;
   uint uVar5;
   
-  if ((param_7->flags & 8) == 0) {
+  if ((model->flags & 8) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reactive_motion.cpp",0x74f,
                        ASSERT_TYPE_ASSERT,"(model->flags & XMODEL_FLAG_REACTIVE_MOTION)","%s");
   }
-  if (param_7->reactiveMotionInfo == (ReactiveMotionModelInfo *)0x0) {
+  if (model->reactiveMotionInfo == (ReactiveMotionModelInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reactive_motion.cpp",0x750,
                        ASSERT_TYPE_ASSERT,"(model->reactiveMotionInfo)","%s");
   }
-  pRVar1 = param_7->reactiveMotionInfo;
-  (param_10->windParams).v[0] = (pRVar1->windParams).windAreaScale;
-  (param_10->windParams).v[1] = (pRVar1->windParams).windAmplitudeScale;
-  (param_10->windParams).v[2] = (pRVar1->windParams).windFrequencyScale;
-  (param_10->modelBoundsHalfSize).v[0] = (param_7->bounds).halfSize.v[0];
-  (param_10->modelBoundsHalfSize).v[1] = (param_7->bounds).halfSize.v[1];
-  (param_10->modelBoundsHalfSize).v[2] = (param_7->bounds).halfSize.v[2];
-  (param_10->modelBoundsMidPoint).v[0] = (param_7->bounds).midPoint.v[0];
-  (param_10->modelBoundsMidPoint).v[1] = (param_7->bounds).midPoint.v[1];
-  (param_10->modelBoundsMidPoint).v[2] = (param_7->bounds).midPoint.v[2];
-  param_10->modelRadius = param_7->radius;
-  param_10->smodelInstanceIndex_numParts_flags =
-       param_10->smodelInstanceIndex_numParts_flags ^
-       (param_10->smodelInstanceIndex_numParts_flags ^ param_2) & 0xffffff;
+  pRVar1 = model->reactiveMotionInfo;
+  (modelInfo->windParams).v[0] = (pRVar1->windParams).windAreaScale;
+  (modelInfo->windParams).v[1] = (pRVar1->windParams).windAmplitudeScale;
+  (modelInfo->windParams).v[2] = (pRVar1->windParams).windFrequencyScale;
+  (modelInfo->modelBoundsHalfSize).v[0] = (model->bounds).halfSize.v[0];
+  (modelInfo->modelBoundsHalfSize).v[1] = (model->bounds).halfSize.v[1];
+  (modelInfo->modelBoundsHalfSize).v[2] = (model->bounds).halfSize.v[2];
+  (modelInfo->modelBoundsMidPoint).v[0] = (model->bounds).midPoint.v[0];
+  (modelInfo->modelBoundsMidPoint).v[1] = (model->bounds).midPoint.v[1];
+  (modelInfo->modelBoundsMidPoint).v[2] = (model->bounds).midPoint.v[2];
+  modelInfo->modelRadius = model->radius;
+  modelInfo->smodelInstanceIndex_numParts_flags =
+       modelInfo->smodelInstanceIndex_numParts_flags ^
+       (modelInfo->smodelInstanceIndex_numParts_flags ^ smodelInstanceIndex) & 0xffffff;
   iVar4 = pRVar1->numParts - 1;
   if (0xf < iVar4) {
     iVar4 = 0xf;
@@ -1278,31 +1276,31 @@ R_ReactiveMotion_GetReactiveMotionModelInfoGPU
   if (iVar4 < 0) {
     iVar4 = 0;
   }
-  uVar5 = (iVar4 << 0x18 ^ param_10->smodelInstanceIndex_numParts_flags) & 0xf000000 ^
-          param_10->smodelInstanceIndex_numParts_flags;
-  param_10->smodelInstanceIndex_numParts_flags = uVar5;
-  uVar3 = param_6 | 1;
+  uVar5 = (iVar4 << 0x18 ^ modelInfo->smodelInstanceIndex_numParts_flags) & 0xf000000 ^
+          modelInfo->smodelInstanceIndex_numParts_flags;
+  modelInfo->smodelInstanceIndex_numParts_flags = uVar5;
+  uVar3 = flags | 1;
   if ((pRVar1->flags & REACTIVEMOTION_MODELFLAG_USE_PART_TWEAKS) == REACTIVEMOTION_MODELFLAG_NONE) {
-    uVar3 = param_6;
+    uVar3 = flags;
   }
   uVar2 = uVar3 | 2;
-  if (param_7->radius <= 300.0) {
+  if (model->radius <= 300.0) {
     uVar2 = uVar3;
   }
-  param_10->smodelInstanceIndex_numParts_flags = uVar2 << 0x1c | uVar5 & 0xfffffff;
+  modelInfo->smodelInstanceIndex_numParts_flags = uVar2 << 0x1c | uVar5 & 0xfffffff;
   uVar3 = ReactiveMotionInplaceBuffer::GetQWOffset
                     (s_reactiveMotionGlobFrameData.inplaceBuffers + 1,(ulong64)pRVar1->modelParts,
                      (ulonglong)pRVar1->numParts << 5);
-  param_10->modelPartOffsetQW = uVar3;
-  param_10->basePartIdx_tweakOffset = param_3;
+  modelInfo->modelPartOffsetQW = uVar3;
+  modelInfo->basePartIdx_tweakOffset = basePartIndex;
   if ((uVar2 & 1) == 0) {
-    param_10->modelPartTweakOffsetQW = 0;
+    modelInfo->modelPartTweakOffsetQW = 0;
   }
   else {
     uVar3 = ReactiveMotionInplaceBuffer::GetQWOffset
                       (s_reactiveMotionGlobFrameData.inplaceBuffers + 2,
                        (ulong64)pRVar1->modelPartTweaks,(ulonglong)pRVar1->numParts << 5);
-    param_10->modelPartTweakOffsetQW = uVar3;
+    modelInfo->modelPartTweakOffsetQW = uVar3;
   }
   return;
 }
@@ -1329,13 +1327,13 @@ R_ReactiveMotion_GetReactiveMotionModelInfoGPU
 
 uint __cdecl
 R_ReactiveMotion_CalcModelPartsGpu
-          (XModel *param_1,uint param_2,uint param_3,GfxReactiveMotionFrameData *param_4,
-          vector4 *param_5,float param_6)
+          (XModel *model,uint smodelInstanceIndex,uint reactiveIndex,
+          GfxReactiveMotionFrameData *frameData,vector4 *modelTransform,float modelTransformScale)
 
 {
   ReactiveMotionModelInfoGpu *pRVar1;
   uint uVar2;
-  uint uVar3;
+  uint basePartIndex;
   undefined1 auStackY_c8 [32];
   undefined1 local_78 [16];
   undefined8 uStack_68;
@@ -1347,23 +1345,23 @@ R_ReactiveMotion_CalcModelPartsGpu
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_c8;
-  if ((int)param_3 < 0xd90) {
-    uVar3 = param_4->reactiveMotionDataCurrentPartIndex;
-    uVar2 = param_1->reactiveMotionInfo->numParts + uVar3;
+  if ((int)reactiveIndex < 0xd90) {
+    basePartIndex = frameData->reactiveMotionDataCurrentPartIndex;
+    uVar2 = model->reactiveMotionInfo->numParts + basePartIndex;
     if (0xd900 < uVar2) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reactive_motion.cpp",
                          0x717,ASSERT_TYPE_ASSERT,"(endPart <= (( 3 * 1024 + 400 ) * 16))","%s");
     }
-    param_4->reactiveMotionDataCurrentPartIndex = uVar2;
+    frameData->reactiveMotionDataCurrentPartIndex = uVar2;
   }
   else {
-    uVar3 = 0;
+    basePartIndex = 0;
   }
   R_ReactiveMotion_GetReactiveMotionModelInfoGPU
-            (param_4,param_2,uVar3,uVar3,param_3,0,param_1,param_5,param_6,
-             (ReactiveMotionModelInfoGpu *)local_78);
-  pRVar1 = param_4->reactiveMotionModelInfo + param_3;
+            (frameData,smodelInstanceIndex,basePartIndex,basePartIndex,reactiveIndex,0,model,
+             modelTransform,modelTransformScale,(ReactiveMotionModelInfoGpu *)local_78);
+  pRVar1 = frameData->reactiveMotionModelInfo + reactiveIndex;
   *(undefined8 *)&pRVar1->windParams = local_78._0_8_;
   *(undefined8 *)((longlong)&pRVar1->windParams + 8) = local_78._8_8_;
   *(undefined8 *)&pRVar1->modelBoundsHalfSize = uStack_68;
@@ -1373,16 +1371,16 @@ R_ReactiveMotion_CalcModelPartsGpu
   pRVar1->modelPartOffsetQW = (uint)uStack_48;
   pRVar1->modelPartTweakOffsetQW = uStack_48._4_4_;
   pRVar1->pad = bStack_40;
-  return uVar3;
+  return basePartIndex;
 }
 
 
 // 1421DB0F0  R_ReactiveMotion_GetReactiveMotionClutterLayerCount  (gfx_d3d/r_reactive_motion.cpp:1947)
 
-uint __cdecl R_ReactiveMotion_GetReactiveMotionClutterLayerCount(uint param_1)
+uint __cdecl R_ReactiveMotion_GetReactiveMotionClutterLayerCount(uint frame)
 
 {
-  return s_reactiveMotionGlobFrameData.frameData[param_1].reactiveMotionClutterLayerCount;
+  return s_reactiveMotionGlobFrameData.frameData[frame].reactiveMotionClutterLayerCount;
 }
 
 
@@ -1407,7 +1405,7 @@ uint __cdecl R_ReactiveMotion_GetReactiveMotionClutterLayerCount(uint param_1)
 
 void __cdecl
 R_ReactiveMotion_GetClutterReactiveMotionModelInfoGPU
-          (uint param_1,XModel *param_2,GPClutterReactiveMotionModelInfoGpu *param_3)
+          (uint frame,XModel *model,GPClutterReactiveMotionModelInfoGpu *clutterModelInfo)
 
 {
   undefined1 auStackY_a8 [32];
@@ -1427,35 +1425,34 @@ R_ReactiveMotion_GetClutterReactiveMotionModelInfoGPU
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_a8;
   R_ReactiveMotion_GetReactiveMotionModelInfoGPU
-            (s_reactiveMotionGlobFrameData.frameData + param_1,0,0,
-             s_reactiveMotionGlobFrameData.frameData[param_1].
-             reactiveMotionDataCurrentModelPartOffset +
-             s_reactiveMotionGlobFrameData.frameData[param_1].reactiveMotionDataCurrentPartIndex,0,4
-             ,param_2,(vector4 *)0x0,1.0,(ReactiveMotionModelInfoGpu *)&local_58._s_1);
-  (param_3->windParams).v[0] = local_58.v[0];
-  (param_3->windParams).v[2] = local_58.v[2];
-  (param_3->windParams).v[1] = local_58.v[1];
-  param_3->modelRadius = local_4c;
-  (param_3->modelBoundsHalfSize).v[0] = local_48;
-  (param_3->modelBoundsHalfSize).v[2] = local_40;
-  (param_3->modelBoundsHalfSize).v[1] = local_44;
-  param_3->basePartIdx_tweakOffset = local_3c;
-  (param_3->modelBoundsMidPoint).v[0] = local_38;
-  (param_3->modelBoundsMidPoint).v[2] = local_30;
-  (param_3->modelBoundsMidPoint).v[1] = local_34;
-  param_3->smodelInstanceIndex_numParts_flags = local_2c;
-  param_3->modelPartOffsetQW = local_28;
-  param_3->modelPartTweakOffsetQW = local_24;
+            (s_reactiveMotionGlobFrameData.frameData + frame,0,0,
+             s_reactiveMotionGlobFrameData.frameData[frame].reactiveMotionDataCurrentModelPartOffset
+             + s_reactiveMotionGlobFrameData.frameData[frame].reactiveMotionDataCurrentPartIndex,0,4
+             ,model,(vector4 *)0x0,1.0,(ReactiveMotionModelInfoGpu *)&local_58._s_1);
+  (clutterModelInfo->windParams).v[0] = local_58.v[0];
+  (clutterModelInfo->windParams).v[2] = local_58.v[2];
+  (clutterModelInfo->windParams).v[1] = local_58.v[1];
+  clutterModelInfo->modelRadius = local_4c;
+  (clutterModelInfo->modelBoundsHalfSize).v[0] = local_48;
+  (clutterModelInfo->modelBoundsHalfSize).v[2] = local_40;
+  (clutterModelInfo->modelBoundsHalfSize).v[1] = local_44;
+  clutterModelInfo->basePartIdx_tweakOffset = local_3c;
+  (clutterModelInfo->modelBoundsMidPoint).v[0] = local_38;
+  (clutterModelInfo->modelBoundsMidPoint).v[2] = local_30;
+  (clutterModelInfo->modelBoundsMidPoint).v[1] = local_34;
+  clutterModelInfo->smodelInstanceIndex_numParts_flags = local_2c;
+  clutterModelInfo->modelPartOffsetQW = local_28;
+  clutterModelInfo->modelPartTweakOffsetQW = local_24;
   return;
 }
 
 
 // 1421DB8E0  R_ReactiveMotion_SetReactiveMotionClutterLayerCount  (gfx_d3d/r_reactive_motion.cpp:1991)
 
-void __cdecl R_ReactiveMotion_SetReactiveMotionClutterLayerCount(uint param_1,uint param_2)
+void __cdecl R_ReactiveMotion_SetReactiveMotionClutterLayerCount(uint frame,uint count)
 
 {
-  s_reactiveMotionGlobFrameData.frameData[param_1].reactiveMotionClutterLayerCount = param_2;
+  s_reactiveMotionGlobFrameData.frameData[frame].reactiveMotionClutterLayerCount = count;
   return;
 }
 
@@ -1489,44 +1486,44 @@ void __cdecl R_ReactiveMotion_SetReactiveMotionClutterLayerCount(uint param_1,ui
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl R_ReactiveMotion_InitClutterFrame(ComputeCmdBufState *param_1,bool param_2)
+void __cdecl R_ReactiveMotion_InitClutterFrame(ComputeCmdBufState *state,bool endOfFrameReset)
 
 {
   uint uVar1;
   GfxWrappedRWBuffer *pGVar2;
-  ComputeShader *pCVar3;
+  ComputeShader *computeShader;
   GfxShaderBufferRWView *local_res8;
   
-  uVar1 = param_1->data->reactiveMotionIndex;
-  pGVar2 = R_ModelData_GetModelDynamicIndirectionBuffer(param_1->data->smpFrame);
+  uVar1 = state->data->reactiveMotionIndex;
+  pGVar2 = R_ModelData_GetModelDynamicIndirectionBuffer(state->data->smpFrame);
   local_res8 = &pGVar2->rwView;
-  R_SetComputeRWViewsWithCounters(param_1,1,1,&local_res8,(uint *)0x0);
+  R_SetComputeRWViewsWithCounters(state,1,1,&local_res8,(uint *)0x0);
   local_res8 = (GfxShaderBufferRWView *)
                &s_reactiveMotionGlobFrameData.frameData[uVar1].reactiveMotionCounts._padding_;
-  R_SetComputeViews(param_1,3,1,(GfxShaderBufferView **)&local_res8);
+  R_SetComputeViews(state,3,1,(GfxShaderBufferView **)&local_res8);
   local_res8 = (GfxShaderBufferRWView *)
                &s_reactiveMotionGlobFrameData.frameData[uVar1].
                 reactiveMotionClutterSModelInstanceIndexBuffer._padding_;
-  R_SetComputeViews(param_1,4,1,(GfxShaderBufferView **)&local_res8);
-  pCVar3 = rgp.gpReactiveMotionClutterCopyFrameData;
-  if (param_2) {
-    pCVar3 = rgp.gpReactiveMotionClutterResetFrameData;
+  R_SetComputeViews(state,4,1,(GfxShaderBufferView **)&local_res8);
+  computeShader = rgp.gpReactiveMotionClutterCopyFrameData;
+  if (endOfFrameReset) {
+    computeShader = rgp.gpReactiveMotionClutterResetFrameData;
   }
-  R_SetComputeShader(param_1,pCVar3);
-  R_DispatchIndirect(param_1,(ID3D12Resource *)
-                             s_reactiveMotionGlobFrameData.frameData[uVar1].
-                             reactiveMotionClutterIndirectArgs._padding_,0);
-  if (!param_2) {
+  R_SetComputeShader(state,computeShader);
+  R_DispatchIndirect(state,(ID3D12Resource *)
+                           s_reactiveMotionGlobFrameData.frameData[uVar1].
+                           reactiveMotionClutterIndirectArgs._padding_,0);
+  if (!endOfFrameReset) {
     local_res8 = &((rgp.world)->smodels).clutterCollectionGPUDataBuffer.rwView;
-    R_SetComputeRWViewsWithCounters(param_1,0,1,&local_res8,(uint *)0x0);
+    R_SetComputeRWViewsWithCounters(state,0,1,&local_res8,(uint *)0x0);
     local_res8 = (GfxShaderBufferRWView *)
                  &s_reactiveMotionGlobFrameData.frameData[uVar1].
                   reactiveMotionClutterCollectionGPUDataBuffer._padding_;
-    R_SetComputeViews(param_1,5,1,(GfxShaderBufferView **)&local_res8);
-    R_SetComputeShader(param_1,rgp.gpReactiveMotionClutterCopyCollectionData);
-    R_DispatchIndirect(param_1,(ID3D12Resource *)
-                               s_reactiveMotionGlobFrameData.frameData[uVar1].
-                               reactiveMotionClutterIndirectArgs._padding_,0x20);
+    R_SetComputeViews(state,5,1,(GfxShaderBufferView **)&local_res8);
+    R_SetComputeShader(state,rgp.gpReactiveMotionClutterCopyCollectionData);
+    R_DispatchIndirect(state,(ID3D12Resource *)
+                             s_reactiveMotionGlobFrameData.frameData[uVar1].
+                             reactiveMotionClutterIndirectArgs._padding_,0x20);
   }
   return;
 }
@@ -1550,10 +1547,10 @@ void __cdecl R_InitReactiveMotion(void)
   uint uVar1;
   void *pvVar2;
   void *pvVar3;
-  vec3_t *pvVar4;
-  ReactiveMotionSphere (*paRVar5) [128];
-  longlong lVar6;
-  longlong lVar7;
+  vec3_t *to;
+  ReactiveMotionSphere (*to_00) [128];
+  longlong lVar4;
+  longlong lVar5;
   
   s_reactiveMotionGlobFrameData.frame = 0;
   s_reactiveMotionGlobFrameData.frameCount = 0;
@@ -1584,97 +1581,97 @@ void __cdecl R_InitReactiveMotion(void)
              GfxWrappedBuffer_Structured,0x18,0xd90,GFX_DATA_FORMAT_R32_UINT,9,
              D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,(uchar **)0x0,(void *)0x0,
              "reactive motion clutter GfxSModelInstanceData");
-  lVar6 = 0x147ffbaec;
-  lVar7 = 3;
+  lVar4 = 0x147ffbaec;
+  lVar5 = 3;
   do {
-    *(undefined8 *)(lVar6 + -4) = 0;
-    *(undefined8 *)(lVar6 + 4) = 0;
-    *(undefined8 *)(lVar6 + 0xc) = 0x200000;
-    *(undefined2 *)(lVar6 + 0x14) = 0x100;
-    *(undefined8 *)(lVar6 + 0x18) = 0;
+    *(undefined8 *)(lVar4 + -4) = 0;
+    *(undefined8 *)(lVar4 + 4) = 0;
+    *(undefined8 *)(lVar4 + 0xc) = 0x200000;
+    *(undefined2 *)(lVar4 + 0x14) = 0x100;
+    *(undefined8 *)(lVar4 + 0x18) = 0;
     pvVar2 = PMem_Alloc(0x400000,4,MEM_POOL_MAIN,PMEM_STACK_GAME,"reactive motion data indices");
-    *(void **)(lVar6 + -0xc) = pvVar2;
+    *(void **)(lVar4 + -0xc) = pvVar2;
     pvVar2 = PMem_Alloc(0x36400,0x40,MEM_POOL_GPU_PRIVATE,PMEM_STACK_GAME,
                         "reactive motion calc model info");
-    *(void **)(lVar6 + -0x14) = pvVar2;
-    memset(*(void **)(lVar6 + -0xc),-1,0x400000);
+    *(void **)(lVar4 + -0x14) = pvVar2;
+    memset(*(void **)(lVar4 + -0xc),-1,0x400000);
     pvVar2 = PMem_Alloc(0x5400,0x40,MEM_POOL_GPU_PRIVATE,PMEM_STACK_GAME,
                         "reactive motion calc vectorFields");
-    *(void **)(lVar6 + -0x1c4) = pvVar2;
+    *(void **)(lVar4 + -0x1c4) = pvVar2;
     memset(pvVar2,0,0x5400);
     pvVar3 = PMem_Alloc(0x3fc0,0x40,MEM_POOL_GPU_PRIVATE,PMEM_STACK_GAME,
                         "reactive motion calc vectorSubFields");
-    pvVar2 = *(void **)(lVar6 + -0x14);
-    *(void **)(lVar6 + -0x1bc) = pvVar3;
+    pvVar2 = *(void **)(lVar4 + -0x14);
+    *(void **)(lVar4 + -0x1bc) = pvVar3;
     R_CreateGfxWrappedBuffer
-              ((GfxWrappedRWBuffer *)(lVar6 + -0x1fc),GfxWrappedBuffer_Structured,0x30,0xd900,
+              ((GfxWrappedRWBuffer *)(lVar4 + -0x1fc),GfxWrappedBuffer_Structured,0x30,0xd900,
                GFX_DATA_FORMAT_R32_UINT,9,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,(uchar **)0x0,
                (void *)0x0,"reactive motion sim pivots buffer");
     R_CreateGfxWrappedBuffer
-              ((GfxWrappedRWBuffer *)(lVar6 + -0x54),GfxWrappedBuffer_Structured,0x40,0xd90,
+              ((GfxWrappedRWBuffer *)(lVar4 + -0x54),GfxWrappedBuffer_Structured,0x40,0xd90,
                GFX_DATA_FORMAT_R32_UINT,9,D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,
                (uchar **)0x0,pvVar2,"reactive motion calc parts model info");
-    *(GfxWrappedRWBuffer **)(lVar6 + -0x1c) = (GfxWrappedRWBuffer *)(lVar6 + -0x54);
-    pvVar2 = *(void **)(lVar6 + -0x1bc);
+    *(GfxWrappedRWBuffer **)(lVar4 + -0x1c) = (GfxWrappedRWBuffer *)(lVar4 + -0x54);
+    pvVar2 = *(void **)(lVar4 + -0x1bc);
     R_CreateGfxWrappedBuffer
-              ((GfxWrappedBuffer *)(lVar6 + -0x1b4),GfxWrappedBuffer_Structured,0x54,0x100,
+              ((GfxWrappedBuffer *)(lVar4 + -0x1b4),GfxWrappedBuffer_Structured,0x54,0x100,
                GFX_DATA_FORMAT_R32_UINT,10,D3D12_RESOURCE_STATE_GENERIC_READ,(uchar **)0x0,
-               *(void **)(lVar6 + -0x1c4),"reactive motion calc vectorFields");
+               *(void **)(lVar4 + -0x1c4),"reactive motion calc vectorFields");
     R_CreateGfxWrappedBuffer
-              ((GfxWrappedBuffer *)(lVar6 + -0x194),GfxWrappedBuffer_Structured,0x20,0x1fe,
+              ((GfxWrappedBuffer *)(lVar4 + -0x194),GfxWrappedBuffer_Structured,0x20,0x1fe,
                GFX_DATA_FORMAT_R32_UINT,10,D3D12_RESOURCE_STATE_GENERIC_READ,(uchar **)0x0,pvVar2,
                "reactive motion calc vectorSubFields");
     R_CreateGfxWrappedBuffer
-              ((GfxWrappedRWBuffer *)(lVar6 + -0x174),GfxWrappedBuffer_Structured,4,5,
+              ((GfxWrappedRWBuffer *)(lVar4 + -0x174),GfxWrappedBuffer_Structured,4,5,
                GFX_DATA_FORMAT_R32_UINT,9,D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,
                (uchar **)0x0,(void *)0x0,"reactive motion counts");
     R_CreateGfxWrappedBuffer
-              ((GfxWrappedRWBuffer *)(lVar6 + -0x13c),GfxWrappedBuffer_Raw,0x20,2,
+              ((GfxWrappedRWBuffer *)(lVar4 + -0x13c),GfxWrappedBuffer_Raw,0x20,2,
                GFX_DATA_FORMAT_R32_UINT,0x209,D3D12_RESOURCE_STATE_INDIRECT_ARGUMENT,(uchar **)0x0,
                (void *)0x0,"reactive motion clutter indirect args");
     R_CreateGfxWrappedBuffer
-              ((GfxWrappedRWBuffer *)(lVar6 + -0xcc),GfxWrappedBuffer_Structured,8,0x28,
+              ((GfxWrappedRWBuffer *)(lVar4 + -0xcc),GfxWrappedBuffer_Structured,8,0x28,
                GFX_DATA_FORMAT_R32_UINT,9,D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,
                (uchar **)0x0,(void *)0x0,"reactive motion clutter GfxClutterCollectionGPUData");
     R_CreateGfxWrappedBuffer
-              ((GfxWrappedRWBuffer *)(lVar6 + -0x94),GfxWrappedBuffer_Structured,4,0xd90,
+              ((GfxWrappedRWBuffer *)(lVar4 + -0x94),GfxWrappedBuffer_Structured,4,0xd90,
                GFX_DATA_FORMAT_R32_UINT,9,D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,
                (uchar **)0x0,(void *)0x0,"reactive motion clutter smodel instance index");
     R_CreateGfxWrappedBuffer
-              ((GfxWrappedRWBuffer *)(lVar6 + -0x104),GfxWrappedBuffer_Structured,4,0xf00,
+              ((GfxWrappedRWBuffer *)(lVar4 + -0x104),GfxWrappedBuffer_Structured,4,0xf00,
                GFX_DATA_FORMAT_R32_UINT,9,D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,
                (uchar **)0x0,(void *)0x0,"reactive motion clutter index offets");
-    lVar7 = lVar7 + -1;
-    lVar6 = lVar6 + 0x220;
-  } while (lVar7 != 0);
+    lVar5 = lVar5 + -1;
+    lVar4 = lVar4 + 0x220;
+  } while (lVar5 != 0);
   Com_Printf(8,"%ld KiB allocated for reactive motion\n");
   RScene_InitObfuscationReactiveMotion();
-  pvVar4 = &g_reactiveMotionParams.effectors[0].pos;
-  lVar6 = 0xf;
+  to = &g_reactiveMotionParams.effectors[0].pos;
+  lVar4 = 0xf;
   do {
-    if (pvVar4 == (vec3_t *)0x0) {
+    if (to == (vec3_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reactive_motion.cpp",
                          0xdad,ASSERT_TYPE_ASSERT,"(reactiveMotionEffector)","%s");
     }
-    SetSecureVec3(&vec3_origin,pvVar4,s_reactivemotion_aab_X,s_reactivemotion_aab_Y,
+    SetSecureVec3(&vec3_origin,to,s_reactivemotion_aab_X,s_reactivemotion_aab_Y,
                   s_reactivemotion_aab_Z);
-    pvVar4 = (vec3_t *)((longlong)pvVar4 + 0x20);
-    lVar6 = lVar6 + -1;
-  } while (lVar6 != 0);
-  paRVar5 = s_reactiveMotionSpheres;
-  lVar6 = 0x80;
+    to = (vec3_t *)((longlong)to + 0x20);
+    lVar4 = lVar4 + -1;
+  } while (lVar4 != 0);
+  to_00 = s_reactiveMotionSpheres;
+  lVar4 = 0x80;
   do {
-    if ((vec3_t *)paRVar5 == (vec3_t *)0x0) {
+    if ((vec3_t *)to_00 == (vec3_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reactive_motion.cpp",
                          0xdd2,ASSERT_TYPE_ASSERT,"(reactiveMotionSphere)","%s");
     }
-    SetSecureVec3(&vec3_origin,(vec3_t *)paRVar5,s_reactivemotionsphere_aab_X,
+    SetSecureVec3(&vec3_origin,(vec3_t *)to_00,s_reactivemotionsphere_aab_X,
                   s_reactivemotionsphere_aab_Y,s_reactivemotionsphere_aab_Z);
-    paRVar5 = (ReactiveMotionSphere (*) [128])((longlong)paRVar5 + 0x30);
-    lVar6 = lVar6 + -1;
-  } while (lVar6 != 0);
+    to_00 = (ReactiveMotionSphere (*) [128])((longlong)to_00 + 0x30);
+    lVar4 = lVar4 + -1;
+  } while (lVar4 != 0);
   return;
 }
 
@@ -1683,13 +1680,13 @@ void __cdecl R_InitReactiveMotion(void)
 
 /* WARNING: Enum "GfxWarningType": Some values do not have unique names */
 
-uint __cdecl R_ReactiveMotion_AllocCB(uint *param_1)
+uint __cdecl R_ReactiveMotion_AllocCB(uint *numCBsUsed)
 
 {
   uint uVar1;
   
-  uVar1 = *param_1;
-  *param_1 = uVar1 + 1;
+  uVar1 = *numCBsUsed;
+  *numCBsUsed = uVar1 + 1;
   if (0xd8f < uVar1) {
     R_WarnOncePerFrame(R_WARN_REACTIVEMOTION_CBS);
   }
@@ -1725,7 +1722,7 @@ uint __cdecl R_ReactiveMotion_AllocCB(uint *param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl R_ReactiveMotion_GetVectorFieldAddressRange(XAssetHeader param_1,void *param_2)
+void __cdecl R_ReactiveMotion_GetVectorFieldAddressRange(XAssetHeader header,void *data)
 
 {
   ulonglong uVar1;
@@ -1734,10 +1731,10 @@ void __cdecl R_ReactiveMotion_GetVectorFieldAddressRange(XAssetHeader param_1,vo
   ulonglong uVar4;
   ulonglong uVar5;
   
-  if ((param_1.physicsLibrary != (PhysicsLibrary *)0x0) &&
-     (uVar4 = 0, (param_1.physicsAsset)->numVFXEventAssets != 0)) {
+  if ((header.physicsLibrary != (PhysicsLibrary *)0x0) &&
+     (uVar4 = 0, (header.physicsAsset)->numVFXEventAssets != 0)) {
     do {
-      puVar2 = (ulonglong *)((param_1.physicsAsset)->havokData + uVar4 * 0x50);
+      puVar2 = (ulonglong *)((header.physicsAsset)->havokData + uVar4 * 0x50);
       uVar1 = *puVar2;
       uVar5 = (ulonglong)
               (uint)(*(int *)((longlong)puVar2 + 0x34) * (int)puVar2[6] *
@@ -1749,17 +1746,17 @@ void __cdecl R_ReactiveMotion_GetVectorFieldAddressRange(XAssetHeader param_1,vo
         ;
       }
       if (uVar5 != 0) {
-        if (uVar1 < *(ulonglong *)param_2) {
-          *(ulonglong *)param_2 = uVar1;
+        if (uVar1 < *(ulonglong *)data) {
+          *(ulonglong *)data = uVar1;
         }
         uVar1 = uVar5 * 0x10 + uVar1;
-        if (*(ulonglong *)((longlong)param_2 + 8) < uVar1) {
-          *(ulonglong *)((longlong)param_2 + 8) = uVar1;
+        if (*(ulonglong *)((longlong)data + 8) < uVar1) {
+          *(ulonglong *)((longlong)data + 8) = uVar1;
         }
       }
       uVar3 = (int)uVar4 + 1;
       uVar4 = (ulonglong)uVar3;
-    } while (uVar3 < *(uint *)&((param_1.clipMap)->stageTrigger).field_0x4);
+    } while (uVar3 < *(uint *)&((header.clipMap)->stageTrigger).field_0x4);
   }
   return;
 }
@@ -1793,7 +1790,7 @@ void __cdecl R_ReactiveMotion_GetVectorFieldAddressRange(XAssetHeader param_1,vo
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl GetModelPartRanges(XAssetHeader param_1,void *param_2)
+void __cdecl GetModelPartRanges(XAssetHeader header,void *data)
 
 {
   byte bVar1;
@@ -1802,26 +1799,26 @@ void __cdecl GetModelPartRanges(XAssetHeader param_1,void *param_2)
   ulonglong uVar4;
   ulonglong uVar5;
   
-  if ((param_1.physicsLibrary != (PhysicsLibrary *)0x0) &&
-     (pRVar2 = (param_1.model)->reactiveMotionInfo, pRVar2 != (ReactiveMotionModelInfo *)0x0)) {
+  if ((header.physicsLibrary != (PhysicsLibrary *)0x0) &&
+     (pRVar2 = (header.model)->reactiveMotionInfo, pRVar2 != (ReactiveMotionModelInfo *)0x0)) {
     if (pRVar2->modelParts != (ReactiveMotionModelPart *)0x0) {
       uVar4 = (**(code **)(*(longlong *)(pRVar2->modelPartsBuffer).buffer + 0x58))();
-      uVar5 = (ulonglong)(param_1.model)->reactiveMotionInfo->numParts * 0x20 + uVar4;
-      if (uVar4 < *(ulonglong *)((longlong)param_2 + 0x10)) {
-        *(ulonglong *)((longlong)param_2 + 0x10) = uVar4;
+      uVar5 = (ulonglong)(header.model)->reactiveMotionInfo->numParts * 0x20 + uVar4;
+      if (uVar4 < *(ulonglong *)((longlong)data + 0x10)) {
+        *(ulonglong *)((longlong)data + 0x10) = uVar4;
       }
-      if (*(ulonglong *)((longlong)param_2 + 0x18) < uVar5) {
-        *(ulonglong *)((longlong)param_2 + 0x18) = uVar5;
+      if (*(ulonglong *)((longlong)data + 0x18) < uVar5) {
+        *(ulonglong *)((longlong)data + 0x18) = uVar5;
       }
     }
-    pRVar3 = (param_1.model)->reactiveMotionInfo->modelPartTweaks;
+    pRVar3 = (header.model)->reactiveMotionInfo->modelPartTweaks;
     if (pRVar3 != (ReactiveMotionModelPartTweaks *)0x0) {
-      bVar1 = (param_1.model)->reactiveMotionInfo->numParts;
-      if (pRVar3 < *(ReactiveMotionModelPartTweaks **)((longlong)param_2 + 0x20)) {
-        *(ReactiveMotionModelPartTweaks **)((longlong)param_2 + 0x20) = pRVar3;
+      bVar1 = (header.model)->reactiveMotionInfo->numParts;
+      if (pRVar3 < *(ReactiveMotionModelPartTweaks **)((longlong)data + 0x20)) {
+        *(ReactiveMotionModelPartTweaks **)((longlong)data + 0x20) = pRVar3;
       }
-      if (*(ReactiveMotionModelPartTweaks **)((longlong)param_2 + 0x28) < pRVar3 + bVar1) {
-        *(ReactiveMotionModelPartTweaks **)((longlong)param_2 + 0x28) = pRVar3 + bVar1;
+      if (*(ReactiveMotionModelPartTweaks **)((longlong)data + 0x28) < pRVar3 + bVar1) {
+        *(ReactiveMotionModelPartTweaks **)((longlong)data + 0x28) = pRVar3 + bVar1;
       }
     }
   }
@@ -1864,13 +1861,13 @@ void __cdecl GetModelPartRanges(XAssetHeader param_1,void *param_2)
 void __cdecl R_ReactiveMotion_InitWorld(void)
 
 {
-  void *pvVar1;
-  ReactiveMotionInplaceBuffer *pRVar2;
-  longlong lVar3;
-  ulonglong uVar4;
-  pair<unsigned___int64,unsigned___int64> *ppVar5;
-  ulong64 *puVar6;
-  longlong lVar7;
+  void *initialData;
+  ReactiveMotionInplaceBuffer *pRVar1;
+  longlong lVar2;
+  ulonglong uVar3;
+  pair<unsigned___int64,unsigned___int64> *ppVar4;
+  ulong64 *puVar5;
+  longlong lVar6;
   undefined1 auStackY_b8 [32];
   pair<unsigned___int64,unsigned___int64> local_60;
   undefined8 local_50;
@@ -1880,15 +1877,15 @@ void __cdecl R_ReactiveMotion_InitWorld(void)
   ulonglong local_30;
   
   local_30 = __security_cookie ^ (ulonglong)auStackY_b8;
-  lVar7 = 3;
-  ppVar5 = &local_60;
-  lVar3 = 3;
+  lVar6 = 3;
+  ppVar4 = &local_60;
+  lVar2 = 3;
   do {
     std::pair<unsigned___int64,unsigned___int64>::
-    pair<unsigned___int64,unsigned___int64><unsigned___int64,unsigned___int64,0>(ppVar5);
-    ppVar5 = ppVar5 + 1;
-    lVar3 = lVar3 + -1;
-  } while (lVar3 != 0);
+    pair<unsigned___int64,unsigned___int64><unsigned___int64,unsigned___int64,0>(ppVar4);
+    ppVar4 = ppVar4 + 1;
+    lVar2 = lVar2 + -1;
+  } while (lVar2 != 0);
   local_60.second = 0;
   local_48 = 0;
   local_38 = 0;
@@ -1897,35 +1894,35 @@ void __cdecl R_ReactiveMotion_InitWorld(void)
   local_40 = 0xffffffffffffffff;
   DB_EnumSafeXAssets(ASSET_TYPE_VECTORFIELD,R_ReactiveMotion_GetVectorFieldAddressRange,&local_60);
   DB_EnumSafeXAssets(ASSET_TYPE_XMODEL,GetModelPartRanges,&local_60);
-  puVar6 = &s_reactiveMotionGlobFrameData.inplaceBuffers[0].bufferSize;
-  ppVar5 = &local_60;
-  pRVar2 = s_reactiveMotionGlobFrameData.inplaceBuffers;
+  puVar5 = &s_reactiveMotionGlobFrameData.inplaceBuffers[0].bufferSize;
+  ppVar4 = &local_60;
+  pRVar1 = s_reactiveMotionGlobFrameData.inplaceBuffers;
   do {
-    pvVar1 = (void *)ppVar5->first;
-    if (pvVar1 < (void *)ppVar5->second) {
-      uVar4 = (longlong)ppVar5->second - (longlong)pvVar1;
-      ((ReactiveMotionInplaceBuffer *)(puVar6 + -1))->bufferBaseAddr = (ulong64)pvVar1;
-      *puVar6 = uVar4;
-      uVar4 = uVar4 >> 4;
-      if (0xffffffff < uVar4) {
+    initialData = (void *)ppVar4->first;
+    if (initialData < (void *)ppVar4->second) {
+      uVar3 = (longlong)ppVar4->second - (longlong)initialData;
+      ((ReactiveMotionInplaceBuffer *)(puVar5 + -1))->bufferBaseAddr = (ulong64)initialData;
+      *puVar5 = uVar3;
+      uVar3 = uVar3 >> 4;
+      if (0xffffffff < uVar3) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                            ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
       }
       R_CreateGfxWrappedBuffer
-                (&pRVar2->buffer,GfxWrappedBuffer_Structured,0x10,(uint)uVar4,
-                 GFX_DATA_FORMAT_R32_UINT,6,D3D12_RESOURCE_STATE_GENERIC_READ,(uchar **)0x0,pvVar1,
-                 "reactive motion calc inplace buffer");
+                (&pRVar1->buffer,GfxWrappedBuffer_Structured,0x10,(uint)uVar3,
+                 GFX_DATA_FORMAT_R32_UINT,6,D3D12_RESOURCE_STATE_GENERIC_READ,(uchar **)0x0,
+                 initialData,"reactive motion calc inplace buffer");
     }
     else {
-      ((ReactiveMotionInplaceBuffer *)(puVar6 + -1))->bufferBaseAddr = 0;
-      *puVar6 = 0;
+      ((ReactiveMotionInplaceBuffer *)(puVar5 + -1))->bufferBaseAddr = 0;
+      *puVar5 = 0;
     }
-    pRVar2 = (ReactiveMotionInplaceBuffer *)(&pRVar2->buffer + 1);
-    ppVar5 = ppVar5 + 1;
-    puVar6 = puVar6 + 6;
-    lVar7 = lVar7 + -1;
-  } while (lVar7 != 0);
+    pRVar1 = (ReactiveMotionInplaceBuffer *)(&pRVar1->buffer + 1);
+    ppVar4 = ppVar4 + 1;
+    puVar5 = puVar5 + 6;
+    lVar6 = lVar6 + -1;
+  } while (lVar6 != 0);
   return;
 }
 
@@ -1976,23 +1973,23 @@ void __cdecl R_ReactiveMotion_ShutdownWorld(void)
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 /* WARNING: Enum "ComputeCmdType": Some values do not have unique names */
 
-bool __cdecl R_AddReactiveMotionSimComputeCmd(ComputeCmdList *param_1)
+bool __cdecl R_AddReactiveMotionSimComputeCmd(ComputeCmdList *list)
 
 {
   bool bVar1;
-  uint *puVar2;
+  uint *data;
   
   if (frontEndDataOut == (GfxBackEndData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reactive_motion.cpp",0xa16,
                        ASSERT_TYPE_ASSERT,"(frontEndDataOut)","%s");
   }
-  puVar2 = R_AllocComputeCmdData((frontEndDataOut->compute).cmdList,8);
-  if (puVar2 == (uint *)0x0) {
+  data = R_AllocComputeCmdData((frontEndDataOut->compute).cmdList,8);
+  if (data == (uint *)0x0) {
     return false;
   }
-  *puVar2 = frontEndDataOut->reactiveMotionIndex;
-  bVar1 = R_AddComputeCmd(param_1,COMPUTECMD_REACTIVEMOTION_SIM,puVar2);
+  *data = frontEndDataOut->reactiveMotionIndex;
+  bVar1 = R_AddComputeCmd(list,COMPUTECMD_REACTIVEMOTION_SIM,data);
   return bVar1;
 }
 
@@ -2017,44 +2014,45 @@ bool __cdecl R_AddReactiveMotionSimComputeCmd(ComputeCmdList *param_1)
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 /* WARNING: Enum "ComputeCmdType": Some values do not have unique names */
 
-bool __cdecl R_AddReactiveMotionCalcComputeCmd(ComputeCmdList *param_1)
+bool __cdecl R_AddReactiveMotionCalcComputeCmd(ComputeCmdList *list)
 
 {
   bool bVar1;
-  uint *puVar2;
+  uint *data;
   
   if (frontEndDataOut == (GfxBackEndData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reactive_motion.cpp",0xa2b,
                        ASSERT_TYPE_ASSERT,"(frontEndDataOut)","%s");
   }
-  puVar2 = R_AllocComputeCmdData((frontEndDataOut->compute).cmdList,8);
-  if (puVar2 == (uint *)0x0) {
+  data = R_AllocComputeCmdData((frontEndDataOut->compute).cmdList,8);
+  if (data == (uint *)0x0) {
     return false;
   }
-  *puVar2 = frontEndDataOut->reactiveMotionIndex;
-  bVar1 = R_AddComputeCmd(param_1,COMPUTECMD_REACTIVEMOTION_CALC,puVar2);
+  *data = frontEndDataOut->reactiveMotionIndex;
+  bVar1 = R_AddComputeCmd(list,COMPUTECMD_REACTIVEMOTION_CALC,data);
   return bVar1;
 }
 
 
 // 1421DAEA0  R_ReactiveMotion_DisableParts  (gfx_d3d/r_reactive_motion.cpp:2624)
 
-void __cdecl R_ReactiveMotion_DisableParts(uint param_1,uint param_2)
+void __cdecl R_ReactiveMotion_DisableParts(uint frame,uint smodelInstanceIndex)
 
 {
-  s_reactiveMotionGlobFrameData.frameData[param_1].reactiveMotionDataIndices[param_2] = 0xffff;
+  s_reactiveMotionGlobFrameData.frameData[frame].reactiveMotionDataIndices[smodelInstanceIndex] =
+       0xffff;
   return;
 }
 
 
 // 1421DB8B0  R_ReactiveMotion_SetClutterActive  (gfx_d3d/r_reactive_motion.cpp:2633)
 
-void __cdecl R_ReactiveMotion_SetClutterActive(uint param_1)
+void __cdecl R_ReactiveMotion_SetClutterActive(uint frame)
 
 {
-  s_reactiveMotionGlobFrameData.frameData[param_1].bUsesClutterPass =
-       s_reactiveMotionGlobFrameData.frameData[param_1].bUsesClutterSupport;
+  s_reactiveMotionGlobFrameData.frameData[frame].bUsesClutterPass =
+       s_reactiveMotionGlobFrameData.frameData[frame].bUsesClutterSupport;
   return;
 }
 
@@ -2097,26 +2095,29 @@ void __cdecl R_ReactiveMotion_SetClutterActive(uint param_1)
 /* WARNING: Enum "GfxDrawListType": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-void __cdecl R_ReactiveMotion_SetupParts(uint param_1,uint param_2,XModel *param_3)
+void __cdecl R_ReactiveMotion_SetupParts(uint frame,uint smodelInstanceIndex,XModel *model)
 
 {
-  vec4_t *pvVar1;
+  vec4_t *out;
+  bool bVar1;
   bool bVar2;
-  bool bVar3;
-  ReactiveMotionModelInfo *pRVar4;
-  undefined1 auVar5 [16];
-  dvar_t *pdVar6;
-  ushort uVar7;
-  uint uVar8;
-  ReactiveMotionModelInfoGpu *pRVar9;
-  ulonglong uVar10;
-  vec3_t *pvVar11;
-  vec3_t *pvVar12;
-  uint uVar13;
-  uint uVar14;
-  ulonglong uVar15;
-  float fVar16;
-  undefined1 auVar17 [16];
+  ReactiveMotionModelInfo *pRVar3;
+  undefined1 auVar4 [16];
+  dvar_t *pdVar5;
+  ushort uVar6;
+  uint uVar7;
+  ReactiveMotionModelInfoGpu *pRVar8;
+  ulonglong uVar9;
+  vec3_t *in1;
+  vec3_t *out_00;
+  uint uVar10;
+  uint uVar11;
+  ulonglong uVar12;
+  float fVar13;
+  undefined1 auVar14 [16];
+  undefined1 auVar15 [16];
+  __m128 _Var16;
+  undefined1 auVar17 [64];
   undefined1 auVar18 [16];
   __m128 _Var19;
   undefined1 auVar20 [64];
@@ -2126,9 +2127,6 @@ void __cdecl R_ReactiveMotion_SetupParts(uint param_1,uint param_2,XModel *param
   undefined1 auVar24 [16];
   __m128 _Var25;
   undefined1 auVar26 [64];
-  undefined1 auVar27 [16];
-  __m128 _Var28;
-  undefined1 auVar29 [64];
   undefined1 auStackY_3b8 [32];
   float local_364;
   float local_360 [2];
@@ -2162,7 +2160,7 @@ void __cdecl R_ReactiveMotion_SetupParts(uint param_1,uint param_2,XModel *param
   vec4_t local_198 [16];
   ulonglong local_98;
   
-  pdVar6 = DVARBOOL_r_reactiveMotionPivotDebugDraw;
+  pdVar5 = DVARBOOL_r_reactiveMotionPivotDebugDraw;
   local_98 = __security_cookie ^ (ulonglong)auStackY_3b8;
   if (DVARBOOL_r_reactiveMotionPivotDebugDraw == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -2170,42 +2168,43 @@ void __cdecl R_ReactiveMotion_SetupParts(uint param_1,uint param_2,XModel *param
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_r_reactiveMotionPivotDebugDraw);
-  bVar2 = (pdVar6->current).enabled;
-  if (param_3 != (XModel *)0x0) {
-    if (param_3->reactiveMotionInfo == (ReactiveMotionModelInfo *)0x0) {
+  bVar1 = (pdVar5->current).enabled;
+  if (model != (XModel *)0x0) {
+    if (model->reactiveMotionInfo == (ReactiveMotionModelInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reactive_motion.cpp",
                          0xa6b,ASSERT_TYPE_ASSERT,"(model->reactiveMotionInfo)","%s");
     }
-    if ((param_3->flags & 0x28000) == 0) {
-      uVar14 = s_reactiveMotionGlobFrameData.frameData[param_1].reactiveMotionDataCurrentIndex;
-      s_reactiveMotionGlobFrameData.frameData[param_1].reactiveMotionDataCurrentIndex = uVar14 + 1;
-      if (0xd8f < uVar14) {
+    if ((model->flags & 0x28000) == 0) {
+      uVar11 = s_reactiveMotionGlobFrameData.frameData[frame].reactiveMotionDataCurrentIndex;
+      s_reactiveMotionGlobFrameData.frameData[frame].reactiveMotionDataCurrentIndex = uVar11 + 1;
+      if (0xd8f < uVar11) {
         R_WarnOncePerFrame(R_WARN_REACTIVEMOTION_CBS);
       }
-      if (param_2 != 0xffffffff) {
-        if (uVar14 < 0xd90) {
-          uVar7 = truncate_cast<unsigned_short,unsigned_int>(uVar14);
+      if (smodelInstanceIndex != 0xffffffff) {
+        if (uVar11 < 0xd90) {
+          uVar6 = truncate_cast<unsigned_short,unsigned_int>(uVar11);
         }
         else {
-          uVar7 = 0xffff;
+          uVar6 = 0xffff;
         }
-        s_reactiveMotionGlobFrameData.frameData[param_1].reactiveMotionDataIndices[param_2] = uVar7;
-        uVar8 = s_reactiveMotionGlobFrameData.frameData[param_1].firstStaticObjectsIndirectionIndex;
-        if (param_2 < uVar8) {
-          uVar8 = param_2;
+        s_reactiveMotionGlobFrameData.frameData[frame].reactiveMotionDataIndices
+        [smodelInstanceIndex] = uVar6;
+        uVar7 = s_reactiveMotionGlobFrameData.frameData[frame].firstStaticObjectsIndirectionIndex;
+        if (smodelInstanceIndex < uVar7) {
+          uVar7 = smodelInstanceIndex;
         }
-        s_reactiveMotionGlobFrameData.frameData[param_1].firstStaticObjectsIndirectionIndex = uVar8;
-        uVar8 = s_reactiveMotionGlobFrameData.frameData[param_1].lastStaticObjectsIndirectionIndex;
-        if (uVar8 < param_2) {
-          uVar8 = param_2;
+        s_reactiveMotionGlobFrameData.frameData[frame].firstStaticObjectsIndirectionIndex = uVar7;
+        uVar7 = s_reactiveMotionGlobFrameData.frameData[frame].lastStaticObjectsIndirectionIndex;
+        if (uVar7 < smodelInstanceIndex) {
+          uVar7 = smodelInstanceIndex;
         }
-        s_reactiveMotionGlobFrameData.frameData[param_1].lastStaticObjectsIndirectionIndex = uVar8;
+        s_reactiveMotionGlobFrameData.frameData[frame].lastStaticObjectsIndirectionIndex = uVar7;
       }
-      if (uVar14 < 0xd90) {
-        bVar3 = s_reactiveMotionGlobFrameData.frameData[param_1].bUsesCpuCalc;
-        if (((bVar2 == false) && (bVar3 == false)) || (param_2 == 0xffffffff)) {
-          auVar17 = SUB6416(ZEXT464(0x3f800000),0);
+      if (uVar11 < 0xd90) {
+        bVar2 = s_reactiveMotionGlobFrameData.frameData[frame].bUsesCpuCalc;
+        if (((bVar1 == false) && (bVar2 == false)) || (smodelInstanceIndex == 0xffffffff)) {
+          auVar14 = SUB6416(ZEXT464(0x3f800000),0);
           _fStack_328 = (undefined1  [16])g_0100.v;
           _local_338 = (undefined1  [16])g_1000.v;
           _local_318 = (undefined1  [16])g_0010.v;
@@ -2215,82 +2214,82 @@ void __cdecl R_ReactiveMotion_SetupParts(uint param_1,uint param_2,XModel *param
           _local_2b8 = (undefined1  [16])g_0010.v;
           _Stack_2a8 = g_0001.v;
           local_364 = 1.0;
-          _Var19 = g_0010.v;
-          _Var22 = g_0001.v;
-          _Var25 = g_1000.v;
-          _Var28 = g_0100.v;
+          _Var16 = g_0010.v;
+          _Var19 = g_0001.v;
+          _Var22 = g_1000.v;
+          _Var25 = g_0100.v;
         }
         else {
-          R_StaticModelInstance_GetPlacement(param_2,(GfxPlacement *)&local_298._s_1,&local_364);
+          R_StaticModelInstance_GetPlacement
+                    (smodelInstanceIndex,(GfxPlacement *)&local_298._s_1,&local_364);
           QuatToAxis(&local_298,(tmat33_t<vec3_t> *)local_338);
-          auVar17 = ZEXT416((uint)local_364);
-          auVar24._4_8_ = local_348._4_8_;
-          auVar24._0_4_ = local_338._0_4_;
-          auVar24._12_4_ = 0;
-          auVar18 = vinsertps_avx(auVar24,ZEXT416((uint)local_338._4_4_),0x10);
-          _Var25 = (__m128)vinsertps_avx(auVar18,ZEXT416((uint)fStack_330),0x20);
-          auVar27._4_8_ = _Var25._4_8_;
-          auVar27._0_4_ = fStack_32c;
-          auVar27._12_4_ = 0;
-          auVar18 = vinsertps_avx(auVar27,ZEXT416((uint)fStack_328),0x10);
-          _Var28 = (__m128)vinsertps_avx(auVar18,ZEXT416((uint)fStack_324),0x20);
-          auVar18._4_8_ = _Var28._4_8_;
-          auVar18._0_4_ = fStack_320;
-          auVar18._12_4_ = 0;
-          auVar18 = vinsertps_avx(auVar18,ZEXT416((uint)fStack_31c),0x10);
-          _Var19 = (__m128)vinsertps_avx(auVar18,ZEXT416((uint)local_318),0x20);
-          auVar21._4_8_ = _Var19._4_8_;
-          auVar21._0_4_ = local_288;
+          auVar14 = ZEXT416((uint)local_364);
+          auVar21._4_8_ = local_348._4_8_;
+          auVar21._0_4_ = local_338._0_4_;
           auVar21._12_4_ = 0;
-          auVar18 = vinsertps_avx(auVar21,ZEXT416(local_284),0x10);
-          local_348 = (__m128)vinsertps_avx(auVar18,ZEXT416(local_280),0x20);
-          _Var22 = local_348;
+          auVar15 = vinsertps_avx(auVar21,ZEXT416((uint)local_338._4_4_),0x10);
+          _Var22 = (__m128)vinsertps_avx(auVar15,ZEXT416((uint)fStack_330),0x20);
+          auVar24._4_8_ = _Var22._4_8_;
+          auVar24._0_4_ = fStack_32c;
+          auVar24._12_4_ = 0;
+          auVar15 = vinsertps_avx(auVar24,ZEXT416((uint)fStack_328),0x10);
+          _Var25 = (__m128)vinsertps_avx(auVar15,ZEXT416((uint)fStack_324),0x20);
+          auVar15._4_8_ = _Var25._4_8_;
+          auVar15._0_4_ = fStack_320;
+          auVar15._12_4_ = 0;
+          auVar15 = vinsertps_avx(auVar15,ZEXT416((uint)fStack_31c),0x10);
+          _Var16 = (__m128)vinsertps_avx(auVar15,ZEXT416((uint)local_318),0x20);
+          auVar18._4_8_ = _Var16._4_8_;
+          auVar18._0_4_ = local_288;
+          auVar18._12_4_ = 0;
+          auVar15 = vinsertps_avx(auVar18,ZEXT416(local_284),0x10);
+          local_348 = (__m128)vinsertps_avx(auVar15,ZEXT416(local_280),0x20);
+          _Var19 = local_348;
         }
-        auVar29 = ZEXT1664((undefined1  [16])_Var28);
         auVar26 = ZEXT1664((undefined1  [16])_Var25);
         auVar23 = ZEXT1664((undefined1  [16])_Var22);
         auVar20 = ZEXT1664((undefined1  [16])_Var19);
-        uVar15 = 0;
-        uVar8 = 0;
-        if (bVar3 == false) {
-          if ((int)uVar14 < 0xd90) {
-            uVar8 = s_reactiveMotionGlobFrameData.frameData[param_1].
+        auVar17 = ZEXT1664((undefined1  [16])_Var16);
+        uVar12 = 0;
+        uVar7 = 0;
+        if (bVar2 == false) {
+          if ((int)uVar11 < 0xd90) {
+            uVar7 = s_reactiveMotionGlobFrameData.frameData[frame].
                     reactiveMotionDataCurrentPartIndex;
-            uVar13 = param_3->reactiveMotionInfo->numParts + uVar8;
-            if (0xd900 < uVar13) {
+            uVar10 = model->reactiveMotionInfo->numParts + uVar7;
+            if (0xd900 < uVar10) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reactive_motion.cpp"
                                  ,0x717,ASSERT_TYPE_ASSERT,"(endPart <= (( 3 * 1024 + 400 ) * 16))",
                                  "%s");
             }
-            s_reactiveMotionGlobFrameData.frameData[param_1].reactiveMotionDataCurrentPartIndex =
-                 uVar13;
+            s_reactiveMotionGlobFrameData.frameData[frame].reactiveMotionDataCurrentPartIndex =
+                 uVar10;
           }
           R_ReactiveMotion_GetReactiveMotionModelInfoGPU
-                    (s_reactiveMotionGlobFrameData.frameData + param_1,param_2,uVar8,uVar8,uVar14,0,
-                     param_3,(vector4 *)local_2d8,auVar17._0_4_,
+                    (s_reactiveMotionGlobFrameData.frameData + frame,smodelInstanceIndex,uVar7,uVar7
+                     ,uVar11,0,model,(vector4 *)local_2d8,auVar14._0_4_,
                      (ReactiveMotionModelInfoGpu *)local_2d8);
-          _Var22 = auVar23._0_16_;
-          _Var28 = auVar29._0_16_;
-          _Var25 = auVar26._0_16_;
           _Var19 = auVar20._0_16_;
-          pRVar9 = s_reactiveMotionGlobFrameData.frameData[param_1].reactiveMotionModelInfo + uVar14
-          ;
-          *(undefined8 *)&pRVar9->windParams = local_2d8._0_8_;
-          *(undefined8 *)((longlong)&pRVar9->windParams + 8) = local_2d8._8_8_;
-          *(undefined8 *)&pRVar9->modelBoundsHalfSize = local_2d8._16_8_;
-          *(undefined8 *)((longlong)&pRVar9->modelBoundsHalfSize + 8) = local_2d8._24_8_;
-          *(undefined8 *)&pRVar9->modelBoundsMidPoint = local_2b8._0_8_;
-          *(undefined8 *)((longlong)&pRVar9->modelBoundsMidPoint + 8) = stack0xfffffffffffffd50;
-          pRVar9->modelPartOffsetQW = _Stack_2a8.m128_u64[0]._0_4_;
-          pRVar9->modelPartTweakOffsetQW = (uint)_Stack_2a8.m128_f32[1];
-          pRVar9->pad = (base_vec2_t<unsigned_int>)_Stack_2a8.m128_u64[1];
-          auVar17 = ZEXT416((uint)local_364);
+          _Var25 = auVar26._0_16_;
+          _Var22 = auVar23._0_16_;
+          _Var16 = auVar17._0_16_;
+          pRVar8 = s_reactiveMotionGlobFrameData.frameData[frame].reactiveMotionModelInfo + uVar11;
+          *(undefined8 *)&pRVar8->windParams = local_2d8._0_8_;
+          *(undefined8 *)((longlong)&pRVar8->windParams + 8) = local_2d8._8_8_;
+          *(undefined8 *)&pRVar8->modelBoundsHalfSize = local_2d8._16_8_;
+          *(undefined8 *)((longlong)&pRVar8->modelBoundsHalfSize + 8) = local_2d8._24_8_;
+          *(undefined8 *)&pRVar8->modelBoundsMidPoint = local_2b8._0_8_;
+          *(undefined8 *)((longlong)&pRVar8->modelBoundsMidPoint + 8) = stack0xfffffffffffffd50;
+          pRVar8->modelPartOffsetQW = _Stack_2a8.m128_u64[0]._0_4_;
+          pRVar8->modelPartTweakOffsetQW = (uint)_Stack_2a8.m128_f32[1];
+          pRVar8->pad = (base_vec2_t<unsigned_int>)_Stack_2a8.m128_u64[1];
+          auVar14 = ZEXT416((uint)local_364);
         }
-        if (bVar2 != false) {
-          pRVar4 = param_3->reactiveMotionInfo;
-          fStack_314 = _Var19.m128_f32[1];
-          fVar16 = auVar17._0_4_;
+        if (bVar1 != false) {
+          pRVar3 = model->reactiveMotionInfo;
+          fStack_314 = _Var16.m128_f32[1];
+          fVar13 = auVar14._0_4_;
           local_2f8.v[0] = 5.0;
           local_2e8.v[1] = 5.0;
           local_348.m128_i32[2] = 0x40a00000;
@@ -2298,78 +2297,76 @@ void __cdecl R_ReactiveMotion_SetupParts(uint param_1,uint param_2,XModel *param
           local_2f8.v[2] = 0.0;
           local_2e8.v[0] = 0.0;
           local_2e8.v[2] = 0.0;
-          auVar5._8_8_ = 0;
-          auVar5._0_8_ = local_348.m128_u64[1];
-          local_348 = (__m128)(auVar5 << 0x40);
-          auVar17 = vshufps_avx(auVar17,auVar17,0);
-          local_338._4_4_ = auVar17._4_4_ * _Var25.m128_f32[1];
-          local_338._0_4_ = auVar17._0_4_ * _Var25.m128_f32[0];
-          fStack_330 = auVar17._8_4_ * _Var25.m128_f32[2];
-          fStack_32c = auVar17._12_4_ * _Var25.m128_f32[3];
-          fStack_30c = _Var19.m128_f32[3];
-          fStack_324 = auVar17._4_4_ * _Var28.m128_f32[1];
-          fStack_328 = auVar17._0_4_ * _Var28.m128_f32[0];
-          fStack_320 = auVar17._8_4_ * _Var28.m128_f32[2];
-          fStack_31c = auVar17._12_4_ * _Var28.m128_f32[3];
-          fStack_310 = _Var19.m128_f32[2];
-          fStack_314 = fVar16 * fStack_314;
-          local_318 = _Var19.m128_f32[0] * fVar16;
-          fStack_310 = fVar16 * fStack_310;
-          fStack_30c = fVar16 * fStack_30c;
-          if (pRVar4->numParts != '\0') {
-            fVar16 = 3.0;
-            auStack_308 = (undefined1  [16])_Var22;
-            local_2d8._0_16_ = (undefined1  [16])_Var25;
-            local_2d8._16_16_ = (undefined1  [16])_Var28;
-            _local_2b8 = (undefined1  [16])_Var19;
-            _Stack_2a8 = _Var22;
+          auVar4._8_8_ = 0;
+          auVar4._0_8_ = local_348.m128_u64[1];
+          local_348 = (__m128)(auVar4 << 0x40);
+          auVar14 = vshufps_avx(auVar14,auVar14,0);
+          local_338._4_4_ = auVar14._4_4_ * _Var22.m128_f32[1];
+          local_338._0_4_ = auVar14._0_4_ * _Var22.m128_f32[0];
+          fStack_330 = auVar14._8_4_ * _Var22.m128_f32[2];
+          fStack_32c = auVar14._12_4_ * _Var22.m128_f32[3];
+          fStack_30c = _Var16.m128_f32[3];
+          fStack_324 = auVar14._4_4_ * _Var25.m128_f32[1];
+          fStack_328 = auVar14._0_4_ * _Var25.m128_f32[0];
+          fStack_320 = auVar14._8_4_ * _Var25.m128_f32[2];
+          fStack_31c = auVar14._12_4_ * _Var25.m128_f32[3];
+          fStack_310 = _Var16.m128_f32[2];
+          fStack_314 = fVar13 * fStack_314;
+          local_318 = _Var16.m128_f32[0] * fVar13;
+          fStack_310 = fVar13 * fStack_310;
+          fStack_30c = fVar13 * fStack_30c;
+          if (pRVar3->numParts != '\0') {
+            fVar13 = 3.0;
+            auStack_308 = (undefined1  [16])_Var19;
+            local_2d8._0_16_ = (undefined1  [16])_Var22;
+            local_2d8._16_16_ = (undefined1  [16])_Var25;
+            _local_2b8 = (undefined1  [16])_Var16;
+            _Stack_2a8 = _Var19;
             do {
-              pvVar11 = &pRVar4->modelParts[uVar15].centerMS;
-              pvVar1 = local_198 + uVar15;
-              if (*(short *)((longlong)pvVar11 + 0xe) == -1) {
-                QuatDec3nToUnitQuat(*(PackedQuatDec3n *)((longlong)pvVar11 + 0x1c),&local_298,
-                                    local_360);
+              in1 = &pRVar3->modelParts[uVar12].centerMS;
+              out = local_198 + uVar12;
+              if (*(short *)((longlong)in1 + 0xe) == -1) {
+                QuatDec3nToUnitQuat(*(PackedQuatDec3n *)((longlong)in1 + 0x1c),&local_298,local_360)
+                ;
                 AxisComponentsToQuat
                           ((vec3_t *)local_2d8,(vec3_t *)(local_2d8 + 0x10),&local_2b8,&local_268);
-                QuatMultiply(&local_298,&local_268,pvVar1);
-                pvVar12 = (vec3_t *)(local_258 + uVar15 * 0xc);
+                QuatMultiply(&local_298,&local_268,out);
+                out_00 = (vec3_t *)(local_258 + uVar12 * 0xc);
                 MatrixTransformPosition44
-                          ((vec3_t *)((longlong)pvVar11 + 0x10),(tmat44_t<vec4_t> *)local_2d8,
-                           pvVar12);
+                          ((vec3_t *)((longlong)in1 + 0x10),(tmat44_t<vec4_t> *)local_2d8,out_00);
               }
               else {
-                QuatDec3nToUnitQuat(*(PackedQuatDec3n *)((longlong)pvVar11 + 0x1c),&local_278,
-                                    local_360);
-                QuatMultiply(&local_278,local_198 + *(ushort *)((longlong)pvVar11 + 0xe),pvVar1);
-                QuatTransform(local_198 + *(ushort *)((longlong)pvVar11 + 0xe),
-                              (vec3_t *)((longlong)pvVar11 + 0x10),&local_358);
-                pvVar12 = (vec3_t *)(local_258 + uVar15 * 0xc);
-                uVar10 = (ulonglong)*(ushort *)((longlong)pvVar11 + 0xe);
-                pvVar12->v[0] = local_364 * local_358.v[0] + *(float *)(local_258 + uVar10 * 0xc);
-                local_250[uVar15 * 3 + -1] = local_364 * local_358.v[1] + local_250[uVar10 * 3 + -1]
+                QuatDec3nToUnitQuat(*(PackedQuatDec3n *)((longlong)in1 + 0x1c),&local_278,local_360)
                 ;
-                local_250[uVar15 * 3] = local_364 * local_358.v[2] + local_250[uVar10 * 3];
+                QuatMultiply(&local_278,local_198 + *(ushort *)((longlong)in1 + 0xe),out);
+                QuatTransform(local_198 + *(ushort *)((longlong)in1 + 0xe),
+                              (vec3_t *)((longlong)in1 + 0x10),&local_358);
+                out_00 = (vec3_t *)(local_258 + uVar12 * 0xc);
+                uVar9 = (ulonglong)*(ushort *)((longlong)in1 + 0xe);
+                out_00->v[0] = local_364 * local_358.v[0] + *(float *)(local_258 + uVar9 * 0xc);
+                local_250[uVar12 * 3 + -1] = local_364 * local_358.v[1] + local_250[uVar9 * 3 + -1];
+                local_250[uVar12 * 3] = local_364 * local_358.v[2] + local_250[uVar9 * 3];
               }
-              QuatTransform(pvVar1,&local_2f8,&local_358);
-              local_358.v[0] = local_358.v[0] + pvVar12->v[0];
-              local_358.v[1] = local_358.v[1] + pvVar12->v[1];
-              local_358.v[2] = local_358.v[2] + pvVar12->v[2];
-              R_AddDebugLine(&frontEndDataOut->debugGlobals,pvVar12,&local_358,&colorRed);
-              QuatTransform(pvVar1,&local_2e8,&local_358);
-              local_358.v[0] = local_358.v[0] + pvVar12->v[0];
-              local_358.v[1] = local_358.v[1] + pvVar12->v[1];
-              local_358.v[2] = local_358.v[2] + pvVar12->v[2];
-              R_AddDebugLine(&frontEndDataOut->debugGlobals,pvVar12,&local_358,&colorGreen);
-              QuatTransform(pvVar1,(vec3_t *)&local_348,&local_358);
-              local_358.v[0] = local_358.v[0] + pvVar12->v[0];
-              local_358.v[1] = local_358.v[1] + pvVar12->v[1];
-              local_358.v[2] = local_358.v[2] + pvVar12->v[2];
-              R_AddDebugLine(&frontEndDataOut->debugGlobals,pvVar12,&local_358,&colorBlue);
-              MatrixTransformPosition44(pvVar11,(tmat44_t<vec4_t> *)local_338,&local_358);
-              R_AddDebugStar(&frontEndDataOut->debugGlobals,&local_358,fVar16,&colorCyan);
-              uVar14 = (int)uVar15 + 1;
-              uVar15 = (ulonglong)uVar14;
-            } while (uVar14 < pRVar4->numParts);
+              QuatTransform(out,&local_2f8,&local_358);
+              local_358.v[0] = local_358.v[0] + out_00->v[0];
+              local_358.v[1] = local_358.v[1] + out_00->v[1];
+              local_358.v[2] = local_358.v[2] + out_00->v[2];
+              R_AddDebugLine(&frontEndDataOut->debugGlobals,out_00,&local_358,&colorRed);
+              QuatTransform(out,&local_2e8,&local_358);
+              local_358.v[0] = local_358.v[0] + out_00->v[0];
+              local_358.v[1] = local_358.v[1] + out_00->v[1];
+              local_358.v[2] = local_358.v[2] + out_00->v[2];
+              R_AddDebugLine(&frontEndDataOut->debugGlobals,out_00,&local_358,&colorGreen);
+              QuatTransform(out,(vec3_t *)&local_348,&local_358);
+              local_358.v[0] = local_358.v[0] + out_00->v[0];
+              local_358.v[1] = local_358.v[1] + out_00->v[1];
+              local_358.v[2] = local_358.v[2] + out_00->v[2];
+              R_AddDebugLine(&frontEndDataOut->debugGlobals,out_00,&local_358,&colorBlue);
+              MatrixTransformPosition44(in1,(tmat44_t<vec4_t> *)local_338,&local_358);
+              R_AddDebugStar(&frontEndDataOut->debugGlobals,&local_358,fVar13,&colorCyan);
+              uVar11 = (int)uVar12 + 1;
+              uVar12 = (ulonglong)uVar11;
+            } while (uVar11 < pRVar3->numParts);
           }
         }
       }
@@ -2384,10 +2381,10 @@ void __cdecl R_ReactiveMotion_SetupParts(uint param_1,uint param_2,XModel *param
 
 // 1421D8C90  R_GetReactiveMotionPivotsBuffer  (gfx_d3d/r_reactive_motion.cpp:2803)
 
-GfxWrappedBuffer * __cdecl R_GetReactiveMotionPivotsBuffer(uint param_1)
+GfxWrappedBuffer * __cdecl R_GetReactiveMotionPivotsBuffer(uint frame)
 
 {
-  return (GfxWrappedBuffer *)(s_reactiveMotionGlobFrameData.frameData + param_1);
+  return (GfxWrappedBuffer *)(s_reactiveMotionGlobFrameData.frameData + frame);
 }
 
 
@@ -2407,7 +2404,7 @@ GfxWrappedBuffer * __cdecl R_GetReactiveMotionPivotsBuffer(uint param_1)
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-void __cdecl RB_UploadReactiveMotionData(ComputeCmdBufState *param_1,GfxBackEndData *param_2)
+void __cdecl RB_UploadReactiveMotionData(ComputeCmdBufState *state,GfxBackEndData *data)
 
 {
   return;
@@ -2432,15 +2429,15 @@ void __cdecl RB_UploadReactiveMotionData(ComputeCmdBufState *param_1,GfxBackEndD
 
 void __cdecl
 RB_Reactive_GetSModelIndirectionBuffer
-          (GfxBackEndData *param_1,ushort **param_2,uint *param_3,uint *param_4)
+          (GfxBackEndData *data,ushort **indirectionDataBuffer,uint *first,uint *last)
 
 {
   uint uVar1;
   
-  uVar1 = param_1->reactiveMotionIndex;
-  *param_3 = s_reactiveMotionGlobFrameData.frameData[uVar1].firstStaticObjectsIndirectionIndex;
-  *param_4 = s_reactiveMotionGlobFrameData.frameData[uVar1].lastStaticObjectsIndirectionIndex;
-  *param_2 = s_reactiveMotionGlobFrameData.frameData[uVar1].reactiveMotionDataIndices;
+  uVar1 = data->reactiveMotionIndex;
+  *first = s_reactiveMotionGlobFrameData.frameData[uVar1].firstStaticObjectsIndirectionIndex;
+  *last = s_reactiveMotionGlobFrameData.frameData[uVar1].lastStaticObjectsIndirectionIndex;
+  *indirectionDataBuffer = s_reactiveMotionGlobFrameData.frameData[uVar1].reactiveMotionDataIndices;
   return;
 }
 
@@ -2476,13 +2473,13 @@ RB_Reactive_GetSModelIndirectionBuffer
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl R_ReactiveMotionGenModelPartIndicesCompute(ComputeCmdBufState *param_1,uint param_2)
+void __cdecl R_ReactiveMotionGenModelPartIndicesCompute(ComputeCmdBufState *state,uint frame)
 
 {
   bool bVar1;
   uint uVar2;
   bool bVar3;
-  ComputeShader *pCVar4;
+  ComputeShader *computeShader;
   undefined1 auStackY_78 [32];
   GfxShaderBufferRWView *local_48 [2];
   uint local_38;
@@ -2490,61 +2487,60 @@ void __cdecl R_ReactiveMotionGenModelPartIndicesCompute(ComputeCmdBufState *para
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_78;
-  if ((s_reactiveMotionGlobFrameData.frameData[param_2].reactiveMotionDataCurrentIndex == 0) &&
-     (s_reactiveMotionGlobFrameData.frameData[param_2].bUsesClutterPass == false)) {
+  if ((s_reactiveMotionGlobFrameData.frameData[frame].reactiveMotionDataCurrentIndex == 0) &&
+     (s_reactiveMotionGlobFrameData.frameData[frame].bUsesClutterPass == false)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reactive_motion.cpp",0xb98,
                        ASSERT_TYPE_ASSERT,
                        "(frameData->reactiveMotionDataCurrentIndex || frameData->bUsesClutterPass)",
                        "%s");
   }
-  uVar2 = s_reactiveMotionGlobFrameData.frameData[param_2].reactiveMotionDataCurrentIndex;
+  uVar2 = s_reactiveMotionGlobFrameData.frameData[frame].reactiveMotionDataCurrentIndex;
   local_38 = 0xd90;
   if ((int)uVar2 < 0xd90) {
     local_38 = uVar2;
   }
-  uVar2 = s_reactiveMotionGlobFrameData.frameData[param_2].reactiveMotionDataCurrentPartIndex;
+  uVar2 = s_reactiveMotionGlobFrameData.frameData[frame].reactiveMotionDataCurrentPartIndex;
   local_34 = 0xd900;
   if ((int)uVar2 < 0xd900) {
     local_34 = uVar2;
   }
   R_HW_AddResourceTransition
-            ((CmdBufState *)param_1,
+            ((CmdBufState *)state,
              (GfxWrappedBuffer *)&s_reactiveMotionGlobFrameData.reactiveMotionModelPartIndicesBuffer
              ,0xffffffff,D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,
              D3D12_RESOURCE_STATE_UNORDERED_ACCESS,D3D12_RESOURCE_BARRIER_FLAG_NONE);
-  R_HW_FlushResourceTransitions((CmdBufState *)param_1);
+  R_HW_FlushResourceTransitions((CmdBufState *)state);
   local_48[0] = (GfxShaderBufferRWView *)
-                &(s_reactiveMotionGlobFrameData.frameData[param_2].reactiveMotionModelInfoBufferPtr)
-                 ->_padding_;
-  R_SetComputeViews(param_1,0,1,(GfxShaderBufferView **)local_48);
+                &(s_reactiveMotionGlobFrameData.frameData[frame].reactiveMotionModelInfoBufferPtr)->
+                 _padding_;
+  R_SetComputeViews(state,0,1,(GfxShaderBufferView **)local_48);
   local_48[0] = &s_reactiveMotionGlobFrameData.reactiveMotionModelPartIndicesBuffer.rwView;
-  R_SetComputeRWViewsWithCounters(param_1,0,1,local_48,(uint *)0x0);
-  bVar1 = s_reactiveMotionGlobFrameData.frameData[param_2].bUsesClutterPass;
-  pCVar4 = rgp.reactiveMotionGenModelPartIndicesComputeShader;
+  R_SetComputeRWViewsWithCounters(state,0,1,local_48,(uint *)0x0);
+  bVar1 = s_reactiveMotionGlobFrameData.frameData[frame].bUsesClutterPass;
+  computeShader = rgp.reactiveMotionGenModelPartIndicesComputeShader;
   if (bVar1 != false) {
-    pCVar4 = rgp.reactiveMotionGenModelPartIndicesIndirectComputeShader;
+    computeShader = rgp.reactiveMotionGenModelPartIndicesIndirectComputeShader;
   }
-  R_SetComputeShader(param_1,pCVar4);
-  R_UploadAndSetComputeConstants(param_1,1,&local_38,0x10,(void *)0x0);
-  bVar3 = R_ComputeCheckReserveDescriptorHeaps(param_1);
+  R_SetComputeShader(state,computeShader);
+  R_UploadAndSetComputeConstants(state,1,&local_38,0x10,(void *)0x0);
+  bVar3 = R_ComputeCheckReserveDescriptorHeaps(state);
   if (!bVar3) {
     Sys_Error((ObfuscateErrorText)0x1443cc330);
   }
   if (bVar1 == false) {
-    R_Dispatch(param_1,local_38 + 0x3f >> 6,1,1);
+    R_Dispatch(state,local_38 + 0x3f >> 6,1,1);
   }
   else {
-    R_DispatchIndirect(param_1,(ID3D12Resource *)
-                               s_reactiveMotionGlobFrameData.reactiveMotionIndirectArgs._padding_,0)
-    ;
+    R_DispatchIndirect(state,(ID3D12Resource *)
+                             s_reactiveMotionGlobFrameData.reactiveMotionIndirectArgs._padding_,0);
   }
   R_HW_AddResourceTransition
-            ((CmdBufState *)param_1,
+            ((CmdBufState *)state,
              (GfxWrappedBuffer *)&s_reactiveMotionGlobFrameData.reactiveMotionModelPartIndicesBuffer
              ,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
              D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_BARRIER_FLAG_NONE);
-  R_HW_FlushResourceTransitions((CmdBufState *)param_1);
+  R_HW_FlushResourceTransitions((CmdBufState *)state);
   return;
 }
 
@@ -2579,14 +2575,14 @@ void __cdecl R_ReactiveMotionGenModelPartIndicesCompute(ComputeCmdBufState *para
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl R_ReactiveMotionSimCompute(ComputeCmdBufState *param_1,uint param_2)
+void __cdecl R_ReactiveMotionSimCompute(ComputeCmdBufState *state,uint frame)
 
 {
   bool bVar1;
   uint uVar2;
   GfxBackEndData *pGVar3;
   bool bVar4;
-  ComputeShader *pCVar5;
+  ComputeShader *computeShader;
   undefined1 auStackY_88 [32];
   GfxShaderBufferRWView *local_58 [2];
   uint local_48;
@@ -2594,74 +2590,74 @@ void __cdecl R_ReactiveMotionSimCompute(ComputeCmdBufState *param_1,uint param_2
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_88;
-  if ((s_reactiveMotionGlobFrameData.frameData[param_2].reactiveMotionDataCurrentIndex == 0) &&
-     (s_reactiveMotionGlobFrameData.frameData[param_2].bUsesClutterPass == false)) {
+  if ((s_reactiveMotionGlobFrameData.frameData[frame].reactiveMotionDataCurrentIndex == 0) &&
+     (s_reactiveMotionGlobFrameData.frameData[frame].bUsesClutterPass == false)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reactive_motion.cpp",0xbc5,
                        ASSERT_TYPE_ASSERT,
                        "(frameData->reactiveMotionDataCurrentIndex || frameData->bUsesClutterPass)",
                        "%s");
   }
-  bVar1 = s_reactiveMotionGlobFrameData.frameData[param_2].bUsesClutterPass;
+  bVar1 = s_reactiveMotionGlobFrameData.frameData[frame].bUsesClutterPass;
   if ((bVar1 != false) ||
-     (s_reactiveMotionGlobFrameData.frameData[param_2].reactiveMotionDataCurrentIndex != 0)) {
-    bVar4 = s_reactiveMotionGlobFrameData.frameData[param_2].bUsesCpuCalc;
-    if (s_reactiveMotionGlobFrameData.frameData[param_2].frameUploaded == false) {
-      pGVar3 = param_1->data;
+     (s_reactiveMotionGlobFrameData.frameData[frame].reactiveMotionDataCurrentIndex != 0)) {
+    bVar4 = s_reactiveMotionGlobFrameData.frameData[frame].bUsesCpuCalc;
+    if (s_reactiveMotionGlobFrameData.frameData[frame].frameUploaded == false) {
+      pGVar3 = state->data;
       Sys_ProfBeginNamedEvent(0xff800000," RB_UploadReactiveMotionData");
       RB_UploadReactiveMotionVectorFieldData
                 (s_reactiveMotionGlobFrameData.frameData + pGVar3->reactiveMotionIndex);
       Sys_ProfEndNamedEvent();
       Sys_ProfBeginNamedEvent(0xff800000," RB_UploadReactiveMotionData");
       Sys_ProfEndNamedEvent();
-      s_reactiveMotionGlobFrameData.frameData[param_2].frameUploaded = true;
+      s_reactiveMotionGlobFrameData.frameData[frame].frameUploaded = true;
     }
     if (bVar4 != false) {
-      R_ReactiveMotionGenModelPartIndicesCompute(param_1,param_2);
+      R_ReactiveMotionGenModelPartIndicesCompute(state,frame);
     }
     local_58[0] = (GfxShaderBufferRWView *)
                   &s_reactiveMotionGlobFrameData.reactiveMotionOffsetsRWBuffer._padding_;
-    R_SetComputeViews(param_1,4,1,(GfxShaderBufferView **)local_58);
+    R_SetComputeViews(state,4,1,(GfxShaderBufferView **)local_58);
     local_58[0] = (GfxShaderBufferRWView *)
-                  &(s_reactiveMotionGlobFrameData.frameData[param_2].
-                   reactiveMotionModelInfoBufferPtr)->_padding_;
-    R_SetComputeViews(param_1,0,1,(GfxShaderBufferView **)local_58);
+                  &(s_reactiveMotionGlobFrameData.frameData[frame].reactiveMotionModelInfoBufferPtr)
+                   ->_padding_;
+    R_SetComputeViews(state,0,1,(GfxShaderBufferView **)local_58);
     local_58[0] = (GfxShaderBufferRWView *)
                   &s_reactiveMotionGlobFrameData.inplaceBuffers[1].buffer._padding_;
-    R_SetComputeViews(param_1,6,1,(GfxShaderBufferView **)local_58);
+    R_SetComputeViews(state,6,1,(GfxShaderBufferView **)local_58);
     local_58[0] = (GfxShaderBufferRWView *)
                   &s_reactiveMotionGlobFrameData.reactiveMotionModelPartIndicesBuffer._padding_;
-    R_SetComputeViews(param_1,5,1,(GfxShaderBufferView **)local_58);
-    local_58[0] = &s_reactiveMotionGlobFrameData.frameData[param_2].reactiveMotionSimPivotsBuffer.
+    R_SetComputeViews(state,5,1,(GfxShaderBufferView **)local_58);
+    local_58[0] = &s_reactiveMotionGlobFrameData.frameData[frame].reactiveMotionSimPivotsBuffer.
                    rwView;
-    R_SetComputeRWViewsWithCounters(param_1,0,1,local_58,(uint *)0x0);
-    pCVar5 = rgp.reactiveMotionSimComputeShader;
+    R_SetComputeRWViewsWithCounters(state,0,1,local_58,(uint *)0x0);
+    computeShader = rgp.reactiveMotionSimComputeShader;
     if (bVar1 != false) {
-      pCVar5 = rgp.reactiveMotionSimIndirectComputeShader;
+      computeShader = rgp.reactiveMotionSimIndirectComputeShader;
     }
-    R_SetComputeShader(param_1,pCVar5);
-    uVar2 = s_reactiveMotionGlobFrameData.frameData[param_2].reactiveMotionDataCurrentIndex;
+    R_SetComputeShader(state,computeShader);
+    uVar2 = s_reactiveMotionGlobFrameData.frameData[frame].reactiveMotionDataCurrentIndex;
     local_48 = 0xd90;
     if ((int)uVar2 < 0xd90) {
       local_48 = uVar2;
     }
-    uVar2 = s_reactiveMotionGlobFrameData.frameData[param_2].reactiveMotionDataCurrentPartIndex;
+    uVar2 = s_reactiveMotionGlobFrameData.frameData[frame].reactiveMotionDataCurrentPartIndex;
     local_44 = 0xd900;
     if ((int)uVar2 < 0xd900) {
       local_44 = uVar2;
     }
-    R_UploadAndSetComputeConstants(param_1,1,&local_48,0x10,(void *)0x0);
-    bVar4 = R_ComputeCheckReserveDescriptorHeaps(param_1);
+    R_UploadAndSetComputeConstants(state,1,&local_48,0x10,(void *)0x0);
+    bVar4 = R_ComputeCheckReserveDescriptorHeaps(state);
     if (!bVar4) {
       Sys_Error((ObfuscateErrorText)0x1443cc330);
     }
     if (bVar1 == false) {
-      R_Dispatch(param_1,local_48 + 0x3f >> 6,1,1);
+      R_Dispatch(state,local_48 + 0x3f >> 6,1,1);
     }
     else {
-      R_DispatchIndirect(param_1,(ID3D12Resource *)
-                                 s_reactiveMotionGlobFrameData.reactiveMotionIndirectArgs._padding_,
-                         0);
+      R_DispatchIndirect(state,(ID3D12Resource *)
+                               s_reactiveMotionGlobFrameData.reactiveMotionIndirectArgs._padding_,0)
+      ;
     }
   }
   return;
@@ -2701,8 +2697,8 @@ void __cdecl R_ReactiveMotionSimCompute(ComputeCmdBufState *param_1,uint param_2
 
 void __cdecl
 R_ExecuteReactiveMotionSimComputeCmds
-          (ComputeCmdBufState *param_1,ComputeCmdList *param_2,ComputeCmdType param_3,
-          ComputeCmdHeader *param_4)
+          (ComputeCmdBufState *state,ComputeCmdList *list,ComputeCmdType type,
+          ComputeCmdHeader *header)
 
 {
   bool bVar1;
@@ -2711,7 +2707,7 @@ R_ExecuteReactiveMotionSimComputeCmds
   GfxBackEndData *pGVar4;
   bool bVar5;
   uint *puVar6;
-  ComputeShader *pCVar7;
+  ComputeShader *computeShader;
   undefined1 auStackY_98 [32];
   GfxShaderBufferRWView *local_68 [2];
   uint local_58;
@@ -2720,7 +2716,7 @@ R_ExecuteReactiveMotionSimComputeCmds
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_98;
   do {
-    puVar6 = R_GetComputeCmdData(param_2,param_4);
+    puVar6 = R_GetComputeCmdData(list,header);
     uVar2 = *puVar6;
     if ((s_reactiveMotionGlobFrameData.frameData[uVar2].reactiveMotionDataCurrentIndex == 0) &&
        (s_reactiveMotionGlobFrameData.frameData[uVar2].bUsesClutterPass == false)) {
@@ -2735,7 +2731,7 @@ R_ExecuteReactiveMotionSimComputeCmds
        (s_reactiveMotionGlobFrameData.frameData[uVar2].reactiveMotionDataCurrentIndex != 0)) {
       bVar5 = s_reactiveMotionGlobFrameData.frameData[uVar2].bUsesCpuCalc;
       if (s_reactiveMotionGlobFrameData.frameData[uVar2].frameUploaded == false) {
-        pGVar4 = param_1->data;
+        pGVar4 = state->data;
         Sys_ProfBeginNamedEvent(0xff800000," RB_UploadReactiveMotionData");
         RB_UploadReactiveMotionVectorFieldData
                   (s_reactiveMotionGlobFrameData.frameData + pGVar4->reactiveMotionIndex);
@@ -2745,29 +2741,29 @@ R_ExecuteReactiveMotionSimComputeCmds
         s_reactiveMotionGlobFrameData.frameData[uVar2].frameUploaded = true;
       }
       if (bVar5 != false) {
-        R_ReactiveMotionGenModelPartIndicesCompute(param_1,uVar2);
+        R_ReactiveMotionGenModelPartIndicesCompute(state,uVar2);
       }
       local_68[0] = (GfxShaderBufferRWView *)
                     &s_reactiveMotionGlobFrameData.reactiveMotionOffsetsRWBuffer._padding_;
-      R_SetComputeViews(param_1,4,1,(GfxShaderBufferView **)local_68);
+      R_SetComputeViews(state,4,1,(GfxShaderBufferView **)local_68);
       local_68[0] = (GfxShaderBufferRWView *)
                     &(s_reactiveMotionGlobFrameData.frameData[uVar2].
                      reactiveMotionModelInfoBufferPtr)->_padding_;
-      R_SetComputeViews(param_1,0,1,(GfxShaderBufferView **)local_68);
+      R_SetComputeViews(state,0,1,(GfxShaderBufferView **)local_68);
       local_68[0] = (GfxShaderBufferRWView *)
                     &s_reactiveMotionGlobFrameData.inplaceBuffers[1].buffer._padding_;
-      R_SetComputeViews(param_1,6,1,(GfxShaderBufferView **)local_68);
+      R_SetComputeViews(state,6,1,(GfxShaderBufferView **)local_68);
       local_68[0] = (GfxShaderBufferRWView *)
                     &s_reactiveMotionGlobFrameData.reactiveMotionModelPartIndicesBuffer._padding_;
-      R_SetComputeViews(param_1,5,1,(GfxShaderBufferView **)local_68);
+      R_SetComputeViews(state,5,1,(GfxShaderBufferView **)local_68);
       local_68[0] = &s_reactiveMotionGlobFrameData.frameData[uVar2].reactiveMotionSimPivotsBuffer.
                      rwView;
-      R_SetComputeRWViewsWithCounters(param_1,0,1,local_68,(uint *)0x0);
-      pCVar7 = rgp.reactiveMotionSimComputeShader;
+      R_SetComputeRWViewsWithCounters(state,0,1,local_68,(uint *)0x0);
+      computeShader = rgp.reactiveMotionSimComputeShader;
       if (bVar1 != false) {
-        pCVar7 = rgp.reactiveMotionSimIndirectComputeShader;
+        computeShader = rgp.reactiveMotionSimIndirectComputeShader;
       }
-      R_SetComputeShader(param_1,pCVar7);
+      R_SetComputeShader(state,computeShader);
       uVar3 = s_reactiveMotionGlobFrameData.frameData[uVar2].reactiveMotionDataCurrentIndex;
       local_58 = 0xd90;
       if ((int)uVar3 < 0xd90) {
@@ -2778,22 +2774,22 @@ R_ExecuteReactiveMotionSimComputeCmds
       if ((int)uVar2 < 0xd900) {
         local_54 = uVar2;
       }
-      R_UploadAndSetComputeConstants(param_1,1,&local_58,0x10,(void *)0x0);
-      bVar5 = R_ComputeCheckReserveDescriptorHeaps(param_1);
+      R_UploadAndSetComputeConstants(state,1,&local_58,0x10,(void *)0x0);
+      bVar5 = R_ComputeCheckReserveDescriptorHeaps(state);
       if (!bVar5) {
         Sys_Error((ObfuscateErrorText)0x1443cc330);
       }
       if (bVar1 == false) {
-        R_Dispatch(param_1,local_58 + 0x3f >> 6,1,1);
+        R_Dispatch(state,local_58 + 0x3f >> 6,1,1);
       }
       else {
-        R_DispatchIndirect(param_1,(ID3D12Resource *)
-                                   s_reactiveMotionGlobFrameData.reactiveMotionIndirectArgs.
-                                   _padding_,0);
+        R_DispatchIndirect(state,(ID3D12Resource *)
+                                 s_reactiveMotionGlobFrameData.reactiveMotionIndirectArgs._padding_,
+                           0);
       }
     }
-    param_4 = R_NextComputeCmdOfSameType(param_2,param_4);
-  } while (param_4 != (ComputeCmdHeader *)0x0);
+    header = R_NextComputeCmdOfSameType(list,header);
+  } while (header != (ComputeCmdHeader *)0x0);
   return;
 }
 
@@ -2809,20 +2805,19 @@ GfxWrappedRWBuffer * __cdecl R_ReactiveMotion_GetClutterSModelInstanceDataBuffer
 
 // 1421DAF00  R_ReactiveMotion_GetClutterInstanceOffsetsBuffer  (gfx_d3d/r_reactive_motion.cpp:3119)
 
-GfxWrappedRWBuffer * __cdecl R_ReactiveMotion_GetClutterInstanceOffsetsBuffer(uint param_1)
+GfxWrappedRWBuffer * __cdecl R_ReactiveMotion_GetClutterInstanceOffsetsBuffer(uint frame)
 
 {
-  return &s_reactiveMotionGlobFrameData.frameData[param_1].
-          reactiveMotionClutterInstanceOffsetsBuffer;
+  return &s_reactiveMotionGlobFrameData.frameData[frame].reactiveMotionClutterInstanceOffsetsBuffer;
 }
 
 
 // 1421DAEE0  R_ReactiveMotion_GetClutterCollectionGPUDataBuffer  (gfx_d3d/r_reactive_motion.cpp:3125)
 
-GfxWrappedRWBuffer * __cdecl R_ReactiveMotion_GetClutterCollectionGPUDataBuffer(uint param_1)
+GfxWrappedRWBuffer * __cdecl R_ReactiveMotion_GetClutterCollectionGPUDataBuffer(uint frame)
 
 {
-  return &s_reactiveMotionGlobFrameData.frameData[param_1].
+  return &s_reactiveMotionGlobFrameData.frameData[frame].
           reactiveMotionClutterCollectionGPUDataBuffer;
 }
 
@@ -2868,20 +2863,20 @@ GfxWrappedRWBuffer * __cdecl R_ReactiveMotion_GetClutterCollectionGPUDataBuffer(
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "GfxCommandSignatureType": Some values do not have unique names */
 
-void __cdecl R_ReactiveMotionCalcCompute(ComputeCmdBufState *param_1,uint param_2)
+void __cdecl R_ReactiveMotionCalcCompute(ComputeCmdBufState *state,uint frame)
 
 {
   GfxWrappedRWBuffer *pGVar1;
-  GfxWrappedRWBuffer *pGVar2;
-  GfxWrappedRWBuffer *pGVar3;
+  GfxWrappedRWBuffer *buffer;
+  GfxWrappedRWBuffer *wrappedBuffer;
+  bool bVar2;
+  GfxBackEndData *pGVar3;
   bool bVar4;
-  GfxBackEndData *pGVar5;
-  bool bVar6;
-  GfxWrappedBuffer *pGVar7;
-  ComputeShader *pCVar8;
-  uint uVar9;
-  ulonglong uVar10;
-  char cVar11;
+  GfxWrappedBuffer *pGVar5;
+  ComputeShader *pCVar6;
+  uint uVar7;
+  ulonglong uVar8;
+  char cVar9;
   undefined1 auStackY_2e8 [32];
   GfxShaderBufferRWView *local_2b8;
   char local_2b0;
@@ -2915,217 +2910,218 @@ void __cdecl R_ReactiveMotionCalcCompute(ComputeCmdBufState *param_1,uint param_
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_2e8;
-  if (s_reactiveMotionGlobFrameData.frameData[param_2].bUsesCpuCalc != false) {
+  if (s_reactiveMotionGlobFrameData.frameData[frame].bUsesCpuCalc != false) {
     return;
   }
-  local_2ac = param_2;
-  if ((s_reactiveMotionGlobFrameData.frameData[param_2].reactiveMotionDataCurrentIndex == 0) &&
-     (s_reactiveMotionGlobFrameData.frameData[param_2].bUsesClutterPass == false)) {
+  local_2ac = frame;
+  if ((s_reactiveMotionGlobFrameData.frameData[frame].reactiveMotionDataCurrentIndex == 0) &&
+     (s_reactiveMotionGlobFrameData.frameData[frame].bUsesClutterPass == false)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reactive_motion.cpp",0xc4b,
                        ASSERT_TYPE_ASSERT,
                        "(frameData->reactiveMotionDataCurrentIndex || frameData->bUsesClutterPass)",
                        "%s");
   }
-  cVar11 = s_reactiveMotionGlobFrameData.frameData[param_2].frameUploaded;
-  local_2b0 = cVar11;
-  if ((bool)cVar11 == false) {
-    pGVar5 = param_1->data;
+  cVar9 = s_reactiveMotionGlobFrameData.frameData[frame].frameUploaded;
+  local_2b0 = cVar9;
+  if ((bool)cVar9 == false) {
+    pGVar3 = state->data;
     Sys_ProfBeginNamedEvent(0xff800000," RB_UploadReactiveMotionData");
     RB_UploadReactiveMotionVectorFieldData
-              (s_reactiveMotionGlobFrameData.frameData + pGVar5->reactiveMotionIndex);
+              (s_reactiveMotionGlobFrameData.frameData + pGVar3->reactiveMotionIndex);
     Sys_ProfEndNamedEvent();
-    s_reactiveMotionGlobFrameData.frameData[param_2].frameUploaded = true;
+    s_reactiveMotionGlobFrameData.frameData[frame].frameUploaded = true;
   }
-  bVar4 = s_reactiveMotionGlobFrameData.frameData[param_2].bUsesClutterPass;
-  if (bVar4 != false) {
+  bVar2 = s_reactiveMotionGlobFrameData.frameData[frame].bUsesClutterPass;
+  if (bVar2 != false) {
     if (((rgp.world)->smodels).clutterCollectionCount == 0) {
-      if (bVar4 == false) goto LAB_1421d9bb0;
+      if (bVar2 == false) goto LAB_1421d9bb0;
       R_HW_AddResourceTransition
-                ((CmdBufState *)param_1,
+                ((CmdBufState *)state,
                  (GfxWrappedBuffer *)
-                 &s_reactiveMotionGlobFrameData.frameData[param_2].reactiveMotionCounts,0xffffffff,
+                 &s_reactiveMotionGlobFrameData.frameData[frame].reactiveMotionCounts,0xffffffff,
                  D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,
                  D3D12_RESOURCE_STATE_UNORDERED_ACCESS,D3D12_RESOURCE_BARRIER_FLAG_NONE);
     }
     else {
-      pGVar1 = &s_reactiveMotionGlobFrameData.frameData[param_2].reactiveMotionCounts;
+      pGVar1 = &s_reactiveMotionGlobFrameData.frameData[frame].reactiveMotionCounts;
       R_HW_AddResourceTransition
-                ((CmdBufState *)param_1,(GfxWrappedBuffer *)pGVar1,0xffffffff,
+                ((CmdBufState *)state,(GfxWrappedBuffer *)pGVar1,0xffffffff,
                  D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,
                  D3D12_RESOURCE_STATE_UNORDERED_ACCESS,D3D12_RESOURCE_BARRIER_FLAG_NONE);
-      pGVar2 = &s_reactiveMotionGlobFrameData.frameData[param_2].
+      buffer = &s_reactiveMotionGlobFrameData.frameData[frame].
                 reactiveMotionClutterCollectionGPUDataBuffer;
       R_HW_AddResourceTransition
-                ((CmdBufState *)param_1,(GfxWrappedBuffer *)pGVar2,0xffffffff,
+                ((CmdBufState *)state,(GfxWrappedBuffer *)buffer,0xffffffff,
                  D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,
                  D3D12_RESOURCE_STATE_UNORDERED_ACCESS,D3D12_RESOURCE_BARRIER_FLAG_NONE);
-      R_HW_FlushResourceTransitions((CmdBufState *)param_1);
-      R_GP_ClearBufferToZero(param_1,pGVar1,0x14,true);
-      R_GP_ClearBufferToZero(param_1,pGVar2,0x140,true);
-      pGVar1 = &s_reactiveMotionGlobFrameData.frameData[param_2].
+      R_HW_FlushResourceTransitions((CmdBufState *)state);
+      R_GP_ClearBufferToZero(state,pGVar1,0x14,true);
+      R_GP_ClearBufferToZero(state,buffer,0x140,true);
+      pGVar1 = &s_reactiveMotionGlobFrameData.frameData[frame].
                 reactiveMotionClutterInstanceOffsetsBuffer;
       R_HW_AddResourceTransition
-                ((CmdBufState *)param_1,(GfxWrappedBuffer *)pGVar1,0xffffffff,
+                ((CmdBufState *)state,(GfxWrappedBuffer *)pGVar1,0xffffffff,
                  D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,
                  D3D12_RESOURCE_STATE_UNORDERED_ACCESS,D3D12_RESOURCE_BARRIER_FLAG_NONE);
-      pGVar3 = &s_reactiveMotionGlobFrameData.frameData[param_2].reactiveMotionModelInfoBufferRW;
+      wrappedBuffer =
+           &s_reactiveMotionGlobFrameData.frameData[frame].reactiveMotionModelInfoBufferRW;
       R_HW_AddResourceTransition
-                ((CmdBufState *)param_1,(GfxWrappedBuffer *)pGVar3,0xffffffff,
+                ((CmdBufState *)state,(GfxWrappedBuffer *)wrappedBuffer,0xffffffff,
                  D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,
                  D3D12_RESOURCE_STATE_UNORDERED_ACCESS,D3D12_RESOURCE_BARRIER_FLAG_NONE);
       R_HW_AddResourceTransition
-                ((CmdBufState *)param_1,
+                ((CmdBufState *)state,
                  (GfxWrappedBuffer *)
-                 &s_reactiveMotionGlobFrameData.frameData[param_2].reactiveMotionCounts,0xffffffff,
+                 &s_reactiveMotionGlobFrameData.frameData[frame].reactiveMotionCounts,0xffffffff,
                  D3D12_RESOURCE_STATE_UNORDERED_ACCESS,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
                  D3D12_RESOURCE_BARRIER_FLAG_NONE);
       R_HW_AddResourceTransition
-                ((CmdBufState *)param_1,(GfxWrappedBuffer *)pGVar2,0xffffffff,
+                ((CmdBufState *)state,(GfxWrappedBuffer *)buffer,0xffffffff,
                  D3D12_RESOURCE_STATE_UNORDERED_ACCESS,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
                  D3D12_RESOURCE_BARRIER_FLAG_NONE);
       R_HW_AddResourceTransition
-                ((CmdBufState *)param_1,
+                ((CmdBufState *)state,
                  (GfxWrappedBuffer *)
                  &s_reactiveMotionGlobFrameData.reactiveMotionClutterSModelInstanceData,0xffffffff,
                  D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,
                  D3D12_RESOURCE_STATE_UNORDERED_ACCESS,D3D12_RESOURCE_BARRIER_FLAG_NONE);
-      R_HW_FlushResourceTransitions((CmdBufState *)param_1);
-      local_2b8 = &s_reactiveMotionGlobFrameData.frameData[param_2].reactiveMotionCounts.rwView;
-      R_SetComputeRWViewsWithCounters(param_1,3,1,&local_2b8,(uint *)0x0);
-      local_2b8 = &s_reactiveMotionGlobFrameData.frameData[param_2].reactiveMotionModelInfoBufferRW.
+      R_HW_FlushResourceTransitions((CmdBufState *)state);
+      local_2b8 = &s_reactiveMotionGlobFrameData.frameData[frame].reactiveMotionCounts.rwView;
+      R_SetComputeRWViewsWithCounters(state,3,1,&local_2b8,(uint *)0x0);
+      local_2b8 = &s_reactiveMotionGlobFrameData.frameData[frame].reactiveMotionModelInfoBufferRW.
                    rwView;
-      R_SetComputeRWViewsWithCounters(param_1,5,1,&local_2b8,(uint *)0x0);
-      local_2b8 = &s_reactiveMotionGlobFrameData.frameData[param_2].
+      R_SetComputeRWViewsWithCounters(state,5,1,&local_2b8,(uint *)0x0);
+      local_2b8 = &s_reactiveMotionGlobFrameData.frameData[frame].
                    reactiveMotionClutterSModelInstanceIndexBuffer.rwView;
-      R_SetComputeRWViewsWithCounters(param_1,6,1,&local_2b8,(uint *)0x0);
+      R_SetComputeRWViewsWithCounters(state,6,1,&local_2b8,(uint *)0x0);
       local_29c = 0xd900;
       local_2a0 = 0xd90;
-      uVar9 = s_reactiveMotionGlobFrameData.frameData[param_2].reactiveMotionDataCurrentIndex;
+      uVar7 = s_reactiveMotionGlobFrameData.frameData[frame].reactiveMotionDataCurrentIndex;
       local_2a8 = 0xd90;
-      if ((int)uVar9 < 0xd90) {
-        local_2a8 = uVar9;
+      if ((int)uVar7 < 0xd90) {
+        local_2a8 = uVar7;
       }
-      uVar9 = s_reactiveMotionGlobFrameData.frameData[param_2].reactiveMotionDataCurrentPartIndex;
+      uVar7 = s_reactiveMotionGlobFrameData.frameData[frame].reactiveMotionDataCurrentPartIndex;
       local_2a4 = 0xd900;
-      if ((int)uVar9 < 0xd900) {
-        local_2a4 = uVar9;
+      if ((int)uVar7 < 0xd900) {
+        local_2a4 = uVar7;
       }
-      R_UploadAndSetComputeConstants(param_1,4,&local_2a8,0x10,(void *)0x0);
-      R_GPU_GenerateClutter(param_1,param_1->data,0,true);
+      R_UploadAndSetComputeConstants(state,4,&local_2a8,0x10,(void *)0x0);
+      R_GPU_GenerateClutter(state,state->data,0,true);
       R_HW_AddResourceTransition
-                ((CmdBufState *)param_1,
+                ((CmdBufState *)state,
                  (GfxWrappedBuffer *)
                  &s_reactiveMotionGlobFrameData.reactiveMotionClutterSModelInstanceData,0xffffffff,
                  D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
                  D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_BARRIER_FLAG_NONE);
       R_HW_AddResourceTransition
-                ((CmdBufState *)param_1,(GfxWrappedBuffer *)pGVar2,0xffffffff,
+                ((CmdBufState *)state,(GfxWrappedBuffer *)buffer,0xffffffff,
                  D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
                  D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_BARRIER_FLAG_NONE);
       R_HW_AddResourceTransition
-                ((CmdBufState *)param_1,(GfxWrappedBuffer *)pGVar1,0xffffffff,
+                ((CmdBufState *)state,(GfxWrappedBuffer *)pGVar1,0xffffffff,
                  D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
                  D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_BARRIER_FLAG_NONE);
       R_HW_AddResourceTransition
-                ((CmdBufState *)param_1,(GfxWrappedBuffer *)pGVar3,0xffffffff,
+                ((CmdBufState *)state,(GfxWrappedBuffer *)wrappedBuffer,0xffffffff,
                  D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
                  D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_BARRIER_FLAG_NONE);
       R_HW_AddResourceTransition
-                ((CmdBufState *)param_1,
+                ((CmdBufState *)state,
                  (GfxWrappedBuffer *)
-                 &s_reactiveMotionGlobFrameData.frameData[param_2].reactiveMotionCounts,0xffffffff,
+                 &s_reactiveMotionGlobFrameData.frameData[frame].reactiveMotionCounts,0xffffffff,
                  D3D12_RESOURCE_STATE_UNORDERED_ACCESS,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
                  D3D12_RESOURCE_BARRIER_FLAG_NONE);
-      cVar11 = local_2b0;
+      cVar9 = local_2b0;
     }
     R_HW_AddResourceTransition
-              ((CmdBufState *)param_1,
+              ((CmdBufState *)state,
                (GfxWrappedBuffer *)&s_reactiveMotionGlobFrameData.reactiveMotionIndirectArgs,
                0xffffffff,D3D12_RESOURCE_STATE_INDIRECT_ARGUMENT,
                D3D12_RESOURCE_STATE_UNORDERED_ACCESS,D3D12_RESOURCE_BARRIER_FLAG_NONE);
-    pGVar1 = &s_reactiveMotionGlobFrameData.frameData[param_2].reactiveMotionClutterIndirectArgs;
+    pGVar1 = &s_reactiveMotionGlobFrameData.frameData[frame].reactiveMotionClutterIndirectArgs;
     R_HW_AddResourceTransition
-              ((CmdBufState *)param_1,(GfxWrappedBuffer *)pGVar1,0xffffffff,
+              ((CmdBufState *)state,(GfxWrappedBuffer *)pGVar1,0xffffffff,
                D3D12_RESOURCE_STATE_INDIRECT_ARGUMENT,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
                D3D12_RESOURCE_BARRIER_FLAG_NONE);
-    R_HW_FlushResourceTransitions((CmdBufState *)param_1);
+    R_HW_FlushResourceTransitions((CmdBufState *)state);
     local_2a0 = 0xd90;
-    uVar9 = s_reactiveMotionGlobFrameData.frameData[param_2].reactiveMotionDataCurrentIndex;
+    uVar7 = s_reactiveMotionGlobFrameData.frameData[frame].reactiveMotionDataCurrentIndex;
     local_29c = 0xd900;
     local_2a8 = 0xd90;
-    if ((int)uVar9 < 0xd90) {
-      local_2a8 = uVar9;
+    if ((int)uVar7 < 0xd90) {
+      local_2a8 = uVar7;
     }
-    uVar9 = s_reactiveMotionGlobFrameData.frameData[param_2].reactiveMotionDataCurrentPartIndex;
+    uVar7 = s_reactiveMotionGlobFrameData.frameData[frame].reactiveMotionDataCurrentPartIndex;
     local_2a4 = 0xd900;
-    if ((int)uVar9 < 0xd900) {
-      local_2a4 = uVar9;
+    if ((int)uVar7 < 0xd900) {
+      local_2a4 = uVar7;
     }
-    local_298 = s_reactiveMotionGlobFrameData.frameData[param_2].reactiveMotionClutterLayerCount;
+    local_298 = s_reactiveMotionGlobFrameData.frameData[frame].reactiveMotionClutterLayerCount;
     local_294 = ((rgp.world)->smodels).clutterInstancePool.start;
-    R_UploadAndSetComputeConstants(param_1,1,&local_2a8,0x20,(void *)0x0);
-    local_2b8 = &s_reactiveMotionGlobFrameData.frameData[param_2].reactiveMotionCounts.rwView;
-    R_SetComputeRWViewsWithCounters(param_1,0,1,&local_2b8,(uint *)0x0);
+    R_UploadAndSetComputeConstants(state,1,&local_2a8,0x20,(void *)0x0);
+    local_2b8 = &s_reactiveMotionGlobFrameData.frameData[frame].reactiveMotionCounts.rwView;
+    R_SetComputeRWViewsWithCounters(state,0,1,&local_2b8,(uint *)0x0);
     local_2b8 = &s_reactiveMotionGlobFrameData.reactiveMotionIndirectArgs.rwView;
-    R_SetComputeRWViewsWithCounters(param_1,1,1,&local_2b8,(uint *)0x0);
-    local_2b8 = &s_reactiveMotionGlobFrameData.frameData[param_2].reactiveMotionClutterIndirectArgs.
+    R_SetComputeRWViewsWithCounters(state,1,1,&local_2b8,(uint *)0x0);
+    local_2b8 = &s_reactiveMotionGlobFrameData.frameData[frame].reactiveMotionClutterIndirectArgs.
                  rwView;
-    R_SetComputeRWViewsWithCounters(param_1,2,1,&local_2b8,(uint *)0x0);
-    R_SetComputeShader(param_1,rgp.reactiveMotionIndirectComputeShader);
-    R_Dispatch(param_1,1,1,1);
+    R_SetComputeRWViewsWithCounters(state,2,1,&local_2b8,(uint *)0x0);
+    R_SetComputeShader(state,rgp.reactiveMotionIndirectComputeShader);
+    R_Dispatch(state,1,1,1);
     R_HW_AddResourceTransition
-              ((CmdBufState *)param_1,
+              ((CmdBufState *)state,
                (GfxWrappedBuffer *)
-               &s_reactiveMotionGlobFrameData.frameData[param_2].reactiveMotionCounts,0xffffffff,
+               &s_reactiveMotionGlobFrameData.frameData[frame].reactiveMotionCounts,0xffffffff,
                D3D12_RESOURCE_STATE_UNORDERED_ACCESS,D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,
                D3D12_RESOURCE_BARRIER_FLAG_NONE);
     R_HW_AddResourceTransition
-              ((CmdBufState *)param_1,
+              ((CmdBufState *)state,
                (GfxWrappedBuffer *)&s_reactiveMotionGlobFrameData.reactiveMotionIndirectArgs,
                0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
                D3D12_RESOURCE_STATE_INDIRECT_ARGUMENT,D3D12_RESOURCE_BARRIER_FLAG_NONE);
     R_HW_AddResourceTransition
-              ((CmdBufState *)param_1,(GfxWrappedBuffer *)pGVar1,0xffffffff,
+              ((CmdBufState *)state,(GfxWrappedBuffer *)pGVar1,0xffffffff,
                D3D12_RESOURCE_STATE_UNORDERED_ACCESS,D3D12_RESOURCE_STATE_INDIRECT_ARGUMENT,
                D3D12_RESOURCE_BARRIER_FLAG_NONE);
-    R_HW_FlushResourceTransitions((CmdBufState *)param_1);
+    R_HW_FlushResourceTransitions((CmdBufState *)state);
   }
 LAB_1421d9bb0:
   local_2b8 = (GfxShaderBufferRWView *)
-              &s_reactiveMotionGlobFrameData.frameData[param_2].reactiveMotionCounts._padding_;
-  R_SetComputeViews(param_1,3,1,(GfxShaderBufferView **)&local_2b8);
-  if (cVar11 == '\0') {
+              &s_reactiveMotionGlobFrameData.frameData[frame].reactiveMotionCounts._padding_;
+  R_SetComputeViews(state,3,1,(GfxShaderBufferView **)&local_2b8);
+  if (cVar9 == '\0') {
     Sys_ProfBeginNamedEvent(0xff800000," RB_UploadReactiveMotionData");
     Sys_ProfEndNamedEvent();
   }
-  R_ReactiveMotionGenModelPartIndicesCompute(param_1,local_2ac);
+  R_ReactiveMotionGenModelPartIndicesCompute(state,local_2ac);
   local_27c = g_backendReactiveMotionParams.windDir.v[2];
-  uVar9 = s_reactiveMotionGlobFrameData.frameData[param_2].reactiveMotionDataCurrentIndex;
+  uVar7 = s_reactiveMotionGlobFrameData.frameData[frame].reactiveMotionDataCurrentIndex;
   local_284 = g_backendReactiveMotionParams.windDir._0_8_;
   local_244 = 0xd90;
-  if ((int)uVar9 < 0xd90) {
-    local_244 = uVar9;
+  if ((int)uVar7 < 0xd90) {
+    local_244 = uVar7;
   }
   local_248 = g_backendReactiveMotionParams.numEffectors;
-  uVar9 = s_reactiveMotionGlobFrameData.frameData[param_2].reactiveMotionDataCurrentPartIndex;
+  uVar7 = s_reactiveMotionGlobFrameData.frameData[frame].reactiveMotionDataCurrentPartIndex;
   local_288 = g_backendReactiveMotionParams.windStrength;
   local_240 = 0xd900;
-  if ((int)uVar9 < 0xd900) {
-    local_240 = uVar9;
+  if ((int)uVar7 < 0xd900) {
+    local_240 = uVar7;
   }
-  uVar9 = s_reactiveMotionGlobFrameData.frameData[param_2].reactiveMotionDataCurrentPartTweakIndex;
+  uVar7 = s_reactiveMotionGlobFrameData.frameData[frame].reactiveMotionDataCurrentPartTweakIndex;
   local_278 = g_backendReactiveMotionParams.windAreaScale;
   fStack_274 = g_backendReactiveMotionParams.windAmplitudeScale;
   fStack_270 = g_backendReactiveMotionParams.windTimeSec;
   fStack_26c = g_backendReactiveMotionParams.windNoiseScale;
   local_23c = 0xd900;
-  if ((int)uVar9 < 0xd900) {
-    local_23c = uVar9;
+  if ((int)uVar7 < 0xd900) {
+    local_23c = uVar7;
   }
-  local_238 = s_reactiveMotionGlobFrameData.frameData[param_2].numVectorFields;
-  uVar10 = 0;
-  local_234 = s_reactiveMotionGlobFrameData.frameData[param_2].numVectorSubFields;
+  local_238 = s_reactiveMotionGlobFrameData.frameData[frame].numVectorFields;
+  uVar8 = 0;
+  local_234 = s_reactiveMotionGlobFrameData.frameData[frame].numVectorSubFields;
   local_258 = s_reactivemotion_aab_X;
   local_254 = s_reactivemotion_aab_Y;
   local_250 = s_reactivemotion_aab_Z;
@@ -3133,124 +3129,123 @@ LAB_1421d9bb0:
   local_268 = g_backendReactiveMotionParams.velocityTailScale;
   local_264 = g_backendReactiveMotionParams.effectorStrengthScale;
   do {
-    uVar9 = (uint)uVar10;
-    if (g_backendReactiveMotionParams.numEffectors <= uVar9) break;
+    uVar7 = (uint)uVar8;
+    if (g_backendReactiveMotionParams.numEffectors <= uVar7) break;
     Copy_ReactiveMotionEffector
               ((ReactiveMotionEffector *)
-               ((longlong)&local_228[0].pos + (ulonglong)(uVar9 * 2) * 0x10),
-               g_backendReactiveMotionParams.effectors + uVar10);
-    uVar10 = (ulonglong)(uVar9 + 1);
-  } while (uVar9 + 1 < 0xf);
+               ((longlong)&local_228[0].pos + (ulonglong)(uVar7 * 2) * 0x10),
+               g_backendReactiveMotionParams.effectors + uVar8);
+    uVar8 = (ulonglong)(uVar7 + 1);
+  } while (uVar7 + 1 < 0xf);
   R_HW_AddResourceTransition
-            ((CmdBufState *)param_1,
+            ((CmdBufState *)state,
              (GfxWrappedBuffer *)&s_reactiveMotionGlobFrameData.reactiveMotionModelWindBuffer,
              0xffffffff,D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,
              D3D12_RESOURCE_STATE_UNORDERED_ACCESS,D3D12_RESOURCE_BARRIER_FLAG_NONE);
-  R_HW_FlushResourceTransitions((CmdBufState *)param_1);
+  R_HW_FlushResourceTransitions((CmdBufState *)state);
   local_2b8 = (GfxShaderBufferRWView *)
-              &(s_reactiveMotionGlobFrameData.frameData[param_2].reactiveMotionModelInfoBufferPtr)->
+              &(s_reactiveMotionGlobFrameData.frameData[frame].reactiveMotionModelInfoBufferPtr)->
                _padding_;
-  R_SetComputeViews(param_1,0,1,(GfxShaderBufferView **)&local_2b8);
+  R_SetComputeViews(state,0,1,(GfxShaderBufferView **)&local_2b8);
   local_2b8 = (GfxShaderBufferRWView *)&((rgp.world)->smodels).smodelInstanceDataBuffer._padding_;
-  R_SetComputeViews(param_1,1,1,(GfxShaderBufferView **)&local_2b8);
+  R_SetComputeViews(state,1,1,(GfxShaderBufferView **)&local_2b8);
   local_2b8 = (GfxShaderBufferRWView *)
               &s_reactiveMotionGlobFrameData.reactiveMotionClutterSModelInstanceData._padding_;
-  R_SetComputeViews(param_1,2,1,(GfxShaderBufferView **)&local_2b8);
+  R_SetComputeViews(state,2,1,(GfxShaderBufferView **)&local_2b8);
   local_2b8 = (GfxShaderBufferRWView *)
-              &s_reactiveMotionGlobFrameData.frameData[param_2].reactiveMotionVectorFieldBuffer.
+              &s_reactiveMotionGlobFrameData.frameData[frame].reactiveMotionVectorFieldBuffer.
                _padding_;
-  R_SetComputeViews(param_1,8,1,(GfxShaderBufferView **)&local_2b8);
+  R_SetComputeViews(state,8,1,(GfxShaderBufferView **)&local_2b8);
   local_2b8 = (GfxShaderBufferRWView *)
-              &s_reactiveMotionGlobFrameData.frameData[param_2].reactiveMotionVectorSubFieldBuffer.
+              &s_reactiveMotionGlobFrameData.frameData[frame].reactiveMotionVectorSubFieldBuffer.
                _padding_;
-  R_SetComputeViews(param_1,9,1,(GfxShaderBufferView **)&local_2b8);
+  R_SetComputeViews(state,9,1,(GfxShaderBufferView **)&local_2b8);
   local_2b8 = (GfxShaderBufferRWView *)
               &s_reactiveMotionGlobFrameData.inplaceBuffers[0].buffer._padding_;
-  R_SetComputeViews(param_1,10,1,(GfxShaderBufferView **)&local_2b8);
-  pGVar7 = RB_CG_Wind_GetWindGridCountBuffer();
-  local_2b8 = (GfxShaderBufferRWView *)&pGVar7->_padding_;
-  R_SetComputeViews(param_1,0xb,1,(GfxShaderBufferView **)&local_2b8);
-  pGVar7 = RB_CG_Wind_GetWindGridFieldBuffer();
-  local_2b8 = (GfxShaderBufferRWView *)&pGVar7->_padding_;
-  R_SetComputeViews(param_1,0xc,1,(GfxShaderBufferView **)&local_2b8);
+  R_SetComputeViews(state,10,1,(GfxShaderBufferView **)&local_2b8);
+  pGVar5 = RB_CG_Wind_GetWindGridCountBuffer();
+  local_2b8 = (GfxShaderBufferRWView *)&pGVar5->_padding_;
+  R_SetComputeViews(state,0xb,1,(GfxShaderBufferView **)&local_2b8);
+  pGVar5 = RB_CG_Wind_GetWindGridFieldBuffer();
+  local_2b8 = (GfxShaderBufferRWView *)&pGVar5->_padding_;
+  R_SetComputeViews(state,0xc,1,(GfxShaderBufferView **)&local_2b8);
   local_2b8 = &s_reactiveMotionGlobFrameData.reactiveMotionModelWindBuffer.rwView;
-  R_SetComputeRWViewsWithCounters(param_1,0,1,&local_2b8,(uint *)0x0);
-  pCVar8 = rgp.reactiveMotionCalcModelsComputeShader;
-  if (bVar4 != false) {
-    pCVar8 = rgp.reactiveMotionCalcModelsIndirectComputeShader;
+  R_SetComputeRWViewsWithCounters(state,0,1,&local_2b8,(uint *)0x0);
+  pCVar6 = rgp.reactiveMotionCalcModelsComputeShader;
+  if (bVar2 != false) {
+    pCVar6 = rgp.reactiveMotionCalcModelsIndirectComputeShader;
   }
-  R_SetComputeShader(param_1,pCVar8);
-  R_UploadAndSetComputeConstants(param_1,1,&local_288,0x240,(void *)0x0);
-  bVar6 = R_ComputeCheckReserveDescriptorHeaps(param_1);
-  if (!bVar6) {
+  R_SetComputeShader(state,pCVar6);
+  R_UploadAndSetComputeConstants(state,1,&local_288,0x240,(void *)0x0);
+  bVar4 = R_ComputeCheckReserveDescriptorHeaps(state);
+  if (!bVar4) {
     Sys_Error((ObfuscateErrorText)0x1443cc330);
   }
-  if (bVar4 == false) {
-    R_Dispatch(param_1,local_244 + 0x3f >> 6,1,1);
+  if (bVar2 == false) {
+    R_Dispatch(state,local_244 + 0x3f >> 6,1,1);
   }
   else {
-    R_DispatchIndirect(param_1,(ID3D12Resource *)
-                               s_reactiveMotionGlobFrameData.reactiveMotionIndirectArgs._padding_,0)
-    ;
+    R_DispatchIndirect(state,(ID3D12Resource *)
+                             s_reactiveMotionGlobFrameData.reactiveMotionIndirectArgs._padding_,0);
   }
   R_HW_AddResourceTransition
-            ((CmdBufState *)param_1,
+            ((CmdBufState *)state,
              (GfxWrappedBuffer *)&s_reactiveMotionGlobFrameData.reactiveMotionModelWindBuffer,
              0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
              D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_BARRIER_FLAG_NONE);
   R_HW_AddResourceTransition
-            ((CmdBufState *)param_1,
+            ((CmdBufState *)state,
              (GfxWrappedBuffer *)&s_reactiveMotionGlobFrameData.reactiveMotionOffsetsRWBuffer,
              0xffffffff,D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,
              D3D12_RESOURCE_STATE_UNORDERED_ACCESS,D3D12_RESOURCE_BARRIER_FLAG_NONE);
-  R_HW_FlushResourceTransitions((CmdBufState *)param_1);
+  R_HW_FlushResourceTransitions((CmdBufState *)state);
   local_2b8 = (GfxShaderBufferRWView *)
-              &(s_reactiveMotionGlobFrameData.frameData[param_2].reactiveMotionModelInfoBufferPtr)->
+              &(s_reactiveMotionGlobFrameData.frameData[frame].reactiveMotionModelInfoBufferPtr)->
                _padding_;
-  R_SetComputeViews(param_1,0,1,(GfxShaderBufferView **)&local_2b8);
+  R_SetComputeViews(state,0,1,(GfxShaderBufferView **)&local_2b8);
   local_2b8 = (GfxShaderBufferRWView *)&((rgp.world)->smodels).smodelInstanceDataBuffer._padding_;
-  R_SetComputeViews(param_1,1,1,(GfxShaderBufferView **)&local_2b8);
+  R_SetComputeViews(state,1,1,(GfxShaderBufferView **)&local_2b8);
   local_2b8 = (GfxShaderBufferRWView *)
               &s_reactiveMotionGlobFrameData.reactiveMotionClutterSModelInstanceData._padding_;
-  R_SetComputeViews(param_1,2,1,(GfxShaderBufferView **)&local_2b8);
+  R_SetComputeViews(state,2,1,(GfxShaderBufferView **)&local_2b8);
   local_2b8 = (GfxShaderBufferRWView *)
               &s_reactiveMotionGlobFrameData.reactiveMotionModelPartIndicesBuffer._padding_;
-  R_SetComputeViews(param_1,4,1,(GfxShaderBufferView **)&local_2b8);
+  R_SetComputeViews(state,4,1,(GfxShaderBufferView **)&local_2b8);
   local_2b8 = (GfxShaderBufferRWView *)
               &s_reactiveMotionGlobFrameData.inplaceBuffers[1].buffer._padding_;
-  R_SetComputeViews(param_1,5,1,(GfxShaderBufferView **)&local_2b8);
+  R_SetComputeViews(state,5,1,(GfxShaderBufferView **)&local_2b8);
   local_2b8 = (GfxShaderBufferRWView *)
               &s_reactiveMotionGlobFrameData.inplaceBuffers[2].buffer._padding_;
-  R_SetComputeViews(param_1,7,1,(GfxShaderBufferView **)&local_2b8);
+  R_SetComputeViews(state,7,1,(GfxShaderBufferView **)&local_2b8);
   local_2b8 = (GfxShaderBufferRWView *)
               &s_reactiveMotionGlobFrameData.reactiveMotionModelWindBuffer._padding_;
-  R_SetComputeViews(param_1,6,1,(GfxShaderBufferView **)&local_2b8);
+  R_SetComputeViews(state,6,1,(GfxShaderBufferView **)&local_2b8);
   local_2b8 = &s_reactiveMotionGlobFrameData.reactiveMotionOffsetsRWBuffer.rwView;
-  R_SetComputeRWViewsWithCounters(param_1,0,1,&local_2b8,(uint *)0x0);
-  pCVar8 = rgp.reactiveMotionCalcModelPartsComputeShader;
-  if (bVar4 != false) {
-    pCVar8 = rgp.reactiveMotionCalcModelPartsIndirectComputeShader;
+  R_SetComputeRWViewsWithCounters(state,0,1,&local_2b8,(uint *)0x0);
+  pCVar6 = rgp.reactiveMotionCalcModelPartsComputeShader;
+  if (bVar2 != false) {
+    pCVar6 = rgp.reactiveMotionCalcModelPartsIndirectComputeShader;
   }
-  R_SetComputeShader(param_1,pCVar8);
-  R_UploadAndSetComputeConstants(param_1,1,&local_288,0x240,(void *)0x0);
-  bVar6 = R_ComputeCheckReserveDescriptorHeaps(param_1);
-  if (!bVar6) {
+  R_SetComputeShader(state,pCVar6);
+  R_UploadAndSetComputeConstants(state,1,&local_288,0x240,(void *)0x0);
+  bVar4 = R_ComputeCheckReserveDescriptorHeaps(state);
+  if (!bVar4) {
     Sys_Error((ObfuscateErrorText)0x1443cc330);
   }
-  if (bVar4 == false) {
-    R_Dispatch(param_1,local_240 + 0x3f >> 6,1,1);
+  if (bVar2 == false) {
+    R_Dispatch(state,local_240 + 0x3f >> 6,1,1);
   }
   else {
-    R_DispatchIndirect(param_1,(ID3D12Resource *)
-                               s_reactiveMotionGlobFrameData.reactiveMotionIndirectArgs._padding_,
-                       0x20);
+    R_DispatchIndirect(state,(ID3D12Resource *)
+                             s_reactiveMotionGlobFrameData.reactiveMotionIndirectArgs._padding_,0x20
+                      );
   }
   R_HW_AddResourceTransition
-            ((CmdBufState *)param_1,
+            ((CmdBufState *)state,
              (GfxWrappedBuffer *)&s_reactiveMotionGlobFrameData.reactiveMotionOffsetsRWBuffer,
              0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
              D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_BARRIER_FLAG_NONE);
-  R_HW_FlushResourceTransitions((CmdBufState *)param_1);
+  R_HW_FlushResourceTransitions((CmdBufState *)state);
   return;
 }
 
@@ -3274,17 +3269,17 @@ LAB_1421d9bb0:
 
 void __cdecl
 R_ExecuteReactiveMotionCalcComputeCmds
-          (ComputeCmdBufState *param_1,ComputeCmdList *param_2,ComputeCmdType param_3,
-          ComputeCmdHeader *param_4)
+          (ComputeCmdBufState *state,ComputeCmdList *list,ComputeCmdType type,
+          ComputeCmdHeader *header)
 
 {
   uint *puVar1;
   
   do {
-    puVar1 = R_GetComputeCmdData(param_2,param_4);
-    R_ReactiveMotionCalcCompute(param_1,*puVar1);
-    param_4 = R_NextComputeCmdOfSameType(param_2,param_4);
-  } while (param_4 != (ComputeCmdHeader *)0x0);
+    puVar1 = R_GetComputeCmdData(list,header);
+    R_ReactiveMotionCalcCompute(state,*puVar1);
+    header = R_NextComputeCmdOfSameType(list,header);
+  } while (header != (ComputeCmdHeader *)0x0);
   return;
 }
 
@@ -3294,16 +3289,17 @@ R_ExecuteReactiveMotionCalcComputeCmds
 // global s_reactivemotion_aab_Y 148003ce0 HighGlobal uint (4)
 // global s_reactivemotion_aab_Z 148003ce4 HighGlobal uint (4)
 
-void __cdecl ReactiveMotionEffector_GetPos(ReactiveMotionEffector *param_1,vec3_t *param_2)
+void __cdecl
+ReactiveMotionEffector_GetPos(ReactiveMotionEffector *reactiveMotionEffector,vec3_t *outOrigin)
 
 {
-  if (param_1 == (ReactiveMotionEffector *)0x0) {
+  if (reactiveMotionEffector == (ReactiveMotionEffector *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reactive_motion.cpp",0xd9a,
                        ASSERT_TYPE_ASSERT,"(reactiveMotionEffector)","%s");
   }
-  GetSecureVec3(&param_1->pos,param_2,s_reactivemotion_aab_X,s_reactivemotion_aab_Y,
-                s_reactivemotion_aab_Z);
+  GetSecureVec3(&reactiveMotionEffector->pos,outOrigin,s_reactivemotion_aab_X,s_reactivemotion_aab_Y
+                ,s_reactivemotion_aab_Z);
   return;
 }
 
@@ -3313,15 +3309,16 @@ void __cdecl ReactiveMotionEffector_GetPos(ReactiveMotionEffector *param_1,vec3_
 // global s_reactivemotion_aab_Y 148003ce0 HighGlobal uint (4)
 // global s_reactivemotion_aab_Z 148003ce4 HighGlobal uint (4)
 
-void __cdecl ReactiveMotionEffector_SetPos(ReactiveMotionEffector *param_1,vec3_t *param_2)
+void __cdecl
+ReactiveMotionEffector_SetPos(ReactiveMotionEffector *reactiveMotionEffector,vec3_t *origin)
 
 {
-  if (param_1 == (ReactiveMotionEffector *)0x0) {
+  if (reactiveMotionEffector == (ReactiveMotionEffector *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reactive_motion.cpp",0xdad,
                        ASSERT_TYPE_ASSERT,"(reactiveMotionEffector)","%s");
   }
-  SetSecureVec3(param_2,&param_1->pos,s_reactivemotion_aab_X,s_reactivemotion_aab_Y,
+  SetSecureVec3(origin,&reactiveMotionEffector->pos,s_reactivemotion_aab_X,s_reactivemotion_aab_Y,
                 s_reactivemotion_aab_Z);
   return;
 }
@@ -3332,16 +3329,17 @@ void __cdecl ReactiveMotionEffector_SetPos(ReactiveMotionEffector *param_1,vec3_
 // global s_reactivemotionsphere_aab_Y 148003cec HighGlobal uint (4)
 // global s_reactivemotionsphere_aab_Z 148003cf0 HighGlobal uint (4)
 
-void __cdecl ReactiveMotionSphere_GetPos(ReactiveMotionSphere *param_1,vec3_t *param_2)
+void __cdecl
+ReactiveMotionSphere_GetPos(ReactiveMotionSphere *reactiveMotionSphere,vec3_t *outOrigin)
 
 {
-  if (param_1 == (ReactiveMotionSphere *)0x0) {
+  if (reactiveMotionSphere == (ReactiveMotionSphere *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reactive_motion.cpp",0xdbf,
                        ASSERT_TYPE_ASSERT,"(reactiveMotionSphere)","%s");
   }
-  GetSecureVec3(&param_1->pos,param_2,s_reactivemotionsphere_aab_X,s_reactivemotionsphere_aab_Y,
-                s_reactivemotionsphere_aab_Z);
+  GetSecureVec3(&reactiveMotionSphere->pos,outOrigin,s_reactivemotionsphere_aab_X,
+                s_reactivemotionsphere_aab_Y,s_reactivemotionsphere_aab_Z);
   return;
 }
 
@@ -3351,40 +3349,42 @@ void __cdecl ReactiveMotionSphere_GetPos(ReactiveMotionSphere *param_1,vec3_t *p
 // global s_reactivemotionsphere_aab_Y 148003cec HighGlobal uint (4)
 // global s_reactivemotionsphere_aab_Z 148003cf0 HighGlobal uint (4)
 
-void __cdecl ReactiveMotionSphere_SetPos(ReactiveMotionSphere *param_1,vec3_t *param_2)
+void __cdecl ReactiveMotionSphere_SetPos(ReactiveMotionSphere *reactiveMotionSphere,vec3_t *origin)
 
 {
-  if (param_1 == (ReactiveMotionSphere *)0x0) {
+  if (reactiveMotionSphere == (ReactiveMotionSphere *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reactive_motion.cpp",0xdd2,
                        ASSERT_TYPE_ASSERT,"(reactiveMotionSphere)","%s");
   }
-  SetSecureVec3(param_2,&param_1->pos,s_reactivemotionsphere_aab_X,s_reactivemotionsphere_aab_Y,
-                s_reactivemotionsphere_aab_Z);
+  SetSecureVec3(origin,&reactiveMotionSphere->pos,s_reactivemotionsphere_aab_X,
+                s_reactivemotionsphere_aab_Y,s_reactivemotionsphere_aab_Z);
   return;
 }
 
 
 // 1421DD720  ReactiveMotionSphere_GetPosRAW  (gfx_d3d/r_reactive_motion.cpp:3557)
 
-void __cdecl ReactiveMotionSphere_GetPosRAW(ReactiveMotionSphere *param_1,vec3_t *param_2)
+void __cdecl
+ReactiveMotionSphere_GetPosRAW(ReactiveMotionSphere *reactiveMotionSphere,vec3_t *outOrigin)
 
 {
-  param_2->v[0] = (param_1->pos).v[0];
-  param_2->v[1] = (param_1->pos).v[1];
-  param_2->v[2] = (param_1->pos).v[2];
+  outOrigin->v[0] = (reactiveMotionSphere->pos).v[0];
+  outOrigin->v[1] = (reactiveMotionSphere->pos).v[1];
+  outOrigin->v[2] = (reactiveMotionSphere->pos).v[2];
   return;
 }
 
 
 // 1421DD7E0  ReactiveMotionSphere_SetPosRAW  (gfx_d3d/r_reactive_motion.cpp:3563)
 
-void __cdecl ReactiveMotionSphere_SetPosRAW(ReactiveMotionSphere *param_1,vec3_t *param_2)
+void __cdecl
+ReactiveMotionSphere_SetPosRAW(ReactiveMotionSphere *reactiveMotionSphere,vec3_t *origin)
 
 {
-  (param_1->pos).v[0] = param_2->v[0];
-  (param_1->pos).v[1] = param_2->v[1];
-  (param_1->pos).v[2] = param_2->v[2];
+  (reactiveMotionSphere->pos).v[0] = origin->v[0];
+  (reactiveMotionSphere->pos).v[1] = origin->v[1];
+  (reactiveMotionSphere->pos).v[2] = origin->v[2];
   return;
 }
 

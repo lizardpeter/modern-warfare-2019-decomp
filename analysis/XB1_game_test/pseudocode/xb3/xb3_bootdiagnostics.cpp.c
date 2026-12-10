@@ -25,12 +25,12 @@ void __cdecl BootDiagnosticsInit(void)
   longlong *plVar2;
   longlong *plVar3;
   undefined8 uVar4;
-  long lVar5;
-  int iVar6;
-  errno_t eVar7;
-  char *pcVar8;
-  longlong lVar9;
-  longlong lVar10;
+  long __hrArg;
+  int iVar5;
+  errno_t eVar6;
+  char *msg;
+  longlong lVar7;
+  longlong lVar8;
   undefined1 auStackY_148 [32];
   FILE *local_108;
   longlong *local_100;
@@ -94,20 +94,20 @@ void __cdecl BootDiagnosticsInit(void)
   local_48.__i = 0xb7;
   local_48.__j = '/';
   local_48.__k = '-';
-  lVar10 = 0;
+  lVar8 = 0;
   local_d0 = (longlong *)0x0;
-  lVar5 = __winRT::__getActivationFactoryByPCWSTR
-                    (L"Windows.ApplicationModel.Package",&local_48,&local_d0);
-  if (lVar5 < 0) {
+  __hrArg = __winRT::__getActivationFactoryByPCWSTR
+                      (L"Windows.ApplicationModel.Package",&local_48,&local_d0);
+  if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(lVar5);
+    __abi_WinRTraiseException(__hrArg);
   }
   local_d8 = (longlong *)0x0;
-  iVar6 = (**(code **)(*local_d0 + 0x30))(local_d0,&local_d8);
+  iVar5 = (**(code **)(*local_d0 + 0x30))(local_d0,&local_d8);
   plVar2 = local_d8;
-  if (iVar6 < 0) {
+  if (iVar5 < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar6);
+    __abi_WinRTraiseException(iVar5);
   }
   if (local_d8 != (longlong *)0x0) {
     (**(code **)(*local_d8 + 8))();
@@ -137,11 +137,11 @@ void __cdecl BootDiagnosticsInit(void)
     (**(code **)(*plVar2 + 0x10))(plVar2);
   }
   local_c8 = (longlong *)0x0;
-  iVar6 = (**(code **)(*plVar2 + 0x38))(plVar2,&local_c8);
+  iVar5 = (**(code **)(*plVar2 + 0x38))(plVar2,&local_c8);
   plVar3 = local_c8;
-  if (iVar6 < 0) {
+  if (iVar5 < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar6);
+    __abi_WinRTraiseException(iVar5);
   }
   if (local_c8 != (longlong *)0x0) {
     (**(code **)(*local_c8 + 8))();
@@ -159,47 +159,47 @@ void __cdecl BootDiagnosticsInit(void)
   }
   local_f0 = (longlong *)0x0;
   if ((plVar3 != (longlong *)0x0) &&
-     (iVar6 = (**(code **)*plVar3)(plVar3,&__uuidof__AUIStorageItem_Storage_Windows__,&local_f0),
-     iVar6 < 0)) {
+     (iVar5 = (**(code **)*plVar3)(plVar3,&__uuidof__AUIStorageItem_Storage_Windows__,&local_f0),
+     iVar5 < 0)) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar6);
+    __abi_WinRTraiseException(iVar5);
   }
   plVar1 = local_f0;
   local_f8 = (longlong *)0x0;
   local_100 = local_f0;
-  iVar6 = (**(code **)(*local_f0 + 0x38))(local_f0,&local_f8);
-  if (iVar6 < 0) {
+  iVar5 = (**(code **)(*local_f0 + 0x38))(local_f0,&local_f8);
+  if (iVar5 < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar6);
+    __abi_WinRTraiseException(iVar5);
   }
-  lVar9 = lVar10;
+  lVar7 = lVar8;
   if ((local_f8 != (longlong *)0x0) &&
-     (iVar6 = __Platform_WindowsDuplicateString(local_f8,&local_e8), lVar9 = local_e8, iVar6 < 0)) {
+     (iVar5 = __Platform_WindowsDuplicateString(local_f8,&local_e8), lVar7 = local_e8, iVar5 < 0)) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar6);
+    __abi_WinRTraiseException(iVar5);
   }
   __Platform_WindowsDeleteString(local_f8);
-  local_b0 = lVar9;
-  if (lVar9 == 0) {
+  local_b0 = lVar7;
+  if (lVar7 == 0) {
     local_a0 = 0;
   }
   else {
-    iVar6 = __Platform_WindowsDuplicateString(lVar9,&local_a8);
-    if (iVar6 < 0) {
+    iVar5 = __Platform_WindowsDuplicateString(lVar7,&local_a8);
+    if (iVar5 < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar6);
+      __abi_WinRTraiseException(iVar5);
     }
     local_a0 = local_a8;
   }
   local_b8 = local_a0;
-  __Platform_WindowsDeleteString(lVar9);
+  __Platform_WindowsDeleteString(lVar7);
   (**(code **)(*plVar1 + 0x10))(plVar1);
   local_f8 = (longlong *)0x0;
-  iVar6 = (**(code **)(*plVar2 + 0x30))(plVar2,&local_f8);
+  iVar5 = (**(code **)(*plVar2 + 0x30))(plVar2,&local_f8);
   plVar1 = local_f8;
-  if (iVar6 < 0) {
+  if (iVar5 < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar6);
+    __abi_WinRTraiseException(iVar5);
   }
   if (local_f8 != (longlong *)0x0) {
     (**(code **)(*local_f8 + 8))();
@@ -216,135 +216,135 @@ void __cdecl BootDiagnosticsInit(void)
     (**(code **)(*plVar1 + 0x10))(plVar1);
   }
   local_108 = (FILE *)0x0;
-  iVar6 = (**(code **)(*plVar1 + 0x30))(plVar1,&local_108);
-  if (iVar6 < 0) {
+  iVar5 = (**(code **)(*plVar1 + 0x30))(plVar1,&local_108);
+  if (iVar5 < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar6);
+    __abi_WinRTraiseException(iVar5);
   }
-  lVar9 = lVar10;
+  lVar7 = lVar8;
   if ((local_108 != (FILE *)0x0) &&
-     (iVar6 = __Platform_WindowsDuplicateString(local_108,&local_e8), lVar9 = local_e8, iVar6 < 0))
+     (iVar5 = __Platform_WindowsDuplicateString(local_108,&local_e8), lVar7 = local_e8, iVar5 < 0))
   {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar6);
+    __abi_WinRTraiseException(iVar5);
   }
   __Platform_WindowsDeleteString(local_108);
-  local_100 = (longlong *)lVar9;
-  if (lVar9 == 0) {
+  local_100 = (longlong *)lVar7;
+  if (lVar7 == 0) {
     local_90 = (longlong *)0x0;
   }
   else {
-    iVar6 = __Platform_WindowsDuplicateString(lVar9,&local_98);
-    if (iVar6 < 0) {
+    iVar5 = __Platform_WindowsDuplicateString(lVar7,&local_98);
+    if (iVar5 < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar6);
+      __abi_WinRTraiseException(iVar5);
     }
     local_90 = local_98;
   }
   local_f0 = local_90;
-  __Platform_WindowsDeleteString(lVar9);
+  __Platform_WindowsDeleteString(lVar7);
   local_108 = (FILE *)0x0;
-  iVar6 = (**(code **)(*plVar1 + 0x60))(plVar1,&local_108);
-  if (iVar6 < 0) {
+  iVar5 = (**(code **)(*plVar1 + 0x60))(plVar1,&local_108);
+  if (iVar5 < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar6);
+    __abi_WinRTraiseException(iVar5);
   }
-  lVar9 = lVar10;
+  lVar7 = lVar8;
   if ((local_108 != (FILE *)0x0) &&
-     (iVar6 = __Platform_WindowsDuplicateString(local_108,&local_e0), lVar9 = local_e0, iVar6 < 0))
+     (iVar5 = __Platform_WindowsDuplicateString(local_108,&local_e0), lVar7 = local_e0, iVar5 < 0))
   {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar6);
+    __abi_WinRTraiseException(iVar5);
   }
   __Platform_WindowsDeleteString(local_108);
-  local_100 = (longlong *)lVar9;
-  if (lVar9 == 0) {
+  local_100 = (longlong *)lVar7;
+  if (lVar7 == 0) {
     local_80 = 0;
   }
   else {
-    iVar6 = __Platform_WindowsDuplicateString(lVar9,&local_88);
-    if (iVar6 < 0) {
+    iVar5 = __Platform_WindowsDuplicateString(lVar7,&local_88);
+    if (iVar5 < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar6);
+      __abi_WinRTraiseException(iVar5);
     }
     local_80 = local_88;
   }
   local_e8 = local_80;
-  __Platform_WindowsDeleteString(lVar9);
+  __Platform_WindowsDeleteString(lVar7);
   local_108 = (FILE *)0x0;
-  iVar6 = (**(code **)(*plVar1 + 0x50))(plVar1,&local_108);
-  if (iVar6 < 0) {
+  iVar5 = (**(code **)(*plVar1 + 0x50))(plVar1,&local_108);
+  if (iVar5 < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar6);
+    __abi_WinRTraiseException(iVar5);
   }
-  lVar9 = lVar10;
+  lVar7 = lVar8;
   if ((local_108 != (FILE *)0x0) &&
-     (iVar6 = __Platform_WindowsDuplicateString(local_108,&local_e0), lVar9 = local_e0, iVar6 < 0))
+     (iVar5 = __Platform_WindowsDuplicateString(local_108,&local_e0), lVar7 = local_e0, iVar5 < 0))
   {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar6);
+    __abi_WinRTraiseException(iVar5);
   }
   __Platform_WindowsDeleteString(local_108);
-  local_100 = (longlong *)lVar9;
-  if (lVar9 == 0) {
+  local_100 = (longlong *)lVar7;
+  if (lVar7 == 0) {
     local_70 = 0;
   }
   else {
-    iVar6 = __Platform_WindowsDuplicateString(lVar9,&local_78);
-    if (iVar6 < 0) {
+    iVar5 = __Platform_WindowsDuplicateString(lVar7,&local_78);
+    if (iVar5 < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar6);
+      __abi_WinRTraiseException(iVar5);
     }
     local_70 = local_78;
   }
   uVar4 = local_70;
-  __Platform_WindowsDeleteString(lVar9);
+  __Platform_WindowsDeleteString(lVar7);
   local_108 = (FILE *)0x0;
-  iVar6 = (**(code **)(*plVar1 + 0x58))(plVar1,&local_108);
-  if (iVar6 < 0) {
+  iVar5 = (**(code **)(*plVar1 + 0x58))(plVar1,&local_108);
+  if (iVar5 < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar6);
+    __abi_WinRTraiseException(iVar5);
   }
-  lVar9 = lVar10;
+  lVar7 = lVar8;
   if ((local_108 != (FILE *)0x0) &&
-     (iVar6 = __Platform_WindowsDuplicateString(local_108,&local_e0), lVar9 = local_e0, iVar6 < 0))
+     (iVar5 = __Platform_WindowsDuplicateString(local_108,&local_e0), lVar7 = local_e0, iVar5 < 0))
   {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar6);
+    __abi_WinRTraiseException(iVar5);
   }
   __Platform_WindowsDeleteString(local_108);
-  if ((lVar9 != 0) &&
-     (local_100 = (longlong *)lVar9, iVar6 = __Platform_WindowsDuplicateString(lVar9,&local_b0),
-     lVar10 = local_b0, iVar6 < 0)) {
+  if ((lVar7 != 0) &&
+     (local_100 = (longlong *)lVar7, iVar5 = __Platform_WindowsDuplicateString(lVar7,&local_b0),
+     lVar8 = local_b0, iVar5 < 0)) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar6);
+    __abi_WinRTraiseException(iVar5);
   }
-  local_100 = (longlong *)lVar10;
-  __Platform_WindowsDeleteString(lVar9);
+  local_100 = (longlong *)lVar8;
+  __Platform_WindowsDeleteString(lVar7);
   local_c0 = 0;
-  iVar6 = (**(code **)(*plVar1 + 0x38))(plVar1,&local_c0);
-  if (iVar6 < 0) {
+  iVar5 = (**(code **)(*plVar1 + 0x38))(plVar1,&local_c0);
+  if (iVar5 < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar6);
+    __abi_WinRTraiseException(iVar5);
   }
   s_isInitialized = true;
   if (s_isAutobuildChecked == true) goto LAB_1428497b8;
   local_108 = (FILE *)0x0;
-  eVar7 = fopen_s(&local_108,"G:\\version.txt","r");
+  eVar6 = fopen_s(&local_108,"G:\\version.txt","r");
   if (local_108 == (FILE *)0x0) {
-    if (eVar7 != 0) goto LAB_14284978b;
+    if (eVar6 != 0) goto LAB_14284978b;
 LAB_142849797:
-    pcVar8 = "Unexpected error opening %s build file!";
+    msg = "Unexpected error opening %s build file!";
 LAB_14284979e:
-    BootPrintf(pcVar8);
+    BootPrintf(msg);
     s_isAutobuild = false;
   }
   else {
     fclose(local_108);
-    if (eVar7 != 0) {
+    if (eVar6 != 0) {
 LAB_14284978b:
-      pcVar8 = "Failed to open %s build file, assume local build package.";
-      if (eVar7 != 2) goto LAB_142849797;
+      msg = "Failed to open %s build file, assume local build package.";
+      if (eVar6 != 2) goto LAB_142849797;
       goto LAB_14284979e;
     }
     if (local_108 == (FILE *)0x0) goto LAB_142849797;
@@ -353,7 +353,7 @@ LAB_14284978b:
   }
   s_isAutobuildChecked = true;
 LAB_1428497b8:
-  __Platform_WindowsGetStringRawBuffer(lVar10,0);
+  __Platform_WindowsGetStringRawBuffer(lVar8,0);
   __Platform_WindowsGetStringRawBuffer(uVar4,0);
   __Platform_WindowsGetStringRawBuffer(local_f0,0);
   BootPrintf("%s Package: \"%S\"  Version %d.%d  Publisher \"%S\" (%S) ");
@@ -361,7 +361,7 @@ LAB_1428497b8:
   __Platform_WindowsGetStringRawBuffer(local_e8,0);
   BootPrintf(" PFN: {%S} Path: \"%S\" ");
   BootCheckTitleOSVersion();
-  __Platform_WindowsDeleteString(lVar10);
+  __Platform_WindowsDeleteString(lVar8);
   __Platform_WindowsDeleteString(uVar4);
   __Platform_WindowsDeleteString(local_e8);
   __Platform_WindowsDeleteString(local_f0);
@@ -385,44 +385,44 @@ Platform::Agile<Windows::UI::Popups::IUICommand_^,1>::Get
   code *pcVar1;
   IUnknown *pIVar2;
   longlong *plVar3;
-  HRESULT HVar4;
-  long lVar5;
-  int iVar6;
-  void **ppvVar7;
-  IUICommand *pIVar8;
+  HRESULT __hrArg;
+  long __hrArg_00;
+  int iVar4;
+  void **ppvVar5;
+  IUICommand *pIVar6;
   IUICommand *local_res8;
   longlong *local_res10;
   ulong64 local_res18;
   ComPtrRef<Microsoft::WRL::ComPtr<IAgileObject>_> local_res20;
   
   if ((this->_agileState == AgilePointer) || (this->_object == (IUICommand *)0x0)) {
-    pIVar8 = this->_object;
+    pIVar6 = this->_object;
   }
   else {
-    HVar4 = CoGetContextToken(&local_res18);
-    if (HVar4 < 0) {
+    __hrArg = CoGetContextToken(&local_res18);
+    if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(HVar4);
+      __abi_WinRTraiseException(__hrArg);
     }
     if (local_res18 != this->_contextToken) {
       local_res8 = (IUICommand *)0x0;
-      lVar5 = Platform::Details::GetProxyImpl
-                        ((IUnknown *)this->_object,
-                         (_GUID *)&__uuidof__AUIUICommand_Popups_UI_Windows__,
-                         (IUnknown *)(this->_contextCallback).ptr_,(IUnknown **)&local_res8);
-      if (lVar5 < 0) {
+      __hrArg_00 = Platform::Details::GetProxyImpl
+                             ((IUnknown *)this->_object,
+                              (_GUID *)&__uuidof__AUIUICommand_Popups_UI_Windows__,
+                              (IUnknown *)(this->_contextCallback).ptr_,(IUnknown **)&local_res8);
+      if (__hrArg_00 < 0) {
                     /* WARNING: Subroutine does not return */
-        __abi_WinRTraiseException(lVar5);
+        __abi_WinRTraiseException(__hrArg_00);
       }
       if (this->_agileState == Unknown) {
         local_res10 = (longlong *)0x0;
         pcVar1 = *(code **)*local_res8;
         local_res20 = (ComPtrRef<Microsoft::WRL::ComPtr<IAgileObject>_>)&local_res10;
-        ppvVar7 = Microsoft::WRL::Details::ComPtrRef<Microsoft::WRL::ComPtr<IAgileObject>_>::
+        ppvVar5 = Microsoft::WRL::Details::ComPtrRef<Microsoft::WRL::ComPtr<IAgileObject>_>::
                   operator_void____(&local_res20);
-        iVar6 = (*pcVar1)(local_res8,&_GUID_94ea2b94_e9cc_49e0_c0ff_ee64ca8f5b90,ppvVar7);
+        iVar4 = (*pcVar1)(local_res8,&_GUID_94ea2b94_e9cc_49e0_c0ff_ee64ca8f5b90,ppvVar5);
         plVar3 = local_res10;
-        if (iVar6 == 0) {
+        if (iVar4 == 0) {
           this->_agileState = AgilePointer;
           this->_contextToken = 0;
           pIVar2 = (this->_contextCallback).ptr_;
@@ -430,9 +430,9 @@ Platform::Agile<Windows::UI::Popups::IUICommand_^,1>::Get
             (this->_contextCallback).ptr_ = (IUnknown *)0x0;
             (**(code **)((longlong)*pIVar2 + 0x10))();
           }
-          pIVar8 = this->_object;
-          if (pIVar8 != (IUICommand *)0x0) {
-            (**(code **)((longlong)*pIVar8 + 8))(pIVar8);
+          pIVar6 = this->_object;
+          if (pIVar6 != (IUICommand *)0x0) {
+            (**(code **)((longlong)*pIVar6 + 8))(pIVar6);
           }
           plVar3 = local_res10;
           if (local_res10 != (longlong *)0x0) {
@@ -440,10 +440,10 @@ Platform::Agile<Windows::UI::Popups::IUICommand_^,1>::Get
             (**(code **)(*plVar3 + 0x10))();
           }
           if (local_res8 == (IUICommand *)0x0) {
-            return pIVar8;
+            return pIVar6;
           }
           (**(code **)((longlong)*local_res8 + 0x10))();
-          return pIVar8;
+          return pIVar6;
         }
         this->_agileState = NonAgilePointer;
         if (local_res10 != (longlong *)0x0) {
@@ -451,22 +451,22 @@ Platform::Agile<Windows::UI::Popups::IUICommand_^,1>::Get
           (**(code **)(*plVar3 + 0x10))();
         }
       }
-      pIVar8 = local_res8;
+      pIVar6 = local_res8;
       if (local_res8 != (IUICommand *)0x0) {
         (**(code **)((longlong)*local_res8 + 8))();
       }
       if (local_res8 == (IUICommand *)0x0) {
-        return pIVar8;
+        return pIVar6;
       }
       (**(code **)((longlong)*local_res8 + 0x10))();
-      return pIVar8;
+      return pIVar6;
     }
-    pIVar8 = this->_object;
+    pIVar6 = this->_object;
   }
-  if (pIVar8 != (IUICommand *)0x0) {
-    (**(code **)((longlong)*pIVar8 + 8))(pIVar8);
+  if (pIVar6 != (IUICommand *)0x0) {
+    (**(code **)((longlong)*pIVar6 + 8))(pIVar6);
   }
-  return pIVar8;
+  return pIVar6;
 }
 
 
@@ -483,29 +483,29 @@ void __cdecl BootDiagnosticsDeleteLog(void)
 // global s_dispatcher 15643b3e0 HighGlobal CoreDispatcher * (8)
 // global s_deferredError 15643b3f8 HighGlobal EBootErrorType (4)
 
-void __cdecl BootSetDispatcher(CoreDispatcher *param_1)
+void __cdecl BootSetDispatcher(CoreDispatcher *dispatcher)
 
 {
-  EBootErrorType EVar1;
-  bool bVar2;
+  EBootErrorType error_type;
+  bool bVar1;
   
   if (s_dispatcher == (CoreDispatcher *)0x0) {
-    if (param_1 == (CoreDispatcher *)0x0) {
+    if (dispatcher == (CoreDispatcher *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_bootdiagnostics.cpp",0xe3,
                          ASSERT_TYPE_ASSERT,"(dispatcher!= nullptr)","%s");
     }
-    (**(code **)(*(longlong *)param_1 + 8))();
+    (**(code **)(*(longlong *)dispatcher + 8))();
     if (s_dispatcher != (CoreDispatcher *)0x0) {
       (**(code **)(*(longlong *)s_dispatcher + 0x10))();
     }
-    s_dispatcher = param_1;
-    if (param_1 != (CoreDispatcher *)0x0) {
-      bVar2 = BootIsServicingError();
-      EVar1 = s_deferredError;
-      if (bVar2) {
+    s_dispatcher = dispatcher;
+    if (dispatcher != (CoreDispatcher *)0x0) {
+      bVar1 = BootIsServicingError();
+      error_type = s_deferredError;
+      if (bVar1) {
         s_deferredError = eBootErrorNONE;
-        BootErrorDialogW(EVar1,s_wtext);
+        BootErrorDialogW(error_type,s_wtext);
         return;
       }
     }
@@ -522,7 +522,7 @@ bool __cdecl BootCheckIsAutobuild(void)
 
 {
   errno_t eVar1;
-  char *pcVar2;
+  char *msg;
   FILE *local_res8 [4];
   
   if (s_isAutobuildChecked) {
@@ -545,13 +545,13 @@ bool __cdecl BootCheckIsAutobuild(void)
     }
     else {
 LAB_142848f59:
-      pcVar2 = "Failed to open %s build file, assume local build package.";
+      msg = "Failed to open %s build file, assume local build package.";
       if (eVar1 == 2) goto LAB_142848f6c;
     }
   }
-  pcVar2 = "Unexpected error opening %s build file!";
+  msg = "Unexpected error opening %s build file!";
 LAB_142848f6c:
-  BootPrintf(pcVar2);
+  BootPrintf(msg);
   s_isAutobuild = false;
   s_isAutobuildChecked = true;
   return false;
@@ -562,7 +562,7 @@ LAB_142848f6c:
 
 Agile<Windows::UI::Popups::IUICommand__,1> * __thiscall
 Platform::Agile<Windows::UI::Popups::IUICommand_^,1>::operator=
-          (Agile<Windows::UI::Popups::IUICommand__,1> *this,IUICommand *param_1)
+          (Agile<Windows::UI::Popups::IUICommand__,1> *this,IUICommand *object)
 
 {
   IUnknown IVar1;
@@ -582,10 +582,10 @@ Platform::Agile<Windows::UI::Popups::IUICommand_^,1>::operator=
   local_40._contextToken = 0;
   local_40._agileState = Unknown;
   pIVar3 = local_40._object;
-  if (param_1 != (IUICommand *)0x0) {
+  if (object != (IUICommand *)0x0) {
     local_res10 = (longlong *)0x0;
-    iVar5 = (**(code **)*param_1)
-                      (param_1,&_GUID_94ea2b94_e9cc_49e0_c0ff_ee64ca8f5b90,&local_res10,in_R9,
+    iVar5 = (**(code **)*object)
+                      (object,&_GUID_94ea2b94_e9cc_49e0_c0ff_ee64ca8f5b90,&local_res10,in_R9,
                        0xfffffffffffffffe);
     if (iVar5 == 0) {
       local_40._agileState = AgilePointer;
@@ -620,11 +620,11 @@ Platform::Agile<Windows::UI::Popups::IUICommand_^,1>::operator=
       (**(code **)(*plVar2 + 0x10))();
     }
     pIVar3 = local_40._object;
-    if ((param_1 != local_40._object) &&
-       ((**(code **)((longlong)*param_1 + 8))(param_1), pIVar3 = param_1,
+    if ((object != local_40._object) &&
+       ((**(code **)((longlong)*object + 8))(object), pIVar3 = object,
        local_40._object != (IUICommand *)0x0)) {
       (**(code **)((longlong)*local_40._object + 0x10))();
-      pIVar3 = param_1;
+      pIVar3 = object;
     }
   }
   local_40._object = pIVar3;
@@ -671,7 +671,7 @@ Platform::Agile<Windows::UI::Popups::IUICommand_^,1>::operator=
 void __thiscall
 Platform::Agile<Windows::UI::Popups::IUICommand_^,1>::Swap
           (Agile<Windows::UI::Popups::IUICommand__,1> *this,
-          Agile<Windows::UI::Popups::IUICommand__,1> *param_1)
+          Agile<Windows::UI::Popups::IUICommand__,1> *object)
 
 {
   ComPtr<IUnknown> *pCVar1;
@@ -692,7 +692,7 @@ Platform::Agile<Windows::UI::Popups::IUICommand_^,1>::Swap
     (**(code **)((longlong)*pIVar4 + 8))();
     pIVar8 = this->_object;
   }
-  pIVar5 = param_1->_object;
+  pIVar5 = object->_object;
   if (pIVar5 != pIVar8) {
     if (pIVar5 != (IUICommand *)0x0) {
       (**(code **)((longlong)*pIVar5 + 8))(pIVar5);
@@ -703,21 +703,21 @@ Platform::Agile<Windows::UI::Popups::IUICommand_^,1>::Swap
     }
     this->_object = pIVar5;
   }
-  pIVar8 = param_1->_object;
+  pIVar8 = object->_object;
   if (pIVar4 != pIVar8) {
     if (pIVar4 != (IUICommand *)0x0) {
       (**(code **)((longlong)*pIVar4 + 8))(pIVar4);
-      pIVar8 = param_1->_object;
+      pIVar8 = object->_object;
     }
     if (pIVar8 != (IUICommand *)0x0) {
       (**(code **)((longlong)*pIVar8 + 0x10))();
     }
-    param_1->_object = pIVar4;
+    object->_object = pIVar4;
   }
   if (pIVar4 != (IUICommand *)0x0) {
     (**(code **)((longlong)*pIVar4 + 0x10))(pIVar4);
   }
-  pCVar1 = &param_1->_contextCallback;
+  pCVar1 = &object->_contextCallback;
   pCVar2 = &this->_contextCallback;
   pIVar10 = (IUnknown *)0x0;
   pIVar9 = pIVar10;
@@ -740,11 +740,11 @@ Platform::Agile<Windows::UI::Popups::IUICommand_^,1>::Swap
     (**(code **)((longlong)*pIVar10 + 0x10))();
   }
   uVar7 = this->_contextToken;
-  this->_contextToken = param_1->_contextToken;
-  param_1->_contextToken = uVar7;
+  this->_contextToken = object->_contextToken;
+  object->_contextToken = uVar7;
   AVar3 = this->_agileState;
-  this->_agileState = param_1->_agileState;
-  param_1->_agileState = AVar3;
+  this->_agileState = object->_agileState;
+  object->_agileState = AVar3;
   return;
 }
 
@@ -758,7 +758,7 @@ int __cdecl BootCheckTitleOSVersion(void)
 
 {
   BOOL BVar1;
-  char *pcVar2;
+  char *msg;
   undefined1 auStack_188 [32];
   uint local_168;
   undefined4 local_160;
@@ -779,7 +779,7 @@ int __cdecl BootCheckTitleOSVersion(void)
   else {
     if ((local_138.dwMajorVersion == 10) && (local_138.dwMinorVersion == 0)) {
       if (local_138.dwBuildNumber < 0x42ee) {
-        pcVar2 = 
+        msg = 
         "Title OS Version %d.%d.%d on devkit is too old.  Please uninstall and re-register/re-deploy the game.  EXE is built with XDK %d.%d.%d (%s %d)"
         ;
       }
@@ -791,13 +791,13 @@ int __cdecl BootCheckTitleOSVersion(void)
           BootPrintf("Executable _XDK_VER: 0x%x (%s %d); Title OS Version %d.%d.%d.");
           return 1;
         }
-        pcVar2 = 
+        msg = 
         "Title OS Version %d.%d.%d on devkit too recent for EXEs.  Please rebuild the game with an updated XDK.  EXE is built with XDK %d.%d.%d (%s %d)"
         ;
       }
     }
     else {
-      pcVar2 = 
+      msg = 
       "Unexpected Title OS Version %d.%d.%d on devkit.  EXE is built with XDK %d.%d.%d (%s %d)";
     }
     local_140 = 0x7e2;
@@ -806,7 +806,7 @@ int __cdecl BootCheckTitleOSVersion(void)
     local_158 = 0;
     local_160 = 10;
     local_168 = local_138.dwBuildNumber;
-    BootError(eBootErrorBuild,pcVar2);
+    BootError(eBootErrorBuild,msg);
   }
   return 0;
 }
@@ -821,16 +821,16 @@ Platform::Agile<Windows::UI::Popups::IUICommand_^,1>::Release
 {
   IUICommand *This;
   IUnknown *pIVar1;
-  HRESULT HVar2;
+  HRESULT __hrArg;
   ulong64 local_res8;
   
   This = this->_object;
   if (This != (IUICommand *)0x0) {
     this->_object = (IUICommand *)0x0;
-    HVar2 = CoGetContextToken(&local_res8);
-    if (HVar2 < 0) {
+    __hrArg = CoGetContextToken(&local_res8);
+    if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(HVar2);
+      __abi_WinRTraiseException(__hrArg);
     }
     if (((this->_contextToken == 0) ||
         (pIVar1 = (this->_contextCallback).ptr_, pIVar1 == (IUnknown *)0x0)) ||
@@ -857,7 +857,7 @@ Platform::Agile<Windows::UI::Popups::IUICommand_^,1>::Release
 // global s_isInitialized 15643b3fc HighGlobal bool (1)
 // global s_deferredError 15643b3f8 HighGlobal EBootErrorType (4)
 
-void __cdecl BootErrorDialogDeferred(String *param_1,String *param_2)
+void __cdecl BootErrorDialogDeferred(String *title,String *text)
 
 {
   String *pSVar1;
@@ -875,11 +875,11 @@ void __cdecl BootErrorDialogDeferred(String *param_1,String *param_2)
   <lambda_0fb4f5ff6f1e73e57153a3de207506cc> local_40 [2];
   
   local_58 = 0xfffffffffffffffe;
-  if (param_1 == (String *)0x0) {
+  if (title == (String *)0x0) {
     lVar4 = 0;
   }
   else {
-    iVar2 = __Platform_WindowsDuplicateString(param_1,&local_res20);
+    iVar2 = __Platform_WindowsDuplicateString(title,&local_res20);
     lVar4 = local_res20;
     if (iVar2 < 0) {
                     /* WARNING: Subroutine does not return */
@@ -887,8 +887,8 @@ void __cdecl BootErrorDialogDeferred(String *param_1,String *param_2)
     }
   }
   lVar5 = 0;
-  if ((param_2 != (String *)0x0) &&
-     (iVar2 = __Platform_WindowsDuplicateString(param_2,&local_68), lVar5 = local_68, iVar2 < 0)) {
+  if ((text != (String *)0x0) &&
+     (iVar2 = __Platform_WindowsDuplicateString(text,&local_68), lVar5 = local_68, iVar2 < 0)) {
                     /* WARNING: Subroutine does not return */
     __abi_WinRTraiseException(iVar2);
   }
@@ -969,9 +969,9 @@ void __thiscall <lambda_0fb4f5ff6f1e73e57153a3de207506cc>::operator()(void *this
   IAsyncOperation<Windows::UI::Popups::IUICommand__> *pIVar4;
   int iVar5;
   MessageDialog *pMVar6;
-  Box<int> *pBVar7;
-  UICommand *pUVar8;
-  shared_ptr<Concurrency::scheduler_interface> *psVar9;
+  Box<int> *__param2;
+  UICommand *pUVar7;
+  shared_ptr<Concurrency::scheduler_interface> *psVar8;
   task<Windows::UI::Popups::IUICommand__> *this_00;
   Box<int> *local_res8;
   longlong *local_res10;
@@ -1004,19 +1004,20 @@ void __thiscall <lambda_0fb4f5ff6f1e73e57153a3de207506cc>::operator()(void *this
   local_res10 = (longlong *)0x0;
   local_res8 = (Box<int> *)0x0;
   local_98 = pMVar6;
-  pBVar7 = Platform::Box<int>::Box<int>((Box<int> *)0x0,1);
-  local_res8 = pBVar7;
+  __param2 = Platform::Box<int>::Box<int>((Box<int> *)0x0,1);
+  local_res8 = __param2;
   iVar5 = __Platform_WindowsCreateStringReference(L"Press Key to exit.",0x12,local_50,&local_res20);
   if (iVar5 < 0) {
                     /* WARNING: Subroutine does not return */
     __abi_WinRTraiseException(iVar5);
   }
-  pUVar8 = Windows::UI::Popups::UICommand::UICommand
-                     ((UICommand *)0x0,local_res20,(UICommandInvokedHandler *)0x0,(Object *)pBVar7);
+  pUVar7 = Windows::UI::Popups::UICommand::UICommand
+                     ((UICommand *)0x0,local_res20,(UICommandInvokedHandler *)0x0,(Object *)__param2
+                     );
   local_res8 = (Box<int> *)0x0;
-  local_88 = pUVar8;
-  if (pBVar7 != (Box<int> *)0x0) {
-    (**(code **)(*(longlong *)pBVar7 + 0x10))(pBVar7);
+  local_88 = pUVar7;
+  if (__param2 != (Box<int> *)0x0) {
+    (**(code **)(*(longlong *)__param2 + 0x10))(__param2);
   }
   local_res10 = (longlong *)0x0;
   iVar5 = (**(code **)(*(longlong *)pMVar6 + 0x40))(pMVar6,&local_res10);
@@ -1032,23 +1033,23 @@ void __thiscall <lambda_0fb4f5ff6f1e73e57153a3de207506cc>::operator()(void *this
     (**(code **)(*local_res10 + 0x10))();
   }
   local_res8 = (Box<int> *)plVar2;
-  iVar5 = (**(code **)(*plVar2 + 0x68))(plVar2,pUVar8);
+  iVar5 = (**(code **)(*plVar2 + 0x68))(plVar2,pUVar7);
   if (iVar5 < 0) {
                     /* WARNING: Subroutine does not return */
     __abi_WinRTraiseException(iVar5);
   }
   (**(code **)(*plVar2 + 0x10))(plVar2);
   local_res8 = (Box<int> *)((ulonglong)local_res8 & 0xffffffffffffff00);
-  psVar9 = Concurrency::get_ambient_scheduler();
+  psVar8 = Concurrency::get_ambient_scheduler();
   local_100[1] = (scheduler_interface *)0x0;
-  if (*(longlong *)&psVar9->field_0x8 != 0) {
+  if (*(longlong *)&psVar8->field_0x8 != 0) {
     LOCK();
-    piVar1 = (int *)(*(longlong *)&psVar9->field_0x8 + 8);
+    piVar1 = (int *)(*(longlong *)&psVar8->field_0x8 + 8);
     *piVar1 = *piVar1 + 1;
     UNLOCK();
-    local_100[1] = *(scheduler_interface **)&psVar9->field_0x8;
+    local_100[1] = *(scheduler_interface **)&psVar8->field_0x8;
   }
-  local_100[0] = *(scheduler_interface **)psVar9;
+  local_100[0] = *(scheduler_interface **)psVar8;
   local_e8._M_Impl = (_CancellationTokenState *)0x0;
   local_e0 = 1;
   local_d8 = false;
@@ -1117,8 +1118,8 @@ void __thiscall <lambda_0fb4f5ff6f1e73e57153a3de207506cc>::operator()(void *this
         }
       }
     }
-    if (pUVar8 != (UICommand *)0x0) {
-      (**(code **)(*(longlong *)pUVar8 + 0x10))(pUVar8);
+    if (pUVar7 != (UICommand *)0x0) {
+      (**(code **)(*(longlong *)pUVar7 + 0x10))(pUVar7);
     }
     (**(code **)(*(longlong *)pMVar6 + 0x10))(pMVar6);
     return;
@@ -1132,11 +1133,11 @@ void __thiscall <lambda_0fb4f5ff6f1e73e57153a3de207506cc>::operator()(void *this
 
 void __thiscall
 <lambda_8786b2b242fd80c14feae34ffe240821>::operator()
-          (<lambda_8786b2b242fd80c14feae34ffe240821> *this,IUICommand *param_1)
+          (<lambda_8786b2b242fd80c14feae34ffe240821> *this,IUICommand *command)
 
 {
-  long lVar1;
-  int iVar2;
+  long __hrArg;
+  int __hrArg_00;
   longlong *local_res18 [2];
   Guid local_20 [2];
   
@@ -1153,21 +1154,21 @@ void __thiscall
   local_20[0].__j = 'j';
   local_20[0].__k = ')';
   local_res18[0] = (longlong *)0x0;
-  lVar1 = __winRT::__getActivationFactoryByPCWSTR
-                    (L"Windows.ApplicationModel.Core.CoreApplication",local_20,local_res18);
-  if (lVar1 < 0) {
+  __hrArg = __winRT::__getActivationFactoryByPCWSTR
+                      (L"Windows.ApplicationModel.Core.CoreApplication",local_20,local_res18);
+  if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(lVar1);
+    __abi_WinRTraiseException(__hrArg);
   }
-  iVar2 = (**(code **)(*local_res18[0] + 0x30))();
-  if (-1 < iVar2) {
+  __hrArg_00 = (**(code **)(*local_res18[0] + 0x30))();
+  if (-1 < __hrArg_00) {
     if (local_res18[0] != (longlong *)0x0) {
       (**(code **)(*local_res18[0] + 0x10))();
     }
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg_00);
 }
 
 
@@ -1176,12 +1177,12 @@ void __thiscall
 // global s_deferredError 15643b3f8 HighGlobal EBootErrorType (4)
 // global s_errorTypeMessageW 1486c7100 HighGlobal wchar_t * (8)
 
-void __cdecl BootErrorDialogW(int param_1,wchar_t *param_2)
+void __cdecl BootErrorDialogW(int error_type,wchar_t *wtext)
 
 {
-  String *pSVar1;
-  String *pSVar2;
-  wchar_t *pwVar3;
+  String *text;
+  String *title;
+  wchar_t *pwVar1;
   
   if (!s_isInitialized) {
                     /* WARNING: Subroutine does not return */
@@ -1189,21 +1190,21 @@ void __cdecl BootErrorDialogW(int param_1,wchar_t *param_2)
                        ASSERT_TYPE_ASSERT,"(s_isInitialized == true)","%s");
   }
   if ((int)s_deferredError < 1) {
-    pwVar3 = L"null";
-    if (param_2 != (wchar_t *)0x0) {
-      pwVar3 = param_2;
+    pwVar1 = L"null";
+    if (wtext != (wchar_t *)0x0) {
+      pwVar1 = wtext;
     }
-    pSVar1 = Platform::String::String((String *)0x0,pwVar3);
+    text = Platform::String::String((String *)0x0,pwVar1);
     __Platform_WindowsDeleteString();
-    pwVar3 = s_errorTypeMessageW[0];
-    if (param_1 - 1U < 7) {
-      pwVar3 = s_errorTypeMessageW[param_1];
+    pwVar1 = s_errorTypeMessageW[0];
+    if (error_type - 1U < 7) {
+      pwVar1 = s_errorTypeMessageW[error_type];
     }
-    pSVar2 = Platform::String::String((String *)0x0,pwVar3);
+    title = Platform::String::String((String *)0x0,pwVar1);
     __Platform_WindowsDeleteString(0);
-    BootErrorDialogDeferred(pSVar2,pSVar1);
-    __Platform_WindowsDeleteString(pSVar2);
-    __Platform_WindowsDeleteString(pSVar1);
+    BootErrorDialogDeferred(title,text);
+    __Platform_WindowsDeleteString(title);
+    __Platform_WindowsDeleteString(text);
   }
   return;
 }
@@ -1213,13 +1214,13 @@ void __cdecl BootErrorDialogW(int param_1,wchar_t *param_2)
 
 void __cdecl
 __abi_winrt_ptrto_delegate_dtor<Windows::Foundation::AsyncOperationCompletedHandler<Windows::UI::Popups::IUICommand__>_>
-          (AsyncOperationCompletedHandler<Windows::UI::Popups::IUICommand__> *param_1)
+          (AsyncOperationCompletedHandler<Windows::UI::Popups::IUICommand__> *__objArg)
 
 {
-  if (param_1 != (AsyncOperationCompletedHandler<Windows::UI::Popups::IUICommand__> *)0x0) {
+  if (__objArg != (AsyncOperationCompletedHandler<Windows::UI::Popups::IUICommand__> *)0x0) {
                     /* WARNING: Could not recover jumptable at 0x000142847208. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    (**(code **)(param_1->_padding_ + 0x10))();
+    (**(code **)(__objArg->_padding_ + 0x10))();
     return;
   }
   return;
@@ -1236,7 +1237,7 @@ __abi_winrt_ptrto_delegate_dtor<Windows::Foundation::AsyncOperationCompletedHand
 /* WARNING: Function: __chkstk replaced with injection: alloca_probe */
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl BootError(EBootErrorType param_1,char *param_2)
+void __cdecl BootError(EBootErrorType err_type,char *msg)
 
 {
   EBootErrorType EVar1;
@@ -1258,8 +1259,8 @@ void __cdecl BootError(EBootErrorType param_1,char *param_2)
   EVar1 = s_deferredError;
   if ((int)s_deferredError < 1) {
     pcVar2 = "null";
-    if (param_2 != (char *)0x0) {
-      pcVar2 = param_2;
+    if (msg != (char *)0x0) {
+      pcVar2 = msg;
     }
     memset(local_2048,0,0x2000);
     dwMessageId = GetLastError();
@@ -1282,10 +1283,10 @@ void __cdecl BootError(EBootErrorType param_1,char *param_2)
       local_3058[0] = 0;
       s_wtext[0] = L'\0';
       mbstowcs_s(local_3058,s_wtext,0x1000,s_text,0xffffffffffffffff);
-      EVar1 = param_1;
+      EVar1 = err_type;
       if (s_dispatcher != (CoreDispatcher *)0x0) {
-        BootErrorDialogW(param_1,s_wtext);
-        EVar1 = param_1;
+        BootErrorDialogW(err_type,s_wtext);
+        EVar1 = err_type;
       }
     }
   }
@@ -1299,7 +1300,7 @@ void __cdecl BootError(EBootErrorType param_1,char *param_2)
 
 void __cdecl
 Concurrency::details::_ScheduleFuncWithAutoInline
-          (function<void___cdecl(void)> *param_1,_TaskInliningMode param_2)
+          (function<void___cdecl(void)> *_Func,_TaskInliningMode _InliningMode)
 
 {
   int *piVar1;
@@ -1324,14 +1325,14 @@ Concurrency::details::_ScheduleFuncWithAutoInline
   }
   else {
     ppuVar6[7] = (undefined *)0x0;
-    puVar4 = *(undefined8 **)&param_1->field_0x38;
+    puVar4 = *(undefined8 **)&_Func->field_0x38;
     local_res20 = ppuVar6;
     if (puVar4 != (undefined8 *)0x0) {
       puVar7 = (undefined *)(**(code **)*puVar4)(puVar4,ppuVar6);
       ppuVar6[7] = puVar7;
     }
   }
-  if (param_2 != _ForceInline) {
+  if (_InliningMode != _ForceInline) {
     psVar8 = get_ambient_scheduler();
     plVar9 = (longlong *)0x0;
     if (*(longlong *)&psVar8->field_0x8 != 0) {
@@ -1378,14 +1379,14 @@ Concurrency::details::_ScheduleFuncWithAutoInline
 
 /* WARNING: Enum "EGameMode": Some values do not have unique names */
 
-void __cdecl BootReportLaunchData(XB3LaunchData *param_1)
+void __cdecl BootReportLaunchData(XB3LaunchData *launchData)
 
 {
   EGameMode EVar1;
   
   BootPrintf("LaunchData as serialized/read: \n");
   BootPrintf("\n");
-  EVar1 = param_1->mode;
+  EVar1 = launchData->mode;
   if ((((EVar1 == eFirstGameMode) || (EVar1 == eGameModeSinglePlayer)) ||
       (EVar1 == eGameModeMultiPlayer)) || ((EVar1 == eGameModeCoop || (EVar1 == eErrorModeGame)))) {
     BootPrintf("   %s%s\n");
@@ -1408,7 +1409,7 @@ void __cdecl BootReportLaunchData(XB3LaunchData *param_1)
 // global s_isInitialized 15643b3fc HighGlobal bool (1)
 // global s_deferredError 15643b3f8 HighGlobal EBootErrorType (4)
 
-void __cdecl BootReportErrorArgs(bool param_1,char *param_2)
+void __cdecl BootReportErrorArgs(bool handleAtBoot,char *msg)
 
 {
   if (!s_isInitialized) {
@@ -1420,7 +1421,7 @@ void __cdecl BootReportErrorArgs(bool param_1,char *param_2)
     BootPrintf("===== Restart on Sys_Error =====");
     BootPrintf(" ERROR:  \"%s\" ");
     BootPrintf("================================");
-    if (!param_1) {
+    if (!handleAtBoot) {
       BootPrintf("Sys_Error restart deferred to game loaded....");
       return;
     }
@@ -1439,7 +1440,7 @@ void __cdecl BootReportErrorArgs(bool param_1,char *param_2)
 /* WARNING: Function: __chkstk replaced with injection: alloca_probe */
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl BootPrintf(char *param_1)
+void __cdecl BootPrintf(char *msg)
 
 {
   longlong lVar1;
@@ -1462,8 +1463,8 @@ void __cdecl BootPrintf(char *param_1)
   uVar4 = TimerDeltaInMsec(s_bootTimer);
   memset(local_1038,0,0x1000);
   pcVar6 = "null";
-  if (param_1 != (char *)0x0) {
-    pcVar6 = param_1;
+  if (msg != (char *)0x0) {
+    pcVar6 = msg;
   }
   local_1048 = uVar4;
   iVar2 = _snprintf_s(local_1038,0x1000,0xffffffffffffffff,"BOOT[%5llu] ");
@@ -1508,7 +1509,7 @@ LAB_14284a5e6:
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl BootPrintHex(void *param_1,ulong64 param_2)
+void __cdecl BootPrintHex(void *data,ulong64 dataSize)
 
 {
   char *pcVar1;
@@ -1525,13 +1526,13 @@ void __cdecl BootPrintHex(void *param_1,ulong64 param_2)
   builtin_strncpy(local_438,"0123456789ABCDEF",0x11);
   pcVar3 = local_418;
   do {
-    bVar2 = *(byte *)(uVar4 + (longlong)param_1);
+    bVar2 = *(byte *)(uVar4 + (longlong)data);
     pcVar1 = pcVar3 + 2;
     uVar4 = (ulonglong)((int)uVar4 + 1);
     *pcVar3 = local_438[bVar2 >> 4];
     pcVar3[1] = local_438[bVar2 & 0xf];
     pcVar3 = pcVar1;
-  } while (uVar4 != param_2);
+  } while (uVar4 != dataSize);
   *pcVar1 = '\0';
   BootPrintf("Hex: [%s]\n");
   return;
@@ -1574,7 +1575,7 @@ bool __cdecl BootIsAutobuild(void)
 
 <lambda_0fb4f5ff6f1e73e57153a3de207506cc> * __thiscall
 <lambda_0fb4f5ff6f1e73e57153a3de207506cc>::<lambda_0fb4f5ff6f1e73e57153a3de207506cc>
-          (void *this,<lambda_0fb4f5ff6f1e73e57153a3de207506cc> *param_1)
+          (void *this,<lambda_0fb4f5ff6f1e73e57153a3de207506cc> *__that)
 
 {
   int iVar1;
@@ -1586,17 +1587,17 @@ bool __cdecl BootIsAutobuild(void)
   
   uVar3 = 0xfffffffffffffffe;
   uVar2 = 0;
-  if ((param_1->text != (String *)0x0) &&
+  if ((__that->text != (String *)0x0) &&
      (iVar1 = __Platform_WindowsDuplicateString
-                        (param_1->text,&local_res10,in_R8,in_R9,0xfffffffffffffffe),
+                        (__that->text,&local_res10,in_R8,in_R9,0xfffffffffffffffe),
      uVar2 = local_res10, iVar1 < 0)) {
                     /* WARNING: Subroutine does not return */
     __abi_WinRTraiseException(iVar1);
   }
   *(undefined8 *)this = uVar2;
   uVar2 = 0;
-  if ((param_1->title != (String *)0x0) &&
-     (iVar1 = __Platform_WindowsDuplicateString(param_1->title,&local_res10,in_R8,in_R9,uVar3),
+  if ((__that->title != (String *)0x0) &&
+     (iVar1 = __Platform_WindowsDuplicateString(__that->title,&local_res10,in_R8,in_R9,uVar3),
      uVar2 = local_res10, iVar1 < 0)) {
                     /* WARNING: Subroutine does not return */
     __abi_WinRTraiseException(iVar1);
@@ -1623,11 +1624,12 @@ Platform::Details::__abi_FunctorCapture<<lambda_0fb4f5ff6f1e73e57153a3de207506cc
 void __thiscall
 Platform::Details::
 __abi_FunctorCapture<<lambda_a8fe06598148cf6ce6f408065f84a5c5>,void,Windows::Foundation::IAsyncOperation<Windows::UI::Popups::IUICommand_^>_^,enum_Windows::Foundation::AsyncStatus>
-::Invoke(void *this,IAsyncOperation<Windows::UI::Popups::IUICommand__> *param_1,AsyncStatus param_2)
+::Invoke(void *this,IAsyncOperation<Windows::UI::Popups::IUICommand__> *<__args_0>,
+        AsyncStatus <__args_1>)
 
 {
   <lambda_a8fe06598148cf6ce6f408065f84a5c5>::operator()
-            ((void *)((longlong)this + 8),param_1,param_2);
+            ((void *)((longlong)this + 8),<__args_0>,<__args_1>);
   return;
 }
 
@@ -1637,8 +1639,9 @@ __abi_FunctorCapture<<lambda_a8fe06598148cf6ce6f408065f84a5c5>,void,Windows::Fou
 void __cdecl
 std::
 _Enable_shared_from_this1<Concurrency::details::_Task_impl<Windows::UI::Popups::IUICommand__>,Concurrency::details::_Task_impl<Windows::UI::Popups::IUICommand__>_>
-          (shared_ptr<Concurrency::details::_Task_impl<Windows::UI::Popups::IUICommand__>_> *param_1
-          ,_Task_impl<Windows::UI::Popups::IUICommand__> *param_2,integral_constant<bool,0> param_3)
+          (shared_ptr<Concurrency::details::_Task_impl<Windows::UI::Popups::IUICommand__>_>
+           *__formal,_Task_impl<Windows::UI::Popups::IUICommand__> *__formal_2,
+          integral_constant<bool,0> __formal_3)
 
 {
   return;
@@ -1650,8 +1653,8 @@ _Enable_shared_from_this1<Concurrency::details::_Task_impl<Windows::UI::Popups::
 void __cdecl
 std::
 _Enable_shared_from_this<Concurrency::details::_Task_impl<Windows::UI::Popups::IUICommand__>,Concurrency::details::_Task_impl<Windows::UI::Popups::IUICommand__>_>
-          (shared_ptr<Concurrency::details::_Task_impl<Windows::UI::Popups::IUICommand__>_> *param_1
-          ,_Task_impl<Windows::UI::Popups::IUICommand__> *param_2)
+          (shared_ptr<Concurrency::details::_Task_impl<Windows::UI::Popups::IUICommand__>_> *_This,
+          _Task_impl<Windows::UI::Popups::IUICommand__> *_Ptr)
 
 {
   return;
@@ -1664,7 +1667,7 @@ _Func_base<unsigned_char,Windows::UI::Popups::IUICommand__> * __thiscall
 std::
 _Func_impl_no_alloc<<lambda_25e5837a2cc2960ceb596c83cd890901>,unsigned_char,Windows::UI::Popups::IUICommand_^>
 ::_Copy(_Func_impl_no_alloc<<lambda_25e5837a2cc2960ceb596c83cd890901>,unsigned_char,Windows::UI::Popups::IUICommand__>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
   undefined8 *puVar1;
@@ -1693,11 +1696,11 @@ _Func_base<void,Windows::UI::Popups::IUICommand__> * __thiscall
 std::
 _Func_impl_no_alloc<<lambda_8786b2b242fd80c14feae34ffe240821>,void,Windows::UI::Popups::IUICommand_^>
 ::_Copy(_Func_impl_no_alloc<<lambda_8786b2b242fd80c14feae34ffe240821>,void,Windows::UI::Popups::IUICommand__>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = &_vftable_;
-  return param_1;
+  *(undefined ***)_Where = &_vftable_;
+  return _Where;
 }
 
 
@@ -1705,13 +1708,13 @@ _Func_impl_no_alloc<<lambda_8786b2b242fd80c14feae34ffe240821>,void,Windows::UI::
 
 _Func_base<void> * __thiscall
 std::_Func_impl_no_alloc<<lambda_e24a45eb91d037ed58343fdd459e4710>,void>::_Copy
-          (_Func_impl_no_alloc<<lambda_e24a45eb91d037ed58343fdd459e4710>,void> *this,void *param_1)
+          (_Func_impl_no_alloc<<lambda_e24a45eb91d037ed58343fdd459e4710>,void> *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = &_vftable_;
-  *(_Task_impl<Windows::UI::Popups::IUICommand__> **)((longlong)param_1 + 8) =
-       (this->_Callee).__this;
-  return param_1;
+  *(undefined ***)_Where = &_vftable_;
+  *(_Task_impl<Windows::UI::Popups::IUICommand__> **)((longlong)_Where + 8) = (this->_Callee).__this
+  ;
+  return _Where;
 }
 
 
@@ -1719,18 +1722,18 @@ std::_Func_impl_no_alloc<<lambda_e24a45eb91d037ed58343fdd459e4710>,void>::_Copy
 
 _Func_base<void> * __thiscall
 std::_Func_impl_no_alloc<<lambda_ffcf1127930a4bc47607c059c85aa95b>,void>::_Copy
-          (_Func_impl_no_alloc<<lambda_ffcf1127930a4bc47607c059c85aa95b>,void> *this,void *param_1)
+          (_Func_impl_no_alloc<<lambda_ffcf1127930a4bc47607c059c85aa95b>,void> *this,void *_Where)
 
 {
   IAsyncOperation<Windows::UI::Popups::IUICommand__> *pIVar1;
   
-  *(undefined ***)param_1 = &_vftable_;
+  *(undefined ***)_Where = &_vftable_;
   pIVar1 = (this->_Callee)._AsyncOp;
   if (pIVar1 != (IAsyncOperation<Windows::UI::Popups::IUICommand__> *)0x0) {
     (**(code **)(*(longlong *)pIVar1 + 8))(pIVar1);
   }
-  *(IAsyncOperation<Windows::UI::Popups::IUICommand__> **)((longlong)param_1 + 8) = pIVar1;
-  return param_1;
+  *(IAsyncOperation<Windows::UI::Popups::IUICommand__> **)((longlong)_Where + 8) = pIVar1;
+  return _Where;
 }
 
 
@@ -1740,7 +1743,7 @@ _Func_base<unsigned_char,Windows::UI::Popups::IUICommand__> * __thiscall
 std::
 _Func_impl_no_alloc<<lambda_25e5837a2cc2960ceb596c83cd890901>,unsigned_char,Windows::UI::Popups::IUICommand_^>
 ::_Move(_Func_impl_no_alloc<<lambda_25e5837a2cc2960ceb596c83cd890901>,unsigned_char,Windows::UI::Popups::IUICommand__>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
   undefined8 *puVar1;
@@ -1748,14 +1751,14 @@ _Func_impl_no_alloc<<lambda_25e5837a2cc2960ceb596c83cd890901>,unsigned_char,Wind
   undefined8 in_R8;
   undefined8 in_R9;
   
-  *(undefined ***)param_1 = &_vftable_;
-  *(undefined8 *)((longlong)param_1 + 0x40) = 0;
+  *(undefined ***)_Where = &_vftable_;
+  *(undefined8 *)((longlong)_Where + 0x40) = 0;
   puVar1 = *(undefined8 **)&(this->_Callee)._Func.field_0x38;
   if (puVar1 != (undefined8 *)0x0) {
-    uVar2 = (**(code **)*puVar1)(puVar1,(longlong)param_1 + 8,in_R8,in_R9,0xfffffffffffffffe);
-    *(undefined8 *)((longlong)param_1 + 0x40) = uVar2;
+    uVar2 = (**(code **)*puVar1)(puVar1,(longlong)_Where + 8,in_R8,in_R9,0xfffffffffffffffe);
+    *(undefined8 *)((longlong)_Where + 0x40) = uVar2;
   }
-  return param_1;
+  return _Where;
 }
 
 
@@ -1765,11 +1768,11 @@ _Func_base<void,Windows::UI::Popups::IUICommand__> * __thiscall
 std::
 _Func_impl_no_alloc<<lambda_8786b2b242fd80c14feae34ffe240821>,void,Windows::UI::Popups::IUICommand_^>
 ::_Move(_Func_impl_no_alloc<<lambda_8786b2b242fd80c14feae34ffe240821>,void,Windows::UI::Popups::IUICommand__>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = &_vftable_;
-  return param_1;
+  *(undefined ***)_Where = &_vftable_;
+  return _Where;
 }
 
 
@@ -1777,13 +1780,13 @@ _Func_impl_no_alloc<<lambda_8786b2b242fd80c14feae34ffe240821>,void,Windows::UI::
 
 _Func_base<void> * __thiscall
 std::_Func_impl_no_alloc<<lambda_e24a45eb91d037ed58343fdd459e4710>,void>::_Move
-          (_Func_impl_no_alloc<<lambda_e24a45eb91d037ed58343fdd459e4710>,void> *this,void *param_1)
+          (_Func_impl_no_alloc<<lambda_e24a45eb91d037ed58343fdd459e4710>,void> *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = &_vftable_;
-  *(_Task_impl<Windows::UI::Popups::IUICommand__> **)((longlong)param_1 + 8) =
-       (this->_Callee).__this;
-  return param_1;
+  *(undefined ***)_Where = &_vftable_;
+  *(_Task_impl<Windows::UI::Popups::IUICommand__> **)((longlong)_Where + 8) = (this->_Callee).__this
+  ;
+  return _Where;
 }
 
 
@@ -1791,18 +1794,18 @@ std::_Func_impl_no_alloc<<lambda_e24a45eb91d037ed58343fdd459e4710>,void>::_Move
 
 _Func_base<void> * __thiscall
 std::_Func_impl_no_alloc<<lambda_ffcf1127930a4bc47607c059c85aa95b>,void>::_Move
-          (_Func_impl_no_alloc<<lambda_ffcf1127930a4bc47607c059c85aa95b>,void> *this,void *param_1)
+          (_Func_impl_no_alloc<<lambda_ffcf1127930a4bc47607c059c85aa95b>,void> *this,void *_Where)
 
 {
   IAsyncOperation<Windows::UI::Popups::IUICommand__> *pIVar1;
   
-  *(undefined ***)param_1 = &_vftable_;
+  *(undefined ***)_Where = &_vftable_;
   pIVar1 = (this->_Callee)._AsyncOp;
   if (pIVar1 != (IAsyncOperation<Windows::UI::Popups::IUICommand__> *)0x0) {
     (**(code **)(*(longlong *)pIVar1 + 8))(pIVar1);
   }
-  *(IAsyncOperation<Windows::UI::Popups::IUICommand__> **)((longlong)param_1 + 8) = pIVar1;
-  return param_1;
+  *(IAsyncOperation<Windows::UI::Popups::IUICommand__> **)((longlong)_Where + 8) = pIVar1;
+  return _Where;
 }
 
 
@@ -1908,7 +1911,7 @@ void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_25e5837a2cc2960ceb596c83cd890901>,unsigned_char,Windows::UI::Popups::IUICommand_^>
 ::_Delete_this(_Func_impl_no_alloc<<lambda_25e5837a2cc2960ceb596c83cd890901>,unsigned_char,Windows::UI::Popups::IUICommand__>
-               *this,bool param_1)
+               *this,bool _Dealloc)
 
 {
   longlong *plVar1;
@@ -1922,7 +1925,7 @@ _Func_impl_no_alloc<<lambda_25e5837a2cc2960ceb596c83cd890901>,unsigned_char,Wind
                               ));
     *(undefined8 *)&(this->_Callee)._Func.field_0x38 = 0;
   }
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x48);
   }
   return;
@@ -1935,10 +1938,10 @@ void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_8786b2b242fd80c14feae34ffe240821>,void,Windows::UI::Popups::IUICommand_^>
 ::_Delete_this(_Func_impl_no_alloc<<lambda_8786b2b242fd80c14feae34ffe240821>,void,Windows::UI::Popups::IUICommand__>
-               *this,bool param_1)
+               *this,bool _Dealloc)
 
 {
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x10);
     return;
   }
@@ -1950,10 +1953,10 @@ _Func_impl_no_alloc<<lambda_8786b2b242fd80c14feae34ffe240821>,void,Windows::UI::
 
 void __thiscall
 std::_Func_impl_no_alloc<<lambda_e24a45eb91d037ed58343fdd459e4710>,void>::_Delete_this
-          (_Func_impl_no_alloc<<lambda_e24a45eb91d037ed58343fdd459e4710>,void> *this,bool param_1)
+          (_Func_impl_no_alloc<<lambda_e24a45eb91d037ed58343fdd459e4710>,void> *this,bool _Dealloc)
 
 {
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x10);
     return;
   }
@@ -1965,7 +1968,7 @@ std::_Func_impl_no_alloc<<lambda_e24a45eb91d037ed58343fdd459e4710>,void>::_Delet
 
 void __thiscall
 std::_Func_impl_no_alloc<<lambda_ffcf1127930a4bc47607c059c85aa95b>,void>::_Delete_this
-          (_Func_impl_no_alloc<<lambda_ffcf1127930a4bc47607c059c85aa95b>,void> *this,bool param_1)
+          (_Func_impl_no_alloc<<lambda_ffcf1127930a4bc47607c059c85aa95b>,void> *this,bool _Dealloc)
 
 {
   IAsyncOperation<Windows::UI::Popups::IUICommand__> *pIVar1;
@@ -1974,7 +1977,7 @@ std::_Func_impl_no_alloc<<lambda_ffcf1127930a4bc47607c059c85aa95b>,void>::_Delet
   if (pIVar1 != (IAsyncOperation<Windows::UI::Popups::IUICommand__> *)0x0) {
     (**(code **)(*(longlong *)pIVar1 + 0x10))();
   }
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x10);
   }
   return;
@@ -2064,7 +2067,7 @@ std::shared_ptr<Concurrency::details::_Task_impl<Windows::UI::Popups::IUICommand
 // global __abi_module 156782728 HighGlobal __abi_Module * (8)
 
 CustomBox<int> * __thiscall
-Platform::Details::CustomBox<int>::CustomBox<int>(CustomBox<int> *this,int param_1)
+Platform::Details::CustomBox<int>::CustomBox<int>(CustomBox<int> *this,int value)
 
 {
   void *pvVar1;
@@ -2081,7 +2084,7 @@ Platform::Details::CustomBox<int>::CustomBox<int>(CustomBox<int> *this,int param
   if (__abi_module != (__abi_Module *)0x0) {
     (**(code **)*__abi_module)();
   }
-  this->value_ = param_1;
+  this->value_ = value;
   pvVar1 = GetIBoxVtable(this);
   this->_padding_ = (longlong)pvVar1;
   return this;
@@ -2244,7 +2247,7 @@ _PPLTaskHandle<unsigned_char,Concurrency::task<Windows::UI::Popups::IUICommand_^
 // global `thread_safe_static_guard{0}' 156440108 HighGlobal int (4)
 // global __typeCode register:00000000 HighGlobal TypeCode (4)
 
-Box<int> * __thiscall Platform::Box<int>::Box<int>(Box<int> *this,int param_1)
+Box<int> * __thiscall Platform::Box<int>::Box<int>(Box<int> *this,int __valueArg)
 
 {
   int iVar1;
@@ -2257,7 +2260,7 @@ Box<int> * __thiscall Platform::Box<int>::Box<int>(Box<int> *this,int param_1)
   undefined8 uVar4;
   
   uVar4 = 0xfffffffffffffffe;
-  local_res10[0] = param_1;
+  local_res10[0] = __valueArg;
   if ((*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8) +
                0x6ec) <
        `public:___cdecl_Platform::Box<int>::Box<int>(int)___ptr64'::__l2::
@@ -2319,12 +2322,12 @@ Box<int> * __thiscall Platform::Box<int>::Box<int>(Box<int> *this,int param_1)
 
 // 1428471C0  __abi_create_box<int>  (<external>/workspace/iw8/code_source/external/xb3sdk/xdk/VS2017/vc/include/vccorlib.h:1743)
 
-Box<int> * __cdecl __abi_create_box<int>(int param_1)
+Box<int> * __cdecl __abi_create_box<int>(int __boxValueArg)
 
 {
   Box<int> *pBVar1;
   
-  pBVar1 = Platform::Box<int>::Box<int>((Box<int> *)0x0,param_1);
+  pBVar1 = Platform::Box<int>::Box<int>((Box<int> *)0x0,__boxValueArg);
   return pBVar1;
 }
 
@@ -2367,8 +2370,8 @@ _Delete_this(_Ref_count_obj<Concurrency::details::_Task_impl<Windows::UI::Popups
 
 void __thiscall
 <lambda_a8fe06598148cf6ce6f408065f84a5c5>::operator()
-          (void *this,IAsyncOperation<Windows::UI::Popups::IUICommand__> *param_1,
-          AsyncStatus param_2)
+          (void *this,IAsyncOperation<Windows::UI::Popups::IUICommand__> *_Operation,
+          AsyncStatus _Status)
 
 {
   longlong *plVar1;
@@ -2391,16 +2394,16 @@ void __thiscall
   Exception *local_20;
   
   local_28 = 0xfffffffffffffffe;
-  if (param_2 == Canceled) {
+  if (_Status == Canceled) {
     plVar3 = *(longlong **)this;
     (**(code **)(*plVar3 + 8))(plVar3,1,0,0,plVar3 + 2);
   }
-  else if (param_2 == Error) {
+  else if (_Status == Error) {
     p_Var4 = *(_Task_impl_base **)this;
     local_78 = (Exception *)0x0;
-    if ((param_1 != (IAsyncOperation<Windows::UI::Popups::IUICommand__> *)0x0) &&
-       (iVar7 = (*(code *)**(undefined8 **)param_1)
-                          (param_1,&__uuidof__AUIAsyncInfo_Foundation_Windows__,&local_78),
+    if ((_Operation != (IAsyncOperation<Windows::UI::Popups::IUICommand__> *)0x0) &&
+       (iVar7 = (*(code *)**(undefined8 **)_Operation)
+                          (_Operation,&__uuidof__AUIAsyncInfo_Foundation_Windows__,&local_78),
        iVar7 < 0)) {
                     /* WARNING: Subroutine does not return */
       __abi_WinRTraiseException(iVar7);
@@ -2436,7 +2439,7 @@ void __thiscall
   else {
     p_Var4 = *(_Task_impl_base **)this;
     local_res20 = (Exception *)0x0;
-    iVar7 = (**(code **)(*(longlong *)param_1 + 0x40))(param_1,&local_res20);
+    iVar7 = (**(code **)(*(longlong *)_Operation + 0x40))(_Operation,&local_res20);
     pEVar6 = local_res20;
     if (iVar7 < 0) {
                     /* WARNING: Subroutine does not return */
@@ -2592,8 +2595,9 @@ Concurrency::details::_Task_impl<Windows::UI::Popups::IUICommand_^>::
 
 bool __thiscall
 Concurrency::details::_Task_impl<Windows::UI::Popups::IUICommand_^>::_CancelAndRunContinuations
-          (_Task_impl<Windows::UI::Popups::IUICommand__> *this,bool param_1,bool param_2,
-          bool param_3,shared_ptr<Concurrency::details::_ExceptionHolder> *param_4)
+          (_Task_impl<Windows::UI::Popups::IUICommand__> *this,bool _SynchronousCancel,
+          bool _UserException,bool _PropagatedFromAncestor,
+          shared_ptr<Concurrency::details::_ExceptionHolder> *_ExceptionHolder_arg)
 
 {
   longlong *plVar1;
@@ -2614,7 +2618,7 @@ Concurrency::details::_Task_impl<Windows::UI::Popups::IUICommand_^>::_CancelAndR
     std::_Throw_C_error(iVar2);
   }
   iVar2 = (int)this->_padding_;
-  if (param_2) {
+  if (_UserException) {
     if (iVar2 == 4) {
 LAB_14284b2f1:
       iVar2 = _Mtx_unlock(local_78);
@@ -2624,9 +2628,10 @@ LAB_14284b2f1:
       return false;
     }
     std::shared_ptr<Concurrency::details::_ExceptionHolder>::operator=
-              ((shared_ptr<Concurrency::details::_ExceptionHolder> *)&this->_padding_,param_4);
+              ((shared_ptr<Concurrency::details::_ExceptionHolder> *)&this->_padding_,
+               _ExceptionHolder_arg);
 LAB_14284b2c4:
-    if (!param_1) {
+    if (!_SynchronousCancel) {
       iVar2 = 0;
       if ((int)this->_padding_ == 1) {
         iVar2 = 2;
@@ -2639,7 +2644,7 @@ LAB_14284b2c4:
   else {
     if ((iVar2 == 3) || ((int)this->_padding_ == 4)) goto LAB_14284b2f1;
     if ((int)this->_padding_ != 2) goto LAB_14284b2c4;
-    if (!param_1) goto LAB_14284b2f1;
+    if (!_SynchronousCancel) goto LAB_14284b2f1;
   }
   *(undefined4 *)&this->_padding_ = 4;
   iVar2 = 1;
@@ -2682,7 +2687,7 @@ LAB_14284b34c:
 void __thiscall
 Concurrency::details::_Task_impl<Windows::UI::Popups::IUICommand_^>::_SetUnwrappedAsyncOp
           (_Task_impl<Windows::UI::Popups::IUICommand__> *this,
-          IAsyncOperation<Windows::UI::Popups::IUICommand__> *param_1)
+          IAsyncOperation<Windows::UI::Popups::IUICommand__> *_AsyncOp)
 
 {
   bool bVar1;
@@ -2700,13 +2705,13 @@ Concurrency::details::_Task_impl<Windows::UI::Popups::IUICommand_^>::_SetUnwrapp
   
   local_68 = 0xfffffffffffffffe;
   local_18 = __security_cookie ^ (ulonglong)auStack_a8;
-  if (param_1 != (IAsyncOperation<Windows::UI::Popups::IUICommand__> *)0x0) {
-    local_78 = param_1;
-    (**(code **)(*(longlong *)param_1 + 8))(param_1);
+  if (_AsyncOp != (IAsyncOperation<Windows::UI::Popups::IUICommand__> *)0x0) {
+    local_78 = _AsyncOp;
+    (**(code **)(*(longlong *)_AsyncOp + 8))(_AsyncOp);
   }
   bVar1 = false;
   local_70 = &this->_padding_;
-  local_78 = param_1;
+  local_78 = _AsyncOp;
   iVar3 = _Mtx_lock();
   if (iVar3 != 0) {
     std::_Throw_C_error(iVar3);
@@ -2716,18 +2721,18 @@ Concurrency::details::_Task_impl<Windows::UI::Popups::IUICommand_^>::_SetUnwrapp
   }
   else if (((int)this->_padding_ != 4) && ((int)this->_padding_ != 3)) {
     *(undefined4 *)&this->_padding_ = 1;
-    if (param_1 != (IAsyncOperation<Windows::UI::Popups::IUICommand__> *)0x0) {
-      (**(code **)(*(longlong *)param_1 + 8))(param_1);
-      (**(code **)(*(longlong *)param_1 + 8))(param_1);
+    if (_AsyncOp != (IAsyncOperation<Windows::UI::Popups::IUICommand__> *)0x0) {
+      (**(code **)(*(longlong *)_AsyncOp + 8))(_AsyncOp);
+      (**(code **)(*(longlong *)_AsyncOp + 8))(_AsyncOp);
     }
     local_58._0_8_ =
          &std::_Func_impl_no_alloc<<lambda_ffcf1127930a4bc47607c059c85aa95b>,void>::_vftable_;
     local_20 = (longlong *)local_58;
-    local_58._8_8_ = param_1;
-    if (param_1 != (IAsyncOperation<Windows::UI::Popups::IUICommand__> *)0x0) {
-      (**(code **)(*(longlong *)param_1 + 8))(param_1);
+    local_58._8_8_ = _AsyncOp;
+    if (_AsyncOp != (IAsyncOperation<Windows::UI::Popups::IUICommand__> *)0x0) {
+      (**(code **)(*(longlong *)_AsyncOp + 8))(_AsyncOp);
       local_20 = (longlong *)local_58;
-      (**(code **)(*(longlong *)param_1 + 0x10))(param_1);
+      (**(code **)(*(longlong *)_AsyncOp + 0x10))(_AsyncOp);
     }
     std::function<void___cdecl(void)>::swap
               ((function<void___cdecl(void)> *)local_58,&this->_M_InternalCancellation);
@@ -2736,8 +2741,8 @@ Concurrency::details::_Task_impl<Windows::UI::Popups::IUICommand_^>::_SetUnwrapp
                 (local_20,CONCAT71((int7)((ulonglong)local_58 >> 8),local_20 != (longlong *)local_58
                                   ));
     }
-    if (param_1 != (IAsyncOperation<Windows::UI::Popups::IUICommand__> *)0x0) {
-      (**(code **)(*(longlong *)param_1 + 0x10))(param_1);
+    if (_AsyncOp != (IAsyncOperation<Windows::UI::Popups::IUICommand__> *)0x0) {
+      (**(code **)(*(longlong *)_AsyncOp + 0x10))(_AsyncOp);
     }
   }
   iVar3 = _Mtx_unlock(local_70);
@@ -2746,9 +2751,9 @@ Concurrency::details::_Task_impl<Windows::UI::Popups::IUICommand_^>::_SetUnwrapp
   }
   if (bVar1) {
     local_88 = (longlong *)0x0;
-    if ((param_1 != (IAsyncOperation<Windows::UI::Popups::IUICommand__> *)0x0) &&
-       (iVar3 = (*(code *)**(undefined8 **)param_1)
-                          (param_1,&__uuidof__AUIAsyncInfo_Foundation_Windows__,&local_88),
+    if ((_AsyncOp != (IAsyncOperation<Windows::UI::Popups::IUICommand__> *)0x0) &&
+       (iVar3 = (*(code *)**(undefined8 **)_AsyncOp)
+                          (_AsyncOp,&__uuidof__AUIAsyncInfo_Foundation_Windows__,&local_88),
        iVar3 < 0)) {
                     /* WARNING: Subroutine does not return */
       __abi_WinRTraiseException(iVar3);
@@ -2762,8 +2767,8 @@ Concurrency::details::_Task_impl<Windows::UI::Popups::IUICommand_^>::_SetUnwrapp
     }
     (**(code **)(*plVar2 + 0x10))(plVar2);
   }
-  if (param_1 != (IAsyncOperation<Windows::UI::Popups::IUICommand__> *)0x0) {
-    (**(code **)(*(longlong *)param_1 + 0x10))(param_1);
+  if (_AsyncOp != (IAsyncOperation<Windows::UI::Popups::IUICommand__> *)0x0) {
+    (**(code **)(*(longlong *)_AsyncOp + 0x10))(_AsyncOp);
   }
   return;
 }
@@ -2814,7 +2819,7 @@ Concurrency::details::_MakeTToUnitFunc<Windows::UI::Popups::IUICommand__>
 void __cdecl
 Concurrency::details::
 _ValidateTaskConstructorArgs<Windows::UI::Popups::IUICommand__,Windows::Foundation::IAsyncOperation<Windows::UI::Popups::IUICommand__>__>
-          (IAsyncOperation<Windows::UI::Popups::IUICommand__> **param_1)
+          (IAsyncOperation<Windows::UI::Popups::IUICommand__> **_Param)
 
 {
   return;
@@ -2827,7 +2832,7 @@ task<Windows::UI::Popups::IUICommand__> * __thiscall
 Concurrency::task<Windows::UI::Popups::IUICommand_^>::
 task<Windows::UI::Popups::IUICommand__><Windows::Foundation::IAsyncOperation<Windows::UI::Popups::IUICommand__>__>
           (task<Windows::UI::Popups::IUICommand__> *this,
-          IAsyncOperation<Windows::UI::Popups::IUICommand__> *param_1,task_options *param_2)
+          IAsyncOperation<Windows::UI::Popups::IUICommand__> *_Param,task_options *_TaskOptions)
 
 {
   int *piVar1;
@@ -2836,13 +2841,13 @@ task<Windows::UI::Popups::IUICommand__><Windows::Foundation::IAsyncOperation<Win
   longlong lVar3;
   _CancellationTokenState *p_Var4;
   longlong lVar5;
-  int iVar6;
-  _TaskCreationCallstack *p_Var7;
-  AsyncOperationCompletedHandler<Windows::UI::Popups::IUICommand__> *pAVar8;
-  void *pvVar9;
-  _CancellationTokenState *p_Var10;
-  ulonglong uVar11;
-  bool bVar12;
+  int __hrArg;
+  _TaskCreationCallstack *p_Var6;
+  AsyncOperationCompletedHandler<Windows::UI::Popups::IUICommand__> *pAVar7;
+  void *pvVar8;
+  _CancellationTokenState *_Ct;
+  ulonglong uVar9;
+  bool bVar10;
   void *unaff_retaddr;
   forward_iterator_tag local_res10;
   undefined8 local_b8;
@@ -2857,12 +2862,12 @@ task<Windows::UI::Popups::IUICommand__><Windows::Foundation::IAsyncOperation<Win
   longlong local_48;
   
   local_70 = 0xfffffffffffffffe;
-  if (param_1 != (IAsyncOperation<Windows::UI::Popups::IUICommand__> *)0x0) {
-    (**(code **)(*(longlong *)param_1 + 8))(param_1);
+  if (_Param != (IAsyncOperation<Windows::UI::Popups::IUICommand__> *)0x0) {
+    (**(code **)(*(longlong *)_Param + 8))(_Param);
   }
   *(undefined8 *)&this->_M_Impl = 0;
   *(undefined8 *)&(this->_M_Impl).field_0x8 = 0;
-  lVar3 = *(longlong *)&(param_2->_M_Scheduler)._M_sharedScheduler.field_0x8;
+  lVar3 = *(longlong *)&(_TaskOptions->_M_Scheduler)._M_sharedScheduler.field_0x8;
   local_a8._M_sharedScheduler._8_8_ = 0;
   if (lVar3 != 0) {
     LOCK();
@@ -2870,21 +2875,22 @@ task<Windows::UI::Popups::IUICommand__><Windows::Foundation::IAsyncOperation<Win
     *piVar1 = *piVar1 + 1;
     UNLOCK();
     local_a8._M_sharedScheduler._8_8_ =
-         *(undefined8 *)&(param_2->_M_Scheduler)._M_sharedScheduler.field_0x8;
+         *(undefined8 *)&(_TaskOptions->_M_Scheduler)._M_sharedScheduler.field_0x8;
   }
-  local_a8._M_sharedScheduler._0_8_ = *(undefined8 *)&(param_2->_M_Scheduler)._M_sharedScheduler;
-  local_a8._M_scheduler = (param_2->_M_Scheduler)._M_scheduler;
-  p_Var4 = (param_2->_M_CancellationToken)._M_Impl;
+  local_a8._M_sharedScheduler._0_8_ =
+       *(undefined8 *)&(_TaskOptions->_M_Scheduler)._M_sharedScheduler;
+  local_a8._M_scheduler = (_TaskOptions->_M_Scheduler)._M_scheduler;
+  p_Var4 = (_TaskOptions->_M_CancellationToken)._M_Impl;
   if (p_Var4 == (_CancellationTokenState *)0x0) {
-    p_Var10 = (_CancellationTokenState *)0x2;
+    _Ct = (_CancellationTokenState *)0x2;
   }
   else {
     LOCK();
     *(int *)&p_Var4->_padding_ = (int)p_Var4->_padding_ + 1;
     UNLOCK();
-    p_Var10 = p_Var4;
+    _Ct = p_Var4;
   }
-  _CreateImpl(this,p_Var10,&local_a8);
+  _CreateImpl(this,_Ct,&local_a8);
   if (p_Var4 != (_CancellationTokenState *)0x0) {
     LOCK();
     plVar2 = &p_Var4->_padding_;
@@ -2895,53 +2901,53 @@ task<Windows::UI::Popups::IUICommand__><Windows::Foundation::IAsyncOperation<Win
       (**(code **)(p_Var4->_padding_ + 8))(p_Var4);
     }
   }
-  bVar12 = (param_2->_M_InternalTaskOptions)._M_hasPresetCreationCallstack == false;
-  if (bVar12) {
+  bVar10 = (_TaskOptions->_M_InternalTaskOptions)._M_hasPresetCreationCallstack == false;
+  if (bVar10) {
     local_88 = (undefined1  [16])0x0;
     local_78 = 0;
-    p_Var7 = (_TaskCreationCallstack *)local_90;
+    p_Var6 = (_TaskCreationCallstack *)local_90;
   }
   else {
-    p_Var7 = Concurrency::details::_TaskCreationCallstack::_TaskCreationCallstack
+    p_Var6 = Concurrency::details::_TaskCreationCallstack::_TaskCreationCallstack
                        ((_TaskCreationCallstack *)local_60,
-                        &(param_2->_M_InternalTaskOptions)._M_presetCreationCallstack);
-    unaff_retaddr = p_Var7->_M_SingleFrame;
+                        &(_TaskOptions->_M_InternalTaskOptions)._M_presetCreationCallstack);
+    unaff_retaddr = p_Var6->_M_SingleFrame;
   }
   lVar5 = local_78;
   lVar3 = *(longlong *)&this->_M_Impl;
   *(void **)(lVar3 + 0x140) = unaff_retaddr;
   this_00 = (vector<void_*,std::allocator<void_*>_> *)(lVar3 + 0x148);
-  if (this_00 != &p_Var7->_M_frames) {
-    local_res10 = SUB81(param_1,0);
+  if (this_00 != &p_Var6->_M_frames) {
+    local_res10 = SUB81(_Param,0);
     std::vector<void_*,std::allocator<void_*>_>::_Assign_range<void_*_*>
-              (this_00,*(void ***)&p_Var7->_M_frames,*(void ***)&(p_Var7->_M_frames).field_0x8,
+              (this_00,*(void ***)&p_Var6->_M_frames,*(void ***)&(p_Var6->_M_frames).field_0x8,
                local_res10);
   }
-  if ((bVar12) && ((void *)local_88._0_8_ != (void *)0x0)) {
-    uVar11 = (lVar5 - local_88._0_8_ >> 3) * 8;
-    pvVar9 = (void *)local_88._0_8_;
-    if (0xfff < uVar11) {
-      uVar11 = uVar11 + 0x27;
-      pvVar9 = *(void **)(local_88._0_8_ + -8);
-      if (0x1f < (ulonglong)(local_88._0_8_ + (-8 - (longlong)pvVar9))) {
+  if ((bVar10) && ((void *)local_88._0_8_ != (void *)0x0)) {
+    uVar9 = (lVar5 - local_88._0_8_ >> 3) * 8;
+    pvVar8 = (void *)local_88._0_8_;
+    if (0xfff < uVar9) {
+      uVar9 = uVar9 + 0x27;
+      pvVar8 = *(void **)(local_88._0_8_ + -8);
+      if (0x1f < (ulonglong)(local_88._0_8_ + (-8 - (longlong)pvVar8))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar9,uVar11);
+    ::operator_delete(pvVar8,uVar9);
   }
-  if ((!bVar12) && ((void *)local_60._8_8_ != (void *)0x0)) {
-    uVar11 = (local_48 - local_60._8_8_ >> 3) * 8;
-    pvVar9 = (void *)local_60._8_8_;
-    if (0xfff < uVar11) {
-      uVar11 = uVar11 + 0x27;
-      pvVar9 = *(void **)(local_60._8_8_ + -8);
-      if (0x1f < (ulonglong)(local_60._8_8_ + (-8 - (longlong)pvVar9))) {
+  if ((!bVar10) && ((void *)local_60._8_8_ != (void *)0x0)) {
+    uVar9 = (local_48 - local_60._8_8_ >> 3) * 8;
+    pvVar8 = (void *)local_60._8_8_;
+    if (0xfff < uVar9) {
+      uVar9 = uVar9 + 0x27;
+      pvVar8 = *(void **)(local_60._8_8_ + -8);
+      if (0x1f < (ulonglong)(local_60._8_8_ + (-8 - (longlong)pvVar8))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar9,uVar11);
+    ::operator_delete(pvVar8,uVar9);
   }
   *(undefined1 *)(*(longlong *)&this->_M_Impl + 0xc) = 1;
   local_68 = Platform::Details::Heap::Allocate(0x18,0x130);
@@ -2955,20 +2961,20 @@ task<Windows::UI::Popups::IUICommand__><Windows::Foundation::IAsyncOperation<Win
     uStack_b0 = *(undefined8 *)&(this->_M_Impl).field_0x8;
   }
   local_b8 = *(undefined8 *)&this->_M_Impl;
-  pAVar8 = Windows::Foundation::AsyncOperationCompletedHandler<Windows::UI::Popups::IUICommand_^>::
+  pAVar7 = Windows::Foundation::AsyncOperationCompletedHandler<Windows::UI::Popups::IUICommand_^>::
            AsyncOperationCompletedHandler<Windows::UI::Popups::IUICommand__><<lambda_a8fe06598148cf6ce6f408065f84a5c5>_>
                      (local_68,&local_b8,2,0);
-  iVar6 = (**(code **)(*(longlong *)param_1 + 0x30))(param_1,pAVar8);
-  if (iVar6 < 0) {
+  __hrArg = (**(code **)(*(longlong *)_Param + 0x30))(_Param,pAVar7);
+  if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar6);
+    __abi_WinRTraiseException(__hrArg);
   }
-  if (pAVar8 != (AsyncOperationCompletedHandler<Windows::UI::Popups::IUICommand__> *)0x0) {
-    (**(code **)(pAVar8->_padding_ + 0x10))(pAVar8);
+  if (pAVar7 != (AsyncOperationCompletedHandler<Windows::UI::Popups::IUICommand__> *)0x0) {
+    (**(code **)(pAVar7->_padding_ + 0x10))(pAVar7);
   }
   Concurrency::details::_Task_impl<Windows::UI::Popups::IUICommand_^>::_SetUnwrappedAsyncOp
-            (*(_Task_impl<Windows::UI::Popups::IUICommand__> **)&this->_M_Impl,param_1);
-  (**(code **)(*(longlong *)param_1 + 0x10))(param_1);
+            (*(_Task_impl<Windows::UI::Popups::IUICommand__> **)&this->_M_Impl,_Param);
+  (**(code **)(*(longlong *)_Param + 0x10))(_Param);
   return this;
 }
 
@@ -2991,8 +2997,8 @@ then<<lambda_8786b2b242fd80c14feae34ffe240821>_>
   longlong lVar4;
   undefined8 uVar5;
   shared_ptr<Concurrency::scheduler_interface> *psVar6;
-  void *pvVar7;
-  ulonglong uVar8;
+  void *ptr;
+  ulonglong size;
   undefined1 auStack_1b8 [32];
   forward_iterator_tag local_198;
   <unnamed_type__M_context> local_190;
@@ -3099,17 +3105,17 @@ then<<lambda_8786b2b242fd80c14feae34ffe240821>_>
       local_40 = (longlong *)0x0;
     }
     if (local_a0 != (void *)0x0) {
-      uVar8 = (local_98._8_8_ - (longlong)local_a0 >> 3) * 8;
-      pvVar7 = local_a0;
-      if (0xfff < uVar8) {
-        uVar8 = uVar8 + 0x27;
-        pvVar7 = *(void **)((longlong)local_a0 + -8);
-        if (0x1f < (ulonglong)((longlong)local_a0 + (-8 - (longlong)pvVar7))) {
+      size = (local_98._8_8_ - (longlong)local_a0 >> 3) * 8;
+      ptr = local_a0;
+      if (0xfff < size) {
+        size = size + 0x27;
+        ptr = *(void **)((longlong)local_a0 + -8);
+        if (0x1f < (ulonglong)((longlong)local_a0 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar7,uVar8);
+      ::operator_delete(ptr,size);
       local_a0 = (void *)0x0;
       local_98 = (undefined1  [16])0x0;
     }
@@ -3211,15 +3217,15 @@ void __thiscall
 Concurrency::task<Windows::UI::Popups::IUICommand_^>::
 _ContinuationTaskHandle<Windows::UI::Popups::IUICommand_^,void,std::function<void___cdecl(Windows::UI::Popups::IUICommand_^)>,std::integral_constant<bool,0>,Concurrency::details::_TypeSelectorNoAsync>
 ::_Continue(_ContinuationTaskHandle<Windows::UI::Popups::IUICommand__,void,std::function<void___cdecl(Windows::UI::Popups::IUICommand__)>,std::integral_constant<bool,0>,Concurrency::details::_TypeSelectorNoAsync>
-            *this,integral_constant<bool,0> param_1,_TypeSelectorNoAsync param_2)
+            *this,integral_constant<bool,0> __formal,_TypeSelectorNoAsync __formal_2)
 
 {
   _Task_impl<unsigned_char> *this_00;
   undefined8 *puVar1;
-  uchar uVar2;
-  IUICommand *pIVar3;
-  longlong *plVar4;
-  longlong lVar5;
+  uchar _Result;
+  IUICommand *pIVar2;
+  longlong *plVar3;
+  longlong lVar4;
   _TaskEventLogger *this_01;
   undefined1 auStack_148 [32];
   IUICommand *local_128;
@@ -3238,21 +3244,21 @@ _ContinuationTaskHandle<Windows::UI::Popups::IUICommand_^,void,std::function<voi
   local_d0 = 0xfffffffffffffffe;
   local_38 = __security_cookie ^ (ulonglong)auStack_148;
   this_00 = (_Task_impl<unsigned_char> *)this->_padding_;
-  pIVar3 = Platform::Agile<Windows::UI::Popups::IUICommand_^,1>::Get
+  pIVar2 = Platform::Agile<Windows::UI::Popups::IUICommand_^,1>::Get
                      ((Agile<Windows::UI::Popups::IUICommand__,1> *)
                       (*(longlong *)&this->_M_ancestorTaskImpl + 0x170));
-  if (pIVar3 != (IUICommand *)0x0) {
-    local_128 = pIVar3;
-    (**(code **)((longlong)*pIVar3 + 8))(pIVar3);
-    (**(code **)((longlong)*pIVar3 + 0x10))(pIVar3);
-    local_128 = pIVar3;
-    (**(code **)((longlong)*pIVar3 + 8))(pIVar3);
-    (**(code **)((longlong)*pIVar3 + 0x10))(pIVar3);
+  if (pIVar2 != (IUICommand *)0x0) {
+    local_128 = pIVar2;
+    (**(code **)((longlong)*pIVar2 + 8))(pIVar2);
+    (**(code **)((longlong)*pIVar2 + 0x10))(pIVar2);
+    local_128 = pIVar2;
+    (**(code **)((longlong)*pIVar2 + 8))(pIVar2);
+    (**(code **)((longlong)*pIVar2 + 0x10))(pIVar2);
   }
   local_128 = local_c0;
   local_88 = (IUICommand *)0x0;
   puVar1 = *(undefined8 **)&(this->_M_function).field_0x38;
-  local_c8 = pIVar3;
+  local_c8 = pIVar2;
   if (puVar1 != (undefined8 *)0x0) {
     local_88 = (IUICommand *)(**(code **)*puVar1)(puVar1,local_c0);
   }
@@ -3264,18 +3270,18 @@ _ContinuationTaskHandle<Windows::UI::Popups::IUICommand_^,void,std::function<voi
   }
   local_120 = local_110;
   local_40 = (longlong *)0x0;
-  plVar4 = ::operator_new(0x48);
-  *plVar4 = (longlong)
+  plVar3 = ::operator_new(0x48);
+  *plVar3 = (longlong)
             &std::
              _Func_impl_no_alloc<<lambda_25e5837a2cc2960ceb596c83cd890901>,unsigned_char,Windows::UI::Popups::IUICommand_^>
              ::_vftable_;
-  local_118 = (_TaskEventLogger *)(plVar4 + 1);
-  plVar4[8] = 0;
+  local_118 = (_TaskEventLogger *)(plVar3 + 1);
+  plVar3[8] = 0;
   if (local_d8 != (longlong *)0x0) {
-    lVar5 = (**(code **)*local_d8)(local_d8,local_118);
-    plVar4[8] = lVar5;
+    lVar4 = (**(code **)*local_d8)(local_d8,local_118);
+    plVar3[8] = lVar4;
   }
-  local_40 = plVar4;
+  local_40 = plVar3;
   if (local_d8 != (longlong *)0x0) {
     (**(code **)(*local_d8 + 0x20))
               (local_d8,CONCAT71((int7)((ulonglong)local_110 >> 8),local_d8 != local_110));
@@ -3289,20 +3295,20 @@ _ContinuationTaskHandle<Windows::UI::Popups::IUICommand_^,void,std::function<voi
   this_01 = (_TaskEventLogger *)(this->_padding_ + 0x160);
   local_118 = this_01;
   Concurrency::details::_TaskEventLogger::_LogWorkItemStarted(this_01);
-  if (pIVar3 != (IUICommand *)0x0) {
-    local_128 = pIVar3;
-    (**(code **)((longlong)*pIVar3 + 8))(pIVar3);
+  if (pIVar2 != (IUICommand *)0x0) {
+    local_128 = pIVar2;
+    (**(code **)((longlong)*pIVar2 + 8))(pIVar2);
   }
-  local_128 = pIVar3;
-  uVar2 = (**(code **)(*plVar4 + 0x10))(plVar4,&local_128);
+  local_128 = pIVar2;
+  _Result = (**(code **)(*plVar3 + 0x10))(plVar3,&local_128);
   if (local_128 != (IUICommand *)0x0) {
     (**(code **)((longlong)*local_128 + 0x10))();
   }
   Concurrency::details::_TaskEventLogger::_LogWorkItemCompleted(this_01);
-  Concurrency::details::_Task_impl<unsigned_char>::_FinalizeAndRunContinuations(this_00,uVar2);
-  (**(code **)(*plVar4 + 0x20))(plVar4,plVar4 != local_78);
-  if (pIVar3 != (IUICommand *)0x0) {
-    (**(code **)((longlong)*pIVar3 + 0x10))(pIVar3);
+  Concurrency::details::_Task_impl<unsigned_char>::_FinalizeAndRunContinuations(this_00,_Result);
+  (**(code **)(*plVar3 + 0x20))(plVar3,plVar3 != local_78);
+  if (pIVar2 != (IUICommand *)0x0) {
+    (**(code **)((longlong)*pIVar2 + 0x10))(pIVar2);
   }
   return;
 }
@@ -3326,15 +3332,15 @@ _ThenImpl<Windows::UI::Popups::IUICommand__,std::function<void___cdecl(Windows::
   char cVar5;
   _TaskInliningMode _Var6;
   longlong lVar7;
-  _CancellationTokenState *p_Var8;
+  _CancellationTokenState *_Ct;
   _Task_impl_base *this_01;
-  task_continuation_context *ptVar9;
-  undefined8 *puVar10;
-  undefined7 uVar11;
-  bool bVar12;
-  longlong *plVar13;
+  task_continuation_context *ptVar8;
+  undefined8 *puVar9;
+  undefined7 uVar10;
+  bool bVar11;
+  longlong *plVar12;
+  _ContinuationTaskHandleBase *p_Var13;
   _ContinuationTaskHandleBase *p_Var14;
-  _ContinuationTaskHandleBase *p_Var15;
   vector<void_*,std::allocator<void_*>_> *this_02;
   forward_iterator_tag local_res10;
   undefined1 local_60 [16];
@@ -3346,44 +3352,44 @@ _ThenImpl<Windows::UI::Popups::IUICommand__,std::function<void___cdecl(Windows::
   *(undefined8 *)&(__return_storage_ptr__->_M_unitTask)._M_Impl = 0;
   *(undefined8 *)&(__return_storage_ptr__->_M_unitTask)._M_Impl.field_0x8 = 0;
   lVar7 = *(longlong *)&(param_2->_Scheduler)._M_sharedScheduler.field_0x8;
-  plVar13 = (longlong *)0x0;
+  plVar12 = (longlong *)0x0;
   if (lVar7 != 0) {
     LOCK();
     piVar1 = (int *)(lVar7 + 8);
     *piVar1 = *piVar1 + 1;
     UNLOCK();
-    plVar13 = *(longlong **)&(param_2->_Scheduler)._M_sharedScheduler.field_0x8;
+    plVar12 = *(longlong **)&(param_2->_Scheduler)._M_sharedScheduler.field_0x8;
   }
   local_60._0_8_ = *(undefined8 *)&(param_2->_Scheduler)._M_sharedScheduler;
   local_50 = (param_2->_Scheduler)._M_scheduler;
-  p_Var8 = param_2->_PTokenState;
-  if (plVar13 != (longlong *)0x0) {
+  _Ct = param_2->_PTokenState;
+  if (plVar12 != (longlong *)0x0) {
     LOCK();
-    *(int *)(plVar13 + 1) = (int)plVar13[1] + 1;
+    *(int *)(plVar12 + 1) = (int)plVar12[1] + 1;
     UNLOCK();
   }
-  local_60._8_8_ = plVar13;
+  local_60._8_8_ = plVar12;
   task<unsigned_char>::_CreateImpl
-            (&__return_storage_ptr__->_M_unitTask,p_Var8,(scheduler_ptr *)local_60);
-  if (plVar13 != (longlong *)0x0) {
+            (&__return_storage_ptr__->_M_unitTask,_Ct,(scheduler_ptr *)local_60);
+  if (plVar12 != (longlong *)0x0) {
     LOCK();
-    plVar2 = plVar13 + 1;
+    plVar2 = plVar12 + 1;
     lVar7 = *plVar2;
     *(int *)plVar2 = (int)*plVar2 + -1;
     UNLOCK();
     if ((int)lVar7 == 1) {
-      (**(code **)*plVar13)(plVar13);
+      (**(code **)*plVar12)(plVar12);
       LOCK();
-      piVar1 = (int *)((longlong)plVar13 + 0xc);
+      piVar1 = (int *)((longlong)plVar12 + 0xc);
       iVar4 = *piVar1;
       *piVar1 = *piVar1 + -1;
       UNLOCK();
       if (iVar4 == 1) {
-        (**(code **)(*plVar13 + 8))(plVar13);
+        (**(code **)(*plVar12 + 8))(plVar12);
       }
     }
   }
-  p_Var15 = (_ContinuationTaskHandleBase *)0x0;
+  p_Var14 = (_ContinuationTaskHandleBase *)0x0;
   *(bool *)(*(longlong *)&(__return_storage_ptr__->_M_unitTask)._M_Impl + 0xc) =
        *(char *)(*(longlong *)&this->_M_Impl + 0xc) != '\0';
   *(undefined1 *)(*(longlong *)&(__return_storage_ptr__->_M_unitTask)._M_Impl + 0xd) = 0;
@@ -3398,23 +3404,23 @@ _ThenImpl<Windows::UI::Popups::IUICommand__,std::function<void___cdecl(Windows::
                local_res10);
   }
   this_01 = *(_Task_impl_base **)&this->_M_Impl;
-  p_Var14 = ::operator_new(0x88);
-  if (p_Var14 != (_ContinuationTaskHandleBase *)0x0) {
+  p_Var13 = ::operator_new(0x88);
+  if (p_Var13 != (_ContinuationTaskHandleBase *)0x0) {
     _Var6 = param_2->_InliningMode;
-    ptVar9 = param_2->_PContinuationContext;
-    p_Var14->_M_next = (_ContinuationTaskHandleBase *)0x0;
-    this_00 = &p_Var14->_M_continuationContext;
+    ptVar8 = param_2->_PContinuationContext;
+    p_Var13->_M_next = (_ContinuationTaskHandleBase *)0x0;
+    this_00 = &p_Var13->_M_continuationContext;
     this_00->_padding_ = 1;
-    (p_Var14->_M_continuationContext)._M_RunInline = false;
-    p_Var14->_M_isTaskBasedContinuation = false;
-    p_Var14->_M_inliningMode = _NoInline;
-    p_Var14->_padding_ =
+    (p_Var13->_M_continuationContext)._M_RunInline = false;
+    p_Var13->_M_isTaskBasedContinuation = false;
+    p_Var13->_M_inliningMode = _NoInline;
+    p_Var13->_padding_ =
          (longlong)
          &Concurrency::details::
           _PPLTaskHandle<unsigned_char,Concurrency::task<Windows::UI::Popups::IUICommand_^___ptr64>::_ContinuationTaskHandle<Windows::UI::Popups::IUICommand_^___ptr64,void,std::function<void___cdecl(Windows::UI::Popups::IUICommand_^___ptr64)>,std::integral_constant<bool,0>,Concurrency::details::_TypeSelectorNoAsync>,Concurrency::details::_ContinuationTaskHandleBase>
           ::_vftable_;
-    p_Var14[1]._padding_ = 0;
-    p_Var14[1]._M_next = (_ContinuationTaskHandleBase *)0x0;
+    p_Var13[1]._padding_ = 0;
+    p_Var13[1]._M_next = (_ContinuationTaskHandleBase *)0x0;
     lVar7 = *(longlong *)&(__return_storage_ptr__->_M_unitTask)._M_Impl.field_0x8;
     if (lVar7 != 0) {
       LOCK();
@@ -3422,16 +3428,16 @@ _ThenImpl<Windows::UI::Popups::IUICommand__,std::function<void___cdecl(Windows::
       *piVar1 = *piVar1 + 1;
       UNLOCK();
     }
-    p_Var14[1]._padding_ = *(longlong *)&(__return_storage_ptr__->_M_unitTask)._M_Impl;
-    p_Var14[1]._M_next =
+    p_Var13[1]._padding_ = *(longlong *)&(__return_storage_ptr__->_M_unitTask)._M_Impl;
+    p_Var13[1]._M_next =
          *(_ContinuationTaskHandleBase **)&(__return_storage_ptr__->_M_unitTask)._M_Impl.field_0x8;
-    p_Var14->_padding_ =
+    p_Var13->_padding_ =
          (longlong)
          &task<Windows::UI::Popups::IUICommand_^___ptr64>::
           _ContinuationTaskHandle<Windows::UI::Popups::IUICommand_^___ptr64,void,std::function<void___cdecl(Windows::UI::Popups::IUICommand_^___ptr64)>,std::integral_constant<bool,0>,Concurrency::details::_TypeSelectorNoAsync>
           ::_vftable_;
-    p_Var14[1]._M_continuationContext._padding_ = 0;
-    *(undefined8 *)&p_Var14[1]._M_continuationContext._M_RunInline = 0;
+    p_Var13[1]._M_continuationContext._padding_ = 0;
+    *(undefined8 *)&p_Var13[1]._M_continuationContext._M_RunInline = 0;
     lVar7 = *(longlong *)&(this->_M_Impl).field_0x8;
     if (lVar7 != 0) {
       LOCK();
@@ -3439,33 +3445,33 @@ _ThenImpl<Windows::UI::Popups::IUICommand__,std::function<void___cdecl(Windows::
       *piVar1 = *piVar1 + 1;
       UNLOCK();
     }
-    p_Var14[1]._M_continuationContext._padding_ = *(longlong *)&this->_M_Impl;
-    uVar11 = *(undefined7 *)&(this->_M_Impl).field_0x9;
-    p_Var14[1]._M_continuationContext._M_RunInline = (bool)(this->_M_Impl).field_0x8;
-    *(undefined7 *)&p_Var14[1]._M_continuationContext.field_0x9 = uVar11;
-    p_Var14[3]._M_next = (_ContinuationTaskHandleBase *)0x0;
-    puVar10 = *(undefined8 **)&param_1->field_0x38;
-    if (puVar10 != (undefined8 *)0x0) {
-      p_Var15 = (_ContinuationTaskHandleBase *)
-                (**(code **)*puVar10)(puVar10,&p_Var14[1]._M_isTaskBasedContinuation);
-      p_Var14[3]._M_next = p_Var15;
+    p_Var13[1]._M_continuationContext._padding_ = *(longlong *)&this->_M_Impl;
+    uVar10 = *(undefined7 *)&(this->_M_Impl).field_0x9;
+    p_Var13[1]._M_continuationContext._M_RunInline = (bool)(this->_M_Impl).field_0x8;
+    *(undefined7 *)&p_Var13[1]._M_continuationContext.field_0x9 = uVar10;
+    p_Var13[3]._M_next = (_ContinuationTaskHandleBase *)0x0;
+    puVar9 = *(undefined8 **)&param_1->field_0x38;
+    if (puVar9 != (undefined8 *)0x0) {
+      p_Var14 = (_ContinuationTaskHandleBase *)
+                (**(code **)*puVar9)(puVar9,&p_Var13[1]._M_isTaskBasedContinuation);
+      p_Var13[3]._M_next = p_Var14;
     }
-    p_Var14->_M_isTaskBasedContinuation = false;
-    if (this_00 != ptVar9) {
+    p_Var13->_M_isTaskBasedContinuation = false;
+    if (this_00 != ptVar8) {
       Concurrency::details::_ContextCallback::_Reset((_ContextCallback *)this_00);
       Concurrency::details::_ContextCallback::_Assign
-                ((_ContextCallback *)this_00,(void *)ptVar9->_padding_);
+                ((_ContextCallback *)this_00,(void *)ptVar8->_padding_);
     }
-    (p_Var14->_M_continuationContext)._M_RunInline = ptVar9->_M_RunInline;
+    (p_Var13->_M_continuationContext)._M_RunInline = ptVar8->_M_RunInline;
     cVar5 = *(char *)(*(longlong *)&this->_M_Impl + 0xc);
     if (((this_00->_padding_ == 1) && (this_00->_padding_ = 0, cVar5 != '\0')) &&
-       (bVar12 = Concurrency::details::_ContextCallback::_IsCurrentOriginSTA(), bVar12)) {
+       (bVar11 = Concurrency::details::_ContextCallback::_IsCurrentOriginSTA(), bVar11)) {
       Concurrency::details::_ContextCallback::_Capture((_ContextCallback *)this_00);
     }
-    p_Var14->_M_inliningMode = _Var6;
-    p_Var15 = p_Var14;
+    p_Var13->_M_inliningMode = _Var6;
+    p_Var14 = p_Var13;
   }
-  Concurrency::details::_Task_impl_base::_ScheduleContinuation(this_01,p_Var15);
+  Concurrency::details::_Task_impl_base::_ScheduleContinuation(this_01,p_Var14);
   return __return_storage_ptr__;
 }
 
@@ -3505,38 +3511,39 @@ Concurrency::create_task<Windows::Foundation::IAsyncOperation<Windows::UI::Popup
 
 DispatchedHandler * __thiscall
 Windows::UI::Core::DispatchedHandler::DispatchedHandler<<lambda_0fb4f5ff6f1e73e57153a3de207506cc>_>
-          (DispatchedHandler *this,<lambda_0fb4f5ff6f1e73e57153a3de207506cc> *param_1,
-          CallbackContext param_2,bool param_3)
+          (DispatchedHandler *this,<lambda_0fb4f5ff6f1e73e57153a3de207506cc> *__param0,
+          CallbackContext __param_context,bool __formal)
 
 {
   __abi_CapturePtr *p_Var1;
-  <lambda_0fb4f5ff6f1e73e57153a3de207506cc> *p<Var2;
+  <lambda_0fb4f5ff6f1e73e57153a3de207506cc> *__that;
   undefined1 local_30 [24];
   
   Platform::Delegate::Delegate((Delegate *)&this->_padding_);
   this->_padding_ = (longlong)vftable_for___abi_IUnknown_;
   this->_padding_ = (longlong)vftable_for_Platform__Object_;
   this->_padding_ = (longlong)vftable;
-  (this->__abi_reference_count).__pUnkMarshal = (__abi_IUnknown *)((ulonglong)(param_2 != Any) - 1);
+  (this->__abi_reference_count).__pUnkMarshal =
+       (__abi_IUnknown *)((ulonglong)(__param_context != Any) - 1);
   if (__abi_module != (__abi_Module *)0x0) {
     (**(code **)*__abi_module)();
   }
   p_Var1 = &this->__capture;
   (this->__capture).ptr = (__abi_CaptureBase *)p_Var1;
   if (p_Var1 != (__abi_CapturePtr *)0x0) {
-    p<Var2 = <lambda_0fb4f5ff6f1e73e57153a3de207506cc>::<lambda_0fb4f5ff6f1e73e57153a3de207506cc>
-                       (local_30,param_1);
+    __that = <lambda_0fb4f5ff6f1e73e57153a3de207506cc>::<lambda_0fb4f5ff6f1e73e57153a3de207506cc>
+                       (local_30,__param0);
     p_Var1->smallCapture[0] =
          (char *)&Platform::Details::
                   __abi_FunctorCapture<<lambda_0fb4f5ff6f1e73e57153a3de207506cc>,void>::_vftable_;
     <lambda_0fb4f5ff6f1e73e57153a3de207506cc>::<lambda_0fb4f5ff6f1e73e57153a3de207506cc>
-              ((this->__capture).smallCapture + 1,p<Var2);
-    __Platform_WindowsDeleteString(p<Var2->title);
-    __Platform_WindowsDeleteString(p<Var2->text);
+              ((this->__capture).smallCapture + 1,__that);
+    __Platform_WindowsDeleteString(__that->title);
+    __Platform_WindowsDeleteString(__that->text);
   }
   (this->__capture).ptr = (__abi_CaptureBase *)p_Var1;
-  __Platform_WindowsDeleteString(param_1->title);
-  __Platform_WindowsDeleteString(param_1->text);
+  __Platform_WindowsDeleteString(__param0->title);
+  __Platform_WindowsDeleteString(__param0->text);
   return this;
 }
 
@@ -3647,12 +3654,12 @@ AsyncOperationCompletedHandler<Windows::UI::Popups::IUICommand__><<lambda_a8fe06
 
 MessageDialog * __thiscall
 Windows::UI::Popups::MessageDialog::MessageDialog
-          (MessageDialog *this,String *param_1,String *param_2)
+          (MessageDialog *this,String *__param0,String *__param1)
 
 {
   MessageDialog *pMVar1;
-  long lVar2;
-  int iVar3;
+  long __hrArg;
+  int __hrArg_00;
   MessageDialog *local_res20;
   longlong *local_28;
   undefined8 local_20;
@@ -3671,16 +3678,16 @@ Windows::UI::Popups::MessageDialog::MessageDialog
   local_18.__j = 'A';
   local_18.__k = 0xf2;
   local_28 = (longlong *)0x0;
-  lVar2 = __winRT::__getActivationFactoryByPCWSTR
-                    (L"Windows.UI.Popups.MessageDialog",&local_18,&local_28);
-  if (lVar2 < 0) {
+  __hrArg = __winRT::__getActivationFactoryByPCWSTR
+                      (L"Windows.UI.Popups.MessageDialog",&local_18,&local_28);
+  if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(lVar2);
+    __abi_WinRTraiseException(__hrArg);
   }
   local_res20 = (MessageDialog *)0x0;
-  iVar3 = (**(code **)(*local_28 + 0x38))(local_28,param_1,param_2,&local_res20);
+  __hrArg_00 = (**(code **)(*local_28 + 0x38))(local_28,__param0,__param1,&local_res20);
   pMVar1 = local_res20;
-  if (-1 < iVar3) {
+  if (-1 < __hrArg_00) {
     if (local_res20 != (MessageDialog *)0x0) {
       (**(code **)(*(longlong *)local_res20 + 8))();
     }
@@ -3694,7 +3701,7 @@ Windows::UI::Popups::MessageDialog::MessageDialog
     return pMVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar3);
+  __abi_WinRTraiseException(__hrArg_00);
 }
 
 
@@ -3702,12 +3709,12 @@ Windows::UI::Popups::MessageDialog::MessageDialog
 
 UICommand * __thiscall
 Windows::UI::Popups::UICommand::UICommand
-          (UICommand *this,String *param_1,UICommandInvokedHandler *param_2,Object *param_3)
+          (UICommand *this,String *__param0,UICommandInvokedHandler *__param1,Object *__param2)
 
 {
   UICommand *pUVar1;
-  long lVar2;
-  int iVar3;
+  long __hrArg;
+  int __hrArg_00;
   UICommand *local_38;
   longlong *local_30;
   undefined8 local_28;
@@ -3726,16 +3733,16 @@ Windows::UI::Popups::UICommand::UICommand
   local_20.__j = '%';
   local_20.__k = 0xe8;
   local_30 = (longlong *)0x0;
-  lVar2 = __winRT::__getActivationFactoryByPCWSTR
-                    (L"Windows.UI.Popups.UICommand",&local_20,&local_30);
-  if (lVar2 < 0) {
+  __hrArg = __winRT::__getActivationFactoryByPCWSTR
+                      (L"Windows.UI.Popups.UICommand",&local_20,&local_30);
+  if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(lVar2);
+    __abi_WinRTraiseException(__hrArg);
   }
   local_38 = (UICommand *)0x0;
-  iVar3 = (**(code **)(*local_30 + 0x40))(local_30,param_1,param_2,param_3,&local_38);
+  __hrArg_00 = (**(code **)(*local_30 + 0x40))(local_30,__param0,__param1,__param2,&local_38);
   pUVar1 = local_38;
-  if (-1 < iVar3) {
+  if (-1 < __hrArg_00) {
     if (local_38 != (UICommand *)0x0) {
       (**(code **)(*(longlong *)local_38 + 8))();
     }
@@ -3749,7 +3756,7 @@ Windows::UI::Popups::UICommand::UICommand
     return pUVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar3);
+  __abi_WinRTraiseException(__hrArg_00);
 }
 
 
@@ -4111,17 +4118,17 @@ __abi_FunctorCapture<<lambda_a8fe06598148cf6ce6f408065f84a5c5>,void,Windows::Fou
 
 void __thiscall
 Windows::Foundation::Collections::IVector<Windows::UI::Popups::IUICommand_^>::Append
-          (IVector<Windows::UI::Popups::IUICommand__> *this,IUICommand *param_1)
+          (IVector<Windows::UI::Popups::IUICommand__> *this,IUICommand *__param0)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x68))();
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x68))();
+  if (-1 < __hrArg) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -4132,15 +4139,16 @@ Windows::Foundation::Collections::IVector<Windows::UI::Popups::IUICommand_^>::Ap
 
 UICommand * __thiscall
 Windows::UI::Popups::IUICommandFactory::CreateWithHandlerAndId
-          (IUICommandFactory *this,String *param_1,UICommandInvokedHandler *param_2,Object *param_3)
+          (IUICommandFactory *this,String *__param0,UICommandInvokedHandler *__param1,
+          Object *__param2)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)((longlong)*this + 0x40))();
-  if (iVar1 < 0) {
+  __hrArg = (**(code **)((longlong)*this + 0x40))();
+  if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar1);
+    __abi_WinRTraiseException(__hrArg);
   }
   return (UICommand *)0x0;
 }
@@ -4153,15 +4161,15 @@ Windows::UI::Popups::IUICommandFactory::CreateWithHandlerAndId
 
 MessageDialog * __thiscall
 Windows::UI::Popups::IMessageDialogFactory::CreateWithTitle
-          (IMessageDialogFactory *this,String *param_1,String *param_2)
+          (IMessageDialogFactory *this,String *__param0,String *__param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)((longlong)*this + 0x38))();
-  if (iVar1 < 0) {
+  __hrArg = (**(code **)((longlong)*this + 0x38))();
+  if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar1);
+    __abi_WinRTraiseException(__hrArg);
   }
   return (MessageDialog *)0x0;
 }
@@ -4173,14 +4181,14 @@ void __thiscall
 Windows::ApplicationModel::Core::ICoreApplicationExit::Exit(ICoreApplicationExit *this)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)((longlong)*this + 0x30))();
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)((longlong)*this + 0x30))();
+  if (-1 < __hrArg) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -4192,15 +4200,15 @@ Windows::Foundation::IAsyncOperation<Windows::UI::Popups::IUICommand_^>::GetResu
 
 {
   IUICommand *pIVar1;
-  int iVar2;
+  int __hrArg;
   undefined8 in_R8;
   undefined8 in_R9;
   IUICommand *local_res8 [4];
   
   local_res8[0] = (IUICommand *)0x0;
-  iVar2 = (**(code **)(*(longlong *)this + 0x40))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
+  __hrArg = (**(code **)(*(longlong *)this + 0x40))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
   pIVar1 = local_res8[0];
-  if (-1 < iVar2) {
+  if (-1 < __hrArg) {
     if (local_res8[0] != (IUICommand *)0x0) {
       (**(code **)((longlong)*local_res8[0] + 8))();
     }
@@ -4210,7 +4218,7 @@ Windows::Foundation::IAsyncOperation<Windows::UI::Popups::IUICommand_^>::GetResu
     return pIVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -4255,10 +4263,10 @@ GetWeakReference_adjustor_32__(_Platform__Details__IWeakReferenceSource_ *this)
 void __thiscall
 Windows::Foundation::AsyncOperationCompletedHandler<Windows::UI::Popups::IUICommand_^>::Invoke
           (AsyncOperationCompletedHandler<Windows::UI::Popups::IUICommand__> *this,
-          IAsyncOperation<Windows::UI::Popups::IUICommand__> *param_1,AsyncStatus param_2)
+          IAsyncOperation<Windows::UI::Popups::IUICommand__> *__param0,AsyncStatus __param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
   if ((undefined **)this->_padding_ ==
       &AsyncOperationCompletedHandler<Windows::UI::Popups::IUICommand_^___ptr64>::
@@ -4268,10 +4276,10 @@ Windows::Foundation::AsyncOperationCompletedHandler<Windows::UI::Popups::IUIComm
     (**(code **)((longlong)*(this->__capture).ptr + 8))();
     return;
   }
-  iVar1 = (*(code *)((undefined **)this->_padding_)[3])();
-  if (iVar1 < 0) {
+  __hrArg = (*(code *)((undefined **)this->_padding_)[3])();
+  if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar1);
+    __abi_WinRTraiseException(__hrArg);
   }
   return;
 }
@@ -4282,18 +4290,18 @@ Windows::Foundation::AsyncOperationCompletedHandler<Windows::UI::Popups::IUIComm
 void __thiscall
 Windows::Foundation::AsyncOperationCompletedHandler<Windows::UI::Popups::IUICommand_^>::
 __abi_IDelegate::Invoke
-          (__abi_IDelegate *this,IAsyncOperation<Windows::UI::Popups::IUICommand__> *param_1,
-          AsyncStatus param_2)
+          (__abi_IDelegate *this,IAsyncOperation<Windows::UI::Popups::IUICommand__> *__param0,
+          AsyncStatus __param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x18))();
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x18))();
+  if (-1 < __hrArg) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -4304,15 +4312,15 @@ Windows::UI::Popups::IMessageDialog::ShowAsync(IMessageDialog *this)
 
 {
   IAsyncOperation<Windows::UI::Popups::IUICommand__> *pIVar1;
-  int iVar2;
+  int __hrArg;
   undefined8 in_R8;
   undefined8 in_R9;
   IAsyncOperation<Windows::UI::Popups::IUICommand__> *local_res8 [4];
   
   local_res8[0] = (IAsyncOperation<Windows::UI::Popups::IUICommand__> *)0x0;
-  iVar2 = (**(code **)((longlong)*this + 0x78))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
+  __hrArg = (**(code **)((longlong)*this + 0x78))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
   pIVar1 = local_res8[0];
-  if (-1 < iVar2) {
+  if (-1 < __hrArg) {
     if (local_res8[0] != (IAsyncOperation<Windows::UI::Popups::IUICommand__> *)0x0) {
       (**(code **)(*(longlong *)local_res8[0] + 8))();
     }
@@ -4322,7 +4330,7 @@ Windows::UI::Popups::IMessageDialog::ShowAsync(IMessageDialog *this)
     return pIVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -4347,7 +4355,7 @@ uchar __thiscall
 std::
 _Func_impl_no_alloc<<lambda_25e5837a2cc2960ceb596c83cd890901>,unsigned_char,Windows::UI::Popups::IUICommand_^>
 ::_Do_call(_Func_impl_no_alloc<<lambda_25e5837a2cc2960ceb596c83cd890901>,unsigned_char,Windows::UI::Popups::IUICommand__>
-           *this,IUICommand **param_1)
+           *this,IUICommand **<_Args_0>)
 
 {
   IUICommand *pIVar1;
@@ -4359,7 +4367,7 @@ _Func_impl_no_alloc<<lambda_25e5837a2cc2960ceb596c83cd890901>,unsigned_char,Wind
   undefined8 uVar3;
   
   uVar3 = 0xfffffffffffffffe;
-  pIVar1 = *param_1;
+  pIVar1 = *<_Args_0>;
   if (pIVar1 != (IUICommand *)0x0) {
     local_res8 = pIVar1;
     (**(code **)((longlong)*pIVar1 + 8))(pIVar1);
@@ -4385,10 +4393,10 @@ void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_8786b2b242fd80c14feae34ffe240821>,void,Windows::UI::Popups::IUICommand_^>
 ::_Do_call(_Func_impl_no_alloc<<lambda_8786b2b242fd80c14feae34ffe240821>,void,Windows::UI::Popups::IUICommand__>
-           *this,IUICommand **param_1)
+           *this,IUICommand **<_Args_0>)
 
 {
-  <lambda_8786b2b242fd80c14feae34ffe240821>::operator()(&this->_Callee,*param_1);
+  <lambda_8786b2b242fd80c14feae34ffe240821>::operator()(&this->_Callee,*<_Args_0>);
   return;
 }
 
@@ -4624,8 +4632,8 @@ Platform::Details::CustomBox<int>::[Platform::Object]::__abi_AddRef_adjustor_40_
 
 long __thiscall
 Windows::Foundation::AsyncOperationCompletedHandler<Windows::UI::Popups::IUICommand_^>::
-__abi_GetIids(AsyncOperationCompletedHandler<Windows::UI::Popups::IUICommand__> *this,ulong *param_1
-             ,Guid **param_2)
+__abi_GetIids(AsyncOperationCompletedHandler<Windows::UI::Popups::IUICommand__> *this,
+             ulong *__param0,Guid **__param1)
 
 {
   long lVar1;
@@ -4645,7 +4653,7 @@ __abi_GetIids(AsyncOperationCompletedHandler<Windows::UI::Popups::IUICommand__> 
   local_28.Data4[5] = 'K';
   local_28.Data4[6] = 0x83;
   local_28.Data4[7] = 0xa5;
-  lVar1 = __winRT::__getIids(1,param_1,&local_28,param_2);
+  lVar1 = __winRT::__getIids(1,__param0,&local_28,__param1);
   return lVar1;
 }
 
@@ -4701,7 +4709,7 @@ __abi_GetIids_adjustor_16__
 
 long __thiscall
 Platform::Details::CustomBox<int>::[Platform::Object]::__abi_GetIids
-          (void *this,ulong *param_1,Guid **param_2)
+          (void *this,ulong *__param0,Guid **__param1)
 
 {
   long lVar1;
@@ -4735,7 +4743,7 @@ Platform::Details::CustomBox<int>::[Platform::Object]::__abi_GetIids
   local_28 = 0x38;
   local_20 = 0xc0;
   local_1c = 0x46000000;
-  lVar1 = __winRT::__getIids(3,param_1,&local_48,param_2);
+  lVar1 = __winRT::__getIids(3,__param0,&local_48,__param1);
   return lVar1;
 }
 
@@ -4818,14 +4826,14 @@ long __thiscall
 Windows::Foundation::AsyncOperationCompletedHandler<Windows::UI::Popups::IUICommand_^>::
 __abi_GetRuntimeClassName
           (AsyncOperationCompletedHandler<Windows::UI::Popups::IUICommand__> *this,
-          HSTRING__ **param_1)
+          HSTRING__ **__param0)
 
 {
   long lVar1;
   
   lVar1 = __winRT::__windowsCreateString
                     (L"Windows.Foundation.AsyncOperationCompletedHandler`1<Windows.UI.Popups.IUICommand>"
-                     ,0x51,param_1);
+                     ,0x51,__param0);
   return lVar1;
 }
 
@@ -4880,12 +4888,12 @@ __abi_GetRuntimeClassName_adjustor_16__
 
 long __thiscall
 Platform::Details::CustomBox<int>::[Platform::Object]::__abi_GetRuntimeClassName
-          (void *this,HSTRING__ **param_1)
+          (void *this,HSTRING__ **__param0)
 
 {
   long lVar1;
   
-  lVar1 = __winRT::__windowsCreateString(L"Windows.Foundation.IReference`1<Int32>",0x26,param_1);
+  lVar1 = __winRT::__windowsCreateString(L"Windows.Foundation.IReference`1<Int32>",0x26,__param0);
   return lVar1;
 }
 
@@ -4967,10 +4975,10 @@ Platform::Details::CustomBox<int>::[Platform::Object]::__abi_GetRuntimeClassName
 long __thiscall
 Windows::Foundation::AsyncOperationCompletedHandler<Windows::UI::Popups::IUICommand_^>::
 __abi_GetTrustLevel(AsyncOperationCompletedHandler<Windows::UI::Popups::IUICommand__> *this,
-                   __abi_TrustLevel *param_1)
+                   __abi_TrustLevel *__param0)
 
 {
-  *param_1 = __abi_BaseTrust;
+  *__param0 = __abi_BaseTrust;
   return 0;
 }
 
@@ -5023,10 +5031,10 @@ __abi_GetTrustLevel_adjustor_16__
 
 long __thiscall
 Platform::Details::CustomBox<int>::[Platform::Object]::__abi_GetTrustLevel
-          (void *this,__abi_TrustLevel *param_1)
+          (void *this,__abi_TrustLevel *__param0)
 
 {
-  *param_1 = __abi_BaseTrust;
+  *__param0 = __abi_BaseTrust;
   return 0;
 }
 
@@ -5107,14 +5115,14 @@ Platform::Details::CustomBox<int>::[Platform::Object]::__abi_GetTrustLevel_adjus
 
 long __thiscall
 ___abi_Platform___IBox_H____abi_get_Value__Q__IBox_H_Platform____CustomBox_H_Details_2_UE_AAAJPEAH_Z
-          (void *this,int *param_1)
+          (void *this,int *__abi_returnValue)
 
 {
   int iVar1;
   
-  *param_1 = 0;
+  *__abi_returnValue = 0;
   iVar1 = (**(code **)(*(longlong *)this + 0x38))();
-  *param_1 = iVar1;
+  *__abi_returnValue = iVar1;
   return 0;
 }
 
@@ -5123,7 +5131,7 @@ ___abi_Platform___IBox_H____abi_get_Value__Q__IBox_H_Platform____CustomBox_H_Det
 
 long __thiscall
 Platform::Details::CustomBox<int>::[Platform::Details::IPrintable]::
-__abi_Platform_Details_IPrintable____abi_ToString(void *this,String **param_1)
+__abi_Platform_Details_IPrintable____abi_ToString(void *this,String **__abi_returnValue)
 
 {
   int iVar1;
@@ -5137,7 +5145,7 @@ __abi_Platform_Details_IPrintable____abi_ToString(void *this,String **param_1)
   undefined8 uVar4;
   
   uVar4 = 0xfffffffffffffffe;
-  *param_1 = (String *)0x0;
+  *__abi_returnValue = (String *)0x0;
   pSVar2 = __abi_details::__abi_ObjectToString(this,false);
   pSVar3 = (String *)0x0;
   local_res10 = pSVar2;
@@ -5157,7 +5165,7 @@ __abi_Platform_Details_IPrintable____abi_ToString(void *this,String **param_1)
     __abi_WinRTraiseException(iVar1);
   }
   __Platform_WindowsDeleteString(pSVar3);
-  *param_1 = pSVar2;
+  *__abi_returnValue = pSVar2;
   return 0;
 }
 
@@ -5187,19 +5195,19 @@ __abi_Platform_Details_IPrintable____abi_ToString_adjustor_16__
 long __thiscall
 Platform::Details::CustomBox<int>::[Platform::Details::IWeakReferenceSource]::
 __abi_Platform_Details_IWeakReferenceSource____abi_GetWeakReference
-          (void *this,IWeakReference **param_1)
+          (void *this,IWeakReference **__abi_returnValue)
 
 {
   IWeakReference *pIVar1;
   
-  *param_1 = (IWeakReference *)0x0;
+  *__abi_returnValue = (IWeakReference *)0x0;
   pIVar1 = *(IWeakReference **)((longlong)this + 0x38);
   if (pIVar1 != (IWeakReference *)0x0) {
     (**(code **)(*(longlong *)pIVar1 + 8))(pIVar1);
     (**(code **)(*(longlong *)pIVar1 + 8))(pIVar1);
     (**(code **)(*(longlong *)pIVar1 + 0x10))(pIVar1);
   }
-  *param_1 = pIVar1;
+  *__abi_returnValue = pIVar1;
   return 0;
 }
 
@@ -5229,8 +5237,8 @@ __abi_Platform_Details_IWeakReferenceSource____abi_GetWeakReference_adjustor_32_
 long __thiscall
 Windows::Foundation::AsyncOperationCompletedHandler<Windows::UI::Popups::IUICommand_^>::
 __abi_QueryInterface
-          (AsyncOperationCompletedHandler<Windows::UI::Popups::IUICommand__> *this,Guid *param_1,
-          void **param_2)
+          (AsyncOperationCompletedHandler<Windows::UI::Popups::IUICommand__> *this,Guid *__param0,
+          void **__param1)
 
 {
   long *plVar1;
@@ -5249,32 +5257,32 @@ __abi_QueryInterface
   long lVar14;
   __abi_FTMWeakRefData *this_00;
   
-  if (((((((param_1->__a == 0) &&
-          (iVar2._0_2_ = param_1->__b, iVar2._2_2_ = param_1->__c, iVar2 == 0)) &&
-         (iVar3._0_1_ = param_1->__d, iVar3._1_1_ = param_1->__e, iVar3._2_1_ = param_1->__f,
-         iVar3._3_1_ = param_1->__g, iVar3 == 0xc0)) &&
-        (iVar4._0_1_ = param_1->__h, iVar4._1_1_ = param_1->__i, iVar4._2_1_ = param_1->__j,
-        iVar4._3_1_ = param_1->__k, iVar4 == 0x46000000)) ||
-       (((param_1->__a == 0xdd33fd5b &&
-         (iVar5._0_2_ = param_1->__b, iVar5._2_2_ = param_1->__c, iVar5 == 0x5a44a24d)) &&
-        ((iVar6._0_1_ = param_1->__d, iVar6._1_1_ = param_1->__e, iVar6._2_1_ = param_1->__f,
-         iVar6._3_1_ = param_1->__g, iVar6 == 0x64ddfe91 &&
-         (iVar7._0_1_ = param_1->__h, iVar7._1_1_ = param_1->__i, iVar7._2_1_ = param_1->__j,
-         iVar7._3_1_ = param_1->__k, iVar7 == 0x3017741)))))) ||
+  if (((((((__param0->__a == 0) &&
+          (iVar2._0_2_ = __param0->__b, iVar2._2_2_ = __param0->__c, iVar2 == 0)) &&
+         (iVar3._0_1_ = __param0->__d, iVar3._1_1_ = __param0->__e, iVar3._2_1_ = __param0->__f,
+         iVar3._3_1_ = __param0->__g, iVar3 == 0xc0)) &&
+        (iVar4._0_1_ = __param0->__h, iVar4._1_1_ = __param0->__i, iVar4._2_1_ = __param0->__j,
+        iVar4._3_1_ = __param0->__k, iVar4 == 0x46000000)) ||
+       (((__param0->__a == 0xdd33fd5b &&
+         (iVar5._0_2_ = __param0->__b, iVar5._2_2_ = __param0->__c, iVar5 == 0x5a44a24d)) &&
+        ((iVar6._0_1_ = __param0->__d, iVar6._1_1_ = __param0->__e, iVar6._2_1_ = __param0->__f,
+         iVar6._3_1_ = __param0->__g, iVar6 == 0x64ddfe91 &&
+         (iVar7._0_1_ = __param0->__h, iVar7._1_1_ = __param0->__i, iVar7._2_1_ = __param0->__j,
+         iVar7._3_1_ = __param0->__k, iVar7 == 0x3017741)))))) ||
       ((((this->__abi_reference_count).__pUnkMarshal != (__abi_IUnknown *)0x0 &&
-        (param_1->__a == 0x94ea2b94)) &&
-       ((iVar8._0_2_ = param_1->__b, iVar8._2_2_ = param_1->__c, iVar8 == 0x49e0e9cc &&
-        ((iVar9._0_1_ = param_1->__d, iVar9._1_1_ = param_1->__e, iVar9._2_1_ = param_1->__f,
-         iVar9._3_1_ = param_1->__g, iVar9 == 0x64eeffc0 &&
-         (iVar10._0_1_ = param_1->__h, iVar10._1_1_ = param_1->__i, iVar10._2_1_ = param_1->__j,
-         iVar10._3_1_ = param_1->__k, iVar10 == -0x6fa47036)))))))) ||
-     ((param_1->__a == 0xfcdcf02c &&
-      (((iVar11._0_2_ = param_1->__b, iVar11._2_2_ = param_1->__c, iVar11 == 0x4478e5d8 &&
-        (iVar12._0_1_ = param_1->__d, iVar12._1_1_ = param_1->__e, iVar12._2_1_ = param_1->__f,
-        iVar12._3_1_ = param_1->__g, iVar12 == -0x6fb2a56f)) &&
-       (iVar13._0_1_ = param_1->__h, iVar13._1_1_ = param_1->__i, iVar13._2_1_ = param_1->__j,
-       iVar13._3_1_ = param_1->__k, iVar13 == -0x5a7cb449)))))) {
-    *param_2 = this;
+        (__param0->__a == 0x94ea2b94)) &&
+       ((iVar8._0_2_ = __param0->__b, iVar8._2_2_ = __param0->__c, iVar8 == 0x49e0e9cc &&
+        ((iVar9._0_1_ = __param0->__d, iVar9._1_1_ = __param0->__e, iVar9._2_1_ = __param0->__f,
+         iVar9._3_1_ = __param0->__g, iVar9 == 0x64eeffc0 &&
+         (iVar10._0_1_ = __param0->__h, iVar10._1_1_ = __param0->__i, iVar10._2_1_ = __param0->__j,
+         iVar10._3_1_ = __param0->__k, iVar10 == -0x6fa47036)))))))) ||
+     ((__param0->__a == 0xfcdcf02c &&
+      (((iVar11._0_2_ = __param0->__b, iVar11._2_2_ = __param0->__c, iVar11 == 0x4478e5d8 &&
+        (iVar12._0_1_ = __param0->__d, iVar12._1_1_ = __param0->__e, iVar12._2_1_ = __param0->__f,
+        iVar12._3_1_ = __param0->__g, iVar12 == -0x6fb2a56f)) &&
+       (iVar13._0_1_ = __param0->__h, iVar13._1_1_ = __param0->__i, iVar13._2_1_ = __param0->__j,
+       iVar13._3_1_ = __param0->__k, iVar13 == -0x5a7cb449)))))) {
+    *__param1 = this;
     if (((this->__abi_reference_count).__weakRefSource != (ControlBlock *)0x0) &&
        (-1 < ((this->__abi_reference_count).__weakRefSource)->__strongRefCount)) {
       LOCK();
@@ -5290,7 +5298,7 @@ __abi_QueryInterface
     if ((this->__abi_reference_count).__pUnkMarshal == (__abi_IUnknown *)0x0) {
       this_00 = (__abi_FTMWeakRefData *)0x0;
     }
-    lVar14 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,param_1,param_2);
+    lVar14 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,__param0,__param1);
     if (lVar14 == 0) {
       return 0;
     }
@@ -5347,7 +5355,7 @@ __abi_QueryInterface_adjustor_16__
 
 long __thiscall
 Platform::Details::CustomBox<int>::[Platform::Object]::__abi_QueryInterface
-          (void *this,Guid *param_1,void **param_2)
+          (void *this,Guid *__param0,void **__param1)
 
 {
   int *piVar1;
@@ -5377,32 +5385,32 @@ Platform::Details::CustomBox<int>::[Platform::Object]::__abi_QueryInterface
   void *pvVar25;
   __abi_FTMWeakRefData *this_00;
   
-  uVar2 = param_1->__a;
-  if (((((((uVar2 == 0) && (iVar3._0_2_ = param_1->__b, iVar3._2_2_ = param_1->__c, iVar3 == 0)) &&
-         (iVar4._0_1_ = param_1->__d, iVar4._1_1_ = param_1->__e, iVar4._2_1_ = param_1->__f,
-         iVar4._3_1_ = param_1->__g, iVar4 == 0xc0)) &&
-        (iVar5._0_1_ = param_1->__h, iVar5._1_1_ = param_1->__i, iVar5._2_1_ = param_1->__j,
-        iVar5._3_1_ = param_1->__k, iVar5 == 0x46000000)) ||
+  uVar2 = __param0->__a;
+  if (((((((uVar2 == 0) && (iVar3._0_2_ = __param0->__b, iVar3._2_2_ = __param0->__c, iVar3 == 0))
+         && (iVar4._0_1_ = __param0->__d, iVar4._1_1_ = __param0->__e, iVar4._2_1_ = __param0->__f,
+            iVar4._3_1_ = __param0->__g, iVar4 == 0xc0)) &&
+        (iVar5._0_1_ = __param0->__h, iVar5._1_1_ = __param0->__i, iVar5._2_1_ = __param0->__j,
+        iVar5._3_1_ = __param0->__k, iVar5 == 0x46000000)) ||
        (((uVar2 == 0xaf86e2e0 &&
-         (iVar6._0_2_ = param_1->__b, iVar6._2_2_ = param_1->__c, iVar6 == 0x4c6ab12d)) &&
-        ((iVar7._0_1_ = param_1->__d, iVar7._1_1_ = param_1->__e, iVar7._2_1_ = param_1->__f,
-         iVar7._3_1_ = param_1->__g, iVar7 == -0x5528a564 &&
-         (iVar8._0_1_ = param_1->__h, iVar8._1_1_ = param_1->__i, iVar8._2_1_ = param_1->__j,
-         iVar8._3_1_ = param_1->__k, iVar8 == -0x6fe1ef9b)))))) ||
+         (iVar6._0_2_ = __param0->__b, iVar6._2_2_ = __param0->__c, iVar6 == 0x4c6ab12d)) &&
+        ((iVar7._0_1_ = __param0->__d, iVar7._1_1_ = __param0->__e, iVar7._2_1_ = __param0->__f,
+         iVar7._3_1_ = __param0->__g, iVar7 == -0x5528a564 &&
+         (iVar8._0_1_ = __param0->__h, iVar8._1_1_ = __param0->__i, iVar8._2_1_ = __param0->__j,
+         iVar8._3_1_ = __param0->__k, iVar8 == -0x6fe1ef9b)))))) ||
       (((uVar2 == 0x548cefbd &&
-        (iVar9._0_2_ = param_1->__b, iVar9._2_2_ = param_1->__c, iVar9 == 0x5fa0bc8a)) &&
-       ((iVar10._0_1_ = param_1->__d, iVar10._1_1_ = param_1->__e, iVar10._2_1_ = param_1->__f,
-        iVar10._3_1_ = param_1->__g, iVar10 == 0x7495f28d &&
-        (iVar11._0_1_ = param_1->__h, iVar11._1_1_ = param_1->__i, iVar11._2_1_ = param_1->__j,
-        iVar11._3_1_ = param_1->__k, iVar11 == -0xb7403c0)))))) ||
+        (iVar9._0_2_ = __param0->__b, iVar9._2_2_ = __param0->__c, iVar9 == 0x5fa0bc8a)) &&
+       ((iVar10._0_1_ = __param0->__d, iVar10._1_1_ = __param0->__e, iVar10._2_1_ = __param0->__f,
+        iVar10._3_1_ = __param0->__g, iVar10 == 0x7495f28d &&
+        (iVar11._0_1_ = __param0->__h, iVar11._1_1_ = __param0->__i, iVar11._2_1_ = __param0->__j,
+        iVar11._3_1_ = __param0->__k, iVar11 == -0xb7403c0)))))) ||
      ((((this_00 = (__abi_FTMWeakRefData *)((longlong)this + 0x38),
-        *(longlong *)((longlong)this + 0x40) != 0 && (param_1->__a == 0x94ea2b94)) &&
-       (iVar12._0_2_ = param_1->__b, iVar12._2_2_ = param_1->__c, iVar12 == 0x49e0e9cc)) &&
-      ((iVar13._0_1_ = param_1->__d, iVar13._1_1_ = param_1->__e, iVar13._2_1_ = param_1->__f,
-       iVar13._3_1_ = param_1->__g, iVar13 == 0x64eeffc0 &&
-       (iVar14._0_1_ = param_1->__h, iVar14._1_1_ = param_1->__i, iVar14._2_1_ = param_1->__j,
-       iVar14._3_1_ = param_1->__k, iVar14 == -0x6fa47036)))))) {
-    *param_2 = this;
+        *(longlong *)((longlong)this + 0x40) != 0 && (__param0->__a == 0x94ea2b94)) &&
+       (iVar12._0_2_ = __param0->__b, iVar12._2_2_ = __param0->__c, iVar12 == 0x49e0e9cc)) &&
+      ((iVar13._0_1_ = __param0->__d, iVar13._1_1_ = __param0->__e, iVar13._2_1_ = __param0->__f,
+       iVar13._3_1_ = __param0->__g, iVar13 == 0x64eeffc0 &&
+       (iVar14._0_1_ = __param0->__h, iVar14._1_1_ = __param0->__i, iVar14._2_1_ = __param0->__j,
+       iVar14._3_1_ = __param0->__k, iVar14 == -0x6fa47036)))))) {
+    *__param1 = this;
     if ((*(longlong *)((longlong)this + 0x38) != 0) &&
        (-1 < *(int *)(*(longlong *)((longlong)this + 0x38) + 0xc))) {
       LOCK();
@@ -5413,38 +5421,38 @@ Platform::Details::CustomBox<int>::[Platform::Object]::__abi_QueryInterface
     }
   }
   else {
-    uVar2 = param_1->__a;
+    uVar2 = __param0->__a;
     if (((uVar2 != 0x4bd682dd) ||
-        (iVar15._0_2_ = param_1->__b, iVar15._2_2_ = param_1->__c, iVar15 != 0x40e97554)) ||
-       ((iVar16._0_1_ = param_1->__d, iVar16._1_1_ = param_1->__e, iVar16._2_1_ = param_1->__f,
-        iVar16._3_1_ = param_1->__g, iVar16 != 0x65829b9a ||
-        (iVar17._0_1_ = param_1->__h, iVar17._1_1_ = param_1->__i, iVar17._2_1_ = param_1->__j,
-        iVar17._3_1_ = param_1->__k, iVar17 != 0x627ede4e)))) {
+        (iVar15._0_2_ = __param0->__b, iVar15._2_2_ = __param0->__c, iVar15 != 0x40e97554)) ||
+       ((iVar16._0_1_ = __param0->__d, iVar16._1_1_ = __param0->__e, iVar16._2_1_ = __param0->__f,
+        iVar16._3_1_ = __param0->__g, iVar16 != 0x65829b9a ||
+        (iVar17._0_1_ = __param0->__h, iVar17._1_1_ = __param0->__i, iVar17._2_1_ = __param0->__j,
+        iVar17._3_1_ = __param0->__k, iVar17 != 0x627ede4e)))) {
       if ((((uVar2 == 0xde0cbaeb) &&
-           (iVar18._0_2_ = param_1->__b, iVar18._2_2_ = param_1->__c, iVar18 == 0x4a458065)) &&
-          (iVar19._0_1_ = param_1->__d, iVar19._1_1_ = param_1->__e, iVar19._2_1_ = param_1->__f,
-          iVar19._3_1_ = param_1->__g, iVar19 == -0x2b364e6a)) &&
-         (iVar20._0_1_ = param_1->__h, iVar20._1_1_ = param_1->__i, iVar20._2_1_ = param_1->__j,
-         iVar20._3_1_ = param_1->__k, iVar20 == -0x4c4506bd)) {
+           (iVar18._0_2_ = __param0->__b, iVar18._2_2_ = __param0->__c, iVar18 == 0x4a458065)) &&
+          (iVar19._0_1_ = __param0->__d, iVar19._1_1_ = __param0->__e, iVar19._2_1_ = __param0->__f,
+          iVar19._3_1_ = __param0->__g, iVar19 == -0x2b364e6a)) &&
+         (iVar20._0_1_ = __param0->__h, iVar20._1_1_ = __param0->__i, iVar20._2_1_ = __param0->__j,
+         iVar20._3_1_ = __param0->__k, iVar20 == -0x4c4506bd)) {
         pvVar25 = (void *)((longlong)this + 0x10);
         if (this == (void *)0x0) {
           pvVar25 = (void *)0x0;
         }
-        *param_2 = pvVar25;
+        *__param1 = pvVar25;
         __abi_FTMWeakRefData::Increment(this_00);
         return 0;
       }
       if (((uVar2 == 0x38) &&
-          (iVar21._0_2_ = param_1->__b, iVar21._2_2_ = param_1->__c, iVar21 == 0)) &&
-         ((iVar22._0_1_ = param_1->__d, iVar22._1_1_ = param_1->__e, iVar22._2_1_ = param_1->__f,
-          iVar22._3_1_ = param_1->__g, iVar22 == 0xc0 &&
-          (iVar23._0_1_ = param_1->__h, iVar23._1_1_ = param_1->__i, iVar23._2_1_ = param_1->__j,
-          iVar23._3_1_ = param_1->__k, iVar23 == 0x46000000)))) {
+          (iVar21._0_2_ = __param0->__b, iVar21._2_2_ = __param0->__c, iVar21 == 0)) &&
+         ((iVar22._0_1_ = __param0->__d, iVar22._1_1_ = __param0->__e, iVar22._2_1_ = __param0->__f,
+          iVar22._3_1_ = __param0->__g, iVar22 == 0xc0 &&
+          (iVar23._0_1_ = __param0->__h, iVar23._1_1_ = __param0->__i, iVar23._2_1_ = __param0->__j,
+          iVar23._3_1_ = __param0->__k, iVar23 == 0x46000000)))) {
         pvVar25 = (void *)((longlong)this + 0x20);
         if (this == (void *)0x0) {
           pvVar25 = (void *)0x0;
         }
-        *param_2 = pvVar25;
+        *__param1 = pvVar25;
         __abi_FTMWeakRefData::Increment(this_00);
         return 0;
       }
@@ -5452,7 +5460,7 @@ Platform::Details::CustomBox<int>::[Platform::Object]::__abi_QueryInterface
         if (*(longlong *)((longlong)this + 0x40) == 0) {
           this_00 = (__abi_FTMWeakRefData *)0x0;
         }
-        lVar24 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,param_1,param_2);
+        lVar24 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,__param0,__param1);
         if (lVar24 == 0) {
           return 0;
         }
@@ -5463,7 +5471,7 @@ Platform::Details::CustomBox<int>::[Platform::Object]::__abi_QueryInterface
     if (this == (void *)0x0) {
       pvVar25 = (void *)0x0;
     }
-    *param_2 = pvVar25;
+    *__param1 = pvVar25;
     __abi_FTMWeakRefData::Increment(this_00);
   }
   return 0;
@@ -5770,11 +5778,11 @@ Platform::Details::CustomBox<int>::[Platform::Object]::__abi_Release_adjustor_40
 
 long __thiscall
 ___abi_Windows_Foundation___AsyncOperationCompletedHandler_PE_AAUIUICommand_Popups_UI_Windows_____abi_IDelegate____abi_Invoke__Q__abi_IDelegate___AsyncOperationCompletedHandler_PE_AAUIUICommand_Popups_UI_Windows___Foundation_Windows__234_UE_AAAJPE_AAU__IAsyncOperation_PE_AAUIUICommand_Popups_UI_Windows___34_W4AsyncStatus_34__Z
-          (void *this,IAsyncOperation<Windows::UI::Popups::IUICommand__> *param_1,
-          AsyncStatus param_2)
+          (void *this,IAsyncOperation<Windows::UI::Popups::IUICommand__> *__param0,
+          AsyncStatus __param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
   if (*(undefined ***)this ==
       &Windows::Foundation::
@@ -5783,10 +5791,10 @@ ___abi_Windows_Foundation___AsyncOperationCompletedHandler_PE_AAUIUICommand_Popu
     (**(code **)(**(longlong **)((longlong)this + 0x128) + 8))();
   }
   else {
-    iVar1 = (*(code *)(*(undefined ***)this)[3])();
-    if (iVar1 < 0) {
+    __hrArg = (*(code *)(*(undefined ***)this)[3])();
+    if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar1);
+      __abi_WinRTraiseException(__hrArg);
     }
   }
   return 0;
@@ -5800,15 +5808,15 @@ Windows::UI::Popups::IMessageDialog::Commands::get(void *this)
 
 {
   IVector<Windows::UI::Popups::IUICommand__> *pIVar1;
-  int iVar2;
+  int __hrArg;
   undefined8 in_R8;
   undefined8 in_R9;
   IVector<Windows::UI::Popups::IUICommand__> *local_res8 [4];
   
   local_res8[0] = (IVector<Windows::UI::Popups::IUICommand__> *)0x0;
-  iVar2 = (**(code **)(*(longlong *)this + 0x40))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
+  __hrArg = (**(code **)(*(longlong *)this + 0x40))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
   pIVar1 = local_res8[0];
-  if (-1 < iVar2) {
+  if (-1 < __hrArg) {
     if (local_res8[0] != (IVector<Windows::UI::Popups::IUICommand__> *)0x0) {
       (**(code **)(*(longlong *)local_res8[0] + 8))();
     }
@@ -5818,7 +5826,7 @@ Windows::UI::Popups::IMessageDialog::Commands::get(void *this)
     return pIVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -5858,15 +5866,15 @@ PackageId * __thiscall Windows::ApplicationModel::IPackage::Id::get(void *this)
 
 {
   PackageId *pPVar1;
-  int iVar2;
+  int __hrArg;
   undefined8 in_R8;
   undefined8 in_R9;
   PackageId *local_res8 [4];
   
   local_res8[0] = (PackageId *)0x0;
-  iVar2 = (**(code **)(*(longlong *)this + 0x30))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
+  __hrArg = (**(code **)(*(longlong *)this + 0x30))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
   pPVar1 = local_res8[0];
-  if (-1 < iVar2) {
+  if (-1 < __hrArg) {
     if (local_res8[0] != (PackageId *)0x0) {
       (**(code **)(*(longlong *)local_res8[0] + 8))();
     }
@@ -5876,7 +5884,7 @@ PackageId * __thiscall Windows::ApplicationModel::IPackage::Id::get(void *this)
     return pPVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -5886,15 +5894,15 @@ StorageFolder * __thiscall Windows::ApplicationModel::IPackage::InstalledLocatio
 
 {
   StorageFolder *pSVar1;
-  int iVar2;
+  int __hrArg;
   undefined8 in_R8;
   undefined8 in_R9;
   StorageFolder *local_res8 [4];
   
   local_res8[0] = (StorageFolder *)0x0;
-  iVar2 = (**(code **)(*(longlong *)this + 0x38))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
+  __hrArg = (**(code **)(*(longlong *)this + 0x38))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
   pSVar1 = local_res8[0];
-  if (-1 < iVar2) {
+  if (-1 < __hrArg) {
     if (local_res8[0] != (StorageFolder *)0x0) {
       (**(code **)(*(longlong *)local_res8[0] + 8))();
     }
@@ -5904,7 +5912,7 @@ StorageFolder * __thiscall Windows::ApplicationModel::IPackage::InstalledLocatio
     return pSVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -6003,16 +6011,16 @@ String * __thiscall Windows::ApplicationModel::IPackageId::PublisherId::get(void
 PackageVersion __thiscall Windows::ApplicationModel::IPackageId::Version::get(void *this)
 
 {
-  int iVar1;
+  int __hrArg;
   PackageVersion in_RDX;
   
   *(undefined8 *)in_RDX = 0;
-  iVar1 = (**(code **)(*(longlong *)this + 0x38))();
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x38))();
+  if (-1 < __hrArg) {
     return in_RDX;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -6020,17 +6028,17 @@ PackageVersion __thiscall Windows::ApplicationModel::IPackageId::Version::get(vo
 
 void __thiscall
 Windows::Foundation::IAsyncOperation<Windows::UI::Popups::IUICommand_^>::Completed::set
-          (void *this,AsyncOperationCompletedHandler<Windows::UI::Popups::IUICommand__> *param_1)
+          (void *this,AsyncOperationCompletedHandler<Windows::UI::Popups::IUICommand__> *__param0)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x30))();
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x30))();
+  if (-1 < __hrArg) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 

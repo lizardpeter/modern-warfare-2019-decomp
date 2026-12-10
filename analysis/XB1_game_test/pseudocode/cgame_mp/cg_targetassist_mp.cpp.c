@@ -5,15 +5,15 @@
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 CgTargetAssistMP * __thiscall
-CgTargetAssistMP::CgTargetAssistMP(CgTargetAssistMP *this,LocalClientNum_t param_1)
+CgTargetAssistMP::CgTargetAssistMP(CgTargetAssistMP *this,LocalClientNum_t localClientNum)
 
 {
-  *(LocalClientNum_t *)&this->_padding_ = param_1;
+  *(LocalClientNum_t *)&this->_padding_ = localClientNum;
   this->_padding_ = (longlong)&BgTargetAssist::_vftable_;
   *(undefined4 *)&this->_padding_ = 0;
   this->_padding_ = (longlong)&_vftable_;
   memset(this->m_targetInfo,0,0x960);
-  this->m_localClientNum = param_1;
+  this->m_localClientNum = localClientNum;
   return this;
 }
 
@@ -97,92 +97,92 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 
 void __thiscall
-CgTargetAssistMP::EvaluatePotentialTargetEntity(CgTargetAssistMP *this,centity_t *param_1)
+CgTargetAssistMP::EvaluatePotentialTargetEntity(CgTargetAssistMP *this,centity_t *cent)
 
 {
-  entityState_t *peVar1;
-  LocalClientNum_t LVar2;
-  bool bVar3;
-  team_t tVar4;
-  uint uVar5;
-  CgHandler *pCVar6;
-  cg_t *pcVar7;
-  characterInfo_t *pcVar8;
-  CgVehicleSystem *pCVar9;
-  centity_t *pcVar10;
+  entityState_t *es;
+  LocalClientNum_t localClientNum;
+  bool bVar1;
+  team_t val;
+  uint uVar2;
+  CgHandler *pCVar3;
+  cg_t *cgGlobals;
+  characterInfo_t *pcVar4;
+  CgVehicleSystem *pCVar5;
+  centity_t *pcVar6;
   TargetInfo local_res10 [2];
   team_t local_res18 [16];
   
-  if (param_1 == (centity_t *)0x0) {
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_targetassist_mp.cpp",0x2e
                        ,ASSERT_TYPE_ASSERT,"(cent)","%s");
   }
-  if ((param_1->flags & 1) == 0) {
+  if ((cent->flags & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_targetassist_mp.cpp",0x2f
                        ,ASSERT_TYPE_ASSERT,"(CENextValid( cent ))","%s");
   }
-  bVar3 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-          ::TestFlagInternal(&(param_1->nextState).lerp,ACTIVE,0x11);
-  if (!bVar3) {
-    peVar1 = &param_1->nextState;
-    bVar3 = BgTargetAssist::IsEntityPotentialTarget((BgTargetAssist *)this,peVar1);
-    if (bVar3) {
-      bVar3 = BG_IsPlayerOrAgentEntity(peVar1);
-      local_res10[0].entNum = peVar1->number;
-      LVar2 = this->m_localClientNum;
-      if (bVar3) {
+  bVar1 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
+          ::TestFlagInternal(&(cent->nextState).lerp,ACTIVE,0x11);
+  if (!bVar1) {
+    es = &cent->nextState;
+    bVar1 = BgTargetAssist::IsEntityPotentialTarget((BgTargetAssist *)this,es);
+    if (bVar1) {
+      bVar1 = BG_IsPlayerOrAgentEntity(es);
+      local_res10[0].entNum = es->number;
+      localClientNum = this->m_localClientNum;
+      if (bVar1) {
         local_res18[0] = TEAM_BAD;
         local_res18[1] = TEAM_BAD;
         local_res18[2] = TEAM_BAD;
         local_res18[3] = TEAM_BAD;
-        pCVar6 = CgHandler::getHandler(LVar2);
-        CgHandler::GetPlayerTeam(pCVar6,(int)local_res10[0].entNum,local_res18);
+        pCVar3 = CgHandler::getHandler(localClientNum);
+        CgHandler::GetPlayerTeam(pCVar3,(int)local_res10[0].entNum,local_res18);
         local_res10[0].teamIndex = truncate_cast<short,enum_team_t>((team_t)local_res18._0_4_);
-        pcVar7 = CG_GetLocalClientGlobals(this->m_localClientNum);
-        pcVar8 = CG_GetCharacterInfo(pcVar7,(param_1->nextState).clientNum);
-        uVar5 = BG_GetPerkNetworkPriorityIndex(0xb);
-        if (-1 < (int)uVar5) {
-          if (0x3f < uVar5) {
+        cgGlobals = CG_GetLocalClientGlobals(this->m_localClientNum);
+        pcVar4 = CG_GetCharacterInfo(cgGlobals,(cent->nextState).clientNum);
+        uVar2 = BG_GetPerkNetworkPriorityIndex(0xb);
+        if (-1 < (int)uVar2) {
+          if (0x3f < uVar2) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                                ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                "pos < impl()->getBitCount()\n\t%i, %i");
           }
-          if (((pcVar8->perks).array[uVar5 >> 5] & 0x80000000U >> ((byte)uVar5 & 0x1f)) != 0) {
+          if (((pcVar4->perks).array[uVar2 >> 5] & 0x80000000U >> ((byte)uVar2 & 0x1f)) != 0) {
             return;
           }
         }
       }
       else {
-        if ((param_1->nextState).eType == ET_VEHICLE) {
-          pCVar9 = CgVehicleSystem::GetVehicleSystem(LVar2);
-          if (pCVar9 == (CgVehicleSystem *)0x0) {
+        if ((cent->nextState).eType == ET_VEHICLE) {
+          pCVar5 = CgVehicleSystem::GetVehicleSystem(localClientNum);
+          if (pCVar5 == (CgVehicleSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_targetassist_mp.cpp"
                                ,0x5c,ASSERT_TYPE_ASSERT,"(vehicleSystem)","%s");
           }
-          tVar4 = (**(code **)(pCVar9->_padding_ + 0x58))(pCVar9,peVar1);
+          val = (**(code **)(pCVar5->_padding_ + 0x58))(pCVar5,es);
         }
         else {
-          pcVar10 = CG_GetEntity(LVar2,(int)(param_1->nextState).otherEntityNum);
-          if ((pcVar10->flags & 1) == 0) {
+          pcVar6 = CG_GetEntity(localClientNum,(int)(cent->nextState).otherEntityNum);
+          if ((pcVar6->flags & 1) == 0) {
             return;
           }
-          bVar3 = BG_IsPlayerOrAgentEntity(&pcVar10->nextState);
-          if (!bVar3) {
+          bVar1 = BG_IsPlayerOrAgentEntity(&pcVar6->nextState);
+          if (!bVar1) {
             return;
           }
           local_res18[0] = TEAM_BAD;
           local_res18[1] = TEAM_BAD;
           local_res18[2] = TEAM_BAD;
           local_res18[3] = TEAM_BAD;
-          pCVar6 = CgHandler::getHandler(this->m_localClientNum);
-          CgHandler::GetPlayerTeam(pCVar6,(int)(pcVar10->nextState).number,local_res18);
-          tVar4 = (team_t)local_res18._0_4_;
+          pCVar3 = CgHandler::getHandler(this->m_localClientNum);
+          CgHandler::GetPlayerTeam(pCVar3,(int)(pcVar6->nextState).number,local_res18);
+          val = (team_t)local_res18._0_4_;
         }
-        local_res10[0].teamIndex = truncate_cast<short,enum_team_t>(tVar4);
+        local_res10[0].teamIndex = truncate_cast<short,enum_team_t>(val);
       }
       BgTargetAssist::AddTarget((BgTargetAssist *)this,local_res10);
     }
@@ -213,7 +213,7 @@ void __thiscall CgTargetAssist::~CgTargetAssist(CgTargetAssist *this)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 
-team_t __thiscall CgTargetAssistMP::GetPlayerTeam(CgTargetAssistMP *this,short param_1)
+team_t __thiscall CgTargetAssistMP::GetPlayerTeam(CgTargetAssistMP *this,short entNum)
 
 {
   team_t tVar1;
@@ -222,7 +222,7 @@ team_t __thiscall CgTargetAssistMP::GetPlayerTeam(CgTargetAssistMP *this,short p
   CgHandler *this_00;
   team_t local_res10 [8];
   
-  pcVar2 = CG_GetEntity(this->m_localClientNum,(int)param_1);
+  pcVar2 = CG_GetEntity(this->m_localClientNum,(int)entNum);
   if (((pcVar2->flags & 1) != 0) && ((pcVar2->nextState).eType == ET_VEHICLE)) {
     pCVar3 = CgVehicleSystem::GetVehicleSystem(this->m_localClientNum);
     if (pCVar3 == (CgVehicleSystem *)0x0) {
@@ -236,7 +236,7 @@ team_t __thiscall CgTargetAssistMP::GetPlayerTeam(CgTargetAssistMP *this,short p
     return tVar1;
   }
   this_00 = CgHandler::getHandler(this->m_localClientNum);
-  CgHandler::GetPlayerTeam(this_00,(int)param_1,local_res10);
+  CgHandler::GetPlayerTeam(this_00,(int)entNum,local_res10);
   return local_res10[0];
 }
 

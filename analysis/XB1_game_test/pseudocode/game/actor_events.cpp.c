@@ -16,44 +16,44 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 1411B86B0  Actor_EventDefaultRadiusSqrd  (game/actor_events.cpp:90)
 
-float __cdecl Actor_EventDefaultRadiusSqrd(ai_event_t param_1)
+float __cdecl Actor_EventDefaultRadiusSqrd(ai_event_t eType)
 
 {
   float fVar1;
   
-  if (g_ai_event_info[param_1].defaultDistDvar == (dvar_t **)0x0) {
+  if (g_ai_event_info[eType].defaultDistDvar == (dvar_t **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_events.cpp",0x5b,
                        ASSERT_TYPE_ASSERT,"(g_ai_event_info[eType].defaultDistDvar)","%s");
   }
-  if (*g_ai_event_info[param_1].defaultDistDvar == (dvar_t *)0x0) {
+  if (*g_ai_event_info[eType].defaultDistDvar == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_events.cpp",0x5e,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s");
   }
-  fVar1 = ((*g_ai_event_info[param_1].defaultDistDvar)->current).value;
+  fVar1 = ((*g_ai_event_info[eType].defaultDistDvar)->current).value;
   return fVar1 * fVar1;
 }
 
 
 // 1411B85D0  Actor_EventBusyRadiusSqrd  (game/actor_events.cpp:104)
 
-float __cdecl Actor_EventBusyRadiusSqrd(ai_event_t param_1)
+float __cdecl Actor_EventBusyRadiusSqrd(ai_event_t eType)
 
 {
   float fVar1;
   
-  if (g_ai_event_info[param_1].busyDistDvar == (dvar_t **)0x0) {
+  if (g_ai_event_info[eType].busyDistDvar == (dvar_t **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_events.cpp",0x69,
                        ASSERT_TYPE_ASSERT,"(g_ai_event_info[eType].busyDistDvar)","%s");
   }
-  if (*g_ai_event_info[param_1].busyDistDvar == (dvar_t *)0x0) {
+  if (*g_ai_event_info[eType].busyDistDvar == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_events.cpp",0x6c,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s");
   }
-  fVar1 = ((*g_ai_event_info[param_1].busyDistDvar)->current).value;
+  fVar1 = ((*g_ai_event_info[eType].busyDistDvar)->current).value;
   return fVar1 * fVar1;
 }
 
@@ -82,7 +82,7 @@ float __cdecl Actor_EventBusyRadiusSqrd(ai_event_t param_1)
 
 float __thiscall
 AICommonInterface::EventVariableRadiusSqrd
-          (AICommonInterface *this,gentity_s *param_1,ai_event_t param_2,float param_3)
+          (AICommonInterface *this,gentity_s *originator,ai_event_t eType,float defaultRadiusSqrd)
 
 {
   int iVar1;
@@ -91,40 +91,40 @@ AICommonInterface::EventVariableRadiusSqrd
   playerState_s *ppVar4;
   playerState_s *ppVar5;
   dvar_t *pdVar6;
-  char *pcVar7;
+  char *dvarName;
+  float fVar7;
   float fVar8;
   float fVar9;
-  float fVar10;
+  undefined1 auVar10 [16];
   undefined1 auVar11 [16];
-  undefined1 auVar12 [16];
   undefined1 in_register_000012c4 [12];
-  undefined1 auVar13 [64];
+  undefined1 auVar12 [64];
   
   auVar2._4_12_ = in_register_000012c4;
-  auVar2._0_4_ = param_3;
+  auVar2._0_4_ = defaultRadiusSqrd;
   if (this->m_pAI->sentient == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_events.cpp",0x85,
                        ASSERT_TYPE_ASSERT,"(m_pAI->sentient)","%s");
   }
-  if (param_2 == AI_EV_FOOTSTEP) {
-    auVar12 = ZEXT416((uint)(this->m_pAI->threat).footstepDetectDistSq);
+  if (eType == AI_EV_FOOTSTEP) {
+    auVar11 = ZEXT416((uint)(this->m_pAI->threat).footstepDetectDistSq);
   }
-  else if (param_2 == AI_EV_FOOTSTEP_WALK) {
-    auVar12 = ZEXT416((uint)(this->m_pAI->threat).footstepDetectDistWalkSq);
+  else if (eType == AI_EV_FOOTSTEP_WALK) {
+    auVar11 = ZEXT416((uint)(this->m_pAI->threat).footstepDetectDistWalkSq);
   }
   else {
-    if (param_2 != AI_EV_FOOTSTEP_SPRINT) goto LAB_1411ba3a3;
-    auVar12 = ZEXT416((uint)(this->m_pAI->threat).footstepDetectDistSprintSq);
+    if (eType != AI_EV_FOOTSTEP_SPRINT) goto LAB_1411ba3a3;
+    auVar11 = ZEXT416((uint)(this->m_pAI->threat).footstepDetectDistSprintSq);
   }
-  auVar11._0_12_ = ZEXT812(0);
-  auVar11._12_4_ = 0;
-  auVar11 = vcmpss_avx(auVar12,auVar11,4);
-  auVar2 = vblendvps_avx(auVar2,auVar12,auVar11);
+  auVar10._0_12_ = ZEXT812(0);
+  auVar10._12_4_ = 0;
+  auVar10 = vcmpss_avx(auVar11,auVar10,4);
+  auVar2 = vblendvps_avx(auVar2,auVar11,auVar10);
 LAB_1411ba3a3:
-  auVar13 = ZEXT1664(auVar2);
-  if ((byte)(param_2 - AI_EV_FOOTSTEP) < 3) {
-    if (param_1 == (gentity_s *)0x0) {
+  auVar12 = ZEXT1664(auVar2);
+  if ((byte)(eType - AI_EV_FOOTSTEP) < 3) {
+    if (originator == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_events.cpp",0x9c,
                          ASSERT_TYPE_ASSERT,"(originator)","%s");
@@ -134,25 +134,25 @@ LAB_1411ba3a3:
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_events.cpp",0x9d,
                          ASSERT_TYPE_ASSERT,"(m_pAI->ent)","%s");
     }
-    ppVar4 = G_GetEntityPlayerState(param_1);
+    ppVar4 = G_GetEntityPlayerState(originator);
     ppVar5 = G_GetEntityPlayerState(this->m_pAI->ent);
-    fVar8 = 1.0;
+    fVar7 = 1.0;
     if ((ppVar4 != (playerState_s *)0x0) && (bVar3 = BG_HasPerk(&ppVar4->perks,0x1f), bVar3)) {
-      if (param_1->client == (gclient_s *)0x0) {
-        pcVar7 = "perk_footstepActorNotifyVolumeQuietNPC";
+      if (originator->client == (gclient_s *)0x0) {
+        dvarName = "perk_footstepActorNotifyVolumeQuietNPC";
         pdVar6 = DCONST_DVARFLT_perk_footstepActorNotifyVolumeQuietNPC;
       }
       else {
-        pcVar7 = "perk_footstepActorNotifyVolumeQuietPlayer";
+        dvarName = "perk_footstepActorNotifyVolumeQuietPlayer";
         pdVar6 = DCONST_DVARFLT_perk_footstepActorNotifyVolumeQuietPlayer;
       }
-      fVar8 = Dvar_GetFloat_Internal_DebugName(pdVar6,pcVar7);
+      fVar7 = Dvar_GetFloat_Internal_DebugName(pdVar6,dvarName);
     }
-    fVar10 = auVar13._0_4_;
+    fVar9 = auVar12._0_4_;
     if (ppVar5 != (playerState_s *)0x0) {
       bVar3 = BG_HasPerk(&ppVar5->perks,0x28);
       pdVar6 = DVARFLT_perk_footstepVolumeSelectiveHearingMin;
-      fVar10 = auVar13._0_4_;
+      fVar9 = auVar12._0_4_;
       if (bVar3) {
         if (DVARFLT_perk_footstepVolumeSelectiveHearingMin == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -161,14 +161,14 @@ LAB_1411ba3a3:
                              "%s\n\tDvar %s accessed after deregistration");
         }
         Dvar_CheckFrontendServerThread(DVARFLT_perk_footstepVolumeSelectiveHearingMin);
-        if (fVar8 < (pdVar6->current).value) {
-          fVar8 = Dvar_GetFloat_Internal_DebugName
+        if (fVar7 < (pdVar6->current).value) {
+          fVar7 = Dvar_GetFloat_Internal_DebugName
                             (DVARFLT_perk_footstepVolumeSelectiveHearingMin,
                              "perk_footstepVolumeSelectiveHearingMin");
         }
         pdVar6 = DVARFLT_perk_footstepVolumeEnemy;
-        if (((param_1->sentient == (sentient_s *)0x0) ||
-            (iVar1 = *(int *)&param_1->sentient->eTeam, iVar1 == 0)) ||
+        if (((originator->sentient == (sentient_s *)0x0) ||
+            (iVar1 = *(int *)&originator->sentient->eTeam, iVar1 == 0)) ||
            (iVar1 != *(int *)&this->m_pAI->sentient->eTeam)) {
           if (DVARFLT_perk_footstepVolumeEnemy == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -177,25 +177,25 @@ LAB_1411ba3a3:
                                "%s\n\tDvar %s accessed after deregistration");
           }
           Dvar_CheckFrontendServerThread(DVARFLT_perk_footstepVolumeEnemy);
-          fVar10 = auVar13._0_4_;
-          fVar8 = fVar8 * (pdVar6->current).value;
+          fVar9 = auVar12._0_4_;
+          fVar7 = fVar7 * (pdVar6->current).value;
         }
         else {
-          fVar9 = Dvar_GetFloat_Internal_DebugName
+          fVar8 = Dvar_GetFloat_Internal_DebugName
                             (DVARFLT_perk_footstepVolumeAlly,"perk_footstepVolumeAlly");
-          fVar10 = auVar13._0_4_;
-          fVar8 = fVar8 * fVar9;
+          fVar9 = auVar12._0_4_;
+          fVar7 = fVar7 * fVar8;
         }
       }
     }
-    if (fVar8 != 1.0) {
-      fVar10 = fVar8 * fVar10 * fVar8;
+    if (fVar7 != 1.0) {
+      fVar9 = fVar7 * fVar9 * fVar7;
     }
   }
   else {
-    fVar10 = auVar2._0_4_;
+    fVar9 = auVar2._0_4_;
   }
-  return fVar10;
+  return fVar9;
 }
 
 
@@ -228,13 +228,13 @@ LAB_1411ba3a3:
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl AI_DumpEvents(ai_common_t *param_1,ai_event_t param_2,gentity_s *param_3)
+void __cdecl AI_DumpEvents(ai_common_t *self,ai_event_t event,gentity_s *originator)
 
 {
   dvar_t *pdVar1;
   
   pdVar1 = DVARINT_g_aiEventDump;
-  if (param_1 == (ai_common_t *)0x0) {
+  if (self == (ai_common_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_events.cpp",0xd7,
                        ASSERT_TYPE_ASSERT,"(self)","%s");
@@ -245,7 +245,7 @@ void __cdecl AI_DumpEvents(ai_common_t *param_1,ai_event_t param_2,gentity_s *pa
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARINT_g_aiEventDump);
-  if ((pdVar1->current).integer == (int)(param_1->ent->s).number) {
+  if ((pdVar1->current).integer == (int)(self->ent->s).number) {
     Com_Printf(0x12,"%d ^3 %s^7:  from entity^5 %d ^7at time^5 %d\n");
   }
   return;
@@ -269,18 +269,18 @@ void __cdecl AI_DumpEvents(ai_common_t *param_1,ai_event_t param_2,gentity_s *pa
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-int __cdecl AI_IsLiveBot(gentity_s *param_1)
+int __cdecl AI_IsLiveBot(gentity_s *ent)
 
 {
   int iVar1;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_events.cpp",0xeb,
                        ASSERT_TYPE_ASSERT,"( ent )","%s");
   }
-  if ((param_1->sentient != (sentient_s *)0x0) && (0 < param_1->health)) {
-    iVar1 = SV_BotIsBotEnt(param_1);
+  if ((ent->sentient != (sentient_s *)0x0) && (0 < ent->health)) {
+    iVar1 = SV_BotIsBotEnt(ent);
     if (iVar1 != 0) {
       return 1;
     }
@@ -291,7 +291,7 @@ int __cdecl AI_IsLiveBot(gentity_s *param_1)
 
 // 1411B8790  Actor_EventForName  (game/actor_events.cpp:247)
 
-ai_event_t __cdecl Actor_EventForName(char *param_1)
+ai_event_t __cdecl Actor_EventForName(char *name)
 
 {
   byte bVar1;
@@ -314,7 +314,7 @@ LAB_1411b8893:
       return AI_EV_BAD;
     }
   }
-  if (param_1 == (char *)0x0) {
+  if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
@@ -324,7 +324,7 @@ LAB_1411b8893:
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd5,
                        ASSERT_TYPE_SANITY,"( s1 )","%s");
   }
-  lVar8 = (longlong)param_1 - (longlong)pbVar4;
+  lVar8 = (longlong)name - (longlong)pbVar4;
   lVar7 = 0x7fffffff;
   do {
     bVar1 = pbVar4[lVar8];
@@ -385,7 +385,7 @@ LAB_1411b888d:
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __thiscall AICommonInterface::WasAttackedBy(AICommonInterface *this,sentient_s *param_1)
+void __thiscall AICommonInterface::WasAttackedBy(AICommonInterface *this,sentient_s *pOther)
 
 {
   longlong lVar1;
@@ -405,25 +405,25 @@ void __thiscall AICommonInterface::WasAttackedBy(AICommonInterface *this,sentien
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_events.cpp",0x111,
                        ASSERT_TYPE_ASSERT,"( m_pAI->sentientInfo )","%s");
   }
-  if (param_1 == (sentient_s *)0x0) {
+  if (pOther == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_events.cpp",0x112,
                        ASSERT_TYPE_ASSERT,"( pOther )","%s");
   }
-  if ((level.sentients <= param_1) && (param_1 < level.sentients + level.maxSentients)) {
+  if ((::level.sentients <= pOther) && (pOther < ::level.sentients + ::level.maxSentients)) {
     lVar1 = SUB168(SEXT816(-0x4de9bd37a6f4de9b) *
-                   SEXT816((longlong)param_1 - (longlong)level.sentients),8) +
-            ((longlong)param_1 - (longlong)level.sentients);
-    if (param_1 != level.sentients + ((lVar1 >> 7) - (lVar1 >> 0x3f))) {
+                   SEXT816((longlong)pOther - (longlong)::level.sentients),8) +
+            ((longlong)pOther - (longlong)::level.sentients);
+    if (pOther != ::level.sentients + ((lVar1 >> 7) - (lVar1 >> 0x3f))) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_events.cpp",0x114,
                          ASSERT_TYPE_ASSERT,
                          "( pOther == level.sentients + (pOther - level.sentients) )","%s");
     }
     lVar1 = SUB168(SEXT816(-0x4de9bd37a6f4de9b) *
-                   SEXT816((longlong)param_1 - (longlong)level.sentients),8) +
-            ((longlong)param_1 - (longlong)level.sentients);
-    this->m_pAI->sentientInfo[(lVar1 >> 7) - (lVar1 >> 0x3f)].iLastAttackMeTime = level.time;
+                   SEXT816((longlong)pOther - (longlong)::level.sentients),8) +
+            ((longlong)pOther - (longlong)::level.sentients);
+    this->m_pAI->sentientInfo[(lVar1 >> 7) - (lVar1 >> 0x3f)].iLastAttackMeTime = ::level.time;
                     /* WARNING: Could not recover jumptable at 0x0001411bc368. Too many branches */
                     /* WARNING: Treating indirect jump as call */
     (**(code **)(this->_padding_ + 0x98))(this);
@@ -456,7 +456,7 @@ void __thiscall AICommonInterface::WasAttackedBy(AICommonInterface *this,sentien
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl Actor_BroadcastTeamEvent(sentient_s *param_1,ai_event_t param_2)
+void __cdecl Actor_BroadcastTeamEvent(sentient_s *sentient,ai_event_t eType)
 
 {
   uint uVar1;
@@ -467,20 +467,20 @@ void __cdecl Actor_BroadcastTeamEvent(sentient_s *param_1,ai_event_t param_2)
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_98;
-  if (param_1 == (sentient_s *)0x0) {
+  if (sentient == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_events.cpp",0x126,
                        ASSERT_TYPE_ASSERT,"(sentient)","%s");
   }
-  if (param_1->ent == (gentity_s *)0x0) {
+  if (sentient->ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_events.cpp",0x127,
                        ASSERT_TYPE_ASSERT,"(sentient->ent)","%s");
   }
   bVar3 = Com_GameMode_SupportsFeature(TEAMS_SINGLEPLAYER);
-  if ((!bVar3) || (((byte)*(undefined4 *)&param_1->eTeam & 5) != 5)) {
-    uVar1 = *(uint *)&param_1->eTeam;
-    pgVar2 = param_1->ent;
+  if ((!bVar3) || (((byte)*(undefined4 *)&sentient->eTeam & 5) != 5)) {
+    uVar1 = *(uint *)&sentient->eTeam;
+    pgVar2 = sentient->ent;
     local_48.array[0] = 0;
     local_48.array[1] = 0;
     local_48.array[2] = 0;
@@ -495,7 +495,7 @@ void __cdecl Actor_BroadcastTeamEvent(sentient_s *param_1,ai_event_t param_2)
                          "%s < %s\n\t%u, %u");
     }
     local_48.array[uVar1 >> 5] = local_48.array[uVar1 >> 5] | 0x80000000U >> ((byte)uVar1 & 0x1f);
-    Actor_BroadcastPointEvent(param_1->ent,param_2,&local_48,&(pgVar2->r).currentOrigin);
+    Actor_BroadcastPointEvent(sentient->ent,eType,&local_48,&(pgVar2->r).currentOrigin);
   }
   return;
 }
@@ -518,14 +518,14 @@ void __cdecl Actor_BroadcastTeamEvent(sentient_s *param_1,ai_event_t param_2)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-bool __thiscall AICommonInterface::UseBusyEventDist(AICommonInterface *this,gentity_s *param_1)
+bool __thiscall AICommonInterface::UseBusyEventDist(AICommonInterface *this,gentity_s *originator)
 
 {
   gentity_s *pgVar1;
   
   if ((this->m_pAI->threat).hasThreateningEnemy != false) {
     pgVar1 = GetTargetEntity(this);
-    if (pgVar1 != param_1) {
+    if (pgVar1 != originator) {
       return true;
     }
   }
@@ -552,7 +552,7 @@ bool __thiscall AICommonInterface::UseBusyEventDist(AICommonInterface *this,gent
 
 void __cdecl
 Actor_BroadcastVariableRadiusPointEvent
-          (gentity_s *param_1,ai_event_t param_2,bitarray<224> *param_3,vec3_t *param_4)
+          (gentity_s *originator,ai_event_t eType,bitarray<224> *teamFlags,vec3_t *vOrigin)
 
 {
   uint uVar1;
@@ -566,14 +566,14 @@ Actor_BroadcastVariableRadiusPointEvent
   int iVar7;
   AIIterator *pAVar8;
   gentity_s *pgVar9;
-  ai_agent_t *paVar10;
-  gentity_s *pgVar11;
-  float fVar12;
+  ai_agent_t *pAI;
+  gentity_s *pgVar10;
+  float fVar11;
   undefined1 extraout_var [60];
   undefined1 extraout_var_00 [60];
-  float fVar13;
+  float fVar12;
+  undefined1 auVar13 [64];
   undefined1 auVar14 [64];
-  undefined1 auVar15 [64];
   undefined1 local_f8 [32];
   AIAgentInterface local_d8;
   AICommonInterface local_b8;
@@ -586,44 +586,44 @@ Actor_BroadcastVariableRadiusPointEvent
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_events.cpp",0x146,
                        ASSERT_TYPE_ASSERT,"( BG_AISystemEnabled() )","%s");
   }
-  auVar14._0_4_ = Actor_EventDefaultRadiusSqrd(param_2);
-  auVar14._4_60_ = extraout_var;
+  auVar13._0_4_ = Actor_EventDefaultRadiusSqrd(eType);
+  auVar13._4_60_ = extraout_var;
+  auVar13 = ZEXT1664(auVar13._0_16_);
+  auVar14._0_4_ = Actor_EventBusyRadiusSqrd(eType);
+  auVar14._4_60_ = extraout_var_00;
   auVar14 = ZEXT1664(auVar14._0_16_);
-  auVar15._0_4_ = Actor_EventBusyRadiusSqrd(param_2);
-  auVar15._4_60_ = extraout_var_00;
-  auVar15 = ZEXT1664(auVar15._0_16_);
   iVar6 = BG_ActorOrAgentSystemEnabled();
   if (iVar6 != 0) {
     pAVar8 = AIScriptedInterface::GetAIScriptedIterator();
     pgVar9 = (gentity_s *)(**(code **)*pAVar8)(pAVar8);
-    while (pgVar11 = pgVar9, pgVar11 != (gentity_s *)0x0) {
+    while (pgVar10 = pgVar9, pgVar10 != (gentity_s *)0x0) {
       pgVar9 = (gentity_s *)(**(code **)((longlong)*pAVar8 + 8))(pAVar8);
-      if ((pgVar11 != param_1) || (g_ai_event_info[param_2].notifySelf != 0)) {
-        uVar1 = *(uint *)&pgVar11->sentient->eTeam;
+      if ((pgVar10 != originator) || (g_ai_event_info[eType].notifySelf != 0)) {
+        uVar1 = *(uint *)&pgVar10->sentient->eTeam;
         if (0xdf < uVar1) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                              ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                              "pos < impl()->getBitCount()\n\t%i, %i");
         }
-        if ((param_3->array[uVar1 >> 5] & 0x80000000U >> ((byte)uVar1 & 0x1f)) != 0) {
-          fVar13 = param_4->v[0] - (pgVar11->r).currentOrigin.v[0];
-          fVar12 = param_4->v[1] - (pgVar11->r).currentOrigin.v[1];
-          fVar4 = param_4->v[2] - (pgVar11->r).currentOrigin.v[2];
-          fVar13 = fVar12 * fVar12 + fVar13 * fVar13 + fVar4 * fVar4;
+        if ((teamFlags->array[uVar1 >> 5] & 0x80000000U >> ((byte)uVar1 & 0x1f)) != 0) {
+          fVar12 = vOrigin->v[0] - (pgVar10->r).currentOrigin.v[0];
+          fVar11 = vOrigin->v[1] - (pgVar10->r).currentOrigin.v[1];
+          fVar4 = vOrigin->v[2] - (pgVar10->r).currentOrigin.v[2];
+          fVar12 = fVar11 * fVar11 + fVar12 * fVar12 + fVar4 * fVar4;
           AIActorInterface::AIActorInterface((AIActorInterface *)local_f8);
           AIAgentInterface::AIAgentInterface(&local_d8);
           local_d8._padding_ = (longlong)&AINewAgentInterface::_vftable_;
           local_b8._padding_ = 0;
-          if ((pgVar11->agent == (gagent_s *)0x0) ||
-             (iVar6 = SV_Agent_IsScripted((int)(pgVar11->s).number), iVar6 == 0)) {
-            if (pgVar11->actor != (actor_s *)0x0) {
-              if (pgVar11->actor->_padding_ == 0) {
+          if ((pgVar10->agent == (gagent_s *)0x0) ||
+             (iVar6 = SV_Agent_IsScripted((int)(pgVar10->s).number), iVar6 == 0)) {
+            if (pgVar10->actor != (actor_s *)0x0) {
+              if (pgVar10->actor->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_wrapper.h",
                                    0x69,ASSERT_TYPE_ASSERT,"( ent->actor->sentientInfo )","%s");
               }
-              AIActorInterface::SetActor((AIActorInterface *)local_f8,pgVar11->actor);
+              AIActorInterface::SetActor((AIActorInterface *)local_f8,pgVar10->actor);
               local_b8._padding_ = (longlong)local_f8;
             }
             if ((AIAgentInterface *)local_b8._padding_ == (AIAgentInterface *)0x0) {
@@ -633,55 +633,56 @@ Actor_BroadcastVariableRadiusPointEvent
             }
           }
           else {
-            paVar10 = AIAgentInterface::GetScriptedAgentInfo(pgVar11);
-            if (paVar10 == (ai_agent_t *)0x0) {
+            pAI = AIAgentInterface::GetScriptedAgentInfo(pgVar10);
+            if (pAI == (ai_agent_t *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_wrapper.h",0x61
                                  ,ASSERT_TYPE_ASSERT,"( pInfo )","%s");
             }
-            if (paVar10->_padding_ == 0) {
+            if (pAI->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_wrapper.h",0x62
                                  ,ASSERT_TYPE_ASSERT,"( pInfo->sentientInfo )","%s");
             }
-            AINewAgentInterface::SetAgent((AINewAgentInterface *)&local_d8,paVar10);
+            AINewAgentInterface::SetAgent((AINewAgentInterface *)&local_d8,pAI);
             local_b8._padding_ = (longlong)&local_d8;
           }
           this = local_b8._padding_;
           if ((*(char *)(*(longlong *)(local_b8._padding_ + 8) + 0x18) == '\0') ||
-             (pgVar11 = AICommonInterface::GetTargetEntity((AICommonInterface *)local_b8._padding_),
-             pgVar11 == param_1)) {
+             (pgVar10 = AICommonInterface::GetTargetEntity((AICommonInterface *)local_b8._padding_),
+             pgVar10 == originator)) {
             bVar5 = 0;
           }
           else {
             bVar5 = 1;
           }
           auVar3 = vpcmpeqd_avx(ZEXT116(bVar5),ZEXT416(0));
-          auVar3 = vblendvps_avx(auVar15._0_16_,auVar14._0_16_,auVar3);
-          fVar12 = AICommonInterface::EventVariableRadiusSqrd
-                             ((AICommonInterface *)this,param_1,param_2,auVar3._0_4_);
-          if (fVar13 <= fVar12) {
-            AICommonInterface::ReceivePointEvent((AICommonInterface *)this,param_1,param_2,param_4);
+          auVar3 = vblendvps_avx(auVar14._0_16_,auVar13._0_16_,auVar3);
+          fVar11 = AICommonInterface::EventVariableRadiusSqrd
+                             ((AICommonInterface *)this,originator,eType,auVar3._0_4_);
+          if (fVar12 <= fVar11) {
+            AICommonInterface::ReceivePointEvent((AICommonInterface *)this,originator,eType,vOrigin)
+            ;
           }
         }
       }
     }
   }
-  iVar6 = Actor_EventListener_First(param_2,param_3);
+  iVar6 = Actor_EventListener_First(eType,teamFlags);
   while( true ) {
     if (iVar6 < 0) {
       return;
     }
     pgVar9 = Actor_EventListener_GetEntity(iVar6);
     if (pgVar9->sentient == (sentient_s *)0x0) break;
-    if ((pgVar9 != param_1) || (g_ai_event_info[param_2].notifySelf != 0)) {
-      fVar13 = param_4->v[0] - (pgVar9->r).currentOrigin.v[0];
-      fVar12 = param_4->v[1] - (pgVar9->r).currentOrigin.v[1];
-      fVar4 = param_4->v[2] - (pgVar9->r).currentOrigin.v[2];
+    if ((pgVar9 != originator) || (g_ai_event_info[eType].notifySelf != 0)) {
+      fVar12 = vOrigin->v[0] - (pgVar9->r).currentOrigin.v[0];
+      fVar11 = vOrigin->v[1] - (pgVar9->r).currentOrigin.v[1];
+      fVar4 = vOrigin->v[2] - (pgVar9->r).currentOrigin.v[2];
       paVar2 = pgVar9->sentient->ai;
-      fVar13 = fVar12 * fVar12 + fVar13 * fVar13 + fVar4 * fVar4;
+      fVar12 = fVar11 * fVar11 + fVar12 * fVar12 + fVar4 * fVar4;
       if (paVar2 == (ai_common_t *)0x0) {
-        fVar12 = auVar14._0_4_;
+        fVar11 = auVar13._0_4_;
       }
       else {
         AIActorInterface::AIActorInterface((AIActorInterface *)local_f8);
@@ -702,18 +703,18 @@ Actor_BroadcastVariableRadiusPointEvent
                              ASSERT_TYPE_ASSERT,"(pAI)","%s");
         }
         if (((local_88->m_pAI->threat).hasThreateningEnemy == false) ||
-           (pgVar11 = AICommonInterface::GetTargetEntity(local_88), pgVar11 == param_1)) {
+           (pgVar10 = AICommonInterface::GetTargetEntity(local_88), pgVar10 == originator)) {
           bVar5 = 0;
         }
         else {
           bVar5 = 1;
         }
         auVar3 = vpcmpeqd_avx(ZEXT116(bVar5),ZEXT416(0));
-        auVar3 = vblendvps_avx(auVar15._0_16_,auVar14._0_16_,auVar3);
-        fVar12 = AICommonInterface::EventVariableRadiusSqrd(this_00,param_1,param_2,auVar3._0_4_);
+        auVar3 = vblendvps_avx(auVar14._0_16_,auVar13._0_16_,auVar3);
+        fVar11 = AICommonInterface::EventVariableRadiusSqrd(this_00,originator,eType,auVar3._0_4_);
       }
-      if (fVar13 <= fVar12) {
-        Actor_EventListener_NotifyToListener(pgVar9,param_1,param_2,param_4);
+      if (fVar12 <= fVar11) {
+        Actor_EventListener_NotifyToListener(pgVar9,originator,eType,vOrigin);
         iVar7 = AI_IsLiveBot(pgVar9);
         if (iVar7 != 0) {
           paVar2 = pgVar9->sentient->ai;
@@ -733,11 +734,11 @@ Actor_BroadcastVariableRadiusPointEvent
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_events.cpp",0x182,
                                ASSERT_TYPE_ASSERT,"(pAI)","%s");
           }
-          AICommonInterface::ReceivePointEvent(local_88,param_1,param_2,param_4);
+          AICommonInterface::ReceivePointEvent(local_88,originator,eType,vOrigin);
         }
       }
     }
-    iVar6 = Actor_EventListener_Next(iVar6,param_2,param_3);
+    iVar6 = Actor_EventListener_Next(iVar6,eType,teamFlags);
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_events.cpp",0x16a,
@@ -771,7 +772,7 @@ Actor_BroadcastVariableRadiusPointEvent
 
 void __cdecl
 Actor_BroadcastPointEvent
-          (gentity_s *param_1,ai_event_t param_2,bitarray<224> *param_3,vec3_t *param_4)
+          (gentity_s *originator,ai_event_t eType,bitarray<224> *teamFlags,vec3_t *vOrigin)
 
 {
   ai_common_t *paVar1;
@@ -804,7 +805,7 @@ Actor_BroadcastPointEvent
   ulonglong local_88;
   
   local_88 = __security_cookie ^ (ulonglong)auStackY_168;
-  if (0xc < (byte)(param_2 - AI_EV_FOOTSTEP)) {
+  if (0xc < (byte)(eType - AI_EV_FOOTSTEP)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_events.cpp",0x194,
                        ASSERT_TYPE_ASSERT,
@@ -817,32 +818,32 @@ Actor_BroadcastPointEvent
                        ASSERT_TYPE_ASSERT,"( BG_AISystemEnabled() )","%s");
   }
   uVar13 = 0;
-  puVar9 = param_3->array;
+  puVar9 = teamFlags->array;
   do {
     if (*puVar9 != 0) goto LAB_1411b7024;
     uVar13 = uVar13 + 1;
     puVar9 = puVar9 + 1;
   } while (uVar13 < 7);
-  if (param_1 == (gentity_s *)0x0) {
+  if (originator == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_events.cpp",0x19f,
                        ASSERT_TYPE_ASSERT,"(originator)","%s");
   }
-  if (param_1->sentient != (sentient_s *)0x0) {
-    Sentient_EnemyTeamFlags(&local_a8,(team_t)*(undefined4 *)&param_1->sentient->eTeam);
+  if (originator->sentient != (sentient_s *)0x0) {
+    Sentient_EnemyTeamFlags(&local_a8,(team_t)*(undefined4 *)&originator->sentient->eTeam);
     uVar13 = 0;
     puVar9 = local_a8.array;
     do {
       if (*puVar9 != 0) {
 LAB_1411b7024:
-        if (g_ai_event_info[param_2].variableRadius != 0) {
-          Actor_BroadcastVariableRadiusPointEvent(param_1,param_2,param_3,param_4);
+        if (g_ai_event_info[eType].variableRadius != 0) {
+          Actor_BroadcastVariableRadiusPointEvent(originator,eType,teamFlags,vOrigin);
           return;
         }
-        auVar15._0_4_ = Actor_EventDefaultRadiusSqrd(param_2);
+        auVar15._0_4_ = Actor_EventDefaultRadiusSqrd(eType);
         auVar15._4_60_ = extraout_var;
         auVar15 = ZEXT1664(auVar15._0_16_);
-        auVar16._0_4_ = Actor_EventBusyRadiusSqrd(param_2);
+        auVar16._0_4_ = Actor_EventBusyRadiusSqrd(eType);
         auVar16._4_60_ = extraout_var_00;
         auVar16 = ZEXT1664(auVar16._0_16_);
         iVar7 = BG_ActorOrAgentSystemEnabled();
@@ -851,13 +852,13 @@ LAB_1411b7024:
           pgVar11 = (gentity_s *)(**(code **)*pAVar10)(pAVar10);
           while (pgVar12 = pgVar11, pgVar12 != (gentity_s *)0x0) {
             pgVar11 = (gentity_s *)(**(code **)((longlong)*pAVar10 + 8))(pAVar10);
-            if (((pgVar12 != param_1) || (g_ai_event_info[param_2].notifySelf != 0)) &&
+            if (((pgVar12 != originator) || (g_ai_event_info[eType].notifySelf != 0)) &&
                (bVar5 = bitarray_base<bitarray<224>_>::testBit
-                                  ((bitarray_base<bitarray<224>_> *)param_3,
+                                  ((bitarray_base<bitarray<224>_> *)teamFlags,
                                    *(uint *)&pgVar12->sentient->eTeam), bVar5)) {
-              fVar14 = param_4->v[0] - (pgVar12->r).currentOrigin.v[0];
-              fVar3 = param_4->v[1] - (pgVar12->r).currentOrigin.v[1];
-              fVar4 = param_4->v[2] - (pgVar12->r).currentOrigin.v[2];
+              fVar14 = vOrigin->v[0] - (pgVar12->r).currentOrigin.v[0];
+              fVar3 = vOrigin->v[1] - (pgVar12->r).currentOrigin.v[1];
+              fVar4 = vOrigin->v[2] - (pgVar12->r).currentOrigin.v[2];
               fVar14 = fVar3 * fVar3 + fVar14 * fVar14 + fVar4 * fVar4;
               AIWrapper::AIWrapper((AIWrapper *)local_128,pgVar12);
               this = local_e8._padding_;
@@ -869,8 +870,8 @@ LAB_1411b7024:
               if ((((*(ai_common_t **)(local_e8._padding_ + 8))->threat).hasThreateningEnemy ==
                    false) ||
                  (pgVar12 = AICommonInterface::GetTargetEntity
-                                      ((AICommonInterface *)local_e8._padding_), pgVar12 == param_1)
-                 ) {
+                                      ((AICommonInterface *)local_e8._padding_),
+                 pgVar12 == originator)) {
                 bVar6 = 0;
               }
               else {
@@ -880,21 +881,21 @@ LAB_1411b7024:
               auVar2 = vblendvps_avx(auVar16._0_16_,auVar15._0_16_,auVar2);
               if (fVar14 <= auVar2._0_4_) {
                 AICommonInterface::ReceivePointEvent
-                          ((AICommonInterface *)this,param_1,param_2,param_4);
+                          ((AICommonInterface *)this,originator,eType,vOrigin);
               }
             }
           }
         }
-        iVar7 = Actor_EventListener_First(param_2,param_3);
+        iVar7 = Actor_EventListener_First(eType,teamFlags);
         do {
           if (iVar7 < 0) {
             return;
           }
           pgVar11 = Actor_EventListener_GetEntity(iVar7);
-          if ((pgVar11 != param_1) || (g_ai_event_info[param_2].notifySelf != 0)) {
-            fVar14 = param_4->v[0] - (pgVar11->r).currentOrigin.v[0];
-            fVar3 = param_4->v[1] - (pgVar11->r).currentOrigin.v[1];
-            fVar4 = param_4->v[2] - (pgVar11->r).currentOrigin.v[2];
+          if ((pgVar11 != originator) || (g_ai_event_info[eType].notifySelf != 0)) {
+            fVar14 = vOrigin->v[0] - (pgVar11->r).currentOrigin.v[0];
+            fVar3 = vOrigin->v[1] - (pgVar11->r).currentOrigin.v[1];
+            fVar4 = vOrigin->v[2] - (pgVar11->r).currentOrigin.v[2];
             paVar1 = pgVar11->sentient->ai;
             fVar14 = fVar3 * fVar3 + fVar14 * fVar14 + fVar4 * fVar4;
             if (paVar1 != (ai_common_t *)0x0) {
@@ -916,7 +917,7 @@ LAB_1411b7024:
                                    0x1da,ASSERT_TYPE_ASSERT,"(pAI)","%s");
               }
               if (((local_b8->m_pAI->threat).hasThreateningEnemy == false) ||
-                 (pgVar12 = AICommonInterface::GetTargetEntity(local_b8), pgVar12 == param_1)) {
+                 (pgVar12 = AICommonInterface::GetTargetEntity(local_b8), pgVar12 == originator)) {
                 bVar6 = 0;
               }
               else {
@@ -925,15 +926,15 @@ LAB_1411b7024:
               auVar2 = vpcmpeqd_avx(ZEXT116(bVar6),ZEXT416(0));
               auVar2 = vblendvps_avx(auVar16._0_16_,auVar15._0_16_,auVar2);
               if (fVar14 <= auVar2._0_4_) {
-                Actor_EventListener_NotifyToListener(pgVar11,param_1,param_2,param_4);
+                Actor_EventListener_NotifyToListener(pgVar11,originator,eType,vOrigin);
                 iVar8 = AI_IsLiveBot(pgVar11);
                 if (iVar8 != 0) {
-                  AICommonInterface::ReceivePointEvent(this_00,param_1,param_2,param_4);
+                  AICommonInterface::ReceivePointEvent(this_00,originator,eType,vOrigin);
                 }
               }
             }
           }
-          iVar7 = Actor_EventListener_Next(iVar7,param_2,param_3);
+          iVar7 = Actor_EventListener_Next(iVar7,eType,teamFlags);
         } while( true );
       }
       uVar13 = uVar13 + 1;
@@ -981,8 +982,8 @@ LAB_1411b7024:
 
 void __cdecl
 Actor_BroadcastLineEvent
-          (gentity_s *param_1,ai_event_t param_2,bitarray<224> *param_3,vec3_t *param_4,
-          vec3_t *param_5,WeaponDef *param_6)
+          (gentity_s *originator,ai_event_t eType,bitarray<224> *teamFlags,vec3_t *vStart,
+          vec3_t *vEnd,WeaponDef *weapDef)
 
 {
   ai_common_t *paVar1;
@@ -1028,7 +1029,7 @@ Actor_BroadcastLineEvent
   undefined1 auVar25 [64];
   
   local_f8 = __security_cookie ^ (ulonglong)auStackY_228;
-  if (2 < (byte)(param_2 - AI_EV_BULLET)) {
+  if (2 < (byte)(eType - AI_EV_BULLET)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_events.cpp",0x1f6,
                        ASSERT_TYPE_ASSERT,
@@ -1041,16 +1042,16 @@ Actor_BroadcastLineEvent
                        ASSERT_TYPE_ASSERT,"( BG_AISystemEnabled() )","%s");
   }
   uVar13 = 0;
-  puVar8 = param_3->array;
+  puVar8 = teamFlags->array;
   do {
     if (*puVar8 != 0) goto LAB_1411b65f4;
     uVar13 = uVar13 + 1;
     puVar8 = puVar8 + 1;
   } while (uVar13 < 7);
-  if (param_1->sentient == (sentient_s *)0x0) {
+  if (originator->sentient == (sentient_s *)0x0) {
     return;
   }
-  Sentient_EnemyTeamFlags(&local_118,(team_t)*(undefined4 *)&param_1->sentient->eTeam);
+  Sentient_EnemyTeamFlags(&local_118,(team_t)*(undefined4 *)&originator->sentient->eTeam);
   uVar13 = 0;
   puVar8 = local_118.array;
   while (*puVar8 == 0) {
@@ -1061,22 +1062,22 @@ Actor_BroadcastLineEvent
     }
   }
 LAB_1411b65f4:
-  auVar20._0_4_ = Actor_EventDefaultRadiusSqrd(param_2);
+  auVar20._0_4_ = Actor_EventDefaultRadiusSqrd(eType);
   auVar20._4_60_ = extraout_var;
   auVar27 = ZEXT1664(auVar20._0_16_);
-  auVar18._0_4_ = Actor_EventBusyRadiusSqrd(param_2);
+  auVar18._0_4_ = Actor_EventBusyRadiusSqrd(eType);
   auVar18._4_60_ = extraout_var_00;
-  fVar21 = param_5->v[0] - param_4->v[0];
-  fVar22 = param_5->v[1] - param_4->v[1];
+  fVar21 = vEnd->v[0] - vStart->v[0];
+  fVar22 = vEnd->v[1] - vStart->v[1];
   auVar20 = ZEXT1664(auVar18._0_16_);
-  fVar23 = param_5->v[2] - param_4->v[2];
+  fVar23 = vEnd->v[2] - vStart->v[2];
   auVar24 = ZEXT416((uint)SQRT(fVar22 * fVar22 + fVar21 * fVar21 + fVar23 * fVar23));
   auVar25 = ZEXT1664(auVar24);
   auVar2 = vcmpss_avx(auVar24,ZEXT416(0x80000000),2);
   auVar2 = vblendvps_avx(auVar24,SUB6416(ZEXT464(0x3f800000),0),auVar2);
   fVar15 = 1.0 / auVar2._0_4_;
   fVar21 = fVar21 * fVar15;
-  fVar26 = g_ai_event_info[param_2].defaultHeight;
+  fVar26 = g_ai_event_info[eType].defaultHeight;
   fVar22 = fVar22 * fVar15;
   fVar23 = fVar23 * fVar15;
   iVar6 = BG_ActorOrAgentSystemEnabled();
@@ -1089,7 +1090,7 @@ LAB_1411b65f4:
       fVar19 = 0.5;
       do {
         pgVar11 = (gentity_s *)(**(code **)((longlong)*pAVar9 + 8))(pAVar9);
-        if ((pgVar10 != param_1) || (g_ai_event_info[param_2].notifySelf != 0)) {
+        if ((pgVar10 != originator) || (g_ai_event_info[eType].notifySelf != 0)) {
           uVar17 = *(uint *)&pgVar10->sentient->eTeam;
           if (0xdf < uVar17) {
                     /* WARNING: Subroutine does not return */
@@ -1097,7 +1098,7 @@ LAB_1411b65f4:
                                ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                "pos < impl()->getBitCount()\n\t%i, %i");
           }
-          if ((param_3->array[uVar17 >> 5] & 0x80000000U >> ((byte)uVar17 & 0x1f)) != 0) {
+          if ((teamFlags->array[uVar17 >> 5] & 0x80000000U >> ((byte)uVar17 & 0x1f)) != 0) {
             AIWrapper::AIWrapper((AIWrapper *)local_1b8,pgVar10);
             this = local_178._padding_;
             if ((AIScriptedInterface *)local_178._padding_ == (AIScriptedInterface *)0x0) {
@@ -1105,15 +1106,15 @@ LAB_1411b65f4:
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_events.cpp",
                                  0x22c,ASSERT_TYPE_ASSERT,"(pAI)","%s");
             }
-            if (((param_2 != AI_EV_BLOCK_FRIENDLIES) ||
+            if (((eType != AI_EV_BLOCK_FRIENDLIES) ||
                 (cVar4 = (**(code **)(*(longlong *)local_178._padding_ + 0x410))(), cVar4 != '\0'))
-               && (fVar16 = ((pgVar10->r).currentOrigin.v[1] - param_4->v[1]) * fVar22 +
-                            ((pgVar10->r).currentOrigin.v[0] - param_4->v[0]) * fVar21 +
-                            ((pgVar10->r).currentOrigin.v[2] - param_4->v[2]) * fVar23,
-                  0.0 <= fVar16)) {
+               && (fVar16 = ((pgVar10->r).currentOrigin.v[1] - vStart->v[1]) * fVar22 +
+                            ((pgVar10->r).currentOrigin.v[0] - vStart->v[0]) * fVar21 +
+                            ((pgVar10->r).currentOrigin.v[2] - vStart->v[2]) * fVar23, 0.0 <= fVar16
+                  )) {
               if ((((*(ai_common_t **)(this + 8))->threat).hasThreateningEnemy == false) ||
                  (pgVar12 = AICommonInterface::GetTargetEntity((AICommonInterface *)this),
-                 pgVar12 == param_1)) {
+                 pgVar12 == originator)) {
                 bVar5 = 0;
               }
               else {
@@ -1123,15 +1124,15 @@ LAB_1411b65f4:
               auVar2 = vblendvps_avx(ZEXT416((uint)auVar18._0_4_),auVar27._0_16_,auVar2);
               fVar14 = auVar2._0_4_;
               if (fVar16 < auVar25._0_4_) {
-                local_138.v[0] = fVar21 * fVar16 + param_4->v[0];
-                local_138.v[2] = fVar23 * fVar16 + param_4->v[2];
-                local_138.v[1] = fVar22 * fVar16 + param_4->v[1];
+                local_138.v[0] = fVar21 * fVar16 + vStart->v[0];
+                local_138.v[2] = fVar23 * fVar16 + vStart->v[2];
+                local_138.v[1] = fVar22 * fVar16 + vStart->v[1];
               }
               else {
-                local_138.v[0] = param_5->v[0];
-                local_138.v[1] = param_5->v[1];
-                local_138.v[2] = param_5->v[2];
-                if ((param_2 == AI_EV_BULLET) && (fVar15 < fVar16 - auVar25._0_4_)) {
+                local_138.v[0] = vEnd->v[0];
+                local_138.v[1] = vEnd->v[1];
+                local_138.v[2] = vEnd->v[2];
+                if ((eType == AI_EV_BULLET) && (fVar15 < fVar16 - auVar25._0_4_)) {
                   fVar14 = fVar14 * fVar19;
                 }
               }
@@ -1142,8 +1143,8 @@ LAB_1411b65f4:
                                 (pgVar10->r).box.halfSize.v[2]) & uVar13) <
                   (float)((uint)fVar26 & uVar13))) {
                 AICommonInterface::ReceiveLineEvent
-                          ((AICommonInterface *)this,param_1,param_2,param_4,param_5,&local_138,
-                           param_6);
+                          ((AICommonInterface *)this,originator,eType,vStart,vEnd,&local_138,weapDef
+                          );
               }
             }
           }
@@ -1153,26 +1154,26 @@ LAB_1411b65f4:
       auVar20 = ZEXT464((uint)auVar18._0_4_);
     }
   }
-  iVar6 = Actor_EventListener_First(param_2,param_3);
+  iVar6 = Actor_EventListener_First(eType,teamFlags);
   do {
     if (iVar6 < 0) {
       return;
     }
     pgVar10 = Actor_EventListener_GetEntity(iVar6);
-    if ((pgVar10 != param_1) || (g_ai_event_info[param_2].notifySelf != 0)) {
-      fVar15 = ((pgVar10->r).currentOrigin.v[1] - param_4->v[1]) * fVar22 +
-               ((pgVar10->r).currentOrigin.v[0] - param_4->v[0]) * fVar21 +
-               ((pgVar10->r).currentOrigin.v[2] - param_4->v[2]) * fVar23;
+    if ((pgVar10 != originator) || (g_ai_event_info[eType].notifySelf != 0)) {
+      fVar15 = ((pgVar10->r).currentOrigin.v[1] - vStart->v[1]) * fVar22 +
+               ((pgVar10->r).currentOrigin.v[0] - vStart->v[0]) * fVar21 +
+               ((pgVar10->r).currentOrigin.v[2] - vStart->v[2]) * fVar23;
       if (0.0 <= fVar15) {
         if (fVar15 < auVar25._0_4_) {
-          local_138.v[0] = fVar21 * fVar15 + param_4->v[0];
-          local_138.v[1] = fVar22 * fVar15 + param_4->v[1];
-          local_138.v[2] = fVar23 * fVar15 + param_4->v[2];
+          local_138.v[0] = fVar21 * fVar15 + vStart->v[0];
+          local_138.v[1] = fVar22 * fVar15 + vStart->v[1];
+          local_138.v[2] = fVar23 * fVar15 + vStart->v[2];
         }
         else {
-          local_138.v[0] = param_5->v[0];
-          local_138.v[1] = param_5->v[1];
-          local_138.v[2] = param_5->v[2];
+          local_138.v[0] = vEnd->v[0];
+          local_138.v[1] = vEnd->v[1];
+          local_138.v[2] = vEnd->v[2];
         }
         G_Utils_EntityCentroid(pgVar10,&local_128);
         auVar18 = ZEXT464((uint)(local_128.v[2] - local_138.v[2]));
@@ -1205,24 +1206,24 @@ LAB_1411b6bc6:
           else {
             pgVar11 = AICommonInterface::GetTargetEntity(local_148);
             uVar17 = auVar18._0_4_;
-            if (pgVar11 == param_1) goto LAB_1411b6bc6;
+            if (pgVar11 == originator) goto LAB_1411b6bc6;
             bVar5 = 1;
           }
           auVar2 = vpcmpeqd_avx(ZEXT116(bVar5),ZEXT416(0));
           auVar2 = vblendvps_avx(auVar20._0_16_,auVar27._0_16_,auVar2);
           if ((fVar15 <= auVar2._0_4_) &&
              ((float)(uVar17 & uVar13) < (float)((uint)fVar26 & uVar13))) {
-            Actor_EventListener_NotifyToListener(pgVar10,param_1,param_2,&local_138);
+            Actor_EventListener_NotifyToListener(pgVar10,originator,eType,&local_138);
             iVar7 = AI_IsLiveBot(pgVar10);
             if (iVar7 != 0) {
               AICommonInterface::ReceiveLineEvent
-                        (this_00,param_1,param_2,param_4,param_5,&local_138,param_6);
+                        (this_00,originator,eType,vStart,vEnd,&local_138,weapDef);
             }
           }
         }
       }
     }
-    iVar6 = Actor_EventListener_Next(iVar6,param_2,param_3);
+    iVar6 = Actor_EventListener_Next(iVar6,eType,teamFlags);
   } while( true );
 }
 
@@ -1253,26 +1254,26 @@ LAB_1411b6bc6:
 
 void __cdecl
 Actor_BroadcastArcEvent
-          (gentity_s *param_1,ai_event_t param_2,bitarray<224> *param_3,vec3_t *param_4,
-          float param_5,float param_6,float param_7,float param_8)
+          (gentity_s *originator,ai_event_t eType,bitarray<224> *teamFlags,vec3_t *origin,
+          float radius,float angle0,float angle1,float halfHeight)
 
 {
   ai_common_t *paVar1;
   float fVar2;
   float fVar3;
-  gentity_s *pgVar4;
-  bool bVar5;
+  gentity_s *self;
+  bool bVar4;
+  int iVar5;
   int iVar6;
-  int iVar7;
-  uint *puVar8;
-  AIIterator *pAVar9;
-  gentity_s *pgVar10;
-  uint uVar11;
+  uint *puVar7;
+  AIIterator *pAVar8;
+  gentity_s *pgVar9;
+  uint uVar10;
+  float radiusSqrd;
+  undefined1 auVar11 [64];
   float fVar12;
   undefined1 auVar13 [64];
-  float fVar14;
-  undefined1 auVar15 [64];
-  undefined1 auVar16 [64];
+  undefined1 auVar14 [64];
   undefined1 auStackY_1b8 [32];
   undefined1 local_168 [32];
   AIAgentInterface local_148;
@@ -1283,90 +1284,90 @@ Actor_BroadcastArcEvent
   ulonglong local_c8;
   
   local_c8 = __security_cookie ^ (ulonglong)auStackY_1b8;
-  if (param_2 != AI_EV_BADPLACE_ARC) {
+  if (eType != AI_EV_BADPLACE_ARC) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_events.cpp",0x28c,
                        ASSERT_TYPE_ASSERT,
                        "(eType > AI_EV_FIRST_ARC_EVENT && eType < AI_EV_LAST_ARC_EVENT)","%s");
   }
-  iVar6 = BG_AISystemEnabled();
-  if (iVar6 == 0) {
+  iVar5 = BG_AISystemEnabled();
+  if (iVar5 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_events.cpp",0x28e,
                        ASSERT_TYPE_ASSERT,"( BG_AISystemEnabled() )","%s");
   }
-  auVar13 = ZEXT464((uint)param_6);
-  if (param_6 != param_7) {
-    uVar11 = 0;
-    puVar8 = param_3->array;
+  auVar11 = ZEXT464((uint)angle0);
+  if (angle0 != angle1) {
+    uVar10 = 0;
+    puVar7 = teamFlags->array;
     do {
-      if (*puVar8 != 0) goto LAB_1411b57a3;
-      uVar11 = uVar11 + 1;
-      puVar8 = puVar8 + 1;
-    } while (uVar11 < 7);
-    if (param_1 == (gentity_s *)0x0) {
+      if (*puVar7 != 0) goto LAB_1411b57a3;
+      uVar10 = uVar10 + 1;
+      puVar7 = puVar7 + 1;
+    } while (uVar10 < 7);
+    if (originator == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_events.cpp",0x299,
                          ASSERT_TYPE_ASSERT,"(originator)","%s");
     }
-    if (param_1->sentient != (sentient_s *)0x0) {
-      Sentient_EnemyTeamFlags(&local_e8,(team_t)*(undefined4 *)&param_1->sentient->eTeam);
-      uVar11 = 0;
-      puVar8 = local_e8.array;
+    if (originator->sentient != (sentient_s *)0x0) {
+      Sentient_EnemyTeamFlags(&local_e8,(team_t)*(undefined4 *)&originator->sentient->eTeam);
+      uVar10 = 0;
+      puVar7 = local_e8.array;
       do {
-        if (*puVar8 != 0) {
+        if (*puVar7 != 0) {
 LAB_1411b57a3:
-          auVar15 = ZEXT464((uint)param_5);
-          fVar12 = param_5 * param_5;
-          if (fVar12 == 0.0) {
-            fVar12 = Actor_EventDefaultRadiusSqrd(AI_EV_BADPLACE_ARC);
+          auVar13 = ZEXT464((uint)radius);
+          radiusSqrd = radius * radius;
+          if (radiusSqrd == 0.0) {
+            radiusSqrd = Actor_EventDefaultRadiusSqrd(AI_EV_BADPLACE_ARC);
           }
-          iVar6 = BG_ActorOrAgentSystemEnabled();
-          if (iVar6 != 0) {
-            pAVar9 = AIScriptedInterface::GetAIScriptedIterator();
-            pgVar10 = (gentity_s *)(**(code **)*pAVar9)(pAVar9);
-            while (pgVar4 = pgVar10, pgVar4 != (gentity_s *)0x0) {
-              pgVar10 = (gentity_s *)(**(code **)((longlong)*pAVar9 + 8))(pAVar9);
-              bVar5 = bitarray_base<bitarray<224>_>::testBit
-                                ((bitarray_base<bitarray<224>_> *)param_3,
-                                 *(uint *)&pgVar4->sentient->eTeam);
-              if ((bVar5) &&
-                 (bVar5 = AI_IsInsideArc(pgVar4,param_4,auVar15._0_4_,auVar13._0_4_,param_7,param_8)
-                 , bVar5)) {
-                fVar14 = (pgVar4->r).currentOrigin.v[0] - param_4->v[0];
-                fVar2 = (pgVar4->r).currentOrigin.v[1] - param_4->v[1];
-                fVar3 = (pgVar4->r).currentOrigin.v[2] - param_4->v[2];
-                fVar14 = fVar2 * fVar2 + fVar14 * fVar14 + fVar3 * fVar3;
-                AIWrapper::AIWrapper((AIWrapper *)local_168,pgVar4);
+          iVar5 = BG_ActorOrAgentSystemEnabled();
+          if (iVar5 != 0) {
+            pAVar8 = AIScriptedInterface::GetAIScriptedIterator();
+            pgVar9 = (gentity_s *)(**(code **)*pAVar8)(pAVar8);
+            while (self = pgVar9, self != (gentity_s *)0x0) {
+              pgVar9 = (gentity_s *)(**(code **)((longlong)*pAVar8 + 8))(pAVar8);
+              bVar4 = bitarray_base<bitarray<224>_>::testBit
+                                ((bitarray_base<bitarray<224>_> *)teamFlags,
+                                 *(uint *)&self->sentient->eTeam);
+              if ((bVar4) &&
+                 (bVar4 = AI_IsInsideArc(self,origin,auVar13._0_4_,auVar11._0_4_,angle1,halfHeight),
+                 bVar4)) {
+                fVar12 = (self->r).currentOrigin.v[0] - origin->v[0];
+                fVar2 = (self->r).currentOrigin.v[1] - origin->v[1];
+                fVar3 = (self->r).currentOrigin.v[2] - origin->v[2];
+                fVar12 = fVar2 * fVar2 + fVar12 * fVar12 + fVar3 * fVar3;
+                AIWrapper::AIWrapper((AIWrapper *)local_168,self);
                 if ((AIScriptedInterface *)local_128._padding_ == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_events.cpp",
                                      700,ASSERT_TYPE_ASSERT,"(pAI)","%s");
                 }
                 AICommonInterface::ReceiveArcEvent
-                          ((AICommonInterface *)local_128._padding_,param_1,AI_EV_BADPLACE_ARC,
-                           param_4,fVar14,fVar12,auVar13._0_4_,param_7,param_8);
+                          ((AICommonInterface *)local_128._padding_,originator,AI_EV_BADPLACE_ARC,
+                           origin,fVar12,radiusSqrd,auVar11._0_4_,angle1,halfHeight);
               }
             }
           }
-          iVar6 = Actor_EventListener_First(AI_EV_BADPLACE_ARC,param_3);
-          if (iVar6 < 0) {
+          iVar5 = Actor_EventListener_First(AI_EV_BADPLACE_ARC,teamFlags);
+          if (iVar5 < 0) {
             return;
           }
-          auVar16 = ZEXT464(0x41700000);
+          auVar14 = ZEXT464(0x41700000);
           do {
-            pgVar10 = Actor_EventListener_GetEntity(iVar6);
-            iVar7 = IsPosInsideArc(&(pgVar10->r).currentOrigin,auVar16._0_4_,param_4,auVar15._0_4_,
-                                   auVar13._0_4_,param_7,param_8);
-            if (iVar7 != 0) {
-              Actor_EventListener_NotifyToListener(pgVar10,param_1,AI_EV_BADPLACE_ARC,param_4);
-              iVar7 = AI_IsLiveBot(pgVar10);
-              if (iVar7 != 0) {
-                fVar14 = (pgVar10->r).currentOrigin.v[0] - param_4->v[0];
-                fVar2 = (pgVar10->r).currentOrigin.v[1] - param_4->v[1];
-                fVar3 = (pgVar10->r).currentOrigin.v[2] - param_4->v[2];
-                paVar1 = pgVar10->sentient->ai;
-                fVar14 = fVar2 * fVar2 + fVar14 * fVar14 + fVar3 * fVar3;
+            pgVar9 = Actor_EventListener_GetEntity(iVar5);
+            iVar6 = IsPosInsideArc(&(pgVar9->r).currentOrigin,auVar14._0_4_,origin,auVar13._0_4_,
+                                   auVar11._0_4_,angle1,halfHeight);
+            if (iVar6 != 0) {
+              Actor_EventListener_NotifyToListener(pgVar9,originator,AI_EV_BADPLACE_ARC,origin);
+              iVar6 = AI_IsLiveBot(pgVar9);
+              if (iVar6 != 0) {
+                fVar12 = (pgVar9->r).currentOrigin.v[0] - origin->v[0];
+                fVar2 = (pgVar9->r).currentOrigin.v[1] - origin->v[1];
+                fVar3 = (pgVar9->r).currentOrigin.v[2] - origin->v[2];
+                paVar1 = pgVar9->sentient->ai;
+                fVar12 = fVar2 * fVar2 + fVar12 * fVar12 + fVar3 * fVar3;
                 AIActorInterface::AIActorInterface((AIActorInterface *)local_168);
                 AIAgentInterface::AIAgentInterface(&local_148);
                 local_148._padding_ = (longlong)&AINewAgentInterface::_vftable_;
@@ -1384,19 +1385,19 @@ LAB_1411b57a3:
                                      0x2d4,ASSERT_TYPE_ASSERT,"(pAI)","%s");
                 }
                 AICommonInterface::ReceiveArcEvent
-                          (local_f8,param_1,AI_EV_BADPLACE_ARC,param_4,fVar14,fVar12,auVar13._0_4_,
-                           param_7,param_8);
+                          (local_f8,originator,AI_EV_BADPLACE_ARC,origin,fVar12,radiusSqrd,
+                           auVar11._0_4_,angle1,halfHeight);
               }
             }
-            iVar6 = Actor_EventListener_Next(iVar6,AI_EV_BADPLACE_ARC,param_3);
-            if (iVar6 < 0) {
+            iVar5 = Actor_EventListener_Next(iVar5,AI_EV_BADPLACE_ARC,teamFlags);
+            if (iVar5 < 0) {
               return;
             }
           } while( true );
         }
-        uVar11 = uVar11 + 1;
-        puVar8 = puVar8 + 1;
-      } while (uVar11 < 7);
+        uVar10 = uVar10 + 1;
+        puVar7 = puVar7 + 1;
+      } while (uVar10 < 7);
     }
   }
   return;
@@ -1430,8 +1431,8 @@ LAB_1411b57a3:
 
 void __cdecl
 Actor_BroadcastVolumeEvent
-          (gentity_s *param_1,ai_event_t param_2,bitarray<224> *param_3,gentity_s *param_4,
-          float param_5)
+          (gentity_s *originator,ai_event_t eType,bitarray<224> *teamFlags,gentity_s *volumeEnt,
+          float radius)
 
 {
   vec3_t *pvVar1;
@@ -1439,14 +1440,14 @@ Actor_BroadcastVolumeEvent
   float fVar3;
   float fVar4;
   float fVar5;
-  gentity_s *pgVar6;
+  gentity_s *ent;
+  int iVar6;
   int iVar7;
-  int iVar8;
-  uint *puVar9;
-  AIIterator *pAVar10;
-  gentity_s *pgVar11;
-  uint uVar12;
-  float fVar13;
+  uint *puVar8;
+  AIIterator *pAVar9;
+  gentity_s *pgVar10;
+  uint uVar11;
+  float fVar12;
   undefined1 auStackY_158 [32];
   undefined1 local_108 [32];
   AIAgentInterface local_e8;
@@ -1457,92 +1458,93 @@ Actor_BroadcastVolumeEvent
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_158;
-  if (param_2 != AI_EV_BADPLACE_VOLUME) {
+  if (eType != AI_EV_BADPLACE_VOLUME) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_events.cpp",0x2e5,
                        ASSERT_TYPE_ASSERT,
                        "(eType > AI_EV_FIRST_VOLUME_EVENT && eType < AI_EV_LAST_VOLUME_EVENT)","%s")
     ;
   }
-  iVar7 = BG_AISystemEnabled();
-  if (iVar7 == 0) {
+  iVar6 = BG_AISystemEnabled();
+  if (iVar6 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_events.cpp",0x2e7,
                        ASSERT_TYPE_ASSERT,"( BG_AISystemEnabled() )","%s");
   }
-  uVar12 = 0;
-  puVar9 = param_3->array;
+  uVar11 = 0;
+  puVar8 = teamFlags->array;
   do {
-    if (*puVar9 != 0) goto LAB_1411b80d4;
-    uVar12 = uVar12 + 1;
-    puVar9 = puVar9 + 1;
-  } while (uVar12 < 7);
-  if (param_1 == (gentity_s *)0x0) {
+    if (*puVar8 != 0) goto LAB_1411b80d4;
+    uVar11 = uVar11 + 1;
+    puVar8 = puVar8 + 1;
+  } while (uVar11 < 7);
+  if (originator == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_events.cpp",0x2eb,
                        ASSERT_TYPE_ASSERT,"(originator)","%s");
   }
-  if (param_1->sentient != (sentient_s *)0x0) {
-    Sentient_EnemyTeamFlags(&local_88,(team_t)*(undefined4 *)&param_1->sentient->eTeam);
-    uVar12 = 0;
-    puVar9 = local_88.array;
+  if (originator->sentient != (sentient_s *)0x0) {
+    Sentient_EnemyTeamFlags(&local_88,(team_t)*(undefined4 *)&originator->sentient->eTeam);
+    uVar11 = 0;
+    puVar8 = local_88.array;
     do {
-      if (*puVar9 != 0) {
+      if (*puVar8 != 0) {
 LAB_1411b80d4:
-        fVar13 = param_5 * param_5;
-        iVar7 = BG_ActorOrAgentSystemEnabled();
-        if (iVar7 != 0) {
-          pAVar10 = AIScriptedInterface::GetAIScriptedIterator();
-          pgVar11 = (gentity_s *)(**(code **)*pAVar10)(pAVar10);
-          while (pgVar6 = pgVar11, pgVar6 != (gentity_s *)0x0) {
-            pgVar11 = (gentity_s *)(**(code **)((longlong)*pAVar10 + 8))(pAVar10);
-            uVar12 = *(uint *)&pgVar6->sentient->eTeam;
-            if (0xdf < uVar12) {
+        fVar12 = radius * radius;
+        iVar6 = BG_ActorOrAgentSystemEnabled();
+        if (iVar6 != 0) {
+          pAVar9 = AIScriptedInterface::GetAIScriptedIterator();
+          pgVar10 = (gentity_s *)(**(code **)*pAVar9)(pAVar9);
+          while (ent = pgVar10, ent != (gentity_s *)0x0) {
+            pgVar10 = (gentity_s *)(**(code **)((longlong)*pAVar9 + 8))(pAVar9);
+            uVar11 = *(uint *)&ent->sentient->eTeam;
+            if (0xdf < uVar11) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                                  ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                  "pos < impl()->getBitCount()\n\t%i, %i");
             }
-            if ((param_3->array[uVar12 >> 5] & 0x80000000U >> ((byte)uVar12 & 0x1f)) != 0) {
-              uVar12 = G_PhysicsObject_GetInstance(PHYSICS_WORLD_ID_FIRST,param_4);
-              pvVar1 = &(pgVar6->r).currentOrigin;
-              fVar3 = pvVar1->v[0] - (param_4->r).currentOrigin.v[0];
-              fVar4 = (pgVar6->r).currentOrigin.v[1] - (param_4->r).currentOrigin.v[1];
-              fVar5 = (pgVar6->r).currentOrigin.v[2] - (param_4->r).currentOrigin.v[2];
-              if ((fVar4 * fVar4 + fVar3 * fVar3 + fVar5 * fVar5 < fVar13) &&
-                 (iVar7 = PhysicsQuery_LegacyEntityContactPoint
-                                    (PHYSICS_WORLD_ID_FIRST,pvVar1,uVar12,param_4), iVar7 != 0)) {
-                AIWrapper::AIWrapper((AIWrapper *)local_108,pgVar6);
+            if ((teamFlags->array[uVar11 >> 5] & 0x80000000U >> ((byte)uVar11 & 0x1f)) != 0) {
+              uVar11 = G_PhysicsObject_GetInstance(PHYSICS_WORLD_ID_FIRST,volumeEnt);
+              pvVar1 = &(ent->r).currentOrigin;
+              fVar3 = pvVar1->v[0] - (volumeEnt->r).currentOrigin.v[0];
+              fVar4 = (ent->r).currentOrigin.v[1] - (volumeEnt->r).currentOrigin.v[1];
+              fVar5 = (ent->r).currentOrigin.v[2] - (volumeEnt->r).currentOrigin.v[2];
+              if ((fVar4 * fVar4 + fVar3 * fVar3 + fVar5 * fVar5 < fVar12) &&
+                 (iVar6 = PhysicsQuery_LegacyEntityContactPoint
+                                    (PHYSICS_WORLD_ID_FIRST,pvVar1,uVar11,volumeEnt), iVar6 != 0)) {
+                AIWrapper::AIWrapper((AIWrapper *)local_108,ent);
                 if ((AIScriptedInterface *)local_c8._padding_ == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_events.cpp",
                                      0x310,ASSERT_TYPE_ASSERT,"(pAI)","%s");
                 }
                 AICommonInterface::ReceiveVolumeEvent
-                          ((AICommonInterface *)local_c8._padding_,param_1,AI_EV_BADPLACE_VOLUME);
+                          ((AICommonInterface *)local_c8._padding_,originator,AI_EV_BADPLACE_VOLUME)
+                ;
               }
             }
           }
         }
-        iVar7 = Actor_EventListener_First(AI_EV_BADPLACE_VOLUME,param_3);
+        iVar6 = Actor_EventListener_First(AI_EV_BADPLACE_VOLUME,teamFlags);
         do {
-          if (iVar7 < 0) {
+          if (iVar6 < 0) {
             return;
           }
-          pgVar11 = Actor_EventListener_GetEntity(iVar7);
-          uVar12 = G_PhysicsObject_GetInstance(PHYSICS_WORLD_ID_FIRST,param_4);
-          pvVar1 = &(pgVar11->r).currentOrigin;
-          fVar3 = pvVar1->v[0] - (param_4->r).currentOrigin.v[0];
-          fVar4 = (pgVar11->r).currentOrigin.v[1] - (param_4->r).currentOrigin.v[1];
-          fVar5 = (pgVar11->r).currentOrigin.v[2] - (param_4->r).currentOrigin.v[2];
-          if ((fVar4 * fVar4 + fVar3 * fVar3 + fVar5 * fVar5 < fVar13) &&
-             (iVar8 = PhysicsQuery_LegacyEntityContactPoint
-                                (PHYSICS_WORLD_ID_FIRST,pvVar1,uVar12,param_4), iVar8 != 0)) {
+          pgVar10 = Actor_EventListener_GetEntity(iVar6);
+          uVar11 = G_PhysicsObject_GetInstance(PHYSICS_WORLD_ID_FIRST,volumeEnt);
+          pvVar1 = &(pgVar10->r).currentOrigin;
+          fVar3 = pvVar1->v[0] - (volumeEnt->r).currentOrigin.v[0];
+          fVar4 = (pgVar10->r).currentOrigin.v[1] - (volumeEnt->r).currentOrigin.v[1];
+          fVar5 = (pgVar10->r).currentOrigin.v[2] - (volumeEnt->r).currentOrigin.v[2];
+          if ((fVar4 * fVar4 + fVar3 * fVar3 + fVar5 * fVar5 < fVar12) &&
+             (iVar7 = PhysicsQuery_LegacyEntityContactPoint
+                                (PHYSICS_WORLD_ID_FIRST,pvVar1,uVar11,volumeEnt), iVar7 != 0)) {
             Actor_EventListener_NotifyToListener
-                      (pgVar11,param_1,AI_EV_BADPLACE_VOLUME,&(param_4->r).currentOrigin);
-            iVar8 = AI_IsLiveBot(pgVar11);
-            if (iVar8 != 0) {
-              paVar2 = pgVar11->sentient->ai;
+                      (pgVar10,originator,AI_EV_BADPLACE_VOLUME,&(volumeEnt->r).currentOrigin);
+            iVar7 = AI_IsLiveBot(pgVar10);
+            if (iVar7 != 0) {
+              paVar2 = pgVar10->sentient->ai;
               AIActorInterface::AIActorInterface((AIActorInterface *)local_108);
               AIAgentInterface::AIAgentInterface(&local_e8);
               local_e8._padding_ = (longlong)&AINewAgentInterface::_vftable_;
@@ -1559,15 +1561,15 @@ LAB_1411b80d4:
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_events.cpp",
                                    0x32c,ASSERT_TYPE_ASSERT,"(pAI)","%s");
               }
-              AICommonInterface::ReceiveVolumeEvent(local_98,param_1,AI_EV_BADPLACE_VOLUME);
+              AICommonInterface::ReceiveVolumeEvent(local_98,originator,AI_EV_BADPLACE_VOLUME);
             }
           }
-          iVar7 = Actor_EventListener_Next(iVar7,AI_EV_BADPLACE_VOLUME,param_3);
+          iVar6 = Actor_EventListener_Next(iVar6,AI_EV_BADPLACE_VOLUME,teamFlags);
         } while( true );
       }
-      uVar12 = uVar12 + 1;
-      puVar9 = puVar9 + 1;
-    } while (uVar12 < 7);
+      uVar11 = uVar11 + 1;
+      puVar8 = puVar8 + 1;
+    } while (uVar11 < 7);
   }
   return;
 }
@@ -1598,18 +1600,19 @@ LAB_1411b80d4:
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
 void __cdecl
-Actor_BroadcastGlobalEvent(gentity_s *param_1,ai_event_t param_2,bitarray<224> *param_3,int param_4)
+Actor_BroadcastGlobalEvent
+          (gentity_s *originator,ai_event_t eType,bitarray<224> *teamFlags,int restrictionFlags)
 
 {
   ai_common_t *paVar1;
-  gentity_s *pgVar2;
-  bool bVar3;
+  gentity_s *ent;
+  bool bVar2;
+  int iVar3;
   int iVar4;
-  int iVar5;
-  uint *puVar6;
-  AIIterator *pAVar7;
-  gentity_s *pgVar8;
-  uint uVar9;
+  uint *puVar5;
+  AIIterator *pAVar6;
+  gentity_s *pgVar7;
+  uint uVar8;
   undefined1 auStackY_138 [32];
   undefined1 local_f8 [32];
   AIAgentInterface local_d8;
@@ -1620,80 +1623,81 @@ Actor_BroadcastGlobalEvent(gentity_s *param_1,ai_event_t param_2,bitarray<224> *
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_138;
-  bVar3 = Com_GameMode_SupportsFeature(BOTS);
-  if (!bVar3) {
+  bVar2 = Com_GameMode_SupportsFeature(BOTS);
+  if (!bVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_events.cpp",0x339,
                        ASSERT_TYPE_ASSERT,"( G_Bot_UseGlobalBadPlace() )","%s");
   }
-  if (param_2 != AI_EV_BADPLACE_GLOBAL) {
+  if (eType != AI_EV_BADPLACE_GLOBAL) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_events.cpp",0x33a,
                        ASSERT_TYPE_ASSERT,
                        "( eType > AI_EV_FIRST_GLOBAL_EVENT && eType < AI_EV_LAST_GLOBAL_EVENT )",
                        "%s");
   }
-  iVar4 = BG_AISystemEnabled();
-  if (iVar4 == 0) {
+  iVar3 = BG_AISystemEnabled();
+  if (iVar3 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_events.cpp",0x33c,
                        ASSERT_TYPE_ASSERT,"( BG_AISystemEnabled() )","%s");
   }
-  uVar9 = 0;
-  puVar6 = param_3->array;
+  uVar8 = 0;
+  puVar5 = teamFlags->array;
   do {
-    if (*puVar6 != 0) goto LAB_1411b60f4;
-    uVar9 = uVar9 + 1;
-    puVar6 = puVar6 + 1;
-  } while (uVar9 < 7);
-  if (param_1 == (gentity_s *)0x0) {
+    if (*puVar5 != 0) goto LAB_1411b60f4;
+    uVar8 = uVar8 + 1;
+    puVar5 = puVar5 + 1;
+  } while (uVar8 < 7);
+  if (originator == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_events.cpp",0x340,
                        ASSERT_TYPE_ASSERT,"(originator)","%s");
   }
-  if (param_1->sentient != (sentient_s *)0x0) {
-    Sentient_EnemyTeamFlags(&local_78,(team_t)*(undefined4 *)&param_1->sentient->eTeam);
-    uVar9 = 0;
-    puVar6 = local_78.array;
+  if (originator->sentient != (sentient_s *)0x0) {
+    Sentient_EnemyTeamFlags(&local_78,(team_t)*(undefined4 *)&originator->sentient->eTeam);
+    uVar8 = 0;
+    puVar5 = local_78.array;
     do {
-      if (*puVar6 != 0) {
+      if (*puVar5 != 0) {
 LAB_1411b60f4:
-        iVar4 = BG_ActorOrAgentSystemEnabled();
-        if (iVar4 != 0) {
-          pAVar7 = AIScriptedInterface::GetAIScriptedIterator();
-          pgVar8 = (gentity_s *)(**(code **)*pAVar7)(pAVar7);
-          while (pgVar2 = pgVar8, pgVar2 != (gentity_s *)0x0) {
-            pgVar8 = (gentity_s *)(**(code **)((longlong)*pAVar7 + 8))(pAVar7);
-            uVar9 = *(uint *)&pgVar2->sentient->eTeam;
-            if (0xdf < uVar9) {
+        iVar3 = BG_ActorOrAgentSystemEnabled();
+        if (iVar3 != 0) {
+          pAVar6 = AIScriptedInterface::GetAIScriptedIterator();
+          pgVar7 = (gentity_s *)(**(code **)*pAVar6)(pAVar6);
+          while (ent = pgVar7, ent != (gentity_s *)0x0) {
+            pgVar7 = (gentity_s *)(**(code **)((longlong)*pAVar6 + 8))(pAVar6);
+            uVar8 = *(uint *)&ent->sentient->eTeam;
+            if (0xdf < uVar8) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                                  ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                  "pos < impl()->getBitCount()\n\t%i, %i");
             }
-            if ((param_3->array[uVar9 >> 5] & 0x80000000U >> ((byte)uVar9 & 0x1f)) != 0) {
-              AIWrapper::AIWrapper((AIWrapper *)local_f8,pgVar2);
+            if ((teamFlags->array[uVar8 >> 5] & 0x80000000U >> ((byte)uVar8 & 0x1f)) != 0) {
+              AIWrapper::AIWrapper((AIWrapper *)local_f8,ent);
               if ((AIScriptedInterface *)local_b8._padding_ == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_events.cpp",
                                    0x35a,ASSERT_TYPE_ASSERT,"(pAI)","%s");
               }
               AICommonInterface::ReceiveGlobalEvent
-                        ((AICommonInterface *)local_b8._padding_,param_1,AI_EV_BADPLACE_GLOBAL,
-                         param_4);
+                        ((AICommonInterface *)local_b8._padding_,originator,AI_EV_BADPLACE_GLOBAL,
+                         restrictionFlags);
             }
           }
         }
-        iVar4 = Actor_EventListener_First(AI_EV_BADPLACE_GLOBAL,param_3);
+        iVar3 = Actor_EventListener_First(AI_EV_BADPLACE_GLOBAL,teamFlags);
         do {
-          if (iVar4 < 0) {
+          if (iVar3 < 0) {
             return;
           }
-          pgVar8 = Actor_EventListener_GetEntity(iVar4);
-          Actor_EventListener_NotifyToListener(pgVar8,param_1,AI_EV_BADPLACE_GLOBAL,&vec3_origin);
-          iVar5 = AI_IsLiveBot(pgVar8);
-          if (iVar5 != 0) {
-            paVar1 = pgVar8->sentient->ai;
+          pgVar7 = Actor_EventListener_GetEntity(iVar3);
+          Actor_EventListener_NotifyToListener(pgVar7,originator,AI_EV_BADPLACE_GLOBAL,&vec3_origin)
+          ;
+          iVar4 = AI_IsLiveBot(pgVar7);
+          if (iVar4 != 0) {
+            paVar1 = pgVar7->sentient->ai;
             AIActorInterface::AIActorInterface((AIActorInterface *)local_f8);
             AIAgentInterface::AIAgentInterface(&local_d8);
             local_d8._padding_ = (longlong)&AINewAgentInterface::_vftable_;
@@ -1710,14 +1714,15 @@ LAB_1411b60f4:
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_events.cpp",
                                  0x36a,ASSERT_TYPE_ASSERT,"(pAI)","%s");
             }
-            AICommonInterface::ReceiveGlobalEvent(local_88,param_1,AI_EV_BADPLACE_GLOBAL,param_4);
+            AICommonInterface::ReceiveGlobalEvent
+                      (local_88,originator,AI_EV_BADPLACE_GLOBAL,restrictionFlags);
           }
-          iVar4 = Actor_EventListener_Next(iVar4,AI_EV_BADPLACE_GLOBAL,param_3);
+          iVar3 = Actor_EventListener_Next(iVar3,AI_EV_BADPLACE_GLOBAL,teamFlags);
         } while( true );
       }
-      uVar9 = uVar9 + 1;
-      puVar6 = puVar6 + 1;
-    } while (uVar9 < 7);
+      uVar8 = uVar8 + 1;
+      puVar5 = puVar5 + 1;
+    } while (uVar8 < 7);
   }
   return;
 }
@@ -1746,11 +1751,11 @@ LAB_1411b60f4:
 
 void __cdecl
 Actor_BroadcastGlassEvent
-          (gentity_s *param_1,ai_event_t param_2,bitarray<224> *param_3,vec3_t *param_4)
+          (gentity_s *originator,ai_event_t eType,bitarray<224> *teamFlags,vec3_t *vOrigin)
 
 {
   bool bVar1;
-  HavokPhysics_CollisionQueryResult *this;
+  HavokPhysics_CollisionQueryResult *result;
   hkMemoryAllocator *phVar2;
   undefined1 auStackY_108 [32];
   Physics_RaycastExtendedData local_c8;
@@ -1767,18 +1772,18 @@ Actor_BroadcastGlassEvent
   
   local_68 = 0xfffffffffffffffe;
   local_40 = __security_cookie ^ (ulonglong)auStackY_108;
-  Actor_BroadcastPointEvent(param_1,param_2,param_3,param_4);
-  this = Physics_AllocateCollisionQueryResult
-                   (PHYSICS_WORLD_ID_FIRST,PHYSICS_COLLISIONQUERY_COLLECTION_TYPE_ANY);
-  local_60.v[2] = param_4->v[2] - 1024.0;
-  local_60.v[1] = param_4->v[1];
-  local_60.v[0] = param_4->v[0];
+  Actor_BroadcastPointEvent(originator,eType,teamFlags,vOrigin);
+  result = Physics_AllocateCollisionQueryResult
+                     (PHYSICS_WORLD_ID_FIRST,PHYSICS_COLLISIONQUERY_COLLECTION_TYPE_ANY);
+  local_60.v[2] = vOrigin->v[2] - 1024.0;
+  local_60.v[1] = vOrigin->v[1];
+  local_60.v[0] = vOrigin->v[0];
   HavokPhysics_IgnoreBodies::HavokPhysics_IgnoreBodies
-            ((HavokPhysics_IgnoreBodies *)local_a0,(uint)(param_1 != (gentity_s *)0x0),0);
+            ((HavokPhysics_IgnoreBodies *)local_a0,(uint)(originator != (gentity_s *)0x0),0);
   HavokPhysics_IgnoreBodies::SetIsClutter((HavokPhysics_IgnoreBodies *)local_a0,true);
-  if (param_1 != (gentity_s *)0x0) {
+  if (originator != (gentity_s *)0x0) {
     HavokPhysics_IgnoreBodies::SetIgnoreEntity
-              ((HavokPhysics_IgnoreBodies *)local_a0,0,(int)(param_1->s).number,true,false,false,
+              ((HavokPhysics_IgnoreBodies *)local_a0,0,(int)(originator->s).number,true,false,false,
                false,false);
   }
   local_c8.characterProxyType = PHYSICS_CHARACTERPROXY_TYPE_COLLISION;
@@ -1789,15 +1794,15 @@ Actor_BroadcastGlassEvent
   local_c8.disableBackFacingTriangleHits = true;
   local_c8.contents = 0x2020001;
   local_c8.ignoreBodies = (HavokPhysics_IgnoreBodies *)local_a0;
-  Physics_Raycast(PHYSICS_WORLD_ID_FIRST,param_4,&local_60,&local_c8,this);
-  bVar1 = HavokPhysics_CollisionQueryResult::HasHit(this);
+  Physics_Raycast(PHYSICS_WORLD_ID_FIRST,vOrigin,&local_60,&local_c8,result);
+  bVar1 = HavokPhysics_CollisionQueryResult::HasHit(result);
   if (bVar1) {
-    HavokPhysics_CollisionQueryResult::GetRaycastHitPosition(this,0,&local_50);
-    if (72.0 < param_4->v[2] - local_50.v[2]) {
-      Actor_BroadcastPointEvent(param_1,param_2,param_3,&local_50);
+    HavokPhysics_CollisionQueryResult::GetRaycastHitPosition(result,0,&local_50);
+    if (72.0 < vOrigin->v[2] - local_50.v[2]) {
+      Actor_BroadcastPointEvent(originator,eType,teamFlags,&local_50);
     }
   }
-  Physics_FreeCollisionQueryResult(this);
+  Physics_FreeCollisionQueryResult(result);
   phVar2 = hkMemHeapAllocator();
   local_80 = 0;
   if (-1 < (int)local_7c) {
@@ -1833,7 +1838,7 @@ Actor_BroadcastGlassEvent
 
 void __thiscall
 AICommonInterface::EventFootstep
-          (AICommonInterface *this,sentient_s *param_1,vec3_t *param_2,uchar param_3)
+          (AICommonInterface *this,sentient_s *originator,vec3_t *vOrigin,uchar reason)
 
 {
   if (this->m_pAI == (ai_common_t *)0x0) {
@@ -1841,14 +1846,14 @@ AICommonInterface::EventFootstep
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_events.cpp",0x39b,
                        ASSERT_TYPE_ASSERT,"(m_pAI)","%s");
   }
-  if (param_1 == (sentient_s *)0x0) {
+  if (originator == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_events.cpp",0x39c,
                        ASSERT_TYPE_ASSERT,"(originator)","%s");
   }
                     /* WARNING: Could not recover jumptable at 0x0001411b9274. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)(this->_padding_ + 0xd0))(this,param_1,param_3);
+  (**(code **)(this->_padding_ + 0xd0))(this,originator,reason);
   return;
 }
 
@@ -1892,7 +1897,7 @@ AICommonInterface::EventFootstep
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
 void __thiscall
-AICommonInterface::EventNewEnemy(AICommonInterface *this,sentient_s *param_1,uchar param_2)
+AICommonInterface::EventNewEnemy(AICommonInterface *this,sentient_s *originator,uchar reason)
 
 {
   ushort uVar1;
@@ -1907,17 +1912,17 @@ AICommonInterface::EventNewEnemy(AICommonInterface *this,sentient_s *param_1,uch
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_events.cpp",0x3ab,
                        ASSERT_TYPE_ASSERT,"(m_pAI)","%s");
   }
-  if (param_1 == (sentient_s *)0x0) {
+  if (originator == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_events.cpp",0x3ac,
                        ASSERT_TYPE_ASSERT,"(originator)","%s");
   }
-  if (param_1->ent == (gentity_s *)0x0) {
+  if (originator->ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_events.cpp",0x3ad,
                        ASSERT_TYPE_ASSERT,"(originator->ent)","%s");
   }
-  uVar1 = (param_1->targetEnt).number;
+  uVar1 = (originator->targetEnt).number;
   if (uVar1 != 0) {
     if (0x7ff < uVar1 - 1) {
                     /* WARNING: Subroutine does not return */
@@ -1944,15 +1949,15 @@ AICommonInterface::EventNewEnemy(AICommonInterface *this,sentient_s *param_1,uch
                          ASSERT_TYPE_ASSERT,"( ( !number || G_IsEntityInUse( number - 1 ) ) )",
                          "%s\n\t( number - 1 ) = %i");
     }
-    if ((param_1->targetEnt).number != 0) {
-      if (0x7fe < (param_1->targetEnt).number - 1) {
+    if ((originator->targetEnt).number != 0) {
+      if (0x7fe < (originator->targetEnt).number - 1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xdf,
                            ASSERT_TYPE_ASSERT,
                            "(unsigned)( number - 1 ) < (unsigned)( ENTITYNUM_NONE )",
                            "number - 1 doesn\'t index ENTITYNUM_NONE\n\t%i not in [0, %i)");
       }
-      uVar1 = (param_1->targetEnt).number;
+      uVar1 = (originator->targetEnt).number;
       if (0x7ff < uVar1 - 1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xcf,
@@ -1978,32 +1983,32 @@ AICommonInterface::EventNewEnemy(AICommonInterface *this,sentient_s *param_1,uch
                            ASSERT_TYPE_ASSERT,"( ( G_IsEntityInUse( number - 1 ) ) )",
                            "%s\n\t( number - 1 ) = %i");
       }
-      if (g_entities[(ulonglong)(param_1->targetEnt).number - 1].sentient == (sentient_s *)0x0) {
+      if (g_entities[(ulonglong)(originator->targetEnt).number - 1].sentient == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_events.cpp",0x3af,
                            ASSERT_TYPE_ASSERT,"(originator->targetEnt.ent()->sentient)","%s");
       }
-      pgVar5 = EntHandle::ent(&param_1->targetEnt);
+      pgVar5 = EntHandle::ent(&originator->targetEnt);
       psVar2 = pgVar5->sentient;
-      if ((psVar2 == (sentient_s *)0x0) || (param_1->ai == (ai_common_t *)0x0)) {
-        (**(code **)(this->_padding_ + 0xd0))(this,psVar2,param_2);
+      if ((psVar2 == (sentient_s *)0x0) || (originator->ai == (ai_common_t *)0x0)) {
+        (**(code **)(this->_padding_ + 0xd0))(this,psVar2,reason);
       }
-      else if ((param_1->ent->actor == (actor_s *)0x0) ||
+      else if ((originator->ent->actor == (actor_s *)0x0) ||
               (this->m_pAI->ent->actor == (actor_s *)0x0)) {
         pcVar3 = *(code **)(this->_padding_ + 0x198);
         lVar6 = SUB168(SEXT816(-0x4de9bd37a6f4de9b) *
-                       SEXT816((longlong)psVar2 - (longlong)level.sentients),8) +
-                ((longlong)psVar2 - (longlong)level.sentients);
+                       SEXT816((longlong)psVar2 - (longlong)::level.sentients),8) +
+                ((longlong)psVar2 - (longlong)::level.sentients);
         iVar4 = truncate_cast<int,__int64>((lVar6 >> 7) - (lVar6 >> 0x3f));
-        (*pcVar3)(this,param_1->ai,iVar4,param_2);
+        (*pcVar3)(this,originator->ai,iVar4,reason);
       }
       else {
         lVar6 = SUB168(SEXT816(-0x4de9bd37a6f4de9b) *
-                       SEXT816((longlong)psVar2 - (longlong)level.sentients),8) +
-                ((longlong)psVar2 - (longlong)level.sentients);
+                       SEXT816((longlong)psVar2 - (longlong)::level.sentients),8) +
+                ((longlong)psVar2 - (longlong)::level.sentients);
         iVar4 = truncate_cast<int,__int64>((lVar6 >> 7) - (lVar6 >> 0x3f));
         AIActorInterface::SentientInfo_Copy
-                  (this->m_pAI->ent->actor,param_1->ent->actor,iVar4,param_2);
+                  (this->m_pAI->ent->actor,originator->ent->actor,iVar4,reason);
       }
       return;
     }
@@ -2054,14 +2059,14 @@ void __thiscall AIScriptedInterface::ReactToDanger(AIScriptedInterface *this)
   int iVar1;
   uint uVar2;
   
-  iVar1 = level.frameDuration;
+  iVar1 = ::level.frameDuration;
   if (this->m_pAI == (ai_scripted_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_events.cpp",0x3c7,
                        ASSERT_TYPE_ASSERT,"(m_pAI)","%s");
   }
   if ((this->m_pAI->nodeSelect).doDangerReact != false) {
-    if (level.frameDuration == 0) {
+    if (::level.frameDuration == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_level_locals.h",0x15d,
                          ASSERT_TYPE_ASSERT,"(level.frameDuration)",
@@ -2072,7 +2077,7 @@ void __thiscall AIScriptedInterface::ReactToDanger(AIScriptedInterface *this)
     if ((int)uVar2 < 0) {
       uVar2 = (uVar2 - 1 | 0xfffffffe) + 1;
     }
-    (this->m_pAI->nodeSelect).dangerReactGoalTime = uVar2 * iVar1 + level.time;
+    (this->m_pAI->nodeSelect).dangerReactGoalTime = uVar2 * iVar1 + ::level.time;
   }
   return;
 }
@@ -2097,7 +2102,7 @@ void __thiscall AIScriptedInterface::ReactToDanger(AIScriptedInterface *this)
 
 void __thiscall
 AICommonInterface::EventPain
-          (AICommonInterface *this,sentient_s *param_1,sentient_s *param_2,uchar param_3)
+          (AICommonInterface *this,sentient_s *pCasualty,sentient_s *pAttacker,uchar reason)
 
 {
   undefined7 in_register_00000089;
@@ -2112,22 +2117,22 @@ AICommonInterface::EventPain
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_events.cpp",0x3d9,
                        ASSERT_TYPE_ASSERT,"(m_pAI->ent)","%s");
   }
-  if (param_1 == (sentient_s *)0x0) {
+  if (pCasualty == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_events.cpp",0x3da,
                        ASSERT_TYPE_ASSERT,"(pCasualty)","%s");
   }
-  if (param_2 == (sentient_s *)0x0) {
+  if (pAttacker == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_events.cpp",0x3db,
                        ASSERT_TYPE_ASSERT,"(pAttacker)","%s");
   }
-  (**(code **)(this->_padding_ + 0xe8))(this,param_1,param_2,CONCAT71(in_register_00000089,param_3))
-  ;
-  WasAttackedBy(this,param_2);
+  (**(code **)(this->_padding_ + 0xe8))
+            (this,pCasualty,pAttacker,CONCAT71(in_register_00000089,reason));
+  WasAttackedBy(this,pAttacker);
                     /* WARNING: Could not recover jumptable at 0x0001411ba16b. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)(this->_padding_ + 0xd0))(this,param_2,param_3);
+  (**(code **)(this->_padding_ + 0xd0))(this,pAttacker,reason);
   return;
 }
 
@@ -2153,7 +2158,7 @@ AICommonInterface::EventPain
 
 void __thiscall
 AICommonInterface::EventDeath
-          (AICommonInterface *this,sentient_s *param_1,sentient_s *param_2,uchar param_3)
+          (AICommonInterface *this,sentient_s *pCasualty,sentient_s *pAttacker,uchar reason)
 
 {
   gentity_s *pgVar1;
@@ -2163,9 +2168,9 @@ AICommonInterface::EventDeath
   dvar_t *pdVar5;
   bool bVar6;
   int iVar7;
-  tacpoint_t *ptVar8;
-  tacpoint_t *ptVar9;
-  float fVar10;
+  tacpoint_t *pPoint1;
+  tacpoint_t *pPoint2;
+  float fVar8;
   
   if (this->m_pAI == (ai_common_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -2177,44 +2182,44 @@ AICommonInterface::EventDeath
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_events.cpp",0x3ed,
                        ASSERT_TYPE_ASSERT,"(m_pAI->ent)","%s");
   }
-  if (param_1 == (sentient_s *)0x0) {
+  if (pCasualty == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_events.cpp",0x3ee,
                        ASSERT_TYPE_ASSERT,"(pCasualty)","%s");
   }
-  if (param_2 == (sentient_s *)0x0) {
+  if (pAttacker == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_events.cpp",0x3ef,
                        ASSERT_TYPE_ASSERT,"(pAttacker)","%s");
   }
   (**(code **)(this->_padding_ + 0xe8))(this);
-  ptVar8 = Sentient_NearestTacPoint(this->m_pAI->sentient);
-  ptVar9 = Sentient_NearestTacPoint(param_2);
-  if ((ptVar8 != (tacpoint_t *)0x0) && (ptVar9 != (tacpoint_t *)0x0)) {
-    bVar6 = TacVisGraph_HasVis(ptVar8,ptVar9);
+  pPoint1 = Sentient_NearestTacPoint(this->m_pAI->sentient);
+  pPoint2 = Sentient_NearestTacPoint(pAttacker);
+  if ((pPoint1 != (tacpoint_t *)0x0) && (pPoint2 != (tacpoint_t *)0x0)) {
+    bVar6 = TacVisGraph_HasVis(pPoint1,pPoint2);
     if (bVar6) {
-      iVar7 = CanSeeEntity(this,param_2->ent);
+      iVar7 = CanSeeEntity(this,pAttacker->ent);
       if (iVar7 != 0) {
-        (**(code **)(this->_padding_ + 0xd0))(this,param_2);
+        (**(code **)(this->_padding_ + 0xd0))(this,pAttacker);
       }
     }
   }
   pdVar5 = DVARFLT_ai_teamDeathListenRadius;
   pgVar1 = this->m_pAI->ent;
-  pgVar2 = param_1->ent;
-  fVar10 = (pgVar1->r).currentOrigin.v[0] - (pgVar2->r).currentOrigin.v[0];
+  pgVar2 = pCasualty->ent;
+  fVar8 = (pgVar1->r).currentOrigin.v[0] - (pgVar2->r).currentOrigin.v[0];
   fVar3 = (pgVar1->r).currentOrigin.v[1] - (pgVar2->r).currentOrigin.v[1];
   fVar4 = (pgVar1->r).currentOrigin.v[2] - (pgVar2->r).currentOrigin.v[2];
-  fVar10 = fVar3 * fVar3 + fVar10 * fVar10 + fVar4 * fVar4;
+  fVar8 = fVar3 * fVar3 + fVar8 * fVar8 + fVar4 * fVar4;
   if (DVARFLT_ai_teamDeathListenRadius == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARFLT_ai_teamDeathListenRadius);
-  if (*(int *)&param_1->eTeam == *(int *)&this->m_pAI->sentient->eTeam) {
-    if (fVar10 <= (pdVar5->current).value * (pdVar5->current).value) {
-      (**(code **)(this->_padding_ + 0xf0))(this,param_1);
+  if (*(int *)&pCasualty->eTeam == *(int *)&this->m_pAI->sentient->eTeam) {
+    if (fVar8 <= (pdVar5->current).value * (pdVar5->current).value) {
+      (**(code **)(this->_padding_ + 0xf0))(this,pCasualty);
     }
   }
   pdVar5 = DVARFLT_ai_teamDeathRetreatDistance;
@@ -2224,7 +2229,7 @@ AICommonInterface::EventDeath
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARFLT_ai_teamDeathRetreatDistance);
-  if (fVar10 < (pdVar5->current).value * (pdVar5->current).value) {
+  if (fVar8 < (pdVar5->current).value * (pdVar5->current).value) {
     (**(code **)(this->_padding_ + 0xf8))(this);
   }
   return;
@@ -2269,14 +2274,14 @@ AICommonInterface::EventDeath
 
 void __thiscall
 AIScriptedInterface::ReactToTeamDeath
-          (AIScriptedInterface *this,sentient_s *param_1,sentient_s *param_2)
+          (AIScriptedInterface *this,sentient_s *pCasualty,sentient_s *pAttacker)
 
 {
   undefined8 uVar1;
   undefined1 auVar2 [16];
-  int iVar3;
-  float fVar4;
-  undefined1 auVar5 [16];
+  int duration;
+  float fVar3;
+  undefined1 auVar4 [16];
   undefined1 auStackY_a8 [32];
   float local_78;
   float fStack_74;
@@ -2295,36 +2300,36 @@ AIScriptedInterface::ReactToTeamDeath
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_events.cpp",0x415,
                        ASSERT_TYPE_ASSERT,"(m_pAI->ent)","%s");
   }
-  if (param_1 == (sentient_s *)0x0) {
+  if (pCasualty == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_events.cpp",0x416,
                        ASSERT_TYPE_ASSERT,"(pCasualty)","%s");
   }
-  if (param_2 == (sentient_s *)0x0) {
+  if (pAttacker == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_events.cpp",0x417,
                        ASSERT_TYPE_ASSERT,"(pAttacker)","%s");
   }
   uVar1 = *(undefined8 *)(this->m_pAI->_padding_ + 0x130);
-  local_68._0_8_ = *(undefined8 *)&(param_1->ent->r).currentOrigin;
-  local_68.v[2] = (param_1->ent->r).currentOrigin.v[2];
-  EntHandle::setEnt(&this->m_pAI->lastTeamKillerEnemy,param_2->ent);
-  this->m_pAI->lastNearbyTeammateKilledTime = level.time;
-  (**(code **)(this->_padding_ + 0x180))(this,param_2);
+  local_68._0_8_ = *(undefined8 *)&(pCasualty->ent->r).currentOrigin;
+  local_68.v[2] = (pCasualty->ent->r).currentOrigin.v[2];
+  EntHandle::setEnt(&this->m_pAI->lastTeamKillerEnemy,pAttacker->ent);
+  this->m_pAI->lastNearbyTeammateKilledTime = ::level.time;
+  (**(code **)(this->_padding_ + 0x180))(this,pAttacker);
   local_78 = (float)uVar1;
   local_78 = local_68.v[0] - local_78;
   fStack_74 = (float)((ulonglong)uVar1 >> 0x20);
   fStack_74 = local_68.v[1] - fStack_74;
-  auVar5 = ZEXT416((uint)SQRT(fStack_74 * fStack_74 + local_78 * local_78));
-  auVar2 = vcmpss_avx(auVar5,ZEXT416(0x80000000),2);
-  auVar2 = vblendvps_avx(auVar5,SUB6416(ZEXT464(0x3f800000),0),auVar2);
-  fVar4 = 1.0 / auVar2._0_4_;
-  local_78 = local_78 * fVar4;
-  fStack_74 = fStack_74 * fVar4;
+  auVar4 = ZEXT416((uint)SQRT(fStack_74 * fStack_74 + local_78 * local_78));
+  auVar2 = vcmpss_avx(auVar4,ZEXT416(0x80000000),2);
+  auVar2 = vblendvps_avx(auVar4,SUB6416(ZEXT464(0x3f800000),0),auVar2);
+  fVar3 = 1.0 / auVar2._0_4_;
+  local_78 = local_78 * fVar3;
+  fStack_74 = fStack_74 * fVar3;
   AngleVectors((vec3_t *)(this->m_pAI->_padding_ + 0x13c),&local_58,(vec3_t *)0x0,(vec3_t *)0x0);
   if (0.175 <= fStack_74 * local_58.v[1] + local_78 * local_58.v[0]) {
-    iVar3 = G_irand(300,400);
-    SetGlancePos(this,&local_68,GLANCE_AUTO_POS,1,iVar3);
+    duration = G_irand(300,400);
+    SetGlancePos(this,&local_68,GLANCE_AUTO_POS,1,duration);
   }
   return;
 }
@@ -2368,7 +2373,7 @@ AIScriptedInterface::ReactToTeamDeath
 
 void __thiscall
 AICommonInterface::EventExplosion
-          (AICommonInterface *this,gentity_s *param_1,vec3_t *param_2,uchar param_3)
+          (AICommonInterface *this,gentity_s *originator,vec3_t *vOrigin,uchar reason)
 
 {
   sentient_s *psVar1;
@@ -2380,7 +2385,7 @@ AICommonInterface::EventExplosion
   bool bVar7;
   bool bVar8;
   bitarray<224> *pbVar9;
-  scrContext_t *psVar10;
+  scrContext_t *scrContext;
   undefined1 auStackY_98 [32];
   bitarray<224> local_68;
   ulonglong local_48;
@@ -2397,8 +2402,8 @@ AICommonInterface::EventExplosion
                        ASSERT_TYPE_ASSERT,"(m_pAI->ent)","%s");
   }
   if ((this->m_pAI->threat).ignoreExplosionEvents == false) {
-    if ((param_1 != (gentity_s *)0x0) && (psVar1 = param_1->sentient, psVar1 != (sentient_s *)0x0))
-    {
+    if ((originator != (gentity_s *)0x0) &&
+       (psVar1 = originator->sentient, psVar1 != (sentient_s *)0x0)) {
       psVar2 = this->m_pAI->sentient;
       if (psVar2 == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -2410,7 +2415,7 @@ AICommonInterface::EventExplosion
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient.h",0x103,
                            ASSERT_TYPE_ASSERT,"(other)","%s");
       }
-      if (level.teammode == TEAMMODE_FFA) {
+      if (::level.teammode == TEAMMODE_FFA) {
         bVar7 = Com_GameMode_SupportsFeature(TEAMS_SINGLEPLAYER);
         bVar8 = Com_GameMode_SupportsFeature(TEAMS_SINGLEPLAYER);
         if (bVar8) {
@@ -2434,27 +2439,27 @@ AICommonInterface::EventExplosion
                         ((bitarray_base<bitarray<224>_> *)&local_68,*(uint *)&psVar2->eTeam);
       if (bVar7) {
         pgVar3 = this->m_pAI->ent;
-        fVar4 = (param_1->r).currentOrigin.v[1] - (pgVar3->r).currentOrigin.v[1];
-        fVar5 = (param_1->r).currentOrigin.v[0] - (pgVar3->r).currentOrigin.v[0];
-        fVar6 = (param_1->r).currentOrigin.v[2] - (pgVar3->r).currentOrigin.v[2];
+        fVar4 = (originator->r).currentOrigin.v[1] - (pgVar3->r).currentOrigin.v[1];
+        fVar5 = (originator->r).currentOrigin.v[0] - (pgVar3->r).currentOrigin.v[0];
+        fVar6 = (originator->r).currentOrigin.v[2] - (pgVar3->r).currentOrigin.v[2];
         if (262144.0 <= fVar4 * fVar4 + fVar5 * fVar5 + fVar6 * fVar6) {
-          UpdateLastKnownPos(this,param_1->sentient,param_2,param_3);
+          UpdateLastKnownPos(this,originator->sentient,vOrigin,reason);
         }
         else {
-          (**(code **)(this->_padding_ + 0xd0))(this,param_1->sentient,param_3);
+          (**(code **)(this->_padding_ + 0xd0))(this,originator->sentient,reason);
         }
       }
     }
     (**(code **)(this->_padding_ + 0x98))(this);
   }
-  psVar10 = ScriptContext_Server();
-  if (param_1 == (gentity_s *)0x0) {
-    Scr_AddUndefined(psVar10);
+  scrContext = ScriptContext_Server();
+  if (originator == (gentity_s *)0x0) {
+    Scr_AddUndefined(scrContext);
   }
   else {
-    GScr_AddEntity(param_1);
+    GScr_AddEntity(originator);
   }
-  Scr_AddVector(psVar10,param_2->v);
+  Scr_AddVector(scrContext,vOrigin->v);
   GScr_Notify(this->m_pAI->ent,scr_const.explode,2);
   return;
 }
@@ -2479,7 +2484,7 @@ AICommonInterface::EventExplosion
 
 void __thiscall
 AICommonInterface::EventGrenadePing
-          (AICommonInterface *this,gentity_s *param_1,vec3_t *param_2,uchar param_3)
+          (AICommonInterface *this,gentity_s *originator,vec3_t *vOrigin,uchar reason)
 
 {
   undefined7 in_register_00000089;
@@ -2494,15 +2499,15 @@ AICommonInterface::EventGrenadePing
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_events.cpp",0x465,
                        ASSERT_TYPE_ASSERT,"(m_pAI->ent)","%s");
   }
-  if (param_1 == (gentity_s *)0x0) {
+  if (originator == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_events.cpp",0x466,
                        ASSERT_TYPE_ASSERT,"(originator)","%s");
   }
                     /* WARNING: Could not recover jumptable at 0x0001411b950d. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)(this->_padding_ + 0x20))(this,param_1,param_2,CONCAT71(in_register_00000089,param_3))
-  ;
+  (**(code **)(this->_padding_ + 0x20))
+            (this,originator,vOrigin,CONCAT71(in_register_00000089,reason));
   return;
 }
 
@@ -2526,7 +2531,7 @@ AICommonInterface::EventGrenadePing
 
 void __thiscall
 AICommonInterface::EventProjectilePing
-          (AICommonInterface *this,gentity_s *param_1,vec3_t *param_2,uchar param_3)
+          (AICommonInterface *this,gentity_s *originator,vec3_t *vOrigin,uchar reason)
 
 {
   undefined7 in_register_00000089;
@@ -2541,15 +2546,15 @@ AICommonInterface::EventProjectilePing
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_events.cpp",0x476,
                        ASSERT_TYPE_ASSERT,"(m_pAI->ent)","%s");
   }
-  if (param_1 == (gentity_s *)0x0) {
+  if (originator == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_events.cpp",0x477,
                        ASSERT_TYPE_ASSERT,"(originator)","%s");
   }
                     /* WARNING: Could not recover jumptable at 0x0001411ba2bd. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)(this->_padding_ + 0x28))(this,param_1,param_2,CONCAT71(in_register_00000089,param_3))
-  ;
+  (**(code **)(this->_padding_ + 0x28))
+            (this,originator,vOrigin,CONCAT71(in_register_00000089,reason));
   return;
 }
 
@@ -2573,7 +2578,7 @@ AICommonInterface::EventProjectilePing
 
 void __thiscall
 AICommonInterface::EventGunshot
-          (AICommonInterface *this,sentient_s *param_1,vec3_t *param_2,uchar param_3)
+          (AICommonInterface *this,sentient_s *originator,vec3_t *vOrigin,uchar reason)
 
 {
   bool bVar1;
@@ -2585,7 +2590,7 @@ AICommonInterface::EventGunshot
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_events.cpp",0x486,
                        ASSERT_TYPE_ASSERT,"(m_pAI)","%s");
   }
-  if (param_1 == (sentient_s *)0x0) {
+  if (originator == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_events.cpp",0x487,
                        ASSERT_TYPE_ASSERT,"(originator)","%s");
@@ -2593,23 +2598,23 @@ AICommonInterface::EventGunshot
   (**(code **)(this->_padding_ + 0x98))(this);
   bVar1 = Com_GameMode_SupportsFeature(BOTS);
   if (bVar1) {
-    psVar3 = Sentient_GetRemoteVehicleSentient(param_1);
+    psVar3 = Sentient_GetRemoteVehicleSentient(originator);
     if (psVar3 != (sentient_s *)0x0) {
-      param_1 = psVar3;
+      originator = psVar3;
     }
   }
-  iVar2 = CaresAboutInfo(this,param_1);
+  iVar2 = CaresAboutInfo(this,originator);
   if (iVar2 == 0) {
     bVar1 = Com_GameMode_SupportsFeature(BOTS);
     if (bVar1) {
       iVar2 = SV_BotIsBotEnt(this->m_pAI->ent);
       if (iVar2 != 0) {
-        SV_BotPerfectInfoIgnored(this->m_pAI,param_1,param_3);
+        SV_BotPerfectInfoIgnored(this->m_pAI,originator,reason);
       }
     }
   }
   else {
-    (**(code **)(this->_padding_ + 0xd0))(this,param_1,param_3);
+    (**(code **)(this->_padding_ + 0xd0))(this,originator,reason);
   }
   return;
 }
@@ -2646,18 +2651,18 @@ AICommonInterface::EventGunshot
 
 bool __thiscall
 AICommonInterface::EventGunshotTeammate
-          (AICommonInterface *this,sentient_s *param_1,vec3_t *param_2,uchar param_3)
+          (AICommonInterface *this,sentient_s *originator,vec3_t *vOrigin,uchar reason)
 
 {
   ai_common_t *paVar1;
   gentity_s *pgVar2;
-  actor_s *paVar3;
-  actor_s *paVar4;
-  code *pcVar5;
+  actor_s *pTo;
+  actor_s *pFrom;
+  code *pcVar3;
   AICommonInterface *this_00;
-  int iVar6;
-  sentient_s *psVar7;
-  longlong lVar8;
+  int iVar4;
+  sentient_s *other;
+  longlong lVar5;
   undefined1 local_98 [32];
   AIAgentInterface local_78;
   AICommonInterface local_58;
@@ -2669,13 +2674,13 @@ AICommonInterface::EventGunshotTeammate
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_events.cpp",0x4a6,
                        ASSERT_TYPE_ASSERT,"(m_pAI)","%s");
   }
-  if (param_1 == (sentient_s *)0x0) {
+  if (originator == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_events.cpp",0x4a7,
                        ASSERT_TYPE_ASSERT,"(originator)","%s");
   }
   (**(code **)(this->_padding_ + 0x98))(this);
-  paVar1 = param_1->ai;
+  paVar1 = originator->ai;
   if (paVar1 != (ai_common_t *)0x0) {
     pgVar2 = paVar1->ent;
     AIActorInterface::AIActorInterface((AIActorInterface *)local_98);
@@ -2693,25 +2698,25 @@ AICommonInterface::EventGunshotTeammate
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_events.cpp",0x4b3,
                          ASSERT_TYPE_ASSERT,"(pTeammate)","%s");
     }
-    psVar7 = GetTargetSentient(local_28);
-    if ((psVar7 != (sentient_s *)0x0) && (iVar6 = CaresAboutInfo(this_00,psVar7), iVar6 != 0)) {
+    other = GetTargetSentient(local_28);
+    if ((other != (sentient_s *)0x0) && (iVar4 = CaresAboutInfo(this_00,other), iVar4 != 0)) {
       pgVar2 = this->m_pAI->ent;
-      paVar3 = pgVar2->actor;
-      if ((paVar3 != (actor_s *)0x0) && (paVar4 = paVar1->ent->actor, paVar4 != (actor_s *)0x0)) {
-        lVar8 = SUB168(SEXT816(-0x4de9bd37a6f4de9b) *
-                       SEXT816((longlong)psVar7 - (longlong)level.sentients),8) +
-                ((longlong)psVar7 - (longlong)level.sentients);
-        iVar6 = truncate_cast<int,__int64>((lVar8 >> 7) - (lVar8 >> 0x3f));
-        AIActorInterface::SentientInfo_Copy(paVar3,paVar4,iVar6,param_3);
+      pTo = pgVar2->actor;
+      if ((pTo != (actor_s *)0x0) && (pFrom = paVar1->ent->actor, pFrom != (actor_s *)0x0)) {
+        lVar5 = SUB168(SEXT816(-0x4de9bd37a6f4de9b) *
+                       SEXT816((longlong)other - (longlong)::level.sentients),8) +
+                ((longlong)other - (longlong)::level.sentients);
+        iVar4 = truncate_cast<int,__int64>((lVar5 >> 7) - (lVar5 >> 0x3f));
+        AIActorInterface::SentientInfo_Copy(pTo,pFrom,iVar4,reason);
         return true;
       }
       if (pgVar2->client != (gclient_s *)0x0) {
-        pcVar5 = *(code **)(this->_padding_ + 0x198);
-        lVar8 = SUB168(SEXT816(-0x4de9bd37a6f4de9b) *
-                       SEXT816((longlong)psVar7 - (longlong)level.sentients),8) +
-                ((longlong)psVar7 - (longlong)level.sentients);
-        iVar6 = truncate_cast<int,__int64>((lVar8 >> 7) - (lVar8 >> 0x3f));
-        (*pcVar5)(this,paVar1,iVar6,param_3);
+        pcVar3 = *(code **)(this->_padding_ + 0x198);
+        lVar5 = SUB168(SEXT816(-0x4de9bd37a6f4de9b) *
+                       SEXT816((longlong)other - (longlong)::level.sentients),8) +
+                ((longlong)other - (longlong)::level.sentients);
+        iVar4 = truncate_cast<int,__int64>((lVar5 >> 7) - (lVar5 >> 0x3f));
+        (*pcVar3)(this,paVar1,iVar4,reason);
       }
       return true;
     }
@@ -2739,13 +2744,13 @@ AICommonInterface::EventGunshotTeammate
 
 void __thiscall
 AICommonInterface::EventBullet
-          (AICommonInterface *this,gentity_s *param_1,vec3_t *param_2,vec3_t *param_3,
-          vec3_t *param_4,PARM_SUPPRESSION param_5,uchar param_6)
+          (AICommonInterface *this,gentity_s *originator,vec3_t *vStart,vec3_t *vEnd,
+          vec3_t *vClosest,PARM_SUPPRESSION suppression,uchar reason)
 
 {
   bool bVar1;
   sentient_s *psVar2;
-  sentient_s *psVar3;
+  sentient_s *self;
   
   if (this->m_pAI == (ai_common_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -2757,25 +2762,25 @@ AICommonInterface::EventBullet
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_events.cpp",0x4cf,
                        ASSERT_TYPE_ASSERT,"(m_pAI->ent)","%s");
   }
-  if (param_1 == (gentity_s *)0x0) {
+  if (originator == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_events.cpp",0x4d0,
                        ASSERT_TYPE_ASSERT,"(originator)","%s");
   }
-  psVar3 = param_1->sentient;
+  self = originator->sentient;
   (**(code **)(this->_padding_ + 0x98))(this);
-  if (psVar3 != (sentient_s *)0x0) {
+  if (self != (sentient_s *)0x0) {
     bVar1 = Com_GameMode_SupportsFeature(BOTS);
     if (bVar1) {
-      psVar2 = Sentient_GetRemoteVehicleSentient(psVar3);
+      psVar2 = Sentient_GetRemoteVehicleSentient(self);
       if (psVar2 != (sentient_s *)0x0) {
-        psVar3 = psVar2;
+        self = psVar2;
       }
     }
-    WasAttackedBy(this,psVar3);
-    (**(code **)(this->_padding_ + 0xd0))(this,psVar3,param_6);
-    if (param_5 == DO_SUPPRESSION) {
-      (**(code **)(this->_padding_ + 0x180))(this,psVar3,param_2,param_3,param_4);
+    WasAttackedBy(this,self);
+    (**(code **)(this->_padding_ + 0xd0))(this,self,reason);
+    if (suppression == DO_SUPPRESSION) {
+      (**(code **)(this->_padding_ + 0x180))(this,self,vStart,vEnd,vClosest);
     }
   }
   return;
@@ -2801,19 +2806,19 @@ AICommonInterface::EventBullet
 
 void __thiscall
 AICommonInterface::EventGlassDestroyed
-          (AICommonInterface *this,gentity_s *param_1,vec3_t *param_2,uchar param_3)
+          (AICommonInterface *this,gentity_s *originator,vec3_t *glassPos,uchar reason)
 
 {
   bool bVar1;
-  tacpoint_t *ptVar2;
-  tacpoint_t *ptVar3;
+  tacpoint_t *pPoint1;
+  tacpoint_t *pPoint2;
   
   if (this->m_pAI == (ai_common_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_events.cpp",0x4ee,
                        ASSERT_TYPE_ASSERT,"(m_pAI)","%s");
   }
-  if (param_1 == (gentity_s *)0x0) {
+  if (originator == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_events.cpp",0x4ef,
                        ASSERT_TYPE_ASSERT,"(originator)","%s");
@@ -2823,10 +2828,10 @@ AICommonInterface::EventGlassDestroyed
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_events.cpp",0x4f0,
                        ASSERT_TYPE_ASSERT,"(m_pAI->sentient)","%s");
   }
-  ptVar2 = TacGraph_FindClosestPoint(param_2);
-  ptVar3 = Sentient_NearestTacPoint(this->m_pAI->sentient);
-  if ((ptVar2 != (tacpoint_t *)0x0) && (ptVar3 != (tacpoint_t *)0x0)) {
-    bVar1 = TacVisGraph_HasVis(ptVar2,ptVar3);
+  pPoint1 = TacGraph_FindClosestPoint(glassPos);
+  pPoint2 = Sentient_NearestTacPoint(this->m_pAI->sentient);
+  if ((pPoint1 != (tacpoint_t *)0x0) && (pPoint2 != (tacpoint_t *)0x0)) {
+    bVar1 = TacVisGraph_HasVis(pPoint1,pPoint2);
     if (bVar1) {
       (**(code **)(this->_padding_ + 0x98))(this);
     }
@@ -2859,15 +2864,15 @@ AICommonInterface::EventGlassDestroyed
 
 bool __thiscall
 AICommonInterface::ShouldKnowAboutPainDeathEvent
-          (AICommonInterface *this,gentity_s *param_1,vec3_t *param_2)
+          (AICommonInterface *this,gentity_s *originator,vec3_t *vOrigin)
 
 {
   bool bVar1;
   int iVar2;
   gentity_s *pgVar3;
   longlong lVar4;
-  tacpoint_t *ptVar5;
-  tacpoint_t *ptVar6;
+  tacpoint_t *pPoint1;
+  tacpoint_t *pPoint2;
   AIWrapper local_58;
   
   if (this->m_pAI == (ai_common_t *)0x0) {
@@ -2875,36 +2880,36 @@ AICommonInterface::ShouldKnowAboutPainDeathEvent
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_events.cpp",0x4fe,
                        ASSERT_TYPE_ASSERT,"(m_pAI)","%s");
   }
-  if (param_1 == (gentity_s *)0x0) {
+  if (originator == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_events.cpp",0x4ff,
                        ASSERT_TYPE_ASSERT,"(originator)","%s");
   }
-  if (param_1->sentient == (sentient_s *)0x0) {
+  if (originator->sentient == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_events.cpp",0x500,
                        ASSERT_TYPE_ASSERT,"(originator->sentient)","%s");
   }
-  iVar2 = EntHandle::isDefined(&param_1->sentient->lastAttacker);
+  iVar2 = EntHandle::isDefined(&originator->sentient->lastAttacker);
   if ((iVar2 != 0) &&
-     (pgVar3 = EntHandle::ent(&param_1->sentient->lastAttacker),
+     (pgVar3 = EntHandle::ent(&originator->sentient->lastAttacker),
      pgVar3->sentient != (sentient_s *)0x0)) {
-    AIWrapper::AIWrapper(&local_58,param_1);
+    AIWrapper::AIWrapper(&local_58,originator);
     if ((local_58.m_pAI == (AIScriptedInterface *)0x0) ||
        (lVar4 = (**(code **)(local_58.m_pAI)->_padding_)(), *(char *)(lVar4 + 0x73c) == '\0')) {
       return true;
     }
-    iVar2 = PointInFov(this,param_2);
+    iVar2 = PointInFov(this,vOrigin);
     if (iVar2 != 0) {
-      ptVar5 = Sentient_NearestTacPoint(this->m_pAI->sentient);
-      ptVar6 = Sentient_NearestTacPoint(param_1->sentient);
-      if (ptVar5 == (tacpoint_t *)0x0) {
+      pPoint1 = Sentient_NearestTacPoint(this->m_pAI->sentient);
+      pPoint2 = Sentient_NearestTacPoint(originator->sentient);
+      if (pPoint1 == (tacpoint_t *)0x0) {
         return true;
       }
-      if (ptVar6 == (tacpoint_t *)0x0) {
+      if (pPoint2 == (tacpoint_t *)0x0) {
         return true;
       }
-      bVar1 = TacVisGraph_HasVis(ptVar5,ptVar6);
+      bVar1 = TacVisGraph_HasVis(pPoint1,pPoint2);
       if (bVar1) {
         return true;
       }
@@ -2946,7 +2951,7 @@ AICommonInterface::ShouldKnowAboutPainDeathEvent
 
 void __thiscall
 AICommonInterface::ReceivePointEvent
-          (AICommonInterface *this,gentity_s *param_1,ai_event_t param_2,vec3_t *param_3)
+          (AICommonInterface *this,gentity_s *originator,ai_event_t eType,vec3_t *vOrigin)
 
 {
   char cVar1;
@@ -2954,11 +2959,11 @@ AICommonInterface::ReceivePointEvent
   int iVar3;
   gentity_s *pgVar4;
   sentient_s *psVar5;
-  tacpoint_t *ptVar6;
-  tacpoint_t *ptVar7;
-  longlong lVar8;
-  sentient_s *psVar9;
-  uchar uVar10;
+  tacpoint_t *pPoint1;
+  tacpoint_t *pPoint2;
+  longlong lVar6;
+  sentient_s *psVar7;
+  uchar reason;
   
   if (this->m_pAI == (ai_common_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -2970,82 +2975,83 @@ AICommonInterface::ReceivePointEvent
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_events.cpp",0x51c,
                        ASSERT_TYPE_ASSERT,"( m_pAI->sentientInfo )","%s");
   }
-  if (0xc < (byte)(param_2 - AI_EV_FOOTSTEP)) {
+  if (0xc < (byte)(eType - AI_EV_FOOTSTEP)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_events.cpp",0x51d,
                        ASSERT_TYPE_ASSERT,
                        "( eType > AI_EV_FIRST_POINT_EVENT && eType < AI_EV_LAST_POINT_EVENT )","%s")
     ;
   }
-  switch(param_2) {
+  switch(eType) {
   case AI_EV_FOOTSTEP:
   case AI_EV_FOOTSTEP_WALK:
   case AI_EV_FOOTSTEP_SPRINT:
-    if (param_1 == (gentity_s *)0x0) {
+    if (originator == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_events.cpp",0x526,
                          ASSERT_TYPE_ASSERT,"(originator)","%s");
     }
-    if (param_1->sentient == (sentient_s *)0x0) {
+    if (originator->sentient == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_events.cpp",0x527,
                          ASSERT_TYPE_ASSERT,"(originator->sentient)","%s");
     }
-    iVar3 = CaresAboutInfo(this,param_1->sentient);
+    iVar3 = CaresAboutInfo(this,originator->sentient);
     if ((iVar3 != 0) &&
        (((((this->m_pAI->ent->actor == (actor_s *)0x0 || (bVar2 = IsUsingTurret(this), !bVar2)) ||
           (pgVar4 = GetTurretUsed(this), pgVar4 == (gentity_s *)0x0)) ||
-         ((bVar2 = G_Turret_IsFiring(pgVar4), !bVar2 || (param_1->sentient == (sentient_s *)0x0))))
-        || (lVar8 = (longlong)param_1->sentient - (longlong)level.sentients,
-           lVar8 = SUB168(SEXT816(-0x4de9bd37a6f4de9b) * SEXT816(lVar8),8) + lVar8,
-           level.time - this->m_pAI->sentientInfo[(lVar8 >> 7) - (lVar8 >> 0x3f)].lastKnownPosTime <
-           3000)))) {
-      if (param_2 == AI_EV_FOOTSTEP) {
+         ((bVar2 = G_Turret_IsFiring(pgVar4), !bVar2 || (originator->sentient == (sentient_s *)0x0))
+         )) || (lVar6 = (longlong)originator->sentient - (longlong)::level.sentients,
+               lVar6 = SUB168(SEXT816(-0x4de9bd37a6f4de9b) * SEXT816(lVar6),8) + lVar6,
+               ::level.time -
+               this->m_pAI->sentientInfo[(lVar6 >> 7) - (lVar6 >> 0x3f)].lastKnownPosTime < 3000))))
+    {
+      if (eType == AI_EV_FOOTSTEP) {
         cVar1 = '\0';
       }
       else {
-        cVar1 = (param_2 != AI_EV_FOOTSTEP_WALK) + '\x01';
+        cVar1 = (eType != AI_EV_FOOTSTEP_WALK) + '\x01';
       }
       if (this->m_pAI == (ai_common_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_events.cpp",0x39b,
                            ASSERT_TYPE_ASSERT,"(m_pAI)","%s");
       }
-      if (param_1->sentient == (sentient_s *)0x0) {
+      if (originator->sentient == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_events.cpp",0x39c,
                            ASSERT_TYPE_ASSERT,"(originator)","%s");
       }
-      (**(code **)(this->_padding_ + 0xd0))(this,param_1->sentient,cVar1);
-      AI_DumpEvents(this->m_pAI,param_2,param_1);
+      (**(code **)(this->_padding_ + 0xd0))(this,originator->sentient,cVar1);
+      AI_DumpEvents(this->m_pAI,eType,originator);
     }
     break;
   case AI_EV_NEW_ENEMY:
-    if (param_1 == (gentity_s *)0x0) {
+    if (originator == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_events.cpp",0x546,
                          ASSERT_TYPE_ASSERT,"(originator)","%s");
     }
-    if (param_1->sentient == (sentient_s *)0x0) {
+    if (originator->sentient == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_events.cpp",0x547,
                          ASSERT_TYPE_ASSERT,"(originator->sentient)","%s");
     }
-    EventNewEnemy(this,param_1->sentient,'\x03');
-    AI_DumpEvents(this->m_pAI,param_2,param_1);
+    EventNewEnemy(this,originator->sentient,'\x03');
+    AI_DumpEvents(this->m_pAI,eType,originator);
     break;
   case AI_EV_PAIN:
-    bVar2 = ShouldKnowAboutPainDeathEvent(this,param_1,param_3);
+    bVar2 = ShouldKnowAboutPainDeathEvent(this,originator,vOrigin);
     if (bVar2) {
-      iVar3 = EntHandle::isDefined(&param_1->sentient->lastAttacker);
+      iVar3 = EntHandle::isDefined(&originator->sentient->lastAttacker);
       if (iVar3 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_events.cpp",0x54f,
                            ASSERT_TYPE_ASSERT,"(originator->sentient->lastAttacker.isDefined())",
                            "%s");
       }
-      pgVar4 = EntHandle::ent(&param_1->sentient->lastAttacker);
-      psVar9 = pgVar4->sentient;
+      pgVar4 = EntHandle::ent(&originator->sentient->lastAttacker);
+      psVar7 = pgVar4->sentient;
       if (this->m_pAI == (ai_common_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_events.cpp",0x3d8,
@@ -3056,12 +3062,12 @@ AICommonInterface::ReceivePointEvent
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_events.cpp",0x3d9,
                            ASSERT_TYPE_ASSERT,"(m_pAI->ent)","%s");
       }
-      if (param_1->sentient != (sentient_s *)0x0) {
-        if (psVar9 != (sentient_s *)0x0) {
+      if (originator->sentient != (sentient_s *)0x0) {
+        if (psVar7 != (sentient_s *)0x0) {
           (**(code **)(this->_padding_ + 0xe8))(this);
-          WasAttackedBy(this,psVar9);
-          (**(code **)(this->_padding_ + 0xd0))(this,psVar9,4);
-          AI_DumpEvents(this->m_pAI,param_2,param_1);
+          WasAttackedBy(this,psVar7);
+          (**(code **)(this->_padding_ + 0xd0))(this,psVar7,4);
+          AI_DumpEvents(this->m_pAI,eType,originator);
           return;
         }
                     /* WARNING: Subroutine does not return */
@@ -3074,13 +3080,13 @@ AICommonInterface::ReceivePointEvent
     }
     goto LAB_1411bba8d;
   case AI_EV_DEATH:
-    bVar2 = ShouldKnowAboutPainDeathEvent(this,param_1,param_3);
+    bVar2 = ShouldKnowAboutPainDeathEvent(this,originator,vOrigin);
     if (bVar2) {
-      iVar3 = EntHandle::isDefined(&param_1->sentient->lastAttacker);
+      iVar3 = EntHandle::isDefined(&originator->sentient->lastAttacker);
       if (iVar3 != 0) {
-        pgVar4 = EntHandle::ent(&param_1->sentient->lastAttacker);
-        EventDeath(this,param_1->sentient,pgVar4->sentient,'\x05');
-        AI_DumpEvents(this->m_pAI,param_2,param_1);
+        pgVar4 = EntHandle::ent(&originator->sentient->lastAttacker);
+        EventDeath(this,originator->sentient,pgVar4->sentient,'\x05');
+        AI_DumpEvents(this->m_pAI,eType,originator);
         return;
       }
                     /* WARNING: Subroutine does not return */
@@ -3090,8 +3096,8 @@ AICommonInterface::ReceivePointEvent
     }
     goto LAB_1411bba8d;
   case AI_EV_EXPLOSION:
-    EventExplosion(this,param_1,param_3,'\x06');
-    AI_DumpEvents(this->m_pAI,param_2,param_1);
+    EventExplosion(this,originator,vOrigin,'\x06');
+    AI_DumpEvents(this->m_pAI,eType,originator);
     break;
   case AI_EV_GRENADE_PING:
     if (this->m_pAI == (ai_common_t *)0x0) {
@@ -3104,22 +3110,23 @@ AICommonInterface::ReceivePointEvent
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_events.cpp",0x465,
                          ASSERT_TYPE_ASSERT,"(m_pAI->ent)","%s");
     }
-    if (param_1 == (gentity_s *)0x0) {
+    if (originator == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_events.cpp",0x466,
                          ASSERT_TYPE_ASSERT,"(originator)","%s");
     }
-    (**(code **)(this->_padding_ + 0x20))(this,param_1,param_3);
-    AI_DumpEvents(this->m_pAI,param_2,param_1);
+    (**(code **)(this->_padding_ + 0x20))(this,originator,vOrigin);
+    AI_DumpEvents(this->m_pAI,eType,originator);
     break;
   case AI_EV_PROJECTILE_PING:
-    if (param_1 == (gentity_s *)0x0) {
+    if (originator == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_events.cpp",0x565,
                          ASSERT_TYPE_ASSERT,"(originator)","%s");
     }
-    iVar3 = EntHandle::isDefined(&param_1->parent);
-    if ((iVar3 == 0) || (pgVar4 = EntHandle::ent(&param_1->parent), pgVar4 != this->m_pAI->ent)) {
+    iVar3 = EntHandle::isDefined(&originator->parent);
+    if ((iVar3 == 0) || (pgVar4 = EntHandle::ent(&originator->parent), pgVar4 != this->m_pAI->ent))
+    {
       if (this->m_pAI == (ai_common_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_events.cpp",0x475,
@@ -3130,75 +3137,75 @@ AICommonInterface::ReceivePointEvent
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_events.cpp",0x476,
                            ASSERT_TYPE_ASSERT,"(m_pAI->ent)","%s");
       }
-      if (param_1 == (gentity_s *)0x0) {
+      if (originator == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_events.cpp",0x477,
                            ASSERT_TYPE_ASSERT,"(originator)","%s");
       }
-      (**(code **)(this->_padding_ + 0x28))(this,param_1,param_3);
-      AI_DumpEvents(this->m_pAI,param_2,param_1);
+      (**(code **)(this->_padding_ + 0x28))(this,originator,vOrigin);
+      AI_DumpEvents(this->m_pAI,eType,originator);
     }
     break;
   case AI_EV_GUNSHOT:
   case AI_EV_SILENCED_SHOT:
-    if (param_1 == (gentity_s *)0x0) {
+    if (originator == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_events.cpp",0x56e,
                          ASSERT_TYPE_ASSERT,"(originator)","%s");
     }
-    if (param_1->sentient == (sentient_s *)0x0) {
+    if (originator->sentient == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_events.cpp",0x56f,
                          ASSERT_TYPE_ASSERT,"(originator->sentient)","%s");
     }
-    psVar9 = param_1->sentient;
-    uVar10 = '\v';
-    if (param_2 != AI_EV_SILENCED_SHOT) {
-      uVar10 = '\t';
+    psVar7 = originator->sentient;
+    reason = '\v';
+    if (eType != AI_EV_SILENCED_SHOT) {
+      reason = '\t';
     }
     if (this->m_pAI == (ai_common_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_events.cpp",0x486,
                          ASSERT_TYPE_ASSERT,"(m_pAI)","%s");
     }
-    if (psVar9 == (sentient_s *)0x0) {
+    if (psVar7 == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_events.cpp",0x487,
                          ASSERT_TYPE_ASSERT,"(originator)","%s");
     }
     (**(code **)(this->_padding_ + 0x98))(this);
     bVar2 = Com_GameMode_SupportsFeature(BOTS);
-    if ((bVar2) && (psVar5 = Sentient_GetRemoteVehicleSentient(psVar9), psVar5 != (sentient_s *)0x0)
+    if ((bVar2) && (psVar5 = Sentient_GetRemoteVehicleSentient(psVar7), psVar5 != (sentient_s *)0x0)
        ) {
-      psVar9 = psVar5;
+      psVar7 = psVar5;
     }
-    iVar3 = CaresAboutInfo(this,psVar9);
+    iVar3 = CaresAboutInfo(this,psVar7);
     if (iVar3 != 0) {
-      (**(code **)(this->_padding_ + 0xd0))(this,psVar9,uVar10);
-      AI_DumpEvents(this->m_pAI,param_2,param_1);
+      (**(code **)(this->_padding_ + 0xd0))(this,psVar7,reason);
+      AI_DumpEvents(this->m_pAI,eType,originator);
       return;
     }
     bVar2 = Com_GameMode_SupportsFeature(BOTS);
     if ((bVar2) && (iVar3 = SV_BotIsBotEnt(this->m_pAI->ent), iVar3 != 0)) {
-      SV_BotPerfectInfoIgnored(this->m_pAI,psVar9,uVar10);
-      AI_DumpEvents(this->m_pAI,param_2,param_1);
+      SV_BotPerfectInfoIgnored(this->m_pAI,psVar7,reason);
+      AI_DumpEvents(this->m_pAI,eType,originator);
       return;
     }
     goto LAB_1411bba8d;
   case AI_EV_GUNSHOT_TEAMMATE:
-    if (param_1 == (gentity_s *)0x0) {
+    if (originator == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_events.cpp",0x579,
                          ASSERT_TYPE_ASSERT,"(originator)","%s");
     }
-    if (param_1->sentient == (sentient_s *)0x0) {
+    if (originator->sentient == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_events.cpp",0x57a,
                          ASSERT_TYPE_ASSERT,"(originator->sentient)","%s");
     }
-    cVar1 = (**(code **)(this->_padding_ + 400))(this,param_1->sentient,param_3,10);
+    cVar1 = (**(code **)(this->_padding_ + 400))(this,originator->sentient,vOrigin,10);
     if (cVar1 != '\0') {
-      AI_DumpEvents(this->m_pAI,param_2,param_1);
+      AI_DumpEvents(this->m_pAI,eType,originator);
     }
     break;
   case AI_EV_GLASS_DESTROYED:
@@ -3207,7 +3214,7 @@ AICommonInterface::ReceivePointEvent
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_events.cpp",0x4ee,
                          ASSERT_TYPE_ASSERT,"(m_pAI)","%s");
     }
-    if (param_1 == (gentity_s *)0x0) {
+    if (originator == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_events.cpp",0x4ef,
                          ASSERT_TYPE_ASSERT,"(originator)","%s");
@@ -3217,14 +3224,14 @@ AICommonInterface::ReceivePointEvent
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_events.cpp",0x4f0,
                          ASSERT_TYPE_ASSERT,"(m_pAI->sentient)","%s");
     }
-    ptVar6 = TacGraph_FindClosestPoint(param_3);
-    ptVar7 = Sentient_NearestTacPoint(this->m_pAI->sentient);
-    if (((ptVar6 != (tacpoint_t *)0x0) && (ptVar7 != (tacpoint_t *)0x0)) &&
-       (bVar2 = TacVisGraph_HasVis(ptVar6,ptVar7), bVar2)) {
+    pPoint1 = TacGraph_FindClosestPoint(vOrigin);
+    pPoint2 = Sentient_NearestTacPoint(this->m_pAI->sentient);
+    if (((pPoint1 != (tacpoint_t *)0x0) && (pPoint2 != (tacpoint_t *)0x0)) &&
+       (bVar2 = TacVisGraph_HasVis(pPoint1,pPoint2), bVar2)) {
       (**(code **)(this->_padding_ + 0x98))(this);
     }
 LAB_1411bba8d:
-    AI_DumpEvents(this->m_pAI,param_2,param_1);
+    AI_DumpEvents(this->m_pAI,eType,originator);
     break;
   default:
                     /* WARNING: Subroutine does not return */
@@ -3265,47 +3272,47 @@ LAB_1411bba8d:
 
 void __thiscall
 AICommonInterface::ReceiveLineEvent
-          (AICommonInterface *this,gentity_s *param_1,ai_event_t param_2,vec3_t *param_3,
-          vec3_t *param_4,vec3_t *param_5,WeaponDef *param_6)
+          (AICommonInterface *this,gentity_s *originator,ai_event_t eType,vec3_t *vStart,
+          vec3_t *vEnd,vec3_t *vClosest,WeaponDef *weapDef)
 
 {
-  uchar uVar1;
-  PARM_SUPPRESSION PVar2;
+  uchar reason;
+  PARM_SUPPRESSION suppression;
   
   if (this->m_pAI == (ai_common_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_events.cpp",0x590,
                        ASSERT_TYPE_ASSERT,"(m_pAI)","%s");
   }
-  if (2 < (byte)(param_2 - AI_EV_BULLET)) {
+  if (2 < (byte)(eType - AI_EV_BULLET)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_events.cpp",0x591,
                        ASSERT_TYPE_ASSERT,
                        "(eType > AI_EV_FIRST_LINE_EVENT && eType < AI_EV_LAST_LINE_EVENT)","%s");
   }
-  if (AI_EV_FIRST_LINE_EVENT < param_2) {
-    if (param_2 < AI_EV_PROJECTILE_IMPACT) {
-      if (param_1 == (gentity_s *)0x0) {
+  if (AI_EV_FIRST_LINE_EVENT < eType) {
+    if (eType < AI_EV_PROJECTILE_IMPACT) {
+      if (originator == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_events.cpp",0x598,
                            ASSERT_TYPE_ASSERT,"(originator)","%s");
       }
-      PVar2 = DO_SUPPRESSION;
-      if (param_6 != (WeaponDef *)0x0) {
-        PVar2 = (PARM_SUPPRESSION)(param_6->doNotSuppressAI != false);
+      suppression = DO_SUPPRESSION;
+      if (weapDef != (WeaponDef *)0x0) {
+        suppression = (PARM_SUPPRESSION)(weapDef->doNotSuppressAI != false);
       }
-      uVar1 = '\f';
+      reason = '\f';
     }
     else {
-      if (param_2 != AI_EV_PROJECTILE_IMPACT) goto LAB_1411baf3b;
+      if (eType != AI_EV_PROJECTILE_IMPACT) goto LAB_1411baf3b;
       if ((this->m_pAI->threat).ignoreExplosionEvents != false) {
         return;
       }
-      PVar2 = DONT_SUPPRESS;
-      uVar1 = '\r';
+      suppression = DONT_SUPPRESS;
+      reason = '\r';
     }
-    EventBullet(this,param_1,param_3,param_4,param_5,PVar2,uVar1);
-    AI_DumpEvents(this->m_pAI,param_2,param_1);
+    EventBullet(this,originator,vStart,vEnd,vClosest,suppression,reason);
+    AI_DumpEvents(this->m_pAI,eType,originator);
     return;
   }
 LAB_1411baf3b:
@@ -3334,8 +3341,8 @@ LAB_1411baf3b:
 
 void __thiscall
 AICommonInterface::ReceiveArcEvent
-          (AICommonInterface *this,gentity_s *param_1,ai_event_t param_2,vec3_t *param_3,
-          float param_4,float param_5,float param_6,float param_7,float param_8)
+          (AICommonInterface *this,gentity_s *originator,ai_event_t eType,vec3_t *origin,
+          float distSqrd,float radiusSqrd,float angle0,float angle1,float halfHeight)
 
 {
   if (this->m_pAI == (ai_common_t *)0x0) {
@@ -3343,14 +3350,14 @@ AICommonInterface::ReceiveArcEvent
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_events.cpp",0x5ba,
                        ASSERT_TYPE_ASSERT,"(m_pAI)","%s");
   }
-  if (param_2 != AI_EV_BADPLACE_ARC) {
+  if (eType != AI_EV_BADPLACE_ARC) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_events.cpp",0x5bb,
                        ASSERT_TYPE_ASSERT,
                        "(eType > AI_EV_FIRST_ARC_EVENT && eType < AI_EV_LAST_ARC_EVENT)","%s");
   }
   Badplace_Ping(this);
-  AI_DumpEvents(this->m_pAI,AI_EV_BADPLACE_ARC,param_1);
+  AI_DumpEvents(this->m_pAI,AI_EV_BADPLACE_ARC,originator);
   return;
 }
 
@@ -3373,7 +3380,8 @@ AICommonInterface::ReceiveArcEvent
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
 void __thiscall
-AICommonInterface::ReceiveVolumeEvent(AICommonInterface *this,gentity_s *param_1,ai_event_t param_2)
+AICommonInterface::ReceiveVolumeEvent
+          (AICommonInterface *this,gentity_s *originator,ai_event_t eType)
 
 {
   if (this->m_pAI == (ai_common_t *)0x0) {
@@ -3381,7 +3389,7 @@ AICommonInterface::ReceiveVolumeEvent(AICommonInterface *this,gentity_s *param_1
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_events.cpp",0x5d1,
                        ASSERT_TYPE_ASSERT,"(m_pAI)","%s");
   }
-  if (param_2 != AI_EV_BADPLACE_VOLUME) {
+  if (eType != AI_EV_BADPLACE_VOLUME) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_events.cpp",0x5d2,
                        ASSERT_TYPE_ASSERT,
@@ -3389,7 +3397,7 @@ AICommonInterface::ReceiveVolumeEvent(AICommonInterface *this,gentity_s *param_1
     ;
   }
   Badplace_Ping(this);
-  AI_DumpEvents(this->m_pAI,AI_EV_BADPLACE_VOLUME,param_1);
+  AI_DumpEvents(this->m_pAI,AI_EV_BADPLACE_VOLUME,originator);
   return;
 }
 
@@ -3413,7 +3421,7 @@ AICommonInterface::ReceiveVolumeEvent(AICommonInterface *this,gentity_s *param_1
 
 void __thiscall
 AICommonInterface::ReceiveGlobalEvent
-          (AICommonInterface *this,gentity_s *param_1,ai_event_t param_2,int param_3)
+          (AICommonInterface *this,gentity_s *originator,ai_event_t eType,int restrictionFlags)
 
 {
   bool bVar1;
@@ -3430,18 +3438,18 @@ AICommonInterface::ReceiveGlobalEvent
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_events.cpp",0x5e8,
                        ASSERT_TYPE_ASSERT,"( m_pAI )","%s");
   }
-  if (param_2 != AI_EV_BADPLACE_GLOBAL) {
+  if (eType != AI_EV_BADPLACE_GLOBAL) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_events.cpp",0x5e9,
                        ASSERT_TYPE_ASSERT,
                        "( eType > AI_EV_FIRST_GLOBAL_EVENT && eType < AI_EV_LAST_GLOBAL_EVENT )",
                        "%s");
   }
-  iVar2 = BadPlaceAppliesViaFlags(this,param_3);
+  iVar2 = BadPlaceAppliesViaFlags(this,restrictionFlags);
   if (iVar2 != 0) {
     Badplace_Ping(this);
   }
-  AI_DumpEvents(this->m_pAI,AI_EV_BADPLACE_GLOBAL,param_1);
+  AI_DumpEvents(this->m_pAI,AI_EV_BADPLACE_GLOBAL,originator);
   return;
 }
 

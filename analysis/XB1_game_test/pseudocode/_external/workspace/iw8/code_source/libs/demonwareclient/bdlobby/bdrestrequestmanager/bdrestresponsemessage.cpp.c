@@ -374,7 +374,7 @@ bdRESTHeaderFieldDeserializer::bdRESTHeaderFieldDeserializer(bdRESTHeaderFieldDe
 
 bool __thiscall
 bdRESTHeaderFieldDeserializer::deserialize
-          (bdRESTHeaderFieldDeserializer *this,bdStructBufferDeserializer *param_1)
+          (bdRESTHeaderFieldDeserializer *this,bdStructBufferDeserializer *deserializer)
 
 {
   char *pcVar1;
@@ -427,9 +427,9 @@ bdRESTHeaderFieldDeserializer::deserialize
   memcpy(local_1038,"",sVar6);
   local_1038[sVar6] = '\0';
   if (this->m_headers != (bdRESTHeaders *)0x0) {
-    bVar2 = bdStructBufferDeserializer::readString(param_1,1,local_1078,0x40);
+    bVar2 = bdStructBufferDeserializer::readString(deserializer,1,local_1078,0x40);
     if (bVar2) {
-      bVar2 = bdStructBufferDeserializer::readString(param_1,2,local_1038,0x1000);
+      bVar2 = bdStructBufferDeserializer::readString(deserializer,2,local_1038,0x1000);
       if (bVar2) {
         bVar2 = bdRESTHeaders::addField(this->m_headers,local_1078,local_1038);
         if (bVar2) {
@@ -565,7 +565,7 @@ ulong64 __thiscall bdStructFixedSizeString<4095>::getBufferSize(bdStructFixedSiz
 
 bool __thiscall
 bdRESTLSGResponseMessageDeserializer::deserialize
-          (bdRESTLSGResponseMessageDeserializer *this,bdStructBufferDeserializer *param_1)
+          (bdRESTLSGResponseMessageDeserializer *this,bdStructBufferDeserializer *deserializer)
 
 {
   bool bVar1;
@@ -583,7 +583,7 @@ bdRESTLSGResponseMessageDeserializer::deserialize
   local_540[1] = -NAN;
   local_28 = __security_cookie ^ (ulonglong)auStackY_578;
   local_544 = 0;
-  bVar1 = bdStructBufferDeserializer::readUInt32(param_1,1,&local_544);
+  bVar1 = bdStructBufferDeserializer::readUInt32(deserializer,1,&local_544);
   bVar2 = bdRESTInternal::HTTPStatusFromInteger(local_544);
   this->m_response->m_statusCode = bVar2;
   local_548 = 0;
@@ -597,8 +597,8 @@ bdRESTLSGResponseMessageDeserializer::deserialize
   } while (lVar4 != 0);
   if ((bVar1) &&
      (bVar1 = bdStructBufferDeserializer::readObjectArray
-                        (param_1,6,(bdStructBufferSerializable *)local_528,0x20,&local_548), bVar1))
-  {
+                        (deserializer,6,(bdStructBufferSerializable *)local_528,0x20,&local_548),
+     bVar1)) {
     bVar1 = true;
   }
   else {
@@ -607,7 +607,8 @@ bdRESTLSGResponseMessageDeserializer::deserialize
   _eh_vector_destructor_iterator_
             (local_528,0x28,0x20,bdRESTHeaderFieldDeserializer::_vbase_destructor_);
   local_540[0] = 0.0;
-  if ((bVar1) && (bVar1 = bdStructBufferDeserializer::readFloat64(param_1,0xcb,local_540), bVar1)) {
+  if ((bVar1) &&
+     (bVar1 = bdStructBufferDeserializer::readFloat64(deserializer,0xcb,local_540), bVar1)) {
     bVar1 = true;
   }
   else {
@@ -618,8 +619,8 @@ bdRESTLSGResponseMessageDeserializer::deserialize
   auVar5 = vcvtpd2ps_avx(auVar5);
   this->m_response->m_retryAfter = auVar5._0_4_;
   local_548 = 0;
-  if ((bVar1) && (bVar1 = bdStructBufferDeserializer::readUInt32(param_1,0x12e,&local_548), bVar1))
-  {
+  if ((bVar1) &&
+     (bVar1 = bdStructBufferDeserializer::readUInt32(deserializer,0x12e,&local_548), bVar1)) {
     bVar1 = true;
   }
   else {
@@ -629,19 +630,20 @@ bdRESTLSGResponseMessageDeserializer::deserialize
   this->m_response->m_contentType = bVar3;
   if (((((bVar1) &&
         (bVar1 = bdStructBufferDeserializer::readBool
-                           (param_1,400,&this->m_response->m_isGatewayGenerated), bVar1)) &&
-       (bVar1 = bdStructBufferDeserializer::readObjectBegin(param_1,1000), bVar1)) &&
+                           (deserializer,400,&this->m_response->m_isGatewayGenerated), bVar1)) &&
+       (bVar1 = bdStructBufferDeserializer::readObjectBegin(deserializer,1000), bVar1)) &&
       ((bVar1 = bdStructBufferDeserializer::readBlob
-                          (param_1,1,(this->m_response->m_replyExtra).m_debugInfo,0x1000,
+                          (deserializer,1,(this->m_response->m_replyExtra).m_debugInfo,0x1000,
                            &(this->m_response->m_replyExtra).m_debugInfoLength), bVar1 &&
        (bVar1 = bdStructBufferDeserializer::readBlob
-                          (param_1,100,&this->m_response->m_replyExtra,0x100,
+                          (deserializer,100,&this->m_response->m_replyExtra,0x100,
                            &(this->m_response->m_replyExtra).m_retryTokenLength), bVar1)))) &&
      ((bVar1 = bdStructBufferDeserializer::readUInt64
-                         (param_1,0x65,&(this->m_response->m_replyExtra).m_transactionID), bVar1 &&
-      ((bVar1 = bdStructBufferDeserializer::readBool
-                          (param_1,0x66,&(this->m_response->m_replyExtra).m_isRetryable), bVar1 &&
-       (bVar1 = bdStructBufferDeserializer::readObjectEnd(param_1), bVar1)))))) {
+                         (deserializer,0x65,&(this->m_response->m_replyExtra).m_transactionID),
+      bVar1 && ((bVar1 = bdStructBufferDeserializer::readBool
+                                   (deserializer,0x66,
+                                    &(this->m_response->m_replyExtra).m_isRetryable), bVar1 &&
+                (bVar1 = bdStructBufferDeserializer::readObjectEnd(deserializer), bVar1)))))) {
     return true;
   }
   return false;
@@ -717,14 +719,14 @@ bdRESTError * __thiscall bdRESTResponseMessage::bdRESTError::bdRESTError(bdRESTE
 
 bool __thiscall
 bdRESTResponseMessage::bdRESTError::deserialize
-          (bdRESTError *this,bdStructBufferDeserializer *param_1)
+          (bdRESTError *this,bdStructBufferDeserializer *deserializer)
 
 {
   bool bVar1;
   
-  bVar1 = bdStructBufferDeserializer::readString(param_1,1,(this->m_name).m_buffer,0x81);
+  bVar1 = bdStructBufferDeserializer::readString(deserializer,1,(this->m_name).m_buffer,0x81);
   this->m_hasName = bVar1;
-  bVar1 = bdStructBufferDeserializer::readString(param_1,2,(this->m_message).m_buffer,0x101);
+  bVar1 = bdStructBufferDeserializer::readString(deserializer,2,(this->m_message).m_buffer,0x101);
   this->m_hasMessage = bVar1;
   return true;
 }
@@ -733,7 +735,7 @@ bdRESTResponseMessage::bdRESTError::deserialize
 // 1436B1850  deserialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdrestrequestmanager/bdrestresponsemessage.cpp:163)
 
 bool __thiscall
-bdRESTResponseMessage::bdRESTError::deserialize(bdRESTError *this,bdJSONDeserializer *param_1)
+bdRESTResponseMessage::bdRESTError::deserialize(bdRESTError *this,bdJSONDeserializer *json)
 
 {
   bool bVar1;
@@ -741,7 +743,7 @@ bdRESTResponseMessage::bdRESTError::deserialize(bdRESTError *this,bdJSONDeserial
   bdJSONDeserializer local_30;
   
   bdJSONDeserializer::bdJSONDeserializer(&local_30);
-  bVar1 = bdJSONDeserializer::getFieldByKey(param_1,"error",&local_30,true);
+  bVar1 = bdJSONDeserializer::getFieldByKey(json,"error",&local_30,true);
   if (bVar1) {
     bVar2 = bdJSONDeserializer::getString(&local_30,"name",(this->m_name).m_buffer,0x80);
     if (!bVar2) goto LAB_1436b18b6;
@@ -804,7 +806,8 @@ bdRESTResponseMessage::bdRESTResponseMessage(bdRESTResponseMessage *this)
 
 bool __thiscall
 bdRESTResponseMessage::initFromBuffer
-          (bdRESTResponseMessage *this,bdLobbyService *param_1,bdReference<bdByteBuffer> param_2)
+          (bdRESTResponseMessage *this,bdLobbyService *lobbyService,bdReference<bdByteBuffer> buffer
+          )
 
 {
   bdRESTLSGResponseMessage *pbVar1;
@@ -816,8 +819,8 @@ bdRESTResponseMessage::initFromBuffer
   bool bVar7;
   bdBitBufferDataType bVar8;
   undefined1 auStackY_298 [32];
-  uint uVar9;
-  char *pcVar10;
+  uint line;
+  char *format;
   uint local_248;
   uint local_244 [3];
   longlong local_238;
@@ -837,11 +840,11 @@ bdRESTResponseMessage::initFromBuffer
   local_1e8 = 0xfffffffffffffffe;
   local_38 = __security_cookie ^ (ulonglong)auStackY_298;
   local_244[1] = 0;
-  local_1e0 = param_2.m_ptr;
+  local_1e0 = buffer.m_ptr;
   reset(this);
-  this->m_lobbyService = param_1;
+  this->m_lobbyService = lobbyService;
   local_248 = 0;
-  bVar6 = bdByteBuffer::readUInt32((bdByteBuffer *)(param_2.m_ptr)->_padding_,&local_248);
+  bVar6 = bdByteBuffer::readUInt32((bdByteBuffer *)(buffer.m_ptr)->_padding_,&local_248);
   if (bVar6) {
     bVar6 = true;
     if (local_248 != 1) {
@@ -869,9 +872,9 @@ LAB_1436b2e24:
   pbVar1 = &this->m_lsgResponse;
   local_220 = (undefined1  [8])pbVar1;
   if (bVar6) {
-    bVar8 = bdByteBuffer::readDataType((bdByteBuffer *)(param_2.m_ptr)->_padding_);
+    bVar8 = bdByteBuffer::readDataType((bdByteBuffer *)(buffer.m_ptr)->_padding_);
     if (bVar8 != BD_BB_BLOB_TYPE) goto LAB_1436b2eaa;
-    bVar6 = bdByteBuffer::readUInt32((bdByteBuffer *)(param_2.m_ptr)->_padding_,local_244);
+    bVar6 = bdByteBuffer::readUInt32((bdByteBuffer *)(buffer.m_ptr)->_padding_,local_244);
     if (!bVar6) goto LAB_1436b2eaa;
     bVar6 = true;
   }
@@ -879,7 +882,7 @@ LAB_1436b2e24:
 LAB_1436b2eaa:
     bVar6 = false;
   }
-  local_238 = (param_2.m_ptr)->_padding_;
+  local_238 = (buffer.m_ptr)->_padding_;
   if (local_238 != 0) {
     LOCK();
     *(int *)(local_238 + 8) = *(int *)(local_238 + 8) + 1;
@@ -891,10 +894,10 @@ LAB_1436b2eaa:
     bVar6 = bdRESTLSGResponseMessageDeserializer::deserialize
                       ((bdRESTLSGResponseMessageDeserializer *)local_230,&local_e8);
     if (!bVar6) goto LAB_1436b2f27;
-    bVar6 = bdByteBuffer::readBool((bdByteBuffer *)(param_2.m_ptr)->_padding_,&this->m_hasBody);
+    bVar6 = bdByteBuffer::readBool((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_hasBody);
     if (!bVar6) goto LAB_1436b2f27;
     bVar6 = bdByteBuffer::readBlobPointer
-                      ((bdByteBuffer *)(param_2.m_ptr)->_padding_,&this->m_body,
+                      ((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_body,
                        &this->m_contentLength);
     if (!bVar6) goto LAB_1436b2f27;
     bVar6 = true;
@@ -946,17 +949,17 @@ LAB_1436b31d2:
   bVar4 = (this->m_lsgResponse).m_contentType;
   if (bVar4 == BD_MIME_JSON) {
     if (this->m_hasBody == false) {
-      pcVar10 = "Can\'t get body as JSON because the response message has no body";
-      uVar9 = 0x13c;
+      format = "Can\'t get body as JSON because the response message has no body";
+      line = 0x13c;
 LAB_1436b305a:
       bdLogMessage(BD_LOG_ERROR,"err/","bdREST",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdrestrequestmanager\\bdrestresponsemessage.cpp"
-                   ,"bdRESTResponseMessage::getBodyAsJSON",uVar9,pcVar10);
+                   ,"bdRESTResponseMessage::getBodyAsJSON",line,format);
       goto LAB_1436b307e;
     }
     if (this->m_body == (uchar *)0x0) {
-      pcVar10 = "Can\'t get body as JSON because the response body is NULL";
-      uVar9 = 0x142;
+      format = "Can\'t get body as JSON because the response body is NULL";
+      line = 0x142;
       goto LAB_1436b305a;
     }
   }
@@ -1027,18 +1030,18 @@ LAB_1436b322c:
   bdStructBufferDeserializer::~bdStructBufferDeserializer(&local_e8);
   bdStructBufferSerializable::~bdStructBufferSerializable((bdStructBufferSerializable *)local_220);
   bdReferencable::~bdReferencable(&local_218);
-  if ((param_2.m_ptr)->_padding_ != 0) {
+  if ((buffer.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar2 = (int *)((param_2.m_ptr)->_padding_ + 8);
+    piVar2 = (int *)((buffer.m_ptr)->_padding_ + 8);
     iVar3 = *piVar2;
     *piVar2 = *piVar2 + -1;
     UNLOCK();
     if (iVar3 == 1) {
-      puVar5 = (undefined8 *)(param_2.m_ptr)->_padding_;
+      puVar5 = (undefined8 *)(buffer.m_ptr)->_padding_;
       if (puVar5 != (undefined8 *)0x0) {
         (**(code **)*puVar5)(puVar5,1);
       }
-      (param_2.m_ptr)->_padding_ = 0;
+      (buffer.m_ptr)->_padding_ = 0;
     }
   }
   return bVar6;
@@ -1049,12 +1052,12 @@ LAB_1436b322c:
 
 bool __thiscall
 bdStructBufferDeserializer::readString<256>
-          (bdStructBufferDeserializer *this,uint param_1,bdStructFixedSizeString<256> *param_2)
+          (bdStructBufferDeserializer *this,uint tag,bdStructFixedSizeString<256> *string)
 
 {
   bool bVar1;
   
-  bVar1 = readString(this,param_1,param_2->m_buffer,0x101);
+  bVar1 = readString(this,tag,string->m_buffer,0x101);
   return bVar1;
 }
 
@@ -1063,12 +1066,12 @@ bdStructBufferDeserializer::readString<256>
 
 bool __thiscall
 bdStructBufferDeserializer::readString<63>
-          (bdStructBufferDeserializer *this,uint param_1,bdStructFixedSizeString<63> *param_2)
+          (bdStructBufferDeserializer *this,uint tag,bdStructFixedSizeString<63> *string)
 
 {
   bool bVar1;
   
-  bVar1 = readString(this,param_1,param_2->m_buffer,0x40);
+  bVar1 = readString(this,tag,string->m_buffer,0x40);
   return bVar1;
 }
 
@@ -1077,12 +1080,12 @@ bdStructBufferDeserializer::readString<63>
 
 bool __thiscall
 bdStructBufferDeserializer::readString<128>
-          (bdStructBufferDeserializer *this,uint param_1,bdStructFixedSizeString<128> *param_2)
+          (bdStructBufferDeserializer *this,uint tag,bdStructFixedSizeString<128> *string)
 
 {
   bool bVar1;
   
-  bVar1 = readString(this,param_1,param_2->m_buffer,0x81);
+  bVar1 = readString(this,tag,string->m_buffer,0x81);
   return bVar1;
 }
 
@@ -1091,12 +1094,12 @@ bdStructBufferDeserializer::readString<128>
 
 bool __thiscall
 bdStructBufferDeserializer::readString<4095>
-          (bdStructBufferDeserializer *this,uint param_1,bdStructFixedSizeString<4095> *param_2)
+          (bdStructBufferDeserializer *this,uint tag,bdStructFixedSizeString<4095> *string)
 
 {
   bool bVar1;
   
-  bVar1 = readString(this,param_1,param_2->m_buffer,0x1000);
+  bVar1 = readString(this,tag,string->m_buffer,0x1000);
   return bVar1;
 }
 
@@ -1108,21 +1111,21 @@ bdStructBufferDeserializer::readString<4095>
 
 bool __thiscall
 bdRESTResponseMessage::initFromLocalStatus
-          (bdRESTResponseMessage *this,bdLobbyService *param_1,bdHTTPStatus param_2,char *param_3,
-          char *param_4)
+          (bdRESTResponseMessage *this,bdLobbyService *lobbyService,bdHTTPStatus httpStatusCode,
+          char *errName,char *errMsg)
 
 {
   reset(this);
-  this->m_lobbyService = param_1;
-  (this->m_lsgResponse).m_statusCode = param_2;
+  this->m_lobbyService = lobbyService;
+  (this->m_lsgResponse).m_statusCode = httpStatusCode;
   (this->m_error).m_hasName = false;
   (this->m_error).m_hasMessage = false;
-  if (param_3 != (char *)0x0) {
-    bdStrlcpy((this->m_error).m_name.m_buffer,param_3,0x81);
+  if (errName != (char *)0x0) {
+    bdStrlcpy((this->m_error).m_name.m_buffer,errName,0x81);
     (this->m_error).m_hasName = true;
   }
-  if (param_4 != (char *)0x0) {
-    bdStrlcpy((this->m_error).m_message.m_buffer,param_4,0x101);
+  if (errMsg != (char *)0x0) {
+    bdStrlcpy((this->m_error).m_message.m_buffer,errMsg,0x101);
     (this->m_error).m_hasMessage = true;
   }
   return true;
@@ -1332,64 +1335,64 @@ void * __thiscall bdRESTResponseMessage::getBodyRaw(bdRESTResponseMessage *this)
 /* WARNING: Enum "bdMimeType": Some values do not have unique names */
 
 bool __thiscall
-bdRESTResponseMessage::getBodyAsJSON(bdRESTResponseMessage *this,bdJSONDeserializer *param_1)
+bdRESTResponseMessage::getBodyAsJSON(bdRESTResponseMessage *this,bdJSONDeserializer *deserializer)
 
 {
-  bdMimeType bVar1;
+  bdMimeType method;
+  bool bVar1;
   bool bVar2;
-  bool bVar3;
-  uint uVar4;
-  char *pcVar5;
+  uint line;
+  char *format;
   bdJSONDeserializer local_30;
   
   bdJSONDeserializer::bdJSONDeserializer(&local_30);
-  bVar2 = true;
-  bVar1 = (this->m_lsgResponse).m_contentType;
-  if (bVar1 == BD_MIME_JSON) {
+  bVar1 = true;
+  method = (this->m_lsgResponse).m_contentType;
+  if (method == BD_MIME_JSON) {
     if (this->m_hasBody == false) {
-      pcVar5 = "Can\'t get body as JSON because the response message has no body";
-      uVar4 = 0x13c;
+      format = "Can\'t get body as JSON because the response message has no body";
+      line = 0x13c;
     }
     else {
       if (this->m_body != (uchar *)0x0) goto LAB_1436b2667;
-      pcVar5 = "Can\'t get body as JSON because the response body is NULL";
-      uVar4 = 0x142;
+      format = "Can\'t get body as JSON because the response body is NULL";
+      line = 0x142;
     }
     bdLogMessage(BD_LOG_ERROR,"err/","bdREST",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdrestrequestmanager\\bdrestresponsemessage.cpp"
-                 ,"bdRESTResponseMessage::getBodyAsJSON",uVar4,pcVar5);
+                 ,"bdRESTResponseMessage::getBodyAsJSON",line,format);
   }
   else {
-    bdRESTInternal::mimeTypeEnumToString(bVar1);
+    bdRESTInternal::mimeTypeEnumToString(method);
     bdLogMessage(BD_LOG_ERROR,"err/","bdREST",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdrestrequestmanager\\bdrestresponsemessage.cpp"
                  ,"bdRESTResponseMessage::getBodyAsJSON",0x136,
                  "Can\'t get body as JSON because the content type is %s.");
   }
-  bVar2 = false;
+  bVar1 = false;
 LAB_1436b2667:
-  bVar3 = bdJSONDeserializer::parse(&local_30,(char *)this->m_body);
-  if (bVar2) {
-    if (bVar3) {
-      param_1->m_type = local_30.m_type;
-      *(undefined4 *)&param_1->field_0x4 = local_30._4_4_;
-      param_1->m_ptr = local_30.m_ptr;
-      param_1->m_end = local_30.m_end;
-      param_1->m_isFloatingPoint = local_30.m_isFloatingPoint;
-      param_1->m_parsed = local_30.m_parsed;
-      *(undefined2 *)&param_1->field_0x1a = local_30._26_2_;
-      param_1->m_count = local_30.m_count;
+  bVar2 = bdJSONDeserializer::parse(&local_30,(char *)this->m_body);
+  if (bVar1) {
+    if (bVar2) {
+      deserializer->m_type = local_30.m_type;
+      *(undefined4 *)&deserializer->field_0x4 = local_30._4_4_;
+      deserializer->m_ptr = local_30.m_ptr;
+      deserializer->m_end = local_30.m_end;
+      deserializer->m_isFloatingPoint = local_30.m_isFloatingPoint;
+      deserializer->m_parsed = local_30.m_parsed;
+      *(undefined2 *)&deserializer->field_0x1a = local_30._26_2_;
+      deserializer->m_count = local_30.m_count;
     }
     else {
       bdLogMessage(BD_LOG_ERROR,"err/","bdREST",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdrestrequestmanager\\bdrestresponsemessage.cpp"
                    ,"bdRESTResponseMessage::getBodyAsJSON",0x14a,
                    "Can\'t get body as JSON because body failed to parse as JSON");
-      bVar2 = false;
+      bVar1 = false;
     }
   }
   bdJSONDeserializer::~bdJSONDeserializer(&local_30);
-  return bVar2;
+  return bVar1;
 }
 
 
@@ -1402,23 +1405,23 @@ LAB_1436b2667:
 
 bool __thiscall
 bdRESTResponseMessage::getBodyAsStructBuffer
-          (bdRESTResponseMessage *this,bdStructBufferDeserializer *param_1)
+          (bdRESTResponseMessage *this,bdStructBufferDeserializer *deserializer)
 
 {
   int *piVar1;
   longlong *plVar2;
   bdStructSerializationInputStream *pbVar3;
   int iVar4;
-  bdMimeType bVar5;
+  bdMimeType method;
   uchar *_Src;
   void *_Dst;
-  undefined8 *puVar6;
-  longlong lVar7;
-  longlong *plVar8;
-  bdStructBufferDeserializer *pbVar9;
+  undefined8 *puVar5;
+  longlong lVar6;
+  longlong *plVar7;
+  bdStructBufferDeserializer *pbVar8;
   undefined1 auStackY_138 [32];
-  uint uVar10;
-  char *pcVar11;
+  uint uVar9;
+  char *format;
   longlong *local_f8;
   undefined8 local_f0;
   longlong *local_e8;
@@ -1427,28 +1430,28 @@ bdRESTResponseMessage::getBodyAsStructBuffer
   
   local_f0 = 0xfffffffffffffffe;
   local_28 = __security_cookie ^ (ulonglong)auStackY_138;
-  bVar5 = (this->m_lsgResponse).m_contentType;
-  if (bVar5 == BD_MIME_PROTOBUF) {
+  method = (this->m_lsgResponse).m_contentType;
+  if (method == BD_MIME_PROTOBUF) {
     if (this->m_hasBody == false) {
-      pcVar11 = "Can\'t get body as struct buffer because the response message has no body";
-      uVar10 = 0x163;
+      format = "Can\'t get body as struct buffer because the response message has no body";
+      uVar9 = 0x163;
     }
     else {
       if (this->m_body != (uchar *)0x0) {
-        plVar8 = bdMemory::allocate(0x38);
-        if (plVar8 == (longlong *)0x0) {
-          plVar8 = (longlong *)0x0;
+        plVar7 = bdMemory::allocate(0x38);
+        if (plVar7 == (longlong *)0x0) {
+          plVar7 = (longlong *)0x0;
         }
         else {
-          uVar10 = this->m_contentLength;
+          uVar9 = this->m_contentLength;
           _Src = this->m_body;
-          *(undefined4 *)(plVar8 + 1) = 0;
-          *plVar8 = (longlong)&bdByteBuffer::_vftable_;
-          *(uint *)(plVar8 + 2) = uVar10;
-          plVar8[3] = 0;
-          *(undefined2 *)(plVar8 + 6) = 0;
-          *(undefined1 *)((longlong)plVar8 + 0x32) = 0;
-          local_f8 = plVar8;
+          *(undefined4 *)(plVar7 + 1) = 0;
+          *plVar7 = (longlong)&bdByteBuffer::_vftable_;
+          *(uint *)(plVar7 + 2) = uVar9;
+          plVar7[3] = 0;
+          *(undefined2 *)(plVar7 + 6) = 0;
+          *(undefined1 *)((longlong)plVar7 + 0x32) = 0;
+          local_f8 = plVar7;
           if (_Src == (uchar *)0x0) {
             bdHandleAssert(false,"bytesToCopy != BD_NULL",
                            "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdbytebuffer.inl"
@@ -1459,94 +1462,94 @@ bdRESTResponseMessage::getBodyAsStructBuffer
                            "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdbytebuffer.inl"
                            ,"bdByteBuffer::init",0x31,
                            "Buffer already allocated. init() called twice?");
-            *(uint *)(plVar8 + 2) = uVar10;
-            if (uVar10 != 0) {
-              (**(code **)(*plVar8 + 8))(plVar8);
+            *(uint *)(plVar7 + 2) = uVar9;
+            if (uVar9 != 0) {
+              (**(code **)(*plVar7 + 8))(plVar7);
             }
-            _Dst = (void *)plVar8[3];
-            plVar8[5] = (longlong)_Dst;
-            plVar8[4] = (longlong)_Dst;
-            memcpy(_Dst,_Src,(ulonglong)uVar10);
+            _Dst = (void *)plVar7[3];
+            plVar7[5] = (longlong)_Dst;
+            plVar7[4] = (longlong)_Dst;
+            memcpy(_Dst,_Src,(ulonglong)uVar9);
           }
         }
-        if (plVar8 != (longlong *)0x0) {
+        if (plVar7 != (longlong *)0x0) {
           LOCK();
-          *(int *)(plVar8 + 1) = (int)plVar8[1] + 1;
+          *(int *)(plVar7 + 1) = (int)plVar7[1] + 1;
           UNLOCK();
         }
         LOCK();
-        *(int *)(plVar8 + 1) = (int)plVar8[1] + 1;
+        *(int *)(plVar7 + 1) = (int)plVar7[1] + 1;
         UNLOCK();
-        local_f8 = plVar8;
-        local_e8 = plVar8;
-        pbVar9 = bdStructBufferDeserializer::bdStructBufferDeserializer
+        local_f8 = plVar7;
+        local_e8 = plVar7;
+        pbVar8 = bdStructBufferDeserializer::bdStructBufferDeserializer
                            (&local_d8,(bdByteBuffer *)&local_f8,
-                            ((int)plVar8[2] - (int)plVar8[4]) + (int)plVar8[3],0);
-        param_1->m_nextTag = pbVar9->m_nextTag;
-        param_1->m_nextType = pbVar9->m_nextType;
-        param_1->m_nestedDepth = pbVar9->m_nestedDepth;
-        param_1->m_lastReadResult = pbVar9->m_lastReadResult;
-        param_1->m_nestedObjectCount = pbVar9->m_nestedObjectCount;
-        param_1->m_nestedObjectInfo[0] = pbVar9->m_nestedObjectInfo[0];
-        param_1->m_nestedObjectInfo[1] = pbVar9->m_nestedObjectInfo[1];
-        param_1->m_nestedObjectInfo[2] = pbVar9->m_nestedObjectInfo[2];
-        param_1->m_nestedObjectInfo[3] = pbVar9->m_nestedObjectInfo[3];
-        param_1->m_nestedObjectInfo[4] = pbVar9->m_nestedObjectInfo[4];
-        param_1->m_nestedObjectInfo[5] = pbVar9->m_nestedObjectInfo[5];
-        param_1->m_nestedObjectInfo[6] = pbVar9->m_nestedObjectInfo[6];
-        param_1->m_nestedObjectInfo[7] = pbVar9->m_nestedObjectInfo[7];
-        param_1->m_nestedObjectInfo[8] = pbVar9->m_nestedObjectInfo[8];
-        param_1->m_nestedObjectInfo[9] = pbVar9->m_nestedObjectInfo[9];
-        param_1->m_nestedObjectInfo[10] = pbVar9->m_nestedObjectInfo[10];
-        param_1->m_nestedObjectInfo[0xb] = pbVar9->m_nestedObjectInfo[0xb];
-        param_1->m_nestedObjectInfo[0xc] = pbVar9->m_nestedObjectInfo[0xc];
-        param_1->m_nestedObjectInfo[0xd] = pbVar9->m_nestedObjectInfo[0xd];
-        param_1->m_nestedObjectInfo[0xe] = pbVar9->m_nestedObjectInfo[0xe];
-        param_1->m_nestedObjectInfo[0xf] = pbVar9->m_nestedObjectInfo[0xf];
-        pbVar3 = &param_1->m_stream;
-        if (&pbVar9->m_stream != pbVar3) {
+                            ((int)plVar7[2] - (int)plVar7[4]) + (int)plVar7[3],0);
+        deserializer->m_nextTag = pbVar8->m_nextTag;
+        deserializer->m_nextType = pbVar8->m_nextType;
+        deserializer->m_nestedDepth = pbVar8->m_nestedDepth;
+        deserializer->m_lastReadResult = pbVar8->m_lastReadResult;
+        deserializer->m_nestedObjectCount = pbVar8->m_nestedObjectCount;
+        deserializer->m_nestedObjectInfo[0] = pbVar8->m_nestedObjectInfo[0];
+        deserializer->m_nestedObjectInfo[1] = pbVar8->m_nestedObjectInfo[1];
+        deserializer->m_nestedObjectInfo[2] = pbVar8->m_nestedObjectInfo[2];
+        deserializer->m_nestedObjectInfo[3] = pbVar8->m_nestedObjectInfo[3];
+        deserializer->m_nestedObjectInfo[4] = pbVar8->m_nestedObjectInfo[4];
+        deserializer->m_nestedObjectInfo[5] = pbVar8->m_nestedObjectInfo[5];
+        deserializer->m_nestedObjectInfo[6] = pbVar8->m_nestedObjectInfo[6];
+        deserializer->m_nestedObjectInfo[7] = pbVar8->m_nestedObjectInfo[7];
+        deserializer->m_nestedObjectInfo[8] = pbVar8->m_nestedObjectInfo[8];
+        deserializer->m_nestedObjectInfo[9] = pbVar8->m_nestedObjectInfo[9];
+        deserializer->m_nestedObjectInfo[10] = pbVar8->m_nestedObjectInfo[10];
+        deserializer->m_nestedObjectInfo[0xb] = pbVar8->m_nestedObjectInfo[0xb];
+        deserializer->m_nestedObjectInfo[0xc] = pbVar8->m_nestedObjectInfo[0xc];
+        deserializer->m_nestedObjectInfo[0xd] = pbVar8->m_nestedObjectInfo[0xd];
+        deserializer->m_nestedObjectInfo[0xe] = pbVar8->m_nestedObjectInfo[0xe];
+        deserializer->m_nestedObjectInfo[0xf] = pbVar8->m_nestedObjectInfo[0xf];
+        pbVar3 = &deserializer->m_stream;
+        if (&pbVar8->m_stream != pbVar3) {
           if (*(longlong *)pbVar3 != 0) {
             LOCK();
             piVar1 = (int *)(*(longlong *)pbVar3 + 8);
             iVar4 = *piVar1;
             *piVar1 = *piVar1 + -1;
             UNLOCK();
-            if ((iVar4 == 1) && (puVar6 = *(undefined8 **)pbVar3, puVar6 != (undefined8 *)0x0)) {
-              (**(code **)*puVar6)(puVar6,1);
+            if ((iVar4 == 1) && (puVar5 = *(undefined8 **)pbVar3, puVar5 != (undefined8 *)0x0)) {
+              (**(code **)*puVar5)(puVar5,1);
             }
           }
-          lVar7 = *(longlong *)&pbVar9->m_stream;
-          *(longlong *)pbVar3 = lVar7;
-          if (lVar7 != 0) {
+          lVar6 = *(longlong *)&pbVar8->m_stream;
+          *(longlong *)pbVar3 = lVar6;
+          if (lVar6 != 0) {
             LOCK();
-            *(int *)(lVar7 + 8) = *(int *)(lVar7 + 8) + 1;
+            *(int *)(lVar6 + 8) = *(int *)(lVar6 + 8) + 1;
             UNLOCK();
           }
         }
-        *(undefined4 *)&(param_1->m_stream).field_0x8 = *(undefined4 *)&(pbVar9->m_stream).field_0x8
-        ;
+        *(undefined4 *)&(deserializer->m_stream).field_0x8 =
+             *(undefined4 *)&(pbVar8->m_stream).field_0x8;
         bdStructBufferDeserializer::~bdStructBufferDeserializer(&local_d8);
-        plVar8[5] = plVar8[3];
-        plVar8[4] = plVar8[3];
+        plVar7[5] = plVar7[3];
+        plVar7[4] = plVar7[3];
         LOCK();
-        plVar2 = plVar8 + 1;
-        lVar7 = *plVar2;
+        plVar2 = plVar7 + 1;
+        lVar6 = *plVar2;
         *(int *)plVar2 = (int)*plVar2 + -1;
         UNLOCK();
-        if ((int)lVar7 == 1) {
-          (**(code **)*plVar8)(plVar8,1);
+        if ((int)lVar6 == 1) {
+          (**(code **)*plVar7)(plVar7,1);
         }
         return true;
       }
-      pcVar11 = "Can\'t get body as struct buffer because the response body is NULL";
-      uVar10 = 0x169;
+      format = "Can\'t get body as struct buffer because the response body is NULL";
+      uVar9 = 0x169;
     }
     bdLogMessage(BD_LOG_ERROR,"err/","bdREST",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdrestrequestmanager\\bdrestresponsemessage.cpp"
-                 ,"bdRESTResponseMessage::getBodyAsStructBuffer",uVar10,pcVar11);
+                 ,"bdRESTResponseMessage::getBodyAsStructBuffer",uVar9,format);
   }
   else {
-    bdRESTInternal::mimeTypeEnumToString(bVar5);
+    bdRESTInternal::mimeTypeEnumToString(method);
     bdLogMessage(BD_LOG_ERROR,"err/","bdREST",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdrestrequestmanager\\bdrestresponsemessage.cpp"
                  ,"bdRESTResponseMessage::getBodyAsStructBuffer",0x15d,
@@ -1588,12 +1591,12 @@ uint __thiscall bdRESTResponseMessage::headerFieldCount(bdRESTResponseMessage *t
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 /* WARNING: Enum "bdMimeType": Some values do not have unique names */
 
-char * __thiscall bdRESTResponseMessage::headerFieldValue(bdRESTResponseMessage *this,char *param_1)
+char * __thiscall bdRESTResponseMessage::headerFieldValue(bdRESTResponseMessage *this,char *key)
 
 {
   char *pcVar1;
   
-  pcVar1 = bdRESTHeaders::findValue(&(this->m_lsgResponse).m_headers,param_1,0);
+  pcVar1 = bdRESTHeaders::findValue(&(this->m_lsgResponse).m_headers,key,0);
   return pcVar1;
 }
 
@@ -1645,10 +1648,10 @@ ulong64 __thiscall bdRESTResponseMessage::getTransactionID(bdRESTResponseMessage
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 /* WARNING: Enum "bdMimeType": Some values do not have unique names */
 
-bool __thiscall bdRESTResponseMessage::getErrorName(bdRESTResponseMessage *this,char **param_1)
+bool __thiscall bdRESTResponseMessage::getErrorName(bdRESTResponseMessage *this,char **str)
 
 {
-  *param_1 = (this->m_error).m_name.m_buffer;
+  *str = (this->m_error).m_name.m_buffer;
   return (this->m_error).m_hasName;
 }
 
@@ -1658,10 +1661,10 @@ bool __thiscall bdRESTResponseMessage::getErrorName(bdRESTResponseMessage *this,
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 /* WARNING: Enum "bdMimeType": Some values do not have unique names */
 
-bool __thiscall bdRESTResponseMessage::getErrorMessage(bdRESTResponseMessage *this,char **param_1)
+bool __thiscall bdRESTResponseMessage::getErrorMessage(bdRESTResponseMessage *this,char **str)
 
 {
-  *param_1 = (this->m_error).m_message.m_buffer;
+  *str = (this->m_error).m_message.m_buffer;
   return (this->m_error).m_hasMessage;
 }
 

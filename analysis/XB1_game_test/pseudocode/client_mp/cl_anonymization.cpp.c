@@ -46,21 +46,21 @@ bool __cdecl CL_Anonymization_IsEnabled(void)
 
 {
   bool bVar1;
-  int iVar2;
+  int controllerIndex;
   
   bVar1 = CL_Anonymization_IsAllowed();
   if (bVar1) {
-    iVar2 = 0;
+    controllerIndex = 0;
     do {
-      bVar1 = CL_Mgr_IsControllerActive(iVar2);
+      bVar1 = CL_Mgr_IsControllerActive(controllerIndex);
       if (bVar1) {
-        bVar1 = GamerProfile_GetIsUsingAnonymization(iVar2);
+        bVar1 = GamerProfile_GetIsUsingAnonymization(controllerIndex);
         if (bVar1) {
           return true;
         }
       }
-      iVar2 = iVar2 + 1;
-    } while (iVar2 < 8);
+      controllerIndex = controllerIndex + 1;
+    } while (controllerIndex < 8);
   }
   return false;
 }
@@ -69,10 +69,10 @@ bool __cdecl CL_Anonymization_IsEnabled(void)
 // 140441020  CL_Anonymization_SetAnonIndex  (client_mp/cl_anonymization.cpp:52)
 // global anonData 145069420 HighGlobal uint (4)
 
-void __cdecl CL_Anonymization_SetAnonIndex(uint param_1)
+void __cdecl CL_Anonymization_SetAnonIndex(uint value)
 
 {
-  anonData.anonIndex = param_1;
+  anonData.anonIndex = value;
   return;
 }
 
@@ -99,7 +99,7 @@ void __cdecl CL_Anonymization_ReadAnonNameData(void)
   bool bVar1;
   int iVar2;
   char *_Str1;
-  int iVar3;
+  int row;
   StringTable *local_res8;
   
   bVar1 = CL_Anonymization_IsAllowed();
@@ -113,16 +113,16 @@ void __cdecl CL_Anonymization_ReadAnonNameData(void)
     Com_PrintError(1,"ERROR: bot name file %s not found!\n");
     return;
   }
-  iVar3 = 0;
+  row = 0;
   do {
-    _Str1 = StringTable_GetColumnValueForRow(local_res8,iVar3,0);
+    _Str1 = StringTable_GetColumnValueForRow(local_res8,row,0);
     if ((_Str1 != (char *)0x0) && (iVar2 = strncmp(_Str1,"bot",3), iVar2 == 0)) {
       if (anonData.firstBotNameIndex == -1) {
-        anonData.firstBotNameIndex = iVar3;
+        anonData.firstBotNameIndex = row;
       }
-      anonData.lastBotNameIndex = iVar3;
+      anonData.lastBotNameIndex = row;
     }
-    iVar3 = iVar3 + 1;
+    row = row + 1;
   } while ((_Str1 != (char *)0x0) && (*_Str1 != '\0'));
   return;
 }
@@ -154,7 +154,7 @@ void __cdecl CL_Anonymization_InitAnonData(void)
   uint uVar2;
   int iVar3;
   char *_Str1;
-  int iVar4;
+  int row;
   StringTable *local_res8;
   
   uVar2 = rand();
@@ -175,16 +175,16 @@ void __cdecl CL_Anonymization_InitAnonData(void)
     Com_PrintError(1,"ERROR: bot name file %s not found!\n");
     return;
   }
-  iVar4 = 0;
+  row = 0;
   do {
-    _Str1 = StringTable_GetColumnValueForRow(local_res8,iVar4,0);
+    _Str1 = StringTable_GetColumnValueForRow(local_res8,row,0);
     if ((_Str1 != (char *)0x0) && (iVar3 = strncmp(_Str1,"bot",3), iVar3 == 0)) {
       if (anonData.firstBotNameIndex == -1) {
-        anonData.firstBotNameIndex = iVar4;
+        anonData.firstBotNameIndex = row;
       }
-      anonData.lastBotNameIndex = iVar4;
+      anonData.lastBotNameIndex = row;
     }
-    iVar4 = iVar4 + 1;
+    row = row + 1;
   } while ((_Str1 != (char *)0x0) && (*_Str1 != '\0'));
   return;
 }
@@ -202,7 +202,7 @@ uint __cdecl CL_Anonymization_GetAnonIndex(void)
   uint uVar2;
   int iVar3;
   char *_Str1;
-  int iVar4;
+  int row;
   StringTable *local_res8;
   
   bVar1 = CL_Anonymization_IsAllowed();
@@ -222,16 +222,16 @@ uint __cdecl CL_Anonymization_GetAnonIndex(void)
           Com_PrintError(1,"ERROR: bot name file %s not found!\n");
         }
         else {
-          iVar4 = 0;
+          row = 0;
           do {
-            _Str1 = StringTable_GetColumnValueForRow(local_res8,iVar4,0);
+            _Str1 = StringTable_GetColumnValueForRow(local_res8,row,0);
             if ((_Str1 != (char *)0x0) && (iVar3 = strncmp(_Str1,"bot",3), iVar3 == 0)) {
               if (anonData.firstBotNameIndex == -1) {
-                anonData.firstBotNameIndex = iVar4;
+                anonData.firstBotNameIndex = row;
               }
-              anonData.lastBotNameIndex = iVar4;
+              anonData.lastBotNameIndex = row;
             }
-            iVar4 = iVar4 + 1;
+            row = row + 1;
           } while ((_Str1 != (char *)0x0) && (*_Str1 != '\0'));
         }
       }
@@ -250,27 +250,27 @@ uint __cdecl CL_Anonymization_GetAnonIndex(void)
 // global DVARBOOL_cl_anonymization_genericGameMessages 150ad8e50 HighGlobal dvar_t * (8)
 
 bool __cdecl
-CL_Anonymization_GetGenericGameMessage(char *param_1,char *param_2,char *param_3,uint param_4)
+CL_Anonymization_GetGenericGameMessage(char *message,char *messageType,char *outMsg,uint bufferSize)
 
 {
   char *pcVar1;
   char cVar2;
   dvar_t *pdVar3;
   bool bVar4;
-  int iVar5;
-  char *pcVar6;
-  longlong lVar7;
+  int controllerIndex;
+  char *pcVar5;
+  longlong lVar6;
   
   bVar4 = CL_Anonymization_IsAllowed();
   if (!bVar4) {
     return false;
   }
-  iVar5 = 0;
-  while ((bVar4 = CL_Mgr_IsControllerActive(iVar5), !bVar4 ||
-         (bVar4 = GamerProfile_GetIsUsingAnonymization(iVar5),
+  controllerIndex = 0;
+  while ((bVar4 = CL_Mgr_IsControllerActive(controllerIndex), !bVar4 ||
+         (bVar4 = GamerProfile_GetIsUsingAnonymization(controllerIndex),
          pdVar3 = DVARBOOL_cl_anonymization_genericGameMessages, !bVar4))) {
-    iVar5 = iVar5 + 1;
-    if (7 < iVar5) {
+    controllerIndex = controllerIndex + 1;
+    if (7 < controllerIndex) {
       return false;
     }
   }
@@ -283,33 +283,33 @@ CL_Anonymization_GetGenericGameMessage(char *param_1,char *param_2,char *param_3
   if ((pdVar3->current).enabled == false) {
     return false;
   }
-  pcVar6 = "game message";
-  if (param_2 == (char *)0x0) {
+  pcVar5 = "game message";
+  if (messageType == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
   }
-  lVar7 = 0x7fffffff;
+  lVar6 = 0x7fffffff;
   do {
-    pcVar1 = param_2 + -0x143d07fd0 + (longlong)pcVar6;
-    cVar2 = *pcVar6;
-    pcVar6 = pcVar6 + 1;
-    if (lVar7 == 0) break;
+    pcVar1 = messageType + -0x143d07fd0 + (longlong)pcVar5;
+    cVar2 = *pcVar5;
+    pcVar5 = pcVar5 + 1;
+    if (lVar6 == 0) break;
     if (*pcVar1 != cVar2) {
       return false;
     }
-    lVar7 = lVar7 + -1;
+    lVar6 = lVar6 + -1;
   } while (*pcVar1 != '\0');
-  pcVar6 = I_strstr(param_1,"EXE/LEFTGAME");
-  if (pcVar6 != (char *)0x0) {
-    Core_strcpy(param_3,(ulonglong)param_4,"EXE/ANONLEFTGAME");
+  pcVar5 = I_strstr(message,"EXE/LEFTGAME");
+  if (pcVar5 != (char *)0x0) {
+    Core_strcpy(outMsg,(ulonglong)bufferSize,"EXE/ANONLEFTGAME");
     return true;
   }
-  pcVar6 = I_strstr(param_1,"EXE/PLAYERKICKED_INACTIVE");
-  if (pcVar6 == (char *)0x0) {
+  pcVar5 = I_strstr(message,"EXE/PLAYERKICKED_INACTIVE");
+  if (pcVar5 == (char *)0x0) {
     return false;
   }
-  Core_strcpy(param_3,(ulonglong)param_4,"EXE/ANONPLAYERKICKED_INACTIVE");
+  Core_strcpy(outMsg,(ulonglong)bufferSize,"EXE/ANONPLAYERKICKED_INACTIVE");
   return true;
 }
 
@@ -344,7 +344,7 @@ CL_Anonymization_GetGenericGameMessage(char *param_1,char *param_2,char *param_3
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl CL_Anonymization_ShouldAnonymizeClient(LocalClientNum_t param_1,int param_2)
+bool __cdecl CL_Anonymization_ShouldAnonymizeClient(LocalClientNum_t localClientNum,int clientNum)
 
 {
   bool bVar1;
@@ -357,7 +357,7 @@ bool __cdecl CL_Anonymization_ShouldAnonymizeClient(LocalClientNum_t param_1,int
     do {
       bVar1 = CL_Mgr_IsControllerActive(iVar3);
       if ((bVar1) && (bVar1 = GamerProfile_GetIsUsingAnonymization(iVar3), bVar1)) {
-        if ((uint)cg_t::ms_allocatedCount <= param_1) {
+        if ((uint)cg_t::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_globals.h",0x48e,
                              ASSERT_TYPE_ASSERT,
@@ -365,7 +365,7 @@ bool __cdecl CL_Anonymization_ShouldAnonymizeClient(LocalClientNum_t param_1,int
                              "localClientNum doesn\'t index cg_t::ms_allocatedCount\n\t%i not in [0, %i)"
                             );
         }
-        if (cg_t::ms_cgArray[(int)param_1] == (cg_t *)0x0) {
+        if (cg_t::ms_cgArray[(int)localClientNum] == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_globals.h",0x48f,
                              ASSERT_TYPE_ASSERT,"(cg_t::ms_cgArray[localClientNum])",
@@ -380,10 +380,10 @@ bool __cdecl CL_Anonymization_ShouldAnonymizeClient(LocalClientNum_t param_1,int
                              "%s\n\tTrying to access client globals for localClientNum %d but the client global type is not known\n"
                             );
         }
-        if (cg_t::ms_cgArray[(int)param_1]->clientNum == param_2) {
+        if (cg_t::ms_cgArray[(int)localClientNum]->clientNum == clientNum) {
           return false;
         }
-        iVar3 = Party_ClientIsInMyParty(param_2);
+        iVar3 = Party_ClientIsInMyParty(clientNum);
         if (iVar3 != 0) {
           return false;
         }
@@ -394,7 +394,7 @@ bool __cdecl CL_Anonymization_ShouldAnonymizeClient(LocalClientNum_t param_1,int
                              "%s\n\tTrying to access the client game statics for localClientNum %d but the ype is not known\n"
                             );
         }
-        if ((uint)CgStatic::ms_allocatedCount <= param_1) {
+        if ((uint)CgStatic::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_static.h",0x6f,
                              ASSERT_TYPE_ASSERT,
@@ -402,9 +402,9 @@ bool __cdecl CL_Anonymization_ShouldAnonymizeClient(LocalClientNum_t param_1,int
                              "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)")
           ;
         }
-        if (CgStatic::ms_cgameStaticsArray[(int)param_1] != (CgStatic *)0x0) {
-          lVar2 = (**(code **)(CgStatic::ms_cgameStaticsArray[(int)param_1]->_padding_ + 0xd0))
-                            (CgStatic::ms_cgameStaticsArray[(int)param_1],param_2);
+        if (CgStatic::ms_cgameStaticsArray[(int)localClientNum] != (CgStatic *)0x0) {
+          lVar2 = (**(code **)(CgStatic::ms_cgameStaticsArray[(int)localClientNum]->_padding_ + 0xd0
+                              ))(CgStatic::ms_cgameStaticsArray[(int)localClientNum],clientNum);
           if (lVar2 == 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_anonymization.cpp"
@@ -437,7 +437,7 @@ bool __cdecl CL_Anonymization_ShouldAnonymizeClient(LocalClientNum_t param_1,int
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __cdecl CL_Anonymization_GetNameForIndex(int param_1,char *param_2)
+bool __cdecl CL_Anonymization_GetNameForIndex(int index,char *out_playerName)
 
 {
   dvar_t *pdVar1;
@@ -446,10 +446,10 @@ bool __cdecl CL_Anonymization_GetNameForIndex(int param_1,char *param_2)
   uint uVar4;
   int iVar5;
   char *pcVar6;
-  int iVar7;
-  uint uVar8;
-  int iVar9;
-  uint uVar10;
+  int row;
+  uint uVar7;
+  int iVar8;
+  uint uVar9;
   undefined1 auStackY_b8 [32];
   StringTable *local_78;
   StringTable *local_70;
@@ -463,7 +463,7 @@ bool __cdecl CL_Anonymization_GetNameForIndex(int param_1,char *param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_anonymization.cpp",0xaf,
                        ASSERT_TYPE_ASSERT,"(!Com_GameMode_DvarIsSP())","%s");
   }
-  iVar9 = ((param_1 ^ param_1 >> 0x1f) - (param_1 >> 0x1f)) + 1;
+  iVar8 = ((index ^ index >> 0x1f) - (index >> 0x1f)) + 1;
   bVar3 = CL_Anonymization_IsAllowed();
   if (bVar3) {
     uVar4 = anonData.anonIndex;
@@ -483,16 +483,16 @@ bool __cdecl CL_Anonymization_GetNameForIndex(int param_1,char *param_2)
           uVar4 = anonData.anonIndex;
         }
         else {
-          iVar7 = 0;
+          row = 0;
           do {
-            pcVar6 = StringTable_GetColumnValueForRow(local_78,iVar7,0);
+            pcVar6 = StringTable_GetColumnValueForRow(local_78,row,0);
             if ((pcVar6 != (char *)0x0) && (iVar5 = strncmp(pcVar6,"bot",3), iVar5 == 0)) {
               if (anonData.firstBotNameIndex == -1) {
-                anonData.firstBotNameIndex = iVar7;
+                anonData.firstBotNameIndex = row;
               }
-              anonData.lastBotNameIndex = iVar7;
+              anonData.lastBotNameIndex = row;
             }
-            iVar7 = iVar7 + 1;
+            row = row + 1;
             uVar4 = anonData.anonIndex;
           } while ((pcVar6 != (char *)0x0) && (*pcVar6 != '\0'));
         }
@@ -521,19 +521,19 @@ bool __cdecl CL_Anonymization_GetNameForIndex(int param_1,char *param_2)
       if (local_70 == (StringTable *)0x0) {
         Com_PrintError(1,"ERROR: bot name file %s not found!\n");
         pcVar6 = UI_SafeTranslateString("MP/MATCHEDPLAYER");
-        Core_strcpy(param_2,0x2f,pcVar6);
+        Core_strcpy(out_playerName,0x2f,pcVar6);
         return false;
       }
-      uVar8 = anonData.lastBotNameIndex - anonData.firstBotNameIndex;
-      if (0 < (int)uVar8) {
-        uVar10 = uVar4 - 1;
-        if (uVar4 % uVar8 != 0) {
-          uVar10 = uVar4;
+      uVar7 = anonData.lastBotNameIndex - anonData.firstBotNameIndex;
+      if (0 < (int)uVar7) {
+        uVar9 = uVar4 - 1;
+        if (uVar4 % uVar7 != 0) {
+          uVar9 = uVar4;
         }
         StringTable_GetColumnValueForRow
-                  (local_70,(uVar10 * iVar9) % uVar8 + anonData.firstBotNameIndex,1);
+                  (local_70,(uVar9 * iVar8) % uVar7 + anonData.firstBotNameIndex,1);
         Com_sprintf(local_68,0x2f,"%s#%03d");
-        Core_strcpy(param_2,0x2f,local_68);
+        Core_strcpy(out_playerName,0x2f,local_68);
         return true;
       }
                     /* WARNING: Subroutine does not return */
@@ -542,8 +542,8 @@ bool __cdecl CL_Anonymization_GetNameForIndex(int param_1,char *param_2)
     }
   }
   pcVar6 = UI_SafeTranslateString("MP/ANONYMOUSPLAYER");
-  pcVar6 = UI_ReplaceConversionInt(pcVar6,(uVar4 * iVar9) % 99999 + 1);
-  Core_strcpy(param_2,0x2f,pcVar6);
+  pcVar6 = UI_ReplaceConversionInt(pcVar6,(uVar4 * iVar8) % 99999 + 1);
+  Core_strcpy(out_playerName,0x2f,pcVar6);
   return true;
 }
 

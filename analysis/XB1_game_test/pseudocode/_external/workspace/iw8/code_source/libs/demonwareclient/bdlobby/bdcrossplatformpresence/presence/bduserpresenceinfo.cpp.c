@@ -46,7 +46,7 @@ bdUserPresenceInfo * __thiscall bdUserPresenceInfo::bdUserPresenceInfo(bdUserPre
 
 bdUserPresenceInfo * __thiscall
 bdUserPresenceInfo::bdUserPresenceInfo
-          (bdUserPresenceInfo *this,bool param_1,char *param_2,bdPresenceData *param_3)
+          (bdUserPresenceInfo *this,bool online,char *platform,bdPresenceData *data)
 
 {
   ulong64 uVar1;
@@ -59,8 +59,8 @@ bdUserPresenceInfo::bdUserPresenceInfo
   ulonglong local_20;
   
   local_20 = __security_cookie ^ (ulonglong)auStackY_88;
-  this->m_online = param_1;
-  uVar1 = bdStrlcpy((char *)&local_38,param_2,0x11);
+  this->m_online = online;
+  uVar1 = bdStrlcpy((char *)&local_38,platform,0x11);
   if (0x10 < uVar1) {
     bdHandleAssert(false,"\"sLength <= MaxLength\" && false",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizestring.inl"
@@ -87,7 +87,7 @@ bdUserPresenceInfo::bdUserPresenceInfo
                  ,"bdStructFixedSizeString<16>::~bdStructFixedSizeString",0x1f,
                  "Buffer overrun detected");
   (this->m_data).m_hasValue = true;
-  bdPresenceData::bdPresenceData(&(this->m_data).m_value,param_3);
+  bdPresenceData::bdPresenceData(&(this->m_data).m_value,data);
   (this->m_updateTime).m_hasValue = true;
   (this->m_updateTime).m_value = 0;
   return this;
@@ -101,8 +101,8 @@ bdUserPresenceInfo::bdUserPresenceInfo
 
 bdUserPresenceInfo * __thiscall
 bdUserPresenceInfo::bdUserPresenceInfo
-          (bdUserPresenceInfo *this,bool param_1,char *param_2,bdPresenceData *param_3,
-          ulong64 param_4)
+          (bdUserPresenceInfo *this,bool online,char *platform,bdPresenceData *data,
+          ulong64 updateTime)
 
 {
   ulong64 uVar1;
@@ -115,8 +115,8 @@ bdUserPresenceInfo::bdUserPresenceInfo
   ulonglong local_20;
   
   local_20 = __security_cookie ^ (ulonglong)auStackY_88;
-  this->m_online = param_1;
-  uVar1 = bdStrlcpy((char *)&local_38,param_2,0x11);
+  this->m_online = online;
+  uVar1 = bdStrlcpy((char *)&local_38,platform,0x11);
   if (0x10 < uVar1) {
     bdHandleAssert(false,"\"sLength <= MaxLength\" && false",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizestring.inl"
@@ -143,9 +143,9 @@ bdUserPresenceInfo::bdUserPresenceInfo
                  ,"bdStructFixedSizeString<16>::~bdStructFixedSizeString",0x1f,
                  "Buffer overrun detected");
   (this->m_data).m_hasValue = true;
-  bdPresenceData::bdPresenceData(&(this->m_data).m_value,param_3);
+  bdPresenceData::bdPresenceData(&(this->m_data).m_value,data);
   (this->m_updateTime).m_hasValue = true;
-  (this->m_updateTime).m_value = param_4;
+  (this->m_updateTime).m_value = updateTime;
   return this;
 }
 
@@ -153,22 +153,22 @@ bdUserPresenceInfo::bdUserPresenceInfo
 // 1436B6340  bdUserPresenceInfo  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcrossplatformpresence/presence/bduserpresenceinfo.cpp:43)
 
 bdUserPresenceInfo * __thiscall
-bdUserPresenceInfo::bdUserPresenceInfo(bdUserPresenceInfo *this,bdUserPresenceInfo *param_1)
+bdUserPresenceInfo::bdUserPresenceInfo(bdUserPresenceInfo *this,bdUserPresenceInfo *other)
 
 {
   undefined8 uVar1;
   
-  this->m_online = param_1->m_online;
-  (this->m_platform).m_hasValue = (param_1->m_platform).m_hasValue;
-  uVar1 = *(undefined8 *)((param_1->m_platform).m_value.m_buffer + 8);
+  this->m_online = other->m_online;
+  (this->m_platform).m_hasValue = (other->m_platform).m_hasValue;
+  uVar1 = *(undefined8 *)((other->m_platform).m_value.m_buffer + 8);
   *(undefined8 *)(this->m_platform).m_value.m_buffer =
-       *(undefined8 *)(param_1->m_platform).m_value.m_buffer;
+       *(undefined8 *)(other->m_platform).m_value.m_buffer;
   *(undefined8 *)((this->m_platform).m_value.m_buffer + 8) = uVar1;
-  (this->m_platform).m_value.m_buffer[0x10] = (param_1->m_platform).m_value.m_buffer[0x10];
-  (this->m_data).m_hasValue = (param_1->m_data).m_hasValue;
-  bdPresenceData::bdPresenceData(&(this->m_data).m_value,&(param_1->m_data).m_value);
-  (this->m_updateTime).m_hasValue = (param_1->m_updateTime).m_hasValue;
-  (this->m_updateTime).m_value = (param_1->m_updateTime).m_value;
+  (this->m_platform).m_value.m_buffer[0x10] = (other->m_platform).m_value.m_buffer[0x10];
+  (this->m_data).m_hasValue = (other->m_data).m_hasValue;
+  bdPresenceData::bdPresenceData(&(this->m_data).m_value,&(other->m_data).m_value);
+  (this->m_updateTime).m_hasValue = (other->m_updateTime).m_hasValue;
+  (this->m_updateTime).m_value = (other->m_updateTime).m_value;
   return this;
 }
 
@@ -176,30 +176,30 @@ bdUserPresenceInfo::bdUserPresenceInfo(bdUserPresenceInfo *this,bdUserPresenceIn
 // 1436B6890  operator=  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcrossplatformpresence/presence/bduserpresenceinfo.cpp:47)
 
 bdUserPresenceInfo * __thiscall
-bdUserPresenceInfo::operator=(bdUserPresenceInfo *this,bdUserPresenceInfo *param_1)
+bdUserPresenceInfo::operator=(bdUserPresenceInfo *this,bdUserPresenceInfo *other)
 
 {
   undefined8 uVar1;
   
-  if (this != param_1) {
-    this->m_online = param_1->m_online;
-    if (&this->m_platform != &param_1->m_platform) {
-      (this->m_platform).m_hasValue = (param_1->m_platform).m_hasValue;
-      uVar1 = *(undefined8 *)((param_1->m_platform).m_value.m_buffer + 8);
+  if (this != other) {
+    this->m_online = other->m_online;
+    if (&this->m_platform != &other->m_platform) {
+      (this->m_platform).m_hasValue = (other->m_platform).m_hasValue;
+      uVar1 = *(undefined8 *)((other->m_platform).m_value.m_buffer + 8);
       *(undefined8 *)(this->m_platform).m_value.m_buffer =
-           *(undefined8 *)(param_1->m_platform).m_value.m_buffer;
+           *(undefined8 *)(other->m_platform).m_value.m_buffer;
       *(undefined8 *)((this->m_platform).m_value.m_buffer + 8) = uVar1;
-      (this->m_platform).m_value.m_buffer[0x10] = (param_1->m_platform).m_value.m_buffer[0x10];
+      (this->m_platform).m_value.m_buffer[0x10] = (other->m_platform).m_value.m_buffer[0x10];
     }
-    if (&this->m_data != &param_1->m_data) {
-      (this->m_data).m_hasValue = (param_1->m_data).m_hasValue;
+    if (&this->m_data != &other->m_data) {
+      (this->m_data).m_hasValue = (other->m_data).m_hasValue;
       bdCrossPlatformUserMetadata::operator=
                 ((bdCrossPlatformUserMetadata *)&(this->m_data).m_value,
-                 (bdCrossPlatformUserMetadata *)&(param_1->m_data).m_value);
+                 (bdCrossPlatformUserMetadata *)&(other->m_data).m_value);
     }
-    if (&this->m_updateTime != &param_1->m_updateTime) {
-      (this->m_updateTime).m_hasValue = (param_1->m_updateTime).m_hasValue;
-      (this->m_updateTime).m_value = (param_1->m_updateTime).m_value;
+    if (&this->m_updateTime != &other->m_updateTime) {
+      (this->m_updateTime).m_hasValue = (other->m_updateTime).m_hasValue;
+      (this->m_updateTime).m_value = (other->m_updateTime).m_value;
     }
   }
   return this;
@@ -246,10 +246,10 @@ bool __thiscall bdUserPresenceInfo::hasUpdateTime(bdUserPresenceInfo *this)
 
 // 1436B7020  setOnline  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcrossplatformpresence/presence/bduserpresenceinfo.cpp:79)
 
-void __thiscall bdUserPresenceInfo::setOnline(bdUserPresenceInfo *this,bool param_1)
+void __thiscall bdUserPresenceInfo::setOnline(bdUserPresenceInfo *this,bool online)
 
 {
-  this->m_online = param_1;
+  this->m_online = online;
   return;
 }
 
@@ -259,7 +259,7 @@ void __thiscall bdUserPresenceInfo::setOnline(bdUserPresenceInfo *this,bool para
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __thiscall bdUserPresenceInfo::setPlatform(bdUserPresenceInfo *this,char *param_1)
+void __thiscall bdUserPresenceInfo::setPlatform(bdUserPresenceInfo *this,char *platform)
 
 {
   ulong64 uVar1;
@@ -274,7 +274,7 @@ void __thiscall bdUserPresenceInfo::setPlatform(bdUserPresenceInfo *this,char *p
   ulonglong local_10;
   
   local_10 = __security_cookie ^ (ulonglong)auStackY_88;
-  uVar1 = bdStrlcpy(local_40,param_1,0x11);
+  uVar1 = bdStrlcpy(local_40,platform,0x11);
   if (0x10 < uVar1) {
     bdHandleAssert(false,"\"sLength <= MaxLength\" && false",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizestring.inl"
@@ -327,14 +327,14 @@ void __thiscall bdUserPresenceInfo::setPlatform(bdUserPresenceInfo *this,char *p
 
 // 1436B6FB0  setData  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcrossplatformpresence/presence/bduserpresenceinfo.cpp:89)
 
-void __thiscall bdUserPresenceInfo::setData(bdUserPresenceInfo *this,bdPresenceData *param_1)
+void __thiscall bdUserPresenceInfo::setData(bdUserPresenceInfo *this,bdPresenceData *data)
 
 {
   bool local_30 [8];
   bdCrossPlatformUserMetadata local_28;
   
   local_30[0] = true;
-  bdPresenceData::bdPresenceData((bdPresenceData *)&local_28,param_1);
+  bdPresenceData::bdPresenceData((bdPresenceData *)&local_28,data);
   if (&this->m_data != (bdStructOptionalObject<bdPresenceData> *)local_30) {
     (this->m_data).m_hasValue = local_30[0];
     bdCrossPlatformUserMetadata::operator=
@@ -347,14 +347,14 @@ void __thiscall bdUserPresenceInfo::setData(bdUserPresenceInfo *this,bdPresenceD
 
 // 1436B71F0  setUpdateTime  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcrossplatformpresence/presence/bduserpresenceinfo.cpp:94)
 
-void __thiscall bdUserPresenceInfo::setUpdateTime(bdUserPresenceInfo *this,ulong64 param_1)
+void __thiscall bdUserPresenceInfo::setUpdateTime(bdUserPresenceInfo *this,ulong64 updateTime)
 
 {
   undefined1 local_18 [24];
   
   if (&this->m_updateTime != (bdStructOptionalObject<unsigned___int64> *)local_18) {
     (this->m_updateTime).m_hasValue = true;
-    (this->m_updateTime).m_value = param_1;
+    (this->m_updateTime).m_value = updateTime;
   }
   return;
 }
@@ -410,19 +410,20 @@ ulong64 __thiscall bdUserPresenceInfo::getUpdateTime(bdUserPresenceInfo *this)
 
 // 1436B6EB0  serialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcrossplatformpresence/presence/bduserpresenceinfo.cpp:119)
 
-bool __thiscall bdUserPresenceInfo::serialize(bdUserPresenceInfo *this,bdJSONSerializer *param_1)
+bool __thiscall bdUserPresenceInfo::serialize(bdUserPresenceInfo *this,bdJSONSerializer *serializer)
 
 {
   bool bVar1;
   char cVar2;
-  bdStructFixedSizeString<16> *pbVar3;
-  bdPresenceData *pbVar4;
+  bdStructFixedSizeString<16> *value;
+  bdPresenceData *pbVar3;
   
-  if (param_1 == (bdJSONSerializer *)0x0) {
+  if (serializer == (bdJSONSerializer *)0x0) {
     return true;
   }
-  bVar1 = bdJSONSerializer::writeBeginObject(param_1);
-  if ((bVar1) && (bVar1 = bdJSONSerializer::writeBoolean(param_1,"online",this->m_online), bVar1)) {
+  bVar1 = bdJSONSerializer::writeBeginObject(serializer);
+  if ((bVar1) && (bVar1 = bdJSONSerializer::writeBoolean(serializer,"online",this->m_online), bVar1)
+     ) {
     bVar1 = true;
   }
   else {
@@ -430,8 +431,8 @@ bool __thiscall bdUserPresenceInfo::serialize(bdUserPresenceInfo *this,bdJSONSer
   }
   if ((this->m_platform).m_hasValue != false) {
     if (bVar1) {
-      pbVar3 = bdStructOptionalObject<bdStructFixedSizeString<16>_>::getValue(&this->m_platform);
-      bVar1 = bdJSONSerializer::writeString(param_1,"platform",pbVar3->m_buffer);
+      value = bdStructOptionalObject<bdStructFixedSizeString<16>_>::getValue(&this->m_platform);
+      bVar1 = bdJSONSerializer::writeString(serializer,"platform",value->m_buffer);
       if (bVar1) {
         bVar1 = true;
         goto LAB_1436b6f21;
@@ -442,13 +443,13 @@ bool __thiscall bdUserPresenceInfo::serialize(bdUserPresenceInfo *this,bdJSONSer
 LAB_1436b6f21:
   if (bVar1) {
     if ((this->m_data).m_hasValue != false) {
-      pbVar4 = bdStructOptionalObject<bdPresenceData>::getValue(&this->m_data);
-      cVar2 = (**(code **)(*(longlong *)pbVar4 + 8))(pbVar4,"data",param_1);
+      pbVar3 = bdStructOptionalObject<bdPresenceData>::getValue(&this->m_data);
+      cVar2 = (**(code **)(*(longlong *)pbVar3 + 8))(pbVar3,"data",serializer);
       if (cVar2 == '\0') {
         return false;
       }
     }
-    bVar1 = bdJSONSerializer::writeEndObject(param_1);
+    bVar1 = bdJSONSerializer::writeEndObject(serializer);
     if (bVar1) {
       return true;
     }
@@ -463,7 +464,8 @@ LAB_1436b6f21:
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 bool __thiscall
-bdUserPresenceInfo::deserialize(bdUserPresenceInfo *this,char *param_1,bdJSONDeserializer *param_2)
+bdUserPresenceInfo::deserialize
+          (bdUserPresenceInfo *this,char *presenceKey,bdJSONDeserializer *deserializer)
 
 {
   longlong lVar1;
@@ -493,7 +495,7 @@ bdUserPresenceInfo::deserialize(bdUserPresenceInfo *this,char *param_1,bdJSONDes
   local_60 = 0xfffffffffffffffe;
   local_30 = __security_cookie ^ (ulonglong)auStackY_108;
   bdJSONDeserializer::bdJSONDeserializer(&local_98);
-  bVar2 = bdJSONDeserializer::getObject(param_2,param_1,&local_98);
+  bVar2 = bdJSONDeserializer::getObject(deserializer,presenceKey,&local_98);
   local_c8[0] = false;
   local_40[0] = '\0';
   local_40[1] = '\0';

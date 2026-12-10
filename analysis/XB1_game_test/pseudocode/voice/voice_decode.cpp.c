@@ -115,20 +115,20 @@ void __cdecl VoiceDecode_Shutdown(void)
 
 // 142818E10  VoiceDecode_GetDecoderInputBuffer  (voice/voice_decode.cpp:109)
 
-VoiceDecoderInputBuffer * __cdecl VoiceDecode_GetDecoderInputBuffer(uint param_1)
+VoiceDecoderInputBuffer * __cdecl VoiceDecode_GetDecoderInputBuffer(uint decoderIndex)
 
 {
-  if (4 < param_1) {
+  if (4 < decoderIndex) {
     return (VoiceDecoderInputBuffer *)0x0;
   }
-  return s_voiceDecoderGlob.voiceDecoderInputBuffers + param_1;
+  return s_voiceDecoderGlob.voiceDecoderInputBuffers + decoderIndex;
 }
 
 
 // 1428190B0  VoiceDecode_ResetDecoder  (voice/voice_decode.cpp:120)
 // global DVARBOOL_voice_debug 156438fd8 HighGlobal dvar_t * (8)
 
-bool __cdecl VoiceDecode_ResetDecoder(uint param_1)
+bool __cdecl VoiceDecode_ResetDecoder(uint decoderIndex)
 
 {
   dvar_t *pdVar1;
@@ -136,15 +136,17 @@ bool __cdecl VoiceDecode_ResetDecoder(uint param_1)
   VoiceChatPacket *pVVar3;
   
   pdVar1 = DVARBOOL_voice_debug;
-  if (param_1 < 5) {
-    if (0 < 0x28 - s_voiceDecoderGlob.voiceDecoderInputBuffers[param_1].encodedPackets.bufcount) {
+  if (decoderIndex < 5) {
+    if (0 < 0x28 - s_voiceDecoderGlob.voiceDecoderInputBuffers[decoderIndex].encodedPackets.bufcount
+       ) {
       pVVar3 = VoiceCircPacketQueue<40>::Write_Request
-                         (&s_voiceDecoderGlob.voiceDecoderInputBuffers[param_1].encodedPackets);
+                         (&s_voiceDecoderGlob.voiceDecoderInputBuffers[decoderIndex].encodedPackets)
+      ;
       pVVar3->dataSize = -1;
       iVar2 = Sys_Milliseconds();
       pVVar3->timestamp = iVar2;
       VoiceCircPacketQueue<40>::Write_Commit
-                (&s_voiceDecoderGlob.voiceDecoderInputBuffers[param_1].encodedPackets);
+                (&s_voiceDecoderGlob.voiceDecoderInputBuffers[decoderIndex].encodedPackets);
       return true;
     }
     if (DVARBOOL_voice_debug == (dvar_t *)0x0) {
@@ -164,7 +166,8 @@ bool __cdecl VoiceDecode_ResetDecoder(uint param_1)
 // 142819210  VoiceDecode_SubmitRemoteVoiceData  (voice/voice_decode.cpp:150)
 // global DVARBOOL_voice_debug 156438fd8 HighGlobal dvar_t * (8)
 
-bool __cdecl VoiceDecode_SubmitRemoteVoiceData(uint param_1,uchar *param_2,uint param_3,int param_4)
+bool __cdecl
+VoiceDecode_SubmitRemoteVoiceData(uint decoderIndex,uchar *data,uint size,int frameGaps)
 
 {
   dvar_t *pdVar1;
@@ -174,24 +177,25 @@ bool __cdecl VoiceDecode_SubmitRemoteVoiceData(uint param_1,uchar *param_2,uint 
   VoiceCircPacketQueue<40> *this;
   int iVar5;
   
-  if (param_1 < 5) {
-    if (-1 < param_4) {
+  if (decoderIndex < 5) {
+    if (-1 < frameGaps) {
       iVar3 = Sys_Milliseconds();
       iVar5 = 0;
-      this = &s_voiceDecoderGlob.voiceDecoderInputBuffers[param_1].encodedPackets;
-      if (0 < param_4) {
+      this = &s_voiceDecoderGlob.voiceDecoderInputBuffers[decoderIndex].encodedPackets;
+      if (0 < frameGaps) {
         do {
-          if (0x28 - s_voiceDecoderGlob.voiceDecoderInputBuffers[param_1].encodedPackets.bufcount <
-              1) break;
+          if (0x28 - s_voiceDecoderGlob.voiceDecoderInputBuffers[decoderIndex].encodedPackets.
+                     bufcount < 1) break;
           pVVar4 = VoiceCircPacketQueue<40>::Write_Request(this);
           pVVar4->dataSize = 0;
           pVVar4->timestamp = iVar3;
           VoiceCircPacketQueue<40>::Write_Commit(this);
           iVar5 = iVar5 + 1;
-        } while (iVar5 < param_4);
+        } while (iVar5 < frameGaps);
       }
       pdVar1 = DVARBOOL_voice_debug;
-      if (0x28 - s_voiceDecoderGlob.voiceDecoderInputBuffers[param_1].encodedPackets.bufcount < 1) {
+      if (0x28 - s_voiceDecoderGlob.voiceDecoderInputBuffers[decoderIndex].encodedPackets.bufcount <
+          1) {
         if (DVARBOOL_voice_debug == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -205,13 +209,13 @@ bool __cdecl VoiceDecode_SubmitRemoteVoiceData(uint param_1,uchar *param_2,uint 
         goto LAB_142819391;
       }
       pVVar4 = VoiceCircPacketQueue<40>::Write_Request(this);
-      if (0x7e < param_3) {
+      if (0x7e < size) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\voice\\voice_decode.cpp",0xb9,
                            ASSERT_TYPE_ASSERT,"(size <= sizeof( packet->data ))","%s");
       }
-      memcpy(pVVar4,param_2,(ulonglong)param_3);
-      pVVar4->dataSize = param_3;
+      memcpy(pVVar4,data,(ulonglong)size);
+      pVVar4->dataSize = size;
       pVVar4->timestamp = iVar3;
       VoiceCircPacketQueue<40>::Write_Commit(this);
     }
@@ -241,14 +245,14 @@ VoiceChatPacket * __thiscall VoiceCircPacketQueue<40>::Write_Request(VoiceCircPa
 
 // 142818D00  VoiceDecode_AddOutputBus  (voice/voice_decode.cpp:207)
 
-bool __cdecl VoiceDecode_AddOutputBus(uint param_1,int param_2)
+bool __cdecl VoiceDecode_AddOutputBus(uint decoderIndex,int voiceBus)
 
 {
-  if (4 < param_1) {
+  if (4 < decoderIndex) {
     return false;
   }
-  s_voiceDecoderGlob.voiceOutputBus[param_1] =
-       s_voiceDecoderGlob.voiceOutputBus[param_1] | 1 << (param_2 & 0x1fU);
+  s_voiceDecoderGlob.voiceOutputBus[decoderIndex] =
+       s_voiceDecoderGlob.voiceOutputBus[decoderIndex] | 1 << (voiceBus & 0x1fU);
   return true;
 }
 
@@ -282,14 +286,14 @@ void __thiscall VoiceCircPacketQueue<40>::Write_Commit(VoiceCircPacketQueue<40> 
 
 // 142819080  VoiceDecode_RemoveOutputBus  (voice/voice_decode.cpp:222)
 
-bool __cdecl VoiceDecode_RemoveOutputBus(uint param_1,int param_2)
+bool __cdecl VoiceDecode_RemoveOutputBus(uint decoderIndex,int voiceBus)
 
 {
-  if (4 < param_1) {
+  if (4 < decoderIndex) {
     return false;
   }
-  s_voiceDecoderGlob.voiceOutputBus[param_1] =
-       s_voiceDecoderGlob.voiceOutputBus[param_1] & ~(1 << (param_2 & 0x1fU));
+  s_voiceDecoderGlob.voiceOutputBus[decoderIndex] =
+       s_voiceDecoderGlob.voiceOutputBus[decoderIndex] & ~(1 << (voiceBus & 0x1fU));
   return true;
 }
 
@@ -297,31 +301,31 @@ bool __cdecl VoiceDecode_RemoveOutputBus(uint param_1,int param_2)
 // 1428191F0  VoiceDecode_SetOutputVolume  (voice/voice_decode.cpp:235)
 // global s_voiceDecoderGlob 15642d3c4 HighGlobal float (4)
 
-void __cdecl VoiceDecode_SetOutputVolume(float param_1)
+void __cdecl VoiceDecode_SetOutputVolume(float volume)
 
 {
-  s_voiceDecoderGlob.voiceOutputVolume = param_1;
+  s_voiceDecoderGlob.voiceOutputVolume = volume;
   return;
 }
 
 
 // 142818D30  VoiceDecode_DecoderRead  (voice/voice_decode.cpp:241)
 
-int __cdecl VoiceDecode_DecoderRead(sd_decoder *param_1,float param_2,float *param_3,int param_4)
+int __cdecl VoiceDecode_DecoderRead(sd_decoder *decoder,float pitchRatio,float *dest,int destCount)
 
 {
   int iVar1;
   
-  if (param_1->source->entry->channelCount != '\x01') {
+  if (decoder->source->entry->channelCount != '\x01') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\voice\\voice_decode.cpp",0xf2,
                        ASSERT_TYPE_ASSERT,"(decoder->source->entry->channelCount == 1)","%s");
   }
-  if (param_2 == 1.0) {
-    iVar1 = SD_VoiceNoPitch(param_1,param_3,(float *)0x0,param_4,1);
+  if (pitchRatio == 1.0) {
+    iVar1 = SD_VoiceNoPitch(decoder,dest,(float *)0x0,destCount,1);
   }
   else {
-    iVar1 = SD_VoicePitchMono(param_1,param_2,param_4,param_3);
+    iVar1 = SD_VoicePitchMono(decoder,pitchRatio,destCount,dest);
   }
   return iVar1;
 }
@@ -329,13 +333,13 @@ int __cdecl VoiceDecode_DecoderRead(sd_decoder *param_1,float param_2,float *par
 
 // 142818E40  VoiceDecode_GetLocalVoiceBufferUsage  (voice/voice_decode.cpp:258)
 
-int __cdecl VoiceDecode_GetLocalVoiceBufferUsage(uint param_1)
+int __cdecl VoiceDecode_GetLocalVoiceBufferUsage(uint decoderIndex)
 
 {
-  if (4 < param_1) {
+  if (4 < decoderIndex) {
     return 0;
   }
-  return s_voiceDecoderGlob.voiceDecoderInputBuffers[param_1].encodedPackets.bufcount;
+  return s_voiceDecoderGlob.voiceDecoderInputBuffers[decoderIndex].encodedPackets.bufcount;
 }
 
 
@@ -349,25 +353,25 @@ int __cdecl VoiceDecode_GetLocalVoiceBufferUsage(uint param_1)
 /* WARNING: Removing unreachable block (ram,0x000142819645) */
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void __cdecl VoiceDecode_VoiceChatMix(uint *param_1)
+void __cdecl VoiceDecode_VoiceChatMix(uint *outMaxSamplesDecoded)
 
 {
   float *pfVar1;
   int iVar2;
-  sd_decoder *psVar3;
-  undefined1 auVar4 [16];
-  uint uVar5;
-  float *pfVar6;
-  uint uVar7;
-  float *pfVar8;
+  sd_decoder *decoder;
+  undefined1 auVar3 [16];
+  uint uVar4;
+  float *pfVar5;
+  uint uVar6;
+  float *pfVar7;
+  uint uVar8;
   uint uVar9;
-  uint uVar10;
-  ulonglong uVar11;
-  longlong lVar12;
-  uint *puVar13;
-  sd_decoder **ppsVar14;
-  undefined1 auVar15 [32];
-  undefined1 auVar16 [64];
+  ulonglong uVar10;
+  longlong lVar11;
+  uint *puVar12;
+  sd_decoder **ppsVar13;
+  undefined1 auVar14 [32];
+  undefined1 auVar15 [64];
   undefined1 auStackY_4c8 [32];
   sd_decoder **local_480;
   long *local_478;
@@ -376,97 +380,97 @@ void __cdecl VoiceDecode_VoiceChatMix(uint *param_1)
   ulonglong local_60;
   
   local_60 = __security_cookie ^ (ulonglong)auStackY_4c8;
-  param_1[0] = 0;
-  param_1[1] = 0;
-  param_1[2] = 0;
-  param_1[3] = 0;
-  param_1[4] = 0;
-  param_1[5] = 0;
-  param_1[6] = 0;
-  param_1[7] = 0;
+  outMaxSamplesDecoded[0] = 0;
+  outMaxSamplesDecoded[1] = 0;
+  outMaxSamplesDecoded[2] = 0;
+  outMaxSamplesDecoded[3] = 0;
+  outMaxSamplesDecoded[4] = 0;
+  outMaxSamplesDecoded[5] = 0;
+  outMaxSamplesDecoded[6] = 0;
+  outMaxSamplesDecoded[7] = 0;
   if (s_voiceDecoderGlob.voiceDecoderState == 2) {
-    auVar16 = ZEXT464(0x3eaaaaab);
+    auVar15 = ZEXT464(0x3eaaaaab);
     local_470 = 5;
     local_478 = s_voiceDecoderGlob.voiceOutputBus;
     local_480 = s_voiceDecoderGlob.voiceDecoders;
     do {
-      psVar3 = *local_480;
-      if (psVar3 == (sd_decoder *)0x0) {
+      decoder = *local_480;
+      if (decoder == (sd_decoder *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\voice\\voice_decode.cpp",0x119,
                            ASSERT_TYPE_ASSERT,"(decoder)","%s");
       }
       iVar2 = *local_478;
-      if (psVar3->source->entry->frameRate != 16000) {
+      if (decoder->source->entry->frameRate != 16000) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\voice\\voice_decode.cpp",0x11c,
                            ASSERT_TYPE_ASSERT,"(decoder->source->entry->frameRate == 16000)","%s");
       }
-      if (psVar3->source->entry->channelCount != '\x01') {
+      if (decoder->source->entry->channelCount != '\x01') {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\voice\\voice_decode.cpp",0xf2,
                            ASSERT_TYPE_ASSERT,"(decoder->source->entry->channelCount == 1)","%s");
       }
-      uVar5 = SD_VoicePitchMono(psVar3,auVar16._0_4_,0x100,local_460);
-      uVar9 = uVar5 & 0xfffffff8;
-      uVar10 = 0;
-      puVar13 = param_1;
+      uVar4 = SD_VoicePitchMono(decoder,auVar15._0_4_,0x100,local_460);
+      uVar8 = uVar4 & 0xfffffff8;
+      uVar9 = 0;
+      puVar12 = outMaxSamplesDecoded;
       do {
-        if (uVar9 == 0) break;
-        if ((iVar2 >> ((byte)uVar10 & 0x1f) & 1U) != 0) {
-          if (7 < uVar10) {
+        if (uVar8 == 0) break;
+        if ((iVar2 >> ((byte)uVar9 & 0x1f) & 1U) != 0) {
+          if (7 < uVar9) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd.h",0x268,
                                ASSERT_TYPE_ASSERT,"(i<SND_VOICE_BUS_COUNT)","%s");
           }
-          pfVar6 = g_sd.voiceBusBuffers + (uVar10 << 8);
-          auVar4 = vshufps_avx(ZEXT416((uint)s_voiceDecoderGlob.voiceOutputVolume),
+          pfVar5 = g_sd.voiceBusBuffers + (uVar9 << 8);
+          auVar3 = vshufps_avx(ZEXT416((uint)s_voiceDecoderGlob.voiceOutputVolume),
                                ZEXT416((uint)s_voiceDecoderGlob.voiceOutputVolume),0);
-          if (uVar5 >> 3 != 0) {
-            uVar11 = (ulonglong)(uVar5 >> 3);
-            lVar12 = (longlong)local_460 - (longlong)pfVar6;
-            pfVar8 = pfVar6;
+          if (uVar4 >> 3 != 0) {
+            uVar10 = (ulonglong)(uVar4 >> 3);
+            lVar11 = (longlong)local_460 - (longlong)pfVar5;
+            pfVar7 = pfVar5;
             do {
-              pfVar1 = (float *)(lVar12 + (longlong)pfVar6);
-              auVar15._0_4_ = auVar4._0_4_ * *pfVar1 + *pfVar6;
-              auVar15._4_4_ = auVar4._4_4_ * pfVar1[1] + pfVar6[1];
-              auVar15._8_4_ = auVar4._8_4_ * pfVar1[2] + pfVar6[2];
-              auVar15._12_4_ = auVar4._12_4_ * pfVar1[3] + pfVar6[3];
-              auVar15._16_4_ = auVar4._0_4_ * pfVar1[4] + pfVar6[4];
-              auVar15._20_4_ = auVar4._4_4_ * pfVar1[5] + pfVar6[5];
-              auVar15._24_4_ = auVar4._8_4_ * pfVar1[6] + pfVar6[6];
-              auVar15._28_4_ = auVar4._12_4_ * pfVar1[7] + pfVar6[7];
-              pfVar6 = pfVar6 + 8;
-              *(undefined1 (*) [32])pfVar8 = auVar15;
-              uVar11 = uVar11 - 1;
-              pfVar8 = pfVar8 + 8;
-            } while (uVar11 != 0);
+              pfVar1 = (float *)(lVar11 + (longlong)pfVar5);
+              auVar14._0_4_ = auVar3._0_4_ * *pfVar1 + *pfVar5;
+              auVar14._4_4_ = auVar3._4_4_ * pfVar1[1] + pfVar5[1];
+              auVar14._8_4_ = auVar3._8_4_ * pfVar1[2] + pfVar5[2];
+              auVar14._12_4_ = auVar3._12_4_ * pfVar1[3] + pfVar5[3];
+              auVar14._16_4_ = auVar3._0_4_ * pfVar1[4] + pfVar5[4];
+              auVar14._20_4_ = auVar3._4_4_ * pfVar1[5] + pfVar5[5];
+              auVar14._24_4_ = auVar3._8_4_ * pfVar1[6] + pfVar5[6];
+              auVar14._28_4_ = auVar3._12_4_ * pfVar1[7] + pfVar5[7];
+              pfVar5 = pfVar5 + 8;
+              *(undefined1 (*) [32])pfVar7 = auVar14;
+              uVar10 = uVar10 - 1;
+              pfVar7 = pfVar7 + 8;
+            } while (uVar10 != 0);
           }
-          uVar7 = uVar9;
-          if ((int)uVar9 < (int)*puVar13) {
-            uVar7 = *puVar13;
+          uVar6 = uVar8;
+          if ((int)uVar8 < (int)*puVar12) {
+            uVar6 = *puVar12;
           }
-          *puVar13 = uVar7;
+          *puVar12 = uVar6;
         }
-        uVar10 = uVar10 + 1;
-        puVar13 = puVar13 + 1;
-      } while (uVar10 < 8);
+        uVar9 = uVar9 + 1;
+        puVar12 = puVar12 + 1;
+      } while (uVar9 < 8);
       local_480 = local_480 + 1;
       local_478 = local_478 + 1;
       local_470 = local_470 + -1;
     } while (local_470 != 0);
   }
   else if (s_voiceDecoderGlob.voiceDecoderState == 0) {
-    ppsVar14 = s_voiceDecoderGlob.voiceDecoders;
-    lVar12 = 5;
+    ppsVar13 = s_voiceDecoderGlob.voiceDecoders;
+    lVar11 = 5;
     do {
-      if (*ppsVar14 != (sd_decoder *)0x0) {
-        SD_DecoderFree(*ppsVar14);
-        *ppsVar14 = (sd_decoder *)0x0;
+      if (*ppsVar13 != (sd_decoder *)0x0) {
+        SD_DecoderFree(*ppsVar13);
+        *ppsVar13 = (sd_decoder *)0x0;
       }
-      ppsVar14 = ppsVar14 + 1;
-      lVar12 = lVar12 + -1;
-    } while (lVar12 != 0);
+      ppsVar13 = ppsVar13 + 1;
+      lVar11 = lVar11 + -1;
+    } while (lVar11 != 0);
   }
   return;
 }

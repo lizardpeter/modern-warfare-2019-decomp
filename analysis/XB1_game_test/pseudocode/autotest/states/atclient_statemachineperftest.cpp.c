@@ -18,23 +18,23 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl ATClient_GetTimeInBatchSeconds(LocalClientNum_t param_1)
+int __cdecl ATClient_GetTimeInBatchSeconds(LocalClientNum_t localClientNum)
 
 {
   int iVar1;
   
-  if ((int)param_1 < 0) {
+  if ((int)localClientNum < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\autotest\\states\\atclient_statemachineperftest.cpp"
                        ,0x59,ASSERT_TYPE_ASSERT,"(localClientNum >= 0)","%s");
   }
-  if (1 < (int)param_1) {
+  if (1 < (int)localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\autotest\\states\\atclient_statemachineperftest.cpp"
                        ,0x5a,ASSERT_TYPE_ASSERT,"(localClientNum < LOCAL_CLIENT_COUNT)","%s");
   }
   iVar1 = Sys_Milliseconds();
-  return (iVar1 - s_stateBatch[(int)param_1].timeStartMS) / 1000;
+  return (iVar1 - s_stateBatch[(int)localClientNum].timeStartMS) / 1000;
 }
 
 
@@ -42,20 +42,20 @@ int __cdecl ATClient_GetTimeInBatchSeconds(LocalClientNum_t param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl ATClient_PerfTestInternal_ResetState(LocalClientNum_t param_1)
+void __cdecl ATClient_PerfTestInternal_ResetState(LocalClientNum_t localClientNum)
 
 {
-  if ((int)param_1 < 0) {
+  if ((int)localClientNum < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\autotest\\states\\atclient_statemachineperftest.cpp"
                        ,0xb3,ASSERT_TYPE_ASSERT,"(localClientNum >= 0)","%s");
   }
-  if (1 < (int)param_1) {
+  if (1 < (int)localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\autotest\\states\\atclient_statemachineperftest.cpp"
                        ,0xb4,ASSERT_TYPE_ASSERT,"(localClientNum < LOCAL_CLIENT_COUNT)","%s");
   }
-  memset(s_state + (int)param_1,0,0x98);
+  memset(s_state + (int)localClientNum,0,0x98);
   return;
 }
 
@@ -67,7 +67,8 @@ void __cdecl ATClient_PerfTestInternal_ResetState(LocalClientNum_t param_1)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-ATClient_PT_States_t __cdecl ATClient_PerfTest_StateFuncChangePosition(LocalClientNum_t param_1)
+ATClient_PT_States_t __cdecl
+ATClient_PerfTest_StateFuncChangePosition(LocalClientNum_t localClientNum)
 
 {
   dvar_t *pdVar1;
@@ -86,23 +87,24 @@ ATClient_PT_States_t __cdecl ATClient_PerfTest_StateFuncChangePosition(LocalClie
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_138;
-  ATClient_PrintPerf(param_1," @CHANGE_POSITION\n");
-  ATClient_NavGetLocalClientPosition(param_1,&local_98,&local_88);
+  ATClient_PrintPerf(localClientNum," @CHANGE_POSITION\n");
+  ATClient_NavGetLocalClientPosition(localClientNum,&local_98,&local_88);
   bVar2 = ATClient_TraverseGetByIndex
-                    (s_stateBatch[(int)param_1].samplePosIndex + 1,&local_98,&local_88);
+                    (s_stateBatch[(int)localClientNum].samplePosIndex + 1,&local_98,&local_88);
   if (bVar2) {
-    ATClient_PrintPerf(param_1,"requested %d sample position [%.0f,%.0f,%.0f] angles %.0f,%.0f\n");
+    ATClient_PrintPerf(localClientNum,
+                       "requested %d sample position [%.0f,%.0f,%.0f] angles %.0f,%.0f\n");
     bVar2 = ATClient_NavGetTileCollisionBounds
-                      (param_1,&local_98,&local_78,&local_68,local_c4,&local_c8);
+                      (localClientNum,&local_98,&local_78,&local_68,local_c4,&local_c8);
     if (bVar2) {
-      ATClient_PrintPerf(param_1,
+      ATClient_PrintPerf(localClientNum,
                          "collision tile %d,%d bounds [%.0f,%.0f] to [%.0f,%.0f], height [%.0f,-%.0f] %.0fx%.0fx%.0f\n"
                         );
     }
     else {
-      ATClient_PrintPerf(param_1,"no collision tile, using noclip...\n");
-      ATClient_NavSetNoClip(param_1,true);
-      s_state[(int)param_1].noClipped = true;
+      ATClient_PrintPerf(localClientNum,"no collision tile, using noclip...\n");
+      ATClient_NavSetNoClip(localClientNum,true);
+      s_state[(int)localClientNum].noClipped = true;
     }
     pdVar1 = DVARFLT_ATClient_PerfSampleTeleportHeightAdjustment;
     if (DVARFLT_ATClient_PerfSampleTeleportHeightAdjustment == (dvar_t *)0x0) {
@@ -113,24 +115,25 @@ ATClient_PT_States_t __cdecl ATClient_PerfTest_StateFuncChangePosition(LocalClie
     Dvar_CheckFrontendServerThread(DVARFLT_ATClient_PerfSampleTeleportHeightAdjustment);
     local_98.v[2] = local_98.v[2] + (pdVar1->current).value;
     local_88.v[0] = 0.0;
-    ATClient_PrintPerf(param_1,"teleport target [%.0f,%.0f,%.0f] angles %.0f,%.0f\n");
-    ATClient_SetPerfTestSafeties(param_1,true);
+    ATClient_PrintPerf(localClientNum,"teleport target [%.0f,%.0f,%.0f] angles %.0f,%.0f\n");
+    ATClient_SetPerfTestSafeties(localClientNum,true);
     local_b8._0_8_ = CONCAT44(local_88.v[1],local_88.v[0]);
     local_b8.v[2] = local_88.v[2];
     local_a8.v[2] = local_98.v[2];
-    ATClient_NavTeleport(param_1,&local_a8,&local_b8);
-    *(ulonglong *)&s_state[(int)param_1].pendingTeleportPos = CONCAT44(local_98.v[1],local_98.v[0]);
-    s_state[(int)param_1].pendingTeleportPos.v[2] = local_98.v[2];
-    *(ulonglong *)&s_state[(int)param_1].pendingTeleportAngle =
+    ATClient_NavTeleport(localClientNum,&local_a8,&local_b8);
+    *(ulonglong *)&s_state[(int)localClientNum].pendingTeleportPos =
+         CONCAT44(local_98.v[1],local_98.v[0]);
+    s_state[(int)localClientNum].pendingTeleportPos.v[2] = local_98.v[2];
+    *(ulonglong *)&s_state[(int)localClientNum].pendingTeleportAngle =
          CONCAT44(local_88.v[1],local_88.v[0]);
-    s_state[(int)param_1].pendingTeleportAngle.v[2] = local_88.v[2];
+    s_state[(int)localClientNum].pendingTeleportAngle.v[2] = local_88.v[2];
     iVar4 = Sys_Milliseconds();
-    s_state[(int)param_1].pendingTeleport = true;
-    s_state[(int)param_1].timeSinceTeleportMS = iVar4;
+    s_state[(int)localClientNum].pendingTeleport = true;
+    s_state[(int)localClientNum].timeSinceTeleportMS = iVar4;
     AVar3 = ATCPT_STATE_TELEPORT_WAIT;
   }
   else {
-    ATClient_PrintPerf(param_1,"failed to get next sample position %d, assuming exit\n");
+    ATClient_PrintPerf(localClientNum,"failed to get next sample position %d, assuming exit\n");
     AVar3 = ATCPT_STATE_TERMINATE;
   }
   return AVar3;
@@ -145,7 +148,8 @@ ATClient_PT_States_t __cdecl ATClient_PerfTest_StateFuncChangePosition(LocalClie
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-ATClient_PT_States_t __cdecl ATClient_PerfTest_StateFuncTeleportWait(LocalClientNum_t param_1)
+ATClient_PT_States_t __cdecl
+ATClient_PerfTest_StateFuncTeleportWait(LocalClientNum_t localClientNum)
 
 {
   float fVar1;
@@ -161,12 +165,12 @@ ATClient_PT_States_t __cdecl ATClient_PerfTest_StateFuncTeleportWait(LocalClient
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_c8;
-  ATClient_PrintPerf(param_1,"@TELEPORT WAIT\n");
-  ATClient_NavGetLocalClientPosition(param_1,&local_88,&local_78);
+  ATClient_PrintPerf(localClientNum,"@TELEPORT WAIT\n");
+  ATClient_NavGetLocalClientPosition(localClientNum,&local_88,&local_78);
   pdVar2 = DVARFLT_ATClient_PerfSampleTeleport2dDeviation;
-  if (s_state[(int)param_1].pendingTeleport) {
-    fVar7 = s_state[(int)param_1].pendingTeleportPos.v[0] - local_88.v[0];
-    fVar1 = s_state[(int)param_1].pendingTeleportPos.v[1] - local_88.v[1];
+  if (s_state[(int)localClientNum].pendingTeleport) {
+    fVar7 = s_state[(int)localClientNum].pendingTeleportPos.v[0] - local_88.v[0];
+    fVar1 = s_state[(int)localClientNum].pendingTeleportPos.v[1] - local_88.v[1];
     fVar7 = fVar1 * fVar1 + fVar7 * fVar7;
     if (DVARFLT_ATClient_PerfSampleTeleport2dDeviation == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -176,17 +180,18 @@ ATClient_PT_States_t __cdecl ATClient_PerfTest_StateFuncTeleportWait(LocalClient
     Dvar_CheckFrontendServerThread(DVARFLT_ATClient_PerfSampleTeleport2dDeviation);
     pdVar3 = DVARINT_ATClient_PerfSampleTeleportWaitTimeMaxSeconds;
     if (fVar7 <= (pdVar2->current).value) {
-      ATClient_PrintPerf(param_1,"teleport result [%.0f,%.0f,%.0f] deviation %.0f|%.0f\n");
-      ATClient_PrintPerf(param_1,"teleport angles - requested %.0fx%.0f  got %.0fx%.0f\n");
-      s_state[(int)param_1].stats.streamImageMemorySurplus = 0x7fffffff;
-      s_state[(int)param_1].timeSinceLastRecordingMS = 0;
-      s_state[(int)param_1].numPositionRecordings = 0;
-      s_state[(int)param_1].stats.streamImageMemoryWanted = 0x7fffffff;
+      ATClient_PrintPerf(localClientNum,"teleport result [%.0f,%.0f,%.0f] deviation %.0f|%.0f\n");
+      ATClient_PrintPerf(localClientNum,"teleport angles - requested %.0fx%.0f  got %.0fx%.0f\n");
+      s_state[(int)localClientNum].stats.streamImageMemorySurplus = 0x7fffffff;
+      s_state[(int)localClientNum].timeSinceLastRecordingMS = 0;
+      s_state[(int)localClientNum].numPositionRecordings = 0;
+      s_state[(int)localClientNum].stats.streamImageMemoryWanted = 0x7fffffff;
       iVar6 = Sys_Milliseconds();
-      s_state[(int)param_1].pendingTeleport = false;
-      s_state[(int)param_1].timeAtPositionMS = iVar6;
-      s_stateBatch[(int)param_1].samplePosIndex = s_stateBatch[(int)param_1].samplePosIndex + 1;
-      ATClient_PrintPerf(param_1,"@NOCLIP WAIT\n");
+      s_state[(int)localClientNum].pendingTeleport = false;
+      s_state[(int)localClientNum].timeAtPositionMS = iVar6;
+      s_stateBatch[(int)localClientNum].samplePosIndex =
+           s_stateBatch[(int)localClientNum].samplePosIndex + 1;
+      ATClient_PrintPerf(localClientNum,"@NOCLIP WAIT\n");
     }
     else {
       if (DVARINT_ATClient_PerfSampleTeleportWaitTimeMaxSeconds == (dvar_t *)0x0) {
@@ -198,16 +203,16 @@ ATClient_PT_States_t __cdecl ATClient_PerfTest_StateFuncTeleportWait(LocalClient
       Dvar_CheckFrontendServerThread(DVARINT_ATClient_PerfSampleTeleportWaitTimeMaxSeconds);
       iVar6 = (pdVar3->current).integer;
       iVar5 = Sys_Milliseconds();
-      if ((iVar5 - s_state[(int)param_1].timeSinceTeleportMS) / 1000 <= iVar6) {
+      if ((iVar5 - s_state[(int)localClientNum].timeSinceTeleportMS) / 1000 <= iVar6) {
         return ATCPT_STATE_TELEPORT_WAIT;
       }
-      ATClient_PrintPerf(param_1,"teleport timeout [%.0f,%.0f,%.0f] deviation %.0f|%.0f\n");
+      ATClient_PrintPerf(localClientNum,"teleport timeout [%.0f,%.0f,%.0f] deviation %.0f|%.0f\n");
     }
     AVar4 = ATCPT_STATE_NOCLIP_WAIT;
   }
   else {
-    ATClient_PrintPerf(param_1,"no teleport to wait for at [%.0f,%.0f,%.0f] wtf?\n");
-    s_state[(int)param_1].timeSinceTeleportMS = 0;
+    ATClient_PrintPerf(localClientNum,"no teleport to wait for at [%.0f,%.0f,%.0f] wtf?\n");
+    s_state[(int)localClientNum].timeSinceTeleportMS = 0;
     AVar4 = ATCPT_STATE_CHANGE_POSITION;
   }
   return AVar4;
@@ -220,7 +225,7 @@ ATClient_PT_States_t __cdecl ATClient_PerfTest_StateFuncTeleportWait(LocalClient
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl ATClient_StateMachinePerfTestEnter(LocalClientNum_t param_1)
+void __cdecl ATClient_StateMachinePerfTestEnter(LocalClientNum_t localClientNum)
 
 {
   char *pcVar1;
@@ -233,12 +238,12 @@ void __cdecl ATClient_StateMachinePerfTestEnter(LocalClientNum_t param_1)
   char *pcVar8;
   longlong lVar9;
   
-  if ((int)param_1 < 0) {
+  if ((int)localClientNum < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\autotest\\states\\atclient_statemachineperftest.cpp"
                        ,0x1ae,ASSERT_TYPE_ASSERT,"(localClientNum >= 0)","%s");
   }
-  if (1 < (int)param_1) {
+  if (1 < (int)localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\autotest\\states\\atclient_statemachineperftest.cpp"
                        ,0x1af,ASSERT_TYPE_ASSERT,"(localClientNum < LOCAL_CLIENT_COUNT)","%s");
@@ -262,23 +267,24 @@ void __cdecl ATClient_StateMachinePerfTestEnter(LocalClientNum_t param_1)
     }
     lVar9 = lVar9 + -1;
   } while (*pcVar1 != '\0');
-  s_stateBatch[(int)param_1].exitFromBatch = true;
+  s_stateBatch[(int)localClientNum].exitFromBatch = true;
   if (pdVar3 == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(pdVar3);
-  if (((pdVar3->current).enabled != false) && (bVar4 = ATClient_PerfTestReady(param_1), bVar4)) {
-    pcVar8 = ATClient_NavGetClientID(param_1);
-    s_stateBatch[(int)param_1].batchIndex = s_stateBatch[(int)param_1].batchIndex + 1;
-    s_stateBatch[(int)param_1].clientUID = pcVar8;
-    s_stateBatch[(int)param_1].samplePosIndex = -1;
+  if (((pdVar3->current).enabled != false) &&
+     (bVar4 = ATClient_PerfTestReady(localClientNum), bVar4)) {
+    pcVar8 = ATClient_NavGetClientID(localClientNum);
+    s_stateBatch[(int)localClientNum].batchIndex = s_stateBatch[(int)localClientNum].batchIndex + 1;
+    s_stateBatch[(int)localClientNum].clientUID = pcVar8;
+    s_stateBatch[(int)localClientNum].samplePosIndex = -1;
     iVar5 = Sys_Milliseconds();
-    iVar6 = s_stateBatch[(int)param_1].batchIndex;
-    s_stateBatch[(int)param_1].timeStartMS = iVar5;
-    s_stateBatch[(int)param_1].exitFromBatch = false;
-    pcVar8 = ATClient_CsvFileName(param_1,iVar6);
+    iVar6 = s_stateBatch[(int)localClientNum].batchIndex;
+    s_stateBatch[(int)localClientNum].timeStartMS = iVar5;
+    s_stateBatch[(int)localClientNum].exitFromBatch = false;
+    pcVar8 = ATClient_CsvFileName(localClientNum,iVar6);
     ATClient_CsvInit(pcVar8);
     ATClient_CsvLine(
                     "Client UID , Batch , Position , Sample , X,Y,Z , Yaw,Pitch , TimeAtPos , ImgMemWanted , ImgMemSurplus , StreamQuality , SKBI Terrain Mem , SKBI Terrain Count , SKBI Sound Mem , SKBI Sound Count , SKBI Tree Mem , SKBI Tree Count , SKBI CBM Mem , SKBI CBM Count , canStream , moving , noClip , Tile X , Tile Y , onGround , groundEntNum , areaName , changePosition , HUD MissingImgMem , HUD CombinedImgMem "
@@ -292,22 +298,23 @@ void __cdecl ATClient_StateMachinePerfTestEnter(LocalClientNum_t param_1)
     }
     Dvar_CheckFrontendServerThread(DVARINT_ATClient_PerfMode);
     ATCLient_TraverseInit((pdVar3->current).integer == 1);
-    if ((int)param_1 < 0) {
+    if ((int)localClientNum < 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\autotest\\states\\atclient_statemachineperftest.cpp"
                          ,0x97,ASSERT_TYPE_ASSERT,"(localClientNum >= 0)","%s");
     }
-    if (1 < (int)param_1) {
+    if (1 < (int)localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\autotest\\states\\atclient_statemachineperftest.cpp"
                          ,0x98,ASSERT_TYPE_ASSERT,"(localClientNum < LOCAL_CLIENT_COUNT)","%s");
     }
-    memset(s_state + (int)param_1,0,0x98);
-    s_state[(int)param_1].ptState = ATCPT_STATE_INITIAL_WAIT;
+    memset(s_state + (int)localClientNum,0,0x98);
+    s_state[(int)localClientNum].ptState = ATCPT_STATE_INITIAL_WAIT;
     iVar6 = Sys_Milliseconds();
-    s_state[(int)param_1].timeAtPositionMS = iVar6;
-    ATClient_GetTimeInBatchSeconds(param_1);
-    ATClient_PrintPerf(param_1,"entering batch %d initial wait at %dsec, logged as %s ....\n");
+    s_state[(int)localClientNum].timeAtPositionMS = iVar6;
+    ATClient_GetTimeInBatchSeconds(localClientNum);
+    ATClient_PrintPerf(localClientNum,"entering batch %d initial wait at %dsec, logged as %s ....\n"
+                      );
   }
   return;
 }
@@ -317,29 +324,29 @@ void __cdecl ATClient_StateMachinePerfTestEnter(LocalClientNum_t param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl ATClient_StateMachinePerfTestExit(LocalClientNum_t param_1)
+void __cdecl ATClient_StateMachinePerfTestExit(LocalClientNum_t localClientNum)
 
 {
   int iVar1;
   
-  if ((int)param_1 < 0) {
+  if ((int)localClientNum < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\autotest\\states\\atclient_statemachineperftest.cpp"
                        ,0x1e0,ASSERT_TYPE_ASSERT,"(localClientNum >= 0)","%s");
   }
-  if (1 < (int)param_1) {
+  if (1 < (int)localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\autotest\\states\\atclient_statemachineperftest.cpp"
                        ,0x1e1,ASSERT_TYPE_ASSERT,"(localClientNum < LOCAL_CLIENT_COUNT)","%s");
   }
-  if (0 < s_stateBatch[(int)param_1].batchIndex) {
-    iVar1 = ATClient_GetTimeInBatchSeconds(param_1);
+  if (0 < s_stateBatch[(int)localClientNum].batchIndex) {
+    iVar1 = ATClient_GetTimeInBatchSeconds(localClientNum);
     if (0 < iVar1) {
-      ATClient_PrintPerf(param_1,"exiting %d after %dsec total.\n");
+      ATClient_PrintPerf(localClientNum,"exiting %d after %dsec total.\n");
     }
   }
   ATClient_CsvShutdown();
-  ATClient_PerfTestInternal_ResetState(param_1);
+  ATClient_PerfTestInternal_ResetState(localClientNum);
   return;
 }
 
@@ -348,29 +355,30 @@ void __cdecl ATClient_StateMachinePerfTestExit(LocalClientNum_t param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl ATClient_StateMachinePerfTestReset(LocalClientNum_t param_1,errorParm_t param_2)
+void __cdecl
+ATClient_StateMachinePerfTestReset(LocalClientNum_t localClientNum,errorParm_t errorcode)
 
 {
   int iVar1;
   
-  if ((int)param_1 < 0) {
+  if ((int)localClientNum < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\autotest\\states\\atclient_statemachineperftest.cpp"
                        ,0x1fa,ASSERT_TYPE_ASSERT,"(localClientNum >= 0)","%s");
   }
-  if (1 < (int)param_1) {
+  if (1 < (int)localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\autotest\\states\\atclient_statemachineperftest.cpp"
                        ,0x1fb,ASSERT_TYPE_ASSERT,"(localClientNum < LOCAL_CLIENT_COUNT)","%s");
   }
-  if (0 < s_stateBatch[(int)param_1].batchIndex) {
-    iVar1 = ATClient_GetTimeInBatchSeconds(param_1);
+  if (0 < s_stateBatch[(int)localClientNum].batchIndex) {
+    iVar1 = ATClient_GetTimeInBatchSeconds(localClientNum);
     if (0 < iVar1) {
-      ATClient_PrintPerf(param_1,"batch %d error reset (%d) after %dsec...\n");
+      ATClient_PrintPerf(localClientNum,"batch %d error reset (%d) after %dsec...\n");
     }
   }
   ATClient_CsvShutdown();
-  ATClient_PerfTestInternal_ResetState(param_1);
+  ATClient_PerfTestInternal_ResetState(localClientNum);
   return;
 }
 
@@ -379,29 +387,30 @@ void __cdecl ATClient_StateMachinePerfTestReset(LocalClientNum_t param_1,errorPa
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl ATClient_StateMachinePerfTestTransition(LocalClientNum_t param_1,uint *param_2)
+bool __cdecl
+ATClient_StateMachinePerfTestTransition(LocalClientNum_t localClientNum,uint *outNewState)
 
 {
   int iVar1;
   
-  if ((int)param_1 < 0) {
+  if ((int)localClientNum < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\autotest\\states\\atclient_statemachineperftest.cpp"
                        ,0x20e,ASSERT_TYPE_ASSERT,"(localClientNum >= 0)","%s");
   }
-  if (1 < (int)param_1) {
+  if (1 < (int)localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\autotest\\states\\atclient_statemachineperftest.cpp"
                        ,0x20f,ASSERT_TYPE_ASSERT,"(localClientNum < LOCAL_CLIENT_COUNT)","%s");
   }
-  if (s_stateBatch[(int)param_1].exitFromBatch != false) {
-    if (0 < s_stateBatch[(int)param_1].batchIndex) {
-      iVar1 = ATClient_GetTimeInBatchSeconds(param_1);
+  if (s_stateBatch[(int)localClientNum].exitFromBatch != false) {
+    if (0 < s_stateBatch[(int)localClientNum].batchIndex) {
+      iVar1 = ATClient_GetTimeInBatchSeconds(localClientNum);
       if (0 < iVar1) {
-        ATClient_PrintPerf(param_1,"transitioning batch %d to exit after %dsec ....\n");
+        ATClient_PrintPerf(localClientNum,"transitioning batch %d to exit after %dsec ....\n");
       }
     }
-    *param_2 = 0;
+    *outNewState = 0;
     return true;
   }
   return false;
@@ -420,7 +429,7 @@ bool __cdecl ATClient_StateMachinePerfTestTransition(LocalClientNum_t param_1,ui
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl ATClient_StateMachinePerfTestUpdate(LocalClientNum_t param_1,int param_2)
+void __cdecl ATClient_StateMachinePerfTestUpdate(LocalClientNum_t localClientNum,int msec)
 
 {
   undefined1 *puVar1;
@@ -442,52 +451,53 @@ void __cdecl ATClient_StateMachinePerfTestUpdate(LocalClientNum_t param_1,int pa
   ulonglong local_30;
   
   local_30 = __security_cookie ^ (ulonglong)auStackY_b8;
-  if ((int)param_1 < 0) {
+  if ((int)localClientNum < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\autotest\\states\\atclient_statemachineperftest.cpp"
                        ,0x22c,ASSERT_TYPE_ASSERT,"(localClientNum >= 0)","%s");
   }
-  if (1 < (int)param_1) {
+  if (1 < (int)localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\autotest\\states\\atclient_statemachineperftest.cpp"
                        ,0x22d,ASSERT_TYPE_ASSERT,"(localClientNum < LOCAL_CLIENT_COUNT)","%s");
   }
-  if (param_2 < 0) {
+  if (msec < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\autotest\\states\\atclient_statemachineperftest.cpp"
                        ,0x22e,ASSERT_TYPE_ASSERT,"(msec >= 0)","%s");
   }
-  if (s_stateBatch[(int)param_1].exitFromBatch != false) {
+  if (s_stateBatch[(int)localClientNum].exitFromBatch != false) {
     return;
   }
-  s_stateBatch[(int)param_1].exitFromBatch = false;
-  if ((int)param_1 < 0) {
+  s_stateBatch[(int)localClientNum].exitFromBatch = false;
+  if ((int)localClientNum < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\autotest\\states\\atclient_statemachineperftest.cpp"
                        ,0xa2,ASSERT_TYPE_ASSERT,"(localClientNum >= 0)","%s");
   }
-  if (1 < (int)param_1) {
+  if (1 < (int)localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\autotest\\states\\atclient_statemachineperftest.cpp"
                        ,0xa3,ASSERT_TYPE_ASSERT,"(localClientNum < LOCAL_CLIENT_COUNT)","%s");
   }
-  bVar5 = ATClient_NavIsClientOutOfBounds(param_1);
-  s_state[(int)param_1].outOfBounds = false;
-  s_state[(int)param_1].field_0x94 = s_state[(int)param_1].field_0x94 | bVar5 << 2;
-  iVar6 = ATCliet_NavIsClientOnGround(param_1);
-  s_state[(int)param_1].onGround = iVar6;
-  bVar5 = ATCliet_NavIsClientAtRest(param_1);
-  s_state[(int)param_1].atRest = false;
-  s_state[(int)param_1].field_0x94 = s_state[(int)param_1].field_0x94 | bVar5 * '\x02';
-  bVar5 = ATClient_NavIsClientInGulag(param_1);
-  s_state[(int)param_1].inGulag = false;
-  s_state[(int)param_1].field_0x94 = s_state[(int)param_1].field_0x94 | bVar5 << 3;
-  bVar5 = ATClient_NavIsNoClip(param_1);
-  s_state[(int)param_1].noClipped = false;
-  s_state[(int)param_1].field_0x94 = s_state[(int)param_1].field_0x94 | bVar5 << 4;
+  bVar5 = ATClient_NavIsClientOutOfBounds(localClientNum);
+  s_state[(int)localClientNum].outOfBounds = false;
+  s_state[(int)localClientNum].field_0x94 = s_state[(int)localClientNum].field_0x94 | bVar5 << 2;
+  iVar6 = ATCliet_NavIsClientOnGround(localClientNum);
+  s_state[(int)localClientNum].onGround = iVar6;
+  bVar5 = ATCliet_NavIsClientAtRest(localClientNum);
+  s_state[(int)localClientNum].atRest = false;
+  s_state[(int)localClientNum].field_0x94 = s_state[(int)localClientNum].field_0x94 | bVar5 * '\x02'
+  ;
+  bVar5 = ATClient_NavIsClientInGulag(localClientNum);
+  s_state[(int)localClientNum].inGulag = false;
+  s_state[(int)localClientNum].field_0x94 = s_state[(int)localClientNum].field_0x94 | bVar5 << 3;
+  bVar5 = ATClient_NavIsNoClip(localClientNum);
+  s_state[(int)localClientNum].noClipped = false;
+  s_state[(int)localClientNum].field_0x94 = s_state[(int)localClientNum].field_0x94 | bVar5 << 4;
   iVar7 = Sys_Milliseconds();
   pdVar3 = DVARINT_ATClient_PerfSampleTimeMaxSeconds;
-  iVar6 = s_state[(int)param_1].timeAtPositionMS;
+  iVar6 = s_state[(int)localClientNum].timeAtPositionMS;
   if (DVARINT_ATClient_PerfSampleTimeMaxSeconds == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -495,23 +505,23 @@ void __cdecl ATClient_StateMachinePerfTestUpdate(LocalClientNum_t param_1,int pa
   }
   Dvar_CheckFrontendServerThread(DVARINT_ATClient_PerfSampleTimeMaxSeconds);
   AVar9 = ATCPT_STATE_INITIAL_WAIT;
-  AVar8 = s_state[(int)param_1].ptState;
+  AVar8 = s_state[(int)localClientNum].ptState;
   bVar2 = 0;
   if ((pdVar3->current).integer <= (iVar7 - iVar6) / 1000) {
     bVar2 = 0x20;
   }
   bVar5 = false;
-  s_state[(int)param_1].field_0x94 = bVar2 | s_state[(int)param_1].field_0x94 & 0xdf;
+  s_state[(int)localClientNum].field_0x94 = bVar2 | s_state[(int)localClientNum].field_0x94 & 0xdf;
   if (AVar8 - ATCPT_STATE_NOCLIP_WAIT < 3) {
-    bVar5 = ATClient_PerfTryEventSampling(param_1);
+    bVar5 = ATClient_PerfTryEventSampling(localClientNum);
   }
   switch(AVar8) {
   case ATCPT_STATE_INITIAL_WAIT:
-    bVar5 = ATClient_PerfTestReady(param_1);
+    bVar5 = ATClient_PerfTestReady(localClientNum);
     iVar6 = Sys_Milliseconds();
     if (bVar5) {
       if (s_initTimeMS == -1) {
-        ATClient_PrintPerf(param_1,"initial wait - setting time at %dsec ..\n");
+        ATClient_PrintPerf(localClientNum,"initial wait - setting time at %dsec ..\n");
         s_initTimeMS = iVar6;
       }
       pdVar3 = DVARINT_ATClient_PerfProbeInitialWaitSeconds;
@@ -536,90 +546,90 @@ void __cdecl ATClient_StateMachinePerfTestUpdate(LocalClientNum_t param_1,int pa
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\autotest\\states\\atclient_statemachineperftest.cpp"
                              ,0xd5,ASSERT_TYPE_ASSERT,"(startIndex >= 0)","%s");
         }
-        s_stateBatch[(int)param_1].samplePosIndex = (pdVar4->current).integer + -1;
-        ATClient_PrintPerf(param_1,"initial wait - ends after %dsec, starting at %d ..\n");
+        s_stateBatch[(int)localClientNum].samplePosIndex = (pdVar4->current).integer + -1;
+        ATClient_PrintPerf(localClientNum,"initial wait - ends after %dsec, starting at %d ..\n");
         AVar9 = ATCPT_STATE_CHANGE_POSITION;
       }
-      s_state[(int)param_1].ptState = AVar9;
+      s_state[(int)localClientNum].ptState = AVar9;
     }
     else {
       s_initTimeMS = iVar6;
-      s_state[(int)param_1].ptState = ATCPT_STATE_INITIAL_WAIT;
+      s_state[(int)localClientNum].ptState = ATCPT_STATE_INITIAL_WAIT;
     }
     break;
   case ATCPT_STATE_CHANGE_POSITION:
-    AVar8 = ATClient_PerfTest_StateFuncChangePosition(param_1);
-    s_state[(int)param_1].ptState = AVar8;
+    AVar8 = ATClient_PerfTest_StateFuncChangePosition(localClientNum);
+    s_state[(int)localClientNum].ptState = AVar8;
     break;
   case ATCPT_STATE_TELEPORT_WAIT:
-    AVar8 = ATClient_PerfTest_StateFuncTeleportWait(param_1);
-    s_state[(int)param_1].ptState = AVar8;
+    AVar8 = ATClient_PerfTest_StateFuncTeleportWait(localClientNum);
+    s_state[(int)localClientNum].ptState = AVar8;
     break;
   case ATCPT_STATE_NOCLIP_WAIT:
-    bVar5 = ATClient_NavIsNoClip(param_1);
+    bVar5 = ATClient_NavIsNoClip(localClientNum);
     if (bVar5) {
-      ATClient_NavGetLocalClientPosition(param_1,&vStack_70,&vStack_60);
+      ATClient_NavGetLocalClientPosition(localClientNum,&vStack_70,&vStack_60);
       bVar5 = ATClient_NavGetTileCollisionBounds
-                        (param_1,&vStack_70,&vStack_40,&vStack_50,&iStack_78,&iStack_74);
+                        (localClientNum,&vStack_70,&vStack_40,&vStack_50,&iStack_78,&iStack_74);
       if (!bVar5) {
-        ATClient_PrintPerf(param_1,"waiting for collision tile, still using noclip...\n");
-        s_state[(int)param_1].ptState = ATCPT_STATE_NOCLIP_WAIT;
+        ATClient_PrintPerf(localClientNum,"waiting for collision tile, still using noclip...\n");
+        s_state[(int)localClientNum].ptState = ATCPT_STATE_NOCLIP_WAIT;
         break;
       }
-      ATClient_PrintPerf(param_1,"have collision tile, no longer using noclip...\n");
-      ATClient_NavSetNoClip(param_1,false);
-      s_state[(int)param_1].tileIdX = iStack_78;
-      s_state[(int)param_1].tileIdY = iStack_74;
+      ATClient_PrintPerf(localClientNum,"have collision tile, no longer using noclip...\n");
+      ATClient_NavSetNoClip(localClientNum,false);
+      s_state[(int)localClientNum].tileIdX = iStack_78;
+      s_state[(int)localClientNum].tileIdY = iStack_74;
     }
-    s_state[(int)param_1].ptState = ATCPT_STATE_DROP_WAIT;
+    s_state[(int)localClientNum].ptState = ATCPT_STATE_DROP_WAIT;
     break;
   case ATCPT_STATE_DROP_WAIT:
-    ATClient_PrintPerf(param_1,"@DROP WAIT\n");
-    ATClient_CutParachute(param_1);
-    ATClient_PrintPerf(param_1,"@SAMPLING begin ....\n");
+    ATClient_PrintPerf(localClientNum,"@DROP WAIT\n");
+    ATClient_CutParachute(localClientNum);
+    ATClient_PrintPerf(localClientNum,"@SAMPLING begin ....\n");
     iVar6 = Sys_Milliseconds();
-    s_state[(int)param_1].timeSinceLastRecordingMS = iVar6;
-    s_state[(int)param_1].ptState = ATCPT_STATE_SAMPLE_WAIT;
+    s_state[(int)localClientNum].timeSinceLastRecordingMS = iVar6;
+    s_state[(int)localClientNum].ptState = ATCPT_STATE_SAMPLE_WAIT;
     break;
   case ATCPT_STATE_SAMPLE_WAIT:
-    if (s_state[(int)param_1].inGulag) {
-      ATClient_PrintPerf(param_1,"stuck in gulag, moving on...\n");
+    if (s_state[(int)localClientNum].inGulag) {
+      ATClient_PrintPerf(localClientNum,"stuck in gulag, moving on...\n");
       AVar8 = ATCPT_STATE_CHANGE_POSITION;
     }
-    else if (s_state[(int)param_1].outOfBounds) {
-      ATClient_PrintPerf(param_1,"out of bounds in restricted area, moving on...\n");
+    else if (s_state[(int)localClientNum].outOfBounds) {
+      ATClient_PrintPerf(localClientNum,"out of bounds in restricted area, moving on...\n");
       AVar8 = ATCPT_STATE_CHANGE_POSITION;
     }
-    else if (s_state[(int)param_1].timeout) {
+    else if (s_state[(int)localClientNum].timeout) {
       Sys_Milliseconds();
-      ATClient_PrintPerf(param_1,"recording time %dsec exceeds limit, moving on...\n");
-      ATClient_PrintPerf(param_1,"@SAMPLING time out\n");
+      ATClient_PrintPerf(localClientNum,"recording time %dsec exceeds limit, moving on...\n");
+      ATClient_PrintPerf(localClientNum,"@SAMPLING time out\n");
       AVar8 = ATCPT_STATE_CHANGE_POSITION;
     }
     else {
       AVar8 = ATCPT_STATE_SAMPLE_WAIT;
     }
-    s_state[(int)param_1].ptState = AVar8;
+    s_state[(int)localClientNum].ptState = AVar8;
     if (bVar5 != false) {
-      s_state[(int)param_1].ptState = ATCPT_STATE_CHANGE_POSITION;
+      s_state[(int)localClientNum].ptState = ATCPT_STATE_CHANGE_POSITION;
     }
     break;
   case ATCPT_STATE_TERMINATE:
-    ATClient_PrintPerf(param_1,"@TERMINATE\n");
+    ATClient_PrintPerf(localClientNum,"@TERMINATE\n");
   default:
-    s_stateBatch[(int)param_1].exitFromBatch = true;
+    s_stateBatch[(int)localClientNum].exitFromBatch = true;
   }
-  if ((int)param_1 < 0) {
+  if ((int)localClientNum < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\autotest\\states\\atclient_statemachineperftest.cpp"
                        ,0x70,ASSERT_TYPE_ASSERT,"(localClientNum >= 0)","%s");
   }
-  if (1 < (int)param_1) {
+  if (1 < (int)localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\autotest\\states\\atclient_statemachineperftest.cpp"
                        ,0x71,ASSERT_TYPE_ASSERT,"(localClientNum < LOCAL_CLIENT_COUNT)","%s");
   }
-  iVar6 = s_stateBatch[(int)param_1].samplePosIndex;
+  iVar6 = s_stateBatch[(int)localClientNum].samplePosIndex;
   iVar7 = ATCLient_TraverseGetIndexMax();
   pdVar3 = DVARINT_ATClient_PerfProbeSampleCountMax;
   if (iVar6 <= iVar7) {
@@ -631,12 +641,12 @@ void __cdecl ATClient_StateMachinePerfTestUpdate(LocalClientNum_t param_1,int pa
     Dvar_CheckFrontendServerThread(DVARINT_ATClient_PerfProbeSampleCountMax);
     pdVar4 = DVARINT_ATClient_PerfProbeTimeMaxSeconds;
     if (iVar6 <= (pdVar3->current).integer) {
-      if ((int)param_1 < 0) {
+      if ((int)localClientNum < 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\autotest\\states\\atclient_statemachineperftest.cpp"
                            ,0x61,ASSERT_TYPE_ASSERT,"(localClientNum >= 0)","%s");
       }
-      if (1 < (int)param_1) {
+      if (1 < (int)localClientNum) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\autotest\\states\\atclient_statemachineperftest.cpp"
                            ,0x62,ASSERT_TYPE_ASSERT,"(localClientNum < LOCAL_CLIENT_COUNT)","%s");
@@ -649,13 +659,13 @@ void __cdecl ATClient_StateMachinePerfTestUpdate(LocalClientNum_t param_1,int pa
       }
       Dvar_CheckFrontendServerThread(DVARINT_ATClient_PerfProbeTimeMaxSeconds);
       iVar6 = (pdVar4->current).integer;
-      iVar7 = ATClient_GetTimeInBatchSeconds(param_1);
+      iVar7 = ATClient_GetTimeInBatchSeconds(localClientNum);
       if (iVar7 <= iVar6) {
         return;
       }
     }
   }
-  s_stateBatch[(int)param_1].exitFromBatch = true;
+  s_stateBatch[(int)localClientNum].exitFromBatch = true;
   return;
 }
 
@@ -667,7 +677,7 @@ void __cdecl ATClient_StateMachinePerfTestUpdate(LocalClientNum_t param_1,int pa
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl ATClient_PerfTryEventSampling(LocalClientNum_t param_1)
+bool __cdecl ATClient_PerfTryEventSampling(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
@@ -684,36 +694,37 @@ bool __cdecl ATClient_PerfTryEventSampling(LocalClientNum_t param_1)
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_248;
-  if ((int)param_1 < 0) {
+  if ((int)localClientNum < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\autotest\\states\\atclient_statemachineperftest.cpp"
                        ,0x299,ASSERT_TYPE_ASSERT,"(localClientNum >= 0)","%s");
   }
-  if (1 < (int)param_1) {
+  if (1 < (int)localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\autotest\\states\\atclient_statemachineperftest.cpp"
                        ,0x29a,ASSERT_TYPE_ASSERT,"(localClientNum < LOCAL_CLIENT_COUNT)","%s");
   }
   bVar1 = false;
   local_138 = false;
-  local_c8.renderFramerate = s_state[(int)param_1].stats.renderFramerate;
-  local_c8._4_4_ = *(undefined4 *)&s_state[(int)param_1].stats.field_0x4;
-  local_c8.streamImageMemoryWanted = s_state[(int)param_1].stats.streamImageMemoryWanted;
-  local_c8.streamImageMemorySurplus = s_state[(int)param_1].stats.streamImageMemorySurplus;
-  local_c8.streamImageStreamingQuality = s_state[(int)param_1].stats.streamImageStreamingQuality;
-  local_c8.counts[0] = s_state[(int)param_1].stats.counts[0];
-  local_c8.counts._4_8_ = *(undefined8 *)(s_state[(int)param_1].stats.counts + 1);
-  local_c8._40_8_ = *(undefined8 *)(s_state[(int)param_1].stats.counts + 3);
-  local_c8.memory[0] = s_state[(int)param_1].stats.memory[0];
-  local_c8.memory[1] = s_state[(int)param_1].stats.memory[1];
-  local_c8.memory[2] = s_state[(int)param_1].stats.memory[2];
-  local_c8.memory[3] = s_state[(int)param_1].stats.memory[3];
-  local_c8.canStreamMore = s_state[(int)param_1].stats.canStreamMore;
-  local_c8._81_7_ = *(undefined7 *)&s_state[(int)param_1].stats.field_0x51;
-  ATClient_PerfGetStats(param_1,&local_c8);
-  uVar6 = s_state[(int)param_1].stats.streamImageMemoryWanted;
+  local_c8.renderFramerate = s_state[(int)localClientNum].stats.renderFramerate;
+  local_c8._4_4_ = *(undefined4 *)&s_state[(int)localClientNum].stats.field_0x4;
+  local_c8.streamImageMemoryWanted = s_state[(int)localClientNum].stats.streamImageMemoryWanted;
+  local_c8.streamImageMemorySurplus = s_state[(int)localClientNum].stats.streamImageMemorySurplus;
+  local_c8.streamImageStreamingQuality =
+       s_state[(int)localClientNum].stats.streamImageStreamingQuality;
+  local_c8.counts[0] = s_state[(int)localClientNum].stats.counts[0];
+  local_c8.counts._4_8_ = *(undefined8 *)(s_state[(int)localClientNum].stats.counts + 1);
+  local_c8._40_8_ = *(undefined8 *)(s_state[(int)localClientNum].stats.counts + 3);
+  local_c8.memory[0] = s_state[(int)localClientNum].stats.memory[0];
+  local_c8.memory[1] = s_state[(int)localClientNum].stats.memory[1];
+  local_c8.memory[2] = s_state[(int)localClientNum].stats.memory[2];
+  local_c8.memory[3] = s_state[(int)localClientNum].stats.memory[3];
+  local_c8.canStreamMore = s_state[(int)localClientNum].stats.canStreamMore;
+  local_c8._81_7_ = *(undefined7 *)&s_state[(int)localClientNum].stats.field_0x51;
+  ATClient_PerfGetStats(localClientNum,&local_c8);
+  uVar6 = s_state[(int)localClientNum].stats.streamImageMemoryWanted;
   if (uVar6 == 0) {
-    uVar6 = (ulong64)(uint)-(int)s_state[(int)param_1].stats.streamImageMemorySurplus;
+    uVar6 = (ulong64)(uint)-(int)s_state[(int)localClientNum].stats.streamImageMemorySurplus;
   }
   if (local_c8.streamImageMemoryWanted == 0) {
     iVar5 = -(int)local_c8.streamImageMemorySurplus;
@@ -724,7 +735,7 @@ bool __cdecl ATClient_PerfTryEventSampling(LocalClientNum_t param_1)
   if (iVar5 == (int)uVar6) {
     iVar3 = Sys_Milliseconds();
     pdVar2 = DVARINT_ATClient_PerfSampleTimeNoChangeMaxSeconds;
-    iVar4 = s_state[(int)param_1].timeSinceLastRecordingMS;
+    iVar4 = s_state[(int)localClientNum].timeSinceLastRecordingMS;
     if (DVARINT_ATClient_PerfSampleTimeNoChangeMaxSeconds == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -735,41 +746,44 @@ bool __cdecl ATClient_PerfTryEventSampling(LocalClientNum_t param_1)
       bVar1 = false;
     }
     else {
-      ATClient_PrintPerf(param_1,"time w/o perf stat change %dsec exceeds limit, moving on...\n");
+      ATClient_PrintPerf(localClientNum,
+                         "time w/o perf stat change %dsec exceeds limit, moving on...\n");
       bVar1 = true;
       local_138 = true;
     }
   }
   else {
-    s_state[(int)param_1].stats.renderFramerate = local_c8.renderFramerate;
-    *(undefined4 *)&s_state[(int)param_1].stats.field_0x4 = local_c8._4_4_;
-    s_state[(int)param_1].stats.streamImageMemoryWanted = local_c8.streamImageMemoryWanted;
-    s_state[(int)param_1].stats.streamImageMemorySurplus = local_c8.streamImageMemorySurplus;
-    s_state[(int)param_1].stats.streamImageStreamingQuality = local_c8.streamImageStreamingQuality;
-    s_state[(int)param_1].stats.counts[0] = local_c8.counts[0];
-    *(undefined8 *)(s_state[(int)param_1].stats.counts + 1) = local_c8.counts._4_8_;
-    *(undefined8 *)(s_state[(int)param_1].stats.counts + 3) = local_c8._40_8_;
-    s_state[(int)param_1].stats.memory[0] = local_c8.memory[0];
-    s_state[(int)param_1].stats.memory[1] = local_c8.memory[1];
-    s_state[(int)param_1].stats.memory[2] = local_c8.memory[2];
-    s_state[(int)param_1].stats.memory[3] = local_c8.memory[3];
-    s_state[(int)param_1].stats.canStreamMore = local_c8.canStreamMore;
-    *(undefined7 *)&s_state[(int)param_1].stats.field_0x51 = local_c8._81_7_;
+    s_state[(int)localClientNum].stats.renderFramerate = local_c8.renderFramerate;
+    *(undefined4 *)&s_state[(int)localClientNum].stats.field_0x4 = local_c8._4_4_;
+    s_state[(int)localClientNum].stats.streamImageMemoryWanted = local_c8.streamImageMemoryWanted;
+    s_state[(int)localClientNum].stats.streamImageMemorySurplus = local_c8.streamImageMemorySurplus;
+    s_state[(int)localClientNum].stats.streamImageStreamingQuality =
+         local_c8.streamImageStreamingQuality;
+    s_state[(int)localClientNum].stats.counts[0] = local_c8.counts[0];
+    *(undefined8 *)(s_state[(int)localClientNum].stats.counts + 1) = local_c8.counts._4_8_;
+    *(undefined8 *)(s_state[(int)localClientNum].stats.counts + 3) = local_c8._40_8_;
+    s_state[(int)localClientNum].stats.memory[0] = local_c8.memory[0];
+    s_state[(int)localClientNum].stats.memory[1] = local_c8.memory[1];
+    s_state[(int)localClientNum].stats.memory[2] = local_c8.memory[2];
+    s_state[(int)localClientNum].stats.memory[3] = local_c8.memory[3];
+    s_state[(int)localClientNum].stats.canStreamMore = local_c8.canStreamMore;
+    *(undefined7 *)&s_state[(int)localClientNum].stats.field_0x51 = local_c8._81_7_;
     iVar4 = Sys_Milliseconds();
-    s_state[(int)param_1].timeSinceLastRecordingMS = iVar4;
+    s_state[(int)localClientNum].timeSinceLastRecordingMS = iVar4;
   }
   if ((iVar5 != (int)uVar6) || (bVar1)) {
-    ATClient_PrintPerf(param_1,"recording sample (imageMem %zu)\n");
-    ATClient_PerfGetAreaName(param_1);
-    ATClient_NavGetLocalClientPosition(param_1,&local_f0,local_e0);
+    ATClient_PrintPerf(localClientNum,"recording sample (imageMem %zu)\n");
+    ATClient_PerfGetAreaName(localClientNum);
+    ATClient_NavGetLocalClientPosition(localClientNum,&local_f0,local_e0);
     Sys_Milliseconds();
     ATClient_CsvLine(
                     "%s, %d,%d,%d , %.0f,%.0f,%.0f, %0.f,%.0f, %d,  %zu,%zu, %.4f, %u,%zu, %u,%zu, %u,%zu, %u,%zu, %s,%s,%s, %d,%d, %s,%d, %s, %s, %.2f, %.2f \n"
                     );
     ATClient_CsvFlush();
-    s_state[(int)param_1].numPositionRecordings = s_state[(int)param_1].numPositionRecordings + 1;
+    s_state[(int)localClientNum].numPositionRecordings =
+         s_state[(int)localClientNum].numPositionRecordings + 1;
     iVar5 = Sys_Milliseconds();
-    s_state[(int)param_1].timeSinceLastRecordingMS = iVar5;
+    s_state[(int)localClientNum].timeSinceLastRecordingMS = iVar5;
   }
   else {
     local_138 = false;
@@ -784,7 +798,7 @@ bool __cdecl ATClient_PerfTryEventSampling(LocalClientNum_t param_1)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl ATClient_PrintPerf(LocalClientNum_t param_1,char *param_2)
+void __cdecl ATClient_PrintPerf(LocalClientNum_t localClientNum,char *msg)
 
 {
   longlong lVar1;
@@ -799,17 +813,17 @@ void __cdecl ATClient_PrintPerf(LocalClientNum_t param_1,char *param_2)
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_8b8;
   memset(acStack_849 + 1,0,0x800);
-  if (param_2 == (char *)0x0) {
+  if (msg == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\autotest\\states\\atclient_statemachineperftest.cpp"
                        ,0x304,ASSERT_TYPE_ASSERT,"(msg != nullptr)","%s");
   }
-  ATClient_NavGetLocalClientPosition(param_1,&local_868,&local_858);
-  ATClient_GetTimeInBatchSeconds(param_1);
+  ATClient_NavGetLocalClientPosition(localClientNum,&local_868,&local_858);
+  ATClient_GetTimeInBatchSeconds(localClientNum);
   iVar2 = Com_sprintf_truncate(acStack_849 + 1,0x800,"PERF[%s:%d]:%d:%d:%d @ %.0f|%.0f ");
   puVar3 = __local_stdio_printf_options();
-  __stdio_common_vsprintf
-            (*puVar3 | 2,acStack_849 + (longlong)iVar2 + 1,0x7fe - (longlong)iVar2,param_2);
+  __stdio_common_vsprintf(*puVar3 | 2,acStack_849 + (longlong)iVar2 + 1,0x7fe - (longlong)iVar2,msg)
+  ;
   lVar1 = -1;
   do {
     lVar4 = lVar1;

@@ -20,33 +20,33 @@ void __thiscall hknpNarrowPhaseWriters::~hknpNarrowPhaseWriters(hknpNarrowPhaseW
 
 void __thiscall
 hknpNarrowPhaseWriters::init
-          (hknpNarrowPhaseWriters *this,hknpSimulationThreadContext *param_1,ThreadData *param_2,
-          ThreadOutput *param_3)
+          (hknpNarrowPhaseWriters *this,hknpSimulationThreadContext *threadContext,
+          ThreadData *threadData,ThreadOutput *threadOutput)
 
 {
   hkThreadLocalBlockStreamAllocator *phVar1;
   
   hkBlockStream::Writer::setToEndOfStream
-            ((Writer *)&this->m_activePairWriter,param_1->m_blockAllocator,(hkBlockStream *)param_2)
-  ;
+            ((Writer *)&this->m_activePairWriter,threadContext->m_blockAllocator,
+             (hkBlockStream *)threadData);
   hkBlockStream::Writer::setToEndOfStream
-            ((Writer *)&this->m_movingJacobianWriter,param_1->m_blockAllocator,
-             &param_2->m_jacMovingStream);
+            ((Writer *)&this->m_movingJacobianWriter,threadContext->m_blockAllocator,
+             &threadData->m_jacMovingStream);
   hkBlockStream::Writer::setToEndOfStream
-            ((Writer *)&this->m_fixedJacobianWriter,param_1->m_blockAllocator,
-             &param_2->m_jacFixedStream);
-  phVar1 = param_1->m_blockAllocator;
-  hkBlockStream::Writer::setToEndOfStream((Writer *)this,phVar1,(hkBlockStream *)param_3);
+            ((Writer *)&this->m_fixedJacobianWriter,threadContext->m_blockAllocator,
+             &threadData->m_jacFixedStream);
+  phVar1 = threadContext->m_blockAllocator;
+  hkBlockStream::Writer::setToEndOfStream((Writer *)this,phVar1,(hkBlockStream *)threadOutput);
   hkBlockStream::Writer::setToEndOfStream
             ((Writer *)&(this->m_cacheWriters).m_children,phVar1,
-             (hkBlockStream *)&(param_3->m_activeCacheStream).m_children);
-  phVar1 = param_1->m_blockAllocator;
+             (hkBlockStream *)&(threadOutput->m_activeCacheStream).m_children);
+  phVar1 = threadContext->m_blockAllocator;
   hkBlockStream::Writer::setToEndOfStream
             ((Writer *)&this->m_inactiveCacheWriters,phVar1,
-             (hkBlockStream *)&param_3->m_inactiveCacheStream);
+             (hkBlockStream *)&threadOutput->m_inactiveCacheStream);
   hkBlockStream::Writer::setToEndOfStream
             ((Writer *)&(this->m_inactiveCacheWriters).m_children,phVar1,
-             (hkBlockStream *)&(param_3->m_inactiveCacheStream).m_children);
+             (hkBlockStream *)&(threadOutput->m_inactiveCacheStream).m_children);
   return;
 }
 
@@ -55,33 +55,33 @@ hknpNarrowPhaseWriters::init
 
 void __thiscall
 hknpNarrowPhaseWriters::init
-          (hknpNarrowPhaseWriters *this,hknpSimulationThreadContext *param_1,ThreadData *param_2,
-          ThreadOutput *param_3)
+          (hknpNarrowPhaseWriters *this,hknpSimulationThreadContext *threadContext,
+          ThreadData *threadData,ThreadOutput *threadOutput)
 
 {
   hkThreadLocalBlockStreamAllocator *phVar1;
   
   hkBlockStream::Writer::setToEndOfStream
-            ((Writer *)&this->m_activePairWriter,param_1->m_blockAllocator,(hkBlockStream *)param_2)
-  ;
+            ((Writer *)&this->m_activePairWriter,threadContext->m_blockAllocator,
+             (hkBlockStream *)threadData);
   hkBlockStream::Writer::setToEndOfStream
-            ((Writer *)&this->m_movingJacobianWriter,param_1->m_blockAllocator,
-             &param_2->m_jacMovingStream);
+            ((Writer *)&this->m_movingJacobianWriter,threadContext->m_blockAllocator,
+             &threadData->m_jacMovingStream);
   hkBlockStream::Writer::setToEndOfStream
-            ((Writer *)&this->m_fixedJacobianWriter,param_1->m_blockAllocator,
-             &param_2->m_jacFixedStream);
-  phVar1 = param_1->m_blockAllocator;
-  hkBlockStream::Writer::setToEndOfStream((Writer *)this,phVar1,(hkBlockStream *)param_3);
+            ((Writer *)&this->m_fixedJacobianWriter,threadContext->m_blockAllocator,
+             &threadData->m_jacFixedStream);
+  phVar1 = threadContext->m_blockAllocator;
+  hkBlockStream::Writer::setToEndOfStream((Writer *)this,phVar1,(hkBlockStream *)threadOutput);
   hkBlockStream::Writer::setToEndOfStream
             ((Writer *)&(this->m_cacheWriters).m_children,phVar1,
-             (hkBlockStream *)&(param_3->m_activeCacheStreams).m_children);
-  phVar1 = param_1->m_blockAllocator;
+             (hkBlockStream *)&(threadOutput->m_activeCacheStreams).m_children);
+  phVar1 = threadContext->m_blockAllocator;
   hkBlockStream::Writer::setToEndOfStream
             ((Writer *)&this->m_inactiveCacheWriters,phVar1,
-             (hkBlockStream *)&param_3->m_inactiveCacheStreams);
+             (hkBlockStream *)&threadOutput->m_inactiveCacheStreams);
   hkBlockStream::Writer::setToEndOfStream
             ((Writer *)&(this->m_inactiveCacheWriters).m_children,phVar1,
-             (hkBlockStream *)&(param_3->m_inactiveCacheStreams).m_children);
+             (hkBlockStream *)&(threadOutput->m_inactiveCacheStreams).m_children);
   return;
 }
 

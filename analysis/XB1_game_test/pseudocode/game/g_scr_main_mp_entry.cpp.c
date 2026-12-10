@@ -2,30 +2,30 @@
 
 // 140A56EC0  G_ScrMP_GetBotScript  (game/g_scr_main_mp_entry.cpp:15)
 
-void __cdecl G_ScrMP_GetBotScript(char *param_1,char *param_2,GameModeType param_3)
+void __cdecl G_ScrMP_GetBotScript(char *filename,char *gameType,GameModeType gamemode)
 
 {
-  if ((param_3 != MP) && (param_3 != CP)) {
+  if ((gamemode != MP) && (gamemode != CP)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_main_mp_entry.cpp",0x1e,
                        ASSERT_TYPE_ASSERT,"","Unhandled game mode type");
   }
-  Com_sprintf(param_1,0x80,"%s/bots_gametype_%s%s");
+  Com_sprintf(filename,0x80,"%s/bots_gametype_%s%s");
   return;
 }
 
 
 // 140A56E20  G_ScrMP_GetAgentScript  (game/g_scr_main_mp_entry.cpp:57)
 
-void __cdecl G_ScrMP_GetAgentScript(char *param_1,char *param_2,GameModeType param_3)
+void __cdecl G_ScrMP_GetAgentScript(char *filename,char *gameType,GameModeType gamemodeType)
 
 {
-  if ((param_3 != MP) && (param_3 != CP)) {
+  if ((gamemodeType != MP) && (gamemodeType != CP)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_main_mp_entry.cpp",0x48,
                        ASSERT_TYPE_ASSERT,"","Unhandled game mode type");
   }
-  Com_sprintf(param_1,0x80,"%s/gametype_%s%s");
+  Com_sprintf(filename,0x80,"%s/gametype_%s%s");
   return;
 }
 
@@ -42,42 +42,47 @@ void __cdecl G_ScrMP_GetAgentScript(char *param_1,char *param_2,GameModeType par
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __cdecl
-G_ScrMP_LoadAgentScript(EntryLoadScriptArray *param_1,char *param_2,GameModeType param_3)
+G_ScrMP_LoadAgentScript(EntryLoadScriptArray *loadArray,char *gameType,GameModeType gamemodeType)
 
 {
   GameScriptDataMPShared *pGVar1;
-  scrContext_t *psVar2;
-  char *pcVar3;
+  scrContext_t *scrContext;
+  char *src;
   undefined1 auStackY_d8 [32];
   char local_a8 [128];
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_d8;
   pGVar1 = GameScriptDataMPShared::GetGameScriptDataMP();
-  if ((param_3 != MP) && (param_3 != CP)) {
+  if ((gamemodeType != MP) && (gamemodeType != CP)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_main_mp_entry.cpp",0x48,
                        ASSERT_TYPE_ASSERT,"","Unhandled game mode type");
   }
   Com_sprintf(local_a8,0x80,"%s/gametype_%s%s");
-  psVar2 = ScriptContext_Server();
-  AddScriptAndLabel(&pGVar1->agentGameTypeMain,param_1,psVar2,local_a8,"main",0);
-  pcVar3 = "scripts/mp/agents/alien/agents.gsc";
-  if (param_3 != CP) {
-    pcVar3 = "scripts/mp/agents/agents.gsc";
+  scrContext = ScriptContext_Server();
+  AddScriptAndLabel(&pGVar1->agentGameTypeMain,loadArray,scrContext,local_a8,"main",0);
+  src = "scripts/mp/agents/alien/agents.gsc";
+  if (gamemodeType != CP) {
+    src = "scripts/mp/agents/agents.gsc";
   }
-  Core_strcpy(local_a8,0x80,pcVar3);
-  AddScriptAndLabel(&pGVar1->agentMain,param_1,psVar2,local_a8,"main",1);
+  Core_strcpy(local_a8,0x80,src);
+  AddScriptAndLabel(&pGVar1->agentMain,loadArray,scrContext,local_a8,"main",1);
   Core_strcpy(local_a8,0x80,"scripts/mp/agents/agent_common.gsc");
-  AddScriptAndLabel(&pGVar1->agentAdded,param_1,psVar2,local_a8,"codecallback_agentadded",1);
-  AddScriptAndLabel(&pGVar1->agentDamaged,param_1,psVar2,local_a8,"codecallback_agentdamaged",1);
-  AddScriptAndLabel(&pGVar1->agentImpaled,param_1,psVar2,local_a8,"codecallback_agentimpaled",1);
-  AddScriptAndLabel(&pGVar1->agentKilled,param_1,psVar2,local_a8,"codecallback_agentkilled",1);
-  AddScriptAndLabel(&pGVar1->agentFinishWeaponChange,param_1,psVar2,local_a8,
+  AddScriptAndLabel(&pGVar1->agentAdded,loadArray,scrContext,local_a8,"codecallback_agentadded",1);
+  AddScriptAndLabel(&pGVar1->agentDamaged,loadArray,scrContext,local_a8,"codecallback_agentdamaged",
+                    1);
+  AddScriptAndLabel(&pGVar1->agentImpaled,loadArray,scrContext,local_a8,"codecallback_agentimpaled",
+                    1);
+  AddScriptAndLabel(&pGVar1->agentKilled,loadArray,scrContext,local_a8,"codecallback_agentkilled",1)
+  ;
+  AddScriptAndLabel(&pGVar1->agentFinishWeaponChange,loadArray,scrContext,local_a8,
                     "codecallback_agentfinishweaponchange",1);
   Core_strcpy(local_a8,0x80,"scripts/mp/agents/scriptedagents.gsc");
-  AddScriptAndLabel(&pGVar1->scriptedAgentOnEnterState,param_1,psVar2,local_a8,"onenterstate",1);
-  AddScriptAndLabel(&pGVar1->scriptedAgentOnDeactivate,param_1,psVar2,local_a8,"ondeactivate",1);
+  AddScriptAndLabel(&pGVar1->scriptedAgentOnEnterState,loadArray,scrContext,local_a8,"onenterstate",
+                    1);
+  AddScriptAndLabel(&pGVar1->scriptedAgentOnDeactivate,loadArray,scrContext,local_a8,"ondeactivate",
+                    1);
   return;
 }
 
@@ -120,55 +125,55 @@ GameScriptDataMPShared * __cdecl GameScriptDataMPShared::GetGameScriptDataMP(voi
 
 void __cdecl
 G_ScrMP_LoadGameTypeScript_Shared
-          (EntryLoadScriptArray *param_1,bool param_2,char *param_3,GameModeType param_4)
+          (EntryLoadScriptArray *loadArray,bool isFrontEnd,char *gameType,GameModeType gameModeType)
 
 {
   GameScriptDataMPShared *pGVar1;
-  scrContext_t *psVar2;
+  scrContext_t *scrContext;
   undefined1 auStackY_d8 [32];
   char local_a8 [128];
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_d8;
-  if (((!param_2) && (param_4 != MP)) && (param_4 != CP)) {
+  if (((!isFrontEnd) && (gameModeType != MP)) && (gameModeType != CP)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_main_mp_entry.cpp",0xab,
                        ASSERT_TYPE_ASSERT,"","Unhandled game mode type");
   }
   pGVar1 = GameScriptDataMPShared::GetGameScriptDataMP();
-  psVar2 = ScriptContext_Server();
+  scrContext = ScriptContext_Server();
   Com_sprintf(local_a8,0x80,"%s/%s%s");
-  AddScriptAndLabel(&(pGVar1->gametype).main,param_1,psVar2,local_a8,"main",1);
+  AddScriptAndLabel(&(pGVar1->gametype).main,loadArray,scrContext,local_a8,"main",1);
   Core_strcpy(local_a8,0x80,"scripts/mp/callbacksetup.gsc");
-  AddScriptAndLabel(&(pGVar1->gametype).startupgametype,param_1,psVar2,local_a8,
+  AddScriptAndLabel(&(pGVar1->gametype).startupgametype,loadArray,scrContext,local_a8,
                     "codecallback_startgametype",1);
-  AddScriptAndLabel(&(pGVar1->gametype).playeractive,param_1,psVar2,local_a8,
+  AddScriptAndLabel(&(pGVar1->gametype).playeractive,loadArray,scrContext,local_a8,
                     "codecallback_playeractive",1);
-  AddScriptAndLabel(&(pGVar1->gametype).playerconnect,param_1,psVar2,local_a8,
+  AddScriptAndLabel(&(pGVar1->gametype).playerconnect,loadArray,scrContext,local_a8,
                     "codecallback_playerconnect",1);
-  AddScriptAndLabel(&(pGVar1->gametype).playerdisconnect,param_1,psVar2,local_a8,
+  AddScriptAndLabel(&(pGVar1->gametype).playerdisconnect,loadArray,scrContext,local_a8,
                     "codecallback_playerdisconnect",1);
-  AddScriptAndLabel(&(pGVar1->gametype).playerdamage,param_1,psVar2,local_a8,
+  AddScriptAndLabel(&(pGVar1->gametype).playerdamage,loadArray,scrContext,local_a8,
                     "codecallback_playerdamage",1);
-  AddScriptAndLabel(&(pGVar1->gametype).playerimpaled,param_1,psVar2,local_a8,
+  AddScriptAndLabel(&(pGVar1->gametype).playerimpaled,loadArray,scrContext,local_a8,
                     "codecallback_playerimpaled",1);
-  AddScriptAndLabel(&(pGVar1->gametype).playerkilled,param_1,psVar2,local_a8,
+  AddScriptAndLabel(&(pGVar1->gametype).playerkilled,loadArray,scrContext,local_a8,
                     "codecallback_playerkilled",1);
-  AddScriptAndLabel(&(pGVar1->gametype).vehicleDamage,param_1,psVar2,local_a8,
+  AddScriptAndLabel(&(pGVar1->gametype).vehicleDamage,loadArray,scrContext,local_a8,
                     "codecallback_vehicledamage",1);
-  AddScriptAndLabel(&(pGVar1->gametype).playerlaststand,param_1,psVar2,local_a8,
+  AddScriptAndLabel(&(pGVar1->gametype).playerlaststand,loadArray,scrContext,local_a8,
                     "codecallback_playerlaststand",1);
-  AddScriptAndLabel(&(pGVar1->gametype).playerfinishweaponchange,param_1,psVar2,local_a8,
+  AddScriptAndLabel(&(pGVar1->gametype).playerfinishweaponchange,loadArray,scrContext,local_a8,
                     "codecallback_playerfinishweaponchange",1);
-  AddScriptAndLabel(&(pGVar1->gametype).spawnpointsprecalc,param_1,psVar2,local_a8,
+  AddScriptAndLabel(&(pGVar1->gametype).spawnpointsprecalc,loadArray,scrContext,local_a8,
                     "codecallback_spawnpointsprecalc",1);
-  AddScriptAndLabel(&(pGVar1->gametype).spawnpointscore,param_1,psVar2,local_a8,
+  AddScriptAndLabel(&(pGVar1->gametype).spawnpointscore,loadArray,scrContext,local_a8,
                     "codecallback_spawnpointscore",1);
-  AddScriptAndLabel(&(pGVar1->gametype).spawnpointcritscore,param_1,psVar2,local_a8,
+  AddScriptAndLabel(&(pGVar1->gametype).spawnpointcritscore,loadArray,scrContext,local_a8,
                     "codecallback_spawnpointcritscore",1);
-  AddScriptAndLabel(&(pGVar1->gametype).playermigrated,param_1,psVar2,local_a8,
+  AddScriptAndLabel(&(pGVar1->gametype).playermigrated,loadArray,scrContext,local_a8,
                     "codecallback_playermigrated",1);
-  AddScriptAndLabel(&(pGVar1->gametype).hostmigration,param_1,psVar2,local_a8,
+  AddScriptAndLabel(&(pGVar1->gametype).hostmigration,loadArray,scrContext,local_a8,
                     "codecallback_hostmigration",1);
   return;
 }
@@ -187,50 +192,51 @@ G_ScrMP_LoadGameTypeScript_Shared
 
 void __cdecl
 GScr_MainMP_LoadScripts_shared
-          (EntryLoadScriptArray *param_1,ScrThreadMode param_2,char *param_3,bool param_4,
-          char *param_5,GameModeType param_6,bool param_7,bool param_8)
+          (EntryLoadScriptArray *loadArray,ScrThreadMode scriptThreadMode,char *gameType,
+          bool isFrontEnd,char *mapName,GameModeType gamemode,bool botsEnabled,bool agentsEnabled)
 
 {
   bool bVar1;
   bool bVar2;
   bool bVar3;
-  GameScriptDataMPShared *pGVar4;
-  scrContext_t *psVar5;
-  scrContext_t *psVar6;
+  GameScriptDataMPShared *func;
+  scrContext_t *scrContext;
+  scrContext_t *psVar4;
   undefined1 auStackY_1a8 [32];
   char local_148 [128];
   char local_c8 [128];
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_1a8;
-  pGVar4 = GameScriptDataMPShared::GetGameScriptDataMP();
-  bVar1 = Com_GameMode_SupportsFeature(WEAPON_PROJECTILE_SCRIPT_SPEED,param_6);
-  psVar5 = ScriptContext_Server();
+  func = GameScriptDataMPShared::GetGameScriptDataMP();
+  bVar1 = Com_GameMode_SupportsFeature(WEAPON_PROJECTILE_SCRIPT_SPEED,gamemode);
+  scrContext = ScriptContext_Server();
   Core_strcpy(local_148,0x80,"scripts/code/delete.gsc");
-  AddScriptAndLabel((int *)((longlong)&pGVar4->_padding_ + 4),param_1,psVar5,local_148,"main",1);
+  AddScriptAndLabel((int *)((longlong)&func->_padding_ + 4),loadArray,scrContext,local_148,"main",1)
+  ;
   Core_strcpy(local_148,0x80,"scripts/code/struct.gsc");
-  AddScriptAndLabel((int *)&pGVar4->_padding_,param_1,psVar5,local_148,"initstructs",1);
-  AddScriptAndLabel((int *)((longlong)&pGVar4->_padding_ + 4),param_1,psVar5,local_148,
+  AddScriptAndLabel((int *)&func->_padding_,loadArray,scrContext,local_148,"initstructs",1);
+  AddScriptAndLabel((int *)((longlong)&func->_padding_ + 4),loadArray,scrContext,local_148,
                     "createstruct",1);
-  G_ScrMP_LoadGameTypeScript_Shared(param_1,param_4,param_3,param_6);
-  psVar6 = ScriptContext_Server();
+  G_ScrMP_LoadGameTypeScript_Shared(loadArray,isFrontEnd,gameType,gamemode);
+  psVar4 = ScriptContext_Server();
   bVar2 = Com_FrontEnd_IsInFrontEnd();
-  bVar3 = Com_IsCpMap(param_5);
+  bVar3 = Com_IsCpMap(mapName);
   if (bVar3) {
-    if (param_6 != CP) {
+    if (gamemode != CP) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_main_mp_entry.cpp",0x80,
                          ASSERT_TYPE_ASSERT,"( gameModeType == GameModeType::CP )","%s");
     }
   }
   else {
-    bVar3 = Com_IsMpMap(param_5);
+    bVar3 = Com_IsMpMap(mapName);
     if (!bVar3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_main_mp_entry.cpp",0x88,
                          ASSERT_TYPE_ASSERT,"( Com_IsMpMap( mapName ) )","%s");
     }
-    if ((param_6 != MP) && (!bVar2)) {
+    if ((gamemode != MP) && (!bVar2)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_main_mp_entry.cpp",0x89,
                          ASSERT_TYPE_ASSERT,"( gameModeType == GameModeType::MP || isInFrontEnd )",
@@ -238,37 +244,38 @@ GScr_MainMP_LoadScripts_shared
     }
   }
   Com_sprintf(local_c8,0x80,"%s/%s/%s%s");
-  AddScriptAndLabel((int *)pGVar4,param_1,psVar6,local_c8,"main",0);
-  if (!param_4) {
-    if (param_7) {
-      if ((param_6 != MP) && (param_6 != CP)) {
+  AddScriptAndLabel((int *)func,loadArray,psVar4,local_c8,"main",0);
+  if (!isFrontEnd) {
+    if (botsEnabled) {
+      if ((gamemode != MP) && (gamemode != CP)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_main_mp_entry.cpp",
                            0x1e,ASSERT_TYPE_ASSERT,"","Unhandled game mode type");
       }
       Com_sprintf(local_c8,0x80,"%s/bots_gametype_%s%s");
-      pGVar4->botMain = 0;
-      pGVar4->botGameTypeMain = 0;
-      pGVar4->leaderDialog = 0;
-      psVar6 = ScriptContext_Server();
-      AddScriptAndLabel(&pGVar4->botGameTypeMain,param_1,psVar6,local_c8,"main",0);
+      func->botMain = 0;
+      func->botGameTypeMain = 0;
+      func->leaderDialog = 0;
+      psVar4 = ScriptContext_Server();
+      AddScriptAndLabel(&func->botGameTypeMain,loadArray,psVar4,local_c8,"main",0);
       Core_strcpy(local_c8,0x80,"scripts/mp/bots/bots.gsc");
-      AddScriptAndLabel(&pGVar4->botMain,param_1,psVar6,local_c8,"main",1);
-      AddScriptAndLabel(&pGVar4->leaderDialog,param_1,psVar6,local_c8,"codecallback_leaderdialog",0)
+      AddScriptAndLabel(&func->botMain,loadArray,psVar4,local_c8,"main",1);
+      AddScriptAndLabel(&func->leaderDialog,loadArray,psVar4,local_c8,"codecallback_leaderdialog",0)
       ;
     }
-    if (param_8) {
-      G_ScrMP_LoadAgentScript(param_1,param_3,param_6);
+    if (agentsEnabled) {
+      G_ScrMP_LoadAgentScript(loadArray,gameType,gamemode);
     }
     Core_strcpy(local_148,0x80,"scripts/aitypes/bt_util.gsc");
-    AddScriptAndLabel((int *)&pGVar4->_padding_,param_1,psVar5,local_148,"bt_getfunction",1);
+    AddScriptAndLabel((int *)&func->_padding_,loadArray,scrContext,local_148,"bt_getfunction",1);
     Core_strcpy(local_148,0x80,"scripts/asm/asm.gsc");
-    AddScriptAndLabel((int *)&pGVar4->_padding_,param_1,psVar5,local_148,"asm_getfunction",1);
-    AddScriptAndLabel((int *)((longlong)&pGVar4->_padding_ + 4),param_1,psVar5,local_148,
+    AddScriptAndLabel((int *)&func->_padding_,loadArray,scrContext,local_148,"asm_getfunction",1);
+    AddScriptAndLabel((int *)((longlong)&func->_padding_ + 4),loadArray,scrContext,local_148,
                       "asm_getparams",1);
-    AddScriptAndLabel((int *)&pGVar4->_padding_,param_1,psVar5,local_148,"asm_getgenerichandler",1);
+    AddScriptAndLabel((int *)&func->_padding_,loadArray,scrContext,local_148,"asm_getgenerichandler"
+                      ,1);
     if (bVar1) {
-      if (param_6 != MP) {
+      if (gamemode != MP) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_main_mp_entry.cpp",
                            0x107,ASSERT_TYPE_ASSERT,"",
@@ -276,32 +283,32 @@ GScr_MainMP_LoadScripts_shared
                           );
       }
       Core_strcpy(local_148,0x80,"scripts/mp/weapons.gsc");
-      AddScriptAndLabel((int *)((longlong)&pGVar4->_padding_ + 4),param_1,psVar5,local_148,
+      AddScriptAndLabel((int *)((longlong)&func->_padding_ + 4),loadArray,scrContext,local_148,
                         "codecallback_getprojectilespeedscale",1);
     }
   }
   Core_strcpy(local_148,0x80,"scripts/common/scriptable.gsc");
-  AddScriptAndLabel((int *)((longlong)&pGVar4->_padding_ + 4),param_1,psVar5,local_148,
+  AddScriptAndLabel((int *)((longlong)&func->_padding_ + 4),loadArray,scrContext,local_148,
                     "scriptable_initialize",1);
   Core_strcpy(local_148,0x80,"scripts/common/scriptable.gsc");
-  AddScriptAndLabel((int *)&pGVar4->_padding_,param_1,psVar5,local_148,"scriptable_post_initialize",
-                    1);
+  AddScriptAndLabel((int *)&func->_padding_,loadArray,scrContext,local_148,
+                    "scriptable_post_initialize",1);
   Core_strcpy(local_148,0x80,"scripts/common/scriptable.gsc");
-  AddScriptAndLabel((int *)((longlong)&pGVar4->_padding_ + 4),param_1,psVar5,local_148,
+  AddScriptAndLabel((int *)((longlong)&func->_padding_ + 4),loadArray,scrContext,local_148,
                     "scriptable_used",1);
   Core_strcpy(local_148,0x80,"scripts/common/scriptable.gsc");
-  AddScriptAndLabel((int *)&pGVar4->_padding_,param_1,psVar5,local_148,"riotshield_damaged",1);
+  AddScriptAndLabel((int *)&func->_padding_,loadArray,scrContext,local_148,"riotshield_damaged",1);
   Core_strcpy(local_148,0x80,"scripts/common/scriptable.gsc");
-  AddScriptAndLabel((int *)((longlong)&pGVar4->_padding_ + 4),param_1,psVar5,local_148,
+  AddScriptAndLabel((int *)((longlong)&func->_padding_ + 4),loadArray,scrContext,local_148,
                     "scriptable_touched",1);
   Core_strcpy(local_148,0x80,"scripts/common/scriptable.gsc");
-  AddScriptAndLabel((int *)&pGVar4->_padding_,param_1,psVar5,local_148,"scriptable_notify_callback",
-                    1);
+  AddScriptAndLabel((int *)&func->_padding_,loadArray,scrContext,local_148,
+                    "scriptable_notify_callback",1);
   Core_strcpy(local_148,0x80,"scripts/common/interactive.gsc");
-  AddScriptAndLabel((int *)((longlong)&pGVar4->_padding_ + 4),param_1,psVar5,local_148,"entity_used"
-                    ,1);
+  AddScriptAndLabel((int *)((longlong)&func->_padding_ + 4),loadArray,scrContext,local_148,
+                    "entity_used",1);
   Core_strcpy(local_148,0x80,"scripts/common/ui.gsc");
-  AddScriptAndLabel(&pGVar4->_padding_,param_1,psVar5,local_148,"lui_notify_callback",1);
+  AddScriptAndLabel(&func->_padding_,loadArray,scrContext,local_148,"lui_notify_callback",1);
   return;
 }
 

@@ -31,14 +31,14 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-XAnimTree * __cdecl G_GetActorCorpseAnimTree(gentity_s *param_1)
+XAnimTree * __cdecl G_GetActorCorpseAnimTree(gentity_s *ent)
 
 {
   int iVar1;
   GameScriptDataSP *pGVar2;
   
   pGVar2 = GameScriptDataSP::GetGameScriptDataSP();
-  iVar1 = G_GetActorCorpseIndex(param_1);
+  iVar1 = G_GetActorCorpseIndex(ent);
   return pGVar2->actorCorpseInfo[iVar1].tree;
 }
 
@@ -48,13 +48,13 @@ XAnimTree * __cdecl G_GetActorCorpseAnimTree(gentity_s *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-XAnimTree * __cdecl G_GetActorCorpseIndexAnimTree(int param_1)
+XAnimTree * __cdecl G_GetActorCorpseIndexAnimTree(int index)
 
 {
   GameScriptDataSP *pGVar1;
   
   pGVar1 = GameScriptDataSP::GetGameScriptDataSP();
-  if (0x1b < (uint)param_1) {
+  if (0x1b < (uint)index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_corpse.cpp",0x3a,
                        ASSERT_TYPE_ASSERT,
@@ -63,7 +63,7 @@ XAnimTree * __cdecl G_GetActorCorpseIndexAnimTree(int param_1)
                        "index doesn\'t index ARRAY_COUNT( gScrData->actorCorpseInfo )\n\t%i not in [0, %i)"
                       );
   }
-  return pGVar1->actorCorpseInfo[param_1].tree;
+  return pGVar1->actorCorpseInfo[index].tree;
 }
 
 
@@ -72,7 +72,7 @@ XAnimTree * __cdecl G_GetActorCorpseIndexAnimTree(int param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-int __cdecl G_GetActorCorpseIndexByEntNum(int param_1)
+int __cdecl G_GetActorCorpseIndexByEntNum(int entNum)
 
 {
   GameScriptDataSP *pGVar1;
@@ -85,7 +85,7 @@ int __cdecl G_GetActorCorpseIndexByEntNum(int param_1)
   piVar2 = &pGVar1->actorCorpseInfo[0].entnum;
   uVar4 = uVar3;
   do {
-    if (*piVar2 == param_1) {
+    if (*piVar2 == entNum) {
       return (int)uVar4;
     }
     uVar4 = (ulonglong)((int)uVar4 + 1);
@@ -113,7 +113,7 @@ int __cdecl G_GetActorCorpseIndexByEntNum(int param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-int __cdecl G_GetActorCorpseIndex(gentity_s *param_1)
+int __cdecl G_GetActorCorpseIndex(gentity_s *ent)
 
 {
   short sVar1;
@@ -123,7 +123,7 @@ int __cdecl G_GetActorCorpseIndex(gentity_s *param_1)
   int iVar5;
   ulonglong uVar6;
   
-  sVar1 = (param_1->s).number;
+  sVar1 = (ent->s).number;
   pGVar2 = GameScriptDataSP::GetGameScriptDataSP();
   uVar4 = 0;
   piVar3 = &pGVar2->actorCorpseInfo[0].entnum;
@@ -222,7 +222,7 @@ GameScriptDataSP * __cdecl GameScriptDataSP::GetGameScriptDataSP(void)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-int __cdecl G_GetFreeActorCorpseIndex(bool param_1)
+int __cdecl G_GetFreeActorCorpseIndex(bool reuse)
 
 {
   bool bVar1;
@@ -238,33 +238,33 @@ int __cdecl G_GetFreeActorCorpseIndex(bool param_1)
   int iVar11;
   int iVar12;
   ulonglong uVar13;
-  gentity_s *pgVar14;
-  byte *pbVar15;
-  undefined1 auVar16 [16];
+  gentity_s *ent;
+  byte *pbVar14;
+  undefined1 auVar15 [16];
+  float fVar16;
   float fVar17;
   float fVar18;
   float fVar19;
-  float fVar20;
+  undefined1 auVar20 [16];
   undefined1 auVar21 [16];
   undefined1 auVar22 [16];
-  undefined1 auVar23 [16];
+  float fVar23;
   float fVar24;
-  float fVar25;
-  undefined1 auVar26 [64];
-  float fVar27;
-  undefined1 auVar28 [64];
+  undefined1 auVar25 [64];
+  float fVar26;
+  undefined1 auVar27 [64];
   undefined1 in_ZMM8 [64];
-  undefined1 auVar29 [64];
-  undefined1 auVar30 [16];
+  undefined1 auVar28 [64];
+  undefined1 auVar29 [16];
   undefined1 in_ZMM9 [64];
-  undefined1 auVar31 [16];
+  undefined1 auVar30 [16];
   undefined1 in_ZMM10 [64];
-  undefined1 auVar32 [64];
+  undefined1 auVar31 [64];
   undefined1 in_ZMM11 [64];
-  float fVar33;
+  float fVar32;
+  undefined1 auVar33 [64];
   undefined1 auVar34 [64];
   undefined1 auVar35 [64];
-  undefined1 auVar36 [64];
   undefined1 auStackY_148 [32];
   byte local_117 [3];
   uint local_114;
@@ -292,45 +292,44 @@ int __cdecl G_GetFreeActorCorpseIndex(bool param_1)
   local_d8 = __security_cookie ^ (ulonglong)auStackY_148;
   uVar4 = 0;
   local_110 = -1.0;
-  auVar16 = SUB6416(ZEXT464(0xbf800000),0);
-  auVar36 = ZEXT1664(auVar16);
+  auVar15 = SUB6416(ZEXT464(0xbf800000),0);
+  auVar35 = ZEXT1664(auVar15);
   local_114 = 0;
-  auVar35 = ZEXT1664(auVar16);
+  auVar34 = ZEXT1664(auVar15);
   local_104 = 0;
-  auVar34 = ZEXT1664(auVar16);
+  auVar33 = ZEXT1664(auVar15);
   local_10c = 0;
-  auVar28 = ZEXT1264(ZEXT812(0));
+  auVar27 = ZEXT1264(ZEXT812(0));
   if (0 < level.maxclients) {
-    auVar29 = ZEXT464(0x80000000);
-    auVar26 = ZEXT464(0x3f800000);
-    pbVar15 = local_117;
+    auVar28 = ZEXT464(0x80000000);
+    auVar25 = ZEXT464(0x3f800000);
+    pbVar14 = local_117;
     pfVar8 = local_f4;
     uVar13 = uVar4;
     do {
-      pgVar14 = (gentity_s *)((longlong)(&(g_entities->s).lerp.eFlags + -3) + uVar13);
-      if (pgVar14->client == (gclient_s *)0x0) {
+      ent = (gentity_s *)((longlong)(&(g_entities->s).lerp.eFlags + -3) + uVar13);
+      if (ent->client == (gclient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_corpse.cpp",0x8e,
                            ASSERT_TYPE_ASSERT,"(ent->client)","%s");
       }
       iVar7 = (int)uVar4;
-      Sentient_GetEyePosition(pgVar14->sentient,(vec3_t *)(auStack_e8 + (longlong)iVar7 * 0xc));
+      Sentient_GetEyePosition(ent->sentient,(vec3_t *)(auStack_e8 + (longlong)iVar7 * 0xc));
       G_Client_GetViewDirection
-                (pgVar14,(vec3_t *)(local_f8 + (longlong)iVar7 * 0xc),(vec3_t *)0x0,(vec3_t *)0x0);
-      *pbVar15 = 1;
+                (ent,(vec3_t *)(local_f8 + (longlong)iVar7 * 0xc),(vec3_t *)0x0,(vec3_t *)0x0);
+      *pbVar14 = 1;
       pfVar8[1] = 0.0;
-      fVar27 = pfVar8[-1];
-      fVar20 = SQRT(fVar27 * fVar27 + *pfVar8 * *pfVar8);
-      auVar16 = vcmpss_avx(ZEXT416((uint)fVar20),auVar29._0_16_,2);
-      auVar16 = vblendvps_avx(ZEXT416((uint)fVar20),auVar26._0_16_,auVar16);
-      fVar17 = auVar26._0_4_ / auVar16._0_4_;
-      pfVar8[-1] = fVar27 * fVar17;
-      *pfVar8 = fVar17 * *pfVar8;
-      if (fVar20 == auVar28._0_4_) {
-        *pbVar15 = 0;
+      fVar26 = pfVar8[-1];
+      fVar19 = SQRT(fVar26 * fVar26 + *pfVar8 * *pfVar8);
+      auVar15 = vcmpss_avx(ZEXT416((uint)fVar19),auVar28._0_16_,2);
+      auVar15 = vblendvps_avx(ZEXT416((uint)fVar19),auVar25._0_16_,auVar15);
+      fVar16 = auVar25._0_4_ / auVar15._0_4_;
+      pfVar8[-1] = fVar26 * fVar16;
+      *pfVar8 = fVar16 * *pfVar8;
+      if (fVar19 == auVar27._0_4_) {
+        *pbVar14 = 0;
         G_Client_GetViewDirection
-                  (pgVar14,(vec3_t *)(local_f8 + (longlong)iVar7 * 0xc),(vec3_t *)0x0,(vec3_t *)0x0)
-        ;
+                  (ent,(vec3_t *)(local_f8 + (longlong)iVar7 * 0xc),(vec3_t *)0x0,(vec3_t *)0x0);
       }
       local_88 = in_ZMM11._0_16_;
       local_78 = in_ZMM10._0_16_;
@@ -338,7 +337,7 @@ int __cdecl G_GetFreeActorCorpseIndex(bool param_1)
       uVar4 = (ulonglong)(iVar7 + 1U);
       uVar13 = uVar13 + 0x5b0;
       pfVar8 = pfVar8 + 3;
-      pbVar15 = pbVar15 + 1;
+      pbVar14 = pbVar14 + 1;
     } while ((int)(iVar7 + 1U) < level.maxclients);
     uVar4 = (ulonglong)local_114;
   }
@@ -352,21 +351,21 @@ int __cdecl G_GetFreeActorCorpseIndex(bool param_1)
       iVar7 = *piVar9;
       iVar12 = (int)uVar13;
       if (iVar7 == -1) {
-        if (param_1) {
+        if (reuse) {
           return iVar12;
         }
       }
       else {
         bVar1 = true;
         iVar11 = 0;
-        auVar16 = SUB6416(ZEXT464(0x7f7fffff),0);
-        auVar29 = ZEXT1664(auVar16);
-        auVar26 = ZEXT1664(auVar16);
-        auVar32 = ZEXT1664(auVar16);
-        fVar20 = auVar36._0_4_;
-        fVar17 = auVar35._0_4_;
-        fVar27 = auVar28._0_4_;
-        auVar16 = auVar28._0_16_;
+        auVar15 = SUB6416(ZEXT464(0x7f7fffff),0);
+        auVar28 = ZEXT1664(auVar15);
+        auVar25 = ZEXT1664(auVar15);
+        auVar31 = ZEXT1664(auVar15);
+        fVar19 = auVar35._0_4_;
+        fVar16 = auVar34._0_4_;
+        fVar26 = auVar27._0_4_;
+        auVar15 = auVar27._0_16_;
         lVar10 = lVar5;
         if (3 < level.maxclients) {
           local_100 = level.gentities[iVar7].r.currentOrigin.v[0];
@@ -375,182 +374,182 @@ int __cdecl G_GetFreeActorCorpseIndex(bool param_1)
           uVar2 = (level.maxclients - 4U >> 2) + 1;
           iVar11 = uVar2 * 4;
           uVar6 = (ulonglong)uVar2;
-          fVar33 = local_100;
-          fVar18 = local_fc;
-          fVar19 = local_108;
+          fVar32 = local_100;
+          fVar17 = local_fc;
+          fVar18 = local_108;
           do {
-            fVar33 = fVar33 - *(float *)(auStack_e8 + lVar5);
-            fVar18 = fVar18 - *(float *)(auStack_e8 + lVar5 + 4);
-            auVar30 = vpcmpeqd_avx(ZEXT116(local_117[lVar10]),ZEXT416(0));
-            auVar30 = vblendvps_avx(auVar16,ZEXT416((uint)(fVar19 - *(float *)((longlong)afStack_e0
-                                                                              + lVar5))),auVar30);
-            fVar24 = auVar30._0_4_;
-            fVar19 = fVar18 * fVar18 + fVar33 * fVar33 + fVar24 * fVar24;
-            fVar33 = fVar18 * *(float *)((longlong)local_f4 + lVar5) +
-                     fVar33 * *(float *)(local_f8 + lVar5) +
-                     fVar24 * *(float *)((longlong)local_f4 + lVar5 + 4);
-            auVar21 = ZEXT416((uint)fVar19);
-            auVar30 = auVar16;
-            if ((fVar33 < fVar27) && (fVar20 < fVar19)) {
-              auVar30 = vminss_avx(auVar21,auVar29._0_16_);
+            fVar32 = fVar32 - *(float *)(auStack_e8 + lVar5);
+            fVar17 = fVar17 - *(float *)(auStack_e8 + lVar5 + 4);
+            auVar29 = vpcmpeqd_avx(ZEXT116(local_117[lVar10]),ZEXT416(0));
+            auVar29 = vblendvps_avx(auVar15,ZEXT416((uint)(fVar18 - *(float *)((longlong)afStack_e0
+                                                                              + lVar5))),auVar29);
+            fVar23 = auVar29._0_4_;
+            fVar18 = fVar17 * fVar17 + fVar32 * fVar32 + fVar23 * fVar23;
+            fVar32 = fVar17 * *(float *)((longlong)local_f4 + lVar5) +
+                     fVar32 * *(float *)(local_f8 + lVar5) +
+                     fVar23 * *(float *)((longlong)local_f4 + lVar5 + 4);
+            auVar20 = ZEXT416((uint)fVar18);
+            auVar29 = auVar15;
+            if ((fVar32 < fVar26) && (fVar19 < fVar18)) {
+              auVar29 = vminss_avx(auVar20,auVar28._0_16_);
             }
-            auVar31 = auVar16;
-            if ((fVar33 * fVar33 <= fVar19 * 0.5) && (fVar17 < fVar19)) {
-              auVar31 = vminss_avx(auVar21,auVar26._0_16_);
+            auVar30 = auVar15;
+            if ((fVar32 * fVar32 <= fVar18 * 0.5) && (fVar16 < fVar18)) {
+              auVar30 = vminss_avx(auVar20,auVar25._0_16_);
             }
-            fVar33 = auVar34._0_4_;
-            auVar23 = auVar16;
-            if (fVar33 < fVar19) {
-              auVar23 = vminss_avx(auVar21,auVar32._0_16_);
+            fVar32 = auVar33._0_4_;
+            auVar22 = auVar15;
+            if (fVar32 < fVar18) {
+              auVar22 = vminss_avx(auVar20,auVar31._0_16_);
             }
-            fVar19 = level.gentities[iVar7].r.currentOrigin.v[0] -
+            fVar18 = level.gentities[iVar7].r.currentOrigin.v[0] -
                      *(float *)((longlong)afStack_e0 + lVar5 + 4);
-            fVar24 = level.gentities[iVar7].r.currentOrigin.v[1] -
+            fVar23 = level.gentities[iVar7].r.currentOrigin.v[1] -
                      *(float *)((longlong)afStack_d0 + lVar5 + -8);
-            auVar21 = vpcmpeqd_avx(ZEXT116(local_117[lVar10 + 1]),SUB6416(ZEXT464(0),0));
-            auVar21 = vblendvps_avx(auVar16,ZEXT416((uint)(level.gentities[iVar7].r.currentOrigin.v
+            auVar20 = vpcmpeqd_avx(ZEXT116(local_117[lVar10 + 1]),SUB6416(ZEXT464(0),0));
+            auVar20 = vblendvps_avx(auVar15,ZEXT416((uint)(level.gentities[iVar7].r.currentOrigin.v
                                                            [2] - *(float *)((longlong)afStack_d0 +
-                                                                           lVar5 + -4))),auVar21);
-            fVar25 = auVar21._0_4_;
-            fVar18 = fVar24 * fVar24 + fVar19 * fVar19 + fVar25 * fVar25;
-            fVar19 = fVar24 * *(float *)(auStack_e8 + lVar5) +
-                     fVar19 * *(float *)((longlong)local_f4 + lVar5 + 8) +
-                     fVar25 * *(float *)(auStack_e8 + lVar5 + 4);
-            auVar22 = ZEXT416((uint)fVar18);
-            auVar21 = auVar16;
-            if ((fVar19 < fVar27) && (fVar20 < fVar18)) {
-              auVar21 = vminss_avx(auVar22,auVar30);
+                                                                           lVar5 + -4))),auVar20);
+            fVar24 = auVar20._0_4_;
+            fVar17 = fVar23 * fVar23 + fVar18 * fVar18 + fVar24 * fVar24;
+            fVar18 = fVar23 * *(float *)(auStack_e8 + lVar5) +
+                     fVar18 * *(float *)((longlong)local_f4 + lVar5 + 8) +
+                     fVar24 * *(float *)(auStack_e8 + lVar5 + 4);
+            auVar21 = ZEXT416((uint)fVar17);
+            auVar20 = auVar15;
+            if ((fVar18 < fVar26) && (fVar19 < fVar17)) {
+              auVar20 = vminss_avx(auVar21,auVar29);
             }
-            auVar30 = auVar16;
-            if ((fVar19 * fVar19 <= fVar18 * 0.5) && (fVar17 < fVar18)) {
-              auVar30 = vminss_avx(auVar22,auVar31);
+            auVar29 = auVar15;
+            if ((fVar18 * fVar18 <= fVar17 * 0.5) && (fVar16 < fVar17)) {
+              auVar29 = vminss_avx(auVar21,auVar30);
             }
-            auVar31 = auVar16;
-            if (fVar33 < fVar18) {
-              auVar31 = vminss_avx(auVar22,auVar23);
+            auVar30 = auVar15;
+            if (fVar32 < fVar17) {
+              auVar30 = vminss_avx(auVar21,auVar22);
             }
-            fVar19 = level.gentities[iVar7].r.currentOrigin.v[0] -
+            fVar18 = level.gentities[iVar7].r.currentOrigin.v[0] -
                      *(float *)((longlong)afStack_d0 + lVar5);
-            fVar24 = level.gentities[iVar7].r.currentOrigin.v[1] -
+            fVar23 = level.gentities[iVar7].r.currentOrigin.v[1] -
                      *(float *)((longlong)afStack_d0 + lVar5 + 4);
-            auVar23 = vpcmpeqd_avx(ZEXT116(local_117[lVar10 + 2]),ZEXT416(0));
-            auVar23 = vblendvps_avx(auVar16,ZEXT416((uint)(level.gentities[iVar7].r.currentOrigin.v
+            auVar22 = vpcmpeqd_avx(ZEXT116(local_117[lVar10 + 2]),ZEXT416(0));
+            auVar22 = vblendvps_avx(auVar15,ZEXT416((uint)(level.gentities[iVar7].r.currentOrigin.v
                                                            [2] - *(float *)((longlong)afStack_d0 +
-                                                                           lVar5 + 8))),auVar23);
-            fVar25 = auVar23._0_4_;
-            fVar18 = fVar24 * fVar24 + fVar19 * fVar19 + fVar25 * fVar25;
-            fVar19 = fVar24 * *(float *)((longlong)afStack_e0 + lVar5 + 4) +
-                     fVar19 * *(float *)((longlong)afStack_e0 + lVar5) +
-                     fVar25 * *(float *)((longlong)afStack_d0 + lVar5 + -8);
-            auVar22 = ZEXT416((uint)fVar18);
-            auVar23 = auVar16;
-            if ((fVar19 < fVar27) && (fVar20 < fVar18)) {
-              auVar23 = vminss_avx(auVar22,auVar21);
+                                                                           lVar5 + 8))),auVar22);
+            fVar24 = auVar22._0_4_;
+            fVar17 = fVar23 * fVar23 + fVar18 * fVar18 + fVar24 * fVar24;
+            fVar18 = fVar23 * *(float *)((longlong)afStack_e0 + lVar5 + 4) +
+                     fVar18 * *(float *)((longlong)afStack_e0 + lVar5) +
+                     fVar24 * *(float *)((longlong)afStack_d0 + lVar5 + -8);
+            auVar21 = ZEXT416((uint)fVar17);
+            auVar22 = auVar15;
+            if ((fVar18 < fVar26) && (fVar19 < fVar17)) {
+              auVar22 = vminss_avx(auVar21,auVar20);
             }
-            auVar21 = auVar16;
-            if ((fVar19 * fVar19 <= fVar18 * 0.5) && (fVar17 < fVar18)) {
-              auVar21 = vminss_avx(auVar22,auVar30);
+            auVar20 = auVar15;
+            if ((fVar18 * fVar18 <= fVar17 * 0.5) && (fVar16 < fVar17)) {
+              auVar20 = vminss_avx(auVar21,auVar29);
             }
-            auVar30 = auVar16;
-            if (fVar33 < fVar18) {
-              auVar30 = vminss_avx(auVar22,auVar31);
+            auVar29 = auVar15;
+            if (fVar32 < fVar17) {
+              auVar29 = vminss_avx(auVar21,auVar30);
             }
-            fVar19 = level.gentities[iVar7].r.currentOrigin.v[0] -
+            fVar18 = level.gentities[iVar7].r.currentOrigin.v[0] -
                      *(float *)((longlong)afStack_d0 + lVar5 + 0xc);
-            fVar24 = level.gentities[iVar7].r.currentOrigin.v[1] -
+            fVar23 = level.gentities[iVar7].r.currentOrigin.v[1] -
                      *(float *)((longlong)afStack_d0 + lVar5 + 0x10);
-            auVar31 = vpcmpeqd_avx(ZEXT116(*(byte *)((longlong)&local_114 + lVar10)),ZEXT416(0));
-            auVar31 = vblendvps_avx(auVar16,ZEXT416((uint)(level.gentities[iVar7].r.currentOrigin.v
+            auVar30 = vpcmpeqd_avx(ZEXT116(*(byte *)((longlong)&local_114 + lVar10)),ZEXT416(0));
+            auVar30 = vblendvps_avx(auVar15,ZEXT416((uint)(level.gentities[iVar7].r.currentOrigin.v
                                                            [2] - *(float *)((longlong)afStack_d0 +
-                                                                           lVar5 + 0x14))),auVar31);
-            fVar25 = auVar31._0_4_;
-            fVar18 = fVar24 * fVar24 + fVar19 * fVar19 + fVar25 * fVar25;
-            fVar19 = fVar24 * *(float *)((longlong)afStack_d0 + lVar5) +
-                     fVar19 * *(float *)((longlong)afStack_d0 + lVar5 + -4) +
-                     fVar25 * *(float *)((longlong)afStack_d0 + lVar5 + 4);
-            auVar22 = ZEXT416((uint)fVar18);
-            auVar31 = auVar16;
-            if ((fVar19 < fVar27) && (fVar20 < fVar18)) {
-              auVar31 = vminss_avx(auVar22,auVar23);
+                                                                           lVar5 + 0x14))),auVar30);
+            fVar24 = auVar30._0_4_;
+            fVar17 = fVar23 * fVar23 + fVar18 * fVar18 + fVar24 * fVar24;
+            fVar18 = fVar23 * *(float *)((longlong)afStack_d0 + lVar5) +
+                     fVar18 * *(float *)((longlong)afStack_d0 + lVar5 + -4) +
+                     fVar24 * *(float *)((longlong)afStack_d0 + lVar5 + 4);
+            auVar21 = ZEXT416((uint)fVar17);
+            auVar30 = auVar15;
+            if ((fVar18 < fVar26) && (fVar19 < fVar17)) {
+              auVar30 = vminss_avx(auVar21,auVar22);
             }
-            auVar29 = ZEXT1664(auVar31);
-            auVar31 = auVar16;
-            if ((fVar19 * fVar19 <= fVar18 * 0.5) && (fVar17 < fVar18)) {
-              auVar31 = vminss_avx(auVar22,auVar21);
+            auVar28 = ZEXT1664(auVar30);
+            auVar30 = auVar15;
+            if ((fVar18 * fVar18 <= fVar17 * 0.5) && (fVar16 < fVar17)) {
+              auVar30 = vminss_avx(auVar21,auVar20);
             }
-            auVar26 = ZEXT1664(auVar31);
-            auVar21 = auVar16;
-            if (fVar33 < fVar18) {
-              auVar21 = vminss_avx(auVar22,auVar30);
+            auVar25 = ZEXT1664(auVar30);
+            auVar20 = auVar15;
+            if (fVar32 < fVar17) {
+              auVar20 = vminss_avx(auVar21,auVar29);
             }
-            auVar32 = ZEXT1664(auVar21);
+            auVar31 = ZEXT1664(auVar20);
             lVar10 = lVar10 + 4;
             lVar5 = lVar5 + 0x30;
             uVar6 = uVar6 - 1;
-            fVar33 = local_100;
-            fVar18 = local_fc;
-            fVar19 = local_108;
+            fVar32 = local_100;
+            fVar17 = local_fc;
+            fVar18 = local_108;
           } while (uVar6 != 0);
         }
-        auVar31 = auVar32._0_16_;
-        auVar21 = auVar26._0_16_;
-        auVar30 = auVar29._0_16_;
+        auVar30 = auVar31._0_16_;
+        auVar20 = auVar25._0_16_;
+        auVar29 = auVar28._0_16_;
         if (iVar11 < level.maxclients) {
-          pbVar15 = local_117 + lVar10;
+          pbVar14 = local_117 + lVar10;
           lVar10 = lVar10 * 0xc;
           uVar6 = (ulonglong)(uint)(level.maxclients - iVar11);
           do {
-            fVar18 = level.gentities[iVar7].r.currentOrigin.v[0] - *(float *)(auStack_e8 + lVar10);
-            fVar19 = level.gentities[iVar7].r.currentOrigin.v[1] -
+            fVar17 = level.gentities[iVar7].r.currentOrigin.v[0] - *(float *)(auStack_e8 + lVar10);
+            fVar18 = level.gentities[iVar7].r.currentOrigin.v[1] -
                      *(float *)(auStack_e8 + lVar10 + 4);
-            auVar30 = vpcmpeqd_avx(ZEXT116(*pbVar15),ZEXT416(0));
-            auVar30 = vblendvps_avx(auVar16,ZEXT416((uint)(level.gentities[iVar7].r.currentOrigin.v
+            auVar29 = vpcmpeqd_avx(ZEXT116(*pbVar14),ZEXT416(0));
+            auVar29 = vblendvps_avx(auVar15,ZEXT416((uint)(level.gentities[iVar7].r.currentOrigin.v
                                                            [2] - *(float *)((longlong)afStack_e0 +
-                                                                           lVar10))),auVar30);
-            fVar24 = auVar30._0_4_;
-            fVar33 = fVar18 * fVar18 + fVar19 * fVar19 + fVar24 * fVar24;
-            fVar18 = fVar19 * *(float *)((longlong)local_f4 + lVar10) +
-                     fVar18 * *(float *)(local_f8 + lVar10) +
-                     fVar24 * *(float *)((longlong)local_f4 + lVar10 + 4);
-            auVar23 = ZEXT416((uint)fVar33);
-            auVar30 = auVar16;
-            if ((fVar18 < fVar27) && (fVar20 < fVar33)) {
-              auVar30 = vminss_avx(auVar23,auVar29._0_16_);
+                                                                           lVar10))),auVar29);
+            fVar23 = auVar29._0_4_;
+            fVar32 = fVar17 * fVar17 + fVar18 * fVar18 + fVar23 * fVar23;
+            fVar17 = fVar18 * *(float *)((longlong)local_f4 + lVar10) +
+                     fVar17 * *(float *)(local_f8 + lVar10) +
+                     fVar23 * *(float *)((longlong)local_f4 + lVar10 + 4);
+            auVar22 = ZEXT416((uint)fVar32);
+            auVar29 = auVar15;
+            if ((fVar17 < fVar26) && (fVar19 < fVar32)) {
+              auVar29 = vminss_avx(auVar22,auVar28._0_16_);
             }
-            auVar29 = ZEXT1664(auVar30);
-            auVar21 = auVar16;
-            if ((fVar18 * fVar18 <= fVar33 * 0.5) && (fVar17 < fVar33)) {
-              auVar21 = vminss_avx(auVar23,auVar26._0_16_);
+            auVar28 = ZEXT1664(auVar29);
+            auVar20 = auVar15;
+            if ((fVar17 * fVar17 <= fVar32 * 0.5) && (fVar16 < fVar32)) {
+              auVar20 = vminss_avx(auVar22,auVar25._0_16_);
             }
-            auVar26 = ZEXT1664(auVar21);
-            auVar31 = auVar16;
-            if (local_110 < fVar33) {
-              auVar31 = vminss_avx(auVar23,auVar32._0_16_);
+            auVar25 = ZEXT1664(auVar20);
+            auVar30 = auVar15;
+            if (local_110 < fVar32) {
+              auVar30 = vminss_avx(auVar22,auVar31._0_16_);
             }
-            auVar32 = ZEXT1664(auVar31);
-            pbVar15 = pbVar15 + 1;
+            auVar31 = ZEXT1664(auVar30);
+            pbVar14 = pbVar14 + 1;
             lVar10 = lVar10 + 0xc;
             uVar6 = uVar6 - 1;
           } while (uVar6 != 0);
-          auVar34 = ZEXT464((uint)local_110);
+          auVar33 = ZEXT464((uint)local_110);
         }
-        if (auVar30._0_4_ != fVar27) {
+        if (auVar29._0_4_ != fVar26) {
           uVar4 = uVar13;
         }
-        auVar23 = vcmpss_avx(auVar30,auVar16,4);
-        auVar30 = vblendvps_avx(auVar36._0_16_,auVar30,auVar23);
-        auVar36 = ZEXT1664(auVar30);
-        if (auVar21._0_4_ != fVar27) {
+        auVar22 = vcmpss_avx(auVar29,auVar15,4);
+        auVar29 = vblendvps_avx(auVar35._0_16_,auVar29,auVar22);
+        auVar35 = ZEXT1664(auVar29);
+        if (auVar20._0_4_ != fVar26) {
           local_104 = iVar12;
         }
-        auVar16 = vcmpss_avx(auVar21,auVar16,4);
-        auVar16 = vblendvps_avx(auVar35._0_16_,auVar21,auVar16);
-        auVar35 = ZEXT1664(auVar16);
-        local_108 = (float)auVar16._0_4_;
-        if (auVar31._0_4_ != fVar27) {
+        auVar15 = vcmpss_avx(auVar20,auVar15,4);
+        auVar15 = vblendvps_avx(auVar34._0_16_,auVar20,auVar15);
+        auVar34 = ZEXT1664(auVar15);
+        local_108 = (float)auVar15._0_4_;
+        if (auVar30._0_4_ != fVar26) {
           local_10c = iVar12;
-          local_110 = auVar31._0_4_;
-          auVar34 = ZEXT1664(auVar31);
+          local_110 = auVar30._0_4_;
+          auVar33 = ZEXT1664(auVar30);
         }
       }
       uVar13 = (ulonglong)(iVar12 + 1U);
@@ -558,7 +557,7 @@ int __cdecl G_GetFreeActorCorpseIndex(bool param_1)
     } while ((int)(iVar12 + 1U) < level.actorCorpseCount);
     if (bVar1) {
       iVar7 = (int)uVar4;
-      if ((auVar36._0_4_ == -1.0) && (iVar7 = local_104, auVar35._0_4_ == -1.0)) {
+      if ((auVar35._0_4_ == -1.0) && (iVar7 = local_104, auVar34._0_4_ == -1.0)) {
         iVar7 = local_10c;
       }
       G_FreeEntity(level.gentities + pGVar3->actorCorpseInfo[iVar7].entnum);
@@ -566,7 +565,7 @@ int __cdecl G_GetFreeActorCorpseIndex(bool param_1)
       return iVar7;
     }
   }
-  if ((param_1) && (level.actorCorpseCount != 0)) {
+  if ((reuse) && (level.actorCorpseCount != 0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_corpse.cpp",0xe0,
                        ASSERT_TYPE_ASSERT,"(!reuse || !level.actorCorpseCount)","%s");
@@ -627,17 +626,17 @@ void __cdecl G_RemoveExpiredActorCorpses(void)
   ulonglong uVar9;
   ulonglong uVar10;
   ulonglong uVar11;
-  int iVar12;
-  ulonglong uVar13;
-  int *piVar14;
-  ulonglong uVar15;
-  uint uVar16;
+  int skipEntity0;
+  ulonglong uVar12;
+  int *piVar13;
+  ulonglong uVar14;
+  uint uVar15;
   undefined8 unaff_XMM6_Qa;
   undefined8 unaff_XMM6_Qb;
-  float fVar17;
+  float fVar16;
   undefined8 unaff_XMM7_Qa;
   undefined8 unaff_XMM7_Qb;
-  float fVar18;
+  float fVar17;
   undefined8 unaff_XMM8_Qa;
   undefined8 unaff_XMM8_Qb;
   undefined1 auStackY_c8 [32];
@@ -653,9 +652,9 @@ void __cdecl G_RemoveExpiredActorCorpses(void)
   undefined8 uStack_30;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_c8;
-  uVar15 = 0;
-  uVar9 = uVar15;
-  uVar6 = uVar15;
+  uVar14 = 0;
+  uVar9 = uVar14;
+  uVar6 = uVar14;
   if (0 < level.maxclients) {
     do {
       pgVar7 = (gentity_s *)((longlong)(&(g_entities->s).lerp.eFlags + -3) + uVar6);
@@ -679,45 +678,45 @@ void __cdecl G_RemoveExpiredActorCorpses(void)
   if (0 < level.actorCorpseCount) {
     local_38 = unaff_XMM6_Qa;
     uStack_30 = unaff_XMM6_Qb;
-    piVar14 = &pGVar5->actorCorpseInfo[0].entnum;
+    piVar13 = &pGVar5->actorCorpseInfo[0].entnum;
     local_48 = unaff_XMM7_Qa;
     uStack_40 = unaff_XMM7_Qb;
     local_58 = unaff_XMM8_Qa;
     uStack_50 = unaff_XMM8_Qb;
-    fVar18 = 4096.0;
-    fVar17 = 0.0;
-    uVar9 = uVar15;
+    fVar17 = 4096.0;
+    fVar16 = 0.0;
+    uVar9 = uVar14;
     do {
-      if (-1 < *piVar14) {
-        pgVar7 = level.gentities + *piVar14;
+      if (-1 < *piVar13) {
+        pgVar7 = level.gentities + *piVar13;
         iVar8 = (pgVar7->c).item[0].clipAmmoCount[1];
         if ((iVar8 != 0) && (iVar8 <= level.time)) {
           uVar10 = 1;
-          uVar6 = uVar15;
-          uVar13 = uVar15;
+          uVar6 = uVar14;
+          uVar12 = uVar14;
           iVar8 = level.maxclients;
           if (0 < level.maxclients) {
             do {
               fVar1 = (pgVar7->r).currentOrigin.v[0] - *(float *)(auStack_88 + uVar6);
               fVar2 = (pgVar7->r).currentOrigin.v[1] - *(float *)(auStack_88 + uVar6 + 4);
               fVar3 = (pgVar7->r).currentOrigin.v[2] - *(float *)((longlong)afStack_80 + uVar6);
-              iVar12 = (int)uVar13;
-              uVar11 = uVar15;
-              if (((fVar18 <= fVar2 * fVar2 + fVar1 * fVar1 + fVar3 * fVar3) &&
+              skipEntity0 = (int)uVar12;
+              uVar11 = uVar14;
+              if (((fVar17 <= fVar2 * fVar2 + fVar1 * fVar1 + fVar3 * fVar3) &&
                   (uVar11 = uVar10,
-                  fVar17 < fVar2 * *(float *)(auStack_78 + uVar6 + 4) +
+                  fVar16 < fVar2 * *(float *)(auStack_78 + uVar6 + 4) +
                            fVar1 * *(float *)(auStack_78 + uVar6))) &&
                  (iVar4 = PhysicsQuery_LegacySightTrace
                                     (PHYSICS_WORLD_ID_FIRST,
-                                     (vec3_t *)(auStack_88 + (longlong)iVar12 * 0xc),
-                                     &(pgVar7->r).currentOrigin,&bounds_origin,iVar12,0x7ff,0x801),
-                 iVar8 = level.maxclients, iVar4 == 0)) {
+                                     (vec3_t *)(auStack_88 + (longlong)skipEntity0 * 0xc),
+                                     &(pgVar7->r).currentOrigin,&bounds_origin,skipEntity0,0x7ff,
+                                     0x801), iVar8 = level.maxclients, iVar4 == 0)) {
                 uVar11 = 0;
               }
               uVar6 = uVar6 + 0xc;
               uVar10 = uVar11;
-              uVar13 = (ulonglong)(iVar12 + 1U);
-            } while ((int)(iVar12 + 1U) < iVar8);
+              uVar12 = (ulonglong)(skipEntity0 + 1U);
+            } while ((int)(skipEntity0 + 1U) < iVar8);
             if ((int)uVar11 == 0) {
               (pgVar7->c).item[0].clipAmmoCount[1] = level.time + 500;
               goto LAB_140dc0e84;
@@ -732,10 +731,10 @@ void __cdecl G_RemoveExpiredActorCorpses(void)
         }
       }
 LAB_140dc0e84:
-      uVar16 = (int)uVar9 + 1;
-      uVar9 = (ulonglong)uVar16;
-      piVar14 = piVar14 + 0xc;
-    } while ((int)uVar16 < level.actorCorpseCount);
+      uVar15 = (int)uVar9 + 1;
+      uVar9 = (ulonglong)uVar15;
+      piVar13 = piVar13 + 0xc;
+    } while ((int)uVar15 < level.actorCorpseCount);
   }
   return;
 }
@@ -774,7 +773,7 @@ LAB_140dc0e84:
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl G_RemoveActorCorpses(int param_1)
+void __cdecl G_RemoveActorCorpses(int allowedCorpseCount)
 
 {
   GameScriptDataSP *pGVar1;
@@ -782,7 +781,7 @@ void __cdecl G_RemoveActorCorpses(int param_1)
   int *piVar3;
   int iVar4;
   
-  if (0x1c < (uint)param_1) {
+  if (0x1c < (uint)allowedCorpseCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_corpse.cpp",0x144,
                        ASSERT_TYPE_ASSERT,
@@ -790,9 +789,9 @@ void __cdecl G_RemoveActorCorpses(int param_1)
                        "( allowedCorpseCount ) = %i");
   }
   pGVar1 = GameScriptDataSP::GetGameScriptDataSP();
-  if (param_1 < level.actorCorpseCount) {
-    piVar3 = &pGVar1->actorCorpseInfo[param_1].entnum;
-    iVar2 = param_1;
+  if (allowedCorpseCount < level.actorCorpseCount) {
+    piVar3 = &pGVar1->actorCorpseInfo[allowedCorpseCount].entnum;
+    iVar2 = allowedCorpseCount;
     iVar4 = level.actorCorpseCount;
     do {
       if (-1 < *piVar3) {
@@ -809,7 +808,7 @@ void __cdecl G_RemoveActorCorpses(int param_1)
       piVar3 = piVar3 + 0xc;
     } while (iVar2 < iVar4);
   }
-  level.actorCorpseCount = param_1;
+  level.actorCorpseCount = allowedCorpseCount;
   return;
 }
 
@@ -957,7 +956,7 @@ void __cdecl G_UpdateActorCorpses(void)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-int __cdecl G_PruneCorpsesSortCmp(void *param_1,void *param_2)
+int __cdecl G_PruneCorpsesSortCmp(void *a,void *b)
 
 {
   int iVar1;
@@ -971,8 +970,8 @@ int __cdecl G_PruneCorpsesSortCmp(void *param_1,void *param_2)
   uint uVar9;
   GameScriptDataSP *pGVar10;
   
-  iVar1 = *(int *)param_1;
-  iVar2 = *(int *)param_2;
+  iVar1 = *(int *)a;
+  iVar2 = *(int *)b;
   pGVar10 = GameScriptDataSP::GetGameScriptDataSP();
   if ((uint)level.num_entities <= (uint)pGVar10->actorCorpseInfo[iVar1].entnum) {
                     /* WARNING: Subroutine does not return */
@@ -1029,17 +1028,17 @@ int __cdecl G_PruneCorpsesSortCmp(void *param_1,void *param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl ActorCorpse_Free(gentity_s *param_1)
+void __cdecl ActorCorpse_Free(gentity_s *ent)
 
 {
   int *piVar1;
   int iVar2;
   GameScriptDataSP *pGVar3;
   
-  iVar2 = G_GetActorCorpseIndex(param_1);
+  iVar2 = G_GetActorCorpseIndex(ent);
   pGVar3 = GameScriptDataSP::GetGameScriptDataSP();
   piVar1 = &pGVar3->actorCorpseInfo[iVar2].entnum;
-  if (*piVar1 != (int)(param_1->s).number) {
+  if (*piVar1 != (int)(ent->s).number) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_corpse.cpp",0x19c,
                        ASSERT_TYPE_ASSERT,
@@ -1081,18 +1080,18 @@ void __cdecl ActorCorpse_Free(gentity_s *param_1)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl Actor_CorpseThink(gentity_s *param_1)
+void __cdecl Actor_CorpseThink(gentity_s *self)
 
 {
   uint *puVar1;
   ulonglong *puVar2;
   undefined8 uVar3;
   bool bVar4;
-  ThreadContext TVar5;
-  void *pvVar6;
+  ThreadContext threadContext;
+  void *pvVar5;
   
-  pvVar6 = Sys_GetValue(0);
-  puVar1 = (uint *)((longlong)pvVar6 + 0x2fe0);
+  pvVar5 = Sys_GetValue(0);
+  puVar1 = (uint *)((longlong)pvVar5 + 0x2fe0);
   if (2 < *puVar1 + 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",0x5f,
@@ -1112,8 +1111,8 @@ void __cdecl Actor_CorpseThink(gentity_s *param_1)
                        "p->write.nesting doesn\'t index ARRAY_COUNT( p->write.start )\n\t%i not in [0, %i)"
                       );
   }
-  puVar2 = (ulonglong *)((longlong)pvVar6 + 0x828);
-  if (*puVar2 < (longlong)pvVar6 + 0x28U) {
+  puVar2 = (ulonglong *)((longlong)pvVar5 + 0x828);
+  if (*puVar2 < (longlong)pvVar5 + 0x28U) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",99,
                        ASSERT_TYPE_ASSERT,"( prof_stack->prof_ppStack >= prof_stack->prof_pStack )",
@@ -1127,31 +1126,31 @@ void __cdecl Actor_CorpseThink(gentity_s *param_1)
                        "( prof_stack->prof_ppStack < prof_stack->prof_pStack + 256 )","%s");
   }
   *(uint **)*puVar2 = puVar1;
-  if (*puVar2 <= (longlong)pvVar6 + 0x28U) {
+  if (*puVar2 <= (longlong)pvVar5 + 0x28U) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",0x67,
                        ASSERT_TYPE_ASSERT,"( prof_stack->prof_ppStack > prof_stack->prof_pStack )",
                        "%s");
   }
   uVar3 = rdtsc();
-  *(int *)((longlong)pvVar6 + (longlong)(int)*puVar1 * 4 + 0x2fe8) = (int)uVar3;
+  *(int *)((longlong)pvVar5 + (longlong)(int)*puVar1 * 4 + 0x2fe8) = (int)uVar3;
   bVar4 = Sys_HasValidCurrentThreadContext();
   if (bVar4) {
-    TVar5 = Sys_GetCurrentThreadContext();
+    threadContext = Sys_GetCurrentThreadContext();
   }
   else {
-    TVar5 = THREAD_CONTEXT_COUNT;
+    threadContext = THREAD_CONTEXT_COUNT;
   }
-  CPUTimelineProfiler::BeginSample(&g_cpuProfiler,TVar5,0xfe,(char *)0x0,0);
+  CPUTimelineProfiler::BeginSample(&g_cpuProfiler,threadContext,0xfe,(char *)0x0,0);
   if (level.frameDuration == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_level_locals.h",0x15d,
                        ASSERT_TYPE_ASSERT,"(level.frameDuration)",
                        "%s\n\tAccessing frame duration before it\'s been set");
   }
-  param_1->nextthink = level.frameDuration + level.time;
-  if (param_1->tagInfo != (EntityTagInfo *)0x0) {
-    if (0x1b < *(int *)&(param_1->s).lerp.pos) {
+  self->nextthink = level.frameDuration + level.time;
+  if (self->tagInfo != (EntityTagInfo *)0x0) {
+    if (0x1b < *(int *)&(self->s).lerp.pos) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_corpse.cpp",0x1ae,
                          ASSERT_TYPE_ASSERT,
@@ -1160,7 +1159,7 @@ void __cdecl Actor_CorpseThink(gentity_s *param_1)
                          "%s\n\tLinked ragdoll - will interrupt ragdoll state and bolt a corpse onto an object :("
                         );
     }
-    G_GeneralLink(param_1);
+    G_GeneralLink(self);
   }
   Profile_EndInternal((double *)0x0);
   return;
@@ -1207,19 +1206,19 @@ void __cdecl Actor_CorpseThink(gentity_s *param_1)
 
 float __cdecl
 Actor_SetBodyPlantAngle
-          (int param_1,int param_2,vec3_t *param_3,vec3_t *param_4,vec3_t *param_5,float *param_6,
-          int param_7,vec3_t *param_8)
+          (int entNum,int clipMask,vec3_t *origin,vec3_t *center,vec3_t *dir,float *angleOut,
+          int movingPlatform,vec3_t *up)
 
 {
   float fVar1;
   dvar_t *pdVar2;
-  gentity_s *pgVar3;
-  float fVar4;
+  gentity_s *ent;
+  float fVar3;
+  undefined1 auVar4 [16];
   undefined1 auVar5 [16];
-  undefined1 auVar6 [16];
+  float fVar6;
   float fVar7;
   float fVar8;
-  float fVar9;
   undefined1 auStackY_1a8 [32];
   vec3_t local_168;
   vec3_t local_158;
@@ -1232,95 +1231,95 @@ Actor_SetBodyPlantAngle
   
   local_98 = __security_cookie ^ (ulonglong)auStackY_1a8;
   Sys_ProfBeginNamedEvent(0xffff0000,"Actor_SetBodyPlantAngle");
-  local_168.v[0] = param_3->v[0];
-  local_168.v[1] = param_3->v[1];
-  fVar4 = 30.0;
+  local_168.v[0] = origin->v[0];
+  local_168.v[1] = origin->v[1];
+  fVar3 = 30.0;
   local_118._16_4_ = 4.0;
   local_118._20_4_ = 4.0;
   local_118._0_8_ = 0;
   local_118._8_8_ = 0x4080000040800000;
-  if (param_7 == 0) {
-    local_168.v[2] = param_3->v[2] + 30.0;
+  if (movingPlatform == 0) {
+    local_168.v[2] = origin->v[2] + 30.0;
   }
   else {
-    local_168.v[0] = param_8->v[0] * 30.0 + local_168.v[0];
-    local_168.v[1] = param_8->v[1] * 30.0 + local_168.v[1];
-    local_168.v[2] = param_8->v[2] * 30.0 + param_3->v[2];
+    local_168.v[0] = up->v[0] * 30.0 + local_168.v[0];
+    local_168.v[1] = up->v[1] * 30.0 + local_168.v[1];
+    local_168.v[2] = up->v[2] * 30.0 + origin->v[2];
   }
-  fVar8 = 10.8;
-  local_158.v[0] = param_5->v[0] * 10.8 + local_168.v[0];
-  local_158.v[1] = param_5->v[1] * 10.8 + local_168.v[1];
-  local_158.v[2] = param_5->v[2] * 10.8 + local_168.v[2];
-  G_Main_TraceCapsule(&local_f8,&local_168,&local_158,(Bounds *)local_118,param_1,param_2);
-  fVar9 = 0.0;
+  fVar7 = 10.8;
+  local_158.v[0] = dir->v[0] * 10.8 + local_168.v[0];
+  local_158.v[1] = dir->v[1] * 10.8 + local_168.v[1];
+  local_158.v[2] = dir->v[2] * 10.8 + local_168.v[2];
+  G_Main_TraceCapsule(&local_f8,&local_168,&local_158,(Bounds *)local_118,entNum,clipMask);
+  fVar8 = 0.0;
   if (local_f8.fraction == 0.0) {
-    *param_6 = 0.0;
+    *angleOut = 0.0;
     Sys_ProfEndNamedEvent();
-    fVar4 = param_4->v[2];
+    fVar3 = center->v[2];
   }
   else {
     local_168.v[0] = (local_158.v[0] - local_168.v[0]) * local_f8.fraction + local_168.v[0];
     local_168.v[1] = (local_158.v[1] - local_168.v[1]) * local_f8.fraction + local_168.v[1];
     local_168.v[2] = (local_158.v[2] - local_168.v[2]) * local_f8.fraction + local_168.v[2];
-    fVar7 = 60.0;
-    if (param_7 == 0) {
-      local_158.v[2] = param_3->v[2] - fVar4;
+    fVar6 = 60.0;
+    if (movingPlatform == 0) {
+      local_158.v[2] = origin->v[2] - fVar3;
       local_158.v[0] = local_168.v[0];
       local_158.v[1] = local_168.v[1];
     }
     else {
-      local_158.v[0] = local_168.v[0] - param_8->v[0] * 60.0;
-      local_158.v[1] = local_168.v[1] - param_8->v[1] * 60.0;
-      local_158.v[2] = local_168.v[2] - param_8->v[2] * 60.0;
+      local_158.v[0] = local_168.v[0] - up->v[0] * 60.0;
+      local_158.v[1] = local_168.v[1] - up->v[1] * 60.0;
+      local_158.v[2] = local_168.v[2] - up->v[2] * 60.0;
     }
-    G_Main_TraceCapsule(&local_f8,&local_168,&local_158,(Bounds *)local_118,param_1,param_2);
+    G_Main_TraceCapsule(&local_f8,&local_168,&local_158,(Bounds *)local_118,entNum,clipMask);
     if ((local_f8.startsolid != false) || (1.0 <= local_f8.fraction)) {
-      local_148.v[0] = param_4->v[0];
-      local_148.v[1] = param_4->v[1];
-      local_148.v[2] = param_4->v[2];
+      local_148.v[0] = center->v[0];
+      local_148.v[1] = center->v[1];
+      local_148.v[2] = center->v[2];
     }
     else {
       local_148.v[0] = (local_158.v[0] - local_168.v[0]) * local_f8.fraction + local_168.v[0];
       local_148.v[1] = (local_158.v[1] - local_168.v[1]) * local_f8.fraction + local_168.v[1];
       local_148.v[2] = (local_158.v[2] - local_168.v[2]) * local_f8.fraction + local_168.v[2];
     }
-    local_168.v[0] = param_3->v[0];
-    local_168.v[1] = param_3->v[1];
-    fVar1 = fVar4;
-    if (param_7 != 0) {
-      local_168.v[0] = fVar4 * param_8->v[0] + local_168.v[0];
-      local_168.v[1] = fVar4 * param_8->v[1] + local_168.v[1];
-      fVar1 = fVar4 * param_8->v[2];
+    local_168.v[0] = origin->v[0];
+    local_168.v[1] = origin->v[1];
+    fVar1 = fVar3;
+    if (movingPlatform != 0) {
+      local_168.v[0] = fVar3 * up->v[0] + local_168.v[0];
+      local_168.v[1] = fVar3 * up->v[1] + local_168.v[1];
+      fVar1 = fVar3 * up->v[2];
     }
-    local_168.v[2] = fVar1 + param_3->v[2];
-    local_158.v[0] = local_168.v[0] - fVar8 * param_5->v[0];
-    local_158.v[1] = local_168.v[1] - fVar8 * param_5->v[1];
-    local_158.v[2] = local_168.v[2] - fVar8 * param_5->v[2];
-    G_Main_TraceCapsule(&local_f8,&local_168,&local_158,(Bounds *)local_118,param_1,param_2);
-    if (local_f8.fraction == fVar9) {
-      *param_6 = 0.0;
+    local_168.v[2] = fVar1 + origin->v[2];
+    local_158.v[0] = local_168.v[0] - fVar7 * dir->v[0];
+    local_158.v[1] = local_168.v[1] - fVar7 * dir->v[1];
+    local_158.v[2] = local_168.v[2] - fVar7 * dir->v[2];
+    G_Main_TraceCapsule(&local_f8,&local_168,&local_158,(Bounds *)local_118,entNum,clipMask);
+    if (local_f8.fraction == fVar8) {
+      *angleOut = 0.0;
       Sys_ProfEndNamedEvent();
-      fVar4 = param_4->v[2];
+      fVar3 = center->v[2];
     }
     else {
       local_168.v[0] = (local_158.v[0] - local_168.v[0]) * local_f8.fraction + local_168.v[0];
       local_168.v[1] = (local_158.v[1] - local_168.v[1]) * local_f8.fraction + local_168.v[1];
       local_168.v[2] = (local_158.v[2] - local_168.v[2]) * local_f8.fraction + local_168.v[2];
-      if (param_7 == 0) {
-        local_158.v[2] = param_3->v[2] - fVar4;
+      if (movingPlatform == 0) {
+        local_158.v[2] = origin->v[2] - fVar3;
         local_158.v[0] = local_168.v[0];
         local_158.v[1] = local_168.v[1];
       }
       else {
-        local_158.v[0] = local_168.v[0] - fVar7 * param_8->v[0];
-        local_158.v[1] = local_168.v[1] - fVar7 * param_8->v[1];
-        local_158.v[2] = local_168.v[2] - fVar7 * param_8->v[2];
+        local_158.v[0] = local_168.v[0] - fVar6 * up->v[0];
+        local_158.v[1] = local_168.v[1] - fVar6 * up->v[1];
+        local_158.v[2] = local_168.v[2] - fVar6 * up->v[2];
       }
-      G_Main_TraceCapsule(&local_f8,&local_168,&local_158,(Bounds *)local_118,param_1,param_2);
+      G_Main_TraceCapsule(&local_f8,&local_168,&local_158,(Bounds *)local_118,entNum,clipMask);
       if ((local_f8.startsolid != false) || (1.0 <= local_f8.fraction)) {
-        local_138.v[0] = param_4->v[0];
-        local_138.v[1] = param_4->v[1];
-        local_138.v[2] = param_4->v[2];
+        local_138.v[0] = center->v[0];
+        local_138.v[1] = center->v[1];
+        local_138.v[2] = center->v[2];
       }
       else {
         local_138.v[0] = (local_158.v[0] - local_168.v[0]) * local_f8.fraction + local_168.v[0];
@@ -1329,14 +1328,14 @@ Actor_SetBodyPlantAngle
       }
       if (((local_148.v[0] == local_138.v[0]) && (local_148.v[1] == local_138.v[1])) &&
          (local_148.v[2] == local_138.v[2])) {
-        if (0x7fd < (uint)param_1) {
+        if (0x7fd < (uint)entNum) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_corpse.cpp",0x218
                              ,ASSERT_TYPE_ASSERT,
                              "(unsigned)( entNum ) < (unsigned)( ENTITYNUM_ORDINARY_END )",
                              "entNum doesn\'t index ENTITYNUM_ORDINARY_END\n\t%i not in [0, %i)");
         }
-        if (0x7ff < (uint)param_1) {
+        if (0x7ff < (uint)entNum) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xcf,
                              ASSERT_TYPE_ASSERT,"(unsigned)( entityIndex ) < (unsigned)( ( 2048 ) )"
@@ -1347,41 +1346,40 @@ Actor_SetBodyPlantAngle
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd0,
                              ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
         }
-        if (g_entities[param_1].r.isInUse != g_entityIsInUse[param_1]) {
+        if (g_entities[entNum].r.isInUse != g_entityIsInUse[entNum]) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd1,
                              ASSERT_TYPE_ASSERT,
                              "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )"
                              ,"%s");
         }
-        if (g_entityIsInUse[param_1] == '\0') {
+        if (g_entityIsInUse[entNum] == '\0') {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_corpse.cpp",0x219
                              ,ASSERT_TYPE_ASSERT,"(G_IsEntityInUse( entNum ))","%s");
         }
-        pgVar3 = g_entities + param_1;
-        if ((param_7 != 0) && (5 < *(int *)&(pgVar3->s).lerp.pos - 0x17U)) {
-          G_EntUnlink(pgVar3);
-          G_SetOriginAndAngle(pgVar3,&(pgVar3->r).currentOrigin,&(pgVar3->r).currentAngles,true,true
-                             );
-          *(undefined4 *)&(pgVar3->s).lerp.pos = 6;
-          (pgVar3->s).lerp.pos.trTime = level.time;
+        ent = g_entities + entNum;
+        if ((movingPlatform != 0) && (5 < *(int *)&(ent->s).lerp.pos - 0x17U)) {
+          G_EntUnlink(ent);
+          G_SetOriginAndAngle(ent,&(ent->r).currentOrigin,&(ent->r).currentAngles,true,true);
+          *(undefined4 *)&(ent->s).lerp.pos = 6;
+          (ent->s).lerp.pos.trTime = level.time;
         }
       }
       else {
         local_128.v[0] = local_148.v[0] - local_138.v[0];
         local_128.v[2] = local_148.v[2] - local_138.v[2];
         local_128.v[1] = local_148.v[1] - local_138.v[1];
-        fVar4 = vectopitch(&local_128);
-        auVar6._4_8_ = SUB128(ZEXT812(0),4);
-        auVar6._0_4_ = fVar4 * 0.0027777778 + 0.5;
-        auVar6._12_4_ = 0;
-        auVar5._0_12_ = ZEXT412(0);
+        fVar3 = vectopitch(&local_128);
+        auVar5._4_8_ = SUB128(ZEXT812(0),4);
+        auVar5._0_4_ = fVar3 * 0.0027777778 + 0.5;
         auVar5._12_4_ = 0;
-        auVar5 = vroundss_avx(auVar5,auVar6,1);
-        fVar9 = (fVar4 * 0.0027777778 - auVar5._0_4_) * 360.0;
+        auVar4._0_12_ = ZEXT412(0);
+        auVar4._12_4_ = 0;
+        auVar4 = vroundss_avx(auVar4,auVar5,1);
+        fVar8 = (fVar3 * 0.0027777778 - auVar4._0_4_) * 360.0;
       }
-      *param_6 = fVar9;
+      *angleOut = fVar8;
       pdVar2 = DVARBOOL_ai_debugCorpsePlant;
       if (DVARBOOL_ai_debugCorpsePlant == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1391,14 +1389,14 @@ Actor_SetBodyPlantAngle
       }
       Dvar_CheckFrontendServerThread(DVARBOOL_ai_debugCorpsePlant);
       if ((pdVar2->current).enabled != false) {
-        G_DebugLine(&local_148,param_4,&colorWhite,0);
-        G_DebugLine(param_4,&local_138,&colorWhite,0);
+        G_DebugLine(&local_148,center,&colorWhite,0);
+        G_DebugLine(center,&local_138,&colorWhite,0);
       }
       Sys_ProfEndNamedEvent();
-      fVar4 = (local_148.v[2] + param_4->v[2] + local_138.v[2]) * 0.33333334;
+      fVar3 = (local_148.v[2] + center->v[2] + local_138.v[2]) * 0.33333334;
     }
   }
-  return fVar4;
+  return fVar3;
 }
 
 
@@ -1426,20 +1424,20 @@ Actor_SetBodyPlantAngle
 
 void __cdecl
 AIScriptedInterface::GetBodyPlantAngles
-          (int param_1,int param_2,vec3_t *param_3,float param_4,float *param_5,float *param_6,
-          float *param_7)
+          (int iEntNum,int iClipMask,vec3_t *vOrigin,float fYaw,float *pfPitch,float *pfRoll,
+          float *pfHeight)
 
 {
   undefined1 auVar1 [16];
   bool bVar2;
-  int iVar3;
-  uint uVar4;
-  gentity_s *pgVar5;
-  float fVar6;
-  float fVar7;
-  undefined1 auVar8 [64];
-  undefined1 auVar9 [64];
-  undefined4 uVar10;
+  int movingPlatform;
+  uint uVar3;
+  gentity_s *es;
+  float fVar4;
+  float fVar5;
+  undefined1 auVar6 [64];
+  undefined1 auVar7 [64];
+  undefined4 uVar8;
   undefined1 auStackY_138 [32];
   vec3_t local_f0;
   vec3_t local_e0;
@@ -1449,43 +1447,43 @@ AIScriptedInterface::GetBodyPlantAngles
   ulonglong local_a0;
   
   local_a0 = __security_cookie ^ (ulonglong)auStackY_138;
-  if (param_5 == (float *)0x0) {
+  if (pfPitch == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_corpse.cpp",0x24f,
                        ASSERT_TYPE_ASSERT,"(pfPitch)","%s");
   }
-  if (0x7fd < (uint)param_1) {
+  if (0x7fd < (uint)iEntNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_corpse.cpp",0x251,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( iEntNum ) < (unsigned)( ENTITYNUM_ORDINARY_END )",
                        "iEntNum doesn\'t index ENTITYNUM_ORDINARY_END\n\t%i not in [0, %i)");
   }
-  iVar3 = 0;
-  pgVar5 = g_entities + param_1;
-  bVar2 = BG_IsCorpseEntity(&pgVar5->s);
-  uVar10 = 1.0;
-  auVar9 = ZEXT1264(ZEXT812(0));
-  if ((bVar2) || (pgVar5->actor != (actor_s *)0x0)) {
-    bVar2 = BG_IsCorpseEntity(&pgVar5->s);
+  movingPlatform = 0;
+  es = g_entities + iEntNum;
+  bVar2 = BG_IsCorpseEntity(&es->s);
+  uVar8 = 1.0;
+  auVar7 = ZEXT1264(ZEXT812(0));
+  if ((bVar2) || (es->actor != (actor_s *)0x0)) {
+    bVar2 = BG_IsCorpseEntity(&es->s);
     if (bVar2) {
-      uVar4 = (uint)(pgVar5->s).groundEntityNum;
+      uVar3 = (uint)(es->s).groundEntityNum;
     }
     else {
-      uVar4 = (uint)*(ushort *)((longlong)&pgVar5->actor->_padding_ + 4);
+      uVar3 = (uint)*(ushort *)((longlong)&es->actor->_padding_ + 4);
     }
-    iVar3 = BGMovingPlatforms::IsMovingPlatform(uVar4);
-    if (iVar3 != 0) {
-      AngleVectors(&g_entities[(int)uVar4].r.currentAngles,(vec3_t *)0x0,(vec3_t *)0x0,&local_f0);
+    movingPlatform = BGMovingPlatforms::IsMovingPlatform(uVar3);
+    if (movingPlatform != 0) {
+      AngleVectors(&g_entities[(int)uVar3].r.currentAngles,(vec3_t *)0x0,(vec3_t *)0x0,&local_f0);
       goto LAB_140dc13a8;
     }
   }
-  local_f0.v[0] = (float)auVar9._0_4_;
+  local_f0.v[0] = (float)auVar7._0_4_;
   local_f0.v[1] = local_f0.v[0];
-  local_f0.v[2] = (float)uVar10;
+  local_f0.v[2] = (float)uVar8;
 LAB_140dc13a8:
-  YawVectors(param_4,&local_e0,&local_c0);
-  if (iVar3 != 0) {
+  YawVectors(fYaw,&local_e0,&local_c0);
+  if (movingPlatform != 0) {
     local_c0.v[0] = local_f0.v[2] * local_e0.v[1] - local_f0.v[1] * local_e0.v[2];
     local_c0.v[1] = local_f0.v[0] * local_e0.v[2] - local_f0.v[2] * local_e0.v[0];
     local_c0.v[2] = local_f0.v[1] * local_e0.v[0] - local_f0.v[0] * local_e0.v[1];
@@ -1493,39 +1491,40 @@ LAB_140dc13a8:
     local_e0.v[1] = local_f0.v[2] * local_c0.v[0] - local_f0.v[0] * local_c0.v[2];
     local_e0.v[2] = local_f0.v[0] * local_c0.v[1] - local_f0.v[1] * local_c0.v[0];
   }
-  fVar6 = Actor_SetBodyPlantAngle(param_1,param_2,param_3,param_3,&local_e0,param_5,iVar3,&local_f0)
-  ;
-  if (param_6 != (float *)0x0) {
-    if (30.0 <= ABS(*param_5)) {
-      *param_6 = 0.0;
+  fVar4 = Actor_SetBodyPlantAngle
+                    (iEntNum,iClipMask,vOrigin,vOrigin,&local_e0,pfPitch,movingPlatform,&local_f0);
+  if (pfRoll != (float *)0x0) {
+    if (30.0 <= ABS(*pfPitch)) {
+      *pfRoll = 0.0;
     }
     else {
-      fVar7 = Actor_SetBodyPlantAngle
-                        (param_1,param_2,param_3,param_3,&local_c0,param_6,iVar3,&local_f0);
-      fVar6 = (fVar7 + fVar6) * 0.5;
+      fVar5 = Actor_SetBodyPlantAngle
+                        (iEntNum,iClipMask,vOrigin,vOrigin,&local_c0,pfRoll,movingPlatform,&local_f0
+                        );
+      fVar4 = (fVar5 + fVar4) * 0.5;
     }
   }
-  if (param_7 != (float *)0x0) {
-    local_b0.v[2] = param_3->v[2];
-    fVar6 = fVar6 - local_b0.v[2];
-    auVar8 = ZEXT464((uint)fVar6);
-    if (fVar6 < auVar9._0_4_) {
-      local_b0.v[0] = param_3->v[0];
-      local_b0.v[1] = param_3->v[1];
+  if (pfHeight != (float *)0x0) {
+    local_b0.v[2] = vOrigin->v[2];
+    fVar4 = fVar4 - local_b0.v[2];
+    auVar6 = ZEXT464((uint)fVar4);
+    if (fVar4 < auVar7._0_4_) {
+      local_b0.v[0] = vOrigin->v[0];
+      local_b0.v[1] = vOrigin->v[1];
       local_d0.v[0] = local_b0.v[0];
       local_d0.v[1] = local_b0.v[1];
-      if (iVar3 != 0) {
-        uVar10 = local_f0.v[2];
+      if (movingPlatform != 0) {
+        uVar8 = local_f0.v[2];
         local_d0.v[0] = local_b0.v[0] - local_f0.v[0];
         local_d0.v[1] = local_b0.v[1] - local_f0.v[1];
       }
-      local_d0.v[2] = local_b0.v[2] - (float)uVar10;
-      uVar4 = G_Main_TraceCapsuleComplete(&local_b0,&local_d0,&actorBox,param_1,0x7ff,param_2);
-      auVar1 = vpcmpeqd_avx(ZEXT416(uVar4),ZEXT416(0));
-      auVar1 = vblendvps_avx(auVar9._0_16_,auVar8._0_16_,auVar1);
-      fVar6 = auVar1._0_4_;
+      local_d0.v[2] = local_b0.v[2] - (float)uVar8;
+      uVar3 = G_Main_TraceCapsuleComplete(&local_b0,&local_d0,&actorBox,iEntNum,0x7ff,iClipMask);
+      auVar1 = vpcmpeqd_avx(ZEXT416(uVar3),ZEXT416(0));
+      auVar1 = vblendvps_avx(auVar7._0_16_,auVar6._0_16_,auVar1);
+      fVar4 = auVar1._0_4_;
     }
-    *param_7 = fVar6;
+    *pfHeight = fVar4;
   }
   return;
 }
@@ -1769,7 +1768,7 @@ void __cdecl AIActorInterface::PruneLoadedCorpses(void)
     qsort(local_a8,_NumOfElements,4,G_PruneCorpsesSortCmp);
     if (6 < (longlong)_NumOfElements) {
       do {
-        if ((uint)level.num_entities <= (uint)pGVar3->actorCorpseInfo[local_a8[lVar4]].entnum) {
+        if ((uint)::level.num_entities <= (uint)pGVar3->actorCorpseInfo[local_a8[lVar4]].entnum) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_corpse.cpp",0x2cc
                              ,ASSERT_TYPE_ASSERT,
@@ -1785,7 +1784,7 @@ void __cdecl AIActorInterface::PruneLoadedCorpses(void)
                              ASSERT_TYPE_ASSERT,"( ms_gUtils )","%s");
         }
         (**(code **)(GUtils::ms_gUtils->_padding_ + 0x28))
-                  (GUtils::ms_gUtils,level.gentities + *piVar1);
+                  (GUtils::ms_gUtils,::level.gentities + *piVar1);
         lVar4 = lVar4 + 1;
         *piVar1 = -1;
       } while (lVar4 < (longlong)_NumOfElements);
@@ -1812,7 +1811,7 @@ void __cdecl AIActorInterface::PruneLoadedCorpses(void)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl AIActorInterface::OrientCorpseToGround(gentity_s *param_1,int param_2)
+void __cdecl AIActorInterface::OrientCorpseToGround(gentity_s *self,int bLerp)
 
 {
   undefined1 auVar1 [16];
@@ -1820,71 +1819,71 @@ void __cdecl AIActorInterface::OrientCorpseToGround(gentity_s *param_1,int param
   int iVar3;
   GameScriptDataSP *pGVar4;
   actor_prone_info_t *paVar5;
-  uint uVar6;
-  float fVar7;
+  uint iClipMask;
+  float fVar6;
+  undefined1 auVar7 [16];
   undefined1 auVar8 [16];
   undefined1 auVar9 [16];
-  undefined1 auVar10 [16];
-  float fVar11;
-  undefined1 auVar12 [16];
+  float fVar10;
+  undefined1 auVar11 [16];
   float local_res8 [4];
   float local_res18 [2];
   float local_res20 [2];
   
-  if (((param_1->s).eType - ET_ACTOR & 0xfffd) == 0) {
-    if ((param_1->s).eType == ET_ACTOR_CORPSE) {
+  if (((self->s).eType - ET_ACTOR & 0xfffd) == 0) {
+    if ((self->s).eType == ET_ACTOR_CORPSE) {
       pGVar4 = GameScriptDataSP::GetGameScriptDataSP();
-      iVar3 = G_GetActorCorpseIndex(param_1);
+      iVar3 = G_GetActorCorpseIndex(self);
       paVar5 = &pGVar4->actorCorpseInfo[iVar3].proneInfo;
     }
     else {
-      paVar5 = (actor_prone_info_t *)&param_1->actor->_padding_;
+      paVar5 = (actor_prone_info_t *)&self->actor->_padding_;
     }
     if ((paVar5->bCorpseOrientation != false) &&
-       (iVar3 = BG_IsRagdollTrajectory(&(param_1->s).lerp.pos), iVar3 == 0)) {
-      uVar6 = param_1->clipmask & 0xfdffbfff;
-      if (param_2 == 0) {
+       (iVar3 = BG_IsRagdollTrajectory(&(self->s).lerp.pos), iVar3 == 0)) {
+      iClipMask = self->clipmask & 0xfdffbfff;
+      if (bLerp == 0) {
         AIScriptedInterface::GetBodyPlantAngles
-                  ((int)(param_1->s).number,uVar6,&(param_1->r).currentOrigin,
-                   (param_1->r).currentAngles.v[1],&(paVar5->field6_0x10).fTorsoPitch,
+                  ((int)(self->s).number,iClipMask,&(self->r).currentOrigin,
+                   (self->r).currentAngles.v[1],&(paVar5->field6_0x10).fTorsoPitch,
                    &(paVar5->field7_0x14).fWaistPitch,&paVar5->fBodyHeight);
       }
       else {
-        fVar7 = G_Level_GetFrameDurationInSeconds();
-        fVar11 = fVar7 * 30.0;
-        fVar7 = fVar7 * 12.0;
+        fVar6 = G_Level_GetFrameDurationInSeconds();
+        fVar10 = fVar6 * 30.0;
+        fVar6 = fVar6 * 12.0;
         AIScriptedInterface::GetBodyPlantAngles
-                  ((int)(param_1->s).number,uVar6,&(param_1->r).currentOrigin,
-                   (param_1->r).currentAngles.v[1],local_res8,local_res18,local_res20);
+                  ((int)(self->s).number,iClipMask,&(self->r).currentOrigin,
+                   (self->r).currentAngles.v[1],local_res8,local_res18,local_res20);
         fVar2 = (local_res8[0] - (paVar5->field6_0x10).fTorsoPitch) * 0.0027777778;
-        auVar12._0_12_ = ZEXT812(0);
-        auVar12._12_4_ = 0;
-        auVar8 = vroundss_avx(auVar12,ZEXT416((uint)(fVar2 + 0.5)),1);
-        fVar2 = (fVar2 - auVar8._0_4_) * 360.0;
-        auVar8._0_12_ = ZEXT812(0);
-        auVar8._12_4_ = 0;
-        auVar9 = SUB6416(ZEXT464(0x3f800000),0);
-        auVar10 = SUB6416(ZEXT464(0xbf800000),0);
-        if (fVar11 < ABS(fVar2)) {
-          auVar1 = vcmpss_avx(auVar8,ZEXT416((uint)fVar2),2);
-          auVar1 = vblendvps_avx(auVar10,auVar9,auVar1);
-          local_res8[0] = auVar1._0_4_ * fVar11 + (paVar5->field6_0x10).fTorsoPitch;
+        auVar11._0_12_ = ZEXT812(0);
+        auVar11._12_4_ = 0;
+        auVar7 = vroundss_avx(auVar11,ZEXT416((uint)(fVar2 + 0.5)),1);
+        fVar2 = (fVar2 - auVar7._0_4_) * 360.0;
+        auVar7._0_12_ = ZEXT812(0);
+        auVar7._12_4_ = 0;
+        auVar8 = SUB6416(ZEXT464(0x3f800000),0);
+        auVar9 = SUB6416(ZEXT464(0xbf800000),0);
+        if (fVar10 < ABS(fVar2)) {
+          auVar1 = vcmpss_avx(auVar7,ZEXT416((uint)fVar2),2);
+          auVar1 = vblendvps_avx(auVar9,auVar8,auVar1);
+          local_res8[0] = auVar1._0_4_ * fVar10 + (paVar5->field6_0x10).fTorsoPitch;
         }
         (paVar5->field6_0x10).fTorsoPitch = local_res8[0];
         fVar2 = (local_res18[0] - (paVar5->field7_0x14).fWaistPitch) * 0.0027777778;
-        auVar12 = vroundss_avx(auVar12,ZEXT416((uint)(fVar2 + 0.5)),1);
-        fVar2 = (fVar2 - auVar12._0_4_) * 360.0;
-        if (fVar11 < ABS(fVar2)) {
-          auVar12 = vcmpss_avx(auVar8,ZEXT416((uint)fVar2),2);
-          auVar12 = vblendvps_avx(auVar10,auVar9,auVar12);
-          local_res18[0] = auVar12._0_4_ * fVar11 + (paVar5->field7_0x14).fWaistPitch;
+        auVar11 = vroundss_avx(auVar11,ZEXT416((uint)(fVar2 + 0.5)),1);
+        fVar2 = (fVar2 - auVar11._0_4_) * 360.0;
+        if (fVar10 < ABS(fVar2)) {
+          auVar11 = vcmpss_avx(auVar7,ZEXT416((uint)fVar2),2);
+          auVar11 = vblendvps_avx(auVar9,auVar8,auVar11);
+          local_res18[0] = auVar11._0_4_ * fVar10 + (paVar5->field7_0x14).fWaistPitch;
         }
-        fVar11 = local_res20[0] - paVar5->fBodyHeight;
+        fVar10 = local_res20[0] - paVar5->fBodyHeight;
         (paVar5->field7_0x14).fWaistPitch = local_res18[0];
-        if (fVar7 < ABS(fVar11)) {
-          auVar8 = vcmpss_avx(auVar8,ZEXT416((uint)fVar11),2);
-          auVar8 = vblendvps_avx(auVar10,auVar9,auVar8);
-          local_res20[0] = auVar8._0_4_ * fVar7 + paVar5->fBodyHeight;
+        if (fVar6 < ABS(fVar10)) {
+          auVar7 = vcmpss_avx(auVar7,ZEXT416((uint)fVar10),2);
+          auVar7 = vblendvps_avx(auVar9,auVar8,auVar7);
+          local_res20[0] = auVar7._0_4_ * fVar6 + paVar5->fBodyHeight;
         }
         paVar5->fBodyHeight = local_res20[0];
       }
@@ -1920,7 +1919,7 @@ void __cdecl AIActorInterface::OrientCorpseToGround(gentity_s *param_1,int param
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __thiscall AIScriptedInterface::OrientPitchToGround(AIScriptedInterface *this,int param_1)
+void __thiscall AIScriptedInterface::OrientPitchToGround(AIScriptedInterface *this,int bLerp)
 
 {
   uint uVar1;
@@ -1938,7 +1937,7 @@ void __thiscall AIScriptedInterface::OrientPitchToGround(AIScriptedInterface *th
     paVar2 = this->m_pAI;
     if ((paVar2->ProneInfo).orientPitch != false) {
       uVar1 = *(uint *)(psVar5 + 0xd4);
-      if (param_1 == 0) {
+      if (bLerp == 0) {
         GetBodyPlantAngles((int)*psVar5,uVar1 & 0xfdffbfff,(vec3_t *)(psVar5 + 0x98),
                            *(float *)(psVar5 + 0xa0),&(paVar2->ProneInfo).field6_0x10.fTorsoPitch,
                            (float *)0x0,&(paVar2->ProneInfo).fBodyHeight);
@@ -2040,12 +2039,12 @@ int __thiscall AIActorInterface::BecomeCorpse(AIActorInterface *this)
   int iVar16;
   int iVar17;
   int iVar18;
-  gentity_s *pgVar19;
+  gentity_s *ent;
   Ai_Asm *this_00;
-  GameScriptDataSP *pGVar20;
-  scrContext_t *psVar21;
+  GameScriptDataSP *pGVar19;
+  scrContext_t *scrContext;
   
-  pgVar19 = (gentity_s *)(**(code **)(this->_padding_ + 0x70))();
+  ent = (gentity_s *)(**(code **)(this->_padding_ + 0x70))();
   Sys_ProfBeginNamedEvent(0xffff0000,"Actor_BecomeCorpse");
   iVar16 = G_GetFreeActorCorpseIndex(true);
   if (iVar16 < 0) {
@@ -2053,7 +2052,7 @@ int __thiscall AIActorInterface::BecomeCorpse(AIActorInterface *this)
     return 0;
   }
   GetActorIndex(this->m_pAI);
-  iVar17 = BG_ActorIsProne((actor_prone_info_t *)&this->m_pAI->_padding_,level.time);
+  iVar17 = BG_ActorIsProne((actor_prone_info_t *)&this->m_pAI->_padding_,::level.time);
   paVar5 = this->m_pAI;
   uVar6 = *(undefined1 *)&paVar5->_padding_;
   uVar7 = *(undefined1 *)((longlong)&paVar5->_padding_ + 1);
@@ -2065,18 +2064,18 @@ int __thiscall AIActorInterface::BecomeCorpse(AIActorInterface *this)
   uVar13 = *(undefined4 *)&paVar5->_padding_;
   uVar14 = *(undefined4 *)((longlong)&paVar5->_padding_ + 4);
   if ((((iVar17 != 0) || (*(int *)((longlong)&paVar5->_padding_ + 4) == 9)) ||
-      (pgVar19->tagInfo != (EntityTagInfo *)0x0)) ||
+      (ent->tagInfo != (EntityTagInfo *)0x0)) ||
      (iVar17 = 1, *(char *)((longlong)&paVar5->_padding_ + 6) != '\0')) {
     iVar17 = 0;
   }
-  Actor_EventListener_RemoveEntity((int)(pgVar19->s).number);
-  AI_BT_FreeTreeInstance((int)(pgVar19->s).number);
-  sVar3 = (pgVar19->s).number;
+  Actor_EventListener_RemoveEntity((int)(ent->s).number);
+  AI_BT_FreeTreeInstance((int)(ent->s).number);
+  sVar3 = (ent->s).number;
   this_00 = Ai_Asm::Singleton();
   Ai_Asm::FreeInstance(this_00,(ASM_Context *)0x0,(int)sVar3);
   iVar18 = BGMovingPlatforms::IsMovingPlatform
                      ((uint)*(ushort *)((longlong)&this->m_pAI->_padding_ + 4));
-  if (((iVar18 != 0) && (bVar15 = Com_IsRagdollTrajectory(&(pgVar19->s).lerp.pos), !bVar15)) &&
+  if (((iVar18 != 0) && (bVar15 = Com_IsRagdollTrajectory(&(ent->s).lerp.pos), !bVar15)) &&
      ((*(longlong *)(this->m_pAI->_padding_ + 0x2c0) == 0 &&
       ((iVar18 = G_IsEntityInUse((uint)*(ushort *)((longlong)&this->m_pAI->_padding_ + 4)),
        iVar18 != 0 &&
@@ -2089,50 +2088,50 @@ int __thiscall AIActorInterface::BecomeCorpse(AIActorInterface *this)
                          "%s\n\tThis function must be used in a SP-only context");
     }
     uVar4 = *(ushort *)((longlong)&this->m_pAI->_padding_ + 4);
-    if (((pgVar19->flags).m_flags[1] >> 3 & 1) == 0) {
-      G_EntLinkTo(pgVar19,g_entities + uVar4,0,0,(char *)0x0);
+    if (((ent->flags).m_flags[1] >> 3 & 1) == 0) {
+      G_EntLinkTo(ent,g_entities + uVar4,0,0,(char *)0x0);
     }
     else {
-      EntHandle::setEnt(&(pgVar19->movingPlatformTrack).m_trackEnt,g_entities + uVar4);
+      EntHandle::setEnt(&(ent->movingPlatformTrack).m_trackEnt,g_entities + uVar4);
     }
   }
   (**(code **)(this->_padding_ + 0x368))(this);
-  if (pgVar19->actor != (actor_s *)0x0) {
+  if (ent->actor != (actor_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_corpse.cpp",0x376,
                        ASSERT_TYPE_ASSERT,"(self->actor == 0)","%s");
   }
-  if (pgVar19->sentient != (sentient_s *)0x0) {
+  if (ent->sentient != (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_corpse.cpp",0x377,
                        ASSERT_TYPE_ASSERT,"(self->sentient == 0)","%s");
   }
-  ptVar1 = &(pgVar19->s).lerp.pos;
-  pgVar19->handler = '\x03';
-  pgVar19->clipmask = 0x20011;
-  (pgVar19->s).eType = ET_ACTOR_CORPSE;
-  (pgVar19->c).item[0].clipAmmoCount[1] = 0;
-  (pgVar19->c).item[0].ammoCount = 0x7ff;
-  pgVar19->physicsObject = '\x01';
+  ptVar1 = &(ent->s).lerp.pos;
+  ent->handler = '\x03';
+  ent->clipmask = 0x20011;
+  (ent->s).eType = ET_ACTOR_CORPSE;
+  (ent->c).item[0].clipAmmoCount[1] = 0;
+  (ent->c).item[0].ammoCount = 0x7ff;
+  ent->physicsObject = '\x01';
   if (ptVar1 != (trajectory_t_secure *)0x0) {
     iVar18 = 0;
     if (*(int *)ptVar1 - 0x17U < 6) {
       iVar18 = *(int *)ptVar1;
       iVar17 = 0;
     }
-    G_SetOrigin(pgVar19,&(pgVar19->r).currentOrigin,true,true);
+    G_SetOrigin(ent,&(ent->r).currentOrigin,true,true);
     *(int *)ptVar1 = iVar18;
-    pGVar20 = GameScriptDataSP::GetGameScriptDataSP();
-    pGVar20->actorCorpseInfo[iVar16].tree = pgVar19->pAnimTree;
-    pGVar20->actorCorpseInfo[iVar16].entnum = (int)(pgVar19->s).number;
-    pGVar20->actorCorpseInfo[iVar16].physicsOrigin.v[0] = (pgVar19->r).currentOrigin.v[0];
-    pGVar20->actorCorpseInfo[iVar16].physicsOrigin.v[1] = (pgVar19->r).currentOrigin.v[1];
-    pGVar20->actorCorpseInfo[iVar16].physicsOrigin.v[2] = (pgVar19->r).currentOrigin.v[2];
-    GScr_Notify(pgVar19,scr_const.death,0);
-    GScr_Notify(pgVar19,scr_const.death_or_disconnect,0);
-    psVar21 = ScriptContext_Server();
-    Scr_FreeEntityNum(psVar21,(int)(pgVar19->s).number,ENTITY_CLASS_GENTITY);
-    paVar2 = &pGVar20->actorCorpseInfo[iVar16].proneInfo;
+    pGVar19 = GameScriptDataSP::GetGameScriptDataSP();
+    pGVar19->actorCorpseInfo[iVar16].tree = ent->pAnimTree;
+    pGVar19->actorCorpseInfo[iVar16].entnum = (int)(ent->s).number;
+    pGVar19->actorCorpseInfo[iVar16].physicsOrigin.v[0] = (ent->r).currentOrigin.v[0];
+    pGVar19->actorCorpseInfo[iVar16].physicsOrigin.v[1] = (ent->r).currentOrigin.v[1];
+    pGVar19->actorCorpseInfo[iVar16].physicsOrigin.v[2] = (ent->r).currentOrigin.v[2];
+    GScr_Notify(ent,scr_const.death,0);
+    GScr_Notify(ent,scr_const.death_or_disconnect,0);
+    scrContext = ScriptContext_Server();
+    Scr_FreeEntityNum(scrContext,(int)(ent->s).number,ENTITY_CLASS_GENTITY);
+    paVar2 = &pGVar19->actorCorpseInfo[iVar16].proneInfo;
     paVar2->bCorpseOrientation = (bool)uVar6;
     paVar2->orientPitch = (bool)uVar7;
     paVar2->prone = (bool)uVar8;
@@ -2140,20 +2139,20 @@ int __thiscall AIActorInterface::BecomeCorpse(AIActorInterface *this)
     paVar2->iProneTime = uVar10;
     paVar2->iProneTrans = uVar11;
     paVar2->fBodyHeight = (float)uVar12;
-    pGVar20->actorCorpseInfo[iVar16].proneInfo.field6_0x10 = (actor_prone_info_t_u_16)uVar13;
-    pGVar20->actorCorpseInfo[iVar16].proneInfo.field7_0x14 = (actor_prone_info_t_u_20)uVar14;
+    pGVar19->actorCorpseInfo[iVar16].proneInfo.field6_0x10 = (actor_prone_info_t_u_16)uVar13;
+    pGVar19->actorCorpseInfo[iVar16].proneInfo.field7_0x14 = (actor_prone_info_t_u_20)uVar14;
     if (iVar17 != 0) {
-      if (pGVar20->actorCorpseInfo[iVar16].proneInfo.bCorpseOrientation == false) {
-        pGVar20->actorCorpseInfo[iVar16].proneInfo.field6_0x10 = (actor_prone_info_t_u_16)0x0;
-        pGVar20->actorCorpseInfo[iVar16].proneInfo.field7_0x14 = (actor_prone_info_t_u_20)0x0;
-        pGVar20->actorCorpseInfo[iVar16].proneInfo.bCorpseOrientation = true;
-        pGVar20->actorCorpseInfo[iVar16].proneInfo.iProneTime = level.time;
-        pGVar20->actorCorpseInfo[iVar16].proneInfo.prone = true;
-        pGVar20->actorCorpseInfo[iVar16].proneInfo.iProneTrans = 500;
+      if (pGVar19->actorCorpseInfo[iVar16].proneInfo.bCorpseOrientation == false) {
+        pGVar19->actorCorpseInfo[iVar16].proneInfo.field6_0x10 = (actor_prone_info_t_u_16)0x0;
+        pGVar19->actorCorpseInfo[iVar16].proneInfo.field7_0x14 = (actor_prone_info_t_u_20)0x0;
+        pGVar19->actorCorpseInfo[iVar16].proneInfo.bCorpseOrientation = true;
+        pGVar19->actorCorpseInfo[iVar16].proneInfo.iProneTime = ::level.time;
+        pGVar19->actorCorpseInfo[iVar16].proneInfo.prone = true;
+        pGVar19->actorCorpseInfo[iVar16].proneInfo.iProneTrans = 500;
       }
-      OrientCorpseToGround(pgVar19,0);
+      OrientCorpseToGround(ent,0);
     }
-    G_UtilsSP_DObjUpdateAndKeepHiddenPartBits(pgVar19,1);
+    G_UtilsSP_DObjUpdateAndKeepHiddenPartBits(ent,1);
     Sys_ProfEndNamedEvent();
     return 1;
   }
@@ -2233,7 +2232,7 @@ void __cdecl CG_ActorCorpse_PhysicsOriginFrameToggle(void)
 // ptradd PTRSUB 14792d570 4 1
 // ptradd PTRSUB 14792d570 116 1
 
-void __cdecl CG_ActorCorpse_PhysicsOriginWrite(int param_1,vec3_t *param_2)
+void __cdecl CG_ActorCorpse_PhysicsOriginWrite(int iEntNum,vec3_t *inOrigin)
 
 {
   uint uVar1;
@@ -2258,11 +2257,11 @@ void __cdecl CG_ActorCorpse_PhysicsOriginWrite(int param_1,vec3_t *param_2)
     pCVar2 = sCorpseSynchWrite;
     if (0 < (int)uVar1) {
       do {
-        if (pCVar2->entNum[0] == param_1) {
+        if (pCVar2->entNum[0] == iEntNum) {
           lVar5 = (longlong)(int)uVar7;
-          sCorpseSynchWrite->physicsOrigin[lVar5].v[0] = param_2->v[0];
-          *(float *)((longlong)pCVar3->physicsOrigin + lVar5 * 0xc + 4) = param_2->v[1];
-          *(float *)((longlong)pCVar3->physicsOrigin + lVar5 * 0xc + 8) = param_2->v[2];
+          sCorpseSynchWrite->physicsOrigin[lVar5].v[0] = inOrigin->v[0];
+          *(float *)((longlong)pCVar3->physicsOrigin + lVar5 * 0xc + 4) = inOrigin->v[1];
+          *(float *)((longlong)pCVar3->physicsOrigin + lVar5 * 0xc + 8) = inOrigin->v[2];
           return;
         }
         uVar6 = uVar6 + 1;
@@ -2271,11 +2270,11 @@ void __cdecl CG_ActorCorpse_PhysicsOriginWrite(int param_1,vec3_t *param_2)
       } while ((longlong)uVar6 < (longlong)(int)uVar1);
     }
     if (uVar1 < 0x1c) {
-      sCorpseSynchWrite->entNum[(int)uVar1] = param_1;
+      sCorpseSynchWrite->entNum[(int)uVar1] = iEntNum;
       lVar5 = (longlong)pCVar3->count;
-      pCVar3->physicsOrigin[lVar5].v[0] = param_2->v[0];
-      *(float *)((longlong)pCVar3->physicsOrigin + lVar5 * 0xc + 4) = param_2->v[1];
-      *(float *)((longlong)pCVar3->physicsOrigin + lVar5 * 0xc + 8) = param_2->v[2];
+      pCVar3->physicsOrigin[lVar5].v[0] = inOrigin->v[0];
+      *(float *)((longlong)pCVar3->physicsOrigin + lVar5 * 0xc + 4) = inOrigin->v[1];
+      *(float *)((longlong)pCVar3->physicsOrigin + lVar5 * 0xc + 8) = inOrigin->v[2];
       pCVar3->count = pCVar3->count + 1;
     }
   }

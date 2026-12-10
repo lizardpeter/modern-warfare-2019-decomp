@@ -2,15 +2,15 @@
 
 // 1437BCAE0  mp_abs  (<external>/workspace/iw8/code_source/libs/libtommath-1.0.1/bn_mp_abs.c:24)
 
-int __cdecl mp_abs(mp_int *param_1,mp_int *param_2)
+int __cdecl mp_abs(mp_int *a,mp_int *b)
 
 {
   int iVar1;
   
-  if ((param_1 != param_2) && (iVar1 = mp_copy(param_1,param_2), iVar1 != 0)) {
+  if ((a != b) && (iVar1 = mp_copy(a,b), iVar1 != 0)) {
     return iVar1;
   }
-  param_2->sign = 0;
+  b->sign = 0;
   return 0;
 }
 

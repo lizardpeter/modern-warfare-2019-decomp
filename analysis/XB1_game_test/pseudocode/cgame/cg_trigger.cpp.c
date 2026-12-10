@@ -18,7 +18,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_ShutdownClientSideTriggers(LocalClientNum_t param_1)
+void __cdecl CG_ShutdownClientSideTriggers(LocalClientNum_t localClientIndex)
 
 {
   CG_ShutdownClientSideTriggersVision();
@@ -65,7 +65,7 @@ void __cdecl CG_ShutdownClientSideTriggers(LocalClientNum_t param_1)
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-void __cdecl CG_StartClientSideTriggers(LocalClientNum_t param_1)
+void __cdecl CG_StartClientSideTriggers(LocalClientNum_t localClientNum)
 
 {
   ushort *puVar1;
@@ -123,8 +123,8 @@ void __cdecl CG_StartClientSideTriggers(LocalClientNum_t param_1)
                        ASSERT_TYPE_ASSERT,"(m_activeGameMapName[0])",
                        "%s\n\tRequested mapname before it was set");
   }
-  CG_StartClientSideTriggersAudio(param_1,cls.m_activeGameMapName);
-  CG_StartClientSideTriggerVision(param_1);
+  CG_StartClientSideTriggersAudio(localClientNum,cls.m_activeGameMapName);
+  CG_StartClientSideTriggerVision(localClientNum);
   uVar4 = ((cm.mapEnts)->clientTrigger).trigger.count;
   if (uVar4 < 0x4001) {
     pMVar2 = cm.mapEnts;
@@ -162,18 +162,17 @@ void __cdecl CG_StartClientSideTriggers(LocalClientNum_t param_1)
 // 141D54910  CG_TestTriggerTouch_Slab  (cgame/cg_trigger.cpp:144)
 
 bool __cdecl
-CG_TestTriggerTouch_Slab(TriggerCapsuleTest *param_1,vec3_t *param_2,float param_3,float param_4)
+CG_TestTriggerTouch_Slab(TriggerCapsuleTest *test,vec3_t *dir,float midPoint,float halfSize)
 
 {
-  if (param_1 == (TriggerCapsuleTest *)0x0) {
+  if (test == (TriggerCapsuleTest *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_trigger.cpp",0x91,
                        ASSERT_TYPE_ASSERT,"(test)","%s");
   }
-  return ABS((param_2->v[1] * (param_1->relativeOrigin).v[1] +
-              param_2->v[0] * (param_1->relativeOrigin).v[0] +
-             param_2->v[2] * (param_1->relativeOrigin).v[2]) - param_3) <
-         ABS(param_2->v[2]) * param_1->halfHeight + param_1->radius + param_4;
+  return ABS((dir->v[1] * (test->relativeOrigin).v[1] + dir->v[0] * (test->relativeOrigin).v[0] +
+             dir->v[2] * (test->relativeOrigin).v[2]) - midPoint) <
+         ABS(dir->v[2]) * test->halfHeight + test->radius + halfSize;
 }
 
 
@@ -181,7 +180,7 @@ CG_TestTriggerTouch_Slab(TriggerCapsuleTest *param_1,vec3_t *param_2,float param
 
 bool __cdecl
 CG_TestTriggerTouch_Unrotated
-          (ClientMapTriggers *param_1,ClientTriggerModel *param_2,TriggerCapsuleTest *param_3)
+          (ClientMapTriggers *triggers,ClientTriggerModel *tmodel,TriggerCapsuleTest *test)
 
 {
   TriggerSlab *pTVar1;
@@ -190,30 +189,30 @@ CG_TestTriggerTouch_Unrotated
   uint uVar4;
   uint uVar5;
   
-  if (param_1 == (ClientMapTriggers *)0x0) {
+  if (triggers == (ClientMapTriggers *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_trigger.cpp",0xbc,
                        ASSERT_TYPE_ASSERT,"(triggers)","%s");
   }
-  if (param_2 == (ClientTriggerModel *)0x0) {
+  if (tmodel == (ClientTriggerModel *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_trigger.cpp",0xbd,
                        ASSERT_TYPE_ASSERT,"(tmodel)","%s");
   }
-  if (param_3 == (TriggerCapsuleTest *)0x0) {
+  if (test == (TriggerCapsuleTest *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_trigger.cpp",0xbe,
                        ASSERT_TYPE_ASSERT,"(test)","%s");
   }
   uVar4 = 0;
   while( true ) {
-    pCVar3 = param_1->hulls + (param_2->firstHull + uVar4);
+    pCVar3 = triggers->hulls + (tmodel->firstHull + uVar4);
     if (pCVar3 == (ClientTriggerHull *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_trigger.cpp",0xa3,
                          ASSERT_TYPE_ASSERT,"(thull)","%s");
     }
-    if (param_3 == (TriggerCapsuleTest *)0x0) {
+    if (test == (TriggerCapsuleTest *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_trigger.cpp",0xa4,
                          ASSERT_TYPE_ASSERT,"(test)","%s");
@@ -223,28 +222,26 @@ CG_TestTriggerTouch_Unrotated
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\bounds_inline.h",0x250,
                          ASSERT_TYPE_ASSERT,"(b0)","%s");
     }
-    if (param_3 == (TriggerCapsuleTest *)0x0) break;
-    if (((ABS((pCVar3->triggerSpaceBounds).midPoint.v[0] -
-              (param_3->triggerSpaceBounds).midPoint.v[0]) <
-          (pCVar3->triggerSpaceBounds).halfSize.v[0] + (param_3->triggerSpaceBounds).halfSize.v[0])
+    if (test == (TriggerCapsuleTest *)0x0) break;
+    if (((ABS((pCVar3->triggerSpaceBounds).midPoint.v[0] - (test->triggerSpaceBounds).midPoint.v[0])
+          < (pCVar3->triggerSpaceBounds).halfSize.v[0] + (test->triggerSpaceBounds).halfSize.v[0])
         && (ABS((pCVar3->triggerSpaceBounds).midPoint.v[1] -
-                (param_3->triggerSpaceBounds).midPoint.v[1]) <
-            (pCVar3->triggerSpaceBounds).halfSize.v[1] + (param_3->triggerSpaceBounds).halfSize.v[1]
-           )) && (ABS((pCVar3->triggerSpaceBounds).midPoint.v[2] -
-                      (param_3->triggerSpaceBounds).midPoint.v[2]) <
-                  (pCVar3->triggerSpaceBounds).halfSize.v[2] +
-                  (param_3->triggerSpaceBounds).halfSize.v[2])) {
+                (test->triggerSpaceBounds).midPoint.v[1]) <
+            (pCVar3->triggerSpaceBounds).halfSize.v[1] + (test->triggerSpaceBounds).halfSize.v[1]))
+       && (ABS((pCVar3->triggerSpaceBounds).midPoint.v[2] - (test->triggerSpaceBounds).midPoint.v[2]
+              ) < (pCVar3->triggerSpaceBounds).halfSize.v[2] +
+                  (test->triggerSpaceBounds).halfSize.v[2])) {
       uVar2 = 0;
       if (pCVar3->slabCount == 0) {
         return true;
       }
-      pTVar1 = param_1->slabs;
+      pTVar1 = triggers->slabs;
       uVar5 = pCVar3->firstSlab;
-      while (ABS(((param_3->relativeOrigin).v[1] * pTVar1[uVar5].dir.v[1] +
-                  (param_3->relativeOrigin).v[0] * pTVar1[uVar5].dir.v[0] +
-                 (param_3->relativeOrigin).v[2] * pTVar1[uVar5].dir.v[2]) - pTVar1[uVar5].midPoint)
-             < ABS(pTVar1[uVar5].dir.v[2]) * param_3->halfHeight + param_3->radius +
-               pTVar1[uVar5].halfSize) {
+      while (ABS(((test->relativeOrigin).v[1] * pTVar1[uVar5].dir.v[1] +
+                  (test->relativeOrigin).v[0] * pTVar1[uVar5].dir.v[0] +
+                 (test->relativeOrigin).v[2] * pTVar1[uVar5].dir.v[2]) - pTVar1[uVar5].midPoint) <
+             ABS(pTVar1[uVar5].dir.v[2]) * test->halfHeight + test->radius + pTVar1[uVar5].halfSize)
+      {
         uVar2 = uVar2 + 1;
         uVar5 = uVar5 + 1;
         if (pCVar3->slabCount <= uVar2) {
@@ -253,7 +250,7 @@ CG_TestTriggerTouch_Unrotated
       }
     }
     uVar4 = uVar4 + 1;
-    if (uVar4 == param_2->hullCount) {
+    if (uVar4 == tmodel->hullCount) {
       return false;
     }
   }
@@ -266,63 +263,66 @@ CG_TestTriggerTouch_Unrotated
 // 141D539D0  CG_SetupTriggerTest  (cgame/cg_trigger.cpp:210)
 
 bool __cdecl
-CG_SetupTriggerTest(vec3_t *param_1,Bounds *param_2,vec3_t *param_3,vec3_t *param_4,
-                   TriggerCapsuleTest *param_5,tmat33_t<vec3_t> *param_6)
+CG_SetupTriggerTest(vec3_t *bakedTriggerOrigin,Bounds *bounds,vec3_t *relativeOrigin,vec3_t *angles,
+                   TriggerCapsuleTest *capsuleOut,tmat33_t<vec3_t> *axisOut)
 
 {
   float fVar1;
   bool bVar2;
   float fVar3;
   
-  if (param_2 == (Bounds *)0x0) {
+  if (bounds == (Bounds *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_trigger.cpp",0xd3,
                        ASSERT_TYPE_ASSERT,"(bounds)","%s");
   }
-  if (param_5 == (TriggerCapsuleTest *)0x0) {
+  if (capsuleOut == (TriggerCapsuleTest *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_trigger.cpp",0xd4,
                        ASSERT_TYPE_ASSERT,"(capsuleOut)","%s");
   }
-  if ((param_2->halfSize).v[0] != (param_2->halfSize).v[1]) {
+  if ((bounds->halfSize).v[0] != (bounds->halfSize).v[1]) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_trigger.cpp",0xd5,
                        ASSERT_TYPE_ASSERT,"( bounds->halfSize[0] ) == ( bounds->halfSize[1] )",
                        "%s == %s\n\t%g, %g");
   }
-  if ((param_2->halfSize).v[2] < (param_2->halfSize).v[0]) {
+  if ((bounds->halfSize).v[2] < (bounds->halfSize).v[0]) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_trigger.cpp",0xd6,
                        ASSERT_TYPE_ASSERT,"( bounds->halfSize[0] ) <= ( bounds->halfSize[2] )",
                        "%s <= %s\n\t%g, %g");
   }
-  (param_5->relativeOrigin).v[0] = param_3->v[0];
-  (param_5->relativeOrigin).v[1] = param_3->v[1];
-  (param_5->relativeOrigin).v[2] = param_3->v[2];
-  (param_5->triggerSpaceBounds).midPoint.v[0] = (param_2->midPoint).v[0] - param_1->v[0];
-  (param_5->triggerSpaceBounds).midPoint.v[1] = (param_2->midPoint).v[1] - param_1->v[1];
-  (param_5->triggerSpaceBounds).midPoint.v[2] = (param_2->midPoint).v[2] - param_1->v[2];
-  fVar3 = (param_2->halfSize).v[0];
-  param_5->radius = fVar3;
-  fVar1 = (param_2->halfSize).v[2] - fVar3;
-  param_5->halfHeight = fVar1;
-  if ((((param_4->v[0] == 0.0) && (param_4->v[1] == 0.0)) && (param_4->v[2] == 0.0)) ||
-     (fVar1 == 0.0)) {
-    (param_5->triggerSpaceBounds).halfSize.v[0] = fVar3;
-    (param_5->triggerSpaceBounds).halfSize.v[1] = param_5->radius;
+  (capsuleOut->relativeOrigin).v[0] = relativeOrigin->v[0];
+  (capsuleOut->relativeOrigin).v[1] = relativeOrigin->v[1];
+  (capsuleOut->relativeOrigin).v[2] = relativeOrigin->v[2];
+  (capsuleOut->triggerSpaceBounds).midPoint.v[0] =
+       (bounds->midPoint).v[0] - bakedTriggerOrigin->v[0];
+  (capsuleOut->triggerSpaceBounds).midPoint.v[1] =
+       (bounds->midPoint).v[1] - bakedTriggerOrigin->v[1];
+  (capsuleOut->triggerSpaceBounds).midPoint.v[2] =
+       (bounds->midPoint).v[2] - bakedTriggerOrigin->v[2];
+  fVar3 = (bounds->halfSize).v[0];
+  capsuleOut->radius = fVar3;
+  fVar1 = (bounds->halfSize).v[2] - fVar3;
+  capsuleOut->halfHeight = fVar1;
+  if ((((angles->v[0] == 0.0) && (angles->v[1] == 0.0)) && (angles->v[2] == 0.0)) || (fVar1 == 0.0))
+  {
+    (capsuleOut->triggerSpaceBounds).halfSize.v[0] = fVar3;
+    (capsuleOut->triggerSpaceBounds).halfSize.v[1] = capsuleOut->radius;
     bVar2 = false;
     fVar3 = fVar3 + fVar1;
   }
   else {
-    AnglesToAxis(param_4,param_6);
-    (param_5->triggerSpaceBounds).halfSize.v[0] =
-         ABS(param_6->m[2].v[0]) * param_5->halfHeight + param_5->radius;
-    (param_5->triggerSpaceBounds).halfSize.v[1] =
-         ABS((param_6->_s_1).row2.v[1]) * param_5->halfHeight + param_5->radius;
-    fVar3 = ABS((param_6->_s_1).row2.v[2]) * param_5->halfHeight + param_5->radius;
+    AnglesToAxis(angles,axisOut);
+    (capsuleOut->triggerSpaceBounds).halfSize.v[0] =
+         ABS(axisOut->m[2].v[0]) * capsuleOut->halfHeight + capsuleOut->radius;
+    (capsuleOut->triggerSpaceBounds).halfSize.v[1] =
+         ABS((axisOut->_s_1).row2.v[1]) * capsuleOut->halfHeight + capsuleOut->radius;
+    fVar3 = ABS((axisOut->_s_1).row2.v[2]) * capsuleOut->halfHeight + capsuleOut->radius;
     bVar2 = true;
   }
-  (param_5->triggerSpaceBounds).halfSize.v[2] = fVar3;
+  (capsuleOut->triggerSpaceBounds).halfSize.v[2] = fVar3;
   return bVar2;
 }
 
@@ -334,8 +334,8 @@ CG_SetupTriggerTest(vec3_t *param_1,Bounds *param_2,vec3_t *param_3,vec3_t *para
 
 bool __cdecl
 CG_TestTriggerTouch_Rotated
-          (ClientMapTriggers *param_1,ClientTriggerModel *param_2,tmat33_t<vec3_t> *param_3,
-          TriggerCapsuleTest *param_4)
+          (ClientMapTriggers *triggers,ClientTriggerModel *tmodel,tmat33_t<vec3_t> *axis,
+          TriggerCapsuleTest *test)
 
 {
   TriggerSlab *pTVar1;
@@ -352,17 +352,17 @@ CG_TestTriggerTouch_Rotated
   undefined1 local_a0 [120];
   
   local_a0._16_8_ = __security_cookie ^ (ulonglong)auStackY_d8;
-  if (param_1 == (ClientMapTriggers *)0x0) {
+  if (triggers == (ClientMapTriggers *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_trigger.cpp",0x11c,
                        ASSERT_TYPE_ASSERT,"(triggers)","%s");
   }
-  if (param_2 == (ClientTriggerModel *)0x0) {
+  if (tmodel == (ClientTriggerModel *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_trigger.cpp",0x11d,
                        ASSERT_TYPE_ASSERT,"(tmodel)","%s");
   }
-  if (param_4 == (TriggerCapsuleTest *)0x0) {
+  if (test == (TriggerCapsuleTest *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_trigger.cpp",0x11e,
                        ASSERT_TYPE_ASSERT,"(test)","%s");
@@ -370,33 +370,33 @@ CG_TestTriggerTouch_Rotated
   uVar10 = 0x7fffffff;
   uVar9 = 0;
   do {
-    pCVar7 = param_1->hulls + (param_2->firstHull + uVar9);
+    pCVar7 = triggers->hulls + (tmodel->firstHull + uVar9);
     if (pCVar7 == (ClientTriggerHull *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_trigger.cpp",0xf4,
                          ASSERT_TYPE_ASSERT,"(thull)","%s");
     }
-    if (param_4 == (TriggerCapsuleTest *)0x0) {
+    if (test == (TriggerCapsuleTest *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_trigger.cpp",0xf5,
                          ASSERT_TYPE_ASSERT,"(test)","%s");
     }
     bVar6 = CG_TestTriggerTouch_Slab
-                      (param_4,param_3->m,(pCVar7->triggerSpaceBounds).midPoint.v[0],
+                      (test,axis->m,(pCVar7->triggerSpaceBounds).midPoint.v[0],
                        (pCVar7->triggerSpaceBounds).halfSize.v[0]);
     if (((bVar6) &&
         (bVar6 = CG_TestTriggerTouch_Slab
-                           (param_4,param_3->m + 1,(pCVar7->triggerSpaceBounds).midPoint.v[1],
+                           (test,axis->m + 1,(pCVar7->triggerSpaceBounds).midPoint.v[1],
                             (pCVar7->triggerSpaceBounds).halfSize.v[1]), bVar6)) &&
        (bVar6 = CG_TestTriggerTouch_Slab
-                          (param_4,param_3->m + 2,(pCVar7->triggerSpaceBounds).midPoint.v[2],
+                          (test,axis->m + 2,(pCVar7->triggerSpaceBounds).midPoint.v[2],
                            (pCVar7->triggerSpaceBounds).halfSize.v[2]), bVar6)) {
       uVar8 = 0;
       if (pCVar7->slabCount == 0) {
         return true;
       }
       while( true ) {
-        pTVar1 = param_1->slabs + (pCVar7->firstSlab + uVar8);
+        pTVar1 = triggers->slabs + (pCVar7->firstSlab + uVar8);
         if (pTVar1 == (TriggerSlab *)local_a0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vector.h",0x6f1,
@@ -405,19 +405,19 @@ CG_TestTriggerTouch_Rotated
         fVar2 = (pTVar1->dir).v[2];
         fVar3 = (pTVar1->dir).v[1];
         fVar4 = (pTVar1->dir).v[0];
-        fVar5 = fVar3 * (param_3->_s_1).row2.v[1] + fVar4 * param_3->m[2].v[0] +
-                fVar2 * (param_3->_s_1).row2.v[2];
-        if (param_4 == (TriggerCapsuleTest *)0x0) {
+        fVar5 = fVar3 * (axis->_s_1).row2.v[1] + fVar4 * axis->m[2].v[0] +
+                fVar2 * (axis->_s_1).row2.v[2];
+        if (test == (TriggerCapsuleTest *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_trigger.cpp",0x91,
                              ASSERT_TYPE_ASSERT,"(test)","%s");
         }
-        if ((float)((uint)fVar5 & uVar10) * param_4->halfHeight + param_4->radius + pTVar1->halfSize
-            <= (float)((uint)(((fVar4 * param_3->m[1].v[0] + fVar3 * (param_3->_s_1).row1.v[1] +
-                               fVar2 * (param_3->_s_1).row1.v[2]) * (param_4->relativeOrigin).v[1] +
-                               (fVar4 * *(float *)param_3 + fVar3 * (param_3->_s_1).row0.v[1] +
-                               fVar2 * (param_3->_s_1).row0.v[2]) * (param_4->relativeOrigin).v[0] +
-                              fVar5 * (param_4->relativeOrigin).v[2]) - pTVar1->midPoint) & uVar10))
+        if ((float)((uint)fVar5 & uVar10) * test->halfHeight + test->radius + pTVar1->halfSize <=
+            (float)((uint)(((fVar4 * axis->m[1].v[0] + fVar3 * (axis->_s_1).row1.v[1] +
+                            fVar2 * (axis->_s_1).row1.v[2]) * (test->relativeOrigin).v[1] +
+                            (fVar4 * *(float *)axis + fVar3 * (axis->_s_1).row0.v[1] +
+                            fVar2 * (axis->_s_1).row0.v[2]) * (test->relativeOrigin).v[0] +
+                           fVar5 * (test->relativeOrigin).v[2]) - pTVar1->midPoint) & uVar10))
         break;
         uVar8 = uVar8 + 1;
         if (pCVar7->slabCount <= uVar8) {
@@ -426,7 +426,7 @@ CG_TestTriggerTouch_Rotated
       }
     }
     uVar9 = uVar9 + 1;
-    if (uVar9 == param_2->hullCount) {
+    if (uVar9 == tmodel->hullCount) {
       return false;
     }
   } while( true );
@@ -460,20 +460,21 @@ CG_TestTriggerTouch_Rotated
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-bool __cdecl CG_TestTriggerTouch(Bounds *param_1,uint param_2,vec3_t *param_3,vec3_t *param_4)
+bool __cdecl
+CG_TestTriggerTouch(Bounds *bounds,uint tmodelIndex,vec3_t *relativeOrigin,vec3_t *angles)
 
 {
-  ClientTriggers *pCVar1;
-  ClientTriggerModel *pCVar2;
-  bool bVar3;
+  ClientTriggers *triggers;
+  ClientTriggerModel *tmodel;
+  bool bVar1;
   undefined1 auStackY_c8 [32];
   TriggerCapsuleTest local_88;
   tmat33_t<vec3_t> local_58;
   ulonglong local_30;
   
   local_30 = __security_cookie ^ (ulonglong)auStackY_c8;
-  pCVar1 = &(cm.mapEnts)->clientTrigger;
-  if (((cm.mapEnts)->clientTrigger).trigger.count <= param_2) {
+  triggers = &(cm.mapEnts)->clientTrigger;
+  if (((cm.mapEnts)->clientTrigger).trigger.count <= tmodelIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_trigger.cpp",0x137,
                        ASSERT_TYPE_ASSERT,
@@ -482,16 +483,16 @@ bool __cdecl CG_TestTriggerTouch(Bounds *param_1,uint param_2,vec3_t *param_3,ve
                        "tmodelIndex doesn\'t index cm.mapEnts->clientTrigger.trigger.count\n\t%i not in [0, %i)"
                       );
   }
-  pCVar2 = ((cm.mapEnts)->clientTrigger).trigger.models + param_2;
-  bVar3 = CG_SetupTriggerTest(((cm.mapEnts)->clientTrigger).origins + param_2,param_1,param_3,
-                              param_4,&local_88,&local_58);
-  if (bVar3) {
-    bVar3 = CG_TestTriggerTouch_Rotated(&pCVar1->trigger,pCVar2,&local_58,&local_88);
+  tmodel = ((cm.mapEnts)->clientTrigger).trigger.models + tmodelIndex;
+  bVar1 = CG_SetupTriggerTest(((cm.mapEnts)->clientTrigger).origins + tmodelIndex,bounds,
+                              relativeOrigin,angles,&local_88,&local_58);
+  if (bVar1) {
+    bVar1 = CG_TestTriggerTouch_Rotated(&triggers->trigger,tmodel,&local_58,&local_88);
   }
   else {
-    bVar3 = CG_TestTriggerTouch_Unrotated(&pCVar1->trigger,pCVar2,&local_88);
+    bVar1 = CG_TestTriggerTouch_Unrotated(&triggers->trigger,tmodel,&local_88);
   }
-  return bVar3;
+  return bVar1;
 }
 
 
@@ -521,7 +522,7 @@ bool __cdecl CG_TestTriggerTouch(Bounds *param_1,uint param_2,vec3_t *param_3,ve
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-bool __cdecl CG_TestTriggerTouch_Point(uint param_1,vec3_t *param_2)
+bool __cdecl CG_TestTriggerTouch_Point(uint tmodelIndex,vec3_t *origin)
 
 {
   vec3_t *pvVar1;
@@ -535,8 +536,8 @@ bool __cdecl CG_TestTriggerTouch_Point(uint param_1,vec3_t *param_2)
   ClientTriggerHull *pCVar9;
   uint uVar10;
   
-  uVar8 = (ulonglong)param_1;
-  if (((cm.mapEnts)->clientTrigger).trigger.count <= param_1) {
+  uVar8 = (ulonglong)tmodelIndex;
+  if (((cm.mapEnts)->clientTrigger).trigger.count <= tmodelIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_trigger.cpp",0x164,
                        ASSERT_TYPE_ASSERT,
@@ -547,8 +548,8 @@ bool __cdecl CG_TestTriggerTouch_Point(uint param_1,vec3_t *param_2)
   }
   pvVar1 = ((cm.mapEnts)->clientTrigger).origins;
   pCVar2 = ((cm.mapEnts)->clientTrigger).trigger.models;
-  fVar4 = param_2->v[2] - *(float *)((longlong)pvVar1 + uVar8 * 0xc + 8);
-  fVar5 = param_2->v[1] - *(float *)((longlong)pvVar1 + uVar8 * 0xc + 4);
+  fVar4 = origin->v[2] - *(float *)((longlong)pvVar1 + uVar8 * 0xc + 8);
+  fVar5 = origin->v[1] - *(float *)((longlong)pvVar1 + uVar8 * 0xc + 4);
   uVar10 = 0;
   do {
     pCVar9 = ((cm.mapEnts)->clientTrigger).trigger.hulls + (pCVar2[uVar8].firstHull + uVar10);
@@ -557,7 +558,7 @@ bool __cdecl CG_TestTriggerTouch_Point(uint param_1,vec3_t *param_2)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_trigger.cpp",0x14b,
                          ASSERT_TYPE_ASSERT,"(thull)","%s");
     }
-    if (((ABS((param_2->v[0] - pvVar1[uVar8].v[0]) - (pCVar9->triggerSpaceBounds).midPoint.v[0]) <=
+    if (((ABS((origin->v[0] - pvVar1[uVar8].v[0]) - (pCVar9->triggerSpaceBounds).midPoint.v[0]) <=
           (pCVar9->triggerSpaceBounds).halfSize.v[0]) &&
         (ABS(fVar5 - (pCVar9->triggerSpaceBounds).midPoint.v[1]) <=
          (pCVar9->triggerSpaceBounds).halfSize.v[1])) &&
@@ -570,7 +571,7 @@ bool __cdecl CG_TestTriggerTouch_Point(uint param_1,vec3_t *param_2)
       pTVar3 = ((cm.mapEnts)->clientTrigger).trigger.slabs;
       while (uVar6 = pCVar9->firstSlab + uVar7,
             ABS((fVar5 * pTVar3[uVar6].dir.v[1] +
-                 (param_2->v[0] - pvVar1[uVar8].v[0]) * pTVar3[uVar6].dir.v[0] +
+                 (origin->v[0] - pvVar1[uVar8].v[0]) * pTVar3[uVar6].dir.v[0] +
                 fVar4 * pTVar3[uVar6].dir.v[2]) - pTVar3[uVar6].midPoint) <= pTVar3[uVar6].halfSize)
       {
         uVar7 = uVar7 + 1;
@@ -614,16 +615,17 @@ bool __cdecl CG_TestTriggerTouch_Point(uint param_1,vec3_t *param_2)
 
 void __cdecl
 CG_TriggerCalcMovingPlatformPosFromAnchor
-          (LocalClientNum_t param_1,ClientEntityLinkToDef *param_2,vec3_t *param_3,vec3_t *param_4)
+          (LocalClientNum_t localClientNum,ClientEntityLinkToDef *linkTo,vec3_t *inPos,
+          vec3_t *outPos)
 
 {
   float fVar1;
   float fVar2;
   uint uVar3;
   uint uVar4;
-  centity_t *pcVar5;
-  longlong lVar6;
-  vec3_t *pvVar7;
+  centity_t *pose;
+  longlong lVar5;
+  vec3_t *pvVar6;
   undefined1 auStackY_b8 [32];
   vec3_t local_78;
   undefined8 local_68;
@@ -633,13 +635,13 @@ CG_TriggerCalcMovingPlatformPosFromAnchor
   
   local_68 = 0xfffffffffffffffe;
   local_40 = __security_cookie ^ (ulonglong)auStackY_b8;
-  param_4->v[0] = param_3->v[0];
-  param_4->v[1] = param_3->v[1];
-  param_4->v[2] = param_3->v[2];
-  if ((param_2 != (ClientEntityLinkToDef *)0x0) &&
+  outPos->v[0] = inPos->v[0];
+  outPos->v[1] = inPos->v[1];
+  outPos->v[2] = inPos->v[2];
+  if ((linkTo != (ClientEntityLinkToDef *)0x0) &&
      ((cm.mapEnts)->clientEntAnchors != (ClientEntAnchor *)0x0)) {
     uVar3 = CM_ClientAnchorCount();
-    if (uVar3 <= (uint)param_2->anchorIndex) {
+    if (uVar3 <= (uint)linkTo->anchorIndex) {
       CM_ClientAnchorCount();
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_trigger.cpp",0x180,
@@ -648,7 +650,7 @@ CG_TriggerCalcMovingPlatformPosFromAnchor
                          "linkTo->anchorIndex doesn\'t index CM_ClientAnchorCount()\n\t%i not in [0, %i)"
                         );
     }
-    uVar3 = param_2->anchorIndex;
+    uVar3 = linkTo->anchorIndex;
     uVar4 = CM_ClientAnchorCount();
     if (uVar3 < uVar4) {
       uVar3 = CM_GetAnchorEntNum(uVar3);
@@ -660,26 +662,25 @@ CG_TriggerCalcMovingPlatformPosFromAnchor
                            "entIndex not in [0, MAX_GENTITIES - 1]\n\t%i not in [%i, %i]");
       }
       if (uVar3 < 0x7ff) {
-        pcVar5 = CG_GetEntity(param_1,uVar3);
-        if ((pcVar5 != (centity_t *)0x0) && ((pcVar5->flags & 1) != 0)) {
-          AnglesToQuat(&(pcVar5->pose).angles,&local_60);
+        pose = CG_GetEntity(localClientNum,uVar3);
+        if ((pose != (centity_t *)0x0) && ((pose->flags & 1) != 0)) {
+          AnglesToQuat(&(pose->pose).angles,&local_60);
           uVar3 = 0x80000000;
           local_60.v[0] = -local_60.v[0];
           local_60.v[1] = -local_60.v[1];
           local_60.v[2] = -local_60.v[2];
-          CG_GetPoseOrigin(&pcVar5->pose,&local_78);
-          VectorRotateQuatAroundPoint(param_3,&local_60,&local_78,&local_50);
-          fVar1 = (param_2->originOffset).v[1];
-          fVar2 = (param_2->originOffset).v[2];
-          param_4->v[0] =
-               (float)((uint)(local_78.v[0] + (param_2->originOffset).v[0]) ^ uVar3) + local_50.v[0]
-          ;
-          param_4->v[1] = (float)((uint)(local_78.v[1] + fVar1) ^ uVar3) + local_50.v[1];
-          param_4->v[2] = (float)((uint)(local_78.v[2] + fVar2) ^ uVar3) + local_50.v[2];
-          pvVar7 = &local_78;
-          for (lVar6 = 0xc; lVar6 != 0; lVar6 = lVar6 + -1) {
-            *(undefined1 *)pvVar7 = 0;
-            pvVar7 = (vec3_t *)((longlong)&(pvVar7->_s_1).x + 1);
+          CG_GetPoseOrigin(&pose->pose,&local_78);
+          VectorRotateQuatAroundPoint(inPos,&local_60,&local_78,&local_50);
+          fVar1 = (linkTo->originOffset).v[1];
+          fVar2 = (linkTo->originOffset).v[2];
+          outPos->v[0] = (float)((uint)(local_78.v[0] + (linkTo->originOffset).v[0]) ^ uVar3) +
+                         local_50.v[0];
+          outPos->v[1] = (float)((uint)(local_78.v[1] + fVar1) ^ uVar3) + local_50.v[1];
+          outPos->v[2] = (float)((uint)(local_78.v[2] + fVar2) ^ uVar3) + local_50.v[2];
+          pvVar6 = &local_78;
+          for (lVar5 = 0xc; lVar5 != 0; lVar5 = lVar5 + -1) {
+            *(undefined1 *)pvVar6 = 0;
+            pvVar6 = (vec3_t *)((longlong)&(pvVar6->_s_1).x + 1);
           }
         }
       }
@@ -715,21 +716,22 @@ CG_TriggerCalcMovingPlatformPosFromAnchor
 
 void __cdecl
 CG_TriggerCalcMovingPlatformPos
-          (LocalClientNum_t param_1,vec3_t *param_2,uint param_3,vec3_t *param_4)
+          (LocalClientNum_t localClientNum,vec3_t *viewPos,uint triggerIndex,vec3_t *outOffset)
 
 {
-  if (0x3fff < param_3) {
+  if (0x3fff < triggerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_trigger.cpp",0x1b2,
                        ASSERT_TYPE_ASSERT,"(unsigned)( triggerIndex ) < (unsigned)( (16*1024) )",
                        "triggerIndex doesn\'t index MAX_CLIENT_TRIGGERS\n\t%i not in [0, %i)");
   }
-  param_4->v[0] = param_2->v[0];
-  param_4->v[1] = param_2->v[1];
-  param_4->v[2] = param_2->v[2];
-  if ((cm.mapEnts != (MapEnts *)0x0) && (param_3 < ((cm.mapEnts)->clientTrigger).trigger.count)) {
+  outOffset->v[0] = viewPos->v[0];
+  outOffset->v[1] = viewPos->v[1];
+  outOffset->v[2] = viewPos->v[2];
+  if ((cm.mapEnts != (MapEnts *)0x0) && (triggerIndex < ((cm.mapEnts)->clientTrigger).trigger.count)
+     ) {
     CG_TriggerCalcMovingPlatformPosFromAnchor
-              (param_1,((cm.mapEnts)->clientTrigger).linkTo[param_3],param_2,param_4);
+              (localClientNum,((cm.mapEnts)->clientTrigger).linkTo[triggerIndex],viewPos,outOffset);
   }
   return;
 }
@@ -766,19 +768,19 @@ CG_TriggerCalcMovingPlatformPos
 
 void __cdecl
 CG_TriggerTransformPointOnMovingPlatform
-          (LocalClientNum_t param_1,uint param_2,vec3_t *param_3,vec3_t *param_4,
-          tmat33_t<vec3_t> *param_5)
+          (LocalClientNum_t localClientNum,uint triggerIndex,vec3_t *origin,vec3_t *outOffset,
+          tmat33_t<vec3_t> *outAxis)
 
 {
   ClientEntityLinkToDef *pCVar1;
   uint uVar2;
   uint uVar3;
-  centity_t *pcVar4;
-  longlong lVar5;
-  vec3_t *pvVar6;
+  centity_t *pose;
+  longlong lVar4;
+  vec3_t *pvVar5;
+  float fVar6;
   float fVar7;
   float fVar8;
-  float fVar9;
   undefined1 auStackY_f8 [32];
   vec3_t local_b8;
   undefined8 local_a8;
@@ -789,21 +791,22 @@ CG_TriggerTransformPointOnMovingPlatform
   
   local_a8 = 0xfffffffffffffffe;
   local_70 = __security_cookie ^ (ulonglong)auStackY_f8;
-  if (0x3fff < param_2) {
+  if (0x3fff < triggerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_trigger.cpp",0x1dc,
                        ASSERT_TYPE_ASSERT,"(unsigned)( triggerIndex ) < (unsigned)( (16*1024) )",
                        "triggerIndex doesn\'t index MAX_CLIENT_TRIGGERS\n\t%i not in [0, %i)");
   }
-  param_4->v[0] = param_3->v[0];
-  param_4->v[1] = param_3->v[1];
-  param_4->v[2] = param_3->v[2];
-  if (param_5 != (tmat33_t<vec3_t> *)0x0) {
-    AxisClear(param_5);
+  outOffset->v[0] = origin->v[0];
+  outOffset->v[1] = origin->v[1];
+  outOffset->v[2] = origin->v[2];
+  if (outAxis != (tmat33_t<vec3_t> *)0x0) {
+    AxisClear(outAxis);
   }
-  if ((((cm.mapEnts != (MapEnts *)0x0) && (param_2 < ((cm.mapEnts)->clientTrigger).trigger.count))
-      && (pCVar1 = ((cm.mapEnts)->clientTrigger).linkTo[param_2],
-         pCVar1 != (ClientEntityLinkToDef *)0x0)) &&
+  if ((((cm.mapEnts != (MapEnts *)0x0) &&
+       (triggerIndex < ((cm.mapEnts)->clientTrigger).trigger.count)) &&
+      (pCVar1 = ((cm.mapEnts)->clientTrigger).linkTo[triggerIndex],
+      pCVar1 != (ClientEntityLinkToDef *)0x0)) &&
      ((cm.mapEnts)->clientEntAnchors != (ClientEntAnchor *)0x0)) {
     uVar2 = CM_ClientAnchorCount();
     if (uVar2 <= (uint)pCVar1->anchorIndex) {
@@ -827,27 +830,27 @@ CG_TriggerTransformPointOnMovingPlatform
                            "entIndex not in [0, MAX_GENTITIES-1]\n\t%i not in [%i, %i]");
       }
       if (uVar2 < 0x7ff) {
-        pcVar4 = CG_GetEntity(param_1,uVar2);
-        if ((pcVar4 != (centity_t *)0x0) && ((pcVar4->flags & 1) != 0)) {
-          CG_GetPoseOrigin(&pcVar4->pose,&local_b8);
-          fVar7 = local_b8.v[0] + (pCVar1->originOffset).v[0];
-          fVar8 = local_b8.v[1] + (pCVar1->originOffset).v[1];
-          fVar9 = local_b8.v[2] + (pCVar1->originOffset).v[2];
-          local_a0.v[0] = local_b8.v[0] - fVar7;
-          local_a0.v[1] = local_b8.v[1] - fVar8;
-          local_a0.v[2] = local_b8.v[2] - fVar9;
-          AnglesToQuat(&(pcVar4->pose).angles,&local_80);
-          if (param_5 != (tmat33_t<vec3_t> *)0x0) {
-            AnglesToAxis(&(pcVar4->pose).angles,param_5);
+        pose = CG_GetEntity(localClientNum,uVar2);
+        if ((pose != (centity_t *)0x0) && ((pose->flags & 1) != 0)) {
+          CG_GetPoseOrigin(&pose->pose,&local_b8);
+          fVar6 = local_b8.v[0] + (pCVar1->originOffset).v[0];
+          fVar7 = local_b8.v[1] + (pCVar1->originOffset).v[1];
+          fVar8 = local_b8.v[2] + (pCVar1->originOffset).v[2];
+          local_a0.v[0] = local_b8.v[0] - fVar6;
+          local_a0.v[1] = local_b8.v[1] - fVar7;
+          local_a0.v[2] = local_b8.v[2] - fVar8;
+          AnglesToQuat(&(pose->pose).angles,&local_80);
+          if (outAxis != (tmat33_t<vec3_t> *)0x0) {
+            AnglesToAxis(&(pose->pose).angles,outAxis);
           }
-          VectorRotateQuatAroundPoint(param_3,&local_80,&local_a0,&local_90);
-          param_4->v[0] = fVar7 + local_90.v[0];
-          param_4->v[1] = fVar8 + local_90.v[1];
-          param_4->v[2] = fVar9 + local_90.v[2];
-          pvVar6 = &local_b8;
-          for (lVar5 = 0xc; lVar5 != 0; lVar5 = lVar5 + -1) {
-            *(undefined1 *)pvVar6 = 0;
-            pvVar6 = (vec3_t *)((longlong)&(pvVar6->_s_1).x + 1);
+          VectorRotateQuatAroundPoint(origin,&local_80,&local_a0,&local_90);
+          outOffset->v[0] = fVar6 + local_90.v[0];
+          outOffset->v[1] = fVar7 + local_90.v[1];
+          outOffset->v[2] = fVar8 + local_90.v[2];
+          pvVar5 = &local_b8;
+          for (lVar4 = 0xc; lVar4 != 0; lVar4 = lVar4 + -1) {
+            *(undefined1 *)pvVar5 = 0;
+            pvVar5 = (vec3_t *)((longlong)&(pvVar5->_s_1).x + 1);
           }
         }
       }
@@ -863,35 +866,36 @@ CG_TriggerTransformPointOnMovingPlatform
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl DrawBrushPoly(int param_1,vec3_t *param_2,vec4_t *param_3,bool param_4,vec4_t *param_5)
+void __cdecl
+DrawBrushPoly(int numPoints,vec3_t *points,vec4_t *color,bool drawSolid,vec4_t *interiorColor)
 
 {
-  vec3_t *pvVar1;
-  ulonglong uVar2;
+  vec3_t *in1;
+  ulonglong uVar1;
   undefined1 auStackY_b8 [32];
   vec3_t local_68;
   vec3_t local_58;
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_b8;
-  MatrixTransformVector43(param_2,&g_debugDrawBrushInfo.transform,&local_58);
-  if (0 < (int)(param_1 - 1U)) {
-    uVar2 = (ulonglong)(param_1 - 1U);
-    pvVar1 = param_2;
+  MatrixTransformVector43(points,&g_debugDrawBrushInfo.transform,&local_58);
+  if (0 < (int)(numPoints - 1U)) {
+    uVar1 = (ulonglong)(numPoints - 1U);
+    in1 = points;
     do {
-      pvVar1 = pvVar1 + 1;
-      MatrixTransformVector43(pvVar1,&g_debugDrawBrushInfo.transform,&local_68);
-      CL_AddDebugLine(&local_58,&local_68,param_3,g_debugDrawBrushInfo.depthTest,1,0);
+      in1 = in1 + 1;
+      MatrixTransformVector43(in1,&g_debugDrawBrushInfo.transform,&local_68);
+      CL_AddDebugLine(&local_58,&local_68,color,g_debugDrawBrushInfo.depthTest,1,0);
       local_58.v[2] = local_68.v[2];
       local_58._0_8_ = local_68._0_8_;
-      uVar2 = uVar2 - 1;
-    } while (uVar2 != 0);
+      uVar1 = uVar1 - 1;
+    } while (uVar1 != 0);
   }
-  MatrixTransformVector43(param_2,&g_debugDrawBrushInfo.transform,&local_68);
-  CL_AddDebugLine(&local_58,&local_68,param_3,g_debugDrawBrushInfo.depthTest,1,0);
-  if (param_4) {
+  MatrixTransformVector43(points,&g_debugDrawBrushInfo.transform,&local_68);
+  CL_AddDebugLine(&local_58,&local_68,color,g_debugDrawBrushInfo.depthTest,1,0);
+  if (drawSolid) {
     CL_AddDebugPolyWithTransform
-              (param_1,param_2,&g_debugDrawBrushInfo.transform,param_5,false,false,
+              (numPoints,points,&g_debugDrawBrushInfo.transform,interiorColor,false,false,
                g_debugDrawBrushInfo.depthTest != 0,1,false);
   }
   return;
@@ -928,18 +932,20 @@ void __cdecl DrawBrushPoly(int param_1,vec3_t *param_2,vec4_t *param_3,bool para
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 
-void __cdecl CG_GetTriggerTransform(LocalClientNum_t param_1,uint param_2,tmat43_t<vec3_t> *param_3)
+void __cdecl
+CG_GetTriggerTransform
+          (LocalClientNum_t localClientNum,uint trigIndex,tmat43_t<vec3_t> *outTransform)
 
 {
   vec3_t *pvVar1;
   ClientEntityLinkToDef *pCVar2;
   uint uVar3;
-  int iVar4;
-  centity_t *pcVar5;
-  ulonglong uVar6;
+  int entityIndex;
+  centity_t *pose;
+  ulonglong uVar4;
+  float fVar5;
+  float fVar6;
   float fVar7;
-  float fVar8;
-  float fVar9;
   undefined1 auStackY_188 [32];
   vec3_t local_148;
   vec3_t local_138;
@@ -951,8 +957,8 @@ void __cdecl CG_GetTriggerTransform(LocalClientNum_t param_1,uint param_2,tmat43
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_188;
-  uVar6 = (ulonglong)param_2;
-  if (((cm.mapEnts)->clientTrigger).trigger.count <= param_2) {
+  uVar4 = (ulonglong)trigIndex;
+  if (((cm.mapEnts)->clientTrigger).trigger.count <= trigIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_trigger.cpp",0x276,
                        ASSERT_TYPE_ASSERT,
@@ -962,13 +968,13 @@ void __cdecl CG_GetTriggerTransform(LocalClientNum_t param_1,uint param_2,tmat43
                       );
   }
   pvVar1 = ((cm.mapEnts)->clientTrigger).origins;
-  fVar7 = pvVar1[uVar6].v[0];
-  fVar8 = *(float *)((longlong)pvVar1 + uVar6 * 0xc + 4);
-  fVar9 = *(float *)((longlong)pvVar1 + uVar6 * 0xc + 8);
+  fVar5 = pvVar1[uVar4].v[0];
+  fVar6 = *(float *)((longlong)pvVar1 + uVar4 * 0xc + 4);
+  fVar7 = *(float *)((longlong)pvVar1 + uVar4 * 0xc + 8);
   local_148.v[0] = 0.0;
   local_148.v[1] = 0.0;
   local_148.v[2] = 0.0;
-  pCVar2 = ((cm.mapEnts)->clientTrigger).linkTo[uVar6];
+  pCVar2 = ((cm.mapEnts)->clientTrigger).linkTo[uVar4];
   if ((pCVar2 != (ClientEntityLinkToDef *)0x0) &&
      ((cm.mapEnts)->clientEntAnchors != (ClientEntAnchor *)0x0)) {
     uVar3 = CM_ClientAnchorCount();
@@ -981,13 +987,13 @@ void __cdecl CG_GetTriggerTransform(LocalClientNum_t param_1,uint param_2,tmat43
                          "linkTo->anchorIndex doesn\'t index CM_ClientAnchorCount()\n\t%i not in [0, %i)"
                         );
     }
-    iVar4 = CM_GetAnchorEntNum(pCVar2->anchorIndex);
-    pcVar5 = CG_GetEntity(param_1,iVar4);
-    if ((pcVar5 != (centity_t *)0x0) && ((pcVar5->flags & 1) != 0)) {
-      local_138.v[0] = (pcVar5->pose).angles.v[0];
-      local_138.v[1] = (pcVar5->pose).angles.v[1];
-      local_138.v[2] = (pcVar5->pose).angles.v[2];
-      CG_GetPoseOrigin(&pcVar5->pose,&local_128);
+    entityIndex = CM_GetAnchorEntNum(pCVar2->anchorIndex);
+    pose = CG_GetEntity(localClientNum,entityIndex);
+    if ((pose != (centity_t *)0x0) && ((pose->flags & 1) != 0)) {
+      local_138.v[0] = (pose->pose).angles.v[0];
+      local_138.v[1] = (pose->pose).angles.v[1];
+      local_138.v[2] = (pose->pose).angles.v[2];
+      CG_GetPoseOrigin(&pose->pose,&local_128);
       AnglesToAxis(&local_138,(tmat33_t<vec3_t> *)&local_118);
       local_118._36_4_ = local_128.v[0];
       local_118._44_4_ = local_128.v[2];
@@ -997,18 +1003,18 @@ void __cdecl CG_GetTriggerTransform(LocalClientNum_t param_1,uint param_2,tmat43
       local_e8._40_4_ = (pCVar2->originOffset).v[1];
       local_e8._44_4_ = (pCVar2->originOffset).v[2];
       AnglesToAxis(&local_148,(tmat33_t<vec3_t> *)&local_b8);
-      local_b8._36_4_ = fVar7;
-      local_b8._40_4_ = fVar8;
-      local_b8._44_4_ = fVar9;
+      local_b8._36_4_ = fVar5;
+      local_b8._40_4_ = fVar6;
+      local_b8._44_4_ = fVar7;
       MatrixMultiply43(&local_e8,&local_118,&local_88);
-      MatrixMultiply43(&local_b8,&local_88,param_3);
+      MatrixMultiply43(&local_b8,&local_88,outTransform);
       return;
     }
   }
-  AnglesToAxis(&local_148,(tmat33_t<vec3_t> *)param_3);
-  (param_3->_s_1).row3.v[2] = fVar9;
-  (param_3->_s_1).row3.v[1] = fVar8;
-  param_3->m[3].v[0] = fVar7;
+  AnglesToAxis(&local_148,(tmat33_t<vec3_t> *)outTransform);
+  (outTransform->_s_1).row3.v[2] = fVar7;
+  (outTransform->_s_1).row3.v[1] = fVar6;
+  outTransform->m[3].v[0] = fVar5;
   return;
 }
 
@@ -1039,13 +1045,14 @@ void __cdecl CG_GetTriggerTransform(LocalClientNum_t param_1,uint param_2,tmat43
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-void __cdecl CG_TriggerDraw(LocalClientNum_t param_1,uint param_2,vec4_t *param_3,int param_4)
+void __cdecl
+CG_TriggerDraw(LocalClientNum_t localClientNum,uint trigIndex,vec4_t *color,int depthTest)
 
 {
-  ClientTriggers *pCVar1;
-  ClientTriggerModel *pCVar2;
+  ClientTriggers *triggerSrc;
+  ClientTriggerModel *pCVar1;
   
-  if (((cm.mapEnts)->clientTrigger).trigger.count <= param_2) {
+  if (((cm.mapEnts)->clientTrigger).trigger.count <= trigIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_trigger.cpp",0x293,
                        ASSERT_TYPE_ASSERT,
@@ -1054,12 +1061,12 @@ void __cdecl CG_TriggerDraw(LocalClientNum_t param_1,uint param_2,vec4_t *param_
                        "trigIndex doesn\'t index cm.mapEnts->clientTrigger.trigger.count\n\t%i not in [0, %i)"
                       );
   }
-  pCVar2 = ((cm.mapEnts)->clientTrigger).trigger.models;
-  pCVar1 = &(cm.mapEnts)->clientTrigger;
-  CG_GetTriggerTransform(param_1,param_2,&g_debugDrawBrushInfo.transform);
-  g_debugDrawBrushInfo.depthTest = param_4;
+  pCVar1 = ((cm.mapEnts)->clientTrigger).trigger.models;
+  triggerSrc = &(cm.mapEnts)->clientTrigger;
+  CG_GetTriggerTransform(localClientNum,trigIndex,&g_debugDrawBrushInfo.transform);
+  g_debugDrawBrushInfo.depthTest = depthTest;
   CM_ShowClientTriggerModelCollision
-            (&pCVar1->trigger,pCVar2 + param_2,param_3,false,&colorWhite,DrawBrushPoly);
+            (&triggerSrc->trigger,pCVar1 + trigIndex,color,false,&colorWhite,DrawBrushPoly);
   return;
 }
 
@@ -1099,8 +1106,8 @@ void __cdecl CG_TriggerDraw(LocalClientNum_t param_1,uint param_2,vec4_t *param_
 
 void __cdecl
 CG_TriggerLerpTriggers
-          (LocalClientNum_t param_1,uint param_2,vec3_t *param_3,uint *param_4,uint *param_5,
-          float *param_6)
+          (LocalClientNum_t localClientNum,uint blendTrigger,vec3_t *viewPos,uint *trigA,uint *trigB
+          ,float *lerpAmount)
 
 {
   short sVar1;
@@ -1113,20 +1120,21 @@ CG_TriggerLerpTriggers
   ulonglong local_a8;
   
   local_a8 = __security_cookie ^ (ulonglong)auStackY_f8;
-  if (0x3fff < param_2) {
+  if (0x3fff < blendTrigger) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_trigger.cpp",0x1b2,
                        ASSERT_TYPE_ASSERT,"(unsigned)( triggerIndex ) < (unsigned)( (16*1024) )",
                        "triggerIndex doesn\'t index MAX_CLIENT_TRIGGERS\n\t%i not in [0, %i)");
   }
-  local_b8.v[0] = param_3->v[0];
-  local_b8.v[1] = param_3->v[1];
-  local_b8.v[2] = param_3->v[2];
-  if ((cm.mapEnts != (MapEnts *)0x0) && (param_2 < ((cm.mapEnts)->clientTrigger).trigger.count)) {
+  local_b8.v[0] = viewPos->v[0];
+  local_b8.v[1] = viewPos->v[1];
+  local_b8.v[2] = viewPos->v[2];
+  if ((cm.mapEnts != (MapEnts *)0x0) && (blendTrigger < ((cm.mapEnts)->clientTrigger).trigger.count)
+     ) {
     CG_TriggerCalcMovingPlatformPosFromAnchor
-              (param_1,((cm.mapEnts)->clientTrigger).linkTo[param_2],param_3,&local_b8);
+              (localClientNum,((cm.mapEnts)->clientTrigger).linkTo[blendTrigger],viewPos,&local_b8);
   }
-  sVar1 = ((cm.mapEnts)->clientTrigger).blendLookup[param_2];
+  sVar1 = ((cm.mapEnts)->clientTrigger).blendLookup[blendTrigger];
   if ((uint)((cm.mapEnts)->clientTriggerBlend).numClientTriggerBlendNodes <= (uint)(int)sVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_trigger.cpp",0x2ff,
@@ -1136,8 +1144,8 @@ CG_TriggerLerpTriggers
                        "blendIndex doesn\'t index cm.mapEnts->clientTriggerBlend.numClientTriggerBlendNodes\n\t%i not in [0, %i)"
                       );
   }
-  *param_4 = (uint)((cm.mapEnts)->clientTriggerBlend).blendNodes[sVar1].triggerA;
-  *param_5 = (uint)((cm.mapEnts)->clientTriggerBlend).blendNodes[sVar1].triggerB;
+  *trigA = (uint)((cm.mapEnts)->clientTriggerBlend).blendNodes[sVar1].triggerA;
+  *trigB = (uint)((cm.mapEnts)->clientTriggerBlend).blendNodes[sVar1].triggerB;
   pCVar2 = ((cm.mapEnts)->clientTriggerBlend).blendNodes;
   fVar5 = pCVar2[sVar1].pointB.v[0] - pCVar2[sVar1].pointA.v[0];
   fVar3 = pCVar2[sVar1].pointB.v[1] - pCVar2[sVar1].pointA.v[1];
@@ -1146,14 +1154,14 @@ CG_TriggerLerpTriggers
                     (local_b8.v[0] - pCVar2[sVar1].pointA.v[0]) * fVar5 +
                    (local_b8.v[2] - pCVar2[sVar1].pointA.v[2]) * fVar4) /
                    (fVar3 * fVar3 + fVar5 * fVar5 + fVar4 * fVar4),0.0,1.0);
-  *param_6 = fVar5;
-  if (0x3fff < *param_4) {
+  *lerpAmount = fVar5;
+  if (0x3fff < *trigA) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_trigger.cpp",0x30a,
                        ASSERT_TYPE_ASSERT,"(unsigned)( *trigA ) < (unsigned)( (16*1024) )",
                        "*trigA doesn\'t index MAX_CLIENT_TRIGGERS\n\t%i not in [0, %i)");
   }
-  if (((cm.mapEnts)->clientTrigger).trigger.count <= *param_4) {
+  if (((cm.mapEnts)->clientTrigger).trigger.count <= *trigA) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_trigger.cpp",0x30b,
                        ASSERT_TYPE_ASSERT,
@@ -1162,13 +1170,13 @@ CG_TriggerLerpTriggers
                        "*trigA doesn\'t index cm.mapEnts->clientTrigger.trigger.count\n\t%i not in [0, %i)"
                       );
   }
-  if (0x3fff < *param_5) {
+  if (0x3fff < *trigB) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_trigger.cpp",0x30d,
                        ASSERT_TYPE_ASSERT,"(unsigned)( *trigB ) < (unsigned)( (16*1024) )",
                        "*trigB doesn\'t index MAX_CLIENT_TRIGGERS\n\t%i not in [0, %i)");
   }
-  if (((cm.mapEnts)->clientTrigger).trigger.count <= *param_5) {
+  if (((cm.mapEnts)->clientTrigger).trigger.count <= *trigB) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_trigger.cpp",0x30e,
                        ASSERT_TYPE_ASSERT,
@@ -1227,7 +1235,7 @@ CG_TriggerLerpTriggers
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_TriggerUpdateForCameraBounds(LocalClientNum_t param_1)
+void __cdecl CG_TriggerUpdateForCameraBounds(LocalClientNum_t localClientNum)
 
 {
   float fVar1;
@@ -1239,17 +1247,17 @@ void __cdecl CG_TriggerUpdateForCameraBounds(LocalClientNum_t param_1)
   bool bVar7;
   uint uVar8;
   uint uVar9;
-  uint uVar10;
-  vec4_t *pvVar11;
-  ClientTriggerHull *pCVar12;
-  ClientTriggerHull *pCVar13;
+  uint soundBankTrigger;
+  vec4_t *color;
+  ClientTriggerHull *pCVar10;
+  ClientTriggerHull *pCVar11;
+  ulonglong uVar12;
+  uint visionTrigger;
+  uint uVar13;
   ulonglong uVar14;
   uint uVar15;
-  uint uVar16;
-  ulonglong uVar17;
-  uint uVar18;
-  float fVar19;
-  float fVar20;
+  float fVar16;
+  float fVar17;
   undefined1 auStackY_1298 [32];
   uint local_1240;
   uint local_1238;
@@ -1266,15 +1274,15 @@ void __cdecl CG_TriggerUpdateForCameraBounds(LocalClientNum_t param_1)
   ulonglong local_e0;
   
   local_e0 = __security_cookie ^ (ulonglong)auStackY_1298;
-  uVar15 = 0x4000;
-  fVar19 = -1.0;
-  uVar14 = 0x4000;
+  visionTrigger = 0x4000;
+  fVar16 = -1.0;
+  uVar12 = 0x4000;
   uVar8 = 0x4000;
   local_1240 = 0x4000;
   local_1234 = 0x4000;
   local_1230 = 0x4000;
   local_1238 = 0x4000;
-  if ((uint)cg_t::ms_allocatedCount <= param_1) {
+  if ((uint)cg_t::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_globals.h",0x48e,
                        ASSERT_TYPE_ASSERT,
@@ -1282,7 +1290,7 @@ void __cdecl CG_TriggerUpdateForCameraBounds(LocalClientNum_t param_1)
                        "localClientNum doesn\'t index cg_t::ms_allocatedCount\n\t%i not in [0, %i)")
     ;
   }
-  if (cg_t::ms_cgArray[(int)param_1] == (cg_t *)0x0) {
+  if (cg_t::ms_cgArray[(int)localClientNum] == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_globals.h",0x48f,
                        ASSERT_TYPE_ASSERT,"(cg_t::ms_cgArray[localClientNum])",
@@ -1296,7 +1304,7 @@ void __cdecl CG_TriggerUpdateForCameraBounds(LocalClientNum_t param_1)
                        "%s\n\tTrying to access client globals for localClientNum %d but the client global type is not known\n"
                       );
   }
-  pcVar3 = cg_t::ms_cgArray[(int)param_1];
+  pcVar3 = cg_t::ms_cgArray[(int)localClientNum];
   if ((pcVar3->renderingThirdPerson == 0) || (pcVar3->playerTeleported != false)) {
     local_1228[0]._0_4_ = *(undefined4 *)&(pcVar3->refdef).viewOffset;
     local_1228[0]._4_4_ = *(float *)((longlong)&(pcVar3->refdef).viewOffset + 4);
@@ -1324,12 +1332,12 @@ void __cdecl CG_TriggerUpdateForCameraBounds(LocalClientNum_t param_1)
                ((cm.mapEnts)->clientTrigger).spatialTree,(Bounds *)&local_11f0._s_1);
     bVar7 = SpatialPartition_Tree_AABBIterator::Advance
                       ((SpatialPartition_Tree_AABBIterator *)local_11c0);
-    uVar16 = 0x4000;
+    uVar13 = 0x4000;
     uVar9 = 0x4000;
-    uVar10 = 0x4000;
+    soundBankTrigger = 0x4000;
     if (bVar7) {
-      uVar18 = 0x7fffffff;
-      fVar20 = 0.001;
+      uVar15 = 0x7fffffff;
+      fVar17 = 0.001;
       do {
         if (local_11c0._208_8_ == 0) {
                     /* WARNING: Subroutine does not return */
@@ -1353,7 +1361,7 @@ void __cdecl CG_TriggerUpdateForCameraBounds(LocalClientNum_t param_1)
                                ,0x15,ASSERT_TYPE_ASSERT,"(m_leafIndex < m_currentNode->childCount)",
                                "%s");
           }
-          uVar16 = *(uint *)(local_10e8 + (local_11c0._192_8_ & 0xffffffff) * 4 + 4);
+          uVar13 = *(uint *)(local_10e8 + (local_11c0._192_8_ & 0xffffffff) * 4 + 4);
         }
         else {
           if (*(uint *)(local_11c0._208_8_ + 0x14) <= (uint)local_11c0._200_4_) {
@@ -1362,10 +1370,10 @@ void __cdecl CG_TriggerUpdateForCameraBounds(LocalClientNum_t param_1)
                                ,0x1a,ASSERT_TYPE_ASSERT,
                                "(m_alwaysIndex < m_spatialTree->alwaysListLength)","%s");
           }
-          uVar16 = *(uint *)(*(longlong *)(local_11c0._208_8_ + 8) +
+          uVar13 = *(uint *)(*(longlong *)(local_11c0._208_8_ + 8) +
                             (ulonglong)(uint)local_11c0._200_4_ * 4);
         }
-        if (((cm.mapEnts)->clientTrigger).trigger.count <= uVar16) {
+        if (((cm.mapEnts)->clientTrigger).trigger.count <= uVar13) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_trigger.cpp",0x347,
                              ASSERT_TYPE_ASSERT,
@@ -1374,9 +1382,9 @@ void __cdecl CG_TriggerUpdateForCameraBounds(LocalClientNum_t param_1)
                              "trigIndex doesn\'t index cm.mapEnts->clientTrigger.trigger.count\n\t%i not in [0, %i)"
                             );
         }
-        uVar17 = (ulonglong)uVar16;
-        uVar2 = ((cm.mapEnts)->clientTrigger).triggerType[uVar17];
-        if (0x3fff < uVar16) {
+        uVar14 = (ulonglong)uVar13;
+        uVar2 = ((cm.mapEnts)->clientTrigger).triggerType[uVar14];
+        if (0x3fff < uVar13) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_trigger.cpp",0x1b2,
                              ASSERT_TYPE_ASSERT,
@@ -1386,76 +1394,77 @@ void __cdecl CG_TriggerUpdateForCameraBounds(LocalClientNum_t param_1)
         }
         local_1200.v[2] = (float)local_1228[0]._8_4_;
         local_1200._0_8_ = CONCAT44(local_1228[0].v[1],local_1228[0].v[0]);
-        if ((cm.mapEnts != (MapEnts *)0x0) && (uVar16 < ((cm.mapEnts)->clientTrigger).trigger.count)
+        if ((cm.mapEnts != (MapEnts *)0x0) && (uVar13 < ((cm.mapEnts)->clientTrigger).trigger.count)
            ) {
           CG_TriggerCalcMovingPlatformPosFromAnchor
-                    (param_1,((cm.mapEnts)->clientTrigger).linkTo[uVar17],local_1228,&local_1200);
+                    (localClientNum,((cm.mapEnts)->clientTrigger).linkTo[uVar14],local_1228,
+                     &local_1200);
         }
-        bVar7 = CG_TestTriggerTouch_Point(uVar16,&local_1200);
+        bVar7 = CG_TestTriggerTouch_Point(uVar13,&local_1200);
         pdVar6 = DVARBOOL_cg_trigger_draw;
         if (bVar7) {
-          if (((uVar2 & 1) != 0) && (uVar16 < uVar15)) {
-            uVar15 = uVar16;
+          if (((uVar2 & 1) != 0) && (uVar13 < visionTrigger)) {
+            visionTrigger = uVar13;
           }
-          if (((uVar2 & 2) != 0) && ((&g_audioTriggerDisabled)[uVar17] == '\0')) {
-            fVar1 = ((cm.mapEnts)->clientTrigger).priority[uVar17];
-            if (fVar1 <= fVar19) {
-              if ((float)((uint)(fVar1 - fVar19) & uVar18) < fVar20) {
-                if ((int)uVar14 == 0x4000) {
+          if (((uVar2 & 2) != 0) && ((&g_audioTriggerDisabled)[uVar14] == '\0')) {
+            fVar1 = ((cm.mapEnts)->clientTrigger).priority[uVar14];
+            if (fVar1 <= fVar16) {
+              if ((float)((uint)(fVar1 - fVar16) & uVar15) < fVar17) {
+                if ((int)uVar12 == 0x4000) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_trigger.cpp",
                                      0x368,ASSERT_TYPE_ASSERT,"(audioTrigger != (16*1024))","%s");
                 }
                 pCVar4 = ((cm.mapEnts)->clientTrigger).trigger.models;
-                pCVar13 = ((cm.mapEnts)->clientTrigger).trigger.hulls;
-                pCVar12 = pCVar13 + pCVar4[uVar17].firstHull;
+                pCVar11 = ((cm.mapEnts)->clientTrigger).trigger.hulls;
+                pCVar10 = pCVar11 + pCVar4[uVar14].firstHull;
                 pvVar5 = ((cm.mapEnts)->clientTrigger).origins;
-                pCVar13 = pCVar13 + pCVar4[uVar14].firstHull;
-                if ((((float)((uint)((pvVar5[uVar14].v[0] +
-                                     (pCVar13->triggerSpaceBounds).midPoint.v[0]) -
-                                    (pvVar5[uVar17].v[0] +
-                                    (pCVar12->triggerSpaceBounds).midPoint.v[0])) & uVar18) <=
-                      (pCVar13->triggerSpaceBounds).halfSize.v[0] -
-                      (pCVar12->triggerSpaceBounds).halfSize.v[0]) &&
-                    ((float)((uint)((*(float *)((longlong)pvVar5 + uVar14 * 0xc + 4) +
-                                    (pCVar13->triggerSpaceBounds).midPoint.v[1]) -
-                                   (*(float *)((longlong)pvVar5 + uVar17 * 0xc + 4) +
-                                   (pCVar12->triggerSpaceBounds).midPoint.v[1])) & uVar18) <=
-                     (pCVar13->triggerSpaceBounds).halfSize.v[1] -
-                     (pCVar12->triggerSpaceBounds).halfSize.v[1])) &&
-                   ((float)((uint)((*(float *)((longlong)pvVar5 + uVar14 * 0xc + 8) +
-                                   (pCVar13->triggerSpaceBounds).midPoint.v[2]) -
-                                  (*(float *)((longlong)pvVar5 + uVar17 * 0xc + 8) +
-                                  (pCVar12->triggerSpaceBounds).midPoint.v[2])) & uVar18) <=
-                    (pCVar13->triggerSpaceBounds).halfSize.v[2] -
-                    (pCVar12->triggerSpaceBounds).halfSize.v[2])) {
-                  uVar14 = (ulonglong)uVar16;
+                pCVar11 = pCVar11 + pCVar4[uVar12].firstHull;
+                if ((((float)((uint)((pvVar5[uVar12].v[0] +
+                                     (pCVar11->triggerSpaceBounds).midPoint.v[0]) -
+                                    (pvVar5[uVar14].v[0] +
+                                    (pCVar10->triggerSpaceBounds).midPoint.v[0])) & uVar15) <=
+                      (pCVar11->triggerSpaceBounds).halfSize.v[0] -
+                      (pCVar10->triggerSpaceBounds).halfSize.v[0]) &&
+                    ((float)((uint)((*(float *)((longlong)pvVar5 + uVar12 * 0xc + 4) +
+                                    (pCVar11->triggerSpaceBounds).midPoint.v[1]) -
+                                   (*(float *)((longlong)pvVar5 + uVar14 * 0xc + 4) +
+                                   (pCVar10->triggerSpaceBounds).midPoint.v[1])) & uVar15) <=
+                     (pCVar11->triggerSpaceBounds).halfSize.v[1] -
+                     (pCVar10->triggerSpaceBounds).halfSize.v[1])) &&
+                   ((float)((uint)((*(float *)((longlong)pvVar5 + uVar12 * 0xc + 8) +
+                                   (pCVar11->triggerSpaceBounds).midPoint.v[2]) -
+                                  (*(float *)((longlong)pvVar5 + uVar14 * 0xc + 8) +
+                                  (pCVar10->triggerSpaceBounds).midPoint.v[2])) & uVar15) <=
+                    (pCVar11->triggerSpaceBounds).halfSize.v[2] -
+                    (pCVar10->triggerSpaceBounds).halfSize.v[2])) {
+                  uVar12 = (ulonglong)uVar13;
                 }
               }
             }
             else {
-              uVar14 = (ulonglong)uVar16;
-              fVar19 = fVar1;
+              uVar12 = (ulonglong)uVar13;
+              fVar16 = fVar1;
             }
           }
-          if (((uVar2 & 8) != 0) && ((&g_audioTriggerDisabled)[uVar17] == '\0')) {
-            local_1240 = uVar16;
+          if (((uVar2 & 8) != 0) && ((&g_audioTriggerDisabled)[uVar14] == '\0')) {
+            local_1240 = uVar13;
           }
-          uVar8 = uVar16;
+          uVar8 = uVar13;
           if ((uVar2 >> 0xd & 1) == 0) {
             uVar8 = local_1238;
           }
-          uVar9 = uVar16;
+          uVar9 = uVar13;
           if ((uVar2 & 4) == 0) {
             uVar9 = local_1234;
           }
           local_1238 = uVar8;
           local_1234 = uVar9;
           if ((uVar2 & 0x40) != 0) {
-            local_1230 = uVar16;
+            local_1230 = uVar13;
           }
         }
-        uVar8 = (uint)uVar14;
+        uVar8 = (uint)uVar12;
         if (DVARBOOL_cg_trigger_draw == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -1465,39 +1474,39 @@ void __cdecl CG_TriggerUpdateForCameraBounds(LocalClientNum_t param_1)
         Dvar_CheckFrontendServerThread(DVARBOOL_cg_trigger_draw);
         if ((pdVar6->current).enabled != false) {
           if ((uVar2 & 1) == 0) {
-            if (((uVar2 & 2) == 0) || ((&g_audioTriggerDisabled)[uVar17] != '\0')) {
+            if (((uVar2 & 2) == 0) || ((&g_audioTriggerDisabled)[uVar14] != '\0')) {
               if ((uVar2 & 4) == 0) {
-                if (((uVar2 & 8) == 0) || ((&g_audioTriggerDisabled)[uVar17] != '\0')) {
+                if (((uVar2 & 8) == 0) || ((&g_audioTriggerDisabled)[uVar14] != '\0')) {
                   if ((uVar2 >> 0xd & 1) == 0) goto LAB_141d5623a;
-                  pvVar11 = &colorYellow;
+                  color = &colorYellow;
                 }
                 else {
-                  pvVar11 = &colorLtGreen;
+                  color = &colorLtGreen;
                 }
               }
               else {
-                pvVar11 = &colorLtBlue;
+                color = &colorLtBlue;
               }
             }
             else {
-              pvVar11 = &colorGreen;
+              color = &colorGreen;
             }
           }
           else {
-            pvVar11 = &colorBlue;
+            color = &colorBlue;
           }
-          CG_TriggerDraw(param_1,uVar16,pvVar11,1);
+          CG_TriggerDraw(localClientNum,uVar13,color,1);
         }
 LAB_141d5623a:
         bVar7 = SpatialPartition_Tree_AABBIterator::Advance
                           ((SpatialPartition_Tree_AABBIterator *)local_11c0);
-        uVar16 = local_1230;
+        uVar13 = local_1230;
         uVar9 = local_1240;
-        uVar10 = local_1238;
+        soundBankTrigger = local_1238;
       } while (bVar7);
     }
-    CG_TriggerUpdateVision(param_1,local_1234,uVar15,local_1228);
-    CG_TriggerUpdateAudio(param_1,uVar9,uVar8,uVar16,uVar10,local_1228);
+    CG_TriggerUpdateVision(localClientNum,local_1234,visionTrigger,local_1228);
+    CG_TriggerUpdateAudio(localClientNum,uVar9,uVar8,uVar13,soundBankTrigger,local_1228);
   }
   return;
 }
@@ -1549,7 +1558,7 @@ LAB_141d5623a:
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_TriggerUpdate(LocalClientNum_t param_1)
+void __cdecl CG_TriggerUpdate(LocalClientNum_t localClientNum)
 
 {
   float fVar1;
@@ -1561,17 +1570,17 @@ void __cdecl CG_TriggerUpdate(LocalClientNum_t param_1)
   bool bVar7;
   uint uVar8;
   uint uVar9;
-  uint uVar10;
-  vec4_t *pvVar11;
-  ClientTriggerHull *pCVar12;
-  ClientTriggerHull *pCVar13;
+  uint soundBankTrigger;
+  vec4_t *color;
+  ClientTriggerHull *pCVar10;
+  ClientTriggerHull *pCVar11;
+  ulonglong uVar12;
+  uint visionTrigger;
+  uint uVar13;
   ulonglong uVar14;
   uint uVar15;
-  uint uVar16;
-  ulonglong uVar17;
-  uint uVar18;
-  float fVar19;
-  float fVar20;
+  float fVar16;
+  float fVar17;
   undefined1 auStackY_1298 [32];
   uint uStack_1240;
   uint uStack_1238;
@@ -1588,15 +1597,15 @@ void __cdecl CG_TriggerUpdate(LocalClientNum_t param_1)
   ulonglong uStack_e0;
   
   uStack_e0 = __security_cookie ^ (ulonglong)auStackY_1298;
-  uVar15 = 0x4000;
-  fVar19 = -1.0;
-  uVar14 = 0x4000;
+  visionTrigger = 0x4000;
+  fVar16 = -1.0;
+  uVar12 = 0x4000;
   uVar8 = 0x4000;
   uStack_1240 = 0x4000;
   uStack_1234 = 0x4000;
   uStack_1230 = 0x4000;
   uStack_1238 = 0x4000;
-  if ((uint)cg_t::ms_allocatedCount <= param_1) {
+  if ((uint)cg_t::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_globals.h",0x48e,
                        ASSERT_TYPE_ASSERT,
@@ -1604,7 +1613,7 @@ void __cdecl CG_TriggerUpdate(LocalClientNum_t param_1)
                        "localClientNum doesn\'t index cg_t::ms_allocatedCount\n\t%i not in [0, %i)")
     ;
   }
-  if (cg_t::ms_cgArray[(int)param_1] == (cg_t *)0x0) {
+  if (cg_t::ms_cgArray[(int)localClientNum] == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_globals.h",0x48f,
                        ASSERT_TYPE_ASSERT,"(cg_t::ms_cgArray[localClientNum])",
@@ -1618,7 +1627,7 @@ void __cdecl CG_TriggerUpdate(LocalClientNum_t param_1)
                        "%s\n\tTrying to access client globals for localClientNum %d but the client global type is not known\n"
                       );
   }
-  pcVar3 = cg_t::ms_cgArray[(int)param_1];
+  pcVar3 = cg_t::ms_cgArray[(int)localClientNum];
   if ((pcVar3->renderingThirdPerson == 0) || (pcVar3->playerTeleported != false)) {
     avStack_1228[0]._0_4_ = *(undefined4 *)&(pcVar3->refdef).viewOffset;
     avStack_1228[0]._4_4_ = *(float *)((longlong)&(pcVar3->refdef).viewOffset + 4);
@@ -1646,12 +1655,12 @@ void __cdecl CG_TriggerUpdate(LocalClientNum_t param_1)
                ((cm.mapEnts)->clientTrigger).spatialTree,(Bounds *)&vStack_11f0._s_1);
     bVar7 = SpatialPartition_Tree_AABBIterator::Advance
                       ((SpatialPartition_Tree_AABBIterator *)auStack_11c0);
-    uVar16 = 0x4000;
+    uVar13 = 0x4000;
     uVar9 = 0x4000;
-    uVar10 = 0x4000;
+    soundBankTrigger = 0x4000;
     if (bVar7) {
-      uVar18 = 0x7fffffff;
-      fVar20 = 0.001;
+      uVar15 = 0x7fffffff;
+      fVar17 = 0.001;
       do {
         if (auStack_11c0._208_8_ == 0) {
                     /* WARNING: Subroutine does not return */
@@ -1675,7 +1684,7 @@ void __cdecl CG_TriggerUpdate(LocalClientNum_t param_1)
                                ,0x15,ASSERT_TYPE_ASSERT,"(m_leafIndex < m_currentNode->childCount)",
                                "%s");
           }
-          uVar16 = *(uint *)(pbStack_10e8 + (auStack_11c0._192_8_ & 0xffffffff) * 4 + 4);
+          uVar13 = *(uint *)(pbStack_10e8 + (auStack_11c0._192_8_ & 0xffffffff) * 4 + 4);
         }
         else {
           if (*(uint *)(auStack_11c0._208_8_ + 0x14) <= (uint)auStack_11c0._200_4_) {
@@ -1684,10 +1693,10 @@ void __cdecl CG_TriggerUpdate(LocalClientNum_t param_1)
                                ,0x1a,ASSERT_TYPE_ASSERT,
                                "(m_alwaysIndex < m_spatialTree->alwaysListLength)","%s");
           }
-          uVar16 = *(uint *)(*(longlong *)(auStack_11c0._208_8_ + 8) +
+          uVar13 = *(uint *)(*(longlong *)(auStack_11c0._208_8_ + 8) +
                             (ulonglong)(uint)auStack_11c0._200_4_ * 4);
         }
-        if (((cm.mapEnts)->clientTrigger).trigger.count <= uVar16) {
+        if (((cm.mapEnts)->clientTrigger).trigger.count <= uVar13) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_trigger.cpp",0x347,
                              ASSERT_TYPE_ASSERT,
@@ -1696,9 +1705,9 @@ void __cdecl CG_TriggerUpdate(LocalClientNum_t param_1)
                              "trigIndex doesn\'t index cm.mapEnts->clientTrigger.trigger.count\n\t%i not in [0, %i)"
                             );
         }
-        uVar17 = (ulonglong)uVar16;
-        uVar2 = ((cm.mapEnts)->clientTrigger).triggerType[uVar17];
-        if (0x3fff < uVar16) {
+        uVar14 = (ulonglong)uVar13;
+        uVar2 = ((cm.mapEnts)->clientTrigger).triggerType[uVar14];
+        if (0x3fff < uVar13) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_trigger.cpp",0x1b2,
                              ASSERT_TYPE_ASSERT,
@@ -1708,77 +1717,77 @@ void __cdecl CG_TriggerUpdate(LocalClientNum_t param_1)
         }
         vStack_1200.v[2] = (float)avStack_1228[0]._8_4_;
         vStack_1200._0_8_ = CONCAT44(avStack_1228[0].v[1],avStack_1228[0].v[0]);
-        if ((cm.mapEnts != (MapEnts *)0x0) && (uVar16 < ((cm.mapEnts)->clientTrigger).trigger.count)
+        if ((cm.mapEnts != (MapEnts *)0x0) && (uVar13 < ((cm.mapEnts)->clientTrigger).trigger.count)
            ) {
           CG_TriggerCalcMovingPlatformPosFromAnchor
-                    (param_1,((cm.mapEnts)->clientTrigger).linkTo[uVar17],avStack_1228,&vStack_1200)
-          ;
+                    (localClientNum,((cm.mapEnts)->clientTrigger).linkTo[uVar14],avStack_1228,
+                     &vStack_1200);
         }
-        bVar7 = CG_TestTriggerTouch_Point(uVar16,&vStack_1200);
+        bVar7 = CG_TestTriggerTouch_Point(uVar13,&vStack_1200);
         pdVar6 = DVARBOOL_cg_trigger_draw;
         if (bVar7) {
-          if (((uVar2 & 1) != 0) && (uVar16 < uVar15)) {
-            uVar15 = uVar16;
+          if (((uVar2 & 1) != 0) && (uVar13 < visionTrigger)) {
+            visionTrigger = uVar13;
           }
-          if (((uVar2 & 2) != 0) && ((&g_audioTriggerDisabled)[uVar17] == '\0')) {
-            fVar1 = ((cm.mapEnts)->clientTrigger).priority[uVar17];
-            if (fVar1 <= fVar19) {
-              if ((float)((uint)(fVar1 - fVar19) & uVar18) < fVar20) {
-                if ((int)uVar14 == 0x4000) {
+          if (((uVar2 & 2) != 0) && ((&g_audioTriggerDisabled)[uVar14] == '\0')) {
+            fVar1 = ((cm.mapEnts)->clientTrigger).priority[uVar14];
+            if (fVar1 <= fVar16) {
+              if ((float)((uint)(fVar1 - fVar16) & uVar15) < fVar17) {
+                if ((int)uVar12 == 0x4000) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_trigger.cpp",
                                      0x368,ASSERT_TYPE_ASSERT,"(audioTrigger != (16*1024))","%s");
                 }
                 pCVar4 = ((cm.mapEnts)->clientTrigger).trigger.models;
-                pCVar13 = ((cm.mapEnts)->clientTrigger).trigger.hulls;
-                pCVar12 = pCVar13 + pCVar4[uVar17].firstHull;
+                pCVar11 = ((cm.mapEnts)->clientTrigger).trigger.hulls;
+                pCVar10 = pCVar11 + pCVar4[uVar14].firstHull;
                 pvVar5 = ((cm.mapEnts)->clientTrigger).origins;
-                pCVar13 = pCVar13 + pCVar4[uVar14].firstHull;
-                if ((((float)((uint)((pvVar5[uVar14].v[0] +
-                                     (pCVar13->triggerSpaceBounds).midPoint.v[0]) -
-                                    (pvVar5[uVar17].v[0] +
-                                    (pCVar12->triggerSpaceBounds).midPoint.v[0])) & uVar18) <=
-                      (pCVar13->triggerSpaceBounds).halfSize.v[0] -
-                      (pCVar12->triggerSpaceBounds).halfSize.v[0]) &&
-                    ((float)((uint)((*(float *)((longlong)pvVar5 + uVar14 * 0xc + 4) +
-                                    (pCVar13->triggerSpaceBounds).midPoint.v[1]) -
-                                   (*(float *)((longlong)pvVar5 + uVar17 * 0xc + 4) +
-                                   (pCVar12->triggerSpaceBounds).midPoint.v[1])) & uVar18) <=
-                     (pCVar13->triggerSpaceBounds).halfSize.v[1] -
-                     (pCVar12->triggerSpaceBounds).halfSize.v[1])) &&
-                   ((float)((uint)((*(float *)((longlong)pvVar5 + uVar14 * 0xc + 8) +
-                                   (pCVar13->triggerSpaceBounds).midPoint.v[2]) -
-                                  (*(float *)((longlong)pvVar5 + uVar17 * 0xc + 8) +
-                                  (pCVar12->triggerSpaceBounds).midPoint.v[2])) & uVar18) <=
-                    (pCVar13->triggerSpaceBounds).halfSize.v[2] -
-                    (pCVar12->triggerSpaceBounds).halfSize.v[2])) {
-                  uVar14 = (ulonglong)uVar16;
+                pCVar11 = pCVar11 + pCVar4[uVar12].firstHull;
+                if ((((float)((uint)((pvVar5[uVar12].v[0] +
+                                     (pCVar11->triggerSpaceBounds).midPoint.v[0]) -
+                                    (pvVar5[uVar14].v[0] +
+                                    (pCVar10->triggerSpaceBounds).midPoint.v[0])) & uVar15) <=
+                      (pCVar11->triggerSpaceBounds).halfSize.v[0] -
+                      (pCVar10->triggerSpaceBounds).halfSize.v[0]) &&
+                    ((float)((uint)((*(float *)((longlong)pvVar5 + uVar12 * 0xc + 4) +
+                                    (pCVar11->triggerSpaceBounds).midPoint.v[1]) -
+                                   (*(float *)((longlong)pvVar5 + uVar14 * 0xc + 4) +
+                                   (pCVar10->triggerSpaceBounds).midPoint.v[1])) & uVar15) <=
+                     (pCVar11->triggerSpaceBounds).halfSize.v[1] -
+                     (pCVar10->triggerSpaceBounds).halfSize.v[1])) &&
+                   ((float)((uint)((*(float *)((longlong)pvVar5 + uVar12 * 0xc + 8) +
+                                   (pCVar11->triggerSpaceBounds).midPoint.v[2]) -
+                                  (*(float *)((longlong)pvVar5 + uVar14 * 0xc + 8) +
+                                  (pCVar10->triggerSpaceBounds).midPoint.v[2])) & uVar15) <=
+                    (pCVar11->triggerSpaceBounds).halfSize.v[2] -
+                    (pCVar10->triggerSpaceBounds).halfSize.v[2])) {
+                  uVar12 = (ulonglong)uVar13;
                 }
               }
             }
             else {
-              uVar14 = (ulonglong)uVar16;
-              fVar19 = fVar1;
+              uVar12 = (ulonglong)uVar13;
+              fVar16 = fVar1;
             }
           }
-          if (((uVar2 & 8) != 0) && ((&g_audioTriggerDisabled)[uVar17] == '\0')) {
-            uStack_1240 = uVar16;
+          if (((uVar2 & 8) != 0) && ((&g_audioTriggerDisabled)[uVar14] == '\0')) {
+            uStack_1240 = uVar13;
           }
-          uVar8 = uVar16;
+          uVar8 = uVar13;
           if ((uVar2 >> 0xd & 1) == 0) {
             uVar8 = uStack_1238;
           }
-          uVar9 = uVar16;
+          uVar9 = uVar13;
           if ((uVar2 & 4) == 0) {
             uVar9 = uStack_1234;
           }
           uStack_1238 = uVar8;
           uStack_1234 = uVar9;
           if ((uVar2 & 0x40) != 0) {
-            uStack_1230 = uVar16;
+            uStack_1230 = uVar13;
           }
         }
-        uVar8 = (uint)uVar14;
+        uVar8 = (uint)uVar12;
         if (DVARBOOL_cg_trigger_draw == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -1788,39 +1797,39 @@ void __cdecl CG_TriggerUpdate(LocalClientNum_t param_1)
         Dvar_CheckFrontendServerThread(DVARBOOL_cg_trigger_draw);
         if ((pdVar6->current).enabled != false) {
           if ((uVar2 & 1) == 0) {
-            if (((uVar2 & 2) == 0) || ((&g_audioTriggerDisabled)[uVar17] != '\0')) {
+            if (((uVar2 & 2) == 0) || ((&g_audioTriggerDisabled)[uVar14] != '\0')) {
               if ((uVar2 & 4) == 0) {
-                if (((uVar2 & 8) == 0) || ((&g_audioTriggerDisabled)[uVar17] != '\0')) {
+                if (((uVar2 & 8) == 0) || ((&g_audioTriggerDisabled)[uVar14] != '\0')) {
                   if ((uVar2 >> 0xd & 1) == 0) goto LAB_141d5623a;
-                  pvVar11 = &colorYellow;
+                  color = &colorYellow;
                 }
                 else {
-                  pvVar11 = &colorLtGreen;
+                  color = &colorLtGreen;
                 }
               }
               else {
-                pvVar11 = &colorLtBlue;
+                color = &colorLtBlue;
               }
             }
             else {
-              pvVar11 = &colorGreen;
+              color = &colorGreen;
             }
           }
           else {
-            pvVar11 = &colorBlue;
+            color = &colorBlue;
           }
-          CG_TriggerDraw(param_1,uVar16,pvVar11,1);
+          CG_TriggerDraw(localClientNum,uVar13,color,1);
         }
 LAB_141d5623a:
         bVar7 = SpatialPartition_Tree_AABBIterator::Advance
                           ((SpatialPartition_Tree_AABBIterator *)auStack_11c0);
-        uVar16 = uStack_1230;
+        uVar13 = uStack_1230;
         uVar9 = uStack_1240;
-        uVar10 = uStack_1238;
+        soundBankTrigger = uStack_1238;
       } while (bVar7);
     }
-    CG_TriggerUpdateVision(param_1,uStack_1234,uVar15,avStack_1228);
-    CG_TriggerUpdateAudio(param_1,uVar9,uVar8,uVar16,uVar10,avStack_1228);
+    CG_TriggerUpdateVision(localClientNum,uStack_1234,visionTrigger,avStack_1228);
+    CG_TriggerUpdateAudio(localClientNum,uVar9,uVar8,uVar13,soundBankTrigger,avStack_1228);
   }
   return;
 }

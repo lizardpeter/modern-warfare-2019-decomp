@@ -68,8 +68,9 @@ hkpWheelConstraintData::hkpWheelConstraintData(hkpWheelConstraintData *this)
 
 void __thiscall
 hkpWheelConstraintData::setInWorldSpace
-          (hkpWheelConstraintData *this,hkTransformf *param_1,hkTransformf *param_2,
-          hkVector4f *param_3,hkVector4f *param_4,hkVector4f *param_5,hkVector4f *param_6)
+          (hkpWheelConstraintData *this,hkTransformf *bodyATransform,hkTransformf *bodyBTransform,
+          hkVector4f *pivot,hkVector4f *axleTmp,hkVector4f *suspensionAxis,
+          hkVector4f *steeringAxisTmp)
 
 {
   undefined1 auVar1 [16];
@@ -103,7 +104,7 @@ hkpWheelConstraintData::setInWorldSpace
   auVar19._0_12_ = ZEXT812(0);
   auVar19._12_4_ = 0;
   auVar20 = ZEXT1664(auVar19);
-  auVar1 = *(undefined1 (*) [16])(param_4->m_quad).m128_f32;
+  auVar1 = *(undefined1 (*) [16])(axleTmp->m_quad).m128_f32;
   auVar8 = vdpps_avx(auVar1,auVar1,0x7f);
   auVar4 = vrsqrtps_avx(auVar8);
   auVar3 = vcmpps_avx(auVar8,auVar19,2);
@@ -124,7 +125,7 @@ hkpWheelConstraintData::setInWorldSpace
        (float)(~auVar3._8_4_ & (uint)(auVar8._8_4_ * fVar11 * (float)0x3f000000)) * auVar1._8_4_;
   local_b8.m128_f32[3] =
        (float)(~auVar3._12_4_ & (uint)(auVar8._12_4_ * fVar12 * (float)0x3f000000)) * auVar1._12_4_;
-  auVar1 = *(undefined1 (*) [16])(param_6->m_quad).m128_f32;
+  auVar1 = *(undefined1 (*) [16])(steeringAxisTmp->m_quad).m128_f32;
   auVar8 = vdpps_avx(auVar1,auVar1,0x7f);
   auVar4 = vrsqrtps_avx(auVar8);
   auVar3 = vcmpps_avx(auVar8,auVar19,2);
@@ -145,14 +146,14 @@ hkpWheelConstraintData::setInWorldSpace
        (float)(~auVar3._8_4_ & (uint)(auVar8._8_4_ * fVar11 * (float)0x3f000000)) * auVar1._8_4_;
   local_a8.m128_f32[3] =
        (float)(~auVar3._12_4_ & (uint)(auVar8._12_4_ * fVar12 * (float)0x3f000000)) * auVar1._12_4_;
-  local_98.m128_f32 = (float  [4])vsubps_avx(param_3->m_quad,(param_1->m_translation).m_quad);
+  local_98.m128_f32 = (float  [4])vsubps_avx(pivot->m_quad,(bodyATransform->m_translation).m_quad);
   hkVector4f::setRotatedInverseDir
             (&(this->m_atoms).m_suspensionBase.m_transformA.m_translation,
-             (hkMatrix3Impl<float> *)param_1,(hkVector4f *)&local_98);
-  local_88.m128_f32 = (float  [4])vsubps_avx(param_3->m_quad,(param_2->m_translation).m_quad);
+             (hkMatrix3Impl<float> *)bodyATransform,(hkVector4f *)&local_98);
+  local_88.m128_f32 = (float  [4])vsubps_avx(pivot->m_quad,(bodyBTransform->m_translation).m_quad);
   hkVector4f::setRotatedInverseDir
             (&(this->m_atoms).m_suspensionBase.m_transformB.m_translation,
-             (hkMatrix3Impl<float> *)param_2,(hkVector4f *)&local_88);
+             (hkMatrix3Impl<float> *)bodyBTransform,(hkVector4f *)&local_88);
   *(__m128 *)&(this->m_atoms).m_suspensionBase.m_transformA.m_rotation = g_vectorfConstants[0x20];
   *(__m128 *)&(this->m_atoms).m_suspensionBase.m_transformA.m_rotation.field_0x10 =
        g_vectorfConstants[0x21];
@@ -160,7 +161,7 @@ hkpWheelConstraintData::setInWorldSpace
        g_vectorfConstants[0x22];
   hkVector4f::setRotatedInverseDir
             ((hkVector4f *)&(this->m_atoms).m_suspensionBase.m_transformB,
-             (hkMatrix3Impl<float> *)param_2,param_5);
+             (hkMatrix3Impl<float> *)bodyBTransform,suspensionAxis);
   auVar1 = *(undefined1 (*) [16])&(this->m_atoms).m_suspensionBase.m_transformB.m_rotation;
   auVar3 = vpslldq_avx(auVar1,4);
   auVar17 = vpsrldq_avx(auVar3,4);
@@ -220,20 +221,20 @@ hkpWheelConstraintData::setInWorldSpace
        auVar1;
   hkVector4f::setRotatedInverseDir
             ((hkVector4f *)&(this->m_atoms).m_steeringBase.m_rotationA,
-             (hkMatrix3Impl<float> *)param_1,(hkVector4f *)&local_b8);
+             (hkMatrix3Impl<float> *)bodyATransform,(hkVector4f *)&local_b8);
   hkVector4f::setRotatedInverseDir
             ((hkVector4f *)&(this->m_atoms).m_steeringBase.m_rotationB,
-             (hkMatrix3Impl<float> *)param_2,(hkVector4f *)&local_b8);
+             (hkMatrix3Impl<float> *)bodyBTransform,(hkVector4f *)&local_b8);
   uVar2 = *(ulong64 *)&(this->m_atoms).m_steeringBase.m_rotationB.field_0x8;
   (this->m_initialAxleInB).m_quad.m128_u64[0] =
        *(ulong64 *)&(this->m_atoms).m_steeringBase.m_rotationB;
   (this->m_initialAxleInB).m_quad.m128_u64[1] = uVar2;
   hkVector4f::setRotatedInverseDir
             ((hkVector4f *)&(this->m_atoms).m_steeringBase.m_rotationA.field_0x10,
-             (hkMatrix3Impl<float> *)param_1,(hkVector4f *)&local_a8);
+             (hkMatrix3Impl<float> *)bodyATransform,(hkVector4f *)&local_a8);
   hkVector4f::setRotatedInverseDir
             ((hkVector4f *)&(this->m_atoms).m_steeringBase.m_rotationB.field_0x10,
-             (hkMatrix3Impl<float> *)param_2,(hkVector4f *)&local_a8);
+             (hkMatrix3Impl<float> *)bodyBTransform,(hkVector4f *)&local_a8);
   uVar2 = *(ulong64 *)&(this->m_atoms).m_steeringBase.m_rotationB.field_0x18;
   (this->m_initialSteeringAxisInB).m_quad.m128_u64[0] =
        *(ulong64 *)&(this->m_atoms).m_steeringBase.m_rotationB.field_0x10;
@@ -280,8 +281,8 @@ hkpWheelConstraintData::setInWorldSpace
 
 void __thiscall
 hkpWheelConstraintData::setInBodySpace
-          (hkpWheelConstraintData *this,hkVector4f *param_1,hkVector4f *param_2,hkVector4f *param_3,
-          hkVector4f *param_4,hkVector4f *param_5,hkVector4f *param_6)
+          (hkpWheelConstraintData *this,hkVector4f *pivotA,hkVector4f *pivotB,hkVector4f *axleA,
+          hkVector4f *axleB,hkVector4f *suspensionAxisB,hkVector4f *steeringAxisB)
 
 {
   undefined1 auVar1 [16];
@@ -312,20 +313,20 @@ hkpWheelConstraintData::setInBodySpace
   undefined1 auVar23 [16];
   undefined1 auVar27 [16];
   
-  uVar6 = (param_1->m_quad).m128_u64[1];
+  uVar6 = (pivotA->m_quad).m128_u64[1];
   (this->m_atoms).m_suspensionBase.m_transformA.m_translation.m_quad.m128_u64[0] =
-       (param_1->m_quad).m128_u64[0];
+       (pivotA->m_quad).m128_u64[0];
   (this->m_atoms).m_suspensionBase.m_transformA.m_translation.m_quad.m128_u64[1] = uVar6;
-  uVar6 = (param_2->m_quad).m128_u64[1];
+  uVar6 = (pivotB->m_quad).m128_u64[1];
   (this->m_atoms).m_suspensionBase.m_transformB.m_translation.m_quad.m128_u64[0] =
-       (param_2->m_quad).m128_u64[0];
+       (pivotB->m_quad).m128_u64[0];
   (this->m_atoms).m_suspensionBase.m_transformB.m_translation.m_quad.m128_u64[1] = uVar6;
   *(__m128 *)&(this->m_atoms).m_suspensionBase.m_transformA.m_rotation = g_vectorfConstants[0x20];
   *(__m128 *)&(this->m_atoms).m_suspensionBase.m_transformA.m_rotation.field_0x10 =
        g_vectorfConstants[0x21];
   *(__m128 *)&(this->m_atoms).m_suspensionBase.m_transformA.m_rotation.field_0x20 =
        g_vectorfConstants[0x22];
-  auVar1 = *(undefined1 (*) [16])(param_5->m_quad).m128_f32;
+  auVar1 = *(undefined1 (*) [16])(suspensionAxisB->m_quad).m128_f32;
   *(undefined1 (*) [16])&(this->m_atoms).m_suspensionBase.m_transformB.m_rotation = auVar1;
   auVar7 = vpslldq_avx(auVar1,4);
   auVar21 = vpsrldq_avx(auVar7,4);
@@ -389,7 +390,7 @@ hkpWheelConstraintData::setInBodySpace
   auVar1 = vshufps_avx(auVar1,auVar1,0xc9);
   *(undefined1 (*) [16])&(this->m_atoms).m_suspensionBase.m_transformB.m_rotation.field_0x20 =
        auVar1;
-  auVar1 = *(undefined1 (*) [16])(param_3->m_quad).m128_f32;
+  auVar1 = *(undefined1 (*) [16])(axleA->m_quad).m128_f32;
   *(undefined1 (*) [16])&(this->m_atoms).m_steeringBase.m_rotationA = auVar1;
   auVar23 = vdpps_avx(auVar1,auVar1,0x7f);
   auVar21 = vrsqrtps_avx(auVar23);
@@ -412,7 +413,7 @@ hkpWheelConstraintData::setInBodySpace
   *(float *)&(this->m_atoms).m_steeringBase.m_rotationA.field_0xc =
        (float)(~auVar7._12_4_ & (uint)(auVar23._12_4_ * fVar26 * (float)0x3f000000)) * auVar1._12_4_
   ;
-  auVar1 = *(undefined1 (*) [16])(param_4->m_quad).m128_f32;
+  auVar1 = *(undefined1 (*) [16])(axleB->m_quad).m128_f32;
   *(undefined1 (*) [16])&(this->m_atoms).m_steeringBase.m_rotationB = auVar1;
   auVar23 = vdpps_avx(auVar1,auVar1,0x7f);
   auVar21 = vrsqrtps_avx(auVar23);
@@ -481,7 +482,7 @@ hkpWheelConstraintData::setInBodySpace
   *(float *)&(this->m_atoms).m_steeringBase.m_rotationA.field_0x1c =
        (float)(~auVar7._12_4_ & (uint)(auVar23._12_4_ * fVar26 * (float)0x3f000000)) * auVar1._12_4_
   ;
-  auVar1 = *(undefined1 (*) [16])(param_6->m_quad).m128_f32;
+  auVar1 = *(undefined1 (*) [16])(steeringAxisB->m_quad).m128_f32;
   *(undefined1 (*) [16])&(this->m_atoms).m_steeringBase.m_rotationB.field_0x10 = auVar1;
   auVar23 = vdpps_avx(auVar1,auVar1,0x7f);
   auVar21 = vrsqrtps_avx(auVar23);
@@ -547,7 +548,7 @@ hkpWheelConstraintData::setInBodySpace
 
 // 143095EB0  setSteeringAngle  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/constraint/data/wheel/hkpwheelconstraintdata.cpp:121)
 
-void __thiscall hkpWheelConstraintData::setSteeringAngle(hkpWheelConstraintData *this,float param_1)
+void __thiscall hkpWheelConstraintData::setSteeringAngle(hkpWheelConstraintData *this,float angle)
 
 {
   undefined1 auVar1 [16];
@@ -563,7 +564,7 @@ void __thiscall hkpWheelConstraintData::setSteeringAngle(hkpWheelConstraintData 
   
   auVar2 = ZEXT1264(ZEXT812(0));
   local_38[0]._4_8_ = SUB128(ZEXT812(0),4);
-  local_38[0].m128_f32[0] = param_1;
+  local_38[0].m128_f32[0] = angle;
   local_38[0].m128_f32[3] = 0;
   hkMath::quadSin(local_38,in_RDX);
   auVar1 = *(undefined1 (*) [16])(this->m_initialAxleInB).m_quad.m128_f32;
@@ -610,10 +611,10 @@ void __thiscall hkpWheelConstraintData::setSteeringAngle(hkpWheelConstraintData 
 // 143095510  getConstraintInfo  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/constraint/data/wheel/hkpwheelconstraintdata.cpp:137)
 
 void __thiscall
-hkpWheelConstraintData::getConstraintInfo(hkpWheelConstraintData *this,ConstraintInfo *param_1)
+hkpWheelConstraintData::getConstraintInfo(hkpWheelConstraintData *this,ConstraintInfo *infoOut)
 
 {
-  hkpConstraintData::getConstraintInfoUtil((hkpConstraintAtom *)&this->m_atoms,0x160,param_1);
+  hkpConstraintData::getConstraintInfoUtil((hkpConstraintAtom *)&this->m_atoms,0x160,infoOut);
   return;
 }
 
@@ -622,11 +623,11 @@ hkpWheelConstraintData::getConstraintInfo(hkpWheelConstraintData *this,Constrain
 
 void __thiscall
 hkpWheelConstraintData::getRuntimeInfo
-          (hkpWheelConstraintData *this,hkBool param_1,RuntimeInfo *param_2)
+          (hkpWheelConstraintData *this,hkBool wantRuntime,RuntimeInfo *infoOut)
 
 {
-  param_2->m_numSolverResults = -(uint)(param_1.m_bool != '\0') & 6;
-  param_2->m_sizeOfExternalRuntime = -(uint)(param_1.m_bool != '\0') & 0x30;
+  infoOut->m_numSolverResults = -(uint)(wantRuntime.m_bool != '\0') & 6;
+  infoOut->m_sizeOfExternalRuntime = -(uint)(wantRuntime.m_bool != '\0') & 0x30;
   return;
 }
 
@@ -642,7 +643,7 @@ hkBool __thiscall hkpWheelConstraintData::isValid(hkpWheelConstraintData *this)
 {
   bool bVar1;
   undefined1 *in_RDX;
-  float fVar2;
+  float epsilon;
   undefined1 auStack_c8 [32];
   hkRotationImpl<float> local_a8;
   __m128 local_78;
@@ -655,7 +656,7 @@ hkBool __thiscall hkpWheelConstraintData::isValid(hkpWheelConstraintData *this)
   local_a8._8_8_ = *(undefined8 *)&(this->m_atoms).m_steeringBase.m_rotationA.field_0x8;
   local_a8._16_8_ = *(undefined8 *)&(this->m_atoms).m_steeringBase.m_rotationA.field_0x10;
   local_a8._24_8_ = *(undefined8 *)&(this->m_atoms).m_steeringBase.m_rotationA.field_0x18;
-  fVar2 = 0.0001;
+  epsilon = 0.0001;
   local_a8._32_8_ = *(undefined8 *)&(this->m_atoms).m_steeringBase.m_rotationA.field_0x20;
   local_a8._40_8_ = *(undefined8 *)&(this->m_atoms).m_steeringBase.m_rotationA.field_0x28;
   local_68._0_8_ = *(undefined8 *)&(this->m_atoms).m_steeringBase.m_rotationB;
@@ -670,11 +671,11 @@ hkBool __thiscall hkpWheelConstraintData::isValid(hkpWheelConstraintData *this)
                     (&(this->m_atoms).m_suspensionBase.m_transformA.m_rotation,0.0001);
   if (bVar1) {
     bVar1 = hkRotationImpl<float>::isOrthonormal
-                      (&(this->m_atoms).m_suspensionBase.m_transformB.m_rotation,fVar2);
+                      (&(this->m_atoms).m_suspensionBase.m_transformB.m_rotation,epsilon);
     if (bVar1) {
-      bVar1 = hkRotationImpl<float>::isOrthonormal(&local_a8,fVar2);
+      bVar1 = hkRotationImpl<float>::isOrthonormal(&local_a8,epsilon);
       if (bVar1) {
-        bVar1 = hkRotationImpl<float>::isOrthonormal(&local_68,fVar2);
+        bVar1 = hkRotationImpl<float>::isOrthonormal(&local_68,epsilon);
         if ((bVar1) && ((this->m_atoms).m_lin0Limit.m_min <= (this->m_atoms).m_lin0Limit.m_max)) {
           *in_RDX = 1;
           goto LAB_143095641;
@@ -704,8 +705,8 @@ int __thiscall hkpWheelConstraintData::getType(hkpWheelConstraintData *this)
 
 void __thiscall
 hkpWheelConstraintData::getAppliedLinearImpulse
-          (hkpWheelConstraintData *this,hkTransformf *param_1,hkTransformf *param_2,
-          hkpConstraintRuntime *param_3,hkVector4f *param_4)
+          (hkpWheelConstraintData *this,hkTransformf *worldFromBodyA,hkTransformf *worldFromBodyB,
+          hkpConstraintRuntime *runtimeIn,hkVector4f *impulseOut)
 
 {
   float fVar1;
@@ -724,37 +725,37 @@ hkpWheelConstraintData::getAppliedLinearImpulse
   
   local_18 = __security_cookie ^ (ulonglong)auStack_68;
   hkMatrix3Impl<float>::setMul
-            ((hkMatrix3Impl<float> *)local_48,(hkMatrix3Impl<float> *)param_1,
+            ((hkMatrix3Impl<float> *)local_48,(hkMatrix3Impl<float> *)worldFromBodyA,
              (hkMatrix3Impl<float> *)&(this->m_atoms).m_suspensionBase.m_transformA);
-  fVar1 = *(float *)(param_3 + 0x10);
+  fVar1 = *(float *)(runtimeIn + 0x10);
   uVar5 = (ulonglong)(this->m_atoms).m_lin0Limit.m_axisIndex;
   fVar3 = *(float *)(local_48 + uVar5 * 0x10);
   fVar4 = *(float *)(local_48 + uVar5 * 0x10 + 4);
   fVar8 = afStack_40[uVar5 * 4];
   fVar9 = afStack_40[uVar5 * 4 + 1];
-  (param_4->m_quad).m128_f32[0] = fVar1 * fVar3;
-  (param_4->m_quad).m128_f32[1] = fVar1 * fVar4;
-  (param_4->m_quad).m128_f32[2] = fVar1 * fVar8;
-  (param_4->m_quad).m128_f32[3] = fVar1 * fVar9;
-  fVar2 = *(float *)(param_3 + 0x18);
+  (impulseOut->m_quad).m128_f32[0] = fVar1 * fVar3;
+  (impulseOut->m_quad).m128_f32[1] = fVar1 * fVar4;
+  (impulseOut->m_quad).m128_f32[2] = fVar1 * fVar8;
+  (impulseOut->m_quad).m128_f32[3] = fVar1 * fVar9;
+  fVar2 = *(float *)(runtimeIn + 0x18);
   uVar5 = (ulonglong)(this->m_atoms).m_lin1.m_axisIndex;
   fVar6 = fVar2 * *(float *)(local_48 + uVar5 * 0x10) + fVar1 * fVar3;
   fVar7 = fVar2 * *(float *)(local_48 + uVar5 * 0x10 + 4) + fVar1 * fVar4;
   fVar8 = fVar2 * afStack_40[uVar5 * 4] + fVar1 * fVar8;
   fVar9 = fVar2 * afStack_40[uVar5 * 4 + 1] + fVar1 * fVar9;
-  (param_4->m_quad).m128_f32[0] = fVar6;
-  (param_4->m_quad).m128_f32[1] = fVar7;
-  (param_4->m_quad).m128_f32[2] = fVar8;
-  (param_4->m_quad).m128_f32[3] = fVar9;
+  (impulseOut->m_quad).m128_f32[0] = fVar6;
+  (impulseOut->m_quad).m128_f32[1] = fVar7;
+  (impulseOut->m_quad).m128_f32[2] = fVar8;
+  (impulseOut->m_quad).m128_f32[3] = fVar9;
   uVar5 = (ulonglong)(this->m_atoms).m_lin2.m_axisIndex;
-  fVar1 = *(float *)(param_3 + 0x20);
+  fVar1 = *(float *)(runtimeIn + 0x20);
   fVar2 = *(float *)(local_48 + uVar5 * 0x10 + 4);
   fVar3 = afStack_40[uVar5 * 4];
   fVar4 = afStack_40[uVar5 * 4 + 1];
-  (param_4->m_quad).m128_f32[0] = fVar1 * *(float *)(local_48 + uVar5 * 0x10) + fVar6;
-  (param_4->m_quad).m128_f32[1] = fVar1 * fVar2 + fVar7;
-  (param_4->m_quad).m128_f32[2] = fVar1 * fVar3 + fVar8;
-  (param_4->m_quad).m128_f32[3] = fVar1 * fVar4 + fVar9;
+  (impulseOut->m_quad).m128_f32[0] = fVar1 * *(float *)(local_48 + uVar5 * 0x10) + fVar6;
+  (impulseOut->m_quad).m128_f32[1] = fVar1 * fVar2 + fVar7;
+  (impulseOut->m_quad).m128_f32[2] = fVar1 * fVar3 + fVar8;
+  (impulseOut->m_quad).m128_f32[3] = fVar1 * fVar4 + fVar9;
   return;
 }
 
@@ -763,7 +764,7 @@ hkpWheelConstraintData::getAppliedLinearImpulse
 
 void __thiscall
 hkpWheelConstraintData::getAppliedImpulsesInSolverSpace
-          (hkpWheelConstraintData *this,hkpConstraintRuntime *param_1,AppliedImpulses *param_2)
+          (hkpWheelConstraintData *this,hkpConstraintRuntime *runtime,AppliedImpulses *impulseOut)
 
 {
   undefined1 auVar1 [16];
@@ -772,24 +773,24 @@ hkpWheelConstraintData::getAppliedImpulsesInSolverSpace
   
   auVar1._0_12_ = ZEXT812(0);
   auVar1._12_4_ = 0;
-  param_2->m_homolitic = (Impulse)ZEXT1632(auVar1);
-  param_2->m_friction = (Impulse)ZEXT1632(auVar1);
-  param_2->m_motor = (Impulse)ZEXT1632(auVar1);
-  param_2->m_limit = (Impulse)ZEXT1632(auVar1);
+  impulseOut->m_homolitic = (Impulse)ZEXT1632(auVar1);
+  impulseOut->m_friction = (Impulse)ZEXT1632(auVar1);
+  impulseOut->m_motor = (Impulse)ZEXT1632(auVar1);
+  impulseOut->m_limit = (Impulse)ZEXT1632(auVar1);
   hkpConstraintDataUtils::getSolverImpulsesInSolverSpaceFromAtom
-            ((hkpConstraintAtom *)&(this->m_atoms).m_lin0Limit,(hkpSolverResults *)(param_1 + 0x10),
-             param_2,local_res10,local_res8);
+            ((hkpConstraintAtom *)&(this->m_atoms).m_lin0Limit,(hkpSolverResults *)(runtime + 0x10),
+             impulseOut,local_res10,local_res8);
   hkpConstraintDataUtils::getSolverImpulsesInSolverSpaceFromAtom
-            ((hkpConstraintAtom *)&(this->m_atoms).m_lin0Soft,(hkpSolverResults *)(param_1 + 0x28),
-             param_2,local_res10,local_res8);
+            ((hkpConstraintAtom *)&(this->m_atoms).m_lin0Soft,(hkpSolverResults *)(runtime + 0x28),
+             impulseOut,local_res10,local_res8);
   hkpConstraintDataUtils::getSolverImpulsesInSolverSpaceFromAtom
-            ((hkpConstraintAtom *)&(this->m_atoms).m_lin1,(hkpSolverResults *)(param_1 + 0x18),
-             param_2,local_res10,local_res8);
+            ((hkpConstraintAtom *)&(this->m_atoms).m_lin1,(hkpSolverResults *)(runtime + 0x18),
+             impulseOut,local_res10,local_res8);
   hkpConstraintDataUtils::getSolverImpulsesInSolverSpaceFromAtom
-            ((hkpConstraintAtom *)&(this->m_atoms).m_lin2,(hkpSolverResults *)(param_1 + 0x20),
-             param_2,local_res10,local_res8);
+            ((hkpConstraintAtom *)&(this->m_atoms).m_lin2,(hkpSolverResults *)(runtime + 0x20),
+             impulseOut,local_res10,local_res8);
   hkpConstraintDataUtils::getSolverImpulsesInSolverSpaceFromAtom
-            ((hkpConstraintAtom *)&(this->m_atoms).m_2dAng,(hkpSolverResults *)param_1,param_2,
+            ((hkpConstraintAtom *)&(this->m_atoms).m_2dAng,(hkpSolverResults *)runtime,impulseOut,
              local_res10,local_res8);
   return;
 }

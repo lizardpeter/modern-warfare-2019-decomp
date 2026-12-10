@@ -29,17 +29,17 @@
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-CinematicMotionDef * __cdecl CinematicMotion_Register(char *param_1)
+CinematicMotionDef * __cdecl CinematicMotion_Register(char *name)
 
 {
   XAssetHeader XVar1;
   
-  if (param_1 == (char *)0x0) {
+  if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_cinematicmotion_load_obj.cpp"
                        ,0x145,ASSERT_TYPE_ASSERT,"(name)","%s");
   }
-  XVar1 = DB_FindXAssetHeader(ASSET_TYPE_CINEMATICMOTION,param_1,1);
+  XVar1 = DB_FindXAssetHeader(ASSET_TYPE_CINEMATICMOTION,name,1);
   return (CinematicMotionDef *)XVar1.physicsLibrary;
 }
 

@@ -9,23 +9,23 @@
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl ScriptContext_Setup_Server(scrContext_t *param_1)
+void __cdecl ScriptContext_Setup_Server(scrContext_t *scrContext)
 
 {
-  param_1->m_funcBegin = 1;
-  param_1->m_pFuncNames = s_gServerFuncNames;
-  param_1->m_pMethNames = s_gServerMethNames;
-  param_1->m_funcTypes = s_gServerFuncTypes;
-  param_1->m_methTypes = s_gServerMethTypes;
-  param_1->m_pFuncTable = s_gServerFuncTable;
-  param_1->m_pMethTable = s_gServerMethTable;
-  (param_1->m_vmDebugPub).m_pFuncTable = s_gServerFuncDebugTable;
-  param_1->m_funcEnd = 0x41e;
-  param_1->m_funcCount = 0x41d;
-  param_1->m_methBegin = 0x8000;
-  param_1->m_methEnd = 0x87a4;
-  param_1->m_methCount = 0x7a4;
-  (param_1->m_vmDebugPub).m_FuncTableSize = 0xbc1;
+  scrContext->m_funcBegin = 1;
+  scrContext->m_pFuncNames = s_gServerFuncNames;
+  scrContext->m_pMethNames = s_gServerMethNames;
+  scrContext->m_funcTypes = s_gServerFuncTypes;
+  scrContext->m_methTypes = s_gServerMethTypes;
+  scrContext->m_pFuncTable = s_gServerFuncTable;
+  scrContext->m_pMethTable = s_gServerMethTable;
+  (scrContext->m_vmDebugPub).m_pFuncTable = s_gServerFuncDebugTable;
+  scrContext->m_funcEnd = 0x41e;
+  scrContext->m_funcCount = 0x41d;
+  scrContext->m_methBegin = 0x8000;
+  scrContext->m_methEnd = 0x87a4;
+  scrContext->m_methCount = 0x7a4;
+  (scrContext->m_vmDebugPub).m_FuncTableSize = 0xbc1;
   return;
 }
 

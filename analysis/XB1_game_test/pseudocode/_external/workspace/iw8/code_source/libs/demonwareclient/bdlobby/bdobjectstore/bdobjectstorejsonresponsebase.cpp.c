@@ -18,8 +18,8 @@ bdObjectStoreJSONResponseBase::~bdObjectStoreJSONResponseBase(bdObjectStoreJSONR
 
 bool __thiscall
 bdObjectStoreJSONResponseBase::getJSONObjectFromJSONResponse
-          (bdObjectStoreJSONResponseBase *this,bdJSONDeserializer *param_1,
-          bdStructBufferDeserializer *param_2,char *param_3)
+          (bdObjectStoreJSONResponseBase *this,bdJSONDeserializer *json,
+          bdStructBufferDeserializer *deserializer,char *authorizationHeaderValue)
 
 {
   char *_Src;
@@ -47,8 +47,8 @@ bdObjectStoreJSONResponseBase::getJSONObjectFromJSONResponse
   uint local_58;
   
   uStack_11978 = 0xfffffffffffffffe;
-  pcStack_11988 = param_3;
-  pbStack_11980 = param_1;
+  pcStack_11988 = authorizationHeaderValue;
+  pbStack_11980 = json;
   _eh_vector_vbase_constructor_iterator_
             (abStack_108d8,0x1088,0x10,bdObjectStoreHTTPHeader::bdObjectStoreHTTPHeader,
              bdObjectStoreHTTPHeader::_vbase_destructor_);
@@ -62,9 +62,9 @@ bdObjectStoreJSONResponseBase::getJSONObjectFromJSONResponse
     bdObjectStoreHTTPHeader::bdObjectStoreHTTPHeader((bdObjectStoreHTTPHeader *)auStack_11968);
     if ((bVar1) &&
        (bVar1 = bdStructBufferDeserializer::readObject
-                          (param_2,1,(bdStructBufferSerializable *)auStack_11968), bVar1)) {
+                          (deserializer,1,(bdStructBufferSerializable *)auStack_11968), bVar1)) {
       bVar1 = true;
-      bVar3 = bdStructBufferDeserializer::getLastReadResult(param_2);
+      bVar3 = bdStructBufferDeserializer::getLastReadResult(deserializer);
       if (bVar3 == BD_READ_SUCCESS_TAG_NOT_FOUND) {
         bVar2 = true;
       }
@@ -98,7 +98,8 @@ LAB_1435d2e72:
   } while (bVar1);
   _Dst = pcStack_11988;
   uStack_11994 = 0;
-  if ((bVar1) && (bVar2 = bdStructBufferDeserializer::readUInt32(param_2,2,&uStack_11994), bVar2)) {
+  if ((bVar1) &&
+     (bVar2 = bdStructBufferDeserializer::readUInt32(deserializer,2,&uStack_11994), bVar2)) {
     bVar2 = true;
     if (uStack_11994 - 200 < 100) goto LAB_1435d2fc7;
     bdLogMessage(BD_LOG_ERROR,"err/","bdObjectStore/bdObjectStoreJSONResponseBase",
@@ -216,7 +217,7 @@ LAB_1435d32f3:
       puStack_11990 = (uchar *)0x0;
       uStack_11998 = 0;
       bVar2 = bdStructBufferDeserializer::readBlobPointer
-                        (param_2,3,&puStack_11990,uVar8,&uStack_11998);
+                        (deserializer,3,&puStack_11990,uVar8,&uStack_11998);
       if (!bVar2) goto LAB_1435d331f;
       bVar2 = true;
     }
@@ -256,8 +257,8 @@ bdStructFixedSizeArray<bdObjectStoreHTTPHeader,16>::
 
 bool __thiscall
 bdObjectStoreJSONResponseBase::extractAuthorizationHeaderFromHeaders
-          (bdObjectStoreJSONResponseBase *this,char *param_1,
-          bdStructFixedSizeArray<bdObjectStoreHTTPHeader,16> *param_2)
+          (bdObjectStoreJSONResponseBase *this,char *authorizationHeaderValue,
+          bdStructFixedSizeArray<bdObjectStoreHTTPHeader,16> *headers)
 
 {
   bool bVar1;
@@ -268,7 +269,7 @@ bdObjectStoreJSONResponseBase::extractAuthorizationHeaderFromHeaders
   uint uVar5;
   char *_Src;
   
-  uVar2 = param_2->m_size;
+  uVar2 = headers->m_size;
   bVar1 = false;
   uVar5 = 0;
   if (uVar2 != 0) {
@@ -280,13 +281,13 @@ bdObjectStoreJSONResponseBase::extractAuthorizationHeaderFromHeaders
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizearray.inl"
                      ,"bdStructFixedSizeArray<class bdObjectStoreHTTPHeader,16>::operator []",0x54,
                      "i is out of range");
-      iVar3 = strncmp(param_2->m_elements[uVar5].m_key,"Authorization",100);
+      iVar3 = strncmp(headers->m_elements[uVar5].m_key,"Authorization",100);
       if (iVar3 == 0) {
-        bdHandleAssert(uVar5 < param_2->m_size,"i < m_size",
+        bdHandleAssert(uVar5 < headers->m_size,"i < m_size",
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizearray.inl"
                        ,"bdStructFixedSizeArray<class bdObjectStoreHTTPHeader,16>::operator []",0x54
                        ,"i is out of range");
-        _Src = param_2->m_elements[uVar5].m_value;
+        _Src = headers->m_elements[uVar5].m_value;
         bdHandleAssert(_Src != (char *)0x0,"s != BD_NULL",
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                        ,"bdStrlen",0x110,"null ptr in bdStrlen");
@@ -294,17 +295,17 @@ bdObjectStoreJSONResponseBase::extractAuthorizationHeaderFromHeaders
         do {
           uVar4 = uVar4 + 1;
         } while (_Src[uVar4] != '\0');
-        if (param_1 != (char *)0x0) {
+        if (authorizationHeaderValue != (char *)0x0) {
           _Size = 0xfff;
           if (uVar4 < 0xfff) {
             _Size = uVar4;
           }
-          memcpy(param_1,_Src,_Size);
-          param_1[_Size] = '\0';
+          memcpy(authorizationHeaderValue,_Src,_Size);
+          authorizationHeaderValue[_Size] = '\0';
         }
         bVar1 = true;
       }
-      uVar2 = param_2->m_size;
+      uVar2 = headers->m_size;
       uVar5 = uVar5 + 1;
     } while (uVar5 < uVar2);
     if (bVar1) {
@@ -327,8 +328,8 @@ bdObjectStoreJSONResponseBase::extractAuthorizationHeaderFromHeaders
 
 bool __thiscall
 bdStructBufferDeserializer::readObjectArray<bdObjectStoreHTTPHeader,16>
-          (bdStructBufferDeserializer *this,uint param_1,
-          bdStructFixedSizeArray<bdObjectStoreHTTPHeader,16> *param_2)
+          (bdStructBufferDeserializer *this,uint tag,
+          bdStructFixedSizeArray<bdObjectStoreHTTPHeader,16> *objects)
 
 {
   uint uVar1;
@@ -344,22 +345,21 @@ bdStructBufferDeserializer::readObjectArray<bdObjectStoreHTTPHeader,16>
   uStack_40 = 0x1435d1b96;
   local_48 = __security_cookie ^ (ulonglong)auStackY_1138;
   bVar3 = true;
-  param_2->m_size = 0;
+  objects->m_size = 0;
   bVar2 = false;
   do {
     if (bVar2) {
       return bVar3;
     }
     bdObjectStoreHTTPHeader::bdObjectStoreHTTPHeader((bdObjectStoreHTTPHeader *)local_10d8);
-    if ((bVar3) &&
-       (bVar3 = readObject(this,param_1,(bdStructBufferSerializable *)local_10d8), bVar3)) {
+    if ((bVar3) && (bVar3 = readObject(this,tag,(bdStructBufferSerializable *)local_10d8), bVar3)) {
       bVar3 = true;
       bVar4 = getLastReadResult(this);
       if (bVar4 == BD_READ_SUCCESS_TAG_NOT_FOUND) {
         bVar2 = true;
       }
       else {
-        if (0xf < param_2->m_size) {
+        if (0xf < objects->m_size) {
           bdLogMessage(BD_LOG_ERROR,"err/","lobby/common/structbufferdeserializer",
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructbufferdeserializer.inl"
                        ,"bdStructBufferDeserializer::readObjectArray",0x61,
@@ -370,11 +370,11 @@ bdStructBufferDeserializer::readObjectArray<bdObjectStoreHTTPHeader,16>
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizearray.inl"
                        ,"bdStructFixedSizeArray<class bdObjectStoreHTTPHeader,16>::pushBack",0x40,
                        "No more capacity for pushBack");
-        uVar1 = param_2->m_size;
+        uVar1 = objects->m_size;
         if (uVar1 < 0x10) {
-          param_2->m_size = uVar1 + 1;
+          objects->m_size = uVar1 + 1;
           bdObjectStoreHTTPHeader::operator=
-                    (param_2->m_elements + uVar1,(bdObjectStoreHTTPHeader *)local_10d8);
+                    (objects->m_elements + uVar1,(bdObjectStoreHTTPHeader *)local_10d8);
         }
       }
     }
@@ -396,8 +396,8 @@ LAB_1435d1c7a:
 
 bool __thiscall
 bdObjectStoreJSONResponseBase::extractNullTerminatedContentLengthFromHeaders
-          (bdObjectStoreJSONResponseBase *this,uint *param_1,
-          bdStructFixedSizeArray<bdObjectStoreHTTPHeader,16> *param_2,uint param_3)
+          (bdObjectStoreJSONResponseBase *this,uint *contentLength,
+          bdStructFixedSizeArray<bdObjectStoreHTTPHeader,16> *headers,uint maxResponseSize)
 
 {
   int iVar1;
@@ -406,39 +406,39 @@ bdObjectStoreJSONResponseBase::extractNullTerminatedContentLengthFromHeaders
   bool bVar4;
   
   uVar3 = 0;
-  *param_1 = 0;
-  if (param_2->m_size != 0) {
-    bVar4 = param_2->m_size != 0;
+  *contentLength = 0;
+  if (headers->m_size != 0) {
+    bVar4 = headers->m_size != 0;
     do {
       bdHandleAssert(bVar4,"i < m_size",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizearray.inl"
                      ,"bdStructFixedSizeArray<class bdObjectStoreHTTPHeader,16>::operator []",0x54,
                      "i is out of range");
-      iVar1 = strncmp(param_2->m_elements[uVar3].m_key,"Content-Length",100);
+      iVar1 = strncmp(headers->m_elements[uVar3].m_key,"Content-Length",100);
       if (iVar1 == 0) {
-        bdHandleAssert(uVar3 < param_2->m_size,"i < m_size",
+        bdHandleAssert(uVar3 < headers->m_size,"i < m_size",
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizearray.inl"
                        ,"bdStructFixedSizeArray<class bdObjectStoreHTTPHeader,16>::operator []",0x54
                        ,"i is out of range");
-        uVar2 = strtoul(param_2->m_elements[uVar3].m_value,(char **)0x0,0);
-        *param_1 = uVar2;
+        uVar2 = strtoul(headers->m_elements[uVar3].m_value,(char **)0x0,0);
+        *contentLength = uVar2;
         break;
       }
       uVar3 = uVar3 + 1;
       bVar4 = true;
-    } while (uVar3 < param_2->m_size);
+    } while (uVar3 < headers->m_size);
   }
-  uVar3 = *param_1;
+  uVar3 = *contentLength;
   bVar4 = uVar3 != 0;
   if (!bVar4) {
     bdLogMessage(BD_LOG_ERROR,"err/","bdObjectStore/bdObjectStoreJSONResponseBase",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdobjectstore\\bdobjectstorejsonresponsebase.cpp"
                  ,"bdObjectStoreJSONResponseBase::extractNullTerminatedContentLengthFromHeaders",
                  0x70,"Empty content-length in response - unable to continue.");
-    uVar3 = *param_1;
+    uVar3 = *contentLength;
   }
-  *param_1 = uVar3 + 1;
-  if (uVar3 + 1 <= param_3) {
+  *contentLength = uVar3 + 1;
+  if (uVar3 + 1 <= maxResponseSize) {
     return bVar4;
   }
   bdLogMessage(BD_LOG_ERROR,"err/","bdObjectStore/bdObjectStoreJSONResponseBase",
@@ -452,14 +452,14 @@ bdObjectStoreJSONResponseBase::extractNullTerminatedContentLengthFromHeaders
 // 1435D21D0  operator[]  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdarray.inl:111)
 
 bdObjectStoreHTTPHeader * __thiscall
-bdArray<bdObjectStoreHTTPHeader>::operator[](bdArray<bdObjectStoreHTTPHeader> *this,uint param_1)
+bdArray<bdObjectStoreHTTPHeader>::operator[](bdArray<bdObjectStoreHTTPHeader> *this,uint i)
 
 {
-  bdHandleAssert(param_1 < this->m_size,"rangeCheck(i)",
+  bdHandleAssert(i < this->m_size,"rangeCheck(i)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdarray.inl"
                  ,"bdArray<class bdObjectStoreHTTPHeader>::operator []",0x70,
                  "bdArray<T>::operator[], rangecheck failed");
-  return this->m_data + param_1;
+  return this->m_data + i;
 }
 
 
@@ -467,8 +467,9 @@ bdArray<bdObjectStoreHTTPHeader>::operator[](bdArray<bdObjectStoreHTTPHeader> *t
 
 bool __thiscall
 bdObjectStoreJSONResponseBase::deserializeLargeObjectMetadataResponse
-          (bdObjectStoreJSONResponseBase *this,bdStructBufferDeserializer *param_1,
-          bdObjectStoreObjectIDOwnerType param_2,char *param_3,bdObjectStoreObject *param_4)
+          (bdObjectStoreJSONResponseBase *this,bdStructBufferDeserializer *deserializer,
+          bdObjectStoreObjectIDOwnerType ownerType,char *authorizationHeaderValue,
+          bdObjectStoreObject *object)
 
 {
   bool bVar1;
@@ -476,10 +477,10 @@ bdObjectStoreJSONResponseBase::deserializeLargeObjectMetadataResponse
   bdJSONDeserializer local_30;
   
   bdJSONDeserializer::bdJSONDeserializer(&local_30);
-  bVar1 = getJSONObjectFromJSONResponse(this,&local_30,param_1,param_3);
+  bVar1 = getJSONObjectFromJSONResponse(this,&local_30,deserializer,authorizationHeaderValue);
   if (bVar1) {
-    this_00 = bdObjectStoreObject::getMetadata(param_4);
-    bVar1 = bdObjectStoreMetadata::deserializeFromJSON(this_00,&local_30,param_2);
+    this_00 = bdObjectStoreObject::getMetadata(object);
+    bVar1 = bdObjectStoreMetadata::deserializeFromJSON(this_00,&local_30,ownerType);
     if (bVar1) {
       bVar1 = true;
       goto LAB_1435d22f3;
@@ -496,16 +497,16 @@ LAB_1435d22f3:
 
 bool __thiscall
 bdObjectStoreJSONResponseBase::deserializeVectorizedMetadataResponse
-          (bdObjectStoreJSONResponseBase *this,bdStructBufferDeserializer *param_1,char *param_2,
-          bdObjectStoreErrorWrappedObject *param_3,uint param_4,
-          bdObjectStoreObjectIDOwnerType param_5)
+          (bdObjectStoreJSONResponseBase *this,bdStructBufferDeserializer *deserializer,
+          char *authorizationHeaderValue,bdObjectStoreErrorWrappedObject *objectList,
+          uint objectListSize,bdObjectStoreObjectIDOwnerType ownerType)
 
 {
   bool bVar1;
   bdObjectStoreObject *this_00;
   bdObjectStoreMetadata *this_01;
-  uint uVar2;
-  uint uVar3;
+  uint index;
+  uint index_00;
   uint local_c8 [2];
   bdJSONDeserializer local_c0;
   bdJSONDeserializer local_a0;
@@ -518,49 +519,49 @@ bdObjectStoreJSONResponseBase::deserializeVectorizedMetadataResponse
   bdJSONDeserializer::bdJSONDeserializer(&local_80);
   bdJSONDeserializer::bdJSONDeserializer(&local_a0);
   bdJSONDeserializer::bdJSONDeserializer(&local_40);
-  bVar1 = getJSONObjectFromJSONResponse(this,&local_40,param_1,param_2);
+  bVar1 = getJSONObjectFromJSONResponse(this,&local_40,deserializer,authorizationHeaderValue);
   if (bVar1) {
     bVar1 = bdJSONDeserializer::getArray(&local_40,"objects",&local_80);
     if (bVar1) {
       bVar1 = bdJSONDeserializer::getArray(&local_40,"errors",&local_a0);
-      if ((bVar1) && (local_a0.m_count + local_80.m_count == param_4)) {
+      if ((bVar1) && (local_a0.m_count + local_80.m_count == objectListSize)) {
         bdJSONDeserializer::bdJSONDeserializer(&local_c0);
-        uVar3 = 0;
+        index_00 = 0;
         local_c8[0] = 0;
-        uVar2 = 0;
+        index = 0;
         while( true ) {
           bVar1 = true;
-          if (local_80.m_count <= uVar2) break;
-          bVar1 = bdJSONDeserializer::getObject(&local_80,uVar2,&local_c0);
+          if (local_80.m_count <= index) break;
+          bVar1 = bdJSONDeserializer::getObject(&local_80,index,&local_c0);
           if (!bVar1) {
 LAB_1435d2493:
             bVar1 = false;
             break;
           }
           bVar1 = bdJSONDeserializer::getUInt32(&local_c0,"requestIndex",local_c8);
-          if ((!bVar1) || (param_4 <= local_c8[0])) goto LAB_1435d2493;
+          if ((!bVar1) || (objectListSize <= local_c8[0])) goto LAB_1435d2493;
           bVar1 = bdJSONDeserializer::getObject(&local_c0,"metadata",&local_c0);
           if (!bVar1) goto LAB_1435d2493;
-          this_00 = bdObjectStoreErrorWrappedObject::getObject(param_3 + local_c8[0]);
+          this_00 = bdObjectStoreErrorWrappedObject::getObject(objectList + local_c8[0]);
           this_01 = bdObjectStoreObject::getMetadata(this_00);
-          bVar1 = bdObjectStoreMetadata::deserializeFromJSON(this_01,&local_c0,param_5);
+          bVar1 = bdObjectStoreMetadata::deserializeFromJSON(this_01,&local_c0,ownerType);
           if (!bVar1) goto LAB_1435d2493;
-          uVar2 = uVar2 + 1;
+          index = index + 1;
         }
         bdJSONDeserializer::bdJSONDeserializer(&local_60);
         if (bVar1 != false) {
-          for (; uVar3 < local_a0.m_count; uVar3 = uVar3 + 1) {
+          for (; index_00 < local_a0.m_count; index_00 = index_00 + 1) {
             if (bVar1 == false) {
 LAB_1435d24ff:
               bVar1 = false;
               break;
             }
-            bVar1 = bdJSONDeserializer::getObject(&local_a0,uVar3,&local_60);
+            bVar1 = bdJSONDeserializer::getObject(&local_a0,index_00,&local_60);
             if (!bVar1) goto LAB_1435d24ff;
             bVar1 = bdJSONDeserializer::getUInt32(&local_60,"requestIndex",local_c8);
-            if ((!bVar1) || (param_4 <= local_c8[0])) goto LAB_1435d24ff;
+            if ((!bVar1) || (objectListSize <= local_c8[0])) goto LAB_1435d24ff;
             bVar1 = bdObjectStoreErrorWrappedObject::deserializeErrorFromJSON
-                              (param_3 + local_c8[0],&local_60,param_5);
+                              (objectList + local_c8[0],&local_60,ownerType);
             if (!bVar1) goto LAB_1435d24ff;
             bVar1 = true;
           }
@@ -590,14 +591,14 @@ LAB_1435d2557:
 
 bool __thiscall
 bdObjectStoreJSONResponseBase::deserializeVectorizedMetadataResponse
-          (bdObjectStoreJSONResponseBase *this,bdStructBufferDeserializer *param_1,
-          bdObjectStoreErrorWrappedMetadata *param_2,uint param_3,
-          bdObjectStoreObjectIDOwnerType param_4)
+          (bdObjectStoreJSONResponseBase *this,bdStructBufferDeserializer *deserializer,
+          bdObjectStoreErrorWrappedMetadata *metadataList,uint metadataListSize,
+          bdObjectStoreObjectIDOwnerType ownerType)
 
 {
   bool bVar1;
-  uint uVar2;
-  uint uVar3;
+  uint index;
+  uint index_00;
   uint local_c8 [2];
   bdJSONDeserializer local_c0;
   bdJSONDeserializer local_a0;
@@ -610,46 +611,46 @@ bdObjectStoreJSONResponseBase::deserializeVectorizedMetadataResponse
   bdJSONDeserializer::bdJSONDeserializer(&local_a0);
   bdJSONDeserializer::bdJSONDeserializer(&local_c0);
   bdJSONDeserializer::bdJSONDeserializer(&local_40);
-  bVar1 = getJSONObjectFromJSONResponse(this,&local_40,param_1,(char *)0x0);
+  bVar1 = getJSONObjectFromJSONResponse(this,&local_40,deserializer,(char *)0x0);
   if (bVar1) {
     bVar1 = bdJSONDeserializer::getArray(&local_40,"objects",&local_a0);
     if (bVar1) {
       bVar1 = bdJSONDeserializer::getArray(&local_40,"errors",&local_c0);
-      if ((bVar1) && (local_a0.m_count + local_c0.m_count == param_3)) {
+      if ((bVar1) && (local_a0.m_count + local_c0.m_count == metadataListSize)) {
         bdJSONDeserializer::bdJSONDeserializer(&local_60);
-        uVar3 = 0;
+        index_00 = 0;
         local_c8[0] = 0;
-        uVar2 = 0;
+        index = 0;
         while( true ) {
           bVar1 = true;
-          if (local_a0.m_count <= uVar2) break;
-          bVar1 = bdJSONDeserializer::getObject(&local_a0,uVar2,&local_60);
+          if (local_a0.m_count <= index) break;
+          bVar1 = bdJSONDeserializer::getObject(&local_a0,index,&local_60);
           if (!bVar1) {
 LAB_1435d2753:
             bVar1 = false;
             break;
           }
           bVar1 = bdJSONDeserializer::getUInt32(&local_60,"requestIndex",local_c8);
-          if ((!bVar1) || (param_3 <= local_c8[0])) goto LAB_1435d2753;
+          if ((!bVar1) || (metadataListSize <= local_c8[0])) goto LAB_1435d2753;
           bVar1 = bdObjectStoreErrorWrappedMetadata::deserializeFromJSON
-                            (param_2 + local_c8[0],&local_60,param_4);
+                            (metadataList + local_c8[0],&local_60,ownerType);
           if (!bVar1) goto LAB_1435d2753;
-          uVar2 = uVar2 + 1;
+          index = index + 1;
         }
         bdJSONDeserializer::bdJSONDeserializer(&local_80);
         if (bVar1 != false) {
-          for (; uVar3 < local_c0.m_count; uVar3 = uVar3 + 1) {
+          for (; index_00 < local_c0.m_count; index_00 = index_00 + 1) {
             if (bVar1 == false) {
 LAB_1435d27bf:
               bVar1 = false;
               break;
             }
-            bVar1 = bdJSONDeserializer::getObject(&local_c0,uVar3,&local_80);
+            bVar1 = bdJSONDeserializer::getObject(&local_c0,index_00,&local_80);
             if (!bVar1) goto LAB_1435d27bf;
             bVar1 = bdJSONDeserializer::getUInt32(&local_80,"requestIndex",local_c8);
-            if ((!bVar1) || (param_3 <= local_c8[0])) goto LAB_1435d27bf;
+            if ((!bVar1) || (metadataListSize <= local_c8[0])) goto LAB_1435d27bf;
             bVar1 = bdObjectStoreErrorWrappedMetadata::deserializeErrorFromJSON
-                              (param_2 + local_c8[0],&local_80,param_4);
+                              (metadataList + local_c8[0],&local_80,ownerType);
             if (!bVar1) goto LAB_1435d27bf;
             bVar1 = true;
           }
@@ -677,22 +678,22 @@ LAB_1435d2817:
 
 bool __thiscall
 bdObjectStoreJSONResponseBase::populateMetadataFromHeaders
-          (bdObjectStoreJSONResponseBase *this,bdArray<bdObjectStoreHTTPHeader> *param_1,
-          bdObjectStoreMetadata *param_2)
+          (bdObjectStoreJSONResponseBase *this,bdArray<bdObjectStoreHTTPHeader> *headers,
+          bdObjectStoreMetadata *metadata)
 
 {
   bool bVar1;
   bool bVar2;
   int iVar3;
   bdObjectStoreHTTPHeader *pbVar4;
-  uint uVar5;
+  uint i;
   bdJSONDeserializer local_40;
   
   bVar2 = true;
   bVar1 = false;
-  uVar5 = 0;
+  i = 0;
   do {
-    if (param_1->m_size <= uVar5) {
+    if (headers->m_size <= i) {
       if ((bVar2) && (bVar1)) {
         return true;
       }
@@ -702,15 +703,15 @@ bdObjectStoreJSONResponseBase::populateMetadataFromHeaders
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdarray.inl"
                    ,"bdArray<class bdObjectStoreHTTPHeader>::operator []",0x70,
                    "bdArray<T>::operator[], rangecheck failed");
-    iVar3 = strncmp(param_1->m_data[uVar5].m_key,"Dw-Objectstore-Metadata",100);
+    iVar3 = strncmp(headers->m_data[i].m_key,"Dw-Objectstore-Metadata",100);
     if (iVar3 == 0) {
-      bdHandleAssert(uVar5 < param_1->m_size,"rangeCheck(i)",
+      bdHandleAssert(i < headers->m_size,"rangeCheck(i)",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdarray.inl"
                      ,"bdArray<class bdObjectStoreHTTPHeader>::operator []",0x70,
                      "bdArray<T>::operator[], rangecheck failed");
-      bdJSONDeserializer::bdJSONDeserializer(&local_40,param_1->m_data[uVar5].m_value);
+      bdJSONDeserializer::bdJSONDeserializer(&local_40,headers->m_data[i].m_value);
       if ((bVar2) &&
-         (bVar2 = bdObjectStoreMetadata::deserializeFromJSON(param_2,&local_40,USER_OWNER_TYPE),
+         (bVar2 = bdObjectStoreMetadata::deserializeFromJSON(metadata,&local_40,USER_OWNER_TYPE),
          bVar2)) {
         bVar2 = true;
       }
@@ -722,19 +723,19 @@ LAB_1435d3730:
       bdJSONDeserializer::~bdJSONDeserializer(&local_40);
     }
     else {
-      bdHandleAssert(uVar5 < param_1->m_size,"rangeCheck(i)",
+      bdHandleAssert(i < headers->m_size,"rangeCheck(i)",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdarray.inl"
                      ,"bdArray<class bdObjectStoreHTTPHeader>::operator []",0x70,
                      "bdArray<T>::operator[], rangecheck failed");
-      iVar3 = strncmp(param_1->m_data[uVar5].m_key,"Dw-Objectstore-Tags",100);
+      iVar3 = strncmp(headers->m_data[i].m_key,"Dw-Objectstore-Tags",100);
       if (iVar3 == 0) {
-        bdHandleAssert(uVar5 < param_1->m_size,"rangeCheck(i)",
+        bdHandleAssert(i < headers->m_size,"rangeCheck(i)",
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdarray.inl"
                        ,"bdArray<class bdObjectStoreHTTPHeader>::operator []",0x70,
                        "bdArray<T>::operator[], rangecheck failed");
-        bdJSONDeserializer::bdJSONDeserializer(&local_40,param_1->m_data[uVar5].m_value);
+        bdJSONDeserializer::bdJSONDeserializer(&local_40,headers->m_data[i].m_value);
         if ((bVar2) &&
-           (bVar2 = bdObjectStoreMetadata::deserializeTagsFromJSON(param_2,&local_40), bVar2)) {
+           (bVar2 = bdObjectStoreMetadata::deserializeTagsFromJSON(metadata,&local_40), bVar2)) {
           bVar2 = true;
         }
         else {
@@ -742,17 +743,17 @@ LAB_1435d3730:
         }
         goto LAB_1435d3730;
       }
-      bdHandleAssert(uVar5 < param_1->m_size,"rangeCheck(i)",
+      bdHandleAssert(i < headers->m_size,"rangeCheck(i)",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdarray.inl"
                      ,"bdArray<class bdObjectStoreHTTPHeader>::operator []",0x70,
                      "bdArray<T>::operator[], rangecheck failed");
-      iVar3 = strncmp(param_1->m_data[uVar5].m_key,"DW-Objectstore-Statistics",100);
+      iVar3 = strncmp(headers->m_data[i].m_key,"DW-Objectstore-Statistics",100);
       if (iVar3 == 0) {
-        pbVar4 = bdArray<bdObjectStoreHTTPHeader>::operator[](param_1,uVar5);
+        pbVar4 = bdArray<bdObjectStoreHTTPHeader>::operator[](headers,i);
         bdJSONDeserializer::bdJSONDeserializer(&local_40,pbVar4->m_value);
         if ((bVar2) &&
-           (bVar2 = bdObjectStoreMetadata::deserializeStatisticsFromJSON(param_2,&local_40), bVar2))
-        {
+           (bVar2 = bdObjectStoreMetadata::deserializeStatisticsFromJSON(metadata,&local_40), bVar2)
+           ) {
           bVar2 = true;
         }
         else {
@@ -761,7 +762,7 @@ LAB_1435d3730:
         goto LAB_1435d3730;
       }
     }
-    uVar5 = uVar5 + 1;
+    i = i + 1;
   } while (bVar2);
   bdLogMessage(BD_LOG_ERROR,"err/","bdObjectStore/bdObjectStoreJSONResponseBase",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdobjectstore\\bdobjectstorejsonresponsebase.cpp"
@@ -778,46 +779,46 @@ LAB_1435d3730:
 
 bool __thiscall
 bdObjectStoreJSONResponseBase::populateMetadataFromHeaders
-          (bdObjectStoreJSONResponseBase *this,bdRESTResponseMessage *param_1,
-          bdObjectStoreMetadata *param_2)
+          (bdObjectStoreJSONResponseBase *this,bdRESTResponseMessage *reply,
+          bdObjectStoreMetadata *metadata)
 
 {
+  char *buffer;
+  char *buffer_00;
   char *pcVar1;
-  char *pcVar2;
-  char *pcVar3;
-  bool bVar4;
+  bool bVar2;
   bdJSONDeserializer local_30;
   
-  pcVar1 = bdRESTResponseMessage::headerFieldValue(param_1,"Dw-Objectstore-Metadata");
-  pcVar2 = bdRESTResponseMessage::headerFieldValue(param_1,"Dw-Objectstore-Tags");
-  pcVar3 = bdRESTResponseMessage::headerFieldValue(param_1,"DW-Objectstore-Statistics");
-  bVar4 = pcVar1 != (char *)0x0;
-  if (pcVar1 != (char *)0x0) {
-    bdJSONDeserializer::bdJSONDeserializer(&local_30,pcVar1);
-    if ((bVar4) &&
-       (bVar4 = bdObjectStoreMetadata::deserializeFromJSON(param_2,&local_30,USER_OWNER_TYPE), bVar4
-       )) {
-      bVar4 = true;
+  buffer = bdRESTResponseMessage::headerFieldValue(reply,"Dw-Objectstore-Metadata");
+  buffer_00 = bdRESTResponseMessage::headerFieldValue(reply,"Dw-Objectstore-Tags");
+  pcVar1 = bdRESTResponseMessage::headerFieldValue(reply,"DW-Objectstore-Statistics");
+  bVar2 = buffer != (char *)0x0;
+  if (buffer != (char *)0x0) {
+    bdJSONDeserializer::bdJSONDeserializer(&local_30,buffer);
+    if ((bVar2) &&
+       (bVar2 = bdObjectStoreMetadata::deserializeFromJSON(metadata,&local_30,USER_OWNER_TYPE),
+       bVar2)) {
+      bVar2 = true;
     }
     else {
-      bVar4 = false;
+      bVar2 = false;
     }
     bdJSONDeserializer::~bdJSONDeserializer(&local_30);
   }
-  if (bVar4 != false) {
-    if (pcVar2 != (char *)0x0) {
-      bdJSONDeserializer::bdJSONDeserializer(&local_30,pcVar2);
-      bVar4 = bdObjectStoreMetadata::deserializeTagsFromJSON(param_2,&local_30);
+  if (bVar2 != false) {
+    if (buffer_00 != (char *)0x0) {
+      bdJSONDeserializer::bdJSONDeserializer(&local_30,buffer_00);
+      bVar2 = bdObjectStoreMetadata::deserializeTagsFromJSON(metadata,&local_30);
       bdJSONDeserializer::~bdJSONDeserializer(&local_30);
     }
-    if (bVar4 != false) {
-      if (pcVar3 != (char *)0x0) {
-        bdJSONDeserializer::bdJSONDeserializer(&local_30,pcVar2);
-        bVar4 = bdObjectStoreMetadata::deserializeStatisticsFromJSON(param_2,&local_30);
+    if (bVar2 != false) {
+      if (pcVar1 != (char *)0x0) {
+        bdJSONDeserializer::bdJSONDeserializer(&local_30,buffer_00);
+        bVar2 = bdObjectStoreMetadata::deserializeStatisticsFromJSON(metadata,&local_30);
         bdJSONDeserializer::~bdJSONDeserializer(&local_30);
       }
-      if (bVar4 != false) {
-        return bVar4;
+      if (bVar2 != false) {
+        return bVar2;
       }
     }
   }
@@ -832,7 +833,7 @@ bdObjectStoreJSONResponseBase::populateMetadataFromHeaders
 // 1435D1DE0  operator=  (line unknown)
 
 bdObjectStoreHTTPHeader * __thiscall
-bdObjectStoreHTTPHeader::operator=(bdObjectStoreHTTPHeader *this,bdObjectStoreHTTPHeader *param_1)
+bdObjectStoreHTTPHeader::operator=(bdObjectStoreHTTPHeader *this,bdObjectStoreHTTPHeader *__that)
 
 {
   char *pcVar1;
@@ -842,112 +843,112 @@ bdObjectStoreHTTPHeader::operator=(bdObjectStoreHTTPHeader *this,bdObjectStoreHT
             ((bdReferencable *)
              (this->m_key + (longlong)*(int *)(*(longlong *)&this->field_0x8 + 4) + -8),
              (bdReferencable *)
-             (param_1->m_key + (longlong)*(int *)(*(longlong *)&param_1->field_0x8 + 4) + -8));
-  this->m_key[0] = param_1->m_key[0];
-  this->m_key[1] = param_1->m_key[1];
-  this->m_key[2] = param_1->m_key[2];
-  this->m_key[3] = param_1->m_key[3];
-  this->m_key[4] = param_1->m_key[4];
-  this->m_key[5] = param_1->m_key[5];
-  this->m_key[6] = param_1->m_key[6];
-  this->m_key[7] = param_1->m_key[7];
-  this->m_key[8] = param_1->m_key[8];
-  this->m_key[9] = param_1->m_key[9];
-  this->m_key[10] = param_1->m_key[10];
-  this->m_key[0xb] = param_1->m_key[0xb];
-  this->m_key[0xc] = param_1->m_key[0xc];
-  this->m_key[0xd] = param_1->m_key[0xd];
-  this->m_key[0xe] = param_1->m_key[0xe];
-  this->m_key[0xf] = param_1->m_key[0xf];
-  this->m_key[0x10] = param_1->m_key[0x10];
-  this->m_key[0x11] = param_1->m_key[0x11];
-  this->m_key[0x12] = param_1->m_key[0x12];
-  this->m_key[0x13] = param_1->m_key[0x13];
-  this->m_key[0x14] = param_1->m_key[0x14];
-  this->m_key[0x15] = param_1->m_key[0x15];
-  this->m_key[0x16] = param_1->m_key[0x16];
-  this->m_key[0x17] = param_1->m_key[0x17];
-  this->m_key[0x18] = param_1->m_key[0x18];
-  this->m_key[0x19] = param_1->m_key[0x19];
-  this->m_key[0x1a] = param_1->m_key[0x1a];
-  this->m_key[0x1b] = param_1->m_key[0x1b];
-  this->m_key[0x1c] = param_1->m_key[0x1c];
-  this->m_key[0x1d] = param_1->m_key[0x1d];
-  this->m_key[0x1e] = param_1->m_key[0x1e];
-  this->m_key[0x1f] = param_1->m_key[0x1f];
-  this->m_key[0x20] = param_1->m_key[0x20];
-  this->m_key[0x21] = param_1->m_key[0x21];
-  this->m_key[0x22] = param_1->m_key[0x22];
-  this->m_key[0x23] = param_1->m_key[0x23];
-  this->m_key[0x24] = param_1->m_key[0x24];
-  this->m_key[0x25] = param_1->m_key[0x25];
-  this->m_key[0x26] = param_1->m_key[0x26];
-  this->m_key[0x27] = param_1->m_key[0x27];
-  this->m_key[0x28] = param_1->m_key[0x28];
-  this->m_key[0x29] = param_1->m_key[0x29];
-  this->m_key[0x2a] = param_1->m_key[0x2a];
-  this->m_key[0x2b] = param_1->m_key[0x2b];
-  this->m_key[0x2c] = param_1->m_key[0x2c];
-  this->m_key[0x2d] = param_1->m_key[0x2d];
-  this->m_key[0x2e] = param_1->m_key[0x2e];
-  this->m_key[0x2f] = param_1->m_key[0x2f];
-  this->m_key[0x30] = param_1->m_key[0x30];
-  this->m_key[0x31] = param_1->m_key[0x31];
-  this->m_key[0x32] = param_1->m_key[0x32];
-  this->m_key[0x33] = param_1->m_key[0x33];
-  this->m_key[0x34] = param_1->m_key[0x34];
-  this->m_key[0x35] = param_1->m_key[0x35];
-  this->m_key[0x36] = param_1->m_key[0x36];
-  this->m_key[0x37] = param_1->m_key[0x37];
-  this->m_key[0x38] = param_1->m_key[0x38];
-  this->m_key[0x39] = param_1->m_key[0x39];
-  this->m_key[0x3a] = param_1->m_key[0x3a];
-  this->m_key[0x3b] = param_1->m_key[0x3b];
-  this->m_key[0x3c] = param_1->m_key[0x3c];
-  this->m_key[0x3d] = param_1->m_key[0x3d];
-  this->m_key[0x3e] = param_1->m_key[0x3e];
-  this->m_key[0x3f] = param_1->m_key[0x3f];
-  this->m_key[0x40] = param_1->m_key[0x40];
-  this->m_key[0x41] = param_1->m_key[0x41];
-  this->m_key[0x42] = param_1->m_key[0x42];
-  this->m_key[0x43] = param_1->m_key[0x43];
-  this->m_key[0x44] = param_1->m_key[0x44];
-  this->m_key[0x45] = param_1->m_key[0x45];
-  this->m_key[0x46] = param_1->m_key[0x46];
-  this->m_key[0x47] = param_1->m_key[0x47];
-  this->m_key[0x48] = param_1->m_key[0x48];
-  this->m_key[0x49] = param_1->m_key[0x49];
-  this->m_key[0x4a] = param_1->m_key[0x4a];
-  this->m_key[0x4b] = param_1->m_key[0x4b];
-  this->m_key[0x4c] = param_1->m_key[0x4c];
+             (__that->m_key + (longlong)*(int *)(*(longlong *)&__that->field_0x8 + 4) + -8));
+  this->m_key[0] = __that->m_key[0];
+  this->m_key[1] = __that->m_key[1];
+  this->m_key[2] = __that->m_key[2];
+  this->m_key[3] = __that->m_key[3];
+  this->m_key[4] = __that->m_key[4];
+  this->m_key[5] = __that->m_key[5];
+  this->m_key[6] = __that->m_key[6];
+  this->m_key[7] = __that->m_key[7];
+  this->m_key[8] = __that->m_key[8];
+  this->m_key[9] = __that->m_key[9];
+  this->m_key[10] = __that->m_key[10];
+  this->m_key[0xb] = __that->m_key[0xb];
+  this->m_key[0xc] = __that->m_key[0xc];
+  this->m_key[0xd] = __that->m_key[0xd];
+  this->m_key[0xe] = __that->m_key[0xe];
+  this->m_key[0xf] = __that->m_key[0xf];
+  this->m_key[0x10] = __that->m_key[0x10];
+  this->m_key[0x11] = __that->m_key[0x11];
+  this->m_key[0x12] = __that->m_key[0x12];
+  this->m_key[0x13] = __that->m_key[0x13];
+  this->m_key[0x14] = __that->m_key[0x14];
+  this->m_key[0x15] = __that->m_key[0x15];
+  this->m_key[0x16] = __that->m_key[0x16];
+  this->m_key[0x17] = __that->m_key[0x17];
+  this->m_key[0x18] = __that->m_key[0x18];
+  this->m_key[0x19] = __that->m_key[0x19];
+  this->m_key[0x1a] = __that->m_key[0x1a];
+  this->m_key[0x1b] = __that->m_key[0x1b];
+  this->m_key[0x1c] = __that->m_key[0x1c];
+  this->m_key[0x1d] = __that->m_key[0x1d];
+  this->m_key[0x1e] = __that->m_key[0x1e];
+  this->m_key[0x1f] = __that->m_key[0x1f];
+  this->m_key[0x20] = __that->m_key[0x20];
+  this->m_key[0x21] = __that->m_key[0x21];
+  this->m_key[0x22] = __that->m_key[0x22];
+  this->m_key[0x23] = __that->m_key[0x23];
+  this->m_key[0x24] = __that->m_key[0x24];
+  this->m_key[0x25] = __that->m_key[0x25];
+  this->m_key[0x26] = __that->m_key[0x26];
+  this->m_key[0x27] = __that->m_key[0x27];
+  this->m_key[0x28] = __that->m_key[0x28];
+  this->m_key[0x29] = __that->m_key[0x29];
+  this->m_key[0x2a] = __that->m_key[0x2a];
+  this->m_key[0x2b] = __that->m_key[0x2b];
+  this->m_key[0x2c] = __that->m_key[0x2c];
+  this->m_key[0x2d] = __that->m_key[0x2d];
+  this->m_key[0x2e] = __that->m_key[0x2e];
+  this->m_key[0x2f] = __that->m_key[0x2f];
+  this->m_key[0x30] = __that->m_key[0x30];
+  this->m_key[0x31] = __that->m_key[0x31];
+  this->m_key[0x32] = __that->m_key[0x32];
+  this->m_key[0x33] = __that->m_key[0x33];
+  this->m_key[0x34] = __that->m_key[0x34];
+  this->m_key[0x35] = __that->m_key[0x35];
+  this->m_key[0x36] = __that->m_key[0x36];
+  this->m_key[0x37] = __that->m_key[0x37];
+  this->m_key[0x38] = __that->m_key[0x38];
+  this->m_key[0x39] = __that->m_key[0x39];
+  this->m_key[0x3a] = __that->m_key[0x3a];
+  this->m_key[0x3b] = __that->m_key[0x3b];
+  this->m_key[0x3c] = __that->m_key[0x3c];
+  this->m_key[0x3d] = __that->m_key[0x3d];
+  this->m_key[0x3e] = __that->m_key[0x3e];
+  this->m_key[0x3f] = __that->m_key[0x3f];
+  this->m_key[0x40] = __that->m_key[0x40];
+  this->m_key[0x41] = __that->m_key[0x41];
+  this->m_key[0x42] = __that->m_key[0x42];
+  this->m_key[0x43] = __that->m_key[0x43];
+  this->m_key[0x44] = __that->m_key[0x44];
+  this->m_key[0x45] = __that->m_key[0x45];
+  this->m_key[0x46] = __that->m_key[0x46];
+  this->m_key[0x47] = __that->m_key[0x47];
+  this->m_key[0x48] = __that->m_key[0x48];
+  this->m_key[0x49] = __that->m_key[0x49];
+  this->m_key[0x4a] = __that->m_key[0x4a];
+  this->m_key[0x4b] = __that->m_key[0x4b];
+  this->m_key[0x4c] = __that->m_key[0x4c];
   lVar2 = 0x800;
-  this->m_key[0x4d] = param_1->m_key[0x4d];
-  this->m_key[0x4e] = param_1->m_key[0x4e];
-  this->m_key[0x4f] = param_1->m_key[0x4f];
-  this->m_key[0x50] = param_1->m_key[0x50];
-  this->m_key[0x51] = param_1->m_key[0x51];
-  this->m_key[0x52] = param_1->m_key[0x52];
-  this->m_key[0x53] = param_1->m_key[0x53];
-  this->m_key[0x54] = param_1->m_key[0x54];
-  this->m_key[0x55] = param_1->m_key[0x55];
-  this->m_key[0x56] = param_1->m_key[0x56];
-  this->m_key[0x57] = param_1->m_key[0x57];
-  this->m_key[0x58] = param_1->m_key[0x58];
-  this->m_key[0x59] = param_1->m_key[0x59];
-  this->m_key[0x5a] = param_1->m_key[0x5a];
-  this->m_key[0x5b] = param_1->m_key[0x5b];
-  this->m_key[0x5c] = param_1->m_key[0x5c];
-  this->m_key[0x5d] = param_1->m_key[0x5d];
-  this->m_key[0x5e] = param_1->m_key[0x5e];
-  this->m_key[0x5f] = param_1->m_key[0x5f];
-  this->m_key[0x60] = param_1->m_key[0x60];
-  this->m_key[0x61] = param_1->m_key[0x61];
-  this->m_key[0x62] = param_1->m_key[0x62];
-  this->m_key[99] = param_1->m_key[99];
+  this->m_key[0x4d] = __that->m_key[0x4d];
+  this->m_key[0x4e] = __that->m_key[0x4e];
+  this->m_key[0x4f] = __that->m_key[0x4f];
+  this->m_key[0x50] = __that->m_key[0x50];
+  this->m_key[0x51] = __that->m_key[0x51];
+  this->m_key[0x52] = __that->m_key[0x52];
+  this->m_key[0x53] = __that->m_key[0x53];
+  this->m_key[0x54] = __that->m_key[0x54];
+  this->m_key[0x55] = __that->m_key[0x55];
+  this->m_key[0x56] = __that->m_key[0x56];
+  this->m_key[0x57] = __that->m_key[0x57];
+  this->m_key[0x58] = __that->m_key[0x58];
+  this->m_key[0x59] = __that->m_key[0x59];
+  this->m_key[0x5a] = __that->m_key[0x5a];
+  this->m_key[0x5b] = __that->m_key[0x5b];
+  this->m_key[0x5c] = __that->m_key[0x5c];
+  this->m_key[0x5d] = __that->m_key[0x5d];
+  this->m_key[0x5e] = __that->m_key[0x5e];
+  this->m_key[0x5f] = __that->m_key[0x5f];
+  this->m_key[0x60] = __that->m_key[0x60];
+  this->m_key[0x61] = __that->m_key[0x61];
+  this->m_key[0x62] = __that->m_key[0x62];
+  this->m_key[99] = __that->m_key[99];
   pcVar1 = this->m_value;
   do {
-    *pcVar1 = pcVar1[(longlong)param_1 - (longlong)this];
-    pcVar1[1] = pcVar1[((longlong)param_1 - (longlong)this) + 1];
+    *pcVar1 = pcVar1[(longlong)__that - (longlong)this];
+    pcVar1[1] = pcVar1[((longlong)__that - (longlong)this) + 1];
     pcVar1 = pcVar1 + 2;
     lVar2 = lVar2 + -1;
   } while (lVar2 != 0);

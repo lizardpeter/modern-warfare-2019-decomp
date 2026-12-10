@@ -2,7 +2,7 @@
 
 // 142ADE3F0  HK_ASSERT_OBJECT_SIZE_OK_FUNC  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/allocator/hkmemoryallocator.cpp:12)
 
-void __cdecl HK_ASSERT_OBJECT_SIZE_OK_FUNC(ulong64 param_1)
+void __cdecl HK_ASSERT_OBJECT_SIZE_OK_FUNC(ulong64 nbytes)
 
 {
   return;
@@ -21,21 +21,21 @@ void __thiscall hkMemoryAllocator::~hkMemoryAllocator(hkMemoryAllocator *this)
 
 // 142ADE740  bufAlloc  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/allocator/hkmemoryallocator.cpp:23)
 
-void * __thiscall hkMemoryAllocator::bufAlloc(hkMemoryAllocator *this,int *param_1)
+void * __thiscall hkMemoryAllocator::bufAlloc(hkMemoryAllocator *this,int *reqBytesInOut)
 
 {
   void *pvVar1;
   
                     /* WARNING: Could not recover jumptable at 0x000142ade745. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  pvVar1 = (void *)(**(code **)((longlong)*this + 8))(this,*param_1);
+  pvVar1 = (void *)(**(code **)((longlong)*this + 8))(this,*reqBytesInOut);
   return pvVar1;
 }
 
 
 // 142ADE820  bufFree  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/allocator/hkmemoryallocator.cpp:28)
 
-void __thiscall hkMemoryAllocator::bufFree(hkMemoryAllocator *this,void *param_1,int param_2)
+void __thiscall hkMemoryAllocator::bufFree(hkMemoryAllocator *this,void *p,int numBytes)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142ade823. Too many branches */
@@ -48,38 +48,38 @@ void __thiscall hkMemoryAllocator::bufFree(hkMemoryAllocator *this,void *param_1
 // 142ADE9A0  bufRealloc  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/allocator/hkmemoryallocator.cpp:34)
 
 void * __thiscall
-hkMemoryAllocator::bufRealloc(hkMemoryAllocator *this,void *param_1,int param_2,int *param_3)
+hkMemoryAllocator::bufRealloc(hkMemoryAllocator *this,void *pold,int oldNumBytes,int *reqBytesInOut)
 
 {
   undefined1 auVar1 [16];
-  void *pvVar2;
+  void *dst;
   
-  pvVar2 = (void *)(**(code **)((longlong)*this + 0x18))(this,param_3);
-  if (pvVar2 != (void *)0x0) {
-    auVar1 = vpminsd_avx(ZEXT416((uint)param_2),ZEXT416((uint)*param_3));
-    hkMemUtil::memCpy(pvVar2,param_1,(longlong)auVar1._0_4_);
+  dst = (void *)(**(code **)((longlong)*this + 0x18))(this,reqBytesInOut);
+  if (dst != (void *)0x0) {
+    auVar1 = vpminsd_avx(ZEXT416((uint)oldNumBytes),ZEXT416((uint)*reqBytesInOut));
+    hkMemUtil::memCpy(dst,pold,(longlong)auVar1._0_4_);
   }
-  (**(code **)((longlong)*this + 0x20))(this,param_1,param_2);
-  return pvVar2;
+  (**(code **)((longlong)*this + 0x20))(this,pold,oldNumBytes);
+  return dst;
 }
 
 
 // 142ADE4B0  blockAllocBatch  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/allocator/hkmemoryallocator.cpp:45)
 
 void __thiscall
-hkMemoryAllocator::blockAllocBatch(hkMemoryAllocator *this,void **param_1,int param_2,int param_3)
+hkMemoryAllocator::blockAllocBatch(hkMemoryAllocator *this,void **ptrsOut,int numPtrs,int blockSize)
 
 {
   void *pvVar1;
   longlong lVar2;
   
-  if (0 < param_2) {
+  if (0 < numPtrs) {
     lVar2 = 0;
     do {
-      pvVar1 = (void *)(**(code **)((longlong)*this + 8))(this,param_3);
-      param_1[lVar2] = pvVar1;
+      pvVar1 = (void *)(**(code **)((longlong)*this + 8))(this,blockSize);
+      ptrsOut[lVar2] = pvVar1;
       lVar2 = lVar2 + 1;
-    } while (lVar2 < param_2);
+    } while (lVar2 < numPtrs);
   }
   return;
 }
@@ -88,18 +88,18 @@ hkMemoryAllocator::blockAllocBatch(hkMemoryAllocator *this,void **param_1,int pa
 // 142ADE600  blockFreeBatch  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/allocator/hkmemoryallocator.cpp:52)
 
 void __thiscall
-hkMemoryAllocator::blockFreeBatch(hkMemoryAllocator *this,void **param_1,int param_2,int param_3)
+hkMemoryAllocator::blockFreeBatch(hkMemoryAllocator *this,void **ptrsIn,int numPtrs,int blockSize)
 
 {
   ulonglong uVar1;
   
-  if (0 < param_2) {
-    uVar1 = (ulonglong)(uint)param_2;
+  if (0 < numPtrs) {
+    uVar1 = (ulonglong)(uint)numPtrs;
     do {
-      if (*param_1 != (void *)0x0) {
-        (**(code **)((longlong)*this + 0x10))(this,*param_1,param_3);
+      if (*ptrsIn != (void *)0x0) {
+        (**(code **)((longlong)*this + 0x10))(this,*ptrsIn,blockSize);
       }
-      param_1 = param_1 + 1;
+      ptrsIn = ptrsIn + 1;
       uVar1 = uVar1 - 1;
     } while (uVar1 != 0);
   }
@@ -109,41 +109,39 @@ hkMemoryAllocator::blockFreeBatch(hkMemoryAllocator *this,void **param_1,int par
 
 // 142ADE670  bufAlloc2  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/allocator/hkmemoryallocator.cpp:64)
 
-void * __thiscall hkMemoryAllocator::bufAlloc2(hkMemoryAllocator *this,int param_1,int *param_2)
+void * __thiscall hkMemoryAllocator::bufAlloc2(hkMemoryAllocator *this,int size,int *numInOut)
 
 {
   void *pvVar1;
   int local_res8 [2];
   int local_res10;
   
-  local_res8[0] = (int)((longlong)*param_2 * (longlong)param_1);
-  local_res10 = param_1;
-  if ((param_1 < 0) || (0x7fffffff < (ulonglong)((longlong)*param_2 * (longlong)param_1))) {
+  local_res8[0] = (int)((longlong)*numInOut * (longlong)size);
+  local_res10 = size;
+  if ((size < 0) || (0x7fffffff < (ulonglong)((longlong)*numInOut * (longlong)size))) {
     hkErrorFwd::messageFatalError
               (0xc69ddef,"Memory\\Allocator\\hkMemoryAllocator.cpp",0x44,
                "Memory allocation request overflow {}*{}",
                (VarArgsTypeArray<0> *)&hkVarArgs::Detail::VarArgsTypesOf<void,int,int>::typesArray);
   }
   pvVar1 = (void *)(**(code **)((longlong)*this + 0x18))(this,local_res8);
-  *param_2 = local_res8[0] / local_res10;
+  *numInOut = local_res8[0] / local_res10;
   return pvVar1;
 }
 
 
 // 142ADE750  bufFree2  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/allocator/hkmemoryallocator.cpp:76)
 
-void __thiscall
-hkMemoryAllocator::bufFree2(hkMemoryAllocator *this,void *param_1,int param_2,int param_3)
+void __thiscall hkMemoryAllocator::bufFree2(hkMemoryAllocator *this,void *p,int size,int num)
 
 {
-  if ((param_2 < 0) || (0x7fffffff < (ulonglong)((longlong)param_2 * (longlong)param_3))) {
+  if ((size < 0) || (0x7fffffff < (ulonglong)((longlong)size * (longlong)num))) {
     hkErrorFwd::messageFatalError
               (0x60b62fbd,"Memory\\Allocator\\hkMemoryAllocator.cpp",0x50,
                "Memory allocation request overflow {}*{}",
                (VarArgsTypeArray<0> *)&hkVarArgs::Detail::VarArgsTypesOf<void,int,int>::typesArray);
   }
-  (**(code **)((longlong)*this + 0x20))
-            (this,param_1,(longlong)param_2 * (longlong)param_3 & 0xffffffff);
+  (**(code **)((longlong)*this + 0x20))(this,p,(longlong)size * (longlong)num & 0xffffffff);
   return;
 }
 
@@ -152,76 +150,74 @@ hkMemoryAllocator::bufFree2(hkMemoryAllocator *this,void *param_1,int param_2,in
 
 void * __thiscall
 hkMemoryAllocator::bufRealloc2
-          (hkMemoryAllocator *this,void *param_1,int param_2,int param_3,int *param_4)
+          (hkMemoryAllocator *this,void *pold,int size,int oldNum,int *reqNumInOut)
 
 {
   int iVar1;
   int *piVar2;
   void *pvVar3;
   
-  piVar2 = param_4;
-  iVar1 = *param_4;
-  param_4._0_4_ = (int)((longlong)iVar1 * (longlong)param_2);
-  if ((param_2 < 0) || (0x7fffffff < (ulonglong)((longlong)iVar1 * (longlong)param_2))) {
+  piVar2 = reqNumInOut;
+  iVar1 = *reqNumInOut;
+  reqNumInOut._0_4_ = (int)((longlong)iVar1 * (longlong)size);
+  if ((size < 0) || (0x7fffffff < (ulonglong)((longlong)iVar1 * (longlong)size))) {
     hkErrorFwd::messageFatalError
               (0x5b87636f,"Memory\\Allocator\\hkMemoryAllocator.cpp",0x5b,
                "Memory allocation request overflow {}*{}",
                (VarArgsTypeArray<0> *)&hkVarArgs::Detail::VarArgsTypesOf<void,int,int>::typesArray);
   }
-  if ((param_2 < 0) || (0x7fffffff < (ulonglong)((longlong)param_2 * (longlong)param_3))) {
+  if ((size < 0) || (0x7fffffff < (ulonglong)((longlong)size * (longlong)oldNum))) {
     hkErrorFwd::messageFatalError
               (0x12f01956,"Memory\\Allocator\\hkMemoryAllocator.cpp",0x60,
                "Memory allocation request overflow {}*{}",
                (VarArgsTypeArray<0> *)&hkVarArgs::Detail::VarArgsTypesOf<void,int,int>::typesArray);
   }
   pvVar3 = (void *)(**(code **)((longlong)*this + 0x28))
-                             (this,param_1,(longlong)param_2 * (longlong)param_3 & 0xffffffff,
-                              &param_4);
-  *piVar2 = (int)param_4 / param_2;
+                             (this,pold,(longlong)size * (longlong)oldNum & 0xffffffff,&reqNumInOut)
+  ;
+  *piVar2 = (int)reqNumInOut / size;
   return pvVar3;
 }
 
 
 // 142ADE400  blockAlloc2  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/allocator/hkmemoryallocator.cpp:105)
 
-void * __thiscall hkMemoryAllocator::blockAlloc2(hkMemoryAllocator *this,int param_1,int param_2)
+void * __thiscall hkMemoryAllocator::blockAlloc2(hkMemoryAllocator *this,int size,int num)
 
 {
   void *pvVar1;
   
-  if ((param_1 < 0) || (0x7fffffff < (ulonglong)((longlong)param_1 * (longlong)param_2))) {
+  if ((size < 0) || (0x7fffffff < (ulonglong)((longlong)size * (longlong)num))) {
     hkErrorFwd::messageFatalError
               (0x2f29d85e,"Memory\\Allocator\\hkMemoryAllocator.cpp",0x6d,
                "Memory allocation request overflow {}*{}",
                (VarArgsTypeArray<0> *)&hkVarArgs::Detail::VarArgsTypesOf<void,int,int>::typesArray);
   }
   pvVar1 = (void *)(**(code **)((longlong)*this + 8))
-                             (this,(longlong)param_1 * (longlong)param_2 & 0xffffffff);
+                             (this,(longlong)size * (longlong)num & 0xffffffff);
   return pvVar1;
 }
 
 
 // 142ADE530  blockFree2  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/allocator/hkmemoryallocator.cpp:115)
 
-void __thiscall
-hkMemoryAllocator::blockFree2(hkMemoryAllocator *this,void *param_1,int param_2,int param_3)
+void __thiscall hkMemoryAllocator::blockFree2(hkMemoryAllocator *this,void *p,int size,int num)
 
 {
-  if ((param_2 < 0) || (0x7fffffff < (ulonglong)((longlong)param_2 * (longlong)param_3))) {
+  if ((size < 0) || (0x7fffffff < (ulonglong)((longlong)size * (longlong)num))) {
     hkErrorFwd::messageFatalError
               (0x39ec3d88,"Memory\\Allocator\\hkMemoryAllocator.cpp",0x77,
                "Memory allocation request overflow {}*{}",
                (VarArgsTypeArray<0> *)&hkVarArgs::Detail::VarArgsTypesOf<void,int,int>::typesArray);
   }
-  (**(code **)((longlong)*this + 0x10))
-            (this,param_1,(longlong)param_2 * (longlong)param_3 & 0xffffffff);
+  (**(code **)((longlong)*this + 0x10))(this,p,(longlong)size * (longlong)num & 0xffffffff);
   return;
 }
 
 
 // 142ADEA50  outOfMemory  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/allocator/hkmemoryallocator.cpp:125)
 
-void * __thiscall hkMemoryAllocator::outOfMemory(hkMemoryAllocator *this,char *param_1)
+void * __thiscall hkMemoryAllocator::outOfMemory(hkMemoryAllocator *this,char *msg)
 
 {
   hkErrorFwd::messageFatalError

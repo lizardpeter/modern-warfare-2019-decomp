@@ -22,7 +22,7 @@ void __cdecl Com_Keys_InitLocalizedKeyNames(void)
 
 // 140F624D0  Com_Keys_GetBindingForCommand  (qcommon/com_keys.cpp:599)
 
-int __cdecl Com_Keys_GetBindingForCommand(char *param_1)
+int __cdecl Com_Keys_GetBindingForCommand(char *cmd)
 
 {
   byte bVar1;
@@ -39,7 +39,7 @@ int __cdecl Com_Keys_GetBindingForCommand(char *param_1)
   uVar6 = 0;
 LAB_140f6250d:
   pbVar5 = (byte *)*ppcVar9;
-  if (param_1 == (char *)0x0) {
+  if (cmd == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
@@ -49,7 +49,7 @@ LAB_140f6250d:
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd5,
                        ASSERT_TYPE_SANITY,"( s1 )","%s");
   }
-  lVar8 = (longlong)param_1 - (longlong)pbVar5;
+  lVar8 = (longlong)cmd - (longlong)pbVar5;
   lVar7 = 0x7fffffff;
   do {
     bVar1 = pbVar5[lVar8];
@@ -86,45 +86,45 @@ LAB_140f6250d:
 
 // 140F62640  Com_Keys_GetCommandForBinding  (qcommon/com_keys.cpp:611)
 
-char * __cdecl Com_Keys_GetCommandForBinding(int param_1)
+char * __cdecl Com_Keys_GetCommandForBinding(int keyBinding)
 
 {
-  if (0xfe < (uint)param_1) {
+  if (0xfe < (uint)keyBinding) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_keys.cpp",0x264,
                        ASSERT_TYPE_ASSERT,"(unsigned)( keyBinding ) < (unsigned)( BIND_COUNT )",
                        "keyBinding doesn\'t index BIND_COUNT\n\t%i not in [0, %i)");
   }
-  return BIND_COMMANDS[param_1];
+  return BIND_COMMANDS[keyBinding];
 }
 
 
 // 140F62A90  Com_Keys_StringToKeynum  (qcommon/com_keys.cpp:626)
 
-int __cdecl Com_Keys_StringToKeynum(char *param_1)
+int __cdecl Com_Keys_StringToKeynum(char *str)
 
 {
   char cVar1;
   int iVar2;
   longlong lVar3;
-  char *pcVar4;
-  int iVar5;
-  keyname_t *pkVar6;
+  char *s1;
+  int iVar4;
+  keyname_t *pkVar5;
   
-  if ((param_1 != (char *)0x0) && (cVar1 = *param_1, cVar1 != '\0')) {
-    if (param_1[1] == '\0') {
+  if ((str != (char *)0x0) && (cVar1 = *str, cVar1 != '\0')) {
+    if (str[1] == '\0') {
                     /* WARNING: Could not recover jumptable at 0x000140f62ac6. Too many branches */
                     /* WARNING: Treating indirect jump as call */
       iVar2 = tolower((int)cVar1);
       return iVar2;
     }
-    if ((cVar1 == '0') && (param_1[1] == 'x')) {
+    if ((cVar1 == '0') && (str[1] == 'x')) {
       lVar3 = -1;
       do {
         lVar3 = lVar3 + 1;
-      } while (param_1[lVar3] != '\0');
+      } while (str[lVar3] != '\0');
       if ((int)lVar3 == 4) {
-        iVar2 = (int)param_1[2];
+        iVar2 = (int)str[2];
         if (iVar2 - 0x30U < 10) {
           iVar2 = (iVar2 + -0x30) * 0x10;
         }
@@ -134,26 +134,26 @@ int __cdecl Com_Keys_StringToKeynum(char *param_1)
         else {
           iVar2 = 0;
         }
-        iVar5 = (int)param_1[3];
-        if (9 < iVar5 - 0x30U) {
-          if (5 < iVar5 - 0x61U) {
+        iVar4 = (int)str[3];
+        if (9 < iVar4 - 0x30U) {
+          if (5 < iVar4 - 0x61U) {
             return iVar2;
           }
-          return iVar2 + iVar5 + -0x57;
+          return iVar2 + iVar4 + -0x57;
         }
-        return iVar2 + (iVar5 - 0x30U);
+        return iVar2 + (iVar4 - 0x30U);
       }
     }
-    pcVar4 = "TAB";
-    pkVar6 = KEYNAMES;
+    s1 = "TAB";
+    pkVar5 = KEYNAMES;
     do {
-      iVar2 = I_stricmp(param_1,pcVar4);
+      iVar2 = I_stricmp(str,s1);
       if (iVar2 == 0) {
-        return pkVar6->keynum;
+        return pkVar5->keynum;
       }
-      pcVar4 = pkVar6[1].name;
-      pkVar6 = pkVar6 + 1;
-    } while (pcVar4 != (char *)0x0);
+      s1 = pkVar5[1].name;
+      pkVar5 = pkVar5 + 1;
+    } while (s1 != (char *)0x0);
   }
   return -1;
 }
@@ -162,7 +162,7 @@ int __cdecl Com_Keys_StringToKeynum(char *param_1)
 // 140F62910  Com_Keys_KeynumToString  (qcommon/com_keys.cpp:690)
 // global tinystr 14b8da825 HighGlobal char (1)
 
-char * __cdecl Com_Keys_KeynumToString(int param_1)
+char * __cdecl Com_Keys_KeynumToString(int keynum)
 
 {
   char cVar1;
@@ -170,23 +170,23 @@ char * __cdecl Com_Keys_KeynumToString(int param_1)
   keyname_t *pkVar3;
   char cVar4;
   
-  if (param_1 == -1) {
+  if (keynum == -1) {
     return "<KEY NOT FOUND>";
   }
-  if (0xdd < (uint)param_1) {
+  if (0xdd < (uint)keynum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_keys.cpp",0x2b6,
                        ASSERT_TYPE_ASSERT,"(keynum >= 0 && keynum < K_LAST_KEY)","%s");
   }
   pkVar3 = KEYNAMES;
   do {
-    if (param_1 == pkVar3->keynum) {
+    if (keynum == pkVar3->keynum) {
       return pkVar3->name;
     }
     pkVar3 = pkVar3 + 1;
   } while (pkVar3->name != (char *)0x0);
-  if (((param_1 - 0x21U < 0x5e) && (param_1 != 0x22)) && (param_1 != 0x3b)) {
-    iVar2 = toupper(param_1);
+  if (((keynum - 0x21U < 0x5e) && (keynum != 0x22)) && (keynum != 0x3b)) {
+    iVar2 = toupper(keynum);
     tinystr[1] = '\0';
     tinystr[0] = (byte)iVar2;
     return tinystr;
@@ -196,14 +196,14 @@ char * __cdecl Com_Keys_KeynumToString(int param_1)
   tinystr[4] = '\0';
   cVar4 = 'W';
   cVar1 = 'W';
-  if (param_1 >> 4 < 10) {
+  if (keynum >> 4 < 10) {
     cVar1 = '0';
   }
-  tinystr[2] = cVar1 + (char)(param_1 >> 4);
-  if ((param_1 & 0xfU) < 10) {
+  tinystr[2] = cVar1 + (char)(keynum >> 4);
+  if ((keynum & 0xfU) < 10) {
     cVar4 = '0';
   }
-  tinystr[3] = cVar4 + (char)(param_1 & 0xfU);
+  tinystr[3] = cVar4 + (char)(keynum & 0xfU);
   return tinystr;
 }
 
@@ -211,7 +211,7 @@ char * __cdecl Com_Keys_KeynumToString(int param_1)
 // 140F62720  Com_Keys_KeynumToLocalizedKeyName  (qcommon/com_keys.cpp:730)
 // global tinystr 14b8da825 HighGlobal char (1)
 
-char * __cdecl Com_Keys_KeynumToLocalizedKeyName(int param_1,int param_2)
+char * __cdecl Com_Keys_KeynumToLocalizedKeyName(int controllerIndex,int keynum)
 
 {
   char cVar1;
@@ -220,30 +220,30 @@ char * __cdecl Com_Keys_KeynumToLocalizedKeyName(int param_1,int param_2)
   keyname_t *pkVar4;
   char cVar5;
   
-  if (0xdd < (uint)param_2) {
+  if (0xdd < (uint)keynum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_keys.cpp",0x2db,
                        ASSERT_TYPE_ASSERT,"(keynum >= 0 && keynum < K_LAST_KEY)","%s");
   }
-  pcVar3 = IN_GetLocalizedKeyName(param_1,param_2,s_keyNameLocRefs[param_2]);
+  pcVar3 = IN_GetLocalizedKeyName(controllerIndex,keynum,s_keyNameLocRefs[keynum]);
   if (pcVar3 != (char *)0x0) {
     return pcVar3;
   }
-  if (param_2 - 0x20U < 0x5f) {
-    toupper(param_2);
+  if (keynum - 0x20U < 0x5f) {
+    toupper(keynum);
     pcVar3 = va("%c");
     return pcVar3;
   }
-  if (param_2 != -1) {
+  if (keynum != -1) {
     pkVar4 = KEYNAMES;
     do {
-      if (param_2 == pkVar4->keynum) {
+      if (keynum == pkVar4->keynum) {
         return pkVar4->name;
       }
       pkVar4 = pkVar4 + 1;
     } while (pkVar4->name != (char *)0x0);
-    if (((param_2 - 0x21U < 0x5e) && (param_2 != 0x22)) && (param_2 != 0x3b)) {
-      iVar2 = toupper(param_2);
+    if (((keynum - 0x21U < 0x5e) && (keynum != 0x22)) && (keynum != 0x3b)) {
+      iVar2 = toupper(keynum);
       tinystr[1] = '\0';
       tinystr[0] = (byte)iVar2;
       return tinystr;
@@ -253,14 +253,14 @@ char * __cdecl Com_Keys_KeynumToLocalizedKeyName(int param_1,int param_2)
     tinystr[4] = '\0';
     cVar5 = 'W';
     cVar1 = 'W';
-    if (param_2 >> 4 < 10) {
+    if (keynum >> 4 < 10) {
       cVar1 = '0';
     }
-    tinystr[2] = cVar1 + (char)(param_2 >> 4);
-    if ((param_2 & 0xfU) < 10) {
+    tinystr[2] = cVar1 + (char)(keynum >> 4);
+    if ((keynum & 0xfU) < 10) {
       cVar5 = '0';
     }
-    tinystr[3] = cVar5 + (char)(param_2 & 0xfU);
+    tinystr[3] = cVar5 + (char)(keynum & 0xfU);
     return tinystr;
   }
   return "<KEY NOT FOUND>";

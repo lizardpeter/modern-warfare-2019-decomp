@@ -113,18 +113,18 @@ void __thiscall bdStatsInfo::~bdStatsInfo(bdStatsInfo *this)
 
 // 1436A1A10  serialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdstats/bdstatsinfo.cpp:34)
 
-bool __thiscall bdStatsInfo::serialize(bdStatsInfo *this,bdByteBuffer *param_1)
+bool __thiscall bdStatsInfo::serialize(bdStatsInfo *this,bdByteBuffer *buffer)
 
 {
   bool bVar1;
   
-  bVar1 = bdByteBuffer::writeUInt32(param_1,*(uint *)&this->field_0x10);
+  bVar1 = bdByteBuffer::writeUInt32(buffer,*(uint *)&this->field_0x10);
   if (bVar1) {
-    bVar1 = bdByteBuffer::writeUInt64(param_1,*(ulong64 *)&this->field_0x18);
+    bVar1 = bdByteBuffer::writeUInt64(buffer,*(ulong64 *)&this->field_0x18);
     if (bVar1) {
-      bVar1 = bdByteBuffer::writeUByte8(param_1,(uchar)this->m_leaderboardID);
+      bVar1 = bdByteBuffer::writeUByte8(buffer,(uchar)this->m_leaderboardID);
       if (bVar1) {
-        bVar1 = bdByteBuffer::writeInt64(param_1,this->m_entityID);
+        bVar1 = bdByteBuffer::writeInt64(buffer,this->m_entityID);
         if (bVar1) {
           return true;
         }
@@ -140,7 +140,7 @@ bool __thiscall bdStatsInfo::serialize(bdStatsInfo *this,bdByteBuffer *param_1)
 
 // 1436A17A0  deserialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdstats/bdstatsinfo.cpp:47)
 
-bool __thiscall bdStatsInfo::deserialize(bdStatsInfo *this,bdReference<bdByteBuffer> param_1)
+bool __thiscall bdStatsInfo::deserialize(bdStatsInfo *this,bdReference<bdByteBuffer> buffer)
 
 {
   int *piVar1;
@@ -148,18 +148,17 @@ bool __thiscall bdStatsInfo::deserialize(bdStatsInfo *this,bdReference<bdByteBuf
   undefined8 *puVar3;
   bool bVar4;
   
-  bVar4 = bdByteBuffer::readUInt64((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->m_entityID);
+  bVar4 = bdByteBuffer::readUInt64((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_entityID);
   if (bVar4) {
-    bVar4 = bdByteBuffer::readInt64((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->m_rating);
+    bVar4 = bdByteBuffer::readInt64((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_rating);
     if (bVar4) {
-      bVar4 = bdByteBuffer::readUInt64((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->m_rank);
+      bVar4 = bdByteBuffer::readUInt64((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_rank);
       if (bVar4) {
         bVar4 = bdByteBuffer::readString
-                          ((bdByteBuffer *)(param_1.m_ptr)->_padding_,this->m_entityName,0x40);
+                          ((bdByteBuffer *)(buffer.m_ptr)->_padding_,this->m_entityName,0x40);
         if (bVar4) {
           bVar4 = bdByteBuffer::readUInt32
-                            ((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->m_secondsSinceUpdate)
-          ;
+                            ((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_secondsSinceUpdate);
           if (bVar4) {
             bVar4 = true;
             goto LAB_1436a185f;
@@ -173,18 +172,18 @@ bool __thiscall bdStatsInfo::deserialize(bdStatsInfo *this,bdReference<bdByteBuf
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdstats\\bdstatsinfo.cpp"
                ,"bdStatsInfo::deserialize",0x37,"Deserialization failed");
 LAB_1436a185f:
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((buffer.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((buffer.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(buffer.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (buffer.m_ptr)->_padding_ = 0;
     }
   }
   return bVar4;
@@ -226,7 +225,7 @@ bdStatsInfoEx * __thiscall bdStatsInfoEx::bdStatsInfoEx(bdStatsInfoEx *this)
 
 // 1436A13E0  bdStatsInfoEx  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdstats/bdstatsinfo.cpp:82)
 
-bdStatsInfoEx * __thiscall bdStatsInfoEx::bdStatsInfoEx(bdStatsInfoEx *this,bdStatsInfo *param_1)
+bdStatsInfoEx * __thiscall bdStatsInfoEx::bdStatsInfoEx(bdStatsInfoEx *this,bdStatsInfo *statsInfo)
 
 {
   int in_R8D;
@@ -242,8 +241,8 @@ bdStatsInfoEx * __thiscall bdStatsInfoEx::bdStatsInfoEx(bdStatsInfoEx *this,bdSt
        &_vftable__for__bdReferencable__;
   this->m_leaderboardID = 0;
   this->m_error = 0;
-  this->m_entityID = param_1->m_entityID;
-  this->m_statsInfo = param_1;
+  this->m_entityID = statsInfo->m_entityID;
+  this->m_statsInfo = statsInfo;
   return this;
 }
 
@@ -263,7 +262,7 @@ void __thiscall bdStatsInfoEx::~bdStatsInfoEx(bdStatsInfoEx *this)
 
 // 1436A18E0  deserialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdstats/bdstatsinfo.cpp:90)
 
-bool __thiscall bdStatsInfoEx::deserialize(bdStatsInfoEx *this,bdReference<bdByteBuffer> param_1)
+bool __thiscall bdStatsInfoEx::deserialize(bdStatsInfoEx *this,bdReference<bdByteBuffer> buffer)
 
 {
   int *piVar1;
@@ -276,17 +275,17 @@ bool __thiscall bdStatsInfoEx::deserialize(bdStatsInfoEx *this,bdReference<bdByt
   longlong local_res8;
   bdByteBuffer *local_res10;
   
-  local_res10 = param_1.m_ptr;
+  local_res10 = buffer.m_ptr;
   if (this->m_statsInfo != (bdStatsInfo *)0x0) {
     bVar6 = bdByteBuffer::readUInt32
-                      ((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->m_leaderboardID);
+                      ((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_leaderboardID);
     if (bVar6) {
-      bVar6 = bdByteBuffer::readUInt32((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->m_error);
+      bVar6 = bdByteBuffer::readUInt32((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_error);
       if (bVar6) {
         if (this->m_error == 0) {
           pbVar3 = this->m_statsInfo;
           pcVar4 = (code *)**(undefined8 **)pbVar3;
-          local_res8 = (param_1.m_ptr)->_padding_;
+          local_res8 = (buffer.m_ptr)->_padding_;
           if (local_res8 != 0) {
             LOCK();
             *(int *)(local_res8 + 8) = *(int *)(local_res8 + 8) + 1;
@@ -300,7 +299,7 @@ bool __thiscall bdStatsInfoEx::deserialize(bdStatsInfoEx *this,bdReference<bdByt
         }
         else {
           cVar7 = bdByteBuffer::readUInt64
-                            ((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->m_entityID);
+                            ((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_entityID);
         }
         goto LAB_1436a1988;
       }
@@ -308,18 +307,18 @@ bool __thiscall bdStatsInfoEx::deserialize(bdStatsInfoEx *this,bdReference<bdByt
   }
   cVar7 = '\0';
 LAB_1436a1988:
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((buffer.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((buffer.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar5 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar5 = (undefined8 *)(buffer.m_ptr)->_padding_;
       if (puVar5 != (undefined8 *)0x0) {
         (**(code **)*puVar5)(puVar5,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (buffer.m_ptr)->_padding_ = 0;
     }
   }
   return (bool)cVar7;

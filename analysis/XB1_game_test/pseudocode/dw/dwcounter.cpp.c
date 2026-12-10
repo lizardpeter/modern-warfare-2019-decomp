@@ -74,32 +74,31 @@ void __cdecl _dynamic_initializer_for__s_serverCounters__(void)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-taskCompleteResults __cdecl dwCounterTaskComplete(overlappedTask *param_1)
+taskCompleteResults __cdecl dwCounterTaskComplete(overlappedTask *task)
 
 {
   bool bVar1;
-  bdStatus bVar2;
-  bdLobbyErrorCode bVar3;
-  taskCompleteResults tVar4;
+  bdStatus taskStatus;
+  bdLobbyErrorCode code;
+  taskCompleteResults tVar2;
   DWServicesAccess *this;
   undefined1 auStack_78 [32];
   char local_58 [64];
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_78;
-  if ((param_1 != (overlappedTask *)0x0) && ((param_1->u).remoteTask.m_ptr != (bdRemoteTask *)0x0))
-  {
+  if ((task != (overlappedTask *)0x0) && ((task->u).remoteTask.m_ptr != (bdRemoteTask *)0x0)) {
     this = DWServicesAccess::GetInstance();
-    bVar1 = DWServicesAccess::isReady(this,(uint)param_1->controllerIndex);
+    bVar1 = DWServicesAccess::isReady(this,(uint)task->controllerIndex);
     if (bVar1) {
-      bVar2 = (**(code **)(((param_1->u).remoteTask.m_ptr)->_padding_ + 8))();
-      bVar3 = bdRemoteTask::getErrorCode((param_1->u).remoteTask.m_ptr);
-      if (bVar3 != BD_NO_ERROR) {
-        dwLobbyErrorCodeToString(bVar3,local_58,0x40);
+      taskStatus = (**(code **)(((task->u).remoteTask.m_ptr)->_padding_ + 8))();
+      code = bdRemoteTask::getErrorCode((task->u).remoteTask.m_ptr);
+      if (code != BD_NO_ERROR) {
+        dwLobbyErrorCodeToString(code,local_58,0x40);
         Com_PrintError(0x19,"DW read stats error %i - \'%s\'\n");
       }
-      tVar4 = dwTaskStatusConvert(bVar2,bVar3);
-      return tVar4;
+      tVar2 = dwTaskStatusConvert(taskStatus,code);
+      return tVar2;
     }
   }
   Com_Printf(0x10,"Failed to retrieve stats read status\n");
@@ -112,7 +111,7 @@ taskCompleteResults __cdecl dwCounterTaskComplete(overlappedTask *param_1)
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 void __thiscall
-bdReference<bdRemoteTask>::operator=(bdReference<bdRemoteTask> *this,bdRemoteTask *param_1)
+bdReference<bdRemoteTask>::operator=(bdReference<bdRemoteTask> *this,bdRemoteTask *p)
 
 {
   longlong *plVar1;
@@ -129,10 +128,10 @@ bdReference<bdRemoteTask>::operator=(bdReference<bdRemoteTask> *this,bdRemoteTas
       (**(code **)pbVar2->_padding_)(pbVar2,1);
     }
   }
-  this->m_ptr = param_1;
-  if (param_1 != (bdRemoteTask *)0x0) {
+  this->m_ptr = p;
+  if (p != (bdRemoteTask *)0x0) {
     LOCK();
-    *(int *)&param_1->_padding_ = (int)param_1->_padding_ + 1;
+    *(int *)&p->_padding_ = (int)p->_padding_ + 1;
     UNLOCK();
   }
   return;
@@ -145,7 +144,7 @@ bdReference<bdRemoteTask>::operator=(bdReference<bdRemoteTask> *this,bdRemoteTas
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bool __cdecl LiveCounter_IncrementCounters(int param_1)
+bool __cdecl LiveCounter_IncrementCounters(int controllerIndex)
 
 {
   int *piVar1;
@@ -156,65 +155,65 @@ bool __cdecl LiveCounter_IncrementCounters(int param_1)
   bool bVar6;
   DWServicesAccess *pDVar7;
   long64 *plVar8;
-  overlappedTask *poVar9;
+  overlappedTask *task;
   DWCounter *this;
-  bdReference<bdRemoteTask> bVar10;
-  longlong lVar11;
-  uint *puVar12;
-  uint uVar13;
+  bdReference<bdRemoteTask> bVar9;
+  longlong lVar10;
+  uint *puVar11;
+  uint uVar12;
+  ulonglong uVar13;
   ulonglong uVar14;
-  ulonglong uVar15;
   undefined8 *local_res10;
   
-  uVar13 = 0;
-  if (7 < (uint)param_1) {
+  uVar12 = 0;
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwcounter.cpp",0x5d,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
   pDVar7 = DWServicesAccess::GetInstance();
-  bVar6 = DWServicesAccess::isReady(pDVar7,param_1);
+  bVar6 = DWServicesAccess::isReady(pDVar7,controllerIndex);
   if (!bVar6) {
     return false;
   }
   if (0 < s_countersCount) {
     plVar8 = &s_uploadCounters[0].m_counterValue;
+    uVar13 = (ulonglong)(uint)s_countersCount;
+    puVar11 = &s_localCounters[0].m_counterID;
     uVar14 = (ulonglong)(uint)s_countersCount;
-    puVar12 = &s_localCounters[0].m_counterID;
-    uVar15 = (ulonglong)(uint)s_countersCount;
     do {
-      lVar11 = *(longlong *)(puVar12 + 2);
-      if (lVar11 != 0) {
-        *(uint *)(plVar8 + -1) = *puVar12;
-        if (50000 < lVar11) {
-          lVar11 = 50000;
+      lVar10 = *(longlong *)(puVar11 + 2);
+      if (lVar10 != 0) {
+        *(uint *)(plVar8 + -1) = *puVar11;
+        if (50000 < lVar10) {
+          lVar10 = 50000;
         }
-        uVar13 = uVar13 + 1;
-        *plVar8 = lVar11;
+        uVar12 = uVar12 + 1;
+        *plVar8 = lVar10;
         plVar8 = plVar8 + 8;
       }
-      puVar12 = puVar12 + 0x10;
-      uVar15 = uVar15 - 1;
-    } while (uVar15 != 0);
-    if (uVar13 != 0) {
+      puVar11 = puVar11 + 0x10;
+      uVar14 = uVar14 - 1;
+    } while (uVar14 != 0);
+    if (uVar12 != 0) {
       plVar8 = &s_localCounters[0].m_counterValue;
       do {
         *plVar8 = 0;
         plVar8 = plVar8 + 8;
-        uVar14 = uVar14 - 1;
-      } while (uVar14 != 0);
-      bVar6 = TaskManager_TaskIsInProgressForController(&overlappedTasks,0,param_1);
+        uVar13 = uVar13 - 1;
+      } while (uVar13 != 0);
+      bVar6 = TaskManager_TaskIsInProgressForController(&overlappedTasks,0,controllerIndex);
       if (!bVar6) {
-        poVar9 = TaskManager_GetOpenTaskSlot(&overlappedTasks,param_1,0);
-        if (poVar9 == (overlappedTask *)0x0) {
+        task = TaskManager_GetOpenTaskSlot(&overlappedTasks,controllerIndex,0);
+        if (task == (overlappedTask *)0x0) {
           Com_PrintWarning(0x10,"Couldn\'t allocate dw task for bdCounter upload.");
           return false;
         }
         pDVar7 = DWServicesAccess::GetInstance();
-        this = DWServicesAccess::GetCounter(pDVar7,param_1);
-        bVar10 = DWCounter::incrementCounters(this,(bdCounterValue *)&local_res10,0x500d60f0);
-        pbVar4 = (bdRemoteTask *)(bVar10.m_ptr)->_padding_;
+        this = DWServicesAccess::GetCounter(pDVar7,controllerIndex);
+        bVar9 = DWCounter::incrementCounters(this,(bdCounterValue *)&local_res10,0x500d60f0);
+        pbVar4 = (bdRemoteTask *)(bVar9.m_ptr)->_padding_;
         if (local_res10 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_res10 + 1);
@@ -226,29 +225,29 @@ bool __cdecl LiveCounter_IncrementCounters(int param_1)
           }
         }
         if (pbVar4 == (bdRemoteTask *)0x0) {
-          dwHandleTaskError(poVar9,BD_START_TASK_FAILED);
+          dwHandleTaskError(task,BD_START_TASK_FAILED);
           Com_PrintWarning(0x10,"Couldn\'t allocate dw task for bdCounter upload.");
           bVar6 = false;
         }
         else {
-          pbVar5 = (poVar9->u).remoteTask.m_ptr;
+          pbVar5 = (task->u).remoteTask.m_ptr;
           if (pbVar5 != (bdRemoteTask *)0x0) {
             LOCK();
             plVar2 = &pbVar5->_padding_;
-            lVar11 = *plVar2;
+            lVar10 = *plVar2;
             *(int *)plVar2 = (int)*plVar2 + -1;
             UNLOCK();
-            if (((int)lVar11 == 1) &&
-               (pbVar5 = (poVar9->u).remoteTask.m_ptr, pbVar5 != (bdRemoteTask *)0x0)) {
+            if (((int)lVar10 == 1) &&
+               (pbVar5 = (task->u).remoteTask.m_ptr, pbVar5 != (bdRemoteTask *)0x0)) {
               (**(code **)pbVar5->_padding_)(pbVar5,1);
             }
           }
-          (poVar9->u).remoteTask.m_ptr = pbVar4;
+          (task->u).remoteTask.m_ptr = pbVar4;
           LOCK();
           *(int *)&pbVar4->_padding_ = (int)pbVar4->_padding_ + 1;
           UNLOCK();
-          s_numEntriesUploaded = uVar13;
-          poVar9->data = &s_numEntriesUploaded;
+          s_numEntriesUploaded = uVar12;
+          task->data = &s_numEntriesUploaded;
           bVar6 = true;
         }
         return bVar6;
@@ -263,43 +262,43 @@ bool __cdecl LiveCounter_IncrementCounters(int param_1)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bool __cdecl LiveCounter_GetCounterTotals(int param_1)
+bool __cdecl LiveCounter_GetCounterTotals(int controllerIndex)
 
 {
   int *piVar1;
   int iVar2;
-  bdRemoteTask *pbVar3;
-  bool bVar4;
-  DWServicesAccess *pDVar5;
-  overlappedTask *poVar6;
+  bdRemoteTask *p;
+  bool bVar3;
+  DWServicesAccess *pDVar4;
+  overlappedTask *task;
   DWCounter *this;
-  bdReference<bdRemoteTask> bVar7;
+  bdReference<bdRemoteTask> bVar5;
   undefined8 *local_res10;
   
-  pDVar5 = DWServicesAccess::GetInstance();
-  bVar4 = DWServicesAccess::isReady(pDVar5,param_1);
-  if (!bVar4) {
+  pDVar4 = DWServicesAccess::GetInstance();
+  bVar3 = DWServicesAccess::isReady(pDVar4,controllerIndex);
+  if (!bVar3) {
     return false;
   }
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwcounter.cpp",0xcf,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  bVar4 = TaskManager_TaskIsInProgressForController(&overlappedTasks,1,param_1);
-  if (bVar4) {
+  bVar3 = TaskManager_TaskIsInProgressForController(&overlappedTasks,1,controllerIndex);
+  if (bVar3) {
     return true;
   }
-  poVar6 = TaskManager_GetOpenTaskSlot(&overlappedTasks,param_1,1);
-  if (poVar6 == (overlappedTask *)0x0) {
+  task = TaskManager_GetOpenTaskSlot(&overlappedTasks,controllerIndex,1);
+  if (task == (overlappedTask *)0x0) {
     Com_PrintWarning(0x10,"Couldn\'t allocate dw task for bdCounter download");
     return false;
   }
-  pDVar5 = DWServicesAccess::GetInstance();
-  this = DWServicesAccess::GetCounter(pDVar5,param_1);
-  bVar7 = DWCounter::getCounterTotals(this,(bdCounterValue *)&local_res10,0x500d70f0);
-  pbVar3 = (bdRemoteTask *)(bVar7.m_ptr)->_padding_;
+  pDVar4 = DWServicesAccess::GetInstance();
+  this = DWServicesAccess::GetCounter(pDVar4,controllerIndex);
+  bVar5 = DWCounter::getCounterTotals(this,(bdCounterValue *)&local_res10,0x500d70f0);
+  p = (bdRemoteTask *)(bVar5.m_ptr)->_padding_;
   if (local_res10 != (undefined8 *)0x0) {
     LOCK();
     piVar1 = (int *)(local_res10 + 1);
@@ -313,11 +312,11 @@ bool __cdecl LiveCounter_GetCounterTotals(int param_1)
       local_res10 = (undefined8 *)0x0;
     }
   }
-  if (pbVar3 == (bdRemoteTask *)0x0) {
-    dwHandleTaskError(poVar6,BD_START_TASK_FAILED);
+  if (p == (bdRemoteTask *)0x0) {
+    dwHandleTaskError(task,BD_START_TASK_FAILED);
     return false;
   }
-  bdReference<bdRemoteTask>::operator=(&(poVar6->u).remoteTask,pbVar3);
+  bdReference<bdRemoteTask>::operator=(&(task->u).remoteTask,p);
   return true;
 }
 
@@ -328,8 +327,8 @@ void __cdecl LiveCounter_IncrementCounter_f(void)
 
 {
   int iVar1;
-  int iVar2;
-  char *pcVar3;
+  int counterID;
+  char *counterType;
   
   iVar1 = Cmd_Argc();
   if (iVar1 != 3) {
@@ -338,33 +337,33 @@ void __cdecl LiveCounter_IncrementCounter_f(void)
                   );
     return;
   }
-  pcVar3 = Cmd_Argv(1);
+  counterType = Cmd_Argv(1);
   iVar1 = Cmd_ArgInt(2);
-  iVar2 = LiveCounter_CounterStringToID(pcVar3);
-  if (iVar2 == -1) {
+  counterID = LiveCounter_CounterStringToID(counterType);
+  if (counterID == -1) {
     Com_PrintError(0x10,"Invalid counter string id: %s\n");
     return;
   }
-  LiveCounter_IncrementCounterValue(iVar2,(longlong)iVar1);
+  LiveCounter_IncrementCounterValue(counterID,(longlong)iVar1);
   return;
 }
 
 
 // 14199C800  LiveCounter_IncrementCounterValueByName  (dw/dwcounter.cpp:287)
 
-void __cdecl LiveCounter_IncrementCounterValueByName(char *param_1,ulong64 param_2)
+void __cdecl LiveCounter_IncrementCounterValueByName(char *counterType,ulong64 increment)
 
 {
-  int iVar1;
+  int counterID;
   
-  if (param_1 == (char *)0x0) {
+  if (counterType == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwcounter.cpp",0x122,
                        ASSERT_TYPE_ASSERT,"(counterType != 0)","%s");
   }
-  iVar1 = LiveCounter_CounterStringToID(param_1);
-  if (iVar1 != -1) {
-    LiveCounter_IncrementCounterValue(iVar1,param_2);
+  counterID = LiveCounter_CounterStringToID(counterType);
+  if (counterID != -1) {
+    LiveCounter_IncrementCounterValue(counterID,increment);
     return;
   }
   return;
@@ -379,14 +378,14 @@ void __cdecl LiveCounter_IncrementCounterValueByName(char *param_1,ulong64 param
 // global counterUploadInterval 1500d4bc0 HighGlobal dvar_t * (8)
 // ptradd PTRSUB 1500d4bc0 40 1
 
-void __cdecl LiveCounter_IncrementCounterValue(int param_1,long64 param_2)
+void __cdecl LiveCounter_IncrementCounterValue(int counterID,long64 increment)
 
 {
   int iVar1;
   uint *puVar2;
   
-  if ((s_countersInit) && (param_2 != 0)) {
-    if (param_1 == 0) {
+  if ((s_countersInit) && (increment != 0)) {
+    if (counterID == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwcounter.cpp",0x138,
                          ASSERT_TYPE_ASSERT,"(counterID != 0)","%s");
@@ -394,14 +393,14 @@ void __cdecl LiveCounter_IncrementCounterValue(int param_1,long64 param_2)
     iVar1 = 0;
     if (0 < s_countersCount) {
       puVar2 = &s_localCounters[0].m_counterID;
-      while (*puVar2 != param_1) {
+      while (*puVar2 != counterID) {
         iVar1 = iVar1 + 1;
         puVar2 = puVar2 + 0x10;
         if (s_countersCount <= iVar1) {
           return;
         }
       }
-      s_localCounters[iVar1].m_counterValue = s_localCounters[iVar1].m_counterValue + param_2;
+      s_localCounters[iVar1].m_counterValue = s_localCounters[iVar1].m_counterValue + increment;
       if (s_countersReadyForUpload == false) {
         s_countersReadyForUpload = true;
         iVar1 = Sys_Milliseconds();
@@ -417,27 +416,27 @@ void __cdecl LiveCounter_IncrementCounterValue(int param_1,long64 param_2)
 // global s_countersInit 1500d50ed HighGlobal bool (1)
 // global s_countersRequested 1500d50ef HighGlobal bool (1)
 
-long64 __cdecl LiveCounter_GetCounterTotalValue(int param_1)
+long64 __cdecl LiveCounter_GetCounterTotalValue(int counterID)
 
 {
   if (!s_countersInit) {
     return 0;
   }
   s_countersRequested = true;
-  return s_serverCounters[param_1].m_counterValue;
+  return s_serverCounters[counterID].m_counterValue;
 }
 
 
 // 14199C240  LiveCounter_CounterStringToID  (dw/dwcounter.cpp:342)
 
-int __cdecl LiveCounter_CounterStringToID(char *param_1)
+int __cdecl LiveCounter_CounterStringToID(char *counterType)
 
 {
   int iVar1;
   char *_Str;
   StringTable *local_res8 [4];
   
-  if (param_1 == (char *)0x0) {
+  if (counterType == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwcounter.cpp",0x157,
                        ASSERT_TYPE_ASSERT,"(counterType != 0)","%s");
@@ -449,7 +448,7 @@ int __cdecl LiveCounter_CounterStringToID(char *param_1)
                   );
     return -1;
   }
-  _Str = StringTable_Lookup(local_res8[0],1,param_1,0);
+  _Str = StringTable_Lookup(local_res8[0],1,counterType,0);
   if ((_Str != (char *)0x0) && (*_Str != '\0')) {
     iVar1 = atoi(_Str);
     return iVar1;
@@ -464,22 +463,22 @@ int __cdecl LiveCounter_CounterStringToID(char *param_1)
 void __cdecl LiveCounter_DumpLive_f(void)
 
 {
-  char *pcVar1;
-  int iVar2;
+  char *value;
+  int iVar1;
   StringTable *local_res8;
   
   StringTable_GetAsset("mp/globalcounters.csv",&local_res8);
   Com_Printf(0,"id counter: counter value, counter name\n");
-  iVar2 = 0;
+  iVar1 = 0;
   if (0 < s_countersCount) {
     do {
       if (local_res8 != (StringTable *)0x0) {
-        pcVar1 = va("%d");
-        StringTable_Lookup(local_res8,0,pcVar1,1);
+        value = va("%d");
+        StringTable_Lookup(local_res8,0,value,1);
       }
       Com_Printf(0,"%d: %zu, %s\n");
-      iVar2 = iVar2 + 1;
-    } while (iVar2 < s_countersCount);
+      iVar1 = iVar1 + 1;
+    } while (iVar1 < s_countersCount);
   }
   return;
 }
@@ -491,22 +490,22 @@ void __cdecl LiveCounter_DumpLive_f(void)
 void __cdecl LiveCounter_DumpQueue_f(void)
 
 {
-  char *pcVar1;
-  int iVar2;
+  char *value;
+  int iVar1;
   StringTable *local_res8;
   
   StringTable_GetAsset("mp/globalcounters.csv",&local_res8);
   Com_Printf(0,"id counter: counter value, counter name\n");
-  iVar2 = 0;
+  iVar1 = 0;
   if (0 < s_countersCount) {
     do {
       if (local_res8 != (StringTable *)0x0) {
-        pcVar1 = va("%d");
-        StringTable_Lookup(local_res8,0,pcVar1,1);
+        value = va("%d");
+        StringTable_Lookup(local_res8,0,value,1);
       }
       Com_Printf(0,"%d: %zu, %s\n");
-      iVar2 = iVar2 + 1;
-    } while (iVar2 < s_countersCount);
+      iVar1 = iVar1 + 1;
+    } while (iVar1 < s_countersCount);
   }
   return;
 }
@@ -586,65 +585,65 @@ void __cdecl LiveCounter_CheckOngoingTasks(void)
   int iVar2;
   uint *puVar3;
   int iVar4;
-  char *pcVar5;
-  longlong lVar6;
-  uint uVar7;
-  int *piVar8;
-  long64 *plVar9;
-  longlong lVar10;
+  char *fmt;
+  longlong lVar5;
+  uint uVar6;
+  int *piVar7;
+  long64 *plVar8;
+  longlong lVar9;
   
-  uVar7 = 0;
-  piVar8 = &overlappedTasks.tasks[0].type;
+  uVar6 = 0;
+  piVar7 = &overlappedTasks.tasks[0].type;
   do {
-    if (*(bool *)(piVar8 + 1) != false) {
-      if (*piVar8 == 0) {
-        if (0x1f < uVar7) {
+    if (*(bool *)(piVar7 + 1) != false) {
+      if (*piVar7 == 0) {
+        if (0x1f < uVar6) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwcounter.cpp",0x9d,
                              ASSERT_TYPE_ASSERT,"(unsigned)( slot ) < (unsigned)( 32 )",
                              "slot doesn\'t index MAX_OVERLAPPED_TASKS_PER_SET\n\t%i not in [0, %i)"
                             );
         }
-        if (*(bool *)(piVar8 + 1) == false) {
+        if (*(bool *)(piVar7 + 1) == false) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwcounter.cpp",0x9e,
                              ASSERT_TYPE_ASSERT,"(ov->active)","%s");
         }
-        if (*piVar8 != 0) {
+        if (*piVar7 != 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwcounter.cpp",0x9f,
                              ASSERT_TYPE_ASSERT,"(ov->type == TASK_COUNTERS_INCREMENT)","%s");
         }
-        tVar1 = dwCounterTaskComplete((overlappedTask *)(piVar8 + -6));
+        tVar1 = dwCounterTaskComplete((overlappedTask *)(piVar7 + -6));
         iVar2 = s_countersCount;
         if (tVar1 != TASK_NOTCOMPLETE) {
           if (tVar1 != TASK_COMPLETE) {
-            lVar10 = (longlong)**(int **)(piVar8 + 2);
-            if (0 < lVar10) {
-              plVar9 = &s_uploadCounters[0].m_counterValue;
+            lVar9 = (longlong)**(int **)(piVar7 + 2);
+            if (0 < lVar9) {
+              plVar8 = &s_uploadCounters[0].m_counterValue;
               do {
                 iVar4 = 0;
-                lVar6 = 0;
+                lVar5 = 0;
                 if (0 < iVar2) {
                   puVar3 = &s_localCounters[0].m_counterID;
                   do {
-                    if (*puVar3 == *(uint *)(plVar9 + -1)) {
-                      s_localCounters[lVar6].m_counterValue =
-                           s_localCounters[lVar6].m_counterValue + *plVar9;
+                    if (*puVar3 == *(uint *)(plVar8 + -1)) {
+                      s_localCounters[lVar5].m_counterValue =
+                           s_localCounters[lVar5].m_counterValue + *plVar8;
                       break;
                     }
                     iVar4 = iVar4 + 1;
-                    lVar6 = lVar6 + 1;
+                    lVar5 = lVar5 + 1;
                     puVar3 = puVar3 + 0x10;
                   } while (iVar4 < iVar2);
                 }
-                plVar9 = plVar9 + 8;
-                lVar10 = lVar10 + -1;
-              } while (lVar10 != 0);
+                plVar8 = plVar8 + 8;
+                lVar9 = lVar9 + -1;
+              } while (lVar9 != 0);
             }
             s_countersReadyForUpload = true;
             iVar2 = Sys_Milliseconds();
-            pcVar5 = "Failed to upload global counters.\n";
+            fmt = "Failed to upload global counters.\n";
             s_nextCounterUploadTime = iVar2 + (counterUploadInterval->current).integer * 60000;
             goto LAB_14199c0da;
           }
@@ -653,49 +652,49 @@ void __cdecl LiveCounter_CheckOngoingTasks(void)
         }
       }
       else {
-        if (*piVar8 != 1) {
+        if (*piVar7 != 1) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwcounter.cpp",0x1ef,
                              ASSERT_TYPE_ASSERT,"","Unknown live leaderboard task type %i\n");
         }
-        if (0x1f < uVar7) {
+        if (0x1f < uVar6) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwcounter.cpp",0xf0,
                              ASSERT_TYPE_ASSERT,"(unsigned)( slot ) < (unsigned)( 32 )",
                              "slot doesn\'t index MAX_OVERLAPPED_TASKS_PER_SET\n\t%i not in [0, %i)"
                             );
         }
-        if (*(bool *)(piVar8 + 1) == false) {
+        if (*(bool *)(piVar7 + 1) == false) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwcounter.cpp",0xf1,
                              ASSERT_TYPE_ASSERT,"(ov->active)","%s");
         }
-        if (*piVar8 != 1) {
+        if (*piVar7 != 1) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwcounter.cpp",0xf2,
                              ASSERT_TYPE_ASSERT,"(ov->type == TASK_COUNTERS_GETTOTALS)","%s");
         }
-        tVar1 = dwCounterTaskComplete((overlappedTask *)(piVar8 + -6));
+        tVar1 = dwCounterTaskComplete((overlappedTask *)(piVar7 + -6));
         if (tVar1 != TASK_NOTCOMPLETE) {
           if (tVar1 == TASK_COMPLETE) {
             Com_Printf(0x10,"Downloaded all global counters.\n");
           }
           else {
-            pcVar5 = "Failed to download all global counters.\n";
+            fmt = "Failed to download all global counters.\n";
 LAB_14199c0da:
-            Com_PrintError(0x10,pcVar5);
+            Com_PrintError(0x10,fmt);
           }
 LAB_14199c0df:
-          TaskManager_ClearTask((overlappedTask *)(piVar8 + -6));
+          TaskManager_ClearTask((overlappedTask *)(piVar7 + -6));
         }
       }
       if ((tVar1 != TASK_NOTCOMPLETE) && (tVar1 != TASK_COMPLETE)) {
         Com_Printf(0x10,"Error uploading leaderboard stats\n");
       }
     }
-    uVar7 = uVar7 + 1;
-    piVar8 = piVar8 + 10;
-    if (0x1f < (int)uVar7) {
+    uVar6 = uVar6 + 1;
+    piVar7 = piVar7 + 10;
+    if (0x1f < (int)uVar6) {
       return;
     }
   } while( true );
@@ -717,28 +716,28 @@ LAB_14199c0df:
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl LiveCounter_Update(int param_1)
+void __cdecl LiveCounter_Update(int controllerIndex)
 
 {
   int *piVar1;
-  bdRemoteTask *pbVar2;
-  bool bVar3;
-  DWOnlineStatus DVar4;
-  int iVar5;
+  bdRemoteTask *p;
+  bool bVar2;
+  DWOnlineStatus DVar3;
+  int iVar4;
   char *_Str;
-  DWServicesAccess *pDVar6;
-  overlappedTask *poVar7;
+  DWServicesAccess *pDVar5;
+  overlappedTask *task;
   DWCounter *this;
-  bdReference<bdRemoteTask> bVar8;
+  bdReference<bdRemoteTask> bVar6;
+  ulonglong uVar7;
+  longlong lVar8;
   ulonglong uVar9;
-  longlong lVar10;
-  ulonglong uVar11;
   StringTable *local_res10;
   undefined8 *local_res18;
   
-  DVar4 = dwGetLogOnStatus(param_1);
-  if (DVar4 == DW_LIVE_CONNECTED) {
-    uVar9 = 0;
+  DVar3 = dwGetLogOnStatus(controllerIndex);
+  if (DVar3 == DW_LIVE_CONNECTED) {
+    uVar7 = 0;
     if ((s_countersLoaded == false) && (s_countersLoaded = true, s_countersInit != true)) {
       StringTable_GetAsset("mp/globalcounters.csv",&local_res10);
       if (local_res10 == (StringTable *)0x0) {
@@ -747,101 +746,101 @@ void __cdecl LiveCounter_Update(int param_1)
                       );
         s_countersInit = false;
       }
-      iVar5 = StringTable_GetRowCount(local_res10);
-      if ((iVar5 == 0) || (0x3f < iVar5)) {
+      iVar4 = StringTable_GetRowCount(local_res10);
+      if ((iVar4 == 0) || (0x3f < iVar4)) {
         Com_PrintError(0x10,"Global counter string table \'%s\' had no values.\n");
         s_countersInit = false;
         return;
       }
-      lVar10 = (longlong)iVar5;
-      uVar11 = uVar9;
-      s_countersCount = iVar5;
-      if (0 < iVar5) {
+      lVar8 = (longlong)iVar4;
+      uVar9 = uVar7;
+      s_countersCount = iVar4;
+      if (0 < iVar4) {
         do {
-          _Str = StringTable_GetColumnValueForRow(local_res10,(int)uVar11,0);
-          iVar5 = atoi(_Str);
-          if (iVar5 == 0) {
+          _Str = StringTable_GetColumnValueForRow(local_res10,(int)uVar9,0);
+          iVar4 = atoi(_Str);
+          if (iVar4 == 0) {
             Com_PrintError(0x10,"Global counter string table \'%s\' has an invalid value: %s.\n");
           }
           else {
-            *(int *)((longlong)&s_localCounters[0].m_counterID + uVar9) = iVar5;
-            *(int *)((longlong)&s_serverCounters[0].m_counterID + uVar9) = iVar5;
-            *(undefined8 *)((longlong)&s_localCounters[0].m_counterValue + uVar9) = 0;
-            *(undefined8 *)((longlong)&s_uploadCounters[0].m_counterValue + uVar9) = 0;
-            *(undefined8 *)((longlong)&s_serverCounters[0].m_counterValue + uVar9) =
+            *(int *)((longlong)&s_localCounters[0].m_counterID + uVar7) = iVar4;
+            *(int *)((longlong)&s_serverCounters[0].m_counterID + uVar7) = iVar4;
+            *(undefined8 *)((longlong)&s_localCounters[0].m_counterValue + uVar7) = 0;
+            *(undefined8 *)((longlong)&s_uploadCounters[0].m_counterValue + uVar7) = 0;
+            *(undefined8 *)((longlong)&s_serverCounters[0].m_counterValue + uVar7) =
                  0xffffffffffffffff;
           }
-          uVar9 = uVar9 + 0x40;
-          lVar10 = lVar10 + -1;
-          uVar11 = (ulonglong)((int)uVar11 + 1);
-        } while (lVar10 != 0);
+          uVar7 = uVar7 + 0x40;
+          lVar8 = lVar8 + -1;
+          uVar9 = (ulonglong)((int)uVar9 + 1);
+        } while (lVar8 != 0);
       }
       s_countersInit = true;
     }
     else if (s_countersInit == false) {
       return;
     }
-    bVar3 = Com_FrontEnd_IsInFrontEnd();
-    if (bVar3) {
+    bVar2 = Com_FrontEnd_IsInFrontEnd();
+    if (bVar2) {
       LiveCounter_CheckOngoingTasks();
-      iVar5 = Sys_Milliseconds();
-      if ((s_nextCounterDownloadTime < iVar5) && (s_countersRequested == true)) {
+      iVar4 = Sys_Milliseconds();
+      if ((s_nextCounterDownloadTime < iVar4) && (s_countersRequested == true)) {
         s_countersRequested = false;
-        pDVar6 = DWServicesAccess::GetInstance();
-        bVar3 = DWServicesAccess::isReady(pDVar6,param_1);
-        if (bVar3) {
-          if (7 < (uint)param_1) {
+        pDVar5 = DWServicesAccess::GetInstance();
+        bVar2 = DWServicesAccess::isReady(pDVar5,controllerIndex);
+        if (bVar2) {
+          if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwcounter.cpp",0xcf,
                                ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                                "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)")
             ;
           }
-          bVar3 = TaskManager_TaskIsInProgressForController(&overlappedTasks,1,param_1);
-          if (!bVar3) {
-            poVar7 = TaskManager_GetOpenTaskSlot(&overlappedTasks,param_1,1);
-            if (poVar7 == (overlappedTask *)0x0) {
+          bVar2 = TaskManager_TaskIsInProgressForController(&overlappedTasks,1,controllerIndex);
+          if (!bVar2) {
+            task = TaskManager_GetOpenTaskSlot(&overlappedTasks,controllerIndex,1);
+            if (task == (overlappedTask *)0x0) {
               Com_PrintWarning(0x10,"Couldn\'t allocate dw task for bdCounter download");
             }
             else {
-              pDVar6 = DWServicesAccess::GetInstance();
-              this = DWServicesAccess::GetCounter(pDVar6,param_1);
-              bVar8 = DWCounter::getCounterTotals(this,(bdCounterValue *)&local_res18,0x500d70f0);
-              pbVar2 = (bdRemoteTask *)(bVar8.m_ptr)->_padding_;
+              pDVar5 = DWServicesAccess::GetInstance();
+              this = DWServicesAccess::GetCounter(pDVar5,controllerIndex);
+              bVar6 = DWCounter::getCounterTotals(this,(bdCounterValue *)&local_res18,0x500d70f0);
+              p = (bdRemoteTask *)(bVar6.m_ptr)->_padding_;
               if (local_res18 != (undefined8 *)0x0) {
                 LOCK();
                 piVar1 = (int *)(local_res18 + 1);
-                iVar5 = *piVar1;
+                iVar4 = *piVar1;
                 *piVar1 = *piVar1 + -1;
                 UNLOCK();
-                if (iVar5 == 1) {
+                if (iVar4 == 1) {
                   if (local_res18 != (undefined8 *)0x0) {
                     (**(code **)*local_res18)(local_res18,1);
                   }
                   local_res18 = (undefined8 *)0x0;
                 }
               }
-              if (pbVar2 == (bdRemoteTask *)0x0) {
-                dwHandleTaskError(poVar7,BD_START_TASK_FAILED);
+              if (p == (bdRemoteTask *)0x0) {
+                dwHandleTaskError(task,BD_START_TASK_FAILED);
               }
               else {
-                bdReference<bdRemoteTask>::operator=(&(poVar7->u).remoteTask,pbVar2);
+                bdReference<bdRemoteTask>::operator=(&(task->u).remoteTask,p);
               }
             }
           }
         }
-        iVar5 = Sys_Milliseconds();
-        s_nextCounterDownloadTime = iVar5 + (counterDownloadInterval->current).integer * 60000;
+        iVar4 = Sys_Milliseconds();
+        s_nextCounterDownloadTime = iVar4 + (counterDownloadInterval->current).integer * 60000;
       }
       if ((s_countersReadyForUpload == true) &&
-         (iVar5 = Sys_Milliseconds(), s_nextCounterUploadTime < iVar5)) {
-        bVar3 = LiveCounter_IncrementCounters(param_1);
-        if (bVar3) {
+         (iVar4 = Sys_Milliseconds(), s_nextCounterUploadTime < iVar4)) {
+        bVar2 = LiveCounter_IncrementCounters(controllerIndex);
+        if (bVar2) {
           s_countersReadyForUpload = false;
         }
         else {
-          iVar5 = Sys_Milliseconds();
-          s_nextCounterUploadTime = iVar5 + (counterUploadInterval->current).integer * 60000;
+          iVar4 = Sys_Milliseconds();
+          s_nextCounterUploadTime = iVar4 + (counterUploadInterval->current).integer * 60000;
         }
       }
     }
@@ -882,10 +881,10 @@ void __cdecl LiveCounter_Init(void)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl LiveCounter_ClearDWOverlappedTasks(int param_1)
+void __cdecl LiveCounter_ClearDWOverlappedTasks(int controllerIndex)
 
 {
-  TaskManager_ClearOverlappedTasksForController(overlappedTasks.tasks,param_1);
+  TaskManager_ClearOverlappedTasksForController(overlappedTasks.tasks,controllerIndex);
   return;
 }
 

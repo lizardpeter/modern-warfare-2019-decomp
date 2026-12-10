@@ -16,7 +16,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 1422E0D30  UNUSED_VAR<MaterialPipelineState_*>  (<external>/workspace/iw8/shared/codware/core/core_types.h:75)
 
-void __cdecl UNUSED_VAR<MaterialPipelineState_*>(MaterialPipelineState **param_1)
+void __cdecl UNUSED_VAR<MaterialPipelineState_*>(MaterialPipelineState **__formal)
 
 {
   return;
@@ -29,7 +29,7 @@ void __cdecl UNUSED_VAR<MaterialPipelineState_*>(MaterialPipelineState **param_1
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-void __cdecl UNUSED_VAR<MaterialTechnique_const_*>(MaterialTechnique **param_1)
+void __cdecl UNUSED_VAR<MaterialTechnique_const_*>(MaterialTechnique **__formal)
 
 {
   return;
@@ -219,19 +219,18 @@ R_HW_CreateBlendStateDesc(D3D12_BLEND_DESC *__return_storage_ptr__,GfxBlendState
 // 1422E0C10  R_ReleaseAndSetNULL<ID3D12PipelineState>  (gfx_d3d/r_types_d3d.h:1549)
 
 void __cdecl
-R_ReleaseAndSetNULL<ID3D12PipelineState>
-          (ID3D12PipelineState *param_1,char *param_2,char *param_3,int param_4)
+R_ReleaseAndSetNULL<ID3D12PipelineState>(ID3D12PipelineState *var,char *fn,char *filename,int line)
 
 {
   bool bVar1;
   int iVar2;
   
-  if (param_1 == (ID3D12PipelineState *)0x0) {
+  if (var == (ID3D12PipelineState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_types_d3d.h",0x612,
                        ASSERT_TYPE_ASSERT,"(var)","%s");
   }
-  iVar2 = (**(code **)(param_1->_padding_ + 0x10))(param_1);
+  iVar2 = (**(code **)(var->_padding_ + 0x10))(var);
   bVar1 = R_IsAnalysisToolPresent();
   if (!bVar1) {
     bVar1 = R_IsIncompatibleOverlayPresent();
@@ -249,14 +248,14 @@ R_ReleaseAndSetNULL<ID3D12PipelineState>
 // 1422E0D50  Validate_CreateShader<ComputeShader_*>  (gfx_d3d/r_material.cpp:1663)
 
 void __cdecl
-Validate_CreateShader<ComputeShader_*>(int param_1,ComputeShader *param_2,char *param_3)
+Validate_CreateShader<ComputeShader_*>(int returnCode,ComputeShader *shader,char *functionName)
 
 {
-  if (param_1 < 0) {
+  if (returnCode < 0) {
     Com_PrintError(1,"%s failed for %s (%s)\n");
     Com_PrintError(1,"This usually means the shader uses functionality not supported by this GPU.\n"
                   );
-    R_ErrorDescription(param_1);
+    R_ErrorDescription(returnCode);
     Sys_Error((ObfuscateErrorText)0x144416000);
   }
   return;
@@ -272,7 +271,7 @@ Validate_CreateShader<ComputeShader_*>(int param_1,ComputeShader *param_2,char *
 /* WARNING: Enum "D3D11X_NUMBER_FORMAT": Some values do not have unique names */
 /* WARNING: Enum "GfxRootSignatureType": Some values do not have unique names */
 
-void __cdecl Material_CreateComputePipelineState(ComputeShader *param_1)
+void __cdecl Material_CreateComputePipelineState(ComputeShader *computeShader)
 
 {
   int iVar1;
@@ -289,7 +288,7 @@ void __cdecl Material_CreateComputePipelineState(ComputeShader *param_1)
   undefined8 uStack_30;
   undefined8 uStack_28;
   
-  if (param_1 == (ComputeShader *)0x0) {
+  if (computeShader == (ComputeShader *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material.cpp",0x8cd,
                        ASSERT_TYPE_ASSERT,"(computeShader)","%s");
@@ -299,13 +298,13 @@ void __cdecl Material_CreateComputePipelineState(ComputeShader *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material.cpp",0x8d1,
                        ASSERT_TYPE_ASSERT,"(g_dx.d3d12device)","%s");
   }
-  local_50 = (param_1->prog).loadDef.program;
+  local_50 = (computeShader->prog).loadDef.program;
   if (local_50 == (uchar *)0x0) {
-    (param_1->prog).cs = (ID3D12PipelineState *)0x0;
-    (param_1->prog).derivedCS = (ID3D12PipelineState *)0x0;
+    (computeShader->prog).cs = (ID3D12PipelineState *)0x0;
+    (computeShader->prog).derivedCS = (ID3D12PipelineState *)0x0;
     return;
   }
-  local_48 = (ulonglong)(param_1->prog).loadDef.programSize;
+  local_48 = (ulonglong)(computeShader->prog).loadDef.programSize;
   local_58 = 0;
   local_res8 = (ID3D12PipelineState *)0x0;
   local_40 = 0;
@@ -322,15 +321,15 @@ void __cdecl Material_CreateComputePipelineState(ComputeShader *param_1)
     R_ErrorDescription(iVar1);
     Sys_Error((ObfuscateErrorText)0x144416000);
   }
-  PIXSetDebugName((ID3D12DeviceChild *)local_res8,param_1->name);
-  (param_1->prog).cs = local_res8;
-  PIXSetDebugName((ID3D12DeviceChild *)local_res8,param_1->name);
-  if ((param_1->prog).cs == (ID3D12PipelineState *)0x0) {
+  PIXSetDebugName((ID3D12DeviceChild *)local_res8,computeShader->name);
+  (computeShader->prog).cs = local_res8;
+  PIXSetDebugName((ID3D12DeviceChild *)local_res8,computeShader->name);
+  if ((computeShader->prog).cs == (ID3D12PipelineState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material.cpp",0x8bb,
                        ASSERT_TYPE_ASSERT,"(computeShader->cs != nullptr)","%s");
   }
-  if ((param_1->prog).derivedCS != (ID3D12PipelineState *)0x0) {
+  if ((computeShader->prog).derivedCS != (ID3D12PipelineState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material.cpp",0x8bc,
                        ASSERT_TYPE_ASSERT,"(computeShader->derivedCS == nullptr)","%s");
@@ -340,25 +339,25 @@ void __cdecl Material_CreateComputePipelineState(ComputeShader *param_1)
   local_68 = 0;
   local_60 = 0;
   iVar1 = (**(code **)((g_dx.d3d12device)->_padding_ + 0x1f8))
-                    (g_dx.d3d12device,(param_1->prog).cs,1,&local_78,
-                     &_GUID_765a30f3_f624_4c6f_a828_ace948622445,&(param_1->prog).derivedCS);
+                    (g_dx.d3d12device,(computeShader->prog).cs,1,&local_78,
+                     &_GUID_765a30f3_f624_4c6f_a828_ace948622445,&(computeShader->prog).derivedCS);
   if (iVar1 < 0) {
     R_ErrorDescription(iVar1);
     Sys_Error((ObfuscateErrorText)0x144414c40);
   }
   R_GetTrackingZoneName();
-  PIXSetDebugName((ID3D12DeviceChild *)(param_1->prog).derivedCS,param_1->name);
+  PIXSetDebugName((ID3D12DeviceChild *)(computeShader->prog).derivedCS,computeShader->name);
   return;
 }
 
 
 // 1422E0F90  Load_CreateComputeShader  (gfx_d3d/r_material.cpp:2369)
 
-void __cdecl Load_CreateComputeShader(uchar **param_1,ComputeShader *param_2)
+void __cdecl Load_CreateComputeShader(uchar **program,ComputeShader *mtlShader)
 
 {
-  Material_CreateComputePipelineState(param_2);
-  *param_1 = (uchar *)(param_2->prog).derivedCS;
+  Material_CreateComputePipelineState(mtlShader);
+  *program = (uchar *)(mtlShader->prog).derivedCS;
   return;
 }
 
@@ -366,12 +365,12 @@ void __cdecl Load_CreateComputeShader(uchar **param_1,ComputeShader *param_2)
 // 1422E1CD0  Load_FixupComputeShaderProgram  (gfx_d3d/r_material.cpp:2412)
 
 void __cdecl
-Load_FixupComputeShaderProgram(GfxComputeShaderLoadDef *param_1,ComputeShaderProgram *param_2)
+Load_FixupComputeShaderProgram(GfxComputeShaderLoadDef *loadDef,ComputeShaderProgram *program)
 
 {
-  if (param_2->cs == (ID3D12PipelineState *)0x0) {
-    param_2->cs = (ID3D12PipelineState *)param_1->program;
-    param_1->program = (uchar *)0x0;
+  if (program->cs == (ID3D12PipelineState *)0x0) {
+    program->cs = (ID3D12PipelineState *)loadDef->program;
+    loadDef->program = (uchar *)0x0;
   }
   return;
 }
@@ -384,8 +383,8 @@ Load_FixupComputeShaderProgram(GfxComputeShaderLoadDef *param_1,ComputeShaderPro
 
 void __cdecl
 Material_SetupPassLimits
-          (D3D12XBOX_GRAPHICS_SHADER_LIMITS_DESC *param_1,MaterialGeometryType param_2,
-          MaterialTechniqueType param_3)
+          (D3D12XBOX_GRAPHICS_SHADER_LIMITS_DESC *shaderLimitsDesc,MaterialGeometryType materialType
+          ,MaterialTechniqueType techniqueType)
 
 {
   uint uVar1;
@@ -393,28 +392,28 @@ Material_SetupPassLimits
   uint uVar3;
   uint uVar4;
   
-  if (param_1 == (D3D12XBOX_GRAPHICS_SHADER_LIMITS_DESC *)0x0) {
+  if (shaderLimitsDesc == (D3D12XBOX_GRAPHICS_SHADER_LIMITS_DESC *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material.cpp",0xa77,
                        ASSERT_TYPE_ASSERT,"(shaderLimitsDesc)","%s");
   }
-  param_1->MaxWavesWithLateAllocParameterCache = 0x16;
-  param_1->VSDisableFlags = D3D12XBOX_SHADER_UNIT_DISABLE_FLAG_NONE;
-  param_1->DSDisableFlags = D3D12XBOX_SHADER_UNIT_DISABLE_FLAG_NONE;
-  param_1->GSDisableFlags = D3D12XBOX_SHADER_UNIT_DISABLE_FLAG_NONE;
-  param_1->PSDisableFlags = D3D12XBOX_SHADER_UNIT_DISABLE_FLAG_NONE;
-  param_1->VSMaxWaves = 0;
-  param_1->HSMaxWaves = 0;
-  param_1->DSMaxWaves = 0;
-  param_1->GSMaxWaves = 0;
-  param_1->PSMaxWaves = 0;
-  param_1->VSMaxWavesForCuLocking = 0;
-  param_1->HSMaxWavesForCuLocking = 0;
-  param_1->DSMaxWavesForCuLocking = 0;
-  param_1->GSMaxWavesForCuLocking = 0;
-  param_1->PSMaxWavesForCuLocking = 0;
-  uVar1 = (int)param_3 % 0x27;
-  if ((param_2 & MTL_TYPE_SUPERTERRAIN) == MTL_TYPE_SUPERTERRAIN) {
+  shaderLimitsDesc->MaxWavesWithLateAllocParameterCache = 0x16;
+  shaderLimitsDesc->VSDisableFlags = D3D12XBOX_SHADER_UNIT_DISABLE_FLAG_NONE;
+  shaderLimitsDesc->DSDisableFlags = D3D12XBOX_SHADER_UNIT_DISABLE_FLAG_NONE;
+  shaderLimitsDesc->GSDisableFlags = D3D12XBOX_SHADER_UNIT_DISABLE_FLAG_NONE;
+  shaderLimitsDesc->PSDisableFlags = D3D12XBOX_SHADER_UNIT_DISABLE_FLAG_NONE;
+  shaderLimitsDesc->VSMaxWaves = 0;
+  shaderLimitsDesc->HSMaxWaves = 0;
+  shaderLimitsDesc->DSMaxWaves = 0;
+  shaderLimitsDesc->GSMaxWaves = 0;
+  shaderLimitsDesc->PSMaxWaves = 0;
+  shaderLimitsDesc->VSMaxWavesForCuLocking = 0;
+  shaderLimitsDesc->HSMaxWavesForCuLocking = 0;
+  shaderLimitsDesc->DSMaxWavesForCuLocking = 0;
+  shaderLimitsDesc->GSMaxWavesForCuLocking = 0;
+  shaderLimitsDesc->PSMaxWavesForCuLocking = 0;
+  uVar1 = (int)techniqueType % 0x27;
+  if ((materialType & MTL_TYPE_SUPERTERRAIN) == MTL_TYPE_SUPERTERRAIN) {
     uVar3 = rg.gpuLateAllocParamCacheST;
     uVar2 = rg.gpuVSWaveLimitST;
     uVar4 = rg.gpuPSWaveLimitST;
@@ -424,8 +423,8 @@ Material_SetupPassLimits
       uVar4 = rg.gpuPSWaveLimitSTDepthOnly;
     }
   }
-  else if ((param_2 >> 0x15 & 1) == 0) {
-    if ((param_2 & MTL_TYPE_MODEL_SUBDIV) == MTL_TYPE_MODEL_SUBDIV) {
+  else if ((materialType >> 0x15 & 1) == 0) {
+    if ((materialType & MTL_TYPE_MODEL_SUBDIV) == MTL_TYPE_MODEL_SUBDIV) {
       uVar3 = rg.gpuLateAllocParamCacheSubdiv;
       uVar2 = rg.gpuVSWaveLimitSubdiv;
       uVar4 = rg.gpuPSWaveLimitSubdiv;
@@ -439,7 +438,7 @@ Material_SetupPassLimits
       uVar3 = rg.gpuLateAllocParamCacheEffects;
       uVar2 = rg.gpuVSWaveLimitEffects;
       uVar4 = rg.gpuPSWaveLimitEffects;
-      if (((param_2 >> 0x16 & 1) == 0) &&
+      if (((materialType >> 0x16 & 1) == 0) &&
          (uVar3 = rg.gpuLateAllocParamCacheDefault, uVar2 = rg.gpuVSWaveLimitDefault,
          uVar4 = rg.gpuPSWaveLimitDefault, uVar1 < 0x1b)) {
         uVar3 = rg.gpuLateAllocParamCacheDefaultDepthOnly;
@@ -472,12 +471,12 @@ Material_SetupPassLimits
                        "vsWaveLimit not in [0, D3D12XBOX_SHADER_MAX_WAVES_MAX]\n\t%i not in [%i, %i]"
                       );
   }
-  param_1->VSMaxWaves = uVar2;
-  param_1->VSDisableFlags = D3D12XBOX_SHADER_UNIT_DISABLE_FLAG_CU_1;
-  param_1->DSDisableFlags = D3D12XBOX_SHADER_UNIT_DISABLE_FLAG_CU_1;
-  param_1->GSDisableFlags = D3D12XBOX_SHADER_UNIT_DISABLE_FLAG_CU_1;
-  param_1->MaxWavesWithLateAllocParameterCache = uVar3;
-  param_1->PSMaxWaves = uVar4;
+  shaderLimitsDesc->VSMaxWaves = uVar2;
+  shaderLimitsDesc->VSDisableFlags = D3D12XBOX_SHADER_UNIT_DISABLE_FLAG_CU_1;
+  shaderLimitsDesc->DSDisableFlags = D3D12XBOX_SHADER_UNIT_DISABLE_FLAG_CU_1;
+  shaderLimitsDesc->GSDisableFlags = D3D12XBOX_SHADER_UNIT_DISABLE_FLAG_CU_1;
+  shaderLimitsDesc->MaxWavesWithLateAllocParameterCache = uVar3;
+  shaderLimitsDesc->PSMaxWaves = uVar4;
   return;
 }
 
@@ -488,29 +487,30 @@ Material_SetupPassLimits
 
 void __cdecl
 Material_SetupTessParams
-          (D3D12XBOX_TESSELLATION_PARAMETERS_DESC *param_1,MaterialGeometryType param_2)
+          (D3D12XBOX_TESSELLATION_PARAMETERS_DESC *shaderTessFactorsDesc,
+          MaterialGeometryType materialType)
 
 {
   uint uVar1;
   
-  if (param_1 == (D3D12XBOX_TESSELLATION_PARAMETERS_DESC *)0x0) {
+  if (shaderTessFactorsDesc == (D3D12XBOX_TESSELLATION_PARAMETERS_DESC *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material.cpp",0xab8,
                        ASSERT_TYPE_ASSERT,"(shaderTessFactorsDesc)","%s");
   }
-  param_1->PatchesPerThreadgroup = 0;
-  param_1->TessellationFactorThreshold = 0.0;
-  param_1->DsWaveThreshold = 0;
+  shaderTessFactorsDesc->PatchesPerThreadgroup = 0;
+  shaderTessFactorsDesc->TessellationFactorThreshold = 0.0;
+  shaderTessFactorsDesc->DsWaveThreshold = 0;
   if (rg.patchCountAllowed != false) {
-    if ((param_2 >> 0x15 & 1) != 0) {
-      param_1->PatchesPerThreadgroup = rg.displacementPatchCount;
+    if ((materialType >> 0x15 & 1) != 0) {
+      shaderTessFactorsDesc->PatchesPerThreadgroup = rg.displacementPatchCount;
       return;
     }
     uVar1 = rg.defaultPatchCount;
-    if ((param_2 & MTL_TYPE_MODEL_SUBDIV) == MTL_TYPE_MODEL_SUBDIV) {
+    if ((materialType & MTL_TYPE_MODEL_SUBDIV) == MTL_TYPE_MODEL_SUBDIV) {
       uVar1 = rg.subdivPatchCount;
     }
-    param_1->PatchesPerThreadgroup = uVar1;
+    shaderTessFactorsDesc->PatchesPerThreadgroup = uVar1;
   }
   return;
 }
@@ -549,8 +549,8 @@ Material_SetupTessParams
 
 void __cdecl
 Load_DeriveMaterialPipelineState
-          (MaterialPipelineState *param_1,GfxStateBits *param_2,MaterialGeometryType param_3,
-          MaterialTechniqueType param_4)
+          (MaterialPipelineState *pipelineState,GfxStateBits *stateBits,
+          MaterialGeometryType materialType,MaterialTechniqueType techniqueType)
 
 {
   GfxOtherStateBits GVar1;
@@ -558,12 +558,12 @@ Load_DeriveMaterialPipelineState
   ushort uVar3;
   undefined8 *puVar4;
   uint uVar5;
-  int iVar6;
+  int hr;
+  D3D12_BLEND_DESC *pDVar6;
   D3D12_BLEND_DESC *pDVar7;
-  D3D12_BLEND_DESC *pDVar8;
-  undefined8 *puVar9;
-  longlong lVar10;
-  uint uVar11;
+  undefined8 *puVar8;
+  longlong lVar9;
+  uint uVar10;
   undefined1 auStackY_b28 [32];
   ulonglong local_ae8;
   ulonglong uStack_ae0;
@@ -602,19 +602,19 @@ Load_DeriveMaterialPipelineState
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_b28;
-  if (param_1->derivedPso != (ID3D12PipelineState *)0x0) {
+  if (pipelineState->derivedPso != (ID3D12PipelineState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material.cpp",0xaf1,
                        ASSERT_TYPE_ASSERT,"(pipelineState->derivedPso == nullptr)","%s");
   }
   local_968 = 6;
-  Material_SetupPassLimits(local_964,param_3,param_4);
+  Material_SetupPassLimits(local_964,materialType,techniqueType);
   local_81c = 7;
-  Material_SetupTessParams(local_818,param_3);
-  GVar1 = param_2->otherBits;
+  Material_SetupTessParams(local_818,materialType);
+  GVar1 = stateBits->otherBits;
   local_6d0 = 1;
-  uVar11 = (uint)GVar1;
-  if (2 < (uVar11 & 3)) {
+  uVar10 = (uint)GVar1;
+  if (2 < (uVar10 & 3)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_setstate_d3d.h",0x2e5,
                        ASSERT_TYPE_ASSERT,
@@ -623,9 +623,9 @@ Load_DeriveMaterialPipelineState
                        "stateBits & GFXS_CULL_MASK doesn\'t index ARRAY_COUNT( s_cullTable )\n\t%i not in [0, %i)"
                       );
   }
-  local_ae8 = CONCAT44(s_cullTable[uVar11 & 3],~(uint)((ulonglong)GVar1 >> 2)) & 0xffffffff00000001
+  local_ae8 = CONCAT44(s_cullTable[uVar10 & 3],~(uint)((ulonglong)GVar1 >> 2)) & 0xffffffff00000001
               | 2;
-  uVar5 = uVar11 & 0x30;
+  uVar5 = uVar10 & 0x30;
   if ((GVar1 & GFXS_POLYGON_OFFSET_MASK) == GFXS_DEPTHTEST_ALWAYS) {
     uVar5 = 0;
     uStack_ad8._4_4_ = 0;
@@ -659,53 +659,53 @@ Load_DeriveMaterialPipelineState
   lStack_6c4 = uStack_ae0;
   uStack_6bc = uStack_ad8;
   local_6a4 = 0;
-  pDVar7 = R_HW_CreateBlendStateDesc(&local_ab0,param_2->blendBits);
-  lVar10 = 2;
+  pDVar6 = R_HW_CreateBlendStateDesc(&local_ab0,stateBits->blendBits);
+  lVar9 = 2;
   puVar4 = local_580;
   do {
-    puVar9 = puVar4;
-    pDVar8 = pDVar7;
-    uVar2 = *(undefined8 *)pDVar8->RenderTarget;
-    *puVar9 = *(undefined8 *)pDVar8;
-    puVar9[1] = uVar2;
-    uVar2 = *(undefined8 *)&pDVar8->RenderTarget[0].BlendOp;
-    puVar9[2] = *(undefined8 *)&pDVar8->RenderTarget[0].SrcBlend;
-    puVar9[3] = uVar2;
-    uVar2 = *(undefined8 *)&pDVar8->RenderTarget[0].LogicOp;
-    puVar9[4] = *(undefined8 *)&pDVar8->RenderTarget[0].DestBlendAlpha;
-    puVar9[5] = uVar2;
-    uVar2 = *(undefined8 *)&pDVar8->RenderTarget[1].SrcBlend;
-    puVar9[6] = *(undefined8 *)(pDVar8->RenderTarget + 1);
-    puVar9[7] = uVar2;
-    uVar2 = *(undefined8 *)&pDVar8->RenderTarget[1].DestBlendAlpha;
-    puVar9[8] = *(undefined8 *)&pDVar8->RenderTarget[1].BlendOp;
-    puVar9[9] = uVar2;
-    uVar2 = *(undefined8 *)(pDVar8->RenderTarget + 2);
-    puVar9[10] = *(undefined8 *)&pDVar8->RenderTarget[1].LogicOp;
-    puVar9[0xb] = uVar2;
-    uVar2 = *(undefined8 *)&pDVar8->RenderTarget[2].BlendOp;
-    puVar9[0xc] = *(undefined8 *)&pDVar8->RenderTarget[2].SrcBlend;
-    puVar9[0xd] = uVar2;
-    uVar2 = *(undefined8 *)&pDVar8->RenderTarget[2].LogicOp;
-    puVar9[0xe] = *(undefined8 *)&pDVar8->RenderTarget[2].DestBlendAlpha;
-    puVar9[0xf] = uVar2;
-    lVar10 = lVar10 + -1;
-    pDVar7 = (D3D12_BLEND_DESC *)(pDVar8->RenderTarget + 3);
-    puVar4 = puVar9 + 0x10;
-  } while (lVar10 != 0);
-  uVar2 = *(undefined8 *)&pDVar8->RenderTarget[3].SrcBlend;
-  puVar9[0x10] = *(undefined8 *)(pDVar8->RenderTarget + 3);
-  puVar9[0x11] = uVar2;
-  uVar2 = *(undefined8 *)&pDVar8->RenderTarget[3].DestBlendAlpha;
-  puVar9[0x12] = *(undefined8 *)&pDVar8->RenderTarget[3].BlendOp;
-  puVar9[0x13] = uVar2;
-  uVar2 = *(undefined8 *)(pDVar8->RenderTarget + 4);
-  puVar9[0x14] = *(undefined8 *)&pDVar8->RenderTarget[3].LogicOp;
-  puVar9[0x15] = uVar2;
-  uVar2 = *(undefined8 *)&pDVar8->RenderTarget[4].BlendOp;
-  puVar9[0x16] = *(undefined8 *)&pDVar8->RenderTarget[4].SrcBlend;
-  puVar9[0x17] = uVar2;
-  puVar9[0x18] = *(undefined8 *)&pDVar8->RenderTarget[4].DestBlendAlpha;
+    puVar8 = puVar4;
+    pDVar7 = pDVar6;
+    uVar2 = *(undefined8 *)pDVar7->RenderTarget;
+    *puVar8 = *(undefined8 *)pDVar7;
+    puVar8[1] = uVar2;
+    uVar2 = *(undefined8 *)&pDVar7->RenderTarget[0].BlendOp;
+    puVar8[2] = *(undefined8 *)&pDVar7->RenderTarget[0].SrcBlend;
+    puVar8[3] = uVar2;
+    uVar2 = *(undefined8 *)&pDVar7->RenderTarget[0].LogicOp;
+    puVar8[4] = *(undefined8 *)&pDVar7->RenderTarget[0].DestBlendAlpha;
+    puVar8[5] = uVar2;
+    uVar2 = *(undefined8 *)&pDVar7->RenderTarget[1].SrcBlend;
+    puVar8[6] = *(undefined8 *)(pDVar7->RenderTarget + 1);
+    puVar8[7] = uVar2;
+    uVar2 = *(undefined8 *)&pDVar7->RenderTarget[1].DestBlendAlpha;
+    puVar8[8] = *(undefined8 *)&pDVar7->RenderTarget[1].BlendOp;
+    puVar8[9] = uVar2;
+    uVar2 = *(undefined8 *)(pDVar7->RenderTarget + 2);
+    puVar8[10] = *(undefined8 *)&pDVar7->RenderTarget[1].LogicOp;
+    puVar8[0xb] = uVar2;
+    uVar2 = *(undefined8 *)&pDVar7->RenderTarget[2].BlendOp;
+    puVar8[0xc] = *(undefined8 *)&pDVar7->RenderTarget[2].SrcBlend;
+    puVar8[0xd] = uVar2;
+    uVar2 = *(undefined8 *)&pDVar7->RenderTarget[2].LogicOp;
+    puVar8[0xe] = *(undefined8 *)&pDVar7->RenderTarget[2].DestBlendAlpha;
+    puVar8[0xf] = uVar2;
+    lVar9 = lVar9 + -1;
+    pDVar6 = (D3D12_BLEND_DESC *)(pDVar7->RenderTarget + 3);
+    puVar4 = puVar8 + 0x10;
+  } while (lVar9 != 0);
+  uVar2 = *(undefined8 *)&pDVar7->RenderTarget[3].SrcBlend;
+  puVar8[0x10] = *(undefined8 *)(pDVar7->RenderTarget + 3);
+  puVar8[0x11] = uVar2;
+  uVar2 = *(undefined8 *)&pDVar7->RenderTarget[3].DestBlendAlpha;
+  puVar8[0x12] = *(undefined8 *)&pDVar7->RenderTarget[3].BlendOp;
+  puVar8[0x13] = uVar2;
+  uVar2 = *(undefined8 *)(pDVar7->RenderTarget + 4);
+  puVar8[0x14] = *(undefined8 *)&pDVar7->RenderTarget[3].LogicOp;
+  puVar8[0x15] = uVar2;
+  uVar2 = *(undefined8 *)&pDVar7->RenderTarget[4].BlendOp;
+  puVar8[0x16] = *(undefined8 *)&pDVar7->RenderTarget[4].SrcBlend;
+  puVar8[0x17] = uVar2;
+  puVar8[0x18] = *(undefined8 *)&pDVar7->RenderTarget[4].DestBlendAlpha;
   local_ae8 = CONCAT44((int)((ulonglong)GVar1 >> 9),
                        (uint)((GVar1 & (GFXS_DEPTHTEST_LESSEQUAL|GFXS_DEPTHWRITE)) !=
                              GFXS_DEPTHTEST_ALWAYS)) & 0x1ffffffff;
@@ -742,12 +742,12 @@ Load_DeriveMaterialPipelineState
     uStack_6b4 = uStack_6b4 & 0xffffffff;
   }
   else {
-    if ((uVar11 & 0x180) == 0x80) {
+    if ((uVar10 & 0x180) == 0x80) {
       local_19c = 1;
       uStack_6b4 = CONCAT44(1,(undefined4)uStack_6b4);
       goto LAB_1422e1ac0;
     }
-    if ((uVar11 & 0x180) != 0x100) {
+    if ((uVar10 & 0x180) != 0x100) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material.cpp",0xb22,
                          ASSERT_TYPE_ASSERT,"",
@@ -758,10 +758,10 @@ Load_DeriveMaterialPipelineState
   }
   local_19c = 2;
 LAB_1422e1ac0:
-  iVar6 = (**(code **)((g_dx.d3d12device)->_padding_ + 0x1b8))
-                    (g_dx.d3d12device,param_1->pso,7,&local_968);
-  if (iVar6 < 0) {
-    R_ErrorDescription(iVar6);
+  hr = (**(code **)((g_dx.d3d12device)->_padding_ + 0x1b8))
+                 (g_dx.d3d12device,pipelineState->pso,7,&local_968);
+  if (hr < 0) {
+    R_ErrorDescription(hr);
     Sys_Error((ObfuscateErrorText)0x1444150f0);
   }
   R_GetTrackingZoneName();
@@ -783,12 +783,12 @@ LAB_1422e1ac0:
 
 void __cdecl
 Load_CreateMaterialPipelineState
-          (MaterialPipelineState *param_1,GfxStateBits *param_2,MaterialGeometryType param_3,
-          MaterialTechniqueType param_4)
+          (MaterialPipelineState *mtlPipelineState,GfxStateBits *stateBits,
+          MaterialGeometryType materialType,MaterialTechniqueType techniqueType)
 
 {
   MaterialSerializedShader *pMVar1;
-  int iVar2;
+  int hr;
   ID3D12RootSignature *local_118;
   uchar *local_110;
   ulonglong local_108;
@@ -831,28 +831,28 @@ Load_CreateMaterialPipelineState
                        "(g_rootSignatureDescs[GRAPHICS_DEFAULT_ROOT_SIGNATURE].rootSignature)","%s")
     ;
   }
-  if (param_1->pso != (ID3D12PipelineState *)0x0) {
+  if (mtlPipelineState->pso != (ID3D12PipelineState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material.cpp",0xb33,
                        ASSERT_TYPE_ASSERT,"(mtlPipelineState->pso == nullptr)","%s");
   }
   local_118 = g_rootSignatureDescs[0].rootSignature;
-  if (param_1->metaDataSize == 0) {
+  if (mtlPipelineState->metaDataSize == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material.cpp",0xb37,
                        ASSERT_TYPE_ASSERT,"(mtlPipelineState->metaDataSize)","%s");
   }
-  if (param_1->metaData == (uchar *)0x0) {
+  if (mtlPipelineState->metaData == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material.cpp",0xb38,
                        ASSERT_TYPE_ASSERT,"(mtlPipelineState->metaData)","%s");
   }
   ProfLoad_Begin("DeserializeGraphicsPipelineStateX");
-  local_100 = param_1->metaData;
-  pMVar1 = param_1->serializedShaders[0];
-  local_f8 = (ulonglong)param_1->metaDataSize;
-  local_110 = param_1->packet;
-  local_108 = (ulonglong)param_1->packetSize;
+  local_100 = mtlPipelineState->metaData;
+  pMVar1 = mtlPipelineState->serializedShaders[0];
+  local_f8 = (ulonglong)mtlPipelineState->metaDataSize;
+  local_110 = mtlPipelineState->packet;
+  local_108 = (ulonglong)mtlPipelineState->packetSize;
   if (pMVar1 == (MaterialSerializedShader *)0x0) {
 LAB_1422e11a9:
     local_f0 = (uchar *)0x0;
@@ -872,7 +872,7 @@ LAB_1422e11a9:
     local_e0 = pMVar1->metaData;
     local_d8 = (ulonglong)pMVar1->metaDataSize;
   }
-  pMVar1 = param_1->serializedShaders[1];
+  pMVar1 = mtlPipelineState->serializedShaders[1];
   if (pMVar1 == (MaterialSerializedShader *)0x0) {
 LAB_1422e1203:
     local_d0 = (uchar *)0x0;
@@ -892,7 +892,7 @@ LAB_1422e1203:
     local_c0 = pMVar1->metaData;
     local_b8 = (ulonglong)pMVar1->metaDataSize;
   }
-  pMVar1 = param_1->serializedShaders[2];
+  pMVar1 = mtlPipelineState->serializedShaders[2];
   if (pMVar1 == (MaterialSerializedShader *)0x0) {
 LAB_1422e1259:
     local_70 = (uchar *)0x0;
@@ -912,7 +912,7 @@ LAB_1422e1259:
     local_60 = pMVar1->metaData;
     local_58 = (ulonglong)pMVar1->metaDataSize;
   }
-  pMVar1 = param_1->serializedShaders[3];
+  pMVar1 = mtlPipelineState->serializedShaders[3];
   if (pMVar1 != (MaterialSerializedShader *)0x0) {
     if (pMVar1->programSize != 0) {
       local_50 = pMVar1->program;
@@ -938,23 +938,23 @@ LAB_1422e12be:
   local_a8 = 0;
   local_a0 = 0;
   local_98 = 0;
-  iVar2 = (**(code **)((g_dx.d3d12device)->_padding_ + 0x1c8))
-                    (g_dx.d3d12device,&local_118,&_GUID_765a30f3_f624_4c6f_a828_ace948622445,
-                     &param_1->pso);
-  if (iVar2 < 0) {
-    R_ErrorDescription(iVar2);
+  hr = (**(code **)((g_dx.d3d12device)->_padding_ + 0x1c8))
+                 (g_dx.d3d12device,&local_118,&_GUID_765a30f3_f624_4c6f_a828_ace948622445,
+                  &mtlPipelineState->pso);
+  if (hr < 0) {
+    R_ErrorDescription(hr);
     Sys_Error((ObfuscateErrorText)0x144415420);
   }
-  if (param_1->pso == (ID3D12PipelineState *)0x0) {
+  if (mtlPipelineState->pso == (ID3D12PipelineState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material.cpp",0xb47,
                        ASSERT_TYPE_ASSERT,"(mtlPipelineState->pso)","%s");
   }
-  param_1->sourceShaders[0] = local_f0;
-  param_1->sourceShaders[1] = local_d0;
-  param_1->sourceShaders[2] = local_70;
-  param_1->sourceShaders[3] = local_50;
-  Load_DeriveMaterialPipelineState(param_1,param_2,param_3,param_4);
+  mtlPipelineState->sourceShaders[0] = local_f0;
+  mtlPipelineState->sourceShaders[1] = local_d0;
+  mtlPipelineState->sourceShaders[2] = local_70;
+  mtlPipelineState->sourceShaders[3] = local_50;
+  Load_DeriveMaterialPipelineState(mtlPipelineState,stateBits,materialType,techniqueType);
   ProfLoad_End();
   return;
 }
@@ -968,20 +968,21 @@ LAB_1422e12be:
 
 void __cdecl
 Load_CreateMaterialPipelineStates
-          (MaterialPipelineState **param_1,uchar param_2,GfxStateBits *param_3,
-          MaterialGeometryType param_4,MaterialTechniqueType param_5)
+          (MaterialPipelineState **pipelineStates,uchar pipelineStateCount,GfxStateBits *stateBits,
+          MaterialGeometryType materialType,MaterialTechniqueType techniqueType)
 
 {
   longlong lVar1;
   ulonglong uVar2;
   
-  if (param_2 != '\0') {
+  if (pipelineStateCount != '\0') {
     lVar1 = 0;
-    uVar2 = (ulonglong)param_2;
+    uVar2 = (ulonglong)pipelineStateCount;
     do {
       Load_CreateMaterialPipelineState
-                ((MaterialPipelineState *)((longlong)(*param_1)->serializedShaders + lVar1 + -0x18),
-                 param_3,param_4,param_5);
+                ((MaterialPipelineState *)
+                 ((longlong)(*pipelineStates)->serializedShaders + lVar1 + -0x18),stateBits,
+                 materialType,techniqueType);
       lVar1 = lVar1 + 0x68;
       uVar2 = uVar2 - 1;
     } while (uVar2 != 0);
@@ -996,7 +997,7 @@ Load_CreateMaterialPipelineStates
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-void __cdecl Material_ReleaseTechniquePipelineStates(MaterialTechnique *param_1)
+void __cdecl Material_ReleaseTechniquePipelineStates(MaterialTechnique *technique)
 
 {
   longlong *plVar1;
@@ -1006,16 +1007,16 @@ void __cdecl Material_ReleaseTechniquePipelineStates(MaterialTechnique *param_1)
   longlong lVar5;
   ulonglong uVar6;
   
-  if (param_1 == (MaterialTechnique *)0x0) {
+  if (technique == (MaterialTechnique *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material.cpp",0xb98,
                        ASSERT_TYPE_ASSERT,"(technique)","%s");
   }
-  if (param_1->pipelineStateInputLayoutCount != 0) {
+  if (technique->pipelineStateInputLayoutCount != 0) {
     lVar5 = 0;
-    uVar6 = (ulonglong)param_1->pipelineStateInputLayoutCount;
+    uVar6 = (ulonglong)technique->pipelineStateInputLayoutCount;
     do {
-      lVar4 = (longlong)param_1->pipelineStates->serializedShaders + lVar5 + -0x18;
+      lVar4 = (longlong)technique->pipelineStates->serializedShaders + lVar5 + -0x18;
       if (lVar4 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material.cpp",0xb66,
@@ -1033,7 +1034,7 @@ void __cdecl Material_ReleaseTechniquePipelineStates(MaterialTechnique *param_1)
                              "%s\n\t%s (%i) %s->Release() failed: %i leak(s)!");
         }
       }
-      lVar4 = (longlong)param_1->pipelineStates->serializedShaders + lVar5 + -0x18;
+      lVar4 = (longlong)technique->pipelineStates->serializedShaders + lVar5 + -0x18;
       if (lVar4 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material.cpp",0xb73,
@@ -1065,7 +1066,7 @@ void __cdecl Material_ReleaseTechniquePipelineStates(MaterialTechnique *param_1)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-void __cdecl Material_FixupPipelineStates(MaterialTechniqueSet *param_1)
+void __cdecl Material_FixupPipelineStates(MaterialTechniqueSet *techSet)
 
 {
   MaterialTechnique *pMVar1;
@@ -1075,53 +1076,54 @@ void __cdecl Material_FixupPipelineStates(MaterialTechniqueSet *param_1)
   void **ppvVar5;
   TechniqueMask *pTVar6;
   int iVar7;
-  MaterialPipelineState *pMVar8;
-  uint uVar9;
-  longlong lVar10;
-  ulonglong uVar11;
+  MaterialPipelineState *mtlPipelineState;
+  uint uVar8;
+  longlong lVar9;
+  ulonglong uVar10;
   longlong local_res8;
   
-  if (param_1 == (MaterialTechniqueSet *)0x0) {
+  if (techSet == (MaterialTechniqueSet *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material.cpp",0xba4,
                        ASSERT_TYPE_ASSERT,"(techSet)","%s");
   }
   iVar7 = 0;
-  pTVar6 = &param_1->techniqueMask;
-  lVar10 = 4;
+  pTVar6 = &techSet->techniqueMask;
+  lVar9 = 4;
   do {
     iVar7 = iVar7 + (int)POPCOUNT(pTVar6->mask[0]);
     pTVar6 = (TechniqueMask *)(pTVar6->mask + 1);
-    lVar10 = lVar10 + -1;
-  } while (lVar10 != 0);
+    lVar9 = lVar9 + -1;
+  } while (lVar9 != 0);
   if (0 < iVar7) {
     local_res8 = 0;
     do {
-      pMVar1 = param_1->maskedTechniques[local_res8];
+      pMVar1 = techSet->maskedTechniques[local_res8];
       if (pMVar1 == (MaterialTechnique *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material.cpp",0xbae,
                            ASSERT_TYPE_ASSERT,"(technique)","%s");
       }
       if (pMVar1->pipelineStateInputLayoutCount != 0) {
-        lVar10 = 0;
-        uVar11 = (ulonglong)pMVar1->pipelineStateInputLayoutCount;
+        lVar9 = 0;
+        uVar10 = (ulonglong)pMVar1->pipelineStateInputLayoutCount;
         do {
-          pMVar8 = (MaterialPipelineState *)
-                   ((longlong)pMVar1->pipelineStates->serializedShaders + lVar10 + -0x18);
-          uVar9 = 0;
-          ppvVar5 = pMVar8->sourceShaders;
+          mtlPipelineState =
+               (MaterialPipelineState *)
+               ((longlong)pMVar1->pipelineStates->serializedShaders + lVar9 + -0x18);
+          uVar8 = 0;
+          ppvVar5 = mtlPipelineState->sourceShaders;
           do {
             if ((ppvVar5[-4] != (MaterialSerializedShader *)0x0) &&
                (ppvVar5[-4]->program != *ppvVar5)) goto LAB_1422e254a;
-            uVar9 = uVar9 + 1;
+            uVar8 = uVar8 + 1;
             ppvVar5 = ppvVar5 + 1;
-          } while (uVar9 < 4);
-          if (pMVar8->pso == (ID3D12PipelineState *)0x0) {
+          } while (uVar8 < 4);
+          if (mtlPipelineState->pso == (ID3D12PipelineState *)0x0) {
 LAB_1422e254a:
-            pIVar2 = pMVar8->derivedPso;
+            pIVar2 = mtlPipelineState->derivedPso;
             if (pIVar2 != (ID3D12PipelineState *)0x0) {
-              pMVar8->derivedPso = (ID3D12PipelineState *)0x0;
+              mtlPipelineState->derivedPso = (ID3D12PipelineState *)0x0;
               iVar4 = (**(code **)(pIVar2->_padding_ + 0x10))(pIVar2);
               bVar3 = R_IsAnalysisToolPresent();
               if (((!bVar3) && (bVar3 = R_IsIncompatibleOverlayPresent(), !bVar3)) && (iVar4 != 0))
@@ -1132,9 +1134,9 @@ LAB_1422e254a:
                                    "%s\n\t%s (%i) %s->Release() failed: %i leak(s)!");
               }
             }
-            pIVar2 = pMVar8->pso;
+            pIVar2 = mtlPipelineState->pso;
             if (pIVar2 != (ID3D12PipelineState *)0x0) {
-              pMVar8->pso = (ID3D12PipelineState *)0x0;
+              mtlPipelineState->pso = (ID3D12PipelineState *)0x0;
               iVar4 = (**(code **)(pIVar2->_padding_ + 0x10))(pIVar2);
               bVar3 = R_IsAnalysisToolPresent();
               if (((!bVar3) && (bVar3 = R_IsIncompatibleOverlayPresent(), !bVar3)) && (iVar4 != 0))
@@ -1146,11 +1148,11 @@ LAB_1422e254a:
               }
             }
             Load_CreateMaterialPipelineState
-                      (pMVar8,&pMVar1->stateBits,param_1->materialType,pMVar1->type);
+                      (mtlPipelineState,&pMVar1->stateBits,techSet->materialType,pMVar1->type);
           }
-          lVar10 = lVar10 + 0x68;
-          uVar11 = uVar11 - 1;
-        } while (uVar11 != 0);
+          lVar9 = lVar9 + 0x68;
+          uVar10 = uVar10 - 1;
+        } while (uVar10 != 0);
       }
       local_res8 = local_res8 + 1;
     } while (local_res8 < iVar7);
@@ -1165,7 +1167,7 @@ LAB_1422e254a:
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-void __cdecl Load_MaterialTechnique(MaterialTechnique **param_1,char *param_2)
+void __cdecl Load_MaterialTechnique(MaterialTechnique **materialTechnique,char *techniqueSetName)
 
 {
   return;
@@ -1176,29 +1178,30 @@ void __cdecl Load_MaterialTechnique(MaterialTechnique **param_1,char *param_2)
 
 void __cdecl
 Material_CreateConstantBuffer
-          (void *param_1,uint param_2,GfxConstantBuffer *param_3,GfxBufferCreationContext *param_4)
+          (void *data,uint dataSize,GfxConstantBuffer *constantBuffer,
+          GfxBufferCreationContext *context)
 
 {
   GfxBufferCreationContext local_18;
   
-  if (param_1 == (void *)0x0) {
+  if (data == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material.cpp",0xcc9,
                        ASSERT_TYPE_ASSERT,"(data != 0)","%s");
   }
-  if (param_2 == 0) {
+  if (dataSize == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material.cpp",0xcca,
                        ASSERT_TYPE_ASSERT,"(dataSize > 0)","%s");
   }
-  if (param_3 == (GfxConstantBuffer *)0x0) {
+  if (constantBuffer == (GfxConstantBuffer *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material.cpp",0xccb,
                        ASSERT_TYPE_ASSERT,"(constantBuffer != 0)","%s");
   }
-  local_18.zoneName = param_4->zoneName;
-  local_18.objectName = param_4->objectName;
-  R_CreateConstantBuffer(param_2,1,0,param_1,param_3,&local_18);
+  local_18.zoneName = context->zoneName;
+  local_18.objectName = context->objectName;
+  R_CreateConstantBuffer(dataSize,1,0,data,constantBuffer,&local_18);
   return;
 }
 
@@ -1211,7 +1214,7 @@ Material_CreateConstantBuffer
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Material_InitConstantBuffers(Material *param_1)
+void __cdecl Material_InitConstantBuffers(Material *material)
 
 {
   char *pcVar1;
@@ -1222,13 +1225,13 @@ void __cdecl Material_InitConstantBuffers(Material *param_1)
   ulonglong uVar6;
   GfxBufferCreationContext local_28;
   
-  pcVar1 = param_1->name;
+  pcVar1 = material->name;
   pcVar3 = R_GetTrackingZoneName();
   uVar4 = 0;
   uVar6 = uVar4;
-  if (param_1->constantBufferCount != '\0') {
+  if (material->constantBufferCount != '\0') {
     do {
-      pMVar2 = param_1->constantBufferTable;
+      pMVar2 = material->constantBufferTable;
       uVar5 = *(uint *)((longlong)&pMVar2->vsDataSize + uVar4);
       if (uVar5 != 0) {
         local_28.zoneName = pcVar3;
@@ -1268,7 +1271,7 @@ void __cdecl Material_InitConstantBuffers(Material *param_1)
       uVar5 = (int)uVar6 + 1;
       uVar4 = uVar4 + 0x90;
       uVar6 = (ulonglong)uVar5;
-    } while ((int)uVar5 < (int)(uint)param_1->constantBufferCount);
+    } while ((int)uVar5 < (int)(uint)material->constantBufferCount);
   }
   return;
 }
@@ -1282,7 +1285,8 @@ void __cdecl Material_InitConstantBuffers(Material *param_1)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Load_MaterialConstantBufferTable(MaterialConstantBufferDef **param_1,Material *param_2)
+void __cdecl
+Load_MaterialConstantBufferTable(MaterialConstantBufferDef **__formal,Material *material)
 
 {
   char *pcVar1;
@@ -1293,13 +1297,13 @@ void __cdecl Load_MaterialConstantBufferTable(MaterialConstantBufferDef **param_
   ulonglong uVar6;
   GfxBufferCreationContext local_28;
   
-  pcVar1 = param_2->name;
+  pcVar1 = material->name;
   pcVar3 = R_GetTrackingZoneName();
   uVar4 = 0;
   uVar6 = uVar4;
-  if (param_2->constantBufferCount != '\0') {
+  if (material->constantBufferCount != '\0') {
     do {
-      pMVar2 = param_2->constantBufferTable;
+      pMVar2 = material->constantBufferTable;
       uVar5 = *(uint *)((longlong)&pMVar2->vsDataSize + uVar4);
       if (uVar5 != 0) {
         local_28.zoneName = pcVar3;
@@ -1339,7 +1343,7 @@ void __cdecl Load_MaterialConstantBufferTable(MaterialConstantBufferDef **param_
       uVar5 = (int)uVar6 + 1;
       uVar4 = uVar4 + 0x90;
       uVar6 = (ulonglong)uVar5;
-    } while ((int)uVar5 < (int)(uint)param_2->constantBufferCount);
+    } while ((int)uVar5 < (int)(uint)material->constantBufferCount);
   }
   return;
 }
@@ -1353,20 +1357,20 @@ void __cdecl Load_MaterialConstantBufferTable(MaterialConstantBufferDef **param_
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Material_ReleaseMaterialResources(Material *param_1)
+void __cdecl Material_ReleaseMaterialResources(Material *mtl)
 
 {
   int iVar1;
   
   iVar1 = 0;
-  if (param_1->constantBufferCount != '\0') {
+  if (mtl->constantBufferCount != '\0') {
     do {
-      R_DestroyConstantBuffer(&param_1->constantBufferTable[iVar1].vsConstantBuffer);
-      R_DestroyConstantBuffer(&param_1->constantBufferTable[iVar1].hsConstantBuffer);
-      R_DestroyConstantBuffer(&param_1->constantBufferTable[iVar1].dsConstantBuffer);
-      R_DestroyConstantBuffer(&param_1->constantBufferTable[iVar1].psConstantBuffer);
+      R_DestroyConstantBuffer(&mtl->constantBufferTable[iVar1].vsConstantBuffer);
+      R_DestroyConstantBuffer(&mtl->constantBufferTable[iVar1].hsConstantBuffer);
+      R_DestroyConstantBuffer(&mtl->constantBufferTable[iVar1].dsConstantBuffer);
+      R_DestroyConstantBuffer(&mtl->constantBufferTable[iVar1].psConstantBuffer);
       iVar1 = iVar1 + 1;
-    } while (iVar1 < (int)(uint)param_1->constantBufferCount);
+    } while (iVar1 < (int)(uint)mtl->constantBufferCount);
   }
   return;
 }
@@ -1374,17 +1378,17 @@ void __cdecl Material_ReleaseMaterialResources(Material *param_1)
 
 // 1422E3900  Material_ReleaseComputeShaderResources  (gfx_d3d/r_material.cpp:3414)
 
-void __cdecl Material_ReleaseComputeShaderResources(ComputeShader *param_1)
+void __cdecl Material_ReleaseComputeShaderResources(ComputeShader *shader)
 
 {
   ID3D12PipelineState *pIVar1;
   bool bVar2;
   int iVar3;
   
-  if (((param_1->prog).cs != (ID3D12PipelineState *)0x0) &&
-     ((param_1->prog).loadDef.program != (uchar *)0x0)) {
-    pIVar1 = (param_1->prog).derivedCS;
-    (param_1->prog).derivedCS = (ID3D12PipelineState *)0x0;
+  if (((shader->prog).cs != (ID3D12PipelineState *)0x0) &&
+     ((shader->prog).loadDef.program != (uchar *)0x0)) {
+    pIVar1 = (shader->prog).derivedCS;
+    (shader->prog).derivedCS = (ID3D12PipelineState *)0x0;
     if (pIVar1 == (ID3D12PipelineState *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_types_d3d.h",0x612,
@@ -1401,8 +1405,8 @@ void __cdecl Material_ReleaseComputeShaderResources(ComputeShader *param_1)
                            "%s\n\t%s (%i) %s->Release() failed: %i leak(s)!");
       }
     }
-    pIVar1 = (param_1->prog).cs;
-    (param_1->prog).cs = (ID3D12PipelineState *)0x0;
+    pIVar1 = (shader->prog).cs;
+    (shader->prog).cs = (ID3D12PipelineState *)0x0;
     R_ReleaseAndSetNULL<ID3D12PipelineState>
               (pIVar1,"shader->prog.cs",
                "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material.cpp",0xd69);
@@ -1439,7 +1443,7 @@ void __cdecl Material_ReleaseComputeShaderResources(ComputeShader *param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl Material_RefreshDerivedPipelineStates(XAssetHeader param_1,void *param_2)
+void __cdecl Material_RefreshDerivedPipelineStates(XAssetHeader header,void *data)
 
 {
   PhysicsSFXEventAsset *pPVar1;
@@ -1455,7 +1459,7 @@ void __cdecl Material_RefreshDerivedPipelineStates(XAssetHeader param_1,void *pa
   longlong local_res8;
   
   iVar6 = 0;
-  puVar5 = (ulong64 *)&((param_1.modelSurfs)->xpakEntry).offset;
+  puVar5 = (ulong64 *)&((header.modelSurfs)->xpakEntry).offset;
   lVar8 = 4;
   do {
     iVar6 = iVar6 + (int)POPCOUNT(*puVar5);
@@ -1465,7 +1469,7 @@ void __cdecl Material_RefreshDerivedPipelineStates(XAssetHeader param_1,void *pa
   if (0 < iVar6) {
     local_res8 = 0;
     do {
-      pPVar1 = (param_1.physicsAsset)->sfxEventAssets[local_res8];
+      pPVar1 = (header.physicsAsset)->sfxEventAssets[local_res8];
       if (pPVar1->field_0xe != 0) {
         lVar8 = 0;
         uVar9 = (ulonglong)(byte)pPVar1->field_0xe;
@@ -1492,7 +1496,7 @@ void __cdecl Material_RefreshDerivedPipelineStates(XAssetHeader param_1,void *pa
           }
           Load_DeriveMaterialPipelineState
                     ((MaterialPipelineState *)(*(longlong *)&pPVar1[1].rules + lVar10),
-                     (GfxStateBits *)&pPVar1[2].rules.rules,(param_1.techniqueSet)->materialType,
+                     (GfxStateBits *)&pPVar1[2].rules.rules,(header.techniqueSet)->materialType,
                      pPVar1->priority);
           lVar10 = lVar10 + 0x68;
           lVar8 = lVar8 + 0x68;
@@ -1549,7 +1553,7 @@ void __cdecl Material_RefreshAllTechniqueSets(void)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-void __cdecl Material_ReleaseTechniqueSetResources(MaterialTechniqueSet *param_1)
+void __cdecl Material_ReleaseTechniqueSetResources(MaterialTechniqueSet *mtlTechniqueSet)
 
 {
   TechniqueMask *pTVar1;
@@ -1559,7 +1563,7 @@ void __cdecl Material_ReleaseTechniqueSetResources(MaterialTechniqueSet *param_1
   ulonglong uVar4;
   
   uVar2 = 0;
-  pTVar1 = &param_1->techniqueMask;
+  pTVar1 = &mtlTechniqueSet->techniqueMask;
   lVar5 = 4;
   uVar4 = uVar2;
   do {
@@ -1570,7 +1574,7 @@ void __cdecl Material_ReleaseTechniqueSetResources(MaterialTechniqueSet *param_1
   } while (lVar5 != 0);
   if (0 < (int)uVar3) {
     do {
-      Material_ReleaseTechniquePipelineStates(param_1->maskedTechniques[uVar2]);
+      Material_ReleaseTechniquePipelineStates(mtlTechniqueSet->maskedTechniques[uVar2]);
       uVar2 = uVar2 + 1;
     } while ((longlong)uVar2 < (longlong)(int)uVar3);
   }
@@ -1648,12 +1652,12 @@ void __cdecl Material_TransientDirtySort(void)
 
 {
   uint uVar1;
-  int iVar2;
+  int channel;
   
   uVar1 = DB_Zones_GetInUseFlags();
   if (((uVar1 & 0x600000) == 0) && (rgp.needSortMaterials == 0)) {
-    iVar2 = DB_GetLogChannel();
-    Com_Printf(iVar2,"Enabling rgp.transientMaterialSort\n");
+    channel = DB_GetLogChannel();
+    Com_Printf(channel,"Enabling rgp.transientMaterialSort\n");
     rgp.transientMaterialSort = 1;
   }
   return;
@@ -1708,10 +1712,10 @@ int __cdecl Material_TransientDirtySortFinished(void)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl Material_IsDefault(Material *param_1)
+bool __cdecl Material_IsDefault(Material *material)
 
 {
-  if (param_1 == (Material *)0x0) {
+  if (material == (Material *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material.cpp",0xf6b,
                        ASSERT_TYPE_ASSERT,"(material)","%s");
@@ -1723,9 +1727,9 @@ bool __cdecl Material_IsDefault(Material *param_1)
                        "%s\n\tno default material to check against \'%s\', have you converted assets ?"
                       );
   }
-  if (((param_1->textureTable == (rgp.defaultMaterial)->textureTable) &&
-      (param_1->constantTable == (rgp.defaultMaterial)->constantTable)) &&
-     (param_1->techniqueSet == (rgp.defaultMaterial)->techniqueSet)) {
+  if (((material->textureTable == (rgp.defaultMaterial)->textureTable) &&
+      (material->constantTable == (rgp.defaultMaterial)->constantTable)) &&
+     (material->techniqueSet == (rgp.defaultMaterial)->techniqueSet)) {
     return true;
   }
   return false;
@@ -1761,12 +1765,12 @@ bool __cdecl Material_IsDefault(Material *param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-Material * __cdecl Material_Register_FastFile(char *param_1,ImageTrack param_2)
+Material * __cdecl Material_Register_FastFile(char *name,ImageTrack imageTrack)
 
 {
   XAssetHeader XVar1;
   
-  XVar1 = DB_FindXAssetHeader(ASSET_TYPE_MATERIAL,param_1,1);
+  XVar1 = DB_FindXAssetHeader(ASSET_TYPE_MATERIAL,name,1);
   return (Material *)XVar1.physicsLibrary;
 }
 
@@ -1800,12 +1804,12 @@ Material * __cdecl Material_Register_FastFile(char *param_1,ImageTrack param_2)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-Material * __cdecl Material_Register(char *param_1,ImageTrack param_2)
+Material * __cdecl Material_Register(char *name,ImageTrack imageTrack)
 
 {
   XAssetHeader XVar1;
   
-  XVar1 = DB_FindXAssetHeader(ASSET_TYPE_MATERIAL,param_1,1);
+  XVar1 = DB_FindXAssetHeader(ASSET_TYPE_MATERIAL,name,1);
   return (Material *)XVar1.physicsLibrary;
 }
 
@@ -1840,12 +1844,12 @@ Material * __cdecl Material_Register(char *param_1,ImageTrack param_2)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-Material * __cdecl Material_RegisterHandle(char *param_1,ImageTrack param_2)
+Material * __cdecl Material_RegisterHandle(char *name,ImageTrack imageTrack)
 
 {
   XAssetHeader XVar1;
   
-  if (param_1 == (char *)0x0) {
+  if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material.cpp",0x102c,
                        ASSERT_TYPE_ASSERT,"(name)","%s");
@@ -1857,10 +1861,10 @@ Material * __cdecl Material_RegisterHandle(char *param_1,ImageTrack param_2)
                        "%s\n\tnull default material when registering \'%s\', have you converted assets ?"
                       );
   }
-  if (*param_1 == '\0') {
+  if (*name == '\0') {
     return rgp.defaultMaterial;
   }
-  XVar1 = DB_FindXAssetHeader(ASSET_TYPE_MATERIAL,param_1,1);
+  XVar1 = DB_FindXAssetHeader(ASSET_TYPE_MATERIAL,name,1);
   return (Material *)XVar1.physicsLibrary;
 }
 
@@ -1873,17 +1877,17 @@ Material * __cdecl Material_RegisterHandle(char *param_1,ImageTrack param_2)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-char * __cdecl Material_GetName(Material *param_1)
+char * __cdecl Material_GetName(Material *handle)
 
 {
   Material *pMVar1;
   
-  if (param_1 == (Material *)0x0) {
+  if (handle == (Material *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material.cpp",0x10e4,
                        ASSERT_TYPE_ASSERT,"(handle)","%s");
   }
-  pMVar1 = Material_FromHandle(param_1);
+  pMVar1 = Material_FromHandle(handle);
   return pMVar1->name;
 }
 
@@ -1896,7 +1900,7 @@ char * __cdecl Material_GetName(Material *param_1)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-char * __cdecl Material_GetNameWithoutPrefix(Material *param_1)
+char * __cdecl Material_GetNameWithoutPrefix(Material *handle)
 
 {
   char cVar1;
@@ -1905,8 +1909,8 @@ char * __cdecl Material_GetNameWithoutPrefix(Material *param_1)
   char *pcVar4;
   char *pcVar5;
   
-  if (param_1 != (Material *)0x0) {
-    pMVar3 = Material_FromHandle(param_1);
+  if (handle != (Material *)0x0) {
+    pMVar3 = Material_FromHandle(handle);
     pcVar5 = pMVar3->name;
     cVar1 = *pcVar5;
     pcVar2 = pcVar5;
@@ -1997,7 +2001,7 @@ void __cdecl Material_Init(void)
   longlong lVar23;
   BuiltinComputeShaderTable *pBVar24;
   BuiltInMaterialTable *pBVar25;
-  uint uVar26;
+  uint index;
   
   Com_Printf(8,"Loading %d built in compute shaders\n");
   pBVar24 = s_builtInComputeShaders;
@@ -2028,9 +2032,9 @@ void __cdecl Material_Init(void)
   } while ((longlong)pBVar25 < 0x144408aa0);
   DB_FindXAssetHeader(ASSET_TYPE_MATERIAL,"statmon_warning_tris",1);
   R_DecalVolumes_InitDefaultMask();
-  uVar26 = 0;
+  index = 0;
   do {
-    pMVar22 = DB_GetMaterialAtIndex(uVar26);
+    pMVar22 = DB_GetMaterialAtIndex(index);
     pMVar20 = rgp.overrideMaterial;
     if (pMVar22 == (Material *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -2084,14 +2088,14 @@ void __cdecl Material_Init(void)
     pMVar22->constantBufferIndex = pMVar20->constantBufferIndex;
     pMVar22->constantBufferTable = pMVar1;
     pMVar22->subMaterials = pMVar20->subMaterials;
-    rgp.physicalMaterialsForSort[(int)uVar26] = (ushort)uVar26;
-    rgp.physicalMaterialSortedIndex[(int)uVar26] = (ushort)uVar26;
-    lVar23 = (longlong)(int)uVar26;
+    rgp.physicalMaterialsForSort[(int)index] = (ushort)index;
+    rgp.physicalMaterialSortedIndex[(int)index] = (ushort)index;
+    lVar23 = (longlong)(int)index;
     Com_sprintf(name[lVar23],0x10,"mtl_ovrd_%d");
-    uVar26 = uVar26 + 1;
+    index = index + 1;
     pMVar22->name = name[lVar23];
     pMVar22->sortKey = '?';
-  } while (uVar26 < 0x800);
+  } while (index < 0x800);
   return;
 }
 
@@ -2133,11 +2137,11 @@ void __cdecl Material_FinishLoading(void)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl ValidMaterialCallback(XAssetHeader param_1,void *param_2)
+void __cdecl ValidMaterialCallback(XAssetHeader header,void *data)
 
 {
-  if (*(PhysicsLibrary **)((longlong)param_2 + 8) == param_1.physicsLibrary) {
-    *(undefined1 *)param_2 = 1;
+  if (*(PhysicsLibrary **)((longlong)data + 8) == header.physicsLibrary) {
+    *(undefined1 *)data = 1;
   }
   return;
 }
@@ -2172,31 +2176,31 @@ void __cdecl ValidMaterialCallback(XAssetHeader param_1,void *param_2)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-bool __cdecl IsValidMaterialHandle(Material *param_1)
+bool __cdecl IsValidMaterialHandle(Material *handle)
 
 {
   char local_18 [8];
   Material *local_10;
   
   local_18[0] = '\0';
-  local_10 = param_1;
+  local_10 = handle;
   DB_EnumXAssets(ASSET_TYPE_MATERIAL,ValidMaterialCallback,local_18,true);
-  if (param_1 == (Material *)0x0) {
+  if (handle == (Material *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material_inline.h",0x1c7,
                        ASSERT_TYPE_ASSERT,"(handle)","%s");
   }
-  if (param_1->name == (char *)0x0) {
+  if (handle->name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material_inline.h",0x1c8,
                        ASSERT_TYPE_ASSERT,"(handle->name)","%s");
   }
-  if (*param_1->name == '\0') {
+  if (*handle->name == '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material_inline.h",0x1c9,
                        ASSERT_TYPE_ASSERT,"(handle->name[0])","%s");
   }
-  if (((ulonglong)param_1 & 3) != 0) {
+  if (((ulonglong)handle & 3) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material.cpp",0x1258,
                        ASSERT_TYPE_ASSERT,
@@ -2208,7 +2212,7 @@ bool __cdecl IsValidMaterialHandle(Material *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material.cpp",0x1259,
                        ASSERT_TYPE_ASSERT,"(validMaterialContext.matchesAny)","%s");
   }
-  if ((param_1->name != (char *)0x0) && (*param_1->name != '\0')) {
+  if ((handle->name != (char *)0x0) && (*handle->name != '\0')) {
     return true;
   }
   return false;
@@ -2228,7 +2232,7 @@ bool __cdecl IsValidMaterialHandle(Material *param_1)
 
 void __cdecl
 Material_Process2DTextureCoordsForAtlasing
-          (Material *param_1,float *param_2,float *param_3,float *param_4,float *param_5)
+          (Material *material,float *s0,float *s1,float *t0,float *t1)
 
 {
   float *pfVar1;
@@ -2239,46 +2243,46 @@ Material_Process2DTextureCoordsForAtlasing
   float local_res18 [2];
   float local_res20 [2];
   
-  pfVar1 = param_5;
-  local_res10 = param_2;
-  if (param_2 == (float *)0x0) {
+  pfVar1 = t1;
+  local_res10 = s0;
+  if (s0 == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material.cpp",0x1264,
                        ASSERT_TYPE_ASSERT,"(s0)","%s");
   }
-  if (param_3 == (float *)0x0) {
+  if (s1 == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material.cpp",0x1265,
                        ASSERT_TYPE_ASSERT,"(s1)","%s");
   }
-  if (param_4 == (float *)0x0) {
+  if (t0 == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material.cpp",0x1266,
                        ASSERT_TYPE_ASSERT,"(t0)","%s");
   }
-  if (param_5 != (float *)0x0) {
-    if ((param_1 != (Material *)0x0) &&
-       ((param_1->textureAtlasColumnCount != '\x01' || (param_1->textureAtlasRowCount != '\x01'))))
-    {
+  if (t1 != (float *)0x0) {
+    if ((material != (Material *)0x0) &&
+       ((material->textureAtlasColumnCount != '\x01' || (material->textureAtlasRowCount != '\x01')))
+       ) {
       uVar2 = (r_atlasAnimFPS->current).unsignedInt;
       if (uVar2 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material.cpp",0x1270,
                            ASSERT_TYPE_ASSERT,"(fps > 0)","%s");
       }
-      if (param_1->textureAtlasColumnCount == '\0') {
+      if (material->textureAtlasColumnCount == '\0') {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material.cpp",0x1271,
                            ASSERT_TYPE_ASSERT,"(material->textureAtlasColumnCount > 0)","%s");
       }
-      if (param_1->textureAtlasRowCount == '\0') {
+      if (material->textureAtlasRowCount == '\0') {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material.cpp",0x1272,
                            ASSERT_TYPE_ASSERT,"(material->textureAtlasRowCount > 0)","%s");
       }
-      if (((param_1->textureAtlasColumnCount != 0) && (param_1->textureAtlasRowCount != 0)) &&
+      if (((material->textureAtlasColumnCount != 0) && (material->textureAtlasRowCount != 0)) &&
          (uVar2 != 0)) {
-        uVar3 = (uint)param_1->textureAtlasRowCount * (uint)param_1->textureAtlasColumnCount;
+        uVar3 = (uint)material->textureAtlasRowCount * (uint)material->textureAtlasColumnCount;
         if (uVar3 == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material.cpp",0x1285,
@@ -2293,11 +2297,12 @@ Material_Process2DTextureCoordsForAtlasing
                              "%s\n\tframe:%i  ms:%i  fps:%i  fc:%i  msTtP:%i  msSLB:%i\n");
         }
         TextureAtlas_GetCoords_ByIndex
-                  (uVar2,(uint)param_1->textureAtlasColumnCount,(uint)param_1->textureAtlasRowCount,
-                   local_res8,(float *)&param_5,local_res20,local_res18);
-        *local_res10 = param_5._0_4_ * *local_res10 + local_res8[0];
-        *param_3 = param_5._0_4_ * *param_3 + local_res8[0];
-        *param_4 = local_res18[0] * *param_4 + local_res20[0];
+                  (uVar2,(uint)material->textureAtlasColumnCount,
+                   (uint)material->textureAtlasRowCount,local_res8,(float *)&t1,local_res20,
+                   local_res18);
+        *local_res10 = t1._0_4_ * *local_res10 + local_res8[0];
+        *s1 = t1._0_4_ * *s1 + local_res8[0];
+        *t0 = local_res18[0] * *t0 + local_res20[0];
         *pfVar1 = local_res18[0] * *pfVar1 + local_res20[0];
       }
     }
@@ -2319,14 +2324,14 @@ Material_Process2DTextureCoordsForAtlasing
 
 void __cdecl
 Material_GetDefault2DTextureCoordsForAtlasing
-          (Material *param_1,float *param_2,float *param_3,float *param_4,float *param_5)
+          (Material *material,float *s0,float *s1,float *t0,float *t1)
 
 {
-  *param_2 = 0.0;
-  *param_3 = 1.0;
-  *param_4 = 0.0;
-  *param_5 = 1.0;
-  Material_Process2DTextureCoordsForAtlasing(param_1,param_2,param_3,param_4,param_5);
+  *s0 = 0.0;
+  *s1 = 1.0;
+  *t0 = 0.0;
+  *t1 = 1.0;
+  Material_Process2DTextureCoordsForAtlasing(material,s0,s1,t0,t1);
   return;
 }
 
@@ -2334,10 +2339,10 @@ Material_GetDefault2DTextureCoordsForAtlasing
 // 1422E3E80  Material_SetTextureAtlasTime  (gfx_d3d/r_material.cpp:4772)
 // global rg 152ad4f90 HighGlobal uint (4)
 
-void __cdecl Material_SetTextureAtlasTime(uint param_1)
+void __cdecl Material_SetTextureAtlasTime(uint ms)
 
 {
-  rg.textureAtlasTime = param_1;
+  rg.textureAtlasTime = ms;
   return;
 }
 
@@ -2371,12 +2376,12 @@ void __cdecl Material_SetTextureAtlasTime(uint param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-ComputeShader * __cdecl Material_RegisterComputeShader_FastFile(char *param_1)
+ComputeShader * __cdecl Material_RegisterComputeShader_FastFile(char *name)
 
 {
   XAssetHeader XVar1;
   
-  XVar1 = DB_FindXAssetHeader(ASSET_TYPE_COMPUTESHADER,param_1,1);
+  XVar1 = DB_FindXAssetHeader(ASSET_TYPE_COMPUTESHADER,name,1);
   return (ComputeShader *)XVar1.physicsLibrary;
 }
 
@@ -2410,12 +2415,12 @@ ComputeShader * __cdecl Material_RegisterComputeShader_FastFile(char *param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-ComputeShader * __cdecl Material_RegisterComputeShader(char *param_1)
+ComputeShader * __cdecl Material_RegisterComputeShader(char *name)
 
 {
   XAssetHeader XVar1;
   
-  XVar1 = DB_FindXAssetHeader(ASSET_TYPE_COMPUTESHADER,param_1,1);
+  XVar1 = DB_FindXAssetHeader(ASSET_TYPE_COMPUTESHADER,name,1);
   return (ComputeShader *)XVar1.physicsLibrary;
 }
 
@@ -2423,23 +2428,23 @@ ComputeShader * __cdecl Material_RegisterComputeShader(char *param_1)
 // 1422E2850  Material_GetGeometryTypeFromGeomeyryOverrideType  (gfx_d3d/r_material.cpp:4820)
 
 MaterialGeometryType __cdecl
-Material_GetGeometryTypeFromGeomeyryOverrideType(MaterialOverrideGeometryType param_1)
+Material_GetGeometryTypeFromGeomeyryOverrideType(MaterialOverrideGeometryType overrideGeometryType)
 
 {
-  if (MTL_OVERRIDE_GEOMETRY_TYPE_MODEL_SUBDIV_VERTCOL_SELFVIS < param_1) {
+  if (MTL_OVERRIDE_GEOMETRY_TYPE_MODEL_SUBDIV_VERTCOL_SELFVIS < overrideGeometryType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material.cpp",0x12d5,
                        ASSERT_TYPE_ASSERT,
                        "(overrideGeometryType < MTL_OVERRIDE_GEOMETRY_TYPE_COUNT)","%s");
   }
-  return s_materialOverrideGeometryTypes[param_1];
+  return s_materialOverrideGeometryTypes[overrideGeometryType];
 }
 
 
 // 1422E2800  Material_GetGeometryOverrideTypeFromGeometryType  (gfx_d3d/r_material.cpp:4828)
 
 MaterialOverrideGeometryType __cdecl
-Material_GetGeometryOverrideTypeFromGeometryType(MaterialGeometryType param_1)
+Material_GetGeometryOverrideTypeFromGeometryType(MaterialGeometryType geometryType)
 
 {
   MaterialOverrideGeometryType MVar1;
@@ -2448,7 +2453,7 @@ Material_GetGeometryOverrideTypeFromGeometryType(MaterialGeometryType param_1)
   MVar1 = MTL_OVERRIDE_GEOMETRY_TYPE_MODEL_SELFVIS;
   pMVar2 = s_materialOverrideGeometryTypes;
   do {
-    if (param_1 == *pMVar2) {
+    if (geometryType == *pMVar2) {
       return MVar1;
     }
     MVar1 = MVar1 + MTL_OVERRIDE_GEOMETRY_TYPE_MODEL_VERTCOL_SELFVIS;
@@ -2479,14 +2484,14 @@ Material_GetGeometryOverrideTypeFromGeometryType(MaterialGeometryType param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-Material * __cdecl Material_GetRefractionOverrideMaterial(Material *param_1)
+Material * __cdecl Material_GetRefractionOverrideMaterial(Material *baseMaterial)
 
 {
   uint uVar1;
   Material *pMVar2;
   MaterialGeometryType *pMVar3;
   
-  if (param_1 == (Material *)0x0) {
+  if (baseMaterial == (Material *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material.cpp",0x12ec,
                        ASSERT_TYPE_ASSERT,"(baseMaterial)","%s");
@@ -2494,7 +2499,7 @@ Material * __cdecl Material_GetRefractionOverrideMaterial(Material *param_1)
   pMVar3 = s_materialOverrideGeometryTypes;
   uVar1 = 0;
   do {
-    if (param_1->materialType == *pMVar3) goto LAB_1422e2a65;
+    if (baseMaterial->materialType == *pMVar3) goto LAB_1422e2a65;
     uVar1 = uVar1 + 1;
     pMVar3 = pMVar3 + 1;
   } while (uVar1 < 6);

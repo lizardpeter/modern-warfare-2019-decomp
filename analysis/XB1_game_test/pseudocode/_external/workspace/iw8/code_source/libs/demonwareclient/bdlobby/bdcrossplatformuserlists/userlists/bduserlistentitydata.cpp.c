@@ -15,11 +15,11 @@ bdUserListEntityData::bdUserListEntityData(bdUserListEntityData *this)
 // 1436F0590  bdUserListEntityData  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcrossplatformuserlists/userlists/bduserlistentitydata.cpp:21)
 
 bdUserListEntityData * __thiscall
-bdUserListEntityData::bdUserListEntityData(bdUserListEntityData *this,bdUserListEntityData *param_1)
+bdUserListEntityData::bdUserListEntityData(bdUserListEntityData *this,bdUserListEntityData *other)
 
 {
   bdCrossPlatformUserMetadata::bdCrossPlatformUserMetadata
-            ((bdCrossPlatformUserMetadata *)this,(bdCrossPlatformUserMetadata *)param_1);
+            ((bdCrossPlatformUserMetadata *)this,(bdCrossPlatformUserMetadata *)other);
   *(undefined ***)this = &_vftable_;
   return this;
 }

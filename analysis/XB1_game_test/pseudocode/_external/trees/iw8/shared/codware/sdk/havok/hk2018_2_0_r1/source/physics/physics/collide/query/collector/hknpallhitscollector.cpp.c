@@ -4,53 +4,52 @@
 
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
-void __thiscall
-hknpAllHitsCollector::addHit(hknpAllHitsCollector *this,hknpCollisionResult *param_1)
+void __thiscall hknpAllHitsCollector::addHit(hknpAllHitsCollector *this,hknpCollisionResult *hit)
 
 {
   ulong64 uVar1;
   ulong64 uVar2;
   ulong64 uVar3;
-  hkMemoryAllocator *phVar4;
-  ulong64 *puVar5;
-  uint uVar6;
+  hkMemoryAllocator *mem;
+  ulong64 *puVar4;
+  uint uVar5;
   
-  phVar4 = hkMemHeapAllocator();
-  uVar6 = (uint)(this->m_hits)._padding_;
-  if (uVar6 == (*(uint *)((longlong)&(this->m_hits)._padding_ + 4) & 0x3fffffff)) {
-    hkArrayUtil::_reserveMore(phVar4,&this->m_hits,0x70);
-    uVar6 = (uint)(this->m_hits)._padding_;
+  mem = hkMemHeapAllocator();
+  uVar5 = (uint)(this->m_hits)._padding_;
+  if (uVar5 == (*(uint *)((longlong)&(this->m_hits)._padding_ + 4) & 0x3fffffff)) {
+    hkArrayUtil::_reserveMore(mem,&this->m_hits,0x70);
+    uVar5 = (uint)(this->m_hits)._padding_;
   }
-  puVar5 = (ulong64 *)((longlong)(int)uVar6 * 0x70 + (this->m_hits)._padding_);
-  if (puVar5 != (ulong64 *)0x0) {
-    uVar1 = (param_1->m_position).m_quad.m128_u64[1];
-    uVar2 = (param_1->m_normal).m_quad.m128_u64[0];
-    uVar3 = (param_1->m_normal).m_quad.m128_u64[1];
-    *puVar5 = (param_1->m_position).m_quad.m128_u64[0];
-    puVar5[1] = uVar1;
-    puVar5[2] = uVar2;
-    puVar5[3] = uVar3;
-    uVar1 = *(ulong64 *)&param_1->m_queryBodyInfo;
-    uVar2 = *(ulong64 *)&(param_1->m_queryBodyInfo).m_levelOfDetail;
-    uVar3 = *(ulong64 *)&(param_1->m_queryBodyInfo).m_filterData;
-    puVar5[4] = *(ulong64 *)&param_1->m_fraction;
-    puVar5[5] = uVar1;
-    puVar5[6] = uVar2;
-    puVar5[7] = uVar3;
-    uVar1 = *(ulong64 *)&param_1->m_hitBodyInfo;
-    uVar2 = *(ulong64 *)&(param_1->m_hitBodyInfo).m_levelOfDetail;
-    uVar3 = *(ulong64 *)&(param_1->m_hitBodyInfo).m_filterData;
-    puVar5[8] = (param_1->m_queryBodyInfo).m_filterData.m_userData;
-    puVar5[9] = uVar1;
-    puVar5[10] = uVar2;
-    puVar5[0xb] = uVar3;
-    uVar1 = *(ulong64 *)&param_1->m_queryType;
-    puVar5[0xc] = (param_1->m_hitBodyInfo).m_filterData.m_userData;
-    puVar5[0xd] = uVar1;
-    uVar6 = (uint)(this->m_hits)._padding_;
+  puVar4 = (ulong64 *)((longlong)(int)uVar5 * 0x70 + (this->m_hits)._padding_);
+  if (puVar4 != (ulong64 *)0x0) {
+    uVar1 = (hit->m_position).m_quad.m128_u64[1];
+    uVar2 = (hit->m_normal).m_quad.m128_u64[0];
+    uVar3 = (hit->m_normal).m_quad.m128_u64[1];
+    *puVar4 = (hit->m_position).m_quad.m128_u64[0];
+    puVar4[1] = uVar1;
+    puVar4[2] = uVar2;
+    puVar4[3] = uVar3;
+    uVar1 = *(ulong64 *)&hit->m_queryBodyInfo;
+    uVar2 = *(ulong64 *)&(hit->m_queryBodyInfo).m_levelOfDetail;
+    uVar3 = *(ulong64 *)&(hit->m_queryBodyInfo).m_filterData;
+    puVar4[4] = *(ulong64 *)&hit->m_fraction;
+    puVar4[5] = uVar1;
+    puVar4[6] = uVar2;
+    puVar4[7] = uVar3;
+    uVar1 = *(ulong64 *)&hit->m_hitBodyInfo;
+    uVar2 = *(ulong64 *)&(hit->m_hitBodyInfo).m_levelOfDetail;
+    uVar3 = *(ulong64 *)&(hit->m_hitBodyInfo).m_filterData;
+    puVar4[8] = (hit->m_queryBodyInfo).m_filterData.m_userData;
+    puVar4[9] = uVar1;
+    puVar4[10] = uVar2;
+    puVar4[0xb] = uVar3;
+    uVar1 = *(ulong64 *)&hit->m_queryType;
+    puVar4[0xc] = (hit->m_hitBodyInfo).m_filterData.m_userData;
+    puVar4[0xd] = uVar1;
+    uVar5 = (uint)(this->m_hits)._padding_;
   }
-  *(uint *)&(this->m_hits)._padding_ = uVar6 + 1;
-  *(uint *)((longlong)&this->_padding_ + 4) = uVar6 + 1;
+  *(uint *)&(this->m_hits)._padding_ = uVar5 + 1;
+  *(uint *)((longlong)&this->_padding_ + 4) = uVar5 + 1;
   return;
 }
 
@@ -81,7 +80,7 @@ void __thiscall hknpAllHitsCollector::sortHits(hknpAllHitsCollector *this)
 
 void __cdecl
 hkAlgorithm::quickSortRecursive<hknpCollisionResult,hkAlgorithm::less<hknpCollisionResult>_>
-          (hknpCollisionResult *param_1,int param_2,int param_3,less<hknpCollisionResult> param_4)
+          (hknpCollisionResult *pArr,int d,int h,less<hknpCollisionResult> cmpLess)
 
 {
   float fVar1;
@@ -93,134 +92,134 @@ hkAlgorithm::quickSortRecursive<hknpCollisionResult,hkAlgorithm::less<hknpCollis
   undefined2 uVar8;
   undefined4 uVar9;
   undefined1 auVar4 [32];
-  int iVar10;
+  int d_00;
+  ulong64 uVar10;
   ulong64 uVar11;
   ulong64 uVar12;
   ulong64 uVar13;
   ulong64 uVar14;
   ulong64 uVar15;
-  ulong64 uVar16;
+  undefined4 uVar16;
   undefined4 uVar17;
-  undefined4 uVar18;
-  float *pfVar19;
+  float *pfVar18;
+  hknpCollisionResult *phVar19;
   hknpCollisionResult *phVar20;
-  hknpCollisionResult *phVar21;
-  uint uVar22;
+  uint uVar21;
+  ulonglong uVar22;
+  int h_00;
   ulonglong uVar23;
-  int iVar24;
-  ulonglong uVar25;
-  ulonglong uVar26;
+  ulonglong uVar24;
   uint uStack_2c;
   
-  uVar26 = (ulonglong)param_2;
-  uVar23 = uVar26;
+  uVar24 = (ulonglong)d;
+  uVar22 = uVar24;
   do {
-    iVar10 = (int)uVar23;
-    uVar23 = uVar23 & 0xffffffff;
-    fVar1 = param_1[(longlong)(iVar10 + param_3) >> 1].m_fraction;
-    uVar25 = (longlong)param_3;
-    iVar24 = param_3;
+    d_00 = (int)uVar22;
+    uVar22 = uVar22 & 0xffffffff;
+    fVar1 = pArr[(longlong)(d_00 + h) >> 1].m_fraction;
+    uVar23 = (longlong)h;
+    h_00 = h;
     do {
-      uVar22 = (uint)uVar23;
-      pfVar19 = &param_1[uVar26].m_fraction;
-      fVar2 = *pfVar19;
+      uVar21 = (uint)uVar22;
+      pfVar18 = &pArr[uVar24].m_fraction;
+      fVar2 = *pfVar18;
       while (fVar2 < fVar1) {
-        uVar22 = (int)uVar23 + 1;
-        uVar23 = (ulonglong)uVar22;
-        pfVar19 = pfVar19 + 0x1c;
-        uVar26 = uVar26 + 1;
-        fVar2 = *pfVar19;
+        uVar21 = (int)uVar22 + 1;
+        uVar22 = (ulonglong)uVar21;
+        pfVar18 = pfVar18 + 0x1c;
+        uVar24 = uVar24 + 1;
+        fVar2 = *pfVar18;
       }
-      pfVar19 = &param_1[uVar25].m_fraction;
-      fVar2 = *pfVar19;
+      pfVar18 = &pArr[uVar23].m_fraction;
+      fVar2 = *pfVar18;
       while (fVar1 < fVar2) {
-        iVar24 = iVar24 + -1;
-        pfVar19 = pfVar19 + -0x1c;
-        uVar25 = uVar25 - 1;
-        fVar2 = *pfVar19;
+        h_00 = h_00 + -1;
+        pfVar18 = pfVar18 + -0x1c;
+        uVar23 = uVar23 - 1;
+        fVar2 = *pfVar18;
       }
-      if ((longlong)uVar25 < (longlong)uVar26) break;
-      if (uVar25 != uVar26) {
-        phVar20 = param_1 + uVar25;
-        uVar3 = phVar20->m_fraction;
-        uVar5 = (phVar20->m_queryBodyInfo).m_bodyId;
-        uVar6 = (phVar20->m_queryBodyInfo).m_shapeKey;
-        uVar7 = (phVar20->m_queryBodyInfo).m_levelOfDetail;
-        uVar8 = (phVar20->m_queryBodyInfo).m_filterData.m_materialId;
-        uVar9 = (phVar20->m_queryBodyInfo).m_filterData.m_collisionFilterInfo;
-        auVar4 = *(undefined1 (*) [32])&(phVar20->m_queryBodyInfo).m_filterData.m_userData;
-        uVar12 = (phVar20->m_position).m_quad.m128_u64[0];
-        uVar13 = (phVar20->m_position).m_quad.m128_u64[1];
-        uVar14 = (phVar20->m_normal).m_quad.m128_u64[0];
-        uVar15 = (phVar20->m_normal).m_quad.m128_u64[1];
-        uVar16 = (phVar20->m_hitBodyInfo).m_filterData.m_userData;
-        uVar17 = phVar20->m_queryType;
-        uVar18 = phVar20->m_rayCastResult;
-        phVar21 = param_1 + uVar26;
-        uVar11 = (phVar21->m_position).m_quad.m128_u64[1];
-        (phVar20->m_position).m_quad.m128_u64[0] = (phVar21->m_position).m_quad.m128_u64[0];
-        (phVar20->m_position).m_quad.m128_u64[1] = uVar11;
-        uVar11 = (phVar21->m_normal).m_quad.m128_u64[1];
-        (phVar20->m_normal).m_quad.m128_u64[0] = (phVar21->m_normal).m_quad.m128_u64[0];
-        (phVar20->m_normal).m_quad.m128_u64[1] = uVar11;
-        phVar20->m_fraction = phVar21->m_fraction;
-        (phVar20->m_queryBodyInfo).m_bodyId.m_serialAndIndex =
-             (phVar21->m_queryBodyInfo).m_bodyId.m_serialAndIndex;
-        (phVar20->m_queryBodyInfo).m_shapeKey.m_value =
-             (phVar21->m_queryBodyInfo).m_shapeKey.m_value;
-        (phVar20->m_queryBodyInfo).m_levelOfDetail = (phVar21->m_queryBodyInfo).m_levelOfDetail;
-        (phVar20->m_queryBodyInfo).m_filterData.m_materialId =
-             (phVar21->m_queryBodyInfo).m_filterData.m_materialId;
-        (phVar20->m_queryBodyInfo).m_filterData.m_collisionFilterInfo =
-             (phVar21->m_queryBodyInfo).m_filterData.m_collisionFilterInfo;
-        (phVar20->m_queryBodyInfo).m_filterData.m_userData =
-             (phVar21->m_queryBodyInfo).m_filterData.m_userData;
-        (phVar20->m_hitBodyInfo).m_bodyId.m_serialAndIndex =
-             (phVar21->m_hitBodyInfo).m_bodyId.m_serialAndIndex;
-        (phVar20->m_hitBodyInfo).m_shapeKey.m_value = (phVar21->m_hitBodyInfo).m_shapeKey.m_value;
-        (phVar20->m_hitBodyInfo).m_levelOfDetail = (phVar21->m_hitBodyInfo).m_levelOfDetail;
-        (phVar20->m_hitBodyInfo).m_filterData.m_materialId =
-             (phVar21->m_hitBodyInfo).m_filterData.m_materialId;
-        (phVar20->m_hitBodyInfo).m_filterData.m_collisionFilterInfo =
-             (phVar21->m_hitBodyInfo).m_filterData.m_collisionFilterInfo;
-        (phVar20->m_hitBodyInfo).m_filterData.m_userData =
-             (phVar21->m_hitBodyInfo).m_filterData.m_userData;
-        phVar20->m_queryType = phVar21->m_queryType;
-        (phVar20->m_rayCastResult).m_value = (phVar21->m_rayCastResult).m_value;
-        phVar21->m_fraction = (float)uVar3;
-        (phVar21->m_position).m_quad.m128_u64[0] = uVar12;
-        (phVar21->m_position).m_quad.m128_u64[1] = uVar13;
-        (phVar21->m_normal).m_quad.m128_u64[0] = uVar14;
-        (phVar21->m_normal).m_quad.m128_u64[1] = uVar15;
-        (phVar21->m_queryBodyInfo).m_bodyId.m_serialAndIndex = uVar5;
-        (phVar21->m_queryBodyInfo).m_shapeKey.m_value = uVar6;
-        (phVar21->m_queryBodyInfo).m_levelOfDetail = uVar7;
-        (phVar21->m_queryBodyInfo).m_filterData.m_materialId = (hknpMaterialId)uVar8;
-        (phVar21->m_queryBodyInfo).m_filterData.m_userData = auVar4._0_8_;
-        (phVar21->m_queryBodyInfo).m_filterData.m_collisionFilterInfo = uVar9;
-        (phVar21->m_hitBodyInfo).m_bodyId.m_serialAndIndex = auVar4._8_4_;
-        (phVar21->m_hitBodyInfo).m_shapeKey.m_value = auVar4._12_4_;
-        (phVar21->m_hitBodyInfo).m_levelOfDetail = auVar4._16_4_;
-        (phVar21->m_hitBodyInfo).m_filterData.m_materialId = auVar4._24_2_;
-        (phVar21->m_hitBodyInfo).m_filterData.m_userData = uVar16;
-        (phVar21->m_hitBodyInfo).m_filterData.m_collisionFilterInfo = auVar4._28_4_;
-        phVar21->m_queryType = uVar17;
-        (phVar21->m_rayCastResult).m_value = uVar18;
+      if ((longlong)uVar23 < (longlong)uVar24) break;
+      if (uVar23 != uVar24) {
+        phVar19 = pArr + uVar23;
+        uVar3 = phVar19->m_fraction;
+        uVar5 = (phVar19->m_queryBodyInfo).m_bodyId;
+        uVar6 = (phVar19->m_queryBodyInfo).m_shapeKey;
+        uVar7 = (phVar19->m_queryBodyInfo).m_levelOfDetail;
+        uVar8 = (phVar19->m_queryBodyInfo).m_filterData.m_materialId;
+        uVar9 = (phVar19->m_queryBodyInfo).m_filterData.m_collisionFilterInfo;
+        auVar4 = *(undefined1 (*) [32])&(phVar19->m_queryBodyInfo).m_filterData.m_userData;
+        uVar11 = (phVar19->m_position).m_quad.m128_u64[0];
+        uVar12 = (phVar19->m_position).m_quad.m128_u64[1];
+        uVar13 = (phVar19->m_normal).m_quad.m128_u64[0];
+        uVar14 = (phVar19->m_normal).m_quad.m128_u64[1];
+        uVar15 = (phVar19->m_hitBodyInfo).m_filterData.m_userData;
+        uVar16 = phVar19->m_queryType;
+        uVar17 = phVar19->m_rayCastResult;
+        phVar20 = pArr + uVar24;
+        uVar10 = (phVar20->m_position).m_quad.m128_u64[1];
+        (phVar19->m_position).m_quad.m128_u64[0] = (phVar20->m_position).m_quad.m128_u64[0];
+        (phVar19->m_position).m_quad.m128_u64[1] = uVar10;
+        uVar10 = (phVar20->m_normal).m_quad.m128_u64[1];
+        (phVar19->m_normal).m_quad.m128_u64[0] = (phVar20->m_normal).m_quad.m128_u64[0];
+        (phVar19->m_normal).m_quad.m128_u64[1] = uVar10;
+        phVar19->m_fraction = phVar20->m_fraction;
+        (phVar19->m_queryBodyInfo).m_bodyId.m_serialAndIndex =
+             (phVar20->m_queryBodyInfo).m_bodyId.m_serialAndIndex;
+        (phVar19->m_queryBodyInfo).m_shapeKey.m_value =
+             (phVar20->m_queryBodyInfo).m_shapeKey.m_value;
+        (phVar19->m_queryBodyInfo).m_levelOfDetail = (phVar20->m_queryBodyInfo).m_levelOfDetail;
+        (phVar19->m_queryBodyInfo).m_filterData.m_materialId =
+             (phVar20->m_queryBodyInfo).m_filterData.m_materialId;
+        (phVar19->m_queryBodyInfo).m_filterData.m_collisionFilterInfo =
+             (phVar20->m_queryBodyInfo).m_filterData.m_collisionFilterInfo;
+        (phVar19->m_queryBodyInfo).m_filterData.m_userData =
+             (phVar20->m_queryBodyInfo).m_filterData.m_userData;
+        (phVar19->m_hitBodyInfo).m_bodyId.m_serialAndIndex =
+             (phVar20->m_hitBodyInfo).m_bodyId.m_serialAndIndex;
+        (phVar19->m_hitBodyInfo).m_shapeKey.m_value = (phVar20->m_hitBodyInfo).m_shapeKey.m_value;
+        (phVar19->m_hitBodyInfo).m_levelOfDetail = (phVar20->m_hitBodyInfo).m_levelOfDetail;
+        (phVar19->m_hitBodyInfo).m_filterData.m_materialId =
+             (phVar20->m_hitBodyInfo).m_filterData.m_materialId;
+        (phVar19->m_hitBodyInfo).m_filterData.m_collisionFilterInfo =
+             (phVar20->m_hitBodyInfo).m_filterData.m_collisionFilterInfo;
+        (phVar19->m_hitBodyInfo).m_filterData.m_userData =
+             (phVar20->m_hitBodyInfo).m_filterData.m_userData;
+        phVar19->m_queryType = phVar20->m_queryType;
+        (phVar19->m_rayCastResult).m_value = (phVar20->m_rayCastResult).m_value;
+        phVar20->m_fraction = (float)uVar3;
+        (phVar20->m_position).m_quad.m128_u64[0] = uVar11;
+        (phVar20->m_position).m_quad.m128_u64[1] = uVar12;
+        (phVar20->m_normal).m_quad.m128_u64[0] = uVar13;
+        (phVar20->m_normal).m_quad.m128_u64[1] = uVar14;
+        (phVar20->m_queryBodyInfo).m_bodyId.m_serialAndIndex = uVar5;
+        (phVar20->m_queryBodyInfo).m_shapeKey.m_value = uVar6;
+        (phVar20->m_queryBodyInfo).m_levelOfDetail = uVar7;
+        (phVar20->m_queryBodyInfo).m_filterData.m_materialId = (hknpMaterialId)uVar8;
+        (phVar20->m_queryBodyInfo).m_filterData.m_userData = auVar4._0_8_;
+        (phVar20->m_queryBodyInfo).m_filterData.m_collisionFilterInfo = uVar9;
+        (phVar20->m_hitBodyInfo).m_bodyId.m_serialAndIndex = auVar4._8_4_;
+        (phVar20->m_hitBodyInfo).m_shapeKey.m_value = auVar4._12_4_;
+        (phVar20->m_hitBodyInfo).m_levelOfDetail = auVar4._16_4_;
+        (phVar20->m_hitBodyInfo).m_filterData.m_materialId = auVar4._24_2_;
+        (phVar20->m_hitBodyInfo).m_filterData.m_userData = uVar15;
+        (phVar20->m_hitBodyInfo).m_filterData.m_collisionFilterInfo = auVar4._28_4_;
+        phVar20->m_queryType = uVar16;
+        (phVar20->m_rayCastResult).m_value = uVar17;
       }
-      iVar24 = iVar24 + -1;
-      uVar25 = uVar25 - 1;
-      uVar22 = uVar22 + 1;
-      uVar23 = (ulonglong)uVar22;
-      uVar26 = uVar26 + 1;
-    } while ((longlong)uVar26 <= (longlong)uVar25);
-    if (iVar10 < iVar24) {
+      h_00 = h_00 + -1;
+      uVar23 = uVar23 - 1;
+      uVar21 = uVar21 + 1;
+      uVar22 = (ulonglong)uVar21;
+      uVar24 = uVar24 + 1;
+    } while ((longlong)uVar24 <= (longlong)uVar23);
+    if (d_00 < h_00) {
       quickSortRecursive<hknpCollisionResult,hkAlgorithm::less<hknpCollisionResult>_>
-                (param_1,iVar10,iVar24,param_4);
+                (pArr,d_00,h_00,cmpLess);
     }
-    if (param_3 <= (int)uVar22) {
+    if (h <= (int)uVar21) {
       return;
     }
-    uVar23 = (ulonglong)uVar22;
+    uVar22 = (ulonglong)uVar21;
   } while( true );
 }
 

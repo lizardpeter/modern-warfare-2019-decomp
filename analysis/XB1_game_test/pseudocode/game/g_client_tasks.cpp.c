@@ -16,10 +16,10 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 140A2DC00  Init  (game/g_client_tasks.cpp:42)
 
-void __thiscall GClientTaskQueue::Init(GClientTaskQueue *this,int param_1)
+void __thiscall GClientTaskQueue::Init(GClientTaskQueue *this,int clientNum)
 
 {
-  this->m_clientNum = param_1;
+  this->m_clientNum = clientNum;
   this->m_taskBufHead = 0;
   this->m_taskBufTail = 0;
   this->m_paramNextSize = 0;
@@ -32,28 +32,28 @@ void __thiscall GClientTaskQueue::Init(GClientTaskQueue *this,int param_1)
 // 140A2C290  AllocateParameter  (game/g_client_tasks.cpp:58)
 
 bool __thiscall
-GClientTaskQueue::AllocateParameter(GClientTaskQueue *this,uint param_1,uint param_2,void **param_3)
+GClientTaskQueue::AllocateParameter(GClientTaskQueue *this,uint size,uint align,void **outParameter)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (param_1 == 0) {
+  if (size == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_client_tasks.cpp",0x3b,
                        ASSERT_TYPE_ASSERT,"( size > 0 )","%s");
   }
-  if (param_2 == 0) {
+  if (align == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_client_tasks.cpp",0x3c,
                        ASSERT_TYPE_ASSERT,"( align > 0 )","%s");
   }
-  if (param_3 == (void **)0x0) {
+  if (outParameter == (void **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_client_tasks.cpp",0x3d,
                        ASSERT_TYPE_ASSERT,"( outParameter != nullptr )","%s");
   }
-  if (param_2 < 9) {
+  if (align < 9) {
     if (this->m_taskBufHead != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_client_tasks.cpp",0x3f,
@@ -61,10 +61,10 @@ GClientTaskQueue::AllocateParameter(GClientTaskQueue *this,uint param_1,uint par
                          "m_taskBufHead == 0\n\t%i, %i");
     }
     if (this->m_taskBufTail < 0x1141) {
-      uVar2 = AlignUp<unsigned_int>(this->m_taskBufTail,(ulonglong)param_2);
-      uVar1 = uVar2 + param_1;
+      uVar2 = AlignUp<unsigned_int>(this->m_taskBufTail,(ulonglong)align);
+      uVar1 = uVar2 + size;
       if (uVar1 < 0x1141) {
-        *param_3 = this->m_taskBuffer + uVar2;
+        *outParameter = this->m_taskBuffer + uVar2;
         this->m_taskBufTail = uVar1;
       }
       return uVar1 < 0x1141;
@@ -84,24 +84,24 @@ GClientTaskQueue::AllocateParameter(GClientTaskQueue *this,uint param_1,uint par
 // 140A2D5F0  GetParameterInternal  (game/g_client_tasks.cpp:82)
 
 void * __thiscall
-GClientTaskQueue::GetParameterInternal(GClientTaskQueue *this,uint param_1,uint param_2)
+GClientTaskQueue::GetParameterInternal(GClientTaskQueue *this,uint size,uint align)
 
 {
-  ulonglong uVar1;
-  uint uVar2;
+  ulonglong align_00;
+  uint uVar1;
   
-  uVar1 = (ulonglong)param_2;
-  if (param_1 == 0) {
+  align_00 = (ulonglong)align;
+  if (size == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_client_tasks.cpp",0x53,
                        ASSERT_TYPE_ASSERT,"( size > 0 )","%s");
   }
-  if (param_2 == 0) {
+  if (align == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_client_tasks.cpp",0x54,
                        ASSERT_TYPE_ASSERT,"( align > 0 )","%s");
   }
-  if (8 < param_2) {
+  if (8 < align) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_client_tasks.cpp",0x55,
                        ASSERT_TYPE_ASSERT,"( align ) <= ( G_CLIENT_TASK_QUEUE_ALIGN )",
@@ -119,13 +119,13 @@ GClientTaskQueue::GetParameterInternal(GClientTaskQueue *this,uint param_1,uint 
                        ASSERT_TYPE_ASSERT,"( m_taskBufHead ) <= ( m_taskBufTail )",
                        "m_taskBufHead not in [0, m_taskBufTail]\n\t%u not in [0, %u]");
   }
-  if (0xffff < param_1) {
+  if (0xffff < size) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                        ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
   }
-  if (this->m_paramNextSize != (ushort)param_1) {
-    if (0xffff < param_1) {
+  if (this->m_paramNextSize != (ushort)size) {
+    if (0xffff < size) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                          ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
@@ -135,13 +135,13 @@ GClientTaskQueue::GetParameterInternal(GClientTaskQueue *this,uint param_1,uint 
                        ASSERT_TYPE_ASSERT,"( m_paramNextSize ) == ( truncate_cast<ushort>( size ) )"
                        ,"m_paramNextSize == truncate_cast<ushort>( size )\n\t%i, %i");
   }
-  if (0xffff < param_2) {
+  if (0xffff < align) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                        ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
   }
-  if (this->m_paramNextAlign != (ushort)param_2) {
-    if (0xffff < param_2) {
+  if (this->m_paramNextAlign != (ushort)align) {
+    if (0xffff < align) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                          ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
@@ -152,23 +152,23 @@ GClientTaskQueue::GetParameterInternal(GClientTaskQueue *this,uint param_1,uint 
                        "( m_paramNextAlign ) == ( truncate_cast<ushort>( align ) )",
                        "m_paramNextAlign == truncate_cast<ushort>( align )\n\t%i, %i");
   }
-  uVar2 = AlignUp<unsigned_int>(this->m_taskBufHead,uVar1);
-  if (this->m_taskBufTail < uVar2 + param_1) {
+  uVar1 = AlignUp<unsigned_int>(this->m_taskBufHead,align_00);
+  if (this->m_taskBufTail < uVar1 + size) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_client_tasks.cpp",0x5d,
                        ASSERT_TYPE_ASSERT,"( paramOffset + size ) <= ( m_taskBufTail )",
                        "paramOffset + size not in [0, m_taskBufTail]\n\t%u not in [0, %u]");
   }
-  if ((param_2 != 0) && ((uVar1 & uVar1 - 1) == 0)) {
-    if (((ulonglong)(this->m_taskBuffer + uVar2) & uVar1 - 1) != 0) {
+  if ((align != 0) && ((align_00 & align_00 - 1) == 0)) {
+    if (((ulonglong)(this->m_taskBuffer + uVar1) & align_00 - 1) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_client_tasks.cpp",0x5e,
                          ASSERT_TYPE_ASSERT,
                          "( IsAligned( reinterpret_cast<uintptr_t>(&m_taskBuffer[paramOffset]), align ) )"
                          ,"%s");
     }
-    this->m_taskBufHead = uVar2 + param_1;
-    return this->m_taskBuffer + uVar2;
+    this->m_taskBufHead = uVar1 + size;
+    return this->m_taskBuffer + uVar1;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.h",0x29e,
@@ -422,8 +422,9 @@ void __thiscall GClientTaskQueue::ExecuteTasks(GClientTaskQueue *this)
 
 bool __thiscall
 GClientTaskQueue::AddTaskInternal
-          (GClientTaskQueue *this,_func___cdecl_void_gentity_s_ptr_GClientTaskQueue_ptr *param_1,
-          void *param_2,uint param_3,uint param_4,char *param_5)
+          (GClientTaskQueue *this,
+          _func___cdecl_void_gentity_s_ptr_GClientTaskQueue_ptr *taskCallback,void *taskData,
+          uint taskDataSize,uint taskDataAlign,char *debugTaskName)
 
 {
   uint uVar1;
@@ -435,12 +436,12 @@ GClientTaskQueue::AddTaskInternal
   uchar *puVar6;
   void *local_res8;
   
-  if (param_1 == (_func___cdecl_void_gentity_s_ptr_GClientTaskQueue_ptr *)0x0) {
+  if (taskCallback == (_func___cdecl_void_gentity_s_ptr_GClientTaskQueue_ptr *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_client_tasks.cpp",0xb8,
                        ASSERT_TYPE_ASSERT,"( taskCallback )","%s");
   }
-  if ((param_3 == 0) && (param_2 != (void *)0x0)) {
+  if ((taskDataSize == 0) && (taskData != (void *)0x0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_client_tasks.cpp",0xb9,
                        ASSERT_TYPE_ASSERT,"( (taskDataSize > 0) || (taskData == nullptr) )","%s");
@@ -465,16 +466,17 @@ GClientTaskQueue::AddTaskInternal
       puVar6 = this->m_taskBuffer + uVar5;
       this->m_taskBufTail = uVar5 + 0x18;
       _Dst = (void *)0x0;
-      if ((param_3 == 0) ||
-         (bVar3 = AllocateParameter(this,param_3,param_4,&local_res8), _Dst = local_res8, bVar3)) {
-        *(_func___cdecl_void_gentity_s_ptr_GClientTaskQueue_ptr **)puVar6 = param_1;
-        *(char **)(puVar6 + 8) = param_5;
-        uVar4 = truncate_cast<unsigned_short,unsigned_int>(param_3);
+      if ((taskDataSize == 0) ||
+         (bVar3 = AllocateParameter(this,taskDataSize,taskDataAlign,&local_res8), _Dst = local_res8,
+         bVar3)) {
+        *(_func___cdecl_void_gentity_s_ptr_GClientTaskQueue_ptr **)puVar6 = taskCallback;
+        *(char **)(puVar6 + 8) = debugTaskName;
+        uVar4 = truncate_cast<unsigned_short,unsigned_int>(taskDataSize);
         *(ushort *)(puVar6 + 0x10) = uVar4;
-        uVar4 = truncate_cast<unsigned_short,unsigned_int>(param_4);
+        uVar4 = truncate_cast<unsigned_short,unsigned_int>(taskDataAlign);
         *(ushort *)(puVar6 + 0x12) = uVar4;
-        if (param_3 != 0) {
-          memcpy(_Dst,param_2,(ulonglong)param_3);
+        if (taskDataSize != 0) {
+          memcpy(_Dst,taskData,(ulonglong)taskDataSize);
         }
         return true;
       }
@@ -569,10 +571,10 @@ GClientTaskQueue::GetParameter<GClientTaskHeader>(GClientTaskQueue *this)
 
 // 140A2DE30  ValidateOwnerNum  (game/g_client_tasks.cpp:255)
 
-bool __thiscall GClientTaskQueue::ValidateOwnerNum(GClientTaskQueue *this,int param_1)
+bool __thiscall GClientTaskQueue::ValidateOwnerNum(GClientTaskQueue *this,int owner)
 
 {
-  return param_1 == this->m_clientNum;
+  return owner == this->m_clientNum;
 }
 
 
@@ -594,7 +596,7 @@ bool __thiscall GClientTaskQueue::ValidateOwnerNum(GClientTaskQueue *this,int pa
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __thiscall GClientTaskQueue::ValidateOwner(GClientTaskQueue *this,gentity_s *param_1)
+bool __thiscall GClientTaskQueue::ValidateOwner(GClientTaskQueue *this,gentity_s *owner)
 
 {
   longlong lVar1;
@@ -604,7 +606,7 @@ bool __thiscall GClientTaskQueue::ValidateOwner(GClientTaskQueue *this,gentity_s
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xc4,
                        ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
   }
-  lVar1 = ((longlong)param_1 - (longlong)g_entities) / 0x5b0;
+  lVar1 = ((longlong)owner - (longlong)g_entities) / 0x5b0;
   if (0x7ff < (uint)lVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",199,
@@ -646,10 +648,10 @@ void __cdecl GClientTaskQueue::ClearHighWatermark(void)
 // 140A2D5D0  GetHighWatermark  (game/g_client_tasks.cpp:292)
 // global ms_taskBufHighWatermark 14916a630 HighGlobal uint (4)
 
-void __cdecl GClientTaskQueue::GetHighWatermark(uint *param_1)
+void __cdecl GClientTaskQueue::GetHighWatermark(uint *outBufferWatermarmark)
 
 {
-  *param_1 = ms_taskBufHighWatermark;
+  *outBufferWatermarmark = ms_taskBufHighWatermark;
   return;
 }
 
@@ -670,17 +672,18 @@ void __thiscall GClientTaskQueue::UpdateHighWaterMark(GClientTaskQueue *this)
 
 // 140A2D5E0  GetMemorySize  (game/g_client_tasks.cpp:314)
 
-uint __cdecl GClienThinkTaskManager::GetMemorySize(uint param_1)
+uint __cdecl GClienThinkTaskManager::GetMemorySize(uint maxClients)
 
 {
-  return param_1 * 0x6816;
+  return maxClients * 0x6816;
 }
 
 
 // 140A2BF40  AllocateMemory  (game/g_client_tasks.cpp:326)
 
 void __thiscall
-GClienThinkTaskManager::AllocateMemory(GClienThinkTaskManager *this,HunkUser *param_1,uint param_2)
+GClienThinkTaskManager::AllocateMemory
+          (GClienThinkTaskManager *this,HunkUser *hunkUser,uint maxClients)
 
 {
   GClientTaskQueue *pGVar1;
@@ -693,7 +696,7 @@ GClienThinkTaskManager::AllocateMemory(GClienThinkTaskManager *this,HunkUser *pa
   uint uVar8;
   ulonglong uVar9;
   
-  if (param_1 == (HunkUser *)0x0) {
+  if (hunkUser == (HunkUser *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_client_tasks.cpp",0x147,
                        ASSERT_TYPE_ASSERT,"( hunkUser )","%s");
@@ -710,21 +713,23 @@ GClienThinkTaskManager::AllocateMemory(GClienThinkTaskManager *this,HunkUser *pa
   }
   if (this->m_taskQueueNextIndex == (ushort *)0x0) {
     pGVar1 = Mem_HunkUser_AllocInternal
-                       (param_1,(ulonglong)(param_2 * 6) * 0x1150,8,
+                       (hunkUser,(ulonglong)(maxClients * 6) * 0x1150,8,
                         "GClienThinkTaskManager::AllocateMemory");
     this->m_taskQueues = pGVar1;
     pPVar2 = Mem_HunkUser_AllocInternal
-                       (param_1,(ulonglong)(param_2 * 6) * 8,8,
+                       (hunkUser,(ulonglong)(maxClients * 6) * 8,8,
                         "GClienThinkTaskManager::AllocateMemory");
     this->m_executePriorityList = pPVar2;
     puVar3 = Mem_HunkUser_AllocInternal
-                       (param_1,(ulonglong)param_2 * 2,8,"GClienThinkTaskManager::AllocateMemory");
+                       (hunkUser,(ulonglong)maxClients * 2,8,
+                        "GClienThinkTaskManager::AllocateMemory");
     this->m_taskQueueNextIndex = puVar3;
     puVar4 = Mem_HunkUser_AllocInternal
-                       (param_1,(ulonglong)param_2 * 4,8,"GClienThinkTaskManager::AllocateMemory");
+                       (hunkUser,(ulonglong)maxClients * 4,8,
+                        "GClienThinkTaskManager::AllocateMemory");
     uVar9 = 0;
     this->m_taskFlags = puVar4;
-    this->m_allocatedClientCount = param_2;
+    this->m_allocatedClientCount = maxClients;
     this->m_executePriorityCount = 0;
     uVar8 = 0;
     uVar6 = uVar9;
@@ -785,24 +790,25 @@ void __thiscall GClienThinkTaskManager::FreeMemory(GClienThinkTaskManager *this)
 // 140A2DB20  GetTaskQueueAtIndex  (game/g_client_tasks.cpp:369)
 
 GClientTaskQueue * __thiscall
-GClienThinkTaskManager::GetTaskQueueAtIndex(GClienThinkTaskManager *this,int param_1,uint param_2)
+GClienThinkTaskManager::GetTaskQueueAtIndex
+          (GClienThinkTaskManager *this,int clientNum,uint taskIndex)
 
 {
-  if (this->m_allocatedClientCount <= (uint)param_1) {
+  if (this->m_allocatedClientCount <= (uint)clientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_client_tasks.cpp",0x172,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( clientNum ) < (unsigned)( m_allocatedClientCount )",
                        "clientNum doesn\'t index m_allocatedClientCount\n\t%i not in [0, %i)");
   }
-  if (5 < param_2) {
+  if (5 < taskIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_client_tasks.cpp",0x173,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( taskIndex ) < (unsigned)( GCLIENT_TASKS_QUEUE_COUNT )",
                        "taskIndex doesn\'t index GCLIENT_TASKS_QUEUE_COUNT\n\t%i not in [0, %i)");
   }
-  return this->m_taskQueues + (param_2 + param_1 * 6);
+  return this->m_taskQueues + (taskIndex + clientNum * 6);
 }
 
 
@@ -810,38 +816,38 @@ GClienThinkTaskManager::GetTaskQueueAtIndex(GClienThinkTaskManager *this,int par
 
 bool __thiscall
 GClienThinkTaskManager::AllocateTaskQueue
-          (GClienThinkTaskManager *this,int param_1,GClientTaskQueue **param_2)
+          (GClienThinkTaskManager *this,int clientNum,GClientTaskQueue **outTaskQueue)
 
 {
   uint uVar1;
   PriorityListIem *pPVar2;
   bool bVar3;
   ushort uVar4;
-  GClientTaskQueue *pGVar5;
+  GClientTaskQueue *mem;
   
-  if (param_2 == (GClientTaskQueue **)0x0) {
+  if (outTaskQueue == (GClientTaskQueue **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_client_tasks.cpp",0x17d,
                        ASSERT_TYPE_ASSERT,"( outTaskQueue )","%s");
   }
-  if (this->m_allocatedClientCount <= (uint)param_1) {
+  if (this->m_allocatedClientCount <= (uint)clientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_client_tasks.cpp",0x17e,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( clientNum ) < (unsigned)( m_allocatedClientCount )",
                        "clientNum doesn\'t index m_allocatedClientCount\n\t%i not in [0, %i)");
   }
-  uVar4 = this->m_taskQueueNextIndex[param_1];
+  uVar4 = this->m_taskQueueNextIndex[clientNum];
   if (uVar4 < 6) {
-    pGVar5 = GetTaskQueueAtIndex(this,param_1,(uint)uVar4);
-    pGVar5->m_clientNum = param_1;
-    pGVar5->m_taskBufHead = 0;
-    pGVar5->m_taskBufTail = 0;
-    pGVar5->m_paramNextSize = 0;
-    pGVar5->m_paramNextAlign = 0;
-    DebugWipe(pGVar5,0x1140);
-    *param_2 = pGVar5;
-    this->m_taskQueueNextIndex[param_1] = this->m_taskQueueNextIndex[param_1] + 1;
+    mem = GetTaskQueueAtIndex(this,clientNum,(uint)uVar4);
+    mem->m_clientNum = clientNum;
+    mem->m_taskBufHead = 0;
+    mem->m_taskBufTail = 0;
+    mem->m_paramNextSize = 0;
+    mem->m_paramNextAlign = 0;
+    DebugWipe(mem,0x1140);
+    *outTaskQueue = mem;
+    this->m_taskQueueNextIndex[clientNum] = this->m_taskQueueNextIndex[clientNum] + 1;
     if (((ulonglong)this & 3) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h",
@@ -862,7 +868,7 @@ GClienThinkTaskManager::AllocateTaskQueue
                         );
     }
     pPVar2 = this->m_executePriorityList;
-    pPVar2[uVar1].clientNum = param_1;
+    pPVar2[uVar1].clientNum = clientNum;
     uVar4 = truncate_cast<unsigned_short,unsigned_int>((uint)uVar4);
     pPVar2[uVar1].index = uVar4;
     bVar3 = true;
@@ -1024,11 +1030,11 @@ void __thiscall GClienThinkTaskManager::ClearTaskFlags(GClienThinkTaskManager *t
 
 // 140A2B940  AlignUp<unsigned_int>  (universal/com_math.h:676)
 
-uint __cdecl AlignUp<unsigned_int>(uint param_1,ulong64 param_2)
+uint __cdecl AlignUp<unsigned_int>(uint value,ulong64 align)
 
 {
-  if ((param_2 != 0) && ((param_2 & param_2 - 1) == 0)) {
-    return (int)param_2 + -1 + param_1 & ~(uint)(param_2 - 1);
+  if ((align != 0) && ((align & align - 1) == 0)) {
+    return (int)align + -1 + value & ~(uint)(align - 1);
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.h",0x2a7,

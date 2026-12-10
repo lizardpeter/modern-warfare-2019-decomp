@@ -50,17 +50,17 @@ void __cdecl G_PhysicsVolume_Init(void)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_PhysicsVolume_Init(LocalClientNum_t param_1)
+void __cdecl CG_PhysicsVolume_Init(LocalClientNum_t localClientNum)
 
 {
-  if (s_cgPhysicsVolumeInitialized[(int)param_1] != false) {
+  if (s_cgPhysicsVolumeInitialized[(int)localClientNum] != false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x5a,ASSERT_TYPE_ASSERT,"(!s_cgPhysicsVolumeInitialized[localClientNum])",
                        "%s");
   }
-  memset(s_physicsVolumeClientRuntimeData + (int)param_1,0,0x200);
-  s_cgPhysicsVolumeInitialized[(int)param_1] = true;
+  memset(s_physicsVolumeClientRuntimeData + (int)localClientNum,0,0x200);
+  s_cgPhysicsVolumeInitialized[(int)localClientNum] = true;
   return;
 }
 
@@ -110,14 +110,14 @@ void __cdecl G_PhysicsVolume_Shutdown(void)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_PhysicsVolume_Shutdown(LocalClientNum_t param_1)
+void __cdecl CG_PhysicsVolume_Shutdown(LocalClientNum_t localClientNum)
 
 {
   int *piVar1;
   ulonglong uVar2;
   longlong lVar3;
   
-  uVar2 = (ulonglong)(int)param_1;
+  uVar2 = (ulonglong)(int)localClientNum;
   if (s_cgPhysicsVolumeInitialized[uVar2] == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
@@ -174,10 +174,10 @@ bool __cdecl G_PhysicsVolume_IsInitialized(void)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl CG_PhysicsVolume_IsInitialized(LocalClientNum_t param_1)
+bool __cdecl CG_PhysicsVolume_IsInitialized(LocalClientNum_t localClientNum)
 
 {
-  return s_cgPhysicsVolumeInitialized[(int)param_1];
+  return s_cgPhysicsVolumeInitialized[(int)localClientNum];
 }
 
 
@@ -213,7 +213,7 @@ bool __cdecl CG_PhysicsVolume_IsInitialized(LocalClientNum_t param_1)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl G_Spawn_physicsvolume(gentity_s *param_1)
+void __cdecl G_Spawn_physicsvolume(gentity_s *ent)
 
 {
   byte bVar1;
@@ -234,9 +234,9 @@ void __cdecl G_Spawn_physicsvolume(gentity_s *param_1)
                        ,0x9e,ASSERT_TYPE_ASSERT,"( s_gPhysicsVolumeInitialized )","%s");
   }
   uVar4 = 0;
-  (param_1->s).eType = ET_PHYSICS_VOLUME;
+  (ent->s).eType = ET_PHYSICS_VOLUME;
   iVar7 = 0;
-  (param_1->flags).m_flags[0] = (param_1->flags).m_flags[0] | 0x200;
+  (ent->flags).m_flags[0] = (ent->flags).m_flags[0] | 0x200;
   iVar10 = -1;
   if (0 < level.spawnVar.numSpawnVars) {
     ppcVar11 = level.spawnVar.spawnVars[0] + 1;
@@ -324,9 +324,9 @@ LAB_140f22317:
   goto LAB_140f2224c;
 code_r0x000140f22337:
   if (iVar10 != -1) {
-    (param_1->s).staticState.mover.moverFlags = iVar10;
-    (param_1->s).lerp.u.primaryLight.packedColorRG = uVar4 | 4;
-    SV_LinkEntity(param_1);
+    (ent->s).staticState.mover.moverFlags = iVar10;
+    (ent->s).lerp.u.primaryLight.packedColorRG = uVar4 | 4;
+    SV_LinkEntity(ent);
     return;
   }
   goto LAB_140f22358;
@@ -351,7 +351,7 @@ code_r0x000140f22337:
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl G_Create_physicsvolume(gentity_s *param_1,vec3_t *param_2,float param_3,float param_4)
+void __cdecl G_Create_physicsvolume(gentity_s *ent,vec3_t *origin,float radius,float height)
 
 {
   if (!s_gPhysicsVolumeInitialized) {
@@ -360,22 +360,22 @@ void __cdecl G_Create_physicsvolume(gentity_s *param_1,vec3_t *param_2,float par
                        ,0xd2,ASSERT_TYPE_ASSERT,"( s_gPhysicsVolumeInitialized )","%s");
   }
   Sys_ProfBeginNamedEvent(0xffff0000,"G_Create_physicsvolume");
-  (param_1->s).eType = ET_PHYSICS_VOLUME;
-  (param_1->flags).m_flags[0] = (param_1->flags).m_flags[0] | 0x200;
-  (param_1->s).lerp.u.anonymous.data[0] = 0;
-  G_SetOrigin(param_1,param_2,true,true);
-  if (32767.0 <= param_4) {
+  (ent->s).eType = ET_PHYSICS_VOLUME;
+  (ent->flags).m_flags[0] = (ent->flags).m_flags[0] | 0x200;
+  (ent->s).lerp.u.anonymous.data[0] = 0;
+  G_SetOrigin(ent,origin,true,true);
+  if (32767.0 <= height) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0xdf,ASSERT_TYPE_ASSERT,"( height < 0x7FFF )","%s");
   }
-  if (65535.0 <= param_3) {
+  if (65535.0 <= radius) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0xe2,ASSERT_TYPE_ASSERT,"( radius < 0xFFFF )","%s");
   }
-  (param_1->s).staticState.turret.xmodel = (int)param_3 | (int)param_4 << 0x10;
-  SV_LinkEntity(param_1);
+  (ent->s).staticState.turret.xmodel = (int)radius | (int)height << 0x10;
+  SV_LinkEntity(ent);
   Sys_ProfEndNamedEvent();
   return;
 }
@@ -389,7 +389,7 @@ void __cdecl G_Create_physicsvolume(gentity_s *param_1,vec3_t *param_2,float par
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl CG_PhysicsVolume_Reset(LocalClientNum_t param_1,centity_t *param_2)
+void __cdecl CG_PhysicsVolume_Reset(LocalClientNum_t localClientNum,centity_t *entity)
 
 {
   return;
@@ -404,7 +404,7 @@ void __cdecl CG_PhysicsVolume_Reset(LocalClientNum_t param_1,centity_t *param_2)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_PhysicsVolume_Destroy(LocalClientNum_t param_1,centity_t *param_2)
+void __cdecl CG_PhysicsVolume_Destroy(LocalClientNum_t localClientNum,centity_t *entity)
 
 {
   return;
@@ -433,33 +433,34 @@ void __cdecl CG_PhysicsVolume_Destroy(LocalClientNum_t param_1,centity_t *param_
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __cdecl
-G_PhysicsVolume_TriggerEvent(Physics_WorldId param_1,int param_2,uint param_3,bool param_4)
+G_PhysicsVolume_TriggerEvent
+          (Physics_WorldId worldId,int triggerEntNum,uint triggeringBody,bool enter)
 
 {
   uint uVar1;
   bool bVar2;
-  gentity_s *pgVar3;
+  gentity_s *entity;
   
   if (!s_gPhysicsVolumeInitialized) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0xff,ASSERT_TYPE_ASSERT,"( s_gPhysicsVolumeInitialized )","%s");
   }
-  if (0x7ff < (uint)param_2) {
+  if (0x7ff < (uint)triggerEntNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x102,ASSERT_TYPE_ASSERT,
                        "( triggerEntNum >= 0 && triggerEntNum < ( 2048 ) )","%s");
   }
-  pgVar3 = g_entities + param_2;
-  bVar2 = G_PhysicsVolume_IsEnabled(pgVar3);
+  entity = g_entities + triggerEntNum;
+  bVar2 = G_PhysicsVolume_IsEnabled(entity);
   if (!bVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x106,ASSERT_TYPE_ASSERT,"( G_PhysicsVolume_IsEnabled( triggerEntity ) )",
                        "%s");
   }
-  uVar1 = (pgVar3->c).coverWall.coverIdx;
+  uVar1 = (entity->c).coverWall.coverIdx;
   if (0x1f < uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
@@ -472,17 +473,17 @@ G_PhysicsVolume_TriggerEvent(Physics_WorldId param_1,int param_2,uint param_3,bo
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x10c,ASSERT_TYPE_ASSERT,"( runtimeData->inUse )","%s");
   }
-  if (s_physicsVolumeServerRuntimeData[(int)uVar1].entityNum != param_2) {
+  if (s_physicsVolumeServerRuntimeData[(int)uVar1].entityNum != triggerEntNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x10d,ASSERT_TYPE_ASSERT,"( runtimeData->entityNum == triggerEntNum )","%s")
     ;
   }
-  if (param_4) {
-    PhysicsBodyIdVector_Add(s_physicsVolumeServerRuntimeData[(int)uVar1].bodyIds,param_3);
+  if (enter) {
+    PhysicsBodyIdVector_Add(s_physicsVolumeServerRuntimeData[(int)uVar1].bodyIds,triggeringBody);
   }
   else {
-    PhysicsBodyIdVector_Remove(s_physicsVolumeServerRuntimeData[(int)uVar1].bodyIds,param_3);
+    PhysicsBodyIdVector_Remove(s_physicsVolumeServerRuntimeData[(int)uVar1].bodyIds,triggeringBody);
   }
   return;
 }
@@ -498,78 +499,80 @@ G_PhysicsVolume_TriggerEvent(Physics_WorldId param_1,int param_2,uint param_3,bo
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __cdecl
-CG_PhysicsVolume_TriggerEvent(Physics_WorldId param_1,int param_2,uint param_3,bool param_4)
+CG_PhysicsVolume_TriggerEvent
+          (Physics_WorldId worldId,int triggerEntNum,uint triggeringBody,bool enter)
 
 {
-  centity_t *pcVar1;
-  uint uVar2;
-  hkArray<unsigned_int,hkContainerHeapAllocator> *phVar3;
-  bool bVar4;
-  LocalClientNum_t LVar5;
-  CgEntitySystem *pCVar6;
+  centity_t *entity;
+  uint uVar1;
+  hkArray<unsigned_int,hkContainerHeapAllocator> *vector;
+  bool bVar2;
+  LocalClientNum_t localClientNum;
+  CgEntitySystem *pCVar3;
   
-  LVar5 = Physics_GetLocalClientForWorld(param_1);
-  if (s_cgPhysicsVolumeInitialized[(int)LVar5] == false) {
+  localClientNum = Physics_GetLocalClientForWorld(worldId);
+  if (s_cgPhysicsVolumeInitialized[(int)localClientNum] == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x124,ASSERT_TYPE_ASSERT,"(s_cgPhysicsVolumeInitialized[localClientNum])",
                        "%s");
   }
-  pCVar6 = CgEntitySystem::GetEntitySystem(LVar5);
-  if (pCVar6 == (CgEntitySystem *)0x0) {
+  pCVar3 = CgEntitySystem::GetEntitySystem(localClientNum);
+  if (pCVar3 == (CgEntitySystem *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x128,ASSERT_TYPE_ASSERT,"(entitySystem)","%s");
   }
-  if (0x7ff < (uint)param_2) {
+  if (0x7ff < (uint)triggerEntNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,299,ASSERT_TYPE_ASSERT,"(triggerEntNum >= 0 && triggerEntNum < ( 2048 ))",
                        "%s");
   }
-  if (0x7ff < (uint)param_2) {
+  if (0x7ff < (uint)triggerEntNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x206,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entityIndex ) < (unsigned)( (( 2048 ) + 0) )"
                        ,"entityIndex doesn\'t index MAX_LOCAL_CENTITIES\n\t%i not in [0, %i)");
   }
-  pcVar1 = pCVar6->m_entities + param_2;
-  if (pcVar1 == (centity_t *)0x0) {
+  entity = pCVar3->m_entities + triggerEntNum;
+  if (entity == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x12d,ASSERT_TYPE_ASSERT,"(triggerEntity)","%s");
   }
-  bVar4 = CG_PhysicsVolume_IsEnabled(pcVar1);
-  if (!bVar4) {
+  bVar2 = CG_PhysicsVolume_IsEnabled(entity);
+  if (!bVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x130,ASSERT_TYPE_ASSERT,"(CG_PhysicsVolume_IsEnabled( triggerEntity ))",
                        "%s");
   }
-  uVar2 = (pcVar1->typeData).flightDurationMs;
-  if (0x1f < uVar2) {
+  uVar1 = (entity->typeData).flightDurationMs;
+  if (0x1f < uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x134,ASSERT_TYPE_ASSERT,
                        "(runtimeDataIndex >= 0 && runtimeDataIndex < PHYSICS_VOLUME_MAX_ENABLED)",
                        "%s");
   }
-  if (s_physicsVolumeClientRuntimeData[(int)LVar5][(int)uVar2].inUse == false) {
+  if (s_physicsVolumeClientRuntimeData[(int)localClientNum][(int)uVar1].inUse == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x136,ASSERT_TYPE_ASSERT,"(runtimeData->inUse)","%s");
   }
-  if (s_physicsVolumeClientRuntimeData[(int)LVar5][(int)uVar2].entityNum != param_2) {
+  if (s_physicsVolumeClientRuntimeData[(int)localClientNum][(int)uVar1].entityNum != triggerEntNum)
+  {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x137,ASSERT_TYPE_ASSERT,"(runtimeData->entityNum == triggerEntNum)","%s");
   }
-  phVar3 = s_physicsVolumeClientRuntimeData[(int)LVar5][(int)uVar2].bodyIds;
-  if (param_4) {
-    PhysicsBodyIdVector_Add(phVar3,param_3);
+  vector = s_physicsVolumeClientRuntimeData[(int)localClientNum][(int)uVar1].bodyIds;
+  if (enter) {
+    PhysicsBodyIdVector_Add(vector,triggeringBody);
   }
   else {
-    PhysicsBodyIdVector_Remove(phVar3,param_3);
+    PhysicsBodyIdVector_Remove(vector,triggeringBody);
   }
   return;
 }
@@ -597,42 +600,42 @@ CG_PhysicsVolume_TriggerEvent(Physics_WorldId param_1,int param_2,uint param_3,b
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __cdecl
-PhysicsVolume_TriggerEvent(Physics_WorldId param_1,uint param_2,uint param_3,bool param_4)
+PhysicsVolume_TriggerEvent(Physics_WorldId worldId,uint triggerBody,uint triggeringBody,bool enter)
 
 {
   uint uVar1;
   bool bVar2;
-  int iVar3;
-  uint uVar4;
-  gentity_s *pgVar5;
+  int ref;
+  uint triggerEntNum;
+  gentity_s *entity;
   
-  bVar2 = Physics_IsRigidBodyValid(param_1,param_2);
+  bVar2 = Physics_IsRigidBodyValid(worldId,triggerBody);
   if (bVar2) {
-    bVar2 = Physics_IsRigidBodyValid(param_1,param_3);
+    bVar2 = Physics_IsRigidBodyValid(worldId,triggeringBody);
     if (bVar2) {
-      iVar3 = Physics_GetRef(param_1,param_2);
-      uVar4 = Physics_GetEntityNum(iVar3);
-      if (param_1 == PHYSICS_WORLD_ID_FIRST) {
+      ref = Physics_GetRef(worldId,triggerBody);
+      triggerEntNum = Physics_GetEntityNum(ref);
+      if (worldId == PHYSICS_WORLD_ID_FIRST) {
         if (s_gPhysicsVolumeInitialized == false) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                              ,0xff,ASSERT_TYPE_ASSERT,"( s_gPhysicsVolumeInitialized )","%s");
         }
-        if (0x7ff < uVar4) {
+        if (0x7ff < triggerEntNum) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                              ,0x102,ASSERT_TYPE_ASSERT,
                              "( triggerEntNum >= 0 && triggerEntNum < ( 2048 ) )","%s");
         }
-        pgVar5 = g_entities + (int)uVar4;
-        bVar2 = G_PhysicsVolume_IsEnabled(pgVar5);
+        entity = g_entities + (int)triggerEntNum;
+        bVar2 = G_PhysicsVolume_IsEnabled(entity);
         if (!bVar2) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                              ,0x106,ASSERT_TYPE_ASSERT,
                              "( G_PhysicsVolume_IsEnabled( triggerEntity ) )","%s");
         }
-        uVar1 = (pgVar5->c).coverWall.coverIdx;
+        uVar1 = (entity->c).coverWall.coverIdx;
         if (0x1f < uVar1) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
@@ -645,21 +648,23 @@ PhysicsVolume_TriggerEvent(Physics_WorldId param_1,uint param_2,uint param_3,boo
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                              ,0x10c,ASSERT_TYPE_ASSERT,"( runtimeData->inUse )","%s");
         }
-        if (s_physicsVolumeServerRuntimeData[(int)uVar1].entityNum != uVar4) {
+        if (s_physicsVolumeServerRuntimeData[(int)uVar1].entityNum != triggerEntNum) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                              ,0x10d,ASSERT_TYPE_ASSERT,"( runtimeData->entityNum == triggerEntNum )"
                              ,"%s");
         }
-        if (param_4) {
-          PhysicsBodyIdVector_Add(s_physicsVolumeServerRuntimeData[(int)uVar1].bodyIds,param_3);
+        if (enter) {
+          PhysicsBodyIdVector_Add
+                    (s_physicsVolumeServerRuntimeData[(int)uVar1].bodyIds,triggeringBody);
         }
         else {
-          PhysicsBodyIdVector_Remove(s_physicsVolumeServerRuntimeData[(int)uVar1].bodyIds,param_3);
+          PhysicsBodyIdVector_Remove
+                    (s_physicsVolumeServerRuntimeData[(int)uVar1].bodyIds,triggeringBody);
         }
       }
       else {
-        CG_PhysicsVolume_TriggerEvent(param_1,uVar4,param_3,param_4);
+        CG_PhysicsVolume_TriggerEvent(worldId,triggerEntNum,triggeringBody,enter);
       }
     }
   }
@@ -685,7 +690,7 @@ PhysicsVolume_TriggerEvent(Physics_WorldId param_1,uint param_2,uint param_3,boo
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl G_PhysicsVolume_AllocateRuntimeData(gentity_s *param_1)
+void __cdecl G_PhysicsVolume_AllocateRuntimeData(gentity_s *entity)
 
 {
   PhysicsVolumeRuntimeData *pPVar1;
@@ -697,7 +702,7 @@ void __cdecl G_PhysicsVolume_AllocateRuntimeData(gentity_s *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x164,ASSERT_TYPE_ASSERT,"( s_gPhysicsVolumeInitialized )","%s");
   }
-  if (param_1 == (gentity_s *)0x0) {
+  if (entity == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x165,ASSERT_TYPE_ASSERT,"( entity )","%s");
@@ -734,8 +739,8 @@ LAB_140f1f120:
                        "(s_physicsVolumeServerRuntimeData[runtimeIdx].entityNum == 0)","%s");
   }
   s_physicsVolumeServerRuntimeData[uVar3].inUse = true;
-  s_physicsVolumeServerRuntimeData[uVar3].entityNum = (int)(param_1->s).number;
-  (param_1->c).coverWall.coverIdx = uVar3;
+  s_physicsVolumeServerRuntimeData[uVar3].entityNum = (int)(entity->s).number;
+  (entity->c).coverWall.coverIdx = uVar3;
   if (s_physicsVolumeServerRuntimeData[uVar3].bodyIds ==
       (hkArray<unsigned_int,hkContainerHeapAllocator> *)0x0) {
     phVar2 = PhysicsBodyIdVector_Create();
@@ -777,19 +782,19 @@ LAB_140f1f120:
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-void __cdecl G_PhysicsVolume_CreatePhysics(gentity_s *param_1)
+void __cdecl G_PhysicsVolume_CreatePhysics(gentity_s *entity)
 
 {
   LerpEntityStateTypeUnion *pLVar1;
-  ushort uVar2;
+  ushort id;
+  uint shapeOverride;
+  bool bVar2;
   uint uVar3;
-  bool bVar4;
-  uint uVar5;
-  int iVar6;
-  PhysicsAsset *pPVar7;
-  G_PhysicsObject *pGVar8;
-  byte bVar9;
-  char *pcVar10;
+  int iVar4;
+  PhysicsAsset *physicsAsset;
+  G_PhysicsObject *pGVar5;
+  byte bVar6;
+  char *expr;
   undefined1 auStackY_d8 [32];
   vec3_t local_58;
   vec4_t local_48;
@@ -801,144 +806,144 @@ void __cdecl G_PhysicsVolume_CreatePhysics(gentity_s *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x1a2,ASSERT_TYPE_ASSERT,"( s_gPhysicsVolumeInitialized )","%s");
   }
-  if (param_1 == (gentity_s *)0x0) {
+  if (entity == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x1a5,ASSERT_TYPE_ASSERT,"( entity )","%s");
   }
-  if ((param_1->s).eType != ET_PHYSICS_VOLUME) {
+  if ((entity->s).eType != ET_PHYSICS_VOLUME) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x1a6,ASSERT_TYPE_ASSERT,"( entity->s.eType == ET_PHYSICS_VOLUME )","%s");
   }
-  bVar4 = G_PhysicsVolume_IsEnabled(param_1);
-  if (!bVar4) {
+  bVar2 = G_PhysicsVolume_IsEnabled(entity);
+  if (!bVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x1a7,ASSERT_TYPE_ASSERT,"( G_PhysicsVolume_IsEnabled( entity ) )","%s");
   }
-  G_PhysicsVolume_AllocateRuntimeData(param_1);
-  pPVar7 = Physics_GetAssetByName(PHYSICS_VOLUME_ASSET_NAME);
-  if (pPVar7 == (PhysicsAsset *)0x0) {
+  G_PhysicsVolume_AllocateRuntimeData(entity);
+  physicsAsset = Physics_GetAssetByName(PHYSICS_VOLUME_ASSET_NAME);
+  if (physicsAsset == (PhysicsAsset *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x1ae,ASSERT_TYPE_ASSERT,"(physicsAsset)","%s");
   }
-  pGVar8 = G_PhysicsObject_Get(param_1);
-  if (pGVar8 == (G_PhysicsObject *)0x0) {
+  pGVar5 = G_PhysicsObject_Get(entity);
+  if (pGVar5 == (G_PhysicsObject *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x1b2,ASSERT_TYPE_ASSERT,"( physicsObj )","%s");
   }
-  if (*(int *)((longlong)&pGVar8->_padding_ + 4) != -1) {
+  if (*(int *)((longlong)&pGVar5->_padding_ + 4) != -1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x1b3,ASSERT_TYPE_ASSERT,
                        "( physicsObj->physicsInstances[PHYSICS_WORLD_ID_SERVER_MAIN] == 0xFFFFFFFF )"
                        ,"%s");
   }
-  if ((int)pGVar8->_padding_ != -1) {
+  if ((int)pGVar5->_padding_ != -1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x1b4,ASSERT_TYPE_ASSERT,
                        "( physicsObj->physicsInstances[PHYSICS_WORLD_ID_SERVER_DETAIL] == 0xFFFFFFFF )"
                        ,"%s");
   }
-  *(undefined4 *)&pGVar8->_padding_ = 0;
-  local_58.v[0] = (param_1->r).currentOrigin.v[0];
-  local_58.v[1] = (param_1->r).currentOrigin.v[1];
-  local_58.v[2] = (param_1->r).currentOrigin.v[2];
-  AnglesToQuat(&(param_1->r).currentAngles,&local_48);
+  *(undefined4 *)&pGVar5->_padding_ = 0;
+  local_58.v[0] = (entity->r).currentOrigin.v[0];
+  local_58.v[1] = (entity->r).currentOrigin.v[1];
+  local_58.v[2] = (entity->r).currentOrigin.v[2];
+  AnglesToQuat(&(entity->r).currentAngles,&local_48);
   if (s_gPhysicsVolumeInitialized == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x4ad,ASSERT_TYPE_ASSERT,"( s_gPhysicsVolumeInitialized )","%s");
   }
-  if ((param_1->s).eType != ET_PHYSICS_VOLUME) {
+  if ((entity->s).eType != ET_PHYSICS_VOLUME) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x4b0,ASSERT_TYPE_ASSERT,"( entity->s.eType == ET_PHYSICS_VOLUME )","%s");
   }
-  pLVar1 = &(param_1->s).lerp.u;
+  pLVar1 = &(entity->s).lerp.u;
   if (pLVar1 == (LerpEntityStateTypeUnion *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x45c,ASSERT_TYPE_ASSERT,"( physicsVolume )","%s");
   }
-  bVar9 = (byte)((pLVar1->primaryLight).packedColorRG >> 4);
-  uVar5 = Physics_CreateInstance(PHYSICS_WORLD_ID_FIRST);
-  if (uVar5 == 0xffffffff) {
+  bVar6 = (byte)((pLVar1->primaryLight).packedColorRG >> 4);
+  uVar3 = Physics_CreateInstance(PHYSICS_WORLD_ID_FIRST);
+  if (uVar3 == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x1c5,ASSERT_TYPE_ASSERT,"( instanceId != 0xFFFFFFFF )","%s");
   }
-  *(uint *)((longlong)&pGVar8->_padding_ + 4) = uVar5;
-  uVar2 = (param_1->s).number;
-  if ((short)uVar2 < 0) {
+  *(uint *)((longlong)&pGVar5->_padding_ + 4) = uVar3;
+  id = (entity->s).number;
+  if ((short)id < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                        ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
   }
-  iVar6 = Physics_MakeRef(Physics_RefSystem_GEntities,Physics_RelationshipSystem_None,
-                          (param_1->r).modelType,uVar2);
-  uVar3 = (param_1->s).staticState.mover.moverFlags;
+  iVar4 = Physics_MakeRef(Physics_RefSystem_GEntities,Physics_RelationshipSystem_None,
+                          (entity->r).modelType,id);
+  shapeOverride = (entity->s).staticState.mover.moverFlags;
   if (((pLVar1->actor).species & 4) == 0) {
-    if ((int)uVar3 >> 0x10 == 0) {
-      bVar4 = Physics_InstantiateAssetBodySphere
-                        (uVar5,PHYSICS_WORLD_ID_FIRST,pPVar7,0,iVar6,&local_58,&local_48,true,
-                         (bool)(bVar9 & 1 ^ 1),(bool)(bVar9 & 1),(float)(uVar3 & 0xffff),
+    if ((int)shapeOverride >> 0x10 == 0) {
+      bVar2 = Physics_InstantiateAssetBodySphere
+                        (uVar3,PHYSICS_WORLD_ID_FIRST,physicsAsset,0,iVar4,&local_58,&local_48,true,
+                         (bool)(bVar6 & 1 ^ 1),(bool)(bVar6 & 1),(float)(shapeOverride & 0xffff),
                          Physics_InstantiationForceTypeKeyframed,Physics_InstantiationFilterTypeNone
                          ,false);
-      if (bVar4) goto LAB_140f1f7ea;
-      iVar6 = 0x1dc;
-      pcVar10 = 
+      if (bVar2) goto LAB_140f1f7ea;
+      iVar4 = 0x1dc;
+      expr = 
       "(Physics_InstantiateAssetBodySphere( instanceId, PHYSICS_WORLD_ID_SERVER_MAIN, physicsAsset, 0, ref, position, orientation, true, !isActivating, isActivating, (float)radius, Physics_InstantiationForceTypeKeyframed, Physics_InstantiationFilterTypeNone, false ))"
       ;
     }
     else {
-      bVar4 = Physics_InstantiateAssetBodyCylinder
-                        (uVar5,PHYSICS_WORLD_ID_FIRST,pPVar7,0,iVar6,&local_58,&local_48,true,
-                         (bool)(bVar9 & 1 ^ 1),(bool)(bVar9 & 1),(float)(uVar3 & 0xffff),
-                         (float)((int)uVar3 >> 0x10),Physics_InstantiationForceTypeKeyframed,
-                         Physics_InstantiationFilterTypeNone,false);
-      if (bVar4) {
+      bVar2 = Physics_InstantiateAssetBodyCylinder
+                        (uVar3,PHYSICS_WORLD_ID_FIRST,physicsAsset,0,iVar4,&local_58,&local_48,true,
+                         (bool)(bVar6 & 1 ^ 1),(bool)(bVar6 & 1),(float)(shapeOverride & 0xffff),
+                         (float)((int)shapeOverride >> 0x10),Physics_InstantiationForceTypeKeyframed
+                         ,Physics_InstantiationFilterTypeNone,false);
+      if (bVar2) {
 LAB_140f1f7ea:
-        (pPVar7->usageCounter).serverEnt = (pPVar7->usageCounter).serverEnt + 1;
-        G_PhysicsObject_MarkPhysicsObjectAsUsed((int)(param_1->s).number,true);
-        G_PhysicsObject_MarkPhysicsObjectAsShown((int)(param_1->s).number,true,true);
-        G_PhysicsObject_MarkPhysicsObjectDetailAsShown((int)(param_1->s).number,true,true);
-        G_PhysicsObject_CachePrimaryBodies((param_1->s).number);
-        uVar5 = Physics_GetRigidBodyID(PHYSICS_WORLD_ID_FIRST,uVar5,0);
-        if ((uVar5 & 0xffffff) == 0xffffff) {
+        (physicsAsset->usageCounter).serverEnt = (physicsAsset->usageCounter).serverEnt + 1;
+        G_PhysicsObject_MarkPhysicsObjectAsUsed((int)(entity->s).number,true);
+        G_PhysicsObject_MarkPhysicsObjectAsShown((int)(entity->s).number,true,true);
+        G_PhysicsObject_MarkPhysicsObjectDetailAsShown((int)(entity->s).number,true,true);
+        G_PhysicsObject_CachePrimaryBodies((entity->s).number);
+        uVar3 = Physics_GetRigidBodyID(PHYSICS_WORLD_ID_FIRST,uVar3,0);
+        if ((uVar3 & 0xffffff) == 0xffffff) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                              ,0x1eb,ASSERT_TYPE_ASSERT,"(Physics_IsRigidBodyIdValid( bodyId ))","%s"
                             );
         }
-        Physics_SubscribeToTriggerEvent(PHYSICS_WORLD_ID_FIRST,uVar5);
+        Physics_SubscribeToTriggerEvent(PHYSICS_WORLD_ID_FIRST,uVar3);
         return;
       }
-      iVar6 = 0x1d8;
-      pcVar10 = 
+      iVar4 = 0x1d8;
+      expr = 
       "(Physics_InstantiateAssetBodyCylinder( instanceId, PHYSICS_WORLD_ID_SERVER_MAIN, physicsAsset, 0, ref, position, orientation, true, !isActivating, isActivating, (float)radius, (float)height, Physics_InstantiationForceTypeKeyframed, Physics_InstantiationFilterTypeNone, false ))"
       ;
     }
   }
   else {
-    bVar4 = Physics_InstantiateAssetBody
-                      (uVar5,PHYSICS_WORLD_ID_FIRST,pPVar7,0,iVar6,&local_58,&local_48,true,
-                       (bool)(bVar9 & 1 ^ 1),(bool)(bVar9 & 1),uVar3,
+    bVar2 = Physics_InstantiateAssetBody
+                      (uVar3,PHYSICS_WORLD_ID_FIRST,physicsAsset,0,iVar4,&local_58,&local_48,true,
+                       (bool)(bVar6 & 1 ^ 1),(bool)(bVar6 & 1),shapeOverride,
                        Physics_InstantiationForceTypeKeyframed,Physics_InstantiationFilterTypeNone,
                        false);
-    if (bVar4) goto LAB_140f1f7ea;
-    iVar6 = 0x1ce;
-    pcVar10 = 
+    if (bVar2) goto LAB_140f1f7ea;
+    iVar4 = 0x1ce;
+    expr = 
     "(Physics_InstantiateAssetBody( instanceId, PHYSICS_WORLD_ID_SERVER_MAIN, physicsAsset, 0, ref, position, orientation, true, !isActivating, isActivating, shapeIndex, Physics_InstantiationForceTypeKeyframed, Physics_InstantiationFilterTypeNone, false ))"
     ;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
-                     ,iVar6,ASSERT_TYPE_ASSERT,pcVar10,"%s");
+                     ,iVar4,ASSERT_TYPE_ASSERT,expr,"%s");
 }
 
 
@@ -961,7 +966,7 @@ LAB_140f1f7ea:
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-void __cdecl G_PhysicsVolume_PreDestroyPhysics(gentity_s *param_1)
+void __cdecl G_PhysicsVolume_PreDestroyPhysics(gentity_s *entity)
 
 {
   uint uVar1;
@@ -973,17 +978,17 @@ void __cdecl G_PhysicsVolume_PreDestroyPhysics(gentity_s *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,499,ASSERT_TYPE_ASSERT,"( s_gPhysicsVolumeInitialized )","%s");
   }
-  if (param_1 == (gentity_s *)0x0) {
+  if (entity == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x1f6,ASSERT_TYPE_ASSERT,"( entity )","%s");
   }
-  if ((param_1->s).eType != ET_PHYSICS_VOLUME) {
+  if ((entity->s).eType != ET_PHYSICS_VOLUME) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x1f7,ASSERT_TYPE_ASSERT,"( entity->s.eType == ET_PHYSICS_VOLUME )","%s");
   }
-  pGVar3 = G_PhysicsObject_Get(param_1);
+  pGVar3 = G_PhysicsObject_Get(entity);
   if (pGVar3 == (G_PhysicsObject *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
@@ -996,7 +1001,7 @@ void __cdecl G_PhysicsVolume_PreDestroyPhysics(gentity_s *param_1)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                          ,0x189,ASSERT_TYPE_ASSERT,"( s_gPhysicsVolumeInitialized )","%s");
     }
-    uVar1 = (param_1->c).coverWall.coverIdx;
+    uVar1 = (entity->c).coverWall.coverIdx;
     if (0x1f < uVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
@@ -1004,7 +1009,7 @@ void __cdecl G_PhysicsVolume_PreDestroyPhysics(gentity_s *param_1)
                          "( runtimeDataIndex >= 0 && runtimeDataIndex < PHYSICS_VOLUME_MAX_ENABLED )"
                          ,"%s");
     }
-    if (s_physicsVolumeServerRuntimeData[(int)uVar1].entityNum != (int)(param_1->s).number) {
+    if (s_physicsVolumeServerRuntimeData[(int)uVar1].entityNum != (int)(entity->s).number) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                          ,399,ASSERT_TYPE_ASSERT,
@@ -1049,16 +1054,16 @@ void __cdecl G_PhysicsVolume_PreDestroyPhysics(gentity_s *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-centity_t * __thiscall CgEntitySystem::GetEntity(CgEntitySystem *this,int param_1)
+centity_t * __thiscall CgEntitySystem::GetEntity(CgEntitySystem *this,int entityIndex)
 
 {
-  if (0x7ff < (uint)param_1) {
+  if (0x7ff < (uint)entityIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x206,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entityIndex ) < (unsigned)( (( 2048 ) + 0) )"
                        ,"entityIndex doesn\'t index MAX_LOCAL_CENTITIES\n\t%i not in [0, %i)");
   }
-  return this->m_entities + param_1;
+  return this->m_entities + entityIndex;
 }
 
 
@@ -1070,26 +1075,26 @@ centity_t * __thiscall CgEntitySystem::GetEntity(CgEntitySystem *this,int param_
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl CG_PhysicsVolume_AllocateRuntimeData(LocalClientNum_t param_1,centity_t *param_2)
+void __cdecl CG_PhysicsVolume_AllocateRuntimeData(LocalClientNum_t localClientNum,centity_t *entity)
 
 {
   PhysicsVolumeRuntimeData *pPVar1;
   hkArray<unsigned_int,hkContainerHeapAllocator> *phVar2;
   uint uVar3;
   
-  if (s_cgPhysicsVolumeInitialized[(int)param_1] == false) {
+  if (s_cgPhysicsVolumeInitialized[(int)localClientNum] == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x214,ASSERT_TYPE_ASSERT,"(s_cgPhysicsVolumeInitialized[localClientNum])",
                        "%s");
   }
-  if (param_2 == (centity_t *)0x0) {
+  if (entity == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x215,ASSERT_TYPE_ASSERT,"(entity)","%s");
   }
   uVar3 = 0;
-  pPVar1 = s_physicsVolumeClientRuntimeData[(int)param_1];
+  pPVar1 = s_physicsVolumeClientRuntimeData[(int)localClientNum];
   do {
     if (((PhysicsVolumeRuntimeData *)&pPVar1->inUse)->inUse == false) {
 LAB_140f1becf:
@@ -1113,21 +1118,21 @@ LAB_140f1becf:
   } while (uVar3 < 0x20);
   Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143ed0180);
 LAB_140f1beee:
-  if (s_physicsVolumeClientRuntimeData[(int)param_1][uVar3].entityNum != 0) {
+  if (s_physicsVolumeClientRuntimeData[(int)localClientNum][uVar3].entityNum != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x228,ASSERT_TYPE_ASSERT,
                        "(s_physicsVolumeClientRuntimeData[localClientNum][runtimeIdx].entityNum == 0)"
                        ,"%s");
   }
-  s_physicsVolumeClientRuntimeData[(int)param_1][uVar3].inUse = true;
-  s_physicsVolumeClientRuntimeData[(int)param_1][uVar3].entityNum = (int)(param_2->nextState).number
-  ;
-  (param_2->typeData).flightDurationMs = uVar3;
-  if (s_physicsVolumeClientRuntimeData[(int)param_1][uVar3].bodyIds ==
+  s_physicsVolumeClientRuntimeData[(int)localClientNum][uVar3].inUse = true;
+  s_physicsVolumeClientRuntimeData[(int)localClientNum][uVar3].entityNum =
+       (int)(entity->nextState).number;
+  (entity->typeData).flightDurationMs = uVar3;
+  if (s_physicsVolumeClientRuntimeData[(int)localClientNum][uVar3].bodyIds ==
       (hkArray<unsigned_int,hkContainerHeapAllocator> *)0x0) {
     phVar2 = PhysicsBodyIdVector_Create();
-    s_physicsVolumeClientRuntimeData[(int)param_1][uVar3].bodyIds = phVar2;
+    s_physicsVolumeClientRuntimeData[(int)localClientNum][uVar3].bodyIds = phVar2;
     if (phVar2 != (hkArray<unsigned_int,hkContainerHeapAllocator> *)0x0) {
       return;
     }
@@ -1157,23 +1162,23 @@ LAB_140f1beee:
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-void __cdecl CG_PhysicsVolume_CreatePhysics(LocalClientNum_t param_1,int param_2)
+void __cdecl CG_PhysicsVolume_CreatePhysics(LocalClientNum_t localClientNum,int entNum)
 
 {
-  Physics_WorldId PVar1;
-  int *piVar2;
-  uint uVar3;
-  bool bVar4;
-  ushort uVar5;
-  short sVar6;
-  uint uVar7;
-  int iVar8;
-  centity_t *pcVar9;
-  PhysicsAsset *pPVar10;
-  CG_PhysicsObject *pCVar11;
-  longlong lVar12;
-  vec3_t *pvVar13;
-  char *pcVar14;
+  Physics_WorldId worldId;
+  int *piVar1;
+  uint shapeOverride;
+  bool bVar2;
+  ushort id;
+  short sVar3;
+  uint uVar4;
+  int iVar5;
+  centity_t *entity;
+  PhysicsAsset *physicsAsset;
+  CG_PhysicsObject *pCVar6;
+  longlong lVar7;
+  vec3_t *pvVar8;
+  char *expr;
   undefined1 auStackY_f8 [32];
   vec3_t local_70;
   undefined8 local_60;
@@ -1182,135 +1187,135 @@ void __cdecl CG_PhysicsVolume_CreatePhysics(LocalClientNum_t param_1,int param_2
   
   local_60 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStackY_f8;
-  if (s_cgPhysicsVolumeInitialized[(int)param_1] == false) {
+  if (s_cgPhysicsVolumeInitialized[(int)localClientNum] == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x255,ASSERT_TYPE_ASSERT,"(s_cgPhysicsVolumeInitialized[localClientNum])",
                        "%s");
   }
-  pcVar9 = CG_GetEntity(param_1,param_2);
-  if (pcVar9 == (centity_t *)0x0) {
+  entity = CG_GetEntity(localClientNum,entNum);
+  if (entity == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x259,ASSERT_TYPE_ASSERT,"(entity)","%s");
   }
-  if ((pcVar9->flags & 1) == 0) {
+  if ((entity->flags & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x25d,ASSERT_TYPE_ASSERT,"(CENextValid( entity ))","%s");
   }
-  if ((pcVar9->nextState).eType != ET_PHYSICS_VOLUME) {
+  if ((entity->nextState).eType != ET_PHYSICS_VOLUME) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x25e,ASSERT_TYPE_ASSERT,"(entity->nextState.eType == ET_PHYSICS_VOLUME)",
                        "%s");
   }
-  bVar4 = CG_PhysicsVolume_IsEnabled(pcVar9);
-  if (!bVar4) {
+  bVar2 = CG_PhysicsVolume_IsEnabled(entity);
+  if (!bVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x25f,ASSERT_TYPE_ASSERT,"(CG_PhysicsVolume_IsEnabled( entity ))","%s");
   }
-  CG_PhysicsVolume_AllocateRuntimeData(param_1,pcVar9);
-  iVar8 = param_1 * 3;
-  PVar1 = iVar8 + PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE;
-  pPVar10 = Physics_GetAssetByName(PHYSICS_VOLUME_ASSET_NAME);
-  if (pPVar10 == (PhysicsAsset *)0x0) {
+  CG_PhysicsVolume_AllocateRuntimeData(localClientNum,entity);
+  iVar5 = localClientNum * 3;
+  worldId = iVar5 + PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE;
+  physicsAsset = Physics_GetAssetByName(PHYSICS_VOLUME_ASSET_NAME);
+  if (physicsAsset == (PhysicsAsset *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x269,ASSERT_TYPE_ASSERT,"(physicsAsset)","%s");
   }
-  pCVar11 = CG_PhysicsObject_Get((int)(pcVar9->nextState).number,param_1);
-  if (pCVar11 == (CG_PhysicsObject *)0x0) {
+  pCVar6 = CG_PhysicsObject_Get((int)(entity->nextState).number,localClientNum);
+  if (pCVar6 == (CG_PhysicsObject *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x26d,ASSERT_TYPE_ASSERT,"(physicsObj)","%s");
   }
-  if (pCVar11->primaryBodies[(longlong)iVar8 + -5] != 0xffffffff) {
+  if (pCVar6->primaryBodies[(longlong)iVar5 + -5] != 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x26e,ASSERT_TYPE_ASSERT,
                        "(physicsObj->physicsInstances[authWorldId] == 0xFFFFFFFF)","%s");
   }
-  *(undefined4 *)&pCVar11->_padding_ = 0;
-  CG_GetPoseOrigin(&pcVar9->pose,&local_70);
-  AnglesToQuat(&(pcVar9->pose).angles,&local_58);
-  bVar4 = CG_PhysicsVolume_IsActivator(pcVar9);
-  uVar7 = Physics_CreateInstance(PVar1);
-  if (uVar7 == 0xffffffff) {
+  *(undefined4 *)&pCVar6->_padding_ = 0;
+  CG_GetPoseOrigin(&entity->pose,&local_70);
+  AnglesToQuat(&(entity->pose).angles,&local_58);
+  bVar2 = CG_PhysicsVolume_IsActivator(entity);
+  uVar4 = Physics_CreateInstance(worldId);
+  if (uVar4 == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x27e,ASSERT_TYPE_ASSERT,"( instanceId != 0xFFFFFFFF )","%s");
   }
-  pCVar11->primaryBodies[(longlong)iVar8 + -5] = uVar7;
-  uVar5 = truncate_cast<unsigned_short,int>(param_2);
-  iVar8 = Physics_MakeRef(Physics_RefSystem_CEntities,Physics_RelationshipSystem_None,'\0',uVar5);
-  uVar3 = (pcVar9->nextState).staticState.mover.moverFlags;
-  if (((pcVar9->nextState).lerp.u.actor.species & 4) == 0) {
-    if ((int)uVar3 >> 0x10 == 0) {
-      bVar4 = Physics_InstantiateAssetBodySphere
-                        (uVar7,PVar1,pPVar10,0,iVar8,&local_70,&local_58,true,!bVar4,bVar4,
-                         (float)(uVar3 & 0xffff),Physics_InstantiationForceTypeKeyframed,
+  pCVar6->primaryBodies[(longlong)iVar5 + -5] = uVar4;
+  id = truncate_cast<unsigned_short,int>(entNum);
+  iVar5 = Physics_MakeRef(Physics_RefSystem_CEntities,Physics_RelationshipSystem_None,'\0',id);
+  shapeOverride = (entity->nextState).staticState.mover.moverFlags;
+  if (((entity->nextState).lerp.u.actor.species & 4) == 0) {
+    if ((int)shapeOverride >> 0x10 == 0) {
+      bVar2 = Physics_InstantiateAssetBodySphere
+                        (uVar4,worldId,physicsAsset,0,iVar5,&local_70,&local_58,true,!bVar2,bVar2,
+                         (float)(shapeOverride & 0xffff),Physics_InstantiationForceTypeKeyframed,
                          Physics_InstantiationFilterTypeNone,false);
-      if (bVar4) goto LAB_140f1c552;
-      pcVar14 = 
+      if (bVar2) goto LAB_140f1c552;
+      expr = 
       "(Physics_InstantiateAssetBodySphere( instanceId, authWorldId, physicsAsset, 0, ref, position, orientation, true, !isActivating, isActivating, (float)radius, Physics_InstantiationForceTypeKeyframed, Physics_InstantiationFilterTypeNone, false ))"
       ;
-      iVar8 = 0x295;
+      iVar5 = 0x295;
     }
     else {
-      bVar4 = Physics_InstantiateAssetBodyCylinder
-                        (uVar7,PVar1,pPVar10,0,iVar8,&local_70,&local_58,true,!bVar4,bVar4,
-                         (float)(uVar3 & 0xffff),(float)((int)uVar3 >> 0x10),
+      bVar2 = Physics_InstantiateAssetBodyCylinder
+                        (uVar4,worldId,physicsAsset,0,iVar5,&local_70,&local_58,true,!bVar2,bVar2,
+                         (float)(shapeOverride & 0xffff),(float)((int)shapeOverride >> 0x10),
                          Physics_InstantiationForceTypeKeyframed,Physics_InstantiationFilterTypeNone
                          ,false);
-      if (bVar4) {
+      if (bVar2) {
 LAB_140f1c552:
-        piVar2 = &(pPVar10->usageCounter).clientEnt;
-        *piVar2 = *piVar2 + 1;
-        sVar6 = truncate_cast<short,int>(param_2);
-        CG_PhysicsObject_MarkPhysicsObjectAsUsed(param_1,sVar6,true);
-        sVar6 = truncate_cast<short,int>(param_2);
-        CG_PhysicsObject_MarkPhysicsObjectAsMovable(param_1,sVar6,true);
-        sVar6 = truncate_cast<short,int>(param_2);
-        CG_PhysicsObject_MarkPhysicsObjectAsShown(param_1,sVar6,true);
-        sVar6 = truncate_cast<short,int>(param_2);
-        CG_PhysicsObject_CachePrimaryBodies(param_1,sVar6);
-        uVar7 = Physics_GetRigidBodyID(PVar1,uVar7,0);
-        if ((uVar7 & 0xffffff) == 0xffffff) {
+        piVar1 = &(physicsAsset->usageCounter).clientEnt;
+        *piVar1 = *piVar1 + 1;
+        sVar3 = truncate_cast<short,int>(entNum);
+        CG_PhysicsObject_MarkPhysicsObjectAsUsed(localClientNum,sVar3,true);
+        sVar3 = truncate_cast<short,int>(entNum);
+        CG_PhysicsObject_MarkPhysicsObjectAsMovable(localClientNum,sVar3,true);
+        sVar3 = truncate_cast<short,int>(entNum);
+        CG_PhysicsObject_MarkPhysicsObjectAsShown(localClientNum,sVar3,true);
+        sVar3 = truncate_cast<short,int>(entNum);
+        CG_PhysicsObject_CachePrimaryBodies(localClientNum,sVar3);
+        uVar4 = Physics_GetRigidBodyID(worldId,uVar4,0);
+        if ((uVar4 & 0xffffff) == 0xffffff) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                              ,0x2a2,ASSERT_TYPE_ASSERT,"(Physics_IsRigidBodyIdValid( bodyId ))","%s"
                             );
         }
-        Physics_SubscribeToTriggerEvent(PVar1,uVar7);
-        pvVar13 = &local_70;
-        for (lVar12 = 0xc; lVar12 != 0; lVar12 = lVar12 + -1) {
-          *(undefined1 *)pvVar13 = 0;
-          pvVar13 = (vec3_t *)((longlong)pvVar13 + 1);
+        Physics_SubscribeToTriggerEvent(worldId,uVar4);
+        pvVar8 = &local_70;
+        for (lVar7 = 0xc; lVar7 != 0; lVar7 = lVar7 + -1) {
+          *(undefined1 *)pvVar8 = 0;
+          pvVar8 = (vec3_t *)((longlong)pvVar8 + 1);
         }
         return;
       }
-      pcVar14 = 
+      expr = 
       "(Physics_InstantiateAssetBodyCylinder( instanceId, authWorldId, physicsAsset, 0, ref, position, orientation, true, !isActivating, isActivating, (float)radius, (float)height, Physics_InstantiationForceTypeKeyframed, Physics_InstantiationFilterTypeNone, false ))"
       ;
-      iVar8 = 0x291;
+      iVar5 = 0x291;
     }
   }
   else {
-    bVar4 = Physics_InstantiateAssetBody
-                      (uVar7,PVar1,pPVar10,0,iVar8,&local_70,&local_58,true,!bVar4,bVar4,uVar3,
-                       Physics_InstantiationForceTypeKeyframed,Physics_InstantiationFilterTypeNone,
-                       false);
-    if (bVar4) goto LAB_140f1c552;
-    pcVar14 = 
+    bVar2 = Physics_InstantiateAssetBody
+                      (uVar4,worldId,physicsAsset,0,iVar5,&local_70,&local_58,true,!bVar2,bVar2,
+                       shapeOverride,Physics_InstantiationForceTypeKeyframed,
+                       Physics_InstantiationFilterTypeNone,false);
+    if (bVar2) goto LAB_140f1c552;
+    expr = 
     "(Physics_InstantiateAssetBody( instanceId, authWorldId, physicsAsset, 0, ref, position, orientation, true, !isActivating, isActivating, shapeIndex, Physics_InstantiationForceTypeKeyframed, Physics_InstantiationFilterTypeNone, false ))"
     ;
-    iVar8 = 0x287;
+    iVar5 = 0x287;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
-                     ,iVar8,ASSERT_TYPE_ASSERT,pcVar14,"%s");
+                     ,iVar5,ASSERT_TYPE_ASSERT,expr,"%s");
 }
 
 
@@ -1323,76 +1328,76 @@ LAB_140f1c552:
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-void __cdecl CG_PhysicsVolume_PreDestroyPhysics(LocalClientNum_t param_1,int param_2)
+void __cdecl CG_PhysicsVolume_PreDestroyPhysics(LocalClientNum_t localClientNum,int entNum)
 
 {
-  Physics_WorldId PVar1;
+  Physics_WorldId worldId;
+  uint uVar1;
   uint uVar2;
-  uint uVar3;
-  centity_t *pcVar4;
-  CG_PhysicsObject *pCVar5;
+  centity_t *pcVar3;
+  CG_PhysicsObject *pCVar4;
   
-  if (s_cgPhysicsVolumeInitialized[(int)param_1] == false) {
+  if (s_cgPhysicsVolumeInitialized[(int)localClientNum] == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x2aa,ASSERT_TYPE_ASSERT,"(s_cgPhysicsVolumeInitialized[localClientNum])",
                        "%s");
   }
-  pcVar4 = CG_GetEntity(param_1,param_2);
-  if (pcVar4 == (centity_t *)0x0) {
+  pcVar3 = CG_GetEntity(localClientNum,entNum);
+  if (pcVar3 == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x2b0,ASSERT_TYPE_ASSERT,"(entity)","%s");
   }
-  if ((pcVar4->pose).eType != '\x1a') {
+  if ((pcVar3->pose).eType != '\x1a') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x2b1,ASSERT_TYPE_ASSERT,"(entity->pose.eType == ET_PHYSICS_VOLUME)","%s");
   }
-  PVar1 = param_1 * 3 + PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE;
-  pCVar5 = CG_PhysicsObject_Get(param_2,param_1);
-  if (pCVar5 == (CG_PhysicsObject *)0x0) {
+  worldId = localClientNum * 3 + PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE;
+  pCVar4 = CG_PhysicsObject_Get(entNum,localClientNum);
+  if (pCVar4 == (CG_PhysicsObject *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x2b8,ASSERT_TYPE_ASSERT,"(physicsObj)","%s");
   }
-  uVar3 = pCVar5->primaryBodies[(longlong)(int)(param_1 * 3) + -5];
-  if (uVar3 != 0xffffffff) {
-    if (s_cgPhysicsVolumeInitialized[(int)param_1] == false) {
+  uVar2 = pCVar4->primaryBodies[(longlong)(int)(localClientNum * 3) + -5];
+  if (uVar2 != 0xffffffff) {
+    if (s_cgPhysicsVolumeInitialized[(int)localClientNum] == false) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                          ,0x239,ASSERT_TYPE_ASSERT,"(s_cgPhysicsVolumeInitialized[localClientNum])",
                          "%s");
     }
-    pcVar4 = CG_GetEntity(param_1,param_2);
-    if (pcVar4 == (centity_t *)0x0) {
+    pcVar3 = CG_GetEntity(localClientNum,entNum);
+    if (pcVar3 == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                          ,0x23d,ASSERT_TYPE_ASSERT,"(entity)","%s");
     }
-    uVar2 = (pcVar4->typeData).flightDurationMs;
-    if (0x1f < uVar2) {
+    uVar1 = (pcVar3->typeData).flightDurationMs;
+    if (0x1f < uVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                          ,0x241,ASSERT_TYPE_ASSERT,
                          "( runtimeDataIndex >= 0 && runtimeDataIndex < PHYSICS_VOLUME_MAX_ENABLED )"
                          ,"%s");
     }
-    if (s_physicsVolumeClientRuntimeData[(int)param_1][(int)uVar2].entityNum != param_2) {
+    if (s_physicsVolumeClientRuntimeData[(int)localClientNum][(int)uVar1].entityNum != entNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                          ,0x242,ASSERT_TYPE_ASSERT,
                          "( s_physicsVolumeClientRuntimeData[localClientNum][runtimeDataIndex].entityNum == entNum )"
                          ,"%s");
     }
-    if (s_physicsVolumeClientRuntimeData[(int)param_1][(int)uVar2].inUse == false) {
+    if (s_physicsVolumeClientRuntimeData[(int)localClientNum][(int)uVar1].inUse == false) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                          ,0x243,ASSERT_TYPE_ASSERT,
                          "( s_physicsVolumeClientRuntimeData[localClientNum][runtimeDataIndex].inUse )"
                          ,"%s");
     }
-    if (s_physicsVolumeClientRuntimeData[(int)param_1][(int)uVar2].bodyIds ==
+    if (s_physicsVolumeClientRuntimeData[(int)localClientNum][(int)uVar1].bodyIds ==
         (hkArray<unsigned_int,hkContainerHeapAllocator> *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
@@ -1400,18 +1405,19 @@ void __cdecl CG_PhysicsVolume_PreDestroyPhysics(LocalClientNum_t param_1,int par
                          "(s_physicsVolumeClientRuntimeData[localClientNum][runtimeDataIndex].bodyIds)"
                          ,"%s");
     }
-    PhysicsBodyIdVector_Destroy(s_physicsVolumeClientRuntimeData[(int)param_1][(int)uVar2].bodyIds);
-    s_physicsVolumeClientRuntimeData[(int)param_1][(int)uVar2].bodyIds =
+    PhysicsBodyIdVector_Destroy
+              (s_physicsVolumeClientRuntimeData[(int)localClientNum][(int)uVar1].bodyIds);
+    s_physicsVolumeClientRuntimeData[(int)localClientNum][(int)uVar1].bodyIds =
          (hkArray<unsigned_int,hkContainerHeapAllocator> *)0x0;
-    s_physicsVolumeClientRuntimeData[(int)param_1][(int)uVar2].inUse = false;
-    s_physicsVolumeClientRuntimeData[(int)param_1][(int)uVar2].entityNum = 0;
-    uVar3 = Physics_GetRigidBodyID(PVar1,uVar3,0);
-    if ((uVar3 & 0xffffff) == 0xffffff) {
+    s_physicsVolumeClientRuntimeData[(int)localClientNum][(int)uVar1].inUse = false;
+    s_physicsVolumeClientRuntimeData[(int)localClientNum][(int)uVar1].entityNum = 0;
+    uVar2 = Physics_GetRigidBodyID(worldId,uVar2,0);
+    if ((uVar2 & 0xffffff) == 0xffffff) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                          ,0x2c6,ASSERT_TYPE_ASSERT,"(Physics_IsRigidBodyIdValid( bodyId ))","%s");
     }
-    Physics_UnsubscribeFromTriggerEvent(PVar1,uVar3);
+    Physics_UnsubscribeFromTriggerEvent(worldId,uVar2);
   }
   return;
 }
@@ -1454,27 +1460,27 @@ void __cdecl CG_PhysicsVolume_PreDestroyPhysics(LocalClientNum_t param_1,int par
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl G_PhysicsVolume_Update(gentity_s *param_1)
+void __cdecl G_PhysicsVolume_Update(gentity_s *entity)
 
 {
-  LerpEntityStateTypeUnion *pLVar1;
-  float fVar2;
-  uint uVar3;
-  uint uVar4;
-  undefined1 auVar5 [16];
+  LerpEntityStateTypeUnion *physicsVolume;
+  float fVar1;
+  uint uVar2;
+  uint motionId;
+  undefined1 auVar3 [16];
+  float fVar4;
+  float fVar5;
   float fVar6;
-  float fVar7;
-  float fVar8;
-  bool bVar9;
-  uint uVar10;
-  uint uVar11;
-  longlong lVar12;
-  vec3_t *pvVar13;
-  uint uVar14;
-  undefined1 auVar15 [16];
-  float fVar16;
-  undefined1 auVar17 [64];
-  undefined1 auVar18 [64];
+  bool bVar7;
+  uint uVar8;
+  uint bodyId;
+  longlong lVar9;
+  vec3_t *force;
+  uint index;
+  undefined1 auVar10 [16];
+  float fVar11;
+  undefined1 auVar12 [64];
+  undefined1 auVar13 [64];
   undefined1 auStackY_108 [32];
   vec3_t local_c8;
   vec3_t local_b8;
@@ -1489,43 +1495,43 @@ void __cdecl G_PhysicsVolume_Update(gentity_s *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x2d1,ASSERT_TYPE_ASSERT,"( s_gPhysicsVolumeInitialized )","%s");
   }
-  bVar9 = G_PhysicsVolume_IsEnabled(param_1);
-  if (bVar9) {
-    uVar3 = (param_1->c).coverWall.coverIdx;
-    if (0x1f < uVar3) {
+  bVar7 = G_PhysicsVolume_IsEnabled(entity);
+  if (bVar7) {
+    uVar2 = (entity->c).coverWall.coverIdx;
+    if (0x1f < uVar2) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                          ,0x2dc,ASSERT_TYPE_ASSERT,
                          "( runtimeDataIndex >= 0 && runtimeDataIndex < PHYSICS_VOLUME_MAX_ENABLED )"
                          ,"%s");
     }
-    if (s_physicsVolumeServerRuntimeData[(int)uVar3].inUse == false) {
+    if (s_physicsVolumeServerRuntimeData[(int)uVar2].inUse == false) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                          ,0x2de,ASSERT_TYPE_ASSERT,"( runtimeData->inUse )","%s");
     }
-    if (s_physicsVolumeServerRuntimeData[(int)uVar3].bodyIds ==
+    if (s_physicsVolumeServerRuntimeData[(int)uVar2].bodyIds ==
         (hkArray<unsigned_int,hkContainerHeapAllocator> *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                          ,0x2df,ASSERT_TYPE_ASSERT,"( runtimeData->bodyIds )","%s");
     }
-    uVar10 = PhysicsBodyIdVector_GetSize(s_physicsVolumeServerRuntimeData[(int)uVar3].bodyIds);
-    uVar14 = 0;
-    if (uVar10 != 0) {
-      auVar17 = ZEXT464(0x3f800000);
-      auVar18 = ZEXT464(0x80000000);
+    uVar8 = PhysicsBodyIdVector_GetSize(s_physicsVolumeServerRuntimeData[(int)uVar2].bodyIds);
+    index = 0;
+    if (uVar8 != 0) {
+      auVar12 = ZEXT464(0x3f800000);
+      auVar13 = ZEXT464(0x80000000);
       do {
-        uVar11 = PhysicsBodyIdVector_Get
-                           (s_physicsVolumeServerRuntimeData[(int)uVar3].bodyIds,uVar14);
-        if ((uVar11 & 0xffffff) == 0xffffff) {
+        bodyId = PhysicsBodyIdVector_Get(s_physicsVolumeServerRuntimeData[(int)uVar2].bodyIds,index)
+        ;
+        if ((bodyId & 0xffffff) == 0xffffff) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                              ,0x2e7,ASSERT_TYPE_ASSERT,"( Physics_IsRigidBodyIdValid( bodyId ) )",
                              "%s");
         }
-        bVar9 = Physics_IsRigidBodyValid(PHYSICS_WORLD_ID_FIRST,uVar11);
-        if (bVar9) {
+        bVar7 = Physics_IsRigidBodyValid(PHYSICS_WORLD_ID_FIRST,bodyId);
+        if (bVar7) {
           if (g_physicsInitialized == false) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
@@ -1533,7 +1539,7 @@ void __cdecl G_PhysicsVolume_Update(gentity_s *param_1)
                                "%s\n\tPhysics: Trying to Get Motion ID when system is not initialized"
                               );
           }
-          if ((uVar11 & 0xffffff) == 0xffffff) {
+          if ((bodyId & 0xffffff) == 0xffffff) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                                ,0x7c,ASSERT_TYPE_ASSERT,"(Physics_IsRigidBodyIdValid( bodyId ))",
@@ -1546,72 +1552,71 @@ void __cdecl G_PhysicsVolume_Update(gentity_s *param_1)
                                ,0xba,ASSERT_TYPE_ASSERT,"(world)",
                                "%s\n\tHavokPhysics Get Motion Id %i: world is NULL");
           }
-          lVar12 = (**(code **)(*(longlong *)&(g_havokPhysicsWorlds[0].world)->field_0x20 + 0x68))
-                             (&(g_havokPhysicsWorlds[0].world)->field_0x20,uVar11);
-          uVar4 = *(uint *)(lVar12 + 0x40);
-          if (uVar4 == 0x7fffffff) {
+          lVar9 = (**(code **)(*(longlong *)&(g_havokPhysicsWorlds[0].world)->field_0x20 + 0x68))
+                            (&(g_havokPhysicsWorlds[0].world)->field_0x20,bodyId);
+          motionId = *(uint *)(lVar9 + 0x40);
+          if (motionId == 0x7fffffff) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                                ,0x2f1,ASSERT_TYPE_ASSERT,"( Physics_IsMotionIdValid( motionId ) )",
                                "%s");
           }
-          pLVar1 = &(param_1->s).lerp.u;
-          if (pLVar1 == (LerpEntityStateTypeUnion *)0x0) {
+          physicsVolume = &(entity->s).lerp.u;
+          if (physicsVolume == (LerpEntityStateTypeUnion *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                                ,0x465,ASSERT_TYPE_ASSERT,"( physicsVolume )","%s");
           }
-          if (((pLVar1->primaryLight).packedColorRG >> 5 & 1) == 0) {
-            if (pLVar1 == (LerpEntityStateTypeUnion *)0x0) {
+          if (((physicsVolume->primaryLight).packedColorRG >> 5 & 1) == 0) {
+            if (physicsVolume == (LerpEntityStateTypeUnion *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                                  ,0x46e,ASSERT_TYPE_ASSERT,"( physicsVolume )","%s");
             }
-            if (((pLVar1->primaryLight).packedColorRG >> 6 & 1) == 0) {
-              bVar9 = PhysicsVolume_IsDirectionForceApplier(&pLVar1->physicsVolume);
-              if (bVar9) {
-                fVar2 = (param_1->s).lerp.u.physicsVolume.scaleValue;
-                local_b8.v[0] = fVar2 * (param_1->s).lerp.u.primaryLight.intensity;
-                local_b8.v[1] = fVar2 * (param_1->s).lerp.u.primaryLight.uvIntensity;
-                local_b8.v[2] = fVar2 * (param_1->s).lerp.u.primaryLight.radius;
-                pvVar13 = &local_b8;
+            if (((physicsVolume->primaryLight).packedColorRG >> 6 & 1) == 0) {
+              bVar7 = PhysicsVolume_IsDirectionForceApplier(&physicsVolume->physicsVolume);
+              if (bVar7) {
+                fVar1 = (entity->s).lerp.u.physicsVolume.scaleValue;
+                local_b8.v[0] = fVar1 * (entity->s).lerp.u.primaryLight.intensity;
+                local_b8.v[1] = fVar1 * (entity->s).lerp.u.primaryLight.uvIntensity;
+                local_b8.v[2] = fVar1 * (entity->s).lerp.u.primaryLight.radius;
+                force = &local_b8;
               }
               else {
-                bVar9 = PhysicsVolume_IsFocalForceApplier(&pLVar1->physicsVolume);
-                if (!bVar9) goto LAB_140f21fb3;
-                Physics_GetRigidBodyTransform(PHYSICS_WORLD_ID_FIRST,uVar11,&local_a8,&local_88);
-                fVar2 = (param_1->s).lerp.u.physicsVolume.scaleValue;
-                fVar6 = (param_1->s).lerp.u.primaryLight.intensity - local_a8.v[0];
-                fVar7 = (param_1->s).lerp.u.primaryLight.uvIntensity - local_a8.v[1];
-                fVar8 = (param_1->s).lerp.u.primaryLight.radius - local_a8.v[2];
-                auVar15 = ZEXT416((uint)SQRT(fVar7 * fVar7 + fVar6 * fVar6 + fVar8 * fVar8));
-                auVar5 = vcmpss_avx(auVar15,auVar18._0_16_,2);
-                auVar5 = vblendvps_avx(auVar15,auVar17._0_16_,auVar5);
-                fVar16 = auVar17._0_4_ / auVar5._0_4_;
-                local_98.v[0] = fVar16 * fVar6 * fVar2;
-                local_98.v[1] = fVar16 * fVar7 * fVar2;
-                local_98.v[2] = fVar16 * fVar8 * fVar2;
-                pvVar13 = &local_98;
+                bVar7 = PhysicsVolume_IsFocalForceApplier(&physicsVolume->physicsVolume);
+                if (!bVar7) goto LAB_140f21fb3;
+                Physics_GetRigidBodyTransform(PHYSICS_WORLD_ID_FIRST,bodyId,&local_a8,&local_88);
+                fVar1 = (entity->s).lerp.u.physicsVolume.scaleValue;
+                fVar4 = (entity->s).lerp.u.primaryLight.intensity - local_a8.v[0];
+                fVar5 = (entity->s).lerp.u.primaryLight.uvIntensity - local_a8.v[1];
+                fVar6 = (entity->s).lerp.u.primaryLight.radius - local_a8.v[2];
+                auVar10 = ZEXT416((uint)SQRT(fVar5 * fVar5 + fVar4 * fVar4 + fVar6 * fVar6));
+                auVar3 = vcmpss_avx(auVar10,auVar13._0_16_,2);
+                auVar3 = vblendvps_avx(auVar10,auVar12._0_16_,auVar3);
+                fVar11 = auVar12._0_4_ / auVar3._0_4_;
+                local_98.v[0] = fVar11 * fVar4 * fVar1;
+                local_98.v[1] = fVar11 * fVar5 * fVar1;
+                local_98.v[2] = fVar11 * fVar6 * fVar1;
+                force = &local_98;
               }
               PhysicsForceAction_AddForce
-                        (PHYSICS_WORLD_ID_FIRST,uVar11,pvVar13,(param_1->s).lerp.u.vehicle.gunPitch)
-              ;
+                        (PHYSICS_WORLD_ID_FIRST,bodyId,force,(entity->s).lerp.u.vehicle.gunPitch);
             }
             else {
-              local_c8.v[0] = (float)(param_1->s).lerp.u.anonymous.data[2];
-              local_c8.v[1] = (float)(param_1->s).lerp.u.anonymous.data[3];
-              local_c8.v[2] = (float)(param_1->s).lerp.u.anonymous.data[4];
-              PhysicsGravityModifier_SetGravity(PHYSICS_WORLD_ID_FIRST,uVar4,&local_c8);
+              local_c8.v[0] = (float)(entity->s).lerp.u.anonymous.data[2];
+              local_c8.v[1] = (float)(entity->s).lerp.u.anonymous.data[3];
+              local_c8.v[2] = (float)(entity->s).lerp.u.anonymous.data[4];
+              PhysicsGravityModifier_SetGravity(PHYSICS_WORLD_ID_FIRST,motionId,&local_c8);
             }
           }
           else {
             PhysicsGravityModifier_SetGravityScalar
-                      (PHYSICS_WORLD_ID_FIRST,uVar4,(param_1->s).lerp.u.physicsVolume.scaleValue);
+                      (PHYSICS_WORLD_ID_FIRST,motionId,(entity->s).lerp.u.physicsVolume.scaleValue);
           }
         }
 LAB_140f21fb3:
-        uVar14 = uVar14 + 1;
-      } while (uVar14 < uVar10);
+        index = index + 1;
+      } while (index < uVar8);
     }
   }
   return;
@@ -1644,31 +1649,31 @@ LAB_140f21fb3:
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_PhysicsVolume_Update(LocalClientNum_t param_1,centity_t *param_2)
+void __cdecl CG_PhysicsVolume_Update(LocalClientNum_t localClientNum,centity_t *entity)
 
 {
   undefined1 *puVar1;
-  LerpEntityStateTypeUnion *pLVar2;
-  float fVar3;
-  undefined1 auVar4 [16];
+  LerpEntityStateTypeUnion *physicsVolume;
+  float fVar2;
+  undefined1 auVar3 [16];
+  float fVar4;
   float fVar5;
   float fVar6;
-  float fVar7;
-  bool bVar8;
+  bool bVar7;
+  uint uVar8;
   uint uVar9;
-  uint uVar10;
-  uint uVar11;
-  CG_PhysicsObject *pCVar12;
-  HavokPhysicsWorld *pHVar13;
-  longlong lVar14;
-  Physics_WorldId PVar15;
-  uint uVar16;
-  vec3_t *pvVar17;
-  uint uVar18;
-  float fVar19;
-  undefined1 auVar20 [16];
-  undefined1 auVar21 [64];
-  undefined1 auVar22 [64];
+  uint bodyId;
+  CG_PhysicsObject *pCVar10;
+  HavokPhysicsWorld *pHVar11;
+  longlong lVar12;
+  Physics_WorldId worldId;
+  uint uVar13;
+  vec3_t *pvVar14;
+  uint index;
+  float fVar15;
+  undefined1 auVar16 [16];
+  undefined1 auVar17 [64];
+  undefined1 auVar18 [64];
   undefined1 auStackY_148 [32];
   vec3_t local_f8;
   undefined8 local_e8;
@@ -1682,87 +1687,87 @@ void __cdecl CG_PhysicsVolume_Update(LocalClientNum_t param_1,centity_t *param_2
   
   local_e8 = 0xfffffffffffffffe;
   local_80 = __security_cookie ^ (ulonglong)auStackY_148;
-  if (s_cgPhysicsVolumeInitialized[(int)param_1] == false) {
+  if (s_cgPhysicsVolumeInitialized[(int)localClientNum] == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x31e,ASSERT_TYPE_ASSERT,"(s_cgPhysicsVolumeInitialized[localClientNum])",
                        "%s");
   }
-  if (param_2 == (centity_t *)0x0) {
+  if (entity == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,800,ASSERT_TYPE_ASSERT,"(entity)","%s");
   }
-  if ((param_2->flags & 1) == 0) {
+  if ((entity->flags & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x321,ASSERT_TYPE_ASSERT,"(CENextValid( entity ))","%s");
   }
   CG_EntityWorkers_AcquireWriteLock_Physics(BASE);
-  pCVar12 = CG_PhysicsObject_Get((int)(param_2->nextState).number,param_1);
-  if (pCVar12 == (CG_PhysicsObject *)0x0) {
+  pCVar10 = CG_PhysicsObject_Get((int)(entity->nextState).number,localClientNum);
+  if (pCVar10 == (CG_PhysicsObject *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x327,ASSERT_TYPE_ASSERT,"(physicsObj)","%s");
   }
-  PVar15 = param_1 * 3 + PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE;
-  bVar8 = CG_PhysicsVolume_IsEnabled(param_2);
-  if (bVar8) {
-    if ((pCVar12->primaryBodies[(longlong)(int)PVar15 + -8] == 0xffffffff) &&
-       (CG_Entity_CreatePhysics(param_1,(int)(param_2->nextState).number,false),
-       pCVar12->primaryBodies[(longlong)(int)PVar15 + -8] == 0xffffffff)) {
+  worldId = localClientNum * 3 + PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE;
+  bVar7 = CG_PhysicsVolume_IsEnabled(entity);
+  if (bVar7) {
+    if ((pCVar10->primaryBodies[(longlong)(int)worldId + -8] == 0xffffffff) &&
+       (CG_Entity_CreatePhysics(localClientNum,(int)(entity->nextState).number,false),
+       pCVar10->primaryBodies[(longlong)(int)worldId + -8] == 0xffffffff)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                          ,0x334,ASSERT_TYPE_ASSERT,
                          "(physicsObj->physicsInstances[authWorldId] != 0xFFFFFFFF)","%s");
     }
-    uVar9 = Physics_GetRigidBodyID(PVar15,pCVar12->primaryBodies[(longlong)(int)PVar15 + -8],0);
-    if ((uVar9 & 0xffffff) == 0xffffff) {
+    uVar8 = Physics_GetRigidBodyID(worldId,pCVar10->primaryBodies[(longlong)(int)worldId + -8],0);
+    if ((uVar8 & 0xffffff) == 0xffffff) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                          ,0x338,ASSERT_TYPE_ASSERT,"(Physics_IsRigidBodyIdValid( myBodyId ))","%s");
     }
-    CG_GetPoseOrigin(&param_2->pose,&local_f8);
-    AnglesToQuat(&(param_2->pose).angles,&local_a0);
-    auVar21 = ZEXT464(0x3f800000);
-    Physics_KeyframeRigidBodyTo(PVar15,uVar9,&local_f8,&local_a0,1.0,false,false,0.0);
-    uVar9 = (param_2->typeData).flightDurationMs;
-    if (0x1f < uVar9) {
+    CG_GetPoseOrigin(&entity->pose,&local_f8);
+    AnglesToQuat(&(entity->pose).angles,&local_a0);
+    auVar17 = ZEXT464(0x3f800000);
+    Physics_KeyframeRigidBodyTo(worldId,uVar8,&local_f8,&local_a0,1.0,false,false,0.0);
+    uVar8 = (entity->typeData).flightDurationMs;
+    if (0x1f < uVar8) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                          ,0x345,ASSERT_TYPE_ASSERT,
                          "(runtimeDataIndex >= 0 && runtimeDataIndex < PHYSICS_VOLUME_MAX_ENABLED)",
                          "%s");
     }
-    if (s_physicsVolumeClientRuntimeData[(int)param_1][(int)uVar9].inUse == false) {
+    if (s_physicsVolumeClientRuntimeData[(int)localClientNum][(int)uVar8].inUse == false) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                          ,0x347,ASSERT_TYPE_ASSERT,"(runtimeData->inUse)","%s");
     }
-    if (s_physicsVolumeClientRuntimeData[(int)param_1][(int)uVar9].bodyIds ==
+    if (s_physicsVolumeClientRuntimeData[(int)localClientNum][(int)uVar8].bodyIds ==
         (hkArray<unsigned_int,hkContainerHeapAllocator> *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                          ,0x348,ASSERT_TYPE_ASSERT,"(runtimeData->bodyIds)","%s");
     }
-    uVar10 = PhysicsBodyIdVector_GetSize
-                       (s_physicsVolumeClientRuntimeData[(int)param_1][(int)uVar9].bodyIds);
-    uVar18 = 0;
-    if (uVar10 != 0) {
-      auVar22 = ZEXT464(0x80000000);
+    uVar9 = PhysicsBodyIdVector_GetSize
+                      (s_physicsVolumeClientRuntimeData[(int)localClientNum][(int)uVar8].bodyIds);
+    index = 0;
+    if (uVar9 != 0) {
+      auVar18 = ZEXT464(0x80000000);
       do {
-        uVar11 = PhysicsBodyIdVector_Get
-                           (s_physicsVolumeClientRuntimeData[(int)param_1][(int)uVar9].bodyIds,
-                            uVar18);
-        uVar16 = uVar11 & 0xffffff;
-        if (uVar16 == 0xffffff) {
+        bodyId = PhysicsBodyIdVector_Get
+                           (s_physicsVolumeClientRuntimeData[(int)localClientNum][(int)uVar8].
+                            bodyIds,index);
+        uVar13 = bodyId & 0xffffff;
+        if (uVar13 == 0xffffff) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                              ,0x350,ASSERT_TYPE_ASSERT,"( Physics_IsRigidBodyIdValid( bodyId ) )",
                              "%s");
         }
-        bVar8 = Physics_IsRigidBodyValid(PVar15,uVar11);
-        if (bVar8) {
+        bVar7 = Physics_IsRigidBodyValid(worldId,bodyId);
+        if (bVar7) {
           if (g_physicsInitialized == false) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
@@ -1770,7 +1775,7 @@ void __cdecl CG_PhysicsVolume_Update(LocalClientNum_t param_1,centity_t *param_2
                                "%s\n\tPhysics: Trying to Get Motion ID when system is not initialized"
                               );
           }
-          if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < PVar15) {
+          if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                                ,0x7b,ASSERT_TYPE_ASSERT,
@@ -1778,14 +1783,14 @@ void __cdecl CG_PhysicsVolume_Update(LocalClientNum_t param_1,centity_t *param_2
                                ,"%s\n\tPhysics: Trying to Get Motion ID with invalid world index %i"
                               );
           }
-          if (uVar16 == 0xffffff) {
+          if (uVar13 == 0xffffff) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                                ,0x7c,ASSERT_TYPE_ASSERT,"(Physics_IsRigidBodyIdValid( bodyId ))",
                                "%s\n\tPhysics: Trying to Get Motion with invalid Body ID in world %i"
                               );
           }
-          if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < PVar15) {
+          if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsimplementationinterface.inl"
                                ,0xb5,ASSERT_TYPE_ASSERT,
@@ -1794,113 +1799,113 @@ void __cdecl CG_PhysicsVolume_Update(LocalClientNum_t param_1,centity_t *param_2
                                "%s\n\tHavok Physics: Trying to Get Motion ID with invalid world index %i"
                               );
           }
-          if (uVar16 == 0xffffff) {
+          if (uVar13 == 0xffffff) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsimplementationinterface.inl"
                                ,0xb6,ASSERT_TYPE_ASSERT,"(bodyId.isValid())",
                                "%s\n\tHavok Physics: Trying to Get Motion ID with invalid body id in world %i"
                               );
           }
-          pHVar13 = HavokPhysics_GetConstWorld(PVar15);
-          if (pHVar13->world == (hknpWorld *)0x0) {
+          pHVar11 = HavokPhysics_GetConstWorld(worldId);
+          if (pHVar11->world == (hknpWorld *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsimplementationinterface.inl"
                                ,0xba,ASSERT_TYPE_ASSERT,"(world)",
                                "%s\n\tHavokPhysics Get Motion Id %i: world is NULL");
           }
-          puVar1 = &pHVar13->world->field_0x20;
-          lVar14 = (**(code **)(*(longlong *)puVar1 + 0x68))(puVar1,uVar11);
-          uVar16 = *(uint *)(lVar14 + 0x40);
-          if (uVar16 == 0x7fffffff) {
+          puVar1 = &pHVar11->world->field_0x20;
+          lVar12 = (**(code **)(*(longlong *)puVar1 + 0x68))(puVar1,bodyId);
+          uVar13 = *(uint *)(lVar12 + 0x40);
+          if (uVar13 == 0x7fffffff) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                                ,0x35a,ASSERT_TYPE_ASSERT,"( Physics_IsMotionIdValid( motionId ) )",
                                "%s");
           }
-          pLVar2 = &(param_2->nextState).lerp.u;
-          if (pLVar2 == (LerpEntityStateTypeUnion *)0x0) {
+          physicsVolume = &(entity->nextState).lerp.u;
+          if (physicsVolume == (LerpEntityStateTypeUnion *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                                ,0x465,ASSERT_TYPE_ASSERT,"( physicsVolume )","%s");
           }
-          if (((pLVar2->primaryLight).packedColorRG >> 5 & 1) == 0) {
-            if (pLVar2 == (LerpEntityStateTypeUnion *)0x0) {
+          if (((physicsVolume->primaryLight).packedColorRG >> 5 & 1) == 0) {
+            if (physicsVolume == (LerpEntityStateTypeUnion *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                                  ,0x46e,ASSERT_TYPE_ASSERT,"( physicsVolume )","%s");
             }
-            if (((pLVar2->primaryLight).packedColorRG >> 6 & 1) == 0) {
-              bVar8 = PhysicsVolume_IsDirectionForceApplier(&pLVar2->physicsVolume);
-              if (bVar8) {
-                bVar8 = CL_Pause_IsGamePaused();
-                if (!bVar8) {
-                  fVar3 = (param_2->nextState).lerp.u.physicsVolume.scaleValue;
-                  local_d0.v[0] = fVar3 * (param_2->nextState).lerp.u.primaryLight.intensity;
-                  local_d0.v[1] = fVar3 * (param_2->nextState).lerp.u.primaryLight.uvIntensity;
-                  local_d0.v[2] = fVar3 * (param_2->nextState).lerp.u.primaryLight.radius;
-                  pvVar17 = &local_d0;
+            if (((physicsVolume->primaryLight).packedColorRG >> 6 & 1) == 0) {
+              bVar7 = PhysicsVolume_IsDirectionForceApplier(&physicsVolume->physicsVolume);
+              if (bVar7) {
+                bVar7 = CL_Pause_IsGamePaused();
+                if (!bVar7) {
+                  fVar2 = (entity->nextState).lerp.u.physicsVolume.scaleValue;
+                  local_d0.v[0] = fVar2 * (entity->nextState).lerp.u.primaryLight.intensity;
+                  local_d0.v[1] = fVar2 * (entity->nextState).lerp.u.primaryLight.uvIntensity;
+                  local_d0.v[2] = fVar2 * (entity->nextState).lerp.u.primaryLight.radius;
+                  pvVar14 = &local_d0;
 LAB_140f1e618:
                   PhysicsForceAction_AddForce
-                            (PVar15,uVar11,pvVar17,(param_2->nextState).lerp.u.vehicle.gunPitch);
+                            (worldId,bodyId,pvVar14,(entity->nextState).lerp.u.vehicle.gunPitch);
                 }
               }
               else {
-                bVar8 = PhysicsVolume_IsFocalForceApplier(&pLVar2->physicsVolume);
-                if ((bVar8) && (bVar8 = CL_Pause_IsGamePaused(), !bVar8)) {
-                  Physics_GetRigidBodyTransform(PVar15,uVar11,&local_c0,&local_90);
-                  fVar5 = (param_2->nextState).lerp.u.primaryLight.intensity - local_c0.v[0];
-                  fVar6 = (param_2->nextState).lerp.u.primaryLight.uvIntensity - local_c0.v[1];
-                  fVar7 = (param_2->nextState).lerp.u.primaryLight.radius - local_c0.v[2];
-                  auVar20 = ZEXT416((uint)SQRT(fVar6 * fVar6 + fVar5 * fVar5 + fVar7 * fVar7));
-                  auVar4 = vcmpss_avx(auVar20,auVar22._0_16_,2);
-                  auVar4 = vblendvps_avx(auVar20,auVar21._0_16_,auVar4);
-                  fVar19 = auVar21._0_4_ / auVar4._0_4_;
-                  fVar3 = (param_2->nextState).lerp.u.physicsVolume.scaleValue;
-                  local_b0.v[0] = fVar5 * fVar19 * fVar3;
-                  local_b0.v[1] = fVar6 * fVar19 * fVar3;
-                  local_b0.v[2] = fVar7 * fVar19 * fVar3;
-                  pvVar17 = &local_b0;
+                bVar7 = PhysicsVolume_IsFocalForceApplier(&physicsVolume->physicsVolume);
+                if ((bVar7) && (bVar7 = CL_Pause_IsGamePaused(), !bVar7)) {
+                  Physics_GetRigidBodyTransform(worldId,bodyId,&local_c0,&local_90);
+                  fVar4 = (entity->nextState).lerp.u.primaryLight.intensity - local_c0.v[0];
+                  fVar5 = (entity->nextState).lerp.u.primaryLight.uvIntensity - local_c0.v[1];
+                  fVar6 = (entity->nextState).lerp.u.primaryLight.radius - local_c0.v[2];
+                  auVar16 = ZEXT416((uint)SQRT(fVar5 * fVar5 + fVar4 * fVar4 + fVar6 * fVar6));
+                  auVar3 = vcmpss_avx(auVar16,auVar18._0_16_,2);
+                  auVar3 = vblendvps_avx(auVar16,auVar17._0_16_,auVar3);
+                  fVar15 = auVar17._0_4_ / auVar3._0_4_;
+                  fVar2 = (entity->nextState).lerp.u.physicsVolume.scaleValue;
+                  local_b0.v[0] = fVar4 * fVar15 * fVar2;
+                  local_b0.v[1] = fVar5 * fVar15 * fVar2;
+                  local_b0.v[2] = fVar6 * fVar15 * fVar2;
+                  pvVar14 = &local_b0;
                   goto LAB_140f1e618;
                 }
               }
             }
             else {
-              local_e0.v[2] = (float)(param_2->nextState).lerp.u.anonymous.data[4];
-              local_e0.v[1] = (float)(param_2->nextState).lerp.u.anonymous.data[3];
-              local_e0.v[0] = (float)(param_2->nextState).lerp.u.anonymous.data[2];
-              PhysicsGravityModifier_SetGravity(PVar15,uVar16,&local_e0);
+              local_e0.v[2] = (float)(entity->nextState).lerp.u.anonymous.data[4];
+              local_e0.v[1] = (float)(entity->nextState).lerp.u.anonymous.data[3];
+              local_e0.v[0] = (float)(entity->nextState).lerp.u.anonymous.data[2];
+              PhysicsGravityModifier_SetGravity(worldId,uVar13,&local_e0);
             }
           }
           else {
             PhysicsGravityModifier_SetGravityScalar
-                      (PVar15,uVar16,(param_2->nextState).lerp.u.physicsVolume.scaleValue);
+                      (worldId,uVar13,(entity->nextState).lerp.u.physicsVolume.scaleValue);
           }
         }
-        uVar18 = uVar18 + 1;
-      } while (uVar18 < uVar10);
+        index = index + 1;
+      } while (index < uVar9);
     }
-    pvVar17 = &local_f8;
-    for (lVar14 = 0xc; lVar14 != 0; lVar14 = lVar14 + -1) {
-      *(undefined1 *)pvVar17 = 0;
-      pvVar17 = (vec3_t *)((longlong)pvVar17 + 1);
+    pvVar14 = &local_f8;
+    for (lVar12 = 0xc; lVar12 != 0; lVar12 = lVar12 + -1) {
+      *(undefined1 *)pvVar14 = 0;
+      pvVar14 = (vec3_t *)((longlong)pvVar14 + 1);
     }
   }
   else {
-    if (pCVar12->primaryBodies[(longlong)(int)PVar15 + -8] == 0xffffffff) goto LAB_140f1e6f3;
-    CG_Entity_DestroyPhysics(param_1,(int)(param_2->nextState).number);
+    if (pCVar10->primaryBodies[(longlong)(int)worldId + -8] == 0xffffffff) goto LAB_140f1e6f3;
+    CG_Entity_DestroyPhysics(localClientNum,(int)(entity->nextState).number);
   }
-  if (pCVar12->primaryBodies[(longlong)(int)PVar15 + -8] != 0xffffffff) {
-    uVar9 = Physics_GetRigidBodyID(PVar15,pCVar12->primaryBodies[(longlong)(int)PVar15 + -8],0);
-    if ((uVar9 & 0xffffff) == 0xffffff) {
+  if (pCVar10->primaryBodies[(longlong)(int)worldId + -8] != 0xffffffff) {
+    uVar8 = Physics_GetRigidBodyID(worldId,pCVar10->primaryBodies[(longlong)(int)worldId + -8],0);
+    if ((uVar8 & 0xffffff) == 0xffffff) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                          ,0x39b,ASSERT_TYPE_ASSERT,"(Physics_IsRigidBodyIdValid( bodyId ))","%s");
     }
-    bVar8 = CG_PhysicsVolume_IsActivator(param_2);
-    Physics_EnableDeactivationForBody(PVar15,uVar9,!bVar8);
-    bVar8 = CG_PhysicsVolume_IsActivator(param_2);
-    if (bVar8) {
-      Physics_ActivateBody(PVar15,uVar9);
+    bVar7 = CG_PhysicsVolume_IsActivator(entity);
+    Physics_EnableDeactivationForBody(worldId,uVar8,!bVar7);
+    bVar7 = CG_PhysicsVolume_IsActivator(entity);
+    if (bVar7) {
+      Physics_ActivateBody(worldId,uVar8);
     }
   }
 LAB_140f1e6f3:
@@ -1913,8 +1918,8 @@ LAB_140f1e6f3:
 
 void __cdecl
 PhysicsVolume_CalculateEffects
-          (LerpEntityStatePhysicsVolume *param_1,vec3_t *param_2,vec3_t *param_3,float *param_4,
-          vec3_t *param_5)
+          (LerpEntityStatePhysicsVolume *physicsVolume,vec3_t *point,vec3_t *gravity,
+          float *gravityScalar,vec3_t *force)
 
 {
   float fVar1;
@@ -1927,53 +1932,53 @@ PhysicsVolume_CalculateEffects
   float fVar8;
   undefined1 auVar9 [16];
   
-  if (param_1 == (LerpEntityStatePhysicsVolume *)0x0) {
+  if (physicsVolume == (LerpEntityStatePhysicsVolume *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x441,ASSERT_TYPE_ASSERT,"( physicsVolume )","%s");
   }
-  if ((param_1->flags >> 3 & 1) == 0) {
+  if ((physicsVolume->flags >> 3 & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x3ac,ASSERT_TYPE_ASSERT,"( PhysicsVolume_IsEnabled( physicsVolume ) )","%s"
                       );
   }
-  uVar7 = param_1->flags;
+  uVar7 = physicsVolume->flags;
   if ((uVar7 >> 5 & 1) != 0) {
-    auVar4 = vminss_avx(ZEXT416((uint)param_1->scaleValue),ZEXT416((uint)*param_4));
-    *param_4 = auVar4._0_4_;
-    uVar7 = param_1->flags;
+    auVar4 = vminss_avx(ZEXT416((uint)physicsVolume->scaleValue),ZEXT416((uint)*gravityScalar));
+    *gravityScalar = auVar4._0_4_;
+    uVar7 = physicsVolume->flags;
   }
   if ((uVar7 >> 6 & 1) != 0) {
-    fVar1 = param_1->vectorZ;
-    fVar3 = param_1->vectorX;
-    param_3->v[1] = param_1->vectorY;
-    param_3->v[2] = fVar1;
-    param_3->v[0] = fVar3;
+    fVar1 = physicsVolume->vectorZ;
+    fVar3 = physicsVolume->vectorX;
+    gravity->v[1] = physicsVolume->vectorY;
+    gravity->v[2] = fVar1;
+    gravity->v[0] = fVar3;
     return;
   }
   if ((uVar7 >> 7 & 1) != 0) {
-    fVar1 = param_1->scaleValue;
-    fVar3 = param_1->vectorY;
-    fVar2 = param_1->vectorZ;
-    param_5->v[0] = fVar1 * param_1->vectorX + param_5->v[0];
-    param_5->v[1] = fVar1 * fVar3 + param_5->v[1];
-    param_5->v[2] = fVar1 * fVar2 + param_5->v[2];
+    fVar1 = physicsVolume->scaleValue;
+    fVar3 = physicsVolume->vectorY;
+    fVar2 = physicsVolume->vectorZ;
+    force->v[0] = fVar1 * physicsVolume->vectorX + force->v[0];
+    force->v[1] = fVar1 * fVar3 + force->v[1];
+    force->v[2] = fVar1 * fVar2 + force->v[2];
     return;
   }
-  bVar6 = PhysicsVolume_IsFocalForceApplier(param_1);
+  bVar6 = PhysicsVolume_IsFocalForceApplier(physicsVolume);
   if (bVar6) {
-    fVar3 = param_1->vectorX - param_2->v[0];
-    fVar2 = param_1->vectorY - param_2->v[1];
-    fVar5 = param_1->vectorZ - param_2->v[2];
+    fVar3 = physicsVolume->vectorX - point->v[0];
+    fVar2 = physicsVolume->vectorY - point->v[1];
+    fVar5 = physicsVolume->vectorZ - point->v[2];
     auVar9 = ZEXT416((uint)SQRT(fVar2 * fVar2 + fVar3 * fVar3 + fVar5 * fVar5));
     auVar4 = vcmpss_avx(auVar9,ZEXT416(0x80000000),2);
     auVar4 = vblendvps_avx(auVar9,SUB6416(ZEXT464(0x3f800000),0),auVar4);
-    fVar1 = param_1->scaleValue;
+    fVar1 = physicsVolume->scaleValue;
     fVar8 = 1.0 / auVar4._0_4_;
-    param_5->v[0] = fVar3 * fVar8 * fVar1 + param_5->v[0];
-    param_5->v[1] = fVar2 * fVar8 * fVar1 + param_5->v[1];
-    param_5->v[2] = fVar5 * fVar8 * fVar1 + param_5->v[2];
+    force->v[0] = fVar3 * fVar8 * fVar1 + force->v[0];
+    force->v[1] = fVar2 * fVar8 * fVar1 + force->v[1];
+    force->v[2] = fVar5 * fVar8 * fVar1 + force->v[2];
   }
   return;
 }
@@ -2001,16 +2006,16 @@ PhysicsVolume_CalculateEffects
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl G_PhysicsVolume_GetEffectsAt(vec3_t *param_1,vec3_t *param_2,vec3_t *param_3)
+void __cdecl G_PhysicsVolume_GetEffectsAt(vec3_t *point,vec3_t *gravity,vec3_t *force)
 
 {
   uint uVar1;
   uint uVar2;
-  int iVar3;
+  int ref;
   HavokPhysics_CollisionQueryResult *this;
-  hkMemoryAllocator *phVar4;
-  int iVar5;
-  float fVar6;
+  hkMemoryAllocator *phVar3;
+  int hitId;
+  float fVar4;
   float local_res10 [2];
   Physics_QueryPointExtendedData local_90;
   undefined1 local_70 [16];
@@ -2026,10 +2031,10 @@ void __cdecl G_PhysicsVolume_GetEffectsAt(vec3_t *param_1,vec3_t *param_2,vec3_t
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x3cc,ASSERT_TYPE_ASSERT,"( s_gPhysicsVolumeInitialized )","%s");
   }
-  Physics_GetGravity(PHYSICS_WORLD_ID_FIRST,param_2);
-  iVar5 = 0;
-  *(undefined8 *)param_3 = 0;
-  param_3->v[2] = 0.0;
+  Physics_GetGravity(PHYSICS_WORLD_ID_FIRST,gravity);
+  hitId = 0;
+  *(undefined8 *)force = 0;
+  force->v[2] = 0.0;
   this = PhysicsQuery_GetAllResult(PHYSICS_WORLD_ID_FIRST);
   if (this == (HavokPhysics_CollisionQueryResult *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -2046,47 +2051,46 @@ void __cdecl G_PhysicsVolume_GetEffectsAt(vec3_t *param_1,vec3_t *param_2,vec3_t
   local_90.contents = -1;
   local_90.simplify = true;
   local_90.ignoreBodies = (HavokPhysics_IgnoreBodies *)local_70;
-  Physics_QueryPoint(PHYSICS_WORLD_ID_FIRST,param_1,0.0,&local_90,this);
-  fVar6 = 1.0;
+  Physics_QueryPoint(PHYSICS_WORLD_ID_FIRST,point,0.0,&local_90,this);
+  fVar4 = 1.0;
   local_res10[0] = 1.0;
   uVar1 = HavokPhysics_CollisionQueryResult::GetNumHits(this);
   if (0 < (int)uVar1) {
     do {
-      uVar2 = HavokPhysics_CollisionQueryResult::GetClosestPointHitBodyId(this,iVar5);
+      uVar2 = HavokPhysics_CollisionQueryResult::GetClosestPointHitBodyId(this,hitId);
       if ((uVar2 & 0xffffff) == 0xffffff) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                            ,0x3ef,ASSERT_TYPE_ASSERT,"( Physics_IsRigidBodyIdValid( bodyId ) )","%s"
                           );
       }
-      iVar3 = Physics_GetRef(PHYSICS_WORLD_ID_FIRST,uVar2);
-      uVar2 = Physics_GetEntityNum(iVar3);
+      ref = Physics_GetRef(PHYSICS_WORLD_ID_FIRST,uVar2);
+      uVar2 = Physics_GetEntityNum(ref);
       if (0x800 < uVar2) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                            ,0x3f4,ASSERT_TYPE_ASSERT,"( entnum >= 0 && entnum <= ( 2048 ) )","%s");
       }
       PhysicsVolume_CalculateEffects
-                (&g_entities[(int)uVar2].s.lerp.u.physicsVolume,param_1,param_2,local_res10,param_3)
-      ;
-      iVar5 = iVar5 + 1;
-      fVar6 = local_res10[0];
-    } while (iVar5 < (int)uVar1);
+                (&g_entities[(int)uVar2].s.lerp.u.physicsVolume,point,gravity,local_res10,force);
+      hitId = hitId + 1;
+      fVar4 = local_res10[0];
+    } while (hitId < (int)uVar1);
   }
-  param_2->v[0] = fVar6 * param_2->v[0];
-  param_2->v[1] = fVar6 * param_2->v[1];
-  param_2->v[2] = fVar6 * param_2->v[2];
-  phVar4 = hkMemHeapAllocator();
+  gravity->v[0] = fVar4 * gravity->v[0];
+  gravity->v[1] = fVar4 * gravity->v[1];
+  gravity->v[2] = fVar4 * gravity->v[2];
+  phVar3 = hkMemHeapAllocator();
   local_50 = 0;
   if (-1 < (int)local_4c) {
-    hkMemoryAllocator::bufFree2(phVar4,local_58,4,local_4c & 0x3fffffff);
+    hkMemoryAllocator::bufFree2(phVar3,local_58,4,local_4c & 0x3fffffff);
   }
   local_58 = (void *)0x0;
   local_4c = 0x80000000;
-  phVar4 = hkMemHeapAllocator();
+  phVar3 = hkMemHeapAllocator();
   local_60 = 0;
   if (-1 < (int)local_5c) {
-    hkMemoryAllocator::bufFree2(phVar4,(void *)local_70._8_8_,8,local_5c & 0x3fffffff);
+    hkMemoryAllocator::bufFree2(phVar3,(void *)local_70._8_8_,8,local_5c & 0x3fffffff);
   }
   return;
 }
@@ -2105,18 +2109,18 @@ void __cdecl G_PhysicsVolume_GetEffectsAt(vec3_t *param_1,vec3_t *param_2,vec3_t
 
 void __cdecl
 CG_PhysicsVolume_GetEffectsAt
-          (LocalClientNum_t param_1,vec3_t *param_2,vec3_t *param_3,vec3_t *param_4)
+          (LocalClientNum_t localClientNum,vec3_t *point,vec3_t *gravity,vec3_t *force)
 
 {
   uint uVar1;
   uint uVar2;
-  int iVar3;
+  int ref;
   HavokPhysics_CollisionQueryResult *this;
-  CgEntitySystem *pCVar4;
-  hkMemoryAllocator *phVar5;
-  int iVar6;
-  Physics_WorldId PVar7;
-  float fVar8;
+  CgEntitySystem *pCVar3;
+  hkMemoryAllocator *phVar4;
+  int hitId;
+  Physics_WorldId worldId;
+  float fVar5;
   float local_res8 [2];
   Physics_QueryPointExtendedData local_a0;
   undefined1 local_80 [16];
@@ -2127,18 +2131,18 @@ CG_PhysicsVolume_GetEffectsAt
   uint local_5c;
   Physics_IgnoreVolumeOption local_58;
   
-  if (s_cgPhysicsVolumeInitialized[(int)param_1] == false) {
+  if (s_cgPhysicsVolumeInitialized[(int)localClientNum] == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x404,ASSERT_TYPE_ASSERT,"(s_cgPhysicsVolumeInitialized[localClientNum])",
                        "%s");
   }
-  PVar7 = param_1 * 3 + PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE;
-  Physics_GetGravity(PVar7,param_3);
-  iVar6 = 0;
-  *(undefined8 *)param_4 = 0;
-  param_4->v[2] = 0.0;
-  this = PhysicsQuery_GetAllResult(PVar7);
+  worldId = localClientNum * 3 + PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE;
+  Physics_GetGravity(worldId,gravity);
+  hitId = 0;
+  *(undefined8 *)force = 0;
+  force->v[2] = 0.0;
+  this = PhysicsQuery_GetAllResult(worldId);
   if (this == (HavokPhysics_CollisionQueryResult *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
@@ -2154,26 +2158,26 @@ CG_PhysicsVolume_GetEffectsAt
   local_a0.contents = -1;
   local_a0.simplify = true;
   local_a0.ignoreBodies = (HavokPhysics_IgnoreBodies *)local_80;
-  Physics_QueryPoint(PVar7,param_2,0.0,&local_a0,this);
-  pCVar4 = CgEntitySystem::GetEntitySystem(param_1);
-  if (pCVar4 == (CgEntitySystem *)0x0) {
+  Physics_QueryPoint(worldId,point,0.0,&local_a0,this);
+  pCVar3 = CgEntitySystem::GetEntitySystem(localClientNum);
+  if (pCVar3 == (CgEntitySystem *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x422,ASSERT_TYPE_ASSERT,"(entitySystem)","%s");
   }
-  fVar8 = 1.0;
+  fVar5 = 1.0;
   local_res8[0] = 1.0;
   uVar1 = HavokPhysics_CollisionQueryResult::GetNumHits(this);
   if (0 < (int)uVar1) {
     do {
-      uVar2 = HavokPhysics_CollisionQueryResult::GetClosestPointHitBodyId(this,iVar6);
+      uVar2 = HavokPhysics_CollisionQueryResult::GetClosestPointHitBodyId(this,hitId);
       if ((uVar2 & 0xffffff) == 0xffffff) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                            ,0x42b,ASSERT_TYPE_ASSERT,"(Physics_IsRigidBodyIdValid( bodyId ))","%s");
       }
-      iVar3 = Physics_GetRef(PVar7,uVar2);
-      uVar2 = Physics_GetEntityNum(iVar3);
+      ref = Physics_GetRef(worldId,uVar2);
+      uVar2 = Physics_GetEntityNum(ref);
       if (0x800 < uVar2) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
@@ -2186,32 +2190,32 @@ CG_PhysicsVolume_GetEffectsAt
                            "(unsigned)( entityIndex ) < (unsigned)( (( 2048 ) + 0) )",
                            "entityIndex doesn\'t index MAX_LOCAL_CENTITIES\n\t%i not in [0, %i)");
       }
-      if (pCVar4->m_entities + (int)uVar2 == (centity_t *)0x0) {
+      if (pCVar3->m_entities + (int)uVar2 == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                            ,0x432,ASSERT_TYPE_ASSERT,"(entity)","%s");
       }
       PhysicsVolume_CalculateEffects
-                (&pCVar4->m_entities[(int)uVar2].nextState.lerp.u.physicsVolume,param_2,param_3,
-                 local_res8,param_4);
-      iVar6 = iVar6 + 1;
-      fVar8 = local_res8[0];
-    } while (iVar6 < (int)uVar1);
+                (&pCVar3->m_entities[(int)uVar2].nextState.lerp.u.physicsVolume,point,gravity,
+                 local_res8,force);
+      hitId = hitId + 1;
+      fVar5 = local_res8[0];
+    } while (hitId < (int)uVar1);
   }
-  param_3->v[0] = fVar8 * param_3->v[0];
-  param_3->v[1] = fVar8 * param_3->v[1];
-  param_3->v[2] = fVar8 * param_3->v[2];
-  phVar5 = hkMemHeapAllocator();
+  gravity->v[0] = fVar5 * gravity->v[0];
+  gravity->v[1] = fVar5 * gravity->v[1];
+  gravity->v[2] = fVar5 * gravity->v[2];
+  phVar4 = hkMemHeapAllocator();
   local_60 = 0;
   if (-1 < (int)local_5c) {
-    hkMemoryAllocator::bufFree2(phVar5,local_68,4,local_5c & 0x3fffffff);
+    hkMemoryAllocator::bufFree2(phVar4,local_68,4,local_5c & 0x3fffffff);
   }
   local_68 = (void *)0x0;
   local_5c = 0x80000000;
-  phVar5 = hkMemHeapAllocator();
+  phVar4 = hkMemHeapAllocator();
   local_70 = 0;
   if (-1 < (int)local_6c) {
-    hkMemoryAllocator::bufFree2(phVar5,(void *)local_80._8_8_,8,local_6c & 0x3fffffff);
+    hkMemoryAllocator::bufFree2(phVar4,(void *)local_80._8_8_,8,local_6c & 0x3fffffff);
   }
   return;
 }
@@ -2219,113 +2223,113 @@ CG_PhysicsVolume_GetEffectsAt
 
 // 140F248B0  PhysicsVolume_IsEnabled  (physics/private/core/physicsvolume.cpp:1088)
 
-bool __cdecl PhysicsVolume_IsEnabled(LerpEntityStatePhysicsVolume *param_1)
+bool __cdecl PhysicsVolume_IsEnabled(LerpEntityStatePhysicsVolume *physicsVolume)
 
 {
-  if (param_1 == (LerpEntityStatePhysicsVolume *)0x0) {
+  if (physicsVolume == (LerpEntityStatePhysicsVolume *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x441,ASSERT_TYPE_ASSERT,"( physicsVolume )","%s");
   }
-  return (bool)((byte)(param_1->flags >> 3) & 1);
+  return (bool)((byte)(physicsVolume->flags >> 3) & 1);
 }
 
 
 // 140F225C0  PhysicsVolume_AffectsCharacters  (physics/private/core/physicsvolume.cpp:1097)
 
-bool __cdecl PhysicsVolume_AffectsCharacters(LerpEntityStatePhysicsVolume *param_1)
+bool __cdecl PhysicsVolume_AffectsCharacters(LerpEntityStatePhysicsVolume *physicsVolume)
 
 {
-  if (param_1 == (LerpEntityStatePhysicsVolume *)0x0) {
+  if (physicsVolume == (LerpEntityStatePhysicsVolume *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x44a,ASSERT_TYPE_ASSERT,"( physicsVolume )","%s");
   }
-  return (bool)((byte)param_1->flags & 1);
+  return (bool)((byte)physicsVolume->flags & 1);
 }
 
 
 // 140F22630  PhysicsVolume_AffectsMissiles  (physics/private/core/physicsvolume.cpp:1106)
 
-bool __cdecl PhysicsVolume_AffectsMissiles(LerpEntityStatePhysicsVolume *param_1)
+bool __cdecl PhysicsVolume_AffectsMissiles(LerpEntityStatePhysicsVolume *physicsVolume)
 
 {
-  if (param_1 == (LerpEntityStatePhysicsVolume *)0x0) {
+  if (physicsVolume == (LerpEntityStatePhysicsVolume *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x453,ASSERT_TYPE_ASSERT,"( physicsVolume )","%s");
   }
-  return (bool)((byte)(param_1->flags >> 1) & 1);
+  return (bool)((byte)(physicsVolume->flags >> 1) & 1);
 }
 
 
 // 140F247D0  PhysicsVolume_IsActivator  (physics/private/core/physicsvolume.cpp:1115)
 
-bool __cdecl PhysicsVolume_IsActivator(LerpEntityStatePhysicsVolume *param_1)
+bool __cdecl PhysicsVolume_IsActivator(LerpEntityStatePhysicsVolume *physicsVolume)
 
 {
-  if (param_1 == (LerpEntityStatePhysicsVolume *)0x0) {
+  if (physicsVolume == (LerpEntityStatePhysicsVolume *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x45c,ASSERT_TYPE_ASSERT,"( physicsVolume )","%s");
   }
-  return (bool)((byte)(param_1->flags >> 4) & 1);
+  return (bool)((byte)(physicsVolume->flags >> 4) & 1);
 }
 
 
 // 140F24990  PhysicsVolume_IsGravityScalar  (physics/private/core/physicsvolume.cpp:1124)
 
-bool __cdecl PhysicsVolume_IsGravityScalar(LerpEntityStatePhysicsVolume *param_1)
+bool __cdecl PhysicsVolume_IsGravityScalar(LerpEntityStatePhysicsVolume *physicsVolume)
 
 {
-  if (param_1 == (LerpEntityStatePhysicsVolume *)0x0) {
+  if (physicsVolume == (LerpEntityStatePhysicsVolume *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x465,ASSERT_TYPE_ASSERT,"( physicsVolume )","%s");
   }
-  return (bool)((byte)(param_1->flags >> 5) & 1);
+  return (bool)((byte)(physicsVolume->flags >> 5) & 1);
 }
 
 
 // 140F24A00  PhysicsVolume_IsGravityVector  (physics/private/core/physicsvolume.cpp:1133)
 
-bool __cdecl PhysicsVolume_IsGravityVector(LerpEntityStatePhysicsVolume *param_1)
+bool __cdecl PhysicsVolume_IsGravityVector(LerpEntityStatePhysicsVolume *physicsVolume)
 
 {
-  if (param_1 == (LerpEntityStatePhysicsVolume *)0x0) {
+  if (physicsVolume == (LerpEntityStatePhysicsVolume *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x46e,ASSERT_TYPE_ASSERT,"( physicsVolume )","%s");
   }
-  return (bool)((byte)(param_1->flags >> 6) & 1);
+  return (bool)((byte)(physicsVolume->flags >> 6) & 1);
 }
 
 
 // 140F24840  PhysicsVolume_IsDirectionForceApplier  (physics/private/core/physicsvolume.cpp:1142)
 
-bool __cdecl PhysicsVolume_IsDirectionForceApplier(LerpEntityStatePhysicsVolume *param_1)
+bool __cdecl PhysicsVolume_IsDirectionForceApplier(LerpEntityStatePhysicsVolume *physicsVolume)
 
 {
-  if (param_1 == (LerpEntityStatePhysicsVolume *)0x0) {
+  if (physicsVolume == (LerpEntityStatePhysicsVolume *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x477,ASSERT_TYPE_ASSERT,"( physicsVolume )","%s");
   }
-  return (bool)((byte)(param_1->flags >> 7) & 1);
+  return (bool)((byte)(physicsVolume->flags >> 7) & 1);
 }
 
 
 // 140F24920  PhysicsVolume_IsFocalForceApplier  (physics/private/core/physicsvolume.cpp:1151)
 
-bool __cdecl PhysicsVolume_IsFocalForceApplier(LerpEntityStatePhysicsVolume *param_1)
+bool __cdecl PhysicsVolume_IsFocalForceApplier(LerpEntityStatePhysicsVolume *physicsVolume)
 
 {
-  if (param_1 == (LerpEntityStatePhysicsVolume *)0x0) {
+  if (physicsVolume == (LerpEntityStatePhysicsVolume *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x480,ASSERT_TYPE_ASSERT,"( physicsVolume )","%s");
   }
-  return (bool)((byte)(param_1->flags >> 8) & 1);
+  return (bool)((byte)(physicsVolume->flags >> 8) & 1);
 }
 
 
@@ -2347,7 +2351,7 @@ bool __cdecl PhysicsVolume_IsFocalForceApplier(LerpEntityStatePhysicsVolume *par
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl G_PhysicsVolume_IsEnabled(gentity_s *param_1)
+bool __cdecl G_PhysicsVolume_IsEnabled(gentity_s *entity)
 
 {
   LerpEntityStateTypeUnion *pLVar1;
@@ -2357,17 +2361,17 @@ bool __cdecl G_PhysicsVolume_IsEnabled(gentity_s *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x489,ASSERT_TYPE_ASSERT,"( s_gPhysicsVolumeInitialized )","%s");
   }
-  if (param_1 == (gentity_s *)0x0) {
+  if (entity == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x48b,ASSERT_TYPE_ASSERT,"( entity )","%s");
   }
-  if ((param_1->s).eType != ET_PHYSICS_VOLUME) {
+  if ((entity->s).eType != ET_PHYSICS_VOLUME) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x48c,ASSERT_TYPE_ASSERT,"( entity->s.eType == ET_PHYSICS_VOLUME )","%s");
   }
-  pLVar1 = &(param_1->s).lerp.u;
+  pLVar1 = &(entity->s).lerp.u;
   if (pLVar1 == (LerpEntityStateTypeUnion *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
@@ -2395,7 +2399,7 @@ bool __cdecl G_PhysicsVolume_IsEnabled(gentity_s *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl G_PhysicsVolume_AffectsCharacters(gentity_s *param_1)
+bool __cdecl G_PhysicsVolume_AffectsCharacters(gentity_s *entity)
 
 {
   LerpEntityStateTypeUnion *pLVar1;
@@ -2405,17 +2409,17 @@ bool __cdecl G_PhysicsVolume_AffectsCharacters(gentity_s *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x495,ASSERT_TYPE_ASSERT,"( s_gPhysicsVolumeInitialized )","%s");
   }
-  if (param_1 == (gentity_s *)0x0) {
+  if (entity == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x497,ASSERT_TYPE_ASSERT,"( entity )","%s");
   }
-  if ((param_1->s).eType != ET_PHYSICS_VOLUME) {
+  if ((entity->s).eType != ET_PHYSICS_VOLUME) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x498,ASSERT_TYPE_ASSERT,"( entity->s.eType == ET_PHYSICS_VOLUME )","%s");
   }
-  pLVar1 = &(param_1->s).lerp.u;
+  pLVar1 = &(entity->s).lerp.u;
   if (pLVar1 == (LerpEntityStateTypeUnion *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
@@ -2443,7 +2447,7 @@ bool __cdecl G_PhysicsVolume_AffectsCharacters(gentity_s *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl G_PhysicsVolume_AffectsMissiles(gentity_s *param_1)
+bool __cdecl G_PhysicsVolume_AffectsMissiles(gentity_s *entity)
 
 {
   LerpEntityStateTypeUnion *pLVar1;
@@ -2453,17 +2457,17 @@ bool __cdecl G_PhysicsVolume_AffectsMissiles(gentity_s *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x4a1,ASSERT_TYPE_ASSERT,"( s_gPhysicsVolumeInitialized )","%s");
   }
-  if (param_1 == (gentity_s *)0x0) {
+  if (entity == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x4a3,ASSERT_TYPE_ASSERT,"( entity )","%s");
   }
-  if ((param_1->s).eType != ET_PHYSICS_VOLUME) {
+  if ((entity->s).eType != ET_PHYSICS_VOLUME) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x4a4,ASSERT_TYPE_ASSERT,"( entity->s.eType == ET_PHYSICS_VOLUME )","%s");
   }
-  pLVar1 = &(param_1->s).lerp.u;
+  pLVar1 = &(entity->s).lerp.u;
   if (pLVar1 == (LerpEntityStateTypeUnion *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
@@ -2491,7 +2495,7 @@ bool __cdecl G_PhysicsVolume_AffectsMissiles(gentity_s *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl G_PhysicsVolume_IsActivator(gentity_s *param_1)
+bool __cdecl G_PhysicsVolume_IsActivator(gentity_s *entity)
 
 {
   LerpEntityStateTypeUnion *pLVar1;
@@ -2501,17 +2505,17 @@ bool __cdecl G_PhysicsVolume_IsActivator(gentity_s *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x4ad,ASSERT_TYPE_ASSERT,"( s_gPhysicsVolumeInitialized )","%s");
   }
-  if (param_1 == (gentity_s *)0x0) {
+  if (entity == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x4af,ASSERT_TYPE_ASSERT,"( entity )","%s");
   }
-  if ((param_1->s).eType != ET_PHYSICS_VOLUME) {
+  if ((entity->s).eType != ET_PHYSICS_VOLUME) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x4b0,ASSERT_TYPE_ASSERT,"( entity->s.eType == ET_PHYSICS_VOLUME )","%s");
   }
-  pLVar1 = &(param_1->s).lerp.u;
+  pLVar1 = &(entity->s).lerp.u;
   if (pLVar1 == (LerpEntityStateTypeUnion *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
@@ -2539,7 +2543,7 @@ bool __cdecl G_PhysicsVolume_IsActivator(gentity_s *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl G_PhysicsVolume_IsGravityScalar(gentity_s *param_1)
+bool __cdecl G_PhysicsVolume_IsGravityScalar(gentity_s *entity)
 
 {
   LerpEntityStateTypeUnion *pLVar1;
@@ -2549,17 +2553,17 @@ bool __cdecl G_PhysicsVolume_IsGravityScalar(gentity_s *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x4b9,ASSERT_TYPE_ASSERT,"( s_gPhysicsVolumeInitialized )","%s");
   }
-  if (param_1 == (gentity_s *)0x0) {
+  if (entity == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x4bb,ASSERT_TYPE_ASSERT,"( entity )","%s");
   }
-  if ((param_1->s).eType != ET_PHYSICS_VOLUME) {
+  if ((entity->s).eType != ET_PHYSICS_VOLUME) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x4bc,ASSERT_TYPE_ASSERT,"( entity->s.eType == ET_PHYSICS_VOLUME )","%s");
   }
-  pLVar1 = &(param_1->s).lerp.u;
+  pLVar1 = &(entity->s).lerp.u;
   if (pLVar1 == (LerpEntityStateTypeUnion *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
@@ -2587,7 +2591,7 @@ bool __cdecl G_PhysicsVolume_IsGravityScalar(gentity_s *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl G_PhysicsVolume_IsGravityVector(gentity_s *param_1)
+bool __cdecl G_PhysicsVolume_IsGravityVector(gentity_s *entity)
 
 {
   LerpEntityStateTypeUnion *pLVar1;
@@ -2597,17 +2601,17 @@ bool __cdecl G_PhysicsVolume_IsGravityVector(gentity_s *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x4c5,ASSERT_TYPE_ASSERT,"( s_gPhysicsVolumeInitialized )","%s");
   }
-  if (param_1 == (gentity_s *)0x0) {
+  if (entity == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x4c7,ASSERT_TYPE_ASSERT,"( entity )","%s");
   }
-  if ((param_1->s).eType != ET_PHYSICS_VOLUME) {
+  if ((entity->s).eType != ET_PHYSICS_VOLUME) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x4c8,ASSERT_TYPE_ASSERT,"( entity->s.eType == ET_PHYSICS_VOLUME )","%s");
   }
-  pLVar1 = &(param_1->s).lerp.u;
+  pLVar1 = &(entity->s).lerp.u;
   if (pLVar1 == (LerpEntityStateTypeUnion *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
@@ -2635,7 +2639,7 @@ bool __cdecl G_PhysicsVolume_IsGravityVector(gentity_s *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl G_PhysicsVolume_IsDirectionForceApplier(gentity_s *param_1)
+bool __cdecl G_PhysicsVolume_IsDirectionForceApplier(gentity_s *entity)
 
 {
   LerpEntityStateTypeUnion *pLVar1;
@@ -2645,17 +2649,17 @@ bool __cdecl G_PhysicsVolume_IsDirectionForceApplier(gentity_s *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x4d1,ASSERT_TYPE_ASSERT,"( s_gPhysicsVolumeInitialized )","%s");
   }
-  if (param_1 == (gentity_s *)0x0) {
+  if (entity == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x4d3,ASSERT_TYPE_ASSERT,"( entity )","%s");
   }
-  if ((param_1->s).eType != ET_PHYSICS_VOLUME) {
+  if ((entity->s).eType != ET_PHYSICS_VOLUME) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x4d4,ASSERT_TYPE_ASSERT,"( entity->s.eType == ET_PHYSICS_VOLUME )","%s");
   }
-  pLVar1 = &(param_1->s).lerp.u;
+  pLVar1 = &(entity->s).lerp.u;
   if (pLVar1 == (LerpEntityStateTypeUnion *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
@@ -2683,7 +2687,7 @@ bool __cdecl G_PhysicsVolume_IsDirectionForceApplier(gentity_s *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl G_PhysicsVolume_IsFocalForceApplier(gentity_s *param_1)
+bool __cdecl G_PhysicsVolume_IsFocalForceApplier(gentity_s *entity)
 
 {
   LerpEntityStateTypeUnion *pLVar1;
@@ -2693,17 +2697,17 @@ bool __cdecl G_PhysicsVolume_IsFocalForceApplier(gentity_s *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x4dd,ASSERT_TYPE_ASSERT,"( s_gPhysicsVolumeInitialized )","%s");
   }
-  if (param_1 == (gentity_s *)0x0) {
+  if (entity == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x4df,ASSERT_TYPE_ASSERT,"( entity )","%s");
   }
-  if ((param_1->s).eType != ET_PHYSICS_VOLUME) {
+  if ((entity->s).eType != ET_PHYSICS_VOLUME) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x4e0,ASSERT_TYPE_ASSERT,"( entity->s.eType == ET_PHYSICS_VOLUME )","%s");
   }
-  pLVar1 = &(param_1->s).lerp.u;
+  pLVar1 = &(entity->s).lerp.u;
   if (pLVar1 == (LerpEntityStateTypeUnion *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
@@ -2720,28 +2724,28 @@ bool __cdecl G_PhysicsVolume_IsFocalForceApplier(gentity_s *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl CG_PhysicsVolume_IsEnabled(centity_t *param_1)
+bool __cdecl CG_PhysicsVolume_IsEnabled(centity_t *entity)
 
 {
   LerpEntityStateTypeUnion *pLVar1;
   
-  if (param_1 == (centity_t *)0x0) {
+  if (entity == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x4ea,ASSERT_TYPE_ASSERT,"(entity)","%s");
   }
-  if ((param_1->flags & 1) == 0) {
+  if ((entity->flags & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x4eb,ASSERT_TYPE_ASSERT,"(CENextValid( entity ))","%s");
   }
-  if ((param_1->nextState).eType != ET_PHYSICS_VOLUME) {
+  if ((entity->nextState).eType != ET_PHYSICS_VOLUME) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x4ec,ASSERT_TYPE_ASSERT,"(entity->nextState.eType == ET_PHYSICS_VOLUME)",
                        "%s");
   }
-  pLVar1 = &(param_1->nextState).lerp.u;
+  pLVar1 = &(entity->nextState).lerp.u;
   if (pLVar1 == (LerpEntityStateTypeUnion *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
@@ -2758,28 +2762,28 @@ bool __cdecl CG_PhysicsVolume_IsEnabled(centity_t *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl CG_PhysicsVolume_AffectsCharacters(centity_t *param_1)
+bool __cdecl CG_PhysicsVolume_AffectsCharacters(centity_t *entity)
 
 {
   LerpEntityStateTypeUnion *pLVar1;
   
-  if (param_1 == (centity_t *)0x0) {
+  if (entity == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x4f5,ASSERT_TYPE_ASSERT,"(entity)","%s");
   }
-  if ((param_1->flags & 1) == 0) {
+  if ((entity->flags & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x4f6,ASSERT_TYPE_ASSERT,"(CENextValid( entity ))","%s");
   }
-  if ((param_1->nextState).eType != ET_PHYSICS_VOLUME) {
+  if ((entity->nextState).eType != ET_PHYSICS_VOLUME) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x4f7,ASSERT_TYPE_ASSERT,"(entity->nextState.eType == ET_PHYSICS_VOLUME)",
                        "%s");
   }
-  pLVar1 = &(param_1->nextState).lerp.u;
+  pLVar1 = &(entity->nextState).lerp.u;
   if (pLVar1 == (LerpEntityStateTypeUnion *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
@@ -2796,28 +2800,28 @@ bool __cdecl CG_PhysicsVolume_AffectsCharacters(centity_t *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl CG_PhysicsVolume_AffectsMissiles(centity_t *param_1)
+bool __cdecl CG_PhysicsVolume_AffectsMissiles(centity_t *entity)
 
 {
   LerpEntityStateTypeUnion *pLVar1;
   
-  if (param_1 == (centity_t *)0x0) {
+  if (entity == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x500,ASSERT_TYPE_ASSERT,"(entity)","%s");
   }
-  if ((param_1->flags & 1) == 0) {
+  if ((entity->flags & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x501,ASSERT_TYPE_ASSERT,"(CENextValid( entity ))","%s");
   }
-  if ((param_1->nextState).eType != ET_PHYSICS_VOLUME) {
+  if ((entity->nextState).eType != ET_PHYSICS_VOLUME) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x502,ASSERT_TYPE_ASSERT,"(entity->nextState.eType == ET_PHYSICS_VOLUME)",
                        "%s");
   }
-  pLVar1 = &(param_1->nextState).lerp.u;
+  pLVar1 = &(entity->nextState).lerp.u;
   if (pLVar1 == (LerpEntityStateTypeUnion *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
@@ -2834,28 +2838,28 @@ bool __cdecl CG_PhysicsVolume_AffectsMissiles(centity_t *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl CG_PhysicsVolume_IsActivator(centity_t *param_1)
+bool __cdecl CG_PhysicsVolume_IsActivator(centity_t *entity)
 
 {
   LerpEntityStateTypeUnion *pLVar1;
   
-  if (param_1 == (centity_t *)0x0) {
+  if (entity == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x50b,ASSERT_TYPE_ASSERT,"(entity)","%s");
   }
-  if ((param_1->flags & 1) == 0) {
+  if ((entity->flags & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x50c,ASSERT_TYPE_ASSERT,"(CENextValid( entity ))","%s");
   }
-  if ((param_1->nextState).eType != ET_PHYSICS_VOLUME) {
+  if ((entity->nextState).eType != ET_PHYSICS_VOLUME) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x50d,ASSERT_TYPE_ASSERT,"(entity->nextState.eType == ET_PHYSICS_VOLUME)",
                        "%s");
   }
-  pLVar1 = &(param_1->nextState).lerp.u;
+  pLVar1 = &(entity->nextState).lerp.u;
   if (pLVar1 == (LerpEntityStateTypeUnion *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
@@ -2872,28 +2876,28 @@ bool __cdecl CG_PhysicsVolume_IsActivator(centity_t *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl CG_PhysicsVolume_IsGravityScalar(centity_t *param_1)
+bool __cdecl CG_PhysicsVolume_IsGravityScalar(centity_t *entity)
 
 {
   LerpEntityStateTypeUnion *pLVar1;
   
-  if (param_1 == (centity_t *)0x0) {
+  if (entity == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x516,ASSERT_TYPE_ASSERT,"(entity)","%s");
   }
-  if ((param_1->flags & 1) == 0) {
+  if ((entity->flags & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x517,ASSERT_TYPE_ASSERT,"(CENextValid( entity ))","%s");
   }
-  if ((param_1->nextState).eType != ET_PHYSICS_VOLUME) {
+  if ((entity->nextState).eType != ET_PHYSICS_VOLUME) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x518,ASSERT_TYPE_ASSERT,"(entity->nextState.eType == ET_PHYSICS_VOLUME)",
                        "%s");
   }
-  pLVar1 = &(param_1->nextState).lerp.u;
+  pLVar1 = &(entity->nextState).lerp.u;
   if (pLVar1 == (LerpEntityStateTypeUnion *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
@@ -2910,28 +2914,28 @@ bool __cdecl CG_PhysicsVolume_IsGravityScalar(centity_t *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl CG_PhysicsVolume_IsGravityVector(centity_t *param_1)
+bool __cdecl CG_PhysicsVolume_IsGravityVector(centity_t *entity)
 
 {
   LerpEntityStateTypeUnion *pLVar1;
   
-  if (param_1 == (centity_t *)0x0) {
+  if (entity == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x521,ASSERT_TYPE_ASSERT,"(entity)","%s");
   }
-  if ((param_1->flags & 1) == 0) {
+  if ((entity->flags & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x522,ASSERT_TYPE_ASSERT,"(CENextValid( entity ))","%s");
   }
-  if ((param_1->nextState).eType != ET_PHYSICS_VOLUME) {
+  if ((entity->nextState).eType != ET_PHYSICS_VOLUME) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x523,ASSERT_TYPE_ASSERT,"(entity->nextState.eType == ET_PHYSICS_VOLUME)",
                        "%s");
   }
-  pLVar1 = &(param_1->nextState).lerp.u;
+  pLVar1 = &(entity->nextState).lerp.u;
   if (pLVar1 == (LerpEntityStateTypeUnion *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
@@ -2948,28 +2952,28 @@ bool __cdecl CG_PhysicsVolume_IsGravityVector(centity_t *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl CG_PhysicsVolume_IsDirectionForceApplier(centity_t *param_1)
+bool __cdecl CG_PhysicsVolume_IsDirectionForceApplier(centity_t *entity)
 
 {
   LerpEntityStateTypeUnion *pLVar1;
   
-  if (param_1 == (centity_t *)0x0) {
+  if (entity == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x52c,ASSERT_TYPE_ASSERT,"(entity)","%s");
   }
-  if ((param_1->flags & 1) == 0) {
+  if ((entity->flags & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x52d,ASSERT_TYPE_ASSERT,"(CENextValid( entity ))","%s");
   }
-  if ((param_1->nextState).eType != ET_PHYSICS_VOLUME) {
+  if ((entity->nextState).eType != ET_PHYSICS_VOLUME) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x52e,ASSERT_TYPE_ASSERT,"(entity->nextState.eType == ET_PHYSICS_VOLUME)",
                        "%s");
   }
-  pLVar1 = &(param_1->nextState).lerp.u;
+  pLVar1 = &(entity->nextState).lerp.u;
   if (pLVar1 == (LerpEntityStateTypeUnion *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
@@ -2986,28 +2990,28 @@ bool __cdecl CG_PhysicsVolume_IsDirectionForceApplier(centity_t *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl CG_PhysicsVolume_IsFocalForceApplier(centity_t *param_1)
+bool __cdecl CG_PhysicsVolume_IsFocalForceApplier(centity_t *entity)
 
 {
   LerpEntityStateTypeUnion *pLVar1;
   
-  if (param_1 == (centity_t *)0x0) {
+  if (entity == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x537,ASSERT_TYPE_ASSERT,"(entity)","%s");
   }
-  if ((param_1->flags & 1) == 0) {
+  if ((entity->flags & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x538,ASSERT_TYPE_ASSERT,"(CENextValid( entity ))","%s");
   }
-  if ((param_1->nextState).eType != ET_PHYSICS_VOLUME) {
+  if ((entity->nextState).eType != ET_PHYSICS_VOLUME) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x539,ASSERT_TYPE_ASSERT,"(entity->nextState.eType == ET_PHYSICS_VOLUME)",
                        "%s");
   }
-  pLVar1 = &(param_1->nextState).lerp.u;
+  pLVar1 = &(entity->nextState).lerp.u;
   if (pLVar1 == (LerpEntityStateTypeUnion *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
@@ -3037,7 +3041,7 @@ bool __cdecl CG_PhysicsVolume_IsFocalForceApplier(centity_t *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl G_PhysicsVolume_Enable(gentity_s *param_1,bool param_2)
+void __cdecl G_PhysicsVolume_Enable(gentity_s *entity,bool enable)
 
 {
   LerpEntityStateTypeUnion *pLVar1;
@@ -3049,37 +3053,37 @@ void __cdecl G_PhysicsVolume_Enable(gentity_s *param_1,bool param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x543,ASSERT_TYPE_ASSERT,"( s_gPhysicsVolumeInitialized )","%s");
   }
-  if (param_1 == (gentity_s *)0x0) {
+  if (entity == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x545,ASSERT_TYPE_ASSERT,"( entity )","%s");
   }
-  if ((param_1->s).eType != ET_PHYSICS_VOLUME) {
+  if ((entity->s).eType != ET_PHYSICS_VOLUME) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x546,ASSERT_TYPE_ASSERT,"( entity->s.eType == ET_PHYSICS_VOLUME )","%s");
   }
-  if (param_2) {
-    bVar2 = G_PhysicsVolume_IsEnabled(param_1);
+  if (enable) {
+    bVar2 = G_PhysicsVolume_IsEnabled(entity);
     if (!bVar2) {
-      pLVar1 = &(param_1->s).lerp.u;
+      pLVar1 = &(entity->s).lerp.u;
       (pLVar1->primaryLight).packedColorRG = (pLVar1->primaryLight).packedColorRG | 8;
       if (GUtils::ms_gUtils == (GUtils *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_utils.h",0x70,
                            ASSERT_TYPE_ASSERT,"( ms_gUtils )","%s");
       }
-      cVar3 = (**(code **)(GUtils::ms_gUtils->_padding_ + 0x68))(GUtils::ms_gUtils,param_1);
+      cVar3 = (**(code **)(GUtils::ms_gUtils->_padding_ + 0x68))(GUtils::ms_gUtils,entity);
       if (cVar3 != '\0') {
-        G_Utils_CreateEntityPhysics(param_1);
+        G_Utils_CreateEntityPhysics(entity);
         return;
       }
     }
   }
   else {
-    pLVar1 = &(param_1->s).lerp.u;
+    pLVar1 = &(entity->s).lerp.u;
     (pLVar1->primaryLight).packedColorRG = (pLVar1->primaryLight).packedColorRG & 0xfffffff7;
-    G_Utils_DestroyEntityPhysics(param_1);
+    G_Utils_DestroyEntityPhysics(entity);
   }
   return;
 }
@@ -3103,7 +3107,7 @@ void __cdecl G_PhysicsVolume_Enable(gentity_s *param_1,bool param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl G_PhysicsVolume_AffectsCharacters(gentity_s *param_1,bool param_2)
+void __cdecl G_PhysicsVolume_AffectsCharacters(gentity_s *entity,bool enable)
 
 {
   uint uVar1;
@@ -3114,22 +3118,22 @@ void __cdecl G_PhysicsVolume_AffectsCharacters(gentity_s *param_1,bool param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x561,ASSERT_TYPE_ASSERT,"( s_gPhysicsVolumeInitialized )","%s");
   }
-  if (param_1 == (gentity_s *)0x0) {
+  if (entity == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x563,ASSERT_TYPE_ASSERT,"( entity )","%s");
   }
-  if ((param_1->s).eType != ET_PHYSICS_VOLUME) {
+  if ((entity->s).eType != ET_PHYSICS_VOLUME) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x564,ASSERT_TYPE_ASSERT,"( entity->s.eType == ET_PHYSICS_VOLUME )","%s");
   }
-  uVar1 = (param_1->s).lerp.u.primaryLight.packedColorRG;
+  uVar1 = (entity->s).lerp.u.primaryLight.packedColorRG;
   uVar2 = uVar1 | 1;
-  if (!param_2) {
+  if (!enable) {
     uVar2 = uVar1 & 0xfffffffe;
   }
-  (param_1->s).lerp.u.primaryLight.packedColorRG = uVar2;
+  (entity->s).lerp.u.primaryLight.packedColorRG = uVar2;
   return;
 }
 
@@ -3152,7 +3156,7 @@ void __cdecl G_PhysicsVolume_AffectsCharacters(gentity_s *param_1,bool param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl G_PhysicsVolume_AffectsMissiles(gentity_s *param_1,bool param_2)
+void __cdecl G_PhysicsVolume_AffectsMissiles(gentity_s *entity,bool enable)
 
 {
   uint uVar1;
@@ -3163,22 +3167,22 @@ void __cdecl G_PhysicsVolume_AffectsMissiles(gentity_s *param_1,bool param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x574,ASSERT_TYPE_ASSERT,"( s_gPhysicsVolumeInitialized )","%s");
   }
-  if (param_1 == (gentity_s *)0x0) {
+  if (entity == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x576,ASSERT_TYPE_ASSERT,"( entity )","%s");
   }
-  if ((param_1->s).eType != ET_PHYSICS_VOLUME) {
+  if ((entity->s).eType != ET_PHYSICS_VOLUME) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x577,ASSERT_TYPE_ASSERT,"( entity->s.eType == ET_PHYSICS_VOLUME )","%s");
   }
-  uVar1 = (param_1->s).lerp.u.primaryLight.packedColorRG;
+  uVar1 = (entity->s).lerp.u.primaryLight.packedColorRG;
   uVar2 = uVar1 | 2;
-  if (!param_2) {
+  if (!enable) {
     uVar2 = uVar1 & 0xfffffffd;
   }
-  (param_1->s).lerp.u.primaryLight.packedColorRG = uVar2;
+  (entity->s).lerp.u.primaryLight.packedColorRG = uVar2;
   return;
 }
 
@@ -3202,7 +3206,7 @@ void __cdecl G_PhysicsVolume_AffectsMissiles(gentity_s *param_1,bool param_2)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-void __cdecl G_PhysicsVolume_SetActivator(gentity_s *param_1,bool param_2)
+void __cdecl G_PhysicsVolume_SetActivator(gentity_s *entity,bool enable)
 
 {
   uint uVar1;
@@ -3214,23 +3218,23 @@ void __cdecl G_PhysicsVolume_SetActivator(gentity_s *param_1,bool param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x587,ASSERT_TYPE_ASSERT,"( s_gPhysicsVolumeInitialized )","%s");
   }
-  if (param_1 == (gentity_s *)0x0) {
+  if (entity == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x589,ASSERT_TYPE_ASSERT,"( entity )","%s");
   }
-  if ((param_1->s).eType != ET_PHYSICS_VOLUME) {
+  if ((entity->s).eType != ET_PHYSICS_VOLUME) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x58a,ASSERT_TYPE_ASSERT,"( entity->s.eType == ET_PHYSICS_VOLUME )","%s");
   }
-  uVar1 = (param_1->s).lerp.u.primaryLight.packedColorRG;
+  uVar1 = (entity->s).lerp.u.primaryLight.packedColorRG;
   uVar3 = uVar1 | 0x10;
-  if (!param_2) {
+  if (!enable) {
     uVar3 = uVar1 & 0xffffffef;
   }
-  (param_1->s).lerp.u.primaryLight.packedColorRG = uVar3;
-  pGVar2 = G_PhysicsObject_Get(param_1);
+  (entity->s).lerp.u.primaryLight.packedColorRG = uVar3;
+  pGVar2 = G_PhysicsObject_Get(entity);
   if (pGVar2 == (G_PhysicsObject *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
@@ -3244,8 +3248,8 @@ void __cdecl G_PhysicsVolume_SetActivator(gentity_s *param_1,bool param_2)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                          ,0x5a3,ASSERT_TYPE_ASSERT,"(Physics_IsRigidBodyIdValid( bodyId ))","%s");
     }
-    Physics_EnableDeactivationForBody(PHYSICS_WORLD_ID_FIRST,uVar1,!param_2);
-    if (param_2) {
+    Physics_EnableDeactivationForBody(PHYSICS_WORLD_ID_FIRST,uVar1,!enable);
+    if (enable) {
       Physics_ActivateBody(PHYSICS_WORLD_ID_FIRST,uVar1);
     }
   }
@@ -3271,7 +3275,7 @@ void __cdecl G_PhysicsVolume_SetActivator(gentity_s *param_1,bool param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl G_PhysicsVolume_SetGravityScalar(gentity_s *param_1,bool param_2,float param_3)
+void __cdecl G_PhysicsVolume_SetGravityScalar(gentity_s *entity,bool enable,float scale)
 
 {
   bool bVar1;
@@ -3282,46 +3286,46 @@ void __cdecl G_PhysicsVolume_SetGravityScalar(gentity_s *param_1,bool param_2,fl
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x5b1,ASSERT_TYPE_ASSERT,"( s_gPhysicsVolumeInitialized )","%s");
   }
-  if (param_1 == (gentity_s *)0x0) {
+  if (entity == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x5b3,ASSERT_TYPE_ASSERT,"( entity )","%s");
   }
-  if ((param_1->s).eType != ET_PHYSICS_VOLUME) {
+  if ((entity->s).eType != ET_PHYSICS_VOLUME) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x5b4,ASSERT_TYPE_ASSERT,"( entity->s.eType == ET_PHYSICS_VOLUME )","%s");
   }
-  bVar1 = G_PhysicsVolume_IsGravityVector(param_1);
+  bVar1 = G_PhysicsVolume_IsGravityVector(entity);
   if (bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x5b5,ASSERT_TYPE_ASSERT,"( !G_PhysicsVolume_IsGravityVector( entity ) )",
                        "%s");
   }
-  bVar1 = G_PhysicsVolume_IsDirectionForceApplier(param_1);
+  bVar1 = G_PhysicsVolume_IsDirectionForceApplier(entity);
   if (bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x5b6,ASSERT_TYPE_ASSERT,
                        "( !G_PhysicsVolume_IsDirectionForceApplier( entity ) )","%s");
   }
-  bVar1 = G_PhysicsVolume_IsFocalForceApplier(param_1);
+  bVar1 = G_PhysicsVolume_IsFocalForceApplier(entity);
   if (bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x5b7,ASSERT_TYPE_ASSERT,
                        "( !G_PhysicsVolume_IsFocalForceApplier( entity ) )","%s");
   }
-  uVar2 = (param_1->s).lerp.u.primaryLight.packedColorRG;
-  if (param_2) {
-    (param_1->s).lerp.u.physicsVolume.scaleValue = param_3;
+  uVar2 = (entity->s).lerp.u.primaryLight.packedColorRG;
+  if (enable) {
+    (entity->s).lerp.u.physicsVolume.scaleValue = scale;
     uVar2 = uVar2 | 0x20;
   }
   else {
     uVar2 = uVar2 & 0xffffffdf;
   }
-  (param_1->s).lerp.u.primaryLight.packedColorRG = uVar2;
+  (entity->s).lerp.u.primaryLight.packedColorRG = uVar2;
   return;
 }
 
@@ -3344,7 +3348,7 @@ void __cdecl G_PhysicsVolume_SetGravityScalar(gentity_s *param_1,bool param_2,fl
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl G_PhysicsVolume_SetGravityVector(gentity_s *param_1,bool param_2,vec3_t *param_3)
+void __cdecl G_PhysicsVolume_SetGravityVector(gentity_s *entity,bool enable,vec3_t *gravity)
 
 {
   uint uVar1;
@@ -3355,46 +3359,46 @@ void __cdecl G_PhysicsVolume_SetGravityVector(gentity_s *param_1,bool param_2,ve
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x5c8,ASSERT_TYPE_ASSERT,"( s_gPhysicsVolumeInitialized )","%s");
   }
-  if (param_1 == (gentity_s *)0x0) {
+  if (entity == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x5ca,ASSERT_TYPE_ASSERT,"( entity )","%s");
   }
-  if ((param_1->s).eType != ET_PHYSICS_VOLUME) {
+  if ((entity->s).eType != ET_PHYSICS_VOLUME) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x5cb,ASSERT_TYPE_ASSERT,"( entity->s.eType == ET_PHYSICS_VOLUME )","%s");
   }
-  bVar2 = G_PhysicsVolume_IsGravityScalar(param_1);
+  bVar2 = G_PhysicsVolume_IsGravityScalar(entity);
   if (bVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x5cc,ASSERT_TYPE_ASSERT,"( !G_PhysicsVolume_IsGravityScalar( entity ) )",
                        "%s");
   }
-  bVar2 = G_PhysicsVolume_IsDirectionForceApplier(param_1);
+  bVar2 = G_PhysicsVolume_IsDirectionForceApplier(entity);
   if (bVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x5cd,ASSERT_TYPE_ASSERT,
                        "( !G_PhysicsVolume_IsDirectionForceApplier( entity ) )","%s");
   }
-  bVar2 = G_PhysicsVolume_IsFocalForceApplier(param_1);
+  bVar2 = G_PhysicsVolume_IsFocalForceApplier(entity);
   if (bVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x5ce,ASSERT_TYPE_ASSERT,
                        "( !G_PhysicsVolume_IsFocalForceApplier( entity ) )","%s");
   }
-  uVar1 = (param_1->s).lerp.u.primaryLight.packedColorRG;
-  if (param_2) {
-    (param_1->s).lerp.u.primaryLight.packedColorRG = uVar1 | 0x40;
-    (param_1->s).lerp.u.anonymous.data[2] = (int)param_3->v[0];
-    (param_1->s).lerp.u.anonymous.data[3] = (int)param_3->v[1];
-    (param_1->s).lerp.u.anonymous.data[4] = (int)param_3->v[2];
+  uVar1 = (entity->s).lerp.u.primaryLight.packedColorRG;
+  if (enable) {
+    (entity->s).lerp.u.primaryLight.packedColorRG = uVar1 | 0x40;
+    (entity->s).lerp.u.anonymous.data[2] = (int)gravity->v[0];
+    (entity->s).lerp.u.anonymous.data[3] = (int)gravity->v[1];
+    (entity->s).lerp.u.anonymous.data[4] = (int)gravity->v[2];
   }
   else {
-    (param_1->s).lerp.u.primaryLight.packedColorRG = uVar1 & 0xffffffbf;
+    (entity->s).lerp.u.primaryLight.packedColorRG = uVar1 & 0xffffffbf;
   }
   return;
 }
@@ -3420,7 +3424,7 @@ void __cdecl G_PhysicsVolume_SetGravityVector(gentity_s *param_1,bool param_2,ve
 
 void __cdecl
 G_PhysicsVolume_SetDirectionForceApplier
-          (gentity_s *param_1,bool param_2,vec3_t *param_3,float param_4,float param_5)
+          (gentity_s *entity,bool enable,vec3_t *direction,float force,float maxSpeed)
 
 {
   uint uVar1;
@@ -3432,49 +3436,49 @@ G_PhysicsVolume_SetDirectionForceApplier
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x5e1,ASSERT_TYPE_ASSERT,"( s_gPhysicsVolumeInitialized )","%s");
   }
-  if (param_1 == (gentity_s *)0x0) {
+  if (entity == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x5e3,ASSERT_TYPE_ASSERT,"( entity )","%s");
   }
-  if ((param_1->s).eType != ET_PHYSICS_VOLUME) {
+  if ((entity->s).eType != ET_PHYSICS_VOLUME) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x5e4,ASSERT_TYPE_ASSERT,"( entity->s.eType == ET_PHYSICS_VOLUME )","%s");
   }
-  bVar3 = G_PhysicsVolume_IsGravityScalar(param_1);
+  bVar3 = G_PhysicsVolume_IsGravityScalar(entity);
   if (bVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x5e5,ASSERT_TYPE_ASSERT,"( !G_PhysicsVolume_IsGravityScalar( entity ) )",
                        "%s");
   }
-  bVar3 = G_PhysicsVolume_IsGravityVector(param_1);
+  bVar3 = G_PhysicsVolume_IsGravityVector(entity);
   if (bVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x5e6,ASSERT_TYPE_ASSERT,"( !G_PhysicsVolume_IsGravityVector( entity ) )",
                        "%s");
   }
-  bVar3 = G_PhysicsVolume_IsFocalForceApplier(param_1);
+  bVar3 = G_PhysicsVolume_IsFocalForceApplier(entity);
   if (bVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x5e7,ASSERT_TYPE_ASSERT,
                        "( !G_PhysicsVolume_IsFocalForceApplier( entity ) )","%s");
   }
-  uVar1 = (param_1->s).lerp.u.primaryLight.packedColorRG;
-  if (param_2) {
-    (param_1->s).lerp.u.primaryLight.packedColorRG = uVar1 | 0x80;
-    (param_1->s).lerp.u.physicsVolume.scaleValue = param_4;
-    (param_1->s).lerp.u.anonymous.data[2] = (int)param_3->v[0];
-    (param_1->s).lerp.u.anonymous.data[3] = (int)param_3->v[1];
-    fVar2 = param_3->v[2];
-    (param_1->s).lerp.u.vehicle.gunPitch = param_5;
-    (param_1->s).lerp.u.anonymous.data[4] = (int)fVar2;
+  uVar1 = (entity->s).lerp.u.primaryLight.packedColorRG;
+  if (enable) {
+    (entity->s).lerp.u.primaryLight.packedColorRG = uVar1 | 0x80;
+    (entity->s).lerp.u.physicsVolume.scaleValue = force;
+    (entity->s).lerp.u.anonymous.data[2] = (int)direction->v[0];
+    (entity->s).lerp.u.anonymous.data[3] = (int)direction->v[1];
+    fVar2 = direction->v[2];
+    (entity->s).lerp.u.vehicle.gunPitch = maxSpeed;
+    (entity->s).lerp.u.anonymous.data[4] = (int)fVar2;
   }
   else {
-    (param_1->s).lerp.u.primaryLight.packedColorRG = uVar1 & 0xffffff7f;
+    (entity->s).lerp.u.primaryLight.packedColorRG = uVar1 & 0xffffff7f;
   }
   return;
 }
@@ -3500,7 +3504,7 @@ G_PhysicsVolume_SetDirectionForceApplier
 
 void __cdecl
 G_PhysicsVolume_SetFocalForceApplier
-          (gentity_s *param_1,bool param_2,vec3_t *param_3,float param_4,float param_5)
+          (gentity_s *entity,bool enable,vec3_t *point,float force,float maxSpeed)
 
 {
   uint uVar1;
@@ -3512,49 +3516,49 @@ G_PhysicsVolume_SetFocalForceApplier
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x5fc,ASSERT_TYPE_ASSERT,"( s_gPhysicsVolumeInitialized )","%s");
   }
-  if (param_1 == (gentity_s *)0x0) {
+  if (entity == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x5fe,ASSERT_TYPE_ASSERT,"( entity )","%s");
   }
-  if ((param_1->s).eType != ET_PHYSICS_VOLUME) {
+  if ((entity->s).eType != ET_PHYSICS_VOLUME) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x5ff,ASSERT_TYPE_ASSERT,"( entity->s.eType == ET_PHYSICS_VOLUME )","%s");
   }
-  bVar3 = G_PhysicsVolume_IsGravityScalar(param_1);
+  bVar3 = G_PhysicsVolume_IsGravityScalar(entity);
   if (bVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x600,ASSERT_TYPE_ASSERT,"( !G_PhysicsVolume_IsGravityScalar( entity ) )",
                        "%s");
   }
-  bVar3 = G_PhysicsVolume_IsGravityVector(param_1);
+  bVar3 = G_PhysicsVolume_IsGravityVector(entity);
   if (bVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x601,ASSERT_TYPE_ASSERT,"( !G_PhysicsVolume_IsGravityVector( entity ) )",
                        "%s");
   }
-  bVar3 = G_PhysicsVolume_IsDirectionForceApplier(param_1);
+  bVar3 = G_PhysicsVolume_IsDirectionForceApplier(entity);
   if (bVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x602,ASSERT_TYPE_ASSERT,
                        "( !G_PhysicsVolume_IsDirectionForceApplier( entity ) )","%s");
   }
-  uVar1 = (param_1->s).lerp.u.primaryLight.packedColorRG;
-  if (param_2) {
-    (param_1->s).lerp.u.primaryLight.packedColorRG = uVar1 | 0x100;
-    (param_1->s).lerp.u.physicsVolume.scaleValue = param_4;
-    (param_1->s).lerp.u.anonymous.data[2] = (int)param_3->v[0];
-    (param_1->s).lerp.u.anonymous.data[3] = (int)param_3->v[1];
-    fVar2 = param_3->v[2];
-    (param_1->s).lerp.u.vehicle.gunPitch = param_5;
-    (param_1->s).lerp.u.anonymous.data[4] = (int)fVar2;
+  uVar1 = (entity->s).lerp.u.primaryLight.packedColorRG;
+  if (enable) {
+    (entity->s).lerp.u.primaryLight.packedColorRG = uVar1 | 0x100;
+    (entity->s).lerp.u.physicsVolume.scaleValue = force;
+    (entity->s).lerp.u.anonymous.data[2] = (int)point->v[0];
+    (entity->s).lerp.u.anonymous.data[3] = (int)point->v[1];
+    fVar2 = point->v[2];
+    (entity->s).lerp.u.vehicle.gunPitch = maxSpeed;
+    (entity->s).lerp.u.anonymous.data[4] = (int)fVar2;
   }
   else {
-    (param_1->s).lerp.u.primaryLight.packedColorRG = uVar1 & 0xfffffeff;
+    (entity->s).lerp.u.primaryLight.packedColorRG = uVar1 & 0xfffffeff;
   }
   return;
 }
@@ -3563,14 +3567,14 @@ G_PhysicsVolume_SetFocalForceApplier
 // 140F25000  PhysicsVolume_Write  (physics/private/core/physicsvolume.cpp:1559)
 // global s_gPhysicsVolumeInitialized 14b88a9e0 HighGlobal bool (1)
 
-void __cdecl PhysicsVolume_Write(MemoryFile *param_1)
+void __cdecl PhysicsVolume_Write(MemoryFile *memFile)
 
 {
   uint uVar1;
   uint uVar2;
-  uint uVar3;
-  hkArray<unsigned_int,hkContainerHeapAllocator> **pphVar4;
-  longlong lVar5;
+  uint index;
+  hkArray<unsigned_int,hkContainerHeapAllocator> **pphVar3;
+  longlong lVar4;
   uint local_res10 [2];
   
   if (!s_gPhysicsVolumeInitialized) {
@@ -3578,22 +3582,22 @@ void __cdecl PhysicsVolume_Write(MemoryFile *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x618,ASSERT_TYPE_ASSERT,"( s_gPhysicsVolumeInitialized )","%s");
   }
-  MemFile_WriteData(param_1,0x200,s_physicsVolumeServerRuntimeData);
-  pphVar4 = &s_physicsVolumeServerRuntimeData[0].bodyIds;
-  lVar5 = 0x20;
+  MemFile_WriteData(memFile,0x200,s_physicsVolumeServerRuntimeData);
+  pphVar3 = &s_physicsVolumeServerRuntimeData[0].bodyIds;
+  lVar4 = 0x20;
   do {
     local_res10[0] =
          CONCAT31(local_res10[0]._1_3_,
-                  *pphVar4 != (hkArray<unsigned_int,hkContainerHeapAllocator> *)0x0);
-    MemFile_WriteData(param_1,1,local_res10);
-    if (*pphVar4 != (hkArray<unsigned_int,hkContainerHeapAllocator> *)0x0) {
-      uVar1 = PhysicsBodyIdVector_GetSize(*pphVar4);
+                  *pphVar3 != (hkArray<unsigned_int,hkContainerHeapAllocator> *)0x0);
+    MemFile_WriteData(memFile,1,local_res10);
+    if (*pphVar3 != (hkArray<unsigned_int,hkContainerHeapAllocator> *)0x0) {
+      uVar1 = PhysicsBodyIdVector_GetSize(*pphVar3);
       local_res10[0] = uVar1;
-      MemFile_WriteData(param_1,4,local_res10);
-      uVar3 = 0;
+      MemFile_WriteData(memFile,4,local_res10);
+      index = 0;
       if (uVar1 != 0) {
         do {
-          uVar2 = PhysicsBodyIdVector_Get(*pphVar4,uVar3);
+          uVar2 = PhysicsBodyIdVector_Get(*pphVar3,index);
           if ((uVar2 & 0xffffff) == 0xffffff) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
@@ -3601,14 +3605,14 @@ void __cdecl PhysicsVolume_Write(MemoryFile *param_1)
                                "%s");
           }
           local_res10[0] = uVar2;
-          MemFile_WriteData(param_1,4,local_res10);
-          uVar3 = uVar3 + 1;
-        } while (uVar3 < uVar1);
+          MemFile_WriteData(memFile,4,local_res10);
+          index = index + 1;
+        } while (index < uVar1);
       }
     }
-    pphVar4 = pphVar4 + 2;
-    lVar5 = lVar5 + -1;
-  } while (lVar5 != 0);
+    pphVar3 = pphVar3 + 2;
+    lVar4 = lVar4 + -1;
+  } while (lVar4 != 0);
   return;
 }
 
@@ -3616,14 +3620,14 @@ void __cdecl PhysicsVolume_Write(MemoryFile *param_1)
 // 140F24A70  PhysicsVolume_Load  (physics/private/core/physicsvolume.cpp:1594)
 // global s_gPhysicsVolumeInitialized 14b88a9e0 HighGlobal bool (1)
 
-void __cdecl PhysicsVolume_Load(SaveGame *param_1)
+void __cdecl PhysicsVolume_Load(SaveGame *save)
 
 {
-  MemoryFile *pMVar1;
-  hkArray<unsigned_int,hkContainerHeapAllocator> *phVar2;
-  hkArray<unsigned_int,hkContainerHeapAllocator> **pphVar3;
-  ulonglong uVar4;
-  longlong lVar5;
+  MemoryFile *memFile;
+  hkArray<unsigned_int,hkContainerHeapAllocator> *phVar1;
+  hkArray<unsigned_int,hkContainerHeapAllocator> **pphVar2;
+  ulonglong uVar3;
+  longlong lVar4;
   char local_res8 [8];
   uint local_res10 [2];
   uint local_res18 [2];
@@ -3633,51 +3637,51 @@ void __cdecl PhysicsVolume_Load(SaveGame *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                        ,0x63b,ASSERT_TYPE_ASSERT,"( s_gPhysicsVolumeInitialized )","%s");
   }
-  pMVar1 = &param_1->memFile;
-  MemFile_ReadData(pMVar1,0x200,s_physicsVolumeServerRuntimeData);
-  pphVar3 = &s_physicsVolumeServerRuntimeData[0].bodyIds;
-  lVar5 = 0x20;
+  memFile = &save->memFile;
+  MemFile_ReadData(memFile,0x200,s_physicsVolumeServerRuntimeData);
+  pphVar2 = &s_physicsVolumeServerRuntimeData[0].bodyIds;
+  lVar4 = 0x20;
   do {
-    MemFile_ReadData(pMVar1,1,local_res8);
+    MemFile_ReadData(memFile,1,local_res8);
     if (local_res8[0] == '\0') {
-      if (*pphVar3 != (hkArray<unsigned_int,hkContainerHeapAllocator> *)0x0) {
+      if (*pphVar2 != (hkArray<unsigned_int,hkContainerHeapAllocator> *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                            ,0x65d,ASSERT_TYPE_ASSERT,"( !runtimeData->bodyIds )","%s");
       }
     }
     else {
-      if (*pphVar3 == (hkArray<unsigned_int,hkContainerHeapAllocator> *)0x0) {
+      if (*pphVar2 == (hkArray<unsigned_int,hkContainerHeapAllocator> *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                            ,0x64b,ASSERT_TYPE_ASSERT,"( runtimeData->bodyIds )","%s");
       }
-      phVar2 = PhysicsBodyIdVector_Create();
-      *pphVar3 = phVar2;
-      if (phVar2 == (hkArray<unsigned_int,hkContainerHeapAllocator> *)0x0) {
+      phVar1 = PhysicsBodyIdVector_Create();
+      *pphVar2 = phVar1;
+      if (phVar1 == (hkArray<unsigned_int,hkContainerHeapAllocator> *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                            ,0x64d,ASSERT_TYPE_ASSERT,"( runtimeData->bodyIds )","%s");
       }
-      MemFile_ReadData(pMVar1,4,local_res10);
+      MemFile_ReadData(memFile,4,local_res10);
       if (local_res10[0] != 0) {
-        uVar4 = (ulonglong)local_res10[0];
+        uVar3 = (ulonglong)local_res10[0];
         do {
-          MemFile_ReadData(pMVar1,4,local_res18);
+          MemFile_ReadData(memFile,4,local_res18);
           if ((local_res18[0] & 0xffffff) == 0xffffff) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                                ,0x655,ASSERT_TYPE_ASSERT,"( Physics_IsRigidBodyIdValid( bodyId ) )",
                                "%s");
           }
-          PhysicsBodyIdVector_Add(*pphVar3,local_res18[0]);
-          uVar4 = uVar4 - 1;
-        } while (uVar4 != 0);
+          PhysicsBodyIdVector_Add(*pphVar2,local_res18[0]);
+          uVar3 = uVar3 - 1;
+        } while (uVar3 != 0);
       }
     }
-    pphVar3 = pphVar3 + 2;
-    lVar5 = lVar5 + -1;
-    if (lVar5 == 0) {
+    pphVar2 = pphVar2 + 2;
+    lVar4 = lVar4 + -1;
+    if (lVar4 == 0) {
       return;
     }
   } while( true );
@@ -3689,8 +3693,7 @@ void __cdecl PhysicsVolume_Load(SaveGame *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl
-PhysicsVolume_DebugDrawArrow(vec3_t *param_1,vec3_t *param_2,float param_3,vec4_t *param_4)
+void __cdecl PhysicsVolume_DebugDrawArrow(vec3_t *base,vec3_t *direction,float length,vec4_t *color)
 
 {
   float fVar1;
@@ -3716,13 +3719,13 @@ PhysicsVolume_DebugDrawArrow(vec3_t *param_1,vec3_t *param_2,float param_3,vec4_
   ulonglong local_b8;
   
   local_b8 = __security_cookie ^ (ulonglong)auStackY_158;
-  local_118.v[1] = param_2->v[0];
-  local_118.v[2] = param_2->v[1];
-  local_108.v[0] = param_3 * local_118.v[1] + param_1->v[0];
-  local_118.v[0] = param_2->v[2];
-  local_108.v[1] = param_3 * local_118.v[2] + param_1->v[1];
-  local_108.v[2] = param_3 * local_118.v[0] + param_1->v[2];
-  Vec3Cross(param_2,&local_118,&local_128);
+  local_118.v[1] = direction->v[0];
+  local_118.v[2] = direction->v[1];
+  local_108.v[0] = length * local_118.v[1] + base->v[0];
+  local_118.v[0] = direction->v[2];
+  local_108.v[1] = length * local_118.v[2] + base->v[1];
+  local_108.v[2] = length * local_118.v[0] + base->v[2];
+  Vec3Cross(direction,&local_118,&local_128);
   auVar10 = ZEXT464(0x3f800000);
   auVar9 = ZEXT416((uint)SQRT(local_128.v[0] * local_128.v[0] + local_128.v[1] * local_128.v[1] +
                               local_128.v[2] * local_128.v[2]));
@@ -3735,18 +3738,18 @@ PhysicsVolume_DebugDrawArrow(vec3_t *param_1,vec3_t *param_2,float param_3,vec4_
   local_128.v[0] = fVar11;
   local_128.v[1] = fVar12;
   local_128.v[2] = fVar7;
-  Vec3Cross(&local_128,param_2,&local_118);
-  fVar4 = param_3 * 0.9;
+  Vec3Cross(&local_128,direction,&local_118);
+  fVar4 = length * 0.9;
   auVar9 = ZEXT416((uint)SQRT(local_118.v[1] * local_118.v[1] + local_118.v[0] * local_118.v[0] +
                               local_118.v[2] * local_118.v[2]));
   auVar3 = vcmpss_avx(auVar9,ZEXT416(0x80000000),2);
   auVar3 = vblendvps_avx(auVar9,auVar10._0_16_,auVar3);
   fVar8 = auVar10._0_4_ / auVar3._0_4_;
-  fVar1 = fVar4 * param_2->v[0] + param_1->v[0];
-  fVar2 = fVar4 * param_2->v[2] + param_1->v[2];
-  fVar5 = param_3 * 0.05;
-  fVar4 = fVar4 * param_2->v[1] + param_1->v[1];
-  fVar6 = param_3 * -0.05;
+  fVar1 = fVar4 * direction->v[0] + base->v[0];
+  fVar2 = fVar4 * direction->v[2] + base->v[2];
+  fVar5 = length * 0.05;
+  fVar4 = fVar4 * direction->v[1] + base->v[1];
+  fVar6 = length * -0.05;
   local_f8.v[0] = fVar5 * local_118.v[0] * fVar8 + fVar1;
   local_f8.v[1] = fVar5 * local_118.v[1] * fVar8 + fVar4;
   local_f8.v[2] = fVar5 * local_118.v[2] * fVar8 + fVar2;
@@ -3759,44 +3762,44 @@ PhysicsVolume_DebugDrawArrow(vec3_t *param_1,vec3_t *param_2,float param_3,vec4_
   local_c8.v[0] = fVar6 * fVar11 + fVar1;
   local_c8.v[1] = fVar6 * fVar12 + fVar4;
   local_c8.v[2] = fVar6 * fVar7 + fVar2;
-  CL_AddDebugLine(param_1,&local_108,param_4,0,1,0);
-  CL_AddDebugLine(&local_108,&local_f8,param_4,0,1,0);
-  CL_AddDebugLine(&local_108,&local_e8,param_4,0,1,0);
-  CL_AddDebugLine(&local_108,&local_d8,param_4,0,1,0);
-  CL_AddDebugLine(&local_108,&local_c8,param_4,0,1,0);
+  CL_AddDebugLine(base,&local_108,color,0,1,0);
+  CL_AddDebugLine(&local_108,&local_f8,color,0,1,0);
+  CL_AddDebugLine(&local_108,&local_e8,color,0,1,0);
+  CL_AddDebugLine(&local_108,&local_d8,color,0,1,0);
+  CL_AddDebugLine(&local_108,&local_c8,color,0,1,0);
   return;
 }
 
 
 // 140F246F0  PhysicsVolume_GetDebugDrawColor  (physics/private/core/physicsvolume.cpp:1693)
 
-void __cdecl PhysicsVolume_GetDebugDrawColor(bool param_1,bool param_2,vec4_t *param_3)
+void __cdecl PhysicsVolume_GetDebugDrawColor(bool server,bool active,vec4_t *color)
 
 {
   undefined1 auVar1 [16];
   
-  if (param_1) {
-    auVar1 = vpcmpeqd_avx(ZEXT116(param_2),ZEXT416(0));
+  if (server) {
+    auVar1 = vpcmpeqd_avx(ZEXT116(active),ZEXT416(0));
     auVar1 = vblendvps_avx(SUB6416(ZEXT464(0x3f800000),0),SUB6416(ZEXT464(0x3f19999a),0),auVar1);
-    param_3->v[0] = auVar1._0_4_;
-    auVar1 = vpcmpeqd_avx(ZEXT116(param_2),SUB6416(ZEXT464(0),0));
+    color->v[0] = auVar1._0_4_;
+    auVar1 = vpcmpeqd_avx(ZEXT116(active),SUB6416(ZEXT464(0),0));
     auVar1 = vblendvps_avx(SUB6416(ZEXT464(0x3e4ccccd),0),ZEXT816(0),auVar1);
-    param_3->v[1] = auVar1._0_4_;
-    param_3->v[2] = auVar1._0_4_;
-    param_3->v[3] = 1.0;
+    color->v[1] = auVar1._0_4_;
+    color->v[2] = auVar1._0_4_;
+    color->v[3] = 1.0;
     return;
   }
-  if (param_2) {
-    param_3->v[0] = 1.0;
-    param_3->v[1] = 1.0;
-    param_3->v[2] = 0.2;
-    param_3->v[3] = 1.0;
+  if (active) {
+    color->v[0] = 1.0;
+    color->v[1] = 1.0;
+    color->v[2] = 0.2;
+    color->v[3] = 1.0;
     return;
   }
-  param_3->v[0] = 0.6;
-  *(float *)((longlong)param_3 + 4) = 0.6;
-  *(float *)((longlong)param_3 + 8) = 0.0;
-  param_3->v[3] = 1.0;
+  color->v[0] = 0.6;
+  *(float *)((longlong)color + 4) = 0.6;
+  *(float *)((longlong)color + 8) = 0.0;
+  color->v[3] = 1.0;
   return;
 }
 
@@ -3808,21 +3811,21 @@ void __cdecl PhysicsVolume_GetDebugDrawColor(bool param_1,bool param_2,vec4_t *p
 
 void __cdecl
 PhysicsVolume_DrawDebugVolume
-          (bool param_1,uint param_2,LerpEntityStatePhysicsVolume *param_3,int param_4,
-          vec3_t *param_5,ScreenPlacement *param_6,float *param_7,float *param_8,float param_9,
-          float param_10)
+          (bool server,uint volumeId,LerpEntityStatePhysicsVolume *physicsVolume,int shapeIndex,
+          vec3_t *position,ScreenPlacement *scrPlace,float *x,float *y,float tabWidth,
+          float charHeight)
 
 {
   float fVar1;
   undefined1 auVar2 [16];
   uint uVar3;
-  vec3_t *pvVar4;
-  char *pcVar5;
+  vec3_t *base;
+  char *pcVar4;
+  float fVar5;
   float fVar6;
   float fVar7;
-  float fVar8;
-  undefined1 auVar9 [16];
-  float fVar10;
+  undefined1 auVar8 [16];
+  float fVar9;
   undefined1 auStackY_1e8 [32];
   vec3_t local_198;
   vec3_t local_188;
@@ -3831,50 +3834,50 @@ PhysicsVolume_DrawDebugVolume
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_1e8;
-  PhysicsVolume_GetDebugDrawColor(param_1,(bool)((byte)(param_3->flags >> 3) & 1),&local_178);
-  if (param_4 < 0) {
-    if (-param_4 >> 0x10 != 0) {
+  PhysicsVolume_GetDebugDrawColor(server,(bool)((byte)(physicsVolume->flags >> 3) & 1),&local_178);
+  if (shapeIndex < 0) {
+    if (-shapeIndex >> 0x10 != 0) {
       Com_sprintf(local_168,0x100,"Geometry based on cylinder with radius %i height %i");
       goto LAB_140f23c0b;
     }
-    pcVar5 = "Geometry based on sphere with radius %i";
+    pcVar4 = "Geometry based on sphere with radius %i";
   }
   else {
-    pcVar5 = "Geometry based on Brush %i";
+    pcVar4 = "Geometry based on Brush %i";
   }
-  Com_sprintf(local_168,0x100,pcVar5);
+  Com_sprintf(local_168,0x100,pcVar4);
 LAB_140f23c0b:
-  Physics_DrawDebugString(param_6,*param_7,*param_8,local_168,&local_178,0,1,param_10,0);
-  *param_8 = param_10 + *param_8;
-  pcVar5 = "Is Active";
-  if ((param_3->flags & 8) == 0) {
-    pcVar5 = "Is Not Active";
+  Physics_DrawDebugString(scrPlace,*x,*y,local_168,&local_178,0,1,charHeight,0);
+  *y = charHeight + *y;
+  pcVar4 = "Is Active";
+  if ((physicsVolume->flags & 8) == 0) {
+    pcVar4 = "Is Not Active";
   }
-  Com_sprintf(local_168,0x100,pcVar5);
-  Physics_DrawDebugString(param_6,*param_7,*param_8,local_168,&local_178,0,1,param_10,0);
-  *param_8 = param_10 + *param_8;
-  uVar3 = param_3->flags;
+  Com_sprintf(local_168,0x100,pcVar4);
+  Physics_DrawDebugString(scrPlace,*x,*y,local_168,&local_178,0,1,charHeight,0);
+  *y = charHeight + *y;
+  uVar3 = physicsVolume->flags;
   if (((byte)uVar3 & 3) == 3) {
-    pcVar5 = "Affects Characters, Missiles/Grenades and Dynamic Physics";
+    pcVar4 = "Affects Characters, Missiles/Grenades and Dynamic Physics";
   }
   else if ((uVar3 & 1) == 0) {
-    pcVar5 = "Affects Missiles/Grenades and Dynamic Physics";
+    pcVar4 = "Affects Missiles/Grenades and Dynamic Physics";
     if ((uVar3 & 2) == 0) {
-      pcVar5 = "Only affects Dynamic Physics";
+      pcVar4 = "Only affects Dynamic Physics";
     }
   }
   else {
-    pcVar5 = "Affects Characters and Dynamic Physics";
+    pcVar4 = "Affects Characters and Dynamic Physics";
   }
-  Com_sprintf(local_168,0x100,pcVar5);
-  Physics_DrawDebugString(param_6,*param_7,*param_8,local_168,&local_178,0,1,param_10,0);
-  *param_8 = param_10 + *param_8;
-  uVar3 = param_3->flags;
+  Com_sprintf(local_168,0x100,pcVar4);
+  Physics_DrawDebugString(scrPlace,*x,*y,local_168,&local_178,0,1,charHeight,0);
+  *y = charHeight + *y;
+  uVar3 = physicsVolume->flags;
   if ((uVar3 & 0x10) != 0) {
     Com_sprintf(local_168,0x100,"Activates all dynamic physics inside");
-    Physics_DrawDebugString(param_6,*param_7,*param_8,local_168,&local_178,0,1,param_10,0);
-    *param_8 = param_10 + *param_8;
-    uVar3 = param_3->flags;
+    Physics_DrawDebugString(scrPlace,*x,*y,local_168,&local_178,0,1,charHeight,0);
+    *y = charHeight + *y;
+    uVar3 = physicsVolume->flags;
   }
   if ((uVar3 & 0x20) == 0) {
     if ((uVar3 & 0x40) == 0) {
@@ -3884,73 +3887,83 @@ LAB_140f23c0b:
             return;
           }
           Com_sprintf(local_168,0x100,"Has no effect on the game");
-          Physics_DrawDebugString(param_6,*param_7,*param_8,local_168,&local_178,0,1,param_10,0);
+          Physics_DrawDebugString(scrPlace,*x,*y,local_168,&local_178,0,1,charHeight,0);
         }
         else {
-          local_188.v[2] = param_3->vectorZ;
-          local_188.v[0] = param_3->vectorX;
-          local_188.v[1] = param_3->vectorY;
-          if (param_3->scaleValue < 0.0) {
-            if (param_3->limit == 3.4028235e+38) {
+          local_188.v[2] = physicsVolume->vectorZ;
+          local_188.v[0] = physicsVolume->vectorX;
+          local_188.v[1] = physicsVolume->vectorY;
+          if (physicsVolume->scaleValue < 0.0) {
+            if (physicsVolume->limit == 3.4028235e+38) {
               Com_sprintf(local_168,0x100,"Applies %.2f force away from (%.2f, %.2f, %.2f)");
             }
             else {
               Com_sprintf(local_168,0x100,
                           "Applies %.2f force away from (%.2f, %.2f, %.2f) up to speed %.2f");
             }
-            fVar10 = 10.0;
-            PhysicsVolume_DebugDrawArrow(&local_188,&X_VEC,param_3->scaleValue * 10.0,&local_178);
-            fVar8 = -10.0;
-            PhysicsVolume_DebugDrawArrow(&local_188,&X_VEC,param_3->scaleValue * -10.0,&local_178);
-            PhysicsVolume_DebugDrawArrow(&local_188,&Y_VEC,fVar10 * param_3->scaleValue,&local_178);
-            PhysicsVolume_DebugDrawArrow(&local_188,&Y_VEC,fVar8 * param_3->scaleValue,&local_178);
-            PhysicsVolume_DebugDrawArrow(&local_188,&Z_VEC,fVar10 * param_3->scaleValue,&local_178);
-            fVar8 = fVar8 * param_3->scaleValue;
-            pvVar4 = &local_188;
+            fVar9 = 10.0;
+            PhysicsVolume_DebugDrawArrow
+                      (&local_188,&X_VEC,physicsVolume->scaleValue * 10.0,&local_178);
+            fVar7 = -10.0;
+            PhysicsVolume_DebugDrawArrow
+                      (&local_188,&X_VEC,physicsVolume->scaleValue * -10.0,&local_178);
+            PhysicsVolume_DebugDrawArrow
+                      (&local_188,&Y_VEC,fVar9 * physicsVolume->scaleValue,&local_178);
+            PhysicsVolume_DebugDrawArrow
+                      (&local_188,&Y_VEC,fVar7 * physicsVolume->scaleValue,&local_178);
+            PhysicsVolume_DebugDrawArrow
+                      (&local_188,&Z_VEC,fVar9 * physicsVolume->scaleValue,&local_178);
+            fVar7 = fVar7 * physicsVolume->scaleValue;
+            base = &local_188;
           }
           else {
-            if (param_3->limit == 3.4028235e+38) {
+            if (physicsVolume->limit == 3.4028235e+38) {
               Com_sprintf(local_168,0x100,"Applies %.2f force towards (%.2f, %.2f, %.2f)");
             }
             else {
               Com_sprintf(local_168,0x100,
                           "Applies %.2f force towards (%.2f, %.2f, %.2f) up to speed %.2f");
             }
-            fVar8 = 10.0;
-            local_198.v[0] = param_3->scaleValue * 10.0 + local_188.v[0];
-            fVar10 = -10.0;
+            fVar7 = 10.0;
+            local_198.v[0] = physicsVolume->scaleValue * 10.0 + local_188.v[0];
+            fVar9 = -10.0;
             local_198.v[1] = local_188.v[1];
             local_198.v[2] = local_188.v[2];
-            PhysicsVolume_DebugDrawArrow(&local_198,&X_VEC,param_3->scaleValue * -10.0,&local_178);
-            local_198.v[0] = local_188.v[0] - fVar8 * param_3->scaleValue;
+            PhysicsVolume_DebugDrawArrow
+                      (&local_198,&X_VEC,physicsVolume->scaleValue * -10.0,&local_178);
+            local_198.v[0] = local_188.v[0] - fVar7 * physicsVolume->scaleValue;
             local_198.v[1] = local_188.v[1];
             local_198.v[2] = local_188.v[2];
-            PhysicsVolume_DebugDrawArrow(&local_198,&X_VEC,fVar8 * param_3->scaleValue,&local_178);
-            local_198.v[1] = fVar8 * param_3->scaleValue + local_188.v[1];
+            PhysicsVolume_DebugDrawArrow
+                      (&local_198,&X_VEC,fVar7 * physicsVolume->scaleValue,&local_178);
+            local_198.v[1] = fVar7 * physicsVolume->scaleValue + local_188.v[1];
             local_198.v[0] = local_188.v[0];
             local_198.v[2] = local_188.v[2];
-            PhysicsVolume_DebugDrawArrow(&local_198,&Y_VEC,fVar10 * param_3->scaleValue,&local_178);
+            PhysicsVolume_DebugDrawArrow
+                      (&local_198,&Y_VEC,fVar9 * physicsVolume->scaleValue,&local_178);
             local_198.v[0] = local_188.v[0];
-            local_198.v[1] = local_188.v[1] - fVar8 * param_3->scaleValue;
+            local_198.v[1] = local_188.v[1] - fVar7 * physicsVolume->scaleValue;
             local_198.v[2] = local_188.v[2];
-            PhysicsVolume_DebugDrawArrow(&local_198,&Y_VEC,fVar8 * param_3->scaleValue,&local_178);
+            PhysicsVolume_DebugDrawArrow
+                      (&local_198,&Y_VEC,fVar7 * physicsVolume->scaleValue,&local_178);
             local_198.v[0] = local_188.v[0];
-            local_198.v[2] = fVar8 * param_3->scaleValue + local_188.v[2];
+            local_198.v[2] = fVar7 * physicsVolume->scaleValue + local_188.v[2];
             local_198.v[1] = local_188.v[1];
-            PhysicsVolume_DebugDrawArrow(&local_198,&Z_VEC,fVar10 * param_3->scaleValue,&local_178);
+            PhysicsVolume_DebugDrawArrow
+                      (&local_198,&Z_VEC,fVar9 * physicsVolume->scaleValue,&local_178);
             local_198.v[0] = local_188.v[0];
             local_198.v[1] = local_188.v[1];
-            local_198.v[2] = local_188.v[2] - fVar8 * param_3->scaleValue;
-            fVar8 = fVar8 * param_3->scaleValue;
-            pvVar4 = &local_198;
+            local_198.v[2] = local_188.v[2] - fVar7 * physicsVolume->scaleValue;
+            fVar7 = fVar7 * physicsVolume->scaleValue;
+            base = &local_198;
           }
-          PhysicsVolume_DebugDrawArrow(pvVar4,&Z_VEC,fVar8,&local_178);
-          Physics_DrawDebugString(param_6,*param_7,*param_8,local_168,&local_178,0,1,param_10,0);
+          PhysicsVolume_DebugDrawArrow(base,&Z_VEC,fVar7,&local_178);
+          Physics_DrawDebugString(scrPlace,*x,*y,local_168,&local_178,0,1,charHeight,0);
         }
-        *param_8 = param_10 + *param_8;
+        *y = charHeight + *y;
         return;
       }
-      if (param_3->limit == 3.4028235e+38) {
+      if (physicsVolume->limit == 3.4028235e+38) {
         Com_sprintf(local_168,0x100,"Applies %.2f force in the global (%.2f, %.2f, %.2f) direction")
         ;
       }
@@ -3959,42 +3972,42 @@ LAB_140f23c0b:
                     "Applies %.2f force in the global (%.2f, %.2f, %.2f) direction up to speed %.2f"
                    );
       }
-      Physics_DrawDebugString(param_6,*param_7,*param_8,local_168,&local_178,0,1,param_10,0);
-      *param_8 = param_10 + *param_8;
-      fVar8 = param_3->vectorX;
-      fVar10 = param_3->vectorY;
-      fVar1 = param_3->vectorZ;
-      auVar9 = ZEXT416((uint)SQRT(fVar8 * fVar8 + fVar10 * fVar10 + fVar1 * fVar1));
-      auVar2 = vcmpss_avx(auVar9,ZEXT416(0x80000000),2);
-      auVar2 = vblendvps_avx(auVar9,SUB6416(ZEXT464(0x3f800000),0),auVar2);
-      fVar7 = 1.0 / auVar2._0_4_;
-      local_198.v[1] = fVar10 * fVar7;
-      local_198.v[0] = fVar8 * fVar7;
-      local_198.v[2] = fVar1 * fVar7;
-      fVar8 = param_3->scaleValue * 10.0;
+      Physics_DrawDebugString(scrPlace,*x,*y,local_168,&local_178,0,1,charHeight,0);
+      *y = charHeight + *y;
+      fVar7 = physicsVolume->vectorX;
+      fVar9 = physicsVolume->vectorY;
+      fVar1 = physicsVolume->vectorZ;
+      auVar8 = ZEXT416((uint)SQRT(fVar7 * fVar7 + fVar9 * fVar9 + fVar1 * fVar1));
+      auVar2 = vcmpss_avx(auVar8,ZEXT416(0x80000000),2);
+      auVar2 = vblendvps_avx(auVar8,SUB6416(ZEXT464(0x3f800000),0),auVar2);
+      fVar6 = 1.0 / auVar2._0_4_;
+      local_198.v[1] = fVar9 * fVar6;
+      local_198.v[0] = fVar7 * fVar6;
+      local_198.v[2] = fVar1 * fVar6;
+      fVar7 = physicsVolume->scaleValue * 10.0;
     }
     else {
       Com_sprintf(local_168,0x100,"Sets gravity t (%.2f, %.2f, %.2f)");
-      Physics_DrawDebugString(param_6,*param_7,*param_8,local_168,&local_178,0,1,param_10,0);
-      *param_8 = param_10 + *param_8;
-      fVar10 = param_3->vectorX;
-      fVar1 = param_3->vectorY;
-      fVar7 = param_3->vectorZ;
-      fVar8 = SQRT(fVar10 * fVar10 + fVar1 * fVar1 + fVar7 * fVar7);
-      auVar2 = vcmpss_avx(ZEXT416((uint)fVar8),ZEXT416(0x80000000),2);
-      auVar2 = vblendvps_avx(ZEXT416((uint)fVar8),SUB6416(ZEXT464(0x3f800000),0),auVar2);
-      fVar6 = 1.0 / auVar2._0_4_;
-      local_198.v[0] = fVar10 * fVar6;
-      local_198.v[1] = fVar1 * fVar6;
-      local_198.v[2] = fVar7 * fVar6;
-      fVar8 = fVar8 * 0.1;
+      Physics_DrawDebugString(scrPlace,*x,*y,local_168,&local_178,0,1,charHeight,0);
+      *y = charHeight + *y;
+      fVar9 = physicsVolume->vectorX;
+      fVar1 = physicsVolume->vectorY;
+      fVar6 = physicsVolume->vectorZ;
+      fVar7 = SQRT(fVar9 * fVar9 + fVar1 * fVar1 + fVar6 * fVar6);
+      auVar2 = vcmpss_avx(ZEXT416((uint)fVar7),ZEXT416(0x80000000),2);
+      auVar2 = vblendvps_avx(ZEXT416((uint)fVar7),SUB6416(ZEXT464(0x3f800000),0),auVar2);
+      fVar5 = 1.0 / auVar2._0_4_;
+      local_198.v[0] = fVar9 * fVar5;
+      local_198.v[1] = fVar1 * fVar5;
+      local_198.v[2] = fVar6 * fVar5;
+      fVar7 = fVar7 * 0.1;
     }
-    PhysicsVolume_DebugDrawArrow(param_5,&local_198,fVar8,&local_178);
+    PhysicsVolume_DebugDrawArrow(position,&local_198,fVar7,&local_178);
   }
   else {
     Com_sprintf(local_168,0x100,"Scales gravity by %.2f");
-    Physics_DrawDebugString(param_6,*param_7,*param_8,local_168,&local_178,0,1,param_10,0);
-    *param_8 = param_10 + *param_8;
+    Physics_DrawDebugString(scrPlace,*x,*y,local_168,&local_178,0,1,charHeight,0);
+    *y = charHeight + *y;
   }
   return;
 }
@@ -4007,16 +4020,16 @@ LAB_140f23c0b:
 
 void __cdecl
 PhysicsVolume_DrawDebugShape
-          (bool param_1,LerpEntityStatePhysicsVolume *param_2,int param_3,vec3_t *param_4,
-          vec3_t *param_5)
+          (bool server,LerpEntityStatePhysicsVolume *physicsVolume,int shapeId,vec3_t *origin,
+          vec3_t *angles)
 
 {
   float fVar1;
   float fVar2;
-  hknpShape *phVar3;
-  float *pfVar4;
-  int iVar5;
-  float fVar6;
+  hknpShape *shape;
+  float *pfVar3;
+  int iVar4;
+  float fVar5;
   undefined8 unaff_XMM6_Qa;
   undefined8 unaff_XMM6_Qb;
   undefined1 auStackY_ef8 [32];
@@ -4031,69 +4044,69 @@ PhysicsVolume_DrawDebugShape
   undefined8 uStack_40;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_ef8;
-  PhysicsVolume_GetDebugDrawColor(param_1,(bool)((byte)(param_2->flags >> 3) & 1),&local_e78);
-  if ((param_2->flags & 4) == 0) {
-    if (param_3 >> 0x10 == 0) {
-      CG_DebugSphere(param_4,(float)(param_3 & 0xffffU),&local_e78,0,1);
+  PhysicsVolume_GetDebugDrawColor(server,(bool)((byte)(physicsVolume->flags >> 3) & 1),&local_e78);
+  if ((physicsVolume->flags & 4) == 0) {
+    if (shapeId >> 0x10 == 0) {
+      CG_DebugSphere(origin,(float)(shapeId & 0xffffU),&local_e78,0,1);
     }
     else {
-      AnglesToAxis(param_5,&local_eb0);
-      fVar6 = (float)(param_3 >> 0x10);
-      local_ec0.v[0] = fVar6 * (float)local_eb0._8_4_ + param_4->v[0];
-      local_ec0.v[1] = fVar6 * (float)local_eb0._20_4_ + param_4->v[1];
-      local_ec0.v[2] = fVar6 * (float)local_eb0._32_4_ + param_4->v[2];
-      CG_DebugCylinder(param_4,&local_ec0,(float)(param_3 & 0xffffU),&local_e78,0,1);
+      AnglesToAxis(angles,&local_eb0);
+      fVar5 = (float)(shapeId >> 0x10);
+      local_ec0.v[0] = fVar5 * (float)local_eb0._8_4_ + origin->v[0];
+      local_ec0.v[1] = fVar5 * (float)local_eb0._20_4_ + origin->v[1];
+      local_ec0.v[2] = fVar5 * (float)local_eb0._32_4_ + origin->v[2];
+      CG_DebugCylinder(origin,&local_ec0,(float)(shapeId & 0xffffU),&local_e78,0,1);
     }
   }
   else {
-    AnglesToAxis(param_5,&local_eb0);
-    phVar3 = WorldCollision_GetMapEntsShape(param_3);
+    AnglesToAxis(angles,&local_eb0);
+    shape = WorldCollision_GetMapEntsShape(shapeId);
     local_ec8[0] = 0;
-    Physics_GetWireframeGeometry(phVar3,(vec3_t *)local_e68,300,local_ec8);
-    iVar5 = 0;
+    Physics_GetWireframeGeometry(shape,(vec3_t *)local_e68,300,local_ec8);
+    iVar4 = 0;
     if (0 < local_ec8[0]) {
-      pfVar4 = (float *)(local_e68 + 8);
+      pfVar3 = (float *)(local_e68 + 8);
       local_48 = unaff_XMM6_Qa;
       uStack_40 = unaff_XMM6_Qb;
       do {
-        if ((vec3_t *)(pfVar4 + -2) == &local_ec0) {
+        if ((vec3_t *)(pfVar3 + -2) == &local_ec0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vector.h",0x6f1,
                              ASSERT_TYPE_SANITY,"( &in != &out )","%s");
         }
-        fVar6 = ((vec3_t *)(pfVar4 + -2))->v[0];
-        fVar1 = pfVar4[-1];
-        fVar2 = *pfVar4;
+        fVar5 = ((vec3_t *)(pfVar3 + -2))->v[0];
+        fVar1 = pfVar3[-1];
+        fVar2 = *pfVar3;
         local_ec0.v[0] =
-             fVar1 * (float)local_eb0._4_4_ + fVar6 * (float)local_eb0._0_4_ +
-             fVar2 * (float)local_eb0._8_4_ + param_4->v[0];
+             fVar1 * (float)local_eb0._4_4_ + fVar5 * (float)local_eb0._0_4_ +
+             fVar2 * (float)local_eb0._8_4_ + origin->v[0];
         local_ec0.v[1] =
-             fVar1 * (float)local_eb0._16_4_ + fVar6 * (float)local_eb0._12_4_ +
-             fVar2 * (float)local_eb0._20_4_ + param_4->v[1];
+             fVar1 * (float)local_eb0._16_4_ + fVar5 * (float)local_eb0._12_4_ +
+             fVar2 * (float)local_eb0._20_4_ + origin->v[1];
         local_ec0.v[2] =
-             fVar1 * (float)local_eb0._28_4_ + fVar6 * (float)local_eb0._24_4_ +
-             fVar2 * (float)local_eb0._32_4_ + param_4->v[2];
-        if ((vec3_t *)(pfVar4 + 1) == &local_e88) {
+             fVar1 * (float)local_eb0._28_4_ + fVar5 * (float)local_eb0._24_4_ +
+             fVar2 * (float)local_eb0._32_4_ + origin->v[2];
+        if ((vec3_t *)(pfVar3 + 1) == &local_e88) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vector.h",0x6f1,
                              ASSERT_TYPE_SANITY,"( &in != &out )","%s");
         }
-        fVar6 = pfVar4[2];
-        fVar1 = ((vec3_t *)(pfVar4 + 1))->v[0];
-        fVar2 = pfVar4[3];
+        fVar5 = pfVar3[2];
+        fVar1 = ((vec3_t *)(pfVar3 + 1))->v[0];
+        fVar2 = pfVar3[3];
         local_e88.v[0] =
-             fVar6 * (float)local_eb0._4_4_ + fVar1 * (float)local_eb0._0_4_ +
-             fVar2 * (float)local_eb0._8_4_ + param_4->v[0];
+             fVar5 * (float)local_eb0._4_4_ + fVar1 * (float)local_eb0._0_4_ +
+             fVar2 * (float)local_eb0._8_4_ + origin->v[0];
         local_e88.v[1] =
-             fVar6 * (float)local_eb0._16_4_ + fVar1 * (float)local_eb0._12_4_ +
-             fVar2 * (float)local_eb0._20_4_ + param_4->v[1];
+             fVar5 * (float)local_eb0._16_4_ + fVar1 * (float)local_eb0._12_4_ +
+             fVar2 * (float)local_eb0._20_4_ + origin->v[1];
         local_e88.v[2] =
-             fVar6 * (float)local_eb0._28_4_ + fVar1 * (float)local_eb0._24_4_ +
-             fVar2 * (float)local_eb0._32_4_ + param_4->v[2];
+             fVar5 * (float)local_eb0._28_4_ + fVar1 * (float)local_eb0._24_4_ +
+             fVar2 * (float)local_eb0._32_4_ + origin->v[2];
         CL_AddDebugLine(&local_ec0,&local_e88,&local_e78,0,1,0);
-        iVar5 = iVar5 + 1;
-        pfVar4 = pfVar4 + 6;
-      } while (iVar5 < local_ec8[0]);
+        iVar4 = iVar4 + 1;
+        pfVar3 = pfVar3 + 6;
+      } while (iVar4 < local_ec8[0]);
     }
   }
   return;
@@ -4132,31 +4145,30 @@ PhysicsVolume_DrawDebugShape
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
 void __cdecl
-PhysicsVolume_DrawDebug
-          (ScreenPlacement *param_1,float *param_2,float *param_3,float param_4,float param_5)
+PhysicsVolume_DrawDebug(ScreenPlacement *scrPlace,float *x,float *y,float tabWidth,float charHeight)
 
 {
-  LerpEntityStateTypeUnion *pLVar1;
-  LerpEntityStatePhysicsVolume *pLVar2;
-  undefined1 auVar3 [16];
-  gentity_s *pgVar4;
-  bool bVar5;
-  uint uVar6;
-  centity_t *pcVar7;
-  longlong lVar8;
-  float *pfVar9;
-  uint uVar10;
-  vec3_t *pvVar11;
-  uint uVar12;
-  uint uVar13;
-  ScreenPlacement *pSVar14;
-  float fVar15;
-  float fVar16;
+  LerpEntityStateTypeUnion *physicsVolume;
+  LerpEntityStatePhysicsVolume *physicsVolume_00;
+  undefined1 auVar1 [16];
+  gentity_s *pgVar2;
+  bool bVar3;
+  uint uVar4;
+  centity_t *entity;
+  longlong lVar5;
+  float *pfVar6;
+  uint index;
+  vec3_t *pvVar7;
+  uint uVar8;
+  uint uVar9;
+  ScreenPlacement *scrPlace_00;
+  float length;
+  float fVar10;
   undefined1 in_register_000012c4 [60];
-  undefined1 auVar17 [64];
-  undefined1 auVar18 [64];
-  float fVar19;
-  undefined1 auVar20 [64];
+  undefined1 auVar11 [64];
+  undefined1 auVar12 [64];
+  float fVar13;
+  undefined1 auVar14 [64];
   undefined1 auStackY_2a8 [32];
   uint local_250;
   uint local_24c;
@@ -4176,32 +4188,33 @@ PhysicsVolume_DrawDebug
   char local_1a8 [256];
   ulonglong local_a8;
   
-  auVar17._4_60_ = in_register_000012c4;
-  auVar17._0_4_ = param_4;
+  auVar11._4_60_ = in_register_000012c4;
+  auVar11._0_4_ = tabWidth;
   local_210 = 0xfffffffffffffffe;
   local_a8 = __security_cookie ^ (ulonglong)auStackY_2a8;
-  auVar17 = ZEXT1664(auVar17._0_16_);
+  auVar11 = ZEXT1664(auVar11._0_16_);
   if ((s_gPhysicsVolumeInitialized) && (s_cgPhysicsVolumeInitialized[0])) {
-    auVar18 = ZEXT464(0x3f800000);
-    local_240 = param_3;
-    local_238 = param_1;
-    local_218 = param_2;
+    auVar12 = ZEXT464(0x3f800000);
+    local_240 = y;
+    local_238 = scrPlace;
+    local_218 = x;
     if ((physics_volume_debugDrawServer != (dvar_t *)0x0) &&
        ((physics_volume_debugDrawServer->current).enabled != false)) {
       Com_sprintf(local_1a8,0x100,"Physics Volume Summary - Server");
-      Physics_DrawDebugString(param_1,*param_2,*param_3,local_1a8,&colorWhite,0,1,param_5,0);
-      *param_3 = param_5 + *param_3;
-      *param_2 = auVar17._0_4_ + *param_2;
-      uVar12 = 0;
-      uVar13 = 0;
-      lVar8 = 0;
+      Physics_DrawDebugString(scrPlace,*x,*y,local_1a8,&colorWhite,0,1,charHeight,0);
+      *y = charHeight + *y;
+      *x = auVar11._0_4_ + *x;
+      uVar8 = 0;
+      uVar9 = 0;
+      lVar5 = 0;
       do {
-        pgVar4 = g_entities;
-        if (((&((entityShared_t *)(&g_entities->s + 1))->isInUse)[lVar8] != '\0') &&
-           (*(short *)((longlong)(&(g_entities->s).lerp.eFlags + -1) + lVar8) == 0x1a)) {
-          pLVar2 = (LerpEntityStatePhysicsVolume *)
-                   ((longlong)(&(g_entities->s).lerp.eFlags + 0x13) + lVar8);
-          if ((pLVar2->flags >> 3 & 1) == 0) {
+        pgVar2 = g_entities;
+        if (((&((entityShared_t *)(&g_entities->s + 1))->isInUse)[lVar5] != '\0') &&
+           (*(short *)((longlong)(&(g_entities->s).lerp.eFlags + -1) + lVar5) == 0x1a)) {
+          physicsVolume_00 =
+               (LerpEntityStatePhysicsVolume *)
+               ((longlong)(&(g_entities->s).lerp.eFlags + 0x13) + lVar5);
+          if ((physicsVolume_00->flags >> 3 & 1) == 0) {
             local_208._0_8_ = 0x3f19999a;
             local_208._8_8_ = 0x3f80000000000000;
           }
@@ -4210,56 +4223,57 @@ PhysicsVolume_DrawDebug
             local_208._8_8_ = 0x3f8000003e4ccccd;
           }
           Com_sprintf(local_1a8,0x100,"Volume:%i Entity:%i");
-          pfVar9 = local_240;
-          Physics_DrawDebugString(local_238,*param_2,*local_240,local_1a8,&local_208,0,1,param_5,0);
-          *pfVar9 = param_5 + *pfVar9;
+          pfVar6 = local_240;
+          Physics_DrawDebugString(local_238,*x,*local_240,local_1a8,&local_208,0,1,charHeight,0);
+          *pfVar6 = charHeight + *pfVar6;
           Com_sprintf(local_1a8,0x100,"%i");
-          pvVar11 = (vec3_t *)((longlong)(&pgVar4->flags + -0xe) + lVar8);
-          CL_AddDebugString(pvVar11,&local_208,auVar18._0_4_,local_1a8,0,1);
-          *param_2 = auVar17._0_4_ + *param_2;
+          pvVar7 = (vec3_t *)((longlong)(&pgVar2->flags + -0xe) + lVar5);
+          CL_AddDebugString(pvVar7,&local_208,auVar12._0_4_,local_1a8,0,1);
+          *x = auVar11._0_4_ + *x;
           PhysicsVolume_DrawDebugVolume
-                    (true,uVar12,pLVar2,*(int *)((longlong)(pgVar4->s).events + lVar8 + -0x24),
-                     pvVar11,local_238,param_2,local_240,auVar17._0_4_,param_5);
+                    (true,uVar8,physicsVolume_00,
+                     *(int *)((longlong)(pgVar2->s).events + lVar5 + -0x24),pvVar7,local_238,x,
+                     local_240,auVar11._0_4_,charHeight);
           PhysicsVolume_DrawDebugShape
-                    (true,pLVar2,*(int *)((longlong)(pgVar4->s).events + lVar8 + -0x24),pvVar11,
-                     (vec3_t *)((longlong)(pgVar4->flags).m_flags + lVar8 + -100));
-          *param_2 = *param_2 - auVar17._0_4_;
-          uVar12 = uVar12 + 1;
+                    (true,physicsVolume_00,*(int *)((longlong)(pgVar2->s).events + lVar5 + -0x24),
+                     pvVar7,(vec3_t *)((longlong)(pgVar2->flags).m_flags + lVar5 + -100));
+          *x = *x - auVar11._0_4_;
+          uVar8 = uVar8 + 1;
         }
-        uVar13 = uVar13 + 1;
-        lVar8 = lVar8 + 0x5b0;
-      } while (uVar13 < 0x800);
-      *param_2 = *param_2 - auVar17._0_4_;
+        uVar9 = uVar9 + 1;
+        lVar5 = lVar5 + 0x5b0;
+      } while (uVar9 < 0x800);
+      *x = *x - auVar11._0_4_;
     }
-    pSVar14 = local_238;
-    pfVar9 = local_240;
+    scrPlace_00 = local_238;
+    pfVar6 = local_240;
     if ((physics_volume_debugDrawClient != (dvar_t *)0x0) &&
        ((physics_volume_debugDrawClient->current).enabled != false)) {
       Com_sprintf(local_1a8,0x100,"Physics Volume Summary - Client");
-      Physics_DrawDebugString(pSVar14,*param_2,*pfVar9,local_1a8,&colorWhite,0,1,param_5,0);
-      *pfVar9 = param_5 + *pfVar9;
+      Physics_DrawDebugString(scrPlace_00,*x,*pfVar6,local_1a8,&colorWhite,0,1,charHeight,0);
+      *pfVar6 = charHeight + *pfVar6;
       local_230 = CgEntitySystem::GetEntitySystem(LOCAL_CLIENT_0);
       if (local_230 == (CgEntitySystem *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                            ,0x7fe,ASSERT_TYPE_ASSERT,"(entitySystem)","%s");
       }
-      *param_2 = auVar17._0_4_ + *param_2;
-      uVar12 = 0;
+      *x = auVar11._0_4_ + *x;
+      uVar8 = 0;
       local_250 = 0;
       local_24c = 0;
-      fVar19 = 0.0;
-      auVar20 = ZEXT464(0x80000000);
+      fVar13 = 0.0;
+      auVar14 = ZEXT464(0x80000000);
       do {
-        pcVar7 = CgEntitySystem::GetEntity(local_230,local_24c);
-        if (pcVar7 == (centity_t *)0x0) {
+        entity = CgEntitySystem::GetEntity(local_230,local_24c);
+        if (entity == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                              ,0x807,ASSERT_TYPE_ASSERT,"(ent)","%s");
         }
-        if (((pcVar7->flags & 1) != 0) && ((pcVar7->nextState).eType == ET_PHYSICS_VOLUME)) {
-          pLVar1 = &(pcVar7->nextState).lerp.u;
-          if (((pLVar1->primaryLight).packedColorRG >> 3 & 1) == 0) {
+        if (((entity->flags & 1) != 0) && ((entity->nextState).eType == ET_PHYSICS_VOLUME)) {
+          physicsVolume = &(entity->nextState).lerp.u;
+          if (((physicsVolume->primaryLight).packedColorRG >> 3 & 1) == 0) {
             local_208._0_8_ = 0x3f19999a3f19999a;
             local_208._8_8_ = 0x3f80000000000000;
           }
@@ -4268,90 +4282,91 @@ PhysicsVolume_DrawDebug
             local_208._8_8_ = 0x3f8000003e4ccccd;
           }
           Com_sprintf(local_1a8,0x100,"Volume:%i Entity:%i");
-          Physics_DrawDebugString(pSVar14,*param_2,*pfVar9,local_1a8,&local_208,0,1,param_5,0);
-          *pfVar9 = param_5 + *pfVar9;
+          Physics_DrawDebugString(scrPlace_00,*x,*pfVar6,local_1a8,&local_208,0,1,charHeight,0);
+          *pfVar6 = charHeight + *pfVar6;
           Com_sprintf(local_1a8,0x100,"%i");
-          CG_GetPoseOrigin(&pcVar7->pose,&local_228);
-          CL_AddDebugString(&local_228,&local_208,auVar18._0_4_,local_1a8,0,1);
-          *param_2 = auVar17._0_4_ + *param_2;
+          CG_GetPoseOrigin(&entity->pose,&local_228);
+          CL_AddDebugString(&local_228,&local_208,auVar12._0_4_,local_1a8,0,1);
+          *x = auVar11._0_4_ + *x;
           PhysicsVolume_DrawDebugVolume
-                    (false,uVar12,&pLVar1->physicsVolume,
-                     (pcVar7->nextState).staticState.mover.moverFlags,&local_228,pSVar14,param_2,
-                     pfVar9,auVar17._0_4_,param_5);
+                    (false,uVar8,&physicsVolume->physicsVolume,
+                     (entity->nextState).staticState.mover.moverFlags,&local_228,scrPlace_00,x,
+                     pfVar6,auVar11._0_4_,charHeight);
           PhysicsVolume_DrawDebugShape
-                    (false,&pLVar1->physicsVolume,(pcVar7->nextState).staticState.mover.moverFlags,
-                     &local_228,&(pcVar7->pose).angles);
-          bVar5 = CG_PhysicsVolume_IsEnabled(pcVar7);
-          if (bVar5) {
-            uVar13 = (pcVar7->typeData).flightDurationMs;
-            if (0x1f < uVar13) {
+                    (false,&physicsVolume->physicsVolume,
+                     (entity->nextState).staticState.mover.moverFlags,&local_228,
+                     &(entity->pose).angles);
+          bVar3 = CG_PhysicsVolume_IsEnabled(entity);
+          if (bVar3) {
+            uVar9 = (entity->typeData).flightDurationMs;
+            if (0x1f < uVar9) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                                  ,0x827,ASSERT_TYPE_ASSERT,
                                  "(runtimeDataIndex >= 0 && runtimeDataIndex < PHYSICS_VOLUME_MAX_ENABLED)"
                                  ,"%s");
             }
-            if (s_physicsVolumeClientRuntimeData[0][(int)uVar13].inUse == false) {
+            if (s_physicsVolumeClientRuntimeData[0][(int)uVar9].inUse == false) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                                  ,0x829,ASSERT_TYPE_ASSERT,"(runtimeData->inUse)","%s");
             }
-            uVar6 = PhysicsBodyIdVector_GetSize
-                              (s_physicsVolumeClientRuntimeData[0][(int)uVar13].bodyIds);
-            uVar10 = 0;
-            pfVar9 = local_240;
-            pSVar14 = local_238;
-            if (uVar6 != 0) {
+            uVar4 = PhysicsBodyIdVector_GetSize
+                              (s_physicsVolumeClientRuntimeData[0][(int)uVar9].bodyIds);
+            index = 0;
+            pfVar6 = local_240;
+            scrPlace_00 = local_238;
+            if (uVar4 != 0) {
               do {
-                uVar12 = PhysicsBodyIdVector_Get
-                                   (s_physicsVolumeClientRuntimeData[0][(int)uVar13].bodyIds,uVar10)
-                ;
-                if ((uVar12 & 0xffffff) == 0xffffff) {
+                uVar8 = PhysicsBodyIdVector_Get
+                                  (s_physicsVolumeClientRuntimeData[0][(int)uVar9].bodyIds,index);
+                if ((uVar8 & 0xffffff) == 0xffffff) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsvolume.cpp"
                                      ,0x833,ASSERT_TYPE_ASSERT,
                                      "(Physics_IsRigidBodyIdValid( bodyId ))","%s");
                 }
                 Physics_GetRigidBodyTransform
-                          (PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE,uVar12,&local_1d8,&local_1b8);
+                          (PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE,uVar8,&local_1d8,&local_1b8);
                 CL_AddDebugLine(&local_228,&local_1d8,&local_208,0,1,0);
-                local_248[0] = auVar18._0_4_;
-                local_1f8.v[0] = fVar19;
-                local_1f8.v[1] = fVar19;
-                local_1f8.v[2] = fVar19;
+                local_248[0] = auVar12._0_4_;
+                local_1f8.v[0] = fVar13;
+                local_1f8.v[1] = fVar13;
+                local_1f8.v[2] = fVar13;
                 PhysicsVolume_CalculateEffects
-                          (&pLVar1->physicsVolume,&local_1d8,&local_1c8,local_248,&local_1f8);
-                fVar15 = SQRT(local_1f8.v[1] * local_1f8.v[1] + local_1f8.v[0] * local_1f8.v[0] +
+                          (&physicsVolume->physicsVolume,&local_1d8,&local_1c8,local_248,&local_1f8)
+                ;
+                length = SQRT(local_1f8.v[1] * local_1f8.v[1] + local_1f8.v[0] * local_1f8.v[0] +
                               local_1f8.v[2] * local_1f8.v[2]);
-                auVar3 = vcmpss_avx(ZEXT416((uint)fVar15),auVar20._0_16_,2);
-                auVar3 = vblendvps_avx(ZEXT416((uint)fVar15),auVar18._0_16_,auVar3);
-                local_248[0] = auVar3._0_4_;
-                fVar16 = auVar18._0_4_ / local_248[0];
-                local_1e8.v[0] = local_1f8.v[0] * fVar16;
-                local_1e8.v[1] = local_1f8.v[1] * fVar16;
-                local_1e8.v[2] = local_1f8.v[2] * fVar16;
-                if (fVar19 < fVar15) {
-                  PhysicsVolume_DebugDrawArrow(&local_1d8,&local_1e8,fVar15,&local_208);
+                auVar1 = vcmpss_avx(ZEXT416((uint)length),auVar14._0_16_,2);
+                auVar1 = vblendvps_avx(ZEXT416((uint)length),auVar12._0_16_,auVar1);
+                local_248[0] = auVar1._0_4_;
+                fVar10 = auVar12._0_4_ / local_248[0];
+                local_1e8.v[0] = local_1f8.v[0] * fVar10;
+                local_1e8.v[1] = local_1f8.v[1] * fVar10;
+                local_1e8.v[2] = local_1f8.v[2] * fVar10;
+                if (fVar13 < length) {
+                  PhysicsVolume_DebugDrawArrow(&local_1d8,&local_1e8,length,&local_208);
                 }
-                uVar10 = uVar10 + 1;
-                pfVar9 = local_240;
-                param_2 = local_218;
-                pSVar14 = local_238;
-                uVar12 = local_250;
-              } while (uVar10 < uVar6);
+                index = index + 1;
+                pfVar6 = local_240;
+                x = local_218;
+                scrPlace_00 = local_238;
+                uVar8 = local_250;
+              } while (index < uVar4);
             }
           }
-          *param_2 = *param_2 - auVar17._0_4_;
-          uVar12 = uVar12 + 1;
-          pvVar11 = &local_228;
-          for (lVar8 = 0xc; local_250 = uVar12, lVar8 != 0; lVar8 = lVar8 + -1) {
-            *(undefined1 *)pvVar11 = 0;
-            pvVar11 = (vec3_t *)((longlong)pvVar11 + 1);
+          *x = *x - auVar11._0_4_;
+          uVar8 = uVar8 + 1;
+          pvVar7 = &local_228;
+          for (lVar5 = 0xc; local_250 = uVar8, lVar5 != 0; lVar5 = lVar5 + -1) {
+            *(undefined1 *)pvVar7 = 0;
+            pvVar7 = (vec3_t *)((longlong)pvVar7 + 1);
           }
         }
         local_24c = local_24c + 1;
       } while (local_24c < 0x800);
-      *param_2 = *param_2 - auVar17._0_4_;
+      *x = *x - auVar11._0_4_;
     }
   }
   return;

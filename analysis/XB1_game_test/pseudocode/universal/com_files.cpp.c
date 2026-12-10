@@ -16,15 +16,15 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 14180E160  FS_WinHandleFromFileHandle  (universal/com_files.cpp:434)
 
-void * __cdecl FS_WinHandleFromFileHandle(fileHandle_t param_1)
+void * __cdecl FS_WinHandleFromFileHandle(fileHandle_t handle)
 
 {
-  if (param_1.handle.handle == -1) {
+  if (handle.handle.handle == -1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_files.cpp",0x1b5,
                        ASSERT_TYPE_ASSERT,"(handle != INVALID_FILE_HANDLE)","%s");
   }
-  return (void *)param_1.handle.handle.handle;
+  return (void *)handle.handle.handle.handle;
 }
 
 
@@ -39,24 +39,24 @@ void __cdecl FS_CheckFileSystemStarted(void)
 
 // 14180E7E0  FS_filelength  (universal/com_files.cpp:628)
 
-long64 __cdecl FS_filelength(fileHandle_t param_1)
+long64 __cdecl FS_filelength(fileHandle_t f)
 
 {
   long64 lVar1;
   
-  if (param_1.handle.handle == -1) {
+  if (f.handle.handle == -1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_files.cpp",0x275,
                        ASSERT_TYPE_ASSERT,"(f)","%s");
   }
-  lVar1 = FS_FileGetFileSize(param_1.handle.handle);
+  lVar1 = FS_FileGetFileSize(f.handle.handle);
   return lVar1;
 }
 
 
 // 14180E0F0  FS_ReplaceSeparators  (universal/com_files.cpp:639)
 
-void __cdecl FS_ReplaceSeparators(char *param_1)
+void __cdecl FS_ReplaceSeparators(char *path)
 
 {
   char *pcVar1;
@@ -64,18 +64,18 @@ void __cdecl FS_ReplaceSeparators(char *param_1)
   char *pcVar3;
   bool bVar4;
   
-  cVar2 = *param_1;
+  cVar2 = *path;
   bVar4 = false;
-  pcVar1 = param_1;
-  pcVar3 = param_1;
+  pcVar1 = path;
+  pcVar3 = path;
   if (cVar2 == '\0') {
-    *param_1 = '\0';
+    *path = '\0';
     return;
   }
   do {
     if ((cVar2 == '/') || (cVar2 == '\\')) {
       if (!bVar4) {
-        bVar4 = pcVar3 != param_1;
+        bVar4 = pcVar3 != path;
         *pcVar1 = '\\';
         goto LAB_14180e120;
       }
@@ -98,7 +98,7 @@ LAB_14180e120:
 
 // 14180C4E0  FS_BuildOSPath  (universal/com_files.cpp:669)
 
-void __cdecl FS_BuildOSPath(char *param_1,char *param_2,char *param_3,char (*param_4) [256])
+void __cdecl FS_BuildOSPath(char *base,char *game,char *qpath,char (*ospath) [256])
 
 {
   longlong lVar1;
@@ -111,17 +111,17 @@ void __cdecl FS_BuildOSPath(char *param_1,char *param_2,char *param_3,char (*par
   bool bVar7;
   size_t sVar6;
   
-  if (param_1 == (char *)0x0) {
+  if (base == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_files.cpp",0x29e,
                        ASSERT_TYPE_ASSERT,"(base)","%s");
   }
-  if (param_3 == (char *)0x0) {
+  if (qpath == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_files.cpp",0x29f,
                        ASSERT_TYPE_ASSERT,"(qpath)","%s");
   }
-  if (param_4 == (char (*) [256])0x0) {
+  if (ospath == (char (*) [256])0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_files.cpp",0x2a0,
                        ASSERT_TYPE_ASSERT,"(ospath)","%s");
@@ -130,36 +130,36 @@ void __cdecl FS_BuildOSPath(char *param_1,char *param_2,char *param_3,char (*par
   do {
     sVar6 = _Size_00;
     _Size_00 = sVar6 + 1;
-  } while (param_1[_Size_00] != '\0');
+  } while (base[_Size_00] != '\0');
   _Size = 0xffffffffffffffff;
   do {
     _Size = _Size + 1;
     lVar1 = -1;
-  } while (param_2[_Size] != '\0');
+  } while (game[_Size] != '\0');
   do {
     lVar5 = lVar1;
     lVar1 = lVar5 + 1;
-  } while (param_3[lVar5 + 1] != '\0');
+  } while (qpath[lVar5 + 1] != '\0');
   if (0xff < lVar5 + 1 + _Size + 2 + _Size_00) {
     Com_Error_impl(ERR_FATAL,(ObfuscateErrorText)0x144163ff8);
   }
-  memcpy(param_4,param_1,_Size_00);
-  (*param_4)[_Size_00] = '/';
-  memcpy(*param_4 + sVar6 + 2,param_2,_Size);
-  (*param_4)[_Size + _Size_00 + 1] = '/';
-  memcpy(*param_4 + _Size + _Size_00 + 2,param_3,lVar5 + 2);
-  cVar3 = (*param_4)[0];
+  memcpy(ospath,base,_Size_00);
+  (*ospath)[_Size_00] = '/';
+  memcpy(*ospath + sVar6 + 2,game,_Size);
+  (*ospath)[_Size + _Size_00 + 1] = '/';
+  memcpy(*ospath + _Size + _Size_00 + 2,qpath,lVar5 + 2);
+  cVar3 = (*ospath)[0];
   bVar7 = false;
-  pcVar2 = *param_4;
-  pcVar4 = *param_4;
+  pcVar2 = *ospath;
+  pcVar4 = *ospath;
   if (cVar3 == '\0') {
-    (*param_4)[0] = '\0';
+    (*ospath)[0] = '\0';
   }
   else {
     do {
       if ((cVar3 == '/') || (cVar3 == '\\')) {
         if (!bVar7) {
-          bVar7 = (char (*) [256])pcVar4 != param_4;
+          bVar7 = (char (*) [256])pcVar4 != ospath;
           *pcVar2 = '\\';
           goto LAB_14180c680;
         }
@@ -181,22 +181,22 @@ LAB_14180c680:
 
 // 14180C8B0  FS_CreatePath  (universal/com_files.cpp:725)
 
-int __cdecl FS_CreatePath(char *param_1)
+int __cdecl FS_CreatePath(char *OSPath)
 
 {
   char cVar1;
   char *pcVar2;
   char *pcVar3;
   
-  pcVar2 = strstr(param_1,"..");
-  if ((pcVar2 == (char *)0x0) && (pcVar2 = strstr(param_1,"::"), pcVar2 == (char *)0x0)) {
-    cVar1 = param_1[1];
-    pcVar2 = param_1;
+  pcVar2 = strstr(OSPath,"..");
+  if ((pcVar2 == (char *)0x0) && (pcVar2 = strstr(OSPath,"::"), pcVar2 == (char *)0x0)) {
+    cVar1 = OSPath[1];
+    pcVar2 = OSPath;
     while (cVar1 != '\0') {
       pcVar3 = pcVar2 + 1;
       if (cVar1 == '\\') {
         *pcVar3 = '\0';
-        Sys_Mkdir(param_1);
+        Sys_Mkdir(OSPath);
         *pcVar3 = '\\';
       }
       cVar1 = pcVar2[2];
@@ -214,23 +214,23 @@ int __cdecl FS_CreatePath(char *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __cdecl FS_FileExists(char *param_1)
+bool __cdecl FS_FileExists(char *file)
 
 {
-  char *pcVar1;
-  sysFileHandle_t sVar2;
+  char *base;
+  sysFileHandle_t stream;
   undefined1 auStack_138 [32];
   char local_118 [256];
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_138;
-  pcVar1 = Sys_Cwd();
-  FS_BuildOSPath(pcVar1,"",param_1,&local_118);
-  sVar2 = FS_FileOpenReadBinary(local_118);
-  if (sVar2.handle != -1) {
-    FS_FileClose(sVar2);
+  base = Sys_Cwd();
+  FS_BuildOSPath(base,"",file,&local_118);
+  stream = FS_FileOpenReadBinary(local_118);
+  if (stream.handle != -1) {
+    FS_FileClose(stream);
   }
-  return sVar2.handle != -1;
+  return stream.handle != -1;
 }
 
 
@@ -239,18 +239,18 @@ bool __cdecl FS_FileExists(char *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __cdecl FS_FileExists(char *param_1,char *param_2)
+bool __cdecl FS_FileExists(char *file,char *dir)
 
 {
-  sysFileHandle_t sVar1;
+  sysFileHandle_t stream;
   undefined1 auStack_138 [32];
   char local_118 [256];
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_138;
-  sVar1 = FS_FileOpenReadBinary(local_118);
-  if (sVar1.handle != -1) {
-    FS_FileClose(sVar1);
+  stream = FS_FileOpenReadBinary(local_118);
+  if (stream.handle != -1) {
+    FS_FileClose(stream);
     return true;
   }
   return false;
@@ -259,37 +259,37 @@ bool __cdecl FS_FileExists(char *param_1,char *param_2)
 
 // 14180C770  FS_CopyFile  (universal/com_files.cpp:829)
 
-int __cdecl FS_CopyFile(char *param_1,char *param_2)
+int __cdecl FS_CopyFile(char *fromOSPath,char *toOSPath)
 
 {
   int iVar1;
   sysFileHandle_t sVar2;
-  ulong64 _Size;
-  void *_Memory;
+  ulong64 n;
+  void *ptr;
   ulong64 uVar3;
   
-  sVar2 = FS_FileOpenReadBinary(param_1);
+  sVar2 = FS_FileOpenReadBinary(fromOSPath);
   if (sVar2.handle == -1) {
     return 0;
   }
-  _Size = FS_FileGetFileSize(sVar2);
-  _Memory = malloc(_Size);
-  uVar3 = FS_FileRead(_Memory,_Size,sVar2);
-  if (uVar3 != _Size) {
+  n = FS_FileGetFileSize(sVar2);
+  ptr = malloc(n);
+  uVar3 = FS_FileRead(ptr,n,sVar2);
+  if (uVar3 != n) {
     Com_Error_impl(ERR_FATAL,(ObfuscateErrorText)0x144164088);
   }
   FS_FileClose(sVar2);
-  iVar1 = FS_CreatePath(param_2);
-  if ((iVar1 == 0) && (sVar2 = FS_FileOpenWriteBinary(param_2), sVar2.handle != -1)) {
-    uVar3 = FS_FileWrite(_Memory,_Size,sVar2);
-    if (uVar3 != _Size) {
+  iVar1 = FS_CreatePath(toOSPath);
+  if ((iVar1 == 0) && (sVar2 = FS_FileOpenWriteBinary(toOSPath), sVar2.handle != -1)) {
+    uVar3 = FS_FileWrite(ptr,n,sVar2);
+    if (uVar3 != n) {
       Com_Error_impl(ERR_FATAL,(ObfuscateErrorText)0x1441640c0);
     }
     FS_FileClose(sVar2);
-    free(_Memory);
+    free(ptr);
     return 1;
   }
-  free(_Memory);
+  free(ptr);
   return 0;
 }
 
@@ -298,12 +298,12 @@ int __cdecl FS_CopyFile(char *param_1,char *param_2)
 
 /* void __cdecl FS_Remove(char const * __ptr64) */
 
-void __cdecl FS_Remove(char *param_1)
+void __cdecl FS_Remove(char *osPath)
 
 {
                     /* WARNING: Could not recover jumptable at 0x00014180de30. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  remove(param_1);
+  remove(osPath);
   return;
 }
 
@@ -313,14 +313,14 @@ void __cdecl FS_Remove(char *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl FS_Rename(char *param_1,char *param_2,char *param_3,char *param_4)
+int __cdecl FS_Rename(char *from,char *fromDir,char *to,char *toDir)
 
 {
   char *pcVar1;
   int iVar2;
   sysFileHandle_t sVar3;
-  ulong64 _Size;
-  void *_Memory;
+  ulong64 n;
+  void *ptr;
   ulong64 uVar4;
   char *pcVar5;
   undefined1 auStack_258 [32];
@@ -333,10 +333,10 @@ int __cdecl FS_Rename(char *param_1,char *param_2,char *param_3,char *param_4)
   
   local_28 = __security_cookie ^ (ulonglong)auStack_258;
   local_238 = 0x5c;
-  local_230 = param_1;
+  local_230 = from;
   Com_sprintf(local_128,0x100,"%s%c%s");
   local_238 = 0x5c;
-  local_230 = param_3;
+  local_230 = to;
   Com_sprintf(&local_228,0x100,"%s%c%s");
   iVar2 = rename(local_128,&local_228);
   if (iVar2 != 0) {
@@ -345,10 +345,10 @@ int __cdecl FS_Rename(char *param_1,char *param_2,char *param_3,char *param_4)
     if (iVar2 != 0) {
       sVar3 = FS_FileOpenReadBinary(local_128);
       if (sVar3.handle != -1) {
-        _Size = FS_FileGetFileSize(sVar3);
-        _Memory = malloc(_Size);
-        uVar4 = FS_FileRead(_Memory,_Size,sVar3);
-        if (uVar4 != _Size) {
+        n = FS_FileGetFileSize(sVar3);
+        ptr = malloc(n);
+        uVar4 = FS_FileRead(ptr,n,sVar3);
+        if (uVar4 != n) {
           Com_Error_impl(ERR_FATAL,(ObfuscateErrorText)0x144164088);
         }
         FS_FileClose(sVar3);
@@ -367,12 +367,12 @@ int __cdecl FS_Rename(char *param_1,char *param_2,char *param_3,char *param_4)
           }
           sVar3 = FS_FileOpenWriteBinary(&local_228);
           if (sVar3.handle != -1) {
-            uVar4 = FS_FileWrite(_Memory,_Size,sVar3);
-            if (uVar4 != _Size) {
+            uVar4 = FS_FileWrite(ptr,n,sVar3);
+            if (uVar4 != n) {
               Com_Error_impl(ERR_FATAL,(ObfuscateErrorText)0x1441640c0);
             }
             FS_FileClose(sVar3);
-            free(_Memory);
+            free(ptr);
             remove(local_128);
             return 1;
           }
@@ -380,7 +380,7 @@ int __cdecl FS_Rename(char *param_1,char *param_2,char *param_3,char *param_4)
         else {
           Com_PrintWarning(10,"WARNING: refusing to create relative path \"%s\"\n");
         }
-        free(_Memory);
+        free(ptr);
       }
       remove(local_128);
       return 0;
@@ -392,15 +392,15 @@ int __cdecl FS_Rename(char *param_1,char *param_2,char *param_3,char *param_4)
 
 // 14180CA40  FS_FCloseFile  (universal/com_files.cpp:941)
 
-void __cdecl FS_FCloseFile(fileHandle_t param_1)
+void __cdecl FS_FCloseFile(fileHandle_t h)
 
 {
-  if (param_1.handle.handle == -1) {
+  if (h.handle.handle == -1) {
     return;
   }
                     /* WARNING: Could not recover jumptable at 0x0001413a1090. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  CloseHandle((HANDLE)param_1.handle.handle);
+  CloseHandle((HANDLE)h.handle.handle);
   return;
 }
 
@@ -410,7 +410,7 @@ void __cdecl FS_FCloseFile(fileHandle_t param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-fileHandle_t __cdecl FS_FOpenFileWrite(char *param_1)
+fileHandle_t __cdecl FS_FOpenFileWrite(char *filename)
 
 {
   char *pcVar1;
@@ -423,7 +423,7 @@ fileHandle_t __cdecl FS_FOpenFileWrite(char *param_1)
   
   local_18 = __security_cookie ^ (ulonglong)auStack_138;
   pcVar2 = Sys_GetDevHddPath();
-  FS_BuildOSPath(pcVar2,"",param_1,(char (*) [256])&local_118);
+  FS_BuildOSPath(pcVar2,"",filename,(char (*) [256])&local_118);
   pcVar2 = strstr(&local_118,"..");
   if ((pcVar2 == (char *)0x0) && (pcVar2 = strstr(&local_118,"::"), pcVar2 == (char *)0x0)) {
     pcVar2 = local_117;
@@ -452,7 +452,7 @@ fileHandle_t __cdecl FS_FOpenFileWrite(char *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-fileHandle_t __cdecl FS_FOpenFileWriteToDir(char *param_1,char *param_2)
+fileHandle_t __cdecl FS_FOpenFileWriteToDir(char *filename,char *dir)
 
 {
   char cVar1;
@@ -469,7 +469,7 @@ fileHandle_t __cdecl FS_FOpenFileWriteToDir(char *param_1,char *param_2)
   size_t sVar7;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_158;
-  if (param_1 == (char *)0x0) {
+  if (filename == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_files.cpp",0x29f,
                        ASSERT_TYPE_ASSERT,"(qpath)","%s");
@@ -479,18 +479,18 @@ fileHandle_t __cdecl FS_FOpenFileWriteToDir(char *param_1,char *param_2)
     sVar7 = _Size;
     _Size = sVar7 + 1;
     lVar2 = -1;
-  } while (param_2[_Size] != '\0');
+  } while (dir[_Size] != '\0');
   do {
     lVar6 = lVar2;
     lVar2 = lVar6 + 1;
-  } while (param_1[lVar6 + 1] != '\0');
+  } while (filename[lVar6 + 1] != '\0');
   if (0xff < lVar6 + 3 + _Size) {
     Com_Error_impl(ERR_FATAL,(ObfuscateErrorText)0x144163ff8);
   }
   local_128[0] = '/';
-  memcpy(local_128 + 1,param_2,_Size);
+  memcpy(local_128 + 1,dir,_Size);
   local_128[sVar7 + 2] = '/';
-  memcpy(local_128 + sVar7 + 3,param_1,lVar6 + 2);
+  memcpy(local_128 + sVar7 + 3,filename,lVar6 + 2);
   pcVar5 = local_128;
   bVar8 = false;
   pcVar3 = local_128;
@@ -538,12 +538,12 @@ LAB_14180d272:
 
 // 14180D140  FS_FOpenFileWriteCurrentThread  (universal/com_files.cpp:1107)
 
-fileHandle_t __cdecl FS_FOpenFileWriteCurrentThread(char *param_1)
+fileHandle_t __cdecl FS_FOpenFileWriteCurrentThread(char *filename)
 
 {
   fileHandle_t fVar1;
   
-  fVar1 = FS_FOpenFileWriteToDir(param_1,"");
+  fVar1 = FS_FOpenFileWriteToDir(filename,"");
   return (fileHandle_t)fVar1.handle.handle;
 }
 
@@ -553,7 +553,7 @@ fileHandle_t __cdecl FS_FOpenFileWriteCurrentThread(char *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-fileHandle_t __cdecl FS_FOpenTextFileWrite(char *param_1)
+fileHandle_t __cdecl FS_FOpenTextFileWrite(char *filename)
 
 {
   char *pcVar1;
@@ -566,7 +566,7 @@ fileHandle_t __cdecl FS_FOpenTextFileWrite(char *param_1)
   
   local_18 = __security_cookie ^ (ulonglong)auStack_138;
   pcVar2 = Sys_GetDevHddPath();
-  FS_BuildOSPath(pcVar2,"",param_1,(char (*) [256])&local_118);
+  FS_BuildOSPath(pcVar2,"",filename,(char (*) [256])&local_118);
   pcVar2 = strstr(&local_118,"..");
   if ((pcVar2 == (char *)0x0) && (pcVar2 = strstr(&local_118,"::"), pcVar2 == (char *)0x0)) {
     pcVar2 = local_117;
@@ -592,10 +592,10 @@ fileHandle_t __cdecl FS_FOpenTextFileWrite(char *param_1)
 
 // 14180D8A0  FS_GetConsoleLogFilename  (universal/com_files.cpp:1159)
 
-void __cdecl FS_GetConsoleLogFilename(char *param_1)
+void __cdecl FS_GetConsoleLogFilename(char *filename)
 
 {
-  Com_sprintf(param_1,0x100,"%s%s");
+  Com_sprintf(filename,0x100,"%s%s");
   return;
 }
 
@@ -605,18 +605,18 @@ void __cdecl FS_GetConsoleLogFilename(char *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __cdecl FS_FRotate(char *param_1)
+bool __cdecl FS_FRotate(char *filename)
 
 {
   int iVar1;
-  char *pcVar2;
+  char *base;
   undefined1 auStack_138 [32];
   char local_118 [256];
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_138;
-  pcVar2 = Sys_GetDevHddPath();
-  FS_BuildOSPath(pcVar2,"",param_1,&local_118);
+  base = Sys_GetDevHddPath();
+  FS_BuildOSPath(base,"",filename,&local_118);
   iVar1 = FS_FileRotate(local_118);
   return iVar1 == 1;
 }
@@ -627,7 +627,7 @@ bool __cdecl FS_FRotate(char *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-fileHandle_t __cdecl FS_FOpenFileAppend(char *param_1)
+fileHandle_t __cdecl FS_FOpenFileAppend(char *filename)
 
 {
   char *pcVar1;
@@ -640,7 +640,7 @@ fileHandle_t __cdecl FS_FOpenFileAppend(char *param_1)
   
   local_18 = __security_cookie ^ (ulonglong)auStack_138;
   pcVar2 = Sys_GetDevHddPath();
-  FS_BuildOSPath(pcVar2,"",param_1,(char (*) [256])&local_118);
+  FS_BuildOSPath(pcVar2,"",filename,(char (*) [256])&local_118);
   pcVar2 = strstr(&local_118,"..");
   if ((pcVar2 == (char *)0x0) && (pcVar2 = strstr(&local_118,"::"), pcVar2 == (char *)0x0)) {
     pcVar2 = local_117;
@@ -669,33 +669,33 @@ fileHandle_t __cdecl FS_FOpenFileAppend(char *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-long64 __cdecl FS_FOpenFileReadForThread(char *param_1,fileHandle_t *param_2)
+long64 __cdecl FS_FOpenFileReadForThread(char *filename,fileHandle_t *file)
 
 {
-  char *pcVar1;
-  sysFileHandle_t sVar2;
-  long64 lVar3;
+  char *base;
+  sysFileHandle_t file_00;
+  long64 lVar1;
   undefined1 auStackY_148 [32];
   char local_118 [256];
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_148;
-  if (param_2 == (fileHandle_t *)0x0) {
+  if (file == (fileHandle_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_files.cpp",0x6a1,
                        ASSERT_TYPE_ASSERT,"(file)","%s");
   }
-  pcVar1 = Sys_DefaultInstallPath();
-  FS_BuildOSPath(pcVar1,"",param_1,&local_118);
-  sVar2 = FS_FileOpenReadBinary(local_118);
-  (param_2->handle).handle = sVar2.handle;
-  if (sVar2.handle == -1) {
-    lVar3 = -1;
+  base = Sys_DefaultInstallPath();
+  FS_BuildOSPath(base,"",filename,&local_118);
+  file_00 = FS_FileOpenReadBinary(local_118);
+  (file->handle).handle = file_00.handle;
+  if (file_00.handle == -1) {
+    lVar1 = -1;
   }
   else {
-    lVar3 = FS_FileGetFileSize(sVar2);
+    lVar1 = FS_FileGetFileSize(file_00);
   }
-  return lVar3;
+  return lVar1;
 }
 
 
@@ -704,46 +704,46 @@ long64 __cdecl FS_FOpenFileReadForThread(char *param_1,fileHandle_t *param_2)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-long64 __cdecl FS_FOpenFileReadDatabase(char *param_1,fileHandle_t *param_2)
+long64 __cdecl FS_FOpenFileReadDatabase(char *filename,fileHandle_t *file)
 
 {
-  char *pcVar1;
-  sysFileHandle_t sVar2;
-  long64 lVar3;
+  char *base;
+  sysFileHandle_t file_00;
+  long64 lVar1;
   undefined1 auStackY_148 [32];
   char acStack_118 [256];
   ulonglong uStack_18;
   
   uStack_18 = __security_cookie ^ (ulonglong)auStackY_148;
-  if (param_2 == (fileHandle_t *)0x0) {
+  if (file == (fileHandle_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_files.cpp",0x6a1,
                        ASSERT_TYPE_ASSERT,"(file)","%s");
   }
-  pcVar1 = Sys_DefaultInstallPath();
-  FS_BuildOSPath(pcVar1,"",param_1,&acStack_118);
-  sVar2 = FS_FileOpenReadBinary(acStack_118);
-  (param_2->handle).handle = sVar2.handle;
-  if (sVar2.handle == -1) {
-    lVar3 = -1;
+  base = Sys_DefaultInstallPath();
+  FS_BuildOSPath(base,"",filename,&acStack_118);
+  file_00 = FS_FileOpenReadBinary(acStack_118);
+  (file->handle).handle = file_00.handle;
+  if (file_00.handle == -1) {
+    lVar1 = -1;
   }
   else {
-    lVar3 = FS_FileGetFileSize(sVar2);
+    lVar1 = FS_FileGetFileSize(file_00);
   }
-  return lVar3;
+  return lVar1;
 }
 
 
 // 14180CDD0  FS_FOpenFileRead  (universal/com_files.cpp:1732)
 // global com_fileAccessed 14f903e68 HighGlobal int (4)
 
-long64 __cdecl FS_FOpenFileRead(char *param_1,fileHandle_t *param_2)
+long64 __cdecl FS_FOpenFileRead(char *filename,fileHandle_t *file)
 
 {
   long64 lVar1;
   
   com_fileAccessed = 1;
-  lVar1 = FS_FOpenFileReadForThread(param_1,param_2);
+  lVar1 = FS_FOpenFileReadForThread(filename,file);
   return lVar1;
 }
 
@@ -753,40 +753,40 @@ long64 __cdecl FS_FOpenFileRead(char *param_1,fileHandle_t *param_2)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-long64 __cdecl FS_FOpenFileReadScriptLoose(char *param_1,fileHandle_t *param_2)
+long64 __cdecl FS_FOpenFileReadScriptLoose(char *filename,fileHandle_t *file)
 
 {
-  char *pcVar1;
-  char *pcVar2;
-  sysFileHandle_t sVar3;
-  long64 lVar4;
-  uint uVar5;
-  char **ppcVar6;
+  char *game;
+  char *base;
+  sysFileHandle_t file_00;
+  long64 lVar1;
+  uint uVar2;
+  char **ppcVar3;
   undefined1 auStackY_158 [32];
   char local_128 [256];
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_158;
-  if (param_2 == (fileHandle_t *)0x0) {
+  if (file == (fileHandle_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_files.cpp",0x6d6,
                        ASSERT_TYPE_ASSERT,"(file)","%s");
   }
-  uVar5 = 0;
-  ppcVar6 = SUB_DIRS;
+  uVar2 = 0;
+  ppcVar3 = SUB_DIRS;
   do {
-    pcVar1 = *ppcVar6;
-    pcVar2 = Sys_DefaultInstallPath();
-    FS_BuildOSPath(pcVar2,pcVar1,param_1,&local_128);
-    sVar3 = FS_FileOpenReadBinary(local_128);
-    (param_2->handle).handle = sVar3.handle;
-    if (sVar3.handle != -1) {
-      lVar4 = FS_FileGetFileSize(sVar3);
-      return lVar4;
+    game = *ppcVar3;
+    base = Sys_DefaultInstallPath();
+    FS_BuildOSPath(base,game,filename,&local_128);
+    file_00 = FS_FileOpenReadBinary(local_128);
+    (file->handle).handle = file_00.handle;
+    if (file_00.handle != -1) {
+      lVar1 = FS_FileGetFileSize(file_00);
+      return lVar1;
     }
-    uVar5 = uVar5 + 1;
-    ppcVar6 = ppcVar6 + 1;
-  } while (uVar5 < 5);
+    uVar2 = uVar2 + 1;
+    ppcVar3 = ppcVar3 + 1;
+  } while (uVar2 < 5);
   return -1;
 }
 
@@ -796,33 +796,33 @@ long64 __cdecl FS_FOpenFileReadScriptLoose(char *param_1,fileHandle_t *param_2)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-long64 __cdecl FS_FOpenFileReadServer(char *param_1,fileHandle_t *param_2)
+long64 __cdecl FS_FOpenFileReadServer(char *filename,fileHandle_t *file)
 
 {
-  char *pcVar1;
-  sysFileHandle_t sVar2;
-  long64 lVar3;
+  char *base;
+  sysFileHandle_t file_00;
+  long64 lVar1;
   undefined1 auStackY_148 [32];
   char acStack_118 [256];
   ulonglong uStack_18;
   
   uStack_18 = __security_cookie ^ (ulonglong)auStackY_148;
-  if (param_2 == (fileHandle_t *)0x0) {
+  if (file == (fileHandle_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_files.cpp",0x6a1,
                        ASSERT_TYPE_ASSERT,"(file)","%s");
   }
-  pcVar1 = Sys_DefaultInstallPath();
-  FS_BuildOSPath(pcVar1,"",param_1,&acStack_118);
-  sVar2 = FS_FileOpenReadBinary(acStack_118);
-  (param_2->handle).handle = sVar2.handle;
-  if (sVar2.handle == -1) {
-    lVar3 = -1;
+  base = Sys_DefaultInstallPath();
+  FS_BuildOSPath(base,"",filename,&acStack_118);
+  file_00 = FS_FileOpenReadBinary(acStack_118);
+  (file->handle).handle = file_00.handle;
+  if (file_00.handle == -1) {
+    lVar1 = -1;
   }
   else {
-    lVar3 = FS_FileGetFileSize(sVar2);
+    lVar1 = FS_FileGetFileSize(file_00);
   }
-  return lVar3;
+  return lVar1;
 }
 
 
@@ -831,33 +831,33 @@ long64 __cdecl FS_FOpenFileReadServer(char *param_1,fileHandle_t *param_2)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-long64 __cdecl FS_FOpenFileReadCurrentThread(char *param_1,fileHandle_t *param_2)
+long64 __cdecl FS_FOpenFileReadCurrentThread(char *filename,fileHandle_t *file)
 
 {
-  char *pcVar1;
-  sysFileHandle_t sVar2;
-  long64 lVar3;
+  char *base;
+  sysFileHandle_t file_00;
+  long64 lVar1;
   undefined1 auStackY_148 [32];
   char acStack_118 [256];
   ulonglong uStack_18;
   
   uStack_18 = __security_cookie ^ (ulonglong)auStackY_148;
-  if (param_2 == (fileHandle_t *)0x0) {
+  if (file == (fileHandle_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_files.cpp",0x6a1,
                        ASSERT_TYPE_ASSERT,"(file)","%s");
   }
-  pcVar1 = Sys_DefaultInstallPath();
-  FS_BuildOSPath(pcVar1,"",param_1,&acStack_118);
-  sVar2 = FS_FileOpenReadBinary(acStack_118);
-  (param_2->handle).handle = sVar2.handle;
-  if (sVar2.handle == -1) {
-    lVar3 = -1;
+  base = Sys_DefaultInstallPath();
+  FS_BuildOSPath(base,"",filename,&acStack_118);
+  file_00 = FS_FileOpenReadBinary(acStack_118);
+  (file->handle).handle = file_00.handle;
+  if (file_00.handle == -1) {
+    lVar1 = -1;
   }
   else {
-    lVar3 = FS_FileGetFileSize(sVar2);
+    lVar1 = FS_FileGetFileSize(file_00);
   }
-  return lVar3;
+  return lVar1;
 }
 
 
@@ -866,24 +866,24 @@ long64 __cdecl FS_FOpenFileReadCurrentThread(char *param_1,fileHandle_t *param_2
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __cdecl FS_Delete(char *param_1)
+bool __cdecl FS_Delete(char *filename)
 
 {
   int iVar1;
-  char *pcVar2;
+  char *base;
   undefined1 auStackY_148 [32];
   char local_118 [256];
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_148;
-  if (param_1 == (char *)0x0) {
+  if (filename == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_files.cpp",0x711,
                        ASSERT_TYPE_ASSERT,"(filename)","%s");
   }
-  if (*param_1 != '\0') {
-    pcVar2 = Sys_DefaultInstallPath();
-    FS_BuildOSPath(pcVar2,"",param_1,&local_118);
+  if (*filename != '\0') {
+    base = Sys_DefaultInstallPath();
+    FS_BuildOSPath(base,"",filename,&local_118);
     iVar1 = remove(local_118);
     if (iVar1 != -1) {
       return true;
@@ -895,43 +895,42 @@ bool __cdecl FS_Delete(char *param_1)
 
 // 14180DB30  FS_Read  (universal/com_files.cpp:1987)
 
-long64 __cdecl FS_Read(void *param_1,ulong64 param_2,fileHandle_t param_3)
+long64 __cdecl FS_Read(void *buffer,ulong64 len,fileHandle_t h)
 
 {
   long64 lVar1;
   
-  if (param_3.handle.handle == -1) {
+  if (h.handle.handle == -1) {
     return -1;
   }
-  lVar1 = FS_FileRead(param_1,param_2,param_3.handle.handle);
+  lVar1 = FS_FileRead(buffer,len,h.handle.handle);
   return lVar1;
 }
 
 
 // 14180E1D0  FS_Write  (universal/com_files.cpp:2054)
 
-long64 __cdecl FS_Write(void *param_1,ulong64 param_2,fileHandle_t param_3)
+long64 __cdecl FS_Write(void *buffer,ulong64 len,fileHandle_t h)
 
 {
   ulong nNumberOfBytesToWrite;
   uint auStackX_10 [2];
   
-  if (param_3.handle.handle == -1) {
+  if (h.handle.handle == -1) {
     return -1;
   }
-  if (0xffffffff < param_2) {
+  if (0xffffffff < len) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_files_wrapper_ms.h",
                        0x1be,ASSERT_TYPE_ASSERT,"(len <= 0xffffffffui32)","%s");
   }
-  if (0x7fffffffffffffff < param_2) {
+  if (0x7fffffffffffffff < len) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_files_wrapper_ms.h",
                        0x1bf,ASSERT_TYPE_ASSERT,"(len <= FILEPOS_MAX)","%s");
   }
-  nNumberOfBytesToWrite = truncate_cast<unsigned_long,unsigned___int64>(param_2);
-  WriteFile((HANDLE)param_3.handle.handle,param_1,nNumberOfBytesToWrite,auStackX_10,
-            (LPOVERLAPPED)0x0);
+  nNumberOfBytesToWrite = truncate_cast<unsigned_long,unsigned___int64>(len);
+  WriteFile((HANDLE)h.handle.handle,buffer,nNumberOfBytesToWrite,auStackX_10,(LPOVERLAPPED)0x0);
   if (0x7fffffffffffffff < (ulonglong)auStackX_10[0]) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_files_wrapper_ms.h",
@@ -948,7 +947,7 @@ long64 __cdecl FS_Write(void *param_1,ulong64 param_2,fileHandle_t param_3)
 // global s_logBytesWritten 14f90be84 HighGlobal uint (4)
 // global g_writeLogCompleteEvent 14f903e58 HighGlobal void * (8)
 
-ulong __cdecl LogWriteThread(void *param_1)
+ulong __cdecl LogWriteThread(void *lpParameter)
 
 {
   _iobuf *p_Var1;
@@ -994,7 +993,7 @@ ulong __cdecl LogWriteThread(void *param_1)
 // global s_logBytesWritten 14f90be84 HighGlobal uint (4)
 // global s_logFile register:00000000 HighGlobal void * (8)
 
-long64 __cdecl FS_WriteLog(void *param_1,ulong64 param_2,fileHandle_t param_3)
+long64 __cdecl FS_WriteLog(void *buffer,ulong64 len,fileHandle_t h)
 
 {
   uint uVar1;
@@ -1009,7 +1008,7 @@ long64 __cdecl FS_WriteLog(void *param_1,ulong64 param_2,fileHandle_t param_3)
   uint local_res20 [2];
   
   pdVar2 = DCONST_DVARINT_logfile;
-  if (((param_3.handle.handle == -1) || (param_2 == 0)) || (g_writeLogEvent == (void *)0x0)) {
+  if (((h.handle.handle == -1) || (len == 0)) || (g_writeLogEvent == (void *)0x0)) {
     return -1;
   }
   if (DCONST_DVARINT_logfile == (dvar_t *)0x0) {
@@ -1028,13 +1027,13 @@ long64 __cdecl FS_WriteLog(void *param_1,ulong64 param_2,fileHandle_t param_3)
                       );
   }
   if ((pdVar2->current).integer != 1) {
-    lVar8 = FS_FileWrite(param_1,param_2,param_3.handle.handle);
+    lVar8 = FS_FileWrite(buffer,len,h.handle.handle);
     return lVar8;
   }
   if (threadWriteInProgress != false) {
     uVar9 = (ulonglong)fileWriteBufferPos;
     DVar5 = 0xffffffff;
-    if (uVar9 + param_2 < 0x8000) {
+    if (uVar9 + len < 0x8000) {
       DVar5 = 0;
     }
     DVar5 = WaitForSingleObject(g_writeLogCompleteEvent,DVar5);
@@ -1049,7 +1048,7 @@ long64 __cdecl FS_WriteLog(void *param_1,ulong64 param_2,fileHandle_t param_3)
       threadWriteInProgress = false;
     }
     else {
-      if (0x7fff < uVar9 + param_2) {
+      if (0x7fff < uVar9 + len) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_files.cpp",0x8a9,
                            ASSERT_TYPE_ASSERT,"( ( timeout != 0xFFFFFFFF ) )","( res ) = %i");
@@ -1058,24 +1057,24 @@ long64 __cdecl FS_WriteLog(void *param_1,ulong64 param_2,fileHandle_t param_3)
     }
   }
   uVar1 = fileWriteBufferPos;
-  if (0x7fff < fileWriteBufferPos + param_2) {
-    pvVar7 = FS_WinHandleFromFileHandle(param_3);
+  if (0x7fff < fileWriteBufferPos + len) {
+    pvVar7 = FS_WinHandleFromFileHandle(h);
     WriteFile(pvVar7,fileWriteBuffer,uVar1,local_res20,(LPOVERLAPPED)0x0);
     if (local_res20[0] != fileWriteBufferPos) {
       Com_PrintWarning(7,"Failed trying to write %i bytes to the logfile\n");
     }
-    pvVar7 = FS_WinHandleFromFileHandle(param_3);
+    pvVar7 = FS_WinHandleFromFileHandle(h);
     FlushFileBuffers(pvVar7);
     fileWriteBufferPos = 0;
   }
 LAB_14180e60a:
-  if (fileWriteBufferPos + param_2 < 0x8000) {
-    memcpy(fileWriteBuffer + fileWriteBufferPos,param_1,param_2);
-    uVar6 = truncate_cast<unsigned_long,unsigned___int64>(param_2);
+  if (fileWriteBufferPos + len < 0x8000) {
+    memcpy(fileWriteBuffer + fileWriteBufferPos,buffer,len);
+    uVar6 = truncate_cast<unsigned_long,unsigned___int64>(len);
     fileWriteBufferPos = fileWriteBufferPos + uVar6;
-    local_res20[0] = truncate_cast<unsigned_long,unsigned___int64>(param_2);
+    local_res20[0] = truncate_cast<unsigned_long,unsigned___int64>(len);
     if (threadWriteInProgress == false) {
-      s_logFile = FS_WinHandleFromFileHandle(param_3);
+      s_logFile = FS_WinHandleFromFileHandle(h);
       SetEvent(g_writeLogEvent);
       threadWriteInProgress = true;
     }
@@ -1094,7 +1093,7 @@ LAB_14180e60a:
 // global s_logBytesWritten 14f90be84 HighGlobal uint (4)
 // global fileWriteBufferPos 14f90be80 HighGlobal uint (4)
 
-void __cdecl FS_FinishAsyncronousLogWrites(fileHandle_t param_1,uint param_2)
+void __cdecl FS_FinishAsyncronousLogWrites(fileHandle_t h,uint maxWaitMs)
 
 {
   uint uVar1;
@@ -1104,10 +1103,10 @@ void __cdecl FS_FinishAsyncronousLogWrites(fileHandle_t param_1,uint param_2)
   DWORD local_res18 [2];
   
   if (threadWriteInProgress) {
-    if (param_2 == 0) {
-      param_2 = 0xffffffff;
+    if (maxWaitMs == 0) {
+      maxWaitMs = 0xffffffff;
     }
-    DVar3 = WaitForSingleObject(g_writeLogCompleteEvent,param_2);
+    DVar3 = WaitForSingleObject(g_writeLogCompleteEvent,maxWaitMs);
     uVar2 = s_logBytesWritten;
     uVar1 = fileWriteBufferPos;
     if (DVar3 != 0) {
@@ -1123,7 +1122,7 @@ void __cdecl FS_FinishAsyncronousLogWrites(fileHandle_t param_1,uint param_2)
     threadWriteInProgress = false;
     fileWriteBufferPos = DVar3;
     if (DVar3 != 0) {
-      hFile = FS_WinHandleFromFileHandle(param_1);
+      hFile = FS_WinHandleFromFileHandle(h);
       WriteFile(hFile,fileWriteBuffer,DVar3,local_res18,(LPOVERLAPPED)0x0);
       fileWriteBufferPos = 0;
     }
@@ -1134,12 +1133,12 @@ void __cdecl FS_FinishAsyncronousLogWrites(fileHandle_t param_1,uint param_2)
 
 // 14180D7E0  FS_FlushLogFile  (universal/com_files.cpp:2303)
 
-void __cdecl FS_FlushLogFile(fileHandle_t param_1,uint param_2)
+void __cdecl FS_FlushLogFile(fileHandle_t h,uint maxWaitMs)
 
 {
-  if (param_1.handle.handle != -1) {
-    FS_FinishAsyncronousLogWrites(param_1,param_2);
-    FlushFileBuffers((HANDLE)param_1.handle.handle);
+  if (h.handle.handle != -1) {
+    FS_FinishAsyncronousLogWrites(h,maxWaitMs);
+    FlushFileBuffers((HANDLE)h.handle.handle);
   }
   return;
 }
@@ -1147,12 +1146,12 @@ void __cdecl FS_FlushLogFile(fileHandle_t param_1,uint param_2)
 
 // 14180CA50  FS_FCloseLogFile  (universal/com_files.cpp:2313)
 
-void __cdecl FS_FCloseLogFile(fileHandle_t param_1)
+void __cdecl FS_FCloseLogFile(fileHandle_t h)
 
 {
-  if (param_1.handle.handle != -1) {
-    FS_FinishAsyncronousLogWrites(param_1,0);
-    FS_FileClose(param_1.handle.handle);
+  if (h.handle.handle != -1) {
+    FS_FinishAsyncronousLogWrites(h,0);
+    FS_FileClose(h.handle.handle);
   }
   return;
 }
@@ -1164,81 +1163,81 @@ void __cdecl FS_FCloseLogFile(fileHandle_t param_1)
 /* WARNING: Function: __chkstk replaced with injection: alloca_probe */
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl FS_Printf(fileHandle_t param_1,char *param_2)
+int __cdecl FS_Printf(fileHandle_t h,char *fmt)
 
 {
   longlong lVar1;
   int iVar2;
-  long64 lVar3;
-  ulong64 uVar4;
+  long64 val;
+  ulong64 len;
   char local_res18 [16];
   undefined1 auStack_4038 [32];
   char local_4018 [16384];
   ulonglong local_18;
   undefined8 uStack_10;
-  ulong64 uVar5;
+  ulong64 uVar3;
   
   uStack_10 = 0x14180da7a;
   local_18 = __security_cookie ^ (ulonglong)auStack_4038;
-  Com_vsprintf(local_4018,0x4000,param_2,local_res18);
-  lVar3 = -1;
-  uVar5 = 0xffffffffffffffff;
+  Com_vsprintf(local_4018,0x4000,fmt,local_res18);
+  val = -1;
+  uVar3 = 0xffffffffffffffff;
   do {
-    uVar4 = uVar5 + 1;
-    lVar1 = uVar5 + 1;
-    uVar5 = uVar4;
+    len = uVar3 + 1;
+    lVar1 = uVar3 + 1;
+    uVar3 = len;
   } while (local_4018[lVar1] != '\0');
-  if (param_1.handle.handle != -1) {
-    lVar3 = FS_FileWrite(local_4018,uVar4,param_1.handle.handle);
+  if (h.handle.handle != -1) {
+    val = FS_FileWrite(local_4018,len,h.handle.handle);
   }
-  iVar2 = truncate_cast<int,__int64>(lVar3);
+  iVar2 = truncate_cast<int,__int64>(val);
   return iVar2;
 }
 
 
 // 14180DA10  FS_Print  (universal/com_files.cpp:2445)
 
-int __cdecl FS_Print(fileHandle_t param_1,char *param_2)
+int __cdecl FS_Print(fileHandle_t h,char *msg)
 
 {
   int iVar1;
-  ulong64 uVar2;
-  long64 lVar3;
+  ulong64 len;
+  long64 val;
   
-  lVar3 = -1;
-  uVar2 = 0xffffffffffffffff;
+  val = -1;
+  len = 0xffffffffffffffff;
   do {
-    uVar2 = uVar2 + 1;
-  } while (param_2[uVar2] != '\0');
-  if (param_1.handle.handle != -1) {
-    lVar3 = FS_FileWrite(param_2,uVar2,param_1.handle.handle);
+    len = len + 1;
+  } while (msg[len] != '\0');
+  if (h.handle.handle != -1) {
+    val = FS_FileWrite(msg,len,h.handle.handle);
   }
-  iVar1 = truncate_cast<int,__int64>(lVar3);
+  iVar1 = truncate_cast<int,__int64>(val);
   return iVar1;
 }
 
 
 // 14180E150  FS_Seek  (universal/com_files.cpp:2476)
 
-int __cdecl FS_Seek(fileHandle_t param_1,long64 param_2,int param_3)
+int __cdecl FS_Seek(fileHandle_t f,long64 offset,int origin)
 
 {
   BOOL BVar1;
   DWORD dwMoveMethod;
   
   dwMoveMethod = 0;
-  if (param_3 == 0) {
+  if (origin == 0) {
     dwMoveMethod = 1;
   }
-  else if (param_3 == 1) {
+  else if (origin == 1) {
     dwMoveMethod = 2;
   }
-  else if (param_3 != 2) {
+  else if (origin != 2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_files_wrapper_ms.h",
                        0x146,ASSERT_TYPE_ASSERT,"","Bad origin %i in FS_Seek");
   }
-  BVar1 = SetFilePointerEx((HANDLE)param_1.handle.handle,(LARGE_INTEGER)param_2,(PLARGE_INTEGER)0x0,
+  BVar1 = SetFilePointerEx((HANDLE)f.handle.handle,(LARGE_INTEGER)offset,(PLARGE_INTEGER)0x0,
                            dwMoveMethod);
   return (int)(BVar1 == 0);
 }
@@ -1250,39 +1249,39 @@ int __cdecl FS_Seek(fileHandle_t param_1,long64 param_2,int param_3)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-long64 __cdecl FS_ReadFile(char *param_1,void **param_2)
+long64 __cdecl FS_ReadFile(char *qpath,void **buffer)
 
 {
-  char *pcVar1;
-  sysFileHandle_t sVar2;
-  ulong64 uVar3;
-  void *pvVar4;
+  char *base;
+  sysFileHandle_t file;
+  ulong64 len;
+  void *ptr;
   undefined1 auStack_148 [32];
   char local_128 [256];
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStack_148;
-  if ((param_1 == (char *)0x0) || (*param_1 == '\0')) {
+  if ((qpath == (char *)0x0) || (*qpath == '\0')) {
     Com_Error_impl(ERR_FATAL,(ObfuscateErrorText)0x1441642c8);
   }
   com_fileAccessed = 1;
-  pcVar1 = Sys_DefaultInstallPath();
-  FS_BuildOSPath(pcVar1,"",param_1,&local_128);
-  sVar2 = FS_FileOpenReadBinary(local_128);
-  if ((sVar2.handle != -1) && (uVar3 = FS_FileGetFileSize(sVar2), sVar2.handle != -1)) {
-    if (param_2 == (void **)0x0) {
-      FS_FileClose(sVar2);
-      return uVar3;
+  base = Sys_DefaultInstallPath();
+  FS_BuildOSPath(base,"",qpath,&local_128);
+  file = FS_FileOpenReadBinary(local_128);
+  if ((file.handle != -1) && (len = FS_FileGetFileSize(file), file.handle != -1)) {
+    if (buffer == (void **)0x0) {
+      FS_FileClose(file);
+      return len;
     }
-    pvVar4 = Mem_Virtual_Alloc(uVar3 + 1,"FS_AllocMem",TRACK_DEBUG);
-    *param_2 = pvVar4;
-    FS_FileRead(pvVar4,uVar3,sVar2);
-    *(undefined1 *)(uVar3 + (longlong)pvVar4) = 0;
-    FS_FileClose(sVar2);
-    return uVar3;
+    ptr = Mem_Virtual_Alloc(len + 1,"FS_AllocMem",TRACK_DEBUG);
+    *buffer = ptr;
+    FS_FileRead(ptr,len,file);
+    *(undefined1 *)(len + (longlong)ptr) = 0;
+    FS_FileClose(file);
+    return len;
   }
-  if (param_2 != (void **)0x0) {
-    *param_2 = (void *)0x0;
+  if (buffer != (void **)0x0) {
+    *buffer = (void *)0x0;
   }
   return -1;
 }
@@ -1294,39 +1293,39 @@ long64 __cdecl FS_ReadFile(char *param_1,void **param_2)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-long64 __cdecl FS_ReadFile2(char *param_1,void **param_2,int *param_3)
+long64 __cdecl FS_ReadFile2(char *qpath,void **buffer,int *isLocalized)
 
 {
-  char *pcVar1;
-  sysFileHandle_t sVar2;
-  ulong64 uVar3;
-  void *pvVar4;
+  char *base;
+  sysFileHandle_t file;
+  ulong64 len;
+  void *ptr;
   undefined1 auStack_148 [32];
   char local_128 [256];
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStack_148;
-  if ((param_1 == (char *)0x0) || (*param_1 == '\0')) {
+  if ((qpath == (char *)0x0) || (*qpath == '\0')) {
     Com_Error_impl(ERR_FATAL,(ObfuscateErrorText)0x1441642c8);
   }
   com_fileAccessed = 1;
-  pcVar1 = Sys_DefaultInstallPath();
-  FS_BuildOSPath(pcVar1,"",param_1,&local_128);
-  sVar2 = FS_FileOpenReadBinary(local_128);
-  if ((sVar2.handle != -1) && (uVar3 = FS_FileGetFileSize(sVar2), sVar2.handle != -1)) {
-    if (param_2 == (void **)0x0) {
-      FS_FileClose(sVar2);
-      return uVar3;
+  base = Sys_DefaultInstallPath();
+  FS_BuildOSPath(base,"",qpath,&local_128);
+  file = FS_FileOpenReadBinary(local_128);
+  if ((file.handle != -1) && (len = FS_FileGetFileSize(file), file.handle != -1)) {
+    if (buffer == (void **)0x0) {
+      FS_FileClose(file);
+      return len;
     }
-    pvVar4 = Mem_Virtual_Alloc(uVar3 + 1,"FS_AllocMem",TRACK_DEBUG);
-    *param_2 = pvVar4;
-    FS_FileRead(pvVar4,uVar3,sVar2);
-    *(undefined1 *)(uVar3 + (longlong)pvVar4) = 0;
-    FS_FileClose(sVar2);
-    return uVar3;
+    ptr = Mem_Virtual_Alloc(len + 1,"FS_AllocMem",TRACK_DEBUG);
+    *buffer = ptr;
+    FS_FileRead(ptr,len,file);
+    *(undefined1 *)(len + (longlong)ptr) = 0;
+    FS_FileClose(file);
+    return len;
   }
-  if (param_2 != (void **)0x0) {
-    *param_2 = (void *)0x0;
+  if (buffer != (void **)0x0) {
+    *buffer = (void *)0x0;
   }
   return -1;
 }
@@ -1334,15 +1333,15 @@ long64 __cdecl FS_ReadFile2(char *param_1,void **param_2,int *param_3)
 
 // 14180D810  FS_FreeFile  (universal/com_files.cpp:2549)
 
-void __cdecl FS_FreeFile(void *param_1)
+void __cdecl FS_FreeFile(void *buffer)
 
 {
-  if (param_1 == (void *)0x0) {
+  if (buffer == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_files.cpp",0x9f9,
                        ASSERT_TYPE_ASSERT,"(buffer)","%s");
   }
-  Mem_Virtual_Free(param_1);
+  Mem_Virtual_Free(buffer);
   return;
 }
 
@@ -1352,41 +1351,41 @@ void __cdecl FS_FreeFile(void *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl FS_WriteFile(char *param_1,void *param_2,ulong64 param_3)
+int __cdecl FS_WriteFile(char *filename,void *buffer,ulong64 size)
 
 {
-  fileHandle_t fVar1;
-  ulong64 uVar2;
-  char *pcVar3;
+  fileHandle_t stream;
+  ulong64 uVar1;
+  char *base;
   undefined1 auStackY_178 [32];
   char local_138 [256];
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_178;
-  if (param_1 == (char *)0x0) {
+  if (filename == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_files.cpp",0xa2f,
                        ASSERT_TYPE_ASSERT,"(filename)","%s");
   }
-  if (param_2 != (void *)0x0) {
-    fVar1 = FS_FOpenFileWrite(param_1);
-    if (fVar1.handle.handle == -1) {
+  if (buffer != (void *)0x0) {
+    stream = FS_FOpenFileWrite(filename);
+    if (stream.handle.handle == -1) {
       Com_Printf(10,"Failed to open %s\n");
     }
     else {
-      uVar2 = FS_FileWrite(param_2,param_3,fVar1.handle.handle);
-      FS_FileClose(fVar1.handle.handle);
-      if ((-1 < (longlong)uVar2) && (uVar2 == param_3)) {
+      uVar1 = FS_FileWrite(buffer,size,stream.handle.handle);
+      FS_FileClose(stream.handle.handle);
+      if ((-1 < (longlong)uVar1) && (uVar1 == size)) {
         return 1;
       }
-      if (param_1 == (char *)0x0) {
+      if (filename == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_files.cpp",0x711,
                            ASSERT_TYPE_ASSERT,"(filename)","%s");
       }
-      if (*param_1 != '\0') {
-        pcVar3 = Sys_DefaultInstallPath();
-        FS_BuildOSPath(pcVar3,"",param_1,&local_138);
+      if (*filename != '\0') {
+        base = Sys_DefaultInstallPath();
+        FS_BuildOSPath(base,"",filename,&local_138);
         remove(local_138);
       }
     }
@@ -1400,11 +1399,11 @@ int __cdecl FS_WriteFile(char *param_1,void *param_2,ulong64 param_3)
 
 // 14180D880  FS_FreeFileList  (universal/com_files.cpp:3102)
 
-void __cdecl FS_FreeFileList(char **param_1)
+void __cdecl FS_FreeFileList(char **list)
 
 {
-  if (param_1 != (char **)0x0) {
-    Mem_HunkUser_Destroy((HunkUser *)param_1[-1]);
+  if (list != (char **)0x0) {
+    Mem_HunkUser_Destroy((HunkUser *)list[-1]);
     return;
   }
   return;
@@ -1413,19 +1412,19 @@ void __cdecl FS_FreeFileList(char **param_1)
 
 // 14180C740  FS_ConvertPath  (universal/com_files.cpp:3150)
 
-void __cdecl FS_ConvertPath(char *param_1)
+void __cdecl FS_ConvertPath(char *s)
 
 {
   char *pcVar1;
   char cVar2;
   
-  cVar2 = *param_1;
+  cVar2 = *s;
   while (cVar2 != '\0') {
     if ((cVar2 == '\\') || (cVar2 == ':')) {
-      *param_1 = '/';
+      *s = '/';
     }
-    pcVar1 = param_1 + 1;
-    param_1 = param_1 + 1;
+    pcVar1 = s + 1;
+    s = s + 1;
     cVar2 = *pcVar1;
   }
   return;
@@ -1435,32 +1434,32 @@ void __cdecl FS_ConvertPath(char *param_1)
 // 14180D8E0  FS_InitFilesystem  (universal/com_files.cpp:3972)
 // global g_defaultLanguage register:00000000 HighGlobal int (4)
 
-void __cdecl FS_InitFilesystem(bool param_1,bool param_2)
+void __cdecl FS_InitFilesystem(bool forceNoZoneDirectory,bool restarting)
 
 {
   int iVar1;
-  int iVar2;
-  char *_Str;
+  int value;
+  char *pszLanguageName;
   int local_res18 [4];
   
-  _Str = Dvar_GetStringSafe("PMKLQQKSO");
-  if ((_Str == (char *)0x0) || (*_Str == '\0')) {
+  pszLanguageName = Dvar_GetStringSafe("PMKLQQKSO");
+  if ((pszLanguageName == (char *)0x0) || (*pszLanguageName == '\0')) {
     g_defaultLanguage = Sys_GetLanguage();
   }
   else {
     local_res18[0] = 0;
-    iVar1 = SEH_GetLanguageIndexForName(_Str,local_res18);
-    iVar2 = local_res18[0];
+    iVar1 = SEH_GetLanguageIndexForName(pszLanguageName,local_res18);
+    value = local_res18[0];
     if (iVar1 == 0) {
-      iVar2 = atoi(_Str);
+      value = atoi(pszLanguageName);
     }
-    g_defaultLanguage = iVar2;
-    Dvar_SetIntByName("PMKLQQKSO",iVar2);
+    g_defaultLanguage = value;
+    Dvar_SetIntByName("PMKLQQKSO",value);
   }
   SEH_InitLanguage();
-  SEH_InitFolders(param_1);
+  SEH_InitFolders(forceNoZoneDirectory);
   RG_SetRegionFromPlatform();
-  Sys_InitRegionFolders(param_1);
+  Sys_InitRegionFolders(forceNoZoneDirectory);
   return;
 }
 
@@ -1485,7 +1484,7 @@ void __cdecl FS_InitLogThread(void)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-long64 __cdecl FS_FOpenFileByMode(char *param_1,fileHandle_t *param_2,fsMode_t param_3)
+long64 __cdecl FS_FOpenFileByMode(char *qpath,fileHandle_t *f,fsMode_t mode)
 
 {
   char *pcVar1;
@@ -1498,26 +1497,26 @@ long64 __cdecl FS_FOpenFileByMode(char *param_1,fileHandle_t *param_2,fsMode_t p
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_148;
-  if (param_2 == (fileHandle_t *)0x0) {
+  if (f == (fileHandle_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_files.cpp",0x1036,
                        ASSERT_TYPE_ASSERT,"(f)","%s");
   }
-  if (param_3 == FS_READ) {
+  if (mode == FS_READ) {
     com_fileAccessed = 1;
-    lVar4 = FS_FOpenFileReadForThread(param_1,param_2);
+    lVar4 = FS_FOpenFileReadForThread(qpath,f);
   }
   else {
-    if (param_3 == FS_WRITE) {
-      fVar3 = FS_FOpenFileWrite(param_1);
+    if (mode == FS_WRITE) {
+      fVar3 = FS_FOpenFileWrite(qpath);
     }
     else {
-      if (1 < param_3 - FS_APPEND) {
+      if (1 < mode - FS_APPEND) {
         Com_Error_impl(ERR_FATAL,(ObfuscateErrorText)0x144164318);
         return 0x1b39;
       }
       pcVar2 = Sys_GetDevHddPath();
-      FS_BuildOSPath(pcVar2,"",param_1,(char (*) [256])&local_118);
+      FS_BuildOSPath(pcVar2,"",qpath,(char (*) [256])&local_118);
       pcVar2 = strstr(&local_118,"..");
       if ((pcVar2 == (char *)0x0) && (pcVar2 = strstr(&local_118,"::"), pcVar2 == (char *)0x0)) {
         pcVar2 = local_117;
@@ -1538,7 +1537,7 @@ long64 __cdecl FS_FOpenFileByMode(char *param_1,fileHandle_t *param_2,fsMode_t p
         fVar3 = (fileHandle_t)(sysFileHandle_t)0xffffffffffffffff;
       }
     }
-    (param_2->handle).handle = (long64)fVar3;
+    (f->handle).handle = (long64)fVar3;
     lVar4 = (ulonglong)(fVar3.handle.handle != -1) - 1;
   }
   return lVar4;
@@ -1547,40 +1546,40 @@ long64 __cdecl FS_FOpenFileByMode(char *param_1,fileHandle_t *param_2,fsMode_t p
 
 // 14180CD90  FS_FOpenFileByModeForServer  (universal/com_files.cpp:4242)
 
-long64 __cdecl FS_FOpenFileByModeForServer(char *param_1,fileHandle_t *param_2,fsMode_t param_3)
+long64 __cdecl FS_FOpenFileByModeForServer(char *qpath,fileHandle_t *f,fsMode_t mode)
 
 {
   long64 lVar1;
   
-  if (param_3 != FS_READ) {
+  if (mode != FS_READ) {
     Com_Error_impl(ERR_FATAL,(ObfuscateErrorText)0x144164350);
     return 0x1b39;
   }
-  lVar1 = FS_FOpenFileReadForThread(param_1,param_2);
+  lVar1 = FS_FOpenFileReadForThread(qpath,f);
   return lVar1;
 }
 
 
 // 14180D770  FS_Flush  (universal/com_files.cpp:4288)
 
-void __cdecl FS_Flush(fileHandle_t param_1)
+void __cdecl FS_Flush(fileHandle_t f)
 
 {
-  if (param_1.handle.handle == -1) {
+  if (f.handle.handle == -1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_files.cpp",0x1b5,
                        ASSERT_TYPE_ASSERT,"(handle != INVALID_FILE_HANDLE)","%s");
   }
                     /* WARNING: Could not recover jumptable at 0x00014180d7bf. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  FlushFileBuffers((HANDLE)param_1.handle.handle);
+  FlushFileBuffers((HANDLE)f.handle.handle);
   return;
 }
 
 
 // 14180C3D0  Com_IsMpMap  (universal/com_files.cpp:4305)
 
-bool __cdecl Com_IsMpMap(char *param_1)
+bool __cdecl Com_IsMpMap(char *mapName)
 
 {
   byte bVar1;
@@ -1593,14 +1592,14 @@ bool __cdecl Com_IsMpMap(char *param_1)
   
   pbVar5 = &s_mp_;
   iVar7 = 1;
-  if (param_1 == (char *)0x0) {
+  if (mapName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
   }
   lVar6 = 3;
   while( true ) {
-    bVar1 = pbVar5[(longlong)(param_1 + -0x1440c6d10)];
+    bVar1 = pbVar5[(longlong)(mapName + -0x1440c6d10)];
     uVar3 = (uint)bVar1;
     bVar2 = *pbVar5;
     pbVar5 = pbVar5 + 1;
@@ -1632,7 +1631,7 @@ LAB_14180c479:
 
 // 14180C2D0  Com_IsCpMap  (universal/com_files.cpp:4311)
 
-bool __cdecl Com_IsCpMap(char *param_1)
+bool __cdecl Com_IsCpMap(char *mapName)
 
 {
   byte bVar1;
@@ -1645,14 +1644,14 @@ bool __cdecl Com_IsCpMap(char *param_1)
   
   pbVar5 = &s_cp_;
   iVar7 = 1;
-  if (param_1 == (char *)0x0) {
+  if (mapName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
   }
   lVar6 = 3;
   while( true ) {
-    bVar1 = pbVar5[(longlong)(param_1 + -0x143d11f14)];
+    bVar1 = pbVar5[(longlong)(mapName + -0x143d11f14)];
     uVar3 = (uint)bVar1;
     bVar2 = *pbVar5;
     pbVar5 = pbVar5 + 1;
@@ -1684,7 +1683,7 @@ LAB_14180c379:
 
 // 14180C4D0  Com_MapUsesPlayerViewHeight  (universal/com_files.cpp:4317)
 
-bool __cdecl Com_MapUsesPlayerViewHeight(char *param_1)
+bool __cdecl Com_MapUsesPlayerViewHeight(char *mapName)
 
 {
   byte bVar1;
@@ -1697,14 +1696,14 @@ bool __cdecl Com_MapUsesPlayerViewHeight(char *param_1)
   
   pbVar5 = &s_mp_;
   iVar7 = 1;
-  if (param_1 == (char *)0x0) {
+  if (mapName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
   }
   lVar6 = 3;
   while( true ) {
-    bVar1 = pbVar5[(longlong)(param_1 + -0x1440c6d10)];
+    bVar1 = pbVar5[(longlong)(mapName + -0x1440c6d10)];
     uVar3 = (uint)bVar1;
     bVar2 = *pbVar5;
     pbVar5 = pbVar5 + 1;
@@ -1736,28 +1735,28 @@ LAB_14180c479:
 
 // 14180C000  Com_GetBspFilename  (universal/com_files.cpp:4323)
 
-void __cdecl Com_GetBspFilename(char *param_1,int param_2,char *param_3)
+void __cdecl Com_GetBspFilename(char *filename,int size,char *mapname)
 
 {
-  char *pcVar1;
-  bool bVar2;
+  char *mapName;
+  bool bVar1;
   char *local_res18 [2];
   
-  local_res18[0] = param_3;
-  Com_IsAddonMap(param_3,local_res18);
-  pcVar1 = local_res18[0];
-  bVar2 = Com_IsCpMap(local_res18[0]);
-  if (!bVar2) {
-    Com_IsMpMap(pcVar1);
+  local_res18[0] = mapname;
+  Com_IsAddonMap(mapname,local_res18);
+  mapName = local_res18[0];
+  bVar1 = Com_IsCpMap(local_res18[0]);
+  if (!bVar1) {
+    Com_IsMpMap(mapName);
   }
-  Com_sprintf(param_1,(longlong)param_2,"maps/%s%s.d3dbsp");
+  Com_sprintf(filename,(longlong)size,"maps/%s%s.d3dbsp");
   return;
 }
 
 
 // 14180C0B0  Com_IsAddonMap  (universal/com_files.cpp:4367)
 
-bool __cdecl Com_IsAddonMap(char *param_1,char **param_2)
+bool __cdecl Com_IsAddonMap(char *mapName,char **pBaseMapName)
 
 {
   byte bVar1;
@@ -1773,7 +1772,7 @@ bool __cdecl Com_IsAddonMap(char *param_1,char **param_2)
   ulonglong uVar10;
   longlong lVar11;
   
-  if (param_1 == (char *)0x0) {
+  if (mapName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_files.cpp",0x1115,
                        ASSERT_TYPE_ASSERT,"(mapName)","%s");
@@ -1782,7 +1781,7 @@ bool __cdecl Com_IsAddonMap(char *param_1,char **param_2)
   pAVar9 = g_addonMapDefs;
   do {
     pbVar7 = (byte *)pAVar9->prefix;
-    if (param_1 == (char *)0x0) {
+    if (mapName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                          ASSERT_TYPE_SANITY,"( s0 )","%s");
@@ -1792,7 +1791,7 @@ bool __cdecl Com_IsAddonMap(char *param_1,char **param_2)
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd5,
                          ASSERT_TYPE_SANITY,"( s1 )","%s");
     }
-    lVar11 = (longlong)param_1 - (longlong)pbVar7;
+    lVar11 = (longlong)mapName - (longlong)pbVar7;
     uVar10 = (ulonglong)pAVar9->prefixLen;
     do {
       bVar1 = pbVar7[lVar11];
@@ -1813,15 +1812,15 @@ bool __cdecl Com_IsAddonMap(char *param_1,char **param_2)
       }
       uVar10 = uVar10 - 1;
     } while (uVar4 != 0);
-    _Str = param_1 + pAVar9->prefixLen;
+    _Str = mapName + pAVar9->prefixLen;
     pcVar5 = strchr(_Str,0x5f);
     if ((pAVar9->optionalBaseMap == 0) || (pcVar5 != (char *)0x0)) {
-      if (param_2 != (char **)0x0) {
+      if (pBaseMapName != (char **)0x0) {
         if (((pAVar9->optionalBaseMap != 0) && (bVar3 = Com_IsMpMap(_Str), !bVar3)) &&
            (bVar3 = Com_IsCpMap(_Str), !bVar3)) {
           _Str = pcVar5 + 1;
         }
-        *param_2 = _Str;
+        *pBaseMapName = _Str;
       }
       return true;
     }
@@ -1837,48 +1836,48 @@ LAB_14180c1fd:
 
 // 14180BE40  Com_Files_GetMapBaseName  (universal/com_files.cpp:4407)
 
-void __cdecl Com_Files_GetMapBaseName(char *param_1,char *param_2,int param_3)
+void __cdecl Com_Files_GetMapBaseName(char *mapname,char *basename,int size)
 
 {
   int iVar1;
   ulonglong uVar2;
   size_t _Size;
   
-  if (param_1 == (char *)0x0) {
+  if (mapname == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_files.cpp",0x1138,
                        ASSERT_TYPE_ASSERT,"(mapname)","%s");
   }
-  if (param_2 != (char *)0x0) {
-    iVar1 = I_strnicmp(param_1,"maps/",5);
+  if (basename != (char *)0x0) {
+    iVar1 = I_strnicmp(mapname,"maps/",5);
     if (iVar1 == 0) {
-      param_1 = param_1 + 5;
+      mapname = mapname + 5;
     }
-    iVar1 = I_strnicmp(param_1,"mp/",3);
-    if ((iVar1 == 0) || (iVar1 = I_strnicmp(param_1,"cp/",3), iVar1 == 0)) {
-      param_1 = param_1 + 3;
+    iVar1 = I_strnicmp(mapname,"mp/",3);
+    if ((iVar1 == 0) || (iVar1 = I_strnicmp(mapname,"cp/",3), iVar1 == 0)) {
+      mapname = mapname + 3;
     }
     uVar2 = 0xffffffffffffffff;
     do {
       uVar2 = uVar2 + 1;
-    } while (param_1[uVar2] != '\0');
-    iVar1 = I_strnicmp(param_1 + (longlong)(int)uVar2 + -7,".d3dbsp",0x7fffffff);
+    } while (mapname[uVar2] != '\0');
+    iVar1 = I_strnicmp(mapname + (longlong)(int)uVar2 + -7,".d3dbsp",0x7fffffff);
     if (iVar1 == 0) {
       uVar2 = (ulonglong)((int)uVar2 - 7);
     }
-    iVar1 = param_3 + -1;
-    if ((int)uVar2 < param_3 + -1) {
+    iVar1 = size + -1;
+    if ((int)uVar2 < size + -1) {
       iVar1 = (int)uVar2;
     }
     _Size = (size_t)iVar1;
-    memcpy(param_2,param_1,_Size);
-    param_2[_Size] = '\0';
+    memcpy(basename,mapname,_Size);
+    basename[_Size] = '\0';
     if (0 < (longlong)_Size) {
       do {
-        if (*param_2 == '%') {
-          *param_2 = '_';
+        if (*basename == '%') {
+          *basename = '_';
         }
-        param_2 = param_2 + 1;
+        basename = basename + 1;
         _Size = _Size - 1;
       } while (_Size != 0);
     }
@@ -1892,10 +1891,10 @@ void __cdecl Com_Files_GetMapBaseName(char *param_1,char *param_2,int param_3)
 
 // 14180E990  Sys_GetMovedStreamName  (universal/com_files.cpp:4483)
 
-void __cdecl Sys_GetMovedStreamName(char *param_1,int param_2,char *param_3)
+void __cdecl Sys_GetMovedStreamName(char *toFilepath,int toFilepathSize,char *fromFilepath)
 
 {
-  Com_sprintf(param_1,(longlong)param_2,"%sm");
+  Com_sprintf(toFilepath,(longlong)toFilepathSize,"%sm");
   return;
 }
 

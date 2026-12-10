@@ -13,32 +13,32 @@ xbox::services::service_call_logger_protocol::get_singleton_instance
   longlong lVar4;
   int iVar5;
   service_call_logger_protocol *psVar6;
-  service_call_logger_protocol *psVar7;
-  longlong lVar8;
-  undefined8 uVar9;
+  service_call_logger_protocol *_Px;
+  longlong lVar7;
+  undefined8 uVar8;
   integral_constant<bool,0> local_res8;
   undefined1 local_40 [16];
   shared_ptr<xbox::services::service_call_logger_protocol> local_30;
   
   get_xsapi_singleton((shared_ptr<xbox::services::xsapi_singleton> *)local_40,true);
-  lVar8 = local_40._0_8_ + 0x388;
+  lVar7 = local_40._0_8_ + 0x388;
   iVar5 = _Mtx_lock();
   if (iVar5 != 0) {
     std::_Throw_C_error(iVar5);
   }
-  psVar7 = (service_call_logger_protocol *)0x0;
+  _Px = (service_call_logger_protocol *)0x0;
   if (*(longlong *)(local_40._0_8_ + 0x3d8) == 0) {
     psVar6 = ::operator_new(0x18);
     if (psVar6 != (service_call_logger_protocol *)0x0) {
       psVar6->_padding_ = 0;
       psVar6->_padding_ = 0;
       (psVar6->m_onActivatedToken).Value = 0;
-      psVar7 = psVar6;
+      _Px = psVar6;
     }
     local_30 = (shared_ptr<xbox::services::service_call_logger_protocol>)0x0;
-    local_res8 = SUB81(lVar8,0);
+    local_res8 = SUB81(lVar7,0);
     std::shared_ptr<xbox::services::service_call_logger_protocol>::
-    _Setp<xbox::services::service_call_logger_protocol>(&local_30,psVar7,local_res8);
+    _Setp<xbox::services::service_call_logger_protocol>(&local_30,_Px,local_res8);
     *(undefined8 *)(local_40._0_8_ + 0x3d8) = local_30._0_8_;
     plVar3 = *(longlong **)(local_40._0_8_ + 0x3e0);
     *(undefined8 *)(local_40._0_8_ + 0x3e0) = local_30._8_8_;
@@ -63,27 +63,27 @@ xbox::services::service_call_logger_protocol::get_singleton_instance
   }
   *(undefined8 *)__return_storage_ptr__ = 0;
   *(undefined8 *)&__return_storage_ptr__->field_0x8 = 0;
-  uVar9 = 0;
+  uVar8 = 0;
   if (*(longlong *)(local_40._0_8_ + 0x3e0) != 0) {
     LOCK();
     piVar2 = (int *)(*(longlong *)(local_40._0_8_ + 0x3e0) + 8);
     *piVar2 = *piVar2 + 1;
     UNLOCK();
-    uVar9 = *(undefined8 *)(local_40._0_8_ + 0x3e0);
+    uVar8 = *(undefined8 *)(local_40._0_8_ + 0x3e0);
   }
   *(undefined8 *)__return_storage_ptr__ = *(undefined8 *)(local_40._0_8_ + 0x3d8);
-  *(undefined8 *)&__return_storage_ptr__->field_0x8 = uVar9;
-  iVar5 = _Mtx_unlock(lVar8);
+  *(undefined8 *)&__return_storage_ptr__->field_0x8 = uVar8;
+  iVar5 = _Mtx_unlock(lVar7);
   if (iVar5 != 0) {
     std::_Throw_C_error(iVar5);
   }
   if ((longlong *)local_40._8_8_ != (longlong *)0x0) {
     LOCK();
     plVar3 = (longlong *)(local_40._8_8_ + 8);
-    lVar8 = *plVar3;
+    lVar7 = *plVar3;
     *(int *)plVar3 = (int)*plVar3 + -1;
     UNLOCK();
-    if ((int)lVar8 == 1) {
+    if ((int)lVar7 == 1) {
       (*(code *)**(undefined8 **)local_40._8_8_)(local_40._8_8_);
       LOCK();
       piVar2 = (int *)(local_40._8_8_ + 0xc);
@@ -259,7 +259,7 @@ undefined8
 
 {
   shared_ptr<xbox::services::logger> *psVar1;
-  log_entry *plVar2;
+  log_entry *logEntry;
   
   psVar1 = xbox::services::logger::get_logger();
   if (*(longlong *)psVar1 != 0) {
@@ -276,14 +276,14 @@ undefined8
     std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::assign
               ((basic_string<char,std::char_traits<char>,std::allocator<char>_> *)(param_2 + 0xb0),
                "");
-    plVar2 = xbox::services::log_entry::log_entry
-                       ((log_entry *)(param_2 + 0x2b0),error,
-                        (basic_string<char,std::char_traits<char>,std::allocator<char>_> *)
-                        (param_2 + 0xb0),
-                        (basic_string<char,std::char_traits<char>,std::allocator<char>_> *)
-                        (param_2 + 0x90));
+    logEntry = xbox::services::log_entry::log_entry
+                         ((log_entry *)(param_2 + 0x2b0),error,
+                          (basic_string<char,std::char_traits<char>,std::allocator<char>_> *)
+                          (param_2 + 0xb0),
+                          (basic_string<char,std::char_traits<char>,std::allocator<char>_> *)
+                          (param_2 + 0x90));
     psVar1 = xbox::services::logger::get_logger();
-    xbox::services::logger::add_log(*(logger **)psVar1,plVar2);
+    xbox::services::logger::add_log(*(logger **)psVar1,logEntry);
     xbox::services::log_entry::~log_entry((log_entry *)(param_2 + 0x2b0));
   }
   return 0x1433cb740;
@@ -297,26 +297,26 @@ undefined8
 
 void __thiscall
 <lambda_1f51c14025d124511eddf5fae4dd6bb8>::operator()
-          (void *this,CoreApplicationView *param_1,IActivatedEventArgs *param_2)
+          (void *this,CoreApplicationView *applicationView,IActivatedEventArgs *args)
 
 {
   int *piVar1;
   void *pvVar2;
   longlong *plVar3;
   int iVar4;
-  String *pSVar5;
-  wchar_t *pwVar6;
+  String *activationUri;
+  wchar_t *_Ptr;
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *_Str1;
-  void *pvVar7;
+  void *pvVar5;
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *_Str2;
-  ulonglong uVar8;
-  String *pSVar9;
-  ulong64 uVar10;
-  String *pSVar11;
-  String *pSVar12;
-  longlong lVar13;
+  ulonglong uVar6;
+  String *pSVar7;
+  ulong64 _Count;
+  String *__param0;
+  String *pSVar8;
+  longlong lVar9;
   undefined1 this_00 [8];
-  bool bVar14;
+  bool bVar10;
   undefined1 auStack_118 [32];
   String *local_f8;
   int local_f0 [2];
@@ -339,57 +339,56 @@ void __thiscall
   local_a8 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStack_118;
   _local_e8 = (undefined1  [16])0x0;
-  lVar13 = *(longlong *)((longlong)this + 8);
+  lVar9 = *(longlong *)((longlong)this + 8);
   lStack_e0 = 0;
-  if (lVar13 != 0) {
-    iVar4 = *(int *)(lVar13 + 8);
+  if (lVar9 != 0) {
+    iVar4 = *(int *)(lVar9 + 8);
     while (iVar4 != 0) {
       LOCK();
-      bVar14 = iVar4 == *(int *)(lVar13 + 8);
-      if (bVar14) {
-        *(int *)(lVar13 + 8) = iVar4 + 1;
+      bVar10 = iVar4 == *(int *)(lVar9 + 8);
+      if (bVar10) {
+        *(int *)(lVar9 + 8) = iVar4 + 1;
       }
       UNLOCK();
-      if (bVar14) {
+      if (bVar10) {
         this_00 = *(undefined1 (*) [8])this;
-        lVar13 = *(longlong *)((longlong)this + 8);
+        lVar9 = *(longlong *)((longlong)this + 8);
         _local_e8 = *(undefined1 (*) [16])this;
         goto LAB_1433ca17f;
       }
-      iVar4 = *(int *)(lVar13 + 8);
+      iVar4 = *(int *)(lVar9 + 8);
     }
   }
   local_e8 = (undefined1  [8])0x0;
-  lVar13 = lStack_e0;
+  lVar9 = lStack_e0;
   this_00 = local_e8;
 LAB_1433ca17f:
   if (this_00 != (undefined1  [8])0x0) {
-    pSVar12 = (String *)0x0;
+    pSVar8 = (String *)0x0;
     local_f0[0] = 0;
-    iVar4 = (**(code **)((longlong)*param_2 + 0x30))(param_2,local_f0);
+    iVar4 = (**(code **)((longlong)*args + 0x30))(args,local_f0);
     if (iVar4 < 0) {
                     /* WARNING: Subroutine does not return */
       __abi_WinRTraiseException(iVar4);
     }
     if (local_f0[0] == 4) {
       local_c8 = (String *)0x0;
-      iVar4 = (**(code **)*param_2)
-                        (param_2,&
-                                 __uuidof__AUIProtocolActivatedEventArgs_Activation_ApplicationModel_Windows__
-                         ,&local_c8);
-      pSVar9 = local_c8;
+      iVar4 = (**(code **)*args)(args,&
+                                      __uuidof__AUIProtocolActivatedEventArgs_Activation_ApplicationModel_Windows__
+                                 ,&local_c8);
+      pSVar7 = local_c8;
       if (iVar4 != 0) {
-        pSVar9 = pSVar12;
+        pSVar7 = pSVar8;
       }
-      local_a0 = pSVar9;
-      if (pSVar9 != (String *)0x0) {
-        local_f8 = pSVar9;
-        (**(code **)(pSVar9->_padding_ + 8))(pSVar9);
-        (**(code **)(pSVar9->_padding_ + 0x10))(pSVar9);
+      local_a0 = pSVar7;
+      if (pSVar7 != (String *)0x0) {
+        local_f8 = pSVar7;
+        (**(code **)(pSVar7->_padding_ + 8))(pSVar7);
+        (**(code **)(pSVar7->_padding_ + 0x10))(pSVar7);
       }
       local_f8 = (String *)0x0;
       local_d8 = (longlong *)0x0;
-      iVar4 = (**(code **)(pSVar9->_padding_ + 0x30))(pSVar9,&local_d8);
+      iVar4 = (**(code **)(pSVar7->_padding_ + 0x30))(pSVar7,&local_d8);
       plVar3 = local_d8;
       if (iVar4 < 0) {
                     /* WARNING: Subroutine does not return */
@@ -408,23 +407,23 @@ LAB_1433ca17f:
                     /* WARNING: Subroutine does not return */
         __abi_WinRTraiseException(iVar4);
       }
-      pSVar11 = pSVar12;
+      __param0 = pSVar8;
       if ((local_d0 != 0) &&
-         (iVar4 = __Platform_WindowsDuplicateString(local_d0,&local_c0), pSVar11 = local_c0,
+         (iVar4 = __Platform_WindowsDuplicateString(local_d0,&local_c0), __param0 = local_c0,
          iVar4 < 0)) {
                     /* WARNING: Subroutine does not return */
         __abi_WinRTraiseException(iVar4);
       }
       __Platform_WindowsDeleteString();
-      local_b0 = pSVar11;
-      pSVar5 = (String *)Windows::Foundation::Uri::Uri((Uri *)0x0,pSVar11);
-      local_f8 = pSVar5;
-      local_90 = pSVar5;
-      if (pSVar5 != (String *)0x0) {
-        (**(code **)(pSVar5->_padding_ + 8))(pSVar5);
-        (**(code **)(pSVar5->_padding_ + 0x10))(pSVar5);
+      local_b0 = __param0;
+      activationUri = (String *)Windows::Foundation::Uri::Uri((Uri *)0x0,__param0);
+      local_f8 = activationUri;
+      local_90 = activationUri;
+      if (activationUri != (String *)0x0) {
+        (**(code **)(activationUri->_padding_ + 8))(activationUri);
+        (**(code **)(activationUri->_padding_ + 0x10))(activationUri);
       }
-      __Platform_WindowsDeleteString(pSVar11);
+      __Platform_WindowsDeleteString(__param0);
       (**(code **)(*plVar3 + 0x10))(plVar3);
       local_68._16_8_ = 0;
       local_68._24_8_ = 7;
@@ -432,29 +431,29 @@ LAB_1433ca17f:
       std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
                 (&local_68,L"serviceCallTracking",0x13);
       local_f8 = (String *)0x0;
-      iVar4 = (**(code **)(pSVar5->_padding_ + 0x58))(pSVar5,&local_f8);
+      iVar4 = (**(code **)(activationUri->_padding_ + 0x58))(activationUri,&local_f8);
       if (iVar4 < 0) {
                     /* WARNING: Subroutine does not return */
         __abi_WinRTraiseException(iVar4);
       }
       if ((local_f8 != (String *)0x0) &&
-         (iVar4 = __Platform_WindowsDuplicateString(local_f8,&local_b8), pSVar12 = local_b8,
+         (iVar4 = __Platform_WindowsDuplicateString(local_f8,&local_b8), pSVar8 = local_b8,
          iVar4 < 0)) {
                     /* WARNING: Subroutine does not return */
         __abi_WinRTraiseException(iVar4);
       }
       __Platform_WindowsDeleteString(local_f8);
-      local_b0 = pSVar12;
-      pwVar6 = (wchar_t *)__Platform_WindowsGetStringRawBuffer(pSVar12,0);
+      local_b0 = pSVar8;
+      _Ptr = (wchar_t *)__Platform_WindowsGetStringRawBuffer(pSVar8,0);
       local_88._16_8_ = 0;
       local_88._24_8_ = 7;
       local_88._0_2_ = 0;
-      uVar10 = 0xffffffffffffffff;
+      _Count = 0xffffffffffffffff;
       do {
-        uVar10 = uVar10 + 1;
-      } while (pwVar6[uVar10] != L'\0');
+        _Count = _Count + 1;
+      } while (_Ptr[_Count] != L'\0');
       std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
-                (&local_88,pwVar6,uVar10);
+                (&local_88,_Ptr,_Count);
       _Str2 = &local_68;
       if (7 < (ulonglong)local_68._24_8_) {
         _Str2 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
@@ -467,56 +466,56 @@ LAB_1433ca17f:
       }
       iVar4 = _wcsicmp((wchar_t *)_Str1,(wchar_t *)_Str2);
       if (7 < (ulonglong)local_88._24_8_) {
-        uVar8 = local_88._24_8_ * 2 + 2;
+        uVar6 = local_88._24_8_ * 2 + 2;
         pvVar2 = (void *)CONCAT62(local_88._2_6_,local_88._0_2_);
-        pvVar7 = pvVar2;
-        if (0xfff < uVar8) {
-          uVar8 = local_88._24_8_ * 2 + 0x29;
-          pvVar7 = *(void **)((longlong)pvVar2 + -8);
-          if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar7))) {
+        pvVar5 = pvVar2;
+        if (0xfff < uVar6) {
+          uVar6 = local_88._24_8_ * 2 + 0x29;
+          pvVar5 = *(void **)((longlong)pvVar2 + -8);
+          if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar5))) {
                     /* WARNING: Subroutine does not return */
             _invalid_parameter_noinfo_noreturn();
           }
         }
-        ::operator_delete(pvVar7,uVar8);
+        ::operator_delete(pvVar5,uVar6);
       }
       local_88._16_8_ = 0;
       local_88._24_8_ = 7;
       local_88._0_2_ = 0;
-      __Platform_WindowsDeleteString(pSVar12);
+      __Platform_WindowsDeleteString(pSVar8);
       if (7 < (ulonglong)local_68._24_8_) {
-        uVar8 = local_68._24_8_ * 2 + 2;
+        uVar6 = local_68._24_8_ * 2 + 2;
         pvVar2 = (void *)CONCAT62(local_68._2_6_,local_68._0_2_);
-        pvVar7 = pvVar2;
-        if (0xfff < uVar8) {
-          uVar8 = local_68._24_8_ * 2 + 0x29;
-          pvVar7 = *(void **)((longlong)pvVar2 + -8);
-          if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar7))) {
+        pvVar5 = pvVar2;
+        if (0xfff < uVar6) {
+          uVar6 = local_68._24_8_ * 2 + 0x29;
+          pvVar5 = *(void **)((longlong)pvVar2 + -8);
+          if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar5))) {
                     /* WARNING: Subroutine does not return */
             _invalid_parameter_noinfo_noreturn();
           }
         }
-        ::operator_delete(pvVar7,uVar8);
+        ::operator_delete(pvVar5,uVar6);
       }
       if (iVar4 == 0) {
         xbox::services::service_call_logger_protocol::process_service_call_tracking_activation_uri
-                  ((service_call_logger_protocol *)this_00,(Uri *)pSVar5);
+                  ((service_call_logger_protocol *)this_00,(Uri *)activationUri);
       }
-      (**(code **)(pSVar5->_padding_ + 0x10))(pSVar5);
-      (**(code **)(pSVar9->_padding_ + 0x10))(pSVar9);
+      (**(code **)(activationUri->_padding_ + 0x10))(activationUri);
+      (**(code **)(pSVar7->_padding_ + 0x10))(pSVar7);
     }
   }
-  if (lVar13 != 0) {
+  if (lVar9 != 0) {
     LOCK();
-    piVar1 = (int *)(lVar13 + 8);
+    piVar1 = (int *)(lVar9 + 8);
     iVar4 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar4 == 1) {
-      lVar13 = lStack_e0;
+      lVar9 = lStack_e0;
       (*(code *)**(undefined8 **)lStack_e0)(lStack_e0);
       LOCK();
-      piVar1 = (int *)(lVar13 + 0xc);
+      piVar1 = (int *)(lVar9 + 0xc);
       iVar4 = *piVar1;
       *piVar1 = *piVar1 + -1;
       UNLOCK();
@@ -539,15 +538,15 @@ undefined *
   longlong lVar1;
   void *pvVar2;
   String *pSVar3;
-  wchar_t *pwVar4;
-  basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar5;
-  shared_ptr<xbox::services::logger> *psVar6;
-  basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar7;
-  log_entry *plVar8;
-  void *pvVar9;
-  ulonglong uVar10;
-  longlong lVar11;
-  ulong64 uVar12;
+  wchar_t *_Ptr;
+  basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar4;
+  shared_ptr<xbox::services::logger> *psVar5;
+  basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar6;
+  log_entry *logEntry;
+  void *pvVar7;
+  ulonglong uVar8;
+  longlong lVar9;
+  ulong64 uVar10;
   
   *(undefined8 *)(param_2 + 0x138) = 0;
   *(undefined8 *)(param_2 + 0x140) = 0xf;
@@ -557,84 +556,84 @@ undefined *
              "Exception on CoreApplication::GetCurrentView()->Activated");
   pSVar3 = Platform::Exception::Message::get(*(Message **)(param_2 + 0xd8));
   *(String **)(param_2 + 0x30) = pSVar3;
-  pwVar4 = (wchar_t *)__Platform_WindowsGetStringRawBuffer(pSVar3,0);
+  _Ptr = (wchar_t *)__Platform_WindowsGetStringRawBuffer(pSVar3,0);
   *(undefined8 *)(param_2 + 0x158) = 0;
   *(undefined8 *)(param_2 + 0x160) = 7;
   *(undefined2 *)(param_2 + 0x148) = 0;
-  uVar12 = 0xffffffffffffffff;
+  uVar10 = 0xffffffffffffffff;
   do {
-    uVar12 = uVar12 + 1;
-  } while (pwVar4[uVar12] != L'\0');
+    uVar10 = uVar10 + 1;
+  } while (_Ptr[uVar10] != L'\0');
   std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
             ((basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
-             (param_2 + 0x148),pwVar4,uVar12);
-  pbVar5 = utility::conversions::to_utf8string
+             (param_2 + 0x148),_Ptr,uVar10);
+  pbVar4 = utility::conversions::to_utf8string
                      ((basic_string<char,std::char_traits<char>,std::allocator<char>_> *)
                       (param_2 + 0x168),
                       (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
                       (param_2 + 0x148));
-  pbVar7 = pbVar5;
-  if (0xf < *(ulonglong *)&pbVar5->field_0x18) {
-    pbVar7 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)pbVar5;
+  pbVar6 = pbVar4;
+  if (0xf < *(ulonglong *)&pbVar4->field_0x18) {
+    pbVar6 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)pbVar4;
   }
-  uVar12 = *(ulong64 *)&pbVar5->field_0x10;
+  uVar10 = *(ulong64 *)&pbVar4->field_0x10;
   lVar1 = *(longlong *)(param_2 + 0x138);
-  if (*(ulonglong *)(param_2 + 0x140) - lVar1 < uVar12) {
+  if (*(ulonglong *)(param_2 + 0x140) - lVar1 < uVar10) {
     std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::
     _Reallocate_grow_by<<lambda_65e615be2a453ca0576c979606f46740>,char_const_*,unsigned___int64>
               ((basic_string<char,std::char_traits<char>,std::allocator<char>_> *)(param_2 + 0x128),
-               uVar12,(<lambda_65e615be2a453ca0576c979606f46740>)0x0,(char *)pbVar7,uVar12);
+               uVar10,(<lambda_65e615be2a453ca0576c979606f46740>)0x0,(char *)pbVar6,uVar10);
   }
   else {
-    *(ulong64 *)(param_2 + 0x138) = lVar1 + uVar12;
-    lVar11 = param_2 + 0x128;
+    *(ulong64 *)(param_2 + 0x138) = lVar1 + uVar10;
+    lVar9 = param_2 + 0x128;
     if (0xf < *(ulonglong *)(param_2 + 0x140)) {
-      lVar11 = *(longlong *)(param_2 + 0x128);
+      lVar9 = *(longlong *)(param_2 + 0x128);
     }
-    memmove((void *)(lVar11 + lVar1),pbVar7,uVar12);
-    *(undefined1 *)(lVar11 + lVar1 + uVar12) = 0;
+    memmove((void *)(lVar9 + lVar1),pbVar6,uVar10);
+    *(undefined1 *)(lVar9 + lVar1 + uVar10) = 0;
   }
-  uVar10 = *(ulonglong *)(param_2 + 0x180);
-  if (0xf < uVar10) {
-    uVar12 = uVar10 + 1;
+  uVar8 = *(ulonglong *)(param_2 + 0x180);
+  if (0xf < uVar8) {
+    uVar10 = uVar8 + 1;
     pvVar2 = *(void **)(param_2 + 0x168);
-    pvVar9 = pvVar2;
-    if (0xfff < uVar12) {
-      uVar12 = uVar10 + 0x28;
-      pvVar9 = *(void **)((longlong)pvVar2 + -8);
-      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar9))) {
+    pvVar7 = pvVar2;
+    if (0xfff < uVar10) {
+      uVar10 = uVar8 + 0x28;
+      pvVar7 = *(void **)((longlong)pvVar2 + -8);
+      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar7))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar9,uVar12);
+    ::operator_delete(pvVar7,uVar10);
   }
   *(undefined8 *)(param_2 + 0x178) = 0;
   *(undefined8 *)(param_2 + 0x180) = 0xf;
   *(undefined1 *)(param_2 + 0x168) = 0;
   if (7 < *(ulonglong *)(param_2 + 0x160)) {
     lVar1 = *(ulonglong *)(param_2 + 0x160) * 2;
-    uVar10 = lVar1 + 2;
+    uVar8 = lVar1 + 2;
     pvVar2 = *(void **)(param_2 + 0x148);
-    pvVar9 = pvVar2;
-    if (0xfff < uVar10) {
-      uVar10 = lVar1 + 0x29;
-      pvVar9 = *(void **)((longlong)pvVar2 + -8);
-      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar9))) {
+    pvVar7 = pvVar2;
+    if (0xfff < uVar8) {
+      uVar8 = lVar1 + 0x29;
+      pvVar7 = *(void **)((longlong)pvVar2 + -8);
+      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar7))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar9,uVar10);
+    ::operator_delete(pvVar7,uVar8);
   }
   *(undefined8 *)(param_2 + 0x158) = 0;
   *(undefined8 *)(param_2 + 0x160) = 7;
   *(undefined2 *)(param_2 + 0x148) = 0;
   __Platform_WindowsDeleteString(pSVar3);
-  psVar6 = xbox::services::logger::get_logger();
-  if (*(longlong *)psVar6 != 0) {
+  psVar5 = xbox::services::logger::get_logger();
+  if (*(longlong *)psVar5 != 0) {
     *(longlong *)(param_2 + 0x30) = param_2 + 0x108;
-    pbVar7 = std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::
+    pbVar6 = std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::
              basic_string<char,std::char_traits<char>,std::allocator<char>_>
                        ((basic_string<char,std::char_traits<char>,std::allocator<char>_> *)
                         (param_2 + 0x108),
@@ -646,28 +645,28 @@ undefined *
     std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::assign
               ((basic_string<char,std::char_traits<char>,std::allocator<char>_> *)(param_2 + 0x70),
                "");
-    plVar8 = xbox::services::log_entry::log_entry
-                       ((log_entry *)(param_2 + 400),error,
-                        (basic_string<char,std::char_traits<char>,std::allocator<char>_> *)
-                        (param_2 + 0x70),pbVar7);
-    psVar6 = xbox::services::logger::get_logger();
-    xbox::services::logger::add_log(*(logger **)psVar6,plVar8);
+    logEntry = xbox::services::log_entry::log_entry
+                         ((log_entry *)(param_2 + 400),error,
+                          (basic_string<char,std::char_traits<char>,std::allocator<char>_> *)
+                          (param_2 + 0x70),pbVar6);
+    psVar5 = xbox::services::logger::get_logger();
+    xbox::services::logger::add_log(*(logger **)psVar5,logEntry);
     xbox::services::log_entry::~log_entry((log_entry *)(param_2 + 400));
   }
-  uVar10 = *(ulonglong *)(param_2 + 0x140);
-  if (0xf < uVar10) {
-    uVar12 = uVar10 + 1;
+  uVar8 = *(ulonglong *)(param_2 + 0x140);
+  if (0xf < uVar8) {
+    uVar10 = uVar8 + 1;
     pvVar2 = *(void **)(param_2 + 0x128);
-    pvVar9 = pvVar2;
-    if (0xfff < uVar12) {
-      uVar12 = uVar10 + 0x28;
-      pvVar9 = *(void **)((longlong)pvVar2 + -8);
-      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar9))) {
+    pvVar7 = pvVar2;
+    if (0xfff < uVar10) {
+      uVar10 = uVar8 + 0x28;
+      pvVar7 = *(void **)((longlong)pvVar2 + -8);
+      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar7))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar9,uVar12);
+    ::operator_delete(pvVar7,uVar10);
   }
   return &DAT_1433cb70e;
 }
@@ -680,7 +679,7 @@ undefined *
 
 void __thiscall
 xbox::services::service_call_logger_protocol::process_service_call_tracking_activation_uri
-          (service_call_logger_protocol *this,Uri *param_1)
+          (service_call_logger_protocol *this,Uri *activationUri)
 
 {
   longlong *plVar1;
@@ -697,11 +696,11 @@ xbox::services::service_call_logger_protocol::process_service_call_tracking_acti
   String *pSVar12;
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar13;
   void *pvVar14;
-  bool bVar15;
-  ulonglong uVar16;
-  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar17;
-  IVectorView<Windows::Foundation::IWwwFormUrlDecoderEntry__> *pIVar18;
-  ulong64 uVar19;
+  bool isTracking;
+  ulonglong uVar15;
+  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar16;
+  IVectorView<Windows::Foundation::IWwwFormUrlDecoderEntry__> *pIVar17;
+  ulong64 uVar18;
   undefined1 auStack_1c8 [32];
   IVectorView<Windows::Foundation::IWwwFormUrlDecoderEntry__> *local_1a8;
   IVectorView<Windows::Foundation::IWwwFormUrlDecoderEntry__> *local_1a0;
@@ -734,7 +733,7 @@ xbox::services::service_call_logger_protocol::process_service_call_tracking_acti
   local_138 = 0xfffffffffffffffe;
   local_30 = __security_cookie ^ (ulonglong)auStack_1c8;
   local_190 = (IVectorView<Windows::Foundation::IWwwFormUrlDecoderEntry__> *)0x0;
-  iVar9 = (**(code **)(*(longlong *)param_1 + 0x78))(param_1,&local_190);
+  iVar9 = (**(code **)(*(longlong *)activationUri + 0x78))(activationUri,&local_190);
   pIVar5 = local_190;
   if (iVar9 < 0) {
                     /* WARNING: Subroutine does not return */
@@ -847,28 +846,28 @@ xbox::services::service_call_logger_protocol::process_service_call_tracking_acti
                     /* WARNING: Subroutine does not return */
         __abi_WinRTraiseException(iVar9);
       }
-      pIVar18 = (IVectorView<Windows::Foundation::IWwwFormUrlDecoderEntry__> *)0x0;
+      pIVar17 = (IVectorView<Windows::Foundation::IWwwFormUrlDecoderEntry__> *)0x0;
       if ((local_180 != 0) &&
-         (iVar9 = __Platform_WindowsDuplicateString(local_180,&local_150), pIVar18 = local_150,
+         (iVar9 = __Platform_WindowsDuplicateString(local_180,&local_150), pIVar17 = local_150,
          iVar9 < 0)) {
                     /* WARNING: Subroutine does not return */
         __abi_WinRTraiseException(iVar9);
       }
       __Platform_WindowsDeleteString(local_180);
-      local_1a8 = pIVar18;
-      pwVar10 = (wchar_t *)__Platform_WindowsGetStringRawBuffer(pIVar18,0);
+      local_1a8 = pIVar17;
+      pwVar10 = (wchar_t *)__Platform_WindowsGetStringRawBuffer(pIVar17,0);
       local_f0._16_8_ = 0;
       local_f0._24_8_ = 7;
       local_f0._0_2_ = 0;
-      uVar19 = 0xffffffffffffffff;
+      uVar18 = 0xffffffffffffffff;
       do {
-        uVar19 = uVar19 + 1;
-      } while (pwVar10[uVar19] != L'\0');
+        uVar18 = uVar18 + 1;
+      } while (pwVar10[uVar18] != L'\0');
       std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
-                (&local_f0,pwVar10,uVar19);
-      pbVar17 = &local_90;
+                (&local_f0,pwVar10,uVar18);
+      pbVar16 = &local_90;
       if (7 < (ulonglong)local_90._24_8_) {
-        pbVar17 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
+        pbVar16 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
                   CONCAT62(local_90._2_6_,local_90._0_2_);
       }
       pbVar13 = &local_f0;
@@ -876,38 +875,38 @@ xbox::services::service_call_logger_protocol::process_service_call_tracking_acti
         pbVar13 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
                   CONCAT62(local_f0._2_6_,local_f0._0_2_);
       }
-      iVar9 = _wcsicmp((wchar_t *)pbVar13,(wchar_t *)pbVar17);
+      iVar9 = _wcsicmp((wchar_t *)pbVar13,(wchar_t *)pbVar16);
       if (7 < (ulonglong)local_f0._24_8_) {
-        uVar16 = local_f0._24_8_ * 2 + 2;
+        uVar15 = local_f0._24_8_ * 2 + 2;
         pvVar3 = (void *)CONCAT62(local_f0._2_6_,local_f0._0_2_);
         pvVar14 = pvVar3;
-        if (0xfff < uVar16) {
-          uVar16 = local_f0._24_8_ * 2 + 0x29;
+        if (0xfff < uVar15) {
+          uVar15 = local_f0._24_8_ * 2 + 0x29;
           pvVar14 = *(void **)((longlong)pvVar3 + -8);
           if (0x1f < (ulonglong)((longlong)pvVar3 + (-8 - (longlong)pvVar14))) {
                     /* WARNING: Subroutine does not return */
             _invalid_parameter_noinfo_noreturn();
           }
         }
-        ::operator_delete(pvVar14,uVar16);
+        ::operator_delete(pvVar14,uVar15);
       }
       local_f0._16_8_ = 0;
       local_f0._24_8_ = 7;
       local_f0._0_2_ = 0;
-      __Platform_WindowsDeleteString(pIVar18);
+      __Platform_WindowsDeleteString(pIVar17);
       if (7 < (ulonglong)local_90._24_8_) {
-        uVar16 = local_90._24_8_ * 2 + 2;
+        uVar15 = local_90._24_8_ * 2 + 2;
         pvVar3 = (void *)CONCAT62(local_90._2_6_,local_90._0_2_);
         pvVar14 = pvVar3;
-        if (0xfff < uVar16) {
-          uVar16 = local_90._24_8_ * 2 + 0x29;
+        if (0xfff < uVar15) {
+          uVar15 = local_90._24_8_ * 2 + 0x29;
           pvVar14 = *(void **)((longlong)pvVar3 + -8);
           if (0x1f < (ulonglong)((longlong)pvVar3 + (-8 - (longlong)pvVar14))) {
                     /* WARNING: Subroutine does not return */
             _invalid_parameter_noinfo_noreturn();
           }
         }
-        ::operator_delete(pvVar14,uVar16);
+        ::operator_delete(pvVar14,uVar15);
       }
       if (iVar9 == 0) {
         local_70._16_8_ = 0;
@@ -921,28 +920,28 @@ xbox::services::service_call_logger_protocol::process_service_call_tracking_acti
                     /* WARNING: Subroutine does not return */
           __abi_WinRTraiseException(iVar9);
         }
-        pIVar18 = (IVectorView<Windows::Foundation::IWwwFormUrlDecoderEntry__> *)0x0;
+        pIVar17 = (IVectorView<Windows::Foundation::IWwwFormUrlDecoderEntry__> *)0x0;
         if ((local_1a8 != (IVectorView<Windows::Foundation::IWwwFormUrlDecoderEntry__> *)0x0) &&
-           (iVar9 = __Platform_WindowsDuplicateString(local_1a8,&local_1a0), pIVar18 = local_1a0,
+           (iVar9 = __Platform_WindowsDuplicateString(local_1a8,&local_1a0), pIVar17 = local_1a0,
            iVar9 < 0)) {
                     /* WARNING: Subroutine does not return */
           __abi_WinRTraiseException(iVar9);
         }
         __Platform_WindowsDeleteString(local_1a8);
-        local_120 = pIVar18;
-        pwVar10 = (wchar_t *)__Platform_WindowsGetStringRawBuffer(pIVar18,0);
+        local_120 = pIVar17;
+        pwVar10 = (wchar_t *)__Platform_WindowsGetStringRawBuffer(pIVar17,0);
         local_d0._16_8_ = 0;
         local_d0._24_8_ = 7;
         local_d0._0_2_ = 0;
-        uVar19 = 0xffffffffffffffff;
+        uVar18 = 0xffffffffffffffff;
         do {
-          uVar19 = uVar19 + 1;
-        } while (pwVar10[uVar19] != L'\0');
+          uVar18 = uVar18 + 1;
+        } while (pwVar10[uVar18] != L'\0');
         std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
-                  (&local_d0,pwVar10,uVar19);
-        pbVar17 = &local_70;
+                  (&local_d0,pwVar10,uVar18);
+        pbVar16 = &local_70;
         if (7 < (ulonglong)local_70._24_8_) {
-          pbVar17 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
+          pbVar16 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
                     CONCAT62(local_70._2_6_,local_70._0_2_);
         }
         pbVar13 = &local_d0;
@@ -950,38 +949,38 @@ xbox::services::service_call_logger_protocol::process_service_call_tracking_acti
           pbVar13 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
                     CONCAT62(local_d0._2_6_,local_d0._0_2_);
         }
-        iVar9 = _wcsicmp((wchar_t *)pbVar13,(wchar_t *)pbVar17);
+        iVar9 = _wcsicmp((wchar_t *)pbVar13,(wchar_t *)pbVar16);
         if (7 < (ulonglong)local_d0._24_8_) {
-          uVar16 = local_d0._24_8_ * 2 + 2;
+          uVar15 = local_d0._24_8_ * 2 + 2;
           pvVar3 = (void *)CONCAT62(local_d0._2_6_,local_d0._0_2_);
           pvVar14 = pvVar3;
-          if (0xfff < uVar16) {
-            uVar16 = local_d0._24_8_ * 2 + 0x29;
+          if (0xfff < uVar15) {
+            uVar15 = local_d0._24_8_ * 2 + 0x29;
             pvVar14 = *(void **)((longlong)pvVar3 + -8);
             if (0x1f < (ulonglong)((longlong)pvVar3 + (-8 - (longlong)pvVar14))) {
                     /* WARNING: Subroutine does not return */
               _invalid_parameter_noinfo_noreturn();
             }
           }
-          ::operator_delete(pvVar14,uVar16);
+          ::operator_delete(pvVar14,uVar15);
         }
         local_d0._16_8_ = 0;
         local_d0._24_8_ = 7;
         local_d0._0_2_ = 0;
-        __Platform_WindowsDeleteString(pIVar18);
+        __Platform_WindowsDeleteString(pIVar17);
         if (7 < (ulonglong)local_70._24_8_) {
-          uVar16 = local_70._24_8_ * 2 + 2;
+          uVar15 = local_70._24_8_ * 2 + 2;
           pvVar3 = (void *)CONCAT62(local_70._2_6_,local_70._0_2_);
           pvVar14 = pvVar3;
-          if (0xfff < uVar16) {
-            uVar16 = local_70._24_8_ * 2 + 0x29;
+          if (0xfff < uVar15) {
+            uVar15 = local_70._24_8_ * 2 + 0x29;
             pvVar14 = *(void **)((longlong)pvVar3 + -8);
             if (0x1f < (ulonglong)((longlong)pvVar3 + (-8 - (longlong)pvVar14))) {
                     /* WARNING: Subroutine does not return */
               _invalid_parameter_noinfo_noreturn();
             }
           }
-          ::operator_delete(pvVar14,uVar16);
+          ::operator_delete(pvVar14,uVar15);
         }
         if (iVar9 == 0) {
           psVar11 = service_call_logger::get_singleton_instance
@@ -1006,7 +1005,7 @@ xbox::services::service_call_logger_protocol::process_service_call_tracking_acti
               }
             }
           }
-          bVar15 = true;
+          isTracking = true;
         }
         else {
           local_50._16_8_ = 0;
@@ -1020,15 +1019,15 @@ xbox::services::service_call_logger_protocol::process_service_call_tracking_acti
           local_b0._16_8_ = 0;
           local_b0._24_8_ = 7;
           local_b0._0_2_ = 0;
-          uVar19 = 0xffffffffffffffff;
+          uVar18 = 0xffffffffffffffff;
           do {
-            uVar19 = uVar19 + 1;
-          } while (pwVar10[uVar19] != L'\0');
+            uVar18 = uVar18 + 1;
+          } while (pwVar10[uVar18] != L'\0');
           std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
-                    (&local_b0,pwVar10,uVar19);
-          pbVar17 = &local_50;
+                    (&local_b0,pwVar10,uVar18);
+          pbVar16 = &local_50;
           if (7 < (ulonglong)local_50._24_8_) {
-            pbVar17 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
+            pbVar16 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
                       CONCAT62(local_50._2_6_,local_50._0_2_);
           }
           pbVar13 = &local_b0;
@@ -1036,38 +1035,38 @@ xbox::services::service_call_logger_protocol::process_service_call_tracking_acti
             pbVar13 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
                       CONCAT62(local_b0._2_6_,local_b0._0_2_);
           }
-          iVar9 = _wcsicmp((wchar_t *)pbVar13,(wchar_t *)pbVar17);
+          iVar9 = _wcsicmp((wchar_t *)pbVar13,(wchar_t *)pbVar16);
           if (7 < (ulonglong)local_b0._24_8_) {
-            uVar16 = local_b0._24_8_ * 2 + 2;
+            uVar15 = local_b0._24_8_ * 2 + 2;
             pvVar3 = (void *)CONCAT62(local_b0._2_6_,local_b0._0_2_);
             pvVar14 = pvVar3;
-            if (0xfff < uVar16) {
-              uVar16 = local_b0._24_8_ * 2 + 0x29;
+            if (0xfff < uVar15) {
+              uVar15 = local_b0._24_8_ * 2 + 0x29;
               pvVar14 = *(void **)((longlong)pvVar3 + -8);
               if (0x1f < (ulonglong)((longlong)pvVar3 + (-8 - (longlong)pvVar14))) {
                     /* WARNING: Subroutine does not return */
                 _invalid_parameter_noinfo_noreturn();
               }
             }
-            ::operator_delete(pvVar14,uVar16);
+            ::operator_delete(pvVar14,uVar15);
           }
           local_b0._16_8_ = 0;
           local_b0._24_8_ = 7;
           local_b0._0_2_ = 0;
           __Platform_WindowsDeleteString(pSVar12);
           if (7 < (ulonglong)local_50._24_8_) {
-            uVar16 = local_50._24_8_ * 2 + 2;
+            uVar15 = local_50._24_8_ * 2 + 2;
             pvVar3 = (void *)CONCAT62(local_50._2_6_,local_50._0_2_);
             pvVar14 = pvVar3;
-            if (0xfff < uVar16) {
-              uVar16 = local_50._24_8_ * 2 + 0x29;
+            if (0xfff < uVar15) {
+              uVar15 = local_50._24_8_ * 2 + 0x29;
               pvVar14 = *(void **)((longlong)pvVar3 + -8);
               if (0x1f < (ulonglong)((longlong)pvVar3 + (-8 - (longlong)pvVar14))) {
                     /* WARNING: Subroutine does not return */
                 _invalid_parameter_noinfo_noreturn();
               }
             }
-            ::operator_delete(pvVar14,uVar16);
+            ::operator_delete(pvVar14,uVar15);
           }
           if (iVar9 != 0) goto LAB_1433cb244;
           psVar11 = service_call_logger::get_singleton_instance
@@ -1092,9 +1091,9 @@ xbox::services::service_call_logger_protocol::process_service_call_tracking_acti
               }
             }
           }
-          bVar15 = false;
+          isTracking = false;
         }
-        set_state_bread_crumb(this,bVar15);
+        set_state_bread_crumb(this,isTracking);
       }
 LAB_1433cb244:
       (**(code **)(*(longlong *)pIVar6 + 0x10))(pIVar6);
@@ -1123,23 +1122,23 @@ LAB_1433cb244:
 
 void __thiscall
 xbox::services::service_call_logger_protocol::set_state_bread_crumb
-          (service_call_logger_protocol *this,bool param_1)
+          (service_call_logger_protocol *this,bool isTracking)
 
 {
   undefined1 *puVar1;
   void *pvVar2;
   bool bVar3;
-  _iobuf *p_Var4;
-  locale *plVar5;
+  _iobuf *_File;
+  locale *_Loc;
   codecvt<char,char,_Mbstatet> *this_00;
-  undefined8 *puVar6;
-  shared_ptr<xbox::services::logger> *psVar7;
-  log_entry *plVar8;
-  basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar9;
-  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar10;
-  void *pvVar11;
-  ulong64 uVar12;
-  ulonglong uVar13;
+  undefined8 *puVar4;
+  shared_ptr<xbox::services::logger> *psVar5;
+  log_entry *logEntry;
+  basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar6;
+  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar7;
+  void *pvVar8;
+  ulong64 uVar9;
+  ulonglong size;
   undefined1 auStack_328 [32];
   undefined4 local_308;
   undefined1 local_300 [16];
@@ -1173,13 +1172,13 @@ xbox::services::service_call_logger_protocol::set_state_bread_crumb
   local_1a0._0_2_ = 0;
   std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
             (&local_1a0,L"d:\\callHistoryJson.tmp",0x16);
-  pbVar10 = &local_1a0;
+  pbVar7 = &local_1a0;
   if (7 < (ulonglong)local_1a0._24_8_) {
-    pbVar10 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
-              CONCAT62(local_1a0._2_6_,local_1a0._0_2_);
+    pbVar7 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
+             CONCAT62(local_1a0._2_6_,local_1a0._0_2_);
   }
-  DeleteFileW((LPCWSTR)pbVar10);
-  if (param_1) {
+  DeleteFileW((LPCWSTR)pbVar7);
+  if (isTracking) {
     local_2b8 = (undefined1  [8])&std::basic_ofstream<char,std::char_traits<char>_>::_vbtable_;
     std::basic_ios<char,std::char_traits<char>_>::basic_ios<char,std::char_traits<char>_>
               (&local_210);
@@ -1204,24 +1203,24 @@ xbox::services::service_call_logger_protocol::set_state_bread_crumb
     local_23c = `protected:_void___cdecl_std::basic_filebuf<char,std::char_traits<char>_>::_Init(_iobuf*___ptr64,std::basic_filebuf<char,struct_std::char_traits<char>_>::_Initfl)___ptr64'
                 ::__l2::_Stinit;
     local_248 = (codecvt<char,char,_Mbstatet> *)0x0;
-    pbVar10 = &local_1a0;
+    pbVar7 = &local_1a0;
     if (7 < (ulonglong)local_1a0._24_8_) {
-      pbVar10 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
-                CONCAT62(local_1a0._2_6_,local_1a0._0_2_);
+      pbVar7 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
+               CONCAT62(local_1a0._2_6_,local_1a0._0_2_);
     }
-    p_Var4 = std::_Fiopen((wchar_t *)pbVar10,10,0x40);
-    if (p_Var4 == (_iobuf *)0x0) {
+    _File = std::_Fiopen((wchar_t *)pbVar7,10,0x40);
+    if (_File == (_iobuf *)0x0) {
       std::basic_ios<char,std::char_traits<char>_>::setstate
                 ((basic_ios<char,std::char_traits<char>_> *)
                  (local_2b8 + *(int *)((longlong)local_2b8 + 4)),2,false);
     }
     else {
       std::basic_filebuf<char,std::char_traits<char>_>::_Init
-                ((basic_filebuf<char,std::char_traits<char>_> *)local_2b0,(_iobuf *)p_Var4,_Openfl);
-      plVar5 = std::basic_streambuf<char,std::char_traits<char>_>::getloc
-                         ((basic_streambuf<char,std::char_traits<char>_> *)local_2b0,
-                          (locale *)local_300);
-      this_00 = std::use_facet<std::codecvt<char,char,_Mbstatet>_>(plVar5);
+                ((basic_filebuf<char,std::char_traits<char>_> *)local_2b0,(_iobuf *)_File,_Openfl);
+      _Loc = std::basic_streambuf<char,std::char_traits<char>_>::getloc
+                       ((basic_streambuf<char,std::char_traits<char>_> *)local_2b0,
+                        (locale *)local_300);
+      this_00 = std::use_facet<std::codecvt<char,char,_Mbstatet>_>(_Loc);
       bVar3 = std::codecvt_base::always_noconv((codecvt_base *)this_00);
       if (bVar3) {
         local_248 = (codecvt<char,char,_Mbstatet> *)0x0;
@@ -1232,9 +1231,9 @@ xbox::services::service_call_logger_protocol::set_state_bread_crumb
                   ((basic_streambuf<char,std::char_traits<char>_> *)local_2b0);
       }
       if ((_Locimp *)local_300._8_8_ != (_Locimp *)0x0) {
-        puVar6 = (undefined8 *)(**(code **)(*(longlong *)local_300._8_8_ + 0x10))();
-        if (puVar6 != (undefined8 *)0x0) {
-          (**(code **)*puVar6)(puVar6);
+        puVar4 = (undefined8 *)(**(code **)(*(longlong *)local_300._8_8_ + 0x10))();
+        if (puVar4 != (undefined8 *)0x0) {
+          (**(code **)*puVar4)(puVar4);
         }
       }
       std::basic_ios<char,std::char_traits<char>_>::clear
@@ -1242,71 +1241,71 @@ xbox::services::service_call_logger_protocol::set_state_bread_crumb
                  (local_2b8 + *(int *)((longlong)local_2b8 + 4)),0,false);
     }
     if (local_230 == (_iobuf *)0x0) {
-      psVar7 = logger::get_logger();
-      if (*(longlong *)psVar7 != 0) {
+      psVar5 = logger::get_logger();
+      if (*(longlong *)psVar5 != 0) {
         local_2e0._16_8_ = 0;
         local_2e0._24_8_ = 0xf;
         local_2e0._0_1_ = 0;
         std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::assign(&local_2e0,"");
-        plVar8 = log_entry::log_entry(&local_138,error,&local_2e0);
+        logEntry = log_entry::log_entry(&local_138,error,&local_2e0);
         local_2f0 = 0;
         local_2e8 = 0xf;
         local_300._0_8_ = local_300._0_8_ & 0xffffffffffffff00;
         std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::assign
                   ((basic_string<char,std::char_traits<char>,std::allocator<char>_> *)local_300,
                    "WriteFile failed: ");
-        pbVar9 = utility::conversions::to_utf8string(&local_180,local_300);
-        puVar1 = &pbVar9->field_0x10;
-        if (0xf < *(ulonglong *)&pbVar9->field_0x18) {
-          pbVar9 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)pbVar9;
+        pbVar6 = utility::conversions::to_utf8string(&local_180,local_300);
+        puVar1 = &pbVar6->field_0x10;
+        if (0xf < *(ulonglong *)&pbVar6->field_0x18) {
+          pbVar6 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)pbVar6;
         }
         std::_Insert_string<char,std::char_traits<char>,unsigned___int64>
-                  ((basic_ostream<char,std::char_traits<char>_> *)&(plVar8->m_message).field_0x10,
-                   (char *)pbVar9,*(ulong64 *)puVar1);
+                  ((basic_ostream<char,std::char_traits<char>_> *)&(logEntry->m_message).field_0x10,
+                   (char *)pbVar6,*(ulong64 *)puVar1);
         if (0xf < uStack_168) {
-          uVar12 = uStack_168 + 1;
+          uVar9 = uStack_168 + 1;
           pvVar2 = (void *)CONCAT71(uStack_17f,local_180);
-          pvVar11 = pvVar2;
-          if (0xfff < uVar12) {
-            uVar12 = uStack_168 + 0x28;
-            pvVar11 = *(void **)((longlong)pvVar2 + -8);
-            if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar11))) {
+          pvVar8 = pvVar2;
+          if (0xfff < uVar9) {
+            uVar9 = uStack_168 + 0x28;
+            pvVar8 = *(void **)((longlong)pvVar2 + -8);
+            if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar8))) {
                     /* WARNING: Subroutine does not return */
               _invalid_parameter_noinfo_noreturn();
             }
           }
-          ::operator_delete(pvVar11,uVar12);
+          ::operator_delete(pvVar8,uVar9);
         }
         local_170 = 0;
         uStack_168 = 0xf;
         local_180 = 0;
-        pbVar9 = utility::conversions::to_utf8string(&local_160,&local_1a0);
-        puVar1 = &pbVar9->field_0x10;
-        if (0xf < *(ulonglong *)&pbVar9->field_0x18) {
-          pbVar9 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)pbVar9;
+        pbVar6 = utility::conversions::to_utf8string(&local_160,&local_1a0);
+        puVar1 = &pbVar6->field_0x10;
+        if (0xf < *(ulonglong *)&pbVar6->field_0x18) {
+          pbVar6 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)pbVar6;
         }
         std::_Insert_string<char,std::char_traits<char>,unsigned___int64>
-                  ((basic_ostream<char,std::char_traits<char>_> *)&(plVar8->m_message).field_0x10,
-                   (char *)pbVar9,*(ulong64 *)puVar1);
+                  ((basic_ostream<char,std::char_traits<char>_> *)&(logEntry->m_message).field_0x10,
+                   (char *)pbVar6,*(ulong64 *)puVar1);
         if (0xf < (ulonglong)local_160._24_8_) {
-          uVar12 = local_160._24_8_ + 1;
+          uVar9 = local_160._24_8_ + 1;
           pvVar2 = (void *)CONCAT71(local_160._1_7_,local_160._0_1_);
-          pvVar11 = pvVar2;
-          if (0xfff < uVar12) {
-            uVar12 = local_160._24_8_ + 0x28;
-            pvVar11 = *(void **)((longlong)pvVar2 + -8);
-            if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar11))) {
+          pvVar8 = pvVar2;
+          if (0xfff < uVar9) {
+            uVar9 = local_160._24_8_ + 0x28;
+            pvVar8 = *(void **)((longlong)pvVar2 + -8);
+            if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar8))) {
                     /* WARNING: Subroutine does not return */
               _invalid_parameter_noinfo_noreturn();
             }
           }
-          ::operator_delete(pvVar11,uVar12);
+          ::operator_delete(pvVar8,uVar9);
         }
         local_160._16_8_ = 0;
         local_160._24_8_ = 0xf;
         local_160._0_1_ = 0;
-        psVar7 = logger::get_logger();
-        logger::operator+=(*(logger **)psVar7,plVar8);
+        psVar5 = logger::get_logger();
+        logger::operator+=(*(logger **)psVar5,logEntry);
         log_entry::~log_entry(&local_138);
       }
     }
@@ -1322,18 +1321,18 @@ xbox::services::service_call_logger_protocol::set_state_bread_crumb
               (&local_210);
   }
   if (7 < (ulonglong)local_1a0._24_8_) {
-    uVar13 = local_1a0._24_8_ * 2 + 2;
+    size = local_1a0._24_8_ * 2 + 2;
     pvVar2 = (void *)CONCAT62(local_1a0._2_6_,local_1a0._0_2_);
-    pvVar11 = pvVar2;
-    if (0xfff < uVar13) {
-      uVar13 = local_1a0._24_8_ * 2 + 0x29;
-      pvVar11 = *(void **)((longlong)pvVar2 + -8);
-      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar11))) {
+    pvVar8 = pvVar2;
+    if (0xfff < size) {
+      size = local_1a0._24_8_ * 2 + 0x29;
+      pvVar8 = *(void **)((longlong)pvVar2 + -8);
+      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar8))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar11,uVar13);
+    ::operator_delete(pvVar8,size);
   }
   return;
 }
@@ -1348,23 +1347,23 @@ std::_Ref_count<xbox::services::service_call_logger_protocol>::_Destroy
 {
   int *piVar1;
   int iVar2;
-  service_call_logger_protocol *psVar3;
-  longlong *plVar4;
+  service_call_logger_protocol *ptr;
+  longlong *plVar3;
   
-  psVar3 = this->_Ptr;
-  if (psVar3 != (service_call_logger_protocol *)0x0) {
-    plVar4 = (longlong *)psVar3->_padding_;
-    if (plVar4 != (longlong *)0x0) {
+  ptr = this->_Ptr;
+  if (ptr != (service_call_logger_protocol *)0x0) {
+    plVar3 = (longlong *)ptr->_padding_;
+    if (plVar3 != (longlong *)0x0) {
       LOCK();
-      piVar1 = (int *)((longlong)plVar4 + 0xc);
+      piVar1 = (int *)((longlong)plVar3 + 0xc);
       iVar2 = *piVar1;
       *piVar1 = *piVar1 + -1;
       UNLOCK();
       if (iVar2 == 1) {
-        (**(code **)(*plVar4 + 8))();
+        (**(code **)(*plVar3 + 8))();
       }
     }
-    ::operator_delete(psVar3,0x18);
+    ::operator_delete(ptr,0x18);
     return;
   }
   return;
@@ -1377,10 +1376,10 @@ void __thiscall
 Platform::Details::
 __abi_FunctorCapture<<lambda_1f51c14025d124511eddf5fae4dd6bb8>,void,Windows::ApplicationModel::Core::CoreApplicationView_^,Windows::ApplicationModel::Activation::IActivatedEventArgs_^>
 ::Invoke(__abi_FunctorCapture<<lambda_1f51c14025d124511eddf5fae4dd6bb8>,void,Windows::ApplicationModel::Core::CoreApplicationView__,Windows::ApplicationModel::Activation::IActivatedEventArgs__>
-         *this,CoreApplicationView *param_1,IActivatedEventArgs *param_2)
+         *this,CoreApplicationView *<__args_0>,IActivatedEventArgs *<__args_1>)
 
 {
-  <lambda_1f51c14025d124511eddf5fae4dd6bb8>::operator()(&this->functor,param_1,param_2);
+  <lambda_1f51c14025d124511eddf5fae4dd6bb8>::operator()(&this->functor,<__args_0>,<__args_1>);
   return;
 }
 
@@ -1407,8 +1406,8 @@ std::_Ref_count<xbox::services::service_call_logger_protocol>::_Delete_this
 void __cdecl
 std::
 _Enable_shared_from_this<xbox::services::service_call_logger_protocol,xbox::services::service_call_logger_protocol>
-          (shared_ptr<xbox::services::service_call_logger_protocol> *param_1,
-          service_call_logger_protocol *param_2)
+          (shared_ptr<xbox::services::service_call_logger_protocol> *_This,
+          service_call_logger_protocol *_Ptr)
 
 {
   int *piVar1;
@@ -1417,24 +1416,24 @@ _Enable_shared_from_this<xbox::services::service_call_logger_protocol,xbox::serv
   longlong lVar4;
   longlong *plVar5;
   
-  if ((param_2 != (service_call_logger_protocol *)0x0) &&
-     ((param_2->_padding_ == 0 || (*(int *)(param_2->_padding_ + 8) == 0)))) {
+  if ((_Ptr != (service_call_logger_protocol *)0x0) &&
+     ((_Ptr->_padding_ == 0 || (*(int *)(_Ptr->_padding_ + 8) == 0)))) {
     plVar5 = (longlong *)0x0;
-    if (*(longlong *)&param_1->field_0x8 != 0) {
+    if (*(longlong *)&_This->field_0x8 != 0) {
       LOCK();
-      piVar1 = (int *)(*(longlong *)&param_1->field_0x8 + 8);
+      piVar1 = (int *)(*(longlong *)&_This->field_0x8 + 8);
       *piVar1 = *piVar1 + 1;
       UNLOCK();
-      plVar5 = *(longlong **)&param_1->field_0x8;
+      plVar5 = *(longlong **)&_This->field_0x8;
       if (plVar5 != (longlong *)0x0) {
         LOCK();
         *(int *)((longlong)plVar5 + 0xc) = *(int *)((longlong)plVar5 + 0xc) + 1;
         UNLOCK();
       }
     }
-    param_2->_padding_ = (longlong)param_2;
-    plVar3 = (longlong *)param_2->_padding_;
-    param_2->_padding_ = (longlong)plVar5;
+    _Ptr->_padding_ = (longlong)_Ptr;
+    plVar3 = (longlong *)_Ptr->_padding_;
+    _Ptr->_padding_ = (longlong)plVar5;
     if (plVar3 != (longlong *)0x0) {
       LOCK();
       piVar1 = (int *)((longlong)plVar3 + 0xc);
@@ -1474,7 +1473,7 @@ void __thiscall
 std::shared_ptr<xbox::services::service_call_logger_protocol>::
 _Setp<xbox::services::service_call_logger_protocol>
           (shared_ptr<xbox::services::service_call_logger_protocol> *this,
-          service_call_logger_protocol *param_1,integral_constant<bool,0> param_2)
+          service_call_logger_protocol *_Px,integral_constant<bool,0> __formal)
 
 {
   int *piVar1;
@@ -1489,12 +1488,12 @@ _Setp<xbox::services::service_call_logger_protocol>
     *(undefined4 *)(puVar5 + 1) = 1;
     *(undefined4 *)((longlong)puVar5 + 0xc) = 1;
     *puVar5 = _Ref_count<xbox::services::service_call_logger_protocol>::vftable;
-    puVar5[2] = param_1;
+    puVar5[2] = _Px;
   }
-  *(service_call_logger_protocol **)this = param_1;
+  *(service_call_logger_protocol **)this = _Px;
   *(undefined8 **)&this->field_0x8 = puVar5;
-  if ((param_1 != (service_call_logger_protocol *)0x0) &&
-     ((param_1->_padding_ == 0 || (*(int *)(param_1->_padding_ + 8) == 0)))) {
+  if ((_Px != (service_call_logger_protocol *)0x0) &&
+     ((_Px->_padding_ == 0 || (*(int *)(_Px->_padding_ + 8) == 0)))) {
     plVar6 = (longlong *)0x0;
     if (puVar5 != (undefined8 *)0x0) {
       LOCK();
@@ -1507,9 +1506,9 @@ _Setp<xbox::services::service_call_logger_protocol>
         UNLOCK();
       }
     }
-    param_1->_padding_ = (longlong)param_1;
-    plVar3 = (longlong *)param_1->_padding_;
-    param_1->_padding_ = (longlong)plVar6;
+    _Px->_padding_ = (longlong)_Px;
+    plVar3 = (longlong *)_Px->_padding_;
+    _Px->_padding_ = (longlong)plVar6;
     if (plVar3 != (longlong *)0x0) {
       LOCK();
       piVar1 = (int *)((longlong)plVar3 + 0xc);
@@ -1563,10 +1562,10 @@ void `std::shared_ptr<xbox::services::service_call_logger_protocol>::
 
 bool __cdecl
 std::operator==<xbox::services::service_call_logger_protocol>
-          (shared_ptr<xbox::services::service_call_logger_protocol> *param_1,void *param_2)
+          (shared_ptr<xbox::services::service_call_logger_protocol> *_Left,void *__formal)
 
 {
-  return *(longlong *)param_1 == 0;
+  return *(longlong *)_Left == 0;
 }
 
 
@@ -1609,19 +1608,19 @@ Windows::Foundation::Collections::end<Windows::Foundation::IWwwFormUrlDecoderEnt
           IVectorView<Windows::Foundation::IWwwFormUrlDecoderEntry__> *param_1)
 
 {
-  int iVar1;
+  int __hrArg;
   undefined8 in_R8;
   undefined8 in_R9;
   uint local_res10 [2];
-  undefined8 uVar2;
+  undefined8 uVar1;
   
-  uVar2 = 0xfffffffffffffffe;
+  uVar1 = 0xfffffffffffffffe;
   if (param_1 != (IVectorView<Windows::Foundation::IWwwFormUrlDecoderEntry__> *)0x0) {
     (**(code **)(*(longlong *)param_1 + 8))(param_1);
   }
-  iVar1 = (**(code **)(*(longlong *)param_1 + 0x38))
-                    (param_1,local_res10,in_R8,in_R9,uVar2,param_1,0);
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)param_1 + 0x38))
+                      (param_1,local_res10,in_R8,in_R9,uVar1,param_1,0);
+  if (-1 < __hrArg) {
     (**(code **)(*(longlong *)param_1 + 8))(param_1);
     __return_storage_ptr__->m_v = param_1;
     __return_storage_ptr__->m_i = (ulonglong)local_res10[0];
@@ -1629,7 +1628,7 @@ Windows::Foundation::Collections::end<Windows::Foundation::IWwwFormUrlDecoderEnt
     return __return_storage_ptr__;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -1643,8 +1642,8 @@ TypedEventHandler<Windows::ApplicationModel::Core::CoreApplicationView_^,Windows
 ::
 TypedEventHandler<Windows::ApplicationModel::Core::CoreApplicationView__,Windows::ApplicationModel::Activation::IActivatedEventArgs__><<lambda_1f51c14025d124511eddf5fae4dd6bb8>_>
           (TypedEventHandler<Windows::ApplicationModel::Core::CoreApplicationView__,Windows::ApplicationModel::Activation::IActivatedEventArgs__>
-           *this,<lambda_1f51c14025d124511eddf5fae4dd6bb8> *param_1,CallbackContext param_2,
-          bool param_3)
+           *this,<lambda_1f51c14025d124511eddf5fae4dd6bb8> *__param0,CallbackContext __param_context
+          ,bool __formal)
 
 {
   __abi_CapturePtr *p_Var1;
@@ -1667,23 +1666,24 @@ TypedEventHandler<Windows::ApplicationModel::Core::CoreApplicationView__,Windows
        (longlong)
        TypedEventHandler<Windows::ApplicationModel::Core::CoreApplicationView_^___ptr64,Windows::ApplicationModel::Activation::IActivatedEventArgs_^___ptr64>
        ::vftable;
-  (this->__abi_reference_count).__pUnkMarshal = (__abi_IUnknown *)((ulonglong)(param_2 != Any) - 1);
+  (this->__abi_reference_count).__pUnkMarshal =
+       (__abi_IUnknown *)((ulonglong)(__param_context != Any) - 1);
   if (__abi_module != (__abi_Module *)0x0) {
     (**(code **)*__abi_module)();
   }
   p_Var1 = &this->__capture;
   (this->__capture).ptr = (__abi_CaptureBase *)p_Var1;
   if (p_Var1 != (__abi_CapturePtr *)0x0) {
-    lVar4 = *(longlong *)&(param_1->thisWeakPtr).field_0x8;
+    lVar4 = *(longlong *)&(__param0->thisWeakPtr).field_0x8;
     plVar6 = (longlong *)0x0;
     if (lVar4 != 0) {
       LOCK();
       piVar2 = (int *)(lVar4 + 0xc);
       *piVar2 = *piVar2 + 1;
       UNLOCK();
-      plVar6 = *(longlong **)&(param_1->thisWeakPtr).field_0x8;
+      plVar6 = *(longlong **)&(__param0->thisWeakPtr).field_0x8;
     }
-    pcVar5 = *(char **)&param_1->thisWeakPtr;
+    pcVar5 = *(char **)&__param0->thisWeakPtr;
     p_Var1->smallCapture[0] =
          (char *)Platform::Details::
                  __abi_FunctorCapture<<lambda_1f51c14025d124511eddf5fae4dd6bb8>,void,Windows::ApplicationModel::Core::CoreApplicationView_^___ptr64,Windows::ApplicationModel::Activation::IActivatedEventArgs_^___ptr64>
@@ -1709,7 +1709,7 @@ TypedEventHandler<Windows::ApplicationModel::Core::CoreApplicationView__,Windows
     }
   }
   (this->__capture).ptr = (__abi_CaptureBase *)p_Var1;
-  plVar6 = *(longlong **)&(param_1->thisWeakPtr).field_0x8;
+  plVar6 = *(longlong **)&(__param0->thisWeakPtr).field_0x8;
   if (plVar6 != (longlong *)0x0) {
     LOCK();
     piVar2 = (int *)((longlong)plVar6 + 0xc);
@@ -1849,8 +1849,8 @@ CoreApplicationView * __cdecl Windows::ApplicationModel::Core::CoreApplication::
 
 {
   CoreApplicationView *pCVar1;
-  long lVar2;
-  int iVar3;
+  long __hrArg;
+  int __hrArg_00;
   CoreApplicationView *local_res8;
   longlong *local_res10;
   Guid local_20;
@@ -1867,16 +1867,16 @@ CoreApplicationView * __cdecl Windows::ApplicationModel::Core::CoreApplication::
   local_20.__j = '^';
   local_20.__k = 0xd1;
   local_res10 = (longlong *)0x0;
-  lVar2 = __winRT::__getActivationFactoryByPCWSTR
-                    (L"Windows.ApplicationModel.Core.CoreApplication",&local_20,&local_res10);
-  if (lVar2 < 0) {
+  __hrArg = __winRT::__getActivationFactoryByPCWSTR
+                      (L"Windows.ApplicationModel.Core.CoreApplication",&local_20,&local_res10);
+  if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(lVar2);
+    __abi_WinRTraiseException(__hrArg);
   }
   local_res8 = (CoreApplicationView *)0x0;
-  iVar3 = (**(code **)(*local_res10 + 0x60))(local_res10,&local_res8);
+  __hrArg_00 = (**(code **)(*local_res10 + 0x60))(local_res10,&local_res8);
   pCVar1 = local_res8;
-  if (-1 < iVar3) {
+  if (-1 < __hrArg_00) {
     if (local_res8 != (CoreApplicationView *)0x0) {
       (**(code **)(*(longlong *)local_res8 + 8))();
     }
@@ -1890,7 +1890,7 @@ CoreApplicationView * __cdecl Windows::ApplicationModel::Core::CoreApplication::
     return pCVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar3);
+  __abi_WinRTraiseException(__hrArg_00);
 }
 
 
@@ -1901,15 +1901,15 @@ Windows::ApplicationModel::Core::ICoreApplication::GetCurrentView(ICoreApplicati
 
 {
   CoreApplicationView *pCVar1;
-  int iVar2;
+  int __hrArg;
   undefined8 in_R8;
   undefined8 in_R9;
   CoreApplicationView *local_res8 [4];
   
   local_res8[0] = (CoreApplicationView *)0x0;
-  iVar2 = (**(code **)((longlong)*this + 0x60))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
+  __hrArg = (**(code **)((longlong)*this + 0x60))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
   pCVar1 = local_res8[0];
-  if (-1 < iVar2) {
+  if (-1 < __hrArg) {
     if (local_res8[0] != (CoreApplicationView *)0x0) {
       (**(code **)(*(longlong *)local_res8[0] + 8))();
     }
@@ -1919,7 +1919,7 @@ Windows::ApplicationModel::Core::ICoreApplication::GetCurrentView(ICoreApplicati
     return pCVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 

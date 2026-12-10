@@ -4,11 +4,11 @@
 // global s_usedDevmap 14a2ab5c1 HighGlobal bool (1)
 // global s_usedAlwaysLoadedUIMap 14a2ab5c2 HighGlobal bool (1)
 
-void __cdecl DB_DevFastBoot_SetUsedDevmap(bool param_1)
+void __cdecl DB_DevFastBoot_SetUsedDevmap(bool isAlwaysLoadedUIMap)
 
 {
   s_usedDevmap = true;
-  s_usedAlwaysLoadedUIMap = param_1;
+  s_usedAlwaysLoadedUIMap = isAlwaysLoadedUIMap;
   return;
 }
 
@@ -57,15 +57,15 @@ bool __cdecl DB_DevFastBoot_DevmapBootSkipUI(void)
 FastBootMode __cdecl DB_DevFastBoot_BootTimeCheck(void)
 
 {
-  dvar_t *pdVar1;
+  dvar_t *dvar;
   
   if ((!s_devFastBootDisabled) && (s_usedDevmap)) {
-    pdVar1 = Dvar_FindVarByName("PRPKNRLS");
-    if (pdVar1 == (dvar_t *)0x0) {
+    dvar = Dvar_FindVarByName("PRPKNRLS");
+    if (dvar == (dvar_t *)0x0) {
       return FASTBOOT_NONE;
     }
-    Dvar_CheckFrontendServerThread(pdVar1);
-    return (pdVar1->current).unsignedInt;
+    Dvar_CheckFrontendServerThread(dvar);
+    return (dvar->current).unsignedInt;
   }
   return FASTBOOT_NONE;
 }
@@ -76,14 +76,14 @@ FastBootMode __cdecl DB_DevFastBoot_BootTimeCheck(void)
 FastBootMode __cdecl DB_DevFastBoot_IsDVarEnabled(void)
 
 {
-  dvar_t *pdVar1;
+  dvar_t *dvar;
   
-  pdVar1 = Dvar_FindVarByName("PRPKNRLS");
-  if (pdVar1 == (dvar_t *)0x0) {
+  dvar = Dvar_FindVarByName("PRPKNRLS");
+  if (dvar == (dvar_t *)0x0) {
     return FASTBOOT_NONE;
   }
-  Dvar_CheckFrontendServerThread(pdVar1);
-  return (pdVar1->current).unsignedInt;
+  Dvar_CheckFrontendServerThread(dvar);
+  return (dvar->current).unsignedInt;
 }
 
 

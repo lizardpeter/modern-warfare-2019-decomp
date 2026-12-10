@@ -2,7 +2,7 @@
 
 // 143531440  silk_NLSF2A_find_poly  (<external>/trees/iw8/code_source/external/opus/1.3/silk/nlsf2a.c:49)
 
-void __cdecl silk_NLSF2A_find_poly(int *param_1,int *param_2,int param_3)
+void __cdecl silk_NLSF2A_find_poly(int *out,int *cLSF,int dd)
 
 {
   int iVar1;
@@ -11,22 +11,21 @@ void __cdecl silk_NLSF2A_find_poly(int *param_1,int *param_2,int param_3)
   longlong lVar4;
   int *piVar5;
   
-  *param_1 = 0x10000;
-  param_1[1] = -*param_2;
-  if (1 < param_3) {
-    piVar5 = param_1 + 2;
-    uVar2 = (ulonglong)(param_3 - 1);
+  *out = 0x10000;
+  out[1] = -*cLSF;
+  if (1 < dd) {
+    piVar5 = out + 2;
+    uVar2 = (ulonglong)(dd - 1);
     lVar4 = 1;
     do {
-      iVar1 = param_2[lVar4 * 2];
+      iVar1 = cLSF[lVar4 * 2];
       *piVar5 = piVar5[-2] * 2 - (int)(((longlong)piVar5[-1] * (longlong)iVar1 >> 0xf) + 1 >> 1);
       for (lVar3 = lVar4; 1 < lVar3; lVar3 = lVar3 + -1) {
-        param_1[lVar3] =
-             param_1[lVar3] +
-             (param_1[lVar3 + -2] -
-             (int)(((longlong)param_1[lVar3 + -1] * (longlong)iVar1 >> 0xf) + 1 >> 1));
+        out[lVar3] = out[lVar3] +
+                     (out[lVar3 + -2] -
+                     (int)(((longlong)out[lVar3 + -1] * (longlong)iVar1 >> 0xf) + 1 >> 1));
       }
-      param_1[1] = param_1[1] - iVar1;
+      out[1] = out[1] - iVar1;
       lVar4 = lVar4 + 1;
       piVar5 = piVar5 + 1;
       uVar2 = uVar2 - 1;
@@ -44,7 +43,7 @@ void __cdecl silk_NLSF2A_find_poly(int *param_1,int *param_2,int param_3)
 /* WARNING: Type propagation algorithm not settling */
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 
-void __cdecl silk_NLSF2A(short *param_1,short *param_2,int param_3,int param_4)
+void __cdecl silk_NLSF2A(short *a_Q12,short *NLSF,int d,int arch)
 
 {
   byte *pbVar1;
@@ -71,15 +70,15 @@ void __cdecl silk_NLSF2A(short *param_1,short *param_2,int param_3,int param_4)
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_148;
-  lVar11 = (longlong)param_3;
+  lVar11 = (longlong)d;
   puVar15 = "";
-  if (param_3 == 0x10) {
+  if (d == 0x10) {
     puVar15 = "";
   }
-  if (0 < param_3) {
+  if (0 < d) {
     lVar13 = 0;
     do {
-      psVar7 = param_2 + lVar13;
+      psVar7 = NLSF + lVar13;
       iVar6 = (int)*psVar7 >> 8;
       pbVar1 = puVar15 + lVar13;
       lVar13 = lVar13 + 1;
@@ -89,7 +88,7 @@ void __cdecl silk_NLSF2A(short *param_1,short *param_2,int param_3,int param_4)
             + silk_LSFCosTab_FIX_Q12[iVar6] * 0x100 >> 3) + 1 >> 1;
     } while (lVar13 < lVar11);
   }
-  iVar6 = param_3 >> 1;
+  iVar6 = d >> 1;
   silk_NLSF2A_find_poly(local_b8,local_118,iVar6);
   silk_NLSF2A_find_poly(local_80,(int *)((longlong)local_118 + 4),iVar6);
   lVar13 = (longlong)iVar6;
@@ -106,20 +105,20 @@ void __cdecl silk_NLSF2A(short *param_1,short *param_2,int param_3,int param_4)
       piVar14 = piVar14 + -1;
     } while (lVar13 != 0);
   }
-  silk_LPC_fit(param_1,local_118,0xc,0x11,param_3);
-  iVar8 = silk_LPC_inverse_pred_gain_c(param_1,param_3);
+  silk_LPC_fit(a_Q12,local_118,0xc,0x11,d);
+  iVar8 = silk_LPC_inverse_pred_gain_c(a_Q12,d);
   for (iVar6 = 0; (iVar8 == 0 && (iVar6 < 0x10)); iVar6 = iVar6 + 1) {
-    silk_bwexpander_32(local_118,param_3,0x10000 - (2 << ((byte)iVar6 & 0x1f)));
+    silk_bwexpander_32(local_118,d,0x10000 - (2 << ((byte)iVar6 & 0x1f)));
     lVar13 = 0;
-    if (((0 < param_3) && (0xf < (uint)param_3)) &&
-       (((short *)((longlong)local_118 + (longlong)(param_3 + -1) * 4) < param_1 ||
-        (param_1 + (param_3 + -1) < local_118)))) {
-      uVar9 = param_3 & 0x8000000f;
+    if (((0 < d) && (0xf < (uint)d)) &&
+       (((short *)((longlong)local_118 + (longlong)(d + -1) * 4) < a_Q12 ||
+        (a_Q12 + (d + -1) < local_118)))) {
+      uVar9 = d & 0x8000000f;
       if ((int)uVar9 < 0) {
         uVar9 = (uVar9 - 1 | 0xfffffff0) + 1;
       }
       pauVar10 = (undefined1 (*) [16])local_f8;
-      psVar7 = param_1 + 8;
+      psVar7 = a_Q12 + 8;
       do {
         auVar4 = vpsrad_avx(pauVar10[-2],ZEXT416(4));
         auVar2 = pauVar10[-1];
@@ -159,13 +158,13 @@ void __cdecl silk_NLSF2A(short *param_1,short *param_2,int param_3,int param_4)
         pauVar10 = pauVar10 + 4;
         *(longlong *)(psVar7 + 4) = auVar2._0_8_;
         psVar7 = psVar7 + 0x10;
-      } while (lVar13 < (int)(param_3 - uVar9));
+      } while (lVar13 < (int)(d - uVar9));
     }
     for (; lVar13 < lVar11; lVar13 = lVar13 + 1) {
                     /* WARNING: Read-only address (ram,0x00014468a940) is written */
-      param_1[lVar13] = (short)((*(int *)((longlong)local_118 + lVar13 * 4) >> 4) + 1 >> 1);
+      a_Q12[lVar13] = (short)((*(int *)((longlong)local_118 + lVar13 * 4) >> 4) + 1 >> 1);
     }
-    iVar8 = silk_LPC_inverse_pred_gain_c(param_1,param_3);
+    iVar8 = silk_LPC_inverse_pred_gain_c(a_Q12,d);
                     /* WARNING: Read-only address (ram,0x00014468a940) is written */
   }
   return;

@@ -19,7 +19,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl CL_ParseMP_ShowNet(msg_t *param_1,char *param_2)
+void __cdecl CL_ParseMP_ShowNet(msg_t *msg,char *s)
 
 {
   dvar_t *pdVar1;
@@ -53,7 +53,7 @@ void __cdecl CL_ParseMP_ShowNet(msg_t *param_1,char *param_2)
 
 bool __cdecl
 CL_ParseMP_GetPredictedPlayerInformationForCommandTime
-          (ClActiveClientMP *param_1,int param_2,playerState_s *param_3)
+          (ClActiveClientMP *cl,int commandTime,playerState_s *to)
 
 {
   bool bVar1;
@@ -63,44 +63,44 @@ CL_ParseMP_GetPredictedPlayerInformationForCommandTime
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_118;
-  if (param_1 == (ClActiveClientMP *)0x0) {
+  if (cl == (ClActiveClientMP *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_parse_mp.cpp",0x85,
                        ASSERT_TYPE_ASSERT,"(cl)","%s");
   }
-  if (param_3 == (playerState_s *)0x0) {
+  if (to == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_parse_mp.cpp",0x86,
                        ASSERT_TYPE_ASSERT,"(to)","%s");
   }
-  bVar1 = ClActiveClientMP::FindPredictedDataForTime(param_1,param_2,local_e4,&local_d8);
+  bVar1 = ClActiveClientMP::FindPredictedDataForTime(cl,commandTime,local_e4,&local_d8);
   if (bVar1) {
-    if (local_e4[0] != param_2) {
+    if (local_e4[0] != commandTime) {
       Com_Printf(0xe,
                  "CL_ParseMP_GetPredictedPlayerInformationForCommandTime() Couldn\'t find exact match for commandTime %i, using commandTime %i\n"
                 );
     }
-    param_3->inputTime = local_d8.inputTime;
-    *(undefined8 *)&param_3->origin = local_d8.origin._0_8_;
-    *(undefined8 *)((longlong)&param_3->origin + 8) = local_d8._16_8_;
-    (param_3->velocity).v[2] = local_d8.velocity.v[2];
-    (param_3->velocity).v[1] = local_d8.velocity.v[1];
-    param_3->movementDir = local_d8.movementDir;
-    param_3->movementDirPrecise = local_d8.movementDirPrecise;
-    param_3->footstepCount = local_d8.footstepCount;
-    param_3->lastStandMoveStopTime = local_d8.lastStandMoveStopTime;
-    if (((((uint)(param_3->origin).v[0] & 0x7f800000) == 0x7f800000) ||
-        (((uint)(param_3->origin).v[1] & 0x7f800000) == 0x7f800000)) ||
-       (((uint)(param_3->origin).v[2] & 0x7f800000) == 0x7f800000)) {
+    to->inputTime = local_d8.inputTime;
+    *(undefined8 *)&to->origin = local_d8.origin._0_8_;
+    *(undefined8 *)((longlong)&to->origin + 8) = local_d8._16_8_;
+    (to->velocity).v[2] = local_d8.velocity.v[2];
+    (to->velocity).v[1] = local_d8.velocity.v[1];
+    to->movementDir = local_d8.movementDir;
+    to->movementDirPrecise = local_d8.movementDirPrecise;
+    to->footstepCount = local_d8.footstepCount;
+    to->lastStandMoveStopTime = local_d8.lastStandMoveStopTime;
+    if (((((uint)(to->origin).v[0] & 0x7f800000) == 0x7f800000) ||
+        (((uint)(to->origin).v[1] & 0x7f800000) == 0x7f800000)) ||
+       (((uint)(to->origin).v[2] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_parse_mp.cpp",0x98,
                          ASSERT_TYPE_SANITY,
                          "( !IS_NAN( ( to->origin )[0] ) && !IS_NAN( ( to->origin )[1] ) && !IS_NAN( ( to->origin )[2] ) )"
                          ,"%s");
     }
-    if (((((uint)(param_3->velocity).v[0] & 0x7f800000) == 0x7f800000) ||
-        (((uint)(param_3->velocity).v[1] & 0x7f800000) == 0x7f800000)) ||
-       (((uint)(param_3->velocity).v[2] & 0x7f800000) == 0x7f800000)) {
+    if (((((uint)(to->velocity).v[0] & 0x7f800000) == 0x7f800000) ||
+        (((uint)(to->velocity).v[1] & 0x7f800000) == 0x7f800000)) ||
+       (((uint)(to->velocity).v[2] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_parse_mp.cpp",0x99,
                          ASSERT_TYPE_SANITY,
@@ -142,29 +142,28 @@ CL_ParseMP_GetPredictedPlayerInformationForCommandTime
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
 entityState_t * __cdecl
-CL_ParseMP_GetEntityStateForFrame(ClActiveClientMP *param_1,ClSnapshot *param_2,long64 param_3)
+CL_ParseMP_GetEntityStateForFrame(ClActiveClientMP *cl,ClSnapshot *frame,long64 index)
 
 {
-  if (((param_2->info).snapFlags & 8) == 0) {
-    return param_1->parseEntities +
-           (param_2->parseEntitiesIndex + param_3) %
-           (longlong)(ulonglong)param_1->parseEntitiesCount;
+  if (((frame->info).snapFlags & 8) == 0) {
+    return cl->parseEntities +
+           (frame->parseEntitiesIndex + index) % (longlong)(ulonglong)cl->parseEntitiesCount;
   }
-  if ((uint)cls.nextNoDeltaEntity <= (uint)param_3) {
+  if ((uint)cls.nextNoDeltaEntity <= (uint)index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_parse_mp.cpp",0xee,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( index ) < (unsigned)( cls.nextNoDeltaEntity )",
                        "index doesn\'t index cls.nextNoDeltaEntity\n\t%i not in [0, %i)");
   }
-  if (param_2->parseEntitiesIndex != (ulonglong)cls.noDeltaUseCount) {
+  if (frame->parseEntitiesIndex != (ulonglong)cls.noDeltaUseCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_parse_mp.cpp",0xef,
                        ASSERT_TYPE_ASSERT,
                        "( frame->parseEntitiesIndex ) == ( static_cast<SnapshotEntryIndex>(cls.noDeltaUseCount) )"
                        ,"%s == %s\n\t%lli, %lli");
   }
-  return cls.noDeltaEntities + param_3;
+  return cls.noDeltaEntities + index;
 }
 
 
@@ -176,29 +175,29 @@ CL_ParseMP_GetEntityStateForFrame(ClActiveClientMP *param_1,ClSnapshot *param_2,
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 
-void __cdecl CL_ParseMP_ResetTrBase(entityState_t *param_1,trType_t param_2)
+void __cdecl CL_ParseMP_ResetTrBase(entityState_t *es,trType_t trTypeSet)
 
 {
-  trajectory_t_secure *ptVar1;
+  trajectory_t_secure *traj;
+  uint uVar1;
   uint uVar2;
-  uint uVar3;
-  longlong lVar4;
+  longlong lVar3;
   undefined7 in_register_00000011;
-  undefined1 *puVar5;
-  vec3_t *pvVar6;
+  undefined1 *puVar4;
+  vec3_t *pvVar5;
   undefined1 local_res8 [8];
   float local_res10;
   vec3_t local_20 [2];
   
-  ptVar1 = &(param_1->lerp).pos;
-  Trajectory_GetTrBase(ptVar1,local_20);
-  *(int *)ptVar1 = (int)CONCAT71(in_register_00000011,param_2);
-  if (ptVar1 == (trajectory_t_secure *)0x0) {
+  traj = &(es->lerp).pos;
+  Trajectory_GetTrBase(traj,local_20);
+  *(int *)traj = (int)CONCAT71(in_register_00000011,trTypeSet);
+  if (traj == (trajectory_t_secure *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\q_shared_inline.h",0x52,
                        ASSERT_TYPE_ASSERT,"(traj)","%s");
   }
-  if (*(int *)ptVar1 == 4) {
+  if (*(int *)traj == 4) {
     local_res10 = (float)local_20[0]._0_4_;
     if ((((local_20[0].v[0] & 0x7f800000) == 0x7f800000) ||
         (local_res10 = (float)local_20[0]._4_4_, (local_20[0].v[1] & 0x7f800000) == 0x7f800000)) ||
@@ -209,26 +208,26 @@ void __cdecl CL_ParseMP_ResetTrBase(entityState_t *param_1,trType_t param_2)
                          "( !IS_NAN( ( from )[0] ) && !IS_NAN( ( from )[1] ) && !IS_NAN( ( from )[2] ) )"
                          ,"%s");
     }
-    uVar3 = s_trbase_aab_Y ^ local_20[0].v[1] ^ ~s_trbase_aab_X ^ local_20[0].v[0];
-    uVar2 = s_trbase_aab_Z ^ local_20[0].v[2];
-    *(uint *)&(param_1->lerp).pos.trBase = ~s_trbase_aab_X ^ local_20[0].v[0];
-    *(uint *)((longlong)&(param_1->lerp).pos.trBase + 4) = uVar3;
-    (param_1->lerp).pos.trBase.v[2] = (float)(uVar2 ^ uVar3);
-    puVar5 = local_res8;
-    for (lVar4 = 8; lVar4 != 0; lVar4 = lVar4 + -1) {
-      *puVar5 = 0;
-      puVar5 = puVar5 + 1;
+    uVar2 = s_trbase_aab_Y ^ local_20[0].v[1] ^ ~s_trbase_aab_X ^ local_20[0].v[0];
+    uVar1 = s_trbase_aab_Z ^ local_20[0].v[2];
+    *(uint *)&(es->lerp).pos.trBase = ~s_trbase_aab_X ^ local_20[0].v[0];
+    *(uint *)((longlong)&(es->lerp).pos.trBase + 4) = uVar2;
+    (es->lerp).pos.trBase.v[2] = (float)(uVar1 ^ uVar2);
+    puVar4 = local_res8;
+    for (lVar3 = 8; lVar3 != 0; lVar3 = lVar3 + -1) {
+      *puVar4 = 0;
+      puVar4 = puVar4 + 1;
     }
   }
   else {
-    *(undefined4 *)&(param_1->lerp).pos.trBase = local_20[0].v[0];
-    *(undefined4 *)((longlong)&(param_1->lerp).pos.trBase + 4) = local_20[0].v[1];
-    *(undefined4 *)((longlong)&(param_1->lerp).pos.trBase + 8) = local_20[0].v[2];
+    *(undefined4 *)&(es->lerp).pos.trBase = local_20[0].v[0];
+    *(undefined4 *)((longlong)&(es->lerp).pos.trBase + 4) = local_20[0].v[1];
+    *(undefined4 *)((longlong)&(es->lerp).pos.trBase + 8) = local_20[0].v[2];
   }
-  pvVar6 = local_20;
-  for (lVar4 = 0xc; lVar4 != 0; lVar4 = lVar4 + -1) {
-    *(undefined1 *)pvVar6 = 0;
-    pvVar6 = (vec3_t *)((longlong)&(pvVar6->_s_1).x + 1);
+  pvVar5 = local_20;
+  for (lVar3 = 0xc; lVar3 != 0; lVar3 = lVar3 + -1) {
+    *(undefined1 *)pvVar5 = 0;
+    pvVar5 = (vec3_t *)((longlong)&(pvVar5->_s_1).x + 1);
   }
   return;
 }
@@ -239,11 +238,11 @@ void __cdecl CL_ParseMP_ResetTrBase(entityState_t *param_1,trType_t param_2)
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-void __cdecl CL_ParseMP_UnObfuscateTrBase(entityState_t *param_1)
+void __cdecl CL_ParseMP_UnObfuscateTrBase(entityState_t *es)
 
 {
-  if (*(int *)&(param_1->lerp).pos == 4) {
-    CL_ParseMP_ResetTrBase(param_1,TR_LINEAR_STOP);
+  if (*(int *)&(es->lerp).pos == 4) {
+    CL_ParseMP_ResetTrBase(es,TR_LINEAR_STOP);
     return;
   }
   return;
@@ -257,7 +256,7 @@ void __cdecl CL_ParseMP_UnObfuscateTrBase(entityState_t *param_1)
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-void __cdecl CL_ParseMP_ObfuscateTrBase(entityState_t *param_1)
+void __cdecl CL_ParseMP_ObfuscateTrBase(entityState_t *es)
 
 {
   if (!ComCharacterLimits::ms_isGameDataValid) {
@@ -265,9 +264,9 @@ void __cdecl CL_ParseMP_ObfuscateTrBase(entityState_t *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h",0x6d,
                        ASSERT_TYPE_ASSERT,"(ms_isGameDataValid)","%s");
   }
-  if (((int)param_1->number < (int)ComCharacterLimits::ms_gameData.m_clientCount) &&
-     (*(int *)&(param_1->lerp).pos == 3)) {
-    CL_ParseMP_ResetTrBase(param_1,TR_LINEAR_STOP_SECURE);
+  if (((int)es->number < (int)ComCharacterLimits::ms_gameData.m_clientCount) &&
+     (*(int *)&(es->lerp).pos == 3)) {
+    CL_ParseMP_ResetTrBase(es,TR_LINEAR_STOP_SECURE);
     return;
   }
   return;
@@ -299,52 +298,51 @@ void __cdecl CL_ParseMP_ObfuscateTrBase(entityState_t *param_1)
 
 void __cdecl
 CL_ParseMP_DeltaEntity
-          (ClActiveClientMP *param_1,msg_t *param_2,int param_3,ClSnapshot *param_4,
-          ClSnapshot *param_5,int param_6,entityState_t *param_7)
+          (ClActiveClientMP *cl,msg_t *msg,int time,ClSnapshot *oldFrame,ClSnapshot *newFrame,
+          int newnum,entityState_t *oldES)
 
 {
   uint uVar1;
   dvar_t *pdVar2;
   ClSnapshot *pCVar3;
+  int pos;
+  entityState_t *from;
   int iVar4;
-  entityState_t *peVar5;
-  int iVar6;
-  NetFieldLoD NVar7;
-  entityState_t *peVar8;
+  NetFieldLoD NVar5;
+  entityState_t *to;
   
-  peVar5 = param_7;
-  pCVar3 = param_5;
-  uVar1 = (param_5->info).snapFlags;
-  if (param_1->parseEntitiesCount == 0) {
+  from = oldES;
+  pCVar3 = newFrame;
+  uVar1 = (newFrame->info).snapFlags;
+  if (cl->parseEntitiesCount == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_parse_mp.cpp",0x126,
                        ASSERT_TYPE_ASSERT,"( cl->parseEntitiesCount )","%s");
   }
-  if (((param_5->info).snapFlags & 8) == 0) {
-    peVar8 = param_1->parseEntities +
-             param_1->parseEntitiesIndex % (longlong)(ulonglong)param_1->parseEntitiesCount;
+  if (((newFrame->info).snapFlags & 8) == 0) {
+    to = cl->parseEntities + cl->parseEntitiesIndex % (longlong)(ulonglong)cl->parseEntitiesCount;
   }
   else {
-    if (param_5->parseEntitiesIndex != (ulonglong)cls.noDeltaUseCount) {
+    if (newFrame->parseEntitiesIndex != (ulonglong)cls.noDeltaUseCount) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_parse_mp.cpp",299,
                          ASSERT_TYPE_ASSERT,
                          "( newFrame->parseEntitiesIndex ) == ( static_cast<SnapshotEntryIndex>(cls.noDeltaUseCount) )"
                          ,"%s == %s\n\t%lli, %lli");
     }
-    peVar8 = cls.noDeltaEntities + cls.nextNoDeltaEntity;
+    to = cls.noDeltaEntities + cls.nextNoDeltaEntity;
   }
-  if (*(int *)&(param_7->lerp).pos == 4) {
-    CL_ParseMP_ResetTrBase(param_7,TR_LINEAR_STOP);
+  if (*(int *)&(oldES->lerp).pos == 4) {
+    CL_ParseMP_ResetTrBase(oldES,TR_LINEAR_STOP);
   }
-  iVar4 = param_6;
-  iVar6 = MSG_ReadDeltaEntity(param_2,param_3,peVar5,peVar8,param_6,(pCVar3->info).snapFlags & 8,
-                              false,(bool)((byte)(uVar1 >> 10) & 1),(NetFieldLoD *)&param_5);
-  if (iVar6 != 0) {
-    CL_ParseMP_ObfuscateTrBase(peVar5);
+  pos = newnum;
+  iVar4 = MSG_ReadDeltaEntity(msg,time,from,to,newnum,(pCVar3->info).snapFlags & 8,false,
+                              (bool)((byte)(uVar1 >> 10) & 1),(NetFieldLoD *)&newFrame);
+  if (iVar4 != 0) {
+    CL_ParseMP_ObfuscateTrBase(from);
     return;
   }
-  if ((NetFieldLoD)param_5 != 1) {
+  if ((NetFieldLoD)newFrame != 1) {
     if (((pCVar3->info).snapFlags & 8) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_parse_mp.cpp",0x141,
@@ -352,31 +350,31 @@ CL_ParseMP_DeltaEntity
                          "((newEntityLoD == NetFieldLoD_High) || ( (newFrame->info.snapFlags & (1<<3)) == 0 ))"
                          ,"%s");
     }
-    if ((NetFieldLoD)param_5 != 1) {
-      if ((NetFieldLoD)param_5 != 0) {
+    if ((NetFieldLoD)newFrame != 1) {
+      if ((NetFieldLoD)newFrame != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_parse_mp.cpp",0x149,
                            ASSERT_TYPE_ASSERT,"(newEntityLoD == NetFieldLoD_Low)","%s");
       }
-      if (param_4 == (ClSnapshot *)0x0) {
-        NVar7 = NetFieldLoD_High;
+      if (oldFrame == (ClSnapshot *)0x0) {
+        NVar5 = NetFieldLoD_High;
       }
       else {
-        NVar7 = GetEntityLoD(&param_4->entitiesLoD,iVar4);
+        NVar5 = GetEntityLoD(&oldFrame->entitiesLoD,pos);
       }
-      if ((NVar7 != (NetFieldLoD)param_5) || (peVar5->eType != peVar8->eType)) {
-        MSG_ResetEntityToLowLoD(peVar8);
+      if ((NVar5 != (NetFieldLoD)newFrame) || (from->eType != to->eType)) {
+        MSG_ResetEntityToLowLoD(to);
       }
       bitarray_base<bitarray<2048>_>::resetBit
-                ((bitarray_base<bitarray<2048>_> *)&pCVar3->entitiesLoD,iVar4);
+                ((bitarray_base<bitarray<2048>_> *)&pCVar3->entitiesLoD,pos);
       goto LAB_141aa70cc;
     }
   }
-  bitarray_base<bitarray<2048>_>::setBit
-            ((bitarray_base<bitarray<2048>_> *)&pCVar3->entitiesLoD,iVar4);
+  bitarray_base<bitarray<2048>_>::setBit((bitarray_base<bitarray<2048>_> *)&pCVar3->entitiesLoD,pos)
+  ;
 LAB_141aa70cc:
-  CL_ParseMP_ObfuscateTrBase(peVar5);
-  CL_ParseMP_ObfuscateTrBase(peVar8);
+  CL_ParseMP_ObfuscateTrBase(from);
+  CL_ParseMP_ObfuscateTrBase(to);
   pdVar2 = DCONST_DVARBOOL_bg_impulse_field_instrumentation_enabled;
   if (DCONST_DVARBOOL_bg_impulse_field_instrumentation_enabled == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -384,8 +382,8 @@ LAB_141aa70cc:
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_bg_impulse_field_instrumentation_enabled);
-  if ((((pdVar2->current).enabled != false) && (peVar8->eType == ET_SCRIPTMOVER)) &&
-     ((*(byte *)((longlong)&(peVar8->lerp).u + 8) & 4) != 0)) {
+  if ((((pdVar2->current).enabled != false) && (to->eType == ET_SCRIPTMOVER)) &&
+     ((*(byte *)((longlong)&(to->lerp).u + 8) & 4) != 0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_parse_mp.cpp",0x163,
                        ASSERT_TYPE_ASSERT,
@@ -393,7 +391,7 @@ LAB_141aa70cc:
                        ,"%s");
   }
   if (((pCVar3->info).snapFlags & 8) == 0) {
-    param_1->parseEntitiesIndex = param_1->parseEntitiesIndex + 1;
+    cl->parseEntitiesIndex = cl->parseEntitiesIndex + 1;
   }
   else {
     if (pCVar3->parseEntitiesIndex != (ulonglong)cls.noDeltaUseCount) {
@@ -430,7 +428,7 @@ LAB_141aa70cc:
 
 void __cdecl
 CL_ParseMP_CopyOldEntity
-          (ClActiveClientMP *param_1,ClSnapshot *param_2,entityState_t *param_3,ClSnapshot *param_4)
+          (ClActiveClientMP *cl,ClSnapshot *frame,entityState_t *oldES,ClSnapshot *oldFrame)
 
 {
   uint *puVar1;
@@ -455,21 +453,21 @@ CL_ParseMP_CopyOldEntity
   ulonglong uVar20;
   uint uVar21;
   
-  if (((param_2->info).snapFlags & 8) != 0) {
+  if (((frame->info).snapFlags & 8) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_parse_mp.cpp",0x17f,
                        ASSERT_TYPE_ASSERT,"(!( frame->info.snapFlags & (1<<3) ))","%s");
   }
-  sVar5 = param_3->otherEntityNum;
-  sVar6 = param_3->attackerEntityNum;
-  sVar7 = param_3->groundEntityNum;
-  eVar8 = param_3->eType;
-  uVar9 = param_3->surfType;
-  bVar10 = param_3->inAltWeaponMode;
-  GVar11.m_flags[0] = (param_3->lerp).eFlags.m_flags[0];
-  peVar18 = param_1->parseEntities +
-            param_1->parseEntitiesIndex % (longlong)(ulonglong)param_1->parseEntitiesCount;
-  peVar18->number = param_3->number;
+  sVar5 = oldES->otherEntityNum;
+  sVar6 = oldES->attackerEntityNum;
+  sVar7 = oldES->groundEntityNum;
+  eVar8 = oldES->eType;
+  uVar9 = oldES->surfType;
+  bVar10 = oldES->inAltWeaponMode;
+  GVar11.m_flags[0] = (oldES->lerp).eFlags.m_flags[0];
+  peVar18 = cl->parseEntities + cl->parseEntitiesIndex % (longlong)(ulonglong)cl->parseEntitiesCount
+  ;
+  peVar18->number = oldES->number;
   peVar18->otherEntityNum = sVar5;
   peVar18->attackerEntityNum = sVar6;
   peVar18->groundEntityNum = sVar7;
@@ -479,74 +477,74 @@ CL_ParseMP_CopyOldEntity
   (peVar18->lerp).eFlags =
        (GameModeFlagContainer<EntityStateFlagsCommon,EntityStateFlagsSP,EntityStateFlagsMP,32>)
        GVar11.m_flags[0];
-  uVar12 = *(undefined3 *)&(param_3->lerp).pos.field_0x1;
-  iVar13 = (param_3->lerp).pos.trTime;
-  uVar2 = *(undefined8 *)&(param_3->lerp).pos.trDuration;
-  (peVar18->lerp).pos.trType = (param_3->lerp).pos.trType;
+  uVar12 = *(undefined3 *)&(oldES->lerp).pos.field_0x1;
+  iVar13 = (oldES->lerp).pos.trTime;
+  uVar2 = *(undefined8 *)&(oldES->lerp).pos.trDuration;
+  (peVar18->lerp).pos.trType = (oldES->lerp).pos.trType;
   *(undefined3 *)&(peVar18->lerp).pos.field_0x1 = uVar12;
   (peVar18->lerp).pos.trTime = iVar13;
   *(undefined8 *)&(peVar18->lerp).pos.trDuration = uVar2;
-  uVar2 = *(undefined8 *)&(param_3->lerp).pos.trDelta;
+  uVar2 = *(undefined8 *)&(oldES->lerp).pos.trDelta;
   *(undefined8 *)((longlong)&(peVar18->lerp).pos.trBase + 4) =
-       *(undefined8 *)((longlong)&(param_3->lerp).pos.trBase + 4);
+       *(undefined8 *)((longlong)&(oldES->lerp).pos.trBase + 4);
   *(undefined8 *)&(peVar18->lerp).pos.trDelta = uVar2;
-  uVar2 = *(undefined8 *)&(param_3->lerp).apos.field_0x4;
+  uVar2 = *(undefined8 *)&(oldES->lerp).apos.field_0x4;
   *(undefined8 *)((longlong)&(peVar18->lerp).pos.trDelta + 8) =
-       *(undefined8 *)((longlong)&(param_3->lerp).pos.trDelta + 8);
+       *(undefined8 *)((longlong)&(oldES->lerp).pos.trDelta + 8);
   *(undefined8 *)&(peVar18->lerp).apos.field_0x4 = uVar2;
-  uVar2 = *(undefined8 *)&(param_3->lerp).apos.field_0x14;
-  *(undefined8 *)&(peVar18->lerp).apos.field_0xc = *(undefined8 *)&(param_3->lerp).apos.field_0xc;
+  uVar2 = *(undefined8 *)&(oldES->lerp).apos.field_0x14;
+  *(undefined8 *)&(peVar18->lerp).apos.field_0xc = *(undefined8 *)&(oldES->lerp).apos.field_0xc;
   *(undefined8 *)&(peVar18->lerp).apos.field_0x14 = uVar2;
-  LVar3 = (param_3->lerp).u.loopFx;
-  *(undefined8 *)&(peVar18->lerp).apos.field_0x1c = *(undefined8 *)&(param_3->lerp).apos.field_0x1c;
+  LVar3 = (oldES->lerp).u.loopFx;
+  *(undefined8 *)&(peVar18->lerp).apos.field_0x1c = *(undefined8 *)&(oldES->lerp).apos.field_0x1c;
   (peVar18->lerp).u.loopFx = LVar3;
-  uVar2 = *(undefined8 *)((longlong)&(param_3->lerp).u + 0x10);
+  uVar2 = *(undefined8 *)((longlong)&(oldES->lerp).u + 0x10);
   *(undefined8 *)((longlong)&(peVar18->lerp).u + 8) =
-       *(undefined8 *)((longlong)&(param_3->lerp).u + 8);
+       *(undefined8 *)((longlong)&(oldES->lerp).u + 8);
   *(undefined8 *)((longlong)&(peVar18->lerp).u + 0x10) = uVar2;
-  uVar2 = *(undefined8 *)((longlong)&(param_3->lerp).u + 0x20);
+  uVar2 = *(undefined8 *)((longlong)&(oldES->lerp).u + 0x20);
   *(undefined8 *)((longlong)&(peVar18->lerp).u + 0x18) =
-       *(undefined8 *)((longlong)&(param_3->lerp).u + 0x18);
+       *(undefined8 *)((longlong)&(oldES->lerp).u + 0x18);
   *(undefined8 *)((longlong)&(peVar18->lerp).u + 0x20) = uVar2;
-  iVar13 = param_3->time2;
-  iVar14 = param_3->loopSound;
+  iVar13 = oldES->time2;
+  iVar14 = oldES->loopSound;
   *(undefined8 *)((longlong)&peVar18->staticState + 4) =
-       *(undefined8 *)((longlong)&param_3->staticState + 4);
+       *(undefined8 *)((longlong)&oldES->staticState + 4);
   peVar18->time2 = iVar13;
   peVar18->loopSound = iVar14;
-  HVar15 = param_3->hudData;
-  EVar16 = param_3->eventSequence;
-  uVar19 = param_3->eventParm;
-  peVar18->clientNum = param_3->clientNum;
+  HVar15 = oldES->hudData;
+  EVar16 = oldES->eventSequence;
+  uVar19 = oldES->eventParm;
+  peVar18->clientNum = oldES->clientNum;
   peVar18->hudData = HVar15;
   peVar18->eventSequence = EVar16;
   peVar18->eventParm = uVar19;
-  EVar4 = param_3->events[1];
-  peVar18->events[0] = param_3->events[0];
+  EVar4 = oldES->events[1];
+  peVar18->events[0] = oldES->events[0];
   peVar18->events[1] = EVar4;
-  EVar4 = param_3->events[3];
-  peVar18->events[2] = param_3->events[2];
+  EVar4 = oldES->events[3];
+  peVar18->events[2] = oldES->events[2];
   peVar18->events[3] = EVar4;
-  uVar19 = param_3->eventParm2;
-  uVar17 = param_3->un;
-  iVar13 = (param_3->animInfo).animTime;
-  peVar18->index = param_3->index;
+  uVar19 = oldES->eventParm2;
+  uVar17 = oldES->un;
+  iVar13 = (oldES->animInfo).animTime;
+  peVar18->index = oldES->index;
   peVar18->eventParm2 = uVar19;
   peVar18->un = uVar17;
   (peVar18->animInfo).animTime = iVar13;
-  uVar2 = *(undefined8 *)&param_3->partBits;
-  *(undefined8 *)&(peVar18->animInfo).field1_0x4 = *(undefined8 *)&(param_3->animInfo).field1_0x4;
+  uVar2 = *(undefined8 *)&oldES->partBits;
+  *(undefined8 *)&(peVar18->animInfo).field1_0x4 = *(undefined8 *)&(oldES->animInfo).field1_0x4;
   *(undefined8 *)&peVar18->partBits = uVar2;
-  uVar2 = *(undefined8 *)&(param_3->partBits).field_0x10;
-  *(undefined8 *)&(peVar18->partBits).field_0x8 = *(undefined8 *)&(param_3->partBits).field_0x8;
+  uVar2 = *(undefined8 *)&(oldES->partBits).field_0x10;
+  *(undefined8 *)&(peVar18->partBits).field_0x8 = *(undefined8 *)&(oldES->partBits).field_0x8;
   *(undefined8 *)&(peVar18->partBits).field_0x10 = uVar2;
-  *(undefined8 *)&(peVar18->partBits).field_0x18 = *(undefined8 *)&(param_3->partBits).field_0x18;
-  if (param_4 == (ClSnapshot *)0x0) {
+  *(undefined8 *)&(peVar18->partBits).field_0x18 = *(undefined8 *)&(oldES->partBits).field_0x18;
+  if (oldFrame == (ClSnapshot *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_parse_mp.cpp",0x188,
                        ASSERT_TYPE_ASSERT,"(oldFrame != nullptr)","%s");
   }
-  uVar19 = (uint)param_3->number;
+  uVar19 = (uint)oldES->number;
   if (0x7ff < uVar19) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
@@ -554,15 +552,15 @@ CL_ParseMP_CopyOldEntity
                        "pos < impl()->getBitCount()\n\t%i, %i");
   }
   uVar20 = (ulonglong)(uVar19 >> 5);
-  uVar21 = 0x80000000 >> ((byte)param_3->number & 0x1f);
-  if ((*(uint *)(&(param_4->entitiesLoD).field_0x0 + uVar20 * 4) & uVar21) == 0) {
+  uVar21 = 0x80000000 >> ((byte)oldES->number & 0x1f);
+  if ((*(uint *)(&(oldFrame->entitiesLoD).field_0x0 + uVar20 * 4) & uVar21) == 0) {
     if (0x7ff < uVar19) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x122,
                          ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                          "%s < %s\n\t%u, %u");
     }
-    puVar1 = (uint *)(&(param_2->entitiesLoD).field_0x0 + uVar20 * 4);
+    puVar1 = (uint *)(&(frame->entitiesLoD).field_0x0 + uVar20 * 4);
     *puVar1 = *puVar1 & ~uVar21;
   }
   else {
@@ -572,11 +570,11 @@ CL_ParseMP_CopyOldEntity
                          ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                          "%s < %s\n\t%u, %u");
     }
-    puVar1 = (uint *)(&(param_2->entitiesLoD).field_0x0 + uVar20 * 4);
+    puVar1 = (uint *)(&(frame->entitiesLoD).field_0x0 + uVar20 * 4);
     *puVar1 = *puVar1 | uVar21;
   }
-  param_1->parseEntitiesIndex = param_1->parseEntitiesIndex + 1;
-  param_2->numEntities = param_2->numEntities + 1;
+  cl->parseEntitiesIndex = cl->parseEntitiesIndex + 1;
+  frame->numEntities = frame->numEntities + 1;
   return;
 }
 
@@ -597,8 +595,8 @@ CL_ParseMP_CopyOldEntity
 
 void __cdecl
 CL_ParseMP_DeltaClient
-          (LocalClientNum_t param_1,ClActiveClientMP *param_2,msg_t *param_3,int param_4,
-          ClSnapshot *param_5,int param_6,clientState_t *param_7,int param_8)
+          (LocalClientNum_t localClientNum,ClActiveClientMP *cl,msg_t *msg,int time,
+          ClSnapshot *frame,int newnum,clientState_t *old,int unchanged)
 
 {
   undefined8 uVar1;
@@ -613,37 +611,36 @@ CL_ParseMP_DeltaClient
   AnimLinkedToType AVar10;
   int iVar11;
   bool bVar12;
-  uint uVar13;
-  int iVar14;
-  clientState_t *pcVar15;
-  PartyData *pPVar16;
-  longlong lVar17;
-  clientState_t *pcVar18;
-  clientState_t *pcVar19;
+  uint clientBits;
+  int iVar13;
+  clientState_t *pcVar14;
+  PartyData *party;
+  longlong lVar15;
+  clientState_t *to;
+  clientState_t *pcVar16;
   
-  pcVar18 = param_2->parseClients +
-            param_2->parseClientsIndex % (longlong)(ulonglong)param_2->parseClientsCount;
-  if (param_8 == 0) {
-    uVar13 = ComCharacterLimits::GetClientBits();
-    iVar14 = MSG_ReadDeltaClient(param_3,param_4,param_7,pcVar18,param_6,uVar13);
-    if (iVar14 != 0) {
+  to = cl->parseClients + cl->parseClientsIndex % (longlong)(ulonglong)cl->parseClientsCount;
+  if (unchanged == 0) {
+    clientBits = ComCharacterLimits::GetClientBits();
+    iVar13 = MSG_ReadDeltaClient(msg,time,old,to,newnum,clientBits);
+    if (iVar13 != 0) {
       return;
     }
-    if (LOCAL_CLIENT_1 < param_1) {
+    if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",0xa5,
                          ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                          "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                         );
     }
-    if (((clientUIActives[(int)param_1].frontEndSceneState == INACTIVE) &&
-        (bVar12 = CL_Demo_IsPlayingAny(param_1), !bVar12)) &&
+    if (((clientUIActives[(int)localClientNum].frontEndSceneState == INACTIVE) &&
+        (bVar12 = CL_Demo_IsPlayingAny(localClientNum), !bVar12)) &&
        ((bVar12 = CL_Main_IsOnlineGame(), bVar12 || (bVar12 = CL_Main_IsSystemLinkGame(), bVar12))))
     {
-      pPVar16 = Live_GetGameParty();
-      bVar12 = Session_IsValid(pPVar16->session);
-      if ((bVar12) && (bVar12 = PeerMesh_IsEnabled(pPVar16), bVar12)) {
-        bVar12 = PeerMesh_IsHostConnectivitySet(pPVar16,pcVar18->voiceConnectivityBits);
+      party = Live_GetGameParty();
+      bVar12 = Session_IsValid(party->session);
+      if ((bVar12) && (bVar12 = PeerMesh_IsEnabled(party), bVar12)) {
+        bVar12 = PeerMesh_IsHostConnectivitySet(party,to->voiceConnectivityBits);
         if (!bVar12) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_parse_mp.cpp",
@@ -651,105 +648,105 @@ CL_ParseMP_DeltaClient
                              "( ( PeerMesh_IsHostConnectivitySet( party, state->voiceConnectivityBits ) ) )"
                              ,"( state->voiceConnectivityBits ) = %i");
         }
-        bVar12 = Party_IsHost(pPVar16,param_6);
-        if ((bVar12) && (pcVar18->voiceConnectivityBits != -1)) {
+        bVar12 = Party_IsHost(party,newnum);
+        if ((bVar12) && (to->voiceConnectivityBits != -1)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_parse_mp.cpp",
                              0x1b6,ASSERT_TYPE_ASSERT,
                              "( ( !Party_IsHost( party, clientNum ) || ( state->voiceConnectivityBits == (0xFFFFFFFF) ) ) )"
                              ,"( state->voiceConnectivityBits ) = %i");
         }
-        bVar12 = Party_IsMemberRegistered(pPVar16,param_6);
+        bVar12 = Party_IsMemberRegistered(party,newnum);
         if (bVar12) {
-          PeerMesh_SetClientConnectivity(pPVar16,param_6,pcVar18->voiceConnectivityBits);
-          bVar12 = Party_MemberHasLoopbackAddr(pPVar16,param_6);
+          PeerMesh_SetClientConnectivity(party,newnum,to->voiceConnectivityBits);
+          bVar12 = Party_MemberHasLoopbackAddr(party,newnum);
           if (bVar12) {
-            PeerMesh_SyncLocalConnectivity(pPVar16,param_1);
+            PeerMesh_SyncLocalConnectivity(party,localClientNum);
           }
         }
       }
     }
   }
   else {
-    lVar17 = 3;
+    lVar15 = 3;
     do {
-      pcVar19 = pcVar18;
-      pcVar15 = param_7;
-      pcVar18 = (clientState_t *)(pcVar19->name + 8);
-      tVar2 = pcVar15->team;
-      uVar3 = *(undefined3 *)&pcVar15->field_0x5;
-      iVar14 = pcVar15->modelindex;
-      bVar12 = pcVar15->dualWielding;
-      bVar4 = pcVar15->offhandShieldDeployed;
-      bVar5 = pcVar15->riotShieldEquipped;
-      bVar6 = pcVar15->hybridScopeState;
-      param_7 = (clientState_t *)(pcVar15->name + 8);
-      pcVar19->clientIndex = pcVar15->clientIndex;
-      pcVar19->team = tVar2;
-      *(undefined3 *)&pcVar19->field_0x5 = uVar3;
-      pcVar19->modelindex = iVar14;
-      pcVar19->dualWielding = bVar12;
-      pcVar19->offhandShieldDeployed = bVar4;
-      pcVar19->riotShieldEquipped = bVar5;
-      pcVar19->hybridScopeState = bVar6;
-      bVar12 = pcVar15->usingNVG;
-      bVar4 = pcVar15->isOnWall;
-      bVar5 = pcVar15->isScriptedSceneAnim;
-      bVar6 = pcVar15->isBot;
-      bVar7 = pcVar15->enableVehicleOccupancyAnimations;
-      uVar8 = *(undefined2 *)&pcVar15->field_0x16;
-      uVar1 = *(undefined8 *)pcVar15->weaponShotCount;
-      pcVar19->doNotSimulateTracers = pcVar15->doNotSimulateTracers;
-      pcVar19->usingNVG = bVar12;
-      pcVar19->isOnWall = bVar4;
-      pcVar19->isScriptedSceneAnim = bVar5;
-      pcVar19->isBot = bVar6;
-      pcVar19->enableVehicleOccupancyAnimations = bVar7;
-      *(undefined2 *)&pcVar19->field_0x16 = uVar8;
-      *(undefined8 *)pcVar19->weaponShotCount = uVar1;
-      bVar12 = pcVar15->isWeaponSmoking[1];
-      sVar9 = pcVar15->meleeChargeEnt;
-      iVar14 = pcVar15->meleeAnimDataPacked;
-      AVar10 = pcVar15->animLinkedToType;
-      uVar3 = *(undefined3 *)&pcVar15->field_0x29;
-      iVar11 = pcVar15->attachModelIndex[0];
-      pcVar19->isWeaponSmoking[0] = pcVar15->isWeaponSmoking[0];
-      pcVar19->isWeaponSmoking[1] = bVar12;
-      pcVar19->meleeChargeEnt = sVar9;
-      pcVar19->meleeAnimDataPacked = iVar14;
-      pcVar19->animLinkedToType = AVar10;
-      *(undefined3 *)&pcVar19->field_0x29 = uVar3;
-      pcVar19->attachModelIndex[0] = iVar11;
-      uVar1 = *(undefined8 *)(pcVar15->attachModelIndex + 3);
-      *(undefined8 *)(pcVar19->attachModelIndex + 1) =
-           *(undefined8 *)(pcVar15->attachModelIndex + 1);
-      *(undefined8 *)(pcVar19->attachModelIndex + 3) = uVar1;
-      uVar1 = *(undefined8 *)(pcVar15->attachModelIndex + 7);
-      *(undefined8 *)(pcVar19->attachModelIndex + 5) =
-           *(undefined8 *)(pcVar15->attachModelIndex + 5);
-      *(undefined8 *)(pcVar19->attachModelIndex + 7) = uVar1;
-      uVar1 = *(undefined8 *)(pcVar15->attachTagIndex + 2);
-      *(undefined8 *)pcVar19->attachTagIndex = *(undefined8 *)pcVar15->attachTagIndex;
-      *(undefined8 *)(pcVar19->attachTagIndex + 2) = uVar1;
-      uVar1 = *(undefined8 *)(pcVar15->attachTagIndex + 6);
-      *(undefined8 *)(pcVar19->attachTagIndex + 4) = *(undefined8 *)(pcVar15->attachTagIndex + 4);
-      *(undefined8 *)(pcVar19->attachTagIndex + 6) = uVar1;
-      uVar1 = *(undefined8 *)pcVar15->name;
-      *(undefined8 *)(pcVar19->attachTagIndex + 8) = *(undefined8 *)(pcVar15->attachTagIndex + 8);
-      *(undefined8 *)pcVar19->name = uVar1;
-      lVar17 = lVar17 + -1;
-    } while (lVar17 != 0);
-    tVar2 = param_7->team;
-    uVar3 = *(undefined3 *)&param_7->field_0x5;
-    uVar1 = *(undefined8 *)(pcVar15->name + 0x10);
-    pcVar18->clientIndex = param_7->clientIndex;
-    pcVar18->team = tVar2;
-    *(undefined3 *)&pcVar18->field_0x5 = uVar3;
-    *(undefined8 *)(pcVar19->name + 0x10) = uVar1;
-    *(undefined8 *)(pcVar19->name + 0x18) = *(undefined8 *)(pcVar15->name + 0x18);
+      pcVar16 = to;
+      pcVar14 = old;
+      to = (clientState_t *)(pcVar16->name + 8);
+      tVar2 = pcVar14->team;
+      uVar3 = *(undefined3 *)&pcVar14->field_0x5;
+      iVar13 = pcVar14->modelindex;
+      bVar12 = pcVar14->dualWielding;
+      bVar4 = pcVar14->offhandShieldDeployed;
+      bVar5 = pcVar14->riotShieldEquipped;
+      bVar6 = pcVar14->hybridScopeState;
+      old = (clientState_t *)(pcVar14->name + 8);
+      pcVar16->clientIndex = pcVar14->clientIndex;
+      pcVar16->team = tVar2;
+      *(undefined3 *)&pcVar16->field_0x5 = uVar3;
+      pcVar16->modelindex = iVar13;
+      pcVar16->dualWielding = bVar12;
+      pcVar16->offhandShieldDeployed = bVar4;
+      pcVar16->riotShieldEquipped = bVar5;
+      pcVar16->hybridScopeState = bVar6;
+      bVar12 = pcVar14->usingNVG;
+      bVar4 = pcVar14->isOnWall;
+      bVar5 = pcVar14->isScriptedSceneAnim;
+      bVar6 = pcVar14->isBot;
+      bVar7 = pcVar14->enableVehicleOccupancyAnimations;
+      uVar8 = *(undefined2 *)&pcVar14->field_0x16;
+      uVar1 = *(undefined8 *)pcVar14->weaponShotCount;
+      pcVar16->doNotSimulateTracers = pcVar14->doNotSimulateTracers;
+      pcVar16->usingNVG = bVar12;
+      pcVar16->isOnWall = bVar4;
+      pcVar16->isScriptedSceneAnim = bVar5;
+      pcVar16->isBot = bVar6;
+      pcVar16->enableVehicleOccupancyAnimations = bVar7;
+      *(undefined2 *)&pcVar16->field_0x16 = uVar8;
+      *(undefined8 *)pcVar16->weaponShotCount = uVar1;
+      bVar12 = pcVar14->isWeaponSmoking[1];
+      sVar9 = pcVar14->meleeChargeEnt;
+      iVar13 = pcVar14->meleeAnimDataPacked;
+      AVar10 = pcVar14->animLinkedToType;
+      uVar3 = *(undefined3 *)&pcVar14->field_0x29;
+      iVar11 = pcVar14->attachModelIndex[0];
+      pcVar16->isWeaponSmoking[0] = pcVar14->isWeaponSmoking[0];
+      pcVar16->isWeaponSmoking[1] = bVar12;
+      pcVar16->meleeChargeEnt = sVar9;
+      pcVar16->meleeAnimDataPacked = iVar13;
+      pcVar16->animLinkedToType = AVar10;
+      *(undefined3 *)&pcVar16->field_0x29 = uVar3;
+      pcVar16->attachModelIndex[0] = iVar11;
+      uVar1 = *(undefined8 *)(pcVar14->attachModelIndex + 3);
+      *(undefined8 *)(pcVar16->attachModelIndex + 1) =
+           *(undefined8 *)(pcVar14->attachModelIndex + 1);
+      *(undefined8 *)(pcVar16->attachModelIndex + 3) = uVar1;
+      uVar1 = *(undefined8 *)(pcVar14->attachModelIndex + 7);
+      *(undefined8 *)(pcVar16->attachModelIndex + 5) =
+           *(undefined8 *)(pcVar14->attachModelIndex + 5);
+      *(undefined8 *)(pcVar16->attachModelIndex + 7) = uVar1;
+      uVar1 = *(undefined8 *)(pcVar14->attachTagIndex + 2);
+      *(undefined8 *)pcVar16->attachTagIndex = *(undefined8 *)pcVar14->attachTagIndex;
+      *(undefined8 *)(pcVar16->attachTagIndex + 2) = uVar1;
+      uVar1 = *(undefined8 *)(pcVar14->attachTagIndex + 6);
+      *(undefined8 *)(pcVar16->attachTagIndex + 4) = *(undefined8 *)(pcVar14->attachTagIndex + 4);
+      *(undefined8 *)(pcVar16->attachTagIndex + 6) = uVar1;
+      uVar1 = *(undefined8 *)pcVar14->name;
+      *(undefined8 *)(pcVar16->attachTagIndex + 8) = *(undefined8 *)(pcVar14->attachTagIndex + 8);
+      *(undefined8 *)pcVar16->name = uVar1;
+      lVar15 = lVar15 + -1;
+    } while (lVar15 != 0);
+    tVar2 = old->team;
+    uVar3 = *(undefined3 *)&old->field_0x5;
+    uVar1 = *(undefined8 *)(pcVar14->name + 0x10);
+    to->clientIndex = old->clientIndex;
+    to->team = tVar2;
+    *(undefined3 *)&to->field_0x5 = uVar3;
+    *(undefined8 *)(pcVar16->name + 0x10) = uVar1;
+    *(undefined8 *)(pcVar16->name + 0x18) = *(undefined8 *)(pcVar14->name + 0x18);
   }
-  param_2->parseClientsIndex = param_2->parseClientsIndex + 1;
-  param_5->numClients = param_5->numClients + 1;
+  cl->parseClientsIndex = cl->parseClientsIndex + 1;
+  frame->numClients = frame->numClients + 1;
   return;
 }
 
@@ -788,24 +785,23 @@ CL_ParseMP_DeltaClient
 
 void __cdecl
 CL_ParseMP_ParsePacketEntities
-          (ClActiveClientMP *param_1,msg_t *param_2,int param_3,ClSnapshot *param_4,
-          ClSnapshot *param_5)
+          (ClActiveClientMP *cl,msg_t *msg,int time,ClSnapshot *oldframe,ClSnapshot *newframe)
 
 {
   trajectory_t_secure *ptVar1;
   int iVar2;
   dvar_t *pdVar3;
-  short sVar4;
-  uint uVar5;
-  ulonglong uVar6;
+  short entNum;
+  uint uVar4;
+  ulonglong uVar5;
+  entityState_t *peVar6;
   entityState_t *peVar7;
-  entityState_t *peVar8;
-  longlong lVar9;
-  uint uVar10;
-  float **ppfVar11;
-  float *pfVar12;
-  ClActiveClientMP *pCVar13;
-  entityState_t *peVar14;
+  longlong lVar8;
+  uint uVar9;
+  float **ppfVar10;
+  float *pfVar11;
+  ClActiveClientMP *pCVar12;
+  entityState_t *index;
   undefined1 auStackY_1f8 [32];
   float *local_1a8;
   float local_1a0;
@@ -819,90 +815,90 @@ CL_ParseMP_ParsePacketEntities
   
   local_180 = 0xfffffffffffffffe;
   local_80 = __security_cookie ^ (ulonglong)auStackY_1f8;
-  local_1a8 = (float *)CONCAT44(local_1a8._4_4_,param_3);
-  local_190 = param_1;
-  if (param_5 == (ClSnapshot *)0x0) {
+  local_1a8 = (float *)CONCAT44(local_1a8._4_4_,time);
+  local_190 = cl;
+  if (newframe == (ClSnapshot *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_parse_mp.cpp",0x1ff,
                        ASSERT_TYPE_ASSERT,"(newframe)","%s");
   }
-  uVar6 = (ulonglong)cls.noDeltaUseCount;
-  if (((param_5->info).snapFlags & 8) == 0) {
-    uVar6 = param_1->parseEntitiesIndex;
+  uVar5 = (ulonglong)cls.noDeltaUseCount;
+  if (((newframe->info).snapFlags & 8) == 0) {
+    uVar5 = cl->parseEntitiesIndex;
   }
-  param_5->parseEntitiesIndex = uVar6;
-  peVar14 = (entityState_t *)0x0;
-  uVar5 = 0;
+  newframe->parseEntitiesIndex = uVar5;
+  index = (entityState_t *)0x0;
+  uVar4 = 0;
   local_188 = 0;
-  param_5->numEntities = 0;
-  *(undefined8 *)&param_5->entitiesLoD = 0xffffffffffffffff;
-  *(undefined8 *)&(param_5->entitiesLoD).field_0x8 = 0xffffffffffffffff;
-  *(undefined8 *)&(param_5->entitiesLoD).field_0x10 = 0xffffffffffffffff;
-  *(undefined8 *)&(param_5->entitiesLoD).field_0x18 = 0xffffffffffffffff;
-  *(undefined8 *)&(param_5->entitiesLoD).field_0x20 = 0xffffffffffffffff;
-  *(undefined8 *)&(param_5->entitiesLoD).field_0x28 = 0xffffffffffffffff;
-  *(undefined8 *)&(param_5->entitiesLoD).field_0x30 = 0xffffffffffffffff;
-  *(undefined8 *)&(param_5->entitiesLoD).field_0x38 = 0xffffffffffffffff;
-  *(undefined8 *)&(param_5->entitiesLoD).field_0x40 = 0xffffffffffffffff;
-  *(undefined8 *)&(param_5->entitiesLoD).field_0x48 = 0xffffffffffffffff;
-  *(undefined8 *)&(param_5->entitiesLoD).field_0x50 = 0xffffffffffffffff;
-  *(undefined8 *)&(param_5->entitiesLoD).field_0x58 = 0xffffffffffffffff;
-  *(undefined8 *)&(param_5->entitiesLoD).field_0x60 = 0xffffffffffffffff;
-  *(undefined8 *)&(param_5->entitiesLoD).field_0x68 = 0xffffffffffffffff;
-  *(undefined8 *)&(param_5->entitiesLoD).field_0x70 = 0xffffffffffffffff;
-  *(undefined8 *)&(param_5->entitiesLoD).field_0x78 = 0xffffffffffffffff;
-  *(undefined8 *)&(param_5->entitiesLoD).field_0x80 = 0xffffffffffffffff;
-  *(undefined8 *)&(param_5->entitiesLoD).field_0x88 = 0xffffffffffffffff;
-  *(undefined8 *)&(param_5->entitiesLoD).field_0x90 = 0xffffffffffffffff;
-  *(undefined8 *)&(param_5->entitiesLoD).field_0x98 = 0xffffffffffffffff;
-  *(undefined8 *)&(param_5->entitiesLoD).field_0xa0 = 0xffffffffffffffff;
-  *(undefined8 *)&(param_5->entitiesLoD).field_0xa8 = 0xffffffffffffffff;
-  *(undefined8 *)&(param_5->entitiesLoD).field_0xb0 = 0xffffffffffffffff;
-  *(undefined8 *)&(param_5->entitiesLoD).field_0xb8 = 0xffffffffffffffff;
-  *(undefined8 *)&(param_5->entitiesLoD).field_0xc0 = 0xffffffffffffffff;
-  *(undefined8 *)&(param_5->entitiesLoD).field_0xc8 = 0xffffffffffffffff;
-  *(undefined8 *)&(param_5->entitiesLoD).field_0xd0 = 0xffffffffffffffff;
-  *(undefined8 *)&(param_5->entitiesLoD).field_0xd8 = 0xffffffffffffffff;
-  *(undefined8 *)&(param_5->entitiesLoD).field_0xe0 = 0xffffffffffffffff;
-  *(undefined8 *)&(param_5->entitiesLoD).field_0xe8 = 0xffffffffffffffff;
-  *(undefined8 *)&(param_5->entitiesLoD).field_0xf0 = 0xffffffffffffffff;
-  *(undefined8 *)&(param_5->entitiesLoD).field_0xf8 = 0xffffffffffffffff;
+  newframe->numEntities = 0;
+  *(undefined8 *)&newframe->entitiesLoD = 0xffffffffffffffff;
+  *(undefined8 *)&(newframe->entitiesLoD).field_0x8 = 0xffffffffffffffff;
+  *(undefined8 *)&(newframe->entitiesLoD).field_0x10 = 0xffffffffffffffff;
+  *(undefined8 *)&(newframe->entitiesLoD).field_0x18 = 0xffffffffffffffff;
+  *(undefined8 *)&(newframe->entitiesLoD).field_0x20 = 0xffffffffffffffff;
+  *(undefined8 *)&(newframe->entitiesLoD).field_0x28 = 0xffffffffffffffff;
+  *(undefined8 *)&(newframe->entitiesLoD).field_0x30 = 0xffffffffffffffff;
+  *(undefined8 *)&(newframe->entitiesLoD).field_0x38 = 0xffffffffffffffff;
+  *(undefined8 *)&(newframe->entitiesLoD).field_0x40 = 0xffffffffffffffff;
+  *(undefined8 *)&(newframe->entitiesLoD).field_0x48 = 0xffffffffffffffff;
+  *(undefined8 *)&(newframe->entitiesLoD).field_0x50 = 0xffffffffffffffff;
+  *(undefined8 *)&(newframe->entitiesLoD).field_0x58 = 0xffffffffffffffff;
+  *(undefined8 *)&(newframe->entitiesLoD).field_0x60 = 0xffffffffffffffff;
+  *(undefined8 *)&(newframe->entitiesLoD).field_0x68 = 0xffffffffffffffff;
+  *(undefined8 *)&(newframe->entitiesLoD).field_0x70 = 0xffffffffffffffff;
+  *(undefined8 *)&(newframe->entitiesLoD).field_0x78 = 0xffffffffffffffff;
+  *(undefined8 *)&(newframe->entitiesLoD).field_0x80 = 0xffffffffffffffff;
+  *(undefined8 *)&(newframe->entitiesLoD).field_0x88 = 0xffffffffffffffff;
+  *(undefined8 *)&(newframe->entitiesLoD).field_0x90 = 0xffffffffffffffff;
+  *(undefined8 *)&(newframe->entitiesLoD).field_0x98 = 0xffffffffffffffff;
+  *(undefined8 *)&(newframe->entitiesLoD).field_0xa0 = 0xffffffffffffffff;
+  *(undefined8 *)&(newframe->entitiesLoD).field_0xa8 = 0xffffffffffffffff;
+  *(undefined8 *)&(newframe->entitiesLoD).field_0xb0 = 0xffffffffffffffff;
+  *(undefined8 *)&(newframe->entitiesLoD).field_0xb8 = 0xffffffffffffffff;
+  *(undefined8 *)&(newframe->entitiesLoD).field_0xc0 = 0xffffffffffffffff;
+  *(undefined8 *)&(newframe->entitiesLoD).field_0xc8 = 0xffffffffffffffff;
+  *(undefined8 *)&(newframe->entitiesLoD).field_0xd0 = 0xffffffffffffffff;
+  *(undefined8 *)&(newframe->entitiesLoD).field_0xd8 = 0xffffffffffffffff;
+  *(undefined8 *)&(newframe->entitiesLoD).field_0xe0 = 0xffffffffffffffff;
+  *(undefined8 *)&(newframe->entitiesLoD).field_0xe8 = 0xffffffffffffffff;
+  *(undefined8 *)&(newframe->entitiesLoD).field_0xf0 = 0xffffffffffffffff;
+  *(undefined8 *)&(newframe->entitiesLoD).field_0xf8 = 0xffffffffffffffff;
   if ((msg_dumpEnts->current).enabled != false) {
     Com_Printf(0xe,"New snapshot time %i, serverTime %i, oldframe time is %i\n");
   }
-  peVar8 = peVar14;
-  if (param_4 == (ClSnapshot *)0x0) {
-    uVar10 = 99999;
+  peVar7 = index;
+  if (oldframe == (ClSnapshot *)0x0) {
+    uVar9 = 99999;
   }
-  else if (param_4->numEntities == 0) {
-    uVar10 = 99999;
+  else if (oldframe->numEntities == 0) {
+    uVar9 = 99999;
   }
   else {
-    peVar8 = CL_ParseMP_GetEntityStateForFrame(param_1,param_4,0);
-    uVar10 = (uint)peVar8->number;
+    peVar7 = CL_ParseMP_GetEntityStateForFrame(cl,oldframe,0);
+    uVar9 = (uint)peVar7->number;
   }
-  iVar2 = param_2->overflowed;
+  iVar2 = msg->overflowed;
   while (iVar2 == 0) {
     memset(&local_178,0,0xf8);
-    uVar5 = MSG_ReadEntityIndex(param_2,0xb);
-    if (0x7ff < uVar5) {
+    uVar4 = MSG_ReadEntityIndex(msg,0xb);
+    if (0x7ff < uVar4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_parse_mp.cpp",0x237,
                          ASSERT_TYPE_ASSERT,"( ( newnum >= 0 && newnum < ( 2048 ) ) )",
                          "( newnum ) = %i");
     }
-    if ((param_2->overflowed != 0) || (uVar5 == 0x7ff)) {
-      uVar5 = (uint)local_188;
+    if ((msg->overflowed != 0) || (uVar4 == 0x7ff)) {
+      uVar4 = (uint)local_188;
       break;
     }
-    if (param_2->cursize < param_2->readcount) {
+    if (msg->cursize < msg->readcount) {
       Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x14421f9d8);
     }
-    iVar2 = uVar10 - uVar5;
-    if ((int)uVar10 < (int)uVar5) {
+    iVar2 = uVar9 - uVar4;
+    if ((int)uVar9 < (int)uVar4) {
       do {
         pdVar3 = DVARINT_cl_shownet;
-        if (param_2->overflowed != 0) break;
+        if (msg->overflowed != 0) break;
         if (DVARINT_cl_shownet == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -913,31 +909,31 @@ CL_ParseMP_ParsePacketEntities
         if ((pdVar3->current).integer == 3) {
           Com_Printf(0xe,"%3i:  unchanged: %i\n");
         }
-        pCVar13 = local_190;
-        CL_ParseMP_CopyOldEntity(local_190,param_5,peVar8,param_4);
+        pCVar12 = local_190;
+        CL_ParseMP_CopyOldEntity(local_190,newframe,peVar7,oldframe);
         if ((msg_dumpEnts->current).enabled != false) {
-          BG_GetEntityTypeName(peVar8->eType);
+          BG_GetEntityTypeName(peVar7->eType);
           Com_Printf(0xe,"%3i: unchanged ent, eType %s\n");
         }
-        peVar14 = (entityState_t *)((longlong)&peVar14->number + 1);
-        if ((longlong)peVar14 < (longlong)(ulonglong)param_4->numEntities) {
-          peVar8 = CL_ParseMP_GetEntityStateForFrame(pCVar13,param_4,(long64)peVar14);
-          if ((int)peVar8->number <= (int)uVar10) {
+        index = (entityState_t *)((longlong)&index->number + 1);
+        if ((longlong)index < (longlong)(ulonglong)oldframe->numEntities) {
+          peVar7 = CL_ParseMP_GetEntityStateForFrame(pCVar12,oldframe,(long64)index);
+          if ((int)peVar7->number <= (int)uVar9) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_parse_mp.cpp",
                                0x25e,ASSERT_TYPE_ASSERT,"(oldnum < oldstate->number)",
                                "%s\n\toldnum is going from %i to %i on index %lld in frame at %p");
           }
-          uVar10 = (uint)peVar8->number;
+          uVar9 = (uint)peVar7->number;
         }
         else {
-          uVar10 = 99999;
+          uVar9 = 99999;
         }
-      } while ((int)uVar10 < (int)uVar5);
-      iVar2 = uVar10 - uVar5;
+      } while ((int)uVar9 < (int)uVar4);
+      iVar2 = uVar9 - uVar4;
     }
     pdVar3 = DVARINT_cl_shownet;
-    if (uVar10 == uVar5) {
+    if (uVar9 == uVar4) {
       if (DVARINT_cl_shownet == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -948,19 +944,19 @@ CL_ParseMP_ParsePacketEntities
       if ((pdVar3->current).integer == 3) {
         Com_Printf(0xe,"%3i:  delta: %i\n");
       }
-      pCVar13 = local_190;
-      CL_ParseMP_DeltaEntity(local_190,param_2,(int)local_1a8,param_4,param_5,uVar5,peVar8);
-      peVar14 = (entityState_t *)((longlong)&peVar14->number + 1);
-      if ((longlong)peVar14 < (longlong)(ulonglong)param_4->numEntities) {
-        peVar8 = CL_ParseMP_GetEntityStateForFrame(pCVar13,param_4,(long64)peVar14);
-        uVar10 = (uint)peVar8->number;
+      pCVar12 = local_190;
+      CL_ParseMP_DeltaEntity(local_190,msg,(int)local_1a8,oldframe,newframe,uVar4,peVar7);
+      index = (entityState_t *)((longlong)&index->number + 1);
+      if ((longlong)index < (longlong)(ulonglong)oldframe->numEntities) {
+        peVar7 = CL_ParseMP_GetEntityStateForFrame(pCVar12,oldframe,(long64)index);
+        uVar9 = (uint)peVar7->number;
       }
       else {
-        uVar10 = 99999;
+        uVar9 = 99999;
       }
     }
     else {
-      if (SBORROW4(uVar10,uVar5) != iVar2 < 0) {
+      if (SBORROW4(uVar9,uVar4) != iVar2 < 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_parse_mp.cpp",0x280,
                            ASSERT_TYPE_ASSERT,"(oldnum > newnum)","%s");
@@ -975,74 +971,74 @@ CL_ParseMP_ParsePacketEntities
       if ((pdVar3->current).integer == 3) {
         Com_Printf(0xe,"%3i:  baseline: %i\n");
       }
-      if (((param_5->info).snapFlags & 0x10) != 0) {
-        sVar4 = truncate_cast<short,int>(uVar5);
-        peVar7 = NetConstBaselines_GetEntity(sVar4);
-        if (peVar7 == (entityState_t *)0x0) {
+      if (((newframe->info).snapFlags & 0x10) != 0) {
+        entNum = truncate_cast<short,int>(uVar4);
+        peVar6 = NetConstBaselines_GetEntity(entNum);
+        if (peVar6 == (entityState_t *)0x0) {
           memset(&local_178,0,0xf8);
         }
         else {
-          local_178.number = peVar7->number;
-          local_178.otherEntityNum = peVar7->otherEntityNum;
-          local_178.attackerEntityNum = peVar7->attackerEntityNum;
-          local_178.groundEntityNum = peVar7->groundEntityNum;
-          local_178.eType = peVar7->eType;
-          local_178.surfType = peVar7->surfType;
-          local_178.inAltWeaponMode = peVar7->inAltWeaponMode;
-          local_178.lerp.eFlags.m_flags[0] = (peVar7->lerp).eFlags.m_flags[0];
-          local_178.lerp.pos.trType = (peVar7->lerp).pos.trType;
-          local_178.lerp.pos._1_3_ = *(undefined3 *)&(peVar7->lerp).pos.field_0x1;
-          local_178.lerp.pos.trTime = (peVar7->lerp).pos.trTime;
-          local_178.lerp.pos._8_8_ = *(undefined8 *)&(peVar7->lerp).pos.trDuration;
+          local_178.number = peVar6->number;
+          local_178.otherEntityNum = peVar6->otherEntityNum;
+          local_178.attackerEntityNum = peVar6->attackerEntityNum;
+          local_178.groundEntityNum = peVar6->groundEntityNum;
+          local_178.eType = peVar6->eType;
+          local_178.surfType = peVar6->surfType;
+          local_178.inAltWeaponMode = peVar6->inAltWeaponMode;
+          local_178.lerp.eFlags.m_flags[0] = (peVar6->lerp).eFlags.m_flags[0];
+          local_178.lerp.pos.trType = (peVar6->lerp).pos.trType;
+          local_178.lerp.pos._1_3_ = *(undefined3 *)&(peVar6->lerp).pos.field_0x1;
+          local_178.lerp.pos.trTime = (peVar6->lerp).pos.trTime;
+          local_178.lerp.pos._8_8_ = *(undefined8 *)&(peVar6->lerp).pos.trDuration;
           local_178.lerp.pos.trBase._4_8_ =
-               *(undefined8 *)((longlong)&(peVar7->lerp).pos.trBase + 4);
-          local_178.lerp.pos.trDelta._0_8_ = *(undefined8 *)&(peVar7->lerp).pos.trDelta;
-          local_178.lerp._36_8_ = *(undefined8 *)((longlong)&(peVar7->lerp).pos.trDelta + 8);
-          local_178.lerp.apos._4_8_ = *(undefined8 *)&(peVar7->lerp).apos.field_0x4;
-          local_178.lerp.apos._12_8_ = *(undefined8 *)&(peVar7->lerp).apos.field_0xc;
-          local_178.lerp.apos._20_8_ = *(undefined8 *)&(peVar7->lerp).apos.field_0x14;
-          local_178.lerp.apos._28_8_ = *(undefined8 *)&(peVar7->lerp).apos.field_0x1c;
-          local_178.lerp.u.loopFx = (peVar7->lerp).u.loopFx;
-          local_178.lerp.u._8_8_ = *(undefined8 *)((longlong)&(peVar7->lerp).u + 8);
-          local_178.lerp.u._16_8_ = *(undefined8 *)((longlong)&(peVar7->lerp).u + 0x10);
-          local_178.lerp.u._24_8_ = *(undefined8 *)((longlong)&(peVar7->lerp).u + 0x18);
-          local_178._120_8_ = *(undefined8 *)((longlong)&(peVar7->lerp).u + 0x20);
-          local_178._128_8_ = *(undefined8 *)((longlong)&peVar7->staticState + 4);
-          local_178.time2 = peVar7->time2;
-          local_178.loopSound = peVar7->loopSound;
-          local_178.clientNum = peVar7->clientNum;
-          local_178.hudData = peVar7->hudData;
-          local_178.eventSequence = peVar7->eventSequence;
-          local_178.eventParm = peVar7->eventParm;
-          local_178.events[0] = peVar7->events[0];
-          local_178.events[1] = peVar7->events[1];
-          local_178.events[2] = peVar7->events[2];
-          local_178.events[3] = peVar7->events[3];
-          local_178.index = peVar7->index;
-          local_178.eventParm2 = peVar7->eventParm2;
-          local_178.un = peVar7->un;
-          local_178.animInfo.animTime = (peVar7->animInfo).animTime;
-          local_178._208_8_ = *(undefined8 *)&(peVar7->animInfo).field1_0x4;
-          local_178.partBits._0_8_ = *(undefined8 *)&peVar7->partBits;
-          local_178.partBits._8_8_ = *(undefined8 *)&(peVar7->partBits).field_0x8;
-          local_178.partBits._16_8_ = *(undefined8 *)&(peVar7->partBits).field_0x10;
-          local_178.partBits._24_8_ = *(undefined8 *)&(peVar7->partBits).field_0x18;
+               *(undefined8 *)((longlong)&(peVar6->lerp).pos.trBase + 4);
+          local_178.lerp.pos.trDelta._0_8_ = *(undefined8 *)&(peVar6->lerp).pos.trDelta;
+          local_178.lerp._36_8_ = *(undefined8 *)((longlong)&(peVar6->lerp).pos.trDelta + 8);
+          local_178.lerp.apos._4_8_ = *(undefined8 *)&(peVar6->lerp).apos.field_0x4;
+          local_178.lerp.apos._12_8_ = *(undefined8 *)&(peVar6->lerp).apos.field_0xc;
+          local_178.lerp.apos._20_8_ = *(undefined8 *)&(peVar6->lerp).apos.field_0x14;
+          local_178.lerp.apos._28_8_ = *(undefined8 *)&(peVar6->lerp).apos.field_0x1c;
+          local_178.lerp.u.loopFx = (peVar6->lerp).u.loopFx;
+          local_178.lerp.u._8_8_ = *(undefined8 *)((longlong)&(peVar6->lerp).u + 8);
+          local_178.lerp.u._16_8_ = *(undefined8 *)((longlong)&(peVar6->lerp).u + 0x10);
+          local_178.lerp.u._24_8_ = *(undefined8 *)((longlong)&(peVar6->lerp).u + 0x18);
+          local_178._120_8_ = *(undefined8 *)((longlong)&(peVar6->lerp).u + 0x20);
+          local_178._128_8_ = *(undefined8 *)((longlong)&peVar6->staticState + 4);
+          local_178.time2 = peVar6->time2;
+          local_178.loopSound = peVar6->loopSound;
+          local_178.clientNum = peVar6->clientNum;
+          local_178.hudData = peVar6->hudData;
+          local_178.eventSequence = peVar6->eventSequence;
+          local_178.eventParm = peVar6->eventParm;
+          local_178.events[0] = peVar6->events[0];
+          local_178.events[1] = peVar6->events[1];
+          local_178.events[2] = peVar6->events[2];
+          local_178.events[3] = peVar6->events[3];
+          local_178.index = peVar6->index;
+          local_178.eventParm2 = peVar6->eventParm2;
+          local_178.un = peVar6->un;
+          local_178.animInfo.animTime = (peVar6->animInfo).animTime;
+          local_178._208_8_ = *(undefined8 *)&(peVar6->animInfo).field1_0x4;
+          local_178.partBits._0_8_ = *(undefined8 *)&peVar6->partBits;
+          local_178.partBits._8_8_ = *(undefined8 *)&(peVar6->partBits).field_0x8;
+          local_178.partBits._16_8_ = *(undefined8 *)&(peVar6->partBits).field_0x10;
+          local_178.partBits._24_8_ = *(undefined8 *)&(peVar6->partBits).field_0x18;
         }
       }
-      if (0xffff < uVar5 + 0x8000) {
+      if (0xffff < uVar4 + 0x8000) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                            ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
       }
-      local_178.number = (short)uVar5;
-      CL_ParseMP_DeltaEntity(local_190,param_2,(int)local_1a8,param_4,param_5,uVar5,&local_178);
+      local_178.number = (short)uVar4;
+      CL_ParseMP_DeltaEntity(local_190,msg,(int)local_1a8,oldframe,newframe,uVar4,&local_178);
     }
-    uVar5 = (int)local_188 + 1;
-    local_188 = (ulonglong)uVar5;
-    iVar2 = param_2->overflowed;
+    uVar4 = (int)local_188 + 1;
+    local_188 = (ulonglong)uVar4;
+    iVar2 = msg->overflowed;
   }
-  if (uVar10 != 99999) {
-    while (pdVar3 = DVARINT_cl_shownet, param_2->overflowed == 0) {
+  if (uVar9 != 99999) {
+    while (pdVar3 = DVARINT_cl_shownet, msg->overflowed == 0) {
       if (DVARINT_cl_shownet == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -1053,11 +1049,11 @@ CL_ParseMP_ParsePacketEntities
       if ((pdVar3->current).integer == 3) {
         Com_Printf(0xe,"%3i:  unchanged: %i\n");
       }
-      pCVar13 = local_190;
-      CL_ParseMP_CopyOldEntity(local_190,param_5,peVar8,param_4);
-      peVar14 = (entityState_t *)((longlong)&peVar14->number + 1);
+      pCVar12 = local_190;
+      CL_ParseMP_CopyOldEntity(local_190,newframe,peVar7,oldframe);
+      index = (entityState_t *)((longlong)&index->number + 1);
       if ((msg_dumpEnts->current).enabled != false) {
-        ptVar1 = &(peVar8->lerp).pos;
+        ptVar1 = &(peVar7->lerp).pos;
         if (ptVar1 == (trajectory_t_secure *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\q_shared_inline.h",
@@ -1065,14 +1061,14 @@ CL_ParseMP_ParsePacketEntities
         }
         if (*(int *)ptVar1 == 4) {
           local_1a8 = &local_1a0;
-          uVar5 = *(uint *)((longlong)&(peVar8->lerp).pos.trBase + 4);
-          local_198 = (float)((uint)(peVar8->lerp).pos.trBase.v[2] ^ uVar5 ^ s_trbase_aab_Z);
-          local_19c = (float)(uVar5 ^ (uint)(peVar8->lerp).pos.trBase.v[0] ^ s_trbase_aab_Y);
-          local_1a0 = (float)(~s_trbase_aab_X ^ (uint)(peVar8->lerp).pos.trBase.v[0]);
-          ppfVar11 = &local_1a8;
-          for (lVar9 = 8; lVar9 != 0; lVar9 = lVar9 + -1) {
-            *(undefined1 *)ppfVar11 = 0;
-            ppfVar11 = (float **)((longlong)ppfVar11 + 1);
+          uVar4 = *(uint *)((longlong)&(peVar7->lerp).pos.trBase + 4);
+          local_198 = (float)((uint)(peVar7->lerp).pos.trBase.v[2] ^ uVar4 ^ s_trbase_aab_Z);
+          local_19c = (float)(uVar4 ^ (uint)(peVar7->lerp).pos.trBase.v[0] ^ s_trbase_aab_Y);
+          local_1a0 = (float)(~s_trbase_aab_X ^ (uint)(peVar7->lerp).pos.trBase.v[0]);
+          ppfVar10 = &local_1a8;
+          for (lVar8 = 8; lVar8 != 0; lVar8 = lVar8 + -1) {
+            *(undefined1 *)ppfVar10 = 0;
+            ppfVar10 = (float **)((longlong)ppfVar10 + 1);
           }
           local_1a8 = (float *)CONCAT44(local_1a8._4_4_,local_1a0);
           if (((((uint)local_1a0 & 0x7f800000) == 0x7f800000) ||
@@ -1088,22 +1084,22 @@ CL_ParseMP_ParsePacketEntities
           }
         }
         else {
-          local_1a0 = (peVar8->lerp).pos.trBase.v[0];
-          local_19c = (peVar8->lerp).pos.trBase.v[1];
-          local_198 = (peVar8->lerp).pos.trBase.v[2];
+          local_1a0 = (peVar7->lerp).pos.trBase.v[0];
+          local_19c = (peVar7->lerp).pos.trBase.v[1];
+          local_198 = (peVar7->lerp).pos.trBase.v[2];
         }
-        BG_GetEntityTypeName(peVar8->eType);
+        BG_GetEntityTypeName(peVar7->eType);
         Com_Printf(0xe,"%3i: unchanged ent, eType %s at %f, %f, %f\n");
-        pfVar12 = &local_1a0;
-        for (lVar9 = 0xc; pCVar13 = local_190, lVar9 != 0; lVar9 = lVar9 + -1) {
-          *(undefined1 *)pfVar12 = 0;
-          pfVar12 = (float *)((longlong)pfVar12 + 1);
+        pfVar11 = &local_1a0;
+        for (lVar8 = 0xc; pCVar12 = local_190, lVar8 != 0; lVar8 = lVar8 + -1) {
+          *(undefined1 *)pfVar11 = 0;
+          pfVar11 = (float *)((longlong)pfVar11 + 1);
         }
       }
-      if ((longlong)(ulonglong)param_4->numEntities <= (longlong)peVar14) break;
-      peVar8 = CL_ParseMP_GetEntityStateForFrame(pCVar13,param_4,(long64)peVar14);
+      if ((longlong)(ulonglong)oldframe->numEntities <= (longlong)index) break;
+      peVar7 = CL_ParseMP_GetEntityStateForFrame(pCVar12,oldframe,(long64)index);
     }
-    uVar5 = (uint)local_188;
+    uVar4 = (uint)local_188;
   }
   pdVar3 = DVARBOOL_cl_shownuments;
   if (DVARBOOL_cl_shownuments == (dvar_t *)0x0) {
@@ -1115,15 +1111,15 @@ CL_ParseMP_ParsePacketEntities
   if (((pdVar3->current).enabled != false) || ((msg_dumpEnts->current).enabled != false)) {
     Com_Printf(0xe,"Entities in packet for serverTime %i: %i\n");
   }
-  if ((((param_5->info).snapFlags & 8) != 0) &&
-     ((ulonglong)param_5->numEntities != cls.nextNoDeltaEntity)) {
+  if ((((newframe->info).snapFlags & 8) != 0) &&
+     ((ulonglong)newframe->numEntities != cls.nextNoDeltaEntity)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_parse_mp.cpp",0x2cf,
                        ASSERT_TYPE_ASSERT,
                        "( static_cast<SnapshotEntryIndex>(newframe->numEntities) ) == ( cls.nextNoDeltaEntity )"
                        ,"%s == %s\n\t%lli, %lli");
   }
-  CG_DrawNetMP_TrackClientEntities(uVar5);
+  CG_DrawNetMP_TrackClientEntities(uVar4);
   return;
 }
 
@@ -1147,8 +1143,8 @@ CL_ParseMP_ParsePacketEntities
 
 bool __cdecl
 CL_ParseMP_ParsePacketClients
-          (LocalClientNum_t param_1,ClActiveClientMP *param_2,msg_t *param_3,int param_4,
-          ClSnapshot *param_5,ClSnapshot *param_6)
+          (LocalClientNum_t localClientNum,ClActiveClientMP *cl,msg_t *msg,int time,
+          ClSnapshot *oldframe,ClSnapshot *newframe)
 
 {
   int iVar1;
@@ -1165,45 +1161,45 @@ CL_ParseMP_ParsePacketClients
   short sVar12;
   AnimLinkedToType AVar13;
   clientState_t *pcVar14;
-  uint uVar15;
-  int iVar16;
+  uint indexBits;
+  int iVar15;
+  clientState_t *pcVar16;
   clientState_t *pcVar17;
-  clientState_t *pcVar18;
-  longlong lVar19;
-  clientState_t *pcVar20;
-  clientState_t *pcVar21;
-  int iVar22;
-  longlong lVar23;
+  longlong lVar18;
+  clientState_t *pcVar19;
+  clientState_t *old;
+  int iVar20;
+  longlong lVar21;
   undefined1 auStackY_258 [32];
   clientState_t local_1f8;
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_258;
-  lVar23 = 0;
-  pcVar21 = (clientState_t *)0x0;
-  param_6->parseClientsIndex = param_2->parseClientsIndex;
-  param_6->numClients = 0;
-  if (param_5 == (ClSnapshot *)0x0) {
-    iVar22 = 99999;
+  lVar21 = 0;
+  old = (clientState_t *)0x0;
+  newframe->parseClientsIndex = cl->parseClientsIndex;
+  newframe->numClients = 0;
+  if (oldframe == (ClSnapshot *)0x0) {
+    iVar20 = 99999;
   }
-  else if (param_5->numClients == 0) {
-    iVar22 = 99999;
+  else if (oldframe->numClients == 0) {
+    iVar20 = 99999;
   }
   else {
-    pcVar21 = param_2->parseClients +
-              param_5->parseClientsIndex % (longlong)(ulonglong)param_2->parseClientsCount;
-    iVar22 = pcVar21->clientIndex;
+    old = cl->parseClients +
+          oldframe->parseClientsIndex % (longlong)(ulonglong)cl->parseClientsCount;
+    iVar20 = old->clientIndex;
   }
-  uVar15 = ComCharacterLimits::GetClientBits();
-  iVar16 = param_3->overflowed;
-  while ((iVar16 == 0 && (iVar16 = MSG_ReadBit(param_3), iVar16 != 0))) {
-    iVar16 = MSG_ReadEntityIndex(param_3,uVar15);
-    if (param_3->cursize < param_3->readcount) {
+  indexBits = ComCharacterLimits::GetClientBits();
+  iVar15 = msg->overflowed;
+  while ((iVar15 == 0 && (iVar15 = MSG_ReadBit(msg), iVar15 != 0))) {
+    iVar15 = MSG_ReadEntityIndex(msg,indexBits);
+    if (msg->cursize < msg->readcount) {
       return false;
     }
-    iVar1 = iVar22 - iVar16;
+    iVar1 = iVar20 - iVar15;
     pdVar3 = DVARINT_cl_shownet;
-    while (DVARINT_cl_shownet = pdVar3, iVar22 < iVar16) {
+    while (DVARINT_cl_shownet = pdVar3, iVar20 < iVar15) {
       if (pdVar3 == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -1214,101 +1210,100 @@ CL_ParseMP_ParsePacketClients
       if ((pdVar3->current).integer == 3) {
         Com_Printf(0xe,"%3i:  unchanged: %i\n");
       }
-      lVar19 = 3;
-      pcVar18 = pcVar21;
-      pcVar14 = param_2->parseClients +
-                param_2->parseClientsIndex % (longlong)(ulonglong)param_2->parseClientsCount;
+      lVar18 = 3;
+      pcVar17 = old;
+      pcVar14 = cl->parseClients +
+                cl->parseClientsIndex % (longlong)(ulonglong)cl->parseClientsCount;
       do {
-        pcVar20 = pcVar14;
-        pcVar17 = pcVar18;
-        pcVar14 = (clientState_t *)(pcVar20->name + 8);
-        tVar4 = pcVar17->team;
-        uVar5 = *(undefined3 *)&pcVar17->field_0x5;
-        iVar22 = pcVar17->modelindex;
-        bVar6 = pcVar17->dualWielding;
-        bVar7 = pcVar17->offhandShieldDeployed;
-        bVar8 = pcVar17->riotShieldEquipped;
-        bVar9 = pcVar17->hybridScopeState;
-        pcVar18 = (clientState_t *)(pcVar17->name + 8);
-        pcVar20->clientIndex = pcVar17->clientIndex;
-        pcVar20->team = tVar4;
-        *(undefined3 *)&pcVar20->field_0x5 = uVar5;
-        pcVar20->modelindex = iVar22;
-        pcVar20->dualWielding = bVar6;
-        pcVar20->offhandShieldDeployed = bVar7;
-        pcVar20->riotShieldEquipped = bVar8;
-        pcVar20->hybridScopeState = bVar9;
-        bVar6 = pcVar17->usingNVG;
-        bVar7 = pcVar17->isOnWall;
-        bVar8 = pcVar17->isScriptedSceneAnim;
-        bVar9 = pcVar17->isBot;
-        bVar10 = pcVar17->enableVehicleOccupancyAnimations;
-        uVar11 = *(undefined2 *)&pcVar17->field_0x16;
-        uVar2 = *(undefined8 *)pcVar17->weaponShotCount;
-        pcVar20->doNotSimulateTracers = pcVar17->doNotSimulateTracers;
-        pcVar20->usingNVG = bVar6;
-        pcVar20->isOnWall = bVar7;
-        pcVar20->isScriptedSceneAnim = bVar8;
-        pcVar20->isBot = bVar9;
-        pcVar20->enableVehicleOccupancyAnimations = bVar10;
-        *(undefined2 *)&pcVar20->field_0x16 = uVar11;
-        *(undefined8 *)pcVar20->weaponShotCount = uVar2;
-        bVar6 = pcVar17->isWeaponSmoking[1];
-        sVar12 = pcVar17->meleeChargeEnt;
-        iVar22 = pcVar17->meleeAnimDataPacked;
-        AVar13 = pcVar17->animLinkedToType;
-        uVar5 = *(undefined3 *)&pcVar17->field_0x29;
-        iVar1 = pcVar17->attachModelIndex[0];
-        pcVar20->isWeaponSmoking[0] = pcVar17->isWeaponSmoking[0];
-        pcVar20->isWeaponSmoking[1] = bVar6;
-        pcVar20->meleeChargeEnt = sVar12;
-        pcVar20->meleeAnimDataPacked = iVar22;
-        pcVar20->animLinkedToType = AVar13;
-        *(undefined3 *)&pcVar20->field_0x29 = uVar5;
-        pcVar20->attachModelIndex[0] = iVar1;
-        uVar2 = *(undefined8 *)(pcVar17->attachModelIndex + 3);
-        *(undefined8 *)(pcVar20->attachModelIndex + 1) =
-             *(undefined8 *)(pcVar17->attachModelIndex + 1);
-        *(undefined8 *)(pcVar20->attachModelIndex + 3) = uVar2;
-        uVar2 = *(undefined8 *)(pcVar17->attachModelIndex + 7);
-        *(undefined8 *)(pcVar20->attachModelIndex + 5) =
-             *(undefined8 *)(pcVar17->attachModelIndex + 5);
-        *(undefined8 *)(pcVar20->attachModelIndex + 7) = uVar2;
-        uVar2 = *(undefined8 *)(pcVar17->attachTagIndex + 2);
-        *(undefined8 *)pcVar20->attachTagIndex = *(undefined8 *)pcVar17->attachTagIndex;
-        *(undefined8 *)(pcVar20->attachTagIndex + 2) = uVar2;
-        uVar2 = *(undefined8 *)(pcVar17->attachTagIndex + 6);
-        *(undefined8 *)(pcVar20->attachTagIndex + 4) = *(undefined8 *)(pcVar17->attachTagIndex + 4);
-        *(undefined8 *)(pcVar20->attachTagIndex + 6) = uVar2;
-        uVar2 = *(undefined8 *)pcVar17->name;
-        *(undefined8 *)(pcVar20->attachTagIndex + 8) = *(undefined8 *)(pcVar17->attachTagIndex + 8);
-        *(undefined8 *)pcVar20->name = uVar2;
-        lVar19 = lVar19 + -1;
-      } while (lVar19 != 0);
-      tVar4 = pcVar18->team;
-      uVar5 = *(undefined3 *)&pcVar18->field_0x5;
-      uVar2 = *(undefined8 *)(pcVar17->name + 0x10);
-      lVar23 = lVar23 + 1;
-      pcVar14->clientIndex = pcVar18->clientIndex;
+        pcVar19 = pcVar14;
+        pcVar16 = pcVar17;
+        pcVar14 = (clientState_t *)(pcVar19->name + 8);
+        tVar4 = pcVar16->team;
+        uVar5 = *(undefined3 *)&pcVar16->field_0x5;
+        iVar20 = pcVar16->modelindex;
+        bVar6 = pcVar16->dualWielding;
+        bVar7 = pcVar16->offhandShieldDeployed;
+        bVar8 = pcVar16->riotShieldEquipped;
+        bVar9 = pcVar16->hybridScopeState;
+        pcVar17 = (clientState_t *)(pcVar16->name + 8);
+        pcVar19->clientIndex = pcVar16->clientIndex;
+        pcVar19->team = tVar4;
+        *(undefined3 *)&pcVar19->field_0x5 = uVar5;
+        pcVar19->modelindex = iVar20;
+        pcVar19->dualWielding = bVar6;
+        pcVar19->offhandShieldDeployed = bVar7;
+        pcVar19->riotShieldEquipped = bVar8;
+        pcVar19->hybridScopeState = bVar9;
+        bVar6 = pcVar16->usingNVG;
+        bVar7 = pcVar16->isOnWall;
+        bVar8 = pcVar16->isScriptedSceneAnim;
+        bVar9 = pcVar16->isBot;
+        bVar10 = pcVar16->enableVehicleOccupancyAnimations;
+        uVar11 = *(undefined2 *)&pcVar16->field_0x16;
+        uVar2 = *(undefined8 *)pcVar16->weaponShotCount;
+        pcVar19->doNotSimulateTracers = pcVar16->doNotSimulateTracers;
+        pcVar19->usingNVG = bVar6;
+        pcVar19->isOnWall = bVar7;
+        pcVar19->isScriptedSceneAnim = bVar8;
+        pcVar19->isBot = bVar9;
+        pcVar19->enableVehicleOccupancyAnimations = bVar10;
+        *(undefined2 *)&pcVar19->field_0x16 = uVar11;
+        *(undefined8 *)pcVar19->weaponShotCount = uVar2;
+        bVar6 = pcVar16->isWeaponSmoking[1];
+        sVar12 = pcVar16->meleeChargeEnt;
+        iVar20 = pcVar16->meleeAnimDataPacked;
+        AVar13 = pcVar16->animLinkedToType;
+        uVar5 = *(undefined3 *)&pcVar16->field_0x29;
+        iVar1 = pcVar16->attachModelIndex[0];
+        pcVar19->isWeaponSmoking[0] = pcVar16->isWeaponSmoking[0];
+        pcVar19->isWeaponSmoking[1] = bVar6;
+        pcVar19->meleeChargeEnt = sVar12;
+        pcVar19->meleeAnimDataPacked = iVar20;
+        pcVar19->animLinkedToType = AVar13;
+        *(undefined3 *)&pcVar19->field_0x29 = uVar5;
+        pcVar19->attachModelIndex[0] = iVar1;
+        uVar2 = *(undefined8 *)(pcVar16->attachModelIndex + 3);
+        *(undefined8 *)(pcVar19->attachModelIndex + 1) =
+             *(undefined8 *)(pcVar16->attachModelIndex + 1);
+        *(undefined8 *)(pcVar19->attachModelIndex + 3) = uVar2;
+        uVar2 = *(undefined8 *)(pcVar16->attachModelIndex + 7);
+        *(undefined8 *)(pcVar19->attachModelIndex + 5) =
+             *(undefined8 *)(pcVar16->attachModelIndex + 5);
+        *(undefined8 *)(pcVar19->attachModelIndex + 7) = uVar2;
+        uVar2 = *(undefined8 *)(pcVar16->attachTagIndex + 2);
+        *(undefined8 *)pcVar19->attachTagIndex = *(undefined8 *)pcVar16->attachTagIndex;
+        *(undefined8 *)(pcVar19->attachTagIndex + 2) = uVar2;
+        uVar2 = *(undefined8 *)(pcVar16->attachTagIndex + 6);
+        *(undefined8 *)(pcVar19->attachTagIndex + 4) = *(undefined8 *)(pcVar16->attachTagIndex + 4);
+        *(undefined8 *)(pcVar19->attachTagIndex + 6) = uVar2;
+        uVar2 = *(undefined8 *)pcVar16->name;
+        *(undefined8 *)(pcVar19->attachTagIndex + 8) = *(undefined8 *)(pcVar16->attachTagIndex + 8);
+        *(undefined8 *)pcVar19->name = uVar2;
+        lVar18 = lVar18 + -1;
+      } while (lVar18 != 0);
+      tVar4 = pcVar17->team;
+      uVar5 = *(undefined3 *)&pcVar17->field_0x5;
+      uVar2 = *(undefined8 *)(pcVar16->name + 0x10);
+      lVar21 = lVar21 + 1;
+      pcVar14->clientIndex = pcVar17->clientIndex;
       pcVar14->team = tVar4;
       *(undefined3 *)&pcVar14->field_0x5 = uVar5;
-      *(undefined8 *)(pcVar20->name + 0x10) = uVar2;
-      *(undefined8 *)(pcVar20->name + 0x18) = *(undefined8 *)(pcVar17->name + 0x18);
-      param_2->parseClientsIndex = param_2->parseClientsIndex + 1;
-      param_6->numClients = param_6->numClients + 1;
-      if (lVar23 < (longlong)(ulonglong)param_5->numClients) {
-        pcVar21 = param_2->parseClients +
-                  (param_5->parseClientsIndex + lVar23) %
-                  (longlong)(ulonglong)param_2->parseClientsCount;
-        iVar22 = pcVar21->clientIndex;
+      *(undefined8 *)(pcVar19->name + 0x10) = uVar2;
+      *(undefined8 *)(pcVar19->name + 0x18) = *(undefined8 *)(pcVar16->name + 0x18);
+      cl->parseClientsIndex = cl->parseClientsIndex + 1;
+      newframe->numClients = newframe->numClients + 1;
+      if (lVar21 < (longlong)(ulonglong)oldframe->numClients) {
+        old = cl->parseClients +
+              (oldframe->parseClientsIndex + lVar21) % (longlong)(ulonglong)cl->parseClientsCount;
+        iVar20 = old->clientIndex;
       }
       else {
-        iVar22 = 99999;
+        iVar20 = 99999;
       }
-      iVar1 = iVar22 - iVar16;
+      iVar1 = iVar20 - iVar15;
       pdVar3 = DVARINT_cl_shownet;
     }
-    if (iVar22 == iVar16) {
+    if (iVar20 == iVar15) {
       if (pdVar3 == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -1319,20 +1314,19 @@ CL_ParseMP_ParsePacketClients
       if ((pdVar3->current).integer == 3) {
         Com_Printf(0xe,"%3i:  delta: %i\n");
       }
-      CL_ParseMP_DeltaClient(param_1,param_2,param_3,param_4,param_6,iVar16,pcVar21,0);
-      lVar23 = lVar23 + 1;
-      if (lVar23 < (longlong)(ulonglong)param_5->numClients) {
-        pcVar21 = param_2->parseClients +
-                  (param_5->parseClientsIndex + lVar23) %
-                  (longlong)(ulonglong)param_2->parseClientsCount;
-        iVar22 = pcVar21->clientIndex;
+      CL_ParseMP_DeltaClient(localClientNum,cl,msg,time,newframe,iVar15,old,0);
+      lVar21 = lVar21 + 1;
+      if (lVar21 < (longlong)(ulonglong)oldframe->numClients) {
+        old = cl->parseClients +
+              (oldframe->parseClientsIndex + lVar21) % (longlong)(ulonglong)cl->parseClientsCount;
+        iVar20 = old->clientIndex;
       }
       else {
-        iVar22 = 99999;
+        iVar20 = 99999;
       }
     }
     else {
-      if (SBORROW4(iVar22,iVar16) != iVar1 < 0) {
+      if (SBORROW4(iVar20,iVar15) != iVar1 < 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_parse_mp.cpp",0x338,
                            ASSERT_TYPE_ASSERT,"(oldnum > newnum)","%s");
@@ -1348,12 +1342,12 @@ CL_ParseMP_ParsePacketClients
         Com_Printf(0xe,"%3i:  baseline: %i\n");
       }
       memset(&local_1f8,0,0x198);
-      CL_ParseMP_DeltaClient(param_1,param_2,param_3,param_4,param_6,iVar16,&local_1f8,0);
+      CL_ParseMP_DeltaClient(localClientNum,cl,msg,time,newframe,iVar15,&local_1f8,0);
     }
-    iVar16 = param_3->overflowed;
+    iVar15 = msg->overflowed;
   }
-  if (iVar22 != 99999) {
-    while (pdVar3 = DVARINT_cl_shownet, param_3->overflowed == 0) {
+  if (iVar20 != 99999) {
+    while (pdVar3 = DVARINT_cl_shownet, msg->overflowed == 0) {
       if (DVARINT_cl_shownet == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -1364,92 +1358,91 @@ CL_ParseMP_ParsePacketClients
       if ((pdVar3->current).integer == 3) {
         Com_Printf(0xe,"%3i:  unchanged: %i\n");
       }
-      lVar19 = 3;
-      pcVar14 = param_2->parseClients +
-                param_2->parseClientsIndex % (longlong)(ulonglong)param_2->parseClientsCount;
+      lVar18 = 3;
+      pcVar14 = cl->parseClients +
+                cl->parseClientsIndex % (longlong)(ulonglong)cl->parseClientsCount;
       do {
-        pcVar17 = pcVar21;
-        pcVar18 = pcVar14;
-        pcVar14 = (clientState_t *)(pcVar18->name + 8);
-        tVar4 = pcVar17->team;
-        uVar5 = *(undefined3 *)&pcVar17->field_0x5;
-        iVar22 = pcVar17->modelindex;
-        bVar6 = pcVar17->dualWielding;
-        bVar7 = pcVar17->offhandShieldDeployed;
-        bVar8 = pcVar17->riotShieldEquipped;
-        bVar9 = pcVar17->hybridScopeState;
-        pcVar21 = (clientState_t *)(pcVar17->name + 8);
-        pcVar18->clientIndex = pcVar17->clientIndex;
-        pcVar18->team = tVar4;
-        *(undefined3 *)&pcVar18->field_0x5 = uVar5;
-        pcVar18->modelindex = iVar22;
-        pcVar18->dualWielding = bVar6;
-        pcVar18->offhandShieldDeployed = bVar7;
-        pcVar18->riotShieldEquipped = bVar8;
-        pcVar18->hybridScopeState = bVar9;
-        bVar6 = pcVar17->usingNVG;
-        bVar7 = pcVar17->isOnWall;
-        bVar8 = pcVar17->isScriptedSceneAnim;
-        bVar9 = pcVar17->isBot;
-        bVar10 = pcVar17->enableVehicleOccupancyAnimations;
-        uVar11 = *(undefined2 *)&pcVar17->field_0x16;
-        uVar2 = *(undefined8 *)pcVar17->weaponShotCount;
-        pcVar18->doNotSimulateTracers = pcVar17->doNotSimulateTracers;
-        pcVar18->usingNVG = bVar6;
-        pcVar18->isOnWall = bVar7;
-        pcVar18->isScriptedSceneAnim = bVar8;
-        pcVar18->isBot = bVar9;
-        pcVar18->enableVehicleOccupancyAnimations = bVar10;
-        *(undefined2 *)&pcVar18->field_0x16 = uVar11;
-        *(undefined8 *)pcVar18->weaponShotCount = uVar2;
-        bVar6 = pcVar17->isWeaponSmoking[1];
-        sVar12 = pcVar17->meleeChargeEnt;
-        iVar22 = pcVar17->meleeAnimDataPacked;
-        AVar13 = pcVar17->animLinkedToType;
-        uVar5 = *(undefined3 *)&pcVar17->field_0x29;
-        iVar16 = pcVar17->attachModelIndex[0];
-        pcVar18->isWeaponSmoking[0] = pcVar17->isWeaponSmoking[0];
-        pcVar18->isWeaponSmoking[1] = bVar6;
-        pcVar18->meleeChargeEnt = sVar12;
-        pcVar18->meleeAnimDataPacked = iVar22;
-        pcVar18->animLinkedToType = AVar13;
-        *(undefined3 *)&pcVar18->field_0x29 = uVar5;
-        pcVar18->attachModelIndex[0] = iVar16;
-        uVar2 = *(undefined8 *)(pcVar17->attachModelIndex + 3);
-        *(undefined8 *)(pcVar18->attachModelIndex + 1) =
-             *(undefined8 *)(pcVar17->attachModelIndex + 1);
-        *(undefined8 *)(pcVar18->attachModelIndex + 3) = uVar2;
-        uVar2 = *(undefined8 *)(pcVar17->attachModelIndex + 7);
-        *(undefined8 *)(pcVar18->attachModelIndex + 5) =
-             *(undefined8 *)(pcVar17->attachModelIndex + 5);
-        *(undefined8 *)(pcVar18->attachModelIndex + 7) = uVar2;
-        uVar2 = *(undefined8 *)(pcVar17->attachTagIndex + 2);
-        *(undefined8 *)pcVar18->attachTagIndex = *(undefined8 *)pcVar17->attachTagIndex;
-        *(undefined8 *)(pcVar18->attachTagIndex + 2) = uVar2;
-        uVar2 = *(undefined8 *)(pcVar17->attachTagIndex + 6);
-        *(undefined8 *)(pcVar18->attachTagIndex + 4) = *(undefined8 *)(pcVar17->attachTagIndex + 4);
-        *(undefined8 *)(pcVar18->attachTagIndex + 6) = uVar2;
-        uVar2 = *(undefined8 *)pcVar17->name;
-        *(undefined8 *)(pcVar18->attachTagIndex + 8) = *(undefined8 *)(pcVar17->attachTagIndex + 8);
-        *(undefined8 *)pcVar18->name = uVar2;
-        lVar19 = lVar19 + -1;
-      } while (lVar19 != 0);
-      tVar4 = pcVar21->team;
-      uVar5 = *(undefined3 *)&pcVar21->field_0x5;
-      uVar2 = *(undefined8 *)(pcVar17->name + 0x10);
-      lVar23 = lVar23 + 1;
-      pcVar14->clientIndex = pcVar21->clientIndex;
+        pcVar16 = old;
+        pcVar17 = pcVar14;
+        pcVar14 = (clientState_t *)(pcVar17->name + 8);
+        tVar4 = pcVar16->team;
+        uVar5 = *(undefined3 *)&pcVar16->field_0x5;
+        iVar20 = pcVar16->modelindex;
+        bVar6 = pcVar16->dualWielding;
+        bVar7 = pcVar16->offhandShieldDeployed;
+        bVar8 = pcVar16->riotShieldEquipped;
+        bVar9 = pcVar16->hybridScopeState;
+        old = (clientState_t *)(pcVar16->name + 8);
+        pcVar17->clientIndex = pcVar16->clientIndex;
+        pcVar17->team = tVar4;
+        *(undefined3 *)&pcVar17->field_0x5 = uVar5;
+        pcVar17->modelindex = iVar20;
+        pcVar17->dualWielding = bVar6;
+        pcVar17->offhandShieldDeployed = bVar7;
+        pcVar17->riotShieldEquipped = bVar8;
+        pcVar17->hybridScopeState = bVar9;
+        bVar6 = pcVar16->usingNVG;
+        bVar7 = pcVar16->isOnWall;
+        bVar8 = pcVar16->isScriptedSceneAnim;
+        bVar9 = pcVar16->isBot;
+        bVar10 = pcVar16->enableVehicleOccupancyAnimations;
+        uVar11 = *(undefined2 *)&pcVar16->field_0x16;
+        uVar2 = *(undefined8 *)pcVar16->weaponShotCount;
+        pcVar17->doNotSimulateTracers = pcVar16->doNotSimulateTracers;
+        pcVar17->usingNVG = bVar6;
+        pcVar17->isOnWall = bVar7;
+        pcVar17->isScriptedSceneAnim = bVar8;
+        pcVar17->isBot = bVar9;
+        pcVar17->enableVehicleOccupancyAnimations = bVar10;
+        *(undefined2 *)&pcVar17->field_0x16 = uVar11;
+        *(undefined8 *)pcVar17->weaponShotCount = uVar2;
+        bVar6 = pcVar16->isWeaponSmoking[1];
+        sVar12 = pcVar16->meleeChargeEnt;
+        iVar20 = pcVar16->meleeAnimDataPacked;
+        AVar13 = pcVar16->animLinkedToType;
+        uVar5 = *(undefined3 *)&pcVar16->field_0x29;
+        iVar15 = pcVar16->attachModelIndex[0];
+        pcVar17->isWeaponSmoking[0] = pcVar16->isWeaponSmoking[0];
+        pcVar17->isWeaponSmoking[1] = bVar6;
+        pcVar17->meleeChargeEnt = sVar12;
+        pcVar17->meleeAnimDataPacked = iVar20;
+        pcVar17->animLinkedToType = AVar13;
+        *(undefined3 *)&pcVar17->field_0x29 = uVar5;
+        pcVar17->attachModelIndex[0] = iVar15;
+        uVar2 = *(undefined8 *)(pcVar16->attachModelIndex + 3);
+        *(undefined8 *)(pcVar17->attachModelIndex + 1) =
+             *(undefined8 *)(pcVar16->attachModelIndex + 1);
+        *(undefined8 *)(pcVar17->attachModelIndex + 3) = uVar2;
+        uVar2 = *(undefined8 *)(pcVar16->attachModelIndex + 7);
+        *(undefined8 *)(pcVar17->attachModelIndex + 5) =
+             *(undefined8 *)(pcVar16->attachModelIndex + 5);
+        *(undefined8 *)(pcVar17->attachModelIndex + 7) = uVar2;
+        uVar2 = *(undefined8 *)(pcVar16->attachTagIndex + 2);
+        *(undefined8 *)pcVar17->attachTagIndex = *(undefined8 *)pcVar16->attachTagIndex;
+        *(undefined8 *)(pcVar17->attachTagIndex + 2) = uVar2;
+        uVar2 = *(undefined8 *)(pcVar16->attachTagIndex + 6);
+        *(undefined8 *)(pcVar17->attachTagIndex + 4) = *(undefined8 *)(pcVar16->attachTagIndex + 4);
+        *(undefined8 *)(pcVar17->attachTagIndex + 6) = uVar2;
+        uVar2 = *(undefined8 *)pcVar16->name;
+        *(undefined8 *)(pcVar17->attachTagIndex + 8) = *(undefined8 *)(pcVar16->attachTagIndex + 8);
+        *(undefined8 *)pcVar17->name = uVar2;
+        lVar18 = lVar18 + -1;
+      } while (lVar18 != 0);
+      tVar4 = old->team;
+      uVar5 = *(undefined3 *)&old->field_0x5;
+      uVar2 = *(undefined8 *)(pcVar16->name + 0x10);
+      lVar21 = lVar21 + 1;
+      pcVar14->clientIndex = old->clientIndex;
       pcVar14->team = tVar4;
       *(undefined3 *)&pcVar14->field_0x5 = uVar5;
-      *(undefined8 *)(pcVar18->name + 0x10) = uVar2;
-      *(undefined8 *)(pcVar18->name + 0x18) = *(undefined8 *)(pcVar17->name + 0x18);
-      param_2->parseClientsIndex = param_2->parseClientsIndex + 1;
-      param_6->numClients = param_6->numClients + 1;
-      if (((longlong)(ulonglong)param_5->numClients <= lVar23) ||
-         (pcVar21 = param_2->parseClients +
-                    (param_5->parseClientsIndex + lVar23) %
-                    (longlong)(ulonglong)param_2->parseClientsCount, pcVar21->clientIndex == 99999))
-      break;
+      *(undefined8 *)(pcVar17->name + 0x10) = uVar2;
+      *(undefined8 *)(pcVar17->name + 0x18) = *(undefined8 *)(pcVar16->name + 0x18);
+      cl->parseClientsIndex = cl->parseClientsIndex + 1;
+      newframe->numClients = newframe->numClients + 1;
+      if (((longlong)(ulonglong)oldframe->numClients <= lVar21) ||
+         (old = cl->parseClients +
+                (oldframe->parseClientsIndex + lVar21) % (longlong)(ulonglong)cl->parseClientsCount,
+         old->clientIndex == 99999)) break;
     }
   }
   pdVar3 = DVARBOOL_cl_shownuments;
@@ -1482,8 +1475,8 @@ CL_ParseMP_ParsePacketClients
 
 void __cdecl
 CL_ParseMP_DeltaAgent
-          (ClActiveClientMP *param_1,msg_t *param_2,int param_3,ClSnapshot *param_4,int param_5,
-          agentState_s *param_6,int param_7)
+          (ClActiveClientMP *cl,msg_t *msg,int time,ClSnapshot *frame,int newnum,agentState_s *old,
+          int unchanged)
 
 {
   undefined8 uVar1;
@@ -1523,197 +1516,193 @@ CL_ParseMP_DeltaAgent
   BgWeaponHandle BVar35;
   uint uVar36;
   int iVar37;
-  agentState_s *paVar38;
+  agentState_s *to;
   
   if (!ComCharacterLimits::ms_isGameDataValid) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h",0xa8,
                        ASSERT_TYPE_ASSERT,"(ms_isGameDataValid)","%s");
   }
-  if ((int)ComCharacterLimits::ms_gameData.m_clientCount <= param_5) {
+  if ((int)ComCharacterLimits::ms_gameData.m_clientCount <= newnum) {
     if (!ComCharacterLimits::ms_isGameDataValid) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h",
                          0x7b,ASSERT_TYPE_ASSERT,"(ms_isGameDataValid)","%s");
     }
-    if (param_5 <= (int)(ComCharacterLimits::ms_gameData.m_characterCount - 1)) {
-      if (param_1->parseAgentsCount == 0) {
+    if (newnum <= (int)(ComCharacterLimits::ms_gameData.m_characterCount - 1)) {
+      if (cl->parseAgentsCount == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_parse_mp.cpp",0x374,
                            ASSERT_TYPE_ASSERT,"(cl->parseAgentsCount)","%s");
       }
-      paVar38 = param_1->parseAgents +
-                param_1->parseAgentsIndex % (longlong)(ulonglong)param_1->parseAgentsCount;
-      if (param_7 == 0) {
+      to = cl->parseAgents + cl->parseAgentsIndex % (longlong)(ulonglong)cl->parseAgentsCount;
+      if (unchanged == 0) {
         uVar36 = ComCharacterLimits::GetAgentBits();
-        iVar37 = MSG_ReadDeltaAgent(param_2,param_3,param_6,paVar38,param_5,uVar36);
+        iVar37 = MSG_ReadDeltaAgent(msg,time,old,to,newnum,uVar36);
         if (iVar37 != 0) {
           return;
         }
       }
       else {
-        sVar2 = param_6->meleeChargeEnt;
-        iVar37 = param_6->meleeAnimDataPacked;
-        tVar3 = param_6->team;
-        uVar4 = *(undefined3 *)&param_6->field_0x9;
-        iVar5 = param_6->modelindex;
-        paVar38->entityNum = param_6->entityNum;
-        paVar38->meleeChargeEnt = sVar2;
-        paVar38->meleeAnimDataPacked = iVar37;
-        paVar38->team = tVar3;
-        *(undefined3 *)&paVar38->field_0x9 = uVar4;
-        paVar38->modelindex = iVar5;
-        bVar6 = param_6->offhandShieldDeployed;
-        bVar7 = param_6->isUsingWeaponAltMode;
-        bVar8 = param_6->hybridScopeState;
-        uVar9 = param_6->field_0x17;
-        uVar1 = *(undefined8 *)param_6->weaponShotCount;
-        paVar38->dualWielding = param_6->dualWielding;
-        paVar38->offhandShieldDeployed = bVar6;
-        paVar38->isUsingWeaponAltMode = bVar7;
-        paVar38->hybridScopeState = bVar8;
-        paVar38->field_0x17 = uVar9;
-        *(undefined8 *)paVar38->weaponShotCount = uVar1;
-        bVar6 = param_6->isWeaponSmoking[1];
-        bVar7 = param_6->isOnWall;
-        bVar8 = param_6->isScriptedSceneAnim;
-        bVar10 = param_6->enableVehicleOccupancyAnimations;
-        bVar11 = param_6->usingNVG;
-        bVar12 = param_6->doNotSimulateTracers;
-        cVar13 = param_6->_padding_;
-        AVar14 = param_6->animLinkedToType;
-        uVar4 = *(undefined3 *)&param_6->field_0x29;
-        iVar37 = param_6->suitIndex;
-        paVar38->isWeaponSmoking[0] = param_6->isWeaponSmoking[0];
-        paVar38->isWeaponSmoking[1] = bVar6;
-        paVar38->isOnWall = bVar7;
-        paVar38->isScriptedSceneAnim = bVar8;
-        paVar38->enableVehicleOccupancyAnimations = bVar10;
-        paVar38->usingNVG = bVar11;
-        paVar38->doNotSimulateTracers = bVar12;
-        paVar38->_padding_ = cVar13;
-        paVar38->animLinkedToType = AVar14;
-        *(undefined3 *)&paVar38->field_0x29 = uVar4;
-        paVar38->suitIndex = iVar37;
-        uVar1 = *(undefined8 *)(param_6->attachModelIndex + 2);
-        *(undefined8 *)paVar38->attachModelIndex = *(undefined8 *)param_6->attachModelIndex;
-        *(undefined8 *)(paVar38->attachModelIndex + 2) = uVar1;
-        uVar1 = *(undefined8 *)(param_6->attachModelIndex + 6);
-        *(undefined8 *)(paVar38->attachModelIndex + 4) =
-             *(undefined8 *)(param_6->attachModelIndex + 4);
-        *(undefined8 *)(paVar38->attachModelIndex + 6) = uVar1;
-        uVar1 = *(undefined8 *)(param_6->attachTagIndex + 1);
-        *(undefined8 *)(paVar38->attachModelIndex + 8) =
-             *(undefined8 *)(param_6->attachModelIndex + 8);
-        *(undefined8 *)(paVar38->attachTagIndex + 1) = uVar1;
-        uVar1 = *(undefined8 *)(param_6->attachTagIndex + 5);
-        *(undefined8 *)(paVar38->attachTagIndex + 3) = *(undefined8 *)(param_6->attachTagIndex + 3);
-        *(undefined8 *)(paVar38->attachTagIndex + 5) = uVar1;
-        uVar1 = *(undefined8 *)(param_6->perks).array;
-        *(undefined8 *)(paVar38->attachTagIndex + 7) = *(undefined8 *)(param_6->attachTagIndex + 7);
-        *(undefined8 *)(paVar38->perks).array = uVar1;
-        iVar37 = (param_6->compressedAnimData).distance2D;
-        iVar5 = (param_6->compressedAnimData).distanceZ;
-        iVar15 = (param_6->compressedAnimData).angle;
-        (paVar38->compressedAnimData).flags = (param_6->compressedAnimData).flags;
-        (paVar38->compressedAnimData).distance2D = iVar37;
-        (paVar38->compressedAnimData).distanceZ = iVar5;
-        (paVar38->compressedAnimData).angle = iVar15;
-        uVar36 = param_6->name;
-        uVar16 = param_6->desiredSpeed;
-        uVar17 = param_6->strafeBlendYaw;
-        uVar18 = param_6->crouchBlendRatio;
-        uVar19 = param_6->groundPlaneSlope;
-        *(undefined8 *)&(paVar38->compressedAnimData).endScriptAnimTableIndex =
-             *(undefined8 *)&(param_6->compressedAnimData).endScriptAnimTableIndex;
-        paVar38->name = uVar36;
-        paVar38->desiredSpeed = uVar16;
-        paVar38->strafeBlendYaw = uVar17;
-        paVar38->crouchBlendRatio = uVar18;
-        paVar38->groundPlaneSlope = uVar19;
-        uVar16 = param_6->aimYaw;
-        uVar17 = param_6->aimPitch;
-        bVar6 = param_6->aimActive;
-        uVar18 = param_6->leanYaw;
-        uVar19 = param_6->lookAtState;
-        uVar20 = param_6->lookAtPitch;
-        uVar21 = param_6->lookAtYaw;
-        uVar22 = param_6->aimState;
-        uVar23 = param_6->whizbyIndex;
-        uVar24 = param_6->gestureIndex;
-        uVar25 = param_6->facialIndex;
-        uVar26 = param_6->doorSpeedIndex;
-        uVar27 = param_6->doorIndex;
-        uVar28 = param_6->strafeForwardIndex;
-        uVar29 = param_6->yawDelta;
-        paVar38->gunAdditiveIndex = param_6->gunAdditiveIndex;
-        paVar38->aimYaw = uVar16;
-        paVar38->aimPitch = uVar17;
-        paVar38->aimActive = bVar6;
-        paVar38->leanYaw = uVar18;
-        paVar38->lookAtState = uVar19;
-        paVar38->lookAtPitch = uVar20;
-        paVar38->lookAtYaw = uVar21;
-        paVar38->aimState = uVar22;
-        paVar38->whizbyIndex = uVar23;
-        paVar38->gestureIndex = uVar24;
-        paVar38->facialIndex = uVar25;
-        paVar38->doorSpeedIndex = uVar26;
-        paVar38->doorIndex = uVar27;
-        paVar38->strafeForwardIndex = uVar28;
-        paVar38->yawDelta = uVar29;
-        uVar16 = param_6->shootStyleIndex;
-        uVar17 = param_6->numShots;
-        uVar9 = param_6->field_0xb3;
-        uVar30 = param_6->groundTurretEntNum;
-        uVar31 = *(undefined2 *)&param_6->field_0xb6;
-        uVar1 = *(undefined8 *)(param_6->chargedWeaponInfo).weaponChargeAmount;
-        paVar38->civilianFocus = param_6->civilianFocus;
-        paVar38->shootStyleIndex = uVar16;
-        paVar38->numShots = uVar17;
-        paVar38->field_0xb3 = uVar9;
-        paVar38->groundTurretEntNum = uVar30;
-        *(undefined2 *)&paVar38->field_0xb6 = uVar31;
-        *(undefined8 *)(paVar38->chargedWeaponInfo).weaponChargeAmount = uVar1;
-        FVar32 = param_6->footstepMoveType;
-        bVar6 = param_6->canEmitFootsteps;
-        uVar4 = *(undefined3 *)&param_6->field_0xc9;
-        uVar36 = param_6->clothType;
-        paVar38->footstepActionType = param_6->footstepActionType;
-        paVar38->footstepMoveType = FVar32;
-        paVar38->canEmitFootsteps = bVar6;
-        *(undefined3 *)&paVar38->field_0xc9 = uVar4;
-        paVar38->clothType = uVar36;
-        uVar36 = param_6->execution;
-        EVar33 = param_6->executionStance;
-        iVar37 = param_6->executionStartTime;
-        paVar38->playerASM_scripted_anim_start_time = param_6->playerASM_scripted_anim_start_time;
-        paVar38->execution = uVar36;
-        paVar38->executionStance = EVar33;
-        paVar38->executionStartTime = iVar37;
-        uVar36 = param_6->carryObjectIndex;
-        uVar34 = param_6->carryObjectFlags;
-        bVar6 = param_6->isOnStairs;
-        uVar16 = param_6->skydiveAnimState;
-        uVar31 = *(undefined2 *)&param_6->field_0xee;
-        paVar38->vehicleAnimStateSeat = param_6->vehicleAnimStateSeat;
-        paVar38->carryObjectIndex = uVar36;
-        paVar38->carryObjectFlags = uVar34;
-        paVar38->isOnStairs = bVar6;
-        paVar38->skydiveAnimState = uVar16;
-        *(undefined2 *)&paVar38->field_0xee = uVar31;
-        BVar35.m_mapEntryId = (param_6->serverDobjTurretWeapon).m_mapEntryId;
-        paVar38->serverDobjHeldWeapon = (BgWeaponHandle)(param_6->serverDobjHeldWeapon).m_mapEntryId
-        ;
-        paVar38->serverDobjTurretWeapon = (BgWeaponHandle)BVar35.m_mapEntryId;
-        bVar6 = param_6->serverDobjStowHeldWeapon;
-        uVar31 = *(undefined2 *)&param_6->field_0xfa;
-        paVar38->serverDobjHideWeapon = param_6->serverDobjHideWeapon;
-        paVar38->serverDobjStowHeldWeapon = bVar6;
-        *(undefined2 *)&paVar38->field_0xfa = uVar31;
+        sVar2 = old->meleeChargeEnt;
+        iVar37 = old->meleeAnimDataPacked;
+        tVar3 = old->team;
+        uVar4 = *(undefined3 *)&old->field_0x9;
+        iVar5 = old->modelindex;
+        to->entityNum = old->entityNum;
+        to->meleeChargeEnt = sVar2;
+        to->meleeAnimDataPacked = iVar37;
+        to->team = tVar3;
+        *(undefined3 *)&to->field_0x9 = uVar4;
+        to->modelindex = iVar5;
+        bVar6 = old->offhandShieldDeployed;
+        bVar7 = old->isUsingWeaponAltMode;
+        bVar8 = old->hybridScopeState;
+        uVar9 = old->field_0x17;
+        uVar1 = *(undefined8 *)old->weaponShotCount;
+        to->dualWielding = old->dualWielding;
+        to->offhandShieldDeployed = bVar6;
+        to->isUsingWeaponAltMode = bVar7;
+        to->hybridScopeState = bVar8;
+        to->field_0x17 = uVar9;
+        *(undefined8 *)to->weaponShotCount = uVar1;
+        bVar6 = old->isWeaponSmoking[1];
+        bVar7 = old->isOnWall;
+        bVar8 = old->isScriptedSceneAnim;
+        bVar10 = old->enableVehicleOccupancyAnimations;
+        bVar11 = old->usingNVG;
+        bVar12 = old->doNotSimulateTracers;
+        cVar13 = old->_padding_;
+        AVar14 = old->animLinkedToType;
+        uVar4 = *(undefined3 *)&old->field_0x29;
+        iVar37 = old->suitIndex;
+        to->isWeaponSmoking[0] = old->isWeaponSmoking[0];
+        to->isWeaponSmoking[1] = bVar6;
+        to->isOnWall = bVar7;
+        to->isScriptedSceneAnim = bVar8;
+        to->enableVehicleOccupancyAnimations = bVar10;
+        to->usingNVG = bVar11;
+        to->doNotSimulateTracers = bVar12;
+        to->_padding_ = cVar13;
+        to->animLinkedToType = AVar14;
+        *(undefined3 *)&to->field_0x29 = uVar4;
+        to->suitIndex = iVar37;
+        uVar1 = *(undefined8 *)(old->attachModelIndex + 2);
+        *(undefined8 *)to->attachModelIndex = *(undefined8 *)old->attachModelIndex;
+        *(undefined8 *)(to->attachModelIndex + 2) = uVar1;
+        uVar1 = *(undefined8 *)(old->attachModelIndex + 6);
+        *(undefined8 *)(to->attachModelIndex + 4) = *(undefined8 *)(old->attachModelIndex + 4);
+        *(undefined8 *)(to->attachModelIndex + 6) = uVar1;
+        uVar1 = *(undefined8 *)(old->attachTagIndex + 1);
+        *(undefined8 *)(to->attachModelIndex + 8) = *(undefined8 *)(old->attachModelIndex + 8);
+        *(undefined8 *)(to->attachTagIndex + 1) = uVar1;
+        uVar1 = *(undefined8 *)(old->attachTagIndex + 5);
+        *(undefined8 *)(to->attachTagIndex + 3) = *(undefined8 *)(old->attachTagIndex + 3);
+        *(undefined8 *)(to->attachTagIndex + 5) = uVar1;
+        uVar1 = *(undefined8 *)(old->perks).array;
+        *(undefined8 *)(to->attachTagIndex + 7) = *(undefined8 *)(old->attachTagIndex + 7);
+        *(undefined8 *)(to->perks).array = uVar1;
+        iVar37 = (old->compressedAnimData).distance2D;
+        iVar5 = (old->compressedAnimData).distanceZ;
+        iVar15 = (old->compressedAnimData).angle;
+        (to->compressedAnimData).flags = (old->compressedAnimData).flags;
+        (to->compressedAnimData).distance2D = iVar37;
+        (to->compressedAnimData).distanceZ = iVar5;
+        (to->compressedAnimData).angle = iVar15;
+        uVar36 = old->name;
+        uVar16 = old->desiredSpeed;
+        uVar17 = old->strafeBlendYaw;
+        uVar18 = old->crouchBlendRatio;
+        uVar19 = old->groundPlaneSlope;
+        *(undefined8 *)&(to->compressedAnimData).endScriptAnimTableIndex =
+             *(undefined8 *)&(old->compressedAnimData).endScriptAnimTableIndex;
+        to->name = uVar36;
+        to->desiredSpeed = uVar16;
+        to->strafeBlendYaw = uVar17;
+        to->crouchBlendRatio = uVar18;
+        to->groundPlaneSlope = uVar19;
+        uVar16 = old->aimYaw;
+        uVar17 = old->aimPitch;
+        bVar6 = old->aimActive;
+        uVar18 = old->leanYaw;
+        uVar19 = old->lookAtState;
+        uVar20 = old->lookAtPitch;
+        uVar21 = old->lookAtYaw;
+        uVar22 = old->aimState;
+        uVar23 = old->whizbyIndex;
+        uVar24 = old->gestureIndex;
+        uVar25 = old->facialIndex;
+        uVar26 = old->doorSpeedIndex;
+        uVar27 = old->doorIndex;
+        uVar28 = old->strafeForwardIndex;
+        uVar29 = old->yawDelta;
+        to->gunAdditiveIndex = old->gunAdditiveIndex;
+        to->aimYaw = uVar16;
+        to->aimPitch = uVar17;
+        to->aimActive = bVar6;
+        to->leanYaw = uVar18;
+        to->lookAtState = uVar19;
+        to->lookAtPitch = uVar20;
+        to->lookAtYaw = uVar21;
+        to->aimState = uVar22;
+        to->whizbyIndex = uVar23;
+        to->gestureIndex = uVar24;
+        to->facialIndex = uVar25;
+        to->doorSpeedIndex = uVar26;
+        to->doorIndex = uVar27;
+        to->strafeForwardIndex = uVar28;
+        to->yawDelta = uVar29;
+        uVar16 = old->shootStyleIndex;
+        uVar17 = old->numShots;
+        uVar9 = old->field_0xb3;
+        uVar30 = old->groundTurretEntNum;
+        uVar31 = *(undefined2 *)&old->field_0xb6;
+        uVar1 = *(undefined8 *)(old->chargedWeaponInfo).weaponChargeAmount;
+        to->civilianFocus = old->civilianFocus;
+        to->shootStyleIndex = uVar16;
+        to->numShots = uVar17;
+        to->field_0xb3 = uVar9;
+        to->groundTurretEntNum = uVar30;
+        *(undefined2 *)&to->field_0xb6 = uVar31;
+        *(undefined8 *)(to->chargedWeaponInfo).weaponChargeAmount = uVar1;
+        FVar32 = old->footstepMoveType;
+        bVar6 = old->canEmitFootsteps;
+        uVar4 = *(undefined3 *)&old->field_0xc9;
+        uVar36 = old->clothType;
+        to->footstepActionType = old->footstepActionType;
+        to->footstepMoveType = FVar32;
+        to->canEmitFootsteps = bVar6;
+        *(undefined3 *)&to->field_0xc9 = uVar4;
+        to->clothType = uVar36;
+        uVar36 = old->execution;
+        EVar33 = old->executionStance;
+        iVar37 = old->executionStartTime;
+        to->playerASM_scripted_anim_start_time = old->playerASM_scripted_anim_start_time;
+        to->execution = uVar36;
+        to->executionStance = EVar33;
+        to->executionStartTime = iVar37;
+        uVar36 = old->carryObjectIndex;
+        uVar34 = old->carryObjectFlags;
+        bVar6 = old->isOnStairs;
+        uVar16 = old->skydiveAnimState;
+        uVar31 = *(undefined2 *)&old->field_0xee;
+        to->vehicleAnimStateSeat = old->vehicleAnimStateSeat;
+        to->carryObjectIndex = uVar36;
+        to->carryObjectFlags = uVar34;
+        to->isOnStairs = bVar6;
+        to->skydiveAnimState = uVar16;
+        *(undefined2 *)&to->field_0xee = uVar31;
+        BVar35.m_mapEntryId = (old->serverDobjTurretWeapon).m_mapEntryId;
+        to->serverDobjHeldWeapon = (BgWeaponHandle)(old->serverDobjHeldWeapon).m_mapEntryId;
+        to->serverDobjTurretWeapon = (BgWeaponHandle)BVar35.m_mapEntryId;
+        bVar6 = old->serverDobjStowHeldWeapon;
+        uVar31 = *(undefined2 *)&old->field_0xfa;
+        to->serverDobjHideWeapon = old->serverDobjHideWeapon;
+        to->serverDobjStowHeldWeapon = bVar6;
+        *(undefined2 *)&to->field_0xfa = uVar31;
       }
-      param_1->parseAgentsIndex = param_1->parseAgentsIndex + 1;
-      param_4->numAgents = param_4->numAgents + 1;
+      cl->parseAgentsIndex = cl->parseAgentsIndex + 1;
+      frame->numAgents = frame->numAgents + 1;
       return;
     }
   }
@@ -1755,65 +1744,63 @@ CL_ParseMP_DeltaAgent
 
 bool __cdecl
 CL_ParseMP_ParsePacketAgents
-          (ClActiveClientMP *param_1,msg_t *param_2,int param_3,ClSnapshot *param_4,
-          ClSnapshot *param_5)
+          (ClActiveClientMP *cl,msg_t *msg,int time,ClSnapshot *oldframe,ClSnapshot *newframe)
 
 {
   int iVar1;
   dvar_t *pdVar2;
-  uint uVar3;
-  int iVar4;
-  int iVar5;
-  agentState_s *paVar6;
-  longlong lVar7;
+  uint indexBits;
+  int iVar3;
+  int newnum;
+  agentState_s *old;
+  longlong lVar4;
   undefined1 auStackY_1a8 [32];
   agentState_s local_158;
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_1a8;
-  if (param_1 == (ClActiveClientMP *)0x0) {
+  if (cl == (ClActiveClientMP *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_parse_mp.cpp",0x391,
                        ASSERT_TYPE_ASSERT,"(cl)","%s");
   }
-  if (param_2 == (msg_t *)0x0) {
+  if (msg == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_parse_mp.cpp",0x392,
                        ASSERT_TYPE_ASSERT,"(msg)","%s");
   }
-  lVar7 = 0;
-  paVar6 = (agentState_s *)0x0;
-  param_5->parseAgentsIndex = param_1->parseAgentsIndex;
-  param_5->numAgents = 0;
-  if (param_4 == (ClSnapshot *)0x0) {
-    iVar5 = 99999;
+  lVar4 = 0;
+  old = (agentState_s *)0x0;
+  newframe->parseAgentsIndex = cl->parseAgentsIndex;
+  newframe->numAgents = 0;
+  if (oldframe == (ClSnapshot *)0x0) {
+    newnum = 99999;
   }
-  else if (param_4->numAgents == 0) {
-    iVar5 = 99999;
+  else if (oldframe->numAgents == 0) {
+    newnum = 99999;
   }
   else {
-    if (param_1->parseAgentsCount == 0) {
+    if (cl->parseAgentsCount == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_parse_mp.cpp",0x3a6,
                          ASSERT_TYPE_ASSERT,"(cl->parseAgentsCount)","%s");
     }
-    paVar6 = param_1->parseAgents +
-             param_4->parseAgentsIndex % (longlong)(ulonglong)param_1->parseAgentsCount;
-    iVar5 = (int)paVar6->entityNum;
+    old = cl->parseAgents + oldframe->parseAgentsIndex % (longlong)(ulonglong)cl->parseAgentsCount;
+    newnum = (int)old->entityNum;
   }
-  uVar3 = ComCharacterLimits::GetAgentBits();
-  iVar4 = param_2->overflowed;
-  while ((iVar4 == 0 && (iVar4 = MSG_ReadBit(param_2), iVar4 != 0))) {
-    if (param_1->parseAgentsCount == 0) {
+  indexBits = ComCharacterLimits::GetAgentBits();
+  iVar3 = msg->overflowed;
+  while ((iVar3 == 0 && (iVar3 = MSG_ReadBit(msg), iVar3 != 0))) {
+    if (cl->parseAgentsCount == 0) {
       return false;
     }
-    iVar4 = MSG_ReadEntityIndex(param_2,uVar3);
-    if (param_2->cursize < param_2->readcount) {
+    iVar3 = MSG_ReadEntityIndex(msg,indexBits);
+    if (msg->cursize < msg->readcount) {
       return false;
     }
-    iVar1 = iVar5 - iVar4;
+    iVar1 = newnum - iVar3;
     pdVar2 = DVARINT_cl_shownet;
-    while (DVARINT_cl_shownet = pdVar2, iVar5 < iVar4) {
+    while (DVARINT_cl_shownet = pdVar2, newnum < iVar3) {
       if (pdVar2 == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -1824,26 +1811,25 @@ CL_ParseMP_ParsePacketAgents
       if ((pdVar2->current).integer == 4) {
         Com_Printf(0xe,"%3i:  unchanged: %i\n");
       }
-      CL_ParseMP_DeltaAgent(param_1,param_2,param_3,param_5,iVar5,paVar6,1);
-      lVar7 = lVar7 + 1;
-      if (lVar7 < (longlong)(ulonglong)param_4->numAgents) {
-        if (param_1->parseAgentsCount == 0) {
+      CL_ParseMP_DeltaAgent(cl,msg,time,newframe,newnum,old,1);
+      lVar4 = lVar4 + 1;
+      if (lVar4 < (longlong)(ulonglong)oldframe->numAgents) {
+        if (cl->parseAgentsCount == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_parse_mp.cpp",
                              0x3d6,ASSERT_TYPE_ASSERT,"(cl->parseAgentsCount)","%s");
         }
-        paVar6 = param_1->parseAgents +
-                 (param_4->parseAgentsIndex + lVar7) %
-                 (longlong)(ulonglong)param_1->parseAgentsCount;
-        iVar5 = (int)paVar6->entityNum;
+        old = cl->parseAgents +
+              (oldframe->parseAgentsIndex + lVar4) % (longlong)(ulonglong)cl->parseAgentsCount;
+        newnum = (int)old->entityNum;
       }
       else {
-        iVar5 = 99999;
+        newnum = 99999;
       }
-      iVar1 = iVar5 - iVar4;
+      iVar1 = newnum - iVar3;
       pdVar2 = DVARINT_cl_shownet;
     }
-    if (iVar5 == iVar4) {
+    if (newnum == iVar3) {
       if (pdVar2 == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -1854,25 +1840,24 @@ CL_ParseMP_ParsePacketAgents
       if ((pdVar2->current).integer == 4) {
         Com_Printf(0xe,"%3i:  delta: %i\n");
       }
-      CL_ParseMP_DeltaAgent(param_1,param_2,param_3,param_5,iVar4,paVar6,0);
-      lVar7 = lVar7 + 1;
-      if (lVar7 < (longlong)(ulonglong)param_4->numAgents) {
-        if (param_1->parseAgentsCount == 0) {
+      CL_ParseMP_DeltaAgent(cl,msg,time,newframe,iVar3,old,0);
+      lVar4 = lVar4 + 1;
+      if (lVar4 < (longlong)(ulonglong)oldframe->numAgents) {
+        if (cl->parseAgentsCount == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_parse_mp.cpp",
                              0x3ed,ASSERT_TYPE_ASSERT,"(cl->parseAgentsCount)","%s");
         }
-        paVar6 = param_1->parseAgents +
-                 (param_4->parseAgentsIndex + lVar7) %
-                 (longlong)(ulonglong)param_1->parseAgentsCount;
-        iVar5 = (int)paVar6->entityNum;
+        old = cl->parseAgents +
+              (oldframe->parseAgentsIndex + lVar4) % (longlong)(ulonglong)cl->parseAgentsCount;
+        newnum = (int)old->entityNum;
       }
       else {
-        iVar5 = 99999;
+        newnum = 99999;
       }
     }
     else {
-      if (SBORROW4(iVar5,iVar4) != iVar1 < 0) {
+      if (SBORROW4(newnum,iVar3) != iVar1 < 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_parse_mp.cpp",0x3f4,
                            ASSERT_TYPE_ASSERT,"(oldnum > newnum)","%s");
@@ -1888,13 +1873,13 @@ CL_ParseMP_ParsePacketAgents
         Com_Printf(0xe,"%3i:  baseline: %i\n");
       }
       memset(&local_158,0,0xfc);
-      CL_ParseMP_DeltaAgent(param_1,param_2,param_3,param_5,iVar4,&local_158,0);
+      CL_ParseMP_DeltaAgent(cl,msg,time,newframe,iVar3,&local_158,0);
     }
-    iVar4 = param_2->overflowed;
+    iVar3 = msg->overflowed;
   }
-  if (iVar5 != 99999) {
-    while (pdVar2 = DVARINT_cl_shownet, param_2->overflowed == 0) {
-      if (param_1->parseAgentsCount == 0) {
+  if (newnum != 99999) {
+    while (pdVar2 = DVARINT_cl_shownet, msg->overflowed == 0) {
+      if (cl->parseAgentsCount == 0) {
         return false;
       }
       if (DVARINT_cl_shownet == (dvar_t *)0x0) {
@@ -1907,17 +1892,17 @@ CL_ParseMP_ParsePacketAgents
       if ((pdVar2->current).integer == 4) {
         Com_Printf(0xe,"%3i:  unchanged: %i\n");
       }
-      CL_ParseMP_DeltaAgent(param_1,param_2,param_3,param_5,iVar5,paVar6,1);
-      lVar7 = lVar7 + 1;
-      if ((longlong)(ulonglong)param_4->numAgents <= lVar7) break;
-      if (param_1->parseAgentsCount == 0) {
+      CL_ParseMP_DeltaAgent(cl,msg,time,newframe,newnum,old,1);
+      lVar4 = lVar4 + 1;
+      if ((longlong)(ulonglong)oldframe->numAgents <= lVar4) break;
+      if (cl->parseAgentsCount == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_parse_mp.cpp",0x41a,
                            ASSERT_TYPE_ASSERT,"(cl->parseAgentsCount)","%s");
       }
-      paVar6 = param_1->parseAgents +
-               (param_4->parseAgentsIndex + lVar7) % (longlong)(ulonglong)param_1->parseAgentsCount;
-      iVar5 = (int)paVar6->entityNum;
+      old = cl->parseAgents +
+            (oldframe->parseAgentsIndex + lVar4) % (longlong)(ulonglong)cl->parseAgentsCount;
+      newnum = (int)old->entityNum;
     }
   }
   pdVar2 = DVARBOOL_cl_shownuments;
@@ -1947,20 +1932,20 @@ CL_ParseMP_ParsePacketAgents
 
 WeaponMapEntry * __cdecl
 CL_ParseMP_GetWeaponEntryForFrame
-          (ClActiveClientMP *param_1,ClSnapshot *param_2,long64 param_3,bool param_4)
+          (ClActiveClientMP *cl,ClSnapshot *frame,long64 index,bool noDeltaEntry)
 
 {
   longlong lVar1;
   
-  if (param_1 == (ClActiveClientMP *)0x0) {
+  if (cl == (ClActiveClientMP *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_parse_mp.cpp",0x42b,
                        ASSERT_TYPE_ASSERT,"(cl)","%s");
   }
-  if (param_4) {
-    if (param_3 < (longlong)(ulonglong)param_1->noDeltaWeaponMapEntriesUseCount) {
-      if ((uint)param_3 < param_1->noDeltaWeaponMapEntriesUseCount) {
-        return param_1->parseNoDeltaWeaponMapEntries + param_3;
+  if (noDeltaEntry) {
+    if (index < (longlong)(ulonglong)cl->noDeltaWeaponMapEntriesUseCount) {
+      if ((uint)index < cl->noDeltaWeaponMapEntriesUseCount) {
+        return cl->parseNoDeltaWeaponMapEntries + index;
       }
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_parse_mp.cpp",0x435,
@@ -1970,12 +1955,12 @@ CL_ParseMP_GetWeaponEntryForFrame
                         );
     }
   }
-  else if ((param_2 != (ClSnapshot *)0x0) &&
-          (param_3 < (longlong)(ulonglong)param_2->numWeaponMapEntries)) {
-    lVar1 = (param_2->parseWeaponMapEntriesIndex + param_3) %
-            (longlong)(ulonglong)param_1->parseWeaponMapEntriesCount;
-    if ((uint)lVar1 < param_1->parseWeaponMapEntriesCount) {
-      return param_1->parseWeaponMapEntries + lVar1;
+  else if ((frame != (ClSnapshot *)0x0) && (index < (longlong)(ulonglong)frame->numWeaponMapEntries)
+          ) {
+    lVar1 = (frame->parseWeaponMapEntriesIndex + index) %
+            (longlong)(ulonglong)cl->parseWeaponMapEntriesCount;
+    if ((uint)lVar1 < cl->parseWeaponMapEntriesCount) {
+      return cl->parseWeaponMapEntries + lVar1;
     }
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_parse_mp.cpp",0x440,
@@ -2001,25 +1986,25 @@ CL_ParseMP_GetWeaponEntryForFrame
 
 void __cdecl
 CL_ParseMP_DeltaWeapon
-          (ClActiveClientMP *param_1,msg_t *param_2,ClSnapshot *param_3,int param_4,
-          WeaponMapEntry *param_5,bool param_6)
+          (ClActiveClientMP *cl,msg_t *msg,ClSnapshot *newframe,int weaponMapIndex,
+          WeaponMapEntry *from,bool newWeaponsAreNoDelta)
 
 {
   bool bVar1;
-  WeaponMapEntry *pWVar2;
+  WeaponMapEntry *to;
   
-  if (param_1 == (ClActiveClientMP *)0x0) {
+  if (cl == (ClActiveClientMP *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_parse_mp.cpp",0x448,
                        ASSERT_TYPE_ASSERT,"(cl)","%s");
   }
-  if (param_2 == (msg_t *)0x0) {
+  if (msg == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_parse_mp.cpp",0x449,
                        ASSERT_TYPE_ASSERT,"(msg)","%s");
   }
-  if (param_6) {
-    if (param_1->parseNoDeltaWeaponMapEntriesCount <= param_1->noDeltaWeaponMapEntriesUseCount) {
+  if (newWeaponsAreNoDelta) {
+    if (cl->parseNoDeltaWeaponMapEntriesCount <= cl->noDeltaWeaponMapEntriesUseCount) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_parse_mp.cpp",0x44e,
                          ASSERT_TYPE_ASSERT,
@@ -2028,26 +2013,25 @@ CL_ParseMP_DeltaWeapon
                          "cl->noDeltaWeaponMapEntriesUseCount doesn\'t index cl->parseNoDeltaWeaponMapEntriesCount\n\t%i not in [0, %i)"
                         );
     }
-    pWVar2 = param_1->parseNoDeltaWeaponMapEntries + param_1->noDeltaWeaponMapEntriesUseCount;
+    to = cl->parseNoDeltaWeaponMapEntries + cl->noDeltaWeaponMapEntriesUseCount;
   }
   else {
-    if (param_3 == (ClSnapshot *)0x0) {
+    if (newframe == (ClSnapshot *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_parse_mp.cpp",0x453,
                          ASSERT_TYPE_ASSERT,"(newframe)","%s");
     }
-    pWVar2 = param_1->parseWeaponMapEntries +
-             param_1->parseWeaponMapEntriesIdx %
-             (longlong)(ulonglong)param_1->parseWeaponMapEntriesCount;
+    to = cl->parseWeaponMapEntries +
+         cl->parseWeaponMapEntriesIdx % (longlong)(ulonglong)cl->parseWeaponMapEntriesCount;
   }
-  bVar1 = MSG_ReadDeltaWeaponMapEntry(param_2,param_4,param_5,pWVar2);
+  bVar1 = MSG_ReadDeltaWeaponMapEntry(msg,weaponMapIndex,from,to);
   if (!bVar1) {
-    if (param_6) {
-      param_1->noDeltaWeaponMapEntriesUseCount = param_1->noDeltaWeaponMapEntriesUseCount + 1;
+    if (newWeaponsAreNoDelta) {
+      cl->noDeltaWeaponMapEntriesUseCount = cl->noDeltaWeaponMapEntriesUseCount + 1;
     }
     else {
-      param_1->parseWeaponMapEntriesIdx = param_1->parseWeaponMapEntriesIdx + 1;
-      param_3->numWeaponMapEntries = param_3->numWeaponMapEntries + 1;
+      cl->parseWeaponMapEntriesIdx = cl->parseWeaponMapEntriesIdx + 1;
+      newframe->numWeaponMapEntries = newframe->numWeaponMapEntries + 1;
     }
   }
   return;
@@ -2070,8 +2054,8 @@ CL_ParseMP_DeltaWeapon
 
 void __cdecl
 CL_ParseMP_ParsePacketWeapons
-          (ClActiveClientMP *param_1,msg_t *param_2,ClSnapshot *param_3,ClSnapshot *param_4,
-          bool param_5,bool param_6)
+          (ClActiveClientMP *cl,msg_t *msg,ClSnapshot *oldframe,ClSnapshot *newframe,
+          bool oldWeaponsAreNoDelta,bool newWeaponsAreNoDelta)
 
 {
   undefined8 uVar1;
@@ -2081,88 +2065,87 @@ CL_ParseMP_ParsePacketWeapons
   ushort uVar5;
   ushort uVar6;
   uchar uVar7;
-  uint uVar8;
-  WeaponMapEntry *pWVar9;
-  WeaponMapEntry *pWVar10;
-  uint uVar11;
-  longlong lVar12;
+  uint weaponMapIndex;
+  WeaponMapEntry *from;
+  WeaponMapEntry *pWVar8;
+  uint uVar9;
+  longlong index;
   
-  if (param_1 == (ClActiveClientMP *)0x0) {
+  if (cl == (ClActiveClientMP *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_parse_mp.cpp",0x470,
                        ASSERT_TYPE_ASSERT,"(cl)","%s");
   }
-  if (param_6) {
-    if (param_3 != (ClSnapshot *)0x0) {
+  if (newWeaponsAreNoDelta) {
+    if (oldframe != (ClSnapshot *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_parse_mp.cpp",0x474,
                          ASSERT_TYPE_ASSERT,"(oldframe == nullptr)","%s");
     }
-    if (param_5) {
+    if (oldWeaponsAreNoDelta) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_parse_mp.cpp",0x475,
                          ASSERT_TYPE_ASSERT,"(oldWeaponsAreNoDelta == false)","%s");
     }
-    param_1->noDeltaWeaponMapEntriesUseCount = 0;
+    cl->noDeltaWeaponMapEntriesUseCount = 0;
   }
   else {
-    param_4->parseWeaponMapEntriesIndex = param_1->parseWeaponMapEntriesIdx;
-    param_4->numWeaponMapEntries = 0;
+    newframe->parseWeaponMapEntriesIndex = cl->parseWeaponMapEntriesIdx;
+    newframe->numWeaponMapEntries = 0;
   }
-  MSG_ClearLastReferencedEntity(param_2);
-  lVar12 = 0;
-  pWVar9 = CL_ParseMP_GetWeaponEntryForFrame(param_1,param_3,0,param_5);
-  if (pWVar9 == (WeaponMapEntry *)0x0) goto LAB_141aac659;
-  uVar11 = (uint)pWVar9->index;
+  MSG_ClearLastReferencedEntity(msg);
+  index = 0;
+  from = CL_ParseMP_GetWeaponEntryForFrame(cl,oldframe,0,oldWeaponsAreNoDelta);
+  if (from == (WeaponMapEntry *)0x0) goto LAB_141aac659;
+  uVar9 = (uint)from->index;
   while( true ) {
-    uVar8 = MSG_ReadWeaponMapEntry_Index(param_2);
-    while ((int)uVar11 < (int)uVar8) {
-      if (pWVar9 == (WeaponMapEntry *)0x0) {
+    weaponMapIndex = MSG_ReadWeaponMapEntry_Index(msg);
+    while ((int)uVar9 < (int)weaponMapIndex) {
+      if (from == (WeaponMapEntry *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_parse_mp.cpp",0x48d,
                            ASSERT_TYPE_ASSERT,"(oldWeaponMapEntry)","%s");
       }
-      if (param_6) {
+      if (newWeaponsAreNoDelta) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_parse_mp.cpp",0x48e,
                            ASSERT_TYPE_ASSERT,"(!newWeaponsAreNoDelta)","%s");
       }
-      lVar12 = lVar12 + 1;
-      uVar4 = (pWVar9->weapon).weaponIdx;
-      uVar5 = (pWVar9->weapon).stickerIndices[0];
-      uVar6 = (pWVar9->weapon).stickerIndices[1];
-      uVar1 = *(undefined8 *)((pWVar9->weapon).stickerIndices + 2);
-      uVar2 = *(undefined8 *)(pWVar9->weapon).weaponAttachments;
-      uVar3 = *(undefined8 *)((pWVar9->weapon).weaponAttachments + 8);
-      pWVar10 = param_1->parseWeaponMapEntries +
-                param_1->parseWeaponMapEntriesIdx %
-                (longlong)(ulonglong)param_1->parseWeaponMapEntriesCount;
-      pWVar10->index = pWVar9->index;
-      (pWVar10->weapon).weaponIdx = uVar4;
-      (pWVar10->weapon).stickerIndices[0] = uVar5;
-      (pWVar10->weapon).stickerIndices[1] = uVar6;
-      *(undefined8 *)((pWVar10->weapon).stickerIndices + 2) = uVar1;
-      *(undefined8 *)(pWVar10->weapon).weaponAttachments = uVar2;
-      *(undefined8 *)((pWVar10->weapon).weaponAttachments + 8) = uVar3;
-      uVar1 = *(undefined8 *)((pWVar9->weapon).attachmentVariationIndices + 0xb);
-      *(undefined8 *)((pWVar10->weapon).attachmentVariationIndices + 3) =
-           *(undefined8 *)((pWVar9->weapon).attachmentVariationIndices + 3);
-      *(undefined8 *)((pWVar10->weapon).attachmentVariationIndices + 0xb) = uVar1;
-      *(undefined8 *)((pWVar10->weapon).attachmentVariationIndices + 0x13) =
-           *(undefined8 *)((pWVar9->weapon).attachmentVariationIndices + 0x13);
-      *(undefined4 *)((pWVar10->weapon).attachmentVariationIndices + 0x1b) =
-           *(undefined4 *)((pWVar9->weapon).attachmentVariationIndices + 0x1b);
-      uVar7 = (pWVar9->weapon).visualAttachmentHighAddr;
-      (pWVar10->weapon).scopeVariation = (pWVar9->weapon).scopeVariation;
-      (pWVar10->weapon).visualAttachmentHighAddr = uVar7;
-      param_1->parseWeaponMapEntriesIdx = param_1->parseWeaponMapEntriesIdx + 1;
-      param_4->numWeaponMapEntries = param_4->numWeaponMapEntries + 1;
-      pWVar9 = CL_ParseMP_GetWeaponEntryForFrame(param_1,param_3,lVar12,param_5);
-      if (pWVar9 == (WeaponMapEntry *)0x0) {
-        uVar11 = 0x7ffffffe;
+      index = index + 1;
+      uVar4 = (from->weapon).weaponIdx;
+      uVar5 = (from->weapon).stickerIndices[0];
+      uVar6 = (from->weapon).stickerIndices[1];
+      uVar1 = *(undefined8 *)((from->weapon).stickerIndices + 2);
+      uVar2 = *(undefined8 *)(from->weapon).weaponAttachments;
+      uVar3 = *(undefined8 *)((from->weapon).weaponAttachments + 8);
+      pWVar8 = cl->parseWeaponMapEntries +
+               cl->parseWeaponMapEntriesIdx % (longlong)(ulonglong)cl->parseWeaponMapEntriesCount;
+      pWVar8->index = from->index;
+      (pWVar8->weapon).weaponIdx = uVar4;
+      (pWVar8->weapon).stickerIndices[0] = uVar5;
+      (pWVar8->weapon).stickerIndices[1] = uVar6;
+      *(undefined8 *)((pWVar8->weapon).stickerIndices + 2) = uVar1;
+      *(undefined8 *)(pWVar8->weapon).weaponAttachments = uVar2;
+      *(undefined8 *)((pWVar8->weapon).weaponAttachments + 8) = uVar3;
+      uVar1 = *(undefined8 *)((from->weapon).attachmentVariationIndices + 0xb);
+      *(undefined8 *)((pWVar8->weapon).attachmentVariationIndices + 3) =
+           *(undefined8 *)((from->weapon).attachmentVariationIndices + 3);
+      *(undefined8 *)((pWVar8->weapon).attachmentVariationIndices + 0xb) = uVar1;
+      *(undefined8 *)((pWVar8->weapon).attachmentVariationIndices + 0x13) =
+           *(undefined8 *)((from->weapon).attachmentVariationIndices + 0x13);
+      *(undefined4 *)((pWVar8->weapon).attachmentVariationIndices + 0x1b) =
+           *(undefined4 *)((from->weapon).attachmentVariationIndices + 0x1b);
+      uVar7 = (from->weapon).visualAttachmentHighAddr;
+      (pWVar8->weapon).scopeVariation = (from->weapon).scopeVariation;
+      (pWVar8->weapon).visualAttachmentHighAddr = uVar7;
+      cl->parseWeaponMapEntriesIdx = cl->parseWeaponMapEntriesIdx + 1;
+      newframe->numWeaponMapEntries = newframe->numWeaponMapEntries + 1;
+      from = CL_ParseMP_GetWeaponEntryForFrame(cl,oldframe,index,oldWeaponsAreNoDelta);
+      if (from == (WeaponMapEntry *)0x0) {
+        uVar9 = 0x7ffffffe;
       }
       else {
-        if (pWVar9->index <= uVar11) {
+        if (from->index <= uVar9) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_parse_mp.cpp",
                              0x499,ASSERT_TYPE_ASSERT,
@@ -2170,7 +2153,7 @@ CL_ParseMP_ParsePacketWeapons
                              "%s\n\tWeapons entries must be monotonically increasing within a snapshot."
                             );
         }
-        uVar11 = (uint)pWVar9->index;
+        uVar9 = (uint)from->index;
       }
     }
     if (BgWeaponMap::ms_runtimeSizeInitialized == false) {
@@ -2178,30 +2161,31 @@ CL_ParseMP_ParsePacketWeapons
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapon_map.h",0xe4,
                          ASSERT_TYPE_ASSERT,"(ms_runtimeSizeInitialized)","%s");
     }
-    if ((int)(uint)BgWeaponMap::ms_runtimeSize <= (int)uVar8) break;
-    if ((int)uVar8 < (int)uVar11) {
-      CL_ParseMP_DeltaWeapon(param_1,param_2,param_4,uVar8,(WeaponMapEntry *)0x0,param_6);
+    if ((int)(uint)BgWeaponMap::ms_runtimeSize <= (int)weaponMapIndex) break;
+    if ((int)weaponMapIndex < (int)uVar9) {
+      CL_ParseMP_DeltaWeapon
+                (cl,msg,newframe,weaponMapIndex,(WeaponMapEntry *)0x0,newWeaponsAreNoDelta);
     }
     else {
-      if (pWVar9 == (WeaponMapEntry *)0x0) {
+      if (from == (WeaponMapEntry *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_parse_mp.cpp",0x4a8,
                            ASSERT_TYPE_ASSERT,"(oldWeaponMapEntry)","%s");
       }
-      if (uVar11 != uVar8) {
+      if (uVar9 != weaponMapIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_parse_mp.cpp",0x4a9,
                            ASSERT_TYPE_ASSERT,"(oldWeaponMapIndex == newWeaponMapIndex)","%s");
       }
-      CL_ParseMP_DeltaWeapon(param_1,param_2,param_4,uVar8,pWVar9,param_6);
-      lVar12 = lVar12 + 1;
-      pWVar9 = CL_ParseMP_GetWeaponEntryForFrame(param_1,param_3,lVar12,param_5);
-      if (pWVar9 == (WeaponMapEntry *)0x0) {
+      CL_ParseMP_DeltaWeapon(cl,msg,newframe,weaponMapIndex,from,newWeaponsAreNoDelta);
+      index = index + 1;
+      from = CL_ParseMP_GetWeaponEntryForFrame(cl,oldframe,index,oldWeaponsAreNoDelta);
+      if (from == (WeaponMapEntry *)0x0) {
 LAB_141aac659:
-        uVar11 = 0x7ffffffe;
+        uVar9 = 0x7ffffffe;
       }
       else {
-        if (pWVar9->index <= uVar11) {
+        if (from->index <= uVar9) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_parse_mp.cpp",
                              0x4b1,ASSERT_TYPE_ASSERT,
@@ -2209,7 +2193,7 @@ LAB_141aac659:
                              "%s\n\tWeapons entries must be monotonically increasing within a snapshot."
                             );
         }
-        uVar11 = (uint)pWVar9->index;
+        uVar9 = (uint)from->index;
       }
     }
   }
@@ -2236,155 +2220,154 @@ LAB_141aac659:
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-void __cdecl CL_ParseMP_ParseOverlayBits(LocalClientNum_t param_1,msg_t *param_2)
+void __cdecl CL_ParseMP_ParseOverlayBits(LocalClientNum_t localClientNum,msg_t *msg)
 
 {
   uchar uVar1;
   int iVar2;
-  int iVar3;
-  int iVar4;
-  int iVar5;
-  int iVar6;
-  int iVar7;
-  uint uVar8;
-  int iVar9;
-  char *pcVar10;
-  long64 lVar11;
-  ulonglong uVar12;
-  ulonglong uVar13;
-  uint *puVar14;
+  int entities;
+  int fullEntities;
+  int archivedEntities;
+  int oldestKillcamTime;
+  int val;
+  uint uVar3;
+  int val_00;
+  char *pcVar4;
+  long64 lVar5;
+  ulonglong uVar6;
+  ulonglong uVar7;
+  uint *puVar8;
   undefined1 auStackY_c8 [32];
   uint local_68 [10];
   ulonglong local_40;
   
   local_40 = __security_cookie ^ (ulonglong)auStackY_c8;
-  if (param_2 == (msg_t *)0x0) {
+  if (msg == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_parse_mp.cpp",0x55e,
                        ASSERT_TYPE_ASSERT,"(msg)","%s");
   }
-  iVar2 = MSG_ReadBit(param_2);
+  iVar2 = MSG_ReadBit(msg);
   if (iVar2 != 0) {
-    iVar2 = MSG_ReadLong(param_2);
-    pcVar10 = va("Server FPS drop - frame time %i ms");
-    StatMon_Warning(STATMON_CLASS_BUDGET,STATMON_TYPE_SERVERFPS,3000,pcVar10,iVar2);
+    iVar2 = MSG_ReadLong(msg);
+    pcVar4 = va("Server FPS drop - frame time %i ms");
+    StatMon_Warning(STATMON_CLASS_BUDGET,STATMON_TYPE_SERVERFPS,3000,pcVar4,iVar2);
   }
-  iVar2 = MSG_ReadBit(param_2);
+  iVar2 = MSG_ReadBit(msg);
   if (iVar2 != 0) {
-    iVar2 = MSG_ReadLong(param_2);
-    pcVar10 = va("Havok server world %i bytes - budget %i");
-    StatMon_Warning(STATMON_CLASS_BUDGET,STATMON_TYPE_HAVOKSERVERMEM,3000,pcVar10,iVar2);
+    iVar2 = MSG_ReadLong(msg);
+    pcVar4 = va("Havok server world %i bytes - budget %i");
+    StatMon_Warning(STATMON_CLASS_BUDGET,STATMON_TYPE_HAVOKSERVERMEM,3000,pcVar4,iVar2);
   }
-  iVar2 = MSG_ReadBit(param_2);
+  iVar2 = MSG_ReadBit(msg);
   if (iVar2 != 0) {
-    iVar2 = MSG_ReadLong(param_2);
-    pcVar10 = va("Snapshot sent %i entities - max %i");
-    StatMon_Warning(STATMON_CLASS_BUDGET,STATMON_TYPE_SNAPSHOTENTS,3000,pcVar10,iVar2);
+    iVar2 = MSG_ReadLong(msg);
+    pcVar4 = va("Snapshot sent %i entities - max %i");
+    StatMon_Warning(STATMON_CLASS_BUDGET,STATMON_TYPE_SNAPSHOTENTS,3000,pcVar4,iVar2);
   }
-  iVar2 = MSG_ReadBit(param_2);
-  uVar13 = 0;
+  iVar2 = MSG_ReadBit(msg);
+  uVar7 = 0;
   if (iVar2 != 0) {
     StatMon_Warning(STATMON_CLASS_WARNING,STATMON_TYPE_SCRIPTERROR,3000,"Script Error",0);
   }
-  iVar2 = MSG_ReadBit(param_2);
+  iVar2 = MSG_ReadBit(msg);
   if (iVar2 != 0) {
-    iVar2 = MSG_ReadLong(param_2);
+    iVar2 = MSG_ReadLong(msg);
     Live_GetNecessaryBandwidth(cls.maxClients);
-    pcVar10 = va("Bandwidth Exceeded - size %i - max %i");
-    StatMon_Warning(STATMON_CLASS_BUDGET,STATMON_TYPE_BANDWIDTHEXCEEDED,3000,pcVar10,iVar2);
+    pcVar4 = va("Bandwidth Exceeded - size %i - max %i");
+    StatMon_Warning(STATMON_CLASS_BUDGET,STATMON_TYPE_BANDWIDTHEXCEEDED,3000,pcVar4,iVar2);
   }
-  iVar2 = MSG_ReadBit(param_2);
+  iVar2 = MSG_ReadBit(msg);
   if (iVar2 != 0) {
-    iVar2 = MSG_ReadLong(param_2);
-    pcVar10 = va("Gamestate Exceeded - size %i - max %i");
-    StatMon_Warning(STATMON_CLASS_BUDGET,STATMON_TYPE_GAMESTATEEXCEEDED,20000,pcVar10,iVar2);
+    iVar2 = MSG_ReadLong(msg);
+    pcVar4 = va("Gamestate Exceeded - size %i - max %i");
+    StatMon_Warning(STATMON_CLASS_BUDGET,STATMON_TYPE_GAMESTATEEXCEEDED,20000,pcVar4,iVar2);
   }
-  iVar2 = MSG_ReadBit(param_2);
+  iVar2 = MSG_ReadBit(msg);
   if (iVar2 != 0) {
-    iVar2 = MSG_ReadLong(param_2);
-    pcVar10 = va("Bandwidth Limited - size %i");
-    StatMon_Warning(STATMON_CLASS_BUDGET,STATMON_TYPE_BANDWIDTHLIMITED,3000,pcVar10,iVar2);
+    iVar2 = MSG_ReadLong(msg);
+    pcVar4 = va("Bandwidth Limited - size %i");
+    StatMon_Warning(STATMON_CLASS_BUDGET,STATMON_TYPE_BANDWIDTHLIMITED,3000,pcVar4,iVar2);
   }
-  iVar2 = MSG_ReadBit(param_2);
+  iVar2 = MSG_ReadBit(msg);
   if (iVar2 != 0) {
-    iVar2 = MSG_ReadLong(param_2);
+    iVar2 = MSG_ReadLong(msg);
     Com_GameMode_GetActiveGameMode();
-    pcVar10 = va("Physics Server World Update:%i - max:%i");
-    StatMon_Warning(STATMON_CLASS_BUDGET,STATMON_TYPE_PHYS_WORLD_SERVER_UPDATE_TIME,3000,pcVar10,
+    pcVar4 = va("Physics Server World Update:%i - max:%i");
+    StatMon_Warning(STATMON_CLASS_BUDGET,STATMON_TYPE_PHYS_WORLD_SERVER_UPDATE_TIME,3000,pcVar4,
                     iVar2);
   }
-  iVar2 = MSG_ReadBit(param_2);
+  iVar2 = MSG_ReadBit(msg);
   if (iVar2 != 0) {
-    iVar2 = MSG_ReadLong(param_2);
+    iVar2 = MSG_ReadLong(msg);
     Com_GameMode_GetActiveGameMode();
-    pcVar10 = va("PMove Server Traces:%i - max:%i");
-    StatMon_Warning(STATMON_CLASS_BUDGET,STATMON_TYPE_PMOVE_SERVER_TRACE_COUNT,3000,pcVar10,iVar2);
+    pcVar4 = va("PMove Server Traces:%i - max:%i");
+    StatMon_Warning(STATMON_CLASS_BUDGET,STATMON_TYPE_PMOVE_SERVER_TRACE_COUNT,3000,pcVar4,iVar2);
   }
-  iVar2 = MSG_ReadBit(param_2);
+  iVar2 = MSG_ReadBit(msg);
   if (iVar2 != 0) {
-    iVar2 = MSG_ReadLong(param_2);
+    iVar2 = MSG_ReadLong(msg);
     Com_GameMode_GetActiveGameMode();
-    pcVar10 = va("PMove Server Time:%ius - max:%ius");
-    StatMon_Warning(STATMON_CLASS_BUDGET,STATMON_TYPE_PMOVE_SERVER_TIME,3000,pcVar10,iVar2);
+    pcVar4 = va("PMove Server Time:%ius - max:%ius");
+    StatMon_Warning(STATMON_CLASS_BUDGET,STATMON_TYPE_PMOVE_SERVER_TIME,3000,pcVar4,iVar2);
   }
-  iVar2 = MSG_ReadBit(param_2);
+  iVar2 = MSG_ReadBit(msg);
   if (iVar2 != 0) {
-    iVar2 = MSG_ReadLong(param_2);
+    iVar2 = MSG_ReadLong(msg);
     Com_GameMode_GetActiveGameMode();
-    pcVar10 = va("Bullet Server Time:%ius - max:%ius");
-    StatMon_Warning(STATMON_CLASS_BUDGET,STATMON_TYPE_BULLET_SERVER_TIME,3000,pcVar10,iVar2);
+    pcVar4 = va("Bullet Server Time:%ius - max:%ius");
+    StatMon_Warning(STATMON_CLASS_BUDGET,STATMON_TYPE_BULLET_SERVER_TIME,3000,pcVar4,iVar2);
   }
-  iVar2 = MSG_ReadBit(param_2);
+  iVar2 = MSG_ReadBit(msg);
   if (iVar2 != 0) {
-    iVar2 = MSG_ReadLong(param_2);
-    pcVar10 = va("Scriptables changed %i server/client states this frame - budget %i");
-    StatMon_Warning(STATMON_CLASS_BUDGET,STATMON_TYPE_SCRIPTABLE_STATE_CHANGE_SC,3000,pcVar10,iVar2)
-    ;
+    iVar2 = MSG_ReadLong(msg);
+    pcVar4 = va("Scriptables changed %i server/client states this frame - budget %i");
+    StatMon_Warning(STATMON_CLASS_BUDGET,STATMON_TYPE_SCRIPTABLE_STATE_CHANGE_SC,3000,pcVar4,iVar2);
   }
-  iVar2 = MSG_ReadBit(param_2);
+  iVar2 = MSG_ReadBit(msg);
   if (iVar2 != 0) {
-    iVar2 = MSG_ReadLong(param_2);
-    pcVar10 = va("Changed %i propagation portals states - budget %i");
-    StatMon_Warning(STATMON_CLASS_BUDGET,STATMON_TYPE_PROPAGATION_PORTAL_STATE_CHANGE,3000,pcVar10,
+    iVar2 = MSG_ReadLong(msg);
+    pcVar4 = va("Changed %i propagation portals states - budget %i");
+    StatMon_Warning(STATMON_CLASS_BUDGET,STATMON_TYPE_PROPAGATION_PORTAL_STATE_CHANGE,3000,pcVar4,
                     iVar2);
   }
-  iVar2 = MSG_ReadByte(param_2);
-  lVar11 = MSG_ReadBits(param_2,0xb);
-  iVar3 = truncate_cast<int,__int64>(lVar11);
-  lVar11 = MSG_ReadBits(param_2,0xb);
-  iVar4 = truncate_cast<int,__int64>(lVar11);
-  lVar11 = MSG_ReadBits(param_2,0xb);
-  iVar5 = truncate_cast<int,__int64>(lVar11);
-  iVar6 = MSG_ReadLong(param_2);
-  iVar7 = MSG_ReadByte(param_2);
-  uVar12 = uVar13;
+  iVar2 = MSG_ReadByte(msg);
+  lVar5 = MSG_ReadBits(msg,0xb);
+  entities = truncate_cast<int,__int64>(lVar5);
+  lVar5 = MSG_ReadBits(msg,0xb);
+  fullEntities = truncate_cast<int,__int64>(lVar5);
+  lVar5 = MSG_ReadBits(msg,0xb);
+  archivedEntities = truncate_cast<int,__int64>(lVar5);
+  oldestKillcamTime = MSG_ReadLong(msg);
+  val = MSG_ReadByte(msg);
+  uVar6 = uVar7;
   do {
-    uVar8 = MSG_ReadByte(param_2);
-    local_68[uVar12] = uVar8;
-    uVar12 = uVar12 + 1;
-  } while ((longlong)uVar12 < 10);
-  iVar9 = MSG_ReadByte(param_2);
-  if (param_2->overflowed == 0) {
+    uVar3 = MSG_ReadByte(msg);
+    local_68[uVar6] = uVar3;
+    uVar6 = uVar6 + 1;
+  } while ((longlong)uVar6 < 10);
+  val_00 = MSG_ReadByte(msg);
+  if (msg->overflowed == 0) {
     CG_DrawNetMP_TrackServerBandwidth(iVar2);
-    CG_DrawNetMP_TrackServerEntities(iVar3,iVar4,iVar5);
-    CG_DrawNetMP_TrackKillcamTime(iVar6);
-    uVar1 = truncate_cast<unsigned_char,int>(iVar7);
-    CG_DrawDebugMP_UpdateSnapshotFullPercent(param_1,uVar1);
-    puVar14 = local_68;
+    CG_DrawNetMP_TrackServerEntities(entities,fullEntities,archivedEntities);
+    CG_DrawNetMP_TrackKillcamTime(oldestKillcamTime);
+    uVar1 = truncate_cast<unsigned_char,int>(val);
+    CG_DrawDebugMP_UpdateSnapshotFullPercent(localClientNum,uVar1);
+    puVar8 = local_68;
     do {
-      uVar8 = *puVar14;
-      if (((int)uVar8 < 0) || (0xff < uVar8)) {
+      uVar3 = *puVar8;
+      if (((int)uVar3 < 0) || (0xff < uVar3)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                            ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
       }
-      CG_DrawDebugMP_UpdateSnapshotBufferUsage(param_1,(int)uVar13,(uchar)uVar8);
-      uVar8 = (int)uVar13 + 1;
-      uVar13 = (ulonglong)uVar8;
-      puVar14 = puVar14 + 1;
-    } while ((int)uVar8 < 10);
-    uVar1 = truncate_cast<unsigned_char,int>(iVar9);
-    CG_DrawDebugMP_UpdateHudOutlineUsage(param_1,uVar1);
+      CG_DrawDebugMP_UpdateSnapshotBufferUsage(localClientNum,(int)uVar7,(uchar)uVar3);
+      uVar3 = (int)uVar7 + 1;
+      uVar7 = (ulonglong)uVar3;
+      puVar8 = puVar8 + 1;
+    } while ((int)uVar3 < 10);
+    uVar1 = truncate_cast<unsigned_char,int>(val_00);
+    CG_DrawDebugMP_UpdateHudOutlineUsage(localClientNum,uVar1);
   }
   else {
     Com_PrintError(0xe,"CL_ParseMP_ParseOverlayBits overflowed\n");
@@ -2413,23 +2396,22 @@ void __cdecl CL_ParseMP_ParseOverlayBits(LocalClientNum_t param_1,msg_t *param_2
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
 bool __cdecl
-CL_ParseMP_CheckForSnapshotValidity
-          (ClActiveClientMP *param_1,ClSnapshot *param_2,int param_3,int param_4)
+CL_ParseMP_CheckForSnapshotValidity(ClActiveClientMP *cl,ClSnapshot *old,int deltaNum,int snapFlags)
 
 {
   bool bVar1;
   
-  if (param_1 == (ClActiveClientMP *)0x0) {
+  if (cl == (ClActiveClientMP *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_parse_mp.cpp",0x5ed,
                        ASSERT_TYPE_ASSERT,"(cl)","%s");
   }
-  if (param_1->parseEntitiesCount == 0) {
+  if (cl->parseEntitiesCount == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_parse_mp.cpp",0x5ee,
                        ASSERT_TYPE_ASSERT,"(cl->parseEntitiesCount)","%s");
   }
-  if (param_1->parseClientsCount == 0) {
+  if (cl->parseClientsCount == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_parse_mp.cpp",0x5ef,
                        ASSERT_TYPE_ASSERT,"(cl->parseClientsCount)","%s");
@@ -2439,19 +2421,19 @@ CL_ParseMP_CheckForSnapshotValidity
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_parse_mp.cpp",0x5f0,
                        ASSERT_TYPE_ASSERT,"(cls.maxClients)","%s");
   }
-  if (param_2 == (ClSnapshot *)0x0) {
+  if (old == (ClSnapshot *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_parse_mp.cpp",0x5f1,
                        ASSERT_TYPE_ASSERT,"(old)","%s");
   }
-  if (param_2->state == INVALID) {
+  if (old->state == INVALID) {
     Com_PrintError(0xe,
                    "[CL CheckForSnapshotValidity] Delta from invalid frame %d (not supposed to happen!).\n"
                   );
     bVar1 = false;
   }
-  else if (param_2->state == DISCARDED) {
-    if (((uint)param_4 >> 8 & 1) == 0) {
+  else if (old->state == DISCARDED) {
+    if (((uint)snapFlags >> 8 & 1) == 0) {
       Com_PrintError(0xe,
                      "[CL CheckForSnapshotValidity] Delta (full) from discarded full frame %d (not supposed to happen!).\n"
                     );
@@ -2463,34 +2445,34 @@ CL_ParseMP_CheckForSnapshotValidity
       bVar1 = false;
     }
   }
-  else if (((param_2->info).snapFlags & 8) == 0) {
-    if (param_2->messageNum == param_3) {
-      if ((longlong)(ulonglong)(param_1->parseEntitiesCount - 600) <
-          param_1->parseEntitiesIndex - param_2->parseEntitiesIndex) {
+  else if (((old->info).snapFlags & 8) == 0) {
+    if (old->messageNum == deltaNum) {
+      if ((longlong)(ulonglong)(cl->parseEntitiesCount - 600) <
+          cl->parseEntitiesIndex - old->parseEntitiesIndex) {
         Com_DPrintf(0xe,
                     "[CL CheckForSnapshotValidity] Delta parseEntitiesIndex too old - %lld off the buffer\n"
                    );
         bVar1 = false;
       }
-      else if ((longlong)(ulonglong)(param_1->parseClientsCount - cls.maxClients) <
-               param_1->parseClientsIndex - param_2->parseClientsIndex) {
+      else if ((longlong)(ulonglong)(cl->parseClientsCount - cls.maxClients) <
+               cl->parseClientsIndex - old->parseClientsIndex) {
         Com_DPrintf(0xe,
                     "[CL CheckForSnapshotValidity] Delta parseClientsIndex too old - %lld off the buffer\n"
                    );
         bVar1 = false;
       }
-      else if ((param_1->parseAgentsCount == 0) ||
-              (param_1->parseAgentsIndex - param_2->parseAgentsIndex <=
-               (longlong)(ulonglong)(param_1->parseAgentsCount - cls.maxAgents))) {
-        if ((longlong)(ulonglong)param_1->parseOmnvarsCount <
-            param_1->parseOmnvarsIdx - param_2->parseOmnvarsIdx) {
+      else if ((cl->parseAgentsCount == 0) ||
+              (cl->parseAgentsIndex - old->parseAgentsIndex <=
+               (longlong)(ulonglong)(cl->parseAgentsCount - cls.maxAgents))) {
+        if ((longlong)(ulonglong)cl->parseOmnvarsCount < cl->parseOmnvarsIdx - old->parseOmnvarsIdx)
+        {
           Com_DPrintf(0xe,
                       "[CL CheckForSnapshotValidity] Delta parseOmnvarsIdx too old - %lld off the buffer\n"
                      );
           bVar1 = false;
         }
-        else if ((longlong)(ulonglong)param_1->parseUmbraGateStatesCount <
-                 param_1->parseUmbraGateStatesIndex - param_2->parseUmbraGateStatesIndex) {
+        else if ((longlong)(ulonglong)cl->parseUmbraGateStatesCount <
+                 cl->parseUmbraGateStatesIndex - old->parseUmbraGateStatesIndex) {
           Com_DPrintf(0xe,
                       "[CL CheckForSnapshotValidity] Delta parseUmbraGateStates too old - %lld off the buffer\n"
                      );
@@ -2507,7 +2489,7 @@ CL_ParseMP_CheckForSnapshotValidity
         bVar1 = false;
       }
     }
-    else if (((uint)param_4 >> 8 & 1) == 0) {
+    else if (((uint)snapFlags >> 8 & 1) == 0) {
       Com_DPrintf(0xe,"[CL CheckForSnapshotValidity] Delta (full) frame too old\n");
       bVar1 = false;
     }
@@ -2546,8 +2528,8 @@ CL_ParseMP_CheckForSnapshotValidity
 
 void __cdecl
 CL_ParseMP_ReadDeltaPlayerState
-          (LocalClientNum_t param_1,msg_t *param_2,int param_3,playerState_s *param_4,
-          playerState_s *param_5)
+          (LocalClientNum_t localClientNum,msg_t *msg,int time,playerState_s *from,playerState_s *to
+          )
 
 {
   int iVar1;
@@ -2564,31 +2546,29 @@ CL_ParseMP_ReadDeltaPlayerState
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_178;
-  MSG_ReadDeltaPlayerstate(param_2,param_3,param_4,param_5,false,&local_128,local_127);
+  MSG_ReadDeltaPlayerstate(msg,time,from,to,false,&local_128,local_127);
   if (local_128 == false) {
-    pCVar6 = ClActiveClientMP::GetClientMP(param_1);
-    bVar5 = CL_ParseMP_GetPredictedPlayerInformationForCommandTime
-                      (pCVar6,param_5->commandTime,param_5);
+    pCVar6 = ClActiveClientMP::GetClientMP(localClientNum);
+    bVar5 = CL_ParseMP_GetPredictedPlayerInformationForCommandTime(pCVar6,to->commandTime,to);
     if (!bVar5) {
       Com_PrintError(0x19,"Unable to find the origin we sent, delta is not going to work\n");
-      (param_5->origin).v[0] = (param_4->origin).v[0];
-      (param_5->origin).v[1] = (param_4->origin).v[1];
-      (param_5->origin).v[2] = (param_4->origin).v[2];
-      (param_5->velocity).v[0] = (param_4->velocity).v[0];
-      (param_5->velocity).v[1] = (param_4->velocity).v[1];
-      (param_5->velocity).v[2] = (param_4->velocity).v[2];
-      param_5->movementDir = param_4->movementDir;
-      param_5->movementDirPrecise = param_4->movementDirPrecise;
+      (to->origin).v[0] = (from->origin).v[0];
+      (to->origin).v[1] = (from->origin).v[1];
+      (to->origin).v[2] = (from->origin).v[2];
+      (to->velocity).v[0] = (from->velocity).v[0];
+      (to->velocity).v[1] = (from->velocity).v[1];
+      (to->velocity).v[2] = (from->velocity).v[2];
+      to->movementDir = from->movementDir;
+      to->movementDirPrecise = from->movementDirPrecise;
     }
   }
   else if (0.0 < (msg_logPredictionPositionErrors->current).value) {
-    pCVar6 = ClActiveClientMP::GetClientMP(param_1);
-    bVar5 = ClActiveClientMP::FindPredictedDataForTime
-                      (pCVar6,param_5->commandTime,local_124,&local_118);
-    if ((((bVar5) && (local_124[0] == param_5->commandTime)) &&
-        (fVar2 = (param_5->origin).v[1] - local_118.origin.v[1],
-        fVar3 = (param_5->origin).v[2] - local_118.origin.v[2],
-        fVar4 = (param_5->origin).v[0] - local_118.origin.v[0],
+    pCVar6 = ClActiveClientMP::GetClientMP(localClientNum);
+    bVar5 = ClActiveClientMP::FindPredictedDataForTime(pCVar6,to->commandTime,local_124,&local_118);
+    if ((((bVar5) && (local_124[0] == to->commandTime)) &&
+        (fVar2 = (to->origin).v[1] - local_118.origin.v[1],
+        fVar3 = (to->origin).v[2] - local_118.origin.v[2],
+        fVar4 = (to->origin).v[0] - local_118.origin.v[0],
         fVar2 = fVar4 * fVar4 + fVar2 * fVar2 + fVar3 * fVar3,
         fVar2 < (msg_logPredictionPositionErrors->current).value *
                 (msg_logPredictionPositionErrors->current).value)) && (0.01 < fVar2)) {
@@ -2597,15 +2577,15 @@ CL_ParseMP_ReadDeltaPlayerState
                 );
     }
   }
-  if ((local_127[0] == false) && ((param_5->vehicleState).entity != 0x7ff)) {
-    pCVar6 = ClActiveClientMP::GetClientMP(param_1);
-    iVar1 = param_5->commandTime;
+  if ((local_127[0] == false) && ((to->vehicleState).entity != 0x7ff)) {
+    pCVar6 = ClActiveClientMP::GetClientMP(localClientNum);
+    iVar1 = to->commandTime;
     if (pCVar6 == (ClActiveClientMP *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_parse_mp.cpp",0xac,
                          ASSERT_TYPE_ASSERT,"(cl)","%s");
     }
-    if (&param_5->vehicleState == (PlayerVehicleState *)0x0) {
+    if (&to->vehicleState == (PlayerVehicleState *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_parse_mp.cpp",0xad,
                          ASSERT_TYPE_ASSERT,"(predictedPlayerVehState)","%s");
@@ -2617,59 +2597,58 @@ CL_ParseMP_ReadDeltaPlayerState
                    "CL_ParseMP_GetPredictedVehicleForCommandTime() Couldn\'t find exact match for commandTime %i, using commandTime %i\n"
                   );
       }
-      (param_5->vehicleState).flags = local_118.vehicle.flags;
-      (param_5->vehicleState).targetEntity = local_118.vehicle.targetEntity;
-      *(undefined8 *)&(param_5->vehicleState).origin = local_118.vehicle.origin._0_8_;
-      *(undefined8 *)((longlong)&(param_5->vehicleState).origin + 8) = local_118.vehicle._20_8_;
-      *(undefined8 *)((longlong)&(param_5->vehicleState).angles + 4) =
-           local_118.vehicle.angles._4_8_;
-      *(undefined8 *)&(param_5->vehicleState).velocity = local_118.vehicle.velocity._0_8_;
-      *(undefined8 *)((longlong)&(param_5->vehicleState).velocity + 8) = local_118.vehicle._44_8_;
-      *(undefined8 *)((longlong)&(param_5->vehicleState).angVelocity + 4) =
+      (to->vehicleState).flags = local_118.vehicle.flags;
+      (to->vehicleState).targetEntity = local_118.vehicle.targetEntity;
+      *(undefined8 *)&(to->vehicleState).origin = local_118.vehicle.origin._0_8_;
+      *(undefined8 *)((longlong)&(to->vehicleState).origin + 8) = local_118.vehicle._20_8_;
+      *(undefined8 *)((longlong)&(to->vehicleState).angles + 4) = local_118.vehicle.angles._4_8_;
+      *(undefined8 *)&(to->vehicleState).velocity = local_118.vehicle.velocity._0_8_;
+      *(undefined8 *)((longlong)&(to->vehicleState).velocity + 8) = local_118.vehicle._44_8_;
+      *(undefined8 *)((longlong)&(to->vehicleState).angVelocity + 4) =
            local_118.vehicle.angVelocity._4_8_;
-      (param_5->vehicleState).tilt = local_118.vehicle.tilt;
-      (param_5->vehicleState).tiltVelocity = local_118.vehicle.tiltVelocity;
-      (param_5->vehicleState).gunAngles.v[0] = local_118.vehicle.gunAngles.v[0];
-      (param_5->vehicleState).gunAngles.v[1] = local_118.vehicle.gunAngles.v[1];
+      (to->vehicleState).tilt = local_118.vehicle.tilt;
+      (to->vehicleState).tiltVelocity = local_118.vehicle.tiltVelocity;
+      (to->vehicleState).gunAngles.v[0] = local_118.vehicle.gunAngles.v[0];
+      (to->vehicleState).gunAngles.v[1] = local_118.vehicle.gunAngles.v[1];
     }
     else {
-      (param_5->vehicleState).flags = (param_4->vehicleState).flags;
-      (param_5->vehicleState).origin.v[0] = (param_4->vehicleState).origin.v[0];
-      (param_5->vehicleState).origin.v[1] = (param_4->vehicleState).origin.v[1];
-      (param_5->vehicleState).origin.v[2] = (param_4->vehicleState).origin.v[2];
-      (param_5->vehicleState).angles.v[0] = (param_4->vehicleState).angles.v[0];
-      (param_5->vehicleState).angles.v[1] = (param_4->vehicleState).angles.v[1];
-      (param_5->vehicleState).angles.v[2] = (param_4->vehicleState).angles.v[2];
-      (param_5->vehicleState).velocity.v[0] = (param_4->vehicleState).velocity.v[0];
-      (param_5->vehicleState).velocity.v[1] = (param_4->vehicleState).velocity.v[1];
-      (param_5->vehicleState).velocity.v[2] = (param_4->vehicleState).velocity.v[2];
-      (param_5->vehicleState).angVelocity.v[0] = (param_4->vehicleState).angVelocity.v[0];
-      (param_5->vehicleState).angVelocity.v[1] = (param_4->vehicleState).angVelocity.v[1];
-      (param_5->vehicleState).angVelocity.v[2] = (param_4->vehicleState).angVelocity.v[2];
-      (param_5->vehicleState).tilt.v[0] = (param_4->vehicleState).tilt.v[0];
-      (param_5->vehicleState).tilt.v[1] = (param_4->vehicleState).tilt.v[1];
-      (param_5->vehicleState).tiltVelocity.v[0] = (param_4->vehicleState).tiltVelocity.v[0];
-      (param_5->vehicleState).tiltVelocity.v[1] = (param_4->vehicleState).tiltVelocity.v[1];
-      (param_5->vehicleState).gunAngles.v[0] = (param_4->vehicleState).gunAngles.v[0];
-      (param_5->vehicleState).gunAngles.v[1] = (param_4->vehicleState).gunAngles.v[1];
-      (param_5->vehicleState).targetEntity = (param_4->vehicleState).targetEntity;
+      (to->vehicleState).flags = (from->vehicleState).flags;
+      (to->vehicleState).origin.v[0] = (from->vehicleState).origin.v[0];
+      (to->vehicleState).origin.v[1] = (from->vehicleState).origin.v[1];
+      (to->vehicleState).origin.v[2] = (from->vehicleState).origin.v[2];
+      (to->vehicleState).angles.v[0] = (from->vehicleState).angles.v[0];
+      (to->vehicleState).angles.v[1] = (from->vehicleState).angles.v[1];
+      (to->vehicleState).angles.v[2] = (from->vehicleState).angles.v[2];
+      (to->vehicleState).velocity.v[0] = (from->vehicleState).velocity.v[0];
+      (to->vehicleState).velocity.v[1] = (from->vehicleState).velocity.v[1];
+      (to->vehicleState).velocity.v[2] = (from->vehicleState).velocity.v[2];
+      (to->vehicleState).angVelocity.v[0] = (from->vehicleState).angVelocity.v[0];
+      (to->vehicleState).angVelocity.v[1] = (from->vehicleState).angVelocity.v[1];
+      (to->vehicleState).angVelocity.v[2] = (from->vehicleState).angVelocity.v[2];
+      (to->vehicleState).tilt.v[0] = (from->vehicleState).tilt.v[0];
+      (to->vehicleState).tilt.v[1] = (from->vehicleState).tilt.v[1];
+      (to->vehicleState).tiltVelocity.v[0] = (from->vehicleState).tiltVelocity.v[0];
+      (to->vehicleState).tiltVelocity.v[1] = (from->vehicleState).tiltVelocity.v[1];
+      (to->vehicleState).gunAngles.v[0] = (from->vehicleState).gunAngles.v[0];
+      (to->vehicleState).gunAngles.v[1] = (from->vehicleState).gunAngles.v[1];
+      (to->vehicleState).targetEntity = (from->vehicleState).targetEntity;
     }
   }
-  bVar5 = CL_Demo_IsPlayingAny(param_1);
+  bVar5 = CL_Demo_IsPlayingAny(localClientNum);
   if (bVar5) {
-    iVar1 = param_5->commandTime;
-    pCVar6 = ClActiveClientMP::GetClientMP(param_1);
+    iVar1 = to->commandTime;
+    pCVar6 = ClActiveClientMP::GetClientMP(localClientNum);
     bVar5 = ClActiveClientMP::FindPredictedDataForTime(pCVar6,iVar1,local_124,&local_118);
     if (bVar5) {
-      param_5->inputTime = local_118.inputTime;
-      (param_5->viewangles).v[0] = local_118.viewangles.v[0];
-      (param_5->viewangles).v[2] = local_118.viewangles.v[2];
-      (param_5->viewangles).v[1] = local_118.viewangles.v[1];
+      to->inputTime = local_118.inputTime;
+      (to->viewangles).v[0] = local_118.viewangles.v[0];
+      (to->viewangles).v[2] = local_118.viewangles.v[2];
+      (to->viewangles).v[1] = local_118.viewangles.v[1];
     }
     else {
-      (param_5->viewangles).v[0] = (param_4->viewangles).v[0];
-      (param_5->viewangles).v[1] = (param_4->viewangles).v[1];
-      (param_5->viewangles).v[2] = (param_4->viewangles).v[2];
+      (to->viewangles).v[0] = (from->viewangles).v[0];
+      (to->viewangles).v[1] = (from->viewangles).v[1];
+      (to->viewangles).v[2] = (from->viewangles).v[2];
     }
   }
   return;
@@ -2694,8 +2673,8 @@ CL_ParseMP_ReadDeltaPlayerState
 
 void __cdecl
 CL_ParseMP_ParsePlayerstate
-          (LocalClientNum_t param_1,msg_t *param_2,ClActiveClientMP *param_3,
-          ClConnectionDataMP *param_4,ClSnapshot *param_5)
+          (LocalClientNum_t localClientNum,msg_t *msg,ClActiveClientMP *cl,
+          ClConnectionDataMP *clcData,ClSnapshot *newSnap)
 
 {
   undefined1 auStackY_5408 [32];
@@ -2703,21 +2682,21 @@ CL_ParseMP_ParsePlayerstate
   ulonglong local_30;
   
   local_30 = __security_cookie ^ (ulonglong)auStackY_5408;
-  if (param_3->parseNoDeltaPlayerState == (playerState_s *)0x0) {
+  if (cl->parseNoDeltaPlayerState == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_parse_mp.cpp",0x70c,
                        ASSERT_TYPE_ASSERT,"(cl->parseNoDeltaPlayerState)","%s");
   }
-  if (((param_5->info).snapFlags & 8) != 0) {
+  if (((newSnap->info).snapFlags & 8) != 0) {
     memset(&local_53d8,0,0x53a4);
-    BG_InitPlayerState_PrepareForUseAsDelta(&local_53d8,param_4->clientNum,false);
+    BG_InitPlayerState_PrepareForUseAsDelta(&local_53d8,clcData->clientNum,false);
     CL_ParseMP_ReadDeltaPlayerState
-              (param_1,param_2,(param_5->info).serverTime,&local_53d8,
-               param_3->parseNoDeltaPlayerState);
+              (localClientNum,msg,(newSnap->info).serverTime,&local_53d8,cl->parseNoDeltaPlayerState
+              );
   }
   CL_ParseMP_ReadDeltaPlayerState
-            (param_1,param_2,(param_5->info).serverTime,param_3->parseNoDeltaPlayerState,
-             &param_5->ps);
+            (localClientNum,msg,(newSnap->info).serverTime,cl->parseNoDeltaPlayerState,&newSnap->ps)
+  ;
   return;
 }
 
@@ -2733,37 +2712,37 @@ CL_ParseMP_ParsePlayerstate
 
 void __cdecl
 CL_ParseMP_ParseCommandDelta
-          (LocalClientNum_t param_1,msg_t *param_2,ClSnapshot *param_3,ClSnapshot *param_4)
+          (LocalClientNum_t localClientNum,msg_t *msg,ClSnapshot *oldframe,ClSnapshot *newSnap)
 
 {
   int iVar1;
   
-  if (param_2 == (msg_t *)0x0) {
+  if (msg == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_parse_mp.cpp",0x735,
                        ASSERT_TYPE_ASSERT,"(msg)","%s");
   }
-  if (param_4 == (ClSnapshot *)0x0) {
+  if (newSnap == (ClSnapshot *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_parse_mp.cpp",0x736,
                        ASSERT_TYPE_ASSERT,"(newSnap)","%s");
   }
-  if (param_3 != (ClSnapshot *)0x0) {
-    iVar1 = MSG_ReadBit(param_2);
+  if (oldframe != (ClSnapshot *)0x0) {
+    iVar1 = MSG_ReadBit(msg);
     if (iVar1 == 0) {
-      iVar1 = param_3->svCmdTargetError;
+      iVar1 = oldframe->svCmdTargetError;
       goto LAB_141aa8ddd;
     }
-    iVar1 = MSG_ReadBit(param_2);
+    iVar1 = MSG_ReadBit(msg);
     if (iVar1 != 0) {
-      iVar1 = MSG_ReadByte(param_2);
-      iVar1 = (int)(char)iVar1 + param_3->svCmdTargetError;
+      iVar1 = MSG_ReadByte(msg);
+      iVar1 = (int)(char)iVar1 + oldframe->svCmdTargetError;
       goto LAB_141aa8ddd;
     }
   }
-  iVar1 = MSG_ReadLong(param_2);
+  iVar1 = MSG_ReadLong(msg);
 LAB_141aa8ddd:
-  param_4->svCmdTargetError = iVar1;
+  newSnap->svCmdTargetError = iVar1;
   return;
 }
 
@@ -2870,22 +2849,22 @@ void __cdecl CL_ParseMP_DiscardBaselineSnapshots(void)
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl CL_ParseMP_ParseSnapshotFailed(msg_t *param_1,ClSnapshot *param_2)
+void __cdecl CL_ParseMP_ParseSnapshotFailed(msg_t *msg,ClSnapshot *snap)
 
 {
-  if (param_1 == (msg_t *)0x0) {
+  if (msg == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_parse_mp.cpp",0x76c,
                        ASSERT_TYPE_ASSERT,"(msg)","%s");
   }
-  if (param_2 == (ClSnapshot *)0x0) {
+  if (snap == (ClSnapshot *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_parse_mp.cpp",0x76d,
                        ASSERT_TYPE_ASSERT,"(snap)","%s");
   }
   RaiseException(0xc0000005,0,0,(ULONG_PTR *)0x0);
-  MSG_Discard(param_1);
-  param_2->state = INVALID;
+  MSG_Discard(msg);
+  snap->state = INVALID;
   return;
 }
 
@@ -2930,7 +2909,7 @@ void __cdecl CL_ParseMP_ParseSnapshotFailed(msg_t *param_1,ClSnapshot *param_2)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "Flags": Some values do not have unique names */
 
-void __cdecl CL_ParseMP_ParseSnapshot(LocalClientNum_t param_1,msg_t *param_2)
+void __cdecl CL_ParseMP_ParseSnapshot(LocalClientNum_t localClientNum,msg_t *msg)
 
 {
   bitarray<384> *pbVar1;
@@ -2952,22 +2931,22 @@ void __cdecl CL_ParseMP_ParseSnapshot(LocalClientNum_t param_1,msg_t *param_2)
   int iVar17;
   ClActiveClientMP *this;
   ClConnectionMP *pCVar18;
-  ClConnectionDataMP *pCVar19;
-  OmnvarData *pOVar20;
-  ulonglong uVar21;
-  CG_GlassPieceChangeWithIndex *pCVar22;
-  ScriptableReadChangeQueue *pSVar23;
-  ScriptableReplicatedLimits *pSVar24;
-  bitarray<384> *pbVar25;
-  char *pcVar26;
-  longlong lVar27;
-  MLGSpectatorClientInfo *pMVar28;
-  ClSnapshot *pCVar29;
-  ScoreboardInfo *pSVar30;
-  ComSnapshotStreamSync *pCVar31;
-  ClSnapshot *pCVar32;
-  ClSnapshot *pCVar33;
-  ClSnapshot *pCVar34;
+  ClConnectionDataMP *clcData;
+  OmnvarData *pOVar19;
+  ulonglong uVar20;
+  CG_GlassPieceChangeWithIndex *pieceChangeArray;
+  ScriptableReadChangeQueue *changeQueue;
+  ScriptableReplicatedLimits *limits;
+  bitarray<384> *pbVar21;
+  char *pcVar22;
+  longlong lVar23;
+  MLGSpectatorClientInfo *to;
+  ClSnapshot *pCVar24;
+  ScoreboardInfo *from;
+  ComSnapshotStreamSync *fromSnap;
+  ClSnapshot *from_00;
+  ClSnapshot *pCVar25;
+  ClSnapshot *pCVar26;
   undefined1 auStackY_128 [32];
   ClConnectionMP *local_c0;
   int local_b4;
@@ -2981,7 +2960,7 @@ void __cdecl CL_ParseMP_ParseSnapshot(LocalClientNum_t param_1,msg_t *param_2)
   local_a8 = 0xfffffffffffffffe;
   local_40 = __security_cookie ^ (ulonglong)auStackY_128;
   Mem_LargeLocal::Mem_LargeLocal(&local_a0,0x17288,"ClSnapshot newSnap");
-  this = ClActiveClientMP::GetClientMP(param_1);
+  this = ClActiveClientMP::GetClientMP(localClientNum);
   if (this == (ClActiveClientMP *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_parse_mp.cpp",0x7af,
@@ -2989,19 +2968,19 @@ void __cdecl CL_ParseMP_ParseSnapshot(LocalClientNum_t param_1,msg_t *param_2)
   }
   bVar11 = ClActiveClientMP::IsSnapshotDataAllocated(this);
   if (!bVar11) {
-    pcVar26 = 
+    pcVar22 = 
     "CL_ParseMP_ParseSnapshot: We received a snapshot before the memory was allocated to store them.  Discarding packet\n"
     ;
 LAB_141aad1e6:
-    Com_PrintError(0xe,pcVar26);
+    Com_PrintError(0xe,pcVar22);
 LAB_141aad1f0:
-    MSG_Discard(param_2);
+    MSG_Discard(msg);
     goto LAB_141aade4f;
   }
-  pCVar18 = ClConnectionMP::GetClientConnectionMP(param_1);
+  pCVar18 = ClConnectionMP::GetClientConnectionMP(localClientNum);
   local_c0 = pCVar18;
-  pCVar19 = ClConnectionMP::GetConnectionDataMP(pCVar18);
-  pCVar33 = (ClSnapshot *)0x0;
+  clcData = ClConnectionMP::GetConnectionDataMP(pCVar18);
+  pCVar25 = (ClSnapshot *)0x0;
   if (pCVar18->m_packetBackupCount < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_connection_mp.h",0xab,
@@ -3014,11 +2993,11 @@ LAB_141aad1f0:
   }
   memset(local_a0.m_ptr,0,0x17288);
   *(int *)((longlong)local_a0.m_ptr + 0x17118) = cls.realtime;
-  *(int *)((longlong)local_a0.m_ptr + 0x17180) = pCVar19->serverCommandSequence;
-  iVar12 = MSG_ReadLong(param_2);
+  *(int *)((longlong)local_a0.m_ptr + 0x17180) = clcData->serverCommandSequence;
+  iVar12 = MSG_ReadLong(msg);
   ((ClSnapshotHeader *)((longlong)local_a0.m_ptr + 0x17104))->serverTime = iVar12;
-  *(int *)((longlong)local_a0.m_ptr + 0x1710c) = pCVar19->serverMessageSequence;
-  iVar12 = MSG_ReadByte(param_2);
+  *(int *)((longlong)local_a0.m_ptr + 0x1710c) = clcData->serverMessageSequence;
+  iVar12 = MSG_ReadByte(msg);
   if (iVar12 == 0) {
     *(int *)((longlong)local_a0.m_ptr + 0x17110) = -1;
   }
@@ -3026,7 +3005,7 @@ LAB_141aad1f0:
     *(int *)((longlong)local_a0.m_ptr + 0x17110) =
          *(int *)((longlong)local_a0.m_ptr + 0x1710c) - iVar12;
   }
-  uVar13 = MSG_ReadShort(param_2);
+  uVar13 = MSG_ReadShort(msg);
   ((ClSnapshotHeader *)((longlong)local_a0.m_ptr + 0x17104))->snapFlags = uVar13;
   if ((uVar13 & 8) != 0) {
     cls.noDeltaUseCount = cls.noDeltaUseCount + 1;
@@ -3036,81 +3015,81 @@ LAB_141aad1f0:
   }
   if (*(int *)((longlong)local_a0.m_ptr + 0x17110) < 1) {
     *(ClSnapshotState *)((longlong)local_a0.m_ptr + 0x17100) = VALID;
-    pCVar34 = pCVar33;
+    pCVar26 = pCVar25;
     if ((((ClSnapshotHeader *)((longlong)local_a0.m_ptr + 0x17104))->snapFlags & 8) == 0) {
       if (cls.nextNoDeltaEntity == 0) {
-        pcVar26 = 
+        pcVar22 = 
         "We got a non-SNAPFLAG_BASELINE snap when nextNoDeltaEntity is still 0.  Discarding packet\n"
         ;
         goto LAB_141aad1e6;
       }
-      pCVar34 = &cls.noDeltaSnapshot;
+      pCVar26 = &cls.noDeltaSnapshot;
     }
   }
   else {
     iVar12 = *(int *)((longlong)local_a0.m_ptr + 0x17110);
     iVar14 = ClConnectionMP::GetPacketBackupCount(pCVar18);
-    pCVar34 = this->snapshots;
+    pCVar26 = this->snapshots;
     bVar11 = CL_ParseMP_CheckForSnapshotValidity
-                       (this,pCVar34 + iVar12 % iVar14,iVar12,
+                       (this,pCVar26 + iVar12 % iVar14,iVar12,
                         ((ClSnapshotHeader *)((longlong)local_a0.m_ptr + 0x17104))->snapFlags);
     if (!bVar11) goto LAB_141aad1f0;
     *(ClSnapshotState *)((longlong)local_a0.m_ptr + 0x17100) = VALID;
-    pCVar34 = pCVar34 + iVar12 % iVar14;
+    pCVar26 = pCVar26 + iVar12 % iVar14;
   }
   iVar12 = this->serverTime;
-  iVar14 = MSG_ReadBit(param_2);
+  iVar14 = MSG_ReadBit(msg);
   if (iVar14 < 1) {
-    if (pCVar34 != (ClSnapshot *)0x0) goto LAB_141aad29b;
+    if (pCVar26 != (ClSnapshot *)0x0) goto LAB_141aad29b;
 LAB_141aad31a:
-    if (param_2 == (msg_t *)0x0) {
+    if (msg == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_parse_mp.cpp",0x735,
                          ASSERT_TYPE_ASSERT,"(msg)","%s");
     }
-    iVar14 = MSG_ReadLong(param_2);
+    iVar14 = MSG_ReadLong(msg);
     *(int *)((longlong)local_a0.m_ptr + 0x1711c) = iVar14;
-    if (param_2 == (msg_t *)0x0) {
+    if (msg == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_parse_mp.cpp",0x4bb,
                          ASSERT_TYPE_ASSERT,"(msg)","%s");
     }
     if ((((ClSnapshotHeader *)((longlong)local_a0.m_ptr + 0x17104))->snapFlags & 8) != 0) {
-      CL_ParseMP_ParsePacketWeapons(this,param_2,(ClSnapshot *)0x0,(ClSnapshot *)0x0,false,true);
+      CL_ParseMP_ParsePacketWeapons(this,msg,(ClSnapshot *)0x0,(ClSnapshot *)0x0,false,true);
     }
-    CL_ParseMP_ParsePacketWeapons(this,param_2,(ClSnapshot *)0x0,local_a0.m_ptr,true,false);
-    if (param_2->overflowed == 0) {
-      CL_ParseMP_ShowNet(param_2,"playerstate");
-      CL_ParseMP_ParsePlayerstate(param_1,param_2,this,pCVar19,local_a0.m_ptr);
-      if (param_2->overflowed == 0) goto LAB_141aad421;
-      pcVar26 = 
+    CL_ParseMP_ParsePacketWeapons(this,msg,(ClSnapshot *)0x0,local_a0.m_ptr,true,false);
+    if (msg->overflowed == 0) {
+      CL_ParseMP_ShowNet(msg,"playerstate");
+      CL_ParseMP_ParsePlayerstate(localClientNum,msg,this,clcData,local_a0.m_ptr);
+      if (msg->overflowed == 0) goto LAB_141aad421;
+      pcVar22 = 
       "CL_ParseMP_ParseSnapshot: Malformed packet detected when parsing playerstate (no delta).\n";
     }
     else {
-      pcVar26 = 
+      pcVar22 = 
       "CL_ParseMP_ParseSnapshot: Malformed packet detected when parsing weapons (no delta).\n";
     }
   }
   else {
-    if (pCVar34 == (ClSnapshot *)0x0) {
+    if (pCVar26 == (ClSnapshot *)0x0) {
       Com_PrintWarning(0xe,
                        "CL_ParseMP_ParseSnapshot: Server sent us a delta playerstate, but we don\'t have a frame to delta off of\n"
                       );
-      CL_ParseMP_ParseSnapshotFailed(param_2,local_a0.m_ptr);
+      CL_ParseMP_ParseSnapshotFailed(msg,local_a0.m_ptr);
       goto LAB_141aade4f;
     }
 LAB_141aad29b:
     if (iVar14 < 1) goto LAB_141aad31a;
-    CL_ParseMP_ParseCommandDelta(param_1,param_2,pCVar34,local_a0.m_ptr);
-    CL_ParseMP_ParsePacketWeapons(this,param_2,pCVar34,local_a0.m_ptr,false,false);
-    if (param_2->overflowed == 0) {
-      CL_ParseMP_ShowNet(param_2,"playerstate");
+    CL_ParseMP_ParseCommandDelta(localClientNum,msg,pCVar26,local_a0.m_ptr);
+    CL_ParseMP_ParsePacketWeapons(this,msg,pCVar26,local_a0.m_ptr,false,false);
+    if (msg->overflowed == 0) {
+      CL_ParseMP_ShowNet(msg,"playerstate");
       CL_ParseMP_ReadDeltaPlayerState
-                (param_1,param_2,
-                 ((ClSnapshotHeader *)((longlong)local_a0.m_ptr + 0x17104))->serverTime,&pCVar34->ps
+                (localClientNum,msg,
+                 ((ClSnapshotHeader *)((longlong)local_a0.m_ptr + 0x17104))->serverTime,&pCVar26->ps
                  ,local_a0.m_ptr);
-      if (param_2->overflowed != 0) {
-        pcVar26 = 
+      if (msg->overflowed != 0) {
+        pcVar22 = 
         "CL_ParseMP_ParseSnapshot: Malformed packet detected when parsing playerstate (delta).\n";
         goto LAB_141aad9a0;
       }
@@ -3118,64 +3097,64 @@ LAB_141aad421:
       bitarray_base<bitarray<2048>_>::setBit
                 ((bitarray_base<bitarray<2048>_> *)((longlong)local_a0.m_ptr + 0x17188),
                  (local_a0.m_ptr)->clientNum);
-      if ((pCVar34 == (ClSnapshot *)0x0) || (((pCVar34->info).snapFlags & 8) != 0)) {
-        pSVar30 = (ScoreboardInfo *)0x0;
+      if ((pCVar26 == (ClSnapshot *)0x0) || (((pCVar26->info).snapFlags & 8) != 0)) {
+        from = (ScoreboardInfo *)0x0;
       }
       else {
-        pSVar30 = &pCVar34->scores;
+        from = &pCVar26->scores;
       }
       MSG_ReadDeltaScoreboard
-                (param_2,((ClSnapshotHeader *)((longlong)local_a0.m_ptr + 0x17104))->serverTime,
-                 pSVar30,(ScoreboardInfo *)((longlong)local_a0.m_ptr + 0x53a4),cls.maxClients);
-      if (param_2->overflowed == 0) {
-        if ((pCVar34 == (ClSnapshot *)0x0) || (((pCVar34->info).snapFlags & 8) != 0)) {
-          pCVar31 = (ComSnapshotStreamSync *)0x0;
+                (msg,((ClSnapshotHeader *)((longlong)local_a0.m_ptr + 0x17104))->serverTime,from,
+                 (ScoreboardInfo *)((longlong)local_a0.m_ptr + 0x53a4),cls.maxClients);
+      if (msg->overflowed == 0) {
+        if ((pCVar26 == (ClSnapshot *)0x0) || (((pCVar26->info).snapFlags & 8) != 0)) {
+          fromSnap = (ComSnapshotStreamSync *)0x0;
         }
         else {
-          pCVar31 = &pCVar34->streamSync;
+          fromSnap = &pCVar26->streamSync;
         }
         CL_StreamSync_ParseSnapshot
-                  (param_1,param_2,pCVar31,
+                  (localClientNum,msg,fromSnap,
                    (ComSnapshotStreamSync *)((longlong)local_a0.m_ptr + 0x6b28));
-        if (param_2->overflowed == 0) {
-          if ((pCVar34 == (ClSnapshot *)0x0) || (((pCVar34->info).snapFlags & 8) != 0)) {
-            pOVar20 = BG_Omnvar_GetDefaults();
+        if (msg->overflowed == 0) {
+          if ((pCVar26 == (ClSnapshot *)0x0) || (((pCVar26->info).snapFlags & 8) != 0)) {
+            pOVar19 = BG_Omnvar_GetDefaults();
           }
           else {
-            pOVar20 = this->parseOmnvars;
+            pOVar19 = this->parseOmnvars;
             uVar13 = BG_Omnvar_PerSnapCount();
-            pOVar20 = pOVar20 + (pCVar34->parseOmnvarsIdx %
+            pOVar19 = pOVar19 + (pCVar26->parseOmnvarsIdx %
                                 (longlong)(ulonglong)this->parseOmnvarsCount) * (ulonglong)uVar13;
           }
           *(long64 *)((longlong)local_a0.m_ptr + 0x17150) = this->parseOmnvarsIdx;
           pOVar3 = this->parseOmnvars;
           uVar13 = BG_Omnvar_PerSnapCount();
           MSG_ReadDeltaOmnvars
-                    (param_2,((ClSnapshotHeader *)((longlong)local_a0.m_ptr + 0x17104))->serverTime,
-                     pOVar20,pOVar3 + (ulonglong)uVar13 *
+                    (msg,((ClSnapshotHeader *)((longlong)local_a0.m_ptr + 0x17104))->serverTime,
+                     pOVar19,pOVar3 + (ulonglong)uVar13 *
                                       (this->parseOmnvarsIdx %
                                       (longlong)(ulonglong)this->parseOmnvarsCount));
           this->parseOmnvarsIdx = this->parseOmnvarsIdx + 1;
-          if (param_2->overflowed == 0) {
-            iVar14 = MSG_ReadBit(param_2);
+          if (msg->overflowed == 0) {
+            iVar14 = MSG_ReadBit(msg);
             if (iVar14 != 0) {
               uVar13 = ComCharacterLimits::GetClientBits();
-              uVar21 = MSG_ReadBits(param_2,uVar13 + 1);
-              if (((longlong)uVar21 < 0) || (0xffffffff < uVar21)) {
+              uVar20 = MSG_ReadBits(msg,uVar13 + 1);
+              if (((longlong)uVar20 < 0) || (0xffffffff < uVar20)) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                                    ASSERT_TYPE_ASSERT,"",
                                    "%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
               }
-              uVar13 = (uint)uVar21;
+              uVar13 = (uint)uVar20;
               if ((uint)cls.maxClients < uVar13) {
-                MSG_Discard(param_2);
+                MSG_Discard(msg);
                 Com_PrintError(0x19,
                                "CL_ParseMP_ParseMLGSpectatorInfo: Received too many clients: %u > %u\n"
                               );
               }
               else {
-                if ((uint)cg_t::ms_allocatedCount <= param_1) {
+                if ((uint)cg_t::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_globals_mp.h"
                                      ,0xd9,ASSERT_TYPE_ASSERT,
@@ -3192,30 +3171,29 @@ LAB_141aad421:
                                      "%s\n\tCgGlobalsMP::GetLocalClientGlobals: Trying to get multiplayer globals but the globals were not allocated as multiplayer. Allocated type is:%d\n"
                                     );
                 }
-                local_b0 = (CgGlobalsMP *)cg_t::ms_cgArray[(int)param_1];
+                local_b0 = (CgGlobalsMP *)cg_t::ms_cgArray[(int)localClientNum];
                 if (uVar13 != 0) {
-                  pMVar28 = (MLGSpectatorClientInfo *)((longlong)local_a0.m_ptr + 0xc840);
-                  pCVar29 = pCVar33;
+                  to = (MLGSpectatorClientInfo *)((longlong)local_a0.m_ptr + 0xc840);
+                  pCVar24 = pCVar25;
                   do {
-                    if ((pCVar34 == (ClSnapshot *)0x0) ||
-                       (pCVar32 = (ClSnapshot *)
-                                  ((longlong)pMVar28 +
-                                  ((longlong)pCVar34 - (longlong)local_a0.m_ptr)),
-                       ((pCVar34->info).snapFlags & 8) != 0)) {
-                      pCVar32 = pCVar33;
+                    if ((pCVar26 == (ClSnapshot *)0x0) ||
+                       (from_00 = (ClSnapshot *)
+                                  ((longlong)to + ((longlong)pCVar26 - (longlong)local_a0.m_ptr)),
+                       ((pCVar26->info).snapFlags & 8) != 0)) {
+                      from_00 = pCVar25;
                     }
                     MSG_ReadDeltaMLGSpectatorInfo
-                              (param_2,((ClSnapshotHeader *)((longlong)local_a0.m_ptr + 0x17104))->
-                                       serverTime,(MLGSpectatorClientInfo *)pCVar32,pMVar28,local_b0
-                               ,(int)pCVar29);
-                    uVar15 = (int)pCVar29 + 1;
-                    pCVar29 = (ClSnapshot *)(ulonglong)uVar15;
-                    pMVar28 = pMVar28 + 1;
+                              (msg,((ClSnapshotHeader *)((longlong)local_a0.m_ptr + 0x17104))->
+                                   serverTime,(MLGSpectatorClientInfo *)from_00,to,local_b0,
+                               (int)pCVar24);
+                    uVar15 = (int)pCVar24 + 1;
+                    pCVar24 = (ClSnapshot *)(ulonglong)uVar15;
+                    to = to + 1;
                   } while (uVar15 < uVar13);
                 }
               }
             }
-            if (param_2->overflowed == 0) {
+            if (msg->overflowed == 0) {
               if (iVar12 != this->serverTime) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_parse_mp.cpp"
@@ -3223,100 +3201,99 @@ LAB_141aad421:
                                    "%s\n\tcl->info.serverTime changed from %i to %i in MSG_ReadDeltaPlayerstate()\n"
                                   );
               }
-              MSG_ClearLastReferencedEntity(param_2);
-              CL_ParseMP_ShowNet(param_2,"packet entities");
+              MSG_ClearLastReferencedEntity(msg);
+              CL_ParseMP_ShowNet(msg,"packet entities");
               CL_ParseMP_ParsePacketEntities
-                        (this,param_2,
-                         ((ClSnapshotHeader *)((longlong)local_a0.m_ptr + 0x17104))->serverTime,
-                         pCVar34,local_a0.m_ptr);
-              MSG_ClearLastReferencedEntity(param_2);
-              if (param_2->overflowed == 0) {
-                CL_ParseMP_ShowNet(param_2,"packet clients");
+                        (this,msg,((ClSnapshotHeader *)((longlong)local_a0.m_ptr + 0x17104))->
+                                  serverTime,pCVar26,local_a0.m_ptr);
+              MSG_ClearLastReferencedEntity(msg);
+              if (msg->overflowed == 0) {
+                CL_ParseMP_ShowNet(msg,"packet clients");
                 bVar11 = CL_ParseMP_ParsePacketClients
-                                   (param_1,this,param_2,
+                                   (localClientNum,this,msg,
                                     ((ClSnapshotHeader *)((longlong)local_a0.m_ptr + 0x17104))->
-                                    serverTime,pCVar34,local_a0.m_ptr);
+                                    serverTime,pCVar26,local_a0.m_ptr);
                 if (bVar11) {
-                  MSG_ClearLastReferencedEntity(param_2);
-                  CL_ParseMP_ShowNet(param_2,"packet agents");
+                  MSG_ClearLastReferencedEntity(msg);
+                  CL_ParseMP_ShowNet(msg,"packet agents");
                   bVar11 = CL_ParseMP_ParsePacketAgents
-                                     (this,param_2,
-                                      ((ClSnapshotHeader *)((longlong)local_a0.m_ptr + 0x17104))->
-                                      serverTime,pCVar34,local_a0.m_ptr);
+                                     (this,msg,((ClSnapshotHeader *)
+                                               ((longlong)local_a0.m_ptr + 0x17104))->serverTime,
+                                      pCVar26,local_a0.m_ptr);
                   if (bVar11) {
-                    pCVar22 = CL_Glass_GetChangesBuffer(param_1);
+                    pieceChangeArray = CL_Glass_GetChangesBuffer(localClientNum);
                     uVar13 = CL_Glass_GetChangesBufferSize();
-                    uVar15 = BG_Glass_ReadChanges(param_2,pCVar22,uVar13);
-                    if (param_2->overflowed == 0) {
-                      pSVar23 = ScriptableCl_GetChangeQueue(param_1);
-                      *(ulong64 *)((longlong)local_a0.m_ptr + 0x17168) = pSVar23->writeIndex;
-                      iVar12 = MSG_ReadBit(param_2);
+                    uVar15 = BG_Glass_ReadChanges(msg,pieceChangeArray,uVar13);
+                    if (msg->overflowed == 0) {
+                      changeQueue = ScriptableCl_GetChangeQueue(localClientNum);
+                      *(ulong64 *)((longlong)local_a0.m_ptr + 0x17168) = changeQueue->writeIndex;
+                      iVar12 = MSG_ReadBit(msg);
                       if (iVar12 == 0) {
                         bVar11 = true;
                       }
                       else {
-                        pCVar29 = pCVar33;
-                        if ((pCVar34 != (ClSnapshot *)0x0) && (((pCVar34->info).snapFlags & 8) == 0)
+                        pCVar24 = pCVar25;
+                        if ((pCVar26 != (ClSnapshot *)0x0) && (((pCVar26->info).snapFlags & 8) == 0)
                            ) {
-                          pCVar29 = (ClSnapshot *)pCVar34->scriptableChangeEndSequence;
+                          pCVar24 = (ClSnapshot *)pCVar26->scriptableChangeEndSequence;
                         }
-                        pSVar24 = ScriptableCl_GetReplicatedLimits();
+                        limits = ScriptableCl_GetReplicatedLimits();
                         bVar11 = ScriptableMsg_ReadSnapshotChanges
-                                           (param_2,pSVar24,(ulong64)pCVar29,pSVar23);
+                                           (msg,limits,(ulong64)pCVar24,changeQueue);
                       }
                       ScriptableMsg_ReadBaselineChecksum
-                                (param_2,(uint *)((longlong)local_a0.m_ptr + 0x1717c),
+                                (msg,(uint *)((longlong)local_a0.m_ptr + 0x1717c),
                                  (uint *)((longlong)local_a0.m_ptr + 0x17178));
-                      *(ulong64 *)((longlong)local_a0.m_ptr + 0x17170) = pSVar23->writeIndex;
+                      *(ulong64 *)((longlong)local_a0.m_ptr + 0x17170) = changeQueue->writeIndex;
                       if (bVar11 == false) {
-                        pcVar26 = 
+                        pcVar22 = 
                         "CL_ParseMP_ParseSnapshot: Malformed packet detected when parsing scriptables.\n"
                         ;
                       }
                       else {
                         *(long64 *)((longlong)local_a0.m_ptr + 0x17160) =
                              this->parseUmbraGateStatesIndex;
-                        if (pCVar34 != (ClSnapshot *)0x0) {
-                          pCVar33 = (ClSnapshot *)
+                        if (pCVar26 != (ClSnapshot *)0x0) {
+                          pCVar25 = (ClSnapshot *)
                                     (this->parseUmbraGateStates +
-                                    pCVar34->parseUmbraGateStatesIndex %
+                                    pCVar26->parseUmbraGateStatesIndex %
                                     (longlong)(ulonglong)this->parseUmbraGateStatesCount);
                         }
-                        pbVar25 = MSG_ReadDeltaUmbraGateState
-                                            (&local_70,param_2,(bitarray<384> *)pCVar33);
-                        uVar8 = *(undefined8 *)(pbVar25->array + 2);
-                        uVar9 = *(undefined8 *)(pbVar25->array + 4);
-                        uVar10 = *(undefined8 *)(pbVar25->array + 6);
-                        uVar6 = *(undefined8 *)(pbVar25->array + 8);
-                        uVar7 = *(undefined8 *)(pbVar25->array + 10);
-                        lVar27 = *(long64 *)((longlong)local_a0.m_ptr + 0x17160) %
+                        pbVar21 = MSG_ReadDeltaUmbraGateState
+                                            (&local_70,msg,(bitarray<384> *)pCVar25);
+                        uVar8 = *(undefined8 *)(pbVar21->array + 2);
+                        uVar9 = *(undefined8 *)(pbVar21->array + 4);
+                        uVar10 = *(undefined8 *)(pbVar21->array + 6);
+                        uVar6 = *(undefined8 *)(pbVar21->array + 8);
+                        uVar7 = *(undefined8 *)(pbVar21->array + 10);
+                        lVar23 = *(long64 *)((longlong)local_a0.m_ptr + 0x17160) %
                                  (longlong)(ulonglong)this->parseUmbraGateStatesCount;
                         pbVar4 = this->parseUmbraGateStates;
-                        pbVar1 = pbVar4 + lVar27;
-                        *(undefined8 *)pbVar1->array = *(undefined8 *)pbVar25->array;
+                        pbVar1 = pbVar4 + lVar23;
+                        *(undefined8 *)pbVar1->array = *(undefined8 *)pbVar21->array;
                         *(undefined8 *)(pbVar1->array + 2) = uVar8;
                         *(undefined8 *)(pbVar1->array + 4) = uVar9;
                         *(undefined8 *)(pbVar1->array + 6) = uVar10;
-                        puVar2 = pbVar4[lVar27].array + 8;
+                        puVar2 = pbVar4[lVar23].array + 8;
                         *(undefined8 *)puVar2 = uVar6;
                         *(undefined8 *)(puVar2 + 2) = uVar7;
                         this->parseUmbraGateStatesIndex = this->parseUmbraGateStatesIndex + 1;
-                        if (param_2->overflowed == 0) {
+                        if (msg->overflowed == 0) {
                           iVar12 = 0;
                           if (this->parseScriptedCameraCount != 0) {
                             iVar12 = this->parseScriptedCameraIndex;
                             *(int *)((longlong)local_a0.m_ptr + 0x17184) = iVar12;
                             iVar14 = this->parseScriptedCameraCount;
                             pBVar5 = this->parseScriptedCameras;
-                            iVar16 = MSG_ReadBit(param_2);
+                            iVar16 = MSG_ReadBit(msg);
                             if (iVar16 == 0) {
                               memset(pBVar5 + iVar12 % iVar14,0,0x80);
                             }
                             else {
-                              MSG_ReadData(param_2,0x80,pBVar5 + iVar12 % iVar14,0x80);
+                              MSG_ReadData(msg,0x80,pBVar5 + iVar12 % iVar14,0x80);
                             }
                             this->parseScriptedCameraIndex = this->parseScriptedCameraIndex + 1;
-                            iVar12 = param_2->overflowed;
+                            iVar12 = msg->overflowed;
                           }
                           if (iVar12 == 0) {
                             if (*(ClSnapshotState *)((longlong)local_a0.m_ptr + 0x17100) == VALID) {
@@ -3328,7 +3305,7 @@ LAB_141aad421:
                                                   "( glassPieceChangeCount ) <= ( glassPieceChangesSize )"
                                                   ,"%s <= %s\n\t%i, %i");
                               }
-                              BG_Glass_RecordChanges(pCVar22,uVar15);
+                              BG_Glass_RecordChanges(pieceChangeArray,uVar15);
                               pCVar18 = local_c0;
                               iVar16 = (this->snap).messageNum + 1;
                               iVar12 = *(int *)((longlong)local_a0.m_ptr + 0x1710c);
@@ -3373,9 +3350,9 @@ LAB_141aad421:
                               this->oldSnapServerTime = (this->snap).info.serverTime;
                               memcpy(&this->snap,local_a0.m_ptr,0x17288);
                               (this->snap).ping = 999;
-                              ATClient_OnSnapshotApplied(param_1);
+                              ATClient_OnSnapshotApplied(localClientNum);
                               bVar11 = ClConnectionMP::GetPacketBackup
-                                                 (pCVar18,*(int *)((longlong)&pCVar19->_padding_ + 4
+                                                 (pCVar18,*(int *)((longlong)&clcData->_padding_ + 4
                                                                   ),(ClOutPacketMP *)&local_c0);
                               if (bVar11) {
                                 (this->snap).ping = cls.realtime - local_b4;
@@ -3392,7 +3369,7 @@ LAB_141aad421:
                               iVar14 = truncate_cast<int,__int64>(this->svCmdTargetErrorUsec / 1000)
                               ;
                               this->svCmdTargetErrorUsec = (longlong)iVar12 * 1000;
-                              pCVar18 = ClConnectionMP::GetClientConnectionMP(param_1);
+                              pCVar18 = ClConnectionMP::GetClientConnectionMP(localClientNum);
                               bVar11 = BG_GameInterface_GameModeIsMP
                                                  (ClConnection::ms_activeConnectionType);
                               if (!bVar11) {
@@ -3432,7 +3409,7 @@ LAB_141aad421:
                                         / 1000);
                               local_88.value[0] = uVar13;
                               local_88.value[1] = iVar12 - iVar14;
-                              CL_LatencyProfileMP_RecordLatencyEvent(param_1,&local_88);
+                              CL_LatencyProfileMP_RecordLatencyEvent(localClientNum,&local_88);
                               CL_LatencyProfileMP_UpdateClientLatencyHistogram(local_88.value[0]);
                               ClNetperfTelemetry::TrackPing
                                         (&(pCVar18->m_connectionData).netperfTelemetry,uVar13);
@@ -3440,63 +3417,63 @@ LAB_141aad421:
                             }
                             goto LAB_141aade4f;
                           }
-                          pcVar26 = 
+                          pcVar22 = 
                           "CL_ParseMP_ParseSnapshot: Malformed packet detected when parsing script cameras.\n"
                           ;
                         }
                         else {
-                          pcVar26 = 
+                          pcVar22 = 
                           "CL_ParseMP_ParseSnapshot: Malformed packet detected when parsing umbra gate states.\n"
                           ;
                         }
                       }
                     }
                     else {
-                      pcVar26 = 
+                      pcVar22 = 
                       "CL_ParseMP_ParseSnapshot: Malformed packet detected when parsing glass.\n";
                     }
                   }
                   else {
-                    pcVar26 = 
+                    pcVar22 = 
                     "CL_ParseMP_ParseSnapshot: Malformed packet detected when parsing agents.\n";
                   }
                 }
                 else {
-                  pcVar26 = 
+                  pcVar22 = 
                   "CL_ParseMP_ParseSnapshot: Malformed packet detected when parsing clients.\n";
                 }
               }
               else {
-                pcVar26 = 
+                pcVar22 = 
                 "CL_ParseMP_ParseSnapshot: Malformed packet detected when parsing entities.\n";
               }
             }
             else {
-              pcVar26 = 
+              pcVar22 = 
               "CL_ParseMP_ParseSnapshot: Malformed packet detected when parsing MLG spectators.\n";
             }
           }
           else {
-            pcVar26 = "CL_ParseMP_ParseSnapshot: Malformed packet detected when parsing omnvars.\n";
+            pcVar22 = "CL_ParseMP_ParseSnapshot: Malformed packet detected when parsing omnvars.\n";
           }
         }
         else {
-          pcVar26 = 
+          pcVar22 = 
           "CL_ParseMP_ParseSnapshot: Malformed packet detected when parsing stream sync.\n";
         }
       }
       else {
-        pcVar26 = "CL_ParseMP_ParseSnapshot: Malformed packet detected when parsing scoreboard.\n";
+        pcVar22 = "CL_ParseMP_ParseSnapshot: Malformed packet detected when parsing scoreboard.\n";
       }
     }
     else {
-      pcVar26 = 
+      pcVar22 = 
       "CL_ParseMP_ParseSnapshot: Malformed packet detected when parsing weapons (delta).\n";
     }
   }
 LAB_141aad9a0:
-  Com_PrintError(0x19,pcVar26);
-  CL_ParseMP_ParseSnapshotFailed(param_2,local_a0.m_ptr);
+  Com_PrintError(0x19,pcVar22);
+  CL_ParseMP_ParseSnapshotFailed(msg,local_a0.m_ptr);
 LAB_141aade4f:
   Mem_LargeLocal::~Mem_LargeLocal(&local_a0);
   return;
@@ -3522,13 +3499,13 @@ LAB_141aade4f:
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl CL_ParseMP_ServerIdChanged(LocalClientNum_t param_1)
+void __cdecl CL_ParseMP_ServerIdChanged(LocalClientNum_t localClientNum)
 
 {
   ClActiveClientMP *pCVar1;
   char *_Str;
   
-  pCVar1 = ClActiveClientMP::GetClientMP(param_1);
+  pCVar1 = ClActiveClientMP::GetClientMP(localClientNum);
   _Str = CL_GetConfigString(0x212);
   cls.serverId = atoi(_Str);
   pCVar1->serverId = cls.serverId;
@@ -3541,21 +3518,21 @@ void __cdecl CL_ParseMP_ServerIdChanged(LocalClientNum_t param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl CL_ParseMP_MatchIdChanged(LocalClientNum_t param_1)
+void __cdecl CL_ParseMP_MatchIdChanged(LocalClientNum_t localClientNum)
 
 {
   ClConnectionDataMP *pCVar1;
-  char *pcVar2;
+  char *_Buffer;
   
-  pCVar1 = ClConnectionMP::GetClientConnectionData(param_1);
+  pCVar1 = ClConnectionMP::GetClientConnectionData(localClientNum);
   if (pCVar1 == (ClConnectionDataMP *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_parse_mp.cpp",0x966,
                        ASSERT_TYPE_ASSERT,"(clcData)",
                        "%s\n\tNull connection data when matchId updated");
   }
-  pcVar2 = CL_GetConfigString(0x218);
-  sscanf(pcVar2,"%llx");
+  _Buffer = CL_GetConfigString(0x218);
+  sscanf(_Buffer,"%llx");
   pCVar1->currentMatchId = 0;
   return;
 }
@@ -3565,7 +3542,7 @@ void __cdecl CL_ParseMP_MatchIdChanged(LocalClientNum_t param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CL_ParseMP_SystemInfoChanged(LocalClientNum_t param_1)
+void __cdecl CL_ParseMP_SystemInfoChanged(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
@@ -3596,13 +3573,13 @@ void __cdecl CL_ParseMP_SystemInfoChanged(LocalClientNum_t param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CL_ParseMP_ParseMapCenter(LocalClientNum_t param_1)
+void __cdecl CL_ParseMP_ParseMapCenter(LocalClientNum_t localClientNum)
 
 {
-  char *pcVar1;
+  char *_Buffer;
   
-  pcVar1 = CL_GetConfigString(0x216);
-  sscanf(pcVar1,"%f %f %f");
+  _Buffer = CL_GetConfigString(0x216);
+  sscanf(_Buffer,"%f %f %f");
   return;
 }
 
@@ -3625,25 +3602,25 @@ void __cdecl CL_ParseMP_ParseMapCenter(LocalClientNum_t param_1)
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 
-void __cdecl CL_ParseMP_ParseCharacterCounts(LocalClientNum_t param_1,msg_t *param_2)
+void __cdecl CL_ParseMP_ParseCharacterCounts(LocalClientNum_t localClientNum,msg_t *msg)
 
 {
   bool bVar1;
+  int numGameSlots;
   int iVar2;
-  int iVar3;
-  PartyData *pPVar4;
+  PartyData *party;
   
-  iVar2 = MSG_ReadByte(param_2);
-  iVar3 = MSG_ReadByte(param_2);
-  bVar1 = CL_Demo_IsPlayingAny(param_1);
+  numGameSlots = MSG_ReadByte(msg);
+  iVar2 = MSG_ReadByte(msg);
+  bVar1 = CL_Demo_IsPlayingAny(localClientNum);
   if (bVar1) {
-    if (cls.maxClients < iVar2) {
+    if (cls.maxClients < numGameSlots) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_parse_mp.cpp",0xa21,
                          ASSERT_TYPE_ASSERT,"( svMaxClients ) <= ( cls.maxClients )",
                          "%s <= %s\n\t%i, %i");
     }
-    if (cls.maxAgents < iVar3) {
+    if (cls.maxAgents < iVar2) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_parse_mp.cpp",0xa22,
                          ASSERT_TYPE_ASSERT,"( svMaxAgents ) <= ( cls.maxAgents )",
@@ -3652,35 +3629,35 @@ void __cdecl CL_ParseMP_ParseCharacterCounts(LocalClientNum_t param_1,msg_t *par
     Com_Printf(0xe,
                "CL_ParseMP_ParseCharacterCounts: Clamping clients (%i -> %i) and agents (%i -> %i) for demo playback\n"
               );
-    cls.maxClients = iVar2;
-    cls.maxAgents = iVar3;
+    cls.maxClients = numGameSlots;
+    cls.maxAgents = iVar2;
   }
   else {
-    if (iVar2 != cls.maxClients) {
+    if (numGameSlots != cls.maxClients) {
       Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x144221a20);
     }
-    if (iVar3 != cls.maxAgents) {
+    if (iVar2 != cls.maxAgents) {
       Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x144221a60);
     }
   }
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",0xa5,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (clientUIActives[(int)param_1].frontEndSceneState == INACTIVE) {
-    bVar1 = CL_Demo_IsPlayingAny(param_1);
+  if (clientUIActives[(int)localClientNum].frontEndSceneState == INACTIVE) {
+    bVar1 = CL_Demo_IsPlayingAny(localClientNum);
     if (!bVar1) {
       bVar1 = CL_Main_IsOnlineGame();
       if (bVar1) {
-        pPVar4 = Lobby_GetPartyData();
-        Party_GetNumGameSlots(pPVar4);
+        party = Lobby_GetPartyData();
+        Party_GetNumGameSlots(party);
         Com_Printf(0xe,
                    "Modifying party [%s] in CL_ParseMP_UpdateSessionClientCounts() to have %i slots, from %i slots.\n"
                   );
-        Party_SetNumGameSlots(pPVar4,iVar2);
+        Party_SetNumGameSlots(party,numGameSlots);
       }
     }
   }
@@ -3720,17 +3697,17 @@ void __cdecl CL_ParseMP_ParseCharacterCounts(LocalClientNum_t param_1,msg_t *par
 void __cdecl CL_ParseMP_InitWeaponMapSize(void)
 
 {
-  int iVar1;
+  int clientCount;
+  ushort largeDynamicMaxCount;
+  bool bVar1;
   ushort uVar2;
-  bool bVar3;
-  ushort uVar4;
-  uint uVar5;
+  uint uVar3;
   ushort local_res8 [4];
   
-  bVar3 = Com_IsAnyLocalServerRunning();
-  uVar2 = cls.m_weaponMapMaxRuntimeEntries;
-  iVar1 = cls.maxClients;
-  if (bVar3) {
+  bVar1 = Com_IsAnyLocalServerRunning();
+  largeDynamicMaxCount = cls.m_weaponMapMaxRuntimeEntries;
+  clientCount = cls.maxClients;
+  if (bVar1) {
     if (cl_maxLocalClients == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_static.h",0x17d,
@@ -3748,11 +3725,12 @@ void __cdecl CL_ParseMP_InitWeaponMapSize(void)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapon_map.h",0xfe,
                          ASSERT_TYPE_ASSERT,"(ms_runtimeSizeInitialized)","%s");
     }
-    uVar4 = BgWeaponMap::ComputeRuntimeSize
+    uVar2 = BgWeaponMap::ComputeRuntimeSize
                       (cls.maxClients,cls.m_activeGameMapName,cls.m_weaponMapMaxRuntimeEntries,
                        local_res8);
-    if (BgWeaponMap::ms_runtimeSize != uVar4) {
-      BgWeaponMap::ComputeRuntimeSize(iVar1,cls.m_activeGameMapName,uVar2,local_res8);
+    if (BgWeaponMap::ms_runtimeSize != uVar2) {
+      BgWeaponMap::ComputeRuntimeSize
+                (clientCount,cls.m_activeGameMapName,largeDynamicMaxCount,local_res8);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapon_map.h",0xff,
                          ASSERT_TYPE_ASSERT,
@@ -3783,15 +3761,15 @@ void __cdecl CL_ParseMP_InitWeaponMapSize(void)
          BgWeaponMap::ComputeRuntimeSize
                    (cls.maxClients,cls.m_activeGameMapName,cls.m_weaponMapMaxRuntimeEntries,
                     &BgWeaponMap::ms_runtimeIndexBits);
-    uVar5 = 1 << ((byte)BgWeaponMap::ms_runtimeIndexBits & 0x1f);
-    if (((int)uVar5 < 0) || (0xffff < uVar5)) {
+    uVar3 = 1 << ((byte)BgWeaponMap::ms_runtimeIndexBits & 0x1f);
+    if (((int)uVar3 < 0) || (0xffff < uVar3)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                          ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
     }
-    if ((ushort)uVar5 <= BgWeaponMap::ms_runtimeSize) {
-      uVar5 = 1 << ((byte)BgWeaponMap::ms_runtimeIndexBits & 0x1f);
-      if ((-1 < (int)uVar5) && (uVar5 < 0x10000)) {
+    if ((ushort)uVar3 <= BgWeaponMap::ms_runtimeSize) {
+      uVar3 = 1 << ((byte)BgWeaponMap::ms_runtimeIndexBits & 0x1f);
+      if ((-1 < (int)uVar3) && (uVar3 < 0x10000)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapon_map.h",0xf3,
                            ASSERT_TYPE_ASSERT,
@@ -3863,25 +3841,25 @@ void __cdecl CL_ParseMP_InitWeaponMapSize(void)
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 
-void __cdecl CL_ParseMP_ParseGamestate(LocalClientNum_t param_1,msg_t *param_2)
+void __cdecl CL_ParseMP_ParseGamestate(LocalClientNum_t localClientNum,msg_t *msg)
 
 {
   ClFrontEndSceneState CVar1;
   bool bVar2;
-  ushort uVar3;
+  ushort maxEntries;
+  int iVar3;
   int iVar4;
-  int iVar5;
-  uint uVar6;
-  int iVar7;
-  uint uVar8;
-  int iVar9;
-  ClConnectionDataMP *pCVar10;
-  ClActiveClientMP *pCVar11;
-  ulong64 uVar12;
-  long64 lVar13;
-  fileHandle_t fVar14;
+  uint uVar5;
+  int iVar6;
+  uint uVar7;
+  int iVar8;
+  ClConnectionDataMP *pCVar9;
+  ClActiveClientMP *pCVar10;
+  ulong64 startIndex;
+  long64 lVar11;
+  fileHandle_t h;
   ClConfigStringsMP *this;
-  char *pcVar15;
+  char *pcVar12;
   undefined1 auStackY_188 [32];
   ClConnectionDataMP *local_130;
   undefined8 local_128;
@@ -3892,75 +3870,75 @@ void __cdecl CL_ParseMP_ParseGamestate(LocalClientNum_t param_1,msg_t *param_2)
   
   local_128 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStackY_188;
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",0xa5,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  CVar1 = clientUIActives[(int)param_1].frontEndSceneState;
+  CVar1 = clientUIActives[(int)localClientNum].frontEndSceneState;
   if (CVar1 == INACTIVE) {
-    Con_Close(param_1);
+    Con_Close(localClientNum);
   }
-  pCVar10 = ClConnectionMP::GetClientConnectionData(param_1);
-  pCVar10->connectPacketCount = 0;
-  local_130 = pCVar10;
-  CL_MainMP_ClearState(param_1);
-  MSG_ClearLastReferencedEntity(param_2);
-  iVar4 = MSG_ReadLong(param_2);
-  pCVar10->serverCommandSequence = iVar4;
+  pCVar9 = ClConnectionMP::GetClientConnectionData(localClientNum);
+  pCVar9->connectPacketCount = 0;
+  local_130 = pCVar9;
+  CL_MainMP_ClearState(localClientNum);
+  MSG_ClearLastReferencedEntity(msg);
+  iVar3 = MSG_ReadLong(msg);
+  pCVar9->serverCommandSequence = iVar3;
   cls.mapCenter.v[0] = 0.0;
   cls.mapCenter.v[1] = 0.0;
   cls.mapCenter.v[2] = 0.0;
-  MSG_ReadString(param_2,(char *)&local_70,0x24);
-  pCVar11 = ClActiveClientMP::GetClientMP(param_1);
-  iVar4 = MSG_ReadLong(param_2);
-  pCVar11->mapcrc = iVar4;
-  MSG_ReadString(param_2,(char *)&local_98,0x24);
-  iVar4 = MSG_ReadBit(param_2);
-  iVar5 = MSG_ReadByte(param_2);
-  uVar6 = MSG_ReadByte(param_2);
-  pCVar11->svCmdMaxDurationMsec = uVar6;
-  iVar7 = MSG_ReadShort(param_2);
-  cls.m_serverFrameDuration = iVar5;
+  MSG_ReadString(msg,(char *)&local_70,0x24);
+  pCVar10 = ClActiveClientMP::GetClientMP(localClientNum);
+  iVar3 = MSG_ReadLong(msg);
+  pCVar10->mapcrc = iVar3;
+  MSG_ReadString(msg,(char *)&local_98,0x24);
+  iVar3 = MSG_ReadBit(msg);
+  iVar4 = MSG_ReadByte(msg);
+  uVar5 = MSG_ReadByte(msg);
+  pCVar10->svCmdMaxDurationMsec = uVar5;
+  iVar6 = MSG_ReadShort(msg);
+  cls.m_serverFrameDuration = iVar4;
   ClStatic::SetGameMapName(&cls,(char *)&local_70);
   ClStatic::SetActiveGameType(&cls,(char *)&local_98);
-  ClStatic::SetActiveHardcoreMode(&cls,iVar4 != 0);
-  uVar3 = truncate_cast<unsigned_short,int>(iVar7);
-  ClStatic::SetWeaponMapRuntimeMaxEntries(&cls,uVar3);
-  uVar6 = BG_Omnvar_GetDataChecksum();
-  uVar8 = MSG_ReadLong(param_2);
-  if (uVar6 != uVar8) {
+  ClStatic::SetActiveHardcoreMode(&cls,iVar3 != 0);
+  maxEntries = truncate_cast<unsigned_short,int>(iVar6);
+  ClStatic::SetWeaponMapRuntimeMaxEntries(&cls,maxEntries);
+  uVar5 = BG_Omnvar_GetDataChecksum();
+  uVar7 = MSG_ReadLong(msg);
+  if (uVar5 != uVar7) {
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x1442218c8);
   }
-  CL_ParseMP_ParseCharacterCounts(param_1,param_2);
-  cls.m_scriptableNetChecksum = MSG_ReadLong(param_2);
-  uVar12 = MSG_ReadInt64(param_2);
-  ScriptableCl_SetChangeQueueIndex(param_1,uVar12);
+  CL_ParseMP_ParseCharacterCounts(localClientNum,msg);
+  cls.m_scriptableNetChecksum = MSG_ReadLong(msg);
+  startIndex = MSG_ReadInt64(msg);
+  ScriptableCl_SetChangeQueueIndex(localClientNum,startIndex);
   cls.spawnGroupLootSeed = 0;
   cls.spawnGroupLootTable[0] = '\0';
-  iVar4 = MSG_ReadBit(param_2);
-  cls.spawnGroupLootActive = iVar4 != 0;
-  if (iVar4 != 0) {
-    cls.spawnGroupLootTableChecksum = MSG_ReadLong(param_2);
-    cls.spawnGroupLootSeed = MSG_ReadLong(param_2);
-    MSG_ReadString(param_2,cls.spawnGroupLootTable,0x40);
-    MSG_ReadString(param_2,cls.spawnGroupLootTableZones,0x40);
-    MSG_ReadString(param_2,cls.spawnGroupLootTableFilter,0x400);
+  iVar3 = MSG_ReadBit(msg);
+  cls.spawnGroupLootActive = iVar3 != 0;
+  if (iVar3 != 0) {
+    cls.spawnGroupLootTableChecksum = MSG_ReadLong(msg);
+    cls.spawnGroupLootSeed = MSG_ReadLong(msg);
+    MSG_ReadString(msg,cls.spawnGroupLootTable,0x40);
+    MSG_ReadString(msg,cls.spawnGroupLootTableZones,0x40);
+    MSG_ReadString(msg,cls.spawnGroupLootTableFilter,0x400);
   }
-  iVar4 = MSG_ReadLong(param_2);
-  iVar5 = MSG_ReadLong(param_2);
+  iVar3 = MSG_ReadLong(msg);
+  iVar4 = MSG_ReadLong(msg);
   bVar2 = NetConstStrings_AreStringsLoaded();
   if (!bVar2) {
-    if (LOCAL_CLIENT_1 < param_1) {
+    if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",0xa5,
                          ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                          "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                         );
     }
-    if (clientUIActives[(int)param_1].frontEndSceneState != INACTIVE) {
+    if (clientUIActives[(int)localClientNum].frontEndSceneState != INACTIVE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_parse_mp.cpp",0x9bc,
                          ASSERT_TYPE_ASSERT,
@@ -3971,18 +3949,18 @@ void __cdecl CL_ParseMP_ParseGamestate(LocalClientNum_t param_1,msg_t *param_2)
     BgDynamicLimits::UpdateDynamicValues();
     BG_Omnvar_InitializeDefaultValues();
   }
-  iVar7 = NetConstStrings_GetDvarChecksum();
-  iVar9 = NetConstStrings_GetChecksum();
+  iVar6 = NetConstStrings_GetDvarChecksum();
+  iVar8 = NetConstStrings_GetChecksum();
   Com_Printf(0xe,
              "CL_ParseMP_ParseNetConstStrings: Comparing our checksums %x, %x against server %x, %x\n"
             );
-  if (iVar7 != iVar4) {
+  if (iVar6 != iVar3) {
     Com_PrintError(0x10,
                    "Our Network Dvar checkum %x does not match the server %x. Network dvars must be available on all platforms. Look for recent DVAR_FLAGS_SERVER_REPLICATION changes that impacts the client and server differently.\n"
                   );
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x144221780);
   }
-  if (iVar9 != iVar5) {
+  if (iVar8 != iVar4) {
     Com_PrintError(0x10,
                    "Our NetConstString checkum %x does not match the server %x. Please collect both server and client logs and look for the checksum details.\n"
                   );
@@ -3990,95 +3968,95 @@ void __cdecl CL_ParseMP_ParseGamestate(LocalClientNum_t param_1,msg_t *param_2)
   }
   CL_ParseMP_InitWeaponMapSize();
   while( true ) {
-    lVar13 = MSG_ReadBits(param_2,4);
-    iVar4 = (int)lVar13;
-    if (0xffffffff < lVar13 + 0x80000000U) {
+    lVar11 = MSG_ReadBits(msg,4);
+    iVar3 = (int)lVar11;
+    if (0xffffffff < lVar11 + 0x80000000U) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                          ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
     }
-    if (iVar4 == 1) break;
-    if (iVar4 == 3) {
+    if (iVar3 == 1) break;
+    if (iVar3 == 3) {
       this = ClConfigStringsMP::GetClConfigStringsMP();
-      ClConfigStringsMP::ParseConfigStrings(this,param_1,param_2);
-      pcVar15 = CL_GetConfigString(0x216);
-      sscanf(pcVar15,"%f %f %f");
+      ClConfigStringsMP::ParseConfigStrings(this,localClientNum,msg);
+      pcVar12 = CL_GetConfigString(0x216);
+      sscanf(pcVar12,"%f %f %f");
     }
-    else if (iVar4 == 8) {
+    else if (iVar3 == 8) {
       bdSecurityID::bdSecurityID(&local_118.partyId);
       XUID::XUID(&local_118.xuid);
-      iVar4 = 0;
+      iVar3 = 0;
       if (0 < cls.maxClients) {
         do {
-          iVar5 = MSG_ReadBit(param_2);
-          if (iVar5 == 0) {
+          iVar4 = MSG_ReadBit(msg);
+          if (iVar4 == 0) {
             Com_Printf(0xe,"%s - Clearing player info for client %d\n");
-            CL_PlayerInfosMP_ResetPlayerInfo(iVar4);
+            CL_PlayerInfosMP_ResetPlayerInfo(iVar3);
           }
           else {
             BG_SynchronizedPlayerInfo_Reset(&local_118);
-            BG_SynchronizedPlayerInfo::Deserialize(&local_118,param_2);
-            CL_PlayerInfosMP_SetPlayerInfo(iVar4,&local_118);
+            BG_SynchronizedPlayerInfo::Deserialize(&local_118,msg);
+            CL_PlayerInfosMP_SetPlayerInfo(iVar3,&local_118);
           }
-          iVar4 = iVar4 + 1;
-        } while (iVar4 < cls.maxClients);
+          iVar3 = iVar3 + 1;
+        } while (iVar3 < cls.maxClients);
       }
       bdSecurityID::~bdSecurityID(&local_118.partyId);
     }
     else {
-      fVar14 = FS_FOpenFileWrite("badpacket.dat");
-      if (fVar14.handle.handle != -1) {
-        FS_Write(param_2->data,(longlong)param_2->cursize,fVar14);
-        FS_FCloseFile(fVar14);
+      h = FS_FOpenFileWrite("badpacket.dat");
+      if (h.handle.handle != -1) {
+        FS_Write(msg->data,(longlong)msg->cursize,h);
+        FS_FCloseFile(h);
       }
       Com_PrintError(1,"CL_ParseGamestate: bad command byte %d\n");
-      MSG_Discard(param_2);
+      MSG_Discard(msg);
     }
   }
-  iVar4 = MSG_ReadLong(param_2);
-  pCVar10 = local_130;
-  local_130->clientNum = iVar4;
-  if ((iVar4 < 0) || (cls.maxClients <= iVar4)) {
+  iVar3 = MSG_ReadLong(msg);
+  pCVar9 = local_130;
+  local_130->clientNum = iVar3;
+  if ((iVar3 < 0) || (cls.maxClients <= iVar3)) {
     Com_PrintError(1,"CL_ParseGamestate: bad clientNum %i\n");
-    pCVar10->clientNum = 0;
-    MSG_Discard(param_2);
+    pCVar9->clientNum = 0;
+    MSG_Discard(msg);
   }
   else {
-    iVar4 = MSG_ReadLong(param_2);
-    pCVar10->checksumFeed = iVar4;
+    iVar3 = MSG_ReadLong(msg);
+    pCVar9->checksumFeed = iVar3;
     if (CVar1 == INACTIVE) {
       DB_SyncLevelLoad();
     }
-    pCVar11 = ClActiveClientMP::GetClientMP(param_1);
-    pcVar15 = CL_GetConfigString(0x212);
-    cls.serverId = atoi(pcVar15);
-    pCVar11->serverId = cls.serverId;
-    pCVar10 = ClConnectionMP::GetClientConnectionData(param_1);
-    if (pCVar10 == (ClConnectionDataMP *)0x0) {
+    pCVar10 = ClActiveClientMP::GetClientMP(localClientNum);
+    pcVar12 = CL_GetConfigString(0x212);
+    cls.serverId = atoi(pcVar12);
+    pCVar10->serverId = cls.serverId;
+    pCVar9 = ClConnectionMP::GetClientConnectionData(localClientNum);
+    if (pCVar9 == (ClConnectionDataMP *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_parse_mp.cpp",0x966,
                          ASSERT_TYPE_ASSERT,"(clcData)",
                          "%s\n\tNull connection data when matchId updated");
     }
     local_130 = (ClConnectionDataMP *)0x0;
-    pcVar15 = CL_GetConfigString(0x218);
-    sscanf(pcVar15,"%llx");
-    pCVar10->currentMatchId = (ulong64)local_130;
+    pcVar12 = CL_GetConfigString(0x218);
+    sscanf(pcVar12,"%llx");
+    pCVar9->currentMatchId = (ulong64)local_130;
     Mem_LargeLocal::Mem_LargeLocal(&local_70,0x2000,"snapshot_key_t key");
     Mem_LargeLocal::Mem_LargeLocal(&local_98,0x2000,"snapshot_value_t value");
-    pCVar10 = (ClConnectionDataMP *)CL_GetConfigString(0x211);
+    pCVar9 = (ClConnectionDataMP *)CL_GetConfigString(0x211);
     bVar2 = Com_IsAnyLocalServerRunning();
     if (!bVar2) {
-      while ((local_130 = pCVar10, local_130 != (ClConnectionDataMP *)0x0 &&
+      while ((local_130 = pCVar9, local_130 != (ClConnectionDataMP *)0x0 &&
              (Info_NextPair((char **)&local_130,local_70.m_ptr,local_98.m_ptr),
              *(char *)local_70.m_ptr != '\0'))) {
         Dvar_SetFromStringByNameFromSource(local_70.m_ptr,local_98.m_ptr,DVAR_SOURCE_INTERNAL);
-        pCVar10 = local_130;
+        pCVar9 = local_130;
       }
     }
     Mem_LargeLocal::~Mem_LargeLocal(&local_98);
     Mem_LargeLocal::~Mem_LargeLocal(&local_70);
-    CL_MainMP_InitializeGamestate(param_1);
+    CL_MainMP_InitializeGamestate(localClientNum);
     if (cls.m_activeGameTypeName[0] == '\0') {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_static.h",0x135,
@@ -4086,7 +4064,7 @@ void __cdecl CL_ParseMP_ParseGamestate(LocalClientNum_t param_1,msg_t *param_2)
                          "%s\n\tRequested gametype before it was set");
     }
     MSG_SetupNetFieldListsForGame(cls.m_activeGameTypeName);
-    CL_LoadMigrationPers(param_1);
+    CL_LoadMigrationPers(localClientNum);
     CL_Pause_UnpauseGame();
     OnlineAutoTest::InGameSucceeded();
   }
@@ -4101,14 +4079,14 @@ void __cdecl CL_ParseMP_ParseGamestate(LocalClientNum_t param_1,msg_t *param_2)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl CL_ParseMP_ParseCommandBuffer(LocalClientNum_t param_1,msg_t *param_2)
+void __cdecl CL_ParseMP_ParseCommandBuffer(LocalClientNum_t localClientNum,msg_t *msg)
 
 {
   ushort uVar1;
   uint uVar2;
-  int iVar3;
-  ClConnectionDataMP *pCVar4;
-  uint uVar5;
+  int val;
+  ClConnectionDataMP *pCVar3;
+  uint readLen;
   undefined1 auStackY_8c8 [32];
   msg_t local_878;
   undefined1 local_838 [1024];
@@ -4116,34 +4094,34 @@ void __cdecl CL_ParseMP_ParseCommandBuffer(LocalClientNum_t param_1,msg_t *param
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_8c8;
-  uVar2 = MSG_ReadLong(param_2);
-  iVar3 = MSG_ReadUnsignedShort(param_2);
-  uVar1 = truncate_cast<unsigned_short,int>(iVar3);
-  uVar5 = (uint)uVar1;
+  uVar2 = MSG_ReadLong(msg);
+  val = MSG_ReadUnsignedShort(msg);
+  uVar1 = truncate_cast<unsigned_short,int>(val);
+  readLen = (uint)uVar1;
   if (0x3fc < uVar1) {
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x144221bf0);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_parse_mp.cpp",0xb3c,
                        ASSERT_TYPE_ASSERT,"(commandSize <= sizeof( cmdBuf ))","%s");
   }
-  MSG_ReadData(param_2,uVar5,local_838,0x3fc);
-  if (param_2->overflowed != 0) {
+  MSG_ReadData(msg,readLen,local_838,0x3fc);
+  if (msg->overflowed != 0) {
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x144221ca0);
   }
-  pCVar4 = ClConnectionMP::GetClientConnectionData(param_1);
-  if (pCVar4->serverCommandSequence < (int)uVar2) {
-    pCVar4->serverCommandSequence = uVar2;
+  pCVar3 = ClConnectionMP::GetClientConnectionData(localClientNum);
+  if (pCVar3->serverCommandSequence < (int)uVar2) {
+    pCVar3->serverCommandSequence = uVar2;
     MSG_Init(&local_878,local_438,0x400);
     MSG_WriteByte(&local_878,0x59);
     MSG_WriteByte(&local_878,0);
-    MSG_WriteShort(&local_878,uVar5);
+    MSG_WriteShort(&local_878,readLen);
     if (local_878.cursize != 4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_parse_mp.cpp",0xb51,
                          ASSERT_TYPE_ASSERT,"(commandMsg.cursize == (2 + sizeof( ushort )))",
                          "%s\n\tChange BINARY_RELIABLE_COMMAND_OVERHEAD if this assert hits.");
     }
-    MSG_WriteData(&local_878,local_838,uVar5);
+    MSG_WriteData(&local_878,local_838,readLen);
     if (local_878.overflowed != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_parse_mp.cpp",0xb54,
@@ -4156,8 +4134,8 @@ void __cdecl CL_ParseMP_ParseCommandBuffer(LocalClientNum_t param_1,msg_t *param
                          "%s <= %s\n\t%i, %i");
     }
     CircularEntryBuffer<512,131072,int,0>::SetDataAndType
-              (&pCVar4->serverReliableCommands,uVar2 & 0x1ff,local_438,local_878.cursize,
-               (pCVar4->serverReliableCommands).TYPE_NOT_SPECIFIED);
+              (&pCVar3->serverReliableCommands,uVar2 & 0x1ff,local_438,local_878.cursize,
+               (pCVar3->serverReliableCommands).TYPE_NOT_SPECIFIED);
   }
   return;
 }
@@ -4171,14 +4149,14 @@ void __cdecl CL_ParseMP_ParseCommandBuffer(LocalClientNum_t param_1,msg_t *param
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CL_ParseMP_ParseServerMessage(LocalClientNum_t param_1,msg_t *param_2)
+void __cdecl CL_ParseMP_ParseServerMessage(LocalClientNum_t localClientNum,msg_t *msg)
 
 {
   dvar_t *pdVar1;
   dvar_t *pdVar2;
   bool bVar3;
   int iVar4;
-  uint uVar5;
+  uint fromSize;
   msg_t mStack_24458;
   uchar auStack_24418 [148464];
   
@@ -4204,27 +4182,27 @@ void __cdecl CL_ParseMP_ParseServerMessage(LocalClientNum_t param_1,msg_t *param
       Com_Printf(0xe,"------------------\n");
     }
   }
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",0xae,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (clientUIActives[(int)param_1].connectionState == CA_DISCONNECTED) {
+  if (clientUIActives[(int)localClientNum].connectionState == CA_DISCONNECTED) {
     Com_Printf(0x19,"Throwing out server message since our connection state is disconnected\n");
-    MSG_Discard(param_2);
+    MSG_Discard(msg);
     return;
   }
-  uVar5 = param_2->cursize - param_2->readcount;
-  if (0x243d8 < uVar5) {
+  fromSize = msg->cursize - msg->readcount;
+  if (0x243d8 < fromSize) {
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x144221f38);
   }
   MSG_Init(&mStack_24458,auStack_24418,0x243d8);
-  mStack_24458.compressionFlags = param_2->compressionFlags;
+  mStack_24458.compressionFlags = msg->compressionFlags;
   if ((int)mStack_24458.compressionFlags < 0) {
-    iVar4 = LZ4_decompress_safe((char *)(param_2->data + param_2->readcount),
-                                (char *)mStack_24458.data,uVar5,mStack_24458.maxsize);
+    iVar4 = LZ4_decompress_safe((char *)(msg->data + msg->readcount),(char *)mStack_24458.data,
+                                fromSize,mStack_24458.maxsize);
     mStack_24458.cursize = iVar4;
     bVar3 = 0 < iVar4;
   }
@@ -4236,30 +4214,30 @@ void __cdecl CL_ParseMP_ParseServerMessage(LocalClientNum_t param_1,msg_t *param
                            ASSERT_TYPE_ASSERT,"(( msg->compressionFlags & 0xc0000000u ) == 0)",
                            "%s\n\tInvalid compression flags 0x%x");
       }
-      mStack_24458.overflowed = param_2->overflowed;
-      mStack_24458.readOnly = param_2->readOnly;
-      mStack_24458.data = param_2->data;
-      mStack_24458.splitData = param_2->splitData;
-      mStack_24458.maxsize = param_2->maxsize;
-      mStack_24458.cursize = param_2->cursize;
-      mStack_24458.splitSize = param_2->splitSize;
-      mStack_24458.readcount = param_2->readcount;
-      mStack_24458.bit = param_2->bit;
-      mStack_24458.lastEntityRef = param_2->lastEntityRef;
-      mStack_24458.targetLocalNetID = param_2->targetLocalNetID;
-      mStack_24458._49_3_ = *(undefined3 *)&param_2->field_0x31;
-      mStack_24458.compressionFlags = param_2->compressionFlags;
+      mStack_24458.overflowed = msg->overflowed;
+      mStack_24458.readOnly = msg->readOnly;
+      mStack_24458.data = msg->data;
+      mStack_24458.splitData = msg->splitData;
+      mStack_24458.maxsize = msg->maxsize;
+      mStack_24458.cursize = msg->cursize;
+      mStack_24458.splitSize = msg->splitSize;
+      mStack_24458.readcount = msg->readcount;
+      mStack_24458.bit = msg->bit;
+      mStack_24458.lastEntityRef = msg->lastEntityRef;
+      mStack_24458.targetLocalNetID = msg->targetLocalNetID;
+      mStack_24458._49_3_ = *(undefined3 *)&msg->field_0x31;
+      mStack_24458.compressionFlags = msg->compressionFlags;
       goto LAB_141aace40;
     }
     bVar3 = MSG_ReadBitsCompress
-                      (param_2->data + param_2->readcount,mStack_24458.data,uVar5,
-                       mStack_24458.maxsize,&mStack_24458.cursize);
+                      (msg->data + msg->readcount,mStack_24458.data,fromSize,mStack_24458.maxsize,
+                       &mStack_24458.cursize);
   }
   if (bVar3 == false) {
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x144222028);
   }
 LAB_141aace40:
-  CL_ParseMP_ParseMessage(param_1,&mStack_24458,param_2);
+  CL_ParseMP_ParseMessage(localClientNum,&mStack_24458,msg);
   return;
 }
 
@@ -4283,7 +4261,8 @@ LAB_141aace40:
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-void __cdecl CL_ParseMP_ParseMessage(LocalClientNum_t param_1,msg_t *param_2,msg_t *param_3)
+void __cdecl
+CL_ParseMP_ParseMessage(LocalClientNum_t localClientNum,msg_t *msgCompressed,msg_t *msg)
 
 {
   longlong lVar1;
@@ -4293,19 +4272,19 @@ void __cdecl CL_ParseMP_ParseMessage(LocalClientNum_t param_1,msg_t *param_2,msg
   uint uVar5;
   int iVar6;
   long64 lVar7;
-  uchar *puVar8;
-  ClConnectionDataMP *pCVar9;
-  fileHandle_t fVar10;
-  longlong lVar11;
-  char *pcVar12;
+  uchar *data;
+  ClConnectionDataMP *pCVar8;
+  fileHandle_t h;
+  longlong lVar9;
+  char *fmt;
   undefined1 auStackY_498 [32];
   char acStack_448 [1024];
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_498;
-  if (param_2->overflowed == 0) {
+  if (msgCompressed->overflowed == 0) {
     do {
-      lVar7 = MSG_ReadBits(param_2,4);
+      lVar7 = MSG_ReadBits(msgCompressed,4);
       pdVar2 = DVARINT_cl_shownet;
       iVar6 = (int)lVar7;
       if (0xffffffff < lVar7 + 0x80000000U) {
@@ -4313,9 +4292,9 @@ void __cdecl CL_ParseMP_ParseMessage(LocalClientNum_t param_1,msg_t *param_2,msg
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                            ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
       }
-      if ((iVar6 == 1) || (param_2->overflowed != 0)) {
-        CL_ParseMP_ShowNet(param_2,"END OF MESSAGE");
-        iVar6 = param_2->overflowed;
+      if ((iVar6 == 1) || (msgCompressed->overflowed != 0)) {
+        CL_ParseMP_ShowNet(msgCompressed,"END OF MESSAGE");
+        iVar6 = msgCompressed->overflowed;
         break;
       }
       if (DVARINT_cl_shownet == (dvar_t *)0x0) {
@@ -4345,69 +4324,69 @@ void __cdecl CL_ParseMP_ParseMessage(LocalClientNum_t param_1,msg_t *param_2,msg
       }
       switch(iVar6) {
       case 0:
-        CL_ParseMP_ParseSnapshot(param_1,param_2);
-        pCVar9 = ClConnectionMP::GetClientConnectionData(param_1);
+        CL_ParseMP_ParseSnapshot(localClientNum,msgCompressed);
+        pCVar8 = ClConnectionMP::GetClientConnectionData(localClientNum);
         ClNetperfTelemetry::TrackSnapshot
-                  (&pCVar9->netperfTelemetry,param_3->cursize,param_2->overflowed == 0);
+                  (&pCVar8->netperfTelemetry,msg->cursize,msgCompressed->overflowed == 0);
         break;
       default:
-        fVar10 = FS_FOpenFileWrite("badpacket.dat");
-        if (fVar10.handle.handle != -1) {
-          FS_Write(param_3->data,(longlong)param_3->cursize,fVar10);
-          FS_FCloseFile(fVar10);
+        h = FS_FOpenFileWrite("badpacket.dat");
+        if (h.handle.handle != -1) {
+          FS_Write(msg->data,(longlong)msg->cursize,h);
+          FS_FCloseFile(h);
         }
         Com_PrintError(1,"CL_ParseServerMessage: Illegible server message %d\n");
-        MSG_Discard(param_3);
+        MSG_Discard(msg);
         return;
       case 2:
-        CL_ParseMP_ParseGamestate(param_1,param_2);
+        CL_ParseMP_ParseGamestate(localClientNum,msgCompressed);
         break;
       case 4:
-        uVar5 = MSG_ReadLong(param_2);
-        puVar8 = (uchar *)MSG_ReadString(param_2,acStack_448,0x400);
-        pCVar9 = ClConnectionMP::GetClientConnectionData(param_1);
-        if (pCVar9->serverCommandSequence < (int)uVar5) {
-          pCVar9->serverCommandSequence = uVar5;
-          if (puVar8 == (uchar *)0x0) {
+        uVar5 = MSG_ReadLong(msgCompressed);
+        data = (uchar *)MSG_ReadString(msgCompressed,acStack_448,0x400);
+        pCVar8 = ClConnectionMP::GetClientConnectionData(localClientNum);
+        if (pCVar8->serverCommandSequence < (int)uVar5) {
+          pCVar8->serverCommandSequence = uVar5;
+          if (data == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_circular_buffer.h"
                                ,0xa9,ASSERT_TYPE_ASSERT,"(str)","%s");
           }
-          lVar11 = -1;
+          lVar9 = -1;
           do {
-            lVar1 = lVar11 + 1;
-            lVar11 = lVar11 + 1;
-          } while (puVar8[lVar1] != '\0');
+            lVar1 = lVar9 + 1;
+            lVar9 = lVar9 + 1;
+          } while (data[lVar1] != '\0');
           CircularEntryBuffer<512,131072,int,0>::SetDataAndType
-                    (&pCVar9->serverReliableCommands,uVar5 & 0x1ff,puVar8,(int)lVar11 + 1,
-                     (pCVar9->serverReliableCommands).TYPE_NOT_SPECIFIED);
+                    (&pCVar8->serverReliableCommands,uVar5 & 0x1ff,data,(int)lVar9 + 1,
+                     (pCVar8->serverReliableCommands).TYPE_NOT_SPECIFIED);
         }
         break;
       case 5:
-        CL_ParseMP_ParseCommandBuffer(param_1,param_2);
+        CL_ParseMP_ParseCommandBuffer(localClientNum,msgCompressed);
         break;
       case 6:
-        MSG_ReadString(param_2,cls.matchData.def,0x40);
-        MSG_ReadData(param_2,24000,cls.matchData.data,24000);
-        CL_Main_AddReliableCommand(param_1,"matchdatadone");
-        pcVar12 = "CL_ParseMP_ParseMatchData: received client match data\n";
+        MSG_ReadString(msgCompressed,cls.matchData.def,0x40);
+        MSG_ReadData(msgCompressed,24000,cls.matchData.data,24000);
+        CL_Main_AddReliableCommand(localClientNum,"matchdatadone");
+        fmt = "CL_ParseMP_ParseMatchData: received client match data\n";
         goto LAB_141aa9be1;
       case 7:
-        MSG_ReadString(param_2,cls.codcasterClientMatchData.def,0x40);
-        MSG_ReadData(param_2,0x64e,cls.codcasterClientMatchData.data,0x64e);
-        CL_Main_AddReliableCommand(param_1,"codcasterclientmatchdatadone");
-        pcVar12 = "CL_ParseMP_ParseMatchData: received codcaster client match data\n";
+        MSG_ReadString(msgCompressed,cls.codcasterClientMatchData.def,0x40);
+        MSG_ReadData(msgCompressed,0x64e,cls.codcasterClientMatchData.data,0x64e);
+        CL_Main_AddReliableCommand(localClientNum,"codcasterclientmatchdatadone");
+        fmt = "CL_ParseMP_ParseMatchData: received codcaster client match data\n";
 LAB_141aa9be1:
-        Com_Printf(0x19,pcVar12);
+        Com_Printf(0x19,fmt);
       }
-      iVar6 = param_2->overflowed;
+      iVar6 = msgCompressed->overflowed;
     } while (iVar6 == 0);
     if (iVar6 == 0) {
       return;
     }
   }
-  MSG_Discard(param_3);
-  CVar4 = CL_GetLocalClientFrontEntState(param_1);
+  MSG_Discard(msg);
+  CVar4 = CL_GetLocalClientFrontEntState(localClientNum);
   if (CVar4 != INACTIVE) {
     Com_FrontEndScene_TransmissionError();
   }

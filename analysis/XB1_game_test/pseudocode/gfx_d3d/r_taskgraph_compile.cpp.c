@@ -2,19 +2,19 @@
 
 // 14212FAF0  R_TG_Max<unsigned_int>  (gfx_d3d/r_taskgraph_compile_heap.cpp.h:10)
 
-uint __cdecl R_TG_Max<unsigned_int>(uint param_1,uint param_2)
+uint __cdecl R_TG_Max<unsigned_int>(uint lhs,uint rhs)
 
 {
-  if (param_2 < param_1) {
-    param_2 = param_1;
+  if (rhs < lhs) {
+    rhs = lhs;
   }
-  return param_2;
+  return rhs;
 }
 
 
 // 142131700  Match  (gfx_d3d/r_taskgraph_compile_heap.cpp.h:32)
 
-bool __thiscall R_TG_CachedResource::Match(R_TG_CachedResource *this,ResourceDesc *param_1)
+bool __thiscall R_TG_CachedResource::Match(R_TG_CachedResource *this,ResourceDesc *desc)
 
 {
   return false;
@@ -24,12 +24,12 @@ bool __thiscall R_TG_CachedResource::Match(R_TG_CachedResource *this,ResourceDes
 // 142130DA0  Allocate  (gfx_d3d/r_taskgraph_compile_heap.cpp.h:67)
 
 bool __thiscall
-R_TG_PoolAllocator::Allocate(R_TG_PoolAllocator *this,ResourceDesc *param_1,uint *param_2)
+R_TG_PoolAllocator::Allocate(R_TG_PoolAllocator *this,ResourceDesc *desc,uint *outAlloc)
 
 {
   uint uVar1;
   
-  *param_2 = this->m_index;
+  *outAlloc = this->m_index;
   if (0x1ff < this->m_activeCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_compile_heap.cpp.h"
@@ -39,13 +39,13 @@ R_TG_PoolAllocator::Allocate(R_TG_PoolAllocator *this,ResourceDesc *param_1,uint
   this->m_index = uVar1 + 1;
   this->m_active[this->m_activeCount].index = uVar1;
   this->m_active[this->m_activeCount].aliasCount = 1;
-  this->m_active[this->m_activeCount].width = (param_1->size).v[0];
-  this->m_active[this->m_activeCount].height = (param_1->size).v[1];
-  this->m_active[this->m_activeCount].depth = param_1->depth;
-  this->m_active[this->m_activeCount].arraySize = param_1->arraySize;
-  this->m_active[this->m_activeCount].format = param_1->textureFormat;
-  this->m_active[this->m_activeCount].levels = param_1->levels;
-  this->m_active[this->m_activeCount].multisample = param_1->multisample;
+  this->m_active[this->m_activeCount].width = (desc->size).v[0];
+  this->m_active[this->m_activeCount].height = (desc->size).v[1];
+  this->m_active[this->m_activeCount].depth = desc->depth;
+  this->m_active[this->m_activeCount].arraySize = desc->arraySize;
+  this->m_active[this->m_activeCount].format = desc->textureFormat;
+  this->m_active[this->m_activeCount].levels = desc->levels;
+  this->m_active[this->m_activeCount].multisample = desc->multisample;
   this->m_activeCount = this->m_activeCount + 1;
   return true;
 }
@@ -53,7 +53,7 @@ R_TG_PoolAllocator::Allocate(R_TG_PoolAllocator *this,ResourceDesc *param_1,uint
 
 // 14212FB00  UNUSED_VAR<R_TG_PoolAllocator_*>  (<external>/workspace/iw8/shared/codware/core/core_types.h:75)
 
-void __cdecl UNUSED_VAR<R_TG_PoolAllocator_*>(R_TG_PoolAllocator **param_1)
+void __cdecl UNUSED_VAR<R_TG_PoolAllocator_*>(R_TG_PoolAllocator **__formal)
 
 {
   return;
@@ -76,7 +76,7 @@ void __cdecl UNUSED_VAR<R_TG_PoolAllocator_*>(R_TG_PoolAllocator **param_1)
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl UNUSED_VAR<GfxTaskGraph>(GfxTaskGraph *param_1)
+void __cdecl UNUSED_VAR<GfxTaskGraph>(GfxTaskGraph *__formal)
 
 {
   return;
@@ -85,7 +85,7 @@ void __cdecl UNUSED_VAR<GfxTaskGraph>(GfxTaskGraph *param_1)
 
 // 14212FB20  UNUSED_VAR<tg::ResourceDesc>  (<external>/workspace/iw8/shared/codware/core/core_types.h:75)
 
-void __cdecl UNUSED_VAR<tg::ResourceDesc>(ResourceDesc *param_1)
+void __cdecl UNUSED_VAR<tg::ResourceDesc>(ResourceDesc *__formal)
 
 {
   return;
@@ -98,8 +98,8 @@ void __cdecl UNUSED_VAR<tg::ResourceDesc>(ResourceDesc *param_1)
 
 D3D12_RESOURCE_STATES __cdecl
 R_TG_Barrier_GetResourceStateFromTypeStateAndAccess
-          (eResourceType param_1,eResourceState param_2,uint param_3,ResourceDesc *param_4,
-          D3D12_RESOURCE_STATES param_5,uint param_6)
+          (eResourceType type,eResourceState state,uint access,ResourceDesc *desc,
+          D3D12_RESOURCE_STATES initialState,uint compressMask)
 
 {
   eResourceType eVar1;
@@ -110,64 +110,64 @@ R_TG_Barrier_GetResourceStateFromTypeStateAndAccess
   byte bVar6;
   uint uVar7;
   
-  eVar1 = param_4->type;
+  eVar1 = desc->type;
   if (eVar1 == eResourceType_DepthTarget) {
-    uVar7 = param_4->displayFlags;
+    uVar7 = desc->displayFlags;
     if ((uVar7 >> 8 & 1) != 0) goto LAB_1421340ae;
     bVar2 = true;
     bVar6 = (byte)uVar7 & 1;
 LAB_14213407c:
-    uVar7 = param_4->multisample;
+    uVar7 = desc->multisample;
     bVar3 = false;
   }
   else {
-    uVar7 = (uint)(byte)param_4->displayFlags;
+    uVar7 = (uint)(byte)desc->displayFlags;
 LAB_1421340ae:
     bVar2 = false;
     bVar6 = (byte)uVar7 & 1;
-    if (((eVar1 == eResourceType_DepthTarget) || (uVar7 = param_4->multisample, uVar7 < 2)) ||
-       ((param_4->displayFlags & 0x8000) == 0)) goto LAB_14213407c;
+    if (((eVar1 == eResourceType_DepthTarget) || (uVar7 = desc->multisample, uVar7 < 2)) ||
+       ((desc->displayFlags & 0x8000) == 0)) goto LAB_14213407c;
     bVar3 = true;
   }
-  if (param_1 == eResourceType_Unknown) {
-    if (param_2 != eResourceState_Initial) goto LAB_1421341f0;
+  if (type == eResourceType_Unknown) {
+    if (state != eResourceState_Initial) goto LAB_1421341f0;
   }
   else {
-    if (param_1 == eResourceType_ColorTarget) {
-      param_5 = D3D12_RESOURCE_STATE_RENDER_TARGET;
-      param_3 = 0xffffffff;
+    if (type == eResourceType_ColorTarget) {
+      initialState = D3D12_RESOURCE_STATE_RENDER_TARGET;
+      access = 0xffffffff;
       goto LAB_14213421a;
     }
-    if (((param_1 != eResourceType_Texture) && (param_1 != eResourceType_DepthTarget)) &&
-       (param_1 != eResourceType_Buffer)) goto LAB_1421341f0;
-    if (param_2 == eResourceState_ReadOnly) {
-      DVar4 = (param_3 & 0x80) << 4;
+    if (((type != eResourceType_Texture) && (type != eResourceType_DepthTarget)) &&
+       (type != eResourceType_Buffer)) goto LAB_1421341f0;
+    if (state == eResourceState_ReadOnly) {
+      DVar4 = (access & 0x80) << 4;
       DVar5 = DVar4 | D3D12_RESOURCE_STATE_INDIRECT_ARGUMENT;
-      if ((param_3 & 1) == 0) {
+      if ((access & 1) == 0) {
         DVar5 = DVar4;
       }
       DVar4 = DVar5 | D3D12_RESOURCE_STATE_VERTEX_AND_CONSTANT_BUFFER;
-      if ((param_3 & 6) == 0) {
+      if ((access & 6) == 0) {
         DVar4 = DVar5;
       }
       DVar5 = DVar4 | D3D12_RESOURCE_STATE_INDEX_BUFFER;
-      if ((param_3 & 8) == 0) {
+      if ((access & 8) == 0) {
         DVar5 = DVar4;
       }
       DVar4 = DVar5 | D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE;
-      if ((param_3 & 0x20) == 0) {
+      if ((access & 0x20) == 0) {
         DVar4 = DVar5;
       }
       DVar5 = DVar4 | D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE;
-      if ((param_3 & 0x110) == 0) {
+      if ((access & 0x110) == 0) {
         DVar5 = DVar4;
       }
-      param_5 = DVar5 | D3D12_RESOURCE_STATE_DEPTH_READ;
+      initialState = DVar5 | D3D12_RESOURCE_STATE_DEPTH_READ;
       if (eVar1 != eResourceType_DepthTarget) {
-        param_5 = DVar5;
+        initialState = DVar5;
       }
-      if ((param_3 >> 9 & 1) == 0) {
-        if (param_5 == D3D12_RESOURCE_STATE_COMMON) {
+      if ((access >> 9 & 1) == 0) {
+        if (initialState == D3D12_RESOURCE_STATE_COMMON) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_compile_barriers.cpp.h"
                              ,0x77,ASSERT_TYPE_ASSERT,
@@ -175,51 +175,56 @@ LAB_1421340ae:
         }
       }
       else {
-        param_5 = D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE|
-                  D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE;
+        initialState = D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE|
+                       D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE;
       }
       goto LAB_14213421a;
     }
-    if (param_2 != eResourceState_Write) goto LAB_1421341f0;
-    if ((param_3 & 0x40) != 0) {
-      param_5 = D3D12_RESOURCE_STATE_DEPTH_WRITE;
-      param_3 = 0xffffffff;
+    if (state != eResourceState_Write) goto LAB_1421341f0;
+    if ((access & 0x40) != 0) {
+      initialState = D3D12_RESOURCE_STATE_DEPTH_WRITE;
+      access = 0xffffffff;
       goto LAB_14213421a;
     }
-    if ((char)param_3 < '\0') {
-      param_5 = D3D12_RESOURCE_STATE_COPY_DEST;
+    if ((char)access < '\0') {
+      initialState = D3D12_RESOURCE_STATE_COPY_DEST;
       goto LAB_14213421a;
     }
-    if ((param_3 & 2) != 0) {
-      param_5 = D3D12_RESOURCE_STATE_UNORDERED_ACCESS;
+    if ((access & 2) != 0) {
+      initialState = D3D12_RESOURCE_STATE_UNORDERED_ACCESS;
       goto LAB_14213421a;
     }
-    if ((param_3 >> 8 & 1) == 0) goto LAB_1421341f0;
-    param_5 = D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE;
+    if ((access >> 8 & 1) == 0) goto LAB_1421341f0;
+    initialState = D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE;
     if (uVar7 < 2) {
-      param_5 = D3D12_RESOURCE_STATE_UNORDERED_ACCESS;
+      initialState = D3D12_RESOURCE_STATE_UNORDERED_ACCESS;
     }
   }
-  if (param_5 != D3D12_RESOURCE_STATE_COMMON) {
+  if (initialState != D3D12_RESOURCE_STATE_COMMON) {
 LAB_14213421a:
     if (bVar2) {
-      if ((param_3 >> 0xb & 1) != 0) {
-        param_5 = param_5 | param_6 & D3D12XBOX_RESOURCE_STATE_PRESERVE_COMPRESSED_COLOR;
+      if ((access >> 0xb & 1) != 0) {
+        initialState = initialState |
+                       compressMask & D3D12XBOX_RESOURCE_STATE_PRESERVE_COMPRESSED_COLOR;
       }
-      if ((param_3 >> 0xc & 1) != 0) {
-        param_5 = param_5 | param_6 & D3D12XBOX_RESOURCE_STATE_PRESERVE_COMPRESSED_STENCIL;
+      if ((access >> 0xc & 1) != 0) {
+        initialState = initialState |
+                       compressMask & D3D12XBOX_RESOURCE_STATE_PRESERVE_COMPRESSED_STENCIL;
       }
     }
-    if ((bVar3) && ((param_3 >> 10 & 1) != 0)) {
-      param_5 = param_5 | param_6 & D3D12XBOX_RESOURCE_STATE_PRESERVE_COMPRESSED_COLOR;
+    if ((bVar3) && ((access >> 10 & 1) != 0)) {
+      initialState = initialState |
+                     compressMask & D3D12XBOX_RESOURCE_STATE_PRESERVE_COMPRESSED_COLOR;
     }
-    if ((bVar6 != 0) && ((param_3 >> 0xd & 1) != 0)) {
-      param_5 = param_5 | param_6 & D3D12XBOX_RESOURCE_STATE_PRESERVE_INDIRECT_COLOR_CLEAR;
+    if ((bVar6 != 0) && ((access >> 0xd & 1) != 0)) {
+      initialState = initialState |
+                     compressMask & D3D12XBOX_RESOURCE_STATE_PRESERVE_INDIRECT_COLOR_CLEAR;
     }
-    if ((bVar3) && ((param_3 >> 0xe & 1) != 0)) {
-      param_5 = param_5 | param_6 & D3D12XBOX_RESOURCE_STATE_PRESERVE_SCATTERED_COLOR_FMASK;
+    if ((bVar3) && ((access >> 0xe & 1) != 0)) {
+      initialState = initialState |
+                     compressMask & D3D12XBOX_RESOURCE_STATE_PRESERVE_SCATTERED_COLOR_FMASK;
     }
-    return param_5;
+    return initialState;
   }
 LAB_1421341f0:
                     /* WARNING: Subroutine does not return */
@@ -282,13 +287,13 @@ uint __cdecl R_TG_GetBlockSize(void)
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 
 void __thiscall
-R_TG_Script::Init(R_TG_Script *this,char *param_1,uint param_2,uint param_3,uint param_4,
-                 uint param_5,uint param_6)
+R_TG_Script::Init(R_TG_Script *this,char *_scriptName,uint _sceneWidth,uint _sceneHeight,
+                 uint _displayWidth,uint _displayHeight,uint _viewCount)
 
 {
-  Size *pSVar1;
-  uint uVar2;
-  ulonglong uVar3;
+  Size *outWidth;
+  uint uVar1;
+  ulonglong uVar2;
   undefined1 auStackY_e8 [32];
   vec2_t local_b8 [16];
   ulonglong local_38;
@@ -297,31 +302,33 @@ R_TG_Script::Init(R_TG_Script *this,char *param_1,uint param_2,uint param_3,uint
   this->sceneSize = (Size)0x0;
   this->sceneFullSize = (Size)0x0;
   memset(&this->dccAvailable,0,0x3201c);
-  this->viewCount = param_6;
-  (this->displaySize).v[0] = param_4;
-  this->scriptName = param_1;
-  pSVar1 = &this->sceneSize;
-  (this->displaySize).v[1] = param_5;
+  this->viewCount = _viewCount;
+  (this->displaySize).v[0] = _displayWidth;
+  this->scriptName = _scriptName;
+  outWidth = &this->sceneSize;
+  (this->displaySize).v[1] = _displayHeight;
   if (rg.sceneResDynamic == false) {
-    pSVar1->v[0] = param_2;
-    (this->sceneSize).v[1] = param_3;
-    (this->sceneFullSize)._s_1 = (Size_s_1)*(uint (*) [2])pSVar1;
+    outWidth->v[0] = _sceneWidth;
+    (this->sceneSize).v[1] = _sceneHeight;
+    (this->sceneFullSize)._s_1 = (Size_s_1)*(uint (*) [2])outWidth;
   }
   else {
-    R_RT_BuildDynamicResolutionTable(param_2,param_3,local_b8);
+    R_RT_BuildDynamicResolutionTable(_sceneWidth,_sceneHeight,local_b8);
     this->dynamicSceneSizeStepCount = 0xf;
     R_RT_AdjustForDynamicResolution
-              (local_b8,param_2,param_3,GFX_RESOLUTION_STEP_NONE,pSVar1->v,(this->sceneSize).v + 1);
-    uVar3 = 0;
-    (this->sceneFullSize)._s_1 = (Size_s_1)*(uint (*) [2])pSVar1;
+              (local_b8,_sceneWidth,_sceneHeight,GFX_RESOLUTION_STEP_NONE,outWidth->v,
+               (this->sceneSize).v + 1);
+    uVar2 = 0;
+    (this->sceneFullSize)._s_1 = (Size_s_1)*(uint (*) [2])outWidth;
     if (this->dynamicSceneSizeStepCount != 0) {
       do {
         R_RT_AdjustForDynamicResolution
-                  (local_b8,param_2,param_3,(char)uVar3 + 1,this->dynamicSceneSizes[uVar3].v,
-                   (uint *)((longlong)this->dynamicSceneSizes + uVar3 * 8 + 4));
-        uVar2 = (int)uVar3 + 1;
-        uVar3 = (ulonglong)uVar2;
-      } while (uVar2 < this->dynamicSceneSizeStepCount);
+                  (local_b8,_sceneWidth,_sceneHeight,(char)uVar2 + 1,
+                   this->dynamicSceneSizes[uVar2].v,
+                   (uint *)((longlong)this->dynamicSceneSizes + uVar2 * 8 + 4));
+        uVar1 = (int)uVar2 + 1;
+        uVar2 = (ulonglong)uVar1;
+      } while (uVar1 < this->dynamicSceneSizeStepCount);
     }
   }
   return;
@@ -330,7 +337,7 @@ R_TG_Script::Init(R_TG_Script *this,char *param_1,uint param_2,uint param_3,uint
 
 // 142131460  Free  (gfx_d3d/r_taskgraph_compile_heap.cpp.h:102)
 
-void __thiscall R_TG_PoolAllocator::Free(R_TG_PoolAllocator *this,uint param_1)
+void __thiscall R_TG_PoolAllocator::Free(R_TG_PoolAllocator *this,uint index)
 
 {
   R_TG_CachedResource *pRVar1;
@@ -348,7 +355,7 @@ void __thiscall R_TG_PoolAllocator::Free(R_TG_PoolAllocator *this,uint param_1)
   
   uVar12 = 0;
   if (this->m_activeCount != 0) {
-    while (this->m_active[uVar12].index != param_1) {
+    while (this->m_active[uVar12].index != index) {
       uVar10 = (int)uVar12 + 1;
       uVar12 = (ulonglong)uVar10;
       if (this->m_activeCount <= uVar10) {
@@ -412,7 +419,7 @@ void __thiscall R_TG_PoolAllocator::Free(R_TG_PoolAllocator *this,uint param_1)
 
 // 142131120  BuildResources  (<external>/workspace/iw8/shared/cpp/taskgraph_compile/include/taskgraph_compile/compiler.h:109)
 
-void __thiscall tg::Compiler::BuildResources(Compiler *this,void *param_1)
+void __thiscall tg::Compiler::BuildResources(Compiler *this,void *__formal)
 
 {
   return;
@@ -421,53 +428,53 @@ void __thiscall tg::Compiler::BuildResources(Compiler *this,void *param_1)
 
 // 1421391C0  WriteBuffer  (gfx_d3d/r_taskgraph_compile.cpp:145)
 
-char * __cdecl WriteBuffer(char *param_1,char *param_2,ulong64 param_3,ulong64 *param_4)
+char * __cdecl WriteBuffer(char *pName,char *buffer,ulong64 bufferLimit,ulong64 *bufferUsed)
 
 {
-  char *pcVar1;
+  char *dest;
+  longlong lVar1;
   longlong lVar2;
-  longlong lVar3;
   
-  pcVar1 = param_2 + *param_4;
-  Com_sprintf(pcVar1,param_3 - *param_4,"%s");
-  lVar2 = -1;
+  dest = buffer + *bufferUsed;
+  Com_sprintf(dest,bufferLimit - *bufferUsed,"%s");
+  lVar1 = -1;
   do {
-    lVar3 = lVar2;
-    lVar2 = lVar3 + 1;
-  } while (pcVar1[lVar2] != '\0');
-  *param_4 = *param_4 + lVar3 + 2;
-  if (param_3 - 0x200 <= *param_4) {
+    lVar2 = lVar1;
+    lVar1 = lVar2 + 1;
+  } while (dest[lVar1] != '\0');
+  *bufferUsed = *bufferUsed + lVar2 + 2;
+  if (bufferLimit - 0x200 <= *bufferUsed) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_compile.cpp",0x95
                        ,ASSERT_TYPE_ASSERT,"(*bufferUsed < ( bufferLimit - 512 ))","%s");
   }
-  return pcVar1;
+  return dest;
 }
 
 
 // 142139290  WriteBufferV  (gfx_d3d/r_taskgraph_compile.cpp:155)
 
-char * __cdecl WriteBufferV(char *param_1,ulong64 param_2,ulong64 *param_3,char *param_4)
+char * __cdecl WriteBufferV(char *buffer,ulong64 bufferLimit,ulong64 *bufferUsed,char *format)
 
 {
-  char *pcVar1;
+  char *dest;
+  longlong lVar1;
   longlong lVar2;
-  longlong lVar3;
   
-  pcVar1 = param_1 + *param_3;
-  Com_vsprintf(pcVar1,param_2 - *param_3,param_4,&stack0x00000028);
-  lVar2 = -1;
+  dest = buffer + *bufferUsed;
+  Com_vsprintf(dest,bufferLimit - *bufferUsed,format,&stack0x00000028);
+  lVar1 = -1;
   do {
-    lVar3 = lVar2;
-    lVar2 = lVar3 + 1;
-  } while (pcVar1[lVar2] != '\0');
-  *param_3 = *param_3 + lVar3 + 2;
-  if (param_2 - 0x200 <= *param_3) {
+    lVar2 = lVar1;
+    lVar1 = lVar2 + 1;
+  } while (dest[lVar1] != '\0');
+  *bufferUsed = *bufferUsed + lVar2 + 2;
+  if (bufferLimit - 0x200 <= *bufferUsed) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_compile.cpp",0xa3
                        ,ASSERT_TYPE_ASSERT,"(*bufferUsed < ( bufferLimit - 512 ))","%s");
   }
-  return pcVar1;
+  return dest;
 }
 
 
@@ -477,9 +484,9 @@ char * __cdecl WriteBufferV(char *param_1,ulong64 param_2,ulong64 *param_3,char 
 
 void __cdecl
 R_TG_Barrier_BuildFromAttachmentInfo
-          (AttachmentState *param_1,AttachmentState *param_2,ResourceDesc *param_3,
-          D3D12_RESOURCE_BARRIER_FLAGS param_4,D3D12_RESOURCE_STATES param_5,uint param_6,
-          R_TG_BarrierType param_7,uint param_8,R_TG_Barrier *param_9,uint *param_10)
+          (AttachmentState *before,AttachmentState *after,ResourceDesc *desc,
+          D3D12_RESOURCE_BARRIER_FLAGS flag,D3D12_RESOURCE_STATES initialState,uint compressMask,
+          R_TG_BarrierType type,uint index,R_TG_Barrier *barriers,uint *barrierCount)
 
 {
   D3D12_RESOURCE_STATES DVar1;
@@ -488,42 +495,42 @@ R_TG_Barrier_BuildFromAttachmentInfo
   byte bVar4;
   
   DVar2 = R_TG_Barrier_GetResourceStateFromTypeStateAndAccess
-                    (param_1->type,param_1->state,param_1->access,param_3,param_5,param_6);
-  param_9[*param_10].field0_0x0._s_0.stateBefore = DVar2;
+                    (before->type,before->state,before->access,desc,initialState,compressMask);
+  barriers[*barrierCount].field0_0x0._s_0.stateBefore = DVar2;
   DVar2 = R_TG_Barrier_GetResourceStateFromTypeStateAndAccess
-                    (param_2->type,param_2->state,param_2->access,param_3,param_5,param_6);
-  param_9[*param_10].field0_0x0._s_0.stateAfter = DVar2;
-  uVar3 = *param_10;
-  DVar2 = param_9[uVar3].field0_0x0._s_0.stateAfter;
-  DVar1 = param_9[uVar3].field0_0x0._s_0.stateBefore;
+                    (after->type,after->state,after->access,desc,initialState,compressMask);
+  barriers[*barrierCount].field0_0x0._s_0.stateAfter = DVar2;
+  uVar3 = *barrierCount;
+  DVar2 = barriers[uVar3].field0_0x0._s_0.stateAfter;
+  DVar1 = barriers[uVar3].field0_0x0._s_0.stateBefore;
   if ((((DVar1 == D3D12_RESOURCE_STATE_UNORDERED_ACCESS) &&
        (DVar2 == D3D12_RESOURCE_STATE_UNORDERED_ACCESS)) &&
-      (param_1->state != eResourceState_Initial)) &&
-     ((param_2->state != eResourceState_Initial &&
-      ((param_4 & ~D3D12_RESOURCE_BARRIER_FLAG_END_ONLY) == D3D12_RESOURCE_BARRIER_FLAG_NONE)))) {
-    param_4 = D3D12_RESOURCE_BARRIER_FLAG_NONE;
+      (before->state != eResourceState_Initial)) &&
+     ((after->state != eResourceState_Initial &&
+      ((flag & ~D3D12_RESOURCE_BARRIER_FLAG_END_ONLY) == D3D12_RESOURCE_BARRIER_FLAG_NONE)))) {
+    flag = D3D12_RESOURCE_BARRIER_FLAG_NONE;
   }
   else if (DVar1 == DVar2) {
     return;
   }
-  param_9[uVar3].type = param_7;
-  truncate_store<unsigned_char,unsigned_int>(&param_9[*param_10].index,param_8);
+  barriers[uVar3].type = type;
+  truncate_store<unsigned_char,unsigned_int>(&barriers[*barrierCount].index,index);
   uVar3 = 0xffffffff;
-  bVar4 = param_2->subresourceIndex;
-  if (param_1->subresourceIndex < param_2->subresourceIndex) {
-    bVar4 = param_1->subresourceIndex;
+  bVar4 = after->subresourceIndex;
+  if (before->subresourceIndex < after->subresourceIndex) {
+    bVar4 = before->subresourceIndex;
   }
   if (bVar4 != 0xff) {
     uVar3 = (uint)bVar4;
   }
-  param_9[*param_10].subresource = uVar3;
-  if ((param_1->type == eResourceType_Unknown) && (param_1->state == eResourceState_Initial)) {
-    param_9[*param_10].flag = D3D12_RESOURCE_BARRIER_FLAG_NONE;
+  barriers[*barrierCount].subresource = uVar3;
+  if ((before->type == eResourceType_Unknown) && (before->state == eResourceState_Initial)) {
+    barriers[*barrierCount].flag = D3D12_RESOURCE_BARRIER_FLAG_NONE;
   }
   else {
-    param_9[*param_10].flag = param_4;
+    barriers[*barrierCount].flag = flag;
   }
-  *param_10 = *param_10 + 1;
+  *barrierCount = *barrierCount + 1;
   return;
 }
 
@@ -534,7 +541,7 @@ R_TG_Barrier_BuildFromAttachmentInfo
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl NOWARN_UNUSED_VARIABLE<R_RT_Surface_const_*>(R_RT_Surface **param_1)
+void __cdecl NOWARN_UNUSED_VARIABLE<R_RT_Surface_const_*>(R_RT_Surface **__formal)
 
 {
   return;
@@ -545,7 +552,7 @@ void __cdecl NOWARN_UNUSED_VARIABLE<R_RT_Surface_const_*>(R_RT_Surface **param_1
 
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 
-void __cdecl NOWARN_UNUSED_VARIABLE<GfxTaskResource>(GfxTaskResource *param_1)
+void __cdecl NOWARN_UNUSED_VARIABLE<GfxTaskResource>(GfxTaskResource *__formal)
 
 {
   return;
@@ -555,7 +562,7 @@ void __cdecl NOWARN_UNUSED_VARIABLE<GfxTaskResource>(GfxTaskResource *param_1)
 // 14212FAE0  NOWARN_UNUSED_VARIABLE<R_TG_HeapAllocatorExplicitFree>  (universal/com_types.h:171)
 
 void __cdecl
-NOWARN_UNUSED_VARIABLE<R_TG_HeapAllocatorExplicitFree>(R_TG_HeapAllocatorExplicitFree *param_1)
+NOWARN_UNUSED_VARIABLE<R_TG_HeapAllocatorExplicitFree>(R_TG_HeapAllocatorExplicitFree *__formal)
 
 {
   return;
@@ -579,36 +586,35 @@ NOWARN_UNUSED_VARIABLE<R_TG_HeapAllocatorExplicitFree>(R_TG_HeapAllocatorExplici
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-R_TG_Allocate(GfxTaskGraph *param_1,R_TG_PoolAllocator *param_2,
-             R_TG_HeapAllocatorExplicitFree *param_3,uint param_4,R_TG_AllocInfo *param_5,
-             GfxTaskResource *param_6)
+R_TG_Allocate(GfxTaskGraph *taskGraph,R_TG_PoolAllocator *pool,R_TG_HeapAllocatorExplicitFree *heaps
+             ,uint heapCount,R_TG_AllocInfo *info,GfxTaskResource *res)
 
 {
   R_TG_ResourceAlloc *pRVar1;
   eResourceType eVar2;
   GfxTaskResource *pGVar3;
   bool bVar4;
-  uint uVar5;
-  int iVar6;
-  uint *puVar7;
+  uint size;
+  int iVar5;
+  uint *puVar6;
+  uint uVar7;
   uint uVar8;
-  uint uVar9;
-  ulonglong uVar10;
+  ulonglong uVar9;
   uint local_48 [4];
   
-  pGVar3 = param_6;
-  if ((param_6->desc).type == eResourceType_Custom) {
+  pGVar3 = res;
+  if ((res->desc).type == eResourceType_Custom) {
     return;
   }
-  if (param_6->allocCount < 2) {
-    pRVar1 = param_6->alloc + param_6->allocCount;
-    param_6->allocCount = param_6->allocCount + 1;
-    eVar2 = (param_6->desc).type;
+  if (res->allocCount < 2) {
+    pRVar1 = res->alloc + res->allocCount;
+    res->allocCount = res->allocCount + 1;
+    eVar2 = (res->desc).type;
     if (eVar2 == eResourceType_Buffer) {
-      uVar8 = 0x10;
+      uVar7 = 0x10;
     }
     else if (eVar2 == eResourceType_DepthTarget) {
-      uVar8 = 4;
+      uVar7 = 4;
     }
     else {
       if ((eVar2 != eResourceType_Texture) && (eVar2 != eResourceType_ColorTarget)) {
@@ -616,68 +622,67 @@ R_TG_Allocate(GfxTaskGraph *param_1,R_TG_PoolAllocator *param_2,
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_compile.cpp",
                            0xbb,ASSERT_TYPE_ASSERT,"","R_TG_GetHeapFlagsFromResource failed!\n");
       }
-      uVar8 = 8;
-      if (((param_6->desc).displayFlags & 0x800) != 0) {
-        uVar8 = 2;
+      uVar7 = 8;
+      if (((res->desc).displayFlags & 0x800) != 0) {
+        uVar7 = 2;
       }
     }
-    uVar5 = param_6->allocSize;
-    param_6._0_4_ = uVar5;
-    if (0x400 < param_1->allocCount) {
+    size = res->allocSize;
+    res._0_4_ = size;
+    if (0x400 < taskGraph->allocCount) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_compile.cpp",
                          0xdb,ASSERT_TYPE_ASSERT,"(taskGraph.allocCount <= taskGraph.allocLimit)",
                          "%s");
     }
-    uVar10 = 0;
-    pRVar1->pAllocs = param_1->allocs + param_1->allocCount;
-    if (param_4 != 0) {
-      puVar7 = (uint *)((longlong)&param_3->_padding_ + 4);
+    uVar9 = 0;
+    pRVar1->pAllocs = taskGraph->allocs + taskGraph->allocCount;
+    if (heapCount != 0) {
+      puVar6 = (uint *)((longlong)&heaps->_padding_ + 4);
       do {
-        if (((pGVar3->isAliased == (bool)*(char *)((longlong)puVar7 + 10)) &&
-            ((uVar8 & puVar7[1]) != 0)) &&
-           (((uVar9 = (pGVar3->desc).resourceFlags, uVar9 == 0 && (*puVar7 == 0xffffffff)) ||
-            ((*puVar7 & uVar9) != 0)))) {
+        if (((pGVar3->isAliased == (bool)*(char *)((longlong)puVar6 + 10)) &&
+            ((uVar7 & puVar6[1]) != 0)) &&
+           (((uVar8 = (pGVar3->desc).resourceFlags, uVar8 == 0 && (*puVar6 == 0xffffffff)) ||
+            ((*puVar6 & uVar8) != 0)))) {
           if (pGVar3->isTiled == false) {
             bVar4 = R_TG_HeapAllocatorExplicitFree::Allocate
-                              (param_3 + uVar10,param_5,uVar5,pGVar3->allocBlockAlign,
-                               pRVar1->pAllocs);
+                              (heaps + uVar9,info,size,pGVar3->allocBlockAlign,pRVar1->pAllocs);
             if (bVar4) {
-              param_1->allocCount = param_1->allocCount + 1;
+              taskGraph->allocCount = taskGraph->allocCount + 1;
               pRVar1->allocCount = 1;
               return;
             }
           }
           else {
-            iVar6 = 0;
-            if (((uVar9 >> 0x10 & 1) != 0) && ((puVar7[1] & 1) != 0)) {
-              param_6._0_4_ = param_1->fastMemoryLimitSize;
-              if (uVar5 < param_1->fastMemoryLimitSize) {
-                param_6._0_4_ = uVar5;
+            iVar5 = 0;
+            if (((uVar8 >> 0x10 & 1) != 0) && ((puVar6[1] & 1) != 0)) {
+              res._0_4_ = taskGraph->fastMemoryLimitSize;
+              if (size < taskGraph->fastMemoryLimitSize) {
+                res._0_4_ = size;
               }
-              iVar6 = uVar5 - (uint)param_6;
+              iVar5 = size - (uint)res;
             }
             local_48[0] = 0;
             bVar4 = R_TG_HeapAllocatorExplicitFree::AllocateTiled
-                              (param_3 + uVar10,param_5,(uint *)&param_6,
-                               (0x400 - param_1->allocCount) - pRVar1->allocCount,
+                              (heaps + uVar9,info,(uint *)&res,
+                               (0x400 - taskGraph->allocCount) - pRVar1->allocCount,
                                pRVar1->pAllocs + pRVar1->allocCount,local_48);
-            uVar5 = (uint)param_6;
+            size = (uint)res;
             if (bVar4) {
-              param_1->allocCount = param_1->allocCount + local_48[0];
+              taskGraph->allocCount = taskGraph->allocCount + local_48[0];
               pRVar1->allocCount = pRVar1->allocCount + local_48[0];
-              uVar5 = (uint)param_6 + iVar6;
-              param_6._0_4_ = uVar5;
-              if (uVar5 == 0) {
+              size = (uint)res + iVar5;
+              res._0_4_ = size;
+              if (size == 0) {
                 return;
               }
             }
           }
         }
-        uVar9 = (int)uVar10 + 1;
-        uVar10 = (ulonglong)uVar9;
-        puVar7 = puVar7 + 0x50e;
-      } while (uVar9 < param_4);
+        uVar8 = (int)uVar9 + 1;
+        uVar9 = (ulonglong)uVar8;
+        puVar6 = puVar6 + 0x50e;
+      } while (uVar8 < heapCount);
     }
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_compile.cpp",
@@ -697,18 +702,19 @@ R_TG_Allocate(GfxTaskGraph *param_1,R_TG_PoolAllocator *param_2,
 
 void __cdecl
 R_TG_Barrier_BuildFromAttachmentInfo
-          (Compiler *param_1,uint param_2,uint param_3,uint param_4,AttachmentState *param_5,
-          AttachmentState *param_6,uint param_7,ResourceDesc *param_8,uint *param_9,
-          D3D12_RESOURCE_BARRIER_FLAGS param_10,D3D12_RESOURCE_STATES param_11,
-          R_TG_BarrierType param_12,uint param_13,R_TG_Barrier *param_14,uint *param_15)
+          (Compiler *compiler,uint t,uint a,uint conditionDisable,AttachmentState *before,
+          AttachmentState *after,uint resourceIndex,ResourceDesc *desc,
+          uint *resourceCompressionMasks,D3D12_RESOURCE_BARRIER_FLAGS flag,
+          D3D12_RESOURCE_STATES initialState,R_TG_BarrierType type,uint index,R_TG_Barrier *barriers
+          ,uint *barrierCount)
 
 {
-  ResourceDesc *pRVar1;
-  AttachmentState *pAVar2;
-  AttachmentState *pAVar3;
-  uint uVar4;
-  ulonglong uVar5;
-  bool bVar6;
+  ResourceDesc *desc_00;
+  AttachmentState *pAVar1;
+  AttachmentState *before_00;
+  uint uVar2;
+  ulonglong uVar3;
+  bool prev;
   undefined1 auStackY_208 [32];
   uint local_1b8 [2];
   ResourceDesc *local_1b0;
@@ -718,63 +724,63 @@ R_TG_Barrier_BuildFromAttachmentInfo
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_208;
-  bVar6 = (param_10 & ~D3D12_RESOURCE_BARRIER_FLAG_END_ONLY) == D3D12_RESOURCE_BARRIER_FLAG_NONE;
-  local_1a8 = param_15;
-  pAVar2 = param_6;
-  if (bVar6) {
-    pAVar2 = param_5;
+  prev = (flag & ~D3D12_RESOURCE_BARRIER_FLAG_END_ONLY) == D3D12_RESOURCE_BARRIER_FLAG_NONE;
+  local_1a8 = barrierCount;
+  pAVar1 = after;
+  if (prev) {
+    pAVar1 = before;
   }
-  local_1a0 = param_14;
-  local_1b0 = param_8;
-  if (pAVar2->subresourceIndex != 0xff) {
-    pAVar2 = param_5;
-    if (bVar6) {
-      pAVar2 = param_6;
+  local_1a0 = barriers;
+  local_1b0 = desc;
+  if (pAVar1->subresourceIndex != 0xff) {
+    pAVar1 = before;
+    if (prev) {
+      pAVar1 = after;
     }
-    if (pAVar2->subresourceIndex == 0xff) {
+    if (pAVar1->subresourceIndex == 0xff) {
       memset(local_198,0,0x140);
       tg::Compiler::GetAttachmentSubresourceInfo
-                (param_1,param_2,param_3,bVar6,param_4,local_198,0x10,local_1b8);
-      pRVar1 = local_1b0;
-      uVar5 = 0;
+                (compiler,t,a,prev,conditionDisable,local_198,0x10,local_1b8);
+      desc_00 = local_1b0;
+      uVar3 = 0;
       if (local_1b8[0] == 0) {
         return;
       }
       do {
-        if (bVar6) {
-          if (param_6->subresourceIndex != 0xff) {
+        if (prev) {
+          if (after->subresourceIndex != 0xff) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_compile_barriers.cpp.h"
                                ,0xde,ASSERT_TYPE_ASSERT,
                                "(after.subresourceIndex == R_TG_Attachment::allSubresources)","%s");
           }
-          pAVar3 = local_198 + uVar5;
-          pAVar2 = param_6;
+          before_00 = local_198 + uVar3;
+          pAVar1 = after;
         }
         else {
-          if (param_5->subresourceIndex != 0xff) {
+          if (before->subresourceIndex != 0xff) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_compile_barriers.cpp.h"
                                ,0xe3,ASSERT_TYPE_ASSERT,
                                "(before.subresourceIndex == R_TG_Attachment::allSubresources)","%s")
             ;
           }
-          pAVar2 = local_198 + uVar5;
-          pAVar3 = param_5;
+          pAVar1 = local_198 + uVar3;
+          before_00 = before;
         }
         R_TG_Barrier_BuildFromAttachmentInfo
-                  (pAVar3,pAVar2,pRVar1,param_10,param_11,
-                   -(uint)((1 << ((byte)uVar5 & 0x1f) & param_9[param_7]) != 0),param_12,param_13,
-                   local_1a0,local_1a8);
-        uVar4 = (int)uVar5 + 1;
-        uVar5 = (ulonglong)uVar4;
-      } while (uVar4 < local_1b8[0]);
+                  (before_00,pAVar1,desc_00,flag,initialState,
+                   -(uint)((1 << ((byte)uVar3 & 0x1f) & resourceCompressionMasks[resourceIndex]) !=
+                          0),type,index,local_1a0,local_1a8);
+        uVar2 = (int)uVar3 + 1;
+        uVar3 = (ulonglong)uVar2;
+      } while (uVar2 < local_1b8[0]);
       return;
     }
   }
   R_TG_Barrier_BuildFromAttachmentInfo
-            (param_5,param_6,param_8,param_10,param_11,param_9[param_7],param_12,param_13,param_14,
-             param_15);
+            (before,after,desc,flag,initialState,resourceCompressionMasks[resourceIndex],type,index,
+             barriers,barrierCount);
   return;
 }
 
@@ -800,23 +806,24 @@ R_TG_Barrier_BuildFromAttachmentInfo
 
 void __cdecl
 R_TG_Barrier_BuildForEnd
-          (Compiler *param_1,R_TG_TaskInfo *param_2,bitset<320,0,unsigned___int64> *param_3,
-          uint *param_4,uint param_5,GfxTaskGraph *param_6,Permutation *param_7,uint param_8)
+          (Compiler *compiler,R_TG_TaskInfo *tasks,bitset<320,0,unsigned___int64> *pingPongBits,
+          uint *resourceCompressionMasks,uint conditionDisable,GfxTaskGraph *taskGraph,
+          Permutation *permutation,uint taskBarrierCountBegin)
 
 {
   R_TG_Barrier *pRVar1;
-  R_TG_Attachment *pRVar2;
-  D3D12_RESOURCE_STATES DVar3;
-  uint uVar4;
-  bool bVar5;
-  bool bVar6;
-  D3D12_RESOURCE_STATES DVar7;
-  R_RT_Surface *pRVar8;
+  R_TG_Attachment *outValue;
+  D3D12_RESOURCE_STATES initialState;
+  uint inValue;
+  bool bVar2;
+  bool bVar3;
+  D3D12_RESOURCE_STATES DVar4;
+  R_RT_Surface *pRVar5;
+  ulonglong uVar6;
+  uint *puVar7;
+  uint uVar8;
   ulonglong uVar9;
-  uint *puVar10;
-  uint uVar11;
-  ulonglong uVar12;
-  uint uVar13;
+  uint resourceIndex;
   undefined1 auStackY_1f8 [32];
   uint local_1c0 [4];
   uint *local_1b0;
@@ -830,28 +837,28 @@ R_TG_Barrier_BuildForEnd
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_1f8;
-  local_188 = param_7;
-  local_1b0 = param_4;
-  local_1a0 = param_3;
-  local_198 = param_1;
-  local_190 = param_2;
-  local_1c0[2] = tg::Compiler::GetResourceInfoCount(param_1);
-  uVar13 = 0;
-  param_7->barrierCount = param_6->taskBarrierCount - param_8;
-  param_7->endBarrierBegin = param_6->endBarrierCount;
+  local_188 = permutation;
+  local_1b0 = resourceCompressionMasks;
+  local_1a0 = pingPongBits;
+  local_198 = compiler;
+  local_190 = tasks;
+  local_1c0[2] = tg::Compiler::GetResourceInfoCount(compiler);
+  resourceIndex = 0;
+  permutation->barrierCount = taskGraph->taskBarrierCount - taskBarrierCountBegin;
+  permutation->endBarrierBegin = taskGraph->endBarrierCount;
   if (local_1c0[2] != 0) {
-    puVar10 = &param_6->resources[0].desc.resourceFlags;
+    puVar7 = &taskGraph->resources[0].desc.resourceFlags;
     local_1a8 = 0;
     do {
-      uVar12 = local_1a8;
-      local_180._0_8_ = *(undefined8 *)(puVar10 + 0x27);
-      local_180.m_tracking.m_allocCounter = puVar10[0x29];
-      local_180.m_tracking._4_4_ = puVar10[0x2a];
-      local_180.m_tracking.m_name = *(char **)(puVar10 + 0x2b);
-      local_180.m_tracking.m_location = *(char **)(puVar10 + 0x2d);
-      DVar3 = puVar10[0xa8];
-      if (((puVar10[0xb] != eCondition_CompileTime) || ((puVar10[0xc] & param_5) == 0)) &&
-         (((ResourceDesc *)(puVar10 + -1))->type != eResourceType_Custom)) {
+      uVar9 = local_1a8;
+      local_180._0_8_ = *(undefined8 *)(puVar7 + 0x27);
+      local_180.m_tracking.m_allocCounter = puVar7[0x29];
+      local_180.m_tracking._4_4_ = puVar7[0x2a];
+      local_180.m_tracking.m_name = *(char **)(puVar7 + 0x2b);
+      local_180.m_tracking.m_location = *(char **)(puVar7 + 0x2d);
+      initialState = puVar7[0xa8];
+      if (((puVar7[0xb] != eCondition_CompileTime) || ((puVar7[0xc] & conditionDisable) == 0)) &&
+         (((ResourceDesc *)(puVar7 + -1))->type != eResourceType_Custom)) {
         if (local_180.m_surfaceID == 0) {
           if (local_180.m_tracking.m_allocCounter != 0) {
                     /* WARNING: Subroutine does not return */
@@ -861,51 +868,52 @@ R_TG_Barrier_BuildForEnd
         }
         else {
           R_RT_Handle::GetSurface(&local_180);
-          pRVar8 = R_RT_Handle::GetSurface(&local_180);
-          if ((pRVar8->m_rtFlagsInternal >> 6 & 1) == 0) {
-            if (((*puVar10 & 0x2000) == 0) ||
-               (pRVar8 = R_RT_Handle::GetSurface(&local_180),
-               (pRVar8->m_rtFlagsInternal >> 2 & 1) == 0)) {
-              bVar5 = false;
+          pRVar5 = R_RT_Handle::GetSurface(&local_180);
+          if ((pRVar5->m_rtFlagsInternal >> 6 & 1) == 0) {
+            if (((*puVar7 & 0x2000) == 0) ||
+               (pRVar5 = R_RT_Handle::GetSurface(&local_180),
+               (pRVar5->m_rtFlagsInternal >> 2 & 1) == 0)) {
+              bVar2 = false;
             }
             else {
-              bVar5 = true;
+              bVar2 = true;
             }
-            if (((*puVar10 & 0x1000) == 0) ||
-               (pRVar8 = R_RT_Handle::GetSurface(&local_180),
-               (pRVar8->m_rtFlagsInternal >> 2 & 1) == 0)) {
-              bVar6 = false;
+            if (((*puVar7 & 0x1000) == 0) ||
+               (pRVar5 = R_RT_Handle::GetSurface(&local_180),
+               (pRVar5->m_rtFlagsInternal >> 2 & 1) == 0)) {
+              bVar3 = false;
             }
             else {
-              bVar6 = true;
+              bVar3 = true;
             }
             local_1c0[0] = 0xffffffff;
             local_1c0[1] = 0xffffffff;
-            if (bVar5) {
-              if (0x13f < uVar12) {
+            if (bVar2) {
+              if (0x13f < uVar9) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\bitset\\bitset.h"
                                    ,0xee,ASSERT_TYPE_ASSERT,"( pos < num_bits )","%s");
               }
-              uVar9 = 0x8000000000000000 >> ((byte)uVar12 & 0x3f);
-              local_1c0[0] = (uint)((local_1a0->m_data[uVar12 >> 6] & uVar9) != 0);
+              uVar6 = 0x8000000000000000 >> ((byte)uVar9 & 0x3f);
+              local_1c0[0] = (uint)((local_1a0->m_data[uVar9 >> 6] & uVar6) != 0);
               local_1c0[1] = 0xffffffff;
-              uVar11 = local_1c0[0];
-              if (!bVar6) {
-                if (0x13f < uVar13) {
+              uVar8 = local_1c0[0];
+              if (!bVar3) {
+                if (0x13f < resourceIndex) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\bitset\\bitset.h"
                                      ,0xee,ASSERT_TYPE_ASSERT,"( pos < num_bits )","%s");
                 }
-                uVar11 = (uint)((local_1a0->m_data[uVar12 >> 6] & uVar9) == 0);
+                uVar8 = (uint)((local_1a0->m_data[uVar9 >> 6] & uVar6) == 0);
               }
-              local_1c0[1] = uVar11;
+              local_1c0[1] = uVar8;
             }
-            uVar9 = 0;
-            if (puVar10[6] != 0) {
+            uVar6 = 0;
+            if (puVar7[6] != 0) {
               do {
-                uVar11 = (uint)uVar9;
-                tg::Compiler::GetResourceInfo(local_198,uVar13,uVar11,param_5,&local_158);
+                uVar8 = (uint)uVar6;
+                tg::Compiler::GetResourceInfo
+                          (local_198,resourceIndex,uVar8,conditionDisable,&local_158);
                 if (local_158.last.subresourceIndex != 0xff) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_compile_barriers.cpp.h"
@@ -913,61 +921,62 @@ R_TG_Barrier_BuildForEnd
                                      "(resInfo.last.subresourceIndex == R_TG_Attachment::allSubresources)"
                                      ,"%s");
                 }
-                if (0x27ff < param_6->endBarrierCount) {
+                if (0x27ff < taskGraph->endBarrierCount) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_compile_barriers.cpp.h"
                                      ,0x114,ASSERT_TYPE_ASSERT,
                                      "(taskGraph.endBarrierCount < taskGraph.endBarrierLimit)","%s")
                   ;
                 }
-                pRVar1 = param_6->endBarriers + param_6->endBarrierCount;
-                DVar7 = R_TG_Barrier_GetResourceStateFromTypeStateAndAccess
+                pRVar1 = taskGraph->endBarriers + taskGraph->endBarrierCount;
+                DVar4 = R_TG_Barrier_GetResourceStateFromTypeStateAndAccess
                                   (local_158.last.type,local_158.last.state,local_158.last.access,
-                                   (ResourceDesc *)(puVar10 + -1),DVar3,*local_1b0);
-                (pRVar1->field0_0x0)._s_0.stateBefore = DVar7;
-                DVar7 = R_TG_Barrier_GetResourceStateFromTypeStateAndAccess
+                                   (ResourceDesc *)(puVar7 + -1),initialState,*local_1b0);
+                (pRVar1->field0_0x0)._s_0.stateBefore = DVar4;
+                DVar4 = R_TG_Barrier_GetResourceStateFromTypeStateAndAccess
                                   (eResourceType_Unknown,eResourceState_Initial,0,
-                                   (ResourceDesc *)(puVar10 + -1),DVar3,0xffffffff);
-                (pRVar1->field0_0x0)._s_0.stateAfter = DVar7;
-                if ((pRVar1->field0_0x0)._s_0.stateBefore != DVar7) {
-                  pRVar2 = param_6->endBarrierAttachments + param_6->endBarrierCount;
-                  truncate_store<unsigned_short,unsigned_int>(&pRVar2->resourceIndex,uVar13);
-                  pRVar2->subresourceIndex = 0xff;
-                  pRVar2->flags = R_TG_AttachmentFlag_EndFrame;
-                  if (bVar5) {
-                    uVar4 = local_1c0[uVar9];
-                    pRVar2->flags = R_TG_AttachmentFlag_PingPong|R_TG_AttachmentFlag_EndFrame;
-                    truncate_store<unsigned_char,unsigned_int>(&pRVar2->pingPongIndex,uVar4);
+                                   (ResourceDesc *)(puVar7 + -1),initialState,0xffffffff);
+                (pRVar1->field0_0x0)._s_0.stateAfter = DVar4;
+                if ((pRVar1->field0_0x0)._s_0.stateBefore != DVar4) {
+                  outValue = taskGraph->endBarrierAttachments + taskGraph->endBarrierCount;
+                  truncate_store<unsigned_short,unsigned_int>
+                            (&outValue->resourceIndex,resourceIndex);
+                  outValue->subresourceIndex = 0xff;
+                  outValue->flags = R_TG_AttachmentFlag_EndFrame;
+                  if (bVar2) {
+                    inValue = local_1c0[uVar6];
+                    outValue->flags = R_TG_AttachmentFlag_PingPong|R_TG_AttachmentFlag_EndFrame;
+                    truncate_store<unsigned_char,unsigned_int>(&outValue->pingPongIndex,inValue);
                   }
-                  if (bVar6) {
-                    pRVar2->flags = pRVar2->flags | R_TG_AttachmentFlag_Temporal;
-                    truncate_store<unsigned_char,unsigned_int>(&pRVar2->temporalIndex,uVar11);
+                  if (bVar3) {
+                    outValue->flags = outValue->flags | R_TG_AttachmentFlag_Temporal;
+                    truncate_store<unsigned_char,unsigned_int>(&outValue->temporalIndex,uVar8);
                   }
                   pRVar1->subresource = 0xffffffff;
-                  pRVar1->flag = -(uint)(param_6->allowSplitBarriers != false) &
+                  pRVar1->flag = -(uint)(taskGraph->allowSplitBarriers != false) &
                                  D3D12_RESOURCE_BARRIER_FLAG_END_ONLY;
-                  param_6->endBarrierCount = param_6->endBarrierCount + 1;
+                  taskGraph->endBarrierCount = taskGraph->endBarrierCount + 1;
                 }
-                uVar9 = (ulonglong)(uVar11 + 1);
-                uVar12 = local_1a8;
-              } while (uVar11 + 1 < puVar10[6]);
+                uVar6 = (ulonglong)(uVar8 + 1);
+                uVar9 = local_1a8;
+              } while (uVar8 + 1 < puVar7[6]);
             }
           }
         }
       }
       local_1b0 = local_1b0 + 1;
-      local_1a8 = uVar12 + 1;
-      uVar13 = uVar13 + 1;
-      puVar10 = puVar10 + 0xca;
-      param_2 = local_190;
-      param_7 = local_188;
-    } while (uVar13 < local_1c0[2]);
+      local_1a8 = uVar9 + 1;
+      resourceIndex = resourceIndex + 1;
+      puVar7 = puVar7 + 0xca;
+      tasks = local_190;
+      permutation = local_188;
+    } while (resourceIndex < local_1c0[2]);
   }
-  param_7->endBarrierEnd = param_6->endBarrierCount;
-  param_2->lastAliasBarrier[0] = 0;
-  param_2->lastAliasBarrier[1] = 0;
-  param_2->lastQueueSync[0] = 0;
-  param_2->lastQueueSync[1] = 0;
+  permutation->endBarrierEnd = taskGraph->endBarrierCount;
+  tasks->lastAliasBarrier[0] = 0;
+  tasks->lastAliasBarrier[1] = 0;
+  tasks->lastQueueSync[0] = 0;
+  tasks->lastQueueSync[1] = 0;
   return;
 }
 
@@ -990,8 +999,8 @@ R_TG_Barrier_BuildForEnd
 
 uint __cdecl
 R_TG_Barrier_BuildDecompressions
-          (GfxTaskGraph *param_1,R_TG_Barrier *param_2,uint param_3,GfxTaskInfoPacked *param_4,
-          uint *param_5)
+          (GfxTaskGraph *taskGraph,R_TG_Barrier *barriers,uint queueIndex,
+          GfxTaskInfoPacked *taskInfo,uint *resourceCompressionMasks)
 
 {
   ushort uVar1;
@@ -1007,16 +1016,16 @@ R_TG_Barrier_BuildDecompressions
   uint uVar11;
   
   uVar11 = 0;
-  param_4->barrierDecompressBeginFirst = 0xff;
-  param_4->barrierDecompressBeginLast = 0xff;
+  taskInfo->barrierDecompressBeginFirst = 0xff;
+  taskInfo->barrierDecompressBeginLast = 0xff;
   uVar9 = 0;
-  if (param_4->barrierEndOffset != '\0') {
+  if (taskInfo->barrierEndOffset != '\0') {
     do {
       uVar8 = (uint)uVar9;
-      DVar2 = param_2[uVar9].field0_0x0._s_0.stateBefore;
+      DVar2 = barriers[uVar9].field0_0x0._s_0.stateBefore;
       if (((DVar2 & D3D12XBOX_RESOURCE_STATE_PRESERVE_COMPRESSED_COLOR) ==
            D3D12_RESOURCE_STATE_COMMON) ||
-         ((param_2[uVar9].field0_0x0._s_0.stateAfter &
+         ((barriers[uVar9].field0_0x0._s_0.stateAfter &
           D3D12XBOX_RESOURCE_STATE_PRESERVE_COMPRESSED_COLOR) != D3D12_RESOURCE_STATE_COMMON)) {
         uVar7 = 0;
       }
@@ -1024,7 +1033,7 @@ R_TG_Barrier_BuildDecompressions
         uVar7 = 0x400000;
       }
       if (((DVar2 >> 0x17 & 1) == 0) ||
-         ((param_2[uVar9].field0_0x0._s_0.stateAfter &
+         ((barriers[uVar9].field0_0x0._s_0.stateAfter &
           D3D12XBOX_RESOURCE_STATE_PRESERVE_COMPRESSED_STENCIL) != D3D12_RESOURCE_STATE_COMMON)) {
         uVar3 = 0;
       }
@@ -1033,7 +1042,7 @@ R_TG_Barrier_BuildDecompressions
       }
       if (((DVar2 & D3D12XBOX_RESOURCE_STATE_PRESERVE_COMPRESSED_COLOR) ==
            D3D12_RESOURCE_STATE_COMMON) ||
-         ((param_2[uVar9].field0_0x0._s_0.stateAfter &
+         ((barriers[uVar9].field0_0x0._s_0.stateAfter &
           D3D12XBOX_RESOURCE_STATE_PRESERVE_COMPRESSED_COLOR) != D3D12_RESOURCE_STATE_COMMON)) {
         uVar4 = 0;
       }
@@ -1041,7 +1050,7 @@ R_TG_Barrier_BuildDecompressions
         uVar4 = 0x400000;
       }
       if (((DVar2 >> 0x18 & 1) == 0) ||
-         ((param_2[uVar9].field0_0x0._s_0.stateAfter &
+         ((barriers[uVar9].field0_0x0._s_0.stateAfter &
           D3D12XBOX_RESOURCE_STATE_PRESERVE_INDIRECT_COLOR_CLEAR) != D3D12_RESOURCE_STATE_COMMON)) {
         uVar5 = 0;
       }
@@ -1049,7 +1058,7 @@ R_TG_Barrier_BuildDecompressions
         uVar5 = 0x1000000;
       }
       if (((DVar2 >> 0x19 & 1) == 0) ||
-         ((param_2[uVar9].field0_0x0._s_0.stateAfter &
+         ((barriers[uVar9].field0_0x0._s_0.stateAfter &
           D3D12XBOX_RESOURCE_STATE_PRESERVE_SCATTERED_COLOR_FMASK) != D3D12_RESOURCE_STATE_COMMON))
       {
         uVar10 = 0;
@@ -1059,54 +1068,55 @@ R_TG_Barrier_BuildDecompressions
       }
       uVar10 = uVar7 | uVar3 | uVar4 | uVar5 | uVar10;
       if (uVar10 != 0) {
-        if (param_2[uVar9].type == R_TG_BarrierType_Color) {
-          uVar7 = (uint)param_2[uVar9].index + (uint)param_4->attachmentCount;
+        if (barriers[uVar9].type == R_TG_BarrierType_Color) {
+          uVar7 = (uint)barriers[uVar9].index + (uint)taskInfo->attachmentCount;
         }
-        else if (param_2[uVar9].type == R_TG_BarrierType_Depth) {
-          uVar7 = (param_4->rtCount - 1) + (uint)param_4->attachmentCount;
+        else if (barriers[uVar9].type == R_TG_BarrierType_Depth) {
+          uVar7 = (taskInfo->rtCount - 1) + (uint)taskInfo->attachmentCount;
         }
         else {
-          uVar7 = (uint)param_2[uVar9].index;
+          uVar7 = (uint)barriers[uVar9].index;
         }
-        uVar7 = uVar7 + param_4->handleOffset;
-        uVar1 = param_1->taskAttachments[uVar7].resourceIndex;
-        if ((param_1->taskAttachments[uVar7].flags & R_TG_AttachmentFlag_Array) ==
+        uVar7 = uVar7 + taskInfo->handleOffset;
+        uVar1 = taskGraph->taskAttachments[uVar7].resourceIndex;
+        if ((taskGraph->taskAttachments[uVar7].flags & R_TG_AttachmentFlag_Array) ==
             R_TG_AttachmentFlag_None) {
-          bVar6 = (byte)param_2[uVar9].subresource;
-          if (param_2[uVar9].subresource != 0xffffffff) goto LAB_1421321a7;
+          bVar6 = (byte)barriers[uVar9].subresource;
+          if (barriers[uVar9].subresource != 0xffffffff) goto LAB_1421321a7;
           uVar7 = 0xffffffff;
         }
         else {
-          bVar6 = (byte)(((uint)param_1->taskAttachments[uVar7].pingPongIndex +
-                         (uint)param_1->taskAttachments[uVar7].temporalIndex) %
-                        param_1->resources[uVar1].desc.count);
+          bVar6 = (byte)(((uint)taskGraph->taskAttachments[uVar7].pingPongIndex +
+                         (uint)taskGraph->taskAttachments[uVar7].temporalIndex) %
+                        taskGraph->resources[uVar1].desc.count);
 LAB_1421321a7:
           uVar7 = 1 << (bVar6 & 0x1f);
         }
-        if (param_1->limitDecompress != false) {
-          if (param_1->resources[uVar1].hasSubresources == false) {
-            if ((uVar10 & param_5[uVar1]) == 0) {
+        if (taskGraph->limitDecompress != false) {
+          if (taskGraph->resources[uVar1].hasSubresources == false) {
+            if ((uVar10 & resourceCompressionMasks[uVar1]) == 0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_compile_barriers.cpp.h"
                                  ,0x169,ASSERT_TYPE_ASSERT,
                                  "(resourceCompressionMasks[resourceIndex] & barrierDecompress)",
                                  "%s");
             }
-            param_5[uVar1] = param_5[uVar1] & (~uVar10 | 0x3000000);
+            resourceCompressionMasks[uVar1] =
+                 resourceCompressionMasks[uVar1] & (~uVar10 | 0x3000000);
           }
           else {
-            if ((uVar7 & param_5[uVar1]) == 0) {
+            if ((uVar7 & resourceCompressionMasks[uVar1]) == 0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_compile_barriers.cpp.h"
                                  ,0x163,ASSERT_TYPE_ASSERT,
                                  "(resourceCompressionMasks[resourceIndex] & subresourceAccess)",
                                  "%s");
             }
-            param_5[uVar1] = param_5[uVar1] & ~uVar7;
+            resourceCompressionMasks[uVar1] = resourceCompressionMasks[uVar1] & ~uVar7;
           }
         }
         uVar11 = uVar11 + 1;
-        if (param_2[uVar9].type != R_TG_BarrierType_Attachment) {
+        if (barriers[uVar9].type != R_TG_BarrierType_Attachment) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_compile_barriers.cpp.h"
                              ,0x16e,ASSERT_TYPE_ASSERT,
@@ -1114,30 +1124,30 @@ LAB_1421321a7:
                              "%s\n\tRequiring decompression for color/depth targets makes no sense."
                             );
         }
-        if (param_3 != 0) {
+        if (queueIndex != 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_compile_barriers.cpp.h"
                              ,0x16f,ASSERT_TYPE_ASSERT,"(queueIndex == 0)",
                              "%s\n\tDecompressions must happen on graphics queue");
         }
-        if (param_4->barrierDecompressBeginFirst == 0xff) {
+        if (taskInfo->barrierDecompressBeginFirst == 0xff) {
           if (0xff < uVar8) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                                ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx"
                               );
           }
-          param_4->barrierDecompressBeginFirst = (uchar)uVar9;
+          taskInfo->barrierDecompressBeginFirst = (uchar)uVar9;
         }
         if (0xff < uVar8) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                              ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
         }
-        param_4->barrierDecompressBeginLast = (uchar)uVar9;
+        taskInfo->barrierDecompressBeginLast = (uchar)uVar9;
       }
       uVar9 = (ulonglong)(uVar8 + 1);
-    } while (uVar8 + 1 < (uint)param_4->barrierEndOffset);
+    } while (uVar8 + 1 < (uint)taskInfo->barrierEndOffset);
   }
   return uVar11;
 }
@@ -1162,15 +1172,15 @@ void __thiscall R_TG_HeapAllocatorExplicitFree::Init(R_TG_HeapAllocatorExplicitF
 
 void __thiscall
 R_TG_HeapAllocatorExplicitFree::SetupAlloc
-          (R_TG_HeapAllocatorExplicitFree *this,uint param_1,uint param_2,R_TG_Alloc *param_3,
-          uint *param_4)
+          (R_TG_HeapAllocatorExplicitFree *this,uint offset,uint size,R_TG_Alloc *pOutAlloc,
+          uint *outAllocCount)
 
 {
-  truncate_store<unsigned_short,unsigned_int>((ushort *)(param_3 + *param_4),param_1);
-  truncate_store<unsigned_short,unsigned_int>((ushort *)&param_3[*param_4].field_0x2,param_2);
-  param_3[*param_4].heapIndex = *(ushort *)((longlong)&this->_padding_ + 4);
-  this->m_heapUsed = this->m_heapUsed + param_2;
-  *param_4 = *param_4 + 1;
+  truncate_store<unsigned_short,unsigned_int>((ushort *)(pOutAlloc + *outAllocCount),offset);
+  truncate_store<unsigned_short,unsigned_int>((ushort *)&pOutAlloc[*outAllocCount].field_0x2,size);
+  pOutAlloc[*outAllocCount].heapIndex = *(ushort *)((longlong)&this->_padding_ + 4);
+  this->m_heapUsed = this->m_heapUsed + size;
+  *outAllocCount = *outAllocCount + 1;
   return;
 }
 
@@ -1179,13 +1189,13 @@ R_TG_HeapAllocatorExplicitFree::SetupAlloc
 
 void __thiscall
 R_TG_HeapAllocatorExplicitFree::SetupAlloc
-          (R_TG_HeapAllocatorExplicitFree *this,uint param_1,uint param_2,R_TG_Alloc *param_3)
+          (R_TG_HeapAllocatorExplicitFree *this,uint offset,uint size,R_TG_Alloc *pOutAlloc)
 
 {
-  truncate_store<unsigned_short,unsigned_int>((ushort *)param_3,param_1);
-  truncate_store<unsigned_short,unsigned_int>((ushort *)&param_3->field_0x2,param_2);
-  param_3->heapIndex = *(ushort *)((longlong)&this->_padding_ + 4);
-  this->m_heapUsed = this->m_heapUsed + param_2;
+  truncate_store<unsigned_short,unsigned_int>((ushort *)pOutAlloc,offset);
+  truncate_store<unsigned_short,unsigned_int>((ushort *)&pOutAlloc->field_0x2,size);
+  pOutAlloc->heapIndex = *(ushort *)((longlong)&this->_padding_ + 4);
+  this->m_heapUsed = this->m_heapUsed + size;
   return;
 }
 
@@ -1194,20 +1204,20 @@ R_TG_HeapAllocatorExplicitFree::SetupAlloc
 
 void __thiscall
 R_TG_HeapAllocatorExplicitFree::AddFreeBlock
-          (R_TG_HeapAllocatorExplicitFree *this,R_TG_AllocInfo *param_1,uint param_2,uint param_3)
+          (R_TG_HeapAllocatorExplicitFree *this,R_TG_AllocInfo *info,uint offset,uint size)
 
 {
   R_TG_Alloc local_res8;
   
-  local_res8._0_2_ = SUB42(param_2,0);
-  if (0xffff < param_2) {
+  local_res8._0_2_ = SUB42(offset,0);
+  if (0xffff < offset) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                        ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
   }
-  truncate_store<unsigned_short,unsigned_int>((ushort *)&local_res8.field_0x2,param_3);
+  truncate_store<unsigned_short,unsigned_int>((ushort *)&local_res8.field_0x2,size);
   local_res8.heapIndex = *(ushort *)((longlong)&this->_padding_ + 4);
-  Free(this,param_1,&local_res8);
+  Free(this,info,&local_res8);
   return;
 }
 
@@ -1216,16 +1226,16 @@ R_TG_HeapAllocatorExplicitFree::AddFreeBlock
 
 void __thiscall
 R_TG_HeapAllocatorExplicitFree::RemoveFreeBlock
-          (R_TG_HeapAllocatorExplicitFree *this,uint *param_1,uint param_2)
+          (R_TG_HeapAllocatorExplicitFree *this,uint *prevPtr,uint removeBlock)
 
 {
-  *param_1 = this->m_blocks[param_2].nextBlockIndex;
-  this->m_blocks[param_2].offset = 0xffffffff;
-  this->m_blocks[param_2].size = 0xffffffff;
-  this->m_blocks[param_2].nextBlockIndex = this->m_unusedBlockIndex;
-  this->m_blocks[param_2].taskIndex = 0xffffffff;
-  this->m_blocks[param_2].queueFlags = 0xff;
-  this->m_unusedBlockIndex = param_2;
+  *prevPtr = this->m_blocks[removeBlock].nextBlockIndex;
+  this->m_blocks[removeBlock].offset = 0xffffffff;
+  this->m_blocks[removeBlock].size = 0xffffffff;
+  this->m_blocks[removeBlock].nextBlockIndex = this->m_unusedBlockIndex;
+  this->m_blocks[removeBlock].taskIndex = 0xffffffff;
+  this->m_blocks[removeBlock].queueFlags = 0xff;
+  this->m_unusedBlockIndex = removeBlock;
   return;
 }
 
@@ -1252,10 +1262,11 @@ R_TG_HeapAllocatorExplicitFree::RemoveFreeBlock
 
 void __cdecl
 R_TG_Barrier_BuildTransitions
-          (Compiler *param_1,GfxTaskGraph *param_2,uint param_3,AttachmentInfo *param_4,uint param_5
-          ,uint *param_6,uint param_7,eAttachmentState param_8,eAttachmentState param_9,
-          D3D12_RESOURCE_BARRIER_FLAGS param_10,R_TG_Barrier *param_11,uint *param_12,
-          ushort *param_13,ushort *param_14)
+          (Compiler *compiler,GfxTaskGraph *taskGraph,uint taskSharedIndex,
+          AttachmentInfo *pAttachmentInfo,uint attachmentCount,uint *resourceCompressionMasks,
+          uint conditionDisable,eAttachmentState before,eAttachmentState after,
+          D3D12_RESOURCE_BARRIER_FLAGS flag,R_TG_Barrier *taskBarriers,uint *taskBarrierCount,
+          ushort *taskDependencyIndex,ushort *taskDependencyAsyncIndex)
 
 {
   uint uVar1;
@@ -1264,90 +1275,91 @@ R_TG_Barrier_BuildTransitions
   bool bVar4;
   ushort uVar5;
   ushort uVar6;
-  uint uVar7;
-  D3D12_RESOURCE_BARRIER_FLAGS DVar8;
-  R_TG_BarrierType RVar9;
-  uint uVar10;
+  uint a;
+  D3D12_RESOURCE_BARRIER_FLAGS flag_00;
+  R_TG_BarrierType type;
+  uint index;
   uint local_48;
   uint local_44;
   
-  uVar7 = 0;
+  a = 0;
   local_44 = 0;
-  if (param_5 != 0) {
+  if (attachmentCount != 0) {
     local_48 = 0xffffffff;
     do {
-      uVar1 = param_4->resourceIndex;
-      eVar2 = param_4->state[0].type;
+      uVar1 = pAttachmentInfo->resourceIndex;
+      eVar2 = pAttachmentInfo->state[0].type;
       if ((eVar2 == eResourceType_Texture) || (eVar2 == eResourceType_Buffer)) {
         local_48 = local_48 + 1;
       }
-      if ((param_2->resources[uVar1].desc.conditionType != eCondition_CompileTime) ||
-         ((param_2->resources[uVar1].desc.conditionFlag & param_7) == 0)) {
-        if (param_9 == eAttachmentState_Next) {
-          uVar5 = param_4->asyncTaskIndexNext;
+      if ((taskGraph->resources[uVar1].desc.conditionType != eCondition_CompileTime) ||
+         ((taskGraph->resources[uVar1].desc.conditionFlag & conditionDisable) == 0)) {
+        if (after == eAttachmentState_Next) {
+          uVar5 = pAttachmentInfo->asyncTaskIndexNext;
         }
         else {
-          uVar5 = param_4->asyncTaskIndexPrev;
+          uVar5 = pAttachmentInfo->asyncTaskIndexPrev;
         }
         if (uVar5 != 0xffff) {
-          uVar6 = *param_14;
+          uVar6 = *taskDependencyAsyncIndex;
           if ((uVar6 != 0xffff) && (uVar5 < uVar6)) {
             uVar5 = uVar6;
           }
-          *param_14 = uVar5;
+          *taskDependencyAsyncIndex = uVar5;
         }
-        DVar8 = param_10;
-        if (param_2->allowSplitBarriers == false) {
-          if (param_10 == D3D12_RESOURCE_BARRIER_FLAG_BEGIN_ONLY) goto LAB_1421339e7;
-          DVar8 = D3D12_RESOURCE_BARRIER_FLAG_NONE;
+        flag_00 = flag;
+        if (taskGraph->allowSplitBarriers == false) {
+          if (flag == D3D12_RESOURCE_BARRIER_FLAG_BEGIN_ONLY) goto LAB_1421339e7;
+          flag_00 = D3D12_RESOURCE_BARRIER_FLAG_NONE;
         }
         if ((eVar2 != eResourceType_Custom) &&
-           (bVar4 = R_RT_Handle::IsValid(param_2->resources[uVar1].handle), bVar4)) {
-          uVar3 = *param_12;
+           (bVar4 = R_RT_Handle::IsValid(taskGraph->resources[uVar1].handle), bVar4)) {
+          uVar3 = *taskBarrierCount;
           if (eVar2 == eResourceType_ColorTarget) {
-            RVar9 = R_TG_BarrierType_Color;
-            uVar10 = local_44;
+            type = R_TG_BarrierType_Color;
+            index = local_44;
             local_44 = local_44 + 1;
           }
           else if (eVar2 == eResourceType_DepthTarget) {
-            uVar10 = 0;
-            RVar9 = R_TG_BarrierType_Depth;
+            index = 0;
+            type = R_TG_BarrierType_Depth;
           }
           else {
-            RVar9 = R_TG_BarrierType_Attachment;
-            uVar10 = local_48;
+            type = R_TG_BarrierType_Attachment;
+            index = local_48;
           }
           R_TG_Barrier_BuildFromAttachmentInfo
-                    (param_1,param_3,uVar7,param_7,param_4->state + (int)param_8,
-                     param_4->state + (int)param_9,param_4->resourceIndex,
-                     &param_2->resources[uVar1].desc,param_6,DVar8,
-                     param_2->resources[uVar1].initialState,RVar9,uVar10,param_11,param_12);
-          if (*param_12 != uVar3) {
-            if (param_10 == D3D12_RESOURCE_BARRIER_FLAG_BEGIN_ONLY) {
-              uVar5 = param_4->state[(int)param_9].taskIndex;
+                    (compiler,taskSharedIndex,a,conditionDisable,
+                     pAttachmentInfo->state + (int)before,pAttachmentInfo->state + (int)after,
+                     pAttachmentInfo->resourceIndex,&taskGraph->resources[uVar1].desc,
+                     resourceCompressionMasks,flag_00,taskGraph->resources[uVar1].initialState,type,
+                     index,taskBarriers,taskBarrierCount);
+          if (*taskBarrierCount != uVar3) {
+            if (flag == D3D12_RESOURCE_BARRIER_FLAG_BEGIN_ONLY) {
+              uVar5 = pAttachmentInfo->state[(int)after].taskIndex;
             }
             else {
-              uVar5 = param_4->state[(int)param_8].taskIndex;
+              uVar5 = pAttachmentInfo->state[(int)before].taskIndex;
             }
             if (uVar5 != 0xffff) {
-              uVar6 = *param_13;
+              uVar6 = *taskDependencyIndex;
               if (uVar6 == 0xffff) {
-                *param_13 = uVar5;
+                *taskDependencyIndex = uVar5;
               }
               else {
                 if (uVar6 < uVar5) {
                   uVar6 = uVar5;
                 }
-                *param_13 = uVar6;
+                *taskDependencyIndex = uVar6;
               }
             }
           }
         }
       }
 LAB_1421339e7:
-      uVar7 = uVar7 + 1;
-      param_4 = param_4 + 1;
-    } while (uVar7 < param_5);
+      a = a + 1;
+      pAttachmentInfo = pAttachmentInfo + 1;
+    } while (a < attachmentCount);
   }
   return;
 }
@@ -1355,15 +1367,15 @@ LAB_1421339e7:
 
 // 1421303E0  truncate_store<unsigned_short,unsigned_int>  (<external>/workspace/iw8/shared/codware/core/core_assert.h:404)
 
-void __cdecl truncate_store<unsigned_short,unsigned_int>(ushort *param_1,uint param_2)
+void __cdecl truncate_store<unsigned_short,unsigned_int>(ushort *outValue,uint inValue)
 
 {
-  if (0xffff < param_2) {
+  if (0xffff < inValue) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                        ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
   }
-  *param_1 = (ushort)param_2;
+  *outValue = (ushort)inValue;
   return;
 }
 
@@ -1372,8 +1384,7 @@ void __cdecl truncate_store<unsigned_short,unsigned_int>(ushort *param_1,uint pa
 
 bool __thiscall
 R_TG_HeapAllocatorExplicitFree::Allocate
-          (R_TG_HeapAllocatorExplicitFree *this,R_TG_AllocInfo *param_1,uint param_2,
-          R_TG_Alloc *param_3)
+          (R_TG_HeapAllocatorExplicitFree *this,R_TG_AllocInfo *info,uint size,R_TG_Alloc *outAlloc)
 
 {
   uint uVar1;
@@ -1387,16 +1398,16 @@ R_TG_HeapAllocatorExplicitFree::Allocate
   if (*puVar6 != 0xffffffff) {
     uVar4 = *puVar6;
     do {
-      if ((this->m_blocks[uVar4].queueFlags & param_1->queueFlags) != 0) {
+      if ((this->m_blocks[uVar4].queueFlags & info->queueFlags) != 0) {
         uVar1 = this->m_blocks[uVar4].size;
-        if (param_2 == uVar1) {
+        if (size == uVar1) {
           if (uVar4 != 0xffffffff) {
             puVar5 = &this->m_blocks[(ulonglong)uVar4 - 2].nextBlockIndex;
             truncate_store<unsigned_short,unsigned_int>
-                      ((ushort *)param_3,this->m_blocks[uVar4].offset);
-            truncate_store<unsigned_short,unsigned_int>((ushort *)&param_3->field_0x2,param_2);
-            param_3->heapIndex = *(ushort *)((longlong)&this->_padding_ + 4);
-            this->m_heapUsed = this->m_heapUsed + param_2;
+                      ((ushort *)outAlloc,this->m_blocks[uVar4].offset);
+            truncate_store<unsigned_short,unsigned_int>((ushort *)&outAlloc->field_0x2,size);
+            outAlloc->heapIndex = *(ushort *)((longlong)&this->_padding_ + 4);
+            this->m_heapUsed = this->m_heapUsed + size;
 LAB_14213084b:
             *puVar6 = this->m_blocks[uVar4].nextBlockIndex;
             *(undefined8 *)(puVar5 + 8) = 0xffffffffffffffff;
@@ -1408,16 +1419,16 @@ LAB_14213084b:
           }
           break;
         }
-        if (param_2 < uVar1) {
+        if (size < uVar1) {
           if (uVar4 != 0xffffffff) {
             truncate_store<unsigned_short,unsigned_int>
-                      ((ushort *)param_3,this->m_blocks[uVar4].offset);
-            truncate_store<unsigned_short,unsigned_int>((ushort *)&param_3->field_0x2,param_2);
-            param_3->heapIndex = *(ushort *)((longlong)&this->_padding_ + 4);
-            this->m_heapUsed = this->m_heapUsed + param_2;
-            this->m_blocks[uVar4].offset = this->m_blocks[uVar4].offset + param_2;
+                      ((ushort *)outAlloc,this->m_blocks[uVar4].offset);
+            truncate_store<unsigned_short,unsigned_int>((ushort *)&outAlloc->field_0x2,size);
+            outAlloc->heapIndex = *(ushort *)((longlong)&this->_padding_ + 4);
+            this->m_heapUsed = this->m_heapUsed + size;
+            this->m_blocks[uVar4].offset = this->m_blocks[uVar4].offset + size;
             puVar6 = &this->m_blocks[uVar4].size;
-            *puVar6 = *puVar6 - param_2;
+            *puVar6 = *puVar6 - size;
             return true;
           }
           break;
@@ -1426,9 +1437,9 @@ LAB_14213084b:
         if (uVar1 + uVar3 == this->m_heapTop) {
           if ((uVar4 != 0xffffffff) &&
              (puVar5 = &this->m_blocks[(ulonglong)uVar4 - 2].nextBlockIndex,
-             uVar3 + param_2 <= (uint)this->_padding_)) {
-            SetupAlloc(this,uVar3,param_2,param_3);
-            uVar3 = puVar5[8] + param_2;
+             uVar3 + size <= (uint)this->_padding_)) {
+            SetupAlloc(this,uVar3,size,outAlloc);
+            uVar3 = puVar5[8] + size;
             uVar1 = *(uint *)((longlong)&this->_padding_ + 4);
             this->m_heapTop = uVar3;
             if (uVar3 < uVar1) {
@@ -1445,13 +1456,13 @@ LAB_14213084b:
       uVar4 = uVar1;
     } while (uVar1 != 0xffffffff);
   }
-  if ((uint)this->_padding_ < this->m_heapTop + param_2) {
+  if ((uint)this->_padding_ < this->m_heapTop + size) {
     bVar2 = false;
   }
   else {
-    SetupAlloc(this,this->m_heapTop,param_2,param_3);
+    SetupAlloc(this,this->m_heapTop,size,outAlloc);
     uVar4 = *(uint *)((longlong)&this->_padding_ + 4);
-    this->m_heapTop = this->m_heapTop + param_2;
+    this->m_heapTop = this->m_heapTop + size;
     uVar1 = this->m_heapTop;
     if (this->m_heapTop < uVar4) {
       uVar1 = uVar4;
@@ -1467,8 +1478,8 @@ LAB_14213084b:
 
 bool __thiscall
 R_TG_HeapAllocatorExplicitFree::Allocate
-          (R_TG_HeapAllocatorExplicitFree *this,R_TG_AllocInfo *param_1,uint param_2,uint param_3,
-          R_TG_Alloc *param_4)
+          (R_TG_HeapAllocatorExplicitFree *this,R_TG_AllocInfo *info,uint size,uint blockAlign,
+          R_TG_Alloc *outAlloc)
 
 {
   uint *puVar1;
@@ -1478,34 +1489,34 @@ R_TG_HeapAllocatorExplicitFree::Allocate
   uint uVar5;
   uint uVar6;
   uint uVar7;
-  ulonglong uVar8;
+  ulonglong align;
   uint *local_48;
   
   local_48 = &this->m_freeBlockIndex;
   uVar6 = *local_48;
   if (uVar6 != 0xffffffff) {
-    uVar8 = (ulonglong)param_3;
+    align = (ulonglong)blockAlign;
     do {
       uVar2 = this->m_blocks[uVar6].offset;
-      if ((uVar8 == 0) || ((uVar8 & uVar8 - 1) != 0)) {
+      if ((align == 0) || ((align & align - 1) != 0)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.h",0x2a7,
                            ASSERT_TYPE_ASSERT,"(align > 0 && IsPowerOf2( align ))","%s");
       }
       uVar4 = this->m_blocks[uVar6].size;
-      uVar5 = (uVar2 - 1) + param_3 & -param_3;
+      uVar5 = (uVar2 - 1) + blockAlign & -blockAlign;
       uVar7 = (uVar4 - uVar5) + uVar2;
       if (0x7fffffff < uVar7) {
         uVar7 = 0;
       }
-      if ((param_1->queueFlags & this->m_blocks[uVar6].queueFlags) != 0) {
-        if ((param_2 == uVar4) && (uVar2 == uVar5)) {
+      if ((info->queueFlags & this->m_blocks[uVar6].queueFlags) != 0) {
+        if ((size == uVar4) && (uVar2 == uVar5)) {
           if (uVar6 != 0xffffffff) {
             truncate_store<unsigned_short,unsigned_int>
-                      ((ushort *)param_4,this->m_blocks[uVar6].offset);
-            truncate_store<unsigned_short,unsigned_int>((ushort *)&param_4->field_0x2,param_2);
-            param_4->heapIndex = *(ushort *)((longlong)&this->_padding_ + 4);
-            this->m_heapUsed = this->m_heapUsed + param_2;
+                      ((ushort *)outAlloc,this->m_blocks[uVar6].offset);
+            truncate_store<unsigned_short,unsigned_int>((ushort *)&outAlloc->field_0x2,size);
+            outAlloc->heapIndex = *(ushort *)((longlong)&this->_padding_ + 4);
+            this->m_heapUsed = this->m_heapUsed + size;
             *local_48 = this->m_blocks[uVar6].nextBlockIndex;
             this->m_blocks[uVar6].offset = 0xffffffff;
             this->m_blocks[uVar6].size = 0xffffffff;
@@ -1517,21 +1528,21 @@ R_TG_HeapAllocatorExplicitFree::Allocate
           }
           break;
         }
-        if (param_2 <= uVar7) {
+        if (size <= uVar7) {
           if (uVar6 != 0xffffffff) {
             uVar2 = this->m_blocks[uVar6].offset;
-            uVar4 = AlignUp<unsigned_int>(uVar2,uVar8);
+            uVar4 = AlignUp<unsigned_int>(uVar2,align);
             uVar5 = uVar4 - uVar2;
-            truncate_store<unsigned_short,unsigned_int>((ushort *)param_4,uVar4);
-            truncate_store<unsigned_short,unsigned_int>((ushort *)&param_4->field_0x2,param_2);
-            param_4->heapIndex = *(ushort *)((longlong)&this->_padding_ + 4);
-            this->m_heapUsed = this->m_heapUsed + param_2;
-            if (param_2 != uVar7) {
-              this->m_blocks[uVar6].offset = this->m_blocks[uVar6].offset + uVar5 + param_2;
+            truncate_store<unsigned_short,unsigned_int>((ushort *)outAlloc,uVar4);
+            truncate_store<unsigned_short,unsigned_int>((ushort *)&outAlloc->field_0x2,size);
+            outAlloc->heapIndex = *(ushort *)((longlong)&this->_padding_ + 4);
+            this->m_heapUsed = this->m_heapUsed + size;
+            if (size != uVar7) {
+              this->m_blocks[uVar6].offset = this->m_blocks[uVar6].offset + uVar5 + size;
               puVar1 = &this->m_blocks[uVar6].size;
-              *puVar1 = *puVar1 - (uVar5 + param_2);
+              *puVar1 = *puVar1 - (uVar5 + size);
               if (uVar5 != 0) {
-                AddFreeBlock(this,param_1,uVar2,uVar5);
+                AddFreeBlock(this,info,uVar2,uVar5);
               }
               return true;
             }
@@ -1549,10 +1560,10 @@ R_TG_HeapAllocatorExplicitFree::Allocate
         uVar2 = this->m_blocks[uVar6].offset;
         if (uVar4 + uVar2 == this->m_heapTop) {
           if (uVar6 != 0xffffffff) {
-            uVar7 = AlignUp<unsigned_int>(uVar2,uVar8);
-            uVar4 = uVar7 + param_2;
+            uVar7 = AlignUp<unsigned_int>(uVar2,align);
+            uVar4 = uVar7 + size;
             if (uVar4 <= (uint)this->_padding_) {
-              SetupAlloc(this,uVar7,param_2,param_4);
+              SetupAlloc(this,uVar7,size,outAlloc);
               uVar5 = *(uint *)((longlong)&this->_padding_ + 4);
               this->m_heapTop = uVar4;
               if (uVar4 < uVar5) {
@@ -1582,16 +1593,16 @@ R_TG_HeapAllocatorExplicitFree::Allocate
     } while (uVar6 != 0xffffffff);
   }
   uVar2 = this->m_heapTop;
-  uVar4 = AlignUp<unsigned_int>(uVar2,(ulonglong)param_3);
-  uVar6 = uVar4 + param_2;
+  uVar4 = AlignUp<unsigned_int>(uVar2,(ulonglong)blockAlign);
+  uVar6 = uVar4 + size;
   if ((uint)this->_padding_ < uVar6) {
     bVar3 = false;
   }
   else {
     if (uVar4 - uVar2 != 0) {
-      AddFreeBlock(this,param_1,uVar2,uVar4 - uVar2);
+      AddFreeBlock(this,info,uVar2,uVar4 - uVar2);
     }
-    SetupAlloc(this,uVar4,param_2,param_4);
+    SetupAlloc(this,uVar4,size,outAlloc);
     uVar2 = *(uint *)((longlong)&this->_padding_ + 4);
     this->m_heapTop = uVar6;
     if (uVar6 < uVar2) {
@@ -1622,9 +1633,10 @@ R_TG_HeapAllocatorExplicitFree::Allocate
 
 void __cdecl
 R_TG_Barrier_BuildForTask
-          (Compiler *param_1,R_TG_TaskInfo *param_2,uint param_3,GfxTaskGraph *param_4,
-          Permutation *param_5,GfxTaskInfoPacked *param_6,uint param_7,AttachmentInfo *param_8,
-          uint param_9,uint *param_10,uint param_11,uint *param_12)
+          (Compiler *compiler,R_TG_TaskInfo *tasks,uint conditionDisable,GfxTaskGraph *taskGraph,
+          Permutation *permutation,GfxTaskInfoPacked *taskInfo,uint taskSharedIndex,
+          AttachmentInfo *pAttachmentInfo,uint attachmentCount,uint *resourceAccessIndices,
+          uint taskPackedIndex,uint *resourceCompressionMasks)
 
 {
   ushort *puVar1;
@@ -1645,7 +1657,7 @@ R_TG_Barrier_BuildForTask
   uint local_48 [2];
   longlong local_40;
   
-  if (0x7fff < param_4->taskBarrierCount + 0x40) {
+  if (0x7fff < taskGraph->taskBarrierCount + 0x40) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_compile_barriers.cpp.h"
                        ,0x218,ASSERT_TYPE_ASSERT,
@@ -1654,27 +1666,27 @@ R_TG_Barrier_BuildForTask
   uVar9 = 0;
   local_58 = 0;
   local_res20 = 0xffff;
-  local_50 = param_4->taskBarriers + param_4->taskBarrierCount;
-  bVar2 = param_4->allowSplitBarriers;
-  param_6->taskDependencyAsyncPrevIndex = 0xffff;
-  param_6->taskDependencyAsyncNextIndex = 0xffff;
-  param_6->taskDependencyPrevIndex = 0xffff;
-  param_6->taskDependencyNextIndex = 0xffff;
+  local_50 = taskGraph->taskBarriers + taskGraph->taskBarrierCount;
+  bVar2 = taskGraph->allowSplitBarriers;
+  taskInfo->taskDependencyAsyncPrevIndex = 0xffff;
+  taskInfo->taskDependencyAsyncNextIndex = 0xffff;
+  taskInfo->taskDependencyPrevIndex = 0xffff;
+  taskInfo->taskDependencyNextIndex = 0xffff;
   local_54 = -(uint)(bVar2 != false) & D3D12_RESOURCE_BARRIER_FLAG_END_ONLY;
-  if (param_4->allowAliasedAllocs != false) {
-    uVar7 = (ulonglong)param_7;
-    bVar2 = param_4->asyncCompute;
+  if (taskGraph->allowAliasedAllocs != false) {
+    uVar7 = (ulonglong)taskSharedIndex;
+    bVar2 = taskGraph->asyncCompute;
     local_48[0] = 0;
     local_48[1] = 0;
-    bVar6 = param_2->aliasCounts[uVar7];
-    uVar3 = param_2->aliasOffsets[uVar7];
-    local_40 = (longlong)param_4->allocs + uVar7 * 0x28 + -0xc;
+    bVar6 = tasks->aliasCounts[uVar7];
+    uVar3 = tasks->aliasOffsets[uVar7];
+    local_40 = (longlong)taskGraph->allocs + uVar7 * 0x28 + -0xc;
     uVar4 = *(uint *)(local_40 + 0x18622c);
     uVar10 = uVar9;
     if (bVar6 != 0) {
       do {
-        uVar8 = param_10[param_2->aliasIndices[uVar10 + uVar3]];
-        uVar5 = param_4->taskShared[param_4->tasksPacked[uVar8].taskIndex].queueIndex;
+        uVar8 = resourceAccessIndices[tasks->aliasIndices[uVar10 + uVar3]];
+        uVar5 = taskGraph->taskShared[taskGraph->tasksPacked[uVar8].taskIndex].queueIndex;
         if (uVar8 < local_48[uVar5]) {
           uVar8 = local_48[uVar5];
         }
@@ -1685,9 +1697,9 @@ R_TG_Barrier_BuildForTask
     puVar11 = local_48;
     do {
       uVar10 = *puVar11;
-      if (((uVar10 != 0) && (uVar9 == uVar4)) && (param_2->lastAliasBarrier[uVar4] <= uVar10)) {
-        local_res20 = param_4->tasksPacked[uVar10].taskIndex;
-        if (param_4->taskShared[local_res20].queueIndex != uVar4) {
+      if (((uVar10 != 0) && (uVar9 == uVar4)) && (tasks->lastAliasBarrier[uVar4] <= uVar10)) {
+        local_res20 = taskGraph->tasksPacked[uVar10].taskIndex;
+        if (taskGraph->taskShared[local_res20].queueIndex != uVar4) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_compile_barriers.cpp.h"
                              ,0x206,ASSERT_TYPE_ASSERT,
@@ -1695,7 +1707,7 @@ R_TG_Barrier_BuildForTask
                              ,"%s");
         }
         if (*(int *)(local_40 + 0x186244) == 0) {
-          param_2->lastAliasBarrier[uVar4] = param_11;
+          tasks->lastAliasBarrier[uVar4] = taskPackedIndex;
         }
       }
       uVar9 = uVar9 + 1;
@@ -1703,77 +1715,80 @@ R_TG_Barrier_BuildForTask
     } while (uVar9 < (bVar2 != false) + 1);
   }
   R_TG_Barrier_BuildTransitions
-            (param_1,param_4,param_7,param_8,param_9,param_12,param_3,eAttachmentState_Prev,
-             eAttachmentState_Current,local_54,local_50,&local_58,&param_6->taskDependencyPrevIndex,
-             &param_6->taskDependencyAsyncPrevIndex);
+            (compiler,taskGraph,taskSharedIndex,pAttachmentInfo,attachmentCount,
+             resourceCompressionMasks,conditionDisable,eAttachmentState_Prev,
+             eAttachmentState_Current,local_54,local_50,&local_58,&taskInfo->taskDependencyPrevIndex
+             ,&taskInfo->taskDependencyAsyncPrevIndex);
   uVar9 = local_58;
-  if ((param_4->allowSplitBarriers != false) || (param_4->asyncCompute != false)) {
+  if ((taskGraph->allowSplitBarriers != false) || (taskGraph->asyncCompute != false)) {
     R_TG_Barrier_BuildTransitions
-              (param_1,param_4,param_7,param_8,param_9,param_12,param_3,eAttachmentState_Current,
+              (compiler,taskGraph,taskSharedIndex,pAttachmentInfo,attachmentCount,
+               resourceCompressionMasks,conditionDisable,eAttachmentState_Current,
                eAttachmentState_Next,D3D12_RESOURCE_BARRIER_FLAG_BEGIN_ONLY,local_50,&local_58,
-               &param_6->taskDependencyNextIndex,&param_6->taskDependencyAsyncNextIndex);
+               &taskInfo->taskDependencyNextIndex,&taskInfo->taskDependencyAsyncNextIndex);
   }
   uVar4 = local_58;
-  puVar1 = &param_6->taskDependencyAsyncPrevIndex;
-  if (param_4->asyncCompute != false) {
-    if ((*puVar1 == 0xffff) && (param_2->asyncIndexPrev[param_7] != 0xffff)) {
-      *puVar1 = param_2->asyncIndexPrev[param_7];
+  puVar1 = &taskInfo->taskDependencyAsyncPrevIndex;
+  if (taskGraph->asyncCompute != false) {
+    if ((*puVar1 == 0xffff) && (tasks->asyncIndexPrev[taskSharedIndex] != 0xffff)) {
+      *puVar1 = tasks->asyncIndexPrev[taskSharedIndex];
     }
-    if ((param_6->taskDependencyAsyncNextIndex == 0xffff) &&
-       (param_2->asyncIndexNext[param_7] != 0xffff)) {
-      param_6->taskDependencyAsyncNextIndex = param_2->asyncIndexNext[param_7];
+    if ((taskInfo->taskDependencyAsyncNextIndex == 0xffff) &&
+       (tasks->asyncIndexNext[taskSharedIndex] != 0xffff)) {
+      taskInfo->taskDependencyAsyncNextIndex = tasks->asyncIndexNext[taskSharedIndex];
     }
   }
-  if (param_6->taskIndex == *puVar1) {
+  if (taskInfo->taskIndex == *puVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_compile_barriers.cpp.h"
                        ,0x238,ASSERT_TYPE_ASSERT,
                        "(taskInfo.taskIndex != taskInfo.taskDependencyAsyncPrevIndex)","%s");
   }
-  if (param_6->taskIndex == param_6->taskDependencyAsyncNextIndex) {
+  if (taskInfo->taskIndex == taskInfo->taskDependencyAsyncNextIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_compile_barriers.cpp.h"
                        ,0x239,ASSERT_TYPE_ASSERT,
                        "(taskInfo.taskIndex != taskInfo.taskDependencyAsyncNextIndex)","%s");
   }
-  if (param_6->taskIndex != param_6->taskDependencyPrevIndex) {
-    if (param_6->taskIndex == param_6->taskDependencyNextIndex) {
+  if (taskInfo->taskIndex != taskInfo->taskDependencyPrevIndex) {
+    if (taskInfo->taskIndex == taskInfo->taskDependencyNextIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_compile_barriers.cpp.h"
                          ,0x23b,ASSERT_TYPE_ASSERT,
                          "(taskInfo.taskIndex != taskInfo.taskDependencyNextIndex)","%s");
     }
     if (local_58 < 0x40) {
-      param_6->taskDependencyAliasing = local_res20;
-      truncate_store<unsigned_short,unsigned_int>(&param_6->barrierOffset,param_4->taskBarrierCount)
-      ;
-      truncate_store<unsigned_char,unsigned_int>(&param_6->barrierEndOffset,uVar9);
-      truncate_store<unsigned_char,unsigned_int>(&param_6->barrierCount,uVar4);
-      if (param_6->barrierCount == '\0') {
-        bVar6 = param_6->barrierBatchCount;
+      taskInfo->taskDependencyAliasing = local_res20;
+      truncate_store<unsigned_short,unsigned_int>
+                (&taskInfo->barrierOffset,taskGraph->taskBarrierCount);
+      truncate_store<unsigned_char,unsigned_int>(&taskInfo->barrierEndOffset,uVar9);
+      truncate_store<unsigned_char,unsigned_int>(&taskInfo->barrierCount,uVar4);
+      if (taskInfo->barrierCount == '\0') {
+        bVar6 = taskInfo->barrierBatchCount;
       }
       else {
-        param_6->barrierBatchCount = '\x01';
+        taskInfo->barrierBatchCount = '\x01';
         bVar6 = 1;
       }
       if (local_res20 != 0xffff) {
-        param_5->barrierAliasingCount = param_5->barrierAliasingCount + 1;
+        permutation->barrierAliasingCount = permutation->barrierAliasingCount + 1;
         bVar6 = 1;
-        param_6->barrierBatchCount = '\x01';
+        taskInfo->barrierBatchCount = '\x01';
       }
-      param_5->barrierBatchCount = param_5->barrierBatchCount + (uint)bVar6;
-      uVar3 = param_6->taskDependencyAsyncPrevIndex;
+      permutation->barrierBatchCount = permutation->barrierBatchCount + (uint)bVar6;
+      uVar3 = taskInfo->taskDependencyAsyncPrevIndex;
       if (uVar3 != 0xffff) {
-        uVar9 = param_2->lastQueueSync[param_4->taskShared[param_7].queueIndex];
+        uVar9 = tasks->lastQueueSync[taskGraph->taskShared[taskSharedIndex].queueIndex];
         if ((int)uVar9 < (int)(uint)uVar3) {
           uVar9 = (uint)uVar3;
         }
-        param_2->lastQueueSync[param_4->taskShared[param_7].queueIndex] = uVar9;
+        tasks->lastQueueSync[taskGraph->taskShared[taskSharedIndex].queueIndex] = uVar9;
       }
-      param_4->taskBarrierCount = param_4->taskBarrierCount + uVar4;
+      taskGraph->taskBarrierCount = taskGraph->taskBarrierCount + uVar4;
       uVar9 = R_TG_Barrier_BuildDecompressions
-                        (param_4,local_50,param_4->taskShared[param_7].queueIndex,param_6,param_12);
-      param_5->barrierDecompressCount = param_5->barrierDecompressCount + uVar9;
+                        (taskGraph,local_50,taskGraph->taskShared[taskSharedIndex].queueIndex,
+                         taskInfo,resourceCompressionMasks);
+      permutation->barrierDecompressCount = permutation->barrierDecompressCount + uVar9;
       return;
     }
                     /* WARNING: Subroutine does not return */
@@ -1805,8 +1820,8 @@ R_TG_Barrier_BuildForTask
 
 void __cdecl
 R_TG_Barrier_GetResourceAliasBits
-          (GfxTaskGraph *param_1,uint *param_2,uint param_3,uint *param_4,uint param_5,uint param_6,
-          R_TG_TaskInfo *param_7)
+          (GfxTaskGraph *taskGraph,uint *newResourceIndices,uint newResourceCount,
+          uint *freeResourceIndices,uint freeResourceCount,uint taskIndex,R_TG_TaskInfo *tasks)
 
 {
   R_TG_ResourceAlloc *pRVar1;
@@ -1827,33 +1842,33 @@ R_TG_Barrier_GetResourceAliasBits
   ulonglong uVar16;
   uint local_res18;
   
-  uVar7 = param_7->aliasCount;
-  param_7->aliasOffsets[param_6] = uVar7;
-  if (param_3 != 0) {
-    uVar14 = (ulonglong)param_3;
+  uVar7 = tasks->aliasCount;
+  tasks->aliasOffsets[taskIndex] = uVar7;
+  if (newResourceCount != 0) {
+    uVar14 = (ulonglong)newResourceCount;
     do {
-      uVar11 = *param_2;
-      if (param_5 != 0) {
-        uVar10 = (ulonglong)param_5;
-        puVar8 = param_4;
+      uVar11 = *newResourceIndices;
+      if (freeResourceCount != 0) {
+        uVar10 = (ulonglong)freeResourceCount;
+        puVar8 = freeResourceIndices;
         do {
           uVar3 = *puVar8;
-          if ((param_1->resources[uVar11].isSmall != false) ||
-             (param_1->resources[uVar3].isSmall != false)) {
+          if ((taskGraph->resources[uVar11].isSmall != false) ||
+             (taskGraph->resources[uVar3].isSmall != false)) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_compile_barriers.cpp.h"
                                ,0x275,ASSERT_TYPE_ASSERT,"(!res0.isSmall && !res1.isSmall)","%s");
           }
           uVar9 = 0;
           local_res18 = 0;
-          if (param_1->resources[uVar11].allocCount != 0) {
+          if (taskGraph->resources[uVar11].allocCount != 0) {
             do {
               uVar16 = 0;
-              if (param_1->resources[uVar3].allocCount != 0) {
-                pRVar1 = param_1->resources[uVar11].alloc + uVar9;
+              if (taskGraph->resources[uVar3].allocCount != 0) {
+                pRVar1 = taskGraph->resources[uVar11].alloc + uVar9;
                 do {
                   uVar15 = pRVar1->allocCount;
-                  pRVar2 = param_1->resources[uVar3].alloc + uVar16;
+                  pRVar2 = taskGraph->resources[uVar3].alloc + uVar16;
                   uVar9 = 0;
                   if (uVar15 != 0) {
                     pRVar5 = pRVar1->pAllocs;
@@ -1870,22 +1885,22 @@ R_TG_Barrier_GetResourceAliasBits
                              (*(ushort *)(pRVar5 + uVar9) <
                               (ushort)(*(short *)&pRVar6[uVar13].field_0x2 +
                                       *(ushort *)(pRVar6 + uVar13)))) {
-                            if (0xfff < param_7->aliasCount) {
+                            if (0xfff < tasks->aliasCount) {
                     /* WARNING: Subroutine does not return */
                               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_compile_barriers.cpp.h"
                                                  ,0x280,ASSERT_TYPE_ASSERT,
                                                  "(tasks.aliasCount < tasks.aliasIndicesLimit)","%s"
                                                 );
                             }
-                            uVar7 = param_7->aliasCount;
-                            param_7->aliasCount = uVar7 + 1;
+                            uVar7 = tasks->aliasCount;
+                            tasks->aliasCount = uVar7 + 1;
                             if (0xffff < uVar3) {
                     /* WARNING: Subroutine does not return */
                               CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h"
                                                  ,0x181,ASSERT_TYPE_ASSERT,"",
                                                  "%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
                             }
-                            param_7->aliasIndices[uVar7] = (ushort)uVar3;
+                            tasks->aliasIndices[uVar7] = (ushort)uVar3;
                             goto LAB_142133cfc;
                           }
                           uVar12 = (int)uVar13 + 1;
@@ -1899,25 +1914,25 @@ R_TG_Barrier_GetResourceAliasBits
 LAB_142133cfc:
                   uVar15 = (int)uVar16 + 1;
                   uVar16 = (ulonglong)uVar15;
-                } while (uVar15 < param_1->resources[uVar3].allocCount);
+                } while (uVar15 < taskGraph->resources[uVar3].allocCount);
                 uVar9 = (ulonglong)local_res18;
               }
               local_res18 = (int)uVar9 + 1;
               uVar9 = (ulonglong)local_res18;
-            } while (local_res18 < param_1->resources[uVar11].allocCount);
+            } while (local_res18 < taskGraph->resources[uVar11].allocCount);
           }
           puVar8 = puVar8 + 1;
           uVar10 = uVar10 - 1;
         } while (uVar10 != 0);
       }
-      param_2 = param_2 + 1;
+      newResourceIndices = newResourceIndices + 1;
       uVar14 = uVar14 - 1;
     } while (uVar14 != 0);
-    uVar7 = param_7->aliasOffsets[param_6];
+    uVar7 = tasks->aliasOffsets[taskIndex];
   }
-  uVar11 = (uint)param_7->aliasCount - (uint)uVar7;
+  uVar11 = (uint)tasks->aliasCount - (uint)uVar7;
   if ((-1 < (int)uVar11) && (uVar11 < 0x100)) {
-    param_7->aliasCounts[param_6] = (uchar)uVar11;
+    tasks->aliasCounts[taskIndex] = (uchar)uVar11;
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -1930,8 +1945,8 @@ LAB_142133cfc:
 
 bool __thiscall
 R_TG_HeapAllocatorExplicitFree::AllocateTiled
-          (R_TG_HeapAllocatorExplicitFree *this,R_TG_AllocInfo *param_1,uint *param_2,uint param_3,
-          R_TG_Alloc *param_4,uint *param_5)
+          (R_TG_HeapAllocatorExplicitFree *this,R_TG_AllocInfo *info,uint *inOutSize,
+          uint outAllocLimit,R_TG_Alloc *pOutAlloc,uint *outAllocCount)
 
 {
   uint uVar1;
@@ -1941,36 +1956,36 @@ R_TG_HeapAllocatorExplicitFree::AllocateTiled
   uint uVar5;
   uint *puVar6;
   
-  uVar1 = *param_5;
+  uVar1 = *outAllocCount;
   if ((*(char *)((longlong)&this->_padding_ + 7) == '\0') &&
-     ((uint)this->_padding_ < this->m_heapUsed + *param_2)) {
+     ((uint)this->_padding_ < this->m_heapUsed + *inOutSize)) {
 LAB_142131037:
     bVar3 = false;
   }
   else {
-    uVar5 = *param_2;
+    uVar5 = *inOutSize;
     if (uVar5 != 0) {
       puVar6 = &this->m_freeBlockIndex;
       uVar4 = *puVar6;
       if (uVar4 != 0xffffffff) {
         do {
-          if ((param_1->queueFlags & this->m_blocks[uVar4].queueFlags) == 0) {
+          if ((info->queueFlags & this->m_blocks[uVar4].queueFlags) == 0) {
             puVar6 = &this->m_blocks[uVar4].nextBlockIndex;
             uVar4 = this->m_blocks[uVar4].nextBlockIndex;
           }
           else {
             uVar5 = this->m_blocks[uVar4].size;
             uVar2 = this->m_blocks[uVar4].offset;
-            if (*param_2 < uVar5) {
-              SetupAlloc(this,uVar2,*param_2,param_4,param_5);
-              this->m_blocks[uVar4].offset = this->m_blocks[uVar4].offset + *param_2;
+            if (*inOutSize < uVar5) {
+              SetupAlloc(this,uVar2,*inOutSize,pOutAlloc,outAllocCount);
+              this->m_blocks[uVar4].offset = this->m_blocks[uVar4].offset + *inOutSize;
               puVar6 = &this->m_blocks[uVar4].size;
-              *puVar6 = *puVar6 - *param_2;
-              *param_2 = 0;
+              *puVar6 = *puVar6 - *inOutSize;
+              *inOutSize = 0;
               goto LAB_142131092;
             }
-            SetupAlloc(this,uVar2,uVar5,param_4,param_5);
-            *param_2 = *param_2 - this->m_blocks[uVar4].size;
+            SetupAlloc(this,uVar2,uVar5,pOutAlloc,outAllocCount);
+            *inOutSize = *inOutSize - this->m_blocks[uVar4].size;
             *puVar6 = this->m_blocks[uVar4].nextBlockIndex;
             uVar5 = this->m_blocks[uVar4].nextBlockIndex;
             this->m_blocks[uVar4].offset = 0xffffffff;
@@ -1978,15 +1993,15 @@ LAB_142131037:
             this->m_blocks[uVar4].nextBlockIndex = this->m_unusedBlockIndex;
             this->m_unusedBlockIndex = uVar4;
             uVar4 = uVar5;
-            if (*param_2 == 0) goto LAB_142131092;
+            if (*inOutSize == 0) goto LAB_142131092;
           }
         } while (uVar4 != 0xffffffff);
-        uVar5 = *param_2;
+        uVar5 = *inOutSize;
       }
       uVar4 = this->m_heapTop;
       uVar2 = (uint)this->_padding_;
       if (uVar4 == uVar2) {
-        if ((*(char *)((longlong)&this->_padding_ + 7) == '\0') || (*param_5 <= uVar1))
+        if ((*(char *)((longlong)&this->_padding_ + 7) == '\0') || (*outAllocCount <= uVar1))
         goto LAB_142131037;
       }
       else {
@@ -1994,8 +2009,8 @@ LAB_142131037:
           if (*(char *)((longlong)&this->_padding_ + 7) == '\0') goto LAB_142131037;
           uVar5 = uVar2 - uVar4;
         }
-        SetupAlloc(this,uVar4,uVar5,param_4,param_5);
-        *param_2 = *param_2 - uVar5;
+        SetupAlloc(this,uVar4,uVar5,pOutAlloc,outAllocCount);
+        *inOutSize = *inOutSize - uVar5;
         uVar1 = *(uint *)((longlong)&this->_padding_ + 4);
         this->m_heapTop = this->m_heapTop + uVar5;
         uVar5 = this->m_heapTop;
@@ -2016,7 +2031,7 @@ LAB_142131092:
 
 void __thiscall
 R_TG_HeapAllocatorExplicitFree::Free
-          (R_TG_HeapAllocatorExplicitFree *this,R_TG_AllocInfo *param_1,R_TG_Alloc *param_2)
+          (R_TG_HeapAllocatorExplicitFree *this,R_TG_AllocInfo *info,R_TG_Alloc *alloc)
 
 {
   uint uVar1;
@@ -2043,24 +2058,24 @@ R_TG_HeapAllocatorExplicitFree::Free
   uVar2 = *puVar3;
   if (uVar2 != 0xffffffff) {
     do {
-      if ((uint)*(ushort *)param_2 < this->m_blocks[uVar2].offset) break;
+      if ((uint)*(ushort *)alloc < this->m_blocks[uVar2].offset) break;
       puVar3 = &this->m_blocks[uVar2].nextBlockIndex;
       uVar2 = this->m_blocks[uVar2].nextBlockIndex;
     } while (uVar2 != 0xffffffff);
   }
-  this->m_blocks[uVar4].offset = (uint)*(ushort *)param_2;
-  this->m_blocks[uVar4].size = (uint)*(ushort *)&param_2->field_0x2;
+  this->m_blocks[uVar4].offset = (uint)*(ushort *)alloc;
+  this->m_blocks[uVar4].size = (uint)*(ushort *)&alloc->field_0x2;
   this->m_blocks[uVar4].nextBlockIndex = uVar2;
-  this->m_blocks[uVar4].taskIndex = param_1->taskIndex;
-  this->m_blocks[uVar4].queueFlags = param_1->queueFlags;
+  this->m_blocks[uVar4].taskIndex = info->taskIndex;
+  this->m_blocks[uVar4].queueFlags = info->queueFlags;
   *puVar3 = (uint)uVar4;
-  uVar1 = (uint)*(ushort *)&param_2->field_0x2 + (uint)*(ushort *)param_2;
+  uVar1 = (uint)*(ushort *)&alloc->field_0x2 + (uint)*(ushort *)alloc;
   uVar2 = this->m_heapTop;
   if (this->m_heapTop < uVar1) {
     uVar2 = uVar1;
   }
   this->m_heapTop = uVar2;
-  this->m_heapUsed = this->m_heapUsed - (uint)*(ushort *)&param_2->field_0x2;
+  this->m_heapUsed = this->m_heapUsed - (uint)*(ushort *)&alloc->field_0x2;
   CoalesceFreeBlocks(this);
   return;
 }
@@ -2084,7 +2099,7 @@ R_TG_HeapAllocatorExplicitFree::Free
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl R_TG_Barrier_Merge(GfxTaskGraph *param_1,Permutation *param_2)
+void __cdecl R_TG_Barrier_Merge(GfxTaskGraph *taskGraph,Permutation *permutation)
 
 {
   R_TG_Attachment *pRVar1;
@@ -2115,7 +2130,7 @@ void __cdecl R_TG_Barrier_Merge(GfxTaskGraph *param_1,Permutation *param_2)
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_5a8;
   iVar16 = 0;
-  uVar14 = param_2->taskBegin;
+  uVar14 = permutation->taskBegin;
   local_560 = 0;
   uVar11 = '\0';
   bVar17 = false;
@@ -2123,62 +2138,62 @@ void __cdecl R_TG_Barrier_Merge(GfxTaskGraph *param_1,Permutation *param_2)
   local_558 = 0;
   iVar15 = 0;
   local_55c = 0;
-  memset(local_548,0,(ulonglong)param_1->resourceCount << 2);
+  memset(local_548,0,(ulonglong)taskGraph->resourceCount << 2);
   uVar13 = (ulonglong)uVar14;
   iVar10 = 0;
   local_564 = uVar14;
   bVar5 = false;
-  if (uVar14 < param_2->taskEnd) {
+  if (uVar14 < permutation->taskEnd) {
     do {
       uVar12 = 0;
-      uVar3 = param_1->tasksPacked[uVar14].taskIndex;
+      uVar3 = taskGraph->tasksPacked[uVar14].taskIndex;
       iVar15 = iVar16;
-      if (param_1->taskShared[uVar3].queueIndex == 0) {
-        uVar6 = (ulonglong)param_1->tasksPacked[uVar14].barrierOffset;
-        uVar4 = param_1->tasksPacked[uVar14].taskDependencyAliasing;
-        uVar8 = param_1->taskShared[uVar3].renderTimeConditionFlag;
-        param_1->tasksPacked[uVar14].barrierBatchCount = '\0';
+      if (taskGraph->taskShared[uVar3].queueIndex == 0) {
+        uVar6 = (ulonglong)taskGraph->tasksPacked[uVar14].barrierOffset;
+        uVar4 = taskGraph->tasksPacked[uVar14].taskDependencyAliasing;
+        uVar8 = taskGraph->taskShared[uVar3].renderTimeConditionFlag;
+        taskGraph->tasksPacked[uVar14].barrierBatchCount = '\0';
         if (((uVar8 != local_558) || (uVar4 != 0xffff)) ||
-           (param_1->tasksPacked[uVar14].taskDependencyAsyncPrevIndex != 0xffff)) {
+           (taskGraph->tasksPacked[uVar14].taskDependencyAsyncPrevIndex != 0xffff)) {
           iVar16 = iVar16 + 1;
           local_560 = local_560 + (uint)bVar17;
-          param_1->tasksPacked[uVar13].barrierBatchCount = local_568;
-          local_558 = param_1->taskShared[param_1->tasksPacked[uVar14].taskIndex].
+          taskGraph->tasksPacked[uVar13].barrierBatchCount = local_568;
+          local_558 = taskGraph->taskShared[taskGraph->tasksPacked[uVar14].taskIndex].
                       renderTimeConditionFlag;
-          memset(local_548,0,(ulonglong)param_1->resourceCount << 2);
-          bVar17 = param_1->tasksPacked[uVar14].taskDependencyAliasing != 0xffff;
+          memset(local_548,0,(ulonglong)taskGraph->resourceCount << 2);
+          bVar17 = taskGraph->tasksPacked[uVar14].taskDependencyAliasing != 0xffff;
           local_568 = '\0';
           local_564 = uVar14;
           local_55c = iVar16;
         }
         uVar13 = uVar12;
-        if (param_1->tasksPacked[uVar14].barrierEndOffset != '\0') {
+        if (taskGraph->tasksPacked[uVar14].barrierEndOffset != '\0') {
           do {
-            RVar2 = param_1->taskBarriers[uVar6 + uVar13].type;
+            RVar2 = taskGraph->taskBarriers[uVar6 + uVar13].type;
             if (RVar2 == R_TG_BarrierType_Color) {
-              uVar8 = (uint)param_1->taskBarriers[uVar6 + uVar13].index +
-                      (uint)param_1->tasksPacked[uVar14].attachmentCount;
+              uVar8 = (uint)taskGraph->taskBarriers[uVar6 + uVar13].index +
+                      (uint)taskGraph->tasksPacked[uVar14].attachmentCount;
             }
             else if (RVar2 == R_TG_BarrierType_Depth) {
-              uVar8 = (param_1->tasksPacked[uVar14].rtCount - 1) +
-                      (uint)param_1->tasksPacked[uVar14].attachmentCount;
+              uVar8 = (taskGraph->tasksPacked[uVar14].rtCount - 1) +
+                      (uint)taskGraph->tasksPacked[uVar14].attachmentCount;
             }
             else {
-              uVar8 = (uint)param_1->taskBarriers[uVar6 + uVar13].index;
+              uVar8 = (uint)taskGraph->taskBarriers[uVar6 + uVar13].index;
             }
-            uVar8 = uVar8 + param_1->tasksPacked[uVar14].handleOffset;
-            pRVar1 = param_1->taskAttachments + uVar8;
+            uVar8 = uVar8 + taskGraph->tasksPacked[uVar14].handleOffset;
+            pRVar1 = taskGraph->taskAttachments + uVar8;
             uVar3 = pRVar1->resourceIndex;
-            if ((param_1->taskAttachments[uVar8].flags & R_TG_AttachmentFlag_Array) ==
+            if ((taskGraph->taskAttachments[uVar8].flags & R_TG_AttachmentFlag_Array) ==
                 R_TG_AttachmentFlag_None) {
-              uVar8 = param_1->taskBarriers[uVar6 + uVar13].subresource;
+              uVar8 = taskGraph->taskBarriers[uVar6 + uVar13].subresource;
               bVar7 = (byte)uVar8;
               if (uVar8 != 0xffffffff) goto LAB_14213456c;
               uVar8 = 0xffffffff;
             }
             else {
               bVar7 = (byte)(((uint)pRVar1->pingPongIndex + (uint)pRVar1->temporalIndex) %
-                            param_1->resources[uVar3].desc.count);
+                            taskGraph->resources[uVar3].desc.count);
 LAB_14213456c:
               uVar8 = 1 << (bVar7 & 0x1f);
             }
@@ -2189,27 +2204,27 @@ LAB_14213456c:
             else {
               iVar16 = iVar16 + 1;
               local_560 = local_560 + (uint)bVar17;
-              param_1->tasksPacked[local_564].barrierBatchCount = local_568;
-              local_558 = param_1->taskShared[param_1->tasksPacked[uVar14].taskIndex].
+              taskGraph->tasksPacked[local_564].barrierBatchCount = local_568;
+              local_558 = taskGraph->taskShared[taskGraph->tasksPacked[uVar14].taskIndex].
                           renderTimeConditionFlag;
-              memset(local_548,0,(ulonglong)param_1->resourceCount << 2);
+              memset(local_548,0,(ulonglong)taskGraph->resourceCount << 2);
               local_568 = '\0';
-              bVar17 = param_1->tasksPacked[uVar14].taskDependencyAliasing != 0xffff;
+              bVar17 = taskGraph->tasksPacked[uVar14].taskDependencyAliasing != 0xffff;
               uVar13 = uVar12;
               local_564 = uVar14;
             }
             local_55c = iVar16;
-          } while ((uint)uVar13 < (uint)param_1->tasksPacked[uVar14].barrierEndOffset);
+          } while ((uint)uVar13 < (uint)taskGraph->tasksPacked[uVar14].barrierEndOffset);
         }
         bVar17 = (bool)(bVar17 | uVar4 != 0xffff);
-        uVar8 = (uint)param_1->tasksPacked[uVar14].rtCount +
-                (uint)param_1->tasksPacked[uVar14].attachmentCount;
+        uVar8 = (uint)taskGraph->tasksPacked[uVar14].rtCount +
+                (uint)taskGraph->tasksPacked[uVar14].attachmentCount;
         iVar15 = local_55c;
         if (uVar8 != 0) {
           do {
-            uVar9 = (uint)param_1->tasksPacked[uVar14].handleOffset + (int)uVar12;
-            pRVar1 = param_1->taskAttachments + uVar9;
-            uVar3 = param_1->taskAttachments[uVar9].resourceIndex;
+            uVar9 = (uint)taskGraph->tasksPacked[uVar14].handleOffset + (int)uVar12;
+            pRVar1 = taskGraph->taskAttachments + uVar9;
+            uVar3 = taskGraph->taskAttachments[uVar9].resourceIndex;
             if (uVar3 != 0xffff) {
               if (0x13f < uVar3) {
                     /* WARNING: Subroutine does not return */
@@ -2234,7 +2249,7 @@ LAB_14213456c:
               }
               else {
                 bVar7 = (byte)(((uint)pRVar1->pingPongIndex + (uint)pRVar1->temporalIndex) %
-                              param_1->resources[pRVar1->resourceIndex].desc.count);
+                              taskGraph->resources[pRVar1->resourceIndex].desc.count);
 LAB_14213472d:
                 uVar9 = 1 << (bVar7 & 0x1f);
               }
@@ -2257,11 +2272,11 @@ LAB_14213472d:
       iVar16 = iVar15;
       local_568 = uVar11;
       bVar5 = bVar17;
-    } while (uVar14 < param_2->taskEnd);
+    } while (uVar14 < permutation->taskEnd);
   }
-  param_1->tasksPacked[uVar13].barrierBatchCount = uVar11;
-  param_2->barrierBatchCount = iVar15 + 1;
-  param_2->barrierAliasingCount = iVar10 + (uint)bVar5;
+  taskGraph->tasksPacked[uVar13].barrierBatchCount = uVar11;
+  permutation->barrierBatchCount = iVar15 + 1;
+  permutation->barrierAliasingCount = iVar10 + (uint)bVar5;
   return;
 }
 
@@ -2332,15 +2347,15 @@ R_TG_HeapAllocatorExplicitFree::CoalesceFreeBlocks(R_TG_HeapAllocatorExplicitFre
 
 void __thiscall
 R_TG_HeapAllocatorExplicitFree::SyncFreeBlocks
-          (R_TG_HeapAllocatorExplicitFree *this,R_TG_AllocInfo *param_1)
+          (R_TG_HeapAllocatorExplicitFree *this,R_TG_AllocInfo *info)
 
 {
   uint uVar1;
   
   for (uVar1 = this->m_freeBlockIndex; uVar1 != 0xffffffff;
       uVar1 = this->m_blocks[uVar1].nextBlockIndex) {
-    if ((this->m_blocks[uVar1].taskIndex <= param_1->taskIndex) &&
-       (this->m_blocks[uVar1].queueFlags == param_1->queueFlags)) {
+    if ((this->m_blocks[uVar1].taskIndex <= info->taskIndex) &&
+       (this->m_blocks[uVar1].queueFlags == info->queueFlags)) {
       this->m_blocks[uVar1].taskIndex = 0xffffffff;
       this->m_blocks[uVar1].queueFlags = 0xff;
     }
@@ -2370,7 +2385,7 @@ R_TG_HeapAllocatorExplicitFree::SyncFreeBlocks
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "R_RT_Flags": Some values do not have unique names */
 
-void __cdecl R_TG_CreateResources(GfxTaskGraph *param_1)
+void __cdecl R_TG_CreateResources(GfxTaskGraph *taskGraph)
 
 {
   GfxTaskResource *pGVar1;
@@ -2396,20 +2411,20 @@ void __cdecl R_TG_CreateResources(GfxTaskGraph *param_1)
   R_RT_BufferHandle *pRVar21;
   char *pcVar22;
   R_RT_ArrayHandle *pRVar23;
-  GfxDataFormat GVar24;
-  uint uVar25;
-  ushort *puVar26;
-  ulonglong uVar27;
-  uint uVar28;
-  R_RT_TiledPlacement *pRVar29;
-  vec4_t *pvVar30;
-  int iVar31;
-  uint uVar32;
-  ulonglong uVar33;
-  Size *pSVar34;
-  GfxTexture_u_0 *pGVar35;
+  GfxDataFormat format;
+  uint uVar24;
+  ushort *puVar25;
+  ulonglong uVar26;
+  uint uVar27;
+  R_RT_TiledPlacement *pRVar28;
+  vec4_t *pvVar29;
+  int iVar30;
+  uint uVar31;
+  ulonglong uVar32;
+  Size *pSVar33;
+  GfxTexture_u_0 *pGVar34;
   undefined4 unaff_XMM6_Da;
-  float fVar36;
+  float fVar35;
   undefined4 unaff_XMM6_Db;
   undefined1 auStackY_12a8 [32];
   R_RT_TiledPlacement *local_1200;
@@ -2437,132 +2452,133 @@ void __cdecl R_TG_CreateResources(GfxTaskGraph *param_1)
   undefined4 uStack_34;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_12a8;
-  local_1188 = param_1;
+  local_1188 = taskGraph;
   PMem_BeginAlloc("tg_buffer_counters",PMEM_STACK_GAME);
   local_11e8 = 0;
-  if (param_1->resourceCount != 0) {
+  if (taskGraph->resourceCount != 0) {
     local_38 = unaff_XMM6_Da;
     uStack_34 = unaff_XMM6_Db;
     do {
-      pGVar1 = param_1->resources + local_11e8;
-      if ((param_1->resources[local_11e8].handle[0].m_surfaceID == 0) &&
+      pGVar1 = taskGraph->resources + local_11e8;
+      if ((taskGraph->resources[local_11e8].handle[0].m_surfaceID == 0) &&
          ((pGVar1->desc).pResource != &g_R_TG_NullHandle)) {
         uVar2 = (pGVar1->desc).count;
         if ((pGVar1->allocCount == 1) && (1 < uVar2)) {
-          uVar25 = pGVar1->allocSize / uVar2;
+          uVar24 = pGVar1->allocSize / uVar2;
           bVar10 = true;
         }
         else {
           bVar10 = false;
-          uVar25 = 0;
+          uVar24 = 0;
         }
         if ((pGVar1->desc).pDynamicSizes == (Size *)0x0) {
-          uVar32 = 1;
+          uVar31 = 1;
         }
         else {
-          uVar32 = param_1->dynamicResolutionCount;
+          uVar31 = taskGraph->dynamicResolutionCount;
         }
-        pGVar1->handleUniqueCount = uVar32;
+        pGVar1->handleUniqueCount = uVar31;
         if ((pGVar1->desc).type != eResourceType_Custom) {
-          uVar33 = 0;
+          uVar32 = 0;
           local_11f0 = 0;
-          uVar28 = uVar2;
+          uVar27 = uVar2;
           if (uVar2 != 0) {
             do {
               local_1200 = (R_RT_TiledPlacement *)0x0;
               local_11f8 = (GfxTexture_u_0 *)0x0;
               if (pGVar1->isSmall == false) {
                 if (pGVar1->isTiled == false) {
-                  uVar27 = uVar33;
+                  uVar26 = uVar32;
                   if (bVar10) {
-                    uVar27 = 0;
+                    uVar26 = 0;
                   }
-                  pRVar6 = pGVar1->alloc[uVar27].pAllocs;
-                  uVar27 = (ulonglong)pRVar6->heapIndex;
-                  uVar32 = ((int)uVar33 * uVar25 + (uint)*(ushort *)pRVar6) * 0x10000;
+                  pRVar6 = pGVar1->alloc[uVar26].pAllocs;
+                  uVar26 = (ulonglong)pRVar6->heapIndex;
+                  uVar31 = ((int)uVar32 * uVar24 + (uint)*(ushort *)pRVar6) * 0x10000;
                   pRVar15 = &local_1118;
                   goto LAB_1421357fc;
                 }
-                if (pGVar1->allocCount != uVar28) {
+                if (pGVar1->allocCount != uVar27) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_compile.cpp"
                                      ,0x38e,ASSERT_TYPE_ASSERT,"(res.allocCount == res.desc.count)",
                                      "%s");
                 }
-                if (0x14 < pGVar1->alloc[uVar33].allocCount) {
+                if (0x14 < pGVar1->alloc[uVar32].allocCount) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_compile.cpp"
                                      ,0x302,ASSERT_TYPE_ASSERT,
                                      "(alloc.allocCount <= g_R_RT_tiledPlacementRangesMax)","%s");
                 }
-                if (param_1->heapCount != 0) {
-                  memcpy(&local_10d8,param_1->heaps,(ulonglong)param_1->heapCount * 2);
+                if (taskGraph->heapCount != 0) {
+                  memcpy(&local_10d8,taskGraph->heaps,(ulonglong)taskGraph->heapCount * 2);
                 }
                 truncate_store<unsigned_short,unsigned_int>
-                          (&local_10d8.tiledRangeCount,pGVar1->alloc[uVar33].allocCount);
-                uVar32 = pGVar1->alloc[uVar33].allocCount;
-                uVar27 = (ulonglong)uVar32;
-                if (uVar32 != 0) {
-                  pRVar6 = pGVar1->alloc[uVar33].pAllocs;
-                  puVar26 = &pRVar6->heapIndex;
+                          (&local_10d8.tiledRangeCount,pGVar1->alloc[uVar32].allocCount);
+                uVar31 = pGVar1->alloc[uVar32].allocCount;
+                uVar26 = (ulonglong)uVar31;
+                if (uVar31 != 0) {
+                  pRVar6 = pGVar1->alloc[uVar32].pAllocs;
+                  puVar25 = &pRVar6->heapIndex;
                   do {
                     *(undefined2 *)
-                     ((longlong)&local_10d8 + (4 - (longlong)pRVar6) + (longlong)puVar26) =
-                         *(undefined2 *)(puVar26 + -2);
-                    *(ushort *)((longlong)&local_10d8 + (6 - (longlong)pRVar6) + (longlong)puVar26)
-                         = puVar26[-1];
-                    *(ushort *)((longlong)&local_10d8 + (8 - (longlong)pRVar6) + (longlong)puVar26)
-                         = *puVar26;
-                    puVar26 = puVar26 + 3;
-                    uVar27 = uVar27 - 1;
-                  } while (uVar27 != 0);
+                     ((longlong)&local_10d8 + (4 - (longlong)pRVar6) + (longlong)puVar25) =
+                         *(undefined2 *)(puVar25 + -2);
+                    *(ushort *)((longlong)&local_10d8 + (6 - (longlong)pRVar6) + (longlong)puVar25)
+                         = puVar25[-1];
+                    *(ushort *)((longlong)&local_10d8 + (8 - (longlong)pRVar6) + (longlong)puVar25)
+                         = *puVar25;
+                    puVar25 = puVar25 + 3;
+                    uVar26 = uVar26 - 1;
+                  } while (uVar26 != 0);
                 }
                 local_1200 = &local_10d8;
               }
               else {
                 pRVar15 = &local_1128;
-                uVar32 = (uint)*(ushort *)&param_1->smallAlloc * 0x10000 +
-                         (uint)*(ushort *)pGVar1->alloc[0].pAllocs + (int)uVar33 * uVar25;
-                uVar27 = (ulonglong)param_1->smallAllocHeapIndex;
+                uVar31 = (uint)*(ushort *)&taskGraph->smallAlloc * 0x10000 +
+                         (uint)*(ushort *)pGVar1->alloc[0].pAllocs + (int)uVar32 * uVar24;
+                uVar26 = (ulonglong)taskGraph->smallAllocHeapIndex;
 LAB_1421357fc:
                 pRVar15 = R_RT_GetHeapPlacement
-                                    (pRVar15,(R_RT_HeapHandle)param_1->heaps[uVar27].m_heapID,uVar32
-                                    );
+                                    (pRVar15,(R_RT_HeapHandle)taskGraph->heaps[uVar26].m_heapID,
+                                     uVar31);
                 local_11f8 = &local_1178;
                 local_1178 = (GfxTexture_u_0)pRVar15->texture;
                 GStack_1170 = (GfxImagePixels)pRVar15->pixels;
               }
-              uVar27 = 0;
+              uVar26 = 0;
               local_11d8 = 0;
-              uVar32 = 0;
-              pRVar29 = local_1200;
-              pGVar35 = local_11f8;
+              uVar31 = 0;
+              pRVar28 = local_1200;
+              pGVar34 = local_11f8;
               if (pGVar1->handleUniqueCount != 0) {
                 do {
-                  iVar31 = (int)uVar27;
-                  if (iVar31 == 0) {
-                    pSVar34 = &(pGVar1->desc).size;
+                  iVar30 = (int)uVar26;
+                  if (iVar30 == 0) {
+                    pSVar33 = &(pGVar1->desc).size;
                   }
                   else {
-                    pSVar34 = (pGVar1->desc).pDynamicSizes + (iVar31 - 1);
+                    pSVar33 = (pGVar1->desc).pDynamicSizes + (iVar30 - 1);
                   }
                   if (uVar2 < 2) {
                     pGVar16 = pGVar1;
-                    if (iVar31 != 0) {
+                    if (iVar30 != 0) {
                       pGVar16 = (GfxTaskResource *)
-                                WriteBufferV(param_1->names,0x20000,&param_1->namesUsed,"%s_step_%u"
-                                            );
+                                WriteBufferV(taskGraph->names,0x20000,&taskGraph->namesUsed,
+                                             "%s_step_%u");
                     }
                   }
                   else {
                     pGVar16 = (GfxTaskResource *)
-                              WriteBufferV(param_1->names,0x20000,&param_1->namesUsed,"%s_%u_%u");
+                              WriteBufferV(taskGraph->names,0x20000,&taskGraph->namesUsed,"%s_%u_%u"
+                                          );
                   }
-                  if ((pGVar1->isTiled != false) && (iVar31 == 1)) {
-                    local_1148._0_8_ = *(undefined8 *)(aRStack_1048 + uVar33);
-                    local_1148.m_tracking._0_8_ = *(undefined8 *)&aRStack_1048[uVar33].m_tracking;
-                    local_1148.m_tracking.m_name = aRStack_1048[uVar33].m_tracking.m_name;
-                    local_1148.m_tracking.m_location = aRStack_1048[uVar33].m_tracking.m_location;
+                  if ((pGVar1->isTiled != false) && (iVar30 == 1)) {
+                    local_1148._0_8_ = *(undefined8 *)(aRStack_1048 + uVar32);
+                    local_1148.m_tracking._0_8_ = *(undefined8 *)&aRStack_1048[uVar32].m_tracking;
+                    local_1148.m_tracking.m_name = aRStack_1048[uVar32].m_tracking.m_name;
+                    local_1148.m_tracking.m_location = aRStack_1048[uVar32].m_tracking.m_location;
                     pRVar17 = R_RT_Handle::GetSurface(&local_1148);
                     if ((pRVar17->m_rtFlagsInternal & R_RT_FlagInternal_Buffer) ==
                         R_RT_FlagInternal_None) {
@@ -2584,22 +2600,22 @@ LAB_1421357fc:
                                          "%s");
                     }
                     GStack_1170 = (pRVar17->m_image).m_base.pixels;
-                    pGVar35 = &local_1178;
-                    pRVar29 = (R_RT_TiledPlacement *)0x0;
+                    pGVar34 = &local_1178;
+                    pRVar28 = (R_RT_TiledPlacement *)0x0;
                     local_1178.basemap = local_1158.basemap;
                     local_1200 = (R_RT_TiledPlacement *)0x0;
-                    local_11f8 = pGVar35;
+                    local_11f8 = pGVar34;
                     GStack_1150 = GStack_1170;
                   }
                   eVar3 = (pGVar1->desc).type;
                   if ((eVar3 == eResourceType_ColorTarget) || (eVar3 == eResourceType_Texture)) {
                     pvVar8 = (vec4_t *)(pGVar1->desc).pClear;
-                    pvVar30 = &colorBlackBlank;
+                    pvVar29 = &colorBlackBlank;
                     if (pvVar8 != (vec4_t *)0x0) {
-                      pvVar30 = pvVar8;
+                      pvVar29 = pvVar8;
                     }
                     RVar4 = (pGVar1->desc).displayFlags;
-                    local_1168 = (uVar33 + uVar27 * 8) * 0x20;
+                    local_1168 = (uVar32 + uVar26 * 8) * 0x20;
                     if ((RVar4 & (R_RT_Flag_MaskBufferOnly|R_RT_Flag_MaskDepthOnly)) !=
                         R_RT_Flag_MaskBaseOnly) {
                     /* WARNING: Subroutine does not return */
@@ -2608,14 +2624,14 @@ LAB_1421357fc:
                                          "(!( rtFlags & ( R_RT_Flag_MaskDepthOnly | R_RT_Flag_MaskBufferOnly ) ))"
                                          ,"%s");
                     }
-                    pRVar20 = R_RT_CreateInternal(&local_1108,pSVar34->v[0],pSVar34->v[1],
+                    pRVar20 = R_RT_CreateInternal(&local_1108,pSVar33->v[0],pSVar33->v[1],
                                                   (pGVar1->allocDim).v[0],(pGVar1->allocDim).v[1],
                                                   (pGVar1->desc).depth,(pGVar1->desc).arraySize,
                                                   (pGVar1->desc).levels,
                                                   *(GfxPixelFormat *)
                                                    (&g_R_RT_renderTargetFmts +
                                                    (ulonglong)(byte)(pGVar1->desc).textureFormat * 4
-                                                   ),RVar4,R_RT_FlagInternal_MaskLifetime,pvVar30,
+                                                   ),RVar4,R_RT_FlagInternal_MaskLifetime,pvVar29,
                                                   pGVar1->initialState,pGVar16->name,0,
                                                   (R_RT_Placement *)local_11f8,local_1200,
                                                   (R_RT_DisplayContext *)0x0,
@@ -2663,20 +2679,20 @@ LAB_142135fee:
                          local_11a8._8_8_;
                     *(char **)((longlong)&aRStack_1048[0].m_tracking.m_name + lVar19) = pcVar22;
                     *(char **)((longlong)&aRStack_1048[0].m_tracking.m_location + lVar19) = pcVar9;
-                    pRVar29 = local_1200;
-                    pGVar35 = local_11f8;
+                    pRVar28 = local_1200;
+                    pGVar34 = local_11f8;
                   }
                   else {
                     if (eVar3 == eResourceType_DepthTarget) {
                       pfVar7 = (pGVar1->desc).pClear;
                       if (pfVar7 == (float *)0x0) {
-                        fVar36 = 0.0;
+                        fVar35 = 0.0;
                       }
                       else {
-                        fVar36 = *pfVar7;
+                        fVar35 = *pfVar7;
                       }
                       RVar4 = (pGVar1->desc).displayFlags;
-                      lVar19 = (uVar33 + uVar27 * 8) * 0x20;
+                      lVar19 = (uVar32 + uVar26 * 8) * 0x20;
                       if ((RVar4 & (R_RT_Flag_MaskBufferOnly|R_RT_Flag_FastClear)) !=
                           R_RT_Flag_MaskBaseOnly) {
                     /* WARNING: Subroutine does not return */
@@ -2685,8 +2701,8 @@ LAB_142135fee:
                                            "(!( rtFlags & ( R_RT_Flag_MaskColorOnly | R_RT_Flag_MaskBufferOnly ) ))"
                                            ,"%s");
                       }
-                      local_10e8.v[0] = fVar36;
-                      pRVar20 = R_RT_CreateInternal(&local_1108,pSVar34->v[0],pSVar34->v[1],
+                      local_10e8.v[0] = fVar35;
+                      pRVar20 = R_RT_CreateInternal(&local_1108,pSVar33->v[0],pSVar33->v[1],
                                                     (pGVar1->allocDim).v[0],(pGVar1->allocDim).v[1],
                                                     1,(pGVar1->desc).arraySize,(pGVar1->desc).levels
                                                     ,*(GfxPixelFormat *)
@@ -2734,19 +2750,19 @@ LAB_142135fee:
                       }
                       goto LAB_142135fee;
                     }
-                    lVar19 = uVar33 + uVar27 * 8;
+                    lVar19 = uVar32 + uVar26 * 8;
                     if (eVar3 == eResourceType_Buffer) {
                       RVar4 = (pGVar1->desc).displayFlags;
                       if ((RVar4 & (R_RT_Flag_BufferConst|R_RT_Flag_BufferStructured)) ==
                           R_RT_Flag_MaskBaseOnly) {
-                        uVar32 = (pGVar1->desc).textureFormat;
-                        if (uVar32 == 0) {
-                          uVar28 = pSVar34->v[0];
-                          uVar14 = pSVar34->v[1];
-                          GVar24 = GFX_DATA_FORMAT_R32_UINT;
+                        uVar31 = (pGVar1->desc).textureFormat;
+                        if (uVar31 == 0) {
+                          uVar27 = pSVar33->v[0];
+                          uVar14 = pSVar33->v[1];
+                          format = GFX_DATA_FORMAT_R32_UINT;
                           uVar5 = (pGVar1->desc).depth;
-                          uVar32 = Buffers_GetElementSizeForDataFormat(GFX_DATA_FORMAT_R32_UINT);
-                          uVar28 = (uVar28 * uVar14 * uVar5) / uVar32;
+                          uVar31 = Buffers_GetElementSizeForDataFormat(GFX_DATA_FORMAT_R32_UINT);
+                          uVar27 = (uVar27 * uVar14 * uVar5) / uVar31;
                           uVar14 = Buffers_GetElementSizeForDataFormat(GFX_DATA_FORMAT_R32_UINT);
                           if (uVar14 != 4) {
                     /* WARNING: Subroutine does not return */
@@ -2757,12 +2773,12 @@ LAB_142135fee:
                           }
                         }
                         else {
-                          GVar24 = g_R_RT_bufferFmts[uVar32 & 0xff];
-                          uVar32 = Buffers_GetElementSizeForDataFormat(GVar24);
-                          uVar28 = pSVar34->v[0] * pSVar34->v[1] * (pGVar1->desc).depth;
+                          format = g_R_RT_bufferFmts[uVar31 & 0xff];
+                          uVar31 = Buffers_GetElementSizeForDataFormat(format);
+                          uVar27 = pSVar33->v[0] * pSVar33->v[1] * (pGVar1->desc).depth;
                         }
                         pRVar21 = R_RT_CreateBufferInternal
-                                            ((R_RT_BufferHandle *)&local_1108,uVar32,uVar28,GVar24,
+                                            ((R_RT_BufferHandle *)&local_1108,uVar31,uVar27,format,
                                              (pGVar1->desc).displayFlags,
                                              R_RT_FlagInternal_MaskLifetime,pGVar1->initialState,
                                              pGVar16->name,0,(R_RT_Placement *)local_11f8,local_1200
@@ -2780,16 +2796,16 @@ LAB_142135fee:
                         *(undefined4 *)&aRStack_1048[lVar19].m_tracking.field_0x4 = uVar13;
                         aRStack_1048[lVar19].m_tracking.m_name = pcVar22;
                         aRStack_1048[lVar19].m_tracking.m_location = pcVar9;
-                        pRVar29 = local_1200;
-                        pGVar35 = local_11f8;
+                        pRVar28 = local_1200;
+                        pGVar34 = local_11f8;
                       }
                       else {
                         pRVar21 = R_RT_CreateBufferInternal
                                             ((R_RT_BufferHandle *)&local_1108,(pGVar1->desc).depth,
-                                             pSVar34->v[0] * pSVar34->v[1],GFX_DATA_FORMAT_R32_UINT,
+                                             pSVar33->v[0] * pSVar33->v[1],GFX_DATA_FORMAT_R32_UINT,
                                              RVar4,R_RT_FlagInternal_MaskLifetime,
                                              pGVar1->initialState,pGVar16->name,0,
-                                             (R_RT_Placement *)pGVar35,pRVar29,
+                                             (R_RT_Placement *)pGVar34,pRVar28,
                                              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_compile.cpp(960)"
                                             );
                         uVar11 = *(undefined6 *)&pRVar21->field_0x2;
@@ -2815,40 +2831,41 @@ LAB_142135fee:
                       aRStack_1048[lVar19].m_tracking.m_location = (char *)0x0;
                     }
                   }
-                  uVar32 = pGVar1->handleUniqueCount;
+                  uVar31 = pGVar1->handleUniqueCount;
                   local_11d8 = local_11d8 + 1;
-                  uVar27 = (ulonglong)local_11d8;
-                  param_1 = local_1188;
-                } while (local_11d8 < uVar32);
-                uVar33 = (ulonglong)local_11f0;
+                  uVar26 = (ulonglong)local_11d8;
+                  taskGraph = local_1188;
+                } while (local_11d8 < uVar31);
+                uVar32 = (ulonglong)local_11f0;
               }
-              uVar28 = (pGVar1->desc).count;
-              local_11f0 = (int)uVar33 + 1;
-              uVar33 = (ulonglong)local_11f0;
-            } while (local_11f0 < uVar28);
+              uVar27 = (pGVar1->desc).count;
+              local_11f0 = (int)uVar32 + 1;
+              uVar32 = (ulonglong)local_11f0;
+            } while (local_11f0 < uVar27);
           }
-          uVar33 = 0;
-          uVar25 = 0;
-          if (uVar32 != 0) {
+          uVar32 = 0;
+          uVar24 = 0;
+          if (uVar31 != 0) {
             do {
               if (uVar2 < 2) {
-                uVar11 = *(undefined6 *)&aRStack_1048[uVar33 * 8].field_0x2;
-                uVar25 = aRStack_1048[uVar33 * 8].m_tracking.m_allocCounter;
-                uVar12 = *(undefined4 *)&aRStack_1048[uVar33 * 8].m_tracking.field_0x4;
-                pcVar22 = aRStack_1048[uVar33 * 8].m_tracking.m_name;
-                pcVar9 = aRStack_1048[uVar33 * 8].m_tracking.m_location;
-                pRVar20 = pGVar1->handle + uVar33;
-                pRVar20->m_surfaceID = aRStack_1048[uVar33 * 8].m_surfaceID;
+                uVar11 = *(undefined6 *)&aRStack_1048[uVar32 * 8].field_0x2;
+                uVar24 = aRStack_1048[uVar32 * 8].m_tracking.m_allocCounter;
+                uVar12 = *(undefined4 *)&aRStack_1048[uVar32 * 8].m_tracking.field_0x4;
+                pcVar22 = aRStack_1048[uVar32 * 8].m_tracking.m_name;
+                pcVar9 = aRStack_1048[uVar32 * 8].m_tracking.m_location;
+                pRVar20 = pGVar1->handle + uVar32;
+                pRVar20->m_surfaceID = aRStack_1048[uVar32 * 8].m_surfaceID;
                 *(undefined6 *)&pRVar20->field_0x2 = uVar11;
-                (pRVar20->m_tracking).m_allocCounter = uVar25;
+                (pRVar20->m_tracking).m_allocCounter = uVar24;
                 *(undefined4 *)&(pRVar20->m_tracking).field_0x4 = uVar12;
                 (pRVar20->m_tracking).m_name = pcVar22;
                 (pRVar20->m_tracking).m_location = pcVar9;
               }
               else {
-                pcVar22 = WriteBufferV(param_1->names,0x20000,&param_1->namesUsed,"%s_array_%u");
+                pcVar22 = WriteBufferV(taskGraph->names,0x20000,&taskGraph->namesUsed,"%s_array_%u")
+                ;
                 pRVar23 = R_RT_CreateArrayInternal
-                                    ((R_RT_ArrayHandle *)&local_1108,aRStack_1048 + uVar33 * 8,
+                                    ((R_RT_ArrayHandle *)&local_1108,aRStack_1048 + uVar32 * 8,
                                      (pGVar1->desc).count,R_RT_Lifetime_Permanent,pcVar22,
                                      "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_compile.cpp(1000)"
                                     );
@@ -2857,7 +2874,7 @@ LAB_142135fee:
                 uVar13 = *(undefined4 *)&pRVar23->field_0xc;
                 pcVar22 = *(char **)&pRVar23->field_0x10;
                 pcVar9 = *(char **)&pRVar23->field_0x18;
-                pRVar20 = pGVar1->handle + uVar33;
+                pRVar20 = pGVar1->handle + uVar32;
                 pRVar20->m_surfaceID = *(undefined2 *)&pRVar23->field_0x0;
                 *(undefined6 *)&pRVar20->field_0x2 = uVar11;
                 (pRVar20->m_tracking).m_allocCounter = uVar12;
@@ -2865,14 +2882,14 @@ LAB_142135fee:
                 (pRVar20->m_tracking).m_name = pcVar22;
                 (pRVar20->m_tracking).m_location = pcVar9;
               }
-              uVar25 = pGVar1->handleUniqueCount;
-              uVar32 = (int)uVar33 + 1;
-              uVar33 = (ulonglong)uVar32;
-            } while (uVar32 < uVar25);
+              uVar24 = pGVar1->handleUniqueCount;
+              uVar31 = (int)uVar32 + 1;
+              uVar32 = (ulonglong)uVar31;
+            } while (uVar31 < uVar24);
           }
-          if (uVar25 < 0x10) {
-            uVar33 = (ulonglong)(0x10 - uVar25);
-            pRVar20 = pGVar1->handle + uVar25;
+          if (uVar24 < 0x10) {
+            uVar32 = (ulonglong)(0x10 - uVar24);
+            pRVar20 = pGVar1->handle + uVar24;
             do {
               uVar11 = *(undefined6 *)&pGVar1->handle[0].field_0x2;
               uVar2 = pGVar1->handle[0].m_tracking.m_allocCounter;
@@ -2885,9 +2902,9 @@ LAB_142135fee:
               *(undefined4 *)&(pRVar20->m_tracking).field_0x4 = uVar12;
               (pRVar20->m_tracking).m_name = pcVar22;
               (pRVar20->m_tracking).m_location = pcVar9;
-              uVar33 = uVar33 - 1;
+              uVar32 = uVar32 - 1;
               pRVar20 = pRVar20 + 1;
-            } while (uVar33 != 0);
+            } while (uVar32 != 0);
           }
           goto LAB_142136150;
         }
@@ -2897,7 +2914,7 @@ LAB_142136150:
         (pGVar1->desc).pDynamicSizes = (Size *)0x0;
       }
       local_11e8 = local_11e8 + 1;
-    } while (local_11e8 < param_1->resourceCount);
+    } while (local_11e8 < taskGraph->resourceCount);
   }
   PMem_EndAlloc("tg_buffer_counters",PMEM_STACK_GAME);
   return;
@@ -2907,30 +2924,31 @@ LAB_142136150:
 // 142138E50  R_TG_SetupHeapFull  (gfx_d3d/r_taskgraph_compile_heap.cpp.h:795)
 
 void __cdecl
-R_TG_SetupHeapFull(char *param_1,uint param_2,uint param_3,uint param_4,bool param_5,bool param_6,
-                  R_RT_HeapFlags param_7,R_TG_HeapAllocatorExplicitFree *param_8,uint *param_9)
+R_TG_SetupHeapFull(char *name,uint limit,uint maxUsage,uint flags,bool allowAliasedAlloc,
+                  bool allowPartialAlloc,R_RT_HeapFlags rtFlags,
+                  R_TG_HeapAllocatorExplicitFree *heaps,uint *heapCount)
 
 {
   uint uVar1;
   
-  param_8[*param_9]._padding_ = (longlong)param_1;
-  *(R_RT_HeapFlags *)&param_8[*param_9]._padding_ = param_7;
+  heaps[*heapCount]._padding_ = (longlong)name;
+  *(R_RT_HeapFlags *)&heaps[*heapCount]._padding_ = rtFlags;
   truncate_store<unsigned_short,unsigned_int>
-            ((ushort *)((longlong)&param_8[*param_9]._padding_ + 4),*param_9);
-  *(uint *)&param_8[*param_9]._padding_ = param_2;
-  *(uint *)((longlong)&param_8[*param_9]._padding_ + 4) = param_3;
-  *(uint *)((longlong)&param_8[*param_9]._padding_ + 4) = param_4;
-  *(undefined4 *)&param_8[*param_9]._padding_ = 0;
-  *(bool *)((longlong)&param_8[*param_9]._padding_ + 6) = param_5;
-  *(bool *)((longlong)&param_8[*param_9]._padding_ + 7) = param_6;
-  uVar1 = *param_9;
-  param_8[uVar1].m_blockCount = 0;
-  param_8[uVar1].m_freeBlockIndex = 0xffffffff;
-  param_8[uVar1].m_unusedBlockIndex = 0xffffffff;
-  param_8[uVar1].m_heapTop = 0;
-  param_8[uVar1].m_heapUsed = 0;
-  memset(param_8[uVar1].m_blocks,0,0x1400);
-  *param_9 = *param_9 + 1;
+            ((ushort *)((longlong)&heaps[*heapCount]._padding_ + 4),*heapCount);
+  *(uint *)&heaps[*heapCount]._padding_ = limit;
+  *(uint *)((longlong)&heaps[*heapCount]._padding_ + 4) = maxUsage;
+  *(uint *)((longlong)&heaps[*heapCount]._padding_ + 4) = flags;
+  *(undefined4 *)&heaps[*heapCount]._padding_ = 0;
+  *(bool *)((longlong)&heaps[*heapCount]._padding_ + 6) = allowAliasedAlloc;
+  *(bool *)((longlong)&heaps[*heapCount]._padding_ + 7) = allowPartialAlloc;
+  uVar1 = *heapCount;
+  heaps[uVar1].m_blockCount = 0;
+  heaps[uVar1].m_freeBlockIndex = 0xffffffff;
+  heaps[uVar1].m_unusedBlockIndex = 0xffffffff;
+  heaps[uVar1].m_heapTop = 0;
+  heaps[uVar1].m_heapUsed = 0;
+  memset(heaps[uVar1].m_blocks,0,0x1400);
+  *heapCount = *heapCount + 1;
   return;
 }
 
@@ -2953,110 +2971,113 @@ R_TG_SetupHeapFull(char *param_1,uint param_2,uint param_3,uint param_4,bool par
 /* WARNING: Enum "R_RT_Flags": Some values do not have unique names */
 
 void __cdecl
-R_TG_AddAttachment(GfxTaskGraph *param_1,bitset<320,0,unsigned___int64> *param_2,
-                  AttachmentInfo *param_3,R_TG_AttachmentFlags param_4,Permutation *param_5)
+R_TG_AddAttachment(GfxTaskGraph *taskGraph,bitset<320,0,unsigned___int64> *pingPongBits,
+                  AttachmentInfo *attachmentInfo,R_TG_AttachmentFlags flags,Permutation *permutation
+                  )
 
 {
-  R_TG_Attachment *pRVar1;
-  uchar uVar2;
+  R_TG_Attachment *outValue;
+  uchar uVar1;
+  uint uVar2;
   uint uVar3;
-  uint uVar4;
+  bool bVar4;
   bool bVar5;
   bool bVar6;
-  bool bVar7;
-  R_RT_Surface *pRVar8;
+  R_RT_Surface *pRVar7;
   
-  if (param_1->resourceCount <= param_3->resourceIndex) {
+  if (taskGraph->resourceCount <= attachmentInfo->resourceIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_compile.cpp",
                        0x41c,ASSERT_TYPE_ASSERT,
                        "(attachmentInfo.resourceIndex < taskGraph.resourceCount)","%s");
   }
-  uVar3 = param_3->resourceIndex;
-  bVar6 = R_RT_Handle::IsValid(param_1->resources[uVar3].handle);
-  if (bVar6) {
-    pRVar8 = R_RT_Handle::GetSurface(param_1->resources[uVar3].handle);
-    if ((pRVar8->m_rtFlagsInternal >> 6 & 1) == 0) goto LAB_142131916;
-    bVar6 = true;
+  uVar2 = attachmentInfo->resourceIndex;
+  bVar5 = R_RT_Handle::IsValid(taskGraph->resources[uVar2].handle);
+  if (bVar5) {
+    pRVar7 = R_RT_Handle::GetSurface(taskGraph->resources[uVar2].handle);
+    if ((pRVar7->m_rtFlagsInternal >> 6 & 1) == 0) goto LAB_142131916;
+    bVar5 = true;
   }
   else {
 LAB_142131916:
-    bVar6 = false;
+    bVar5 = false;
   }
-  bVar7 = R_RT_Handle::IsValid(param_1->resources[uVar3].handle);
-  if (bVar7) {
-    pRVar8 = R_RT_Handle::GetSurface(param_1->resources[uVar3].handle);
-    if ((pRVar8->m_rtFlagsInternal >> 2 & 1) != 0) {
-      bVar7 = true;
+  bVar6 = R_RT_Handle::IsValid(taskGraph->resources[uVar2].handle);
+  if (bVar6) {
+    pRVar7 = R_RT_Handle::GetSurface(taskGraph->resources[uVar2].handle);
+    if ((pRVar7->m_rtFlagsInternal >> 2 & 1) != 0) {
+      bVar6 = true;
       goto LAB_142131946;
     }
   }
-  bVar7 = false;
+  bVar6 = false;
 LAB_142131946:
-  uVar4 = param_1->resources[uVar3].desc.resourceFlags;
-  if (((uVar4 >> 0xc & 1) == 0) || (!bVar7)) {
-    bVar5 = false;
+  uVar3 = taskGraph->resources[uVar2].desc.resourceFlags;
+  if (((uVar3 >> 0xc & 1) == 0) || (!bVar6)) {
+    bVar4 = false;
   }
   else {
-    bVar5 = true;
+    bVar4 = true;
   }
-  if (((uVar4 >> 0xd & 1) == 0) || (!bVar7)) {
-    bVar7 = false;
+  if (((uVar3 >> 0xd & 1) == 0) || (!bVar6)) {
+    bVar6 = false;
   }
   else {
-    bVar7 = true;
+    bVar6 = true;
   }
-  if (0xb4ff < param_1->taskAttachmentCount) {
+  if (0xb4ff < taskGraph->taskAttachmentCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_compile.cpp",
                        0x423,ASSERT_TYPE_ASSERT,
                        "(taskGraph.taskAttachmentCount < taskGraph.taskAttachmentLimit)",
                        "%s\n\ttaskAttachmentLimit can be safely increased");
   }
-  pRVar1 = param_1->taskAttachments + param_1->taskAttachmentCount;
-  truncate_store<unsigned_short,unsigned_int>(&pRVar1->resourceIndex,param_3->resourceIndex);
-  uVar2 = param_3->state[0].subresourceIndex;
-  pRVar1->flags = param_4;
-  pRVar1->subresourceIndex = uVar2;
-  if (bVar7) {
-    uVar4 = param_3->resourceIndex;
-    if ((param_3->flags & 0x10) == 0) {
-      if (0x13f < uVar4) {
+  outValue = taskGraph->taskAttachments + taskGraph->taskAttachmentCount;
+  truncate_store<unsigned_short,unsigned_int>
+            (&outValue->resourceIndex,attachmentInfo->resourceIndex);
+  uVar1 = attachmentInfo->state[0].subresourceIndex;
+  outValue->flags = flags;
+  outValue->subresourceIndex = uVar1;
+  if (bVar6) {
+    uVar3 = attachmentInfo->resourceIndex;
+    if ((attachmentInfo->flags & 0x10) == 0) {
+      if (0x13f < uVar3) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\bitset\\bitset.h",0xee,
                            ASSERT_TYPE_ASSERT,"( pos < num_bits )","%s");
       }
-      bVar7 = (param_2->m_data[uVar4 >> 6] & 0x8000000000000000U >> ((byte)uVar4 & 0x3f)) != 0;
+      bVar6 = (pingPongBits->m_data[uVar3 >> 6] & 0x8000000000000000U >> ((byte)uVar3 & 0x3f)) != 0;
     }
     else {
-      if (0x13f < uVar4) {
+      if (0x13f < uVar3) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\bitset\\bitset.h",0xee,
                            ASSERT_TYPE_ASSERT,"( pos < num_bits )","%s");
       }
-      bVar7 = (param_2->m_data[uVar4 >> 6] & 0x8000000000000000U >> ((byte)uVar4 & 0x3f)) == 0;
+      bVar6 = (pingPongBits->m_data[uVar3 >> 6] & 0x8000000000000000U >> ((byte)uVar3 & 0x3f)) == 0;
     }
-    truncate_store<unsigned_char,unsigned_int>(&pRVar1->pingPongIndex,(uint)bVar7);
-    pRVar1->flags = pRVar1->flags | R_TG_AttachmentFlag_PingPong;
+    truncate_store<unsigned_char,unsigned_int>(&outValue->pingPongIndex,(uint)bVar6);
+    outValue->flags = outValue->flags | R_TG_AttachmentFlag_PingPong;
   }
-  if (bVar5) {
-    uVar4 = param_1->resources[uVar3].temporalIndex;
-    pRVar1->temporalIndex = param_3->temporalIndex;
-    pRVar1->flags = pRVar1->flags | R_TG_AttachmentFlag_Temporal;
-    if (param_1->temporalResourceCount <= param_1->resources[uVar3].temporalIndex) {
+  if (bVar4) {
+    uVar3 = taskGraph->resources[uVar2].temporalIndex;
+    outValue->temporalIndex = attachmentInfo->temporalIndex;
+    outValue->flags = outValue->flags | R_TG_AttachmentFlag_Temporal;
+    if (taskGraph->temporalResourceCount <= taskGraph->resources[uVar2].temporalIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_compile.cpp",
                          0x434,ASSERT_TYPE_ASSERT,
                          "(resource.temporalIndex < taskGraph.temporalResourceCount)","%s");
     }
-    param_5->temporalResourceBits = param_5->temporalResourceBits | 1 << ((byte)uVar4 & 0x1f);
+    permutation->temporalResourceBits =
+         permutation->temporalResourceBits | 1 << ((byte)uVar3 & 0x1f);
   }
-  if (bVar6) {
-    pRVar1->temporalIndex = param_3->temporalIndex;
-    pRVar1->flags = pRVar1->flags | R_TG_AttachmentFlag_Display;
+  if (bVar5) {
+    outValue->temporalIndex = attachmentInfo->temporalIndex;
+    outValue->flags = outValue->flags | R_TG_AttachmentFlag_Display;
   }
-  if ((param_3->state[0].access & 0x20000) != 0) {
-    pRVar1->flags = pRVar1->flags | R_TG_AttachmentFlag_Previous;
+  if ((attachmentInfo->state[0].access & 0x20000) != 0) {
+    outValue->flags = outValue->flags | R_TG_AttachmentFlag_Previous;
   }
   return;
 }
@@ -3083,34 +3104,34 @@ LAB_142131946:
 /* WARNING: Enum "R_RT_Flags": Some values do not have unique names */
 
 void __cdecl
-R_TG_CreateTasks(Compiler *param_1,R_TG_Script *param_2,R_TG_CreateContext *param_3,
-                GfxTaskGraph *param_4)
+R_TG_CreateTasks(Compiler *compiler,R_TG_Script *script,R_TG_CreateContext *createContext,
+                GfxTaskGraph *taskGraph)
 
 {
   uint *puVar1;
   ulong64 *puVar2;
-  GfxTaskInfoPacked *pGVar3;
-  R_RT_Handle *pRVar4;
-  R_TG_TaskInfoFlags *pRVar5;
-  eResourceType eVar6;
-  bool bVar7;
+  GfxTaskInfoPacked *taskInfo;
+  R_RT_Handle *pRVar3;
+  R_TG_TaskInfoFlags *pRVar4;
+  eResourceType eVar5;
+  bool bVar6;
   Compiler *this;
-  R_TG_TaskInfoFlags RVar8;
+  R_TG_TaskInfoFlags RVar7;
+  uint uVar8;
   uint uVar9;
-  uint uVar10;
-  char *pcVar11;
-  R_RT_Surface *pRVar12;
-  R_TG_CreateContext *pRVar13;
-  int iVar14;
-  uint **ppuVar15;
-  ulonglong uVar16;
-  uint *puVar17;
-  Permutation *pPVar18;
-  longlong lVar19;
-  uint uVar20;
-  ulonglong uVar21;
-  R_TG_Script *pRVar22;
-  GfxTaskGraph *pGVar23;
+  char *pcVar10;
+  R_RT_Surface *pRVar11;
+  R_TG_CreateContext *pRVar12;
+  int line;
+  uint **ppuVar13;
+  ulonglong uVar14;
+  uint *puVar15;
+  Permutation *pPVar16;
+  longlong lVar17;
+  uint uVar18;
+  ulonglong uVar19;
+  R_TG_Script *pRVar20;
+  GfxTaskGraph *pGVar21;
   undefined1 auStackY_1588 [32];
   uint local_1528;
   uint local_1524;
@@ -3139,326 +3160,326 @@ R_TG_CreateTasks(Compiler *param_1,R_TG_Script *param_2,R_TG_CreateContext *para
   
   uStack_40 = 0x142136532;
   local_48 = __security_cookie ^ (ulonglong)auStackY_1588;
-  local_150c = param_1->m_cmdCount;
-  local_1508 = param_1;
-  local_14e8 = param_3;
-  local_14d8 = param_4;
+  local_150c = compiler->m_cmdCount;
+  local_1508 = compiler;
+  local_14e8 = createContext;
+  local_14d8 = taskGraph;
   if (local_150c != 0) {
-    ppuVar15 = &(param_3->tasks).infos[0].pSystemData;
-    uVar16 = (ulonglong)local_150c;
-    puVar17 = &param_4->taskShared[0].gpuTimer;
-    local_1500 = param_2;
+    ppuVar13 = &(createContext->tasks).infos[0].pSystemData;
+    uVar14 = (ulonglong)local_150c;
+    puVar15 = &taskGraph->taskShared[0].gpuTimer;
+    local_1500 = script;
     do {
-      pcVar11 = WriteBufferV(param_4->names,0x20000,&param_4->namesUsed,"%s_%u");
-      ((GfxTaskInfoShared *)(puVar17 + -4))->pName = pcVar11;
-      puVar17[-2] = *(uint *)(ppuVar15 + -0x16);
-      uVar20 = *(uint *)(ppuVar15 + -0x15);
-      puVar17[-1] = uVar20;
-      param_4->taskQueueCount[uVar20] = param_4->taskQueueCount[uVar20] + 1;
-      if (*(uint *)(ppuVar15 + -1) != 0) {
-        if (199 < *(uint *)(ppuVar15 + -1) + param_4->taskDataCount) {
+      pcVar10 = WriteBufferV(taskGraph->names,0x20000,&taskGraph->namesUsed,"%s_%u");
+      ((GfxTaskInfoShared *)(puVar15 + -4))->pName = pcVar10;
+      puVar15[-2] = *(uint *)(ppuVar13 + -0x16);
+      uVar18 = *(uint *)(ppuVar13 + -0x15);
+      puVar15[-1] = uVar18;
+      taskGraph->taskQueueCount[uVar18] = taskGraph->taskQueueCount[uVar18] + 1;
+      if (*(uint *)(ppuVar13 + -1) != 0) {
+        if (199 < *(uint *)(ppuVar13 + -1) + taskGraph->taskDataCount) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_compile.cpp"
                              ,0x458,ASSERT_TYPE_ASSERT,
                              "(taskGraph.taskDataCount + info.userDataCount < taskGraph.taskDataLimit)"
                              ,"%s");
         }
-        uVar21 = 0;
-        *(uint **)(puVar17 + 2) = param_4->taskData + param_4->taskDataCount;
-        puVar17[4] = *(uint *)(ppuVar15 + -1);
-        if (*(uint *)(ppuVar15 + -1) != 0) {
+        uVar19 = 0;
+        *(uint **)(puVar15 + 2) = taskGraph->taskData + taskGraph->taskDataCount;
+        puVar15[4] = *(uint *)(ppuVar13 + -1);
+        if (*(uint *)(ppuVar13 + -1) != 0) {
           do {
-            puVar1 = ppuVar15[-2] + uVar21;
-            uVar20 = (int)uVar21 + 1;
-            uVar21 = (ulonglong)uVar20;
-            param_4->taskData[param_4->taskDataCount] = *puVar1;
-            param_4->taskDataCount = param_4->taskDataCount + 1;
-          } while (uVar20 < *(uint *)(ppuVar15 + -1));
+            puVar1 = ppuVar13[-2] + uVar19;
+            uVar18 = (int)uVar19 + 1;
+            uVar19 = (ulonglong)uVar18;
+            taskGraph->taskData[taskGraph->taskDataCount] = *puVar1;
+            taskGraph->taskDataCount = taskGraph->taskDataCount + 1;
+          } while (uVar18 < *(uint *)(ppuVar13 + -1));
         }
       }
-      if (*(uint *)(ppuVar15 + 1) == 0) {
-        uVar20 = *puVar17;
+      if (*(uint *)(ppuVar13 + 1) == 0) {
+        uVar18 = *puVar15;
       }
       else {
-        uVar20 = **ppuVar15;
-        *puVar17 = uVar20;
+        uVar18 = **ppuVar13;
+        *puVar15 = uVar18;
       }
-      if (uVar20 == 0) {
-        *puVar17 = 0x81;
+      if (uVar18 == 0) {
+        *puVar15 = 0x81;
       }
-      if (1 < *(uint *)(ppuVar15 + 1)) {
-        (param_4->info).taskFlags = (param_4->info).taskFlags | (*ppuVar15)[1];
+      if (1 < *(uint *)(ppuVar13 + 1)) {
+        (taskGraph->info).taskFlags = (taskGraph->info).taskFlags | (*ppuVar13)[1];
       }
-      if (*(eCondition *)(ppuVar15 + -0x14) == eCondition_RenderTime) {
-        puVar17[5] = *(uint *)((longlong)ppuVar15 + -0x9c);
+      if (*(eCondition *)(ppuVar13 + -0x14) == eCondition_RenderTime) {
+        puVar15[5] = *(uint *)((longlong)ppuVar13 + -0x9c);
       }
-      puVar17 = puVar17 + 10;
-      ppuVar15 = ppuVar15 + 0x19;
-      uVar16 = uVar16 - 1;
-      param_2 = local_1500;
-    } while (uVar16 != 0);
+      puVar15 = puVar15 + 10;
+      ppuVar13 = ppuVar13 + 0x19;
+      uVar14 = uVar14 - 1;
+      script = local_1500;
+    } while (uVar14 != 0);
   }
-  pGVar23 = local_14d8;
-  puVar17 = param_4->conditionCount;
-  uVar20 = 0;
-  lVar19 = 0;
-  pRVar22 = (R_TG_Script *)
+  pGVar21 = local_14d8;
+  puVar15 = taskGraph->conditionCount;
+  uVar18 = 0;
+  lVar17 = 0;
+  pRVar20 = (R_TG_Script *)
             ("Bullets Supported. ProxyRate = %i. Force = %.2f" + (0x20 - (longlong)local_14d8));
-  local_1518 = (Permutation *)puVar17;
-  local_1500 = pRVar22;
+  local_1518 = (Permutation *)puVar15;
+  local_1500 = pRVar20;
   do {
-    uVar9 = tg::Compiler::GetConditionCount(local_1508,uVar20);
+    uVar8 = tg::Compiler::GetConditionCount(local_1508,uVar18);
     this = local_1508;
-    *puVar17 = uVar9;
-    if (*(uint *)((longlong)pRVar22 + (longlong)puVar17) < uVar9) {
+    *puVar15 = uVar8;
+    if (*(uint *)((longlong)pRVar20 + (longlong)puVar15) < uVar8) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_compile.cpp",
                          0x470,ASSERT_TYPE_ASSERT,
                          "(taskGraph.conditionCount[t] <= g_R_TG_conditionLimit[t])","%s");
     }
-    uVar9 = 0;
-    if (*puVar17 != 0) {
+    uVar8 = 0;
+    if (*puVar15 != 0) {
       do {
-        uVar10 = tg::Compiler::GetCondition(this,uVar20,uVar9);
-        uVar16 = (ulonglong)uVar9;
-        uVar9 = uVar9 + 1;
-        pGVar23->conditions[0][uVar16 + lVar19] =
-             param_2->conditionFuncs[0][(ulonglong)uVar10 + lVar19];
-        pRVar22 = local_1500;
-      } while (uVar9 < *puVar17);
+        uVar9 = tg::Compiler::GetCondition(this,uVar18,uVar8);
+        uVar14 = (ulonglong)uVar8;
+        uVar8 = uVar8 + 1;
+        pGVar21->conditions[0][uVar14 + lVar17] =
+             script->conditionFuncs[0][(ulonglong)uVar9 + lVar17];
+        pRVar20 = local_1500;
+      } while (uVar8 < *puVar15);
     }
-    uVar20 = uVar20 + 1;
-    puVar17 = puVar17 + 1;
-    lVar19 = lVar19 + 8;
-  } while (uVar20 < 2);
-  uVar16 = 0;
+    uVar18 = uVar18 + 1;
+    puVar15 = puVar15 + 1;
+    lVar17 = lVar17 + 8;
+  } while (uVar18 < 2);
+  uVar14 = 0;
   local_1528 = 0;
-  uVar20 = 1 << ((byte)local_1518->taskBegin & 0x1f);
-  local_14d8->permutationCount = uVar20;
-  if (uVar20 != 0) {
-    pRVar22 = (R_TG_Script *)&local_14e8->tasks;
-    pGVar23 = local_14d8;
-    uVar20 = local_150c;
-    local_1500 = pRVar22;
+  uVar18 = 1 << ((byte)local_1518->taskBegin & 0x1f);
+  local_14d8->permutationCount = uVar18;
+  if (uVar18 != 0) {
+    pRVar20 = (R_TG_Script *)&local_14e8->tasks;
+    pGVar21 = local_14d8;
+    uVar18 = local_150c;
+    local_1500 = pRVar20;
     do {
-      uVar9 = pGVar23->taskCount;
-      pPVar18 = pGVar23->permutations + uVar16;
+      uVar8 = pGVar21->taskCount;
+      pPVar16 = pGVar21->permutations + uVar14;
       local_1488.m_data[0] = 0;
       local_1488.m_data[1] = 0;
       local_1488.m_data[2] = 0;
       local_1488.m_data[3] = 0;
       local_1488.m_data[4] = 0;
-      pPVar18->taskBegin = uVar9;
-      local_14e0 = pGVar23->taskBarrierCount;
-      local_1518 = pPVar18;
+      pPVar16->taskBegin = uVar8;
+      local_14e0 = pGVar21->taskBarrierCount;
+      local_1518 = pPVar16;
       memset(local_588,0,0x540);
       memset(local_1448,-1,0x540);
-      uVar21 = 0;
+      uVar19 = 0;
       local_1510 = 0xffffffff;
       local_1520 = 0;
-      pRVar13 = local_14e8;
-      if (uVar20 != 0) {
+      pRVar12 = local_14e8;
+      if (uVar18 != 0) {
         do {
-          uVar20 = (uint)uVar21;
-          local_14d0 = uVar21;
-          if ((((R_TG_TaskInfo *)(pRVar13->heaps + 3))->infos[uVar21].conditionType !=
+          uVar18 = (uint)uVar19;
+          local_14d0 = uVar19;
+          if ((((R_TG_TaskInfo *)(pRVar12->heaps + 3))->infos[uVar19].conditionType !=
                eCondition_CompileTime) ||
-             ((((R_TG_TaskInfo *)(pRVar13->heaps + 3))->infos[uVar21].conditionFlag & (uint)uVar16)
+             ((((R_TG_TaskInfo *)(pRVar12->heaps + 3))->infos[uVar19].conditionFlag & (uint)uVar14)
               == 0)) {
-            uVar9 = pGVar23->taskCount;
-            pGVar23->taskCount = uVar9 + 1;
-            local_14f0 = uVar9;
-            if (0x29ff < uVar9) {
+            uVar8 = pGVar21->taskCount;
+            pGVar21->taskCount = uVar8 + 1;
+            local_14f0 = uVar8;
+            if (0x29ff < uVar8) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_compile.cpp"
                                  ,0x48b,ASSERT_TYPE_ASSERT,"(taskDst < taskGraph.taskPackedLimit)",
                                  "%s");
             }
-            pGVar3 = pGVar23->tasksPacked + uVar9;
-            if (0xffff < uVar20) {
+            taskInfo = pGVar21->tasksPacked + uVar8;
+            if (0xffff < uVar18) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                                  ASSERT_TYPE_ASSERT,"",
                                  "%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
             }
-            pGVar3->taskIndex = (ushort)uVar21;
-            pGVar3->vrsMaskIndex = 0xff;
-            pPVar18->taskQueueCount
-            [((R_TG_TaskInfo *)(pRVar13->heaps + 3))->infos[uVar21].queueIndex] =
-                 pPVar18->taskQueueCount
-                 [((R_TG_TaskInfo *)(pRVar13->heaps + 3))->infos[uVar21].queueIndex] + 1;
-            tg::Compiler::GetAttachmentInfo(local_1508,uVar20,local_1528,local_f08,0x20,&local_1524)
+            taskInfo->taskIndex = (ushort)uVar19;
+            taskInfo->vrsMaskIndex = 0xff;
+            pPVar16->taskQueueCount
+            [((R_TG_TaskInfo *)(pRVar12->heaps + 3))->infos[uVar19].queueIndex] =
+                 pPVar16->taskQueueCount
+                 [((R_TG_TaskInfo *)(pRVar12->heaps + 3))->infos[uVar19].queueIndex] + 1;
+            tg::Compiler::GetAttachmentInfo(local_1508,uVar18,local_1528,local_f08,0x20,&local_1524)
             ;
-            pPVar18 = local_1518;
-            uVar16 = 0;
+            pPVar16 = local_1518;
+            uVar14 = 0;
             local_1460[0] = 0;
             local_1460[1] = 0;
             local_1460[2] = 0;
             local_1460[3] = 0;
             local_14f8 = 0;
             local_14f4 = 0xffffffff;
-            if (0xffff < pGVar23->taskAttachmentCount) {
+            if (0xffff < pGVar21->taskAttachmentCount) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                                  ASSERT_TYPE_ASSERT,"",
                                  "%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
             }
-            uVar20 = 0;
-            pGVar3->handleOffset = (ushort)pGVar23->taskAttachmentCount;
+            uVar18 = 0;
+            taskInfo->handleOffset = (ushort)pGVar21->taskAttachmentCount;
             if (local_1524 != 0) {
               do {
-                eVar6 = local_f08[uVar20].state[0].type;
-                uVar9 = local_14f4;
-                if ((pGVar23->resources[local_f08[uVar20].resourceIndex].desc.conditionType ==
+                eVar5 = local_f08[uVar18].state[0].type;
+                uVar8 = local_14f4;
+                if ((pGVar21->resources[local_f08[uVar18].resourceIndex].desc.conditionType ==
                      eCondition_CompileTime) &&
-                   ((pGVar23->resources[local_f08[uVar20].resourceIndex].desc.conditionFlag &
+                   ((pGVar21->resources[local_f08[uVar18].resourceIndex].desc.conditionFlag &
                     local_1528) != 0)) {
-                  if (eVar6 == eResourceType_ColorTarget) {
-                    iVar14 = 0x4a8;
-                    pcVar11 = "(resourceType != tg::eResourceType_ColorTarget)";
+                  if (eVar5 == eResourceType_ColorTarget) {
+                    line = 0x4a8;
+                    pcVar10 = "(resourceType != tg::eResourceType_ColorTarget)";
 LAB_142136aab:
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_compile.cpp"
-                                       ,iVar14,ASSERT_TYPE_ASSERT,pcVar11,"%s");
+                                       ,line,ASSERT_TYPE_ASSERT,pcVar10,"%s");
                   }
-                  if (eVar6 == eResourceType_DepthTarget) {
-                    iVar14 = 0x4a9;
-                    pcVar11 = "(resourceType != tg::eResourceType_DepthTarget)";
+                  if (eVar5 == eResourceType_DepthTarget) {
+                    line = 0x4a9;
+                    pcVar10 = "(resourceType != tg::eResourceType_DepthTarget)";
                     goto LAB_142136aab;
                   }
-                  if (0xb4ff < pGVar23->taskAttachmentCount) {
+                  if (0xb4ff < pGVar21->taskAttachmentCount) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_compile.cpp"
                                        ,0x4aa,ASSERT_TYPE_ASSERT,
                                        "(taskGraph.taskAttachmentCount < taskGraph.taskAttachmentLimit)"
                                        ,"%s\n\ttaskAttachmentLimit can be safely increased");
                   }
-                  pGVar23->taskAttachments[pGVar23->taskAttachmentCount].resourceIndex = 0xffff;
-                  pGVar23->taskAttachmentCount = pGVar23->taskAttachmentCount + 1;
-                  pGVar3->attachmentCount = pGVar3->attachmentCount + '\x01';
+                  pGVar21->taskAttachments[pGVar21->taskAttachmentCount].resourceIndex = 0xffff;
+                  pGVar21->taskAttachmentCount = pGVar21->taskAttachmentCount + 1;
+                  taskInfo->attachmentCount = taskInfo->attachmentCount + '\x01';
                 }
-                else if (eVar6 != eResourceType_Custom) {
-                  if (eVar6 == eResourceType_ColorTarget) {
-                    if (local_f08[uVar20].temporalIndex != '\0') {
+                else if (eVar5 != eResourceType_Custom) {
+                  if (eVar5 == eResourceType_ColorTarget) {
+                    if (local_f08[uVar18].temporalIndex != '\0') {
                     /* WARNING: Subroutine does not return */
                       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_compile.cpp"
                                          ,0x4b6,ASSERT_TYPE_ASSERT,
                                          "(attachmentInfo[a].temporalIndex == 0)","%s");
                     }
-                    local_1460[uVar16] = uVar20;
-                    uVar16 = (ulonglong)((int)uVar16 + 1);
+                    local_1460[uVar14] = uVar18;
+                    uVar14 = (ulonglong)((int)uVar14 + 1);
                   }
                   else {
-                    uVar9 = uVar20;
-                    if (eVar6 != eResourceType_DepthTarget) {
-                      if ((local_f08[uVar20].state[0].access & 0x200) != 0) {
-                        if ((eVar6 != eResourceType_Texture) || (pGVar3->vrsMaskIndex != 0xff)) {
+                    uVar8 = uVar18;
+                    if (eVar5 != eResourceType_DepthTarget) {
+                      if ((local_f08[uVar18].state[0].access & 0x200) != 0) {
+                        if ((eVar5 != eResourceType_Texture) || (taskInfo->vrsMaskIndex != 0xff)) {
                     /* WARNING: Subroutine does not return */
                           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_compile.cpp"
                                              ,0x4c0,ASSERT_TYPE_ASSERT,
                                              "(resourceType == tg::eResourceType_Texture && taskInfo.vrsMaskIndex == 0xff)"
                                              ,"%s");
                         }
-                        pGVar3->vrsMaskIndex = pGVar3->attachmentCount;
+                        taskInfo->vrsMaskIndex = taskInfo->attachmentCount;
                       }
-                      if (local_f08[uVar20].state[0].state == eResourceState_Reference) {
+                      if (local_f08[uVar18].state[0].state == eResourceState_Reference) {
                     /* WARNING: Subroutine does not return */
                         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_compile.cpp"
                                            ,0x4c4,ASSERT_TYPE_ASSERT,
                                            "(currentState.state != tg::eResourceState_Reference)",
                                            "%s");
                       }
-                      R_TG_AddAttachment(pGVar23,&local_1488,local_f08 + uVar20,
-                                         R_TG_AttachmentFlag_None,pPVar18);
-                      pGVar23->taskAttachmentCount = pGVar23->taskAttachmentCount + 1;
-                      pGVar3->attachmentCount = pGVar3->attachmentCount + '\x01';
-                      uVar9 = local_14f4;
+                      R_TG_AddAttachment(pGVar21,&local_1488,local_f08 + uVar18,
+                                         R_TG_AttachmentFlag_None,pPVar16);
+                      pGVar21->taskAttachmentCount = pGVar21->taskAttachmentCount + 1;
+                      taskInfo->attachmentCount = taskInfo->attachmentCount + '\x01';
+                      uVar8 = local_14f4;
                     }
                   }
                 }
-                local_14f4 = uVar9;
-                uVar20 = uVar20 + 1;
-              } while (uVar20 < local_1524);
-              local_14f8 = (uint)uVar16;
-              uVar21 = local_14d0;
-              uVar9 = local_14f0;
+                local_14f4 = uVar8;
+                uVar18 = uVar18 + 1;
+              } while (uVar18 < local_1524);
+              local_14f8 = (uint)uVar14;
+              uVar19 = local_14d0;
+              uVar8 = local_14f0;
             }
-            pPVar18 = local_1518;
-            pGVar3->flags = R_TG_TaskInfoFlags_None;
-            if (pGVar23->taskShared[uVar21].queueIndex == 1) {
-              RVar8 = pGVar3->flags;
+            pPVar16 = local_1518;
+            taskInfo->flags = R_TG_TaskInfoFlags_None;
+            if (pGVar21->taskShared[uVar19].queueIndex == 1) {
+              RVar7 = taskInfo->flags;
               if (local_1510 == 0xffffffff) {
-                RVar8 = R_TG_TaskInfoFlags_AsyncFirst;
+                RVar7 = R_TG_TaskInfoFlags_AsyncFirst;
               }
-              pGVar3->flags = RVar8;
-              local_1510 = uVar9;
+              taskInfo->flags = RVar7;
+              local_1510 = uVar8;
             }
             R_TG_Barrier_BuildForTask
-                      (local_1508,(R_TG_TaskInfo *)local_1500,local_1528,pGVar23,local_1518,pGVar3,
-                       local_1520,local_f08,local_1524,local_588,uVar9,local_1448);
-            uVar20 = 0;
-            if ((int)uVar16 != 0) {
-              puVar17 = local_1460;
+                      (local_1508,(R_TG_TaskInfo *)local_1500,local_1528,pGVar21,local_1518,taskInfo
+                       ,local_1520,local_f08,local_1524,local_588,uVar8,local_1448);
+            uVar18 = 0;
+            if ((int)uVar14 != 0) {
+              puVar15 = local_1460;
               do {
-                uVar9 = *puVar17;
-                uVar10 = local_f08[uVar9].resourceIndex;
-                if (((local_f08[uVar9].flags & 4) == 0) ||
-                   ((pGVar23->resources[uVar10].desc.displayFlags & 0x8009) == 0)) {
-                  bVar7 = false;
+                uVar8 = *puVar15;
+                uVar9 = local_f08[uVar8].resourceIndex;
+                if (((local_f08[uVar8].flags & 4) == 0) ||
+                   ((pGVar21->resources[uVar9].desc.displayFlags & 0x8009) == 0)) {
+                  bVar6 = false;
                 }
                 else {
-                  bVar7 = true;
+                  bVar6 = true;
                 }
-                if (((local_f08[uVar9].flags >> 1 & 1) != 0) || (bVar7)) {
-                  bVar7 = true;
+                if (((local_f08[uVar8].flags >> 1 & 1) != 0) || (bVar6)) {
+                  bVar6 = true;
                 }
                 else {
-                  bVar7 = false;
+                  bVar6 = false;
                 }
-                R_TG_AddAttachment(pGVar23,&local_1488,local_f08 + uVar9,
+                R_TG_AddAttachment(pGVar21,&local_1488,local_f08 + uVar8,
                                    R_TG_AttachmentFlag_ColorTarget,local_1518);
-                if ((pGVar23->taskAttachments[pGVar23->taskAttachmentCount].flags &
+                if ((pGVar21->taskAttachments[pGVar21->taskAttachmentCount].flags &
                     R_TG_AttachmentFlag_Display) != R_TG_AttachmentFlag_None) {
-                  RVar8 = pGVar3->flags;
-                  pGVar3->flags = RVar8 | R_TG_TaskInfoFlags_DisplayRt;
-                  if (local_f08[uVar9].state[1].state == eResourceState_Initial) {
-                    pGVar3->flags =
-                         RVar8 | (R_TG_TaskInfoFlags_DisplayRt|R_TG_TaskInfoFlags_WaitFlip);
+                  RVar7 = taskInfo->flags;
+                  taskInfo->flags = RVar7 | R_TG_TaskInfoFlags_DisplayRt;
+                  if (local_f08[uVar8].state[1].state == eResourceState_Initial) {
+                    taskInfo->flags =
+                         RVar7 | (R_TG_TaskInfoFlags_DisplayRt|R_TG_TaskInfoFlags_WaitFlip);
                   }
                 }
-                pGVar23->taskAttachmentCount = pGVar23->taskAttachmentCount + 1;
-                pGVar3->rtCount = pGVar3->rtCount + '\x01';
-                if (bVar7) {
-                  local_1448[local_f08[uVar9].resourceIndex] = 0xffffffff;
-                  pGVar3->clearFlags = pGVar3->clearFlags | (byte)(1 << (uVar20 & 0x1f));
+                pGVar21->taskAttachmentCount = pGVar21->taskAttachmentCount + 1;
+                taskInfo->rtCount = taskInfo->rtCount + '\x01';
+                if (bVar6) {
+                  local_1448[local_f08[uVar8].resourceIndex] = 0xffffffff;
+                  taskInfo->clearFlags = taskInfo->clearFlags | (byte)(1 << (uVar18 & 0x1f));
                 }
-                if ((local_f08[uVar9].state[1].state == eResourceState_Initial) && (!bVar7)) {
-                  pGVar3->discardFlags = pGVar3->discardFlags | (byte)(1 << (uVar20 & 0x1f));
+                if ((local_f08[uVar8].state[1].state == eResourceState_Initial) && (!bVar6)) {
+                  taskInfo->discardFlags = taskInfo->discardFlags | (byte)(1 << (uVar18 & 0x1f));
                 }
-                if (1 < pGVar23->resources[uVar10].desc.multisample) {
-                  pGVar3->flags = pGVar3->flags | R_TG_TaskInfoFlags_VrsRt;
+                if (1 < pGVar21->resources[uVar9].desc.multisample) {
+                  taskInfo->flags = taskInfo->flags | R_TG_TaskInfoFlags_VrsRt;
                 }
-                uVar20 = uVar20 + 1;
-                puVar17 = puVar17 + 1;
-                pPVar18 = local_1518;
-              } while (uVar20 < local_14f8);
+                uVar18 = uVar18 + 1;
+                puVar15 = puVar15 + 1;
+                pPVar16 = local_1518;
+              } while (uVar18 < local_14f8);
             }
-            uVar16 = (ulonglong)local_14f4;
+            uVar14 = (ulonglong)local_14f4;
             if (local_14f4 != 0xffffffff) {
-              uVar20 = local_f08[uVar16].resourceIndex;
-              uVar9 = local_f08[uVar16].flags >> 1;
-              R_TG_AddAttachment(pGVar23,&local_1488,local_f08 + uVar16,
-                                 R_TG_AttachmentFlag_DepthTarget,pPVar18);
-              pGVar23->taskAttachmentCount = pGVar23->taskAttachmentCount + 1;
-              pGVar3->rtCount = pGVar3->rtCount + '\x01';
-              pGVar3->flags = pGVar3->flags | R_TG_TaskInfoFlags_DepthRt;
-              if ((uVar9 & 1) != 0) {
-                pRVar4 = pGVar23->resources[uVar20].handle;
-                local_14c8._0_8_ = *(undefined8 *)pRVar4;
-                local_14c8.m_tracking.m_allocCounter = (pRVar4->m_tracking).m_allocCounter;
-                local_14c8.m_tracking._4_4_ = *(undefined4 *)&(pRVar4->m_tracking).field_0x4;
-                local_14c8.m_tracking.m_name = (pRVar4->m_tracking).m_name;
-                local_14c8.m_tracking.m_location = (pRVar4->m_tracking).m_location;
+              uVar18 = local_f08[uVar14].resourceIndex;
+              uVar8 = local_f08[uVar14].flags >> 1;
+              R_TG_AddAttachment(pGVar21,&local_1488,local_f08 + uVar14,
+                                 R_TG_AttachmentFlag_DepthTarget,pPVar16);
+              pGVar21->taskAttachmentCount = pGVar21->taskAttachmentCount + 1;
+              taskInfo->rtCount = taskInfo->rtCount + '\x01';
+              taskInfo->flags = taskInfo->flags | R_TG_TaskInfoFlags_DepthRt;
+              if ((uVar8 & 1) != 0) {
+                pRVar3 = pGVar21->resources[uVar18].handle;
+                local_14c8._0_8_ = *(undefined8 *)pRVar3;
+                local_14c8.m_tracking.m_allocCounter = (pRVar3->m_tracking).m_allocCounter;
+                local_14c8.m_tracking._4_4_ = *(undefined4 *)&(pRVar3->m_tracking).field_0x4;
+                local_14c8.m_tracking.m_name = (pRVar3->m_tracking).m_name;
+                local_14c8.m_tracking.m_location = (pRVar3->m_tracking).m_location;
                 local_14a8._0_8_ = local_14c8._0_8_;
                 local_14a8.m_tracking._0_8_ = local_14c8.m_tracking._0_8_;
                 local_14a8.m_tracking.m_name = local_14c8.m_tracking.m_name;
@@ -3473,79 +3494,79 @@ LAB_142136aab:
                 }
                 else {
                   R_RT_Handle::GetSurface(&local_14c8);
-                  pRVar12 = R_RT_Handle::GetSurface(&local_14c8);
-                  if ((pRVar12->m_rtFlagsInternal >> 4 & 1) == 0) {
+                  pRVar11 = R_RT_Handle::GetSurface(&local_14c8);
+                  if ((pRVar11->m_rtFlagsInternal >> 4 & 1) == 0) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_handle.h"
                                        ,0x115,ASSERT_TYPE_ASSERT,
                                        "(!unionHandle.IsValid() || unionHandle.IsDepth())","%s");
                   }
                 }
-                pGVar3->clearFlags = pGVar3->clearFlags | 0x10;
+                taskInfo->clearFlags = taskInfo->clearFlags | 0x10;
                 local_14a8._0_8_ = local_14c8._0_8_;
                 local_14a8.m_tracking._0_8_ = local_14c8.m_tracking._0_8_;
                 local_14a8.m_tracking.m_name = local_14c8.m_tracking.m_name;
                 local_14a8.m_tracking.m_location = local_14c8.m_tracking.m_location;
-                pRVar12 = R_RT_Handle::GetSurface(&local_14a8);
-                pGVar3->clearFlags = pGVar3->clearFlags | ((byte)(pRVar12->m_rtFlags >> 7) & 1) << 5
-                ;
-                local_1448[local_f08[uVar16].resourceIndex] = 0xffffffff;
+                pRVar11 = R_RT_Handle::GetSurface(&local_14a8);
+                taskInfo->clearFlags =
+                     taskInfo->clearFlags | ((byte)(pRVar11->m_rtFlags >> 7) & 1) << 5;
+                local_1448[local_f08[uVar14].resourceIndex] = 0xffffffff;
               }
-              if ((local_f08[uVar16].state[1].state == eResourceState_Initial) && ((uVar9 & 1) == 0)
+              if ((local_f08[uVar14].state[1].state == eResourceState_Initial) && ((uVar8 & 1) == 0)
                  ) {
-                pGVar3->discardFlags = pGVar3->discardFlags | 0x10;
+                taskInfo->discardFlags = taskInfo->discardFlags | 0x10;
               }
-              if (1 < pGVar23->resources[uVar20].desc.multisample) {
-                pGVar3->flags = pGVar3->flags | R_TG_TaskInfoFlags_VrsRt;
+              if (1 < pGVar21->resources[uVar18].desc.multisample) {
+                taskInfo->flags = taskInfo->flags | R_TG_TaskInfoFlags_VrsRt;
               }
             }
-            uVar20 = 0;
+            uVar18 = 0;
             if (local_1524 != 0) {
               do {
-                uVar10 = local_f08[uVar20].flags;
-                uVar9 = local_f08[uVar20].resourceIndex;
-                local_588[uVar9] = local_14f0;
-                if ((uVar10 & 0x10) != 0) {
-                  if (0x13f < (ulonglong)uVar9) {
+                uVar9 = local_f08[uVar18].flags;
+                uVar8 = local_f08[uVar18].resourceIndex;
+                local_588[uVar8] = local_14f0;
+                if ((uVar9 & 0x10) != 0) {
+                  if (0x13f < (ulonglong)uVar8) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\bitset\\bitset.h"
                                        ,0xe4,ASSERT_TYPE_ASSERT,"( pos < num_bits )","%s");
                   }
-                  puVar2 = local_1488.m_data + (uVar9 >> 6);
-                  *puVar2 = *puVar2 ^ 0x8000000000000000U >> ((byte)uVar9 & 0x3f);
+                  puVar2 = local_1488.m_data + (uVar8 >> 6);
+                  *puVar2 = *puVar2 ^ 0x8000000000000000U >> ((byte)uVar8 & 0x3f);
                 }
-                uVar20 = uVar20 + 1;
-                pGVar23 = local_14d8;
-              } while (uVar20 < local_1524);
+                uVar18 = uVar18 + 1;
+                pGVar21 = local_14d8;
+              } while (uVar18 < local_1524);
             }
-            uVar16 = (ulonglong)local_1528;
-            pRVar13 = local_14e8;
-            pPVar18 = local_1518;
-            uVar20 = local_1520;
+            uVar14 = (ulonglong)local_1528;
+            pRVar12 = local_14e8;
+            pPVar16 = local_1518;
+            uVar18 = local_1520;
           }
-          local_1520 = uVar20 + 1;
-          uVar21 = (ulonglong)local_1520;
+          local_1520 = uVar18 + 1;
+          uVar19 = (ulonglong)local_1520;
         } while (local_1520 < local_150c);
-        uVar9 = pPVar18->taskBegin;
-        pRVar22 = local_1500;
-        uVar20 = local_150c;
+        uVar8 = pPVar16->taskBegin;
+        pRVar20 = local_1500;
+        uVar18 = local_150c;
       }
-      uVar10 = pGVar23->taskCount;
-      pPVar18->taskEnd = uVar10;
-      pPVar18->taskCount = uVar10 - uVar9;
+      uVar9 = pGVar21->taskCount;
+      pPVar16->taskEnd = uVar9;
+      pPVar16->taskCount = uVar9 - uVar8;
       if (local_1510 != 0xffffffff) {
-        pRVar5 = &pGVar23->tasksPacked[local_1510].flags;
-        *pRVar5 = *pRVar5 | R_TG_TaskInfoFlags_AsyncLast;
+        pRVar4 = &pGVar21->tasksPacked[local_1510].flags;
+        *pRVar4 = *pRVar4 | R_TG_TaskInfoFlags_AsyncLast;
       }
-      if (pGVar23->mergedBarriers != false) {
-        R_TG_Barrier_Merge(pGVar23,pPVar18);
+      if (pGVar21->mergedBarriers != false) {
+        R_TG_Barrier_Merge(pGVar21,pPVar16);
       }
       R_TG_Barrier_BuildForEnd
-                (local_1508,(R_TG_TaskInfo *)pRVar22,&local_1488,local_1448,(uint)uVar16,pGVar23,
-                 pPVar18,local_14e0);
-      local_1528 = (uint)uVar16 + 1;
-      uVar16 = (ulonglong)local_1528;
-    } while (local_1528 < pGVar23->permutationCount);
+                (local_1508,(R_TG_TaskInfo *)pRVar20,&local_1488,local_1448,(uint)uVar14,pGVar21,
+                 pPVar16,local_14e0);
+      local_1528 = (uint)uVar14 + 1;
+      uVar14 = (ulonglong)local_1528;
+    } while (local_1528 < pGVar21->permutationCount);
   }
   return;
 }
@@ -3608,15 +3629,15 @@ ulong64 __cdecl R_TG_TimerStart(void)
 
 // 142138FB0  R_TG_TimerAdd  (gfx_d3d/r_taskgraph_compile.cpp:1334)
 
-ulong64 __cdecl R_TG_TimerAdd(char *param_1,ulong64 *param_2)
+ulong64 __cdecl R_TG_TimerAdd(char *pFuncName,ulong64 *prev)
 
 {
   ulong64 uVar1;
   ulong64 uVar2;
   
   uVar2 = Sys_Microseconds();
-  uVar1 = *param_2;
-  *param_2 = uVar2;
+  uVar1 = *prev;
+  *prev = uVar2;
   Com_Printf(8,"%s duration: %lu us\n");
   return uVar2 - uVar1;
 }
@@ -3642,27 +3663,27 @@ ulong64 __cdecl R_TG_TimerAdd(char *param_1,ulong64 *param_2)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-R_TG_CreateInternal(Compiler *param_1,R_TG_Script *param_2,R_TG_CompileOptions *param_3,
-                   GfxTaskGraph *param_4)
+R_TG_CreateInternal(Compiler *compiler,R_TG_Script *script,R_TG_CompileOptions *options,
+                   GfxTaskGraph *taskGraph)
 
 {
-  uint *puVar1;
-  int iVar2;
-  R_RT_HeapFlags RVar3;
-  bool bVar4;
-  R_RT_HeapHandle RVar5;
-  uint uVar6;
-  XB3ConsoleType XVar7;
+  uint *heapCount;
+  int iVar1;
+  R_RT_HeapFlags flags;
+  bool bVar2;
+  R_RT_HeapHandle RVar3;
+  uint uVar4;
+  XB3ConsoleType XVar5;
   undefined6 extraout_var;
-  uint *puVar8;
-  int *piVar9;
-  uint uVar10;
-  uint *puVar11;
+  uint *puVar6;
+  int *piVar7;
+  uint uVar8;
+  uint *puVar9;
+  ulonglong uVar10;
+  ulong64 uVar11;
   ulonglong uVar12;
-  ulong64 uVar13;
+  ulonglong uVar13;
   ulonglong uVar14;
-  ulonglong uVar15;
-  ulonglong uVar16;
   undefined1 auStackY_1fd98 [32];
   R_RT_AllocationLockSentry aRStack_1fd48 [2];
   undefined1 auStack_1fd44 [4];
@@ -3681,168 +3702,168 @@ R_TG_CreateInternal(Compiler *param_1,R_TG_Script *param_2,R_TG_CompileOptions *
   uStack_40 = 0x142134d7e;
   uStack_1fd20 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStackY_1fd98;
-  pRStack_1fd30 = param_2;
-  pCStack_1fd28 = param_1;
+  pRStack_1fd30 = script;
+  pCStack_1fd28 = compiler;
   memset(&RStack_1fd18,0,0x1fc80);
-  memset(param_4,0,0x1d2ed0);
-  param_4->scriptName = param_2->scriptName;
-  param_4->viewCount = param_2->viewCount;
-  param_4->renderIndex = -1;
-  param_4->allowDcc = (bool)((byte)((param_3->field0_0x0).raw >> 0xb) & 1);
-  param_4->allowFastClear = (bool)((byte)((param_3->field0_0x0).raw >> 0xc) & 1);
-  param_4->limitDecompress = (bool)((byte)((param_3->field0_0x0).raw >> 0xd) & 1);
-  param_4->asyncCompute = (bool)((byte)((param_3->field0_0x0).raw >> 10) & 1);
-  param_4->extendResourceLifetimes = (bool)((byte)((param_3->field0_0x0).raw >> 3) & 1);
-  if (((*(byte *)&param_3->field0_0x0 & 0x80) == 0) || (param_4->viewCount != 1)) {
-    bVar4 = false;
+  memset(taskGraph,0,0x1d2ed0);
+  taskGraph->scriptName = script->scriptName;
+  taskGraph->viewCount = script->viewCount;
+  taskGraph->renderIndex = -1;
+  taskGraph->allowDcc = (bool)((byte)((options->field0_0x0).raw >> 0xb) & 1);
+  taskGraph->allowFastClear = (bool)((byte)((options->field0_0x0).raw >> 0xc) & 1);
+  taskGraph->limitDecompress = (bool)((byte)((options->field0_0x0).raw >> 0xd) & 1);
+  taskGraph->asyncCompute = (bool)((byte)((options->field0_0x0).raw >> 10) & 1);
+  taskGraph->extendResourceLifetimes = (bool)((byte)((options->field0_0x0).raw >> 3) & 1);
+  if (((*(byte *)&options->field0_0x0 & 0x80) == 0) || (taskGraph->viewCount != 1)) {
+    bVar2 = false;
   }
   else {
-    bVar4 = true;
+    bVar2 = true;
   }
-  param_4->mergedBarriers = bVar4;
-  param_4->allowCommittedAllocs = false;
-  param_4->allowAliasedAllocs = (bool)((byte)((param_3->field0_0x0).raw >> 4) & 1);
-  param_4->allowTiledAllocs = (bool)((byte)((param_3->field0_0x0).raw >> 5) & 1);
-  param_4->allowSplitBarriers = (bool)((byte)((param_3->field0_0x0).raw >> 6) & 1);
-  uVar6 = tg::Compiler::GetDynamicSizeStepCount(param_1);
-  uVar10 = 0x10;
-  if (uVar6 + 1 < 0x10) {
-    uVar10 = uVar6 + 1;
+  taskGraph->mergedBarriers = bVar2;
+  taskGraph->allowCommittedAllocs = false;
+  taskGraph->allowAliasedAllocs = (bool)((byte)((options->field0_0x0).raw >> 4) & 1);
+  taskGraph->allowTiledAllocs = (bool)((byte)((options->field0_0x0).raw >> 5) & 1);
+  taskGraph->allowSplitBarriers = (bool)((byte)((options->field0_0x0).raw >> 6) & 1);
+  uVar4 = tg::Compiler::GetDynamicSizeStepCount(compiler);
+  uVar8 = 0x10;
+  if (uVar4 + 1 < 0x10) {
+    uVar8 = uVar4 + 1;
   }
-  param_4->dynamicResolutionCount = uVar10;
-  param_4->fastMemoryLimitSize = ((param_3->field0_0x0).raw >> 0xf & 0x1f) << 4;
-  puVar1 = &param_4->heapCount;
-  if (*puVar1 == 0) {
-    XVar7 = Sys_GetXB3ConsoleType();
-    if (XVar7 == XB3_CONSOLE_DURANGO) {
+  taskGraph->dynamicResolutionCount = uVar8;
+  taskGraph->fastMemoryLimitSize = ((options->field0_0x0).raw >> 0xf & 0x1f) << 4;
+  heapCount = &taskGraph->heapCount;
+  if (*heapCount == 0) {
+    XVar5 = Sys_GetXB3ConsoleType();
+    if (XVar5 == XB3_CONSOLE_DURANGO) {
       R_TG_SetupHeapFull("ESRAM",0x200,0x200,0x100,true,true,
-                         R_RT_HeapFlag_AllowAll|R_RT_HeapFlag_ESRAM,RStack_1fd18.heaps,puVar1);
+                         R_RT_HeapFlag_AllowAll|R_RT_HeapFlag_ESRAM,RStack_1fd18.heaps,heapCount);
     }
-    uVar10 = *puVar1;
-    RStack_1fd18.heaps[uVar10]._padding_ = (longlong)"Transient";
-    *(undefined4 *)&RStack_1fd18.heaps[uVar10]._padding_ = 0x1e;
+    uVar8 = *heapCount;
+    RStack_1fd18.heaps[uVar8]._padding_ = (longlong)"Transient";
+    *(undefined4 *)&RStack_1fd18.heaps[uVar8]._padding_ = 0x1e;
     truncate_store<unsigned_short,unsigned_int>
-              ((ushort *)((longlong)&RStack_1fd18.heaps[uVar10]._padding_ + 4),uVar10);
-    uVar10 = *puVar1;
-    RStack_1fd18.heaps[uVar10]._padding_ = 0xffff;
-    uVar16 = 0;
-    *(undefined4 *)((longlong)&RStack_1fd18.heaps[uVar10]._padding_ + 4) = 0xffffffff;
-    *(undefined4 *)&RStack_1fd18.heaps[uVar10]._padding_ = 0;
-    *(undefined2 *)((longlong)&RStack_1fd18.heaps[uVar10]._padding_ + 6) = 1;
-    RStack_1fd18.heaps[uVar10].m_blockCount = 0;
-    RStack_1fd18.heaps[uVar10].m_freeBlockIndex = 0xffffffff;
-    RStack_1fd18.heaps[uVar10].m_unusedBlockIndex = 0xffffffff;
-    RStack_1fd18.heaps[uVar10].m_heapTop = 0;
-    RStack_1fd18.heaps[uVar10].m_heapUsed = 0;
-    memset(RStack_1fd18.heaps[uVar10].m_blocks,0,0x1400);
-    uVar10 = uVar10 + 1;
-    *puVar1 = uVar10;
-    RStack_1fd18.heaps[uVar10]._padding_ = (longlong)"Persistent";
-    *(undefined4 *)&RStack_1fd18.heaps[uVar10]._padding_ = 0x1e;
+              ((ushort *)((longlong)&RStack_1fd18.heaps[uVar8]._padding_ + 4),uVar8);
+    uVar8 = *heapCount;
+    RStack_1fd18.heaps[uVar8]._padding_ = 0xffff;
+    uVar14 = 0;
+    *(undefined4 *)((longlong)&RStack_1fd18.heaps[uVar8]._padding_ + 4) = 0xffffffff;
+    *(undefined4 *)&RStack_1fd18.heaps[uVar8]._padding_ = 0;
+    *(undefined2 *)((longlong)&RStack_1fd18.heaps[uVar8]._padding_ + 6) = 1;
+    RStack_1fd18.heaps[uVar8].m_blockCount = 0;
+    RStack_1fd18.heaps[uVar8].m_freeBlockIndex = 0xffffffff;
+    RStack_1fd18.heaps[uVar8].m_unusedBlockIndex = 0xffffffff;
+    RStack_1fd18.heaps[uVar8].m_heapTop = 0;
+    RStack_1fd18.heaps[uVar8].m_heapUsed = 0;
+    memset(RStack_1fd18.heaps[uVar8].m_blocks,0,0x1400);
+    uVar8 = uVar8 + 1;
+    *heapCount = uVar8;
+    RStack_1fd18.heaps[uVar8]._padding_ = (longlong)"Persistent";
+    *(undefined4 *)&RStack_1fd18.heaps[uVar8]._padding_ = 0x1e;
     truncate_store<unsigned_short,unsigned_int>
-              ((ushort *)((longlong)&RStack_1fd18.heaps[uVar10]._padding_ + 4),uVar10);
-    uVar10 = *puVar1;
-    RStack_1fd18.heaps[uVar10]._padding_ = 0xffff;
-    *(undefined4 *)((longlong)&RStack_1fd18.heaps[uVar10]._padding_ + 4) = 0xffffffff;
-    *(undefined4 *)&RStack_1fd18.heaps[uVar10]._padding_ = 0;
-    *(undefined2 *)((longlong)&RStack_1fd18.heaps[uVar10]._padding_ + 6) = 0;
-    RStack_1fd18.heaps[uVar10].m_blockCount = 0;
-    RStack_1fd18.heaps[uVar10].m_freeBlockIndex = 0xffffffff;
-    RStack_1fd18.heaps[uVar10].m_unusedBlockIndex = 0xffffffff;
-    RStack_1fd18.heaps[uVar10].m_heapTop = 0;
-    RStack_1fd18.heaps[uVar10].m_heapUsed = 0;
-    memset(RStack_1fd18.heaps[uVar10].m_blocks,0,0x1400);
-    *puVar1 = uVar10 + 1;
+              ((ushort *)((longlong)&RStack_1fd18.heaps[uVar8]._padding_ + 4),uVar8);
+    uVar8 = *heapCount;
+    RStack_1fd18.heaps[uVar8]._padding_ = 0xffff;
+    *(undefined4 *)((longlong)&RStack_1fd18.heaps[uVar8]._padding_ + 4) = 0xffffffff;
+    *(undefined4 *)&RStack_1fd18.heaps[uVar8]._padding_ = 0;
+    *(undefined2 *)((longlong)&RStack_1fd18.heaps[uVar8]._padding_ + 6) = 0;
+    RStack_1fd18.heaps[uVar8].m_blockCount = 0;
+    RStack_1fd18.heaps[uVar8].m_freeBlockIndex = 0xffffffff;
+    RStack_1fd18.heaps[uVar8].m_unusedBlockIndex = 0xffffffff;
+    RStack_1fd18.heaps[uVar8].m_heapTop = 0;
+    RStack_1fd18.heaps[uVar8].m_heapUsed = 0;
+    memset(RStack_1fd18.heaps[uVar8].m_blocks,0,0x1400);
+    *heapCount = uVar8 + 1;
     Sys_Microseconds();
-    R_TG_ReserveResourceMemory(param_1,&RStack_1fd18,param_4);
+    R_TG_ReserveResourceMemory(compiler,&RStack_1fd18,taskGraph);
     uStack_1fd38 = Sys_Microseconds();
     Com_Printf(8,"%s duration: %lu us\n");
-    if (((param_3->field0_0x0).raw & 0x4000) != 0) {
-      uVar10 = *puVar1;
-      if (uVar10 != 0) {
-        puVar8 = &local_78[0].maxUsage;
-        puVar11 = (uint *)((longlong)&RStack_1fd18.heaps[0]._padding_ + 4);
-        uVar14 = (ulonglong)uVar10;
+    if (((options->field0_0x0).raw & 0x4000) != 0) {
+      uVar8 = *heapCount;
+      if (uVar8 != 0) {
+        puVar6 = &local_78[0].maxUsage;
+        puVar9 = (uint *)((longlong)&RStack_1fd18.heaps[0]._padding_ + 4);
+        uVar12 = (ulonglong)uVar8;
         do {
-          ((R_TG_DebugHeapInfo *)(puVar8 + -2))->pName = *(char **)(puVar11 + -3);
-          *puVar8 = *puVar11;
-          puVar8[1] = puVar11[2];
-          puVar11 = puVar11 + 0x50e;
-          puVar8 = puVar8 + 4;
-          uVar14 = uVar14 - 1;
-        } while (uVar14 != 0);
+          ((R_TG_DebugHeapInfo *)(puVar6 + -2))->pName = *(char **)(puVar9 + -3);
+          *puVar6 = *puVar9;
+          puVar6[1] = puVar9[2];
+          puVar9 = puVar9 + 0x50e;
+          puVar6 = puVar6 + 4;
+          uVar12 = uVar12 - 1;
+        } while (uVar12 != 0);
       }
-      R_TG_DumpCompileInfo(param_1,param_4,local_78,uVar10);
+      R_TG_DumpCompileInfo(compiler,taskGraph,local_78,uVar8);
       uStack_1fd38 = Sys_Microseconds();
       Com_Printf(8,"%s duration: %lu us\n");
     }
-    if (((param_3->field0_0x0).raw & 0x200) == 0) {
+    if (((options->field0_0x0).raw & 0x200) == 0) {
       R_RT_AllocationLockSentry::R_RT_AllocationLockSentry(aRStack_1fd48);
       pRStack_1fd40 = RStack_1fd18.heaps;
-      param_4->heapMemoryUsage = 0;
-      uVar10 = *puVar1;
-      uVar14 = uVar16;
-      if (uVar10 != 0) {
-        piVar9 = (int *)((longlong)&RStack_1fd18.heaps[0]._padding_ + 4);
-        uVar12 = uVar16;
-        uVar15 = uVar16;
+      taskGraph->heapMemoryUsage = 0;
+      uVar8 = *heapCount;
+      uVar12 = uVar14;
+      if (uVar8 != 0) {
+        piVar7 = (int *)((longlong)&RStack_1fd18.heaps[0]._padding_ + 4);
+        uVar10 = uVar14;
+        uVar13 = uVar14;
         do {
-          *(int *)((longlong)local_98 + uVar12) = (int)uVar15;
-          iVar2 = *piVar9;
-          *(int *)((longlong)aRStack_88 + uVar12) = iVar2 << 0x10;
-          uVar14 = uVar14 + (uint)(iVar2 << 0x10);
-          uVar6 = (int)uVar15 + 1;
-          uVar15 = (ulonglong)uVar6;
-          piVar9 = piVar9 + 0x50e;
-          uVar12 = uVar12 + 4;
-        } while (uVar6 < uVar10);
+          *(int *)((longlong)local_98 + uVar10) = (int)uVar13;
+          iVar1 = *piVar7;
+          *(int *)((longlong)aRStack_88 + uVar10) = iVar1 << 0x10;
+          uVar12 = uVar12 + (uint)(iVar1 << 0x10);
+          uVar4 = (int)uVar13 + 1;
+          uVar13 = (ulonglong)uVar4;
+          piVar7 = piVar7 + 0x50e;
+          uVar10 = uVar10 + 4;
+        } while (uVar4 < uVar8);
       }
       std::_Sort_unchecked<unsigned_int_*,<lambda_9fedb4a619475da46aabb2ce33c524ec>_>
-                (local_98,local_98 + uVar10,(ulonglong)uVar10,
+                (local_98,local_98 + uVar8,(ulonglong)uVar8,
                  (<lambda_9fedb4a619475da46aabb2ce33c524ec>)&pRStack_1fd40);
-      uVar12 = uVar14;
-      if (*puVar1 != 0) {
+      uVar10 = uVar12;
+      if (*heapCount != 0) {
         do {
-          uVar10 = local_98[uVar16];
-          RVar3 = aRStack_88[uVar10];
-          RVar5 = R_RT_CreateHeapInternal
-                            ((uint)auStack_1fd44,RVar3,
-                             (char *)(ulonglong)(uint)pRStack_1fd40[uVar10]._padding_,
-                             (char *)pRStack_1fd40[uVar10]._padding_);
-          param_4->heaps[uVar10].m_heapID = *(ushort *)CONCAT62(extraout_var,RVar5.m_heapID);
-          param_4->heapMemoryUsage = param_4->heapMemoryUsage + (ulonglong)RVar3;
-          if (param_4->heapMemoryUsage + (uVar12 - RVar3) != uVar14) {
+          uVar8 = local_98[uVar14];
+          flags = aRStack_88[uVar8];
+          RVar3 = R_RT_CreateHeapInternal
+                            ((uint)auStack_1fd44,flags,
+                             (char *)(ulonglong)(uint)pRStack_1fd40[uVar8]._padding_,
+                             (char *)pRStack_1fd40[uVar8]._padding_);
+          taskGraph->heaps[uVar8].m_heapID = *(ushort *)CONCAT62(extraout_var,RVar3.m_heapID);
+          taskGraph->heapMemoryUsage = taskGraph->heapMemoryUsage + (ulonglong)flags;
+          if (taskGraph->heapMemoryUsage + (uVar10 - flags) != uVar12) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_compile.cpp"
                                ,0x2ec,ASSERT_TYPE_ASSERT,
                                "(reserveNeeded + taskGraph.heapMemoryUsage == totalHeapSizes)","%s")
             ;
           }
-          uVar10 = (int)uVar16 + 1;
-          uVar16 = (ulonglong)uVar10;
-          uVar12 = uVar12 - RVar3;
-        } while (uVar10 < *puVar1);
+          uVar8 = (int)uVar14 + 1;
+          uVar14 = (ulonglong)uVar8;
+          uVar10 = uVar10 - flags;
+        } while (uVar8 < *heapCount);
       }
       Sys_Microseconds();
       Com_Printf(8,"%s duration: %lu us\n");
-      R_TG_CreateResources(param_4);
+      R_TG_CreateResources(taskGraph);
       Sys_Microseconds();
       Com_Printf(8,"%s duration: %lu us\n");
-      R_TG_CreateTasks(pCStack_1fd28,pRStack_1fd30,&RStack_1fd18,param_4);
+      R_TG_CreateTasks(pCStack_1fd28,pRStack_1fd30,&RStack_1fd18,taskGraph);
       Sys_Microseconds();
       Com_Printf(8,"%s duration: %lu us\n");
       R_RT_AllocationLockSentry::~R_RT_AllocationLockSentry(aRStack_1fd48);
     }
-    else if (*puVar1 != 0) {
-      uVar13 = param_4->heapMemoryUsage;
-      piVar9 = (int *)((longlong)&RStack_1fd18.heaps[0]._padding_ + 4);
-      uVar16 = (ulonglong)*puVar1;
+    else if (*heapCount != 0) {
+      uVar11 = taskGraph->heapMemoryUsage;
+      piVar7 = (int *)((longlong)&RStack_1fd18.heaps[0]._padding_ + 4);
+      uVar14 = (ulonglong)*heapCount;
       do {
-        uVar13 = uVar13 + (uint)(*piVar9 << 0x10);
-        piVar9 = piVar9 + 0x50e;
-        uVar16 = uVar16 - 1;
-      } while (uVar16 != 0);
-      param_4->heapMemoryUsage = uVar13;
+        uVar11 = uVar11 + (uint)(*piVar7 << 0x10);
+        piVar7 = piVar7 + 0x50e;
+        uVar14 = uVar14 - 1;
+      } while (uVar14 != 0);
+      taskGraph->heapMemoryUsage = uVar11;
     }
     return;
   }
@@ -3873,7 +3894,7 @@ R_TG_Compiler * __thiscall R_TG_Compiler::R_TG_Compiler(R_TG_Compiler *this)
 
 // 142131710  NewTask  (gfx_d3d/r_taskgraph_compile.cpp:1472)
 
-Task * __thiscall R_TG_Compiler::NewTask(R_TG_Compiler *this,char *param_1)
+Task * __thiscall R_TG_Compiler::NewTask(R_TG_Compiler *this,char *pName)
 
 {
   Task *this_00;
@@ -3894,7 +3915,7 @@ Task * __thiscall R_TG_Compiler::NewTask(R_TG_Compiler *this,char *param_1)
   }
   this->m_taskAllocs = uVar1 + 1;
   this_00 = this->m_taskPool + uVar1;
-  tg::Task::Task(this_00,param_1);
+  tg::Task::Task(this_00,pName);
   uVar1 = this->m_taskAttachmentsCount;
   uVar2 = this->m_taskResourceDescCount;
   this_00->m_attachmentLimit = 0xa80 - uVar1;
@@ -3923,7 +3944,7 @@ Task * __thiscall R_TG_Compiler::NewTask(R_TG_Compiler *this,char *param_1)
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl R_TG_Create(R_TG_Script *param_1,R_TG_CompileOptions *param_2,GfxTaskGraph *param_3)
+bool __cdecl R_TG_Create(R_TG_Script *script,R_TG_CompileOptions *options,GfxTaskGraph *taskGraph)
 
 {
   bool bVar1;
@@ -3941,19 +3962,19 @@ bool __cdecl R_TG_Create(R_TG_Script *param_1,R_TG_CompileOptions *param_2,GfxTa
   uint local_3c;
   uint local_38;
   
-  local_98._0_8_ = param_1->tasks;
-  local_98._8_4_ = param_1->taskCount;
-  local_3c = (((param_2->field0_0x0).raw & 0x400) != 0) + 1;
-  local_38 = param_1->dynamicSceneSizeStepCount;
+  local_98._0_8_ = script->tasks;
+  local_98._8_4_ = script->taskCount;
+  local_3c = (((options->field0_0x0).raw & 0x400) != 0) + 1;
+  local_38 = script->dynamicSceneSizeStepCount;
   local_98._16_16_ = (undefined1  [16])0x0;
   local_78 = 0;
-  local_70 = param_1->externalResourceNames;
-  local_68 = param_1->externalResources;
-  local_60 = param_1->externalResourceCount;
-  local_58 = param_1->outputResourceNames;
-  local_50 = param_1->outputResourceCount;
-  local_48 = param_1->taskDependencies;
-  local_40 = param_1->taskDependencyCount;
+  local_70 = script->externalResourceNames;
+  local_68 = script->externalResources;
+  local_60 = script->externalResourceCount;
+  local_58 = script->outputResourceNames;
+  local_50 = script->outputResourceCount;
+  local_48 = script->taskDependencies;
+  local_40 = script->taskDependencyCount;
   if (0x150 < local_60 + local_98._8_4_) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_compile.cpp",
@@ -3963,7 +3984,7 @@ bool __cdecl R_TG_Create(R_TG_Script *param_1,R_TG_CompileOptions *param_2,GfxTa
   }
   local_res8.verbose = false;
   local_res8.mergeReadAccess = true;
-  local_res8.batchCompute = (bool)((byte)((param_2->field0_0x0).raw >> 8) & 1);
+  local_res8.batchCompute = (bool)((byte)((options->field0_0x0).raw >> 8) & 1);
   local_res8.tileCache = false;
   local_res8.useScriptOrder = false;
   local_res10 = s_compilerBuffer;
@@ -3996,7 +4017,7 @@ bool __cdecl R_TG_Create(R_TG_Script *param_1,R_TG_CompileOptions *param_2,GfxTa
     }
     Sys_Microseconds();
     Com_Printf(8,"%s duration: %lu us\n");
-    R_TG_CreateInternal((Compiler *)s_compilerBuffer,param_1,param_2,param_3);
+    R_TG_CreateInternal((Compiler *)s_compilerBuffer,script,options,taskGraph);
     (**(code **)s_compilerBuffer._0_8_)(s_compilerBuffer,0);
     return true;
   }
@@ -4026,7 +4047,7 @@ bool __cdecl R_TG_Create(R_TG_Script *param_1,R_TG_CompileOptions *param_2,GfxTa
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "R_RT_Flags": Some values do not have unique names */
 
-void __cdecl R_TG_Destroy(GfxTaskGraph *param_1)
+void __cdecl R_TG_Destroy(GfxTaskGraph *taskGraph)
 
 {
   R_RT_Surface *pRVar1;
@@ -4049,15 +4070,15 @@ void __cdecl R_TG_Destroy(GfxTaskGraph *param_1)
   
   local_68 = 0xfffffffffffffffe;
   local_38 = __security_cookie ^ (ulonglong)auStackY_a8;
-  if (param_1->resourceCount != 0) {
-    local_70 = param_1;
+  if (taskGraph->resourceCount != 0) {
+    local_70 = taskGraph;
     R_RT_AllocationLockSentry::R_RT_AllocationLockSentry(local_78);
     uVar7 = 0;
-    pGVar5 = param_1;
+    pGVar5 = taskGraph;
     uVar9 = uVar7;
-    if (param_1->resourceCount != 0) {
+    if (taskGraph->resourceCount != 0) {
       do {
-        param_1 = pGVar5;
+        taskGraph = pGVar5;
         if (pGVar5->resources[uVar9].allocCount != 0) {
           uVar8 = 0;
           uVar3 = uVar7;
@@ -4095,7 +4116,7 @@ void __cdecl R_TG_Destroy(GfxTaskGraph *param_1)
               (pRVar4->m_tracking).m_location = (char *)0x0;
               uVar6 = (int)uVar3 + 1;
               uVar8 = pGVar5->resources[uVar9].handleUniqueCount;
-              param_1 = local_70;
+              taskGraph = local_70;
               uVar3 = (ulonglong)uVar6;
             } while (uVar6 < uVar8);
           }
@@ -4113,24 +4134,24 @@ void __cdecl R_TG_Destroy(GfxTaskGraph *param_1)
           }
         }
         uVar8 = (int)uVar9 + 1;
-        pGVar5 = param_1;
+        pGVar5 = taskGraph;
         uVar9 = (ulonglong)uVar8;
-      } while (uVar8 < param_1->resourceCount);
+      } while (uVar8 < taskGraph->resourceCount);
     }
-    param_1->resourceCount = 0;
-    if (param_1->heapCount != 0) {
+    taskGraph->resourceCount = 0;
+    if (taskGraph->heapCount != 0) {
       PMem_Free((StreamerMemLoan *)local_58,"tg_buffer_counters",PMEM_STACK_GAME);
       StreamerMemLoan::~StreamerMemLoan((StreamerMemLoan *)local_58);
-      if (param_1->heapCount != 0) {
+      if (taskGraph->heapCount != 0) {
         do {
-          R_RT_DestroyHeap((R_RT_HeapHandle)param_1->heaps[uVar7].m_heapID);
-          param_1->heaps[uVar7].m_heapID = 0;
+          R_RT_DestroyHeap((R_RT_HeapHandle)taskGraph->heaps[uVar7].m_heapID);
+          taskGraph->heaps[uVar7].m_heapID = 0;
           uVar8 = (int)uVar7 + 1;
           uVar7 = (ulonglong)uVar8;
-        } while (uVar8 < param_1->heapCount);
+        } while (uVar8 < taskGraph->heapCount);
       }
     }
-    param_1->heapCount = 0;
+    taskGraph->heapCount = 0;
     R_RT_AllocationLockSentry::~R_RT_AllocationLockSentry(local_78);
   }
   return;
@@ -4141,41 +4162,41 @@ void __cdecl R_TG_Destroy(GfxTaskGraph *param_1)
 
 void __cdecl
 std::_Pop_heap_hole_by_index<unsigned_int_*,unsigned_int,<lambda_9fedb4a619475da46aabb2ce33c524ec>_>
-          (uint *param_1,long64 param_2,long64 param_3,uint *param_4,
-          <lambda_9fedb4a619475da46aabb2ce33c524ec> param_5)
+          (uint *_First,long64 _Hole,long64 _Bottom,uint *_Val,
+          <lambda_9fedb4a619475da46aabb2ce33c524ec> _Pred)
 
 {
   longlong lVar1;
   longlong lVar2;
   longlong lVar3;
   
-  lVar2 = param_3 + -1 >> 1;
-  lVar1 = param_2;
+  lVar2 = _Bottom + -1 >> 1;
+  lVar1 = _Hole;
   while (lVar1 < lVar2) {
     lVar3 = (2 - (ulonglong)
-                 (*(uint *)((longlong)&(*param_5.heaps)[param_1[lVar1 * 2 + 1]]._padding_ + 4) <
-                 *(uint *)((longlong)&(*param_5.heaps)[param_1[lVar1 * 2 + 2]]._padding_ + 4))) +
+                 (*(uint *)((longlong)&(*_Pred.heaps)[_First[lVar1 * 2 + 1]]._padding_ + 4) <
+                 *(uint *)((longlong)&(*_Pred.heaps)[_First[lVar1 * 2 + 2]]._padding_ + 4))) +
             lVar1 * 2;
-    param_1[lVar1] = param_1[lVar3];
+    _First[lVar1] = _First[lVar3];
     lVar1 = lVar3;
   }
-  if ((lVar1 == lVar2) && ((param_3 & 1U) == 0)) {
-    param_1[lVar1] = param_1[param_3 + -1];
-    lVar1 = param_3 + -1;
+  if ((lVar1 == lVar2) && ((_Bottom & 1U) == 0)) {
+    _First[lVar1] = _First[_Bottom + -1];
+    lVar1 = _Bottom + -1;
   }
-  if (param_2 < lVar1) {
+  if (_Hole < lVar1) {
     do {
       lVar2 = lVar1 + -1 >> 1;
-      if (*(uint *)((longlong)&(*param_5.heaps)[param_1[lVar2]]._padding_ + 4) <=
-          *(uint *)((longlong)&(*param_5.heaps)[*param_4]._padding_ + 4)) goto LAB_14212fff3;
-      param_1[lVar1] = param_1[lVar2];
+      if (*(uint *)((longlong)&(*_Pred.heaps)[_First[lVar2]]._padding_ + 4) <=
+          *(uint *)((longlong)&(*_Pred.heaps)[*_Val]._padding_ + 4)) goto LAB_14212fff3;
+      _First[lVar1] = _First[lVar2];
       lVar1 = lVar2;
-    } while (param_2 < lVar2);
-    param_1[lVar2] = *param_4;
+    } while (_Hole < lVar2);
+    _First[lVar2] = *_Val;
   }
   else {
 LAB_14212fff3:
-    param_1[lVar1] = *param_4;
+    _First[lVar1] = *_Val;
   }
   return;
 }
@@ -4185,33 +4206,32 @@ LAB_14212fff3:
 
 void __cdecl
 std::_Med3_unchecked<unsigned_int_*,<lambda_9fedb4a619475da46aabb2ce33c524ec>_>
-          (uint *param_1,uint *param_2,uint *param_3,
-          <lambda_9fedb4a619475da46aabb2ce33c524ec> param_4)
+          (uint *_First,uint *_Mid,uint *_Last,<lambda_9fedb4a619475da46aabb2ce33c524ec> _Pred)
 
 {
   uint uVar1;
   R_TG_HeapAllocatorExplicitFree *pRVar2;
   ulonglong uVar3;
   
-  pRVar2 = *param_4.heaps;
-  uVar1 = *param_2;
+  pRVar2 = *_Pred.heaps;
+  uVar1 = *_Mid;
   uVar3 = (ulonglong)uVar1;
-  if (*(uint *)((longlong)&pRVar2[*param_1]._padding_ + 4) <
+  if (*(uint *)((longlong)&pRVar2[*_First]._padding_ + 4) <
       *(uint *)((longlong)&pRVar2[uVar3]._padding_ + 4)) {
-    *param_2 = *param_1;
-    *param_1 = uVar1;
-    uVar3 = (ulonglong)*param_2;
-    pRVar2 = *param_4.heaps;
+    *_Mid = *_First;
+    *_First = uVar1;
+    uVar3 = (ulonglong)*_Mid;
+    pRVar2 = *_Pred.heaps;
   }
-  uVar1 = *param_3;
+  uVar1 = *_Last;
   if (*(uint *)((longlong)&pRVar2[uVar3]._padding_ + 4) <
       *(uint *)((longlong)&pRVar2[uVar1]._padding_ + 4)) {
-    *param_3 = (uint)uVar3;
-    *param_2 = uVar1;
-    if (*(uint *)((longlong)&(*param_4.heaps)[*param_1]._padding_ + 4) <
-        *(uint *)((longlong)&(*param_4.heaps)[uVar1]._padding_ + 4)) {
-      *param_2 = *param_1;
-      *param_1 = uVar1;
+    *_Last = (uint)uVar3;
+    *_Mid = uVar1;
+    if (*(uint *)((longlong)&(*_Pred.heaps)[*_First]._padding_ + 4) <
+        *(uint *)((longlong)&(*_Pred.heaps)[uVar1]._padding_ + 4)) {
+      *_Mid = *_First;
+      *_First = uVar1;
     }
   }
   return;
@@ -4233,38 +4253,38 @@ std::_Partition_by_median_guess_unchecked<unsigned_int_*,<lambda_9fedb4a619475da
   uint *puVar5;
   uint *puVar6;
   uint *puVar7;
-  uint *puVar8;
+  uint *_Mid;
   
-  puVar8 = param_1 + ((longlong)param_2 - (longlong)param_1 >> 3);
+  _Mid = param_1 + ((longlong)param_2 - (longlong)param_1 >> 3);
   lVar3 = (longlong)param_2 + (-4 - (longlong)param_1) >> 2;
   if (lVar3 < 0x29) {
     _Med3_unchecked<unsigned_int_*,<lambda_9fedb4a619475da46aabb2ce33c524ec>_>
-              (param_1,puVar8,param_2 + -1,param_3);
+              (param_1,_Mid,param_2 + -1,param_3);
   }
   else {
     lVar3 = lVar3 + 1 >> 3;
     _Med3_unchecked<unsigned_int_*,<lambda_9fedb4a619475da46aabb2ce33c524ec>_>
               (param_1,param_1 + lVar3,param_1 + lVar3 * 2,param_3);
     _Med3_unchecked<unsigned_int_*,<lambda_9fedb4a619475da46aabb2ce33c524ec>_>
-              (puVar8 + -lVar3,puVar8,puVar8 + lVar3,param_3);
+              (_Mid + -lVar3,_Mid,_Mid + lVar3,param_3);
     _Med3_unchecked<unsigned_int_*,<lambda_9fedb4a619475da46aabb2ce33c524ec>_>
               (param_2 + lVar3 * -2 + -1,param_2 + (-1 - lVar3),param_2 + -1,param_3);
     _Med3_unchecked<unsigned_int_*,<lambda_9fedb4a619475da46aabb2ce33c524ec>_>
-              (param_1 + lVar3,puVar8,param_2 + (-1 - lVar3),param_3);
+              (param_1 + lVar3,_Mid,param_2 + (-1 - lVar3),param_3);
   }
-  puVar5 = puVar8 + 1;
-  if (param_1 < puVar8) {
+  puVar5 = _Mid + 1;
+  if (param_1 < _Mid) {
     do {
-      uVar2 = *(uint *)((longlong)&(*param_3.heaps)[puVar8[-1]]._padding_ + 4);
-      uVar1 = *(uint *)((longlong)&(*param_3.heaps)[*puVar8]._padding_ + 4);
+      uVar2 = *(uint *)((longlong)&(*param_3.heaps)[_Mid[-1]]._padding_ + 4);
+      uVar1 = *(uint *)((longlong)&(*param_3.heaps)[*_Mid]._padding_ + 4);
       if ((uVar2 >= uVar1 && uVar2 != uVar1) || (uVar2 < uVar1)) break;
-      puVar8 = puVar8 + -1;
-    } while (param_1 < puVar8);
+      _Mid = _Mid + -1;
+    } while (param_1 < _Mid);
   }
   puVar6 = puVar5;
-  puVar7 = puVar8;
+  puVar7 = _Mid;
   if (puVar5 < param_2) {
-    uVar1 = *(uint *)((longlong)&(*param_3.heaps)[*puVar8]._padding_ + 4);
+    uVar1 = *(uint *)((longlong)&(*param_3.heaps)[*_Mid]._padding_ + 4);
     do {
       uVar2 = *(uint *)((longlong)&(*param_3.heaps)[*puVar5]._padding_ + 4);
       puVar6 = puVar5;
@@ -4281,31 +4301,31 @@ joined_r0x00014212fd8a:
       for (; param_1 < puVar7; puVar7 = puVar7 + -1) {
         puVar4 = puVar4 + -1;
         uVar2 = *(uint *)((longlong)&(*param_3.heaps)[*puVar4]._padding_ + 4);
-        uVar1 = *(uint *)((longlong)&(*param_3.heaps)[*puVar8]._padding_ + 4);
+        uVar1 = *(uint *)((longlong)&(*param_3.heaps)[*_Mid]._padding_ + 4);
         if (uVar2 <= uVar1) {
           if (uVar2 < uVar1) break;
-          puVar8 = puVar8 + -1;
-          if (puVar8 != puVar4) {
-            uVar1 = *puVar8;
-            *puVar8 = *puVar4;
+          _Mid = _Mid + -1;
+          if (_Mid != puVar4) {
+            uVar1 = *_Mid;
+            *_Mid = *puVar4;
             *puVar4 = uVar1;
           }
         }
       }
       if (puVar7 == param_1) {
         if (puVar5 == param_2) {
-          __return_storage_ptr__->first = puVar8;
+          __return_storage_ptr__->first = _Mid;
           __return_storage_ptr__->second = puVar6;
           return __return_storage_ptr__;
         }
         if (puVar6 != puVar5) {
-          uVar1 = *puVar8;
-          *puVar8 = *puVar6;
+          uVar1 = *_Mid;
+          *_Mid = *puVar6;
           *puVar6 = uVar1;
         }
-        uVar1 = *puVar8;
-        *puVar8 = *puVar5;
-        puVar8 = puVar8 + 1;
+        uVar1 = *_Mid;
+        *_Mid = *puVar5;
+        _Mid = _Mid + 1;
         *puVar5 = uVar1;
         puVar5 = puVar5 + 1;
         puVar6 = puVar6 + 1;
@@ -4313,14 +4333,14 @@ joined_r0x00014212fd8a:
       else {
         puVar7 = puVar7 + -1;
         if (puVar5 == param_2) {
-          puVar8 = puVar8 + -1;
-          if (puVar7 != puVar8) {
+          _Mid = _Mid + -1;
+          if (puVar7 != _Mid) {
             uVar1 = *puVar7;
-            *puVar7 = *puVar8;
-            *puVar8 = uVar1;
+            *puVar7 = *_Mid;
+            *_Mid = uVar1;
           }
-          uVar1 = *puVar8;
-          *puVar8 = puVar6[-1];
+          uVar1 = *_Mid;
+          *_Mid = puVar6[-1];
           puVar6[-1] = uVar1;
           puVar6 = puVar6 + -1;
         }
@@ -4333,7 +4353,7 @@ joined_r0x00014212fd8a:
       }
       goto joined_r0x00014212fd45;
     }
-    uVar1 = *(uint *)((longlong)&(*param_3.heaps)[*puVar8]._padding_ + 4);
+    uVar1 = *(uint *)((longlong)&(*param_3.heaps)[*_Mid]._padding_ + 4);
     uVar2 = *(uint *)((longlong)&(*param_3.heaps)[*puVar5]._padding_ + 4);
     if (uVar1 <= uVar2) {
       if (uVar1 < uVar2) goto joined_r0x00014212fd8a;
@@ -4353,8 +4373,7 @@ joined_r0x00014212fd8a:
 
 void __cdecl
 std::_Sort_unchecked<unsigned_int_*,<lambda_9fedb4a619475da46aabb2ce33c524ec>_>
-          (uint *param_1,uint *param_2,long64 param_3,
-          <lambda_9fedb4a619475da46aabb2ce33c524ec> param_4)
+          (uint *_First,uint *_Last,long64 _Ideal,<lambda_9fedb4a619475da46aabb2ce33c524ec> _Pred)
 
 {
   longlong lVar1;
@@ -4374,25 +4393,25 @@ std::_Sort_unchecked<unsigned_int_*,<lambda_9fedb4a619475da46aabb2ce33c524ec>_>
   uint local_res8 [2];
   pair<unsigned_int_*,unsigned_int_*> local_38;
   
-  lVar6 = (longlong)param_2 - (longlong)param_1;
+  lVar6 = (longlong)_Last - (longlong)_First;
   do {
     lVar6 = lVar6 >> 2;
     if (lVar6 < 0x21) {
 LAB_142130106:
-      if (((1 < lVar6) && (param_1 != param_2)) && (puVar10 = param_1 + 1, puVar10 != param_2)) {
+      if (((1 < lVar6) && (_First != _Last)) && (puVar10 = _First + 1, puVar10 != _Last)) {
         _Size = 4;
         puVar9 = puVar10;
         do {
-          pRVar4 = *param_4.heaps;
+          pRVar4 = *_Pred.heaps;
           uVar2 = *puVar9;
           uVar3 = *(uint *)((longlong)&pRVar4[uVar2]._padding_ + 4);
-          if (*(uint *)((longlong)&pRVar4[*param_1]._padding_ + 4) < uVar3) {
-            memmove(puVar10,param_1,_Size);
-            *param_1 = uVar2;
+          if (*(uint *)((longlong)&pRVar4[*_First]._padding_ + 4) < uVar3) {
+            memmove(puVar10,_First,_Size);
+            *_First = uVar2;
           }
           else {
-            uVar13 = (ulonglong)*(uint *)((longlong)param_1 + (_Size - 4));
-            puVar5 = (uint *)((longlong)param_1 + (_Size - 4));
+            uVar13 = (ulonglong)*(uint *)((longlong)_First + (_Size - 4));
+            puVar5 = (uint *)((longlong)_First + (_Size - 4));
             puVar12 = puVar9;
             puVar11 = puVar9;
             if (*(uint *)((longlong)&pRVar4[uVar13]._padding_ + 4) < uVar3) {
@@ -4402,86 +4421,86 @@ LAB_142130106:
                 uVar13 = (ulonglong)puVar12[-1];
                 puVar5 = puVar12 + -1;
                 puVar11 = puVar12;
-              } while (*(uint *)((longlong)&(*param_4.heaps)[puVar12[-1]]._padding_ + 4) <
-                       *(uint *)((longlong)&(*param_4.heaps)[uVar2]._padding_ + 4));
+              } while (*(uint *)((longlong)&(*_Pred.heaps)[puVar12[-1]]._padding_ + 4) <
+                       *(uint *)((longlong)&(*_Pred.heaps)[uVar2]._padding_ + 4));
             }
             *puVar12 = uVar2;
           }
           puVar9 = puVar9 + 1;
           _Size = _Size + 4;
-        } while (puVar9 != param_2);
+        } while (puVar9 != _Last);
       }
       return;
     }
-    if (param_3 < 1) {
+    if (_Ideal < 1) {
       if (0x20 < lVar6) {
-        uVar13 = (longlong)param_2 - (longlong)param_1 >> 2;
-        lVar6 = (longlong)param_2 - (longlong)param_1 >> 3;
+        uVar13 = (longlong)_Last - (longlong)_First >> 2;
+        lVar6 = (longlong)_Last - (longlong)_First >> 3;
         if (0 < lVar6) {
           lVar8 = (longlong)(uVar13 - 1) >> 1;
           do {
-            uVar2 = param_1[lVar6 + -1];
+            uVar2 = _First[lVar6 + -1];
             lVar6 = lVar6 + -1;
             lVar1 = lVar6;
             while (lVar1 < lVar8) {
               lVar7 = (2 - (ulonglong)
-                           (*(uint *)((longlong)&(*param_4.heaps)[param_1[lVar1 * 2 + 1]]._padding_
-                                     + 4) <
-                           *(uint *)((longlong)&(*param_4.heaps)[param_1[lVar1 * 2 + 2]]._padding_ +
-                                    4))) + lVar1 * 2;
-              param_1[lVar1] = param_1[lVar7];
+                           (*(uint *)((longlong)&(*_Pred.heaps)[_First[lVar1 * 2 + 1]]._padding_ + 4
+                                     ) <
+                           *(uint *)((longlong)&(*_Pred.heaps)[_First[lVar1 * 2 + 2]]._padding_ + 4)
+                           )) + lVar1 * 2;
+              _First[lVar1] = _First[lVar7];
               lVar1 = lVar7;
             }
             if ((lVar1 == lVar8) && ((uVar13 & 1) == 0)) {
-              param_1[lVar1] = param_1[uVar13 - 1];
+              _First[lVar1] = _First[uVar13 - 1];
               lVar1 = uVar13 - 1;
             }
             while (lVar6 < lVar1) {
               lVar7 = lVar1 + -1 >> 1;
-              if (*(uint *)((longlong)&(*param_4.heaps)[param_1[lVar7]]._padding_ + 4) <=
-                  *(uint *)((longlong)&(*param_4.heaps)[uVar2]._padding_ + 4)) break;
-              param_1[lVar1] = param_1[lVar7];
+              if (*(uint *)((longlong)&(*_Pred.heaps)[_First[lVar7]]._padding_ + 4) <=
+                  *(uint *)((longlong)&(*_Pred.heaps)[uVar2]._padding_ + 4)) break;
+              _First[lVar1] = _First[lVar7];
               lVar1 = lVar7;
             }
-            param_1[lVar1] = uVar2;
+            _First[lVar1] = uVar2;
           } while (0 < lVar6);
         }
         if ((longlong)uVar13 < 2) {
           return;
         }
-        puVar10 = param_2 + -1;
+        puVar10 = _Last + -1;
         do {
           if (1 < (longlong)uVar13) {
             local_res8[0] = *puVar10;
-            *puVar10 = *param_1;
+            *puVar10 = *_First;
             _Pop_heap_hole_by_index<unsigned_int_*,unsigned_int,<lambda_9fedb4a619475da46aabb2ce33c524ec>_>
-                      (param_1,0,(longlong)puVar10 - (longlong)param_1 >> 2,local_res8,param_4);
+                      (_First,0,(longlong)puVar10 - (longlong)_First >> 2,local_res8,_Pred);
           }
           puVar10 = puVar10 + -1;
-          uVar13 = (longlong)puVar10 + (4 - (longlong)param_1) >> 2;
+          uVar13 = (longlong)puVar10 + (4 - (longlong)_First) >> 2;
         } while (1 < (longlong)uVar13);
         return;
       }
       goto LAB_142130106;
     }
     _Partition_by_median_guess_unchecked<unsigned_int_*,<lambda_9fedb4a619475da46aabb2ce33c524ec>_>
-              (&local_38,param_1,param_2,param_4);
+              (&local_38,_First,_Last,_Pred);
     puVar9 = local_38.second;
     puVar10 = local_38.first;
-    param_3 = (param_3 >> 1) + (param_3 >> 2);
-    if ((longlong)((longlong)local_38.first - (longlong)param_1 & 0xfffffffffffffffcU) <
-        (longlong)((longlong)param_2 - (longlong)local_38.second & 0xfffffffffffffffcU)) {
+    _Ideal = (_Ideal >> 1) + (_Ideal >> 2);
+    if ((longlong)((longlong)local_38.first - (longlong)_First & 0xfffffffffffffffcU) <
+        (longlong)((longlong)_Last - (longlong)local_38.second & 0xfffffffffffffffcU)) {
       _Sort_unchecked<unsigned_int_*,<lambda_9fedb4a619475da46aabb2ce33c524ec>_>
-                (param_1,local_38.first,param_3,param_4);
-      param_1 = puVar9;
-      puVar10 = param_2;
+                (_First,local_38.first,_Ideal,_Pred);
+      _First = puVar9;
+      puVar10 = _Last;
     }
     else {
       _Sort_unchecked<unsigned_int_*,<lambda_9fedb4a619475da46aabb2ce33c524ec>_>
-                (local_38.second,param_2,param_3,param_4);
+                (local_38.second,_Last,_Ideal,_Pred);
     }
-    lVar6 = (longlong)puVar10 - (longlong)param_1;
-    param_2 = puVar10;
+    lVar6 = (longlong)puVar10 - (longlong)_First;
+    _Last = puVar10;
   } while( true );
 }
 

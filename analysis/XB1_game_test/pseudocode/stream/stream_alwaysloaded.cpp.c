@@ -20,46 +20,46 @@
 
 bool __cdecl
 Stream_ApplyAlwaysloadedFlags_Images
-          (AlwaysloadedFlags *param_1,StreamingInfo *param_2,uint *param_3,
-          AlwaysloadedTotalsGather *param_4)
+          (AlwaysloadedFlags *flags,StreamingInfo *streamingInfo,uint *forceBits,
+          AlwaysloadedTotalsGather *outTotals)
 
 {
-  GfxImage *pGVar1;
+  GfxImage *image;
+  uint uVar1;
   uint uVar2;
+  uint imageFlatIndex;
   uint uVar3;
   uint uVar4;
   uint uVar5;
-  uint uVar6;
-  uint uVar7;
-  GfxImageStreamLevelCountAndSize *pGVar8;
+  GfxImageStreamLevelCountAndSize *pGVar6;
   uint local_48;
   
-  uVar7 = 0;
+  uVar5 = 0;
   local_48 = 0;
-  if (param_1->imageCount != 0) {
+  if (flags->imageCount != 0) {
     do {
       if (s_processStreamingInfoState.cancel != false) {
         return false;
       }
-      pGVar1 = param_1->images[local_48];
-      if ((pGVar1->flags >> 6 & 1) == 0) {
-        uVar7 = uVar7 + 4;
+      image = flags->images[local_48];
+      if ((image->flags >> 6 & 1) == 0) {
+        uVar5 = uVar5 + 4;
       }
       else {
-        uVar2 = DB_GetGfxImageIndex(pGVar1);
-        uVar6 = 0;
-        pGVar8 = &pGVar1->streams[0].levelCountAndSize;
+        uVar1 = DB_GetGfxImageIndex(image);
+        uVar4 = 0;
+        pGVar6 = &image->streams[0].levelCountAndSize;
         do {
-          uVar4 = uVar2 * 4 + uVar6;
-          if ((param_1->imageFlags[uVar7 >> 5] & 0x80000000U >> ((byte)uVar7 & 0x1f)) != 0) {
-            if ((((GfxImageStreamData *)(pGVar8 + -8))->xpakEntry).key == 0) {
+          imageFlatIndex = uVar1 * 4 + uVar4;
+          if ((flags->imageFlags[uVar5 >> 5] & 0x80000000U >> ((byte)uVar5 & 0x1f)) != 0) {
+            if ((((GfxImageStreamData *)(pGVar6 + -8))->xpakEntry).key == 0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_alwaysloaded.cpp"
                                  ,0x5e,ASSERT_TYPE_ASSERT,
                                  "( ( image->streams[imagePartIndex].xpakEntry.key ) )",
                                  "( image->name ) = %s");
             }
-            if (0x4ffff < uVar4) {
+            if (0x4ffff < imageFlatIndex) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_alwaysloaded.cpp"
                                  ,0x61,ASSERT_TYPE_ASSERT,
@@ -68,22 +68,22 @@ Stream_ApplyAlwaysloadedFlags_Images
                                  "flatIndex doesn\'t index ARRAY_COUNT( s_processStreamingInfoState.imageForcedBits ) << 5\n\t%i not in [0, %i)"
                                 );
             }
-            Stream_ImageRecord_SetImageDistanceAlwaysLoaded(uVar4);
-            if (param_3 == (uint *)0x0) {
+            Stream_ImageRecord_SetImageDistanceAlwaysLoaded(imageFlatIndex);
+            if (forceBits == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0xc,
                                  ASSERT_TYPE_SANITY,"( array )","%s");
             }
-            uVar5 = 1 << ((byte)uVar4 & 0x1f);
-            if ((param_3[(longlong)(int)uVar4 >> 5] & uVar5) == 0) {
-              if ((pGVar1->flags >> 6 & 1) == 0) {
+            uVar3 = 1 << ((byte)imageFlatIndex & 0x1f);
+            if ((forceBits[(longlong)(int)imageFlatIndex >> 5] & uVar3) == 0) {
+              if ((image->flags >> 6 & 1) == 0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_load_common.h"
                                    ,0xc9,ASSERT_TYPE_ASSERT,"(R_IsStreamedImage( image ))","%s");
               }
-              uVar3 = Image_GetStreamedPartCount(pGVar1);
-              if (uVar3 <= uVar6) {
-                Image_GetStreamedPartCount(pGVar1);
+              uVar2 = Image_GetStreamedPartCount(image);
+              if (uVar2 <= uVar4) {
+                Image_GetStreamedPartCount(image);
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_load_common.h"
                                    ,0xca,ASSERT_TYPE_ASSERT,
@@ -92,37 +92,38 @@ Stream_ApplyAlwaysloadedFlags_Images
                                    "part doesn\'t index Image_GetStreamedPartCount( image )\n\t%i not in [0, %i)"
                                   );
               }
-              uVar3 = *pGVar8 >> 4;
-              if (uVar6 != 0) {
-                uVar3 = uVar3 - (pGVar1->streams[uVar6 - 1].levelCountAndSize >> 4);
+              uVar2 = *pGVar6 >> 4;
+              if (uVar4 != 0) {
+                uVar2 = uVar2 - (image->streams[uVar4 - 1].levelCountAndSize >> 4);
               }
-              if (param_4->perFlagTotal == (uint *)0x0) {
+              if (outTotals->perFlagTotal == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_alwaysloaded_totals.h"
                                    ,0x2a,ASSERT_TYPE_ASSERT,"(outTotals.perFlagTotal)","%s");
               }
-              *param_4->perFlagTotal = *param_4->perFlagTotal + uVar3;
-              if (param_4->perZoneTotal == (PerZoneTotals *)0x0) {
+              *outTotals->perFlagTotal = *outTotals->perFlagTotal + uVar2;
+              if (outTotals->perZoneTotal == (PerZoneTotals *)0x0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_alwaysloaded_totals.h"
                                    ,0x2e,ASSERT_TYPE_ASSERT,"(outTotals.perZoneTotal)","%s");
               }
-              param_4->perZoneTotal->images = param_4->perZoneTotal->images + uVar3;
-              if (param_3 == (uint *)0x0) {
+              outTotals->perZoneTotal->images = outTotals->perZoneTotal->images + uVar2;
+              if (forceBits == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0x14,
                                    ASSERT_TYPE_SANITY,"( array )","%s");
               }
-              param_3[(longlong)(int)uVar4 >> 5] = param_3[(longlong)(int)uVar4 >> 5] | uVar5;
+              forceBits[(longlong)(int)imageFlatIndex >> 5] =
+                   forceBits[(longlong)(int)imageFlatIndex >> 5] | uVar3;
             }
           }
-          uVar7 = uVar7 + 1;
-          uVar6 = uVar6 + 1;
-          pGVar8 = pGVar8 + 10;
-        } while (uVar6 < 4);
+          uVar5 = uVar5 + 1;
+          uVar4 = uVar4 + 1;
+          pGVar6 = pGVar6 + 10;
+        } while (uVar4 < 4);
       }
       local_48 = local_48 + 1;
-    } while (local_48 < param_1->imageCount);
+    } while (local_48 < flags->imageCount);
   }
   return true;
 }
@@ -133,36 +134,37 @@ Stream_ApplyAlwaysloadedFlags_Images
 
 bool __cdecl
 Stream_ApplyAlwaysloadedFlags_ModelSurfs
-          (XModelSurfs **param_1,uint param_2,uint *param_3,AlwaysloadedTotalsGather *param_4)
+          (XModelSurfs **modelSurfsPtr,uint modelSurfCount,uint *meshForced,
+          AlwaysloadedTotalsGather *outTotals)
 
 {
   uint *puVar1;
   uint uVar2;
-  XModelSurfs *pXVar3;
+  XModelSurfs *modelSurfs;
+  uint uVar3;
   uint uVar4;
   uint uVar5;
-  uint uVar6;
   
-  uVar6 = 0;
-  if (param_2 != 0) {
+  uVar5 = 0;
+  if (modelSurfCount != 0) {
     do {
       if (s_processStreamingInfoState.cancel != false) {
         return false;
       }
-      pXVar3 = *param_1;
-      if (pXVar3 == (XModelSurfs *)0x0) {
+      modelSurfs = *modelSurfsPtr;
+      if (modelSurfs == (XModelSurfs *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_alwaysloaded.cpp",
                            0x85,ASSERT_TYPE_ASSERT,"(modelSurfs)","%s");
       }
-      if (pXVar3->shared == (XSurfaceShared *)0x0) {
+      if (modelSurfs->shared == (XSurfaceShared *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xmodel_db.h",0x2eb,
                            ASSERT_TYPE_ASSERT,"(modelSurfs->shared)","%s");
       }
-      if ((pXVar3->shared->flags & STREAMED) != NONE) {
-        uVar4 = DB_GetXModelSurfsIndex(pXVar3);
-        if (0xafff < uVar4) {
+      if ((modelSurfs->shared->flags & STREAMED) != NONE) {
+        uVar3 = DB_GetXModelSurfsIndex(modelSurfs);
+        if (0xafff < uVar3) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_alwaysloaded.cpp"
                              ,0x92,ASSERT_TYPE_ASSERT,
@@ -171,38 +173,38 @@ Stream_ApplyAlwaysloadedFlags_ModelSurfs
                              "index doesn\'t index ARRAY_COUNT( s_processStreamingInfoState.meshForcedBits ) << 5\n\t%i not in [0, %i)"
                             );
         }
-        if (param_3 == (uint *)0x0) {
+        if (meshForced == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0xc,
                              ASSERT_TYPE_SANITY,"( array )","%s");
         }
-        uVar5 = 1 << ((byte)uVar4 & 0x1f);
-        if ((param_3[(longlong)(int)uVar4 >> 5] & uVar5) == 0) {
-          uVar2 = pXVar3->shared->dataSize;
-          if (param_4->perFlagTotal == (uint *)0x0) {
+        uVar4 = 1 << ((byte)uVar3 & 0x1f);
+        if ((meshForced[(longlong)(int)uVar3 >> 5] & uVar4) == 0) {
+          uVar2 = modelSurfs->shared->dataSize;
+          if (outTotals->perFlagTotal == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_alwaysloaded_totals.h"
                                ,0x36,ASSERT_TYPE_ASSERT,"(outTotals.perFlagTotal)","%s");
           }
-          *param_4->perFlagTotal = *param_4->perFlagTotal + uVar2;
-          if (param_4->perZoneTotal == (PerZoneTotals *)0x0) {
+          *outTotals->perFlagTotal = *outTotals->perFlagTotal + uVar2;
+          if (outTotals->perZoneTotal == (PerZoneTotals *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_alwaysloaded_totals.h"
                                ,0x3a,ASSERT_TYPE_ASSERT,"(outTotals.perZoneTotal)","%s");
           }
-          puVar1 = &param_4->perZoneTotal->modelSurfs;
+          puVar1 = &outTotals->perZoneTotal->modelSurfs;
           *puVar1 = *puVar1 + uVar2;
-          if (param_3 == (uint *)0x0) {
+          if (meshForced == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0x14,
                                ASSERT_TYPE_SANITY,"( array )","%s");
           }
-          param_3[(longlong)(int)uVar4 >> 5] = param_3[(longlong)(int)uVar4 >> 5] | uVar5;
+          meshForced[(longlong)(int)uVar3 >> 5] = meshForced[(longlong)(int)uVar3 >> 5] | uVar4;
         }
       }
-      uVar6 = uVar6 + 1;
-      param_1 = param_1 + 1;
-    } while (uVar6 < param_2);
+      uVar5 = uVar5 + 1;
+      modelSurfsPtr = modelSurfsPtr + 1;
+    } while (uVar5 < modelSurfCount);
   }
   return true;
 }
@@ -226,15 +228,15 @@ Stream_ApplyAlwaysloadedFlags_ModelSurfs
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 bool __cdecl
-Stream_AlwaysLoadedFlagCallback(StreamingInfo *param_1,AlwaysloadedTotalsGather *param_2)
+Stream_AlwaysLoadedFlagCallback(StreamingInfo *streamingInfo,AlwaysloadedTotalsGather *outTotals)
 
 {
-  AlwaysloadedFlags *pAVar1;
-  AlwaysloadedFlagType AVar2;
-  bool bVar3;
+  AlwaysloadedFlags *flags;
+  AlwaysloadedFlagType AVar1;
+  bool bVar2;
   
-  AVar2 = DB_GetAlwaysloadedFlagSetTypeForStreamingInfo(param_1);
-  if (Low < AVar2) {
+  AVar1 = DB_GetAlwaysloadedFlagSetTypeForStreamingInfo(streamingInfo);
+  if (Low < AVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_alwaysloaded.cpp",0xab,
                        ASSERT_TYPE_ASSERT,
@@ -243,14 +245,14 @@ Stream_AlwaysLoadedFlagCallback(StreamingInfo *param_1,AlwaysloadedTotalsGather 
                        "flagSetIndex doesn\'t index ARRAY_COUNT( streamingInfo.alwaysloadedFlagSets )\n\t%i not in [0, %i)"
                       );
   }
-  pAVar1 = &param_1->alwaysloadedFlagSets[AVar2].globalFlags;
-  bVar3 = Stream_ApplyAlwaysloadedFlags_Images
-                    (pAVar1,param_1,s_processStreamingInfoState.imageForcedBits,param_2);
-  if (bVar3) {
-    bVar3 = Stream_ApplyAlwaysloadedFlags_ModelSurfs
-                      ((XModelSurfs **)pAVar1[2].images,pAVar1[1].imageCount,
-                       s_processStreamingInfoState.meshForcedBits,param_2);
-    if (bVar3) {
+  flags = &streamingInfo->alwaysloadedFlagSets[AVar1].globalFlags;
+  bVar2 = Stream_ApplyAlwaysloadedFlags_Images
+                    (flags,streamingInfo,s_processStreamingInfoState.imageForcedBits,outTotals);
+  if (bVar2) {
+    bVar2 = Stream_ApplyAlwaysloadedFlags_ModelSurfs
+                      ((XModelSurfs **)flags[2].images,flags[1].imageCount,
+                       s_processStreamingInfoState.meshForcedBits,outTotals);
+    if (bVar2) {
       return true;
     }
   }
@@ -679,7 +681,7 @@ bool __cdecl Stream_AlwaysLoaded_IsFinished(void)
 
 // 141736C50  Stream_AddProgressBits  (stream/stream_alwaysloaded.cpp:427)
 
-void __cdecl Stream_AddProgressBits(ulong64 *param_1,ulong64 *param_2,StreamableBits *param_3)
+void __cdecl Stream_AddProgressBits(ulong64 *hintTotal,ulong64 *hintCompleted,StreamableBits *bits)
 
 {
   uint uVar1;
@@ -688,33 +690,33 @@ void __cdecl Stream_AddProgressBits(ulong64 *param_1,ulong64 *param_2,Streamable
   uint uVar4;
   uint uVar5;
   
-  uVar1 = param_3->mWordCount;
+  uVar1 = bits->mWordCount;
   uVar4 = 0;
   if (uVar1 != 0) {
     do {
-      if (param_3->mWordCount <= uVar4) {
+      if (bits->mWordCount <= uVar4) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0x254,
                            ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( mWordCount )",
                            "index doesn\'t index mWordCount\n\t%i not in [0, %i)");
       }
-      uVar2 = param_3->mStaticForced[(int)uVar4];
-      if (param_3->mWordCount <= uVar4) {
+      uVar2 = bits->mStaticForced[(int)uVar4];
+      if (bits->mWordCount <= uVar4) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0x17a,
                            ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( mWordCount )",
                            "index doesn\'t index mWordCount\n\t%i not in [0, %i)");
       }
-      uVar3 = param_3->mUse[(int)uVar4];
-      if (param_3->mWordCount <= uVar4) {
+      uVar3 = bits->mUse[(int)uVar4];
+      if (bits->mWordCount <= uVar4) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0x1ba,
                            ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( mWordCount )",
                            "index doesn\'t index mWordCount\n\t%i not in [0, %i)");
       }
       uVar5 = uVar4 + 1;
-      *param_1 = *param_1 + (longlong)POPCOUNT(param_3->mValid[(int)uVar4] & uVar2);
-      *param_2 = *param_2 + (longlong)POPCOUNT(uVar3 & uVar2);
+      *hintTotal = *hintTotal + (longlong)POPCOUNT(bits->mValid[(int)uVar4] & uVar2);
+      *hintCompleted = *hintCompleted + (longlong)POPCOUNT(uVar3 & uVar2);
       uVar4 = uVar5;
     } while (uVar5 < uVar1);
   }
@@ -747,18 +749,18 @@ void __cdecl Stream_AddProgressBits(ulong64 *param_1,ulong64 *param_2,Streamable
 /* WARNING: Enum "StreamImageMip": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Stream_AlwaysLoaded_GetProgress(ulong64 *param_1,ulong64 *param_2)
+void __cdecl Stream_AlwaysLoaded_GetProgress(ulong64 *forcedTotal,ulong64 *forcedCompleted)
 
 {
   dvar_t *pdVar1;
   ulonglong uVar2;
   
   Stream_CheckFrontendUpdateLocks();
-  *param_1 = 0;
-  *param_2 = 0;
-  Stream_AddProgressBits(param_1,param_2,&streamFrontendGlob->imageBits);
-  Stream_AddProgressBits(param_1,param_2,&streamFrontendGlob->meshBits);
-  Stream_AddProgressBits(param_1,param_2,&streamFrontendGlob->genericBits);
+  *forcedTotal = 0;
+  *forcedCompleted = 0;
+  Stream_AddProgressBits(forcedTotal,forcedCompleted,&streamFrontendGlob->imageBits);
+  Stream_AddProgressBits(forcedTotal,forcedCompleted,&streamFrontendGlob->meshBits);
+  Stream_AddProgressBits(forcedTotal,forcedCompleted,&streamFrontendGlob->genericBits);
   pdVar1 = DCONST_DVARINT_stream_alwaysLoadedSimulateStuck;
   if (DCONST_DVARINT_stream_alwaysLoadedSimulateStuck == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -768,10 +770,10 @@ void __cdecl Stream_AlwaysLoaded_GetProgress(ulong64 *param_1,ulong64 *param_2)
   Dvar_CheckFrontendServerThread(DCONST_DVARINT_stream_alwaysLoadedSimulateStuck);
   uVar2 = (ulonglong)(pdVar1->current).integer;
   if (uVar2 != 0) {
-    if (*param_2 < uVar2) {
-      uVar2 = *param_2;
+    if (*forcedCompleted < uVar2) {
+      uVar2 = *forcedCompleted;
     }
-    *param_2 = uVar2;
+    *forcedCompleted = uVar2;
   }
   return;
 }
@@ -784,7 +786,7 @@ void __cdecl Stream_AlwaysLoaded_GetProgress(ulong64 *param_1,ulong64 *param_2)
 
 void __cdecl
 IterateStillNeeded<<lambda_935d73221c458f62f04a17d221d98e82>_>
-          (StreamableBits *param_1,<lambda_935d73221c458f62f04a17d221d98e82> param_2)
+          (StreamableBits *bits,<lambda_935d73221c458f62f04a17d221d98e82> iterator)
 
 {
   ulong64 *puVar1;
@@ -793,46 +795,46 @@ IterateStillNeeded<<lambda_935d73221c458f62f04a17d221d98e82>_>
   uint uVar4;
   
   uVar3 = 0;
-  if (param_1->mBitCount != 0) {
-    if (param_1->mBitCount == 0) {
+  if (bits->mBitCount != 0) {
+    if (bits->mBitCount == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0x24d,
                          ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( mBitCount )",
                          "index doesn\'t index mBitCount\n\t%i not in [0, %i)");
     }
     do {
-      if (param_1->mStaticForced == (uint *)0x0) {
+      if (bits->mStaticForced == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0xc,
                            ASSERT_TYPE_SANITY,"( array )","%s");
       }
       uVar4 = 1 << ((byte)uVar3 & 0x1f);
-      if ((param_1->mStaticForced[(longlong)(int)uVar3 >> 5] & uVar4) != 0) {
-        if (param_1->mBitCount <= uVar3) {
+      if ((bits->mStaticForced[(longlong)(int)uVar3 >> 5] & uVar4) != 0) {
+        if (bits->mBitCount <= uVar3) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0x173,
                              ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( mBitCount )",
                              "index doesn\'t index mBitCount\n\t%i not in [0, %i)");
         }
-        if (param_1->mUse == (uint *)0x0) {
+        if (bits->mUse == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0xc,
                              ASSERT_TYPE_SANITY,"( array )","%s");
         }
-        if ((param_1->mUse[(longlong)(int)uVar3 >> 5] & uVar4) == 0) {
-          if (param_1->mBitCount <= uVar3) {
+        if ((bits->mUse[(longlong)(int)uVar3 >> 5] & uVar4) == 0) {
+          if (bits->mBitCount <= uVar3) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0x1b3,
                                ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( mBitCount )",
                                "index doesn\'t index mBitCount\n\t%i not in [0, %i)");
           }
-          if (param_1->mValid == (uint *)0x0) {
+          if (bits->mValid == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0xc,
                                ASSERT_TYPE_SANITY,"( array )","%s");
           }
           DB_GetGfxImageAtIndex(uVar3 >> 2);
-          puVar1 = (param_2.iterator)->LogFailure->remainingAssetsToReport;
+          puVar1 = (iterator.iterator)->LogFailure->remainingAssetsToReport;
           uVar2 = *puVar1;
           if (uVar2 != 0) {
             *puVar1 = uVar2 - 1;
@@ -841,7 +843,7 @@ IterateStillNeeded<<lambda_935d73221c458f62f04a17d221d98e82>_>
         }
       }
       uVar3 = uVar3 + 1;
-    } while (uVar3 < param_1->mBitCount);
+    } while (uVar3 < bits->mBitCount);
   }
   return;
 }
@@ -851,55 +853,55 @@ IterateStillNeeded<<lambda_935d73221c458f62f04a17d221d98e82>_>
 
 void __cdecl
 IterateStillNeeded<<lambda_c7e4d268142b8838bc8343f894cb3914>_>
-          (StreamableBits *param_1,<lambda_c7e4d268142b8838bc8343f894cb3914> param_2)
+          (StreamableBits *bits,<lambda_c7e4d268142b8838bc8343f894cb3914> iterator)
 
 {
   ulong64 *puVar1;
   ulong64 uVar2;
+  uint index;
   uint uVar3;
-  uint uVar4;
   
-  uVar3 = 0;
-  if (param_1->mBitCount != 0) {
-    if (param_1->mBitCount == 0) {
+  index = 0;
+  if (bits->mBitCount != 0) {
+    if (bits->mBitCount == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0x24d,
                          ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( mBitCount )",
                          "index doesn\'t index mBitCount\n\t%i not in [0, %i)");
     }
     do {
-      if (param_1->mStaticForced == (uint *)0x0) {
+      if (bits->mStaticForced == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0xc,
                            ASSERT_TYPE_SANITY,"( array )","%s");
       }
-      uVar4 = 1 << ((byte)uVar3 & 0x1f);
-      if ((param_1->mStaticForced[(longlong)(int)uVar3 >> 5] & uVar4) != 0) {
-        if (param_1->mBitCount <= uVar3) {
+      uVar3 = 1 << ((byte)index & 0x1f);
+      if ((bits->mStaticForced[(longlong)(int)index >> 5] & uVar3) != 0) {
+        if (bits->mBitCount <= index) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0x173,
                              ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( mBitCount )",
                              "index doesn\'t index mBitCount\n\t%i not in [0, %i)");
         }
-        if (param_1->mUse == (uint *)0x0) {
+        if (bits->mUse == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0xc,
                              ASSERT_TYPE_SANITY,"( array )","%s");
         }
-        if ((param_1->mUse[(longlong)(int)uVar3 >> 5] & uVar4) == 0) {
-          if (param_1->mBitCount <= uVar3) {
+        if ((bits->mUse[(longlong)(int)index >> 5] & uVar3) == 0) {
+          if (bits->mBitCount <= index) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0x1b3,
                                ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( mBitCount )",
                                "index doesn\'t index mBitCount\n\t%i not in [0, %i)");
           }
-          if (param_1->mValid == (uint *)0x0) {
+          if (bits->mValid == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0xc,
                                ASSERT_TYPE_SANITY,"( array )","%s");
           }
-          DB_GetStreamKeyAtIndex(uVar3);
-          puVar1 = (param_2.iterator)->LogFailure->remainingAssetsToReport;
+          DB_GetStreamKeyAtIndex(index);
+          puVar1 = (iterator.iterator)->LogFailure->remainingAssetsToReport;
           uVar2 = *puVar1;
           if (uVar2 != 0) {
             *puVar1 = uVar2 - 1;
@@ -907,8 +909,8 @@ IterateStillNeeded<<lambda_c7e4d268142b8838bc8343f894cb3914>_>
           }
         }
       }
-      uVar3 = uVar3 + 1;
-    } while (uVar3 < param_1->mBitCount);
+      index = index + 1;
+    } while (index < bits->mBitCount);
   }
   return;
 }
@@ -918,58 +920,58 @@ IterateStillNeeded<<lambda_c7e4d268142b8838bc8343f894cb3914>_>
 
 void __cdecl
 IterateStillNeeded<<lambda_d65f562c0eafa83d3c8df563c718bfdf>_>
-          (StreamableBits *param_1,<lambda_d65f562c0eafa83d3c8df563c718bfdf> param_2)
+          (StreamableBits *bits,<lambda_d65f562c0eafa83d3c8df563c718bfdf> iterator)
 
 {
   <lambda_0740dab93ae0adeae336373b15f06a8a> *p<Var1;
   ulong64 *puVar2;
   ulong64 uVar3;
-  XModelSurfs *pXVar4;
-  uint uVar5;
-  uint uVar6;
+  XModelSurfs *modelSurfs;
+  uint modelSurfsIndex;
+  uint uVar4;
   
-  uVar5 = 0;
-  if (param_1->mBitCount != 0) {
-    if (param_1->mBitCount == 0) {
+  modelSurfsIndex = 0;
+  if (bits->mBitCount != 0) {
+    if (bits->mBitCount == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0x24d,
                          ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( mBitCount )",
                          "index doesn\'t index mBitCount\n\t%i not in [0, %i)");
     }
     do {
-      if (param_1->mStaticForced == (uint *)0x0) {
+      if (bits->mStaticForced == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0xc,
                            ASSERT_TYPE_SANITY,"( array )","%s");
       }
-      uVar6 = 1 << ((byte)uVar5 & 0x1f);
-      if ((param_1->mStaticForced[(longlong)(int)uVar5 >> 5] & uVar6) != 0) {
-        if (param_1->mBitCount <= uVar5) {
+      uVar4 = 1 << ((byte)modelSurfsIndex & 0x1f);
+      if ((bits->mStaticForced[(longlong)(int)modelSurfsIndex >> 5] & uVar4) != 0) {
+        if (bits->mBitCount <= modelSurfsIndex) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0x173,
                              ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( mBitCount )",
                              "index doesn\'t index mBitCount\n\t%i not in [0, %i)");
         }
-        if (param_1->mUse == (uint *)0x0) {
+        if (bits->mUse == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0xc,
                              ASSERT_TYPE_SANITY,"( array )","%s");
         }
-        if ((param_1->mUse[(longlong)(int)uVar5 >> 5] & uVar6) == 0) {
-          if (param_1->mBitCount <= uVar5) {
+        if ((bits->mUse[(longlong)(int)modelSurfsIndex >> 5] & uVar4) == 0) {
+          if (bits->mBitCount <= modelSurfsIndex) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0x1b3,
                                ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( mBitCount )",
                                "index doesn\'t index mBitCount\n\t%i not in [0, %i)");
           }
-          if (param_1->mValid == (uint *)0x0) {
+          if (bits->mValid == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0xc,
                                ASSERT_TYPE_SANITY,"( array )","%s");
           }
-          pXVar4 = DB_GetXModelSurfsAtIndex(uVar5);
-          p<Var1 = (param_2.iterator)->LogFailure;
-          XModelSurfs_IsStreamed(pXVar4);
+          modelSurfs = DB_GetXModelSurfsAtIndex(modelSurfsIndex);
+          p<Var1 = (iterator.iterator)->LogFailure;
+          XModelSurfs_IsStreamed(modelSurfs);
           puVar2 = p<Var1->remainingAssetsToReport;
           uVar3 = *puVar2;
           if (uVar3 != 0) {
@@ -978,8 +980,8 @@ IterateStillNeeded<<lambda_d65f562c0eafa83d3c8df563c718bfdf>_>
           }
         }
       }
-      uVar5 = uVar5 + 1;
-    } while (uVar5 < param_1->mBitCount);
+      modelSurfsIndex = modelSurfsIndex + 1;
+    } while (modelSurfsIndex < bits->mBitCount);
   }
   return;
 }

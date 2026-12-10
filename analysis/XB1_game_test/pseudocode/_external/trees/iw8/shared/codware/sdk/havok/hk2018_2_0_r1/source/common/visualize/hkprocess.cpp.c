@@ -3,7 +3,7 @@
 // 142C2DF20  tweakProcessOptions  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/visualize/hkprocess.cpp:15)
 
 hkResult __thiscall
-hkProcess::tweakProcessOptions(hkProcess *this,hkHashMap<hkStringPtr,hkReflect::Var> *param_1)
+hkProcess::tweakProcessOptions(hkProcess *this,hkHashMap<hkStringPtr,hkReflect::Var> *tweakedValues)
 
 {
   ImplPtr IVar1;
@@ -27,11 +27,11 @@ hkProcess::tweakProcessOptions(hkProcess *this,hkHashMap<hkStringPtr,hkReflect::
   }
   hVar2 = hkVdbSerialize::applyObjectTweaks(&local_30,in_R8);
   if (hVar2.m_code < 0) {
-    *(undefined4 *)param_1 = 0x80040200;
+    *(undefined4 *)tweakedValues = 0x80040200;
   }
   else {
     (**(code **)(this->_padding_ + 0x58))(this);
-    *(undefined4 *)param_1 = 0;
+    *(undefined4 *)tweakedValues = 0;
   }
   if (((ulonglong)IVar1 & 1) != 0) {
     hkReflect::Detail::Impl::removeReference((Impl *)((ulonglong)IVar1 & 0xfffffffffffffffe));
@@ -39,7 +39,7 @@ hkProcess::tweakProcessOptions(hkProcess *this,hkHashMap<hkStringPtr,hkReflect::
   if (((ulonglong)local_38 & 1) != 0) {
     hkReflect::Detail::Impl::removeReference((Impl *)((ulonglong)local_38 & 0xfffffffffffffffe));
   }
-  return (hkResult)(int)param_1;
+  return (hkResult)(int)tweakedValues;
 }
 
 

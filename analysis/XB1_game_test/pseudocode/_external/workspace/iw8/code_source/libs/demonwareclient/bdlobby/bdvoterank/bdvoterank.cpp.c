@@ -4,10 +4,11 @@
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bdVoteRank * __thiscall bdVoteRank::bdVoteRank(bdVoteRank *this,bdRemoteTaskManager *param_1)
+bdVoteRank * __thiscall
+bdVoteRank::bdVoteRank(bdVoteRank *this,bdRemoteTaskManager *remoteTaskManager)
 
 {
-  this->m_remoteTaskManager = param_1;
+  this->m_remoteTaskManager = remoteTaskManager;
   return this;
 }
 
@@ -29,7 +30,7 @@ void __thiscall bdVoteRank::~bdVoteRank(bdVoteRank *this)
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdVoteRank::submitRating(bdVoteRank *this,bdRatingInfo *param_1,uint param_2)
+bdVoteRank::submitRating(bdVoteRank *this,bdRatingInfo *ratings,uint numRatings)
 
 {
   longlong lVar1;
@@ -42,27 +43,27 @@ bdVoteRank::submitRating(bdVoteRank *this,bdRatingInfo *param_1,uint param_2)
   longlong *plVar8;
   undefined4 in_register_00000084;
   uint in_R9D;
-  uint uVar9;
+  uint size;
   bdReference<bdTaskByteBuffer> local_50;
   undefined8 local_48;
   bdTaskByteBuffer *local_40;
   
-  plVar5 = (longlong *)CONCAT44(in_register_00000084,param_2);
+  plVar5 = (longlong *)CONCAT44(in_register_00000084,numRatings);
   local_48 = 0xfffffffffffffffe;
   uVar7 = (ulonglong)in_R9D;
   pbVar3 = (bdTaskByteBuffer *)0x0;
   bdHandleAssert(in_R9D < 0x15,"BD_VOTERANK_MAX_NUM_VOTES >= numRatings",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdvoterank\\bdvoterank.cpp"
                  ,"bdVoteRank::submitRating",0x25,"Max Vote Submission Exceeded\n");
-  *(undefined8 *)param_1 = 0;
-  uVar9 = 0x48;
+  *(undefined8 *)ratings = 0;
+  size = 0x48;
   if (in_R9D != 0) {
     uVar6 = (ulonglong)in_R9D;
     plVar4 = plVar5;
     plVar8 = plVar5;
     do {
       iVar2 = (**(code **)(*plVar4 + 8))(plVar8);
-      uVar9 = uVar9 + iVar2;
+      size = size + iVar2;
       plVar8 = plVar8 + 8;
       plVar4 = plVar4 + 8;
       uVar6 = uVar6 - 1;
@@ -70,7 +71,7 @@ bdVoteRank::submitRating(bdVoteRank *this,bdRatingInfo *param_1,uint param_2)
   }
   local_40 = bdMemory::allocate(0x58);
   if (local_40 != (bdTaskByteBuffer *)0x0) {
-    pbVar3 = bdTaskByteBuffer::bdTaskByteBuffer(local_40,uVar9,true);
+    pbVar3 = bdTaskByteBuffer::bdTaskByteBuffer(local_40,size,true);
   }
   if (pbVar3 != (bdTaskByteBuffer *)0x0) {
     LOCK();
@@ -90,7 +91,7 @@ bdVoteRank::submitRating(bdVoteRank *this,bdRatingInfo *param_1,uint param_2)
     } while (uVar7 != 0);
   }
   bdRemoteTaskManager::startTask
-            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,&local_50);
+            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)ratings,&local_50);
   if (local_50.m_ptr != (bdTaskByteBuffer *)0x0) {
     LOCK();
     plVar5 = &(local_50.m_ptr)->_padding_;
@@ -101,7 +102,7 @@ bdVoteRank::submitRating(bdVoteRank *this,bdRatingInfo *param_1,uint param_2)
       (**(code **)(local_50.m_ptr)->_padding_)(local_50.m_ptr,1);
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)ratings;
 }
 
 
@@ -110,7 +111,8 @@ bdVoteRank::submitRating(bdVoteRank *this,bdRatingInfo *param_1,uint param_2)
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdVoteRank::submitCategorizedRating(bdVoteRank *this,bdCategorizedRatingInfo *param_1,uint param_2)
+bdVoteRank::submitCategorizedRating
+          (bdVoteRank *this,bdCategorizedRatingInfo *ratings,uint numRatings)
 
 {
   longlong lVar1;
@@ -123,27 +125,27 @@ bdVoteRank::submitCategorizedRating(bdVoteRank *this,bdCategorizedRatingInfo *pa
   longlong *plVar8;
   undefined4 in_register_00000084;
   uint in_R9D;
-  uint uVar9;
+  uint size;
   bdReference<bdTaskByteBuffer> local_50;
   undefined8 local_48;
   bdTaskByteBuffer *local_40;
   
-  plVar5 = (longlong *)CONCAT44(in_register_00000084,param_2);
+  plVar5 = (longlong *)CONCAT44(in_register_00000084,numRatings);
   local_48 = 0xfffffffffffffffe;
   uVar7 = (ulonglong)in_R9D;
   pbVar3 = (bdTaskByteBuffer *)0x0;
   bdHandleAssert(in_R9D < 0x15,"BD_VOTERANK_MAX_NUM_VOTES >= numRatings",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdvoterank\\bdvoterank.cpp"
                  ,"bdVoteRank::submitCategorizedRating",0x3e,"Max Vote Submission Exceeded\n");
-  *(undefined8 *)param_1 = 0;
-  uVar9 = 0x48;
+  *(undefined8 *)ratings = 0;
+  size = 0x48;
   if (in_R9D != 0) {
     uVar6 = (ulonglong)in_R9D;
     plVar4 = plVar5;
     plVar8 = plVar5;
     do {
       iVar2 = (**(code **)(*plVar4 + 8))(plVar8);
-      uVar9 = uVar9 + iVar2;
+      size = size + iVar2;
       plVar8 = plVar8 + 9;
       plVar4 = plVar4 + 9;
       uVar6 = uVar6 - 1;
@@ -151,7 +153,7 @@ bdVoteRank::submitCategorizedRating(bdVoteRank *this,bdCategorizedRatingInfo *pa
   }
   local_40 = bdMemory::allocate(0x58);
   if (local_40 != (bdTaskByteBuffer *)0x0) {
-    pbVar3 = bdTaskByteBuffer::bdTaskByteBuffer(local_40,uVar9,true);
+    pbVar3 = bdTaskByteBuffer::bdTaskByteBuffer(local_40,size,true);
   }
   if (pbVar3 != (bdTaskByteBuffer *)0x0) {
     LOCK();
@@ -171,7 +173,7 @@ bdVoteRank::submitCategorizedRating(bdVoteRank *this,bdCategorizedRatingInfo *pa
     } while (uVar7 != 0);
   }
   bdRemoteTaskManager::startTask
-            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,&local_50);
+            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)ratings,&local_50);
   if (local_50.m_ptr != (bdTaskByteBuffer *)0x0) {
     LOCK();
     plVar5 = &(local_50.m_ptr)->_padding_;
@@ -182,7 +184,7 @@ bdVoteRank::submitCategorizedRating(bdVoteRank *this,bdCategorizedRatingInfo *pa
       (**(code **)(local_50.m_ptr)->_padding_)(local_50.m_ptr,1);
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)ratings;
 }
 
 
@@ -192,8 +194,8 @@ bdVoteRank::submitCategorizedRating(bdVoteRank *this,bdCategorizedRatingInfo *pa
 
 bdReference<bdRemoteTask> __thiscall
 bdVoteRank::getVoteHistory
-          (bdVoteRank *this,ushort param_1,bdCategorizedRatingInfo *param_2,uint param_3,
-          uint param_4)
+          (bdVoteRank *this,ushort category,bdCategorizedRatingInfo *historicalVotes,uint offset,
+          uint maxResults)
 
 {
   longlong *plVar1;
@@ -202,20 +204,20 @@ bdVoteRank::getVoteHistory
   bdLobbyErrorCode bVar4;
   bdTaskByteBuffer *pbVar5;
   undefined6 in_register_00000012;
-  bdRemoteTask *pbVar6;
+  bdRemoteTask *newTask;
   undefined4 in_register_0000008c;
   uint in_stack_00000030;
   bdReference<bdTaskByteBuffer> local_30;
   undefined8 local_28;
   bdTaskByteBuffer *local_20;
   
-  pbVar6 = (bdRemoteTask *)CONCAT62(in_register_00000012,param_1);
+  newTask = (bdRemoteTask *)CONCAT62(in_register_00000012,category);
   local_28 = 0xfffffffffffffffe;
   pbVar5 = (bdTaskByteBuffer *)0x0;
   bdHandleAssert(in_stack_00000030 < 0x1f5,"BD_VOTERANK_MAX_VOTE_HISTORY >= maxResults",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdvoterank\\bdvoterank.cpp"
                  ,"bdVoteRank::getVoteHistory",0x59,"Max Vote History Exceeded\n");
-  pbVar6->_padding_ = 0;
+  newTask->_padding_ = 0;
   local_20 = bdMemory::allocate(0x58);
   if (local_20 != (bdTaskByteBuffer *)0x0) {
     pbVar5 = bdTaskByteBuffer::bdTaskByteBuffer(local_20,0x55,true);
@@ -227,18 +229,19 @@ bdVoteRank::getVoteHistory
   }
   local_30.m_ptr = pbVar5;
   bdRemoteTaskManager::initTaskBuffer(&local_30,'7','\x03');
-  bVar3 = bdByteBuffer::writeUInt16((bdByteBuffer *)local_30.m_ptr,(ushort)param_2);
+  bVar3 = bdByteBuffer::writeUInt16((bdByteBuffer *)local_30.m_ptr,(ushort)historicalVotes);
   if (bVar3) {
-    bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_30.m_ptr,param_4);
+    bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_30.m_ptr,maxResults);
     if (bVar3) {
       bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_30.m_ptr,in_stack_00000030);
       if (bVar3) {
         bVar4 = bdRemoteTaskManager::startTask
-                          (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)pbVar6,&local_30);
+                          (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)newTask,&local_30)
+        ;
         if (bVar4 == BD_NO_ERROR) {
           bdRemoteTask::setTaskResult
-                    ((bdRemoteTask *)pbVar6->_padding_,
-                     (bdTaskResult *)CONCAT44(in_register_0000008c,param_3),in_stack_00000030);
+                    ((bdRemoteTask *)newTask->_padding_,
+                     (bdTaskResult *)CONCAT44(in_register_0000008c,offset),in_stack_00000030);
         }
         else {
           bdLogMessage(BD_LOG_WARNING,"warn/","bdLobby/bdVoteRank",
@@ -263,7 +266,7 @@ LAB_1436d557a:
       (**(code **)(local_30.m_ptr)->_padding_)(local_30.m_ptr,1);
     }
   }
-  return (bdReference<bdRemoteTask>)pbVar6;
+  return (bdReference<bdRemoteTask>)newTask;
 }
 
 
@@ -273,22 +276,22 @@ LAB_1436d557a:
 
 bool __thiscall
 bdVoteRank::getLikeDislikeRatioFromRating
-          (bdVoteRank *this,bdVoteRankStatsInfo *param_1,uint *param_2,uint *param_3)
+          (bdVoteRank *this,bdVoteRankStatsInfo *rating,uint *likes,uint *dislikes)
 
 {
   uint uVar1;
   uint uVar2;
   undefined1 auVar3 [16];
   
-  if (param_1 != (bdVoteRankStatsInfo *)0x0) {
-    uVar1 = param_1->m_totalVotes;
+  if (rating != (bdVoteRankStatsInfo *)0x0) {
+    uVar1 = rating->m_totalVotes;
     auVar3._0_12_ = ZEXT812(0);
     auVar3._12_4_ = 0;
-    auVar3 = vroundss_avx(auVar3,ZEXT416((uint)((float)(param_1->m_avgVoteValue * uVar1) * 0.001 +
+    auVar3 = vroundss_avx(auVar3,ZEXT416((uint)((float)(rating->m_avgVoteValue * uVar1) * 0.001 +
                                                0.5)),1);
     uVar2 = (uint)(longlong)auVar3._0_4_;
-    *param_2 = uVar2;
-    *param_3 = uVar1 - uVar2;
+    *likes = uVar2;
+    *dislikes = uVar1 - uVar2;
     return true;
   }
   return false;

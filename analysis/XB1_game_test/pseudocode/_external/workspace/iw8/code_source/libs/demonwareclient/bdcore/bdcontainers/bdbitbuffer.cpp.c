@@ -2,7 +2,8 @@
 
 // 143596EA0  bdBitBuffer  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdbitbuffer.cpp:23)
 
-bdBitBuffer * __thiscall bdBitBuffer::bdBitBuffer(bdBitBuffer *this,uint param_1,bool param_2)
+bdBitBuffer * __thiscall
+bdBitBuffer::bdBitBuffer(bdBitBuffer *this,uint capacityBits,bool typeChecked)
 
 {
   uchar *puVar1;
@@ -12,7 +13,7 @@ bdBitBuffer * __thiscall bdBitBuffer::bdBitBuffer(bdBitBuffer *this,uint param_1
   *(undefined4 *)&this->_padding_ = 0;
   this->_padding_ = (longlong)&_vftable_;
   (this->m_data).m_data = (uchar *)0x0;
-  uVar2 = (uint)((param_1 & 7) != 0) + (param_1 >> 3);
+  uVar2 = (uint)((capacityBits & 7) != 0) + (capacityBits >> 3);
   (this->m_data).m_capacity = uVar2;
   (this->m_data).m_size = 0;
   if (uVar2 != 0) {
@@ -23,9 +24,9 @@ bdBitBuffer * __thiscall bdBitBuffer::bdBitBuffer(bdBitBuffer *this,uint param_1
   this->m_maxWritePosition = 0;
   this->m_readPosition = 0;
   this->m_failedRead = false;
-  this->m_typeChecked = param_2;
+  this->m_typeChecked = typeChecked;
   local_res18[0] = 0xff;
-  if (!param_2) {
+  if (!typeChecked) {
     local_res18[0] = 0;
   }
   writeBits(this,local_res18,1);
@@ -55,7 +56,7 @@ bdFastArray<unsigned_char>::~bdFastArray<unsigned_char>(bdFastArray<unsigned_cha
 // 143596FC0  bdBitBuffer  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdbitbuffer.cpp:50)
 
 bdBitBuffer * __thiscall
-bdBitBuffer::bdBitBuffer(bdBitBuffer *this,uchar *param_1,uint param_2,bool param_3)
+bdBitBuffer::bdBitBuffer(bdBitBuffer *this,uchar *bits,uint numBits,bool dataHasTypeCheckedBit)
 
 {
   uint uVar1;
@@ -72,23 +73,23 @@ bdBitBuffer::bdBitBuffer(bdBitBuffer *this,uchar *param_1,uint param_2,bool para
   this->m_readPosition = 0;
   this->m_failedRead = false;
   this->m_typeChecked = false;
-  if ((param_3) && (param_2 != 0)) {
-    uVar2 = (uint)((param_2 & 7) != 0) + (param_2 >> 3);
+  if ((dataHasTypeCheckedBit) && (numBits != 0)) {
+    uVar2 = (uint)((numBits & 7) != 0) + (numBits >> 3);
     bdFastArray<unsigned_char>::ensureCapacity(&this->m_data,(this->m_data).m_size + uVar2);
     uVar1 = (this->m_data).m_size;
     if (uVar2 != 0) {
-      memcpy((this->m_data).m_data + uVar1,param_1,(ulonglong)uVar2);
+      memcpy((this->m_data).m_data + uVar1,bits,(ulonglong)uVar2);
       uVar1 = (this->m_data).m_size;
     }
     (this->m_data).m_size = uVar1 + uVar2;
-    this->m_writePosition = param_2;
-    this->m_maxWritePosition = param_2;
+    this->m_writePosition = numBits;
+    this->m_maxWritePosition = numBits;
     readBits(this,&this->m_typeChecked,1);
   }
   else {
     local_res20[0] = 0;
     writeBits(this,local_res20,1);
-    writeBits(this,param_1,param_2);
+    writeBits(this,bits,numBits);
     this->m_readPosition = 1;
   }
   return this;
@@ -113,53 +114,52 @@ void __thiscall bdBitBuffer::~bdBitBuffer(bdBitBuffer *this)
 // 143598B90  writeRangedUInt32  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdbitbuffer.cpp:80)
 
 void __thiscall
-bdBitBuffer::writeRangedUInt32
-          (bdBitBuffer *this,uint param_1,uint param_2,uint param_3,bool param_4)
+bdBitBuffer::writeRangedUInt32(bdBitBuffer *this,uint u,uint begin,uint end,bool typeChecked)
 
 {
   uint uVar1;
   undefined3 in_stack_00000029;
   
-  bdHandleAssert(param_2 <= param_3,"end >= begin",
+  bdHandleAssert(begin <= end,"end >= begin",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdbitbuffer.cpp"
                  ,"bdBitBuffer::writeRangedUInt32",0x52,
                  "bdBitBuffer::writeRangedUInt, end of range is less than the begining");
-  if ((param_4 != false) && (this->m_typeChecked != false)) {
+  if ((typeChecked != false) && (this->m_typeChecked != false)) {
     writeRangedUInt32(this,0xc,0,0x1f,false);
     if (this->m_typeChecked != false) {
       writeRangedUInt32(this,8,0,0x1f,false);
-      _param_4 = param_2;
-      writeBits(this,&param_4,0x20);
+      _typeChecked = begin;
+      writeBits(this,&typeChecked,0x20);
       if (this->m_typeChecked != false) {
         writeRangedUInt32(this,8,0,0x1f,false);
       }
-      _param_4 = param_3;
-      writeBits(this,&param_4,0x20);
+      _typeChecked = end;
+      writeBits(this,&typeChecked,0x20);
     }
   }
   uVar1 = 0;
-  if (param_3 - param_2 != 0) {
-    uVar1 = bdBitOperations::highBitNumber(param_3 - param_2);
+  if (end - begin != 0) {
+    uVar1 = bdBitOperations::highBitNumber(end - begin);
     uVar1 = uVar1 + 1;
   }
-  if ((param_1 <= param_3) && (param_3 = param_1, param_1 < param_2)) {
-    param_3 = param_2;
+  if ((u <= end) && (end = u, u < begin)) {
+    end = begin;
   }
-  _param_4 = param_3 - param_2;
-  writeBits(this,&param_4,uVar1);
+  _typeChecked = end - begin;
+  writeBits(this,&typeChecked,uVar1);
   return;
 }
 
 
 // 143598A30  writeRangedInt32  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdbitbuffer.cpp:114)
 
-void __thiscall bdBitBuffer::writeRangedInt32(bdBitBuffer *this,int param_1,int param_2,int param_3)
+void __thiscall bdBitBuffer::writeRangedInt32(bdBitBuffer *this,int i,int begin,int end)
 
 {
   uint uVar1;
   int local_res10 [2];
   
-  bdHandleAssert(param_2 <= param_3,"end >= begin",
+  bdHandleAssert(begin <= end,"end >= begin",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdbitbuffer.cpp"
                  ,"bdBitBuffer::writeRangedInt32",0x74,
                  "bdBitBuffer::writeRangedInt32, end of range is less than the begining");
@@ -172,19 +172,19 @@ void __thiscall bdBitBuffer::writeRangedInt32(bdBitBuffer *this,int param_1,int 
     local_res10[0] = 0xb;
     writeBits(this,local_res10,uVar1 + 1);
     if (this->m_typeChecked != false) {
-      writeInt32(this,param_2);
-      writeInt32(this,param_3);
+      writeInt32(this,begin);
+      writeInt32(this,end);
     }
   }
   uVar1 = 0;
-  if (param_3 - param_2 != 0) {
-    uVar1 = bdBitOperations::highBitNumber(param_3 - param_2);
+  if (end - begin != 0) {
+    uVar1 = bdBitOperations::highBitNumber(end - begin);
     uVar1 = uVar1 + 1;
   }
-  if ((param_1 <= param_3) && (param_3 = param_1, param_1 < param_2)) {
-    param_3 = param_2;
+  if ((i <= end) && (end = i, i < begin)) {
+    end = begin;
   }
-  local_res10[0] = param_3 - param_2;
+  local_res10[0] = end - begin;
   writeBits(this,local_res10,uVar1);
   return;
 }
@@ -193,8 +193,7 @@ void __thiscall bdBitBuffer::writeRangedInt32(bdBitBuffer *this,int param_1,int 
 // 143598760  writeRangedFloat32  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdbitbuffer.cpp:147)
 
 void __thiscall
-bdBitBuffer::writeRangedFloat32
-          (bdBitBuffer *this,float param_1,float param_2,float param_3,float param_4)
+bdBitBuffer::writeRangedFloat32(bdBitBuffer *this,float f,float begin,float end,float precision)
 
 {
   uint uVar1;
@@ -210,17 +209,17 @@ bdBitBuffer::writeRangedFloat32
   undefined1 auVar6 [64];
   
   auVar3._4_60_ = in_register_00001284;
-  auVar3._0_4_ = param_2;
+  auVar3._0_4_ = begin;
   auVar8._4_60_ = in_register_00001244;
-  auVar8._0_4_ = param_1;
+  auVar8._0_4_ = f;
   auVar3 = ZEXT1664(auVar3._0_16_);
   auVar8 = ZEXT1664(auVar8._0_16_);
-  bdHandleAssert(param_2 <= param_3,"end >= begin",
+  bdHandleAssert(begin <= end,"end >= begin",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdbitbuffer.cpp"
                  ,"bdBitBuffer::writeRangedFloat32",0x95,
                  "bdBitBuffer::writeRangedFloat32, end of range is less then the begining.");
-  fVar4 = param_4;
-  bdHandleAssert(0.0 < param_4,"precision > 0",
+  fVar4 = precision;
+  bdHandleAssert(0.0 < precision,"precision > 0",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdbitbuffer.cpp"
                  ,"bdBitBuffer::writeRangedFloat32",0x96,
                  "bdBitBuffer::writeRangedFloat32, precision must be positive.");
@@ -230,18 +229,18 @@ bdBitBuffer::writeRangedFloat32
                    ,"bdBitBuffer::writeRangedUInt32",0x52,
                    "bdBitBuffer::writeRangedUInt, end of range is less than the begining");
     uVar1 = bdBitOperations::highBitNumber(0x1f);
-    param_4 = 2.10195e-44;
-    writeBits(this,&param_4,uVar1 + 1);
+    precision = 2.10195e-44;
+    writeBits(this,&precision,uVar1 + 1);
     if (this->m_typeChecked != false) {
       writeFloat32(this,auVar3._0_4_);
-      writeFloat32(this,param_3);
+      writeFloat32(this,end);
       writeFloat32(this,fVar4);
     }
   }
   auVar2 = auVar3._0_16_;
   auVar7 = auVar8._0_16_;
   fVar9 = 1.0 / ABS(fVar4);
-  fVar4 = (param_3 - auVar3._0_4_) * fVar9;
+  fVar4 = (end - auVar3._0_4_) * fVar9;
   auVar6 = ZEXT464((uint)fVar4);
   auVar5 = ZEXT416((uint)fVar4);
   if (fVar4 <= 4.2949673e+09) {
@@ -253,13 +252,13 @@ bdBitBuffer::writeRangedFloat32
       auVar7 = auVar8._0_16_;
       uVar1 = uVar1 + 1;
     }
-    if (auVar7._0_4_ <= param_3) {
+    if (auVar7._0_4_ <= end) {
       auVar7 = vmaxss_avx(auVar7,auVar2);
-      param_3 = auVar7._0_4_;
+      end = auVar7._0_4_;
     }
-    auVar2 = vminss_avx(ZEXT416((uint)((param_3 - auVar2._0_4_) * fVar9 + 0.5)),auVar5);
-    param_4 = (float)(longlong)auVar2._0_4_;
-    writeBits(this,&param_4,uVar1);
+    auVar2 = vminss_avx(ZEXT416((uint)((end - auVar2._0_4_) * fVar9 + 0.5)),auVar5);
+    precision = (float)(longlong)auVar2._0_4_;
+    writeBits(this,&precision,uVar1);
   }
   else {
     bdLogMessage(BD_LOG_WARNING,"warn/","bdCore/bitBuffer",
@@ -275,7 +274,7 @@ bdBitBuffer::writeRangedFloat32
 
 // 1435986B0  writeInt32  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdbitbuffer.inl:150)
 
-void __thiscall bdBitBuffer::writeInt32(bdBitBuffer *this,int param_1)
+void __thiscall bdBitBuffer::writeInt32(bdBitBuffer *this,int i)
 
 {
   uint uVar1;
@@ -290,7 +289,7 @@ void __thiscall bdBitBuffer::writeInt32(bdBitBuffer *this,int param_1)
     local_res10[0] = 7;
     writeBits(this,local_res10,uVar1 + 1);
   }
-  local_res10[0] = param_1;
+  local_res10[0] = i;
   writeBits(this,local_res10,0x20);
   return;
 }
@@ -299,27 +298,27 @@ void __thiscall bdBitBuffer::writeInt32(bdBitBuffer *this,int param_1)
 // 1435973B0  ensureCapacity  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdfastarray.inl:152)
 
 void __thiscall
-bdFastArray<unsigned_char>::ensureCapacity(bdFastArray<unsigned_char> *this,uint param_1)
+bdFastArray<unsigned_char>::ensureCapacity(bdFastArray<unsigned_char> *this,uint capacity)
 
 {
   uint uVar1;
   uchar *_Dst;
   
   uVar1 = this->m_capacity;
-  if (uVar1 < param_1) {
-    if (param_1 - uVar1 <= uVar1) {
-      param_1 = uVar1 * 2;
+  if (uVar1 < capacity) {
+    if (capacity - uVar1 <= uVar1) {
+      capacity = uVar1 * 2;
     }
     _Dst = (uchar *)0x0;
-    if (param_1 != 0) {
-      _Dst = bdMemory::allocate((ulonglong)param_1);
+    if (capacity != 0) {
+      _Dst = bdMemory::allocate((ulonglong)capacity);
       if (this->m_size != 0) {
         memcpy(_Dst,this->m_data,(ulonglong)this->m_size);
       }
     }
     bdMemory::deallocate(this->m_data);
     this->m_data = _Dst;
-    this->m_capacity = param_1;
+    this->m_capacity = capacity;
   }
   return;
 }
@@ -327,7 +326,7 @@ bdFastArray<unsigned_char>::ensureCapacity(bdFastArray<unsigned_char> *this,uint
 
 // 1435985F0  writeFloat32  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdbitbuffer.inl:186)
 
-void __thiscall bdBitBuffer::writeFloat32(bdBitBuffer *this,float param_1)
+void __thiscall bdBitBuffer::writeFloat32(bdBitBuffer *this,float f)
 
 {
   uint uVar1;
@@ -342,7 +341,7 @@ void __thiscall bdBitBuffer::writeFloat32(bdBitBuffer *this,float param_1)
     local_res10[0] = 1.82169e-44;
     writeBits(this,local_res10,uVar1 + 1);
   }
-  local_res10[0] = param_1;
+  local_res10[0] = f;
   writeBits(this,local_res10,0x20);
   return;
 }
@@ -350,7 +349,7 @@ void __thiscall bdBitBuffer::writeFloat32(bdBitBuffer *this,float param_1)
 
 // 143598300  writeBits  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdbitbuffer.cpp:199)
 
-void __thiscall bdBitBuffer::writeBits(bdBitBuffer *this,void *param_1,uint param_2)
+void __thiscall bdBitBuffer::writeBits(bdBitBuffer *this,void *bits,uint numBits)
 
 {
   byte bVar1;
@@ -365,15 +364,15 @@ void __thiscall bdBitBuffer::writeBits(bdBitBuffer *this,void *param_1,uint para
   uint uVar10;
   byte bVar11;
   
-  uVar8 = (param_2 - 1) + this->m_writePosition >> 3;
+  uVar8 = (numBits - 1) + this->m_writePosition >> 3;
   if ((this->m_data).m_size <= uVar8) {
     bdFastArray<unsigned_char>::ensureCapacity(&this->m_data,uVar8 + 1);
     (this->m_data).m_size = uVar8 + 1;
     (this->m_data).m_data[uVar8] = '\0';
   }
-  if (param_2 != 0) {
+  if (numBits != 0) {
     uVar8 = this->m_writePosition;
-    uVar10 = param_2;
+    uVar10 = numBits;
     do {
       uVar6 = 8 - (uVar8 & 7);
       uVar3 = uVar6;
@@ -389,11 +388,11 @@ void __thiscall bdBitBuffer::writeBits(bdBitBuffer *this,void *param_1,uint para
                      "bdFastArray<T>::operator[], rangecheck failed");
       cVar7 = '\0';
       bVar1 = (this->m_data).m_data[uVar9];
-      bVar5 = (byte)(param_2 - uVar10) & 7;
-      uVar8 = param_2 - uVar10 >> 3;
-      bVar2 = *(byte *)((ulonglong)uVar8 + (longlong)param_1);
-      if (uVar8 < param_2 - 1 >> 3) {
-        cVar7 = *(char *)((ulonglong)(uVar8 + 1) + (longlong)param_1);
+      bVar5 = (byte)(numBits - uVar10) & 7;
+      uVar8 = numBits - uVar10 >> 3;
+      bVar2 = *(byte *)((ulonglong)uVar8 + (longlong)bits);
+      if (uVar8 < numBits - 1 >> 3) {
+        cVar7 = *(char *)((ulonglong)(uVar8 + 1) + (longlong)bits);
       }
       bdHandleAssert(uVar9 < (this->m_data).m_size,"rangeCheck(i)",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdfastarray.inl"
@@ -418,8 +417,7 @@ void __thiscall bdBitBuffer::writeBits(bdBitBuffer *this,void *param_1,uint para
 // 143597EB0  readRangedUInt32  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdbitbuffer.cpp:269)
 
 bool __thiscall
-bdBitBuffer::readRangedUInt32
-          (bdBitBuffer *this,uint *param_1,uint param_2,uint param_3,bool param_4)
+bdBitBuffer::readRangedUInt32(bdBitBuffer *this,uint *u,uint begin,uint end,bool typeChecked)
 
 {
   bool bVar1;
@@ -427,11 +425,11 @@ bdBitBuffer::readRangedUInt32
   uint local_res18 [4];
   undefined3 in_stack_00000029;
   
-  bdHandleAssert(param_2 <= param_3,"end >= begin",
+  bdHandleAssert(begin <= end,"end >= begin",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdbitbuffer.cpp"
                  ,"bdBitBuffer::readRangedUInt32",0x10e,
                  "bdBitBuffer::writeRangedUInt, end of range is less than the begining");
-  if (param_4 != false) {
+  if (typeChecked != false) {
     bVar1 = readDataType(this,BD_BB_RANGED_UNSIGNED_INTEGER32_TYPE);
     if (this->m_typeChecked == false) {
       if (!bVar1) {
@@ -454,11 +452,11 @@ bdBitBuffer::readRangedUInt32
       if (!bVar1) {
         return false;
       }
-      bVar1 = readBits(this,&param_4,0x20);
+      bVar1 = readBits(this,&typeChecked,0x20);
       if (!bVar1) {
         return false;
       }
-      if ((param_2 != local_res18[0]) || (param_3 != _param_4)) {
+      if ((begin != local_res18[0]) || (end != _typeChecked)) {
         bdLogMessage(BD_LOG_ERROR,"err/","bdCore/bitBuffer",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdbitbuffer.cpp"
                      ,"bdBitBuffer::readRangedUInt32",0x121,
@@ -467,18 +465,18 @@ bdBitBuffer::readRangedUInt32
     }
   }
   uVar2 = 0;
-  if (param_3 - param_2 != 0) {
-    uVar2 = bdBitOperations::highBitNumber(param_3 - param_2);
+  if (end - begin != 0) {
+    uVar2 = bdBitOperations::highBitNumber(end - begin);
     uVar2 = uVar2 + 1;
   }
-  _param_4 = 0;
-  bVar1 = readBits(this,&param_4,uVar2);
+  _typeChecked = 0;
+  bVar1 = readBits(this,&typeChecked,uVar2);
   if (!bVar1) {
     return false;
   }
-  uVar2 = _param_4 + param_2;
-  *param_1 = uVar2;
-  if ((uVar2 < param_2) || (param_3 < uVar2)) {
+  uVar2 = _typeChecked + begin;
+  *u = uVar2;
+  if ((uVar2 < begin) || (end < uVar2)) {
     bVar1 = false;
   }
   else {
@@ -488,18 +486,18 @@ bdBitBuffer::readRangedUInt32
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdbitbuffer.cpp"
                  ,"bdBitBuffer::readRangedUInt32",0x135,
                  "bdBitBuffer::readRangedUInt32, read error u is out of range.");
-  uVar2 = *param_1;
-  if ((uVar2 <= param_3) && (param_3 = uVar2, uVar2 < param_2)) {
-    param_3 = param_2;
+  uVar2 = *u;
+  if ((uVar2 <= end) && (end = uVar2, uVar2 < begin)) {
+    end = begin;
   }
-  *param_1 = param_3;
+  *u = end;
   return true;
 }
 
 
 // 143597C40  readRangedInt32  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdbitbuffer.cpp:321)
 
-bool __thiscall bdBitBuffer::readRangedInt32(bdBitBuffer *this,int *param_1,int param_2,int param_3)
+bool __thiscall bdBitBuffer::readRangedInt32(bdBitBuffer *this,int *i,int begin,int end)
 
 {
   int iVar1;
@@ -508,7 +506,7 @@ bool __thiscall bdBitBuffer::readRangedInt32(bdBitBuffer *this,int *param_1,int 
   int local_res18 [2];
   int local_res20 [2];
   
-  bdHandleAssert(param_2 <= param_3,"end >= begin",
+  bdHandleAssert(begin <= end,"end >= begin",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdbitbuffer.cpp"
                  ,"bdBitBuffer::readRangedInt32",0x142,
                  "bdBitBuffer::writeRangedInt32, end of range is less than the begining");
@@ -538,7 +536,7 @@ bool __thiscall bdBitBuffer::readRangedInt32(bdBitBuffer *this,int *param_1,int 
     if (!bVar2) {
       return false;
     }
-    if ((param_2 != local_res20[0]) || (param_3 != local_res18[0])) {
+    if ((begin != local_res20[0]) || (end != local_res18[0])) {
       bdLogMessage(BD_LOG_ERROR,"err/","bdCore/bitBuffer",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdbitbuffer.cpp"
                    ,"bdBitBuffer::readRangedInt32",0x150,
@@ -546,8 +544,8 @@ bool __thiscall bdBitBuffer::readRangedInt32(bdBitBuffer *this,int *param_1,int 
     }
   }
   uVar3 = 0;
-  if (param_3 - param_2 != 0) {
-    uVar3 = bdBitOperations::highBitNumber(param_3 - param_2);
+  if (end - begin != 0) {
+    uVar3 = bdBitOperations::highBitNumber(end - begin);
     uVar3 = uVar3 + 1;
   }
   local_res18[0] = 0;
@@ -555,9 +553,9 @@ bool __thiscall bdBitBuffer::readRangedInt32(bdBitBuffer *this,int *param_1,int 
   if (!bVar2) {
     return false;
   }
-  iVar1 = local_res18[0] + param_2;
-  *param_1 = iVar1;
-  if ((iVar1 < param_2) || (param_3 < iVar1)) {
+  iVar1 = local_res18[0] + begin;
+  *i = iVar1;
+  if ((iVar1 < begin) || (end < iVar1)) {
     bVar2 = false;
   }
   else {
@@ -567,11 +565,11 @@ bool __thiscall bdBitBuffer::readRangedInt32(bdBitBuffer *this,int *param_1,int 
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdbitbuffer.cpp"
                  ,"bdBitBuffer::readRangedInt32",0x164,
                  "bdBitBuffer::readRangedInt32, read error i is out of range.");
-  iVar1 = *param_1;
-  if ((iVar1 <= param_3) && (param_3 = iVar1, iVar1 < param_2)) {
-    param_3 = param_2;
+  iVar1 = *i;
+  if ((iVar1 <= end) && (end = iVar1, iVar1 < begin)) {
+    end = begin;
   }
-  *param_1 = param_3;
+  *i = end;
   return true;
 }
 
@@ -579,31 +577,30 @@ bool __thiscall bdBitBuffer::readRangedInt32(bdBitBuffer *this,int *param_1,int 
 // 143597810  readRangedFloat32  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdbitbuffer.cpp:369)
 
 bool __thiscall
-bdBitBuffer::readRangedFloat32
-          (bdBitBuffer *this,float *param_1,float param_2,float param_3,float param_4)
+bdBitBuffer::readRangedFloat32(bdBitBuffer *this,float *f,float begin,float end,float precision)
 
 {
   undefined1 auVar1 [16];
   bool bVar2;
-  bool bVar3;
-  uint uVar4;
-  uint uVar5;
-  float fVar6;
+  bool expr;
+  uint uVar3;
+  uint v;
+  float fVar4;
   undefined1 in_register_00001284 [60];
-  undefined1 auVar7 [64];
-  float fVar8;
+  undefined1 auVar5 [64];
+  float fVar6;
   float local_res18 [2];
   float local_res20 [2];
   
-  auVar7._4_60_ = in_register_00001284;
-  auVar7._0_4_ = param_2;
-  auVar7 = ZEXT1664(auVar7._0_16_);
-  bdHandleAssert(param_2 <= param_3,"end >= begin",
+  auVar5._4_60_ = in_register_00001284;
+  auVar5._0_4_ = begin;
+  auVar5 = ZEXT1664(auVar5._0_16_);
+  bdHandleAssert(begin <= end,"end >= begin",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdbitbuffer.cpp"
                  ,"bdBitBuffer::readRangedFloat32",0x172,
                  "bdBitBuffer::writeRangedFloat32, end of range is less then the begining.");
-  fVar8 = param_4;
-  bdHandleAssert(0.0 < param_4,"precision > 0",
+  fVar6 = precision;
+  bdHandleAssert(0.0 < precision,"precision > 0",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdbitbuffer.cpp"
                  ,"bdBitBuffer::readRangedFloat32",0x173,
                  "bdBitBuffer::writeRangedFloat32, precision must be positive.");
@@ -617,33 +614,33 @@ bdBitBuffer::readRangedFloat32
     if (((((!bVar2) || (bVar2 = readDataType(this,BD_BB_FLOAT32_TYPE), !bVar2)) ||
          (bVar2 = readBits(this,local_res20,0x20), !bVar2)) ||
         ((bVar2 = readDataType(this,BD_BB_FLOAT32_TYPE), !bVar2 ||
-         (bVar2 = readBits(this,&param_4,0x20), !bVar2)))) ||
+         (bVar2 = readBits(this,&precision,0x20), !bVar2)))) ||
        ((bVar2 = readDataType(this,BD_BB_FLOAT32_TYPE), !bVar2 ||
         (bVar2 = readBits(this,local_res18,0x20), !bVar2)))) {
       return false;
     }
-    if (((auVar7._0_4_ != local_res20[0]) || (param_3 != param_4)) || (fVar8 != local_res18[0])) {
+    if (((auVar5._0_4_ != local_res20[0]) || (end != precision)) || (fVar6 != local_res18[0])) {
       bdLogMessage(BD_LOG_ERROR,"err/","bdCore/bitBuffer",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdbitbuffer.cpp"
                    ,"bdBitBuffer::readRangedFloat32",0x183,
                    "Range error. Expected: (%f,%f,%f), read: (%f,%f,%f)");
     }
   }
-  fVar8 = ABS(fVar8);
-  fVar6 = (param_3 - auVar7._0_4_) / fVar8;
-  if (fVar6 <= 4.2949673e+09) {
-    uVar4 = 0;
-    uVar5 = (uint)(longlong)fVar6;
-    if (uVar5 != 0) {
-      uVar4 = bdBitOperations::highBitNumber(uVar5);
-      uVar4 = uVar4 + 1;
+  fVar6 = ABS(fVar6);
+  fVar4 = (end - auVar5._0_4_) / fVar6;
+  if (fVar4 <= 4.2949673e+09) {
+    uVar3 = 0;
+    v = (uint)(longlong)fVar4;
+    if (v != 0) {
+      uVar3 = bdBitOperations::highBitNumber(v);
+      uVar3 = uVar3 + 1;
     }
-    param_4 = 0.0;
-    bVar2 = readBits(this,&param_4,uVar4);
+    precision = 0.0;
+    bVar2 = readBits(this,&precision,uVar3);
     if (!bVar2) {
       return bVar2;
     }
-    *param_1 = (float)(uint)param_4 * fVar8 + auVar7._0_4_;
+    *f = (float)(uint)precision * fVar6 + auVar5._0_4_;
   }
   else {
     bdLogMessage(BD_LOG_WARNING,"warn/","bdCore/bitBuffer",
@@ -651,24 +648,24 @@ bdBitBuffer::readRangedFloat32
                  ,"bdBitBuffer::readRangedFloat32",0x18e,
                  "The numerical space defined by range/precision combination is too large. No compression performed."
                 );
-    bVar2 = readFloat32(this,param_1);
+    bVar2 = readFloat32(this,f);
   }
   if (bVar2 != false) {
-    if ((*param_1 < auVar7._0_4_) || (param_3 < *param_1)) {
-      bVar3 = false;
+    if ((*f < auVar5._0_4_) || (end < *f)) {
+      expr = false;
     }
     else {
-      bVar3 = true;
+      expr = true;
     }
-    bdHandleAssert(bVar3,"f >= begin && f <= end",
+    bdHandleAssert(expr,"f >= begin && f <= end",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdbitbuffer.cpp"
                    ,"bdBitBuffer::readRangedFloat32",0x1a7,
                    "bdBitBuffer::readRangedFloat32, read error f is out of range.");
-    if (*param_1 <= param_3) {
-      auVar1 = vmaxss_avx(ZEXT416((uint)*param_1),auVar7._0_16_);
-      param_3 = auVar1._0_4_;
+    if (*f <= end) {
+      auVar1 = vmaxss_avx(ZEXT416((uint)*f),auVar5._0_16_);
+      end = auVar1._0_4_;
     }
-    *param_1 = param_3;
+    *f = end;
   }
   return bVar2;
 }
@@ -676,7 +673,7 @@ bdBitBuffer::readRangedFloat32
 
 // 1435977A0  readFloat32  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdbitbuffer.inl:370)
 
-bool __thiscall bdBitBuffer::readFloat32(bdBitBuffer *this,float *param_1)
+bool __thiscall bdBitBuffer::readFloat32(bdBitBuffer *this,float *f)
 
 {
   bool bVar1;
@@ -686,7 +683,7 @@ bool __thiscall bdBitBuffer::readFloat32(bdBitBuffer *this,float *param_1)
   if (bVar1) {
     bVar1 = readBits(this,local_res18,0x20);
     if (bVar1) {
-      *param_1 = local_res18[0];
+      *f = local_res18[0];
       return true;
     }
   }
@@ -696,7 +693,7 @@ bool __thiscall bdBitBuffer::readFloat32(bdBitBuffer *this,float *param_1)
 
 // 143597450  readBits  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdbitbuffer.cpp:433)
 
-bool __thiscall bdBitBuffer::readBits(bdBitBuffer *this,void *param_1,uint param_2)
+bool __thiscall bdBitBuffer::readBits(bdBitBuffer *this,void *bits,uint numBits)
 
 {
   sbyte sVar1;
@@ -705,10 +702,10 @@ bool __thiscall bdBitBuffer::readBits(bdBitBuffer *this,void *param_1,uint param
   ulonglong uVar4;
   byte bVar5;
   uint uVar6;
-  bool bVar7;
+  bool expr;
   
-  if (param_2 != 0) {
-    if (this->m_maxWritePosition < this->m_readPosition + param_2) {
+  if (numBits != 0) {
+    if (this->m_maxWritePosition < this->m_readPosition + numBits) {
 LAB_1435975ae:
       this->m_failedRead = true;
       return false;
@@ -718,8 +715,8 @@ LAB_1435975ae:
       uVar3 = (uint)uVar4;
       if ((this->m_data).m_size <= uVar3) goto LAB_1435975ae;
       uVar2 = 8;
-      if (param_2 < 8) {
-        uVar2 = param_2;
+      if (numBits < 8) {
+        uVar2 = numBits;
       }
       bdHandleAssert(uVar3 < (this->m_data).m_size,"rangeCheck(i)",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdfastarray.inl"
@@ -734,20 +731,20 @@ LAB_1435975ae:
         bVar5 = (byte)(0xff >> (8U - (char)uVar2 & 0x1f)) & bVar5 >> sVar1;
       }
       else {
-        bVar7 = uVar3 < (this->m_data).m_size;
-        if (!bVar7) goto LAB_1435975ae;
-        bdHandleAssert(bVar7,"rangeCheck(i)",
+        expr = uVar3 < (this->m_data).m_size;
+        if (!expr) goto LAB_1435975ae;
+        bdHandleAssert(expr,"rangeCheck(i)",
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdfastarray.inl"
                        ,"bdFastArray<unsigned char>::operator []",0x50,
                        "bdFastArray<T>::operator[], rangecheck failed");
         bVar5 = ((this->m_data).m_data[uVar4] << (8U - sVar1 & 0x1f) | bVar5 >> sVar1) &
                 (byte)(0xff >> (8U - (char)uVar2 & 0x1f));
       }
-      *(byte *)param_1 = bVar5;
-      param_1 = (void *)((longlong)param_1 + 1);
+      *(byte *)bits = bVar5;
+      bits = (void *)((longlong)bits + 1);
       this->m_readPosition = this->m_readPosition + uVar2;
-      param_2 = param_2 - uVar2;
-    } while (param_2 != 0);
+      numBits = numBits - uVar2;
+    } while (numBits != 0);
   }
   return true;
 }
@@ -755,10 +752,10 @@ LAB_1435975ae:
 
 // 143598130  setTypeCheck  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdbitbuffer.cpp:490)
 
-void __thiscall bdBitBuffer::setTypeCheck(bdBitBuffer *this,bool param_1)
+void __thiscall bdBitBuffer::setTypeCheck(bdBitBuffer *this,bool flag)
 
 {
-  this->m_typeChecked = param_1;
+  this->m_typeChecked = flag;
   return;
 }
 
@@ -774,7 +771,7 @@ bool __thiscall bdBitBuffer::getTypeCheck(bdBitBuffer *this)
 
 // 143598540  writeDataType  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdbitbuffer.cpp:500)
 
-void __thiscall bdBitBuffer::writeDataType(bdBitBuffer *this,bdBitBufferDataType param_1)
+void __thiscall bdBitBuffer::writeDataType(bdBitBuffer *this,bdBitBufferDataType dataType)
 
 {
   uint uVar1;
@@ -787,8 +784,8 @@ void __thiscall bdBitBuffer::writeDataType(bdBitBuffer *this,bdBitBufferDataType
                    "bdBitBuffer::writeRangedUInt, end of range is less than the begining");
     uVar1 = bdBitOperations::highBitNumber(0x1f);
     local_res8[0] = BD_BB_SIGNED_CHAR8_STRING_TYPE|BD_BB_RANGED_FLOAT32_TYPE;
-    if (param_1 < BD_BB_MAX_TYPE) {
-      local_res8[0] = param_1;
+    if (dataType < BD_BB_MAX_TYPE) {
+      local_res8[0] = dataType;
     }
     writeBits(this,local_res8,uVar1 + 1);
   }
@@ -801,7 +798,7 @@ void __thiscall bdBitBuffer::writeDataType(bdBitBuffer *this,bdBitBufferDataType
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __thiscall bdBitBuffer::readDataType(bdBitBuffer *this,bdBitBufferDataType param_1)
+bool __thiscall bdBitBuffer::readDataType(bdBitBuffer *this,bdBitBufferDataType expectedDataType)
 
 {
   bool bVar1;
@@ -820,8 +817,8 @@ bool __thiscall bdBitBuffer::readDataType(bdBitBuffer *this,bdBitBufferDataType 
     local_68[0] = BD_BB_NO_TYPE;
     bVar1 = readRangedUInt32(this,local_68,0,0x1f,false);
     bVar2 = false;
-    if ((bVar1) && (bVar2 = local_68[0] == param_1, !bVar2)) {
-      typeToString(param_1,local_38,0x28);
+    if ((bVar1) && (bVar2 = local_68[0] == expectedDataType, !bVar2)) {
+      typeToString(expectedDataType,local_38,0x28);
       typeToString(local_68[0],local_60,0x28);
       bdLogMessage(BD_LOG_ERROR,"err/","bdCore/bitBuffer",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdbitbuffer.cpp"
@@ -853,42 +850,42 @@ bdBitBufferDataType __thiscall bdBitBuffer::readDataType(bdBitBuffer *this)
 
 // 143597220  append  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdbitbuffer.cpp:549)
 
-bool __thiscall bdBitBuffer::append(bdBitBuffer *this,bdBitBuffer *param_1)
+bool __thiscall bdBitBuffer::append(bdBitBuffer *this,bdBitBuffer *other)
 
 {
   uint uVar1;
   bool bVar2;
-  void *pvVar3;
-  uint uVar4;
+  void *bits;
+  uint uVar3;
   
-  if (this->m_typeChecked != param_1->m_typeChecked) {
+  if (this->m_typeChecked != other->m_typeChecked) {
     bdLogMessage(BD_LOG_ERROR,"err/","bdCore/bitBuffer",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdbitbuffer.cpp"
                  ,"bdBitBuffer::append",0x23f,
                  "Attempt made to append a bdBitBuffer that %s to a bdBitBuffer that %s.");
     return false;
   }
-  uVar4 = (param_1->m_data).m_size;
-  uVar1 = param_1->m_readPosition;
-  param_1->m_readPosition = 1;
-  pvVar3 = bdMemory::allocate((ulonglong)uVar4);
-  uVar4 = param_1->m_maxWritePosition - 1;
-  if (param_1->m_maxWritePosition == 0) {
-    uVar4 = 0;
+  uVar3 = (other->m_data).m_size;
+  uVar1 = other->m_readPosition;
+  other->m_readPosition = 1;
+  bits = bdMemory::allocate((ulonglong)uVar3);
+  uVar3 = other->m_maxWritePosition - 1;
+  if (other->m_maxWritePosition == 0) {
+    uVar3 = 0;
   }
-  if ((pvVar3 == (void *)0x0) || (bVar2 = readBits(param_1,pvVar3,uVar4), !bVar2)) {
+  if ((bits == (void *)0x0) || (bVar2 = readBits(other,bits,uVar3), !bVar2)) {
     bVar2 = false;
   }
   else {
     bVar2 = true;
-    writeBits(this,pvVar3,uVar4);
+    writeBits(this,bits,uVar3);
   }
-  bdMemory::deallocate(pvVar3);
-  uVar4 = 1;
+  bdMemory::deallocate(bits);
+  uVar3 = 1;
   if (1 < uVar1) {
-    uVar4 = uVar1;
+    uVar3 = uVar1;
   }
-  param_1->m_readPosition = uVar4;
+  other->m_readPosition = uVar3;
   return bVar2;
 }
 
@@ -898,7 +895,7 @@ bool __thiscall bdBitBuffer::append(bdBitBuffer *this,bdBitBuffer *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl bdBitBuffer::typeToString(bdBitBufferDataType param_1,char *param_2,ulong64 param_3)
+void __cdecl bdBitBuffer::typeToString(bdBitBufferDataType type,char *strBuffer,ulong64 strLength)
 
 {
   undefined1 auStack_108 [32];
@@ -952,15 +949,15 @@ void __cdecl bdBitBuffer::typeToString(bdBitBufferDataType param_1,char *param_2
   local_30 = "StructData";
   local_28 = "Unknown Type";
   local_38 = "Blob";
-  if ((int)param_1 < 0x19) {
-    if ((int)param_1 < 0) {
-      param_1 = BD_BB_NO_TYPE;
+  if ((int)type < 0x19) {
+    if ((int)type < 0) {
+      type = BD_BB_NO_TYPE;
     }
   }
   else {
-    param_1 = BD_BB_SIGNED_CHAR8_STRING_TYPE|BD_BB_UNSIGNED_INTEGER32_TYPE;
+    type = BD_BB_SIGNED_CHAR8_STRING_TYPE|BD_BB_UNSIGNED_INTEGER32_TYPE;
   }
-  bdStrlcpy(param_2,local_e8[(int)param_1],param_3);
+  bdStrlcpy(strBuffer,local_e8[(int)type],strLength);
   return;
 }
 

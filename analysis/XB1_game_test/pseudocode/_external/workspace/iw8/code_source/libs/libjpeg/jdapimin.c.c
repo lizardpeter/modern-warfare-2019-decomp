@@ -2,7 +2,7 @@
 
 // 14385B6B0  jpeg_CreateDecompress  (<external>/workspace/iw8/code_source/libs/libjpeg/jdapimin.c:31)
 
-void __cdecl jpeg_CreateDecompress(jpeg_decompress_struct *param_1,int param_2,ulong64 param_3)
+void __cdecl jpeg_CreateDecompress(jpeg_decompress_struct *cinfo,int version,ulong64 structsize)
 
 {
   jpeg_error_mgr *pjVar1;
@@ -10,82 +10,82 @@ void __cdecl jpeg_CreateDecompress(jpeg_decompress_struct *param_1,int param_2,u
   _func___cdecl_void_ptr_ulong64 *p_Var3;
   _func___cdecl_void_void_ptr_ulong64 *p_Var4;
   
-  param_1->mem = (jpeg_memory_mgr *)0x0;
-  if (param_2 != 0x3e) {
-    param_1->err->msg_code = 0xc;
-    (param_1->err->msg_parm).i[0] = 0x3e;
-    (param_1->err->msg_parm).i[1] = param_2;
-    (*param_1->err->error_exit)((jpeg_common_struct *)param_1);
+  cinfo->mem = (jpeg_memory_mgr *)0x0;
+  if (version != 0x3e) {
+    cinfo->err->msg_code = 0xc;
+    (cinfo->err->msg_parm).i[0] = 0x3e;
+    (cinfo->err->msg_parm).i[1] = version;
+    (*cinfo->err->error_exit)((jpeg_common_struct *)cinfo);
   }
-  if (param_3 != 0x268) {
-    param_1->err->msg_code = 0x15;
-    (param_1->err->msg_parm).i[0] = 0x268;
-    (param_1->err->msg_parm).i[1] = (int)param_3;
-    (*param_1->err->error_exit)((jpeg_common_struct *)param_1);
+  if (structsize != 0x268) {
+    cinfo->err->msg_code = 0x15;
+    (cinfo->err->msg_parm).i[0] = 0x268;
+    (cinfo->err->msg_parm).i[1] = (int)structsize;
+    (*cinfo->err->error_exit)((jpeg_common_struct *)cinfo);
   }
-  p_Var3 = (param_1->alloc).malloc;
-  p_Var4 = (param_1->alloc).free;
-  pjVar1 = param_1->err;
-  pvVar2 = param_1->client_data;
-  memset(param_1,0,0x268);
-  param_1->err = pjVar1;
-  (param_1->alloc).malloc = p_Var3;
-  (param_1->alloc).free = p_Var4;
-  param_1->client_data = pvVar2;
-  param_1->is_decompressor = '\x01';
-  jinit_memory_mgr((jpeg_common_struct *)param_1);
-  param_1->progress = (jpeg_progress_mgr *)0x0;
-  param_1->src = (jpeg_source_mgr *)0x0;
-  param_1->quant_tbl_ptrs[0] = (JQUANT_TBL *)0x0;
-  param_1->quant_tbl_ptrs[1] = (JQUANT_TBL *)0x0;
-  param_1->quant_tbl_ptrs[2] = (JQUANT_TBL *)0x0;
-  param_1->quant_tbl_ptrs[3] = (JQUANT_TBL *)0x0;
-  param_1->dc_huff_tbl_ptrs[0] = (JHUFF_TBL *)0x0;
-  param_1->ac_huff_tbl_ptrs[0] = (JHUFF_TBL *)0x0;
-  param_1->dc_huff_tbl_ptrs[1] = (JHUFF_TBL *)0x0;
-  param_1->ac_huff_tbl_ptrs[1] = (JHUFF_TBL *)0x0;
-  param_1->dc_huff_tbl_ptrs[2] = (JHUFF_TBL *)0x0;
-  param_1->ac_huff_tbl_ptrs[2] = (JHUFF_TBL *)0x0;
-  param_1->dc_huff_tbl_ptrs[3] = (JHUFF_TBL *)0x0;
-  param_1->ac_huff_tbl_ptrs[3] = (JHUFF_TBL *)0x0;
-  param_1->marker_list = (jpeg_marker_struct *)0x0;
-  jinit_marker_reader(param_1);
-  jinit_input_controller(param_1);
-  param_1->global_state = 200;
+  p_Var3 = (cinfo->alloc).malloc;
+  p_Var4 = (cinfo->alloc).free;
+  pjVar1 = cinfo->err;
+  pvVar2 = cinfo->client_data;
+  memset(cinfo,0,0x268);
+  cinfo->err = pjVar1;
+  (cinfo->alloc).malloc = p_Var3;
+  (cinfo->alloc).free = p_Var4;
+  cinfo->client_data = pvVar2;
+  cinfo->is_decompressor = '\x01';
+  jinit_memory_mgr((jpeg_common_struct *)cinfo);
+  cinfo->progress = (jpeg_progress_mgr *)0x0;
+  cinfo->src = (jpeg_source_mgr *)0x0;
+  cinfo->quant_tbl_ptrs[0] = (JQUANT_TBL *)0x0;
+  cinfo->quant_tbl_ptrs[1] = (JQUANT_TBL *)0x0;
+  cinfo->quant_tbl_ptrs[2] = (JQUANT_TBL *)0x0;
+  cinfo->quant_tbl_ptrs[3] = (JQUANT_TBL *)0x0;
+  cinfo->dc_huff_tbl_ptrs[0] = (JHUFF_TBL *)0x0;
+  cinfo->ac_huff_tbl_ptrs[0] = (JHUFF_TBL *)0x0;
+  cinfo->dc_huff_tbl_ptrs[1] = (JHUFF_TBL *)0x0;
+  cinfo->ac_huff_tbl_ptrs[1] = (JHUFF_TBL *)0x0;
+  cinfo->dc_huff_tbl_ptrs[2] = (JHUFF_TBL *)0x0;
+  cinfo->ac_huff_tbl_ptrs[2] = (JHUFF_TBL *)0x0;
+  cinfo->dc_huff_tbl_ptrs[3] = (JHUFF_TBL *)0x0;
+  cinfo->ac_huff_tbl_ptrs[3] = (JHUFF_TBL *)0x0;
+  cinfo->marker_list = (jpeg_marker_struct *)0x0;
+  jinit_marker_reader(cinfo);
+  jinit_input_controller(cinfo);
+  cinfo->global_state = 200;
   return;
 }
 
 
 // 14385B980  jpeg_destroy_decompress  (<external>/workspace/iw8/code_source/libs/libjpeg/jdapimin.c:98)
 
-void __cdecl jpeg_destroy_decompress(jpeg_decompress_struct *param_1)
+void __cdecl jpeg_destroy_decompress(jpeg_decompress_struct *cinfo)
 
 {
-  if (param_1->mem != (jpeg_memory_mgr *)0x0) {
-    (*param_1->mem->self_destruct)((jpeg_common_struct *)param_1);
-    param_1->mem = (jpeg_memory_mgr *)0x0;
-    param_1->global_state = 0;
+  if (cinfo->mem != (jpeg_memory_mgr *)0x0) {
+    (*cinfo->mem->self_destruct)((jpeg_common_struct *)cinfo);
+    cinfo->mem = (jpeg_memory_mgr *)0x0;
+    cinfo->global_state = 0;
     return;
   }
-  param_1->mem = (jpeg_memory_mgr *)0x0;
-  param_1->global_state = 0;
+  cinfo->mem = (jpeg_memory_mgr *)0x0;
+  cinfo->global_state = 0;
   return;
 }
 
 
 // 14385B840  jpeg_abort_decompress  (<external>/workspace/iw8/code_source/libs/libjpeg/jdapimin.c:110)
 
-void __cdecl jpeg_abort_decompress(jpeg_decompress_struct *param_1)
+void __cdecl jpeg_abort_decompress(jpeg_decompress_struct *cinfo)
 
 {
-  if (param_1->mem != (jpeg_memory_mgr *)0x0) {
-    (*param_1->mem->free_pool)((jpeg_common_struct *)param_1,1);
-    if (param_1->is_decompressor != '\0') {
-      param_1->global_state = 200;
-      param_1->marker_list = (jpeg_marker_struct *)0x0;
+  if (cinfo->mem != (jpeg_memory_mgr *)0x0) {
+    (*cinfo->mem->free_pool)((jpeg_common_struct *)cinfo,1);
+    if (cinfo->is_decompressor != '\0') {
+      cinfo->global_state = 200;
+      cinfo->marker_list = (jpeg_marker_struct *)0x0;
       return;
     }
-    param_1->global_state = 100;
+    cinfo->global_state = 100;
   }
   return;
 }
@@ -93,7 +93,7 @@ void __cdecl jpeg_abort_decompress(jpeg_decompress_struct *param_1)
 
 // 14385B480  default_decompress_parms  (<external>/workspace/iw8/code_source/libs/libjpeg/jdapimin.c:121)
 
-void __cdecl default_decompress_parms(jpeg_decompress_struct *param_1)
+void __cdecl default_decompress_parms(jpeg_decompress_struct *cinfo)
 
 {
   int iVar1;
@@ -102,37 +102,37 @@ void __cdecl default_decompress_parms(jpeg_decompress_struct *param_1)
   jpeg_error_mgr *pjVar4;
   int iVar5;
   
-  iVar1 = param_1->num_components;
+  iVar1 = cinfo->num_components;
   if (iVar1 == 1) {
-    param_1->jpeg_color_space = JCS_GRAYSCALE;
-    param_1->out_color_space = JCS_GRAYSCALE;
+    cinfo->jpeg_color_space = JCS_GRAYSCALE;
+    cinfo->out_color_space = JCS_GRAYSCALE;
     goto LAB_14385b5df;
   }
   if (iVar1 != 3) {
     if (iVar1 == 4) {
-      if ((param_1->saw_Adobe_marker == '\0') || (param_1->Adobe_transform == '\0')) {
-        param_1->jpeg_color_space = JCS_CMYK;
-        param_1->out_color_space = JCS_CMYK;
+      if ((cinfo->saw_Adobe_marker == '\0') || (cinfo->Adobe_transform == '\0')) {
+        cinfo->jpeg_color_space = JCS_CMYK;
+        cinfo->out_color_space = JCS_CMYK;
       }
       else {
-        if (param_1->Adobe_transform != '\x02') {
-          param_1->err->msg_code = 0x72;
-          *(uint *)&param_1->err->msg_parm = (uint)param_1->Adobe_transform;
-          (*param_1->err->emit_message)((jpeg_common_struct *)param_1,-1);
+        if (cinfo->Adobe_transform != '\x02') {
+          cinfo->err->msg_code = 0x72;
+          *(uint *)&cinfo->err->msg_parm = (uint)cinfo->Adobe_transform;
+          (*cinfo->err->emit_message)((jpeg_common_struct *)cinfo,-1);
         }
-        param_1->jpeg_color_space = JCS_YCCK;
-        param_1->out_color_space = JCS_CMYK;
+        cinfo->jpeg_color_space = JCS_YCCK;
+        cinfo->out_color_space = JCS_CMYK;
       }
     }
     else {
-      param_1->jpeg_color_space = JCS_UNKNOWN;
-      param_1->out_color_space = JCS_UNKNOWN;
+      cinfo->jpeg_color_space = JCS_UNKNOWN;
+      cinfo->out_color_space = JCS_UNKNOWN;
     }
     goto LAB_14385b5df;
   }
-  if (param_1->saw_JFIF_marker == '\0') {
-    if (param_1->saw_Adobe_marker == '\0') {
-      pjVar3 = param_1->comp_info;
+  if (cinfo->saw_JFIF_marker == '\0') {
+    if (cinfo->saw_Adobe_marker == '\0') {
+      pjVar3 = cinfo->comp_info;
       iVar1 = pjVar3->component_id;
       iVar2 = pjVar3[1].component_id;
       iVar5 = pjVar3[2].component_id;
@@ -140,77 +140,77 @@ void __cdecl default_decompress_parms(jpeg_decompress_struct *param_1)
         if ((iVar2 == 2) && (iVar5 == 3)) goto LAB_14385b5a1;
       }
       else if (((iVar1 == 0x52) && (iVar2 == 0x47)) && (iVar5 == 0x42)) goto LAB_14385b5c1;
-      pjVar4 = param_1->err;
+      pjVar4 = cinfo->err;
       (pjVar4->msg_parm).i[2] = iVar5;
       iVar5 = 1;
       (pjVar4->msg_parm).i[0] = iVar1;
       (pjVar4->msg_parm).i[1] = iVar2;
-      param_1->err->msg_code = 0x6f;
+      cinfo->err->msg_code = 0x6f;
     }
     else {
-      if (param_1->Adobe_transform == '\0') {
+      if (cinfo->Adobe_transform == '\0') {
 LAB_14385b5c1:
-        param_1->jpeg_color_space = JCS_RGB;
-        param_1->out_color_space = JCS_RGB;
+        cinfo->jpeg_color_space = JCS_RGB;
+        cinfo->out_color_space = JCS_RGB;
         goto LAB_14385b5df;
       }
-      if (param_1->Adobe_transform == '\x01') goto LAB_14385b5a1;
+      if (cinfo->Adobe_transform == '\x01') goto LAB_14385b5a1;
       iVar5 = -1;
-      param_1->err->msg_code = 0x72;
-      *(uint *)&param_1->err->msg_parm = (uint)param_1->Adobe_transform;
+      cinfo->err->msg_code = 0x72;
+      *(uint *)&cinfo->err->msg_parm = (uint)cinfo->Adobe_transform;
     }
-    (*param_1->err->emit_message)((jpeg_common_struct *)param_1,iVar5);
+    (*cinfo->err->emit_message)((jpeg_common_struct *)cinfo,iVar5);
   }
 LAB_14385b5a1:
-  param_1->jpeg_color_space = JCS_YCbCr;
-  param_1->out_color_space = JCS_RGB;
+  cinfo->jpeg_color_space = JCS_YCbCr;
+  cinfo->out_color_space = JCS_RGB;
 LAB_14385b5df:
-  param_1->scale_num = 1;
-  param_1->output_gamma = 1.0;
-  param_1->scale_denom = 1;
-  param_1->buffered_image = '\0';
-  param_1->raw_data_out = '\0';
-  param_1->dct_method = JDCT_ISLOW;
-  param_1->do_fancy_upsampling = '\x01';
-  param_1->do_block_smoothing = '\x01';
-  param_1->quantize_colors = '\0';
-  param_1->dither_mode = JDITHER_FS;
-  param_1->two_pass_quantize = '\x01';
-  param_1->desired_number_of_colors = 0x100;
-  param_1->colormap = (uchar **)0x0;
-  param_1->enable_1pass_quant = '\0';
-  param_1->enable_external_quant = '\0';
-  param_1->enable_2pass_quant = '\0';
+  cinfo->scale_num = 1;
+  cinfo->output_gamma = 1.0;
+  cinfo->scale_denom = 1;
+  cinfo->buffered_image = '\0';
+  cinfo->raw_data_out = '\0';
+  cinfo->dct_method = JDCT_ISLOW;
+  cinfo->do_fancy_upsampling = '\x01';
+  cinfo->do_block_smoothing = '\x01';
+  cinfo->quantize_colors = '\0';
+  cinfo->dither_mode = JDITHER_FS;
+  cinfo->two_pass_quantize = '\x01';
+  cinfo->desired_number_of_colors = 0x100;
+  cinfo->colormap = (uchar **)0x0;
+  cinfo->enable_1pass_quant = '\0';
+  cinfo->enable_external_quant = '\0';
+  cinfo->enable_2pass_quant = '\0';
   return;
 }
 
 
 // 14385BB70  jpeg_read_header  (<external>/workspace/iw8/code_source/libs/libjpeg/jdapimin.c:248)
 
-int __cdecl jpeg_read_header(jpeg_decompress_struct *param_1,uchar param_2)
+int __cdecl jpeg_read_header(jpeg_decompress_struct *cinfo,uchar require_image)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar2 = param_1->global_state;
+  iVar2 = cinfo->global_state;
   if ((iVar2 != 200) && (iVar2 != 0xc9)) {
-    param_1->err->msg_code = 0x14;
-    (param_1->err->msg_parm).i[0] = param_1->global_state;
-    (*param_1->err->error_exit)((jpeg_common_struct *)param_1);
-    iVar2 = param_1->global_state;
+    cinfo->err->msg_code = 0x14;
+    (cinfo->err->msg_parm).i[0] = cinfo->global_state;
+    (*cinfo->err->error_exit)((jpeg_common_struct *)cinfo);
+    iVar2 = cinfo->global_state;
   }
   iVar1 = 0;
   switch(iVar2) {
   case 200:
-    (*param_1->inputctl->reset_input_controller)(param_1);
-    (*param_1->src->init_source)(param_1);
-    param_1->global_state = 0xc9;
+    (*cinfo->inputctl->reset_input_controller)(cinfo);
+    (*cinfo->src->init_source)(cinfo);
+    cinfo->global_state = 0xc9;
   case 0xc9:
-    iVar1 = (*param_1->inputctl->consume_input)(param_1);
+    iVar1 = (*cinfo->inputctl->consume_input)(cinfo);
     if (iVar1 == 1) {
-      default_decompress_parms(param_1);
-      param_1->global_state = 0xca;
+      default_decompress_parms(cinfo);
+      cinfo->global_state = 0xca;
     }
     break;
   case 0xca:
@@ -223,20 +223,20 @@ int __cdecl jpeg_read_header(jpeg_decompress_struct *param_1,uchar param_2)
   case 0xcf:
   case 0xd0:
   case 0xd2:
-    iVar1 = (*param_1->inputctl->consume_input)(param_1);
+    iVar1 = (*cinfo->inputctl->consume_input)(cinfo);
     break;
   default:
-    param_1->err->msg_code = 0x14;
-    (param_1->err->msg_parm).i[0] = param_1->global_state;
-    (*param_1->err->error_exit)((jpeg_common_struct *)param_1);
+    cinfo->err->msg_code = 0x14;
+    (cinfo->err->msg_parm).i[0] = cinfo->global_state;
+    (*cinfo->err->error_exit)((jpeg_common_struct *)cinfo);
   }
   if (iVar1 != 1) {
     if (iVar1 == 2) {
-      if (param_2 != '\0') {
-        param_1->err->msg_code = 0x33;
-        (*param_1->err->error_exit)((jpeg_common_struct *)param_1);
+      if (require_image != '\0') {
+        cinfo->err->msg_code = 0x33;
+        (*cinfo->err->error_exit)((jpeg_common_struct *)cinfo);
       }
-      jpeg_abort((jpeg_common_struct *)param_1);
+      jpeg_abort((jpeg_common_struct *)cinfo);
       return 2;
     }
     return iVar1;
@@ -247,21 +247,21 @@ int __cdecl jpeg_read_header(jpeg_decompress_struct *param_1,uchar param_2)
 
 // 14385B850  jpeg_consume_input  (<external>/workspace/iw8/code_source/libs/libjpeg/jdapimin.c:294)
 
-int __cdecl jpeg_consume_input(jpeg_decompress_struct *param_1)
+int __cdecl jpeg_consume_input(jpeg_decompress_struct *cinfo)
 
 {
   int iVar1;
   
-  switch(param_1->global_state) {
+  switch(cinfo->global_state) {
   case 200:
-    (*param_1->inputctl->reset_input_controller)(param_1);
-    (*param_1->src->init_source)(param_1);
-    param_1->global_state = 0xc9;
+    (*cinfo->inputctl->reset_input_controller)(cinfo);
+    (*cinfo->src->init_source)(cinfo);
+    cinfo->global_state = 0xc9;
 switchD_14385b87d_caseD_c9:
-    iVar1 = (*param_1->inputctl->consume_input)(param_1);
+    iVar1 = (*cinfo->inputctl->consume_input)(cinfo);
     if (iVar1 == 1) {
-      default_decompress_parms(param_1);
-      param_1->global_state = 0xca;
+      default_decompress_parms(cinfo);
+      cinfo->global_state = 0xca;
     }
     return iVar1;
   case 0xc9:
@@ -277,12 +277,12 @@ switchD_14385b87d_caseD_c9:
   case 0xd2:
                     /* WARNING: Could not recover jumptable at 0x00014385b8eb. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    iVar1 = (*param_1->inputctl->consume_input)(param_1);
+    iVar1 = (*cinfo->inputctl->consume_input)(cinfo);
     return iVar1;
   default:
-    param_1->err->msg_code = 0x14;
-    (param_1->err->msg_parm).i[0] = param_1->global_state;
-    (*param_1->err->error_exit)((jpeg_common_struct *)param_1);
+    cinfo->err->msg_code = 0x14;
+    (cinfo->err->msg_parm).i[0] = cinfo->global_state;
+    (*cinfo->err->error_exit)((jpeg_common_struct *)cinfo);
     return 0;
   }
 }
@@ -290,71 +290,71 @@ switchD_14385b87d_caseD_c9:
 
 // 14385BB00  jpeg_input_complete  (<external>/workspace/iw8/code_source/libs/libjpeg/jdapimin.c:341)
 
-uchar __cdecl jpeg_input_complete(jpeg_decompress_struct *param_1)
+uchar __cdecl jpeg_input_complete(jpeg_decompress_struct *cinfo)
 
 {
-  if (10 < param_1->global_state - 200U) {
-    param_1->err->msg_code = 0x14;
-    (param_1->err->msg_parm).i[0] = param_1->global_state;
-    (*param_1->err->error_exit)((jpeg_common_struct *)param_1);
-    return param_1->inputctl->eoi_reached;
+  if (10 < cinfo->global_state - 200U) {
+    cinfo->err->msg_code = 0x14;
+    (cinfo->err->msg_parm).i[0] = cinfo->global_state;
+    (*cinfo->err->error_exit)((jpeg_common_struct *)cinfo);
+    return cinfo->inputctl->eoi_reached;
   }
-  return param_1->inputctl->eoi_reached;
+  return cinfo->inputctl->eoi_reached;
 }
 
 
 // 14385BA90  jpeg_has_multiple_scans  (<external>/workspace/iw8/code_source/libs/libjpeg/jdapimin.c:356)
 
-uchar __cdecl jpeg_has_multiple_scans(jpeg_decompress_struct *param_1)
+uchar __cdecl jpeg_has_multiple_scans(jpeg_decompress_struct *cinfo)
 
 {
-  if (8 < param_1->global_state - 0xcaU) {
-    param_1->err->msg_code = 0x14;
-    (param_1->err->msg_parm).i[0] = param_1->global_state;
-    (*param_1->err->error_exit)((jpeg_common_struct *)param_1);
-    return param_1->inputctl->has_multiple_scans;
+  if (8 < cinfo->global_state - 0xcaU) {
+    cinfo->err->msg_code = 0x14;
+    (cinfo->err->msg_parm).i[0] = cinfo->global_state;
+    (*cinfo->err->error_exit)((jpeg_common_struct *)cinfo);
+    return cinfo->inputctl->has_multiple_scans;
   }
-  return param_1->inputctl->has_multiple_scans;
+  return cinfo->inputctl->has_multiple_scans;
 }
 
 
 // 14385B990  jpeg_finish_decompress  (<external>/workspace/iw8/code_source/libs/libjpeg/jdapimin.c:376)
 
-uchar __cdecl jpeg_finish_decompress(jpeg_decompress_struct *param_1)
+uchar __cdecl jpeg_finish_decompress(jpeg_decompress_struct *cinfo)
 
 {
   uchar uVar1;
   jpeg_input_controller *pjVar2;
   int iVar3;
   
-  iVar3 = param_1->global_state;
-  if ((iVar3 - 0xcdU < 2) && (param_1->buffered_image == '\0')) {
-    if (param_1->output_scanline < param_1->output_height) {
-      param_1->err->msg_code = 0x43;
-      (*param_1->err->error_exit)((jpeg_common_struct *)param_1);
+  iVar3 = cinfo->global_state;
+  if ((iVar3 - 0xcdU < 2) && (cinfo->buffered_image == '\0')) {
+    if (cinfo->output_scanline < cinfo->output_height) {
+      cinfo->err->msg_code = 0x43;
+      (*cinfo->err->error_exit)((jpeg_common_struct *)cinfo);
     }
-    (*param_1->master->finish_output_pass)(param_1);
-    param_1->global_state = 0xd2;
+    (*cinfo->master->finish_output_pass)(cinfo);
+    cinfo->global_state = 0xd2;
   }
   else if (iVar3 == 0xcf) {
-    param_1->global_state = 0xd2;
+    cinfo->global_state = 0xd2;
   }
   else if (iVar3 != 0xd2) {
-    param_1->err->msg_code = 0x14;
-    (param_1->err->msg_parm).i[0] = param_1->global_state;
-    (*param_1->err->error_exit)((jpeg_common_struct *)param_1);
+    cinfo->err->msg_code = 0x14;
+    (cinfo->err->msg_parm).i[0] = cinfo->global_state;
+    (*cinfo->err->error_exit)((jpeg_common_struct *)cinfo);
   }
-  pjVar2 = param_1->inputctl;
+  pjVar2 = cinfo->inputctl;
   uVar1 = pjVar2->eoi_reached;
   while( true ) {
     if (uVar1 != '\0') {
-      (*param_1->src->term_source)(param_1);
-      jpeg_abort((jpeg_common_struct *)param_1);
+      (*cinfo->src->term_source)(cinfo);
+      jpeg_abort((jpeg_common_struct *)cinfo);
       return '\x01';
     }
-    iVar3 = (*pjVar2->consume_input)(param_1);
+    iVar3 = (*pjVar2->consume_input)(cinfo);
     if (iVar3 == 0) break;
-    pjVar2 = param_1->inputctl;
+    pjVar2 = cinfo->inputctl;
     uVar1 = pjVar2->eoi_reached;
   }
   return '\0';

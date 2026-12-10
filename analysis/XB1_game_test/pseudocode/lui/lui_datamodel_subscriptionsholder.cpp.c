@@ -81,13 +81,13 @@ int __cdecl LUI_SubscriptionsHolder_GetNumHoldersTotal(void)
 
 // 14261B370  LUI_ToSubscriptionsHolder  (lui/lui_datamodel_subscriptionsholder.cpp:49)
 
-LUISubscriptionsHolder * __cdecl LUI_ToSubscriptionsHolder(lua_State *param_1,int param_2)
+LUISubscriptionsHolder * __cdecl LUI_ToSubscriptionsHolder(lua_State *luaVM,int index)
 
 {
   ushort uVar1;
   ushort *puVar2;
   
-  puVar2 = lua_touserdata(param_1,param_2);
+  puVar2 = lua_touserdata(luaVM,index);
   if (puVar2 == (ushort *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_pool.h",0x101,
@@ -125,18 +125,18 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUISubscriptionsHolder_SubscribeT
 
 // 14261A8E0  LUI_LuaCall_LUISubscriptionsHolder_SubscribeToModel  (lui/lui_datamodel_subscriptionsholder.cpp:54)
 
-int __cdecl LUI_LuaCall_LUISubscriptionsHolder_SubscribeToModel(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUISubscriptionsHolder_SubscribeToModel(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUI_LuaCall_LUISubscriptionsHolder_SubscribeToModel_impl(param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUI_LuaCall_LUISubscriptionsHolder_SubscribeToModel_impl(luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -151,7 +151,7 @@ int __cdecl LUI_LuaCall_LUISubscriptionsHolder_SubscribeToModel(lua_State *param
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl LUI_LuaCall_LUISubscriptionsHolder_SubscribeToModel_impl(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUISubscriptionsHolder_SubscribeToModel_impl(lua_State *luaVM)
 
 {
   bool bVar1;
@@ -168,33 +168,31 @@ int __cdecl LUI_LuaCall_LUISubscriptionsHolder_SubscribeToModel_impl(lua_State *
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_468;
-  iVar2 = lua_gettop(param_1);
-  if (((((iVar2 != 3) && (iVar2 = lua_gettop(param_1), iVar2 != 4)) ||
-       (iVar2 = lua_isuserdata(param_1,1), iVar2 == 0)) ||
-      ((iVar2 = lua_isuserdata(param_1,2), iVar2 == 0 || (iVar2 = lua_type(param_1,3), iVar2 != 6)))
-      ) || ((iVar2 = lua_gettop(param_1), iVar2 != 3 &&
-            ((iVar2 = lua_type(param_1,4), iVar2 != 1 && (iVar2 = lua_type(param_1,4), iVar2 != 0)))
-            ))) {
+  iVar2 = lua_gettop(luaVM);
+  if (((((iVar2 != 3) && (iVar2 = lua_gettop(luaVM), iVar2 != 4)) ||
+       (iVar2 = lua_isuserdata(luaVM,1), iVar2 == 0)) ||
+      ((iVar2 = lua_isuserdata(luaVM,2), iVar2 == 0 || (iVar2 = lua_type(luaVM,3), iVar2 != 6)))) ||
+     ((iVar2 = lua_gettop(luaVM), iVar2 != 3 &&
+      ((iVar2 = lua_type(luaVM,4), iVar2 != 1 && (iVar2 = lua_type(luaVM,4), iVar2 != 0)))))) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "USAGE: subscriptionsHolder:SubscribeToModel( model, callback, ?noCallbackOnSubscribe )"
               );
   }
-  iVar2 = lua_gettop(param_1);
-  if ((((iVar2 == 3) || (iVar2 = lua_gettop(param_1), iVar2 == 4)) &&
-      (iVar2 = lua_isuserdata(param_1,1), iVar2 != 0)) &&
-     (((iVar2 = lua_isuserdata(param_1,2), iVar2 != 0 && (iVar2 = lua_type(param_1,3), iVar2 == 6))
-      && ((iVar2 = lua_gettop(param_1), iVar2 == 3 ||
-          ((iVar2 = lua_type(param_1,4), iVar2 == 1 || (iVar2 = lua_type(param_1,4), iVar2 == 0)))))
-      ))) {
-    iVar2 = lua_gettop(param_1);
-    pLVar5 = LUI_ToSubscriptionsHolder(param_1,1);
-    pvVar6 = lua_touserdata(param_1,2);
-    uVar3 = LUI_Model_Subscribe((ushort)pvVar6,3,LUA_CALLBACK,param_1);
+  iVar2 = lua_gettop(luaVM);
+  if ((((iVar2 == 3) || (iVar2 = lua_gettop(luaVM), iVar2 == 4)) &&
+      (iVar2 = lua_isuserdata(luaVM,1), iVar2 != 0)) &&
+     (((iVar2 = lua_isuserdata(luaVM,2), iVar2 != 0 && (iVar2 = lua_type(luaVM,3), iVar2 == 6)) &&
+      ((iVar2 = lua_gettop(luaVM), iVar2 == 3 ||
+       ((iVar2 = lua_type(luaVM,4), iVar2 == 1 || (iVar2 = lua_type(luaVM,4), iVar2 == 0)))))))) {
+    iVar2 = lua_gettop(luaVM);
+    pLVar5 = LUI_ToSubscriptionsHolder(luaVM,1);
+    pvVar6 = lua_touserdata(luaVM,2);
+    uVar3 = LUI_Model_Subscribe((ushort)pvVar6,3,LUA_CALLBACK,luaVM);
     bVar1 = false;
-    iVar4 = lua_gettop(param_1);
+    iVar4 = lua_gettop(luaVM);
     if (iVar4 == 4) {
-      iVar4 = lua_toboolean(param_1,4);
+      iVar4 = lua_toboolean(luaVM,4);
       bVar1 = 0 < iVar4;
     }
     iVar4 = 0;
@@ -211,7 +209,7 @@ int __cdecl LUI_LuaCall_LUISubscriptionsHolder_SubscribeToModel_impl(lua_State *
       }
       if (iVar4 < 1) {
         LUI_Interface_DebugPrint("LUI POOL WARNING: Could not allocate (size=%d), attempt %d/%d\n");
-        LUI_EmergencyFullGC(param_1,"subscriptionsHolder:SubscribeToModel limit (%i)");
+        LUI_EmergencyFullGC(luaVM,"subscriptionsHolder:SubscribeToModel limit (%i)");
       }
       else {
         Com_PrintError(0xd,"LUI ERROR: Failed to allocate from LUI pool. Restarting the Lua VM.");
@@ -226,16 +224,16 @@ int __cdecl LUI_LuaCall_LUISubscriptionsHolder_SubscribeToModel_impl(lua_State *
     }
 LAB_14261ac0a:
     pLVar7->subscription = uVar3;
-    iVar4 = lua_getmetatable(param_1,1);
+    iVar4 = lua_getmetatable(luaVM,1);
     if (iVar4 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_datamodel_subscriptionsholder.cpp"
                          ,0x57,ASSERT_TYPE_ASSERT,"(lua_getmetatable( luaVM, 1 ))","%s");
     }
-    lua_pushvalue(param_1,3);
-    iVar4 = luaL_ref(param_1,-2);
+    lua_pushvalue(luaVM,3);
+    iVar4 = luaL_ref(luaVM,-2);
     pLVar7->strongLuaRef = iVar4;
-    lua_settop(param_1,-2);
+    lua_settop(luaVM,-2);
     if (pLVar7->strongLuaRef == -2) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_datamodel_subscriptionsholder.cpp"
@@ -249,9 +247,9 @@ LAB_14261ac0a:
     pLVar7->next = pLVar5->first;
     pLVar5->first = pLVar7;
     if (!bVar1) {
-      lua_pushvalue(param_1,3);
-      lua_pushvalue(param_1,2);
-      iVar4 = LuaShared_PCall(param_1,1,0);
+      lua_pushvalue(luaVM,3);
+      lua_pushvalue(luaVM,2);
+      iVar4 = LuaShared_PCall(luaVM,1,0);
       if (iVar4 != 0) {
         LUI_Model_GetModelPath((ushort)pvVar6,0x200,local_438);
         Com_sprintf(local_238,0x200,"Error while handling model subscription (initial run): %s\n");
@@ -259,13 +257,13 @@ LAB_14261ac0a:
         LUI_HandleLuaError(iVar4);
       }
     }
-    iVar4 = lua_gettop(param_1);
+    iVar4 = lua_gettop(luaVM);
     if (iVar4 != iVar2) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_datamodel_subscriptionsholder.cpp"
                          ,0x74,ASSERT_TYPE_ASSERT,"(lua_gettop( luaVM ) == luaTop)","%s");
     }
-    lua_pushlightuserdata(param_1,(void *)(ulonglong)uVar3);
+    lua_pushlightuserdata(luaVM,(void *)(ulonglong)uVar3);
     iVar2 = 1;
   }
   else {
@@ -279,13 +277,13 @@ LAB_14261ac0a:
 
 bool __thiscall
 LUIPool<LUISubscriptionHeld,3000,1>::Free
-          (LUIPool<LUISubscriptionHeld,3000,1> *this,LUISubscriptionHeld *param_1)
+          (LUIPool<LUISubscriptionHeld,3000,1> *this,LUISubscriptionHeld *data)
 
 {
   ulonglong uVar1;
   ulonglong uVar2;
   
-  uVar1 = (longlong)param_1 - (longlong)this >> 4;
+  uVar1 = (longlong)data - (longlong)this >> 4;
   if (2999 < uVar1) {
     return false;
   }
@@ -302,9 +300,9 @@ LUIPool<LUISubscriptionHeld,3000,1>::Free
   }
   this->m_poolData[uVar2] = this->m_firstFree;
   this->m_firstFree = (ushort)uVar1;
-  param_1->subscription = 0;
-  param_1->strongLuaRef = 0;
-  param_1->next = (LUISubscriptionHeld *)0x0;
+  data->subscription = 0;
+  data->strongLuaRef = 0;
+  data->next = (LUISubscriptionHeld *)0x0;
   return true;
 }
 
@@ -312,36 +310,37 @@ LUIPool<LUISubscriptionHeld,3000,1>::Free
 // 142619930  LUI_LUISubscriptionsHeld_Unsubscribe  (lui/lui_datamodel_subscriptionsholder.cpp:128)
 
 void __cdecl
-LUI_LUISubscriptionsHeld_Unsubscribe(LUISubscriptionHeld *param_1,int param_2,lua_State *param_3)
+LUI_LUISubscriptionsHeld_Unsubscribe
+          (LUISubscriptionHeld *held,int holderStackIndex,lua_State *luaVM)
 
 {
   int iVar1;
   
-  if (param_1 == (LUISubscriptionHeld *)0x0) {
+  if (held == (LUISubscriptionHeld *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_datamodel_subscriptionsholder.cpp"
                        ,0x81,ASSERT_TYPE_ASSERT,"(held)","%s");
   }
-  LUI_Model_Unsubscribe(param_1->subscription);
-  if (param_1->strongLuaRef == -2) {
+  LUI_Model_Unsubscribe(held->subscription);
+  if (held->strongLuaRef == -2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_datamodel_subscriptionsholder.cpp"
                        ,0x83,ASSERT_TYPE_ASSERT,"(held->strongLuaRef != (-2))","%s");
   }
-  if (param_1->strongLuaRef == -1) {
+  if (held->strongLuaRef == -1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_datamodel_subscriptionsholder.cpp"
                        ,0x84,ASSERT_TYPE_ASSERT,"(held->strongLuaRef != (-1))","%s");
   }
-  iVar1 = lua_getmetatable(param_3,param_2);
+  iVar1 = lua_getmetatable(luaVM,holderStackIndex);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_datamodel_subscriptionsholder.cpp"
                        ,0x85,ASSERT_TYPE_ASSERT,"(lua_getmetatable( luaVM, holderStackIndex ))","%s"
                       );
   }
-  luaL_unref(param_3,-1,param_1->strongLuaRef);
-  lua_settop(param_3,-2);
+  luaL_unref(luaVM,-1,held->strongLuaRef);
+  lua_settop(luaVM,-2);
   return;
 }
 
@@ -358,99 +357,99 @@ LUI_LUISubscriptionsHeld_Unsubscribe(LUISubscriptionHeld *param_1,int param_2,lu
 
 uint __cdecl
 BindElementPropertyToModel
-          (LUISubscriptionsHolder *param_1,ushort param_2,int param_3,LUIDataBindingProperty param_4
-          ,lua_State *param_5)
+          (LUISubscriptionsHolder *holder,ushort model,int elementIndexInStack,
+          LUIDataBindingProperty bindingProperty,lua_State *luaVM)
 
 {
   LUISubscriptionHeld *pLVar1;
-  LUISubscriptionHeld *pLVar2;
-  LUIDataBindingProperty LVar3;
-  int iVar4;
-  uint uVar5;
-  LUIElement *pLVar6;
-  int iVar7;
-  LUISubscriptionHeld *pLVar8;
-  ulonglong uVar9;
+  LUISubscriptionHeld *held;
+  LUIDataBindingProperty LVar2;
+  int iVar3;
+  uint uVar4;
+  LUIElement *element;
+  int iVar5;
+  LUISubscriptionHeld *pLVar6;
+  ulonglong uVar7;
   
-  iVar4 = lua_gettop(param_5);
-  uVar5 = LUI_Model_Subscribe(param_2,2,param_4,param_5);
-  pLVar8 = param_1->first;
-  pLVar2 = (LUISubscriptionHeld *)0x0;
+  iVar3 = lua_gettop(luaVM);
+  uVar4 = LUI_Model_Subscribe(model,2,bindingProperty,luaVM);
+  pLVar6 = holder->first;
+  held = (LUISubscriptionHeld *)0x0;
   do {
-    pLVar1 = pLVar2;
-    pLVar2 = pLVar8;
-    if (pLVar2 == (LUISubscriptionHeld *)0x0) goto LAB_142619483;
-    LVar3 = LUI_Model_GetPropertyForSubscription(pLVar2->subscription);
-    pLVar8 = pLVar2->next;
-  } while (LVar3 != param_4);
+    pLVar1 = held;
+    held = pLVar6;
+    if (held == (LUISubscriptionHeld *)0x0) goto LAB_142619483;
+    LVar2 = LUI_Model_GetPropertyForSubscription(held->subscription);
+    pLVar6 = held->next;
+  } while (LVar2 != bindingProperty);
   if (pLVar1 == (LUISubscriptionHeld *)0x0) {
-    param_1->first = pLVar8;
+    holder->first = pLVar6;
   }
   else {
-    pLVar1->next = pLVar8;
+    pLVar1->next = pLVar6;
   }
-  LUI_LUISubscriptionsHeld_Unsubscribe(pLVar2,1,param_5);
-  LUIPool<LUISubscriptionHeld,3000,1>::Free(&s_subscriptionsHeldPool,pLVar2);
+  LUI_LUISubscriptionsHeld_Unsubscribe(held,1,luaVM);
+  LUIPool<LUISubscriptionHeld,3000,1>::Free(&s_subscriptionsHeldPool,held);
 LAB_142619483:
-  iVar7 = 0;
+  iVar5 = 0;
   do {
     if (s_subscriptionsHeldPool.m_firstFree < 3000) {
-      uVar9 = (ulonglong)s_subscriptionsHeldPool.m_firstFree;
-      s_subscriptionsHeldPool.m_firstFree = s_subscriptionsHeldPool.m_poolData[uVar9];
-      s_subscriptionsHeldPool.m_poolData[uVar9] = 0xbb9;
-      pLVar8 = s_subscriptionsHeldPool.m_pool + uVar9;
-      if (pLVar8 != (LUISubscriptionHeld *)0x0) goto LAB_142619576;
+      uVar7 = (ulonglong)s_subscriptionsHeldPool.m_firstFree;
+      s_subscriptionsHeldPool.m_firstFree = s_subscriptionsHeldPool.m_poolData[uVar7];
+      s_subscriptionsHeldPool.m_poolData[uVar7] = 0xbb9;
+      pLVar6 = s_subscriptionsHeldPool.m_pool + uVar7;
+      if (pLVar6 != (LUISubscriptionHeld *)0x0) goto LAB_142619576;
     }
     else {
-      pLVar8 = (LUISubscriptionHeld *)0x0;
+      pLVar6 = (LUISubscriptionHeld *)0x0;
     }
-    if (iVar7 < 1) {
+    if (iVar5 < 1) {
       LUI_Interface_DebugPrint("LUI POOL WARNING: Could not allocate (size=%d), attempt %d/%d\n");
-      LUI_EmergencyFullGC(param_5,"BindElementPropertyToModel limit (%i)");
+      LUI_EmergencyFullGC(luaVM,"BindElementPropertyToModel limit (%i)");
     }
     else {
       Com_PrintError(0xd,"LUI ERROR: Failed to allocate from LUI pool. Restarting the Lua VM.");
       LUI_HandleLuaError(4);
     }
-    iVar7 = iVar7 + 1;
-  } while (iVar7 < 2);
-  if (pLVar8 == (LUISubscriptionHeld *)0x0) {
+    iVar5 = iVar5 + 1;
+  } while (iVar5 < 2);
+  if (pLVar6 == (LUISubscriptionHeld *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_datamodel_subscriptionsholder.cpp"
                        ,0xb2,ASSERT_TYPE_ASSERT,"(held)","%s");
   }
 LAB_142619576:
-  pLVar8->subscription = uVar5;
-  iVar7 = lua_getmetatable(param_5,1);
-  if (iVar7 == 0) {
+  pLVar6->subscription = uVar4;
+  iVar5 = lua_getmetatable(luaVM,1);
+  if (iVar5 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_datamodel_subscriptionsholder.cpp"
                        ,0xb5,ASSERT_TYPE_ASSERT,"(lua_getmetatable( luaVM, 1 ))","%s");
   }
-  iVar7 = lua_isuserdata(param_5,param_3);
-  if (iVar7 == 0) {
+  iVar5 = lua_isuserdata(luaVM,elementIndexInStack);
+  if (iVar5 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_datamodel_subscriptionsholder.cpp"
                        ,0xb6,ASSERT_TYPE_ASSERT,"(lua_isuserdata( luaVM, elementIndexInStack ))",
                        "%s");
   }
-  lua_pushvalue(param_5,param_3);
-  iVar7 = luaL_ref(param_5,-2);
-  pLVar8->strongLuaRef = iVar7;
-  lua_settop(param_5,-2);
-  if (pLVar8->strongLuaRef == -2) {
+  lua_pushvalue(luaVM,elementIndexInStack);
+  iVar5 = luaL_ref(luaVM,-2);
+  pLVar6->strongLuaRef = iVar5;
+  lua_settop(luaVM,-2);
+  if (pLVar6->strongLuaRef == -2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_datamodel_subscriptionsholder.cpp"
                        ,0xba,ASSERT_TYPE_ASSERT,"(held->strongLuaRef != (-2))","%s");
   }
-  if (pLVar8->strongLuaRef != -1) {
-    pLVar8->next = param_1->first;
-    param_1->first = pLVar8;
-    pLVar6 = LUI_ToElement(param_5,param_3);
-    LUI_LUIElement_UpdatePropertyBinding(pLVar6,param_4,param_2,param_5);
-    iVar7 = lua_gettop(param_5);
-    if (iVar7 == iVar4) {
-      return uVar5;
+  if (pLVar6->strongLuaRef != -1) {
+    pLVar6->next = holder->first;
+    holder->first = pLVar6;
+    element = LUI_ToElement(luaVM,elementIndexInStack);
+    LUI_LUIElement_UpdatePropertyBinding(element,bindingProperty,model,luaVM);
+    iVar5 = lua_gettop(luaVM);
+    if (iVar5 == iVar3) {
+      return uVar4;
     }
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_datamodel_subscriptionsholder.cpp"
@@ -468,8 +467,8 @@ LAB_142619576:
 
 LUISubscriptionsHolder * __thiscall
 LUIUserDataPool<LUISubscriptionsHolder,0,3000>::Allocate
-          (LUIUserDataPool<LUISubscriptionsHolder,0,3000> *this,int param_1,char *param_2,
-          lua_State *param_3)
+          (LUIUserDataPool<LUISubscriptionsHolder,0,3000> *this,int maxAttempts,char *poolName,
+          lua_State *luaVM)
 
 {
   ushort uVar1;
@@ -478,24 +477,24 @@ LUIUserDataPool<LUISubscriptionsHolder,0,3000>::Allocate
   ushort uVar4;
   int iVar5;
   ushort *puVar6;
-  char *pcVar7;
+  char *luaErrorInfo;
+  uint uVar7;
   uint uVar8;
-  uint uVar9;
-  int iVar10;
+  int iVar9;
   
-  if (param_1 < 1) {
+  if (maxAttempts < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_pool.h",0xb8,
                        ASSERT_TYPE_ASSERT,"(maxAttempts > 0)","%s");
   }
-  iVar10 = 0;
-  if (0 < param_1) {
+  iVar9 = 0;
+  if (0 < maxAttempts) {
     do {
       uVar1 = this->m_firstFree;
       if (uVar1 < 3000) {
         this->m_firstFree = this->m_poolData[uVar1];
         this->m_poolData[uVar1] = this->m_iteration;
-        puVar6 = lua_newuserdata(param_3,4);
+        puVar6 = lua_newuserdata(luaVM,4);
         *puVar6 = uVar1;
         puVar6[1] = this->m_iteration;
         uVar4 = this->m_iteration + 1;
@@ -507,12 +506,12 @@ LUIUserDataPool<LUISubscriptionsHolder,0,3000>::Allocate
         }
         this->m_lastAllocated = uVar1;
         if (this->m_pool + uVar1 != (LUISubscriptionsHolder *)0x0) {
-          LUI_Interface_CheckLowMemory(param_3);
+          LUI_Interface_CheckLowMemory(luaVM);
           return this->m_pool + uVar1;
         }
       }
       pdVar2 = DVARBOOL_lui_pool_incremental_gc_enabled;
-      if (iVar10 < param_1 + -1) {
+      if (iVar9 < maxAttempts + -1) {
         if (DVARBOOL_lui_pool_incremental_gc_enabled == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -520,7 +519,7 @@ LUIUserDataPool<LUISubscriptionsHolder,0,3000>::Allocate
                              "%s\n\tDvar %s accessed after deregistration");
         }
         if ((((g_checkServerThread != false) && (bVar3 = Sys_IsAnyServerThreadWork(), bVar3)) &&
-            (uVar8 = pdVar2->flags, (uVar8 & 0x81488) != 0)) && ((uVar8 >> 0x12 & 1) == 0)) {
+            (uVar7 = pdVar2->flags, (uVar7 & 0x81488) != 0)) && ((uVar7 >> 0x12 & 1) == 0)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x264,
                              ASSERT_TYPE_ASSERT,
@@ -530,18 +529,18 @@ LUIUserDataPool<LUISubscriptionsHolder,0,3000>::Allocate
                             );
         }
         if ((pdVar2->current).enabled == false) {
-          LUI_EmergencyFullGC(param_3,"LUI: Could not allocate from %s pool, attempt %d/%d");
+          LUI_EmergencyFullGC(luaVM,"LUI: Could not allocate from %s pool, attempt %d/%d");
         }
         else {
           rdtsc();
           Sys_ProfBeginNamedEvent(0xff0000ff,"LUI_EmergencyGCUntilResourceAvailable");
-          uVar9 = 0;
           uVar8 = 0;
+          uVar7 = 0;
           do {
-            iVar5 = lua_gc(param_3,5,0);
+            iVar5 = lua_gc(luaVM,5,0);
             if (iVar5 == 0) {
-              uVar8 = uVar8 + 1;
-              if (149999 < uVar8) {
+              uVar7 = uVar7 + 1;
+              if (149999 < uVar7) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui.h",0x33c,
                                    ASSERT_TYPE_ASSERT,"",
@@ -550,12 +549,12 @@ LUIUserDataPool<LUISubscriptionsHolder,0,3000>::Allocate
               }
             }
             else {
-              uVar9 = uVar9 + 1;
-              uVar8 = 0;
+              uVar8 = uVar8 + 1;
+              uVar7 = 0;
             }
-          } while ((uVar9 < 4) && (2999 < this->m_firstFree));
+          } while ((uVar8 < 4) && (2999 < this->m_firstFree));
           LUI_PostGC();
-          if (1 < uVar9) {
+          if (1 < uVar8) {
             LUI_CoD_ClearFullGCCycleFlag();
           }
           Sys_ProfEndNamedEvent();
@@ -567,22 +566,22 @@ LUIUserDataPool<LUISubscriptionsHolder,0,3000>::Allocate
       }
       else {
         Com_PrintError(0xd,"LUI ERROR: Failed to allocate from %s pool. Restarting the Lua VM.\n");
-        pcVar7 = "unknown pool";
-        if (param_2 != (char *)0x0) {
-          pcVar7 = param_2;
+        luaErrorInfo = "unknown pool";
+        if (poolName != (char *)0x0) {
+          luaErrorInfo = poolName;
         }
-        LUI_ReportErrorWithInfo("Failed to allocate from LUI pool ",pcVar7,param_3);
+        LUI_ReportErrorWithInfo("Failed to allocate from LUI pool ",luaErrorInfo,luaVM);
         if ((this->m_allocationErrorCallback ==
              (_func___cdecl_bool_LUIUserDataPool<LUISubscriptionsHolder,0,3000>_ptr *)0x0) ||
            (bVar3 = (*this->m_allocationErrorCallback)(this), !bVar3)) {
           LUI_HandleLuaError(4);
         }
       }
-      iVar10 = iVar10 + 1;
-    } while (iVar10 < param_1);
+      iVar9 = iVar9 + 1;
+    } while (iVar9 < maxAttempts);
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_3,"%s");
+  luaL_error(luaVM,"%s");
 }
 
 
@@ -603,56 +602,56 @@ _dynamic_initializer_for____s_Lua_LUISubscriptionsHolder_BindElementAlphaToModel
 
 // 142619DE0  LUI_LuaCall_LUISubscriptionsHolder_BindElementAlphaToModel  (lui/lui_datamodel_subscriptionsholder.cpp:203)
 
-int __cdecl LUI_LuaCall_LUISubscriptionsHolder_BindElementAlphaToModel(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUISubscriptionsHolder_BindElementAlphaToModel(lua_State *luaVM)
 
 {
   int iVar1;
   uint uVar2;
-  LUISubscriptionsHolder *pLVar3;
-  void *pvVar4;
-  int iVar5;
+  LUISubscriptionsHolder *holder;
+  void *pvVar3;
+  int iVar4;
   
-  iVar1 = lua_gettop(param_1);
-  iVar5 = 1;
+  iVar1 = lua_gettop(luaVM);
+  iVar4 = 1;
   if (iVar1 != 3) {
 LAB_142619e28:
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: subscriptionsHolder:BindElementAlphaToModel( element, model )");
+    luaL_error(luaVM,"USAGE: subscriptionsHolder:BindElementAlphaToModel( element, model )");
   }
-  iVar1 = lua_isuserdata(param_1,1);
+  iVar1 = lua_isuserdata(luaVM,1);
   if (iVar1 == 0) goto LAB_142619e28;
-  iVar1 = lua_isuserdata(param_1,2);
+  iVar1 = lua_isuserdata(luaVM,2);
   if (iVar1 == 0) goto LAB_142619e28;
-  iVar1 = lua_isuserdata(param_1,3);
+  iVar1 = lua_isuserdata(luaVM,3);
   if (iVar1 == 0) goto LAB_142619e28;
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 3) {
-    iVar1 = lua_isuserdata(param_1,1);
+    iVar1 = lua_isuserdata(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_isuserdata(param_1,2);
+      iVar1 = lua_isuserdata(luaVM,2);
       if (iVar1 != 0) {
-        iVar1 = lua_isuserdata(param_1,3);
+        iVar1 = lua_isuserdata(luaVM,3);
         if (iVar1 != 0) {
-          pLVar3 = LUI_ToSubscriptionsHolder(param_1,1);
-          pvVar4 = lua_touserdata(param_1,3);
-          uVar2 = BindElementPropertyToModel(pLVar3,(ushort)pvVar4,2,ALPHA,param_1);
-          lua_pushlightuserdata(param_1,(void *)(ulonglong)uVar2);
+          holder = LUI_ToSubscriptionsHolder(luaVM,1);
+          pvVar3 = lua_touserdata(luaVM,3);
+          uVar2 = BindElementPropertyToModel(holder,(ushort)pvVar3,2,ALPHA,luaVM);
+          lua_pushlightuserdata(luaVM,(void *)(ulonglong)uVar2);
           goto LAB_142619ec0;
         }
       }
     }
   }
-  iVar5 = 0;
+  iVar4 = 0;
 LAB_142619ec0:
-  iVar1 = lua_gettop(param_1);
-  if (iVar1 < iVar5) {
-    lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
+  if (iVar1 < iVar4) {
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
-  return iVar5;
+  return iVar4;
 }
 
 
@@ -673,56 +672,56 @@ _dynamic_initializer_for____s_Lua_LUISubscriptionsHolder_BindElementScaleToModel
 
 // 14261A4C0  LUI_LuaCall_LUISubscriptionsHolder_BindElementScaleToModel  (lui/lui_datamodel_subscriptionsholder.cpp:223)
 
-int __cdecl LUI_LuaCall_LUISubscriptionsHolder_BindElementScaleToModel(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUISubscriptionsHolder_BindElementScaleToModel(lua_State *luaVM)
 
 {
   int iVar1;
   uint uVar2;
-  LUISubscriptionsHolder *pLVar3;
-  void *pvVar4;
-  int iVar5;
+  LUISubscriptionsHolder *holder;
+  void *pvVar3;
+  int iVar4;
   
-  iVar1 = lua_gettop(param_1);
-  iVar5 = 1;
+  iVar1 = lua_gettop(luaVM);
+  iVar4 = 1;
   if (iVar1 != 3) {
 LAB_14261a508:
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: subscriptionsHolder:BindElementScaleToModel( element, model )");
+    luaL_error(luaVM,"USAGE: subscriptionsHolder:BindElementScaleToModel( element, model )");
   }
-  iVar1 = lua_isuserdata(param_1,1);
+  iVar1 = lua_isuserdata(luaVM,1);
   if (iVar1 == 0) goto LAB_14261a508;
-  iVar1 = lua_isuserdata(param_1,2);
+  iVar1 = lua_isuserdata(luaVM,2);
   if (iVar1 == 0) goto LAB_14261a508;
-  iVar1 = lua_isuserdata(param_1,3);
+  iVar1 = lua_isuserdata(luaVM,3);
   if (iVar1 == 0) goto LAB_14261a508;
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 3) {
-    iVar1 = lua_isuserdata(param_1,1);
+    iVar1 = lua_isuserdata(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_isuserdata(param_1,2);
+      iVar1 = lua_isuserdata(luaVM,2);
       if (iVar1 != 0) {
-        iVar1 = lua_isuserdata(param_1,3);
+        iVar1 = lua_isuserdata(luaVM,3);
         if (iVar1 != 0) {
-          pLVar3 = LUI_ToSubscriptionsHolder(param_1,1);
-          pvVar4 = lua_touserdata(param_1,3);
-          uVar2 = BindElementPropertyToModel(pLVar3,(ushort)pvVar4,2,SCALE,param_1);
-          lua_pushlightuserdata(param_1,(void *)(ulonglong)uVar2);
+          holder = LUI_ToSubscriptionsHolder(luaVM,1);
+          pvVar3 = lua_touserdata(luaVM,3);
+          uVar2 = BindElementPropertyToModel(holder,(ushort)pvVar3,2,SCALE,luaVM);
+          lua_pushlightuserdata(luaVM,(void *)(ulonglong)uVar2);
           goto LAB_14261a59f;
         }
       }
     }
   }
-  iVar5 = 0;
+  iVar4 = 0;
 LAB_14261a59f:
-  iVar1 = lua_gettop(param_1);
-  if (iVar1 < iVar5) {
-    lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
+  if (iVar1 < iVar4) {
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
-  return iVar5;
+  return iVar4;
 }
 
 
@@ -743,56 +742,56 @@ _dynamic_initializer_for____s_Lua_LUISubscriptionsHolder_BindElementColorToModel
 
 // 14261A0A0  LUI_LuaCall_LUISubscriptionsHolder_BindElementColorToModel  (lui/lui_datamodel_subscriptionsholder.cpp:243)
 
-int __cdecl LUI_LuaCall_LUISubscriptionsHolder_BindElementColorToModel(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUISubscriptionsHolder_BindElementColorToModel(lua_State *luaVM)
 
 {
   int iVar1;
   uint uVar2;
-  LUISubscriptionsHolder *pLVar3;
-  void *pvVar4;
-  int iVar5;
+  LUISubscriptionsHolder *holder;
+  void *pvVar3;
+  int iVar4;
   
-  iVar1 = lua_gettop(param_1);
-  iVar5 = 1;
+  iVar1 = lua_gettop(luaVM);
+  iVar4 = 1;
   if (iVar1 != 3) {
 LAB_14261a0e8:
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: subscriptionsHolder:BindElementColorToModel( element, model )");
+    luaL_error(luaVM,"USAGE: subscriptionsHolder:BindElementColorToModel( element, model )");
   }
-  iVar1 = lua_isuserdata(param_1,1);
+  iVar1 = lua_isuserdata(luaVM,1);
   if (iVar1 == 0) goto LAB_14261a0e8;
-  iVar1 = lua_isuserdata(param_1,2);
+  iVar1 = lua_isuserdata(luaVM,2);
   if (iVar1 == 0) goto LAB_14261a0e8;
-  iVar1 = lua_isuserdata(param_1,3);
+  iVar1 = lua_isuserdata(luaVM,3);
   if (iVar1 == 0) goto LAB_14261a0e8;
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 3) {
-    iVar1 = lua_isuserdata(param_1,1);
+    iVar1 = lua_isuserdata(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_isuserdata(param_1,2);
+      iVar1 = lua_isuserdata(luaVM,2);
       if (iVar1 != 0) {
-        iVar1 = lua_isuserdata(param_1,3);
+        iVar1 = lua_isuserdata(luaVM,3);
         if (iVar1 != 0) {
-          pLVar3 = LUI_ToSubscriptionsHolder(param_1,1);
-          pvVar4 = lua_touserdata(param_1,3);
-          uVar2 = BindElementPropertyToModel(pLVar3,(ushort)pvVar4,2,RGB,param_1);
-          lua_pushlightuserdata(param_1,(void *)(ulonglong)uVar2);
+          holder = LUI_ToSubscriptionsHolder(luaVM,1);
+          pvVar3 = lua_touserdata(luaVM,3);
+          uVar2 = BindElementPropertyToModel(holder,(ushort)pvVar3,2,RGB,luaVM);
+          lua_pushlightuserdata(luaVM,(void *)(ulonglong)uVar2);
           goto LAB_14261a17f;
         }
       }
     }
   }
-  iVar5 = 0;
+  iVar4 = 0;
 LAB_14261a17f:
-  iVar1 = lua_gettop(param_1);
-  if (iVar1 < iVar5) {
-    lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
+  if (iVar1 < iVar4) {
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
-  return iVar5;
+  return iVar4;
 }
 
 
@@ -814,56 +813,56 @@ _dynamic_initializer_for____s_Lua_LUISubscriptionsHolder_BindElementZRotationToM
 
 // 14261A780  LUI_LuaCall_LUISubscriptionsHolder_BindElementZRotationToModel  (lui/lui_datamodel_subscriptionsholder.cpp:263)
 
-int __cdecl LUI_LuaCall_LUISubscriptionsHolder_BindElementZRotationToModel(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUISubscriptionsHolder_BindElementZRotationToModel(lua_State *luaVM)
 
 {
   int iVar1;
   uint uVar2;
-  LUISubscriptionsHolder *pLVar3;
-  void *pvVar4;
-  int iVar5;
+  LUISubscriptionsHolder *holder;
+  void *pvVar3;
+  int iVar4;
   
-  iVar1 = lua_gettop(param_1);
-  iVar5 = 1;
+  iVar1 = lua_gettop(luaVM);
+  iVar4 = 1;
   if (iVar1 != 3) {
 LAB_14261a7c8:
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: subscriptionsHolder:BindElementZRotationToModel( element, model )");
+    luaL_error(luaVM,"USAGE: subscriptionsHolder:BindElementZRotationToModel( element, model )");
   }
-  iVar1 = lua_isuserdata(param_1,1);
+  iVar1 = lua_isuserdata(luaVM,1);
   if (iVar1 == 0) goto LAB_14261a7c8;
-  iVar1 = lua_isuserdata(param_1,2);
+  iVar1 = lua_isuserdata(luaVM,2);
   if (iVar1 == 0) goto LAB_14261a7c8;
-  iVar1 = lua_isuserdata(param_1,3);
+  iVar1 = lua_isuserdata(luaVM,3);
   if (iVar1 == 0) goto LAB_14261a7c8;
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 3) {
-    iVar1 = lua_isuserdata(param_1,1);
+    iVar1 = lua_isuserdata(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_isuserdata(param_1,2);
+      iVar1 = lua_isuserdata(luaVM,2);
       if (iVar1 != 0) {
-        iVar1 = lua_isuserdata(param_1,3);
+        iVar1 = lua_isuserdata(luaVM,3);
         if (iVar1 != 0) {
-          pLVar3 = LUI_ToSubscriptionsHolder(param_1,1);
-          pvVar4 = lua_touserdata(param_1,3);
-          uVar2 = BindElementPropertyToModel(pLVar3,(ushort)pvVar4,2,Z_ROTATION,param_1);
-          lua_pushlightuserdata(param_1,(void *)(ulonglong)uVar2);
+          holder = LUI_ToSubscriptionsHolder(luaVM,1);
+          pvVar3 = lua_touserdata(luaVM,3);
+          uVar2 = BindElementPropertyToModel(holder,(ushort)pvVar3,2,Z_ROTATION,luaVM);
+          lua_pushlightuserdata(luaVM,(void *)(ulonglong)uVar2);
           goto LAB_14261a85f;
         }
       }
     }
   }
-  iVar5 = 0;
+  iVar4 = 0;
 LAB_14261a85f:
-  iVar1 = lua_gettop(param_1);
-  if (iVar1 < iVar5) {
-    lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
+  if (iVar1 < iVar4) {
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
-  return iVar5;
+  return iVar4;
 }
 
 
@@ -883,56 +882,56 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUISubscriptionsHolder_BindElemen
 
 // 14261A200  LUI_LuaCall_LUISubscriptionsHolder_BindElementLeftToModel  (lui/lui_datamodel_subscriptionsholder.cpp:283)
 
-int __cdecl LUI_LuaCall_LUISubscriptionsHolder_BindElementLeftToModel(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUISubscriptionsHolder_BindElementLeftToModel(lua_State *luaVM)
 
 {
   int iVar1;
   uint uVar2;
-  LUISubscriptionsHolder *pLVar3;
-  void *pvVar4;
-  int iVar5;
+  LUISubscriptionsHolder *holder;
+  void *pvVar3;
+  int iVar4;
   
-  iVar1 = lua_gettop(param_1);
-  iVar5 = 1;
+  iVar1 = lua_gettop(luaVM);
+  iVar4 = 1;
   if (iVar1 != 3) {
 LAB_14261a248:
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: subscriptionsHolder:BindElementLeftToModel( element, model )");
+    luaL_error(luaVM,"USAGE: subscriptionsHolder:BindElementLeftToModel( element, model )");
   }
-  iVar1 = lua_isuserdata(param_1,1);
+  iVar1 = lua_isuserdata(luaVM,1);
   if (iVar1 == 0) goto LAB_14261a248;
-  iVar1 = lua_isuserdata(param_1,2);
+  iVar1 = lua_isuserdata(luaVM,2);
   if (iVar1 == 0) goto LAB_14261a248;
-  iVar1 = lua_isuserdata(param_1,3);
+  iVar1 = lua_isuserdata(luaVM,3);
   if (iVar1 == 0) goto LAB_14261a248;
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 3) {
-    iVar1 = lua_isuserdata(param_1,1);
+    iVar1 = lua_isuserdata(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_isuserdata(param_1,2);
+      iVar1 = lua_isuserdata(luaVM,2);
       if (iVar1 != 0) {
-        iVar1 = lua_isuserdata(param_1,3);
+        iVar1 = lua_isuserdata(luaVM,3);
         if (iVar1 != 0) {
-          pLVar3 = LUI_ToSubscriptionsHolder(param_1,1);
-          pvVar4 = lua_touserdata(param_1,3);
-          uVar2 = BindElementPropertyToModel(pLVar3,(ushort)pvVar4,2,LEFT,param_1);
-          lua_pushlightuserdata(param_1,(void *)(ulonglong)uVar2);
+          holder = LUI_ToSubscriptionsHolder(luaVM,1);
+          pvVar3 = lua_touserdata(luaVM,3);
+          uVar2 = BindElementPropertyToModel(holder,(ushort)pvVar3,2,LEFT,luaVM);
+          lua_pushlightuserdata(luaVM,(void *)(ulonglong)uVar2);
           goto LAB_14261a2df;
         }
       }
     }
   }
-  iVar5 = 0;
+  iVar4 = 0;
 LAB_14261a2df:
-  iVar1 = lua_gettop(param_1);
-  if (iVar1 < iVar5) {
-    lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
+  if (iVar1 < iVar4) {
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
-  return iVar5;
+  return iVar4;
 }
 
 
@@ -953,56 +952,56 @@ _dynamic_initializer_for____s_Lua_LUISubscriptionsHolder_BindElementRightToModel
 
 // 14261A360  LUI_LuaCall_LUISubscriptionsHolder_BindElementRightToModel  (lui/lui_datamodel_subscriptionsholder.cpp:303)
 
-int __cdecl LUI_LuaCall_LUISubscriptionsHolder_BindElementRightToModel(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUISubscriptionsHolder_BindElementRightToModel(lua_State *luaVM)
 
 {
   int iVar1;
   uint uVar2;
-  LUISubscriptionsHolder *pLVar3;
-  void *pvVar4;
-  int iVar5;
+  LUISubscriptionsHolder *holder;
+  void *pvVar3;
+  int iVar4;
   
-  iVar1 = lua_gettop(param_1);
-  iVar5 = 1;
+  iVar1 = lua_gettop(luaVM);
+  iVar4 = 1;
   if (iVar1 != 3) {
 LAB_14261a3a8:
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: subscriptionsHolder:BindElementRightToModel( element, model )");
+    luaL_error(luaVM,"USAGE: subscriptionsHolder:BindElementRightToModel( element, model )");
   }
-  iVar1 = lua_isuserdata(param_1,1);
+  iVar1 = lua_isuserdata(luaVM,1);
   if (iVar1 == 0) goto LAB_14261a3a8;
-  iVar1 = lua_isuserdata(param_1,2);
+  iVar1 = lua_isuserdata(luaVM,2);
   if (iVar1 == 0) goto LAB_14261a3a8;
-  iVar1 = lua_isuserdata(param_1,3);
+  iVar1 = lua_isuserdata(luaVM,3);
   if (iVar1 == 0) goto LAB_14261a3a8;
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 3) {
-    iVar1 = lua_isuserdata(param_1,1);
+    iVar1 = lua_isuserdata(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_isuserdata(param_1,2);
+      iVar1 = lua_isuserdata(luaVM,2);
       if (iVar1 != 0) {
-        iVar1 = lua_isuserdata(param_1,3);
+        iVar1 = lua_isuserdata(luaVM,3);
         if (iVar1 != 0) {
-          pLVar3 = LUI_ToSubscriptionsHolder(param_1,1);
-          pvVar4 = lua_touserdata(param_1,3);
-          uVar2 = BindElementPropertyToModel(pLVar3,(ushort)pvVar4,2,RIGHT,param_1);
-          lua_pushlightuserdata(param_1,(void *)(ulonglong)uVar2);
+          holder = LUI_ToSubscriptionsHolder(luaVM,1);
+          pvVar3 = lua_touserdata(luaVM,3);
+          uVar2 = BindElementPropertyToModel(holder,(ushort)pvVar3,2,RIGHT,luaVM);
+          lua_pushlightuserdata(luaVM,(void *)(ulonglong)uVar2);
           goto LAB_14261a43f;
         }
       }
     }
   }
-  iVar5 = 0;
+  iVar4 = 0;
 LAB_14261a43f:
-  iVar1 = lua_gettop(param_1);
-  if (iVar1 < iVar5) {
-    lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
+  if (iVar1 < iVar4) {
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
-  return iVar5;
+  return iVar4;
 }
 
 
@@ -1022,56 +1021,56 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUISubscriptionsHolder_BindElemen
 
 // 14261A620  LUI_LuaCall_LUISubscriptionsHolder_BindElementTopToModel  (lui/lui_datamodel_subscriptionsholder.cpp:323)
 
-int __cdecl LUI_LuaCall_LUISubscriptionsHolder_BindElementTopToModel(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUISubscriptionsHolder_BindElementTopToModel(lua_State *luaVM)
 
 {
   int iVar1;
   uint uVar2;
-  LUISubscriptionsHolder *pLVar3;
-  void *pvVar4;
-  int iVar5;
+  LUISubscriptionsHolder *holder;
+  void *pvVar3;
+  int iVar4;
   
-  iVar1 = lua_gettop(param_1);
-  iVar5 = 1;
+  iVar1 = lua_gettop(luaVM);
+  iVar4 = 1;
   if (iVar1 != 3) {
 LAB_14261a668:
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: subscriptionsHolder:BindElementTopToModel( element, model )");
+    luaL_error(luaVM,"USAGE: subscriptionsHolder:BindElementTopToModel( element, model )");
   }
-  iVar1 = lua_isuserdata(param_1,1);
+  iVar1 = lua_isuserdata(luaVM,1);
   if (iVar1 == 0) goto LAB_14261a668;
-  iVar1 = lua_isuserdata(param_1,2);
+  iVar1 = lua_isuserdata(luaVM,2);
   if (iVar1 == 0) goto LAB_14261a668;
-  iVar1 = lua_isuserdata(param_1,3);
+  iVar1 = lua_isuserdata(luaVM,3);
   if (iVar1 == 0) goto LAB_14261a668;
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 3) {
-    iVar1 = lua_isuserdata(param_1,1);
+    iVar1 = lua_isuserdata(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_isuserdata(param_1,2);
+      iVar1 = lua_isuserdata(luaVM,2);
       if (iVar1 != 0) {
-        iVar1 = lua_isuserdata(param_1,3);
+        iVar1 = lua_isuserdata(luaVM,3);
         if (iVar1 != 0) {
-          pLVar3 = LUI_ToSubscriptionsHolder(param_1,1);
-          pvVar4 = lua_touserdata(param_1,3);
-          uVar2 = BindElementPropertyToModel(pLVar3,(ushort)pvVar4,2,TOP,param_1);
-          lua_pushlightuserdata(param_1,(void *)(ulonglong)uVar2);
+          holder = LUI_ToSubscriptionsHolder(luaVM,1);
+          pvVar3 = lua_touserdata(luaVM,3);
+          uVar2 = BindElementPropertyToModel(holder,(ushort)pvVar3,2,TOP,luaVM);
+          lua_pushlightuserdata(luaVM,(void *)(ulonglong)uVar2);
           goto LAB_14261a6ff;
         }
       }
     }
   }
-  iVar5 = 0;
+  iVar4 = 0;
 LAB_14261a6ff:
-  iVar1 = lua_gettop(param_1);
-  if (iVar1 < iVar5) {
-    lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
+  if (iVar1 < iVar4) {
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
-  return iVar5;
+  return iVar4;
 }
 
 
@@ -1093,56 +1092,56 @@ _dynamic_initializer_for____s_Lua_LUISubscriptionsHolder_BindElementBottomToMode
 
 // 142619F40  LUI_LuaCall_LUISubscriptionsHolder_BindElementBottomToModel  (lui/lui_datamodel_subscriptionsholder.cpp:343)
 
-int __cdecl LUI_LuaCall_LUISubscriptionsHolder_BindElementBottomToModel(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUISubscriptionsHolder_BindElementBottomToModel(lua_State *luaVM)
 
 {
   int iVar1;
   uint uVar2;
-  LUISubscriptionsHolder *pLVar3;
-  void *pvVar4;
-  int iVar5;
+  LUISubscriptionsHolder *holder;
+  void *pvVar3;
+  int iVar4;
   
-  iVar1 = lua_gettop(param_1);
-  iVar5 = 1;
+  iVar1 = lua_gettop(luaVM);
+  iVar4 = 1;
   if (iVar1 != 3) {
 LAB_142619f88:
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: subscriptionsHolder:BindElementBottomToModel( element, model )");
+    luaL_error(luaVM,"USAGE: subscriptionsHolder:BindElementBottomToModel( element, model )");
   }
-  iVar1 = lua_isuserdata(param_1,1);
+  iVar1 = lua_isuserdata(luaVM,1);
   if (iVar1 == 0) goto LAB_142619f88;
-  iVar1 = lua_isuserdata(param_1,2);
+  iVar1 = lua_isuserdata(luaVM,2);
   if (iVar1 == 0) goto LAB_142619f88;
-  iVar1 = lua_isuserdata(param_1,3);
+  iVar1 = lua_isuserdata(luaVM,3);
   if (iVar1 == 0) goto LAB_142619f88;
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 3) {
-    iVar1 = lua_isuserdata(param_1,1);
+    iVar1 = lua_isuserdata(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_isuserdata(param_1,2);
+      iVar1 = lua_isuserdata(luaVM,2);
       if (iVar1 != 0) {
-        iVar1 = lua_isuserdata(param_1,3);
+        iVar1 = lua_isuserdata(luaVM,3);
         if (iVar1 != 0) {
-          pLVar3 = LUI_ToSubscriptionsHolder(param_1,1);
-          pvVar4 = lua_touserdata(param_1,3);
-          uVar2 = BindElementPropertyToModel(pLVar3,(ushort)pvVar4,2,BOTTOM,param_1);
-          lua_pushlightuserdata(param_1,(void *)(ulonglong)uVar2);
+          holder = LUI_ToSubscriptionsHolder(luaVM,1);
+          pvVar3 = lua_touserdata(luaVM,3);
+          uVar2 = BindElementPropertyToModel(holder,(ushort)pvVar3,2,BOTTOM,luaVM);
+          lua_pushlightuserdata(luaVM,(void *)(ulonglong)uVar2);
           goto LAB_14261a01f;
         }
       }
     }
   }
-  iVar5 = 0;
+  iVar4 = 0;
 LAB_14261a01f:
-  iVar1 = lua_gettop(param_1);
-  if (iVar1 < iVar5) {
-    lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
+  if (iVar1 < iVar4) {
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
-  return iVar5;
+  return iVar4;
 }
 
 
@@ -1162,52 +1161,52 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUISubscriptionsHolder_Unsubscrib
 
 // 14261B000  LUI_LuaCall_LUISubscriptionsHolder_UnsubscribeFromModel  (lui/lui_datamodel_subscriptionsholder.cpp:363)
 
-int __cdecl LUI_LuaCall_LUISubscriptionsHolder_UnsubscribeFromModel(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUISubscriptionsHolder_UnsubscribeFromModel(lua_State *luaVM)
 
 {
   LUISubscriptionHeld *pLVar1;
   LUISubscriptionHeld *pLVar2;
-  LUISubscriptionHeld *pLVar3;
-  int iVar4;
-  LUISubscriptionsHolder *pLVar5;
-  void *pvVar6;
+  LUISubscriptionHeld *held;
+  int iVar3;
+  LUISubscriptionsHolder *pLVar4;
+  void *pvVar5;
   
-  iVar4 = lua_gettop(param_1);
-  if (((iVar4 != 2) || (iVar4 = lua_isuserdata(param_1,1), iVar4 == 0)) ||
-     (iVar4 = lua_isuserdata(param_1,2), iVar4 == 0)) {
+  iVar3 = lua_gettop(luaVM);
+  if (((iVar3 != 2) || (iVar3 = lua_isuserdata(luaVM,1), iVar3 == 0)) ||
+     (iVar3 = lua_isuserdata(luaVM,2), iVar3 == 0)) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: subscriptionsHolder:UnsubscribeFromModel( subscription )");
+    luaL_error(luaVM,"USAGE: subscriptionsHolder:UnsubscribeFromModel( subscription )");
   }
-  iVar4 = lua_gettop(param_1);
-  if (((iVar4 == 2) && (iVar4 = lua_isuserdata(param_1,1), iVar4 != 0)) &&
-     (iVar4 = lua_isuserdata(param_1,2), iVar4 != 0)) {
-    pLVar5 = LUI_ToSubscriptionsHolder(param_1,1);
-    pvVar6 = lua_touserdata(param_1,2);
-    pLVar1 = pLVar5->first;
-    pLVar3 = (LUISubscriptionHeld *)0x0;
+  iVar3 = lua_gettop(luaVM);
+  if (((iVar3 == 2) && (iVar3 = lua_isuserdata(luaVM,1), iVar3 != 0)) &&
+     (iVar3 = lua_isuserdata(luaVM,2), iVar3 != 0)) {
+    pLVar4 = LUI_ToSubscriptionsHolder(luaVM,1);
+    pvVar5 = lua_touserdata(luaVM,2);
+    pLVar1 = pLVar4->first;
+    held = (LUISubscriptionHeld *)0x0;
     do {
-      pLVar2 = pLVar3;
-      pLVar3 = pLVar1;
-      if (pLVar3 == (LUISubscriptionHeld *)0x0) goto LAB_14261b0f4;
-      pLVar1 = pLVar3->next;
-    } while (pLVar3->subscription != (uint)pvVar6);
+      pLVar2 = held;
+      held = pLVar1;
+      if (held == (LUISubscriptionHeld *)0x0) goto LAB_14261b0f4;
+      pLVar1 = held->next;
+    } while (held->subscription != (uint)pvVar5);
     if (pLVar2 == (LUISubscriptionHeld *)0x0) {
-      pLVar5->first = pLVar1;
+      pLVar4->first = pLVar1;
     }
     else {
       pLVar2->next = pLVar1;
     }
-    LUI_LUISubscriptionsHeld_Unsubscribe(pLVar3,1,param_1);
-    LUIPool<LUISubscriptionHeld,3000,1>::Free(&s_subscriptionsHeldPool,pLVar3);
+    LUI_LUISubscriptionsHeld_Unsubscribe(held,1,luaVM);
+    LUIPool<LUISubscriptionHeld,3000,1>::Free(&s_subscriptionsHeldPool,held);
   }
 LAB_14261b0f4:
-  iVar4 = lua_gettop(param_1);
-  if (-1 < iVar4) {
+  iVar3 = lua_gettop(luaVM);
+  if (-1 < iVar3) {
     return 0;
   }
-  lua_gettop(param_1);
+  lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
             );
 }
@@ -1216,49 +1215,50 @@ LAB_14261b0f4:
 // 142619AC0  LUI_LUISubscriptionsHolder_UnsubscribeFromAllModels  (lui/lui_datamodel_subscriptionsholder.cpp:401)
 // global s_subscriptionsHeldPool 15492bd10 HighGlobal ushort (2)
 
-void __cdecl LUI_LUISubscriptionsHolder_UnsubscribeFromAllModels(int param_1,lua_State *param_2)
+void __cdecl
+LUI_LUISubscriptionsHolder_UnsubscribeFromAllModels(int holderStackIndex,lua_State *luaVM)
 
 {
   LUISubscriptionHeld *pLVar1;
-  LUISubscriptionHeld *pLVar2;
+  LUISubscriptionHeld *held;
+  int iVar2;
   int iVar3;
-  int iVar4;
-  LUISubscriptionsHolder *pLVar5;
+  LUISubscriptionsHolder *pLVar4;
+  ulonglong uVar5;
   ulonglong uVar6;
-  ulonglong uVar7;
   
-  iVar3 = lua_gettop(param_2);
-  pLVar5 = LUI_ToSubscriptionsHolder(param_2,param_1);
-  pLVar1 = pLVar5->first;
+  iVar2 = lua_gettop(luaVM);
+  pLVar4 = LUI_ToSubscriptionsHolder(luaVM,holderStackIndex);
+  pLVar1 = pLVar4->first;
   while( true ) {
     do {
-      pLVar2 = pLVar1;
-      if (pLVar2 == (LUISubscriptionHeld *)0x0) {
-        pLVar5->first = (LUISubscriptionHeld *)0x0;
-        iVar4 = lua_gettop(param_2);
-        if (iVar4 == iVar3) {
+      held = pLVar1;
+      if (held == (LUISubscriptionHeld *)0x0) {
+        pLVar4->first = (LUISubscriptionHeld *)0x0;
+        iVar3 = lua_gettop(luaVM);
+        if (iVar3 == iVar2) {
           return;
         }
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_datamodel_subscriptionsholder.cpp"
                            ,0x1a0,ASSERT_TYPE_ASSERT,"(lua_gettop( luaVM ) == luaTop)","%s");
       }
-      LUI_LUISubscriptionsHeld_Unsubscribe(pLVar2,param_1,param_2);
-      pLVar1 = pLVar2->next;
-      uVar6 = (longlong)(pLVar2 + -0x15491ea2) >> 4;
-    } while (2999 < uVar6);
-    uVar7 = uVar6 & 0xffff;
-    if (2999 < uVar7) break;
-    if (s_subscriptionsHeldPool.m_poolData[uVar7] < 0xbb9) {
+      LUI_LUISubscriptionsHeld_Unsubscribe(held,holderStackIndex,luaVM);
+      pLVar1 = held->next;
+      uVar5 = (longlong)(held + -0x15491ea2) >> 4;
+    } while (2999 < uVar5);
+    uVar6 = uVar5 & 0xffff;
+    if (2999 < uVar6) break;
+    if (s_subscriptionsHeldPool.m_poolData[uVar6] < 0xbb9) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_pool.h",0x5e,
                          ASSERT_TYPE_ASSERT,"(m_poolData[poolIndex] > PoolSize)","%s");
     }
-    s_subscriptionsHeldPool.m_poolData[uVar7] = s_subscriptionsHeldPool.m_firstFree;
-    s_subscriptionsHeldPool.m_firstFree = (ushort)uVar6;
-    pLVar2->subscription = 0;
-    pLVar2->strongLuaRef = 0;
-    pLVar2->next = (LUISubscriptionHeld *)0x0;
+    s_subscriptionsHeldPool.m_poolData[uVar6] = s_subscriptionsHeldPool.m_firstFree;
+    s_subscriptionsHeldPool.m_firstFree = (ushort)uVar5;
+    held->subscription = 0;
+    held->strongLuaRef = 0;
+    held->next = (LUISubscriptionHeld *)0x0;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_pool.h",0x5d,ASSERT_TYPE_ASSERT
@@ -1284,27 +1284,27 @@ _dynamic_initializer_for____s_Lua_LUISubscriptionsHolder_UnsubscribeFromAllModel
 
 // 14261AF50  LUI_LuaCall_LUISubscriptionsHolder_UnsubscribeFromAllModels  (lui/lui_datamodel_subscriptionsholder.cpp:421)
 
-int __cdecl LUI_LuaCall_LUISubscriptionsHolder_UnsubscribeFromAllModels(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUISubscriptionsHolder_UnsubscribeFromAllModels(lua_State *luaVM)
 
 {
   int iVar1;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 1) {
-    iVar1 = lua_isuserdata(param_1,1);
+    iVar1 = lua_isuserdata(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_gettop(param_1);
+      iVar1 = lua_gettop(luaVM);
       if (iVar1 == 1) {
-        iVar1 = lua_isuserdata(param_1,1);
+        iVar1 = lua_isuserdata(luaVM,1);
         if (iVar1 != 0) {
-          LUI_LUISubscriptionsHolder_UnsubscribeFromAllModels(1,param_1);
+          LUI_LUISubscriptionsHolder_UnsubscribeFromAllModels(1,luaVM);
         }
       }
-      iVar1 = lua_gettop(param_1);
+      iVar1 = lua_gettop(luaVM);
       if (iVar1 < 0) {
-        lua_gettop(param_1);
+        lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-        luaL_error(param_1,
+        luaL_error(luaVM,
                    "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                   );
       }
@@ -1312,33 +1312,33 @@ int __cdecl LUI_LuaCall_LUISubscriptionsHolder_UnsubscribeFromAllModels(lua_Stat
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: subscriptionsHolder:UnsubscribeFromAllModels()");
+  luaL_error(luaVM,"USAGE: subscriptionsHolder:UnsubscribeFromAllModels()");
 }
 
 
 // 14261B170  LUI_RegisterSubscriptionsHolderMethods  (lui/lui_datamodel_subscriptionsholder.cpp:435)
 // global list 15491e9f0 HighGlobal LUIMethod<LUISubscriptionsHolder> * (8)
 
-void __cdecl LUI_RegisterSubscriptionsHolderMethods(lua_State *param_1)
+void __cdecl LUI_RegisterSubscriptionsHolderMethods(lua_State *luaVM)
 
 {
   LUIMethod<LUISubscriptionsHolder> *pLVar1;
-  int iVar2;
+  int idx;
   
-  lua_getfield(param_1,-0x2712,"LUI");
-  lua_getfield(param_1,-1,"SubscriptionsHolder");
-  lua_createtable(param_1,0,0);
-  lua_createtable(param_1,0,0);
-  iVar2 = lua_gettop(param_1);
+  lua_getfield(luaVM,-0x2712,"LUI");
+  lua_getfield(luaVM,-1,"SubscriptionsHolder");
+  lua_createtable(luaVM,0,0);
+  lua_createtable(luaVM,0,0);
+  idx = lua_gettop(luaVM);
   for (pLVar1 = LUIMethod<LUISubscriptionsHolder>::list;
       pLVar1 != (LUIMethod<LUISubscriptionsHolder> *)0x0; pLVar1 = pLVar1->next) {
-    lua_pushstring(param_1,pLVar1->name);
-    lua_pushcclosure(param_1,pLVar1->func,0);
-    lua_settable(param_1,iVar2);
+    lua_pushstring(luaVM,pLVar1->name);
+    lua_pushcclosure(luaVM,pLVar1->func,0);
+    lua_settable(luaVM,idx);
   }
-  lua_setfield(param_1,-2,"__index");
-  lua_setmetatable(param_1,-2);
-  lua_settop(param_1,-3);
+  lua_setfield(luaVM,-2,"__index");
+  lua_setmetatable(luaVM,-2);
+  lua_settop(luaVM,-3);
   return;
 }
 
@@ -1384,14 +1384,14 @@ void __cdecl LUI_SubscriptionsHolder_Initialize(void)
 // global s_subscriptionsHolderPool 154933250 HighGlobal ushort (2)
 // global s_allocatedSubscriptionsHolders 15491ea00 HighGlobal int (4)
 
-int __cdecl LUI_LuaCall_LUISubscriptionsHolder_GC(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUISubscriptionsHolder_GC(lua_State *luaVM)
 
 {
   LUISubscriptionsHolder *pLVar1;
   ulonglong uVar2;
   
-  pLVar1 = LUI_ToSubscriptionsHolder(param_1,1);
-  LUI_LUISubscriptionsHolder_UnsubscribeFromAllModels(1,param_1);
+  pLVar1 = LUI_ToSubscriptionsHolder(luaVM,1);
+  LUI_LUISubscriptionsHolder_UnsubscribeFromAllModels(1,luaVM);
   uVar2 = (longlong)(pLVar1 + -0x2a9257a4) >> 3;
   if (2999 < uVar2) {
                     /* WARNING: Subroutine does not return */
@@ -1427,24 +1427,24 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUIGlobalPackage_ConstructSubscri
 // 142619D20  LUI_LuaCall_LUIGlobalPackage_ConstructSubscriptionsHolder  (lui/lui_datamodel_subscriptionsholder.cpp:490)
 // global s_allocatedSubscriptionsHolders 15491ea00 HighGlobal int (4)
 
-int __cdecl LUI_LuaCall_LUIGlobalPackage_ConstructSubscriptionsHolder(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIGlobalPackage_ConstructSubscriptionsHolder(lua_State *luaVM)
 
 {
   int iVar1;
   LUISubscriptionsHolder *pLVar2;
   
   pLVar2 = LUIUserDataPool<LUISubscriptionsHolder,0,3000>::Allocate
-                     (&s_subscriptionsHolderPool,2,"LUISubscriptionsHolder",param_1);
+                     (&s_subscriptionsHolderPool,2,"LUISubscriptionsHolder",luaVM);
   s_allocatedSubscriptionsHolders = s_allocatedSubscriptionsHolders + 1;
   pLVar2->first = (LUISubscriptionHeld *)0x0;
-  lua_createtable(param_1,0,3);
-  luaL_register(param_1,(char *)0x0,LUISubscriptionsHolder_Metatable);
-  lua_setmetatable(param_1,-2);
-  iVar1 = lua_gettop(param_1);
+  lua_createtable(luaVM,0,3);
+  luaL_register(luaVM,(char *)0x0,LUISubscriptionsHolder_Metatable);
+  lua_setmetatable(luaVM,-2);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -1456,7 +1456,7 @@ int __cdecl LUI_LuaCall_LUIGlobalPackage_ConstructSubscriptionsHolder(lua_State 
 
 uint __cdecl
 LUI_EmergencyGCUntilResourceAvailable<_LUIUserDataPool<LUISubscriptionsHolder,0,3000>::Allocate_::__l20::EmergencyGCFunctor>
-          (lua_State *param_1,int param_2,EmergencyGCFunctor *param_3)
+          (lua_State *luaVM,int stepSize,EmergencyGCFunctor *done)
 
 {
   int iVar1;
@@ -1467,7 +1467,7 @@ LUI_EmergencyGCUntilResourceAvailable<_LUIUserDataPool<LUISubscriptionsHolder,0,
   uVar2 = 0;
   uVar3 = 0;
   do {
-    iVar1 = lua_gc(param_1,5,param_2);
+    iVar1 = lua_gc(luaVM,5,stepSize);
     if (iVar1 == 0) {
       uVar3 = uVar3 + 1;
       if (149999 < uVar3) {
@@ -1483,12 +1483,12 @@ LUI_EmergencyGCUntilResourceAvailable<_LUIUserDataPool<LUISubscriptionsHolder,0,
       uVar3 = 0;
     }
     if (3 < uVar2) break;
-    if (param_3->pool == (LUIUserDataPool<LUISubscriptionsHolder,0,3000> *)0x0) {
+    if (done->pool == (LUIUserDataPool<LUISubscriptionsHolder,0,3000> *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_pool.h",0xcb,
                          ASSERT_TYPE_ASSERT,"(pool)","%s");
     }
-  } while (2999 < param_3->pool->m_firstFree);
+  } while (2999 < done->pool->m_firstFree);
   LUI_PostGC();
   if (1 < uVar2) {
     LUI_CoD_ClearFullGCCycleFlag();

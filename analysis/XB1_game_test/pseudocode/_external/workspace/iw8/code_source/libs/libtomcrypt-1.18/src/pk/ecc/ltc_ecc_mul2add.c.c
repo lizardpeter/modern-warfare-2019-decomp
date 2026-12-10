@@ -17,9 +17,7 @@
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Type propagation algorithm not settling */
 
-int __cdecl
-ltc_ecc_mul2add(ecc_point *param_1,void *param_2,ecc_point *param_3,void *param_4,ecc_point *param_5
-               ,void *param_6)
+int __cdecl ltc_ecc_mul2add(ecc_point *A,void *kA,ecc_point *B,void *kB,ecc_point *C,void *modulus)
 
 {
   ulong uVar1;
@@ -55,22 +53,22 @@ ltc_ecc_mul2add(ecc_point *param_1,void *param_2,ecc_point *param_3,void *param_
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_158;
   local_f8 = 1;
-  local_e8 = param_3;
-  local_e0 = param_1;
+  local_e8 = B;
+  local_e0 = A;
   pbVar5 = (*ltc_calloc)(1,0x100);
   if (pbVar5 != (byte *)0x0) {
     local_110 = pbVar5;
     local_108 = (*ltc_calloc)(1,0x100);
     if (local_108 != (byte *)0x0) {
-      uVar1 = (*ltc_mp.unsigned_size)(param_2);
-      uVar2 = (*ltc_mp.unsigned_size)(param_4);
+      uVar1 = (*ltc_mp.unsigned_size)(kA);
+      uVar2 = (*ltc_mp.unsigned_size)(kB);
       local_100 = uVar2;
       if (uVar2 < uVar1) {
         local_100 = uVar1;
       }
       if ((uVar1 < 0x101) && (uVar2 < 0x101)) {
-        (*ltc_mp.unsigned_write)(param_2,local_110 + (local_100 - uVar1));
-        (*ltc_mp.unsigned_write)(param_4,local_108 + (local_100 - uVar2));
+        (*ltc_mp.unsigned_write)(kA,local_110 + (local_100 - uVar1));
+        (*ltc_mp.unsigned_write)(kB,local_108 + (local_100 - uVar2));
         uVar10 = 0;
         ppeVar7 = local_d8;
         do {
@@ -92,29 +90,29 @@ ltc_ecc_mul2add(ecc_point *param_1,void *param_2,ecc_point *param_3,void *param_
           uVar10 = uVar10 + 1;
           ppeVar7 = ppeVar7 + 1;
         } while (uVar10 < 0x10);
-        iVar3 = (*ltc_mp.montgomery_setup)(param_6,&local_128);
+        iVar3 = (*ltc_mp.montgomery_setup)(modulus,&local_128);
         if (iVar3 == 0) {
           iVar3 = (*ltc_mp.init)(&local_120);
           if (iVar3 == 0) {
-            iVar3 = (*ltc_mp.montgomery_normalization)(local_120,param_6);
+            iVar3 = (*ltc_mp.montgomery_normalization)(local_120,modulus);
             peVar6 = local_e0;
             if ((((((iVar3 == 0) &&
-                   (iVar3 = (*ltc_mp.mulmod)(local_e0->x,local_120,param_6,local_d8[1]->x),
+                   (iVar3 = (*ltc_mp.mulmod)(local_e0->x,local_120,modulus,local_d8[1]->x),
                    iVar3 == 0)) &&
-                  (iVar3 = (*ltc_mp.mulmod)(peVar6->y,local_120,param_6,local_d8[1]->y), iVar3 == 0)
-                  ) && ((iVar3 = (*ltc_mp.mulmod)(peVar6->z,local_120,param_6,local_d8[1]->z),
+                  (iVar3 = (*ltc_mp.mulmod)(peVar6->y,local_120,modulus,local_d8[1]->y), iVar3 == 0)
+                  ) && ((iVar3 = (*ltc_mp.mulmod)(peVar6->z,local_120,modulus,local_d8[1]->z),
                         peVar6 = local_e8, iVar3 == 0 &&
-                        (iVar3 = (*ltc_mp.mulmod)(local_e8->x,local_120,param_6,local_d8[4]->x),
+                        (iVar3 = (*ltc_mp.mulmod)(local_e8->x,local_120,modulus,local_d8[4]->x),
                         iVar3 == 0)))) &&
-                ((iVar3 = (*ltc_mp.mulmod)(peVar6->y,local_120,param_6,local_d8[4]->y), iVar3 == 0
-                 && ((iVar3 = (*ltc_mp.mulmod)(peVar6->z,local_120,param_6,local_d8[4]->z),
+                ((iVar3 = (*ltc_mp.mulmod)(peVar6->y,local_120,modulus,local_d8[4]->y), iVar3 == 0
+                 && ((iVar3 = (*ltc_mp.mulmod)(peVar6->z,local_120,modulus,local_d8[4]->z),
                      iVar3 == 0 &&
-                     (iVar3 = (*ltc_mp.ecc_ptdbl)(local_d8[1],local_d8[2],param_6,local_128),
+                     (iVar3 = (*ltc_mp.ecc_ptdbl)(local_d8[1],local_d8[2],modulus,local_128),
                      iVar3 == 0)))))) &&
-               ((iVar3 = (*ltc_mp.ecc_ptadd)(local_d8[1],local_d8[2],local_d8[3],param_6,local_128),
+               ((iVar3 = (*ltc_mp.ecc_ptadd)(local_d8[1],local_d8[2],local_d8[3],modulus,local_128),
                 iVar3 == 0 &&
-                ((iVar3 = (*ltc_mp.ecc_ptdbl)(local_d8[4],local_98,param_6,local_128), iVar3 == 0 &&
-                 (iVar3 = (*ltc_mp.ecc_ptadd)(local_d8[4],local_98,local_78,param_6,local_128),
+                ((iVar3 = (*ltc_mp.ecc_ptdbl)(local_d8[4],local_98,modulus,local_128), iVar3 == 0 &&
+                 (iVar3 = (*ltc_mp.ecc_ptadd)(local_d8[4],local_98,local_78,modulus,local_128),
                  iVar3 == 0)))))) {
               uVar10 = 1;
               ppeVar7 = local_d8;
@@ -124,7 +122,7 @@ ltc_ecc_mul2add(ecc_point *param_1,void *param_2,ecc_point *param_3,void *param_
                 peVar6 = *ppeVar7;
                 do {
                   iVar3 = (*ltc_mp.ecc_ptadd)(peVar6,local_d8[uVar11 * 4],
-                                              local_d8[uVar10 + uVar11 * 4],param_6,local_128);
+                                              local_d8[uVar10 + uVar11 * 4],modulus,local_128);
                   if (iVar3 != 0) goto LAB_1437b087c;
                   uVar11 = uVar11 + 1;
                 } while (uVar11 < 4);
@@ -141,7 +139,7 @@ ltc_ecc_mul2add(ecc_point *param_1,void *param_2,ecc_point *param_3,void *param_
                 uVar4 = uVar11;
                 if (iVar8 == 4) {
                   if ((ulong)uVar15 == local_100) {
-                    iVar3 = ltc_ecc_map(param_5,param_6,local_128);
+                    iVar3 = ltc_ecc_map(C,modulus,local_128);
                     break;
                   }
                   uVar14 = (uint)local_110[uVar15];
@@ -158,10 +156,9 @@ ltc_ecc_mul2add(ecc_point *param_1,void *param_2,ecc_point *param_3,void *param_
                   uVar14 = uVar14 >> 6;
                   uVar13 = uVar4 >> 6;
                   if ((int)uVar12 == 0) {
-                    iVar3 = (*ltc_mp.ecc_ptdbl)(param_5,param_5,param_6,local_128);
+                    iVar3 = (*ltc_mp.ecc_ptdbl)(C,C,modulus,local_128);
                     if ((iVar3 != 0) ||
-                       (iVar3 = (*ltc_mp.ecc_ptdbl)(param_5,param_5,param_6,local_128), iVar3 != 0))
-                    break;
+                       (iVar3 = (*ltc_mp.ecc_ptdbl)(C,C,modulus,local_128), iVar3 != 0)) break;
                     uVar12 = local_f8;
                     uVar14 = (uint)local_e8;
                     uVar13 = (uint)local_e0;
@@ -170,13 +167,13 @@ ltc_ecc_mul2add(ecc_point *param_1,void *param_2,ecc_point *param_3,void *param_
                     peVar6 = local_d8[uVar14 + uVar13 * 4];
                     if ((int)uVar12 == 1) {
                       local_f8 = local_f8 & 0xffffffff00000000;
-                      iVar3 = (*ltc_mp.copy)(peVar6->x,param_5->x);
-                      if ((iVar3 != 0) || (iVar3 = (*ltc_mp.copy)(peVar6->y,param_5->y), iVar3 != 0)
-                         ) break;
-                      iVar3 = (*ltc_mp.copy)(peVar6->z,param_5->z);
+                      iVar3 = (*ltc_mp.copy)(peVar6->x,C->x);
+                      if ((iVar3 != 0) || (iVar3 = (*ltc_mp.copy)(peVar6->y,C->y), iVar3 != 0))
+                      break;
+                      iVar3 = (*ltc_mp.copy)(peVar6->z,C->z);
                     }
                     else {
-                      iVar3 = (*ltc_mp.ecc_ptadd)(param_5,peVar6,param_5,param_6,local_128);
+                      iVar3 = (*ltc_mp.ecc_ptadd)(C,peVar6,C,modulus,local_128);
                     }
                     uVar12 = local_f8;
                     uVar11 = local_118;

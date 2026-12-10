@@ -7,8 +7,8 @@
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __cdecl
-clt_mdct_forward_c(mdct_lookup *param_1,float *param_2,float *param_3,float *param_4,int param_5,
-                  int param_6,int param_7,int param_8)
+clt_mdct_forward_c(mdct_lookup *l,float *in,float *out,float *window,int overlap,int shift,
+                  int stride,int arch)
 
 {
   float fVar1;
@@ -19,27 +19,27 @@ clt_mdct_forward_c(mdct_lookup *param_1,float *param_2,float *param_3,float *par
   float fVar6;
   short sVar7;
   longlong lVar8;
-  kiss_fft_state *pkVar9;
-  uint uVar10;
-  longlong lVar11;
+  kiss_fft_state *st;
+  uint uVar9;
+  longlong lVar10;
+  float *pfVar11;
   float *pfVar12;
-  float *pfVar13;
-  ulonglong uVar14;
-  longlong lVar15;
+  ulonglong uVar13;
+  longlong lVar14;
+  float *pfVar15;
   float *pfVar16;
-  float *pfVar17;
-  ulonglong uVar18;
-  kiss_fft_cpx *pkVar19;
-  int iVar20;
-  int iVar21;
-  longlong lVar22;
-  longlong lVar23;
-  float *pfVar24;
-  float *pfVar25;
-  int iVar26;
-  longlong lVar27;
-  longlong lVar28;
-  float *pfVar29;
+  ulonglong uVar17;
+  kiss_fft_cpx *fout;
+  int iVar18;
+  int iVar19;
+  longlong lVar20;
+  longlong lVar21;
+  float *pfVar22;
+  float *pfVar23;
+  int iVar24;
+  longlong lVar25;
+  longlong lVar26;
+  float *pfVar27;
   undefined8 auStack_120 [5];
   kiss_fft_cpx local_f8;
   float *local_f0;
@@ -64,327 +64,327 @@ clt_mdct_forward_c(mdct_lookup *param_1,float *param_2,float *param_3,float *par
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)&local_f8;
-  iVar21 = param_1->n;
-  local_c8 = param_3;
-  lVar22 = 0;
-  lVar28 = 0;
-  pfVar16 = param_1->trig;
-  local_a8 = param_1->kfft[param_6];
-  fVar1 = param_1->kfft[param_6]->scale;
-  iVar26 = 0;
-  if (1 < param_6) {
-    uVar10 = (param_6 - 2U >> 1) + 1;
-    uVar14 = (ulonglong)uVar10;
-    iVar26 = uVar10 * 2;
+  iVar19 = l->n;
+  local_c8 = out;
+  lVar20 = 0;
+  lVar26 = 0;
+  pfVar15 = l->trig;
+  local_a8 = l->kfft[shift];
+  fVar1 = l->kfft[shift]->scale;
+  iVar24 = 0;
+  if (1 < shift) {
+    uVar9 = (shift - 2U >> 1) + 1;
+    uVar13 = (ulonglong)uVar9;
+    iVar24 = uVar9 * 2;
     do {
-      iVar20 = iVar21 >> 1;
-      iVar21 = iVar21 >> 2;
-      lVar22 = lVar22 + (longlong)iVar20 * 4;
-      lVar28 = lVar28 + (longlong)iVar21 * 4;
-      uVar14 = uVar14 - 1;
-    } while (uVar14 != 0);
+      iVar18 = iVar19 >> 1;
+      iVar19 = iVar19 >> 2;
+      lVar20 = lVar20 + (longlong)iVar18 * 4;
+      lVar26 = lVar26 + (longlong)iVar19 * 4;
+      uVar13 = uVar13 - 1;
+    } while (uVar13 != 0);
   }
-  if (iVar26 < param_6) {
-    iVar21 = iVar21 >> 1;
-    pfVar16 = pfVar16 + iVar21;
+  if (iVar24 < shift) {
+    iVar19 = iVar19 >> 1;
+    pfVar15 = pfVar15 + iVar19;
   }
-  lVar27 = (longlong)(iVar21 >> 1);
-  local_e0 = iVar21 >> 1;
-  local_e8 = (longlong)pfVar16 + lVar28 + lVar22;
-  iVar21 = iVar21 >> 2;
-  local_d0 = lVar27 * 4;
-  local_60 = lVar27;
-  uVar14 = local_d0 + 0xf;
-  if (uVar14 <= local_d0) {
-    uVar14 = 0xffffffffffffff0;
+  lVar25 = (longlong)(iVar19 >> 1);
+  local_e0 = iVar19 >> 1;
+  local_e8 = (longlong)pfVar15 + lVar26 + lVar20;
+  iVar19 = iVar19 >> 2;
+  local_d0 = lVar25 * 4;
+  local_60 = lVar25;
+  uVar13 = local_d0 + 0xf;
+  if (uVar13 <= local_d0) {
+    uVar13 = 0xffffffffffffff0;
   }
   auStack_120[0] = 0x14350a1f7;
-  lVar22 = -(uVar14 & 0xfffffffffffffff0);
-  lVar28 = (longlong)iVar21;
-  local_70 = lVar28;
-  uVar14 = lVar28 * 8 + 0xf;
-  pfVar16 = (float *)((longlong)&local_f8 + lVar22);
-  local_68 = pfVar16;
-  if (uVar14 <= (ulonglong)(lVar28 * 8)) {
-    uVar14 = 0xffffffffffffff0;
+  lVar20 = -(uVar13 & 0xfffffffffffffff0);
+  lVar26 = (longlong)iVar19;
+  local_70 = lVar26;
+  uVar13 = lVar26 * 8 + 0xf;
+  pfVar15 = (float *)((longlong)&local_f8 + lVar20);
+  local_68 = pfVar15;
+  if (uVar13 <= (ulonglong)(lVar26 * 8)) {
+    uVar13 = 0xffffffffffffff0;
   }
-  local_f0 = param_2;
-  *(undefined8 *)((longlong)auStack_120 + lVar22) = 0x14350a230;
-  pfVar24 = local_f0;
-  lVar8 = -(uVar14 & 0xfffffffffffffff0);
-  iVar26 = 0;
-  local_c0 = (float *)(longlong)param_5;
-  lVar15 = (longlong)param_5 >> 1;
-  local_f8.r = (float)(param_5 + 3 >> 2);
-  local_b0 = (kiss_fft_cpx *)((longlong)&local_f8 + lVar8 + lVar22);
+  local_f0 = in;
+  *(undefined8 *)((longlong)auStack_120 + lVar20) = 0x14350a230;
+  pfVar22 = local_f0;
+  lVar8 = -(uVar13 & 0xfffffffffffffff0);
+  iVar24 = 0;
+  local_c0 = (float *)(longlong)overlap;
+  lVar14 = (longlong)overlap >> 1;
+  local_f8.r = (float)(overlap + 3 >> 2);
+  local_b0 = (kiss_fft_cpx *)((longlong)&local_f8 + lVar8 + lVar20);
   local_f0 = (float *)0x2;
-  pfVar25 = pfVar24 + lVar15;
-  pfVar24 = pfVar24 + lVar15 + lVar27 + -1;
-  pfVar13 = param_4 + lVar15;
-  pfVar12 = pfVar13 + -1;
-  local_d8 = pfVar12;
-  lVar15 = lVar27;
-  pfVar29 = pfVar16;
+  pfVar23 = pfVar22 + lVar14;
+  pfVar22 = pfVar22 + lVar14 + lVar25 + -1;
+  pfVar12 = window + lVar14;
+  pfVar11 = pfVar12 + -1;
+  local_d8 = pfVar11;
+  lVar14 = lVar25;
+  pfVar27 = pfVar15;
   if (3 < (int)local_f8.r) {
-    pfVar17 = pfVar25 + lVar27 + 2;
-    local_90 = pfVar17;
-    lVar11 = -lVar27 + 2;
-    local_88 = lVar11;
-    local_78 = 4 - lVar27;
-    local_80 = -lVar27;
-    local_a0 = (-lVar27 + -2) * 4;
-    local_98 = (-lVar27 + -4) * 4;
-    uVar10 = ((int)local_f8.r - 4U >> 2) + 1;
-    local_b8 = (ulonglong)uVar10;
-    iVar26 = uVar10 * 4;
+    pfVar16 = pfVar23 + lVar25 + 2;
+    local_90 = pfVar16;
+    lVar10 = -lVar25 + 2;
+    local_88 = lVar10;
+    local_78 = 4 - lVar25;
+    local_80 = -lVar25;
+    local_a0 = (-lVar25 + -2) * 4;
+    local_98 = (-lVar25 + -4) * 4;
+    uVar9 = ((int)local_f8.r - 4U >> 2) + 1;
+    local_b8 = (ulonglong)uVar9;
+    iVar24 = uVar9 * 4;
     do {
-      *pfVar16 = pfVar17[-2] * *pfVar12 + *pfVar13 * *pfVar24;
-      pfVar16[1] = *pfVar13 * *pfVar25 - pfVar24[-lVar27] * *pfVar12;
-      pfVar16[2] = pfVar24[-2] * pfVar13[2] + pfVar12[-2] * *pfVar17;
-      pfVar16[3] = pfVar17[-lVar27] * pfVar13[2] - pfVar24[-2 - lVar27] * pfVar12[-2];
-      pfVar16[4] = pfVar24[-4] * pfVar13[4] + pfVar17[2] * pfVar12[-4];
-      pfVar16[5] = pfVar17[lVar11] * pfVar13[4] - pfVar24[-lVar27 + -4] * pfVar12[-4];
-      pfVar16[6] = pfVar24[-6] * pfVar13[6] + pfVar17[4] * pfVar12[-6];
-      pfVar16[7] = pfVar17[4 - lVar27] * pfVar13[6] - pfVar24[-lVar27 + -6] * pfVar12[-6];
+      *pfVar15 = pfVar16[-2] * *pfVar11 + *pfVar12 * *pfVar22;
+      pfVar15[1] = *pfVar12 * *pfVar23 - pfVar22[-lVar25] * *pfVar11;
+      pfVar15[2] = pfVar22[-2] * pfVar12[2] + pfVar11[-2] * *pfVar16;
+      pfVar15[3] = pfVar16[-lVar25] * pfVar12[2] - pfVar22[-2 - lVar25] * pfVar11[-2];
+      pfVar15[4] = pfVar22[-4] * pfVar12[4] + pfVar16[2] * pfVar11[-4];
+      pfVar15[5] = pfVar16[lVar10] * pfVar12[4] - pfVar22[-lVar25 + -4] * pfVar11[-4];
+      pfVar15[6] = pfVar22[-6] * pfVar12[6] + pfVar16[4] * pfVar11[-6];
+      pfVar15[7] = pfVar16[4 - lVar25] * pfVar12[6] - pfVar22[-lVar25 + -6] * pfVar11[-6];
+      pfVar15 = pfVar15 + 8;
       pfVar16 = pfVar16 + 8;
-      pfVar17 = pfVar17 + 8;
-      pfVar12 = pfVar12 + -8;
-      pfVar13 = pfVar13 + 8;
-      pfVar24 = pfVar24 + -8;
-      pfVar25 = pfVar25 + 8;
+      pfVar11 = pfVar11 + -8;
+      pfVar12 = pfVar12 + 8;
+      pfVar22 = pfVar22 + -8;
+      pfVar23 = pfVar23 + 8;
       local_b8 = local_b8 - 1;
-      param_3 = local_c8;
-      lVar15 = local_60;
-      lVar28 = local_70;
-      pfVar29 = local_68;
+      out = local_c8;
+      lVar14 = local_60;
+      lVar26 = local_70;
+      pfVar27 = local_68;
     } while (local_b8 != 0);
   }
-  uVar14 = local_d0;
-  lVar27 = local_e8;
-  if (iVar26 < (int)local_f8.r) {
-    pfVar12 = (float *)((longlong)pfVar12 - (longlong)pfVar24);
-    lVar11 = (longlong)pfVar13 - (longlong)pfVar25;
-    local_d8 = pfVar12;
-    uVar10 = (int)local_f8.r - iVar26;
-    iVar26 = iVar26 + uVar10;
-    uVar18 = (ulonglong)uVar10;
+  uVar13 = local_d0;
+  lVar25 = local_e8;
+  if (iVar24 < (int)local_f8.r) {
+    pfVar11 = (float *)((longlong)pfVar11 - (longlong)pfVar22);
+    lVar10 = (longlong)pfVar12 - (longlong)pfVar23;
+    local_d8 = pfVar11;
+    uVar9 = (int)local_f8.r - iVar24;
+    iVar24 = iVar24 + uVar9;
+    uVar17 = (ulonglong)uVar9;
     do {
-      *pfVar16 = *(float *)(uVar14 + (longlong)pfVar25) *
-                 *(float *)((longlong)pfVar12 + (longlong)pfVar24) +
-                 *pfVar24 * *(float *)(lVar11 + (longlong)pfVar25);
-      fVar2 = *pfVar25;
-      pfVar13 = (float *)(lVar11 + (longlong)pfVar25);
-      pfVar25 = pfVar25 + 2;
-      pfVar16[1] = fVar2 * *pfVar13 -
-                   *(float *)((longlong)pfVar24 - uVar14) *
-                   *(float *)((longlong)pfVar12 + (longlong)pfVar24);
-      pfVar16 = pfVar16 + 2;
-      pfVar24 = pfVar24 + -2;
-      uVar18 = uVar18 - 1;
-      param_3 = local_c8;
-    } while (uVar18 != 0);
+      *pfVar15 = *(float *)(uVar13 + (longlong)pfVar23) *
+                 *(float *)((longlong)pfVar11 + (longlong)pfVar22) +
+                 *pfVar22 * *(float *)(lVar10 + (longlong)pfVar23);
+      fVar2 = *pfVar23;
+      pfVar12 = (float *)(lVar10 + (longlong)pfVar23);
+      pfVar23 = pfVar23 + 2;
+      pfVar15[1] = fVar2 * *pfVar12 -
+                   *(float *)((longlong)pfVar22 - uVar13) *
+                   *(float *)((longlong)pfVar11 + (longlong)pfVar22);
+      pfVar15 = pfVar15 + 2;
+      pfVar22 = pfVar22 + -2;
+      uVar17 = uVar17 - 1;
+      out = local_c8;
+    } while (uVar17 != 0);
   }
-  pkVar19 = local_b0;
-  pfVar12 = param_4 + (longlong)local_c0 + -1;
-  local_f8.r = (float)(iVar21 - (int)local_f8.r);
-  if (iVar26 < (int)local_f8.r) {
-    if (3 < (int)local_f8.r - iVar26) {
-      uVar10 = (((int)local_f8.r - iVar26) - 4U >> 2) + 1;
-      uVar18 = (ulonglong)uVar10;
-      iVar26 = iVar26 + uVar10 * 4;
+  fout = local_b0;
+  pfVar11 = window + (longlong)local_c0 + -1;
+  local_f8.r = (float)(iVar19 - (int)local_f8.r);
+  if (iVar24 < (int)local_f8.r) {
+    if (3 < (int)local_f8.r - iVar24) {
+      uVar9 = (((int)local_f8.r - iVar24) - 4U >> 2) + 1;
+      uVar17 = (ulonglong)uVar9;
+      iVar24 = iVar24 + uVar9 * 4;
       do {
-        *pfVar16 = *pfVar24;
-        pfVar16[1] = *pfVar25;
-        pfVar16[2] = pfVar24[-2];
-        pfVar16[3] = pfVar25[2];
-        pfVar16[4] = pfVar24[-4];
-        pfVar16[5] = pfVar25[4];
-        pfVar13 = pfVar24 + -6;
-        pfVar24 = pfVar24 + -8;
-        pfVar16[6] = *pfVar13;
-        pfVar13 = pfVar25 + 6;
-        pfVar25 = pfVar25 + 8;
-        pfVar16[7] = *pfVar13;
-        pfVar16 = pfVar16 + 8;
-        uVar18 = uVar18 - 1;
-        uVar14 = local_d0;
-      } while (uVar18 != 0);
+        *pfVar15 = *pfVar22;
+        pfVar15[1] = *pfVar23;
+        pfVar15[2] = pfVar22[-2];
+        pfVar15[3] = pfVar23[2];
+        pfVar15[4] = pfVar22[-4];
+        pfVar15[5] = pfVar23[4];
+        pfVar12 = pfVar22 + -6;
+        pfVar22 = pfVar22 + -8;
+        pfVar15[6] = *pfVar12;
+        pfVar12 = pfVar23 + 6;
+        pfVar23 = pfVar23 + 8;
+        pfVar15[7] = *pfVar12;
+        pfVar15 = pfVar15 + 8;
+        uVar17 = uVar17 - 1;
+        uVar13 = local_d0;
+      } while (uVar17 != 0);
     }
-    if (iVar26 < (int)local_f8.r) {
-      lVar11 = (longlong)((int)local_f8.r - iVar26);
-      iVar26 = iVar26 + ((int)local_f8.r - iVar26);
+    if (iVar24 < (int)local_f8.r) {
+      lVar10 = (longlong)((int)local_f8.r - iVar24);
+      iVar24 = iVar24 + ((int)local_f8.r - iVar24);
       do {
-        fVar2 = *pfVar24;
-        pfVar24 = pfVar24 + -2;
-        *pfVar16 = fVar2;
-        fVar2 = *pfVar25;
-        pfVar25 = pfVar25 + 2;
-        pfVar16[1] = fVar2;
-        pfVar16 = pfVar16 + 2;
-        lVar11 = lVar11 + -1;
-        param_3 = local_c8;
-      } while (lVar11 != 0);
+        fVar2 = *pfVar22;
+        pfVar22 = pfVar22 + -2;
+        *pfVar15 = fVar2;
+        fVar2 = *pfVar23;
+        pfVar23 = pfVar23 + 2;
+        pfVar15[1] = fVar2;
+        pfVar15 = pfVar15 + 2;
+        lVar10 = lVar10 + -1;
+        out = local_c8;
+      } while (lVar10 != 0);
     }
   }
-  if (iVar26 < iVar21) {
-    if (3 < iVar21 - iVar26) {
-      pfVar13 = pfVar25 + ((longlong)local_f0 - lVar15);
-      local_c0 = pfVar13;
-      uVar10 = ((iVar21 - iVar26) - 4U >> 2) + 1;
-      local_f0 = (float *)(ulonglong)uVar10;
-      iVar26 = iVar26 + uVar10 * 4;
+  if (iVar24 < iVar19) {
+    if (3 < iVar19 - iVar24) {
+      pfVar12 = pfVar23 + ((longlong)local_f0 - lVar14);
+      local_c0 = pfVar12;
+      uVar9 = ((iVar19 - iVar24) - 4U >> 2) + 1;
+      local_f0 = (float *)(ulonglong)uVar9;
+      iVar24 = iVar24 + uVar9 * 4;
       do {
-        *pfVar16 = *pfVar12 * *pfVar24 - pfVar13[-2] * *param_4;
-        pfVar16[1] = pfVar24[lVar15] * *param_4 + *pfVar12 * *pfVar25;
-        pfVar16[2] = pfVar24[-2] * pfVar12[-2] - param_4[2] * *pfVar13;
-        pfVar16[3] = *(float *)((uVar14 - 8) + (longlong)pfVar24) * param_4[2] +
-                     *(float *)((longlong)pfVar13 + uVar14) * pfVar12[-2];
-        pfVar16[4] = pfVar24[-4] * pfVar12[-4] - pfVar13[2] * param_4[4];
-        pfVar16[5] = pfVar24[lVar15 + -4] * param_4[4] + pfVar13[lVar15 + 2] * pfVar12[-4];
-        pfVar16[6] = pfVar24[-6] * pfVar12[-6] - pfVar13[4] * param_4[6];
-        pfVar16[7] = pfVar24[lVar15 + -6] * param_4[6] + pfVar13[lVar15 + 4] * pfVar12[-6];
-        pfVar16 = pfVar16 + 8;
-        pfVar13 = pfVar13 + 8;
-        pfVar12 = pfVar12 + -8;
-        param_4 = param_4 + 8;
-        pfVar24 = pfVar24 + -8;
-        pfVar25 = pfVar25 + 8;
+        *pfVar15 = *pfVar11 * *pfVar22 - pfVar12[-2] * *window;
+        pfVar15[1] = pfVar22[lVar14] * *window + *pfVar11 * *pfVar23;
+        pfVar15[2] = pfVar22[-2] * pfVar11[-2] - window[2] * *pfVar12;
+        pfVar15[3] = *(float *)((uVar13 - 8) + (longlong)pfVar22) * window[2] +
+                     *(float *)((longlong)pfVar12 + uVar13) * pfVar11[-2];
+        pfVar15[4] = pfVar22[-4] * pfVar11[-4] - pfVar12[2] * window[4];
+        pfVar15[5] = pfVar22[lVar14 + -4] * window[4] + pfVar12[lVar14 + 2] * pfVar11[-4];
+        pfVar15[6] = pfVar22[-6] * pfVar11[-6] - pfVar12[4] * window[6];
+        pfVar15[7] = pfVar22[lVar14 + -6] * window[6] + pfVar12[lVar14 + 4] * pfVar11[-6];
+        pfVar15 = pfVar15 + 8;
+        pfVar12 = pfVar12 + 8;
+        pfVar11 = pfVar11 + -8;
+        window = window + 8;
+        pfVar22 = pfVar22 + -8;
+        pfVar23 = pfVar23 + 8;
         local_f0 = (float *)((longlong)local_f0 - 1);
       } while (local_f0 != (float *)0x0);
     }
-    if (iVar26 < iVar21) {
-      lVar11 = (longlong)(iVar21 - iVar26);
+    if (iVar24 < iVar19) {
+      lVar10 = (longlong)(iVar19 - iVar24);
       do {
-        fVar2 = *pfVar24;
-        pfVar24 = pfVar24 + -2;
-        *pfVar16 = *pfVar12 * fVar2 - pfVar25[-lVar15] * *param_4;
-        pfVar16[1] = *(float *)(uVar14 + 8 + (longlong)pfVar24) * *param_4 + *pfVar12 * *pfVar25;
-        lVar11 = lVar11 + -1;
-        pfVar12 = pfVar12 + -2;
-        pfVar16 = pfVar16 + 2;
-        pfVar25 = pfVar25 + 2;
-        param_4 = param_4 + 2;
-      } while (lVar11 != 0);
+        fVar2 = *pfVar22;
+        pfVar22 = pfVar22 + -2;
+        *pfVar15 = *pfVar11 * fVar2 - pfVar23[-lVar14] * *window;
+        pfVar15[1] = *(float *)(uVar13 + 8 + (longlong)pfVar22) * *window + *pfVar11 * *pfVar23;
+        lVar10 = lVar10 + -1;
+        pfVar11 = pfVar11 + -2;
+        pfVar15 = pfVar15 + 2;
+        pfVar23 = pfVar23 + 2;
+        window = window + 2;
+      } while (lVar10 != 0);
     }
   }
-  pkVar9 = local_a8;
-  lVar15 = 0;
-  lVar11 = 0;
-  if (3 < lVar28) {
-    pfVar16 = (float *)(local_e8 + 4);
+  st = local_a8;
+  lVar14 = 0;
+  lVar10 = 0;
+  if (3 < lVar26) {
+    pfVar15 = (float *)(local_e8 + 4);
     do {
-      fVar2 = pfVar16[-1];
-      fVar3 = pfVar16[lVar28 + -1];
-      fVar4 = *pfVar29;
-      fVar5 = pfVar29[1];
-      sVar7 = pkVar9->bitrev[lVar11];
-      pkVar19[sVar7].r = (fVar2 * *pfVar29 - fVar3 * pfVar29[1]) * fVar1;
-      pkVar19[sVar7].i = (fVar3 * fVar4 + fVar2 * fVar5) * fVar1;
-      fVar2 = *pfVar16;
-      fVar3 = pfVar16[lVar28];
-      fVar4 = pfVar29[2];
-      fVar5 = pfVar29[3];
-      sVar7 = pkVar9->bitrev[lVar11 + 1];
-      pkVar19[sVar7].r = (fVar2 * pfVar29[2] - fVar3 * pfVar29[3]) * fVar1;
-      pkVar19[sVar7].i = (fVar3 * fVar4 + fVar2 * fVar5) * fVar1;
-      fVar2 = pfVar16[lVar28 + 1];
-      fVar3 = pfVar29[4];
-      fVar4 = pfVar16[1];
-      fVar5 = pfVar29[5];
-      sVar7 = pkVar9->bitrev[lVar11 + 2];
-      pkVar19[sVar7].r = (fVar4 * pfVar29[4] - fVar2 * pfVar29[5]) * fVar1;
-      pkVar19[sVar7].i = (fVar2 * fVar3 + fVar4 * fVar5) * fVar1;
-      fVar2 = pfVar29[7];
-      fVar3 = pfVar29[6];
-      fVar4 = pfVar16[lVar28 + 2];
-      pfVar29 = pfVar29 + 8;
-      fVar5 = pfVar16[2];
-      sVar7 = pkVar9->bitrev[lVar11 + 3];
-      lVar11 = lVar11 + 4;
-      pkVar19[sVar7].r = (fVar3 * pfVar16[2] - fVar2 * pfVar16[lVar28 + 2]) * fVar1;
-      pkVar19[sVar7].i = (fVar3 * fVar4 + fVar2 * fVar5) * fVar1;
-      pfVar16 = pfVar16 + 4;
-    } while (lVar11 < lVar28 + -3);
+      fVar2 = pfVar15[-1];
+      fVar3 = pfVar15[lVar26 + -1];
+      fVar4 = *pfVar27;
+      fVar5 = pfVar27[1];
+      sVar7 = st->bitrev[lVar10];
+      fout[sVar7].r = (fVar2 * *pfVar27 - fVar3 * pfVar27[1]) * fVar1;
+      fout[sVar7].i = (fVar3 * fVar4 + fVar2 * fVar5) * fVar1;
+      fVar2 = *pfVar15;
+      fVar3 = pfVar15[lVar26];
+      fVar4 = pfVar27[2];
+      fVar5 = pfVar27[3];
+      sVar7 = st->bitrev[lVar10 + 1];
+      fout[sVar7].r = (fVar2 * pfVar27[2] - fVar3 * pfVar27[3]) * fVar1;
+      fout[sVar7].i = (fVar3 * fVar4 + fVar2 * fVar5) * fVar1;
+      fVar2 = pfVar15[lVar26 + 1];
+      fVar3 = pfVar27[4];
+      fVar4 = pfVar15[1];
+      fVar5 = pfVar27[5];
+      sVar7 = st->bitrev[lVar10 + 2];
+      fout[sVar7].r = (fVar4 * pfVar27[4] - fVar2 * pfVar27[5]) * fVar1;
+      fout[sVar7].i = (fVar2 * fVar3 + fVar4 * fVar5) * fVar1;
+      fVar2 = pfVar27[7];
+      fVar3 = pfVar27[6];
+      fVar4 = pfVar15[lVar26 + 2];
+      pfVar27 = pfVar27 + 8;
+      fVar5 = pfVar15[2];
+      sVar7 = st->bitrev[lVar10 + 3];
+      lVar10 = lVar10 + 4;
+      fout[sVar7].r = (fVar3 * pfVar15[2] - fVar2 * pfVar15[lVar26 + 2]) * fVar1;
+      fout[sVar7].i = (fVar3 * fVar4 + fVar2 * fVar5) * fVar1;
+      pfVar15 = pfVar15 + 4;
+    } while (lVar10 < lVar26 + -3);
   }
-  if (lVar11 < lVar28) {
-    pfVar16 = (float *)(lVar27 + lVar11 * 4);
+  if (lVar10 < lVar26) {
+    pfVar15 = (float *)(lVar25 + lVar10 * 4);
     do {
-      fVar2 = pfVar29[1];
-      pfVar12 = pfVar16 + lVar28;
-      fVar3 = *pfVar29;
-      fVar4 = *pfVar16;
-      fVar5 = pfVar16[lVar28];
-      pfVar29 = pfVar29 + 2;
-      fVar6 = *pfVar16;
-      sVar7 = pkVar9->bitrev[lVar11];
-      pfVar16 = pfVar16 + 1;
-      lVar11 = lVar11 + 1;
-      pkVar19[sVar7].r = (fVar3 * fVar4 - fVar2 * *pfVar12) * fVar1;
-      pkVar19[sVar7].i = (fVar3 * fVar5 + fVar2 * fVar6) * fVar1;
-    } while (lVar11 < lVar28);
+      fVar2 = pfVar27[1];
+      pfVar11 = pfVar15 + lVar26;
+      fVar3 = *pfVar27;
+      fVar4 = *pfVar15;
+      fVar5 = pfVar15[lVar26];
+      pfVar27 = pfVar27 + 2;
+      fVar6 = *pfVar15;
+      sVar7 = st->bitrev[lVar10];
+      pfVar15 = pfVar15 + 1;
+      lVar10 = lVar10 + 1;
+      fout[sVar7].r = (fVar3 * fVar4 - fVar2 * *pfVar11) * fVar1;
+      fout[sVar7].i = (fVar3 * fVar5 + fVar2 * fVar6) * fVar1;
+    } while (lVar10 < lVar26);
   }
-  *(undefined8 *)((longlong)auStack_120 + lVar8 + lVar22) = 0x14350a921;
-  opus_fft_impl(pkVar9,pkVar19);
-  pfVar16 = param_3 + (local_e0 + -1) * param_7;
-  if (3 < lVar28) {
-    lVar11 = (longlong)(param_7 * 2);
-    lVar23 = (lVar28 - 4U >> 2) + 1;
-    lVar15 = lVar23 * 4;
-    pfVar12 = (float *)(lVar27 + 4);
+  *(undefined8 *)((longlong)auStack_120 + lVar8 + lVar20) = 0x14350a921;
+  opus_fft_impl(st,fout);
+  pfVar15 = out + (local_e0 + -1) * stride;
+  if (3 < lVar26) {
+    lVar10 = (longlong)(stride * 2);
+    lVar21 = (lVar26 - 4U >> 2) + 1;
+    lVar14 = lVar21 * 4;
+    pfVar11 = (float *)(lVar25 + 4);
     do {
-      fVar1 = pfVar12[-1];
-      fVar2 = pfVar12[lVar28 + -1];
-      fVar3 = pkVar19->r;
-      fVar4 = pkVar19->i;
-      *param_3 = fVar4 * fVar2 - fVar3 * fVar1;
-      *pfVar16 = fVar4 * fVar1 + fVar3 * fVar2;
-      fVar1 = *pfVar12;
-      fVar2 = pfVar12[lVar28];
-      fVar3 = pkVar19[1].i;
-      fVar4 = pkVar19[1].r;
-      pfVar24 = param_3 + lVar11;
-      pfVar16 = pfVar16 + -lVar11;
-      *pfVar24 = fVar3 * fVar2 - fVar4 * fVar1;
-      *pfVar16 = fVar4 * fVar2 + fVar3 * fVar1;
-      fVar1 = pfVar12[1];
-      fVar2 = pfVar12[lVar28 + 1];
-      fVar3 = pkVar19[2].r;
-      fVar4 = pkVar19[2].i;
-      pfVar24 = pfVar24 + lVar11;
-      pfVar16 = pfVar16 + -lVar11;
-      *pfVar24 = fVar4 * fVar2 - fVar1 * fVar3;
-      *pfVar16 = fVar4 * fVar1 + fVar3 * fVar2;
-      fVar1 = pfVar12[2];
-      fVar2 = pfVar12[lVar28 + 2];
-      fVar3 = pkVar19[3].r;
-      fVar4 = pkVar19[3].i;
-      pfVar24[lVar11] = fVar4 * fVar2 - fVar1 * fVar3;
-      pfVar16[-lVar11] = fVar4 * fVar1 + fVar3 * fVar2;
-      pfVar16 = pfVar16 + -lVar11 + -lVar11;
-      param_3 = pfVar24 + lVar11 + lVar11;
-      pkVar19 = pkVar19 + 4;
-      lVar23 = lVar23 + -1;
-      pfVar12 = pfVar12 + 4;
-    } while (lVar23 != 0);
+      fVar1 = pfVar11[-1];
+      fVar2 = pfVar11[lVar26 + -1];
+      fVar3 = fout->r;
+      fVar4 = fout->i;
+      *out = fVar4 * fVar2 - fVar3 * fVar1;
+      *pfVar15 = fVar4 * fVar1 + fVar3 * fVar2;
+      fVar1 = *pfVar11;
+      fVar2 = pfVar11[lVar26];
+      fVar3 = fout[1].i;
+      fVar4 = fout[1].r;
+      pfVar22 = out + lVar10;
+      pfVar15 = pfVar15 + -lVar10;
+      *pfVar22 = fVar3 * fVar2 - fVar4 * fVar1;
+      *pfVar15 = fVar4 * fVar2 + fVar3 * fVar1;
+      fVar1 = pfVar11[1];
+      fVar2 = pfVar11[lVar26 + 1];
+      fVar3 = fout[2].r;
+      fVar4 = fout[2].i;
+      pfVar22 = pfVar22 + lVar10;
+      pfVar15 = pfVar15 + -lVar10;
+      *pfVar22 = fVar4 * fVar2 - fVar1 * fVar3;
+      *pfVar15 = fVar4 * fVar1 + fVar3 * fVar2;
+      fVar1 = pfVar11[2];
+      fVar2 = pfVar11[lVar26 + 2];
+      fVar3 = fout[3].r;
+      fVar4 = fout[3].i;
+      pfVar22[lVar10] = fVar4 * fVar2 - fVar1 * fVar3;
+      pfVar15[-lVar10] = fVar4 * fVar1 + fVar3 * fVar2;
+      pfVar15 = pfVar15 + -lVar10 + -lVar10;
+      out = pfVar22 + lVar10 + lVar10;
+      fout = fout + 4;
+      lVar21 = lVar21 + -1;
+      pfVar11 = pfVar11 + 4;
+    } while (lVar21 != 0);
   }
-  if (lVar15 < lVar28) {
-    pfVar12 = (float *)(lVar27 + lVar15 * 4);
-    lVar15 = lVar28 - lVar15;
+  if (lVar14 < lVar26) {
+    pfVar11 = (float *)(lVar25 + lVar14 * 4);
+    lVar14 = lVar26 - lVar14;
     do {
-      fVar1 = *pfVar12;
-      fVar2 = pfVar12[lVar28];
-      fVar3 = pkVar19->i;
-      fVar4 = pkVar19->r;
-      *param_3 = fVar2 * fVar3 - fVar4 * fVar1;
-      *pfVar16 = fVar4 * fVar2 + fVar3 * fVar1;
-      pfVar16 = pfVar16 + -(longlong)(param_7 * 2);
-      pkVar19 = pkVar19 + 1;
-      param_3 = param_3 + param_7 * 2;
-      pfVar12 = pfVar12 + 1;
-      lVar15 = lVar15 + -1;
-    } while (lVar15 != 0);
+      fVar1 = *pfVar11;
+      fVar2 = pfVar11[lVar26];
+      fVar3 = fout->i;
+      fVar4 = fout->r;
+      *out = fVar2 * fVar3 - fVar4 * fVar1;
+      *pfVar15 = fVar4 * fVar2 + fVar3 * fVar1;
+      pfVar15 = pfVar15 + -(longlong)(stride * 2);
+      fout = fout + 1;
+      out = out + stride * 2;
+      pfVar11 = pfVar11 + 1;
+      lVar14 = lVar14 + -1;
+    } while (lVar14 != 0);
   }
-  *(undefined8 *)((longlong)auStack_120 + lVar8 + lVar22) = 0x14350aad8;
+  *(undefined8 *)((longlong)auStack_120 + lVar8 + lVar20) = 0x14350aad8;
   return;
 }
 
@@ -392,8 +392,8 @@ clt_mdct_forward_c(mdct_lookup *param_1,float *param_2,float *param_3,float *par
 // 1435097E0  clt_mdct_backward_c  (<external>/trees/iw8/code_source/external/opus/1.3/celt/mdct.c:244)
 
 void __cdecl
-clt_mdct_backward_c(mdct_lookup *param_1,float *param_2,float *param_3,float *param_4,int param_5,
-                   int param_6,int param_7,int param_8)
+clt_mdct_backward_c(mdct_lookup *l,float *in,float *out,float *window,int overlap,int shift,
+                   int stride,int arch)
 
 {
   float *pfVar1;
@@ -405,267 +405,267 @@ clt_mdct_backward_c(mdct_lookup *param_1,float *param_2,float *param_3,float *pa
   float fVar7;
   short sVar8;
   short sVar9;
-  kiss_fft_state *pkVar10;
-  uint uVar11;
-  ulonglong uVar12;
-  float *pfVar13;
-  longlong lVar14;
+  kiss_fft_state *st;
+  uint uVar10;
+  ulonglong uVar11;
+  float *pfVar12;
+  longlong lVar13;
+  float *pfVar14;
   float *pfVar15;
-  float *pfVar16;
-  longlong lVar17;
+  longlong lVar16;
+  int iVar17;
   int iVar18;
   int iVar19;
-  int iVar20;
-  kiss_fft_cpx *pkVar21;
-  float *pfVar22;
-  float *pfVar23;
-  longlong lVar24;
-  short *psVar25;
-  float *pfVar26;
-  longlong lVar27;
+  kiss_fft_cpx *fout;
+  float *pfVar20;
+  float *pfVar21;
+  longlong lVar22;
+  short *psVar23;
+  float *pfVar24;
+  longlong lVar25;
+  longlong lVar26;
+  ulonglong uVar27;
   longlong lVar28;
-  ulonglong uVar29;
-  longlong lVar30;
   
-  lVar28 = 0;
-  iVar19 = param_1->n;
-  pfVar22 = param_1->trig;
-  iVar20 = 0;
-  lVar17 = lVar28;
-  lVar24 = lVar28;
-  if (1 < param_6) {
-    uVar11 = (param_6 - 2U >> 1) + 1;
-    uVar12 = (ulonglong)uVar11;
-    iVar20 = uVar11 * 2;
+  lVar26 = 0;
+  iVar18 = l->n;
+  pfVar20 = l->trig;
+  iVar19 = 0;
+  lVar16 = lVar26;
+  lVar22 = lVar26;
+  if (1 < shift) {
+    uVar10 = (shift - 2U >> 1) + 1;
+    uVar11 = (ulonglong)uVar10;
+    iVar19 = uVar10 * 2;
     do {
-      iVar18 = iVar19 >> 1;
-      iVar19 = iVar19 >> 2;
-      lVar17 = lVar17 + (longlong)iVar18 * 4;
-      lVar24 = lVar24 + (longlong)iVar19 * 4;
-      uVar12 = uVar12 - 1;
-    } while (uVar12 != 0);
+      iVar17 = iVar18 >> 1;
+      iVar18 = iVar18 >> 2;
+      lVar16 = lVar16 + (longlong)iVar17 * 4;
+      lVar22 = lVar22 + (longlong)iVar18 * 4;
+      uVar11 = uVar11 - 1;
+    } while (uVar11 != 0);
   }
-  if (iVar20 < param_6) {
-    iVar19 = iVar19 >> 1;
-    pfVar22 = pfVar22 + iVar19;
+  if (iVar19 < shift) {
+    iVar18 = iVar18 >> 1;
+    pfVar20 = pfVar20 + iVar18;
   }
-  lVar24 = lVar24 + lVar17;
-  lVar17 = (longlong)(iVar19 >> 2);
-  pfVar13 = param_2 + ((iVar19 >> 1) + -1) * param_7;
-  pkVar21 = (kiss_fft_cpx *)(param_3 + ((longlong)param_5 >> 1));
-  pkVar10 = param_1->kfft[param_6];
-  psVar25 = pkVar10->bitrev;
-  if (3 < lVar17) {
-    lVar27 = (longlong)(param_7 * 2);
-    lVar30 = (lVar17 - 4U >> 2) + 1;
-    lVar28 = lVar30 * 4;
-    pfVar15 = (float *)((longlong)pfVar22 + lVar24 + 4);
+  lVar22 = lVar22 + lVar16;
+  lVar16 = (longlong)(iVar18 >> 2);
+  pfVar12 = in + ((iVar18 >> 1) + -1) * stride;
+  fout = (kiss_fft_cpx *)(out + ((longlong)overlap >> 1));
+  st = l->kfft[shift];
+  psVar23 = st->bitrev;
+  if (3 < lVar16) {
+    lVar25 = (longlong)(stride * 2);
+    lVar28 = (lVar16 - 4U >> 2) + 1;
+    lVar26 = lVar28 * 4;
+    pfVar14 = (float *)((longlong)pfVar20 + lVar22 + 4);
     do {
-      fVar2 = *pfVar13;
-      fVar3 = *param_2;
-      fVar4 = pfVar15[-1];
-      fVar5 = pfVar15[lVar17 + -1];
-      sVar8 = *psVar25;
-      pfVar26 = param_2 + lVar27;
-      pfVar13 = pfVar13 + -lVar27;
-      sVar9 = psVar25[1];
-      (&pkVar21->i)[sVar8 * 2] = fVar2 * fVar4 + fVar5 * fVar3;
-      (&pkVar21->r)[sVar8 * 2] = fVar3 * fVar4 - fVar2 * fVar5;
-      fVar2 = *pfVar13;
-      fVar3 = *pfVar26;
-      fVar4 = *pfVar15;
-      fVar5 = pfVar15[lVar17];
-      pfVar26 = pfVar26 + lVar27;
-      pfVar13 = pfVar13 + -lVar27;
-      sVar8 = psVar25[2];
-      (&pkVar21->i)[sVar9 * 2] = fVar5 * fVar3 + fVar2 * fVar4;
-      (&pkVar21->r)[sVar9 * 2] = fVar3 * fVar4 - fVar2 * fVar5;
-      fVar2 = *pfVar13;
-      fVar3 = pfVar15[1];
-      fVar4 = pfVar15[lVar17 + 1];
-      fVar5 = *pfVar26;
-      sVar9 = psVar25[3];
-      psVar25 = psVar25 + 4;
-      (&pkVar21->i)[sVar8 * 2] = fVar4 * fVar5 + fVar2 * fVar3;
-      (&pkVar21->r)[sVar8 * 2] = fVar5 * fVar3 - fVar2 * fVar4;
-      fVar2 = pfVar15[2];
-      fVar3 = pfVar15[lVar17 + 2];
-      fVar4 = pfVar26[lVar27];
-      fVar5 = pfVar13[-lVar27];
-      param_2 = pfVar26 + lVar27 + lVar27;
-      pfVar13 = pfVar13 + -lVar27 + -lVar27;
-      (&pkVar21->i)[sVar9 * 2] = fVar3 * fVar4 + fVar5 * fVar2;
-      (&pkVar21->r)[sVar9 * 2] = fVar4 * fVar2 - fVar5 * fVar3;
-      lVar30 = lVar30 + -1;
-      pfVar15 = pfVar15 + 4;
-    } while (lVar30 != 0);
+      fVar2 = *pfVar12;
+      fVar3 = *in;
+      fVar4 = pfVar14[-1];
+      fVar5 = pfVar14[lVar16 + -1];
+      sVar8 = *psVar23;
+      pfVar24 = in + lVar25;
+      pfVar12 = pfVar12 + -lVar25;
+      sVar9 = psVar23[1];
+      (&fout->i)[sVar8 * 2] = fVar2 * fVar4 + fVar5 * fVar3;
+      (&fout->r)[sVar8 * 2] = fVar3 * fVar4 - fVar2 * fVar5;
+      fVar2 = *pfVar12;
+      fVar3 = *pfVar24;
+      fVar4 = *pfVar14;
+      fVar5 = pfVar14[lVar16];
+      pfVar24 = pfVar24 + lVar25;
+      pfVar12 = pfVar12 + -lVar25;
+      sVar8 = psVar23[2];
+      (&fout->i)[sVar9 * 2] = fVar5 * fVar3 + fVar2 * fVar4;
+      (&fout->r)[sVar9 * 2] = fVar3 * fVar4 - fVar2 * fVar5;
+      fVar2 = *pfVar12;
+      fVar3 = pfVar14[1];
+      fVar4 = pfVar14[lVar16 + 1];
+      fVar5 = *pfVar24;
+      sVar9 = psVar23[3];
+      psVar23 = psVar23 + 4;
+      (&fout->i)[sVar8 * 2] = fVar4 * fVar5 + fVar2 * fVar3;
+      (&fout->r)[sVar8 * 2] = fVar5 * fVar3 - fVar2 * fVar4;
+      fVar2 = pfVar14[2];
+      fVar3 = pfVar14[lVar16 + 2];
+      fVar4 = pfVar24[lVar25];
+      fVar5 = pfVar12[-lVar25];
+      in = pfVar24 + lVar25 + lVar25;
+      pfVar12 = pfVar12 + -lVar25 + -lVar25;
+      (&fout->i)[sVar9 * 2] = fVar3 * fVar4 + fVar5 * fVar2;
+      (&fout->r)[sVar9 * 2] = fVar4 * fVar2 - fVar5 * fVar3;
+      lVar28 = lVar28 + -1;
+      pfVar14 = pfVar14 + 4;
+    } while (lVar28 != 0);
   }
-  if (lVar28 < lVar17) {
-    pfVar15 = (float *)((longlong)pfVar22 + lVar28 * 4 + lVar24);
-    lVar28 = lVar17 - lVar28;
+  if (lVar26 < lVar16) {
+    pfVar14 = (float *)((longlong)pfVar20 + lVar26 * 4 + lVar22);
+    lVar26 = lVar16 - lVar26;
     do {
-      fVar2 = *pfVar15;
-      fVar3 = pfVar15[lVar17];
-      fVar4 = *param_2;
-      fVar5 = *pfVar13;
-      sVar8 = *psVar25;
-      psVar25 = psVar25 + 1;
-      pfVar15 = pfVar15 + 1;
-      param_2 = param_2 + param_7 * 2;
-      (&pkVar21->i)[sVar8 * 2] = fVar4 * fVar3 + fVar5 * fVar2;
-      pfVar13 = pfVar13 + -(longlong)(param_7 * 2);
-      (&pkVar21->r)[sVar8 * 2] = fVar4 * fVar2 - fVar5 * fVar3;
+      fVar2 = *pfVar14;
+      fVar3 = pfVar14[lVar16];
+      fVar4 = *in;
+      fVar5 = *pfVar12;
+      sVar8 = *psVar23;
+      psVar23 = psVar23 + 1;
+      pfVar14 = pfVar14 + 1;
+      in = in + stride * 2;
+      (&fout->i)[sVar8 * 2] = fVar4 * fVar3 + fVar5 * fVar2;
+      pfVar12 = pfVar12 + -(longlong)(stride * 2);
+      (&fout->r)[sVar8 * 2] = fVar4 * fVar2 - fVar5 * fVar3;
+      lVar26 = lVar26 + -1;
+    } while (lVar26 != 0);
+  }
+  uVar27 = 0;
+  opus_fft_impl(st,fout);
+  lVar25 = (longlong)(iVar18 >> 1);
+  pfVar12 = out + ((longlong)overlap >> 1) + lVar25 + -2;
+  lVar26 = (longlong)((iVar18 >> 2) + 1) >> 1;
+  uVar11 = uVar27;
+  if (3 < lVar26) {
+    lVar13 = lVar16 - lVar25;
+    lVar28 = (lVar26 - 4U >> 2) + 1;
+    pfVar14 = (float *)((longlong)pfVar20 + lVar22 + 4);
+    pfVar24 = (float *)((longlong)pfVar20 + lVar25 * 4 + lVar22 + -4);
+    uVar11 = lVar28 * 4;
+    do {
+      fVar2 = pfVar14[lVar16 + -1];
+      fVar3 = fout->r;
+      fVar4 = pfVar12[1];
+      fVar5 = pfVar14[-1];
+      fVar6 = *pfVar12;
+      fout->r = fVar3 * pfVar14[lVar16 + -1] + fout->i * pfVar14[-1];
+      pfVar12[1] = fout->i * fVar2 - fVar3 * fVar5;
+      fVar2 = pfVar24[lVar13];
+      fVar3 = *pfVar24;
+      *pfVar12 = fVar6 * fVar3 + fVar2 * fVar4;
+      fVar5 = fout[1].r;
+      fout->i = fVar4 * fVar3 - fVar2 * fVar6;
+      fVar2 = pfVar14[lVar16];
+      fVar3 = pfVar12[-1];
+      fVar4 = *pfVar14;
+      fVar6 = pfVar12[-2];
+      fout[1].r = fVar5 * pfVar14[lVar16] + fout[1].i * *pfVar14;
+      pfVar12[-1] = fout[1].i * fVar2 - fVar5 * fVar4;
+      fVar2 = pfVar24[lVar13 + -1];
+      fVar4 = pfVar24[-1];
+      pfVar12[-2] = fVar6 * fVar4 + fVar2 * fVar3;
+      fVar5 = fout[2].r;
+      fout[1].i = fVar3 * fVar4 - fVar2 * fVar6;
+      fVar2 = pfVar14[lVar16 + 1];
+      fVar3 = pfVar12[-3];
+      fVar4 = pfVar14[1];
+      fVar6 = pfVar12[-4];
+      fout[2].r = fVar5 * pfVar14[lVar16 + 1] + fout[2].i * pfVar14[1];
+      pfVar12[-3] = fout[2].i * fVar2 - fVar5 * fVar4;
+      fVar2 = pfVar24[lVar13 + -2];
+      fVar4 = pfVar24[-2];
+      pfVar12[-4] = fVar6 * fVar4 + fVar2 * fVar3;
+      fVar5 = fout[3].r;
+      fout[2].i = fVar3 * fVar4 - fVar2 * fVar6;
+      fVar2 = pfVar14[lVar16 + 2];
+      fVar3 = pfVar12[-5];
+      fVar4 = pfVar14[2];
+      fVar6 = pfVar12[-6];
+      fout[3].r = fVar5 * pfVar14[lVar16 + 2] + fout[3].i * pfVar14[2];
+      pfVar12[-5] = fout[3].i * fVar2 - fVar5 * fVar4;
+      fVar2 = pfVar24[-3];
+      fVar4 = pfVar24[lVar13 + -3];
+      pfVar12[-6] = fVar6 * fVar2 + fVar4 * fVar3;
+      fout[3].i = fVar3 * fVar2 - fVar4 * fVar6;
+      fout = fout + 4;
+      pfVar14 = pfVar14 + 4;
+      pfVar12 = pfVar12 + -8;
+      pfVar24 = pfVar24 + -4;
       lVar28 = lVar28 + -1;
     } while (lVar28 != 0);
   }
-  uVar29 = 0;
-  opus_fft_impl(pkVar10,pkVar21);
-  lVar27 = (longlong)(iVar19 >> 1);
-  pfVar13 = param_3 + ((longlong)param_5 >> 1) + lVar27 + -2;
-  lVar28 = (longlong)((iVar19 >> 2) + 1) >> 1;
-  uVar12 = uVar29;
-  if (3 < lVar28) {
-    lVar14 = lVar17 - lVar27;
-    lVar30 = (lVar28 - 4U >> 2) + 1;
-    pfVar15 = (float *)((longlong)pfVar22 + lVar24 + 4);
-    pfVar26 = (float *)((longlong)pfVar22 + lVar27 * 4 + lVar24 + -4);
-    uVar12 = lVar30 * 4;
+  if ((longlong)uVar11 < lVar26) {
+    lVar26 = lVar26 - uVar11;
+    pfVar14 = (float *)((longlong)pfVar20 + uVar11 * 4 + lVar22);
+    pfVar20 = (float *)((longlong)pfVar20 + (lVar25 - uVar11) * 4 + lVar22 + -4);
     do {
-      fVar2 = pfVar15[lVar17 + -1];
-      fVar3 = pkVar21->r;
-      fVar4 = pfVar13[1];
-      fVar5 = pfVar15[-1];
-      fVar6 = *pfVar13;
-      pkVar21->r = fVar3 * pfVar15[lVar17 + -1] + pkVar21->i * pfVar15[-1];
-      pfVar13[1] = pkVar21->i * fVar2 - fVar3 * fVar5;
-      fVar2 = pfVar26[lVar14];
-      fVar3 = *pfVar26;
-      *pfVar13 = fVar6 * fVar3 + fVar2 * fVar4;
-      fVar5 = pkVar21[1].r;
-      pkVar21->i = fVar4 * fVar3 - fVar2 * fVar6;
-      fVar2 = pfVar15[lVar17];
-      fVar3 = pfVar13[-1];
-      fVar4 = *pfVar15;
-      fVar6 = pfVar13[-2];
-      pkVar21[1].r = fVar5 * pfVar15[lVar17] + pkVar21[1].i * *pfVar15;
-      pfVar13[-1] = pkVar21[1].i * fVar2 - fVar5 * fVar4;
-      fVar2 = pfVar26[lVar14 + -1];
-      fVar4 = pfVar26[-1];
-      pfVar13[-2] = fVar6 * fVar4 + fVar2 * fVar3;
-      fVar5 = pkVar21[2].r;
-      pkVar21[1].i = fVar3 * fVar4 - fVar2 * fVar6;
-      fVar2 = pfVar15[lVar17 + 1];
-      fVar3 = pfVar13[-3];
-      fVar4 = pfVar15[1];
-      fVar6 = pfVar13[-4];
-      pkVar21[2].r = fVar5 * pfVar15[lVar17 + 1] + pkVar21[2].i * pfVar15[1];
-      pfVar13[-3] = pkVar21[2].i * fVar2 - fVar5 * fVar4;
-      fVar2 = pfVar26[lVar14 + -2];
-      fVar4 = pfVar26[-2];
-      pfVar13[-4] = fVar6 * fVar4 + fVar2 * fVar3;
-      fVar5 = pkVar21[3].r;
-      pkVar21[2].i = fVar3 * fVar4 - fVar2 * fVar6;
-      fVar2 = pfVar15[lVar17 + 2];
-      fVar3 = pfVar13[-5];
-      fVar4 = pfVar15[2];
-      fVar6 = pfVar13[-6];
-      pkVar21[3].r = fVar5 * pfVar15[lVar17 + 2] + pkVar21[3].i * pfVar15[2];
-      pfVar13[-5] = pkVar21[3].i * fVar2 - fVar5 * fVar4;
-      fVar2 = pfVar26[-3];
-      fVar4 = pfVar26[lVar14 + -3];
-      pfVar13[-6] = fVar6 * fVar2 + fVar4 * fVar3;
-      pkVar21[3].i = fVar3 * fVar2 - fVar4 * fVar6;
-      pkVar21 = pkVar21 + 4;
-      pfVar15 = pfVar15 + 4;
-      pfVar13 = pfVar13 + -8;
-      pfVar26 = pfVar26 + -4;
-      lVar30 = lVar30 + -1;
-    } while (lVar30 != 0);
+      fVar2 = pfVar14[lVar16];
+      fVar3 = fout->r;
+      fVar4 = pfVar12[1];
+      fVar5 = *pfVar14;
+      fVar6 = *pfVar12;
+      fout->r = fVar3 * pfVar14[lVar16] + fout->i * *pfVar14;
+      pfVar12[1] = fout->i * fVar2 - fVar3 * fVar5;
+      fVar2 = pfVar20[lVar16 - lVar25];
+      fVar3 = *pfVar20;
+      *pfVar12 = fVar6 * fVar3 + fVar2 * fVar4;
+      fout->i = fVar4 * fVar3 - fVar2 * fVar6;
+      lVar26 = lVar26 + -1;
+      pfVar12 = pfVar12 + -2;
+      pfVar14 = pfVar14 + 1;
+      fout = fout + 1;
+      pfVar20 = pfVar20 + -1;
+    } while (lVar26 != 0);
   }
-  if ((longlong)uVar12 < lVar28) {
-    lVar28 = lVar28 - uVar12;
-    pfVar15 = (float *)((longlong)pfVar22 + uVar12 * 4 + lVar24);
-    pfVar22 = (float *)((longlong)pfVar22 + (lVar27 - uVar12) * 4 + lVar24 + -4);
+  pfVar20 = out + (longlong)overlap + -1;
+  pfVar12 = window + (longlong)overlap + -1;
+  iVar18 = overlap / 2;
+  pfVar14 = out;
+  pfVar24 = window;
+  if (3 < iVar18) {
+    uVar10 = (iVar18 - 4U >> 2) + 1;
+    uVar11 = (ulonglong)uVar10;
+    uVar27 = (ulonglong)(uVar10 * 4);
     do {
-      fVar2 = pfVar15[lVar17];
-      fVar3 = pkVar21->r;
-      fVar4 = pfVar13[1];
-      fVar5 = *pfVar15;
-      fVar6 = *pfVar13;
-      pkVar21->r = fVar3 * pfVar15[lVar17] + pkVar21->i * *pfVar15;
-      pfVar13[1] = pkVar21->i * fVar2 - fVar3 * fVar5;
-      fVar2 = pfVar22[lVar17 - lVar27];
-      fVar3 = *pfVar22;
-      *pfVar13 = fVar6 * fVar3 + fVar2 * fVar4;
-      pkVar21->i = fVar4 * fVar3 - fVar2 * fVar6;
-      lVar28 = lVar28 + -1;
-      pfVar13 = pfVar13 + -2;
-      pfVar15 = pfVar15 + 1;
-      pkVar21 = pkVar21 + 1;
-      pfVar22 = pfVar22 + -1;
-    } while (lVar28 != 0);
+      fVar2 = *pfVar20;
+      fVar3 = *pfVar14;
+      fVar4 = *pfVar24;
+      fVar5 = *pfVar12;
+      *pfVar14 = fVar3 * *pfVar12 - fVar2 * *pfVar24;
+      fVar6 = pfVar20[-1];
+      fVar7 = *(float *)((longlong)pfVar14 + (longlong)window + (4 - (longlong)out));
+      *pfVar20 = fVar3 * fVar4 + fVar2 * fVar5;
+      fVar2 = pfVar14[1];
+      fVar3 = *(float *)((longlong)pfVar14 + (longlong)window + (4 - (longlong)out));
+      fVar4 = pfVar12[-1];
+      pfVar14[1] = fVar2 * pfVar12[-1] - fVar6 * fVar7;
+      fVar5 = pfVar20[-2];
+      fVar7 = *(float *)((longlong)pfVar14 + (longlong)window + (8 - (longlong)out));
+      pfVar20[-1] = fVar2 * fVar3 + fVar6 * fVar4;
+      fVar2 = pfVar14[2];
+      fVar3 = *(float *)((longlong)pfVar14 + (longlong)window + (8 - (longlong)out));
+      fVar4 = pfVar12[-2];
+      pfVar14[2] = fVar2 * pfVar12[-2] - fVar5 * fVar7;
+      fVar6 = pfVar20[-3];
+      fVar7 = *(float *)((longlong)window + (0xc - (longlong)out) + (longlong)pfVar14);
+      pfVar20[-2] = fVar2 * fVar3 + fVar5 * fVar4;
+      fVar2 = pfVar14[3];
+      fVar3 = *(float *)((longlong)window + (0xc - (longlong)out) + (longlong)pfVar14);
+      fVar4 = pfVar12[-3];
+      pfVar14[3] = fVar2 * pfVar12[-3] - fVar6 * fVar7;
+      pfVar20[-3] = fVar2 * fVar3 + fVar6 * fVar4;
+      pfVar20 = pfVar20 + -4;
+      pfVar12 = pfVar12 + -4;
+      pfVar24 = pfVar24 + 4;
+      pfVar14 = pfVar14 + 4;
+      uVar11 = uVar11 - 1;
+    } while (uVar11 != 0);
   }
-  pfVar22 = param_3 + (longlong)param_5 + -1;
-  pfVar13 = param_4 + (longlong)param_5 + -1;
-  iVar19 = param_5 / 2;
-  pfVar15 = param_3;
-  pfVar26 = param_4;
-  if (3 < iVar19) {
-    uVar11 = (iVar19 - 4U >> 2) + 1;
-    uVar12 = (ulonglong)uVar11;
-    uVar29 = (ulonglong)(uVar11 * 4);
+  if ((int)uVar27 < iVar18) {
+    uVar11 = (ulonglong)(uint)(iVar18 - (int)uVar27);
+    pfVar15 = pfVar14;
+    pfVar21 = pfVar20;
     do {
-      fVar2 = *pfVar22;
+      fVar2 = *pfVar21;
+      pfVar1 = pfVar21 + -1;
       fVar3 = *pfVar15;
-      fVar4 = *pfVar26;
-      fVar5 = *pfVar13;
-      *pfVar15 = fVar3 * *pfVar13 - fVar2 * *pfVar26;
-      fVar6 = pfVar22[-1];
-      fVar7 = *(float *)((longlong)pfVar15 + (longlong)param_4 + (4 - (longlong)param_3));
-      *pfVar22 = fVar3 * fVar4 + fVar2 * fVar5;
-      fVar2 = pfVar15[1];
-      fVar3 = *(float *)((longlong)pfVar15 + (longlong)param_4 + (4 - (longlong)param_3));
-      fVar4 = pfVar13[-1];
-      pfVar15[1] = fVar2 * pfVar13[-1] - fVar6 * fVar7;
-      fVar5 = pfVar22[-2];
-      fVar7 = *(float *)((longlong)pfVar15 + (longlong)param_4 + (8 - (longlong)param_3));
-      pfVar22[-1] = fVar2 * fVar3 + fVar6 * fVar4;
-      fVar2 = pfVar15[2];
-      fVar3 = *(float *)((longlong)pfVar15 + (longlong)param_4 + (8 - (longlong)param_3));
-      fVar4 = pfVar13[-2];
-      pfVar15[2] = fVar2 * pfVar13[-2] - fVar5 * fVar7;
-      fVar6 = pfVar22[-3];
-      fVar7 = *(float *)((longlong)param_4 + (0xc - (longlong)param_3) + (longlong)pfVar15);
-      pfVar22[-2] = fVar2 * fVar3 + fVar5 * fVar4;
-      fVar2 = pfVar15[3];
-      fVar3 = *(float *)((longlong)param_4 + (0xc - (longlong)param_3) + (longlong)pfVar15);
-      fVar4 = pfVar13[-3];
-      pfVar15[3] = fVar2 * pfVar13[-3] - fVar6 * fVar7;
-      pfVar22[-3] = fVar2 * fVar3 + fVar6 * fVar4;
-      pfVar22 = pfVar22 + -4;
-      pfVar13 = pfVar13 + -4;
-      pfVar26 = pfVar26 + 4;
-      pfVar15 = pfVar15 + 4;
-      uVar12 = uVar12 - 1;
-    } while (uVar12 != 0);
-  }
-  if ((int)uVar29 < iVar19) {
-    uVar12 = (ulonglong)(uint)(iVar19 - (int)uVar29);
-    pfVar16 = pfVar15;
-    pfVar23 = pfVar22;
-    do {
-      fVar2 = *pfVar23;
-      pfVar1 = pfVar23 + -1;
-      fVar3 = *pfVar16;
-      fVar4 = *(float *)(((longlong)pfVar26 - (longlong)pfVar15) + (longlong)pfVar16);
-      fVar5 = *(float *)((longlong)pfVar13 + (4 - (longlong)pfVar22) + (longlong)pfVar1);
-      *pfVar16 = fVar3 * *(float *)((longlong)pfVar13 + (4 - (longlong)pfVar22) + (longlong)pfVar1)
-                 - fVar2 * *(float *)(((longlong)pfVar26 - (longlong)pfVar15) + (longlong)pfVar16);
-      *pfVar23 = fVar3 * fVar4 + fVar2 * fVar5;
-      uVar12 = uVar12 - 1;
-      pfVar16 = pfVar16 + 1;
-      pfVar23 = pfVar1;
-    } while (uVar12 != 0);
+      fVar4 = *(float *)(((longlong)pfVar24 - (longlong)pfVar14) + (longlong)pfVar15);
+      fVar5 = *(float *)((longlong)pfVar12 + (4 - (longlong)pfVar20) + (longlong)pfVar1);
+      *pfVar15 = fVar3 * *(float *)((longlong)pfVar12 + (4 - (longlong)pfVar20) + (longlong)pfVar1)
+                 - fVar2 * *(float *)(((longlong)pfVar24 - (longlong)pfVar14) + (longlong)pfVar15);
+      *pfVar21 = fVar3 * fVar4 + fVar2 * fVar5;
+      uVar11 = uVar11 - 1;
+      pfVar15 = pfVar15 + 1;
+      pfVar21 = pfVar1;
+    } while (uVar11 != 0);
   }
   return;
 }

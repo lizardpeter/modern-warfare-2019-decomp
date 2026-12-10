@@ -26,30 +26,30 @@ void __thiscall bdHashTiger192::~bdHashTiger192(bdHashTiger192 *this)
 // global s_hashTIGER192 1487395e0 HighGlobal int (4)
 
 bool __thiscall
-bdHashTiger192::hash(bdHashTiger192 *this,uchar *param_1,uint param_2,uchar *param_3,uint *param_4)
+bdHashTiger192::hash(bdHashTiger192 *this,uchar *data,uint dataSize,uchar *result,uint *resultSize)
 
 {
   uint *puVar1;
   int iVar2;
   uint uVar3;
-  char *pcVar4;
+  char *format;
   
-  bdHandleAssert(param_1 != (uchar *)0x0,"(data != BD_NULL)",
+  bdHandleAssert(data != (uchar *)0x0,"(data != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcrypto\\bdhashtiger192.cpp"
                  ,"bdHashTiger192::hash",0x24,"TIGER input cannot be NULL");
-  bdHandleAssert(param_3 != (uchar *)0x0,"(result != BD_NULL)",
+  bdHandleAssert(result != (uchar *)0x0,"(result != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcrypto\\bdhashtiger192.cpp"
                  ,"bdHashTiger192::hash",0x25,"TIGER digest buffer cannot be NULL");
-  puVar1 = param_4;
-  bdHandleAssert(0x17 < *param_4,"(resultSize >= BD_TIGER_HASH_SIZE)",
+  puVar1 = resultSize;
+  bdHandleAssert(0x17 < *resultSize,"(resultSize >= BD_TIGER_HASH_SIZE)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcrypto\\bdhashtiger192.cpp"
                  ,"bdHashTiger192::hash",0x26,"TIGER requires digest buffer >= 32 bytes");
-  if (((param_1 == (uchar *)0x0) || (param_3 == (uchar *)0x0)) || (uVar3 = *puVar1, uVar3 < 0x18)) {
-    pcVar4 = "TIGER parameter error";
+  if (((data == (uchar *)0x0) || (result == (uchar *)0x0)) || (uVar3 = *puVar1, uVar3 < 0x18)) {
+    format = "TIGER parameter error";
     uVar3 = 0x3e;
   }
   else {
-    param_4._0_4_ = uVar3;
+    resultSize._0_4_ = uVar3;
     bdHandleAssert(bdCryptoConfig::s_hashTIGER192 != -1,"(s_hashTIGER192 != BD_CRYPTO_UNDEFINED)",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcrypto\\bdcryptoconfig.inl"
                    ,"bdCryptoConfig::getHashTIGER192",0x40,"LTC hash TIGER not registered");
@@ -58,27 +58,27 @@ bdHashTiger192::hash(bdHashTiger192 *this,uchar *param_1,uint param_2,uchar *par
                    "(s_hashTIGER192 == find_hash_id(tiger_desc.ID))",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcrypto\\bdcryptoconfig.inl"
                    ,"bdCryptoConfig::getHashTIGER192",0x41,"LTC hash registry error");
-    iVar2 = hash_memory(bdCryptoConfig::s_hashTIGER192,param_1,param_2,param_3,(ulong *)&param_4);
+    iVar2 = hash_memory(bdCryptoConfig::s_hashTIGER192,data,dataSize,result,(ulong *)&resultSize);
     if (iVar2 == 0) {
-      bdHandleAssert((uint)param_4 == 0x18,"resultSz == BD_TIGER_HASH_SIZE",
+      bdHandleAssert((uint)resultSize == 0x18,"resultSz == BD_TIGER_HASH_SIZE",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcrypto\\bdhashtiger192.cpp"
                      ,"bdHashTiger192::hash",0x2e,"TIGER Hash digest size error");
       *puVar1 = 0x18;
       return true;
     }
     if (iVar2 == 6) {
-      pcVar4 = "Unable to create tiger hash of less than 24 bytes in length!";
+      format = "Unable to create tiger hash of less than 24 bytes in length!";
       uVar3 = 0x35;
-      param_4 = (uint *)CONCAT44(param_4._4_4_,(uint)param_4);
+      resultSize = (uint *)CONCAT44(resultSize._4_4_,(uint)resultSize);
     }
     else {
-      pcVar4 = "Unable to create TIGER hash.";
+      format = "Unable to create TIGER hash.";
       uVar3 = 0x39;
     }
   }
   bdLogMessage(BD_LOG_ERROR,"err/","hashtiger192",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcrypto\\bdhashtiger192.cpp"
-               ,"bdHashTiger192::hash",uVar3,pcVar4);
+               ,"bdHashTiger192::hash",uVar3,format);
   return false;
 }
 

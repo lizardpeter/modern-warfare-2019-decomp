@@ -11,7 +11,7 @@
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-void __cdecl SV_LatencyTestMP_ExecuteCommand_f(SvClientMP *param_1)
+void __cdecl SV_LatencyTestMP_ExecuteCommand_f(SvClientMP *cl)
 
 {
   int iVar1;
@@ -23,10 +23,10 @@ void __cdecl SV_LatencyTestMP_ExecuteCommand_f(SvClientMP *param_1)
   uint uVar7;
   ulonglong uVar8;
   
-  if ((short *)param_1->_padding_ == (short *)0x0) {
+  if ((short *)cl->_padding_ == (short *)0x0) {
     return;
   }
-  iVar6 = (int)*(short *)param_1->_padding_;
+  iVar6 = (int)*(short *)cl->_padding_;
   iVar1 = SV_Cmd_Argc();
   if (1 < iVar1) {
     pcVar2 = SV_Cmd_Argv(1);
@@ -547,7 +547,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-SvClientMP * __cdecl SvClientMP::GetMpClient(uint param_1)
+SvClientMP * __cdecl SvClientMP::GetMpClient(uint clientNum)
 
 {
   SvClientMP *pSVar1;
@@ -557,7 +557,7 @@ SvClientMP * __cdecl SvClientMP::GetMpClient(uint param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_client_mp.h",0x3bd,
                        ASSERT_TYPE_ASSERT,"( ms_allocatedType == ALLOCATION_TYPE )","%s");
   }
-  pSVar1 = (SvClientMP *)SvClient::GetCommonClient(param_1);
+  pSVar1 = (SvClientMP *)SvClient::GetCommonClient(clientNum);
   return pSVar1;
 }
 

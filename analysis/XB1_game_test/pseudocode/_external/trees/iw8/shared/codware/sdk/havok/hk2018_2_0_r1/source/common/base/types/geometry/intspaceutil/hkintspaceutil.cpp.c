@@ -3,7 +3,7 @@
 // 1438DCB90  set  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/types/geometry/intspaceutil/hkintspaceutil.cpp:21)
 // global g_vectorfConstants 1486ecee0 HighGlobal __m128 (16)
 
-void __thiscall hkIntSpaceUtil::set(hkIntSpaceUtil *this,hkAabb *param_1)
+void __thiscall hkIntSpaceUtil::set(hkIntSpaceUtil *this,hkAabb *aabb)
 
 {
   uint uVar1;
@@ -13,14 +13,14 @@ void __thiscall hkIntSpaceUtil::set(hkIntSpaceUtil *this,hkAabb *param_1)
   undefined1 auVar5 [16];
   __m128 _Var6;
   
-  uVar4 = (param_1->m_min).m_quad.m128_u64[1];
-  (this->m_aabb).m_min.m_quad.m128_u64[0] = (param_1->m_min).m_quad.m128_u64[0];
+  uVar4 = (aabb->m_min).m_quad.m128_u64[1];
+  (this->m_aabb).m_min.m_quad.m128_u64[0] = (aabb->m_min).m_quad.m128_u64[0];
   (this->m_aabb).m_min.m_quad.m128_u64[1] = uVar4;
-  uVar4 = (param_1->m_max).m_quad.m128_u64[1];
-  (this->m_aabb).m_max.m_quad.m128_u64[0] = (param_1->m_max).m_quad.m128_u64[0];
+  uVar4 = (aabb->m_max).m_quad.m128_u64[1];
+  (this->m_aabb).m_max.m_quad.m128_u64[0] = (aabb->m_max).m_quad.m128_u64[0];
   (this->m_aabb).m_max.m_quad.m128_u64[1] = uVar4;
-  auVar5 = vsubps_avx((undefined1  [16])(param_1->m_max).m_quad,
-                      (undefined1  [16])(param_1->m_min).m_quad);
+  auVar5 = vsubps_avx((undefined1  [16])(aabb->m_max).m_quad,(undefined1  [16])(aabb->m_min).m_quad)
+  ;
   auVar5 = vblendps_avx(auVar5,(undefined1  [16])g_vectorfConstants[6],8);
   auVar5 = vdivps_avx((undefined1  [16])g_vectorfConstants[6],auVar5);
   _Var6._0_4_ = auVar5._0_4_ * 32768.0;
@@ -30,10 +30,10 @@ void __thiscall hkIntSpaceUtil::set(hkIntSpaceUtil *this,hkAabb *param_1)
   (this->m_bitScale16).m_quad = _Var6;
   auVar5 = vpinsrw_avx(ZEXT816(0) << 0x20,0x8000,1);
   auVar5 = vpshufd_avx(auVar5,0);
-  uVar1 = (param_1->m_min).m_quad.m128_u32[1];
-  uVar2 = (param_1->m_min).m_quad.m128_u32[2];
-  uVar3 = (param_1->m_min).m_quad.m128_u32[3];
-  (this->m_bitOffset16).m_quad.m128_u32[0] = auVar5._0_4_ ^ (param_1->m_min).m_quad.m128_u32[0];
+  uVar1 = (aabb->m_min).m_quad.m128_u32[1];
+  uVar2 = (aabb->m_min).m_quad.m128_u32[2];
+  uVar3 = (aabb->m_min).m_quad.m128_u32[3];
+  (this->m_bitOffset16).m_quad.m128_u32[0] = auVar5._0_4_ ^ (aabb->m_min).m_quad.m128_u32[0];
   (this->m_bitOffset16).m_quad.m128_u32[1] = auVar5._4_4_ ^ uVar1;
   (this->m_bitOffset16).m_quad.m128_u32[2] = auVar5._8_4_ ^ uVar2;
   (this->m_bitOffset16).m_quad.m128_u32[3] = auVar5._12_4_ ^ uVar3;

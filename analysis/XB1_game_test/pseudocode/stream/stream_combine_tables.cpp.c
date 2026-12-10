@@ -5,34 +5,34 @@
 
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Stream_CombineTable_OneTimeInit(StreamCombineTable *param_1,ulong64 param_2)
+void __cdecl Stream_CombineTable_OneTimeInit(StreamCombineTable *table,ulong64 vaSize)
 
 {
   ulong64 uVar1;
   ScopedCriticalSection local_20;
   
-  if (param_1->vaSize != 0) {
+  if (table->vaSize != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_combine_tables.cpp",
                        0x81,ASSERT_TYPE_ASSERT,"(0 == table.vaSize)","%s");
   }
-  if (param_1->memBegin != 0) {
+  if (table->memBegin != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_combine_tables.cpp",
                        0x82,ASSERT_TYPE_ASSERT,"(0 == table.memBegin)","%s");
   }
-  if (param_1->memEnd != 0) {
+  if (table->memEnd != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_combine_tables.cpp",
                        0x83,ASSERT_TYPE_ASSERT,"(0 == table.memEnd)","%s");
   }
   ScopedCriticalSection::ScopedCriticalSection
             (&local_20,CRITSECT_STREAM_COMBINE_TABLES,SCOPED_CRITSECT_NORMAL);
-  param_1->vaSize = param_2;
-  uVar1 = Mem_Paged_ReserveVirtualAddressRange(MEM_POOL_MAIN,param_2,"StreamerCombineTables");
-  param_1->memBegin = uVar1;
-  param_1->memEnd = s_streamCombineTablesGlob.tables.materialImage.memBegin;
-  param_1->memSize = 0;
+  table->vaSize = vaSize;
+  uVar1 = Mem_Paged_ReserveVirtualAddressRange(MEM_POOL_MAIN,vaSize,"StreamerCombineTables");
+  table->memBegin = uVar1;
+  table->memEnd = s_streamCombineTablesGlob.tables.materialImage.memBegin;
+  table->memSize = 0;
   ScopedCriticalSection::~ScopedCriticalSection(&local_20);
   return;
 }
@@ -40,7 +40,7 @@ void __cdecl Stream_CombineTable_OneTimeInit(StreamCombineTable *param_1,ulong64
 
 // 141744500  Stream_CombineTables_EncodeMaterialImageScale  (stream/stream_combine_tables.h:129)
 
-uint __cdecl Stream_CombineTables_EncodeMaterialImageScale(uint param_1,uint param_2)
+uint __cdecl Stream_CombineTables_EncodeMaterialImageScale(uint imageArea,uint minArea)
 
 {
   uint uVar1;
@@ -48,17 +48,17 @@ uint __cdecl Stream_CombineTables_EncodeMaterialImageScale(uint param_1,uint par
   uint uVar3;
   uint uVar4;
   
-  if (param_1 < param_2) {
+  if (imageArea < minArea) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_combine_tables.h",0x8e,
                        ASSERT_TYPE_ASSERT,"( imageArea ) >= ( minArea )","%s >= %s\n\t%i, %i");
   }
-  if (param_2 == 0) {
+  if (minArea == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_combine_tables.h",0x8f,
                        ASSERT_TYPE_ASSERT,"( minArea ) > ( 0 )","%s > %s\n\t%i, %i");
   }
-  uVar1 = param_1 / param_2;
+  uVar1 = imageArea / minArea;
   if (uVar1 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_combine_tables.h",0x93,
@@ -79,7 +79,7 @@ uint __cdecl Stream_CombineTables_EncodeMaterialImageScale(uint param_1,uint par
                        ASSERT_TYPE_ASSERT,"( imageScaleSqMajorFloor ) <= ( imageScaleSqMajor )",
                        "%s <= %s\n\t%i, %i");
   }
-  uVar2 = SUB168((ZEXT416(param_1) << 9) / ZEXT416(param_2),0);
+  uVar2 = SUB168((ZEXT416(imageArea) << 9) / ZEXT416(minArea),0);
   if ((ulonglong)uVar3 * 0x400 <= uVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_combine_tables.h",0xa0,
@@ -239,7 +239,7 @@ void __cdecl Stream_CombineTables_OneTimeInit(void)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Removing unreachable block (ram,0x000141743d9d) */
 
-void __cdecl Stream_CombineTable_Resize(StreamCombineTable *param_1,ulong64 param_2)
+void __cdecl Stream_CombineTable_Resize(StreamCombineTable *table,ulong64 newSize)
 
 {
   ulong64 uVar1;
@@ -262,20 +262,20 @@ void __cdecl Stream_CombineTable_Resize(StreamCombineTable *param_1,ulong64 para
                        0xa3,ASSERT_TYPE_ASSERT,"(Sys_IsDatabaseThread() || Sys_IsMainThread())","%s"
                       );
   }
-  if (param_2 == param_1->memSize) {
+  if (newSize == table->memSize) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_combine_tables.cpp",
                        0xa4,ASSERT_TYPE_ASSERT,"( newSize ) != ( table.memSize )",
                        "%s != %s\n\t%llu, %llu");
   }
-  if (param_2 <= param_1->vaSize) {
+  if (newSize <= table->vaSize) {
     Sys_ProfBeginNamedEvent(0xff808080,"Stream_CombineTable_Resize");
-    uVar1 = param_1->memBegin;
-    uVar2 = param_1->memSize;
-    if (uVar2 < param_2) {
+    uVar1 = table->memBegin;
+    uVar2 = table->memSize;
+    if (uVar2 < newSize) {
       local_58[0] = 0;
       bVar3 = Mem_Paged_CommitSubPageMemory
-                        ((uchar *)(uVar2 + uVar1),(uchar *)(param_2 + uVar1),(StreamerMemLoan *)0x0,
+                        ((uchar *)(uVar2 + uVar1),(uchar *)(newSize + uVar1),(StreamerMemLoan *)0x0,
                          local_58,"StreamerCombineTables");
       if (!bVar3) {
                     /* WARNING: Subroutine does not return */
@@ -286,17 +286,17 @@ void __cdecl Stream_CombineTable_Resize(StreamCombineTable *param_1,ulong64 para
       }
     }
     else {
-      Mem_Paged_DecommitSubPageMemory(&local_48,(uchar *)(param_2 + uVar1),(uchar *)(uVar2 + uVar1))
+      Mem_Paged_DecommitSubPageMemory(&local_48,(uchar *)(newSize + uVar1),(uchar *)(uVar2 + uVar1))
       ;
       StreamerMemLoan::~StreamerMemLoan(&local_48);
     }
-    iVar4 = truncate_cast<int,unsigned___int64>(param_1->memSize);
-    iVar5 = truncate_cast<int,unsigned___int64>(param_2);
+    iVar4 = truncate_cast<int,unsigned___int64>(table->memSize);
+    iVar5 = truncate_cast<int,unsigned___int64>(newSize);
     LOCK();
     s_streamCombineTablesGlob.totalCommitSize =
          s_streamCombineTablesGlob.totalCommitSize + (iVar5 - iVar4);
     UNLOCK();
-    param_1->memSize = param_2;
+    table->memSize = newSize;
     Sys_ProfEndNamedEvent();
     return;
   }
@@ -334,16 +334,16 @@ void __cdecl Stream_CombineTable_Resize(StreamCombineTable *param_1,ulong64 para
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl SetActiveModel(XAssetHeader param_1,void *param_2)
+void __cdecl SetActiveModel(XAssetHeader header,void *data)
 
 {
   bool bVar1;
-  uint uVar2;
+  uint pos;
   
-  bVar1 = XModelHasMaterialsWithStreamedImages(param_1.model);
+  bVar1 = XModelHasMaterialsWithStreamedImages(header.model);
   if (bVar1) {
-    uVar2 = DB_GetXModelIndex(param_1.model);
-    bitarray_base<bitarray<24576>_>::setBit(param_2,uVar2);
+    pos = DB_GetXModelIndex(header.model);
+    bitarray_base<bitarray<24576>_>::setBit(data,pos);
   }
   return;
 }
@@ -478,19 +478,19 @@ void __cdecl ValidateModels(void)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl SetActiveMaterial(XAssetHeader param_1,void *param_2)
+void __cdecl SetActiveMaterial(XAssetHeader header,void *data)
 
 {
-  uint uVar1;
+  uint pos;
   
-  if (param_1.physicsLibrary == (PhysicsLibrary *)0x0) {
+  if (header.physicsLibrary == (PhysicsLibrary *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material_inline.h",0x3aa,
                        ASSERT_TYPE_ASSERT,"(material)","%s");
   }
-  if ((*(byte *)((longlong)&((param_1.physicsSFXEventAsset)->rules).rules + 2) >> 4 & 1) != 0) {
-    uVar1 = DB_GetMaterialIndex(param_1.material);
-    bitarray_base<bitarray<46080>_>::setBit(param_2,uVar1);
+  if ((*(byte *)((longlong)&((header.physicsSFXEventAsset)->rules).rules + 2) >> 4 & 1) != 0) {
+    pos = DB_GetMaterialIndex(header.material);
+    bitarray_base<bitarray<46080>_>::setBit(data,pos);
   }
   return;
 }
@@ -593,38 +593,38 @@ void __cdecl ValidateMaterials(void)
 // 141745BB0  TableBuildContext_Init  (stream/stream_combine_tables.cpp:253)
 
 void __cdecl
-TableBuildContext_Init(TableBuildContext *param_1,StreamCombineTable *param_2,uchar *param_3)
+TableBuildContext_Init(TableBuildContext *context,StreamCombineTable *table,uchar *scratchBuffer)
 
 {
   ulong64 uVar1;
   
-  if (param_3 == (uchar *)0x0) {
+  if (scratchBuffer == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_combine_tables.cpp",
                        0xfe,ASSERT_TYPE_ASSERT,"( scratchBuffer ) != ( nullptr )",
                        "%s != %s\n\t%p, %p");
   }
-  if (param_2->memBegin == 0) {
+  if (table->memBegin == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_combine_tables.cpp",
                        0xff,ASSERT_TYPE_ASSERT,"( table.memBegin ) != ( 0 )",
                        "%s != %s\n\t%llu, %llu");
   }
-  if (param_2->memEnd == 0) {
+  if (table->memEnd == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_combine_tables.cpp",
                        0x100,ASSERT_TYPE_ASSERT,"( table.memEnd ) != ( 0 )","%s != %s\n\t%llu, %llu"
                       );
   }
-  param_1->startWritePtr = param_3;
-  param_1->writePtr = param_3;
-  param_1->entryCount = 0;
-  param_1->oldTablePtr = param_2->memBegin;
-  uVar1 = param_2->memEnd;
-  param_1->writeHighWatermark = 0;
-  param_1->lastWritePtr = param_3;
-  param_1->validateIndex = 0;
-  param_1->oldTableEnd = uVar1;
+  context->startWritePtr = scratchBuffer;
+  context->writePtr = scratchBuffer;
+  context->entryCount = 0;
+  context->oldTablePtr = table->memBegin;
+  uVar1 = table->memEnd;
+  context->writeHighWatermark = 0;
+  context->lastWritePtr = scratchBuffer;
+  context->validateIndex = 0;
+  context->oldTableEnd = uVar1;
   return;
 }
 
@@ -632,17 +632,17 @@ TableBuildContext_Init(TableBuildContext *param_1,StreamCombineTable *param_2,uc
 // 141746280  setBit  (qcommon/bitarray.h:262)
 
 void __thiscall
-bitarray_base<bitarray<24576>_>::setBit(bitarray_base<bitarray<24576>_> *this,uint param_1)
+bitarray_base<bitarray<24576>_>::setBit(bitarray_base<bitarray<24576>_> *this,uint pos)
 
 {
-  if (0x5fff < param_1) {
+  if (0x5fff < pos) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x107,
                        ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )","%s < %s\n\t%u, %u")
     ;
   }
-  *(uint *)(this + (ulonglong)(param_1 >> 5) * 4) =
-       *(uint *)(this + (ulonglong)(param_1 >> 5) * 4) | 0x80000000U >> ((byte)param_1 & 0x1f);
+  *(uint *)(this + (ulonglong)(pos >> 5) * 4) =
+       *(uint *)(this + (ulonglong)(pos >> 5) * 4) | 0x80000000U >> ((byte)pos & 0x1f);
   return;
 }
 
@@ -650,17 +650,17 @@ bitarray_base<bitarray<24576>_>::setBit(bitarray_base<bitarray<24576>_> *this,ui
 // 141746330  setBit  (qcommon/bitarray.h:262)
 
 void __thiscall
-bitarray_base<bitarray<46080>_>::setBit(bitarray_base<bitarray<46080>_> *this,uint param_1)
+bitarray_base<bitarray<46080>_>::setBit(bitarray_base<bitarray<46080>_> *this,uint pos)
 
 {
-  if (0xb3ff < param_1) {
+  if (0xb3ff < pos) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x107,
                        ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )","%s < %s\n\t%u, %u")
     ;
   }
-  *(uint *)(this + (ulonglong)(param_1 >> 5) * 4) =
-       *(uint *)(this + (ulonglong)(param_1 >> 5) * 4) | 0x80000000U >> ((byte)param_1 & 0x1f);
+  *(uint *)(this + (ulonglong)(pos >> 5) * 4) =
+       *(uint *)(this + (ulonglong)(pos >> 5) * 4) | 0x80000000U >> ((byte)pos & 0x1f);
   return;
 }
 
@@ -669,7 +669,7 @@ bitarray_base<bitarray<46080>_>::setBit(bitarray_base<bitarray<46080>_> *this,ui
 
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl FinalizeRebuildOfCombineTable(TableBuildContext *param_1,StreamCombineTable *param_2)
+void __cdecl FinalizeRebuildOfCombineTable(TableBuildContext *context,StreamCombineTable *table)
 
 {
   ulonglong uVar1;
@@ -678,34 +678,34 @@ void __cdecl FinalizeRebuildOfCombineTable(TableBuildContext *param_1,StreamComb
   ulonglong _Size;
   ScopedCriticalSection local_20;
   
-  if (param_1->startWritePtr == (uchar *)0x0) {
+  if (context->startWritePtr == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_combine_tables.cpp",
                        0x137,ASSERT_TYPE_ASSERT,"( context.startWritePtr ) != ( nullptr )",
                        "%s != %s\n\t%p, %p");
   }
-  if (param_1->writePtr == (uchar *)0x0) {
+  if (context->writePtr == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_combine_tables.cpp",
                        0x138,ASSERT_TYPE_ASSERT,"( context.writePtr ) != ( nullptr )",
                        "%s != %s\n\t%p, %p");
   }
-  if (param_2->memBegin == 0) {
+  if (table->memBegin == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_combine_tables.cpp",
                        0x139,ASSERT_TYPE_ASSERT,"( table.memBegin ) != ( 0 )",
                        "%s != %s\n\t%llu, %llu");
   }
-  if (param_2->vaSize == 0) {
+  if (table->vaSize == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_combine_tables.cpp",
                        0x13a,ASSERT_TYPE_ASSERT,"( table.vaSize ) > ( 0 )","%s > %s\n\t%llu, %llu");
   }
   ScopedCriticalSection::ScopedCriticalSection
             (&local_20,CRITSECT_STREAM_COMBINE_TABLES,SCOPED_CRITSECT_NORMAL);
-  _Src = param_1->startWritePtr;
-  _Size = (longlong)param_1->writePtr - (longlong)_Src;
-  uVar1 = param_2->memSize;
+  _Src = context->startWritePtr;
+  _Size = (longlong)context->writePtr - (longlong)_Src;
+  uVar1 = table->memSize;
   if ((uVar1 < 0x20001) || (uVar1 - 0x20000 <= _Size)) {
     bVar2 = false;
   }
@@ -713,13 +713,13 @@ void __cdecl FinalizeRebuildOfCombineTable(TableBuildContext *param_1,StreamComb
     bVar2 = true;
   }
   if ((uVar1 < _Size) || (bVar2)) {
-    Stream_CombineTable_Resize(param_2,_Size + 0xffff & 0xffffffffffff0000);
-    _Src = param_1->startWritePtr;
+    Stream_CombineTable_Resize(table,_Size + 0xffff & 0xffffffffffff0000);
+    _Src = context->startWritePtr;
   }
-  memcpy((void *)param_2->memBegin,_Src,_Size);
-  param_2->memEnd = param_2->memBegin + _Size;
-  param_2->count = param_1->entryCount;
-  param_2->isStale = false;
+  memcpy((void *)table->memBegin,_Src,_Size);
+  table->memEnd = table->memBegin + _Size;
+  table->count = context->entryCount;
+  table->isStale = false;
   ScopedCriticalSection::~ScopedCriticalSection(&local_20);
   return;
 }
@@ -742,27 +742,27 @@ void __cdecl FinalizeRebuildOfCombineTable(TableBuildContext *param_1,StreamComb
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl AddModelToBufferCheckOnly(uint param_1)
+bool __cdecl AddModelToBufferCheckOnly(uint modelIndex)
 
 {
   XModel *pXVar1;
   uint uVar2;
   ulonglong uVar3;
   
-  if (0x5fff < param_1) {
+  if (0x5fff < modelIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                        ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                        "pos < impl()->getBitCount()\n\t%i, %i");
   }
-  if ((s_streamCombineTablesGlob.validModels.array[param_1 >> 5] &
-      0x80000000U >> ((byte)param_1 & 0x1f)) == 0) {
+  if ((s_streamCombineTablesGlob.validModels.array[modelIndex >> 5] &
+      0x80000000U >> ((byte)modelIndex & 0x1f)) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_combine_tables.cpp",
                        0x151,ASSERT_TYPE_ASSERT,
                        "(s_streamCombineTablesGlob.validModels.testBit( modelIndex ))","%s");
   }
-  pXVar1 = DB_GetXModelAtIndex(param_1);
+  pXVar1 = DB_GetXModelAtIndex(modelIndex);
   uVar3 = 0;
   if (pXVar1->numsurfs != 0) {
     do {
@@ -799,23 +799,23 @@ bool __cdecl AddModelToBufferCheckOnly(uint param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl AddModelToBuffer<1>(uchar **param_1,uint param_2)
+bool __cdecl AddModelToBuffer<1>(uchar **writePtr,uint modelIndex)
 
 {
-  Material *pMVar1;
-  undefined1 auVar2 [16];
-  bool bVar3;
-  ushort uVar4;
-  uint uVar5;
-  XModel *pXVar6;
-  ushort *puVar7;
-  ulonglong uVar8;
-  float *pfVar9;
-  ulonglong uVar10;
+  Material *material;
+  undefined1 auVar1 [16];
+  bool bVar2;
+  ushort uVar3;
+  uint uVar4;
+  XModel *pXVar5;
+  ushort *puVar6;
+  ulonglong uVar7;
+  float *pfVar8;
+  ulonglong uVar9;
+  short *psVar10;
   short *psVar11;
-  short *psVar12;
-  undefined1 auVar13 [64];
-  float fVar14;
+  undefined1 auVar12 [64];
+  float fVar13;
   undefined1 auStackY_1088 [32];
   undefined1 local_1018 [4];
   float local_1014 [999];
@@ -823,124 +823,124 @@ bool __cdecl AddModelToBuffer<1>(uchar **param_1,uint param_2)
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_1088;
-  uVar8 = 0;
-  if (*param_1 == (uchar *)0x0) {
+  uVar7 = 0;
+  if (*writePtr == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_combine_tables.cpp",
                        0x169,ASSERT_TYPE_ASSERT,"( writePtr ) != ( nullptr )","%s != %s\n\t%p, %p");
   }
-  if (0x5fff < param_2) {
+  if (0x5fff < modelIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                        ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                        "pos < impl()->getBitCount()\n\t%i, %i");
   }
-  if ((s_streamCombineTablesGlob.validModels.array[param_2 >> 5] &
-      0x80000000U >> ((byte)param_2 & 0x1f)) == 0) {
+  if ((s_streamCombineTablesGlob.validModels.array[modelIndex >> 5] &
+      0x80000000U >> ((byte)modelIndex & 0x1f)) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_combine_tables.cpp",
                        0x16a,ASSERT_TYPE_ASSERT,
                        "(s_streamCombineTablesGlob.validModels.testBit( modelIndex ))","%s");
   }
-  pXVar6 = DB_GetXModelAtIndex(param_2);
+  pXVar5 = DB_GetXModelAtIndex(modelIndex);
   local_78 = 0;
-  if (pXVar6->numsurfs != 0) {
-    fVar14 = 0.0;
-    uVar10 = uVar8;
+  if (pXVar5->numsurfs != 0) {
+    fVar13 = 0.0;
+    uVar9 = uVar7;
     do {
-      pMVar1 = pXVar6->materialHandles[uVar10];
-      auVar13 = ZEXT464((uint)pXVar6->himipRadiusInvSq[uVar10]);
-      if (((pMVar1 != (Material *)0x0) && (pXVar6->himipRadiusInvSq[uVar10] != fVar14)) &&
-         ((*(byte *)&pMVar1->field7_0x1a >> 4 & 1) != 0)) {
-        uVar5 = DB_GetMaterialIndex(pMVar1);
-        uVar4 = truncate_cast<unsigned_short,unsigned_int>(uVar5);
-        for (puVar7 = (ushort *)local_1018;
-            (puVar7 != (ushort *)(local_1018 + uVar8 * 8) && (*puVar7 != uVar4));
-            puVar7 = puVar7 + 4) {
+      material = pXVar5->materialHandles[uVar9];
+      auVar12 = ZEXT464((uint)pXVar5->himipRadiusInvSq[uVar9]);
+      if (((material != (Material *)0x0) && (pXVar5->himipRadiusInvSq[uVar9] != fVar13)) &&
+         ((*(byte *)&material->field7_0x1a >> 4 & 1) != 0)) {
+        uVar4 = DB_GetMaterialIndex(material);
+        uVar3 = truncate_cast<unsigned_short,unsigned_int>(uVar4);
+        for (puVar6 = (ushort *)local_1018;
+            (puVar6 != (ushort *)(local_1018 + uVar7 * 8) && (*puVar6 != uVar3));
+            puVar6 = puVar6 + 4) {
         }
-        if (puVar7 == (ushort *)(local_1018 + uVar8 * 8)) {
-          if (500 < uVar8) {
+        if (puVar6 == (ushort *)(local_1018 + uVar7 * 8)) {
+          if (500 < uVar7) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_combine_tables.cpp"
                                ,0x182,ASSERT_TYPE_ASSERT,
                                "( materialList.size() ) <= ( materialList.capacity() )",
                                "%s <= %s\n\t%zu, %zu");
           }
-          if (499 < uVar8) {
+          if (499 < uVar7) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",
                                0xab,ASSERT_TYPE_ASSERT,"( size() < max_size() )","%s");
           }
-          *(ushort *)(local_1018 + uVar8 * 8) = uVar4;
-          local_1014[uVar8 * 2] = auVar13._0_4_;
+          *(ushort *)(local_1018 + uVar7 * 8) = uVar3;
+          local_1014[uVar7 * 2] = auVar12._0_4_;
           local_78 = local_78 + 1;
-          uVar8 = local_78;
+          uVar7 = local_78;
         }
         else {
-          auVar2 = vminss_avx(ZEXT416(*(uint *)(puVar7 + 2)),auVar13._0_16_);
-          *(int *)(puVar7 + 2) = auVar2._0_4_;
-          uVar8 = local_78;
+          auVar1 = vminss_avx(ZEXT416(*(uint *)(puVar6 + 2)),auVar12._0_16_);
+          *(int *)(puVar6 + 2) = auVar1._0_4_;
+          uVar7 = local_78;
         }
       }
-      uVar5 = (int)uVar10 + 1;
-      uVar10 = (ulonglong)uVar5;
-    } while (uVar5 < pXVar6->numsurfs);
-    if (uVar8 != 0) {
-      uVar10 = uVar8 + 1 & 0xfffffffffffffffe;
-      if (*(ushort *)*param_1 != param_2) {
+      uVar4 = (int)uVar9 + 1;
+      uVar9 = (ulonglong)uVar4;
+    } while (uVar4 < pXVar5->numsurfs);
+    if (uVar7 != 0) {
+      uVar9 = uVar7 + 1 & 0xfffffffffffffffe;
+      if (*(ushort *)*writePtr != modelIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_combine_tables.cpp"
                            ,0x193,ASSERT_TYPE_ASSERT,"(listHeader->modelIndex == modelIndex)","%s");
       }
-      if (*(ushort *)((longlong)*param_1 + 2) != uVar8) {
+      if (*(ushort *)((longlong)*writePtr + 2) != uVar7) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_combine_tables.cpp"
                            ,0x194,ASSERT_TYPE_ASSERT,
                            "(listHeader->materialCount == materialList.size())","%s");
       }
-      psVar12 = (short *)(*param_1 + 4);
-      pfVar9 = (float *)(psVar12 + uVar10);
-      *param_1 = (uchar *)(pfVar9 + uVar10);
-      for (psVar11 = (short *)local_1018; psVar11 != (short *)(local_1018 + uVar8 * 8);
-          psVar11 = psVar11 + 4) {
-        if (*psVar12 != *psVar11) {
+      psVar11 = (short *)(*writePtr + 4);
+      pfVar8 = (float *)(psVar11 + uVar9);
+      *writePtr = (uchar *)(pfVar8 + uVar9);
+      for (psVar10 = (short *)local_1018; psVar10 != (short *)(local_1018 + uVar7 * 8);
+          psVar10 = psVar10 + 4) {
+        if (*psVar11 != *psVar10) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_combine_tables.cpp"
                              ,0x1a7,ASSERT_TYPE_ASSERT,"(*materialIndexPtr == element.first)","%s");
         }
-        psVar12 = psVar12 + 1;
-        if (*(float *)(psVar11 + 2) != *pfVar9) {
+        psVar11 = psVar11 + 1;
+        if (*(float *)(psVar10 + 2) != *pfVar8) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_combine_tables.cpp"
                              ,0x1a9,ASSERT_TYPE_ASSERT,"(*himipRadiusInvSqPtr == element.second)",
                              "%s");
         }
-        pfVar9 = pfVar9 + 1;
+        pfVar8 = pfVar8 + 1;
       }
-      bVar3 = AddModelToBufferCheckOnly(param_2);
-      if (!bVar3) {
+      bVar2 = AddModelToBufferCheckOnly(modelIndex);
+      if (!bVar2) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_combine_tables.cpp"
                            ,0x1c0,ASSERT_TYPE_ASSERT,
                            "( ( AddModelToBufferCheckOnly( modelIndex ) ) )","( modelIndex ) = %i");
       }
-      bVar3 = true;
+      bVar2 = true;
       goto LAB_141740838;
     }
   }
-  bVar3 = AddModelToBufferCheckOnly(param_2);
-  if (bVar3) {
+  bVar2 = AddModelToBufferCheckOnly(modelIndex);
+  if (bVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_combine_tables.cpp",
                        0x1c4,ASSERT_TYPE_ASSERT,"( ( !AddModelToBufferCheckOnly( modelIndex ) ) )",
                        "( modelIndex ) = %i");
   }
-  bVar3 = false;
+  bVar2 = false;
 LAB_141740838:
   ntl::fixed_vector<std::pair<unsigned_short,float>,500,0>::
   ~fixed_vector<std::pair<unsigned_short,float>,500,0>
             ((fixed_vector<std::pair<unsigned_short,float>,500,0> *)local_1018);
-  return bVar3;
+  return bVar2;
 }
 
 
@@ -964,185 +964,185 @@ LAB_141740838:
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl AddModelToBuffer<0>(uchar **param_1,uint param_2)
+bool __cdecl AddModelToBuffer<0>(uchar **writePtr,uint modelIndex)
 
 {
-  Material *pMVar1;
-  ushort *puVar2;
-  undefined1 auVar3 [16];
+  Material *material;
+  ushort *puVar1;
+  undefined1 auVar2 [16];
+  undefined1 uVar3;
   undefined1 uVar4;
   undefined1 uVar5;
-  undefined1 uVar6;
-  bool bVar7;
-  ushort uVar8;
-  uint uVar9;
-  XModel *pXVar10;
-  fixed_vector<std::pair<unsigned_short,float>,500,0> *pfVar11;
-  uchar *puVar12;
-  ulonglong uVar13;
-  ulonglong uVar14;
-  uchar *puVar15;
-  undefined1 auVar16 [64];
-  float fVar17;
+  bool bVar6;
+  ushort uVar7;
+  uint uVar8;
+  XModel *pXVar9;
+  fixed_vector<std::pair<unsigned_short,float>,500,0> *pfVar10;
+  uchar *puVar11;
+  ulonglong inValue;
+  ulonglong uVar12;
+  uchar *puVar13;
+  undefined1 auVar14 [64];
+  float fVar15;
   undefined1 auStackY_1088 [32];
   fixed_vector<std::pair<unsigned_short,float>,500,0> local_1018;
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_1088;
-  uVar13 = 0;
-  if (*param_1 == (uchar *)0x0) {
+  inValue = 0;
+  if (*writePtr == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_combine_tables.cpp",
                        0x169,ASSERT_TYPE_ASSERT,"( writePtr ) != ( nullptr )","%s != %s\n\t%p, %p");
   }
-  if (0x5fff < param_2) {
+  if (0x5fff < modelIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                        ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                        "pos < impl()->getBitCount()\n\t%i, %i");
   }
-  if ((s_streamCombineTablesGlob.validModels.array[param_2 >> 5] &
-      0x80000000U >> ((byte)param_2 & 0x1f)) == 0) {
+  if ((s_streamCombineTablesGlob.validModels.array[modelIndex >> 5] &
+      0x80000000U >> ((byte)modelIndex & 0x1f)) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_combine_tables.cpp",
                        0x16a,ASSERT_TYPE_ASSERT,
                        "(s_streamCombineTablesGlob.validModels.testBit( modelIndex ))","%s");
   }
-  pXVar10 = DB_GetXModelAtIndex(param_2);
+  pXVar9 = DB_GetXModelAtIndex(modelIndex);
   local_1018._4000_8_ = 0;
-  if (pXVar10->numsurfs != 0) {
-    fVar17 = 0.0;
-    uVar14 = uVar13;
+  if (pXVar9->numsurfs != 0) {
+    fVar15 = 0.0;
+    uVar12 = inValue;
     do {
-      pMVar1 = pXVar10->materialHandles[uVar14];
-      auVar16 = ZEXT464((uint)pXVar10->himipRadiusInvSq[uVar14]);
-      if (((pMVar1 != (Material *)0x0) && (pXVar10->himipRadiusInvSq[uVar14] != fVar17)) &&
-         ((*(byte *)&pMVar1->field7_0x1a >> 4 & 1) != 0)) {
-        uVar9 = DB_GetMaterialIndex(pMVar1);
-        uVar8 = truncate_cast<unsigned_short,unsigned_int>(uVar9);
-        for (pfVar11 = &local_1018;
-            (pfVar11 !=
+      material = pXVar9->materialHandles[uVar12];
+      auVar14 = ZEXT464((uint)pXVar9->himipRadiusInvSq[uVar12]);
+      if (((material != (Material *)0x0) && (pXVar9->himipRadiusInvSq[uVar12] != fVar15)) &&
+         ((*(byte *)&material->field7_0x1a >> 4 & 1) != 0)) {
+        uVar8 = DB_GetMaterialIndex(material);
+        uVar7 = truncate_cast<unsigned_short,unsigned_int>(uVar8);
+        for (pfVar10 = &local_1018;
+            (pfVar10 !=
              (fixed_vector<std::pair<unsigned_short,float>,500,0> *)
-             (&local_1018.field_0x0 + uVar13 * 8) && (*(ushort *)pfVar11 != uVar8));
-            pfVar11 = (fixed_vector<std::pair<unsigned_short,float>,500,0> *)&pfVar11->field_0x8) {
+             (&local_1018.field_0x0 + inValue * 8) && (*(ushort *)pfVar10 != uVar7));
+            pfVar10 = (fixed_vector<std::pair<unsigned_short,float>,500,0> *)&pfVar10->field_0x8) {
         }
-        if (pfVar11 ==
+        if (pfVar10 ==
             (fixed_vector<std::pair<unsigned_short,float>,500,0> *)
-            (&local_1018.field_0x0 + uVar13 * 8)) {
-          if (500 < uVar13) {
+            (&local_1018.field_0x0 + inValue * 8)) {
+          if (500 < inValue) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_combine_tables.cpp"
                                ,0x182,ASSERT_TYPE_ASSERT,
                                "( materialList.size() ) <= ( materialList.capacity() )",
                                "%s <= %s\n\t%zu, %zu");
           }
-          if (499 < uVar13) {
+          if (499 < inValue) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",
                                0xab,ASSERT_TYPE_ASSERT,"( size() < max_size() )","%s");
           }
-          *(ushort *)(&local_1018.field_0x0 + uVar13 * 8) = uVar8;
-          *(int *)(&local_1018.field_0x4 + uVar13 * 8) = auVar16._0_4_;
+          *(ushort *)(&local_1018.field_0x0 + inValue * 8) = uVar7;
+          *(int *)(&local_1018.field_0x4 + inValue * 8) = auVar14._0_4_;
           local_1018._4000_8_ = local_1018._4000_8_ + 1;
-          uVar13 = local_1018._4000_8_;
+          inValue = local_1018._4000_8_;
         }
         else {
-          auVar3 = vminss_avx(ZEXT416(*(uint *)&pfVar11->field_0x4),auVar16._0_16_);
-          *(int *)&pfVar11->field_0x4 = auVar3._0_4_;
-          uVar13 = local_1018._4000_8_;
+          auVar2 = vminss_avx(ZEXT416(*(uint *)&pfVar10->field_0x4),auVar14._0_16_);
+          *(int *)&pfVar10->field_0x4 = auVar2._0_4_;
+          inValue = local_1018._4000_8_;
         }
       }
-      uVar9 = (int)uVar14 + 1;
-      uVar14 = (ulonglong)uVar9;
-    } while (uVar9 < pXVar10->numsurfs);
-    if (uVar13 != 0) {
-      uVar14 = uVar13 + 1 & 0xfffffffffffffffe;
-      puVar2 = (ushort *)*param_1;
-      uVar8 = truncate_cast<unsigned_short,unsigned_int>(param_2);
-      *puVar2 = uVar8;
-      truncate_store<unsigned_short,unsigned___int64>(puVar2 + 1,uVar13);
-      puVar12 = *param_1 + 4;
-      puVar15 = puVar12 + uVar14 * 2;
-      *param_1 = puVar15 + uVar14 * 4;
-      for (pfVar11 = &local_1018;
-          pfVar11 !=
+      uVar8 = (int)uVar12 + 1;
+      uVar12 = (ulonglong)uVar8;
+    } while (uVar8 < pXVar9->numsurfs);
+    if (inValue != 0) {
+      uVar12 = inValue + 1 & 0xfffffffffffffffe;
+      puVar1 = (ushort *)*writePtr;
+      uVar7 = truncate_cast<unsigned_short,unsigned_int>(modelIndex);
+      *puVar1 = uVar7;
+      truncate_store<unsigned_short,unsigned___int64>(puVar1 + 1,inValue);
+      puVar11 = *writePtr + 4;
+      puVar13 = puVar11 + uVar12 * 2;
+      *writePtr = puVar13 + uVar12 * 4;
+      for (pfVar10 = &local_1018;
+          pfVar10 !=
           (fixed_vector<std::pair<unsigned_short,float>,500,0> *)
-          (&local_1018.field_0x0 + uVar13 * 8);
-          pfVar11 = (fixed_vector<std::pair<unsigned_short,float>,500,0> *)&pfVar11->field_0x8) {
-        uVar4 = pfVar11->field_0x1;
-        puVar12[0] = pfVar11->field_0x0;
-        puVar12[1] = uVar4;
-        puVar12 = puVar12 + 2;
-        uVar4 = pfVar11->field_0x5;
-        uVar5 = pfVar11->field_0x6;
-        uVar6 = pfVar11->field_0x7;
-        puVar15[0] = pfVar11->field_0x4;
-        puVar15[1] = uVar4;
-        puVar15[2] = uVar5;
-        puVar15[3] = uVar6;
-        puVar15 = puVar15 + 4;
+          (&local_1018.field_0x0 + inValue * 8);
+          pfVar10 = (fixed_vector<std::pair<unsigned_short,float>,500,0> *)&pfVar10->field_0x8) {
+        uVar3 = pfVar10->field_0x1;
+        puVar11[0] = pfVar10->field_0x0;
+        puVar11[1] = uVar3;
+        puVar11 = puVar11 + 2;
+        uVar3 = pfVar10->field_0x5;
+        uVar4 = pfVar10->field_0x6;
+        uVar5 = pfVar10->field_0x7;
+        puVar13[0] = pfVar10->field_0x4;
+        puVar13[1] = uVar3;
+        puVar13[2] = uVar4;
+        puVar13[3] = uVar5;
+        puVar13 = puVar13 + 4;
       }
-      if ((uVar13 & 1) != 0) {
-        puVar12[0] = '\0';
-        puVar12[1] = '\0';
-        puVar15[0] = '\0';
-        puVar15[1] = '\0';
-        puVar15[2] = '\0';
-        puVar15[3] = '\0';
+      if ((inValue & 1) != 0) {
+        puVar11[0] = '\0';
+        puVar11[1] = '\0';
+        puVar13[0] = '\0';
+        puVar13[1] = '\0';
+        puVar13[2] = '\0';
+        puVar13[3] = '\0';
       }
-      bVar7 = AddModelToBufferCheckOnly(param_2);
-      if (!bVar7) {
+      bVar6 = AddModelToBufferCheckOnly(modelIndex);
+      if (!bVar6) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_combine_tables.cpp"
                            ,0x1c0,ASSERT_TYPE_ASSERT,
                            "( ( AddModelToBufferCheckOnly( modelIndex ) ) )","( modelIndex ) = %i");
       }
-      bVar7 = true;
+      bVar6 = true;
       goto LAB_141740d86;
     }
   }
-  bVar7 = AddModelToBufferCheckOnly(param_2);
-  if (bVar7) {
+  bVar6 = AddModelToBufferCheckOnly(modelIndex);
+  if (bVar6) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_combine_tables.cpp",
                        0x1c4,ASSERT_TYPE_ASSERT,"( ( !AddModelToBufferCheckOnly( modelIndex ) ) )",
                        "( modelIndex ) = %i");
   }
-  bVar7 = false;
+  bVar6 = false;
 LAB_141740d86:
   ntl::fixed_vector<std::pair<unsigned_short,float>,500,0>::
   ~fixed_vector<std::pair<unsigned_short,float>,500,0>(&local_1018);
-  return bVar7;
+  return bVar6;
 }
 
 
 // 141740ED0  truncate_store<unsigned_short,unsigned___int64>  (<external>/workspace/iw8/shared/codware/core/core_assert.h:404)
 
-void __cdecl truncate_store<unsigned_short,unsigned___int64>(ushort *param_1,ulong64 param_2)
+void __cdecl truncate_store<unsigned_short,unsigned___int64>(ushort *outValue,ulong64 inValue)
 
 {
-  if (0xffff < param_2) {
+  if (0xffff < inValue) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                        ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
   }
-  *param_1 = (ushort)param_2;
+  *outValue = (ushort)inValue;
   return;
 }
 
 
 // 141743570  ModelMaterialTable_ValidateEmptyGap  (stream/stream_combine_tables.cpp:459)
 
-void __cdecl ModelMaterialTable_ValidateEmptyGap(TableBuildContext *param_1,uint param_2)
+void __cdecl ModelMaterialTable_ValidateEmptyGap(TableBuildContext *context,uint untilModelIndex)
 
 {
   uint uVar1;
   bool bVar2;
   uint uVar3;
   
-  uVar3 = param_1->validateIndex;
-  if (param_2 <= uVar3) {
-    param_1->validateIndex = uVar3 + 1;
+  uVar3 = context->validateIndex;
+  if (untilModelIndex <= uVar3) {
+    context->validateIndex = uVar3 + 1;
     return;
   }
   while( true ) {
@@ -1154,12 +1154,12 @@ void __cdecl ModelMaterialTable_ValidateEmptyGap(TableBuildContext *param_1,uint
     }
     if (((s_streamCombineTablesGlob.validModels.array[uVar3 >> 5] &
          0x80000000U >> ((byte)uVar3 & 0x1f)) != 0) &&
-       (bVar2 = AddModelToBufferCheckOnly(param_1->validateIndex), bVar2)) break;
-    uVar1 = param_1->validateIndex;
+       (bVar2 = AddModelToBufferCheckOnly(context->validateIndex), bVar2)) break;
+    uVar1 = context->validateIndex;
     uVar3 = uVar1 + 1;
-    param_1->validateIndex = uVar3;
-    if (param_2 <= uVar3) {
-      param_1->validateIndex = uVar1 + 2;
+    context->validateIndex = uVar3;
+    if (untilModelIndex <= uVar3) {
+      context->validateIndex = uVar1 + 2;
       return;
     }
   }
@@ -1174,7 +1174,8 @@ void __cdecl ModelMaterialTable_ValidateEmptyGap(TableBuildContext *param_1,uint
 // 141743130  ModelMaterialTable_CopyFromOldTableUnchangedEntries  (stream/stream_combine_tables.cpp:478)
 
 void __cdecl
-ModelMaterialTable_CopyFromOldTableUnchangedEntries(TableBuildContext *param_1,uint param_2)
+ModelMaterialTable_CopyFromOldTableUnchangedEntries
+          (TableBuildContext *context,uint untilModelIndexToSkip)
 
 {
   ushort uVar1;
@@ -1187,20 +1188,20 @@ ModelMaterialTable_CopyFromOldTableUnchangedEntries(TableBuildContext *param_1,u
   int iVar5;
   ushort *local_res8;
   
-  if (param_1->oldTableEnd < param_1->oldTablePtr) {
+  if (context->oldTableEnd < context->oldTablePtr) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_combine_tables.cpp",
                        0x1df,ASSERT_TYPE_ASSERT,"( context.oldTablePtr ) <= ( context.oldTableEnd )"
                        ,"%s <= %s\n\t%lli, %lli");
   }
-  _Src = (ushort *)param_1->oldTablePtr;
+  _Src = (ushort *)context->oldTablePtr;
   iVar5 = 0;
-  puVar3 = (ushort *)param_1->oldTableEnd;
+  puVar3 = (ushort *)context->oldTableEnd;
   puVar4 = _Src;
   if (_Src < puVar3) {
     do {
       uVar1 = *puVar4;
-      if (param_2 <= uVar1) break;
+      if (untilModelIndexToSkip <= uVar1) break;
       if (0x5fff < uVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
@@ -1230,7 +1231,7 @@ ModelMaterialTable_CopyFromOldTableUnchangedEntries(TableBuildContext *param_1,u
                            "( ( !s_streamCombineTablesGlob.modifiedModels.testBit( modelMaterialList->modelIndex ) ) )"
                            ,"( modelMaterialList->modelIndex ) = %i");
       }
-      ModelMaterialTable_ValidateEmptyGap(param_1,(uint)*puVar4);
+      ModelMaterialTable_ValidateEmptyGap(context,(uint)*puVar4);
       local_res8 = puVar4;
       bVar2 = AddModelToBuffer<1>((uchar **)&local_res8,(uint)*puVar4);
       if (!bVar2) {
@@ -1242,7 +1243,7 @@ ModelMaterialTable_CopyFromOldTableUnchangedEntries(TableBuildContext *param_1,u
       }
       iVar5 = iVar5 + 1;
       puVar4 = puVar4 + (ulonglong)((ushort)(puVar4[1] + 1) & 0xfffe) * 3 + 2;
-      puVar3 = (ushort *)param_1->oldTableEnd;
+      puVar3 = (ushort *)context->oldTableEnd;
     } while (puVar4 < puVar3);
   }
   if (puVar3 < puVar4) {
@@ -1251,27 +1252,27 @@ ModelMaterialTable_CopyFromOldTableUnchangedEntries(TableBuildContext *param_1,u
                        0x1fa,ASSERT_TYPE_ASSERT,"( ptr ) <= ( context.oldTableEnd )",
                        "%s <= %s\n\t%i, %i");
   }
-  ModelMaterialTable_ValidateEmptyGap(param_1,param_2);
-  _Dst = param_1->writePtr;
+  ModelMaterialTable_ValidateEmptyGap(context,untilModelIndexToSkip);
+  _Dst = context->writePtr;
   _Size = (longlong)puVar4 - (longlong)_Src;
-  if (0xdfc00 < (longlong)(_Dst + (_Size - (longlong)param_1->startWritePtr))) {
+  if (0xdfc00 < (longlong)(_Dst + (_Size - (longlong)context->startWritePtr))) {
     Mem_Error_CannotAlloc_Dev
               (STREAMER,"ModelMaterialTable_CopyFromOldTableUnchangedEntries",
                "c:\\workspace\\iw8\\code_source\\src\\stream\\stream_combine_tables.cpp",0x204,
                "Out of scratch memory in ModelMaterialTable_CopyFromOldTableUnchangedEntries");
-    _Dst = param_1->writePtr;
+    _Dst = context->writePtr;
   }
   memcpy(_Dst,_Src,_Size);
-  param_1->writePtr = param_1->writePtr + _Size;
-  param_1->entryCount = param_1->entryCount + iVar5;
-  if ((puVar4 < (ushort *)param_1->oldTableEnd) && (*puVar4 == param_2)) {
+  context->writePtr = context->writePtr + _Size;
+  context->entryCount = context->entryCount + iVar5;
+  if ((puVar4 < (ushort *)context->oldTableEnd) && (*puVar4 == untilModelIndexToSkip)) {
     uVar1 = puVar4[1];
-    param_1->lastWritePtr = param_1->writePtr;
-    param_1->oldTablePtr = (ulong64)(puVar4 + (ulonglong)((ushort)(uVar1 + 1) & 0xfffe) * 3 + 2);
+    context->lastWritePtr = context->writePtr;
+    context->oldTablePtr = (ulong64)(puVar4 + (ulonglong)((ushort)(uVar1 + 1) & 0xfffe) * 3 + 2);
     return;
   }
-  param_1->oldTablePtr = (ulong64)puVar4;
-  param_1->lastWritePtr = param_1->writePtr;
+  context->oldTablePtr = (ulong64)puVar4;
+  context->lastWritePtr = context->writePtr;
   return;
 }
 
@@ -1279,7 +1280,7 @@ ModelMaterialTable_CopyFromOldTableUnchangedEntries(TableBuildContext *param_1,u
 // 141741E80  BuildModelMaterialTable  (stream/stream_combine_tables.cpp:537)
 // global s_streamCombineTablesGlob 147f18a30 HighGlobal uint (4)
 
-void __cdecl BuildModelMaterialTable(StreamCombineTable *param_1,uchar *param_2)
+void __cdecl BuildModelMaterialTable(StreamCombineTable *modelMaterialTable,uchar *scratchBuffer)
 
 {
   bool bVar1;
@@ -1292,7 +1293,7 @@ void __cdecl BuildModelMaterialTable(StreamCombineTable *param_1,uchar *param_2)
   ulonglong uVar5;
   
   uVar5 = 0;
-  if (param_2 == (uchar *)0x0) {
+  if (scratchBuffer == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_combine_tables.cpp",
                        0x21a,ASSERT_TYPE_ASSERT,"( scratchBuffer ) != ( nullptr )",
@@ -1300,7 +1301,7 @@ void __cdecl BuildModelMaterialTable(StreamCombineTable *param_1,uchar *param_2)
   }
   Sys_ProfBeginNamedEvent(0xff808080,"BuildModelMaterialTable");
   ValidateModels();
-  TableBuildContext_Init(&local_78,param_1,param_2);
+  TableBuildContext_Init(&local_78,modelMaterialTable,scratchBuffer);
   uVar4 = s_streamCombineTablesGlob.validModels.array[0];
   uVar6 = local_78.writeHighWatermark;
   while( true ) {
@@ -1316,7 +1317,7 @@ void __cdecl BuildModelMaterialTable(StreamCombineTable *param_1,uchar *param_2)
           Com_PrintError(0x23,"Stream Combine: Largest Write: \'%d\'. EXCEEDED SAFETY THRESHOLD!!\n"
                         );
         }
-        FinalizeRebuildOfCombineTable(&local_78,param_1);
+        FinalizeRebuildOfCombineTable(&local_78,modelMaterialTable);
         lVar3 = 0x30;
         pbVar2 = &s_streamCombineTablesGlob.modifiedModels;
         do {
@@ -1390,7 +1391,8 @@ void __cdecl BuildModelMaterialTable(StreamCombineTable *param_1,uchar *param_2)
 // global s_streamCombineTablesGlob 147f19630 HighGlobal uint (4)
 // global DCONST_DVARBOOL_db_comprehensiveSanityChecks 14bcfe168 HighGlobal dvar_t * (8)
 
-void __cdecl BuildModelMaterialTableIncremental(StreamCombineTable *param_1,uchar *param_2)
+void __cdecl
+BuildModelMaterialTableIncremental(StreamCombineTable *modelMaterialTable,uchar *scratchBuffer)
 
 {
   void *_Buf1;
@@ -1407,7 +1409,7 @@ void __cdecl BuildModelMaterialTableIncremental(StreamCombineTable *param_1,ucha
   ulonglong uVar6;
   
   uVar6 = 0;
-  if (param_2 == (uchar *)0x0) {
+  if (scratchBuffer == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_combine_tables.cpp",
                        0x23f,ASSERT_TYPE_ASSERT,"( scratchBuffer ) != ( nullptr )",
@@ -1415,7 +1417,7 @@ void __cdecl BuildModelMaterialTableIncremental(StreamCombineTable *param_1,ucha
   }
   Sys_ProfBeginNamedEvent(0xff808080,"BuildModelMaterialTableIncremental");
   ValidateModels();
-  TableBuildContext_Init(&local_78,param_1,param_2);
+  TableBuildContext_Init(&local_78,modelMaterialTable,scratchBuffer);
   uVar5 = s_streamCombineTablesGlob.modifiedModels.array[0];
   while( true ) {
     while (uVar5 == 0) {
@@ -1432,7 +1434,7 @@ void __cdecl BuildModelMaterialTableIncremental(StreamCombineTable *param_1,ucha
           Com_PrintError(0x23,"Stream Combine: Largest Write: \'%d\'. EXCEEDED SAFETY THRESHOLD!!\n"
                         );
         }
-        FinalizeRebuildOfCombineTable(&local_78,param_1);
+        FinalizeRebuildOfCombineTable(&local_78,modelMaterialTable);
         lVar4 = 0x30;
         pbVar3 = &s_streamCombineTablesGlob.modifiedModels;
         do {
@@ -1459,15 +1461,15 @@ void __cdecl BuildModelMaterialTableIncremental(StreamCombineTable *param_1,ucha
                           (DCONST_DVARBOOL_db_comprehensiveSanityChecks,
                            "db_comprehensiveSanityChecks");
         if (bVar1) {
-          BuildModelMaterialTable(param_1,s_validationScratchBuffer);
-          if (param_1->count != local_78.entryCount) {
+          BuildModelMaterialTable(modelMaterialTable,s_validationScratchBuffer);
+          if (modelMaterialTable->count != local_78.entryCount) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_combine_tables.cpp"
                                ,0x266,ASSERT_TYPE_ASSERT,
                                "( modelMaterialTable.count ) == ( context.entryCount )",
                                "%s == %s\n\t%i, %i");
           }
-          if (param_1->memEnd - param_1->memBegin !=
+          if (modelMaterialTable->memEnd - modelMaterialTable->memBegin !=
               CONCAT44(local_78.writePtr._4_4_,(int)local_78.writePtr) - (longlong)_Buf2) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_combine_tables.cpp"
@@ -1476,7 +1478,7 @@ void __cdecl BuildModelMaterialTableIncremental(StreamCombineTable *param_1,ucha
                                ,"%s == %s\n\t%i, %i");
           }
           _Size = CONCAT44(local_78.writePtr._4_4_,(int)local_78.writePtr) - (longlong)_Buf2;
-          _Buf1 = (void *)param_1->memBegin;
+          _Buf1 = (void *)modelMaterialTable->memBegin;
           iVar2 = memcmp(_Buf1,_Buf2,_Size);
           if (iVar2 != 0) {
             memcmp(_Buf1,_Buf2,_Size);
@@ -1551,7 +1553,7 @@ void __cdecl BuildModelMaterialTableIncremental(StreamCombineTable *param_1,ucha
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-bool __cdecl AddMaterialToBufferCheckOnly(uint param_1)
+bool __cdecl AddMaterialToBufferCheckOnly(uint materialIndex)
 
 {
   byte bVar1;
@@ -1559,20 +1561,20 @@ bool __cdecl AddMaterialToBufferCheckOnly(uint param_1)
   byte bVar3;
   ulonglong uVar4;
   
-  if (0xb3ff < param_1) {
+  if (0xb3ff < materialIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                        ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                        "pos < impl()->getBitCount()\n\t%i, %i");
   }
-  if ((s_streamCombineTablesGlob.validMaterials.array[param_1 >> 5] &
-      0x80000000U >> ((byte)param_1 & 0x1f)) == 0) {
+  if ((s_streamCombineTablesGlob.validMaterials.array[materialIndex >> 5] &
+      0x80000000U >> ((byte)materialIndex & 0x1f)) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_combine_tables.cpp",
                        0x271,ASSERT_TYPE_ASSERT,
                        "(s_streamCombineTablesGlob.validMaterials.testBit( materialIndex ))","%s");
   }
-  pMVar2 = DB_GetMaterialAtIndex(param_1);
+  pMVar2 = DB_GetMaterialAtIndex(materialIndex);
   bVar1 = pMVar2->textureCount;
   if ((bVar1 != 0) && (uVar4 = 0, bVar1 != 0)) {
     do {
@@ -1597,143 +1599,143 @@ bool __cdecl AddMaterialToBufferCheckOnly(uint param_1)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-bool __cdecl AddMaterialToBuffer<1>(uchar **param_1,uint param_2)
+bool __cdecl AddMaterialToBuffer<1>(uchar **writePtr,uint materialIndex)
 
 {
-  GfxImage *pGVar1;
-  bool bVar2;
-  uint uVar3;
-  Material *pMVar4;
-  int iVar5;
-  uint uVar6;
+  GfxImage *image;
+  bool bVar1;
+  uint uVar2;
+  Material *pMVar3;
+  int line;
+  uint uVar4;
+  uint *puVar5;
+  byte bVar6;
   uint *puVar7;
-  byte bVar8;
-  uint *puVar9;
-  ulonglong uVar10;
-  uint uVar11;
-  ulonglong uVar12;
+  ulonglong uVar8;
+  uint minArea;
+  ulonglong uVar9;
   undefined1 auStackY_8a8 [32];
   uint local_848 [512];
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_8a8;
-  if (*param_1 == (uchar *)0x0) {
+  if (*writePtr == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_combine_tables.cpp",
                        0x28d,ASSERT_TYPE_ASSERT,"( writePtr ) != ( nullptr )","%s != %s\n\t%p, %p");
   }
-  if (((ulonglong)*param_1 & 3) != 0) {
+  if (((ulonglong)*writePtr & 3) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_combine_tables.cpp",
                        0x28e,ASSERT_TYPE_ASSERT,"( IsAligned( writePtr, 4 ) )",
                        "We will check the alignment at the end, it must start aligned");
   }
-  if (0xb3ff < param_2) {
+  if (0xb3ff < materialIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                        ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                        "pos < impl()->getBitCount()\n\t%i, %i");
   }
-  if ((s_streamCombineTablesGlob.validMaterials.array[param_2 >> 5] &
-      0x80000000U >> ((byte)param_2 & 0x1f)) == 0) {
+  if ((s_streamCombineTablesGlob.validMaterials.array[materialIndex >> 5] &
+      0x80000000U >> ((byte)materialIndex & 0x1f)) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_combine_tables.cpp",
                        0x290,ASSERT_TYPE_ASSERT,
                        "(s_streamCombineTablesGlob.validMaterials.testBit( materialIndex ))","%s");
   }
-  pMVar4 = DB_GetMaterialAtIndex(param_2);
-  if (pMVar4->textureCount == '\0') {
-    bVar2 = AddMaterialToBufferCheckOnly(param_2);
-    if (bVar2) {
-      iVar5 = 0x296;
+  pMVar3 = DB_GetMaterialAtIndex(materialIndex);
+  if (pMVar3->textureCount == '\0') {
+    bVar1 = AddMaterialToBufferCheckOnly(materialIndex);
+    if (bVar1) {
+      line = 0x296;
 LAB_14173fac1:
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_combine_tables.cpp",
-                         iVar5,ASSERT_TYPE_ASSERT,
+                         line,ASSERT_TYPE_ASSERT,
                          "( ( !AddMaterialToBufferCheckOnly( materialIndex ) ) )",
                          "( materialIndex ) = %i");
     }
   }
   else {
-    uVar10 = 0;
-    uVar12 = 0;
-    uVar11 = 0xffffffff;
-    if (pMVar4->textureCount != '\0') {
+    uVar8 = 0;
+    uVar9 = 0;
+    minArea = 0xffffffff;
+    if (pMVar3->textureCount != '\0') {
       do {
-        pGVar1 = pMVar4->textureTable[uVar12].image;
-        if ((pGVar1->flags >> 6 & 1) != 0) {
-          if (pGVar1->width == 0) {
+        image = pMVar3->textureTable[uVar9].image;
+        if ((image->flags >> 6 & 1) != 0) {
+          if (image->width == 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_combine_tables.cpp"
                                ,0x2b1,ASSERT_TYPE_ASSERT,"( image->width ) > ( 0 )",
                                "%s > %s\n\t%i, %i");
           }
-          if (pGVar1->height == 0) {
+          if (image->height == 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_combine_tables.cpp"
                                ,0x2b2,ASSERT_TYPE_ASSERT,"( image->height ) > ( 0 )",
                                "%s > %s\n\t%i, %i");
           }
-          uVar6 = (uint)pGVar1->width * (uint)pGVar1->height;
-          local_848[uVar10 * 2 + 1] = uVar6;
-          if (uVar11 < uVar6) {
-            uVar6 = uVar11;
+          uVar4 = (uint)image->width * (uint)image->height;
+          local_848[uVar8 * 2 + 1] = uVar4;
+          if (minArea < uVar4) {
+            uVar4 = minArea;
           }
-          uVar11 = uVar6;
-          uVar6 = DB_GetGfxImageIndex(pGVar1);
-          local_848[uVar10 * 2] = uVar6;
-          uVar10 = (ulonglong)(byte)((char)uVar10 + 1);
+          minArea = uVar4;
+          uVar4 = DB_GetGfxImageIndex(image);
+          local_848[uVar8 * 2] = uVar4;
+          uVar8 = (ulonglong)(byte)((char)uVar8 + 1);
         }
-        bVar8 = (char)uVar12 + 1;
-        uVar12 = (ulonglong)bVar8;
-      } while (bVar8 < pMVar4->textureCount);
-      if (uVar11 == 0) {
+        bVar6 = (char)uVar9 + 1;
+        uVar9 = (ulonglong)bVar6;
+      } while (bVar6 < pMVar3->textureCount);
+      if (minArea == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_combine_tables.cpp"
                            ,0x2c1,ASSERT_TYPE_ASSERT,"( minArea ) > ( 0 )","%s > %s\n\t%i, %i");
       }
-      if ((byte)uVar10 != 0) {
-        puVar9 = local_848;
-        puVar7 = (uint *)(*param_1 + 4);
-        uVar12 = uVar10;
+      if ((byte)uVar8 != 0) {
+        puVar7 = local_848;
+        puVar5 = (uint *)(*writePtr + 4);
+        uVar9 = uVar8;
         do {
-          uVar6 = *puVar9;
-          uVar3 = Stream_CombineTables_EncodeMaterialImageScale(puVar9[1],uVar11);
-          if ((*puVar7 & 0x3ffff) != uVar6) {
+          uVar4 = *puVar7;
+          uVar2 = Stream_CombineTables_EncodeMaterialImageScale(puVar7[1],minArea);
+          if ((*puVar5 & 0x3ffff) != uVar4) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_combine_tables.cpp"
                                ,0x2d8,ASSERT_TYPE_ASSERT,
                                "( imageCombineDataPtr->imageIndex ) == ( imageIndex )",
                                "%s == %s\n\t%i, %i");
           }
-          if (*puVar7 >> 0x12 != uVar3) {
+          if (*puVar5 >> 0x12 != uVar2) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_combine_tables.cpp"
                                ,0x2d9,ASSERT_TYPE_ASSERT,
                                "( imageCombineDataPtr->imageScaleSqPacked ) == ( imageScaleSqPacked )"
                                ,"%s == %s\n\t%i, %i");
           }
-          puVar7 = puVar7 + 1;
-          puVar9 = puVar9 + 2;
-          uVar12 = uVar12 - 1;
-        } while (uVar12 != 0);
-        if (uVar10 << 2 != (longlong)puVar7 + (-4 - (longlong)*param_1)) {
+          puVar5 = puVar5 + 1;
+          puVar7 = puVar7 + 2;
+          uVar9 = uVar9 - 1;
+        } while (uVar9 != 0);
+        if (uVar8 << 2 != (longlong)puVar5 + (-4 - (longlong)*writePtr)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_combine_tables.cpp"
                              ,0x2ea,ASSERT_TYPE_ASSERT,
                              "( static_cast<ptrdiff_t>( imageDataSizeBytes ) ) == ( reinterpret_cast<byte *>( imageCombineDataPtr ) - ( writePtr + sizeof( StreamCombineTable::MaterialImageList ) ) )"
                              ,"%s == %s\n\t%i, %i");
         }
-        if (*(ushort *)*param_1 == param_2) {
-          if (*(ushort *)((longlong)*param_1 + 2) != (ushort)(byte)uVar10) {
+        if (*(ushort *)*writePtr == materialIndex) {
+          if (*(ushort *)((longlong)*writePtr + 2) != (ushort)(byte)uVar8) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_combine_tables.cpp"
                                ,0x2f1,ASSERT_TYPE_ASSERT,"(listHeader->imageCount == imageCount)",
                                "%s");
           }
-          if (((ulonglong)*param_1 & 3) == 0) {
-            bVar2 = AddMaterialToBufferCheckOnly(param_2);
-            if (bVar2) {
+          if (((ulonglong)*writePtr & 3) == 0) {
+            bVar1 = AddMaterialToBufferCheckOnly(materialIndex);
+            if (bVar1) {
               return true;
             }
                     /* WARNING: Subroutine does not return */
@@ -1753,9 +1755,9 @@ LAB_14173fac1:
                            "%s");
       }
     }
-    bVar2 = AddMaterialToBufferCheckOnly(param_2);
-    if (bVar2) {
-      iVar5 = 0x2c6;
+    bVar1 = AddMaterialToBufferCheckOnly(materialIndex);
+    if (bVar1) {
+      line = 0x2c6;
       goto LAB_14173fac1;
     }
   }
@@ -1773,144 +1775,144 @@ LAB_14173fac1:
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-bool __cdecl AddMaterialToBuffer<0>(uchar **param_1,uint param_2)
+bool __cdecl AddMaterialToBuffer<0>(uchar **writePtr,uint materialIndex)
 
 {
-  GfxImage *pGVar1;
-  ushort *puVar2;
-  bool bVar3;
-  ushort uVar4;
-  uint uVar5;
-  Material *pMVar6;
-  int iVar7;
-  uint uVar8;
-  uint *puVar9;
-  byte bVar10;
+  GfxImage *image;
+  ushort *puVar1;
+  bool bVar2;
+  ushort uVar3;
+  uint uVar4;
+  Material *pMVar5;
+  int line;
+  uint uVar6;
+  uint *puVar7;
+  byte bVar8;
+  ulonglong uVar9;
+  uint minArea;
+  uint *puVar10;
   ulonglong uVar11;
-  uint uVar12;
-  uint *puVar13;
-  ulonglong uVar14;
   undefined1 auStackY_8a8 [32];
   uint local_848 [512];
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_8a8;
-  if (*param_1 == (uchar *)0x0) {
+  if (*writePtr == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_combine_tables.cpp",
                        0x28d,ASSERT_TYPE_ASSERT,"( writePtr ) != ( nullptr )","%s != %s\n\t%p, %p");
   }
-  if (((ulonglong)*param_1 & 3) != 0) {
+  if (((ulonglong)*writePtr & 3) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_combine_tables.cpp",
                        0x28e,ASSERT_TYPE_ASSERT,"( IsAligned( writePtr, 4 ) )",
                        "We will check the alignment at the end, it must start aligned");
   }
-  if (0xb3ff < param_2) {
+  if (0xb3ff < materialIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                        ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                        "pos < impl()->getBitCount()\n\t%i, %i");
   }
-  if ((s_streamCombineTablesGlob.validMaterials.array[param_2 >> 5] &
-      0x80000000U >> ((byte)param_2 & 0x1f)) == 0) {
+  if ((s_streamCombineTablesGlob.validMaterials.array[materialIndex >> 5] &
+      0x80000000U >> ((byte)materialIndex & 0x1f)) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_combine_tables.cpp",
                        0x290,ASSERT_TYPE_ASSERT,
                        "(s_streamCombineTablesGlob.validMaterials.testBit( materialIndex ))","%s");
   }
-  pMVar6 = DB_GetMaterialAtIndex(param_2);
-  if (pMVar6->textureCount == '\0') {
-    bVar3 = AddMaterialToBufferCheckOnly(param_2);
-    if (bVar3) {
-      iVar7 = 0x296;
+  pMVar5 = DB_GetMaterialAtIndex(materialIndex);
+  if (pMVar5->textureCount == '\0') {
+    bVar2 = AddMaterialToBufferCheckOnly(materialIndex);
+    if (bVar2) {
+      line = 0x296;
 LAB_1417401eb:
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_combine_tables.cpp",
-                         iVar7,ASSERT_TYPE_ASSERT,
+                         line,ASSERT_TYPE_ASSERT,
                          "( ( !AddMaterialToBufferCheckOnly( materialIndex ) ) )",
                          "( materialIndex ) = %i");
     }
   }
   else {
-    uVar14 = 0;
     uVar11 = 0;
-    uVar12 = 0xffffffff;
-    if (pMVar6->textureCount != '\0') {
+    uVar9 = 0;
+    minArea = 0xffffffff;
+    if (pMVar5->textureCount != '\0') {
       do {
-        pGVar1 = pMVar6->textureTable[uVar11].image;
-        if ((pGVar1->flags >> 6 & 1) != 0) {
-          if (pGVar1->width == 0) {
+        image = pMVar5->textureTable[uVar9].image;
+        if ((image->flags >> 6 & 1) != 0) {
+          if (image->width == 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_combine_tables.cpp"
                                ,0x2b1,ASSERT_TYPE_ASSERT,"( image->width ) > ( 0 )",
                                "%s > %s\n\t%i, %i");
           }
-          if (pGVar1->height == 0) {
+          if (image->height == 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_combine_tables.cpp"
                                ,0x2b2,ASSERT_TYPE_ASSERT,"( image->height ) > ( 0 )",
                                "%s > %s\n\t%i, %i");
           }
-          uVar8 = (uint)pGVar1->width * (uint)pGVar1->height;
-          local_848[uVar14 * 2 + 1] = uVar8;
-          if (uVar12 < uVar8) {
-            uVar8 = uVar12;
+          uVar6 = (uint)image->width * (uint)image->height;
+          local_848[uVar11 * 2 + 1] = uVar6;
+          if (minArea < uVar6) {
+            uVar6 = minArea;
           }
-          uVar12 = uVar8;
-          uVar8 = DB_GetGfxImageIndex(pGVar1);
-          local_848[uVar14 * 2] = uVar8;
-          uVar14 = (ulonglong)(byte)((char)uVar14 + 1);
+          minArea = uVar6;
+          uVar6 = DB_GetGfxImageIndex(image);
+          local_848[uVar11 * 2] = uVar6;
+          uVar11 = (ulonglong)(byte)((char)uVar11 + 1);
         }
-        bVar10 = (char)uVar11 + 1;
-        uVar11 = (ulonglong)bVar10;
-      } while (bVar10 < pMVar6->textureCount);
-      if (uVar12 == 0) {
+        bVar8 = (char)uVar9 + 1;
+        uVar9 = (ulonglong)bVar8;
+      } while (bVar8 < pMVar5->textureCount);
+      if (minArea == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_combine_tables.cpp"
                            ,0x2c1,ASSERT_TYPE_ASSERT,"( minArea ) > ( 0 )","%s > %s\n\t%i, %i");
       }
-      if ((byte)uVar14 != 0) {
-        puVar13 = local_848;
-        puVar9 = (uint *)(*param_1 + 4);
-        uVar11 = uVar14;
+      if ((byte)uVar11 != 0) {
+        puVar10 = local_848;
+        puVar7 = (uint *)(*writePtr + 4);
+        uVar9 = uVar11;
         do {
-          uVar8 = *puVar13;
-          uVar5 = Stream_CombineTables_EncodeMaterialImageScale(puVar13[1],uVar12);
-          if (0x3ffff < uVar8) {
+          uVar6 = *puVar10;
+          uVar4 = Stream_CombineTables_EncodeMaterialImageScale(puVar10[1],minArea);
+          if (0x3ffff < uVar6) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_combine_tables.cpp"
                                ,0x2de,ASSERT_TYPE_ASSERT,
                                "( imageIndex ) < ( (1 << StreamCombineTable::IMAGE_INDEX_BITS) )",
                                "%s < %s\n\t%i, %i");
           }
-          if (0x3fff < uVar5) {
+          if (0x3fff < uVar4) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_combine_tables.cpp"
                                ,0x2df,ASSERT_TYPE_ASSERT,
                                "( imageScaleSqPacked ) < ( (1 << StreamCombineTable::IMAGE_SCALE_BITS) )"
                                ,"%s < %s\n\t%i, %i");
           }
-          puVar13 = puVar13 + 2;
-          *puVar9 = uVar8 & 0x3ffff | uVar5 << 0x12;
-          puVar9 = puVar9 + 1;
-          uVar11 = uVar11 - 1;
-        } while (uVar11 != 0);
-        if ((uchar *)(uVar14 << 2) != (uchar *)((longlong)puVar9 + (-4 - (longlong)*param_1))) {
+          puVar10 = puVar10 + 2;
+          *puVar7 = uVar6 & 0x3ffff | uVar4 << 0x12;
+          puVar7 = puVar7 + 1;
+          uVar9 = uVar9 - 1;
+        } while (uVar9 != 0);
+        if ((uchar *)(uVar11 << 2) != (uchar *)((longlong)puVar7 + (-4 - (longlong)*writePtr))) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_combine_tables.cpp"
                              ,0x2ea,ASSERT_TYPE_ASSERT,
                              "( static_cast<ptrdiff_t>( imageDataSizeBytes ) ) == ( reinterpret_cast<byte *>( imageCombineDataPtr ) - ( writePtr + sizeof( StreamCombineTable::MaterialImageList ) ) )"
                              ,"%s == %s\n\t%i, %i");
         }
-        puVar2 = (ushort *)*param_1;
-        uVar4 = truncate_cast<unsigned_short,unsigned_int>(param_2);
-        *puVar2 = uVar4;
-        puVar2[1] = (ushort)(byte)uVar14;
-        *param_1 = (uchar *)puVar9;
-        if (((ulonglong)puVar9 & 3) == 0) {
-          bVar3 = AddMaterialToBufferCheckOnly(param_2);
-          if (bVar3) {
+        puVar1 = (ushort *)*writePtr;
+        uVar3 = truncate_cast<unsigned_short,unsigned_int>(materialIndex);
+        *puVar1 = uVar3;
+        puVar1[1] = (ushort)(byte)uVar11;
+        *writePtr = (uchar *)puVar7;
+        if (((ulonglong)puVar7 & 3) == 0) {
+          bVar2 = AddMaterialToBufferCheckOnly(materialIndex);
+          if (bVar2) {
             return true;
           }
                     /* WARNING: Subroutine does not return */
@@ -1925,9 +1927,9 @@ LAB_1417401eb:
                            "We should still be 4-byte aligned after writing the data");
       }
     }
-    bVar3 = AddMaterialToBufferCheckOnly(param_2);
-    if (bVar3) {
-      iVar7 = 0x2c6;
+    bVar2 = AddMaterialToBufferCheckOnly(materialIndex);
+    if (bVar2) {
+      line = 0x2c6;
       goto LAB_1417401eb;
     }
   }
@@ -1937,13 +1939,13 @@ LAB_1417401eb:
 
 // 1417437A0  StreamCombine_MaterialImageTableUnitTests_CheckRelativeError  (stream/stream_combine_tables.cpp:774)
 
-void __cdecl StreamCombine_MaterialImageTableUnitTests_CheckRelativeError(uint param_1,uint param_2)
+void __cdecl StreamCombine_MaterialImageTableUnitTests_CheckRelativeError(uint area,uint minArea)
 
 {
   float fVar1;
   uint uVar2;
   
-  uVar2 = Stream_CombineTables_EncodeMaterialImageScale(param_1,param_2);
+  uVar2 = Stream_CombineTables_EncodeMaterialImageScale(area,minArea);
   if (0x1ff < uVar2 >> 5) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_combine_tables.h",0xb0,
@@ -1965,8 +1967,8 @@ void __cdecl StreamCombine_MaterialImageTableUnitTests_CheckRelativeError(uint p
                        "%s < %s\n\t%g, %g");
   }
   if (0.001953125 <=
-      ABS((fVar1 + 1.0) * (float)(uint)(1 << ((byte)uVar2 & 0x1f)) - (float)param_1 / (float)param_2
-         ) / ((float)param_1 / (float)param_2)) {
+      ABS((fVar1 + 1.0) * (float)(uint)(1 << ((byte)uVar2 & 0x1f)) - (float)area / (float)minArea) /
+      ((float)area / (float)minArea)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_combine_tables.cpp",
                        0x310,ASSERT_TYPE_ASSERT,"( relativeError ) < ( minimumRelativeError )",
@@ -1978,16 +1980,16 @@ void __cdecl StreamCombine_MaterialImageTableUnitTests_CheckRelativeError(uint p
 
 // 141742FF0  MaterialImageTable_ValidateEmptyGap  (stream/stream_combine_tables.cpp:844)
 
-void __cdecl MaterialImageTable_ValidateEmptyGap(TableBuildContext *param_1,uint param_2)
+void __cdecl MaterialImageTable_ValidateEmptyGap(TableBuildContext *context,uint untilMaterialIndex)
 
 {
   uint uVar1;
   bool bVar2;
   uint uVar3;
   
-  uVar3 = param_1->validateIndex;
-  if (param_2 <= uVar3) {
-    param_1->validateIndex = uVar3 + 1;
+  uVar3 = context->validateIndex;
+  if (untilMaterialIndex <= uVar3) {
+    context->validateIndex = uVar3 + 1;
     return;
   }
   while( true ) {
@@ -1999,12 +2001,12 @@ void __cdecl MaterialImageTable_ValidateEmptyGap(TableBuildContext *param_1,uint
     }
     if (((s_streamCombineTablesGlob.validMaterials.array[uVar3 >> 5] &
          0x80000000U >> ((byte)uVar3 & 0x1f)) != 0) &&
-       (bVar2 = AddMaterialToBufferCheckOnly(param_1->validateIndex), bVar2)) break;
-    uVar1 = param_1->validateIndex;
+       (bVar2 = AddMaterialToBufferCheckOnly(context->validateIndex), bVar2)) break;
+    uVar1 = context->validateIndex;
     uVar3 = uVar1 + 1;
-    param_1->validateIndex = uVar3;
-    if (param_2 <= uVar3) {
-      param_1->validateIndex = uVar1 + 2;
+    context->validateIndex = uVar3;
+    if (untilMaterialIndex <= uVar3) {
+      context->validateIndex = uVar1 + 2;
       return;
     }
   }
@@ -2019,7 +2021,8 @@ void __cdecl MaterialImageTable_ValidateEmptyGap(TableBuildContext *param_1,uint
 // 141742BC0  MaterialImageTable_CopyFromOldTableUnchangedEntries  (stream/stream_combine_tables.cpp:863)
 
 void __cdecl
-MaterialImageTable_CopyFromOldTableUnchangedEntries(TableBuildContext *param_1,uint param_2)
+MaterialImageTable_CopyFromOldTableUnchangedEntries
+          (TableBuildContext *context,uint untilMaterialIndexToSkip)
 
 {
   ushort uVar1;
@@ -2032,20 +2035,20 @@ MaterialImageTable_CopyFromOldTableUnchangedEntries(TableBuildContext *param_1,u
   int iVar6;
   ushort *local_res8;
   
-  if (param_1->oldTableEnd < param_1->oldTablePtr) {
+  if (context->oldTableEnd < context->oldTablePtr) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_combine_tables.cpp",
                        0x360,ASSERT_TYPE_ASSERT,"( context.oldTablePtr ) <= ( context.oldTableEnd )"
                        ,"%s <= %s\n\t%lli, %lli");
   }
-  _Src = (ushort *)param_1->oldTablePtr;
+  _Src = (ushort *)context->oldTablePtr;
   iVar6 = 0;
-  puVar3 = (ushort *)param_1->oldTableEnd;
+  puVar3 = (ushort *)context->oldTableEnd;
   puVar5 = _Src;
   if (_Src < puVar3) {
     do {
       uVar1 = *puVar5;
-      if (param_2 <= uVar1) break;
+      if (untilMaterialIndexToSkip <= uVar1) break;
       if (0xb3ff < uVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
@@ -2075,7 +2078,7 @@ MaterialImageTable_CopyFromOldTableUnchangedEntries(TableBuildContext *param_1,u
                            "( ( !s_streamCombineTablesGlob.modifiedMaterials.testBit( materialImageList->materialIndex ) ) )"
                            ,"( materialImageList->materialIndex ) = %i");
       }
-      MaterialImageTable_ValidateEmptyGap(param_1,(uint)*puVar5);
+      MaterialImageTable_ValidateEmptyGap(context,(uint)*puVar5);
       local_res8 = puVar5;
       bVar2 = AddMaterialToBuffer<1>((uchar **)&local_res8,(uint)*puVar5);
       if (!bVar2) {
@@ -2087,7 +2090,7 @@ MaterialImageTable_CopyFromOldTableUnchangedEntries(TableBuildContext *param_1,u
       }
       iVar6 = iVar6 + 1;
       puVar5 = puVar5 + (ulonglong)puVar5[1] * 2 + 2;
-      puVar3 = (ushort *)param_1->oldTableEnd;
+      puVar3 = (ushort *)context->oldTableEnd;
     } while (puVar5 < puVar3);
   }
   if (puVar3 < puVar5) {
@@ -2096,28 +2099,28 @@ MaterialImageTable_CopyFromOldTableUnchangedEntries(TableBuildContext *param_1,u
                        0x37b,ASSERT_TYPE_ASSERT,"( ptr ) <= ( context.oldTableEnd )",
                        "%s <= %s\n\t%i, %i");
   }
-  MaterialImageTable_ValidateEmptyGap(param_1,param_2);
-  puVar4 = param_1->writePtr;
+  MaterialImageTable_ValidateEmptyGap(context,untilMaterialIndexToSkip);
+  puVar4 = context->writePtr;
   _Size = (longlong)puVar5 - (longlong)_Src;
-  if (0xdfc00 < (longlong)(puVar4 + (_Size - (longlong)param_1->startWritePtr))) {
+  if (0xdfc00 < (longlong)(puVar4 + (_Size - (longlong)context->startWritePtr))) {
     Mem_Error_CannotAlloc_Dev
               (STREAMER,"MaterialImageTable_CopyFromOldTableUnchangedEntries",
                "c:\\workspace\\iw8\\code_source\\src\\stream\\stream_combine_tables.cpp",0x385,
                "Out of scratch memory in MaterialImageTable_CopyFromOldTableUnchangedEntries");
-    puVar4 = param_1->writePtr;
+    puVar4 = context->writePtr;
   }
   memcpy(puVar4,_Src,_Size);
-  param_1->entryCount = param_1->entryCount + iVar6;
-  puVar4 = param_1->writePtr + _Size;
-  param_1->writePtr = puVar4;
-  if ((puVar5 < (ushort *)param_1->oldTableEnd) && (*puVar5 == param_2)) {
+  context->entryCount = context->entryCount + iVar6;
+  puVar4 = context->writePtr + _Size;
+  context->writePtr = puVar4;
+  if ((puVar5 < (ushort *)context->oldTableEnd) && (*puVar5 == untilMaterialIndexToSkip)) {
     uVar1 = puVar5[1];
-    param_1->lastWritePtr = puVar4;
-    param_1->oldTablePtr = (ulong64)(puVar5 + (ulonglong)uVar1 * 2 + 2);
+    context->lastWritePtr = puVar4;
+    context->oldTablePtr = (ulong64)(puVar5 + (ulonglong)uVar1 * 2 + 2);
     return;
   }
-  param_1->oldTablePtr = (ulong64)puVar5;
-  param_1->lastWritePtr = puVar4;
+  context->oldTablePtr = (ulong64)puVar5;
+  context->lastWritePtr = puVar4;
   return;
 }
 
@@ -2125,7 +2128,7 @@ MaterialImageTable_CopyFromOldTableUnchangedEntries(TableBuildContext *param_1,u
 // 1417412E0  BuildMaterialImageTable  (stream/stream_combine_tables.cpp:922)
 // global s_streamCombineTablesGlob 147f15d30 HighGlobal uint (4)
 
-void __cdecl BuildMaterialImageTable(StreamCombineTable *param_1,uchar *param_2)
+void __cdecl BuildMaterialImageTable(StreamCombineTable *materialImageTable,uchar *startWritePtr)
 
 {
   bool bVar1;
@@ -2138,7 +2141,7 @@ void __cdecl BuildMaterialImageTable(StreamCombineTable *param_1,uchar *param_2)
   ulonglong uVar5;
   
   uVar5 = 0;
-  if (param_2 == (uchar *)0x0) {
+  if (startWritePtr == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_combine_tables.cpp",
                        0x39b,ASSERT_TYPE_ASSERT,"( startWritePtr ) != ( nullptr )",
@@ -2146,7 +2149,7 @@ void __cdecl BuildMaterialImageTable(StreamCombineTable *param_1,uchar *param_2)
   }
   Sys_ProfBeginNamedEvent(0xff808080,"BuildMaterialImageTable");
   ValidateMaterials();
-  TableBuildContext_Init(&local_78,param_1,param_2);
+  TableBuildContext_Init(&local_78,materialImageTable,startWritePtr);
   uVar4 = s_streamCombineTablesGlob.validMaterials.array[0];
   uVar6 = local_78.writeHighWatermark;
   while( true ) {
@@ -2162,7 +2165,7 @@ void __cdecl BuildMaterialImageTable(StreamCombineTable *param_1,uchar *param_2)
           Com_PrintError(0x23,"Stream Combine: Largest Write: \'%d\'. EXCEEDED SAFETY THRESHOLD!!\n"
                         );
         }
-        FinalizeRebuildOfCombineTable(&local_78,param_1);
+        FinalizeRebuildOfCombineTable(&local_78,materialImageTable);
         lVar3 = 0x5a;
         pbVar2 = &s_streamCombineTablesGlob.modifiedMaterials;
         do {
@@ -2236,7 +2239,8 @@ void __cdecl BuildMaterialImageTable(StreamCombineTable *param_1,uchar *param_2)
 // global s_streamCombineTablesGlob 147f173b0 HighGlobal uint (4)
 // global DCONST_DVARBOOL_db_comprehensiveSanityChecks 14bcfe168 HighGlobal dvar_t * (8)
 
-void __cdecl BuildMaterialImageTableIncremental(StreamCombineTable *param_1,uchar *param_2)
+void __cdecl
+BuildMaterialImageTableIncremental(StreamCombineTable *materialImageTable,uchar *startWritePtr)
 
 {
   void *_Buf1;
@@ -2253,19 +2257,19 @@ void __cdecl BuildMaterialImageTableIncremental(StreamCombineTable *param_1,ucha
   ulonglong uVar6;
   
   uVar6 = 0;
-  if (param_2 == (uchar *)0x0) {
+  if (startWritePtr == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_combine_tables.cpp",
                        0x3c0,ASSERT_TYPE_ASSERT,"( startWritePtr ) != ( nullptr )",
                        "%s != %s\n\t%p, %p");
   }
-  if (param_1->memBegin == 0) {
+  if (materialImageTable->memBegin == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_combine_tables.cpp",
                        0x3c1,ASSERT_TYPE_ASSERT,"( materialImageTable.memBegin ) != ( 0 )",
                        "%s != %s\n\t%llu, %llu");
   }
-  if (param_1->vaSize == 0) {
+  if (materialImageTable->vaSize == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_combine_tables.cpp",
                        0x3c2,ASSERT_TYPE_ASSERT,"( materialImageTable.vaSize ) > ( 0 )",
@@ -2273,7 +2277,7 @@ void __cdecl BuildMaterialImageTableIncremental(StreamCombineTable *param_1,ucha
   }
   Sys_ProfBeginNamedEvent(0xff808080,"BuildMaterialImageTableIncremental");
   ValidateMaterials();
-  TableBuildContext_Init(&local_78,param_1,param_2);
+  TableBuildContext_Init(&local_78,materialImageTable,startWritePtr);
   uVar5 = s_streamCombineTablesGlob.modifiedMaterials.array[0];
   while( true ) {
     while (uVar5 == 0) {
@@ -2290,7 +2294,7 @@ void __cdecl BuildMaterialImageTableIncremental(StreamCombineTable *param_1,ucha
           Com_PrintError(0x23,"Stream Combine: Largest Write: \'%d\'. EXCEEDED SAFETY THRESHOLD!!\n"
                         );
         }
-        FinalizeRebuildOfCombineTable(&local_78,param_1);
+        FinalizeRebuildOfCombineTable(&local_78,materialImageTable);
         lVar4 = 0x5a;
         pbVar3 = &s_streamCombineTablesGlob.modifiedMaterials;
         do {
@@ -2317,15 +2321,15 @@ void __cdecl BuildMaterialImageTableIncremental(StreamCombineTable *param_1,ucha
                           (DCONST_DVARBOOL_db_comprehensiveSanityChecks,
                            "db_comprehensiveSanityChecks");
         if (bVar1) {
-          BuildMaterialImageTable(param_1,s_validationScratchBuffer);
-          if (param_1->count != local_78.entryCount) {
+          BuildMaterialImageTable(materialImageTable,s_validationScratchBuffer);
+          if (materialImageTable->count != local_78.entryCount) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_combine_tables.cpp"
                                ,0x3e9,ASSERT_TYPE_ASSERT,
                                "( materialImageTable.count ) == ( context.entryCount )",
                                "%s == %s\n\t%i, %i");
           }
-          if (param_1->memEnd - param_1->memBegin !=
+          if (materialImageTable->memEnd - materialImageTable->memBegin !=
               CONCAT44(local_78.writePtr._4_4_,(int)local_78.writePtr) - (longlong)_Buf2) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_combine_tables.cpp"
@@ -2334,7 +2338,7 @@ void __cdecl BuildMaterialImageTableIncremental(StreamCombineTable *param_1,ucha
                                ,"%s == %s\n\t%i, %i");
           }
           _Size = CONCAT44(local_78.writePtr._4_4_,(int)local_78.writePtr) - (longlong)_Buf2;
-          _Buf1 = (void *)param_1->memBegin;
+          _Buf1 = (void *)materialImageTable->memBegin;
           iVar2 = memcmp(_Buf1,_Buf2,_Size);
           if (iVar2 != 0) {
             memcmp(_Buf1,_Buf2,_Size);
@@ -2413,14 +2417,16 @@ void __cdecl BuildMaterialImageTableIncremental(StreamCombineTable *param_1,ucha
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __cdecl
-Stream_CombineTables_Build(StreamCombineTables *param_1,bool param_2,bool param_3,bool param_4)
+Stream_CombineTables_Build
+          (StreamCombineTables *tables,bool buildModelMaterialTable,bool buildMaterialImageTable,
+          bool incremental)
 
 {
   int iVar1;
   bool bVar2;
   uchar auStack_e0038 [917520];
   
-  if ((!param_2) && (!param_3)) {
+  if ((!buildModelMaterialTable) && (!buildMaterialImageTable)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_combine_tables.cpp",
                        0x3f3,ASSERT_TYPE_ASSERT,
@@ -2441,12 +2447,12 @@ Stream_CombineTables_Build(StreamCombineTables *param_1,bool param_2,bool param_
                        ,"%s == %s\n\t%i, %i");
   }
   s_streamCombineTablesGlob.rebuildingTables = iVar1;
-  if (param_3) {
-    if (param_4) {
+  if (buildMaterialImageTable) {
+    if (incremental) {
       Com_PrintWarning(0x23,
                        "Stream_CombineTables_Build: Unexpected incremental build for Material->Image table. This process was intended for transient updates only.\n"
                       );
-      BuildMaterialImageTableIncremental(&param_1->materialImage,auStack_e0038);
+      BuildMaterialImageTableIncremental(&tables->materialImage,auStack_e0038);
       bVar2 = Sys_IsDatabaseThread();
       if (!bVar2) goto LAB_141744099;
     }
@@ -2455,7 +2461,7 @@ Stream_CombineTables_Build(StreamCombineTables *param_1,bool param_2,bool param_
       if (bVar2) {
         Sys_EnterCriticalSection(CRITSECT_LONG_UNINTERRUPTIBLE_COOPERATIVE_DB_WORK);
       }
-      BuildMaterialImageTable(&param_1->materialImage,auStack_e0038);
+      BuildMaterialImageTable(&tables->materialImage,auStack_e0038);
       bVar2 = Sys_IsDatabaseThread();
       if (bVar2) {
         Sys_LeaveCriticalSection(CRITSECT_LONG_UNINTERRUPTIBLE_COOPERATIVE_DB_WORK);
@@ -2464,9 +2470,9 @@ Stream_CombineTables_Build(StreamCombineTables *param_1,bool param_2,bool param_
     Sys_YieldWorkerCmd();
   }
 LAB_141744099:
-  if (param_2) {
-    if (param_4) {
-      BuildModelMaterialTableIncremental(&param_1->modelMaterial,auStack_e0038);
+  if (buildModelMaterialTable) {
+    if (incremental) {
+      BuildModelMaterialTableIncremental(&tables->modelMaterial,auStack_e0038);
       bVar2 = Sys_IsDatabaseThread();
       if (!bVar2) goto LAB_1417440f5;
     }
@@ -2475,7 +2481,7 @@ LAB_141744099:
       if (bVar2) {
         Sys_EnterCriticalSection(CRITSECT_LONG_UNINTERRUPTIBLE_COOPERATIVE_DB_WORK);
       }
-      BuildModelMaterialTable(&param_1->modelMaterial,auStack_e0038);
+      BuildModelMaterialTable(&tables->modelMaterial,auStack_e0038);
       bVar2 = Sys_IsDatabaseThread();
       if (bVar2) {
         Sys_LeaveCriticalSection(CRITSECT_LONG_UNINTERRUPTIBLE_COOPERATIVE_DB_WORK);
@@ -2498,12 +2504,12 @@ LAB_1417440f5:
                        ,"%s == %s\n\t%i, %i");
   }
   s_streamCombineTablesGlob.rebuildingTables = iVar1;
-  if ((param_1->modelMaterial).isStale != false) {
+  if ((tables->modelMaterial).isStale != false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_combine_tables.cpp",
                        0x423,ASSERT_TYPE_ASSERT,"(!tables.modelMaterial.isStale)","%s");
   }
-  if ((param_1->materialImage).isStale != false) {
+  if ((tables->materialImage).isStale != false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_combine_tables.cpp",
                        0x424,ASSERT_TYPE_ASSERT,"(!tables.materialImage.isStale)","%s");
@@ -2516,21 +2522,21 @@ LAB_1417440f5:
 // 141744360  Stream_CombineTables_BuildIfStale  (stream/stream_combine_tables.cpp:1065)
 // global s_streamCombineTablesGlob 147f15d2c HighGlobal bool (1)
 
-void __cdecl Stream_CombineTables_BuildIfStale(bool param_1)
+void __cdecl Stream_CombineTables_BuildIfStale(bool incremental)
 
 {
+  bool buildModelMaterialTable;
   bool bVar1;
-  bool bVar2;
   
-  bVar2 = Sys_IsDatabaseThread();
-  if ((!bVar2) && (bVar2 = Sys_IsMainThread(), !bVar2)) {
+  bVar1 = Sys_IsDatabaseThread();
+  if ((!bVar1) && (bVar1 = Sys_IsMainThread(), !bVar1)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_combine_tables.cpp",
                        0x42a,ASSERT_TYPE_ASSERT,"(Sys_IsDatabaseThread() || Sys_IsMainThread())",
                        "%s");
   }
-  bVar1 = s_streamCombineTablesGlob.tables.modelMaterial.isStale;
-  bVar2 = s_streamCombineTablesGlob.tables.materialImage.isStale;
+  buildModelMaterialTable = s_streamCombineTablesGlob.tables.modelMaterial.isStale;
+  bVar1 = s_streamCombineTablesGlob.tables.materialImage.isStale;
   if ((s_streamCombineTablesGlob.tables.modelMaterial.isStale == false) &&
      (s_streamCombineTablesGlob.tables.materialImage.isStale == false)) {
     Com_Printf(0x23,"Stream combine tables do not need to be rebuilt (%s)\n");
@@ -2540,7 +2546,8 @@ void __cdecl Stream_CombineTables_BuildIfStale(bool param_1)
              "Stream combine tables need to be rebuilt. Model->material table is%s stale. Material->image table is%s stale. %s\n"
             );
   Sys_Milliseconds();
-  Stream_CombineTables_Build(&s_streamCombineTablesGlob.tables,bVar1,bVar2,param_1);
+  Stream_CombineTables_Build
+            (&s_streamCombineTablesGlob.tables,buildModelMaterialTable,bVar1,incremental);
   Sys_Milliseconds();
   Com_Printf(0x23,"Stream combine tables rebuilt in %d ms\n");
   return;
@@ -2552,7 +2559,7 @@ void __cdecl Stream_CombineTables_BuildIfStale(bool param_1)
 
 /* WARNING: Removing unreachable block (ram,0x000141745382) */
 
-void __cdecl Stream_CombineTables_ModelAdded(uint param_1)
+void __cdecl Stream_CombineTables_ModelAdded(uint modelIndex)
 
 {
   uint *puVar1;
@@ -2572,16 +2579,16 @@ void __cdecl Stream_CombineTables_ModelAdded(uint param_1)
                        "(!Sys_InterlockedLoad( &s_streamCombineTablesGlob.rebuildingTables ))","%s")
     ;
   }
-  if (0x5fff < param_1) {
+  if (0x5fff < modelIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                        ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                        "pos < impl()->getBitCount()\n\t%i, %i");
   }
-  uVar3 = 0x80000000 >> ((byte)param_1 & 0x1f);
-  puVar1 = s_streamCombineTablesGlob.validModels.array + (param_1 >> 5);
-  if ((s_streamCombineTablesGlob.validModels.array[param_1 >> 5] & uVar3) == 0) {
-    if (param_1 < 0x6000) {
+  uVar3 = 0x80000000 >> ((byte)modelIndex & 0x1f);
+  puVar1 = s_streamCombineTablesGlob.validModels.array + (modelIndex >> 5);
+  if ((s_streamCombineTablesGlob.validModels.array[modelIndex >> 5] & uVar3) == 0) {
+    if (modelIndex < 0x6000) {
       *puVar1 = *puVar1 | uVar3;
       return;
     }
@@ -2602,7 +2609,7 @@ void __cdecl Stream_CombineTables_ModelAdded(uint param_1)
 
 /* WARNING: Removing unreachable block (ram,0x0001417455d2) */
 
-void __cdecl Stream_CombineTables_ModelRemoved(uint param_1)
+void __cdecl Stream_CombineTables_ModelRemoved(uint modelIndex)
 
 {
   uint *puVar1;
@@ -2622,16 +2629,16 @@ void __cdecl Stream_CombineTables_ModelRemoved(uint param_1)
                        "(!Sys_InterlockedLoad( &s_streamCombineTablesGlob.rebuildingTables ))","%s")
     ;
   }
-  if (0x5fff < param_1) {
+  if (0x5fff < modelIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                        ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                        "pos < impl()->getBitCount()\n\t%i, %i");
   }
-  uVar3 = 0x80000000 >> ((byte)param_1 & 0x1f);
-  puVar1 = s_streamCombineTablesGlob.validModels.array + (param_1 >> 5);
-  if ((s_streamCombineTablesGlob.validModels.array[param_1 >> 5] & uVar3) != 0) {
-    if (param_1 < 0x6000) {
+  uVar3 = 0x80000000 >> ((byte)modelIndex & 0x1f);
+  puVar1 = s_streamCombineTablesGlob.validModels.array + (modelIndex >> 5);
+  if ((s_streamCombineTablesGlob.validModels.array[modelIndex >> 5] & uVar3) != 0) {
+    if (modelIndex < 0x6000) {
       *puVar1 = *puVar1 & ~uVar3;
       return;
     }
@@ -2652,7 +2659,7 @@ void __cdecl Stream_CombineTables_ModelRemoved(uint param_1)
 
 /* WARNING: Removing unreachable block (ram,0x000141744ee2) */
 
-void __cdecl Stream_CombineTables_MaterialAdded(uint param_1)
+void __cdecl Stream_CombineTables_MaterialAdded(uint materialIndex)
 
 {
   uint *puVar1;
@@ -2672,16 +2679,16 @@ void __cdecl Stream_CombineTables_MaterialAdded(uint param_1)
                        "(!Sys_InterlockedLoad( &s_streamCombineTablesGlob.rebuildingTables ))","%s")
     ;
   }
-  if (0xb3ff < param_1) {
+  if (0xb3ff < materialIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                        ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                        "pos < impl()->getBitCount()\n\t%i, %i");
   }
-  uVar3 = 0x80000000 >> ((byte)param_1 & 0x1f);
-  puVar1 = s_streamCombineTablesGlob.validMaterials.array + (param_1 >> 5);
-  if ((s_streamCombineTablesGlob.validMaterials.array[param_1 >> 5] & uVar3) == 0) {
-    if (param_1 < 0xb400) {
+  uVar3 = 0x80000000 >> ((byte)materialIndex & 0x1f);
+  puVar1 = s_streamCombineTablesGlob.validMaterials.array + (materialIndex >> 5);
+  if ((s_streamCombineTablesGlob.validMaterials.array[materialIndex >> 5] & uVar3) == 0) {
+    if (materialIndex < 0xb400) {
       *puVar1 = *puVar1 | uVar3;
       return;
     }
@@ -2702,7 +2709,7 @@ void __cdecl Stream_CombineTables_MaterialAdded(uint param_1)
 
 /* WARNING: Removing unreachable block (ram,0x000141745132) */
 
-void __cdecl Stream_CombineTables_MaterialRemoved(uint param_1)
+void __cdecl Stream_CombineTables_MaterialRemoved(uint materialIndex)
 
 {
   uint *puVar1;
@@ -2722,16 +2729,16 @@ void __cdecl Stream_CombineTables_MaterialRemoved(uint param_1)
                        "(!Sys_InterlockedLoad( &s_streamCombineTablesGlob.rebuildingTables ))","%s")
     ;
   }
-  if (0xb3ff < param_1) {
+  if (0xb3ff < materialIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                        ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                        "pos < impl()->getBitCount()\n\t%i, %i");
   }
-  uVar3 = 0x80000000 >> ((byte)param_1 & 0x1f);
-  puVar1 = s_streamCombineTablesGlob.validMaterials.array + (param_1 >> 5);
-  if ((s_streamCombineTablesGlob.validMaterials.array[param_1 >> 5] & uVar3) != 0) {
-    if (param_1 < 0xb400) {
+  uVar3 = 0x80000000 >> ((byte)materialIndex & 0x1f);
+  puVar1 = s_streamCombineTablesGlob.validMaterials.array + (materialIndex >> 5);
+  if ((s_streamCombineTablesGlob.validMaterials.array[materialIndex >> 5] & uVar3) != 0) {
+    if (materialIndex < 0xb400) {
       *puVar1 = *puVar1 & ~uVar3;
       return;
     }
@@ -2753,7 +2760,7 @@ void __cdecl Stream_CombineTables_MaterialRemoved(uint param_1)
 
 /* WARNING: Removing unreachable block (ram,0x000141744c71) */
 
-void __cdecl Stream_CombineTables_MarkModelMaterialTableAsStale(uint param_1)
+void __cdecl Stream_CombineTables_MarkModelMaterialTableAsStale(uint modelIndex)
 
 {
   uint *puVar1;
@@ -2774,17 +2781,17 @@ void __cdecl Stream_CombineTables_MarkModelMaterialTableAsStale(uint param_1)
                        "(!Sys_InterlockedLoad( &s_streamCombineTablesGlob.rebuildingTables ))","%s")
     ;
   }
-  if (param_1 < 0x6000) {
-    uVar3 = 0x80000000 >> ((byte)param_1 & 0x1f);
-    if ((s_streamCombineTablesGlob.validModels.array[param_1 >> 5] & uVar3) == 0) {
+  if (modelIndex < 0x6000) {
+    uVar3 = 0x80000000 >> ((byte)modelIndex & 0x1f);
+    if ((s_streamCombineTablesGlob.validModels.array[modelIndex >> 5] & uVar3) == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_combine_tables.cpp",
                          0x472,ASSERT_TYPE_ASSERT,
                          "(s_streamCombineTablesGlob.validModels.testBit( modelIndex ))","%s");
     }
     s_streamCombineTablesGlob.tables.modelMaterial.isStale = true;
-    if (param_1 < 0x6000) {
-      puVar1 = s_streamCombineTablesGlob.modifiedModels.array + (param_1 >> 5);
+    if (modelIndex < 0x6000) {
+      puVar1 = s_streamCombineTablesGlob.modifiedModels.array + (modelIndex >> 5);
       *puVar1 = *puVar1 | uVar3;
       return;
     }
@@ -2806,7 +2813,7 @@ void __cdecl Stream_CombineTables_MarkModelMaterialTableAsStale(uint param_1)
 
 /* WARNING: Removing unreachable block (ram,0x0001417449f1) */
 
-void __cdecl Stream_CombineTables_MarkMaterialImageTableAsStale(uint param_1)
+void __cdecl Stream_CombineTables_MarkMaterialImageTableAsStale(uint materialIndex)
 
 {
   uint *puVar1;
@@ -2827,9 +2834,9 @@ void __cdecl Stream_CombineTables_MarkMaterialImageTableAsStale(uint param_1)
                        "(!Sys_InterlockedLoad( &s_streamCombineTablesGlob.rebuildingTables ))","%s")
     ;
   }
-  if (param_1 < 0xb400) {
-    uVar3 = 0x80000000 >> ((byte)param_1 & 0x1f);
-    if ((s_streamCombineTablesGlob.validMaterials.array[param_1 >> 5] & uVar3) == 0) {
+  if (materialIndex < 0xb400) {
+    uVar3 = 0x80000000 >> ((byte)materialIndex & 0x1f);
+    if ((s_streamCombineTablesGlob.validMaterials.array[materialIndex >> 5] & uVar3) == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_combine_tables.cpp",
                          0x47d,ASSERT_TYPE_ASSERT,
@@ -2837,8 +2844,8 @@ void __cdecl Stream_CombineTables_MarkMaterialImageTableAsStale(uint param_1)
       ;
     }
     s_streamCombineTablesGlob.tables.materialImage.isStale = true;
-    if (param_1 < 0xb400) {
-      puVar1 = s_streamCombineTablesGlob.modifiedMaterials.array + (param_1 >> 5);
+    if (materialIndex < 0xb400) {
+      puVar1 = s_streamCombineTablesGlob.modifiedMaterials.array + (materialIndex >> 5);
       *puVar1 = *puVar1 | uVar3;
       return;
     }

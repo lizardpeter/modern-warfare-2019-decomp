@@ -30,13 +30,13 @@ UIUserIdResolver * __cdecl UIUserIdResolver::GetInstance(void)
 
 bool __thiscall
 UserIdResolver<1>::Send
-          (UserIdResolver<1> *this,int param_1,
-          _func___cdecl_void_GenericTask_ptr_eTaskManagerTaskState *param_2)
+          (UserIdResolver<1> *this,int controllerIndex,
+          _func___cdecl_void_GenericTask_ptr_eTaskManagerTaskState *callback)
 
 {
-  uint uVar1;
-  bool bVar2;
-  char *pcVar3;
+  uint numXuids;
+  bool bVar1;
+  char *fmt;
   undefined1 local_b8 [40];
   _func___cdecl_void_GenericTask_ptr_eTaskManagerTaskState *local_90;
   _func___cdecl_void_GenericTask_ptr *local_88;
@@ -69,47 +69,47 @@ UserIdResolver<1>::Send
   local_88 = (_func___cdecl_void_GenericTask_ptr *)0x0;
   local_80 = true;
   local_7c = 0;
-  local_b8._0_4_ = param_1;
+  local_b8._0_4_ = controllerIndex;
   local_b8._8_8_ = this;
-  local_90 = param_2;
-  local_58 = param_1;
+  local_90 = callback;
+  local_58 = controllerIndex;
   local_50 = this;
-  local_30 = param_2;
+  local_30 = callback;
   if (this->m_taskId == 0) {
-    uVar1 = this->m_numXuids;
-    if (uVar1 != 0) {
+    numXuids = this->m_numXuids;
+    if (numXuids != 0) {
       if (this->m_numPlatformIds != 0) {
-        pcVar3 = 
+        fmt = 
         "UserIdResolver contains both xuids and platformids, we don\'t know which direction to resolve.\n"
         ;
         goto LAB_140e72f6f;
       }
-      if (uVar1 != 0) goto LAB_140e72faf;
+      if (numXuids != 0) goto LAB_140e72faf;
     }
     if (this->m_numPlatformIds != 0) {
 LAB_140e72faf:
       local_78.m_localTaskId = 0;
       local_78.m_task = (GenericTask *)0x0;
-      if (uVar1 == 0) {
-        bVar2 = dwUserIdMap_ResolveUniversalIds
+      if (numXuids == 0) {
+        bVar1 = dwUserIdMap_ResolveUniversalIds
                           ((TaskCreateRequest *)local_b8,&local_78,this->m_platformIds,
                            this->m_numPlatformIds,this->m_xuids,&this->m_numXuids);
         this->m_taskId = local_78.m_localTaskId;
       }
       else {
-        bVar2 = dwUserIdMap_ResolvePlatformIds
-                          ((TaskCreateRequest *)local_b8,&local_78,this->m_xuids,uVar1,
+        bVar1 = dwUserIdMap_ResolvePlatformIds
+                          ((TaskCreateRequest *)local_b8,&local_78,this->m_xuids,numXuids,
                            this->m_platformIds,&this->m_numPlatformIds);
         this->m_taskId = local_78.m_localTaskId;
       }
       TaskCreateRequest::~TaskCreateRequest((TaskCreateRequest *)local_b8);
-      return bVar2;
+      return bVar1;
     }
   }
   else {
-    pcVar3 = "Trying to send user id resolve request when one is already in flight.\n ";
+    fmt = "Trying to send user id resolve request when one is already in flight.\n ";
 LAB_140e72f6f:
-    Com_PrintError(0x19,pcVar3);
+    Com_PrintError(0x19,fmt);
   }
   TaskCreateRequest::~TaskCreateRequest((TaskCreateRequest *)local_b8);
   return false;
@@ -149,7 +149,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 bool __thiscall
 UIUserIdResolver::QueuePlatformIdResolveRequest
-          (UIUserIdResolver *this,int param_1,XUID *param_2,char *param_3)
+          (UIUserIdResolver *this,int controllerIndex,XUID *xuid,char *luiCallbackName)
 
 {
   uint uVar1;
@@ -170,7 +170,7 @@ UIUserIdResolver::QueuePlatformIdResolveRequest
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\ui_userid_resolver.cpp",0x2e,
                        ASSERT_TYPE_SANITY,"( !m_resolver.IsFull() )","%s");
   }
-  Core_strcpy(this->m_luiCallbackName,0x40,param_3);
+  Core_strcpy(this->m_luiCallbackName,0x40,luiCallbackName);
   if ((this->m_resolver).m_numXuids != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_userid_resolver.cpp",
@@ -190,8 +190,8 @@ UIUserIdResolver::QueuePlatformIdResolveRequest
   }
   uVar1 = (this->m_resolver).m_numXuids;
   (this->m_resolver).m_numXuids = uVar1 + 1;
-  XUID::operator=((this->m_resolver).m_xuids + uVar1,param_2);
-  bVar2 = UserIdResolver<1>::Send(&this->m_resolver,param_1,ResolveCompleteCallback);
+  XUID::operator=((this->m_resolver).m_xuids + uVar1,xuid);
+  bVar2 = UserIdResolver<1>::Send(&this->m_resolver,controllerIndex,ResolveCompleteCallback);
   return bVar2;
 }
 
@@ -213,7 +213,7 @@ UIUserIdResolver::QueuePlatformIdResolveRequest
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-UIUserIdResolver::ResolveCompleteCallback(GenericTask *param_1,eTaskManagerTaskState param_2)
+UIUserIdResolver::ResolveCompleteCallback(GenericTask *task,eTaskManagerTaskState taskState)
 
 {
   uint uVar1;
@@ -222,9 +222,9 @@ UIUserIdResolver::ResolveCompleteCallback(GenericTask *param_1,eTaskManagerTaskS
   lua_State *plVar4;
   bool bVar5;
   bool bVar6;
-  LocalClientNum_t LVar7;
-  int iVar8;
-  char *pcVar9;
+  LocalClientNum_t localClient;
+  int iVar7;
+  char *value;
   undefined1 auStackY_88 [32];
   XUID local_48;
   char local_40 [24];
@@ -238,7 +238,7 @@ UIUserIdResolver::ResolveCompleteCallback(GenericTask *param_1,eTaskManagerTaskS
                        ASSERT_TYPE_SANITY,"( resolver.XuidCount() == 1 )","%s");
   }
   local_48 = s_instance.m_resolver.m_xuids[0].m_id;
-  if (param_2 == TASKSTATE_SUCCESS) {
+  if (taskState == TASKSTATE_SUCCESS) {
     if (s_instance.m_resolver.m_numPlatformIds != 1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\ui_userid_resolver.cpp",0x47
@@ -246,19 +246,19 @@ UIUserIdResolver::ResolveCompleteCallback(GenericTask *param_1,eTaskManagerTaskS
     }
     bVar6 = true;
   }
-  else if (1 < param_2 - TASKSTATE_ERROR) {
+  else if (1 < taskState - TASKSTATE_ERROR) {
     Com_PrintError(0x19,"Unhandled task state in %s.\n");
   }
   Com_sprintf<21>((char (*) [21])local_40,"%zu");
   plVar4 = LUI_luaVM;
-  LVar7 = CL_Mgr_GetClientFromController(param_1->m_controllerIndex);
-  bVar5 = LUI_BeginEvent(LVar7,s_instance.m_luiCallbackName,plVar4);
+  localClient = CL_Mgr_GetClientFromController(task->m_controllerIndex);
+  bVar5 = LUI_BeginEvent(localClient,s_instance.m_luiCallbackName,plVar4);
   if (bVar5) {
     LUI_BeginTable("results",0,2,LUI_luaVM);
     LUI_SetTableBool("success",bVar6,LUI_luaVM);
     plVar4 = LUI_luaVM;
-    pcVar9 = XUID::ToString(&local_48);
-    LUI_SetTableString("xuid",pcVar9,plVar4);
+    value = XUID::ToString(&local_48);
+    LUI_SetTableString("xuid",value,plVar4);
     LUI_SetTableString("platformID",local_40,LUI_luaVM);
     LUI_EndTable(LUI_luaVM);
     LUI_EndEvent(LUI_luaVM);
@@ -280,8 +280,8 @@ UIUserIdResolver::ResolveCompleteCallback(GenericTask *param_1,eTaskManagerTaskS
                         );
     }
     iVar2 = (pdVar3->current).integer;
-    iVar8 = Sys_Milliseconds();
-    s_instance.m_nextRequestTime = iVar8 + iVar2;
+    iVar7 = Sys_Milliseconds();
+    s_instance.m_nextRequestTime = iVar7 + iVar2;
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -292,7 +292,7 @@ UIUserIdResolver::ResolveCompleteCallback(GenericTask *param_1,eTaskManagerTaskS
 
 // 140E726B0  AddXuid  (online/online_userid_resolver.cpp:101)
 
-void __thiscall UserIdResolver<1>::AddXuid(UserIdResolver<1> *this,XUID *param_1)
+void __thiscall UserIdResolver<1>::AddXuid(UserIdResolver<1> *this,XUID *xuid)
 
 {
   uint uVar1;
@@ -316,24 +316,24 @@ void __thiscall UserIdResolver<1>::AddXuid(UserIdResolver<1> *this,XUID *param_1
   }
   uVar1 = this->m_numXuids;
   this->m_numXuids = uVar1 + 1;
-  XUID::operator=(this->m_xuids + uVar1,param_1);
+  XUID::operator=(this->m_xuids + uVar1,xuid);
   return;
 }
 
 
 // 140E72810  GetPlatformId  (online/online_userid_resolver.cpp:159)
 
-ulong64 __thiscall UserIdResolver<1>::GetPlatformId(UserIdResolver<1> *this,int param_1)
+ulong64 __thiscall UserIdResolver<1>::GetPlatformId(UserIdResolver<1> *this,int index)
 
 {
-  if (this->m_numPlatformIds <= (uint)param_1) {
+  if (this->m_numPlatformIds <= (uint)index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_userid_resolver.cpp",
                        0xa0,ASSERT_TYPE_ASSERT,
                        "(unsigned)( index ) < (unsigned)( m_numPlatformIds )",
                        "index doesn\'t index m_numPlatformIds\n\t%i not in [0, %i)");
   }
-  return this->m_platformIds[param_1];
+  return this->m_platformIds[index];
 }
 
 

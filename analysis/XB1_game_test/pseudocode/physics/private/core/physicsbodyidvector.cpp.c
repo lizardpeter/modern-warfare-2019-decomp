@@ -30,29 +30,29 @@ hkArray<unsigned_int,hkContainerHeapAllocator> * __cdecl PhysicsBodyIdVector_Cre
 // global s_memoryRouter 1564a5728 HighGlobal hkThreadLocalData<hkMemoryRouter_*> (4)
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
-void __cdecl PhysicsBodyIdVector_Destroy(hkArray<unsigned_int,hkContainerHeapAllocator> *param_1)
+void __cdecl PhysicsBodyIdVector_Destroy(hkArray<unsigned_int,hkContainerHeapAllocator> *vector)
 
 {
   hkMemoryAllocator *this;
   hkMemoryRouter *phVar1;
   
-  if (param_1 == (hkArray<unsigned_int,hkContainerHeapAllocator> *)0x0) {
+  if (vector == (hkArray<unsigned_int,hkContainerHeapAllocator> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsbodyidvector.cpp"
                        ,0x1a,ASSERT_TYPE_ASSERT,"(vector)","%s");
   }
   this = hkMemHeapAllocator();
-  *(undefined4 *)&param_1->field_0x8 = 0;
-  if (-1 < (int)*(uint *)&param_1->field_0xc) {
-    hkMemoryAllocator::bufFree2(this,*(void **)param_1,4,*(uint *)&param_1->field_0xc & 0x3fffffff);
+  *(undefined4 *)&vector->field_0x8 = 0;
+  if (-1 < (int)*(uint *)&vector->field_0xc) {
+    hkMemoryAllocator::bufFree2(this,*(void **)vector,4,*(uint *)&vector->field_0xc & 0x3fffffff);
   }
-  *(undefined8 *)param_1 = 0;
-  *(undefined4 *)&param_1->field_0xc = 0x80000000;
+  *(undefined8 *)vector = 0;
+  *(undefined4 *)&vector->field_0xc = 0x80000000;
   phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
   if (phVar1 == (hkMemoryRouter *)0x0) {
     phVar1 = hkMemoryRouter::s_fallbackRouter;
   }
-  (**(code **)((longlong)*phVar1->m_heap + 0x10))(phVar1->m_heap,param_1,0x10);
+  (**(code **)((longlong)*phVar1->m_heap + 0x10))(phVar1->m_heap,vector,0x10);
   return;
 }
 
@@ -60,25 +60,25 @@ void __cdecl PhysicsBodyIdVector_Destroy(hkArray<unsigned_int,hkContainerHeapAll
 // 140ED1100  PhysicsBodyIdVector_Add  (physics/private/core/physicsbodyidvector.cpp:35)
 
 void __cdecl
-PhysicsBodyIdVector_Add(hkArray<unsigned_int,hkContainerHeapAllocator> *param_1,uint param_2)
+PhysicsBodyIdVector_Add(hkArray<unsigned_int,hkContainerHeapAllocator> *vector,uint bodyId)
 
 {
-  hkMemoryAllocator *phVar1;
-  uint uVar2;
+  hkMemoryAllocator *mem;
+  uint uVar1;
   
-  if (param_1 == (hkArray<unsigned_int,hkContainerHeapAllocator> *)0x0) {
+  if (vector == (hkArray<unsigned_int,hkContainerHeapAllocator> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsbodyidvector.cpp"
                        ,0x24,ASSERT_TYPE_ASSERT,"(vector)","%s");
   }
-  phVar1 = hkMemHeapAllocator();
-  uVar2 = *(uint *)&param_1->field_0x8;
-  if (uVar2 == (*(uint *)&param_1->field_0xc & 0x3fffffff)) {
-    hkArrayUtil::_reserveMore(phVar1,param_1,4);
-    uVar2 = *(uint *)&param_1->field_0x8;
+  mem = hkMemHeapAllocator();
+  uVar1 = *(uint *)&vector->field_0x8;
+  if (uVar1 == (*(uint *)&vector->field_0xc & 0x3fffffff)) {
+    hkArrayUtil::_reserveMore(mem,vector,4);
+    uVar1 = *(uint *)&vector->field_0x8;
   }
-  *(uint *)(*(longlong *)param_1 + (longlong)(int)uVar2 * 4) = param_2;
-  *(int *)&param_1->field_0x8 = *(int *)&param_1->field_0x8 + 1;
+  *(uint *)(*(longlong *)vector + (longlong)(int)uVar1 * 4) = bodyId;
+  *(int *)&vector->field_0x8 = *(int *)&vector->field_0x8 + 1;
   return;
 }
 
@@ -86,7 +86,7 @@ PhysicsBodyIdVector_Add(hkArray<unsigned_int,hkContainerHeapAllocator> *param_1,
 // 140ED1400  PhysicsBodyIdVector_Remove  (physics/private/core/physicsbodyidvector.cpp:45)
 
 void __cdecl
-PhysicsBodyIdVector_Remove(hkArray<unsigned_int,hkContainerHeapAllocator> *param_1,uint param_2)
+PhysicsBodyIdVector_Remove(hkArray<unsigned_int,hkContainerHeapAllocator> *vector,uint bodyId)
 
 {
   int iVar1;
@@ -94,24 +94,24 @@ PhysicsBodyIdVector_Remove(hkArray<unsigned_int,hkContainerHeapAllocator> *param
   uint *puVar3;
   int iVar4;
   
-  if (param_1 == (hkArray<unsigned_int,hkContainerHeapAllocator> *)0x0) {
+  if (vector == (hkArray<unsigned_int,hkContainerHeapAllocator> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsbodyidvector.cpp"
                        ,0x2e,ASSERT_TYPE_ASSERT,"(vector)","%s");
   }
-  puVar2 = *(uint **)param_1;
+  puVar2 = *(uint **)vector;
   iVar4 = 0;
-  iVar1 = *(int *)&param_1->field_0x8;
+  iVar1 = *(int *)&vector->field_0x8;
   puVar3 = puVar2;
   if (puVar2 != puVar2 + iVar1) {
-    while (*puVar3 != param_2) {
+    while (*puVar3 != bodyId) {
       puVar3 = puVar3 + 1;
       iVar4 = iVar4 + 1;
       if (puVar3 == puVar2 + iVar1) {
         return;
       }
     }
-    *(int *)&param_1->field_0x8 = iVar1 + -1;
+    *(int *)&vector->field_0x8 = iVar1 + -1;
     if (iVar1 + -1 != iVar4) {
       puVar2[iVar4] = puVar2[(longlong)iVar1 + -1];
     }
@@ -122,29 +122,29 @@ PhysicsBodyIdVector_Remove(hkArray<unsigned_int,hkContainerHeapAllocator> *param
 
 // 140ED1390  PhysicsBodyIdVector_GetSize  (physics/private/core/physicsbodyidvector.cpp:65)
 
-uint __cdecl PhysicsBodyIdVector_GetSize(hkArray<unsigned_int,hkContainerHeapAllocator> *param_1)
+uint __cdecl PhysicsBodyIdVector_GetSize(hkArray<unsigned_int,hkContainerHeapAllocator> *vector)
 
 {
-  if (param_1 == (hkArray<unsigned_int,hkContainerHeapAllocator> *)0x0) {
+  if (vector == (hkArray<unsigned_int,hkContainerHeapAllocator> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsbodyidvector.cpp"
                        ,0x42,ASSERT_TYPE_ASSERT,"( vector )","%s");
   }
-  return *(uint *)&param_1->field_0x8;
+  return *(uint *)&vector->field_0x8;
 }
 
 
 // 140ED1310  PhysicsBodyIdVector_Get  (physics/private/core/physicsbodyidvector.cpp:75)
 
 uint __cdecl
-PhysicsBodyIdVector_Get(hkArray<unsigned_int,hkContainerHeapAllocator> *param_1,uint param_2)
+PhysicsBodyIdVector_Get(hkArray<unsigned_int,hkContainerHeapAllocator> *vector,uint index)
 
 {
-  if (param_1 == (hkArray<unsigned_int,hkContainerHeapAllocator> *)0x0) {
+  if (vector == (hkArray<unsigned_int,hkContainerHeapAllocator> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsbodyidvector.cpp"
                        ,0x4c,ASSERT_TYPE_ASSERT,"( vector )","%s");
   }
-  return *(uint *)(*(longlong *)param_1 + (longlong)(int)param_2 * 4);
+  return *(uint *)(*(longlong *)vector + (longlong)(int)index * 4);
 }
 

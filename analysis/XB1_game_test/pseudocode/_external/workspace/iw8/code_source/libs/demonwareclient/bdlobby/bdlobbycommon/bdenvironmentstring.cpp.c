@@ -14,12 +14,12 @@ bdEnvironmentString * __thiscall bdEnvironmentString::bdEnvironmentString(bdEnvi
 
 bdEnvironmentString * __thiscall
 bdEnvironmentString::bdEnvironmentString
-          (bdEnvironmentString *this,char *param_1,char *param_2,char *param_3)
+          (bdEnvironmentString *this,char *devString,char *certString,char *prodString)
 
 {
-  bdStrlcpy(this->m_devString,param_1,0x400);
-  bdStrlcpy(this->m_certString,param_2,0x400);
-  bdStrlcpy(this->m_prodString,param_3,0x400);
+  bdStrlcpy(this->m_devString,devString,0x400);
+  bdStrlcpy(this->m_certString,certString,0x400);
+  bdStrlcpy(this->m_prodString,prodString,0x400);
   return this;
 }
 
@@ -27,24 +27,24 @@ bdEnvironmentString::bdEnvironmentString
 // 1435A3980  bdEnvironmentString  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bdenvironmentstring.cpp:30)
 
 bdEnvironmentString * __thiscall
-bdEnvironmentString::bdEnvironmentString(bdEnvironmentString *this,bdEnvironmentString *param_1)
+bdEnvironmentString::bdEnvironmentString(bdEnvironmentString *this,bdEnvironmentString *other)
 
 {
-  bdStrlcpy(this->m_devString,param_1->m_devString,0x400);
-  bdStrlcpy(this->m_certString,param_1->m_certString,0x400);
-  bdStrlcpy(this->m_prodString,param_1->m_prodString,0x400);
+  bdStrlcpy(this->m_devString,other->m_devString,0x400);
+  bdStrlcpy(this->m_certString,other->m_certString,0x400);
+  bdStrlcpy(this->m_prodString,other->m_prodString,0x400);
   return this;
 }
 
 
 // 1435A3CB0  setAll  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bdenvironmentstring.cpp:37)
 
-void __thiscall bdEnvironmentString::setAll(bdEnvironmentString *this,char *param_1)
+void __thiscall bdEnvironmentString::setAll(bdEnvironmentString *this,char *stringData)
 
 {
-  bdStrlcpy(this->m_devString,param_1,0x400);
-  bdStrlcpy(this->m_certString,param_1,0x400);
-  bdStrlcpy(this->m_prodString,param_1,0x400);
+  bdStrlcpy(this->m_devString,stringData,0x400);
+  bdStrlcpy(this->m_certString,stringData,0x400);
+  bdStrlcpy(this->m_prodString,stringData,0x400);
   return;
 }
 
@@ -52,13 +52,13 @@ void __thiscall bdEnvironmentString::setAll(bdEnvironmentString *this,char *para
 // 1435A3C10  set  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bdenvironmentstring.cpp:45)
 
 bool __thiscall
-bdEnvironmentString::set(bdEnvironmentString *this,bdEnvironment param_1,char *param_2)
+bdEnvironmentString::set(bdEnvironmentString *this,bdEnvironment environment,char *stringData)
 
 {
   int iVar1;
   undefined7 in_register_00000011;
   
-  iVar1 = (int)CONCAT71(in_register_00000011,param_1);
+  iVar1 = (int)CONCAT71(in_register_00000011,environment);
   if (iVar1 != 0) {
     if (iVar1 == 1) {
       this = (bdEnvironmentString *)this->m_certString;
@@ -73,20 +73,20 @@ bdEnvironmentString::set(bdEnvironmentString *this,bdEnvironment param_1,char *p
       this = (bdEnvironmentString *)this->m_prodString;
     }
   }
-  bdStrlcpy(this->m_devString,param_2,0x400);
+  bdStrlcpy(this->m_devString,stringData,0x400);
   return true;
 }
 
 
 // 1435A3B70  get  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bdenvironmentstring.cpp:66)
 
-char * __thiscall bdEnvironmentString::get(bdEnvironmentString *this,bdEnvironment param_1)
+char * __thiscall bdEnvironmentString::get(bdEnvironmentString *this,bdEnvironment environment)
 
 {
   int iVar1;
   undefined7 in_register_00000011;
   
-  iVar1 = (int)CONCAT71(in_register_00000011,param_1);
+  iVar1 = (int)CONCAT71(in_register_00000011,environment);
   if (iVar1 == 0) {
     return this->m_devString;
   }
@@ -105,13 +105,13 @@ char * __thiscall bdEnvironmentString::get(bdEnvironmentString *this,bdEnvironme
 
 // 1435A3AB0  bdEnvironmentToString  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bdenvironmentstring.cpp:87)
 
-char * __cdecl bdEnvironmentToString(bdEnvironment param_1)
+char * __cdecl bdEnvironmentToString(bdEnvironment environment)
 
 {
   int iVar1;
   undefined7 in_register_00000009;
   
-  iVar1 = (int)CONCAT71(in_register_00000009,param_1);
+  iVar1 = (int)CONCAT71(in_register_00000009,environment);
   if (iVar1 == 0) {
     return "DEV";
   }
@@ -127,20 +127,20 @@ char * __cdecl bdEnvironmentToString(bdEnvironment param_1)
 
 // 1435A3AF0  bdStringToEnvironment  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bdenvironmentstring.cpp:103)
 
-bdEnvironment __cdecl bdStringToEnvironment(char *param_1)
+bdEnvironment __cdecl bdStringToEnvironment(char *stringData)
 
 {
   int iVar1;
   
-  iVar1 = _stricmp(param_1,"DEV");
+  iVar1 = _stricmp(stringData,"DEV");
   if (iVar1 == 0) {
     return BD_ENVIRONMENT_DEV;
   }
-  iVar1 = _stricmp(param_1,"CERT");
+  iVar1 = _stricmp(stringData,"CERT");
   if (iVar1 == 0) {
     return BD_ENVIRONMENT_CERT;
   }
-  iVar1 = _stricmp(param_1,"PROD");
+  iVar1 = _stricmp(stringData,"PROD");
   return (iVar1 != 0) + BD_ENVIRONMENT_PROD;
 }
 

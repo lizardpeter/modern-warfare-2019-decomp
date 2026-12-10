@@ -2,13 +2,13 @@
 
 // 1438AD820  is_potentially_valid_image_base  (<external>/agent/_work/3/s/src/vctools/crt/vcstartup/src/utility/utility.cpp:28)
 
-bool __cdecl is_potentially_valid_image_base(void *param_1)
+bool __cdecl is_potentially_valid_image_base(void *image_base)
 
 {
   int *piVar1;
   
-  if ((((param_1 != (void *)0x0) && (*(short *)param_1 == 0x5a4d)) &&
-      (piVar1 = (int *)((longlong)*(int *)((longlong)param_1 + 0x3c) + (longlong)param_1),
+  if ((((image_base != (void *)0x0) && (*(short *)image_base == 0x5a4d)) &&
+      (piVar1 = (int *)((longlong)*(int *)((longlong)image_base + 0x3c) + (longlong)image_base),
       *piVar1 == 0x4550)) && ((short)piVar1[6] == 0x20b)) {
     return true;
   }
@@ -18,23 +18,23 @@ bool __cdecl is_potentially_valid_image_base(void *param_1)
 
 // 1438AD7BC  find_pe_section  (<external>/agent/_work/3/s/src/vctools/crt/vcstartup/src/utility/utility.cpp:61)
 
-_IMAGE_SECTION_HEADER * __cdecl find_pe_section(uchar *param_1,ulong64 param_2)
+_IMAGE_SECTION_HEADER * __cdecl find_pe_section(uchar *image_base,ulong64 rva)
 
 {
   _IMAGE_SECTION_HEADER *p_Var1;
   longlong lVar2;
   _IMAGE_SECTION_HEADER *p_Var3;
   
-  lVar2 = (longlong)*(int *)(param_1 + 0x3c);
+  lVar2 = (longlong)*(int *)(image_base + 0x3c);
   p_Var3 = (_IMAGE_SECTION_HEADER *)
-           (param_1 + (ulonglong)*(ushort *)(param_1 + lVar2 + 0x14) + 0x18 + lVar2);
-  p_Var1 = p_Var3 + *(ushort *)(param_1 + lVar2 + 6);
+           (image_base + (ulonglong)*(ushort *)(image_base + lVar2 + 0x14) + 0x18 + lVar2);
+  p_Var1 = p_Var3 + *(ushort *)(image_base + lVar2 + 6);
   while( true ) {
     if (p_Var3 == p_Var1) {
       return (_IMAGE_SECTION_HEADER *)0x0;
     }
-    if ((p_Var3->VirtualAddress <= param_2) &&
-       (param_2 < (p_Var3->Misc).PhysicalAddress + p_Var3->VirtualAddress)) break;
+    if ((p_Var3->VirtualAddress <= rva) &&
+       (rva < (p_Var3->Misc).PhysicalAddress + p_Var3->VirtualAddress)) break;
     p_Var3 = p_Var3 + 1;
   }
   return p_Var3;
@@ -46,7 +46,7 @@ _IMAGE_SECTION_HEADER * __cdecl find_pe_section(uchar *param_1,ulong64 param_2)
 /* WARNING: Removing unreachable block (ram,0x0001438adc2a) */
 /* WARNING: Enum "SectionFlags": Some values do not have unique names */
 
-bool __cdecl __scrt_is_nonwritable_in_current_image(void *param_1)
+bool __cdecl __scrt_is_nonwritable_in_current_image(void *target)
 
 {
   bool bVar1;
@@ -54,8 +54,8 @@ bool __cdecl __scrt_is_nonwritable_in_current_image(void *param_1)
   
   for (pIVar2 = &IMAGE_SECTION_HEADER_140000268; pIVar2 != (IMAGE_SECTION_HEADER *)&DAT_140000420;
       pIVar2 = pIVar2 + 1) {
-    if (((ulonglong)(uint)pIVar2->VirtualAddress <= (longlong)param_1 - 0x140000000U) &&
-       ((longlong)param_1 - 0x140000000U <
+    if (((ulonglong)(uint)pIVar2->VirtualAddress <= (longlong)target - 0x140000000U) &&
+       ((longlong)target - 0x140000000U <
         (ulonglong)((pIVar2->Misc).PhysicalAddress + pIVar2->VirtualAddress))) goto LAB_1438adc13;
   }
   pIVar2 = (IMAGE_SECTION_HEADER *)0x0;
@@ -122,13 +122,13 @@ LAB_1438ad896:
 // 1438ADC5C  __scrt_release_startup_lock  (<external>/agent/_work/3/s/src/vctools/crt/vcstartup/src/utility/utility.cpp:160)
 // global __scrt_native_startup_lock 1567827e8 HighGlobal void * (8)
 
-void __cdecl __scrt_release_startup_lock(bool param_1)
+void __cdecl __scrt_release_startup_lock(bool is_nested)
 
 {
   int iVar1;
   
   iVar1 = __scrt_is_ucrt_dll_in_use();
-  if ((iVar1 != 0) && (!param_1)) {
+  if ((iVar1 != 0) && (!is_nested)) {
     LOCK();
     __scrt_native_startup_lock = (void *)0x0;
     UNLOCK();
@@ -140,12 +140,12 @@ void __cdecl __scrt_release_startup_lock(bool param_1)
 // 1438ADA30  __scrt_initialize_crt  (<external>/agent/_work/3/s/src/vctools/crt/vcstartup/src/utility/utility.cpp:185)
 // global is_initialized_as_dll register:00000000 HighGlobal bool (1)
 
-bool __cdecl __scrt_initialize_crt(__scrt_module_type param_1)
+bool __cdecl __scrt_initialize_crt(__scrt_module_type module_type)
 
 {
   bool bVar1;
   
-  if (param_1 == dll) {
+  if (module_type == dll) {
     is_initialized_as_dll = true;
   }
   __isa_available_init();
@@ -164,12 +164,12 @@ bool __cdecl __scrt_initialize_crt(__scrt_module_type param_1)
 // 1438ADC8C  __scrt_uninitialize_crt  (<external>/agent/_work/3/s/src/vctools/crt/vcstartup/src/utility/utility.cpp:209)
 // global is_initialized_as_dll 1567827f0 HighGlobal bool (1)
 
-bool __cdecl __scrt_uninitialize_crt(bool param_1,bool param_2)
+bool __cdecl __scrt_uninitialize_crt(bool is_terminating,bool from_exit)
 
 {
-  if ((!is_initialized_as_dll) || (!param_2)) {
-    __scrt_stub_for_acrt_uninitialize(param_1);
-    __scrt_stub_for_acrt_uninitialize(param_1);
+  if ((!is_initialized_as_dll) || (!from_exit)) {
+    __scrt_stub_for_acrt_uninitialize(is_terminating);
+    __scrt_stub_for_acrt_uninitialize(is_terminating);
   }
   return true;
 }
@@ -179,7 +179,7 @@ bool __cdecl __scrt_uninitialize_crt(bool param_1,bool param_2)
 // global __security_cookie 14888ec78 HighGlobal ulong64 (8)
 // global module_local_atexit_table 1567827f8 HighGlobal _func___cdecl_void * * (8)
 
-_func___cdecl_int * __cdecl _onexit(_func___cdecl_int *param_1)
+_func___cdecl_int * __cdecl _onexit(_func___cdecl_int *function)
 
 {
   int iVar1;
@@ -193,11 +193,11 @@ _func___cdecl_int * __cdecl _onexit(_func___cdecl_int *param_1)
     iVar1 = _crt_atexit();
   }
   else {
-    iVar1 = _register_onexit_function(&module_local_atexit_table,param_1);
+    iVar1 = _register_onexit_function(&module_local_atexit_table,function);
   }
   p_Var3 = (_func___cdecl_int *)0x0;
   if (iVar1 == 0) {
-    p_Var3 = param_1;
+    p_Var3 = function;
   }
   return p_Var3;
 }
@@ -205,12 +205,12 @@ _func___cdecl_int * __cdecl _onexit(_func___cdecl_int *param_1)
 
 // 1438ADD6C  atexit  (<external>/agent/_work/3/s/src/vctools/crt/vcstartup/src/utility/utility.cpp:274)
 
-int __cdecl atexit(_func___cdecl_void *param_1)
+int __cdecl atexit(_func___cdecl_void *function)
 
 {
   _func___cdecl_int *p_Var1;
   
-  p_Var1 = _onexit((_func___cdecl_int *)param_1);
+  p_Var1 = _onexit((_func___cdecl_int *)function);
   return (p_Var1 != (_func___cdecl_int *)0x0) - 1;
 }
 
@@ -219,7 +219,7 @@ int __cdecl atexit(_func___cdecl_void *param_1)
 // global __security_cookie 14888ec78 HighGlobal ulong64 (8)
 // global module_local_at_quick_exit_table 156782810 HighGlobal _func___cdecl_void * * (8)
 
-int __cdecl at_quick_exit(_func___cdecl_void *param_1)
+int __cdecl at_quick_exit(_func___cdecl_void *function)
 
 {
   int iVar1;
@@ -229,10 +229,10 @@ int __cdecl at_quick_exit(_func___cdecl_void *param_1)
   if (((__security_cookie ^ (ulonglong)module_local_at_quick_exit_table._first) >> bVar2 |
       (__security_cookie ^ (ulonglong)module_local_at_quick_exit_table._first) << 0x40 - bVar2) ==
       0xffffffffffffffff) {
-    iVar1 = _crt_at_quick_exit(param_1);
+    iVar1 = _crt_at_quick_exit(function);
     return iVar1;
   }
-  iVar1 = _register_onexit_function(&module_local_at_quick_exit_table,param_1);
+  iVar1 = _register_onexit_function(&module_local_at_quick_exit_table,function);
   return iVar1;
 }
 
@@ -243,19 +243,19 @@ int __cdecl at_quick_exit(_func___cdecl_void *param_1)
 // global module_local_atexit_table register:00000000 HighGlobal _func___cdecl_void * * (8)
 // global module_local_at_quick_exit_table unique:1000010c HighGlobal _func___cdecl_void * * (8)
 
-bool __cdecl __scrt_initialize_onexit_tables(__scrt_module_type param_1)
+bool __cdecl __scrt_initialize_onexit_tables(__scrt_module_type module_type)
 
 {
   byte bVar1;
   int iVar2;
   
   if (!module_local_atexit_table_initialized) {
-    if (exe < param_1) {
+    if (exe < module_type) {
                     /* WARNING: Subroutine does not return */
       __scrt_fastfail(5);
     }
     iVar2 = __scrt_is_ucrt_dll_in_use();
-    if ((iVar2 == 0) || (param_1 != dll)) {
+    if ((iVar2 == 0) || (module_type != dll)) {
       bVar1 = 0x40 - ((byte)__security_cookie & 0x3f) & 0x3f;
       module_local_atexit_table._first =
            (_func___cdecl_void **)
@@ -283,18 +283,18 @@ bool __cdecl __scrt_initialize_onexit_tables(__scrt_module_type param_1)
 
 int __cdecl
 __scrt_dllmain_exception_filter
-          (HINSTANCE__ *param_1,ulong param_2,void *param_3,
-          _func___cdecl_int_HINSTANCE___ptr_ulong_void_ptr *param_4,ulong param_5,
-          _EXCEPTION_POINTERS *param_6)
+          (HINSTANCE__ *instance,ulong reason,void *reserved,
+          _func___cdecl_int_HINSTANCE___ptr_ulong_void_ptr *crt_dllmain,ulong exception_code_,
+          _EXCEPTION_POINTERS *exception_info_)
 
 {
   int iVar1;
   
   iVar1 = __scrt_is_ucrt_dll_in_use();
-  if ((iVar1 == 0) && (param_2 == 1)) {
+  if ((iVar1 == 0) && (reason == 1)) {
     _guard_dispatch_icall_nop();
   }
-  iVar1 = _seh_filter_dll(param_5,param_6);
+  iVar1 = _seh_filter_dll(exception_code_,exception_info_);
   return iVar1;
 }
 
@@ -374,11 +374,11 @@ int __cdecl __scrt_narrow_argv_policy::configure_argv(void)
 void __cdecl __scrt_dllmain_uninitialize_critical(void)
 
 {
-  bool bVar1;
+  bool __formal;
   
-  bVar1 = false;
+  __formal = false;
   __scrt_stub_for_acrt_uninitialize_critical(false);
-  __scrt_stub_for_acrt_uninitialize_critical(bVar1);
+  __scrt_stub_for_acrt_uninitialize_critical(__formal);
   return;
 }
 
@@ -431,15 +431,15 @@ bool __cdecl __scrt_dllmain_crt_thread_detach(void)
 // global __security_cookie 14888ec78 HighGlobal ulong64 (8)
 
 _func___cdecl_void ** __cdecl
-__crt_fast_decode_pointer<void_(__cdecl**)(void)>(_func___cdecl_void **param_1)
+__crt_fast_decode_pointer<void_(__cdecl**)(void)>(_func___cdecl_void **p)
 
 {
   byte bVar1;
   
   bVar1 = (byte)__security_cookie & 0x3f;
   return (_func___cdecl_void **)
-         ((__security_cookie ^ (ulonglong)param_1) >> bVar1 |
-         (__security_cookie ^ (ulonglong)param_1) << 0x40 - bVar1);
+         ((__security_cookie ^ (ulonglong)p) >> bVar1 |
+         (__security_cookie ^ (ulonglong)p) << 0x40 - bVar1);
 }
 
 
@@ -447,14 +447,14 @@ __crt_fast_decode_pointer<void_(__cdecl**)(void)>(_func___cdecl_void **param_1)
 // global __security_cookie 14888ec78 HighGlobal ulong64 (8)
 
 _func___cdecl_void ** __cdecl
-__crt_fast_encode_pointer<void_(__cdecl**)(void)>(_func___cdecl_void **param_1)
+__crt_fast_encode_pointer<void_(__cdecl**)(void)>(_func___cdecl_void **p)
 
 {
   byte bVar1;
   
   bVar1 = 0x40 - ((byte)__security_cookie & 0x3f) & 0x3f;
   return (_func___cdecl_void **)
-         (((ulonglong)param_1 >> bVar1 | (longlong)param_1 << 0x40 - bVar1) ^ __security_cookie);
+         (((ulonglong)p >> bVar1 | (longlong)p << 0x40 - bVar1) ^ __security_cookie);
 }
 
 

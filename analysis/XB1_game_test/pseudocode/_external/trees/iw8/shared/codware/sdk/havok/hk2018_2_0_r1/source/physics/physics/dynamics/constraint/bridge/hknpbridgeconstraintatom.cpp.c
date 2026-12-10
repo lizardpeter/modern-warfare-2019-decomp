@@ -26,14 +26,14 @@ void __thiscall hknpBridgeConstraintAtom::afterReflectNew(hknpBridgeConstraintAt
 
 void __thiscall
 hknpBridgeConstraintAtom::init
-          (hknpBridgeConstraintAtom *this,hkpConstraintData *param_1,bool param_2)
+          (hknpBridgeConstraintAtom *this,hkpConstraintData *ctData,bool wantsRuntime)
 
 {
   undefined1 local_res8 [4];
   int local_resc;
   
-  hkpBridgeConstraintAtom::init((hkpBridgeConstraintAtom *)this,param_1);
-  (**(code **)(param_1->_padding_ + 0x98))(param_1,param_2,local_res8);
+  hkpBridgeConstraintAtom::init((hkpBridgeConstraintAtom *)this,ctData);
+  (**(code **)(ctData->_padding_ + 0x98))(ctData,wantsRuntime,local_res8);
   this->m_numSolverResults = local_resc;
   return;
 }
@@ -43,15 +43,16 @@ hknpBridgeConstraintAtom::init
 
 hknpMalleableConstraintData * __thiscall
 hknpMalleableConstraintData::hknpMalleableConstraintData
-          (hknpMalleableConstraintData *this,hkpConstraintData *param_1,bool param_2)
+          (hknpMalleableConstraintData *this,hkpConstraintData *constraintData,bool wantsRuntime)
 
 {
-  hkpWrappedConstraintData::hkpWrappedConstraintData((hkpWrappedConstraintData *)this,param_1);
+  hkpWrappedConstraintData::hkpWrappedConstraintData
+            ((hkpWrappedConstraintData *)this,constraintData);
   *(undefined ***)this = vftable;
   hknpBridgeConstraintAtom::hknpBridgeConstraintAtom(&this->m_atom);
-  (this->m_wantsRuntime).m_bool = param_2;
+  (this->m_wantsRuntime).m_bool = wantsRuntime;
   this->m_strength = 0.01;
-  hknpBridgeConstraintAtom::init(&this->m_atom,(hkpConstraintData *)this,param_2);
+  hknpBridgeConstraintAtom::init(&this->m_atom,(hkpConstraintData *)this,wantsRuntime);
   return this;
 }
 
@@ -76,12 +77,12 @@ hknpMalleableConstraintData::~hknpMalleableConstraintData(hknpMalleableConstrain
 
 void __thiscall
 hknpMalleableConstraintData::getConstraintInfo
-          (hknpMalleableConstraintData *this,ConstraintInfo *param_1)
+          (hknpMalleableConstraintData *this,ConstraintInfo *info)
 
 {
   (**(code **)(**(longlong **)&this->field_0x20 + 0x20))();
-  param_1->m_sizeOfAllAtoms = 0x30;
-  param_1->m_atoms = (hkpConstraintAtom *)&this->m_atom;
+  info->m_sizeOfAllAtoms = 0x30;
+  info->m_atoms = (hkpConstraintAtom *)&this->m_atom;
   return;
 }
 
@@ -90,7 +91,7 @@ hknpMalleableConstraintData::getConstraintInfo
 
 void __thiscall
 hknpMalleableConstraintData::getRuntimeInfo
-          (hknpMalleableConstraintData *this,hkBool param_1,RuntimeInfo *param_2)
+          (hknpMalleableConstraintData *this,hkBool wantRuntime,RuntimeInfo *infoOut)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142fc0577. Too many branches */
@@ -107,8 +108,7 @@ hknpMalleableConstraintData::getRuntimeInfo
 
 void __thiscall
 hknpMalleableConstraintData::buildJacobian
-          (hknpMalleableConstraintData *this,hkpConstraintQueryIn *param_1,
-          hkpConstraintQueryOut *param_2)
+          (hknpMalleableConstraintData *this,hkpConstraintQueryIn *in,hkpConstraintQueryOut *out)
 
 {
   undefined1 auStackY_108 [32];
@@ -134,34 +134,34 @@ hknpMalleableConstraintData::buildJacobian
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_108;
-  local_b8._0_8_ = *(undefined8 *)param_1;
-  local_b8._8_8_ = *(undefined8 *)&param_1->field_0x8;
-  local_b8._16_8_ = *(undefined8 *)&param_1->field_0x10;
-  local_b8._24_8_ = *(undefined8 *)&param_1->field_0x18;
-  local_38._0_4_ = param_1->m_accumulatorAIndex;
-  local_38._4_4_ = param_1->m_accumulatorBIndex;
-  p_Stack_30 = param_1->m_beginConstraints;
-  hStack_28.member = (param_1->m_constraintIdentifier).member;
-  uStack_20 = *(undefined8 *)&param_1->field_0x98;
+  local_b8._0_8_ = *(undefined8 *)in;
+  local_b8._8_8_ = *(undefined8 *)&in->field_0x8;
+  local_b8._16_8_ = *(undefined8 *)&in->field_0x10;
+  local_b8._24_8_ = *(undefined8 *)&in->field_0x18;
+  local_38._0_4_ = in->m_accumulatorAIndex;
+  local_38._4_4_ = in->m_accumulatorBIndex;
+  p_Stack_30 = in->m_beginConstraints;
+  hStack_28.member = (in->m_constraintIdentifier).member;
+  uStack_20 = *(undefined8 *)&in->field_0x98;
   local_bc = 0;
-  local_b8._40_8_ = *(undefined8 *)&param_1->field_0x28;
-  phStack_88 = param_1->m_bodyA;
-  phStack_80 = param_1->m_bodyB;
-  local_78 = param_1->m_transformA;
-  phStack_70 = param_1->m_transformB;
-  uStack_68._0_4_ = param_1->m_tau;
-  uStack_68._4_4_ = param_1->m_damping;
-  uStack_60 = *(undefined8 *)&param_1->field_0x58;
-  local_58.m128_u64[0] = (param_1->m_maxConstraintViolationSqrd).m_real.m128_u64[0];
-  local_58.m128_u64[1] = (param_1->m_maxConstraintViolationSqrd).m_real.m128_u64[1];
-  phStack_48 = param_1->m_constraintInstance;
-  phStack_40 = param_1->m_violatedConstraints;
-  local_b8._36_4_ = (undefined4)((ulonglong)*(undefined8 *)&param_1->field_0x20 >> 0x20);
-  local_b8._32_4_ = (undefined4)*(undefined8 *)&param_1->field_0x20;
+  local_b8._40_8_ = *(undefined8 *)&in->field_0x28;
+  phStack_88 = in->m_bodyA;
+  phStack_80 = in->m_bodyB;
+  local_78 = in->m_transformA;
+  phStack_70 = in->m_transformB;
+  uStack_68._0_4_ = in->m_tau;
+  uStack_68._4_4_ = in->m_damping;
+  uStack_60 = *(undefined8 *)&in->field_0x58;
+  local_58.m128_u64[0] = (in->m_maxConstraintViolationSqrd).m_real.m128_u64[0];
+  local_58.m128_u64[1] = (in->m_maxConstraintViolationSqrd).m_real.m128_u64[1];
+  phStack_48 = in->m_constraintInstance;
+  phStack_40 = in->m_violatedConstraints;
+  local_b8._36_4_ = (undefined4)((ulonglong)*(undefined8 *)&in->field_0x20 >> 0x20);
+  local_b8._32_4_ = (undefined4)*(undefined8 *)&in->field_0x20;
   local_b8._36_4_ = (float)local_b8._36_4_ * this->m_strength;
   (**(code **)(**(longlong **)&this->field_0x20 + 0x20))(*(longlong **)&this->field_0x20,local_d8);
   hknpSolverBuildJacobianFromAtomsNotContact
-            (local_c8,local_c0,(hkpConstraintQueryIn *)local_b8,param_2,(hkTimerVolume *)0x0);
+            (local_c8,local_c0,(hkpConstraintQueryIn *)local_b8,out,(hkTimerVolume *)0x0);
   return;
 }
 
@@ -169,10 +169,10 @@ hknpMalleableConstraintData::buildJacobian
 // 142FC0640  setStrength  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/dynamics/constraint/bridge/hknpbridgeconstraintatom.cpp:71)
 
 void __thiscall
-hknpMalleableConstraintData::setStrength(hknpMalleableConstraintData *this,float param_1)
+hknpMalleableConstraintData::setStrength(hknpMalleableConstraintData *this,float tau)
 
 {
-  this->m_strength = param_1;
+  this->m_strength = tau;
   return;
 }
 
@@ -218,7 +218,7 @@ hknpMalleableConstraintData::deepClone(hknpMalleableConstraintData *this)
   hkpConstraintData *phVar1;
   hkMemoryRouter *phVar2;
   hknpMalleableConstraintData *phVar3;
-  float fVar4;
+  float tau;
   
   phVar1 = (hkpConstraintData *)(**(code **)(*(longlong *)this + 0xd8))();
   phVar1 = hkpConstraintDataUtils::deepClone(phVar1);
@@ -235,8 +235,8 @@ hknpMalleableConstraintData::deepClone(hknpMalleableConstraintData *this)
     phVar3 = hknpMalleableConstraintData(phVar3,phVar1,(this->m_wantsRuntime).m_bool != '\0');
   }
   hkReferencedObject::removeReference((hkReferencedObject *)phVar1);
-  fVar4 = getStrength(this);
-  setStrength(phVar3,fVar4);
+  tau = getStrength(this);
+  setStrength(phVar3,tau);
   return (hkpWrappedConstraintData *)phVar3;
 }
 

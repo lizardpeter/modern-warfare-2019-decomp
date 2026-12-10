@@ -3,7 +3,7 @@
 // 142D98BC0  hclFullClothTask  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/task/fullcloth/hclfullclothtask.cpp:27)
 
 hclFullClothTask * __thiscall
-hclFullClothTask::hclFullClothTask(hclFullClothTask *this,hclOperatorExecutionData *param_1)
+hclFullClothTask::hclFullClothTask(hclFullClothTask *this,hclOperatorExecutionData *exeData)
 
 {
   hclWorld *phVar1;
@@ -17,19 +17,19 @@ hclFullClothTask::hclFullClothTask(hclFullClothTask *this,hclOperatorExecutionDa
   *(undefined ***)this = vftable_for_hkReferencedObject_;
   *(undefined ***)&this->field_0x20 = vftable_for_hkTask_;
   *(undefined4 *)&this->field_0x10 = 0x1ffff;
-  uVar4 = *(undefined4 *)&param_1->field_0x4;
-  phVar1 = param_1->m_world;
-  phVar2 = param_1->m_clothInstance;
-  pvVar3 = param_1->m_runtimeBuffer;
-  (this->m_executionData).m_timeStep = param_1->m_timeStep;
+  uVar4 = *(undefined4 *)&exeData->field_0x4;
+  phVar1 = exeData->m_world;
+  phVar2 = exeData->m_clothInstance;
+  pvVar3 = exeData->m_runtimeBuffer;
+  (this->m_executionData).m_timeStep = exeData->m_timeStep;
   *(undefined4 *)&(this->m_executionData).field_0x4 = uVar4;
   (this->m_executionData).m_world = phVar1;
   (this->m_executionData).m_clothInstance = phVar2;
   (this->m_executionData).m_runtimeBuffer = pvVar3;
-  uVar5 = *(undefined3 *)&param_1->field_0x21;
-  fVar6 = param_1->m_stateTiming;
+  uVar5 = *(undefined3 *)&exeData->field_0x21;
+  fVar6 = exeData->m_stateTiming;
   (this->m_executionData).m_onTheFlyNotifications =
-       (hkBool)(param_1->m_onTheFlyNotifications).m_bool;
+       (hkBool)(exeData->m_onTheFlyNotifications).m_bool;
   *(undefined3 *)&(this->m_executionData).field_0x21 = uVar5;
   (this->m_executionData).m_stateTiming = fVar6;
   return this;
@@ -48,11 +48,11 @@ char * __thiscall hclFullClothTask::getName(hclFullClothTask *this)
 // 142D98DD0  getDebugAttributes  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/task/fullcloth/hclfullclothtask.cpp:37)
 
 void __thiscall
-hclFullClothTask::getDebugAttributes(hclFullClothTask *this,DebugAttributes *param_1)
+hclFullClothTask::getDebugAttributes(hclFullClothTask *this,DebugAttributes *attributesOut)
 
 {
   hkStringBuf::operator=
-            (&param_1->m_extraInfo,
+            (&attributesOut->m_extraInfo,
              (char *)(*(ulonglong *)(*(longlong *)(*(longlong *)&this->field_0x20 + 0x18) + 0x18) &
                      0xfffffffffffffffe));
   return;
@@ -65,33 +65,33 @@ hclFullClothTask::getDebugAttributes(hclFullClothTask *this,DebugAttributes *par
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __thiscall hclFullClothTask::process(hclFullClothTask *this,Input *param_1)
+void __thiscall hclFullClothTask::process(hclFullClothTask *this,Input *input)
 
 {
-  undefined1 *puVar1;
-  undefined8 uVar2;
-  undefined4 uVar3;
+  undefined1 *executionData;
+  undefined8 uVar1;
+  undefined4 uVar2;
+  longlong lVar3;
   longlong lVar4;
-  longlong lVar5;
-  longlong *plVar6;
+  longlong *plVar5;
   hclClothInstance *this_00;
-  code *pcVar7;
-  bool bVar8;
-  hkBool hVar9;
+  code *pcVar6;
+  bool bVar7;
+  hkBool hVar8;
+  hkMonitorStream *phVar9;
   hkMonitorStream *phVar10;
-  hkMonitorStream *phVar11;
-  int *piVar12;
+  int *piVar11;
   undefined7 extraout_var;
-  void *pvVar13;
+  void *pvVar12;
+  ulong64 uVar13;
   ulong64 uVar14;
-  ulong64 uVar15;
+  ulonglong uVar15;
   ulonglong uVar16;
-  ulonglong uVar17;
-  uint uVar18;
+  uint uVar17;
+  ulonglong uVar18;
   ulonglong uVar19;
-  ulonglong uVar20;
+  double dVar20;
   double dVar21;
-  double dVar22;
   undefined1 auStackY_d8 [32];
   undefined1 local_a7 [47];
   ulong64 local_78;
@@ -101,143 +101,143 @@ void __thiscall hclFullClothTask::process(hclFullClothTask *this,Input *param_1)
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_d8;
   local_a7._31_8_ = this;
-  phVar10 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
-  local_a7._39_8_ = phVar10;
-  bVar8 = hclTimerVolumeTags::addMonitorStreamTag
-                    ((hclTimerVolumeTags *)(*(longlong *)&this->field_0x18 + 0x50),phVar10,
+  phVar9 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
+  local_a7._39_8_ = phVar9;
+  bVar7 = hclTimerVolumeTags::addMonitorStreamTag
+                    ((hclTimerVolumeTags *)(*(longlong *)&this->field_0x18 + 0x50),phVar9,
                      EXECUTE_OPERATORS);
-  phVar11 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
-  if (phVar11 != (hkMonitorStream *)0x0) {
-    hkMonitorStream::timerBegin(phVar11,"TtCloth");
+  phVar10 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
+  if (phVar10 != (hkMonitorStream *)0x0) {
+    hkMonitorStream::timerBegin(phVar10,"TtCloth");
   }
-  lVar4 = *(longlong *)&this->field_0x20;
-  uVar19 = 0;
-  local_a7._23_8_ = *(longlong *)(lVar4 + 0x18);
-  lVar5 = *(longlong *)
-           (*(longlong *)(local_a7._23_8_ + 0x60) + (longlong)*(int *)(lVar4 + 0x134) * 8);
-  uVar20 = uVar19;
-  if (0 < *(int *)(lVar4 + 0x90)) {
-    piVar12 = *(int **)(lVar4 + 0x88);
-    uVar16 = uVar19;
-    uVar17 = uVar19;
+  lVar3 = *(longlong *)&this->field_0x20;
+  uVar18 = 0;
+  local_a7._23_8_ = *(longlong *)(lVar3 + 0x18);
+  lVar4 = *(longlong *)
+           (*(longlong *)(local_a7._23_8_ + 0x60) + (longlong)*(int *)(lVar3 + 0x134) * 8);
+  uVar19 = uVar18;
+  if (0 < *(int *)(lVar3 + 0x90)) {
+    piVar11 = *(int **)(lVar3 + 0x88);
+    uVar15 = uVar18;
+    uVar16 = uVar18;
     do {
-      if (*piVar12 == *(int *)(lVar4 + 0x134)) {
-        lVar4 = *(longlong *)(*(int **)(lVar4 + 0x88) + (longlong)(int)uVar17 * 4 + 2);
-        if (lVar4 != 0) {
-          uVar20 = *(ulonglong *)(lVar4 + 0x18);
+      if (*piVar11 == *(int *)(lVar3 + 0x134)) {
+        lVar3 = *(longlong *)(*(int **)(lVar3 + 0x88) + (longlong)(int)uVar16 * 4 + 2);
+        if (lVar3 != 0) {
+          uVar19 = *(ulonglong *)(lVar3 + 0x18);
         }
         break;
       }
-      uVar17 = (ulonglong)((int)uVar17 + 1);
-      uVar16 = uVar16 + 1;
-      piVar12 = piVar12 + 4;
-    } while ((longlong)uVar16 < (longlong)*(int *)(lVar4 + 0x90));
+      uVar16 = (ulonglong)((int)uVar16 + 1);
+      uVar15 = uVar15 + 1;
+      piVar11 = piVar11 + 4;
+    } while ((longlong)uVar15 < (longlong)*(int *)(lVar3 + 0x90));
   }
-  hVar9 = hclWorld::_reusingBuffers(*(hclWorld **)&this->field_0x18);
-  if (*(char *)CONCAT71(extraout_var,hVar9.m_bool) != '\0') {
-    pvVar13 = hclWorld::_getNextAvailableBuffer(*(hclWorld **)&this->field_0x18);
-    *(void **)&this->field_0x28 = pvVar13;
-    if (pvVar13 == (void *)0x0) {
-      pcVar7 = (code *)swi(3);
-      (*pcVar7)();
+  hVar8 = hclWorld::_reusingBuffers(*(hclWorld **)&this->field_0x18);
+  if (*(char *)CONCAT71(extraout_var,hVar8.m_bool) != '\0') {
+    pvVar12 = hclWorld::_getNextAvailableBuffer(*(hclWorld **)&this->field_0x18);
+    *(void **)&this->field_0x28 = pvVar12;
+    if (pvVar12 == (void *)0x0) {
+      pcVar6 = (code *)swi(3);
+      (*pcVar6)();
       return;
     }
   }
-  uVar14 = hkStopwatch::getTicksPerSecond();
-  dVar22 = (double)(longlong)uVar14;
-  if ((longlong)uVar14 < 0) {
-    dVar22 = dVar22 + 1.8446744073709552e+19;
+  uVar13 = hkStopwatch::getTicksPerSecond();
+  dVar21 = (double)(longlong)uVar13;
+  if ((longlong)uVar13 < 0) {
+    dVar21 = dVar21 + 1.8446744073709552e+19;
   }
-  uVar14 = hkStopwatch::getTickCounter();
-  local_78 = uVar14;
-  phVar11 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
-  if (phVar11 != (hkMonitorStream *)0x0) {
+  uVar13 = hkStopwatch::getTickCounter();
+  local_78 = uVar13;
+  phVar10 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
+  if (phVar10 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerBeginObjectName
-              (phVar11,(char *)(*(ulonglong *)
+              (phVar10,(char *)(*(ulonglong *)
                                  (*(longlong *)(*(longlong *)&this->field_0x20 + 0x18) + 0x18) &
                                0xfffffffffffffffe),"Ot");
   }
-  puVar1 = &this->field_0x10;
+  executionData = &this->field_0x10;
   hclClothInstance::_preExecuteCloth
-            (*(hclClothInstance **)&this->field_0x20,(hclOperatorExecutionData *)puVar1);
-  phVar11 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
-  if (phVar11 != (hkMonitorStream *)0x0) {
-    hkMonitorStream::timerBegin(phVar11,"TtExecute Operators");
+            (*(hclClothInstance **)&this->field_0x20,(hclOperatorExecutionData *)executionData);
+  phVar10 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
+  if (phVar10 != (hkMonitorStream *)0x0) {
+    hkMonitorStream::timerBegin(phVar10,"TtExecute Operators");
   }
   local_a7._7_8_ = (undefined8 *)0x0;
-  if (bVar8) {
-    if (phVar10 != (hkMonitorStream *)0x0) {
-      hkMonitorStream::timerBegin(phVar10,"Tt");
+  if (bVar7) {
+    if (phVar9 != (hkMonitorStream *)0x0) {
+      hkMonitorStream::timerBegin(phVar9,"Tt");
     }
     local_a7._7_8_ = (undefined8 *)0x0;
     local_a7._15_8_ = (undefined8 *)0x0;
-    if (phVar10 != (hkMonitorStream *)0x0) {
+    if (phVar9 != (hkMonitorStream *)0x0) {
       hkMonitorStream::monitorAddStruct
-                (phVar10,"As",(void **)(local_a7 + 0xf),(Type *)hkTimerVolume::typeData,0x18,4);
+                (phVar9,"As",(void **)(local_a7 + 0xf),(Type *)hkTimerVolume::typeData,0x18,4);
       local_a7._7_8_ = local_a7._15_8_;
     }
   }
-  uVar2 = local_a7._23_8_;
-  uVar16 = uVar19;
-  if (0 < *(int *)(lVar5 + 0x28)) {
+  uVar1 = local_a7._23_8_;
+  uVar15 = uVar18;
+  if (0 < *(int *)(lVar4 + 0x28)) {
     do {
-      if (uVar20 == 0) {
-        uVar18 = 1;
+      if (uVar19 == 0) {
+        uVar17 = 1;
       }
       else {
-        uVar18 = *(uint *)(uVar16 + *(longlong *)(uVar20 + 0x18));
+        uVar17 = *(uint *)(uVar15 + *(longlong *)(uVar19 + 0x18));
       }
-      plVar6 = *(longlong **)
-                (*(longlong *)(uVar2 + 0x50) +
-                (longlong)*(int *)(uVar16 + *(longlong *)(lVar5 + 0x20)) * 8);
-      if (0 < (int)uVar18) {
-        uVar17 = (ulonglong)uVar18;
+      plVar5 = *(longlong **)
+                (*(longlong *)(uVar1 + 0x50) +
+                (longlong)*(int *)(uVar15 + *(longlong *)(lVar4 + 0x20)) * 8);
+      if (0 < (int)uVar17) {
+        uVar16 = (ulonglong)uVar17;
         do {
-          (**(code **)(*plVar6 + 0x20))(plVar6,puVar1);
-          uVar17 = uVar17 - 1;
-        } while (uVar17 != 0);
+          (**(code **)(*plVar5 + 0x20))(plVar5,executionData);
+          uVar16 = uVar16 - 1;
+        } while (uVar16 != 0);
       }
-      uVar18 = (int)uVar19 + 1;
-      uVar19 = (ulonglong)uVar18;
-      phVar10 = (hkMonitorStream *)local_a7._39_8_;
-      uVar14 = local_78;
+      uVar17 = (int)uVar18 + 1;
+      uVar18 = (ulonglong)uVar17;
+      phVar9 = (hkMonitorStream *)local_a7._39_8_;
+      uVar13 = local_78;
       this = (hclFullClothTask *)local_a7._31_8_;
-      uVar16 = uVar16 + 4;
-    } while ((int)uVar18 < *(int *)(lVar5 + 0x28));
+      uVar15 = uVar15 + 4;
+    } while ((int)uVar17 < *(int *)(lVar4 + 0x28));
   }
-  if (bVar8) {
+  if (bVar7) {
     hclCharacterUtils::getClothAabb((hclClothInstance *)local_a7,*(hkAabb **)&this->field_0x20);
-    uVar2 = vmovlps_avx(local_68);
-    *(undefined8 *)local_a7._7_8_ = uVar2;
-    uVar3 = vextractps_avx(local_68,2);
-    *(undefined4 *)(local_a7._7_8_ + 8) = uVar3;
-    uVar2 = vmovlps_avx(local_58);
-    *(undefined8 *)(local_a7._7_8_ + 0xc) = uVar2;
-    uVar3 = vextractps_avx(local_58,2);
-    *(undefined4 *)(local_a7._7_8_ + 0x14) = uVar3;
-    if (phVar10 != (hkMonitorStream *)0x0) {
-      hkMonitorStream::timerEnd(phVar10,"Et");
+    uVar1 = vmovlps_avx(local_68);
+    *(undefined8 *)local_a7._7_8_ = uVar1;
+    uVar2 = vextractps_avx(local_68,2);
+    *(undefined4 *)(local_a7._7_8_ + 8) = uVar2;
+    uVar1 = vmovlps_avx(local_58);
+    *(undefined8 *)(local_a7._7_8_ + 0xc) = uVar1;
+    uVar2 = vextractps_avx(local_58,2);
+    *(undefined4 *)(local_a7._7_8_ + 0x14) = uVar2;
+    if (phVar9 != (hkMonitorStream *)0x0) {
+      hkMonitorStream::timerEnd(phVar9,"Et");
     }
   }
-  phVar10 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
-  if (phVar10 != (hkMonitorStream *)0x0) {
-    hkMonitorStream::timerEnd(phVar10,"Et");
+  phVar9 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
+  if (phVar9 != (hkMonitorStream *)0x0) {
+    hkMonitorStream::timerEnd(phVar9,"Et");
   }
-  uVar15 = hkStopwatch::getTickCounter();
-  dVar21 = (double)(longlong)(uVar15 - uVar14);
-  if ((longlong)(uVar15 - uVar14) < 0) {
-    dVar21 = dVar21 + 1.8446744073709552e+19;
+  uVar14 = hkStopwatch::getTickCounter();
+  dVar20 = (double)(longlong)(uVar14 - uVar13);
+  if ((longlong)(uVar14 - uVar13) < 0) {
+    dVar20 = dVar20 + 1.8446744073709552e+19;
   }
   this_00 = *(hclClothInstance **)&this->field_0x20;
-  *(float *)&(this->m_executionData).field_0x4 = (float)(dVar21 / dVar22);
-  hclClothInstance::_postExecuteCloth(this_00,(hclOperatorExecutionData *)puVar1);
-  phVar10 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
-  if (phVar10 != (hkMonitorStream *)0x0) {
-    hkMonitorStream::timerEnd(phVar10,"Et");
+  *(float *)&(this->m_executionData).field_0x4 = (float)(dVar20 / dVar21);
+  hclClothInstance::_postExecuteCloth(this_00,(hclOperatorExecutionData *)executionData);
+  phVar9 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
+  if (phVar9 != (hkMonitorStream *)0x0) {
+    hkMonitorStream::timerEnd(phVar9,"Et");
   }
-  phVar10 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
-  if (phVar10 != (hkMonitorStream *)0x0) {
-    hkMonitorStream::timerEnd(phVar10,"Et");
+  phVar9 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
+  if (phVar9 != (hkMonitorStream *)0x0) {
+    hkMonitorStream::timerEnd(phVar9,"Et");
   }
   return;
 }

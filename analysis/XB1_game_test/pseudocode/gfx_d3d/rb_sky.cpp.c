@@ -19,12 +19,12 @@
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 
 bool __cdecl
-RB_TessSunBillboard(GfxCmdBufContext *param_1,vec3_t *param_2,float param_3,float param_4,
-                   GfxColor param_5)
+RB_TessSunBillboard(GfxCmdBufContext *gfxContext,vec3_t *sunPos,float widthInPixels,
+                   float heightInPixels,GfxColor color)
 
 {
-  GfxCmdBufSourceState *pGVar1;
-  GfxCmdBufState *pGVar2;
+  GfxCmdBufSourceState *source;
+  GfxCmdBufState *pGVar1;
   undefined1 auStackY_f8 [32];
   bool local_98 [4];
   uint local_94 [3];
@@ -34,18 +34,18 @@ RB_TessSunBillboard(GfxCmdBufContext *param_1,vec3_t *param_2,float param_3,floa
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_f8;
-  pGVar1 = param_1->source;
-  pGVar2 = param_1->state;
-  R_GetViewport(pGVar1,&local_68);
+  source = gfxContext->source;
+  pGVar1 = gfxContext->state;
+  R_GetViewport(source,&local_68);
   local_88.x = local_68.x;
   local_88.y = local_68.y;
   local_88.width = local_68.width;
   local_88.height = local_68.height;
-  local_78.source = pGVar1;
-  local_78.state = pGVar2;
+  local_78.source = source;
+  local_78.state = pGVar1;
   RB_TessRectBillboard
-            (&local_78,param_2,false,false,param_3,param_4,param_5,0.0,&local_88,false,local_94,
-             local_98);
+            (&local_78,sunPos,false,false,widthInPixels,heightInPixels,color,0.0,&local_88,false,
+             local_94,local_98);
   return local_94[0] != 0;
 }
 
@@ -91,20 +91,21 @@ RB_TessSunBillboard(GfxCmdBufContext *param_1,vec3_t *param_2,float param_3,floa
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __cdecl
-RB_DrawSunFlare(GfxCmdBufContext *param_1,GfxViewInfo *param_2,SunFlareDynamic *param_3,int param_4)
+RB_DrawSunFlare(GfxCmdBufContext *gfxContext,GfxViewInfo *viewInfo,SunFlareDynamic *sunFlare,
+               int frameTime)
 
 {
   undefined1 auVar1 [16];
-  GfxCmdBufState *pGVar2;
-  bool bVar3;
-  uint uVar4;
+  GfxCmdBufState *state;
+  bool bVar2;
+  uint uVar3;
+  float fVar4;
   float fVar5;
   float fVar6;
-  float fVar7;
-  GfxCmdBufSourceState *pGVar8;
-  GfxCmdBufState *pGVar9;
-  float fVar10;
-  float fVar11;
+  GfxCmdBufSourceState *source;
+  GfxCmdBufState *pGVar7;
+  float fVar8;
+  float fVar9;
   undefined1 auStackY_f8 [32];
   GfxCmdBufContext local_c8;
   GfxCmdBufContext local_b8;
@@ -112,21 +113,21 @@ RB_DrawSunFlare(GfxCmdBufContext *param_1,GfxViewInfo *param_2,SunFlareDynamic *
   ulonglong local_98;
   
   local_98 = __security_cookie ^ (ulonglong)auStackY_f8;
-  if (param_3 == (SunFlareDynamic *)0x0) {
+  if (sunFlare == (SunFlareDynamic *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_sky.cpp",0x7c,
                        ASSERT_TYPE_ASSERT,"(sunFlare)","%s");
   }
   if (((rgp.world)->sun).flareMaterial != (Material *)0x0) {
-    fVar7 = param_3->lastDot;
-    fVar11 = ((rgp.world)->sun).flareMinDot;
-    if (fVar11 < fVar7) {
-      fVar5 = ((rgp.world)->sun).flareMaxDot;
-      fVar10 = 1.0;
-      fVar6 = 0.0;
-      if (fVar7 < fVar5) {
-        fVar7 = (fVar7 - fVar11) / (fVar5 - fVar11);
-        if ((fVar7 < 0.0) || (1.0 < fVar7)) {
+    fVar6 = sunFlare->lastDot;
+    fVar9 = ((rgp.world)->sun).flareMinDot;
+    if (fVar9 < fVar6) {
+      fVar4 = ((rgp.world)->sun).flareMaxDot;
+      fVar8 = 1.0;
+      fVar5 = 0.0;
+      if (fVar6 < fVar4) {
+        fVar6 = (fVar6 - fVar9) / (fVar4 - fVar9);
+        if ((fVar6 < 0.0) || (1.0 < fVar6)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_sky.cpp",0x89,
                              ASSERT_TYPE_SANITY,"( ( lerp >= 0.0f && lerp <= 1.0f ) )",
@@ -134,7 +135,7 @@ RB_DrawSunFlare(GfxCmdBufContext *param_1,GfxViewInfo *param_2,SunFlareDynamic *
         }
       }
       else {
-        fVar7 = 1.0;
+        fVar6 = 1.0;
       }
       if (((rgp.world)->sun).flareMaxAlpha < 0.0) {
                     /* WARNING: Subroutine does not return */
@@ -142,76 +143,76 @@ RB_DrawSunFlare(GfxCmdBufContext *param_1,GfxViewInfo *param_2,SunFlareDynamic *
                            ASSERT_TYPE_SANITY,"( ( rgp.world->sun.flareMaxAlpha >= 0.0f ) )",
                            "( rgp.world->sun.flareMaxAlpha ) = %g");
       }
-      fVar11 = fVar7 * ((rgp.world)->sun).flareMaxAlpha;
-      fVar7 = fVar7 * ((rgp.world)->sun).flareMaxSize + ((rgp.world)->sun).flareMinSize;
-      if (param_3->flareIntensity < 0.0) {
+      fVar9 = fVar6 * ((rgp.world)->sun).flareMaxAlpha;
+      fVar6 = fVar6 * ((rgp.world)->sun).flareMaxSize + ((rgp.world)->sun).flareMinSize;
+      if (sunFlare->flareIntensity < 0.0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_sky.cpp",0x8f,
                            ASSERT_TYPE_ASSERT,"( ( sunFlare->flareIntensity >= 0.0f ) )",
                            "( sunFlare->flareIntensity ) = %g");
       }
-      if (param_3->lastVisibility < 0.0) {
+      if (sunFlare->lastVisibility < 0.0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_sky.cpp",0x90,
                            ASSERT_TYPE_ASSERT,"( ( sunFlare->lastVisibility >= 0.0f ) )",
                            "( sunFlare->lastVisibility ) = %g");
       }
-      fVar5 = R_UpdateOverTime(param_3->flareIntensity,param_3->lastVisibility,
+      fVar4 = R_UpdateOverTime(sunFlare->flareIntensity,sunFlare->lastVisibility,
                                ((rgp.world)->sun).flareFadeInTime,
-                               ((rgp.world)->sun).flareFadeOutTime,param_4);
-      param_3->flareIntensity = fVar5;
-      if (fVar5 < fVar6) {
+                               ((rgp.world)->sun).flareFadeOutTime,frameTime);
+      sunFlare->flareIntensity = fVar4;
+      if (fVar4 < fVar5) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_sky.cpp",0x94,
                            ASSERT_TYPE_ASSERT,"( ( sunFlare->flareIntensity >= 0.0f ) )",
                            "( sunFlare->flareIntensity ) = %g");
       }
-      if (fVar11 < fVar6) {
+      if (fVar9 < fVar5) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_sky.cpp",0x95,
                            ASSERT_TYPE_ASSERT,"( ( alpha >= 0.0f ) )","( alpha ) = %g");
       }
-      fVar11 = fVar11 * param_3->flareIntensity;
-      pGVar8 = param_1->source;
-      pGVar9 = param_1->state;
-      local_b8.source = pGVar8;
-      local_b8.state = pGVar9;
-      if ((fVar11 < fVar6) || (fVar10 < fVar11)) {
+      fVar9 = fVar9 * sunFlare->flareIntensity;
+      source = gfxContext->source;
+      pGVar7 = gfxContext->state;
+      local_b8.source = source;
+      local_b8.state = pGVar7;
+      if ((fVar9 < fVar5) || (fVar8 < fVar9)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_sky.cpp",0x5a,
                            ASSERT_TYPE_ASSERT,"( ( alpha >= 0 && alpha <= 1 ) )","( alpha ) = %g");
       }
-      auVar1 = vroundss_avx(ZEXT816(0),ZEXT416((uint)(fVar11 * 255.0 + 0.5)),1);
+      auVar1 = vroundss_avx(ZEXT816(0),ZEXT416((uint)(fVar9 * 255.0 + 0.5)),1);
       if ((char)(int)auVar1._0_4_ != '\0') {
-        local_c8.source = pGVar8;
-        local_c8.state = pGVar9;
+        local_c8.source = source;
+        local_c8.state = pGVar7;
         RB_EndSurfaceIfNeeded(&local_c8);
-        local_c8.source = pGVar8;
-        local_c8.state = pGVar9;
+        local_c8.source = source;
+        local_c8.state = pGVar7;
         RB_SetIdentity(&local_c8);
-        local_c8.source = pGVar8;
-        local_c8.state = pGVar9;
+        local_c8.source = source;
+        local_c8.state = pGVar7;
         RB_SetTessTechnique(&local_c8,((rgp.world)->sun).flareMaterial,TECHNIQUE_DEFAULT,
                             GFX_PRIM_STATS_COUNT_GEO);
-        pGVar2 = local_b8.state;
-        uVar4 = (int)auVar1._0_4_ & 0xff;
-        if (fVar6 < (param_2->dualViewScopeState).m_fade) {
+        state = local_b8.state;
+        uVar3 = (int)auVar1._0_4_ & 0xff;
+        if (fVar5 < (viewInfo->dualViewScopeState).m_fade) {
           R_SetDepthBoundsEnable(local_b8.state,0.0,0.984375);
         }
-        R_GetViewport(pGVar8,&local_a8);
-        fVar7 = fVar7 * 0.0020833334 * (float)local_a8.height;
-        local_b8.source = pGVar8;
-        local_b8.state = pGVar9;
-        bVar3 = RB_TessSunBillboard(&local_b8,&((rgp.world)->sun).sunFxPosition,fVar7,fVar7,
-                                    (GfxColor)(((uVar4 | 0xffffff00) << 8 | uVar4) << 8 | uVar4));
-        if (bVar3) {
-          local_b8.source = pGVar8;
-          local_b8.state = pGVar9;
+        R_GetViewport(source,&local_a8);
+        fVar6 = fVar6 * 0.0020833334 * (float)local_a8.height;
+        local_b8.source = source;
+        local_b8.state = pGVar7;
+        bVar2 = RB_TessSunBillboard(&local_b8,&((rgp.world)->sun).sunFxPosition,fVar6,fVar6,
+                                    (GfxColor)(((uVar3 | 0xffffff00) << 8 | uVar3) << 8 | uVar3));
+        if (bVar2) {
+          local_b8.source = source;
+          local_b8.state = pGVar7;
           RB_EndTessSurfaceInternal
                     (&local_b8,"c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_sky.cpp(109)");
         }
-        if (fVar6 < (param_2->dualViewScopeState).m_fade) {
-          R_SetDepthBoundsDisable(pGVar2);
+        if (fVar5 < (viewInfo->dualViewScopeState).m_fade) {
+          R_SetDepthBoundsDisable(state);
         }
       }
     }
@@ -258,15 +259,15 @@ RB_DrawSunFlare(GfxCmdBufContext *param_1,GfxViewInfo *param_2,SunFlareDynamic *
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __cdecl
-RB_AddSunEffects(GfxCmdBufContext *param_1,GfxViewInfo *param_2,SunFlareDynamic *param_3)
+RB_AddSunEffects(GfxCmdBufContext *gfxContext,GfxViewInfo *viewInfo,SunFlareDynamic *sunFlare)
 
 {
-  GfxCmdBufState *pGVar1;
-  bool bVar2;
+  GfxCmdBufState *state;
+  bool bVar1;
+  float fVar2;
   float fVar3;
-  float fVar4;
-  GfxCmdBufSourceState *pGVar5;
-  GfxCmdBufState *pGVar6;
+  GfxCmdBufSourceState *pGVar4;
+  GfxCmdBufState *pGVar5;
   undefined1 auStackY_b8 [32];
   GfxCmdBufContext local_88;
   GfxCmdBufContext local_78;
@@ -279,58 +280,58 @@ RB_AddSunEffects(GfxCmdBufContext *param_1,GfxViewInfo *param_2,SunFlareDynamic 
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_sky.cpp",0x9d,
                        ASSERT_TYPE_ASSERT,"(rgp.world)","%s");
   }
-  if (param_3 != (SunFlareDynamic *)0x0) {
-    pGVar5 = param_1->source;
-    fVar3 = 0.0;
-    fVar4 = *(float *)((longlong)&(pGVar5->viewParms3D).camera.axis + 4) *
+  if (sunFlare != (SunFlareDynamic *)0x0) {
+    pGVar4 = gfxContext->source;
+    fVar2 = 0.0;
+    fVar3 = *(float *)((longlong)&(pGVar4->viewParms3D).camera.axis + 4) *
             ((rgp.world)->sun).sunFxPosition.v[1] +
-            ((rgp.world)->sun).sunFxPosition.v[0] * *(float *)&(pGVar5->viewParms3D).camera.axis +
-            *(float *)((longlong)&(pGVar5->viewParms3D).camera.axis + 8) *
+            ((rgp.world)->sun).sunFxPosition.v[0] * *(float *)&(pGVar4->viewParms3D).camera.axis +
+            *(float *)((longlong)&(pGVar4->viewParms3D).camera.axis + 8) *
             ((rgp.world)->sun).sunFxPosition.v[2];
-    param_3->lastDot = fVar4;
-    if (0.0 < fVar4) {
-      pGVar5 = param_1->source;
-      pGVar6 = param_1->state;
-      local_78.source = pGVar5;
-      local_78.state = pGVar6;
+    sunFlare->lastDot = fVar3;
+    if (0.0 < fVar3) {
+      pGVar4 = gfxContext->source;
+      pGVar5 = gfxContext->state;
+      local_78.source = pGVar4;
+      local_78.state = pGVar5;
       if (rgp.world == (GfxWorld *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_sky.cpp",0x2d,
                            ASSERT_TYPE_ASSERT,"(rgp.world)","%s");
       }
-      fVar4 = rg.sunspriteSizeOverride;
+      fVar3 = rg.sunspriteSizeOverride;
       if (rg.sunspriteSizeOverride < 0.0) {
-        fVar4 = ((rgp.world)->sun).spriteSize;
+        fVar3 = ((rgp.world)->sun).spriteSize;
       }
-      if ((((rgp.world)->sun).spriteMaterial != (Material *)0x0) && (0.0 < fVar4)) {
-        local_88.source = pGVar5;
-        local_88.state = pGVar6;
+      if ((((rgp.world)->sun).spriteMaterial != (Material *)0x0) && (0.0 < fVar3)) {
+        local_88.source = pGVar4;
+        local_88.state = pGVar5;
         RB_EndSurfaceIfNeeded(&local_88);
-        local_88.source = pGVar5;
-        local_88.state = pGVar6;
+        local_88.source = pGVar4;
+        local_88.state = pGVar5;
         RB_SetTessTechnique(&local_88,((rgp.world)->sun).spriteMaterial,TECHNIQUE_DEFAULT,
                             GFX_PRIM_STATS_COUNT_GEO);
-        local_88.source = pGVar5;
-        local_88.state = pGVar6;
+        local_88.source = pGVar4;
+        local_88.state = pGVar5;
         RB_SetIdentity(&local_88);
-        pGVar1 = local_78.state;
-        if (fVar3 < (param_2->dualViewScopeState).m_fade) {
+        state = local_78.state;
+        if (fVar2 < (viewInfo->dualViewScopeState).m_fade) {
           R_SetDepthBoundsEnable(local_78.state,0.0,0.984375);
         }
-        R_GetViewport(pGVar5,&local_68);
-        fVar4 = fVar4 * 0.0020833334 * (float)local_68.height;
-        local_78.source = pGVar5;
-        local_78.state = pGVar6;
-        bVar2 = RB_TessSunBillboard(&local_78,&((rgp.world)->sun).sunFxPosition,fVar4,fVar4,
+        R_GetViewport(pGVar4,&local_68);
+        fVar3 = fVar3 * 0.0020833334 * (float)local_68.height;
+        local_78.source = pGVar4;
+        local_78.state = pGVar5;
+        bVar1 = RB_TessSunBillboard(&local_78,&((rgp.world)->sun).sunFxPosition,fVar3,fVar3,
                                     (GfxColor)0xffffffff);
-        if (bVar2) {
-          local_78.source = pGVar5;
-          local_78.state = pGVar6;
+        if (bVar1) {
+          local_78.source = pGVar4;
+          local_78.state = pGVar5;
           RB_EndTessSurfaceInternal
                     (&local_78,"c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_sky.cpp(73)");
         }
-        if (fVar3 < (param_2->dualViewScopeState).m_fade) {
-          R_SetDepthBoundsDisable(pGVar1);
+        if (fVar2 < (viewInfo->dualViewScopeState).m_fade) {
+          R_SetDepthBoundsDisable(state);
         }
       }
     }
@@ -404,7 +405,7 @@ bool __cdecl RB_IsSunEnabled(void)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl RB_DrawSun(GfxCmdBufContext *param_1,GfxViewInfo *param_2)
+void __cdecl RB_DrawSun(GfxCmdBufContext *gfxContext,GfxViewInfo *viewInfo)
 
 {
   LocalClientNum_t LVar1;
@@ -412,7 +413,7 @@ void __cdecl RB_DrawSun(GfxCmdBufContext *param_1,GfxViewInfo *param_2)
   float fVar3;
   GfxCmdBufContext local_18;
   
-  LVar1 = param_2->clientIndex;
+  LVar1 = viewInfo->clientIndex;
   bVar2 = RB_IsSunEnabled();
   if ((!bVar2) || (sunQueryInited == false)) {
                     /* WARNING: Subroutine does not return */
@@ -427,8 +428,8 @@ void __cdecl RB_DrawSun(GfxCmdBufContext *param_1,GfxViewInfo *param_2)
                        "localClientNum doesn\'t index gfxCfg.maxClientRenderViews\n\t%i not in [0, %i)"
                       );
   }
-  local_18.source = param_1->source;
-  local_18.state = param_1->state;
+  local_18.source = gfxContext->source;
+  local_18.state = gfxContext->state;
   RB_SetIdentity(&local_18);
   if (sunFlareArray[(int)LVar1].occlusionQueryHandle == 0xffff) {
                     /* WARNING: Subroutine does not return */
@@ -443,12 +444,12 @@ void __cdecl RB_DrawSun(GfxCmdBufContext *param_1,GfxViewInfo *param_2)
   RB_SetOcclusionQueryPosition
             (sunFlareArray[(int)LVar1].occlusionQueryHandle,&((rgp.world)->sun).sunFxPosition);
   fVar3 = RB_GetOcclusionQueryVisibility(sunFlareArray[(int)LVar1].occlusionQueryHandle);
-  local_18.source = param_1->source;
-  local_18.state = param_1->state;
+  local_18.source = gfxContext->source;
+  local_18.state = gfxContext->state;
   sunFlareArray[(int)LVar1].lastVisibility = fVar3;
-  RB_AddSunEffects(&local_18,param_2,sunFlareArray + (int)LVar1);
-  local_18.source = param_1->source;
-  local_18.state = param_1->state;
+  RB_AddSunEffects(&local_18,viewInfo,sunFlareArray + (int)LVar1);
+  local_18.source = gfxContext->source;
+  local_18.state = gfxContext->state;
   RB_EndSurfaceIfNeeded(&local_18);
   return;
 }
@@ -471,7 +472,7 @@ void __cdecl RB_DrawSun(GfxCmdBufContext *param_1,GfxViewInfo *param_2)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 
-void __cdecl RB_DrawSunPostEffects(GfxCmdBufContext *param_1,GfxViewInfo *param_2)
+void __cdecl RB_DrawSunPostEffects(GfxCmdBufContext *gfxContext,GfxViewInfo *viewInfo)
 
 {
   GfxSceneDef *pGVar1;
@@ -480,7 +481,7 @@ void __cdecl RB_DrawSunPostEffects(GfxCmdBufContext *param_1,GfxViewInfo *param_
   int iVar4;
   GfxCmdBufContext local_18;
   
-  LVar2 = param_2->clientIndex;
+  LVar2 = viewInfo->clientIndex;
   if (gfxCfg.maxClientRenderViews <= LVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_sky.cpp",0x10a,
@@ -489,8 +490,8 @@ void __cdecl RB_DrawSunPostEffects(GfxCmdBufContext *param_1,GfxViewInfo *param_
                        "localClientNum doesn\'t index gfxCfg.maxClientRenderViews\n\t%i not in [0, %i)"
                       );
   }
-  local_18.source = param_1->source;
-  local_18.state = param_1->state;
+  local_18.source = gfxContext->source;
+  local_18.state = gfxContext->state;
   if (sunFlareArray + (int)LVar2 == (SunFlareDynamic *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_sky.cpp",0xf6,
@@ -504,10 +505,10 @@ void __cdecl RB_DrawSunPostEffects(GfxCmdBufContext *param_1,GfxViewInfo *param_
     iVar4 = iVar4 - iVar3;
   }
   pGVar1 = &(local_18.source)->sceneDef;
-  local_18.source = param_1->source;
-  local_18.state = param_1->state;
+  local_18.source = gfxContext->source;
+  local_18.state = gfxContext->state;
   sunFlareArray[(int)LVar2].lastTime = pGVar1->time;
-  RB_DrawSunFlare(&local_18,param_2,sunFlareArray + (int)LVar2,iVar4);
+  RB_DrawSunFlare(&local_18,viewInfo,sunFlareArray + (int)LVar2,iVar4);
   return;
 }
 
@@ -521,18 +522,18 @@ void __cdecl RB_AllocSunSpriteQueries(void)
 
 {
   ushort uVar1;
-  LocalClientNum_t LVar2;
-  ushort *puVar3;
+  LocalClientNum_t localClientNum;
+  ushort *puVar2;
   
   if (!sunQueryInited) {
-    LVar2 = LOCAL_CLIENT_0;
-    puVar3 = &sunFlareArray[0].occlusionQueryHandle;
+    localClientNum = LOCAL_CLIENT_0;
+    puVar2 = &sunFlareArray[0].occlusionQueryHandle;
     do {
-      uVar1 = RB_AllocOcclusionQuery(LVar2,(vec3_t *)0x0,false,0.0);
-      LVar2 = LVar2 + LOCAL_CLIENT_1;
-      *puVar3 = uVar1;
-      puVar3 = puVar3 + 0xe;
-    } while ((int)LVar2 < 2);
+      uVar1 = RB_AllocOcclusionQuery(localClientNum,(vec3_t *)0x0,false,0.0);
+      localClientNum = localClientNum + LOCAL_CLIENT_1;
+      *puVar2 = uVar1;
+      puVar2 = puVar2 + 0xe;
+    } while ((int)localClientNum < 2);
     sunQueryInited = true;
   }
   return;
@@ -547,14 +548,14 @@ void __cdecl RB_AllocSunSpriteQueries(void)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl R_SetDepthBoundsDisable(GfxCmdBufState *param_1)
+void __cdecl R_SetDepthBoundsDisable(GfxCmdBufState *state)
 
 {
   bool bVar1;
   
-  param_1->depthBoundsMin = 0.0;
-  param_1->depthBoundsMax = 1.0;
-  bVar1 = R_IsLockedIfGfxImmediateContext(*(GfxDevice **)&param_1->field_0x550);
+  state->depthBoundsMin = 0.0;
+  state->depthBoundsMax = 1.0;
+  bVar1 = R_IsLockedIfGfxImmediateContext(*(GfxDevice **)&state->field_0x550);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_immediate_context_lock.h",
@@ -562,8 +563,8 @@ void __cdecl R_SetDepthBoundsDisable(GfxCmdBufState *param_1)
   }
                     /* WARNING: Could not recover jumptable at 0x0001424070df. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)(**(longlong **)&param_1->field_0x550 + 0x220))
-            (*(longlong **)&param_1->field_0x550,0,0x3f800000);
+  (**(code **)(**(longlong **)&state->field_0x550 + 0x220))
+            (*(longlong **)&state->field_0x550,0,0x3f800000);
   return;
 }
 

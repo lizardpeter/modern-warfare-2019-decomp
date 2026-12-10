@@ -15,43 +15,43 @@
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-short __cdecl SelectClosestVehicle(LocalClientNum_t param_1)
+short __cdecl SelectClosestVehicle(LocalClientNum_t localClientNum)
 
 {
   int iVar1;
   ClActiveClientMP *pCVar2;
-  playerState_s *ppVar3;
-  longlong lVar4;
-  entityState_t *peVar5;
-  short sVar6;
-  float fVar7;
-  float fVar8;
+  playerState_s *playerState;
+  longlong lVar3;
+  entityState_t *entity;
+  short sVar4;
+  float fVar5;
+  float fVar6;
   undefined1 auStack_30b8 [32];
   entityState_t local_3098 [50];
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStack_30b8;
-  fVar8 = 3.4028235e+38;
-  sVar6 = 0x7ff;
-  iVar1 = ATClient_GetVehicleList(param_1,local_3098,0x32);
-  lVar4 = (longlong)iVar1;
-  pCVar2 = ClActiveClientMP::GetClientMP(param_1);
-  ppVar3 = (playerState_s *)(**(code **)(pCVar2->_padding_ + 8))(pCVar2);
+  fVar6 = 3.4028235e+38;
+  sVar4 = 0x7ff;
+  iVar1 = ATClient_GetVehicleList(localClientNum,local_3098,0x32);
+  lVar3 = (longlong)iVar1;
+  pCVar2 = ClActiveClientMP::GetClientMP(localClientNum);
+  playerState = (playerState_s *)(**(code **)(pCVar2->_padding_ + 8))(pCVar2);
   if (0 < iVar1) {
-    peVar5 = local_3098;
+    entity = local_3098;
     do {
-      if ((peVar5->staticState).vehiclePlayer.playerIndex == '\0') {
-        fVar7 = ATClient_GetDistSqToEntity(ppVar3,peVar5);
-        if (fVar7 < fVar8) {
-          sVar6 = peVar5->number;
-          fVar8 = fVar7;
+      if ((entity->staticState).vehiclePlayer.playerIndex == '\0') {
+        fVar5 = ATClient_GetDistSqToEntity(playerState,entity);
+        if (fVar5 < fVar6) {
+          sVar4 = entity->number;
+          fVar6 = fVar5;
         }
       }
-      peVar5 = peVar5 + 1;
-      lVar4 = lVar4 + -1;
-    } while (lVar4 != 0);
+      entity = entity + 1;
+      lVar3 = lVar3 + -1;
+    } while (lVar3 != 0);
   }
-  return sVar6;
+  return sVar4;
 }
 
 
@@ -75,7 +75,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl ExitVehicle(LocalClientNum_t param_1)
+void __cdecl ExitVehicle(LocalClientNum_t localClientNum)
 
 {
   int iVar1;
@@ -96,9 +96,9 @@ void __cdecl ExitVehicle(LocalClientNum_t param_1)
   local_48._32_4_ = 0;
   local_48._0_4_ = 0.0;
   local_48._4_4_ = 1.0;
-  CL_Input_AddAutomatedSequence(param_1,(AutomatedInput_Record *)local_48,1);
+  CL_Input_AddAutomatedSequence(localClientNum,(AutomatedInput_Record *)local_48,1);
   iVar1 = Sys_Milliseconds();
-  s_exitVehicleTimeMS[(int)param_1] = iVar1;
+  s_exitVehicleTimeMS[(int)localClientNum] = iVar1;
   return;
 }
 
@@ -116,7 +116,7 @@ void __cdecl ExitVehicle(LocalClientNum_t param_1)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-void __cdecl ATClient_StateMachineDriveAroundEnter(LocalClientNum_t param_1)
+void __cdecl ATClient_StateMachineDriveAroundEnter(LocalClientNum_t localClientNum)
 
 {
   dvar_t *pdVar1;
@@ -125,26 +125,26 @@ void __cdecl ATClient_StateMachineDriveAroundEnter(LocalClientNum_t param_1)
   int iVar4;
   ClActiveClientMP *pCVar5;
   
-  pCVar5 = ClActiveClientMP::GetClientMP(param_1);
+  pCVar5 = ClActiveClientMP::GetClientMP(localClientNum);
   bVar2 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
           TestFlagInternal(&(pCVar5->snap).ps.pm_flags,ACTIVE,0x1c);
   if (bVar2) {
-    s_durationMS[(int)param_1] = 0;
-    s_targetVehicle[(int)param_1] = 0x7ff;
-    if (s_exitVehicleTimeMS[(int)param_1] != 0) {
+    s_durationMS[(int)localClientNum] = 0;
+    s_targetVehicle[(int)localClientNum] = 0x7ff;
+    if (s_exitVehicleTimeMS[(int)localClientNum] != 0) {
       iVar4 = Sys_Milliseconds();
-      if (3999 < iVar4 - s_exitVehicleTimeMS[(int)param_1]) {
-        ExitVehicle(param_1);
+      if (3999 < iVar4 - s_exitVehicleTimeMS[(int)localClientNum]) {
+        ExitVehicle(localClientNum);
       }
     }
   }
   else {
-    s_internalState[(int)param_1] = DriveAroundInternalState_GoToVehicle;
-    sVar3 = SelectClosestVehicle(param_1);
-    s_targetVehicle[(int)param_1] = sVar3;
+    s_internalState[(int)localClientNum] = DriveAroundInternalState_GoToVehicle;
+    sVar3 = SelectClosestVehicle(localClientNum);
+    s_targetVehicle[(int)localClientNum] = sVar3;
     pdVar1 = DVARINT_ATClient_DriveAroundDurationMS;
     if (sVar3 == 0x7ff) {
-      s_durationMS[(int)param_1] = 0;
+      s_durationMS[(int)localClientNum] = 0;
     }
     else {
       if (DVARINT_ATClient_DriveAroundDurationMS == (dvar_t *)0x0) {
@@ -154,7 +154,7 @@ void __cdecl ATClient_StateMachineDriveAroundEnter(LocalClientNum_t param_1)
                           );
       }
       Dvar_CheckFrontendServerThread(DVARINT_ATClient_DriveAroundDurationMS);
-      s_durationMS[(int)param_1] = (pdVar1->current).integer;
+      s_durationMS[(int)localClientNum] = (pdVar1->current).integer;
     }
   }
   return;
@@ -177,7 +177,7 @@ void __cdecl ATClient_StateMachineDriveAroundEnter(LocalClientNum_t param_1)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-void __cdecl UpdateGoToVehicleState(LocalClientNum_t param_1)
+void __cdecl UpdateGoToVehicleState(LocalClientNum_t localClientNum)
 
 {
   float fVar1;
@@ -195,17 +195,17 @@ void __cdecl UpdateGoToVehicleState(LocalClientNum_t param_1)
   ulonglong local_30;
   
   local_30 = __security_cookie ^ (ulonglong)auStackY_c8;
-  if (s_internalState[(int)param_1] != DriveAroundInternalState_GoToVehicle) {
+  if (s_internalState[(int)localClientNum] != DriveAroundInternalState_GoToVehicle) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\autotest\\states\\atclient_statemachinedrivearound.cpp"
                        ,0x97,ASSERT_TYPE_ASSERT,
                        "(s_internalState[localClientNum] == DriveAroundInternalState_GoToVehicle)",
                        "%s");
   }
-  peVar5 = ATClient_GetEntityState(param_1,s_targetVehicle[(int)param_1]);
+  peVar5 = ATClient_GetEntityState(localClientNum,s_targetVehicle[(int)localClientNum]);
   if (peVar5 != (entityState_t *)0x0) {
     if ((peVar5->staticState).vehiclePlayer.playerIndex == '\0') {
-      pCVar6 = ClActiveClientMP::GetClientMP(param_1);
+      pCVar6 = ClActiveClientMP::GetClientMP(localClientNum);
       lVar7 = (**(code **)(pCVar6->_padding_ + 8))(pCVar6);
       Trajectory_GetTrBase(&(peVar5->lerp).pos,&local_78);
       pdVar3 = DVARFLT_ATClient_MaxDistSqToEnterVehicle;
@@ -222,7 +222,7 @@ void __cdecl UpdateGoToVehicleState(LocalClientNum_t param_1)
       Dvar_CheckFrontendServerThread(DVARFLT_ATClient_MaxDistSqToEnterVehicle);
       if ((pdVar3->current).value <= fVar8) {
         local_88.v[2] = local_78.v[2];
-        ATClient_WalkTo(param_1,&local_88);
+        ATClient_WalkTo(localClientNum,&local_88);
       }
       else {
         Com_Printf(0xe,"Enter Vehicle\n");
@@ -237,9 +237,9 @@ void __cdecl UpdateGoToVehicleState(LocalClientNum_t param_1)
         local_68._32_4_ = 0;
         local_68._0_4_ = 0.0;
         local_68._4_4_ = 0.5;
-        CL_Input_AddAutomatedSequence(param_1,(AutomatedInput_Record *)local_68,1);
+        CL_Input_AddAutomatedSequence(localClientNum,(AutomatedInput_Record *)local_68,1);
         pdVar3 = DVARINT_ATClient_EnterVehicleDurationMS;
-        s_internalState[(int)param_1] = DriveAroundInternalState_EnterVehicle;
+        s_internalState[(int)localClientNum] = DriveAroundInternalState_EnterVehicle;
         if (pdVar3 == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -247,12 +247,12 @@ void __cdecl UpdateGoToVehicleState(LocalClientNum_t param_1)
                              "%s\n\tDvar %s accessed after deregistration");
         }
         Dvar_CheckFrontendServerThread(pdVar3);
-        s_enterVehicleTimerMS[(int)param_1] = (pdVar3->current).integer;
+        s_enterVehicleTimerMS[(int)localClientNum] = (pdVar3->current).integer;
       }
     }
     else {
-      sVar4 = SelectClosestVehicle(param_1);
-      s_targetVehicle[(int)param_1] = sVar4;
+      sVar4 = SelectClosestVehicle(localClientNum);
+      s_targetVehicle[(int)localClientNum] = sVar4;
     }
     return;
   }
@@ -271,7 +271,7 @@ void __cdecl UpdateGoToVehicleState(LocalClientNum_t param_1)
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-void __cdecl UpdateDriveVehicleState(LocalClientNum_t param_1,int param_2)
+void __cdecl UpdateDriveVehicleState(LocalClientNum_t localClientNum,int msec)
 
 {
   dvar_t *pdVar1;
@@ -287,15 +287,15 @@ void __cdecl UpdateDriveVehicleState(LocalClientNum_t param_1,int param_2)
   ulonglong local_20;
   
   local_20 = __security_cookie ^ (ulonglong)auStackY_b8;
-  if (s_internalState[(int)param_1] != DriveAroundInternalState_DriveVehicle) {
+  if (s_internalState[(int)localClientNum] != DriveAroundInternalState_DriveVehicle) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\autotest\\states\\atclient_statemachinedrivearound.cpp"
                        ,0xda,ASSERT_TYPE_ASSERT,
                        "(s_internalState[localClientNum] == DriveAroundInternalState_DriveVehicle)",
                        "%s");
   }
-  s_driveInputTimerMS[(int)param_1] = s_driveInputTimerMS[(int)param_1] - (float)param_2;
-  bVar2 = ATClient_IsTargetingEnemy(param_1);
+  s_driveInputTimerMS[(int)localClientNum] = s_driveInputTimerMS[(int)localClientNum] - (float)msec;
+  bVar2 = ATClient_IsTargetingEnemy(localClientNum);
   fVar6 = 0.0;
   if (bVar2) {
     local_58.keys.keyBits.array[0] = 0x1000;
@@ -310,32 +310,32 @@ void __cdecl UpdateDriveVehicleState(LocalClientNum_t param_1,int param_2)
     local_58.moveStick = (vec2_t)0x0;
     local_58.lookStick = (vec2_t)0x0;
     fVar6 = 0.0;
-    CL_Input_AddAutomatedSequence(param_1,&local_58,1);
+    CL_Input_AddAutomatedSequence(localClientNum,&local_58,1);
   }
   pdVar1 = DVARINT_ATClient_DriveToTargetInputDurationMS;
-  if (s_driveInputTimerMS[(int)param_1] <= fVar6) {
+  if (s_driveInputTimerMS[(int)localClientNum] <= fVar6) {
     if (DVARINT_ATClient_DriveToTargetInputDurationMS == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARINT_ATClient_DriveToTargetInputDurationMS);
-    sVar5 = s_destination[(int)param_1];
-    s_driveInputTimerMS[(int)param_1] = (float)(pdVar1->current).integer;
+    sVar5 = s_destination[(int)localClientNum];
+    s_driveInputTimerMS[(int)localClientNum] = (float)(pdVar1->current).integer;
     if ((sVar5 == 0x7ff) ||
-       (peVar4 = ATClient_GetEntityState(param_1,sVar5), peVar4 == (entityState_t *)0x0)) {
-      iVar3 = ATClient_GetRandomEnemy(param_1);
+       (peVar4 = ATClient_GetEntityState(localClientNum,sVar5), peVar4 == (entityState_t *)0x0)) {
+      iVar3 = ATClient_GetRandomEnemy(localClientNum);
       sVar5 = 0x7ff;
       if (iVar3 != -1) {
         sVar5 = (short)iVar3;
       }
-      s_destination[(int)param_1] = sVar5;
+      s_destination[(int)localClientNum] = sVar5;
     }
     else {
       Trajectory_GetTrBase(&(peVar4->lerp).pos,&local_68);
       local_78.v[2] = local_68.v[2];
       local_78._0_8_ = local_68._0_8_;
-      ATClient_DriveTo(param_1,&local_78);
+      ATClient_DriveTo(localClientNum,&local_78);
     }
   }
   return;
@@ -354,7 +354,7 @@ void __cdecl UpdateDriveVehicleState(LocalClientNum_t param_1,int param_2)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-void __cdecl ATClient_StateMachineDriveAroundUpdate(LocalClientNum_t param_1,int param_2)
+void __cdecl ATClient_StateMachineDriveAroundUpdate(LocalClientNum_t localClientNum,int msec)
 
 {
   DriveAroundInternalState DVar1;
@@ -364,43 +364,43 @@ void __cdecl ATClient_StateMachineDriveAroundUpdate(LocalClientNum_t param_1,int
   ClActiveClientMP *pCVar5;
   short sVar6;
   
-  s_durationMS[(int)param_1] = s_durationMS[(int)param_1] - param_2;
-  peVar4 = ATClient_GetEntityState(param_1,s_targetVehicle[(int)param_1]);
+  s_durationMS[(int)localClientNum] = s_durationMS[(int)localClientNum] - msec;
+  peVar4 = ATClient_GetEntityState(localClientNum,s_targetVehicle[(int)localClientNum]);
   if (peVar4 != (entityState_t *)0x0) {
-    DVar1 = s_internalState[(int)param_1];
+    DVar1 = s_internalState[(int)localClientNum];
     if (DVar1 == DriveAroundInternalState_GoToVehicle) {
-      UpdateGoToVehicleState(param_1);
+      UpdateGoToVehicleState(localClientNum);
       return;
     }
     if (DVar1 != DriveAroundInternalState_EnterVehicle) {
       if (DVar1 == DriveAroundInternalState_DriveVehicle) {
-        UpdateDriveVehicleState(param_1,param_2);
+        UpdateDriveVehicleState(localClientNum,msec);
         return;
       }
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\autotest\\states\\atclient_statemachinedrivearound.cpp"
                          ,0x118,ASSERT_TYPE_ASSERT,"","unknown state %d");
     }
-    pCVar5 = ClActiveClientMP::GetClientMP(param_1);
+    pCVar5 = ClActiveClientMP::GetClientMP(localClientNum);
     bVar2 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
             TestFlagInternal(&(pCVar5->snap).ps.pm_flags,ACTIVE,0x1c);
     if (bVar2) {
-      s_internalState[(int)param_1] = DriveAroundInternalState_DriveVehicle;
-      s_driveInputTimerMS[(int)param_1] = 0.0;
-      iVar3 = ATClient_GetRandomEnemy(param_1);
+      s_internalState[(int)localClientNum] = DriveAroundInternalState_DriveVehicle;
+      s_driveInputTimerMS[(int)localClientNum] = 0.0;
+      iVar3 = ATClient_GetRandomEnemy(localClientNum);
       sVar6 = 0x7ff;
       if (iVar3 != -1) {
         sVar6 = (short)iVar3;
       }
-      s_destination[(int)param_1] = sVar6;
+      s_destination[(int)localClientNum] = sVar6;
       return;
     }
-    s_enterVehicleTimerMS[(int)param_1] = s_enterVehicleTimerMS[(int)param_1] - param_2;
-    if (0 < s_enterVehicleTimerMS[(int)param_1]) {
+    s_enterVehicleTimerMS[(int)localClientNum] = s_enterVehicleTimerMS[(int)localClientNum] - msec;
+    if (0 < s_enterVehicleTimerMS[(int)localClientNum]) {
       return;
     }
   }
-  s_durationMS[(int)param_1] = 0;
+  s_durationMS[(int)localClientNum] = 0;
   return;
 }
 
@@ -417,24 +417,25 @@ void __cdecl ATClient_StateMachineDriveAroundUpdate(LocalClientNum_t param_1,int
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-bool __cdecl ATClient_StateMachineDriveAroundTransition(LocalClientNum_t param_1,uint *param_2)
+bool __cdecl
+ATClient_StateMachineDriveAroundTransition(LocalClientNum_t localClientNum,uint *outNewState)
 
 {
   bool bVar1;
   entityState_t *peVar2;
   ClActiveClientMP *pCVar3;
   
-  if (s_durationMS[(int)param_1] < 1) {
-    peVar2 = ATClient_GetEntityState(param_1,s_targetVehicle[(int)param_1]);
+  if (s_durationMS[(int)localClientNum] < 1) {
+    peVar2 = ATClient_GetEntityState(localClientNum,s_targetVehicle[(int)localClientNum]);
     if (peVar2 != (entityState_t *)0x0) {
-      pCVar3 = ClActiveClientMP::GetClientMP(param_1);
+      pCVar3 = ClActiveClientMP::GetClientMP(localClientNum);
       bVar1 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
               TestFlagInternal(&(pCVar3->snap).ps.pm_flags,ACTIVE,0x1c);
       if (bVar1) {
-        ExitVehicle(param_1);
+        ExitVehicle(localClientNum);
       }
     }
-    *param_2 = 0;
+    *outNewState = 0;
     return true;
   }
   return false;

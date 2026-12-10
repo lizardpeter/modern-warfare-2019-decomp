@@ -15,9 +15,9 @@ hknpContactImpulseClippedEventCreator::getEnabledFunctions
 
 void __thiscall
 hknpContactImpulseClippedEventCreator::manifoldCreatedCallback
-          (hknpContactImpulseClippedEventCreator *this,hknpSimulationThreadContext *param_1,
-          hknpModifierSharedData *param_2,hknpCdBody *param_3,hknpCdBody *param_4,
-          ManifoldCreatedCallbackInput *param_5)
+          (hknpContactImpulseClippedEventCreator *this,hknpSimulationThreadContext *tl,
+          hknpModifierSharedData *sharedData,hknpCdBody *cdBodyA,hknpCdBody *cdBodyB,
+          ManifoldCreatedCallbackInput *info)
 
 {
   undefined4 uVar1;
@@ -26,24 +26,24 @@ hknpContactImpulseClippedEventCreator::manifoldCreatedCallback
   undefined1 auVar4 [16];
   undefined1 auVar5 [16];
   
-  uVar1 = *(undefined4 *)(param_3->_padding_ + 0x40);
+  uVar1 = *(undefined4 *)(cdBodyA->_padding_ + 0x40);
   auVar5._4_4_ = uVar1;
   auVar5._0_4_ = uVar1;
   auVar5._8_4_ = uVar1;
   auVar5._12_4_ = uVar1;
-  auVar3 = vminss_avx(ZEXT416(*(uint *)(param_3->_padding_ + 0x44)),
-                      ZEXT416(*(uint *)(param_4->_padding_ + 0x44)));
-  uVar1 = *(undefined4 *)(param_4->_padding_ + 0x40);
+  auVar3 = vminss_avx(ZEXT416(*(uint *)(cdBodyA->_padding_ + 0x44)),
+                      ZEXT416(*(uint *)(cdBodyB->_padding_ + 0x44)));
+  uVar1 = *(undefined4 *)(cdBodyB->_padding_ + 0x40);
   auVar4._4_4_ = uVar1;
   auVar4._0_4_ = uVar1;
   auVar4._8_4_ = uVar1;
   auVar4._12_4_ = uVar1;
-  phVar2 = param_5->m_collisionCache;
+  phVar2 = info->m_collisionCache;
   auVar5 = vminps_avx(auVar5,auVar4);
   auVar5 = vpsrad_avx(auVar5,0x10);
   auVar5 = vpackssdw_avx(auVar5,auVar5);
-  param_4._0_2_ = auVar5._0_2_;
-  (phVar2->m_maxImpulse).m_value = (short)param_4;
+  cdBodyB._0_2_ = auVar5._0_2_;
+  (phVar2->m_maxImpulse).m_value = (short)cdBodyB;
   phVar2->m_fractionOfClippedImpulseToApply = (uchar)(int)(auVar3._0_4_ * 255.0);
   return;
 }
@@ -56,8 +56,9 @@ hknpContactImpulseClippedEventCreator::manifoldCreatedCallback
 
 void __thiscall
 hknpContactImpulseClippedEventCreator::postContactImpulseClipped
-          (hknpContactImpulseClippedEventCreator *this,hknpSimulationThreadContext *param_1,
-          ContactSolverCallbackInput *param_2,float *param_3,float *param_4)
+          (hknpContactImpulseClippedEventCreator *this,hknpSimulationThreadContext *tl,
+          ContactSolverCallbackInput *input,float *sumContactImpulseUnclipped,
+          float *sumContactImpulseClipped)
 
 {
   undefined1 auStack_68 [32];
@@ -70,13 +71,13 @@ hknpContactImpulseClippedEventCreator::postContactImpulseClipped
   local_28.m128_u64[1] = __security_cookie ^ (ulonglong)auStack_68;
   hknpContactJacobianUtil::getBodyIdA((hknpStreamContactJacobian *)local_48);
   hknpContactJacobianUtil::getBodyIdB((hknpStreamContactJacobian *)(local_48 + 4));
-  local_28.m128_f32[0] = *param_3;
+  local_28.m128_f32[0] = *sumContactImpulseUnclipped;
   local_3e = 0x30400;
   local_40 = 0x20;
   local_38._0_4_ = local_48._0_4_;
   local_38._4_4_ = local_48._4_4_;
-  local_38._8_8_ = param_2->m_contactJacobian;
-  (**(code **)(param_1->m_commandWriter->_padding_ + 0x18))(param_1->m_commandWriter,&local_40);
+  local_38._8_8_ = input->m_contactJacobian;
+  (**(code **)(tl->m_commandWriter->_padding_ + 0x18))(tl->m_commandWriter,&local_40);
   return;
 }
 

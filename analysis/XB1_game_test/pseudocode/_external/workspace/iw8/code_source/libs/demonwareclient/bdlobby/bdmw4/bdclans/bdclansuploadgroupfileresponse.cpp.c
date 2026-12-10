@@ -31,23 +31,23 @@ bdClansUploadGroupFileResponse::getFile
           (bdClansUploadGroupFileResponse *this,bdClansGroupFile *__return_storage_ptr__)
 
 {
-  bdClansGroupFile *pbVar1;
+  bdClansGroupFile *__formal;
   bdClansGroupIdentifier *this_00;
-  undefined8 uVar2;
+  undefined8 uVar1;
+  bdStructFixedSizeString<255> *pbVar2;
   bdStructFixedSizeString<255> *pbVar3;
-  bdStructFixedSizeString<255> *pbVar4;
-  longlong lVar5;
+  longlong lVar4;
   
-  pbVar1 = &this->m_file;
+  __formal = &this->m_file;
   *(undefined1 **)&__return_storage_ptr__->field_0x8 = &bdClansGroupFile::_vbtable_;
   bdReferencable::bdReferencable
             ((bdReferencable *)&__return_storage_ptr__->field_0x170,
              (bdReferencable *)
-             (&pbVar1->field_0x8 + *(int *)(*(longlong *)&(this->m_file).field_0x8 + 4)));
-  lVar5 = 2;
+             (&__formal->field_0x8 + *(int *)(*(longlong *)&(this->m_file).field_0x8 + 4)));
+  lVar4 = 2;
   bdStructBufferSerializable::bdStructBufferSerializable
             ((bdStructBufferSerializable *)__return_storage_ptr__,
-             (bdStructBufferSerializable *)pbVar1);
+             (bdStructBufferSerializable *)__formal);
   *(undefined ***)__return_storage_ptr__ =
        &bdClansGroupFile::_vftable__for__bdStructBufferSerializable__;
   *(undefined ***)
@@ -59,7 +59,7 @@ bdClansUploadGroupFileResponse::getFile
   bdReferencable::bdReferencable
             ((bdReferencable *)&(__return_storage_ptr__->m_group).field_0x30,
              (bdReferencable *)
-             ((pbVar1->m_fileName).m_buffer +
+             ((__formal->m_fileName).m_buffer +
              (longlong)*(int *)(*(longlong *)&(this->m_file).m_group.field_0x8 + 4) + -0x38));
   bdStructBufferSerializable::bdStructBufferSerializable
             ((bdStructBufferSerializable *)this_00,
@@ -72,37 +72,37 @@ bdClansUploadGroupFileResponse::getFile
   (__return_storage_ptr__->m_group).m_id = (this->m_file).m_group.m_id;
   (__return_storage_ptr__->m_group).m_rootKind = (this->m_file).m_group.m_rootKind;
   (__return_storage_ptr__->m_group).m_rootID = (this->m_file).m_group.m_rootID;
-  pbVar3 = &(this->m_file).m_fileName;
-  pbVar4 = &__return_storage_ptr__->m_fileName;
+  pbVar2 = &(this->m_file).m_fileName;
+  pbVar3 = &__return_storage_ptr__->m_fileName;
   do {
-    uVar2 = *(undefined8 *)(pbVar3->m_buffer + 8);
-    *(undefined8 *)pbVar4->m_buffer = *(undefined8 *)pbVar3->m_buffer;
-    *(undefined8 *)(pbVar4->m_buffer + 8) = uVar2;
-    uVar2 = *(undefined8 *)(pbVar3->m_buffer + 0x18);
-    *(undefined8 *)(pbVar4->m_buffer + 0x10) = *(undefined8 *)(pbVar3->m_buffer + 0x10);
-    *(undefined8 *)(pbVar4->m_buffer + 0x18) = uVar2;
-    uVar2 = *(undefined8 *)(pbVar3->m_buffer + 0x28);
-    *(undefined8 *)(pbVar4->m_buffer + 0x20) = *(undefined8 *)(pbVar3->m_buffer + 0x20);
-    *(undefined8 *)(pbVar4->m_buffer + 0x28) = uVar2;
-    uVar2 = *(undefined8 *)(pbVar3->m_buffer + 0x38);
-    *(undefined8 *)(pbVar4->m_buffer + 0x30) = *(undefined8 *)(pbVar3->m_buffer + 0x30);
-    *(undefined8 *)(pbVar4->m_buffer + 0x38) = uVar2;
-    uVar2 = *(undefined8 *)(pbVar3->m_buffer + 0x48);
-    *(undefined8 *)(pbVar4->m_buffer + 0x40) = *(undefined8 *)(pbVar3->m_buffer + 0x40);
-    *(undefined8 *)(pbVar4->m_buffer + 0x48) = uVar2;
-    uVar2 = *(undefined8 *)(pbVar3->m_buffer + 0x58);
-    *(undefined8 *)(pbVar4->m_buffer + 0x50) = *(undefined8 *)(pbVar3->m_buffer + 0x50);
-    *(undefined8 *)(pbVar4->m_buffer + 0x58) = uVar2;
-    uVar2 = *(undefined8 *)(pbVar3->m_buffer + 0x68);
-    *(undefined8 *)(pbVar4->m_buffer + 0x60) = *(undefined8 *)(pbVar3->m_buffer + 0x60);
-    *(undefined8 *)(pbVar4->m_buffer + 0x68) = uVar2;
-    uVar2 = *(undefined8 *)(pbVar3->m_buffer + 0x78);
-    *(undefined8 *)(pbVar4->m_buffer + 0x70) = *(undefined8 *)(pbVar3->m_buffer + 0x70);
-    *(undefined8 *)(pbVar4->m_buffer + 0x78) = uVar2;
+    uVar1 = *(undefined8 *)(pbVar2->m_buffer + 8);
+    *(undefined8 *)pbVar3->m_buffer = *(undefined8 *)pbVar2->m_buffer;
+    *(undefined8 *)(pbVar3->m_buffer + 8) = uVar1;
+    uVar1 = *(undefined8 *)(pbVar2->m_buffer + 0x18);
+    *(undefined8 *)(pbVar3->m_buffer + 0x10) = *(undefined8 *)(pbVar2->m_buffer + 0x10);
+    *(undefined8 *)(pbVar3->m_buffer + 0x18) = uVar1;
+    uVar1 = *(undefined8 *)(pbVar2->m_buffer + 0x28);
+    *(undefined8 *)(pbVar3->m_buffer + 0x20) = *(undefined8 *)(pbVar2->m_buffer + 0x20);
+    *(undefined8 *)(pbVar3->m_buffer + 0x28) = uVar1;
+    uVar1 = *(undefined8 *)(pbVar2->m_buffer + 0x38);
+    *(undefined8 *)(pbVar3->m_buffer + 0x30) = *(undefined8 *)(pbVar2->m_buffer + 0x30);
+    *(undefined8 *)(pbVar3->m_buffer + 0x38) = uVar1;
+    uVar1 = *(undefined8 *)(pbVar2->m_buffer + 0x48);
+    *(undefined8 *)(pbVar3->m_buffer + 0x40) = *(undefined8 *)(pbVar2->m_buffer + 0x40);
+    *(undefined8 *)(pbVar3->m_buffer + 0x48) = uVar1;
+    uVar1 = *(undefined8 *)(pbVar2->m_buffer + 0x58);
+    *(undefined8 *)(pbVar3->m_buffer + 0x50) = *(undefined8 *)(pbVar2->m_buffer + 0x50);
+    *(undefined8 *)(pbVar3->m_buffer + 0x58) = uVar1;
+    uVar1 = *(undefined8 *)(pbVar2->m_buffer + 0x68);
+    *(undefined8 *)(pbVar3->m_buffer + 0x60) = *(undefined8 *)(pbVar2->m_buffer + 0x60);
+    *(undefined8 *)(pbVar3->m_buffer + 0x68) = uVar1;
+    uVar1 = *(undefined8 *)(pbVar2->m_buffer + 0x78);
+    *(undefined8 *)(pbVar3->m_buffer + 0x70) = *(undefined8 *)(pbVar2->m_buffer + 0x70);
+    *(undefined8 *)(pbVar3->m_buffer + 0x78) = uVar1;
+    pbVar2 = (bdStructFixedSizeString<255> *)(pbVar2->m_buffer + 0x80);
+    lVar4 = lVar4 + -1;
     pbVar3 = (bdStructFixedSizeString<255> *)(pbVar3->m_buffer + 0x80);
-    lVar5 = lVar5 + -1;
-    pbVar4 = (bdStructFixedSizeString<255> *)(pbVar4->m_buffer + 0x80);
-  } while (lVar5 != 0);
+  } while (lVar4 != 0);
   __return_storage_ptr__->m_fileData = (this->m_file).m_fileData;
   __return_storage_ptr__->m_fileSize = (this->m_file).m_fileSize;
   __return_storage_ptr__->m_collisionField = (this->m_file).m_collisionField;
@@ -116,7 +116,7 @@ bdClansUploadGroupFileResponse::getFile
 
 bool __thiscall
 bdClansUploadGroupFileResponse::serialize
-          (bdClansUploadGroupFileResponse *this,bdStructBufferSerializer *param_1)
+          (bdClansUploadGroupFileResponse *this,bdStructBufferSerializer *__formal)
 
 {
   bdHandleAssert(false,"false",
@@ -130,13 +130,13 @@ bdClansUploadGroupFileResponse::serialize
 
 bool __thiscall
 bdClansUploadGroupFileResponse::deserialize
-          (bdClansUploadGroupFileResponse *this,bdStructBufferDeserializer *param_1)
+          (bdClansUploadGroupFileResponse *this,bdStructBufferDeserializer *deserializer)
 
 {
   bool bVar1;
   
   bVar1 = bdStructBufferDeserializer::readObject
-                    (param_1,1,(bdStructBufferSerializable *)&this->m_file);
+                    (deserializer,1,(bdStructBufferSerializable *)&this->m_file);
   return bVar1;
 }
 

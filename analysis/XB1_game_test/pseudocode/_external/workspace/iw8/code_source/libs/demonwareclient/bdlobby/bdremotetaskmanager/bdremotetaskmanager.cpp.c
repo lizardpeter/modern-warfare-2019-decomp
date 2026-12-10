@@ -2,30 +2,30 @@
 
 // 1435E6490  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdremotetaskmanager/bdstreamingtask.h:19)
 
-void __cdecl bdStreamingTask::operator_delete(void *param_1)
+void __cdecl bdStreamingTask::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
 
 // 1435E64B0  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdremotetaskmanager/bdstructbuffertask.h:20)
 
-void __cdecl bdStructBufferTask::operator_delete(void *param_1)
+void __cdecl bdStructBufferTask::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
 
 // 1435E64D0  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobbyconnection/bdtaskbytebuffer.h:26)
 
-void __cdecl bdTaskByteBuffer::operator_delete(void *param_1)
+void __cdecl bdTaskByteBuffer::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
@@ -36,7 +36,7 @@ void __cdecl bdTaskByteBuffer::operator_delete(void *param_1)
 
 bdRemoteTaskManager * __thiscall
 bdRemoteTaskManager::bdRemoteTaskManager
-          (bdRemoteTaskManager *this,bdReference<bdLobbyConnection> param_1,bool param_2)
+          (bdRemoteTaskManager *this,bdReference<bdLobbyConnection> connection,bool useEncryption)
 
 {
   int *piVar1;
@@ -69,28 +69,28 @@ bdRemoteTaskManager::bdRemoteTaskManager
   _Dst_00 = bdMemory::allocate((ulonglong)uVar5 * 8);
   (this->m_asyncResults).m_map = _Dst_00;
   memset(_Dst_00,0,(ulonglong)(this->m_asyncResults).m_capacity << 3);
-  pbVar3 = (bdLobbyConnection *)(param_1.m_ptr)->_padding_;
+  pbVar3 = (bdLobbyConnection *)(connection.m_ptr)->_padding_;
   (this->m_lobbyConnection).m_ptr = pbVar3;
   if (pbVar3 != (bdLobbyConnection *)0x0) {
     LOCK();
     *(int *)&pbVar3->_padding_ = (int)pbVar3->_padding_ + 1;
     UNLOCK();
   }
-  this->m_encryptedConnection = param_2;
+  this->m_encryptedConnection = useEncryption;
   this->m_connectionID = 0;
   this->m_restTaskManager = (bdRESTTaskManager *)0x0;
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((connection.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((connection.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar4 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar4 = (undefined8 *)(connection.m_ptr)->_padding_;
       if (puVar4 != (undefined8 *)0x0) {
         (**(code **)*puVar4)(puVar4,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (connection.m_ptr)->_padding_ = 0;
     }
   }
   return this;
@@ -110,21 +110,21 @@ bdLinkedList<bdReference<bdRemoteTask>_>::~bdLinkedList<bdReference<bdRemoteTask
   Node *pNVar2;
   bdRemoteTask *pbVar3;
   longlong lVar4;
-  Node *pNVar5;
+  Node *p;
   undefined8 in_R8;
   undefined8 in_R9;
-  undefined8 uVar6;
+  undefined8 uVar5;
   
-  uVar6 = 0xfffffffffffffffe;
-  pNVar5 = this->m_head;
+  uVar5 = 0xfffffffffffffffe;
+  p = this->m_head;
   if (this->m_head == (Node *)0x0) {
     this->m_tail = (Node *)0x0;
     this->m_size = 0;
   }
   else {
     do {
-      pNVar2 = pNVar5->m_next;
-      pbVar3 = (pNVar5->m_data).m_ptr;
+      pNVar2 = p->m_next;
+      pbVar3 = (p->m_data).m_ptr;
       if (pbVar3 != (bdRemoteTask *)0x0) {
         LOCK();
         plVar1 = &pbVar3->_padding_;
@@ -132,16 +132,16 @@ bdLinkedList<bdReference<bdRemoteTask>_>::~bdLinkedList<bdReference<bdRemoteTask
         *(int *)plVar1 = (int)*plVar1 + -1;
         UNLOCK();
         if ((int)lVar4 == 1) {
-          pbVar3 = (pNVar5->m_data).m_ptr;
+          pbVar3 = (p->m_data).m_ptr;
           if (pbVar3 != (bdRemoteTask *)0x0) {
-            (**(code **)pbVar3->_padding_)(pbVar3,1,in_R8,in_R9,uVar6);
+            (**(code **)pbVar3->_padding_)(pbVar3,1,in_R8,in_R9,uVar5);
           }
-          (pNVar5->m_data).m_ptr = (bdRemoteTask *)0x0;
+          (p->m_data).m_ptr = (bdRemoteTask *)0x0;
         }
       }
-      bdMemory::deallocate(pNVar5);
+      bdMemory::deallocate(p);
       this->m_head = pNVar2;
-      pNVar5 = pNVar2;
+      p = pNVar2;
     } while (pNVar2 != (Node *)0x0);
     this->m_tail = (Node *)0x0;
     this->m_size = 0;
@@ -160,10 +160,10 @@ void __thiscall bdRemoteTaskManager::~bdRemoteTaskManager(bdRemoteTaskManager *t
   uint *puVar1;
   longlong *plVar2;
   uint uVar3;
-  Node *pNVar4;
-  bdRemoteTask *pbVar5;
-  bdLobbyConnection *pbVar6;
-  longlong lVar7;
+  Node *p;
+  bdRemoteTask *pbVar4;
+  bdLobbyConnection *pbVar5;
+  longlong lVar6;
   
   this->_padding_ = (longlong)&_vftable_;
   uVar3 = (this->m_tasks).m_size;
@@ -178,47 +178,47 @@ void __thiscall bdRemoteTaskManager::~bdRemoteTaskManager(bdRemoteTaskManager *t
                    ,"bdLinkedList<class bdReference<class bdRemoteTask> >::getHead",0x42,
                    "bdLinkedList::GetHead, list is empty so has no head.");
     ((((this->m_tasks).m_head)->m_data).m_ptr)->m_status = BD_FAILED;
-    pNVar4 = (this->m_tasks).m_head;
-    if (pNVar4 != (Node *)0x0) {
-      (this->m_tasks).m_head = pNVar4->m_next;
-      if (pNVar4 == (this->m_tasks).m_tail) {
-        (this->m_tasks).m_tail = pNVar4->m_prev;
+    p = (this->m_tasks).m_head;
+    if (p != (Node *)0x0) {
+      (this->m_tasks).m_head = p->m_next;
+      if (p == (this->m_tasks).m_tail) {
+        (this->m_tasks).m_tail = p->m_prev;
       }
       else {
-        pNVar4->m_next->m_prev = pNVar4->m_prev;
+        p->m_next->m_prev = p->m_prev;
       }
-      pbVar5 = (pNVar4->m_data).m_ptr;
-      if (pbVar5 != (bdRemoteTask *)0x0) {
+      pbVar4 = (p->m_data).m_ptr;
+      if (pbVar4 != (bdRemoteTask *)0x0) {
         LOCK();
-        plVar2 = &pbVar5->_padding_;
-        lVar7 = *plVar2;
+        plVar2 = &pbVar4->_padding_;
+        lVar6 = *plVar2;
         *(int *)plVar2 = (int)*plVar2 + -1;
         UNLOCK();
-        if ((int)lVar7 == 1) {
-          pbVar5 = (pNVar4->m_data).m_ptr;
-          if (pbVar5 != (bdRemoteTask *)0x0) {
-            (**(code **)pbVar5->_padding_)(pbVar5,1);
+        if ((int)lVar6 == 1) {
+          pbVar4 = (p->m_data).m_ptr;
+          if (pbVar4 != (bdRemoteTask *)0x0) {
+            (**(code **)pbVar4->_padding_)(pbVar4,1);
           }
-          (pNVar4->m_data).m_ptr = (bdRemoteTask *)0x0;
+          (p->m_data).m_ptr = (bdRemoteTask *)0x0;
         }
       }
-      bdMemory::deallocate(pNVar4);
+      bdMemory::deallocate(p);
       puVar1 = &(this->m_tasks).m_size;
       *puVar1 = *puVar1 - 1;
     }
     uVar3 = (this->m_tasks).m_size;
   }
-  pbVar6 = (this->m_lobbyConnection).m_ptr;
-  if (pbVar6 != (bdLobbyConnection *)0x0) {
+  pbVar5 = (this->m_lobbyConnection).m_ptr;
+  if (pbVar5 != (bdLobbyConnection *)0x0) {
     LOCK();
-    plVar2 = &pbVar6->_padding_;
-    lVar7 = *plVar2;
+    plVar2 = &pbVar5->_padding_;
+    lVar6 = *plVar2;
     *(int *)plVar2 = (int)*plVar2 + -1;
     UNLOCK();
-    if ((int)lVar7 == 1) {
-      pbVar6 = (this->m_lobbyConnection).m_ptr;
-      if (pbVar6 != (bdLobbyConnection *)0x0) {
-        (**(code **)pbVar6->_padding_)(pbVar6,1);
+    if ((int)lVar6 == 1) {
+      pbVar5 = (this->m_lobbyConnection).m_ptr;
+      if (pbVar5 != (bdLobbyConnection *)0x0) {
+        (**(code **)pbVar5->_padding_)(pbVar5,1);
       }
       (this->m_lobbyConnection).m_ptr = (bdLobbyConnection *)0x0;
     }
@@ -250,7 +250,7 @@ bdHashMap<unsigned___int64,bdReference<bdRemoteTask>,bdHashingClass>::
   longlong lVar4;
   Node **ppNVar5;
   uint uVar6;
-  Node *pNVar8;
+  Node *p;
   ulonglong uVar7;
   
   bdHandleAssert((this->m_numIterators).m_value == (atomic<unsigned_int>)0x0,"(m_numIterators == 0)"
@@ -264,11 +264,11 @@ bdHashMap<unsigned___int64,bdReference<bdRemoteTask>,bdHashingClass>::
   if (this->m_capacity != 0) {
     do {
       ppNVar5 = this->m_map;
-      pNVar8 = ppNVar5[uVar7];
+      p = ppNVar5[uVar7];
       if (ppNVar5[uVar7] != (Node *)0x0) {
         do {
-          pNVar2 = pNVar8->m_next;
-          pbVar3 = (pNVar8->m_data).m_ptr;
+          pNVar2 = p->m_next;
+          pbVar3 = (p->m_data).m_ptr;
           if (pbVar3 != (bdRemoteTask *)0x0) {
             LOCK();
             plVar1 = &pbVar3->_padding_;
@@ -276,15 +276,15 @@ bdHashMap<unsigned___int64,bdReference<bdRemoteTask>,bdHashingClass>::
             *(int *)plVar1 = (int)*plVar1 + -1;
             UNLOCK();
             if ((int)lVar4 == 1) {
-              pbVar3 = (pNVar8->m_data).m_ptr;
+              pbVar3 = (p->m_data).m_ptr;
               if (pbVar3 != (bdRemoteTask *)0x0) {
                 (**(code **)pbVar3->_padding_)(pbVar3,1);
               }
-              (pNVar8->m_data).m_ptr = (bdRemoteTask *)0x0;
+              (p->m_data).m_ptr = (bdRemoteTask *)0x0;
             }
           }
-          bdMemory::deallocate(pNVar8);
-          pNVar8 = pNVar2;
+          bdMemory::deallocate(p);
+          p = pNVar2;
         } while (pNVar2 != (Node *)0x0);
         ppNVar5 = this->m_map;
       }
@@ -303,16 +303,16 @@ bdHashMap<unsigned___int64,bdReference<bdRemoteTask>,bdHashingClass>::
 
 void __cdecl
 bdRemoteTaskManager::initTaskBuffer
-          (bdReference<bdTaskByteBuffer> *param_1,uchar param_2,uchar param_3)
+          (bdReference<bdTaskByteBuffer> *buffer,uchar serviceID,uchar taskID)
 
 {
   uchar local_res10 [24];
   
-  local_res10[0] = param_2;
-  bdByteBuffer::write((bdByteBuffer *)param_1->m_ptr,local_res10,1);
-  bdByteBuffer::writeUByte8((bdByteBuffer *)param_1->m_ptr,param_3);
-  param_1->m_ptr->m_serviceId = local_res10[0];
-  param_1->m_ptr->m_taskId = param_3;
+  local_res10[0] = serviceID;
+  bdByteBuffer::write((bdByteBuffer *)buffer->m_ptr,local_res10,1);
+  bdByteBuffer::writeUByte8((bdByteBuffer *)buffer->m_ptr,taskID);
+  buffer->m_ptr->m_serviceId = local_res10[0];
+  buffer->m_ptr->m_taskId = taskID;
   return;
 }
 
@@ -352,8 +352,8 @@ bdReference<bdLobbyConnection>::~bdReference<bdLobbyConnection>
 
 bdLobbyErrorCode __thiscall
 bdRemoteTaskManager::startTask
-          (bdRemoteTaskManager *this,bdReference<bdRemoteTask> *param_1,
-          bdReference<bdTaskByteBuffer> *param_2)
+          (bdRemoteTaskManager *this,bdReference<bdRemoteTask> *newTask,
+          bdReference<bdTaskByteBuffer> *queryParams)
 
 {
   longlong *plVar1;
@@ -370,30 +370,30 @@ bdRemoteTaskManager::startTask
   else {
     pbVar5 = bdRemoteTask::bdRemoteTask(local_res10);
   }
-  if (param_1->m_ptr != (bdRemoteTask *)0x0) {
+  if (newTask->m_ptr != (bdRemoteTask *)0x0) {
     LOCK();
-    plVar1 = &param_1->m_ptr->_padding_;
+    plVar1 = &newTask->m_ptr->_padding_;
     lVar3 = *plVar1;
     *(int *)plVar1 = (int)*plVar1 + -1;
     UNLOCK();
-    if (((int)lVar3 == 1) && (pbVar2 = param_1->m_ptr, pbVar2 != (bdRemoteTask *)0x0)) {
+    if (((int)lVar3 == 1) && (pbVar2 = newTask->m_ptr, pbVar2 != (bdRemoteTask *)0x0)) {
       (**(code **)pbVar2->_padding_)(pbVar2,1);
     }
   }
-  param_1->m_ptr = pbVar5;
+  newTask->m_ptr = pbVar5;
   local_res10 = (bdRemoteTask *)0x0;
   if (pbVar5 != (bdRemoteTask *)0x0) {
     LOCK();
     *(int *)&pbVar5->_padding_ = (int)pbVar5->_padding_ + 1;
     UNLOCK();
-    local_res10 = param_1->m_ptr;
+    local_res10 = newTask->m_ptr;
   }
   if (local_res10 != (bdRemoteTask *)0x0) {
     LOCK();
     *(int *)&local_res10->_padding_ = (int)local_res10->_padding_ + 1;
     UNLOCK();
   }
-  bVar4 = sendTask(this,(bdRemoteTask *)&local_res10,param_2);
+  bVar4 = sendTask(this,(bdRemoteTask *)&local_res10,queryParams);
   return bVar4;
 }
 
@@ -411,7 +411,7 @@ bdHashMap<unsigned___int64,bdReference<bdByteBuffer>,bdHashingClass>::clear
   longlong lVar4;
   Node **ppNVar5;
   uint uVar6;
-  Node *pNVar8;
+  Node *p;
   ulonglong uVar7;
   
   bdHandleAssert((this->m_numIterators).m_value == (atomic<unsigned_int>)0x0,"(m_numIterators == 0)"
@@ -425,11 +425,11 @@ bdHashMap<unsigned___int64,bdReference<bdByteBuffer>,bdHashingClass>::clear
   if (this->m_capacity != 0) {
     do {
       ppNVar5 = this->m_map;
-      pNVar8 = ppNVar5[uVar7];
+      p = ppNVar5[uVar7];
       if (ppNVar5[uVar7] != (Node *)0x0) {
         do {
-          pNVar2 = pNVar8->m_next;
-          pbVar3 = (pNVar8->m_data).m_ptr;
+          pNVar2 = p->m_next;
+          pbVar3 = (p->m_data).m_ptr;
           if (pbVar3 != (bdByteBuffer *)0x0) {
             LOCK();
             plVar1 = &pbVar3->_padding_;
@@ -437,15 +437,15 @@ bdHashMap<unsigned___int64,bdReference<bdByteBuffer>,bdHashingClass>::clear
             *(int *)plVar1 = (int)*plVar1 + -1;
             UNLOCK();
             if ((int)lVar4 == 1) {
-              pbVar3 = (pNVar8->m_data).m_ptr;
+              pbVar3 = (p->m_data).m_ptr;
               if (pbVar3 != (bdByteBuffer *)0x0) {
                 (**(code **)pbVar3->_padding_)(pbVar3,1);
               }
-              (pNVar8->m_data).m_ptr = (bdByteBuffer *)0x0;
+              (p->m_data).m_ptr = (bdByteBuffer *)0x0;
             }
           }
-          bdMemory::deallocate(pNVar8);
-          pNVar8 = pNVar2;
+          bdMemory::deallocate(p);
+          p = pNVar2;
         } while (pNVar2 != (Node *)0x0);
         ppNVar5 = this->m_map;
       }
@@ -474,7 +474,7 @@ bdHashMap<unsigned___int64,bdReference<bdRemoteTask>,bdHashingClass>::clear
   longlong lVar4;
   Node **ppNVar5;
   uint uVar6;
-  Node *pNVar8;
+  Node *p;
   ulonglong uVar7;
   
   bdHandleAssert((this->m_numIterators).m_value == (atomic<unsigned_int>)0x0,"(m_numIterators == 0)"
@@ -488,11 +488,11 @@ bdHashMap<unsigned___int64,bdReference<bdRemoteTask>,bdHashingClass>::clear
   if (this->m_capacity != 0) {
     do {
       ppNVar5 = this->m_map;
-      pNVar8 = ppNVar5[uVar7];
+      p = ppNVar5[uVar7];
       if (ppNVar5[uVar7] != (Node *)0x0) {
         do {
-          pNVar2 = pNVar8->m_next;
-          pbVar3 = (pNVar8->m_data).m_ptr;
+          pNVar2 = p->m_next;
+          pbVar3 = (p->m_data).m_ptr;
           if (pbVar3 != (bdRemoteTask *)0x0) {
             LOCK();
             plVar1 = &pbVar3->_padding_;
@@ -500,15 +500,15 @@ bdHashMap<unsigned___int64,bdReference<bdRemoteTask>,bdHashingClass>::clear
             *(int *)plVar1 = (int)*plVar1 + -1;
             UNLOCK();
             if ((int)lVar4 == 1) {
-              pbVar3 = (pNVar8->m_data).m_ptr;
+              pbVar3 = (p->m_data).m_ptr;
               if (pbVar3 != (bdRemoteTask *)0x0) {
                 (**(code **)pbVar3->_padding_)(pbVar3,1);
               }
-              (pNVar8->m_data).m_ptr = (bdRemoteTask *)0x0;
+              (p->m_data).m_ptr = (bdRemoteTask *)0x0;
             }
           }
-          bdMemory::deallocate(pNVar8);
-          pNVar8 = pNVar2;
+          bdMemory::deallocate(p);
+          p = pNVar2;
         } while (pNVar2 != (Node *)0x0);
         ppNVar5 = this->m_map;
       }
@@ -528,7 +528,7 @@ bdHashMap<unsigned___int64,bdReference<bdRemoteTask>,bdHashingClass>::clear
 
 bdLobbyErrorCode __thiscall
 bdRemoteTaskManager::startTask
-          (bdRemoteTaskManager *this,bdReference<bdRemoteTask> *param_1,bdTaskParams *param_2)
+          (bdRemoteTaskManager *this,bdReference<bdRemoteTask> *newTask,bdTaskParams *taskParams)
 
 {
   longlong *plVar1;
@@ -545,30 +545,30 @@ bdRemoteTaskManager::startTask
   else {
     pbVar5 = bdRemoteTask::bdRemoteTask(local_res10);
   }
-  if (param_1->m_ptr != (bdRemoteTask *)0x0) {
+  if (newTask->m_ptr != (bdRemoteTask *)0x0) {
     LOCK();
-    plVar1 = &param_1->m_ptr->_padding_;
+    plVar1 = &newTask->m_ptr->_padding_;
     lVar3 = *plVar1;
     *(int *)plVar1 = (int)*plVar1 + -1;
     UNLOCK();
-    if (((int)lVar3 == 1) && (pbVar2 = param_1->m_ptr, pbVar2 != (bdRemoteTask *)0x0)) {
+    if (((int)lVar3 == 1) && (pbVar2 = newTask->m_ptr, pbVar2 != (bdRemoteTask *)0x0)) {
       (**(code **)pbVar2->_padding_)(pbVar2,1);
     }
   }
-  param_1->m_ptr = pbVar5;
+  newTask->m_ptr = pbVar5;
   local_res10 = (bdRemoteTask *)0x0;
   if (pbVar5 != (bdRemoteTask *)0x0) {
     LOCK();
     *(int *)&pbVar5->_padding_ = (int)pbVar5->_padding_ + 1;
     UNLOCK();
-    local_res10 = param_1->m_ptr;
+    local_res10 = newTask->m_ptr;
   }
   if (local_res10 != (bdRemoteTask *)0x0) {
     LOCK();
     *(int *)&local_res10->_padding_ = (int)local_res10->_padding_ + 1;
     UNLOCK();
   }
-  bVar4 = sendWithTaskParams(this,(bdRemoteTask *)&local_res10,param_2);
+  bVar4 = sendWithTaskParams(this,(bdRemoteTask *)&local_res10,taskParams);
   return bVar4;
 }
 
@@ -579,8 +579,8 @@ bdRemoteTaskManager::startTask
 
 bdLobbyErrorCode __thiscall
 bdRemoteTaskManager::startStreamingTask
-          (bdRemoteTaskManager *this,bdReference<bdStreamingTask> *param_1,
-          bdReference<bdTaskByteBuffer> *param_2)
+          (bdRemoteTaskManager *this,bdReference<bdStreamingTask> *newTask,
+          bdReference<bdTaskByteBuffer> *queryParams)
 
 {
   longlong *plVar1;
@@ -597,30 +597,30 @@ bdRemoteTaskManager::startStreamingTask
   else {
     pbVar5 = bdStreamingTask::bdStreamingTask(local_res10,false);
   }
-  if (param_1->m_ptr != (bdStreamingTask *)0x0) {
+  if (newTask->m_ptr != (bdStreamingTask *)0x0) {
     LOCK();
-    plVar1 = &param_1->m_ptr->_padding_;
+    plVar1 = &newTask->m_ptr->_padding_;
     lVar3 = *plVar1;
     *(int *)plVar1 = (int)*plVar1 + -1;
     UNLOCK();
-    if (((int)lVar3 == 1) && (pbVar2 = param_1->m_ptr, pbVar2 != (bdStreamingTask *)0x0)) {
+    if (((int)lVar3 == 1) && (pbVar2 = newTask->m_ptr, pbVar2 != (bdStreamingTask *)0x0)) {
       (**(code **)pbVar2->_padding_)(pbVar2,1);
     }
   }
-  param_1->m_ptr = pbVar5;
+  newTask->m_ptr = pbVar5;
   local_res10 = (bdStreamingTask *)0x0;
   if (pbVar5 != (bdStreamingTask *)0x0) {
     LOCK();
     *(int *)&pbVar5->_padding_ = (int)pbVar5->_padding_ + 1;
     UNLOCK();
-    local_res10 = param_1->m_ptr;
+    local_res10 = newTask->m_ptr;
   }
   if (local_res10 != (bdStreamingTask *)0x0) {
     LOCK();
     *(int *)&local_res10->_padding_ = (int)local_res10->_padding_ + 1;
     UNLOCK();
   }
-  bVar4 = sendTask(this,(bdRemoteTask *)&local_res10,param_2);
+  bVar4 = sendTask(this,(bdRemoteTask *)&local_res10,queryParams);
   return bVar4;
 }
 
@@ -631,7 +631,7 @@ bdRemoteTaskManager::startStreamingTask
 
 bdLobbyErrorCode __thiscall
 bdRemoteTaskManager::startStreamingTask
-          (bdRemoteTaskManager *this,bdReference<bdStreamingTask> *param_1,bdTaskParams *param_2)
+          (bdRemoteTaskManager *this,bdReference<bdStreamingTask> *newTask,bdTaskParams *taskParams)
 
 {
   longlong *plVar1;
@@ -648,30 +648,30 @@ bdRemoteTaskManager::startStreamingTask
   else {
     pbVar5 = bdStreamingTask::bdStreamingTask(local_res10,false);
   }
-  if (param_1->m_ptr != (bdStreamingTask *)0x0) {
+  if (newTask->m_ptr != (bdStreamingTask *)0x0) {
     LOCK();
-    plVar1 = &param_1->m_ptr->_padding_;
+    plVar1 = &newTask->m_ptr->_padding_;
     lVar3 = *plVar1;
     *(int *)plVar1 = (int)*plVar1 + -1;
     UNLOCK();
-    if (((int)lVar3 == 1) && (pbVar2 = param_1->m_ptr, pbVar2 != (bdStreamingTask *)0x0)) {
+    if (((int)lVar3 == 1) && (pbVar2 = newTask->m_ptr, pbVar2 != (bdStreamingTask *)0x0)) {
       (**(code **)pbVar2->_padding_)(pbVar2,1);
     }
   }
-  param_1->m_ptr = pbVar5;
+  newTask->m_ptr = pbVar5;
   local_res10 = (bdStreamingTask *)0x0;
   if (pbVar5 != (bdStreamingTask *)0x0) {
     LOCK();
     *(int *)&pbVar5->_padding_ = (int)pbVar5->_padding_ + 1;
     UNLOCK();
-    local_res10 = param_1->m_ptr;
+    local_res10 = newTask->m_ptr;
   }
   if (local_res10 != (bdStreamingTask *)0x0) {
     LOCK();
     *(int *)&local_res10->_padding_ = (int)local_res10->_padding_ + 1;
     UNLOCK();
   }
-  bVar4 = sendWithTaskParams(this,(bdRemoteTask *)&local_res10,param_2);
+  bVar4 = sendWithTaskParams(this,(bdRemoteTask *)&local_res10,taskParams);
   return bVar4;
 }
 
@@ -682,29 +682,29 @@ bdRemoteTaskManager::startStreamingTask
 
 bool __thiscall
 bdHashMap<unsigned___int64,bdReference<bdRemoteTask>,bdHashingClass>::get
-          (bdHashMap<unsigned___int64,bdReference<bdRemoteTask>,bdHashingClass> *this,
-          ulong64 *param_1,bdReference<bdRemoteTask> *param_2)
+          (bdHashMap<unsigned___int64,bdReference<bdRemoteTask>,bdHashingClass> *this,ulong64 *key,
+          bdReference<bdRemoteTask> *value)
 
 {
-  Node *pNVar1;
+  Node *other;
   
   if ((this->m_size != 0) &&
-     (pNVar1 = this->m_map
-               [this->m_capacity - 1 &
-                ((uint)*(byte *)((longlong)param_1 + 7) ^
-                (((((((uint)(byte)*param_1 * 0x1000193 ^ (uint)*(byte *)((longlong)param_1 + 1)) *
-                     0x1000193 ^ (uint)*(byte *)((longlong)param_1 + 2)) * 0x1000193 ^
-                   (uint)*(byte *)((longlong)param_1 + 3)) * 0x1000193 ^
-                  (uint)*(byte *)((longlong)param_1 + 4)) * 0x1000193 ^
-                 (uint)*(byte *)((longlong)param_1 + 5)) * 0x1000193 ^
-                (uint)*(byte *)((longlong)param_1 + 6)) * 0x1000193)], pNVar1 != (Node *)0x0)) {
+     (other = this->m_map
+              [this->m_capacity - 1 &
+               ((uint)*(byte *)((longlong)key + 7) ^
+               (((((((uint)(byte)*key * 0x1000193 ^ (uint)*(byte *)((longlong)key + 1)) * 0x1000193
+                   ^ (uint)*(byte *)((longlong)key + 2)) * 0x1000193 ^
+                  (uint)*(byte *)((longlong)key + 3)) * 0x1000193 ^
+                 (uint)*(byte *)((longlong)key + 4)) * 0x1000193 ^
+                (uint)*(byte *)((longlong)key + 5)) * 0x1000193 ^ (uint)*(byte *)((longlong)key + 6)
+               ) * 0x1000193)], other != (Node *)0x0)) {
     do {
-      if (*param_1 == pNVar1->m_key) {
+      if (*key == other->m_key) {
         LOCK();
         (this->m_numIterators).m_value =
              (atomic<unsigned_int>)((int)(this->m_numIterators).m_value + 1);
         UNLOCK();
-        bdReference<bdRemoteTask>::operator=(param_2,&pNVar1->m_data);
+        bdReference<bdRemoteTask>::operator=(value,&other->m_data);
         bdHandleAssert((this->m_numIterators).m_value != (atomic<unsigned_int>)0x0,
                        "m_numIterators != 0",
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdhashmap.inl"
@@ -719,8 +719,8 @@ bdHashMap<unsigned___int64,bdReference<bdRemoteTask>,bdHashingClass>::get
         UNLOCK();
         return true;
       }
-      pNVar1 = pNVar1->m_next;
-    } while (pNVar1 != (Node *)0x0);
+      other = other->m_next;
+    } while (other != (Node *)0x0);
   }
   return false;
 }
@@ -732,9 +732,9 @@ bdHashMap<unsigned___int64,bdReference<bdRemoteTask>,bdHashingClass>::get
 
 bdLobbyErrorCode __thiscall
 bdRemoteTaskManager::startStructTask
-          (bdRemoteTaskManager *this,bdReference<bdStructBufferTask> *param_1,uchar param_2,
-          uchar param_3,bdStructBufferSerializable *param_4,bdStructBufferSerializable *param_5,
-          bdLobbyService *param_6)
+          (bdRemoteTaskManager *this,bdReference<bdStructBufferTask> *newTask,uchar serviceID,
+          uchar taskID,bdStructBufferSerializable *request,bdStructBufferSerializable *response,
+          bdLobbyService *lobbyService)
 
 {
   longlong *plVar1;
@@ -753,31 +753,31 @@ bdRemoteTaskManager::startStructTask
     pbVar5 = (bdStructBufferTask *)0x0;
   }
   else {
-    pbVar5 = bdStructBufferTask::bdStructBufferTask((bdStructBufferTask *)local_res10.m_ptr,param_6)
-    ;
+    pbVar5 = bdStructBufferTask::bdStructBufferTask
+                       ((bdStructBufferTask *)local_res10.m_ptr,lobbyService);
   }
-  if (param_1->m_ptr != (bdStructBufferTask *)0x0) {
+  if (newTask->m_ptr != (bdStructBufferTask *)0x0) {
     LOCK();
-    plVar1 = &param_1->m_ptr->_padding_;
+    plVar1 = &newTask->m_ptr->_padding_;
     lVar2 = *plVar1;
     *(int *)plVar1 = (int)*plVar1 + -1;
     UNLOCK();
-    if (((int)lVar2 == 1) && (pbVar6 = param_1->m_ptr, pbVar6 != (bdStructBufferTask *)0x0)) {
+    if (((int)lVar2 == 1) && (pbVar6 = newTask->m_ptr, pbVar6 != (bdStructBufferTask *)0x0)) {
       (**(code **)pbVar6->_padding_)(pbVar6,1);
     }
   }
-  param_1->m_ptr = pbVar5;
+  newTask->m_ptr = pbVar5;
   pbVar6 = (bdStructBufferTask *)0x0;
   if (pbVar5 != (bdStructBufferTask *)0x0) {
     LOCK();
     *(int *)&pbVar5->_padding_ = (int)pbVar5->_padding_ + 1;
     UNLOCK();
-    pbVar6 = param_1->m_ptr;
+    pbVar6 = newTask->m_ptr;
   }
-  bVar3 = bdStructBufferTask::setRequest(pbVar6,param_2,param_3,param_4);
-  if ((bVar3) && (bVar3 = bdStructBufferTask::setResponse(param_1->m_ptr,param_5), bVar3)) {
-    bdStructBufferTask::getTaskBuffer(param_1->m_ptr);
-    local_28 = param_1->m_ptr;
+  bVar3 = bdStructBufferTask::setRequest(pbVar6,serviceID,taskID,request);
+  if ((bVar3) && (bVar3 = bdStructBufferTask::setResponse(newTask->m_ptr,response), bVar3)) {
+    bdStructBufferTask::getTaskBuffer(newTask->m_ptr);
+    local_28 = newTask->m_ptr;
     if (local_28 != (bdStructBufferTask *)0x0) {
       LOCK();
       *(int *)&local_28->_padding_ = (int)local_28->_padding_ + 1;
@@ -816,23 +816,23 @@ bdRemoteTaskManager::startStructTask
 
 bool __thiscall
 bdHashMap<unsigned___int64,bdReference<bdByteBuffer>,bdHashingClass>::put
-          (bdHashMap<unsigned___int64,bdReference<bdByteBuffer>,bdHashingClass> *this,
-          ulong64 *param_1,bdReference<bdByteBuffer> *param_2)
+          (bdHashMap<unsigned___int64,bdReference<bdByteBuffer>,bdHashingClass> *this,ulong64 *key,
+          bdReference<bdByteBuffer> *value)
 
 {
   longlong *plVar1;
   uint uVar2;
-  Node **ppNVar3;
-  Node *pNVar4;
-  bdByteBuffer *pbVar5;
-  longlong lVar6;
-  uint uVar7;
-  Node **ppNVar8;
-  Node *pNVar9;
-  uint uVar10;
-  ulonglong uVar11;
-  uint uVar12;
-  ulonglong uVar13;
+  Node **p;
+  Node *pNVar3;
+  bdByteBuffer *pbVar4;
+  longlong lVar5;
+  uint uVar6;
+  Node **ppNVar7;
+  Node *pNVar8;
+  uint uVar9;
+  ulonglong uVar10;
+  uint uVar11;
+  ulonglong uVar12;
   
   bdHandleAssert((this->m_numIterators).m_value == (atomic<unsigned_int>)0x0,"(m_numIterators == 0)"
                  ,
@@ -840,90 +840,88 @@ bdHashMap<unsigned___int64,bdReference<bdByteBuffer>,bdHashingClass>::put
                  ,
                  "bdHashMap<unsigned __int64,class bdReference<class bdByteBuffer>,class bdHashingClass>::put"
                  ,100,"bdHashMap::put, another iterator is being held while inserting to hashmap");
-  uVar12 = (((((((uint)(byte)*param_1 * 0x1000193 ^ (uint)*(byte *)((longlong)param_1 + 1)) *
-                0x1000193 ^ (uint)*(byte *)((longlong)param_1 + 2)) * 0x1000193 ^
-              (uint)*(byte *)((longlong)param_1 + 3)) * 0x1000193 ^
-             (uint)*(byte *)((longlong)param_1 + 4)) * 0x1000193 ^
-            (uint)*(byte *)((longlong)param_1 + 5)) * 0x1000193 ^
-           (uint)*(byte *)((longlong)param_1 + 6)) * 0x1000193 ^
-           (uint)*(byte *)((longlong)param_1 + 7);
+  uVar11 = (((((((uint)(byte)*key * 0x1000193 ^ (uint)*(byte *)((longlong)key + 1)) * 0x1000193 ^
+               (uint)*(byte *)((longlong)key + 2)) * 0x1000193 ^ (uint)*(byte *)((longlong)key + 3))
+              * 0x1000193 ^ (uint)*(byte *)((longlong)key + 4)) * 0x1000193 ^
+            (uint)*(byte *)((longlong)key + 5)) * 0x1000193 ^ (uint)*(byte *)((longlong)key + 6)) *
+           0x1000193 ^ (uint)*(byte *)((longlong)key + 7);
   uVar2 = this->m_capacity;
-  uVar13 = (ulonglong)uVar2;
-  uVar11 = (ulonglong)(uVar2 - 1 & uVar12);
-  ppNVar3 = this->m_map;
-  pNVar9 = ppNVar3[uVar11];
-  if (pNVar9 != (Node *)0x0) {
+  uVar12 = (ulonglong)uVar2;
+  uVar10 = (ulonglong)(uVar2 - 1 & uVar11);
+  p = this->m_map;
+  pNVar8 = p[uVar10];
+  if (pNVar8 != (Node *)0x0) {
     do {
-      if (*param_1 == pNVar9->m_key) {
+      if (*key == pNVar8->m_key) {
         return false;
       }
-      pNVar9 = pNVar9->m_next;
-    } while (pNVar9 != (Node *)0x0);
+      pNVar8 = pNVar8->m_next;
+    } while (pNVar8 != (Node *)0x0);
   }
-  uVar10 = this->m_size;
-  if (this->m_threshold < uVar10 + 1) {
-    uVar7 = bdBitOperations::nextPowerOf2(uVar2 * 2);
-    uVar10 = this->m_capacity;
-    if (uVar10 < uVar7) {
-      this->m_capacity = uVar7;
-      this->m_threshold = (uint)(longlong)((float)uVar7 * this->m_loadFactor);
-      ppNVar8 = bdMemory::allocate((ulonglong)uVar7 * 8);
-      this->m_map = ppNVar8;
+  uVar9 = this->m_size;
+  if (this->m_threshold < uVar9 + 1) {
+    uVar6 = bdBitOperations::nextPowerOf2(uVar2 * 2);
+    uVar9 = this->m_capacity;
+    if (uVar9 < uVar6) {
+      this->m_capacity = uVar6;
+      this->m_threshold = (uint)(longlong)((float)uVar6 * this->m_loadFactor);
+      ppNVar7 = bdMemory::allocate((ulonglong)uVar6 * 8);
+      this->m_map = ppNVar7;
       this->m_size = 0;
-      memset(ppNVar8,0,(ulonglong)this->m_capacity << 3);
-      ppNVar8 = ppNVar3;
+      memset(ppNVar7,0,(ulonglong)this->m_capacity << 3);
+      ppNVar7 = p;
       if (uVar2 != 0) {
         do {
-          pNVar9 = *ppNVar8;
-          while (pNVar9 != (Node *)0x0) {
-            put(this,&pNVar9->m_key,&pNVar9->m_data);
-            pNVar4 = pNVar9->m_next;
-            pbVar5 = (pNVar9->m_data).m_ptr;
-            if (pbVar5 != (bdByteBuffer *)0x0) {
+          pNVar8 = *ppNVar7;
+          while (pNVar8 != (Node *)0x0) {
+            put(this,&pNVar8->m_key,&pNVar8->m_data);
+            pNVar3 = pNVar8->m_next;
+            pbVar4 = (pNVar8->m_data).m_ptr;
+            if (pbVar4 != (bdByteBuffer *)0x0) {
               LOCK();
-              plVar1 = &pbVar5->_padding_;
-              lVar6 = *plVar1;
+              plVar1 = &pbVar4->_padding_;
+              lVar5 = *plVar1;
               *(int *)plVar1 = (int)*plVar1 + -1;
               UNLOCK();
-              if ((int)lVar6 == 1) {
-                pbVar5 = (pNVar9->m_data).m_ptr;
-                if (pbVar5 != (bdByteBuffer *)0x0) {
-                  (**(code **)pbVar5->_padding_)(pbVar5,1);
+              if ((int)lVar5 == 1) {
+                pbVar4 = (pNVar8->m_data).m_ptr;
+                if (pbVar4 != (bdByteBuffer *)0x0) {
+                  (**(code **)pbVar4->_padding_)(pbVar4,1);
                 }
-                (pNVar9->m_data).m_ptr = (bdByteBuffer *)0x0;
+                (pNVar8->m_data).m_ptr = (bdByteBuffer *)0x0;
               }
             }
-            bdMemory::deallocate(pNVar9);
-            pNVar9 = pNVar4;
+            bdMemory::deallocate(pNVar8);
+            pNVar8 = pNVar3;
           }
-          uVar13 = uVar13 - 1;
-          ppNVar8 = ppNVar8 + 1;
-        } while (uVar13 != 0);
+          uVar12 = uVar12 - 1;
+          ppNVar7 = ppNVar7 + 1;
+        } while (uVar12 != 0);
       }
-      bdMemory::deallocate(ppNVar3);
-      uVar10 = this->m_capacity;
+      bdMemory::deallocate(p);
+      uVar9 = this->m_capacity;
     }
-    uVar11 = (ulonglong)(uVar10 - 1 & uVar12);
-    uVar10 = this->m_size;
+    uVar10 = (ulonglong)(uVar9 - 1 & uVar11);
+    uVar9 = this->m_size;
   }
-  this->m_size = uVar10 + 1;
-  pNVar9 = bdMemory::allocate(0x18);
-  if (pNVar9 == (Node *)0x0) {
-    pNVar9 = (Node *)0x0;
+  this->m_size = uVar9 + 1;
+  pNVar8 = bdMemory::allocate(0x18);
+  if (pNVar8 == (Node *)0x0) {
+    pNVar8 = (Node *)0x0;
   }
   else {
-    pNVar4 = this->m_map[uVar11];
-    pbVar5 = param_2->m_ptr;
-    (pNVar9->m_data).m_ptr = pbVar5;
-    if (pbVar5 != (bdByteBuffer *)0x0) {
+    pNVar3 = this->m_map[uVar10];
+    pbVar4 = value->m_ptr;
+    (pNVar8->m_data).m_ptr = pbVar4;
+    if (pbVar4 != (bdByteBuffer *)0x0) {
       LOCK();
-      *(int *)&pbVar5->_padding_ = (int)pbVar5->_padding_ + 1;
+      *(int *)&pbVar4->_padding_ = (int)pbVar4->_padding_ + 1;
       UNLOCK();
     }
-    pNVar9->m_key = *param_1;
-    pNVar9->m_next = pNVar4;
+    pNVar8->m_key = *key;
+    pNVar8->m_next = pNVar3;
   }
-  this->m_map[uVar11] = pNVar9;
+  this->m_map[uVar10] = pNVar8;
   return true;
 }
 
@@ -934,23 +932,23 @@ bdHashMap<unsigned___int64,bdReference<bdByteBuffer>,bdHashingClass>::put
 
 bool __thiscall
 bdHashMap<unsigned___int64,bdReference<bdRemoteTask>,bdHashingClass>::put
-          (bdHashMap<unsigned___int64,bdReference<bdRemoteTask>,bdHashingClass> *this,
-          ulong64 *param_1,bdReference<bdRemoteTask> *param_2)
+          (bdHashMap<unsigned___int64,bdReference<bdRemoteTask>,bdHashingClass> *this,ulong64 *key,
+          bdReference<bdRemoteTask> *value)
 
 {
   longlong *plVar1;
   uint uVar2;
-  Node **ppNVar3;
-  Node *pNVar4;
-  bdRemoteTask *pbVar5;
-  longlong lVar6;
-  uint uVar7;
-  Node **ppNVar8;
-  Node *pNVar9;
-  uint uVar10;
-  ulonglong uVar11;
-  uint uVar12;
-  ulonglong uVar13;
+  Node **p;
+  Node *pNVar3;
+  bdRemoteTask *pbVar4;
+  longlong lVar5;
+  uint uVar6;
+  Node **ppNVar7;
+  Node *pNVar8;
+  uint uVar9;
+  ulonglong uVar10;
+  uint uVar11;
+  ulonglong uVar12;
   
   bdHandleAssert((this->m_numIterators).m_value == (atomic<unsigned_int>)0x0,"(m_numIterators == 0)"
                  ,
@@ -958,90 +956,88 @@ bdHashMap<unsigned___int64,bdReference<bdRemoteTask>,bdHashingClass>::put
                  ,
                  "bdHashMap<unsigned __int64,class bdReference<class bdRemoteTask>,class bdHashingClass>::put"
                  ,100,"bdHashMap::put, another iterator is being held while inserting to hashmap");
-  uVar12 = (((((((uint)(byte)*param_1 * 0x1000193 ^ (uint)*(byte *)((longlong)param_1 + 1)) *
-                0x1000193 ^ (uint)*(byte *)((longlong)param_1 + 2)) * 0x1000193 ^
-              (uint)*(byte *)((longlong)param_1 + 3)) * 0x1000193 ^
-             (uint)*(byte *)((longlong)param_1 + 4)) * 0x1000193 ^
-            (uint)*(byte *)((longlong)param_1 + 5)) * 0x1000193 ^
-           (uint)*(byte *)((longlong)param_1 + 6)) * 0x1000193 ^
-           (uint)*(byte *)((longlong)param_1 + 7);
+  uVar11 = (((((((uint)(byte)*key * 0x1000193 ^ (uint)*(byte *)((longlong)key + 1)) * 0x1000193 ^
+               (uint)*(byte *)((longlong)key + 2)) * 0x1000193 ^ (uint)*(byte *)((longlong)key + 3))
+              * 0x1000193 ^ (uint)*(byte *)((longlong)key + 4)) * 0x1000193 ^
+            (uint)*(byte *)((longlong)key + 5)) * 0x1000193 ^ (uint)*(byte *)((longlong)key + 6)) *
+           0x1000193 ^ (uint)*(byte *)((longlong)key + 7);
   uVar2 = this->m_capacity;
-  uVar13 = (ulonglong)uVar2;
-  uVar11 = (ulonglong)(uVar2 - 1 & uVar12);
-  ppNVar3 = this->m_map;
-  pNVar9 = ppNVar3[uVar11];
-  if (pNVar9 != (Node *)0x0) {
+  uVar12 = (ulonglong)uVar2;
+  uVar10 = (ulonglong)(uVar2 - 1 & uVar11);
+  p = this->m_map;
+  pNVar8 = p[uVar10];
+  if (pNVar8 != (Node *)0x0) {
     do {
-      if (*param_1 == pNVar9->m_key) {
+      if (*key == pNVar8->m_key) {
         return false;
       }
-      pNVar9 = pNVar9->m_next;
-    } while (pNVar9 != (Node *)0x0);
+      pNVar8 = pNVar8->m_next;
+    } while (pNVar8 != (Node *)0x0);
   }
-  uVar10 = this->m_size;
-  if (this->m_threshold < uVar10 + 1) {
-    uVar7 = bdBitOperations::nextPowerOf2(uVar2 * 2);
-    uVar10 = this->m_capacity;
-    if (uVar10 < uVar7) {
-      this->m_capacity = uVar7;
-      this->m_threshold = (uint)(longlong)((float)uVar7 * this->m_loadFactor);
-      ppNVar8 = bdMemory::allocate((ulonglong)uVar7 * 8);
-      this->m_map = ppNVar8;
+  uVar9 = this->m_size;
+  if (this->m_threshold < uVar9 + 1) {
+    uVar6 = bdBitOperations::nextPowerOf2(uVar2 * 2);
+    uVar9 = this->m_capacity;
+    if (uVar9 < uVar6) {
+      this->m_capacity = uVar6;
+      this->m_threshold = (uint)(longlong)((float)uVar6 * this->m_loadFactor);
+      ppNVar7 = bdMemory::allocate((ulonglong)uVar6 * 8);
+      this->m_map = ppNVar7;
       this->m_size = 0;
-      memset(ppNVar8,0,(ulonglong)this->m_capacity << 3);
-      ppNVar8 = ppNVar3;
+      memset(ppNVar7,0,(ulonglong)this->m_capacity << 3);
+      ppNVar7 = p;
       if (uVar2 != 0) {
         do {
-          pNVar9 = *ppNVar8;
-          while (pNVar9 != (Node *)0x0) {
-            put(this,&pNVar9->m_key,&pNVar9->m_data);
-            pNVar4 = pNVar9->m_next;
-            pbVar5 = (pNVar9->m_data).m_ptr;
-            if (pbVar5 != (bdRemoteTask *)0x0) {
+          pNVar8 = *ppNVar7;
+          while (pNVar8 != (Node *)0x0) {
+            put(this,&pNVar8->m_key,&pNVar8->m_data);
+            pNVar3 = pNVar8->m_next;
+            pbVar4 = (pNVar8->m_data).m_ptr;
+            if (pbVar4 != (bdRemoteTask *)0x0) {
               LOCK();
-              plVar1 = &pbVar5->_padding_;
-              lVar6 = *plVar1;
+              plVar1 = &pbVar4->_padding_;
+              lVar5 = *plVar1;
               *(int *)plVar1 = (int)*plVar1 + -1;
               UNLOCK();
-              if ((int)lVar6 == 1) {
-                pbVar5 = (pNVar9->m_data).m_ptr;
-                if (pbVar5 != (bdRemoteTask *)0x0) {
-                  (**(code **)pbVar5->_padding_)(pbVar5,1);
+              if ((int)lVar5 == 1) {
+                pbVar4 = (pNVar8->m_data).m_ptr;
+                if (pbVar4 != (bdRemoteTask *)0x0) {
+                  (**(code **)pbVar4->_padding_)(pbVar4,1);
                 }
-                (pNVar9->m_data).m_ptr = (bdRemoteTask *)0x0;
+                (pNVar8->m_data).m_ptr = (bdRemoteTask *)0x0;
               }
             }
-            bdMemory::deallocate(pNVar9);
-            pNVar9 = pNVar4;
+            bdMemory::deallocate(pNVar8);
+            pNVar8 = pNVar3;
           }
-          uVar13 = uVar13 - 1;
-          ppNVar8 = ppNVar8 + 1;
-        } while (uVar13 != 0);
+          uVar12 = uVar12 - 1;
+          ppNVar7 = ppNVar7 + 1;
+        } while (uVar12 != 0);
       }
-      bdMemory::deallocate(ppNVar3);
-      uVar10 = this->m_capacity;
+      bdMemory::deallocate(p);
+      uVar9 = this->m_capacity;
     }
-    uVar11 = (ulonglong)(uVar10 - 1 & uVar12);
-    uVar10 = this->m_size;
+    uVar10 = (ulonglong)(uVar9 - 1 & uVar11);
+    uVar9 = this->m_size;
   }
-  this->m_size = uVar10 + 1;
-  pNVar9 = bdMemory::allocate(0x18);
-  if (pNVar9 == (Node *)0x0) {
-    pNVar9 = (Node *)0x0;
+  this->m_size = uVar9 + 1;
+  pNVar8 = bdMemory::allocate(0x18);
+  if (pNVar8 == (Node *)0x0) {
+    pNVar8 = (Node *)0x0;
   }
   else {
-    pNVar4 = this->m_map[uVar11];
-    pbVar5 = param_2->m_ptr;
-    (pNVar9->m_data).m_ptr = pbVar5;
-    if (pbVar5 != (bdRemoteTask *)0x0) {
+    pNVar3 = this->m_map[uVar10];
+    pbVar4 = value->m_ptr;
+    (pNVar8->m_data).m_ptr = pbVar4;
+    if (pbVar4 != (bdRemoteTask *)0x0) {
       LOCK();
-      *(int *)&pbVar5->_padding_ = (int)pbVar5->_padding_ + 1;
+      *(int *)&pbVar4->_padding_ = (int)pbVar4->_padding_ + 1;
       UNLOCK();
     }
-    pNVar9->m_key = *param_1;
-    pNVar9->m_next = pNVar4;
+    pNVar8->m_key = *key;
+    pNVar8->m_next = pNVar3;
   }
-  this->m_map[uVar11] = pNVar9;
+  this->m_map[uVar10] = pNVar8;
   return true;
 }
 
@@ -1052,7 +1048,7 @@ bdHashMap<unsigned___int64,bdReference<bdRemoteTask>,bdHashingClass>::put
 
 void __thiscall
 bdLinkedList<bdReference<bdRemoteTask>_>::addTail
-          (bdLinkedList<bdReference<bdRemoteTask>_> *this,bdReference<bdRemoteTask> *param_1)
+          (bdLinkedList<bdReference<bdRemoteTask>_> *this,bdReference<bdRemoteTask> *value)
 
 {
   Node *pNVar1;
@@ -1065,7 +1061,7 @@ bdLinkedList<bdReference<bdRemoteTask>_>::addTail
     pNVar3 = (Node *)0x0;
   }
   else {
-    pbVar2 = param_1->m_ptr;
+    pbVar2 = value->m_ptr;
     (pNVar3->m_data).m_ptr = pbVar2;
     if (pbVar2 != (bdRemoteTask *)0x0) {
       LOCK();
@@ -1114,37 +1110,37 @@ bdLinkedList<bdReference<bdRemoteTask>_>::removeHead(bdLinkedList<bdReference<bd
 
 {
   longlong *plVar1;
-  Node *pNVar2;
-  bdRemoteTask *pbVar3;
-  longlong lVar4;
+  Node *p;
+  bdRemoteTask *pbVar2;
+  longlong lVar3;
   undefined8 in_R8;
   undefined8 in_R9;
   
-  pNVar2 = this->m_head;
-  if (pNVar2 != (Node *)0x0) {
-    this->m_head = pNVar2->m_next;
-    if (pNVar2 == this->m_tail) {
-      this->m_tail = pNVar2->m_prev;
+  p = this->m_head;
+  if (p != (Node *)0x0) {
+    this->m_head = p->m_next;
+    if (p == this->m_tail) {
+      this->m_tail = p->m_prev;
     }
     else {
-      pNVar2->m_next->m_prev = pNVar2->m_prev;
+      p->m_next->m_prev = p->m_prev;
     }
-    pbVar3 = (pNVar2->m_data).m_ptr;
-    if (pbVar3 != (bdRemoteTask *)0x0) {
+    pbVar2 = (p->m_data).m_ptr;
+    if (pbVar2 != (bdRemoteTask *)0x0) {
       LOCK();
-      plVar1 = &pbVar3->_padding_;
-      lVar4 = *plVar1;
+      plVar1 = &pbVar2->_padding_;
+      lVar3 = *plVar1;
       *(int *)plVar1 = (int)*plVar1 + -1;
       UNLOCK();
-      if ((int)lVar4 == 1) {
-        pbVar3 = (pNVar2->m_data).m_ptr;
-        if (pbVar3 != (bdRemoteTask *)0x0) {
-          (**(code **)pbVar3->_padding_)(pbVar3,1,in_R8,in_R9,0xfffffffffffffffe);
+      if ((int)lVar3 == 1) {
+        pbVar2 = (p->m_data).m_ptr;
+        if (pbVar2 != (bdRemoteTask *)0x0) {
+          (**(code **)pbVar2->_padding_)(pbVar2,1,in_R8,in_R9,0xfffffffffffffffe);
         }
-        (pNVar2->m_data).m_ptr = (bdRemoteTask *)0x0;
+        (p->m_data).m_ptr = (bdRemoteTask *)0x0;
       }
     }
-    bdMemory::deallocate(pNVar2);
+    bdMemory::deallocate(p);
     this->m_size = this->m_size - 1;
   }
   return;
@@ -1157,21 +1153,21 @@ bdLinkedList<bdReference<bdRemoteTask>_>::removeHead(bdLinkedList<bdReference<bd
 
 bdReference<bdRemoteTask> __thiscall
 bdRemoteTaskManager::startRESTTask
-          (bdRemoteTaskManager *this,bdRESTRequest *param_1,bdRESTResponse *param_2)
+          (bdRemoteTaskManager *this,bdRESTRequest *request,bdRESTResponse *response)
 
 {
   int *piVar1;
   int iVar2;
-  bdReference<bdRemoteTask> bVar3;
+  bdReference<bdRemoteTask> other;
   bdRESTRequest local_res8;
   bdRESTRequest *local_res10;
   
-  local_res10 = param_1;
+  local_res10 = request;
   bdHandleAssert(this->m_restTaskManager != (bdRESTTaskManager *)0x0,"m_restTaskManager != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdremotetaskmanager\\bdremotetaskmanager.cpp"
                  ,"bdRemoteTaskManager::startRESTTask",0x78,
                  "If rest tasks are available then m_restTaskManager should have been initialized");
-  *param_1 = (bdRESTRequest)0x0;
+  *request = (bdRESTRequest)0x0;
   if (this->m_restTaskManager == (bdRESTTaskManager *)0x0) {
     bdLogMessage(BD_LOG_ERROR,"err/","lobby/remotetaskmanager",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdremotetaskmanager\\bdremotetaskmanager.cpp"
@@ -1179,9 +1175,9 @@ bdRemoteTaskManager::startRESTTask
                  "If rest tasks are available then m_restTaskManager should have been initialized");
   }
   else {
-    bVar3 = bdRESTTaskManager::startRequest(this->m_restTaskManager,&local_res8,param_2);
+    other = bdRESTTaskManager::startRequest(this->m_restTaskManager,&local_res8,response);
     bdReference<bdRemoteTask>::operator=
-              ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar3.m_ptr);
+              ((bdReference<bdRemoteTask> *)request,(bdReference<bdRemoteTask> *)other.m_ptr);
     if (local_res8 != (bdRESTRequest)0x0) {
       LOCK();
       piVar1 = (int *)((longlong)local_res8 + 8);
@@ -1193,7 +1189,7 @@ bdRemoteTaskManager::startRESTTask
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 
@@ -1203,8 +1199,8 @@ bdRemoteTaskManager::startRESTTask
 
 bdLobbyErrorCode __thiscall
 bdRemoteTaskManager::startLSGTask
-          (bdRemoteTaskManager *this,bdReference<bdRemoteTask> *param_1,uchar param_2,uchar param_3,
-          void *param_4,uint param_5)
+          (bdRemoteTaskManager *this,bdReference<bdRemoteTask> *newTask,uchar serviceID,uchar taskID
+          ,void *queryParams,uint queryParamsSize)
 
 {
   longlong *plVar1;
@@ -1233,44 +1229,44 @@ bdRemoteTaskManager::startLSGTask
   else {
     pbVar9 = bdRemoteTask::bdRemoteTask(local_res10);
   }
-  if (param_1->m_ptr != (bdRemoteTask *)0x0) {
+  if (newTask->m_ptr != (bdRemoteTask *)0x0) {
     LOCK();
-    plVar1 = &param_1->m_ptr->_padding_;
+    plVar1 = &newTask->m_ptr->_padding_;
     lVar5 = *plVar1;
     *(int *)plVar1 = (int)*plVar1 + -1;
     UNLOCK();
-    if (((int)lVar5 == 1) && (pbVar2 = param_1->m_ptr, pbVar2 != (bdRemoteTask *)0x0)) {
+    if (((int)lVar5 == 1) && (pbVar2 = newTask->m_ptr, pbVar2 != (bdRemoteTask *)0x0)) {
       (**(code **)pbVar2->_padding_)(pbVar2,1);
     }
   }
-  param_1->m_ptr = pbVar9;
+  newTask->m_ptr = pbVar9;
   if (pbVar9 != (bdRemoteTask *)0x0) {
     LOCK();
     *(int *)&pbVar9->_padding_ = (int)pbVar9->_padding_ + 1;
     UNLOCK();
-    if (param_1->m_ptr != (bdRemoteTask *)0x0) {
-      param_1->m_ptr->m_serviceId = param_2;
-      param_1->m_ptr->m_taskId = param_3;
+    if (newTask->m_ptr != (bdRemoteTask *)0x0) {
+      newTask->m_ptr->m_serviceId = serviceID;
+      newTask->m_ptr->m_taskId = taskID;
       local_30 = bdMemory::allocate(0x58);
       if (local_30 == (bdTaskByteBuffer *)0x0) {
         this_00 = (bdTaskByteBuffer *)0x0;
       }
       else {
-        this_00 = bdTaskByteBuffer::bdTaskByteBuffer(local_30,param_5 + 0x4a,false);
+        this_00 = bdTaskByteBuffer::bdTaskByteBuffer(local_30,queryParamsSize + 0x4a,false);
       }
       if (this_00 != (bdTaskByteBuffer *)0x0) {
         LOCK();
         *(int *)&this_00->_padding_ = (int)this_00->_padding_ + 1;
         UNLOCK();
       }
-      local_res10 = (bdRemoteTask *)CONCAT71(local_res10._1_7_,param_2);
+      local_res10 = (bdRemoteTask *)CONCAT71(local_res10._1_7_,serviceID);
       local_30 = this_00;
       bVar6 = bdByteBuffer::write((bdByteBuffer *)this_00,&local_res10,1);
       if (bVar6) {
-        local_48[0] = param_3;
+        local_48[0] = taskID;
         bVar6 = bdByteBuffer::write((bdByteBuffer *)this_00,local_48,1);
         if (bVar6) {
-          bVar6 = bdByteBuffer::write((bdByteBuffer *)this_00,param_4,param_5);
+          bVar6 = bdByteBuffer::write((bdByteBuffer *)this_00,queryParams,queryParamsSize);
           if ((bVar6) &&
              (pbVar3 = (this->m_lobbyConnection).m_ptr, pbVar3 != (bdLobbyConnection *)0x0)) {
             pcVar4 = *(code **)(pbVar3->_padding_ + 8);
@@ -1285,8 +1281,8 @@ bdRemoteTaskManager::startLSGTask
             cVar7 = (*pcVar4)(pbVar3,&local_40,uVar8,bVar6);
             if (cVar7 != '\0') {
               bVar10 = BD_NO_ERROR;
-              bdLinkedList<bdReference<bdRemoteTask>_>::addTail(&this->m_tasks,param_1);
-              (**(code **)(param_1->m_ptr->_padding_ + 0x20))(param_1->m_ptr,0);
+              bdLinkedList<bdReference<bdRemoteTask>_>::addTail(&this->m_tasks,newTask);
+              (**(code **)(newTask->m_ptr->_padding_ + 0x20))(newTask->m_ptr,0);
             }
           }
         }
@@ -1301,16 +1297,16 @@ bdRemoteTaskManager::startLSGTask
           (**(code **)this_00->_padding_)(this_00,1);
         }
       }
-      if ((param_1->m_ptr != (bdRemoteTask *)0x0) && (bVar10 != BD_NO_ERROR)) {
+      if ((newTask->m_ptr != (bdRemoteTask *)0x0) && (bVar10 != BD_NO_ERROR)) {
         LOCK();
-        plVar1 = &param_1->m_ptr->_padding_;
+        plVar1 = &newTask->m_ptr->_padding_;
         lVar5 = *plVar1;
         *(int *)plVar1 = (int)*plVar1 + -1;
         UNLOCK();
-        if (((int)lVar5 == 1) && (pbVar9 = param_1->m_ptr, pbVar9 != (bdRemoteTask *)0x0)) {
+        if (((int)lVar5 == 1) && (pbVar9 = newTask->m_ptr, pbVar9 != (bdRemoteTask *)0x0)) {
           (**(code **)pbVar9->_padding_)(pbVar9,1);
         }
-        param_1->m_ptr = (bdRemoteTask *)0x0;
+        newTask->m_ptr = (bdRemoteTask *)0x0;
       }
     }
   }
@@ -1324,8 +1320,7 @@ bdRemoteTaskManager::startLSGTask
 
 bool __thiscall
 bdHashMap<unsigned___int64,bdReference<bdRemoteTask>,bdHashingClass>::remove
-          (bdHashMap<unsigned___int64,bdReference<bdRemoteTask>,bdHashingClass> *this,
-          ulong64 *param_1)
+          (bdHashMap<unsigned___int64,bdReference<bdRemoteTask>,bdHashingClass> *this,ulong64 *key)
 
 {
   Node **ppNVar1;
@@ -1333,7 +1328,7 @@ bdHashMap<unsigned___int64,bdReference<bdRemoteTask>,bdHashingClass>::remove
   bdRemoteTask *pbVar3;
   longlong lVar4;
   Node *pNVar5;
-  Node *pNVar6;
+  Node *p;
   
   bdHandleAssert((this->m_numIterators).m_value == (atomic<unsigned_int>)0x0,"(m_numIterators == 0)"
                  ,
@@ -1342,32 +1337,28 @@ bdHashMap<unsigned___int64,bdReference<bdRemoteTask>,bdHashingClass>::remove
                  "bdHashMap<unsigned __int64,class bdReference<class bdRemoteTask>,class bdHashingClass>::remove"
                  ,0xa5,
                  "bdHashMap::remove, another iterator is being held while removing from hashmap");
-  pNVar6 = this->m_map
-           [((((((((uint)(byte)*param_1 * 0x1000193 ^ (uint)*(byte *)((longlong)param_1 + 1)) *
-                  0x1000193 ^ (uint)*(byte *)((longlong)param_1 + 2)) * 0x1000193 ^
-                (uint)*(byte *)((longlong)param_1 + 3)) * 0x1000193 ^
-               (uint)*(byte *)((longlong)param_1 + 4)) * 0x1000193 ^
-              (uint)*(byte *)((longlong)param_1 + 5)) * 0x1000193 ^
-             (uint)*(byte *)((longlong)param_1 + 6)) * 0x1000193 ^
-            (uint)*(byte *)((longlong)param_1 + 7)) & this->m_capacity - 1];
-  if (pNVar6 != (Node *)0x0) {
+  p = this->m_map
+      [((((((((uint)(byte)*key * 0x1000193 ^ (uint)*(byte *)((longlong)key + 1)) * 0x1000193 ^
+            (uint)*(byte *)((longlong)key + 2)) * 0x1000193 ^ (uint)*(byte *)((longlong)key + 3)) *
+           0x1000193 ^ (uint)*(byte *)((longlong)key + 4)) * 0x1000193 ^
+         (uint)*(byte *)((longlong)key + 5)) * 0x1000193 ^ (uint)*(byte *)((longlong)key + 6)) *
+        0x1000193 ^ (uint)*(byte *)((longlong)key + 7)) & this->m_capacity - 1];
+  if (p != (Node *)0x0) {
     pNVar5 = (Node *)0x0;
     do {
-      if (*param_1 == pNVar6->m_key) {
+      if (*key == p->m_key) {
         if (pNVar5 == (Node *)0x0) {
           this->m_map
-          [((((((((uint)(byte)*param_1 * 0x1000193 ^ (uint)*(byte *)((longlong)param_1 + 1)) *
-                 0x1000193 ^ (uint)*(byte *)((longlong)param_1 + 2)) * 0x1000193 ^
-               (uint)*(byte *)((longlong)param_1 + 3)) * 0x1000193 ^
-              (uint)*(byte *)((longlong)param_1 + 4)) * 0x1000193 ^
-             (uint)*(byte *)((longlong)param_1 + 5)) * 0x1000193 ^
-            (uint)*(byte *)((longlong)param_1 + 6)) * 0x1000193 ^
-           (uint)*(byte *)((longlong)param_1 + 7)) & this->m_capacity - 1] = pNVar6->m_next;
+          [((((((((uint)(byte)*key * 0x1000193 ^ (uint)*(byte *)((longlong)key + 1)) * 0x1000193 ^
+                (uint)*(byte *)((longlong)key + 2)) * 0x1000193 ^ (uint)*(byte *)((longlong)key + 3)
+               ) * 0x1000193 ^ (uint)*(byte *)((longlong)key + 4)) * 0x1000193 ^
+             (uint)*(byte *)((longlong)key + 5)) * 0x1000193 ^ (uint)*(byte *)((longlong)key + 6)) *
+            0x1000193 ^ (uint)*(byte *)((longlong)key + 7)) & this->m_capacity - 1] = p->m_next;
         }
         else {
-          pNVar5->m_next = pNVar6->m_next;
+          pNVar5->m_next = p->m_next;
         }
-        pbVar3 = (pNVar6->m_data).m_ptr;
+        pbVar3 = (p->m_data).m_ptr;
         if (pbVar3 != (bdRemoteTask *)0x0) {
           LOCK();
           plVar2 = &pbVar3->_padding_;
@@ -1375,20 +1366,20 @@ bdHashMap<unsigned___int64,bdReference<bdRemoteTask>,bdHashingClass>::remove
           *(int *)plVar2 = (int)*plVar2 + -1;
           UNLOCK();
           if ((int)lVar4 == 1) {
-            pbVar3 = (pNVar6->m_data).m_ptr;
+            pbVar3 = (p->m_data).m_ptr;
             if (pbVar3 != (bdRemoteTask *)0x0) {
               (**(code **)pbVar3->_padding_)(pbVar3,1);
             }
-            (pNVar6->m_data).m_ptr = (bdRemoteTask *)0x0;
+            (p->m_data).m_ptr = (bdRemoteTask *)0x0;
           }
         }
-        bdMemory::deallocate(pNVar6);
+        bdMemory::deallocate(p);
         this->m_size = this->m_size - 1;
         return true;
       }
-      ppNVar1 = &pNVar6->m_next;
-      pNVar5 = pNVar6;
-      pNVar6 = *ppNVar1;
+      ppNVar1 = &p->m_next;
+      pNVar5 = p;
+      p = *ppNVar1;
     } while (*ppNVar1 != (Node *)0x0);
   }
   return false;
@@ -1401,53 +1392,55 @@ bdHashMap<unsigned___int64,bdReference<bdRemoteTask>,bdHashingClass>::remove
 
 bdLobbyErrorCode __thiscall
 bdRemoteTaskManager::sendWithTaskParams
-          (bdRemoteTaskManager *this,bdReference<bdRemoteTask> param_1,bdTaskParams *param_2)
+          (bdRemoteTaskManager *this,bdReference<bdRemoteTask> newTask,bdTaskParams *taskParams)
 
 {
   longlong *plVar1;
   int *piVar2;
   int iVar3;
-  uint uVar4;
-  bdTaskByteBuffer *pbVar5;
-  bdTaskResult *pbVar6;
-  undefined8 *puVar7;
-  longlong lVar8;
-  bdLobbyErrorCode bVar9;
+  uint numResults;
+  bdTaskByteBuffer *pbVar4;
+  bdTaskResult *result;
+  undefined8 *puVar5;
+  longlong lVar6;
+  bdLobbyErrorCode bVar7;
   bdReference<bdTaskByteBuffer> local_res18;
   longlong local_res20;
   
-  bVar9 = BD_START_TASK_FAILED;
-  piVar2 = (int *)((longlong)&param_2->_padding_ + 4);
-  if (((char)param_2->_padding_ == '\0') && (*piVar2 == 0)) {
+  bVar7 = BD_START_TASK_FAILED;
+  piVar2 = (int *)((longlong)&taskParams->_padding_ + 4);
+  if (((char)taskParams->_padding_ == '\0') && (*piVar2 == 0)) {
 LAB_1435e931b:
-    if ((((char)param_2->_padding_ != '\0') && (param_2->_padding_ != 0)) &&
-       (*(longlong *)(param_2->_padding_ + 0x18) != 0)) {
-      pbVar5 = (param_2->m_taskBuffer).m_ptr;
-      if (pbVar5 != (bdTaskByteBuffer *)0x0) {
+    if ((((char)taskParams->_padding_ != '\0') && (taskParams->_padding_ != 0)) &&
+       (*(longlong *)(taskParams->_padding_ + 0x18) != 0)) {
+      pbVar4 = (taskParams->m_taskBuffer).m_ptr;
+      if (pbVar4 != (bdTaskByteBuffer *)0x0) {
         LOCK();
-        *(int *)&pbVar5->_padding_ = (int)pbVar5->_padding_ + 1;
+        *(int *)&pbVar4->_padding_ = (int)pbVar4->_padding_ + 1;
         UNLOCK();
       }
-      local_res20 = (param_1.m_ptr)->_padding_;
+      local_res20 = (newTask.m_ptr)->_padding_;
       if (local_res20 != 0) {
         LOCK();
         *(int *)(local_res20 + 8) = *(int *)(local_res20 + 8) + 1;
         UNLOCK();
       }
-      local_res18.m_ptr = pbVar5;
-      bVar9 = sendTask(this,(bdRemoteTask *)&local_res20,&local_res18);
-      if (bVar9 == BD_NO_ERROR) {
-        pbVar6 = param_2->m_taskResults;
-        uVar4 = param_2->m_maxResults;
-        if ((((char)param_2->_padding_ != '\0') &&
-            ((pbVar6 != (bdTaskResult *)0x0 || (param_2->m_taskResultRefs != (bdTaskResult **)0x0)))
-            ) && (uVar4 != 0)) {
-          if (pbVar6 == (bdTaskResult *)0x0) {
+      local_res18.m_ptr = pbVar4;
+      bVar7 = sendTask(this,(bdRemoteTask *)&local_res20,&local_res18);
+      if (bVar7 == BD_NO_ERROR) {
+        result = taskParams->m_taskResults;
+        numResults = taskParams->m_maxResults;
+        if ((((char)taskParams->_padding_ != '\0') &&
+            ((result != (bdTaskResult *)0x0 ||
+             (taskParams->m_taskResultRefs != (bdTaskResult **)0x0)))) && (numResults != 0)) {
+          if (result == (bdTaskResult *)0x0) {
             bdRemoteTask::setTaskResultList
-                      ((bdRemoteTask *)(param_1.m_ptr)->_padding_,param_2->m_taskResultRefs,uVar4);
+                      ((bdRemoteTask *)(newTask.m_ptr)->_padding_,taskParams->m_taskResultRefs,
+                       numResults);
           }
           else {
-            bdRemoteTask::setTaskResult((bdRemoteTask *)(param_1.m_ptr)->_padding_,pbVar6,uVar4);
+            bdRemoteTask::setTaskResult
+                      ((bdRemoteTask *)(newTask.m_ptr)->_padding_,result,numResults);
           }
         }
       }
@@ -1457,13 +1450,13 @@ LAB_1435e931b:
                      ,"bdRemoteTaskManager::sendWithTaskParams",0xdd,
                      "Failed to start task: Error %i");
       }
-      if (pbVar5 != (bdTaskByteBuffer *)0x0) {
+      if (pbVar4 != (bdTaskByteBuffer *)0x0) {
         LOCK();
-        plVar1 = &pbVar5->_padding_;
-        lVar8 = *plVar1;
+        plVar1 = &pbVar4->_padding_;
+        lVar6 = *plVar1;
         *(int *)plVar1 = (int)*plVar1 + -1;
         UNLOCK();
-        if ((int)lVar8 == 1) {
+        if ((int)lVar6 == 1) {
           (**(code **)(local_res18.m_ptr)->_padding_)(local_res18.m_ptr,1);
         }
       }
@@ -1475,28 +1468,28 @@ LAB_1435e931b:
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdbufferparams.inl"
                  ,"bdBufferParams::serializedOk",0xec,
                  "Did you forget to call arrayEnd() at the correct time (remaining = %u)?");
-    if (((char)param_2->_padding_ == '\0') && (*piVar2 == 0)) goto LAB_1435e931b;
+    if (((char)taskParams->_padding_ == '\0') && (*piVar2 == 0)) goto LAB_1435e931b;
   }
   bdLogMessage(BD_LOG_WARNING,"warn/","lobby/remotetaskmanager",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdremotetaskmanager\\bdremotetaskmanager.cpp"
                ,"bdRemoteTaskManager::sendWithTaskParams",0xe4,
                "Service:Task ID (%u:%u): Failed to serialize task buffer.");
 LAB_1435e9494:
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((newTask.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar2 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar2 = (int *)((newTask.m_ptr)->_padding_ + 8);
     iVar3 = *piVar2;
     *piVar2 = *piVar2 + -1;
     UNLOCK();
     if (iVar3 == 1) {
-      puVar7 = (undefined8 *)(param_1.m_ptr)->_padding_;
-      if (puVar7 != (undefined8 *)0x0) {
-        (**(code **)*puVar7)(puVar7,1);
+      puVar5 = (undefined8 *)(newTask.m_ptr)->_padding_;
+      if (puVar5 != (undefined8 *)0x0) {
+        (**(code **)*puVar5)(puVar5,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (newTask.m_ptr)->_padding_ = 0;
     }
   }
-  return bVar9;
+  return bVar7;
 }
 
 
@@ -1504,8 +1497,8 @@ LAB_1435e9494:
 
 bool __thiscall
 bdHashMap<unsigned___int64,bdReference<bdByteBuffer>,bdHashingClass>::remove
-          (bdHashMap<unsigned___int64,bdReference<bdByteBuffer>,bdHashingClass> *this,
-          ulong64 *param_1,bdReference<bdByteBuffer> *param_2)
+          (bdHashMap<unsigned___int64,bdReference<bdByteBuffer>,bdHashingClass> *this,ulong64 *key,
+          bdReference<bdByteBuffer> *value)
 
 {
   longlong *plVar1;
@@ -1513,17 +1506,15 @@ bdHashMap<unsigned___int64,bdReference<bdByteBuffer>,bdHashingClass>::remove
   bdByteBuffer *pbVar3;
   longlong lVar4;
   uint uVar5;
+  Node *p;
   Node *pNVar6;
-  Node *pNVar7;
   
   uVar5 = this->m_capacity - 1 &
-          ((((((((uint)(byte)*param_1 * 0x1000193 ^ (uint)*(byte *)((longlong)param_1 + 1)) *
-                0x1000193 ^ (uint)*(byte *)((longlong)param_1 + 2)) * 0x1000193 ^
-              (uint)*(byte *)((longlong)param_1 + 3)) * 0x1000193 ^
-             (uint)*(byte *)((longlong)param_1 + 4)) * 0x1000193 ^
-            (uint)*(byte *)((longlong)param_1 + 5)) * 0x1000193 ^
-           (uint)*(byte *)((longlong)param_1 + 6)) * 0x1000193 ^
-          (uint)*(byte *)((longlong)param_1 + 7));
+          ((((((((uint)(byte)*key * 0x1000193 ^ (uint)*(byte *)((longlong)key + 1)) * 0x1000193 ^
+               (uint)*(byte *)((longlong)key + 2)) * 0x1000193 ^ (uint)*(byte *)((longlong)key + 3))
+              * 0x1000193 ^ (uint)*(byte *)((longlong)key + 4)) * 0x1000193 ^
+            (uint)*(byte *)((longlong)key + 5)) * 0x1000193 ^ (uint)*(byte *)((longlong)key + 6)) *
+           0x1000193 ^ (uint)*(byte *)((longlong)key + 7));
   pNVar2 = this->m_map[uVar5];
   bdHandleAssert((this->m_numIterators).m_value == (atomic<unsigned_int>)0x0,"(m_numIterators == 0)"
                  ,
@@ -1533,36 +1524,36 @@ bdHashMap<unsigned___int64,bdReference<bdByteBuffer>,bdHashingClass>::remove
                  ,0xd4,
                  "bdHashMap::remove, another iterator is being held while removing from hashmap");
   if (pNVar2 != (Node *)0x0) {
-    pNVar7 = (Node *)0x0;
+    pNVar6 = (Node *)0x0;
     do {
-      pNVar6 = pNVar2;
-      if (*param_1 == pNVar6->m_key) {
-        if (pNVar7 == (Node *)0x0) {
-          this->m_map[uVar5] = pNVar6->m_next;
+      p = pNVar2;
+      if (*key == p->m_key) {
+        if (pNVar6 == (Node *)0x0) {
+          this->m_map[uVar5] = p->m_next;
         }
         else {
-          pNVar7->m_next = pNVar6->m_next;
+          pNVar6->m_next = p->m_next;
         }
-        if (pNVar6 != (Node *)param_2) {
-          if (param_2->m_ptr != (bdByteBuffer *)0x0) {
+        if (p != (Node *)value) {
+          if (value->m_ptr != (bdByteBuffer *)0x0) {
             LOCK();
-            plVar1 = &param_2->m_ptr->_padding_;
+            plVar1 = &value->m_ptr->_padding_;
             lVar4 = *plVar1;
             *(int *)plVar1 = (int)*plVar1 + -1;
             UNLOCK();
-            if (((int)lVar4 == 1) && (pbVar3 = param_2->m_ptr, pbVar3 != (bdByteBuffer *)0x0)) {
+            if (((int)lVar4 == 1) && (pbVar3 = value->m_ptr, pbVar3 != (bdByteBuffer *)0x0)) {
               (**(code **)pbVar3->_padding_)(pbVar3,1);
             }
           }
-          pbVar3 = (pNVar6->m_data).m_ptr;
-          param_2->m_ptr = pbVar3;
+          pbVar3 = (p->m_data).m_ptr;
+          value->m_ptr = pbVar3;
           if (pbVar3 != (bdByteBuffer *)0x0) {
             LOCK();
             *(int *)&pbVar3->_padding_ = (int)pbVar3->_padding_ + 1;
             UNLOCK();
           }
         }
-        pbVar3 = (pNVar6->m_data).m_ptr;
+        pbVar3 = (p->m_data).m_ptr;
         if (pbVar3 != (bdByteBuffer *)0x0) {
           LOCK();
           plVar1 = &pbVar3->_padding_;
@@ -1570,20 +1561,20 @@ bdHashMap<unsigned___int64,bdReference<bdByteBuffer>,bdHashingClass>::remove
           *(int *)plVar1 = (int)*plVar1 + -1;
           UNLOCK();
           if ((int)lVar4 == 1) {
-            pbVar3 = (pNVar6->m_data).m_ptr;
+            pbVar3 = (p->m_data).m_ptr;
             if (pbVar3 != (bdByteBuffer *)0x0) {
               (**(code **)pbVar3->_padding_)(pbVar3,1);
             }
-            (pNVar6->m_data).m_ptr = (bdByteBuffer *)0x0;
+            (p->m_data).m_ptr = (bdByteBuffer *)0x0;
           }
         }
-        bdMemory::deallocate(pNVar6);
+        bdMemory::deallocate(p);
         this->m_size = this->m_size - 1;
         return true;
       }
-      pNVar2 = pNVar6->m_next;
-      pNVar7 = pNVar6;
-    } while (pNVar6->m_next != (Node *)0x0);
+      pNVar2 = p->m_next;
+      pNVar6 = p;
+    } while (p->m_next != (Node *)0x0);
   }
   return false;
 }
@@ -1595,8 +1586,8 @@ bdHashMap<unsigned___int64,bdReference<bdByteBuffer>,bdHashingClass>::remove
 
 bdLobbyErrorCode __thiscall
 bdRemoteTaskManager::sendTask
-          (bdRemoteTaskManager *this,bdReference<bdRemoteTask> param_1,
-          bdReference<bdTaskByteBuffer> *param_2)
+          (bdRemoteTaskManager *this,bdReference<bdRemoteTask> newTask,
+          bdReference<bdTaskByteBuffer> *queryParams)
 
 {
   int *piVar1;
@@ -1613,13 +1604,13 @@ bdRemoteTaskManager::sendTask
   
   uVar10 = 0xfffffffffffffffe;
   bVar9 = BD_NO_ERROR;
-  bVar6 = bdByteBuffer::writeNoType((bdByteBuffer *)param_2->m_ptr);
+  bVar6 = bdByteBuffer::writeNoType((bdByteBuffer *)queryParams->m_ptr);
   if (bVar6) {
     pbVar3 = (this->m_lobbyConnection).m_ptr;
     pcVar4 = *(code **)(pbVar3->_padding_ + 8);
     bVar6 = this->m_encryptedConnection;
-    uVar8 = bdByteBuffer::getDataSize((bdByteBuffer *)param_2->m_ptr);
-    local_res18 = param_2->m_ptr;
+    uVar8 = bdByteBuffer::getDataSize((bdByteBuffer *)queryParams->m_ptr);
+    local_res18 = queryParams->m_ptr;
     if (local_res18 != (bdTaskByteBuffer *)0x0) {
       LOCK();
       *(int *)&local_res18->_padding_ = (int)local_res18->_padding_ + 1;
@@ -1627,31 +1618,31 @@ bdRemoteTaskManager::sendTask
     }
     cVar7 = (*pcVar4)(pbVar3,&local_res18,uVar8,bVar6,uVar10);
     if (cVar7 != '\0') {
-      *(uchar *)((param_1.m_ptr)->_padding_ + 0x60) = param_2->m_ptr->m_serviceId;
-      *(uchar *)((param_1.m_ptr)->_padding_ + 0x61) = param_2->m_ptr->m_taskId;
+      *(uchar *)((newTask.m_ptr)->_padding_ + 0x60) = queryParams->m_ptr->m_serviceId;
+      *(uchar *)((newTask.m_ptr)->_padding_ + 0x61) = queryParams->m_ptr->m_taskId;
       bdLinkedList<bdReference<bdRemoteTask>_>::addTail
-                (&this->m_tasks,(bdReference<bdRemoteTask> *)param_1.m_ptr);
-      (**(code **)(*(longlong *)(param_1.m_ptr)->_padding_ + 0x20))
-                ((longlong *)(param_1.m_ptr)->_padding_,0);
+                (&this->m_tasks,(bdReference<bdRemoteTask> *)newTask.m_ptr);
+      (**(code **)(*(longlong *)(newTask.m_ptr)->_padding_ + 0x20))
+                ((longlong *)(newTask.m_ptr)->_padding_,0);
       goto LAB_1435e91e7;
     }
   }
   bVar9 = BD_SEND_FAILED;
-  *(undefined4 *)((param_1.m_ptr)->_padding_ + 0x1c) = 3;
-  *(undefined4 *)((param_1.m_ptr)->_padding_ + 0x50) = 3;
+  *(undefined4 *)((newTask.m_ptr)->_padding_ + 0x1c) = 3;
+  *(undefined4 *)((newTask.m_ptr)->_padding_ + 0x50) = 3;
 LAB_1435e91e7:
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((newTask.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((newTask.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar5 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar5 = (undefined8 *)(newTask.m_ptr)->_padding_;
       if (puVar5 != (undefined8 *)0x0) {
         (**(code **)*puVar5)(puVar5,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (newTask.m_ptr)->_padding_ = 0;
     }
   }
   return bVar9;
@@ -1664,8 +1655,8 @@ LAB_1435e91e7:
 
 bool __thiscall
 bdHashMap<unsigned___int64,bdReference<bdRemoteTask>,bdHashingClass>::remove
-          (bdHashMap<unsigned___int64,bdReference<bdRemoteTask>,bdHashingClass> *this,void **param_1
-          )
+          (bdHashMap<unsigned___int64,bdReference<bdRemoteTask>,bdHashingClass> *this,
+          void **iterator)
 
 {
   Node **ppNVar1;
@@ -1674,7 +1665,7 @@ bdHashMap<unsigned___int64,bdReference<bdRemoteTask>,bdHashingClass>::remove
   bdRemoteTask *pbVar4;
   longlong lVar5;
   Node *pNVar6;
-  Node *pNVar7;
+  Node *p;
   void *local_res8;
   
   bdHandleAssert((this->m_numIterators).m_value == (atomic<unsigned_int>)0x1,"(m_numIterators == 1)"
@@ -1684,23 +1675,23 @@ bdHashMap<unsigned___int64,bdReference<bdRemoteTask>,bdHashingClass>::remove
                  "bdHashMap<unsigned __int64,class bdReference<class bdRemoteTask>,class bdHashingClass>::remove"
                  ,0xf9,"bdHashMap::remove, more than one iterator held while removing from hashmap")
   ;
-  local_res8 = *param_1;
+  local_res8 = *iterator;
   next(this,&local_res8);
-  pvVar3 = *param_1;
-  *param_1 = local_res8;
-  pNVar7 = this->m_map
-           [((((((((uint)*(byte *)((longlong)pvVar3 + 8) * 0x1000193 ^
-                  (uint)*(byte *)((longlong)pvVar3 + 9)) * 0x1000193 ^
-                 (uint)*(byte *)((longlong)pvVar3 + 10)) * 0x1000193 ^
-                (uint)*(byte *)((longlong)pvVar3 + 0xb)) * 0x1000193 ^
-               (uint)*(byte *)((longlong)pvVar3 + 0xc)) * 0x1000193 ^
-              (uint)*(byte *)((longlong)pvVar3 + 0xd)) * 0x1000193 ^
-             (uint)*(byte *)((longlong)pvVar3 + 0xe)) * 0x1000193 ^
-            (uint)*(byte *)((longlong)pvVar3 + 0xf)) & this->m_capacity - 1];
-  if (pNVar7 != (Node *)0x0) {
+  pvVar3 = *iterator;
+  *iterator = local_res8;
+  p = this->m_map
+      [((((((((uint)*(byte *)((longlong)pvVar3 + 8) * 0x1000193 ^
+             (uint)*(byte *)((longlong)pvVar3 + 9)) * 0x1000193 ^
+            (uint)*(byte *)((longlong)pvVar3 + 10)) * 0x1000193 ^
+           (uint)*(byte *)((longlong)pvVar3 + 0xb)) * 0x1000193 ^
+          (uint)*(byte *)((longlong)pvVar3 + 0xc)) * 0x1000193 ^
+         (uint)*(byte *)((longlong)pvVar3 + 0xd)) * 0x1000193 ^
+        (uint)*(byte *)((longlong)pvVar3 + 0xe)) * 0x1000193 ^
+       (uint)*(byte *)((longlong)pvVar3 + 0xf)) & this->m_capacity - 1];
+  if (p != (Node *)0x0) {
     pNVar6 = (Node *)0x0;
     do {
-      if (*(ulong64 *)((longlong)pvVar3 + 8) == pNVar7->m_key) {
+      if (*(ulong64 *)((longlong)pvVar3 + 8) == p->m_key) {
         if (pNVar6 == (Node *)0x0) {
           this->m_map
           [((((((((uint)*(byte *)((longlong)pvVar3 + 8) * 0x1000193 ^
@@ -1710,12 +1701,12 @@ bdHashMap<unsigned___int64,bdReference<bdRemoteTask>,bdHashingClass>::remove
               (uint)*(byte *)((longlong)pvVar3 + 0xc)) * 0x1000193 ^
              (uint)*(byte *)((longlong)pvVar3 + 0xd)) * 0x1000193 ^
             (uint)*(byte *)((longlong)pvVar3 + 0xe)) * 0x1000193 ^
-           (uint)*(byte *)((longlong)pvVar3 + 0xf)) & this->m_capacity - 1] = pNVar7->m_next;
+           (uint)*(byte *)((longlong)pvVar3 + 0xf)) & this->m_capacity - 1] = p->m_next;
         }
         else {
-          pNVar6->m_next = pNVar7->m_next;
+          pNVar6->m_next = p->m_next;
         }
-        pbVar4 = (pNVar7->m_data).m_ptr;
+        pbVar4 = (p->m_data).m_ptr;
         if (pbVar4 != (bdRemoteTask *)0x0) {
           LOCK();
           plVar2 = &pbVar4->_padding_;
@@ -1723,20 +1714,20 @@ bdHashMap<unsigned___int64,bdReference<bdRemoteTask>,bdHashingClass>::remove
           *(int *)plVar2 = (int)*plVar2 + -1;
           UNLOCK();
           if ((int)lVar5 == 1) {
-            pbVar4 = (pNVar7->m_data).m_ptr;
+            pbVar4 = (p->m_data).m_ptr;
             if (pbVar4 != (bdRemoteTask *)0x0) {
               (**(code **)pbVar4->_padding_)(pbVar4,1);
             }
-            (pNVar7->m_data).m_ptr = (bdRemoteTask *)0x0;
+            (p->m_data).m_ptr = (bdRemoteTask *)0x0;
           }
         }
-        bdMemory::deallocate(pNVar7);
+        bdMemory::deallocate(p);
         this->m_size = this->m_size - 1;
         return true;
       }
-      ppNVar1 = &pNVar7->m_next;
-      pNVar6 = pNVar7;
-      pNVar7 = *ppNVar1;
+      ppNVar1 = &p->m_next;
+      pNVar6 = p;
+      p = *ppNVar1;
     } while (*ppNVar1 != (Node *)0x0);
   }
   return false;
@@ -1748,7 +1739,7 @@ bdHashMap<unsigned___int64,bdReference<bdRemoteTask>,bdHashingClass>::remove
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 void __thiscall
-bdRemoteTaskManager::handleLSGTaskReply(bdRemoteTaskManager *this,bdReference<bdByteBuffer> param_1)
+bdRemoteTaskManager::handleLSGTaskReply(bdRemoteTaskManager *this,bdReference<bdByteBuffer> buffer)
 
 {
   longlong *plVar1;
@@ -1820,7 +1811,7 @@ bdRemoteTaskManager::handleLSGTaskReply(bdRemoteTaskManager *this,bdReference<bd
   }
   if ((this_00 != (bdRemoteTask *)0x0) &&
      (iVar8 = (**(code **)(this_00->_padding_ + 8))(this_00), iVar8 == 1)) {
-    local_70 = (param_1.m_ptr)->_padding_;
+    local_70 = (buffer.m_ptr)->_padding_;
     if (local_70 != 0) {
       LOCK();
       *(int *)(local_70 + 8) = *(int *)(local_70 + 8) + 1;
@@ -1873,18 +1864,18 @@ bdRemoteTaskManager::handleLSGTaskReply(bdRemoteTaskManager *this,bdReference<bd
       (**(code **)this_00->_padding_)(this_00,1);
     }
   }
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((buffer.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar2 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar2 = (int *)((buffer.m_ptr)->_padding_ + 8);
     iVar8 = *piVar2;
     *piVar2 = *piVar2 + -1;
     UNLOCK();
     if (iVar8 == 1) {
-      puVar4 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar4 = (undefined8 *)(buffer.m_ptr)->_padding_;
       if (puVar4 != (undefined8 *)0x0) {
         (**(code **)*puVar4)(puVar4,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (buffer.m_ptr)->_padding_ = 0;
     }
   }
   return;
@@ -1896,7 +1887,7 @@ bdRemoteTaskManager::handleLSGTaskReply(bdRemoteTaskManager *this,bdReference<bd
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 void __thiscall
-bdRemoteTaskManager::handleTaskReply(bdRemoteTaskManager *this,bdReference<bdByteBuffer> param_1)
+bdRemoteTaskManager::handleTaskReply(bdRemoteTaskManager *this,bdReference<bdByteBuffer> buffer)
 
 {
   longlong *plVar1;
@@ -1920,9 +1911,9 @@ bdRemoteTaskManager::handleTaskReply(bdRemoteTaskManager *this,bdReference<bdByt
     UNLOCK();
     iVar6 = (**(code **)(this_00->_padding_ + 8))(this_00);
     if (iVar6 == 1) {
-      bVar5 = bdByteBuffer::read((bdByteBuffer *)(param_1.m_ptr)->_padding_,&local_res20,8);
+      bVar5 = bdByteBuffer::read((bdByteBuffer *)(buffer.m_ptr)->_padding_,&local_res20,8);
       if (bVar5) {
-        local_res18 = (param_1.m_ptr)->_padding_;
+        local_res18 = (buffer.m_ptr)->_padding_;
         if (local_res18 != 0) {
           LOCK();
           *(int *)(local_res18 + 8) = *(int *)(local_res18 + 8) + 1;
@@ -1953,18 +1944,18 @@ bdRemoteTaskManager::handleTaskReply(bdRemoteTaskManager *this,bdReference<bdByt
       (**(code **)this_00->_padding_)(this_00,1);
     }
   }
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((buffer.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar2 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar2 = (int *)((buffer.m_ptr)->_padding_ + 8);
     iVar6 = *piVar2;
     *piVar2 = *piVar2 + -1;
     UNLOCK();
     if (iVar6 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(buffer.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (buffer.m_ptr)->_padding_ = 0;
     }
   }
   return;
@@ -1976,7 +1967,7 @@ bdRemoteTaskManager::handleTaskReply(bdRemoteTaskManager *this,bdReference<bdByt
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 void __thiscall
-bdRemoteTaskManager::handleAsyncResult(bdRemoteTaskManager *this,bdReference<bdByteBuffer> param_1)
+bdRemoteTaskManager::handleAsyncResult(bdRemoteTaskManager *this,bdReference<bdByteBuffer> buffer)
 
 {
   bdAtomic<unsigned_int> *pbVar1;
@@ -1987,12 +1978,12 @@ bdRemoteTaskManager::handleAsyncResult(bdRemoteTaskManager *this,bdReference<bdB
   code *pcVar6;
   bdRemoteTask *pbVar7;
   undefined8 *puVar8;
-  Node *pNVar9;
-  longlong lVar10;
-  Node *pNVar11;
-  bool bVar12;
-  int iVar13;
-  bdReference<bdRemoteTask> bVar14;
+  Node *p;
+  longlong lVar9;
+  Node *pNVar10;
+  bool bVar11;
+  int iVar12;
+  bdReference<bdRemoteTask> bVar13;
   undefined8 local_res18;
   bdReference<bdRemoteTask> local_res20;
   longlong local_38 [2];
@@ -2000,8 +1991,8 @@ bdRemoteTaskManager::handleAsyncResult(bdRemoteTaskManager *this,bdReference<bdB
   local_38[1] = 0xfffffffffffffffe;
   local_res18 = 0;
   local_res20.m_ptr = (bdRemoteTask *)0x0;
-  bVar12 = bdByteBuffer::readUInt64((bdByteBuffer *)(param_1.m_ptr)->_padding_,&local_res18);
-  if (bVar12) {
+  bVar11 = bdByteBuffer::readUInt64((bdByteBuffer *)(buffer.m_ptr)->_padding_,&local_res18);
+  if (bVar11) {
     if ((this->m_asyncTasks).m_size != 0) {
       for (pNVar5 = (this->m_asyncTasks).m_map
                     [(((((((((uint)local_res18 & 0xff) * 0x1000193 ^ (uint)local_res18._1_1_) *
@@ -2030,13 +2021,13 @@ bdRemoteTaskManager::handleAsyncResult(bdRemoteTaskManager *this,bdReference<bdB
                          ,0x18a,
                          "bdHashMap::releaseIterator Iterator count reached 0, can\'t release iterator"
                         );
-          bVar14.m_ptr = local_res20.m_ptr;
+          bVar13.m_ptr = local_res20.m_ptr;
           LOCK();
           pbVar1 = &(this->m_asyncTasks).m_numIterators;
           pbVar1->m_value = (atomic<unsigned_int>)((int)pbVar1->m_value + -1);
           UNLOCK();
-          iVar13 = (**(code **)((local_res20.m_ptr)->_padding_ + 8))();
-          if (iVar13 != 1) {
+          iVar12 = (**(code **)((local_res20.m_ptr)->_padding_ + 8))();
+          if (iVar12 != 1) {
             bdLogMessage(BD_LOG_INFO,"info/","lobby/remotetaskmanager",
                          "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdremotetaskmanager\\bdremotetaskmanager.cpp"
                          ,"bdRemoteTaskManager::handleAsyncResult",0x15a,
@@ -2044,17 +2035,17 @@ bdRemoteTaskManager::handleAsyncResult(bdRemoteTaskManager *this,bdReference<bdB
                         );
             goto LAB_1435e7839;
           }
-          pcVar6 = *(code **)((bVar14.m_ptr)->_padding_ + 0x18);
-          local_38[0] = (param_1.m_ptr)->_padding_;
+          pcVar6 = *(code **)((bVar13.m_ptr)->_padding_ + 0x18);
+          local_38[0] = (buffer.m_ptr)->_padding_;
           if (local_38[0] != 0) {
             LOCK();
             *(int *)(local_38[0] + 8) = *(int *)(local_38[0] + 8) + 1;
             UNLOCK();
-            bVar14.m_ptr = local_res20.m_ptr;
+            bVar13.m_ptr = local_res20.m_ptr;
           }
-          (*pcVar6)(bVar14.m_ptr,local_38);
-          iVar13 = (**(code **)((bVar14.m_ptr)->_padding_ + 8))(bVar14.m_ptr);
-          if (iVar13 == 1) goto LAB_1435e7839;
+          (*pcVar6)(bVar13.m_ptr,local_38);
+          iVar12 = (**(code **)((bVar13.m_ptr)->_padding_ + 8))(bVar13.m_ptr);
+          if (iVar12 == 1) goto LAB_1435e7839;
           bdHandleAssert((this->m_asyncTasks).m_numIterators.m_value == (atomic<unsigned_int>)0x0,
                          "(m_numIterators == 0)",
                          "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdhashmap.inl"
@@ -2069,13 +2060,13 @@ bdRemoteTaskManager::handleAsyncResult(bdRemoteTaskManager *this,bdReference<bdB
                          (uint)local_res18._3_1_) * 0x1000193 ^ (uint)local_res18._4_1_) * 0x1000193
                        ^ (uint)local_res18._5_1_) * 0x1000193 ^ (uint)local_res18._6_1_) * 0x1000193
                      ^ (uint)local_res18._7_1_) & (this->m_asyncTasks).m_capacity - 1);
-          pNVar11 = *ppNVar4;
+          pNVar10 = *ppNVar4;
           pNVar5 = (Node *)0x0;
           goto joined_r0x0001435e771b;
         }
       }
     }
-    bVar14.m_ptr = (bdRemoteTask *)0x0;
+    bVar13.m_ptr = (bdRemoteTask *)0x0;
     if ((this->m_tasks).m_size == 0) {
       bdLogMessage(BD_LOG_WARNING,"warn/","lobby/remotetaskmanager",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdremotetaskmanager\\bdremotetaskmanager.cpp"
@@ -2089,7 +2080,7 @@ bdRemoteTaskManager::handleAsyncResult(bdRemoteTaskManager *this,bdReference<bdB
                    "Received asynchronous result for task that might not be complete yet.  Storing for later (transaction ID: %I64u)"
                   );
       bdHashMap<unsigned___int64,bdReference<bdByteBuffer>,bdHashingClass>::put
-                (&this->m_asyncResults,&local_res18,(bdReference<bdByteBuffer> *)param_1.m_ptr);
+                (&this->m_asyncResults,&local_res18,(bdReference<bdByteBuffer> *)buffer.m_ptr);
     }
   }
   else {
@@ -2097,67 +2088,67 @@ bdRemoteTaskManager::handleAsyncResult(bdRemoteTaskManager *this,bdReference<bdB
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdremotetaskmanager\\bdremotetaskmanager.cpp"
                  ,"bdRemoteTaskManager::handleAsyncResult",0x171,
                  "Failed to deserialize asynchronous task result!");
-    bVar14.m_ptr = (bdRemoteTask *)0x0;
+    bVar13.m_ptr = (bdRemoteTask *)0x0;
   }
 LAB_1435e7839:
-  if (bVar14.m_ptr != (bdRemoteTask *)0x0) {
+  if (bVar13.m_ptr != (bdRemoteTask *)0x0) {
     LOCK();
-    plVar2 = &(bVar14.m_ptr)->_padding_;
-    lVar10 = *plVar2;
+    plVar2 = &(bVar13.m_ptr)->_padding_;
+    lVar9 = *plVar2;
     *(int *)plVar2 = (int)*plVar2 + -1;
     UNLOCK();
-    if ((int)lVar10 == 1) {
+    if ((int)lVar9 == 1) {
       (**(code **)(local_res20.m_ptr)->_padding_)(local_res20.m_ptr,1);
     }
   }
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((buffer.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar3 = (int *)((param_1.m_ptr)->_padding_ + 8);
-    iVar13 = *piVar3;
+    piVar3 = (int *)((buffer.m_ptr)->_padding_ + 8);
+    iVar12 = *piVar3;
     *piVar3 = *piVar3 + -1;
     UNLOCK();
-    if (iVar13 == 1) {
-      puVar8 = (undefined8 *)(param_1.m_ptr)->_padding_;
+    if (iVar12 == 1) {
+      puVar8 = (undefined8 *)(buffer.m_ptr)->_padding_;
       if (puVar8 != (undefined8 *)0x0) {
         (**(code **)*puVar8)(puVar8,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (buffer.m_ptr)->_padding_ = 0;
     }
   }
   return;
 joined_r0x0001435e771b:
-  pNVar9 = pNVar11;
-  bVar14.m_ptr = local_res20.m_ptr;
-  if (pNVar9 == (Node *)0x0) goto LAB_1435e7839;
-  if (local_res18 == pNVar9->m_key) {
+  p = pNVar10;
+  bVar13.m_ptr = local_res20.m_ptr;
+  if (p == (Node *)0x0) goto LAB_1435e7839;
+  if (local_res18 == p->m_key) {
     if (pNVar5 == (Node *)0x0) {
-      *ppNVar4 = pNVar9->m_next;
+      *ppNVar4 = p->m_next;
     }
     else {
-      pNVar5->m_next = pNVar9->m_next;
+      pNVar5->m_next = p->m_next;
     }
-    pbVar7 = (pNVar9->m_data).m_ptr;
+    pbVar7 = (p->m_data).m_ptr;
     if (pbVar7 != (bdRemoteTask *)0x0) {
       LOCK();
       plVar2 = &pbVar7->_padding_;
-      lVar10 = *plVar2;
+      lVar9 = *plVar2;
       *(int *)plVar2 = (int)*plVar2 + -1;
       UNLOCK();
-      if ((int)lVar10 == 1) {
-        pbVar7 = (pNVar9->m_data).m_ptr;
+      if ((int)lVar9 == 1) {
+        pbVar7 = (p->m_data).m_ptr;
         if (pbVar7 != (bdRemoteTask *)0x0) {
           (**(code **)pbVar7->_padding_)(pbVar7,1);
         }
-        (pNVar9->m_data).m_ptr = (bdRemoteTask *)0x0;
+        (p->m_data).m_ptr = (bdRemoteTask *)0x0;
       }
     }
-    bdMemory::deallocate(pNVar9);
+    bdMemory::deallocate(p);
     (this->m_asyncTasks).m_size = (this->m_asyncTasks).m_size - 1;
-    bVar14.m_ptr = local_res20.m_ptr;
+    bVar13.m_ptr = local_res20.m_ptr;
     goto LAB_1435e7839;
   }
-  pNVar11 = pNVar9->m_next;
-  pNVar5 = pNVar9;
+  pNVar10 = p->m_next;
+  pNVar5 = p;
   goto joined_r0x0001435e771b;
 }
 
@@ -2238,8 +2229,7 @@ bdHashMap<unsigned___int64,bdReference<bdRemoteTask>,bdHashingClass>::getIterato
 
 void * __thiscall
 bdHashMap<unsigned___int64,bdReference<bdRemoteTask>,bdHashingClass>::getIterator
-          (bdHashMap<unsigned___int64,bdReference<bdRemoteTask>,bdHashingClass> *this,
-          ulong64 *param_1)
+          (bdHashMap<unsigned___int64,bdReference<bdRemoteTask>,bdHashingClass> *this,ulong64 *key)
 
 {
   Node *pNVar1;
@@ -2247,15 +2237,15 @@ bdHashMap<unsigned___int64,bdReference<bdRemoteTask>,bdHashingClass>::getIterato
   if ((this->m_size != 0) &&
      (pNVar1 = this->m_map
                [this->m_capacity - 1 &
-                ((uint)*(byte *)((longlong)param_1 + 7) ^
-                (((((((uint)(byte)*param_1 * 0x1000193 ^ (uint)*(byte *)((longlong)param_1 + 1)) *
-                     0x1000193 ^ (uint)*(byte *)((longlong)param_1 + 2)) * 0x1000193 ^
-                   (uint)*(byte *)((longlong)param_1 + 3)) * 0x1000193 ^
-                  (uint)*(byte *)((longlong)param_1 + 4)) * 0x1000193 ^
-                 (uint)*(byte *)((longlong)param_1 + 5)) * 0x1000193 ^
-                (uint)*(byte *)((longlong)param_1 + 6)) * 0x1000193)], pNVar1 != (Node *)0x0)) {
+                ((uint)*(byte *)((longlong)key + 7) ^
+                (((((((uint)(byte)*key * 0x1000193 ^ (uint)*(byte *)((longlong)key + 1)) * 0x1000193
+                    ^ (uint)*(byte *)((longlong)key + 2)) * 0x1000193 ^
+                   (uint)*(byte *)((longlong)key + 3)) * 0x1000193 ^
+                  (uint)*(byte *)((longlong)key + 4)) * 0x1000193 ^
+                 (uint)*(byte *)((longlong)key + 5)) * 0x1000193 ^
+                (uint)*(byte *)((longlong)key + 6)) * 0x1000193)], pNVar1 != (Node *)0x0)) {
     do {
-      if (*param_1 == pNVar1->m_key) {
+      if (*key == pNVar1->m_key) {
         LOCK();
         (this->m_numIterators).m_value =
              (atomic<unsigned_int>)((int)(this->m_numIterators).m_value + 1);
@@ -2287,17 +2277,17 @@ void __thiscall bdRemoteTaskManager::cleanUpAsyncState(bdRemoteTaskManager *this
   uint uVar9;
   Node *pNVar10;
   Node *pNVar11;
-  Node *pNVar12;
-  Node **ppNVar13;
+  Node *p;
+  Node **ppNVar12;
+  Node *pNVar13;
   Node *pNVar14;
-  Node *pNVar15;
-  Node **ppNVar16;
-  Node *pNVar17;
+  Node **ppNVar15;
+  Node *pNVar16;
   
-  pNVar15 = (Node *)0x0;
+  pNVar14 = (Node *)0x0;
   if ((this->m_asyncTasks).m_size != 0) {
     uVar4 = (this->m_asyncTasks).m_capacity;
-    pNVar10 = pNVar15;
+    pNVar10 = pNVar14;
     if (uVar4 != 0) {
       do {
         if ((this->m_asyncTasks).m_map[(longlong)pNVar10] != (Node *)0x0) break;
@@ -2305,31 +2295,31 @@ void __thiscall bdRemoteTaskManager::cleanUpAsyncState(bdRemoteTaskManager *this
         pNVar10 = (Node *)(ulonglong)uVar9;
       } while (uVar9 < uVar4);
     }
-    ppNVar16 = (this->m_asyncTasks).m_map;
-    if (ppNVar16[(longlong)pNVar10] != (Node *)0x0) {
+    ppNVar15 = (this->m_asyncTasks).m_map;
+    if (ppNVar15[(longlong)pNVar10] != (Node *)0x0) {
       LOCK();
       pbVar1 = &(this->m_asyncTasks).m_numIterators;
       pbVar1->m_value = (atomic<unsigned_int>)((int)pbVar1->m_value + 1);
       UNLOCK();
-      ppNVar16 = (this->m_asyncTasks).m_map;
+      ppNVar15 = (this->m_asyncTasks).m_map;
     }
-    pNVar10 = ppNVar16[(longlong)pNVar10];
+    pNVar10 = ppNVar15[(longlong)pNVar10];
 joined_r0x0001435e6743:
-    pNVar17 = pNVar10;
-    if (pNVar17 != (Node *)0x0) {
-      while (iVar8 = (**(code **)(((pNVar17->m_data).m_ptr)->_padding_ + 8))(), iVar8 == 1) {
-        pNVar10 = pNVar17->m_next;
-        if (pNVar17->m_next != (Node *)0x0) goto joined_r0x0001435e6743;
+    pNVar16 = pNVar10;
+    if (pNVar16 != (Node *)0x0) {
+      while (iVar8 = (**(code **)(((pNVar16->m_data).m_ptr)->_padding_ + 8))(), iVar8 == 1) {
+        pNVar10 = pNVar16->m_next;
+        if (pNVar16->m_next != (Node *)0x0) goto joined_r0x0001435e6743;
         uVar4 = (this->m_asyncTasks).m_capacity;
         uVar9 = (uVar4 - 1 &
-                ((((((((uint)(byte)pNVar17->m_key * 0x1000193 ^
-                      (uint)*(byte *)((longlong)&pNVar17->m_key + 1)) * 0x1000193 ^
-                     (uint)*(byte *)((longlong)&pNVar17->m_key + 2)) * 0x1000193 ^
-                    (uint)*(byte *)((longlong)&pNVar17->m_key + 3)) * 0x1000193 ^
-                   (uint)*(byte *)((longlong)&pNVar17->m_key + 4)) * 0x1000193 ^
-                  (uint)*(byte *)((longlong)&pNVar17->m_key + 5)) * 0x1000193 ^
-                 (uint)*(byte *)((longlong)&pNVar17->m_key + 6)) * 0x1000193 ^
-                (uint)*(byte *)((longlong)&pNVar17->m_key + 7))) + 1;
+                ((((((((uint)(byte)pNVar16->m_key * 0x1000193 ^
+                      (uint)*(byte *)((longlong)&pNVar16->m_key + 1)) * 0x1000193 ^
+                     (uint)*(byte *)((longlong)&pNVar16->m_key + 2)) * 0x1000193 ^
+                    (uint)*(byte *)((longlong)&pNVar16->m_key + 3)) * 0x1000193 ^
+                   (uint)*(byte *)((longlong)&pNVar16->m_key + 4)) * 0x1000193 ^
+                  (uint)*(byte *)((longlong)&pNVar16->m_key + 5)) * 0x1000193 ^
+                 (uint)*(byte *)((longlong)&pNVar16->m_key + 6)) * 0x1000193 ^
+                (uint)*(byte *)((longlong)&pNVar16->m_key + 7))) + 1;
         if (uVar4 <= uVar9) {
 LAB_1435e69f7:
           LOCK();
@@ -2338,7 +2328,7 @@ LAB_1435e69f7:
           UNLOCK();
           goto LAB_1435e6a06;
         }
-        while (pNVar17 = (this->m_asyncTasks).m_map[uVar9], pNVar17 == (Node *)0x0) {
+        while (pNVar16 = (this->m_asyncTasks).m_map[uVar9], pNVar16 == (Node *)0x0) {
           uVar9 = uVar9 + 1;
           if (uVar4 <= uVar9) goto LAB_1435e69f7;
         }
@@ -2355,18 +2345,18 @@ LAB_1435e69f7:
                      "bdHashMap<unsigned __int64,class bdReference<class bdRemoteTask>,class bdHashingClass>::remove"
                      ,0xf9,
                      "bdHashMap::remove, more than one iterator held while removing from hashmap");
-      pNVar10 = pNVar17->m_next;
+      pNVar10 = pNVar16->m_next;
       if (pNVar10 == (Node *)0x0) {
         uVar4 = (this->m_asyncTasks).m_capacity;
         uVar9 = (uVar4 - 1 &
-                ((((((((uint)(byte)pNVar17->m_key * 0x1000193 ^
-                      (uint)*(byte *)((longlong)&pNVar17->m_key + 1)) * 0x1000193 ^
-                     (uint)*(byte *)((longlong)&pNVar17->m_key + 2)) * 0x1000193 ^
-                    (uint)*(byte *)((longlong)&pNVar17->m_key + 3)) * 0x1000193 ^
-                   (uint)*(byte *)((longlong)&pNVar17->m_key + 4)) * 0x1000193 ^
-                  (uint)*(byte *)((longlong)&pNVar17->m_key + 5)) * 0x1000193 ^
-                 (uint)*(byte *)((longlong)&pNVar17->m_key + 6)) * 0x1000193 ^
-                (uint)*(byte *)((longlong)&pNVar17->m_key + 7))) + 1;
+                ((((((((uint)(byte)pNVar16->m_key * 0x1000193 ^
+                      (uint)*(byte *)((longlong)&pNVar16->m_key + 1)) * 0x1000193 ^
+                     (uint)*(byte *)((longlong)&pNVar16->m_key + 2)) * 0x1000193 ^
+                    (uint)*(byte *)((longlong)&pNVar16->m_key + 3)) * 0x1000193 ^
+                   (uint)*(byte *)((longlong)&pNVar16->m_key + 4)) * 0x1000193 ^
+                  (uint)*(byte *)((longlong)&pNVar16->m_key + 5)) * 0x1000193 ^
+                 (uint)*(byte *)((longlong)&pNVar16->m_key + 6)) * 0x1000193 ^
+                (uint)*(byte *)((longlong)&pNVar16->m_key + 7))) + 1;
         if (uVar9 < uVar4) {
           do {
             pNVar10 = (this->m_asyncTasks).m_map[uVar9];
@@ -2381,28 +2371,28 @@ LAB_1435e69f7:
         UNLOCK();
       }
 LAB_1435e687b:
-      ppNVar16 = (this->m_asyncTasks).m_map +
+      ppNVar15 = (this->m_asyncTasks).m_map +
                  ((this->m_asyncTasks).m_capacity - 1 &
-                 ((((((((uint)*(byte *)((longlong)&pNVar17->m_key + 1) ^
-                       (uint)(byte)pNVar17->m_key * 0x1000193) * 0x1000193 ^
-                      (uint)*(byte *)((longlong)&pNVar17->m_key + 2)) * 0x1000193 ^
-                     (uint)*(byte *)((longlong)&pNVar17->m_key + 3)) * 0x1000193 ^
-                    (uint)*(byte *)((longlong)&pNVar17->m_key + 4)) * 0x1000193 ^
-                   (uint)*(byte *)((longlong)&pNVar17->m_key + 5)) * 0x1000193 ^
-                  (uint)*(byte *)((longlong)&pNVar17->m_key + 6)) * 0x1000193 ^
-                 (uint)*(byte *)((longlong)&pNVar17->m_key + 7)));
-      pNVar12 = *ppNVar16;
-      if (pNVar12 != (Node *)0x0) {
-        pNVar11 = pNVar15;
+                 ((((((((uint)*(byte *)((longlong)&pNVar16->m_key + 1) ^
+                       (uint)(byte)pNVar16->m_key * 0x1000193) * 0x1000193 ^
+                      (uint)*(byte *)((longlong)&pNVar16->m_key + 2)) * 0x1000193 ^
+                     (uint)*(byte *)((longlong)&pNVar16->m_key + 3)) * 0x1000193 ^
+                    (uint)*(byte *)((longlong)&pNVar16->m_key + 4)) * 0x1000193 ^
+                   (uint)*(byte *)((longlong)&pNVar16->m_key + 5)) * 0x1000193 ^
+                  (uint)*(byte *)((longlong)&pNVar16->m_key + 6)) * 0x1000193 ^
+                 (uint)*(byte *)((longlong)&pNVar16->m_key + 7)));
+      p = *ppNVar15;
+      if (p != (Node *)0x0) {
+        pNVar11 = pNVar14;
         do {
-          if (pNVar17->m_key == pNVar12->m_key) {
+          if (pNVar16->m_key == p->m_key) {
             if (pNVar11 == (Node *)0x0) {
-              *ppNVar16 = pNVar12->m_next;
+              *ppNVar15 = p->m_next;
             }
             else {
-              pNVar11->m_next = pNVar12->m_next;
+              pNVar11->m_next = p->m_next;
             }
-            pbVar5 = (pNVar12->m_data).m_ptr;
+            pbVar5 = (p->m_data).m_ptr;
             if (pbVar5 != (bdRemoteTask *)0x0) {
               LOCK();
               plVar3 = &pbVar5->_padding_;
@@ -2410,20 +2400,20 @@ LAB_1435e687b:
               *(int *)plVar3 = (int)*plVar3 + -1;
               UNLOCK();
               if ((int)lVar7 == 1) {
-                pbVar5 = (pNVar12->m_data).m_ptr;
+                pbVar5 = (p->m_data).m_ptr;
                 if (pbVar5 != (bdRemoteTask *)0x0) {
                   (**(code **)pbVar5->_padding_)(pbVar5,1);
                 }
-                (pNVar12->m_data).m_ptr = (bdRemoteTask *)0x0;
+                (p->m_data).m_ptr = (bdRemoteTask *)0x0;
               }
             }
-            bdMemory::deallocate(pNVar12);
+            bdMemory::deallocate(p);
             (this->m_asyncTasks).m_size = (this->m_asyncTasks).m_size - 1;
             break;
           }
-          ppNVar2 = &pNVar12->m_next;
-          pNVar11 = pNVar12;
-          pNVar12 = *ppNVar2;
+          ppNVar2 = &p->m_next;
+          pNVar11 = p;
+          p = *ppNVar2;
         } while (*ppNVar2 != (Node *)0x0);
       }
       goto joined_r0x0001435e6743;
@@ -2435,41 +2425,41 @@ LAB_1435e6a06:
     uVar4 = (this->m_asyncResults).m_capacity;
     if (uVar4 != 0) {
       do {
-        if ((this->m_asyncResults).m_map[(longlong)pNVar15] != (Node *)0x0) break;
-        uVar9 = (int)pNVar15 + 1;
-        pNVar15 = (Node *)(ulonglong)uVar9;
+        if ((this->m_asyncResults).m_map[(longlong)pNVar14] != (Node *)0x0) break;
+        uVar9 = (int)pNVar14 + 1;
+        pNVar14 = (Node *)(ulonglong)uVar9;
       } while (uVar9 < uVar4);
     }
-    ppNVar13 = (this->m_asyncResults).m_map;
-    if (ppNVar13[(longlong)pNVar15] != (Node *)0x0) {
+    ppNVar12 = (this->m_asyncResults).m_map;
+    if (ppNVar12[(longlong)pNVar14] != (Node *)0x0) {
       LOCK();
       pbVar1 = &(this->m_asyncResults).m_numIterators;
       pbVar1->m_value = (atomic<unsigned_int>)((int)pbVar1->m_value + 1);
       UNLOCK();
-      ppNVar13 = (this->m_asyncResults).m_map;
+      ppNVar12 = (this->m_asyncResults).m_map;
     }
-    pNVar6 = ppNVar13[(longlong)pNVar15];
-    if (ppNVar13[(longlong)pNVar15] != (Node *)0x0) {
+    pNVar6 = ppNVar12[(longlong)pNVar14];
+    if (ppNVar12[(longlong)pNVar14] != (Node *)0x0) {
       while( true ) {
         do {
-          pNVar14 = pNVar6;
+          pNVar13 = pNVar6;
           bdLogMessage(BD_LOG_INFO,"info/","lobby/remotetaskmanager",
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdremotetaskmanager\\bdremotetaskmanager.cpp"
                        ,"bdRemoteTaskManager::cleanUpAsyncState",399,
                        "Detected orphaned asynchronous result (transaction ID: %I64u).  Discarding."
                       );
-          pNVar6 = pNVar14->m_next;
-        } while (pNVar14->m_next != (Node *)0x0);
+          pNVar6 = pNVar13->m_next;
+        } while (pNVar13->m_next != (Node *)0x0);
         uVar4 = (this->m_asyncResults).m_capacity;
         uVar9 = (uVar4 - 1 &
-                ((((((((uint)(byte)pNVar14->m_key * 0x1000193 ^
-                      (uint)*(byte *)((longlong)&pNVar14->m_key + 1)) * 0x1000193 ^
-                     (uint)*(byte *)((longlong)&pNVar14->m_key + 2)) * 0x1000193 ^
-                    (uint)*(byte *)((longlong)&pNVar14->m_key + 3)) * 0x1000193 ^
-                   (uint)*(byte *)((longlong)&pNVar14->m_key + 4)) * 0x1000193 ^
-                  (uint)*(byte *)((longlong)&pNVar14->m_key + 5)) * 0x1000193 ^
-                 (uint)*(byte *)((longlong)&pNVar14->m_key + 6)) * 0x1000193 ^
-                (uint)*(byte *)((longlong)&pNVar14->m_key + 7))) + 1;
+                ((((((((uint)(byte)pNVar13->m_key * 0x1000193 ^
+                      (uint)*(byte *)((longlong)&pNVar13->m_key + 1)) * 0x1000193 ^
+                     (uint)*(byte *)((longlong)&pNVar13->m_key + 2)) * 0x1000193 ^
+                    (uint)*(byte *)((longlong)&pNVar13->m_key + 3)) * 0x1000193 ^
+                   (uint)*(byte *)((longlong)&pNVar13->m_key + 4)) * 0x1000193 ^
+                  (uint)*(byte *)((longlong)&pNVar13->m_key + 5)) * 0x1000193 ^
+                 (uint)*(byte *)((longlong)&pNVar13->m_key + 6)) * 0x1000193 ^
+                (uint)*(byte *)((longlong)&pNVar13->m_key + 7))) + 1;
         if (uVar4 <= uVar9) break;
         while (pNVar6 = (this->m_asyncResults).m_map[uVar9], pNVar6 == (Node *)0x0) {
           uVar9 = uVar9 + 1;
@@ -2495,10 +2485,11 @@ LAB_1435e6b30:
 
 void __thiscall
 bdHashMap<unsigned___int64,bdReference<bdRemoteTask>,bdHashingClass>::releaseIterator
-          (bdHashMap<unsigned___int64,bdReference<bdRemoteTask>,bdHashingClass> *this,void *param_1)
+          (bdHashMap<unsigned___int64,bdReference<bdRemoteTask>,bdHashingClass> *this,void *iterator
+          )
 
 {
-  if (param_1 != (void *)0x0) {
+  if (iterator != (void *)0x0) {
     bdHandleAssert((this->m_numIterators).m_value != (atomic<unsigned_int>)0x0,"m_numIterators != 0"
                    ,
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdhashmap.inl"
@@ -2530,17 +2521,17 @@ ulong64 __thiscall bdRemoteTaskManager::getConnectionID(bdRemoteTaskManager *thi
 
 void __thiscall
 bdHashMap<unsigned___int64,bdReference<bdByteBuffer>,bdHashingClass>::next
-          (bdHashMap<unsigned___int64,bdReference<bdByteBuffer>,bdHashingClass> *this,void **param_1
-          )
+          (bdHashMap<unsigned___int64,bdReference<bdByteBuffer>,bdHashingClass> *this,
+          void **iterator)
 
 {
   uint uVar1;
   void *pvVar2;
   uint uVar3;
   
-  pvVar2 = *param_1;
+  pvVar2 = *iterator;
   if (*(void **)((longlong)pvVar2 + 0x10) != (void *)0x0) {
-    *param_1 = *(void **)((longlong)pvVar2 + 0x10);
+    *iterator = *(void **)((longlong)pvVar2 + 0x10);
     return;
   }
   uVar1 = this->m_capacity;
@@ -2556,13 +2547,13 @@ bdHashMap<unsigned___int64,bdReference<bdByteBuffer>,bdHashingClass>::next
   if (uVar3 < uVar1) {
     do {
       if (this->m_map[uVar3] != (Node *)0x0) {
-        *param_1 = this->m_map[uVar3];
+        *iterator = this->m_map[uVar3];
         return;
       }
       uVar3 = uVar3 + 1;
     } while (uVar3 < uVar1);
   }
-  *param_1 = (void *)0x0;
+  *iterator = (void *)0x0;
   LOCK();
   (this->m_numIterators).m_value = (atomic<unsigned_int>)((int)(this->m_numIterators).m_value + -1);
   UNLOCK();
@@ -2576,17 +2567,17 @@ bdHashMap<unsigned___int64,bdReference<bdByteBuffer>,bdHashingClass>::next
 
 void __thiscall
 bdHashMap<unsigned___int64,bdReference<bdRemoteTask>,bdHashingClass>::next
-          (bdHashMap<unsigned___int64,bdReference<bdRemoteTask>,bdHashingClass> *this,void **param_1
-          )
+          (bdHashMap<unsigned___int64,bdReference<bdRemoteTask>,bdHashingClass> *this,
+          void **iterator)
 
 {
   uint uVar1;
   void *pvVar2;
   uint uVar3;
   
-  pvVar2 = *param_1;
+  pvVar2 = *iterator;
   if (*(void **)((longlong)pvVar2 + 0x10) != (void *)0x0) {
-    *param_1 = *(void **)((longlong)pvVar2 + 0x10);
+    *iterator = *(void **)((longlong)pvVar2 + 0x10);
     return;
   }
   uVar1 = this->m_capacity;
@@ -2602,13 +2593,13 @@ bdHashMap<unsigned___int64,bdReference<bdRemoteTask>,bdHashingClass>::next
   if (uVar3 < uVar1) {
     do {
       if (this->m_map[uVar3] != (Node *)0x0) {
-        *param_1 = this->m_map[uVar3];
+        *iterator = this->m_map[uVar3];
         return;
       }
       uVar3 = uVar3 + 1;
     } while (uVar3 < uVar1);
   }
-  *param_1 = (void *)0x0;
+  *iterator = (void *)0x0;
   LOCK();
   (this->m_numIterators).m_value = (atomic<unsigned_int>)((int)(this->m_numIterators).m_value + -1);
   UNLOCK();
@@ -2649,10 +2640,11 @@ bool __thiscall bdRemoteTaskManager::isConnectionMigrationSupported(bdRemoteTask
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 void __thiscall
-bdRemoteTaskManager::setRESTTaskManager(bdRemoteTaskManager *this,bdRESTTaskManager *param_1)
+bdRemoteTaskManager::setRESTTaskManager
+          (bdRemoteTaskManager *this,bdRESTTaskManager *restTaskManager)
 
 {
-  this->m_restTaskManager = param_1;
+  this->m_restTaskManager = restTaskManager;
   return;
 }
 
@@ -2661,14 +2653,14 @@ bdRemoteTaskManager::setRESTTaskManager(bdRemoteTaskManager *this,bdRESTTaskMana
 
 void __thiscall
 bdHashMap<unsigned___int64,bdReference<bdByteBuffer>,bdHashingClass>::createMap
-          (bdHashMap<unsigned___int64,bdReference<bdByteBuffer>,bdHashingClass> *this,uint param_1,
-          float param_2)
+          (bdHashMap<unsigned___int64,bdReference<bdByteBuffer>,bdHashingClass> *this,
+          uint initialCapacity,float loadFactor)
 
 {
   uint uVar1;
   Node **_Dst;
   
-  if ((param_2 <= 0.0) || (1.0 < param_2)) {
+  if ((loadFactor <= 0.0) || (1.0 < loadFactor)) {
     bdLogMessage(BD_LOG_WARNING,"warn/","hashmap",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdhashmap.inl"
                  ,
@@ -2677,10 +2669,10 @@ bdHashMap<unsigned___int64,bdReference<bdByteBuffer>,bdHashingClass>::createMap
     this->m_loadFactor = 0.75;
   }
   this->m_size = 0;
-  uVar1 = bdBitOperations::nextPowerOf2(param_1);
+  uVar1 = bdBitOperations::nextPowerOf2(initialCapacity);
   this->m_capacity = uVar1;
-  this->m_threshold = (uint)(longlong)((float)uVar1 * param_2);
-  this->m_loadFactor = param_2;
+  this->m_threshold = (uint)(longlong)((float)uVar1 * loadFactor);
+  this->m_loadFactor = loadFactor;
   _Dst = bdMemory::allocate((ulonglong)uVar1 << 3);
   this->m_map = _Dst;
   memset(_Dst,0,(ulonglong)this->m_capacity << 3);
@@ -2694,14 +2686,14 @@ bdHashMap<unsigned___int64,bdReference<bdByteBuffer>,bdHashingClass>::createMap
 
 void __thiscall
 bdHashMap<unsigned___int64,bdReference<bdRemoteTask>,bdHashingClass>::createMap
-          (bdHashMap<unsigned___int64,bdReference<bdRemoteTask>,bdHashingClass> *this,uint param_1,
-          float param_2)
+          (bdHashMap<unsigned___int64,bdReference<bdRemoteTask>,bdHashingClass> *this,
+          uint initialCapacity,float loadFactor)
 
 {
   uint uVar1;
   Node **_Dst;
   
-  if ((param_2 <= 0.0) || (1.0 < param_2)) {
+  if ((loadFactor <= 0.0) || (1.0 < loadFactor)) {
     bdLogMessage(BD_LOG_WARNING,"warn/","hashmap",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdhashmap.inl"
                  ,
@@ -2710,10 +2702,10 @@ bdHashMap<unsigned___int64,bdReference<bdRemoteTask>,bdHashingClass>::createMap
     this->m_loadFactor = 0.75;
   }
   this->m_size = 0;
-  uVar1 = bdBitOperations::nextPowerOf2(param_1);
+  uVar1 = bdBitOperations::nextPowerOf2(initialCapacity);
   this->m_capacity = uVar1;
-  this->m_threshold = (uint)(longlong)((float)uVar1 * param_2);
-  this->m_loadFactor = param_2;
+  this->m_threshold = (uint)(longlong)((float)uVar1 * loadFactor);
+  this->m_loadFactor = loadFactor;
   _Dst = bdMemory::allocate((ulonglong)uVar1 << 3);
   this->m_map = _Dst;
   memset(_Dst,0,(ulonglong)this->m_capacity << 3);
@@ -2724,20 +2716,21 @@ bdHashMap<unsigned___int64,bdReference<bdRemoteTask>,bdHashingClass>::createMap
 // 1435E7440  getNextCapacity  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdhashmap.inl:502)
 
 uint __cdecl
-bdHashMap<unsigned___int64,bdReference<bdByteBuffer>,bdHashingClass>::getNextCapacity(uint param_1)
+bdHashMap<unsigned___int64,bdReference<bdByteBuffer>,bdHashingClass>::getNextCapacity
+          (uint targetCapacity)
 
 {
   uint uVar1;
   uint uVar2;
   
-  uVar2 = param_1 >> 1 | param_1;
+  uVar2 = targetCapacity >> 1 | targetCapacity;
   uVar2 = uVar2 | uVar2 >> 2;
   uVar2 = uVar2 | uVar2 >> 4;
   uVar2 = uVar2 | uVar2 >> 8;
   uVar2 = uVar2 | uVar2 >> 0x10;
   uVar2 = ~(uVar2 >> 1) & uVar2;
   uVar1 = uVar2 * 2;
-  if (uVar2 == param_1) {
+  if (uVar2 == targetCapacity) {
     uVar1 = uVar2;
   }
   return uVar1;
@@ -2747,20 +2740,21 @@ bdHashMap<unsigned___int64,bdReference<bdByteBuffer>,bdHashingClass>::getNextCap
 // 1435E7450  getNextCapacity  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdhashmap.inl:502)
 
 uint __cdecl
-bdHashMap<unsigned___int64,bdReference<bdRemoteTask>,bdHashingClass>::getNextCapacity(uint param_1)
+bdHashMap<unsigned___int64,bdReference<bdRemoteTask>,bdHashingClass>::getNextCapacity
+          (uint targetCapacity)
 
 {
   uint uVar1;
   uint uVar2;
   
-  uVar2 = param_1 >> 1 | param_1;
+  uVar2 = targetCapacity >> 1 | targetCapacity;
   uVar2 = uVar2 | uVar2 >> 2;
   uVar2 = uVar2 | uVar2 >> 4;
   uVar2 = uVar2 | uVar2 >> 8;
   uVar2 = uVar2 | uVar2 >> 0x10;
   uVar2 = ~(uVar2 >> 1) & uVar2;
   uVar1 = uVar2 * 2;
-  if (uVar2 == param_1) {
+  if (uVar2 == targetCapacity) {
     uVar1 = uVar2;
   }
   return uVar1;
@@ -2771,61 +2765,61 @@ bdHashMap<unsigned___int64,bdReference<bdRemoteTask>,bdHashingClass>::getNextCap
 
 void __thiscall
 bdHashMap<unsigned___int64,bdReference<bdByteBuffer>,bdHashingClass>::resize
-          (bdHashMap<unsigned___int64,bdReference<bdByteBuffer>,bdHashingClass> *this,uint param_1)
+          (bdHashMap<unsigned___int64,bdReference<bdByteBuffer>,bdHashingClass> *this,uint newSize)
 
 {
   longlong *plVar1;
   uint uVar2;
-  Node **ppNVar3;
-  Node *pNVar4;
-  bdByteBuffer *pbVar5;
-  Node *pNVar6;
-  longlong lVar7;
-  uint uVar8;
-  Node **ppNVar9;
-  ulonglong uVar10;
+  Node **p;
+  Node *pNVar3;
+  bdByteBuffer *pbVar4;
+  Node *value;
+  longlong lVar5;
+  uint uVar6;
+  Node **ppNVar7;
+  ulonglong uVar8;
   
-  ppNVar3 = this->m_map;
+  p = this->m_map;
   uVar2 = this->m_capacity;
-  uVar8 = bdBitOperations::nextPowerOf2(param_1);
-  if (this->m_capacity < uVar8) {
-    this->m_capacity = uVar8;
-    this->m_threshold = (uint)(longlong)((float)uVar8 * this->m_loadFactor);
-    ppNVar9 = bdMemory::allocate((ulonglong)uVar8 * 8);
-    this->m_map = ppNVar9;
+  uVar6 = bdBitOperations::nextPowerOf2(newSize);
+  if (this->m_capacity < uVar6) {
+    this->m_capacity = uVar6;
+    this->m_threshold = (uint)(longlong)((float)uVar6 * this->m_loadFactor);
+    ppNVar7 = bdMemory::allocate((ulonglong)uVar6 * 8);
+    this->m_map = ppNVar7;
     this->m_size = 0;
-    memset(ppNVar9,0,(ulonglong)this->m_capacity << 3);
+    memset(ppNVar7,0,(ulonglong)this->m_capacity << 3);
     if (uVar2 != 0) {
-      uVar10 = (ulonglong)uVar2;
-      ppNVar9 = ppNVar3;
+      uVar8 = (ulonglong)uVar2;
+      ppNVar7 = p;
       do {
-        pNVar6 = *ppNVar9;
-        while (pNVar6 != (Node *)0x0) {
-          put(this,&pNVar6->m_key,&pNVar6->m_data);
-          pNVar4 = pNVar6->m_next;
-          pbVar5 = (pNVar6->m_data).m_ptr;
-          if (pbVar5 != (bdByteBuffer *)0x0) {
+        value = *ppNVar7;
+        while (value != (Node *)0x0) {
+          put(this,&value->m_key,&value->m_data);
+          pNVar3 = value->m_next;
+          pbVar4 = (value->m_data).m_ptr;
+          if (pbVar4 != (bdByteBuffer *)0x0) {
             LOCK();
-            plVar1 = &pbVar5->_padding_;
-            lVar7 = *plVar1;
+            plVar1 = &pbVar4->_padding_;
+            lVar5 = *plVar1;
             *(int *)plVar1 = (int)*plVar1 + -1;
             UNLOCK();
-            if ((int)lVar7 == 1) {
-              pbVar5 = (pNVar6->m_data).m_ptr;
-              if (pbVar5 != (bdByteBuffer *)0x0) {
-                (**(code **)pbVar5->_padding_)(pbVar5,1);
+            if ((int)lVar5 == 1) {
+              pbVar4 = (value->m_data).m_ptr;
+              if (pbVar4 != (bdByteBuffer *)0x0) {
+                (**(code **)pbVar4->_padding_)(pbVar4,1);
               }
-              (pNVar6->m_data).m_ptr = (bdByteBuffer *)0x0;
+              (value->m_data).m_ptr = (bdByteBuffer *)0x0;
             }
           }
-          bdMemory::deallocate(pNVar6);
-          pNVar6 = pNVar4;
+          bdMemory::deallocate(value);
+          value = pNVar3;
         }
-        ppNVar9 = ppNVar9 + 1;
-        uVar10 = uVar10 - 1;
-      } while (uVar10 != 0);
+        ppNVar7 = ppNVar7 + 1;
+        uVar8 = uVar8 - 1;
+      } while (uVar8 != 0);
     }
-    bdMemory::deallocate(ppNVar3);
+    bdMemory::deallocate(p);
   }
   return;
 }
@@ -2837,61 +2831,61 @@ bdHashMap<unsigned___int64,bdReference<bdByteBuffer>,bdHashingClass>::resize
 
 void __thiscall
 bdHashMap<unsigned___int64,bdReference<bdRemoteTask>,bdHashingClass>::resize
-          (bdHashMap<unsigned___int64,bdReference<bdRemoteTask>,bdHashingClass> *this,uint param_1)
+          (bdHashMap<unsigned___int64,bdReference<bdRemoteTask>,bdHashingClass> *this,uint newSize)
 
 {
   longlong *plVar1;
   uint uVar2;
-  Node **ppNVar3;
-  Node *pNVar4;
-  bdRemoteTask *pbVar5;
-  Node *pNVar6;
-  longlong lVar7;
-  uint uVar8;
-  Node **ppNVar9;
-  ulonglong uVar10;
+  Node **p;
+  Node *pNVar3;
+  bdRemoteTask *pbVar4;
+  Node *value;
+  longlong lVar5;
+  uint uVar6;
+  Node **ppNVar7;
+  ulonglong uVar8;
   
-  ppNVar3 = this->m_map;
+  p = this->m_map;
   uVar2 = this->m_capacity;
-  uVar8 = bdBitOperations::nextPowerOf2(param_1);
-  if (this->m_capacity < uVar8) {
-    this->m_capacity = uVar8;
-    this->m_threshold = (uint)(longlong)((float)uVar8 * this->m_loadFactor);
-    ppNVar9 = bdMemory::allocate((ulonglong)uVar8 * 8);
-    this->m_map = ppNVar9;
+  uVar6 = bdBitOperations::nextPowerOf2(newSize);
+  if (this->m_capacity < uVar6) {
+    this->m_capacity = uVar6;
+    this->m_threshold = (uint)(longlong)((float)uVar6 * this->m_loadFactor);
+    ppNVar7 = bdMemory::allocate((ulonglong)uVar6 * 8);
+    this->m_map = ppNVar7;
     this->m_size = 0;
-    memset(ppNVar9,0,(ulonglong)this->m_capacity << 3);
+    memset(ppNVar7,0,(ulonglong)this->m_capacity << 3);
     if (uVar2 != 0) {
-      uVar10 = (ulonglong)uVar2;
-      ppNVar9 = ppNVar3;
+      uVar8 = (ulonglong)uVar2;
+      ppNVar7 = p;
       do {
-        pNVar6 = *ppNVar9;
-        while (pNVar6 != (Node *)0x0) {
-          put(this,&pNVar6->m_key,&pNVar6->m_data);
-          pNVar4 = pNVar6->m_next;
-          pbVar5 = (pNVar6->m_data).m_ptr;
-          if (pbVar5 != (bdRemoteTask *)0x0) {
+        value = *ppNVar7;
+        while (value != (Node *)0x0) {
+          put(this,&value->m_key,&value->m_data);
+          pNVar3 = value->m_next;
+          pbVar4 = (value->m_data).m_ptr;
+          if (pbVar4 != (bdRemoteTask *)0x0) {
             LOCK();
-            plVar1 = &pbVar5->_padding_;
-            lVar7 = *plVar1;
+            plVar1 = &pbVar4->_padding_;
+            lVar5 = *plVar1;
             *(int *)plVar1 = (int)*plVar1 + -1;
             UNLOCK();
-            if ((int)lVar7 == 1) {
-              pbVar5 = (pNVar6->m_data).m_ptr;
-              if (pbVar5 != (bdRemoteTask *)0x0) {
-                (**(code **)pbVar5->_padding_)(pbVar5,1);
+            if ((int)lVar5 == 1) {
+              pbVar4 = (value->m_data).m_ptr;
+              if (pbVar4 != (bdRemoteTask *)0x0) {
+                (**(code **)pbVar4->_padding_)(pbVar4,1);
               }
-              (pNVar6->m_data).m_ptr = (bdRemoteTask *)0x0;
+              (value->m_data).m_ptr = (bdRemoteTask *)0x0;
             }
           }
-          bdMemory::deallocate(pNVar6);
-          pNVar6 = pNVar4;
+          bdMemory::deallocate(value);
+          value = pNVar3;
         }
-        ppNVar9 = ppNVar9 + 1;
-        uVar10 = uVar10 - 1;
-      } while (uVar10 != 0);
+        ppNVar7 = ppNVar7 + 1;
+        uVar8 = uVar8 - 1;
+      } while (uVar8 != 0);
     }
-    bdMemory::deallocate(ppNVar3);
+    bdMemory::deallocate(p);
   }
   return;
 }

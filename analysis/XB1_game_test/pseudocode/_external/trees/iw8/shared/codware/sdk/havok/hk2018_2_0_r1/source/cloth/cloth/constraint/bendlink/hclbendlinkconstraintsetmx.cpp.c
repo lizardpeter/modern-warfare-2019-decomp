@@ -5,7 +5,8 @@
 
 void __thiscall
 hclBendLinkConstraintSetMx::_solveSingles
-          (hclBendLinkConstraintSetMx *this,hkVector4f *param_1,hkSimdFloat32 *param_2)
+          (hclBendLinkConstraintSetMx *this,hkVector4f *positions,hkSimdFloat32 *constraintStiffness
+          )
 
 {
   hkVector4f *phVar1;
@@ -50,8 +51,8 @@ hclBendLinkConstraintSetMx::_solveSingles
       puVar11 = (undefined4 *)(lVar10 * 0x1c + *(longlong *)&this->m_singles);
       uVar6 = *(ushort *)((longlong)puVar11 + 0x1a);
       uVar7 = *(ushort *)(puVar11 + 6);
-      auVar16 = vsubps_avx((undefined1  [16])param_1[uVar6].m_quad,
-                           (undefined1  [16])param_1[uVar7].m_quad);
+      auVar16 = vsubps_avx((undefined1  [16])positions[uVar6].m_quad,
+                           (undefined1  [16])positions[uVar7].m_quad);
       auVar14 = vdpps_avx(auVar16,auVar16,0x7f);
       auVar13 = vcmpps_avx(auVar14,auVar25,2);
       auVar15 = vrsqrtps_avx(auVar14);
@@ -90,25 +91,25 @@ hclBendLinkConstraintSetMx::_solveSingles
       auVar13 = vsubps_avx(auVar17,auVar15);
       fVar3 = (float)puVar11[5];
       fVar5 = (float)puVar11[4];
-      fVar18 = auVar13._0_4_ * (param_2->m_real).m128_f32[0] * fVar21 * auVar16._0_4_;
-      fVar20 = auVar13._4_4_ * (param_2->m_real).m128_f32[1] * fVar22 * auVar16._4_4_;
-      fVar23 = auVar13._8_4_ * (param_2->m_real).m128_f32[2] * fVar23 * auVar16._8_4_;
-      fVar24 = auVar13._12_4_ * (param_2->m_real).m128_f32[3] * fVar24 * auVar16._12_4_;
+      fVar18 = auVar13._0_4_ * (constraintStiffness->m_real).m128_f32[0] * fVar21 * auVar16._0_4_;
+      fVar20 = auVar13._4_4_ * (constraintStiffness->m_real).m128_f32[1] * fVar22 * auVar16._4_4_;
+      fVar23 = auVar13._8_4_ * (constraintStiffness->m_real).m128_f32[2] * fVar23 * auVar16._8_4_;
+      fVar24 = auVar13._12_4_ * (constraintStiffness->m_real).m128_f32[3] * fVar24 * auVar16._12_4_;
       auVar16._0_4_ = fVar3 * fVar18;
       auVar16._4_4_ = fVar3 * fVar20;
       auVar16._8_4_ = fVar3 * fVar23;
       auVar16._12_4_ = fVar3 * fVar24;
-      phVar1 = param_1 + uVar7;
+      phVar1 = positions + uVar7;
       fVar3 = (phVar1->m_quad).m128_f32[1];
       fVar21 = (phVar1->m_quad).m128_f32[2];
       fVar22 = (phVar1->m_quad).m128_f32[3];
-      phVar2 = param_1 + uVar7;
+      phVar2 = positions + uVar7;
       (phVar2->m_quad).m128_f32[0] = fVar5 * fVar18 + (phVar1->m_quad).m128_f32[0];
       (phVar2->m_quad).m128_f32[1] = fVar5 * fVar20 + fVar3;
       (phVar2->m_quad).m128_f32[2] = fVar5 * fVar23 + fVar21;
       (phVar2->m_quad).m128_f32[3] = fVar5 * fVar24 + fVar22;
-      hVar9.m_quad = (__m128)vsubps_avx((undefined1  [16])param_1[uVar6].m_quad,auVar16);
-      param_1[uVar6].m_quad = hVar9.m_quad;
+      hVar9.m_quad = (__m128)vsubps_avx((undefined1  [16])positions[uVar6].m_quad,auVar16);
+      positions[uVar6].m_quad = hVar9.m_quad;
     } while (uVar12 < uVar8);
   }
   if (this_00 == (hkMonitorStream *)0x0) {

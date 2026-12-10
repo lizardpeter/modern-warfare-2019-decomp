@@ -3,16 +3,16 @@
 // 1436B57B0  deserialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdachievementsengine/bdachievementstatus.cpp:12)
 
 bool __cdecl
-bdAchievementStatus::deserialize(bdStructBufferDeserializer *param_1,uint param_2,Enum *param_3)
+bdAchievementStatus::deserialize(bdStructBufferDeserializer *deserializer,uint tag,Enum *value)
 
 {
   bool bVar1;
   ushort local_res20 [4];
   
   local_res20[0] = 0;
-  bVar1 = bdStructBufferDeserializer::readUInt16(param_1,param_2,local_res20);
+  bVar1 = bdStructBufferDeserializer::readUInt16(deserializer,tag,local_res20);
   if (bVar1) {
-    *param_3 = (uint)local_res20[0];
+    *value = (uint)local_res20[0];
     if ((local_res20[0] != IN_PROGRESS) && (3 < local_res20[0] - 2)) {
       bdLogMessage(BD_LOG_ERROR,"err/","bdAchievementStatus",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdachievementsengine\\bdachievementstatus.cpp"

@@ -48,12 +48,13 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 141AF2BC0  GetConfigStringImpl  (client_sp/cl_configstrings_sp.cpp:34)
 
-char * __thiscall ClConfigStringsSP::GetConfigStringImpl(ClConfigStringsSP *this,int param_1)
+char * __thiscall
+ClConfigStringsSP::GetConfigStringImpl(ClConfigStringsSP *this,int configStringIndex)
 
 {
   char *pcVar1;
   
-  if (0x1816 < (uint)param_1) {
+  if (0x1816 < (uint)configStringIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_configstrings_sp.cpp",
                        0x23,ASSERT_TYPE_ASSERT,
@@ -61,26 +62,26 @@ char * __thiscall ClConfigStringsSP::GetConfigStringImpl(ClConfigStringsSP *this
                        "configStringIndex doesn\'t index MAX_CONFIGSTRINGS_SP\n\t%i not in [0, %i)")
     ;
   }
-  if (this->m_configstrings[param_1] == 0) {
+  if (this->m_configstrings[configStringIndex] == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_configstrings_sp.cpp",
                        0x24,ASSERT_TYPE_ASSERT,
                        "(m_configstrings[configStringIndex] != ( static_cast< scr_string_t >( 0 ) ))"
                        ,"%s\n\tGetting SP ConfigString %d which is a null value");
   }
-  pcVar1 = SL_ConvertToString(this->m_configstrings[param_1]);
+  pcVar1 = SL_ConvertToString(this->m_configstrings[configStringIndex]);
   return pcVar1;
 }
 
 
 // 141AF2D30  GetLocalizedString  (client_sp/cl_configstrings_sp.cpp:42)
 
-char * __thiscall ClConfigStringsSP::GetLocalizedString(ClConfigStringsSP *this,int param_1)
+char * __thiscall ClConfigStringsSP::GetLocalizedString(ClConfigStringsSP *this,int stringIndex)
 
 {
   char *pcVar1;
   
-  if (0x7ff < (uint)param_1) {
+  if (0x7ff < (uint)stringIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_configstrings_sp.cpp",
                        0x2b,ASSERT_TYPE_ASSERT,
@@ -91,19 +92,19 @@ char * __thiscall ClConfigStringsSP::GetLocalizedString(ClConfigStringsSP *this,
   }
                     /* WARNING: Could not recover jumptable at 0x000141af2d94. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  pcVar1 = (char *)(**(code **)(this->_padding_ + 0x50))(this,param_1 + 0xff3);
+  pcVar1 = (char *)(**(code **)(this->_padding_ + 0x50))(this,stringIndex + 0xff3);
   return pcVar1;
 }
 
 
 // 141AF2CB0  GetHintString  (client_sp/cl_configstrings_sp.cpp:49)
 
-char * __thiscall ClConfigStringsSP::GetHintString(ClConfigStringsSP *this,int param_1)
+char * __thiscall ClConfigStringsSP::GetHintString(ClConfigStringsSP *this,int stringIndex)
 
 {
   char *pcVar1;
   
-  if (0x1f < (uint)param_1) {
+  if (0x1f < (uint)stringIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_configstrings_sp.cpp",
                        0x32,ASSERT_TYPE_ASSERT,
@@ -114,19 +115,19 @@ char * __thiscall ClConfigStringsSP::GetHintString(ClConfigStringsSP *this,int p
   }
                     /* WARNING: Could not recover jumptable at 0x000141af2d11. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  pcVar1 = (char *)(**(code **)(this->_padding_ + 0x50))(this,param_1 + 0x17f3);
+  pcVar1 = (char *)(**(code **)(this->_padding_ + 0x50))(this,stringIndex + 0x17f3);
   return pcVar1;
 }
 
 
 // 141AF2DE0  GetModelString  (client_sp/cl_configstrings_sp.cpp:56)
 
-char * __thiscall ClConfigStringsSP::GetModelString(ClConfigStringsSP *this,int param_1)
+char * __thiscall ClConfigStringsSP::GetModelString(ClConfigStringsSP *this,int stringIndex)
 
 {
   char *pcVar1;
   
-  if (0x7ff < (uint)param_1) {
+  if (0x7ff < (uint)stringIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_configstrings_sp.cpp",
                        0x39,ASSERT_TYPE_ASSERT,
@@ -136,19 +137,19 @@ char * __thiscall ClConfigStringsSP::GetModelString(ClConfigStringsSP *this,int 
   }
                     /* WARNING: Could not recover jumptable at 0x000141af2e41. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  pcVar1 = (char *)(**(code **)(this->_padding_ + 0x50))(this,param_1 + 0x10);
+  pcVar1 = (char *)(**(code **)(this->_padding_ + 0x50))(this,stringIndex + 0x10);
   return pcVar1;
 }
 
 
 // 141AF2B40  GetClientTagString  (client_sp/cl_configstrings_sp.cpp:63)
 
-char * __thiscall ClConfigStringsSP::GetClientTagString(ClConfigStringsSP *this,int param_1)
+char * __thiscall ClConfigStringsSP::GetClientTagString(ClConfigStringsSP *this,int stringIndex)
 
 {
   char *pcVar1;
   
-  if (0x3f < (uint)param_1) {
+  if (0x3f < (uint)stringIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_configstrings_sp.cpp",
                        0x40,ASSERT_TYPE_ASSERT,
@@ -159,7 +160,7 @@ char * __thiscall ClConfigStringsSP::GetClientTagString(ClConfigStringsSP *this,
   }
                     /* WARNING: Could not recover jumptable at 0x000141af2ba1. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  pcVar1 = (char *)(**(code **)(this->_padding_ + 0x50))(this,param_1 + 0xf6e);
+  pcVar1 = (char *)(**(code **)(this->_padding_ + 0x50))(this,stringIndex + 0xf6e);
   return pcVar1;
 }
 
@@ -169,8 +170,7 @@ char * __thiscall ClConfigStringsSP::GetClientTagString(ClConfigStringsSP *this,
 // global scr_const 14c9b3d00 HighGlobal scr_string_t (4)
 
 uint __thiscall
-ClConfigStringsSP::FindConfigstringIndex
-          (ClConfigStringsSP *this,char *param_1,uint param_2,uint param_3)
+ClConfigStringsSP::FindConfigstringIndex(ClConfigStringsSP *this,char *name,uint start,uint max)
 
 {
   bool bVar1;
@@ -178,7 +178,7 @@ ClConfigStringsSP::FindConfigstringIndex
   uint uVar3;
   uint uVar4;
   
-  if ((param_1 != (char *)0x0) && (*param_1 != '\0')) {
+  if ((name != (char *)0x0) && (*name != '\0')) {
     bVar1 = BgDynamicLimits::IsValidGameMode();
     if (!bVar1) {
                     /* WARNING: Subroutine does not return */
@@ -186,15 +186,15 @@ ClConfigStringsSP::FindConfigstringIndex
                          ASSERT_TYPE_ASSERT,"(IsValidGameMode())",
                          "%s\n\tAccessing BgDynamicLimits during invalid game mode");
     }
-    if (param_2 < BgDynamicLimits::ms_data.m_caseSensitiveConfigStrings) {
-      sVar2 = SL_FindLowercaseString(param_1);
+    if (start < BgDynamicLimits::ms_data.m_caseSensitiveConfigStrings) {
+      sVar2 = SL_FindLowercaseString(name);
     }
     else {
-      sVar2 = SL_FindString(param_1);
+      sVar2 = SL_FindString(name);
     }
     uVar4 = 1;
-    uVar3 = param_2;
-    if (1 < param_3) {
+    uVar3 = start;
+    if (1 < max) {
       do {
         uVar3 = uVar3 + 1;
         bVar1 = BgDynamicLimits::IsValidGameMode();
@@ -204,7 +204,7 @@ ClConfigStringsSP::FindConfigstringIndex
                              ,ASSERT_TYPE_ASSERT,"(IsValidGameMode())",
                              "%s\n\tAccessing BgDynamicLimits during invalid game mode");
         }
-        if (BgDynamicLimits::ms_data.m_maxConfigStrings <= param_2) {
+        if (BgDynamicLimits::ms_data.m_maxConfigStrings <= start) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_configstrings.h",0x44,
                              ASSERT_TYPE_ASSERT,
@@ -232,7 +232,7 @@ ClConfigStringsSP::FindConfigstringIndex
           return uVar4;
         }
         uVar4 = uVar4 + 1;
-      } while (uVar4 < param_3);
+      } while (uVar4 < max);
     }
   }
   return 0;
@@ -241,31 +241,31 @@ ClConfigStringsSP::FindConfigstringIndex
 
 // 141AF2C90  GetEffectId  (client_sp/cl_configstrings_sp.cpp:99)
 
-uint __thiscall ClConfigStringsSP::GetEffectId(ClConfigStringsSP *this,char *param_1)
+uint __thiscall ClConfigStringsSP::GetEffectId(ClConfigStringsSP *this,char *string)
 
 {
   uint uVar1;
   
-  uVar1 = FindConfigstringIndex(this,param_1,0xb6e,0x400);
+  uVar1 = FindConfigstringIndex(this,string,0xb6e,0x400);
   return uVar1;
 }
 
 
 // 141AF2DC0  GetLocalizedStringIndex  (client_sp/cl_configstrings_sp.cpp:107)
 
-uint __thiscall ClConfigStringsSP::GetLocalizedStringIndex(ClConfigStringsSP *this,char *param_1)
+uint __thiscall ClConfigStringsSP::GetLocalizedStringIndex(ClConfigStringsSP *this,char *string)
 
 {
   uint uVar1;
   
-  uVar1 = FindConfigstringIndex(this,param_1,0xff3,0x800);
+  uVar1 = FindConfigstringIndex(this,string,0xff3,0x800);
   return uVar1;
 }
 
 
 // 141AF2E70  GetStickerMaterialName  (client_sp/cl_configstrings_sp.cpp:114)
 
-char * __thiscall ClConfigStringsSP::GetStickerMaterialName(ClConfigStringsSP *this,int param_1)
+char * __thiscall ClConfigStringsSP::GetStickerMaterialName(ClConfigStringsSP *this,int stringIndex)
 
 {
   return (char *)0x0;
@@ -274,7 +274,7 @@ char * __thiscall ClConfigStringsSP::GetStickerMaterialName(ClConfigStringsSP *t
 
 // 141AF2E60  GetStickerMaterialIndex  (client_sp/cl_configstrings_sp.cpp:121)
 
-uint __thiscall ClConfigStringsSP::GetStickerMaterialIndex(ClConfigStringsSP *this,char *param_1)
+uint __thiscall ClConfigStringsSP::GetStickerMaterialIndex(ClConfigStringsSP *this,char *string)
 
 {
   return 0;
@@ -296,7 +296,7 @@ bool __thiscall ClConfigStringsSP::AreConfigStringsReady(ClConfigStringsSP *this
 
 void __thiscall
 ClConfigStringsSP::ConfigStringModified
-          (ClConfigStringsSP *this,LocalClientNum_t param_1,int param_2,char *param_3)
+          (ClConfigStringsSP *this,LocalClientNum_t localClientNum,int cs,char *newString)
 
 {
   char *pcVar1;
@@ -307,8 +307,8 @@ ClConfigStringsSP::ConfigStringModified
   char *pcVar6;
   longlong lVar7;
   
-  psVar2 = this->m_configstrings + param_2;
-  if (this->m_configstrings[param_2] == 0) {
+  psVar2 = this->m_configstrings + cs;
+  if (this->m_configstrings[cs] == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_configstrings_sp.cpp",
                        0x89,ASSERT_TYPE_ASSERT,
@@ -327,11 +327,11 @@ ClConfigStringsSP::ConfigStringModified
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
   }
-  if (param_3 != (char *)0x0) {
-    pcVar6 = param_3;
+  if (newString != (char *)0x0) {
+    pcVar6 = newString;
     lVar7 = 0x7fffffff;
     while( true ) {
-      pcVar1 = pcVar6 + ((longlong)pcVar5 - (longlong)param_3);
+      pcVar1 = pcVar6 + ((longlong)pcVar5 - (longlong)newString);
       cVar3 = *pcVar6;
       pcVar6 = pcVar6 + 1;
       if (lVar7 == 0) {
@@ -344,9 +344,9 @@ ClConfigStringsSP::ConfigStringModified
       }
     }
     SL_RemoveRefToString(*psVar2);
-    sVar4 = SL_GetString_(param_3,0,0x14);
+    sVar4 = SL_GetString_(newString,0,0x14);
     *psVar2 = sVar4;
-    CG_ServerCmdSP_ConfigStringModifiedInternal(param_1,param_2);
+    CG_ServerCmdSP_ConfigStringModifiedInternal(localClientNum,cs);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -390,19 +390,20 @@ ClConfigStringsSP::ConfigStringModified
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __thiscall ClConfigStringsSP::ParseConfigStrings(ClConfigStringsSP *this,scr_string_t *param_1)
+void __thiscall
+ClConfigStringsSP::ParseConfigStrings(ClConfigStringsSP *this,scr_string_t *configstrings)
 
 {
+  scr_string_t from;
   scr_string_t sVar1;
-  scr_string_t sVar2;
-  cg_t *pcVar3;
-  bool bVar4;
-  LocalClientNum_t LVar5;
-  uint uVar6;
-  scr_string_t *psVar7;
+  cg_t *pcVar2;
+  bool bVar3;
+  LocalClientNum_t LVar4;
+  uint stringIndex;
+  scr_string_t *psVar5;
   
-  bVar4 = Com_GameMode_SupportsFeature(SINGLE_LOCAL_CLIENT);
-  if (!bVar4) {
+  bVar3 = Com_GameMode_SupportsFeature(SINGLE_LOCAL_CLIENT);
+  if (!bVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_api.h",0x76,
                        ASSERT_TYPE_ASSERT,
@@ -424,8 +425,8 @@ void __thiscall ClConfigStringsSP::ParseConfigStrings(ClConfigStringsSP *this,sc
                        "%s\n\tParsing SP Config Strings when local client is not running (?)");
   }
   if (cls.isLoadComplete != false) {
-    LVar5 = CL_GetOnlyLocalClientNum();
-    if ((uint)cg_t::ms_allocatedCount <= LVar5) {
+    LVar4 = CL_GetOnlyLocalClientNum();
+    if ((uint)cg_t::ms_allocatedCount <= LVar4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_globals.h",0x48e,
                          ASSERT_TYPE_ASSERT,
@@ -433,7 +434,7 @@ void __thiscall ClConfigStringsSP::ParseConfigStrings(ClConfigStringsSP *this,sc
                          "localClientNum doesn\'t index cg_t::ms_allocatedCount\n\t%i not in [0, %i)"
                         );
     }
-    if (cg_t::ms_cgArray[(int)LVar5] == (cg_t *)0x0) {
+    if (cg_t::ms_cgArray[(int)LVar4] == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_globals.h",0x48f,
                          ASSERT_TYPE_ASSERT,"(cg_t::ms_cgArray[localClientNum])",
@@ -448,34 +449,34 @@ void __thiscall ClConfigStringsSP::ParseConfigStrings(ClConfigStringsSP *this,sc
                          "%s\n\tTrying to access client globals for localClientNum %d but the client global type is not known\n"
                         );
     }
-    pcVar3 = cg_t::ms_cgArray[(int)LVar5];
-    pcVar3->time = com_time;
-    pcVar3->oldTime = com_time;
+    pcVar2 = cg_t::ms_cgArray[(int)LVar4];
+    pcVar2->time = com_time;
+    pcVar2->oldTime = com_time;
     CL_MainSP_SetAnimFrametime(0);
   }
-  bVar4 = NetConstStrings_AreStringsLoaded();
-  if (!bVar4) {
+  bVar3 = NetConstStrings_AreStringsLoaded();
+  if (!bVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_configstrings_sp.cpp",
                        0xaa,ASSERT_TYPE_ASSERT,"(NetConstStrings_AreStringsLoaded())",
                        "%s\n\tThe server should have already initialized the map if we\'re on a listen server"
                       );
   }
-  uVar6 = 0;
-  psVar7 = param_1;
+  stringIndex = 0;
+  psVar5 = configstrings;
   do {
-    sVar1 = *psVar7;
-    if (sVar1 == 0) {
+    from = *psVar5;
+    if (from == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_configstrings_sp.cpp",
                          0xaf,ASSERT_TYPE_ASSERT,
                          "(newScrStr != ( static_cast< scr_string_t >( 0 ) ))",
                          "%s\n\tSetting a null string while the game client is active! Index %d");
     }
-    sVar2 = *(scr_string_t *)((longlong)this + (8 - (longlong)param_1) + (longlong)psVar7);
-    if (sVar2 == 0) {
-      bVar4 = Com_GameMode_SupportsFeature(SINGLE_LOCAL_CLIENT);
-      if (!bVar4) {
+    sVar1 = *(scr_string_t *)((longlong)this + (8 - (longlong)configstrings) + (longlong)psVar5);
+    if (sVar1 == 0) {
+      bVar3 = Com_GameMode_SupportsFeature(SINGLE_LOCAL_CLIENT);
+      if (!bVar3) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_api.h",0x76,
                            ASSERT_TYPE_ASSERT,
@@ -499,10 +500,10 @@ void __thiscall ClConfigStringsSP::ParseConfigStrings(ClConfigStringsSP *this,sc
                           );
       }
 LAB_141af31cf:
-      Scr_SetString(this->m_configstrings + (int)uVar6,sVar1);
+      Scr_SetString(this->m_configstrings + (int)stringIndex,from);
       if (cls.isLoadComplete != false) {
-        bVar4 = Com_GameMode_SupportsFeature(SINGLE_LOCAL_CLIENT);
-        if (!bVar4) {
+        bVar3 = Com_GameMode_SupportsFeature(SINGLE_LOCAL_CLIENT);
+        if (!bVar3) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_api.h",0x76,
                              ASSERT_TYPE_ASSERT,
@@ -516,13 +517,13 @@ LAB_141af31cf:
                              "%s\n\tShould not use this function when more than one local clients are possible."
                             );
         }
-        CG_ServerCmdSP_ConfigStringModifiedInternal(LOCAL_CLIENT_0,uVar6);
+        CG_ServerCmdSP_ConfigStringModifiedInternal(LOCAL_CLIENT_0,stringIndex);
       }
     }
-    else if (sVar1 != sVar2) goto LAB_141af31cf;
-    uVar6 = uVar6 + 1;
-    psVar7 = psVar7 + 1;
-    if (0x1816 < uVar6) {
+    else if (from != sVar1) goto LAB_141af31cf;
+    stringIndex = stringIndex + 1;
+    psVar5 = psVar5 + 1;
+    if (0x1816 < stringIndex) {
       this->m_configstringsReady = true;
       return;
     }

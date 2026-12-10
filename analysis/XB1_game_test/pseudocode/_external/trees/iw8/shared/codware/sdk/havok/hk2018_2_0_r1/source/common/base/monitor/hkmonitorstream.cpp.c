@@ -4,8 +4,8 @@
 
 Entry * __thiscall
 hkHashBase<hkHashMapDetail::MapTuple<unsigned___int64,char_const_*>_>::_findEntry
-          (hkHashBase<hkHashMapDetail::MapTuple<unsigned___int64,char_const_*>_> *this,
-          ulong64 *param_1)
+          (hkHashBase<hkHashMapDetail::MapTuple<unsigned___int64,char_const_*>_> *this,ulong64 *item
+          )
 
 {
   ulong64 uVar1;
@@ -15,7 +15,7 @@ hkHashBase<hkHashMapDetail::MapTuple<unsigned___int64,char_const_*>_>::_findEntr
   uint uVar5;
   uint uVar6;
   
-  uVar1 = *param_1;
+  uVar1 = *item;
   uVar6 = (int)uVar1 * -0x61c8864f;
   iVar3 = (int)(uVar1 >> 0x20);
   uVar5 = iVar3 * -0x61c8864f;
@@ -44,7 +44,7 @@ hkHashBase<hkHashMapDetail::MapTuple<unsigned___int64,char_const_*>_>::_findEntr
 Entry * __thiscall
 hkHashBase<hkHashMapDetail::MapTuple<unsigned___int64,hkReflect::Type_const_*>_>::_findEntry
           (hkHashBase<hkHashMapDetail::MapTuple<unsigned___int64,hkReflect::Type_const_*>_> *this,
-          ulong64 *param_1)
+          ulong64 *item)
 
 {
   ulong64 uVar1;
@@ -54,7 +54,7 @@ hkHashBase<hkHashMapDetail::MapTuple<unsigned___int64,hkReflect::Type_const_*>_>
   uint uVar5;
   uint uVar6;
   
-  uVar1 = *param_1;
+  uVar1 = *item;
   uVar6 = (int)uVar1 * -0x61c8864f;
   iVar3 = (int)(uVar1 >> 0x20);
   uVar5 = iVar3 * -0x61c8864f;
@@ -124,13 +124,12 @@ void __cdecl _dynamic_initializer_for__hkMonitorStream__m_lockCount__(void)
 
 void __cdecl
 hkMonitorStream::setCallbacks
-          (_func___cdecl_void_char_ptr_void_ptr *param_1,_func___cdecl_void_void_ptr *param_2,
-          void *param_3)
+          (_func___cdecl_void_char_ptr_void_ptr *b,_func___cdecl_void_void_ptr *e,void *ctx)
 
 {
-  s_monitorStreamCallbackBegin = param_1;
-  s_monitorStreamCallbackEnd = param_2;
-  s_monitorStreamCallbackContext = param_3;
+  s_monitorStreamCallbackBegin = b;
+  s_monitorStreamCallbackEnd = e;
+  s_monitorStreamCallbackContext = ctx;
   return;
 }
 
@@ -139,7 +138,7 @@ hkMonitorStream::setCallbacks
 // global s_monitorStreamCallbackBegin 1564ac358 HighGlobal _func___cdecl_void_char_ptr_void_ptr * (8)
 // global s_monitorStreamCallbackContext 1564ac368 HighGlobal void * (8)
 
-void __thiscall hkMonitorStream::timerBegin(hkMonitorStream *this,char *param_1)
+void __thiscall hkMonitorStream::timerBegin(hkMonitorStream *this,char *cmdAndName)
 
 {
   char *pcVar1;
@@ -147,12 +146,12 @@ void __thiscall hkMonitorStream::timerBegin(hkMonitorStream *this,char *param_1)
   char *pcVar3;
   
   if (s_monitorStreamCallbackBegin != (_func___cdecl_void_char_ptr_void_ptr *)0x0) {
-    (*s_monitorStreamCallbackBegin)(param_1 + 2,s_monitorStreamCallbackContext);
+    (*s_monitorStreamCallbackBegin)(cmdAndName + 2,s_monitorStreamCallbackContext);
   }
   pcVar1 = this->m_end;
   pcVar3 = (char *)((ulonglong)(pcVar1 + 0x17) & 0xfffffffffffffff8);
   if ((pcVar3 <= this->m_capacity) && (this->m_end = pcVar3, pcVar1 != (char *)0x0)) {
-    *(char **)pcVar1 = param_1;
+    *(char **)pcVar1 = cmdAndName;
     uVar2 = rdtsc();
     *(ulonglong *)(pcVar1 + 8) =
          CONCAT44((int)((ulonglong)pcVar3 >> 0x20),(int)uVar2) | uVar2 & 0xffffffff00000000;
@@ -165,7 +164,7 @@ void __thiscall hkMonitorStream::timerBegin(hkMonitorStream *this,char *param_1)
 // global s_monitorStreamCallbackEnd 1564ac360 HighGlobal _func___cdecl_void_void_ptr * (8)
 // global s_monitorStreamCallbackContext 1564ac368 HighGlobal void * (8)
 
-void __thiscall hkMonitorStream::timerEnd(hkMonitorStream *this,char *param_1)
+void __thiscall hkMonitorStream::timerEnd(hkMonitorStream *this,char *cmdAndName)
 
 {
   char *pcVar1;
@@ -175,7 +174,7 @@ void __thiscall hkMonitorStream::timerEnd(hkMonitorStream *this,char *param_1)
   pcVar1 = this->m_end;
   pcVar3 = (char *)((ulonglong)(pcVar1 + 0x17) & 0xfffffffffffffff8);
   if ((pcVar3 <= this->m_capacity) && (this->m_end = pcVar3, pcVar1 != (char *)0x0)) {
-    *(char **)pcVar1 = param_1;
+    *(char **)pcVar1 = cmdAndName;
     uVar2 = rdtsc();
     *(ulonglong *)(pcVar1 + 8) =
          CONCAT44((int)((ulonglong)pcVar3 >> 0x20),(int)uVar2) | uVar2 & 0xffffffff00000000;
@@ -195,7 +194,7 @@ void __thiscall hkMonitorStream::timerEnd(hkMonitorStream *this,char *param_1)
 // global s_monitorStreamCallbackContext 1564ac368 HighGlobal void * (8)
 
 void __thiscall
-hkMonitorStream::timerBeginObjectName(hkMonitorStream *this,char *param_1,char *param_2)
+hkMonitorStream::timerBeginObjectName(hkMonitorStream *this,char *name,char *cmdAndName)
 
 {
   TimerCommand *this_00;
@@ -203,17 +202,17 @@ hkMonitorStream::timerBeginObjectName(hkMonitorStream *this,char *param_1,char *
   char *pcVar2;
   
   if (s_monitorStreamCallbackBegin != (_func___cdecl_void_char_ptr_void_ptr *)0x0) {
-    (*s_monitorStreamCallbackBegin)(param_1,s_monitorStreamCallbackContext);
+    (*s_monitorStreamCallbackBegin)(name,s_monitorStreamCallbackContext);
   }
-  iVar1 = hkString::strLen(param_1);
+  iVar1 = hkString::strLen(name);
   this_00 = (TimerCommand *)this->m_end;
   iVar1 = iVar1 + 1;
   pcVar2 = (char *)((longlong)&this_00[1].m_time0 + (longlong)iVar1 + 7 & 0xfffffffffffffff8);
   if ((pcVar2 <= this->m_capacity) && (this->m_end = pcVar2, this_00 != (TimerCommand *)0x0)) {
-    this_00->_padding_ = (longlong)param_2;
+    this_00->_padding_ = (longlong)cmdAndName;
     *(short *)&this_00[1]._padding_ = (short)iVar1;
     TimerCommand::setTime(this_00);
-    hkMemUtil::memCpy(&this_00[1].m_time0,param_1,(longlong)iVar1);
+    hkMemUtil::memCpy(&this_00[1].m_time0,name,(longlong)iVar1);
   }
   return;
 }
@@ -223,23 +222,24 @@ hkMonitorStream::timerBeginObjectName(hkMonitorStream *this,char *param_1,char *
 // global s_monitorStreamCallbackBegin 1564ac358 HighGlobal _func___cdecl_void_char_ptr_void_ptr * (8)
 // global s_monitorStreamCallbackContext 1564ac368 HighGlobal void * (8)
 
-void __thiscall hkMonitorStream::timerBeginList(hkMonitorStream *this,char *param_1,char *param_2)
+void __thiscall
+hkMonitorStream::timerBeginList(hkMonitorStream *this,char *cmdAndName1,char *cmdAndName2)
 
 {
   TimerCommand *this_00;
   char *pcVar1;
   
   if (s_monitorStreamCallbackBegin != (_func___cdecl_void_char_ptr_void_ptr *)0x0) {
-    (*s_monitorStreamCallbackBegin)(param_1 + 2,s_monitorStreamCallbackContext);
+    (*s_monitorStreamCallbackBegin)(cmdAndName1 + 2,s_monitorStreamCallbackContext);
     if (s_monitorStreamCallbackBegin != (_func___cdecl_void_char_ptr_void_ptr *)0x0) {
-      (*s_monitorStreamCallbackBegin)(param_2 + 2,s_monitorStreamCallbackContext);
+      (*s_monitorStreamCallbackBegin)(cmdAndName2 + 2,s_monitorStreamCallbackContext);
     }
   }
   this_00 = (TimerCommand *)this->m_end;
   pcVar1 = (char *)((ulonglong)((longlong)&this_00[1].m_time0 + 7U) & 0xfffffffffffffff8);
   if ((pcVar1 <= this->m_capacity) && (this->m_end = pcVar1, this_00 != (TimerCommand *)0x0)) {
-    this_00->_padding_ = (longlong)param_1;
-    this_00[1]._padding_ = (longlong)param_2;
+    this_00->_padding_ = (longlong)cmdAndName1;
+    this_00[1]._padding_ = (longlong)cmdAndName2;
     TimerCommand::setTime(this_00);
   }
   return;
@@ -251,7 +251,7 @@ void __thiscall hkMonitorStream::timerBeginList(hkMonitorStream *this,char *para
 // global s_monitorStreamCallbackContext 1564ac368 HighGlobal void * (8)
 // global s_monitorStreamCallbackBegin 1564ac358 HighGlobal _func___cdecl_void_char_ptr_void_ptr * (8)
 
-void __thiscall hkMonitorStream::timerSplitList(hkMonitorStream *this,char *param_1)
+void __thiscall hkMonitorStream::timerSplitList(hkMonitorStream *this,char *cmdAndName)
 
 {
   TimerCommand *this_00;
@@ -260,7 +260,7 @@ void __thiscall hkMonitorStream::timerSplitList(hkMonitorStream *this,char *para
   this_00 = (TimerCommand *)this->m_end;
   pcVar1 = (char *)((ulonglong)((longlong)&this_00[1]._padding_ + 7U) & 0xfffffffffffffff8);
   if ((pcVar1 <= this->m_capacity) && (this->m_end = pcVar1, this_00 != (TimerCommand *)0x0)) {
-    this_00->_padding_ = (longlong)param_1;
+    this_00->_padding_ = (longlong)cmdAndName;
     TimerCommand::setTime(this_00);
   }
   if (s_monitorStreamCallbackEnd != (_func___cdecl_void_void_ptr *)0x0) {
@@ -269,7 +269,7 @@ void __thiscall hkMonitorStream::timerSplitList(hkMonitorStream *this,char *para
   if (s_monitorStreamCallbackBegin != (_func___cdecl_void_char_ptr_void_ptr *)0x0) {
                     /* WARNING: Could not recover jumptable at 0x000142af3eb0. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    (*s_monitorStreamCallbackBegin)(param_1 + 2,s_monitorStreamCallbackContext);
+    (*s_monitorStreamCallbackBegin)(cmdAndName + 2,s_monitorStreamCallbackContext);
     return;
   }
   return;
@@ -280,7 +280,7 @@ void __thiscall hkMonitorStream::timerSplitList(hkMonitorStream *this,char *para
 // global s_monitorStreamCallbackEnd 1564ac360 HighGlobal _func___cdecl_void_void_ptr * (8)
 // global s_monitorStreamCallbackContext 1564ac368 HighGlobal void * (8)
 
-void __thiscall hkMonitorStream::timerEndList(hkMonitorStream *this,char *param_1)
+void __thiscall hkMonitorStream::timerEndList(hkMonitorStream *this,char *cmdAndName)
 
 {
   TimerCommand *this_00;
@@ -289,7 +289,7 @@ void __thiscall hkMonitorStream::timerEndList(hkMonitorStream *this,char *param_
   this_00 = (TimerCommand *)this->m_end;
   pcVar1 = (char *)((ulonglong)((longlong)&this_00[1]._padding_ + 7U) & 0xfffffffffffffff8);
   if ((pcVar1 <= this->m_capacity) && (this->m_end = pcVar1, this_00 != (TimerCommand *)0x0)) {
-    this_00->_padding_ = (longlong)param_1;
+    this_00->_padding_ = (longlong)cmdAndName;
     TimerCommand::setTime(this_00);
   }
   if (s_monitorStreamCallbackEnd != (_func___cdecl_void_void_ptr *)0x0) {
@@ -309,21 +309,22 @@ void __thiscall hkMonitorStream::timerEndList(hkMonitorStream *this,char *param_
 // global s_monitorStreamCallbackBegin 1564ac358 HighGlobal _func___cdecl_void_char_ptr_void_ptr * (8)
 // global s_monitorStreamCallbackContext 1564ac368 HighGlobal void * (8)
 
-void __thiscall hkMonitorStream::drawCallBegin(hkMonitorStream *this,char *param_1,ulong64 param_2)
+void __thiscall
+hkMonitorStream::drawCallBegin(hkMonitorStream *this,char *cmdAndName,ulong64 gpuHandle)
 
 {
   TimerCommand *this_00;
   char *pcVar1;
   
   if (s_monitorStreamCallbackBegin != (_func___cdecl_void_char_ptr_void_ptr *)0x0) {
-    (*s_monitorStreamCallbackBegin)(param_1 + 2,s_monitorStreamCallbackContext);
+    (*s_monitorStreamCallbackBegin)(cmdAndName + 2,s_monitorStreamCallbackContext);
   }
   this_00 = (TimerCommand *)this->m_end;
   pcVar1 = (char *)((ulonglong)((longlong)&this_00[1].m_time0 + 7U) & 0xfffffffffffffff8);
   if ((pcVar1 <= this->m_capacity) && (this->m_end = pcVar1, this_00 != (TimerCommand *)0x0)) {
-    this_00->_padding_ = (longlong)param_1;
+    this_00->_padding_ = (longlong)cmdAndName;
     TimerCommand::setTime(this_00);
-    this_00[1]._padding_ = param_2;
+    this_00[1]._padding_ = gpuHandle;
   }
   return;
 }
@@ -333,7 +334,8 @@ void __thiscall hkMonitorStream::drawCallBegin(hkMonitorStream *this,char *param
 // global s_monitorStreamCallbackEnd 1564ac360 HighGlobal _func___cdecl_void_void_ptr * (8)
 // global s_monitorStreamCallbackContext 1564ac368 HighGlobal void * (8)
 
-void __thiscall hkMonitorStream::drawCallEnd(hkMonitorStream *this,char *param_1,ulong64 param_2)
+void __thiscall
+hkMonitorStream::drawCallEnd(hkMonitorStream *this,char *cmdAndName,ulong64 gpuHandle)
 
 {
   TimerCommand *this_00;
@@ -342,9 +344,9 @@ void __thiscall hkMonitorStream::drawCallEnd(hkMonitorStream *this,char *param_1
   this_00 = (TimerCommand *)this->m_end;
   pcVar1 = (char *)((ulonglong)((longlong)&this_00[1].m_time0 + 7U) & 0xfffffffffffffff8);
   if ((pcVar1 <= this->m_capacity) && (this->m_end = pcVar1, this_00 != (TimerCommand *)0x0)) {
-    this_00->_padding_ = (longlong)param_1;
+    this_00->_padding_ = (longlong)cmdAndName;
     TimerCommand::setTime(this_00);
-    this_00[1]._padding_ = param_2;
+    this_00[1]._padding_ = gpuHandle;
   }
   if (s_monitorStreamCallbackEnd != (_func___cdecl_void_void_ptr *)0x0) {
     (*s_monitorStreamCallbackEnd)(s_monitorStreamCallbackContext);
@@ -355,7 +357,7 @@ void __thiscall hkMonitorStream::drawCallEnd(hkMonitorStream *this,char *param_1
 
 // 142AF27B0  addFrameId  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/monitor/hkmonitorstream.cpp:290)
 
-void __thiscall hkMonitorStream::addFrameId(hkMonitorStream *this,char *param_1)
+void __thiscall hkMonitorStream::addFrameId(hkMonitorStream *this,char *cmdAndName)
 
 {
   char *pcVar1;
@@ -364,7 +366,7 @@ void __thiscall hkMonitorStream::addFrameId(hkMonitorStream *this,char *param_1)
   if (((char *)((ulonglong)(pcVar1 + 0x17) & 0xfffffffffffffff8) <= this->m_capacity) &&
      (this->m_end = (char *)((ulonglong)(pcVar1 + 0x17) & 0xfffffffffffffff8), pcVar1 != (char *)0x0
      )) {
-    *(char **)pcVar1 = param_1;
+    *(char **)pcVar1 = cmdAndName;
     *(uint *)(pcVar1 + 8) = this->m_frameId;
   }
   return;
@@ -373,7 +375,7 @@ void __thiscall hkMonitorStream::addFrameId(hkMonitorStream *this,char *param_1)
 
 // 142AF2870  addValue  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/monitor/hkmonitorstream.cpp:299)
 
-void __thiscall hkMonitorStream::addValue(hkMonitorStream *this,char *param_1,float param_2)
+void __thiscall hkMonitorStream::addValue(hkMonitorStream *this,char *cmdAndName,float value)
 
 {
   char *pcVar1;
@@ -382,8 +384,8 @@ void __thiscall hkMonitorStream::addValue(hkMonitorStream *this,char *param_1,fl
   if (((char *)((ulonglong)(pcVar1 + 0x17) & 0xfffffffffffffff8) <= this->m_capacity) &&
      (this->m_end = (char *)((ulonglong)(pcVar1 + 0x17) & 0xfffffffffffffff8), pcVar1 != (char *)0x0
      )) {
-    *(float *)(pcVar1 + 8) = param_2;
-    *(char **)pcVar1 = param_1;
+    *(float *)(pcVar1 + 8) = value;
+    *(char **)pcVar1 = cmdAndName;
   }
   return;
 }
@@ -391,7 +393,8 @@ void __thiscall hkMonitorStream::addValue(hkMonitorStream *this,char *param_1,fl
 
 // 142AF27E0  addGpuHandle  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/monitor/hkmonitorstream.cpp:308)
 
-void __thiscall hkMonitorStream::addGpuHandle(hkMonitorStream *this,char *param_1,ulong64 param_2)
+void __thiscall
+hkMonitorStream::addGpuHandle(hkMonitorStream *this,char *cmdAndName,ulong64 gpuHandle)
 
 {
   char *pcVar1;
@@ -400,8 +403,8 @@ void __thiscall hkMonitorStream::addGpuHandle(hkMonitorStream *this,char *param_
   if (((char *)((ulonglong)(pcVar1 + 0x17) & 0xfffffffffffffff8) <= this->m_capacity) &&
      (this->m_end = (char *)((ulonglong)(pcVar1 + 0x17) & 0xfffffffffffffff8), pcVar1 != (char *)0x0
      )) {
-    *(char **)pcVar1 = param_1;
-    *(ulong64 *)(pcVar1 + 8) = param_2;
+    *(char **)pcVar1 = cmdAndName;
+    *(ulong64 *)(pcVar1 + 8) = gpuHandle;
   }
   return;
 }
@@ -411,19 +414,19 @@ void __thiscall hkMonitorStream::addGpuHandle(hkMonitorStream *this,char *param_
 // global s_monitorStreamCallbackBegin 1564ac358 HighGlobal _func___cdecl_void_char_ptr_void_ptr * (8)
 // global s_monitorStreamCallbackContext 1564ac368 HighGlobal void * (8)
 
-void __thiscall hkMonitorStream::multiTimerBegin(hkMonitorStream *this,char *param_1)
+void __thiscall hkMonitorStream::multiTimerBegin(hkMonitorStream *this,char *cmdAndName)
 
 {
   char *pcVar1;
   
   if (s_monitorStreamCallbackBegin != (_func___cdecl_void_char_ptr_void_ptr *)0x0) {
-    (*s_monitorStreamCallbackBegin)(param_1 + 2,s_monitorStreamCallbackContext);
+    (*s_monitorStreamCallbackBegin)(cmdAndName + 2,s_monitorStreamCallbackContext);
   }
   pcVar1 = this->m_end;
   if (((char *)((ulonglong)(pcVar1 + 0xf) & 0xfffffffffffffff8) <= this->m_capacity) &&
      (this->m_end = (char *)((ulonglong)(pcVar1 + 0xf) & 0xfffffffffffffff8), pcVar1 != (char *)0x0)
      ) {
-    *(char **)pcVar1 = param_1;
+    *(char **)pcVar1 = cmdAndName;
   }
   return;
 }
@@ -434,7 +437,7 @@ void __thiscall hkMonitorStream::multiTimerBegin(hkMonitorStream *this,char *par
 // global s_monitorStreamCallbackContext 1564ac368 HighGlobal void * (8)
 
 void __thiscall
-hkMonitorStream::multiTimerEnd(hkMonitorStream *this,char *param_1,MultiTimerCommand *param_2)
+hkMonitorStream::multiTimerEnd(hkMonitorStream *this,char *cmdAndName,MultiTimerCommand *mtc)
 
 {
   longlong *plVar1;
@@ -444,11 +447,11 @@ hkMonitorStream::multiTimerEnd(hkMonitorStream *this,char *param_1,MultiTimerCom
   plVar1 = (longlong *)this->m_end;
   pcVar3 = (char *)((ulonglong)((longlong)plVar1 + 0x1fU) & 0xfffffffffffffff8);
   if ((pcVar3 <= this->m_capacity) && (this->m_end = pcVar3, plVar1 != (longlong *)0x0)) {
-    uVar2 = (param_2->m_timerCommand).m_time0;
-    *plVar1 = (param_2->m_timerCommand)._padding_;
+    uVar2 = (mtc->m_timerCommand).m_time0;
+    *plVar1 = (mtc->m_timerCommand)._padding_;
     plVar1[1] = uVar2;
-    plVar1[2] = *(longlong *)&param_2->m_callCount;
-    *plVar1 = (longlong)param_1;
+    plVar1[2] = *(longlong *)&mtc->m_callCount;
+    *plVar1 = (longlong)cmdAndName;
   }
   if (s_monitorStreamCallbackEnd != (_func___cdecl_void_void_ptr *)0x0) {
                     /* WARNING: Could not recover jumptable at 0x000142af2d55. Too many branches */
@@ -462,8 +465,7 @@ hkMonitorStream::multiTimerEnd(hkMonitorStream *this,char *param_1,MultiTimerCom
 
 // 142AF2BE0  monitorMemory  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/monitor/hkmonitorstream.cpp:337)
 
-void __thiscall
-hkMonitorStream::monitorMemory(hkMonitorStream *this,char *param_1,void *param_2,int param_3)
+void __thiscall hkMonitorStream::monitorMemory(hkMonitorStream *this,char *tag,void *addr,int size)
 
 {
   char *pcVar1;
@@ -472,9 +474,9 @@ hkMonitorStream::monitorMemory(hkMonitorStream *this,char *param_1,void *param_2
   if (((char *)((ulonglong)(pcVar1 + 0x1f) & 0xfffffffffffffff8) <= this->m_capacity) &&
      (this->m_end = (char *)((ulonglong)(pcVar1 + 0x1f) & 0xfffffffffffffff8), pcVar1 != (char *)0x0
      )) {
-    *(char **)pcVar1 = param_1;
-    *(void **)(pcVar1 + 8) = param_2;
-    *(int *)(pcVar1 + 0x10) = param_3;
+    *(char **)pcVar1 = tag;
+    *(void **)(pcVar1 + 8) = addr;
+    *(int *)(pcVar1 + 0x10) = size;
   }
   return;
 }
@@ -484,8 +486,8 @@ hkMonitorStream::monitorMemory(hkMonitorStream *this,char *param_1,void *param_2
 
 void __thiscall
 hkMonitorStream::monitorAddStruct
-          (hkMonitorStream *this,char *param_1,void **param_2,Type *param_3,ulong64 param_4,
-          ulong64 param_5)
+          (hkMonitorStream *this,char *cmdAndName,void **structPointer,Type *type,ulong64 size,
+          ulong64 align)
 
 {
   char *pcVar1;
@@ -494,12 +496,12 @@ hkMonitorStream::monitorAddStruct
   
   pcVar1 = this->m_end;
   if (pcVar1 != (char *)0x0) {
-    pvVar3 = (void *)((ulonglong)(pcVar1 + param_5 + 0xf) & ~(param_5 - 1));
-    pcVar2 = (char *)((longlong)pvVar3 + param_4 + 7 & 0xfffffffffffffff8);
+    pvVar3 = (void *)((ulonglong)(pcVar1 + align + 0xf) & ~(align - 1));
+    pcVar2 = (char *)((longlong)pvVar3 + size + 7 & 0xfffffffffffffff8);
     if ((pcVar2 <= this->m_capacity) && (this->m_end = pcVar2, pcVar1 != (char *)0x0)) {
-      *(char **)pcVar1 = param_1;
-      *(Type **)(pcVar1 + 8) = param_3;
-      *param_2 = pvVar3;
+      *(char **)pcVar1 = cmdAndName;
+      *(Type **)(pcVar1 + 8) = type;
+      *structPointer = pvVar3;
     }
   }
   return;
@@ -508,7 +510,7 @@ hkMonitorStream::monitorAddStruct
 
 // 142AF2C40  monitorPushDir  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/monitor/hkmonitorstream.cpp:365)
 
-void __thiscall hkMonitorStream::monitorPushDir(hkMonitorStream *this,char *param_1)
+void __thiscall hkMonitorStream::monitorPushDir(hkMonitorStream *this,char *tagAndName)
 
 {
   char *pcVar1;
@@ -517,7 +519,7 @@ void __thiscall hkMonitorStream::monitorPushDir(hkMonitorStream *this,char *para
   if (((char *)((ulonglong)(pcVar1 + 0xf) & 0xfffffffffffffff8) <= this->m_capacity) &&
      (this->m_end = (char *)((ulonglong)(pcVar1 + 0xf) & 0xfffffffffffffff8), pcVar1 != (char *)0x0)
      ) {
-    *(char **)pcVar1 = param_1;
+    *(char **)pcVar1 = tagAndName;
   }
   return;
 }
@@ -542,7 +544,7 @@ void __thiscall hkMonitorStream::monitorPopDir(hkMonitorStream *this)
 
 // 142AF2C70  monitorSetPause  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/monitor/hkmonitorstream.cpp:381)
 
-void __thiscall hkMonitorStream::monitorSetPause(hkMonitorStream *this,char *param_1)
+void __thiscall hkMonitorStream::monitorSetPause(hkMonitorStream *this,char *cmdAndName)
 
 {
   TimerCommand *this_00;
@@ -551,7 +553,7 @@ void __thiscall hkMonitorStream::monitorSetPause(hkMonitorStream *this,char *par
   this_00 = (TimerCommand *)this->m_end;
   pcVar1 = (char *)((ulonglong)((longlong)&this_00[1]._padding_ + 7U) & 0xfffffffffffffff8);
   if ((pcVar1 <= this->m_capacity) && (this->m_end = pcVar1, this_00 != (TimerCommand *)0x0)) {
-    this_00->_padding_ = (longlong)param_1;
+    this_00->_padding_ = (longlong)cmdAndName;
     TimerCommand::setTime(this_00);
     return;
   }
@@ -580,7 +582,7 @@ hkMonitorStream::CommandStreamConfig::CommandStreamConfig(CommandStreamConfig *t
 
 void * __thiscall
 hkMonitorStream::AddStructCommand::read
-          (AddStructCommand *this,char **param_1,CommandStreamConfig *param_2)
+          (AddStructCommand *this,char **stream,CommandStreamConfig *streamConfig)
 
 {
   hkHashBase<hkHashMapDetail::MapTuple<unsigned___int64,hkReflect::Type_const_*>_> *this_00;
@@ -592,13 +594,13 @@ hkMonitorStream::AddStructCommand::read
   Type *pTVar5;
   Type *local_res8;
   
-  pcVar3 = readCommandString(param_1,param_2);
+  pcVar3 = readCommandString(stream,streamConfig);
   this->_padding_ = (longlong)pcVar3;
-  this_01 = readCommandPointer(param_1,param_2);
+  this_01 = readCommandPointer(stream,streamConfig);
   this->m_type = this_01;
   pTVar5 = (Type *)0x0;
   this_00 = (hkHashBase<hkHashMapDetail::MapTuple<unsigned___int64,hkReflect::Type_const_*>_> *)
-            param_2->m_typeMap;
+            streamConfig->m_typeMap;
   if (this_00 !=
       (hkHashBase<hkHashMapDetail::MapTuple<unsigned___int64,hkReflect::Type_const_*>_> *)0x0) {
     local_res8 = this_01;
@@ -612,13 +614,13 @@ hkMonitorStream::AddStructCommand::read
   }
   if (this_01 != (Type *)0x0) {
     iVar1 = hkReflect::Type::getAlignOf(this_01);
-    pcVar3 = *param_1;
+    pcVar3 = *stream;
     iVar2 = hkReflect::Type::getAlignOf(this->m_type);
     pTVar5 = (Type *)((longlong)(int)~(iVar2 - 1U) & (ulonglong)(pcVar3 + (iVar1 + -1)));
     iVar1 = hkReflect::Type::getSizeOf(this->m_type);
-    *param_1 = (char *)((longlong)&pTVar5->m_optional + (longlong)iVar1);
+    *stream = (char *)((longlong)&pTVar5->m_optional + (longlong)iVar1);
   }
-  padCommand(param_1,param_2);
+  padCommand(stream,streamConfig);
   return pTVar5;
 }
 
@@ -627,7 +629,7 @@ hkMonitorStream::AddStructCommand::read
 
 char * __thiscall
 hkMonitorStream::TimerBeginObjectNameCommand::read
-          (TimerBeginObjectNameCommand *this,char **param_1,CommandStreamConfig *param_2)
+          (TimerBeginObjectNameCommand *this,char **stream,CommandStreamConfig *streamConfig)
 
 {
   uint uVar1;
@@ -635,32 +637,32 @@ hkMonitorStream::TimerBeginObjectNameCommand::read
   char *pcVar3;
   ulong64 uVar4;
   
-  uVar1 = param_2->m_protocolVersion;
-  pcVar3 = readCommandString(param_1,param_2);
+  uVar1 = streamConfig->m_protocolVersion;
+  pcVar3 = readCommandString(stream,streamConfig);
   this->_padding_ = (longlong)pcVar3;
   if (uVar1 < 0x3afc) {
-    uVar4 = readCommandTimer(param_1,param_2);
+    uVar4 = readCommandTimer(stream,streamConfig);
     this->_padding_ = uVar4;
-    readCommandTimer(param_1,param_2);
+    readCommandTimer(stream,streamConfig);
     this->m_objectNameSize = 0;
-    pcVar3 = readCommandString(param_1,param_2);
+    pcVar3 = readCommandString(stream,streamConfig);
   }
   else {
-    if ((param_2->m_timersAre64Bit != false) && (param_2->m_pointersAre64Bit == false)) {
-      *param_1 = *param_1 + 4;
+    if ((streamConfig->m_timersAre64Bit != false) && (streamConfig->m_pointersAre64Bit == false)) {
+      *stream = *stream + 4;
     }
-    uVar4 = readCommandTimer(param_1,param_2);
+    uVar4 = readCommandTimer(stream,streamConfig);
     this->_padding_ = uVar4;
-    if (param_2->m_twoTimers != false) {
-      readCommandTimer(param_1,param_2);
+    if (streamConfig->m_twoTimers != false) {
+      readCommandTimer(stream,streamConfig);
     }
-    uVar2 = readCommandUInt16(param_1,param_2);
+    uVar2 = readCommandUInt16(stream,streamConfig);
     this->m_objectNameSize = uVar2;
-    padCommand(param_1,param_2);
-    pcVar3 = *param_1;
-    *param_1 = pcVar3 + this->m_objectNameSize;
+    padCommand(stream,streamConfig);
+    pcVar3 = *stream;
+    *stream = pcVar3 + this->m_objectNameSize;
   }
-  padCommand(param_1,param_2);
+  padCommand(stream,streamConfig);
   return pcVar3;
 }
 
@@ -673,17 +675,17 @@ void __thiscall hkMonitorStream::~hkMonitorStream(hkMonitorStream *this)
 
 {
   int iVar1;
-  char *pcVar2;
-  hkMemoryRouter *phVar3;
+  char *p;
+  hkMemoryRouter *phVar2;
   
-  pcVar2 = this->m_start;
-  if ((pcVar2 != (char *)0x0) && ((this->m_isBufferAllocatedOnTheHeap).m_bool != '\0')) {
+  p = this->m_start;
+  if ((p != (char *)0x0) && ((this->m_isBufferAllocatedOnTheHeap).m_bool != '\0')) {
     iVar1 = *(int *)&this->m_capacity;
-    phVar3 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-    if (phVar3 == (hkMemoryRouter *)0x0) {
-      phVar3 = hkMemoryRouter::s_fallbackRouter;
+    phVar2 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+    if (phVar2 == (hkMemoryRouter *)0x0) {
+      phVar2 = hkMemoryRouter::s_fallbackRouter;
     }
-    hkMemoryAllocator::bufFree2(phVar3->m_debug,pcVar2,1,iVar1 - (int)pcVar2);
+    hkMemoryAllocator::bufFree2(phVar2->m_debug,p,1,iVar1 - (int)p);
   }
   (this->m_isBufferAllocatedOnTheHeap).m_bool = '\0';
   this->m_start = (char *)0x0;
@@ -704,25 +706,25 @@ void __cdecl hkMonitorStream::init(void)
 
 {
   hkMemoryRouter *phVar1;
-  undefined8 *lpTlsValue;
+  undefined8 *value;
   
   quit();
   phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
   if (phVar1 == (hkMemoryRouter *)0x0) {
     phVar1 = hkMemoryRouter::s_fallbackRouter;
   }
-  lpTlsValue = hkMemoryAllocator::blockAlloc2(phVar1->m_debug,0x30,1);
-  if (lpTlsValue != (undefined8 *)0x0) {
-    *(undefined4 *)((longlong)lpTlsValue + 0x24) = 0xffffffff;
+  value = hkMemoryAllocator::blockAlloc2(phVar1->m_debug,0x30,1);
+  if (value != (undefined8 *)0x0) {
+    *(undefined4 *)((longlong)value + 0x24) = 0xffffffff;
   }
-  TlsSetValue(hkMonitorStream__m_instance.m_slotID,lpTlsValue);
+  TlsSetValue(hkMonitorStream__m_instance.m_slotID,value);
   TlsSetValue(hkMonitorStream__m_lockCount.m_slotID,(LPVOID)0x0);
-  *(undefined1 *)(lpTlsValue + 4) = 0;
-  *lpTlsValue = 0;
-  lpTlsValue[2] = 0;
-  lpTlsValue[1] = 0;
-  lpTlsValue[3] = 0;
-  *(undefined4 *)((longlong)lpTlsValue + 0x24) = 0xffffffff;
+  *(undefined1 *)(value + 4) = 0;
+  *value = 0;
+  value[2] = 0;
+  value[1] = 0;
+  value[3] = 0;
+  *(undefined4 *)((longlong)value + 0x24) = 0xffffffff;
   return;
 }
 
@@ -735,17 +737,17 @@ void __thiscall hkMonitorStream::clear(hkMonitorStream *this)
 
 {
   int iVar1;
-  char *pcVar2;
-  hkMemoryRouter *phVar3;
+  char *p;
+  hkMemoryRouter *phVar2;
   
-  pcVar2 = this->m_start;
-  if ((pcVar2 != (char *)0x0) && ((this->m_isBufferAllocatedOnTheHeap).m_bool != '\0')) {
+  p = this->m_start;
+  if ((p != (char *)0x0) && ((this->m_isBufferAllocatedOnTheHeap).m_bool != '\0')) {
     iVar1 = *(int *)&this->m_capacity;
-    phVar3 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-    if (phVar3 == (hkMemoryRouter *)0x0) {
-      phVar3 = hkMemoryRouter::s_fallbackRouter;
+    phVar2 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+    if (phVar2 == (hkMemoryRouter *)0x0) {
+      phVar2 = hkMemoryRouter::s_fallbackRouter;
     }
-    hkMemoryAllocator::bufFree2(phVar3->m_debug,pcVar2,1,iVar1 - (int)pcVar2);
+    hkMemoryAllocator::bufFree2(phVar2->m_debug,p,1,iVar1 - (int)p);
   }
   (this->m_isBufferAllocatedOnTheHeap).m_bool = '\0';
   this->m_start = (char *)0x0;
@@ -793,7 +795,7 @@ void __cdecl hkMonitorStream::quit(void)
 // global s_frameIdBase 1486ece3c HighGlobal uint (4)
 // global hkMonitorStream__m_instance 1564ac34c HighGlobal hkThreadLocalData<hkMonitorStream_*> (4)
 
-void __thiscall hkMonitorStream::resize(hkMonitorStream *this,int param_1)
+void __thiscall hkMonitorStream::resize(hkMonitorStream *this,int newSize)
 
 {
   uint uVar1;
@@ -803,8 +805,8 @@ void __thiscall hkMonitorStream::resize(hkMonitorStream *this,int param_1)
   hkMonitorStream *this_00;
   int local_res10 [6];
   
-  if ((longlong)param_1 != (longlong)this->m_capacity - (longlong)this->m_start) {
-    local_res10[0] = param_1;
+  if ((longlong)newSize != (longlong)this->m_capacity - (longlong)this->m_start) {
+    local_res10[0] = newSize;
     clear(this);
     if (0 < local_res10[0]) {
       (this->m_isBufferAllocatedOnTheHeap).m_bool = '\x01';
@@ -843,17 +845,17 @@ void __thiscall hkMonitorStream::resize(hkMonitorStream *this,int param_1)
 // 142AF3A30  setStaticBuffer  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/monitor/hkmonitorstream.cpp:542)
 
 void __thiscall
-hkMonitorStream::setStaticBuffer(hkMonitorStream *this,char *param_1,int param_2,bool param_3)
+hkMonitorStream::setStaticBuffer(hkMonitorStream *this,char *buffer,int bufferSize,bool clearBuffer)
 
 {
-  if (param_3) {
+  if (clearBuffer) {
     clear(this);
   }
   (this->m_isBufferAllocatedOnTheHeap).m_bool = '\0';
-  this->m_capacity = param_1 + param_2;
-  this->m_capacityMinus16 = param_1 + param_2 + -0x20;
-  this->m_start = param_1;
-  this->m_end = param_1;
+  this->m_capacity = buffer + bufferSize;
+  this->m_capacityMinus16 = buffer + bufferSize + -0x20;
+  this->m_start = buffer;
+  this->m_end = buffer;
   return;
 }
 
@@ -937,89 +939,87 @@ uint __thiscall hkMonitorStream::addTag(hkMonitorStream *this)
 
 // 142AF3B00  swap64  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/monitor/hkmonitorstream.cpp:645)
 
-ulong64 __cdecl `anonymous_namespace'::swap64(ulong64 param_1)
+ulong64 __cdecl `anonymous_namespace'::swap64(ulong64 v)
 
 {
-  return CONCAT17((char)param_1,
-                  CONCAT16((char)(param_1 >> 8),
-                           CONCAT15((char)(param_1 >> 0x10),
-                                    CONCAT14((char)(param_1 >> 0x18),
-                                             CONCAT13((char)(param_1 >> 0x20),
-                                                      CONCAT12((char)(param_1 >> 0x28),
-                                                               CONCAT11((char)(param_1 >> 0x30),
-                                                                        (char)(param_1 >> 0x38))))))
-                          ));
+  return CONCAT17((char)v,CONCAT16((char)(v >> 8),
+                                   CONCAT15((char)(v >> 0x10),
+                                            CONCAT14((char)(v >> 0x18),
+                                                     CONCAT13((char)(v >> 0x20),
+                                                              CONCAT12((char)(v >> 0x28),
+                                                                       CONCAT11((char)(v >> 0x30),
+                                                                                (char)(v >> 0x38))))
+                                                    ))));
 }
 
 
 // 142AF3AD0  swap32  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/monitor/hkmonitorstream.cpp:668)
 
-uint __cdecl `anonymous_namespace'::swap32(uint param_1)
+uint __cdecl `anonymous_namespace'::swap32(uint v)
 
 {
   undefined4 local_res8;
   
-  local_res8._3_1_ = (undefined1)param_1;
-  local_res8._0_3_ =
-       CONCAT12((char)(param_1 >> 8),CONCAT11((char)(param_1 >> 0x10),(char)(param_1 >> 0x18)));
+  local_res8._3_1_ = (undefined1)v;
+  local_res8._0_3_ = CONCAT12((char)(v >> 8),CONCAT11((char)(v >> 0x10),(char)(v >> 0x18)));
   return local_res8;
 }
 
 
 // 142AF3AB0  swap16  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/monitor/hkmonitorstream.cpp:684)
 
-ushort __cdecl `anonymous_namespace'::swap16(ushort param_1)
+ushort __cdecl `anonymous_namespace'::swap16(ushort v)
 
 {
-  return CONCAT11((char)param_1,(char)(param_1 >> 8));
+  return CONCAT11((char)v,(char)(v >> 8));
 }
 
 
 // 142AF3660  readCommandString  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/monitor/hkmonitorstream.cpp:699)
 
-char * __cdecl hkMonitorStream::readCommandString(char **param_1,CommandStreamConfig *param_2)
+char * __cdecl hkMonitorStream::readCommandString(char **current,CommandStreamConfig *streamConfig)
 
 {
   ulong64 *puVar1;
   hkHashBase<hkHashMapDetail::MapTuple<unsigned___int64,char_const_*>_> *phVar2;
-  uint uVar3;
-  Entry *pEVar4;
+  uint v;
+  Entry *pEVar3;
   char *local_res10 [3];
   
-  puVar1 = (ulong64 *)*param_1;
-  if (param_2->m_pointersAre64Bit == false) {
-    uVar3 = (uint)*puVar1;
-    *param_1 = (char *)((longlong)puVar1 + 4);
+  puVar1 = (ulong64 *)*current;
+  if (streamConfig->m_pointersAre64Bit == false) {
+    v = (uint)*puVar1;
+    *current = (char *)((longlong)puVar1 + 4);
     phVar2 = (hkHashBase<hkHashMapDetail::MapTuple<unsigned___int64,char_const_*>_> *)
-             param_2->m_stringMap;
+             streamConfig->m_stringMap;
     if (phVar2 == (hkHashBase<hkHashMapDetail::MapTuple<unsigned___int64,char_const_*>_> *)0x0) {
-      return (char *)(ulonglong)uVar3;
+      return (char *)(ulonglong)v;
     }
-    if (param_2->m_needEndianSwap != false) {
-      uVar3 = `anonymous_namespace'::swap32(uVar3);
+    if (streamConfig->m_needEndianSwap != false) {
+      v = `anonymous_namespace'::swap32(v);
     }
-    local_res10[0] = (char *)(ulonglong)uVar3;
-    pEVar4 = hkHashBase<hkHashMapDetail::MapTuple<unsigned___int64,char_const_*>_>::_findEntry
+    local_res10[0] = (char *)(ulonglong)v;
+    pEVar3 = hkHashBase<hkHashMapDetail::MapTuple<unsigned___int64,char_const_*>_>::_findEntry
                        (phVar2,(ulong64 *)local_res10);
-    if (pEVar4 != (Entry *)0x0) {
-      return *(char **)(*(longlong *)&phVar2->m_items + 8 + (longlong)pEVar4->idx * 0x10);
+    if (pEVar3 != (Entry *)0x0) {
+      return *(char **)(*(longlong *)&phVar2->m_items + 8 + (longlong)pEVar3->idx * 0x10);
     }
   }
   else {
     local_res10[0] = (char *)*puVar1;
-    *param_1 = (char *)(puVar1 + 1);
+    *current = (char *)(puVar1 + 1);
     phVar2 = (hkHashBase<hkHashMapDetail::MapTuple<unsigned___int64,char_const_*>_> *)
-             param_2->m_stringMap;
+             streamConfig->m_stringMap;
     if (phVar2 == (hkHashBase<hkHashMapDetail::MapTuple<unsigned___int64,char_const_*>_> *)0x0) {
       return local_res10[0];
     }
-    if (param_2->m_needEndianSwap != false) {
+    if (streamConfig->m_needEndianSwap != false) {
       local_res10[0] = (char *)`anonymous_namespace'::swap64((ulong64)local_res10[0]);
     }
-    pEVar4 = hkHashBase<hkHashMapDetail::MapTuple<unsigned___int64,char_const_*>_>::_findEntry
+    pEVar3 = hkHashBase<hkHashMapDetail::MapTuple<unsigned___int64,char_const_*>_>::_findEntry
                        (phVar2,(ulong64 *)local_res10);
-    if (pEVar4 != (Entry *)0x0) {
-      return *(char **)(*(longlong *)&phVar2->m_items + 8 + (longlong)pEVar4->idx * 0x10);
+    if (pEVar3 != (Entry *)0x0) {
+      return *(char **)(*(longlong *)&phVar2->m_items + 8 + (longlong)pEVar3->idx * 0x10);
     }
   }
   return (char *)0x0;
@@ -1028,14 +1028,14 @@ char * __cdecl hkMonitorStream::readCommandString(char **param_1,CommandStreamCo
 
 // 142AF35C0  readCommandFloat  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/monitor/hkmonitorstream.cpp:745)
 
-float __cdecl hkMonitorStream::readCommandFloat(char **param_1,CommandStreamConfig *param_2)
+float __cdecl hkMonitorStream::readCommandFloat(char **current,CommandStreamConfig *streamConfig)
 
 {
   float local_res8;
   
-  local_res8 = *(float *)*param_1;
-  *param_1 = (char *)((longlong)*param_1 + 4);
-  if (param_2->m_needEndianSwap != false) {
+  local_res8 = *(float *)*current;
+  *current = (char *)((longlong)*current + 4);
+  if (streamConfig->m_needEndianSwap != false) {
     local_res8 = (float)`anonymous_namespace'::swap32((uint)local_res8);
   }
   return local_res8;
@@ -1044,14 +1044,14 @@ float __cdecl hkMonitorStream::readCommandFloat(char **param_1,CommandStreamConf
 
 // 142AF37B0  readCommandUInt16  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/monitor/hkmonitorstream.cpp:760)
 
-ushort __cdecl hkMonitorStream::readCommandUInt16(char **param_1,CommandStreamConfig *param_2)
+ushort __cdecl hkMonitorStream::readCommandUInt16(char **current,CommandStreamConfig *streamConfig)
 
 {
   ushort uVar1;
   
-  uVar1 = *(ushort *)*param_1;
-  *param_1 = (char *)((longlong)*param_1 + 2);
-  if (param_2->m_needEndianSwap != false) {
+  uVar1 = *(ushort *)*current;
+  *current = (char *)((longlong)*current + 2);
+  if (streamConfig->m_needEndianSwap != false) {
     uVar1 = `anonymous_namespace'::swap16(uVar1);
     return uVar1;
   }
@@ -1061,14 +1061,14 @@ ushort __cdecl hkMonitorStream::readCommandUInt16(char **param_1,CommandStreamCo
 
 // 142AF37E0  readCommandUInt32  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/monitor/hkmonitorstream.cpp:777)
 
-uint __cdecl hkMonitorStream::readCommandUInt32(char **param_1,CommandStreamConfig *param_2)
+uint __cdecl hkMonitorStream::readCommandUInt32(char **current,CommandStreamConfig *streamConfig)
 
 {
   uint uVar1;
   
-  uVar1 = *(uint *)*param_1;
-  *param_1 = (char *)((longlong)*param_1 + 4);
-  if (param_2->m_needEndianSwap != false) {
+  uVar1 = *(uint *)*current;
+  *current = (char *)((longlong)*current + 4);
+  if (streamConfig->m_needEndianSwap != false) {
     uVar1 = `anonymous_namespace'::swap32(uVar1);
     return uVar1;
   }
@@ -1078,14 +1078,14 @@ uint __cdecl hkMonitorStream::readCommandUInt32(char **param_1,CommandStreamConf
 
 // 142AF3810  readCommandUInt64  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/monitor/hkmonitorstream.cpp:792)
 
-ulong64 __cdecl hkMonitorStream::readCommandUInt64(char **param_1,CommandStreamConfig *param_2)
+ulong64 __cdecl hkMonitorStream::readCommandUInt64(char **current,CommandStreamConfig *streamConfig)
 
 {
   ulong64 uVar1;
   
-  uVar1 = *(ulong64 *)*param_1;
-  *param_1 = (char *)((longlong)*param_1 + 8);
-  if (param_2->m_needEndianSwap != false) {
+  uVar1 = *(ulong64 *)*current;
+  *current = (char *)((longlong)*current + 8);
+  if (streamConfig->m_needEndianSwap != false) {
     uVar1 = `anonymous_namespace'::swap64(uVar1);
     return uVar1;
   }
@@ -1095,78 +1095,78 @@ ulong64 __cdecl hkMonitorStream::readCommandUInt64(char **param_1,CommandStreamC
 
 // 142AF3750  readCommandTimer  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/monitor/hkmonitorstream.cpp:807)
 
-ulong64 __cdecl hkMonitorStream::readCommandTimer(char **param_1,CommandStreamConfig *param_2)
+ulong64 __cdecl hkMonitorStream::readCommandTimer(char **current,CommandStreamConfig *streamConfig)
 
 {
   ulong64 *puVar1;
-  uint uVar2;
-  ulong64 uVar3;
+  uint v;
+  ulong64 v_00;
   
-  puVar1 = (ulong64 *)*param_1;
-  if (param_2->m_timersAre64Bit != false) {
-    uVar3 = *puVar1;
-    *param_1 = (char *)(puVar1 + 1);
-    if (param_2->m_needEndianSwap != false) {
-      uVar3 = `anonymous_namespace'::swap64(uVar3);
+  puVar1 = (ulong64 *)*current;
+  if (streamConfig->m_timersAre64Bit != false) {
+    v_00 = *puVar1;
+    *current = (char *)(puVar1 + 1);
+    if (streamConfig->m_needEndianSwap != false) {
+      v_00 = `anonymous_namespace'::swap64(v_00);
     }
-    return uVar3;
+    return v_00;
   }
-  uVar2 = (uint)*puVar1;
-  *param_1 = (char *)((longlong)puVar1 + 4);
-  if (param_2->m_needEndianSwap != false) {
-    uVar2 = `anonymous_namespace'::swap32(uVar2);
+  v = (uint)*puVar1;
+  *current = (char *)((longlong)puVar1 + 4);
+  if (streamConfig->m_needEndianSwap != false) {
+    v = `anonymous_namespace'::swap32(v);
   }
-  return (ulonglong)uVar2;
+  return (ulonglong)v;
 }
 
 
 // 142AF3600  readCommandPointer  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/monitor/hkmonitorstream.cpp:837)
 
-void * __cdecl hkMonitorStream::readCommandPointer(char **param_1,CommandStreamConfig *param_2)
+void * __cdecl hkMonitorStream::readCommandPointer(char **current,CommandStreamConfig *streamConfig)
 
 {
   ulong64 *puVar1;
-  uint uVar2;
-  void *pvVar3;
+  uint v;
+  void *v_00;
   
-  puVar1 = (ulong64 *)*param_1;
-  if (param_2->m_pointersAre64Bit != false) {
-    pvVar3 = (void *)*puVar1;
-    *param_1 = (char *)(puVar1 + 1);
-    if (param_2->m_needEndianSwap != false) {
-      pvVar3 = (void *)`anonymous_namespace'::swap64((ulong64)pvVar3);
+  puVar1 = (ulong64 *)*current;
+  if (streamConfig->m_pointersAre64Bit != false) {
+    v_00 = (void *)*puVar1;
+    *current = (char *)(puVar1 + 1);
+    if (streamConfig->m_needEndianSwap != false) {
+      v_00 = (void *)`anonymous_namespace'::swap64((ulong64)v_00);
     }
-    return pvVar3;
+    return v_00;
   }
-  uVar2 = (uint)*puVar1;
-  *param_1 = (char *)((longlong)puVar1 + 4);
-  if (param_2->m_needEndianSwap != false) {
-    uVar2 = `anonymous_namespace'::swap32(uVar2);
+  v = (uint)*puVar1;
+  *current = (char *)((longlong)puVar1 + 4);
+  if (streamConfig->m_needEndianSwap != false) {
+    v = `anonymous_namespace'::swap32(v);
   }
-  return (void *)(ulonglong)uVar2;
+  return (void *)(ulonglong)v;
 }
 
 
 // 142AF2D70  padCommand  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/monitor/hkmonitorstream.cpp:867)
 
-void __cdecl hkMonitorStream::padCommand(char **param_1,CommandStreamConfig *param_2)
+void __cdecl hkMonitorStream::padCommand(char **current,CommandStreamConfig *streamConfig)
 
 {
   byte bVar1;
   
-  if ((param_2->m_pointersAre64Bit == false) && (param_2->m_timersAre64Bit == false)) {
-    if (((ulonglong)*param_1 & 3) != 0) {
+  if ((streamConfig->m_pointersAre64Bit == false) && (streamConfig->m_timersAre64Bit == false)) {
+    if (((ulonglong)*current & 3) != 0) {
       do {
-        *param_1 = *param_1 + 1;
-      } while (((ulonglong)*param_1 & 3) != 0);
+        *current = *current + 1;
+      } while (((ulonglong)*current & 3) != 0);
       return;
     }
   }
   else {
-    bVar1 = *(byte *)param_1;
+    bVar1 = *(byte *)current;
     while ((bVar1 & 7) != 0) {
-      *param_1 = *param_1 + 1;
-      bVar1 = *(byte *)param_1;
+      *current = *current + 1;
+      bVar1 = *(byte *)current;
     }
   }
   return;
@@ -1224,14 +1224,14 @@ void __thiscall hkDisableTimersScope::~hkDisableTimersScope(hkDisableTimersScope
 
 void __thiscall
 hkMonitorStream::MemoryCommand::read
-          (MemoryCommand *this,char **param_1,CommandStreamConfig *param_2)
+          (MemoryCommand *this,char **stream,CommandStreamConfig *streamConfig)
 
 {
   code *pcVar1;
   bool bVar2;
   char *pcVar3;
   
-  pcVar3 = readCommandString(param_1,param_2);
+  pcVar3 = readCommandString(stream,streamConfig);
   this->_padding_ = (longlong)pcVar3;
   bVar2 = hkAssert::Detail::assertFailed
                     (0x2347d504,"Monitor\\hkMonitorStream.cpp",0x396,
@@ -1242,7 +1242,7 @@ hkMonitorStream::MemoryCommand::read
     (*pcVar1)();
     return;
   }
-  padCommand(param_1,param_2);
+  padCommand(stream,streamConfig);
   return;
 }
 
@@ -1251,25 +1251,25 @@ hkMonitorStream::MemoryCommand::read
 
 void __thiscall
 hkMonitorStream::TimerBeginListCommand::read
-          (TimerBeginListCommand *this,char **param_1,CommandStreamConfig *param_2)
+          (TimerBeginListCommand *this,char **stream,CommandStreamConfig *streamConfig)
 
 {
   char *pcVar1;
   ulong64 uVar2;
   
-  pcVar1 = readCommandString(param_1,param_2);
+  pcVar1 = readCommandString(stream,streamConfig);
   this->_padding_ = (longlong)pcVar1;
-  if ((param_2->m_timersAre64Bit != false) && (param_2->m_pointersAre64Bit == false)) {
-    *param_1 = *param_1 + 4;
+  if ((streamConfig->m_timersAre64Bit != false) && (streamConfig->m_pointersAre64Bit == false)) {
+    *stream = *stream + 4;
   }
-  uVar2 = readCommandTimer(param_1,param_2);
+  uVar2 = readCommandTimer(stream,streamConfig);
   this->_padding_ = uVar2;
-  if (param_2->m_twoTimers != false) {
-    readCommandTimer(param_1,param_2);
+  if (streamConfig->m_twoTimers != false) {
+    readCommandTimer(stream,streamConfig);
   }
-  pcVar1 = readCommandString(param_1,param_2);
+  pcVar1 = readCommandString(stream,streamConfig);
   this->m_nameOfFirstSplit = pcVar1;
-  padCommand(param_1,param_2);
+  padCommand(stream,streamConfig);
   return;
 }
 
@@ -1289,26 +1289,26 @@ void __thiscall hkMonitorStream::MultiTimerCommand::clear(MultiTimerCommand *thi
 
 void __thiscall
 hkMonitorStream::MultiTimerCommand::read
-          (MultiTimerCommand *this,char **param_1,CommandStreamConfig *param_2)
+          (MultiTimerCommand *this,char **stream,CommandStreamConfig *streamConfig)
 
 {
   uint uVar1;
   char *pcVar2;
   ulong64 uVar3;
   
-  pcVar2 = readCommandString(param_1,param_2);
+  pcVar2 = readCommandString(stream,streamConfig);
   (this->m_timerCommand)._padding_ = (longlong)pcVar2;
-  if ((param_2->m_timersAre64Bit != false) && (param_2->m_pointersAre64Bit == false)) {
-    *param_1 = *param_1 + 4;
+  if ((streamConfig->m_timersAre64Bit != false) && (streamConfig->m_pointersAre64Bit == false)) {
+    *stream = *stream + 4;
   }
-  uVar3 = readCommandTimer(param_1,param_2);
+  uVar3 = readCommandTimer(stream,streamConfig);
   (this->m_timerCommand).m_time0 = uVar3;
-  if (param_2->m_twoTimers != false) {
-    readCommandTimer(param_1,param_2);
+  if (streamConfig->m_twoTimers != false) {
+    readCommandTimer(stream,streamConfig);
   }
-  uVar1 = readCommandUInt32(param_1,param_2);
+  uVar1 = readCommandUInt32(stream,streamConfig);
   this->m_callCount = uVar1;
-  padCommand(param_1,param_2);
+  padCommand(stream,streamConfig);
   return;
 }
 
@@ -1317,25 +1317,25 @@ hkMonitorStream::MultiTimerCommand::read
 
 void __thiscall
 hkMonitorStream::TimerDrawCallCommand::read
-          (TimerDrawCallCommand *this,char **param_1,CommandStreamConfig *param_2)
+          (TimerDrawCallCommand *this,char **stream,CommandStreamConfig *streamConfig)
 
 {
   char *pcVar1;
   ulong64 uVar2;
   
-  pcVar1 = readCommandString(param_1,param_2);
+  pcVar1 = readCommandString(stream,streamConfig);
   this->_padding_ = (longlong)pcVar1;
-  if ((param_2->m_timersAre64Bit != false) && (param_2->m_pointersAre64Bit == false)) {
-    *param_1 = *param_1 + 4;
+  if ((streamConfig->m_timersAre64Bit != false) && (streamConfig->m_pointersAre64Bit == false)) {
+    *stream = *stream + 4;
   }
-  uVar2 = readCommandTimer(param_1,param_2);
+  uVar2 = readCommandTimer(stream,streamConfig);
   this->_padding_ = uVar2;
-  if (param_2->m_twoTimers != false) {
-    readCommandTimer(param_1,param_2);
+  if (streamConfig->m_twoTimers != false) {
+    readCommandTimer(stream,streamConfig);
   }
-  uVar2 = readCommandUInt64(param_1,param_2);
+  uVar2 = readCommandUInt64(stream,streamConfig);
   this->m_gpuHandle = uVar2;
-  padCommand(param_1,param_2);
+  padCommand(stream,streamConfig);
   return;
 }
 
@@ -1343,23 +1343,24 @@ hkMonitorStream::TimerDrawCallCommand::read
 // 142AF3490  read  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/monitor/hkmonitorstream.cpp:989)
 
 void __thiscall
-hkMonitorStream::TimerCommand::read(TimerCommand *this,char **param_1,CommandStreamConfig *param_2)
+hkMonitorStream::TimerCommand::read
+          (TimerCommand *this,char **stream,CommandStreamConfig *streamConfig)
 
 {
   char *pcVar1;
   ulong64 uVar2;
   
-  pcVar1 = readCommandString(param_1,param_2);
+  pcVar1 = readCommandString(stream,streamConfig);
   this->_padding_ = (longlong)pcVar1;
-  if ((param_2->m_timersAre64Bit != false) && (param_2->m_pointersAre64Bit == false)) {
-    *param_1 = *param_1 + 4;
+  if ((streamConfig->m_timersAre64Bit != false) && (streamConfig->m_pointersAre64Bit == false)) {
+    *stream = *stream + 4;
   }
-  uVar2 = readCommandTimer(param_1,param_2);
+  uVar2 = readCommandTimer(stream,streamConfig);
   this->m_time0 = uVar2;
-  if (param_2->m_twoTimers != false) {
-    readCommandTimer(param_1,param_2);
+  if (streamConfig->m_twoTimers != false) {
+    readCommandTimer(stream,streamConfig);
   }
-  padCommand(param_1,param_2);
+  padCommand(stream,streamConfig);
   return;
 }
 
@@ -1368,20 +1369,20 @@ hkMonitorStream::TimerCommand::read(TimerCommand *this,char **param_1,CommandStr
 
 void __thiscall
 hkMonitorStream::AddGpuHandleCommand::read
-          (AddGpuHandleCommand *this,char **param_1,CommandStreamConfig *param_2)
+          (AddGpuHandleCommand *this,char **stream,CommandStreamConfig *streamConfig)
 
 {
   char *pcVar1;
   ulong64 uVar2;
   
-  pcVar1 = readCommandString(param_1,param_2);
+  pcVar1 = readCommandString(stream,streamConfig);
   this->_padding_ = (longlong)pcVar1;
-  if (param_2->m_pointersAre64Bit == false) {
-    *param_1 = *param_1 + 4;
+  if (streamConfig->m_pointersAre64Bit == false) {
+    *stream = *stream + 4;
   }
-  uVar2 = readCommandUInt64(param_1,param_2);
+  uVar2 = readCommandUInt64(stream,streamConfig);
   this->m_gpuHandle = uVar2;
-  padCommand(param_1,param_2);
+  padCommand(stream,streamConfig);
   return;
 }
 
@@ -1390,17 +1391,17 @@ hkMonitorStream::AddGpuHandleCommand::read
 
 void __thiscall
 hkMonitorStream::AddValueCommand::read
-          (AddValueCommand *this,char **param_1,CommandStreamConfig *param_2)
+          (AddValueCommand *this,char **stream,CommandStreamConfig *streamConfig)
 
 {
   char *pcVar1;
   float fVar2;
   
-  pcVar1 = readCommandString(param_1,param_2);
+  pcVar1 = readCommandString(stream,streamConfig);
   this->_padding_ = (longlong)pcVar1;
-  fVar2 = readCommandFloat(param_1,param_2);
+  fVar2 = readCommandFloat(stream,streamConfig);
   this->m_value = fVar2;
-  padCommand(param_1,param_2);
+  padCommand(stream,streamConfig);
   return;
 }
 
@@ -1408,17 +1409,17 @@ hkMonitorStream::AddValueCommand::read
 // 142AF3260  read  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/monitor/hkmonitorstream.cpp:1025)
 
 void __thiscall
-hkMonitorStream::TagCommand::read(TagCommand *this,char **param_1,CommandStreamConfig *param_2)
+hkMonitorStream::TagCommand::read(TagCommand *this,char **stream,CommandStreamConfig *streamConfig)
 
 {
   uint uVar1;
   char *pcVar2;
   
-  pcVar2 = readCommandString(param_1,param_2);
+  pcVar2 = readCommandString(stream,streamConfig);
   this->_padding_ = (longlong)pcVar2;
-  uVar1 = readCommandUInt32(param_1,param_2);
+  uVar1 = readCommandUInt32(stream,streamConfig);
   this->m_tag = uVar1;
-  padCommand(param_1,param_2);
+  padCommand(stream,streamConfig);
   return;
 }
 
@@ -1427,17 +1428,17 @@ hkMonitorStream::TagCommand::read(TagCommand *this,char **param_1,CommandStreamC
 
 void __thiscall
 hkMonitorStream::FrameIdCommand::read
-          (FrameIdCommand *this,char **param_1,CommandStreamConfig *param_2)
+          (FrameIdCommand *this,char **stream,CommandStreamConfig *streamConfig)
 
 {
   uint uVar1;
   char *pcVar2;
   
-  pcVar2 = readCommandString(param_1,param_2);
+  pcVar2 = readCommandString(stream,streamConfig);
   this->_padding_ = (longlong)pcVar2;
-  uVar1 = readCommandUInt32(param_1,param_2);
+  uVar1 = readCommandUInt32(stream,streamConfig);
   this->m_id = uVar1;
-  padCommand(param_1,param_2);
+  padCommand(stream,streamConfig);
   return;
 }
 
@@ -1445,14 +1446,14 @@ hkMonitorStream::FrameIdCommand::read
 // 142AF3040  read  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/monitor/hkmonitorstream.cpp:1039)
 
 void __thiscall
-hkMonitorStream::Command::read(Command *this,char **param_1,CommandStreamConfig *param_2)
+hkMonitorStream::Command::read(Command *this,char **stream,CommandStreamConfig *streamConfig)
 
 {
   char *pcVar1;
   
-  pcVar1 = readCommandString(param_1,param_2);
+  pcVar1 = readCommandString(stream,streamConfig);
   this->m_commandAndMonitor = pcVar1;
-  padCommand(param_1,param_2);
+  padCommand(stream,streamConfig);
   return;
 }
 

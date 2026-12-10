@@ -7,8 +7,8 @@
 
 void __thiscall
 hknpConvexConvexShapeBaseInterface::getSupportingVertices
-          (hknpConvexConvexShapeBaseInterface *this,void *param_1,hkVector4f *param_2,void *param_3,
-          hkTransformf *param_4,GetSupportingVertexOut *param_5)
+          (hknpConvexConvexShapeBaseInterface *this,void *shapeA,hkVector4f *directionA,void *shapeB
+          ,hkTransformf *bTa,GetSupportingVertexOut *output)
 
 {
   undefined1 auVar1 [16];
@@ -19,33 +19,33 @@ hknpConvexConvexShapeBaseInterface::getSupportingVertices
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStack_58;
-  (**(code **)(*(longlong *)param_1 + 0x50))(param_1,param_2,param_5);
+  (**(code **)(*(longlong *)shapeA + 0x50))(shapeA,directionA,output);
   auVar1 = vpinsrw_avx((undefined1  [16])0x0,0x8000,1);
   auVar1 = vpshufd_avx(auVar1,0);
-  auVar3._0_4_ = auVar1._0_4_ ^ (param_2->m_quad).m128_u32[0];
-  auVar3._4_4_ = auVar1._4_4_ ^ (param_2->m_quad).m128_u32[1];
-  auVar3._8_4_ = auVar1._8_4_ ^ (param_2->m_quad).m128_u32[2];
-  auVar3._12_4_ = auVar1._12_4_ ^ (param_2->m_quad).m128_u32[3];
+  auVar3._0_4_ = auVar1._0_4_ ^ (directionA->m_quad).m128_u32[0];
+  auVar3._4_4_ = auVar1._4_4_ ^ (directionA->m_quad).m128_u32[1];
+  auVar3._8_4_ = auVar1._8_4_ ^ (directionA->m_quad).m128_u32[2];
+  auVar3._12_4_ = auVar1._12_4_ ^ (directionA->m_quad).m128_u32[3];
   auVar1 = vshufps_avx(auVar3,auVar3,0x55);
   auVar2 = vshufps_avx(auVar3,auVar3,0);
   auVar3 = vshufps_avx(auVar3,auVar3,0xaa);
   local_38._0_4_ =
-       auVar1._0_4_ * *(float *)&(param_4->m_rotation).field_0x10 +
-       auVar2._0_4_ * *(float *)&param_4->m_rotation +
-       auVar3._0_4_ * *(float *)&(param_4->m_rotation).field_0x20;
+       auVar1._0_4_ * *(float *)&(bTa->m_rotation).field_0x10 +
+       auVar2._0_4_ * *(float *)&bTa->m_rotation +
+       auVar3._0_4_ * *(float *)&(bTa->m_rotation).field_0x20;
   local_38._4_4_ =
-       auVar1._4_4_ * *(float *)&(param_4->m_rotation).field_0x14 +
-       auVar2._4_4_ * *(float *)&(param_4->m_rotation).field_0x4 +
-       auVar3._4_4_ * *(float *)&(param_4->m_rotation).field_0x24;
+       auVar1._4_4_ * *(float *)&(bTa->m_rotation).field_0x14 +
+       auVar2._4_4_ * *(float *)&(bTa->m_rotation).field_0x4 +
+       auVar3._4_4_ * *(float *)&(bTa->m_rotation).field_0x24;
   local_38._8_4_ =
-       auVar1._8_4_ * *(float *)&(param_4->m_rotation).field_0x18 +
-       auVar2._8_4_ * *(float *)&(param_4->m_rotation).field_0x8 +
-       auVar3._8_4_ * *(float *)&(param_4->m_rotation).field_0x28;
+       auVar1._8_4_ * *(float *)&(bTa->m_rotation).field_0x18 +
+       auVar2._8_4_ * *(float *)&(bTa->m_rotation).field_0x8 +
+       auVar3._8_4_ * *(float *)&(bTa->m_rotation).field_0x28;
   local_38._12_4_ =
-       auVar1._12_4_ * *(float *)&(param_4->m_rotation).field_0x1c +
-       auVar2._12_4_ * *(float *)&(param_4->m_rotation).field_0xc +
-       auVar3._12_4_ * *(float *)&(param_4->m_rotation).field_0x2c;
-  (**(code **)(*(longlong *)param_3 + 0x50))(param_3,local_38,&param_5->m_vertexBinB);
+       auVar1._12_4_ * *(float *)&(bTa->m_rotation).field_0x1c +
+       auVar2._12_4_ * *(float *)&(bTa->m_rotation).field_0xc +
+       auVar3._12_4_ * *(float *)&(bTa->m_rotation).field_0x2c;
+  (**(code **)(*(longlong *)shapeB + 0x50))(shapeB,local_38,&output->m_vertexBinB);
   return;
 }
 
@@ -54,12 +54,12 @@ hknpConvexConvexShapeBaseInterface::getSupportingVertices
 
 void __thiscall
 hknpConvexConvexShapeBaseInterface::getShapeAabb
-          (hknpConvexConvexShapeBaseInterface *this,void *param_1,hkAabb *param_2)
+          (hknpConvexConvexShapeBaseInterface *this,void *shape,hkAabb *output)
 
 {
                     /* WARNING: Could not recover jumptable at 0x0001439ff7ad. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)(*(longlong *)param_1 + 0x20))(param_1,0x1486ed080);
+  (**(code **)(*(longlong *)shape + 0x20))(shape,0x1486ed080);
   return;
 }
 
@@ -68,27 +68,27 @@ hknpConvexConvexShapeBaseInterface::getShapeAabb
 
 void __thiscall
 hknpConvexConvexShapeBaseInterface::getPlanes
-          (hknpConvexConvexShapeBaseInterface *this,void *param_1,void *param_2,hkVector4f **param_3
-          ,int *param_4,hkVector4f **param_5,int *param_6)
+          (hknpConvexConvexShapeBaseInterface *this,void *shapeA,void *shapeB,hkVector4f **planesA,
+          int *numPlanesA,hkVector4f **planesB,int *numPlanesB)
 
 {
-  if ((*(byte *)((longlong)param_1 + 0x18) & 2) == 0) {
-    param_1 = (void *)0x0;
+  if ((*(byte *)((longlong)shapeA + 0x18) & 2) == 0) {
+    shapeA = (void *)0x0;
   }
-  if ((*(byte *)((longlong)param_2 + 0x18) & 2) == 0) {
-    param_2 = (void *)0x0;
+  if ((*(byte *)((longlong)shapeB + 0x18) & 2) == 0) {
+    shapeB = (void *)0x0;
   }
-  if ((param_1 != (void *)0x0) && (param_2 != (void *)0x0)) {
-    *param_3 = (hkVector4f *)
-               ((longlong)param_1 + (ulonglong)*(ushort *)((longlong)param_1 + 0x42) + 0x40);
-    *param_4 = (uint)*(ushort *)((longlong)param_1 + 0x40);
-    *param_5 = (hkVector4f *)
-               ((ulonglong)*(ushort *)((longlong)param_2 + 0x42) + (longlong)param_2 + 0x40);
-    *param_6 = (uint)*(ushort *)((longlong)param_2 + 0x40);
+  if ((shapeA != (void *)0x0) && (shapeB != (void *)0x0)) {
+    *planesA = (hkVector4f *)
+               ((longlong)shapeA + (ulonglong)*(ushort *)((longlong)shapeA + 0x42) + 0x40);
+    *numPlanesA = (uint)*(ushort *)((longlong)shapeA + 0x40);
+    *planesB = (hkVector4f *)
+               ((ulonglong)*(ushort *)((longlong)shapeB + 0x42) + (longlong)shapeB + 0x40);
+    *numPlanesB = (uint)*(ushort *)((longlong)shapeB + 0x40);
     return;
   }
-  *param_4 = 0;
-  *param_6 = 0;
+  *numPlanesA = 0;
+  *numPlanesB = 0;
   return;
 }
 

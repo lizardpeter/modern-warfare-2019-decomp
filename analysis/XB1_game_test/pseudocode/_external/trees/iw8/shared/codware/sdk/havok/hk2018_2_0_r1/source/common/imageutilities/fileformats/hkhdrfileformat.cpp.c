@@ -2,37 +2,37 @@
 
 // 142E0C550  workOnRGBE  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/imageutilities/fileformats/hkhdrfileformat.cpp:42)
 
-void __cdecl `anonymous_namespace'::workOnRGBE(uchar (*param_1) [4],int param_2,float *param_3)
+void __cdecl `anonymous_namespace'::workOnRGBE(uchar (*scan) [4],int len,float *cols)
 
 {
   uchar *puVar1;
   float *pfVar2;
   double dVar3;
   float fVar4;
-  double dVar5;
-  double dVar6;
-  float fVar7;
+  double s;
+  double r;
+  float fVar5;
   
-  if (0 < param_2) {
-    puVar1 = *param_1 + 1;
-    dVar6 = 2.0;
-    fVar7 = 0.00390625;
-    pfVar2 = param_3 + 2;
+  if (0 < len) {
+    puVar1 = *scan + 1;
+    r = 2.0;
+    fVar5 = 0.00390625;
+    pfVar2 = cols + 2;
     do {
-      param_2 = param_2 + -1;
+      len = len + -1;
       fVar4 = (float)(*(uchar (*) [4])(puVar1 + -1))[0];
-      dVar5 = (double)(int)(puVar1[2] - 0x80);
-      dVar3 = hkMath::pow(dVar6,dVar5);
-      pfVar2[-2] = (float)dVar3 * fVar4 * fVar7;
+      s = (double)(int)(puVar1[2] - 0x80);
+      dVar3 = hkMath::pow(r,s);
+      pfVar2[-2] = (float)dVar3 * fVar4 * fVar5;
       fVar4 = (float)*puVar1;
-      dVar3 = hkMath::pow(dVar6,dVar5);
-      pfVar2[-1] = (float)dVar3 * fVar4 * fVar7;
+      dVar3 = hkMath::pow(r,s);
+      pfVar2[-1] = (float)dVar3 * fVar4 * fVar5;
       fVar4 = (float)puVar1[1];
-      dVar3 = hkMath::pow(dVar6,dVar5);
+      dVar3 = hkMath::pow(r,s);
       puVar1 = puVar1 + 4;
-      *pfVar2 = (float)dVar3 * fVar4 * fVar7;
+      *pfVar2 = (float)dVar3 * fVar4 * fVar5;
       pfVar2 = pfVar2 + 3;
-    } while (0 < param_2);
+    } while (0 < len);
   }
   return;
 }
@@ -51,8 +51,7 @@ void __cdecl _dynamic_initializer_for__s_debugLog__(void)
 
 // 142E0BE00  oldDecrunch  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/imageutilities/fileformats/hkhdrfileformat.cpp:55)
 
-bool __cdecl
-`anonymous_namespace'::oldDecrunch(uchar (*param_1) [4],int param_2,ReadBuffer *param_3)
+bool __cdecl `anonymous_namespace'::oldDecrunch(uchar (*scanline) [4],int len,ReadBuffer *buffer)
 
 {
   uchar uVar1;
@@ -65,59 +64,59 @@ bool __cdecl
   byte local_27 [15];
   
   bVar4 = 0;
-  while (0 < param_2) {
-    pvVar2 = (param_3->m_state).m_cur;
-    if ((longlong)(param_3->m_state).m_end - (longlong)pvVar2 < 1) {
-      hkIo::ReadBuffer::implRead(param_3,local_res10,1);
+  while (0 < len) {
+    pvVar2 = (buffer->m_state).m_cur;
+    if ((longlong)(buffer->m_state).m_end - (longlong)pvVar2 < 1) {
+      hkIo::ReadBuffer::implRead(buffer,local_res10,1);
     }
     else {
       hkMemUtil::memCpy(local_res10,pvVar2,1);
-      (param_3->m_state).m_cur = (void *)((longlong)(param_3->m_state).m_cur + 1);
+      (buffer->m_state).m_cur = (void *)((longlong)(buffer->m_state).m_cur + 1);
     }
-    (*param_1)[0] = local_res10[0];
-    pvVar2 = (param_3->m_state).m_cur;
-    if ((longlong)(param_3->m_state).m_end - (longlong)pvVar2 < 1) {
-      hkIo::ReadBuffer::implRead(param_3,local_res20,1);
+    (*scanline)[0] = local_res10[0];
+    pvVar2 = (buffer->m_state).m_cur;
+    if ((longlong)(buffer->m_state).m_end - (longlong)pvVar2 < 1) {
+      hkIo::ReadBuffer::implRead(buffer,local_res20,1);
     }
     else {
       hkMemUtil::memCpy(local_res20,pvVar2,1);
-      (param_3->m_state).m_cur = (void *)((longlong)(param_3->m_state).m_cur + 1);
+      (buffer->m_state).m_cur = (void *)((longlong)(buffer->m_state).m_cur + 1);
     }
-    (*param_1)[1] = local_res20[0];
-    pvVar2 = (param_3->m_state).m_cur;
-    if ((longlong)(param_3->m_state).m_end - (longlong)pvVar2 < 1) {
-      hkIo::ReadBuffer::implRead(param_3,&local_28,1);
+    (*scanline)[1] = local_res20[0];
+    pvVar2 = (buffer->m_state).m_cur;
+    if ((longlong)(buffer->m_state).m_end - (longlong)pvVar2 < 1) {
+      hkIo::ReadBuffer::implRead(buffer,&local_28,1);
     }
     else {
       hkMemUtil::memCpy(&local_28,pvVar2,1);
-      (param_3->m_state).m_cur = (void *)((longlong)(param_3->m_state).m_cur + 1);
+      (buffer->m_state).m_cur = (void *)((longlong)(buffer->m_state).m_cur + 1);
     }
-    (*param_1)[2] = local_28;
-    pvVar2 = (param_3->m_state).m_cur;
-    if ((longlong)(param_3->m_state).m_end - (longlong)pvVar2 < 1) {
-      hkIo::ReadBuffer::implRead(param_3,local_27,1);
+    (*scanline)[2] = local_28;
+    pvVar2 = (buffer->m_state).m_cur;
+    if ((longlong)(buffer->m_state).m_end - (longlong)pvVar2 < 1) {
+      hkIo::ReadBuffer::implRead(buffer,local_27,1);
     }
     else {
       hkMemUtil::memCpy(local_27,pvVar2,1);
-      (param_3->m_state).m_cur = (void *)((longlong)(param_3->m_state).m_cur + 1);
+      (buffer->m_state).m_cur = (void *)((longlong)(buffer->m_state).m_cur + 1);
     }
-    uVar1 = (*param_1)[0];
-    (*param_1)[3] = local_27[0];
-    if (((uVar1 == '\x01') && ((*param_1)[1] == '\x01')) && ((*param_1)[2] == '\x01')) {
+    uVar1 = (*scanline)[0];
+    (*scanline)[3] = local_27[0];
+    if (((uVar1 == '\x01') && ((*scanline)[1] == '\x01')) && ((*scanline)[2] == '\x01')) {
       iVar3 = (uint)local_27[0] << (bVar4 & 0x1f);
       if (0 < (int)((uint)local_27[0] << (bVar4 & 0x1f))) {
-        param_2 = param_2 - iVar3;
+        len = len - iVar3;
         do {
-          hkString::memCpy(param_1,param_1 + -1,4);
-          param_1 = param_1 + 1;
+          hkString::memCpy(scanline,scanline + -1,4);
+          scanline = scanline + 1;
           iVar3 = iVar3 + -1;
         } while (0 < iVar3);
       }
       bVar4 = bVar4 + 8;
     }
     else {
-      param_1 = param_1 + 1;
-      param_2 = param_2 + -1;
+      scanline = scanline + 1;
+      len = len + -1;
       bVar4 = 0;
     }
   }
@@ -127,124 +126,124 @@ bool __cdecl
 
 // 142E0BA50  decrunch  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/imageutilities/fileformats/hkhdrfileformat.cpp:89)
 
-bool __cdecl `anonymous_namespace'::decrunch(uchar (*param_1) [4],int param_2,ReadBuffer *param_3)
+bool __cdecl `anonymous_namespace'::decrunch(uchar (*scanline) [4],int len,ReadBuffer *buffer)
 
 {
-  char *pcVar1;
-  void *pvVar2;
-  bool bVar3;
-  byte bVar4;
-  longlong lVar5;
-  uchar *puVar6;
+  char *src;
+  void *pvVar1;
+  bool bVar2;
+  byte bVar3;
+  longlong lVar4;
+  uchar *puVar5;
+  longlong lVar6;
   longlong lVar7;
-  longlong lVar8;
   byte local_res10 [16];
   uchar local_res20 [8];
   uchar local_48 [16];
   
-  if ((0x7ff7 < param_2 - 8U) || (pcVar1 = (param_3->m_state).m_cur, *pcVar1 != '\x02')) {
-    bVar3 = oldDecrunch(param_1,param_2,param_3);
-    return bVar3;
+  if ((0x7ff7 < len - 8U) || (src = (buffer->m_state).m_cur, *src != '\x02')) {
+    bVar2 = oldDecrunch(scanline,len,buffer);
+    return bVar2;
   }
-  if ((longlong)(param_3->m_state).m_end - (longlong)pcVar1 < 1) {
-    hkIo::ReadBuffer::implRead(param_3,local_res10,1);
-  }
-  else {
-    hkMemUtil::memCpy(local_res10,pcVar1,1);
-    (param_3->m_state).m_cur = (void *)((longlong)(param_3->m_state).m_cur + 1);
-  }
-  pvVar2 = (param_3->m_state).m_cur;
-  if ((longlong)(param_3->m_state).m_end - (longlong)pvVar2 < 1) {
-    hkIo::ReadBuffer::implRead(param_3,local_res10,1);
+  if ((longlong)(buffer->m_state).m_end - (longlong)src < 1) {
+    hkIo::ReadBuffer::implRead(buffer,local_res10,1);
   }
   else {
-    hkMemUtil::memCpy(local_res10,pvVar2,1);
-    (param_3->m_state).m_cur = (void *)((longlong)(param_3->m_state).m_cur + 1);
+    hkMemUtil::memCpy(local_res10,src,1);
+    (buffer->m_state).m_cur = (void *)((longlong)(buffer->m_state).m_cur + 1);
   }
-  (*param_1)[1] = local_res10[0];
-  pvVar2 = (param_3->m_state).m_cur;
-  if ((longlong)(param_3->m_state).m_end - (longlong)pvVar2 < 1) {
-    hkIo::ReadBuffer::implRead(param_3,local_res10,1);
-  }
-  else {
-    hkMemUtil::memCpy(local_res10,pvVar2,1);
-    (param_3->m_state).m_cur = (void *)((longlong)(param_3->m_state).m_cur + 1);
-  }
-  (*param_1)[2] = local_res10[0];
-  pvVar2 = (param_3->m_state).m_cur;
-  if ((longlong)(param_3->m_state).m_end - (longlong)pvVar2 < 1) {
-    hkIo::ReadBuffer::implRead(param_3,local_res10,1);
+  pvVar1 = (buffer->m_state).m_cur;
+  if ((longlong)(buffer->m_state).m_end - (longlong)pvVar1 < 1) {
+    hkIo::ReadBuffer::implRead(buffer,local_res10,1);
   }
   else {
-    hkMemUtil::memCpy(local_res10,pvVar2,1);
-    (param_3->m_state).m_cur = (void *)((longlong)(param_3->m_state).m_cur + 1);
+    hkMemUtil::memCpy(local_res10,pvVar1,1);
+    (buffer->m_state).m_cur = (void *)((longlong)(buffer->m_state).m_cur + 1);
   }
-  if (((*param_1)[1] == '\x02') && (-1 < (char)(*param_1)[2])) {
-    lVar8 = 0;
-    lVar7 = 4;
+  (*scanline)[1] = local_res10[0];
+  pvVar1 = (buffer->m_state).m_cur;
+  if ((longlong)(buffer->m_state).m_end - (longlong)pvVar1 < 1) {
+    hkIo::ReadBuffer::implRead(buffer,local_res10,1);
+  }
+  else {
+    hkMemUtil::memCpy(local_res10,pvVar1,1);
+    (buffer->m_state).m_cur = (void *)((longlong)(buffer->m_state).m_cur + 1);
+  }
+  (*scanline)[2] = local_res10[0];
+  pvVar1 = (buffer->m_state).m_cur;
+  if ((longlong)(buffer->m_state).m_end - (longlong)pvVar1 < 1) {
+    hkIo::ReadBuffer::implRead(buffer,local_res10,1);
+  }
+  else {
+    hkMemUtil::memCpy(local_res10,pvVar1,1);
+    (buffer->m_state).m_cur = (void *)((longlong)(buffer->m_state).m_cur + 1);
+  }
+  if (((*scanline)[1] == '\x02') && (-1 < (char)(*scanline)[2])) {
+    lVar7 = 0;
+    lVar6 = 4;
     do {
-      lVar5 = 0;
-      if (0 < (longlong)param_2) {
+      lVar4 = 0;
+      if (0 < (longlong)len) {
         do {
-          pvVar2 = (param_3->m_state).m_cur;
-          if ((longlong)(param_3->m_state).m_end - (longlong)pvVar2 < 1) {
-            hkIo::ReadBuffer::implRead(param_3,local_res10,1);
+          pvVar1 = (buffer->m_state).m_cur;
+          if ((longlong)(buffer->m_state).m_end - (longlong)pvVar1 < 1) {
+            hkIo::ReadBuffer::implRead(buffer,local_res10,1);
           }
           else {
-            hkMemUtil::memCpy(local_res10,pvVar2,1);
-            (param_3->m_state).m_cur = (void *)((longlong)(param_3->m_state).m_cur + 1);
+            hkMemUtil::memCpy(local_res10,pvVar1,1);
+            (buffer->m_state).m_cur = (void *)((longlong)(buffer->m_state).m_cur + 1);
           }
           if (local_res10[0] < 0x81) {
             if (local_res10[0] != 0) {
-              puVar6 = param_1[lVar5] + lVar8;
-              lVar5 = lVar5 + (ulonglong)local_res10[0];
-              bVar4 = local_res10[0];
+              puVar5 = scanline[lVar4] + lVar7;
+              lVar4 = lVar4 + (ulonglong)local_res10[0];
+              bVar3 = local_res10[0];
               do {
-                pvVar2 = (param_3->m_state).m_cur;
-                bVar4 = bVar4 - 1;
-                if ((longlong)(param_3->m_state).m_end - (longlong)pvVar2 < 1) {
-                  hkIo::ReadBuffer::implRead(param_3,local_48,1);
+                pvVar1 = (buffer->m_state).m_cur;
+                bVar3 = bVar3 - 1;
+                if ((longlong)(buffer->m_state).m_end - (longlong)pvVar1 < 1) {
+                  hkIo::ReadBuffer::implRead(buffer,local_48,1);
                 }
                 else {
-                  hkMemUtil::memCpy(local_48,pvVar2,1);
-                  (param_3->m_state).m_cur = (void *)((longlong)(param_3->m_state).m_cur + 1);
+                  hkMemUtil::memCpy(local_48,pvVar1,1);
+                  (buffer->m_state).m_cur = (void *)((longlong)(buffer->m_state).m_cur + 1);
                 }
-                *puVar6 = local_48[0];
-                puVar6 = puVar6 + 4;
-              } while (bVar4 != 0);
+                *puVar5 = local_48[0];
+                puVar5 = puVar5 + 4;
+              } while (bVar3 != 0);
             }
           }
           else {
-            pvVar2 = (param_3->m_state).m_cur;
-            bVar4 = local_res10[0] & 0x7f;
-            if ((longlong)(param_3->m_state).m_end - (longlong)pvVar2 < 1) {
-              hkIo::ReadBuffer::implRead(param_3,local_res20,1);
+            pvVar1 = (buffer->m_state).m_cur;
+            bVar3 = local_res10[0] & 0x7f;
+            if ((longlong)(buffer->m_state).m_end - (longlong)pvVar1 < 1) {
+              hkIo::ReadBuffer::implRead(buffer,local_res20,1);
             }
             else {
-              hkMemUtil::memCpy(local_res20,pvVar2,1);
-              (param_3->m_state).m_cur = (void *)((longlong)(param_3->m_state).m_cur + 1);
+              hkMemUtil::memCpy(local_res20,pvVar1,1);
+              (buffer->m_state).m_cur = (void *)((longlong)(buffer->m_state).m_cur + 1);
             }
-            if (bVar4 != 0) {
-              puVar6 = param_1[lVar5] + lVar8;
-              lVar5 = lVar5 + (ulonglong)bVar4;
+            if (bVar3 != 0) {
+              puVar5 = scanline[lVar4] + lVar7;
+              lVar4 = lVar4 + (ulonglong)bVar3;
               do {
-                *puVar6 = local_res20[0];
-                puVar6 = puVar6 + 4;
-                bVar4 = bVar4 - 1;
-              } while (bVar4 != 0);
+                *puVar5 = local_res20[0];
+                puVar5 = puVar5 + 4;
+                bVar3 = bVar3 - 1;
+              } while (bVar3 != 0);
             }
           }
-        } while (lVar5 < param_2);
+        } while (lVar4 < len);
       }
-      lVar8 = lVar8 + 1;
-      lVar7 = lVar7 + -1;
-    } while (lVar7 != 0);
+      lVar7 = lVar7 + 1;
+      lVar6 = lVar6 + -1;
+    } while (lVar6 != 0);
     return true;
   }
-  (*param_1)[0] = '\x02';
-  (*param_1)[3] = local_res10[0];
-  bVar3 = oldDecrunch(param_1 + 1,param_2 + -1,param_3);
-  return bVar3;
+  (*scanline)[0] = '\x02';
+  (*scanline)[3] = local_res10[0];
+  bVar2 = oldDecrunch(scanline + 1,len + -1,buffer);
+  return bVar2;
 }
 
 
@@ -262,7 +261,7 @@ float * __thiscall hkImage::getDataPointer<float>(hkImage *this)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __cdecl `anonymous_namespace'::readHeader(ReadBuffer *param_1,int *param_2,int *param_3)
+bool __cdecl `anonymous_namespace'::readHeader(ReadBuffer *buffer,int *width,int *height)
 
 {
   void *pvVar1;
@@ -279,56 +278,56 @@ bool __cdecl `anonymous_namespace'::readHeader(ReadBuffer *param_1,int *param_2,
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStack_2d8;
-  *param_3 = 0;
-  *param_2 = 0;
-  pvVar1 = (param_1->m_state).m_cur;
-  if ((longlong)(param_1->m_state).m_end - (longlong)pvVar1 < 10) {
-    hkIo::ReadBuffer::implRead(param_1,local_2a8,10);
+  *height = 0;
+  *width = 0;
+  pvVar1 = (buffer->m_state).m_cur;
+  if ((longlong)(buffer->m_state).m_end - (longlong)pvVar1 < 10) {
+    hkIo::ReadBuffer::implRead(buffer,local_2a8,10);
   }
   else {
     hkMemUtil::memCpy(local_2a8,pvVar1,10);
-    (param_1->m_state).m_cur = (void *)((longlong)(param_1->m_state).m_cur + 10);
+    (buffer->m_state).m_cur = (void *)((longlong)(buffer->m_state).m_cur + 10);
   }
   iVar3 = hkString::memCmp(local_2a8,"#?RADIANCE",10);
   if (iVar3 == 0) {
-    pvVar1 = (param_1->m_state).m_cur;
+    pvVar1 = (buffer->m_state).m_cur;
     cVar2 = '\0';
-    if ((longlong)(param_1->m_state).m_end - (longlong)pvVar1 < 1) {
-      hkIo::ReadBuffer::implRead(param_1,local_2b8,1);
+    if ((longlong)(buffer->m_state).m_end - (longlong)pvVar1 < 1) {
+      hkIo::ReadBuffer::implRead(buffer,local_2b8,1);
     }
     else {
       hkMemUtil::memCpy(local_2b8,pvVar1,1);
-      (param_1->m_state).m_cur = (void *)((longlong)(param_1->m_state).m_cur + 1);
+      (buffer->m_state).m_cur = (void *)((longlong)(buffer->m_state).m_cur + 1);
     }
     do {
       cVar4 = cVar2;
-      pvVar1 = (param_1->m_state).m_cur;
-      if ((longlong)(param_1->m_state).m_end - (longlong)pvVar1 < 1) {
-        hkIo::ReadBuffer::implRead(param_1,local_2b8,1);
+      pvVar1 = (buffer->m_state).m_cur;
+      if ((longlong)(buffer->m_state).m_end - (longlong)pvVar1 < 1) {
+        hkIo::ReadBuffer::implRead(buffer,local_2b8,1);
       }
       else {
         hkMemUtil::memCpy(local_2b8,pvVar1,1);
-        (param_1->m_state).m_cur = (void *)((longlong)(param_1->m_state).m_cur + 1);
+        (buffer->m_state).m_cur = (void *)((longlong)(buffer->m_state).m_cur + 1);
       }
       cVar2 = local_2b8[0];
     } while ((local_2b8[0] != '\n') || (cVar4 != '\n'));
     pcVar5 = local_1d8;
     do {
-      pvVar1 = (param_1->m_state).m_cur;
-      if ((longlong)(param_1->m_state).m_end - (longlong)pvVar1 < 1) {
-        hkIo::ReadBuffer::implRead(param_1,local_2b8,1);
+      pvVar1 = (buffer->m_state).m_cur;
+      if ((longlong)(buffer->m_state).m_end - (longlong)pvVar1 < 1) {
+        hkIo::ReadBuffer::implRead(buffer,local_2b8,1);
       }
       else {
         hkMemUtil::memCpy(local_2b8,pvVar1,1);
-        (param_1->m_state).m_cur = (void *)((longlong)(param_1->m_state).m_cur + 1);
+        (buffer->m_state).m_cur = (void *)((longlong)(buffer->m_state).m_cur + 1);
       }
       *pcVar5 = local_2b8[0];
       pcVar5 = pcVar5 + 1;
     } while (local_2b8[0] != '\n');
     iVar3 = sscanf(local_1d8,"-Y %ld +X %ld");
     if (iVar3 != 0) {
-      *param_2 = local_2b4;
-      *param_3 = local_2b0;
+      *width = local_2b4;
+      *height = local_2b0;
       return true;
     }
   }
@@ -338,7 +337,7 @@ bool __cdecl `anonymous_namespace'::readHeader(ReadBuffer *param_1,int *param_2,
 
 // 142E0C200  readHeader  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/imageutilities/fileformats/hkhdrfileformat.cpp:180)
 
-bool __cdecl `anonymous_namespace'::readHeader(ReadBuffer *param_1,hkImageHeader *param_2)
+bool __cdecl `anonymous_namespace'::readHeader(ReadBuffer *buffer,hkImageHeader *out_header)
 
 {
   bool bVar1;
@@ -346,16 +345,16 @@ bool __cdecl `anonymous_namespace'::readHeader(ReadBuffer *param_1,hkImageHeader
   uint local_res20 [2];
   hkImageHeader local_28;
   
-  bVar1 = readHeader(param_1,(int *)local_res18,(int *)local_res20);
+  bVar1 = readHeader(buffer,(int *)local_res18,(int *)local_res20);
   if (bVar1) {
     hkImageHeader::hkImageHeader(&local_28);
-    param_2->m_width = local_res18[0];
-    param_2->m_height = local_res20[0];
-    param_2->m_format = R32_G32_B32_FLOAT;
-    param_2->m_numMipLevels = 1;
-    param_2->m_numArrayElements = 1;
-    param_2->m_numFaces = 1;
-    param_2->m_depth = 1;
+    out_header->m_width = local_res18[0];
+    out_header->m_height = local_res20[0];
+    out_header->m_format = R32_G32_B32_FLOAT;
+    out_header->m_numMipLevels = 1;
+    out_header->m_numArrayElements = 1;
+    out_header->m_numFaces = 1;
+    out_header->m_depth = 1;
     return true;
   }
   return false;
@@ -365,37 +364,36 @@ bool __cdecl `anonymous_namespace'::readHeader(ReadBuffer *param_1,hkImageHeader
 // 142E0C3A0  readImageContent  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/imageutilities/fileformats/hkhdrfileformat.cpp:200)
 
 bool __cdecl
-`anonymous_namespace'::readImageContent(ReadBuffer *param_1,int param_2,int param_3,float *param_4)
+`anonymous_namespace'::readImageContent(ReadBuffer *buffer,int width,int height,float *output)
 
 {
   bool bVar1;
-  uchar (*pauVar2) [4];
-  uint uVar3;
+  uchar (*scanline) [4];
+  uint uVar2;
   uint local_res10 [2];
   
-  hkIo::ReadBuffer::prefetchAll(param_1);
-  local_res10[0] = param_2;
-  if (param_2 == 0) {
-    pauVar2 = (uchar (*) [4])0x0;
+  hkIo::ReadBuffer::prefetchAll(buffer);
+  local_res10[0] = width;
+  if (width == 0) {
+    scanline = (uchar (*) [4])0x0;
   }
   else {
-    pauVar2 = hkMemoryAllocator::bufAlloc2
-                        ((hkMemoryAllocator *)&hkContainerTempAllocator::s_alloc,4,
-                         (int *)local_res10);
+    scanline = hkMemoryAllocator::bufAlloc2
+                         ((hkMemoryAllocator *)&hkContainerTempAllocator::s_alloc,4,
+                          (int *)local_res10);
   }
-  uVar3 = 0x80000000;
+  uVar2 = 0x80000000;
   if (local_res10[0] != 0) {
-    uVar3 = local_res10[0];
+    uVar2 = local_res10[0];
   }
-  while ((param_3 = param_3 + -1, -1 < param_3 && (bVar1 = decrunch(pauVar2,param_2,param_1), bVar1)
-         )) {
-    workOnRGBE(pauVar2,param_2,param_4);
-    param_4 = param_4 + param_2 * 3;
+  while ((height = height + -1, -1 < height && (bVar1 = decrunch(scanline,width,buffer), bVar1))) {
+    workOnRGBE(scanline,width,output);
+    output = output + width * 3;
   }
-  if (-1 < (int)uVar3) {
+  if (-1 < (int)uVar2) {
     hkMemoryAllocator::bufFree2
-              ((hkMemoryAllocator *)&hkContainerTempAllocator::s_alloc,pauVar2,4,uVar3 & 0x3fffffff)
-    ;
+              ((hkMemoryAllocator *)&hkContainerTempAllocator::s_alloc,scanline,4,uVar2 & 0x3fffffff
+              );
   }
   return true;
 }
@@ -404,11 +402,11 @@ bool __cdecl
 // 142E0C6B0  writeImage  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/imageutilities/fileformats/hkhdrfileformat.cpp:216)
 
 hkResult __thiscall
-hkHdrFileFormat::writeImage(hkHdrFileFormat *this,WriteBufferAdapter *param_1,hkImage *param_2)
+hkHdrFileFormat::writeImage(hkHdrFileFormat *this,WriteBufferAdapter *stream,hkImage *image)
 
 {
-  *(undefined4 *)&(param_1->m_impl).m_ptr = 0x80040200;
-  return (hkResult)(int)param_1;
+  *(undefined4 *)&(stream->m_impl).m_ptr = 0x80040200;
+  return (hkResult)(int)stream;
 }
 
 
@@ -416,7 +414,7 @@ hkHdrFileFormat::writeImage(hkHdrFileFormat *this,WriteBufferAdapter *param_1,hk
 
 hkResult __thiscall
 hkHdrFileFormat::readImageHeader
-          (hkHdrFileFormat *this,ReadBufferAdapter *param_1,hkImageHeader *param_2)
+          (hkHdrFileFormat *this,ReadBufferAdapter *stream,hkImageHeader *out_header)
 
 {
   bool bVar1;
@@ -432,29 +430,29 @@ hkHdrFileFormat::readImageHeader
   local_48.m_state.m_offsetAtStart = 0;
   local_48.m_attached.m_bool = '\0';
   local_48.m_impl.m_object = (ReadBufferImpl *)0x0;
-  hkIo::ReadBuffer::attach(&local_48,(ReadBufferAdapter *)param_2);
+  hkIo::ReadBuffer::attach(&local_48,(ReadBufferAdapter *)out_header);
   bVar1 = `anonymous_namespace'::readHeader(&local_48,in_R9);
   if (bVar1) {
-    *(undefined4 *)&(param_1->m_impl).m_object = 0;
+    *(undefined4 *)&(stream->m_impl).m_object = 0;
   }
   else {
-    *(undefined4 *)&(param_1->m_impl).m_object = 0x80040200;
+    *(undefined4 *)&(stream->m_impl).m_object = 0x80040200;
   }
   hkIo::ReadBuffer::~ReadBuffer(&local_48);
-  return (hkResult)(int)param_1;
+  return (hkResult)(int)stream;
 }
 
 
 // 142E0C280  readImage  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/imageutilities/fileformats/hkhdrfileformat.cpp:230)
 
 hkResult __thiscall
-hkHdrFileFormat::readImage(hkHdrFileFormat *this,ReadBufferAdapter *param_1,hkImage *param_2)
+hkHdrFileFormat::readImage(hkHdrFileFormat *this,ReadBufferAdapter *stream,hkImage *image)
 
 {
-  uint uVar1;
-  bool bVar2;
-  float *pfVar3;
-  uint uVar4;
+  uint height;
+  bool bVar1;
+  float *output;
+  uint width;
   hkImage *in_R9;
   hkImageHeader local_68;
   ReadBuffer local_48;
@@ -468,31 +466,31 @@ hkHdrFileFormat::readImage(hkHdrFileFormat *this,ReadBufferAdapter *param_1,hkIm
   local_48.m_state.m_offsetAtStart = 0;
   local_48.m_attached.m_bool = '\0';
   local_48.m_impl.m_object = (ReadBufferImpl *)0x0;
-  hkIo::ReadBuffer::attach(&local_48,(ReadBufferAdapter *)param_2);
+  hkIo::ReadBuffer::attach(&local_48,(ReadBufferAdapter *)image);
   hkIo::ReadBuffer::prefetchAll(&local_48);
   hkImageHeader::hkImageHeader(&local_68);
-  bVar2 = `anonymous_namespace'::readHeader(&local_48,&local_68);
-  if (bVar2) {
+  bVar1 = `anonymous_namespace'::readHeader(&local_48,&local_68);
+  if (bVar1) {
     hkImage::reset(in_R9,&local_68);
-    pfVar3 = hkImage::getDataPointer<float>(in_R9);
-    uVar1 = 1;
+    output = hkImage::getDataPointer<float>(in_R9);
+    height = 1;
     if (1 < local_68.m_height) {
-      uVar1 = local_68.m_height;
+      height = local_68.m_height;
     }
-    uVar4 = 1;
+    width = 1;
     if (1 < local_68.m_width) {
-      uVar4 = local_68.m_width;
+      width = local_68.m_width;
     }
-    bVar2 = `anonymous_namespace'::readImageContent(&local_48,uVar4,uVar1,pfVar3);
-    if (bVar2) {
-      *(undefined4 *)&(param_1->m_impl).m_object = 0;
+    bVar1 = `anonymous_namespace'::readImageContent(&local_48,width,height,output);
+    if (bVar1) {
+      *(undefined4 *)&(stream->m_impl).m_object = 0;
       goto LAB_142e0c339;
     }
   }
-  *(undefined4 *)&(param_1->m_impl).m_object = 0x80040200;
+  *(undefined4 *)&(stream->m_impl).m_object = 0x80040200;
 LAB_142e0c339:
   hkIo::ReadBuffer::~ReadBuffer(&local_48);
-  return (hkResult)(int)param_1;
+  return (hkResult)(int)stream;
 }
 
 

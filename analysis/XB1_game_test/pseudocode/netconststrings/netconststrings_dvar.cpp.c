@@ -18,17 +18,17 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 // global s_networkDvarCount 14c9b77a0 HighGlobal uint (4)
 // global s_codInfoDvarCount 14c9b77a4 HighGlobal uint (4)
 
-void __cdecl NetConstStrings_InitNetworkDvars_Callback(dvar_t *param_1,void *param_2)
+void __cdecl NetConstStrings_InitNetworkDvars_Callback(dvar_t *dvar,void *userData)
 
 {
   ulonglong uVar1;
   
-  if (param_1 == (dvar_t *)0x0) {
+  if (dvar == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\netconststrings\\netconststrings_dvar.cpp"
                        ,0x42,ASSERT_TYPE_ASSERT,"(dvar)","%s");
   }
-  if ((param_1->flags & 0x18) != 0) {
+  if ((dvar->flags & 0x18) != 0) {
     if ((0xff < s_networkDvarCount) &&
        (Sys_Error((ObfuscateErrorText)0x143ffb380), 0xff < s_networkDvarCount)) {
                     /* WARNING: Subroutine does not return */
@@ -41,14 +41,14 @@ void __cdecl NetConstStrings_InitNetworkDvars_Callback(dvar_t *param_1,void *par
     }
     uVar1 = (ulonglong)s_networkDvarCount;
     s_networkDvarCount = s_networkDvarCount + 1;
-    s_networkDvars[uVar1] = param_1;
-    if ((param_1->flags & 8) != 0) {
+    s_networkDvars[uVar1] = dvar;
+    if ((dvar->flags & 8) != 0) {
       if (99 < s_codInfoDvarCount) {
         Sys_Error((ObfuscateErrorText)0x143ffb4d0);
       }
       uVar1 = (ulonglong)s_codInfoDvarCount;
       s_codInfoDvarCount = s_codInfoDvarCount + 1;
-      s_codinfoDvars[uVar1] = param_1;
+      s_codinfoDvars[uVar1] = dvar;
     }
   }
   return;
@@ -58,15 +58,15 @@ void __cdecl NetConstStrings_InitNetworkDvars_Callback(dvar_t *param_1,void *par
 // 14138B150  NetConstStrings_ShutdownNetworkDvars_Callback  (netconststrings/netconststrings_dvar.cpp:100)
 // global s_networkDvarCount 14c9b77a0 HighGlobal uint (4)
 
-void __cdecl NetConstStrings_ShutdownNetworkDvars_Callback(dvar_t *param_1,void *param_2)
+void __cdecl NetConstStrings_ShutdownNetworkDvars_Callback(dvar_t *dvar,void *userData)
 
 {
-  if (param_1 == (dvar_t *)0x0) {
+  if (dvar == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\netconststrings\\netconststrings_dvar.cpp"
                        ,0x65,ASSERT_TYPE_ASSERT,"(dvar)","%s");
   }
-  if ((param_1->flags & 0x18) != 0) {
+  if ((dvar->flags & 0x18) != 0) {
     if (s_networkDvarCount == 0) {
       Sys_Error((ObfuscateErrorText)0x143ffb530);
     }
@@ -80,7 +80,7 @@ void __cdecl NetConstStrings_ShutdownNetworkDvars_Callback(dvar_t *param_1,void 
                          "s_networkDvarCount doesn\'t index ARRAY_COUNT( s_networkDvars )\n\t%i not in [0, %i)"
                         );
     }
-    if (s_networkDvars[s_networkDvarCount] != param_1) {
+    if (s_networkDvars[s_networkDvarCount] != dvar) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\netconststrings\\netconststrings_dvar.cpp"
                          ,0x73,ASSERT_TYPE_ASSERT,"(s_networkDvars[s_networkDvarCount] == dvar)",
@@ -103,16 +103,16 @@ void __cdecl NetConstStrings_RegisterScriptDvars(void)
   bool bVar2;
   uint uVar3;
   int iVar4;
-  char *pcVar5;
-  dvar_t *pdVar6;
-  char *pcVar7;
+  char *dvarName;
+  dvar_t *pdVar5;
+  char *pcVar6;
   char *_Str;
-  ulonglong uVar8;
-  uint uVar9;
-  uint uVar10;
-  double dVar11;
-  undefined1 auVar12 [64];
-  undefined1 auVar13 [64];
+  ulonglong uVar7;
+  uint flags;
+  uint row;
+  double dVar8;
+  undefined1 auVar9 [64];
+  undefined1 auVar10 [64];
   StringTable *local_res8;
   
   StringTable_GetAsset("mp/scriptClientData.csv",&local_res8);
@@ -122,70 +122,70 @@ void __cdecl NetConstStrings_RegisterScriptDvars(void)
                        ,0x82,ASSERT_TYPE_ASSERT,"(scriptClientData)","%s");
   }
   uVar3 = StringTable_GetRowCount(local_res8);
-  uVar10 = 0;
+  row = 0;
   if (uVar3 != 0) {
-    auVar12 = ZEXT464(0x7f7fffff);
-    auVar13 = ZEXT464(0xff7fffff);
+    auVar9 = ZEXT464(0x7f7fffff);
+    auVar10 = ZEXT464(0xff7fffff);
     do {
-      pcVar5 = StringTable_GetColumnValueForRow(local_res8,uVar10,1);
-      bVar2 = Dvar_IsValidName(pcVar5);
+      dvarName = StringTable_GetColumnValueForRow(local_res8,row,1);
+      bVar2 = Dvar_IsValidName(dvarName);
       if (!bVar2) {
         Sys_Error((ObfuscateErrorText)0x143ffb660);
       }
-      pdVar6 = Dvar_FindVarByName(pcVar5);
-      if (pdVar6 != (dvar_t *)0x0) {
+      pdVar5 = Dvar_FindVarByName(dvarName);
+      if (pdVar5 != (dvar_t *)0x0) {
         Sys_Error((ObfuscateErrorText)0x143ffb6a0);
       }
       if (s_networkDvarCount == 0x100) {
         Sys_Error((ObfuscateErrorText)0x143ffb6e0);
       }
-      pcVar7 = StringTable_GetColumnValueForRow(local_res8,uVar10,0);
-      if (*pcVar7 == 'c') {
-        uVar9 = 0x114;
+      pcVar6 = StringTable_GetColumnValueForRow(local_res8,row,0);
+      if (*pcVar6 == 'c') {
+        flags = 0x114;
 LAB_14138a942:
         bVar2 = false;
       }
       else {
-        if (*pcVar7 != 's') {
+        if (*pcVar6 != 's') {
           Sys_Error((ObfuscateErrorText)0x143ffb7c0);
-          uVar9 = 0;
+          flags = 0;
           goto LAB_14138a942;
         }
         if (99 < s_codInfoDvarCount) {
           Sys_Error((ObfuscateErrorText)0x143ffb750);
         }
         bVar2 = true;
-        uVar9 = 0x18c;
+        flags = 0x18c;
       }
-      pcVar7 = StringTable_GetColumnValueForRow(local_res8,uVar10,2);
-      _Str = StringTable_GetColumnValueForRow(local_res8,uVar10,3);
-      cVar1 = *pcVar7;
+      pcVar6 = StringTable_GetColumnValueForRow(local_res8,row,2);
+      _Str = StringTable_GetColumnValueForRow(local_res8,row,3);
+      cVar1 = *pcVar6;
       if (cVar1 == 'b') {
         iVar4 = atoi(_Str);
-        pdVar6 = Dvar_RegisterBool(pcVar5,iVar4 != 0,uVar9,"ScriptClientData Generated Bool");
+        pdVar5 = Dvar_RegisterBool(dvarName,iVar4 != 0,flags,"ScriptClientData Generated Bool");
       }
       else if (cVar1 == 'f') {
-        dVar11 = atof(_Str);
-        pdVar6 = Dvar_RegisterFloat(pcVar5,(float)dVar11,auVar13._0_4_,auVar12._0_4_,uVar9,
+        dVar8 = atof(_Str);
+        pdVar5 = Dvar_RegisterFloat(dvarName,(float)dVar8,auVar10._0_4_,auVar9._0_4_,flags,
                                     "ScriptClientData Generated Float");
       }
       else if (cVar1 == 'i') {
         iVar4 = atoi(_Str);
-        pdVar6 = Dvar_RegisterInt(pcVar5,iVar4,-0x80000000,0x7fffffff,uVar9,
+        pdVar5 = Dvar_RegisterInt(dvarName,iVar4,-0x80000000,0x7fffffff,flags,
                                   "ScriptClientData Generated Int");
       }
       else if (cVar1 == 's') {
-        pdVar6 = Dvar_RegisterString(pcVar5,_Str,uVar9,"ScriptClientData Generated String");
+        pdVar5 = Dvar_RegisterString(dvarName,_Str,flags,"ScriptClientData Generated String");
       }
       else {
         Sys_Error((ObfuscateErrorText)0x143ffb8c0);
       }
-      if (pdVar6 == (dvar_t *)0x0) {
+      if (pdVar5 == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\netconststrings\\netconststrings_dvar.cpp"
                            ,0xd2,ASSERT_TYPE_ASSERT,"(dvar)","%s");
       }
-      if ((pdVar6->flags & 8) != 0) {
+      if ((pdVar5->flags & 8) != 0) {
         if (!bVar2) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\netconststrings\\netconststrings_dvar.cpp"
@@ -200,9 +200,9 @@ LAB_14138a942:
                              "s_codInfoDvarCount doesn\'t index ARRAY_COUNT( s_codinfoDvars )\n\t%i not in [0, %i)"
                             );
         }
-        uVar8 = (ulonglong)s_codInfoDvarCount;
+        uVar7 = (ulonglong)s_codInfoDvarCount;
         s_codInfoDvarCount = s_codInfoDvarCount + 1;
-        s_codinfoDvars[uVar8] = pdVar6;
+        s_codinfoDvars[uVar7] = pdVar5;
       }
       if (0xff < s_networkDvarCount) {
                     /* WARNING: Subroutine does not return */
@@ -213,11 +213,11 @@ LAB_14138a942:
                            "s_networkDvarCount doesn\'t index ARRAY_COUNT( s_networkDvars )\n\t%i not in [0, %i)"
                           );
       }
-      uVar8 = (ulonglong)s_networkDvarCount;
-      uVar10 = uVar10 + 1;
+      uVar7 = (ulonglong)s_networkDvarCount;
+      row = row + 1;
       s_networkDvarCount = s_networkDvarCount + 1;
-      s_networkDvars[uVar8] = pdVar6;
-    } while (uVar10 < uVar3);
+      s_networkDvars[uVar7] = pdVar5;
+    } while (row < uVar3);
   }
   return;
 }
@@ -326,10 +326,10 @@ void __cdecl NetConstStrings_ShutdownNetworkDvars(void)
 
 {
   bool bVar1;
-  int iVar2;
-  char *pcVar3;
-  dvar_t *pdVar4;
-  ComGameModeApplication *pCVar5;
+  int row;
+  char *dvarName;
+  dvar_t *dvar;
+  ComGameModeApplication *pCVar2;
   StringTable *local_res8;
   
   bVar1 = Com_GameMode_SupportsFeature(NET_CONST_STRING_NETWORK_DVARS);
@@ -348,18 +348,18 @@ void __cdecl NetConstStrings_ShutdownNetworkDvars(void)
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\netconststrings\\netconststrings_dvar.cpp"
                            ,0xec,ASSERT_TYPE_ASSERT,"(scriptClientData)","%s");
       }
-      iVar2 = StringTable_GetRowCount(local_res8);
-      while (iVar2 = iVar2 + -1, -1 < iVar2) {
-        pcVar3 = StringTable_GetColumnValueForRow(local_res8,iVar2,1);
-        bVar1 = Dvar_IsValidName(pcVar3);
+      row = StringTable_GetRowCount(local_res8);
+      while (row = row + -1, -1 < row) {
+        dvarName = StringTable_GetColumnValueForRow(local_res8,row,1);
+        bVar1 = Dvar_IsValidName(dvarName);
         if (!bVar1) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\netconststrings\\netconststrings_dvar.cpp"
                              ,0xf3,ASSERT_TYPE_ASSERT,"(Dvar_IsValidName( nameStr ))",
                              "%s\n\tmp/scriptClientData.csv invalid name \'%s\' at index %i");
         }
-        pdVar4 = Dvar_FindVarByName(pcVar3);
-        if (pdVar4 == (dvar_t *)0x0) {
+        dvar = Dvar_FindVarByName(dvarName);
+        if (dvar == (dvar_t *)0x0) {
           Sys_Error((ObfuscateErrorText)0x143ffbb60);
         }
         else {
@@ -373,7 +373,7 @@ void __cdecl NetConstStrings_ShutdownNetworkDvars(void)
                                "s_networkDvarCount doesn\'t index ARRAY_COUNT( s_networkDvars )\n\t%i not in [0, %i)"
                               );
           }
-          if (pdVar4 != s_networkDvars[s_networkDvarCount]) {
+          if (dvar != s_networkDvars[s_networkDvarCount]) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\netconststrings\\netconststrings_dvar.cpp"
                                ,0xfc,ASSERT_TYPE_ASSERT,
@@ -381,7 +381,7 @@ void __cdecl NetConstStrings_ShutdownNetworkDvars(void)
                                "%s\n\tOut of order dvar deregistration");
           }
           s_networkDvars[s_networkDvarCount] = (dvar_t *)0x0;
-          Dvar_Deregister(pdVar4);
+          Dvar_Deregister(dvar);
         }
       }
       s_ncsScriptDvarsRegistered = false;
@@ -399,8 +399,8 @@ void __cdecl NetConstStrings_ShutdownNetworkDvars(void)
     memset(s_codinfoDvars,0,800);
     s_codInfoDvarCount = 0;
     s_ncsDvarChecksum = 0;
-    pCVar5 = ComGameModeApplication::GetActiveApplication();
-    (**(code **)((longlong)*pCVar5 + 0x38))(pCVar5);
+    pCVar2 = ComGameModeApplication::GetActiveApplication();
+    (**(code **)((longlong)*pCVar2 + 0x38))(pCVar2);
   }
   return;
 }
@@ -427,7 +427,7 @@ int __cdecl NetConstStrings_GetDvarChecksum(void)
 // global s_ncsDvarInitialized 14c9b77ac HighGlobal bool (1)
 // global s_codInfoDvarCount 14c9b77a4 HighGlobal uint (4)
 
-void __cdecl NetConstStrings_ForEachCodInfoDvar(_func___cdecl_void_uint_dvar_t_ptr *param_1)
+void __cdecl NetConstStrings_ForEachCodInfoDvar(_func___cdecl_void_uint_dvar_t_ptr *callback)
 
 {
   dvar_t *pdVar1;
@@ -439,7 +439,7 @@ void __cdecl NetConstStrings_ForEachCodInfoDvar(_func___cdecl_void_uint_dvar_t_p
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\netconststrings\\netconststrings_dvar.cpp"
                        ,0x179,ASSERT_TYPE_ASSERT,"(s_ncsDvarInitialized)","%s");
   }
-  if (param_1 == (_func___cdecl_void_uint_dvar_t_ptr *)0x0) {
+  if (callback == (_func___cdecl_void_uint_dvar_t_ptr *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\netconststrings\\netconststrings_dvar.cpp"
                        ,0x17a,ASSERT_TYPE_ASSERT,"(callback)","%s");
@@ -468,7 +468,7 @@ void __cdecl NetConstStrings_ForEachCodInfoDvar(_func___cdecl_void_uint_dvar_t_p
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\netconststrings\\netconststrings_dvar.cpp"
                            ,0x181,ASSERT_TYPE_ASSERT,"(dvar->flags & (1 << 3))","%s");
       }
-      (*param_1)(uVar2,pdVar1);
+      (*callback)(uVar2,pdVar1);
       uVar3 = (ulonglong)(uVar2 + 1);
     } while (uVar2 + 1 < s_codInfoDvarCount);
   }
@@ -479,16 +479,16 @@ void __cdecl NetConstStrings_ForEachCodInfoDvar(_func___cdecl_void_uint_dvar_t_p
 // 141389F70  NetConstStrings_GetCodInfoDvarAtIndex  (netconststrings/netconststrings_dvar.cpp:393)
 // global s_codInfoDvarCount 14c9b77a4 HighGlobal uint (4)
 
-bool __cdecl NetConstStrings_GetCodInfoDvarAtIndex(uint param_1,dvar_t **param_2)
+bool __cdecl NetConstStrings_GetCodInfoDvarAtIndex(uint codInfoIndex,dvar_t **outDvar)
 
 {
-  if (param_2 == (dvar_t **)0x0) {
+  if (outDvar == (dvar_t **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\netconststrings\\netconststrings_dvar.cpp"
                        ,0x18a,ASSERT_TYPE_ASSERT,"(outDvar)","%s");
   }
-  if (param_1 < s_codInfoDvarCount) {
-    if (99 < param_1) {
+  if (codInfoIndex < s_codInfoDvarCount) {
+    if (99 < codInfoIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\netconststrings\\netconststrings_dvar.cpp"
                          ,0x18e,ASSERT_TYPE_ASSERT,
@@ -497,10 +497,10 @@ bool __cdecl NetConstStrings_GetCodInfoDvarAtIndex(uint param_1,dvar_t **param_2
                          "codInfoIndex doesn\'t index ARRAY_COUNT( s_codinfoDvars )\n\t%i not in [0, %i)"
                         );
     }
-    *param_2 = s_codinfoDvars[param_1];
+    *outDvar = s_codinfoDvars[codInfoIndex];
     return true;
   }
-  *param_2 = (dvar_t *)0x0;
+  *outDvar = (dvar_t *)0x0;
   return false;
 }
 
@@ -509,7 +509,7 @@ bool __cdecl NetConstStrings_GetCodInfoDvarAtIndex(uint param_1,dvar_t **param_2
 // global s_ncsDvarInitialized 14c9b77ac HighGlobal bool (1)
 // global s_networkDvarCount 14c9b77a0 HighGlobal uint (4)
 
-bool __cdecl NetConstStrings_GetNetworkDvarIndex(dvar_t *param_1,uint *param_2)
+bool __cdecl NetConstStrings_GetNetworkDvarIndex(dvar_t *dvar,uint *outDvarIndex)
 
 {
   uint uVar1;
@@ -520,12 +520,12 @@ bool __cdecl NetConstStrings_GetNetworkDvarIndex(dvar_t *param_1,uint *param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\netconststrings\\netconststrings_dvar.cpp"
                        ,0x19a,ASSERT_TYPE_ASSERT,"(s_ncsDvarInitialized)","%s");
   }
-  if (param_1 == (dvar_t *)0x0) {
+  if (dvar == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\netconststrings\\netconststrings_dvar.cpp"
                        ,0x19b,ASSERT_TYPE_ASSERT,"(dvar)","%s");
   }
-  if (param_2 == (uint *)0x0) {
+  if (outDvarIndex == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\netconststrings\\netconststrings_dvar.cpp"
                        ,0x19c,ASSERT_TYPE_ASSERT,"(outDvarIndex)","%s");
@@ -534,15 +534,15 @@ bool __cdecl NetConstStrings_GetNetworkDvarIndex(dvar_t *param_1,uint *param_2)
   if (s_networkDvarCount != 0) {
     ppdVar2 = s_networkDvars;
     do {
-      if (*ppdVar2 == param_1) {
-        *param_2 = uVar1;
+      if (*ppdVar2 == dvar) {
+        *outDvarIndex = uVar1;
         return true;
       }
       uVar1 = uVar1 + 1;
       ppdVar2 = ppdVar2 + 1;
     } while (uVar1 < s_networkDvarCount);
   }
-  *param_2 = 0;
+  *outDvarIndex = 0;
   return false;
 }
 
@@ -551,7 +551,7 @@ bool __cdecl NetConstStrings_GetNetworkDvarIndex(dvar_t *param_1,uint *param_2)
 // global s_ncsDvarInitialized 14c9b77ac HighGlobal bool (1)
 // global s_networkDvarCount 14c9b77a0 HighGlobal uint (4)
 
-bool __cdecl NetConstStrings_GetNetworkDvarAtIndex(uint param_1,dvar_t **param_2)
+bool __cdecl NetConstStrings_GetNetworkDvarAtIndex(uint networkDvarIndex,dvar_t **outDvar)
 
 {
   if (!s_ncsDvarInitialized) {
@@ -559,16 +559,16 @@ bool __cdecl NetConstStrings_GetNetworkDvarAtIndex(uint param_1,dvar_t **param_2
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\netconststrings\\netconststrings_dvar.cpp"
                        ,0x1ae,ASSERT_TYPE_ASSERT,"(s_ncsDvarInitialized)","%s");
   }
-  if (param_2 == (dvar_t **)0x0) {
+  if (outDvar == (dvar_t **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\netconststrings\\netconststrings_dvar.cpp"
                        ,0x1af,ASSERT_TYPE_ASSERT,"(outDvar)","%s");
   }
-  if (s_networkDvarCount <= param_1) {
-    *param_2 = (dvar_t *)0x0;
+  if (s_networkDvarCount <= networkDvarIndex) {
+    *outDvar = (dvar_t *)0x0;
     return false;
   }
-  if (0xff < param_1) {
+  if (0xff < networkDvarIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\netconststrings\\netconststrings_dvar.cpp"
                        ,0x1b3,ASSERT_TYPE_ASSERT,
@@ -577,7 +577,7 @@ bool __cdecl NetConstStrings_GetNetworkDvarAtIndex(uint param_1,dvar_t **param_2
                        "networkDvarIndex doesn\'t index ARRAY_COUNT( s_networkDvars )\n\t%i not in [0, %i)"
                       );
   }
-  *param_2 = s_networkDvars[param_1];
+  *outDvar = s_networkDvars[networkDvarIndex];
   return true;
 }
 

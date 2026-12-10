@@ -3,20 +3,20 @@
 // 140B5D8B0  MemBudget_Project  (membudget/membudget_project.cpp:70)
 
 void __cdecl
-MemBudget_Project(MemBudget_PollData *param_1,MemBudget_PollData *param_2,
-                 MemBudget_HardwareType param_3,MemBudget_BuildType param_4)
+MemBudget_Project(MemBudget_PollData *currentPoll,MemBudget_PollData *outProject,
+                 MemBudget_HardwareType hardware,MemBudget_BuildType build)
 
 {
-  MemBudget_PollArray *pMVar1;
-  long64 lVar2;
+  MemBudget_PollArray *bootPoll;
+  long64 lVar1;
   
-  memset(param_2,0,0x3fd8);
-  MemBudget_Project(&param_1->readings,&param_2->readings,param_3,param_4);
-  (param_2->readings).pollValues[0] = 0;
-  (param_2->readings).pollValues[1] = 0;
-  pMVar1 = MemBudget_ContentMemRead_GetContentMem(param_3,param_4);
-  lVar2 = MemBudget_Poll_CalcFreeMem(&param_2->readings,pMVar1);
-  (param_2->readings).pollValues[2] = lVar2;
+  memset(outProject,0,0x3fd8);
+  MemBudget_Project(&currentPoll->readings,&outProject->readings,hardware,build);
+  (outProject->readings).pollValues[0] = 0;
+  (outProject->readings).pollValues[1] = 0;
+  bootPoll = MemBudget_ContentMemRead_GetContentMem(hardware,build);
+  lVar1 = MemBudget_Poll_CalcFreeMem(&outProject->readings,bootPoll);
+  (outProject->readings).pollValues[2] = lVar1;
   return;
 }
 
@@ -24,32 +24,32 @@ MemBudget_Project(MemBudget_PollData *param_1,MemBudget_PollData *param_2,
 // 140B5D540  MemBudget_Project  (membudget/membudget_project.cpp:99)
 
 void __cdecl
-MemBudget_Project(MemBudget_PollArray *param_1,MemBudget_PollArray *param_2,
-                 MemBudget_HardwareType param_3,MemBudget_BuildType param_4)
+MemBudget_Project(MemBudget_PollArray *currentPoll,MemBudget_PollArray *outProject,
+                 MemBudget_HardwareType hardware,MemBudget_BuildType build)
 
 {
   longlong lVar1;
   bool bVar2;
+  MemBudget_PollType pollType;
   MemBudget_PollType MVar3;
-  MemBudget_PollType MVar4;
+  MemBudget_PollArray *pMVar4;
   MemBudget_PollArray *pMVar5;
   MemBudget_PollArray *pMVar6;
-  MemBudget_PollArray *pMVar7;
-  MemBudget_PollType MVar8;
-  uint uVar9;
-  long64 *plVar10;
+  MemBudget_PollType pollType_00;
+  uint uVar7;
+  long64 *plVar8;
   
-  memset(param_2,0,0x130);
-  pMVar5 = MemBudget_ContentMemRead_GetContentMem(param_3,param_4);
-  pMVar6 = MemBudget_BudgetFile_GetCurrentBudgets();
-  pMVar7 = MemBudget_BudgetFile_GetProjectedBudgets(param_3,param_4);
-  uVar9 = 0;
-  plVar10 = param_2->pollValues;
+  memset(outProject,0,0x130);
+  pMVar4 = MemBudget_ContentMemRead_GetContentMem(hardware,build);
+  pMVar5 = MemBudget_BudgetFile_GetCurrentBudgets();
+  pMVar6 = MemBudget_BudgetFile_GetProjectedBudgets(hardware,build);
+  uVar7 = 0;
+  plVar8 = outProject->pollValues;
   do {
-    MVar8 = (MemBudget_PollType)uVar9;
-    bVar2 = MemBudget_Poll_UseBootValueForBudget(MVar8);
-    if ((bVar2) || ((byte)(MVar8 - Executable) < 2)) {
-      if (AuxMemFree < MVar8) {
+    pollType_00 = (MemBudget_PollType)uVar7;
+    bVar2 = MemBudget_Poll_UseBootValueForBudget(pollType_00);
+    if ((bVar2) || ((byte)(pollType_00 - Executable) < 2)) {
+      if (AuxMemFree < pollType_00) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\membudget\\membudget_types.h",0x8f
                            ,ASSERT_TYPE_ASSERT,
@@ -58,13 +58,14 @@ MemBudget_Project(MemBudget_PollArray *param_1,MemBudget_PollArray *param_2,
                            "pollType doesn\'t index ARRAY_COUNT( pollArray.pollValues )\n\t%i not in [0, %i)"
                           );
       }
-      *plVar10 = pMVar5->pollValues[uVar9 & 0xff];
+      *plVar8 = pMVar4->pollValues[uVar7 & 0xff];
     }
-    else if ((MVar8 < Count) && ((0x28000003c0U >> ((ulonglong)(uVar9 & 0xff) & 0x3f) & 1) != 0)) {
-      *plVar10 = 0;
+    else if ((pollType_00 < Count) &&
+            ((0x28000003c0U >> ((ulonglong)(uVar7 & 0xff) & 0x3f) & 1) != 0)) {
+      *plVar8 = 0;
     }
     else {
-      if (AuxMemFree < MVar8) {
+      if (AuxMemFree < pollType_00) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\membudget\\membudget_types.h",0x8f
                            ,ASSERT_TYPE_ASSERT,
@@ -73,7 +74,7 @@ MemBudget_Project(MemBudget_PollArray *param_1,MemBudget_PollArray *param_2,
                            "pollType doesn\'t index ARRAY_COUNT( pollArray.pollValues )\n\t%i not in [0, %i)"
                           );
       }
-      if (AuxMemFree < MVar8) {
+      if (AuxMemFree < pollType_00) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\membudget\\membudget_types.h",0x8f
                            ,ASSERT_TYPE_ASSERT,
@@ -82,28 +83,28 @@ MemBudget_Project(MemBudget_PollArray *param_1,MemBudget_PollArray *param_2,
                            "pollType doesn\'t index ARRAY_COUNT( pollArray.pollValues )\n\t%i not in [0, %i)"
                           );
       }
-      lVar1 = pMVar7->pollValues[uVar9 & 0xff];
-      if ((pMVar6->pollValues[uVar9 & 0xff] == 0) && (lVar1 == 0)) {
-        *plVar10 = *(longlong *)(((longlong)param_1 - (longlong)param_2) + (longlong)plVar10);
+      lVar1 = pMVar6->pollValues[uVar7 & 0xff];
+      if ((pMVar5->pollValues[uVar7 & 0xff] == 0) && (lVar1 == 0)) {
+        *plVar8 = *(longlong *)(((longlong)currentPoll - (longlong)outProject) + (longlong)plVar8);
       }
       else {
-        *plVar10 = lVar1;
-        MVar3 = MemBudget_Poll_GetParentPollType(MVar8);
-        if (MVar3 != Count) {
-          MVar4 = MemBudget_Poll_GetParentPollType(MVar3);
-          if (MVar4 != Count) {
+        *plVar8 = lVar1;
+        pollType = MemBudget_Poll_GetParentPollType(pollType_00);
+        if (pollType != Count) {
+          MVar3 = MemBudget_Poll_GetParentPollType(pollType);
+          if (MVar3 != Count) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\membudget\\membudget_project.cpp"
                                ,0x86,ASSERT_TYPE_ASSERT,
                                "(MemBudget_Poll_GetParentPollType( parentType ) == MemBudget_PollType::Count)"
                                ,"%s");
           }
-          if (MVar8 <= MVar3) {
+          if (pollType_00 <= pollType) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\membudget\\membudget_project.cpp"
                                ,0x87,ASSERT_TYPE_ASSERT,"(parentType < pollType)","%s");
           }
-          if (AuxMemFree < MVar3) {
+          if (AuxMemFree < pollType) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\membudget\\membudget_types.h",
                                0x88,ASSERT_TYPE_ASSERT,
@@ -112,15 +113,16 @@ MemBudget_Project(MemBudget_PollArray *param_1,MemBudget_PollArray *param_2,
                                "pollType doesn\'t index ARRAY_COUNT( outArray.pollValues )\n\t%i not in [0, %i)"
                               );
           }
-          param_2->pollValues[MVar3] =
-               param_2->pollValues[MVar3] +
-               (lVar1 - *(longlong *)(((longlong)param_1 - (longlong)param_2) + (longlong)plVar10));
+          outProject->pollValues[pollType] =
+               outProject->pollValues[pollType] +
+               (lVar1 - *(longlong *)
+                         (((longlong)currentPoll - (longlong)outProject) + (longlong)plVar8));
         }
       }
     }
-    uVar9 = uVar9 + 1;
-    plVar10 = plVar10 + 1;
-    if (0x25 < uVar9) {
+    uVar7 = uVar7 + 1;
+    plVar8 = plVar8 + 1;
+    if (0x25 < uVar7) {
       return;
     }
   } while( true );
@@ -137,7 +139,7 @@ MemBudget_Project(MemBudget_PollArray *param_1,MemBudget_PollArray *param_2,
 /* WARNING: Function: __chkstk replaced with injection: alloca_probe */
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl MemBudget_Project_UpdateXB3Mem(MemBudget_PollData *param_1)
+void __cdecl MemBudget_Project_UpdateXB3Mem(MemBudget_PollData *hudPoll)
 
 {
   MemBudget_PollArray *pMVar1;
@@ -151,13 +153,13 @@ void __cdecl MemBudget_Project_UpdateXB3Mem(MemBudget_PollData *param_1)
   uStack_10 = 0x140b5d9f0;
   local_18 = __security_cookie ^ (ulonglong)auStack_4018;
   memset(local_3ff8,0,0x3fd8);
-  MemBudget_Project(&param_1->readings,&local_150,Durango,Test);
+  MemBudget_Project(&hudPoll->readings,&local_150,Durango,Test);
   local_150.pollValues[0] = 0;
   local_150.pollValues[1] = 0;
   pMVar1 = MemBudget_ContentMemRead_GetContentMem(Durango,Test);
   s_freeXB3Test = MemBudget_Poll_CalcFreeMem(&local_150,pMVar1);
   memset(local_3ff8,0,0x3fd8);
-  MemBudget_Project(&param_1->readings,&local_150,Durango,Ship);
+  MemBudget_Project(&hudPoll->readings,&local_150,Durango,Ship);
   local_150.pollValues[0] = 0;
   local_150.pollValues[1] = 0;
   pMVar1 = MemBudget_ContentMemRead_GetContentMem(Durango,Ship);
@@ -217,13 +219,13 @@ long64 __cdecl MemBudget_Project_GetMemreportLevelFastfileBudget(void)
 
 // 140B5D9C0  MemBudget_Project_GetMinimumDesiredFreeShipMem  (membudget/membudget_project.cpp:209)
 
-long64 __cdecl MemBudget_Project_GetMinimumDesiredFreeShipMem(bool param_1)
+long64 __cdecl MemBudget_Project_GetMinimumDesiredFreeShipMem(bool bigmap)
 
 {
   long64 lVar1;
   
   lVar1 = 0x1f400000;
-  if (param_1) {
+  if (bigmap) {
     lVar1 = 0x2bc00000;
   }
   return lVar1;

@@ -25,24 +25,25 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 bool __cdecl
 SV_SnapshotArchiveMP_WriteCachedPlayerState
-          (uint param_1,cachedSnapshotPlayerState_t *param_2,cachedPlayerState_t *param_3)
+          (uint clientIndex,cachedSnapshotPlayerState_t *cachedFrame,cachedPlayerState_t *toCachedPs
+          )
 
 {
   undefined3 uVar1;
   int iVar2;
   clientState_t *pcVar3;
   
-  iVar2 = G_ActiveMP_GetFollowPlayerState(param_1,&param_3->ps);
+  iVar2 = G_ActiveMP_GetFollowPlayerState(clientIndex,&toCachedPs->ps);
   if (iVar2 == 0) {
     return false;
   }
-  pcVar3 = G_MainMP_GetClientState(param_1);
+  pcVar3 = G_MainMP_GetClientState(clientIndex);
   if (pcVar3 == (clientState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_archive_mp.cpp"
                        ,0x29,ASSERT_TYPE_ASSERT,"( cs )","%s");
   }
-  if (pcVar3->clientIndex != (param_3->ps).clientNum) {
+  if (pcVar3->clientIndex != (toCachedPs->ps).clientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_archive_mp.cpp"
                        ,0x2a,ASSERT_TYPE_ASSERT,
@@ -50,18 +51,18 @@ SV_SnapshotArchiveMP_WriteCachedPlayerState
                        "cs->clientIndex == toCachedPs->ps.clientNum\n\t%i, %i");
   }
   uVar1 = *(undefined3 *)&pcVar3->field_0x5;
-  param_3->team = pcVar3->team;
-  *(undefined3 *)&param_3->field_0x53a5 = uVar1;
-  param_3->archivedFrame = param_2->archivedFrame;
-  param_3->time = param_2->time;
-  param_3->lastUsedTime = 0;
-  (param_3->origin).v[0] = (param_3->ps).origin.v[0];
-  (param_3->origin).v[1] = (param_3->ps).origin.v[1];
-  (param_3->origin).v[2] = (param_3->ps).origin.v[2];
-  (param_3->angles).v[0] = (param_3->ps).viewangles.v[0];
-  (param_3->angles).v[1] = (param_3->ps).viewangles.v[1];
-  (param_3->angles).v[2] = (param_3->ps).viewangles.v[2];
-  G_ActiveMP_ValidateFollowPlayerState(&param_3->ps);
+  toCachedPs->team = pcVar3->team;
+  *(undefined3 *)&toCachedPs->field_0x53a5 = uVar1;
+  toCachedPs->archivedFrame = cachedFrame->archivedFrame;
+  toCachedPs->time = cachedFrame->time;
+  toCachedPs->lastUsedTime = 0;
+  (toCachedPs->origin).v[0] = (toCachedPs->ps).origin.v[0];
+  (toCachedPs->origin).v[1] = (toCachedPs->ps).origin.v[1];
+  (toCachedPs->origin).v[2] = (toCachedPs->ps).origin.v[2];
+  (toCachedPs->angles).v[0] = (toCachedPs->ps).viewangles.v[0];
+  (toCachedPs->angles).v[1] = (toCachedPs->ps).viewangles.v[1];
+  (toCachedPs->angles).v[2] = (toCachedPs->ps).viewangles.v[2];
+  G_ActiveMP_ValidateFollowPlayerState(&toCachedPs->ps);
   return true;
 }
 
@@ -188,7 +189,7 @@ void __thiscall SnapshotInfo::reset(SnapshotInfo *this)
 
 bool __cdecl
 SV_SnapshotArchiveMP_WriteCachedPlayerStateTransforms
-          (uint param_1,cachedPlayerState_t *param_2,vec3_t *param_3,vec3_t *param_4)
+          (uint clientIndex,cachedPlayerState_t *cachedPs,vec3_t *outOrigin,vec3_t *outAngles)
 
 {
   undefined1 auVar1 [16];
@@ -198,17 +199,17 @@ SV_SnapshotArchiveMP_WriteCachedPlayerStateTransforms
   dvar_t *pdVar5;
   bool bVar6;
   SvClientMP *pSVar7;
-  int iVar8;
-  longlong lVar9;
+  int archiveFrameNum;
+  longlong lVar8;
+  uint uVar9;
   uint uVar10;
-  uint uVar11;
-  int *piVar12;
-  undefined1 auVar13 [16];
-  undefined1 auVar14 [64];
+  int *piVar11;
+  undefined1 auVar12 [16];
+  undefined1 auVar13 [64];
+  float fVar14;
   float fVar15;
   float fVar16;
   float fVar17;
-  float fVar18;
   undefined1 auStackY_178 [32];
   vec3_t local_138;
   vec3_t local_128;
@@ -218,17 +219,17 @@ SV_SnapshotArchiveMP_WriteCachedPlayerStateTransforms
   ulonglong local_a8;
   
   local_a8 = __security_cookie ^ (ulonglong)auStackY_178;
-  if (param_2 == (cachedPlayerState_t *)0x0) {
+  if (cachedPs == (cachedPlayerState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_archive_mp.cpp"
                        ,0x42,ASSERT_TYPE_ASSERT,"( cachedPs != nullptr )","%s");
   }
-  param_3->v[0] = (param_2->origin).v[0];
-  param_3->v[1] = (param_2->origin).v[1];
-  param_3->v[2] = (param_2->origin).v[2];
-  param_4->v[0] = (param_2->angles).v[0];
-  param_4->v[1] = (param_2->angles).v[1];
-  param_4->v[2] = (param_2->angles).v[2];
+  outOrigin->v[0] = (cachedPs->origin).v[0];
+  outOrigin->v[1] = (cachedPs->origin).v[1];
+  outOrigin->v[2] = (cachedPs->origin).v[2];
+  outAngles->v[0] = (cachedPs->angles).v[0];
+  outAngles->v[1] = (cachedPs->angles).v[1];
+  outAngles->v[2] = (cachedPs->angles).v[2];
   pdVar4 = DVARBOOL_sv_archive_smooth_transform_origin;
   if (DVARBOOL_sv_archive_smooth_transform_origin == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -256,23 +257,24 @@ SV_SnapshotArchiveMP_WriteCachedPlayerStateTransforms
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_sv_virtual_archive_enabled);
   if (((pdVar4->current).enabled != false) ||
-     (pSVar7 = SvClientMP::GetMpClient(param_1), pSVar7->cumulThinkTime < 1)) {
+     (pSVar7 = SvClientMP::GetMpClient(clientIndex), pSVar7->cumulThinkTime < 1)) {
     return false;
   }
-  uVar11 = 0;
   uVar10 = 0;
-  iVar8 = g_svSnapshotData.archive.nextArchivedSnapshotFrames + -1;
-  if (-1 < iVar8) {
-    piVar12 = aiStack_fc;
+  uVar9 = 0;
+  archiveFrameNum = g_svSnapshotData.archive.nextArchivedSnapshotFrames + -1;
+  if (-1 < archiveFrameNum) {
+    piVar11 = aiStack_fc;
     while( true ) {
-      piVar12 = piVar12 + 1;
+      piVar11 = piVar11 + 1;
       bVar6 = SV_SnapshotMP_GetArchivedPlayerTransform
-                        (param_1,iVar8,&g_svSnapshotData.archive,&local_138,&local_128);
+                        (clientIndex,archiveFrameNum,&g_svSnapshotData.archive,&local_138,&local_128
+                        );
       pdVar4 = DVARINT_sv_cmdMaxExtrapTime;
       if (bVar6) break;
-      uVar10 = uVar10 + g_svSnapshotData.archive.archivedFrameDuration;
-      uVar11 = uVar11 + 1;
-      *piVar12 = iVar8;
+      uVar9 = uVar9 + g_svSnapshotData.archive.archivedFrameDuration;
+      uVar10 = uVar10 + 1;
+      *piVar11 = archiveFrameNum;
       if (DVARINT_sv_cmdMaxExtrapTime == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -280,18 +282,18 @@ SV_SnapshotArchiveMP_WriteCachedPlayerStateTransforms
                           );
       }
       Dvar_CheckFrontendServerThread(DVARINT_sv_cmdMaxExtrapTime);
-      if ((pdVar4->current).integer < (int)uVar10) {
+      if ((pdVar4->current).integer < (int)uVar9) {
         return true;
       }
-      if (0x13 < uVar11) {
+      if (0x13 < uVar10) {
         return true;
       }
-      iVar8 = iVar8 + -1;
-      if (iVar8 < 0) {
+      archiveFrameNum = archiveFrameNum + -1;
+      if (archiveFrameNum < 0) {
         return true;
       }
     }
-    if (0x14 < uVar11) {
+    if (0x14 < uVar10) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_archive_mp.cpp"
                          ,0x80,ASSERT_TYPE_ASSERT,
@@ -300,34 +302,34 @@ SV_SnapshotArchiveMP_WriteCachedPlayerStateTransforms
                          "interpFrameCount not in [0, ARRAY_COUNT( interpFrames )]\n\t%u not in [0, %u]"
                         );
     }
-    lVar9 = (longlong)(int)(uVar11 - 1);
-    if (-1 < (int)(uVar11 - 1)) {
-      uVar11 = 0;
-      fVar15 = 0.0027777778;
-      fVar16 = 0.5;
-      fVar17 = 360.0;
-      auVar1 = vcvtdq2ps_avx(ZEXT416(uVar10));
-      fVar18 = 1.0 / auVar1._0_4_;
-      auVar14 = ZEXT1264(ZEXT812(0));
+    lVar8 = (longlong)(int)(uVar10 - 1);
+    if (-1 < (int)(uVar10 - 1)) {
+      uVar10 = 0;
+      fVar14 = 0.0027777778;
+      fVar15 = 0.5;
+      fVar16 = 360.0;
+      auVar1 = vcvtdq2ps_avx(ZEXT416(uVar9));
+      fVar17 = 1.0 / auVar1._0_4_;
+      auVar13 = ZEXT1264(ZEXT812(0));
       do {
-        uVar11 = uVar11 + g_svSnapshotData.archive.archivedFrameDuration;
-        auVar1 = vcvtdq2ps_avx(ZEXT416(uVar11));
-        fVar2 = auVar1._0_4_ * fVar18;
-        local_108.v[0] = (param_3->v[0] - local_138.v[0]) * fVar2 + local_138.v[0];
-        local_108.v[1] = (param_3->v[1] - local_138.v[1]) * fVar2 + local_138.v[1];
-        fVar3 = (param_4->v[0] - local_128.v[0]) * fVar15;
-        local_108.v[2] = (param_3->v[2] - local_138.v[2]) * fVar2 + local_138.v[2];
-        auVar13 = auVar14._0_16_;
-        auVar1 = vroundss_avx(auVar13,ZEXT416((uint)(fVar3 + fVar16)),1);
-        local_118.v[0] = (fVar3 - auVar1._0_4_) * fVar17 * fVar2 + local_128.v[0];
-        fVar3 = (param_4->v[1] - local_128.v[1]) * fVar15;
-        auVar1 = vroundss_avx(auVar13,ZEXT416((uint)(fVar3 + fVar16)),1);
-        local_118.v[1] = (fVar3 - auVar1._0_4_) * fVar17 * fVar2 + local_128.v[1];
-        fVar3 = (param_4->v[2] - local_128.v[2]) * fVar15;
-        auVar1 = vroundss_avx(auVar13,ZEXT416((uint)(fVar3 + fVar16)),1);
-        local_118.v[2] = (fVar3 - auVar1._0_4_) * fVar17 * fVar2 + local_128.v[2];
+        uVar10 = uVar10 + g_svSnapshotData.archive.archivedFrameDuration;
+        auVar1 = vcvtdq2ps_avx(ZEXT416(uVar10));
+        fVar2 = auVar1._0_4_ * fVar17;
+        local_108.v[0] = (outOrigin->v[0] - local_138.v[0]) * fVar2 + local_138.v[0];
+        local_108.v[1] = (outOrigin->v[1] - local_138.v[1]) * fVar2 + local_138.v[1];
+        fVar3 = (outAngles->v[0] - local_128.v[0]) * fVar14;
+        local_108.v[2] = (outOrigin->v[2] - local_138.v[2]) * fVar2 + local_138.v[2];
+        auVar12 = auVar13._0_16_;
+        auVar1 = vroundss_avx(auVar12,ZEXT416((uint)(fVar3 + fVar15)),1);
+        local_118.v[0] = (fVar3 - auVar1._0_4_) * fVar16 * fVar2 + local_128.v[0];
+        fVar3 = (outAngles->v[1] - local_128.v[1]) * fVar14;
+        auVar1 = vroundss_avx(auVar12,ZEXT416((uint)(fVar3 + fVar15)),1);
+        local_118.v[1] = (fVar3 - auVar1._0_4_) * fVar16 * fVar2 + local_128.v[1];
+        fVar3 = (outAngles->v[2] - local_128.v[2]) * fVar14;
+        auVar1 = vroundss_avx(auVar12,ZEXT416((uint)(fVar3 + fVar15)),1);
+        local_118.v[2] = (fVar3 - auVar1._0_4_) * fVar16 * fVar2 + local_128.v[2];
         bVar6 = SV_SnapshotMP_SetArchivedPlayerTransform
-                          (param_1,aiStack_fc[lVar9 + 1],&g_svSnapshotData.archive,&local_108,
+                          (clientIndex,aiStack_fc[lVar8 + 1],&g_svSnapshotData.archive,&local_108,
                            &local_118);
         if (!bVar6) {
                     /* WARNING: Subroutine does not return */
@@ -336,8 +338,8 @@ SV_SnapshotArchiveMP_WriteCachedPlayerStateTransforms
                              "(SV_SnapshotMP_SetArchivedPlayerTransform( clientIndex, interpFrames[interpFrameIndex], &g_svSnapshotData.archive, interpOrigin, interpAngles ))"
                              ,"%s");
         }
-        lVar9 = lVar9 + -1;
-      } while (-1 < lVar9);
+        lVar8 = lVar8 + -1;
+      } while (-1 < lVar8);
     }
   }
   return true;
@@ -359,8 +361,8 @@ SV_SnapshotArchiveMP_WriteCachedPlayerStateTransforms
 
 bool __cdecl
 SV_SnapshotArchiveMP_EncodeCachedPlayerState
-          (msg_t *param_1,uint param_2,int param_3,cachedPlayerState_t *param_4,
-          cachedPlayerState_t *param_5)
+          (msg_t *msg,uint clientIndex,int serverTime,cachedPlayerState_t *fromCachedPs,
+          cachedPlayerState_t *toCachedPs)
 
 {
   int iVar1;
@@ -370,12 +372,12 @@ SV_SnapshotArchiveMP_EncodeCachedPlayerState
   ulonglong local_30;
   
   local_30 = __security_cookie ^ (ulonglong)auStackY_2d8;
-  if (param_1 == (msg_t *)0x0) {
+  if (msg == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_archive_mp.cpp"
                        ,0x9e,ASSERT_TYPE_ASSERT,"( msg != nullptr )","%s");
   }
-  if (param_5 == (cachedPlayerState_t *)0x0) {
+  if (toCachedPs == (cachedPlayerState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_archive_mp.cpp"
                        ,0x9f,ASSERT_TYPE_ASSERT,"( toCachedPs != nullptr )","%s");
@@ -388,14 +390,14 @@ SV_SnapshotArchiveMP_EncodeCachedPlayerState
   local_298.mapCenter.v[0] = pvVar2->v[0];
   local_298.mapCenter.v[1] = pvVar2->v[1];
   local_298.mapCenter.v[2] = pvVar2->v[2];
-  local_298.serverTime = param_3;
-  G_ActiveMP_ValidateSpectateOtherFlags(&(param_5->ps).otherFlags);
-  MSG_WriteByte(param_1,(longlong)*(int *)&param_5->team);
-  if (param_4 == (cachedPlayerState_t *)0x0) {
-    param_4 = (cachedPlayerState_t *)0x0;
+  local_298.serverTime = serverTime;
+  G_ActiveMP_ValidateSpectateOtherFlags(&(toCachedPs->ps).otherFlags);
+  MSG_WriteByte(msg,(longlong)*(int *)&toCachedPs->team);
+  if (fromCachedPs == (cachedPlayerState_t *)0x0) {
+    fromCachedPs = (cachedPlayerState_t *)0x0;
   }
-  MSG_WriteDeltaPlayerstate(&local_298,param_1,param_3,&param_4->ps,&param_5->ps);
-  iVar1 = param_1->overflowed;
+  MSG_WriteDeltaPlayerstate(&local_298,msg,serverTime,&fromCachedPs->ps,&toCachedPs->ps);
+  iVar1 = msg->overflowed;
   Profile_EndInternal((double *)0x0);
   return iVar1 == 0;
 }
@@ -428,7 +430,7 @@ SV_SnapshotArchiveMP_EncodeCachedPlayerState
 
 void __cdecl
 SV_WriteDeltaCachedClientStates
-          (msg_t *param_1,cachedSnapshotWorldState_t *param_2,SnapshotInfo *param_3)
+          (msg_t *msg,cachedSnapshotWorldState_t *oldCachedFrame,SnapshotInfo *snapInfo)
 
 {
   int iVar1;
@@ -439,34 +441,34 @@ SV_WriteDeltaCachedClientStates
   SvPersistentGlobalsMP *pSVar6;
   clientState_t *pcVar7;
   SvClient *pSVar8;
-  uint uVar9;
-  int iVar10;
-  cachedClientState_t *pcVar11;
+  uint clientNum;
+  int iVar9;
+  cachedClientState_t *from;
   
   uVar3 = SvClient::ms_clientCount;
-  if (param_1 == (msg_t *)0x0) {
+  if (msg == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_archive_mp.cpp"
                        ,0xcd,ASSERT_TYPE_ASSERT,"( msg )","%s");
   }
-  if (param_2 == (cachedSnapshotWorldState_t *)0x0) {
+  if (oldCachedFrame == (cachedSnapshotWorldState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_archive_mp.cpp"
                        ,0xce,ASSERT_TYPE_ASSERT,"( oldCachedFrame )","%s");
   }
-  if (param_3 == (SnapshotInfo *)0x0) {
+  if (snapInfo == (SnapshotInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_archive_mp.cpp"
                        ,0xcf,ASSERT_TYPE_ASSERT,"( snapInfo )","%s");
   }
-  uVar9 = 0;
-  iVar10 = 0;
-  iVar1 = param_2->num_clientStates;
-  MSG_ClearLastReferencedEntity(param_1);
+  clientNum = 0;
+  iVar9 = 0;
+  iVar1 = oldCachedFrame->num_clientStates;
+  MSG_ClearLastReferencedEntity(msg);
   do {
-    while ((int)uVar3 <= (int)uVar9) {
-      if (iVar1 <= iVar10) {
-        MSG_WriteBit0(param_1);
+    while ((int)uVar3 <= (int)clientNum) {
+      if (iVar1 <= iVar9) {
+        MSG_WriteBit0(msg);
         pdVar4 = DVARINT_sv_printArchiveDetails;
         if (DVARINT_sv_printArchiveDetails == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -481,44 +483,44 @@ SV_WriteDeltaCachedClientStates
         return;
       }
 LAB_1416a44ff:
-      pcVar11 = g_svSnapshotData.cachedSnapshotClientStates +
-                (param_2->first_clientState + iVar10) %
-                g_svSnapshotData.numCachedSnapshotClientStates;
-      uVar5 = (pcVar11->cs).clientIndex;
+      from = g_svSnapshotData.cachedSnapshotClientStates +
+             (oldCachedFrame->first_clientState + iVar9) %
+             g_svSnapshotData.numCachedSnapshotClientStates;
+      uVar5 = (from->cs).clientIndex;
 LAB_1416a451c:
-      param_3->clientNum = uVar9;
-      if (uVar9 == uVar5) {
-        if (pcVar11 == (cachedClientState_t *)0x0) {
+      snapInfo->clientNum = clientNum;
+      if (clientNum == uVar5) {
+        if (from == (cachedClientState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_archive_mp.cpp"
                              ,0x100,ASSERT_TYPE_ASSERT,"( cachedClientState )","%s");
         }
         pSVar6 = SvPersistentGlobalsMP::GetPersistentGlobalsMP();
         iVar2 = pSVar6->time;
-        pcVar7 = G_MainMP_GetClientState(uVar9);
-        MSG_WriteDeltaClient(param_3,param_1,iVar2,&pcVar11->cs,pcVar7,1,1);
-        iVar10 = iVar10 + 1;
-        uVar9 = uVar9 + 1;
+        pcVar7 = G_MainMP_GetClientState(clientNum);
+        MSG_WriteDeltaClient(snapInfo,msg,iVar2,&from->cs,pcVar7,1,1);
+        iVar9 = iVar9 + 1;
+        clientNum = clientNum + 1;
       }
-      else if ((int)uVar9 < (int)uVar5) {
+      else if ((int)clientNum < (int)uVar5) {
         pSVar6 = SvPersistentGlobalsMP::GetPersistentGlobalsMP();
         iVar2 = pSVar6->time;
-        pcVar7 = G_MainMP_GetClientState(uVar9);
-        MSG_WriteDeltaClient(param_3,param_1,iVar2,(clientState_t *)0x0,pcVar7,1,1);
-        uVar9 = uVar9 + 1;
+        pcVar7 = G_MainMP_GetClientState(clientNum);
+        MSG_WriteDeltaClient(snapInfo,msg,iVar2,(clientState_t *)0x0,pcVar7,1,1);
+        clientNum = clientNum + 1;
       }
-      else if ((int)uVar5 < (int)uVar9) {
-        iVar10 = iVar10 + 1;
+      else if ((int)uVar5 < (int)clientNum) {
+        iVar9 = iVar9 + 1;
       }
     }
-    pSVar8 = SvClient::GetCommonClient(uVar9);
+    pSVar8 = SvClient::GetCommonClient(clientNum);
     if (CS_RECONNECTING < pSVar8->state) {
-      if (iVar10 < iVar1) goto LAB_1416a44ff;
-      pcVar11 = (cachedClientState_t *)0x0;
+      if (iVar9 < iVar1) goto LAB_1416a44ff;
+      from = (cachedClientState_t *)0x0;
       uVar5 = 9999;
       goto LAB_1416a451c;
     }
-    uVar9 = uVar9 + 1;
+    clientNum = clientNum + 1;
   } while( true );
 }
 
@@ -549,7 +551,8 @@ LAB_1416a451c:
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __cdecl
-SV_WriteCachedClientStates(msg_t *param_1,cachedSnapshotWorldState_t *param_2,SnapshotInfo *param_3)
+SV_WriteCachedClientStates
+          (msg_t *msg,cachedSnapshotWorldState_t *cachedFrame,SnapshotInfo *snapInfo)
 
 {
   undefined8 uVar1;
@@ -573,31 +576,31 @@ SV_WriteCachedClientStates(msg_t *param_1,cachedSnapshotWorldState_t *param_2,Sn
   SvPersistentGlobalsMP *pSVar19;
   longlong lVar20;
   cachedClientState_t *pcVar21;
-  uint uVar22;
-  cachedClientState_t *pcVar23;
+  uint clientNum;
+  cachedClientState_t *to;
   
-  if (param_1 == (msg_t *)0x0) {
+  if (msg == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_archive_mp.cpp"
                        ,0x12f,ASSERT_TYPE_ASSERT,"( msg )","%s");
   }
-  if (param_2 == (cachedSnapshotWorldState_t *)0x0) {
+  if (cachedFrame == (cachedSnapshotWorldState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_archive_mp.cpp"
                        ,0x130,ASSERT_TYPE_ASSERT,"( cachedFrame )","%s");
   }
-  if (param_3 == (SnapshotInfo *)0x0) {
+  if (snapInfo == (SnapshotInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_archive_mp.cpp"
                        ,0x131,ASSERT_TYPE_ASSERT,"( snapInfo )","%s");
   }
-  uVar22 = 0;
-  param_2->num_clientStates = 0;
-  param_2->first_clientState = g_svSnapshotData.nextCachedSnapshotClientStates;
-  MSG_ClearLastReferencedEntity(param_1);
+  clientNum = 0;
+  cachedFrame->num_clientStates = 0;
+  cachedFrame->first_clientState = g_svSnapshotData.nextCachedSnapshotClientStates;
+  MSG_ClearLastReferencedEntity(msg);
   if (0 < (int)SvClient::ms_clientCount) {
     do {
-      pSVar16 = SvClient::GetCommonClient(uVar22);
+      pSVar16 = SvClient::GetCommonClient(clientNum);
       if (CS_RECONNECTING < pSVar16->state) {
         if (0x7ffffffd < g_svSnapshotData.nextCachedSnapshotClientStates) {
                     /* WARNING: Subroutine does not return */
@@ -605,12 +608,12 @@ SV_WriteCachedClientStates(msg_t *param_1,cachedSnapshotWorldState_t *param_2,Sn
                              ,0x147,ASSERT_TYPE_ASSERT,"",
                              "g_svSnapshotData.nextCachedSnapshotClientStates wrapped\n");
         }
-        pcVar23 = g_svSnapshotData.cachedSnapshotClientStates +
-                  g_svSnapshotData.nextCachedSnapshotClientStates %
-                  g_svSnapshotData.numCachedSnapshotClientStates;
-        pcVar17 = G_MainMP_GetClientState(uVar22);
+        to = g_svSnapshotData.cachedSnapshotClientStates +
+             g_svSnapshotData.nextCachedSnapshotClientStates %
+             g_svSnapshotData.numCachedSnapshotClientStates;
+        pcVar17 = G_MainMP_GetClientState(clientNum);
         lVar20 = 3;
-        pcVar15 = pcVar23;
+        pcVar15 = to;
         do {
           pcVar21 = pcVar15;
           pcVar18 = pcVar17;
@@ -689,15 +692,15 @@ SV_WriteCachedClientStates(msg_t *param_1,cachedSnapshotWorldState_t *param_2,Sn
         *(undefined8 *)((pcVar21->cs).name + 0x10) = uVar1;
         *(undefined8 *)((pcVar21->cs).name + 0x18) = *(undefined8 *)(pcVar18->name + 0x18);
         pSVar19 = SvPersistentGlobalsMP::GetPersistentGlobalsMP();
-        MSG_WriteDeltaClient(param_3,param_1,pSVar19->time,(clientState_t *)0x0,&pcVar23->cs,1,1);
+        MSG_WriteDeltaClient(snapInfo,msg,pSVar19->time,(clientState_t *)0x0,&to->cs,1,1);
         g_svSnapshotData.nextCachedSnapshotClientStates =
              g_svSnapshotData.nextCachedSnapshotClientStates + 1;
-        param_2->num_clientStates = param_2->num_clientStates + 1;
+        cachedFrame->num_clientStates = cachedFrame->num_clientStates + 1;
       }
-      uVar22 = uVar22 + 1;
-    } while ((int)uVar22 < (int)SvClient::ms_clientCount);
+      clientNum = clientNum + 1;
+    } while ((int)clientNum < (int)SvClient::ms_clientCount);
   }
-  MSG_WriteBit0(param_1);
+  MSG_WriteBit0(msg);
   pdVar14 = DVARINT_sv_printArchiveDetails;
   if (DVARINT_sv_printArchiveDetails != (dvar_t *)0x0) {
     Dvar_CheckFrontendServerThread(DVARINT_sv_printArchiveDetails);
@@ -738,7 +741,8 @@ SV_WriteCachedClientStates(msg_t *param_1,cachedSnapshotWorldState_t *param_2,Sn
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __cdecl
-SV_WriteDeltaCachedAgents(msg_t *param_1,cachedSnapshotWorldState_t *param_2,SnapshotInfo *param_3)
+SV_WriteDeltaCachedAgents
+          (msg_t *msg,cachedSnapshotWorldState_t *oldCachedFrame,SnapshotInfo *snapInfo)
 
 {
   int iVar1;
@@ -748,22 +752,22 @@ SV_WriteDeltaCachedAgents(msg_t *param_1,cachedSnapshotWorldState_t *param_2,Sna
   SvPersistentGlobalsMP *pSVar5;
   agentState_s *paVar6;
   longlong lVar7;
-  cachedAgent_s *pcVar8;
-  int iVar9;
-  int iVar10;
-  longlong lVar11;
+  cachedAgent_s *from;
+  int agentNum;
+  int iVar8;
+  longlong lVar9;
   
-  if (param_1 == (msg_t *)0x0) {
+  if (msg == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_archive_mp.cpp"
                        ,0x16d,ASSERT_TYPE_ASSERT,"( msg )","%s");
   }
-  if (param_2 == (cachedSnapshotWorldState_t *)0x0) {
+  if (oldCachedFrame == (cachedSnapshotWorldState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_archive_mp.cpp"
                        ,0x16e,ASSERT_TYPE_ASSERT,"( oldCachedFrame )","%s");
   }
-  if (param_3 == (SnapshotInfo *)0x0) {
+  if (snapInfo == (SnapshotInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_archive_mp.cpp"
                        ,0x16f,ASSERT_TYPE_ASSERT,"( snapInfo )","%s");
@@ -771,48 +775,48 @@ SV_WriteDeltaCachedAgents(msg_t *param_1,cachedSnapshotWorldState_t *param_2,Sna
   pSVar5 = SvPersistentGlobalsMP::GetPersistentGlobalsMP();
   iVar1 = pSVar5->agentCount;
   lVar7 = (longlong)iVar1;
-  iVar2 = param_2->num_agents;
-  iVar10 = 0;
-  MSG_ClearLastReferencedEntity(param_1);
-  iVar9 = 0;
+  iVar2 = oldCachedFrame->num_agents;
+  iVar8 = 0;
+  MSG_ClearLastReferencedEntity(msg);
+  agentNum = 0;
   if (0 < iVar1) {
-    lVar11 = 0;
+    lVar9 = 0;
     do {
-      iVar1 = *(int *)((longlong)(pSVar5->agents->lastUsercmd).weapon.stickerIndices +
-                      lVar11 + -0x36);
+      iVar1 = *(int *)((longlong)(pSVar5->agents->lastUsercmd).weapon.stickerIndices + lVar9 + -0x36
+                      );
       if (iVar1 != 0x7ff) {
-        if (iVar10 < iVar2) {
-          pcVar8 = g_svSnapshotData.cachedSnapshotAgents +
-                   (param_2->first_agent + iVar10) % g_svSnapshotData.numCachedSnapshotAgents;
-          iVar4 = (int)(pcVar8->agentState).entityNum;
+        if (iVar8 < iVar2) {
+          from = g_svSnapshotData.cachedSnapshotAgents +
+                 (oldCachedFrame->first_agent + iVar8) % g_svSnapshotData.numCachedSnapshotAgents;
+          iVar4 = (int)(from->agentState).entityNum;
         }
         else {
-          pcVar8 = (cachedAgent_s *)0x0;
+          from = (cachedAgent_s *)0x0;
           iVar4 = 0x7ff;
         }
         if (iVar1 == iVar4) {
-          if (pcVar8 == (cachedAgent_s *)0x0) {
+          if (from == (cachedAgent_s *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_archive_mp.cpp"
                                ,0x194,ASSERT_TYPE_ASSERT,"( oldCachedAgent )","%s");
           }
-          paVar6 = G_MainMP_GetAgentState(iVar9);
-          MSG_WriteDeltaAgent(param_3,param_1,pSVar5->time,&pcVar8->agentState,paVar6,1,1);
+          paVar6 = G_MainMP_GetAgentState(agentNum);
+          MSG_WriteDeltaAgent(snapInfo,msg,pSVar5->time,&from->agentState,paVar6,1,1);
 LAB_1416a428e:
-          iVar10 = iVar10 + 1;
+          iVar8 = iVar8 + 1;
         }
         else if (iVar1 < iVar4) {
-          paVar6 = G_MainMP_GetAgentState(iVar9);
-          MSG_WriteDeltaAgent(param_3,param_1,pSVar5->time,(agentState_s *)0x0,paVar6,1,1);
+          paVar6 = G_MainMP_GetAgentState(agentNum);
+          MSG_WriteDeltaAgent(snapInfo,msg,pSVar5->time,(agentState_s *)0x0,paVar6,1,1);
         }
         else if (iVar4 < iVar1) goto LAB_1416a428e;
       }
-      iVar9 = iVar9 + 1;
-      lVar11 = lVar11 + 0x118;
+      agentNum = agentNum + 1;
+      lVar9 = lVar9 + 0x118;
       lVar7 = lVar7 + -1;
     } while (lVar7 != 0);
   }
-  MSG_WriteBit0(param_1);
+  MSG_WriteBit0(msg);
   pdVar3 = DVARINT_sv_printArchiveDetails;
   if (DVARINT_sv_printArchiveDetails != (dvar_t *)0x0) {
     Dvar_CheckFrontendServerThread(DVARINT_sv_printArchiveDetails);
@@ -852,7 +856,7 @@ LAB_1416a428e:
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __cdecl
-SV_WriteCachedAgents(msg_t *param_1,cachedSnapshotWorldState_t *param_2,SnapshotInfo *param_3)
+SV_WriteCachedAgents(msg_t *msg,cachedSnapshotWorldState_t *cachedFrame,SnapshotInfo *snapInfo)
 
 {
   undefined8 uVar1;
@@ -895,34 +899,34 @@ SV_WriteCachedAgents(msg_t *param_1,cachedSnapshotWorldState_t *param_2,Snapshot
   dvar_t *pdVar38;
   SvPersistentGlobalsMP *pSVar39;
   agentState_s *paVar40;
-  int iVar41;
-  longlong lVar42;
-  cachedAgent_s *pcVar43;
+  int agentNum;
+  longlong lVar41;
+  cachedAgent_s *to;
   
-  if (param_1 == (msg_t *)0x0) {
+  if (msg == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_archive_mp.cpp"
                        ,0x1b7,ASSERT_TYPE_ASSERT,"( msg )","%s");
   }
-  if (param_2 == (cachedSnapshotWorldState_t *)0x0) {
+  if (cachedFrame == (cachedSnapshotWorldState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_archive_mp.cpp"
                        ,0x1b8,ASSERT_TYPE_ASSERT,"( cachedFrame )","%s");
   }
-  if (param_3 == (SnapshotInfo *)0x0) {
+  if (snapInfo == (SnapshotInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_archive_mp.cpp"
                        ,0x1b9,ASSERT_TYPE_ASSERT,"( snapInfo )","%s");
   }
-  iVar41 = 0;
-  param_2->num_agents = 0;
-  param_2->first_agent = g_svSnapshotData.nextCachedSnapshotAgents;
-  MSG_ClearLastReferencedEntity(param_1);
+  agentNum = 0;
+  cachedFrame->num_agents = 0;
+  cachedFrame->first_agent = g_svSnapshotData.nextCachedSnapshotAgents;
+  MSG_ClearLastReferencedEntity(msg);
   pSVar39 = SvPersistentGlobalsMP::GetPersistentGlobalsMP();
   if (0 < pSVar39->agentCount) {
-    lVar42 = 0;
+    lVar41 = 0;
     do {
-      if (*(int *)((longlong)(pSVar39->agents->lastUsercmd).weapon.stickerIndices + lVar42 + -0x36)
+      if (*(int *)((longlong)(pSVar39->agents->lastUsercmd).weapon.stickerIndices + lVar41 + -0x36)
           != 0x7ff) {
         if (0x7ffffffd < g_svSnapshotData.nextCachedSnapshotAgents) {
                     /* WARNING: Subroutine does not return */
@@ -930,32 +934,31 @@ SV_WriteCachedAgents(msg_t *param_1,cachedSnapshotWorldState_t *param_2,Snapshot
                              ,0x1d2,ASSERT_TYPE_ASSERT,"",
                              "g_svSnapshotData.nextCachedSnapshotAgents wrapped\n");
         }
-        pcVar43 = g_svSnapshotData.cachedSnapshotAgents +
-                  g_svSnapshotData.nextCachedSnapshotAgents %
-                  g_svSnapshotData.numCachedSnapshotAgents;
-        paVar40 = G_MainMP_GetAgentState(iVar41);
+        to = g_svSnapshotData.cachedSnapshotAgents +
+             g_svSnapshotData.nextCachedSnapshotAgents % g_svSnapshotData.numCachedSnapshotAgents;
+        paVar40 = G_MainMP_GetAgentState(agentNum);
         sVar2 = paVar40->meleeChargeEnt;
         iVar3 = paVar40->meleeAnimDataPacked;
         tVar4 = paVar40->team;
         uVar5 = *(undefined3 *)&paVar40->field_0x9;
         iVar6 = paVar40->modelindex;
-        (pcVar43->agentState).entityNum = paVar40->entityNum;
-        (pcVar43->agentState).meleeChargeEnt = sVar2;
-        (pcVar43->agentState).meleeAnimDataPacked = iVar3;
-        (pcVar43->agentState).team = tVar4;
-        *(undefined3 *)&(pcVar43->agentState).field_0x9 = uVar5;
-        (pcVar43->agentState).modelindex = iVar6;
+        (to->agentState).entityNum = paVar40->entityNum;
+        (to->agentState).meleeChargeEnt = sVar2;
+        (to->agentState).meleeAnimDataPacked = iVar3;
+        (to->agentState).team = tVar4;
+        *(undefined3 *)&(to->agentState).field_0x9 = uVar5;
+        (to->agentState).modelindex = iVar6;
         bVar7 = paVar40->offhandShieldDeployed;
         bVar8 = paVar40->isUsingWeaponAltMode;
         bVar9 = paVar40->hybridScopeState;
         uVar10 = paVar40->field_0x17;
         uVar1 = *(undefined8 *)paVar40->weaponShotCount;
-        (pcVar43->agentState).dualWielding = paVar40->dualWielding;
-        (pcVar43->agentState).offhandShieldDeployed = bVar7;
-        (pcVar43->agentState).isUsingWeaponAltMode = bVar8;
-        (pcVar43->agentState).hybridScopeState = bVar9;
-        (pcVar43->agentState).field_0x17 = uVar10;
-        *(undefined8 *)(pcVar43->agentState).weaponShotCount = uVar1;
+        (to->agentState).dualWielding = paVar40->dualWielding;
+        (to->agentState).offhandShieldDeployed = bVar7;
+        (to->agentState).isUsingWeaponAltMode = bVar8;
+        (to->agentState).hybridScopeState = bVar9;
+        (to->agentState).field_0x17 = uVar10;
+        *(undefined8 *)(to->agentState).weaponShotCount = uVar1;
         bVar7 = paVar40->isWeaponSmoking[1];
         bVar8 = paVar40->isOnWall;
         bVar9 = paVar40->isScriptedSceneAnim;
@@ -966,56 +969,55 @@ SV_WriteCachedAgents(msg_t *param_1,cachedSnapshotWorldState_t *param_2,Snapshot
         AVar15 = paVar40->animLinkedToType;
         uVar5 = *(undefined3 *)&paVar40->field_0x29;
         iVar3 = paVar40->suitIndex;
-        (pcVar43->agentState).isWeaponSmoking[0] = paVar40->isWeaponSmoking[0];
-        (pcVar43->agentState).isWeaponSmoking[1] = bVar7;
-        (pcVar43->agentState).isOnWall = bVar8;
-        (pcVar43->agentState).isScriptedSceneAnim = bVar9;
-        (pcVar43->agentState).enableVehicleOccupancyAnimations = bVar11;
-        (pcVar43->agentState).usingNVG = bVar12;
-        (pcVar43->agentState).doNotSimulateTracers = bVar13;
-        (pcVar43->agentState)._padding_ = cVar14;
-        (pcVar43->agentState).animLinkedToType = AVar15;
-        *(undefined3 *)&(pcVar43->agentState).field_0x29 = uVar5;
-        (pcVar43->agentState).suitIndex = iVar3;
+        (to->agentState).isWeaponSmoking[0] = paVar40->isWeaponSmoking[0];
+        (to->agentState).isWeaponSmoking[1] = bVar7;
+        (to->agentState).isOnWall = bVar8;
+        (to->agentState).isScriptedSceneAnim = bVar9;
+        (to->agentState).enableVehicleOccupancyAnimations = bVar11;
+        (to->agentState).usingNVG = bVar12;
+        (to->agentState).doNotSimulateTracers = bVar13;
+        (to->agentState)._padding_ = cVar14;
+        (to->agentState).animLinkedToType = AVar15;
+        *(undefined3 *)&(to->agentState).field_0x29 = uVar5;
+        (to->agentState).suitIndex = iVar3;
         uVar1 = *(undefined8 *)(paVar40->attachModelIndex + 2);
-        *(undefined8 *)(pcVar43->agentState).attachModelIndex =
-             *(undefined8 *)paVar40->attachModelIndex;
-        *(undefined8 *)((pcVar43->agentState).attachModelIndex + 2) = uVar1;
+        *(undefined8 *)(to->agentState).attachModelIndex = *(undefined8 *)paVar40->attachModelIndex;
+        *(undefined8 *)((to->agentState).attachModelIndex + 2) = uVar1;
         uVar1 = *(undefined8 *)(paVar40->attachModelIndex + 6);
-        *(undefined8 *)((pcVar43->agentState).attachModelIndex + 4) =
+        *(undefined8 *)((to->agentState).attachModelIndex + 4) =
              *(undefined8 *)(paVar40->attachModelIndex + 4);
-        *(undefined8 *)((pcVar43->agentState).attachModelIndex + 6) = uVar1;
+        *(undefined8 *)((to->agentState).attachModelIndex + 6) = uVar1;
         uVar1 = *(undefined8 *)(paVar40->attachTagIndex + 1);
-        *(undefined8 *)((pcVar43->agentState).attachModelIndex + 8) =
+        *(undefined8 *)((to->agentState).attachModelIndex + 8) =
              *(undefined8 *)(paVar40->attachModelIndex + 8);
-        *(undefined8 *)((pcVar43->agentState).attachTagIndex + 1) = uVar1;
+        *(undefined8 *)((to->agentState).attachTagIndex + 1) = uVar1;
         uVar1 = *(undefined8 *)(paVar40->attachTagIndex + 5);
-        *(undefined8 *)((pcVar43->agentState).attachTagIndex + 3) =
+        *(undefined8 *)((to->agentState).attachTagIndex + 3) =
              *(undefined8 *)(paVar40->attachTagIndex + 3);
-        *(undefined8 *)((pcVar43->agentState).attachTagIndex + 5) = uVar1;
+        *(undefined8 *)((to->agentState).attachTagIndex + 5) = uVar1;
         uVar1 = *(undefined8 *)(paVar40->perks).array;
-        *(undefined8 *)((pcVar43->agentState).attachTagIndex + 7) =
+        *(undefined8 *)((to->agentState).attachTagIndex + 7) =
              *(undefined8 *)(paVar40->attachTagIndex + 7);
-        *(undefined8 *)(pcVar43->agentState).perks.array = uVar1;
+        *(undefined8 *)(to->agentState).perks.array = uVar1;
         iVar3 = (paVar40->compressedAnimData).distance2D;
         iVar6 = (paVar40->compressedAnimData).distanceZ;
         iVar16 = (paVar40->compressedAnimData).angle;
-        (pcVar43->agentState).compressedAnimData.flags = (paVar40->compressedAnimData).flags;
-        (pcVar43->agentState).compressedAnimData.distance2D = iVar3;
-        (pcVar43->agentState).compressedAnimData.distanceZ = iVar6;
-        (pcVar43->agentState).compressedAnimData.angle = iVar16;
+        (to->agentState).compressedAnimData.flags = (paVar40->compressedAnimData).flags;
+        (to->agentState).compressedAnimData.distance2D = iVar3;
+        (to->agentState).compressedAnimData.distanceZ = iVar6;
+        (to->agentState).compressedAnimData.angle = iVar16;
         uVar17 = paVar40->name;
         uVar18 = paVar40->desiredSpeed;
         uVar19 = paVar40->strafeBlendYaw;
         uVar20 = paVar40->crouchBlendRatio;
         uVar21 = paVar40->groundPlaneSlope;
-        *(undefined8 *)&(pcVar43->agentState).compressedAnimData.endScriptAnimTableIndex =
+        *(undefined8 *)&(to->agentState).compressedAnimData.endScriptAnimTableIndex =
              *(undefined8 *)&(paVar40->compressedAnimData).endScriptAnimTableIndex;
-        (pcVar43->agentState).name = uVar17;
-        (pcVar43->agentState).desiredSpeed = uVar18;
-        (pcVar43->agentState).strafeBlendYaw = uVar19;
-        (pcVar43->agentState).crouchBlendRatio = uVar20;
-        (pcVar43->agentState).groundPlaneSlope = uVar21;
+        (to->agentState).name = uVar17;
+        (to->agentState).desiredSpeed = uVar18;
+        (to->agentState).strafeBlendYaw = uVar19;
+        (to->agentState).crouchBlendRatio = uVar20;
+        (to->agentState).groundPlaneSlope = uVar21;
         uVar18 = paVar40->aimYaw;
         uVar19 = paVar40->aimPitch;
         bVar7 = paVar40->aimActive;
@@ -1031,82 +1033,81 @@ SV_WriteCachedAgents(msg_t *param_1,cachedSnapshotWorldState_t *param_2,Snapshot
         uVar29 = paVar40->doorIndex;
         uVar30 = paVar40->strafeForwardIndex;
         uVar31 = paVar40->yawDelta;
-        (pcVar43->agentState).gunAdditiveIndex = paVar40->gunAdditiveIndex;
-        (pcVar43->agentState).aimYaw = uVar18;
-        (pcVar43->agentState).aimPitch = uVar19;
-        (pcVar43->agentState).aimActive = bVar7;
-        (pcVar43->agentState).leanYaw = uVar20;
-        (pcVar43->agentState).lookAtState = uVar21;
-        (pcVar43->agentState).lookAtPitch = uVar22;
-        (pcVar43->agentState).lookAtYaw = uVar23;
-        (pcVar43->agentState).aimState = uVar24;
-        (pcVar43->agentState).whizbyIndex = uVar25;
-        (pcVar43->agentState).gestureIndex = uVar26;
-        (pcVar43->agentState).facialIndex = uVar27;
-        (pcVar43->agentState).doorSpeedIndex = uVar28;
-        (pcVar43->agentState).doorIndex = uVar29;
-        (pcVar43->agentState).strafeForwardIndex = uVar30;
-        (pcVar43->agentState).yawDelta = uVar31;
+        (to->agentState).gunAdditiveIndex = paVar40->gunAdditiveIndex;
+        (to->agentState).aimYaw = uVar18;
+        (to->agentState).aimPitch = uVar19;
+        (to->agentState).aimActive = bVar7;
+        (to->agentState).leanYaw = uVar20;
+        (to->agentState).lookAtState = uVar21;
+        (to->agentState).lookAtPitch = uVar22;
+        (to->agentState).lookAtYaw = uVar23;
+        (to->agentState).aimState = uVar24;
+        (to->agentState).whizbyIndex = uVar25;
+        (to->agentState).gestureIndex = uVar26;
+        (to->agentState).facialIndex = uVar27;
+        (to->agentState).doorSpeedIndex = uVar28;
+        (to->agentState).doorIndex = uVar29;
+        (to->agentState).strafeForwardIndex = uVar30;
+        (to->agentState).yawDelta = uVar31;
         uVar18 = paVar40->shootStyleIndex;
         uVar19 = paVar40->numShots;
         uVar10 = paVar40->field_0xb3;
         uVar32 = paVar40->groundTurretEntNum;
         uVar33 = *(undefined2 *)&paVar40->field_0xb6;
         uVar1 = *(undefined8 *)(paVar40->chargedWeaponInfo).weaponChargeAmount;
-        (pcVar43->agentState).civilianFocus = paVar40->civilianFocus;
-        (pcVar43->agentState).shootStyleIndex = uVar18;
-        (pcVar43->agentState).numShots = uVar19;
-        (pcVar43->agentState).field_0xb3 = uVar10;
-        (pcVar43->agentState).groundTurretEntNum = uVar32;
-        *(undefined2 *)&(pcVar43->agentState).field_0xb6 = uVar33;
-        *(undefined8 *)(pcVar43->agentState).chargedWeaponInfo.weaponChargeAmount = uVar1;
+        (to->agentState).civilianFocus = paVar40->civilianFocus;
+        (to->agentState).shootStyleIndex = uVar18;
+        (to->agentState).numShots = uVar19;
+        (to->agentState).field_0xb3 = uVar10;
+        (to->agentState).groundTurretEntNum = uVar32;
+        *(undefined2 *)&(to->agentState).field_0xb6 = uVar33;
+        *(undefined8 *)(to->agentState).chargedWeaponInfo.weaponChargeAmount = uVar1;
         FVar34 = paVar40->footstepMoveType;
         bVar7 = paVar40->canEmitFootsteps;
         uVar5 = *(undefined3 *)&paVar40->field_0xc9;
         uVar17 = paVar40->clothType;
-        (pcVar43->agentState).footstepActionType = paVar40->footstepActionType;
-        (pcVar43->agentState).footstepMoveType = FVar34;
-        (pcVar43->agentState).canEmitFootsteps = bVar7;
-        *(undefined3 *)&(pcVar43->agentState).field_0xc9 = uVar5;
-        (pcVar43->agentState).clothType = uVar17;
+        (to->agentState).footstepActionType = paVar40->footstepActionType;
+        (to->agentState).footstepMoveType = FVar34;
+        (to->agentState).canEmitFootsteps = bVar7;
+        *(undefined3 *)&(to->agentState).field_0xc9 = uVar5;
+        (to->agentState).clothType = uVar17;
         uVar17 = paVar40->execution;
         EVar35 = paVar40->executionStance;
         iVar3 = paVar40->executionStartTime;
-        (pcVar43->agentState).playerASM_scripted_anim_start_time =
+        (to->agentState).playerASM_scripted_anim_start_time =
              paVar40->playerASM_scripted_anim_start_time;
-        (pcVar43->agentState).execution = uVar17;
-        (pcVar43->agentState).executionStance = EVar35;
-        (pcVar43->agentState).executionStartTime = iVar3;
+        (to->agentState).execution = uVar17;
+        (to->agentState).executionStance = EVar35;
+        (to->agentState).executionStartTime = iVar3;
         uVar17 = paVar40->carryObjectIndex;
         uVar36 = paVar40->carryObjectFlags;
         bVar7 = paVar40->isOnStairs;
         uVar18 = paVar40->skydiveAnimState;
         uVar33 = *(undefined2 *)&paVar40->field_0xee;
-        (pcVar43->agentState).vehicleAnimStateSeat = paVar40->vehicleAnimStateSeat;
-        (pcVar43->agentState).carryObjectIndex = uVar17;
-        (pcVar43->agentState).carryObjectFlags = uVar36;
-        (pcVar43->agentState).isOnStairs = bVar7;
-        (pcVar43->agentState).skydiveAnimState = uVar18;
-        *(undefined2 *)&(pcVar43->agentState).field_0xee = uVar33;
+        (to->agentState).vehicleAnimStateSeat = paVar40->vehicleAnimStateSeat;
+        (to->agentState).carryObjectIndex = uVar17;
+        (to->agentState).carryObjectFlags = uVar36;
+        (to->agentState).isOnStairs = bVar7;
+        (to->agentState).skydiveAnimState = uVar18;
+        *(undefined2 *)&(to->agentState).field_0xee = uVar33;
         BVar37.m_mapEntryId = (paVar40->serverDobjTurretWeapon).m_mapEntryId;
-        (pcVar43->agentState).serverDobjHeldWeapon =
+        (to->agentState).serverDobjHeldWeapon =
              (BgWeaponHandle)(paVar40->serverDobjHeldWeapon).m_mapEntryId;
-        (pcVar43->agentState).serverDobjTurretWeapon = (BgWeaponHandle)BVar37.m_mapEntryId;
+        (to->agentState).serverDobjTurretWeapon = (BgWeaponHandle)BVar37.m_mapEntryId;
         bVar7 = paVar40->serverDobjStowHeldWeapon;
         uVar33 = *(undefined2 *)&paVar40->field_0xfa;
-        (pcVar43->agentState).serverDobjHideWeapon = paVar40->serverDobjHideWeapon;
-        (pcVar43->agentState).serverDobjStowHeldWeapon = bVar7;
-        *(undefined2 *)&(pcVar43->agentState).field_0xfa = uVar33;
-        MSG_WriteDeltaAgent(param_3,param_1,pSVar39->time,(agentState_s *)0x0,&pcVar43->agentState,1
-                            ,1);
+        (to->agentState).serverDobjHideWeapon = paVar40->serverDobjHideWeapon;
+        (to->agentState).serverDobjStowHeldWeapon = bVar7;
+        *(undefined2 *)&(to->agentState).field_0xfa = uVar33;
+        MSG_WriteDeltaAgent(snapInfo,msg,pSVar39->time,(agentState_s *)0x0,&to->agentState,1,1);
         g_svSnapshotData.nextCachedSnapshotAgents = g_svSnapshotData.nextCachedSnapshotAgents + 1;
-        param_2->num_agents = param_2->num_agents + 1;
+        cachedFrame->num_agents = cachedFrame->num_agents + 1;
       }
-      iVar41 = iVar41 + 1;
-      lVar42 = lVar42 + 0x118;
-    } while (iVar41 < pSVar39->agentCount);
+      agentNum = agentNum + 1;
+      lVar41 = lVar41 + 0x118;
+    } while (agentNum < pSVar39->agentCount);
   }
-  MSG_WriteBit0(param_1);
+  MSG_WriteBit0(msg);
   pdVar38 = DVARINT_sv_printArchiveDetails;
   if (DVARINT_sv_printArchiveDetails != (dvar_t *)0x0) {
     Dvar_CheckFrontendServerThread(DVARINT_sv_printArchiveDetails);
@@ -1148,7 +1149,7 @@ SV_WriteCachedAgents(msg_t *param_1,cachedSnapshotWorldState_t *param_2,Snapshot
 
 void __cdecl
 SV_WriteDeltaCachedEntityLoD
-          (msg_t *param_1,cachedSnapshotWorldState_t *param_2,SnapshotInfo *param_3)
+          (msg_t *msg,cachedSnapshotWorldState_t *oldCachedFrame,SnapshotInfo *snapInfo)
 
 {
   int iVar1;
@@ -1157,22 +1158,22 @@ SV_WriteDeltaCachedEntityLoD
   uint uVar4;
   EntityLoDs *pEVar5;
   SvClient *pSVar6;
-  uint uVar7;
-  cachedEntityLoD_t *pcVar8;
-  int iVar9;
+  uint clientNum;
+  cachedEntityLoD_t *fromLoD;
+  int iVar7;
   
   uVar2 = SvClient::ms_clientCount;
-  if (param_1 == (msg_t *)0x0) {
+  if (msg == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_archive_mp.cpp"
                        ,500,ASSERT_TYPE_ASSERT,"( msg )","%s");
   }
-  if (param_2 == (cachedSnapshotWorldState_t *)0x0) {
+  if (oldCachedFrame == (cachedSnapshotWorldState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_archive_mp.cpp"
                        ,0x1f5,ASSERT_TYPE_ASSERT,"( oldCachedFrame )","%s");
   }
-  if (param_3 == (SnapshotInfo *)0x0) {
+  if (snapInfo == (SnapshotInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_archive_mp.cpp"
                        ,0x1f6,ASSERT_TYPE_ASSERT,"( snapInfo )","%s");
@@ -1184,47 +1185,48 @@ SV_WriteDeltaCachedEntityLoD
                          ,0x1fe,ASSERT_TYPE_ASSERT,
                          "( g_svSnapshotData.cachedSnapshotEntityLoD != nullptr )","%s");
     }
-    iVar9 = 0;
-    uVar7 = 0;
-    iVar1 = param_2->num_entityLoD;
-    MSG_ClearLastReferencedEntity(param_1);
+    iVar7 = 0;
+    clientNum = 0;
+    iVar1 = oldCachedFrame->num_entityLoD;
+    MSG_ClearLastReferencedEntity(msg);
     while( true ) {
-      for (; (int)uVar7 < (int)uVar2; uVar7 = uVar7 + 1) {
-        pSVar6 = SvClient::GetCommonClient(uVar7);
+      for (; (int)clientNum < (int)uVar2; clientNum = clientNum + 1) {
+        pSVar6 = SvClient::GetCommonClient(clientNum);
         if (CS_RECONNECTING < pSVar6->state) {
-          if (iVar9 < iVar1) goto LAB_1416a510f;
-          pcVar8 = (cachedEntityLoD_t *)0x0;
+          if (iVar7 < iVar1) goto LAB_1416a510f;
+          fromLoD = (cachedEntityLoD_t *)0x0;
           uVar4 = 0x7fffffff;
           goto LAB_1416a5130;
         }
       }
-      if (iVar1 <= iVar9) break;
+      if (iVar1 <= iVar7) break;
 LAB_1416a510f:
-      pcVar8 = g_svSnapshotData.cachedSnapshotEntityLoD +
-               (param_2->first_entityLoD + iVar9) % g_svSnapshotData.numCachedSnapshotEntityLoD;
-      uVar4 = (pcVar8->lodInfo).clientIndex;
+      fromLoD = g_svSnapshotData.cachedSnapshotEntityLoD +
+                (oldCachedFrame->first_entityLoD + iVar7) %
+                g_svSnapshotData.numCachedSnapshotEntityLoD;
+      uVar4 = (fromLoD->lodInfo).clientIndex;
 LAB_1416a5130:
-      if (uVar7 == uVar4) {
-        if (pcVar8 == (cachedEntityLoD_t *)0x0) {
+      if (clientNum == uVar4) {
+        if (fromLoD == (cachedEntityLoD_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_archive_mp.cpp"
                              ,0x22c,ASSERT_TYPE_ASSERT,"( oldEntityLoD != nullptr )","%s");
         }
-        pEVar5 = G_ActiveMP_GetEntityLoD(uVar7);
-        MSG_WriteDeltaEntityLoD(param_3,param_1,&pcVar8->lodInfo,pEVar5,uVar7);
-        iVar9 = iVar9 + 1;
-        uVar7 = uVar7 + 1;
+        pEVar5 = G_ActiveMP_GetEntityLoD(clientNum);
+        MSG_WriteDeltaEntityLoD(snapInfo,msg,&fromLoD->lodInfo,pEVar5,clientNum);
+        iVar7 = iVar7 + 1;
+        clientNum = clientNum + 1;
       }
-      else if ((int)uVar7 < (int)uVar4) {
-        pEVar5 = G_ActiveMP_GetEntityLoD(uVar7);
-        MSG_WriteDeltaEntityLoD(param_3,param_1,(clientLoDInfo_t *)0x0,pEVar5,uVar7);
-        uVar7 = uVar7 + 1;
+      else if ((int)clientNum < (int)uVar4) {
+        pEVar5 = G_ActiveMP_GetEntityLoD(clientNum);
+        MSG_WriteDeltaEntityLoD(snapInfo,msg,(clientLoDInfo_t *)0x0,pEVar5,clientNum);
+        clientNum = clientNum + 1;
       }
-      else if ((int)uVar4 < (int)uVar7) {
-        iVar9 = iVar9 + 1;
+      else if ((int)uVar4 < (int)clientNum) {
+        iVar7 = iVar7 + 1;
       }
     }
-    MSG_WriteBit0(param_1);
+    MSG_WriteBit0(msg);
     pdVar3 = DVARINT_sv_printArchiveDetails;
     if (DVARINT_sv_printArchiveDetails == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1266,27 +1268,27 @@ LAB_1416a5130:
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __cdecl
-SV_WriteCachedEntityLoD(msg_t *param_1,cachedSnapshotWorldState_t *param_2,SnapshotInfo *param_3)
+SV_WriteCachedEntityLoD(msg_t *msg,cachedSnapshotWorldState_t *cachedFrame,SnapshotInfo *snapInfo)
 
 {
-  EntityLoDs *pEVar1;
-  dvar_t *pdVar2;
-  SvClient *pSVar3;
-  EntityLoDs *pEVar4;
-  cachedEntityLoD_t *pcVar5;
-  uint uVar6;
+  EntityLoDs *entityLoDBits;
+  dvar_t *pdVar1;
+  SvClient *pSVar2;
+  EntityLoDs *pEVar3;
+  cachedEntityLoD_t *pcVar4;
+  uint clientNum;
   
-  if (param_1 == (msg_t *)0x0) {
+  if (msg == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_archive_mp.cpp"
                        ,599,ASSERT_TYPE_ASSERT,"( msg )","%s");
   }
-  if (param_2 == (cachedSnapshotWorldState_t *)0x0) {
+  if (cachedFrame == (cachedSnapshotWorldState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_archive_mp.cpp"
                        ,600,ASSERT_TYPE_ASSERT,"( cachedFrame )","%s");
   }
-  if (param_3 == (SnapshotInfo *)0x0) {
+  if (snapInfo == (SnapshotInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_archive_mp.cpp"
                        ,0x259,ASSERT_TYPE_ASSERT,"( snapInfo )","%s");
@@ -1298,170 +1300,170 @@ SV_WriteCachedEntityLoD(msg_t *param_1,cachedSnapshotWorldState_t *param_2,Snaps
                          ,0x261,ASSERT_TYPE_ASSERT,
                          "( g_svSnapshotData.cachedSnapshotEntityLoD != nullptr )","%s");
     }
-    uVar6 = 0;
-    param_2->num_entityLoD = 0;
-    param_2->first_entityLoD = g_svSnapshotData.nextCachedSnapshotEntityLoD;
-    MSG_ClearLastReferencedEntity(param_1);
+    clientNum = 0;
+    cachedFrame->num_entityLoD = 0;
+    cachedFrame->first_entityLoD = g_svSnapshotData.nextCachedSnapshotEntityLoD;
+    MSG_ClearLastReferencedEntity(msg);
     if (0 < (int)SvClient::ms_clientCount) {
       do {
-        pSVar3 = SvClient::GetCommonClient(uVar6);
-        if (CS_RECONNECTING < pSVar3->state) {
+        pSVar2 = SvClient::GetCommonClient(clientNum);
+        if (CS_RECONNECTING < pSVar2->state) {
           if (0x7ffffffd < g_svSnapshotData.nextCachedSnapshotEntityLoD) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_archive_mp.cpp"
                                ,0x277,ASSERT_TYPE_ASSERT,"",
                                "g_svSnapshotData.nextCachedSnapshotEntityLoD wrapped\n");
           }
-          pcVar5 = g_svSnapshotData.cachedSnapshotEntityLoD +
+          pcVar4 = g_svSnapshotData.cachedSnapshotEntityLoD +
                    g_svSnapshotData.nextCachedSnapshotEntityLoD %
                    g_svSnapshotData.numCachedSnapshotEntityLoD;
-          (pcVar5->lodInfo).clientIndex = uVar6;
-          pEVar1 = &(pcVar5->lodInfo).clientEntityLoD;
-          pEVar4 = G_ActiveMP_GetEntityLoD(uVar6);
-          *(undefined4 *)pEVar1 = *(undefined4 *)pEVar4;
-          *(undefined4 *)&(pcVar5->lodInfo).clientEntityLoD.field_0x4 =
-               *(undefined4 *)&pEVar4->field_0x4;
-          *(undefined4 *)&(pcVar5->lodInfo).clientEntityLoD.field_0x8 =
-               *(undefined4 *)&pEVar4->field_0x8;
-          *(undefined4 *)&(pcVar5->lodInfo).clientEntityLoD.field_0xc =
-               *(undefined4 *)&pEVar4->field_0xc;
-          *(undefined4 *)&(pcVar5->lodInfo).clientEntityLoD.field_0x10 =
-               *(undefined4 *)&pEVar4->field_0x10;
-          *(undefined4 *)&(pcVar5->lodInfo).clientEntityLoD.field_0x14 =
-               *(undefined4 *)&pEVar4->field_0x14;
-          *(undefined4 *)&(pcVar5->lodInfo).clientEntityLoD.field_0x18 =
-               *(undefined4 *)&pEVar4->field_0x18;
-          *(undefined4 *)&(pcVar5->lodInfo).clientEntityLoD.field_0x1c =
-               *(undefined4 *)&pEVar4->field_0x1c;
-          *(undefined4 *)&(pcVar5->lodInfo).clientEntityLoD.field_0x20 =
-               *(undefined4 *)&pEVar4->field_0x20;
-          *(undefined4 *)&(pcVar5->lodInfo).clientEntityLoD.field_0x24 =
-               *(undefined4 *)&pEVar4->field_0x24;
-          *(undefined4 *)&(pcVar5->lodInfo).clientEntityLoD.field_0x28 =
-               *(undefined4 *)&pEVar4->field_0x28;
-          *(undefined4 *)&(pcVar5->lodInfo).clientEntityLoD.field_0x2c =
-               *(undefined4 *)&pEVar4->field_0x2c;
-          *(undefined4 *)&(pcVar5->lodInfo).clientEntityLoD.field_0x30 =
-               *(undefined4 *)&pEVar4->field_0x30;
-          *(undefined4 *)&(pcVar5->lodInfo).clientEntityLoD.field_0x34 =
-               *(undefined4 *)&pEVar4->field_0x34;
-          *(undefined4 *)&(pcVar5->lodInfo).clientEntityLoD.field_0x38 =
-               *(undefined4 *)&pEVar4->field_0x38;
-          *(undefined4 *)&(pcVar5->lodInfo).clientEntityLoD.field_0x3c =
-               *(undefined4 *)&pEVar4->field_0x3c;
-          *(undefined4 *)&(pcVar5->lodInfo).clientEntityLoD.field_0x40 =
-               *(undefined4 *)&pEVar4->field_0x40;
-          *(undefined4 *)&(pcVar5->lodInfo).clientEntityLoD.field_0x44 =
-               *(undefined4 *)&pEVar4->field_0x44;
-          *(undefined4 *)&(pcVar5->lodInfo).clientEntityLoD.field_0x48 =
-               *(undefined4 *)&pEVar4->field_0x48;
-          *(undefined4 *)&(pcVar5->lodInfo).clientEntityLoD.field_0x4c =
-               *(undefined4 *)&pEVar4->field_0x4c;
-          *(undefined4 *)&(pcVar5->lodInfo).clientEntityLoD.field_0x50 =
-               *(undefined4 *)&pEVar4->field_0x50;
-          *(undefined4 *)&(pcVar5->lodInfo).clientEntityLoD.field_0x54 =
-               *(undefined4 *)&pEVar4->field_0x54;
-          *(undefined4 *)&(pcVar5->lodInfo).clientEntityLoD.field_0x58 =
-               *(undefined4 *)&pEVar4->field_0x58;
-          *(undefined4 *)&(pcVar5->lodInfo).clientEntityLoD.field_0x5c =
-               *(undefined4 *)&pEVar4->field_0x5c;
-          *(undefined4 *)&(pcVar5->lodInfo).clientEntityLoD.field_0x60 =
-               *(undefined4 *)&pEVar4->field_0x60;
-          *(undefined4 *)&(pcVar5->lodInfo).clientEntityLoD.field_0x64 =
-               *(undefined4 *)&pEVar4->field_0x64;
-          *(undefined4 *)&(pcVar5->lodInfo).clientEntityLoD.field_0x68 =
-               *(undefined4 *)&pEVar4->field_0x68;
-          *(undefined4 *)&(pcVar5->lodInfo).clientEntityLoD.field_0x6c =
-               *(undefined4 *)&pEVar4->field_0x6c;
-          *(undefined4 *)&(pcVar5->lodInfo).clientEntityLoD.field_0x70 =
-               *(undefined4 *)&pEVar4->field_0x70;
-          *(undefined4 *)&(pcVar5->lodInfo).clientEntityLoD.field_0x74 =
-               *(undefined4 *)&pEVar4->field_0x74;
-          *(undefined4 *)&(pcVar5->lodInfo).clientEntityLoD.field_0x78 =
-               *(undefined4 *)&pEVar4->field_0x78;
-          *(undefined4 *)&(pcVar5->lodInfo).clientEntityLoD.field_0x7c =
-               *(undefined4 *)&pEVar4->field_0x7c;
-          *(undefined4 *)&(pcVar5->lodInfo).clientEntityLoD.field_0x80 =
-               *(undefined4 *)&pEVar4->field_0x80;
-          *(undefined4 *)&(pcVar5->lodInfo).clientEntityLoD.field_0x84 =
-               *(undefined4 *)&pEVar4->field_0x84;
-          *(undefined4 *)&(pcVar5->lodInfo).clientEntityLoD.field_0x88 =
-               *(undefined4 *)&pEVar4->field_0x88;
-          *(undefined4 *)&(pcVar5->lodInfo).clientEntityLoD.field_0x8c =
-               *(undefined4 *)&pEVar4->field_0x8c;
-          *(undefined4 *)&(pcVar5->lodInfo).clientEntityLoD.field_0x90 =
-               *(undefined4 *)&pEVar4->field_0x90;
-          *(undefined4 *)&(pcVar5->lodInfo).clientEntityLoD.field_0x94 =
-               *(undefined4 *)&pEVar4->field_0x94;
-          *(undefined4 *)&(pcVar5->lodInfo).clientEntityLoD.field_0x98 =
-               *(undefined4 *)&pEVar4->field_0x98;
-          *(undefined4 *)&(pcVar5->lodInfo).clientEntityLoD.field_0x9c =
-               *(undefined4 *)&pEVar4->field_0x9c;
-          *(undefined4 *)&(pcVar5->lodInfo).clientEntityLoD.field_0xa0 =
-               *(undefined4 *)&pEVar4->field_0xa0;
-          *(undefined4 *)&(pcVar5->lodInfo).clientEntityLoD.field_0xa4 =
-               *(undefined4 *)&pEVar4->field_0xa4;
-          *(undefined4 *)&(pcVar5->lodInfo).clientEntityLoD.field_0xa8 =
-               *(undefined4 *)&pEVar4->field_0xa8;
-          *(undefined4 *)&(pcVar5->lodInfo).clientEntityLoD.field_0xac =
-               *(undefined4 *)&pEVar4->field_0xac;
-          *(undefined4 *)&(pcVar5->lodInfo).clientEntityLoD.field_0xb0 =
-               *(undefined4 *)&pEVar4->field_0xb0;
-          *(undefined4 *)&(pcVar5->lodInfo).clientEntityLoD.field_0xb4 =
-               *(undefined4 *)&pEVar4->field_0xb4;
-          *(undefined4 *)&(pcVar5->lodInfo).clientEntityLoD.field_0xb8 =
-               *(undefined4 *)&pEVar4->field_0xb8;
-          *(undefined4 *)&(pcVar5->lodInfo).clientEntityLoD.field_0xbc =
-               *(undefined4 *)&pEVar4->field_0xbc;
-          *(undefined4 *)&(pcVar5->lodInfo).clientEntityLoD.field_0xc0 =
-               *(undefined4 *)&pEVar4->field_0xc0;
-          *(undefined4 *)&(pcVar5->lodInfo).clientEntityLoD.field_0xc4 =
-               *(undefined4 *)&pEVar4->field_0xc4;
-          *(undefined4 *)&(pcVar5->lodInfo).clientEntityLoD.field_0xc8 =
-               *(undefined4 *)&pEVar4->field_0xc8;
-          *(undefined4 *)&(pcVar5->lodInfo).clientEntityLoD.field_0xcc =
-               *(undefined4 *)&pEVar4->field_0xcc;
-          *(undefined4 *)&(pcVar5->lodInfo).clientEntityLoD.field_0xd0 =
-               *(undefined4 *)&pEVar4->field_0xd0;
-          *(undefined4 *)&(pcVar5->lodInfo).clientEntityLoD.field_0xd4 =
-               *(undefined4 *)&pEVar4->field_0xd4;
-          *(undefined4 *)&(pcVar5->lodInfo).clientEntityLoD.field_0xd8 =
-               *(undefined4 *)&pEVar4->field_0xd8;
-          *(undefined4 *)&(pcVar5->lodInfo).clientEntityLoD.field_0xdc =
-               *(undefined4 *)&pEVar4->field_0xdc;
-          *(undefined4 *)&(pcVar5->lodInfo).clientEntityLoD.field_0xe0 =
-               *(undefined4 *)&pEVar4->field_0xe0;
-          *(undefined4 *)&(pcVar5->lodInfo).clientEntityLoD.field_0xe4 =
-               *(undefined4 *)&pEVar4->field_0xe4;
-          *(undefined4 *)&(pcVar5->lodInfo).clientEntityLoD.field_0xe8 =
-               *(undefined4 *)&pEVar4->field_0xe8;
-          *(undefined4 *)&(pcVar5->lodInfo).clientEntityLoD.field_0xec =
-               *(undefined4 *)&pEVar4->field_0xec;
-          *(undefined4 *)&(pcVar5->lodInfo).clientEntityLoD.field_0xf0 =
-               *(undefined4 *)&pEVar4->field_0xf0;
-          *(undefined4 *)&(pcVar5->lodInfo).clientEntityLoD.field_0xf4 =
-               *(undefined4 *)&pEVar4->field_0xf4;
-          *(undefined4 *)&(pcVar5->lodInfo).clientEntityLoD.field_0xf8 =
-               *(undefined4 *)&pEVar4->field_0xf8;
-          *(undefined4 *)&(pcVar5->lodInfo).clientEntityLoD.field_0xfc =
-               *(undefined4 *)&pEVar4->field_0xfc;
-          MSG_WriteDeltaEntityLoD(param_3,param_1,(clientLoDInfo_t *)0x0,pEVar1,uVar6);
+          (pcVar4->lodInfo).clientIndex = clientNum;
+          entityLoDBits = &(pcVar4->lodInfo).clientEntityLoD;
+          pEVar3 = G_ActiveMP_GetEntityLoD(clientNum);
+          *(undefined4 *)entityLoDBits = *(undefined4 *)pEVar3;
+          *(undefined4 *)&(pcVar4->lodInfo).clientEntityLoD.field_0x4 =
+               *(undefined4 *)&pEVar3->field_0x4;
+          *(undefined4 *)&(pcVar4->lodInfo).clientEntityLoD.field_0x8 =
+               *(undefined4 *)&pEVar3->field_0x8;
+          *(undefined4 *)&(pcVar4->lodInfo).clientEntityLoD.field_0xc =
+               *(undefined4 *)&pEVar3->field_0xc;
+          *(undefined4 *)&(pcVar4->lodInfo).clientEntityLoD.field_0x10 =
+               *(undefined4 *)&pEVar3->field_0x10;
+          *(undefined4 *)&(pcVar4->lodInfo).clientEntityLoD.field_0x14 =
+               *(undefined4 *)&pEVar3->field_0x14;
+          *(undefined4 *)&(pcVar4->lodInfo).clientEntityLoD.field_0x18 =
+               *(undefined4 *)&pEVar3->field_0x18;
+          *(undefined4 *)&(pcVar4->lodInfo).clientEntityLoD.field_0x1c =
+               *(undefined4 *)&pEVar3->field_0x1c;
+          *(undefined4 *)&(pcVar4->lodInfo).clientEntityLoD.field_0x20 =
+               *(undefined4 *)&pEVar3->field_0x20;
+          *(undefined4 *)&(pcVar4->lodInfo).clientEntityLoD.field_0x24 =
+               *(undefined4 *)&pEVar3->field_0x24;
+          *(undefined4 *)&(pcVar4->lodInfo).clientEntityLoD.field_0x28 =
+               *(undefined4 *)&pEVar3->field_0x28;
+          *(undefined4 *)&(pcVar4->lodInfo).clientEntityLoD.field_0x2c =
+               *(undefined4 *)&pEVar3->field_0x2c;
+          *(undefined4 *)&(pcVar4->lodInfo).clientEntityLoD.field_0x30 =
+               *(undefined4 *)&pEVar3->field_0x30;
+          *(undefined4 *)&(pcVar4->lodInfo).clientEntityLoD.field_0x34 =
+               *(undefined4 *)&pEVar3->field_0x34;
+          *(undefined4 *)&(pcVar4->lodInfo).clientEntityLoD.field_0x38 =
+               *(undefined4 *)&pEVar3->field_0x38;
+          *(undefined4 *)&(pcVar4->lodInfo).clientEntityLoD.field_0x3c =
+               *(undefined4 *)&pEVar3->field_0x3c;
+          *(undefined4 *)&(pcVar4->lodInfo).clientEntityLoD.field_0x40 =
+               *(undefined4 *)&pEVar3->field_0x40;
+          *(undefined4 *)&(pcVar4->lodInfo).clientEntityLoD.field_0x44 =
+               *(undefined4 *)&pEVar3->field_0x44;
+          *(undefined4 *)&(pcVar4->lodInfo).clientEntityLoD.field_0x48 =
+               *(undefined4 *)&pEVar3->field_0x48;
+          *(undefined4 *)&(pcVar4->lodInfo).clientEntityLoD.field_0x4c =
+               *(undefined4 *)&pEVar3->field_0x4c;
+          *(undefined4 *)&(pcVar4->lodInfo).clientEntityLoD.field_0x50 =
+               *(undefined4 *)&pEVar3->field_0x50;
+          *(undefined4 *)&(pcVar4->lodInfo).clientEntityLoD.field_0x54 =
+               *(undefined4 *)&pEVar3->field_0x54;
+          *(undefined4 *)&(pcVar4->lodInfo).clientEntityLoD.field_0x58 =
+               *(undefined4 *)&pEVar3->field_0x58;
+          *(undefined4 *)&(pcVar4->lodInfo).clientEntityLoD.field_0x5c =
+               *(undefined4 *)&pEVar3->field_0x5c;
+          *(undefined4 *)&(pcVar4->lodInfo).clientEntityLoD.field_0x60 =
+               *(undefined4 *)&pEVar3->field_0x60;
+          *(undefined4 *)&(pcVar4->lodInfo).clientEntityLoD.field_0x64 =
+               *(undefined4 *)&pEVar3->field_0x64;
+          *(undefined4 *)&(pcVar4->lodInfo).clientEntityLoD.field_0x68 =
+               *(undefined4 *)&pEVar3->field_0x68;
+          *(undefined4 *)&(pcVar4->lodInfo).clientEntityLoD.field_0x6c =
+               *(undefined4 *)&pEVar3->field_0x6c;
+          *(undefined4 *)&(pcVar4->lodInfo).clientEntityLoD.field_0x70 =
+               *(undefined4 *)&pEVar3->field_0x70;
+          *(undefined4 *)&(pcVar4->lodInfo).clientEntityLoD.field_0x74 =
+               *(undefined4 *)&pEVar3->field_0x74;
+          *(undefined4 *)&(pcVar4->lodInfo).clientEntityLoD.field_0x78 =
+               *(undefined4 *)&pEVar3->field_0x78;
+          *(undefined4 *)&(pcVar4->lodInfo).clientEntityLoD.field_0x7c =
+               *(undefined4 *)&pEVar3->field_0x7c;
+          *(undefined4 *)&(pcVar4->lodInfo).clientEntityLoD.field_0x80 =
+               *(undefined4 *)&pEVar3->field_0x80;
+          *(undefined4 *)&(pcVar4->lodInfo).clientEntityLoD.field_0x84 =
+               *(undefined4 *)&pEVar3->field_0x84;
+          *(undefined4 *)&(pcVar4->lodInfo).clientEntityLoD.field_0x88 =
+               *(undefined4 *)&pEVar3->field_0x88;
+          *(undefined4 *)&(pcVar4->lodInfo).clientEntityLoD.field_0x8c =
+               *(undefined4 *)&pEVar3->field_0x8c;
+          *(undefined4 *)&(pcVar4->lodInfo).clientEntityLoD.field_0x90 =
+               *(undefined4 *)&pEVar3->field_0x90;
+          *(undefined4 *)&(pcVar4->lodInfo).clientEntityLoD.field_0x94 =
+               *(undefined4 *)&pEVar3->field_0x94;
+          *(undefined4 *)&(pcVar4->lodInfo).clientEntityLoD.field_0x98 =
+               *(undefined4 *)&pEVar3->field_0x98;
+          *(undefined4 *)&(pcVar4->lodInfo).clientEntityLoD.field_0x9c =
+               *(undefined4 *)&pEVar3->field_0x9c;
+          *(undefined4 *)&(pcVar4->lodInfo).clientEntityLoD.field_0xa0 =
+               *(undefined4 *)&pEVar3->field_0xa0;
+          *(undefined4 *)&(pcVar4->lodInfo).clientEntityLoD.field_0xa4 =
+               *(undefined4 *)&pEVar3->field_0xa4;
+          *(undefined4 *)&(pcVar4->lodInfo).clientEntityLoD.field_0xa8 =
+               *(undefined4 *)&pEVar3->field_0xa8;
+          *(undefined4 *)&(pcVar4->lodInfo).clientEntityLoD.field_0xac =
+               *(undefined4 *)&pEVar3->field_0xac;
+          *(undefined4 *)&(pcVar4->lodInfo).clientEntityLoD.field_0xb0 =
+               *(undefined4 *)&pEVar3->field_0xb0;
+          *(undefined4 *)&(pcVar4->lodInfo).clientEntityLoD.field_0xb4 =
+               *(undefined4 *)&pEVar3->field_0xb4;
+          *(undefined4 *)&(pcVar4->lodInfo).clientEntityLoD.field_0xb8 =
+               *(undefined4 *)&pEVar3->field_0xb8;
+          *(undefined4 *)&(pcVar4->lodInfo).clientEntityLoD.field_0xbc =
+               *(undefined4 *)&pEVar3->field_0xbc;
+          *(undefined4 *)&(pcVar4->lodInfo).clientEntityLoD.field_0xc0 =
+               *(undefined4 *)&pEVar3->field_0xc0;
+          *(undefined4 *)&(pcVar4->lodInfo).clientEntityLoD.field_0xc4 =
+               *(undefined4 *)&pEVar3->field_0xc4;
+          *(undefined4 *)&(pcVar4->lodInfo).clientEntityLoD.field_0xc8 =
+               *(undefined4 *)&pEVar3->field_0xc8;
+          *(undefined4 *)&(pcVar4->lodInfo).clientEntityLoD.field_0xcc =
+               *(undefined4 *)&pEVar3->field_0xcc;
+          *(undefined4 *)&(pcVar4->lodInfo).clientEntityLoD.field_0xd0 =
+               *(undefined4 *)&pEVar3->field_0xd0;
+          *(undefined4 *)&(pcVar4->lodInfo).clientEntityLoD.field_0xd4 =
+               *(undefined4 *)&pEVar3->field_0xd4;
+          *(undefined4 *)&(pcVar4->lodInfo).clientEntityLoD.field_0xd8 =
+               *(undefined4 *)&pEVar3->field_0xd8;
+          *(undefined4 *)&(pcVar4->lodInfo).clientEntityLoD.field_0xdc =
+               *(undefined4 *)&pEVar3->field_0xdc;
+          *(undefined4 *)&(pcVar4->lodInfo).clientEntityLoD.field_0xe0 =
+               *(undefined4 *)&pEVar3->field_0xe0;
+          *(undefined4 *)&(pcVar4->lodInfo).clientEntityLoD.field_0xe4 =
+               *(undefined4 *)&pEVar3->field_0xe4;
+          *(undefined4 *)&(pcVar4->lodInfo).clientEntityLoD.field_0xe8 =
+               *(undefined4 *)&pEVar3->field_0xe8;
+          *(undefined4 *)&(pcVar4->lodInfo).clientEntityLoD.field_0xec =
+               *(undefined4 *)&pEVar3->field_0xec;
+          *(undefined4 *)&(pcVar4->lodInfo).clientEntityLoD.field_0xf0 =
+               *(undefined4 *)&pEVar3->field_0xf0;
+          *(undefined4 *)&(pcVar4->lodInfo).clientEntityLoD.field_0xf4 =
+               *(undefined4 *)&pEVar3->field_0xf4;
+          *(undefined4 *)&(pcVar4->lodInfo).clientEntityLoD.field_0xf8 =
+               *(undefined4 *)&pEVar3->field_0xf8;
+          *(undefined4 *)&(pcVar4->lodInfo).clientEntityLoD.field_0xfc =
+               *(undefined4 *)&pEVar3->field_0xfc;
+          MSG_WriteDeltaEntityLoD(snapInfo,msg,(clientLoDInfo_t *)0x0,entityLoDBits,clientNum);
           g_svSnapshotData.nextCachedSnapshotEntityLoD =
                g_svSnapshotData.nextCachedSnapshotEntityLoD + 1;
-          param_2->num_entityLoD = param_2->num_entityLoD + 1;
+          cachedFrame->num_entityLoD = cachedFrame->num_entityLoD + 1;
         }
-        uVar6 = uVar6 + 1;
-      } while ((int)uVar6 < (int)SvClient::ms_clientCount);
+        clientNum = clientNum + 1;
+      } while ((int)clientNum < (int)SvClient::ms_clientCount);
     }
-    MSG_WriteBit0(param_1);
-    pdVar2 = DVARINT_sv_printArchiveDetails;
+    MSG_WriteBit0(msg);
+    pdVar1 = DVARINT_sv_printArchiveDetails;
     if (DVARINT_sv_printArchiveDetails == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARINT_sv_printArchiveDetails);
-    if ((pdVar2->current).integer != 0) {
+    if ((pdVar1->current).integer != 0) {
       Com_Printf(0xf,"[Snapshot] Archived snapshot entity lod: %d bytes\n");
     }
   }
@@ -1492,7 +1494,8 @@ SV_WriteCachedEntityLoD(msg_t *param_1,cachedSnapshotWorldState_t *param_2,Snaps
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
 void __cdecl
-SV_WriteDeltaCachedWeapons(msg_t *param_1,cachedSnapshotWeaponMap_t *param_2,SnapshotInfo *param_3)
+SV_WriteDeltaCachedWeapons
+          (msg_t *msg,cachedSnapshotWeaponMap_t *oldCachedFrame,SnapshotInfo *snapInfo)
 
 {
   ushort uVar1;
@@ -1500,49 +1503,49 @@ SV_WriteDeltaCachedWeapons(msg_t *param_1,cachedSnapshotWeaponMap_t *param_2,Sna
   dvar_t *pdVar3;
   ushort uVar4;
   GWeaponMap *this;
-  WeaponMapEntry *pWVar5;
-  ushort uVar6;
-  WeaponMapEntry *pWVar7;
-  WeaponMapEntry *pWVar8;
-  uint uVar9;
+  WeaponMapEntry *to;
+  ushort uVar5;
+  WeaponMapEntry *pWVar6;
+  WeaponMapEntry *from;
+  uint val;
   
-  if (param_1 == (msg_t *)0x0) {
+  if (msg == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_archive_mp.cpp"
                        ,0x29a,ASSERT_TYPE_ASSERT,"( msg )","%s");
   }
-  if (param_2 == (cachedSnapshotWeaponMap_t *)0x0) {
+  if (oldCachedFrame == (cachedSnapshotWeaponMap_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_archive_mp.cpp"
                        ,0x29b,ASSERT_TYPE_ASSERT,"( oldCachedFrame )","%s");
   }
-  pWVar7 = (WeaponMapEntry *)0x0;
-  if (-1 < param_2->num_weapons) {
+  pWVar6 = (WeaponMapEntry *)0x0;
+  if (-1 < oldCachedFrame->num_weapons) {
     if (!BgWeaponMap::ms_runtimeSizeInitialized) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapon_map.h",0xe4,
                          ASSERT_TYPE_ASSERT,"(ms_runtimeSizeInitialized)","%s");
     }
-    if (param_2->num_weapons <= (int)(uint)BgWeaponMap::ms_runtimeSize) {
-      if (param_3 == (SnapshotInfo *)0x0) {
+    if (oldCachedFrame->num_weapons <= (int)(uint)BgWeaponMap::ms_runtimeSize) {
+      if (snapInfo == (SnapshotInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_archive_mp.cpp"
                            ,0x29d,ASSERT_TYPE_ASSERT,"( snapInfo )","%s");
       }
-      MSG_ClearLastReferencedEntity(param_1);
+      MSG_ClearLastReferencedEntity(msg);
       this = GWeaponMap::GetInstance();
       uVar2 = BgWeaponMap::ms_runtimeSize;
-      uVar6 = 0;
-      if (param_2->num_weapons != 0) {
-        pWVar7 = g_svSnapshotData.cachedSnapshotWeapons +
-                 param_2->first_weapon % g_svSnapshotData.numCachedSnapshotWeapons;
+      uVar5 = 0;
+      if (oldCachedFrame->num_weapons != 0) {
+        pWVar6 = g_svSnapshotData.cachedSnapshotWeapons +
+                 oldCachedFrame->first_weapon % g_svSnapshotData.numCachedSnapshotWeapons;
       }
       if (BgWeaponMap::ms_runtimeSizeInitialized == false) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapon_map.h",0xe4,
                            ASSERT_TYPE_ASSERT,"(ms_runtimeSizeInitialized)","%s");
       }
-      uVar9 = 1;
+      val = 1;
       if (1 < BgWeaponMap::ms_runtimeSize) {
         do {
           if (this->_padding_ == 0) {
@@ -1550,7 +1553,7 @@ SV_WriteDeltaCachedWeapons(msg_t *param_1,cachedSnapshotWeaponMap_t *param_2,Sna
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapon_map.h",0xa1,
                                ASSERT_TYPE_ASSERT,"(m_entries != nullptr)","%s");
           }
-          uVar4 = truncate_cast<unsigned_short,unsigned_int>(uVar9);
+          uVar4 = truncate_cast<unsigned_short,unsigned_int>(val);
           if (BgWeaponMap::ms_runtimeSizeInitialized == false) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapon_map.h",0xe4,
@@ -1564,8 +1567,8 @@ SV_WriteDeltaCachedWeapons(msg_t *param_1,cachedSnapshotWeaponMap_t *param_2,Sna
                               );
           }
           if (*(ushort *)((ulonglong)uVar4 * 0x3e + this->_padding_) == uVar4) {
-            pWVar5 = BgWeaponMap::GetWeaponEntry((BgWeaponMap *)this,uVar9);
-            if (pWVar5 == (WeaponMapEntry *)0x0) {
+            to = BgWeaponMap::GetWeaponEntry((BgWeaponMap *)this,val);
+            if (to == (WeaponMapEntry *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_archive_mp.cpp"
                                  ,0x2b4,ASSERT_TYPE_ASSERT,"( newWeaponEntry )","%s");
@@ -1575,7 +1578,7 @@ SV_WriteDeltaCachedWeapons(msg_t *param_1,cachedSnapshotWeaponMap_t *param_2,Sna
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapon_map.h",0xe4
                                  ,ASSERT_TYPE_ASSERT,"(ms_runtimeSizeInitialized)","%s");
             }
-            if (BgWeaponMap::ms_runtimeSize <= pWVar5->index) {
+            if (BgWeaponMap::ms_runtimeSize <= to->index) {
               if (BgWeaponMap::ms_runtimeSizeInitialized == false) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapon_map.h",
@@ -1589,13 +1592,13 @@ SV_WriteDeltaCachedWeapons(msg_t *param_1,cachedSnapshotWeaponMap_t *param_2,Sna
                                  "newWeaponEntry->index doesn\'t index BgWeaponMap::GetRuntimeSize()\n\t%i not in [0, %i)"
                                 );
             }
-            while (pWVar7 != (WeaponMapEntry *)0x0) {
-              uVar4 = pWVar7->index;
-              uVar1 = pWVar5->index;
+            while (pWVar6 != (WeaponMapEntry *)0x0) {
+              uVar4 = pWVar6->index;
+              uVar1 = to->index;
               if (uVar1 <= uVar4) {
-                if (pWVar7 != (WeaponMapEntry *)0x0) {
+                if (pWVar6 != (WeaponMapEntry *)0x0) {
                   if (uVar1 < uVar4) {
-                    pWVar8 = (WeaponMapEntry *)0x0;
+                    from = (WeaponMapEntry *)0x0;
                   }
                   else {
                     if (uVar4 != uVar1) {
@@ -1604,20 +1607,20 @@ SV_WriteDeltaCachedWeapons(msg_t *param_1,cachedSnapshotWeaponMap_t *param_2,Sna
                                          ,0x2d2,ASSERT_TYPE_ASSERT,
                                          "( oldWeaponEntry->index == newWeaponEntry->index )","%s");
                     }
-                    uVar6 = uVar6 + 1;
-                    pWVar8 = pWVar7;
+                    uVar5 = uVar5 + 1;
+                    from = pWVar6;
                   }
                   goto LAB_1416a5e3c;
                 }
                 break;
               }
-              uVar6 = uVar6 + 1;
-              if (param_2->num_weapons <= (int)(uint)uVar6) {
-                pWVar7 = (WeaponMapEntry *)0x0;
+              uVar5 = uVar5 + 1;
+              if (oldCachedFrame->num_weapons <= (int)(uint)uVar5) {
+                pWVar6 = (WeaponMapEntry *)0x0;
                 break;
               }
               if (g_svSnapshotData.cachedSnapshotWeapons
-                  [(int)(param_2->first_weapon + (uint)uVar6) %
+                  [(int)(oldCachedFrame->first_weapon + (uint)uVar5) %
                    g_svSnapshotData.numCachedSnapshotWeapons].index <= uVar4) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_archive_mp.cpp"
@@ -1625,19 +1628,19 @@ SV_WriteDeltaCachedWeapons(msg_t *param_1,cachedSnapshotWeaponMap_t *param_2,Sna
                                    "( oldWeaponEntry->index < g_svSnapshotData.cachedSnapshotWeapons[(oldCachedFrame->first_weapon + oldWeaponIndex) % g_svSnapshotData.numCachedSnapshotWeapons].index )"
                                    ,"%s");
               }
-              pWVar7 = g_svSnapshotData.cachedSnapshotWeapons +
-                       (int)(param_2->first_weapon + (uint)uVar6) %
+              pWVar6 = g_svSnapshotData.cachedSnapshotWeapons +
+                       (int)(oldCachedFrame->first_weapon + (uint)uVar5) %
                        g_svSnapshotData.numCachedSnapshotWeapons;
             }
-            pWVar8 = (WeaponMapEntry *)0x0;
+            from = (WeaponMapEntry *)0x0;
 LAB_1416a5e3c:
-            MSG_WriteDeltaArchivedWeaponMapEntry(param_3,param_1,uVar9,pWVar8,pWVar5);
+            MSG_WriteDeltaArchivedWeaponMapEntry(snapInfo,msg,val,from,to);
           }
-          uVar4 = (short)uVar9 + 1;
-          uVar9 = (uint)uVar4;
+          uVar4 = (short)val + 1;
+          val = (uint)uVar4;
         } while (uVar4 < uVar2);
       }
-      MSG_WriteWeaponMapEntry_Index(param_1,(uint)uVar2);
+      MSG_WriteWeaponMapEntry_Index(msg,(uint)uVar2);
       pdVar3 = DVARINT_sv_printArchiveDetails;
       if (DVARINT_sv_printArchiveDetails == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1688,7 +1691,7 @@ LAB_1416a5e3c:
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
 void __cdecl
-SV_WriteCachedWeapons(msg_t *param_1,cachedSnapshotWeaponMap_t *param_2,SnapshotInfo *param_3)
+SV_WriteCachedWeapons(msg_t *msg,cachedSnapshotWeaponMap_t *cachedFrame,SnapshotInfo *snapInfo)
 
 {
   undefined8 uVar1;
@@ -1701,34 +1704,34 @@ SV_WriteCachedWeapons(msg_t *param_1,cachedSnapshotWeaponMap_t *param_2,Snapshot
   dvar_t *pdVar8;
   ushort uVar9;
   GWeaponMap *this;
+  WeaponMapEntry *to;
   WeaponMapEntry *pWVar10;
-  WeaponMapEntry *pWVar11;
-  uint uVar12;
-  uint uVar13;
+  uint val;
+  uint itemIndex;
   
-  if (param_1 == (msg_t *)0x0) {
+  if (msg == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_archive_mp.cpp"
                        ,0x2f0,ASSERT_TYPE_ASSERT,"( msg )","%s");
   }
-  if (param_2 == (cachedSnapshotWeaponMap_t *)0x0) {
+  if (cachedFrame == (cachedSnapshotWeaponMap_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_archive_mp.cpp"
                        ,0x2f1,ASSERT_TYPE_ASSERT,"( cachedFrame )","%s");
   }
-  if (param_3 == (SnapshotInfo *)0x0) {
+  if (snapInfo == (SnapshotInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_archive_mp.cpp"
                        ,0x2f2,ASSERT_TYPE_ASSERT,"( snapInfo )","%s");
   }
-  param_2->num_weapons = 0;
-  param_2->first_weapon = g_svSnapshotData.nextCachedSnapshotWeapon;
-  MSG_ClearLastReferencedEntity(param_1);
+  cachedFrame->num_weapons = 0;
+  cachedFrame->first_weapon = g_svSnapshotData.nextCachedSnapshotWeapon;
+  MSG_ClearLastReferencedEntity(msg);
   this = GWeaponMap::GetInstance();
   uVar7 = BgWeaponMap::ms_runtimeSize;
   if (BgWeaponMap::ms_runtimeSizeInitialized != false) {
-    uVar13 = (uint)BgWeaponMap::ms_runtimeSize;
-    uVar12 = 1;
+    itemIndex = (uint)BgWeaponMap::ms_runtimeSize;
+    val = 1;
     if (1 < BgWeaponMap::ms_runtimeSize) {
       do {
         if (this->_padding_ == 0) {
@@ -1736,7 +1739,7 @@ SV_WriteCachedWeapons(msg_t *param_1,cachedSnapshotWeaponMap_t *param_2,Snapshot
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapon_map.h",0xa1,
                              ASSERT_TYPE_ASSERT,"(m_entries != nullptr)","%s");
         }
-        uVar9 = truncate_cast<unsigned_short,unsigned_int>(uVar12);
+        uVar9 = truncate_cast<unsigned_short,unsigned_int>(val);
         if (BgWeaponMap::ms_runtimeSizeInitialized == false) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapon_map.h",0xe4,
@@ -1756,44 +1759,43 @@ SV_WriteCachedWeapons(msg_t *param_1,cachedSnapshotWeaponMap_t *param_2,Snapshot
                                ,0x30a,ASSERT_TYPE_ASSERT,"",
                                "g_svSnapshotData.nextCachedSnapshotWeapon wrapped\n");
           }
-          pWVar11 = g_svSnapshotData.cachedSnapshotWeapons +
+          pWVar10 = g_svSnapshotData.cachedSnapshotWeapons +
                     g_svSnapshotData.nextCachedSnapshotWeapon %
                     g_svSnapshotData.numCachedSnapshotWeapons;
-          pWVar10 = BgWeaponMap::GetWeaponEntry((BgWeaponMap *)this,uVar12);
-          uVar9 = (pWVar10->weapon).weaponIdx;
-          uVar4 = (pWVar10->weapon).stickerIndices[0];
-          uVar5 = (pWVar10->weapon).stickerIndices[1];
-          uVar1 = *(undefined8 *)((pWVar10->weapon).stickerIndices + 2);
-          uVar2 = *(undefined8 *)(pWVar10->weapon).weaponAttachments;
-          uVar3 = *(undefined8 *)((pWVar10->weapon).weaponAttachments + 8);
-          pWVar11->index = pWVar10->index;
-          (pWVar11->weapon).weaponIdx = uVar9;
-          (pWVar11->weapon).stickerIndices[0] = uVar4;
-          (pWVar11->weapon).stickerIndices[1] = uVar5;
-          *(undefined8 *)((pWVar11->weapon).stickerIndices + 2) = uVar1;
-          *(undefined8 *)(pWVar11->weapon).weaponAttachments = uVar2;
-          *(undefined8 *)((pWVar11->weapon).weaponAttachments + 8) = uVar3;
-          uVar1 = *(undefined8 *)((pWVar10->weapon).attachmentVariationIndices + 0xb);
-          *(undefined8 *)((pWVar11->weapon).attachmentVariationIndices + 3) =
-               *(undefined8 *)((pWVar10->weapon).attachmentVariationIndices + 3);
-          *(undefined8 *)((pWVar11->weapon).attachmentVariationIndices + 0xb) = uVar1;
-          *(undefined8 *)((pWVar11->weapon).attachmentVariationIndices + 0x13) =
-               *(undefined8 *)((pWVar10->weapon).attachmentVariationIndices + 0x13);
-          *(undefined4 *)((pWVar11->weapon).attachmentVariationIndices + 0x1b) =
-               *(undefined4 *)((pWVar10->weapon).attachmentVariationIndices + 0x1b);
-          uVar6 = (pWVar10->weapon).visualAttachmentHighAddr;
-          (pWVar11->weapon).scopeVariation = (pWVar10->weapon).scopeVariation;
-          (pWVar11->weapon).visualAttachmentHighAddr = uVar6;
-          MSG_WriteDeltaArchivedWeaponMapEntry(param_3,param_1,uVar12,(WeaponMapEntry *)0x0,pWVar10)
-          ;
+          to = BgWeaponMap::GetWeaponEntry((BgWeaponMap *)this,val);
+          uVar9 = (to->weapon).weaponIdx;
+          uVar4 = (to->weapon).stickerIndices[0];
+          uVar5 = (to->weapon).stickerIndices[1];
+          uVar1 = *(undefined8 *)((to->weapon).stickerIndices + 2);
+          uVar2 = *(undefined8 *)(to->weapon).weaponAttachments;
+          uVar3 = *(undefined8 *)((to->weapon).weaponAttachments + 8);
+          pWVar10->index = to->index;
+          (pWVar10->weapon).weaponIdx = uVar9;
+          (pWVar10->weapon).stickerIndices[0] = uVar4;
+          (pWVar10->weapon).stickerIndices[1] = uVar5;
+          *(undefined8 *)((pWVar10->weapon).stickerIndices + 2) = uVar1;
+          *(undefined8 *)(pWVar10->weapon).weaponAttachments = uVar2;
+          *(undefined8 *)((pWVar10->weapon).weaponAttachments + 8) = uVar3;
+          uVar1 = *(undefined8 *)((to->weapon).attachmentVariationIndices + 0xb);
+          *(undefined8 *)((pWVar10->weapon).attachmentVariationIndices + 3) =
+               *(undefined8 *)((to->weapon).attachmentVariationIndices + 3);
+          *(undefined8 *)((pWVar10->weapon).attachmentVariationIndices + 0xb) = uVar1;
+          *(undefined8 *)((pWVar10->weapon).attachmentVariationIndices + 0x13) =
+               *(undefined8 *)((to->weapon).attachmentVariationIndices + 0x13);
+          *(undefined4 *)((pWVar10->weapon).attachmentVariationIndices + 0x1b) =
+               *(undefined4 *)((to->weapon).attachmentVariationIndices + 0x1b);
+          uVar6 = (to->weapon).visualAttachmentHighAddr;
+          (pWVar10->weapon).scopeVariation = (to->weapon).scopeVariation;
+          (pWVar10->weapon).visualAttachmentHighAddr = uVar6;
+          MSG_WriteDeltaArchivedWeaponMapEntry(snapInfo,msg,val,(WeaponMapEntry *)0x0,to);
           g_svSnapshotData.nextCachedSnapshotWeapon = g_svSnapshotData.nextCachedSnapshotWeapon + 1;
-          param_2->num_weapons = param_2->num_weapons + 1;
+          cachedFrame->num_weapons = cachedFrame->num_weapons + 1;
         }
-        uVar9 = (short)uVar12 + 1;
-        uVar12 = (uint)uVar9;
+        uVar9 = (short)val + 1;
+        val = (uint)uVar9;
       } while (uVar9 < uVar7);
     }
-    MSG_WriteWeaponMapEntry_Index(param_1,uVar13);
+    MSG_WriteWeaponMapEntry_Index(msg,itemIndex);
     pdVar8 = DVARINT_sv_printArchiveDetails;
     if (DVARINT_sv_printArchiveDetails != (dvar_t *)0x0) {
       Dvar_CheckFrontendServerThread(DVARINT_sv_printArchiveDetails);
@@ -1838,76 +1840,76 @@ SV_WriteCachedWeapons(msg_t *param_1,cachedSnapshotWeaponMap_t *param_2,Snapshot
 
 void __cdecl
 SV_WriteDeltaCachedScriptables
-          (msg_t *param_1,cachedSnapshotWorldState_t *param_2,SnapshotInfo *param_3)
+          (msg_t *msg,cachedSnapshotWorldState_t *oldCachedFrame,SnapshotInfo *snapInfo)
 
 {
-  uint uVar1;
-  uint uVar2;
-  int iVar3;
-  dvar_t *pdVar4;
-  char *pcVar5;
-  uint uVar6;
-  uint uVar7;
-  ScriptablePartWorldState *pSVar8;
-  ScriptableReplicatedInstance *pSVar9;
-  ScriptableReplicatedLimits *pSVar10;
-  ScriptablePartData *pSVar11;
-  ScriptableReplicatedInstance *pSVar12;
+  uint fromInstanceCount;
+  uint fromPartCount;
+  int iVar1;
+  dvar_t *pdVar2;
+  char *scriptableParts;
+  uint toInstanceCount;
+  uint toPartCount;
+  ScriptablePartWorldState *r_partWorldState;
+  ScriptableReplicatedInstance *toInstances;
+  ScriptableReplicatedLimits *pSVar3;
+  ScriptablePartData *fromParts;
+  ScriptableReplicatedInstance *fromInstances;
   
-  if (param_1 == (msg_t *)0x0) {
+  if (msg == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_archive_mp.cpp"
                        ,0x329,ASSERT_TYPE_ASSERT,"( msg )","%s");
   }
-  if (param_3 == (SnapshotInfo *)0x0) {
+  if (snapInfo == (SnapshotInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_archive_mp.cpp"
                        ,0x32a,ASSERT_TYPE_ASSERT,"( snapInfo )","%s");
   }
-  if (param_2 == (cachedSnapshotWorldState_t *)0x0) {
+  if (oldCachedFrame == (cachedSnapshotWorldState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_archive_mp.cpp"
                        ,0x32b,ASSERT_TYPE_ASSERT,"( oldCachedFrame )","%s");
   }
-  pSVar8 = ScriptableSv_GetPartWorldState();
-  if (0x7ffffffffffffffd < param_2->scriptableInstFirstIndex) {
+  r_partWorldState = ScriptableSv_GetPartWorldState();
+  if (0x7ffffffffffffffd < oldCachedFrame->scriptableInstFirstIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_archive_mp.cpp"
                        ,0x335,ASSERT_TYPE_ASSERT,
                        "( oldCachedFrame->scriptableInstFirstIndex ) < ( SCRIPTABLE_SNAPSHOT_INDEX_MAX )"
                        ,"%s < %s\n\t%lli, %lli");
   }
-  uVar1 = param_2->scriptableInstCount;
-  pSVar12 = g_svSnapshotData.scriptableSnapshots.cachedInstances +
-            (param_2->scriptableInstFirstIndex %
-             (longlong)(ulonglong)g_svSnapshotData.scriptableSnapshots.cachedInstCount & 0xffffffff)
-  ;
-  pSVar9 = ScriptableSv_GetReplicatedInstances();
-  uVar6 = ScriptableSv_GetReplicatedInstanceLimit();
-  pcVar5 = g_svSnapshotData.scriptableSnapshots.archiveScratchBuffer;
-  if (uVar1 != uVar6) {
+  fromInstanceCount = oldCachedFrame->scriptableInstCount;
+  fromInstances =
+       g_svSnapshotData.scriptableSnapshots.cachedInstances +
+       (oldCachedFrame->scriptableInstFirstIndex %
+        (longlong)(ulonglong)g_svSnapshotData.scriptableSnapshots.cachedInstCount & 0xffffffff);
+  toInstances = ScriptableSv_GetReplicatedInstances();
+  toInstanceCount = ScriptableSv_GetReplicatedInstanceLimit();
+  scriptableParts = g_svSnapshotData.scriptableSnapshots.archiveScratchBuffer;
+  if (fromInstanceCount != toInstanceCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_archive_mp.cpp"
                        ,0x33f,ASSERT_TYPE_ASSERT,"( oldInstCount ) == ( newInstanceCount )",
                        "oldInstCount == newInstanceCount\n\t%i, %i");
   }
-  if (0x7ffffffffffffffd < param_2->scriptablePartFirstIndex) {
+  if (0x7ffffffffffffffd < oldCachedFrame->scriptablePartFirstIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_archive_mp.cpp"
                        ,0x344,ASSERT_TYPE_ASSERT,
                        "( oldCachedFrame->scriptablePartFirstIndex ) < ( SCRIPTABLE_SNAPSHOT_INDEX_MAX )"
                        ,"%s < %s\n\t%lli, %lli");
   }
-  uVar2 = param_2->scriptablePartCount;
-  pSVar11 = g_svSnapshotData.scriptableSnapshots.cachedParts +
-            (param_2->scriptablePartFirstIndex %
-             (longlong)(ulonglong)g_svSnapshotData.scriptableSnapshots.cachedPartCount & 0xffffffff)
-  ;
+  fromPartCount = oldCachedFrame->scriptablePartCount;
+  fromParts = g_svSnapshotData.scriptableSnapshots.cachedParts +
+              (oldCachedFrame->scriptablePartFirstIndex %
+               (longlong)(ulonglong)g_svSnapshotData.scriptableSnapshots.cachedPartCount &
+              0xffffffff);
   LOCK();
-  iVar3 = g_svSnapshotData.scriptableSnapshots.archiveScratchOwnership + 1;
+  iVar1 = g_svSnapshotData.scriptableSnapshots.archiveScratchOwnership + 1;
   UNLOCK();
   if (g_svSnapshotData.scriptableSnapshots.archiveScratchOwnership != 0) {
-    g_svSnapshotData.scriptableSnapshots.archiveScratchOwnership = iVar3;
+    g_svSnapshotData.scriptableSnapshots.archiveScratchOwnership = iVar1;
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_archive_mp.cpp"
                        ,0x34d,ASSERT_TYPE_ASSERT,
@@ -1915,16 +1917,16 @@ SV_WriteDeltaCachedScriptables
                        ,"%s");
   }
   if (g_svSnapshotData.scriptableSnapshots.archiveScratchBuffer == (char *)0x0) {
-    g_svSnapshotData.scriptableSnapshots.archiveScratchOwnership = iVar3;
+    g_svSnapshotData.scriptableSnapshots.archiveScratchOwnership = iVar1;
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_archive_mp.cpp"
                        ,0x350,ASSERT_TYPE_ASSERT,
                        "( g_svSnapshotData.scriptableSnapshots.archiveScratchBuffer != nullptr )",
                        "%s");
   }
-  g_svSnapshotData.scriptableSnapshots.archiveScratchOwnership = iVar3;
-  uVar7 = ScriptableSv_GetTotalReplicatedPartsLimit();
-  if (g_svSnapshotData.scriptableSnapshots.archiveScratchSize < uVar7) {
+  g_svSnapshotData.scriptableSnapshots.archiveScratchOwnership = iVar1;
+  toPartCount = ScriptableSv_GetTotalReplicatedPartsLimit();
+  if (g_svSnapshotData.scriptableSnapshots.archiveScratchSize < toPartCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_archive_mp.cpp"
                        ,0x354,ASSERT_TYPE_ASSERT,
@@ -1933,24 +1935,26 @@ SV_WriteDeltaCachedScriptables
                        "newPartCount * sizeof( ScriptablePartData ) <= g_svSnapshotData.scriptableSnapshots.archiveScratchSize\n\t%i, %i"
                       );
   }
-  if (uVar7 != uVar2) {
+  if (toPartCount != fromPartCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_archive_mp.cpp"
                        ,0x355,ASSERT_TYPE_ASSERT,"( newPartCount ) == ( oldPartCount )",
                        "newPartCount == oldPartCount\n\t%i, %i");
   }
-  pSVar10 = ScriptableSv_GetReplicatedLimits();
-  ScriptableCommon_CopyScriptableParts(pSVar8,(ScriptablePartData *)pcVar5,pSVar10);
-  pSVar10 = ScriptableSv_GetReplicatedLimits();
+  pSVar3 = ScriptableSv_GetReplicatedLimits();
+  ScriptableCommon_CopyScriptableParts
+            (r_partWorldState,(ScriptablePartData *)scriptableParts,pSVar3);
+  pSVar3 = ScriptableSv_GetReplicatedLimits();
   ScriptableMsg_WriteArchiveDelta
-            (param_3,param_1,&g_svSnapshotData.scriptableSnapshots.archivePartChangedBits,pSVar10,
-             pSVar12,uVar1,pSVar9,uVar6,pSVar11,uVar2,(ScriptablePartData *)pcVar5,uVar7);
-  pdVar4 = DVARINT_sv_printArchiveDetails;
+            (snapInfo,msg,&g_svSnapshotData.scriptableSnapshots.archivePartChangedBits,pSVar3,
+             fromInstances,fromInstanceCount,toInstances,toInstanceCount,fromParts,fromPartCount,
+             (ScriptablePartData *)scriptableParts,toPartCount);
+  pdVar2 = DVARINT_sv_printArchiveDetails;
   LOCK();
-  iVar3 = g_svSnapshotData.scriptableSnapshots.archiveScratchOwnership + -1;
+  iVar1 = g_svSnapshotData.scriptableSnapshots.archiveScratchOwnership + -1;
   UNLOCK();
   if (g_svSnapshotData.scriptableSnapshots.archiveScratchOwnership != 1) {
-    g_svSnapshotData.scriptableSnapshots.archiveScratchOwnership = iVar3;
+    g_svSnapshotData.scriptableSnapshots.archiveScratchOwnership = iVar1;
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_archive_mp.cpp"
                        ,0x36b,ASSERT_TYPE_ASSERT,
@@ -1958,14 +1962,14 @@ SV_WriteDeltaCachedScriptables
                        ,"%s");
   }
   if (DVARINT_sv_printArchiveDetails == (dvar_t *)0x0) {
-    g_svSnapshotData.scriptableSnapshots.archiveScratchOwnership = iVar3;
+    g_svSnapshotData.scriptableSnapshots.archiveScratchOwnership = iVar1;
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
-  g_svSnapshotData.scriptableSnapshots.archiveScratchOwnership = iVar3;
+  g_svSnapshotData.scriptableSnapshots.archiveScratchOwnership = iVar1;
   Dvar_CheckFrontendServerThread(DVARINT_sv_printArchiveDetails);
-  if ((pdVar4->current).integer != 0) {
+  if ((pdVar2->current).integer != 0) {
     Com_Printf(0xf,"[Snapshot] Archived delta snapshot scriptable world: %d bytes\n");
   }
   return;
@@ -1988,18 +1992,18 @@ SV_WriteDeltaCachedScriptables
 
 uint __cdecl
 SV_SnapshotArchiveMP_GetScriptableNextCachedInstanceForContiguousArray
-          (cachedSnapshotWorldState_t *param_1)
+          (cachedSnapshotWorldState_t *cachedFrame)
 
 {
   uint uVar1;
   
-  if (param_1 == (cachedSnapshotWorldState_t *)0x0) {
+  if (cachedFrame == (cachedSnapshotWorldState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_archive_mp.cpp"
                        ,0x37b,ASSERT_TYPE_ASSERT,"( cachedFrame )","%s");
   }
-  if (param_1->scriptableInstFirstIndex != g_svSnapshotData.scriptableSnapshots.cachedInstNextIndex)
-  {
+  if (cachedFrame->scriptableInstFirstIndex !=
+      g_svSnapshotData.scriptableSnapshots.cachedInstNextIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_archive_mp.cpp"
                        ,0x37f,ASSERT_TYPE_ASSERT,
@@ -2007,7 +2011,7 @@ SV_SnapshotArchiveMP_GetScriptableNextCachedInstanceForContiguousArray
                        "cachedFrame->scriptableInstFirstIndex == sbl->cachedInstNextIndex\n\t%i, %i"
                       );
   }
-  if (g_svSnapshotData.scriptableSnapshots.cachedPartCount < param_1->scriptableInstCount) {
+  if (g_svSnapshotData.scriptableSnapshots.cachedPartCount < cachedFrame->scriptableInstCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_archive_mp.cpp"
                        ,0x380,ASSERT_TYPE_ASSERT,
@@ -2016,11 +2020,13 @@ SV_SnapshotArchiveMP_GetScriptableNextCachedInstanceForContiguousArray
   }
   uVar1 = (uint)(g_svSnapshotData.scriptableSnapshots.cachedInstNextIndex %
                 (longlong)(ulonglong)g_svSnapshotData.scriptableSnapshots.cachedInstCount);
-  if (g_svSnapshotData.scriptableSnapshots.cachedInstCount < param_1->scriptableInstCount + uVar1) {
+  if (g_svSnapshotData.scriptableSnapshots.cachedInstCount <
+      cachedFrame->scriptableInstCount + uVar1) {
     g_svSnapshotData.scriptableSnapshots.cachedInstNextIndex =
          (ulonglong)(g_svSnapshotData.scriptableSnapshots.cachedInstCount - uVar1) +
          g_svSnapshotData.scriptableSnapshots.cachedInstNextIndex;
-    param_1->scriptableInstFirstIndex = g_svSnapshotData.scriptableSnapshots.cachedInstNextIndex;
+    cachedFrame->scriptableInstFirstIndex = g_svSnapshotData.scriptableSnapshots.cachedInstNextIndex
+    ;
     return 0;
   }
   return uVar1;
@@ -2043,18 +2049,18 @@ SV_SnapshotArchiveMP_GetScriptableNextCachedInstanceForContiguousArray
 
 uint __cdecl
 SV_SnapshotArchiveMP_GetScriptableNextCachedPartForContiguousArray
-          (cachedSnapshotWorldState_t *param_1)
+          (cachedSnapshotWorldState_t *cachedFrame)
 
 {
   uint uVar1;
   
-  if (param_1 == (cachedSnapshotWorldState_t *)0x0) {
+  if (cachedFrame == (cachedSnapshotWorldState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_archive_mp.cpp"
                        ,0x398,ASSERT_TYPE_ASSERT,"( cachedFrame )","%s");
   }
-  if (param_1->scriptablePartFirstIndex != g_svSnapshotData.scriptableSnapshots.cachedPartNextIndex)
-  {
+  if (cachedFrame->scriptablePartFirstIndex !=
+      g_svSnapshotData.scriptableSnapshots.cachedPartNextIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_archive_mp.cpp"
                        ,0x39c,ASSERT_TYPE_ASSERT,
@@ -2062,7 +2068,7 @@ SV_SnapshotArchiveMP_GetScriptableNextCachedPartForContiguousArray
                        "cachedFrame->scriptablePartFirstIndex == sbl->cachedPartNextIndex\n\t%i, %i"
                       );
   }
-  if (g_svSnapshotData.scriptableSnapshots.cachedPartCount < param_1->scriptablePartCount) {
+  if (g_svSnapshotData.scriptableSnapshots.cachedPartCount < cachedFrame->scriptablePartCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_archive_mp.cpp"
                        ,0x39d,ASSERT_TYPE_ASSERT,
@@ -2071,11 +2077,13 @@ SV_SnapshotArchiveMP_GetScriptableNextCachedPartForContiguousArray
   }
   uVar1 = (uint)(g_svSnapshotData.scriptableSnapshots.cachedPartNextIndex %
                 (longlong)(ulonglong)g_svSnapshotData.scriptableSnapshots.cachedPartCount);
-  if (g_svSnapshotData.scriptableSnapshots.cachedPartCount < param_1->scriptablePartCount + uVar1) {
+  if (g_svSnapshotData.scriptableSnapshots.cachedPartCount <
+      cachedFrame->scriptablePartCount + uVar1) {
     g_svSnapshotData.scriptableSnapshots.cachedPartNextIndex =
          (ulonglong)(g_svSnapshotData.scriptableSnapshots.cachedPartCount - uVar1) +
          g_svSnapshotData.scriptableSnapshots.cachedPartNextIndex;
-    param_1->scriptablePartFirstIndex = g_svSnapshotData.scriptableSnapshots.cachedPartNextIndex;
+    cachedFrame->scriptablePartFirstIndex = g_svSnapshotData.scriptableSnapshots.cachedPartNextIndex
+    ;
     return 0;
   }
   return uVar1;
@@ -2104,30 +2112,30 @@ SV_SnapshotArchiveMP_GetScriptableNextCachedPartForContiguousArray
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
 void __cdecl
-SV_WriteCachedScriptables(msg_t *param_1,cachedSnapshotWorldState_t *param_2,SnapshotInfo *param_3)
+SV_WriteCachedScriptables(msg_t *msg,cachedSnapshotWorldState_t *cachedFrame,SnapshotInfo *snapInfo)
 
 {
   dvar_t *pdVar1;
   long64 lVar2;
   uint uVar3;
   ScriptableReplicatedInstance *_Src;
-  ScriptablePartWorldState *pSVar4;
-  ScriptableReplicatedLimits *pSVar5;
-  uint uVar6;
-  ScriptablePartData *pSVar7;
-  ScriptableReplicatedInstance *_Dst;
+  ScriptablePartWorldState *r_partWorldState;
+  ScriptableReplicatedLimits *pSVar4;
+  uint uVar5;
+  ScriptablePartData *scriptableParts;
+  ScriptableReplicatedInstance *toInstances;
   
-  if (param_1 == (msg_t *)0x0) {
+  if (msg == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_archive_mp.cpp"
                        ,0x3b3,ASSERT_TYPE_ASSERT,"( msg )","%s");
   }
-  if (param_2 == (cachedSnapshotWorldState_t *)0x0) {
+  if (cachedFrame == (cachedSnapshotWorldState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_archive_mp.cpp"
                        ,0x3b4,ASSERT_TYPE_ASSERT,"( cachedFrame )","%s");
   }
-  if (param_3 == (SnapshotInfo *)0x0) {
+  if (snapInfo == (SnapshotInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_archive_mp.cpp"
                        ,0x3b5,ASSERT_TYPE_ASSERT,"( snapInfo )","%s");
@@ -2140,9 +2148,9 @@ SV_WriteCachedScriptables(msg_t *param_1,cachedSnapshotWorldState_t *param_2,Sna
                        "%s < %s\n\t%lli, %lli");
   }
   uVar3 = ScriptableSv_GetReplicatedInstanceLimit();
-  param_2->scriptableInstCount = uVar3;
+  cachedFrame->scriptableInstCount = uVar3;
   lVar2 = g_svSnapshotData.scriptableSnapshots.cachedInstNextIndex;
-  param_2->scriptableInstFirstIndex = g_svSnapshotData.scriptableSnapshots.cachedInstNextIndex;
+  cachedFrame->scriptableInstFirstIndex = g_svSnapshotData.scriptableSnapshots.cachedInstNextIndex;
   if (lVar2 != g_svSnapshotData.scriptableSnapshots.cachedInstNextIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_archive_mp.cpp"
@@ -2151,27 +2159,28 @@ SV_WriteCachedScriptables(msg_t *param_1,cachedSnapshotWorldState_t *param_2,Sna
                        "cachedFrame->scriptableInstFirstIndex == sbl->cachedInstNextIndex\n\t%i, %i"
                       );
   }
-  if (g_svSnapshotData.scriptableSnapshots.cachedPartCount < param_2->scriptableInstCount) {
+  if (g_svSnapshotData.scriptableSnapshots.cachedPartCount < cachedFrame->scriptableInstCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_archive_mp.cpp"
                        ,0x380,ASSERT_TYPE_ASSERT,
                        "( cachedFrame->scriptableInstCount ) <= ( sbl->cachedPartCount )",
                        "cachedFrame->scriptableInstCount <= sbl->cachedPartCount\n\t%i, %i");
   }
-  uVar3 = param_2->scriptableInstCount;
-  uVar6 = (uint)(g_svSnapshotData.scriptableSnapshots.cachedInstNextIndex %
+  uVar3 = cachedFrame->scriptableInstCount;
+  uVar5 = (uint)(g_svSnapshotData.scriptableSnapshots.cachedInstNextIndex %
                 (longlong)(ulonglong)g_svSnapshotData.scriptableSnapshots.cachedInstCount);
-  if (g_svSnapshotData.scriptableSnapshots.cachedInstCount < uVar3 + uVar6) {
+  if (g_svSnapshotData.scriptableSnapshots.cachedInstCount < uVar3 + uVar5) {
     g_svSnapshotData.scriptableSnapshots.cachedInstNextIndex =
-         (ulonglong)(g_svSnapshotData.scriptableSnapshots.cachedInstCount - uVar6) +
+         (ulonglong)(g_svSnapshotData.scriptableSnapshots.cachedInstCount - uVar5) +
          g_svSnapshotData.scriptableSnapshots.cachedInstNextIndex;
-    uVar6 = 0;
-    uVar3 = param_2->scriptableInstCount;
-    param_2->scriptableInstFirstIndex = g_svSnapshotData.scriptableSnapshots.cachedInstNextIndex;
+    uVar5 = 0;
+    uVar3 = cachedFrame->scriptableInstCount;
+    cachedFrame->scriptableInstFirstIndex = g_svSnapshotData.scriptableSnapshots.cachedInstNextIndex
+    ;
   }
-  _Dst = g_svSnapshotData.scriptableSnapshots.cachedInstances + uVar6;
+  toInstances = g_svSnapshotData.scriptableSnapshots.cachedInstances + uVar5;
   _Src = ScriptableSv_GetReplicatedInstances();
-  memcpy(_Dst,_Src,(ulonglong)uVar3 << 5);
+  memcpy(toInstances,_Src,(ulonglong)uVar3 << 5);
   if (0x7ffffffffffffffd < g_svSnapshotData.scriptableSnapshots.cachedPartNextIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_archive_mp.cpp"
@@ -2179,12 +2188,12 @@ SV_WriteCachedScriptables(msg_t *param_1,cachedSnapshotWorldState_t *param_2,Sna
                        "( sbl->cachedPartNextIndex ) < ( SCRIPTABLE_SNAPSHOT_INDEX_MAX )",
                        "%s < %s\n\t%lli, %lli");
   }
-  pSVar4 = ScriptableSv_GetPartWorldState();
-  param_2->scriptablePartFirstIndex = g_svSnapshotData.scriptableSnapshots.cachedPartNextIndex;
+  r_partWorldState = ScriptableSv_GetPartWorldState();
+  cachedFrame->scriptablePartFirstIndex = g_svSnapshotData.scriptableSnapshots.cachedPartNextIndex;
   uVar3 = ScriptableSv_GetTotalReplicatedPartsLimit();
-  param_2->scriptablePartCount = uVar3;
-  if (param_2->scriptablePartFirstIndex != g_svSnapshotData.scriptableSnapshots.cachedPartNextIndex)
-  {
+  cachedFrame->scriptablePartCount = uVar3;
+  if (cachedFrame->scriptablePartFirstIndex !=
+      g_svSnapshotData.scriptableSnapshots.cachedPartNextIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_archive_mp.cpp"
                        ,0x39c,ASSERT_TYPE_ASSERT,
@@ -2192,25 +2201,26 @@ SV_WriteCachedScriptables(msg_t *param_1,cachedSnapshotWorldState_t *param_2,Sna
                        "cachedFrame->scriptablePartFirstIndex == sbl->cachedPartNextIndex\n\t%i, %i"
                       );
   }
-  if (g_svSnapshotData.scriptableSnapshots.cachedPartCount < param_2->scriptablePartCount) {
+  if (g_svSnapshotData.scriptableSnapshots.cachedPartCount < cachedFrame->scriptablePartCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_archive_mp.cpp"
                        ,0x39d,ASSERT_TYPE_ASSERT,
                        "( cachedFrame->scriptablePartCount ) <= ( sbl->cachedPartCount )",
                        "cachedFrame->scriptablePartCount <= sbl->cachedPartCount\n\t%i, %i");
   }
-  uVar3 = param_2->scriptablePartCount;
-  uVar6 = (uint)(g_svSnapshotData.scriptableSnapshots.cachedPartNextIndex %
+  uVar3 = cachedFrame->scriptablePartCount;
+  uVar5 = (uint)(g_svSnapshotData.scriptableSnapshots.cachedPartNextIndex %
                 (longlong)(ulonglong)g_svSnapshotData.scriptableSnapshots.cachedPartCount);
-  if (g_svSnapshotData.scriptableSnapshots.cachedPartCount < uVar3 + uVar6) {
+  if (g_svSnapshotData.scriptableSnapshots.cachedPartCount < uVar3 + uVar5) {
     g_svSnapshotData.scriptableSnapshots.cachedPartNextIndex =
-         (ulonglong)(g_svSnapshotData.scriptableSnapshots.cachedPartCount - uVar6) +
+         (ulonglong)(g_svSnapshotData.scriptableSnapshots.cachedPartCount - uVar5) +
          g_svSnapshotData.scriptableSnapshots.cachedPartNextIndex;
-    uVar6 = 0;
-    uVar3 = param_2->scriptablePartCount;
-    param_2->scriptablePartFirstIndex = g_svSnapshotData.scriptableSnapshots.cachedPartNextIndex;
+    uVar5 = 0;
+    uVar3 = cachedFrame->scriptablePartCount;
+    cachedFrame->scriptablePartFirstIndex = g_svSnapshotData.scriptableSnapshots.cachedPartNextIndex
+    ;
   }
-  if (g_svSnapshotData.scriptableSnapshots.cachedPartCount - uVar6 < uVar3) {
+  if (g_svSnapshotData.scriptableSnapshots.cachedPartCount - uVar5 < uVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_archive_mp.cpp"
                        ,0x3d5,ASSERT_TYPE_ASSERT,
@@ -2219,13 +2229,13 @@ SV_WriteCachedScriptables(msg_t *param_1,cachedSnapshotWorldState_t *param_2,Sna
                        "sbl->cachedPartCount - nextCachePartArrayIndex >= cachedFrame->scriptablePartCount\n\t%i, %i"
                       );
   }
-  pSVar7 = g_svSnapshotData.scriptableSnapshots.cachedParts + uVar6;
-  pSVar5 = ScriptableSv_GetReplicatedLimits();
-  ScriptableCommon_CopyScriptableParts(pSVar4,pSVar7,pSVar5);
-  pSVar5 = ScriptableSv_GetReplicatedLimits();
+  scriptableParts = g_svSnapshotData.scriptableSnapshots.cachedParts + uVar5;
+  pSVar4 = ScriptableSv_GetReplicatedLimits();
+  ScriptableCommon_CopyScriptableParts(r_partWorldState,scriptableParts,pSVar4);
+  pSVar4 = ScriptableSv_GetReplicatedLimits();
   ScriptableMsg_WriteArchiveNoDelta
-            (param_3,param_1,pSVar5,_Dst,param_2->scriptableInstCount,pSVar7,
-             param_2->scriptablePartCount);
+            (snapInfo,msg,pSVar4,toInstances,cachedFrame->scriptableInstCount,scriptableParts,
+             cachedFrame->scriptablePartCount);
   pdVar1 = DVARINT_sv_printArchiveDetails;
   if (DVARINT_sv_printArchiveDetails == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -2238,10 +2248,10 @@ SV_WriteCachedScriptables(msg_t *param_1,cachedSnapshotWorldState_t *param_2,Sna
   }
   g_svSnapshotData.scriptableSnapshots.cachedInstNextIndex =
        g_svSnapshotData.scriptableSnapshots.cachedInstNextIndex +
-       (ulonglong)param_2->scriptableInstCount;
+       (ulonglong)cachedFrame->scriptableInstCount;
   g_svSnapshotData.scriptableSnapshots.cachedPartNextIndex =
        g_svSnapshotData.scriptableSnapshots.cachedPartNextIndex +
-       (ulonglong)param_2->scriptablePartCount;
+       (ulonglong)cachedFrame->scriptablePartCount;
   if (0x7ffffffffffffffd < g_svSnapshotData.scriptableSnapshots.cachedInstNextIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_archive_mp.cpp"
@@ -2274,18 +2284,18 @@ SV_WriteCachedScriptables(msg_t *param_1,cachedSnapshotWorldState_t *param_2,Sna
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl SV_SnapshotArchiveMP_IsEntityRelevant(gentity_s *param_1,int param_2)
+bool __cdecl SV_SnapshotArchiveMP_IsEntityRelevant(gentity_s *ent,int entNum)
 
 {
   bool bVar1;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_archive_mp.cpp"
                        ,0x403,ASSERT_TYPE_ASSERT,"( ent )","%s");
   }
-  if ((param_1->r).isLinked != '\0') {
-    if ((param_1->s).number != param_2) {
+  if ((ent->r).isLinked != '\0') {
+    if ((ent->s).number != entNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_archive_mp.cpp"
                          ,0x40a,ASSERT_TYPE_ASSERT,"(ent->s.number == entNum)",
@@ -2298,8 +2308,8 @@ bool __cdecl SV_SnapshotArchiveMP_IsEntityRelevant(gentity_s *param_1,int param_
                          "%s\n\tThis function must be used in a MP-only context");
     }
     bVar1 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-            ::TestFlagInternal(&(param_1->s).lerp,ACTIVE,0x1e);
-    if ((!bVar1) && (((param_1->r).svFlags & 1) == 0)) {
+            ::TestFlagInternal(&(ent->s).lerp,ACTIVE,0x1e);
+    if ((!bVar1) && (((ent->r).svFlags & 1) == 0)) {
       return true;
     }
   }
@@ -2338,7 +2348,7 @@ bool __cdecl SV_SnapshotArchiveMP_IsEntityRelevant(gentity_s *param_1,int param_
 
 void __cdecl
 SV_WriteDeltaCachedEntities
-          (msg_t *param_1,cachedSnapshotWorldState_t *param_2,SnapshotInfo *param_3)
+          (msg_t *msg,cachedSnapshotWorldState_t *oldCachedFrame,SnapshotInfo *snapInfo)
 
 {
   short sVar1;
@@ -2348,12 +2358,12 @@ SV_WriteDeltaCachedEntities
   SvGameGlobalsMP *pSVar5;
   SvPersistentGlobalsMP *pSVar6;
   int iVar7;
-  entityState_t *peVar8;
+  entityState_t *from;
+  int entNum;
+  int iVar8;
+  gentity_s *ent;
+  char *fromClientMask;
   int iVar9;
-  int iVar10;
-  gentity_s *pgVar11;
-  char *pcVar12;
-  int iVar13;
   undefined1 auStackY_2f8 [32];
   int local_2b8;
   longlong local_290;
@@ -2370,30 +2380,31 @@ SV_WriteDeltaCachedEntities
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_2f8;
-  if (param_1 == (msg_t *)0x0) {
+  if (msg == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_archive_mp.cpp"
                        ,0x433,ASSERT_TYPE_ASSERT,"( msg )","%s");
   }
-  if (param_2 == (cachedSnapshotWorldState_t *)0x0) {
+  if (oldCachedFrame == (cachedSnapshotWorldState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_archive_mp.cpp"
                        ,0x434,ASSERT_TYPE_ASSERT,"( oldCachedFrame )","%s");
   }
-  MSG_ClearLastReferencedEntity(param_1);
-  iVar9 = 0;
+  MSG_ClearLastReferencedEntity(msg);
+  entNum = 0;
   sVar1 = -1;
-  if (param_2->first_entity < 0) {
+  if (oldCachedFrame->first_entity < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_archive_mp.cpp"
                        ,0x442,ASSERT_TYPE_ASSERT,"( ( oldCachedFrame->first_entity >= 0 ) )",
                        "%s\n\t( oldCachedFrame->first_entity ) = %i");
   }
-  peVar8 = g_svSnapshotData.cachedSnapshotEntities + param_2->first_entity % 0x2a30;
-  iVar7 = (int)peVar8->number;
-  pcVar12 = (char *)((ulonglong)
-                     ((param_2->first_entityClientMask % 0x2a30) * g_svSnapshotData.clientMaskSize)
-                    + (longlong)g_svSnapshotData.cachedSnapshotEntityClientMask);
+  from = g_svSnapshotData.cachedSnapshotEntities + oldCachedFrame->first_entity % 0x2a30;
+  iVar7 = (int)from->number;
+  fromClientMask =
+       (char *)((ulonglong)
+                ((oldCachedFrame->first_entityClientMask % 0x2a30) * g_svSnapshotData.clientMaskSize
+                ) + (longlong)g_svSnapshotData.cachedSnapshotEntityClientMask);
   memset(&local_140,0,0xf8);
   local_258[0] = '\0';
   local_258[1] = '\0';
@@ -2425,142 +2436,142 @@ SV_WriteDeltaCachedEntities
   local_258[0x1b] = '\0';
   local_2b8 = 0;
   pSVar5 = SvGameGlobalsMP::GetSvGameGlobalsMP();
-  iVar10 = 0;
+  iVar8 = 0;
   if (0 < (int)pSVar5->_padding_) {
     local_290 = 0;
-    iVar13 = iVar9;
+    iVar9 = entNum;
     do {
-      pgVar11 = (gentity_s *)(pSVar5->_padding_ + local_290);
-      bVar4 = SV_SnapshotArchiveMP_IsEntityRelevant(pgVar11,iVar9);
+      ent = (gentity_s *)(pSVar5->_padding_ + local_290);
+      bVar4 = SV_SnapshotArchiveMP_IsEntityRelevant(ent,entNum);
       uVar3 = g_svSnapshotData.clientMaskSize;
       if (bVar4) {
-        while (iVar7 < iVar9) {
-          iVar13 = iVar13 + 1;
-          if (iVar13 < param_2->num_entities) {
-            if (param_2->first_entity < 0) {
+        while (iVar7 < entNum) {
+          iVar9 = iVar9 + 1;
+          if (iVar9 < oldCachedFrame->num_entities) {
+            if (oldCachedFrame->first_entity < 0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_archive_mp.cpp"
                                  ,0x46b,ASSERT_TYPE_ASSERT,
                                  "( ( oldCachedFrame->first_entity >= 0 ) )",
                                  "%s\n\t( oldCachedFrame->first_entity ) = %i");
             }
-            peVar8 = g_svSnapshotData.cachedSnapshotEntities +
-                     (param_2->first_entity + iVar13) % 0x2a30;
-            if (peVar8->number <= iVar7) {
+            from = g_svSnapshotData.cachedSnapshotEntities +
+                   (oldCachedFrame->first_entity + iVar9) % 0x2a30;
+            if (from->number <= iVar7) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_archive_mp.cpp"
                                  ,0x46d,ASSERT_TYPE_ASSERT,"(oldCachedEnt->number > oldnum)",
                                  "%s\n\toldCachedEnt->s.number = %i, oldnum = %i");
             }
-            iVar7 = (int)peVar8->number;
-            if (param_2->first_entityClientMask < 0) {
+            iVar7 = (int)from->number;
+            if (oldCachedFrame->first_entityClientMask < 0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_archive_mp.cpp"
                                  ,0x470,ASSERT_TYPE_ASSERT,
                                  "( ( oldCachedFrame->first_entityClientMask >= 0 ) )",
                                  "%s\n\t( oldCachedFrame->first_entityClientMask ) = %i");
             }
-            pcVar12 = (char *)((longlong)
-                               (int)(((param_2->first_entityClientMask + iVar13) % 0x2a30) *
-                                    g_svSnapshotData.clientMaskSize) +
-                              (longlong)g_svSnapshotData.cachedSnapshotEntityClientMask);
+            fromClientMask =
+                 (char *)((longlong)
+                          (int)(((oldCachedFrame->first_entityClientMask + iVar9) % 0x2a30) *
+                               g_svSnapshotData.clientMaskSize) +
+                         (longlong)g_svSnapshotData.cachedSnapshotEntityClientMask);
           }
           else {
-            peVar8 = (entityState_t *)0x0;
+            from = (entityState_t *)0x0;
             iVar7 = 9999;
-            pcVar12 = (char *)0x0;
+            fromClientMask = (char *)0x0;
           }
         }
-        local_238.number = (pgVar11->s).number;
-        local_238.otherEntityNum = (pgVar11->s).otherEntityNum;
-        local_238.attackerEntityNum = (pgVar11->s).attackerEntityNum;
-        local_238.groundEntityNum = (pgVar11->s).groundEntityNum;
-        local_238.eType = (pgVar11->s).eType;
-        local_238.surfType = (pgVar11->s).surfType;
-        local_238.inAltWeaponMode = (pgVar11->s).inAltWeaponMode;
-        local_238.lerp.eFlags.m_flags[0] = (pgVar11->s).lerp.eFlags.m_flags[0];
-        local_238.lerp.pos.trType = (pgVar11->s).lerp.pos.trType;
-        local_238.lerp.pos._1_3_ = *(undefined3 *)&(pgVar11->s).lerp.pos.field_0x1;
-        local_238.lerp.pos.trTime = (pgVar11->s).lerp.pos.trTime;
-        local_238.lerp.pos._8_8_ = *(undefined8 *)&(pgVar11->s).lerp.pos.trDuration;
-        local_238.lerp.pos.trBase._4_8_ =
-             *(undefined8 *)((longlong)&(pgVar11->s).lerp.pos.trBase + 4);
-        local_238.lerp.pos.trDelta._0_8_ = *(undefined8 *)&(pgVar11->s).lerp.pos.trDelta;
-        local_238.lerp._36_8_ = *(undefined8 *)((longlong)&(pgVar11->s).lerp.pos.trDelta + 8);
-        local_238.lerp.apos._4_8_ = *(undefined8 *)&(pgVar11->s).lerp.apos.field_0x4;
-        local_238.lerp.apos._12_8_ = *(undefined8 *)&(pgVar11->s).lerp.apos.field_0xc;
-        local_238.lerp.apos._20_8_ = *(undefined8 *)&(pgVar11->s).lerp.apos.field_0x14;
-        local_238.lerp.apos._28_8_ = *(undefined8 *)&(pgVar11->s).lerp.apos.field_0x1c;
-        local_238.lerp.u.loopFx = (pgVar11->s).lerp.u.loopFx;
-        local_238.lerp.u._8_8_ = *(undefined8 *)((longlong)&(pgVar11->s).lerp.u + 8);
-        local_238.lerp.u._16_8_ = *(undefined8 *)((longlong)&(pgVar11->s).lerp.u + 0x10);
-        local_238.lerp.u._24_8_ = *(undefined8 *)((longlong)&(pgVar11->s).lerp.u + 0x18);
-        local_238._120_8_ = *(undefined8 *)((longlong)&(pgVar11->s).lerp.u + 0x20);
-        local_238._128_8_ = *(undefined8 *)((longlong)&(pgVar11->s).staticState + 4);
-        local_238.time2 = (pgVar11->s).time2;
-        local_238.loopSound = (pgVar11->s).loopSound;
-        local_238.clientNum = (pgVar11->s).clientNum;
-        local_238.hudData = (pgVar11->s).hudData;
-        local_238.eventSequence = (pgVar11->s).eventSequence;
-        local_238.eventParm = (pgVar11->s).eventParm;
-        local_238.events[0] = (pgVar11->s).events[0];
-        local_238.events[1] = (pgVar11->s).events[1];
-        local_238.events[2] = (pgVar11->s).events[2];
-        local_238.events[3] = (pgVar11->s).events[3];
-        local_238.index = (pgVar11->s).index;
-        local_238.eventParm2 = (pgVar11->s).eventParm2;
-        local_238.un = (pgVar11->s).un;
-        local_238.animInfo.animTime = (pgVar11->s).animInfo.animTime;
-        local_238._208_8_ = *(undefined8 *)&(pgVar11->s).animInfo.field1_0x4;
-        local_238.partBits._0_8_ = *(undefined8 *)&(pgVar11->s).partBits;
-        local_238.partBits._8_8_ = *(undefined8 *)&(pgVar11->s).partBits.field_0x8;
-        local_238.partBits._16_8_ = *(undefined8 *)&(pgVar11->s).partBits.field_0x10;
-        local_238.partBits._24_8_ = *(undefined8 *)&(pgVar11->s).partBits.field_0x18;
-        local_278 = *(undefined4 *)&pgVar11->clientMask;
-        local_274 = *(undefined4 *)&(pgVar11->clientMask).field_0x4;
-        local_270 = *(undefined4 *)&(pgVar11->clientMask).field_0x8;
-        local_26c = *(undefined4 *)&(pgVar11->clientMask).field_0xc;
-        local_268 = *(undefined4 *)&(pgVar11->clientMask).field_0x10;
-        local_264 = *(undefined4 *)&(pgVar11->clientMask).field_0x14;
-        local_260 = *(undefined4 *)&(pgVar11->clientMask).field_0x18;
-        if (sVar1 == (pgVar11->s).number) {
+        local_238.number = (ent->s).number;
+        local_238.otherEntityNum = (ent->s).otherEntityNum;
+        local_238.attackerEntityNum = (ent->s).attackerEntityNum;
+        local_238.groundEntityNum = (ent->s).groundEntityNum;
+        local_238.eType = (ent->s).eType;
+        local_238.surfType = (ent->s).surfType;
+        local_238.inAltWeaponMode = (ent->s).inAltWeaponMode;
+        local_238.lerp.eFlags.m_flags[0] = (ent->s).lerp.eFlags.m_flags[0];
+        local_238.lerp.pos.trType = (ent->s).lerp.pos.trType;
+        local_238.lerp.pos._1_3_ = *(undefined3 *)&(ent->s).lerp.pos.field_0x1;
+        local_238.lerp.pos.trTime = (ent->s).lerp.pos.trTime;
+        local_238.lerp.pos._8_8_ = *(undefined8 *)&(ent->s).lerp.pos.trDuration;
+        local_238.lerp.pos.trBase._4_8_ = *(undefined8 *)((longlong)&(ent->s).lerp.pos.trBase + 4);
+        local_238.lerp.pos.trDelta._0_8_ = *(undefined8 *)&(ent->s).lerp.pos.trDelta;
+        local_238.lerp._36_8_ = *(undefined8 *)((longlong)&(ent->s).lerp.pos.trDelta + 8);
+        local_238.lerp.apos._4_8_ = *(undefined8 *)&(ent->s).lerp.apos.field_0x4;
+        local_238.lerp.apos._12_8_ = *(undefined8 *)&(ent->s).lerp.apos.field_0xc;
+        local_238.lerp.apos._20_8_ = *(undefined8 *)&(ent->s).lerp.apos.field_0x14;
+        local_238.lerp.apos._28_8_ = *(undefined8 *)&(ent->s).lerp.apos.field_0x1c;
+        local_238.lerp.u.loopFx = (ent->s).lerp.u.loopFx;
+        local_238.lerp.u._8_8_ = *(undefined8 *)((longlong)&(ent->s).lerp.u + 8);
+        local_238.lerp.u._16_8_ = *(undefined8 *)((longlong)&(ent->s).lerp.u + 0x10);
+        local_238.lerp.u._24_8_ = *(undefined8 *)((longlong)&(ent->s).lerp.u + 0x18);
+        local_238._120_8_ = *(undefined8 *)((longlong)&(ent->s).lerp.u + 0x20);
+        local_238._128_8_ = *(undefined8 *)((longlong)&(ent->s).staticState + 4);
+        local_238.time2 = (ent->s).time2;
+        local_238.loopSound = (ent->s).loopSound;
+        local_238.clientNum = (ent->s).clientNum;
+        local_238.hudData = (ent->s).hudData;
+        local_238.eventSequence = (ent->s).eventSequence;
+        local_238.eventParm = (ent->s).eventParm;
+        local_238.events[0] = (ent->s).events[0];
+        local_238.events[1] = (ent->s).events[1];
+        local_238.events[2] = (ent->s).events[2];
+        local_238.events[3] = (ent->s).events[3];
+        local_238.index = (ent->s).index;
+        local_238.eventParm2 = (ent->s).eventParm2;
+        local_238.un = (ent->s).un;
+        local_238.animInfo.animTime = (ent->s).animInfo.animTime;
+        local_238._208_8_ = *(undefined8 *)&(ent->s).animInfo.field1_0x4;
+        local_238.partBits._0_8_ = *(undefined8 *)&(ent->s).partBits;
+        local_238.partBits._8_8_ = *(undefined8 *)&(ent->s).partBits.field_0x8;
+        local_238.partBits._16_8_ = *(undefined8 *)&(ent->s).partBits.field_0x10;
+        local_238.partBits._24_8_ = *(undefined8 *)&(ent->s).partBits.field_0x18;
+        local_278 = *(undefined4 *)&ent->clientMask;
+        local_274 = *(undefined4 *)&(ent->clientMask).field_0x4;
+        local_270 = *(undefined4 *)&(ent->clientMask).field_0x8;
+        local_26c = *(undefined4 *)&(ent->clientMask).field_0xc;
+        local_268 = *(undefined4 *)&(ent->clientMask).field_0x10;
+        local_264 = *(undefined4 *)&(ent->clientMask).field_0x14;
+        local_260 = *(undefined4 *)&(ent->clientMask).field_0x18;
+        if (sVar1 == (ent->s).number) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_archive_mp.cpp"
                              ,0x47a,ASSERT_TYPE_ASSERT,"(lastEntityNum != ent->s.number)",
                              "%s\n\tlastEntityNum is %i, cur entnum is %i");
         }
-        local_140.number = (pgVar11->s).number;
-        if (iVar7 == iVar9) {
+        local_140.number = (ent->s).number;
+        if (iVar7 == entNum) {
           pSVar6 = SvPersistentGlobalsMP::GetPersistentGlobalsMP();
           MSG_WriteDeltaArchivedEntity
-                    (param_3,param_1,pSVar6->time,peVar8,&local_238,pcVar12,(char *)&local_278,uVar3
-                    );
+                    (snapInfo,msg,pSVar6->time,from,&local_238,fromClientMask,(char *)&local_278,
+                     uVar3);
         }
         else {
-          param_3->fromBaseline = true;
+          snapInfo->fromBaseline = true;
           uVar3 = g_svSnapshotData.clientMaskSize;
           pSVar6 = SvPersistentGlobalsMP::GetPersistentGlobalsMP();
           MSG_WriteDeltaArchivedEntity
-                    (param_3,param_1,pSVar6->time,&local_140,&local_238,local_258,(char *)&local_278
-                     ,uVar3);
-          param_3->fromBaseline = false;
+                    (snapInfo,msg,pSVar6->time,&local_140,&local_238,local_258,(char *)&local_278,
+                     uVar3);
+          snapInfo->fromBaseline = false;
         }
         local_2b8 = local_2b8 + 1;
-        sVar1 = (pgVar11->s).number;
+        sVar1 = (ent->s).number;
       }
-      iVar9 = iVar9 + 1;
+      entNum = entNum + 1;
       local_290 = local_290 + 0x5b0;
-      iVar10 = local_2b8;
-    } while (iVar9 < (int)pSVar5->_padding_);
+      iVar8 = local_2b8;
+    } while (entNum < (int)pSVar5->_padding_);
   }
-  MSG_WriteEntityIndex(param_3,param_1,0x7ff,0xb);
+  MSG_WriteEntityIndex(snapInfo,msg,0x7ff,0xb);
   pdVar2 = DVARINT_sv_printArchiveDetails;
   if (DVARINT_sv_printArchiveDetails != (dvar_t *)0x0) {
     Dvar_CheckFrontendServerThread(DVARINT_sv_printArchiveDetails);
     if ((pdVar2->current).integer != 0) {
       Com_Printf(0xf,"[Snapshot] Archived delta\'ed snapshot entities: %d bytes (%d entities)\n");
     }
-    g_svSnapshotData.archivedEntityCountWorkerAsync = iVar10;
+    g_svSnapshotData.archivedEntityCountWorkerAsync = iVar8;
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -2598,7 +2609,7 @@ SV_WriteDeltaCachedEntities
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __cdecl
-SV_WriteCachedEntities(msg_t *param_1,cachedSnapshotWorldState_t *param_2,SnapshotInfo *param_3)
+SV_WriteCachedEntities(msg_t *msg,cachedSnapshotWorldState_t *cachedFrame,SnapshotInfo *snapInfo)
 
 {
   undefined8 uVar1;
@@ -2618,14 +2629,14 @@ SV_WriteCachedEntities(msg_t *param_1,cachedSnapshotWorldState_t *param_2,Snapsh
   dvar_t *pdVar15;
   bool bVar16;
   SvGameGlobalsMP *pSVar17;
-  entityState_t *peVar18;
-  SvPersistentGlobalsMP *pSVar19;
-  char *pcVar20;
-  int iVar21;
-  gentity_s *pgVar22;
-  uint uVar23;
-  ulonglong uVar24;
-  ulonglong uVar25;
+  entityState_t *to;
+  SvPersistentGlobalsMP *pSVar18;
+  char *pcVar19;
+  int iVar20;
+  gentity_s *ent;
+  uint uVar21;
+  ulonglong uVar22;
+  ulonglong uVar23;
   undefined1 auStackY_248 [32];
   char local_1e8 [32];
   entityState_t local_1c8;
@@ -2634,27 +2645,27 @@ SV_WriteCachedEntities(msg_t *param_1,cachedSnapshotWorldState_t *param_2,Snapsh
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_248;
-  if (param_1 == (msg_t *)0x0) {
+  if (msg == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_archive_mp.cpp"
                        ,0x4ae,ASSERT_TYPE_ASSERT,"( msg )","%s");
   }
-  if (param_2 == (cachedSnapshotWorldState_t *)0x0) {
+  if (cachedFrame == (cachedSnapshotWorldState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_archive_mp.cpp"
                        ,0x4af,ASSERT_TYPE_ASSERT,"( cachedFrame )","%s");
   }
-  if (param_3 == (SnapshotInfo *)0x0) {
+  if (snapInfo == (SnapshotInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_archive_mp.cpp"
                        ,0x4b0,ASSERT_TYPE_ASSERT,"( snapInfo )","%s");
   }
-  uVar24 = 0;
-  param_2->num_entities = 0;
-  param_2->first_entity = g_svSnapshotData.nextCachedSnapshotEntities;
-  param_2->num_entityClientMask = 0;
-  param_2->first_entityClientMask = g_svSnapshotData.nextCachedSnapshotEntityClientMask;
-  MSG_ClearLastReferencedEntity(param_1);
+  uVar22 = 0;
+  cachedFrame->num_entities = 0;
+  cachedFrame->first_entity = g_svSnapshotData.nextCachedSnapshotEntities;
+  cachedFrame->num_entityClientMask = 0;
+  cachedFrame->first_entityClientMask = g_svSnapshotData.nextCachedSnapshotEntityClientMask;
+  MSG_ClearLastReferencedEntity(msg);
   memset(local_c8,0,0x78);
   memset(&local_1c8,0,0xf8);
   local_1e8[0] = '\0';
@@ -2686,118 +2697,113 @@ SV_WriteCachedEntities(msg_t *param_1,cachedSnapshotWorldState_t *param_2,Snapsh
   local_1e8[0x1a] = '\0';
   local_1e8[0x1b] = '\0';
   pSVar17 = SvGameGlobalsMP::GetSvGameGlobalsMP();
-  uVar25 = uVar24;
+  uVar23 = uVar22;
   if (0 < (int)pSVar17->_padding_) {
     do {
-      pgVar22 = (gentity_s *)(pSVar17->_padding_ + uVar25);
-      bVar16 = SV_SnapshotArchiveMP_IsEntityRelevant(pgVar22,(int)uVar24);
+      ent = (gentity_s *)(pSVar17->_padding_ + uVar23);
+      bVar16 = SV_SnapshotArchiveMP_IsEntityRelevant(ent,(int)uVar22);
       if (bVar16) {
         if (0x7ffffffd < g_svSnapshotData.nextCachedSnapshotEntities) {
-          pcVar20 = "g_svSnapshotData.nextCachedSnapshotEntities wrapped\n";
-          iVar21 = 0x4d5;
+          pcVar19 = "g_svSnapshotData.nextCachedSnapshotEntities wrapped\n";
+          iVar20 = 0x4d5;
 LAB_1416a2c79:
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_archive_mp.cpp"
-                             ,iVar21,ASSERT_TYPE_ASSERT,"",pcVar20);
+                             ,iVar20,ASSERT_TYPE_ASSERT,"",pcVar19);
         }
         if (0x7ffffffd < g_svSnapshotData.nextCachedSnapshotEntityClientMask) {
-          pcVar20 = "g_svSnapshotData.nextCachedSnapshotEntityClientMask wrapped\n";
-          iVar21 = 0x4dc;
+          pcVar19 = "g_svSnapshotData.nextCachedSnapshotEntityClientMask wrapped\n";
+          iVar20 = 0x4dc;
           goto LAB_1416a2c79;
         }
-        sVar4 = (pgVar22->s).otherEntityNum;
-        sVar5 = (pgVar22->s).attackerEntityNum;
-        sVar6 = (pgVar22->s).groundEntityNum;
-        eVar7 = (pgVar22->s).eType;
-        uVar8 = (pgVar22->s).surfType;
-        bVar16 = (pgVar22->s).inAltWeaponMode;
-        GVar9.m_flags[0] = (pgVar22->s).lerp.eFlags.m_flags[0];
-        peVar18 = g_svSnapshotData.cachedSnapshotEntities +
-                  g_svSnapshotData.nextCachedSnapshotEntities % 0x2a30;
-        peVar18->number = (pgVar22->s).number;
-        peVar18->otherEntityNum = sVar4;
-        peVar18->attackerEntityNum = sVar5;
-        peVar18->groundEntityNum = sVar6;
-        peVar18->eType = eVar7;
-        peVar18->surfType = uVar8;
-        peVar18->inAltWeaponMode = bVar16;
-        (peVar18->lerp).eFlags =
+        sVar4 = (ent->s).otherEntityNum;
+        sVar5 = (ent->s).attackerEntityNum;
+        sVar6 = (ent->s).groundEntityNum;
+        eVar7 = (ent->s).eType;
+        uVar8 = (ent->s).surfType;
+        bVar16 = (ent->s).inAltWeaponMode;
+        GVar9.m_flags[0] = (ent->s).lerp.eFlags.m_flags[0];
+        to = g_svSnapshotData.cachedSnapshotEntities +
+             g_svSnapshotData.nextCachedSnapshotEntities % 0x2a30;
+        to->number = (ent->s).number;
+        to->otherEntityNum = sVar4;
+        to->attackerEntityNum = sVar5;
+        to->groundEntityNum = sVar6;
+        to->eType = eVar7;
+        to->surfType = uVar8;
+        to->inAltWeaponMode = bVar16;
+        (to->lerp).eFlags =
              (GameModeFlagContainer<EntityStateFlagsCommon,EntityStateFlagsSP,EntityStateFlagsMP,32>
              )GVar9.m_flags[0];
-        uVar10 = *(undefined3 *)&(pgVar22->s).lerp.pos.field_0x1;
-        iVar21 = (pgVar22->s).lerp.pos.trTime;
-        uVar1 = *(undefined8 *)&(pgVar22->s).lerp.pos.trDuration;
-        (peVar18->lerp).pos.trType = (pgVar22->s).lerp.pos.trType;
-        *(undefined3 *)&(peVar18->lerp).pos.field_0x1 = uVar10;
-        (peVar18->lerp).pos.trTime = iVar21;
-        *(undefined8 *)&(peVar18->lerp).pos.trDuration = uVar1;
-        uVar1 = *(undefined8 *)&(pgVar22->s).lerp.pos.trDelta;
-        *(undefined8 *)((longlong)&(peVar18->lerp).pos.trBase + 4) =
-             *(undefined8 *)((longlong)&(pgVar22->s).lerp.pos.trBase + 4);
-        *(undefined8 *)&(peVar18->lerp).pos.trDelta = uVar1;
-        uVar1 = *(undefined8 *)&(pgVar22->s).lerp.apos.field_0x4;
-        *(undefined8 *)((longlong)&(peVar18->lerp).pos.trDelta + 8) =
-             *(undefined8 *)((longlong)&(pgVar22->s).lerp.pos.trDelta + 8);
-        *(undefined8 *)&(peVar18->lerp).apos.field_0x4 = uVar1;
-        uVar1 = *(undefined8 *)&(pgVar22->s).lerp.apos.field_0x14;
-        *(undefined8 *)&(peVar18->lerp).apos.field_0xc =
-             *(undefined8 *)&(pgVar22->s).lerp.apos.field_0xc;
-        *(undefined8 *)&(peVar18->lerp).apos.field_0x14 = uVar1;
-        LVar2 = (pgVar22->s).lerp.u.loopFx;
-        *(undefined8 *)&(peVar18->lerp).apos.field_0x1c =
-             *(undefined8 *)&(pgVar22->s).lerp.apos.field_0x1c;
-        (peVar18->lerp).u.loopFx = LVar2;
-        uVar1 = *(undefined8 *)((longlong)&(pgVar22->s).lerp.u + 0x10);
-        *(undefined8 *)((longlong)&(peVar18->lerp).u + 8) =
-             *(undefined8 *)((longlong)&(pgVar22->s).lerp.u + 8);
-        *(undefined8 *)((longlong)&(peVar18->lerp).u + 0x10) = uVar1;
-        uVar1 = *(undefined8 *)((longlong)&(pgVar22->s).lerp.u + 0x20);
-        *(undefined8 *)((longlong)&(peVar18->lerp).u + 0x18) =
-             *(undefined8 *)((longlong)&(pgVar22->s).lerp.u + 0x18);
-        *(undefined8 *)((longlong)&(peVar18->lerp).u + 0x20) = uVar1;
-        iVar21 = (pgVar22->s).time2;
-        iVar11 = (pgVar22->s).loopSound;
-        *(undefined8 *)((longlong)&peVar18->staticState + 4) =
-             *(undefined8 *)((longlong)&(pgVar22->s).staticState + 4);
-        peVar18->time2 = iVar21;
-        peVar18->loopSound = iVar11;
-        HVar12 = (pgVar22->s).hudData;
-        EVar13 = (pgVar22->s).eventSequence;
-        uVar23 = (pgVar22->s).eventParm;
-        peVar18->clientNum = (pgVar22->s).clientNum;
-        peVar18->hudData = HVar12;
-        peVar18->eventSequence = EVar13;
-        peVar18->eventParm = uVar23;
-        EVar3 = (pgVar22->s).events[1];
-        peVar18->events[0] = (pgVar22->s).events[0];
-        peVar18->events[1] = EVar3;
-        EVar3 = (pgVar22->s).events[3];
-        peVar18->events[2] = (pgVar22->s).events[2];
-        peVar18->events[3] = EVar3;
-        uVar23 = (pgVar22->s).eventParm2;
-        uVar14 = (pgVar22->s).un;
-        iVar21 = (pgVar22->s).animInfo.animTime;
-        peVar18->index = (pgVar22->s).index;
-        peVar18->eventParm2 = uVar23;
-        peVar18->un = uVar14;
-        (peVar18->animInfo).animTime = iVar21;
-        uVar1 = *(undefined8 *)&(pgVar22->s).partBits;
-        *(undefined8 *)&(peVar18->animInfo).field1_0x4 =
-             *(undefined8 *)&(pgVar22->s).animInfo.field1_0x4;
-        *(undefined8 *)&peVar18->partBits = uVar1;
-        uVar1 = *(undefined8 *)&(pgVar22->s).partBits.field_0x10;
-        *(undefined8 *)&(peVar18->partBits).field_0x8 =
-             *(undefined8 *)&(pgVar22->s).partBits.field_0x8;
-        *(undefined8 *)&(peVar18->partBits).field_0x10 = uVar1;
-        *(undefined8 *)&(peVar18->partBits).field_0x18 =
-             *(undefined8 *)&(pgVar22->s).partBits.field_0x18;
-        pcVar20 = (char *)((ulonglong)
+        uVar10 = *(undefined3 *)&(ent->s).lerp.pos.field_0x1;
+        iVar20 = (ent->s).lerp.pos.trTime;
+        uVar1 = *(undefined8 *)&(ent->s).lerp.pos.trDuration;
+        (to->lerp).pos.trType = (ent->s).lerp.pos.trType;
+        *(undefined3 *)&(to->lerp).pos.field_0x1 = uVar10;
+        (to->lerp).pos.trTime = iVar20;
+        *(undefined8 *)&(to->lerp).pos.trDuration = uVar1;
+        uVar1 = *(undefined8 *)&(ent->s).lerp.pos.trDelta;
+        *(undefined8 *)((longlong)&(to->lerp).pos.trBase + 4) =
+             *(undefined8 *)((longlong)&(ent->s).lerp.pos.trBase + 4);
+        *(undefined8 *)&(to->lerp).pos.trDelta = uVar1;
+        uVar1 = *(undefined8 *)&(ent->s).lerp.apos.field_0x4;
+        *(undefined8 *)((longlong)&(to->lerp).pos.trDelta + 8) =
+             *(undefined8 *)((longlong)&(ent->s).lerp.pos.trDelta + 8);
+        *(undefined8 *)&(to->lerp).apos.field_0x4 = uVar1;
+        uVar1 = *(undefined8 *)&(ent->s).lerp.apos.field_0x14;
+        *(undefined8 *)&(to->lerp).apos.field_0xc = *(undefined8 *)&(ent->s).lerp.apos.field_0xc;
+        *(undefined8 *)&(to->lerp).apos.field_0x14 = uVar1;
+        LVar2 = (ent->s).lerp.u.loopFx;
+        *(undefined8 *)&(to->lerp).apos.field_0x1c = *(undefined8 *)&(ent->s).lerp.apos.field_0x1c;
+        (to->lerp).u.loopFx = LVar2;
+        uVar1 = *(undefined8 *)((longlong)&(ent->s).lerp.u + 0x10);
+        *(undefined8 *)((longlong)&(to->lerp).u + 8) =
+             *(undefined8 *)((longlong)&(ent->s).lerp.u + 8);
+        *(undefined8 *)((longlong)&(to->lerp).u + 0x10) = uVar1;
+        uVar1 = *(undefined8 *)((longlong)&(ent->s).lerp.u + 0x20);
+        *(undefined8 *)((longlong)&(to->lerp).u + 0x18) =
+             *(undefined8 *)((longlong)&(ent->s).lerp.u + 0x18);
+        *(undefined8 *)((longlong)&(to->lerp).u + 0x20) = uVar1;
+        iVar20 = (ent->s).time2;
+        iVar11 = (ent->s).loopSound;
+        *(undefined8 *)((longlong)&to->staticState + 4) =
+             *(undefined8 *)((longlong)&(ent->s).staticState + 4);
+        to->time2 = iVar20;
+        to->loopSound = iVar11;
+        HVar12 = (ent->s).hudData;
+        EVar13 = (ent->s).eventSequence;
+        uVar21 = (ent->s).eventParm;
+        to->clientNum = (ent->s).clientNum;
+        to->hudData = HVar12;
+        to->eventSequence = EVar13;
+        to->eventParm = uVar21;
+        EVar3 = (ent->s).events[1];
+        to->events[0] = (ent->s).events[0];
+        to->events[1] = EVar3;
+        EVar3 = (ent->s).events[3];
+        to->events[2] = (ent->s).events[2];
+        to->events[3] = EVar3;
+        uVar21 = (ent->s).eventParm2;
+        uVar14 = (ent->s).un;
+        iVar20 = (ent->s).animInfo.animTime;
+        to->index = (ent->s).index;
+        to->eventParm2 = uVar21;
+        to->un = uVar14;
+        (to->animInfo).animTime = iVar20;
+        uVar1 = *(undefined8 *)&(ent->s).partBits;
+        *(undefined8 *)&(to->animInfo).field1_0x4 = *(undefined8 *)&(ent->s).animInfo.field1_0x4;
+        *(undefined8 *)&to->partBits = uVar1;
+        uVar1 = *(undefined8 *)&(ent->s).partBits.field_0x10;
+        *(undefined8 *)&(to->partBits).field_0x8 = *(undefined8 *)&(ent->s).partBits.field_0x8;
+        *(undefined8 *)&(to->partBits).field_0x10 = uVar1;
+        *(undefined8 *)&(to->partBits).field_0x18 = *(undefined8 *)&(ent->s).partBits.field_0x18;
+        pcVar19 = (char *)((ulonglong)
                            ((g_svSnapshotData.nextCachedSnapshotEntityClientMask % 0x2a30) *
                            g_svSnapshotData.clientMaskSize) +
                           (longlong)g_svSnapshotData.cachedSnapshotEntityClientMask);
-        memcpy(pcVar20,&pgVar22->clientMask,(ulonglong)g_svSnapshotData.clientMaskSize);
+        memcpy(pcVar19,&ent->clientMask,(ulonglong)g_svSnapshotData.clientMaskSize);
         pdVar15 = DVARINT_sv_printArchiveDetails;
-        if ((short)(pgVar22->s).eType < 0x1d) {
+        if ((short)(ent->s).eType < 0x1d) {
           if (DVARINT_sv_printArchiveDetails == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -2806,35 +2812,35 @@ LAB_1416a2c79:
           }
           Dvar_CheckFrontendServerThread(DVARINT_sv_printArchiveDetails);
           if (1 < (pdVar15->current).integer) {
-            SL_ConvertToString(pgVar22->targetname);
-            SL_ConvertToString(pgVar22->classname);
+            SL_ConvertToString(ent->targetname);
+            SL_ConvertToString(ent->classname);
             Com_Printf(0x19,"[Snapshot] Ent %i - eType %i - classname %s, targetname %s\n");
           }
-          local_c8[(short)(pgVar22->s).eType] = local_c8[(short)(pgVar22->s).eType] + 1;
+          local_c8[(short)(ent->s).eType] = local_c8[(short)(ent->s).eType] + 1;
         }
         else {
           local_54 = local_54 + 1;
         }
-        local_1c8.number = (pgVar22->s).number;
-        param_3->fromBaseline = true;
-        uVar23 = g_svSnapshotData.clientMaskSize;
-        pSVar19 = SvPersistentGlobalsMP::GetPersistentGlobalsMP();
+        local_1c8.number = (ent->s).number;
+        snapInfo->fromBaseline = true;
+        uVar21 = g_svSnapshotData.clientMaskSize;
+        pSVar18 = SvPersistentGlobalsMP::GetPersistentGlobalsMP();
         MSG_WriteDeltaArchivedEntity
-                  (param_3,param_1,pSVar19->time,&local_1c8,peVar18,local_1e8,pcVar20,uVar23);
-        param_3->fromBaseline = false;
+                  (snapInfo,msg,pSVar18->time,&local_1c8,to,local_1e8,pcVar19,uVar21);
+        snapInfo->fromBaseline = false;
         g_svSnapshotData.nextCachedSnapshotEntities =
              g_svSnapshotData.nextCachedSnapshotEntities + 1;
         g_svSnapshotData.nextCachedSnapshotEntityClientMask =
              g_svSnapshotData.nextCachedSnapshotEntityClientMask + 1;
-        param_2->num_entities = param_2->num_entities + 1;
-        param_2->num_entityClientMask = param_2->num_entityClientMask + 1;
+        cachedFrame->num_entities = cachedFrame->num_entities + 1;
+        cachedFrame->num_entityClientMask = cachedFrame->num_entityClientMask + 1;
       }
-      uVar23 = (int)uVar24 + 1;
-      uVar24 = (ulonglong)uVar23;
-      uVar25 = uVar25 + 0x5b0;
-    } while ((int)uVar23 < (int)pSVar17->_padding_);
+      uVar21 = (int)uVar22 + 1;
+      uVar22 = (ulonglong)uVar21;
+      uVar23 = uVar23 + 0x5b0;
+    } while ((int)uVar21 < (int)pSVar17->_padding_);
   }
-  MSG_WriteEntityIndex(param_3,param_1,0x7ff,0xb);
+  MSG_WriteEntityIndex(snapInfo,msg,0x7ff,0xb);
   pdVar15 = DVARINT_sv_printArchiveDetails;
   if (DVARINT_sv_printArchiveDetails == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -2848,15 +2854,15 @@ LAB_1416a2c79:
                "[Snapshot] %i/%i snapshotEntities stored - this pace would give us %ims of snaps\n")
     ;
   }
-  g_svSnapshotData.archivedEntityCountWorkerAsync = param_2->num_entities;
-  if (param_2->num_entities != param_2->num_entityClientMask) {
+  g_svSnapshotData.archivedEntityCountWorkerAsync = cachedFrame->num_entities;
+  if (cachedFrame->num_entities != cachedFrame->num_entityClientMask) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_archive_mp.cpp"
                        ,0x516,ASSERT_TYPE_ASSERT,
                        "( cachedFrame->num_entities ) == ( cachedFrame->num_entityClientMask )",
                        "cachedFrame->num_entities == cachedFrame->num_entityClientMask\n\t%i, %i");
   }
-  if (param_2->first_entity != param_2->first_entityClientMask) {
+  if (cachedFrame->first_entity != cachedFrame->first_entityClientMask) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_archive_mp.cpp"
                        ,0x517,ASSERT_TYPE_ASSERT,
@@ -2933,31 +2939,31 @@ CachedSnapshotPlayerStateBuffer __cdecl SV_SnapshotArchiveMP_UpdatePlayerStateWr
   int iVar3;
   SvPersistentGlobalsMP *pSVar4;
   SvClient *pSVar5;
-  uint uVar6;
-  CachedSnapshotPlayerStateBuffer CVar7;
+  uint clientNum;
+  CachedSnapshotPlayerStateBuffer CVar6;
   
   iVar3 = SV_SnapshotArchive_GetMinArchiveFrameIndex();
-  uVar6 = 0;
+  clientNum = 0;
   if ((g_svSnapshotData.cachedSnapshotPlayerStateFramesWrite[0].archivedFrame <= iVar3) ||
-     (CVar7 = CACHED_SNAP_PLAYERSTATE_DELTA,
+     (CVar6 = CACHED_SNAP_PLAYERSTATE_DELTA,
      g_svSnapshotData.archive.nextArchivedSnapshotFrames <
      g_svSnapshotData.cachedSnapshotPlayerStateFramesWrite[0].archivedFrame)) {
-    CVar7 = CACHED_SNAP_PLAYERSTATE_NODELTA;
+    CVar6 = CACHED_SNAP_PLAYERSTATE_NODELTA;
   }
-  pcVar1 = g_svSnapshotData.cachedSnapshotPlayerStateFramesWrite + CVar7;
+  pcVar1 = g_svSnapshotData.cachedSnapshotPlayerStateFramesWrite + CVar6;
   pcVar1->playerStateValid[0] = 0;
   pcVar1->playerStateValid[1] = 0;
-  g_svSnapshotData.cachedSnapshotPlayerStateFramesWrite[CVar7].playerStateValid[2] = 0;
-  g_svSnapshotData.cachedSnapshotPlayerStateFramesWrite[CVar7].playerStateValid[3] = 0;
-  g_svSnapshotData.cachedSnapshotPlayerStateFramesWrite[CVar7].playerStateValid[4] = 0;
-  g_svSnapshotData.cachedSnapshotPlayerStateFramesWrite[CVar7].playerStateValid[5] = 0;
-  *(undefined8 *)(g_svSnapshotData.cachedSnapshotPlayerStateFramesWrite[CVar7].playerStateValid + 6)
+  g_svSnapshotData.cachedSnapshotPlayerStateFramesWrite[CVar6].playerStateValid[2] = 0;
+  g_svSnapshotData.cachedSnapshotPlayerStateFramesWrite[CVar6].playerStateValid[3] = 0;
+  g_svSnapshotData.cachedSnapshotPlayerStateFramesWrite[CVar6].playerStateValid[4] = 0;
+  g_svSnapshotData.cachedSnapshotPlayerStateFramesWrite[CVar6].playerStateValid[5] = 0;
+  *(undefined8 *)(g_svSnapshotData.cachedSnapshotPlayerStateFramesWrite[CVar6].playerStateValid + 6)
        = 0;
-  g_svSnapshotData.cachedSnapshotPlayerStateFramesWrite[CVar7].deltaFrame = 0;
-  g_svSnapshotData.cachedSnapshotPlayerStateFramesWrite[CVar7].time = 0;
+  g_svSnapshotData.cachedSnapshotPlayerStateFramesWrite[CVar6].deltaFrame = 0;
+  g_svSnapshotData.cachedSnapshotPlayerStateFramesWrite[CVar6].time = 0;
   pSVar4 = SvPersistentGlobalsMP::GetPersistentGlobalsMP();
-  g_svSnapshotData.cachedSnapshotPlayerStateFramesWrite[CVar7].time = pSVar4->time;
-  g_svSnapshotData.cachedSnapshotPlayerStateFramesWrite[CVar7].archivedFrame =
+  g_svSnapshotData.cachedSnapshotPlayerStateFramesWrite[CVar6].time = pSVar4->time;
+  g_svSnapshotData.cachedSnapshotPlayerStateFramesWrite[CVar6].archivedFrame =
        g_svSnapshotData.archive.nextArchivedSnapshotFrames;
   uVar2 = SvClient::ms_clientCount;
   if (g_svSnapshotData.archive.nextArchivedSnapshotFrames <
@@ -2968,23 +2974,23 @@ CachedSnapshotPlayerStateBuffer __cdecl SV_SnapshotArchiveMP_UpdatePlayerStateWr
                        "( writeFrame->archivedFrame ) >= ( noDeltaFrame->archivedFrame )",
                        "writeFrame->archivedFrame >= noDeltaFrame->archivedFrame\n\t%i, %i");
   }
-  g_svSnapshotData.cachedSnapshotPlayerStateFramesWrite[CVar7].deltaFrame =
+  g_svSnapshotData.cachedSnapshotPlayerStateFramesWrite[CVar6].deltaFrame =
        g_svSnapshotData.cachedSnapshotPlayerStateFramesWrite[0].archivedFrame;
   if (0 < (int)uVar2) {
     do {
-      pSVar5 = SvClient::GetCommonClient(uVar6);
+      pSVar5 = SvClient::GetCommonClient(clientNum);
       if (CS_RECONNECTING < pSVar5->state) {
-        iVar3 = G_ActiveMP_GetFollowPlayerState(uVar6,(playerState_s *)0x0);
+        iVar3 = G_ActiveMP_GetFollowPlayerState(clientNum,(playerState_s *)0x0);
         if (iVar3 != 0) {
-          pcVar1->playerStateValid[(longlong)(int)uVar6 >> 5] =
-               pcVar1->playerStateValid[(longlong)(int)uVar6 >> 5] |
-               0x80000000U >> ((byte)uVar6 & 0x1f);
+          pcVar1->playerStateValid[(longlong)(int)clientNum >> 5] =
+               pcVar1->playerStateValid[(longlong)(int)clientNum >> 5] |
+               0x80000000U >> ((byte)clientNum & 0x1f);
         }
       }
-      uVar6 = uVar6 + 1;
-    } while ((int)uVar6 < (int)SvClient::ms_clientCount);
+      clientNum = clientNum + 1;
+    } while ((int)clientNum < (int)SvClient::ms_clientCount);
   }
-  return CVar7;
+  return CVar6;
 }
 
 
@@ -3004,7 +3010,8 @@ CachedSnapshotPlayerStateBuffer __cdecl SV_SnapshotArchiveMP_UpdatePlayerStateWr
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
 bool __cdecl
-SV_SnapshotArchive_FindCachedFrameForDeltaWorldState(cachedSnapshotWorldState_t **param_1)
+SV_SnapshotArchive_FindCachedFrameForDeltaWorldState
+          (cachedSnapshotWorldState_t **outCachedSnapshotWorldState)
 
 {
   uint uVar1;
@@ -3017,12 +3024,12 @@ SV_SnapshotArchive_FindCachedFrameForDeltaWorldState(cachedSnapshotWorldState_t 
   if (0 < g_svSnapshotData.nextCachedSnapshotWorldStateFrames + -0x200) {
     iVar4 = g_svSnapshotData.nextCachedSnapshotWorldStateFrames + -0x200;
   }
-  if (param_1 == (cachedSnapshotWorldState_t **)0x0) {
+  if (outCachedSnapshotWorldState == (cachedSnapshotWorldState_t **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_archive_mp.cpp"
                        ,0x5a9,ASSERT_TYPE_ASSERT,"( outCachedSnapshotWorldState )","%s");
   }
-  *param_1 = (cachedSnapshotWorldState_t *)0x0;
+  *outCachedSnapshotWorldState = (cachedSnapshotWorldState_t *)0x0;
   uVar1 = g_svSnapshotData.nextCachedSnapshotWorldStateFrames;
   do {
     uVar1 = uVar1 - 1;
@@ -3084,10 +3091,10 @@ SV_SnapshotArchive_FindCachedFrameForDeltaWorldState(cachedSnapshotWorldState_t 
       (g_svSnapshotData.nextCachedSnapshotUmbraGateStatesIndex -
        g_svSnapshotData.numCachedSnapshotUmbraGateStates <=
        g_svSnapshotData.cachedSnapshotWorldStateFrames[(int)uVar3].umbraGateStatesIndex)))) {
-    *param_1 = g_svSnapshotData.cachedSnapshotWorldStateFrames + (int)uVar3;
+    *outCachedSnapshotWorldState = g_svSnapshotData.cachedSnapshotWorldStateFrames + (int)uVar3;
   }
 LAB_1416a1390:
-  return *param_1 != (cachedSnapshotWorldState_t *)0x0;
+  return *outCachedSnapshotWorldState != (cachedSnapshotWorldState_t *)0x0;
 }
 
 
@@ -3115,7 +3122,7 @@ LAB_1416a1390:
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl SV_SnapshotMP_ArchiveSnapshotEncodeWeaponMap(msg_t *param_1,bool *param_2)
+void __cdecl SV_SnapshotMP_ArchiveSnapshotEncodeWeaponMap(msg_t *msgWeaponMap,bool *isDeltaEncoded)
 
 {
   bool bVar1;
@@ -3129,12 +3136,12 @@ void __cdecl SV_SnapshotMP_ArchiveSnapshotEncodeWeaponMap(msg_t *param_1,bool *p
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_2c8;
-  if (param_1 == (msg_t *)0x0) {
+  if (msgWeaponMap == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_archive_mp.cpp"
                        ,0x5ec,ASSERT_TYPE_ASSERT,"( msgWeaponMap )","%s");
   }
-  if (param_2 == (bool *)0x0) {
+  if (isDeltaEncoded == (bool *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_archive_mp.cpp"
                        ,0x5ed,ASSERT_TYPE_ASSERT,"( isDeltaEncoded )","%s");
@@ -3177,8 +3184,8 @@ void __cdecl SV_SnapshotMP_ArchiveSnapshotEncodeWeaponMap(msg_t *param_1,bool *p
   if (g_svSnapshotData.cachedSnapshotWeaponMapFrames[(int)uVar4].first_weapon <
       g_svSnapshotData.nextCachedSnapshotWeapon - g_svSnapshotData.numCachedSnapshotWeapons) {
 LAB_1416a168f:
-    MSG_WriteBit1(param_1);
-    MSG_WriteLong(param_1,pSVar6->time);
+    MSG_WriteBit1(msgWeaponMap);
+    MSG_WriteLong(msgWeaponMap,pSVar6->time);
     uVar5 = g_svSnapshotData.nextCachedSnapshotWeaponMapFrames & 0x800001ff;
     if ((int)uVar5 < 0) {
       uVar5 = (uVar5 - 1 | 0xfffffe00) + 1;
@@ -3188,7 +3195,7 @@ LAB_1416a168f:
     g_svSnapshotData.cachedSnapshotWeaponMapFrames[(int)uVar5].usesDelta = 0;
     g_svSnapshotData.cachedSnapshotWeaponMapFrames[(int)uVar5].time = pSVar6->time;
     SV_WriteCachedWeapons
-              (param_1,g_svSnapshotData.cachedSnapshotWeaponMapFrames + (int)uVar5,&local_288);
+              (msgWeaponMap,g_svSnapshotData.cachedSnapshotWeaponMapFrames + (int)uVar5,&local_288);
     g_svSnapshotData.nextCachedSnapshotWeaponMapFrames =
          g_svSnapshotData.nextCachedSnapshotWeaponMapFrames + 1;
     if (0x7ffffffd < g_svSnapshotData.nextCachedSnapshotWeaponMapFrames) {
@@ -3200,14 +3207,15 @@ LAB_1416a168f:
     bVar1 = false;
   }
   else {
-    MSG_WriteBit0(param_1);
-    MSG_WriteLong(param_1,g_svSnapshotData.cachedSnapshotWeaponMapFrames[(int)uVar4].archivedFrame);
-    MSG_WriteLong(param_1,pSVar6->time);
+    MSG_WriteBit0(msgWeaponMap);
+    MSG_WriteLong(msgWeaponMap,
+                  g_svSnapshotData.cachedSnapshotWeaponMapFrames[(int)uVar4].archivedFrame);
+    MSG_WriteLong(msgWeaponMap,pSVar6->time);
     SV_WriteDeltaCachedWeapons
-              (param_1,g_svSnapshotData.cachedSnapshotWeaponMapFrames + (int)uVar4,&local_288);
+              (msgWeaponMap,g_svSnapshotData.cachedSnapshotWeaponMapFrames + (int)uVar4,&local_288);
     bVar1 = true;
   }
-  *param_2 = bVar1;
+  *isDeltaEncoded = bVar1;
   Profile_EndInternal((double *)0x0);
   return;
 }
@@ -3255,7 +3263,8 @@ LAB_1416a168f:
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl SV_SnapshotMP_ArchiveSnapshotEncodeWorldState(msg_t *param_1,bool *param_2)
+void __cdecl
+SV_SnapshotMP_ArchiveSnapshotEncodeWorldState(msg_t *msgWorldState,bool *isDeltaEncoded)
 
 {
   bitarray<384> *pbVar1;
@@ -3272,19 +3281,19 @@ void __cdecl SV_SnapshotMP_ArchiveSnapshotEncodeWorldState(msg_t *param_1,bool *
   SvPersistentGlobalsMP *pSVar12;
   longlong lVar13;
   longlong lVar14;
-  cachedSnapshotWorldState_t *pcVar15;
+  cachedSnapshotWorldState_t *cachedFrame;
   undefined1 auStackY_2d8 [32];
   cachedSnapshotWorldState_t *local_298 [2];
   SnapshotInfo local_288;
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_2d8;
-  if (param_1 == (msg_t *)0x0) {
+  if (msgWorldState == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_archive_mp.cpp"
                        ,0x63b,ASSERT_TYPE_ASSERT,"( msgWorldState )","%s");
   }
-  if (param_2 == (bool *)0x0) {
+  if (isDeltaEncoded == (bool *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_archive_mp.cpp"
                        ,0x63c,ASSERT_TYPE_ASSERT,"( isDeltaEncoded )","%s");
@@ -3357,10 +3366,10 @@ void __cdecl SV_SnapshotMP_ArchiveSnapshotEncodeWorldState(msg_t *param_1,bool *
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_archive_mp.cpp"
                          ,0x661,ASSERT_TYPE_ASSERT,"( baseCachedWorldStateFrame )","%s");
     }
-    MSG_WriteBit0(param_1);
-    MSG_WriteLong(param_1,local_298[0]->archivedFrame);
-    MSG_WriteLong(param_1,pSVar12->time);
-    if (param_1 == (msg_t *)0x0) {
+    MSG_WriteBit0(msgWorldState);
+    MSG_WriteLong(msgWorldState,local_298[0]->archivedFrame);
+    MSG_WriteLong(msgWorldState,pSVar12->time);
+    if (msgWorldState == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_archive_mp.cpp"
                          ,0x51f,ASSERT_TYPE_ASSERT,"( msg )","%s");
@@ -3371,9 +3380,10 @@ void __cdecl SV_SnapshotMP_ArchiveSnapshotEncodeWorldState(msg_t *param_1,bool *
                          ,0x520,ASSERT_TYPE_ASSERT,"( cachedFrame )","%s");
     }
     MSG_WriteDeltaUmbraGateState
-              (param_1,g_svSnapshotData.cachedSnapshotUmbraGateStates +
-                       local_298[0]->umbraGateStatesIndex %
-                       g_svSnapshotData.numCachedSnapshotUmbraGateStates,&level.umbraGateStates);
+              (msgWorldState,
+               g_svSnapshotData.cachedSnapshotUmbraGateStates +
+               local_298[0]->umbraGateStatesIndex %
+               g_svSnapshotData.numCachedSnapshotUmbraGateStates,&level.umbraGateStates);
     pdVar6 = DVARINT_sv_printArchiveDetails;
     if (DVARINT_sv_printArchiveDetails == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -3384,22 +3394,22 @@ void __cdecl SV_SnapshotMP_ArchiveSnapshotEncodeWorldState(msg_t *param_1,bool *
     if ((pdVar6->current).integer != 0) {
       Com_Printf(0xf,"[Snapshot] Archived delta snapshot umbra gate states: %d bytes\n");
     }
-    SV_WriteDeltaCachedClientStates(param_1,local_298[0],&local_288);
-    SV_WriteDeltaCachedAgents(param_1,local_298[0],&local_288);
-    SV_WriteDeltaCachedEntityLoD(param_1,local_298[0],&local_288);
-    SV_WriteDeltaCachedScriptables(param_1,local_298[0],&local_288);
-    SV_WriteDeltaCachedEntities(param_1,local_298[0],&local_288);
+    SV_WriteDeltaCachedClientStates(msgWorldState,local_298[0],&local_288);
+    SV_WriteDeltaCachedAgents(msgWorldState,local_298[0],&local_288);
+    SV_WriteDeltaCachedEntityLoD(msgWorldState,local_298[0],&local_288);
+    SV_WriteDeltaCachedScriptables(msgWorldState,local_298[0],&local_288);
+    SV_WriteDeltaCachedEntities(msgWorldState,local_298[0],&local_288);
     bVar8 = true;
   }
   else {
-    MSG_WriteBit1(param_1);
-    MSG_WriteLong(param_1,pSVar12->time);
+    MSG_WriteBit1(msgWorldState);
+    MSG_WriteLong(msgWorldState,pSVar12->time);
     uVar10 = g_svSnapshotData.nextCachedSnapshotWorldStateFrames & 0x800001ff;
     if ((int)uVar10 < 0) {
       uVar10 = (uVar10 - 1 | 0xfffffe00) + 1;
     }
-    pcVar15 = g_svSnapshotData.cachedSnapshotWorldStateFrames + (int)uVar10;
-    pcVar15->archivedFrame = g_svSnapshotData.archive.nextArchivedSnapshotFrames;
+    cachedFrame = g_svSnapshotData.cachedSnapshotWorldStateFrames + (int)uVar10;
+    cachedFrame->archivedFrame = g_svSnapshotData.archive.nextArchivedSnapshotFrames;
     g_svSnapshotData.cachedSnapshotWorldStateFrames[(int)uVar10].usesDelta = 0;
     g_svSnapshotData.cachedSnapshotWorldStateFrames[(int)uVar10].time = pSVar12->time;
     iVar9 = g_svSnapshotData.nextCachedSnapshotUmbraGateStatesIndex;
@@ -3407,7 +3417,7 @@ void __cdecl SV_SnapshotMP_ArchiveSnapshotEncodeWorldState(msg_t *param_1,bool *
     uVar4 = level.umbraGateStates.array._16_8_;
     uVar3 = level.umbraGateStates.array._8_8_;
     uVar2 = level.umbraGateStates.array._0_8_;
-    if (param_1 == (msg_t *)0x0) {
+    if (msgWorldState == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_archive_mp.cpp"
                          ,0x534,ASSERT_TYPE_ASSERT,"( msg )","%s");
@@ -3426,7 +3436,7 @@ void __cdecl SV_SnapshotMP_ArchiveSnapshotEncodeWorldState(msg_t *param_1,bool *
     *(undefined8 *)(pbVar7[iVar9].array + 8 + 2) = uVar2;
     g_svSnapshotData.nextCachedSnapshotUmbraGateStatesIndex =
          g_svSnapshotData.nextCachedSnapshotUmbraGateStatesIndex + 1;
-    MSG_WriteDeltaUmbraGateState(param_1,(bitarray<384> *)0x0,&level.umbraGateStates);
+    MSG_WriteDeltaUmbraGateState(msgWorldState,(bitarray<384> *)0x0,&level.umbraGateStates);
     pdVar6 = DVARINT_sv_printArchiveDetails;
     if (DVARINT_sv_printArchiveDetails == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -3437,11 +3447,11 @@ void __cdecl SV_SnapshotMP_ArchiveSnapshotEncodeWorldState(msg_t *param_1,bool *
     if ((pdVar6->current).integer != 0) {
       Com_Printf(0xf,"[Snapshot] Archived delta snapshot umbra gate states: %d bytes\n");
     }
-    SV_WriteCachedClientStates(param_1,pcVar15,&local_288);
-    SV_WriteCachedAgents(param_1,pcVar15,&local_288);
-    SV_WriteCachedEntityLoD(param_1,pcVar15,&local_288);
-    SV_WriteCachedScriptables(param_1,pcVar15,&local_288);
-    SV_WriteCachedEntities(param_1,pcVar15,&local_288);
+    SV_WriteCachedClientStates(msgWorldState,cachedFrame,&local_288);
+    SV_WriteCachedAgents(msgWorldState,cachedFrame,&local_288);
+    SV_WriteCachedEntityLoD(msgWorldState,cachedFrame,&local_288);
+    SV_WriteCachedScriptables(msgWorldState,cachedFrame,&local_288);
+    SV_WriteCachedEntities(msgWorldState,cachedFrame,&local_288);
     g_svSnapshotData.nextCachedSnapshotWorldStateFrames =
          g_svSnapshotData.nextCachedSnapshotWorldStateFrames + 1;
     if (0x7ffffffd < g_svSnapshotData.nextCachedSnapshotWorldStateFrames) {
@@ -3452,7 +3462,7 @@ void __cdecl SV_SnapshotMP_ArchiveSnapshotEncodeWorldState(msg_t *param_1,bool *
     }
     bVar8 = false;
   }
-  *param_2 = bVar8;
+  *isDeltaEncoded = bVar8;
   Profile_EndInternal((double *)0x0);
   return;
 }

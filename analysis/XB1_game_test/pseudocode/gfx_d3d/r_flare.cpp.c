@@ -23,7 +23,7 @@
 
 uint __cdecl
 R_StableSortSurfs_All<GfxSortFlareSurfsInterface,GfxFlareSurf>
-          (GfxFlareSurf *param_1,uint param_2,GfxFlareSurf *param_3)
+          (GfxFlareSurf *src,uint count,GfxFlareSurf *dst)
 
 {
   GfxFlareSurf *pGVar1;
@@ -54,17 +54,17 @@ R_StableSortSurfs_All<GfxSortFlareSurfsInterface,GfxFlareSurf>
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_4a8;
-  if (param_1 == (GfxFlareSurf *)0x0) {
+  if (src == (GfxFlareSurf *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_sortsurfs.h",0x20,
                        ASSERT_TYPE_ASSERT,"(src)","%s");
   }
-  if (param_3 == (GfxFlareSurf *)0x0) {
+  if (dst == (GfxFlareSurf *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_sortsurfs.h",0x21,
                        ASSERT_TYPE_ASSERT,"(dst)","%s");
   }
-  if (param_2 == 0) {
+  if (count == 0) {
     return 0;
   }
   uVar19 = 0xb400;
@@ -72,8 +72,8 @@ R_StableSortSurfs_All<GfxSortFlareSurfsInterface,GfxFlareSurf>
   uVar20 = 0;
   local_468 = 0;
   uVar16 = 0;
-  pGVar22 = param_1;
-  if (param_2 != 0) {
+  pGVar22 = src;
+  if (count != 0) {
     do {
       pMVar3 = pGVar22->material;
       if (pMVar3 == (Material *)0x0) {
@@ -154,14 +154,14 @@ LAB_1421d318b:
       auStack_448[uVar16 * 2 + 1] = uVar21;
       uVar21 = uVar21 + 1;
       pGVar22 = pGVar22 + 1;
-    } while (uVar21 < param_2);
+    } while (uVar21 < count);
     uVar16 = uVar17;
     if (uVar20 != 0) {
       do {
         uVar21 = (uint)*(ushort *)((longlong)auStack_448 + (uVar17 * 4 + 1) * 2);
         uVar19 = auStack_448[uVar17 * 2];
         do {
-          pGVar22 = param_1 + uVar21;
+          pGVar22 = src + uVar21;
           pMVar3 = pGVar22->material;
           if (pMVar3 == (Material *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -212,7 +212,7 @@ LAB_1421d318b:
             cVar9 = (pGVar22->args).triSource;
             uVar10 = (pGVar22->args).field_0x17;
             uVar12 = (ulonglong)((int)uVar16 + 1);
-            pGVar1 = param_3 + uVar16;
+            pGVar1 = dst + uVar16;
             pGVar1->material = pGVar22->material;
             (pGVar1->args).vertexCount = iVar4;
             (pGVar1->args).primCount = iVar5;
@@ -230,7 +230,7 @@ LAB_1421d318b:
         local_468 = local_468 + 1;
         uVar17 = (ulonglong)local_468;
         if (local_468 == uVar20) {
-          if ((uint)uVar12 == param_2) {
+          if ((uint)uVar12 == count) {
             return (uint)uVar12;
           }
                     /* WARNING: Subroutine does not return */
@@ -248,21 +248,21 @@ LAB_1421d318b:
 
 // 1421D3F30  R_GetMeshTotalVertexCount  (gfx_d3d/r_meshdata_inline.h:21)
 
-uint __cdecl R_GetMeshTotalVertexCount(GfxMeshData *param_1)
+uint __cdecl R_GetMeshTotalVertexCount(GfxMeshData *mesh)
 
 {
   uint uVar1;
   
-  if (param_1->vertSize == 0) {
+  if (mesh->vertSize == 0) {
     return 0;
   }
-  uVar1 = (param_1->vb).total;
-  if (uVar1 % param_1->vertSize != 0) {
+  uVar1 = (mesh->vb).total;
+  if (uVar1 % mesh->vertSize != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_meshdata_inline.h",0x1c,
                        ASSERT_TYPE_ASSERT,"(vertexBytes % mesh->vertSize == 0)","%s");
   }
-  return uVar1 / param_1->vertSize;
+  return uVar1 / mesh->vertSize;
 }
 
 
@@ -295,41 +295,42 @@ void __cdecl R_DestroyFlareDataBuffers(void)
 
 bool __cdecl
 R_ReserveFlareSurfBuffers
-          (GfxCodeSurfBuffers *param_1,GfxFlareSurfGlob *param_2,uint param_3,uint param_4)
+          (GfxCodeSurfBuffers *outBuffers,GfxFlareSurfGlob *flareSurfGlob,uint vertCount,
+          uint indexCount)
 
 {
   uint uVar1;
   uint uVar2;
   uint uVar3;
   
-  if ((param_2->meshState).vertLimit < param_3 + (param_2->meshState).vertCount) {
-    R_WarnOncePerFrame((param_2->meshState).vertWarning);
+  if ((flareSurfGlob->meshState).vertLimit < vertCount + (flareSurfGlob->meshState).vertCount) {
+    R_WarnOncePerFrame((flareSurfGlob->meshState).vertWarning);
     return false;
   }
-  if ((param_2->meshState).indexLimit < param_4 + (param_2->meshState).indexCount) {
-    R_WarnOncePerFrame((param_2->meshState).indexWarning);
+  if ((flareSurfGlob->meshState).indexLimit < indexCount + (flareSurfGlob->meshState).indexCount) {
+    R_WarnOncePerFrame((flareSurfGlob->meshState).indexWarning);
     return false;
   }
-  if (0xffff < param_3) {
+  if (0xffff < vertCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_flare.cpp",0x9b,
                        ASSERT_TYPE_ASSERT,"(vertCount <= GFX_CODESURF_VERT_INDEX_MAX)","%s");
   }
-  uVar2 = (param_2->meshState).vertCount;
-  if ((param_2->meshState).vertLimit < uVar2 + param_3) {
+  uVar2 = (flareSurfGlob->meshState).vertCount;
+  if ((flareSurfGlob->meshState).vertLimit < uVar2 + vertCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_flare.cpp",0x9f,
                        ASSERT_TYPE_ASSERT,"(newVertTotal <= meshState->vertLimit)","%s");
   }
-  uVar1 = (param_2->meshState).vertIndexBase;
+  uVar1 = (flareSurfGlob->meshState).vertIndexBase;
   if (uVar2 < uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_flare.cpp",0xa2,
                        ASSERT_TYPE_ASSERT,"(oldVertTotal >= vertIndexBase)","%s");
   }
   uVar3 = uVar2 - uVar1;
-  if (0xffff < uVar3 + param_3) {
-    (param_2->meshState).vertIndexBase = uVar2;
+  if (0xffff < uVar3 + vertCount) {
+    (flareSurfGlob->meshState).vertIndexBase = uVar2;
     uVar3 = 0;
     uVar1 = uVar2;
   }
@@ -338,19 +339,19 @@ R_ReserveFlareSurfBuffers
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                        ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
   }
-  param_1->vertIndexOffset = (ushort)uVar3;
-  uVar3 = (param_2->meshState).indexCount;
-  (param_2->meshState).vertCount = uVar2 + param_3;
-  uVar2 = uVar3 + param_4;
-  if ((param_2->meshState).indexLimit < uVar2) {
+  outBuffers->vertIndexOffset = (ushort)uVar3;
+  uVar3 = (flareSurfGlob->meshState).indexCount;
+  (flareSurfGlob->meshState).vertCount = uVar2 + vertCount;
+  uVar2 = uVar3 + indexCount;
+  if ((flareSurfGlob->meshState).indexLimit < uVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_flare.cpp",0xb6,
                        ASSERT_TYPE_ASSERT,"(newIndexBase <= meshState->indexLimit)","%s");
   }
-  param_1->indices = (r_double_index_t *)((param_2->meshState).indices + uVar3);
-  (param_2->meshState).indexCount = uVar2;
-  param_1->vertIndexBase = uVar1;
-  param_1->argOffset = 0;
+  outBuffers->indices = (r_double_index_t *)((flareSurfGlob->meshState).indices + uVar3);
+  (flareSurfGlob->meshState).indexCount = uVar2;
+  outBuffers->vertIndexBase = uVar1;
+  outBuffers->argOffset = 0;
   return true;
 }
 
@@ -364,17 +365,19 @@ R_ReserveFlareSurfBuffers
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "GfxWarningType": Some values do not have unique names */
 
-GfxSpriteVertex * __cdecl R_FlareSurfVertIter_Begin(GfxFlareSurfGlob *param_1,uint param_2)
+GfxSpriteVertex * __cdecl
+R_FlareSurfVertIter_Begin(GfxFlareSurfGlob *flareSurfGlob,uint vertIndexBegin)
 
 {
-  if ((param_1->meshState).vertLimit <= param_2) {
+  if ((flareSurfGlob->meshState).vertLimit <= vertIndexBegin) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_flare.cpp",0xc2,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( vertIndexBegin ) < (unsigned)( meshState->vertLimit )",
                        "vertIndexBegin doesn\'t index meshState->vertLimit\n\t%i not in [0, %i)");
   }
-  return (GfxSpriteVertex *)((param_1->meshState).verts + (param_1->meshState).vertStride * param_2)
+  return (GfxSpriteVertex *)
+         ((flareSurfGlob->meshState).verts + (flareSurfGlob->meshState).vertStride * vertIndexBegin)
   ;
 }
 
@@ -388,10 +391,10 @@ GfxSpriteVertex * __cdecl R_FlareSurfVertIter_Begin(GfxFlareSurfGlob *param_1,ui
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "GfxWarningType": Some values do not have unique names */
 
-r_double_index_t * __cdecl R_FlareSurfIndexStart(GfxFlareSurfGlob *param_1)
+r_double_index_t * __cdecl R_FlareSurfIndexStart(GfxFlareSurfGlob *flareSurfGlob)
 
 {
-  return (r_double_index_t *)(param_1->meshState).indices;
+  return (r_double_index_t *)(flareSurfGlob->meshState).indices;
 }
 
 
@@ -439,31 +442,31 @@ r_double_index_t * __cdecl R_FlareSurfIndexStart(GfxFlareSurfGlob *param_1)
 /* WARNING: Enum "GfxDrawListType": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-void __cdecl R_BeginFlareSurfs(GfxFlareSurfGlob **param_1)
+void __cdecl R_BeginFlareSurfs(GfxFlareSurfGlob **flareSurfGlob)
 
 {
   GfxBackEndData *pGVar1;
   uint uVar2;
-  GfxMeshData *pGVar3;
-  bool bVar4;
+  GfxMeshData *mesh;
+  bool bVar3;
   
   pGVar1 = frontEndDataOut;
   LOCK();
-  bVar4 = scene.flareSurfLock == 0;
-  if (bVar4) {
+  bVar3 = scene.flareSurfLock == 0;
+  if (bVar3) {
     scene.flareSurfLock = 1;
   }
   UNLOCK();
-  if (!bVar4) {
+  if (!bVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_flare.cpp",0xf5,
                        ASSERT_TYPE_ASSERT,
                        "((Sys_InterlockedCompareExchange( &scene.flareSurfLock, 1, 0 )) == (0))",
                        "%s");
   }
-  pGVar3 = frontEndDataOut->mesh + 3;
+  mesh = frontEndDataOut->mesh + 3;
   s_flareSurfGlob.surfCount = scene.flareCount;
-  s_flareSurfGlob.remoteMesh = pGVar3;
+  s_flareSurfGlob.remoteMesh = mesh;
   if (frontEndDataOut->mesh[3].vertSize != 0x30) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_flare.cpp",0xfd,
@@ -483,10 +486,10 @@ void __cdecl R_BeginFlareSurfs(GfxFlareSurfGlob **param_1)
   }
   uVar2 = uVar2 / frontEndDataOut->mesh[3].vertSize;
   s_flareSurfGlob.meshState.vertCount = uVar2;
-  s_flareSurfGlob.meshState.vertLimit = R_GetMeshTotalVertexCount(pGVar3);
+  s_flareSurfGlob.meshState.vertLimit = R_GetMeshTotalVertexCount(mesh);
   s_flareSurfGlob.meshState.vertStride = pGVar1->mesh[3].vertSize;
   s_flareSurfGlob.meshState.indexLimit = pGVar1->mesh[3].totalIndexCount;
-  s_flareSurfGlob.meshState.indexCount = pGVar3->indexCount;
+  s_flareSurfGlob.meshState.indexCount = mesh->indexCount;
   s_flareSurfGlob.meshState.indices = pGVar1->mesh[3].indices;
   s_flareSurfGlob.meshState.perEmitterDataCount = pGVar1->mesh[3].perEmitterDataCount;
   s_flareSurfGlob.meshState.perEmitterDataLimit = pGVar1->mesh[3].perEmitterDataLimit;
@@ -497,7 +500,7 @@ void __cdecl R_BeginFlareSurfs(GfxFlareSurfGlob **param_1)
   s_flareSurfGlob.meshState.vertWarning = R_WARN_MAX_FLARE_VERTS;
   s_flareSurfGlob.meshState.indexWarning = R_WARN_MAX_FLARE_INDICES;
   s_flareSurfGlob.meshState.vertIndexBase = uVar2;
-  *param_1 = &s_flareSurfGlob;
+  *flareSurfGlob = &s_flareSurfGlob;
   return;
 }
 
@@ -529,7 +532,7 @@ void __cdecl R_BeginFlareSurfs(GfxFlareSurfGlob **param_1)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl R_EndFlareSurfs(GfxFlareSurfGlob **param_1)
+void __cdecl R_EndFlareSurfs(GfxFlareSurfGlob **flareSurfGlob)
 
 {
   uint *puVar1;
@@ -537,12 +540,12 @@ void __cdecl R_EndFlareSurfs(GfxFlareSurfGlob **param_1)
   uint uVar3;
   bool bVar4;
   
-  if (*param_1 != &s_flareSurfGlob) {
+  if (*flareSurfGlob != &s_flareSurfGlob) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_flare.cpp",0x108,
                        ASSERT_TYPE_ASSERT,"(*flareSurfGlob == &s_flareSurfGlob)","%s");
   }
-  *param_1 = (GfxFlareSurfGlob *)0x0;
+  *flareSurfGlob = (GfxFlareSurfGlob *)0x0;
   pGVar2 = s_flareSurfGlob.remoteMesh;
   scene.flareCount = s_flareSurfGlob.surfCount;
   if ((s_flareSurfGlob.remoteMesh)->totalIndexCount < s_flareSurfGlob.meshState.indexCount) {
@@ -598,8 +601,8 @@ void __cdecl R_EndFlareSurfs(GfxFlareSurfGlob **param_1)
 
 bool __cdecl
 R_AddFlareEmitterData
-          (GfxFlareSurfGlob *param_1,GfxSpriteEmitter *param_2,GfxEffectFlare *param_3,uint *param_4
-          )
+          (GfxFlareSurfGlob *flareSurfGlob,GfxSpriteEmitter *data,GfxEffectFlare *flareData,
+          uint *outEmitterDataIndex)
 
 {
   uint *puVar1;
@@ -611,70 +614,71 @@ R_AddFlareEmitterData
   bool bVar7;
   GfxSpriteEmitter *pGVar8;
   
-  uVar2 = (param_1->meshState).perEmitterDataLimit;
-  if ((param_1->meshState).perEmitterDataCount < uVar2) {
-    if (uVar2 != (param_1->meshState).perFlareDataLimit) {
+  uVar2 = (flareSurfGlob->meshState).perEmitterDataLimit;
+  if ((flareSurfGlob->meshState).perEmitterDataCount < uVar2) {
+    if (uVar2 != (flareSurfGlob->meshState).perFlareDataLimit) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_flare.cpp",0x11f,
                          ASSERT_TYPE_ASSERT,
                          "( flareSurfGlob->meshState.perEmitterDataLimit ) == ( flareSurfGlob->meshState.perFlareDataLimit )"
                          ,"%s == %s\n\t%u, %u");
     }
-    if ((param_1->meshState).perEmitterDataCount != (param_1->meshState).perFlareDataCount) {
+    if ((flareSurfGlob->meshState).perEmitterDataCount !=
+        (flareSurfGlob->meshState).perFlareDataCount) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_flare.cpp",0x120,
                          ASSERT_TYPE_ASSERT,
                          "( flareSurfGlob->meshState.perEmitterDataCount ) == ( flareSurfGlob->meshState.perFlareDataCount )"
                          ,"%s == %s\n\t%u, %u");
     }
-    *param_4 = (param_1->meshState).perEmitterDataCount;
-    puVar1 = &(param_1->meshState).perEmitterDataCount;
+    *outEmitterDataIndex = (flareSurfGlob->meshState).perEmitterDataCount;
+    puVar1 = &(flareSurfGlob->meshState).perEmitterDataCount;
     *puVar1 = *puVar1 + 1;
-    puVar1 = &(param_1->meshState).perFlareDataCount;
+    puVar1 = &(flareSurfGlob->meshState).perFlareDataCount;
     *puVar1 = *puVar1 + 1;
-    uVar4 = *(undefined8 *)((longlong)&param_2->falloffParms + 8);
-    pGVar8 = (param_1->meshState).perEmitterData + *param_4;
-    *(undefined8 *)&pGVar8->falloffParms = *(undefined8 *)&param_2->falloffParms;
+    uVar4 = *(undefined8 *)((longlong)&data->falloffParms + 8);
+    pGVar8 = (flareSurfGlob->meshState).perEmitterData + *outEmitterDataIndex;
+    *(undefined8 *)&pGVar8->falloffParms = *(undefined8 *)&data->falloffParms;
     *(undefined8 *)((longlong)&pGVar8->falloffParms + 8) = uVar4;
-    uVar4 = *(undefined8 *)((longlong)&param_2->opaqueColor + 8);
-    *(undefined8 *)&pGVar8->opaqueColor = *(undefined8 *)&param_2->opaqueColor;
+    uVar4 = *(undefined8 *)((longlong)&data->opaqueColor + 8);
+    *(undefined8 *)&pGVar8->opaqueColor = *(undefined8 *)&data->opaqueColor;
     *(undefined8 *)((longlong)&pGVar8->opaqueColor + 8) = uVar4;
-    uVar4 = *(undefined8 *)((longlong)&param_2->transparentColor + 8);
-    *(undefined8 *)&pGVar8->transparentColor = *(undefined8 *)&param_2->transparentColor;
+    uVar4 = *(undefined8 *)((longlong)&data->transparentColor + 8);
+    *(undefined8 *)&pGVar8->transparentColor = *(undefined8 *)&data->transparentColor;
     *(undefined8 *)((longlong)&pGVar8->transparentColor + 8) = uVar4;
-    vVar5 = param_2->beamParms;
-    pGVar8->translucentShadowParams = param_2->translucentShadowParams;
+    vVar5 = data->beamParms;
+    pGVar8->translucentShadowParams = data->translucentShadowParams;
     pGVar8->beamParms = vVar5;
-    uVar4 = *(undefined8 *)((longlong)&param_2->eyeOffsetParms + 8);
-    *(undefined8 *)&pGVar8->eyeOffsetParms = *(undefined8 *)&param_2->eyeOffsetParms;
+    uVar4 = *(undefined8 *)((longlong)&data->eyeOffsetParms + 8);
+    *(undefined8 *)&pGVar8->eyeOffsetParms = *(undefined8 *)&data->eyeOffsetParms;
     *(undefined8 *)((longlong)&pGVar8->eyeOffsetParms + 8) = uVar4;
-    uVar4 = *(undefined8 *)((longlong)&param_2->alphaDissolveParms + 8);
-    *(undefined8 *)&pGVar8->alphaDissolveParms = *(undefined8 *)&param_2->alphaDissolveParms;
+    uVar4 = *(undefined8 *)((longlong)&data->alphaDissolveParms + 8);
+    *(undefined8 *)&pGVar8->alphaDissolveParms = *(undefined8 *)&data->alphaDissolveParms;
     *(undefined8 *)((longlong)&pGVar8->alphaDissolveParms + 8) = uVar4;
-    uVar4 = *(undefined8 *)((longlong)&param_2->featherParms0 + 8);
-    *(undefined8 *)&pGVar8->featherParms0 = *(undefined8 *)&param_2->featherParms0;
+    uVar4 = *(undefined8 *)((longlong)&data->featherParms0 + 8);
+    *(undefined8 *)&pGVar8->featherParms0 = *(undefined8 *)&data->featherParms0;
     *(undefined8 *)((longlong)&pGVar8->featherParms0 + 8) = uVar4;
-    uVar4 = *(undefined8 *)((longlong)&param_2->featherParms1 + 8);
-    *(undefined8 *)&pGVar8->featherParms1 = *(undefined8 *)&param_2->featherParms1;
+    uVar4 = *(undefined8 *)((longlong)&data->featherParms1 + 8);
+    *(undefined8 *)&pGVar8->featherParms1 = *(undefined8 *)&data->featherParms1;
     *(undefined8 *)((longlong)&pGVar8->featherParms1 + 8) = uVar4;
-    uVar4 = *(undefined8 *)((longlong)&param_2->regionHighlightParms + 8);
-    *(undefined8 *)&pGVar8->regionHighlightParms = *(undefined8 *)&param_2->regionHighlightParms;
+    uVar4 = *(undefined8 *)((longlong)&data->regionHighlightParms + 8);
+    *(undefined8 *)&pGVar8->regionHighlightParms = *(undefined8 *)&data->regionHighlightParms;
     *(undefined8 *)((longlong)&pGVar8->regionHighlightParms + 8) = uVar4;
-    uVar4 = *(undefined8 *)((longlong)&param_2->depthScanColor + 8);
-    *(undefined8 *)&pGVar8->depthScanColor = *(undefined8 *)&param_2->depthScanColor;
+    uVar4 = *(undefined8 *)((longlong)&data->depthScanColor + 8);
+    *(undefined8 *)&pGVar8->depthScanColor = *(undefined8 *)&data->depthScanColor;
     *(undefined8 *)((longlong)&pGVar8->depthScanColor + 8) = uVar4;
-    uVar4 = *(undefined8 *)((longlong)&param_2->depthScanOutlineColor + 8);
-    *(undefined8 *)&pGVar8->depthScanOutlineColor = *(undefined8 *)&param_2->depthScanOutlineColor;
+    uVar4 = *(undefined8 *)((longlong)&data->depthScanOutlineColor + 8);
+    *(undefined8 *)&pGVar8->depthScanOutlineColor = *(undefined8 *)&data->depthScanOutlineColor;
     *(undefined8 *)((longlong)&pGVar8->depthScanOutlineColor + 8) = uVar4;
-    fVar6 = param_2->anisotropy;
-    uVar2 = param_2->featureEnabledFlags;
-    pGVar8->thermalParams = param_2->thermalParams;
+    fVar6 = data->anisotropy;
+    uVar2 = data->featureEnabledFlags;
+    pGVar8->thermalParams = data->thermalParams;
     pGVar8->anisotropy = fVar6;
     pGVar8->featureEnabledFlags = uVar2;
-    uVar2 = *param_4;
-    pGVar3 = (param_1->meshState).perFlareData;
-    *(undefined8 *)&pGVar3[uVar2].worldPosition = *(undefined8 *)&param_3->worldPosition;
-    pGVar3[uVar2].worldPosition.v[2] = (param_3->worldPosition).v[2];
+    uVar2 = *outEmitterDataIndex;
+    pGVar3 = (flareSurfGlob->meshState).perFlareData;
+    *(undefined8 *)&pGVar3[uVar2].worldPosition = *(undefined8 *)&flareData->worldPosition;
+    pGVar3[uVar2].worldPosition.v[2] = (flareData->worldPosition).v[2];
     bVar7 = true;
   }
   else {
@@ -705,23 +709,23 @@ R_AddFlareEmitterData
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-R_AddFlareSurf(GfxFlareSurfGlob *param_1,Material *param_2,uint param_3,uint param_4,uint param_5,
-              uint param_6)
+R_AddFlareSurf(GfxFlareSurfGlob *flareSurfGlob,Material *material,uint baseIndex,uint triCount,
+              uint vertIndexBase,uint vertCount)
 
 {
   uint uVar1;
   
-  uVar1 = param_1->surfCount;
+  uVar1 = flareSurfGlob->surfCount;
   if (0x7f < uVar1) {
     R_WarnOncePerFrame(R_WARN_FLARE_OVERFLOW);
     return;
   }
-  param_1->surfCount = uVar1 + 1;
-  scene.flareSurfs[uVar1].material = param_2;
-  scene.flareSurfs[uVar1].args.vertexCount = param_6;
-  scene.flareSurfs[uVar1].args.vertIndexBase = param_5;
-  scene.flareSurfs[uVar1].args.primCount = param_4;
-  scene.flareSurfs[uVar1].args.baseIndex = param_3;
+  flareSurfGlob->surfCount = uVar1 + 1;
+  scene.flareSurfs[uVar1].material = material;
+  scene.flareSurfs[uVar1].args.vertexCount = vertCount;
+  scene.flareSurfs[uVar1].args.vertIndexBase = vertIndexBase;
+  scene.flareSurfs[uVar1].args.primCount = triCount;
+  scene.flareSurfs[uVar1].args.baseIndex = baseIndex;
   scene.flareSurfs[uVar1].args.trackFrameIndex = 0;
   scene.flareSurfs[uVar1].args.viewStatsTarget = -1;
   scene.flareSurfs[uVar1].args.primStatsTarget = '\v';
@@ -762,26 +766,26 @@ R_AddFlareSurf(GfxFlareSurfGlob *param_1,Material *param_2,uint param_3,uint par
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxWarningType": Some values do not have unique names */
 
-void __cdecl R_EmitFlareSurfs(GfxViewInfo *param_1)
+void __cdecl R_EmitFlareSurfs(GfxViewInfo *viewInfo)
 
 {
   GfxBackEndData *pGVar1;
   uint uVar2;
-  uint uVar3;
+  uint count;
   
-  uVar3 = scene.flareCount;
+  count = scene.flareCount;
   pGVar1 = frontEndDataOut;
   scene.flareCount = 0;
   uVar2 = frontEndDataOut->flareSurfCount;
-  if (0x2ff < uVar2 + uVar3) {
+  if (0x2ff < uVar2 + count) {
     R_WarnOncePerFrame(R_WARN_FLARE_OVERFLOW);
     uVar2 = frontEndDataOut->flareSurfCount;
-    uVar3 = 0x300 - uVar2;
+    count = 0x300 - uVar2;
   }
-  param_1->firstFlare = (ushort)uVar2;
+  viewInfo->firstFlare = (ushort)uVar2;
   uVar2 = R_StableSortSurfs_All<GfxSortFlareSurfsInterface,GfxFlareSurf>
-                    (scene.flareSurfs,uVar3,pGVar1->flareSurfs + frontEndDataOut->flareSurfCount);
-  param_1->flareCount = (ushort)uVar2;
+                    (scene.flareSurfs,count,pGVar1->flareSurfs + frontEndDataOut->flareSurfCount);
+  viewInfo->flareCount = (ushort)uVar2;
   frontEndDataOut->flareSurfCount = frontEndDataOut->flareSurfCount + (uVar2 & 0xffff);
   return;
 }

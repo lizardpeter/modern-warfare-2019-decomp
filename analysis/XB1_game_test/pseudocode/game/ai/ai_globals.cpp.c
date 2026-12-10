@@ -16,10 +16,10 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 1409F3AA0  IsNode3DType  (game/ai/ai_globals.cpp:67)
 
-bool __cdecl IsNode3DType(ushort param_1)
+bool __cdecl IsNode3DType(ushort nodeType)
 
 {
-  if ((2 < (ushort)(param_1 - 0x14)) && (param_1 != 0x19)) {
+  if ((2 < (ushort)(nodeType - 0x14)) && (nodeType != 0x19)) {
     return false;
   }
   return true;
@@ -28,27 +28,27 @@ bool __cdecl IsNode3DType(ushort param_1)
 
 // 1409F3130  GetCoverAngleLimits  (game/ai/ai_globals.cpp:78)
 
-float * __cdecl GetCoverAngleLimits(ushort param_1,ai_stance_e param_2,int *param_3)
+float * __cdecl GetCoverAngleLimits(ushort nodeType,ai_stance_e coverStance,int *outLimitsCount)
 
 {
   bool bVar1;
   ulonglong uVar2;
   
-  bVar1 = IsNode3DType(param_1);
+  bVar1 = IsNode3DType(nodeType);
   if (bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_globals.cpp",0x4f,
                        ASSERT_TYPE_ASSERT,"(!IsNode3DType( nodeType ))",
                        "%s\n\tTrying to get non-3D cover angle limits for a 3D node");
   }
-  *param_3 = 6;
-  if (param_1 == 6) {
-    uVar2 = (ulonglong)(param_2 != STANCE_STAND);
+  *outLimitsCount = 6;
+  if (nodeType == 6) {
+    uVar2 = (ulonglong)(coverStance != STANCE_STAND);
   }
   else {
     uVar2 = 4;
-    if (param_1 == 7) {
-      uVar2 = (ulonglong)(param_2 != STANCE_STAND) + 2;
+    if (nodeType == 7) {
+      uVar2 = (ulonglong)(coverStance != STANCE_STAND) + 2;
     }
   }
   return s_coverAngleLimitsTable[uVar2];
@@ -57,13 +57,13 @@ float * __cdecl GetCoverAngleLimits(ushort param_1,ai_stance_e param_2,int *para
 
 // 1409F2C50  Get3DCoverAngleLimits  (game/ai/ai_globals.cpp:111)
 
-float * __cdecl Get3DCoverAngleLimits(ushort param_1,int *param_2)
+float * __cdecl Get3DCoverAngleLimits(ushort nodeType,int *outLimitsCount)
 
 {
   bool bVar1;
   longlong lVar2;
   
-  bVar1 = IsNode3DType(param_1);
+  bVar1 = IsNode3DType(nodeType);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_globals.cpp",0x70,
@@ -71,8 +71,8 @@ float * __cdecl Get3DCoverAngleLimits(ushort param_1,int *param_2)
                        "%s\n\tTrying to get 3D cover angle limits for a non-3D node");
   }
   lVar2 = 0;
-  *param_2 = 4;
-  if (param_1 != 0x15) {
+  *outLimitsCount = 4;
+  if (nodeType != 0x15) {
     lVar2 = 0x10;
   }
   return (float *)((longlong)s_cover3DAngleLimitsTable[0] + lVar2);
@@ -82,17 +82,17 @@ float * __cdecl Get3DCoverAngleLimits(ushort param_1,int *param_2)
 // 1409F3200  GetCoverCrouchAngleLimits  (game/ai/ai_globals.cpp:126)
 // global scr_const 14c9b3eb8 HighGlobal scr_string_t (4)
 
-float * __cdecl GetCoverCrouchAngleLimits(scr_string_t param_1,int *param_2)
+float * __cdecl GetCoverCrouchAngleLimits(scr_string_t nodeType,int *outLimitsCount)
 
 {
   longlong lVar1;
   
-  *param_2 = 4;
-  if ((param_1 == scr_const.cover_right_crouch) || (param_1 == scr_const.cover_right_crouch_cc)) {
+  *outLimitsCount = 4;
+  if ((nodeType == scr_const.cover_right_crouch) || (nodeType == scr_const.cover_right_crouch_cc)) {
     lVar1 = 0;
   }
-  else if ((param_1 == scr_const.cover_left_crouch) ||
-          (lVar1 = 2, param_1 == scr_const.cover_left_crouch_cc)) {
+  else if ((nodeType == scr_const.cover_left_crouch) ||
+          (lVar1 = 2, nodeType == scr_const.cover_left_crouch_cc)) {
     return s_coverCrouchAngleLimitsTable[1];
   }
   return s_coverCrouchAngleLimitsTable[lVar1];
@@ -101,11 +101,11 @@ float * __cdecl GetCoverCrouchAngleLimits(scr_string_t param_1,int *param_2)
 
 // 1409F2C30  CompareAnimSpeedThresholdValues  (game/ai/ai_globals.cpp:143)
 
-int __cdecl CompareAnimSpeedThresholdValues(void *param_1,void *param_2)
+int __cdecl CompareAnimSpeedThresholdValues(void *speedThresholdPtr1,void *speedThresholdPtr2)
 
 {
-  if ((*(int *)((longlong)param_1 + 4) <= *(int *)((longlong)param_2 + 4)) &&
-     (*(int *)((longlong)param_1 + 4) != 0)) {
+  if ((*(int *)((longlong)speedThresholdPtr1 + 4) <= *(int *)((longlong)speedThresholdPtr2 + 4)) &&
+     (*(int *)((longlong)speedThresholdPtr1 + 4) != 0)) {
     return 0;
   }
   return 1;
@@ -172,7 +172,7 @@ void __cdecl InitializeMaxSpeedForPathLengthTable(void)
 // 1409F3360  GetMaxSpeedForPathLength  (game/ai/ai_globals.cpp:228)
 // global s_MaxSpeedForPathTableInitialized 14913e850 HighGlobal bool (1)
 
-float __cdecl GetMaxSpeedForPathLength(float param_1)
+float __cdecl GetMaxSpeedForPathLength(float pathLength)
 
 {
   uint uVar1;
@@ -184,7 +184,7 @@ float __cdecl GetMaxSpeedForPathLength(float param_1)
   uVar1 = 4;
   pfVar2 = &s_MaxSpeedForPathTable[4].arrivalExitDist;
   do {
-    if (param_1 < *pfVar2) break;
+    if (pathLength < *pfVar2) break;
     uVar1 = uVar1 + 1;
     pfVar2 = pfVar2 + 4;
   } while (uVar1 < 6);
@@ -224,37 +224,37 @@ void __cdecl InitializeSpeedThresholds(void)
 void __cdecl ShutdownSpeedThresholds(void)
 
 {
-  anim_speed_threshold_t *paVar1;
-  anim_speed_threshold_list_t *paVar2;
-  anim_speed_threshold_list_t *paVar3;
-  longlong lVar4;
-  longlong lVar5;
+  anim_speed_threshold_t *to;
+  anim_speed_threshold_list_t *to_00;
+  anim_speed_threshold_list_t *paVar1;
+  longlong lVar2;
+  longlong lVar3;
   
-  paVar3 = s_animSpeedThresholdTables;
-  lVar5 = 8;
-  paVar2 = s_animSpeedThresholdTables;
+  paVar1 = s_animSpeedThresholdTables;
+  lVar3 = 8;
+  to_00 = s_animSpeedThresholdTables;
   do {
-    if (paVar3->thresholdListName != 0) {
-      Scr_SetString(&paVar2->thresholdListName,0);
-      paVar1 = paVar2->thresholdTable;
-      lVar4 = 8;
+    if (paVar1->thresholdListName != 0) {
+      Scr_SetString(&to_00->thresholdListName,0);
+      to = to_00->thresholdTable;
+      lVar2 = 8;
       do {
-        Scr_SetString(&paVar1->thresholdName,0);
-        paVar1 = paVar1 + 1;
-        lVar4 = lVar4 + -1;
-      } while (lVar4 != 0);
+        Scr_SetString(&to->thresholdName,0);
+        to = to + 1;
+        lVar2 = lVar2 + -1;
+      } while (lVar2 != 0);
     }
-    paVar2 = paVar2 + 1;
-    paVar3 = paVar3 + 1;
-    lVar5 = lVar5 + -1;
-  } while (lVar5 != 0);
+    to_00 = to_00 + 1;
+    paVar1 = paVar1 + 1;
+    lVar3 = lVar3 + -1;
+  } while (lVar3 != 0);
   return;
 }
 
 
 // 1409F3E00  SpeedThresholdSave  (game/ai/ai_globals.cpp:289)
 
-void __cdecl SpeedThresholdSave(MemoryFile *param_1)
+void __cdecl SpeedThresholdSave(MemoryFile *memFile)
 
 {
   char *pcVar1;
@@ -271,25 +271,25 @@ void __cdecl SpeedThresholdSave(MemoryFile *param_1)
     if (s_animSpeedThresholdTables[local_res18[0]].thresholdListName == 0) break;
     local_res18[0] = local_res18[0] + 1;
   } while (local_res18[0] < 8);
-  MemFile_WriteData(param_1,4,local_res18);
+  MemFile_WriteData(memFile,4,local_res18);
   iVar5 = 0;
   if (0 < local_res18[0]) {
     do {
       pcVar1 = SL_ConvertToString(paVar2->thresholdListName);
-      MemFile_WriteCString(param_1,pcVar1);
+      MemFile_WriteCString(memFile,pcVar1);
       local_res10[0] = 0;
       do {
         if (paVar2->thresholdTable[local_res10[0]].thresholdName == 0) break;
         local_res10[0] = local_res10[0] + 1;
       } while (local_res10[0] < 8);
-      MemFile_WriteData(param_1,4,local_res10);
+      MemFile_WriteData(memFile,4,local_res10);
       iVar4 = 0;
       if (0 < local_res10[0]) {
         paVar3 = paVar2->thresholdTable;
         do {
           pcVar1 = SL_ConvertToString(paVar3->thresholdName);
-          MemFile_WriteCString(param_1,pcVar1);
-          MemFile_WriteData(param_1,4,&paVar2->thresholdTable[iVar4].thresholdValue);
+          MemFile_WriteCString(memFile,pcVar1);
+          MemFile_WriteData(memFile,4,&paVar2->thresholdTable[iVar4].thresholdValue);
           iVar4 = iVar4 + 1;
           paVar3 = paVar3 + 1;
         } while (iVar4 < local_res10[0]);
@@ -304,54 +304,54 @@ void __cdecl SpeedThresholdSave(MemoryFile *param_1)
 
 // 1409F3CA0  SpeedThresholdLoad  (game/ai/ai_globals.cpp:329)
 
-void __cdecl SpeedThresholdLoad(SaveGame *param_1)
+void __cdecl SpeedThresholdLoad(SaveGame *save)
 
 {
   MemoryFile *pMVar1;
   char *pcVar2;
-  anim_speed_threshold_list_t *paVar3;
-  anim_speed_threshold_t *paVar4;
+  anim_speed_threshold_list_t *to;
+  anim_speed_threshold_t *paVar3;
+  int iVar4;
   int iVar5;
-  int iVar6;
   int local_res10 [2];
   int local_res18 [2];
   
   local_res18[0] = 0;
   local_res10[0] = 0;
-  SaveMemory_LoadRead(local_res18,4,param_1);
-  iVar6 = 0;
+  SaveMemory_LoadRead(local_res18,4,save);
+  iVar5 = 0;
   if (0 < local_res18[0]) {
-    paVar3 = s_animSpeedThresholdTables;
+    to = s_animSpeedThresholdTables;
     do {
-      pMVar1 = SaveMemory_GetMemoryFile(param_1);
+      pMVar1 = SaveMemory_GetMemoryFile(save);
       pcVar2 = MemFile_ReadCString(pMVar1);
       if (pcVar2 == (char *)0x0) {
-        paVar3->thresholdListName = 0;
+        to->thresholdListName = 0;
       }
       else {
-        Scr_SetStringFromCharString(&paVar3->thresholdListName,pcVar2);
+        Scr_SetStringFromCharString(&to->thresholdListName,pcVar2);
       }
-      SaveMemory_LoadRead(local_res10,4,param_1);
-      iVar5 = 0;
+      SaveMemory_LoadRead(local_res10,4,save);
+      iVar4 = 0;
       if (0 < local_res10[0]) {
-        paVar4 = paVar3->thresholdTable;
+        paVar3 = to->thresholdTable;
         do {
-          pMVar1 = SaveMemory_GetMemoryFile(param_1);
+          pMVar1 = SaveMemory_GetMemoryFile(save);
           pcVar2 = MemFile_ReadCString(pMVar1);
           if (pcVar2 == (char *)0x0) {
-            paVar4->thresholdName = 0;
+            paVar3->thresholdName = 0;
           }
           else {
-            Scr_SetStringFromCharString(&paVar3->thresholdTable[iVar5].thresholdName,pcVar2);
+            Scr_SetStringFromCharString(&to->thresholdTable[iVar4].thresholdName,pcVar2);
           }
-          SaveMemory_LoadRead(&paVar3->thresholdTable[iVar5].thresholdValue,4,param_1);
-          iVar5 = iVar5 + 1;
-          paVar4 = paVar4 + 1;
-        } while (iVar5 < local_res10[0]);
+          SaveMemory_LoadRead(&to->thresholdTable[iVar4].thresholdValue,4,save);
+          iVar4 = iVar4 + 1;
+          paVar3 = paVar3 + 1;
+        } while (iVar4 < local_res10[0]);
       }
-      iVar6 = iVar6 + 1;
-      paVar3 = paVar3 + 1;
-    } while (iVar6 < local_res18[0]);
+      iVar5 = iVar5 + 1;
+      to = to + 1;
+    } while (iVar5 < local_res18[0]);
   }
   return;
 }
@@ -359,16 +359,17 @@ void __cdecl SpeedThresholdLoad(SaveGame *param_1)
 
 // 1409F3AC0  SetSpeedThresholdEntry  (game/ai/ai_globals.cpp:372)
 
-void __cdecl SetSpeedThresholdEntry(scr_string_t param_1,scr_string_t param_2,int param_3)
+void __cdecl
+SetSpeedThresholdEntry(scr_string_t archetypeName,scr_string_t thresholdName,int thresholdValue)
 
 {
   anim_speed_threshold_t *paVar1;
   anim_speed_threshold_list_t *paVar2;
-  anim_speed_threshold_list_t *paVar3;
-  anim_speed_threshold_t *paVar4;
-  longlong lVar5;
+  anim_speed_threshold_list_t *to;
+  anim_speed_threshold_t *to_00;
+  longlong lVar3;
   
-  if (param_3 < 1) {
+  if (thresholdValue < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_globals.cpp",0x177,
                        ASSERT_TYPE_ASSERT,"(thresholdValue > 0)",
@@ -376,38 +377,38 @@ void __cdecl SetSpeedThresholdEntry(scr_string_t param_1,scr_string_t param_2,in
   }
   paVar2 = s_animSpeedThresholdTables;
   do {
-    paVar3 = paVar2;
-    if ((paVar3->thresholdListName == 0) || (paVar3->thresholdListName == param_1)) break;
-    paVar2 = paVar3 + 1;
-  } while ((longlong)(paVar3 + 1) < 0x14913e7f0);
-  Scr_SetString(&paVar3->thresholdListName,param_1);
-  lVar5 = 0;
-  paVar1 = paVar3->thresholdTable;
+    to = paVar2;
+    if ((to->thresholdListName == 0) || (to->thresholdListName == archetypeName)) break;
+    paVar2 = to + 1;
+  } while ((longlong)(to + 1) < 0x14913e7f0);
+  Scr_SetString(&to->thresholdListName,archetypeName);
+  lVar3 = 0;
+  paVar1 = to->thresholdTable;
   do {
-    paVar4 = paVar1;
-    if ((paVar4->thresholdName == 0) || (paVar4->thresholdName == param_2)) break;
-    lVar5 = lVar5 + 1;
-    paVar1 = paVar4 + 1;
-  } while (lVar5 < 8);
-  Scr_SetString(&paVar4->thresholdName,param_2);
-  paVar4->thresholdValue = param_3;
+    to_00 = paVar1;
+    if ((to_00->thresholdName == 0) || (to_00->thresholdName == thresholdName)) break;
+    lVar3 = lVar3 + 1;
+    paVar1 = to_00 + 1;
+  } while (lVar3 < 8);
+  Scr_SetString(&to_00->thresholdName,thresholdName);
+  to_00->thresholdValue = thresholdValue;
                     /* WARNING: Could not recover jumptable at 0x0001409f3bae. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  qsort(paVar3->thresholdTable,8,8,CompareAnimSpeedThresholdValues);
+  qsort(to->thresholdTable,8,8,CompareAnimSpeedThresholdValues);
   return;
 }
 
 
 // 1409F37C0  HasAnimSpeedThresholdsForArchetype  (game/ai/ai_globals.cpp:413)
 
-bool __cdecl HasAnimSpeedThresholdsForArchetype(scr_string_t param_1)
+bool __cdecl HasAnimSpeedThresholdsForArchetype(scr_string_t archetypeName)
 
 {
   anim_speed_threshold_list_t *paVar1;
   
   paVar1 = s_animSpeedThresholdTables;
   do {
-    if (paVar1->thresholdListName == param_1) {
+    if (paVar1->thresholdListName == archetypeName) {
       return true;
     }
     paVar1 = paVar1 + 1;
@@ -418,7 +419,8 @@ bool __cdecl HasAnimSpeedThresholdsForArchetype(scr_string_t param_1)
 
 // 1409F3760  HasAnimSpeedThresholdEntryForArchetype  (game/ai/ai_globals.cpp:430)
 
-bool __cdecl HasAnimSpeedThresholdEntryForArchetype(scr_string_t param_1,scr_string_t param_2)
+bool __cdecl
+HasAnimSpeedThresholdEntryForArchetype(scr_string_t archetypeName,scr_string_t thresholdName)
 
 {
   anim_speed_threshold_list_t *paVar1;
@@ -431,11 +433,11 @@ bool __cdecl HasAnimSpeedThresholdEntryForArchetype(scr_string_t param_1,scr_str
   lVar5 = 0;
   do {
     paVar4 = paVar1->thresholdTable;
-    if (*(scr_string_t *)((longlong)(paVar4 + -1) + 4) == param_1) {
+    if (*(scr_string_t *)((longlong)(paVar4 + -1) + 4) == archetypeName) {
       lVar3 = 0;
       paVar2 = paVar4;
       do {
-        if (paVar2->thresholdName == param_2) {
+        if (paVar2->thresholdName == thresholdName) {
           return true;
         }
         lVar3 = lVar3 + 1;
@@ -451,7 +453,7 @@ bool __cdecl HasAnimSpeedThresholdEntryForArchetype(scr_string_t param_1,scr_str
 
 // 1409F2FC0  GetAnimSpeedThresholdValue  (game/ai/ai_globals.cpp:452)
 
-int __cdecl GetAnimSpeedThresholdValue(scr_string_t param_1,scr_string_t param_2)
+int __cdecl GetAnimSpeedThresholdValue(scr_string_t archetypeName,scr_string_t thresholdName)
 
 {
   anim_speed_threshold_list_t *paVar1;
@@ -465,11 +467,11 @@ int __cdecl GetAnimSpeedThresholdValue(scr_string_t param_1,scr_string_t param_2
   uVar4 = uVar3;
   do {
     iVar5 = (int)uVar4;
-    if (paVar1->thresholdListName == param_1) {
+    if (paVar1->thresholdListName == archetypeName) {
       paVar2 = s_animSpeedThresholdTables[iVar5].thresholdTable;
       uVar4 = uVar3;
       do {
-        if (paVar2->thresholdName == param_2) {
+        if (paVar2->thresholdName == thresholdName) {
           return *(int *)((longlong)iVar5 * 0x44 + 0x14913e5d8 + (longlong)(int)uVar4 * 8);
         }
         uVar4 = (ulonglong)((int)uVar4 + 1);
@@ -487,7 +489,7 @@ int __cdecl GetAnimSpeedThresholdValue(scr_string_t param_1,scr_string_t param_2
 
 // 1409F33D0  GetNearestSpeedThresholdString  (game/ai/ai_globals.cpp:476)
 
-scr_string_t __cdecl GetNearestSpeedThresholdString(scr_string_t param_1,float param_2)
+scr_string_t __cdecl GetNearestSpeedThresholdString(scr_string_t archetypeName,float desiredSpeed)
 
 {
   scr_string_t sVar1;
@@ -503,7 +505,7 @@ scr_string_t __cdecl GetNearestSpeedThresholdString(scr_string_t param_1,float p
   uVar6 = 0;
   paVar2 = s_animSpeedThresholdTables;
   uVar8 = uVar6;
-  while (paVar2->thresholdListName != param_1) {
+  while (paVar2->thresholdListName != archetypeName) {
     uVar8 = (ulonglong)((int)uVar8 + 1);
     paVar2 = paVar2 + 1;
     if (0x14913e7ef < (longlong)paVar2) {
@@ -516,7 +518,7 @@ scr_string_t __cdecl GetNearestSpeedThresholdString(scr_string_t param_1,float p
   uVar8 = uVar6;
   do {
     uVar7 = (uint)uVar8;
-    if ((param_2 < (float)paVar4->thresholdValue) || (paVar4->thresholdName == 0)) break;
+    if ((desiredSpeed < (float)paVar4->thresholdValue) || (paVar4->thresholdName == 0)) break;
     uVar7 = uVar7 + 1;
     uVar8 = (ulonglong)uVar7;
     uVar6 = uVar6 + 1;
@@ -526,10 +528,11 @@ scr_string_t __cdecl GetNearestSpeedThresholdString(scr_string_t param_1,float p
   sVar1 = *(scr_string_t *)(lVar9 + 0x14913e5d4 + lVar5 * 8);
   if ((uVar7 != 0) &&
      (((sVar1 == 0 || (uVar7 == 8)) ||
-      (param_2 - (float)s_animSpeedThresholdTables[lVar3].thresholdTable[lVar5 + -1].thresholdValue
-       <= (float)(*(int *)(lVar9 + 0x14913e5d8 + lVar5 * 8) -
-                 s_animSpeedThresholdTables[lVar3].thresholdTable[lVar5 + -1].thresholdValue) * 0.5)
-      ))) {
+      (desiredSpeed -
+       (float)s_animSpeedThresholdTables[lVar3].thresholdTable[lVar5 + -1].thresholdValue <=
+       (float)(*(int *)(lVar9 + 0x14913e5d8 + lVar5 * 8) -
+              s_animSpeedThresholdTables[lVar3].thresholdTable[lVar5 + -1].thresholdValue) * 0.5))))
+  {
     return *(scr_string_t *)(lVar9 + 0x14913e5cc + lVar5 * 8);
   }
   return sVar1;
@@ -538,7 +541,7 @@ scr_string_t __cdecl GetNearestSpeedThresholdString(scr_string_t param_1,float p
 
 // 1409F34C0  GetNextLowestSpeedThresholdName  (game/ai/ai_globals.cpp:527)
 
-scr_string_t __cdecl GetNextLowestSpeedThresholdName(scr_string_t param_1,float param_2)
+scr_string_t __cdecl GetNextLowestSpeedThresholdName(scr_string_t archetypeName,float desiredSpeed)
 
 {
   ulonglong uVar1;
@@ -551,7 +554,7 @@ scr_string_t __cdecl GetNextLowestSpeedThresholdName(scr_string_t param_1,float 
   uVar4 = 0;
   paVar5 = s_animSpeedThresholdTables;
   uVar1 = uVar4;
-  while (paVar5->thresholdListName != param_1) {
+  while (paVar5->thresholdListName != archetypeName) {
     uVar1 = (ulonglong)((int)uVar1 + 1);
     paVar5 = paVar5 + 1;
     if (0x14913e7ef < (longlong)paVar5) {
@@ -563,7 +566,7 @@ scr_string_t __cdecl GetNextLowestSpeedThresholdName(scr_string_t param_1,float 
   uVar1 = uVar4;
   do {
     uVar6 = (uint)uVar1;
-    if ((param_2 < (float)paVar3->thresholdValue) || (paVar3->thresholdName == 0)) break;
+    if ((desiredSpeed < (float)paVar3->thresholdValue) || (paVar3->thresholdName == 0)) break;
     uVar6 = uVar6 + 1;
     uVar1 = (ulonglong)uVar6;
     uVar4 = uVar4 + 1;
@@ -580,7 +583,8 @@ scr_string_t __cdecl GetNextLowestSpeedThresholdName(scr_string_t param_1,float 
 
 float __cdecl
 GetAnimSpeedBetweenThresholdEntries
-          (scr_string_t param_1,scr_string_t param_2,scr_string_t param_3,float param_4)
+          (scr_string_t archetypeName,scr_string_t firstThresholdName,
+          scr_string_t secondThresholdName,float fractionValue)
 
 {
   scr_string_t sVar1;
@@ -591,7 +595,7 @@ GetAnimSpeedBetweenThresholdEntries
   
   paVar2 = s_animSpeedThresholdTables;
   iVar5 = 0;
-  while (paVar2->thresholdListName != param_1) {
+  while (paVar2->thresholdListName != archetypeName) {
     iVar5 = iVar5 + 1;
     paVar2 = paVar2 + 1;
     if (0x14913e7ef < (longlong)paVar2) {
@@ -601,85 +605,85 @@ GetAnimSpeedBetweenThresholdEntries
   iVar3 = -1;
   iVar4 = -1;
   sVar1 = s_animSpeedThresholdTables[iVar5].thresholdTable[0].thresholdName;
-  if (sVar1 == param_2) {
+  if (sVar1 == firstThresholdName) {
     iVar3 = s_animSpeedThresholdTables[iVar5].thresholdTable[0].thresholdValue;
     iVar4 = -1;
   }
-  else if (sVar1 == param_3) {
+  else if (sVar1 == secondThresholdName) {
     iVar4 = s_animSpeedThresholdTables[iVar5].thresholdTable[0].thresholdValue;
   }
   sVar1 = s_animSpeedThresholdTables[iVar5].thresholdTable[1].thresholdName;
-  if (sVar1 == param_2) {
+  if (sVar1 == firstThresholdName) {
     iVar3 = s_animSpeedThresholdTables[iVar5].thresholdTable[1].thresholdValue;
   }
-  else if (sVar1 == param_3) {
+  else if (sVar1 == secondThresholdName) {
     iVar4 = s_animSpeedThresholdTables[iVar5].thresholdTable[1].thresholdValue;
   }
   sVar1 = s_animSpeedThresholdTables[iVar5].thresholdTable[2].thresholdName;
-  if (sVar1 == param_2) {
+  if (sVar1 == firstThresholdName) {
     iVar3 = s_animSpeedThresholdTables[iVar5].thresholdTable[2].thresholdValue;
   }
-  else if (sVar1 == param_3) {
+  else if (sVar1 == secondThresholdName) {
     iVar4 = s_animSpeedThresholdTables[iVar5].thresholdTable[2].thresholdValue;
   }
   sVar1 = s_animSpeedThresholdTables[iVar5].thresholdTable[3].thresholdName;
-  if (sVar1 == param_2) {
+  if (sVar1 == firstThresholdName) {
     iVar3 = s_animSpeedThresholdTables[iVar5].thresholdTable[3].thresholdValue;
   }
-  else if (sVar1 == param_3) {
+  else if (sVar1 == secondThresholdName) {
     iVar4 = s_animSpeedThresholdTables[iVar5].thresholdTable[3].thresholdValue;
   }
   sVar1 = s_animSpeedThresholdTables[iVar5].thresholdTable[4].thresholdName;
-  if (sVar1 == param_2) {
+  if (sVar1 == firstThresholdName) {
     iVar3 = s_animSpeedThresholdTables[iVar5].thresholdTable[4].thresholdValue;
   }
-  else if (sVar1 == param_3) {
+  else if (sVar1 == secondThresholdName) {
     iVar4 = s_animSpeedThresholdTables[iVar5].thresholdTable[4].thresholdValue;
   }
   sVar1 = s_animSpeedThresholdTables[iVar5].thresholdTable[5].thresholdName;
-  if (sVar1 == param_2) {
+  if (sVar1 == firstThresholdName) {
     iVar3 = s_animSpeedThresholdTables[iVar5].thresholdTable[5].thresholdValue;
   }
-  else if (sVar1 == param_3) {
+  else if (sVar1 == secondThresholdName) {
     iVar4 = s_animSpeedThresholdTables[iVar5].thresholdTable[5].thresholdValue;
   }
   sVar1 = s_animSpeedThresholdTables[iVar5].thresholdTable[6].thresholdName;
-  if (sVar1 == param_2) {
+  if (sVar1 == firstThresholdName) {
     iVar3 = s_animSpeedThresholdTables[iVar5].thresholdTable[6].thresholdValue;
   }
-  else if (sVar1 == param_3) {
+  else if (sVar1 == secondThresholdName) {
     iVar4 = s_animSpeedThresholdTables[iVar5].thresholdTable[6].thresholdValue;
   }
   sVar1 = s_animSpeedThresholdTables[iVar5].thresholdTable[7].thresholdName;
-  if (sVar1 == param_2) {
+  if (sVar1 == firstThresholdName) {
     iVar3 = s_animSpeedThresholdTables[iVar5].thresholdTable[7].thresholdValue;
   }
-  else if (sVar1 == param_3) {
+  else if (sVar1 == secondThresholdName) {
     iVar4 = s_animSpeedThresholdTables[iVar5].thresholdTable[7].thresholdValue;
   }
   if (iVar3 < 1) {
-    SL_ConvertToString(param_2);
-    SL_ConvertToString(param_1);
+    SL_ConvertToString(firstThresholdName);
+    SL_ConvertToString(archetypeName);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_globals.cpp",0x249,
                        ASSERT_TYPE_ASSERT,"(firstValue > 0)",
                        "%s\n\t%s archetype does not have a %s speed threshold table entry");
   }
   if (iVar4 < 1) {
-    SL_ConvertToString(param_3);
-    SL_ConvertToString(param_1);
+    SL_ConvertToString(secondThresholdName);
+    SL_ConvertToString(archetypeName);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_globals.cpp",0x24a,
                        ASSERT_TYPE_ASSERT,"(secondValue > 0)",
                        "%s\n\t%s archetype does not have a %s speed threshold table entry");
   }
-  return (float)(iVar4 - iVar3) * param_4 + (float)iVar3;
+  return (float)(iVar4 - iVar3) * fractionValue + (float)iVar3;
 }
 
 
 // 1409F3280  GetMaxAnimSpeedThreshold  (game/ai/ai_globals.cpp:596)
 
-float __cdecl GetMaxAnimSpeedThreshold(scr_string_t param_1)
+float __cdecl GetMaxAnimSpeedThreshold(scr_string_t archetypeName)
 
 {
   anim_speed_threshold_t *paVar1;
@@ -689,7 +693,7 @@ float __cdecl GetMaxAnimSpeedThreshold(scr_string_t param_1)
   
   paVar4 = s_animSpeedThresholdTables;
   do {
-    if (paVar4->thresholdListName == param_1) {
+    if (paVar4->thresholdListName == archetypeName) {
       lVar2 = 7;
       paVar1 = paVar4->thresholdTable + 7;
       iVar3 = 7;
@@ -704,7 +708,7 @@ float __cdecl GetMaxAnimSpeedThreshold(scr_string_t param_1)
     }
     paVar4 = paVar4 + 1;
   } while ((longlong)paVar4 < 0x14913e7f0);
-  SL_ConvertToString(param_1);
+  SL_ConvertToString(archetypeName);
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_globals.cpp",0x262,
                      ASSERT_TYPE_ASSERT,"(false)",
@@ -714,99 +718,100 @@ float __cdecl GetMaxAnimSpeedThreshold(scr_string_t param_1)
 
 // 1409F3050  GetApproxGunParams  (game/ai/ai_globals.cpp:640)
 
-void __cdecl GetApproxGunParams(weapClass_t param_1,ApproxGunParams *param_2)
+void __cdecl GetApproxGunParams(weapClass_t weaponClass,ApproxGunParams *paramsOut)
 
 {
   undefined8 uVar1;
   
-  if (0xe < (int)param_1) {
+  if (0xe < (int)weaponClass) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_globals.cpp",0x281,
                        ASSERT_TYPE_ASSERT,"(weaponClass < WEAPCLASS_NUM)","%s");
   }
-  uVar1 = *(undefined8 *)((longlong)&g_ApproxGunParamTable[(int)param_1].m_offset + 8);
-  *(undefined8 *)&param_2->m_offset = *(undefined8 *)&g_ApproxGunParamTable[(int)param_1].m_offset;
-  *(undefined8 *)((longlong)&param_2->m_offset + 8) = uVar1;
+  uVar1 = *(undefined8 *)((longlong)&g_ApproxGunParamTable[(int)weaponClass].m_offset + 8);
+  *(undefined8 *)&paramsOut->m_offset =
+       *(undefined8 *)&g_ApproxGunParamTable[(int)weaponClass].m_offset;
+  *(undefined8 *)((longlong)&paramsOut->m_offset + 8) = uVar1;
   return;
 }
 
 
 // 1409F30E0  GetApproxGunParamsForMountedLMG  (game/ai/ai_globals.cpp:648)
 
-void __cdecl GetApproxGunParamsForMountedLMG(ApproxGunParams *param_1)
+void __cdecl GetApproxGunParamsForMountedLMG(ApproxGunParams *paramsOut)
 
 {
-  *(undefined8 *)&param_1->m_offset = 0x42000000;
-  (param_1->m_offset).v[2] = -5.0;
-  param_1->m_length = 10.0;
+  *(undefined8 *)&paramsOut->m_offset = 0x42000000;
+  (paramsOut->m_offset).v[2] = -5.0;
+  paramsOut->m_length = 10.0;
   return;
 }
 
 
 // 1409F3100  GetApproxGunParamsForRiotshield  (game/ai/ai_globals.cpp:654)
 
-void __cdecl GetApproxGunParamsForRiotshield(ApproxGunParams *param_1)
+void __cdecl GetApproxGunParamsForRiotshield(ApproxGunParams *paramsOut)
 
 {
-  (param_1->m_offset).v[0] = 0.0;
-  (param_1->m_offset).v[1] = -11.0;
-  (param_1->m_offset).v[2] = -5.0;
-  param_1->m_length = 24.0;
+  (paramsOut->m_offset).v[0] = 0.0;
+  (paramsOut->m_offset).v[1] = -11.0;
+  (paramsOut->m_offset).v[2] = -5.0;
+  paramsOut->m_length = 24.0;
   return;
 }
 
 
 // 1409F3560  GetNodeExposedEyeOffset  (game/ai/ai_globals.cpp:664)
 
-void __cdecl GetNodeExposedEyeOffset(ushort param_1,ai_stance_e param_2,vec3_t *param_3)
+void __cdecl GetNodeExposedEyeOffset(ushort nodeType,ai_stance_e stance,vec3_t *outEyeOffset)
 
 {
   undefined1 auVar1 [16];
   
-  *(undefined8 *)param_3 = 0;
-  param_3->v[2] = 0.0;
-  switch(param_1) {
+  *(undefined8 *)outEyeOffset = 0;
+  outEyeOffset->v[2] = 0.0;
+  switch(nodeType) {
   case 2:
   case 10:
   case 0x12:
   case 0x16:
-    param_3->v[0] = -3.7;
-    param_3->v[1] = -22.0;
-    param_3->v[2] = 63.0;
+    outEyeOffset->v[0] = -3.7;
+    outEyeOffset->v[1] = -22.0;
+    outEyeOffset->v[2] = 63.0;
     return;
   case 3:
   case 4:
   case 0xb:
-    param_3->v[0] = 3.5;
-    param_3->v[1] = -12.5;
-    param_3->v[2] = 45.0;
+    outEyeOffset->v[0] = 3.5;
+    outEyeOffset->v[1] = -12.5;
+    outEyeOffset->v[2] = 45.0;
     return;
   case 5:
   case 0xc:
-    param_3->v[1] = 30.0;
-    param_3->v[2] = 13.0;
+    outEyeOffset->v[1] = 30.0;
+    outEyeOffset->v[2] = 13.0;
     break;
   case 6:
-    auVar1 = vpcmpeqd_avx(ZEXT416(param_2),ZEXT416(1));
+    auVar1 = vpcmpeqd_avx(ZEXT416(stance),ZEXT416(1));
     auVar1 = vblendvps_avx(SUB6416(ZEXT464(0x422e0000),0),SUB6416(ZEXT464(0x42100000),0),auVar1);
-    param_3->v[0] = auVar1._0_4_;
-    auVar1 = vpcmpeqd_avx(ZEXT416(param_2),ZEXT416(1));
+    outEyeOffset->v[0] = auVar1._0_4_;
+    auVar1 = vpcmpeqd_avx(ZEXT416(stance),ZEXT416(1));
     auVar1 = vblendvps_avx(SUB6416(ZEXT464(0x41300000),0),SUB6416(ZEXT464(0x4104cccd),0),auVar1);
-    param_3->v[1] = auVar1._0_4_;
-    auVar1 = vpcmpeqd_avx(ZEXT416(param_2),ZEXT416(1));
+    outEyeOffset->v[1] = auVar1._0_4_;
+    auVar1 = vpcmpeqd_avx(ZEXT416(stance),ZEXT416(1));
     auVar1 = vblendvps_avx(SUB6416(ZEXT464(0x42100000),0),SUB6416(ZEXT464(0x427c0000),0),auVar1);
-    param_3->v[2] = auVar1._0_4_;
+    outEyeOffset->v[2] = auVar1._0_4_;
     return;
   case 7:
-    auVar1 = vpcmpeqd_avx(ZEXT416(param_2),ZEXT416(1));
+    auVar1 = vpcmpeqd_avx(ZEXT416(stance),ZEXT416(1));
     auVar1 = vblendvps_avx(SUB6416(ZEXT464(0xc1d00000),0),SUB6416(ZEXT464(0xc2000000),0),auVar1);
-    param_3->v[0] = auVar1._0_4_;
-    auVar1 = vpcmpeqd_avx(ZEXT416(param_2),ZEXT416(1));
+    outEyeOffset->v[0] = auVar1._0_4_;
+    auVar1 = vpcmpeqd_avx(ZEXT416(stance),ZEXT416(1));
     auVar1 = vblendvps_avx(SUB6416(ZEXT464(0x3ecccccd),0),SUB6416(ZEXT464(0x40e00000),0),auVar1);
-    param_3->v[1] = auVar1._0_4_;
-    auVar1 = vpcmpeqd_avx(ZEXT416(param_2),ZEXT416(1));
+    outEyeOffset->v[1] = auVar1._0_4_;
+    auVar1 = vpcmpeqd_avx(ZEXT416(stance),ZEXT416(1));
     auVar1 = vblendvps_avx(SUB6416(ZEXT464(0x42100000),0),SUB6416(ZEXT464(0x427c0000),0),auVar1);
-    param_3->v[2] = auVar1._0_4_;
+    outEyeOffset->v[2] = auVar1._0_4_;
     return;
   }
   return;

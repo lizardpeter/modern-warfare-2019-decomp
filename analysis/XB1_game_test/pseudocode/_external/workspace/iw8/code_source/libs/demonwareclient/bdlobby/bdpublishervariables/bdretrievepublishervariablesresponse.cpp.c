@@ -6,8 +6,8 @@
 
 bdRetrievePublisherVariablesResponse * __thiscall
 bdRetrievePublisherVariablesResponse::bdRetrievePublisherVariablesResponse
-          (bdRetrievePublisherVariablesResponse *this,ushort param_1,
-          bdPublisherVariablesInfo *param_2)
+          (bdRetrievePublisherVariablesResponse *this,ushort numNameSpaces,
+          bdPublisherVariablesInfo *refreshPublisherVariablesResult)
 
 {
   int in_R9D;
@@ -21,8 +21,8 @@ bdRetrievePublisherVariablesResponse::bdRetrievePublisherVariablesResponse
   *(undefined ***)this = &_vftable__for__bdStructBufferSerializable__;
   *(undefined ***)(&this->field_0x8 + *(int *)(*(longlong *)&this->field_0x8 + 4)) =
        &_vftable__for__bdReferencable__;
-  this->m_numNameSpaces = param_1;
-  this->m_refreshPublisherVariablesResult = param_2;
+  this->m_numNameSpaces = numNameSpaces;
+  this->m_refreshPublisherVariablesResult = refreshPublisherVariablesResult;
   return this;
 }
 
@@ -59,12 +59,12 @@ bdRetrievePublisherVariablesResponse::bdRetrievePublisherVariablesResponse
 
 void __thiscall
 bdRetrievePublisherVariablesResponse::init
-          (bdRetrievePublisherVariablesResponse *this,ushort param_1,
-          bdPublisherVariablesInfo *param_2)
+          (bdRetrievePublisherVariablesResponse *this,ushort numNameSpaces,
+          bdPublisherVariablesInfo *refreshPublisherVariablesResult)
 
 {
-  this->m_numNameSpaces = param_1;
-  this->m_refreshPublisherVariablesResult = param_2;
+  this->m_numNameSpaces = numNameSpaces;
+  this->m_refreshPublisherVariablesResult = refreshPublisherVariablesResult;
   return;
 }
 
@@ -75,7 +75,7 @@ bdRetrievePublisherVariablesResponse::init
 
 bool __thiscall
 bdRetrievePublisherVariablesResponse::serialize
-          (bdRetrievePublisherVariablesResponse *this,bdStructBufferSerializer *param_1)
+          (bdRetrievePublisherVariablesResponse *this,bdStructBufferSerializer *__formal)
 
 {
   bdHandleAssert(false,"false",
@@ -91,7 +91,7 @@ bdRetrievePublisherVariablesResponse::serialize
 
 bool __thiscall
 bdRetrievePublisherVariablesResponse::deserialize
-          (bdRetrievePublisherVariablesResponse *this,bdStructBufferDeserializer *param_1)
+          (bdRetrievePublisherVariablesResponse *this,bdStructBufferDeserializer *deserializer)
 
 {
   bool bVar1;
@@ -107,7 +107,7 @@ LAB_1435d8b30:
       }
       else {
         bVar1 = bdStructBufferDeserializer::readObject
-                          (param_1,1,
+                          (deserializer,1,
                            (bdStructBufferSerializable *)
                            &this->m_refreshPublisherVariablesResult->field_0x10);
         if (!bVar1) goto LAB_1435d8b30;

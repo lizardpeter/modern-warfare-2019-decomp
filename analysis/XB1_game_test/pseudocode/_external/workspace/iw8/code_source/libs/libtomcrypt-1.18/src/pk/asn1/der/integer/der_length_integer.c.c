@@ -5,7 +5,7 @@
 // global ltc_mp 156674688 HighGlobal _func___cdecl_int_void_ptr * (8)
 // global ltc_mp 1566746b0 HighGlobal _func___cdecl_ulong_void_ptr * (8)
 
-int __cdecl der_length_integer(void *param_1,ulong *param_2)
+int __cdecl der_length_integer(void *num,ulong *outlen)
 
 {
   int iVar1;
@@ -14,14 +14,14 @@ int __cdecl der_length_integer(void *param_1,ulong *param_2)
   int iVar4;
   uint uVar5;
   
-  iVar1 = (*ltc_mp.compare_d)(param_1,0);
+  iVar1 = (*ltc_mp.compare_d)(num,0);
   if (iVar1 == -1) {
-    uVar2 = (*ltc_mp.count_bits)(param_1);
+    uVar2 = (*ltc_mp.count_bits)(num);
     uVar2 = uVar2 + (8 - (uVar2 & 7));
-    iVar1 = (*ltc_mp.count_lsb_bits)(param_1);
-    iVar4 = (*ltc_mp.count_bits)(param_1);
+    iVar1 = (*ltc_mp.count_lsb_bits)(num);
+    iVar4 = (*ltc_mp.count_bits)(num);
     if (iVar1 + 1 == iVar4) {
-      uVar5 = (*ltc_mp.count_bits)(param_1);
+      uVar5 = (*ltc_mp.count_bits)(num);
       if ((uVar5 & 7) == 0) {
         uVar2 = uVar2 - 1;
       }
@@ -29,15 +29,15 @@ int __cdecl der_length_integer(void *param_1,ulong *param_2)
     uVar2 = uVar2 >> 3;
   }
   else {
-    uVar2 = (*ltc_mp.count_bits)(param_1);
+    uVar2 = (*ltc_mp.count_bits)(num);
     if ((uVar2 & 7) != 0) {
-      iVar1 = (*ltc_mp.compare_d)(param_1,0);
+      iVar1 = (*ltc_mp.compare_d)(num,0);
       if (iVar1 != 0) {
-        uVar2 = (*ltc_mp.unsigned_size)(param_1);
+        uVar2 = (*ltc_mp.unsigned_size)(num);
         goto LAB_1437b2b08;
       }
     }
-    uVar3 = (*ltc_mp.unsigned_size)(param_1);
+    uVar3 = (*ltc_mp.unsigned_size)(num);
     uVar2 = uVar3 + 1;
   }
 LAB_1437b2b08:
@@ -48,7 +48,7 @@ LAB_1437b2b08:
       uVar2 = uVar2 >> 8;
     } while (uVar2 != 0);
   }
-  *param_2 = iVar1 + 1;
+  *outlen = iVar1 + 1;
   return 0;
 }
 

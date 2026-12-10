@@ -24,15 +24,15 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 /* WARNING: Enum "PlayerASM_AnimSlot": Some values do not have unique names */
 
-entityState_t * __cdecl BG_PlayerASM_GetEntityState(PlayerASM_Context *param_1)
+entityState_t * __cdecl BG_PlayerASM_GetEntityState(PlayerASM_Context *context)
 
 {
-  if (param_1 == (PlayerASM_Context *)0x0) {
+  if (context == (PlayerASM_Context *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp",
                        0x2e,ASSERT_TYPE_ASSERT,"(context)","%s");
   }
-  return (entityState_t *)(param_1->field0_0x0).ps;
+  return (entityState_t *)(context->field0_0x0).ps;
 }
 
 
@@ -46,15 +46,15 @@ entityState_t * __cdecl BG_PlayerASM_GetEntityState(PlayerASM_Context *param_1)
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 /* WARNING: Enum "PlayerASM_AnimSlot": Some values do not have unique names */
 
-playerState_s * __cdecl BG_PlayerASM_GetPlayerState(PlayerASM_Context *param_1)
+playerState_s * __cdecl BG_PlayerASM_GetPlayerState(PlayerASM_Context *context)
 
 {
-  if (param_1 == (PlayerASM_Context *)0x0) {
+  if (context == (PlayerASM_Context *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp",
                        0x35,ASSERT_TYPE_ASSERT,"(context)","%s");
   }
-  return (param_1->field0_0x0).ps;
+  return (context->field0_0x0).ps;
 }
 
 
@@ -62,14 +62,15 @@ playerState_s * __cdecl BG_PlayerASM_GetPlayerState(PlayerASM_Context *param_1)
 
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 
-scr_string_t __cdecl BG_PlayerASM_GetAnimsetNameByIndexNetConst(uint param_1)
+scr_string_t __cdecl BG_PlayerASM_GetAnimsetNameByIndexNetConst(uint animsetIndex)
 
 {
   bool bVar1;
   scr_string_t sVar2;
   char *local_res10 [3];
   
-  bVar1 = NetConstStrings_GetNameFromIndex(NETCONSTSTRINGTYPE_PLAYERANIMSET,param_1,local_res10);
+  bVar1 = NetConstStrings_GetNameFromIndex
+                    (NETCONSTSTRINGTYPE_PLAYERANIMSET,animsetIndex,local_res10);
   if (bVar1) {
     sVar2 = SL_FindString(local_res10[0]);
     return sVar2;
@@ -80,7 +81,7 @@ scr_string_t __cdecl BG_PlayerASM_GetAnimsetNameByIndexNetConst(uint param_1)
 
 // 14024A170  BG_PlayerASM_GetAnimsetNameByIndex  (bgame/asm/bg_player_asm_util.cpp:69)
 
-scr_string_t __cdecl BG_PlayerASM_GetAnimsetNameByIndex(uint param_1)
+scr_string_t __cdecl BG_PlayerASM_GetAnimsetNameByIndex(uint animsetIndex)
 
 {
   BgStatic *pBVar1;
@@ -89,8 +90,8 @@ scr_string_t __cdecl BG_PlayerASM_GetAnimsetNameByIndex(uint param_1)
   BG_CheckThread();
   pBVar1 = BgStatic::GetActiveStatics();
   lVar2 = (**(code **)((longlong)*pBVar1 + 0x10))(pBVar1);
-  if ((param_1 < 4) && (*(longlong *)(lVar2 + 0x4a48 + (ulonglong)param_1 * 8) != 0)) {
-    return *(scr_string_t *)(*(longlong *)(lVar2 + 0x4a48 + (ulonglong)param_1 * 8) + 8);
+  if ((animsetIndex < 4) && (*(longlong *)(lVar2 + 0x4a48 + (ulonglong)animsetIndex * 8) != 0)) {
+    return *(scr_string_t *)(*(longlong *)(lVar2 + 0x4a48 + (ulonglong)animsetIndex * 8) + 8);
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp",0x4f
@@ -106,7 +107,7 @@ scr_string_t __cdecl BG_PlayerASM_GetAnimsetNameByIndex(uint param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-Animset * __cdecl BG_PlayerASM_GetAnimsetByIndex(uint param_1)
+Animset * __cdecl BG_PlayerASM_GetAnimsetByIndex(uint animsetIndex)
 
 {
   BgStatic *pBVar1;
@@ -115,8 +116,8 @@ Animset * __cdecl BG_PlayerASM_GetAnimsetByIndex(uint param_1)
   BG_CheckThread();
   pBVar1 = BgStatic::GetActiveStatics();
   lVar2 = (**(code **)((longlong)*pBVar1 + 0x10))(pBVar1);
-  if ((param_1 < 4) && (*(longlong *)(lVar2 + 0x4a48 + (ulonglong)param_1 * 8) != 0)) {
-    return *(Animset **)(lVar2 + 0x4a48 + (ulonglong)param_1 * 8);
+  if ((animsetIndex < 4) && (*(longlong *)(lVar2 + 0x4a48 + (ulonglong)animsetIndex * 8) != 0)) {
+    return *(Animset **)(lVar2 + 0x4a48 + (ulonglong)animsetIndex * 8);
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp",0x61
@@ -129,21 +130,21 @@ Animset * __cdecl BG_PlayerASM_GetAnimsetByIndex(uint param_1)
 
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 
-uint __cdecl BG_PlayerASM_GetAnimsetIndexByName(scr_string_t param_1)
+uint __cdecl BG_PlayerASM_GetAnimsetIndexByName(scr_string_t animSetName)
 
 {
   bool bVar1;
-  char *pcVar2;
-  uint uVar3;
+  char *name;
+  uint uVar2;
   uint local_res10 [6];
   
-  pcVar2 = SL_ConvertToString(param_1);
-  bVar1 = NetConstStrings_GetIndexFromName(NETCONSTSTRINGTYPE_PLAYERANIMSET,pcVar2,local_res10);
-  uVar3 = 0;
+  name = SL_ConvertToString(animSetName);
+  bVar1 = NetConstStrings_GetIndexFromName(NETCONSTSTRINGTYPE_PLAYERANIMSET,name,local_res10);
+  uVar2 = 0;
   if (bVar1) {
-    uVar3 = local_res10[0];
+    uVar2 = local_res10[0];
   }
-  return uVar3;
+  return uVar2;
 }
 
 
@@ -157,32 +158,32 @@ uint __cdecl BG_PlayerASM_GetAnimsetIndexByName(scr_string_t param_1)
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 /* WARNING: Enum "PlayerASM_AnimSlot": Some values do not have unique names */
 
-uint __cdecl BG_PlayerASM_GetAnimset(PlayerASM_Context *param_1)
+uint __cdecl BG_PlayerASM_GetAnimset(PlayerASM_Context *context)
 
 {
-  playerState_s *ppVar1;
-  bool bVar2;
-  uint uVar3;
+  playerState_s *ps;
+  bool bVar1;
+  uint uVar2;
   
-  ppVar1 = (param_1->field1_0x8).const_ps;
-  if (param_1->useEntityState == false) {
-    uVar3 = BG_PlayerASM_GetAnimset(ppVar1);
-    return uVar3;
+  ps = (context->field1_0x8).const_ps;
+  if (context->useEntityState == false) {
+    uVar2 = BG_PlayerASM_GetAnimset(ps);
+    return uVar2;
   }
-  bVar2 = Com_GameMode_SupportsFeature(PLAYER_ANIMATION);
-  if (!bVar2) {
+  bVar1 = Com_GameMode_SupportsFeature(PLAYER_ANIMATION);
+  if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp",
                        0x1e1,ASSERT_TYPE_ASSERT,
                        "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::PLAYER_ANIMATION ))",
                        "%s");
   }
-  if (ppVar1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp",
                        0x1e2,ASSERT_TYPE_ASSERT,"(es)","%s");
   }
-  return (uint)ppVar1->fallStartTime >> 1 & 3;
+  return (uint)ps->fallStartTime >> 1 & 3;
 }
 
 
@@ -196,52 +197,51 @@ uint __cdecl BG_PlayerASM_GetAnimset(PlayerASM_Context *param_1)
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 /* WARNING: Enum "PlayerASM_AnimSlot": Some values do not have unique names */
 
-scr_string_t __cdecl BG_PlayerASM_GetAnimsetName(PlayerASM_Context *param_1)
+scr_string_t __cdecl BG_PlayerASM_GetAnimsetName(PlayerASM_Context *context)
 
 {
-  uint uVar1;
-  scr_string_t sVar2;
+  uint animsetIndex;
+  scr_string_t sVar1;
   
-  if (param_1->useEntityState == false) {
-    uVar1 = BG_PlayerASM_GetAnimset((param_1->field1_0x8).const_ps);
+  if (context->useEntityState == false) {
+    animsetIndex = BG_PlayerASM_GetAnimset((context->field1_0x8).const_ps);
   }
   else {
-    uVar1 = BG_PlayerASM_GetAnimset((entityState_t *)(param_1->field1_0x8).const_ps);
+    animsetIndex = BG_PlayerASM_GetAnimset((entityState_t *)(context->field1_0x8).const_ps);
   }
-  if (3 < uVar1) {
+  if (3 < animsetIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp",
                        0x7f,ASSERT_TYPE_ASSERT,"(animSet < (1 << 2))","%s");
   }
-  sVar2 = BG_PlayerASM_GetAnimsetNameByIndex(uVar1);
-  return sVar2;
+  sVar1 = BG_PlayerASM_GetAnimsetNameByIndex(animsetIndex);
+  return sVar1;
 }
 
 
 // 14024DE60  BG_PlayerASM_flrand  (bgame/asm/bg_player_asm_util.cpp:134)
 
 float __cdecl
-BG_PlayerASM_flrand(uint param_1,scr_string_t param_2,scr_string_t param_3,float param_4,
-                   float param_5)
+BG_PlayerASM_flrand(uint entNum,scr_string_t animsetName,scr_string_t stateName,float min,float max)
 
 {
   int iVar1;
   uint local_res8 [8];
   
-  local_res8[0] = param_2 * 7 + param_1 + param_3;
+  local_res8[0] = animsetName * 7 + entNum + stateName;
   iVar1 = BgPlayer_Asm::irandWithSeed(local_res8,0,0x7fff);
-  return (float)iVar1 * (param_5 - param_4) * 3.0517578e-05 + param_4;
+  return (float)iVar1 * (max - min) * 3.0517578e-05 + min;
 }
 
 
 // 14024DED0  BG_PlayerASM_flrand  (bgame/asm/bg_player_asm_util.cpp:145)
 
-float __cdecl BG_PlayerASM_flrand(uint *param_1,float param_2,float param_3)
+float __cdecl BG_PlayerASM_flrand(uint *holdrand,float min,float max)
 
 {
   float fVar1;
   
-  fVar1 = BG_flrand(param_2,param_3,param_1);
+  fVar1 = BG_flrand(min,max,holdrand);
   return fVar1;
 }
 
@@ -255,8 +255,8 @@ float __cdecl BG_PlayerASM_flrand(uint *param_1,float param_2,float param_3)
 
 int __cdecl
 BG_PlayerASM_GetIndexOfRandomAnimFromAlias<1>
-          (uint *param_1,uint param_2,uint param_3,AnimsetState *param_4,scr_string_t param_5,
-          int param_6)
+          (uint *holdrand,uint entNum,uint animsetIndex,AnimsetState *pState,scr_string_t aliasName,
+          int animEntryToSkip)
 
 {
   int iVar1;
@@ -270,50 +270,50 @@ BG_PlayerASM_GetIndexOfRandomAnimFromAlias<1>
   longlong lVar9;
   float fVar10;
   float fVar11;
+  float min;
+  float max;
   float fVar12;
-  float fVar13;
-  float fVar14;
   int local_a4;
   uint local_9c;
   uint local_98 [2];
   Animset *local_90;
   
   local_a4 = 0;
-  if (param_4 == (AnimsetState *)0x0) {
+  if (pState == (AnimsetState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp",
                        0x9b,ASSERT_TYPE_ASSERT,"(pState)","%s");
   }
   local_9c = 0;
-  if (param_4->numAnimAliases != 0) {
+  if (pState->numAnimAliases != 0) {
     lVar9 = 0;
-    fVar13 = 1.0;
-    fVar12 = 0.1;
-    fVar14 = 2.746582e-05;
+    max = 1.0;
+    min = 0.1;
+    fVar12 = 2.746582e-05;
     do {
-      pAVar2 = param_4->animAliases;
+      pAVar2 = pState->animAliases;
       iVar1 = *(int *)((longlong)&pAVar2->numAnims + lVar9);
       lVar6 = (longlong)iVar1;
-      if (*(scr_string_t *)((longlong)&pAVar2->name + lVar9) == param_5) {
+      if (*(scr_string_t *)((longlong)&pAVar2->name + lVar9) == aliasName) {
         if (iVar1 == 1) {
           return local_a4;
         }
-        local_90 = BG_PlayerASM_GetAnimsetByIndex(param_3);
+        local_90 = BG_PlayerASM_GetAnimsetByIndex(animsetIndex);
         if (iVar1 != 2) {
-          if ((param_1 == (uint *)0x0) || (iVar1 < 3)) {
+          if ((holdrand == (uint *)0x0) || (iVar1 < 3)) {
             bVar3 = false;
           }
           else {
             bVar3 = true;
           }
           do {
-            if (param_1 == (uint *)0x0) {
-              local_98[0] = local_90->constName * 7 + param_4->name + param_2;
+            if (holdrand == (uint *)0x0) {
+              local_98[0] = local_90->constName * 7 + pState->name + entNum;
               iVar5 = BgPlayer_Asm::irandWithSeed(local_98,0,0x7fff);
-              fVar10 = (float)iVar5 * fVar14 + fVar12;
+              fVar10 = (float)iVar5 * fVar12 + min;
             }
             else {
-              fVar10 = BG_flrand(fVar12,fVar13,param_1);
+              fVar10 = BG_flrand(min,max,holdrand);
             }
             pAVar4 = local_90;
             lVar7 = 0;
@@ -330,7 +330,7 @@ BG_PlayerASM_GetIndexOfRandomAnimFromAlias<1>
                 }
                 fVar11 = fVar11 + *(float *)(*(longlong *)((longlong)&pAVar2->anims + lVar9) + 4 +
                                             lVar8);
-                if ((fVar10 <= fVar11) && (param_6 != iVar5)) {
+                if ((fVar10 <= fVar11) && (animEntryToSkip != iVar5)) {
                   return iVar5;
                 }
                 iVar5 = iVar5 + 1;
@@ -340,16 +340,16 @@ BG_PlayerASM_GetIndexOfRandomAnimFromAlias<1>
             }
             if (!bVar3) {
               if (iVar1 < 1) {
-                SL_ConvertToString(param_5);
-                SL_ConvertToString(param_4->name);
+                SL_ConvertToString(aliasName);
+                SL_ConvertToString(pState->name);
                 SL_ConvertToString(local_90->constName);
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp"
                                    ,0xd1,ASSERT_TYPE_ASSERT,"(numAnims > 0)",
                                    "%s\n\tanimset \'%s\' state %s alias \'%s\' has no anims!");
               }
-              SL_ConvertToString(param_5);
-              SL_ConvertToString(param_4->name);
+              SL_ConvertToString(aliasName);
+              SL_ConvertToString(pState->name);
               SL_ConvertToString(pAVar4->constName);
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp"
@@ -358,10 +358,10 @@ BG_PlayerASM_GetIndexOfRandomAnimFromAlias<1>
             }
           } while( true );
         }
-        if (param_6 == local_a4) {
+        if (animEntryToSkip == local_a4) {
           return local_a4 + 1;
         }
-        if (param_6 == local_a4 + 1) {
+        if (animEntryToSkip == local_a4 + 1) {
           return local_a4;
         }
                     /* WARNING: Subroutine does not return */
@@ -372,7 +372,7 @@ BG_PlayerASM_GetIndexOfRandomAnimFromAlias<1>
       local_a4 = local_a4 + iVar1;
       lVar9 = lVar9 + 0x50;
       local_9c = local_9c + 1;
-    } while (local_9c < param_4->numAnimAliases);
+    } while (local_9c < pState->numAnimAliases);
   }
   return -1;
 }
@@ -387,8 +387,8 @@ BG_PlayerASM_GetIndexOfRandomAnimFromAlias<1>
 
 int __cdecl
 BG_PlayerASM_GetIndexOfRandomAnimFromAlias<0>
-          (uint *param_1,uint param_2,uint param_3,AnimsetState *param_4,scr_string_t param_5,
-          int param_6)
+          (uint *holdrand,uint entNum,uint animsetIndex,AnimsetState *pState,scr_string_t aliasName,
+          int animEntryToSkip)
 
 {
   int iVar1;
@@ -406,13 +406,13 @@ BG_PlayerASM_GetIndexOfRandomAnimFromAlias<0>
   uint local_88 [18];
   
   iVar7 = 0;
-  if (param_4 == (AnimsetState *)0x0) {
+  if (pState == (AnimsetState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp",
                        0x9b,ASSERT_TYPE_ASSERT,"(pState)","%s");
   }
   uVar9 = 0;
-  if (param_4->numAnimAliases == 0) {
+  if (pState->numAnimAliases == 0) {
 LAB_140245eac:
     iVar7 = -1;
   }
@@ -422,25 +422,25 @@ LAB_140245eac:
     fVar10 = 0.1;
     fVar12 = 2.746582e-05;
     while( true ) {
-      pAVar2 = param_4->animAliases;
+      pAVar2 = pState->animAliases;
       iVar1 = *(int *)((longlong)&pAVar2->numAnims + lVar8);
-      if (*(scr_string_t *)((longlong)&pAVar2->name + lVar8) == param_5) break;
+      if (*(scr_string_t *)((longlong)&pAVar2->name + lVar8) == aliasName) break;
       iVar7 = iVar7 + iVar1;
       uVar9 = uVar9 + 1;
       lVar8 = lVar8 + 0x50;
-      if (param_4->numAnimAliases <= uVar9) goto LAB_140245eac;
+      if (pState->numAnimAliases <= uVar9) goto LAB_140245eac;
     }
     if (iVar1 == 1) {
       return iVar7;
     }
-    pAVar4 = BG_PlayerASM_GetAnimsetByIndex(param_3);
-    if (param_1 == (uint *)0x0) {
-      local_88[0] = pAVar4->constName * 7 + param_4->name + param_2;
+    pAVar4 = BG_PlayerASM_GetAnimsetByIndex(animsetIndex);
+    if (holdrand == (uint *)0x0) {
+      local_88[0] = pAVar4->constName * 7 + pState->name + entNum;
       iVar3 = BgPlayer_Asm::irandWithSeed(local_88,0,0x7fff);
       fVar10 = (float)iVar3 * fVar12 + fVar10;
     }
     else {
-      fVar10 = BG_flrand(fVar10,fVar11,param_1);
+      fVar10 = BG_flrand(fVar10,fVar11,holdrand);
     }
     lVar6 = 0;
     fVar11 = 0.0;
@@ -452,8 +452,8 @@ LAB_140245eac:
       pfVar5 = pfVar5 + 6;
       if (iVar1 <= lVar6) {
         if (0 < iVar1) {
-          SL_ConvertToString(param_5);
-          SL_ConvertToString(param_4->name);
+          SL_ConvertToString(aliasName);
+          SL_ConvertToString(pState->name);
           SL_ConvertToString(pAVar4->constName);
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp"
@@ -461,8 +461,8 @@ LAB_140245eac:
                              "animset \'%s\' state \'%s\' alias %s has bad weights!");
         }
 LAB_140245dc0:
-        SL_ConvertToString(param_5);
-        SL_ConvertToString(param_4->name);
+        SL_ConvertToString(aliasName);
+        SL_ConvertToString(pState->name);
         SL_ConvertToString(pAVar4->constName);
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp"
@@ -485,15 +485,15 @@ LAB_140245dc0:
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "PlayerASM_AnimSlot": Some values do not have unique names */
 
-PlayerASM_Instance * __cdecl GetPlayerASMInstance(ASM_Instance *param_1)
+PlayerASM_Instance * __cdecl GetPlayerASMInstance(ASM_Instance *pInst)
 
 {
-  if (param_1 == (ASM_Instance *)0x0) {
+  if (pInst == (ASM_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.h",0xdc,
                        ASSERT_TYPE_ASSERT,"(pInst)","%s");
   }
-  return (PlayerASM_Instance *)param_1;
+  return (PlayerASM_Instance *)pInst;
 }
 
 
@@ -506,8 +506,8 @@ PlayerASM_Instance * __cdecl GetPlayerASMInstance(ASM_Instance *param_1)
 
 int __cdecl
 BG_PlayerASM_GetIndexOfRandomAnimFromAlias<1>
-          (uint *param_1,uint param_2,uint param_3,scr_string_t param_4,scr_string_t param_5,
-          int param_6)
+          (uint *holdrand,uint entNum,uint animsetIndex,scr_string_t stateName,
+          scr_string_t aliasName,int animEntryToSkip)
 
 {
   bool bVar1;
@@ -515,10 +515,10 @@ BG_PlayerASM_GetIndexOfRandomAnimFromAlias<1>
   AnimsetState *local_18 [2];
   
   local_18[0] = (AnimsetState *)0x0;
-  bVar1 = BG_PlayerASM_GetStateInfoByName(param_3,param_4,local_18,(int *)0x0);
+  bVar1 = BG_PlayerASM_GetStateInfoByName(animsetIndex,stateName,local_18,(int *)0x0);
   if (bVar1) {
     iVar2 = BG_PlayerASM_GetIndexOfRandomAnimFromAlias<1>
-                      (param_1,param_2,param_3,local_18[0],param_5,param_6);
+                      (holdrand,entNum,animsetIndex,local_18[0],aliasName,animEntryToSkip);
     return iVar2;
   }
   return -1;
@@ -534,8 +534,8 @@ BG_PlayerASM_GetIndexOfRandomAnimFromAlias<1>
 
 int __cdecl
 BG_PlayerASM_GetIndexOfRandomAnimFromAlias<0>
-          (uint *param_1,uint param_2,uint param_3,scr_string_t param_4,scr_string_t param_5,
-          int param_6)
+          (uint *holdrand,uint entNum,uint animsetIndex,scr_string_t stateName,
+          scr_string_t aliasName,int animEntryToSkip)
 
 {
   bool bVar1;
@@ -543,10 +543,10 @@ BG_PlayerASM_GetIndexOfRandomAnimFromAlias<0>
   AnimsetState *local_18 [2];
   
   local_18[0] = (AnimsetState *)0x0;
-  bVar1 = BG_PlayerASM_GetStateInfoByName(param_3,param_4,local_18,(int *)0x0);
+  bVar1 = BG_PlayerASM_GetStateInfoByName(animsetIndex,stateName,local_18,(int *)0x0);
   if (bVar1) {
     iVar2 = BG_PlayerASM_GetIndexOfRandomAnimFromAlias<0>
-                      (param_1,param_2,param_3,local_18[0],param_5,param_6);
+                      (holdrand,entNum,animsetIndex,local_18[0],aliasName,animEntryToSkip);
     return iVar2;
   }
   return -1;
@@ -569,23 +569,23 @@ BG_PlayerASM_GetIndexOfRandomAnimFromAlias<0>
 
 bool __cdecl
 BG_PlayerASM_GetAnimEntry
-          (PlayerASM_Context *param_1,int param_2,scr_string_t param_3,scr_string_t param_4,
-          int *param_5,int *param_6)
+          (PlayerASM_Context *context,int entNum,scr_string_t stateName,scr_string_t alias,
+          int *outStateIndex,int *outEntryIndex)
 
 {
   bool bVar1;
-  uint uVar2;
-  int iVar3;
-  Animset *pAVar4;
+  uint animsetIndex;
+  int iVar2;
+  Animset *pAVar3;
   AnimsetState *local_res8;
   
-  if (param_1->useEntityState == false) {
-    uVar2 = BG_PlayerASM_GetAnimset((param_1->field1_0x8).const_ps);
+  if (context->useEntityState == false) {
+    animsetIndex = BG_PlayerASM_GetAnimset((context->field1_0x8).const_ps);
   }
   else {
-    uVar2 = BG_PlayerASM_GetAnimset((entityState_t *)(param_1->field1_0x8).const_ps);
+    animsetIndex = BG_PlayerASM_GetAnimset((entityState_t *)(context->field1_0x8).const_ps);
   }
-  if (3 < uVar2) {
+  if (3 < animsetIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp",
                        0xef,ASSERT_TYPE_ASSERT,"(unsigned)( animsetIndex ) < (unsigned)( (1 << 2) )"
@@ -594,21 +594,21 @@ BG_PlayerASM_GetAnimEntry
                       );
   }
   local_res8 = (AnimsetState *)0x0;
-  bVar1 = BG_PlayerASM_GetStateInfoByName(uVar2,param_3,&local_res8,param_5);
+  bVar1 = BG_PlayerASM_GetStateInfoByName(animsetIndex,stateName,&local_res8,outStateIndex);
   if (bVar1) {
-    iVar3 = BG_PlayerASM_GetIndexOfRandomAnimFromAlias<0>
-                      (param_1->holdrand,param_2,uVar2,local_res8,param_4,0);
-    *param_6 = iVar3;
-    if (iVar3 < 0) {
-      pAVar4 = BG_PlayerASM_GetAnimsetByIndex(uVar2);
-      if (pAVar4 == (Animset *)0x0) {
+    iVar2 = BG_PlayerASM_GetIndexOfRandomAnimFromAlias<0>
+                      (context->holdrand,entNum,animsetIndex,local_res8,alias,0);
+    *outEntryIndex = iVar2;
+    if (iVar2 < 0) {
+      pAVar3 = BG_PlayerASM_GetAnimsetByIndex(animsetIndex);
+      if (pAVar3 == (Animset *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp"
                            ,0x101,ASSERT_TYPE_ASSERT,"(pAnimset)","%s");
       }
-      SL_ConvertToString(pAVar4->constName);
-      SL_ConvertToString(param_3);
-      SL_ConvertToString(param_4);
+      SL_ConvertToString(pAVar3->constName);
+      SL_ConvertToString(stateName);
+      SL_ConvertToString(alias);
       Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143c93100);
       bVar1 = false;
     }
@@ -617,14 +617,14 @@ BG_PlayerASM_GetAnimEntry
     }
   }
   else {
-    pAVar4 = BG_PlayerASM_GetAnimsetByIndex(uVar2);
-    if (pAVar4 == (Animset *)0x0) {
+    pAVar3 = BG_PlayerASM_GetAnimsetByIndex(animsetIndex);
+    if (pAVar3 == (Animset *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp",
                          0xf6,ASSERT_TYPE_ASSERT,"(pAnimset)","%s");
     }
-    SL_ConvertToString(pAVar4->constName);
-    SL_ConvertToString(param_3);
+    SL_ConvertToString(pAVar3->constName);
+    SL_ConvertToString(stateName);
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143c930a0);
     bVar1 = false;
   }
@@ -646,18 +646,18 @@ BG_PlayerASM_GetAnimEntry
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-uint __cdecl BG_PlayerASM_GetAnimEntryCount(PlayerASM_Context *param_1,scr_string_t param_2)
+uint __cdecl BG_PlayerASM_GetAnimEntryCount(PlayerASM_Context *context,scr_string_t stateName)
 
 {
   uint uVar1;
   int local_res8 [2];
   AnimsetState *local_res18 [2];
   
-  if (param_1->useEntityState == false) {
-    uVar1 = BG_PlayerASM_GetAnimset((param_1->field1_0x8).const_ps);
+  if (context->useEntityState == false) {
+    uVar1 = BG_PlayerASM_GetAnimset((context->field1_0x8).const_ps);
   }
   else {
-    uVar1 = BG_PlayerASM_GetAnimset((entityState_t *)(param_1->field1_0x8).const_ps);
+    uVar1 = BG_PlayerASM_GetAnimset((entityState_t *)(context->field1_0x8).const_ps);
   }
   if (3 < uVar1) {
                     /* WARNING: Subroutine does not return */
@@ -667,7 +667,7 @@ uint __cdecl BG_PlayerASM_GetAnimEntryCount(PlayerASM_Context *param_1,scr_strin
                        "animsetIndex doesn\'t index MAX_PLAYERANIM_ANIMSET_COUNT\n\t%i not in [0, %i)"
                       );
   }
-  BG_PlayerASM_GetStateInfoByName(uVar1,param_2,local_res18,local_res8);
+  BG_PlayerASM_GetStateInfoByName(uVar1,stateName,local_res18,local_res8);
   if (local_res18[0] != (AnimsetState *)0x0) {
     uVar1 = BG_PlayerASM_GetNumEntriesForStateIndex(uVar1,local_res8[0]);
     return uVar1;
@@ -691,7 +691,7 @@ uint __cdecl BG_PlayerASM_GetAnimEntryCount(PlayerASM_Context *param_1,scr_strin
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 bool __cdecl
-BG_PlayerASM_HasAnimAlias(PlayerASM_Context *param_1,scr_string_t param_2,scr_string_t param_3)
+BG_PlayerASM_HasAnimAlias(PlayerASM_Context *context,scr_string_t stateName,scr_string_t aliasName)
 
 {
   bool bVar1;
@@ -703,11 +703,11 @@ BG_PlayerASM_HasAnimAlias(PlayerASM_Context *param_1,scr_string_t param_2,scr_st
   
   uVar4 = 0;
   local_res20 = (AnimsetState *)0x0;
-  if (param_1->useEntityState == false) {
-    uVar2 = BG_PlayerASM_GetAnimset((param_1->field1_0x8).const_ps);
+  if (context->useEntityState == false) {
+    uVar2 = BG_PlayerASM_GetAnimset((context->field1_0x8).const_ps);
   }
   else {
-    uVar2 = BG_PlayerASM_GetAnimset((entityState_t *)(param_1->field1_0x8).const_ps);
+    uVar2 = BG_PlayerASM_GetAnimset((entityState_t *)(context->field1_0x8).const_ps);
   }
   if (3 < uVar2) {
                     /* WARNING: Subroutine does not return */
@@ -717,7 +717,7 @@ BG_PlayerASM_HasAnimAlias(PlayerASM_Context *param_1,scr_string_t param_2,scr_st
                        "animsetIndex doesn\'t index MAX_PLAYERANIM_ANIMSET_COUNT\n\t%i not in [0, %i)"
                       );
   }
-  bVar1 = BG_PlayerASM_GetStateInfoByName(uVar2,param_2,&local_res20,local_res8);
+  bVar1 = BG_PlayerASM_GetStateInfoByName(uVar2,stateName,&local_res20,local_res8);
   if (!bVar1) {
     pAVar3 = BG_PlayerASM_GetAnimsetByIndex(uVar2);
     if (3 < uVar2) {
@@ -729,12 +729,12 @@ BG_PlayerASM_HasAnimAlias(PlayerASM_Context *param_1,scr_string_t param_2,scr_st
                         );
     }
     SL_ConvertToString(pAVar3->constName);
-    SL_ConvertToString(param_2);
+    SL_ConvertToString(stateName);
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143c93170);
   }
   if (local_res20->numAnimAliases != 0) {
     do {
-      if (local_res20->animAliases[uVar4].name == param_3) {
+      if (local_res20->animAliases[uVar4].name == aliasName) {
         return local_res20->animAliases[uVar4].numAnims != 0;
       }
       uVar2 = (int)uVar4 + 1;
@@ -750,7 +750,7 @@ BG_PlayerASM_HasAnimAlias(PlayerASM_Context *param_1,scr_string_t param_2,scr_st
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-XAnim_s * __cdecl BG_PlayerASM_GetAnims(uint param_1)
+XAnim_s * __cdecl BG_PlayerASM_GetAnims(uint animsetIndex)
 
 {
   BgStatic *pBVar1;
@@ -764,7 +764,7 @@ XAnim_s * __cdecl BG_PlayerASM_GetAnims(uint param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp",
                        0x148,ASSERT_TYPE_ASSERT,"(bgameAnim)","%s");
   }
-  return *(XAnim_s **)(lVar2 + 0x4848 + (ulonglong)param_1 * 8);
+  return *(XAnim_s **)(lVar2 + 0x4848 + (ulonglong)animsetIndex * 8);
 }
 
 
@@ -795,13 +795,13 @@ int __cdecl BG_PlayerASM_GetAnimUser(void)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-uint __cdecl BG_PlayerASM_PackAnim(uint param_1,uint param_2,uint param_3)
+uint __cdecl BG_PlayerASM_PackAnim(uint animsetIndex,uint animState,uint animEntry)
 
 {
   uint uVar1;
   Animset *pAVar2;
   
-  if (3 < param_1) {
+  if (3 < animsetIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp",
                        0x161,ASSERT_TYPE_ASSERT,
@@ -809,7 +809,7 @@ uint __cdecl BG_PlayerASM_PackAnim(uint param_1,uint param_2,uint param_3)
                        "animsetIndex doesn\'t index MAX_PLAYERANIM_ANIMSET_COUNT\n\t%i not in [0, %i)"
                       );
   }
-  pAVar2 = BG_PlayerASM_GetAnimsetByIndex(param_1);
+  pAVar2 = BG_PlayerASM_GetAnimsetByIndex(animsetIndex);
   if (pAVar2 == (Animset *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp",
@@ -820,7 +820,7 @@ uint __cdecl BG_PlayerASM_PackAnim(uint param_1,uint param_2,uint param_3)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp",
                        0x165,ASSERT_TYPE_ASSERT,"(animset->mode == ASM_MODE_PLAYER)","%s");
   }
-  if (((pAVar2->u).m_PlayerAnimset)->numPackMapEntries <= param_2) {
+  if (((pAVar2->u).m_PlayerAnimset)->numPackMapEntries <= animState) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp",
                        0x166,ASSERT_TYPE_ASSERT,
@@ -829,14 +829,14 @@ uint __cdecl BG_PlayerASM_PackAnim(uint param_1,uint param_2,uint param_3)
                        "animState doesn\'t index animset->u.m_PlayerAnimset->numPackMapEntries\n\t%i not in [0, %i)"
                       );
   }
-  uVar1 = BG_PlayerASM_GetNumEntriesForStateIndex(param_1,param_2);
-  if ((uVar1 != 0) && (uVar1 <= param_3)) {
+  uVar1 = BG_PlayerASM_GetNumEntriesForStateIndex(animsetIndex,animState);
+  if ((uVar1 != 0) && (uVar1 <= animEntry)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp",
                        0x16a,ASSERT_TYPE_ASSERT,"(!numAnims || animEntry < numAnims)","%s");
   }
   if ((uint)((pAVar2->u).m_PlayerAnimset)->numUnpackMapEntries <=
-      ((pAVar2->u).m_PlayerAnimset)->packMap[param_2] + param_3) {
+      ((pAVar2->u).m_PlayerAnimset)->packMap[animState] + animEntry) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp",
                        0x16c,ASSERT_TYPE_ASSERT,
@@ -856,7 +856,7 @@ uint __cdecl BG_PlayerASM_PackAnim(uint param_1,uint param_2,uint param_3)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp",
                        0x16f,ASSERT_TYPE_ASSERT,"(animset->mode == ASM_MODE_PLAYER)","%s");
   }
-  return ((pAVar2->u).m_PlayerAnimset)->packMap[param_2] + 1 + param_3;
+  return ((pAVar2->u).m_PlayerAnimset)->packMap[animState] + 1 + animEntry;
 }
 
 
@@ -867,29 +867,31 @@ uint __cdecl BG_PlayerASM_PackAnim(uint param_1,uint param_2,uint param_3)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl BG_PlayerASM_UnpackAnim(uint param_1,uint param_2,uint *param_3,uint *param_4)
+void __cdecl
+BG_PlayerASM_UnpackAnim
+          (uint animsetIndex,uint packedAnimIndex,uint *outAnimState,uint *outAnimEntry)
 
 {
   ushort uVar1;
   Animset *pAVar2;
   uint uVar3;
   
-  if (param_3 == (uint *)0x0) {
+  if (outAnimState == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp",
                        0x176,ASSERT_TYPE_ASSERT,"(outAnimState)","%s");
   }
-  if (param_4 == (uint *)0x0) {
+  if (outAnimEntry == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp",
                        0x177,ASSERT_TYPE_ASSERT,"(outAnimEntry)","%s");
   }
-  if (param_2 == 0) {
+  if (packedAnimIndex == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp",
                        0x178,ASSERT_TYPE_ASSERT,"(packedAnimIndex != (0))","%s");
   }
-  if (0x3fff < param_2) {
+  if (0x3fff < packedAnimIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp",
                        0x179,ASSERT_TYPE_ASSERT,
@@ -897,7 +899,7 @@ void __cdecl BG_PlayerASM_UnpackAnim(uint param_1,uint param_2,uint *param_3,uin
                        "packedAnimIndex doesn\'t index MAX_PLAYERANIM_ENTRY_COUNT\n\t%i not in [0, %i)"
                       );
   }
-  pAVar2 = BG_PlayerASM_GetAnimsetByIndex(param_1);
+  pAVar2 = BG_PlayerASM_GetAnimsetByIndex(animsetIndex);
   if (pAVar2 == (Animset *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp",
@@ -908,7 +910,7 @@ void __cdecl BG_PlayerASM_UnpackAnim(uint param_1,uint param_2,uint *param_3,uin
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp",
                        0x17d,ASSERT_TYPE_ASSERT,"(animset->mode == ASM_MODE_PLAYER)","%s");
   }
-  uVar3 = param_2 - 1;
+  uVar3 = packedAnimIndex - 1;
   if (((pAVar2->u).m_PlayerAnimset)->numUnpackMapEntries <= uVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp",
@@ -932,8 +934,8 @@ void __cdecl BG_PlayerASM_UnpackAnim(uint param_1,uint param_2,uint *param_3,uin
                        0x185,ASSERT_TYPE_ASSERT,
                        "(anim >= animset->u.m_PlayerAnimset->packMap[animState])","%s");
   }
-  *param_4 = uVar3 - ((pAVar2->u).m_PlayerAnimset)->packMap[uVar1];
-  *param_3 = (uint)uVar1;
+  *outAnimEntry = uVar3 - ((pAVar2->u).m_PlayerAnimset)->packMap[uVar1];
+  *outAnimState = (uint)uVar1;
   return;
 }
 
@@ -956,42 +958,42 @@ void __cdecl BG_PlayerASM_UnpackAnim(uint param_1,uint param_2,uint *param_3,uin
 
 uint __cdecl
 BG_PlayerASM_UnpackAnimFromCi
-          (characterInfo_t *param_1,PlayerASM_AnimSlot param_2,uint *param_3,uint *param_4,
-          uint *param_5)
+          (characterInfo_t *ci,PlayerASM_AnimSlot slot,uint *outAnimsetIndex,uint *outAnimState,
+          uint *outAnimEntry)
 
 {
-  uint uVar1;
-  uint uVar2;
+  uint packedAnimIndex;
+  uint animsetIndex;
   
-  if (param_4 == (uint *)0x0) {
+  if (outAnimState == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp",
                        0x18e,ASSERT_TYPE_ASSERT,"(outAnimState)","%s");
   }
-  if (param_5 == (uint *)0x0) {
+  if (outAnimEntry == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp",
                        399,ASSERT_TYPE_ASSERT,"(outAnimEntry)","%s");
   }
-  if (param_1 == (characterInfo_t *)0x0) {
+  if (ci == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp",
                        400,ASSERT_TYPE_ASSERT,"(ci)","%s");
   }
-  if (SECONDARY < param_2) {
+  if (SECONDARY < slot) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp",
                        0x191,ASSERT_TYPE_ASSERT,
                        "(unsigned)( slot ) < (unsigned)( PlayerASM_AnimSlot::COUNT )",
                        "slot doesn\'t index PlayerASM_AnimSlot::COUNT\n\t%i not in [0, %i)");
   }
-  uVar1 = BG_PlayerASM_GetAnim(param_1,param_2);
-  uVar2 = BG_PlayerASM_GetAnimset(param_1);
-  *param_3 = uVar2;
-  if (uVar1 != 0) {
-    BG_PlayerASM_UnpackAnim(uVar2,uVar1,param_4,param_5);
+  packedAnimIndex = BG_PlayerASM_GetAnim(ci,slot);
+  animsetIndex = BG_PlayerASM_GetAnimset(ci);
+  *outAnimsetIndex = animsetIndex;
+  if (packedAnimIndex != 0) {
+    BG_PlayerASM_UnpackAnim(animsetIndex,packedAnimIndex,outAnimState,outAnimEntry);
   }
-  return uVar1;
+  return packedAnimIndex;
 }
 
 
@@ -1003,42 +1005,42 @@ BG_PlayerASM_UnpackAnimFromCi
 
 uint __cdecl
 BG_PlayerASM_UnpackAnimFromEntity
-          (entityState_t *param_1,PlayerASM_AnimSlot param_2,uint *param_3,uint *param_4,
-          uint *param_5)
+          (entityState_t *es,PlayerASM_AnimSlot slot,uint *outAnimsetIndex,uint *outAnimState,
+          uint *outAnimEntry)
 
 {
-  uint uVar1;
-  uint uVar2;
+  uint packedAnimIndex;
+  uint animsetIndex;
   
-  if (param_4 == (uint *)0x0) {
+  if (outAnimState == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp",
                        0x1a3,ASSERT_TYPE_ASSERT,"(outAnimState)","%s");
   }
-  if (param_5 == (uint *)0x0) {
+  if (outAnimEntry == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp",
                        0x1a4,ASSERT_TYPE_ASSERT,"(outAnimEntry)","%s");
   }
-  if (param_1 == (entityState_t *)0x0) {
+  if (es == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp",
                        0x1a5,ASSERT_TYPE_ASSERT,"(es)","%s");
   }
-  if (SECONDARY < param_2) {
+  if (SECONDARY < slot) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp",
                        0x1a6,ASSERT_TYPE_ASSERT,
                        "(unsigned)( slot ) < (unsigned)( PlayerASM_AnimSlot::COUNT )",
                        "slot doesn\'t index PlayerASM_AnimSlot::COUNT\n\t%i not in [0, %i)");
   }
-  uVar1 = BG_PlayerASM_GetAnim(param_1,param_2);
-  uVar2 = BG_PlayerASM_GetAnimset(param_1);
-  *param_3 = uVar2;
-  if (uVar1 != 0) {
-    BG_PlayerASM_UnpackAnim(uVar2,uVar1,param_4,param_5);
+  packedAnimIndex = BG_PlayerASM_GetAnim(es,slot);
+  animsetIndex = BG_PlayerASM_GetAnimset(es);
+  *outAnimsetIndex = animsetIndex;
+  if (packedAnimIndex != 0) {
+    BG_PlayerASM_UnpackAnim(animsetIndex,packedAnimIndex,outAnimState,outAnimEntry);
   }
-  return uVar1;
+  return packedAnimIndex;
 }
 
 
@@ -1052,47 +1054,47 @@ BG_PlayerASM_UnpackAnimFromEntity
 
 uint __cdecl
 BG_PlayerASM_UnpackAnimFromPs
-          (playerState_s *param_1,PlayerASM_AnimSlot param_2,uint *param_3,uint *param_4,
-          uint *param_5)
+          (playerState_s *ps,PlayerASM_AnimSlot slot,uint *outAnimSetIndex,uint *outAnimState,
+          uint *outAnimEntry)
 
 {
-  uint uVar1;
-  uint uVar2;
+  uint packedAnimIndex;
+  uint animsetIndex;
   
-  if (param_4 == (uint *)0x0) {
+  if (outAnimState == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp",
                        0x1b8,ASSERT_TYPE_ASSERT,"(outAnimState)","%s");
   }
-  if (param_5 == (uint *)0x0) {
+  if (outAnimEntry == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp",
                        0x1b9,ASSERT_TYPE_ASSERT,"(outAnimEntry)","%s");
   }
-  if (param_3 == (uint *)0x0) {
+  if (outAnimSetIndex == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp",
                        0x1ba,ASSERT_TYPE_ASSERT,"(outAnimSetIndex)","%s");
   }
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp",
                        0x1bb,ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if (SECONDARY < param_2) {
+  if (SECONDARY < slot) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp",
                        0x1bc,ASSERT_TYPE_ASSERT,
                        "(unsigned)( slot ) < (unsigned)( PlayerASM_AnimSlot::COUNT )",
                        "slot doesn\'t index PlayerASM_AnimSlot::COUNT\n\t%i not in [0, %i)");
   }
-  uVar1 = BG_PlayerASM_GetAnim(param_1,param_2);
-  uVar2 = BG_PlayerASM_GetAnimset(param_1);
-  *param_3 = uVar2;
-  if (uVar1 != 0) {
-    BG_PlayerASM_UnpackAnim(uVar2,uVar1,param_4,param_5);
+  packedAnimIndex = BG_PlayerASM_GetAnim(ps,slot);
+  animsetIndex = BG_PlayerASM_GetAnimset(ps);
+  *outAnimSetIndex = animsetIndex;
+  if (packedAnimIndex != 0) {
+    BG_PlayerASM_UnpackAnim(animsetIndex,packedAnimIndex,outAnimState,outAnimEntry);
   }
-  return uVar1;
+  return packedAnimIndex;
 }
 
 
@@ -1103,12 +1105,12 @@ BG_PlayerASM_UnpackAnimFromPs
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl BG_PlayerASM_VerifyAnim(uint param_1,uint param_2)
+void __cdecl BG_PlayerASM_VerifyAnim(uint animsetIndex,uint packedAnimIndex)
 
 {
   Animset *pAVar1;
   
-  if (3 < param_1) {
+  if (3 < animsetIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp",
                        0x1cf,ASSERT_TYPE_ASSERT,
@@ -1116,8 +1118,8 @@ void __cdecl BG_PlayerASM_VerifyAnim(uint param_1,uint param_2)
                        "animsetIndex doesn\'t index MAX_PLAYERANIM_ANIMSET_COUNT\n\t%i not in [0, %i)"
                       );
   }
-  if (param_2 != 0) {
-    pAVar1 = BG_PlayerASM_GetAnimsetByIndex(param_1);
+  if (packedAnimIndex != 0) {
+    pAVar1 = BG_PlayerASM_GetAnimsetByIndex(animsetIndex);
     if (pAVar1 == (Animset *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp",
@@ -1128,7 +1130,7 @@ void __cdecl BG_PlayerASM_VerifyAnim(uint param_1,uint param_2)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp",
                          0x1d8,ASSERT_TYPE_ASSERT,"(animset->mode == ASM_MODE_PLAYER)","%s");
     }
-    if ((uint)((pAVar1->u).m_PlayerAnimset)->numUnpackMapEntries <= param_2 - 1) {
+    if ((uint)((pAVar1->u).m_PlayerAnimset)->numUnpackMapEntries <= packedAnimIndex - 1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp",
                          0x1da,ASSERT_TYPE_ASSERT,
@@ -1145,7 +1147,7 @@ void __cdecl BG_PlayerASM_VerifyAnim(uint param_1,uint param_2)
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-uint __cdecl BG_PlayerASM_GetAnimset(entityState_t *param_1)
+uint __cdecl BG_PlayerASM_GetAnimset(entityState_t *es)
 
 {
   bool bVar1;
@@ -1158,12 +1160,12 @@ uint __cdecl BG_PlayerASM_GetAnimset(entityState_t *param_1)
                        "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::PLAYER_ANIMATION ))",
                        "%s");
   }
-  if (param_1 == (entityState_t *)0x0) {
+  if (es == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp",
                        0x1e2,ASSERT_TYPE_ASSERT,"(es)","%s");
   }
-  return (param_1->animInfo).field1_0x4.animData >> 1 & 3;
+  return (es->animInfo).field1_0x4.animData >> 1 & 3;
 }
 
 
@@ -1174,7 +1176,7 @@ uint __cdecl BG_PlayerASM_GetAnimset(entityState_t *param_1)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-uint __cdecl BG_PlayerASM_GetAnimset(playerState_s *param_1)
+uint __cdecl BG_PlayerASM_GetAnimset(playerState_s *ps)
 
 {
   uint uVar1;
@@ -1188,12 +1190,12 @@ uint __cdecl BG_PlayerASM_GetAnimset(playerState_s *param_1)
                        "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::PLAYER_ANIMATION ))",
                        "%s");
   }
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp",
                        0x1ec,ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  uVar1 = (param_1->animState).animSet;
+  uVar1 = (ps->animState).animSet;
   if (3 < uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp",
@@ -1221,7 +1223,7 @@ uint __cdecl BG_PlayerASM_GetAnimset(playerState_s *param_1)
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-uint __cdecl BG_PlayerASM_GetAnimset(characterInfo_t *param_1)
+uint __cdecl BG_PlayerASM_GetAnimset(characterInfo_t *ci)
 
 {
   uint uVar1;
@@ -1235,12 +1237,12 @@ uint __cdecl BG_PlayerASM_GetAnimset(characterInfo_t *param_1)
                        "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::PLAYER_ANIMATION ))",
                        "%s");
   }
-  if (param_1 == (characterInfo_t *)0x0) {
+  if (ci == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp",
                        0x1f6,ASSERT_TYPE_ASSERT,"(ci)","%s");
   }
-  uVar1 = (param_1->field173_0x39bc).playerASMAnim.animSet;
+  uVar1 = (ci->field173_0x39bc).playerASMAnim.animSet;
   if (3 < uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp",
@@ -1259,12 +1261,12 @@ uint __cdecl BG_PlayerASM_GetAnimset(characterInfo_t *param_1)
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-uint __cdecl BG_PlayerASM_GetAnim(entityState_t *param_1,PlayerASM_AnimSlot param_2)
+uint __cdecl BG_PlayerASM_GetAnim(entityState_t *es,PlayerASM_AnimSlot slot)
 
 {
   uint uVar1;
   bool bVar2;
-  uint uVar3;
+  uint packedAnimIndex;
   
   bVar2 = Com_GameMode_SupportsFeature(PLAYER_ANIMATION);
   if (!bVar2) {
@@ -1274,28 +1276,28 @@ uint __cdecl BG_PlayerASM_GetAnim(entityState_t *param_1,PlayerASM_AnimSlot para
                        "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::PLAYER_ANIMATION ))",
                        "%s");
   }
-  if (param_1 == (entityState_t *)0x0) {
+  if (es == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp",
                        0x200,ASSERT_TYPE_ASSERT,"(es)","%s");
   }
-  if (SECONDARY < param_2) {
+  if (SECONDARY < slot) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp",
                        0x201,ASSERT_TYPE_ASSERT,
                        "(unsigned)( slot ) < (unsigned)( PlayerASM_AnimSlot::COUNT )",
                        "slot doesn\'t index PlayerASM_AnimSlot::COUNT\n\t%i not in [0, %i)");
   }
-  uVar1 = (param_1->animInfo).field1_0x4.animData;
-  if (param_2 == PRIMARY) {
-    uVar3 = *(ushort *)((longlong)&(param_1->animInfo).field1_0x4 + 2) & 0x2000 |
-            uVar1 >> 3 & 0x1fff;
+  uVar1 = (es->animInfo).field1_0x4.animData;
+  if (slot == PRIMARY) {
+    packedAnimIndex =
+         *(ushort *)((longlong)&(es->animInfo).field1_0x4 + 2) & 0x2000 | uVar1 >> 3 & 0x1fff;
   }
   else {
-    uVar3 = (uVar1 >> 1 & 0x20000000 | uVar1 & 0x1fff0000) >> 0x10;
+    packedAnimIndex = (uVar1 >> 1 & 0x20000000 | uVar1 & 0x1fff0000) >> 0x10;
   }
-  BG_PlayerASM_VerifyAnim(uVar1 >> 1 & 3,uVar3);
-  return uVar3;
+  BG_PlayerASM_VerifyAnim(uVar1 >> 1 & 3,packedAnimIndex);
+  return packedAnimIndex;
 }
 
 
@@ -1307,52 +1309,52 @@ uint __cdecl BG_PlayerASM_GetAnim(entityState_t *param_1,PlayerASM_AnimSlot para
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-uint __cdecl BG_PlayerASM_GetAnim(playerState_s *param_1,PlayerASM_AnimSlot param_2)
+uint __cdecl BG_PlayerASM_GetAnim(playerState_s *ps,PlayerASM_AnimSlot slot)
 
 {
-  uint uVar1;
-  bool bVar2;
-  int iVar3;
-  char *pcVar4;
+  uint packedAnimIndex;
+  bool bVar1;
+  int line;
+  char *expr;
   
-  bVar2 = Com_GameMode_SupportsFeature(PLAYER_ANIMATION);
-  if (!bVar2) {
+  bVar1 = Com_GameMode_SupportsFeature(PLAYER_ANIMATION);
+  if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp",
                        0x210,ASSERT_TYPE_ASSERT,
                        "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::PLAYER_ANIMATION ))",
                        "%s");
   }
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp",
                        0x211,ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if (SECONDARY < param_2) {
+  if (SECONDARY < slot) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp",
                        0x212,ASSERT_TYPE_ASSERT,
                        "(unsigned)( slot ) < (unsigned)( PlayerASM_AnimSlot::COUNT )",
                        "slot doesn\'t index PlayerASM_AnimSlot::COUNT\n\t%i not in [0, %i)");
   }
-  uVar1 = (param_1->animState).slot[param_2].packedAnim;
-  if (param_2 == PRIMARY) {
-    if (uVar1 < 0x4000) {
+  packedAnimIndex = (ps->animState).slot[slot].packedAnim;
+  if (slot == PRIMARY) {
+    if (packedAnimIndex < 0x4000) {
 LAB_140249604:
-      BG_PlayerASM_VerifyAnim((param_1->animState).animSet,uVar1);
-      return uVar1;
+      BG_PlayerASM_VerifyAnim((ps->animState).animSet,packedAnimIndex);
+      return packedAnimIndex;
     }
-    iVar3 = 0x216;
-    pcVar4 = "(slot != PlayerASM_AnimSlot::PRIMARY || anim < (1 << 14))";
+    line = 0x216;
+    expr = "(slot != PlayerASM_AnimSlot::PRIMARY || anim < (1 << 14))";
   }
   else {
-    if ((param_2 != SECONDARY) || (uVar1 < 0x4000)) goto LAB_140249604;
-    iVar3 = 0x217;
-    pcVar4 = "(slot != PlayerASM_AnimSlot::SECONDARY || anim < (1 << 14))";
+    if ((slot != SECONDARY) || (packedAnimIndex < 0x4000)) goto LAB_140249604;
+    line = 0x217;
+    expr = "(slot != PlayerASM_AnimSlot::SECONDARY || anim < (1 << 14))";
   }
                     /* WARNING: Subroutine does not return */
-  CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp",
-                     iVar3,ASSERT_TYPE_ASSERT,pcVar4,"%s");
+  CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp",line
+                     ,ASSERT_TYPE_ASSERT,expr,"%s");
 }
 
 
@@ -1372,52 +1374,52 @@ LAB_140249604:
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-uint __cdecl BG_PlayerASM_GetAnim(characterInfo_t *param_1,PlayerASM_AnimSlot param_2)
+uint __cdecl BG_PlayerASM_GetAnim(characterInfo_t *ci,PlayerASM_AnimSlot slot)
 
 {
-  uint uVar1;
-  bool bVar2;
-  int iVar3;
-  char *pcVar4;
+  uint packedAnimIndex;
+  bool bVar1;
+  int line;
+  char *expr;
   
-  bVar2 = Com_GameMode_SupportsFeature(PLAYER_ANIMATION);
-  if (!bVar2) {
+  bVar1 = Com_GameMode_SupportsFeature(PLAYER_ANIMATION);
+  if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp",
                        0x224,ASSERT_TYPE_ASSERT,
                        "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::PLAYER_ANIMATION ))",
                        "%s");
   }
-  if (param_1 == (characterInfo_t *)0x0) {
+  if (ci == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp",
                        0x225,ASSERT_TYPE_ASSERT,"(ci)","%s");
   }
-  if (SECONDARY < param_2) {
+  if (SECONDARY < slot) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp",
                        0x226,ASSERT_TYPE_ASSERT,
                        "(unsigned)( slot ) < (unsigned)( PlayerASM_AnimSlot::COUNT )",
                        "slot doesn\'t index PlayerASM_AnimSlot::COUNT\n\t%i not in [0, %i)");
   }
-  uVar1 = *(uint *)((longlong)(&param_1->corpseReferenceInfo + 1) + (ulonglong)param_2 * 4 + 0xc);
-  if (param_2 == PRIMARY) {
-    if (uVar1 < 0x4000) {
+  packedAnimIndex = *(uint *)((longlong)(&ci->corpseReferenceInfo + 1) + (ulonglong)slot * 4 + 0xc);
+  if (slot == PRIMARY) {
+    if (packedAnimIndex < 0x4000) {
 LAB_1402492b4:
-      BG_PlayerASM_VerifyAnim((param_1->field173_0x39bc).playerASMAnim.animSet,uVar1);
-      return uVar1;
+      BG_PlayerASM_VerifyAnim((ci->field173_0x39bc).playerASMAnim.animSet,packedAnimIndex);
+      return packedAnimIndex;
     }
-    iVar3 = 0x22a;
-    pcVar4 = "(slot != PlayerASM_AnimSlot::PRIMARY || anim < (1 << 14))";
+    line = 0x22a;
+    expr = "(slot != PlayerASM_AnimSlot::PRIMARY || anim < (1 << 14))";
   }
   else {
-    if ((param_2 != SECONDARY) || (uVar1 < 0x4000)) goto LAB_1402492b4;
-    iVar3 = 0x22b;
-    pcVar4 = "(slot != PlayerASM_AnimSlot::SECONDARY || anim < (1 << 14))";
+    if ((slot != SECONDARY) || (packedAnimIndex < 0x4000)) goto LAB_1402492b4;
+    line = 0x22b;
+    expr = "(slot != PlayerASM_AnimSlot::SECONDARY || anim < (1 << 14))";
   }
                     /* WARNING: Subroutine does not return */
-  CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp",
-                     iVar3,ASSERT_TYPE_ASSERT,pcVar4,"%s");
+  CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp",line
+                     ,ASSERT_TYPE_ASSERT,expr,"%s");
 }
 
 
@@ -1441,27 +1443,26 @@ LAB_1402492b4:
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 /* WARNING: Enum "PlayerASM_AnimSlot": Some values do not have unique names */
 
-void __cdecl
-BG_PlayerASM_CopyAnimDataToCharacterInfo(playerState_s *param_1,characterInfo_t *param_2)
+void __cdecl BG_PlayerASM_CopyAnimDataToCharacterInfo(playerState_s *fromPs,characterInfo_t *ci)
 
 {
   bool bVar1;
   uint uVar2;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (fromPs == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp",
                        0x237,ASSERT_TYPE_ASSERT,"(fromPs)","%s");
   }
-  if (param_2 == (characterInfo_t *)0x0) {
+  if (ci == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp",
                        0x238,ASSERT_TYPE_ASSERT,"(ci)","%s");
   }
-  uVar2 = BG_PlayerASM_GetAnimset(param_1);
-  (param_2->field173_0x39bc).playerASMAnim.animSet = uVar2;
-  uVar2 = BG_PlayerASM_GetAnim(param_1,PRIMARY);
-  (param_2->field173_0x39bc).playerAnim.legsAnim = uVar2;
+  uVar2 = BG_PlayerASM_GetAnimset(fromPs);
+  (ci->field173_0x39bc).playerASMAnim.animSet = uVar2;
+  uVar2 = BG_PlayerASM_GetAnim(fromPs,PRIMARY);
+  (ci->field173_0x39bc).playerAnim.legsAnim = uVar2;
   bVar1 = Com_GameMode_SupportsFeature(PLAYER_ANIMATION);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
@@ -1470,20 +1471,20 @@ BG_PlayerASM_CopyAnimDataToCharacterInfo(playerState_s *param_1,characterInfo_t 
                        "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::PLAYER_ANIMATION ))",
                        "%s");
   }
-  if (param_1 == (playerState_s *)0x0) {
+  if (fromPs == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp",
                        0x211,ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  uVar2 = (param_1->animState).slot[1].packedAnim;
+  uVar2 = (fromPs->animState).slot[1].packedAnim;
   if (0x3fff < uVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp",
                        0x217,ASSERT_TYPE_ASSERT,
                        "(slot != PlayerASM_AnimSlot::SECONDARY || anim < (1 << 14))","%s");
   }
-  BG_PlayerASM_VerifyAnim((param_1->animState).animSet,uVar2);
-  (param_2->field173_0x39bc).playerAnim.torsoAnim = uVar2;
+  BG_PlayerASM_VerifyAnim((fromPs->animState).animSet,uVar2);
+  (ci->field173_0x39bc).playerAnim.torsoAnim = uVar2;
   return;
 }
 
@@ -1506,28 +1507,27 @@ BG_PlayerASM_CopyAnimDataToCharacterInfo(playerState_s *param_1,characterInfo_t 
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 /* WARNING: Enum "PlayerASM_AnimSlot": Some values do not have unique names */
 
-void __cdecl
-BG_PlayerASM_CopyAnimDataToCharacterInfo(entityState_t *param_1,characterInfo_t *param_2)
+void __cdecl BG_PlayerASM_CopyAnimDataToCharacterInfo(entityState_t *fromEs,characterInfo_t *ci)
 
 {
   bool bVar1;
   uint uVar2;
   uint uVar3;
   
-  if (param_1 == (entityState_t *)0x0) {
+  if (fromEs == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp",
                        0x244,ASSERT_TYPE_ASSERT,"(fromEs)","%s");
   }
-  if (param_2 == (characterInfo_t *)0x0) {
+  if (ci == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp",
                        0x245,ASSERT_TYPE_ASSERT,"(ci)","%s");
   }
-  uVar2 = BG_PlayerASM_GetAnimset(param_1);
-  (param_2->field173_0x39bc).playerASMAnim.animSet = uVar2;
-  uVar2 = BG_PlayerASM_GetAnim(param_1,PRIMARY);
-  (param_2->field173_0x39bc).playerAnim.legsAnim = uVar2;
+  uVar2 = BG_PlayerASM_GetAnimset(fromEs);
+  (ci->field173_0x39bc).playerASMAnim.animSet = uVar2;
+  uVar2 = BG_PlayerASM_GetAnim(fromEs,PRIMARY);
+  (ci->field173_0x39bc).playerAnim.legsAnim = uVar2;
   bVar1 = Com_GameMode_SupportsFeature(PLAYER_ANIMATION);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
@@ -1536,16 +1536,16 @@ BG_PlayerASM_CopyAnimDataToCharacterInfo(entityState_t *param_1,characterInfo_t 
                        "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::PLAYER_ANIMATION ))",
                        "%s");
   }
-  if (param_1 == (entityState_t *)0x0) {
+  if (fromEs == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp",
                        0x200,ASSERT_TYPE_ASSERT,"(es)","%s");
   }
-  uVar2 = (param_1->animInfo).field1_0x4.animData;
+  uVar2 = (fromEs->animInfo).field1_0x4.animData;
   uVar3 = uVar2 >> 1;
   uVar2 = (uVar3 & 0x20000000 | uVar2 & 0x1fff0000) >> 0x10;
   BG_PlayerASM_VerifyAnim(uVar3 & 3,uVar2);
-  (param_2->field173_0x39bc).playerAnim.torsoAnim = uVar2;
+  (ci->field173_0x39bc).playerAnim.torsoAnim = uVar2;
   return;
 }
 
@@ -1560,28 +1560,28 @@ BG_PlayerASM_CopyAnimDataToCharacterInfo(entityState_t *param_1,characterInfo_t 
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 /* WARNING: Enum "PlayerASM_AnimSlot": Some values do not have unique names */
 
-void __cdecl BG_PlayerASM_CopyAnimDataToEntity(playerState_s *param_1,entityState_t *param_2)
+void __cdecl BG_PlayerASM_CopyAnimDataToEntity(playerState_s *fromPs,entityState_t *es)
 
 {
   animInfo_t_u_4 *this;
   bool bVar1;
   uint uVar2;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (fromPs == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp",
                        0x251,ASSERT_TYPE_ASSERT,"(fromPs)","%s");
   }
-  if (param_2 == (entityState_t *)0x0) {
+  if (es == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp",
                        0x252,ASSERT_TYPE_ASSERT,"(es)","%s");
   }
-  uVar2 = BG_PlayerASM_GetAnimset(param_1);
-  this = &(param_2->animInfo).field1_0x4;
+  uVar2 = BG_PlayerASM_GetAnimset(fromPs);
+  this = &(es->animInfo).field1_0x4;
   this->animData = this->animData & 0xfffffff9;
   this->animData = this->animData | (uVar2 & 3) * 2;
-  uVar2 = BG_PlayerASM_GetAnim(param_1,PRIMARY);
+  uVar2 = BG_PlayerASM_GetAnim(fromPs,PRIMARY);
   playerAnim_t::SetPrimaryAnim(&this->playerAnim,uVar2);
   bVar1 = Com_GameMode_SupportsFeature(PLAYER_ANIMATION);
   if (!bVar1) {
@@ -1591,19 +1591,19 @@ void __cdecl BG_PlayerASM_CopyAnimDataToEntity(playerState_s *param_1,entityStat
                        "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::PLAYER_ANIMATION ))",
                        "%s");
   }
-  if (param_1 == (playerState_s *)0x0) {
+  if (fromPs == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp",
                        0x211,ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  uVar2 = (param_1->animState).slot[1].packedAnim;
+  uVar2 = (fromPs->animState).slot[1].packedAnim;
   if (0x3fff < uVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp",
                        0x217,ASSERT_TYPE_ASSERT,
                        "(slot != PlayerASM_AnimSlot::SECONDARY || anim < (1 << 14))","%s");
   }
-  BG_PlayerASM_VerifyAnim((param_1->animState).animSet,uVar2);
+  BG_PlayerASM_VerifyAnim((fromPs->animState).animSet,uVar2);
   playerAnim_t::SetSecondaryAnim(&this->playerAnim,uVar2);
   return;
 }
@@ -1614,70 +1614,71 @@ void __cdecl BG_PlayerASM_CopyAnimDataToEntity(playerState_s *param_1,entityStat
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-XAnimParts * __cdecl BG_PlayerASM_GetXAnimParts(XAnim_s *param_1,uint param_2,uint *param_3)
+XAnimParts * __cdecl
+BG_PlayerASM_GetXAnimParts(XAnim_s *anims,uint animIndex,uint *outAnimPartsIndex)
 
 {
   int iVar1;
-  uint uVar2;
-  XAnimParts *pXVar3;
+  uint animIndex_00;
+  XAnimParts *pXVar2;
   
-  if (param_1->size <= param_2) {
+  if (anims->size <= animIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp",
                        0x25d,ASSERT_TYPE_ASSERT,
                        "(unsigned)( animIndex ) < (unsigned)( anims->size )",
                        "animIndex doesn\'t index anims->size\n\t%i not in [0, %i)");
   }
-  iVar1 = XAnimIsLeafNode(param_1,param_2);
+  iVar1 = XAnimIsLeafNode(anims,animIndex);
   if (iVar1 == 0) {
-    iVar1 = XAnimGetNumChildren(param_1,param_2);
+    iVar1 = XAnimGetNumChildren(anims,animIndex);
     if (0 < iVar1) {
-      uVar2 = XAnimGetChildAt(param_1,param_2,0);
-      iVar1 = XAnimIsLeafNode(param_1,uVar2);
+      animIndex_00 = XAnimGetChildAt(anims,animIndex,0);
+      iVar1 = XAnimIsLeafNode(anims,animIndex_00);
       if (iVar1 != 0) {
-        pXVar3 = XAnimGetParts(param_1,uVar2);
-        if (param_3 == (uint *)0x0) {
-          return pXVar3;
+        pXVar2 = XAnimGetParts(anims,animIndex_00);
+        if (outAnimPartsIndex == (uint *)0x0) {
+          return pXVar2;
         }
-        *param_3 = uVar2;
-        return pXVar3;
+        *outAnimPartsIndex = animIndex_00;
+        return pXVar2;
       }
     }
-    pXVar3 = (XAnimParts *)0x0;
+    pXVar2 = (XAnimParts *)0x0;
   }
   else {
-    pXVar3 = XAnimGetParts(param_1,param_2);
-    if (pXVar3 == (XAnimParts *)0x0) {
+    pXVar2 = XAnimGetParts(anims,animIndex);
+    if (pXVar2 == (XAnimParts *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp",
                          0x265,ASSERT_TYPE_ASSERT,"(parts)","%s");
     }
-    if (param_3 != (uint *)0x0) {
-      *param_3 = param_2;
-      return pXVar3;
+    if (outAnimPartsIndex != (uint *)0x0) {
+      *outAnimPartsIndex = animIndex;
+      return pXVar2;
     }
   }
-  return pXVar3;
+  return pXVar2;
 }
 
 
 // 14024A900  BG_PlayerASM_GetXAnimLength  (bgame/asm/bg_player_asm_util.cpp:640)
 
-uint __cdecl BG_PlayerASM_GetXAnimLength(XAnimParts *param_1,float param_2)
+uint __cdecl BG_PlayerASM_GetXAnimLength(XAnimParts *parts,float rate)
 
 {
   uint uVar1;
   
-  if (param_1 == (XAnimParts *)0x0) {
+  if (parts == (XAnimParts *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp",
                        0x281,ASSERT_TYPE_ASSERT,"(parts)","%s");
   }
-  uVar1 = XAnimGetLengthFromPartsMsec(param_1);
+  uVar1 = XAnimGetLengthFromPartsMsec(parts);
   if (uVar1 < 0x32) {
     uVar1 = 0x32;
   }
-  return (int)(longlong)((float)uVar1 / param_2) * 10;
+  return (int)(longlong)((float)uVar1 / rate) * 10;
 }
 
 
@@ -1691,28 +1692,28 @@ uint __cdecl BG_PlayerASM_GetXAnimLength(XAnimParts *param_1,float param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-uint __cdecl BG_PlayerASM_GetAnimLength(playerState_s *param_1,PlayerASM_AnimSlot param_2)
+uint __cdecl BG_PlayerASM_GetAnimLength(playerState_s *ps,PlayerASM_AnimSlot slot)
 
 {
   uint uVar1;
-  uint uVar2;
-  XAnim_s *pXVar3;
-  XAnimParts *pXVar4;
+  uint animsetIndex;
+  XAnim_s *anims;
+  XAnimParts *pXVar2;
   uint local_res18 [4];
   
-  uVar1 = BG_PlayerASM_GetXAnimIndex(param_1,param_2);
+  uVar1 = BG_PlayerASM_GetXAnimIndex(ps,slot);
   if (uVar1 != 0) {
     local_res18[0] = uVar1;
-    uVar2 = BG_PlayerASM_GetAnimset(param_1);
-    pXVar3 = BG_PlayerASM_GetAnims(uVar2);
-    if (pXVar3 == (XAnim_s *)0x0) {
+    animsetIndex = BG_PlayerASM_GetAnimset(ps);
+    anims = BG_PlayerASM_GetAnims(animsetIndex);
+    if (anims == (XAnim_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp",
                          0x29d,ASSERT_TYPE_ASSERT,"(anims)","%s");
     }
-    pXVar4 = BG_PlayerASM_GetXAnimParts(pXVar3,uVar1,local_res18);
-    if (pXVar4 != (XAnimParts *)0x0) {
-      uVar1 = XAnimGetLengthMsec(pXVar3,local_res18[0]);
+    pXVar2 = BG_PlayerASM_GetXAnimParts(anims,uVar1,local_res18);
+    if (pXVar2 != (XAnimParts *)0x0) {
+      uVar1 = XAnimGetLengthMsec(anims,local_res18[0]);
       return uVar1;
     }
   }
@@ -1727,8 +1728,8 @@ uint __cdecl BG_PlayerASM_GetAnimLength(playerState_s *param_1,PlayerASM_AnimSlo
 
 bool __cdecl
 BG_PlayerASM_IsSyncAnim
-          (XAnim_s *param_1,uint param_2,XAnim_s *param_3,uint param_4,XAnimSyncGroupID *param_5,
-          XAnim_s **param_6,uint *param_7)
+          (XAnim_s *baseAnims,uint graftIndex,XAnim_s *subtreeAnims,uint animIndex,
+          XAnimSyncGroupID *outSyncGroupID,XAnim_s **outSyncRootAnims,uint *outSyncRoot)
 
 {
   XAnimSyncGroupID XVar1;
@@ -1736,76 +1737,76 @@ BG_PlayerASM_IsSyncAnim
   bool bVar3;
   int iVar4;
   ulonglong uVar5;
-  XAnim_s *pXVar6;
-  ulonglong uVar7;
+  XAnim_s *anims;
+  ulonglong uVar6;
   
-  uVar5 = (ulonglong)param_4;
-  uVar7 = (ulonglong)param_2;
-  if (param_1 == (XAnim_s *)0x0) {
+  uVar5 = (ulonglong)animIndex;
+  uVar6 = (ulonglong)graftIndex;
+  if (baseAnims == (XAnim_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp",
                        0x2a9,ASSERT_TYPE_ASSERT,"(baseAnims)","%s");
   }
-  if ((param_2 != 0) && (param_1->size < param_2)) {
+  if ((graftIndex != 0) && (baseAnims->size < graftIndex)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp",
                        0x2aa,ASSERT_TYPE_ASSERT,"(graftIndex == 0 || graftIndex <= baseAnims->size)"
                        ,"%s");
   }
-  if ((param_3 != (XAnim_s *)0x0) && (param_3->size < param_4)) {
+  if ((subtreeAnims != (XAnim_s *)0x0) && (subtreeAnims->size < animIndex)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp",
                        0x2ab,ASSERT_TYPE_ASSERT,"(!subtreeAnims || animIndex <= subtreeAnims->size)"
                        ,"%s");
   }
-  if (param_5 == (XAnimSyncGroupID *)0x0) {
+  if (outSyncGroupID == (XAnimSyncGroupID *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp",
                        0x2ac,ASSERT_TYPE_ASSERT,"(outSyncGroupID)","%s");
   }
-  if (param_6 == (XAnim_s **)0x0) {
+  if (outSyncRootAnims == (XAnim_s **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp",
                        0x2ad,ASSERT_TYPE_ASSERT,"(outSyncRootAnims)","%s");
   }
-  if (param_7 == (uint *)0x0) {
+  if (outSyncRoot == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp",
                        0x2ae,ASSERT_TYPE_ASSERT,"(outSyncRoot)","%s");
   }
-  *param_5 = COUNT;
-  *param_6 = (XAnim_s *)0x0;
-  *param_7 = 0;
-  pXVar6 = param_1;
-  if (param_3 != (XAnim_s *)0x0) {
-    pXVar6 = param_3;
+  *outSyncGroupID = COUNT;
+  *outSyncRootAnims = (XAnim_s *)0x0;
+  *outSyncRoot = 0;
+  anims = baseAnims;
+  if (subtreeAnims != (XAnim_s *)0x0) {
+    anims = subtreeAnims;
   }
-  iVar4 = XAnimIsLeafNode(pXVar6,param_4);
-  if ((iVar4 != 0) && (param_4 != 0)) {
-    uVar5 = (ulonglong)pXVar6->entries[uVar5].parent;
+  iVar4 = XAnimIsLeafNode(anims,animIndex);
+  if ((iVar4 != 0) && (animIndex != 0)) {
+    uVar5 = (ulonglong)anims->entries[uVar5].parent;
   }
-  if ((*(byte *)&pXVar6->entries[uVar5].field5_0x8 & 3) == 0) {
-    if (param_3 != (XAnim_s *)0x0) {
-      iVar4 = XAnimIsLeafNode(param_1,param_2);
+  if ((*(byte *)&anims->entries[uVar5].field5_0x8 & 3) == 0) {
+    if (subtreeAnims != (XAnim_s *)0x0) {
+      iVar4 = XAnimIsLeafNode(baseAnims,graftIndex);
       if (iVar4 != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp"
                            ,0x2db,ASSERT_TYPE_ASSERT,"(!XAnimIsLeafNode( baseAnims, graftIndex ))",
                            "%s");
       }
-      if ((*(byte *)&param_1->entries[uVar7].field5_0x8 & 3) != 0) {
-        XVar1 = param_1->entries[uVar7].field5_0x8.animParent.syncGroup;
-        *param_5 = XVar1;
-        if ((XVar1 == COUNT) && (param_2 != 0)) {
-          while ((*(byte *)&param_1->entries[uVar7].field5_0x8 & 4) == 0) {
-            uVar2 = param_1->entries[uVar7].parent;
-            uVar7 = (ulonglong)uVar2;
+      if ((*(byte *)&baseAnims->entries[uVar6].field5_0x8 & 3) != 0) {
+        XVar1 = baseAnims->entries[uVar6].field5_0x8.animParent.syncGroup;
+        *outSyncGroupID = XVar1;
+        if ((XVar1 == COUNT) && (graftIndex != 0)) {
+          while ((*(byte *)&baseAnims->entries[uVar6].field5_0x8 & 4) == 0) {
+            uVar2 = baseAnims->entries[uVar6].parent;
+            uVar6 = (ulonglong)uVar2;
             if (uVar2 == 0) {
               return true;
             }
           }
-          *param_6 = param_1;
-          *param_7 = (uint)uVar7;
+          *outSyncRootAnims = baseAnims;
+          *outSyncRoot = (uint)uVar6;
         }
         goto LAB_14024b842;
       }
@@ -1813,16 +1814,16 @@ BG_PlayerASM_IsSyncAnim
     bVar3 = false;
   }
   else {
-    XVar1 = pXVar6->entries[uVar5].field5_0x8.animParent.syncGroup;
-    *param_5 = XVar1;
+    XVar1 = anims->entries[uVar5].field5_0x8.animParent.syncGroup;
+    *outSyncGroupID = XVar1;
     if ((XVar1 == COUNT) && ((int)uVar5 != 0)) {
       do {
-        if ((*(byte *)&pXVar6->entries[uVar5].field5_0x8 & 4) != 0) {
-          *param_6 = pXVar6;
-          *param_7 = (uint)uVar5;
+        if ((*(byte *)&anims->entries[uVar5].field5_0x8 & 4) != 0) {
+          *outSyncRootAnims = anims;
+          *outSyncRoot = (uint)uVar5;
           return true;
         }
-        uVar2 = pXVar6->entries[uVar5].parent;
+        uVar2 = anims->entries[uVar5].parent;
         uVar5 = (ulonglong)uVar2;
       } while (uVar2 != 0);
       return true;
@@ -1841,34 +1842,34 @@ LAB_14024b842:
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-int __cdecl BG_PlayerASM_DoesAliasHaveAnyFlags(uint param_1,uint param_2,ulong64 param_3)
+int __cdecl BG_PlayerASM_DoesAliasHaveAnyFlags(uint packedAnimIndex,uint animsetIndex,ulong64 flags)
 
 {
   int iVar1;
-  Animset *pAVar2;
+  Animset *animset;
   uint local_res8 [2];
   uint local_res20 [2];
   AnimsetAlias *local_28;
   AnimsetAnim *local_20;
   
-  if (param_1 != 0) {
-    BG_PlayerASM_UnpackAnim(param_2,param_1,local_res8,local_res20);
-    pAVar2 = BG_PlayerASM_GetAnimsetByIndex(param_2);
-    if (pAVar2 == (Animset *)0x0) {
+  if (packedAnimIndex != 0) {
+    BG_PlayerASM_UnpackAnim(animsetIndex,packedAnimIndex,local_res8,local_res20);
+    animset = BG_PlayerASM_GetAnimsetByIndex(animsetIndex);
+    if (animset == (Animset *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp",
                          0x305,ASSERT_TYPE_ASSERT,"(pAnimset)","%s");
     }
-    iVar1 = BG_Animset_GetNumEntriesForStateIndex(pAVar2,local_res8[0]);
+    iVar1 = BG_Animset_GetNumEntriesForStateIndex(animset,local_res8[0]);
     if (iVar1 != 0) {
       BG_Animset_GetAliasAndAnimFromStateIndexAndEntry
-                (pAVar2,local_res8[0],local_res20[0],&local_28,&local_20);
+                (animset,local_res8[0],local_res20[0],&local_28,&local_20);
       if (local_28 == (AnimsetAlias *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp"
                            ,0x30c,ASSERT_TYPE_ASSERT,"(pAlias)","%s");
       }
-      return (int)((((local_28->u).m_PlayerAnimsetAlias)->flags & param_3) != 0);
+      return (int)((((local_28->u).m_PlayerAnimsetAlias)->flags & flags) != 0);
     }
   }
   return 0;
@@ -1882,34 +1883,35 @@ int __cdecl BG_PlayerASM_DoesAliasHaveAnyFlags(uint param_1,uint param_2,ulong64
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-int __cdecl BG_PlayerASM_DoesAliasHaveAnyMoveTypes(uint param_1,uint param_2,uint *param_3)
+int __cdecl
+BG_PlayerASM_DoesAliasHaveAnyMoveTypes(uint packedAnimIndex,uint animsetIndex,uint *moveTypes)
 
 {
   int iVar1;
-  Animset *pAVar2;
+  Animset *pAnimset;
   uint local_res8 [2];
   uint local_res20 [2];
   AnimsetAlias *local_18;
   AnimsetAnim *local_10;
   
-  if (param_1 != 0) {
-    BG_PlayerASM_UnpackAnim(param_2,param_1,local_res8,local_res20);
-    iVar1 = BG_PlayerASM_GetNumEntriesForStateIndex(param_2,local_res8[0]);
+  if (packedAnimIndex != 0) {
+    BG_PlayerASM_UnpackAnim(animsetIndex,packedAnimIndex,local_res8,local_res20);
+    iVar1 = BG_PlayerASM_GetNumEntriesForStateIndex(animsetIndex,local_res8[0]);
     if (iVar1 != 0) {
-      pAVar2 = BG_PlayerASM_GetAnimsetByIndex(param_2);
-      if (pAVar2 == (Animset *)0x0) {
+      pAnimset = BG_PlayerASM_GetAnimsetByIndex(animsetIndex);
+      if (pAnimset == (Animset *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp"
                            ,0x321,ASSERT_TYPE_ASSERT,"(pAnimset)","%s");
       }
       BG_Animset_GetAliasAndAnimFromStateIndexAndEntry
-                (pAVar2,local_res8[0],local_res20[0],&local_18,&local_10);
+                (pAnimset,local_res8[0],local_res20[0],&local_18,&local_10);
       if (local_18 == (AnimsetAlias *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp"
                            ,0x326,ASSERT_TYPE_ASSERT,"(pAlias)","%s");
       }
-      iVar1 = BG_CheckAnyBits(((local_18->u).m_PlayerAnimsetAlias)->moveTypes,param_3);
+      iVar1 = BG_CheckAnyBits(((local_18->u).m_PlayerAnimsetAlias)->moveTypes,moveTypes);
       return iVar1;
     }
   }
@@ -1919,180 +1921,180 @@ int __cdecl BG_PlayerASM_DoesAliasHaveAnyMoveTypes(uint param_1,uint param_2,uin
 
 // 14024B410  BG_PlayerASM_IsReloadAlias  (bgame/asm/bg_player_asm_util.cpp:817)
 
-int __cdecl BG_PlayerASM_IsReloadAlias(uint param_1,uint param_2)
+int __cdecl BG_PlayerASM_IsReloadAlias(uint packedAnimIndex,uint animSet)
 
 {
   int iVar1;
   
-  iVar1 = BG_PlayerASM_DoesAliasHaveAnyFlags(param_1,param_2,0x10);
+  iVar1 = BG_PlayerASM_DoesAliasHaveAnyFlags(packedAnimIndex,animSet,0x10);
   return iVar1;
 }
 
 
 // 14024B030  BG_PlayerASM_IsFiringAlias  (bgame/asm/bg_player_asm_util.cpp:823)
 
-int __cdecl BG_PlayerASM_IsFiringAlias(uint param_1,uint param_2)
+int __cdecl BG_PlayerASM_IsFiringAlias(uint packedAnimIndex,uint animSet)
 
 {
   int iVar1;
   
-  iVar1 = BG_PlayerASM_DoesAliasHaveAnyFlags(param_1,param_2,8);
+  iVar1 = BG_PlayerASM_DoesAliasHaveAnyFlags(packedAnimIndex,animSet,8);
   return iVar1;
 }
 
 
 // 14024B940  BG_PlayerASM_IsTransitionalAlias  (bgame/asm/bg_player_asm_util.cpp:829)
 
-int __cdecl BG_PlayerASM_IsTransitionalAlias(uint param_1,uint param_2)
+int __cdecl BG_PlayerASM_IsTransitionalAlias(uint packedAnimIndex,uint animSet)
 
 {
   int iVar1;
   
-  iVar1 = BG_PlayerASM_DoesAliasHaveAnyFlags(param_1,param_2,0x40000);
+  iVar1 = BG_PlayerASM_DoesAliasHaveAnyFlags(packedAnimIndex,animSet,0x40000);
   return iVar1;
 }
 
 
 // 14024B280  BG_PlayerASM_IsNoPitchAimingAlias  (bgame/asm/bg_player_asm_util.cpp:835)
 
-int __cdecl BG_PlayerASM_IsNoPitchAimingAlias(uint param_1,uint param_2)
+int __cdecl BG_PlayerASM_IsNoPitchAimingAlias(uint packedAnimIndex,uint animSet)
 
 {
   int iVar1;
   
-  iVar1 = BG_PlayerASM_DoesAliasHaveAnyFlags(param_1,param_2,0x10000);
+  iVar1 = BG_PlayerASM_DoesAliasHaveAnyFlags(packedAnimIndex,animSet,0x10000);
   return iVar1;
 }
 
 
 // 14024B250  BG_PlayerASM_IsNoAimingAlias  (bgame/asm/bg_player_asm_util.cpp:841)
 
-int __cdecl BG_PlayerASM_IsNoAimingAlias(uint param_1,uint param_2)
+int __cdecl BG_PlayerASM_IsNoAimingAlias(uint packedAnimIndex,uint animSet)
 
 {
   int iVar1;
   
-  iVar1 = BG_PlayerASM_DoesAliasHaveAnyFlags(param_1,param_2,0x800000000);
+  iVar1 = BG_PlayerASM_DoesAliasHaveAnyFlags(packedAnimIndex,animSet,0x800000000);
   return iVar1;
 }
 
 
 // 14024B560  BG_PlayerASM_IsStrafeAlias  (bgame/asm/bg_player_asm_util.cpp:847)
 
-int __cdecl BG_PlayerASM_IsStrafeAlias(uint param_1,uint param_2)
+int __cdecl BG_PlayerASM_IsStrafeAlias(uint packedAnimIndex,uint animSet)
 
 {
   int iVar1;
   
-  iVar1 = BG_PlayerASM_DoesAliasHaveAnyFlags(param_1,param_2,0x60);
+  iVar1 = BG_PlayerASM_DoesAliasHaveAnyFlags(packedAnimIndex,animSet,0x60);
   return iVar1;
 }
 
 
 // 14024B950  BG_PlayerASM_IsTurnAlias  (bgame/asm/bg_player_asm_util.cpp:853)
 
-int __cdecl BG_PlayerASM_IsTurnAlias(uint param_1,uint param_2)
+int __cdecl BG_PlayerASM_IsTurnAlias(uint packedAnimIndex,uint animSet)
 
 {
   int iVar1;
   
-  iVar1 = BG_PlayerASM_DoesAliasHaveAnyFlags(param_1,param_2,0x200000);
+  iVar1 = BG_PlayerASM_DoesAliasHaveAnyFlags(packedAnimIndex,animSet,0x200000);
   return iVar1;
 }
 
 
 // 14024B920  BG_PlayerASM_IsThrowAlias  (bgame/asm/bg_player_asm_util.cpp:859)
 
-int __cdecl BG_PlayerASM_IsThrowAlias(uint param_1,uint param_2)
+int __cdecl BG_PlayerASM_IsThrowAlias(uint packedAnimIndex,uint animSet)
 
 {
   int iVar1;
   
-  iVar1 = BG_PlayerASM_DoesAliasHaveAnyFlags(param_1,param_2,0x800);
+  iVar1 = BG_PlayerASM_DoesAliasHaveAnyFlags(packedAnimIndex,animSet,0x800);
   return iVar1;
 }
 
 
 // 14024B380  BG_PlayerASM_IsPrepareAlias  (bgame/asm/bg_player_asm_util.cpp:865)
 
-int __cdecl BG_PlayerASM_IsPrepareAlias(uint param_1,uint param_2)
+int __cdecl BG_PlayerASM_IsPrepareAlias(uint packedAnimIndex,uint animSet)
 
 {
   int iVar1;
   
-  iVar1 = BG_PlayerASM_DoesAliasHaveAnyFlags(param_1,param_2,0x1000);
+  iVar1 = BG_PlayerASM_DoesAliasHaveAnyFlags(packedAnimIndex,animSet,0x1000);
   return iVar1;
 }
 
 
 // 14024B930  BG_PlayerASM_IsThrowOrPrepareAlias  (bgame/asm/bg_player_asm_util.cpp:871)
 
-int __cdecl BG_PlayerASM_IsThrowOrPrepareAlias(uint param_1,uint param_2)
+int __cdecl BG_PlayerASM_IsThrowOrPrepareAlias(uint packedAnimIndex,uint animSet)
 
 {
   int iVar1;
   
-  iVar1 = BG_PlayerASM_DoesAliasHaveAnyFlags(param_1,param_2,0x1800);
+  iVar1 = BG_PlayerASM_DoesAliasHaveAnyFlags(packedAnimIndex,animSet,0x1800);
   return iVar1;
 }
 
 
 // 14024AFE0  BG_PlayerASM_IsDropWeaponAlias  (bgame/asm/bg_player_asm_util.cpp:877)
 
-int __cdecl BG_PlayerASM_IsDropWeaponAlias(uint param_1,uint param_2)
+int __cdecl BG_PlayerASM_IsDropWeaponAlias(uint packedAnimIndex,uint animSet)
 
 {
   int iVar1;
   
-  iVar1 = BG_PlayerASM_DoesAliasHaveAnyFlags(param_1,param_2,0x2000);
+  iVar1 = BG_PlayerASM_DoesAliasHaveAnyFlags(packedAnimIndex,animSet,0x2000);
   return iVar1;
 }
 
 
 // 14024B3F0  BG_PlayerASM_IsRaiseWeaponAlias  (bgame/asm/bg_player_asm_util.cpp:883)
 
-int __cdecl BG_PlayerASM_IsRaiseWeaponAlias(uint param_1,uint param_2)
+int __cdecl BG_PlayerASM_IsRaiseWeaponAlias(uint packedAnimIndex,uint animSet)
 
 {
   int iVar1;
   
-  iVar1 = BG_PlayerASM_DoesAliasHaveAnyFlags(param_1,param_2,0x10000000000);
+  iVar1 = BG_PlayerASM_DoesAliasHaveAnyFlags(packedAnimIndex,animSet,0x10000000000);
   return iVar1;
 }
 
 
 // 14024B040  BG_PlayerASM_IsGestureAlias  (bgame/asm/bg_player_asm_util.cpp:889)
 
-int __cdecl BG_PlayerASM_IsGestureAlias(uint param_1,uint param_2)
+int __cdecl BG_PlayerASM_IsGestureAlias(uint packedAnimIndex,uint animSet)
 
 {
   int iVar1;
   
-  iVar1 = BG_PlayerASM_DoesAliasHaveAnyFlags(param_1,param_2,0x4000000);
+  iVar1 = BG_PlayerASM_DoesAliasHaveAnyFlags(packedAnimIndex,animSet,0x4000000);
   return iVar1;
 }
 
 
 // 14024B050  BG_PlayerASM_IsKillstreakTriggerAlias  (bgame/asm/bg_player_asm_util.cpp:903)
 
-int __cdecl BG_PlayerASM_IsKillstreakTriggerAlias(uint param_1,uint param_2)
+int __cdecl BG_PlayerASM_IsKillstreakTriggerAlias(uint packedAnimIndex,uint animSet)
 
 {
   int iVar1;
   
-  iVar1 = BG_PlayerASM_DoesAliasHaveAnyFlags(param_1,param_2,0x4000);
+  iVar1 = BG_PlayerASM_DoesAliasHaveAnyFlags(packedAnimIndex,animSet,0x4000);
   return iVar1;
 }
 
 
 // 14024B450  BG_PlayerASM_IsSceneAlias  (bgame/asm/bg_player_asm_util.cpp:909)
 
-int __cdecl BG_PlayerASM_IsSceneAlias(uint param_1,uint param_2)
+int __cdecl BG_PlayerASM_IsSceneAlias(uint packedAnimIndex,uint animSet)
 
 {
   int iVar1;
   
-  iVar1 = BG_PlayerASM_DoesAliasHaveAnyFlags(param_1,param_2,0x20000000);
+  iVar1 = BG_PlayerASM_DoesAliasHaveAnyFlags(packedAnimIndex,animSet,0x20000000);
   return iVar1;
 }
 
@@ -2104,28 +2106,28 @@ int __cdecl BG_PlayerASM_IsSceneAlias(uint param_1,uint param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-PlayerFingerPoseSlot __cdecl BG_PlayerASM_GetFingerPoseSlot(uint param_1,uint param_2)
+PlayerFingerPoseSlot __cdecl BG_PlayerASM_GetFingerPoseSlot(uint packedAnimIndex,uint animsetIndex)
 
 {
   int iVar1;
-  Animset *pAVar2;
+  Animset *animset;
   uint local_res8 [4];
   uint local_res18 [2];
   AnimsetAlias *local_res20;
   AnimsetAnim *local_28 [2];
   
-  if (param_1 != 0) {
-    BG_PlayerASM_UnpackAnim(param_2,param_1,local_res8,local_res18);
-    pAVar2 = BG_PlayerASM_GetAnimsetByIndex(param_2);
-    if (pAVar2 == (Animset *)0x0) {
+  if (packedAnimIndex != 0) {
+    BG_PlayerASM_UnpackAnim(animsetIndex,packedAnimIndex,local_res8,local_res18);
+    animset = BG_PlayerASM_GetAnimsetByIndex(animsetIndex);
+    if (animset == (Animset *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp",
                          0x39f,ASSERT_TYPE_ASSERT,"(pAnimset)","%s");
     }
-    iVar1 = BG_Animset_GetNumEntriesForStateIndex(pAVar2,local_res8[0]);
+    iVar1 = BG_Animset_GetNumEntriesForStateIndex(animset,local_res8[0]);
     if (iVar1 != 0) {
       BG_Animset_GetAliasAndAnimFromStateIndexAndEntry
-                (pAVar2,local_res8[0],local_res18[0],&local_res20,local_28);
+                (animset,local_res8[0],local_res18[0],&local_res20,local_28);
       if (local_res20 == (AnimsetAlias *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp"
@@ -2140,131 +2142,131 @@ PlayerFingerPoseSlot __cdecl BG_PlayerASM_GetFingerPoseSlot(uint param_1,uint pa
 
 // 14024B460  BG_PlayerASM_IsSceneSkipDoneEventAlias  (bgame/asm/bg_player_asm_util.cpp:943)
 
-int __cdecl BG_PlayerASM_IsSceneSkipDoneEventAlias(uint param_1,uint param_2)
+int __cdecl BG_PlayerASM_IsSceneSkipDoneEventAlias(uint packedAnimIndex,uint animSet)
 
 {
   int iVar1;
   
-  iVar1 = BG_PlayerASM_DoesAliasHaveAnyFlags(param_1,param_2,0x20000000000);
+  iVar1 = BG_PlayerASM_DoesAliasHaveAnyFlags(packedAnimIndex,animSet,0x20000000000);
   return iVar1;
 }
 
 
 // 14024AFF0  BG_PlayerASM_IsExecutionAttackerAlias  (bgame/asm/bg_player_asm_util.cpp:949)
 
-int __cdecl BG_PlayerASM_IsExecutionAttackerAlias(uint param_1,uint param_2)
+int __cdecl BG_PlayerASM_IsExecutionAttackerAlias(uint packedAnimIndex,uint animSet)
 
 {
   int iVar1;
   
-  iVar1 = BG_PlayerASM_DoesAliasHaveAnyFlags(param_1,param_2,0x200000000);
+  iVar1 = BG_PlayerASM_DoesAliasHaveAnyFlags(packedAnimIndex,animSet,0x200000000);
   return iVar1;
 }
 
 
 // 14024B010  BG_PlayerASM_IsExecutionVictimAlias  (bgame/asm/bg_player_asm_util.cpp:955)
 
-int __cdecl BG_PlayerASM_IsExecutionVictimAlias(uint param_1,uint param_2)
+int __cdecl BG_PlayerASM_IsExecutionVictimAlias(uint packedAnimIndex,uint animSet)
 
 {
   int iVar1;
   
-  iVar1 = BG_PlayerASM_DoesAliasHaveAnyFlags(param_1,param_2,0x400000000);
+  iVar1 = BG_PlayerASM_DoesAliasHaveAnyFlags(packedAnimIndex,animSet,0x400000000);
   return iVar1;
 }
 
 
 // 14024AFD0  BG_PlayerASM_IsDeathAlias  (bgame/asm/bg_player_asm_util.cpp:961)
 
-int __cdecl BG_PlayerASM_IsDeathAlias(uint param_1,uint param_2)
+int __cdecl BG_PlayerASM_IsDeathAlias(uint packedAnimIndex,uint animSet)
 
 {
   int iVar1;
   
-  iVar1 = BG_PlayerASM_DoesAliasHaveAnyFlags(param_1,param_2,0x80);
+  iVar1 = BG_PlayerASM_DoesAliasHaveAnyFlags(packedAnimIndex,animSet,0x80);
   return iVar1;
 }
 
 
 // 14024B0E0  BG_PlayerASM_IsLadderAlias  (bgame/asm/bg_player_asm_util.cpp:967)
 
-int __cdecl BG_PlayerASM_IsLadderAlias(uint param_1,uint param_2)
+int __cdecl BG_PlayerASM_IsLadderAlias(uint packedAnimIndex,uint animSet)
 
 {
   int iVar1;
   
-  iVar1 = BG_PlayerASM_DoesAliasHaveAnyFlags(param_1,param_2,2);
+  iVar1 = BG_PlayerASM_DoesAliasHaveAnyFlags(packedAnimIndex,animSet,2);
   return iVar1;
 }
 
 
 // 14024B0C0  BG_PlayerASM_IsLadderAimAlias  (bgame/asm/bg_player_asm_util.cpp:973)
 
-int __cdecl BG_PlayerASM_IsLadderAimAlias(uint param_1,uint param_2)
+int __cdecl BG_PlayerASM_IsLadderAimAlias(uint packedAnimIndex,uint animSet)
 
 {
   int iVar1;
   
-  iVar1 = BG_PlayerASM_DoesAliasHaveAnyFlags(param_1,param_2,0x100000000);
+  iVar1 = BG_PlayerASM_DoesAliasHaveAnyFlags(packedAnimIndex,animSet,0x100000000);
   return iVar1;
 }
 
 
 // 14024B270  BG_PlayerASM_IsNoAimingIfProneAlias  (bgame/asm/bg_player_asm_util.cpp:979)
 
-int __cdecl BG_PlayerASM_IsNoAimingIfProneAlias(uint param_1,uint param_2)
+int __cdecl BG_PlayerASM_IsNoAimingIfProneAlias(uint packedAnimIndex,uint animSet)
 
 {
   int iVar1;
   
-  iVar1 = BG_PlayerASM_DoesAliasHaveAnyFlags(param_1,param_2,0x8000);
+  iVar1 = BG_PlayerASM_DoesAliasHaveAnyFlags(packedAnimIndex,animSet,0x8000);
   return iVar1;
 }
 
 
 // 14024B440  BG_PlayerASM_IsRootMotionAlias  (bgame/asm/bg_player_asm_util.cpp:985)
 
-int __cdecl BG_PlayerASM_IsRootMotionAlias(uint param_1,uint param_2)
+int __cdecl BG_PlayerASM_IsRootMotionAlias(uint packedAnimIndex,uint animSet)
 
 {
   int iVar1;
   
-  iVar1 = BG_PlayerASM_DoesAliasHaveAnyFlags(param_1,param_2,0x20000);
+  iVar1 = BG_PlayerASM_DoesAliasHaveAnyFlags(packedAnimIndex,animSet,0x20000);
   return iVar1;
 }
 
 
 // 14024B960  BG_PlayerASM_IsTurretAlias  (bgame/asm/bg_player_asm_util.cpp:991)
 
-int __cdecl BG_PlayerASM_IsTurretAlias(uint param_1,uint param_2)
+int __cdecl BG_PlayerASM_IsTurretAlias(uint packedAnimIndex,uint animSet)
 
 {
   int iVar1;
   
-  iVar1 = BG_PlayerASM_DoesAliasHaveAnyFlags(param_1,param_2,4);
+  iVar1 = BG_PlayerASM_DoesAliasHaveAnyFlags(packedAnimIndex,animSet,4);
   return iVar1;
 }
 
 
 // 1402471C0  BG_CheckAnyOn  (bgame/bg_animation_mp.h:993)
 
-int __cdecl BG_CheckAnyOn(uint *param_1)
+int __cdecl BG_CheckAnyOn(uint *array)
 
 {
   uint uVar1;
   
-  if (param_1 == (uint *)0x0) {
+  if (array == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animation_mp.h",0x3e2,
                        ASSERT_TYPE_ASSERT,"(array)","%s");
   }
   uVar1 = 0;
   do {
-    if (*param_1 != 0) {
+    if (*array != 0) {
       return 1;
     }
     uVar1 = uVar1 + 1;
-    param_1 = param_1 + 1;
+    array = array + 1;
   } while (uVar1 < 8);
   return 0;
 }
@@ -2272,60 +2274,60 @@ int __cdecl BG_CheckAnyOn(uint *param_1)
 
 // 14024B540  BG_PlayerASM_IsStopAlias  (bgame/asm/bg_player_asm_util.cpp:997)
 
-int __cdecl BG_PlayerASM_IsStopAlias(uint param_1,uint param_2)
+int __cdecl BG_PlayerASM_IsStopAlias(uint packedAnimIndex,uint animSet)
 
 {
   int iVar1;
   
-  iVar1 = BG_PlayerASM_DoesAliasHaveAnyFlags(param_1,param_2,0x1000000000);
+  iVar1 = BG_PlayerASM_DoesAliasHaveAnyFlags(packedAnimIndex,animSet,0x1000000000);
   return iVar1;
 }
 
 
 // 14024AF50  BG_PlayerASM_IsClearSyncGroupAlias  (bgame/asm/bg_player_asm_util.cpp:1003)
 
-int __cdecl BG_PlayerASM_IsClearSyncGroupAlias(uint param_1,uint param_2)
+int __cdecl BG_PlayerASM_IsClearSyncGroupAlias(uint packedAnimIndex,uint animSet)
 
 {
   int iVar1;
   
-  iVar1 = BG_PlayerASM_DoesAliasHaveAnyFlags(param_1,param_2,0x2000000000);
+  iVar1 = BG_PlayerASM_DoesAliasHaveAnyFlags(packedAnimIndex,animSet,0x2000000000);
   return iVar1;
 }
 
 
 // 14024B420  BG_PlayerASM_IsRocketHideShowAlias  (bgame/asm/bg_player_asm_util.cpp:1009)
 
-int __cdecl BG_PlayerASM_IsRocketHideShowAlias(uint param_1,uint param_2)
+int __cdecl BG_PlayerASM_IsRocketHideShowAlias(uint packedAnimIndex,uint animSet)
 
 {
   int iVar1;
   
-  iVar1 = BG_PlayerASM_DoesAliasHaveAnyFlags(param_1,param_2,0x4000000000);
+  iVar1 = BG_PlayerASM_DoesAliasHaveAnyFlags(packedAnimIndex,animSet,0x4000000000);
   return iVar1;
 }
 
 
 // 14024B150  BG_PlayerASM_IsMeleeExecutionAttackerAlias  (bgame/asm/bg_player_asm_util.cpp:1015)
 
-int __cdecl BG_PlayerASM_IsMeleeExecutionAttackerAlias(uint param_1,uint param_2)
+int __cdecl BG_PlayerASM_IsMeleeExecutionAttackerAlias(uint packedAnimIndex,uint animSet)
 
 {
   int iVar1;
   
-  iVar1 = BG_PlayerASM_DoesAliasHaveAnyFlags(param_1,param_2,0x200000000);
+  iVar1 = BG_PlayerASM_DoesAliasHaveAnyFlags(packedAnimIndex,animSet,0x200000000);
   return iVar1;
 }
 
 
 // 14024B170  BG_PlayerASM_IsMeleeExecutionVictimAlias  (bgame/asm/bg_player_asm_util.cpp:1021)
 
-int __cdecl BG_PlayerASM_IsMeleeExecutionVictimAlias(uint param_1,uint param_2)
+int __cdecl BG_PlayerASM_IsMeleeExecutionVictimAlias(uint packedAnimIndex,uint animSet)
 
 {
   int iVar1;
   
-  iVar1 = BG_PlayerASM_DoesAliasHaveAnyFlags(param_1,param_2,0x400000000);
+  iVar1 = BG_PlayerASM_DoesAliasHaveAnyFlags(packedAnimIndex,animSet,0x400000000);
   return iVar1;
 }
 
@@ -2335,7 +2337,7 @@ int __cdecl BG_PlayerASM_IsMeleeExecutionVictimAlias(uint param_1,uint param_2)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl BG_PlayerASM_IsCrouchingAlias(uint param_1,uint param_2)
+int __cdecl BG_PlayerASM_IsCrouchingAlias(uint packedAnimIndex,uint animSet)
 
 {
   int iVar1;
@@ -2352,37 +2354,37 @@ int __cdecl BG_PlayerASM_IsCrouchingAlias(uint param_1,uint param_2)
   local_38[5] = 0;
   local_38[6] = 0;
   local_38[7] = 0;
-  iVar1 = BG_PlayerASM_DoesAliasHaveAnyMoveTypes(param_1,param_2,local_38);
+  iVar1 = BG_PlayerASM_DoesAliasHaveAnyMoveTypes(packedAnimIndex,animSet,local_38);
   return iVar1;
 }
 
 
 // 1402470C0  BG_CheckAnyBits  (bgame/bg_animation_mp.h:1040)
 
-int __cdecl BG_CheckAnyBits(uint *param_1,uint *param_2)
+int __cdecl BG_CheckAnyBits(uint *array,uint *array2)
 
 {
   uint uVar1;
   longlong lVar2;
   
-  if (param_1 == (uint *)0x0) {
+  if (array == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animation_mp.h",0x411,
                        ASSERT_TYPE_ASSERT,"(array)","%s");
   }
-  if (param_2 == (uint *)0x0) {
+  if (array2 == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animation_mp.h",0x412,
                        ASSERT_TYPE_ASSERT,"(array2)","%s");
   }
   uVar1 = 0;
-  lVar2 = (longlong)param_1 - (longlong)param_2;
+  lVar2 = (longlong)array - (longlong)array2;
   do {
-    if ((*param_2 & *(uint *)(lVar2 + (longlong)param_2)) != 0) {
+    if ((*array2 & *(uint *)(lVar2 + (longlong)array2)) != 0) {
       return 1;
     }
     uVar1 = uVar1 + 1;
-    param_2 = param_2 + 1;
+    array2 = array2 + 1;
   } while (uVar1 < 8);
   return 0;
 }
@@ -2393,7 +2395,7 @@ int __cdecl BG_CheckAnyBits(uint *param_1,uint *param_2)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl BG_PlayerASM_IsProneAlias(uint param_1,uint param_2)
+int __cdecl BG_PlayerASM_IsProneAlias(uint packedAnimIndex,uint animSet)
 
 {
   int iVar1;
@@ -2410,7 +2412,7 @@ int __cdecl BG_PlayerASM_IsProneAlias(uint param_1,uint param_2)
   local_38[5] = 0;
   local_38[6] = 0;
   local_38[7] = 0;
-  iVar1 = BG_PlayerASM_DoesAliasHaveAnyMoveTypes(param_1,param_2,local_38);
+  iVar1 = BG_PlayerASM_DoesAliasHaveAnyMoveTypes(packedAnimIndex,animSet,local_38);
   return iVar1;
 }
 
@@ -2420,7 +2422,7 @@ int __cdecl BG_PlayerASM_IsProneAlias(uint param_1,uint param_2)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl BG_PlayerASM_IsMoveBackwardAlias(uint param_1,uint param_2)
+int __cdecl BG_PlayerASM_IsMoveBackwardAlias(uint packedAnimIndex,uint animSet)
 
 {
   int iVar1;
@@ -2437,7 +2439,7 @@ int __cdecl BG_PlayerASM_IsMoveBackwardAlias(uint param_1,uint param_2)
   local_38[5] = 0;
   local_38[6] = 0;
   local_38[7] = 0;
-  iVar1 = BG_PlayerASM_DoesAliasHaveAnyMoveTypes(param_1,param_2,local_38);
+  iVar1 = BG_PlayerASM_DoesAliasHaveAnyMoveTypes(packedAnimIndex,animSet,local_38);
   return iVar1;
 }
 
@@ -2447,7 +2449,7 @@ int __cdecl BG_PlayerASM_IsMoveBackwardAlias(uint param_1,uint param_2)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl BG_PlayerASM_IsMoveForwardAlias(uint param_1,uint param_2)
+int __cdecl BG_PlayerASM_IsMoveForwardAlias(uint packedAnimIndex,uint animSet)
 
 {
   int iVar1;
@@ -2464,7 +2466,7 @@ int __cdecl BG_PlayerASM_IsMoveForwardAlias(uint param_1,uint param_2)
   local_38[5] = 0;
   local_38[6] = 0;
   local_38[7] = 0;
-  iVar1 = BG_PlayerASM_DoesAliasHaveAnyMoveTypes(param_1,param_2,local_38);
+  iVar1 = BG_PlayerASM_DoesAliasHaveAnyMoveTypes(packedAnimIndex,animSet,local_38);
   return iVar1;
 }
 
@@ -2474,7 +2476,7 @@ int __cdecl BG_PlayerASM_IsMoveForwardAlias(uint param_1,uint param_2)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl BG_PlayerASM_IsSlideAlias(uint param_1,uint param_2)
+int __cdecl BG_PlayerASM_IsSlideAlias(uint packedAnimIndex,uint animSet)
 
 {
   int iVar1;
@@ -2491,7 +2493,7 @@ int __cdecl BG_PlayerASM_IsSlideAlias(uint param_1,uint param_2)
   local_38[5] = 0;
   local_38[6] = 0;
   local_38[7] = 0;
-  iVar1 = BG_PlayerASM_DoesAliasHaveAnyMoveTypes(param_1,param_2,local_38);
+  iVar1 = BG_PlayerASM_DoesAliasHaveAnyMoveTypes(packedAnimIndex,animSet,local_38);
   return iVar1;
 }
 
@@ -2501,7 +2503,7 @@ int __cdecl BG_PlayerASM_IsSlideAlias(uint param_1,uint param_2)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl BG_PlayerASM_IsLadderSlideAlias(uint param_1,uint param_2)
+int __cdecl BG_PlayerASM_IsLadderSlideAlias(uint packedAnimIndex,uint animSet)
 
 {
   int iVar1;
@@ -2518,7 +2520,7 @@ int __cdecl BG_PlayerASM_IsLadderSlideAlias(uint param_1,uint param_2)
   local_38[5] = 0;
   local_38[6] = 0;
   local_38[7] = 0;
-  iVar1 = BG_PlayerASM_DoesAliasHaveAnyMoveTypes(param_1,param_2,local_38);
+  iVar1 = BG_PlayerASM_DoesAliasHaveAnyMoveTypes(packedAnimIndex,animSet,local_38);
   return iVar1;
 }
 
@@ -2528,7 +2530,7 @@ int __cdecl BG_PlayerASM_IsLadderSlideAlias(uint param_1,uint param_2)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl BG_PlayerASM_IsSprintAlias(uint param_1,uint param_2)
+int __cdecl BG_PlayerASM_IsSprintAlias(uint packedAnimIndex,uint animSet)
 
 {
   int iVar1;
@@ -2545,7 +2547,7 @@ int __cdecl BG_PlayerASM_IsSprintAlias(uint param_1,uint param_2)
   local_38[5] = 0;
   local_38[6] = 0;
   local_38[7] = 0;
-  iVar1 = BG_PlayerASM_DoesAliasHaveAnyMoveTypes(param_1,param_2,local_38);
+  iVar1 = BG_PlayerASM_DoesAliasHaveAnyMoveTypes(packedAnimIndex,animSet,local_38);
   return iVar1;
 }
 
@@ -2555,7 +2557,7 @@ int __cdecl BG_PlayerASM_IsSprintAlias(uint param_1,uint param_2)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl BG_PlayerASM_IsAirAlias(uint param_1,uint param_2)
+int __cdecl BG_PlayerASM_IsAirAlias(uint packedAnimIndex,uint animSet)
 
 {
   int iVar1;
@@ -2572,7 +2574,7 @@ int __cdecl BG_PlayerASM_IsAirAlias(uint param_1,uint param_2)
   local_38[5] = 0;
   local_38[6] = 0;
   local_38[7] = 0;
-  iVar1 = BG_PlayerASM_DoesAliasHaveAnyMoveTypes(param_1,param_2,local_38);
+  iVar1 = BG_PlayerASM_DoesAliasHaveAnyMoveTypes(packedAnimIndex,animSet,local_38);
   return iVar1;
 }
 
@@ -2582,7 +2584,7 @@ int __cdecl BG_PlayerASM_IsAirAlias(uint param_1,uint param_2)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl BG_PlayerASM_IsAdsAlias(uint param_1,uint param_2)
+int __cdecl BG_PlayerASM_IsAdsAlias(uint packedAnimIndex,uint animSet)
 
 {
   int iVar1;
@@ -2599,7 +2601,7 @@ int __cdecl BG_PlayerASM_IsAdsAlias(uint param_1,uint param_2)
   local_38[5] = 0;
   local_38[6] = 0;
   local_38[7] = 0;
-  iVar1 = BG_PlayerASM_DoesAliasHaveAnyMoveTypes(param_1,param_2,local_38);
+  iVar1 = BG_PlayerASM_DoesAliasHaveAnyMoveTypes(packedAnimIndex,animSet,local_38);
   return iVar1;
 }
 
@@ -2609,7 +2611,7 @@ int __cdecl BG_PlayerASM_IsAdsAlias(uint param_1,uint param_2)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl BG_PlayerASM_IsKnockbackAlias(uint param_1,uint param_2)
+int __cdecl BG_PlayerASM_IsKnockbackAlias(uint packedAnimIndex,uint animSet)
 
 {
   int iVar1;
@@ -2626,17 +2628,17 @@ int __cdecl BG_PlayerASM_IsKnockbackAlias(uint param_1,uint param_2)
   local_38[5] = 0;
   local_38[6] = 0;
   local_38[7] = 0;
-  iVar1 = BG_PlayerASM_DoesAliasHaveAnyMoveTypes(param_1,param_2,local_38);
+  iVar1 = BG_PlayerASM_DoesAliasHaveAnyMoveTypes(packedAnimIndex,animSet,local_38);
   return iVar1;
 }
 
 
 // 14024E3A0  SetPrimaryAnim  (bgame/bg_entitystate.h:1157)
 
-void __thiscall playerAnim_t::SetPrimaryAnim(playerAnim_t *this,uint param_1)
+void __thiscall playerAnim_t::SetPrimaryAnim(playerAnim_t *this,uint anim)
 
 {
-  if (0x3fff < param_1) {
+  if (0x3fff < anim) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_entitystate.h",0x486,
                        ASSERT_TYPE_ASSERT,"(unsigned)( anim ) < (unsigned)( (1 << 14) )",
@@ -2644,7 +2646,7 @@ void __thiscall playerAnim_t::SetPrimaryAnim(playerAnim_t *this,uint param_1)
   }
   this->primaryAnimLow = 0;
   this->primaryAnimHigh = 0;
-  *this = (playerAnim_t)((uint)*this | ((param_1 & 0x2000) << 0xd | param_1 & 0x1fff) << 3);
+  *this = (playerAnim_t)((uint)*this | ((anim & 0x2000) << 0xd | anim & 0x1fff) << 3);
   return;
 }
 
@@ -2656,13 +2658,13 @@ void __thiscall playerAnim_t::SetPrimaryAnim(playerAnim_t *this,uint param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl BG_PlayerASM_IsAnimEntryValid(Animset *param_1,uint param_2,uint param_3)
+bool __cdecl BG_PlayerASM_IsAnimEntryValid(Animset *pAnimset,uint stateIndex,uint entryIndex)
 
 {
   uint uVar1;
   
-  uVar1 = BG_Animset_GetNumEntriesForStateIndex(param_1,param_2);
-  return param_3 < uVar1;
+  uVar1 = BG_Animset_GetNumEntriesForStateIndex(pAnimset,stateIndex);
+  return entryIndex < uVar1;
 }
 
 
@@ -2674,7 +2676,9 @@ bool __cdecl BG_PlayerASM_IsAnimEntryValid(Animset *param_1,uint param_2,uint pa
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 bool __cdecl
-BG_PlayerASM_IsAnimRestart(Animset *param_1,uint param_2,uint param_3,uint param_4,uint param_5)
+BG_PlayerASM_IsAnimRestart
+          (Animset *pAnimset,uint animstateIndex,uint animEntryIndex,uint lastAnimstateIndex,
+          uint lastAnimEntryIndex)
 
 {
   uint uVar1;
@@ -2687,13 +2691,17 @@ BG_PlayerASM_IsAnimRestart(Animset *param_1,uint param_2,uint param_3,uint param
   local_28 = (AnimsetAlias *)0x0;
   local_10 = (AnimsetAnim *)0x0;
   local_20 = (AnimsetAlias *)0x0;
-  if ((((param_2 != 0xffffffff) && (param_3 != 0xffffffff)) && (param_4 != 0xffffffff)) &&
-     (((param_5 != 0xffffffff &&
-       (uVar1 = BG_Animset_GetNumEntriesForStateIndex(param_1,param_2), param_3 < uVar1)) &&
-      ((uVar1 = BG_Animset_GetNumEntriesForStateIndex(param_1,param_4), param_5 < uVar1 &&
-       (param_2 == param_4)))))) {
-    BG_Animset_GetAliasAndAnimFromStateIndexAndEntry(param_1,param_2,param_3,&local_28,&local_18);
-    BG_Animset_GetAliasAndAnimFromStateIndexAndEntry(param_1,param_4,param_5,&local_20,&local_10);
+  if ((((animstateIndex != 0xffffffff) && (animEntryIndex != 0xffffffff)) &&
+      (lastAnimstateIndex != 0xffffffff)) &&
+     (((lastAnimEntryIndex != 0xffffffff &&
+       (uVar1 = BG_Animset_GetNumEntriesForStateIndex(pAnimset,animstateIndex),
+       animEntryIndex < uVar1)) &&
+      ((uVar1 = BG_Animset_GetNumEntriesForStateIndex(pAnimset,lastAnimstateIndex),
+       lastAnimEntryIndex < uVar1 && (animstateIndex == lastAnimstateIndex)))))) {
+    BG_Animset_GetAliasAndAnimFromStateIndexAndEntry
+              (pAnimset,animstateIndex,animEntryIndex,&local_28,&local_18);
+    BG_Animset_GetAliasAndAnimFromStateIndexAndEntry
+              (pAnimset,lastAnimstateIndex,lastAnimEntryIndex,&local_20,&local_10);
     if (((local_28 != (AnimsetAlias *)0x0) && (local_20 != (AnimsetAlias *)0x0)) &&
        ((local_28 == local_20 &&
         ((((((local_28->u).m_PlayerAnimsetAlias)->flags & 0x8000000000) != 0 &&
@@ -2707,10 +2715,10 @@ BG_PlayerASM_IsAnimRestart(Animset *param_1,uint param_2,uint param_3,uint param
 
 // 14024E440  SetSecondaryAnim  (bgame/bg_entitystate.h:1177)
 
-void __thiscall playerAnim_t::SetSecondaryAnim(playerAnim_t *this,uint param_1)
+void __thiscall playerAnim_t::SetSecondaryAnim(playerAnim_t *this,uint anim)
 
 {
-  if (0x3fff < param_1) {
+  if (0x3fff < anim) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_entitystate.h",0x49a,
                        ASSERT_TYPE_ASSERT,"(unsigned)( anim ) < (unsigned)( (1 << 14) )",
@@ -2718,7 +2726,7 @@ void __thiscall playerAnim_t::SetSecondaryAnim(playerAnim_t *this,uint param_1)
   }
   this->secondaryAnimLow = 0;
   this->secondaryAnimHigh = 0;
-  *this = (playerAnim_t)((uint)*this | ((param_1 & 0x2000) * 2 | param_1 & 0x1fff) << 0x10);
+  *this = (playerAnim_t)((uint)*this | ((anim & 0x2000) * 2 | anim & 0x1fff) << 0x10);
   return;
 }
 
@@ -2730,22 +2738,23 @@ void __thiscall playerAnim_t::SetSecondaryAnim(playerAnim_t *this,uint param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl BG_PlayerASM_ShouldSyncAnims(uint param_1,uint param_2,uint param_3,uint *param_4)
+bool __cdecl
+BG_PlayerASM_ShouldSyncAnims(uint animsetIndex,uint oldPackedAnim,uint anim,uint *inOutTimer)
 
 {
-  uint uVar1;
-  uint uVar2;
+  uint stateIndex;
+  uint stateIndex_00;
+  uint entryIndex;
+  bool bVar1;
+  bool bVar2;
   uint uVar3;
-  bool bVar4;
-  bool bVar5;
+  int iVar4;
+  uint uVar5;
   uint uVar6;
-  int iVar7;
-  uint uVar8;
-  uint uVar9;
-  Animset *pAVar10;
-  float fVar11;
-  undefined1 auVar12 [16];
-  float fVar13;
+  Animset *animset;
+  float fVar7;
+  undefined1 auVar8 [16];
+  float fVar9;
   AnimsetAlias *local_res20;
   XAnimSyncGroupID local_c8 [4];
   uint local_c4;
@@ -2764,84 +2773,86 @@ bool __cdecl BG_PlayerASM_ShouldSyncAnims(uint param_1,uint param_2,uint param_3
   XAnim_s *local_70;
   AnimsetAnim *local_68 [6];
   
-  if (*param_4 != 0) {
-    uVar8 = 0;
-    uVar9 = 0;
-    BG_PlayerASM_UnpackAnim(param_1,param_3,(uint *)&local_res20,(uint *)&local_b0);
-    BG_PlayerASM_UnpackAnim(param_1,param_2,(uint *)&local_c0,&local_c4);
-    pAVar10 = BG_PlayerASM_GetAnimsetByIndex(param_1);
-    if (pAVar10 == (Animset *)0x0) {
+  if (*inOutTimer != 0) {
+    uVar5 = 0;
+    uVar6 = 0;
+    BG_PlayerASM_UnpackAnim(animsetIndex,anim,(uint *)&local_res20,(uint *)&local_b0);
+    BG_PlayerASM_UnpackAnim(animsetIndex,oldPackedAnim,(uint *)&local_c0,&local_c4);
+    animset = BG_PlayerASM_GetAnimsetByIndex(animsetIndex);
+    if (animset == (Animset *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp",
                          0x4ed,ASSERT_TYPE_ASSERT,"(pAnimset)","%s");
     }
-    uVar1 = (uint)local_res20;
-    uVar6 = BG_Animset_GetNumEntriesForStateIndex(pAVar10,(uint)local_res20);
-    uVar3 = (uint)local_b0;
-    uVar2 = (uint)local_c0;
-    if ((((uint)local_b0 < uVar6) &&
-        (uVar6 = BG_Animset_GetNumEntriesForStateIndex(pAVar10,(uint)local_c0), local_c4 < uVar6))
-       && ((uVar1 == uVar2 ||
-           (iVar7 = BG_PlayerASM_DoesAliasHaveAnyFlags(param_3,param_1,0x2000000000), iVar7 == 0))))
-    {
-      local_a0 = BG_PlayerASM_GetAnims(param_1);
+    stateIndex = (uint)local_res20;
+    uVar3 = BG_Animset_GetNumEntriesForStateIndex(animset,(uint)local_res20);
+    entryIndex = (uint)local_b0;
+    stateIndex_00 = (uint)local_c0;
+    if ((((uint)local_b0 < uVar3) &&
+        (uVar3 = BG_Animset_GetNumEntriesForStateIndex(animset,(uint)local_c0), local_c4 < uVar3))
+       && ((stateIndex == stateIndex_00 ||
+           (iVar4 = BG_PlayerASM_DoesAliasHaveAnyFlags(anim,animsetIndex,0x2000000000), iVar4 == 0))
+          )) {
+      local_a0 = BG_PlayerASM_GetAnims(animsetIndex);
       if (local_a0 == (XAnim_s *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp"
                            ,0x4fc,ASSERT_TYPE_ASSERT,"(anims)","%s");
       }
       BG_PlayerASM_GetAnimIndexFromStateIndexAndEntry
-                (param_1,uVar1,uVar3,&local_b4,&local_84,&local_a8);
+                (animsetIndex,stateIndex,entryIndex,&local_b4,&local_84,&local_a8);
       BG_PlayerASM_GetAnimIndexFromStateIndexAndEntry
-                (param_1,uVar2,local_c4,&local_b8,&local_88,&local_90);
+                (animsetIndex,stateIndex_00,local_c4,&local_b8,&local_88,&local_90);
       if (local_a8 == (XAnim_s *)0x0) {
         local_a8 = local_a0;
       }
       if (local_90 == (XAnim_s *)0x0) {
         local_90 = local_a0;
       }
-      bVar5 = false;
-      bVar4 = BG_PlayerASM_IsSyncAnim
+      bVar2 = false;
+      bVar1 = BG_PlayerASM_IsSyncAnim
                         (local_a0,local_88,local_90,local_b8,local_c8,&local_78,(uint *)&local_c0);
-      if ((bVar4) &&
-         (bVar4 = BG_PlayerASM_IsSyncAnim
+      if ((bVar1) &&
+         (bVar1 = BG_PlayerASM_IsSyncAnim
                             (local_a0,local_84,local_a8,local_b4,(XAnimSyncGroupID *)&local_res20,
-                             &local_80,(uint *)&local_b0), bVar4)) {
+                             &local_80,(uint *)&local_b0), bVar1)) {
         local_68[0] = (AnimsetAnim *)0x0;
         local_a0 = (XAnim_s *)0x0;
         local_98 = (XAnimParts *)0x0;
         local_70 = (XAnim_s *)0x0;
-        if (((uVar1 != 0xffffffff) &&
-            ((((uVar3 != 0xffffffff && (uVar2 != 0xffffffff)) && (local_c4 != 0xffffffff)) &&
-             ((uVar6 = BG_Animset_GetNumEntriesForStateIndex(pAVar10,uVar1), uVar3 < uVar6 &&
-              (uVar6 = BG_Animset_GetNumEntriesForStateIndex(pAVar10,uVar2), local_c4 < uVar6))))))
-           && (uVar1 == uVar2)) {
+        if (((stateIndex != 0xffffffff) &&
+            ((((entryIndex != 0xffffffff && (stateIndex_00 != 0xffffffff)) &&
+              (local_c4 != 0xffffffff)) &&
+             ((uVar3 = BG_Animset_GetNumEntriesForStateIndex(animset,stateIndex), entryIndex < uVar3
+              && (uVar3 = BG_Animset_GetNumEntriesForStateIndex(animset,stateIndex_00),
+                 local_c4 < uVar3)))))) && (stateIndex == stateIndex_00)) {
           BG_Animset_GetAliasAndAnimFromStateIndexAndEntry
-                    (pAVar10,uVar1,uVar3,(AnimsetAlias **)&local_a0,local_68);
+                    (animset,stateIndex,entryIndex,(AnimsetAlias **)&local_a0,local_68);
           BG_Animset_GetAliasAndAnimFromStateIndexAndEntry
-                    (pAVar10,uVar2,local_c4,(AnimsetAlias **)&local_70,(AnimsetAnim **)&local_98);
+                    (animset,stateIndex_00,local_c4,(AnimsetAlias **)&local_70,
+                     (AnimsetAnim **)&local_98);
           if (((local_a0 != (XAnim_s *)0x0) && (local_70 != (XAnim_s *)0x0)) &&
              ((local_a0 == local_70 &&
               ((((*(ulonglong *)(*(longlong *)(local_a0->lodDistances + 2) + 8) & 0x8000000000) != 0
                 && (local_68[0] != (AnimsetAnim *)0x0)) && (local_98 != (XAnimParts *)0x0))))))
           goto LAB_14024cea5;
         }
-        uVar8 = uVar9;
+        uVar5 = uVar6;
         if ((local_c8[0] == (XAnimSyncGroupID)local_res20) &&
            (((XAnimSyncGroupID)local_res20 != COUNT ||
             (((uint)local_b0 == (uint)local_c0 && (local_78 == local_80)))))) {
           local_b0 = BG_PlayerASM_GetXAnimParts(local_90,local_b8,(uint *)0x0);
           local_98 = BG_PlayerASM_GetXAnimParts(local_a8,local_b4,(uint *)0x0);
-          bVar5 = true;
+          bVar2 = true;
           if ((local_b0 != (XAnimParts *)0x0) && (local_98 != (XAnimParts *)0x0)) {
             local_78 = (XAnim_s *)0x0;
             local_c0 = (AnimsetAlias *)0x0;
             local_80 = (XAnim_s *)0x0;
             local_res20 = (AnimsetAlias *)0x0;
             BG_Animset_GetAliasAndAnimFromStateIndexAndEntry
-                      (pAVar10,uVar1,uVar3,&local_c0,(AnimsetAnim **)&local_78);
+                      (animset,stateIndex,entryIndex,&local_c0,(AnimsetAnim **)&local_78);
             BG_Animset_GetAliasAndAnimFromStateIndexAndEntry
-                      (pAVar10,uVar2,local_c4,&local_res20,(AnimsetAnim **)&local_80);
+                      (animset,stateIndex_00,local_c4,&local_res20,(AnimsetAnim **)&local_80);
             if (local_res20 == (AnimsetAlias *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp"
@@ -2852,67 +2863,67 @@ bool __cdecl BG_PlayerASM_ShouldSyncAnims(uint param_1,uint param_2,uint param_3
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp"
                                  ,0x53a,ASSERT_TYPE_ASSERT,"(animsetAlias)","%s");
             }
-            if (*param_4 == 0) {
+            if (*inOutTimer == 0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp"
                                  ,0x53b,ASSERT_TYPE_ASSERT,"(*inOutTimer > 0)","%s");
             }
-            bVar4 = XAnimBlendSpace_IsBlendspaceNode(local_90,local_b8);
-            bVar5 = XAnimBlendSpace_IsBlendspaceNode(local_a8,local_b4);
-            if (bVar4) {
-              uVar8 = *param_4;
-              if (!bVar5) {
-                if (uVar8 == 0x7ffff) {
-                  fVar11 = 1.0;
+            bVar1 = XAnimBlendSpace_IsBlendspaceNode(local_90,local_b8);
+            bVar2 = XAnimBlendSpace_IsBlendspaceNode(local_a8,local_b4);
+            if (bVar1) {
+              uVar5 = *inOutTimer;
+              if (!bVar2) {
+                if (uVar5 == 0x7ffff) {
+                  fVar7 = 1.0;
                 }
                 else {
-                  fVar11 = (float)uVar8 * 1.9073486e-06;
-                  if ((fVar11 < 0.0) || (1.0 < fVar11)) {
+                  fVar7 = (float)uVar5 * 1.9073486e-06;
+                  if ((fVar7 < 0.0) || (1.0 < fVar7)) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp"
                                        ,0x549,ASSERT_TYPE_ASSERT,
                                        "(oldTimer >= 0.f && oldTimer <= 1.f)","%s");
                   }
                 }
-                uVar8 = BG_PlayerASM_GetXAnimLength
+                uVar5 = BG_PlayerASM_GetXAnimLength
                                   (local_98,((local_c0->u).m_PlayerAnimsetAlias)->rate);
-                uVar8 = (uint)(longlong)((float)uVar8 * fVar11);
+                uVar5 = (uint)(longlong)((float)uVar5 * fVar7);
               }
             }
             else {
-              fVar11 = ((local_res20->u).m_PlayerAnimsetAlias)->rate;
-              if (bVar5) {
-                uVar8 = BG_PlayerASM_GetXAnimLength(local_b0,fVar11);
-                fVar13 = 0.0;
-                fVar11 = I_fclamp((float)*param_4 / (float)uVar8,0.0,1.0);
-                if (fVar11 < fVar13) {
+              fVar7 = ((local_res20->u).m_PlayerAnimsetAlias)->rate;
+              if (bVar2) {
+                uVar5 = BG_PlayerASM_GetXAnimLength(local_b0,fVar7);
+                fVar9 = 0.0;
+                fVar7 = I_fclamp((float)*inOutTimer / (float)uVar5,0.0,1.0);
+                if (fVar7 < fVar9) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.h"
                                      ,0xb6,ASSERT_TYPE_ASSERT,"(value >= 0.f)","%s");
                 }
-                auVar12._0_12_ = ZEXT812(0);
-                auVar12._12_4_ = 0;
-                auVar12 = vroundss_avx(auVar12,ZEXT416((uint)(fVar11 * 524288.0)),1);
-                uVar8 = (int)auVar12._0_4_;
-                if (0x7ffff < (int)auVar12._0_4_) {
-                  uVar8 = 0x7ffff;
+                auVar8._0_12_ = ZEXT812(0);
+                auVar8._12_4_ = 0;
+                auVar8 = vroundss_avx(auVar8,ZEXT416((uint)(fVar7 * 524288.0)),1);
+                uVar5 = (int)auVar8._0_4_;
+                if (0x7ffff < (int)auVar8._0_4_) {
+                  uVar5 = 0x7ffff;
                 }
               }
               else {
-                uVar8 = BG_PlayerASM_GetXAnimLength(local_b0,fVar11);
-                uVar9 = BG_PlayerASM_GetXAnimLength
+                uVar5 = BG_PlayerASM_GetXAnimLength(local_b0,fVar7);
+                uVar6 = BG_PlayerASM_GetXAnimLength
                                   (local_98,((local_c0->u).m_PlayerAnimsetAlias)->rate);
-                fVar11 = I_fclamp((float)*param_4 / (float)uVar8,0.0,1.0);
-                uVar8 = (uint)(longlong)(fVar11 * (float)uVar9);
+                fVar7 = I_fclamp((float)*inOutTimer / (float)uVar5,0.0,1.0);
+                uVar5 = (uint)(longlong)(fVar7 * (float)uVar6);
               }
             }
-            bVar5 = true;
+            bVar2 = true;
           }
         }
       }
 LAB_14024cea5:
-      *param_4 = uVar8;
-      return bVar5;
+      *inOutTimer = uVar5;
+      return bVar2;
     }
   }
   return false;
@@ -2931,32 +2942,32 @@ LAB_14024cea5:
 
 void __cdecl
 BG_PlayerASM_SetState
-          (PlayerASM_Context *param_1,PlayerASM_AnimSlot param_2,uint param_3,uint param_4)
+          (PlayerASM_Context *context,PlayerASM_AnimSlot animSlot,uint animState,uint animEntry)
 
 {
   entityState_t *peVar1;
   bool bVar2;
+  uint animsetIndex;
   uint uVar3;
-  uint uVar4;
-  scr_string_t sVar5;
-  uint uVar6;
-  int iVar7;
-  char *pcVar8;
+  scr_string_t sVar4;
+  uint uVar5;
+  int line;
+  char *expr;
   uint local_res18 [4];
   
-  if (0x3ff < param_3) {
+  if (0x3ff < animState) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp",
                        0x568,ASSERT_TYPE_ASSERT,"(unsigned)( animState ) < (unsigned)( (1 << 10) )",
                        "animState doesn\'t index MAX_ANIM_STATE_COUNT\n\t%i not in [0, %i)");
   }
-  if (param_1->useEntityState == false) {
-    uVar3 = BG_PlayerASM_GetAnimset((param_1->field1_0x8).const_ps);
+  if (context->useEntityState == false) {
+    animsetIndex = BG_PlayerASM_GetAnimset((context->field1_0x8).const_ps);
   }
   else {
-    uVar3 = BG_PlayerASM_GetAnimset((entityState_t *)(param_1->field1_0x8).const_ps);
+    animsetIndex = BG_PlayerASM_GetAnimset((entityState_t *)(context->field1_0x8).const_ps);
   }
-  if (3 < uVar3) {
+  if (3 < animsetIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp",
                        0x56b,ASSERT_TYPE_ASSERT,
@@ -2964,12 +2975,12 @@ BG_PlayerASM_SetState
                        "animsetIndex doesn\'t index MAX_PLAYERANIM_ANIMSET_COUNT\n\t%i not in [0, %i)"
                       );
   }
-  uVar4 = BG_PlayerASM_GetNumEntriesForStateIndex(uVar3,param_3);
-  sVar5 = BG_PlayerASM_GetAnimsetNameByIndex(uVar3);
-  uVar6 = BG_Animset_GetNumStates(sVar5);
-  if (uVar6 <= param_3) {
-    sVar5 = BG_PlayerASM_GetAnimsetNameByIndex(uVar3);
-    BG_Animset_GetNumStates(sVar5);
+  uVar3 = BG_PlayerASM_GetNumEntriesForStateIndex(animsetIndex,animState);
+  sVar4 = BG_PlayerASM_GetAnimsetNameByIndex(animsetIndex);
+  uVar5 = BG_Animset_GetNumStates(sVar4);
+  if (uVar5 <= animState) {
+    sVar4 = BG_PlayerASM_GetAnimsetNameByIndex(animsetIndex);
+    BG_Animset_GetNumStates(sVar4);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp",
                        0x56f,ASSERT_TYPE_ASSERT,
@@ -2978,30 +2989,30 @@ BG_PlayerASM_SetState
                        "animState doesn\'t index BG_Animset_GetNumStates( BG_PlayerASM_GetAnimsetNameByIndex( animsetIndex ) )\n\t%i not in [0, %i)"
                       );
   }
-  if ((uVar4 != 0) && (uVar4 <= param_4)) {
+  if ((uVar3 != 0) && (uVar3 <= animEntry)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp",
                        0x570,ASSERT_TYPE_ASSERT,"(!numAnims || animEntry < numAnims)","%s");
   }
-  uVar4 = BG_PlayerASM_PackAnim(uVar3,param_3,param_4);
-  peVar1 = (param_1->field0_0x0).es;
-  if (param_1->useEntityState != false) {
+  uVar3 = BG_PlayerASM_PackAnim(animsetIndex,animState,animEntry);
+  peVar1 = (context->field0_0x0).es;
+  if (context->useEntityState != false) {
     if (peVar1 == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp",
                          0x579,ASSERT_TYPE_ASSERT,"(es)","%s");
     }
-    if (param_2 == PRIMARY) {
-      if (uVar4 < 0x4000) {
-        playerAnim_t::SetPrimaryAnim(&(peVar1->animInfo).field1_0x4.playerAnim,uVar4);
+    if (animSlot == PRIMARY) {
+      if (uVar3 < 0x4000) {
+        playerAnim_t::SetPrimaryAnim(&(peVar1->animInfo).field1_0x4.playerAnim,uVar3);
         return;
       }
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp",
                          0x57d,ASSERT_TYPE_ASSERT,"(anim < (1 << 14))","%s");
     }
-    if (uVar4 < 0x4000) {
-      playerAnim_t::SetSecondaryAnim(&(peVar1->animInfo).field1_0x4.playerAnim,uVar4);
+    if (uVar3 < 0x4000) {
+      playerAnim_t::SetSecondaryAnim(&(peVar1->animInfo).field1_0x4.playerAnim,uVar3);
       return;
     }
                     /* WARNING: Subroutine does not return */
@@ -3013,27 +3024,27 @@ BG_PlayerASM_SetState
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp",
                        0x58a,ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if (param_2 == PRIMARY) {
-    if (0x3fff < uVar4) {
-      iVar7 = 0x58b;
-      pcVar8 = "(animSlot != PlayerASM_AnimSlot::PRIMARY || anim < (1 << 14))";
+  if (animSlot == PRIMARY) {
+    if (0x3fff < uVar3) {
+      line = 0x58b;
+      expr = "(animSlot != PlayerASM_AnimSlot::PRIMARY || anim < (1 << 14))";
 LAB_14024c521:
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp",
-                         iVar7,ASSERT_TYPE_ASSERT,pcVar8,"%s");
+                         line,ASSERT_TYPE_ASSERT,expr,"%s");
     }
   }
-  else if ((param_2 == SECONDARY) && (0x3fff < uVar4)) {
-    iVar7 = 0x58c;
-    pcVar8 = "(animSlot != PlayerASM_AnimSlot::SECONDARY || anim < (1 << 14))";
+  else if ((animSlot == SECONDARY) && (0x3fff < uVar3)) {
+    line = 0x58c;
+    expr = "(animSlot != PlayerASM_AnimSlot::SECONDARY || anim < (1 << 14))";
     goto LAB_14024c521;
   }
-  uVar6 = peVar1->events[(ulonglong)param_2 + 10].eventType;
-  if (uVar6 != uVar4) {
-    local_res18[0] = peVar1->events[(ulonglong)param_2 + 9].eventParm;
-    if (((uVar6 == 0) || (uVar4 == 0)) ||
-       (bVar2 = BG_PlayerASM_ShouldSyncAnims(uVar3,uVar6,uVar4,local_res18), !bVar2)) {
-      peVar1->events[(ulonglong)param_2 + 9].eventParm = 0;
+  uVar5 = peVar1->events[(ulonglong)animSlot + 10].eventType;
+  if (uVar5 != uVar3) {
+    local_res18[0] = peVar1->events[(ulonglong)animSlot + 9].eventParm;
+    if (((uVar5 == 0) || (uVar3 == 0)) ||
+       (bVar2 = BG_PlayerASM_ShouldSyncAnims(animsetIndex,uVar5,uVar3,local_res18), !bVar2)) {
+      peVar1->events[(ulonglong)animSlot + 9].eventParm = 0;
     }
     else {
       if (0x7ffff < local_res18[0]) {
@@ -3041,10 +3052,10 @@ LAB_14024c521:
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp"
                            ,0x59e,ASSERT_TYPE_ASSERT,"(newTimer <= (1 << 19) - 1)","%s");
       }
-      peVar1->events[(ulonglong)param_2 + 9].eventParm = local_res18[0];
+      peVar1->events[(ulonglong)animSlot + 9].eventParm = local_res18[0];
     }
   }
-  peVar1->events[(ulonglong)param_2 + 10].eventType = uVar4;
+  peVar1->events[(ulonglong)animSlot + 10].eventType = uVar3;
   return;
 }
 
@@ -3059,33 +3070,33 @@ LAB_14024c521:
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-void __cdecl BG_PlayerASM_ClearState(PlayerASM_Context *param_1,PlayerASM_AnimSlot param_2)
+void __cdecl BG_PlayerASM_ClearState(PlayerASM_Context *context,PlayerASM_AnimSlot animSlot)
 
 {
   PlayerASM_InstanceState *pPVar1;
   playerState_s *ppVar2;
   uint uVar3;
   
-  if (param_1 == (PlayerASM_Context *)0x0) {
+  if (context == (PlayerASM_Context *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp",
                        0x5ae,ASSERT_TYPE_ASSERT,"(context)","%s");
   }
-  if (SECONDARY < param_2) {
+  if (SECONDARY < animSlot) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp",
                        0x5af,ASSERT_TYPE_ASSERT,
                        "(unsigned)( animSlot ) < (unsigned)( PlayerASM_AnimSlot::COUNT )",
                        "animSlot doesn\'t index PlayerASM_AnimSlot::COUNT\n\t%i not in [0, %i)");
   }
-  ppVar2 = (param_1->field0_0x0).ps;
-  if (param_1->useEntityState == false) {
+  ppVar2 = (context->field0_0x0).ps;
+  if (context->useEntityState == false) {
     if (ppVar2 == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp",
                          0x5c4,ASSERT_TYPE_ASSERT,"(ps)","%s");
     }
-    pPVar1 = (ppVar2->animState).slot + param_2;
+    pPVar1 = (ppVar2->animState).slot + animSlot;
     pPVar1->m_Timer = 0;
     pPVar1->packedAnim = 0;
   }
@@ -3096,7 +3107,7 @@ void __cdecl BG_PlayerASM_ClearState(PlayerASM_Context *param_1,PlayerASM_AnimSl
                          0x5b5,ASSERT_TYPE_ASSERT,"(es)","%s");
     }
     uVar3 = 0xa000ffff;
-    if (param_2 == PRIMARY) {
+    if (animSlot == PRIMARY) {
       uVar3 = 0xdfff0007;
     }
     ppVar2->fallStartTime = ppVar2->fallStartTime & uVar3;
@@ -3121,24 +3132,24 @@ void __cdecl BG_PlayerASM_ClearState(PlayerASM_Context *param_1,PlayerASM_AnimSl
 
 void __cdecl
 BG_PlayerASM_SetAnimState
-          (PlayerASM_Context *param_1,BgPlayer_Asm *param_2,int param_3,scr_string_t param_4,
-          scr_string_t param_5,int param_6,int param_7,float param_8,PlayerASM_AnimSlot param_9)
+          (PlayerASM_Context *context,BgPlayer_Asm *pAsm,int entNum,scr_string_t asmName,
+          scr_string_t stateName,int entryIndex,int gameTime,float animRate,PlayerASM_AnimSlot slot)
 
 {
   bool bVar1;
-  uint uVar2;
-  int iVar3;
-  Animset *pAVar4;
+  uint animsetIndex;
+  int iVar2;
+  Animset *pAVar3;
   uint local_res8 [2];
   AnimsetState *local_28 [2];
   
-  if (param_1->useEntityState == false) {
-    uVar2 = BG_PlayerASM_GetAnimset((param_1->field1_0x8).const_ps);
+  if (context->useEntityState == false) {
+    animsetIndex = BG_PlayerASM_GetAnimset((context->field1_0x8).const_ps);
   }
   else {
-    uVar2 = BG_PlayerASM_GetAnimset((entityState_t *)(param_1->field1_0x8).const_ps);
+    animsetIndex = BG_PlayerASM_GetAnimset((entityState_t *)(context->field1_0x8).const_ps);
   }
-  if (3 < uVar2) {
+  if (3 < animsetIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp",
                        0x5d3,ASSERT_TYPE_ASSERT,
@@ -3146,20 +3157,20 @@ BG_PlayerASM_SetAnimState
                        "animsetIndex doesn\'t index MAX_PLAYERANIM_ANIMSET_COUNT\n\t%i not in [0, %i)"
                       );
   }
-  bVar1 = BG_PlayerASM_GetStateInfoByName(uVar2,param_5,local_28,(int *)local_res8);
+  bVar1 = BG_PlayerASM_GetStateInfoByName(animsetIndex,stateName,local_28,(int *)local_res8);
   if (!bVar1) {
-    pAVar4 = BG_PlayerASM_GetAnimsetByIndex(uVar2);
-    SL_ConvertToString(pAVar4->constName);
-    SL_ConvertToString(param_5);
+    pAVar3 = BG_PlayerASM_GetAnimsetByIndex(animsetIndex);
+    SL_ConvertToString(pAVar3->constName);
+    SL_ConvertToString(stateName);
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143c94530);
   }
-  if (-1 < param_6) {
-    iVar3 = BG_PlayerASM_GetNumEntriesForStateIndex(uVar2,local_res8[0]);
-    if (param_6 <= iVar3) goto LAB_14024c0fb;
+  if (-1 < entryIndex) {
+    iVar2 = BG_PlayerASM_GetNumEntriesForStateIndex(animsetIndex,local_res8[0]);
+    if (entryIndex <= iVar2) goto LAB_14024c0fb;
   }
-  pAVar4 = BG_PlayerASM_GetAnimsetByIndex(uVar2);
-  SL_ConvertToString(pAVar4->constName);
-  SL_ConvertToString(param_5);
+  pAVar3 = BG_PlayerASM_GetAnimsetByIndex(animsetIndex);
+  SL_ConvertToString(pAVar3->constName);
+  SL_ConvertToString(stateName);
   Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143c94580);
 LAB_14024c0fb:
   if ((local_28[0]->u).m_AIAnimsetState == (AIAnimsetState *)0x0) {
@@ -3168,15 +3179,15 @@ LAB_14024c0fb:
                        0x5e6,ASSERT_TYPE_ASSERT,"(pAnimsetState->u.m_PlayerAnimsetState)","%s");
   }
   if (((local_28[0]->u).m_PlayerAnimsetState)->excludePackMap != false) {
-    SL_ConvertToString(param_5);
+    SL_ConvertToString(stateName);
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143c94680);
   }
-  if (param_9 == COUNT) {
+  if (slot == COUNT) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp",
                        0x5ed,ASSERT_TYPE_ASSERT,"(slot != PlayerASM_AnimSlot::INVALID)","%s");
   }
-  BG_PlayerASM_SetState(param_1,param_9,local_res8[0],param_6);
+  BG_PlayerASM_SetState(context,slot,local_res8[0],entryIndex);
   return;
 }
 
@@ -3193,14 +3204,14 @@ LAB_14024c0fb:
 
 int __cdecl
 BG_PlayerASM_LookupAnimFromAlias
-          (PlayerASM_Context *param_1,BgPlayer_Asm *param_2,int param_3,scr_string_t param_4,
-          scr_string_t param_5)
+          (PlayerASM_Context *context,BgPlayer_Asm *pAsm,int entNum,scr_string_t stateName,
+          scr_string_t alias)
 
 {
   int local_18;
   int local_14 [5];
   
-  BG_PlayerASM_GetAnimEntry(param_1,param_3,param_4,param_5,local_14,&local_18);
+  BG_PlayerASM_GetAnimEntry(context,entNum,stateName,alias,local_14,&local_18);
   return local_18;
 }
 
@@ -3220,7 +3231,7 @@ BG_PlayerASM_LookupAnimFromAlias
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-int __cdecl BG_PlayerASM_EvaluateCondition(characterInfo_t *param_1,uint param_2,uint *param_3)
+int __cdecl BG_PlayerASM_EvaluateCondition(characterInfo_t *ci,uint index,uint *value)
 
 {
   PlayerAnimScriptConditionTypes PVar1;
@@ -3228,33 +3239,33 @@ int __cdecl BG_PlayerASM_EvaluateCondition(characterInfo_t *param_1,uint param_2
   uint uVar3;
   longlong lVar4;
   
-  if (param_1 != (characterInfo_t *)0x0) {
-    PVar1 = BG_GetAnimConditionType(param_2);
+  if (ci != (characterInfo_t *)0x0) {
+    PVar1 = BG_GetAnimConditionType(index);
     if (PVar1 == ANIM_CONDTYPE_BITFLAGS) {
-      iVar2 = BG_CheckAnyBits(param_1->clientConditions[param_2],param_3);
+      iVar2 = BG_CheckAnyBits(ci->clientConditions[index],value);
       if (iVar2 == 0) {
         return 0;
       }
     }
     else if (PVar1 == ANIM_CONDTYPE_VALUE) {
-      if (param_1->clientConditions + param_2 == (uint (*) [8])0x0) {
+      if (ci->clientConditions + index == (uint (*) [8])0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animation_mp.h",0x421,
                            ASSERT_TYPE_ASSERT,"(array)","%s");
       }
-      if (param_3 == (uint *)0x0) {
+      if (value == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animation_mp.h",0x422,
                            ASSERT_TYPE_ASSERT,"(array2)","%s");
       }
       uVar3 = 0;
-      lVar4 = (longlong)(param_1->clientConditions + param_2) - (longlong)param_3;
+      lVar4 = (longlong)(ci->clientConditions + index) - (longlong)value;
       do {
-        if (*(uint *)(lVar4 + (longlong)param_3) != *param_3) {
+        if (*(uint *)(lVar4 + (longlong)value) != *value) {
           return 0;
         }
         uVar3 = uVar3 + 1;
-        param_3 = param_3 + 1;
+        value = value + 1;
       } while (uVar3 < 8);
     }
   }
@@ -3282,13 +3293,13 @@ int __cdecl BG_PlayerASM_EvaluateCondition(characterInfo_t *param_1,uint param_2
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-ASM * __cdecl BG_PlayerASM_GetAssetBySuit(uint param_1)
+ASM * __cdecl BG_PlayerASM_GetAssetBySuit(uint suitIndex)
 
 {
   SuitDef *pSVar1;
   ASM *pAVar2;
   
-  pSVar1 = BG_GetSuitDef(param_1);
+  pSVar1 = BG_GetSuitDef(suitIndex);
   if (pSVar1 == (SuitDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp",
@@ -3323,13 +3334,13 @@ ASM * __cdecl BG_PlayerASM_GetAssetBySuit(uint param_1)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-scr_string_t __cdecl BG_PlayerASM_GetAssetNameBySuit(uint param_1)
+scr_string_t __cdecl BG_PlayerASM_GetAssetNameBySuit(uint suitIndex)
 
 {
   SuitDef *pSVar1;
   ASM *pAVar2;
   
-  pSVar1 = BG_GetSuitDef(param_1);
+  pSVar1 = BG_GetSuitDef(suitIndex);
   if (pSVar1 == (SuitDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp",
@@ -3364,13 +3375,13 @@ scr_string_t __cdecl BG_PlayerASM_GetAssetNameBySuit(uint param_1)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-scr_string_t __cdecl BG_PlayerASM_GetAnimsetNameBySuit(uint param_1)
+scr_string_t __cdecl BG_PlayerASM_GetAnimsetNameBySuit(uint suitIndex)
 
 {
   SuitDef *pSVar1;
   Animset *pAVar2;
   
-  pSVar1 = BG_GetSuitDef(param_1);
+  pSVar1 = BG_GetSuitDef(suitIndex);
   if (pSVar1 == (SuitDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp",
@@ -3406,17 +3417,17 @@ scr_string_t __cdecl BG_PlayerASM_GetAnimsetNameBySuit(uint param_1)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 
-uint __cdecl BG_PlayerASM_GetAnimsetIndexBySuit(uint param_1)
+uint __cdecl BG_PlayerASM_GetAnimsetIndexBySuit(uint suitIndex)
 
 {
   bool bVar1;
   SuitDef *pSVar2;
   Animset *pAVar3;
-  char *pcVar4;
-  uint uVar5;
+  char *name;
+  uint uVar4;
   uint local_res10 [6];
   
-  pSVar2 = BG_GetSuitDef(param_1);
+  pSVar2 = BG_GetSuitDef(suitIndex);
   if (pSVar2 == (SuitDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp",
@@ -3427,13 +3438,13 @@ uint __cdecl BG_PlayerASM_GetAnimsetIndexBySuit(uint param_1)
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143c947c8);
     pAVar3 = pSVar2->animsetAsset;
   }
-  pcVar4 = SL_ConvertToString(pAVar3->constName);
-  bVar1 = NetConstStrings_GetIndexFromName(NETCONSTSTRINGTYPE_PLAYERANIMSET,pcVar4,local_res10);
-  uVar5 = 0;
+  name = SL_ConvertToString(pAVar3->constName);
+  bVar1 = NetConstStrings_GetIndexFromName(NETCONSTSTRINGTYPE_PLAYERANIMSET,name,local_res10);
+  uVar4 = 0;
   if (bVar1) {
-    uVar5 = local_res10[0];
+    uVar4 = local_res10[0];
   }
-  return uVar5;
+  return uVar4;
 }
 
 
@@ -3454,13 +3465,13 @@ uint __cdecl BG_PlayerASM_GetAnimsetIndexBySuit(uint param_1)
 
 bool __cdecl
 BG_PlayersASM_ResetAnimTree
-          (uint param_1,_func___cdecl_void_ptr_ulong64 *param_2,XAnimOwner param_3,
-          characterInfo_t *param_4)
+          (uint animsetIndex,_func___cdecl_void_ptr_ulong64 *alloc,XAnimOwner owner,
+          characterInfo_t *inOutCharacterInfo)
 
 {
   bool bVar1;
-  XAnim_s *pXVar2;
-  XAnimTree *pXVar3;
+  XAnim_s *anims;
+  XAnimTree *pXVar2;
   
   bVar1 = PlayerASM_IsEnabled();
   if (!bVar1) {
@@ -3468,15 +3479,16 @@ BG_PlayersASM_ResetAnimTree
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp",
                        0x651,ASSERT_TYPE_ASSERT,"(PlayerASM_IsEnabled())","%s");
   }
-  if (param_4 != (characterInfo_t *)0x0) {
-    if ((((param_4->usingAnimState == 0) && (param_4->pXAnimTree != (XAnimTree *)0x0)) &&
-        (pXVar2 = BG_PlayerASM_GetAnims(param_1), pXVar2 != (XAnim_s *)0x0)) &&
-       (param_4->pXAnimTree->anims != pXVar2)) {
-      param_4->animTreeDirty = 1;
-      param_4->dobjDirty = 1;
-      XAnimFreeTree(param_4->pXAnimTree,(_func___cdecl_void_void_ptr_ulong64 *)0x0);
-      pXVar3 = XAnimCreateTree(pXVar2,param_2,param_3);
-      param_4->pXAnimTree = pXVar3;
+  if (inOutCharacterInfo != (characterInfo_t *)0x0) {
+    if ((((inOutCharacterInfo->usingAnimState == 0) &&
+         (inOutCharacterInfo->pXAnimTree != (XAnimTree *)0x0)) &&
+        (anims = BG_PlayerASM_GetAnims(animsetIndex), anims != (XAnim_s *)0x0)) &&
+       (inOutCharacterInfo->pXAnimTree->anims != anims)) {
+      inOutCharacterInfo->animTreeDirty = 1;
+      inOutCharacterInfo->dobjDirty = 1;
+      XAnimFreeTree(inOutCharacterInfo->pXAnimTree,(_func___cdecl_void_void_ptr_ulong64 *)0x0);
+      pXVar2 = XAnimCreateTree(anims,alloc,owner);
+      inOutCharacterInfo->pXAnimTree = pXVar2;
       return true;
     }
     return false;
@@ -3503,27 +3515,29 @@ BG_PlayersASM_ResetAnimTree
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
 bool __cdecl
-BG_PlayersASM_ResetSmallAnimTree(uint param_1,XAnimOwner param_2,characterInfo_t *param_3)
+BG_PlayersASM_ResetSmallAnimTree
+          (uint animsetIndex,XAnimOwner owner,characterInfo_t *inOutCharacterInfo)
 
 {
   bool bVar1;
-  XAnim_s *pXVar2;
-  XAnimTree *pXVar3;
+  XAnim_s *anims;
+  XAnimTree *pXVar2;
   
-  if (param_3 == (characterInfo_t *)0x0) {
+  if (inOutCharacterInfo == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp",
                        0x668,ASSERT_TYPE_ASSERT,"(inOutCharacterInfo)","%s");
   }
   bVar1 = PlayerASM_IsEnabled();
   if (bVar1) {
-    if ((((param_3->usingAnimState == 0) && (param_3->pXAnimTree != (XAnimTree *)0x0)) &&
-        (pXVar2 = BG_PlayerASM_GetAnims(param_1), pXVar2 != (XAnim_s *)0x0)) &&
-       (param_3->pXAnimTree->anims != pXVar2)) {
-      param_3->animTreeDirty = 1;
-      Com_XAnimFreeSmallTree(param_3->pXAnimTree);
-      pXVar3 = Com_XAnimCreateSmallTree(pXVar2,param_2);
-      param_3->pXAnimTree = pXVar3;
+    if ((((inOutCharacterInfo->usingAnimState == 0) &&
+         (inOutCharacterInfo->pXAnimTree != (XAnimTree *)0x0)) &&
+        (anims = BG_PlayerASM_GetAnims(animsetIndex), anims != (XAnim_s *)0x0)) &&
+       (inOutCharacterInfo->pXAnimTree->anims != anims)) {
+      inOutCharacterInfo->animTreeDirty = 1;
+      Com_XAnimFreeSmallTree(inOutCharacterInfo->pXAnimTree);
+      pXVar2 = Com_XAnimCreateSmallTree(anims,owner);
+      inOutCharacterInfo->pXAnimTree = pXVar2;
       return true;
     }
     return false;
@@ -3551,38 +3565,38 @@ BG_PlayersASM_ResetSmallAnimTree(uint param_1,XAnimOwner param_2,characterInfo_t
 
 void __cdecl
 BG_PlayersASM_ResetCorpseAnimTree
-          (_func___cdecl_void_ptr_ulong64 *param_1,XAnimOwner param_2,characterInfo_t *param_3,
-          XAnimTree **param_4)
+          (_func___cdecl_void_ptr_ulong64 *alloc,XAnimOwner owner,characterInfo_t *ci,
+          XAnimTree **inOutAnimTree)
 
 {
   bool bVar1;
   XAnim_s *pXVar2;
   XAnimTree *pXVar3;
   
-  if (param_3 == (characterInfo_t *)0x0) {
+  if (ci == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp",
                        0x67e,ASSERT_TYPE_ASSERT,"(ci)","%s");
   }
-  if (param_4 != (XAnimTree **)0x0) {
+  if (inOutAnimTree != (XAnimTree **)0x0) {
     bVar1 = PlayerASM_IsEnabled();
     if (!bVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp",
                          0x680,ASSERT_TYPE_ASSERT,"(PlayerASM_IsEnabled())","%s");
     }
-    if (param_3->usingAnimState == 0) {
-      if (*param_4 != (XAnimTree *)0x0) {
-        pXVar2 = XAnimGetAnims(*param_4);
-        if (pXVar2 == param_3->pXAnimTree->anims) {
+    if (ci->usingAnimState == 0) {
+      if (*inOutAnimTree != (XAnimTree *)0x0) {
+        pXVar2 = XAnimGetAnims(*inOutAnimTree);
+        if (pXVar2 == ci->pXAnimTree->anims) {
           return;
         }
-        if (*param_4 != (XAnimTree *)0x0) {
-          XAnimFreeTree(*param_4,(_func___cdecl_void_void_ptr_ulong64 *)0x0);
+        if (*inOutAnimTree != (XAnimTree *)0x0) {
+          XAnimFreeTree(*inOutAnimTree,(_func___cdecl_void_void_ptr_ulong64 *)0x0);
         }
       }
-      pXVar3 = XAnimCreateTree(param_3->pXAnimTree->anims,param_1,param_2);
-      *param_4 = pXVar3;
+      pXVar3 = XAnimCreateTree(ci->pXAnimTree->anims,alloc,owner);
+      *inOutAnimTree = pXVar3;
     }
     return;
   }
@@ -3601,7 +3615,7 @@ BG_PlayersASM_ResetCorpseAnimTree
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-short __cdecl BG_PlayerASM_GetVelocityDir(playerState_s *param_1,BgHandler *param_2)
+short __cdecl BG_PlayerASM_GetVelocityDir(playerState_s *ps,BgHandler *handler)
 
 {
   undefined1 auVar1 [16];
@@ -3623,21 +3637,21 @@ short __cdecl BG_PlayerASM_GetVelocityDir(playerState_s *param_1,BgHandler *para
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp",
                        0x696,ASSERT_TYPE_ASSERT,"(PlayerASM_IsEnabled())","%s");
   }
-  if (param_2 == (BgHandler *)0x0) {
+  if (handler == (BgHandler *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp",
                        0x697,ASSERT_TYPE_ASSERT,"(handler)","%s");
   }
-  WorldUpReferenceFrame::WorldUpReferenceFrame(&local_50,param_1,param_2);
-  local_60.v[0] = (param_1->velocity).v[0];
-  local_60.v[1] = (param_1->velocity).v[1];
-  local_60.v[2] = (param_1->velocity).v[2];
-  BG_PlayerSecondaryCollision_ClipToVelocityPlane(param_1,&local_60);
+  WorldUpReferenceFrame::WorldUpReferenceFrame(&local_50,ps,handler);
+  local_60.v[0] = (ps->velocity).v[0];
+  local_60.v[1] = (ps->velocity).v[1];
+  local_60.v[2] = (ps->velocity).v[2];
+  BG_PlayerSecondaryCollision_ClipToVelocityPlane(ps,&local_60);
   local_68.v[0] = WorldUpReferenceFrame::GetForwardContribution(&local_50,&local_60);
   local_68.v[1] = WorldUpReferenceFrame::GetRightContribution(&local_50,&local_60);
   fVar5 = local_68.v[1] * local_68.v[1] + local_68.v[0] * local_68.v[0];
   if (fVar5 <= 0.0) {
-    fVar5 = (param_1->viewangles).v[1];
+    fVar5 = (ps->viewangles).v[1];
   }
   else {
     auVar6 = ZEXT416((uint)SQRT(fVar5));
@@ -3677,7 +3691,7 @@ short __cdecl BG_PlayerASM_GetVelocityDir(playerState_s *param_1,BgHandler *para
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-void __cdecl BG_PlayerASM_UpdateAngles(float param_1,characterInfo_t *param_2)
+void __cdecl BG_PlayerASM_UpdateAngles(float velocityAngle,characterInfo_t *ci)
 
 {
   int iVar1;
@@ -3687,18 +3701,18 @@ void __cdecl BG_PlayerASM_UpdateAngles(float param_1,characterInfo_t *param_2)
   undefined1 auVar5 [16];
   float fVar6;
   
-  if (param_2 == (characterInfo_t *)0x0) {
+  if (ci == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp",
                        0x6d7,ASSERT_TYPE_ASSERT,"(ci)","%s");
   }
-  fVar3 = (param_2->legs).yawAngle;
+  fVar3 = (ci->legs).yawAngle;
   fVar6 = 0.0;
-  (param_2->playerASMLocomotion).lerpVelocityDir = param_1;
-  if ((fVar3 != 0.0) || (param_1 != 0.0)) {
+  (ci->playerASMLocomotion).lerpVelocityDir = velocityAngle;
+  if ((fVar3 != 0.0) || (velocityAngle != 0.0)) {
     fVar6 = 0.0;
     iVar1 = BG_DegreesToMovementDir(fVar3);
-    iVar2 = BG_DegreesToMovementDir(param_1);
+    iVar2 = BG_DegreesToMovementDir(velocityAngle);
     iVar1 = BG_MovementDirNormalize180(iVar2 - iVar1);
     fVar3 = BG_MovementDirToDegrees(iVar1);
     auVar5._4_8_ = SUB128(ZEXT812(0),4);
@@ -3714,7 +3728,7 @@ void __cdecl BG_PlayerASM_UpdateAngles(float param_1,characterInfo_t *param_2)
       fVar6 = auVar4._0_4_;
     }
   }
-  (param_2->playerASMLocomotion).strafeAngle = fVar6;
+  (ci->playerASMLocomotion).strafeAngle = fVar6;
   return;
 }
 
@@ -3753,7 +3767,8 @@ void __cdecl BG_PlayerASM_UpdateAngles(float param_1,characterInfo_t *param_2)
 
 void __cdecl
 BG_PlayerASM_StoreCommandDir
-          (int param_1,int param_2,float param_3,float param_4,float param_5,float param_6)
+          (int clientNum,int serverTime,float oldMoveForward,float oldMoveRight,float moveForward,
+          float moveRight)
 
 {
   char cVar1;
@@ -3771,7 +3786,7 @@ BG_PlayerASM_StoreCommandDir
   pBVar2 = BgStatic::GetActiveStatics();
   cVar1 = (**(code **)((longlong)*pBVar2 + 0xa0))(pBVar2);
   if (cVar1 == '\0') {
-    pcVar3 = (characterInfo_t *)(**(code **)((longlong)*pBVar2 + 0xe0))(pBVar2,param_1);
+    pcVar3 = (characterInfo_t *)(**(code **)((longlong)*pBVar2 + 0xe0))(pBVar2,clientNum);
   }
   else {
     this = (CgGlobalsSP *)CG_GetLocalClientGlobals(*(LocalClientNum_t *)(pBVar2 + 1));
@@ -3782,11 +3797,11 @@ BG_PlayerASM_StoreCommandDir
     }
     cVar1 = (**(code **)(*(longlong *)this + 0x50))();
     if (cVar1 == '\0') {
-      pcVar3 = CgGlobalsSP::GetCharacterInfo(this,param_1);
+      pcVar3 = CgGlobalsSP::GetCharacterInfo(this,clientNum);
     }
     else {
       if (*(uint *)(this->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0x1c) <=
-          (uint)param_1) {
+          (uint)clientNum) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_globals_mp_inline.h",
                            0xc,ASSERT_TYPE_ASSERT,
@@ -3796,18 +3811,18 @@ BG_PlayerASM_StoreCommandDir
                           );
       }
       pcVar3 = (characterInfo_t *)
-               ((longlong)param_1 * 0x39c8 +
+               ((longlong)clientNum * 0x39c8 +
                *(longlong *)(this->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0xc));
     }
   }
   if (pcVar3 != (characterInfo_t *)0x0) {
-    local_18.v[0] = param_6;
-    local_18.v[1] = param_5;
-    if (0 < param_2) {
+    local_18.v[0] = moveRight;
+    local_18.v[1] = moveForward;
+    if (0 < serverTime) {
       uVar5 = 0;
       piVar4 = &(pcVar3->playerASMLocomotion).cmdBuffer[0].time;
       do {
-        if (*piVar4 == param_2) {
+        if (*piVar4 == serverTime) {
           return;
         }
         uVar5 = uVar5 + 1;
@@ -3819,7 +3834,7 @@ BG_PlayerASM_StoreCommandDir
     (pcVar3->playerASMLocomotion).cmdBuffer[0].angle = 0;
     (pcVar3->playerASMLocomotion).cmdBuffer[0].length = 0;
     (pcVar3->playerASMLocomotion).cmdBuffer[0].time = 0;
-    (pcVar3->playerASMLocomotion).cmdBuffer[0].time = param_2;
+    (pcVar3->playerASMLocomotion).cmdBuffer[0].time = serverTime;
     fVar6 = vectoyaw(&local_18);
     (pcVar3->playerASMLocomotion).cmdBuffer[0].angle = (ushort)(int)fVar6;
     (pcVar3->playerASMLocomotion).cmdBuffer[0].length =
@@ -3834,10 +3849,10 @@ BG_PlayerASM_StoreCommandDir
 
 // 140247860  BG_PlayerASM_ClearAnimOverrides  (bgame/asm/bg_player_asm_util.cpp:1797)
 
-void __cdecl BG_PlayerASM_ClearAnimOverrides(PlayerASM_AnimOverrides *param_1)
+void __cdecl BG_PlayerASM_ClearAnimOverrides(PlayerASM_AnimOverrides *animOverride)
 
 {
-  memset(param_1,0,0x1c4);
+  memset(animOverride,0,0x1c4);
   return;
 }
 
@@ -3846,28 +3861,28 @@ void __cdecl BG_PlayerASM_ClearAnimOverrides(PlayerASM_AnimOverrides *param_1)
 
 bool __cdecl
 BG_PlayerASM_FindValidAliasAddonOverrides
-          (PlayerASM_AnimOverrides *param_1,scr_string_t param_2,
-          PlayerASM_AnimOverrideEntry **param_3)
+          (PlayerASM_AnimOverrides *animOverride,scr_string_t overrideType,
+          PlayerASM_AnimOverrideEntry **overrideEntry)
 
 {
   uint uVar1;
   ulonglong uVar2;
   PlayerASM_AnimOverrideEntry *pPVar3;
   
-  if (param_1 == (PlayerASM_AnimOverrides *)0x0) {
+  if (animOverride == (PlayerASM_AnimOverrides *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp",
                        0x70c,ASSERT_TYPE_ASSERT,"(animOverride)","%s");
   }
   uVar2 = 0;
-  if (param_1->count != 0) {
+  if (animOverride->count != 0) {
     do {
-      pPVar3 = param_1->entries + uVar2;
-      if ((((param_2 == 0) || (pPVar3->overrideType == param_2)) && (pPVar3->stateName != 0)) &&
-         (pPVar3->overrideType != 0)) {
+      pPVar3 = animOverride->entries + uVar2;
+      if ((((overrideType == 0) || (pPVar3->overrideType == overrideType)) &&
+          (pPVar3->stateName != 0)) && (pPVar3->overrideType != 0)) {
         if (pPVar3->animsetIndex < 4) {
-          if (param_3 != (PlayerASM_AnimOverrideEntry **)0x0) {
-            *param_3 = pPVar3;
+          if (overrideEntry != (PlayerASM_AnimOverrideEntry **)0x0) {
+            *overrideEntry = pPVar3;
           }
           return true;
         }
@@ -3878,7 +3893,7 @@ BG_PlayerASM_FindValidAliasAddonOverrides
       }
       uVar1 = (int)uVar2 + 1;
       uVar2 = (ulonglong)uVar1;
-    } while (uVar1 < param_1->count);
+    } while (uVar1 < animOverride->count);
   }
   return false;
 }
@@ -3902,29 +3917,31 @@ BG_PlayerASM_FindValidAliasAddonOverrides
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 
 bool __cdecl
-BG_PlayerASM_ShouldSkipAddon(characterInfo_t *param_1,uint param_2,int param_3,int param_4)
+BG_PlayerASM_ShouldSkipAddon
+          (characterInfo_t *ci,uint animsetIndex,int addonStateIndex,int entryIndex)
 
 {
   PlayerCustomAnimHandlerType PVar1;
-  Animset *pAVar2;
-  bool bVar3;
+  Animset *pAnimset;
+  bool bVar2;
   AnimsetAlias *local_res8;
   AnimsetAnim *local_28 [2];
   
-  if (param_1 == (characterInfo_t *)0x0) {
+  if (ci == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp",
                        0x729,ASSERT_TYPE_ASSERT,"(ci)","%s");
   }
   local_res8 = (AnimsetAlias *)0x0;
   local_28[0] = (AnimsetAnim *)0x0;
-  pAVar2 = BG_PlayerASM_GetAnimsetByIndex(param_2);
-  if (pAVar2 == (Animset *)0x0) {
+  pAnimset = BG_PlayerASM_GetAnimsetByIndex(animsetIndex);
+  if (pAnimset == (Animset *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp",
                        0x730,ASSERT_TYPE_ASSERT,"(pAnimset)","%s");
   }
-  BG_Animset_GetAliasAndAnimFromStateIndexAndEntry(pAVar2,param_3,param_4,&local_res8,local_28);
+  BG_Animset_GetAliasAndAnimFromStateIndexAndEntry
+            (pAnimset,addonStateIndex,entryIndex,&local_res8,local_28);
   if (local_res8 == (AnimsetAlias *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp",
@@ -3932,15 +3949,15 @@ BG_PlayerASM_ShouldSkipAddon(characterInfo_t *param_1,uint param_2,int param_3,i
   }
   PVar1 = ((local_res8->u).m_PlayerAnimsetAlias)->customAnimHandlerType;
   if (PVar1 == PLAYER_CUSTOM_ANIM_ADDON_START) {
-    bVar3 = param_1->useShadowAnims == false;
+    bVar2 = ci->useShadowAnims == false;
   }
   else if (PVar1 == PLAYER_CUSTOM_ANIM_ADDON_END) {
-    bVar3 = param_1->isFemale == 0;
+    bVar2 = ci->isFemale == 0;
   }
   else {
-    bVar3 = false;
+    bVar2 = false;
   }
-  return bVar3;
+  return bVar2;
 }
 
 
@@ -3970,22 +3987,22 @@ BG_PlayerASM_ShouldSkipAddon(characterInfo_t *param_1,uint param_2,int param_3,i
 
 void __cdecl
 BG_PlayerASM_ApplyAliasAddonOverrides
-          (DObj *param_1,characterInfo_t *param_2,PlayerASM_AnimOverrides *param_3,
-          scr_string_t param_4,bool param_5,XModelNameMap *param_6,uint param_7)
+          (DObj *obj,characterInfo_t *ci,PlayerASM_AnimOverrides *animOverrides,
+          scr_string_t overrideType,bool clear,XModelNameMap *modelNameMap,uint flags)
 
 {
   PlayerCustomAnimHandlerType PVar1;
-  uint uVar2;
-  int iVar3;
-  bool bVar4;
-  Animset *pAVar5;
-  XAnim_s *pXVar6;
-  PlayerASM_AnimOverrideEntry *pPVar7;
-  uint uVar8;
-  float fVar9;
-  float fVar10;
-  float fVar11;
-  float fVar12;
+  uint entryIndex;
+  int stateIndex;
+  bool bVar2;
+  Animset *pAnimset;
+  XAnim_s *pXVar3;
+  PlayerASM_AnimOverrideEntry *pPVar4;
+  uint uVar5;
+  float fVar6;
+  float goalTime;
+  float goalWeight;
+  float goalWeight_00;
   XAnimCurveID local_res18 [8];
   XAnimSubTreeID local_98 [2];
   uint local_94;
@@ -3995,62 +4012,65 @@ BG_PlayerASM_ApplyAliasAddonOverrides
   AnimsetAnim *local_80;
   AnimsetState *local_78 [8];
   
-  if (param_1 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp",
                        0x74e,ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  if (param_3 == (PlayerASM_AnimOverrides *)0x0) {
+  if (animOverrides == (PlayerASM_AnimOverrides *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp",
                        0x74f,ASSERT_TYPE_ASSERT,"(animOverrides)","%s");
   }
-  uVar8 = 0;
-  if (param_3->count != 0) {
-    while ((((pPVar7 = param_3->entries + uVar8, param_4 != 0 && (pPVar7->overrideType != param_4))
-            || (pPVar7->stateName == 0)) || (pPVar7->overrideType == 0))) {
-      uVar8 = uVar8 + 1;
-      if (param_3->count <= uVar8) {
+  uVar5 = 0;
+  if (animOverrides->count != 0) {
+    while ((((pPVar4 = animOverrides->entries + uVar5, overrideType != 0 &&
+             (pPVar4->overrideType != overrideType)) || (pPVar4->stateName == 0)) ||
+           (pPVar4->overrideType == 0))) {
+      uVar5 = uVar5 + 1;
+      if (animOverrides->count <= uVar5) {
         return;
       }
     }
-    if (3 < pPVar7->animsetIndex) {
+    if (3 < pPVar4->animsetIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp",
                          0x715,ASSERT_TYPE_ASSERT,"(!isValid || (entry->animsetIndex < (1 << 2)))",
                          "%s");
     }
-    uVar8 = 0;
-    if (param_3->count != 0) {
-      fVar12 = 1.0;
-      fVar11 = 0.0;
+    uVar5 = 0;
+    if (animOverrides->count != 0) {
+      goalWeight_00 = 1.0;
+      goalWeight = 0.0;
       do {
-        pPVar7 = param_3->entries + uVar8;
-        if (((param_4 == 0) || (param_4 == pPVar7->overrideType)) && (pPVar7->stateName != 0)) {
-          bVar4 = BG_PlayerASM_GetStateInfoByName
-                            (pPVar7->animsetIndex,pPVar7->stateName,local_78,&local_8c);
-          if (!bVar4) {
+        pPVar4 = animOverrides->entries + uVar5;
+        if (((overrideType == 0) || (overrideType == pPVar4->overrideType)) &&
+           (pPVar4->stateName != 0)) {
+          bVar2 = BG_PlayerASM_GetStateInfoByName
+                            (pPVar4->animsetIndex,pPVar4->stateName,local_78,&local_8c);
+          if (!bVar2) {
             return;
           }
           BG_PlayerASM_GetAnimIndexFromStateIndexAndEntry
-                    (pPVar7->animsetIndex,local_8c,pPVar7->entryIndex,&local_94,&local_90,local_98,
+                    (pPVar4->animsetIndex,local_8c,pPVar4->entryIndex,&local_94,&local_90,local_98,
                      local_res18);
-          iVar3 = local_8c;
-          uVar2 = pPVar7->entryIndex;
-          if (param_2 == (characterInfo_t *)0x0) {
+          stateIndex = local_8c;
+          entryIndex = pPVar4->entryIndex;
+          if (ci == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp"
                                ,0x729,ASSERT_TYPE_ASSERT,"(ci)","%s");
           }
           local_88 = (AnimsetAlias *)0x0;
           local_80 = (AnimsetAnim *)0x0;
-          pAVar5 = BG_PlayerASM_GetAnimsetByIndex(pPVar7->animsetIndex);
-          if (pAVar5 == (Animset *)0x0) {
+          pAnimset = BG_PlayerASM_GetAnimsetByIndex(pPVar4->animsetIndex);
+          if (pAnimset == (Animset *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp"
                                ,0x730,ASSERT_TYPE_ASSERT,"(pAnimset)","%s");
           }
-          BG_Animset_GetAliasAndAnimFromStateIndexAndEntry(pAVar5,iVar3,uVar2,&local_88,&local_80);
+          BG_Animset_GetAliasAndAnimFromStateIndexAndEntry
+                    (pAnimset,stateIndex,entryIndex,&local_88,&local_80);
           if (local_88 == (AnimsetAlias *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp"
@@ -4058,49 +4078,49 @@ BG_PlayerASM_ApplyAliasAddonOverrides
           }
           PVar1 = ((local_88->u).m_PlayerAnimsetAlias)->customAnimHandlerType;
           if (PVar1 == PLAYER_CUSTOM_ANIM_ADDON_START) {
-            bVar4 = param_2->useShadowAnims == false;
+            bVar2 = ci->useShadowAnims == false;
 LAB_14024756d:
-            if (bVar4) goto LAB_1402476cd;
+            if (bVar2) goto LAB_1402476cd;
           }
           else if (PVar1 == PLAYER_CUSTOM_ANIM_ADDON_END) {
-            bVar4 = param_2->isFemale == 0;
+            bVar2 = ci->isFemale == 0;
             goto LAB_14024756d;
           }
-          fVar10 = fVar11;
-          if ((param_7 & 4) == 0) {
-            fVar10 = pPVar7->blendTime;
+          goalTime = goalWeight;
+          if ((flags & 4) == 0) {
+            goalTime = pPVar4->blendTime;
           }
-          if (param_5) {
-            pXVar6 = XAnimGetSubTreeAnims(param_1->tree,local_98[0]);
-            if (pXVar6->size <= local_94) {
+          if (clear) {
+            pXVar3 = XAnimGetSubTreeAnims(obj->tree,local_98[0]);
+            if (pXVar3->size <= local_94) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp"
                                  ,0x778,ASSERT_TYPE_ASSERT,
                                  "(unsigned)( animIndex ) < (unsigned)( anims->size )",
                                  "animIndex doesn\'t index anims->size\n\t%i not in [0, %i)");
             }
-            bVar4 = XAnimIsCustomNodeType(pXVar6->entries[local_94].nodeType);
-            if (bVar4) {
-              XAnimSetGoalWeight(param_1,local_90,local_98[0],local_94,fVar11,fVar10,pPVar7->rate,0,
-                                 0,0,DEFAULT,param_6);
+            bVar2 = XAnimIsCustomNodeType(pXVar3->entries[local_94].nodeType);
+            if (bVar2) {
+              XAnimSetGoalWeight(obj,local_90,local_98[0],local_94,goalWeight,goalTime,pPVar4->rate,
+                                 0,0,0,DEFAULT,modelNameMap);
             }
             else {
               XAnimClearTreeGoalWeights
-                        (param_1->tree,local_90,local_98[0],local_94,fVar10,0,param_1,DEFAULT);
+                        (obj->tree,local_90,local_98[0],local_94,goalTime,0,obj,DEFAULT);
             }
           }
           else {
-            fVar9 = XAnimGetGoalWeight(param_1->tree,local_90,local_98[0],local_94);
-            if (fVar9 != fVar12) {
+            fVar6 = XAnimGetGoalWeight(obj->tree,local_90,local_98[0],local_94);
+            if (fVar6 != goalWeight_00) {
               XAnimSetCompleteGoalWeight
-                        (param_1,local_90,local_98[0],local_94,fVar12,fVar10,pPVar7->rate,0,0,
-                         (uint)pPVar7->restart,DEFAULT,param_6);
+                        (obj,local_90,local_98[0],local_94,goalWeight_00,goalTime,pPVar4->rate,0,0,
+                         (uint)pPVar4->restart,DEFAULT,modelNameMap);
             }
           }
         }
 LAB_1402476cd:
-        uVar8 = uVar8 + 1;
-      } while (uVar8 < param_3->count);
+        uVar5 = uVar5 + 1;
+      } while (uVar5 < animOverrides->count);
     }
   }
   return;
@@ -4129,8 +4149,8 @@ LAB_1402476cd:
 
 bool __cdecl
 BG_PlayerASM_EvalConditionMasks
-          (characterInfo_t *param_1,ASM_Instance *param_2,PlayerASM_ConditionMask *param_3,
-          scr_string_t param_4)
+          (characterInfo_t *ci,ASM_Instance *pInst,PlayerASM_ConditionMask *conditionMask,
+          scr_string_t stateName)
 
 {
   bool bVar1;
@@ -4142,23 +4162,23 @@ BG_PlayerASM_EvalConditionMasks
   bool bVar7;
   
   pdVar3 = DVARINT_playerasm_condition_mask_debug;
-  if (param_1 == (characterInfo_t *)0x0) {
+  if (ci == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp",
                        0x792,ASSERT_TYPE_ASSERT,"(ci)","%s");
   }
-  if (param_3 == (PlayerASM_ConditionMask *)0x0) {
+  if (conditionMask == (PlayerASM_ConditionMask *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp",
                        0x793,ASSERT_TYPE_ASSERT,"(conditionMask)","%s");
   }
-  if (param_3->usesNotetrackEvents != false) {
-    if (param_2 == (ASM_Instance *)0x0) {
+  if (conditionMask->usesNotetrackEvents != false) {
+    if (pInst == (ASM_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm.h",0xdc,
                          ASSERT_TYPE_ASSERT,"(pInst)","%s");
     }
-    if (*(char *)((longlong)&param_2[1].m_pASM + 1) != '\0') {
+    if (*(char *)((longlong)&pInst[1].m_pASM + 1) != '\0') {
       if (DVARINT_playerasm_condition_mask_debug == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -4169,27 +4189,27 @@ BG_PlayerASM_EvalConditionMasks
       if ((pdVar3->current).integer != 3) {
         return false;
       }
-      SL_ConvertToString(param_4);
+      SL_ConvertToString(stateName);
       Com_PrintWarning(0x13,"PlayerASM: Updating alias: \'%s\' on \'%s\' - notetrack triggered. \n")
       ;
       return false;
     }
   }
-  iVar4 = BG_CheckAnyOn(param_3->animConditions);
+  iVar4 = BG_CheckAnyOn(conditionMask->animConditions);
   bVar6 = iVar4 == 0;
-  iVar5 = BG_CheckAnyOn(param_3->animEvents);
+  iVar5 = BG_CheckAnyOn(conditionMask->animEvents);
   pdVar3 = DVARINT_playerasm_condition_mask_debug;
   bVar7 = iVar5 != 0;
   if ((iVar4 != 0) || (bVar7)) {
     bVar1 = false;
     if ((!bVar6) &&
-       (iVar4 = BG_CheckAnyBits(param_3->animConditions,param_1->dirtyConditions), bVar1 = false,
+       (iVar4 = BG_CheckAnyBits(conditionMask->animConditions,ci->dirtyConditions), bVar1 = false,
        iVar4 == 0)) {
       bVar1 = true;
     }
     bVar2 = false;
     if ((bVar7) &&
-       (iVar4 = BG_CheckAnyBits(param_3->animEvents,(param_1->clientEvents).events), bVar2 = false,
+       (iVar4 = BG_CheckAnyBits(conditionMask->animEvents,(ci->clientEvents).events), bVar2 = false,
        iVar4 == 0)) {
       bVar2 = true;
     }
@@ -4198,7 +4218,7 @@ BG_PlayerASM_EvalConditionMasks
          (iVar4 = Dvar_GetInt_Internal_DebugName
                             (DVARINT_playerasm_condition_mask_debug,"playerasm_condition_mask_debug"
                             ), iVar4 == 1)) {
-        SL_ConvertToString(param_4);
+        SL_ConvertToString(stateName);
         Com_PrintWarning(0x13,
                          "PlayerASM: Skipped alias: \'%s\' on \'%s\' - anim condition mask used. \n"
                         );
@@ -4207,7 +4227,7 @@ BG_PlayerASM_EvalConditionMasks
          (iVar4 = Dvar_GetInt_Internal_DebugName
                             (DVARINT_playerasm_condition_mask_debug,"playerasm_condition_mask_debug"
                             ), iVar4 == 1)) {
-        SL_ConvertToString(param_4);
+        SL_ConvertToString(stateName);
         Com_PrintWarning(0x13,"PlayerASM: Skipped alias: \'%s\' on \'%s\' - event mask used. \n");
       }
       return true;
@@ -4221,7 +4241,7 @@ BG_PlayerASM_EvalConditionMasks
     }
     Dvar_CheckFrontendServerThread(DVARINT_playerasm_condition_mask_debug);
     if ((pdVar3->current).integer == 3) {
-      SL_ConvertToString(param_4);
+      SL_ConvertToString(stateName);
       Com_PrintWarning(0x13,"PlayerASM: Updating alias: \'%s\' on \'%s\' - mask not found. \n");
       return false;
     }
@@ -4254,8 +4274,8 @@ BG_PlayerASM_EvalConditionMasks
 
 bool __cdecl
 BG_PlayerASM_IsUpdateNeededForFunction
-          (ASM_Context *param_1,ASM_Instance *param_2,PlayerASM_Parameters *param_3,
-          ASM_Transition *param_4,ASM_Function *param_5)
+          (ASM_Context *context,ASM_Instance *pInst,PlayerASM_Parameters *parameters,
+          ASM_Transition *pTransition,ASM_Function *pFunc)
 
 {
   byte bVar1;
@@ -4265,12 +4285,12 @@ BG_PlayerASM_IsUpdateNeededForFunction
   bool bVar5;
   
   pdVar2 = DCONST_DVARBOOL_playerasm_enableConditionMask;
-  if (param_4 == (ASM_Transition *)0x0) {
+  if (pTransition == (ASM_Transition *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp",
                        0x7f0,ASSERT_TYPE_ASSERT,"(pTransition)","%s");
   }
-  if (param_5 == (ASM_Function *)0x0) {
+  if (pFunc == (ASM_Function *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp",
                        0x7f1,ASSERT_TYPE_ASSERT,"(pFunc)","%s");
@@ -4282,20 +4302,20 @@ BG_PlayerASM_IsUpdateNeededForFunction
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_playerasm_enableConditionMask);
   if ((pdVar2->current).enabled != false) {
-    bVar1 = param_5->m_Flags;
+    bVar1 = pFunc->m_Flags;
     if ((((bVar1 & 2) == 0) && (((bVar1 & 1) != 0 || ((bVar1 & 4) != 0)))) &&
-       ((param_5->m_NumParams < 1 || (param_5->m_bNegate == false)))) {
-      if (param_3->ci == (characterInfo_t *)0x0) {
+       ((pFunc->m_NumParams < 1 || (pFunc->m_bNegate == false)))) {
+      if (parameters->ci == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp"
                            ,0x80f,ASSERT_TYPE_ASSERT,"(ci)","%s");
       }
       bVar5 = false;
-      if (((bVar1 & 1) != 0) && ((param_3->ci->clientEvents).hasEvents != false)) {
+      if (((bVar1 & 1) != 0) && ((parameters->ci->clientEvents).hasEvents != false)) {
         bVar5 = true;
       }
       if ((bVar1 & 4) != 0) {
-        pPVar4 = GetPlayerASMInstance(param_2);
+        pPVar4 = GetPlayerASMInstance(pInst);
         if (pPVar4 == (PlayerASM_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp"
@@ -4309,7 +4329,7 @@ BG_PlayerASM_IsUpdateNeededForFunction
          (iVar3 = Dvar_GetInt_Internal_DebugName
                             (DVARINT_playerasm_condition_mask_debug,"playerasm_condition_mask_debug"
                             ), iVar3 == 2)) {
-        SL_ConvertToString(param_3->stateName);
+        SL_ConvertToString(parameters->stateName);
         Com_PrintWarning(0x13,
                          "PlayerASM: Skipped transition function: \'%s\' on state \'%s\' on \'%s\'.\n"
                         );
@@ -4337,27 +4357,27 @@ BG_PlayerASM_IsUpdateNeededForFunction
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 /* WARNING: Enum "PlayerASM_AnimSlot": Some values do not have unique names */
 
-bool __cdecl BG_PlayerASM_IsOnLadder(characterInfo_t *param_1)
+bool __cdecl BG_PlayerASM_IsOnLadder(characterInfo_t *ci)
 
 {
   bool bVar1;
-  uint uVar2;
-  uint uVar3;
-  int iVar4;
+  uint animsetIndex;
+  uint packedAnimIndex;
+  int iVar2;
   
-  if (param_1 == (characterInfo_t *)0x0) {
+  if (ci == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp",
                        0x836,ASSERT_TYPE_ASSERT,"(ci)","%s");
   }
   bVar1 = PlayerASM_IsEnabled();
   if (bVar1) {
-    uVar2 = BG_PlayerASM_GetAnimset(param_1);
-    uVar3 = BG_PlayerASM_GetAnim(param_1,PRIMARY);
-    iVar4 = BG_PlayerASM_DoesAliasHaveAnyFlags(uVar3,uVar2,2);
-    if (iVar4 == 0) {
-      iVar4 = BG_PlayerASM_DoesAliasHaveAnyFlags(uVar3,uVar2,0x100000000);
-      if (iVar4 == 0) {
+    animsetIndex = BG_PlayerASM_GetAnimset(ci);
+    packedAnimIndex = BG_PlayerASM_GetAnim(ci,PRIMARY);
+    iVar2 = BG_PlayerASM_DoesAliasHaveAnyFlags(packedAnimIndex,animsetIndex,2);
+    if (iVar2 == 0) {
+      iVar2 = BG_PlayerASM_DoesAliasHaveAnyFlags(packedAnimIndex,animsetIndex,0x100000000);
+      if (iVar2 == 0) {
         return false;
       }
     }
@@ -4371,13 +4391,14 @@ bool __cdecl BG_PlayerASM_IsOnLadder(characterInfo_t *param_1)
 
 bool __cdecl
 BG_PlayerASM_DebugAnimEventLog_Sorter
-          (PlayerASM_DebugAnimEventInfoEntry *param_1,PlayerASM_DebugAnimEventInfoEntry *param_2)
+          (PlayerASM_DebugAnimEventInfoEntry *sortItem1,PlayerASM_DebugAnimEventInfoEntry *sortItem2
+          )
 
 {
-  if ((param_1->isUsed != false) && (param_2->isUsed == false)) {
+  if ((sortItem1->isUsed != false) && (sortItem2->isUsed == false)) {
     return true;
   }
-  return param_2->serverTime < param_1->serverTime;
+  return sortItem2->serverTime < sortItem1->serverTime;
 }
 
 
@@ -4387,7 +4408,7 @@ BG_PlayerASM_DebugAnimEventLog_Sorter
 
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl BG_PlayerASM_DebugAnimEventLog_Compact(int param_1)
+void __cdecl BG_PlayerASM_DebugAnimEventLog_Compact(int serverTime)
 
 {
   bool bVar1;
@@ -4397,14 +4418,14 @@ void __cdecl BG_PlayerASM_DebugAnimEventLog_Compact(int param_1)
   bVar2 = false;
   if (s_debugAnimEventInfoLog.entries[0].isUsed != false) {
     if ((s_debugAnimEventInfoLog.entries[0].isServer == false) ||
-       (0x1f2 < (s_debugAnimEventInfoLog.entries[0].serverTime - param_1) - 1U)) {
+       (0x1f2 < (s_debugAnimEventInfoLog.entries[0].serverTime - serverTime) - 1U)) {
       bVar1 = false;
     }
     else {
       bVar1 = true;
     }
-    if (((0 < s_debugAnimEventInfoLog.entries[0].serverTime - param_1) && (!bVar1)) ||
-       (500 < param_1 - s_debugAnimEventInfoLog.entries[0].serverTime)) {
+    if (((0 < s_debugAnimEventInfoLog.entries[0].serverTime - serverTime) && (!bVar1)) ||
+       (500 < serverTime - s_debugAnimEventInfoLog.entries[0].serverTime)) {
       memset(&s_debugAnimEventInfoLog,0,0x6c);
       s_debugAnimEventInfoLog.entryCount = s_debugAnimEventInfoLog.entryCount + -1;
       bVar2 = true;
@@ -4412,14 +4433,14 @@ void __cdecl BG_PlayerASM_DebugAnimEventLog_Compact(int param_1)
   }
   if (s_debugAnimEventInfoLog.entries[1].isUsed != false) {
     if ((s_debugAnimEventInfoLog.entries[1].isServer == false) ||
-       (0x1f2 < (s_debugAnimEventInfoLog.entries[1].serverTime - param_1) - 1U)) {
+       (0x1f2 < (s_debugAnimEventInfoLog.entries[1].serverTime - serverTime) - 1U)) {
       bVar1 = false;
     }
     else {
       bVar1 = true;
     }
-    if (((0 < s_debugAnimEventInfoLog.entries[1].serverTime - param_1) && (!bVar1)) ||
-       (500 < param_1 - s_debugAnimEventInfoLog.entries[1].serverTime)) {
+    if (((0 < s_debugAnimEventInfoLog.entries[1].serverTime - serverTime) && (!bVar1)) ||
+       (500 < serverTime - s_debugAnimEventInfoLog.entries[1].serverTime)) {
       memset(s_debugAnimEventInfoLog.entries + 1,0,0x6c);
       s_debugAnimEventInfoLog.entryCount = s_debugAnimEventInfoLog.entryCount + -1;
       bVar2 = true;
@@ -4427,14 +4448,14 @@ void __cdecl BG_PlayerASM_DebugAnimEventLog_Compact(int param_1)
   }
   if (s_debugAnimEventInfoLog.entries[2].isUsed != false) {
     if ((s_debugAnimEventInfoLog.entries[2].isServer == false) ||
-       (0x1f2 < (s_debugAnimEventInfoLog.entries[2].serverTime - param_1) - 1U)) {
+       (0x1f2 < (s_debugAnimEventInfoLog.entries[2].serverTime - serverTime) - 1U)) {
       bVar1 = false;
     }
     else {
       bVar1 = true;
     }
-    if (((0 < s_debugAnimEventInfoLog.entries[2].serverTime - param_1) && (!bVar1)) ||
-       (500 < param_1 - s_debugAnimEventInfoLog.entries[2].serverTime)) {
+    if (((0 < s_debugAnimEventInfoLog.entries[2].serverTime - serverTime) && (!bVar1)) ||
+       (500 < serverTime - s_debugAnimEventInfoLog.entries[2].serverTime)) {
       memset(s_debugAnimEventInfoLog.entries + 2,0,0x6c);
       s_debugAnimEventInfoLog.entryCount = s_debugAnimEventInfoLog.entryCount + -1;
       bVar2 = true;
@@ -4442,14 +4463,14 @@ void __cdecl BG_PlayerASM_DebugAnimEventLog_Compact(int param_1)
   }
   if (s_debugAnimEventInfoLog.entries[3].isUsed != false) {
     if ((s_debugAnimEventInfoLog.entries[3].isServer == false) ||
-       (0x1f2 < (s_debugAnimEventInfoLog.entries[3].serverTime - param_1) - 1U)) {
+       (0x1f2 < (s_debugAnimEventInfoLog.entries[3].serverTime - serverTime) - 1U)) {
       bVar1 = false;
     }
     else {
       bVar1 = true;
     }
-    if (((0 < s_debugAnimEventInfoLog.entries[3].serverTime - param_1) && (!bVar1)) ||
-       (500 < param_1 - s_debugAnimEventInfoLog.entries[3].serverTime)) {
+    if (((0 < s_debugAnimEventInfoLog.entries[3].serverTime - serverTime) && (!bVar1)) ||
+       (500 < serverTime - s_debugAnimEventInfoLog.entries[3].serverTime)) {
       memset(s_debugAnimEventInfoLog.entries + 3,0,0x6c);
       s_debugAnimEventInfoLog.entryCount = s_debugAnimEventInfoLog.entryCount + -1;
       bVar2 = true;
@@ -4457,14 +4478,14 @@ void __cdecl BG_PlayerASM_DebugAnimEventLog_Compact(int param_1)
   }
   if (s_debugAnimEventInfoLog.entries[4].isUsed != false) {
     if ((s_debugAnimEventInfoLog.entries[4].isServer == false) ||
-       (0x1f2 < (s_debugAnimEventInfoLog.entries[4].serverTime - param_1) - 1U)) {
+       (0x1f2 < (s_debugAnimEventInfoLog.entries[4].serverTime - serverTime) - 1U)) {
       bVar1 = false;
     }
     else {
       bVar1 = true;
     }
-    if (((0 < s_debugAnimEventInfoLog.entries[4].serverTime - param_1) && (!bVar1)) ||
-       (500 < param_1 - s_debugAnimEventInfoLog.entries[4].serverTime)) {
+    if (((0 < s_debugAnimEventInfoLog.entries[4].serverTime - serverTime) && (!bVar1)) ||
+       (500 < serverTime - s_debugAnimEventInfoLog.entries[4].serverTime)) {
       memset(s_debugAnimEventInfoLog.entries + 4,0,0x6c);
       s_debugAnimEventInfoLog.entryCount = s_debugAnimEventInfoLog.entryCount + -1;
       bVar2 = true;
@@ -4472,14 +4493,14 @@ void __cdecl BG_PlayerASM_DebugAnimEventLog_Compact(int param_1)
   }
   if (s_debugAnimEventInfoLog.entries[5].isUsed != false) {
     if ((s_debugAnimEventInfoLog.entries[5].isServer == false) ||
-       (0x1f2 < (s_debugAnimEventInfoLog.entries[5].serverTime - param_1) - 1U)) {
+       (0x1f2 < (s_debugAnimEventInfoLog.entries[5].serverTime - serverTime) - 1U)) {
       bVar1 = false;
     }
     else {
       bVar1 = true;
     }
-    if (((0 < s_debugAnimEventInfoLog.entries[5].serverTime - param_1) && (!bVar1)) ||
-       (500 < param_1 - s_debugAnimEventInfoLog.entries[5].serverTime)) {
+    if (((0 < s_debugAnimEventInfoLog.entries[5].serverTime - serverTime) && (!bVar1)) ||
+       (500 < serverTime - s_debugAnimEventInfoLog.entries[5].serverTime)) {
       memset(s_debugAnimEventInfoLog.entries + 5,0,0x6c);
       s_debugAnimEventInfoLog.entryCount = s_debugAnimEventInfoLog.entryCount + -1;
       bVar2 = true;
@@ -4487,14 +4508,14 @@ void __cdecl BG_PlayerASM_DebugAnimEventLog_Compact(int param_1)
   }
   if (s_debugAnimEventInfoLog.entries[6].isUsed != false) {
     if ((s_debugAnimEventInfoLog.entries[6].isServer == false) ||
-       (0x1f2 < (s_debugAnimEventInfoLog.entries[6].serverTime - param_1) - 1U)) {
+       (0x1f2 < (s_debugAnimEventInfoLog.entries[6].serverTime - serverTime) - 1U)) {
       bVar1 = false;
     }
     else {
       bVar1 = true;
     }
-    if (((0 < s_debugAnimEventInfoLog.entries[6].serverTime - param_1) && (!bVar1)) ||
-       (500 < param_1 - s_debugAnimEventInfoLog.entries[6].serverTime)) {
+    if (((0 < s_debugAnimEventInfoLog.entries[6].serverTime - serverTime) && (!bVar1)) ||
+       (500 < serverTime - s_debugAnimEventInfoLog.entries[6].serverTime)) {
       memset(s_debugAnimEventInfoLog.entries + 6,0,0x6c);
       s_debugAnimEventInfoLog.entryCount = s_debugAnimEventInfoLog.entryCount + -1;
       bVar2 = true;
@@ -4506,14 +4527,14 @@ LAB_1402484c3:
   }
   else {
     if ((s_debugAnimEventInfoLog.entries[7].isServer == false) ||
-       (0x1f2 < (s_debugAnimEventInfoLog.entries[7].serverTime - param_1) - 1U)) {
+       (0x1f2 < (s_debugAnimEventInfoLog.entries[7].serverTime - serverTime) - 1U)) {
       bVar1 = false;
     }
     else {
       bVar1 = true;
     }
-    if (((s_debugAnimEventInfoLog.entries[7].serverTime - param_1 < 1) || (bVar1)) &&
-       (param_1 - s_debugAnimEventInfoLog.entries[7].serverTime < 0x1f5)) goto LAB_1402484c3;
+    if (((s_debugAnimEventInfoLog.entries[7].serverTime - serverTime < 1) || (bVar1)) &&
+       (serverTime - s_debugAnimEventInfoLog.entries[7].serverTime < 0x1f5)) goto LAB_1402484c3;
     memset(s_debugAnimEventInfoLog.entries + 7,0,0x6c);
     s_debugAnimEventInfoLog.entryCount = s_debugAnimEventInfoLog.entryCount + -1;
   }
@@ -4531,7 +4552,7 @@ LAB_1402484e8:
 // 140248650  BG_PlayerASM_DebugAnimEventLog_IsEnabled  (bgame/asm/bg_player_asm_util.cpp:2184)
 // global DVARINT_animscript_debug 14bb30ed0 HighGlobal dvar_t * (8)
 
-bool __cdecl BG_PlayerASM_DebugAnimEventLog_IsEnabled(int param_1)
+bool __cdecl BG_PlayerASM_DebugAnimEventLog_IsEnabled(int entNum)
 
 {
   dvar_t *pdVar1;
@@ -4543,7 +4564,7 @@ bool __cdecl BG_PlayerASM_DebugAnimEventLog_IsEnabled(int param_1)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARINT_animscript_debug);
-  if (((pdVar1->current).integer != -1) && ((pdVar1->current).integer == param_1)) {
+  if (((pdVar1->current).integer != -1) && ((pdVar1->current).integer == entNum)) {
     return true;
   }
   return false;
@@ -4556,7 +4577,7 @@ bool __cdecl BG_PlayerASM_DebugAnimEventLog_IsEnabled(int param_1)
 
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl BG_PlayerASM_DebugAnimEventLog_AddEntry(int param_1,int param_2,events_t *param_3)
+void __cdecl BG_PlayerASM_DebugAnimEventLog_AddEntry(int entNum,int serverTime,events_t *events)
 
 {
   undefined8 uVar1;
@@ -4578,8 +4599,8 @@ void __cdecl BG_PlayerASM_DebugAnimEventLog_AddEntry(int param_1,int param_2,eve
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARINT_animscript_debug);
-  if ((((pdVar5->current).integer != -1) && ((pdVar5->current).integer == param_1)) &&
-     (iVar7 = BG_CheckAnyOn(param_3->events), iVar7 != 0)) {
+  if ((((pdVar5->current).integer != -1) && ((pdVar5->current).integer == entNum)) &&
+     (iVar7 = BG_CheckAnyOn(events->events), iVar7 != 0)) {
     Sys_EnterCriticalSection(CRITSECT_DEBUG_ANIM_EVENT_LOG);
     bVar6 = ASM_IsServerThread();
     pPVar11 = (PlayerASM_DebugAnimEventInfoLog *)0x0;
@@ -4588,7 +4609,7 @@ void __cdecl BG_PlayerASM_DebugAnimEventLog_AddEntry(int param_1,int param_2,eve
       pPVar8 = pPVar11;
       do {
         if (((pbVar9[-1] != false) &&
-            (((PlayerASM_DebugAnimEventInfoEntry *)(pbVar9 + -0x69))->serverTime == param_2)) &&
+            (((PlayerASM_DebugAnimEventInfoEntry *)(pbVar9 + -0x69))->serverTime == serverTime)) &&
            (*pbVar9 == bVar6)) goto LAB_14024814b;
         uVar10 = (int)pPVar8 + 1;
         pPVar8 = (PlayerASM_DebugAnimEventInfoLog *)(ulonglong)uVar10;
@@ -4610,31 +4631,31 @@ void __cdecl BG_PlayerASM_DebugAnimEventLog_AddEntry(int param_1,int param_2,eve
       } while ((longlong)pPVar8 < 0x1489b8770);
     }
     pPVar11->entries[0].isUsed = true;
-    pPVar11->entries[0].serverTime = param_2;
+    pPVar11->entries[0].serverTime = serverTime;
     pPVar11->entries[0].isServer = bVar6;
-    uVar1 = *(undefined8 *)(param_3->events + 2);
-    uVar2 = *(undefined8 *)(param_3->events + 4);
-    uVar3 = *(undefined8 *)(param_3->events + 6);
-    *(undefined8 *)pPVar11->entries[0].events.events = *(undefined8 *)param_3->events;
+    uVar1 = *(undefined8 *)(events->events + 2);
+    uVar2 = *(undefined8 *)(events->events + 4);
+    uVar3 = *(undefined8 *)(events->events + 6);
+    *(undefined8 *)pPVar11->entries[0].events.events = *(undefined8 *)events->events;
     *(undefined8 *)(pPVar11->entries[0].events.events + 2) = uVar1;
     *(undefined8 *)(pPVar11->entries[0].events.events + 4) = uVar2;
     *(undefined8 *)(pPVar11->entries[0].events.events + 6) = uVar3;
-    uVar1 = *(undefined8 *)(param_3->isContinue + 2);
-    uVar2 = *(undefined8 *)(param_3->isContinue + 4);
-    uVar3 = *(undefined8 *)(param_3->isContinue + 6);
-    *(undefined8 *)pPVar11->entries[0].events.isContinue = *(undefined8 *)param_3->isContinue;
+    uVar1 = *(undefined8 *)(events->isContinue + 2);
+    uVar2 = *(undefined8 *)(events->isContinue + 4);
+    uVar3 = *(undefined8 *)(events->isContinue + 6);
+    *(undefined8 *)pPVar11->entries[0].events.isContinue = *(undefined8 *)events->isContinue;
     *(undefined8 *)(pPVar11->entries[0].events.isContinue + 2) = uVar1;
     *(undefined8 *)(pPVar11->entries[0].events.isContinue + 4) = uVar2;
     *(undefined8 *)(pPVar11->entries[0].events.isContinue + 6) = uVar3;
-    uVar1 = *(undefined8 *)(param_3->force + 2);
-    uVar2 = *(undefined8 *)(param_3->force + 4);
-    uVar3 = *(undefined8 *)(param_3->force + 6);
-    *(undefined8 *)pPVar11->entries[0].events.force = *(undefined8 *)param_3->force;
+    uVar1 = *(undefined8 *)(events->force + 2);
+    uVar2 = *(undefined8 *)(events->force + 4);
+    uVar3 = *(undefined8 *)(events->force + 6);
+    *(undefined8 *)pPVar11->entries[0].events.force = *(undefined8 *)events->force;
     *(undefined8 *)(pPVar11->entries[0].events.force + 2) = uVar1;
     *(undefined8 *)(pPVar11->entries[0].events.force + 4) = uVar2;
     *(undefined8 *)(pPVar11->entries[0].events.force + 6) = uVar3;
-    uVar4 = *(undefined3 *)&param_3->field_0x61;
-    pPVar11->entries[0].events.hasEvents = param_3->hasEvents;
+    uVar4 = *(undefined3 *)&events->field_0x61;
+    pPVar11->entries[0].events.hasEvents = events->hasEvents;
     *(undefined3 *)&pPVar11->entries[0].events.field_0x61 = uVar4;
     std::
     _Sort_unchecked<PlayerASM_DebugAnimEventInfoEntry_*,bool_(__cdecl*)(PlayerASM_DebugAnimEventInfoEntry_&,PlayerASM_DebugAnimEventInfoEntry_&)>
@@ -4661,10 +4682,10 @@ int __cdecl BG_PlayerASM_DebugAnimEventLog_GetNumEntries(void)
 // 1402485C0  BG_PlayerASM_DebugAnimEventLog_GetEntry  (bgame/asm/bg_player_asm_util.cpp:2261)
 // global s_debugAnimEventInfoLog 1489b8770 HighGlobal int (4)
 
-PlayerASM_DebugAnimEventInfoEntry * __cdecl BG_PlayerASM_DebugAnimEventLog_GetEntry(int param_1)
+PlayerASM_DebugAnimEventInfoEntry * __cdecl BG_PlayerASM_DebugAnimEventLog_GetEntry(int entryIndex)
 
 {
-  if ((uint)s_debugAnimEventInfoLog.entryCount <= (uint)param_1) {
+  if ((uint)s_debugAnimEventInfoLog.entryCount <= (uint)entryIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_util.cpp",
                        0x8d6,ASSERT_TYPE_ASSERT,
@@ -4673,7 +4694,7 @@ PlayerASM_DebugAnimEventInfoEntry * __cdecl BG_PlayerASM_DebugAnimEventLog_GetEn
                        "entryIndex doesn\'t index s_debugAnimEventInfoLog.entryCount\n\t%i not in [0, %i)"
                       );
   }
-  return s_debugAnimEventInfoLog.entries + param_1;
+  return s_debugAnimEventInfoLog.entries + entryIndex;
 }
 
 
@@ -4682,10 +4703,10 @@ PlayerASM_DebugAnimEventInfoEntry * __cdecl BG_PlayerASM_DebugAnimEventLog_GetEn
 void __cdecl
 std::
 _Pop_heap_hole_by_index<PlayerASM_DebugAnimEventInfoEntry_*,PlayerASM_DebugAnimEventInfoEntry,bool_(__cdecl*)(PlayerASM_DebugAnimEventInfoEntry_&,PlayerASM_DebugAnimEventInfoEntry_&)>
-          (PlayerASM_DebugAnimEventInfoEntry *param_1,long64 param_2,long64 param_3,
-          PlayerASM_DebugAnimEventInfoEntry *param_4,
+          (PlayerASM_DebugAnimEventInfoEntry *_First,long64 _Hole,long64 _Bottom,
+          PlayerASM_DebugAnimEventInfoEntry *_Val,
           _func___cdecl_bool_PlayerASM_DebugAnimEventInfoEntry_ptr_PlayerASM_DebugAnimEventInfoEntry_ptr
-          *param_5)
+          *_Pred)
 
 {
   undefined8 uVar1;
@@ -4701,26 +4722,26 @@ _Pop_heap_hole_by_index<PlayerASM_DebugAnimEventInfoEntry_*,PlayerASM_DebugAnimE
   PlayerASM_DebugAnimEventInfoEntry *pPVar11;
   longlong lVar12;
   
-  lVar12 = param_3 + -1 >> 1;
-  lVar4 = param_2;
+  lVar12 = _Bottom + -1 >> 1;
+  lVar4 = _Hole;
   while (lVar4 < lVar12) {
     lVar10 = lVar4 * 2 + 2;
-    bVar8 = (*param_5)(param_1 + lVar10,param_1 + lVar10 + -1);
+    bVar8 = (*_Pred)(_First + lVar10,_First + lVar10 + -1);
     if (bVar8) {
       lVar10 = lVar4 * 2 + 1;
     }
-    pPVar11 = param_1 + lVar10;
+    pPVar11 = _First + lVar10;
     uVar6 = (pPVar11->events).events[0];
     uVar1 = *(undefined8 *)((pPVar11->events).events + 1);
     uVar2 = *(undefined8 *)((pPVar11->events).events + 3);
     uVar3 = *(undefined8 *)((pPVar11->events).events + 5);
-    pPVar9 = param_1 + lVar4;
+    pPVar9 = _First + lVar4;
     pPVar9->serverTime = pPVar11->serverTime;
     (pPVar9->events).events[0] = uVar6;
     *(undefined8 *)((pPVar9->events).events + 1) = uVar1;
     *(undefined8 *)((pPVar9->events).events + 3) = uVar2;
     *(undefined8 *)((pPVar9->events).events + 5) = uVar3;
-    peVar5 = &param_1[lVar10].events;
+    peVar5 = &_First[lVar10].events;
     uVar1 = *(undefined8 *)(peVar5->isContinue + 1);
     uVar2 = *(undefined8 *)(peVar5->isContinue + 3);
     uVar3 = *(undefined8 *)(peVar5->isContinue + 5);
@@ -4728,7 +4749,7 @@ _Pop_heap_hole_by_index<PlayerASM_DebugAnimEventInfoEntry_*,PlayerASM_DebugAnimE
     *(undefined8 *)((pPVar9->events).isContinue + 1) = uVar1;
     *(undefined8 *)((pPVar9->events).isContinue + 3) = uVar2;
     *(undefined8 *)((pPVar9->events).isContinue + 5) = uVar3;
-    peVar5 = &param_1[lVar10].events;
+    peVar5 = &_First[lVar10].events;
     uVar1 = *(undefined8 *)(peVar5->force + 1);
     uVar2 = *(undefined8 *)(peVar5->force + 3);
     uVar3 = *(undefined8 *)(peVar5->force + 5);
@@ -4736,8 +4757,8 @@ _Pop_heap_hole_by_index<PlayerASM_DebugAnimEventInfoEntry_*,PlayerASM_DebugAnimE
     *(undefined8 *)((pPVar9->events).force + 1) = uVar1;
     *(undefined8 *)((pPVar9->events).force + 3) = uVar2;
     *(undefined8 *)((pPVar9->events).force + 5) = uVar3;
-    *(undefined8 *)((pPVar9->events).force + 7) = *(undefined8 *)(param_1[lVar10].events.force + 7);
-    pPVar11 = param_1 + lVar10;
+    *(undefined8 *)((pPVar9->events).force + 7) = *(undefined8 *)(_First[lVar10].events.force + 7);
+    pPVar11 = _First + lVar10;
     bVar8 = pPVar11->isServer;
     uVar7 = *(undefined2 *)&pPVar11->field_0x6a;
     pPVar9->isUsed = pPVar11->isUsed;
@@ -4745,19 +4766,19 @@ _Pop_heap_hole_by_index<PlayerASM_DebugAnimEventInfoEntry_*,PlayerASM_DebugAnimE
     *(undefined2 *)&pPVar9->field_0x6a = uVar7;
     lVar4 = lVar10;
   }
-  if ((lVar4 == lVar12) && ((param_3 & 1U) == 0)) {
-    pPVar11 = param_1 + param_3 + -1;
+  if ((lVar4 == lVar12) && ((_Bottom & 1U) == 0)) {
+    pPVar11 = _First + _Bottom + -1;
     uVar6 = (pPVar11->events).events[0];
     uVar1 = *(undefined8 *)((pPVar11->events).events + 1);
     uVar2 = *(undefined8 *)((pPVar11->events).events + 3);
     uVar3 = *(undefined8 *)((pPVar11->events).events + 5);
-    pPVar9 = param_1 + lVar4;
+    pPVar9 = _First + lVar4;
     pPVar9->serverTime = pPVar11->serverTime;
     (pPVar9->events).events[0] = uVar6;
     *(undefined8 *)((pPVar9->events).events + 1) = uVar1;
     *(undefined8 *)((pPVar9->events).events + 3) = uVar2;
     *(undefined8 *)((pPVar9->events).events + 5) = uVar3;
-    peVar5 = &param_1[param_3 + -1].events;
+    peVar5 = &_First[_Bottom + -1].events;
     uVar1 = *(undefined8 *)(peVar5->isContinue + 1);
     uVar2 = *(undefined8 *)(peVar5->isContinue + 3);
     uVar3 = *(undefined8 *)(peVar5->isContinue + 5);
@@ -4765,7 +4786,7 @@ _Pop_heap_hole_by_index<PlayerASM_DebugAnimEventInfoEntry_*,PlayerASM_DebugAnimE
     *(undefined8 *)((pPVar9->events).isContinue + 1) = uVar1;
     *(undefined8 *)((pPVar9->events).isContinue + 3) = uVar2;
     *(undefined8 *)((pPVar9->events).isContinue + 5) = uVar3;
-    peVar5 = &param_1[param_3 + -1].events;
+    peVar5 = &_First[_Bottom + -1].events;
     uVar1 = *(undefined8 *)(peVar5->force + 1);
     uVar2 = *(undefined8 *)(peVar5->force + 3);
     uVar3 = *(undefined8 *)(peVar5->force + 5);
@@ -4774,25 +4795,25 @@ _Pop_heap_hole_by_index<PlayerASM_DebugAnimEventInfoEntry_*,PlayerASM_DebugAnimE
     *(undefined8 *)((pPVar9->events).force + 3) = uVar2;
     *(undefined8 *)((pPVar9->events).force + 5) = uVar3;
     *(undefined8 *)((pPVar9->events).force + 7) =
-         *(undefined8 *)(param_1[param_3 + -1].events.force + 7);
-    pPVar11 = param_1 + param_3 + -1;
+         *(undefined8 *)(_First[_Bottom + -1].events.force + 7);
+    pPVar11 = _First + _Bottom + -1;
     bVar8 = pPVar11->isServer;
     uVar7 = *(undefined2 *)&pPVar11->field_0x6a;
     pPVar9->isUsed = pPVar11->isUsed;
     pPVar9->isServer = bVar8;
     *(undefined2 *)&pPVar9->field_0x6a = uVar7;
-    lVar4 = param_3 + -1;
+    lVar4 = _Bottom + -1;
   }
-  while (param_2 < lVar4) {
+  while (_Hole < lVar4) {
     lVar12 = lVar4 + -1 >> 1;
-    pPVar11 = param_1 + lVar12;
-    bVar8 = (*param_5)(pPVar11,param_4);
+    pPVar11 = _First + lVar12;
+    bVar8 = (*_Pred)(pPVar11,_Val);
     if (!bVar8) break;
     uVar6 = (pPVar11->events).events[0];
     uVar1 = *(undefined8 *)((pPVar11->events).events + 1);
     uVar2 = *(undefined8 *)((pPVar11->events).events + 3);
     uVar3 = *(undefined8 *)((pPVar11->events).events + 5);
-    pPVar9 = param_1 + lVar4;
+    pPVar9 = _First + lVar4;
     pPVar9->serverTime = pPVar11->serverTime;
     (pPVar9->events).events[0] = uVar6;
     *(undefined8 *)((pPVar9->events).events + 1) = uVar1;
@@ -4821,35 +4842,35 @@ _Pop_heap_hole_by_index<PlayerASM_DebugAnimEventInfoEntry_*,PlayerASM_DebugAnimE
     *(undefined2 *)&pPVar9->field_0x6a = uVar7;
     lVar4 = lVar12;
   }
-  uVar6 = (param_4->events).events[0];
-  uVar1 = *(undefined8 *)((param_4->events).events + 1);
-  uVar2 = *(undefined8 *)((param_4->events).events + 3);
-  uVar3 = *(undefined8 *)((param_4->events).events + 5);
-  pPVar11 = param_1 + lVar4;
-  pPVar11->serverTime = param_4->serverTime;
+  uVar6 = (_Val->events).events[0];
+  uVar1 = *(undefined8 *)((_Val->events).events + 1);
+  uVar2 = *(undefined8 *)((_Val->events).events + 3);
+  uVar3 = *(undefined8 *)((_Val->events).events + 5);
+  pPVar11 = _First + lVar4;
+  pPVar11->serverTime = _Val->serverTime;
   (pPVar11->events).events[0] = uVar6;
   *(undefined8 *)((pPVar11->events).events + 1) = uVar1;
   *(undefined8 *)((pPVar11->events).events + 3) = uVar2;
   *(undefined8 *)((pPVar11->events).events + 5) = uVar3;
-  uVar1 = *(undefined8 *)((param_4->events).isContinue + 1);
-  uVar2 = *(undefined8 *)((param_4->events).isContinue + 3);
-  uVar3 = *(undefined8 *)((param_4->events).isContinue + 5);
-  *(undefined8 *)((pPVar11->events).events + 7) = *(undefined8 *)((param_4->events).events + 7);
+  uVar1 = *(undefined8 *)((_Val->events).isContinue + 1);
+  uVar2 = *(undefined8 *)((_Val->events).isContinue + 3);
+  uVar3 = *(undefined8 *)((_Val->events).isContinue + 5);
+  *(undefined8 *)((pPVar11->events).events + 7) = *(undefined8 *)((_Val->events).events + 7);
   *(undefined8 *)((pPVar11->events).isContinue + 1) = uVar1;
   *(undefined8 *)((pPVar11->events).isContinue + 3) = uVar2;
   *(undefined8 *)((pPVar11->events).isContinue + 5) = uVar3;
-  uVar1 = *(undefined8 *)((param_4->events).force + 1);
-  uVar2 = *(undefined8 *)((param_4->events).force + 3);
-  uVar3 = *(undefined8 *)((param_4->events).force + 5);
-  *(undefined8 *)((pPVar11->events).isContinue + 7) =
-       *(undefined8 *)((param_4->events).isContinue + 7);
+  uVar1 = *(undefined8 *)((_Val->events).force + 1);
+  uVar2 = *(undefined8 *)((_Val->events).force + 3);
+  uVar3 = *(undefined8 *)((_Val->events).force + 5);
+  *(undefined8 *)((pPVar11->events).isContinue + 7) = *(undefined8 *)((_Val->events).isContinue + 7)
+  ;
   *(undefined8 *)((pPVar11->events).force + 1) = uVar1;
   *(undefined8 *)((pPVar11->events).force + 3) = uVar2;
   *(undefined8 *)((pPVar11->events).force + 5) = uVar3;
-  *(undefined8 *)((pPVar11->events).force + 7) = *(undefined8 *)((param_4->events).force + 7);
-  bVar8 = param_4->isServer;
-  uVar7 = *(undefined2 *)&param_4->field_0x6a;
-  pPVar11->isUsed = param_4->isUsed;
+  *(undefined8 *)((pPVar11->events).force + 7) = *(undefined8 *)((_Val->events).force + 7);
+  bVar8 = _Val->isServer;
+  uVar7 = *(undefined2 *)&_Val->field_0x6a;
+  pPVar11->isUsed = _Val->isUsed;
   pPVar11->isServer = bVar8;
   *(undefined2 *)&pPVar11->field_0x6a = uVar7;
   return;
@@ -4861,10 +4882,10 @@ _Pop_heap_hole_by_index<PlayerASM_DebugAnimEventInfoEntry_*,PlayerASM_DebugAnimE
 void __cdecl
 std::
 _Med3_unchecked<PlayerASM_DebugAnimEventInfoEntry_*,bool_(__cdecl*)(PlayerASM_DebugAnimEventInfoEntry_&,PlayerASM_DebugAnimEventInfoEntry_&)>
-          (PlayerASM_DebugAnimEventInfoEntry *param_1,PlayerASM_DebugAnimEventInfoEntry *param_2,
-          PlayerASM_DebugAnimEventInfoEntry *param_3,
+          (PlayerASM_DebugAnimEventInfoEntry *_First,PlayerASM_DebugAnimEventInfoEntry *_Mid,
+          PlayerASM_DebugAnimEventInfoEntry *_Last,
           _func___cdecl_bool_PlayerASM_DebugAnimEventInfoEntry_ptr_PlayerASM_DebugAnimEventInfoEntry_ptr
-          *param_4)
+          *_Pred)
 
 {
   undefined8 uVar1;
@@ -4891,205 +4912,205 @@ _Med3_unchecked<PlayerASM_DebugAnimEventInfoEntry_*,bool_(__cdecl*)(PlayerASM_De
   undefined2 uVar22;
   bool bVar23;
   
-  bVar23 = (*param_4)(param_2,param_1);
+  bVar23 = (*_Pred)(_Mid,_First);
   if (bVar23) {
-    uVar16 = (param_1->events).events[0];
-    uVar2 = *(undefined8 *)((param_1->events).events + 1);
-    uVar3 = *(undefined8 *)((param_1->events).events + 3);
-    uVar4 = *(undefined8 *)((param_1->events).events + 5);
-    iVar18 = param_2->serverTime;
-    uVar19 = (param_2->events).events[0];
-    uVar5 = *(undefined8 *)((param_2->events).events + 1);
-    uVar6 = *(undefined8 *)((param_2->events).events + 3);
-    uVar7 = *(undefined8 *)((param_2->events).events + 5);
-    uVar8 = *(undefined8 *)((param_2->events).events + 7);
-    uVar9 = *(undefined8 *)((param_2->events).isContinue + 1);
-    uVar10 = *(undefined8 *)((param_2->events).isContinue + 3);
-    uVar11 = *(undefined8 *)((param_2->events).isContinue + 5);
-    uVar12 = *(undefined8 *)((param_2->events).isContinue + 7);
-    uVar13 = *(undefined8 *)((param_2->events).force + 1);
-    uVar14 = *(undefined8 *)((param_2->events).force + 3);
-    uVar15 = *(undefined8 *)((param_2->events).force + 5);
-    uVar1 = *(undefined8 *)((param_2->events).force + 7);
-    bVar20 = param_2->isUsed;
-    bVar21 = param_2->isServer;
-    uVar22 = *(undefined2 *)&param_2->field_0x6a;
-    param_2->serverTime = param_1->serverTime;
-    (param_2->events).events[0] = uVar16;
-    *(undefined8 *)((param_2->events).events + 1) = uVar2;
-    *(undefined8 *)((param_2->events).events + 3) = uVar3;
-    *(undefined8 *)((param_2->events).events + 5) = uVar4;
-    uVar2 = *(undefined8 *)((param_1->events).isContinue + 1);
-    uVar3 = *(undefined8 *)((param_1->events).isContinue + 3);
-    uVar4 = *(undefined8 *)((param_1->events).isContinue + 5);
-    *(undefined8 *)((param_2->events).events + 7) = *(undefined8 *)((param_1->events).events + 7);
-    *(undefined8 *)((param_2->events).isContinue + 1) = uVar2;
-    *(undefined8 *)((param_2->events).isContinue + 3) = uVar3;
-    *(undefined8 *)((param_2->events).isContinue + 5) = uVar4;
-    uVar2 = *(undefined8 *)((param_1->events).force + 1);
-    uVar3 = *(undefined8 *)((param_1->events).force + 3);
-    uVar4 = *(undefined8 *)((param_1->events).force + 5);
-    *(undefined8 *)((param_2->events).isContinue + 7) =
-         *(undefined8 *)((param_1->events).isContinue + 7);
-    *(undefined8 *)((param_2->events).force + 1) = uVar2;
-    *(undefined8 *)((param_2->events).force + 3) = uVar3;
-    *(undefined8 *)((param_2->events).force + 5) = uVar4;
-    *(undefined8 *)((param_2->events).force + 7) = *(undefined8 *)((param_1->events).force + 7);
-    bVar23 = param_1->isServer;
-    uVar17 = *(undefined2 *)&param_1->field_0x6a;
-    param_2->isUsed = param_1->isUsed;
-    param_2->isServer = bVar23;
-    *(undefined2 *)&param_2->field_0x6a = uVar17;
-    param_1->serverTime = iVar18;
-    (param_1->events).events[0] = uVar19;
-    *(undefined8 *)((param_1->events).events + 1) = uVar5;
-    *(undefined8 *)((param_1->events).events + 3) = uVar6;
-    *(undefined8 *)((param_1->events).events + 5) = uVar7;
-    *(undefined8 *)((param_1->events).events + 7) = uVar8;
-    *(undefined8 *)((param_1->events).isContinue + 1) = uVar9;
-    *(undefined8 *)((param_1->events).isContinue + 3) = uVar10;
-    *(undefined8 *)((param_1->events).isContinue + 5) = uVar11;
-    *(undefined8 *)((param_1->events).isContinue + 7) = uVar12;
-    *(undefined8 *)((param_1->events).force + 1) = uVar13;
-    *(undefined8 *)((param_1->events).force + 3) = uVar14;
-    *(undefined8 *)((param_1->events).force + 5) = uVar15;
-    *(undefined8 *)((param_1->events).force + 7) = uVar1;
-    param_1->isUsed = bVar20;
-    param_1->isServer = bVar21;
-    *(undefined2 *)&param_1->field_0x6a = uVar22;
+    uVar16 = (_First->events).events[0];
+    uVar2 = *(undefined8 *)((_First->events).events + 1);
+    uVar3 = *(undefined8 *)((_First->events).events + 3);
+    uVar4 = *(undefined8 *)((_First->events).events + 5);
+    iVar18 = _Mid->serverTime;
+    uVar19 = (_Mid->events).events[0];
+    uVar5 = *(undefined8 *)((_Mid->events).events + 1);
+    uVar6 = *(undefined8 *)((_Mid->events).events + 3);
+    uVar7 = *(undefined8 *)((_Mid->events).events + 5);
+    uVar8 = *(undefined8 *)((_Mid->events).events + 7);
+    uVar9 = *(undefined8 *)((_Mid->events).isContinue + 1);
+    uVar10 = *(undefined8 *)((_Mid->events).isContinue + 3);
+    uVar11 = *(undefined8 *)((_Mid->events).isContinue + 5);
+    uVar12 = *(undefined8 *)((_Mid->events).isContinue + 7);
+    uVar13 = *(undefined8 *)((_Mid->events).force + 1);
+    uVar14 = *(undefined8 *)((_Mid->events).force + 3);
+    uVar15 = *(undefined8 *)((_Mid->events).force + 5);
+    uVar1 = *(undefined8 *)((_Mid->events).force + 7);
+    bVar20 = _Mid->isUsed;
+    bVar21 = _Mid->isServer;
+    uVar22 = *(undefined2 *)&_Mid->field_0x6a;
+    _Mid->serverTime = _First->serverTime;
+    (_Mid->events).events[0] = uVar16;
+    *(undefined8 *)((_Mid->events).events + 1) = uVar2;
+    *(undefined8 *)((_Mid->events).events + 3) = uVar3;
+    *(undefined8 *)((_Mid->events).events + 5) = uVar4;
+    uVar2 = *(undefined8 *)((_First->events).isContinue + 1);
+    uVar3 = *(undefined8 *)((_First->events).isContinue + 3);
+    uVar4 = *(undefined8 *)((_First->events).isContinue + 5);
+    *(undefined8 *)((_Mid->events).events + 7) = *(undefined8 *)((_First->events).events + 7);
+    *(undefined8 *)((_Mid->events).isContinue + 1) = uVar2;
+    *(undefined8 *)((_Mid->events).isContinue + 3) = uVar3;
+    *(undefined8 *)((_Mid->events).isContinue + 5) = uVar4;
+    uVar2 = *(undefined8 *)((_First->events).force + 1);
+    uVar3 = *(undefined8 *)((_First->events).force + 3);
+    uVar4 = *(undefined8 *)((_First->events).force + 5);
+    *(undefined8 *)((_Mid->events).isContinue + 7) =
+         *(undefined8 *)((_First->events).isContinue + 7);
+    *(undefined8 *)((_Mid->events).force + 1) = uVar2;
+    *(undefined8 *)((_Mid->events).force + 3) = uVar3;
+    *(undefined8 *)((_Mid->events).force + 5) = uVar4;
+    *(undefined8 *)((_Mid->events).force + 7) = *(undefined8 *)((_First->events).force + 7);
+    bVar23 = _First->isServer;
+    uVar17 = *(undefined2 *)&_First->field_0x6a;
+    _Mid->isUsed = _First->isUsed;
+    _Mid->isServer = bVar23;
+    *(undefined2 *)&_Mid->field_0x6a = uVar17;
+    _First->serverTime = iVar18;
+    (_First->events).events[0] = uVar19;
+    *(undefined8 *)((_First->events).events + 1) = uVar5;
+    *(undefined8 *)((_First->events).events + 3) = uVar6;
+    *(undefined8 *)((_First->events).events + 5) = uVar7;
+    *(undefined8 *)((_First->events).events + 7) = uVar8;
+    *(undefined8 *)((_First->events).isContinue + 1) = uVar9;
+    *(undefined8 *)((_First->events).isContinue + 3) = uVar10;
+    *(undefined8 *)((_First->events).isContinue + 5) = uVar11;
+    *(undefined8 *)((_First->events).isContinue + 7) = uVar12;
+    *(undefined8 *)((_First->events).force + 1) = uVar13;
+    *(undefined8 *)((_First->events).force + 3) = uVar14;
+    *(undefined8 *)((_First->events).force + 5) = uVar15;
+    *(undefined8 *)((_First->events).force + 7) = uVar1;
+    _First->isUsed = bVar20;
+    _First->isServer = bVar21;
+    *(undefined2 *)&_First->field_0x6a = uVar22;
   }
-  bVar23 = (*param_4)(param_3,param_2);
+  bVar23 = (*_Pred)(_Last,_Mid);
   if (bVar23) {
-    uVar16 = (param_2->events).events[0];
-    uVar5 = *(undefined8 *)((param_2->events).events + 1);
-    uVar6 = *(undefined8 *)((param_2->events).events + 3);
-    uVar7 = *(undefined8 *)((param_2->events).events + 5);
-    bVar20 = param_3->isUsed;
-    bVar21 = param_3->isServer;
-    uVar22 = *(undefined2 *)&param_3->field_0x6a;
-    iVar18 = param_3->serverTime;
-    uVar19 = (param_3->events).events[0];
-    uVar2 = *(undefined8 *)((param_3->events).events + 1);
-    uVar3 = *(undefined8 *)((param_3->events).events + 3);
-    uVar4 = *(undefined8 *)((param_3->events).events + 5);
-    uVar8 = *(undefined8 *)((param_3->events).events + 7);
-    uVar9 = *(undefined8 *)((param_3->events).isContinue + 1);
-    uVar10 = *(undefined8 *)((param_3->events).isContinue + 3);
-    uVar11 = *(undefined8 *)((param_3->events).isContinue + 5);
-    uVar12 = *(undefined8 *)((param_3->events).isContinue + 7);
-    uVar13 = *(undefined8 *)((param_3->events).force + 1);
-    uVar14 = *(undefined8 *)((param_3->events).force + 3);
-    uVar15 = *(undefined8 *)((param_3->events).force + 5);
-    uVar1 = *(undefined8 *)((param_3->events).force + 7);
-    param_3->serverTime = param_2->serverTime;
-    (param_3->events).events[0] = uVar16;
-    *(undefined8 *)((param_3->events).events + 1) = uVar5;
-    *(undefined8 *)((param_3->events).events + 3) = uVar6;
-    *(undefined8 *)((param_3->events).events + 5) = uVar7;
-    uVar5 = *(undefined8 *)((param_2->events).isContinue + 1);
-    uVar6 = *(undefined8 *)((param_2->events).isContinue + 3);
-    uVar7 = *(undefined8 *)((param_2->events).isContinue + 5);
-    *(undefined8 *)((param_3->events).events + 7) = *(undefined8 *)((param_2->events).events + 7);
-    *(undefined8 *)((param_3->events).isContinue + 1) = uVar5;
-    *(undefined8 *)((param_3->events).isContinue + 3) = uVar6;
-    *(undefined8 *)((param_3->events).isContinue + 5) = uVar7;
-    uVar5 = *(undefined8 *)((param_2->events).force + 1);
-    uVar6 = *(undefined8 *)((param_2->events).force + 3);
-    uVar7 = *(undefined8 *)((param_2->events).force + 5);
-    *(undefined8 *)((param_3->events).isContinue + 7) =
-         *(undefined8 *)((param_2->events).isContinue + 7);
-    *(undefined8 *)((param_3->events).force + 1) = uVar5;
-    *(undefined8 *)((param_3->events).force + 3) = uVar6;
-    *(undefined8 *)((param_3->events).force + 5) = uVar7;
-    *(undefined8 *)((param_3->events).force + 7) = *(undefined8 *)((param_2->events).force + 7);
-    bVar23 = param_2->isServer;
-    uVar17 = *(undefined2 *)&param_2->field_0x6a;
-    param_3->isUsed = param_2->isUsed;
-    param_3->isServer = bVar23;
-    *(undefined2 *)&param_3->field_0x6a = uVar17;
-    param_2->serverTime = iVar18;
-    (param_2->events).events[0] = uVar19;
-    *(undefined8 *)((param_2->events).events + 1) = uVar2;
-    *(undefined8 *)((param_2->events).events + 3) = uVar3;
-    *(undefined8 *)((param_2->events).events + 5) = uVar4;
-    *(undefined8 *)((param_2->events).events + 7) = uVar8;
-    *(undefined8 *)((param_2->events).isContinue + 1) = uVar9;
-    *(undefined8 *)((param_2->events).isContinue + 3) = uVar10;
-    *(undefined8 *)((param_2->events).isContinue + 5) = uVar11;
-    *(undefined8 *)((param_2->events).isContinue + 7) = uVar12;
-    *(undefined8 *)((param_2->events).force + 1) = uVar13;
-    *(undefined8 *)((param_2->events).force + 3) = uVar14;
-    *(undefined8 *)((param_2->events).force + 5) = uVar15;
-    *(undefined8 *)((param_2->events).force + 7) = uVar1;
-    param_2->isUsed = bVar20;
-    param_2->isServer = bVar21;
-    *(undefined2 *)&param_2->field_0x6a = uVar22;
-    bVar23 = (*param_4)(param_2,param_1);
+    uVar16 = (_Mid->events).events[0];
+    uVar5 = *(undefined8 *)((_Mid->events).events + 1);
+    uVar6 = *(undefined8 *)((_Mid->events).events + 3);
+    uVar7 = *(undefined8 *)((_Mid->events).events + 5);
+    bVar20 = _Last->isUsed;
+    bVar21 = _Last->isServer;
+    uVar22 = *(undefined2 *)&_Last->field_0x6a;
+    iVar18 = _Last->serverTime;
+    uVar19 = (_Last->events).events[0];
+    uVar2 = *(undefined8 *)((_Last->events).events + 1);
+    uVar3 = *(undefined8 *)((_Last->events).events + 3);
+    uVar4 = *(undefined8 *)((_Last->events).events + 5);
+    uVar8 = *(undefined8 *)((_Last->events).events + 7);
+    uVar9 = *(undefined8 *)((_Last->events).isContinue + 1);
+    uVar10 = *(undefined8 *)((_Last->events).isContinue + 3);
+    uVar11 = *(undefined8 *)((_Last->events).isContinue + 5);
+    uVar12 = *(undefined8 *)((_Last->events).isContinue + 7);
+    uVar13 = *(undefined8 *)((_Last->events).force + 1);
+    uVar14 = *(undefined8 *)((_Last->events).force + 3);
+    uVar15 = *(undefined8 *)((_Last->events).force + 5);
+    uVar1 = *(undefined8 *)((_Last->events).force + 7);
+    _Last->serverTime = _Mid->serverTime;
+    (_Last->events).events[0] = uVar16;
+    *(undefined8 *)((_Last->events).events + 1) = uVar5;
+    *(undefined8 *)((_Last->events).events + 3) = uVar6;
+    *(undefined8 *)((_Last->events).events + 5) = uVar7;
+    uVar5 = *(undefined8 *)((_Mid->events).isContinue + 1);
+    uVar6 = *(undefined8 *)((_Mid->events).isContinue + 3);
+    uVar7 = *(undefined8 *)((_Mid->events).isContinue + 5);
+    *(undefined8 *)((_Last->events).events + 7) = *(undefined8 *)((_Mid->events).events + 7);
+    *(undefined8 *)((_Last->events).isContinue + 1) = uVar5;
+    *(undefined8 *)((_Last->events).isContinue + 3) = uVar6;
+    *(undefined8 *)((_Last->events).isContinue + 5) = uVar7;
+    uVar5 = *(undefined8 *)((_Mid->events).force + 1);
+    uVar6 = *(undefined8 *)((_Mid->events).force + 3);
+    uVar7 = *(undefined8 *)((_Mid->events).force + 5);
+    *(undefined8 *)((_Last->events).isContinue + 7) = *(undefined8 *)((_Mid->events).isContinue + 7)
+    ;
+    *(undefined8 *)((_Last->events).force + 1) = uVar5;
+    *(undefined8 *)((_Last->events).force + 3) = uVar6;
+    *(undefined8 *)((_Last->events).force + 5) = uVar7;
+    *(undefined8 *)((_Last->events).force + 7) = *(undefined8 *)((_Mid->events).force + 7);
+    bVar23 = _Mid->isServer;
+    uVar17 = *(undefined2 *)&_Mid->field_0x6a;
+    _Last->isUsed = _Mid->isUsed;
+    _Last->isServer = bVar23;
+    *(undefined2 *)&_Last->field_0x6a = uVar17;
+    _Mid->serverTime = iVar18;
+    (_Mid->events).events[0] = uVar19;
+    *(undefined8 *)((_Mid->events).events + 1) = uVar2;
+    *(undefined8 *)((_Mid->events).events + 3) = uVar3;
+    *(undefined8 *)((_Mid->events).events + 5) = uVar4;
+    *(undefined8 *)((_Mid->events).events + 7) = uVar8;
+    *(undefined8 *)((_Mid->events).isContinue + 1) = uVar9;
+    *(undefined8 *)((_Mid->events).isContinue + 3) = uVar10;
+    *(undefined8 *)((_Mid->events).isContinue + 5) = uVar11;
+    *(undefined8 *)((_Mid->events).isContinue + 7) = uVar12;
+    *(undefined8 *)((_Mid->events).force + 1) = uVar13;
+    *(undefined8 *)((_Mid->events).force + 3) = uVar14;
+    *(undefined8 *)((_Mid->events).force + 5) = uVar15;
+    *(undefined8 *)((_Mid->events).force + 7) = uVar1;
+    _Mid->isUsed = bVar20;
+    _Mid->isServer = bVar21;
+    *(undefined2 *)&_Mid->field_0x6a = uVar22;
+    bVar23 = (*_Pred)(_Mid,_First);
     if (bVar23) {
-      uVar16 = (param_1->events).events[0];
-      uVar2 = *(undefined8 *)((param_1->events).events + 1);
-      uVar3 = *(undefined8 *)((param_1->events).events + 3);
-      uVar4 = *(undefined8 *)((param_1->events).events + 5);
-      iVar18 = param_2->serverTime;
-      uVar19 = (param_2->events).events[0];
-      uVar5 = *(undefined8 *)((param_2->events).events + 1);
-      uVar6 = *(undefined8 *)((param_2->events).events + 3);
-      uVar7 = *(undefined8 *)((param_2->events).events + 5);
-      uVar8 = *(undefined8 *)((param_2->events).events + 7);
-      uVar9 = *(undefined8 *)((param_2->events).isContinue + 1);
-      uVar10 = *(undefined8 *)((param_2->events).isContinue + 3);
-      uVar11 = *(undefined8 *)((param_2->events).isContinue + 5);
-      uVar12 = *(undefined8 *)((param_2->events).isContinue + 7);
-      uVar13 = *(undefined8 *)((param_2->events).force + 1);
-      uVar14 = *(undefined8 *)((param_2->events).force + 3);
-      uVar15 = *(undefined8 *)((param_2->events).force + 5);
-      uVar1 = *(undefined8 *)((param_2->events).force + 7);
-      bVar20 = param_2->isUsed;
-      bVar21 = param_2->isServer;
-      uVar22 = *(undefined2 *)&param_2->field_0x6a;
-      param_2->serverTime = param_1->serverTime;
-      (param_2->events).events[0] = uVar16;
-      *(undefined8 *)((param_2->events).events + 1) = uVar2;
-      *(undefined8 *)((param_2->events).events + 3) = uVar3;
-      *(undefined8 *)((param_2->events).events + 5) = uVar4;
-      uVar2 = *(undefined8 *)((param_1->events).isContinue + 1);
-      uVar3 = *(undefined8 *)((param_1->events).isContinue + 3);
-      uVar4 = *(undefined8 *)((param_1->events).isContinue + 5);
-      *(undefined8 *)((param_2->events).events + 7) = *(undefined8 *)((param_1->events).events + 7);
-      *(undefined8 *)((param_2->events).isContinue + 1) = uVar2;
-      *(undefined8 *)((param_2->events).isContinue + 3) = uVar3;
-      *(undefined8 *)((param_2->events).isContinue + 5) = uVar4;
-      uVar2 = *(undefined8 *)((param_1->events).force + 1);
-      uVar3 = *(undefined8 *)((param_1->events).force + 3);
-      uVar4 = *(undefined8 *)((param_1->events).force + 5);
-      *(undefined8 *)((param_2->events).isContinue + 7) =
-           *(undefined8 *)((param_1->events).isContinue + 7);
-      *(undefined8 *)((param_2->events).force + 1) = uVar2;
-      *(undefined8 *)((param_2->events).force + 3) = uVar3;
-      *(undefined8 *)((param_2->events).force + 5) = uVar4;
-      *(undefined8 *)((param_2->events).force + 7) = *(undefined8 *)((param_1->events).force + 7);
-      bVar23 = param_1->isServer;
-      uVar17 = *(undefined2 *)&param_1->field_0x6a;
-      param_2->isUsed = param_1->isUsed;
-      param_2->isServer = bVar23;
-      *(undefined2 *)&param_2->field_0x6a = uVar17;
-      param_1->serverTime = iVar18;
-      (param_1->events).events[0] = uVar19;
-      *(undefined8 *)((param_1->events).events + 1) = uVar5;
-      *(undefined8 *)((param_1->events).events + 3) = uVar6;
-      *(undefined8 *)((param_1->events).events + 5) = uVar7;
-      *(undefined8 *)((param_1->events).events + 7) = uVar8;
-      *(undefined8 *)((param_1->events).isContinue + 1) = uVar9;
-      *(undefined8 *)((param_1->events).isContinue + 3) = uVar10;
-      *(undefined8 *)((param_1->events).isContinue + 5) = uVar11;
-      *(undefined8 *)((param_1->events).isContinue + 7) = uVar12;
-      *(undefined8 *)((param_1->events).force + 1) = uVar13;
-      *(undefined8 *)((param_1->events).force + 3) = uVar14;
-      *(undefined8 *)((param_1->events).force + 5) = uVar15;
-      *(undefined8 *)((param_1->events).force + 7) = uVar1;
-      param_1->isUsed = bVar20;
-      param_1->isServer = bVar21;
-      *(undefined2 *)&param_1->field_0x6a = uVar22;
+      uVar16 = (_First->events).events[0];
+      uVar2 = *(undefined8 *)((_First->events).events + 1);
+      uVar3 = *(undefined8 *)((_First->events).events + 3);
+      uVar4 = *(undefined8 *)((_First->events).events + 5);
+      iVar18 = _Mid->serverTime;
+      uVar19 = (_Mid->events).events[0];
+      uVar5 = *(undefined8 *)((_Mid->events).events + 1);
+      uVar6 = *(undefined8 *)((_Mid->events).events + 3);
+      uVar7 = *(undefined8 *)((_Mid->events).events + 5);
+      uVar8 = *(undefined8 *)((_Mid->events).events + 7);
+      uVar9 = *(undefined8 *)((_Mid->events).isContinue + 1);
+      uVar10 = *(undefined8 *)((_Mid->events).isContinue + 3);
+      uVar11 = *(undefined8 *)((_Mid->events).isContinue + 5);
+      uVar12 = *(undefined8 *)((_Mid->events).isContinue + 7);
+      uVar13 = *(undefined8 *)((_Mid->events).force + 1);
+      uVar14 = *(undefined8 *)((_Mid->events).force + 3);
+      uVar15 = *(undefined8 *)((_Mid->events).force + 5);
+      uVar1 = *(undefined8 *)((_Mid->events).force + 7);
+      bVar20 = _Mid->isUsed;
+      bVar21 = _Mid->isServer;
+      uVar22 = *(undefined2 *)&_Mid->field_0x6a;
+      _Mid->serverTime = _First->serverTime;
+      (_Mid->events).events[0] = uVar16;
+      *(undefined8 *)((_Mid->events).events + 1) = uVar2;
+      *(undefined8 *)((_Mid->events).events + 3) = uVar3;
+      *(undefined8 *)((_Mid->events).events + 5) = uVar4;
+      uVar2 = *(undefined8 *)((_First->events).isContinue + 1);
+      uVar3 = *(undefined8 *)((_First->events).isContinue + 3);
+      uVar4 = *(undefined8 *)((_First->events).isContinue + 5);
+      *(undefined8 *)((_Mid->events).events + 7) = *(undefined8 *)((_First->events).events + 7);
+      *(undefined8 *)((_Mid->events).isContinue + 1) = uVar2;
+      *(undefined8 *)((_Mid->events).isContinue + 3) = uVar3;
+      *(undefined8 *)((_Mid->events).isContinue + 5) = uVar4;
+      uVar2 = *(undefined8 *)((_First->events).force + 1);
+      uVar3 = *(undefined8 *)((_First->events).force + 3);
+      uVar4 = *(undefined8 *)((_First->events).force + 5);
+      *(undefined8 *)((_Mid->events).isContinue + 7) =
+           *(undefined8 *)((_First->events).isContinue + 7);
+      *(undefined8 *)((_Mid->events).force + 1) = uVar2;
+      *(undefined8 *)((_Mid->events).force + 3) = uVar3;
+      *(undefined8 *)((_Mid->events).force + 5) = uVar4;
+      *(undefined8 *)((_Mid->events).force + 7) = *(undefined8 *)((_First->events).force + 7);
+      bVar23 = _First->isServer;
+      uVar17 = *(undefined2 *)&_First->field_0x6a;
+      _Mid->isUsed = _First->isUsed;
+      _Mid->isServer = bVar23;
+      *(undefined2 *)&_Mid->field_0x6a = uVar17;
+      _First->serverTime = iVar18;
+      (_First->events).events[0] = uVar19;
+      *(undefined8 *)((_First->events).events + 1) = uVar5;
+      *(undefined8 *)((_First->events).events + 3) = uVar6;
+      *(undefined8 *)((_First->events).events + 5) = uVar7;
+      *(undefined8 *)((_First->events).events + 7) = uVar8;
+      *(undefined8 *)((_First->events).isContinue + 1) = uVar9;
+      *(undefined8 *)((_First->events).isContinue + 3) = uVar10;
+      *(undefined8 *)((_First->events).isContinue + 5) = uVar11;
+      *(undefined8 *)((_First->events).isContinue + 7) = uVar12;
+      *(undefined8 *)((_First->events).force + 1) = uVar13;
+      *(undefined8 *)((_First->events).force + 3) = uVar14;
+      *(undefined8 *)((_First->events).force + 5) = uVar15;
+      *(undefined8 *)((_First->events).force + 7) = uVar1;
+      _First->isUsed = bVar20;
+      _First->isServer = bVar21;
+      *(undefined2 *)&_First->field_0x6a = uVar22;
     }
   }
   return;
@@ -5135,12 +5156,12 @@ _Partition_by_median_guess_unchecked<PlayerASM_DebugAnimEventInfoEntry_*,bool_(_
   PlayerASM_DebugAnimEventInfoEntry *pPVar25;
   PlayerASM_DebugAnimEventInfoEntry *pPVar26;
   PlayerASM_DebugAnimEventInfoEntry *pPVar27;
+  PlayerASM_DebugAnimEventInfoEntry *_Mid;
   PlayerASM_DebugAnimEventInfoEntry *pPVar28;
   PlayerASM_DebugAnimEventInfoEntry *pPVar29;
   PlayerASM_DebugAnimEventInfoEntry *pPVar30;
-  PlayerASM_DebugAnimEventInfoEntry *pPVar31;
   
-  pPVar28 = param_1 + (((longlong)param_2 - (longlong)param_1) / 0x6c >> 1);
+  _Mid = param_1 + (((longlong)param_2 - (longlong)param_1) / 0x6c >> 1);
   lVar24 = ((longlong)param_2 + (-0x6c - (longlong)param_1)) / 0x6c;
   if (lVar24 < 0x29) {
     pPVar26 = param_2 + -1;
@@ -5151,90 +5172,90 @@ _Partition_by_median_guess_unchecked<PlayerASM_DebugAnimEventInfoEntry_*,bool_(_
     _Med3_unchecked<PlayerASM_DebugAnimEventInfoEntry_*,bool_(__cdecl*)(PlayerASM_DebugAnimEventInfoEntry_&,PlayerASM_DebugAnimEventInfoEntry_&)>
               (param_1,param_1 + lVar24,param_1 + lVar24 * 2,param_3);
     _Med3_unchecked<PlayerASM_DebugAnimEventInfoEntry_*,bool_(__cdecl*)(PlayerASM_DebugAnimEventInfoEntry_&,PlayerASM_DebugAnimEventInfoEntry_&)>
-              (pPVar28 + -lVar24,pPVar28,pPVar28 + lVar24,param_3);
+              (_Mid + -lVar24,_Mid,_Mid + lVar24,param_3);
     pPVar26 = param_2 + (-1 - lVar24);
     _Med3_unchecked<PlayerASM_DebugAnimEventInfoEntry_*,bool_(__cdecl*)(PlayerASM_DebugAnimEventInfoEntry_&,PlayerASM_DebugAnimEventInfoEntry_&)>
               (param_2 + lVar24 * -2 + -1,pPVar26,param_2 + -1,param_3);
     pPVar25 = param_1 + lVar24;
   }
   _Med3_unchecked<PlayerASM_DebugAnimEventInfoEntry_*,bool_(__cdecl*)(PlayerASM_DebugAnimEventInfoEntry_&,PlayerASM_DebugAnimEventInfoEntry_&)>
-            (pPVar25,pPVar28,pPVar26,param_3);
-  pPVar26 = pPVar28;
+            (pPVar25,_Mid,pPVar26,param_3);
+  pPVar26 = _Mid;
   while (pPVar25 = pPVar26, param_1 < pPVar25) {
     pPVar26 = pPVar25 + -1;
     bVar23 = (*param_3)(pPVar26,pPVar25);
     if ((bVar23) || (bVar23 = (*param_3)(pPVar25,pPVar26), bVar23)) break;
   }
   do {
-    pPVar28 = pPVar28 + 1;
-    pPVar26 = pPVar28;
-    pPVar29 = pPVar25;
-    if (param_2 <= pPVar28) break;
-    bVar23 = (*param_3)(pPVar28,pPVar25);
-    if ((bVar23) || (bVar23 = (*param_3)(pPVar25,pPVar28), bVar23)) break;
+    _Mid = _Mid + 1;
+    pPVar26 = _Mid;
+    pPVar28 = pPVar25;
+    if (param_2 <= _Mid) break;
+    bVar23 = (*param_3)(_Mid,pPVar25);
+    if ((bVar23) || (bVar23 = (*param_3)(pPVar25,_Mid), bVar23)) break;
   } while( true );
 joined_r0x000140246358:
-  pPVar31 = pPVar25;
-  if (param_2 <= pPVar28) {
+  pPVar30 = pPVar25;
+  if (param_2 <= _Mid) {
 joined_r0x0001402463e9:
-    for (; param_1 < pPVar31; pPVar31 = pPVar31 + -1) {
+    for (; param_1 < pPVar30; pPVar30 = pPVar30 + -1) {
       pPVar27 = pPVar25 + -1;
-      bVar23 = (*param_3)(pPVar27,pPVar29);
-      pPVar30 = pPVar29;
+      bVar23 = (*param_3)(pPVar27,pPVar28);
+      pPVar29 = pPVar28;
       if (!bVar23) {
-        bVar23 = (*param_3)(pPVar29,pPVar27);
+        bVar23 = (*param_3)(pPVar28,pPVar27);
         if (bVar23) break;
-        pPVar30 = pPVar29 + -1;
-        if (pPVar30 != pPVar27) {
+        pPVar29 = pPVar28 + -1;
+        if (pPVar29 != pPVar27) {
           uVar16 = (pPVar27->events).events[0];
           uVar2 = *(undefined8 *)(pPVar25[-1].events.events + 1);
           uVar3 = *(undefined8 *)(pPVar25[-1].events.events + 3);
           uVar4 = *(undefined8 *)(pPVar25[-1].events.events + 5);
-          iVar18 = pPVar30->serverTime;
-          uVar19 = (pPVar30->events).events[0];
-          uVar5 = *(undefined8 *)(pPVar29[-1].events.events + 1);
-          uVar6 = *(undefined8 *)(pPVar29[-1].events.events + 3);
-          uVar7 = *(undefined8 *)(pPVar29[-1].events.events + 5);
-          uVar8 = *(undefined8 *)(pPVar29[-1].events.events + 7);
-          uVar9 = *(undefined8 *)(pPVar29[-1].events.isContinue + 1);
-          uVar10 = *(undefined8 *)(pPVar29[-1].events.isContinue + 3);
-          uVar11 = *(undefined8 *)(pPVar29[-1].events.isContinue + 5);
-          uVar12 = *(undefined8 *)(pPVar29[-1].events.isContinue + 7);
-          uVar13 = *(undefined8 *)(pPVar29[-1].events.force + 1);
-          uVar14 = *(undefined8 *)(pPVar29[-1].events.force + 3);
-          uVar15 = *(undefined8 *)(pPVar29[-1].events.force + 5);
-          uVar1 = *(undefined8 *)(pPVar29[-1].events.force + 7);
-          bVar20 = pPVar29[-1].isUsed;
-          bVar21 = pPVar29[-1].isServer;
-          uVar22 = *(undefined2 *)&pPVar29[-1].field_0x6a;
-          pPVar30->serverTime = pPVar27->serverTime;
-          (pPVar30->events).events[0] = uVar16;
-          *(undefined8 *)(pPVar29[-1].events.events + 1) = uVar2;
-          *(undefined8 *)(pPVar29[-1].events.events + 3) = uVar3;
-          *(undefined8 *)(pPVar29[-1].events.events + 5) = uVar4;
+          iVar18 = pPVar29->serverTime;
+          uVar19 = (pPVar29->events).events[0];
+          uVar5 = *(undefined8 *)(pPVar28[-1].events.events + 1);
+          uVar6 = *(undefined8 *)(pPVar28[-1].events.events + 3);
+          uVar7 = *(undefined8 *)(pPVar28[-1].events.events + 5);
+          uVar8 = *(undefined8 *)(pPVar28[-1].events.events + 7);
+          uVar9 = *(undefined8 *)(pPVar28[-1].events.isContinue + 1);
+          uVar10 = *(undefined8 *)(pPVar28[-1].events.isContinue + 3);
+          uVar11 = *(undefined8 *)(pPVar28[-1].events.isContinue + 5);
+          uVar12 = *(undefined8 *)(pPVar28[-1].events.isContinue + 7);
+          uVar13 = *(undefined8 *)(pPVar28[-1].events.force + 1);
+          uVar14 = *(undefined8 *)(pPVar28[-1].events.force + 3);
+          uVar15 = *(undefined8 *)(pPVar28[-1].events.force + 5);
+          uVar1 = *(undefined8 *)(pPVar28[-1].events.force + 7);
+          bVar20 = pPVar28[-1].isUsed;
+          bVar21 = pPVar28[-1].isServer;
+          uVar22 = *(undefined2 *)&pPVar28[-1].field_0x6a;
+          pPVar29->serverTime = pPVar27->serverTime;
+          (pPVar29->events).events[0] = uVar16;
+          *(undefined8 *)(pPVar28[-1].events.events + 1) = uVar2;
+          *(undefined8 *)(pPVar28[-1].events.events + 3) = uVar3;
+          *(undefined8 *)(pPVar28[-1].events.events + 5) = uVar4;
           uVar2 = *(undefined8 *)(pPVar25[-1].events.isContinue + 1);
           uVar3 = *(undefined8 *)(pPVar25[-1].events.isContinue + 3);
           uVar4 = *(undefined8 *)(pPVar25[-1].events.isContinue + 5);
-          *(undefined8 *)(pPVar29[-1].events.events + 7) =
+          *(undefined8 *)(pPVar28[-1].events.events + 7) =
                *(undefined8 *)(pPVar25[-1].events.events + 7);
-          *(undefined8 *)(pPVar29[-1].events.isContinue + 1) = uVar2;
-          *(undefined8 *)(pPVar29[-1].events.isContinue + 3) = uVar3;
-          *(undefined8 *)(pPVar29[-1].events.isContinue + 5) = uVar4;
+          *(undefined8 *)(pPVar28[-1].events.isContinue + 1) = uVar2;
+          *(undefined8 *)(pPVar28[-1].events.isContinue + 3) = uVar3;
+          *(undefined8 *)(pPVar28[-1].events.isContinue + 5) = uVar4;
           uVar2 = *(undefined8 *)(pPVar25[-1].events.force + 1);
           uVar3 = *(undefined8 *)(pPVar25[-1].events.force + 3);
           uVar4 = *(undefined8 *)(pPVar25[-1].events.force + 5);
-          *(undefined8 *)(pPVar29[-1].events.isContinue + 7) =
+          *(undefined8 *)(pPVar28[-1].events.isContinue + 7) =
                *(undefined8 *)(pPVar25[-1].events.isContinue + 7);
-          *(undefined8 *)(pPVar29[-1].events.force + 1) = uVar2;
-          *(undefined8 *)(pPVar29[-1].events.force + 3) = uVar3;
-          *(undefined8 *)(pPVar29[-1].events.force + 5) = uVar4;
-          *(undefined8 *)(pPVar29[-1].events.force + 7) =
+          *(undefined8 *)(pPVar28[-1].events.force + 1) = uVar2;
+          *(undefined8 *)(pPVar28[-1].events.force + 3) = uVar3;
+          *(undefined8 *)(pPVar28[-1].events.force + 5) = uVar4;
+          *(undefined8 *)(pPVar28[-1].events.force + 7) =
                *(undefined8 *)(pPVar25[-1].events.force + 7);
           bVar23 = pPVar25[-1].isServer;
           uVar17 = *(undefined2 *)&pPVar25[-1].field_0x6a;
-          pPVar29[-1].isUsed = pPVar25[-1].isUsed;
-          pPVar29[-1].isServer = bVar23;
-          *(undefined2 *)&pPVar29[-1].field_0x6a = uVar17;
+          pPVar28[-1].isUsed = pPVar25[-1].isUsed;
+          pPVar28[-1].isServer = bVar23;
+          *(undefined2 *)&pPVar28[-1].field_0x6a = uVar17;
           pPVar27->serverTime = iVar18;
           (pPVar27->events).events[0] = uVar19;
           *(undefined8 *)(pPVar25[-1].events.events + 1) = uVar5;
@@ -5255,63 +5276,63 @@ joined_r0x0001402463e9:
         }
       }
       pPVar25 = pPVar27;
-      pPVar29 = pPVar30;
+      pPVar28 = pPVar29;
     }
-    if (pPVar31 == param_1) {
-      if (pPVar28 == param_2) {
-        __return_storage_ptr__->first = pPVar29;
+    if (pPVar30 == param_1) {
+      if (_Mid == param_2) {
+        __return_storage_ptr__->first = pPVar28;
         __return_storage_ptr__->second = pPVar26;
         return __return_storage_ptr__;
       }
-      if (pPVar26 != pPVar28) {
+      if (pPVar26 != _Mid) {
         uVar16 = (pPVar26->events).events[0];
         uVar2 = *(undefined8 *)((pPVar26->events).events + 1);
         uVar3 = *(undefined8 *)((pPVar26->events).events + 3);
         uVar4 = *(undefined8 *)((pPVar26->events).events + 5);
-        iVar18 = pPVar29->serverTime;
-        uVar19 = (pPVar29->events).events[0];
-        uVar5 = *(undefined8 *)((pPVar29->events).events + 1);
-        uVar6 = *(undefined8 *)((pPVar29->events).events + 3);
-        uVar7 = *(undefined8 *)((pPVar29->events).events + 5);
-        uVar8 = *(undefined8 *)((pPVar29->events).events + 7);
-        uVar9 = *(undefined8 *)((pPVar29->events).isContinue + 1);
-        uVar10 = *(undefined8 *)((pPVar29->events).isContinue + 3);
-        uVar11 = *(undefined8 *)((pPVar29->events).isContinue + 5);
-        uVar12 = *(undefined8 *)((pPVar29->events).isContinue + 7);
-        uVar13 = *(undefined8 *)((pPVar29->events).force + 1);
-        uVar14 = *(undefined8 *)((pPVar29->events).force + 3);
-        uVar15 = *(undefined8 *)((pPVar29->events).force + 5);
-        uVar1 = *(undefined8 *)((pPVar29->events).force + 7);
-        bVar20 = pPVar29->isUsed;
-        bVar21 = pPVar29->isServer;
-        uVar22 = *(undefined2 *)&pPVar29->field_0x6a;
-        pPVar29->serverTime = pPVar26->serverTime;
-        (pPVar29->events).events[0] = uVar16;
-        *(undefined8 *)((pPVar29->events).events + 1) = uVar2;
-        *(undefined8 *)((pPVar29->events).events + 3) = uVar3;
-        *(undefined8 *)((pPVar29->events).events + 5) = uVar4;
+        iVar18 = pPVar28->serverTime;
+        uVar19 = (pPVar28->events).events[0];
+        uVar5 = *(undefined8 *)((pPVar28->events).events + 1);
+        uVar6 = *(undefined8 *)((pPVar28->events).events + 3);
+        uVar7 = *(undefined8 *)((pPVar28->events).events + 5);
+        uVar8 = *(undefined8 *)((pPVar28->events).events + 7);
+        uVar9 = *(undefined8 *)((pPVar28->events).isContinue + 1);
+        uVar10 = *(undefined8 *)((pPVar28->events).isContinue + 3);
+        uVar11 = *(undefined8 *)((pPVar28->events).isContinue + 5);
+        uVar12 = *(undefined8 *)((pPVar28->events).isContinue + 7);
+        uVar13 = *(undefined8 *)((pPVar28->events).force + 1);
+        uVar14 = *(undefined8 *)((pPVar28->events).force + 3);
+        uVar15 = *(undefined8 *)((pPVar28->events).force + 5);
+        uVar1 = *(undefined8 *)((pPVar28->events).force + 7);
+        bVar20 = pPVar28->isUsed;
+        bVar21 = pPVar28->isServer;
+        uVar22 = *(undefined2 *)&pPVar28->field_0x6a;
+        pPVar28->serverTime = pPVar26->serverTime;
+        (pPVar28->events).events[0] = uVar16;
+        *(undefined8 *)((pPVar28->events).events + 1) = uVar2;
+        *(undefined8 *)((pPVar28->events).events + 3) = uVar3;
+        *(undefined8 *)((pPVar28->events).events + 5) = uVar4;
         uVar2 = *(undefined8 *)((pPVar26->events).isContinue + 1);
         uVar3 = *(undefined8 *)((pPVar26->events).isContinue + 3);
         uVar4 = *(undefined8 *)((pPVar26->events).isContinue + 5);
-        *(undefined8 *)((pPVar29->events).events + 7) =
+        *(undefined8 *)((pPVar28->events).events + 7) =
              *(undefined8 *)((pPVar26->events).events + 7);
-        *(undefined8 *)((pPVar29->events).isContinue + 1) = uVar2;
-        *(undefined8 *)((pPVar29->events).isContinue + 3) = uVar3;
-        *(undefined8 *)((pPVar29->events).isContinue + 5) = uVar4;
+        *(undefined8 *)((pPVar28->events).isContinue + 1) = uVar2;
+        *(undefined8 *)((pPVar28->events).isContinue + 3) = uVar3;
+        *(undefined8 *)((pPVar28->events).isContinue + 5) = uVar4;
         uVar2 = *(undefined8 *)((pPVar26->events).force + 1);
         uVar3 = *(undefined8 *)((pPVar26->events).force + 3);
         uVar4 = *(undefined8 *)((pPVar26->events).force + 5);
-        *(undefined8 *)((pPVar29->events).isContinue + 7) =
+        *(undefined8 *)((pPVar28->events).isContinue + 7) =
              *(undefined8 *)((pPVar26->events).isContinue + 7);
-        *(undefined8 *)((pPVar29->events).force + 1) = uVar2;
-        *(undefined8 *)((pPVar29->events).force + 3) = uVar3;
-        *(undefined8 *)((pPVar29->events).force + 5) = uVar4;
-        *(undefined8 *)((pPVar29->events).force + 7) = *(undefined8 *)((pPVar26->events).force + 7);
+        *(undefined8 *)((pPVar28->events).force + 1) = uVar2;
+        *(undefined8 *)((pPVar28->events).force + 3) = uVar3;
+        *(undefined8 *)((pPVar28->events).force + 5) = uVar4;
+        *(undefined8 *)((pPVar28->events).force + 7) = *(undefined8 *)((pPVar26->events).force + 7);
         bVar23 = pPVar26->isServer;
         uVar17 = *(undefined2 *)&pPVar26->field_0x6a;
-        pPVar29->isUsed = pPVar26->isUsed;
-        pPVar29->isServer = bVar23;
-        *(undefined2 *)&pPVar29->field_0x6a = uVar17;
+        pPVar28->isUsed = pPVar26->isUsed;
+        pPVar28->isServer = bVar23;
+        *(undefined2 *)&pPVar28->field_0x6a = uVar17;
         pPVar26->serverTime = iVar18;
         (pPVar26->events).events[0] = uVar19;
         *(undefined8 *)((pPVar26->events).events + 1) = uVar5;
@@ -5330,199 +5351,199 @@ joined_r0x0001402463e9:
         pPVar26->isServer = bVar21;
         *(undefined2 *)&pPVar26->field_0x6a = uVar22;
       }
-      uVar16 = (pPVar28->events).events[0];
-      uVar2 = *(undefined8 *)((pPVar28->events).events + 1);
-      uVar3 = *(undefined8 *)((pPVar28->events).events + 3);
-      uVar4 = *(undefined8 *)((pPVar28->events).events + 5);
-      iVar18 = pPVar29->serverTime;
-      uVar19 = (pPVar29->events).events[0];
-      uVar5 = *(undefined8 *)((pPVar29->events).events + 1);
-      uVar6 = *(undefined8 *)((pPVar29->events).events + 3);
-      uVar7 = *(undefined8 *)((pPVar29->events).events + 5);
-      uVar8 = *(undefined8 *)((pPVar29->events).events + 7);
-      uVar9 = *(undefined8 *)((pPVar29->events).isContinue + 1);
-      uVar10 = *(undefined8 *)((pPVar29->events).isContinue + 3);
-      uVar11 = *(undefined8 *)((pPVar29->events).isContinue + 5);
-      uVar12 = *(undefined8 *)((pPVar29->events).isContinue + 7);
-      uVar13 = *(undefined8 *)((pPVar29->events).force + 1);
-      uVar14 = *(undefined8 *)((pPVar29->events).force + 3);
-      uVar15 = *(undefined8 *)((pPVar29->events).force + 5);
-      uVar1 = *(undefined8 *)((pPVar29->events).force + 7);
-      bVar20 = pPVar29->isUsed;
-      bVar21 = pPVar29->isServer;
-      uVar22 = *(undefined2 *)&pPVar29->field_0x6a;
-      pPVar29->serverTime = pPVar28->serverTime;
-      (pPVar29->events).events[0] = uVar16;
-      *(undefined8 *)((pPVar29->events).events + 1) = uVar2;
-      *(undefined8 *)((pPVar29->events).events + 3) = uVar3;
-      *(undefined8 *)((pPVar29->events).events + 5) = uVar4;
-      uVar2 = *(undefined8 *)((pPVar28->events).isContinue + 1);
-      uVar3 = *(undefined8 *)((pPVar28->events).isContinue + 3);
-      uVar4 = *(undefined8 *)((pPVar28->events).isContinue + 5);
-      *(undefined8 *)((pPVar29->events).events + 7) = *(undefined8 *)((pPVar28->events).events + 7);
-      *(undefined8 *)((pPVar29->events).isContinue + 1) = uVar2;
-      *(undefined8 *)((pPVar29->events).isContinue + 3) = uVar3;
-      *(undefined8 *)((pPVar29->events).isContinue + 5) = uVar4;
-      uVar2 = *(undefined8 *)((pPVar28->events).force + 1);
-      uVar3 = *(undefined8 *)((pPVar28->events).force + 3);
-      uVar4 = *(undefined8 *)((pPVar28->events).force + 5);
-      *(undefined8 *)((pPVar29->events).isContinue + 7) =
-           *(undefined8 *)((pPVar28->events).isContinue + 7);
-      *(undefined8 *)((pPVar29->events).force + 1) = uVar2;
-      *(undefined8 *)((pPVar29->events).force + 3) = uVar3;
-      *(undefined8 *)((pPVar29->events).force + 5) = uVar4;
-      *(undefined8 *)((pPVar29->events).force + 7) = *(undefined8 *)((pPVar28->events).force + 7);
-      bVar23 = pPVar28->isServer;
-      uVar17 = *(undefined2 *)&pPVar28->field_0x6a;
-      pPVar29->isUsed = pPVar28->isUsed;
-      pPVar29->isServer = bVar23;
-      *(undefined2 *)&pPVar29->field_0x6a = uVar17;
-      pPVar28->serverTime = iVar18;
-      (pPVar28->events).events[0] = uVar19;
-      *(undefined8 *)((pPVar28->events).events + 1) = uVar5;
-      *(undefined8 *)((pPVar28->events).events + 3) = uVar6;
-      *(undefined8 *)((pPVar28->events).events + 5) = uVar7;
-      *(undefined8 *)((pPVar28->events).events + 7) = uVar8;
-      *(undefined8 *)((pPVar28->events).isContinue + 1) = uVar9;
-      *(undefined8 *)((pPVar28->events).isContinue + 3) = uVar10;
-      *(undefined8 *)((pPVar28->events).isContinue + 5) = uVar11;
-      *(undefined8 *)((pPVar28->events).isContinue + 7) = uVar12;
-      *(undefined8 *)((pPVar28->events).force + 1) = uVar13;
-      *(undefined8 *)((pPVar28->events).force + 3) = uVar14;
-      *(undefined8 *)((pPVar28->events).force + 5) = uVar15;
-      *(undefined8 *)((pPVar28->events).force + 7) = uVar1;
-      pPVar28->isUsed = bVar20;
-      pPVar28->isServer = bVar21;
-      *(undefined2 *)&pPVar28->field_0x6a = uVar22;
-      pPVar28 = pPVar28 + 1;
+      uVar16 = (_Mid->events).events[0];
+      uVar2 = *(undefined8 *)((_Mid->events).events + 1);
+      uVar3 = *(undefined8 *)((_Mid->events).events + 3);
+      uVar4 = *(undefined8 *)((_Mid->events).events + 5);
+      iVar18 = pPVar28->serverTime;
+      uVar19 = (pPVar28->events).events[0];
+      uVar5 = *(undefined8 *)((pPVar28->events).events + 1);
+      uVar6 = *(undefined8 *)((pPVar28->events).events + 3);
+      uVar7 = *(undefined8 *)((pPVar28->events).events + 5);
+      uVar8 = *(undefined8 *)((pPVar28->events).events + 7);
+      uVar9 = *(undefined8 *)((pPVar28->events).isContinue + 1);
+      uVar10 = *(undefined8 *)((pPVar28->events).isContinue + 3);
+      uVar11 = *(undefined8 *)((pPVar28->events).isContinue + 5);
+      uVar12 = *(undefined8 *)((pPVar28->events).isContinue + 7);
+      uVar13 = *(undefined8 *)((pPVar28->events).force + 1);
+      uVar14 = *(undefined8 *)((pPVar28->events).force + 3);
+      uVar15 = *(undefined8 *)((pPVar28->events).force + 5);
+      uVar1 = *(undefined8 *)((pPVar28->events).force + 7);
+      bVar20 = pPVar28->isUsed;
+      bVar21 = pPVar28->isServer;
+      uVar22 = *(undefined2 *)&pPVar28->field_0x6a;
+      pPVar28->serverTime = _Mid->serverTime;
+      (pPVar28->events).events[0] = uVar16;
+      *(undefined8 *)((pPVar28->events).events + 1) = uVar2;
+      *(undefined8 *)((pPVar28->events).events + 3) = uVar3;
+      *(undefined8 *)((pPVar28->events).events + 5) = uVar4;
+      uVar2 = *(undefined8 *)((_Mid->events).isContinue + 1);
+      uVar3 = *(undefined8 *)((_Mid->events).isContinue + 3);
+      uVar4 = *(undefined8 *)((_Mid->events).isContinue + 5);
+      *(undefined8 *)((pPVar28->events).events + 7) = *(undefined8 *)((_Mid->events).events + 7);
+      *(undefined8 *)((pPVar28->events).isContinue + 1) = uVar2;
+      *(undefined8 *)((pPVar28->events).isContinue + 3) = uVar3;
+      *(undefined8 *)((pPVar28->events).isContinue + 5) = uVar4;
+      uVar2 = *(undefined8 *)((_Mid->events).force + 1);
+      uVar3 = *(undefined8 *)((_Mid->events).force + 3);
+      uVar4 = *(undefined8 *)((_Mid->events).force + 5);
+      *(undefined8 *)((pPVar28->events).isContinue + 7) =
+           *(undefined8 *)((_Mid->events).isContinue + 7);
+      *(undefined8 *)((pPVar28->events).force + 1) = uVar2;
+      *(undefined8 *)((pPVar28->events).force + 3) = uVar3;
+      *(undefined8 *)((pPVar28->events).force + 5) = uVar4;
+      *(undefined8 *)((pPVar28->events).force + 7) = *(undefined8 *)((_Mid->events).force + 7);
+      bVar23 = _Mid->isServer;
+      uVar17 = *(undefined2 *)&_Mid->field_0x6a;
+      pPVar28->isUsed = _Mid->isUsed;
+      pPVar28->isServer = bVar23;
+      *(undefined2 *)&pPVar28->field_0x6a = uVar17;
+      _Mid->serverTime = iVar18;
+      (_Mid->events).events[0] = uVar19;
+      *(undefined8 *)((_Mid->events).events + 1) = uVar5;
+      *(undefined8 *)((_Mid->events).events + 3) = uVar6;
+      *(undefined8 *)((_Mid->events).events + 5) = uVar7;
+      *(undefined8 *)((_Mid->events).events + 7) = uVar8;
+      *(undefined8 *)((_Mid->events).isContinue + 1) = uVar9;
+      *(undefined8 *)((_Mid->events).isContinue + 3) = uVar10;
+      *(undefined8 *)((_Mid->events).isContinue + 5) = uVar11;
+      *(undefined8 *)((_Mid->events).isContinue + 7) = uVar12;
+      *(undefined8 *)((_Mid->events).force + 1) = uVar13;
+      *(undefined8 *)((_Mid->events).force + 3) = uVar14;
+      *(undefined8 *)((_Mid->events).force + 5) = uVar15;
+      *(undefined8 *)((_Mid->events).force + 7) = uVar1;
+      _Mid->isUsed = bVar20;
+      _Mid->isServer = bVar21;
+      *(undefined2 *)&_Mid->field_0x6a = uVar22;
+      _Mid = _Mid + 1;
       pPVar26 = pPVar26 + 1;
-      pPVar25 = pPVar31;
-      pPVar29 = pPVar29 + 1;
+      pPVar25 = pPVar30;
+      pPVar28 = pPVar28 + 1;
     }
     else {
-      pPVar25 = pPVar31 + -1;
-      if (pPVar28 == param_2) {
-        pPVar30 = pPVar29 + -1;
-        if (pPVar25 != pPVar30) {
-          uVar16 = (pPVar30->events).events[0];
-          uVar2 = *(undefined8 *)(pPVar29[-1].events.events + 1);
-          uVar3 = *(undefined8 *)(pPVar29[-1].events.events + 3);
-          uVar4 = *(undefined8 *)(pPVar29[-1].events.events + 5);
+      pPVar25 = pPVar30 + -1;
+      if (_Mid == param_2) {
+        pPVar29 = pPVar28 + -1;
+        if (pPVar25 != pPVar29) {
+          uVar16 = (pPVar29->events).events[0];
+          uVar2 = *(undefined8 *)(pPVar28[-1].events.events + 1);
+          uVar3 = *(undefined8 *)(pPVar28[-1].events.events + 3);
+          uVar4 = *(undefined8 *)(pPVar28[-1].events.events + 5);
           iVar18 = pPVar25->serverTime;
           uVar19 = (pPVar25->events).events[0];
-          uVar5 = *(undefined8 *)(pPVar31[-1].events.events + 1);
-          uVar6 = *(undefined8 *)(pPVar31[-1].events.events + 3);
-          uVar7 = *(undefined8 *)(pPVar31[-1].events.events + 5);
-          uVar8 = *(undefined8 *)(pPVar31[-1].events.events + 7);
-          uVar9 = *(undefined8 *)(pPVar31[-1].events.isContinue + 1);
-          uVar10 = *(undefined8 *)(pPVar31[-1].events.isContinue + 3);
-          uVar11 = *(undefined8 *)(pPVar31[-1].events.isContinue + 5);
-          uVar12 = *(undefined8 *)(pPVar31[-1].events.isContinue + 7);
-          uVar13 = *(undefined8 *)(pPVar31[-1].events.force + 1);
-          uVar14 = *(undefined8 *)(pPVar31[-1].events.force + 3);
-          uVar15 = *(undefined8 *)(pPVar31[-1].events.force + 5);
-          uVar1 = *(undefined8 *)(pPVar31[-1].events.force + 7);
-          bVar20 = pPVar31[-1].isUsed;
-          bVar21 = pPVar31[-1].isServer;
-          uVar22 = *(undefined2 *)&pPVar31[-1].field_0x6a;
-          pPVar25->serverTime = pPVar30->serverTime;
+          uVar5 = *(undefined8 *)(pPVar30[-1].events.events + 1);
+          uVar6 = *(undefined8 *)(pPVar30[-1].events.events + 3);
+          uVar7 = *(undefined8 *)(pPVar30[-1].events.events + 5);
+          uVar8 = *(undefined8 *)(pPVar30[-1].events.events + 7);
+          uVar9 = *(undefined8 *)(pPVar30[-1].events.isContinue + 1);
+          uVar10 = *(undefined8 *)(pPVar30[-1].events.isContinue + 3);
+          uVar11 = *(undefined8 *)(pPVar30[-1].events.isContinue + 5);
+          uVar12 = *(undefined8 *)(pPVar30[-1].events.isContinue + 7);
+          uVar13 = *(undefined8 *)(pPVar30[-1].events.force + 1);
+          uVar14 = *(undefined8 *)(pPVar30[-1].events.force + 3);
+          uVar15 = *(undefined8 *)(pPVar30[-1].events.force + 5);
+          uVar1 = *(undefined8 *)(pPVar30[-1].events.force + 7);
+          bVar20 = pPVar30[-1].isUsed;
+          bVar21 = pPVar30[-1].isServer;
+          uVar22 = *(undefined2 *)&pPVar30[-1].field_0x6a;
+          pPVar25->serverTime = pPVar29->serverTime;
           (pPVar25->events).events[0] = uVar16;
-          *(undefined8 *)(pPVar31[-1].events.events + 1) = uVar2;
-          *(undefined8 *)(pPVar31[-1].events.events + 3) = uVar3;
-          *(undefined8 *)(pPVar31[-1].events.events + 5) = uVar4;
-          uVar2 = *(undefined8 *)(pPVar29[-1].events.isContinue + 1);
-          uVar3 = *(undefined8 *)(pPVar29[-1].events.isContinue + 3);
-          uVar4 = *(undefined8 *)(pPVar29[-1].events.isContinue + 5);
-          *(undefined8 *)(pPVar31[-1].events.events + 7) =
-               *(undefined8 *)(pPVar29[-1].events.events + 7);
-          *(undefined8 *)(pPVar31[-1].events.isContinue + 1) = uVar2;
-          *(undefined8 *)(pPVar31[-1].events.isContinue + 3) = uVar3;
-          *(undefined8 *)(pPVar31[-1].events.isContinue + 5) = uVar4;
-          uVar2 = *(undefined8 *)(pPVar29[-1].events.force + 1);
-          uVar3 = *(undefined8 *)(pPVar29[-1].events.force + 3);
-          uVar4 = *(undefined8 *)(pPVar29[-1].events.force + 5);
-          *(undefined8 *)(pPVar31[-1].events.isContinue + 7) =
-               *(undefined8 *)(pPVar29[-1].events.isContinue + 7);
-          *(undefined8 *)(pPVar31[-1].events.force + 1) = uVar2;
-          *(undefined8 *)(pPVar31[-1].events.force + 3) = uVar3;
-          *(undefined8 *)(pPVar31[-1].events.force + 5) = uVar4;
-          *(undefined8 *)(pPVar31[-1].events.force + 7) =
-               *(undefined8 *)(pPVar29[-1].events.force + 7);
-          bVar23 = pPVar29[-1].isServer;
-          uVar17 = *(undefined2 *)&pPVar29[-1].field_0x6a;
-          pPVar31[-1].isUsed = pPVar29[-1].isUsed;
-          pPVar31[-1].isServer = bVar23;
-          *(undefined2 *)&pPVar31[-1].field_0x6a = uVar17;
-          pPVar30->serverTime = iVar18;
-          (pPVar30->events).events[0] = uVar19;
-          *(undefined8 *)(pPVar29[-1].events.events + 1) = uVar5;
-          *(undefined8 *)(pPVar29[-1].events.events + 3) = uVar6;
-          *(undefined8 *)(pPVar29[-1].events.events + 5) = uVar7;
-          *(undefined8 *)(pPVar29[-1].events.events + 7) = uVar8;
-          *(undefined8 *)(pPVar29[-1].events.isContinue + 1) = uVar9;
-          *(undefined8 *)(pPVar29[-1].events.isContinue + 3) = uVar10;
-          *(undefined8 *)(pPVar29[-1].events.isContinue + 5) = uVar11;
-          *(undefined8 *)(pPVar29[-1].events.isContinue + 7) = uVar12;
-          *(undefined8 *)(pPVar29[-1].events.force + 1) = uVar13;
-          *(undefined8 *)(pPVar29[-1].events.force + 3) = uVar14;
-          *(undefined8 *)(pPVar29[-1].events.force + 5) = uVar15;
-          *(undefined8 *)(pPVar29[-1].events.force + 7) = uVar1;
-          pPVar29[-1].isUsed = bVar20;
-          pPVar29[-1].isServer = bVar21;
-          *(undefined2 *)&pPVar29[-1].field_0x6a = uVar22;
+          *(undefined8 *)(pPVar30[-1].events.events + 1) = uVar2;
+          *(undefined8 *)(pPVar30[-1].events.events + 3) = uVar3;
+          *(undefined8 *)(pPVar30[-1].events.events + 5) = uVar4;
+          uVar2 = *(undefined8 *)(pPVar28[-1].events.isContinue + 1);
+          uVar3 = *(undefined8 *)(pPVar28[-1].events.isContinue + 3);
+          uVar4 = *(undefined8 *)(pPVar28[-1].events.isContinue + 5);
+          *(undefined8 *)(pPVar30[-1].events.events + 7) =
+               *(undefined8 *)(pPVar28[-1].events.events + 7);
+          *(undefined8 *)(pPVar30[-1].events.isContinue + 1) = uVar2;
+          *(undefined8 *)(pPVar30[-1].events.isContinue + 3) = uVar3;
+          *(undefined8 *)(pPVar30[-1].events.isContinue + 5) = uVar4;
+          uVar2 = *(undefined8 *)(pPVar28[-1].events.force + 1);
+          uVar3 = *(undefined8 *)(pPVar28[-1].events.force + 3);
+          uVar4 = *(undefined8 *)(pPVar28[-1].events.force + 5);
+          *(undefined8 *)(pPVar30[-1].events.isContinue + 7) =
+               *(undefined8 *)(pPVar28[-1].events.isContinue + 7);
+          *(undefined8 *)(pPVar30[-1].events.force + 1) = uVar2;
+          *(undefined8 *)(pPVar30[-1].events.force + 3) = uVar3;
+          *(undefined8 *)(pPVar30[-1].events.force + 5) = uVar4;
+          *(undefined8 *)(pPVar30[-1].events.force + 7) =
+               *(undefined8 *)(pPVar28[-1].events.force + 7);
+          bVar23 = pPVar28[-1].isServer;
+          uVar17 = *(undefined2 *)&pPVar28[-1].field_0x6a;
+          pPVar30[-1].isUsed = pPVar28[-1].isUsed;
+          pPVar30[-1].isServer = bVar23;
+          *(undefined2 *)&pPVar30[-1].field_0x6a = uVar17;
+          pPVar29->serverTime = iVar18;
+          (pPVar29->events).events[0] = uVar19;
+          *(undefined8 *)(pPVar28[-1].events.events + 1) = uVar5;
+          *(undefined8 *)(pPVar28[-1].events.events + 3) = uVar6;
+          *(undefined8 *)(pPVar28[-1].events.events + 5) = uVar7;
+          *(undefined8 *)(pPVar28[-1].events.events + 7) = uVar8;
+          *(undefined8 *)(pPVar28[-1].events.isContinue + 1) = uVar9;
+          *(undefined8 *)(pPVar28[-1].events.isContinue + 3) = uVar10;
+          *(undefined8 *)(pPVar28[-1].events.isContinue + 5) = uVar11;
+          *(undefined8 *)(pPVar28[-1].events.isContinue + 7) = uVar12;
+          *(undefined8 *)(pPVar28[-1].events.force + 1) = uVar13;
+          *(undefined8 *)(pPVar28[-1].events.force + 3) = uVar14;
+          *(undefined8 *)(pPVar28[-1].events.force + 5) = uVar15;
+          *(undefined8 *)(pPVar28[-1].events.force + 7) = uVar1;
+          pPVar28[-1].isUsed = bVar20;
+          pPVar28[-1].isServer = bVar21;
+          *(undefined2 *)&pPVar28[-1].field_0x6a = uVar22;
         }
         uVar16 = pPVar26[-1].events.events[0];
         uVar2 = *(undefined8 *)(pPVar26[-1].events.events + 1);
         uVar3 = *(undefined8 *)(pPVar26[-1].events.events + 3);
         uVar4 = *(undefined8 *)(pPVar26[-1].events.events + 5);
-        iVar18 = pPVar30->serverTime;
-        uVar19 = (pPVar30->events).events[0];
-        uVar5 = *(undefined8 *)(pPVar29[-1].events.events + 1);
-        uVar6 = *(undefined8 *)(pPVar29[-1].events.events + 3);
-        uVar7 = *(undefined8 *)(pPVar29[-1].events.events + 5);
-        uVar8 = *(undefined8 *)(pPVar29[-1].events.events + 7);
-        uVar9 = *(undefined8 *)(pPVar29[-1].events.isContinue + 1);
-        uVar10 = *(undefined8 *)(pPVar29[-1].events.isContinue + 3);
-        uVar11 = *(undefined8 *)(pPVar29[-1].events.isContinue + 5);
-        uVar12 = *(undefined8 *)(pPVar29[-1].events.isContinue + 7);
-        uVar13 = *(undefined8 *)(pPVar29[-1].events.force + 1);
-        uVar14 = *(undefined8 *)(pPVar29[-1].events.force + 3);
-        uVar15 = *(undefined8 *)(pPVar29[-1].events.force + 5);
-        uVar1 = *(undefined8 *)(pPVar29[-1].events.force + 7);
-        bVar20 = pPVar29[-1].isUsed;
-        bVar21 = pPVar29[-1].isServer;
-        uVar22 = *(undefined2 *)&pPVar29[-1].field_0x6a;
-        pPVar31 = pPVar26 + -1;
-        pPVar30->serverTime = pPVar26[-1].serverTime;
-        (pPVar30->events).events[0] = uVar16;
-        *(undefined8 *)(pPVar29[-1].events.events + 1) = uVar2;
-        *(undefined8 *)(pPVar29[-1].events.events + 3) = uVar3;
-        *(undefined8 *)(pPVar29[-1].events.events + 5) = uVar4;
+        iVar18 = pPVar29->serverTime;
+        uVar19 = (pPVar29->events).events[0];
+        uVar5 = *(undefined8 *)(pPVar28[-1].events.events + 1);
+        uVar6 = *(undefined8 *)(pPVar28[-1].events.events + 3);
+        uVar7 = *(undefined8 *)(pPVar28[-1].events.events + 5);
+        uVar8 = *(undefined8 *)(pPVar28[-1].events.events + 7);
+        uVar9 = *(undefined8 *)(pPVar28[-1].events.isContinue + 1);
+        uVar10 = *(undefined8 *)(pPVar28[-1].events.isContinue + 3);
+        uVar11 = *(undefined8 *)(pPVar28[-1].events.isContinue + 5);
+        uVar12 = *(undefined8 *)(pPVar28[-1].events.isContinue + 7);
+        uVar13 = *(undefined8 *)(pPVar28[-1].events.force + 1);
+        uVar14 = *(undefined8 *)(pPVar28[-1].events.force + 3);
+        uVar15 = *(undefined8 *)(pPVar28[-1].events.force + 5);
+        uVar1 = *(undefined8 *)(pPVar28[-1].events.force + 7);
+        bVar20 = pPVar28[-1].isUsed;
+        bVar21 = pPVar28[-1].isServer;
+        uVar22 = *(undefined2 *)&pPVar28[-1].field_0x6a;
+        pPVar30 = pPVar26 + -1;
+        pPVar29->serverTime = pPVar26[-1].serverTime;
+        (pPVar29->events).events[0] = uVar16;
+        *(undefined8 *)(pPVar28[-1].events.events + 1) = uVar2;
+        *(undefined8 *)(pPVar28[-1].events.events + 3) = uVar3;
+        *(undefined8 *)(pPVar28[-1].events.events + 5) = uVar4;
         uVar2 = *(undefined8 *)(pPVar26[-1].events.isContinue + 1);
         uVar3 = *(undefined8 *)(pPVar26[-1].events.isContinue + 3);
         uVar4 = *(undefined8 *)(pPVar26[-1].events.isContinue + 5);
-        *(undefined8 *)(pPVar29[-1].events.events + 7) =
+        *(undefined8 *)(pPVar28[-1].events.events + 7) =
              *(undefined8 *)(pPVar26[-1].events.events + 7);
-        *(undefined8 *)(pPVar29[-1].events.isContinue + 1) = uVar2;
-        *(undefined8 *)(pPVar29[-1].events.isContinue + 3) = uVar3;
-        *(undefined8 *)(pPVar29[-1].events.isContinue + 5) = uVar4;
+        *(undefined8 *)(pPVar28[-1].events.isContinue + 1) = uVar2;
+        *(undefined8 *)(pPVar28[-1].events.isContinue + 3) = uVar3;
+        *(undefined8 *)(pPVar28[-1].events.isContinue + 5) = uVar4;
         uVar2 = *(undefined8 *)(pPVar26[-1].events.force + 1);
         uVar3 = *(undefined8 *)(pPVar26[-1].events.force + 3);
         uVar4 = *(undefined8 *)(pPVar26[-1].events.force + 5);
-        *(undefined8 *)(pPVar29[-1].events.isContinue + 7) =
+        *(undefined8 *)(pPVar28[-1].events.isContinue + 7) =
              *(undefined8 *)(pPVar26[-1].events.isContinue + 7);
-        *(undefined8 *)(pPVar29[-1].events.force + 1) = uVar2;
-        *(undefined8 *)(pPVar29[-1].events.force + 3) = uVar3;
-        *(undefined8 *)(pPVar29[-1].events.force + 5) = uVar4;
-        *(undefined8 *)(pPVar29[-1].events.force + 7) =
+        *(undefined8 *)(pPVar28[-1].events.force + 1) = uVar2;
+        *(undefined8 *)(pPVar28[-1].events.force + 3) = uVar3;
+        *(undefined8 *)(pPVar28[-1].events.force + 5) = uVar4;
+        *(undefined8 *)(pPVar28[-1].events.force + 7) =
              *(undefined8 *)(pPVar26[-1].events.force + 7);
         bVar23 = pPVar26[-1].isServer;
         uVar17 = *(undefined2 *)&pPVar26[-1].field_0x6a;
-        pPVar29[-1].isUsed = pPVar26[-1].isUsed;
-        pPVar29[-1].isServer = bVar23;
-        *(undefined2 *)&pPVar29[-1].field_0x6a = uVar17;
-        pPVar31->serverTime = iVar18;
-        (pPVar31->events).events[0] = uVar19;
+        pPVar28[-1].isUsed = pPVar26[-1].isUsed;
+        pPVar28[-1].isServer = bVar23;
+        *(undefined2 *)&pPVar28[-1].field_0x6a = uVar17;
+        pPVar30->serverTime = iVar18;
+        (pPVar30->events).events[0] = uVar19;
         *(undefined8 *)(pPVar26[-1].events.events + 1) = uVar5;
         *(undefined8 *)(pPVar26[-1].events.events + 3) = uVar6;
         *(undefined8 *)(pPVar26[-1].events.events + 5) = uVar7;
@@ -5538,90 +5559,88 @@ joined_r0x0001402463e9:
         pPVar26[-1].isUsed = bVar20;
         pPVar26[-1].isServer = bVar21;
         *(undefined2 *)&pPVar26[-1].field_0x6a = uVar22;
-        pPVar26 = pPVar31;
-        pPVar29 = pPVar30;
+        pPVar26 = pPVar30;
+        pPVar28 = pPVar29;
       }
       else {
         uVar16 = (pPVar25->events).events[0];
-        uVar2 = *(undefined8 *)(pPVar31[-1].events.events + 1);
-        uVar3 = *(undefined8 *)(pPVar31[-1].events.events + 3);
-        uVar4 = *(undefined8 *)(pPVar31[-1].events.events + 5);
-        iVar18 = pPVar28->serverTime;
-        uVar19 = (pPVar28->events).events[0];
-        uVar5 = *(undefined8 *)((pPVar28->events).events + 1);
-        uVar6 = *(undefined8 *)((pPVar28->events).events + 3);
-        uVar7 = *(undefined8 *)((pPVar28->events).events + 5);
-        uVar8 = *(undefined8 *)((pPVar28->events).events + 7);
-        uVar9 = *(undefined8 *)((pPVar28->events).isContinue + 1);
-        uVar10 = *(undefined8 *)((pPVar28->events).isContinue + 3);
-        uVar11 = *(undefined8 *)((pPVar28->events).isContinue + 5);
-        uVar12 = *(undefined8 *)((pPVar28->events).isContinue + 7);
-        uVar13 = *(undefined8 *)((pPVar28->events).force + 1);
-        uVar14 = *(undefined8 *)((pPVar28->events).force + 3);
-        uVar15 = *(undefined8 *)((pPVar28->events).force + 5);
-        uVar1 = *(undefined8 *)((pPVar28->events).force + 7);
-        bVar20 = pPVar28->isUsed;
-        bVar21 = pPVar28->isServer;
-        uVar22 = *(undefined2 *)&pPVar28->field_0x6a;
-        pPVar28->serverTime = pPVar25->serverTime;
-        (pPVar28->events).events[0] = uVar16;
-        *(undefined8 *)((pPVar28->events).events + 1) = uVar2;
-        *(undefined8 *)((pPVar28->events).events + 3) = uVar3;
-        *(undefined8 *)((pPVar28->events).events + 5) = uVar4;
-        uVar2 = *(undefined8 *)(pPVar31[-1].events.isContinue + 1);
-        uVar3 = *(undefined8 *)(pPVar31[-1].events.isContinue + 3);
-        uVar4 = *(undefined8 *)(pPVar31[-1].events.isContinue + 5);
-        *(undefined8 *)((pPVar28->events).events + 7) =
-             *(undefined8 *)(pPVar31[-1].events.events + 7);
-        *(undefined8 *)((pPVar28->events).isContinue + 1) = uVar2;
-        *(undefined8 *)((pPVar28->events).isContinue + 3) = uVar3;
-        *(undefined8 *)((pPVar28->events).isContinue + 5) = uVar4;
-        uVar2 = *(undefined8 *)(pPVar31[-1].events.force + 1);
-        uVar3 = *(undefined8 *)(pPVar31[-1].events.force + 3);
-        uVar4 = *(undefined8 *)(pPVar31[-1].events.force + 5);
-        *(undefined8 *)((pPVar28->events).isContinue + 7) =
-             *(undefined8 *)(pPVar31[-1].events.isContinue + 7);
-        *(undefined8 *)((pPVar28->events).force + 1) = uVar2;
-        *(undefined8 *)((pPVar28->events).force + 3) = uVar3;
-        *(undefined8 *)((pPVar28->events).force + 5) = uVar4;
-        *(undefined8 *)((pPVar28->events).force + 7) = *(undefined8 *)(pPVar31[-1].events.force + 7)
-        ;
-        bVar23 = pPVar31[-1].isServer;
-        uVar17 = *(undefined2 *)&pPVar31[-1].field_0x6a;
-        pPVar28->isUsed = pPVar31[-1].isUsed;
-        pPVar28->isServer = bVar23;
-        *(undefined2 *)&pPVar28->field_0x6a = uVar17;
-        pPVar28 = pPVar28 + 1;
+        uVar2 = *(undefined8 *)(pPVar30[-1].events.events + 1);
+        uVar3 = *(undefined8 *)(pPVar30[-1].events.events + 3);
+        uVar4 = *(undefined8 *)(pPVar30[-1].events.events + 5);
+        iVar18 = _Mid->serverTime;
+        uVar19 = (_Mid->events).events[0];
+        uVar5 = *(undefined8 *)((_Mid->events).events + 1);
+        uVar6 = *(undefined8 *)((_Mid->events).events + 3);
+        uVar7 = *(undefined8 *)((_Mid->events).events + 5);
+        uVar8 = *(undefined8 *)((_Mid->events).events + 7);
+        uVar9 = *(undefined8 *)((_Mid->events).isContinue + 1);
+        uVar10 = *(undefined8 *)((_Mid->events).isContinue + 3);
+        uVar11 = *(undefined8 *)((_Mid->events).isContinue + 5);
+        uVar12 = *(undefined8 *)((_Mid->events).isContinue + 7);
+        uVar13 = *(undefined8 *)((_Mid->events).force + 1);
+        uVar14 = *(undefined8 *)((_Mid->events).force + 3);
+        uVar15 = *(undefined8 *)((_Mid->events).force + 5);
+        uVar1 = *(undefined8 *)((_Mid->events).force + 7);
+        bVar20 = _Mid->isUsed;
+        bVar21 = _Mid->isServer;
+        uVar22 = *(undefined2 *)&_Mid->field_0x6a;
+        _Mid->serverTime = pPVar25->serverTime;
+        (_Mid->events).events[0] = uVar16;
+        *(undefined8 *)((_Mid->events).events + 1) = uVar2;
+        *(undefined8 *)((_Mid->events).events + 3) = uVar3;
+        *(undefined8 *)((_Mid->events).events + 5) = uVar4;
+        uVar2 = *(undefined8 *)(pPVar30[-1].events.isContinue + 1);
+        uVar3 = *(undefined8 *)(pPVar30[-1].events.isContinue + 3);
+        uVar4 = *(undefined8 *)(pPVar30[-1].events.isContinue + 5);
+        *(undefined8 *)((_Mid->events).events + 7) = *(undefined8 *)(pPVar30[-1].events.events + 7);
+        *(undefined8 *)((_Mid->events).isContinue + 1) = uVar2;
+        *(undefined8 *)((_Mid->events).isContinue + 3) = uVar3;
+        *(undefined8 *)((_Mid->events).isContinue + 5) = uVar4;
+        uVar2 = *(undefined8 *)(pPVar30[-1].events.force + 1);
+        uVar3 = *(undefined8 *)(pPVar30[-1].events.force + 3);
+        uVar4 = *(undefined8 *)(pPVar30[-1].events.force + 5);
+        *(undefined8 *)((_Mid->events).isContinue + 7) =
+             *(undefined8 *)(pPVar30[-1].events.isContinue + 7);
+        *(undefined8 *)((_Mid->events).force + 1) = uVar2;
+        *(undefined8 *)((_Mid->events).force + 3) = uVar3;
+        *(undefined8 *)((_Mid->events).force + 5) = uVar4;
+        *(undefined8 *)((_Mid->events).force + 7) = *(undefined8 *)(pPVar30[-1].events.force + 7);
+        bVar23 = pPVar30[-1].isServer;
+        uVar17 = *(undefined2 *)&pPVar30[-1].field_0x6a;
+        _Mid->isUsed = pPVar30[-1].isUsed;
+        _Mid->isServer = bVar23;
+        *(undefined2 *)&_Mid->field_0x6a = uVar17;
+        _Mid = _Mid + 1;
         pPVar25->serverTime = iVar18;
         (pPVar25->events).events[0] = uVar19;
-        *(undefined8 *)(pPVar31[-1].events.events + 1) = uVar5;
-        *(undefined8 *)(pPVar31[-1].events.events + 3) = uVar6;
-        *(undefined8 *)(pPVar31[-1].events.events + 5) = uVar7;
-        *(undefined8 *)(pPVar31[-1].events.events + 7) = uVar8;
-        *(undefined8 *)(pPVar31[-1].events.isContinue + 1) = uVar9;
-        *(undefined8 *)(pPVar31[-1].events.isContinue + 3) = uVar10;
-        *(undefined8 *)(pPVar31[-1].events.isContinue + 5) = uVar11;
-        *(undefined8 *)(pPVar31[-1].events.isContinue + 7) = uVar12;
-        *(undefined8 *)(pPVar31[-1].events.force + 1) = uVar13;
-        *(undefined8 *)(pPVar31[-1].events.force + 3) = uVar14;
-        *(undefined8 *)(pPVar31[-1].events.force + 5) = uVar15;
-        *(undefined8 *)(pPVar31[-1].events.force + 7) = uVar1;
-        pPVar31[-1].isUsed = bVar20;
-        pPVar31[-1].isServer = bVar21;
-        *(undefined2 *)&pPVar31[-1].field_0x6a = uVar22;
+        *(undefined8 *)(pPVar30[-1].events.events + 1) = uVar5;
+        *(undefined8 *)(pPVar30[-1].events.events + 3) = uVar6;
+        *(undefined8 *)(pPVar30[-1].events.events + 5) = uVar7;
+        *(undefined8 *)(pPVar30[-1].events.events + 7) = uVar8;
+        *(undefined8 *)(pPVar30[-1].events.isContinue + 1) = uVar9;
+        *(undefined8 *)(pPVar30[-1].events.isContinue + 3) = uVar10;
+        *(undefined8 *)(pPVar30[-1].events.isContinue + 5) = uVar11;
+        *(undefined8 *)(pPVar30[-1].events.isContinue + 7) = uVar12;
+        *(undefined8 *)(pPVar30[-1].events.force + 1) = uVar13;
+        *(undefined8 *)(pPVar30[-1].events.force + 3) = uVar14;
+        *(undefined8 *)(pPVar30[-1].events.force + 5) = uVar15;
+        *(undefined8 *)(pPVar30[-1].events.force + 7) = uVar1;
+        pPVar30[-1].isUsed = bVar20;
+        pPVar30[-1].isServer = bVar21;
+        *(undefined2 *)&pPVar30[-1].field_0x6a = uVar22;
       }
     }
     goto joined_r0x000140246358;
   }
-  bVar23 = (*param_3)(pPVar29,pPVar28);
+  bVar23 = (*param_3)(pPVar28,_Mid);
   if (!bVar23) {
-    bVar23 = (*param_3)(pPVar28,pPVar29);
+    bVar23 = (*param_3)(_Mid,pPVar28);
     if (bVar23) goto joined_r0x0001402463e9;
-    if (pPVar26 != pPVar28) {
-      uVar16 = (pPVar28->events).events[0];
-      uVar2 = *(undefined8 *)((pPVar28->events).events + 1);
-      uVar3 = *(undefined8 *)((pPVar28->events).events + 3);
-      uVar4 = *(undefined8 *)((pPVar28->events).events + 5);
+    if (pPVar26 != _Mid) {
+      uVar16 = (_Mid->events).events[0];
+      uVar2 = *(undefined8 *)((_Mid->events).events + 1);
+      uVar3 = *(undefined8 *)((_Mid->events).events + 3);
+      uVar4 = *(undefined8 *)((_Mid->events).events + 5);
       iVar18 = pPVar26->serverTime;
       uVar19 = (pPVar26->events).events[0];
       uVar5 = *(undefined8 *)((pPVar26->events).events + 1);
@@ -5639,53 +5658,53 @@ joined_r0x0001402463e9:
       bVar20 = pPVar26->isUsed;
       bVar21 = pPVar26->isServer;
       uVar22 = *(undefined2 *)&pPVar26->field_0x6a;
-      pPVar26->serverTime = pPVar28->serverTime;
+      pPVar26->serverTime = _Mid->serverTime;
       (pPVar26->events).events[0] = uVar16;
       *(undefined8 *)((pPVar26->events).events + 1) = uVar2;
       *(undefined8 *)((pPVar26->events).events + 3) = uVar3;
       *(undefined8 *)((pPVar26->events).events + 5) = uVar4;
-      uVar2 = *(undefined8 *)((pPVar28->events).isContinue + 1);
-      uVar3 = *(undefined8 *)((pPVar28->events).isContinue + 3);
-      uVar4 = *(undefined8 *)((pPVar28->events).isContinue + 5);
-      *(undefined8 *)((pPVar26->events).events + 7) = *(undefined8 *)((pPVar28->events).events + 7);
+      uVar2 = *(undefined8 *)((_Mid->events).isContinue + 1);
+      uVar3 = *(undefined8 *)((_Mid->events).isContinue + 3);
+      uVar4 = *(undefined8 *)((_Mid->events).isContinue + 5);
+      *(undefined8 *)((pPVar26->events).events + 7) = *(undefined8 *)((_Mid->events).events + 7);
       *(undefined8 *)((pPVar26->events).isContinue + 1) = uVar2;
       *(undefined8 *)((pPVar26->events).isContinue + 3) = uVar3;
       *(undefined8 *)((pPVar26->events).isContinue + 5) = uVar4;
-      uVar2 = *(undefined8 *)((pPVar28->events).force + 1);
-      uVar3 = *(undefined8 *)((pPVar28->events).force + 3);
-      uVar4 = *(undefined8 *)((pPVar28->events).force + 5);
+      uVar2 = *(undefined8 *)((_Mid->events).force + 1);
+      uVar3 = *(undefined8 *)((_Mid->events).force + 3);
+      uVar4 = *(undefined8 *)((_Mid->events).force + 5);
       *(undefined8 *)((pPVar26->events).isContinue + 7) =
-           *(undefined8 *)((pPVar28->events).isContinue + 7);
+           *(undefined8 *)((_Mid->events).isContinue + 7);
       *(undefined8 *)((pPVar26->events).force + 1) = uVar2;
       *(undefined8 *)((pPVar26->events).force + 3) = uVar3;
       *(undefined8 *)((pPVar26->events).force + 5) = uVar4;
-      *(undefined8 *)((pPVar26->events).force + 7) = *(undefined8 *)((pPVar28->events).force + 7);
-      bVar23 = pPVar28->isServer;
-      uVar17 = *(undefined2 *)&pPVar28->field_0x6a;
-      pPVar26->isUsed = pPVar28->isUsed;
+      *(undefined8 *)((pPVar26->events).force + 7) = *(undefined8 *)((_Mid->events).force + 7);
+      bVar23 = _Mid->isServer;
+      uVar17 = *(undefined2 *)&_Mid->field_0x6a;
+      pPVar26->isUsed = _Mid->isUsed;
       pPVar26->isServer = bVar23;
       *(undefined2 *)&pPVar26->field_0x6a = uVar17;
-      pPVar28->serverTime = iVar18;
-      (pPVar28->events).events[0] = uVar19;
-      *(undefined8 *)((pPVar28->events).events + 1) = uVar5;
-      *(undefined8 *)((pPVar28->events).events + 3) = uVar6;
-      *(undefined8 *)((pPVar28->events).events + 5) = uVar7;
-      *(undefined8 *)((pPVar28->events).events + 7) = uVar8;
-      *(undefined8 *)((pPVar28->events).isContinue + 1) = uVar9;
-      *(undefined8 *)((pPVar28->events).isContinue + 3) = uVar10;
-      *(undefined8 *)((pPVar28->events).isContinue + 5) = uVar11;
-      *(undefined8 *)((pPVar28->events).isContinue + 7) = uVar12;
-      *(undefined8 *)((pPVar28->events).force + 1) = uVar13;
-      *(undefined8 *)((pPVar28->events).force + 3) = uVar14;
-      *(undefined8 *)((pPVar28->events).force + 5) = uVar15;
-      *(undefined8 *)((pPVar28->events).force + 7) = uVar1;
-      pPVar28->isUsed = bVar20;
-      pPVar28->isServer = bVar21;
-      *(undefined2 *)&pPVar28->field_0x6a = uVar22;
+      _Mid->serverTime = iVar18;
+      (_Mid->events).events[0] = uVar19;
+      *(undefined8 *)((_Mid->events).events + 1) = uVar5;
+      *(undefined8 *)((_Mid->events).events + 3) = uVar6;
+      *(undefined8 *)((_Mid->events).events + 5) = uVar7;
+      *(undefined8 *)((_Mid->events).events + 7) = uVar8;
+      *(undefined8 *)((_Mid->events).isContinue + 1) = uVar9;
+      *(undefined8 *)((_Mid->events).isContinue + 3) = uVar10;
+      *(undefined8 *)((_Mid->events).isContinue + 5) = uVar11;
+      *(undefined8 *)((_Mid->events).isContinue + 7) = uVar12;
+      *(undefined8 *)((_Mid->events).force + 1) = uVar13;
+      *(undefined8 *)((_Mid->events).force + 3) = uVar14;
+      *(undefined8 *)((_Mid->events).force + 5) = uVar15;
+      *(undefined8 *)((_Mid->events).force + 7) = uVar1;
+      _Mid->isUsed = bVar20;
+      _Mid->isServer = bVar21;
+      *(undefined2 *)&_Mid->field_0x6a = uVar22;
     }
     pPVar26 = pPVar26 + 1;
   }
-  pPVar28 = pPVar28 + 1;
+  _Mid = _Mid + 1;
   goto joined_r0x000140246358;
 }
 
@@ -5698,10 +5717,10 @@ joined_r0x0001402463e9:
 void __cdecl
 std::
 _Sort_unchecked<PlayerASM_DebugAnimEventInfoEntry_*,bool_(__cdecl*)(PlayerASM_DebugAnimEventInfoEntry_&,PlayerASM_DebugAnimEventInfoEntry_&)>
-          (PlayerASM_DebugAnimEventInfoEntry *param_1,PlayerASM_DebugAnimEventInfoEntry *param_2,
-          long64 param_3,
+          (PlayerASM_DebugAnimEventInfoEntry *_First,PlayerASM_DebugAnimEventInfoEntry *_Last,
+          long64 _Ideal,
           _func___cdecl_bool_PlayerASM_DebugAnimEventInfoEntry_ptr_PlayerASM_DebugAnimEventInfoEntry_ptr
-          *param_4)
+          *_Pred)
 
 {
   undefined8 uVar1;
@@ -5729,14 +5748,14 @@ _Sort_unchecked<PlayerASM_DebugAnimEventInfoEntry_*,bool_(__cdecl*)(PlayerASM_De
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_118;
-  lVar12 = (longlong)param_2 - (longlong)param_1;
-  local_e8 = param_2;
+  lVar12 = (longlong)_Last - (longlong)_First;
+  local_e8 = _Last;
   do {
     lVar12 = lVar12 / 0x6c;
     if (lVar12 < 0x21) {
 LAB_140246b2e:
-      if ((1 < lVar12) && (pPVar13 = param_1, pPVar16 = param_1, param_1 != param_2)) {
-        while (pPVar16 = pPVar16 + 1, pPVar16 != param_2) {
+      if ((1 < lVar12) && (pPVar13 = _First, pPVar16 = _First, _First != _Last)) {
+        while (pPVar16 = pPVar16 + 1, pPVar16 != _Last) {
           local_c8.serverTime = pPVar16->serverTime;
           local_c8.events.events[0] = (pPVar16->events).events[0];
           local_c8.events.events._4_8_ = *(undefined8 *)((pPVar16->events).events + 1);
@@ -5754,30 +5773,30 @@ LAB_140246b2e:
           local_c8.events.force._12_8_ = *(undefined8 *)((pPVar16->events).force + 3);
           local_c8.events.force._20_8_ = *(undefined8 *)((pPVar16->events).force + 5);
           local_c8.events._92_8_ = *(undefined8 *)((pPVar16->events).force + 7);
-          bVar11 = (*param_4)(&local_c8,param_1);
+          bVar11 = (*_Pred)(&local_c8,_First);
           if (bVar11) {
-            memmove((void *)((longlong)pPVar13 + (0xd8 - ((longlong)pPVar16 - (longlong)param_1))),
-                    param_1,(longlong)pPVar16 - (longlong)param_1);
-            param_1->serverTime = local_c8.serverTime;
-            (param_1->events).events[0] = local_c8.events.events[0];
-            *(undefined8 *)((param_1->events).events + 1) = local_c8.events.events._4_8_;
-            *(undefined8 *)((param_1->events).events + 3) = local_c8.events.events._12_8_;
-            *(undefined8 *)((param_1->events).events + 5) = local_c8.events.events._20_8_;
-            *(undefined8 *)((param_1->events).events + 7) = local_c8.events._28_8_;
-            *(undefined8 *)((param_1->events).isContinue + 1) = local_c8.events.isContinue._4_8_;
-            *(undefined8 *)((param_1->events).isContinue + 3) = local_c8.events.isContinue._12_8_;
-            *(undefined8 *)((param_1->events).isContinue + 5) = local_c8.events.isContinue._20_8_;
-            *(undefined8 *)((param_1->events).isContinue + 7) = local_c8.events._60_8_;
-            *(undefined8 *)((param_1->events).force + 1) = local_c8.events.force._4_8_;
-            *(undefined8 *)((param_1->events).force + 3) = local_c8.events.force._12_8_;
-            *(undefined8 *)((param_1->events).force + 5) = local_c8.events.force._20_8_;
-            *(undefined8 *)((param_1->events).force + 7) = local_c8.events._92_8_;
-            param_1->isUsed = local_c8.isUsed;
-            param_1->isServer = local_c8.isServer;
-            *(undefined2 *)&param_1->field_0x6a = local_c8._106_2_;
+            memmove((void *)((longlong)pPVar13 + (0xd8 - ((longlong)pPVar16 - (longlong)_First))),
+                    _First,(longlong)pPVar16 - (longlong)_First);
+            _First->serverTime = local_c8.serverTime;
+            (_First->events).events[0] = local_c8.events.events[0];
+            *(undefined8 *)((_First->events).events + 1) = local_c8.events.events._4_8_;
+            *(undefined8 *)((_First->events).events + 3) = local_c8.events.events._12_8_;
+            *(undefined8 *)((_First->events).events + 5) = local_c8.events.events._20_8_;
+            *(undefined8 *)((_First->events).events + 7) = local_c8.events._28_8_;
+            *(undefined8 *)((_First->events).isContinue + 1) = local_c8.events.isContinue._4_8_;
+            *(undefined8 *)((_First->events).isContinue + 3) = local_c8.events.isContinue._12_8_;
+            *(undefined8 *)((_First->events).isContinue + 5) = local_c8.events.isContinue._20_8_;
+            *(undefined8 *)((_First->events).isContinue + 7) = local_c8.events._60_8_;
+            *(undefined8 *)((_First->events).force + 1) = local_c8.events.force._4_8_;
+            *(undefined8 *)((_First->events).force + 3) = local_c8.events.force._12_8_;
+            *(undefined8 *)((_First->events).force + 5) = local_c8.events.force._20_8_;
+            *(undefined8 *)((_First->events).force + 7) = local_c8.events._92_8_;
+            _First->isUsed = local_c8.isUsed;
+            _First->isServer = local_c8.isServer;
+            *(undefined2 *)&_First->field_0x6a = local_c8._106_2_;
           }
           else {
-            bVar11 = (*param_4)(&local_c8,pPVar13);
+            bVar11 = (*_Pred)(&local_c8,pPVar13);
             pPVar10 = pPVar13;
             pPVar5 = pPVar16;
             while (pPVar4 = pPVar10, bVar11 != false) {
@@ -5813,7 +5832,7 @@ LAB_140246b2e:
               pPVar5->isUsed = pPVar4->isUsed;
               pPVar5->isServer = bVar11;
               *(undefined2 *)&pPVar5->field_0x6a = uVar9;
-              bVar11 = (*param_4)(&local_c8,pPVar4 + -1);
+              bVar11 = (*_Pred)(&local_c8,pPVar4 + -1);
               pPVar10 = pPVar4 + -1;
               pPVar5 = pPVar4;
             }
@@ -5840,15 +5859,15 @@ LAB_140246b2e:
       }
       return;
     }
-    if (param_3 < 1) {
+    if (_Ideal < 1) {
       if (0x20 < lVar12) {
-        lVar12 = ((longlong)param_2 - (longlong)param_1) / 0x36 +
-                 ((longlong)param_2 - (longlong)param_1 >> 0x3f);
+        lVar12 = ((longlong)_Last - (longlong)_First) / 0x36 +
+                 ((longlong)_Last - (longlong)_First >> 0x3f);
         uVar17 = (lVar12 >> 1) - (lVar12 >> 0x3f);
         lVar12 = (longlong)uVar17 >> 1;
         if (0 < lVar12) {
           lVar14 = (longlong)(uVar17 - 1) >> 1;
-          local_e0.first = param_1 + lVar12;
+          local_e0.first = _First + lVar12;
           local_d0 = lVar14;
           do {
             local_c8.serverTime = local_e0.first[-1].serverTime;
@@ -5876,22 +5895,22 @@ LAB_140246b2e:
             lVar7 = lVar12;
             while (lVar7 < lVar14) {
               lVar15 = lVar7 * 2 + 2;
-              bVar11 = (*param_4)(param_1 + lVar15,param_1 + lVar15 + -1);
+              bVar11 = (*_Pred)(_First + lVar15,_First + lVar15 + -1);
               if (bVar11) {
                 lVar15 = lVar7 * 2 + 1;
               }
-              pPVar16 = param_1 + lVar15;
+              pPVar16 = _First + lVar15;
               uVar8 = (pPVar16->events).events[0];
               uVar1 = *(undefined8 *)((pPVar16->events).events + 1);
               uVar2 = *(undefined8 *)((pPVar16->events).events + 3);
               uVar3 = *(undefined8 *)((pPVar16->events).events + 5);
-              pPVar13 = param_1 + lVar7;
+              pPVar13 = _First + lVar7;
               pPVar13->serverTime = pPVar16->serverTime;
               (pPVar13->events).events[0] = uVar8;
               *(undefined8 *)((pPVar13->events).events + 1) = uVar1;
               *(undefined8 *)((pPVar13->events).events + 3) = uVar2;
               *(undefined8 *)((pPVar13->events).events + 5) = uVar3;
-              peVar6 = &param_1[lVar15].events;
+              peVar6 = &_First[lVar15].events;
               uVar1 = *(undefined8 *)(peVar6->isContinue + 1);
               uVar2 = *(undefined8 *)(peVar6->isContinue + 3);
               uVar3 = *(undefined8 *)(peVar6->isContinue + 5);
@@ -5899,7 +5918,7 @@ LAB_140246b2e:
               *(undefined8 *)((pPVar13->events).isContinue + 1) = uVar1;
               *(undefined8 *)((pPVar13->events).isContinue + 3) = uVar2;
               *(undefined8 *)((pPVar13->events).isContinue + 5) = uVar3;
-              peVar6 = &param_1[lVar15].events;
+              peVar6 = &_First[lVar15].events;
               uVar1 = *(undefined8 *)(peVar6->force + 1);
               uVar2 = *(undefined8 *)(peVar6->force + 3);
               uVar3 = *(undefined8 *)(peVar6->force + 5);
@@ -5909,8 +5928,8 @@ LAB_140246b2e:
               *(undefined8 *)((pPVar13->events).force + 3) = uVar2;
               *(undefined8 *)((pPVar13->events).force + 5) = uVar3;
               *(undefined8 *)((pPVar13->events).force + 7) =
-                   *(undefined8 *)(param_1[lVar15].events.force + 7);
-              pPVar16 = param_1 + lVar15;
+                   *(undefined8 *)(_First[lVar15].events.force + 7);
+              pPVar16 = _First + lVar15;
               bVar11 = pPVar16->isServer;
               uVar9 = *(undefined2 *)&pPVar16->field_0x6a;
               pPVar13->isUsed = pPVar16->isUsed;
@@ -5919,18 +5938,18 @@ LAB_140246b2e:
               lVar7 = lVar15;
             }
             if ((lVar7 == lVar14) && ((uVar17 & 1) == 0)) {
-              pPVar16 = param_1 + (uVar17 - 1);
+              pPVar16 = _First + (uVar17 - 1);
               uVar8 = (pPVar16->events).events[0];
               uVar1 = *(undefined8 *)((pPVar16->events).events + 1);
               uVar2 = *(undefined8 *)((pPVar16->events).events + 3);
               uVar3 = *(undefined8 *)((pPVar16->events).events + 5);
-              pPVar13 = param_1 + lVar7;
+              pPVar13 = _First + lVar7;
               pPVar13->serverTime = pPVar16->serverTime;
               (pPVar13->events).events[0] = uVar8;
               *(undefined8 *)((pPVar13->events).events + 1) = uVar1;
               *(undefined8 *)((pPVar13->events).events + 3) = uVar2;
               *(undefined8 *)((pPVar13->events).events + 5) = uVar3;
-              peVar6 = &param_1[uVar17 - 1].events;
+              peVar6 = &_First[uVar17 - 1].events;
               uVar1 = *(undefined8 *)(peVar6->isContinue + 1);
               uVar2 = *(undefined8 *)(peVar6->isContinue + 3);
               uVar3 = *(undefined8 *)(peVar6->isContinue + 5);
@@ -5938,7 +5957,7 @@ LAB_140246b2e:
               *(undefined8 *)((pPVar13->events).isContinue + 1) = uVar1;
               *(undefined8 *)((pPVar13->events).isContinue + 3) = uVar2;
               *(undefined8 *)((pPVar13->events).isContinue + 5) = uVar3;
-              peVar6 = &param_1[uVar17 - 1].events;
+              peVar6 = &_First[uVar17 - 1].events;
               uVar1 = *(undefined8 *)(peVar6->force + 1);
               uVar2 = *(undefined8 *)(peVar6->force + 3);
               uVar3 = *(undefined8 *)(peVar6->force + 5);
@@ -5948,8 +5967,8 @@ LAB_140246b2e:
               *(undefined8 *)((pPVar13->events).force + 3) = uVar2;
               *(undefined8 *)((pPVar13->events).force + 5) = uVar3;
               *(undefined8 *)((pPVar13->events).force + 7) =
-                   *(undefined8 *)(param_1[uVar17 - 1].events.force + 7);
-              pPVar16 = param_1 + (uVar17 - 1);
+                   *(undefined8 *)(_First[uVar17 - 1].events.force + 7);
+              pPVar16 = _First + (uVar17 - 1);
               bVar11 = pPVar16->isServer;
               uVar9 = *(undefined2 *)&pPVar16->field_0x6a;
               pPVar13->isUsed = pPVar16->isUsed;
@@ -5959,15 +5978,15 @@ LAB_140246b2e:
             }
             while (lVar12 < lVar7) {
               lVar15 = lVar7 + -1 >> 1;
-              pPVar16 = param_1 + lVar15;
-              bVar11 = (*param_4)(pPVar16,&local_c8);
+              pPVar16 = _First + lVar15;
+              bVar11 = (*_Pred)(pPVar16,&local_c8);
               lVar14 = local_d0;
               if (!bVar11) break;
               uVar8 = (pPVar16->events).events[0];
               uVar1 = *(undefined8 *)((pPVar16->events).events + 1);
               uVar2 = *(undefined8 *)((pPVar16->events).events + 3);
               uVar3 = *(undefined8 *)((pPVar16->events).events + 5);
-              pPVar13 = param_1 + lVar7;
+              pPVar13 = _First + lVar7;
               pPVar13->serverTime = pPVar16->serverTime;
               (pPVar13->events).events[0] = uVar8;
               *(undefined8 *)((pPVar13->events).events + 1) = uVar1;
@@ -5998,7 +6017,7 @@ LAB_140246b2e:
               *(undefined2 *)&pPVar13->field_0x6a = uVar9;
               lVar7 = lVar15;
             }
-            pPVar16 = param_1 + lVar7;
+            pPVar16 = _First + lVar7;
             pPVar16->serverTime = local_c8.serverTime;
             (pPVar16->events).events[0] = local_c8.events.events[0];
             *(undefined8 *)((pPVar16->events).events + 1) = local_c8.events.events._4_8_;
@@ -6041,68 +6060,68 @@ LAB_140246b2e:
             local_c8.events.force._12_8_ = *(undefined8 *)((local_e8->events).force + 3);
             local_c8.events.force._20_8_ = *(undefined8 *)((local_e8->events).force + 5);
             local_c8.events._92_8_ = *(undefined8 *)((local_e8->events).force + 7);
-            uVar8 = (param_1->events).events[0];
-            uVar1 = *(undefined8 *)((param_1->events).events + 1);
-            uVar2 = *(undefined8 *)((param_1->events).events + 3);
-            uVar3 = *(undefined8 *)((param_1->events).events + 5);
-            local_e8->serverTime = param_1->serverTime;
+            uVar8 = (_First->events).events[0];
+            uVar1 = *(undefined8 *)((_First->events).events + 1);
+            uVar2 = *(undefined8 *)((_First->events).events + 3);
+            uVar3 = *(undefined8 *)((_First->events).events + 5);
+            local_e8->serverTime = _First->serverTime;
             (local_e8->events).events[0] = uVar8;
             *(undefined8 *)((local_e8->events).events + 1) = uVar1;
             *(undefined8 *)((local_e8->events).events + 3) = uVar2;
             *(undefined8 *)((local_e8->events).events + 5) = uVar3;
-            uVar1 = *(undefined8 *)((param_1->events).isContinue + 1);
-            uVar2 = *(undefined8 *)((param_1->events).isContinue + 3);
-            uVar3 = *(undefined8 *)((param_1->events).isContinue + 5);
+            uVar1 = *(undefined8 *)((_First->events).isContinue + 1);
+            uVar2 = *(undefined8 *)((_First->events).isContinue + 3);
+            uVar3 = *(undefined8 *)((_First->events).isContinue + 5);
             *(undefined8 *)((local_e8->events).events + 7) =
-                 *(undefined8 *)((param_1->events).events + 7);
+                 *(undefined8 *)((_First->events).events + 7);
             *(undefined8 *)((local_e8->events).isContinue + 1) = uVar1;
             *(undefined8 *)((local_e8->events).isContinue + 3) = uVar2;
             *(undefined8 *)((local_e8->events).isContinue + 5) = uVar3;
-            uVar1 = *(undefined8 *)((param_1->events).force + 1);
-            uVar2 = *(undefined8 *)((param_1->events).force + 3);
-            uVar3 = *(undefined8 *)((param_1->events).force + 5);
+            uVar1 = *(undefined8 *)((_First->events).force + 1);
+            uVar2 = *(undefined8 *)((_First->events).force + 3);
+            uVar3 = *(undefined8 *)((_First->events).force + 5);
             *(undefined8 *)((local_e8->events).isContinue + 7) =
-                 *(undefined8 *)((param_1->events).isContinue + 7);
+                 *(undefined8 *)((_First->events).isContinue + 7);
             *(undefined8 *)((local_e8->events).force + 1) = uVar1;
             *(undefined8 *)((local_e8->events).force + 3) = uVar2;
             *(undefined8 *)((local_e8->events).force + 5) = uVar3;
             *(undefined8 *)((local_e8->events).force + 7) =
-                 *(undefined8 *)((param_1->events).force + 7);
-            bVar11 = param_1->isServer;
-            uVar9 = *(undefined2 *)&param_1->field_0x6a;
-            local_e8->isUsed = param_1->isUsed;
+                 *(undefined8 *)((_First->events).force + 7);
+            bVar11 = _First->isServer;
+            uVar9 = *(undefined2 *)&_First->field_0x6a;
+            local_e8->isUsed = _First->isUsed;
             local_e8->isServer = bVar11;
             *(undefined2 *)&local_e8->field_0x6a = uVar9;
             _Pop_heap_hole_by_index<PlayerASM_DebugAnimEventInfoEntry_*,PlayerASM_DebugAnimEventInfoEntry,bool_(__cdecl*)(PlayerASM_DebugAnimEventInfoEntry_&,PlayerASM_DebugAnimEventInfoEntry_&)>
-                      (param_1,0,((longlong)local_e8 - (longlong)param_1) / 0x6c,&local_c8,param_4);
+                      (_First,0,((longlong)local_e8 - (longlong)_First) / 0x6c,&local_c8,_Pred);
           }
           local_e8 = local_e8 + -1;
-          uVar17 = ((longlong)local_e8 + (0x6c - (longlong)param_1)) / 0x6c;
+          uVar17 = ((longlong)local_e8 + (0x6c - (longlong)_First)) / 0x6c;
         } while (1 < (longlong)uVar17);
         return;
       }
       goto LAB_140246b2e;
     }
     _Partition_by_median_guess_unchecked<PlayerASM_DebugAnimEventInfoEntry_*,bool_(__cdecl*)(PlayerASM_DebugAnimEventInfoEntry_&,PlayerASM_DebugAnimEventInfoEntry_&)>
-              (&local_e0,param_1,param_2,param_4);
+              (&local_e0,_First,_Last,_Pred);
     pPVar13 = local_e0.second;
     pPVar16 = local_e0.first;
-    param_3 = (param_3 >> 1) + (param_3 >> 2);
-    lVar12 = ((longlong)param_2 - (longlong)local_e0.second) / 0x36 +
-             ((longlong)param_2 - (longlong)local_e0.second >> 0x3f);
-    if (((longlong)local_e0.first - (longlong)param_1) / 0x6c < (lVar12 >> 1) - (lVar12 >> 0x3f)) {
+    _Ideal = (_Ideal >> 1) + (_Ideal >> 2);
+    lVar12 = ((longlong)_Last - (longlong)local_e0.second) / 0x36 +
+             ((longlong)_Last - (longlong)local_e0.second >> 0x3f);
+    if (((longlong)local_e0.first - (longlong)_First) / 0x6c < (lVar12 >> 1) - (lVar12 >> 0x3f)) {
       _Sort_unchecked<PlayerASM_DebugAnimEventInfoEntry_*,bool_(__cdecl*)(PlayerASM_DebugAnimEventInfoEntry_&,PlayerASM_DebugAnimEventInfoEntry_&)>
-                (param_1,local_e0.first,param_3,param_4);
-      param_1 = pPVar13;
-      pPVar16 = param_2;
+                (_First,local_e0.first,_Ideal,_Pred);
+      _First = pPVar13;
+      pPVar16 = _Last;
     }
     else {
       _Sort_unchecked<PlayerASM_DebugAnimEventInfoEntry_*,bool_(__cdecl*)(PlayerASM_DebugAnimEventInfoEntry_&,PlayerASM_DebugAnimEventInfoEntry_&)>
-                (local_e0.second,param_2,param_3,param_4);
+                (local_e0.second,_Last,_Ideal,_Pred);
       local_e8 = pPVar16;
     }
-    lVar12 = (longlong)pPVar16 - (longlong)param_1;
-    param_2 = pPVar16;
+    lVar12 = (longlong)pPVar16 - (longlong)_First;
+    _Last = pPVar16;
   } while( true );
 }
 

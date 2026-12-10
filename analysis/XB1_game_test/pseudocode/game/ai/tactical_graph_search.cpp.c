@@ -16,13 +16,13 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 140A1D9A0  TacPoint_CompareDist  (game/ai/tactical_graph_search.cpp:33)
 
-int __cdecl TacPoint_CompareDist(void *param_1,void *param_2)
+int __cdecl TacPoint_CompareDist(void *pPoint1,void *pPoint2)
 
 {
   int iVar1;
   
   iVar1 = 1;
-  if (*(float *)((longlong)param_1 + 8) < *(float *)((longlong)param_2 + 8)) {
+  if (*(float *)((longlong)pPoint1 + 8) < *(float *)((longlong)pPoint2 + 8)) {
     iVar1 = -1;
   }
   return iVar1;
@@ -38,34 +38,34 @@ int __cdecl TacPoint_CompareDist(void *param_1,void *param_2)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 bool __cdecl
-IsPointInRegion(vec3_t *param_1,uint param_2,HavokPhysics_CollisionQueryResult *param_3)
+IsPointInRegion(vec3_t *pos,uint volumePhysInstId,HavokPhysics_CollisionQueryResult *pResult)
 
 {
-  uint uVar1;
-  bool bVar2;
-  uint uVar3;
-  hknpBodyId hVar4;
+  uint bodyId;
+  bool bVar1;
+  uint uVar2;
+  hknpBodyId hVar3;
   undefined4 extraout_var;
-  int iVar5;
-  float fVar6;
+  int iVar4;
+  float maxDistance;
   undefined1 local_res18 [8];
   Physics_QueryPointExtendedData local_58;
   
-  if (param_3 == (HavokPhysics_CollisionQueryResult *)0x0) {
+  if (pResult == (HavokPhysics_CollisionQueryResult *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\tactical_graph_search.cpp",
                        0x29,ASSERT_TYPE_ASSERT,"(pResult)","%s");
   }
-  iVar5 = 0;
-  fVar6 = 0.0;
+  iVar4 = 0;
+  maxDistance = 0.0;
   local_58.ignoreBodies = (HavokPhysics_IgnoreBodies *)0x0;
   local_58.phaseSelection = All;
   local_58.collisionBuffer = 0.0;
   local_58.contents = -1;
   local_58.simplify = false;
   local_58.characterProxyType = PHYSICS_CHARACTERPROXY_TYPE_COLLISION;
-  uVar3 = Physics_GetNumRigidBodys(PHYSICS_WORLD_ID_FIRST,param_2);
-  if (0 < (int)uVar3) {
+  uVar2 = Physics_GetNumRigidBodys(PHYSICS_WORLD_ID_FIRST,volumePhysInstId);
+  if (0 < (int)uVar2) {
     do {
       if (g_physicsInitialized == false) {
                     /* WARNING: Subroutine does not return */
@@ -74,7 +74,7 @@ IsPointInRegion(vec3_t *param_1,uint param_2,HavokPhysics_CollisionQueryResult *
                            "%s\n\tPhysics: Trying to Get Rigid Body ID when system is not initialized"
                           );
       }
-      if (param_2 == 0xffffffff) {
+      if (volumePhysInstId == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                            ,0x6b,ASSERT_TYPE_ASSERT,"(instanceId != 0xFFFFFFFF)",
@@ -90,16 +90,16 @@ IsPointInRegion(vec3_t *param_1,uint param_2,HavokPhysics_CollisionQueryResult *
                            "%s\n\tPhysics: Trying to Get Rigid Body ID in server world %i when server worlds have not been set up"
                           );
       }
-      hVar4 = HavokPhysics_GetRigidBodyID((Physics_WorldId)local_res18,0,param_2);
-      uVar1 = *(uint *)CONCAT44(extraout_var,hVar4.m_serialAndIndex);
-      HavokPhysics_CollisionQueryResult::Reset(param_3,false);
-      Physics_QueryPoint(PHYSICS_WORLD_ID_FIRST,uVar1,param_1,fVar6,&local_58,param_3);
-      bVar2 = HavokPhysics_CollisionQueryResult::HasHit(param_3);
-      if (bVar2) {
+      hVar3 = HavokPhysics_GetRigidBodyID((Physics_WorldId)local_res18,0,volumePhysInstId);
+      bodyId = *(uint *)CONCAT44(extraout_var,hVar3.m_serialAndIndex);
+      HavokPhysics_CollisionQueryResult::Reset(pResult,false);
+      Physics_QueryPoint(PHYSICS_WORLD_ID_FIRST,bodyId,pos,maxDistance,&local_58,pResult);
+      bVar1 = HavokPhysics_CollisionQueryResult::HasHit(pResult);
+      if (bVar1) {
         return true;
       }
-      iVar5 = iVar5 + 1;
-    } while (iVar5 < (int)uVar3);
+      iVar4 = iVar4 + 1;
+    } while (iVar4 < (int)uVar2);
   }
   return false;
 }
@@ -107,7 +107,8 @@ IsPointInRegion(vec3_t *param_1,uint param_2,HavokPhysics_CollisionQueryResult *
 
 // 140A185A0  ShouldIgnorePoint  (game/ai/tactical_graph_search.cpp:58)
 
-bool __cdecl ShouldIgnorePoint(tacpoint_t *param_1,vec3_t *param_2,int param_3,float param_4)
+bool __cdecl
+ShouldIgnorePoint(tacpoint_t *pPoint,vec3_t *pIgnoreVecs,int numIgnoreVecs,float ignoreRadius)
 
 {
   float fVar1;
@@ -116,25 +117,25 @@ bool __cdecl ShouldIgnorePoint(tacpoint_t *param_1,vec3_t *param_2,int param_3,f
   float *pfVar4;
   longlong lVar5;
   
-  if (param_3 != 0) {
-    if (param_2 == (vec3_t *)0x0) {
+  if (numIgnoreVecs != 0) {
+    if (pIgnoreVecs == (vec3_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\tactical_graph_search.cpp"
                          ,0x3e,ASSERT_TYPE_ASSERT,"(pIgnoreVecs)","%s");
     }
-    if (0 < param_3) {
+    if (0 < numIgnoreVecs) {
       lVar5 = 0;
-      pfVar4 = param_2->v + 2;
+      pfVar4 = pIgnoreVecs->v + 2;
       do {
-        fVar1 = (param_1->m_Pos).v[1] - pfVar4[-1];
-        fVar2 = (param_1->m_Pos).v[0] - pfVar4[-2];
-        fVar3 = (param_1->m_Pos).v[2] - *pfVar4;
-        if (fVar1 * fVar1 + fVar2 * fVar2 + fVar3 * fVar3 < param_4 * param_4) {
+        fVar1 = (pPoint->m_Pos).v[1] - pfVar4[-1];
+        fVar2 = (pPoint->m_Pos).v[0] - pfVar4[-2];
+        fVar3 = (pPoint->m_Pos).v[2] - *pfVar4;
+        if (fVar1 * fVar1 + fVar2 * fVar2 + fVar3 * fVar3 < ignoreRadius * ignoreRadius) {
           return true;
         }
         lVar5 = lVar5 + 1;
         pfVar4 = pfVar4 + 3;
-      } while (lVar5 < param_3);
+      } while (lVar5 < numIgnoreVecs);
     }
   }
   return false;
@@ -154,7 +155,7 @@ void __thiscall TacGraphSearchFilter::~TacGraphSearchFilter(TacGraphSearchFilter
 // 140A17EE0  GetScore  (game/ai/tactical_graph_search.cpp:87)
 
 float __thiscall
-TacGraphSearchFilter::GetScore(TacGraphSearchFilter *this,vec3_t *param_1,ushort param_2)
+TacGraphSearchFilter::GetScore(TacGraphSearchFilter *this,vec3_t *pos,ushort pointID)
 
 {
   tacpoint_t *ptVar1;
@@ -163,9 +164,9 @@ TacGraphSearchFilter::GetScore(TacGraphSearchFilter *this,vec3_t *param_1,ushort
   float fVar4;
   
   ptVar1 = this->m_pPoints;
-  fVar2 = ptVar1[param_2].m_Pos.v[0] - param_1->v[0];
-  fVar3 = ptVar1[param_2].m_Pos.v[1] - param_1->v[1];
-  fVar4 = ptVar1[param_2].m_Pos.v[2] - param_1->v[2];
+  fVar2 = ptVar1[pointID].m_Pos.v[0] - pos->v[0];
+  fVar3 = ptVar1[pointID].m_Pos.v[1] - pos->v[1];
+  fVar4 = ptVar1[pointID].m_Pos.v[2] - pos->v[2];
   return fVar3 * fVar3 + fVar2 * fVar2 + fVar4 * fVar4;
 }
 
@@ -176,65 +177,65 @@ TacGraphSearchFilter::GetScore(TacGraphSearchFilter *this,vec3_t *param_1,ushort
 
 TacGraphSearchFilter_Vis * __thiscall
 TacGraphSearchFilter_Vis::TacGraphSearchFilter_Vis
-          (TacGraphSearchFilter_Vis *this,TacticalGraph *param_1,vec3_t *param_2,tacpoint_t *param_3
-          ,float param_4,float param_5,vec3_t *param_6,int param_7,float param_8,bool param_9,
-          team_t param_10)
+          (TacGraphSearchFilter_Vis *this,TacticalGraph *pGraph,vec3_t *origin,tacpoint_t *pVisPoint
+          ,float minRadius,float minRadiusZ,vec3_t *pIgnoreVecs,int numIgnoreVecs,float ignoreRadius
+          ,bool bCheckNodeClaim,team_t nodeClaimTeam)
 
 {
   tacpoint_t *ptVar1;
   bool bVar2;
   ushort uVar3;
-  char *pcVar4;
-  uint uVar5;
-  int iVar6;
-  char *pcVar7;
+  char *fmt;
+  uint uVar4;
+  int line;
+  char *expr;
   undefined3 in_stack_00000059;
   
-  ptVar1 = param_1->m_Points;
+  ptVar1 = pGraph->m_Points;
   this->_padding_ = (longlong)&TacGraphSearchFilter::_vftable_;
   this->_padding_ = (longlong)ptVar1;
-  *(float *)&this->_padding_ = param_2->v[0];
-  *(float *)((longlong)&this->_padding_ + 4) = param_2->v[1];
-  *(float *)&this->_padding_ = param_2->v[2];
+  *(float *)&this->_padding_ = origin->v[0];
+  *(float *)((longlong)&this->_padding_ + 4) = origin->v[1];
+  *(float *)&this->_padding_ = origin->v[2];
   this->_padding_ = (longlong)&_vftable_;
-  this->m_pGraph = param_1;
-  this->m_pVisPoint = param_3;
-  this->m_MinRadiusSq = param_4 * param_4;
-  this->m_MinRadiusZSq = param_5 * param_5;
-  this->m_pIgnoreVecs = param_6;
-  this->m_NumIgnoreVecs = param_7;
-  this->m_IgnoreRadius = param_8;
+  this->m_pGraph = pGraph;
+  this->m_pVisPoint = pVisPoint;
+  this->m_MinRadiusSq = minRadius * minRadius;
+  this->m_MinRadiusZSq = minRadiusZ * minRadiusZ;
+  this->m_pIgnoreVecs = pIgnoreVecs;
+  this->m_NumIgnoreVecs = numIgnoreVecs;
+  this->m_IgnoreRadius = ignoreRadius;
   bVar2 = Com_GameMode_SupportsFeature(TEAMS_SINGLEPLAYER);
   if (bVar2) {
-    uVar5 = 2;
-    if (_param_10 < 3) {
-      uVar5 = _param_10 - 1U;
+    uVar4 = 2;
+    if (_nodeClaimTeam < 3) {
+      uVar4 = _nodeClaimTeam - 1U;
     }
-    if (uVar5 < 3) {
+    if (uVar4 < 3) {
 LAB_140a16eac:
-      this->m_NodeClaimTeam = uVar5;
-      this->m_bCheckNodeClaim = param_9;
-      uVar3 = TacGraph_GetPointIndex(param_3);
+      this->m_NodeClaimTeam = uVar4;
+      this->m_bCheckNodeClaim = bCheckNodeClaim;
+      uVar3 = TacGraph_GetPointIndex(pVisPoint);
       this->m_VisPointID = uVar3;
       return this;
     }
-    pcVar4 = "result doesn\'t index MAX_NODE_TEAMS_SP\n\t%i not in [0, %i)";
-    pcVar7 = "(unsigned)( result ) < (unsigned)( (3) )";
-    iVar6 = 0xcd;
+    fmt = "result doesn\'t index MAX_NODE_TEAMS_SP\n\t%i not in [0, %i)";
+    expr = "(unsigned)( result ) < (unsigned)( (3) )";
+    line = 0xcd;
   }
   else {
-    uVar5 = 1;
-    if (_param_10 < 2) {
-      uVar5 = _param_10 - 1U;
+    uVar4 = 1;
+    if (_nodeClaimTeam < 2) {
+      uVar4 = _nodeClaimTeam - 1U;
     }
-    if (uVar5 < 2) goto LAB_140a16eac;
-    pcVar4 = "result doesn\'t index MAX_NODE_TEAMS_MP\n\t%i not in [0, %i)";
-    pcVar7 = "(unsigned)( result ) < (unsigned)( (2) )";
-    iVar6 = 0xd2;
+    if (uVar4 < 2) goto LAB_140a16eac;
+    fmt = "result doesn\'t index MAX_NODE_TEAMS_MP\n\t%i not in [0, %i)";
+    expr = "(unsigned)( result ) < (unsigned)( (2) )";
+    line = 0xd2;
   }
                     /* WARNING: Subroutine does not return */
-  CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.h",iVar6,
-                     ASSERT_TYPE_ASSERT,pcVar7,pcVar4);
+  CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.h",line,
+                     ASSERT_TYPE_ASSERT,expr,fmt);
 }
 
 
@@ -250,33 +251,33 @@ void __thiscall TacGraphSearchFilter_Vis::~TacGraphSearchFilter_Vis(TacGraphSear
 
 // 140A17A50  AllowPoint  (game/ai/tactical_graph_search.cpp:121)
 
-bool __thiscall TacGraphSearchFilter_Vis::AllowPoint(TacGraphSearchFilter_Vis *this,ushort param_1)
+bool __thiscall TacGraphSearchFilter_Vis::AllowPoint(TacGraphSearchFilter_Vis *this,ushort pointID)
 
 {
-  vec3_t *pvVar1;
+  vec3_t *origin;
+  float fVar1;
   float fVar2;
-  float fVar3;
-  bool bVar4;
-  int iVar5;
+  bool bVar3;
+  int iVar4;
   pathsort_s local_18;
   
-  if (param_1 != this->m_VisPointID) {
-    pvVar1 = (vec3_t *)(this->_padding_ + (ulonglong)param_1 * 0x28);
+  if (pointID != this->m_VisPointID) {
+    origin = (vec3_t *)(this->_padding_ + (ulonglong)pointID * 0x28);
     if (((this->m_MinRadiusSq <= 0.0) ||
-        (fVar2 = pvVar1->v[1] - *(float *)((longlong)&this->_padding_ + 4),
-        fVar3 = pvVar1->v[0] - *(float *)&this->_padding_,
-        this->m_MinRadiusSq <= fVar2 * fVar2 + fVar3 * fVar3)) ||
-       (fVar2 = *(float *)&this->_padding_ - pvVar1->v[2], this->m_MinRadiusZSq <= fVar2 * fVar2)) {
+        (fVar1 = origin->v[1] - *(float *)((longlong)&this->_padding_ + 4),
+        fVar2 = origin->v[0] - *(float *)&this->_padding_,
+        this->m_MinRadiusSq <= fVar1 * fVar1 + fVar2 * fVar2)) ||
+       (fVar1 = *(float *)&this->_padding_ - origin->v[2], this->m_MinRadiusZSq <= fVar1 * fVar1)) {
       if ((0 < this->m_NumIgnoreVecs) &&
-         (bVar4 = ShouldIgnorePoint((tacpoint_t *)&pvVar1->_s_1,this->m_pIgnoreVecs,
-                                    this->m_NumIgnoreVecs,this->m_IgnoreRadius), bVar4)) {
+         (bVar3 = ShouldIgnorePoint((tacpoint_t *)&origin->_s_1,this->m_pIgnoreVecs,
+                                    this->m_NumIgnoreVecs,this->m_IgnoreRadius), bVar3)) {
         return false;
       }
-      bVar4 = TacVisGraph_HasVis(this->m_pGraph,this->m_VisPointID,param_1);
-      if (bVar4) {
+      bVar3 = TacVisGraph_HasVis(this->m_pGraph,this->m_VisPointID,pointID);
+      if (bVar3) {
         if (((this->m_bCheckNodeClaim != false) &&
-            (iVar5 = Path_NodesInRadius(pvVar1,4.0,&local_18,1,-1), 0 < iVar5)) &&
-           (bVar4 = Path_NodeIsClaimed(local_18.node,this->m_NodeClaimTeam), bVar4)) {
+            (iVar4 = Path_NodesInRadius(origin,4.0,&local_18,1,-1), 0 < iVar4)) &&
+           (bVar3 = Path_NodeIsClaimed(local_18.node,this->m_NodeClaimTeam), bVar3)) {
           return false;
         }
         return true;
@@ -306,28 +307,28 @@ TacGraphSearchFilter_VisWithinVolume::~TacGraphSearchFilter_VisWithinVolume
 
 bool __thiscall
 TacGraphSearchFilter_VisWithinVolume::AllowPoint
-          (TacGraphSearchFilter_VisWithinVolume *this,ushort param_1)
+          (TacGraphSearchFilter_VisWithinVolume *this,ushort pointID)
 
 {
-  vec3_t *pvVar1;
-  bool bVar2;
-  HavokPhysics_CollisionQueryResult *pHVar3;
+  vec3_t *pos;
+  bool bVar1;
+  HavokPhysics_CollisionQueryResult *pResult;
   
-  pvVar1 = (vec3_t *)(this->_padding_ + (ulonglong)param_1 * 0x28);
+  pos = (vec3_t *)(this->_padding_ + (ulonglong)pointID * 0x28);
   if ((0 < this->m_NumIgnoreVecs) &&
-     (bVar2 = ShouldIgnorePoint((tacpoint_t *)&pvVar1->_s_1,this->m_pIgnoreVecs,
-                                this->m_NumIgnoreVecs,this->m_IgnoreRadius), bVar2)) {
+     (bVar1 = ShouldIgnorePoint((tacpoint_t *)&pos->_s_1,this->m_pIgnoreVecs,this->m_NumIgnoreVecs,
+                                this->m_IgnoreRadius), bVar1)) {
     return false;
   }
-  bVar2 = TacVisGraph_HasVis(this->m_pGraph,this->m_VisPointID,param_1);
-  if (!bVar2) {
+  bVar1 = TacVisGraph_HasVis(this->m_pGraph,this->m_VisPointID,pointID);
+  if (!bVar1) {
     return false;
   }
-  pHVar3 = Physics_AllocateCollisionQueryResult
-                     (PHYSICS_WORLD_ID_FIRST,PHYSICS_COLLISIONQUERY_COLLECTION_TYPE_ANY);
-  bVar2 = IsPointInRegion(pvVar1,this->m_VolPhysID,pHVar3);
-  Physics_FreeCollisionQueryResult(pHVar3);
-  return bVar2;
+  pResult = Physics_AllocateCollisionQueryResult
+                      (PHYSICS_WORLD_ID_FIRST,PHYSICS_COLLISIONQUERY_COLLECTION_TYPE_ANY);
+  bVar1 = IsPointInRegion(pos,this->m_VolPhysID,pResult);
+  Physics_FreeCollisionQueryResult(pResult);
+  return bVar1;
 }
 
 
@@ -345,30 +346,30 @@ TacGraphSearchFilter_NoVis::~TacGraphSearchFilter_NoVis(TacGraphSearchFilter_NoV
 // 140A17490  AllowPoint  (game/ai/tactical_graph_search.cpp:240)
 
 bool __thiscall
-TacGraphSearchFilter_NoVis::AllowPoint(TacGraphSearchFilter_NoVis *this,ushort param_1)
+TacGraphSearchFilter_NoVis::AllowPoint(TacGraphSearchFilter_NoVis *this,ushort pointID)
 
 {
-  tacpoint_t *ptVar1;
+  tacpoint_t *pPoint;
+  float fVar1;
   float fVar2;
-  float fVar3;
-  bool bVar4;
+  bool bVar3;
   
-  ptVar1 = (tacpoint_t *)(this->_padding_ + (ulonglong)param_1 * 0x28);
+  pPoint = (tacpoint_t *)(this->_padding_ + (ulonglong)pointID * 0x28);
   if (((0.0 < this->m_MinRadiusSq) &&
-      (fVar2 = (ptVar1->m_Pos).v[1] - *(float *)((longlong)&this->_padding_ + 4),
-      fVar3 = (ptVar1->m_Pos).v[0] - *(float *)&this->_padding_,
-      fVar2 * fVar2 + fVar3 * fVar3 < this->m_MinRadiusSq)) &&
-     (fVar2 = *(float *)&this->_padding_ - (ptVar1->m_Pos).v[2],
-     fVar2 * fVar2 < this->m_MinRadiusZSq)) {
+      (fVar1 = (pPoint->m_Pos).v[1] - *(float *)((longlong)&this->_padding_ + 4),
+      fVar2 = (pPoint->m_Pos).v[0] - *(float *)&this->_padding_,
+      fVar1 * fVar1 + fVar2 * fVar2 < this->m_MinRadiusSq)) &&
+     (fVar1 = *(float *)&this->_padding_ - (pPoint->m_Pos).v[2],
+     fVar1 * fVar1 < this->m_MinRadiusZSq)) {
     return false;
   }
   if ((0 < this->m_NumIgnoreVecs) &&
-     (bVar4 = ShouldIgnorePoint(ptVar1,this->m_pIgnoreVecs,this->m_NumIgnoreVecs,
-                                this->m_IgnoreRadius), bVar4)) {
+     (bVar3 = ShouldIgnorePoint(pPoint,this->m_pIgnoreVecs,this->m_NumIgnoreVecs,
+                                this->m_IgnoreRadius), bVar3)) {
     return false;
   }
-  bVar4 = TacVisGraph_HasVis(this->m_pGraph,this->m_VisPointID,param_1);
-  return !bVar4;
+  bVar3 = TacVisGraph_HasVis(this->m_pGraph,this->m_VisPointID,pointID);
+  return !bVar3;
 }
 
 
@@ -391,35 +392,35 @@ TacGraphSearchFilter_NoVisWithinVolume::~TacGraphSearchFilter_NoVisWithinVolume
 
 bool __thiscall
 TacGraphSearchFilter_NoVisWithinVolume::AllowPoint
-          (TacGraphSearchFilter_NoVisWithinVolume *this,ushort param_1)
+          (TacGraphSearchFilter_NoVisWithinVolume *this,ushort pointID)
 
 {
-  vec3_t *pvVar1;
-  bool bVar2;
-  HavokPhysics_CollisionQueryResult *pHVar3;
+  vec3_t *pos;
+  bool bVar1;
+  HavokPhysics_CollisionQueryResult *pResult;
   
-  pvVar1 = (vec3_t *)(this->_padding_ + (ulonglong)param_1 * 0x28);
+  pos = (vec3_t *)(this->_padding_ + (ulonglong)pointID * 0x28);
   if ((0 < this->m_NumIgnoreVecs) &&
-     (bVar2 = ShouldIgnorePoint((tacpoint_t *)&pvVar1->_s_1,this->m_pIgnoreVecs,
-                                this->m_NumIgnoreVecs,this->m_IgnoreRadius), bVar2)) {
+     (bVar1 = ShouldIgnorePoint((tacpoint_t *)&pos->_s_1,this->m_pIgnoreVecs,this->m_NumIgnoreVecs,
+                                this->m_IgnoreRadius), bVar1)) {
     return false;
   }
-  bVar2 = TacVisGraph_HasVis(this->m_pGraph,this->m_VisPointID,param_1);
-  if (bVar2) {
+  bVar1 = TacVisGraph_HasVis(this->m_pGraph,this->m_VisPointID,pointID);
+  if (bVar1) {
     return false;
   }
-  pHVar3 = Physics_AllocateCollisionQueryResult
-                     (PHYSICS_WORLD_ID_FIRST,PHYSICS_COLLISIONQUERY_COLLECTION_TYPE_ANY);
-  bVar2 = IsPointInRegion(pvVar1,this->m_VolPhysID,pHVar3);
-  Physics_FreeCollisionQueryResult(pHVar3);
-  return bVar2;
+  pResult = Physics_AllocateCollisionQueryResult
+                      (PHYSICS_WORLD_ID_FIRST,PHYSICS_COLLISIONQUERY_COLLECTION_TYPE_ANY);
+  bVar1 = IsPointInRegion(pos,this->m_VolPhysID,pResult);
+  Physics_FreeCollisionQueryResult(pResult);
+  return bVar1;
 }
 
 
 // 140A17960  AllowPoint  (game/ai/tactical_graph_search.cpp:332)
 
 bool __thiscall
-TacGraphSearchFilter_ViewCone::AllowPoint(TacGraphSearchFilter_ViewCone *this,ushort param_1)
+TacGraphSearchFilter_ViewCone::AllowPoint(TacGraphSearchFilter_ViewCone *this,ushort pointID)
 
 {
   longlong lVar1;
@@ -431,7 +432,7 @@ TacGraphSearchFilter_ViewCone::AllowPoint(TacGraphSearchFilter_ViewCone *this,us
   undefined1 auVar7 [16];
   float fVar8;
   
-  uVar6 = (ulonglong)param_1;
+  uVar6 = (ulonglong)pointID;
   lVar1 = this->_padding_;
   fVar3 = *(float *)(lVar1 + uVar6 * 0x28) - *(float *)&this->_padding_;
   fVar4 = *(float *)(lVar1 + 4 + uVar6 * 0x28) - *(float *)((longlong)&this->_padding_ + 4);
@@ -450,71 +451,71 @@ TacGraphSearchFilter_ViewCone::AllowPoint(TacGraphSearchFilter_ViewCone *this,us
 
 bool __thiscall
 TacGraphSearchFilter_VisWithinCone::AllowPoint
-          (TacGraphSearchFilter_VisWithinCone *this,ushort param_1)
+          (TacGraphSearchFilter_VisWithinCone *this,ushort pointID)
 
 {
-  vec3_t *pvVar1;
-  longlong lVar2;
-  undefined1 auVar3 [16];
+  vec3_t *origin;
+  longlong lVar1;
+  undefined1 auVar2 [16];
+  float fVar3;
   float fVar4;
   float fVar5;
-  float fVar6;
-  ulonglong uVar7;
-  bool bVar8;
-  int iVar9;
-  bool bVar10;
-  undefined1 auVar11 [16];
-  float fVar12;
+  ulonglong uVar6;
+  bool bVar7;
+  int iVar8;
+  bool bVar9;
+  undefined1 auVar10 [16];
+  float fVar11;
   pathsort_s local_38 [2];
   
-  if (param_1 != (ushort)this->_padding_) {
-    fVar12 = *(float *)((longlong)&this->_padding_ + 4);
-    uVar7 = (ulonglong)param_1;
-    pvVar1 = (vec3_t *)(this->_padding_ + uVar7 * 0x28);
-    if (((fVar12 <= 0.0) ||
-        (fVar4 = pvVar1->v[1] - *(float *)((longlong)&this->_padding_ + 4),
-        fVar5 = pvVar1->v[0] - *(float *)&this->_padding_, fVar12 <= fVar4 * fVar4 + fVar5 * fVar5))
-       || (fVar12 = *(float *)&this->_padding_ - pvVar1->v[2],
-          *(float *)&this->_padding_ <= fVar12 * fVar12)) {
-      iVar9 = (int)this->_padding_;
-      if ((0 < iVar9) &&
-         (bVar8 = ShouldIgnorePoint((tacpoint_t *)&pvVar1->_s_1,(vec3_t *)this->_padding_,iVar9,
-                                    *(float *)((longlong)&this->_padding_ + 4)), bVar8)) {
+  if (pointID != (ushort)this->_padding_) {
+    fVar11 = *(float *)((longlong)&this->_padding_ + 4);
+    uVar6 = (ulonglong)pointID;
+    origin = (vec3_t *)(this->_padding_ + uVar6 * 0x28);
+    if (((fVar11 <= 0.0) ||
+        (fVar3 = origin->v[1] - *(float *)((longlong)&this->_padding_ + 4),
+        fVar4 = origin->v[0] - *(float *)&this->_padding_, fVar11 <= fVar3 * fVar3 + fVar4 * fVar4))
+       || (fVar11 = *(float *)&this->_padding_ - origin->v[2],
+          *(float *)&this->_padding_ <= fVar11 * fVar11)) {
+      iVar8 = (int)this->_padding_;
+      if ((0 < iVar8) &&
+         (bVar7 = ShouldIgnorePoint((tacpoint_t *)&origin->_s_1,(vec3_t *)this->_padding_,iVar8,
+                                    *(float *)((longlong)&this->_padding_ + 4)), bVar7)) {
         return false;
       }
-      bVar8 = TacVisGraph_HasVis((TacticalGraph *)this->_padding_,(ushort)this->_padding_,param_1);
-      if (bVar8) {
+      bVar7 = TacVisGraph_HasVis((TacticalGraph *)this->_padding_,(ushort)this->_padding_,pointID);
+      if (bVar7) {
         if (((*(char *)((longlong)&this->_padding_ + 4) != '\0') &&
-            (iVar9 = Path_NodesInRadius(pvVar1,4.0,local_38,1,-1), 0 < iVar9)) &&
-           (bVar8 = Path_NodeIsClaimed(local_38[0].node,(int)this->_padding_), bVar8)) {
+            (iVar8 = Path_NodesInRadius(origin,4.0,local_38,1,-1), 0 < iVar8)) &&
+           (bVar7 = Path_NodeIsClaimed(local_38[0].node,(int)this->_padding_), bVar7)) {
           return false;
         }
-        lVar2 = this->_padding_;
-        fVar4 = *(float *)(lVar2 + uVar7 * 0x28) - *(float *)&this->_padding_;
-        fVar5 = *(float *)(lVar2 + 4 + uVar7 * 0x28) - *(float *)((longlong)&this->_padding_ + 4);
-        fVar6 = *(float *)(lVar2 + 8 + uVar7 * 0x28) - *(float *)&this->_padding_;
-        fVar12 = fVar4 * fVar4 + fVar5 * fVar5;
+        lVar1 = this->_padding_;
+        fVar3 = *(float *)(lVar1 + uVar6 * 0x28) - *(float *)&this->_padding_;
+        fVar4 = *(float *)(lVar1 + 4 + uVar6 * 0x28) - *(float *)((longlong)&this->_padding_ + 4);
+        fVar5 = *(float *)(lVar1 + 8 + uVar6 * 0x28) - *(float *)&this->_padding_;
+        fVar11 = fVar3 * fVar3 + fVar4 * fVar4;
         if (this->m_b3D == false) {
-          auVar11 = ZEXT416((uint)SQRT(fVar12));
-          auVar3 = vcmpss_avx(auVar11,ZEXT416(0x80000000),2);
-          auVar3 = vblendvps_avx(auVar11,SUB6416(ZEXT464(0x3f800000),0),auVar3);
-          fVar12 = 1.0 / auVar3._0_4_;
-          fVar12 = fVar5 * fVar12 * (this->m_Forward).v[1] + fVar4 * fVar12 * (this->m_Forward).v[0]
+          auVar10 = ZEXT416((uint)SQRT(fVar11));
+          auVar2 = vcmpss_avx(auVar10,ZEXT416(0x80000000),2);
+          auVar2 = vblendvps_avx(auVar10,SUB6416(ZEXT464(0x3f800000),0),auVar2);
+          fVar11 = 1.0 / auVar2._0_4_;
+          fVar11 = fVar4 * fVar11 * (this->m_Forward).v[1] + fVar3 * fVar11 * (this->m_Forward).v[0]
           ;
-          bVar8 = fVar12 == this->m_Dot;
-          bVar10 = fVar12 < this->m_Dot;
+          bVar7 = fVar11 == this->m_Dot;
+          bVar9 = fVar11 < this->m_Dot;
         }
         else {
-          auVar11 = ZEXT416((uint)SQRT(fVar6 * fVar6 + fVar12));
-          auVar3 = vcmpss_avx(auVar11,ZEXT416(0x80000000),2);
-          auVar3 = vblendvps_avx(auVar11,SUB6416(ZEXT464(0x3f800000),0),auVar3);
-          fVar12 = 1.0 / auVar3._0_4_;
-          fVar12 = fVar5 * fVar12 * (this->m_Forward).v[1] + fVar4 * fVar12 * (this->m_Forward).v[0]
-                   + fVar6 * fVar12 * (this->m_Forward).v[2];
-          bVar8 = fVar12 == this->m_Dot;
-          bVar10 = fVar12 < this->m_Dot;
+          auVar10 = ZEXT416((uint)SQRT(fVar5 * fVar5 + fVar11));
+          auVar2 = vcmpss_avx(auVar10,ZEXT416(0x80000000),2);
+          auVar2 = vblendvps_avx(auVar10,SUB6416(ZEXT464(0x3f800000),0),auVar2);
+          fVar11 = 1.0 / auVar2._0_4_;
+          fVar11 = fVar4 * fVar11 * (this->m_Forward).v[1] + fVar3 * fVar11 * (this->m_Forward).v[0]
+                   + fVar5 * fVar11 * (this->m_Forward).v[2];
+          bVar7 = fVar11 == this->m_Dot;
+          bVar9 = fVar11 < this->m_Dot;
         }
-        return !bVar10 && !bVar8;
+        return !bVar9 && !bVar7;
       }
     }
   }
@@ -526,73 +527,73 @@ TacGraphSearchFilter_VisWithinCone::AllowPoint
 
 bool __thiscall
 TacGraphSearchFilter_NoVisWithinCone::AllowPoint
-          (TacGraphSearchFilter_NoVisWithinCone *this,ushort param_1)
+          (TacGraphSearchFilter_NoVisWithinCone *this,ushort pointID)
 
 {
-  tacpoint_t *ptVar1;
-  int iVar2;
-  longlong lVar3;
-  undefined1 auVar4 [16];
+  tacpoint_t *pPoint;
+  int numIgnoreVecs;
+  longlong lVar1;
+  undefined1 auVar2 [16];
+  float fVar3;
+  float fVar4;
   float fVar5;
-  float fVar6;
-  float fVar7;
+  bool bVar6;
+  ulonglong uVar7;
   bool bVar8;
-  ulonglong uVar9;
-  bool bVar10;
-  float fVar11;
-  undefined1 auVar12 [16];
-  undefined1 auVar13 [16];
+  float fVar9;
+  undefined1 auVar10 [16];
+  undefined1 auVar11 [16];
   
-  uVar9 = (ulonglong)param_1;
-  fVar11 = *(float *)((longlong)&this->_padding_ + 4);
-  ptVar1 = (tacpoint_t *)(this->_padding_ + uVar9 * 0x28);
-  if (((fVar11 <= 0.0) ||
-      (fVar5 = (ptVar1->m_Pos).v[1] - *(float *)((longlong)&this->_padding_ + 4),
-      fVar6 = (ptVar1->m_Pos).v[0] - *(float *)&this->_padding_,
-      fVar11 <= fVar5 * fVar5 + fVar6 * fVar6)) ||
-     (fVar11 = *(float *)&this->_padding_ - (ptVar1->m_Pos).v[2],
-     *(float *)&this->_padding_ <= fVar11 * fVar11)) {
-    iVar2 = (int)this->_padding_;
-    if ((0 < iVar2) &&
-       (bVar8 = ShouldIgnorePoint(ptVar1,(vec3_t *)this->_padding_,iVar2,
-                                  *(float *)((longlong)&this->_padding_ + 4)), bVar8)) {
+  uVar7 = (ulonglong)pointID;
+  fVar9 = *(float *)((longlong)&this->_padding_ + 4);
+  pPoint = (tacpoint_t *)(this->_padding_ + uVar7 * 0x28);
+  if (((fVar9 <= 0.0) ||
+      (fVar3 = (pPoint->m_Pos).v[1] - *(float *)((longlong)&this->_padding_ + 4),
+      fVar4 = (pPoint->m_Pos).v[0] - *(float *)&this->_padding_,
+      fVar9 <= fVar3 * fVar3 + fVar4 * fVar4)) ||
+     (fVar9 = *(float *)&this->_padding_ - (pPoint->m_Pos).v[2],
+     *(float *)&this->_padding_ <= fVar9 * fVar9)) {
+    numIgnoreVecs = (int)this->_padding_;
+    if ((0 < numIgnoreVecs) &&
+       (bVar6 = ShouldIgnorePoint(pPoint,(vec3_t *)this->_padding_,numIgnoreVecs,
+                                  *(float *)((longlong)&this->_padding_ + 4)), bVar6)) {
       return false;
     }
-    bVar8 = TacVisGraph_HasVis((TacticalGraph *)this->_padding_,(ushort)this->_padding_,param_1);
-    if (!bVar8) {
-      lVar3 = this->_padding_;
-      fVar6 = *(float *)(lVar3 + uVar9 * 0x28) - *(float *)&this->_padding_;
-      fVar5 = *(float *)(lVar3 + 4 + uVar9 * 0x28) - *(float *)((longlong)&this->_padding_ + 4);
-      fVar7 = *(float *)(lVar3 + 8 + uVar9 * 0x28) - *(float *)&this->_padding_;
-      auVar12 = ZEXT416((uint)SQRT(fVar5 * fVar5 + fVar6 * fVar6 + fVar7 * fVar7));
-      auVar4 = vcmpss_avx(auVar12,ZEXT416(0x80000000),2);
-      auVar13 = SUB6416(ZEXT464(0x3f800000),0);
-      auVar4 = vblendvps_avx(auVar12,auVar13,auVar4);
-      fVar11 = 1.0 / auVar4._0_4_;
-      fVar5 = fVar5 * fVar11;
-      fVar6 = fVar6 * fVar11;
-      fVar7 = fVar7 * fVar11;
-      fVar11 = fVar6 * fVar6 + fVar5 * fVar5;
+    bVar6 = TacVisGraph_HasVis((TacticalGraph *)this->_padding_,(ushort)this->_padding_,pointID);
+    if (!bVar6) {
+      lVar1 = this->_padding_;
+      fVar4 = *(float *)(lVar1 + uVar7 * 0x28) - *(float *)&this->_padding_;
+      fVar3 = *(float *)(lVar1 + 4 + uVar7 * 0x28) - *(float *)((longlong)&this->_padding_ + 4);
+      fVar5 = *(float *)(lVar1 + 8 + uVar7 * 0x28) - *(float *)&this->_padding_;
+      auVar10 = ZEXT416((uint)SQRT(fVar3 * fVar3 + fVar4 * fVar4 + fVar5 * fVar5));
+      auVar2 = vcmpss_avx(auVar10,ZEXT416(0x80000000),2);
+      auVar11 = SUB6416(ZEXT464(0x3f800000),0);
+      auVar2 = vblendvps_avx(auVar10,auVar11,auVar2);
+      fVar9 = 1.0 / auVar2._0_4_;
+      fVar3 = fVar3 * fVar9;
+      fVar4 = fVar4 * fVar9;
+      fVar5 = fVar5 * fVar9;
+      fVar9 = fVar4 * fVar4 + fVar3 * fVar3;
       if (this->m_b3D == false) {
-        auVar12 = ZEXT416((uint)SQRT(fVar11));
-        auVar4 = vcmpss_avx(auVar12,ZEXT416(0x80000000),2);
-        auVar4 = vblendvps_avx(auVar12,auVar13,auVar4);
-        fVar11 = 1.0 / auVar4._0_4_;
-        fVar11 = fVar5 * fVar11 * (this->m_Forward).v[1] + fVar6 * fVar11 * (this->m_Forward).v[0];
-        bVar8 = fVar11 == this->m_Dot;
-        bVar10 = fVar11 < this->m_Dot;
+        auVar10 = ZEXT416((uint)SQRT(fVar9));
+        auVar2 = vcmpss_avx(auVar10,ZEXT416(0x80000000),2);
+        auVar2 = vblendvps_avx(auVar10,auVar11,auVar2);
+        fVar9 = 1.0 / auVar2._0_4_;
+        fVar9 = fVar3 * fVar9 * (this->m_Forward).v[1] + fVar4 * fVar9 * (this->m_Forward).v[0];
+        bVar6 = fVar9 == this->m_Dot;
+        bVar8 = fVar9 < this->m_Dot;
       }
       else {
-        auVar12 = ZEXT416((uint)SQRT(fVar7 * fVar7 + fVar11));
-        auVar4 = vcmpss_avx(auVar12,ZEXT416(0x80000000),2);
-        auVar4 = vblendvps_avx(auVar12,auVar13,auVar4);
-        fVar11 = 1.0 / auVar4._0_4_;
-        fVar11 = fVar5 * fVar11 * (this->m_Forward).v[1] + fVar6 * fVar11 * (this->m_Forward).v[0] +
-                 fVar7 * fVar11 * (this->m_Forward).v[2];
-        bVar8 = fVar11 == this->m_Dot;
-        bVar10 = fVar11 < this->m_Dot;
+        auVar10 = ZEXT416((uint)SQRT(fVar5 * fVar5 + fVar9));
+        auVar2 = vcmpss_avx(auVar10,ZEXT416(0x80000000),2);
+        auVar2 = vblendvps_avx(auVar10,auVar11,auVar2);
+        fVar9 = 1.0 / auVar2._0_4_;
+        fVar9 = fVar3 * fVar9 * (this->m_Forward).v[1] + fVar4 * fVar9 * (this->m_Forward).v[0] +
+                fVar5 * fVar9 * (this->m_Forward).v[2];
+        bVar6 = fVar9 == this->m_Dot;
+        bVar8 = fVar9 < this->m_Dot;
       }
-      return !bVar10 && !bVar8;
+      return !bVar8 && !bVar6;
     }
   }
   return false;
@@ -603,7 +604,7 @@ TacGraphSearchFilter_NoVisWithinCone::AllowPoint
 
 float __thiscall
 TacGraphSearchFilter_VisNearCone::GetScore
-          (TacGraphSearchFilter_VisNearCone *this,vec3_t *param_1,ushort param_2)
+          (TacGraphSearchFilter_VisNearCone *this,vec3_t *pos,ushort pointID)
 
 {
   longlong lVar1;
@@ -615,11 +616,11 @@ TacGraphSearchFilter_VisNearCone::GetScore
   float fVar7;
   float fVar8;
   
-  uVar6 = (ulonglong)param_2;
+  uVar6 = (ulonglong)pointID;
   lVar1 = this->_padding_;
-  fVar3 = *(float *)(lVar1 + uVar6 * 0x28) - param_1->v[0];
-  fVar4 = *(float *)(lVar1 + 4 + uVar6 * 0x28) - param_1->v[1];
-  fVar5 = *(float *)(lVar1 + 8 + uVar6 * 0x28) - param_1->v[2];
+  fVar3 = *(float *)(lVar1 + uVar6 * 0x28) - pos->v[0];
+  fVar4 = *(float *)(lVar1 + 4 + uVar6 * 0x28) - pos->v[1];
+  fVar5 = *(float *)(lVar1 + 8 + uVar6 * 0x28) - pos->v[2];
   fVar8 = SQRT(fVar4 * fVar4 + fVar3 * fVar3 + fVar5 * fVar5);
   auVar2 = vcmpss_avx(ZEXT416((uint)fVar8),ZEXT416(0x80000000),2);
   auVar2 = vblendvps_avx(ZEXT416((uint)fVar8),SUB6416(ZEXT464(0x3f800000),0),auVar2);
@@ -635,7 +636,7 @@ TacGraphSearchFilter_VisNearCone::GetScore
 
 // 140A18300  Path_NodeIsClaimed  (game/pathnode.h:440)
 
-bool __cdecl Path_NodeIsClaimed(pathnode_t *param_1,int param_2)
+bool __cdecl Path_NodeIsClaimed(pathnode_t *node,int nodeTeam)
 
 {
   int iVar1;
@@ -643,7 +644,7 @@ bool __cdecl Path_NodeIsClaimed(pathnode_t *param_1,int param_2)
   uint uVar3;
   bool bVar4;
   
-  if (param_1 == (pathnode_t *)0x0) {
+  if (node == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.h",0x1bc,
                        ASSERT_TYPE_ASSERT,"(node)","%s");
@@ -661,9 +662,9 @@ bool __cdecl Path_NodeIsClaimed(pathnode_t *param_1,int param_2)
     bVar4 = uVar3 == 0;
   }
   if (bVar4) {
-    param_2 = 0;
+    nodeTeam = 0;
   }
-  if (param_1 == (pathnode_t *)0x0) {
+  if (node == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.h",0x19d,
                        ASSERT_TYPE_ASSERT,"(node)","%s");
@@ -680,8 +681,8 @@ bool __cdecl Path_NodeIsClaimed(pathnode_t *param_1,int param_2)
     }
     uVar3 = (uVar3 != 0) + 1;
   }
-  if (uVar3 <= (uint)param_2) {
-    if (param_1 == (pathnode_t *)0x0) {
+  if (uVar3 <= (uint)nodeTeam) {
+    if (node == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.h",0x15d,
                          ASSERT_TYPE_ASSERT,"(node)","%s");
@@ -698,7 +699,7 @@ bool __cdecl Path_NodeIsClaimed(pathnode_t *param_1,int param_2)
                        "nodeTeamAdjusted doesn\'t index Path_NodeMaxNumTeamOwners( node )\n\t%i not in [0, %i)"
                       );
   }
-  return (param_1->dynamic).iFreeTime[param_2] == 0x7fffffff;
+  return (node->dynamic).iFreeTime[nodeTeam] == 0x7fffffff;
 }
 
 
@@ -706,14 +707,14 @@ bool __cdecl Path_NodeIsClaimed(pathnode_t *param_1,int param_2)
 
 TacGraphSearchFilter_StaticNavLOS * __thiscall
 TacGraphSearchFilter_StaticNavLOS::TacGraphSearchFilter_StaticNavLOS
-          (TacGraphSearchFilter_StaticNavLOS *this,tacpoint_t *param_1,vec3_t *param_2,
-          vec3_t *param_3,AreaHandle *param_4,float param_5)
+          (TacGraphSearchFilter_StaticNavLOS *this,tacpoint_t *pPoints,vec3_t *origin,vec3_t *losPos
+          ,AreaHandle *hArea,float maxDist2D)
 
 {
-  *(tacpoint_t **)&this->field_0x8 = param_1;
-  *(float *)&this->field_0x10 = param_2->v[0];
-  *(float *)&this->field_0x14 = param_2->v[1];
-  *(float *)&this->field_0x18 = param_2->v[2];
+  *(tacpoint_t **)&this->field_0x8 = pPoints;
+  *(float *)&this->field_0x10 = origin->v[0];
+  *(float *)&this->field_0x14 = origin->v[1];
+  *(float *)&this->field_0x18 = origin->v[2];
   *(undefined ***)this = &_vftable_;
   bfx::AreaHandle::AreaHandle(&this->m_hArea);
   (this->m_PathSpec).m_obstacleMode = BLOCKED_IF_ANY_MATCH;
@@ -727,12 +728,12 @@ TacGraphSearchFilter_StaticNavLOS::TacGraphSearchFilter_StaticNavLOS
   (this->m_PathSpec).m_maxSearchDist = 0.0;
   bfx::PenaltyTable::PenaltyTable(&(this->m_PathSpec).m_penaltyTable);
   (this->m_PathSpec).m_snapMode = SNAP_CLOSEST;
-  (this->m_LosPos).v[0] = param_3->v[0];
-  (this->m_LosPos).v[1] = param_3->v[1];
-  (this->m_LosPos).v[2] = param_3->v[2];
-  bfx::AreaHandle::operator=(&this->m_hArea,param_4);
+  (this->m_LosPos).v[0] = losPos->v[0];
+  (this->m_LosPos).v[1] = losPos->v[1];
+  (this->m_LosPos).v[2] = losPos->v[2];
+  bfx::AreaHandle::operator=(&this->m_hArea,hArea);
   (this->m_PathSpec).m_obstacleBlockageFlags = 0;
-  this->m_MaxDist2DSq = param_5 * param_5;
+  this->m_MaxDist2DSq = maxDist2D * maxDist2D;
   return this;
 }
 
@@ -741,7 +742,7 @@ TacGraphSearchFilter_StaticNavLOS::TacGraphSearchFilter_StaticNavLOS
 
 bool __thiscall
 TacGraphSearchFilter_StaticNavLOS::AllowPoint
-          (TacGraphSearchFilter_StaticNavLOS *this,ushort param_1)
+          (TacGraphSearchFilter_StaticNavLOS *this,ushort pointID)
 
 {
   longlong lVar1;
@@ -749,24 +750,24 @@ TacGraphSearchFilter_StaticNavLOS::AllowPoint
   float fVar3;
   ulonglong uVar4;
   bool bVar5;
-  AreaHandle *pAVar6;
+  AreaHandle *rhs;
   
-  uVar4 = (ulonglong)param_1;
+  uVar4 = (ulonglong)pointID;
   lVar1 = *(longlong *)&this->field_0x8;
   fVar2 = (this->m_LosPos).v[1] - *(float *)(lVar1 + 4 + uVar4 * 0x28);
   fVar3 = (this->m_LosPos).v[0] - *(float *)(lVar1 + uVar4 * 0x28);
   if (this->m_MaxDist2DSq < fVar2 * fVar2 + fVar3 * fVar3) {
     return false;
   }
-  pAVar6 = TacGraph_GetAreaForPoint((tacpoint_t *)(lVar1 + uVar4 * 0x28));
-  bVar5 = bfx::AreaHandle::operator==(&this->m_hArea,pAVar6);
+  rhs = TacGraph_GetAreaForPoint((tacpoint_t *)(lVar1 + uVar4 * 0x28));
+  bVar5 = bfx::AreaHandle::operator==(&this->m_hArea,rhs);
   if (bVar5) {
     bVar5 = true;
   }
   else {
     bVar5 = Nav_IsStraightLineReachable
                       (&this->m_LosPos,&this->m_hArea,
-                       (vec3_t *)(*(longlong *)&this->field_0x8 + uVar4 * 0x28),pAVar6,
+                       (vec3_t *)(*(longlong *)&this->field_0x8 + uVar4 * 0x28),rhs,
                        &this->m_PathSpec);
   }
   return bVar5;
@@ -780,7 +781,7 @@ TacGraphSearchFilter_StaticNavLOS::AllowPoint
 
 bool __thiscall
 TacGraphSearchFilter_CalcOpenView::AllowPoint
-          (TacGraphSearchFilter_CalcOpenView *this,ushort param_1)
+          (TacGraphSearchFilter_CalcOpenView *this,ushort pointID)
 
 {
   longlong lVar1;
@@ -801,7 +802,7 @@ TacGraphSearchFilter_CalcOpenView::AllowPoint
   undefined1 auVar12 [64];
   
   local_38 = __security_cookie ^ (ulonglong)auStack_68;
-  uVar5 = (ulonglong)param_1;
+  uVar5 = (ulonglong)pointID;
   lVar1 = this->_padding_;
   fVar9 = *(float *)(lVar1 + uVar5 * 0x28) - *(float *)&this->_padding_;
   fVar4 = *(float *)(lVar1 + 4 + uVar5 * 0x28) - *(float *)((longlong)&this->_padding_ + 4);
@@ -839,19 +840,19 @@ TacGraphSearchFilter_CalcOpenView::AllowPoint
 
 // 140A1D390  TacGraphSearch_GetChildNodeForPos  (game/ai/tactical_graph_search.cpp:538)
 
-int __cdecl TacGraphSearch_GetChildNodeForPos(tacpoint_search_node_t *param_1,vec2_t *param_2)
+int __cdecl TacGraphSearch_GetChildNodeForPos(tacpoint_search_node_t *pNode,vec2_t *pos)
 
 {
   float fVar1;
   int iVar2;
   
-  if (param_1 == (tacpoint_search_node_t *)0x0) {
+  if (pNode == (tacpoint_search_node_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\tactical_graph_search.cpp",
                        0x21b,ASSERT_TYPE_ASSERT,"(pNode)","%s");
   }
-  fVar1 = param_2->v[1] - (param_1->m_MidPoint).v[1];
-  if (param_2->v[0] - (param_1->m_MidPoint).v[0] < 0.0) {
+  fVar1 = pos->v[1] - (pNode->m_MidPoint).v[1];
+  if (pos->v[0] - (pNode->m_MidPoint).v[0] < 0.0) {
     iVar2 = 0;
     if (fVar1 < 0.0) {
       iVar2 = 2;
@@ -869,7 +870,7 @@ int __cdecl TacGraphSearch_GetChildNodeForPos(tacpoint_search_node_t *param_1,ve
 // 140A18870  TacGraphSearch_AddPoint_r  (game/ai/tactical_graph_search.cpp:560)
 
 void __cdecl
-TacGraphSearch_AddPoint_r(tacpoint_t *param_1,tacpoint_search_node_t *param_2,ushort param_3)
+TacGraphSearch_AddPoint_r(tacpoint_t *pPoints,tacpoint_search_node_t *pNode,ushort pointID)
 
 {
   ushort uVar1;
@@ -880,26 +881,25 @@ TacGraphSearch_AddPoint_r(tacpoint_t *param_1,tacpoint_search_node_t *param_2,us
   fVar3 = 0.5;
   fVar4 = 32.0;
   while( true ) {
-    if (param_1 == (tacpoint_t *)0x0) {
+    if (pPoints == (tacpoint_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\tactical_graph_search.cpp"
                          ,0x231,ASSERT_TYPE_ASSERT,"(pPoints)","%s");
     }
-    if (param_2 == (tacpoint_search_node_t *)0x0) {
+    if (pNode == (tacpoint_search_node_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\tactical_graph_search.cpp"
                          ,0x232,ASSERT_TYPE_ASSERT,"(pNode)","%s");
     }
-    uVar1 = param_2->m_PointListRoot;
+    uVar1 = pNode->m_PointListRoot;
     if (uVar1 != 0xffff) break;
-    if ((fVar3 * (param_2->m_HalfSize).v[0] <= fVar4) ||
-       (fVar3 * (param_2->m_HalfSize).v[1] < fVar4)) {
-      if (param_2->m_ChildNodes != (tacpoint_search_node_t **)0x0) {
+    if ((fVar3 * (pNode->m_HalfSize).v[0] <= fVar4) || (fVar3 * (pNode->m_HalfSize).v[1] < fVar4)) {
+      if (pNode->m_ChildNodes != (tacpoint_search_node_t **)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\tactical_graph_search.cpp"
                            ,0x248,ASSERT_TYPE_ASSERT,"(!pNode->m_ChildNodes)","%s");
       }
-      if (param_2->m_PointListRoot != 0xffff) {
+      if (pNode->m_PointListRoot != 0xffff) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\tactical_graph_search.cpp"
                            ,0x249,ASSERT_TYPE_ASSERT,
@@ -907,54 +907,54 @@ TacGraphSearch_AddPoint_r(tacpoint_t *param_1,tacpoint_search_node_t *param_2,us
       }
       goto LAB_140a18a46;
     }
-    iVar2 = TacGraphSearch_GetChildNodeForPos(param_2,(vec2_t *)(param_1 + param_3));
-    param_2 = param_2->m_ChildNodes[iVar2];
+    iVar2 = TacGraphSearch_GetChildNodeForPos(pNode,(vec2_t *)(pPoints + pointID));
+    pNode = pNode->m_ChildNodes[iVar2];
   }
-  if (param_1[uVar1].m_SearchPrev != 0xffff) {
+  if (pPoints[uVar1].m_SearchPrev != 0xffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\tactical_graph_search.cpp",
                        0x239,ASSERT_TYPE_ASSERT,"(pOldHead->m_SearchPrev == cTacPoint_InvalidIndex)"
                        ,"%s");
   }
-  param_1[uVar1].m_SearchPrev = param_3;
-  param_1[param_3].m_SearchNext = param_2->m_PointListRoot;
-  param_1[param_3].m_SearchPrev = 0xffff;
+  pPoints[uVar1].m_SearchPrev = pointID;
+  pPoints[pointID].m_SearchNext = pNode->m_PointListRoot;
+  pPoints[pointID].m_SearchPrev = 0xffff;
 LAB_140a18a46:
-  param_2->m_PointListRoot = param_3;
+  pNode->m_PointListRoot = pointID;
   return;
 }
 
 
 // 140A186C0  TacGraphSearch_AddPoint  (game/ai/tactical_graph_search.cpp:621)
 
-void __cdecl TacGraphSearch_AddPoint(TacticalGraph *param_1,ushort param_2)
+void __cdecl TacGraphSearch_AddPoint(TacticalGraph *pGraph,ushort pointID)
 
 {
-  if (param_1 == (TacticalGraph *)0x0) {
+  if (pGraph == (TacticalGraph *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\tactical_graph_search.cpp",
                        0x26e,ASSERT_TYPE_ASSERT,"(pGraph)","%s");
   }
-  if (param_1->m_NumPoints <= param_2) {
+  if (pGraph->m_NumPoints <= pointID) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\tactical_graph_search.cpp",
                        0x26f,ASSERT_TYPE_ASSERT,
                        "(unsigned)( pointID ) < (unsigned)( pGraph->m_NumPoints )",
                        "pointID doesn\'t index pGraph->m_NumPoints\n\t%i not in [0, %i)");
   }
-  if (param_1->m_Points[param_2].m_SearchPrev != 0xffff) {
+  if (pGraph->m_Points[pointID].m_SearchPrev != 0xffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\tactical_graph_search.cpp",
                        0x270,ASSERT_TYPE_ASSERT,
                        "(pGraph->m_Points[ pointID ].m_SearchPrev == cTacPoint_InvalidIndex)","%s");
   }
-  if (param_1->m_Points[param_2].m_SearchNext != 0xffff) {
+  if (pGraph->m_Points[pointID].m_SearchNext != 0xffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\tactical_graph_search.cpp",
                        0x271,ASSERT_TYPE_ASSERT,
                        "(pGraph->m_Points[ pointID ].m_SearchNext == cTacPoint_InvalidIndex)","%s");
   }
-  TacGraphSearch_AddPoint_r(param_1->m_Points,&param_1->m_SearchRoot,param_2);
+  TacGraphSearch_AddPoint_r(pGraph->m_Points,&pGraph->m_SearchRoot,pointID);
   return;
 }
 
@@ -963,43 +963,43 @@ void __cdecl TacGraphSearch_AddPoint(TacticalGraph *param_1,ushort param_2)
 
 tacpoint_search_node_t * __cdecl
 TacGraphSearch_FindNode_r
-          (TacticalGraph *param_1,tacpoint_search_node_t *param_2,ushort param_3,tacpoint_t *param_4
-          ,vec3_t *param_5)
+          (TacticalGraph *pGraph,tacpoint_search_node_t *pNode,ushort pointID,tacpoint_t *pPoint,
+          vec3_t *formerPos)
 
 {
   ushort uVar1;
   int iVar2;
   
   while( true ) {
-    if (param_1 == (TacticalGraph *)0x0) {
+    if (pGraph == (TacticalGraph *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\tactical_graph_search.cpp"
                          ,0x278,ASSERT_TYPE_ASSERT,"(pGraph)","%s");
     }
-    if (param_2 == (tacpoint_search_node_t *)0x0) {
+    if (pNode == (tacpoint_search_node_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\tactical_graph_search.cpp"
                          ,0x279,ASSERT_TYPE_ASSERT,"(pNode)","%s");
     }
-    if (param_1->m_NumPoints <= param_3) {
+    if (pGraph->m_NumPoints <= pointID) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\tactical_graph_search.cpp"
                          ,0x27a,ASSERT_TYPE_ASSERT,
                          "(unsigned)( pointID ) < (unsigned)( pGraph->m_NumPoints )",
                          "pointID doesn\'t index pGraph->m_NumPoints\n\t%i not in [0, %i)");
     }
-    if (param_4 == (tacpoint_t *)0x0) break;
-    for (uVar1 = param_2->m_PointListRoot; uVar1 != 0xffff;
-        uVar1 = param_1->m_Points[uVar1].m_SearchNext) {
-      if (uVar1 == param_3) {
-        return param_2;
+    if (pPoint == (tacpoint_t *)0x0) break;
+    for (uVar1 = pNode->m_PointListRoot; uVar1 != 0xffff;
+        uVar1 = pGraph->m_Points[uVar1].m_SearchNext) {
+      if (uVar1 == pointID) {
+        return pNode;
       }
     }
-    if (param_2->m_ChildNodes == (tacpoint_search_node_t **)0x0) {
+    if (pNode->m_ChildNodes == (tacpoint_search_node_t **)0x0) {
       return (tacpoint_search_node_t *)0x0;
     }
-    iVar2 = TacGraphSearch_GetChildNodeForPos(param_2,(vec2_t *)param_5);
-    param_2 = param_2->m_ChildNodes[iVar2];
+    iVar2 = TacGraphSearch_GetChildNodeForPos(pNode,(vec2_t *)formerPos);
+    pNode = pNode->m_ChildNodes[iVar2];
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\tactical_graph_search.cpp",
@@ -1010,56 +1010,56 @@ TacGraphSearch_FindNode_r
 // 140A1B410  TacGraphSearch_FindNodeForPos_r  (game/ai/tactical_graph_search.cpp:657)
 
 tacpoint_search_node_t * __cdecl
-TacGraphSearch_FindNodeForPos_r(tacpoint_search_node_t *param_1,vec3_t *param_2)
+TacGraphSearch_FindNodeForPos_r(tacpoint_search_node_t *pNode,vec3_t *pos)
 
 {
   int iVar1;
   
   while( true ) {
-    if (param_1 == (tacpoint_search_node_t *)0x0) {
+    if (pNode == (tacpoint_search_node_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\tactical_graph_search.cpp"
                          ,0x292,ASSERT_TYPE_ASSERT,"(pNode)","%s");
     }
-    if ((param_1->m_PointListRoot != 0xffff) ||
-       (param_1->m_ChildNodes == (tacpoint_search_node_t **)0x0)) break;
-    iVar1 = TacGraphSearch_GetChildNodeForPos(param_1,(vec2_t *)param_2);
-    param_1 = param_1->m_ChildNodes[iVar1];
+    if ((pNode->m_PointListRoot != 0xffff) ||
+       (pNode->m_ChildNodes == (tacpoint_search_node_t **)0x0)) break;
+    iVar1 = TacGraphSearch_GetChildNodeForPos(pNode,(vec2_t *)pos);
+    pNode = pNode->m_ChildNodes[iVar1];
   }
-  return param_1;
+  return pNode;
 }
 
 
 // 140A1D550  TacGraphSearch_UpdatePoint  (game/ai/tactical_graph_search.cpp:671)
 
-void __cdecl TacGraphSearch_UpdatePoint(TacticalGraph *param_1,ushort param_2,vec3_t *param_3)
+void __cdecl TacGraphSearch_UpdatePoint(TacticalGraph *pGraph,ushort pointID,vec3_t *formerPos)
 
 {
   tacpoint_search_node_t *ptVar1;
   tacpoint_search_node_t *ptVar2;
-  vec3_t *pvVar3;
+  vec3_t *pos;
   
-  if (param_1 == (TacticalGraph *)0x0) {
+  if (pGraph == (TacticalGraph *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\tactical_graph_search.cpp",
                        0x2a0,ASSERT_TYPE_ASSERT,"(pGraph)","%s");
   }
-  if (param_1->m_NumPoints <= param_2) {
+  if (pGraph->m_NumPoints <= pointID) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\tactical_graph_search.cpp",
                        0x2a1,ASSERT_TYPE_ASSERT,
                        "(unsigned)( pointID ) < (unsigned)( pGraph->m_NumPoints )",
                        "pointID doesn\'t index pGraph->m_NumPoints\n\t%i not in [0, %i)");
   }
-  pvVar3 = &param_1->m_Points[param_2].m_Pos;
+  pos = &pGraph->m_Points[pointID].m_Pos;
   ptVar1 = TacGraphSearch_FindNode_r
-                     (param_1,&param_1->m_SearchRoot,param_2,(tacpoint_t *)&pvVar3->_s_1,param_3);
+                     (pGraph,&pGraph->m_SearchRoot,pointID,(tacpoint_t *)&pos->_s_1,formerPos);
   if (ptVar1 == (tacpoint_search_node_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\tactical_graph_search.cpp",
                        0x2a5,ASSERT_TYPE_ASSERT,"(pOldNode)","%s");
   }
-  ptVar2 = TacGraphSearch_FindNodeForPos_r(&param_1->m_SearchRoot,pvVar3);
+  ptVar2 = TacGraphSearch_FindNodeForPos_r(&pGraph->m_SearchRoot,pos);
   if (ptVar2 == (tacpoint_search_node_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\tactical_graph_search.cpp",
@@ -1072,13 +1072,13 @@ void __cdecl TacGraphSearch_UpdatePoint(TacticalGraph *param_1,ushort param_2,ve
                          ,0x2b0,ASSERT_TYPE_ASSERT,
                          "(pOldNode->m_PointListRoot != cTacPoint_InvalidIndex)","%s");
     }
-    if (ptVar1->m_PointListRoot == param_2) {
-      ptVar1->m_PointListRoot = *(ushort *)((longlong)pvVar3 + 0x20);
-      if (*(ushort *)((longlong)pvVar3 + 0x20) != 0xffff) {
-        param_1->m_Points[*(ushort *)((longlong)pvVar3 + 0x20)].m_SearchPrev = 0xffff;
+    if (ptVar1->m_PointListRoot == pointID) {
+      ptVar1->m_PointListRoot = *(ushort *)((longlong)pos + 0x20);
+      if (*(ushort *)((longlong)pos + 0x20) != 0xffff) {
+        pGraph->m_Points[*(ushort *)((longlong)pos + 0x20)].m_SearchPrev = 0xffff;
       }
-      *(undefined2 *)((longlong)pvVar3 + 0x20) = 0xffff;
-      if (*(short *)((longlong)pvVar3 + 0x22) != -1) {
+      *(undefined2 *)((longlong)pos + 0x20) = 0xffff;
+      if (*(short *)((longlong)pos + 0x22) != -1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\tactical_graph_search.cpp"
                            ,0x2b7,ASSERT_TYPE_ASSERT,
@@ -1086,42 +1086,42 @@ void __cdecl TacGraphSearch_UpdatePoint(TacticalGraph *param_1,ushort param_2,ve
       }
     }
     else {
-      if (*(short *)((longlong)pvVar3 + 0x22) == -1) {
+      if (*(short *)((longlong)pos + 0x22) == -1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\tactical_graph_search.cpp"
                            ,699,ASSERT_TYPE_ASSERT,
                            "(pPoint->m_SearchPrev != cTacPoint_InvalidIndex)","%s");
       }
-      param_1->m_Points[*(ushort *)((longlong)pvVar3 + 0x22)].m_SearchNext =
-           *(ushort *)((longlong)pvVar3 + 0x20);
-      if (*(ushort *)((longlong)pvVar3 + 0x20) != 0xffff) {
-        param_1->m_Points[*(ushort *)((longlong)pvVar3 + 0x20)].m_SearchPrev =
-             *(ushort *)((longlong)pvVar3 + 0x22);
+      pGraph->m_Points[*(ushort *)((longlong)pos + 0x22)].m_SearchNext =
+           *(ushort *)((longlong)pos + 0x20);
+      if (*(ushort *)((longlong)pos + 0x20) != 0xffff) {
+        pGraph->m_Points[*(ushort *)((longlong)pos + 0x20)].m_SearchPrev =
+             *(ushort *)((longlong)pos + 0x22);
       }
-      *(undefined4 *)((longlong)pvVar3 + 0x20) = 0xffffffff;
+      *(undefined4 *)((longlong)pos + 0x20) = 0xffffffff;
     }
-    if (param_1->m_NumPoints <= param_2) {
+    if (pGraph->m_NumPoints <= pointID) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\tactical_graph_search.cpp"
                          ,0x26f,ASSERT_TYPE_ASSERT,
                          "(unsigned)( pointID ) < (unsigned)( pGraph->m_NumPoints )",
                          "pointID doesn\'t index pGraph->m_NumPoints\n\t%i not in [0, %i)");
     }
-    if (param_1->m_Points[param_2].m_SearchPrev != 0xffff) {
+    if (pGraph->m_Points[pointID].m_SearchPrev != 0xffff) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\tactical_graph_search.cpp"
                          ,0x270,ASSERT_TYPE_ASSERT,
                          "(pGraph->m_Points[ pointID ].m_SearchPrev == cTacPoint_InvalidIndex)","%s"
                         );
     }
-    if (param_1->m_Points[param_2].m_SearchNext != 0xffff) {
+    if (pGraph->m_Points[pointID].m_SearchNext != 0xffff) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\tactical_graph_search.cpp"
                          ,0x271,ASSERT_TYPE_ASSERT,
                          "(pGraph->m_Points[ pointID ].m_SearchNext == cTacPoint_InvalidIndex)","%s"
                         );
     }
-    TacGraphSearch_AddPoint_r(param_1->m_Points,&param_1->m_SearchRoot,param_2);
+    TacGraphSearch_AddPoint_r(pGraph->m_Points,&pGraph->m_SearchRoot,pointID);
   }
   return;
 }
@@ -1134,8 +1134,8 @@ void __cdecl TacGraphSearch_UpdatePoint(TacticalGraph *param_1,ushort param_2,ve
 
 int __cdecl
 TacGraphSearch_FindPointsInRadius_r
-          (tacpoint_t *param_1,tacpoint_search_node_t *param_2,vec3_t *param_3,float param_4,
-          TacGraphSearchFilter *param_5,tacpoint_t **param_6,int param_7)
+          (tacpoint_t *pPoints,tacpoint_search_node_t *pNode,vec3_t *pos,float radius,
+          TacGraphSearchFilter *pFilter,tacpoint_t **ppOutPoints,int maxNumPoints)
 
 {
   ushort uVar1;
@@ -1156,47 +1156,47 @@ TacGraphSearch_FindPointsInRadius_r
   
   local_60 = __security_cookie ^ (ulonglong)auStackY_b8;
   uVar9 = 0;
-  if (param_2->m_PointListRoot == 0xffff) {
+  if (pNode->m_PointListRoot == 0xffff) {
     iVar6 = 0;
-    if (param_2->m_ChildNodes != (tacpoint_search_node_t **)0x0) {
-      local_68.v[0] = param_3->v[0] - param_4;
-      local_68.v[1] = param_4 + param_3->v[1];
-      uVar5 = TacGraphSearch_GetChildNodeForPos(param_2,&local_68);
+    if (pNode->m_ChildNodes != (tacpoint_search_node_t **)0x0) {
+      local_68.v[0] = pos->v[0] - radius;
+      local_68.v[1] = radius + pos->v[1];
+      uVar5 = TacGraphSearch_GetChildNodeForPos(pNode,&local_68);
       iVar6 = TacGraphSearch_FindPointsInRadius_r
-                        (param_1,param_2->m_ChildNodes[(int)uVar5],param_3,param_4,param_5,param_6,
-                         param_7);
+                        (pPoints,pNode->m_ChildNodes[(int)uVar5],pos,radius,pFilter,ppOutPoints,
+                         maxNumPoints);
       uVar5 = 1 << (uVar5 & 0x1f);
-      if (iVar6 < param_7) {
-        local_68.v[0] = param_4 + param_3->v[0];
-        local_68.v[1] = param_4 + param_3->v[1];
-        uVar7 = TacGraphSearch_GetChildNodeForPos(param_2,&local_68);
+      if (iVar6 < maxNumPoints) {
+        local_68.v[0] = radius + pos->v[0];
+        local_68.v[1] = radius + pos->v[1];
+        uVar7 = TacGraphSearch_GetChildNodeForPos(pNode,&local_68);
         if (((uVar5 & 0xff) >> (uVar7 & 0x1f) & 1) == 0) {
           iVar8 = TacGraphSearch_FindPointsInRadius_r
-                            (param_1,param_2->m_ChildNodes[(int)uVar7],param_3,param_4,param_5,
-                             param_6 + iVar6,param_7 - iVar6);
+                            (pPoints,pNode->m_ChildNodes[(int)uVar7],pos,radius,pFilter,
+                             ppOutPoints + iVar6,maxNumPoints - iVar6);
           iVar6 = iVar6 + iVar8;
           uVar5 = uVar5 & 0xff | 1 << (uVar7 & 0x1f);
         }
         bVar10 = (byte)uVar5;
-        if (iVar6 < param_7) {
-          local_68.v[0] = param_3->v[0] - param_4;
-          local_68.v[1] = param_3->v[1] - param_4;
-          uVar7 = TacGraphSearch_GetChildNodeForPos(param_2,&local_68);
+        if (iVar6 < maxNumPoints) {
+          local_68.v[0] = pos->v[0] - radius;
+          local_68.v[1] = pos->v[1] - radius;
+          uVar7 = TacGraphSearch_GetChildNodeForPos(pNode,&local_68);
           if (((uVar5 & 0xff) >> (uVar7 & 0x1f) & 1) == 0) {
             iVar8 = TacGraphSearch_FindPointsInRadius_r
-                              (param_1,param_2->m_ChildNodes[(int)uVar7],param_3,param_4,param_5,
-                               param_6 + iVar6,param_7 - iVar6);
+                              (pPoints,pNode->m_ChildNodes[(int)uVar7],pos,radius,pFilter,
+                               ppOutPoints + iVar6,maxNumPoints - iVar6);
             iVar6 = iVar6 + iVar8;
             bVar10 = bVar10 | (byte)(1 << (uVar7 & 0x1f));
           }
-          if (iVar6 < param_7) {
-            local_68.v[0] = param_4 + param_3->v[0];
-            local_68.v[1] = param_3->v[1] - param_4;
-            iVar8 = TacGraphSearch_GetChildNodeForPos(param_2,&local_68);
+          if (iVar6 < maxNumPoints) {
+            local_68.v[0] = radius + pos->v[0];
+            local_68.v[1] = pos->v[1] - radius;
+            iVar8 = TacGraphSearch_GetChildNodeForPos(pNode,&local_68);
             if ((bVar10 & (byte)(1 << ((byte)iVar8 & 0x1f))) == 0) {
               iVar8 = TacGraphSearch_FindPointsInRadius_r
-                                (param_1,param_2->m_ChildNodes[iVar8],param_3,param_4,param_5,
-                                 param_6 + iVar6,param_7 - iVar6);
+                                (pPoints,pNode->m_ChildNodes[iVar8],pos,radius,pFilter,
+                                 ppOutPoints + iVar6,maxNumPoints - iVar6);
               iVar6 = iVar6 + iVar8;
             }
           }
@@ -1205,27 +1205,27 @@ TacGraphSearch_FindPointsInRadius_r
     }
   }
   else {
-    if (param_2->m_ChildNodes != (tacpoint_search_node_t **)0x0) {
+    if (pNode->m_ChildNodes != (tacpoint_search_node_t **)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\tactical_graph_search.cpp"
                          ,0x2cc,ASSERT_TYPE_ASSERT,"(!pNode->m_ChildNodes)","%s");
     }
-    uVar1 = param_2->m_PointListRoot;
-    fVar12 = param_4 * param_4;
+    uVar1 = pNode->m_PointListRoot;
+    fVar12 = radius * radius;
     uVar11 = uVar9;
     if (uVar1 != 0xffff) {
       do {
-        fVar2 = param_3->v[1] - param_1[uVar1].m_Pos.v[1];
-        fVar3 = param_3->v[0] - param_1[uVar1].m_Pos.v[0];
+        fVar2 = pos->v[1] - pPoints[uVar1].m_Pos.v[1];
+        fVar3 = pos->v[0] - pPoints[uVar1].m_Pos.v[0];
         if ((fVar2 * fVar2 + fVar3 * fVar3 <= fVar12) &&
-           ((param_5 == (TacGraphSearchFilter *)0x0 ||
-            (cVar4 = (**(code **)(param_5->_padding_ + 8))(param_5), cVar4 != '\0')))) {
-          param_6[uVar9] = param_1 + uVar1;
+           ((pFilter == (TacGraphSearchFilter *)0x0 ||
+            (cVar4 = (**(code **)(pFilter->_padding_ + 8))(pFilter), cVar4 != '\0')))) {
+          ppOutPoints[uVar9] = pPoints + uVar1;
           uVar11 = (ulonglong)((int)uVar11 + 1);
           uVar9 = uVar9 + 1;
-          if ((longlong)param_7 <= (longlong)uVar9) break;
+          if ((longlong)maxNumPoints <= (longlong)uVar9) break;
         }
-        uVar1 = param_1[uVar1].m_SearchNext;
+        uVar1 = pPoints[uVar1].m_SearchNext;
       } while (uVar1 != 0xffff);
     }
     iVar6 = (int)uVar11;
@@ -1238,35 +1238,35 @@ TacGraphSearch_FindPointsInRadius_r
 
 int __cdecl
 TacGraphSearch_FindPointsInRadius
-          (TacticalGraph *param_1,vec3_t *param_2,float param_3,tacpoint_t **param_4,int param_5)
+          (TacticalGraph *pGraph,vec3_t *pos,float radius,tacpoint_t **ppOutPoints,int maxNumPoints)
 
 {
   int iVar1;
   
-  if (param_4 == (tacpoint_t **)0x0) {
+  if (ppOutPoints == (tacpoint_t **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\tactical_graph_search.cpp",
                        0x31d,ASSERT_TYPE_ASSERT,"(ppOutPoints)","%s");
   }
-  if (param_5 < 1) {
+  if (maxNumPoints < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\tactical_graph_search.cpp",
                        0x31e,ASSERT_TYPE_ASSERT,"(maxNumPoints > 0)","%s");
   }
-  if (param_1 == (TacticalGraph *)0x0) {
+  if (pGraph == (TacticalGraph *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\tactical_graph_search.cpp",
                        799,ASSERT_TYPE_ASSERT,"(pGraph)","%s");
   }
-  if (param_3 <= 0.0) {
+  if (radius <= 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\tactical_graph_search.cpp",
                        800,ASSERT_TYPE_ASSERT,"(radius > 0.f)","%s");
   }
   Sys_ProfBeginNamedEvent(0xffffffff,"Tac_FindPointsInRadius");
   iVar1 = TacGraphSearch_FindPointsInRadius_r
-                    (param_1->m_Points,&param_1->m_SearchRoot,param_2,param_3,
-                     (TacGraphSearchFilter *)0x0,param_4,param_5);
+                    (pGraph->m_Points,&pGraph->m_SearchRoot,pos,radius,(TacGraphSearchFilter *)0x0,
+                     ppOutPoints,maxNumPoints);
   Sys_ProfEndNamedEvent();
   return iVar1;
 }
@@ -1276,35 +1276,35 @@ TacGraphSearch_FindPointsInRadius
 
 int __cdecl
 TacGraphSearch_FindPointsInRadius
-          (TacticalGraph *param_1,vec3_t *param_2,float param_3,tacpoint_t **param_4,int param_5)
+          (TacticalGraph *pGraph,vec3_t *pos,float radius,tacpoint_t **ppOutPoints,int maxNumPoints)
 
 {
   int iVar1;
   
-  if (param_4 == (tacpoint_t **)0x0) {
+  if (ppOutPoints == (tacpoint_t **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\tactical_graph_search.cpp",
                        0x31d,ASSERT_TYPE_ASSERT,"(ppOutPoints)","%s");
   }
-  if (param_5 < 1) {
+  if (maxNumPoints < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\tactical_graph_search.cpp",
                        0x31e,ASSERT_TYPE_ASSERT,"(maxNumPoints > 0)","%s");
   }
-  if (param_1 == (TacticalGraph *)0x0) {
+  if (pGraph == (TacticalGraph *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\tactical_graph_search.cpp",
                        799,ASSERT_TYPE_ASSERT,"(pGraph)","%s");
   }
-  if (param_3 <= 0.0) {
+  if (radius <= 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\tactical_graph_search.cpp",
                        800,ASSERT_TYPE_ASSERT,"(radius > 0.f)","%s");
   }
   Sys_ProfBeginNamedEvent(0xffffffff,"Tac_FindPointsInRadius");
   iVar1 = TacGraphSearch_FindPointsInRadius_r
-                    (param_1->m_Points,&param_1->m_SearchRoot,param_2,param_3,
-                     (TacGraphSearchFilter *)0x0,param_4,param_5);
+                    (pGraph->m_Points,&pGraph->m_SearchRoot,pos,radius,(TacGraphSearchFilter *)0x0,
+                     ppOutPoints,maxNumPoints);
   Sys_ProfEndNamedEvent();
   return iVar1;
 }
@@ -1317,8 +1317,8 @@ TacGraphSearch_FindPointsInRadius
 
 int __cdecl
 TacGraphSearch_FindPointsInRadiusWithVis
-          (TacticalGraph *param_1,vec3_t *param_2,float param_3,float param_4,float param_5,
-          tacpoint_t *param_6,tacpoint_t **param_7,int param_8)
+          (TacticalGraph *pGraph,vec3_t *pos,float minRadius,float maxRadius,float minRadiusZ,
+          tacpoint_t *pVisPoint,tacpoint_t **ppOutPoints,int maxNumPoints)
 
 {
   int iVar1;
@@ -1337,47 +1337,47 @@ TacGraphSearch_FindPointsInRadiusWithVis
   ulonglong local_78;
   
   local_78 = __security_cookie ^ (ulonglong)auStackY_128;
-  if (param_7 == (tacpoint_t **)0x0) {
+  if (ppOutPoints == (tacpoint_t **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\tactical_graph_search.cpp",
                        0x32b,ASSERT_TYPE_ASSERT,"(ppOutPoints)","%s");
   }
-  if (param_8 < 1) {
+  if (maxNumPoints < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\tactical_graph_search.cpp",
                        0x32c,ASSERT_TYPE_ASSERT,"(maxNumPoints > 0)","%s");
   }
-  if (param_1 == (TacticalGraph *)0x0) {
+  if (pGraph == (TacticalGraph *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\tactical_graph_search.cpp",
                        0x32d,ASSERT_TYPE_ASSERT,"(pGraph)","%s");
   }
-  if (param_4 <= 0.0) {
+  if (maxRadius <= 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\tactical_graph_search.cpp",
                        0x32e,ASSERT_TYPE_ASSERT,"(maxRadius > 0.f)","%s");
   }
-  local_d8.m_pPoints = param_1->m_Points;
-  local_d8.m_SearchOrigin.v[0] = param_2->v[0];
-  local_d8.m_SearchOrigin.v[1] = param_2->v[1];
-  local_d8.m_SearchOrigin.v[2] = param_2->v[2];
+  local_d8.m_pPoints = pGraph->m_Points;
+  local_d8.m_SearchOrigin.v[0] = pos->v[0];
+  local_d8.m_SearchOrigin.v[1] = pos->v[1];
+  local_d8.m_SearchOrigin.v[2] = pos->v[2];
   local_d8._padding_ = (longlong)&TacGraphSearchFilter_Vis::_vftable_;
-  local_b0 = param_6;
-  local_a4 = param_3 * param_3;
-  local_a0 = param_5 * param_5;
+  local_b0 = pVisPoint;
+  local_a4 = minRadius * minRadius;
+  local_a0 = minRadiusZ * minRadiusZ;
   local_98 = 0;
   local_90 = 0;
   local_8c = 0;
-  local_b8 = param_1;
+  local_b8 = pGraph;
   Com_GameMode_SupportsFeature(TEAMS_SINGLEPLAYER);
   local_88 = 0;
   local_84 = 0;
-  local_a8 = TacGraph_GetPointIndex(param_6);
+  local_a8 = TacGraph_GetPointIndex(pVisPoint);
   local_d8._padding_ = (longlong)&TacGraphSearchFilter_Vis::_vftable_;
   Sys_ProfBeginNamedEvent(0xffffffff,"Tac_FindPointsInRadius");
   iVar1 = TacGraphSearch_FindPointsInRadius_r
-                    (param_1->m_Points,&param_1->m_SearchRoot,param_2,param_4,&local_d8,param_7,
-                     param_8);
+                    (pGraph->m_Points,&pGraph->m_SearchRoot,pos,maxRadius,&local_d8,ppOutPoints,
+                     maxNumPoints);
   Sys_ProfEndNamedEvent();
   return iVar1;
 }
@@ -1390,8 +1390,8 @@ TacGraphSearch_FindPointsInRadiusWithVis
 
 int __cdecl
 TacGraphSearch_FindPointsInRadiusWithoutVis
-          (TacticalGraph *param_1,vec3_t *param_2,float param_3,float param_4,float param_5,
-          tacpoint_t *param_6,tacpoint_t **param_7,int param_8)
+          (TacticalGraph *pGraph,vec3_t *pos,float minRadius,float maxRadius,float minRadiusZ,
+          tacpoint_t *pVisPoint,tacpoint_t **ppOutPoints,int maxNumPoints)
 
 {
   int iVar1;
@@ -1408,43 +1408,43 @@ TacGraphSearch_FindPointsInRadiusWithoutVis
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_108;
-  if (param_7 == (tacpoint_t **)0x0) {
+  if (ppOutPoints == (tacpoint_t **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\tactical_graph_search.cpp",
                        0x33b,ASSERT_TYPE_ASSERT,"(ppOutPoints)","%s");
   }
-  if (param_8 < 1) {
+  if (maxNumPoints < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\tactical_graph_search.cpp",
                        0x33c,ASSERT_TYPE_ASSERT,"(maxNumPoints > 0)","%s");
   }
-  if (param_1 == (TacticalGraph *)0x0) {
+  if (pGraph == (TacticalGraph *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\tactical_graph_search.cpp",
                        0x33d,ASSERT_TYPE_ASSERT,"(pGraph)","%s");
   }
-  if (param_4 <= 0.0) {
+  if (maxRadius <= 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\tactical_graph_search.cpp",
                        0x33e,ASSERT_TYPE_ASSERT,"(maxRadius > 0.f)","%s");
   }
-  local_b8.m_pPoints = param_1->m_Points;
-  local_b8.m_SearchOrigin.v[0] = param_2->v[0];
-  local_b8.m_SearchOrigin.v[1] = param_2->v[1];
-  local_b8.m_SearchOrigin.v[2] = param_2->v[2];
+  local_b8.m_pPoints = pGraph->m_Points;
+  local_b8.m_SearchOrigin.v[0] = pos->v[0];
+  local_b8.m_SearchOrigin.v[1] = pos->v[1];
+  local_b8.m_SearchOrigin.v[2] = pos->v[2];
   local_b8._padding_ = (longlong)&TacGraphSearchFilter_NoVis::_vftable_;
-  local_90 = param_6;
-  local_84 = param_3 * param_3;
-  local_80 = param_5 * param_5;
+  local_90 = pVisPoint;
+  local_84 = minRadius * minRadius;
+  local_80 = minRadiusZ * minRadiusZ;
   local_78 = 0;
   local_70 = 0;
   local_6c = 0;
-  local_98 = param_1;
-  local_88 = TacGraph_GetPointIndex(param_6);
+  local_98 = pGraph;
+  local_88 = TacGraph_GetPointIndex(pVisPoint);
   Sys_ProfBeginNamedEvent(0xffffffff,"Tac_FindPointsInRadius");
   iVar1 = TacGraphSearch_FindPointsInRadius_r
-                    (param_1->m_Points,&param_1->m_SearchRoot,param_2,param_4,&local_b8,param_7,
-                     param_8);
+                    (pGraph->m_Points,&pGraph->m_SearchRoot,pos,maxRadius,&local_b8,ppOutPoints,
+                     maxNumPoints);
   Sys_ProfEndNamedEvent();
   return iVar1;
 }
@@ -1458,8 +1458,8 @@ TacGraphSearch_FindPointsInRadiusWithoutVis
 
 int __cdecl
 TacGraphSearch_FindPointsInRadius_Sorted
-          (TacticalGraph *param_1,vec3_t *param_2,float param_3,TacGraphSearchFilter *param_4,
-          tacpoint_t **param_5,int param_6)
+          (TacticalGraph *pGraph,vec3_t *pos,float maxRadius,TacGraphSearchFilter *pFilter,
+          tacpoint_t **ppOutPoints,int maxNumPoints)
 
 {
   float fVar1;
@@ -1485,27 +1485,27 @@ TacGraphSearch_FindPointsInRadius_Sorted
   
   uStack_38 = 0x140a1c673;
   local_58 = __security_cookie ^ (ulonglong)auStackY_20a8;
-  if (param_5 == (tacpoint_t **)0x0) {
+  if (ppOutPoints == (tacpoint_t **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\tactical_graph_search.cpp",
                        0x34b,ASSERT_TYPE_ASSERT,"(ppOutPoints)","%s");
   }
-  if (param_6 < 1) {
+  if (maxNumPoints < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\tactical_graph_search.cpp",
                        0x34c,ASSERT_TYPE_ASSERT,"(maxNumPoints > 0)","%s");
   }
-  if (param_1 == (TacticalGraph *)0x0) {
+  if (pGraph == (TacticalGraph *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\tactical_graph_search.cpp",
                        0x34d,ASSERT_TYPE_ASSERT,"(pGraph)","%s");
   }
-  if (param_3 <= 0.0) {
+  if (maxRadius <= 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\tactical_graph_search.cpp",
                        0x34e,ASSERT_TYPE_ASSERT,"(maxRadius > 0.f)","%s");
   }
-  if (0x200 < param_6) {
+  if (0x200 < maxNumPoints) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\tactical_graph_search.cpp",
                        0x351,ASSERT_TYPE_ASSERT,"( maxNumPoints ) <= ( cMaxSorts )",
@@ -1513,19 +1513,19 @@ TacGraphSearch_FindPointsInRadius_Sorted
   }
   Sys_ProfBeginNamedEvent(0xffffffff,"Tac_FindPointsInRadius_Sorted");
   iVar8 = TacGraphSearch_FindPointsInRadius_r
-                    (param_1->m_Points,&param_1->m_SearchRoot,param_2,param_3,param_4,param_5,
-                     param_6);
+                    (pGraph->m_Points,&pGraph->m_SearchRoot,pos,maxRadius,pFilter,ppOutPoints,
+                     maxNumPoints);
   lVar13 = 0;
   _NumOfElements = (size_t)iVar8;
   lVar9 = lVar13;
   if (3 < (longlong)_NumOfElements) {
-    fVar1 = param_2->v[0];
-    fVar2 = param_2->v[1];
-    fVar3 = param_2->v[2];
+    fVar1 = pos->v[0];
+    fVar2 = pos->v[1];
+    fVar3 = pos->v[2];
     lVar11 = (_NumOfElements - 4 >> 2) + 1;
     lVar9 = lVar11 * 4;
     pfVar12 = local_2050;
-    pptVar14 = param_5 + 2;
+    pptVar14 = ppOutPoints + 2;
     do {
       ptVar4 = pptVar14[-2];
       *(tacpoint_t **)(pfVar12 + -2) = ptVar4;
@@ -1557,12 +1557,12 @@ TacGraphSearch_FindPointsInRadius_Sorted
     } while (lVar11 != 0);
   }
   if (lVar9 < (longlong)_NumOfElements) {
-    fVar1 = param_2->v[0];
-    fVar2 = param_2->v[1];
-    fVar3 = param_2->v[2];
+    fVar1 = pos->v[0];
+    fVar2 = pos->v[1];
+    fVar3 = pos->v[2];
     pfVar12 = local_2050 + lVar9 * 4;
     do {
-      ptVar4 = param_5[lVar9];
+      ptVar4 = ppOutPoints[lVar9];
       lVar9 = lVar9 + 1;
       *(tacpoint_t **)(pfVar12 + -2) = ptVar4;
       fVar5 = fVar2 - (ptVar4->m_Pos).v[1];
@@ -1578,7 +1578,7 @@ TacGraphSearch_FindPointsInRadius_Sorted
     do {
       ptVar4 = (tacpoint_t *)*puVar10;
       puVar10 = puVar10 + 2;
-      param_5[lVar13] = ptVar4;
+      ppOutPoints[lVar13] = ptVar4;
       lVar13 = lVar13 + 1;
     } while (lVar13 < (longlong)_NumOfElements);
   }
@@ -1594,8 +1594,8 @@ TacGraphSearch_FindPointsInRadius_Sorted
 
 int __cdecl
 TacGraphSearch_FindPointsInRadiusWithVis_Sorted
-          (TacticalGraph *param_1,vec3_t *param_2,float param_3,float param_4,float param_5,
-          tacpoint_t *param_6,tacpoint_t **param_7,int param_8)
+          (TacticalGraph *pGraph,vec3_t *pos,float minRadius,float maxRadius,float minRadiusZ,
+          tacpoint_t *pVisPoint,tacpoint_t **ppOutPoints,int maxNumPoints)
 
 {
   int iVar1;
@@ -1614,45 +1614,45 @@ TacGraphSearch_FindPointsInRadiusWithVis_Sorted
   ulonglong local_78;
   
   local_78 = __security_cookie ^ (ulonglong)auStackY_118;
-  if (param_7 == (tacpoint_t **)0x0) {
+  if (ppOutPoints == (tacpoint_t **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\tactical_graph_search.cpp",
                        0x36a,ASSERT_TYPE_ASSERT,"(ppOutPoints)","%s");
   }
-  if (param_8 < 1) {
+  if (maxNumPoints < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\tactical_graph_search.cpp",
                        0x36b,ASSERT_TYPE_ASSERT,"(maxNumPoints > 0)","%s");
   }
-  if (param_1 == (TacticalGraph *)0x0) {
+  if (pGraph == (TacticalGraph *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\tactical_graph_search.cpp",
                        0x36c,ASSERT_TYPE_ASSERT,"(pGraph)","%s");
   }
-  if (param_4 <= 0.0) {
+  if (maxRadius <= 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\tactical_graph_search.cpp",
                        0x36d,ASSERT_TYPE_ASSERT,"(maxRadius > 0.f)","%s");
   }
-  local_d8.m_pPoints = param_1->m_Points;
-  local_d8.m_SearchOrigin.v[0] = param_2->v[0];
-  local_d8.m_SearchOrigin.v[1] = param_2->v[1];
-  local_d8.m_SearchOrigin.v[2] = param_2->v[2];
+  local_d8.m_pPoints = pGraph->m_Points;
+  local_d8.m_SearchOrigin.v[0] = pos->v[0];
+  local_d8.m_SearchOrigin.v[1] = pos->v[1];
+  local_d8.m_SearchOrigin.v[2] = pos->v[2];
   local_d8._padding_ = (longlong)&TacGraphSearchFilter_Vis::_vftable_;
-  local_b0 = param_6;
-  local_a4 = param_3 * param_3;
-  local_a0 = param_5 * param_5;
+  local_b0 = pVisPoint;
+  local_a4 = minRadius * minRadius;
+  local_a0 = minRadiusZ * minRadiusZ;
   local_98 = 0;
   local_90 = 0;
   local_8c = 0;
-  local_b8 = param_1;
+  local_b8 = pGraph;
   Com_GameMode_SupportsFeature(TEAMS_SINGLEPLAYER);
   local_88 = 0;
   local_84 = 0;
-  local_a8 = TacGraph_GetPointIndex(param_6);
+  local_a8 = TacGraph_GetPointIndex(pVisPoint);
   local_d8._padding_ = (longlong)&TacGraphSearchFilter_Vis::_vftable_;
   iVar1 = TacGraphSearch_FindPointsInRadius_Sorted
-                    (param_1,param_2,param_4,&local_d8,param_7,param_8);
+                    (pGraph,pos,maxRadius,&local_d8,ppOutPoints,maxNumPoints);
   return iVar1;
 }
 
@@ -1661,13 +1661,14 @@ TacGraphSearch_FindPointsInRadiusWithVis_Sorted
 
 int __cdecl
 TacGraphSearch_FindPointsInRadius_Sorted
-          (TacticalGraph *param_1,vec3_t *param_2,float param_3,tacpoint_t **param_4,int param_5)
+          (TacticalGraph *pGraph,vec3_t *pos,float maxRadius,tacpoint_t **ppOutPoints,
+          int maxNumPoints)
 
 {
   int iVar1;
   
   iVar1 = TacGraphSearch_FindPointsInRadius_Sorted
-                    (param_1,param_2,param_3,(TacGraphSearchFilter *)0x0,param_4,param_5);
+                    (pGraph,pos,maxRadius,(TacGraphSearchFilter *)0x0,ppOutPoints,maxNumPoints);
   return iVar1;
 }
 
@@ -1679,8 +1680,8 @@ TacGraphSearch_FindPointsInRadius_Sorted
 
 int __cdecl
 TacGraphSearch_FindPointsInRadiusWithinCone
-          (TacticalGraph *param_1,vec3_t *param_2,float param_3,vec3_t *param_4,float param_5,
-          tacpoint_t **param_6,int param_7)
+          (TacticalGraph *pGraph,vec3_t *pos,float radius,vec3_t *forward,float dot,
+          tacpoint_t **ppOutPoints,int maxNumPoints)
 
 {
   int iVar1;
@@ -1693,39 +1694,39 @@ TacGraphSearch_FindPointsInRadiusWithinCone
   ulonglong local_40;
   
   local_40 = __security_cookie ^ (ulonglong)auStackY_b8;
-  if (param_6 == (tacpoint_t **)0x0) {
+  if (ppOutPoints == (tacpoint_t **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\tactical_graph_search.cpp",
                        0x37b,ASSERT_TYPE_ASSERT,"(ppOutPoints)","%s");
   }
-  if (param_7 < 1) {
+  if (maxNumPoints < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\tactical_graph_search.cpp",
                        0x37c,ASSERT_TYPE_ASSERT,"(maxNumPoints > 0)","%s");
   }
-  if (param_1 == (TacticalGraph *)0x0) {
+  if (pGraph == (TacticalGraph *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\tactical_graph_search.cpp",
                        0x37d,ASSERT_TYPE_ASSERT,"(pGraph)","%s");
   }
-  if (param_3 <= 0.0) {
+  if (radius <= 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\tactical_graph_search.cpp",
                        0x37e,ASSERT_TYPE_ASSERT,"(radius > 0.f)","%s");
   }
-  local_70.m_pPoints = param_1->m_Points;
-  local_70.m_SearchOrigin.v[0] = param_2->v[0];
-  local_70.m_SearchOrigin.v[1] = param_2->v[1];
-  local_70.m_SearchOrigin.v[2] = param_2->v[2];
+  local_70.m_pPoints = pGraph->m_Points;
+  local_70.m_SearchOrigin.v[0] = pos->v[0];
+  local_70.m_SearchOrigin.v[1] = pos->v[1];
+  local_70.m_SearchOrigin.v[2] = pos->v[2];
   local_70._padding_ = (longlong)&TacGraphSearchFilter_ViewCone::_vftable_;
-  local_44 = param_5;
-  local_50 = param_4->v[0];
-  local_4c = param_4->v[1];
-  local_48 = param_4->v[2];
+  local_44 = dot;
+  local_50 = forward->v[0];
+  local_4c = forward->v[1];
+  local_48 = forward->v[2];
   Sys_ProfBeginNamedEvent(0xffffffff,"Tac_FindPointsInRadius");
   iVar1 = TacGraphSearch_FindPointsInRadius_r
-                    (param_1->m_Points,&param_1->m_SearchRoot,param_2,param_3,&local_70,param_6,
-                     param_7);
+                    (pGraph->m_Points,&pGraph->m_SearchRoot,pos,radius,&local_70,ppOutPoints,
+                     maxNumPoints);
   Sys_ProfEndNamedEvent();
   return iVar1;
 }
@@ -1754,25 +1755,25 @@ TacGraphSearch_FindPointsInRadiusWithinCone
 
 int __cdecl
 TacGraphSearch_FindPointsInVolume_r
-          (tacpoint_t *param_1,tacpoint_search_node_t *param_2,gentity_s *param_3,
-          TacGraphSearchFilter *param_4,tacpoint_t **param_5,int param_6)
+          (tacpoint_t *pPoints,tacpoint_search_node_t *pNode,gentity_s *pVolume,
+          TacGraphSearchFilter *pFilter,tacpoint_t **ppOutPoints,int maxNumPoints)
 
 {
-  vec3_t *pvVar1;
+  vec3_t *pos;
+  float fVar1;
   float fVar2;
   float fVar3;
   float fVar4;
-  float fVar5;
-  tacpoint_search_node_t *ptVar6;
-  bool bVar7;
-  char cVar8;
-  uint uVar9;
-  int iVar10;
-  HavokPhysics_CollisionQueryResult *pHVar11;
-  uint uVar12;
-  ulonglong uVar13;
-  ushort uVar14;
-  ulonglong uVar15;
+  tacpoint_search_node_t *pNode_00;
+  bool bVar5;
+  char cVar6;
+  uint volumePhysInstId;
+  int iVar7;
+  HavokPhysics_CollisionQueryResult *pResult;
+  uint uVar8;
+  ulonglong uVar9;
+  ushort uVar10;
+  ulonglong uVar11;
   undefined1 auStackY_b8 [32];
   vec2_t local_70;
   vec2_t local_68;
@@ -1781,74 +1782,74 @@ TacGraphSearch_FindPointsInVolume_r
   ulonglong local_50;
   
   local_50 = __security_cookie ^ (ulonglong)auStackY_b8;
-  uVar13 = 0;
-  uVar12 = 0;
-  if (param_2->m_PointListRoot == 0xffff) {
-    if (param_2->m_ChildNodes == (tacpoint_search_node_t **)0x0) {
-      uVar12 = 0;
+  uVar9 = 0;
+  uVar8 = 0;
+  if (pNode->m_PointListRoot == 0xffff) {
+    if (pNode->m_ChildNodes == (tacpoint_search_node_t **)0x0) {
+      uVar8 = 0;
     }
     else {
-      fVar2 = (param_3->r).absBox.midPoint.v[0];
-      fVar3 = (param_3->r).absBox.halfSize.v[0];
-      fVar4 = (param_3->r).absBox.midPoint.v[1];
-      fVar5 = (param_3->r).absBox.halfSize.v[1];
-      local_58.v[0] = fVar2 - fVar3;
-      local_58.v[1] = fVar4 - fVar5;
-      local_60.v[1] = fVar5 + fVar4;
-      local_60.v[0] = fVar3 + fVar2;
-      uVar15 = uVar13;
+      fVar1 = (pVolume->r).absBox.midPoint.v[0];
+      fVar2 = (pVolume->r).absBox.halfSize.v[0];
+      fVar3 = (pVolume->r).absBox.midPoint.v[1];
+      fVar4 = (pVolume->r).absBox.halfSize.v[1];
+      local_58.v[0] = fVar1 - fVar2;
+      local_58.v[1] = fVar3 - fVar4;
+      local_60.v[1] = fVar4 + fVar3;
+      local_60.v[0] = fVar2 + fVar1;
+      uVar11 = uVar9;
       do {
-        ptVar6 = *(tacpoint_search_node_t **)(uVar15 + (longlong)param_2->m_ChildNodes);
-        local_68.v[1] = (ptVar6->m_MidPoint).v[1] - (ptVar6->m_HalfSize).v[1];
-        local_68.v[0] = (ptVar6->m_MidPoint).v[0] - (ptVar6->m_HalfSize).v[0];
-        local_70.v[1] = (ptVar6->m_HalfSize).v[1] + (ptVar6->m_MidPoint).v[1];
-        local_70.v[0] = (ptVar6->m_HalfSize).v[0] + (ptVar6->m_MidPoint).v[0];
-        bVar7 = BoundsOverlap2D(&local_58,&local_60,&local_68,&local_70);
-        if (bVar7) {
-          iVar10 = TacGraphSearch_FindPointsInVolume_r
-                             (param_1,ptVar6,param_3,param_4,param_5,param_6);
-          uVar13 = (ulonglong)(uint)((int)uVar13 + iVar10);
+        pNode_00 = *(tacpoint_search_node_t **)(uVar11 + (longlong)pNode->m_ChildNodes);
+        local_68.v[1] = (pNode_00->m_MidPoint).v[1] - (pNode_00->m_HalfSize).v[1];
+        local_68.v[0] = (pNode_00->m_MidPoint).v[0] - (pNode_00->m_HalfSize).v[0];
+        local_70.v[1] = (pNode_00->m_HalfSize).v[1] + (pNode_00->m_MidPoint).v[1];
+        local_70.v[0] = (pNode_00->m_HalfSize).v[0] + (pNode_00->m_MidPoint).v[0];
+        bVar5 = BoundsOverlap2D(&local_58,&local_60,&local_68,&local_70);
+        if (bVar5) {
+          iVar7 = TacGraphSearch_FindPointsInVolume_r
+                            (pPoints,pNode_00,pVolume,pFilter,ppOutPoints,maxNumPoints);
+          uVar9 = (ulonglong)(uint)((int)uVar9 + iVar7);
         }
-        uVar12 = (uint)uVar13;
-      } while (((int)uVar12 < param_6) && (uVar15 = uVar15 + 8, (longlong)uVar15 < 0x20));
+        uVar8 = (uint)uVar9;
+      } while (((int)uVar8 < maxNumPoints) && (uVar11 = uVar11 + 8, (longlong)uVar11 < 0x20));
     }
   }
   else {
-    uVar9 = G_PhysicsObject_GetInstance(PHYSICS_WORLD_ID_FIRST,param_3);
-    pHVar11 = Physics_AllocateCollisionQueryResult
+    volumePhysInstId = G_PhysicsObject_GetInstance(PHYSICS_WORLD_ID_FIRST,pVolume);
+    pResult = Physics_AllocateCollisionQueryResult
                         (PHYSICS_WORLD_ID_FIRST,PHYSICS_COLLISIONQUERY_COLLECTION_TYPE_ANY);
-    if (pHVar11 == (HavokPhysics_CollisionQueryResult *)0x0) {
+    if (pResult == (HavokPhysics_CollisionQueryResult *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\tactical_graph_search.cpp"
                          ,0x392,ASSERT_TYPE_ASSERT,"(result)","%s");
     }
-    if (param_2->m_ChildNodes != (tacpoint_search_node_t **)0x0) {
+    if (pNode->m_ChildNodes != (tacpoint_search_node_t **)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\tactical_graph_search.cpp"
                          ,0x394,ASSERT_TYPE_ASSERT,"(!pNode->m_ChildNodes)","%s");
     }
-    uVar14 = param_2->m_PointListRoot;
-    if (uVar14 != 0xffff) {
-      uVar15 = uVar13;
+    uVar10 = pNode->m_PointListRoot;
+    if (uVar10 != 0xffff) {
+      uVar11 = uVar9;
       do {
-        pvVar1 = &param_1[uVar14].m_Pos;
-        bVar7 = IsPointInRegion(pvVar1,uVar9,pHVar11);
-        if ((bVar7) &&
-           ((param_4 == (TacGraphSearchFilter *)0x0 ||
-            (cVar8 = (**(code **)(param_4->_padding_ + 8))(param_4,uVar14), cVar8 != '\0')))) {
-          param_5[uVar15] = (tacpoint_t *)pvVar1;
-          uVar12 = (int)uVar13 + 1;
-          uVar13 = (ulonglong)uVar12;
-          uVar15 = uVar15 + 1;
-          if ((longlong)param_6 <= (longlong)uVar15) break;
+        pos = &pPoints[uVar10].m_Pos;
+        bVar5 = IsPointInRegion(pos,volumePhysInstId,pResult);
+        if ((bVar5) &&
+           ((pFilter == (TacGraphSearchFilter *)0x0 ||
+            (cVar6 = (**(code **)(pFilter->_padding_ + 8))(pFilter,uVar10), cVar6 != '\0')))) {
+          ppOutPoints[uVar11] = (tacpoint_t *)pos;
+          uVar8 = (int)uVar9 + 1;
+          uVar9 = (ulonglong)uVar8;
+          uVar11 = uVar11 + 1;
+          if ((longlong)maxNumPoints <= (longlong)uVar11) break;
         }
-        uVar12 = (uint)uVar13;
-        uVar14 = *(ushort *)((longlong)pvVar1 + 0x20);
-      } while (uVar14 != 0xffff);
+        uVar8 = (uint)uVar9;
+        uVar10 = *(ushort *)((longlong)pos + 0x20);
+      } while (uVar10 != 0xffff);
     }
-    Physics_FreeCollisionQueryResult(pHVar11);
+    Physics_FreeCollisionQueryResult(pResult);
   }
-  return uVar12;
+  return uVar8;
 }
 
 
@@ -1871,35 +1872,35 @@ TacGraphSearch_FindPointsInVolume_r
 
 int __cdecl
 TacGraphSearch_FindPointsInVolume
-          (TacticalGraph *param_1,gentity_s *param_2,tacpoint_t **param_3,int param_4)
+          (TacticalGraph *pGraph,gentity_s *pVolume,tacpoint_t **ppOutPoints,int maxNumPoints)
 
 {
   int iVar1;
   
-  if (param_3 == (tacpoint_t **)0x0) {
+  if (ppOutPoints == (tacpoint_t **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\tactical_graph_search.cpp",
                        0x3c7,ASSERT_TYPE_ASSERT,"(ppOutPoints)","%s");
   }
-  if (param_4 < 1) {
+  if (maxNumPoints < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\tactical_graph_search.cpp",
                        0x3c8,ASSERT_TYPE_ASSERT,"(maxNumPoints > 0)","%s");
   }
-  if (param_1 == (TacticalGraph *)0x0) {
+  if (pGraph == (TacticalGraph *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\tactical_graph_search.cpp",
                        0x3c9,ASSERT_TYPE_ASSERT,"(pGraph)","%s");
   }
-  if (param_2 == (gentity_s *)0x0) {
+  if (pVolume == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\tactical_graph_search.cpp",
                        0x3ca,ASSERT_TYPE_ASSERT,"(pVolume)","%s");
   }
   Sys_ProfBeginNamedEvent(0xffffffff,"Tac_FindPointsInVolume");
   iVar1 = TacGraphSearch_FindPointsInVolume_r
-                    (param_1->m_Points,&param_1->m_SearchRoot,param_2,(TacGraphSearchFilter *)0x0,
-                     param_3,param_4);
+                    (pGraph->m_Points,&pGraph->m_SearchRoot,pVolume,(TacGraphSearchFilter *)0x0,
+                     ppOutPoints,maxNumPoints);
   Sys_ProfEndNamedEvent();
   return iVar1;
 }
@@ -1909,73 +1910,75 @@ TacGraphSearch_FindPointsInVolume
 
 tacpoint_t * __cdecl
 TacGraphSearch_FindClosestPoint_r
-          (TacticalGraph *param_1,tacpoint_search_node_t *param_2,vec3_t *param_3,
-          TacGraphSearchFilter *param_4,tacpoint_t *param_5,float *param_6,float *param_7)
+          (TacticalGraph *pGraph,tacpoint_search_node_t *pNode,vec3_t *pos,
+          TacGraphSearchFilter *pFilter,tacpoint_t *pCurClosest,float *closestDistSq,
+          float *closestDistSq2D)
 
 {
   tacpoint_t *ptVar1;
   ushort uVar2;
-  tacpoint_search_node_t *ptVar3;
+  tacpoint_search_node_t *pNode_00;
+  float fVar3;
   float fVar4;
-  float fVar5;
-  char cVar6;
-  int iVar7;
-  longlong lVar8;
+  char cVar5;
+  int iVar6;
+  longlong lVar7;
   undefined1 extraout_var [56];
-  float fVar9;
-  uint uVar10;
-  undefined1 auVar11 [64];
+  float fVar8;
+  uint uVar9;
+  undefined1 auVar10 [64];
   
-  uVar2 = param_2->m_PointListRoot;
+  uVar2 = pNode->m_PointListRoot;
   do {
     if (uVar2 == 0xffff) {
-      if (param_2->m_ChildNodes != (tacpoint_search_node_t **)0x0) {
-        iVar7 = TacGraphSearch_GetChildNodeForPos(param_2,(vec2_t *)param_3);
-        param_5 = TacGraphSearch_FindClosestPoint_r
-                            (param_1,param_2->m_ChildNodes[iVar7],param_3,param_4,param_5,param_6,
-                             param_7);
-        uVar10 = 0x7fffffff;
-        lVar8 = 0;
+      if (pNode->m_ChildNodes != (tacpoint_search_node_t **)0x0) {
+        iVar6 = TacGraphSearch_GetChildNodeForPos(pNode,(vec2_t *)pos);
+        pCurClosest = TacGraphSearch_FindClosestPoint_r
+                                (pGraph,pNode->m_ChildNodes[iVar6],pos,pFilter,pCurClosest,
+                                 closestDistSq,closestDistSq2D);
+        uVar9 = 0x7fffffff;
+        lVar7 = 0;
         do {
-          if (lVar8 != iVar7) {
-            ptVar3 = param_2->m_ChildNodes[lVar8];
-            if (((float)((uint)((ptVar3->m_MidPoint).v[0] - param_3->v[0]) & uVar10) <=
-                 SQRT(*param_7) + (ptVar3->m_HalfSize).v[0]) &&
-               ((float)((uint)((ptVar3->m_MidPoint).v[1] - param_3->v[1]) & uVar10) <=
-                SQRT(*param_7) + (ptVar3->m_HalfSize).v[1])) {
-              param_5 = TacGraphSearch_FindClosestPoint_r
-                                  (param_1,ptVar3,param_3,param_4,param_5,param_6,param_7);
+          if (lVar7 != iVar6) {
+            pNode_00 = pNode->m_ChildNodes[lVar7];
+            if (((float)((uint)((pNode_00->m_MidPoint).v[0] - pos->v[0]) & uVar9) <=
+                 SQRT(*closestDistSq2D) + (pNode_00->m_HalfSize).v[0]) &&
+               ((float)((uint)((pNode_00->m_MidPoint).v[1] - pos->v[1]) & uVar9) <=
+                SQRT(*closestDistSq2D) + (pNode_00->m_HalfSize).v[1])) {
+              pCurClosest = TacGraphSearch_FindClosestPoint_r
+                                      (pGraph,pNode_00,pos,pFilter,pCurClosest,closestDistSq,
+                                       closestDistSq2D);
             }
           }
-          lVar8 = lVar8 + 1;
-        } while (lVar8 < 4);
+          lVar7 = lVar7 + 1;
+        } while (lVar7 < 4);
       }
-      return param_5;
+      return pCurClosest;
     }
-    ptVar1 = param_1->m_Points + uVar2;
-    if (param_4 == (TacGraphSearchFilter *)0x0) {
-      fVar9 = (ptVar1->m_Pos).v[0] - param_3->v[0];
-      fVar5 = (ptVar1->m_Pos).v[1] - param_3->v[1];
-      fVar4 = (ptVar1->m_Pos).v[2] - param_3->v[2];
-      auVar11 = ZEXT464((uint)(fVar5 * fVar5 + fVar9 * fVar9 + fVar4 * fVar4));
+    ptVar1 = pGraph->m_Points + uVar2;
+    if (pFilter == (TacGraphSearchFilter *)0x0) {
+      fVar8 = (ptVar1->m_Pos).v[0] - pos->v[0];
+      fVar4 = (ptVar1->m_Pos).v[1] - pos->v[1];
+      fVar3 = (ptVar1->m_Pos).v[2] - pos->v[2];
+      auVar10 = ZEXT464((uint)(fVar4 * fVar4 + fVar8 * fVar8 + fVar3 * fVar3));
     }
     else {
-      auVar11._0_8_ = (**(code **)(param_4->_padding_ + 0x10))(param_4,param_3,uVar2);
-      auVar11._8_56_ = extraout_var;
-      auVar11 = ZEXT1664(auVar11._0_16_);
+      auVar10._0_8_ = (**(code **)(pFilter->_padding_ + 0x10))(pFilter,pos,uVar2);
+      auVar10._8_56_ = extraout_var;
+      auVar10 = ZEXT1664(auVar10._0_16_);
     }
-    fVar9 = auVar11._0_4_;
-    if ((param_5 == (tacpoint_t *)0x0) || (fVar9 < *param_6)) {
-      if (param_4 != (TacGraphSearchFilter *)0x0) {
-        cVar6 = (**(code **)(param_4->_padding_ + 8))(param_4,uVar2);
-        fVar9 = auVar11._0_4_;
-        if (cVar6 == '\0') goto LAB_140a1b2a9;
+    fVar8 = auVar10._0_4_;
+    if ((pCurClosest == (tacpoint_t *)0x0) || (fVar8 < *closestDistSq)) {
+      if (pFilter != (TacGraphSearchFilter *)0x0) {
+        cVar5 = (**(code **)(pFilter->_padding_ + 8))(pFilter,uVar2);
+        fVar8 = auVar10._0_4_;
+        if (cVar5 == '\0') goto LAB_140a1b2a9;
       }
-      *param_6 = fVar9;
-      fVar9 = (ptVar1->m_Pos).v[1] - param_3->v[1];
-      fVar5 = (ptVar1->m_Pos).v[0] - param_3->v[0];
-      *param_7 = fVar9 * fVar9 + fVar5 * fVar5;
-      param_5 = ptVar1;
+      *closestDistSq = fVar8;
+      fVar8 = (ptVar1->m_Pos).v[1] - pos->v[1];
+      fVar4 = (ptVar1->m_Pos).v[0] - pos->v[0];
+      *closestDistSq2D = fVar8 * fVar8 + fVar4 * fVar4;
+      pCurClosest = ptVar1;
     }
 LAB_140a1b2a9:
     uVar2 = ptVar1->m_SearchNext;
@@ -1985,40 +1988,40 @@ LAB_140a1b2a9:
 
 // 140A18DA0  TacGraphSearch_FindClosestPoint  (game/ai/tactical_graph_search.cpp:1038)
 
-tacpoint_t * __cdecl TacGraphSearch_FindClosestPoint(TacticalGraphData *param_1,vec3_t *param_2)
+tacpoint_t * __cdecl TacGraphSearch_FindClosestPoint(TacticalGraphData *pTacData,vec3_t *pos)
 
 {
   tacpoint_t *ptVar1;
-  TacticalGraph *pTVar2;
-  uint uVar3;
-  tacpoint_t *ptVar5;
+  TacticalGraph *pGraph;
+  uint uVar2;
+  tacpoint_t *ptVar4;
   float local_res8 [2];
   float local_res18 [4];
-  tacpoint_t *ptVar4;
+  tacpoint_t *ptVar3;
   
-  ptVar4 = (tacpoint_t *)0x0;
+  ptVar3 = (tacpoint_t *)0x0;
   local_res18[0] = 1048576.0;
   local_res8[0] = 65536.0;
-  ptVar5 = ptVar4;
-  if (0 < param_1->m_NumTacGraphs) {
+  ptVar4 = ptVar3;
+  if (0 < pTacData->m_NumTacGraphs) {
     do {
-      pTVar2 = param_1->m_TacGraphs + (int)ptVar4;
-      if (pTVar2 == (TacticalGraph *)0x0) {
+      pGraph = pTacData->m_TacGraphs + (int)ptVar3;
+      if (pGraph == (TacticalGraph *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\tactical_graph_search.cpp"
                            ,0x407,ASSERT_TYPE_ASSERT,"(pGraph)","%s");
       }
       ptVar1 = TacGraphSearch_FindClosestPoint_r
-                         (pTVar2,&pTVar2->m_SearchRoot,param_2,(TacGraphSearchFilter *)0x0,
+                         (pGraph,&pGraph->m_SearchRoot,pos,(TacGraphSearchFilter *)0x0,
                           (tacpoint_t *)0x0,local_res18,local_res8);
       if (ptVar1 != (tacpoint_t *)0x0) {
-        ptVar5 = ptVar1;
+        ptVar4 = ptVar1;
       }
-      uVar3 = (int)ptVar4 + 1;
-      ptVar4 = (tacpoint_t *)(ulonglong)uVar3;
-    } while ((int)uVar3 < param_1->m_NumTacGraphs);
+      uVar2 = (int)ptVar3 + 1;
+      ptVar3 = (tacpoint_t *)(ulonglong)uVar2;
+    } while ((int)uVar2 < pTacData->m_NumTacGraphs);
   }
-  return ptVar5;
+  return ptVar4;
 }
 
 
@@ -2029,17 +2032,17 @@ tacpoint_t * __cdecl TacGraphSearch_FindClosestPoint(TacticalGraphData *param_1,
 
 tacpoint_t * __cdecl
 TacGraphSearch_FindClosestPointWithStaticNavLos
-          (TacticalGraphData *param_1,vec3_t *param_2,vec3_t *param_3,AreaHandle *param_4)
+          (TacticalGraphData *pTacData,vec3_t *pos,vec3_t *losPos,AreaHandle *hArea)
 
 {
-  AreaHandle *pAVar1;
+  AreaHandle *rhs;
+  tacpoint_t *ptVar1;
   tacpoint_t *ptVar2;
-  tacpoint_t *ptVar3;
-  int iVar4;
-  longlong lVar5;
-  TacticalGraph *pTVar6;
-  undefined4 uVar7;
-  undefined4 uVar8;
+  int iVar3;
+  longlong lVar4;
+  TacticalGraph *pGraph;
+  undefined4 uVar5;
+  undefined4 uVar6;
   undefined1 auStackY_158 [32];
   float local_118;
   float local_114;
@@ -2064,60 +2067,60 @@ TacGraphSearch_FindClosestPointWithStaticNavLos
   
   local_108 = 0xfffffffffffffffe;
   local_68 = __security_cookie ^ (ulonglong)auStackY_158;
-  ptVar3 = (tacpoint_t *)0x0;
+  ptVar2 = (tacpoint_t *)0x0;
   local_114 = 1048576.0;
   local_118 = 65536.0;
-  uVar7 = 0x46800000;
-  if (param_2 == param_3) {
+  uVar5 = 0x46800000;
+  if (pos == losPos) {
     local_118 = 16384.0;
     local_114 = 16384.0;
   }
-  iVar4 = 0;
-  if (0 < param_1->m_NumTacGraphs) {
-    lVar5 = 0;
-    uVar8 = 0;
-    local_110 = param_4;
+  iVar3 = 0;
+  if (0 < pTacData->m_NumTacGraphs) {
+    lVar4 = 0;
+    uVar6 = 0;
+    local_110 = hArea;
     do {
-      pAVar1 = local_110;
-      local_f8.m_pPoints = *(tacpoint_t **)((longlong)&param_1->m_TacGraphs->m_Points + lVar5);
-      local_f8.m_SearchOrigin.v[0] = param_2->v[0];
-      local_f8.m_SearchOrigin.v[1] = param_2->v[1];
-      local_f8.m_SearchOrigin.v[2] = param_2->v[2];
+      rhs = local_110;
+      local_f8.m_pPoints = *(tacpoint_t **)((longlong)&pTacData->m_TacGraphs->m_Points + lVar4);
+      local_f8.m_SearchOrigin.v[0] = pos->v[0];
+      local_f8.m_SearchOrigin.v[1] = pos->v[1];
+      local_f8.m_SearchOrigin.v[2] = pos->v[2];
       local_f8._padding_ = (longlong)&TacGraphSearchFilter_StaticNavLOS::_vftable_;
       bfx::AreaHandle::AreaHandle(&local_cc);
       local_bc = 0;
       local_b8 = 0xffffffffffffffff;
       local_b0 = 0xffffffffffffffff;
       local_a8 = 0;
-      local_a4 = uVar8;
-      local_a0 = uVar8;
-      local_9c = uVar8;
+      local_a4 = uVar6;
+      local_a0 = uVar6;
+      local_9c = uVar6;
       bfx::PenaltyTable::PenaltyTable(&local_98);
       local_70 = 0;
-      local_d8 = param_3->v[0];
-      local_d4 = param_3->v[1];
-      local_d0 = param_3->v[2];
-      bfx::AreaHandle::operator=(&local_cc,pAVar1);
+      local_d8 = losPos->v[0];
+      local_d4 = losPos->v[1];
+      local_d0 = losPos->v[2];
+      bfx::AreaHandle::operator=(&local_cc,rhs);
       local_b8 = local_b8 & 0xffffffff00000000;
-      pTVar6 = param_1->m_TacGraphs + iVar4;
-      local_6c = uVar7;
-      if (pTVar6 == (TacticalGraph *)0x0) {
+      pGraph = pTacData->m_TacGraphs + iVar3;
+      local_6c = uVar5;
+      if (pGraph == (TacticalGraph *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\tactical_graph_search.cpp"
                            ,0x407,ASSERT_TYPE_ASSERT,"(pGraph)","%s");
       }
-      ptVar2 = TacGraphSearch_FindClosestPoint_r
-                         (pTVar6,&pTVar6->m_SearchRoot,param_2,&local_f8,(tacpoint_t *)0x0,
-                          &local_114,&local_118);
-      if (ptVar2 != (tacpoint_t *)0x0) {
-        ptVar3 = ptVar2;
+      ptVar1 = TacGraphSearch_FindClosestPoint_r
+                         (pGraph,&pGraph->m_SearchRoot,pos,&local_f8,(tacpoint_t *)0x0,&local_114,
+                          &local_118);
+      if (ptVar1 != (tacpoint_t *)0x0) {
+        ptVar2 = ptVar1;
       }
       bfx::AreaHandle::~AreaHandle(&local_cc);
-      iVar4 = iVar4 + 1;
-      lVar5 = lVar5 + 0x38;
-    } while (iVar4 < param_1->m_NumTacGraphs);
+      iVar3 = iVar3 + 1;
+      lVar4 = lVar4 + 0x38;
+    } while (iVar3 < pTacData->m_NumTacGraphs);
   }
-  return ptVar3;
+  return ptVar2;
 }
 
 
@@ -2143,15 +2146,15 @@ TacGraphSearch_FindClosestPointWithStaticNavLos
 
 tacpoint_t * __cdecl
 TacGraphSearch_FindClosestPointWithVisWithinVolume
-          (TacticalGraphData *param_1,gentity_s *param_2,vec3_t *param_3,tacpoint_t *param_4,
-          vec3_t *param_5,int param_6,float param_7)
+          (TacticalGraphData *pTacData,gentity_s *pVolume,vec3_t *pos,tacpoint_t *pTargetPoint,
+          vec3_t *pIgnoreVecs,int numIgnoreVecs,float ignoreRadius)
 
 {
   float fVar1;
   float fVar2;
   float fVar3;
   tacpoint_t *ptVar4;
-  TacticalGraph *pTVar5;
+  TacticalGraph *pGraph;
   undefined1 auStackY_d8 [32];
   float local_98;
   float local_94 [3];
@@ -2169,43 +2172,43 @@ TacGraphSearch_FindClosestPointWithVisWithinVolume
   local_94[2] = -NAN;
   local_30 = __security_cookie ^ (ulonglong)auStackY_d8;
   Sys_ProfBeginNamedEvent(0xff808080,"Tac_FindClosestPointWithVisWithinVolume");
-  if (param_1 == (TacticalGraphData *)0x0) {
+  if (pTacData == (TacticalGraphData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\tactical_graph_search.cpp",
                        0x43d,ASSERT_TYPE_ASSERT,"( pTacData )","%s");
   }
-  if (param_4 == (tacpoint_t *)0x0) {
+  if (pTargetPoint == (tacpoint_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\tactical_graph_search.cpp",
                        0x43e,ASSERT_TYPE_ASSERT,"( pTargetPoint )","%s");
   }
-  if ((uint)param_1->m_NumTacGraphs <= (uint)param_4->m_GraphIdx) {
+  if ((uint)pTacData->m_NumTacGraphs <= (uint)pTargetPoint->m_GraphIdx) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\tactical_graph_search.cpp",
                        0x441,ASSERT_TYPE_ASSERT,
                        "(unsigned)( graphIdx ) < (unsigned)( pTacData->m_NumTacGraphs )",
                        "graphIdx doesn\'t index pTacData->m_NumTacGraphs\n\t%i not in [0, %i)");
   }
-  pTVar5 = param_1->m_TacGraphs + param_4->m_GraphIdx;
-  local_88.m_pPoints = pTVar5->m_Points;
-  local_88.m_SearchOrigin.v[0] = (param_2->r).currentOrigin.v[0];
-  local_88.m_SearchOrigin.v[1] = (param_2->r).currentOrigin.v[1];
-  local_88.m_SearchOrigin.v[2] = (param_2->r).currentOrigin.v[2];
+  pGraph = pTacData->m_TacGraphs + pTargetPoint->m_GraphIdx;
+  local_88.m_pPoints = pGraph->m_Points;
+  local_88.m_SearchOrigin.v[0] = (pVolume->r).currentOrigin.v[0];
+  local_88.m_SearchOrigin.v[1] = (pVolume->r).currentOrigin.v[1];
+  local_88.m_SearchOrigin.v[2] = (pVolume->r).currentOrigin.v[2];
   local_88._padding_ = (longlong)&TacGraphSearchFilter_VisWithinVolume::_vftable_;
-  local_50 = param_5;
-  local_48 = param_6;
-  local_44 = param_7;
-  local_68 = pTVar5;
-  local_60 = param_4;
-  local_58 = TacGraph_GetPointIndex(param_4);
-  local_54 = G_PhysicsObject_GetInstance(PHYSICS_WORLD_ID_FIRST,param_2);
-  fVar1 = ABS((param_2->r).box.midPoint.v[0]) + (param_2->r).box.halfSize.v[0];
-  fVar2 = ABS((param_2->r).box.midPoint.v[1]) + (param_2->r).box.halfSize.v[1];
-  fVar3 = ABS((param_2->r).box.midPoint.v[2]) + (param_2->r).box.halfSize.v[2];
+  local_50 = pIgnoreVecs;
+  local_48 = numIgnoreVecs;
+  local_44 = ignoreRadius;
+  local_68 = pGraph;
+  local_60 = pTargetPoint;
+  local_58 = TacGraph_GetPointIndex(pTargetPoint);
+  local_54 = G_PhysicsObject_GetInstance(PHYSICS_WORLD_ID_FIRST,pVolume);
+  fVar1 = ABS((pVolume->r).box.midPoint.v[0]) + (pVolume->r).box.halfSize.v[0];
+  fVar2 = ABS((pVolume->r).box.midPoint.v[1]) + (pVolume->r).box.halfSize.v[1];
+  fVar3 = ABS((pVolume->r).box.midPoint.v[2]) + (pVolume->r).box.halfSize.v[2];
   local_98 = fVar2 * fVar2 + fVar1 * fVar1 + fVar3 * fVar3;
   local_94[0] = local_98;
   ptVar4 = TacGraphSearch_FindClosestPoint_r
-                     (pTVar5,&pTVar5->m_SearchRoot,param_3,&local_88,(tacpoint_t *)0x0,local_94,
+                     (pGraph,&pGraph->m_SearchRoot,pos,&local_88,(tacpoint_t *)0x0,local_94,
                       &local_98);
   local_88._padding_ = (longlong)&TacGraphSearchFilter::_vftable_;
   Sys_ProfEndNamedEvent();
@@ -2221,12 +2224,12 @@ TacGraphSearch_FindClosestPointWithVisWithinVolume
 
 tacpoint_t * __cdecl
 TacGraphSearch_FindClosestPointWithVisWithinRadius
-          (TacticalGraphData *param_1,vec3_t *param_2,float param_3,vec3_t *param_4,
-          tacpoint_t *param_5,vec3_t *param_6,int param_7,float param_8)
+          (TacticalGraphData *pTacData,vec3_t *origin,float radius,vec3_t *pos,
+          tacpoint_t *pTargetPoint,vec3_t *pIgnoreVecs,int numIgnoreVecs,float ignoreRadius)
 
 {
   tacpoint_t *ptVar1;
-  TacticalGraph *pTVar2;
+  TacticalGraph *pGraph;
   undefined1 auStackY_118 [32];
   float local_b8;
   float local_b4 [3];
@@ -2236,26 +2239,27 @@ TacGraphSearch_FindClosestPointWithVisWithinRadius
   local_b4[1] = -NAN;
   local_b4[2] = -NAN;
   local_48 = __security_cookie ^ (ulonglong)auStackY_118;
-  if ((uint)param_1->m_NumTacGraphs <= (uint)param_5->m_GraphIdx) {
+  if ((uint)pTacData->m_NumTacGraphs <= (uint)pTargetPoint->m_GraphIdx) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\tactical_graph_search.cpp",
                        0x44e,ASSERT_TYPE_ASSERT,
                        "(unsigned)( graphIdx ) < (unsigned)( pTacData->m_NumTacGraphs )",
                        "graphIdx doesn\'t index pTacData->m_NumTacGraphs\n\t%i not in [0, %i)");
   }
-  pTVar2 = param_1->m_TacGraphs + param_5->m_GraphIdx;
+  pGraph = pTacData->m_TacGraphs + pTargetPoint->m_GraphIdx;
   TacGraphSearchFilter_Vis::TacGraphSearchFilter_Vis
-            (&local_a8,pTVar2,param_2,param_5,0.0,0.0,param_6,param_7,param_8,false,TEAM_AXIS);
+            (&local_a8,pGraph,origin,pTargetPoint,0.0,0.0,pIgnoreVecs,numIgnoreVecs,ignoreRadius,
+             false,TEAM_AXIS);
   local_a8._padding_ = (longlong)&TacGraphSearchFilter_Vis::_vftable_;
-  local_b8 = param_3 * param_3;
+  local_b8 = radius * radius;
   local_b4[0] = local_b8;
-  if (pTVar2 == (TacticalGraph *)0x0) {
+  if (pGraph == (TacticalGraph *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\tactical_graph_search.cpp",
                        0x407,ASSERT_TYPE_ASSERT,"(pGraph)","%s");
   }
   ptVar1 = TacGraphSearch_FindClosestPoint_r
-                     (pTVar2,&pTVar2->m_SearchRoot,param_4,(TacGraphSearchFilter *)&local_a8,
+                     (pGraph,&pGraph->m_SearchRoot,pos,(TacGraphSearchFilter *)&local_a8,
                       (tacpoint_t *)0x0,local_b4,&local_b8);
   return ptVar1;
 }
@@ -2269,12 +2273,13 @@ TacGraphSearch_FindClosestPointWithVisWithinRadius
 
 tacpoint_t * __cdecl
 TacGraphSearch_FindClosestPointWithVisWithinRadius
-          (TacticalGraphData *param_1,vec3_t *param_2,float param_3,float param_4,float param_5,
-          vec3_t *param_6,tacpoint_t *param_7,vec3_t *param_8,int param_9,float param_10)
+          (TacticalGraphData *pTacData,vec3_t *origin,float minRadius,float maxRadius,
+          float minRadiusZ,vec3_t *pos,tacpoint_t *pTargetPoint,vec3_t *pIgnoreVecs,
+          int numIgnoreVecs,float ignoreRadius)
 
 {
   tacpoint_t *ptVar1;
-  TacticalGraph *pTVar2;
+  TacticalGraph *pGraph;
   undefined1 auStackY_118 [32];
   float local_b8;
   float local_b4 [3];
@@ -2284,27 +2289,27 @@ TacGraphSearch_FindClosestPointWithVisWithinRadius
   local_b4[1] = -NAN;
   local_b4[2] = -NAN;
   local_48 = __security_cookie ^ (ulonglong)auStackY_118;
-  if ((uint)param_1->m_NumTacGraphs <= (uint)param_7->m_GraphIdx) {
+  if ((uint)pTacData->m_NumTacGraphs <= (uint)pTargetPoint->m_GraphIdx) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\tactical_graph_search.cpp",
                        0x45d,ASSERT_TYPE_ASSERT,
                        "(unsigned)( graphIdx ) < (unsigned)( pTacData->m_NumTacGraphs )",
                        "graphIdx doesn\'t index pTacData->m_NumTacGraphs\n\t%i not in [0, %i)");
   }
-  pTVar2 = param_1->m_TacGraphs + param_7->m_GraphIdx;
+  pGraph = pTacData->m_TacGraphs + pTargetPoint->m_GraphIdx;
   TacGraphSearchFilter_Vis::TacGraphSearchFilter_Vis
-            (&local_a8,pTVar2,param_2,param_7,param_3,param_5,param_8,param_9,param_10,false,
-             TEAM_AXIS);
+            (&local_a8,pGraph,origin,pTargetPoint,minRadius,minRadiusZ,pIgnoreVecs,numIgnoreVecs,
+             ignoreRadius,false,TEAM_AXIS);
   local_a8._padding_ = (longlong)&TacGraphSearchFilter_Vis::_vftable_;
-  local_b8 = param_4 * param_4;
+  local_b8 = maxRadius * maxRadius;
   local_b4[0] = local_b8;
-  if (pTVar2 == (TacticalGraph *)0x0) {
+  if (pGraph == (TacticalGraph *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\tactical_graph_search.cpp",
                        0x407,ASSERT_TYPE_ASSERT,"(pGraph)","%s");
   }
   ptVar1 = TacGraphSearch_FindClosestPoint_r
-                     (pTVar2,&pTVar2->m_SearchRoot,param_6,(TacGraphSearchFilter *)&local_a8,
+                     (pGraph,&pGraph->m_SearchRoot,pos,(TacGraphSearchFilter *)&local_a8,
                       (tacpoint_t *)0x0,local_b4,&local_b8);
   return ptVar1;
 }
@@ -2318,21 +2323,22 @@ TacGraphSearch_FindClosestPointWithVisWithinRadius
 
 tacpoint_t * __cdecl
 TacGraphSearch_FindClosestPointWithVisWithinRadiusWithNavLos
-          (TacticalGraphData *param_1,vec3_t *param_2,float param_3,float param_4,vec3_t *param_5,
-          tacpoint_t *param_6,vec3_t *param_7,AreaHandle *param_8,bool param_9,team_t param_10)
+          (TacticalGraphData *pTacData,vec3_t *origin,float minRadius,float maxRadius,vec3_t *pos,
+          tacpoint_t *pTargetPoint,vec3_t *losPos,AreaHandle *hArea,bool bCheckNodeClaim,
+          team_t nodeClaimTeam)
 
 {
-  tacpoint_t *ptVar1;
+  tacpoint_t *pPoint;
+  float fVar1;
   float fVar2;
-  float fVar3;
-  bool bVar4;
-  ushort uVar5;
-  int iVar6;
-  AreaHandle *pAVar7;
+  bool bVar3;
+  ushort uVar4;
+  int iVar5;
+  AreaHandle *rhs;
+  tacpoint_t *ptVar6;
+  tacpoint_t *ptVar7;
+  TacticalGraph *pGraph;
   tacpoint_t *ptVar8;
-  tacpoint_t *ptVar9;
-  TacticalGraph *pTVar10;
-  tacpoint_t *ptVar11;
   undefined1 auStackY_2b8 [32];
   undefined **local_248;
   longlong local_240;
@@ -2346,60 +2352,61 @@ TacGraphSearch_FindClosestPointWithVisWithinRadiusWithNavLos
   
   local_50 = __security_cookie ^ (ulonglong)auStackY_2b8;
   Sys_ProfBeginNamedEvent(0xff808080,"Tac_FindClosestPoint_VisRadiusLOS");
-  if (param_1 == (TacticalGraphData *)0x0) {
+  if (pTacData == (TacticalGraphData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\tactical_graph_search.cpp",
                        0x46d,ASSERT_TYPE_ASSERT,"( pTacData )","%s");
   }
-  if (param_6 == (tacpoint_t *)0x0) {
+  if (pTargetPoint == (tacpoint_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\tactical_graph_search.cpp",
                        0x46e,ASSERT_TYPE_ASSERT,"( pTargetPoint )","%s");
   }
-  if ((uint)param_1->m_NumTacGraphs <= (uint)param_6->m_GraphIdx) {
+  if ((uint)pTacData->m_NumTacGraphs <= (uint)pTargetPoint->m_GraphIdx) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\tactical_graph_search.cpp",
                        0x471,ASSERT_TYPE_ASSERT,
                        "(unsigned)( graphIdx ) < (unsigned)( pTacData->m_NumTacGraphs )",
                        "graphIdx doesn\'t index pTacData->m_NumTacGraphs\n\t%i not in [0, %i)");
   }
-  pTVar10 = param_1->m_TacGraphs + param_6->m_GraphIdx;
-  ptVar11 = (tacpoint_t *)0x0;
+  pGraph = pTacData->m_TacGraphs + pTargetPoint->m_GraphIdx;
+  ptVar8 = (tacpoint_t *)0x0;
   TacGraphSearchFilter_Vis::TacGraphSearchFilter_Vis
-            (&local_1b8,pTVar10,param_2,param_6,param_3,80.0,(vec3_t *)0x0,0,0.0,param_9,param_10);
-  iVar6 = TacGraphSearch_FindPointsInRadius_Sorted
-                    (pTVar10,param_5,param_4,(TacGraphSearchFilter *)&local_1b8,local_158,0x20);
+            (&local_1b8,pGraph,origin,pTargetPoint,minRadius,80.0,(vec3_t *)0x0,0,0.0,
+             bCheckNodeClaim,nodeClaimTeam);
+  iVar5 = TacGraphSearch_FindPointsInRadius_Sorted
+                    (pGraph,pos,maxRadius,(TacGraphSearchFilter *)&local_1b8,local_158,0x20);
   TacGraphSearchFilter_StaticNavLOS::TacGraphSearchFilter_StaticNavLOS
-            ((TacGraphSearchFilter_StaticNavLOS *)&local_248,pTVar10->m_Points,param_2,param_7,
-             param_8,param_4);
-  ptVar8 = ptVar11;
-  ptVar9 = ptVar11;
-  if (0 < iVar6) {
+            ((TacGraphSearchFilter_StaticNavLOS *)&local_248,pGraph->m_Points,origin,losPos,hArea,
+             maxRadius);
+  ptVar6 = ptVar8;
+  ptVar7 = ptVar8;
+  if (0 < iVar5) {
     do {
-      uVar5 = TacGraph_GetPointIndex(local_158[(longlong)ptVar8]);
-      ptVar1 = (tacpoint_t *)(local_240 + (ulonglong)uVar5 * 0x28);
-      fVar2 = local_228.v[0] - (ptVar1->m_Pos).v[0];
-      fVar3 = local_228.v[1] - (ptVar1->m_Pos).v[1];
-      if (fVar3 * fVar3 + fVar2 * fVar2 <= local_1bc) {
-        pAVar7 = TacGraph_GetAreaForPoint(ptVar1);
-        bVar4 = bfx::AreaHandle::operator==(&local_21c,pAVar7);
-        if ((bVar4) ||
-           (bVar4 = Nav_IsStraightLineReachable
-                              (&local_228,&local_21c,(vec3_t *)(local_240 + (ulonglong)uVar5 * 0x28)
-                               ,pAVar7,&local_20c), bVar4)) {
-          ptVar11 = local_158[(int)ptVar9];
+      uVar4 = TacGraph_GetPointIndex(local_158[(longlong)ptVar6]);
+      pPoint = (tacpoint_t *)(local_240 + (ulonglong)uVar4 * 0x28);
+      fVar1 = local_228.v[0] - (pPoint->m_Pos).v[0];
+      fVar2 = local_228.v[1] - (pPoint->m_Pos).v[1];
+      if (fVar2 * fVar2 + fVar1 * fVar1 <= local_1bc) {
+        rhs = TacGraph_GetAreaForPoint(pPoint);
+        bVar3 = bfx::AreaHandle::operator==(&local_21c,rhs);
+        if ((bVar3) ||
+           (bVar3 = Nav_IsStraightLineReachable
+                              (&local_228,&local_21c,(vec3_t *)(local_240 + (ulonglong)uVar4 * 0x28)
+                               ,rhs,&local_20c), bVar3)) {
+          ptVar8 = local_158[(int)ptVar7];
           break;
         }
       }
-      ptVar9 = (tacpoint_t *)(ulonglong)((int)ptVar9 + 1);
-      ptVar8 = (tacpoint_t *)((longlong)&ptVar8->m_Pos + 1);
-    } while ((longlong)ptVar8 < (longlong)iVar6);
+      ptVar7 = (tacpoint_t *)(ulonglong)((int)ptVar7 + 1);
+      ptVar6 = (tacpoint_t *)((longlong)&ptVar6->m_Pos + 1);
+    } while ((longlong)ptVar6 < (longlong)iVar5);
   }
   bfx::AreaHandle::~AreaHandle(&local_21c);
   local_248 = &TacGraphSearchFilter::_vftable_;
   local_1b8._padding_ = (longlong)&TacGraphSearchFilter::_vftable_;
   Sys_ProfEndNamedEvent();
-  return ptVar11;
+  return ptVar8;
 }
 
 
@@ -2425,15 +2432,15 @@ TacGraphSearch_FindClosestPointWithVisWithinRadiusWithNavLos
 
 tacpoint_t * __cdecl
 TacGraphSearch_FindClosestPointWithoutVisWithinVolume
-          (TacticalGraphData *param_1,gentity_s *param_2,vec3_t *param_3,tacpoint_t *param_4,
-          vec3_t *param_5,int param_6,float param_7)
+          (TacticalGraphData *pTacData,gentity_s *pVolume,vec3_t *pos,tacpoint_t *pTargetPoint,
+          vec3_t *pIgnoreVecs,int numIgnoreVecs,float ignoreRadius)
 
 {
   float fVar1;
   float fVar2;
   float fVar3;
   tacpoint_t *ptVar4;
-  TacticalGraph *pTVar5;
+  TacticalGraph *pGraph;
   undefined1 auStackY_d8 [32];
   float local_98;
   float local_94 [3];
@@ -2450,43 +2457,43 @@ TacGraphSearch_FindClosestPointWithoutVisWithinVolume
   local_94[1] = -NAN;
   local_94[2] = -NAN;
   local_38 = __security_cookie ^ (ulonglong)auStackY_d8;
-  if (param_1 == (TacticalGraphData *)0x0) {
+  if (pTacData == (TacticalGraphData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\tactical_graph_search.cpp",
                        0x489,ASSERT_TYPE_ASSERT,"( pTacData )","%s");
   }
-  if (param_4 == (tacpoint_t *)0x0) {
+  if (pTargetPoint == (tacpoint_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\tactical_graph_search.cpp",
                        0x48a,ASSERT_TYPE_ASSERT,"( pTargetPoint )","%s");
   }
-  if ((uint)param_1->m_NumTacGraphs <= (uint)param_4->m_GraphIdx) {
+  if ((uint)pTacData->m_NumTacGraphs <= (uint)pTargetPoint->m_GraphIdx) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\tactical_graph_search.cpp",
                        0x48d,ASSERT_TYPE_ASSERT,
                        "(unsigned)( graphIdx ) < (unsigned)( pTacData->m_NumTacGraphs )",
                        "graphIdx doesn\'t index pTacData->m_NumTacGraphs\n\t%i not in [0, %i)");
   }
-  pTVar5 = param_1->m_TacGraphs + param_4->m_GraphIdx;
-  local_88.m_pPoints = pTVar5->m_Points;
-  local_88.m_SearchOrigin.v[0] = (param_2->r).currentOrigin.v[0];
-  local_88.m_SearchOrigin.v[1] = (param_2->r).currentOrigin.v[1];
-  local_88.m_SearchOrigin.v[2] = (param_2->r).currentOrigin.v[2];
+  pGraph = pTacData->m_TacGraphs + pTargetPoint->m_GraphIdx;
+  local_88.m_pPoints = pGraph->m_Points;
+  local_88.m_SearchOrigin.v[0] = (pVolume->r).currentOrigin.v[0];
+  local_88.m_SearchOrigin.v[1] = (pVolume->r).currentOrigin.v[1];
+  local_88.m_SearchOrigin.v[2] = (pVolume->r).currentOrigin.v[2];
   local_88._padding_ = (longlong)&TacGraphSearchFilter_NoVisWithinVolume::_vftable_;
-  local_50 = param_5;
-  local_48 = param_6;
-  local_44 = param_7;
-  local_68 = pTVar5;
-  local_60 = param_4;
-  local_58 = TacGraph_GetPointIndex(param_4);
-  local_54 = G_PhysicsObject_GetInstance(PHYSICS_WORLD_ID_FIRST,param_2);
-  fVar1 = ABS((param_2->r).box.midPoint.v[0]) + (param_2->r).box.halfSize.v[0];
-  fVar2 = ABS((param_2->r).box.midPoint.v[1]) + (param_2->r).box.halfSize.v[1];
-  fVar3 = ABS((param_2->r).box.midPoint.v[2]) + (param_2->r).box.halfSize.v[2];
+  local_50 = pIgnoreVecs;
+  local_48 = numIgnoreVecs;
+  local_44 = ignoreRadius;
+  local_68 = pGraph;
+  local_60 = pTargetPoint;
+  local_58 = TacGraph_GetPointIndex(pTargetPoint);
+  local_54 = G_PhysicsObject_GetInstance(PHYSICS_WORLD_ID_FIRST,pVolume);
+  fVar1 = ABS((pVolume->r).box.midPoint.v[0]) + (pVolume->r).box.halfSize.v[0];
+  fVar2 = ABS((pVolume->r).box.midPoint.v[1]) + (pVolume->r).box.halfSize.v[1];
+  fVar3 = ABS((pVolume->r).box.midPoint.v[2]) + (pVolume->r).box.halfSize.v[2];
   local_98 = fVar2 * fVar2 + fVar1 * fVar1 + fVar3 * fVar3;
   local_94[0] = local_98;
   ptVar4 = TacGraphSearch_FindClosestPoint_r
-                     (pTVar5,&pTVar5->m_SearchRoot,param_3,&local_88,(tacpoint_t *)0x0,local_94,
+                     (pGraph,&pGraph->m_SearchRoot,pos,&local_88,(tacpoint_t *)0x0,local_94,
                       &local_98);
   return ptVar4;
 }
@@ -2499,8 +2506,9 @@ TacGraphSearch_FindClosestPointWithoutVisWithinVolume
 
 tacpoint_t * __cdecl
 TacGraphSearch_FindClosestPointWithoutVisWithinRadius
-          (TacticalGraphData *param_1,vec3_t *param_2,float param_3,float param_4,vec3_t *param_5,
-          float param_6,tacpoint_t *param_7,vec3_t *param_8,int param_9,float param_10)
+          (TacticalGraphData *pTacData,vec3_t *origin,float minRadius,float maxRadius,vec3_t *pos,
+          float minDistFromPos,tacpoint_t *pTargetPoint,vec3_t *pIgnoreVecs,int numIgnoreVecs,
+          float ignoreRadius)
 
 {
   float fVar1;
@@ -2508,10 +2516,10 @@ TacGraphSearch_FindClosestPointWithoutVisWithinRadius
   float fVar3;
   int iVar4;
   longlong lVar5;
-  TacticalGraph *pTVar6;
-  tacpoint_t *ptVar7;
+  TacticalGraph *pGraph;
+  tacpoint_t *ptVar6;
+  float fVar7;
   float fVar8;
-  float fVar9;
   undefined1 auStackY_328 [32];
   TacGraphSearchFilter local_2d8;
   TacticalGraph *local_2b8;
@@ -2527,50 +2535,49 @@ TacGraphSearch_FindClosestPointWithoutVisWithinRadius
   
   local_80 = __security_cookie ^ (ulonglong)auStackY_328;
   Sys_ProfBeginNamedEvent(0xff808080,"Tac_FindClosestPointNoVisWithRadius");
-  if ((uint)param_1->m_NumTacGraphs <= (uint)param_7->m_GraphIdx) {
+  if ((uint)pTacData->m_NumTacGraphs <= (uint)pTargetPoint->m_GraphIdx) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\tactical_graph_search.cpp",
                        0x49c,ASSERT_TYPE_ASSERT,
                        "(unsigned)( graphIdx ) < (unsigned)( pTacData->m_NumTacGraphs )",
                        "graphIdx doesn\'t index pTacData->m_NumTacGraphs\n\t%i not in [0, %i)");
   }
-  pTVar6 = param_1->m_TacGraphs + param_7->m_GraphIdx;
-  fVar9 = param_4 * param_4;
-  fVar8 = param_6 * param_6;
-  local_2d8.m_pPoints = pTVar6->m_Points;
-  local_2d8.m_SearchOrigin.v[0] = param_2->v[0];
-  local_2d8.m_SearchOrigin.v[1] = param_2->v[1];
-  local_2d8.m_SearchOrigin.v[2] = param_2->v[2];
+  pGraph = pTacData->m_TacGraphs + pTargetPoint->m_GraphIdx;
+  fVar8 = maxRadius * maxRadius;
+  fVar7 = minDistFromPos * minDistFromPos;
+  local_2d8.m_pPoints = pGraph->m_Points;
+  local_2d8.m_SearchOrigin.v[0] = origin->v[0];
+  local_2d8.m_SearchOrigin.v[1] = origin->v[1];
+  local_2d8.m_SearchOrigin.v[2] = origin->v[2];
   local_2d8._padding_ = (longlong)&TacGraphSearchFilter_NoVis::_vftable_;
-  local_2b0 = param_7;
-  local_2a4 = param_3 * param_3;
+  local_2b0 = pTargetPoint;
+  local_2a4 = minRadius * minRadius;
   local_2a0 = 0x45c80000;
-  local_298 = param_8;
-  local_290 = param_9;
-  local_28c = param_10;
-  local_2b8 = pTVar6;
-  local_2a8 = TacGraph_GetPointIndex(param_7);
-  iVar4 = TacGraphSearch_FindPointsInRadius_Sorted
-                    (pTVar6,param_5,1048576.0,&local_2d8,local_288,0x40);
+  local_298 = pIgnoreVecs;
+  local_290 = numIgnoreVecs;
+  local_28c = ignoreRadius;
+  local_2b8 = pGraph;
+  local_2a8 = TacGraph_GetPointIndex(pTargetPoint);
+  iVar4 = TacGraphSearch_FindPointsInRadius_Sorted(pGraph,pos,1048576.0,&local_2d8,local_288,0x40);
   if (0 < iVar4) {
     lVar5 = 0;
     do {
-      ptVar7 = local_288[lVar5];
-      fVar1 = param_5->v[0] - (ptVar7->m_Pos).v[0];
-      fVar2 = param_5->v[1] - (ptVar7->m_Pos).v[1];
-      fVar3 = param_5->v[2] - (ptVar7->m_Pos).v[2];
-      if ((fVar8 < fVar2 * fVar2 + fVar1 * fVar1 + fVar3 * fVar3) &&
-         (fVar1 = param_2->v[0] - (ptVar7->m_Pos).v[0], fVar2 = param_2->v[1] - (ptVar7->m_Pos).v[1]
-         , fVar3 = param_2->v[2] - (ptVar7->m_Pos).v[2],
-         fVar2 * fVar2 + fVar1 * fVar1 + fVar3 * fVar3 < fVar9)) goto LAB_140a1adbd;
+      ptVar6 = local_288[lVar5];
+      fVar1 = pos->v[0] - (ptVar6->m_Pos).v[0];
+      fVar2 = pos->v[1] - (ptVar6->m_Pos).v[1];
+      fVar3 = pos->v[2] - (ptVar6->m_Pos).v[2];
+      if ((fVar7 < fVar2 * fVar2 + fVar1 * fVar1 + fVar3 * fVar3) &&
+         (fVar1 = origin->v[0] - (ptVar6->m_Pos).v[0], fVar2 = origin->v[1] - (ptVar6->m_Pos).v[1],
+         fVar3 = origin->v[2] - (ptVar6->m_Pos).v[2],
+         fVar2 * fVar2 + fVar1 * fVar1 + fVar3 * fVar3 < fVar8)) goto LAB_140a1adbd;
       lVar5 = lVar5 + 1;
     } while (lVar5 < iVar4);
   }
-  ptVar7 = (tacpoint_t *)0x0;
+  ptVar6 = (tacpoint_t *)0x0;
 LAB_140a1adbd:
   local_2d8._padding_ = (longlong)&TacGraphSearchFilter::_vftable_;
   Sys_ProfEndNamedEvent();
-  return ptVar7;
+  return ptVar6;
 }
 
 
@@ -2595,73 +2602,73 @@ LAB_140a1adbd:
 
 tacpoint_t * __cdecl
 TacGraphSearch_FindClosestPointWithoutVisNearConeWithinVolume
-          (TacticalGraphData *param_1,gentity_s *param_2,vec3_t *param_3,tacpoint_t *param_4,
-          vec3_t *param_5,float param_6)
+          (TacticalGraphData *pTacData,gentity_s *pVolume,vec3_t *pos,tacpoint_t *pTargetPoint,
+          vec3_t *dir,float weight)
 
 {
-  vec3_t *pvVar1;
-  tacpoint_t *ptVar2;
-  undefined1 auVar3 [16];
+  vec3_t *pos_00;
+  tacpoint_t *ptVar1;
+  undefined1 auVar2 [16];
+  float fVar3;
   float fVar4;
   float fVar5;
-  float fVar6;
-  bool bVar7;
-  ushort uVar8;
-  uint uVar9;
+  bool bVar6;
+  ushort pt1;
+  uint volumePhysInstId;
   HavokPhysics_CollisionQueryResult *this;
-  ushort uVar10;
-  TacticalGraph *pTVar11;
-  vec3_t *pvVar12;
-  float fVar13;
+  ushort pt2;
+  TacticalGraph *pGraph;
+  vec3_t *pvVar7;
+  float fVar8;
+  float fVar9;
+  float fVar10;
+  float fVar11;
+  undefined1 auVar12 [64];
+  undefined1 auVar13 [64];
   float fVar14;
-  float fVar15;
-  float fVar16;
-  undefined1 auVar17 [64];
-  undefined1 auVar18 [64];
-  float fVar19;
   
-  uVar8 = TacGraph_GetPointIndex(param_4);
-  if ((uint)param_4->m_GraphIdx < (uint)param_1->m_NumTacGraphs) {
-    fVar15 = 1048576.0;
-    pvVar12 = (vec3_t *)0x0;
-    pTVar11 = param_1->m_TacGraphs + param_4->m_GraphIdx;
-    uVar9 = G_PhysicsObject_GetInstance(PHYSICS_WORLD_ID_FIRST,param_2);
+  pt1 = TacGraph_GetPointIndex(pTargetPoint);
+  if ((uint)pTargetPoint->m_GraphIdx < (uint)pTacData->m_NumTacGraphs) {
+    fVar10 = 1048576.0;
+    pvVar7 = (vec3_t *)0x0;
+    pGraph = pTacData->m_TacGraphs + pTargetPoint->m_GraphIdx;
+    volumePhysInstId = G_PhysicsObject_GetInstance(PHYSICS_WORLD_ID_FIRST,pVolume);
     this = Physics_AllocateCollisionQueryResult
                      (PHYSICS_WORLD_ID_FIRST,PHYSICS_COLLISIONQUERY_COLLECTION_TYPE_ANY);
-    uVar10 = 0;
-    if (pTVar11->m_NumPoints != 0) {
-      auVar17 = ZEXT464(0x3f800000);
-      auVar18 = ZEXT464(0x80000000);
-      fVar19 = 0.5;
+    pt2 = 0;
+    if (pGraph->m_NumPoints != 0) {
+      auVar12 = ZEXT464(0x3f800000);
+      auVar13 = ZEXT464(0x80000000);
+      fVar14 = 0.5;
       do {
-        if ((uVar10 != uVar8) && (bVar7 = TacVisGraph_HasVis(pTVar11,uVar8,uVar10), !bVar7)) {
-          ptVar2 = pTVar11->m_Points;
-          pvVar1 = &ptVar2[uVar10].m_Pos;
-          fVar4 = ptVar2[uVar10].m_Pos.v[0] - param_3->v[0];
-          fVar5 = ptVar2[uVar10].m_Pos.v[1] - param_3->v[1];
-          fVar6 = pvVar1->v[2] - param_3->v[2];
-          fVar14 = SQRT(fVar5 * fVar5 + fVar4 * fVar4 + fVar6 * fVar6);
-          auVar3 = vcmpss_avx(ZEXT416((uint)fVar14),auVar18._0_16_,2);
-          auVar3 = vblendvps_avx(ZEXT416((uint)fVar14),auVar17._0_16_,auVar3);
-          fVar16 = auVar17._0_4_;
-          fVar13 = fVar16 / auVar3._0_4_;
-          fVar4 = (fVar13 * fVar5 * param_5->v[1] + fVar13 * fVar4 * param_5->v[0] +
-                   fVar13 * fVar6 * param_5->v[2] + fVar16) * fVar19;
-          fVar14 = (fVar4 * param_6 + (fVar16 - fVar4)) * fVar14;
-          if (fVar14 < fVar15) {
+        if ((pt2 != pt1) && (bVar6 = TacVisGraph_HasVis(pGraph,pt1,pt2), !bVar6)) {
+          ptVar1 = pGraph->m_Points;
+          pos_00 = &ptVar1[pt2].m_Pos;
+          fVar3 = ptVar1[pt2].m_Pos.v[0] - pos->v[0];
+          fVar4 = ptVar1[pt2].m_Pos.v[1] - pos->v[1];
+          fVar5 = pos_00->v[2] - pos->v[2];
+          fVar9 = SQRT(fVar4 * fVar4 + fVar3 * fVar3 + fVar5 * fVar5);
+          auVar2 = vcmpss_avx(ZEXT416((uint)fVar9),auVar13._0_16_,2);
+          auVar2 = vblendvps_avx(ZEXT416((uint)fVar9),auVar12._0_16_,auVar2);
+          fVar11 = auVar12._0_4_;
+          fVar8 = fVar11 / auVar2._0_4_;
+          fVar3 = (fVar8 * fVar4 * dir->v[1] + fVar8 * fVar3 * dir->v[0] + fVar8 * fVar5 * dir->v[2]
+                  + fVar11) * fVar14;
+          fVar9 = (fVar3 * weight + (fVar11 - fVar3)) * fVar9;
+          if (fVar9 < fVar10) {
             HavokPhysics_CollisionQueryResult::Reset(this,false);
-            bVar7 = IsPointInRegion(pvVar1,uVar9,this);
-            if (bVar7) {
-              pvVar12 = pvVar1;
-              fVar15 = fVar14;
+            bVar6 = IsPointInRegion(pos_00,volumePhysInstId,this);
+            if (bVar6) {
+              pvVar7 = pos_00;
+              fVar10 = fVar9;
             }
           }
         }
-        uVar10 = uVar10 + 1;
-      } while (uVar10 < pTVar11->m_NumPoints);
+        pt2 = pt2 + 1;
+      } while (pt2 < pGraph->m_NumPoints);
     }
     Physics_FreeCollisionQueryResult(this);
-    return (tacpoint_t *)pvVar12;
+    return (tacpoint_t *)pvVar7;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\tactical_graph_search.cpp",
@@ -2678,12 +2685,12 @@ TacGraphSearch_FindClosestPointWithoutVisNearConeWithinVolume
 
 tacpoint_t * __cdecl
 TacGraphSearch_FindClosestPointWithoutVisWithinConeWithinRadius
-          (TacticalGraphData *param_1,vec3_t *param_2,float param_3,float param_4,vec3_t *param_5,
-          tacpoint_t *param_6,vec3_t *param_7,float param_8,bool param_9)
+          (TacticalGraphData *pTacData,vec3_t *origin,float minRadius,float maxRadius,vec3_t *pos,
+          tacpoint_t *pTargetPoint,vec3_t *dir,float dot,bool b3D)
 
 {
   tacpoint_t *ptVar1;
-  TacticalGraph *pTVar2;
+  TacticalGraph *pGraph;
   undefined1 auStackY_118 [32];
   float local_d8;
   float local_d4 [3];
@@ -2706,47 +2713,47 @@ TacGraphSearch_FindClosestPointWithoutVisWithinConeWithinRadius
   local_d4[1] = -NAN;
   local_d4[2] = -NAN;
   local_58 = __security_cookie ^ (ulonglong)auStackY_118;
-  if (param_1 == (TacticalGraphData *)0x0) {
+  if (pTacData == (TacticalGraphData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\tactical_graph_search.cpp",
                        0x4ea,ASSERT_TYPE_ASSERT,"( pTacData )","%s");
   }
-  if (param_6 == (tacpoint_t *)0x0) {
+  if (pTargetPoint == (tacpoint_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\tactical_graph_search.cpp",
                        0x4eb,ASSERT_TYPE_ASSERT,"( pTargetPoint )","%s");
   }
-  if ((uint)param_1->m_NumTacGraphs <= (uint)param_6->m_GraphIdx) {
+  if ((uint)pTacData->m_NumTacGraphs <= (uint)pTargetPoint->m_GraphIdx) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\tactical_graph_search.cpp",
                        0x4ee,ASSERT_TYPE_ASSERT,
                        "(unsigned)( graphIdx ) < (unsigned)( pTacData->m_NumTacGraphs )",
                        "graphIdx doesn\'t index pTacData->m_NumTacGraphs\n\t%i not in [0, %i)");
   }
-  pTVar2 = param_1->m_TacGraphs + param_6->m_GraphIdx;
-  local_c8.m_pPoints = pTVar2->m_Points;
-  local_c8.m_SearchOrigin.v[0] = param_2->v[0];
-  local_c8.m_SearchOrigin.v[1] = param_2->v[1];
-  local_c8.m_SearchOrigin.v[2] = param_2->v[2];
+  pGraph = pTacData->m_TacGraphs + pTargetPoint->m_GraphIdx;
+  local_c8.m_pPoints = pGraph->m_Points;
+  local_c8.m_SearchOrigin.v[0] = origin->v[0];
+  local_c8.m_SearchOrigin.v[1] = origin->v[1];
+  local_c8.m_SearchOrigin.v[2] = origin->v[2];
   local_c8._padding_ = (longlong)&TacGraphSearchFilter_NoVis::_vftable_;
-  local_a0 = param_6;
-  local_94 = param_3 * param_3;
+  local_a0 = pTargetPoint;
+  local_94 = minRadius * minRadius;
   local_90 = 0x45610000;
   local_88 = 0;
   local_80 = 0;
   local_7c = 0;
-  local_a8 = pTVar2;
-  local_98 = TacGraph_GetPointIndex(param_6);
+  local_a8 = pGraph;
+  local_98 = TacGraph_GetPointIndex(pTargetPoint);
   local_c8._padding_ = (longlong)&TacGraphSearchFilter_NoVisWithinCone::_vftable_;
-  local_6c = param_8;
-  local_68 = param_9;
-  local_78 = param_7->v[0];
-  local_74 = param_7->v[1];
-  local_70 = param_7->v[2];
-  local_d8 = param_4 * param_4;
+  local_6c = dot;
+  local_68 = b3D;
+  local_78 = dir->v[0];
+  local_74 = dir->v[1];
+  local_70 = dir->v[2];
+  local_d8 = maxRadius * maxRadius;
   local_d4[0] = local_d8;
   ptVar1 = TacGraphSearch_FindClosestPoint_r
-                     (pTVar2,&pTVar2->m_SearchRoot,param_2,&local_c8,(tacpoint_t *)0x0,local_d4,
+                     (pGraph,&pGraph->m_SearchRoot,origin,&local_c8,(tacpoint_t *)0x0,local_d4,
                       &local_d8);
   return ptVar1;
 }
@@ -2759,15 +2766,15 @@ TacGraphSearch_FindClosestPointWithoutVisWithinConeWithinRadius
 
 tacpoint_t * __cdecl
 TacGraphSearch_FindClosestPointWithVisWithinConeWithinRadius
-          (TacticalGraphData *param_1,vec3_t *param_2,float param_3,float param_4,vec3_t *param_5,
-          tacpoint_t *param_6,vec3_t *param_7,float param_8,bool param_9)
+          (TacticalGraphData *pTacData,vec3_t *origin,float minRadius,float maxRadius,vec3_t *pos,
+          tacpoint_t *pTargetPoint,vec3_t *dir,float dot,bool b3D)
 
 {
   undefined1 auVar1 [16];
   tacpoint_t *ptVar2;
-  TacticalGraph *pTVar3;
-  float fVar4;
-  undefined1 auVar5 [16];
+  TacticalGraph *pGraph;
+  float fVar3;
+  undefined1 auVar4 [16];
   undefined1 auStackY_118 [32];
   float local_d8;
   float local_d4 [3];
@@ -2792,58 +2799,58 @@ TacGraphSearch_FindClosestPointWithVisWithinConeWithinRadius
   local_d4[1] = -NAN;
   local_d4[2] = -NAN;
   local_58 = __security_cookie ^ (ulonglong)auStackY_118;
-  if (param_1 == (TacticalGraphData *)0x0) {
+  if (pTacData == (TacticalGraphData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\tactical_graph_search.cpp",
                        0x4fc,ASSERT_TYPE_ASSERT,"( pTacData )","%s");
   }
-  if (param_6 == (tacpoint_t *)0x0) {
+  if (pTargetPoint == (tacpoint_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\tactical_graph_search.cpp",
                        0x4fd,ASSERT_TYPE_ASSERT,"( pTargetPoint )","%s");
   }
-  if ((uint)param_1->m_NumTacGraphs <= (uint)param_6->m_GraphIdx) {
+  if ((uint)pTacData->m_NumTacGraphs <= (uint)pTargetPoint->m_GraphIdx) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\tactical_graph_search.cpp",
                        0x500,ASSERT_TYPE_ASSERT,
                        "(unsigned)( graphIdx ) < (unsigned)( pTacData->m_NumTacGraphs )",
                        "graphIdx doesn\'t index pTacData->m_NumTacGraphs\n\t%i not in [0, %i)");
   }
-  pTVar3 = param_1->m_TacGraphs + param_6->m_GraphIdx;
-  local_c8.m_pPoints = pTVar3->m_Points;
-  local_c8.m_SearchOrigin.v[0] = param_2->v[0];
-  local_c8.m_SearchOrigin.v[1] = param_2->v[1];
-  local_c8.m_SearchOrigin.v[2] = param_2->v[2];
+  pGraph = pTacData->m_TacGraphs + pTargetPoint->m_GraphIdx;
+  local_c8.m_pPoints = pGraph->m_Points;
+  local_c8.m_SearchOrigin.v[0] = origin->v[0];
+  local_c8.m_SearchOrigin.v[1] = origin->v[1];
+  local_c8.m_SearchOrigin.v[2] = origin->v[2];
   local_c8._padding_ = (longlong)&TacGraphSearchFilter_Vis::_vftable_;
-  local_a0 = param_6;
-  local_94 = param_3 * param_3;
+  local_a0 = pTargetPoint;
+  local_94 = minRadius * minRadius;
   local_90 = 0x45610000;
   local_88 = 0;
   local_80 = 0;
   local_7c = 0;
-  local_a8 = pTVar3;
+  local_a8 = pGraph;
   Com_GameMode_SupportsFeature(TEAMS_SINGLEPLAYER);
   local_78 = 0;
   local_74 = 0;
-  local_98 = TacGraph_GetPointIndex(param_6);
+  local_98 = TacGraph_GetPointIndex(pTargetPoint);
   local_c8._padding_ = (longlong)&TacGraphSearchFilter_VisWithinCone::_vftable_;
-  local_64 = param_8;
-  local_60 = param_9;
-  local_70 = param_7->v[0];
-  local_6c = param_7->v[1];
-  local_68 = param_7->v[2];
-  if (!param_9) {
-    auVar5 = ZEXT416((uint)SQRT(local_6c * local_6c + local_70 * local_70));
-    auVar1 = vcmpss_avx(auVar5,ZEXT416(0x80000000),2);
-    auVar1 = vblendvps_avx(auVar5,SUB6416(ZEXT464(0x3f800000),0),auVar1);
-    fVar4 = 1.0 / auVar1._0_4_;
-    local_70 = local_70 * fVar4;
-    local_6c = local_6c * fVar4;
+  local_64 = dot;
+  local_60 = b3D;
+  local_70 = dir->v[0];
+  local_6c = dir->v[1];
+  local_68 = dir->v[2];
+  if (!b3D) {
+    auVar4 = ZEXT416((uint)SQRT(local_6c * local_6c + local_70 * local_70));
+    auVar1 = vcmpss_avx(auVar4,ZEXT416(0x80000000),2);
+    auVar1 = vblendvps_avx(auVar4,SUB6416(ZEXT464(0x3f800000),0),auVar1);
+    fVar3 = 1.0 / auVar1._0_4_;
+    local_70 = local_70 * fVar3;
+    local_6c = local_6c * fVar3;
   }
-  local_d8 = param_4 * param_4;
+  local_d8 = maxRadius * maxRadius;
   local_d4[0] = local_d8;
   ptVar2 = TacGraphSearch_FindClosestPoint_r
-                     (pTVar3,&pTVar3->m_SearchRoot,param_2,&local_c8,(tacpoint_t *)0x0,&local_d8,
+                     (pGraph,&pGraph->m_SearchRoot,origin,&local_c8,(tacpoint_t *)0x0,&local_d8,
                       local_d4);
   return ptVar2;
 }
@@ -2853,8 +2860,8 @@ TacGraphSearch_FindClosestPointWithVisWithinConeWithinRadius
 
 tacpoint_t * __cdecl
 TacGraphSearch_FindClosestPointWithoutVisNearConeWithinRadius
-          (TacticalGraphData *param_1,vec3_t *param_2,float param_3,vec3_t *param_4,
-          tacpoint_t *param_5,vec3_t *param_6,float param_7)
+          (TacticalGraphData *pTacData,vec3_t *origin,float radius,vec3_t *pos,
+          tacpoint_t *pTargetPoint,vec3_t *dir,float weight)
 
 {
   tacpoint_t *ptVar1;
@@ -2863,58 +2870,58 @@ TacGraphSearch_FindClosestPointWithoutVisNearConeWithinRadius
   float fVar4;
   float fVar5;
   bool bVar6;
-  ushort uVar7;
-  ushort uVar8;
-  tacpoint_t *ptVar9;
-  TacticalGraph *pTVar10;
+  ushort pt1;
+  ushort pt2;
+  tacpoint_t *ptVar7;
+  TacticalGraph *pGraph;
+  float fVar8;
+  float fVar9;
+  float fVar10;
   float fVar11;
   float fVar12;
-  float fVar13;
-  float fVar14;
+  undefined1 auVar13 [64];
+  undefined1 auVar14 [64];
   float fVar15;
-  undefined1 auVar16 [64];
-  undefined1 auVar17 [64];
-  float fVar18;
   
-  uVar7 = TacGraph_GetPointIndex(param_5);
-  if ((uint)param_5->m_GraphIdx < (uint)param_1->m_NumTacGraphs) {
-    fVar13 = 1048576.0;
-    fVar14 = param_3 * param_3;
-    pTVar10 = param_1->m_TacGraphs + param_5->m_GraphIdx;
-    ptVar9 = (tacpoint_t *)0x0;
-    uVar8 = 0;
-    if (pTVar10->m_NumPoints != 0) {
-      auVar16 = ZEXT464(0x3f800000);
-      auVar17 = ZEXT464(0x80000000);
-      fVar18 = 0.5;
+  pt1 = TacGraph_GetPointIndex(pTargetPoint);
+  if ((uint)pTargetPoint->m_GraphIdx < (uint)pTacData->m_NumTacGraphs) {
+    fVar10 = 1048576.0;
+    fVar11 = radius * radius;
+    pGraph = pTacData->m_TacGraphs + pTargetPoint->m_GraphIdx;
+    ptVar7 = (tacpoint_t *)0x0;
+    pt2 = 0;
+    if (pGraph->m_NumPoints != 0) {
+      auVar13 = ZEXT464(0x3f800000);
+      auVar14 = ZEXT464(0x80000000);
+      fVar15 = 0.5;
       do {
-        if ((uVar8 != uVar7) && (bVar6 = TacVisGraph_HasVis(pTVar10,uVar7,uVar8), !bVar6)) {
-          ptVar1 = pTVar10->m_Points;
-          fVar3 = param_2->v[0] - ptVar1[uVar8].m_Pos.v[0];
-          fVar12 = param_2->v[1] - ptVar1[uVar8].m_Pos.v[1];
-          fVar4 = param_2->v[2] - ptVar1[uVar8].m_Pos.v[2];
-          if (fVar12 * fVar12 + fVar3 * fVar3 + fVar4 * fVar4 <= fVar14) {
-            fVar3 = ptVar1[uVar8].m_Pos.v[0] - param_4->v[0];
-            fVar4 = ptVar1[uVar8].m_Pos.v[1] - param_4->v[1];
-            fVar5 = ptVar1[uVar8].m_Pos.v[2] - param_4->v[2];
-            fVar12 = SQRT(fVar4 * fVar4 + fVar3 * fVar3 + fVar5 * fVar5);
-            auVar2 = vcmpss_avx(ZEXT416((uint)fVar12),auVar17._0_16_,2);
-            auVar2 = vblendvps_avx(ZEXT416((uint)fVar12),auVar16._0_16_,auVar2);
-            fVar15 = auVar16._0_4_;
-            fVar11 = fVar15 / auVar2._0_4_;
-            fVar3 = (fVar11 * fVar4 * param_6->v[1] + fVar11 * fVar3 * param_6->v[0] +
-                     fVar11 * fVar5 * param_6->v[2] + fVar15) * fVar18;
-            fVar12 = (fVar3 * param_7 + (fVar15 - fVar3)) * fVar12;
-            if (fVar12 < fVar13) {
-              ptVar9 = ptVar1 + uVar8;
-              fVar13 = fVar12;
+        if ((pt2 != pt1) && (bVar6 = TacVisGraph_HasVis(pGraph,pt1,pt2), !bVar6)) {
+          ptVar1 = pGraph->m_Points;
+          fVar3 = origin->v[0] - ptVar1[pt2].m_Pos.v[0];
+          fVar9 = origin->v[1] - ptVar1[pt2].m_Pos.v[1];
+          fVar4 = origin->v[2] - ptVar1[pt2].m_Pos.v[2];
+          if (fVar9 * fVar9 + fVar3 * fVar3 + fVar4 * fVar4 <= fVar11) {
+            fVar3 = ptVar1[pt2].m_Pos.v[0] - pos->v[0];
+            fVar4 = ptVar1[pt2].m_Pos.v[1] - pos->v[1];
+            fVar5 = ptVar1[pt2].m_Pos.v[2] - pos->v[2];
+            fVar9 = SQRT(fVar4 * fVar4 + fVar3 * fVar3 + fVar5 * fVar5);
+            auVar2 = vcmpss_avx(ZEXT416((uint)fVar9),auVar14._0_16_,2);
+            auVar2 = vblendvps_avx(ZEXT416((uint)fVar9),auVar13._0_16_,auVar2);
+            fVar12 = auVar13._0_4_;
+            fVar8 = fVar12 / auVar2._0_4_;
+            fVar3 = (fVar8 * fVar4 * dir->v[1] + fVar8 * fVar3 * dir->v[0] +
+                     fVar8 * fVar5 * dir->v[2] + fVar12) * fVar15;
+            fVar9 = (fVar3 * weight + (fVar12 - fVar3)) * fVar9;
+            if (fVar9 < fVar10) {
+              ptVar7 = ptVar1 + pt2;
+              fVar10 = fVar9;
             }
           }
         }
-        uVar8 = uVar8 + 1;
-      } while (uVar8 < pTVar10->m_NumPoints);
+        pt2 = pt2 + 1;
+      } while (pt2 < pGraph->m_NumPoints);
     }
-    return ptVar9;
+    return ptVar7;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\tactical_graph_search.cpp",
@@ -2932,13 +2939,13 @@ TacGraphSearch_FindClosestPointWithoutVisNearConeWithinRadius
 
 tacpoint_t * __cdecl
 TacGraphSearch_FindClosestPointWithVisNearConeWithinRadius
-          (TacticalGraphData *param_1,vec3_t *param_2,float param_3,vec3_t *param_4,
-          tacpoint_t *param_5,vec3_t *param_6,float param_7,float param_8,bool param_9,
-          team_t param_10)
+          (TacticalGraphData *pTacData,vec3_t *origin,float radius,vec3_t *pos,
+          tacpoint_t *pTargetPoint,vec3_t *dir,float dot,float weight,bool bCheckNodeClaim,
+          team_t nodeClaimTeam)
 
 {
   tacpoint_t *ptVar1;
-  TacticalGraph *pTVar2;
+  TacticalGraph *pGraph;
   undefined1 auStackY_128 [32];
   float local_c8;
   float local_c4 [3];
@@ -2953,41 +2960,42 @@ TacGraphSearch_FindClosestPointWithVisNearConeWithinRadius
   local_c4[1] = -NAN;
   local_c4[2] = -NAN;
   local_48 = __security_cookie ^ (ulonglong)auStackY_128;
-  if (param_1 == (TacticalGraphData *)0x0) {
+  if (pTacData == (TacticalGraphData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\tactical_graph_search.cpp",
                        0x53b,ASSERT_TYPE_ASSERT,"( pTacData )","%s");
   }
-  if (param_5 == (tacpoint_t *)0x0) {
+  if (pTargetPoint == (tacpoint_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\tactical_graph_search.cpp",
                        0x53c,ASSERT_TYPE_ASSERT,"( pTargetPoint )","%s");
   }
-  if ((uint)param_1->m_NumTacGraphs <= (uint)param_5->m_GraphIdx) {
+  if ((uint)pTacData->m_NumTacGraphs <= (uint)pTargetPoint->m_GraphIdx) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\tactical_graph_search.cpp",
                        0x53f,ASSERT_TYPE_ASSERT,
                        "(unsigned)( graphIdx ) < (unsigned)( pTacData->m_NumTacGraphs )",
                        "graphIdx doesn\'t index pTacData->m_NumTacGraphs\n\t%i not in [0, %i)");
   }
-  pTVar2 = param_1->m_TacGraphs + param_5->m_GraphIdx;
+  pGraph = pTacData->m_TacGraphs + pTargetPoint->m_GraphIdx;
   TacGraphSearchFilter_Vis::TacGraphSearchFilter_Vis
-            (&local_b8,pTVar2,param_2,param_5,0.0,60.0,(vec3_t *)0x0,0,0.0,param_9,param_10);
+            (&local_b8,pGraph,origin,pTargetPoint,0.0,60.0,(vec3_t *)0x0,0,0.0,bCheckNodeClaim,
+             nodeClaimTeam);
   local_b8._padding_ = (longlong)&TacGraphSearchFilter_VisNearCone::_vftable_;
-  local_54 = param_7;
-  local_50 = param_8;
-  local_60 = param_6->v[0];
-  local_5c = param_6->v[1];
-  local_58 = param_6->v[2];
-  local_c8 = param_3;
-  local_c4[0] = param_3;
-  if (pTVar2 == (TacticalGraph *)0x0) {
+  local_54 = dot;
+  local_50 = weight;
+  local_60 = dir->v[0];
+  local_5c = dir->v[1];
+  local_58 = dir->v[2];
+  local_c8 = radius;
+  local_c4[0] = radius;
+  if (pGraph == (TacticalGraph *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\tactical_graph_search.cpp",
                        0x407,ASSERT_TYPE_ASSERT,"(pGraph)","%s");
   }
   ptVar1 = TacGraphSearch_FindClosestPoint_r
-                     (pTVar2,&pTVar2->m_SearchRoot,param_2,(TacGraphSearchFilter *)&local_b8,
+                     (pGraph,&pGraph->m_SearchRoot,origin,(TacGraphSearchFilter *)&local_b8,
                       (tacpoint_t *)0x0,local_c4,&local_c8);
   return ptVar1;
 }
@@ -3000,8 +3008,8 @@ TacGraphSearch_FindClosestPointWithVisNearConeWithinRadius
 
 void __cdecl
 TacGraphSearch_CalcOpenView
-          (TacticalGraph *param_1,vec3_t *param_2,float param_3,tacpoint_t *param_4,float *param_5,
-          int param_6)
+          (TacticalGraph *pGraph,vec3_t *pos,float radius,tacpoint_t *pOriginPoint,float *pResults,
+          int numSlices)
 
 {
   longlong lVar1;
@@ -3016,41 +3024,41 @@ TacGraphSearch_CalcOpenView
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_d8;
-  if (param_1 == (TacticalGraph *)0x0) {
+  if (pGraph == (TacticalGraph *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\tactical_graph_search.cpp",
                        0x54e,ASSERT_TYPE_ASSERT,"(pGraph)","%s");
   }
-  if (param_4 == (tacpoint_t *)0x0) {
+  if (pOriginPoint == (tacpoint_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\tactical_graph_search.cpp",
                        0x54f,ASSERT_TYPE_ASSERT,"(pOriginPoint)","%s");
   }
-  if (param_5 == (float *)0x0) {
+  if (pResults == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\tactical_graph_search.cpp",
                        0x550,ASSERT_TYPE_ASSERT,"(pResults)","%s");
   }
-  lVar1 = (longlong)param_6;
-  if (0 < param_6) {
-    local_88.m_pPoints = param_1->m_Points;
-    local_88.m_SearchOrigin.v[0] = param_2->v[0];
-    local_88.m_SearchOrigin.v[1] = param_2->v[1];
-    local_88.m_SearchOrigin.v[2] = param_2->v[2];
+  lVar1 = (longlong)numSlices;
+  if (0 < numSlices) {
+    local_88.m_pPoints = pGraph->m_Points;
+    local_88.m_SearchOrigin.v[0] = pos->v[0];
+    local_88.m_SearchOrigin.v[1] = pos->v[1];
+    local_88.m_SearchOrigin.v[2] = pos->v[2];
     local_88._padding_ = (longlong)&TacGraphSearchFilter_CalcOpenView::_vftable_;
     local_68 = 0x45c80000;
-    local_60 = param_5;
-    local_58 = param_6;
-    local_54 = 360.0 / (float)param_6;
-    if (0 < param_6) {
+    local_60 = pResults;
+    local_58 = numSlices;
+    local_54 = 360.0 / (float)numSlices;
+    if (0 < numSlices) {
       for (; lVar1 != 0; lVar1 = lVar1 + -1) {
-        *param_5 = 0.0;
-        param_5 = param_5 + 1;
+        *pResults = 0.0;
+        pResults = pResults + 1;
       }
     }
-    local_50 = param_4;
+    local_50 = pOriginPoint;
     TacGraphSearch_FindPointsInRadius_r
-              (local_88.m_pPoints,&param_1->m_SearchRoot,param_2,param_3,&local_88,&local_90,1);
+              (local_88.m_pPoints,&pGraph->m_SearchRoot,pos,radius,&local_88,&local_90,1);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -3061,7 +3069,7 @@ TacGraphSearch_CalcOpenView
 
 // 140A1D4D0  TacGraphSearch_GetNumBytes_r  (game/ai/tactical_graph_search.cpp:1371)
 
-int __cdecl TacGraphSearch_GetNumBytes_r(tacpoint_search_node_t *param_1)
+int __cdecl TacGraphSearch_GetNumBytes_r(tacpoint_search_node_t *pNode)
 
 {
   int iVar1;
@@ -3069,12 +3077,12 @@ int __cdecl TacGraphSearch_GetNumBytes_r(tacpoint_search_node_t *param_1)
   int iVar3;
   
   iVar3 = 0x11;
-  if (param_1->m_PointListRoot == 0xffff) {
-    if (param_1->m_ChildNodes != (tacpoint_search_node_t **)0x0) {
+  if (pNode->m_PointListRoot == 0xffff) {
+    if (pNode->m_ChildNodes != (tacpoint_search_node_t **)0x0) {
       lVar2 = 0;
       do {
         iVar1 = TacGraphSearch_GetNumBytes_r
-                          (*(tacpoint_search_node_t **)(lVar2 + (longlong)param_1->m_ChildNodes));
+                          (*(tacpoint_search_node_t **)(lVar2 + (longlong)pNode->m_ChildNodes));
         iVar3 = iVar3 + iVar1;
         lVar2 = lVar2 + 8;
       } while (lVar2 < 0x20);
@@ -3087,24 +3095,24 @@ int __cdecl TacGraphSearch_GetNumBytes_r(tacpoint_search_node_t *param_1)
 
 // 140A1D460  TacGraphSearch_GetNumBytes  (game/ai/tactical_graph_search.cpp:1389)
 
-int __cdecl TacGraphSearch_GetNumBytes(TacticalGraph *param_1)
+int __cdecl TacGraphSearch_GetNumBytes(TacticalGraph *pGraph)
 
 {
   int iVar1;
   
-  if (param_1 == (TacticalGraph *)0x0) {
+  if (pGraph == (TacticalGraph *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\tactical_graph_search.cpp",
                        0x56e,ASSERT_TYPE_ASSERT,"(pGraph)","%s");
   }
-  iVar1 = TacGraphSearch_GetNumBytes_r(&param_1->m_SearchRoot);
+  iVar1 = TacGraphSearch_GetNumBytes_r(&pGraph->m_SearchRoot);
   return iVar1;
 }
 
 
 // 140A1D990  TacGraphSearch_Validate_r  (game/ai/tactical_graph_search.cpp:1396)
 
-bool __cdecl TacGraphSearch_Validate_r(tacpoint_t *param_1,tacpoint_search_node_t *param_2)
+bool __cdecl TacGraphSearch_Validate_r(tacpoint_t *pPoints,tacpoint_search_node_t *pNode)
 
 {
   return true;

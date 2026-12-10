@@ -31,7 +31,7 @@ bool __cdecl Com_CSVWriting(void)
 // global s_numColumns 14ca3f85c HighGlobal uint (4)
 // global s_stringStore 14ca480b0 HighGlobal uint (4)
 
-bool __cdecl Com_CSVWriteMetricInternal(char *param_1,double param_2,bool param_3)
+bool __cdecl Com_CSVWriteMetricInternal(char *name,double value,bool columnIsOptional)
 
 {
   byte *pbVar1;
@@ -49,8 +49,8 @@ bool __cdecl Com_CSVWriteMetricInternal(char *param_1,double param_2,bool param_
                        ASSERT_TYPE_ASSERT,"(Com_CSVWriting())","%s");
   }
   uVar6 = 0;
-  bVar2 = *param_1;
-  pbVar1 = (byte *)param_1;
+  bVar2 = *name;
+  pbVar1 = (byte *)name;
   while (bVar2 != 0) {
     pbVar1 = pbVar1 + 1;
     uVar6 = uVar6 * 0x1000193 ^ (uint)bVar2;
@@ -69,18 +69,18 @@ bool __cdecl Com_CSVWriteMetricInternal(char *param_1,double param_2,bool param_
     do {
       lVar8 = lVar7;
       lVar7 = lVar8 + 1;
-    } while (param_1[lVar7] != '\0');
+    } while (name[lVar7] != '\0');
     if ((int)(0x7fff - s_stringStore.m_bufferInsertOffset) <= (int)lVar7) {
       Sys_Error((ObfuscateErrorText)0x143dc7df8);
     }
     uVar5 = (ulonglong)s_stringStore.m_bufferInsertOffset;
-    Core_strcpy(s_stringStore.m_buffer + uVar5,(longlong)((int)lVar8 + 2),param_1);
+    Core_strcpy(s_stringStore.m_buffer + uVar5,(longlong)((int)lVar8 + 2),name);
     uVar3 = s_numColumns;
     uVar4 = (ulonglong)s_numColumns;
     s_stringStore.m_bufferInsertOffset = s_stringStore.m_bufferInsertOffset + 1 + (int)lVar7;
     s_columnNames[uVar4] = s_stringStore.m_buffer + uVar5;
     s_columnHashes[uVar4] = uVar6;
-    if (param_3) {
+    if (columnIsOptional) {
       if (0x1ff < uVar3) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x107,
@@ -104,7 +104,7 @@ bool __cdecl Com_CSVWriteMetricInternal(char *param_1,double param_2,bool param_
     }
     if ((s_columnIsOptional.array[uVar3 >> 5] & 0x80000000U >> ((byte)uVar3 & 0x1f)) == 0) break;
   }
-  if (param_3) {
+  if (columnIsOptional) {
     return false;
   }
   if (s_columnIndex < s_numColumns) {
@@ -115,7 +115,7 @@ bool __cdecl Com_CSVWriteMetricInternal(char *param_1,double param_2,bool param_
   }
 LAB_14139781f:
   s_columnIndex = s_columnIndex + 1;
-  if (param_2 == 0.0) {
+  if (value == 0.0) {
     Com_sprintfPos(g_Buffer,0x10000,&g_BufferPos,",");
   }
   else {
@@ -137,7 +137,7 @@ joined_r0x0001413977b4:
 // global s_stringStore 14ca480b0 HighGlobal uint (4)
 // global s_columnIndex 14ca3f860 HighGlobal uint (4)
 
-void __cdecl Com_CSVWriteMetric(char *param_1,double param_2)
+void __cdecl Com_CSVWriteMetric(char *name,double value)
 
 {
   byte *pbVar1;
@@ -154,8 +154,8 @@ void __cdecl Com_CSVWriteMetric(char *param_1,double param_2)
                        ASSERT_TYPE_ASSERT,"(Com_CSVWriting())","%s");
   }
   uVar5 = 0;
-  bVar2 = *param_1;
-  pbVar1 = (byte *)param_1;
+  bVar2 = *name;
+  pbVar1 = (byte *)name;
   while (bVar2 != 0) {
     pbVar1 = pbVar1 + 1;
     uVar5 = uVar5 * 0x1000193 ^ (uint)bVar2;
@@ -167,12 +167,12 @@ void __cdecl Com_CSVWriteMetric(char *param_1,double param_2)
       do {
         lVar7 = lVar6;
         lVar6 = lVar7 + 1;
-      } while (param_1[lVar6] != '\0');
+      } while (name[lVar6] != '\0');
       if ((int)(0x7fff - s_stringStore.m_bufferInsertOffset) <= (int)lVar6) {
         Sys_Error((ObfuscateErrorText)0x143dc7df8);
       }
       uVar4 = (ulonglong)s_stringStore.m_bufferInsertOffset;
-      Core_strcpy(s_stringStore.m_buffer + uVar4,(longlong)((int)lVar7 + 2),param_1);
+      Core_strcpy(s_stringStore.m_buffer + uVar4,(longlong)((int)lVar7 + 2),name);
       s_stringStore.m_bufferInsertOffset = s_stringStore.m_bufferInsertOffset + 1 + (int)lVar6;
       s_columnNames[s_numColumns] = s_stringStore.m_buffer + uVar4;
       s_columnHashes[s_numColumns] = uVar5;
@@ -206,7 +206,7 @@ void __cdecl Com_CSVWriteMetric(char *param_1,double param_2)
   Sys_Error((ObfuscateErrorText)0x143ffe860);
 LAB_14139739b:
   s_columnIndex = s_columnIndex + 1;
-  if (param_2 == 0.0) {
+  if (value == 0.0) {
     Com_sprintfPos(g_Buffer,0x10000,&g_BufferPos,",");
   }
   else {
@@ -223,12 +223,12 @@ joined_r0x000141397351:
 
 // 1413974D0  Com_CSVWriteMetricChecked  (qcommon/com_csv_writer.cpp:139)
 
-bool __cdecl Com_CSVWriteMetricChecked(char *param_1,double param_2)
+bool __cdecl Com_CSVWriteMetricChecked(char *name,double value)
 
 {
   bool bVar1;
   
-  bVar1 = Com_CSVWriteMetricInternal(param_1,param_2,true);
+  bVar1 = Com_CSVWriteMetricInternal(name,value,true);
   return bVar1;
 }
 
@@ -291,7 +291,7 @@ void __cdecl Dvar_CSVStart(void)
 
 {
   int iVar1;
-  char *pcVar2;
+  char *filename;
   
   iVar1 = Cmd_Argc();
   if (iVar1 != 2) {
@@ -302,8 +302,8 @@ void __cdecl Dvar_CSVStart(void)
     Com_Printf(0,"Metrics are already being captured\n");
     return;
   }
-  pcVar2 = Cmd_Argv(1);
-  g_CSVFile = FS_FOpenFileWrite(pcVar2);
+  filename = Cmd_Argv(1);
+  g_CSVFile = FS_FOpenFileWrite(filename);
   if (g_CSVFile.handle.handle == -1) {
     Com_Printf(0,"Metrics not started: Failed to open file for writing. Is it in use?");
     return;

@@ -2,7 +2,7 @@
 
 // 143877050  jpeg_fdct_islow  (<external>/workspace/iw8/code_source/libs/libjpeg/jfdctint.c:141)
 
-void __cdecl jpeg_fdct_islow(int *param_1)
+void __cdecl jpeg_fdct_islow(int *data)
 
 {
   int iVar1;
@@ -18,7 +18,7 @@ void __cdecl jpeg_fdct_islow(int *param_1)
   int *piVar11;
   
   lVar9 = 4;
-  piVar11 = param_1 + 2;
+  piVar11 = data + 2;
   do {
     iVar8 = piVar11[-2] + piVar11[5];
     iVar10 = piVar11[-2] - piVar11[5];
@@ -76,7 +76,7 @@ void __cdecl jpeg_fdct_islow(int *param_1)
     piVar11 = piVar11 + 0x10;
   } while (lVar9 != 0);
   lVar9 = 4;
-  piVar11 = param_1 + 0x10;
+  piVar11 = data + 0x10;
   do {
     iVar8 = piVar11[-0x10] + piVar11[0x28];
     iVar10 = piVar11[-0x10] - piVar11[0x28];

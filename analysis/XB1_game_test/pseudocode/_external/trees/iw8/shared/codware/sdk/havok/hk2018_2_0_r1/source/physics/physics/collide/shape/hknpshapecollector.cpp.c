@@ -5,7 +5,7 @@
 
 hknpTriangleShape * __thiscall
 hknpShapeCollector::getTriangleShape
-          (hknpShapeCollector *this,int param_1,hknpTriangleShape *param_2)
+          (hknpShapeCollector *this,int index,hknpTriangleShape *triangleShapePrototype)
 
 {
   __m128 _Var1;
@@ -30,11 +30,12 @@ hknpShapeCollector::getTriangleShape
   undefined1 auVar20 [16];
   
   auVar8 = hkMath::hkSse_floatThree;
-  puVar11 = &param_2->field_0x3a;
-  phVar12 = (this->m_internal).m_trianglesVertices + param_1 * 4;
-  uVar2 = (this->m_internal).m_trianglesFlags[param_1];
-  pfVar10 = (float *)(&param_2->field_0x40 + *(ushort *)&param_2->field_0x42);
-  p_Var9 = (__m128 *)(puVar11 + *(ushort *)&param_2->field_0x3c);
+  puVar11 = &triangleShapePrototype->field_0x3a;
+  phVar12 = (this->m_internal).m_trianglesVertices + index * 4;
+  uVar2 = (this->m_internal).m_trianglesFlags[index];
+  pfVar10 = (float *)(&triangleShapePrototype->field_0x40 +
+                     *(ushort *)&triangleShapePrototype->field_0x42);
+  p_Var9 = (__m128 *)(puVar11 + *(ushort *)&triangleShapePrototype->field_0x3c);
   _Var1.m128_u64 = *(ulong64 (*) [2])&phVar12->m_quad;
   auVar13 = vsubps_avx((undefined1  [16])phVar12[1].m_quad,(undefined1  [16])_Var1);
   auVar6 = vsubps_avx((undefined1  [16])phVar12[2].m_quad,(undefined1  [16])_Var1);
@@ -82,7 +83,7 @@ hknpShapeCollector::getTriangleShape
   *(undefined4 *)((longlong)(p_Var9 + 2) + 0xc) = 0x3f000002;
   *(undefined4 *)((longlong)(p_Var9 + 3) + 0xc) = 0x3f000003;
   *(undefined2 *)puVar11 = 4;
-  uVar3 = *(ushort *)&param_2->field_0x4a;
+  uVar3 = *(ushort *)&triangleShapePrototype->field_0x4a;
   auVar6 = vpinsrw_avx((undefined1  [16])0x0,0x8000,1);
   fVar15 = (float)(~auVar13._0_4_ & (uint)(auVar14._0_4_ * fVar15 * (float)0x3f000000)) *
            auVar5._0_4_;
@@ -92,8 +93,8 @@ hknpShapeCollector::getTriangleShape
            auVar5._8_4_;
   fVar19 = (float)(~auVar13._12_4_ & (uint)(auVar14._12_4_ * fVar19 * (float)0x3f000000)) *
            auVar5._12_4_;
-  (&param_2->field_0x4b)[uVar3] = 3;
-  (&param_2->field_0x4f)[uVar3] = 3;
+  (&triangleShapePrototype->field_0x4b)[uVar3] = 3;
+  (&triangleShapePrototype->field_0x4f)[uVar3] = 3;
   *pfVar10 = fVar15;
   pfVar10[1] = fVar17;
   pfVar10[2] = fVar18;
@@ -111,19 +112,19 @@ hknpShapeCollector::getTriangleShape
   pfVar10[5] = (float)((uint)fVar17 ^ auVar5._4_4_);
   pfVar10[6] = (float)((uint)fVar18 ^ auVar5._8_4_);
   pfVar10[7] = (float)((uint)fVar19 ^ auVar5._12_4_);
-  *(float *)&param_2->field_0x20 = (this->m_internal).m_trianglesConvexRadius;
+  *(float *)&triangleShapePrototype->field_0x20 = (this->m_internal).m_trianglesConvexRadius;
   phVar4 = this->m_parentShape;
-  *(ushort *)&param_2->field_0x18 = uVar2;
-  *(ulong64 *)&param_2->field_0x28 = phVar4->m_userData;
+  *(ushort *)&triangleShapePrototype->field_0x18 = uVar2;
+  *(ulong64 *)&triangleShapePrototype->field_0x28 = phVar4->m_userData;
   if ((uVar2 & 0x400) == 0) {
-    uVar2 = *(ushort *)&param_2->field_0x3c;
+    uVar2 = *(ushort *)&triangleShapePrototype->field_0x3c;
     uVar7 = *(undefined8 *)((longlong)(puVar11 + (ulonglong)uVar2 + 0x20) + 8);
     *(undefined8 *)(puVar11 + (ulonglong)uVar2 + 0x30) =
          *(undefined8 *)(puVar11 + (ulonglong)uVar2 + 0x20);
     *(undefined8 *)((longlong)(puVar11 + (ulonglong)uVar2 + 0x30) + 8) = uVar7;
     *(undefined2 *)puVar11 = 3;
   }
-  return param_2;
+  return triangleShapePrototype;
 }
 
 
@@ -131,8 +132,8 @@ hknpShapeCollector::getTriangleShape
 
 hknpShape * __thiscall
 hknpShapeCollector::getShapePersistent
-          (hknpShapeCollector *this,int param_1,hknpInplaceShapeBuffer<2048> *param_2,
-          hknpTriangleShape *param_3)
+          (hknpShapeCollector *this,int index,hknpInplaceShapeBuffer<2048> *buffer,
+          hknpTriangleShape *triangleShapePrototype)
 
 {
   undefined8 uVar1;
@@ -146,11 +147,11 @@ hknpShapeCollector::getShapePersistent
     phVar3 = (hknpTriangleShape *)(this->m_internal).m_shape;
   }
   else {
-    phVar3 = getTriangleShape(this,param_1,param_3);
+    phVar3 = getTriangleShape(this,index,triangleShapePrototype);
   }
   phVar4 = (hknpTriangleShape *)(this->m_internal).m_shapeBuffer._padding_;
   if (phVar3 == phVar4) {
-    puVar6 = (undefined8 *)param_2->_padding_;
+    puVar6 = (undefined8 *)buffer->_padding_;
     iVar5 = 0x80;
     do {
       uVar1 = *(undefined8 *)phVar4;
@@ -161,8 +162,8 @@ hknpShapeCollector::getShapePersistent
       puVar6[1] = uVar2;
       puVar6 = puVar6 + 2;
     } while (0 < iVar5);
-    param_2->_padding_ = param_2->_padding_;
-    return (hknpShape *)param_2->_padding_;
+    buffer->_padding_ = buffer->_padding_;
+    return (hknpShape *)buffer->_padding_;
   }
   return (hknpShape *)phVar3;
 }

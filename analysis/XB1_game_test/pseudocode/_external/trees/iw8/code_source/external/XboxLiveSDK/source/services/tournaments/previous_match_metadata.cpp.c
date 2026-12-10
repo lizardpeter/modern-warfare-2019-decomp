@@ -347,7 +347,7 @@ xbox_live_result<xbox::services::tournaments::previous_match_metadata> * __thisc
 xbox::services::xbox_live_result<xbox::services::tournaments::previous_match_metadata>::
 xbox_live_result<xbox::services::tournaments::previous_match_metadata>
           (xbox_live_result<xbox::services::tournaments::previous_match_metadata> *this,
-          previous_match_metadata *param_1)
+          previous_match_metadata *payload)
 
 {
   match_metadata *this_00;
@@ -359,46 +359,46 @@ xbox_live_result<xbox::services::tournaments::previous_match_metadata>
   error_category *peVar6;
   ulonglong local_20;
   
-  (this->m_payload).m_isNull = param_1->m_isNull;
-  this_00 = &param_1->m_matchDetails;
+  (this->m_payload).m_isNull = payload->m_isNull;
+  this_00 = &payload->m_matchDetails;
   *(undefined8 *)&(this->m_payload).m_matchDetails.m_description.field_0x10 = 0;
   *(undefined8 *)&(this->m_payload).m_matchDetails.m_description.field_0x18 = 0;
-  uVar2 = *(undefined8 *)&(param_1->m_matchDetails).m_description.field_0x8;
-  uVar3 = *(undefined8 *)&(param_1->m_matchDetails).m_description.field_0x10;
-  uVar4 = *(undefined8 *)&(param_1->m_matchDetails).m_description.field_0x18;
+  uVar2 = *(undefined8 *)&(payload->m_matchDetails).m_description.field_0x8;
+  uVar3 = *(undefined8 *)&(payload->m_matchDetails).m_description.field_0x10;
+  uVar4 = *(undefined8 *)&(payload->m_matchDetails).m_description.field_0x18;
   *(undefined8 *)&(this->m_payload).m_matchDetails.m_description =
        *(undefined8 *)&this_00->m_description;
   *(undefined8 *)&(this->m_payload).m_matchDetails.m_description.field_0x8 = uVar2;
   *(undefined8 *)&(this->m_payload).m_matchDetails.m_description.field_0x10 = uVar3;
   *(undefined8 *)&(this->m_payload).m_matchDetails.m_description.field_0x18 = uVar4;
-  *(undefined8 *)&(param_1->m_matchDetails).m_description.field_0x10 = 0;
-  *(undefined8 *)&(param_1->m_matchDetails).m_description.field_0x18 = 7;
+  *(undefined8 *)&(payload->m_matchDetails).m_description.field_0x10 = 0;
+  *(undefined8 *)&(payload->m_matchDetails).m_description.field_0x18 = 7;
   *(undefined2 *)&this_00->m_description = 0;
-  (this->m_payload).m_matchDetails.m_isBye = (param_1->m_matchDetails).m_isBye;
+  (this->m_payload).m_matchDetails.m_isBye = (payload->m_matchDetails).m_isBye;
   (this->m_payload).m_matchDetails.m_startTime.m_interval =
-       (param_1->m_matchDetails).m_startTime.m_interval;
+       (payload->m_matchDetails).m_startTime.m_interval;
   *(undefined8 *)&(this->m_payload).m_matchDetails.m_opposingTeamIds = 0;
   *(undefined8 *)&(this->m_payload).m_matchDetails.m_opposingTeamIds.field_0x8 = 0;
   *(undefined8 *)&(this->m_payload).m_matchDetails.m_opposingTeamIds.field_0x10 = 0;
   *(undefined8 *)&(this->m_payload).m_matchDetails.m_opposingTeamIds =
-       *(undefined8 *)&(param_1->m_matchDetails).m_opposingTeamIds;
+       *(undefined8 *)&(payload->m_matchDetails).m_opposingTeamIds;
   *(undefined8 *)&(this->m_payload).m_matchDetails.m_opposingTeamIds.field_0x8 =
-       *(undefined8 *)&(param_1->m_matchDetails).m_opposingTeamIds.field_0x8;
+       *(undefined8 *)&(payload->m_matchDetails).m_opposingTeamIds.field_0x8;
   *(undefined8 *)&(this->m_payload).m_matchDetails.m_opposingTeamIds.field_0x10 =
-       *(undefined8 *)&(param_1->m_matchDetails).m_opposingTeamIds.field_0x10;
-  *(undefined8 *)&(param_1->m_matchDetails).m_opposingTeamIds = 0;
-  *(undefined8 *)&(param_1->m_matchDetails).m_opposingTeamIds.field_0x8 = 0;
-  *(undefined8 *)&(param_1->m_matchDetails).m_opposingTeamIds.field_0x10 = 0;
-  (this->m_payload).m_endTime.m_interval = (param_1->m_endTime).m_interval;
-  uVar5 = *(undefined4 *)&(param_1->m_result).field_0x4;
-  uVar1 = (param_1->m_result).m_ranking;
-  (this->m_payload).m_result.m_state = (param_1->m_result).m_state;
+       *(undefined8 *)&(payload->m_matchDetails).m_opposingTeamIds.field_0x10;
+  *(undefined8 *)&(payload->m_matchDetails).m_opposingTeamIds = 0;
+  *(undefined8 *)&(payload->m_matchDetails).m_opposingTeamIds.field_0x8 = 0;
+  *(undefined8 *)&(payload->m_matchDetails).m_opposingTeamIds.field_0x10 = 0;
+  (this->m_payload).m_endTime.m_interval = (payload->m_endTime).m_interval;
+  uVar5 = *(undefined4 *)&(payload->m_result).field_0x4;
+  uVar1 = (payload->m_result).m_ranking;
+  (this->m_payload).m_result.m_state = (payload->m_result).m_state;
   *(undefined4 *)&(this->m_payload).m_result.field_0x4 = uVar5;
   (this->m_payload).m_result.m_ranking = uVar1;
   (this->m_errorCode)._Myval = 0;
   (this->m_errorCode)._Mycat = (error_category *)0x0;
   peVar6 = (error_category *)xbox_services_error_code_category();
-  local_20 = (ulonglong)param_1 & 0xffffffff00000000;
+  local_20 = (ulonglong)payload & 0xffffffff00000000;
   *(ulonglong *)&this->m_errorCode = local_20;
   (this->m_errorCode)._Mycat = peVar6;
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = 0;

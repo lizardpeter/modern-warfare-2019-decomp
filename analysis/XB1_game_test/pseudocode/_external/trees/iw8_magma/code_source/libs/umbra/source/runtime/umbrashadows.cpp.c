@@ -2,8 +2,7 @@
 
 // 142994A90  getOrthoProjection  (<external>/trees/iw8_magma/code_source/libs/umbra/source/runtime/umbrashadows.cpp:18)
 
-void __cdecl
-Umbra::ShadowUtils::getOrthoProjection(Matrix4x4 *param_1,Vector3 *param_2,Vector3 *param_3)
+void __cdecl Umbra::ShadowUtils::getOrthoProjection(Matrix4x4 *outMatrix,Vector3 *mn,Vector3 *mx)
 
 {
   float fVar1;
@@ -14,12 +13,12 @@ Umbra::ShadowUtils::getOrthoProjection(Matrix4x4 *param_1,Vector3 *param_2,Vecto
   float fVar6;
   float fVar7;
   
-  fVar1 = param_3->v[2];
-  fVar4 = param_2->v[2];
-  fVar5 = param_3->v[1];
-  fVar6 = param_2->v[1];
-  fVar7 = param_3->v[0];
-  fVar2 = param_2->v[0];
+  fVar1 = mx->v[2];
+  fVar4 = mn->v[2];
+  fVar5 = mx->v[1];
+  fVar6 = mn->v[1];
+  fVar7 = mx->v[0];
+  fVar2 = mn->v[0];
   if (fVar7 <= fVar2) {
     _wassert(L"mnx < mxx",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbrashadows.cpp",
@@ -35,25 +34,25 @@ Umbra::ShadowUtils::getOrthoProjection(Matrix4x4 *param_1,Vector3 *param_2,Vecto
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbrashadows.cpp",
              0x25);
   }
-  param_1->m[3][3] = 1.0;
+  outMatrix->m[3][3] = 1.0;
   fVar3 = 1.0 / (fVar1 - fVar4);
   fVar2 = 1.0 / (fVar2 - fVar7);
-  param_1->m[0][0] = fVar2 * -2.0;
+  outMatrix->m[0][0] = fVar2 * -2.0;
   fVar1 = 1.0 / (fVar6 - fVar5);
-  param_1->m[1][1] = fVar1 * -2.0;
-  param_1->m[2][3] = -(fVar3 * fVar4);
-  param_1->m[2][2] = fVar3;
-  param_1->m[0][3] = fVar7 * 2.0 * fVar2 + 1.0;
-  param_1->m[1][3] = fVar5 * 2.0 * fVar1 + 1.0;
-  param_1->m[1][0] = 0.0;
-  *(float *)((longlong)(param_1->m + 2) + 0) = 0.0;
-  *(float *)((longlong)(param_1->m + 2) + 4) = 0.0;
-  *(float *)((longlong)(param_1->m + 3) + 0) = 0.0;
-  *(float *)((longlong)(param_1->m + 3) + 4) = 0.0;
-  *(float *)((longlong)(param_1->m + 0) + 4) = 0.0;
-  *(float *)((longlong)(param_1->m + 0) + 8) = 0.0;
-  param_1->m[1][2] = 0.0;
-  param_1->m[3][2] = 0.0;
+  outMatrix->m[1][1] = fVar1 * -2.0;
+  outMatrix->m[2][3] = -(fVar3 * fVar4);
+  outMatrix->m[2][2] = fVar3;
+  outMatrix->m[0][3] = fVar7 * 2.0 * fVar2 + 1.0;
+  outMatrix->m[1][3] = fVar5 * 2.0 * fVar1 + 1.0;
+  outMatrix->m[1][0] = 0.0;
+  *(float *)((longlong)(outMatrix->m + 2) + 0) = 0.0;
+  *(float *)((longlong)(outMatrix->m + 2) + 4) = 0.0;
+  *(float *)((longlong)(outMatrix->m + 3) + 0) = 0.0;
+  *(float *)((longlong)(outMatrix->m + 3) + 4) = 0.0;
+  *(float *)((longlong)(outMatrix->m + 0) + 4) = 0.0;
+  *(float *)((longlong)(outMatrix->m + 0) + 8) = 0.0;
+  outMatrix->m[1][2] = 0.0;
+  outMatrix->m[3][2] = 0.0;
   return;
 }
 
@@ -62,8 +61,7 @@ Umbra::ShadowUtils::getOrthoProjection(Matrix4x4 *param_1,Vector3 *param_2,Vecto
 
 void __cdecl
 Umbra::ShadowUtils::getOrthoProjection
-          (Matrix4x4 *param_1,float param_2,float param_3,float param_4,float param_5,float param_6,
-          float param_7)
+          (Matrix4x4 *outMatrix,float mnx,float mxx,float mny,float mxy,float mnz,float mxz)
 
 {
   undefined1 in_register_00001244 [60];
@@ -79,20 +77,20 @@ Umbra::ShadowUtils::getOrthoProjection
   undefined1 auVar8 [64];
   
   auVar7._4_60_ = in_register_000012c4;
-  auVar7._0_4_ = param_4;
+  auVar7._0_4_ = mny;
   auVar1._4_60_ = in_register_00001284;
-  auVar1._0_4_ = param_3;
+  auVar1._0_4_ = mxx;
   auVar6._4_60_ = in_register_00001244;
-  auVar6._0_4_ = param_2;
+  auVar6._0_4_ = mnx;
   auVar8 = ZEXT1664(auVar6._0_16_);
   auVar7 = ZEXT1664(auVar7._0_16_);
   auVar6 = ZEXT1664(auVar1._0_16_);
-  if (param_3 <= param_2) {
+  if (mxx <= mnx) {
     _wassert(L"mnx < mxx",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbrashadows.cpp",
              0x23);
   }
-  if (param_5 <= auVar7._0_4_) {
+  if (mxy <= auVar7._0_4_) {
     _wassert(L"mny < mxy",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbrashadows.cpp",
              0x24);
@@ -100,7 +98,7 @@ Umbra::ShadowUtils::getOrthoProjection
   fVar2 = auVar7._0_4_;
   fVar3 = auVar8._0_4_;
   fVar5 = auVar6._0_4_;
-  if (param_7 <= param_6) {
+  if (mxz <= mnz) {
     _wassert(L"mnz < mxz",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbrashadows.cpp",
              0x25);
@@ -108,25 +106,25 @@ Umbra::ShadowUtils::getOrthoProjection
     fVar3 = auVar8._0_4_;
     fVar5 = auVar6._0_4_;
   }
-  param_1->m[3][3] = 1.0;
-  fVar4 = 1.0 / (param_7 - param_6);
+  outMatrix->m[3][3] = 1.0;
+  fVar4 = 1.0 / (mxz - mnz);
   fVar3 = 1.0 / (fVar3 - fVar5);
-  param_1->m[0][0] = fVar3 * -2.0;
-  fVar2 = 1.0 / (fVar2 - param_5);
-  param_1->m[1][1] = fVar2 * -2.0;
-  param_1->m[2][3] = -(fVar4 * param_6);
-  param_1->m[2][2] = fVar4;
-  param_1->m[0][3] = fVar5 * 2.0 * fVar3 + 1.0;
-  param_1->m[1][3] = param_5 * 2.0 * fVar2 + 1.0;
-  param_1->m[1][0] = 0.0;
-  *(float *)((longlong)(param_1->m + 2) + 0) = 0.0;
-  *(float *)((longlong)(param_1->m + 2) + 4) = 0.0;
-  *(float *)((longlong)(param_1->m + 3) + 0) = 0.0;
-  *(float *)((longlong)(param_1->m + 3) + 4) = 0.0;
-  *(float *)((longlong)(param_1->m + 0) + 4) = 0.0;
-  *(float *)((longlong)(param_1->m + 0) + 8) = 0.0;
-  param_1->m[1][2] = 0.0;
-  param_1->m[3][2] = 0.0;
+  outMatrix->m[0][0] = fVar3 * -2.0;
+  fVar2 = 1.0 / (fVar2 - mxy);
+  outMatrix->m[1][1] = fVar2 * -2.0;
+  outMatrix->m[2][3] = -(fVar4 * mnz);
+  outMatrix->m[2][2] = fVar4;
+  outMatrix->m[0][3] = fVar5 * 2.0 * fVar3 + 1.0;
+  outMatrix->m[1][3] = mxy * 2.0 * fVar2 + 1.0;
+  outMatrix->m[1][0] = 0.0;
+  *(float *)((longlong)(outMatrix->m + 2) + 0) = 0.0;
+  *(float *)((longlong)(outMatrix->m + 2) + 4) = 0.0;
+  *(float *)((longlong)(outMatrix->m + 3) + 0) = 0.0;
+  *(float *)((longlong)(outMatrix->m + 3) + 4) = 0.0;
+  *(float *)((longlong)(outMatrix->m + 0) + 4) = 0.0;
+  *(float *)((longlong)(outMatrix->m + 0) + 8) = 0.0;
+  outMatrix->m[1][2] = 0.0;
+  outMatrix->m[3][2] = 0.0;
   return;
 }
 
@@ -158,7 +156,7 @@ Umbra::ShadowUtils::normalizePlaneEquation(Vector4 *__return_storage_ptr__,Vecto
 
 // 142993510  getClipPlanes  (<external>/trees/iw8_magma/code_source/libs/umbra/source/runtime/umbrashadows.cpp:71)
 
-void __cdecl Umbra::ShadowUtils::getClipPlanes(Matrix4x4 *param_1,Vector4 *param_2,bool *param_3)
+void __cdecl Umbra::ShadowUtils::getClipPlanes(Matrix4x4 *matrix,Vector4 *peqs,bool *hasFarPlane)
 
 {
   float fVar1;
@@ -172,106 +170,106 @@ void __cdecl Umbra::ShadowUtils::getClipPlanes(Matrix4x4 *param_1,Vector4 *param
   undefined8 local_48;
   undefined8 uStack_40;
   
-  fVar1 = param_1->m[3][3];
-  auVar4 = vinsertps_avx(ZEXT416((uint)param_1->m[2][0]),ZEXT416((uint)param_1->m[2][1]),0x10);
-  auVar4 = vinsertps_avx(auVar4,ZEXT416((uint)param_1->m[2][2]),0x20);
-  auVar4 = vinsertps_avx(auVar4,ZEXT416((uint)param_1->m[2][3]),0x30);
-  fVar2 = param_1->m[3][2];
-  fVar3 = param_1->m[3][1];
-  fVar7 = param_1->m[3][0];
-  *(undefined1 (*) [16])param_2->v = auVar4;
-  auVar4 = vinsertps_avx(ZEXT416((uint)(fVar7 - param_1->m[2][0])),
-                         ZEXT416((uint)(fVar3 - param_1->m[2][1])),0x10);
-  auVar4 = vinsertps_avx(auVar4,ZEXT416((uint)(fVar2 - param_1->m[2][2])),0x20);
-  auVar4 = vinsertps_avx(auVar4,ZEXT416((uint)(fVar1 - param_1->m[2][3])),0x30);
-  *(undefined1 (*) [16])param_2[1].v = auVar4;
-  auVar4 = vinsertps_avx(ZEXT416((uint)(fVar7 - param_1->m[0][0])),
-                         ZEXT416((uint)(fVar3 - param_1->m[0][1])),0x10);
-  auVar4 = vinsertps_avx(auVar4,ZEXT416((uint)(fVar2 - param_1->m[0][2])),0x20);
-  auVar4 = vinsertps_avx(auVar4,ZEXT416((uint)(fVar1 - param_1->m[0][3])),0x30);
-  *(undefined1 (*) [16])param_2[2].v = auVar4;
-  auVar4 = vinsertps_avx(ZEXT416((uint)(fVar7 + param_1->m[0][0])),
-                         ZEXT416((uint)(fVar3 + param_1->m[0][1])),0x10);
-  auVar4 = vinsertps_avx(auVar4,ZEXT416((uint)(fVar2 + param_1->m[0][2])),0x20);
-  auVar4 = vinsertps_avx(auVar4,ZEXT416((uint)(fVar1 + param_1->m[0][3])),0x30);
-  *(undefined1 (*) [16])param_2[3].v = auVar4;
-  auVar4 = vinsertps_avx(ZEXT416((uint)(fVar7 - param_1->m[1][0])),
-                         ZEXT416((uint)(fVar3 - param_1->m[1][1])),0x10);
-  auVar4 = vinsertps_avx(auVar4,ZEXT416((uint)(fVar2 - param_1->m[1][2])),0x20);
-  auVar4 = vinsertps_avx(auVar4,ZEXT416((uint)(fVar1 - param_1->m[1][3])),0x30);
-  *(undefined1 (*) [16])param_2[4].v = auVar4;
-  auVar4 = vinsertps_avx(ZEXT416((uint)(fVar7 + param_1->m[1][0])),
-                         ZEXT416((uint)(fVar3 + param_1->m[1][1])),0x10);
-  auVar4 = vinsertps_avx(auVar4,ZEXT416((uint)(fVar2 + param_1->m[1][2])),0x20);
-  auVar4 = vinsertps_avx(auVar4,ZEXT416((uint)(fVar1 + param_1->m[1][3])),0x30);
-  *(undefined1 (*) [16])param_2[5].v = auVar4;
-  fVar1 = param_2[1].v[0];
-  fVar2 = param_2[1].v[2];
-  fVar3 = param_2[1].v[1];
+  fVar1 = matrix->m[3][3];
+  auVar4 = vinsertps_avx(ZEXT416((uint)matrix->m[2][0]),ZEXT416((uint)matrix->m[2][1]),0x10);
+  auVar4 = vinsertps_avx(auVar4,ZEXT416((uint)matrix->m[2][2]),0x20);
+  auVar4 = vinsertps_avx(auVar4,ZEXT416((uint)matrix->m[2][3]),0x30);
+  fVar2 = matrix->m[3][2];
+  fVar3 = matrix->m[3][1];
+  fVar7 = matrix->m[3][0];
+  *(undefined1 (*) [16])peqs->v = auVar4;
+  auVar4 = vinsertps_avx(ZEXT416((uint)(fVar7 - matrix->m[2][0])),
+                         ZEXT416((uint)(fVar3 - matrix->m[2][1])),0x10);
+  auVar4 = vinsertps_avx(auVar4,ZEXT416((uint)(fVar2 - matrix->m[2][2])),0x20);
+  auVar4 = vinsertps_avx(auVar4,ZEXT416((uint)(fVar1 - matrix->m[2][3])),0x30);
+  *(undefined1 (*) [16])peqs[1].v = auVar4;
+  auVar4 = vinsertps_avx(ZEXT416((uint)(fVar7 - matrix->m[0][0])),
+                         ZEXT416((uint)(fVar3 - matrix->m[0][1])),0x10);
+  auVar4 = vinsertps_avx(auVar4,ZEXT416((uint)(fVar2 - matrix->m[0][2])),0x20);
+  auVar4 = vinsertps_avx(auVar4,ZEXT416((uint)(fVar1 - matrix->m[0][3])),0x30);
+  *(undefined1 (*) [16])peqs[2].v = auVar4;
+  auVar4 = vinsertps_avx(ZEXT416((uint)(fVar7 + matrix->m[0][0])),
+                         ZEXT416((uint)(fVar3 + matrix->m[0][1])),0x10);
+  auVar4 = vinsertps_avx(auVar4,ZEXT416((uint)(fVar2 + matrix->m[0][2])),0x20);
+  auVar4 = vinsertps_avx(auVar4,ZEXT416((uint)(fVar1 + matrix->m[0][3])),0x30);
+  *(undefined1 (*) [16])peqs[3].v = auVar4;
+  auVar4 = vinsertps_avx(ZEXT416((uint)(fVar7 - matrix->m[1][0])),
+                         ZEXT416((uint)(fVar3 - matrix->m[1][1])),0x10);
+  auVar4 = vinsertps_avx(auVar4,ZEXT416((uint)(fVar2 - matrix->m[1][2])),0x20);
+  auVar4 = vinsertps_avx(auVar4,ZEXT416((uint)(fVar1 - matrix->m[1][3])),0x30);
+  *(undefined1 (*) [16])peqs[4].v = auVar4;
+  auVar4 = vinsertps_avx(ZEXT416((uint)(fVar7 + matrix->m[1][0])),
+                         ZEXT416((uint)(fVar3 + matrix->m[1][1])),0x10);
+  auVar4 = vinsertps_avx(auVar4,ZEXT416((uint)(fVar2 + matrix->m[1][2])),0x20);
+  auVar4 = vinsertps_avx(auVar4,ZEXT416((uint)(fVar1 + matrix->m[1][3])),0x30);
+  *(undefined1 (*) [16])peqs[5].v = auVar4;
+  fVar1 = peqs[1].v[0];
+  fVar2 = peqs[1].v[2];
+  fVar3 = peqs[1].v[1];
   if ((fVar3 * fVar3 + fVar1 * fVar1 + fVar2 * fVar2 <= 0.0) ||
-     (0.0 <= fVar3 * param_2->v[1] + fVar1 * param_2->v[0] + fVar2 * param_2->v[2])) {
+     (0.0 <= fVar3 * peqs->v[1] + fVar1 * peqs->v[0] + fVar2 * peqs->v[2])) {
     bVar6 = false;
   }
   else {
     bVar6 = true;
   }
-  *param_3 = bVar6;
-  fVar1 = param_2->v[1];
-  fVar2 = param_2->v[0];
-  fVar3 = param_2->v[2];
+  *hasFarPlane = bVar6;
+  fVar1 = peqs->v[1];
+  fVar2 = peqs->v[0];
+  fVar3 = peqs->v[2];
   fVar7 = 1.0 / SQRT(fVar2 * fVar2 + fVar1 * fVar1 + fVar3 * fVar3);
   auVar4 = vinsertps_avx(ZEXT416((uint)(fVar2 * fVar7)),ZEXT416((uint)(fVar1 * fVar7)),0x10);
   auVar4 = vinsertps_avx(auVar4,ZEXT416((uint)(fVar3 * fVar7)),0x20);
-  auVar4 = vinsertps_avx(auVar4,ZEXT416((uint)(fVar7 * param_2->v[3])),0x30);
-  *(undefined1 (*) [16])param_2->v = auVar4;
-  fVar1 = param_2[1].v[1];
-  fVar2 = param_2[1].v[0];
-  fVar3 = param_2[1].v[2];
+  auVar4 = vinsertps_avx(auVar4,ZEXT416((uint)(fVar7 * peqs->v[3])),0x30);
+  *(undefined1 (*) [16])peqs->v = auVar4;
+  fVar1 = peqs[1].v[1];
+  fVar2 = peqs[1].v[0];
+  fVar3 = peqs[1].v[2];
   fVar7 = 1.0 / SQRT(fVar2 * fVar2 + fVar1 * fVar1 + fVar3 * fVar3);
   local_48 = CONCAT44(fVar7 * fVar1,fVar7 * fVar2);
   uStack_40._0_4_ = fVar7 * fVar3;
-  uStack_40._4_4_ = fVar7 * param_2[1].v[3];
-  *(undefined8 *)param_2[1].v = local_48;
-  *(undefined8 *)(param_2[1].v + 2) = uStack_40;
-  fVar1 = param_2[2].v[1];
-  fVar2 = param_2[2].v[0];
-  fVar3 = param_2[2].v[2];
+  uStack_40._4_4_ = fVar7 * peqs[1].v[3];
+  *(undefined8 *)peqs[1].v = local_48;
+  *(undefined8 *)(peqs[1].v + 2) = uStack_40;
+  fVar1 = peqs[2].v[1];
+  fVar2 = peqs[2].v[0];
+  fVar3 = peqs[2].v[2];
   fVar7 = 1.0 / SQRT(fVar2 * fVar2 + fVar1 * fVar1 + fVar3 * fVar3);
   local_48 = CONCAT44(fVar7 * fVar1,fVar7 * fVar2);
   uStack_40._0_4_ = fVar7 * fVar3;
-  uStack_40._4_4_ = fVar7 * param_2[2].v[3];
-  *(undefined8 *)param_2[2].v = local_48;
-  *(undefined8 *)(param_2[2].v + 2) = uStack_40;
-  fVar1 = param_2[3].v[1];
-  fVar2 = param_2[3].v[0];
-  fVar3 = param_2[3].v[2];
+  uStack_40._4_4_ = fVar7 * peqs[2].v[3];
+  *(undefined8 *)peqs[2].v = local_48;
+  *(undefined8 *)(peqs[2].v + 2) = uStack_40;
+  fVar1 = peqs[3].v[1];
+  fVar2 = peqs[3].v[0];
+  fVar3 = peqs[3].v[2];
   fVar8 = 1.0 / SQRT(fVar2 * fVar2 + fVar1 * fVar1 + fVar3 * fVar3);
   local_48 = CONCAT44(fVar8 * fVar1,fVar8 * fVar2);
-  fVar7 = fVar8 * param_2[3].v[3];
+  fVar7 = fVar8 * peqs[3].v[3];
   uStack_40._0_4_ = fVar8 * fVar3;
   uStack_40._4_4_ = fVar7;
-  *(undefined8 *)param_2[3].v = local_48;
-  *(undefined8 *)(param_2[3].v + 2) = uStack_40;
-  fVar1 = param_2[4].v[1];
-  fVar2 = param_2[4].v[0];
-  fVar3 = param_2[4].v[2];
+  *(undefined8 *)peqs[3].v = local_48;
+  *(undefined8 *)(peqs[3].v + 2) = uStack_40;
+  fVar1 = peqs[4].v[1];
+  fVar2 = peqs[4].v[0];
+  fVar3 = peqs[4].v[2];
   fVar8 = 1.0 / SQRT(fVar2 * fVar2 + fVar1 * fVar1 + fVar3 * fVar3);
   local_48._0_4_ = fVar8 * fVar2;
   uStack_40._0_4_ = fVar8 * fVar3;
   local_48 = CONCAT44(fVar8 * fVar1,fVar8 * fVar2);
   uVar5 = local_48;
-  uStack_40._4_4_ = fVar8 * param_2[4].v[3];
-  *(undefined8 *)param_2[4].v = uVar5;
-  *(undefined8 *)(param_2[4].v + 2) = uStack_40;
-  fVar1 = param_2[5].v[2];
-  fVar2 = param_2[5].v[1];
-  fVar3 = param_2[5].v[0];
+  uStack_40._4_4_ = fVar8 * peqs[4].v[3];
+  *(undefined8 *)peqs[4].v = uVar5;
+  *(undefined8 *)(peqs[4].v + 2) = uStack_40;
+  fVar1 = peqs[5].v[2];
+  fVar2 = peqs[5].v[1];
+  fVar3 = peqs[5].v[0];
   fVar7 = 1.0 / SQRT(fVar3 * fVar3 + fVar2 * fVar2 + fVar1 * fVar1);
   local_48 = CONCAT44(fVar7 * fVar2,fVar7 * fVar3);
   uStack_40._0_4_ = fVar7 * fVar1;
-  uStack_40._4_4_ = fVar7 * param_2[5].v[3];
-  *(undefined8 *)param_2[5].v = local_48;
-  *(undefined8 *)(param_2[5].v + 2) = uStack_40;
+  uStack_40._4_4_ = fVar7 * peqs[5].v[3];
+  *(undefined8 *)peqs[5].v = local_48;
+  *(undefined8 *)(peqs[5].v + 2) = uStack_40;
   return;
 }
 
@@ -300,7 +298,7 @@ Umbra::ShadowUtils::getCameraDof(Vector3 *__return_storage_ptr__,Matrix4x4 *para
 
 // 1429939D0  getFrustumVertices  (<external>/trees/iw8_magma/code_source/libs/umbra/source/runtime/umbrashadows.cpp:104)
 
-void __cdecl Umbra::ShadowUtils::getFrustumVertices(Vector3 *param_1,Vector4 *param_2)
+void __cdecl Umbra::ShadowUtils::getFrustumVertices(Vector3 *outVertices,Vector4 *planes)
 
 {
   float fVar1;
@@ -331,19 +329,19 @@ void __cdecl Umbra::ShadowUtils::getFrustumVertices(Vector3 *param_1,Vector4 *pa
   float fVar26;
   
   uVar18 = 0;
-  pVVar17 = param_1;
+  pVVar17 = outVertices;
   uVar22 = uVar18;
   do {
     iVar21 = (int)uVar22;
-    pVVar16 = param_2 + (ulonglong)(iVar21 >> 1 & 1) + 2;
-    pVVar19 = param_2 + ((longlong)uVar18 >> 2);
+    pVVar16 = planes + (ulonglong)(iVar21 >> 1 & 1) + 2;
+    pVVar19 = planes + ((longlong)uVar18 >> 2);
     fVar1 = pVVar16->v[1];
     fVar2 = pVVar16->v[2];
     fVar3 = pVVar16->v[3];
-    fVar4 = param_2[4].v[0];
-    fVar5 = param_2[4].v[1];
-    fVar6 = param_2[4].v[2];
-    fVar7 = param_2[4].v[3];
+    fVar4 = planes[4].v[0];
+    fVar5 = planes[4].v[1];
+    fVar6 = planes[4].v[2];
+    fVar7 = planes[4].v[3];
     fVar10 = fVar6 * fVar1 - fVar5 * fVar2;
     fVar11 = fVar4 * fVar2 - fVar6 * pVVar16->v[0];
     fVar12 = fVar5 * pVVar16->v[0] - fVar4 * fVar1;
@@ -372,9 +370,9 @@ void __cdecl Umbra::ShadowUtils::getFrustumVertices(Vector3 *param_1,Vector4 *pa
     pVVar17->v[2] =
          -(((fVar4 * fVar10 - fVar5 * fVar9) * fVar3 + fVar12 * fVar2 +
            (fVar9 * fVar6 - fVar1 * fVar8) * fVar7) * fVar26);
-    pVVar16 = param_2 + ((longlong)(uVar18 + 1) >> 2);
-    pVVar19 = param_2 + (ulonglong)((int)(iVar21 + 1U) >> 1 & 1) + 2;
-    pVVar20 = param_2 + (ulonglong)(iVar21 + 1U & 1) + 4;
+    pVVar16 = planes + ((longlong)(uVar18 + 1) >> 2);
+    pVVar19 = planes + (ulonglong)((int)(iVar21 + 1U) >> 1 & 1) + 2;
+    pVVar20 = planes + (ulonglong)(iVar21 + 1U & 1) + 4;
     fVar1 = pVVar19->v[2];
     fVar2 = pVVar20->v[1];
     fVar3 = pVVar20->v[2];
@@ -410,22 +408,22 @@ void __cdecl Umbra::ShadowUtils::getFrustumVertices(Vector3 *param_1,Vector4 *pa
     pVVar17 = pVVar17 + 2;
     uVar18 = uVar18 + 2;
   } while ((int)(iVar21 + 2U) < 8);
-  fVar1 = param_1->v[2];
-  fVar2 = param_1->v[0];
-  fVar3 = param_1->v[1];
-  *(undefined8 *)param_1->v = *(undefined8 *)param_1[1].v;
-  param_1->v[2] = param_1[1].v[2];
+  fVar1 = outVertices->v[2];
+  fVar2 = outVertices->v[0];
+  fVar3 = outVertices->v[1];
+  *(undefined8 *)outVertices->v = *(undefined8 *)outVertices[1].v;
+  outVertices->v[2] = outVertices[1].v[2];
   auVar24 = vunpcklps_avx(ZEXT416((uint)fVar2),ZEXT416((uint)fVar3));
-  *(longlong *)param_1[1].v = auVar24._0_8_;
-  param_1[1].v[2] = fVar1;
-  fVar1 = param_1[4].v[2];
-  fVar2 = param_1[4].v[0];
-  fVar3 = param_1[4].v[1];
-  *(undefined8 *)param_1[4].v = *(undefined8 *)param_1[5].v;
-  param_1[4].v[2] = param_1[5].v[2];
+  *(longlong *)outVertices[1].v = auVar24._0_8_;
+  outVertices[1].v[2] = fVar1;
+  fVar1 = outVertices[4].v[2];
+  fVar2 = outVertices[4].v[0];
+  fVar3 = outVertices[4].v[1];
+  *(undefined8 *)outVertices[4].v = *(undefined8 *)outVertices[5].v;
+  outVertices[4].v[2] = outVertices[5].v[2];
   auVar24 = vunpcklps_avx(ZEXT416((uint)fVar2),ZEXT416((uint)fVar3));
-  *(longlong *)param_1[5].v = auVar24._0_8_;
-  param_1[5].v[2] = fVar1;
+  *(longlong *)outVertices[5].v = auVar24._0_8_;
+  outVertices[5].v[2] = fVar1;
   return;
 }
 
@@ -437,7 +435,7 @@ void __cdecl Umbra::ShadowUtils::getFrustumVertices(Vector3 *param_1,Vector4 *pa
 
 void __cdecl
 Umbra::ShadowUtils::getShadowClipPlanes
-          (Vector3 *param_1,Vector4 *param_2,Vector4 *param_3,int *param_4)
+          (Vector3 *lightToWorld,Vector4 *planes,Vector4 *planeArray,int *planeCount)
 
 {
   float fVar1;
@@ -517,70 +515,70 @@ Umbra::ShadowUtils::getShadowClipPlanes
   
   local_c8 = __security_cookie ^ (ulonglong)auStack_2d8;
   fVar17 = 1.1920929e-07;
-  if (((1.1920929e-07 < ABS(param_2->v[0] - param_1->v[0])) ||
-      (1.1920929e-07 < ABS(param_2->v[1] - param_1->v[1]))) ||
-     (1.1920929e-07 < ABS(param_2->v[2] - param_1->v[2]))) {
-    *param_4 = 0;
-    fVar16 = param_1->v[1];
-    fVar12 = param_1->v[0];
-    fVar13 = param_1->v[2];
+  if (((1.1920929e-07 < ABS(planes->v[0] - lightToWorld->v[0])) ||
+      (1.1920929e-07 < ABS(planes->v[1] - lightToWorld->v[1]))) ||
+     (1.1920929e-07 < ABS(planes->v[2] - lightToWorld->v[2]))) {
+    *planeCount = 0;
+    fVar16 = lightToWorld->v[1];
+    fVar12 = lightToWorld->v[0];
+    fVar13 = lightToWorld->v[2];
     iVar8 = 0;
     fVar18 = 0.0;
-    if (fVar16 * param_2->v[1] + fVar12 * param_2->v[0] + fVar13 * param_2->v[2] < 0.0) {
-      uVar4 = *(undefined8 *)(param_2->v + 2);
-      *(undefined8 *)param_3->v = *(undefined8 *)param_2->v;
-      *(undefined8 *)(param_3->v + 2) = uVar4;
-      *param_4 = *param_4 + 1;
-      fVar16 = param_1->v[1];
-      fVar12 = param_1->v[0];
-      fVar13 = param_1->v[2];
-      iVar8 = *param_4;
+    if (fVar16 * planes->v[1] + fVar12 * planes->v[0] + fVar13 * planes->v[2] < 0.0) {
+      uVar4 = *(undefined8 *)(planes->v + 2);
+      *(undefined8 *)planeArray->v = *(undefined8 *)planes->v;
+      *(undefined8 *)(planeArray->v + 2) = uVar4;
+      *planeCount = *planeCount + 1;
+      fVar16 = lightToWorld->v[1];
+      fVar12 = lightToWorld->v[0];
+      fVar13 = lightToWorld->v[2];
+      iVar8 = *planeCount;
     }
-    if (fVar16 * param_2[1].v[1] + fVar12 * param_2[1].v[0] + fVar13 * param_2[1].v[2] < 0.0) {
-      uVar4 = *(undefined8 *)(param_2[1].v + 2);
-      *(undefined8 *)param_3[iVar8].v = *(undefined8 *)param_2[1].v;
-      *(undefined8 *)(param_3[iVar8].v + 2) = uVar4;
-      *param_4 = *param_4 + 1;
-      iVar8 = *param_4;
-      fVar16 = param_1->v[1];
-      fVar12 = param_1->v[0];
-      fVar13 = param_1->v[2];
+    if (fVar16 * planes[1].v[1] + fVar12 * planes[1].v[0] + fVar13 * planes[1].v[2] < 0.0) {
+      uVar4 = *(undefined8 *)(planes[1].v + 2);
+      *(undefined8 *)planeArray[iVar8].v = *(undefined8 *)planes[1].v;
+      *(undefined8 *)(planeArray[iVar8].v + 2) = uVar4;
+      *planeCount = *planeCount + 1;
+      iVar8 = *planeCount;
+      fVar16 = lightToWorld->v[1];
+      fVar12 = lightToWorld->v[0];
+      fVar13 = lightToWorld->v[2];
     }
-    if (fVar16 * param_2[2].v[1] + fVar12 * param_2[2].v[0] + fVar13 * param_2[2].v[2] < 0.0) {
-      uVar4 = *(undefined8 *)(param_2[2].v + 2);
-      *(undefined8 *)param_3[iVar8].v = *(undefined8 *)param_2[2].v;
-      *(undefined8 *)(param_3[iVar8].v + 2) = uVar4;
-      *param_4 = *param_4 + 1;
-      iVar8 = *param_4;
-      fVar16 = param_1->v[1];
-      fVar12 = param_1->v[0];
-      fVar13 = param_1->v[2];
+    if (fVar16 * planes[2].v[1] + fVar12 * planes[2].v[0] + fVar13 * planes[2].v[2] < 0.0) {
+      uVar4 = *(undefined8 *)(planes[2].v + 2);
+      *(undefined8 *)planeArray[iVar8].v = *(undefined8 *)planes[2].v;
+      *(undefined8 *)(planeArray[iVar8].v + 2) = uVar4;
+      *planeCount = *planeCount + 1;
+      iVar8 = *planeCount;
+      fVar16 = lightToWorld->v[1];
+      fVar12 = lightToWorld->v[0];
+      fVar13 = lightToWorld->v[2];
     }
-    if (fVar16 * param_2[3].v[1] + fVar12 * param_2[3].v[0] + fVar13 * param_2[3].v[2] < 0.0) {
-      uVar4 = *(undefined8 *)(param_2[3].v + 2);
-      *(undefined8 *)param_3[iVar8].v = *(undefined8 *)param_2[3].v;
-      *(undefined8 *)(param_3[iVar8].v + 2) = uVar4;
-      *param_4 = *param_4 + 1;
-      iVar8 = *param_4;
-      fVar16 = param_1->v[1];
-      fVar12 = param_1->v[0];
-      fVar13 = param_1->v[2];
+    if (fVar16 * planes[3].v[1] + fVar12 * planes[3].v[0] + fVar13 * planes[3].v[2] < 0.0) {
+      uVar4 = *(undefined8 *)(planes[3].v + 2);
+      *(undefined8 *)planeArray[iVar8].v = *(undefined8 *)planes[3].v;
+      *(undefined8 *)(planeArray[iVar8].v + 2) = uVar4;
+      *planeCount = *planeCount + 1;
+      iVar8 = *planeCount;
+      fVar16 = lightToWorld->v[1];
+      fVar12 = lightToWorld->v[0];
+      fVar13 = lightToWorld->v[2];
     }
-    if (fVar16 * param_2[4].v[1] + fVar12 * param_2[4].v[0] + fVar13 * param_2[4].v[2] < 0.0) {
-      uVar4 = *(undefined8 *)(param_2[4].v + 2);
-      *(undefined8 *)param_3[iVar8].v = *(undefined8 *)param_2[4].v;
-      *(undefined8 *)(param_3[iVar8].v + 2) = uVar4;
-      *param_4 = *param_4 + 1;
-      iVar8 = *param_4;
-      fVar16 = param_1->v[1];
-      fVar12 = param_1->v[0];
-      fVar13 = param_1->v[2];
+    if (fVar16 * planes[4].v[1] + fVar12 * planes[4].v[0] + fVar13 * planes[4].v[2] < 0.0) {
+      uVar4 = *(undefined8 *)(planes[4].v + 2);
+      *(undefined8 *)planeArray[iVar8].v = *(undefined8 *)planes[4].v;
+      *(undefined8 *)(planeArray[iVar8].v + 2) = uVar4;
+      *planeCount = *planeCount + 1;
+      iVar8 = *planeCount;
+      fVar16 = lightToWorld->v[1];
+      fVar12 = lightToWorld->v[0];
+      fVar13 = lightToWorld->v[2];
     }
-    if (fVar16 * param_2[5].v[1] + fVar12 * param_2[5].v[0] + fVar13 * param_2[5].v[2] < 0.0) {
-      uVar4 = *(undefined8 *)(param_2[5].v + 2);
-      *(undefined8 *)param_3[iVar8].v = *(undefined8 *)param_2[5].v;
-      *(undefined8 *)(param_3[iVar8].v + 2) = uVar4;
-      *param_4 = *param_4 + 1;
+    if (fVar16 * planes[5].v[1] + fVar12 * planes[5].v[0] + fVar13 * planes[5].v[2] < 0.0) {
+      uVar4 = *(undefined8 *)(planes[5].v + 2);
+      *(undefined8 *)planeArray[iVar8].v = *(undefined8 *)planes[5].v;
+      *(undefined8 *)(planeArray[iVar8].v + 2) = uVar4;
+      *planeCount = *planeCount + 1;
     }
     _local_298 = ZEXT812(0);
     afStack_294[2] = 0.0;
@@ -594,7 +592,7 @@ Umbra::ShadowUtils::getShadowClipPlanes
     uStack_240 = 0;
     _local_278 = _local_298;
     _local_258 = _local_298;
-    getFrustumVertices((Vector3 *)local_298,param_2);
+    getFrustumVertices((Vector3 *)local_298,planes);
     lVar10 = 6;
     local_228[3] = 9.80909e-45;
     lVar11 = 2;
@@ -749,9 +747,9 @@ Umbra::ShadowUtils::getShadowClipPlanes
     uStack_b0 = unaff_XMM15_Qb;
     do {
       lVar11 = (longlong)piVar9[-1];
-      fVar16 = param_1->v[1];
-      fVar12 = param_1->v[0];
-      fVar13 = param_1->v[2];
+      fVar16 = lightToWorld->v[1];
+      fVar12 = lightToWorld->v[0];
+      fVar13 = lightToWorld->v[2];
       lVar5 = (longlong)*piVar9;
       fVar1 = fVar16 * local_228[lVar11 * 7 + 1] + fVar12 * local_228[lVar11 * 7] +
               fVar13 * local_228[lVar11 * 7 + 2];
@@ -786,11 +784,11 @@ Umbra::ShadowUtils::getShadowClipPlanes
         auVar3 = vinsertps_avx(auVar3,ZEXT416((uint)-(fVar15 * fVar13 + fVar1 * fVar14 +
                                                      *(float *)(local_298 + lVar11 * 0xc + 8) *
                                                      fVar16)),0x30);
-        *(undefined1 (*) [16])param_3[*param_4].v = auVar3;
-        *param_4 = *param_4 + 1;
-        fVar16 = param_1->v[1];
-        fVar12 = param_1->v[0];
-        fVar13 = param_1->v[2];
+        *(undefined1 (*) [16])planeArray[*planeCount].v = auVar3;
+        *planeCount = *planeCount + 1;
+        fVar16 = lightToWorld->v[1];
+        fVar12 = lightToWorld->v[0];
+        fVar13 = lightToWorld->v[2];
       }
       lVar11 = (longlong)piVar9[3];
       lVar5 = (longlong)piVar9[4];
@@ -834,8 +832,8 @@ LAB_1429958ba:
                                                         fVar13 + fVar1 * fVar15 +
                                                        *(float *)(local_298 + lVar11 * 0xc + 8) *
                                                        fVar16)),0x30);
-          *(undefined1 (*) [16])param_3[*param_4].v = auVar3;
-          *param_4 = *param_4 + 1;
+          *(undefined1 (*) [16])planeArray[*planeCount].v = auVar3;
+          *planeCount = *planeCount + 1;
         }
       }
       else {
@@ -845,43 +843,43 @@ LAB_1429958ba:
       piVar9 = piVar9 + 8;
       lVar10 = lVar10 + -1;
     } while (lVar10 != 0);
-    if (0x10 < *param_4) {
+    if (0x10 < *planeCount) {
       _wassert(L"planeCount <= MaxShadowClipPlanes",
                L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbrashadows.cpp",
                0xf1);
     }
   }
   else {
-    *param_4 = 0;
-    uVar4 = *(undefined8 *)(param_2->v + 2);
-    *(undefined8 *)param_3->v = *(undefined8 *)param_2->v;
-    *(undefined8 *)(param_3->v + 2) = uVar4;
-    iVar8 = *param_4;
-    *param_4 = iVar8 + 1;
-    uVar4 = *(undefined8 *)(param_2[1].v + 2);
-    *(undefined8 *)param_3[(longlong)iVar8 + 1].v = *(undefined8 *)param_2[1].v;
-    *(undefined8 *)(param_3[(longlong)iVar8 + 1].v + 2) = uVar4;
-    iVar8 = *param_4;
-    *param_4 = iVar8 + 1;
-    uVar4 = *(undefined8 *)(param_2[2].v + 2);
-    *(undefined8 *)param_3[(longlong)iVar8 + 1].v = *(undefined8 *)param_2[2].v;
-    *(undefined8 *)(param_3[(longlong)iVar8 + 1].v + 2) = uVar4;
-    iVar8 = *param_4;
-    *param_4 = iVar8 + 1;
-    uVar4 = *(undefined8 *)(param_2[3].v + 2);
-    *(undefined8 *)param_3[(longlong)iVar8 + 1].v = *(undefined8 *)param_2[3].v;
-    *(undefined8 *)(param_3[(longlong)iVar8 + 1].v + 2) = uVar4;
-    iVar8 = *param_4;
-    *param_4 = iVar8 + 1;
-    uVar4 = *(undefined8 *)(param_2[4].v + 2);
-    *(undefined8 *)param_3[(longlong)iVar8 + 1].v = *(undefined8 *)param_2[4].v;
-    *(undefined8 *)(param_3[(longlong)iVar8 + 1].v + 2) = uVar4;
-    iVar8 = *param_4;
-    *param_4 = iVar8 + 1;
-    uVar4 = *(undefined8 *)(param_2[5].v + 2);
-    *(undefined8 *)param_3[(longlong)iVar8 + 1].v = *(undefined8 *)param_2[5].v;
-    *(undefined8 *)(param_3[(longlong)iVar8 + 1].v + 2) = uVar4;
-    *param_4 = *param_4 + 1;
+    *planeCount = 0;
+    uVar4 = *(undefined8 *)(planes->v + 2);
+    *(undefined8 *)planeArray->v = *(undefined8 *)planes->v;
+    *(undefined8 *)(planeArray->v + 2) = uVar4;
+    iVar8 = *planeCount;
+    *planeCount = iVar8 + 1;
+    uVar4 = *(undefined8 *)(planes[1].v + 2);
+    *(undefined8 *)planeArray[(longlong)iVar8 + 1].v = *(undefined8 *)planes[1].v;
+    *(undefined8 *)(planeArray[(longlong)iVar8 + 1].v + 2) = uVar4;
+    iVar8 = *planeCount;
+    *planeCount = iVar8 + 1;
+    uVar4 = *(undefined8 *)(planes[2].v + 2);
+    *(undefined8 *)planeArray[(longlong)iVar8 + 1].v = *(undefined8 *)planes[2].v;
+    *(undefined8 *)(planeArray[(longlong)iVar8 + 1].v + 2) = uVar4;
+    iVar8 = *planeCount;
+    *planeCount = iVar8 + 1;
+    uVar4 = *(undefined8 *)(planes[3].v + 2);
+    *(undefined8 *)planeArray[(longlong)iVar8 + 1].v = *(undefined8 *)planes[3].v;
+    *(undefined8 *)(planeArray[(longlong)iVar8 + 1].v + 2) = uVar4;
+    iVar8 = *planeCount;
+    *planeCount = iVar8 + 1;
+    uVar4 = *(undefined8 *)(planes[4].v + 2);
+    *(undefined8 *)planeArray[(longlong)iVar8 + 1].v = *(undefined8 *)planes[4].v;
+    *(undefined8 *)(planeArray[(longlong)iVar8 + 1].v + 2) = uVar4;
+    iVar8 = *planeCount;
+    *planeCount = iVar8 + 1;
+    uVar4 = *(undefined8 *)(planes[5].v + 2);
+    *(undefined8 *)planeArray[(longlong)iVar8 + 1].v = *(undefined8 *)planes[5].v;
+    *(undefined8 *)(planeArray[(longlong)iVar8 + 1].v + 2) = uVar4;
+    *planeCount = *planeCount + 1;
   }
   return;
 }
@@ -893,7 +891,8 @@ LAB_1429958ba:
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __cdecl
-Umbra::ShadowUtils::getWorldToLightMatrix(Matrix4x4 *param_1,Matrix4x4 *param_2,Vector3 *param_3)
+Umbra::ShadowUtils::getWorldToLightMatrix
+          (Matrix4x4 *outWorldToLight,Matrix4x4 *inWorldToClip,Vector3 *inLightToWorldDir)
 
 {
   float fVar1;
@@ -908,14 +907,14 @@ Umbra::ShadowUtils::getWorldToLightMatrix(Matrix4x4 *param_1,Matrix4x4 *param_2,
   ulonglong local_a8;
   
   local_a8 = __security_cookie ^ (ulonglong)auStack_108;
-  fVar4 = param_2->m[2][0];
-  fVar6 = param_2->m[2][1];
-  fVar3 = param_2->m[2][2];
+  fVar4 = inWorldToClip->m[2][0];
+  fVar6 = inWorldToClip->m[2][1];
+  fVar3 = inWorldToClip->m[2][2];
   fVar2 = 1.0 / SQRT(fVar6 * fVar6 + fVar4 * fVar4 + fVar3 * fVar3);
   fVar4 = fVar4 * fVar2;
   fVar6 = fVar6 * fVar2;
   fVar3 = fVar3 * fVar2;
-  MatrixFactory::orthonormalBasis(&local_e8,param_3);
+  MatrixFactory::orthonormalBasis(&local_e8,inLightToWorldDir);
   fVar2 = fVar4 * local_e8.m[0][1] + fVar6 * local_e8.m[1][1] + fVar3 * local_e8.m[2][1];
   fVar4 = fVar4 * local_e8.m[0][0] + fVar6 * local_e8.m[1][0] + fVar3 * local_e8.m[2][0];
   fVar6 = local_e8.m[0][1] * fVar2 + local_e8.m[0][0] * fVar4;
@@ -923,20 +922,20 @@ Umbra::ShadowUtils::getWorldToLightMatrix(Matrix4x4 *param_1,Matrix4x4 *param_2,
   fVar4 = local_e8.m[2][1] * fVar2 + local_e8.m[2][0] * fVar4;
   fVar2 = fVar3 * fVar3 + fVar6 * fVar6 + fVar4 * fVar4;
   if (SQRT(fVar2) <= 0.001) {
-    param_1->m[0][2] = local_e8.m[0][2];
-    param_1->m[1][2] = local_e8.m[1][2];
-    param_1->m[0][3] = local_e8.m[0][3];
-    *(undefined8 *)(param_1->m[2] + 2) = local_e8.m[2]._8_8_;
-    *(undefined8 *)param_1->m[3] = local_e8.m[3]._0_8_;
-    param_1->m[1][3] = local_e8.m[1][3];
-    param_1->m[3][2] = local_e8.m[3][2];
-    param_1->m[0][0] = local_e8.m[0][0];
-    param_1->m[0][1] = local_e8.m[0][1];
-    param_1->m[1][0] = local_e8.m[1][0];
-    param_1->m[1][1] = local_e8.m[1][1];
-    param_1->m[2][0] = local_e8.m[2][0];
-    param_1->m[2][1] = local_e8.m[2][1];
-    param_1->m[3][3] = local_e8.m[3][3];
+    outWorldToLight->m[0][2] = local_e8.m[0][2];
+    outWorldToLight->m[1][2] = local_e8.m[1][2];
+    outWorldToLight->m[0][3] = local_e8.m[0][3];
+    *(undefined8 *)(outWorldToLight->m[2] + 2) = local_e8.m[2]._8_8_;
+    *(undefined8 *)outWorldToLight->m[3] = local_e8.m[3]._0_8_;
+    outWorldToLight->m[1][3] = local_e8.m[1][3];
+    outWorldToLight->m[3][2] = local_e8.m[3][2];
+    outWorldToLight->m[0][0] = local_e8.m[0][0];
+    outWorldToLight->m[0][1] = local_e8.m[0][1];
+    outWorldToLight->m[1][0] = local_e8.m[1][0];
+    outWorldToLight->m[1][1] = local_e8.m[1][1];
+    outWorldToLight->m[2][0] = local_e8.m[2][0];
+    outWorldToLight->m[2][1] = local_e8.m[2][1];
+    outWorldToLight->m[3][3] = local_e8.m[3][3];
   }
   else {
     if (fVar2 != 0.0) {
@@ -945,25 +944,25 @@ Umbra::ShadowUtils::getWorldToLightMatrix(Matrix4x4 *param_1,Matrix4x4 *param_2,
       fVar3 = fVar3 * fVar2;
       fVar4 = fVar4 * fVar2;
     }
-    fVar2 = fVar4 * param_3->v[1] - fVar3 * param_3->v[2];
-    fVar5 = fVar6 * param_3->v[2] - fVar4 * param_3->v[0];
-    fVar1 = fVar3 * param_3->v[0] - fVar6 * param_3->v[1];
+    fVar2 = fVar4 * inLightToWorldDir->v[1] - fVar3 * inLightToWorldDir->v[2];
+    fVar5 = fVar6 * inLightToWorldDir->v[2] - fVar4 * inLightToWorldDir->v[0];
+    fVar1 = fVar3 * inLightToWorldDir->v[0] - fVar6 * inLightToWorldDir->v[1];
     fVar7 = 1.0 / SQRT(fVar5 * fVar5 + fVar2 * fVar2 + fVar1 * fVar1);
     fVar2 = fVar7 * fVar2;
     fVar5 = fVar7 * fVar5;
     fVar7 = fVar7 * fVar1;
-    Matrix4x4::ident(param_1);
-    param_1->m[0][0] = fVar6;
-    param_1->m[1][0] = fVar3;
-    param_1->m[2][0] = fVar4;
-    param_1->m[0][1] = fVar2;
-    param_1->m[1][1] = fVar5;
-    param_1->m[2][1] = fVar7;
-    param_1->m[0][2] = param_3->v[0];
-    param_1->m[1][2] = param_3->v[1];
-    param_1->m[2][2] = param_3->v[2];
+    Matrix4x4::ident(outWorldToLight);
+    outWorldToLight->m[0][0] = fVar6;
+    outWorldToLight->m[1][0] = fVar3;
+    outWorldToLight->m[2][0] = fVar4;
+    outWorldToLight->m[0][1] = fVar2;
+    outWorldToLight->m[1][1] = fVar5;
+    outWorldToLight->m[2][1] = fVar7;
+    outWorldToLight->m[0][2] = inLightToWorldDir->v[0];
+    outWorldToLight->m[1][2] = inLightToWorldDir->v[1];
+    outWorldToLight->m[2][2] = inLightToWorldDir->v[2];
   }
-  Matrix4x4::transpose(param_1);
+  Matrix4x4::transpose(outWorldToLight);
   return;
 }
 
@@ -971,7 +970,8 @@ Umbra::ShadowUtils::getWorldToLightMatrix(Matrix4x4 *param_1,Matrix4x4 *param_2,
 // 142992B00  getAABB  (<external>/trees/iw8_magma/code_source/libs/umbra/source/runtime/umbrashadows.cpp:287)
 
 void __cdecl
-Umbra::ShadowUtils::getAABB(AABB *param_1,Matrix4x4 *param_2,Vector3 *param_3,int param_4)
+Umbra::ShadowUtils::getAABB
+          (AABB *outAABB,Matrix4x4 *inBasis,Vector3 *inVertexArray,int inVertexCount)
 
 {
   float fVar1;
@@ -1020,7 +1020,7 @@ Umbra::ShadowUtils::getAABB(AABB *param_1,Matrix4x4 *param_2,Vector3 *param_3,in
   
   auVar29 = ZEXT464(0x7f7fffff);
   auVar32 = ZEXT464(0xff7fffff);
-  lVar20 = (longlong)param_4;
+  lVar20 = (longlong)inVertexCount;
   lVar21 = 0;
   local_c8 = -3.4028235e+38;
   fStack_c4 = -3.4028235e+38;
@@ -1033,28 +1033,28 @@ Umbra::ShadowUtils::getAABB(AABB *param_1,Matrix4x4 *param_2,Vector3 *param_3,in
   auVar30 = ZEXT1664(auVar29._0_16_);
   auVar31 = ZEXT1664(auVar29._0_16_);
   if (3 < lVar20) {
-    pfVar19 = param_3[2].v + 1;
+    pfVar19 = inVertexArray[2].v + 1;
     lVar18 = (lVar20 - 4U >> 2) + 1;
     lVar21 = lVar18 * 4;
     do {
       fVar1 = pfVar19[-7];
       fVar2 = pfVar19[-5];
       fVar3 = pfVar19[-6];
-      dVar27 = 1.0 / (double)(fVar1 * param_2->m[3][0] + fVar3 * param_2->m[3][1] +
-                              fVar2 * param_2->m[3][2] + param_2->m[3][3]);
-      dVar10 = (double)(fVar1 * param_2->m[0][0] + fVar3 * param_2->m[0][1] +
-                        fVar2 * param_2->m[0][2] + param_2->m[0][3]) * dVar27;
+      dVar27 = 1.0 / (double)(fVar1 * inBasis->m[3][0] + fVar3 * inBasis->m[3][1] +
+                              fVar2 * inBasis->m[3][2] + inBasis->m[3][3]);
+      dVar10 = (double)(fVar1 * inBasis->m[0][0] + fVar3 * inBasis->m[0][1] +
+                        fVar2 * inBasis->m[0][2] + inBasis->m[0][3]) * dVar27;
       auVar26._0_4_ = (float)dVar10;
       auVar26._4_4_ = (int)((ulonglong)dVar10 >> 0x20);
       auVar26._8_8_ = 0;
       fVar4 = pfVar19[-2];
-      dVar10 = (double)(fVar3 * param_2->m[1][1] + fVar1 * param_2->m[1][0] +
-                        fVar2 * param_2->m[1][2] + param_2->m[1][3]) * dVar27;
+      dVar10 = (double)(fVar3 * inBasis->m[1][1] + fVar1 * inBasis->m[1][0] +
+                        fVar2 * inBasis->m[1][2] + inBasis->m[1][3]) * dVar27;
       auVar24._0_4_ = (float)dVar10;
       auVar24._4_4_ = (int)((ulonglong)dVar10 >> 0x20);
       auVar24._8_8_ = 0;
-      dVar27 = (double)(fVar1 * param_2->m[2][0] + fVar3 * param_2->m[2][1] +
-                        fVar2 * param_2->m[2][2] + param_2->m[2][3]) * dVar27;
+      dVar27 = (double)(fVar1 * inBasis->m[2][0] + fVar3 * inBasis->m[2][1] +
+                        fVar2 * inBasis->m[2][2] + inBasis->m[2][3]) * dVar27;
       fVar1 = pfVar19[-4];
       auVar22._0_4_ = (float)dVar27;
       auVar22._4_4_ = (int)((ulonglong)dVar27 >> 0x20);
@@ -1066,12 +1066,12 @@ Umbra::ShadowUtils::getAABB(AABB *param_1,Matrix4x4 *param_2,Vector3 *param_3,in
       fVar2 = pfVar19[-3];
       auVar25 = vminss_avx(auVar24,auVar30._0_16_);
       auVar24 = vmaxss_avx(auVar24,auVar33._0_16_);
-      local_b0[0] = 1.0 / (fVar2 * param_2->m[3][1] + fVar1 * param_2->m[3][0] +
-                           fVar4 * param_2->m[3][2] + param_2->m[3][3]);
-      local_b8 = (fVar1 * param_2->m[0][0] + fVar2 * param_2->m[0][1] + fVar4 * param_2->m[0][2] +
-                 param_2->m[0][3]) * local_b0[0];
-      local_b4 = (fVar2 * param_2->m[1][1] + fVar1 * param_2->m[1][0] + fVar4 * param_2->m[1][2] +
-                 param_2->m[1][3]) * local_b0[0];
+      local_b0[0] = 1.0 / (fVar2 * inBasis->m[3][1] + fVar1 * inBasis->m[3][0] +
+                           fVar4 * inBasis->m[3][2] + inBasis->m[3][3]);
+      local_b8 = (fVar1 * inBasis->m[0][0] + fVar2 * inBasis->m[0][1] + fVar4 * inBasis->m[0][2] +
+                 inBasis->m[0][3]) * local_b0[0];
+      local_b4 = (fVar2 * inBasis->m[1][1] + fVar1 * inBasis->m[1][0] + fVar4 * inBasis->m[1][2] +
+                 inBasis->m[1][3]) * local_b0[0];
       local_d8 = auVar9._0_4_;
       fStack_d4 = auVar25._0_4_;
       local_d0[0] = auVar8._0_4_;
@@ -1081,8 +1081,8 @@ Umbra::ShadowUtils::getAABB(AABB *param_1,Matrix4x4 *param_2,Vector3 *param_3,in
       fVar3 = ((Vector3 *)(pfVar19 + -1))->v[0];
       fVar5 = *pfVar19;
       fVar6 = pfVar19[1];
-      local_b0[0] = (fVar2 * param_2->m[2][1] + fVar1 * param_2->m[2][0] + fVar4 * param_2->m[2][2]
-                    + param_2->m[2][3]) * local_b0[0];
+      local_b0[0] = (fVar2 * inBasis->m[2][1] + fVar1 * inBasis->m[2][0] + fVar4 * inBasis->m[2][2]
+                    + inBasis->m[2][3]) * local_b0[0];
       pfVar17 = &local_b8;
       if (auVar9._0_4_ < local_b8) {
         pfVar17 = &local_d8;
@@ -1105,16 +1105,16 @@ Umbra::ShadowUtils::getAABB(AABB *param_1,Matrix4x4 *param_2,Vector3 *param_3,in
       if (local_b4 < auVar24._0_4_) {
         pfVar13 = &fStack_c4;
       }
-      fVar1 = 1.0 / (fVar3 * param_2->m[3][0] + fVar5 * param_2->m[3][1] + fVar6 * param_2->m[3][2]
-                    + param_2->m[3][3]);
-      local_b8 = (fVar3 * param_2->m[0][0] + fVar5 * param_2->m[0][1] + fVar6 * param_2->m[0][2] +
-                 param_2->m[0][3]) * fVar1;
+      fVar1 = 1.0 / (fVar3 * inBasis->m[3][0] + fVar5 * inBasis->m[3][1] + fVar6 * inBasis->m[3][2]
+                    + inBasis->m[3][3]);
+      local_b8 = (fVar3 * inBasis->m[0][0] + fVar5 * inBasis->m[0][1] + fVar6 * inBasis->m[0][2] +
+                 inBasis->m[0][3]) * fVar1;
       pfVar14 = local_b0;
       if (local_b0[0] < auVar22._0_4_) {
         pfVar14 = local_c0;
       }
-      local_b4 = (fVar5 * param_2->m[1][1] + fVar3 * param_2->m[1][0] + fVar6 * param_2->m[1][2] +
-                 param_2->m[1][3]) * fVar1;
+      local_b4 = (fVar5 * inBasis->m[1][1] + fVar3 * inBasis->m[1][0] + fVar6 * inBasis->m[1][2] +
+                 inBasis->m[1][3]) * fVar1;
       local_d0[0] = *pfVar11;
       local_c8 = *pfVar12;
       fStack_c4 = *pfVar13;
@@ -1122,8 +1122,8 @@ Umbra::ShadowUtils::getAABB(AABB *param_1,Matrix4x4 *param_2,Vector3 *param_3,in
       fVar2 = pfVar19[3];
       fVar4 = pfVar19[2];
       fVar7 = pfVar19[4];
-      local_b0[0] = (fVar5 * param_2->m[2][1] + fVar3 * param_2->m[2][0] + fVar6 * param_2->m[2][2]
-                    + param_2->m[2][3]) * fVar1;
+      local_b0[0] = (fVar5 * inBasis->m[2][1] + fVar3 * inBasis->m[2][0] + fVar6 * inBasis->m[2][2]
+                    + inBasis->m[2][3]) * fVar1;
       pfVar15 = &local_b8;
       if (*pfVar17 < local_b8) {
         pfVar15 = &local_d8;
@@ -1146,12 +1146,12 @@ Umbra::ShadowUtils::getAABB(AABB *param_1,Matrix4x4 *param_2,Vector3 *param_3,in
       if (local_b4 < *pfVar13) {
         pfVar12 = &fStack_c4;
       }
-      fVar1 = 1.0 / (fVar4 * param_2->m[3][0] + fVar2 * param_2->m[3][1] + fVar7 * param_2->m[3][2]
-                    + param_2->m[3][3]);
-      local_b8 = (fVar4 * param_2->m[0][0] + fVar2 * param_2->m[0][1] + fVar7 * param_2->m[0][2] +
-                 param_2->m[0][3]) * fVar1;
-      local_b4 = (fVar2 * param_2->m[1][1] + fVar4 * param_2->m[1][0] + fVar7 * param_2->m[1][2] +
-                 param_2->m[1][3]) * fVar1;
+      fVar1 = 1.0 / (fVar4 * inBasis->m[3][0] + fVar2 * inBasis->m[3][1] + fVar7 * inBasis->m[3][2]
+                    + inBasis->m[3][3]);
+      local_b8 = (fVar4 * inBasis->m[0][0] + fVar2 * inBasis->m[0][1] + fVar7 * inBasis->m[0][2] +
+                 inBasis->m[0][3]) * fVar1;
+      local_b4 = (fVar2 * inBasis->m[1][1] + fVar4 * inBasis->m[1][0] + fVar7 * inBasis->m[1][2] +
+                 inBasis->m[1][3]) * fVar1;
       pfVar13 = local_b0;
       if (local_b0[0] < *pfVar14) {
         pfVar13 = local_c0;
@@ -1165,8 +1165,8 @@ Umbra::ShadowUtils::getAABB(AABB *param_1,Matrix4x4 *param_2,Vector3 *param_3,in
         pfVar14 = &local_d8;
       }
       pfVar19 = pfVar19 + 0xc;
-      local_b0[0] = (fVar4 * param_2->m[2][0] + fVar2 * param_2->m[2][1] + fVar7 * param_2->m[2][2]
-                    + param_2->m[2][3]) * fVar1;
+      local_b0[0] = (fVar4 * inBasis->m[2][0] + fVar2 * inBasis->m[2][1] + fVar7 * inBasis->m[2][2]
+                    + inBasis->m[2][3]) * fVar1;
       auVar29 = ZEXT464((uint)*pfVar14);
       pfVar15 = &local_b4;
       if (*pfVar17 < local_b4) {
@@ -1204,26 +1204,26 @@ Umbra::ShadowUtils::getAABB(AABB *param_1,Matrix4x4 *param_2,Vector3 *param_3,in
   }
   if (lVar21 < lVar20) {
     lVar20 = lVar20 - lVar21;
-    pfVar19 = param_3[lVar21].v + 2;
+    pfVar19 = inVertexArray[lVar21].v + 2;
     do {
       fVar1 = pfVar19[-1];
       fVar2 = ((Vector3 *)(pfVar19 + -2))->v[0];
       fVar3 = *pfVar19;
       pfVar19 = pfVar19 + 3;
-      dVar27 = 1.0 / (double)(param_2->m[3][0] * fVar2 + param_2->m[3][1] * fVar1 +
-                              param_2->m[3][2] * fVar3 + param_2->m[3][3]);
-      dVar10 = (double)(param_2->m[0][0] * fVar2 + param_2->m[0][1] * fVar1 +
-                        fVar3 * param_2->m[0][2] + param_2->m[0][3]) * dVar27;
+      dVar27 = 1.0 / (double)(inBasis->m[3][0] * fVar2 + inBasis->m[3][1] * fVar1 +
+                              inBasis->m[3][2] * fVar3 + inBasis->m[3][3]);
+      dVar10 = (double)(inBasis->m[0][0] * fVar2 + inBasis->m[0][1] * fVar1 +
+                        fVar3 * inBasis->m[0][2] + inBasis->m[0][3]) * dVar27;
       auVar28._0_4_ = (float)dVar10;
       auVar28._4_4_ = (int)((ulonglong)dVar10 >> 0x20);
       auVar28._8_8_ = 0;
-      dVar10 = (double)(fVar2 * param_2->m[1][0] + fVar1 * param_2->m[1][1] +
-                        fVar3 * param_2->m[1][2] + param_2->m[1][3]) * dVar27;
+      dVar10 = (double)(fVar2 * inBasis->m[1][0] + fVar1 * inBasis->m[1][1] +
+                        fVar3 * inBasis->m[1][2] + inBasis->m[1][3]) * dVar27;
       auVar25._0_4_ = (float)dVar10;
       auVar25._4_4_ = (int)((ulonglong)dVar10 >> 0x20);
       auVar25._8_8_ = 0;
-      dVar27 = (double)(fVar2 * param_2->m[2][0] + fVar1 * param_2->m[2][1] +
-                        fVar3 * param_2->m[2][2] + param_2->m[2][3]) * dVar27;
+      dVar27 = (double)(fVar2 * inBasis->m[2][0] + fVar1 * inBasis->m[2][1] +
+                        fVar3 * inBasis->m[2][2] + inBasis->m[2][3]) * dVar27;
       auVar23._0_4_ = (float)dVar27;
       auVar23._4_4_ = (int)((ulonglong)dVar27 >> 0x20);
       auVar23._8_8_ = 0;
@@ -1248,10 +1248,10 @@ Umbra::ShadowUtils::getAABB(AABB *param_1,Matrix4x4 *param_2,Vector3 *param_3,in
       lVar20 = lVar20 + -1;
     } while (lVar20 != 0);
   }
-  *(ulonglong *)(param_1->m_min).v = CONCAT44(fStack_d4,local_d8);
-  (param_1->m_min).v[2] = local_d0[0];
-  *(ulonglong *)(param_1->m_max).v = CONCAT44(fStack_c4,local_c8);
-  (param_1->m_max).v[2] = local_c0[0];
+  *(ulonglong *)(outAABB->m_min).v = CONCAT44(fStack_d4,local_d8);
+  (outAABB->m_min).v[2] = local_d0[0];
+  *(ulonglong *)(outAABB->m_max).v = CONCAT44(fStack_c4,local_c8);
+  (outAABB->m_max).v[2] = local_c0[0];
   return;
 }
 
@@ -1261,7 +1261,7 @@ Umbra::ShadowUtils::getAABB(AABB *param_1,Matrix4x4 *param_2,Vector3 *param_3,in
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl Umbra::ShadowUtils::getAABB(AABB *param_1,Matrix4x4 *param_2,AABB *param_3)
+void __cdecl Umbra::ShadowUtils::getAABB(AABB *outAABB,Matrix4x4 *inBasis,AABB *inAABB)
 
 {
   float fVar1;
@@ -1297,20 +1297,20 @@ void __cdecl Umbra::ShadowUtils::getAABB(AABB *param_1,Matrix4x4 *param_2,AABB *
               );
     }
     if ((uVar5 & 4) == 0) {
-      local_90 = (param_3->m_min).v[2];
+      local_90 = (inAABB->m_min).v[2];
     }
     else {
-      local_90 = (param_3->m_max).v[2];
+      local_90 = (inAABB->m_max).v[2];
     }
     if ((uVar5 & 2) == 0) {
-      fVar1 = (param_3->m_min).v[1];
+      fVar1 = (inAABB->m_min).v[1];
     }
     else {
-      fVar1 = (param_3->m_max).v[1];
+      fVar1 = (inAABB->m_max).v[1];
     }
-    pAVar3 = (AABB *)&param_3->m_max;
+    pAVar3 = (AABB *)&inAABB->m_max;
     if ((uVar5 & 1) == 0) {
-      pAVar3 = param_3;
+      pAVar3 = inAABB;
     }
     uVar5 = uVar5 + 1;
     auVar2 = vunpcklps_avx(ZEXT416((uint)(pAVar3->m_min).v[0]),ZEXT416((uint)fVar1));
@@ -1318,7 +1318,7 @@ void __cdecl Umbra::ShadowUtils::getAABB(AABB *param_1,Matrix4x4 *param_2,AABB *
     *(float *)(puVar4 + 1) = local_90;
     puVar4 = (undefined8 *)((longlong)puVar4 + 0xc);
   } while ((int)uVar5 < 8);
-  getAABB(param_1,param_2,(Vector3 *)local_88,8);
+  getAABB(outAABB,inBasis,(Vector3 *)local_88,8);
   return;
 }
 
@@ -1330,7 +1330,7 @@ void __cdecl Umbra::ShadowUtils::getAABB(AABB *param_1,Matrix4x4 *param_2,AABB *
 
 void __cdecl
 Umbra::ShadowUtils::getLightSpaceAABB
-          (AABB *param_1,Matrix4x4 *param_2,Vector4 *param_3,AABB *param_4)
+          (AABB *outAABB,Matrix4x4 *inWorldToLight,Vector4 *inFrustumPlanes,AABB *worldBounds)
 
 {
   float fVar1;
@@ -1428,8 +1428,8 @@ Umbra::ShadowUtils::getLightSpaceAABB
   auVar21 = ZEXT1664(auVar26);
   auVar23 = ZEXT1664(auVar26);
   auVar25 = ZEXT1664(auVar26);
-  if ((((param_2->m[3][0] != 0.0) || (param_2->m[3][1] != 0.0)) || (param_2->m[3][2] != 0.0)) ||
-     (param_2->m[3][3] != 1.0)) {
+  if ((((inWorldToLight->m[3][0] != 0.0) || (inWorldToLight->m[3][1] != 0.0)) ||
+      (inWorldToLight->m[3][2] != 0.0)) || (inWorldToLight->m[3][3] != 1.0)) {
     _wassert(L"inWorldToLight.getRow(3) == Vector4(0,0,0,1)",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbrashadows.cpp",
              0x14c);
@@ -1454,32 +1454,32 @@ Umbra::ShadowUtils::getLightSpaceAABB
       fVar28 = auVar29._0_4_;
     }
     if ((uVar12 & 4) == 0) {
-      fVar15 = (param_4->m_min).v[2];
+      fVar15 = (worldBounds->m_min).v[2];
     }
     else {
-      fVar15 = (param_4->m_max).v[2];
+      fVar15 = (worldBounds->m_max).v[2];
     }
     if ((uVar12 & 2) == 0) {
-      fVar14 = (param_4->m_min).v[1];
+      fVar14 = (worldBounds->m_min).v[1];
     }
     else {
-      fVar14 = (param_4->m_max).v[1];
+      fVar14 = (worldBounds->m_max).v[1];
     }
-    pAVar2 = (AABB *)&param_4->m_max;
+    pAVar2 = (AABB *)&worldBounds->m_max;
     if ((uVar12 & 1) == 0) {
-      pAVar2 = param_4;
+      pAVar2 = worldBounds;
     }
     fVar1 = (pAVar2->m_min).v[0];
-    local_1c8 = fVar1 * param_2->m[0][0] + fVar14 * param_2->m[0][1] + fVar15 * param_2->m[0][2] +
-                param_2->m[0][3];
-    local_1c4 = fVar1 * param_2->m[1][0] + fVar14 * param_2->m[1][1] + fVar15 * param_2->m[1][2] +
-                param_2->m[1][3];
+    local_1c8 = fVar1 * inWorldToLight->m[0][0] + fVar14 * inWorldToLight->m[0][1] +
+                fVar15 * inWorldToLight->m[0][2] + inWorldToLight->m[0][3];
+    local_1c4 = fVar1 * inWorldToLight->m[1][0] + fVar14 * inWorldToLight->m[1][1] +
+                fVar15 * inWorldToLight->m[1][2] + inWorldToLight->m[1][3];
     pfVar8 = &local_190;
     if (local_1c8 < fVar28) {
       pfVar8 = &local_1c8;
     }
-    local_1c0[0] = fVar14 * param_2->m[2][1] + fVar1 * param_2->m[2][0] + fVar15 * param_2->m[2][2]
-                   + param_2->m[2][3];
+    local_1c0[0] = fVar14 * inWorldToLight->m[2][1] + fVar1 * inWorldToLight->m[2][0] +
+                   fVar15 * inWorldToLight->m[2][2] + inWorldToLight->m[2][3];
     local_158 = *pfVar8;
     auVar29 = ZEXT464((uint)local_158);
     pfVar8 = &local_18c;
@@ -1533,8 +1533,8 @@ Umbra::ShadowUtils::getLightSpaceAABB
   uStack_f0 = 0;
   local_e8 = 0;
   uStack_e0 = 0;
-  getFrustumVertices((Vector3 *)local_138,param_3);
-  local_198 = param_2->m[1][1];
+  getFrustumVertices((Vector3 *)local_138,inFrustumPlanes);
+  local_198 = inWorldToLight->m[1][1];
   local_1b8 = 3.4028235e+38;
   pfVar8 = (float *)(local_138 + 8);
   lVar11 = 2;
@@ -1543,16 +1543,16 @@ Umbra::ShadowUtils::getLightSpaceAABB
     fVar18 = pfVar8[-2];
     fVar20 = pfVar8[-1];
     fVar22 = *pfVar8;
-    local_1c8 = fVar18 * param_2->m[0][0] + fVar20 * param_2->m[0][1] + fVar22 * param_2->m[0][2] +
-                param_2->m[0][3];
-    fVar24 = param_2->m[0][1];
+    local_1c8 = fVar18 * inWorldToLight->m[0][0] + fVar20 * inWorldToLight->m[0][1] +
+                fVar22 * inWorldToLight->m[0][2] + inWorldToLight->m[0][3];
+    fVar24 = inWorldToLight->m[0][1];
     fVar28 = pfVar8[1];
     fVar15 = pfVar8[2];
-    local_1c4 = fVar18 * param_2->m[1][0] + fVar20 * fVar16 + fVar22 * param_2->m[1][2] +
-                param_2->m[1][3];
+    local_1c4 = fVar18 * inWorldToLight->m[1][0] + fVar20 * fVar16 +
+                fVar22 * inWorldToLight->m[1][2] + inWorldToLight->m[1][3];
     fVar16 = pfVar8[3];
-    local_1c0[0] = fVar18 * param_2->m[2][0] + fVar20 * param_2->m[2][1] + fVar22 * param_2->m[2][2]
-                   + param_2->m[2][3];
+    local_1c0[0] = fVar18 * inWorldToLight->m[2][0] + fVar20 * inWorldToLight->m[2][1] +
+                   fVar22 * inWorldToLight->m[2][2] + inWorldToLight->m[2][3];
     pfVar9 = &local_1b8;
     if (local_1c8 < local_1b8) {
       pfVar9 = &local_1c8;
@@ -1574,10 +1574,10 @@ Umbra::ShadowUtils::getLightSpaceAABB
     if (local_168 < local_1c4) {
       pfVar7 = &local_1c4;
     }
-    local_1c8 = fVar28 * param_2->m[0][0] + fVar15 * fVar24 + fVar16 * param_2->m[0][2] +
-                param_2->m[0][3];
-    local_1c4 = fVar28 * param_2->m[1][0] + fVar15 * param_2->m[1][1] + fVar16 * param_2->m[1][2] +
-                param_2->m[1][3];
+    local_1c8 = fVar28 * inWorldToLight->m[0][0] + fVar15 * fVar24 +
+                fVar16 * inWorldToLight->m[0][2] + inWorldToLight->m[0][3];
+    local_1c4 = fVar28 * inWorldToLight->m[1][0] + fVar15 * inWorldToLight->m[1][1] +
+                fVar16 * inWorldToLight->m[1][2] + inWorldToLight->m[1][3];
     pfVar3 = local_1a0;
     if (local_164 < local_1c0[0]) {
       pfVar3 = local_1c0;
@@ -1590,8 +1590,8 @@ Umbra::ShadowUtils::getLightSpaceAABB
     fVar18 = pfVar8[4];
     fVar20 = pfVar8[5];
     fVar22 = pfVar8[6];
-    local_1c0[0] = fVar28 * param_2->m[2][0] + fVar15 * param_2->m[2][1] + fVar16 * param_2->m[2][2]
-                   + param_2->m[2][3];
+    local_1c0[0] = fVar28 * inWorldToLight->m[2][0] + fVar15 * inWorldToLight->m[2][1] +
+                   fVar16 * inWorldToLight->m[2][2] + inWorldToLight->m[2][3];
     pfVar4 = &local_1b8;
     if (local_1c8 < *pfVar9) {
       pfVar4 = &local_1c8;
@@ -1615,16 +1615,16 @@ Umbra::ShadowUtils::getLightSpaceAABB
     if (*pfVar7 < local_1c4) {
       pfVar6 = &local_1c4;
     }
-    local_1c8 = fVar18 * param_2->m[0][0] + fVar20 * fVar24 + fVar22 * param_2->m[0][2] +
-                param_2->m[0][3];
-    local_1c4 = fVar20 * param_2->m[1][1] + fVar18 * param_2->m[1][0] + fVar22 * param_2->m[1][2] +
-                param_2->m[1][3];
+    local_1c8 = fVar18 * inWorldToLight->m[0][0] + fVar20 * fVar24 +
+                fVar22 * inWorldToLight->m[0][2] + inWorldToLight->m[0][3];
+    local_1c4 = fVar20 * inWorldToLight->m[1][1] + fVar18 * inWorldToLight->m[1][0] +
+                fVar22 * inWorldToLight->m[1][2] + inWorldToLight->m[1][3];
     pfVar7 = local_1a0;
     if (*pfVar3 < local_1c0[0]) {
       pfVar7 = local_1c0;
     }
-    local_1c0[0] = fVar20 * param_2->m[2][1] + fVar18 * param_2->m[2][0] + fVar22 * param_2->m[2][2]
-                   + param_2->m[2][3];
+    local_1c0[0] = fVar20 * inWorldToLight->m[2][1] + fVar18 * inWorldToLight->m[2][0] +
+                   fVar22 * inWorldToLight->m[2][2] + inWorldToLight->m[2][3];
     pfVar3 = &local_1b8;
     if (local_1c8 < *pfVar4) {
       pfVar3 = &local_1c8;
@@ -1654,12 +1654,12 @@ Umbra::ShadowUtils::getLightSpaceAABB
     if (*pfVar6 < local_1c4) {
       pfVar5 = &local_1c4;
     }
-    local_1c8 = fVar18 * fVar24 + fVar16 * param_2->m[0][0] + fVar20 * param_2->m[0][2] +
-                param_2->m[0][3];
-    local_1c4 = fVar18 * param_2->m[1][1] + fVar16 * param_2->m[1][0] + fVar20 * param_2->m[1][2] +
-                param_2->m[1][3];
-    fVar16 = fVar18 * param_2->m[2][1] + fVar16 * param_2->m[2][0] + fVar20 * param_2->m[2][2] +
-             param_2->m[2][3];
+    local_1c8 = fVar18 * fVar24 + fVar16 * inWorldToLight->m[0][0] +
+                fVar20 * inWorldToLight->m[0][2] + inWorldToLight->m[0][3];
+    local_1c4 = fVar18 * inWorldToLight->m[1][1] + fVar16 * inWorldToLight->m[1][0] +
+                fVar20 * inWorldToLight->m[1][2] + inWorldToLight->m[1][3];
+    fVar16 = fVar18 * inWorldToLight->m[2][1] + fVar16 * inWorldToLight->m[2][0] +
+             fVar20 * inWorldToLight->m[2][2] + inWorldToLight->m[2][3];
     pfVar6 = local_1a0;
     if (*pfVar7 < local_1c0[0]) {
       pfVar6 = local_1c0;
@@ -1737,11 +1737,11 @@ Umbra::ShadowUtils::getLightSpaceAABB
   }
   fVar20 = *pfVar10;
   auVar13 = vunpcklps_avx(ZEXT416((uint)*pfVar8),ZEXT416((uint)*pfVar9));
-  *(longlong *)(param_1->m_min).v = auVar13._0_8_;
+  *(longlong *)(outAABB->m_min).v = auVar13._0_8_;
   auVar13 = vunpcklps_avx(ZEXT416((uint)fVar16),ZEXT416((uint)fVar18));
-  (param_1->m_min).v[2] = local_1b0[0];
-  *(longlong *)(param_1->m_max).v = auVar13._0_8_;
-  (param_1->m_max).v[2] = fVar20;
+  (outAABB->m_min).v[2] = local_1b0[0];
+  *(longlong *)(outAABB->m_max).v = auVar13._0_8_;
+  (outAABB->m_max).v[2] = fVar20;
   return;
 }
 

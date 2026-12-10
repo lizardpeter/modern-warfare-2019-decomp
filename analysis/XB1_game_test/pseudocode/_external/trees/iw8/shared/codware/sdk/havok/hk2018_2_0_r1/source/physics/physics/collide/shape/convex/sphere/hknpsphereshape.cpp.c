@@ -4,7 +4,7 @@
 // global s_defaultMaxPenetrationSizeRatio 148722e8c HighGlobal float (4)
 
 hknpSphereShape * __thiscall
-hknpSphereShape::hknpSphereShape(hknpSphereShape *this,hkVector4f *param_1,float param_2)
+hknpSphereShape::hknpSphereShape(hknpSphereShape *this,hkVector4f *center,float radius)
 
 {
   ushort uVar1;
@@ -17,12 +17,12 @@ hknpSphereShape::hknpSphereShape(hknpSphereShape *this,hkVector4f *param_1,float
   *(undefined8 *)&this->field_0x28 = 0;
   *(undefined8 *)&this->field_0x30 = 0;
   *(undefined2 *)&this->field_0x3c = 6;
-  *(float *)&this->field_0x20 = param_2;
+  *(float *)&this->field_0x20 = radius;
   *(undefined ***)this = vftable;
   *(undefined4 *)&this->field_0x38 = 0x17f7f;
   uVar1 = *(ushort *)&this->field_0x3c;
-  uVar2 = (param_1->m_quad).m128_u64[1];
-  *(ulong64 *)(&this->field_0x3a + uVar1) = (param_1->m_quad).m128_u64[0];
+  uVar2 = (center->m_quad).m128_u64[1];
+  *(ulong64 *)(&this->field_0x3a + uVar1) = (center->m_quad).m128_u64[0];
   *(ulong64 *)((longlong)(&this->field_0x3a + uVar1) + 8) = uVar2;
   *(undefined4 *)(&this[1].field_0x6 + uVar1) = 0x3f000000;
   hknpConvexShape::setMaximumPenetration
@@ -37,7 +37,7 @@ hknpSphereShape::hknpSphereShape(hknpSphereShape *this,hkVector4f *param_1,float
 
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 
-hknpSphereShape * __cdecl hknpSphereShape::createSphereShape(float param_1)
+hknpSphereShape * __cdecl hknpSphereShape::createSphereShape(float radius)
 
 {
   hknpSphereShape *phVar1;
@@ -45,7 +45,7 @@ hknpSphereShape * __cdecl hknpSphereShape::createSphereShape(float param_1)
   
   phVar1 = hknpConvexShape::allocateConvexShape(1,0x40,(int *)local_res10);
   if (phVar1 != (hknpSphereShape *)0x0) {
-    phVar1 = hknpSphereShape(phVar1,(hkVector4f *)(g_vectorfConstants + 5),param_1);
+    phVar1 = hknpSphereShape(phVar1,(hkVector4f *)(g_vectorfConstants + 5),radius);
     *(undefined2 *)&phVar1->field_0x10 = local_res10[0];
     return phVar1;
   }
@@ -68,7 +68,8 @@ void __thiscall hknpSphereShape::afterReflectNew(hknpSphereShape *this)
 // 142ED5000  calcBoundingSphere  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/collide/shape/convex/sphere/hknpsphereshape.cpp:48)
 
 void __thiscall
-hknpSphereShape::calcBoundingSphere(hknpSphereShape *this,hkTransformf *param_1,hkSphere *param_2)
+hknpSphereShape::calcBoundingSphere
+          (hknpSphereShape *this,hkTransformf *transform,hkSphere *sphereOut)
 
 {
   undefined4 uVar1;
@@ -88,25 +89,25 @@ hknpSphereShape::calcBoundingSphere(hknpSphereShape *this,hkTransformf *param_1,
   auVar4 = vshufps_avx(auVar2,auVar2,0x55);
   auVar5 = vshufps_avx(auVar2,auVar2,0);
   auVar2 = vshufps_avx(auVar2,auVar2,0xaa);
-  auVar6._0_4_ = auVar4._0_4_ * *(float *)&(param_1->m_rotation).field_0x10 +
-                 auVar5._0_4_ * *(float *)&param_1->m_rotation +
-                 auVar2._0_4_ * *(float *)&(param_1->m_rotation).field_0x20 +
-                 (param_1->m_translation).m_quad.m128_f32[0];
-  auVar6._4_4_ = auVar4._4_4_ * *(float *)&(param_1->m_rotation).field_0x14 +
-                 auVar5._4_4_ * *(float *)&(param_1->m_rotation).field_0x4 +
-                 auVar2._4_4_ * *(float *)&(param_1->m_rotation).field_0x24 +
-                 (param_1->m_translation).m_quad.m128_f32[1];
-  auVar6._8_4_ = auVar4._8_4_ * *(float *)&(param_1->m_rotation).field_0x18 +
-                 auVar5._8_4_ * *(float *)&(param_1->m_rotation).field_0x8 +
-                 auVar2._8_4_ * *(float *)&(param_1->m_rotation).field_0x28 +
-                 (param_1->m_translation).m_quad.m128_f32[2];
+  auVar6._0_4_ = auVar4._0_4_ * *(float *)&(transform->m_rotation).field_0x10 +
+                 auVar5._0_4_ * *(float *)&transform->m_rotation +
+                 auVar2._0_4_ * *(float *)&(transform->m_rotation).field_0x20 +
+                 (transform->m_translation).m_quad.m128_f32[0];
+  auVar6._4_4_ = auVar4._4_4_ * *(float *)&(transform->m_rotation).field_0x14 +
+                 auVar5._4_4_ * *(float *)&(transform->m_rotation).field_0x4 +
+                 auVar2._4_4_ * *(float *)&(transform->m_rotation).field_0x24 +
+                 (transform->m_translation).m_quad.m128_f32[1];
+  auVar6._8_4_ = auVar4._8_4_ * *(float *)&(transform->m_rotation).field_0x18 +
+                 auVar5._8_4_ * *(float *)&(transform->m_rotation).field_0x8 +
+                 auVar2._8_4_ * *(float *)&(transform->m_rotation).field_0x28 +
+                 (transform->m_translation).m_quad.m128_f32[2];
   auVar6._12_4_ =
-       auVar4._12_4_ * *(float *)&(param_1->m_rotation).field_0x1c +
-       auVar5._12_4_ * *(float *)&(param_1->m_rotation).field_0xc +
-       auVar2._12_4_ * *(float *)&(param_1->m_rotation).field_0x2c +
-       (param_1->m_translation).m_quad.m128_f32[3];
+       auVar4._12_4_ * *(float *)&(transform->m_rotation).field_0x1c +
+       auVar5._12_4_ * *(float *)&(transform->m_rotation).field_0xc +
+       auVar2._12_4_ * *(float *)&(transform->m_rotation).field_0x2c +
+       (transform->m_translation).m_quad.m128_f32[3];
   _Var3 = (__m128)vblendps_avx(auVar6,auVar7,8);
-  (param_2->m_pos).m_quad = _Var3;
+  (sphereOut->m_pos).m_quad = _Var3;
   return;
 }
 
@@ -116,7 +117,7 @@ hknpSphereShape::calcBoundingSphere(hknpSphereShape *this,hkTransformf *param_1,
 
 void __thiscall
 hknpSphereShape::calcBoundingRadius
-          (hknpSphereShape *this,hkVector4f *param_1,hkSimdFloat32 *param_2)
+          (hknpSphereShape *this,hkVector4f *pivot,hkSimdFloat32 *radiusOut)
 
 {
   float fVar1;
@@ -128,7 +129,7 @@ hknpSphereShape::calcBoundingRadius
   undefined1 auVar7 [16];
   undefined1 auVar8 [16];
   
-  auVar7 = vsubps_avx((undefined1  [16])param_1->m_quad,
+  auVar7 = vsubps_avx((undefined1  [16])pivot->m_quad,
                       *(undefined1 (*) [16])(&this->field_0x3a + *(ushort *)&this->field_0x3c));
   auVar2 = vdpps_avx(auVar7,auVar7,0x7f);
   auVar7 = vrsqrtps_avx(auVar2);
@@ -143,16 +144,16 @@ hknpSphereShape::calcBoundingRadius
   auVar7 = vcmpps_avx(auVar2,ZEXT816(0) << 0x20,2);
   auVar8 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatThree,auVar8);
   fVar1 = *(float *)&this->field_0x20;
-  (param_2->m_real).m128_f32[0] =
+  (radiusOut->m_real).m128_f32[0] =
        (float)(~auVar7._0_4_ & (uint)(auVar8._0_4_ * fVar3 * (float)0x3f000000 * auVar2._0_4_)) +
        fVar1;
-  (param_2->m_real).m128_f32[1] =
+  (radiusOut->m_real).m128_f32[1] =
        (float)(~auVar7._4_4_ & (uint)(auVar8._4_4_ * fVar4 * (float)0x3f000000 * auVar2._4_4_)) +
        fVar1;
-  (param_2->m_real).m128_f32[2] =
+  (radiusOut->m_real).m128_f32[2] =
        (float)(~auVar7._8_4_ & (uint)(auVar8._8_4_ * fVar5 * (float)0x3f000000 * auVar2._8_4_)) +
        fVar1;
-  (param_2->m_real).m128_f32[3] =
+  (radiusOut->m_real).m128_f32[3] =
        (float)(~auVar7._12_4_ & (uint)(auVar8._12_4_ * fVar6 * (float)0x3f000000 * auVar2._12_4_)) +
        fVar1;
   return;
@@ -161,7 +162,7 @@ hknpSphereShape::calcBoundingRadius
 
 // 142ED5070  calcInnerSphere  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/collide/shape/convex/sphere/hknpsphereshape.cpp:59)
 
-void __thiscall hknpSphereShape::calcInnerSphere(hknpSphereShape *this,hkSphere *param_1)
+void __thiscall hknpSphereShape::calcInnerSphere(hknpSphereShape *this,hkSphere *sphereOut)
 
 {
   undefined4 uVar1;
@@ -175,7 +176,7 @@ void __thiscall hknpSphereShape::calcInnerSphere(hknpSphereShape *this,hkSphere 
   auVar3._12_4_ = uVar1;
   _Var2 = (__m128)vblendps_avx(*(undefined1 (*) [16])
                                 (&this->field_0x3a + *(ushort *)&this->field_0x3c),auVar3,8);
-  (param_1->m_pos).m_quad = _Var2;
+  (sphereOut->m_pos).m_quad = _Var2;
   return;
 }
 
@@ -183,28 +184,30 @@ void __thiscall hknpSphereShape::calcInnerSphere(hknpSphereShape *this,hkSphere 
 // 142ED5640  getSupportingVertex  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/collide/shape/convex/sphere/hknpsphereshape.cpp:64)
 
 void __thiscall
-hknpSphereShape::getSupportingVertex(hknpSphereShape *this,hkVector4f *param_1,hkcdVertex *param_2)
+hknpSphereShape::getSupportingVertex
+          (hknpSphereShape *this,hkVector4f *direction,hkcdVertex *vertexOut)
 
 {
   undefined8 uVar1;
   
   uVar1 = *(undefined8 *)((longlong)(&this->field_0x3a + *(ushort *)&this->field_0x3c) + 8);
-  *(undefined8 *)param_2 = *(undefined8 *)(&this->field_0x3a + *(ushort *)&this->field_0x3c);
-  *(undefined8 *)&param_2->field_0x8 = uVar1;
+  *(undefined8 *)vertexOut = *(undefined8 *)(&this->field_0x3a + *(ushort *)&this->field_0x3c);
+  *(undefined8 *)&vertexOut->field_0x8 = uVar1;
   return;
 }
 
 
 // 142ED50A0  calcMinAngleBetweenFaces  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/collide/shape/convex/sphere/hknpsphereshape.cpp:70)
 
-hkResult __thiscall hknpSphereShape::calcMinAngleBetweenFaces(hknpSphereShape *this,float *param_1)
+hkResult __thiscall
+hknpSphereShape::calcMinAngleBetweenFaces(hknpSphereShape *this,float *minAngleOut)
 
 {
   undefined4 *in_R8;
   
   *in_R8 = 0x5f7ffff0;
-  *param_1 = 0.0;
-  return (hkResult)(int)param_1;
+  *minAngleOut = 0.0;
+  return (hkResult)(int)minAngleOut;
 }
 
 
@@ -212,16 +215,17 @@ hkResult __thiscall hknpSphereShape::calcMinAngleBetweenFaces(hknpSphereShape *t
 
 void __thiscall
 hknpSphereShape::buildMassProperties
-          (hknpSphereShape *this,MassConfig *param_1,hkDiagonalizedMassProperties *param_2)
+          (hknpSphereShape *this,MassConfig *massConfig,
+          hkDiagonalizedMassProperties *massPropertiesOut)
 
 {
   hkResult hVar1;
   
   hVar1 = hknpShapeUtil::buildSphereMassProperties
-                    (param_1,(hkVector4f *)(&this->field_0x3a + *(ushort *)&this->field_0x3c),
-                     *(float *)&this->field_0x20,param_2);
+                    (massConfig,(hkVector4f *)(&this->field_0x3a + *(ushort *)&this->field_0x3c),
+                     *(float *)&this->field_0x20,massPropertiesOut);
   if (hVar1.m_code < 0) {
-    hknpShape::buildMassProperties((hknpShape *)this,param_1,param_2);
+    hknpShape::buildMassProperties((hknpShape *)this,massConfig,massPropertiesOut);
   }
   return;
 }
@@ -239,9 +243,9 @@ hknpSphereShape::buildMassProperties
 
 void __thiscall
 hknpSphereShape::castRayImpl
-          (hknpSphereShape *this,hknpCollisionQueryContext *param_1,hknpRayCastQuery *param_2,
-          hknpQueryFilterData *param_3,hknpShapeQueryInfo *param_4,
-          hknpCollisionQueryCollector *param_5)
+          (hknpSphereShape *this,hknpCollisionQueryContext *queryContext,hknpRayCastQuery *query,
+          hknpQueryFilterData *targetShapeFilterData,hknpShapeQueryInfo *targetShapeInfo,
+          hknpCollisionQueryCollector *collector)
 
 {
   undefined4 uVar1;
@@ -309,11 +313,11 @@ hknpSphereShape::castRayImpl
   auVar10._0_4_ = uVar1;
   auVar10._8_4_ = uVar1;
   auVar10._12_4_ = uVar1;
-  auVar13 = *(undefined1 (*) [16])(param_2->m_ray).m_direction.m_quad.m128_f32;
-  uVar8 = (param_2->m_flags).m_storage;
+  auVar13 = *(undefined1 (*) [16])(query->m_ray).m_direction.m_quad.m128_f32;
+  uVar8 = (query->m_flags).m_storage;
   auVar3 = vblendps_avx(*(undefined1 (*) [16])(&this->field_0x3a + *(ushort *)&this->field_0x3c),
                         auVar10,8);
-  auVar10 = *(undefined1 (*) [16])(param_2->m_ray).m_origin.m_quad.m128_f32;
+  auVar10 = *(undefined1 (*) [16])(query->m_ray).m_origin.m_quad.m128_f32;
   auVar28 = vsubps_avx(auVar10,auVar3);
   auVar14 = vdpps_avx(auVar13,auVar28,0x7f);
   auVar27._0_12_ = ZEXT812(0);
@@ -436,23 +440,23 @@ hknpSphereShape::castRayImpl
   auVar18._12_4_ = auVar24._12_4_ + fVar21;
   auVar13 = vblendvps_avx(auVar23,auVar18,auVar30);
   local_108 = auVar13._0_4_;
-  if (auVar14._0_4_ * (param_5->m_earlyOutThreshold).m_real.m128_f32[0] <= local_108 ||
+  if (auVar14._0_4_ * (collector->m_earlyOutThreshold).m_real.m128_f32[0] <= local_108 ||
       local_108 < 0.0) {
     return;
   }
-  local_138._0_4_ = (param_2->m_ray).m_origin.m_quad.m128_f32[0];
-  local_138._4_4_ = (param_2->m_ray).m_origin.m_quad.m128_f32[1];
-  fStack_130 = (param_2->m_ray).m_origin.m_quad.m128_f32[2];
-  fStack_12c = (param_2->m_ray).m_origin.m_quad.m128_f32[3];
+  local_138._0_4_ = (query->m_ray).m_origin.m_quad.m128_f32[0];
+  local_138._4_4_ = (query->m_ray).m_origin.m_quad.m128_f32[1];
+  fStack_130 = (query->m_ray).m_origin.m_quad.m128_f32[2];
+  fStack_12c = (query->m_ray).m_origin.m_quad.m128_f32[3];
   local_108 = local_108 * fVar31;
   fVar32 = auVar13._4_4_ * fVar32;
   fVar33 = auVar13._8_4_ * fVar33;
   fVar34 = auVar13._12_4_ * fVar34;
-  auVar14._0_4_ =
-       local_108 * (param_2->m_ray).m_direction.m_quad.m128_f32[0] + (float)local_138._0_4_;
-  auVar14._4_4_ = fVar32 * (param_2->m_ray).m_direction.m_quad.m128_f32[1] + (float)local_138._4_4_;
-  auVar14._8_4_ = fVar33 * (param_2->m_ray).m_direction.m_quad.m128_f32[2] + fStack_130;
-  auVar14._12_4_ = fVar34 * (param_2->m_ray).m_direction.m_quad.m128_f32[3] + fStack_12c;
+  auVar14._0_4_ = local_108 * (query->m_ray).m_direction.m_quad.m128_f32[0] + (float)local_138._0_4_
+  ;
+  auVar14._4_4_ = fVar32 * (query->m_ray).m_direction.m_quad.m128_f32[1] + (float)local_138._4_4_;
+  auVar14._8_4_ = fVar33 * (query->m_ray).m_direction.m_quad.m128_f32[2] + fStack_130;
+  auVar14._12_4_ = fVar34 * (query->m_ray).m_direction.m_quad.m128_f32[3] + fStack_12c;
   auVar18 = vsubps_avx(auVar14,auVar3);
   auVar3 = vdpps_avx(auVar18,auVar18,0x7f);
   auVar14 = vrsqrtps_avx(auVar3);
@@ -485,15 +489,15 @@ hknpSphereShape::castRayImpl
   }
 LAB_142ed5322:
   local_e0 = 0xffffff;
-  phVar2 = param_4->m_shapeToWorld;
+  phVar2 = targetShapeInfo->m_shapeToWorld;
   local_100 = 0xffffff;
   local_fc = 0xffffffffffffffff;
   local_c0 = 1;
-  auVar26._0_4_ =
-       local_108 * (param_2->m_ray).m_direction.m_quad.m128_f32[0] + (float)local_138._0_4_;
-  auVar26._4_4_ = fVar32 * (param_2->m_ray).m_direction.m_quad.m128_f32[1] + (float)local_138._4_4_;
-  auVar26._8_4_ = fVar33 * (param_2->m_ray).m_direction.m_quad.m128_f32[2] + fStack_130;
-  auVar26._12_4_ = fVar34 * (param_2->m_ray).m_direction.m_quad.m128_f32[3] + fStack_12c;
+  auVar26._0_4_ = local_108 * (query->m_ray).m_direction.m_quad.m128_f32[0] + (float)local_138._0_4_
+  ;
+  auVar26._4_4_ = fVar32 * (query->m_ray).m_direction.m_quad.m128_f32[1] + (float)local_138._4_4_;
+  auVar26._8_4_ = fVar33 * (query->m_ray).m_direction.m_quad.m128_f32[2] + fStack_130;
+  auVar26._12_4_ = fVar34 * (query->m_ray).m_direction.m_quad.m128_f32[3] + fStack_12c;
   auVar13 = vshufps_avx(auVar28,auVar28,0x55);
   auVar3 = vshufps_avx(auVar28,auVar28,0);
   auVar14 = vshufps_avx(auVar28,auVar28,0xaa);
@@ -532,18 +536,19 @@ LAB_142ed5322:
        auVar3._12_4_ * *(float *)&(phVar2->m_rotation).field_0xc +
        auVar14._12_4_ * *(float *)&(phVar2->m_rotation).field_0x2c +
        (phVar2->m_translation).m_quad.m128_f32[3];
-  local_f0 = *(undefined2 *)&param_2->field_0x10;
-  local_ec = *(undefined4 *)&param_2->field_0x14;
-  local_e8 = *(undefined8 *)&param_2->field_0x18;
-  if (param_4->m_body != (hknpBody *)0x0) {
-    local_e0 = (param_4->m_body->m_id).m_serialAndIndex;
+  local_f0 = *(undefined2 *)&query->field_0x10;
+  local_ec = *(undefined4 *)&query->field_0x14;
+  local_e8 = *(undefined8 *)&query->field_0x18;
+  if (targetShapeInfo->m_body != (hknpBody *)0x0) {
+    local_e0 = (targetShapeInfo->m_body->m_id).m_serialAndIndex;
   }
-  local_d0 = param_3->m_materialId;
-  local_cc = param_3->m_collisionFilterInfo;
-  local_c8 = param_3->m_userData;
-  _local_dc = CONCAT44(*(undefined4 *)&param_2->field_0x20,(param_4->m_shapeKeyPath).m_key.m_value);
+  local_d0 = targetShapeFilterData->m_materialId;
+  local_cc = targetShapeFilterData->m_collisionFilterInfo;
+  local_c8 = targetShapeFilterData->m_userData;
+  _local_dc = CONCAT44(*(undefined4 *)&query->field_0x20,
+                       (targetShapeInfo->m_shapeKeyPath).m_key.m_value);
   _local_138 = auVar10;
-  (**(code **)(*(longlong *)param_5 + 0x20))(param_5,local_128);
+  (**(code **)(*(longlong *)collector + 0x20))(collector,local_128);
                     /* WARNING: Read-only address (ram,0x000144262c60) is written */
                     /* WARNING: Read-only address (ram,0x000144575c50) is written */
                     /* WARNING: Read-only address (ram,0x000144575c60) is written */
@@ -561,9 +566,9 @@ LAB_142ed5322:
 
 void __thiscall
 hknpSphereShape::queryPointImpl
-          (hknpSphereShape *this,hknpCollisionQueryContext *param_1,hknpPointQuery *param_2,
-          hknpQueryFilterData *param_3,hknpShapeQueryInfo *param_4,
-          hknpCollisionQueryCollector *param_5)
+          (hknpSphereShape *this,hknpCollisionQueryContext *queryContext,hknpPointQuery *query,
+          hknpQueryFilterData *targetShapeFilterData,hknpShapeQueryInfo *targetShapeInfo,
+          hknpCollisionQueryCollector *collector)
 
 {
   float fVar1;
@@ -605,7 +610,7 @@ hknpSphereShape::queryPointImpl
   auVar14._0_4_ = fVar1;
   auVar14._8_4_ = fVar1;
   auVar14._12_4_ = fVar1;
-  phVar3 = param_4->m_shapeToWorld;
+  phVar3 = targetShapeInfo->m_shapeToWorld;
   auVar2 = *(undefined1 (*) [16])(&this->field_0x3a + *(ushort *)&this->field_0x3c);
   auVar4 = vshufps_avx(auVar2,auVar2,0x55);
   auVar6 = vshufps_avx(auVar2,auVar2,0);
@@ -630,7 +635,7 @@ hknpSphereShape::queryPointImpl
        auVar6._12_4_ * *(float *)&(phVar3->m_rotation).field_0xc +
        auVar2._12_4_ * *(float *)&(phVar3->m_rotation).field_0x2c +
        (phVar3->m_translation).m_quad.m128_f32[3];
-  auVar5 = vsubps_avx((undefined1  [16])(param_2->m_point).m_quad,auVar13);
+  auVar5 = vsubps_avx((undefined1  [16])(query->m_point).m_quad,auVar13);
   auVar4 = vdpps_avx(auVar5,auVar5,0x7f);
   auVar2 = vcmpps_avx(auVar4,(undefined1  [16])g_vectorfConstants[0x27],1);
   auVar6 = vrsqrtps_avx(auVar4);
@@ -658,12 +663,12 @@ hknpSphereShape::queryPointImpl
   auVar6._12_4_ = ~auVar2._12_4_ & (uint)(fVar12 * auVar4._12_4_);
   auVar2 = vsubps_avx(auVar6,auVar14);
   local_b8 = auVar2._0_4_;
-  if (local_b8 < (param_5->m_earlyOutThreshold).m_real.m128_f32[0]) {
-    local_a0 = *(undefined2 *)&param_2->field_0x10;
+  if (local_b8 < (collector->m_earlyOutThreshold).m_real.m128_f32[0]) {
+    local_a0 = *(undefined2 *)&query->field_0x10;
     local_90 = 0xffffff;
-    local_a8 = *(undefined4 *)&param_2->field_0x20;
-    local_9c = *(undefined4 *)&param_2->field_0x14;
-    local_98 = *(undefined8 *)&param_2->field_0x18;
+    local_a8 = *(undefined4 *)&query->field_0x20;
+    local_9c = *(undefined4 *)&query->field_0x14;
+    local_98 = *(undefined8 *)&query->field_0x18;
     local_b0 = 0xffffff;
     local_ac = 0xffffffff;
     local_70 = 4;
@@ -671,15 +676,15 @@ hknpSphereShape::queryPointImpl
     local_d8._4_4_ = fVar1 * local_c8._4_4_ + auVar13._4_4_;
     local_d8._8_4_ = fVar1 * local_c8._8_4_ + auVar13._8_4_;
     local_d8._12_4_ = fVar1 * local_c8._12_4_ + auVar13._12_4_;
-    if (param_4->m_body != (hknpBody *)0x0) {
-      local_90 = (param_4->m_body->m_id).m_serialAndIndex;
+    if (targetShapeInfo->m_body != (hknpBody *)0x0) {
+      local_90 = (targetShapeInfo->m_body->m_id).m_serialAndIndex;
     }
-    local_8c = (param_4->m_shapeKeyPath).m_key.m_value;
-    local_80 = param_3->m_materialId;
-    local_7c = param_3->m_collisionFilterInfo;
-    local_78 = param_3->m_userData;
+    local_8c = (targetShapeInfo->m_shapeKeyPath).m_key.m_value;
+    local_80 = targetShapeFilterData->m_materialId;
+    local_7c = targetShapeFilterData->m_collisionFilterInfo;
+    local_78 = targetShapeFilterData->m_userData;
     local_88 = local_a8;
-    (**(code **)(*(longlong *)param_5 + 0x20))(param_5,local_d8);
+    (**(code **)(*(longlong *)collector + 0x20))(collector,local_d8);
   }
   return;
 }
@@ -693,24 +698,24 @@ hknpSphereShape::queryPointImpl
 
 hkResult __thiscall
 hknpSphereShape::buildSurfaceGeometry
-          (hknpSphereShape *this,BuildSurfaceGeometryConfig *param_1,hkGeometry *param_2,
-          hkArray<hkVector4f,hkContainerHeapAllocator> *param_3)
+          (hknpSphereShape *this,BuildSurfaceGeometryConfig *config,hkGeometry *geometryOut,
+          hkArray<hkVector4f,hkContainerHeapAllocator> *edgesOut)
 
 {
   uint uVar1;
   hkMemoryAllocator *phVar2;
   float *pfVar3;
-  BuildConfig *pBVar4;
+  BuildConfig *config_00;
+  int iVar4;
   int iVar5;
-  int iVar6;
-  uint uVar7;
-  float *pfVar8;
+  uint numElem;
+  float *pfVar6;
+  float fVar7;
+  float fVar8;
   float fVar9;
   float fVar10;
   float fVar11;
-  float fVar12;
-  float fVar13;
-  undefined1 auVar14 [64];
+  undefined1 auVar12 [64];
   undefined1 auStack_108 [32];
   void *local_d8;
   int local_d0;
@@ -723,70 +728,72 @@ hknpSphereShape::buildSurfaceGeometry
   ulonglong local_78;
   
   local_78 = __security_cookie ^ (ulonglong)auStack_108;
-  fVar10 = *(float *)&this->field_0x20;
+  fVar8 = *(float *)&this->field_0x20;
   local_cc = 0x80000000;
-  pfVar8 = (float *)(&this->field_0x3a + *(ushort *)&this->field_0x3c);
+  pfVar6 = (float *)(&this->field_0x3a + *(ushort *)&this->field_0x3c);
   local_d8 = (void *)0x0;
   local_d0 = 0;
-  fVar11 = fVar10;
-  fVar12 = fVar10;
-  fVar13 = fVar10;
+  fVar9 = fVar8;
+  fVar10 = fVar8;
+  fVar11 = fVar8;
   phVar2 = hkMemHeapAllocator();
   if ((local_cc & 0x3fffffff) < 0x100) {
     uVar1 = (local_cc & 0x3fffffff) * 2;
     if (0x3ffffffe < uVar1) {
       uVar1 = 0x3ffffffe;
     }
-    uVar7 = 0x100;
+    numElem = 0x100;
     if (0x100 < uVar1) {
-      uVar7 = uVar1;
+      numElem = uVar1;
     }
-    hkArrayUtil::_reserve(phVar2,&local_d8,uVar7,0x10);
+    hkArrayUtil::_reserve(phVar2,&local_d8,numElem,0x10);
   }
-  fVar9 = 0.06666667;
-  auVar14 = ZEXT1264(ZEXT812(0));
-  iVar6 = 0;
+  fVar7 = 0.06666667;
+  auVar12 = ZEXT1264(ZEXT812(0));
+  iVar5 = 0;
   do {
-    stack0xffffffffffffff6c = auVar14._4_12_;
-    local_98._0_4_ = (float)iVar6 * fVar9;
-    iVar5 = 0;
+    stack0xffffffffffffff6c = auVar12._4_12_;
+    local_98._0_4_ = (float)iVar5 * fVar7;
+    iVar4 = 0;
     do {
-      local_98._4_4_ = (float)iVar5 * fVar9;
+      local_98._4_4_ = (float)iVar4 * fVar7;
       hkGeometryProcessing::octahedronToNormal((hkVector4f *)local_98,(hkVector4f *)&local_88);
-      iVar5 = iVar5 + 1;
+      iVar4 = iVar4 + 1;
       local_88.m128_f32[0] =
-           (fVar10 * local_88.m128_f32[0] + *pfVar8) * *(float *)&(param_2->m_vertices).field_0x8 +
-           *(float *)&param_2[1]._padding_;
+           (fVar8 * local_88.m128_f32[0] + *pfVar6) * *(float *)&(geometryOut->m_vertices).field_0x8
+           + *(float *)&geometryOut[1]._padding_;
       local_88.m128_f32[1] =
-           (fVar11 * local_88.m128_f32[1] + pfVar8[1]) * *(float *)&(param_2->m_vertices).field_0xc
-           + *(float *)((longlong)&param_2[1]._padding_ + 4);
+           (fVar9 * local_88.m128_f32[1] + pfVar6[1]) *
+           *(float *)&(geometryOut->m_vertices).field_0xc +
+           *(float *)((longlong)&geometryOut[1]._padding_ + 4);
       local_88.m128_f32[2] =
-           (fVar12 * local_88.m128_f32[2] + pfVar8[2]) * *(float *)&param_2->m_triangles +
-           *(float *)&param_2[1]._padding_;
+           (fVar10 * local_88.m128_f32[2] + pfVar6[2]) * *(float *)&geometryOut->m_triangles +
+           *(float *)&geometryOut[1]._padding_;
       local_88.m128_f32[3] =
-           (fVar13 * local_88.m128_f32[3] + pfVar8[3]) * *(float *)&(param_2->m_triangles).field_0x4
-           + *(float *)((longlong)&param_2[1]._padding_ + 4);
+           (fVar11 * local_88.m128_f32[3] + pfVar6[3]) *
+           *(float *)&(geometryOut->m_triangles).field_0x4 +
+           *(float *)((longlong)&geometryOut[1]._padding_ + 4);
       pfVar3 = (float *)((longlong)local_d0 * 0x10 + (longlong)local_d8);
       *pfVar3 = local_88.m128_f32[0];
       pfVar3[1] = local_88.m128_f32[1];
       pfVar3[2] = local_88.m128_f32[2];
       pfVar3[3] = local_88.m128_f32[3];
       local_d0 = local_d0 + 1;
-    } while (iVar5 < 0x10);
-    iVar6 = iVar6 + 1;
-  } while (iVar6 < 0x10);
+    } while (iVar4 < 0x10);
+    iVar5 = iVar5 + 1;
+  } while (iVar5 < 0x10);
   hkgpConvexHull::hkgpConvexHull(&local_c8);
   iStack_90 = local_d0;
   local_98 = (undefined1  [8])local_d8;
   uStack_8c = 0x10;
-  pBVar4 = hkgpConvexHull::BuildConfig::BuildConfig((BuildConfig *)&local_88);
-  iVar6 = hkgpConvexHull::build(&local_c8,(hkStridedVertices *)local_98,pBVar4);
-  if (iVar6 == 3) {
-    hkgpConvexHull::generateGeometry(&local_c8,SOURCE_VERTICES,(hkGeometry *)param_3,-1,true);
-    param_1->m_radiusMode = CONVEX_RADIUS_DISPLAY_NONE;
+  config_00 = hkgpConvexHull::BuildConfig::BuildConfig((BuildConfig *)&local_88);
+  iVar5 = hkgpConvexHull::build(&local_c8,(hkStridedVertices *)local_98,config_00);
+  if (iVar5 == 3) {
+    hkgpConvexHull::generateGeometry(&local_c8,SOURCE_VERTICES,(hkGeometry *)edgesOut,-1,true);
+    config->m_radiusMode = CONVEX_RADIUS_DISPLAY_NONE;
   }
   else {
-    param_1->m_radiusMode = 0x80040200;
+    config->m_radiusMode = 0x80040200;
   }
   hkgpConvexHull::~hkgpConvexHull(&local_c8);
   phVar2 = hkMemHeapAllocator();
@@ -794,7 +801,7 @@ hknpSphereShape::buildSurfaceGeometry
   if (-1 < (int)local_cc) {
     hkMemoryAllocator::bufFree2(phVar2,local_d8,0x10,local_cc & 0x3fffffff);
   }
-  return (hkResult)(int)param_1;
+  return (hkResult)(int)config;
 }
 
 

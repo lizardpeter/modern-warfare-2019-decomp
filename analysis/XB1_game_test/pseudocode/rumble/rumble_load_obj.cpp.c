@@ -29,17 +29,17 @@
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-RumbleInfo * __cdecl RumbleInfo_Register(char *param_1)
+RumbleInfo * __cdecl RumbleInfo_Register(char *name)
 
 {
   XAssetHeader XVar1;
   
-  if (param_1 == (char *)0x0) {
+  if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\rumble\\rumble_load_obj.cpp",0x140,
                        ASSERT_TYPE_ASSERT,"(name)","%s");
   }
-  XVar1 = DB_FindXAssetHeader(ASSET_TYPE_RUMBLE,param_1,0);
+  XVar1 = DB_FindXAssetHeader(ASSET_TYPE_RUMBLE,name,0);
   return (RumbleInfo *)XVar1.physicsLibrary;
 }
 
@@ -73,17 +73,17 @@ RumbleInfo * __cdecl RumbleInfo_Register(char *param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-RumbleGraph * __cdecl RumbleGraph_Register(char *param_1)
+RumbleGraph * __cdecl RumbleGraph_Register(char *name)
 
 {
   XAssetHeader XVar1;
   
-  if (param_1 == (char *)0x0) {
+  if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\rumble\\rumble_load_obj.cpp",0x15a,
                        ASSERT_TYPE_ASSERT,"(name)","%s");
   }
-  XVar1 = DB_FindXAssetHeader(ASSET_TYPE_RUMBLE_GRAPH,param_1,0);
+  XVar1 = DB_FindXAssetHeader(ASSET_TYPE_RUMBLE_GRAPH,name,0);
   return (RumbleGraph *)XVar1.physicsLibrary;
 }
 

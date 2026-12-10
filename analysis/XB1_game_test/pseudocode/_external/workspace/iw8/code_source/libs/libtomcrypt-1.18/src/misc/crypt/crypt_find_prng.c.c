@@ -2,7 +2,7 @@
 
 // 1437A7D80  find_prng  (<external>/workspace/iw8/code_source/libs/libtomcrypt-1.18/src/misc/crypt/crypt_find_prng.c:22)
 
-int __cdecl find_prng(char *param_1)
+int __cdecl find_prng(char *name)
 
 {
   char cVar1;
@@ -17,7 +17,7 @@ int __cdecl find_prng(char *param_1)
   do {
     pcVar3 = (char *)*puVar6;
     if (pcVar3 != (char *)0x0) {
-      lVar4 = (longlong)param_1 - (longlong)pcVar3;
+      lVar4 = (longlong)name - (longlong)pcVar3;
       do {
         cVar1 = *pcVar3;
         cVar2 = pcVar3[lVar4];

@@ -2,12 +2,12 @@
 
 // 1437B0C40  zeromem  (<external>/workspace/iw8/code_source/libs/libtomcrypt-1.18/src/misc/zeromem.c:22)
 
-void __cdecl zeromem(void *param_1,ulong64 param_2)
+void __cdecl zeromem(void *out,ulong64 outlen)
 
 {
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    *(undefined1 *)param_1 = 0;
-    param_1 = (void *)((longlong)param_1 + 1);
+  for (; outlen != 0; outlen = outlen - 1) {
+    *(undefined1 *)out = 0;
+    out = (void *)((longlong)out + 1);
   }
   return;
 }

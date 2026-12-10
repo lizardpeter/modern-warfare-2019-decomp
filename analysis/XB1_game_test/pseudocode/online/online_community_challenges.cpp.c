@@ -74,7 +74,7 @@ void __thiscall OnlineCommunityChallenges::OnUnregistered(OnlineCommunityChallen
 // 140BD8A40  OutputCurrentState  (online/online_community_challenges.cpp:40)
 
 void __thiscall
-OnlineCommunityChallenges::OutputCurrentState(OnlineCommunityChallenges *this,int param_1)
+OnlineCommunityChallenges::OutputCurrentState(OnlineCommunityChallenges *this,int controllerIndex)
 
 {
   Com_Printf(0x19,"COMMUNITY CHALLENGES DUMP START controllerIndex %d\n");
@@ -129,7 +129,7 @@ void __thiscall OnlineCommunityChallenges::Frame(OnlineCommunityChallenges *this
 // 140BD8980  ControllerFrame  (online/online_community_challenges.cpp:71)
 
 void __thiscall
-OnlineCommunityChallenges::ControllerFrame(OnlineCommunityChallenges *this,int param_1)
+OnlineCommunityChallenges::ControllerFrame(OnlineCommunityChallenges *this,int controllerIndex)
 
 {
   return;
@@ -140,7 +140,7 @@ OnlineCommunityChallenges::ControllerFrame(OnlineCommunityChallenges *this,int p
 
 void __thiscall
 OnlineCommunityChallenges::OnSignedIn
-          (OnlineCommunityChallenges *this,int param_1,GenericSignInState param_2)
+          (OnlineCommunityChallenges *this,int controllerIndex,GenericSignInState signinState)
 
 {
   return;
@@ -151,11 +151,11 @@ OnlineCommunityChallenges::OnSignedIn
 
 void __thiscall
 OnlineCommunityChallenges::OnSignedOut
-          (OnlineCommunityChallenges *this,int param_1,GenericSignOutState param_2)
+          (OnlineCommunityChallenges *this,int controllerIndex,GenericSignOutState signOutState)
 
 {
-  memset(this->m_communityProgression + param_1,0,0x140);
-  this->m_numCommunityProgressions[param_1] = 0;
+  memset(this->m_communityProgression + controllerIndex,0,0x140);
+  this->m_numCommunityProgressions[controllerIndex] = 0;
   return;
 }
 
@@ -163,7 +163,7 @@ OnlineCommunityChallenges::OnSignedOut
 // 140BD89F0  OnDisconnect  (online/online_community_challenges.cpp:89)
 
 void __thiscall
-OnlineCommunityChallenges::OnDisconnect(OnlineCommunityChallenges *this,ONLINE_DISCONNECT param_1)
+OnlineCommunityChallenges::OnDisconnect(OnlineCommunityChallenges *this,ONLINE_DISCONNECT reason)
 
 {
   return;
@@ -173,11 +173,11 @@ OnlineCommunityChallenges::OnDisconnect(OnlineCommunityChallenges *this,ONLINE_D
 // 140BD8E90  ResetProgression  (online/online_community_challenges.cpp:95)
 
 void __thiscall
-OnlineCommunityChallenges::ResetProgression(OnlineCommunityChallenges *this,int param_1)
+OnlineCommunityChallenges::ResetProgression(OnlineCommunityChallenges *this,int controllerIndex)
 
 {
-  memset(this->m_communityProgression + param_1,0,0x140);
-  this->m_numCommunityProgressions[param_1] = 0;
+  memset(this->m_communityProgression + controllerIndex,0,0x140);
+  this->m_numCommunityProgressions[controllerIndex] = 0;
   return;
 }
 
@@ -186,7 +186,7 @@ OnlineCommunityChallenges::ResetProgression(OnlineCommunityChallenges *this,int 
 
 void __thiscall
 OnlineCommunityChallenges::AddProgression
-          (OnlineCommunityChallenges *this,int param_1,bdAchievementState *param_2)
+          (OnlineCommunityChallenges *this,int controllerIndex,bdAchievementState *ae_state)
 
 {
   uint uVar1;
@@ -195,32 +195,33 @@ OnlineCommunityChallenges::AddProgression
   CommunityProgression *pCVar4;
   
   iVar3 = 0;
-  uVar1 = this->m_numCommunityProgressions[param_1];
+  uVar1 = this->m_numCommunityProgressions[controllerIndex];
   if (0 < (int)uVar1) {
-    pCVar4 = this->m_communityProgression[param_1];
+    pCVar4 = this->m_communityProgression[controllerIndex];
     do {
-      uVar2 = bdAchievementState::getId(param_2);
+      uVar2 = bdAchievementState::getId(ae_state);
       if (uVar2 == ((CommunityProgression *)&pCVar4->id)->id) {
-        bdAchievementState::getProgress(param_2);
-        bdAchievementState::getId(param_2);
+        bdAchievementState::getProgress(ae_state);
+        bdAchievementState::getId(ae_state);
         Com_Printf(0x19,"Updated Community Unlock Challenge %lu with progress %d\n");
-        uVar1 = bdAchievementState::getProgress(param_2);
+        uVar1 = bdAchievementState::getProgress(ae_state);
         pCVar4->progress = (ulonglong)uVar1;
         return;
       }
-      uVar1 = this->m_numCommunityProgressions[param_1];
+      uVar1 = this->m_numCommunityProgressions[controllerIndex];
       iVar3 = iVar3 + 1;
       pCVar4 = pCVar4 + 1;
     } while (iVar3 < (int)uVar1);
   }
   if (uVar1 < 0x14) {
-    if (this->m_numCommunityProgressions[param_1] < 0x14) {
-      bdAchievementState::getProgress(param_2);
-      bdAchievementState::getId(param_2);
+    if (this->m_numCommunityProgressions[controllerIndex] < 0x14) {
+      bdAchievementState::getProgress(ae_state);
+      bdAchievementState::getId(ae_state);
       Com_Printf(0x19,"Added Community Unlock Challenge %lu with progress %d\n");
-      bdAchievementState::getId(param_2);
-      bdAchievementState::getProgress(param_2);
-      this->m_numCommunityProgressions[param_1] = this->m_numCommunityProgressions[param_1] + 1;
+      bdAchievementState::getId(ae_state);
+      bdAchievementState::getProgress(ae_state);
+      this->m_numCommunityProgressions[controllerIndex] =
+           this->m_numCommunityProgressions[controllerIndex] + 1;
     }
     return;
   }
@@ -237,7 +238,8 @@ OnlineCommunityChallenges::AddProgression
 
 bool __thiscall
 OnlineCommunityChallenges::UpdateChallenges
-          (OnlineCommunityChallenges *this,int param_1,bdJSONDeserializer *param_2,bool param_3)
+          (OnlineCommunityChallenges *this,int controllerIndex,bdJSONDeserializer *json,
+          bool complete)
 
 {
   bool bVar1;
@@ -246,12 +248,12 @@ OnlineCommunityChallenges::UpdateChallenges
   ulong64 local_18;
   ulong64 local_10;
   
-  bVar1 = bdJSONDeserializer::getUInt64(param_2,"id_",&local_18);
+  bVar1 = bdJSONDeserializer::getUInt64(json,"id_",&local_18);
   if (bVar1) {
-    bVar1 = bdJSONDeserializer::getUInt64(param_2,"progress",&local_10);
-    if ((bVar1) && (0 < (longlong)this->m_numCommunityProgressions[param_1])) {
+    bVar1 = bdJSONDeserializer::getUInt64(json,"progress",&local_10);
+    if ((bVar1) && (0 < (longlong)this->m_numCommunityProgressions[controllerIndex])) {
       lVar3 = 0;
-      pCVar2 = this->m_communityProgression[param_1];
+      pCVar2 = this->m_communityProgression[controllerIndex];
       do {
         if (local_18 == ((CommunityProgression *)&pCVar2->id)->id) {
           pCVar2->progress = local_10;
@@ -260,7 +262,7 @@ OnlineCommunityChallenges::UpdateChallenges
         }
         lVar3 = lVar3 + 1;
         pCVar2 = pCVar2 + 1;
-      } while (lVar3 < this->m_numCommunityProgressions[param_1]);
+      } while (lVar3 < this->m_numCommunityProgressions[controllerIndex]);
     }
   }
   return false;
@@ -270,7 +272,8 @@ OnlineCommunityChallenges::UpdateChallenges
 // 140BD8E20  GetProgression  (online/online_community_challenges.cpp:163)
 
 CommunityProgression * __thiscall
-OnlineCommunityChallenges::GetProgression(OnlineCommunityChallenges *this,int param_1,int param_2)
+OnlineCommunityChallenges::GetProgression
+          (OnlineCommunityChallenges *this,int controllerIndex,int id)
 
 {
   CommunityProgression *pCVar1;
@@ -278,17 +281,17 @@ OnlineCommunityChallenges::GetProgression(OnlineCommunityChallenges *this,int pa
   ulonglong uVar3;
   
   uVar2 = 0;
-  if (0 < (longlong)this->m_numCommunityProgressions[param_1]) {
-    pCVar1 = this->m_communityProgression[param_1];
+  if (0 < (longlong)this->m_numCommunityProgressions[controllerIndex]) {
+    pCVar1 = this->m_communityProgression[controllerIndex];
     uVar3 = uVar2;
     do {
-      if (((CommunityProgression *)&pCVar1->id)->id == (longlong)param_2) {
-        return this->m_communityProgression[param_1] + (int)uVar3;
+      if (((CommunityProgression *)&pCVar1->id)->id == (longlong)id) {
+        return this->m_communityProgression[controllerIndex] + (int)uVar3;
       }
       uVar3 = (ulonglong)((int)uVar3 + 1);
       uVar2 = uVar2 + 1;
       pCVar1 = pCVar1 + 1;
-    } while ((longlong)uVar2 < (longlong)this->m_numCommunityProgressions[param_1]);
+    } while ((longlong)uVar2 < (longlong)this->m_numCommunityProgressions[controllerIndex]);
   }
   return (CommunityProgression *)0x0;
 }
@@ -296,7 +299,7 @@ OnlineCommunityChallenges::GetProgression(OnlineCommunityChallenges *this,int pa
 
 // 140BD8AC0  LUI_CoD_LuaCall_GetCommunityInfo  (online/online_community_challenges.cpp:175)
 
-int __cdecl LUI_CoD_LuaCall_GetCommunityInfo(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_GetCommunityInfo(lua_State *luaVM)
 
 {
   ulong64 uVar1;
@@ -305,28 +308,28 @@ int __cdecl LUI_CoD_LuaCall_GetCommunityInfo(lua_State *param_1)
   int iVar4;
   longlong lVar5;
   int iVar6;
-  double dVar7;
+  double n;
   
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 != 2) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "USAGE: CommunityChallenges.GetCommunityInfo( <controllerIndex>, <operator_id> )\n");
   }
   iVar6 = 1;
-  iVar2 = lua_isnumber(param_1,1);
+  iVar2 = lua_isnumber(luaVM,1);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: CommunityChallenges.GetCommunityInfo( <controllerIndex> )\n");
+    luaL_error(luaVM,"USAGE: CommunityChallenges.GetCommunityInfo( <controllerIndex> )\n");
   }
-  iVar2 = lua_isnumber(param_1,2);
+  iVar2 = lua_isnumber(luaVM,2);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: CommunityChallenges.GetCommunityInfo( <id> )\n");
+    luaL_error(luaVM,"USAGE: CommunityChallenges.GetCommunityInfo( <id> )\n");
   }
-  iVar2 = lui_tointeger32(param_1,1);
+  iVar2 = lui_tointeger32(luaVM,1);
   lVar5 = (longlong)iVar2;
-  iVar2 = lui_tointeger32(param_1,2);
+  iVar2 = lui_tointeger32(luaVM,2);
   iVar4 = 0;
   if (0 < OnlineCommunityChallenges::s_instance.m_numCommunityProgressions[lVar5]) {
     pCVar3 = OnlineCommunityChallenges::s_instance.m_communityProgression[lVar5];
@@ -335,11 +338,11 @@ int __cdecl LUI_CoD_LuaCall_GetCommunityInfo(lua_State *param_1)
         if ((longlong)iVar4 * 0x10 + lVar5 * 0x140 != -0x14786c340) {
           uVar1 = OnlineCommunityChallenges::s_instance.m_communityProgression[lVar5][iVar4].
                   progress;
-          dVar7 = (double)(longlong)uVar1;
+          n = (double)(longlong)uVar1;
           if ((longlong)uVar1 < 0) {
-            dVar7 = dVar7 + 1.8446744073709552e+19;
+            n = n + 1.8446744073709552e+19;
           }
-          lua_pushnumber(param_1,dVar7);
+          lua_pushnumber(luaVM,n);
           goto LAB_140bd8b91;
         }
         break;
@@ -350,11 +353,11 @@ int __cdecl LUI_CoD_LuaCall_GetCommunityInfo(lua_State *param_1)
   }
   iVar6 = 0;
 LAB_140bd8b91:
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar6) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -365,11 +368,11 @@ LAB_140bd8b91:
 // 140BD8A00  RegisterLuaFunctions  (online/online_community_challenges.cpp:208)
 
 void __thiscall
-OnlineCommunityChallenges::RegisterLuaFunctions(OnlineCommunityChallenges *this,lua_State *param_1)
+OnlineCommunityChallenges::RegisterLuaFunctions(OnlineCommunityChallenges *this,lua_State *luaVM)
 
 {
-  luaL_register(param_1,"CommunityChallenges",community_challenges_methods);
-  lua_settop(param_1,-2);
+  luaL_register(luaVM,"CommunityChallenges",community_challenges_methods);
+  lua_settop(luaVM,-2);
   return;
 }
 

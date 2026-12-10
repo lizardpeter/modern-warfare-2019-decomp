@@ -2,19 +2,19 @@
 
 // 14352AFB0  silk_sigm_Q15  (<external>/trees/iw8/code_source/external/opus/1.3/silk/sigm_q15.c:52)
 
-int __cdecl silk_sigm_Q15(int param_1)
+int __cdecl silk_sigm_Q15(int in_Q5)
 
 {
   uint uVar1;
   
-  if (-1 < param_1) {
-    if (0xbf < param_1) {
+  if (-1 < in_Q5) {
+    if (0xbf < in_Q5) {
       return 0x7fff;
     }
-    return (int)(short)sigm_LUT_slope_Q10[(longlong)param_1 >> 5] * (param_1 & 0x1fU) +
-           sigm_LUT_pos_Q15[(longlong)param_1 >> 5];
+    return (int)(short)sigm_LUT_slope_Q10[(longlong)in_Q5 >> 5] * (in_Q5 & 0x1fU) +
+           sigm_LUT_pos_Q15[(longlong)in_Q5 >> 5];
   }
-  uVar1 = -param_1;
+  uVar1 = -in_Q5;
   if (0xbf < (int)uVar1) {
     return 0;
   }

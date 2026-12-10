@@ -50,7 +50,8 @@ void __cdecl _dynamic_initializer_for__s_statusMap__(void)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl CG_FootstepTracker_FindIndexAtTime(LocalClientNum_t param_1,int param_2,int param_3)
+int __cdecl
+CG_FootstepTracker_FindIndexAtTime(LocalClientNum_t localClientNum,int entNum,int startTime)
 
 {
   int *piVar1;
@@ -59,9 +60,9 @@ int __cdecl CG_FootstepTracker_FindIndexAtTime(LocalClientNum_t param_1,int para
   
   uVar2 = 0;
   lVar3 = 0;
-  piVar1 = &s_footstepInfo[(int)param_1][0].entNum;
-  while (((*(FootstepStatus *)(piVar1 + 4) == INVALID || (*piVar1 != param_2)) ||
-         (((FootstepTrackerInfo *)(piVar1 + -1))->startTime != param_3))) {
+  piVar1 = &s_footstepInfo[(int)localClientNum][0].entNum;
+  while (((*(FootstepStatus *)(piVar1 + 4) == INVALID || (*piVar1 != entNum)) ||
+         (((FootstepTrackerInfo *)(piVar1 + -1))->startTime != startTime))) {
     uVar2 = uVar2 + 1;
     lVar3 = lVar3 + 1;
     piVar1 = piVar1 + 0xe;
@@ -83,10 +84,10 @@ int __cdecl CG_FootstepTracker_FindIndexAtTime(LocalClientNum_t param_1,int para
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_FootstepTracker_Init(LocalClientNum_t param_1)
+void __cdecl CG_FootstepTracker_Init(LocalClientNum_t localClientNum)
 
 {
-  memset(s_footstepInfo + (int)param_1,0,0x3800);
+  memset(s_footstepInfo + (int)localClientNum,0,0x3800);
   return;
 }
 
@@ -98,7 +99,7 @@ void __cdecl CG_FootstepTracker_Init(LocalClientNum_t param_1)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __cdecl
-CG_FootstepTracker_Add(LocalClientNum_t param_1,int param_2,int param_3,vec3_t *param_4)
+CG_FootstepTracker_Add(LocalClientNum_t localClientNum,int entNum,int startTime,vec3_t *origin)
 
 {
   int iVar1;
@@ -119,7 +120,7 @@ CG_FootstepTracker_Add(LocalClientNum_t param_1,int param_2,int param_3,vec3_t *
   if ((pdVar2->current).enabled != false) {
     Sys_EnterCriticalSection(CRITSECT_FOOTSTEP_DEBUG);
     uVar7 = 0;
-    pFVar5 = s_footstepInfo[(int)param_1];
+    pFVar5 = s_footstepInfo[(int)localClientNum];
     iVar4 = 0x7fffffff;
     uVar6 = 0xffffffff;
     do {
@@ -153,11 +154,11 @@ CG_FootstepTracker_Add(LocalClientNum_t param_1,int param_2,int param_3,vec3_t *
                         );
     }
 LAB_141bd71fc:
-    s_footstepInfo[(int)param_1][(int)uVar7].startTime = param_3;
-    s_footstepInfo[(int)param_1][(int)uVar7].entNum = param_2;
-    *(undefined8 *)&s_footstepInfo[(int)param_1][(int)uVar7].origin = *(undefined8 *)param_4;
-    s_footstepInfo[(int)param_1][(int)uVar7].origin.v[2] = param_4->v[2];
-    s_footstepInfo[(int)param_1][(int)uVar7].status = NOTETRACK_ENCOUNTERED;
+    s_footstepInfo[(int)localClientNum][(int)uVar7].startTime = startTime;
+    s_footstepInfo[(int)localClientNum][(int)uVar7].entNum = entNum;
+    *(undefined8 *)&s_footstepInfo[(int)localClientNum][(int)uVar7].origin = *(undefined8 *)origin;
+    s_footstepInfo[(int)localClientNum][(int)uVar7].origin.v[2] = origin->v[2];
+    s_footstepInfo[(int)localClientNum][(int)uVar7].status = NOTETRACK_ENCOUNTERED;
     Sys_LeaveCriticalSection(CRITSECT_FOOTSTEP_DEBUG);
   }
   return;
@@ -172,7 +173,8 @@ LAB_141bd71fc:
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __cdecl
-CG_FootstepTracker_SetOrigin(LocalClientNum_t param_1,int param_2,int param_3,vec3_t *param_4)
+CG_FootstepTracker_SetOrigin
+          (LocalClientNum_t localClientNum,int entNum,int startTime,vec3_t *origin)
 
 {
   dvar_t *pdVar1;
@@ -189,7 +191,7 @@ CG_FootstepTracker_SetOrigin(LocalClientNum_t param_1,int param_2,int param_3,ve
     return;
   }
   Sys_EnterCriticalSection(CRITSECT_FOOTSTEP_DEBUG);
-  iVar2 = CG_FootstepTracker_FindIndexAtTime(param_1,param_2,param_3);
+  iVar2 = CG_FootstepTracker_FindIndexAtTime(localClientNum,entNum,startTime);
   pdVar1 = DCONST_DVARBOOL_snd_footstep_debug_asserts;
   if (DCONST_DVARBOOL_snd_footstep_debug_asserts == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -206,8 +208,8 @@ CG_FootstepTracker_SetOrigin(LocalClientNum_t param_1,int param_2,int param_3,ve
                        ASSERT_TYPE_ASSERT,"(0 <= index)","%s\n\tFailed to update footstep origin\n")
     ;
   }
-  *(undefined8 *)&s_footstepInfo[(int)param_1][iVar2].origin = *(undefined8 *)param_4;
-  s_footstepInfo[(int)param_1][iVar2].origin.v[2] = param_4->v[2];
+  *(undefined8 *)&s_footstepInfo[(int)localClientNum][iVar2].origin = *(undefined8 *)origin;
+  s_footstepInfo[(int)localClientNum][iVar2].origin.v[2] = origin->v[2];
 LAB_141bd78a8:
   Sys_LeaveCriticalSection(CRITSECT_FOOTSTEP_DEBUG);
   return;
@@ -223,7 +225,7 @@ LAB_141bd78a8:
 
 void __cdecl
 CG_FootstepTracker_SetStatus
-          (LocalClientNum_t param_1,int param_2,int param_3,FootstepStatus param_4)
+          (LocalClientNum_t localClientNum,int entNum,int startTime,FootstepStatus status)
 
 {
   dvar_t *pdVar1;
@@ -240,7 +242,7 @@ CG_FootstepTracker_SetStatus
     return;
   }
   Sys_EnterCriticalSection(CRITSECT_FOOTSTEP_DEBUG);
-  iVar2 = CG_FootstepTracker_FindIndexAtTime(param_1,param_2,param_3);
+  iVar2 = CG_FootstepTracker_FindIndexAtTime(localClientNum,entNum,startTime);
   pdVar1 = DCONST_DVARBOOL_snd_footstep_debug_asserts;
   if (DCONST_DVARBOOL_snd_footstep_debug_asserts == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -257,7 +259,7 @@ CG_FootstepTracker_SetStatus
                        ASSERT_TYPE_ASSERT,"(0 <= index)","%s\n\tFailed to update footstep status\n")
     ;
   }
-  s_footstepInfo[(int)param_1][iVar2].status = param_4;
+  s_footstepInfo[(int)localClientNum][iVar2].status = status;
 LAB_141bd7a8a:
   Sys_LeaveCriticalSection(CRITSECT_FOOTSTEP_DEBUG);
   return;
@@ -272,7 +274,8 @@ LAB_141bd7a8a:
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __cdecl
-CG_FootstepTracker_SetStatus_MostRecent(LocalClientNum_t param_1,int param_2,FootstepStatus param_3)
+CG_FootstepTracker_SetStatus_MostRecent
+          (LocalClientNum_t localClientNum,int entNum,FootstepStatus status)
 
 {
   dvar_t *pdVar1;
@@ -294,11 +297,11 @@ CG_FootstepTracker_SetStatus_MostRecent(LocalClientNum_t param_1,int param_2,Foo
   Sys_EnterCriticalSection(CRITSECT_FOOTSTEP_DEBUG);
   pdVar1 = DCONST_DVARBOOL_snd_footstep_debug_asserts;
   iVar3 = 0;
-  piVar2 = &s_footstepInfo[(int)param_1][0].entNum;
+  piVar2 = &s_footstepInfo[(int)localClientNum][0].entNum;
   iVar4 = -1;
   iVar5 = -0x80000000;
   do {
-    if (((*(FootstepStatus *)(piVar2 + 4) != INVALID) && (*piVar2 == param_2)) &&
+    if (((*(FootstepStatus *)(piVar2 + 4) != INVALID) && (*piVar2 == entNum)) &&
        (iVar5 < ((FootstepTrackerInfo *)(piVar2 + -1))->startTime)) {
       iVar4 = iVar3;
       iVar5 = ((FootstepTrackerInfo *)(piVar2 + -1))->startTime;
@@ -321,7 +324,7 @@ CG_FootstepTracker_SetStatus_MostRecent(LocalClientNum_t param_1,int param_2,Foo
                        ASSERT_TYPE_ASSERT,"(0 <= index)",
                        "%s\n\tFailed to update footstep status for ent\'s most recent footstep\n");
   }
-  s_footstepInfo[(int)param_1][iVar4].status = param_3;
+  s_footstepInfo[(int)localClientNum][iVar4].status = status;
 LAB_141bd7c8f:
   Sys_LeaveCriticalSection(CRITSECT_FOOTSTEP_DEBUG);
   return;
@@ -361,7 +364,7 @@ LAB_141bd7c8f:
 
 void __cdecl
 CG_FootstepTracker_BeginPlayback_MostRecent
-          (LocalClientNum_t param_1,int param_2,uint param_3,int param_4)
+          (LocalClientNum_t localClientNum,int entNum,uint playbackId,int playbackStartTime)
 
 {
   SndAlias *pSVar1;
@@ -390,9 +393,9 @@ CG_FootstepTracker_BeginPlayback_MostRecent
   iVar7 = 0;
   iVar9 = -0x80000000;
   iVar10 = -1;
-  piVar4 = &s_footstepInfo[(int)param_1][0].entNum;
+  piVar4 = &s_footstepInfo[(int)localClientNum][0].entNum;
   do {
-    if (((*(FootstepStatus *)(piVar4 + 4) != INVALID) && (*piVar4 == param_2)) &&
+    if (((*(FootstepStatus *)(piVar4 + 4) != INVALID) && (*piVar4 == entNum)) &&
        (iVar9 < ((FootstepTrackerInfo *)(piVar4 + -1))->startTime)) {
       iVar10 = iVar7;
       iVar9 = ((FootstepTrackerInfo *)(piVar4 + -1))->startTime;
@@ -419,12 +422,12 @@ CG_FootstepTracker_BeginPlayback_MostRecent
   uVar8 = 0;
   puVar5 = &g_snd.voices[1].playbackId;
   do {
-    if (puVar5[-0x1ec] == param_3) break;
-    if (*puVar5 == param_3) {
+    if (puVar5[-0x1ec] == playbackId) break;
+    if (*puVar5 == playbackId) {
       uVar8 = uVar8 + 1;
       break;
     }
-    if (puVar5[0x1ec] == param_3) {
+    if (puVar5[0x1ec] == playbackId) {
       uVar8 = uVar8 + 2;
       break;
     }
@@ -446,18 +449,18 @@ CG_FootstepTracker_BeginPlayback_MostRecent
                        "voiceIndex doesn\'t index ( 48 + ( SND_TRACK_COUNT + 10 ) + 32 + 5 )\n\t%i not in [0, %i)"
                       );
   }
-  pcVar6 = CG_GetLocalClientGlobals(param_1);
+  pcVar6 = CG_GetLocalClientGlobals(localClientNum);
   pSVar1 = g_snd.voices[(int)uVar8].alias;
   iVar7 = SND_SV_LookupSoundLength(pSVar1->aliasName,false,false);
-  s_footstepInfo[(int)param_1][iVar10].status = PLAYING;
-  s_footstepInfo[(int)param_1][iVar10].playbackId = param_3;
-  s_footstepInfo[(int)param_1][iVar10].voiceIndex = uVar8;
-  s_footstepInfo[(int)param_1][iVar10].alias = pSVar1;
+  s_footstepInfo[(int)localClientNum][iVar10].status = PLAYING;
+  s_footstepInfo[(int)localClientNum][iVar10].playbackId = playbackId;
+  s_footstepInfo[(int)localClientNum][iVar10].voiceIndex = uVar8;
+  s_footstepInfo[(int)localClientNum][iVar10].alias = pSVar1;
   iVar9 = pcVar6->time;
-  s_footstepInfo[(int)param_1][iVar10].playbackStartTime = iVar9;
-  s_footstepInfo[(int)param_1][iVar10].playbackEndTime = iVar9 + iVar7;
-  s_footstepInfo[(int)param_1][iVar10].minVolume = 3.4028235e+38;
-  s_footstepInfo[(int)param_1][iVar10].maxOcclusion = 0.0;
+  s_footstepInfo[(int)localClientNum][iVar10].playbackStartTime = iVar9;
+  s_footstepInfo[(int)localClientNum][iVar10].playbackEndTime = iVar9 + iVar7;
+  s_footstepInfo[(int)localClientNum][iVar10].minVolume = 3.4028235e+38;
+  s_footstepInfo[(int)localClientNum][iVar10].maxOcclusion = 0.0;
 LAB_141bd7578:
   Sys_LeaveCriticalSection(CRITSECT_FOOTSTEP_DEBUG);
   return;
@@ -509,28 +512,28 @@ LAB_141bd7578:
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "ReverbDescriptor": Some values do not have unique names */
 
-void __cdecl CG_FootstepTracker_Update(LocalClientNum_t param_1)
+void __cdecl CG_FootstepTracker_Update(LocalClientNum_t localClientNum)
 
 {
   byte *pbVar1;
   FootstepStatus FVar2;
+  int duration;
   int iVar3;
   int iVar4;
-  int iVar5;
-  SndAlias *pSVar6;
+  SndAlias *pSVar5;
+  dvar_t *pdVar6;
   dvar_t *pdVar7;
-  dvar_t *pdVar8;
-  cg_t *pcVar9;
-  ulong64 uVar10;
-  char *pcVar11;
-  FootstepStatus *pFVar12;
-  longlong lVar13;
-  float fVar14;
+  cg_t *pcVar8;
+  ulong64 uVar9;
+  char *pcVar10;
+  FootstepStatus *pFVar11;
+  longlong lVar12;
+  float fVar13;
   undefined1 auStackY_b8 [32];
   vec3_t local_70;
   ulonglong local_60;
   
-  pdVar7 = DCONST_DVARBOOL_snd_footstep_debug;
+  pdVar6 = DCONST_DVARBOOL_snd_footstep_debug;
   local_60 = __security_cookie ^ (ulonglong)auStackY_b8;
   if (DCONST_DVARBOOL_snd_footstep_debug == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -538,12 +541,12 @@ void __cdecl CG_FootstepTracker_Update(LocalClientNum_t param_1)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_snd_footstep_debug);
-  if ((pdVar7->current).enabled != false) {
+  if ((pdVar6->current).enabled != false) {
     Sys_EnterCriticalSection(CRITSECT_FOOTSTEP_DEBUG);
-    pcVar9 = CG_GetLocalClientGlobals(param_1);
+    pcVar8 = CG_GetLocalClientGlobals(localClientNum);
     if ((*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8) +
                  0x6ec) < DAT_150e23990) &&
-       (_Init_thread_header(&DAT_150e23990), pdVar7 = DCONST_DVARFLT_snd_footstep_debug_fontsize,
+       (_Init_thread_header(&DAT_150e23990), pdVar6 = DCONST_DVARFLT_snd_footstep_debug_fontsize,
        DAT_150e23990 == -1)) {
       if (DCONST_DVARFLT_snd_footstep_debug_fontsize == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -552,65 +555,65 @@ void __cdecl CG_FootstepTracker_Update(LocalClientNum_t param_1)
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARFLT_snd_footstep_debug_fontsize);
-      fontSize = (pdVar7->current).value;
+      fontSize = (pdVar6->current).value;
       _Init_thread_footer(&DAT_150e23990);
     }
-    pdVar7 = DCONST_DVARINT_snd_footstep_debug_duration;
+    pdVar6 = DCONST_DVARINT_snd_footstep_debug_duration;
     if (DCONST_DVARINT_snd_footstep_debug_duration == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARINT_snd_footstep_debug_duration);
-    pdVar8 = DCONST_DVARINT_snd_footstep_debug_finish_max_remaining;
-    iVar3 = (pdVar7->current).integer;
+    pdVar7 = DCONST_DVARINT_snd_footstep_debug_finish_max_remaining;
+    duration = (pdVar6->current).integer;
     if (DCONST_DVARINT_snd_footstep_debug_finish_max_remaining == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARINT_snd_footstep_debug_finish_max_remaining);
-    iVar4 = (pdVar8->current).integer;
+    iVar3 = (pdVar7->current).integer;
     if (DCONST_DVARBOOL_snd_footstep_debug_alias == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_snd_footstep_debug_alias);
-    pFVar12 = &s_footstepInfo[(int)param_1][0].status;
-    lVar13 = 0x100;
+    pFVar11 = &s_footstepInfo[(int)localClientNum][0].status;
+    lVar12 = 0x100;
     do {
-      if (*pFVar12 == PLAYING) {
-        iVar5 = *(int *)(pFVar12 + 8);
-        uVar10 = CG_GenerateSndEntHandle(param_1,*(int *)(pFVar12 + -0x10));
-        if (((g_snd.voices[iVar5].alias == *(SndAlias **)(pFVar12 + 0xc)) &&
-            (g_snd.voices[iVar5].sndEnt == uVar10)) &&
-           (g_snd.voices[iVar5].playbackId == *(uint *)(pFVar12 + 4))) {
-          GetSecureSndVec3(&g_snd.voices[iVar5].org.origin,&local_70,s_soundvoiceorg_aab_X,
+      if (*pFVar11 == PLAYING) {
+        iVar4 = *(int *)(pFVar11 + 8);
+        uVar9 = CG_GenerateSndEntHandle(localClientNum,*(int *)(pFVar11 + -0x10));
+        if (((g_snd.voices[iVar4].alias == *(SndAlias **)(pFVar11 + 0xc)) &&
+            (g_snd.voices[iVar4].sndEnt == uVar9)) &&
+           (g_snd.voices[iVar4].playbackId == *(uint *)(pFVar11 + 4))) {
+          GetSecureSndVec3(&g_snd.voices[iVar4].org.origin,&local_70,s_soundvoiceorg_aab_X,
                            s_soundvoiceorg_aab_Y,s_soundvoiceorg_aab_Z);
-          fVar14 = SND_DistSqToNearestListener(&local_70);
-          pSVar6 = g_snd.voices[iVar5].alias;
-          fVar14 = SND_GetDistanceCurveFraction(SQRT(fVar14),pSVar6->distMin,pSVar6->distMax);
-          fVar14 = SND_GetSndCurveValue
-                             (g_snd.voices[iVar5].vfCurve.numPoints,
-                              g_snd.voices[iVar5].vfCurve.points,fVar14);
-          fVar14 = g_snd.scriptSoundFade.value * g_snd.voices[iVar5].priorityVolume * fVar14;
-          if (fVar14 < *(float *)(pFVar12 + 0x14)) {
-            *(float *)(pFVar12 + 0x14) = fVar14;
+          fVar13 = SND_DistSqToNearestListener(&local_70);
+          pSVar5 = g_snd.voices[iVar4].alias;
+          fVar13 = SND_GetDistanceCurveFraction(SQRT(fVar13),pSVar5->distMin,pSVar5->distMax);
+          fVar13 = SND_GetSndCurveValue
+                             (g_snd.voices[iVar4].vfCurve.numPoints,
+                              g_snd.voices[iVar4].vfCurve.points,fVar13);
+          fVar13 = g_snd.scriptSoundFade.value * g_snd.voices[iVar4].priorityVolume * fVar13;
+          if (fVar13 < *(float *)(pFVar11 + 0x14)) {
+            *(float *)(pFVar11 + 0x14) = fVar13;
           }
-          fVar14 = g_snd.voices[iVar5].occlusionAmount;
-          if (*(float *)(pFVar12 + 0x18) < fVar14) {
-            *(float *)(pFVar12 + 0x18) = fVar14;
+          fVar13 = g_snd.voices[iVar4].occlusionAmount;
+          if (*(float *)(pFVar11 + 0x18) < fVar13) {
+            *(float *)(pFVar11 + 0x18) = fVar13;
           }
         }
-        else if (*(int *)(pFVar12 + 0x20) - pcVar9->time < iVar4) {
-          *pFVar12 = FINISHED;
+        else if (*(int *)(pFVar11 + 0x20) - pcVar8->time < iVar3) {
+          *pFVar11 = FINISHED;
         }
         else {
-          *pFVar12 = STOPPED_WHILE_PLAYING;
+          *pFVar11 = STOPPED_WHILE_PLAYING;
         }
       }
-      pdVar7 = DCONST_DVARBOOL_snd_footstep_debug_asserts;
+      pdVar6 = DCONST_DVARBOOL_snd_footstep_debug_asserts;
       if (DCONST_DVARBOOL_snd_footstep_debug_asserts == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -618,7 +621,7 @@ void __cdecl CG_FootstepTracker_Update(LocalClientNum_t param_1)
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_snd_footstep_debug_asserts);
-      if (((pdVar7->current).enabled != false) && (UNKNOWN_QUEUED < *pFVar12)) {
+      if (((pdVar6->current).enabled != false) && (UNKNOWN_QUEUED < *pFVar11)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_footstep_tracker.cpp",
                            0x16d,ASSERT_TYPE_ASSERT,
@@ -627,23 +630,23 @@ void __cdecl CG_FootstepTracker_Update(LocalClientNum_t param_1)
                            "info->status doesn\'t index static_cast<int>( FootstepStatus::COUNT )\n\t%i not in [0, %i)"
                           );
       }
-      FVar2 = *pFVar12;
-      fVar14 = fontSize;
+      FVar2 = *pFVar11;
+      fVar13 = fontSize;
       switch(FVar2) {
       case NOTETRACK_ENCOUNTERED:
       case GROUND_TRACE_SUCCESS:
         CG_DebugStarWithText
-                  ((vec3_t *)(pFVar12 + -0xc),&s_statusMap[(char)FVar2].color,
+                  ((vec3_t *)(pFVar11 + -0xc),&s_statusMap[(char)FVar2].color,
                    &s_statusMap[(char)FVar2].color,s_statusMap[(char)FVar2].text,fontSize,0);
         break;
       case PLAYING:
-        pcVar11 = va("%s %s");
+        pcVar10 = va("%s %s");
         CG_DebugStarWithText
-                  ((vec3_t *)(pFVar12 + -0xc),&s_statusMap[(char)FVar2].color,
-                   &s_statusMap[(char)FVar2].color,pcVar11,fVar14,0);
+                  ((vec3_t *)(pFVar11 + -0xc),&s_statusMap[(char)FVar2].color,
+                   &s_statusMap[(char)FVar2].color,pcVar10,fVar13,0);
         break;
       case FINISHED:
-        pcVar11 = va("%s v %.2f o %.2f %s");
+        pcVar10 = va("%s v %.2f o %.2f %s");
         goto LAB_141bd82de;
       case CULLED_GAME_CODE_DISTANCE:
       case CULLED_NO_EMIT:
@@ -655,18 +658,18 @@ void __cdecl CG_FootstepTracker_Update(LocalClientNum_t param_1)
       case REJECT_NO_MAKESOUND:
       case REJECT_NOT_PLAYED:
       case UNKNOWN_QUEUED:
-        pcVar11 = s_statusMap[(char)FVar2].text;
+        pcVar10 = s_statusMap[(char)FVar2].text;
         goto LAB_141bd82de;
       case STOPPED_WHILE_PLAYING:
-        pcVar11 = va("%s v %.2f o %.2f @ %i%% %s");
+        pcVar10 = va("%s v %.2f o %.2f @ %i%% %s");
 LAB_141bd82de:
         CG_DebugStarWithText
-                  ((vec3_t *)(pFVar12 + -0xc),&s_statusMap[(char)FVar2].color,
-                   &s_statusMap[(char)FVar2].color,pcVar11,fVar14,iVar3);
-        ((FootstepTrackerInfo *)(pFVar12 + -0x14))->startTime = 0;
-        ((FootstepTrackerInfo *)(pFVar12 + -0x14))->entNum = 0;
-        *(undefined8 *)(pFVar12 + -0xc) = 0;
-        pbVar1 = pFVar12 + -4;
+                  ((vec3_t *)(pFVar11 + -0xc),&s_statusMap[(char)FVar2].color,
+                   &s_statusMap[(char)FVar2].color,pcVar10,fVar13,duration);
+        ((FootstepTrackerInfo *)(pFVar11 + -0x14))->startTime = 0;
+        ((FootstepTrackerInfo *)(pFVar11 + -0x14))->entNum = 0;
+        *(undefined8 *)(pFVar11 + -0xc) = 0;
+        pbVar1 = pFVar11 + -4;
         pbVar1[0] = 0;
         pbVar1[1] = 0;
         pbVar1[2] = 0;
@@ -675,14 +678,14 @@ LAB_141bd82de:
         pbVar1[5] = 0;
         pbVar1[6] = 0;
         pbVar1[7] = 0;
-        *(undefined8 *)(pFVar12 + 4) = 0;
-        *(SndAlias **)(pFVar12 + 0xc) = (SndAlias *)0x0;
-        *(undefined8 *)(pFVar12 + 0x14) = 0;
-        *(undefined8 *)(pFVar12 + 0x1c) = 0;
+        *(undefined8 *)(pFVar11 + 4) = 0;
+        *(SndAlias **)(pFVar11 + 0xc) = (SndAlias *)0x0;
+        *(undefined8 *)(pFVar11 + 0x14) = 0;
+        *(undefined8 *)(pFVar11 + 0x1c) = 0;
       }
-      pFVar12 = pFVar12 + 0x38;
-      lVar13 = lVar13 + -1;
-    } while (lVar13 != 0);
+      pFVar11 = pFVar11 + 0x38;
+      lVar12 = lVar12 + -1;
+    } while (lVar12 != 0);
     Sys_LeaveCriticalSection(CRITSECT_FOOTSTEP_DEBUG);
   }
   return;

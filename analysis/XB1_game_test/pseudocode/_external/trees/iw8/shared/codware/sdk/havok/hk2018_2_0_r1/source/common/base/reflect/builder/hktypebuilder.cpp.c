@@ -3,7 +3,7 @@
 // 142BD7FB0  Var<hk::DeleteTypeInfo>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/core/hkreflectvar.inl:16)
 
 Var * __thiscall
-hkReflect::Var::Var<hk::DeleteTypeInfo>(Var *this,DeleteTypeInfo *param_1,UnusedType param_2)
+hkReflect::Var::Var<hk::DeleteTypeInfo>(Var *this,DeleteTypeInfo *addr,UnusedType __formal)
 
 {
   void *pvVar1;
@@ -15,13 +15,13 @@ hkReflect::Var::Var<hk::DeleteTypeInfo>(Var *this,DeleteTypeInfo *param_1,Unused
   IVar3 = (ImplPtr)0x0;
   (this->m_type).m_type = (Type *)0x0;
   this->m_impl = (ImplPtr)0x0;
-  if (param_1 == (DeleteTypeInfo *)0x0) {
+  if (addr == (DeleteTypeInfo *)0x0) {
     local_18.m_addr = (void *)0x0;
     local_18.m_type = (Type *)0x0;
     pAVar2 = &local_18;
   }
   else {
-    pAVar2 = exactObj(&local_18,param_1,(Type *)&hk::DeleteTypeInfo::typeData);
+    pAVar2 = exactObj(&local_18,addr,(Type *)&hk::DeleteTypeInfo::typeData);
   }
   pvVar1 = pAVar2->m_addr;
   this_00 = pAVar2->m_type;
@@ -45,8 +45,8 @@ hkReflect::Var::Var<hk::DeleteTypeInfo>(Var *this,DeleteTypeInfo *param_1,Unused
 
 void __cdecl
 `anonymous_namespace'::writeCallable
-          (CallableInfo *param_1,Type *param_2,Type *param_3,NamedCallablePod *param_4,
-          hkLinearBuffer *param_5)
+          (CallableInfo *info,Type *retType,Type *objectType,NamedCallablePod *currCallable,
+          hkLinearBuffer *buf)
 
 {
   ushort uVar1;
@@ -63,21 +63,21 @@ void __cdecl
   ulonglong uVar11;
   
   uVar8 = 0;
-  pCVar2 = param_5->m_bufferCur;
-  pCVar6 = param_5->m_bufferEnd;
+  pCVar2 = buf->m_bufferCur;
+  pCVar6 = buf->m_bufferEnd;
   pCVar9 = pCVar2 + 1;
-  param_5->m_bufferCur = pCVar9;
+  buf->m_bufferCur = pCVar9;
   if (pCVar6 < pCVar9) {
     hkErrorFwd::messageFatalError
               (-0x21520ee3,
                "C:\\trees\\iw8\\shared\\codware\\sdk\\havok\\hk2018_2_0_r1\\Source\\Common/Base/Memory/Allocator/Linear/hkLinearBuffer.inl"
                ,0x15,"hkLinearBuffer exhausted",&hkVarArgs::Detail::VarArgsTypesOf<void>::typesArray
               );
-    pCVar6 = param_5->m_bufferEnd;
-    pCVar9 = param_5->m_bufferCur;
+    pCVar6 = buf->m_bufferEnd;
+    pCVar9 = buf->m_bufferCur;
   }
-  iVar4 = *(int *)&(param_1->m_params).field_0x8;
-  param_5->m_bufferCur = (CallableSignature *)(&pCVar9->m_numParams + (iVar4 << 4));
+  iVar4 = *(int *)&(info->m_params).field_0x8;
+  buf->m_bufferCur = (CallableSignature *)(&pCVar9->m_numParams + (iVar4 << 4));
   if (pCVar6 < (CallableSignature *)(&pCVar9->m_numParams + (iVar4 << 4))) {
     hkErrorFwd::messageFatalError
               (-0x21520ee3,
@@ -85,15 +85,15 @@ void __cdecl
                ,0x15,"hkLinearBuffer exhausted",&hkVarArgs::Detail::VarArgsTypesOf<void>::typesArray
               );
   }
-  pCVar2->m_numParams = (param_1->m_params).field_0x8;
-  pCVar2->m_returnType = param_2;
+  pCVar2->m_numParams = (info->m_params).field_0x8;
+  pCVar2->m_returnType = retType;
   pCVar2->m_align = '\0';
   pCVar2->m_size = 0;
-  if (0 < *(int *)&(param_1->m_params).field_0x8) {
+  if (0 < *(int *)&(info->m_params).field_0x8) {
     ppTVar10 = &pCVar9->m_returnType;
     uVar11 = uVar8;
     do {
-      this = *(Type **)(uVar11 + *(longlong *)&param_1->m_params);
+      this = *(Type **)(uVar11 + *(longlong *)&info->m_params);
       iVar4 = hkReflect::Type::getAlignOf(this);
       if ((int)(uint)pCVar2->m_align < iVar4) {
         iVar4 = hkReflect::Type::getAlignOf(this);
@@ -111,14 +111,14 @@ void __cdecl
       ppTVar10 = ppTVar10 + 2;
       pCVar2->m_size = (short)iVar4 + uVar1;
       uVar11 = uVar11 + 8;
-    } while ((int)uVar7 < *(int *)&(param_1->m_params).field_0x8);
+    } while ((int)uVar7 < *(int *)&(info->m_params).field_0x8);
   }
-  pvVar3 = (param_1->m_invoker).m_data;
-  (param_4->m_invoker).m_func = (param_1->m_invoker).m_func;
-  (param_4->m_invoker).m_data = pvVar3;
-  param_4->m_objectType = param_3;
-  param_4->m_signature = pCVar2;
-  param_4->m_name = param_1->m_name;
+  pvVar3 = (info->m_invoker).m_data;
+  (currCallable->m_invoker).m_func = (info->m_invoker).m_func;
+  (currCallable->m_invoker).m_data = pvVar3;
+  currCallable->m_objectType = objectType;
+  currCallable->m_signature = pCVar2;
+  currCallable->m_name = info->m_name;
   return;
 }
 
@@ -297,28 +297,28 @@ void __thiscall hkReflect::TypeBuilder::~TypeBuilder(TypeBuilder *this)
 
 // 142BD8090  upCast<hk::Default,void>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/core/hkreflectfuncs.inl:97)
 
-Default * __cdecl hkReflect::upCast<hk::Default,void>(void *param_1,Type *param_2)
+Default * __cdecl hkReflect::upCast<hk::Default,void>(void *object,Type *srcType)
 
 {
   Default *pDVar1;
   
-  pDVar1 = upCast<void>(param_1,param_2,(Type *)&hk::Default::typeData);
+  pDVar1 = upCast<void>(object,srcType,(Type *)&hk::Default::typeData);
   return pDVar1;
 }
 
 
 // 142BDA2D0  setTypeWorld  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/builder/hktypebuilder.cpp:97)
 
-void __thiscall hkReflect::TypeBuilder::setTypeWorld(TypeBuilder *this,void *param_1)
+void __thiscall hkReflect::TypeBuilder::setTypeWorld(TypeBuilder *this,void *typeWorld)
 
 {
-  this->m_typeWorld = param_1;
-  if (param_1 == (void *)0x0) {
+  this->m_typeWorld = typeWorld;
+  if (typeWorld == (void *)0x0) {
     this->m_optMask = this->m_optMask & 0xffffffffdfffffff;
     return;
   }
   this->m_optMask = this->m_optMask | 0x20000000;
-  this->m_optData[0x1d] = (ulong64)param_1;
+  this->m_optData[0x1d] = (ulong64)typeWorld;
   return;
 }
 
@@ -337,27 +337,27 @@ Default * __thiscall hkReflect::Var::upCast<hk::Default>(Var *this)
 
 // 142BD9AE0  beginDerived  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/builder/hktypebuilder.cpp:113)
 
-void __thiscall hkReflect::TypeBuilder::beginDerived(TypeBuilder *this,Type *param_1)
+void __thiscall hkReflect::TypeBuilder::beginDerived(TypeBuilder *this,Type *parent)
 
 {
-  this->m_parent = param_1;
+  this->m_parent = parent;
   return;
 }
 
 
 // 142BD9B30  beginRecord  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/builder/hktypebuilder.cpp:118)
 
-void __thiscall hkReflect::TypeBuilder::beginRecord(TypeBuilder *this,char *param_1,Type *param_2)
+void __thiscall hkReflect::TypeBuilder::beginRecord(TypeBuilder *this,char *name,Type *parent)
 
 {
   this->m_optMask = this->m_optMask | 1;
-  this->m_parent = param_2;
+  this->m_parent = parent;
   this->m_optData[0] = 7;
   this->m_optMask = this->m_optMask | 0x4000000;
   this->m_optData[0x1a] = 0;
-  if (param_1 != (char *)0x0) {
+  if (name != (char *)0x0) {
     this->m_optMask = this->m_optMask | 8;
-    this->m_optData[3] = (ulong64)param_1;
+    this->m_optData[3] = (ulong64)name;
   }
   this->m_optMask = this->m_optMask | 0x800000;
   this->m_optData[0x17] = 0;
@@ -367,13 +367,13 @@ void __thiscall hkReflect::TypeBuilder::beginRecord(TypeBuilder *this,char *para
 
 // 142BD9AF0  beginPointer  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/builder/hktypebuilder.cpp:131)
 
-void __thiscall hkReflect::TypeBuilder::beginPointer(TypeBuilder *this,Type *param_1)
+void __thiscall hkReflect::TypeBuilder::beginPointer(TypeBuilder *this,Type *pointedType)
 
 {
   this->m_optMask = this->m_optMask | 1;
   this->m_optData[0] = 6;
   this->m_optMask = this->m_optMask | 2;
-  this->m_optData[1] = (ulong64)param_1;
+  this->m_optData[1] = (ulong64)pointedType;
   this->m_optMask = this->m_optMask | 0x800000;
   this->m_optData[0x17] = 0;
   return;
@@ -382,13 +382,13 @@ void __thiscall hkReflect::TypeBuilder::beginPointer(TypeBuilder *this,Type *par
 
 // 142BD9A90  beginArray  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/builder/hktypebuilder.cpp:139)
 
-void __thiscall hkReflect::TypeBuilder::beginArray(TypeBuilder *this,Type *param_1,int param_2)
+void __thiscall hkReflect::TypeBuilder::beginArray(TypeBuilder *this,Type *elementType,int fixed)
 
 {
   this->m_optMask = this->m_optMask | 1;
-  this->m_optData[0] = (longlong)(param_2 << 8) | 8U | (ulonglong)(-(uint)(param_2 != 0) & 0x20);
+  this->m_optData[0] = (longlong)(fixed << 8) | 8U | (ulonglong)(-(uint)(fixed != 0) & 0x20);
   this->m_optMask = this->m_optMask | 2;
-  this->m_optData[1] = (ulong64)param_1;
+  this->m_optData[1] = (ulong64)elementType;
   this->m_optMask = this->m_optMask | 0x800000;
   this->m_optData[0x17] = 0;
   return;
@@ -397,39 +397,38 @@ void __thiscall hkReflect::TypeBuilder::beginArray(TypeBuilder *this,Type *param
 
 // 142BD9B90  beginShallowClone  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/builder/hktypebuilder.cpp:147)
 
-void __thiscall
-hkReflect::TypeBuilder::beginShallowClone(TypeBuilder *this,Type *param_1,uint param_2)
+void __thiscall hkReflect::TypeBuilder::beginShallowClone(TypeBuilder *this,Type *orig,uint mask)
 
 {
   ulong64 *puVar1;
   ulong64 uVar2;
-  Values VVar3;
-  longlong lVar4;
-  ulong64 *puVar5;
+  Values opt;
+  longlong lVar3;
+  ulong64 *puVar4;
   uint local_res18;
   
-  puVar5 = this->m_optData;
-  this->m_parent = param_1->m_parent;
-  VVar3 = FORMAT;
-  this->m_optMask = (ulonglong)param_2 & param_1->m_optional;
-  lVar4 = 0x20;
+  puVar4 = this->m_optData;
+  this->m_parent = orig->m_parent;
+  opt = FORMAT;
+  this->m_optMask = (ulonglong)mask & orig->m_optional;
+  lVar3 = 0x20;
   do {
-    if (((this->m_optMask & (longlong)(int)VVar3) == 0) ||
-       ((param_1->m_optional & (longlong)(int)VVar3) == 0)) {
+    if (((this->m_optMask & (longlong)(int)opt) == 0) ||
+       ((orig->m_optional & (longlong)(int)opt) == 0)) {
 LAB_142bd9be8:
       uVar2 = 0;
     }
     else {
-      puVar1 = Type::addressLocalUnchecked(param_1,VVar3);
+      puVar1 = Type::addressLocalUnchecked(orig,opt);
       if (puVar1 == (ulong64 *)0x0) goto LAB_142bd9be8;
       uVar2 = *puVar1;
     }
-    *puVar5 = uVar2;
-    puVar5 = puVar5 + 1;
-    VVar3 = VVar3 << 1 | (uint)((int)VVar3 < 0);
-    lVar4 = lVar4 + -1;
-    if (lVar4 == 0) {
-      Type::getTypeFlags(param_1);
+    *puVar4 = uVar2;
+    puVar4 = puVar4 + 1;
+    opt = opt << 1 | (uint)((int)opt < 0);
+    lVar3 = lVar3 + -1;
+    if (lVar3 == 0) {
+      Type::getTypeFlags(orig);
       (this->m_flags).m_storage = local_res18;
       return;
     }
@@ -439,7 +438,7 @@ LAB_142bd9be8:
 
 // 142BD8CC0  addAttribute  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/builder/hktypebuilder.cpp:173)
 
-void __thiscall hkReflect::TypeBuilder::addAttribute(TypeBuilder *this,Var *param_1)
+void __thiscall hkReflect::TypeBuilder::addAttribute(TypeBuilder *this,Var *attr)
 
 {
   undefined1 *puVar1;
@@ -449,9 +448,9 @@ void __thiscall hkReflect::TypeBuilder::addAttribute(TypeBuilder *this,Var *para
   Default *pDVar5;
   uint uVar6;
   
-  pDVar5 = upCast<hk::Default,void>(param_1->m_addr,(param_1->m_type).m_type);
+  pDVar5 = upCast<hk::Default,void>(attr->m_addr,(attr->m_type).m_type);
   if (pDVar5 != (Default *)0x0) {
-    pvVar3 = param_1->m_addr;
+    pvVar3 = attr->m_addr;
     this->m_optMask = this->m_optMask | 0x4000;
     this->m_optData[0xe] = (ulong64)pvVar3;
     return;
@@ -466,9 +465,9 @@ void __thiscall hkReflect::TypeBuilder::addAttribute(TypeBuilder *this,Var *para
   }
   puVar2 = (undefined8 *)(*(longlong *)&this->m_attributes + (longlong)(int)uVar6 * 0x18);
   if (puVar2 != (undefined8 *)0x0) {
-    *puVar2 = param_1->m_addr;
-    puVar2[1] = (param_1->m_type).m_type;
-    IVar4 = param_1->m_impl;
+    *puVar2 = attr->m_addr;
+    puVar2[1] = (attr->m_type).m_type;
+    IVar4 = attr->m_impl;
     *(ImplPtr *)(puVar2 + 2) = IVar4;
     if (((ulonglong)IVar4 & 1) != 0) {
       Detail::Impl::addReference((Impl *)((ulonglong)IVar4 & 0xfffffffffffffffe));
@@ -484,78 +483,78 @@ void __thiscall hkReflect::TypeBuilder::addAttribute(TypeBuilder *this,Var *para
 
 void __thiscall
 hkReflect::TypeBuilder::addMethodInternal
-          (TypeBuilder *this,char *param_1,CallInvoker *param_2,Type *param_3,
-          hkArrayBase<hkReflect::Type_const_*> *param_4,
-          hkEnum<hkReflect::TypeBuilder::CallableTypeValue,unsigned_char> param_5)
+          (TypeBuilder *this,char *name,CallInvoker *invoker,Type *returnType,
+          hkArrayBase<hkReflect::Type_const_*> *paramTypes,
+          hkEnum<hkReflect::TypeBuilder::CallableTypeValue,unsigned_char> callableType)
 
 {
-  hkArray<hkReflect::TypeBuilder::CallableInfo,hkContainerTempAllocator> *phVar1;
-  int iVar2;
-  Type **ppTVar3;
-  void *pvVar4;
-  int iVar5;
-  undefined8 *puVar6;
-  longlong lVar7;
-  uint uVar8;
-  longlong lVar9;
-  uint uVar10;
-  uint uVar11;
-  undefined8 *puVar12;
+  hkArray<hkReflect::TypeBuilder::CallableInfo,hkContainerTempAllocator> *array;
+  int iVar1;
+  Type **ppTVar2;
+  void *pvVar3;
+  int iVar4;
+  undefined8 *puVar5;
+  longlong lVar6;
+  uint uVar7;
+  longlong lVar8;
+  uint uVar9;
+  uint numElem;
+  undefined8 *puVar10;
   
   this->m_optMask = this->m_optMask | 0x800;
-  phVar1 = &this->m_methods;
+  array = &this->m_methods;
   this->m_optData[0xb] = 0;
-  uVar8 = *(uint *)&(this->m_methods).field_0x8;
-  if (uVar8 == (*(uint *)&(this->m_methods).field_0xc & 0x3fffffff)) {
-    hkArrayUtil::_reserveMore((hkMemoryAllocator *)&hkContainerTempAllocator::s_alloc,phVar1,0x38);
-    uVar8 = *(uint *)&(this->m_methods).field_0x8;
+  uVar7 = *(uint *)&(this->m_methods).field_0x8;
+  if (uVar7 == (*(uint *)&(this->m_methods).field_0xc & 0x3fffffff)) {
+    hkArrayUtil::_reserveMore((hkMemoryAllocator *)&hkContainerTempAllocator::s_alloc,array,0x38);
+    uVar7 = *(uint *)&(this->m_methods).field_0x8;
   }
-  lVar9 = *(longlong *)phVar1;
-  lVar7 = (longlong)(int)uVar8 * 0x38 + lVar9;
-  if (lVar7 != 0) {
-    *(undefined8 *)(lVar7 + 0x20) = 0;
-    *(undefined4 *)(lVar7 + 0x28) = 0;
-    *(undefined4 *)(lVar7 + 0x2c) = 0x80000000;
-    uVar8 = *(uint *)&(this->m_methods).field_0x8;
-    lVar9 = *(longlong *)phVar1;
+  lVar8 = *(longlong *)array;
+  lVar6 = (longlong)(int)uVar7 * 0x38 + lVar8;
+  if (lVar6 != 0) {
+    *(undefined8 *)(lVar6 + 0x20) = 0;
+    *(undefined4 *)(lVar6 + 0x28) = 0;
+    *(undefined4 *)(lVar6 + 0x2c) = 0x80000000;
+    uVar7 = *(uint *)&(this->m_methods).field_0x8;
+    lVar8 = *(longlong *)array;
   }
-  *(uint *)&(this->m_methods).field_0x8 = uVar8 + 1;
-  puVar12 = (undefined8 *)((longlong)(int)uVar8 * 0x38 + lVar9);
-  *puVar12 = param_1;
-  pvVar4 = param_2->m_data;
-  puVar12[1] = param_2->m_func;
-  puVar12[2] = pvVar4;
-  puVar12[3] = param_3;
-  iVar2 = param_4->m_size;
-  lVar9 = (longlong)iVar2;
-  ppTVar3 = param_4->m_data;
-  iVar5 = *(int *)(puVar12 + 5);
-  uVar8 = *(uint *)((longlong)puVar12 + 0x2c) & 0x3fffffff;
-  uVar10 = iVar5 + iVar2;
-  if ((int)uVar8 < (int)uVar10) {
-    uVar8 = uVar8 * 2;
-    if (0x3ffffffe < uVar8) {
-      uVar8 = 0x3ffffffe;
+  *(uint *)&(this->m_methods).field_0x8 = uVar7 + 1;
+  puVar10 = (undefined8 *)((longlong)(int)uVar7 * 0x38 + lVar8);
+  *puVar10 = name;
+  pvVar3 = invoker->m_data;
+  puVar10[1] = invoker->m_func;
+  puVar10[2] = pvVar3;
+  puVar10[3] = returnType;
+  iVar1 = paramTypes->m_size;
+  lVar8 = (longlong)iVar1;
+  ppTVar2 = paramTypes->m_data;
+  iVar4 = *(int *)(puVar10 + 5);
+  uVar7 = *(uint *)((longlong)puVar10 + 0x2c) & 0x3fffffff;
+  uVar9 = iVar4 + iVar1;
+  if ((int)uVar7 < (int)uVar9) {
+    uVar7 = uVar7 * 2;
+    if (0x3ffffffe < uVar7) {
+      uVar7 = 0x3ffffffe;
     }
-    uVar11 = uVar10;
-    if ((int)uVar10 < (int)uVar8) {
-      uVar11 = uVar8;
+    numElem = uVar9;
+    if ((int)uVar9 < (int)uVar7) {
+      numElem = uVar7;
     }
     hkArrayUtil::_reserve
-              ((hkMemoryAllocator *)&hkContainerTempAllocator::s_alloc,puVar12 + 4,uVar11,8);
-    iVar5 = *(int *)(puVar12 + 5);
+              ((hkMemoryAllocator *)&hkContainerTempAllocator::s_alloc,puVar10 + 4,numElem,8);
+    iVar4 = *(int *)(puVar10 + 5);
   }
-  puVar6 = (undefined8 *)(puVar12[4] + (longlong)iVar5 * 8);
-  if (0 < iVar2) {
-    lVar7 = (longlong)ppTVar3 - (longlong)puVar6;
+  puVar5 = (undefined8 *)(puVar10[4] + (longlong)iVar4 * 8);
+  if (0 < iVar1) {
+    lVar6 = (longlong)ppTVar2 - (longlong)puVar5;
     do {
-      *puVar6 = *(undefined8 *)(lVar7 + (longlong)puVar6);
-      puVar6 = puVar6 + 1;
-      lVar9 = lVar9 + -1;
-    } while (lVar9 != 0);
+      *puVar5 = *(undefined8 *)(lVar6 + (longlong)puVar5);
+      puVar5 = puVar5 + 1;
+      lVar8 = lVar8 + -1;
+    } while (lVar8 != 0);
   }
-  *(uint *)(puVar12 + 5) = uVar10;
-  *(uchar *)(puVar12 + 6) = param_5.m_storage;
+  *(uint *)(puVar10 + 5) = uVar9;
+  *(uchar *)(puVar10 + 6) = callableType.m_storage;
   return;
 }
 
@@ -566,7 +565,7 @@ hkReflect::TypeBuilder::addMethodInternal
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __thiscall
-hkReflect::TypeBuilder::addTypeTemplateParam(TypeBuilder *this,Type *param_1,char *param_2)
+hkReflect::TypeBuilder::addTypeTemplateParam(TypeBuilder *this,Type *type,char *name)
 
 {
   uint uVar1;
@@ -574,7 +573,7 @@ hkReflect::TypeBuilder::addTypeTemplateParam(TypeBuilder *this,Type *param_1,cha
   int iVar3;
   longlong lVar4;
   undefined8 *puVar5;
-  uint uVar6;
+  uint numElem;
   undefined1 auStackY_f8 [32];
   hkStringBuf local_b8;
   ulonglong local_28;
@@ -582,22 +581,22 @@ hkReflect::TypeBuilder::addTypeTemplateParam(TypeBuilder *this,Type *param_1,cha
   local_28 = __security_cookie ^ (ulonglong)auStackY_f8;
   this->m_optMask = this->m_optMask | 0x40000;
   this->m_optData[0x12] = 0;
-  hkStringBuf::hkStringBuf(&local_b8,"t",param_2,(char *)0x0,(char *)0x0,(char *)0x0,(char *)0x0);
+  hkStringBuf::hkStringBuf(&local_b8,"t",name,(char *)0x0,(char *)0x0,(char *)0x0,(char *)0x0);
   iVar3 = *(int *)&(this->m_templateParams).field_0x8;
   lVar4 = (longlong)iVar3;
   uVar1 = *(uint *)&(this->m_templateParams).field_0xc & 0x3fffffff;
-  uVar6 = iVar3 + 1;
-  if ((int)uVar1 < (int)uVar6) {
+  numElem = iVar3 + 1;
+  if ((int)uVar1 < (int)numElem) {
     uVar1 = uVar1 * 2;
     if (0x3ffffffe < uVar1) {
       uVar1 = 0x3ffffffe;
     }
-    if ((int)uVar6 < (int)uVar1) {
-      uVar6 = uVar1;
+    if ((int)numElem < (int)uVar1) {
+      numElem = uVar1;
     }
     hkArrayUtil::_reserve
-              ((hkMemoryAllocator *)&hkContainerTempAllocator::s_alloc,&this->m_templateParams,uVar6
-               ,0x10);
+              ((hkMemoryAllocator *)&hkContainerTempAllocator::s_alloc,&this->m_templateParams,
+               numElem,0x10);
     iVar3 = *(int *)&(this->m_templateParams).field_0x8;
   }
   puVar5 = (undefined8 *)(lVar4 * 0x10 + *(longlong *)&this->m_templateParams);
@@ -605,7 +604,7 @@ hkReflect::TypeBuilder::addTypeTemplateParam(TypeBuilder *this,Type *param_1,cha
   pcVar2 = hkString::strDup((char *)local_b8.m_string._padding_,
                             (hkMemoryAllocator *)&this->m_tempAllocator);
   puVar5[1] = pcVar2;
-  *puVar5 = param_1;
+  *puVar5 = type;
   local_b8.m_string._padding_._0_4_ = 0;
   if (-1 < (int)local_b8.m_string._padding_._4_4_) {
     hkMemoryAllocator::bufFree2
@@ -619,38 +618,38 @@ hkReflect::TypeBuilder::addTypeTemplateParam(TypeBuilder *this,Type *param_1,cha
 
 // 142BD8E30  addInterface  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/builder/hktypebuilder.cpp:221)
 
-void __thiscall hkReflect::TypeBuilder::addInterface(TypeBuilder *this,Type *param_1,int param_2)
+void __thiscall hkReflect::TypeBuilder::addInterface(TypeBuilder *this,Type *type,int offset)
 
 {
   uint uVar1;
   int iVar2;
   undefined8 *puVar3;
   longlong lVar4;
-  uint uVar5;
+  uint numElem;
   
   this->m_optMask = this->m_optMask | 0x20000;
   this->m_optData[0x11] = 0;
   iVar2 = *(int *)&(this->m_interfaces).field_0x8;
   lVar4 = (longlong)iVar2;
   uVar1 = *(uint *)&(this->m_interfaces).field_0xc & 0x3fffffff;
-  uVar5 = iVar2 + 1;
-  if ((int)uVar1 < (int)uVar5) {
+  numElem = iVar2 + 1;
+  if ((int)uVar1 < (int)numElem) {
     uVar1 = uVar1 * 2;
     if (0x3ffffffe < uVar1) {
       uVar1 = 0x3ffffffe;
     }
-    if ((int)uVar5 < (int)uVar1) {
-      uVar5 = uVar1;
+    if ((int)numElem < (int)uVar1) {
+      numElem = uVar1;
     }
     hkArrayUtil::_reserve
-              ((hkMemoryAllocator *)&hkContainerTempAllocator::s_alloc,&this->m_interfaces,uVar5,
+              ((hkMemoryAllocator *)&hkContainerTempAllocator::s_alloc,&this->m_interfaces,numElem,
                0x10);
     iVar2 = *(int *)&(this->m_interfaces).field_0x8;
   }
   *(int *)&(this->m_interfaces).field_0x8 = iVar2 + 1;
   puVar3 = (undefined8 *)(lVar4 * 0x10 + *(longlong *)&this->m_interfaces);
-  *puVar3 = param_1;
-  puVar3[1] = (longlong)param_2;
+  *puVar3 = type;
+  puVar3[1] = (longlong)offset;
   return;
 }
 
@@ -661,7 +660,7 @@ void __thiscall hkReflect::TypeBuilder::addInterface(TypeBuilder *this,Type *par
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __thiscall
-hkReflect::TypeBuilder::addValueTemplateParam(TypeBuilder *this,ulong64 param_1,char *param_2)
+hkReflect::TypeBuilder::addValueTemplateParam(TypeBuilder *this,ulong64 value,char *name)
 
 {
   uint uVar1;
@@ -669,7 +668,7 @@ hkReflect::TypeBuilder::addValueTemplateParam(TypeBuilder *this,ulong64 param_1,
   int iVar3;
   longlong lVar4;
   ulong64 *puVar5;
-  uint uVar6;
+  uint numElem;
   undefined1 auStackY_f8 [32];
   hkStringBuf local_b8;
   ulonglong local_28;
@@ -677,22 +676,22 @@ hkReflect::TypeBuilder::addValueTemplateParam(TypeBuilder *this,ulong64 param_1,
   local_28 = __security_cookie ^ (ulonglong)auStackY_f8;
   this->m_optMask = this->m_optMask | 0x40000;
   this->m_optData[0x12] = 0;
-  hkStringBuf::hkStringBuf(&local_b8,"v",param_2,(char *)0x0,(char *)0x0,(char *)0x0,(char *)0x0);
+  hkStringBuf::hkStringBuf(&local_b8,"v",name,(char *)0x0,(char *)0x0,(char *)0x0,(char *)0x0);
   iVar3 = *(int *)&(this->m_templateParams).field_0x8;
   lVar4 = (longlong)iVar3;
   uVar1 = *(uint *)&(this->m_templateParams).field_0xc & 0x3fffffff;
-  uVar6 = iVar3 + 1;
-  if ((int)uVar1 < (int)uVar6) {
+  numElem = iVar3 + 1;
+  if ((int)uVar1 < (int)numElem) {
     uVar1 = uVar1 * 2;
     if (0x3ffffffe < uVar1) {
       uVar1 = 0x3ffffffe;
     }
-    if ((int)uVar6 < (int)uVar1) {
-      uVar6 = uVar1;
+    if ((int)numElem < (int)uVar1) {
+      numElem = uVar1;
     }
     hkArrayUtil::_reserve
-              ((hkMemoryAllocator *)&hkContainerTempAllocator::s_alloc,&this->m_templateParams,uVar6
-               ,0x10);
+              ((hkMemoryAllocator *)&hkContainerTempAllocator::s_alloc,&this->m_templateParams,
+               numElem,0x10);
     iVar3 = *(int *)&(this->m_templateParams).field_0x8;
   }
   puVar5 = (ulong64 *)(lVar4 * 0x10 + *(longlong *)&this->m_templateParams);
@@ -700,7 +699,7 @@ hkReflect::TypeBuilder::addValueTemplateParam(TypeBuilder *this,ulong64 param_1,
   pcVar2 = hkString::strDup((char *)local_b8.m_string._padding_,
                             (hkMemoryAllocator *)&this->m_tempAllocator);
   puVar5[1] = (ulong64)pcVar2;
-  *puVar5 = param_1;
+  *puVar5 = value;
   local_b8.m_string._padding_._0_4_ = 0;
   if (-1 < (int)local_b8.m_string._padding_._4_4_) {
     hkMemoryAllocator::bufFree2
@@ -809,7 +808,8 @@ int __thiscall hkReflect::TypeBuilder::getBodyNeededMemory(TypeBuilder *this)
 
 // 142BDADB0  writeOnBuffer  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/builder/hktypebuilder.cpp:320)
 
-Type * __thiscall hkReflect::TypeBuilder::writeOnBuffer(TypeBuilder *this,void *param_1,int param_2)
+Type * __thiscall
+hkReflect::TypeBuilder::writeOnBuffer(TypeBuilder *this,void *bufferStart,int bufferSize)
 
 {
   Type *pTVar1;
@@ -817,9 +817,9 @@ Type * __thiscall hkReflect::TypeBuilder::writeOnBuffer(TypeBuilder *this,void *
   longlong local_20;
   void *local_18;
   
-  local_20 = (longlong)param_2 + (longlong)param_1;
-  local_28 = param_1;
-  local_18 = param_1;
+  local_20 = (longlong)bufferSize + (longlong)bufferStart;
+  local_28 = bufferStart;
+  local_18 = bufferStart;
   pTVar1 = (Type *)(**(code **)(this->_padding_ + 0x20))(this,&local_28);
   return pTVar1;
 }
@@ -827,8 +827,7 @@ Type * __thiscall hkReflect::TypeBuilder::writeOnBuffer(TypeBuilder *this,void *
 
 // 142BDABF0  writeHeadOnBuffer  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/builder/hktypebuilder.cpp:326)
 
-Type * __thiscall
-hkReflect::TypeBuilder::writeHeadOnBuffer(TypeBuilder *this,hkLinearBuffer *param_1)
+Type * __thiscall hkReflect::TypeBuilder::writeHeadOnBuffer(TypeBuilder *this,hkLinearBuffer *buf)
 
 {
   ulong64 *puVar1;
@@ -841,9 +840,9 @@ hkReflect::TypeBuilder::writeHeadOnBuffer(TypeBuilder *this,hkLinearBuffer *para
   if (((this->m_optMask & 1) == 0) && (this->m_typeWorld != (void *)0x0)) {
     this->m_optMask = this->m_optMask & 0xffffffffdfffffff;
   }
-  pTVar2 = param_1->m_bufferCur;
-  param_1->m_bufferCur = pTVar2 + 1;
-  if (param_1->m_bufferEnd < pTVar2 + 1) {
+  pTVar2 = buf->m_bufferCur;
+  buf->m_bufferCur = pTVar2 + 1;
+  if (buf->m_bufferEnd < pTVar2 + 1) {
     hkErrorFwd::messageFatalError
               (-0x21520ee3,
                "C:\\trees\\iw8\\shared\\codware\\sdk\\havok\\hk2018_2_0_r1\\Source\\Common/Base/Memory/Allocator/Linear/hkLinearBuffer.inl"
@@ -857,10 +856,10 @@ hkReflect::TypeBuilder::writeHeadOnBuffer(TypeBuilder *this,hkLinearBuffer *para
   lVar5 = 0x20;
   do {
     if ((this->m_optMask & (longlong)(int)uVar4) != 0) {
-      puVar3 = param_1->m_bufferCur;
+      puVar3 = buf->m_bufferCur;
       puVar1 = puVar3 + 1;
-      param_1->m_bufferCur = puVar1;
-      if (param_1->m_bufferEnd < puVar1) {
+      buf->m_bufferCur = puVar1;
+      if (buf->m_bufferEnd < puVar1) {
         hkErrorFwd::messageFatalError
                   (-0x21520ee3,
                    "C:\\trees\\iw8\\shared\\codware\\sdk\\havok\\hk2018_2_0_r1\\Source\\Common/Base/Memory/Allocator/Linear/hkLinearBuffer.inl"
@@ -880,7 +879,7 @@ hkReflect::TypeBuilder::writeHeadOnBuffer(TypeBuilder *this,hkLinearBuffer *para
 // 142BDA320  writeBodyOnBuffer  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/builder/hktypebuilder.cpp:365)
 
 Type * __thiscall
-hkReflect::TypeBuilder::writeBodyOnBuffer(TypeBuilder *this,Type *param_1,hkLinearBuffer *param_2)
+hkReflect::TypeBuilder::writeBodyOnBuffer(TypeBuilder *this,Type *type,hkLinearBuffer *buf)
 
 {
   undefined8 *puVar1;
@@ -897,21 +896,21 @@ hkReflect::TypeBuilder::writeBodyOnBuffer(TypeBuilder *this,Type *param_1,hkLine
   Type *this_00;
   longlong *plVar12;
   longlong *plVar13;
-  NamedCallablePod *pNVar14;
-  longlong lVar15;
-  ulonglong uVar16;
-  uint uVar17;
-  ulonglong uVar18;
+  NamedCallablePod *currCallable;
+  longlong lVar14;
+  ulonglong uVar15;
+  uint uVar16;
+  ulonglong uVar17;
   hkMemoryAllocator local_38;
   hkLinearBuffer *local_30;
   
   iVar6 = *(int *)&(this->m_attributes).field_0x8;
-  uVar16 = 0;
+  uVar15 = 0;
   if (iVar6 != 0) {
-    plVar12 = param_2->m_bufferCur;
+    plVar12 = buf->m_bufferCur;
     pvVar7 = (void *)((longlong)(iVar6 * 0x10 + 8) + (longlong)plVar12);
-    param_2->m_bufferCur = pvVar7;
-    if (param_2->m_bufferEnd < pvVar7) {
+    buf->m_bufferCur = pvVar7;
+    if (buf->m_bufferEnd < pvVar7) {
       hkErrorFwd::messageFatalError
                 (-0x21520ee3,
                  "C:\\trees\\iw8\\shared\\codware\\sdk\\havok\\hk2018_2_0_r1\\Source\\Common/Base/Memory/Allocator/Linear/hkLinearBuffer.inl"
@@ -920,110 +919,110 @@ hkReflect::TypeBuilder::writeBodyOnBuffer(TypeBuilder *this,Type *param_1,hkLine
     }
     plVar13 = plVar12 + 1;
     *plVar12 = (longlong)*(int *)&(this->m_attributes).field_0x8;
-    uVar10 = uVar16;
-    uVar18 = uVar16;
+    uVar10 = uVar15;
+    uVar17 = uVar15;
     if (0 < *(int *)&(this->m_attributes).field_0x8) {
       do {
-        uVar17 = (int)uVar18 + 1;
+        uVar16 = (int)uVar17 + 1;
         *plVar13 = *(longlong *)(uVar10 + *(longlong *)&this->m_attributes);
         plVar13[1] = *(longlong *)(uVar10 + 8 + *(longlong *)&this->m_attributes);
         plVar13 = plVar13 + 2;
         uVar10 = uVar10 + 0x18;
-        uVar18 = (ulonglong)uVar17;
-      } while ((int)uVar17 < *(int *)&(this->m_attributes).field_0x8);
+        uVar17 = (ulonglong)uVar16;
+      } while ((int)uVar16 < *(int *)&(this->m_attributes).field_0x8);
     }
-    puVar8 = Type::accessLocal(param_1,ATTRIBUTES);
+    puVar8 = Type::accessLocal(type,ATTRIBUTES);
     *puVar8 = (ulong64)plVar12;
   }
   if (*(int *)&(this->m_methods).field_0x8 != 0) {
-    plVar12 = param_2->m_bufferCur;
-    param_2->m_bufferCur = plVar12 + 2;
-    if (param_2->m_bufferEnd < plVar12 + 2) {
+    plVar12 = buf->m_bufferCur;
+    buf->m_bufferCur = plVar12 + 2;
+    if (buf->m_bufferEnd < plVar12 + 2) {
       hkErrorFwd::messageFatalError
                 (-0x21520ee3,
                  "C:\\trees\\iw8\\shared\\codware\\sdk\\havok\\hk2018_2_0_r1\\Source\\Common/Base/Memory/Allocator/Linear/hkLinearBuffer.inl"
                  ,0x15,"hkLinearBuffer exhausted",
                  &hkVarArgs::Detail::VarArgsTypesOf<void>::typesArray);
     }
-    puVar8 = Type::accessLocal(param_1,FUNCTIONS);
+    puVar8 = Type::accessLocal(type,FUNCTIONS);
     *puVar8 = (ulong64)plVar12;
-    pNVar14 = param_2->m_bufferCur;
-    pvVar7 = (void *)((longlong)&(pNVar14->m_invoker).m_func +
+    currCallable = buf->m_bufferCur;
+    pvVar7 = (void *)((longlong)&(currCallable->m_invoker).m_func +
                      (longlong)(*(int *)&(this->m_methods).field_0x8 << 6));
-    param_2->m_bufferCur = pvVar7;
-    if (param_2->m_bufferEnd < pvVar7) {
+    buf->m_bufferCur = pvVar7;
+    if (buf->m_bufferEnd < pvVar7) {
       hkErrorFwd::messageFatalError
                 (-0x21520ee3,
                  "C:\\trees\\iw8\\shared\\codware\\sdk\\havok\\hk2018_2_0_r1\\Source\\Common/Base/Memory/Allocator/Linear/hkLinearBuffer.inl"
                  ,0x15,"hkLinearBuffer exhausted",
                  &hkVarArgs::Detail::VarArgsTypesOf<void>::typesArray);
     }
-    *plVar12 = (longlong)pNVar14;
+    *plVar12 = (longlong)currCallable;
     *(undefined4 *)(plVar12 + 1) = 0;
     *(undefined2 *)((longlong)plVar12 + 0xc) = 0;
     iVar6 = *(int *)&(this->m_methods).field_0x8;
-    uVar10 = uVar16;
-    uVar18 = uVar16;
+    uVar10 = uVar15;
+    uVar17 = uVar15;
     if (0 < iVar6) {
       do {
-        lVar15 = *(longlong *)&this->m_methods;
-        if (*(char *)(uVar18 + 0x30 + lVar15) == '\0') {
+        lVar14 = *(longlong *)&this->m_methods;
+        if (*(char *)(uVar17 + 0x30 + lVar14) == '\0') {
           `anonymous_namespace'::writeCallable
-                    ((CallableInfo *)((longlong)(int)uVar10 * 0x38 + lVar15),
-                     *(Type **)(uVar18 + lVar15 + 0x18),param_1,pNVar14,param_2);
+                    ((CallableInfo *)((longlong)(int)uVar10 * 0x38 + lVar14),
+                     *(Type **)(uVar17 + lVar14 + 0x18),type,currCallable,buf);
           *(short *)(plVar12 + 1) = (short)plVar12[1] + 1;
-          pNVar14 = pNVar14 + 1;
+          currCallable = currCallable + 1;
         }
         iVar6 = *(int *)&(this->m_methods).field_0x8;
-        uVar17 = (int)uVar10 + 1;
-        uVar10 = (ulonglong)uVar17;
-        uVar18 = uVar18 + 0x38;
-      } while ((int)uVar17 < iVar6);
+        uVar16 = (int)uVar10 + 1;
+        uVar10 = (ulonglong)uVar16;
+        uVar17 = uVar17 + 0x38;
+      } while ((int)uVar16 < iVar6);
     }
-    uVar10 = uVar16;
-    uVar18 = uVar16;
+    uVar10 = uVar15;
+    uVar17 = uVar15;
     if (0 < iVar6) {
       do {
-        if (*(char *)(uVar18 + 0x30 + *(longlong *)&this->m_methods) == '\x01') {
+        if (*(char *)(uVar17 + 0x30 + *(longlong *)&this->m_methods) == '\x01') {
           `anonymous_namespace'::writeCallable
                     ((CallableInfo *)((longlong)(int)uVar10 * 0x38 + *(longlong *)&this->m_methods),
-                     param_1,(Type *)0x0,pNVar14,param_2);
+                     type,(Type *)0x0,currCallable,buf);
           *(short *)((longlong)plVar12 + 10) = *(short *)((longlong)plVar12 + 10) + 1;
-          pNVar14 = pNVar14 + 1;
+          currCallable = currCallable + 1;
         }
         iVar6 = *(int *)&(this->m_methods).field_0x8;
-        uVar17 = (int)uVar10 + 1;
-        uVar10 = (ulonglong)uVar17;
-        uVar18 = uVar18 + 0x38;
-      } while ((int)uVar17 < iVar6);
+        uVar16 = (int)uVar10 + 1;
+        uVar10 = (ulonglong)uVar16;
+        uVar17 = uVar17 + 0x38;
+      } while ((int)uVar16 < iVar6);
     }
-    uVar10 = uVar16;
-    uVar18 = uVar16;
+    uVar10 = uVar15;
+    uVar17 = uVar15;
     if (0 < iVar6) {
       do {
-        lVar15 = *(longlong *)&this->m_methods;
-        if (*(char *)(uVar18 + 0x30 + lVar15) == '\x02') {
+        lVar14 = *(longlong *)&this->m_methods;
+        if (*(char *)(uVar17 + 0x30 + lVar14) == '\x02') {
           `anonymous_namespace'::writeCallable
-                    ((CallableInfo *)((longlong)(int)uVar10 * 0x38 + lVar15),
-                     *(Type **)(uVar18 + lVar15 + 0x18),(Type *)0x0,pNVar14,param_2);
+                    ((CallableInfo *)((longlong)(int)uVar10 * 0x38 + lVar14),
+                     *(Type **)(uVar17 + lVar14 + 0x18),(Type *)0x0,currCallable,buf);
           *(short *)((longlong)plVar12 + 0xc) = *(short *)((longlong)plVar12 + 0xc) + 1;
-          pNVar14 = pNVar14 + 1;
+          currCallable = currCallable + 1;
         }
-        uVar17 = (int)uVar10 + 1;
-        uVar10 = (ulonglong)uVar17;
-        uVar18 = uVar18 + 0x38;
-      } while ((int)uVar17 < *(int *)&(this->m_methods).field_0x8);
+        uVar16 = (int)uVar10 + 1;
+        uVar10 = (ulonglong)uVar16;
+        uVar17 = uVar17 + 0x38;
+      } while ((int)uVar16 < *(int *)&(this->m_methods).field_0x8);
     }
   }
   if (((uint)this->m_optMask >> 0x12 & 1) != 0) {
     uVar3 = this->m_optData[0x12];
     if (uVar3 == 0) {
       iVar6 = *(int *)&(this->m_templateParams).field_0x8;
-      lVar15 = (longlong)iVar6;
-      puVar1 = param_2->m_bufferCur;
+      lVar14 = (longlong)iVar6;
+      puVar1 = buf->m_bufferCur;
       pvVar7 = (void *)((longlong)((iVar6 + 1) * 0x10) + (longlong)puVar1);
-      param_2->m_bufferCur = pvVar7;
-      if (param_2->m_bufferEnd < pvVar7) {
+      buf->m_bufferCur = pvVar7;
+      if (buf->m_bufferEnd < pvVar7) {
         hkErrorFwd::messageFatalError
                   (-0x21520ee3,
                    "C:\\trees\\iw8\\shared\\codware\\sdk\\havok\\hk2018_2_0_r1\\Source\\Common/Base/Memory/Allocator/Linear/hkLinearBuffer.inl"
@@ -1031,17 +1030,17 @@ hkReflect::TypeBuilder::writeBodyOnBuffer(TypeBuilder *this,Type *param_1,hkLine
                    &hkVarArgs::Detail::VarArgsTypesOf<void>::typesArray);
       }
       *puVar1 = 0;
-      puVar1[1] = lVar15;
-      puVar8 = Type::accessLocal(param_1,TEMPLATE);
+      puVar1[1] = lVar14;
+      puVar8 = Type::accessLocal(type,TEMPLATE);
       *puVar8 = (ulong64)puVar1;
-      uVar10 = uVar16;
+      uVar10 = uVar15;
       if (0 < iVar6) {
         do {
           iVar6 = hkString::strLen(*(char **)(uVar10 + 8 + *(longlong *)&this->m_templateParams));
-          pvVar7 = param_2->m_bufferCur;
+          pvVar7 = buf->m_bufferCur;
           pvVar9 = (void *)(((longlong)(iVar6 + 8) & 0xfffffffffffffff8U) + (longlong)pvVar7);
-          param_2->m_bufferCur = pvVar9;
-          if (param_2->m_bufferEnd < pvVar9) {
+          buf->m_bufferCur = pvVar9;
+          if (buf->m_bufferEnd < pvVar9) {
             hkErrorFwd::messageFatalError
                       (-0x21520ee3,
                        "C:\\trees\\iw8\\shared\\codware\\sdk\\havok\\hk2018_2_0_r1\\Source\\Common/Base/Memory/Allocator/Linear/hkLinearBuffer.inl"
@@ -1053,32 +1052,32 @@ hkReflect::TypeBuilder::writeBodyOnBuffer(TypeBuilder *this,Type *param_1,hkLine
           *(undefined8 *)((longlong)puVar1 + uVar10 + 0x10) =
                *(undefined8 *)(uVar10 + *(longlong *)&this->m_templateParams);
           *(void **)((longlong)puVar1 + uVar10 + 0x18) = pvVar7;
-          lVar15 = lVar15 + -1;
+          lVar14 = lVar14 + -1;
           uVar10 = uVar10 + 0x10;
-        } while (lVar15 != 0);
+        } while (lVar14 != 0);
       }
     }
     else {
-      puVar8 = Type::accessLocal(param_1,TEMPLATE);
+      puVar8 = Type::accessLocal(type,TEMPLATE);
       *puVar8 = uVar3;
     }
   }
   uVar10 = this->m_optMask;
   if ((uVar10 >> 0x11 & 1) != 0) {
     iVar6 = *(int *)&(this->m_interfaces).field_0x8;
-    lVar15 = (longlong)iVar6;
-    plVar12 = param_2->m_bufferCur;
+    lVar14 = (longlong)iVar6;
+    plVar12 = buf->m_bufferCur;
     pvVar7 = (void *)((longlong)(iVar6 * 0x10 + 8) + (longlong)plVar12);
-    param_2->m_bufferCur = pvVar7;
-    if (param_2->m_bufferEnd < pvVar7) {
+    buf->m_bufferCur = pvVar7;
+    if (buf->m_bufferEnd < pvVar7) {
       hkErrorFwd::messageFatalError
                 (-0x21520ee3,
                  "C:\\trees\\iw8\\shared\\codware\\sdk\\havok\\hk2018_2_0_r1\\Source\\Common/Base/Memory/Allocator/Linear/hkLinearBuffer.inl"
                  ,0x15,"hkLinearBuffer exhausted",
                  &hkVarArgs::Detail::VarArgsTypesOf<void>::typesArray);
     }
-    *plVar12 = lVar15;
-    uVar10 = uVar16;
+    *plVar12 = lVar14;
+    uVar10 = uVar15;
     if (0 < iVar6) {
       do {
         puVar1 = (undefined8 *)(uVar10 + *(longlong *)&this->m_interfaces);
@@ -1086,11 +1085,11 @@ hkReflect::TypeBuilder::writeBodyOnBuffer(TypeBuilder *this,Type *param_1,hkLine
         puVar2 = (undefined8 *)((longlong)plVar12 + uVar10 + 8);
         *puVar2 = *puVar1;
         puVar2[1] = uVar5;
-        lVar15 = lVar15 + -1;
+        lVar14 = lVar14 + -1;
         uVar10 = uVar10 + 0x10;
-      } while (lVar15 != 0);
+      } while (lVar14 != 0);
     }
-    puVar8 = Type::accessLocal(param_1,INTERFACES);
+    puVar8 = Type::accessLocal(type,INTERFACES);
     *puVar8 = (ulong64)plVar12;
     uVar10 = this->m_optMask;
   }
@@ -1099,45 +1098,45 @@ hkReflect::TypeBuilder::writeBodyOnBuffer(TypeBuilder *this,Type *param_1,hkLine
       local_38 = (hkMemoryAllocator)
                  `public:_virtual_class_hkReflect::Type*___ptr64___cdecl_hkReflect::TypeBuilder::writeBodyOnBuffer(hkReflect::Type*___ptr64,hkLinearBuffer&___ptr64)___ptr64'
                  ::__l48::Alloc::vftable;
-      local_30 = param_2;
+      local_30 = buf;
       ppTVar11 = (Type **)Detail::DeclsArray::create
                                     ((void *)0x0,this->m_nextField,
                                      *(int *)&(this->m_fields).field_0x8 - this->m_nextField,
                                      &local_38);
-      uVar10 = uVar16;
+      uVar10 = uVar15;
       ppTVar4 = ppTVar11;
       if (0 < *(int *)&(this->m_fields).field_0x8) {
         do {
           plVar12 = (longlong *)(*(longlong *)&this->m_fields + uVar10);
-          this_00 = (Type *)(**(code **)(*plVar12 + 0x20))(plVar12,param_2);
+          this_00 = (Type *)(**(code **)(*plVar12 + 0x20))(plVar12,buf);
           puVar8 = Type::accessLocal(this_00,DECL_CONTEXT);
-          uVar17 = (int)uVar16 + 1;
-          uVar16 = (ulonglong)uVar17;
-          *puVar8 = (ulong64)param_1;
+          uVar16 = (int)uVar15 + 1;
+          uVar15 = (ulonglong)uVar16;
+          *puVar8 = (ulong64)type;
           ppTVar4[1] = this_00;
           uVar10 = uVar10 + 0x1d8;
           ppTVar4 = ppTVar4 + 1;
-        } while ((int)uVar17 < *(int *)&(this->m_fields).field_0x8);
+        } while ((int)uVar16 < *(int *)&(this->m_fields).field_0x8);
       }
-      puVar8 = Type::accessLocal(param_1,DECLS);
+      puVar8 = Type::accessLocal(type,DECLS);
       *puVar8 = (ulong64)ppTVar11;
       hkMemoryAllocator::~hkMemoryAllocator(&local_38);
     }
     if (this->m_recomputeLayout != false) {
-      RecordLayout::recomputeNative(param_1);
+      RecordLayout::recomputeNative(type);
     }
   }
   if (this->m_fixupSpecialMethods != false) {
-    TypeDetail::fixupUnknownSpecialMethods(param_1,true);
+    TypeDetail::fixupUnknownSpecialMethods(type,true);
   }
-  return param_1;
+  return type;
 }
 
 
 // 142BD9C50  blockAlloc  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/builder/hktypebuilder.cpp:488)
 
 void * __thiscall
-`hkReflect::TypeBuilder::writeBodyOnBuffer'::__l48::Alloc::blockAlloc(void *this,int param_1)
+`hkReflect::TypeBuilder::writeBodyOnBuffer'::__l48::Alloc::blockAlloc(void *this,int numBytes)
 
 {
   ulonglong *puVar1;
@@ -1146,7 +1145,7 @@ void * __thiscall
   
   puVar1 = *(ulonglong **)((longlong)this + 8);
   pvVar2 = (void *)*puVar1;
-  uVar3 = (longlong)param_1 + (longlong)pvVar2;
+  uVar3 = (longlong)numBytes + (longlong)pvVar2;
   *puVar1 = uVar3;
   if (puVar1[1] < uVar3) {
     hkErrorFwd::messageFatalError
@@ -1163,7 +1162,7 @@ void * __thiscall
 
 void __thiscall
 `hkReflect::TypeBuilder::writeBodyOnBuffer'::__l48::Alloc::blockFree
-          (void *this,void *param_1,int param_2)
+          (void *this,void *p,int numBytes)
 
 {
   return;
@@ -1174,7 +1173,7 @@ void __thiscall
 
 void __thiscall
 `hkReflect::TypeBuilder::writeBodyOnBuffer'::__l48::Alloc::getMemoryStatistics
-          (void *this,MemoryStatistics *param_1)
+          (void *this,MemoryStatistics *u)
 
 {
   return;
@@ -1185,22 +1184,22 @@ void __thiscall
 
 int __thiscall
 `hkReflect::TypeBuilder::writeBodyOnBuffer'::__l48::Alloc::getAllocatedSize
-          (void *this,void *param_1,int param_2)
+          (void *this,void *obj,int nbytes)
 
 {
-  return param_2;
+  return nbytes;
 }
 
 
 // 142BDAD50  writeOnBuffer  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/builder/hktypebuilder.cpp:527)
 
-Type * __thiscall hkReflect::TypeBuilder::writeOnBuffer(TypeBuilder *this,hkLinearBuffer *param_1)
+Type * __thiscall hkReflect::TypeBuilder::writeOnBuffer(TypeBuilder *this,hkLinearBuffer *buf)
 
 {
   Type *pTVar1;
   
   pTVar1 = (Type *)(**(code **)(this->_padding_ + 0x30))();
-  (**(code **)(this->_padding_ + 0x38))(this,pTVar1,param_1);
+  (**(code **)(this->_padding_ + 0x38))(this,pTVar1,buf);
   return pTVar1;
 }
 
@@ -1209,11 +1208,11 @@ Type * __thiscall hkReflect::TypeBuilder::writeOnBuffer(TypeBuilder *this,hkLine
 
 void __thiscall
 hkReflect::TypeBuilder::addDeleteInfo
-          (TypeBuilder *this,_func___cdecl_void_Type_ptr_hkMemoryAllocator_ptr_ulong64 *param_1)
+          (TypeBuilder *this,_func___cdecl_void_Type_ptr_hkMemoryAllocator_ptr_ulong64 *func)
 
 {
   this->m_useTypeSizeInDeleteInfo = true;
-  doAddDeleteInfo(this,param_1,0);
+  doAddDeleteInfo(this,func,0);
   return;
 }
 
@@ -1222,12 +1221,12 @@ hkReflect::TypeBuilder::addDeleteInfo
 
 void __thiscall
 hkReflect::TypeBuilder::addDeleteInfo
-          (TypeBuilder *this,_func___cdecl_void_Type_ptr_hkMemoryAllocator_ptr_ulong64 *param_1,
-          ulong64 param_2)
+          (TypeBuilder *this,_func___cdecl_void_Type_ptr_hkMemoryAllocator_ptr_ulong64 *func,
+          ulong64 data)
 
 {
   this->m_useTypeSizeInDeleteInfo = false;
-  doAddDeleteInfo(this,param_1,param_2);
+  doAddDeleteInfo(this,func,data);
   return;
 }
 
@@ -1238,20 +1237,20 @@ hkReflect::TypeBuilder::addDeleteInfo
 
 void __thiscall
 hkReflect::TypeBuilder::doAddDeleteInfo
-          (TypeBuilder *this,_func___cdecl_void_Type_ptr_hkMemoryAllocator_ptr_ulong64 *param_1,
-          ulong64 param_2)
+          (TypeBuilder *this,_func___cdecl_void_Type_ptr_hkMemoryAllocator_ptr_ulong64 *func,
+          ulong64 data)
 
 {
   hkMemoryRouter *phVar1;
   DeleteTypeInfo *pDVar2;
-  Var *pVVar3;
-  code *pcVar4;
+  Var *attr;
+  code *pcVar3;
   UnusedType local_res8;
   Var local_28;
   
-  pcVar4 = deallocateType;
-  if (param_1 != (_func___cdecl_void_Type_ptr_hkMemoryAllocator_ptr_ulong64 *)0x0) {
-    pcVar4 = param_1;
+  pcVar3 = deallocateType;
+  if (func != (_func___cdecl_void_Type_ptr_hkMemoryAllocator_ptr_ulong64 *)0x0) {
+    pcVar3 = func;
   }
   phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
   if (phVar1 == (hkMemoryRouter *)0x0) {
@@ -1259,10 +1258,10 @@ hkReflect::TypeBuilder::doAddDeleteInfo
   }
   pDVar2 = (DeleteTypeInfo *)(**(code **)((longlong)*phVar1->m_heap + 8))(phVar1->m_heap,0x18);
   this->m_deleteAttr = pDVar2;
-  pDVar2->m_func = pcVar4;
-  this->m_deleteAttr->m_data = param_2;
-  pVVar3 = Var::Var<hk::DeleteTypeInfo>(&local_28,this->m_deleteAttr,local_res8);
-  addAttribute(this,pVVar3);
+  pDVar2->m_func = pcVar3;
+  this->m_deleteAttr->m_data = data;
+  attr = Var::Var<hk::DeleteTypeInfo>(&local_28,this->m_deleteAttr,local_res8);
+  addAttribute(this,attr);
   if (((ulonglong)local_28.m_impl & 1) != 0) {
     Detail::Impl::removeReference((Impl *)((ulonglong)local_28.m_impl & 0xfffffffffffffffe));
   }
@@ -1272,13 +1271,13 @@ hkReflect::TypeBuilder::doAddDeleteInfo
 
 // 142BDA220  isSameTypeWorld  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/builder/hktypebuilder.cpp:567)
 
-bool __thiscall hkReflect::TypeBuilder::isSameTypeWorld(TypeBuilder *this,Type *param_1)
+bool __thiscall hkReflect::TypeBuilder::isSameTypeWorld(TypeBuilder *this,Type *type)
 
 {
   void *pvVar1;
   
-  if (param_1 != (Type *)0x0) {
-    pvVar1 = Type::getTypeWorld(param_1);
+  if (type != (Type *)0x0) {
+    pvVar1 = Type::getTypeWorld(type);
     if (this->m_typeWorld != pvVar1) {
       return false;
     }
@@ -1289,13 +1288,13 @@ bool __thiscall hkReflect::TypeBuilder::isSameTypeWorld(TypeBuilder *this,Type *
 
 // 142BD9A60  allocate  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/builder/hktypebuilder.cpp:572)
 
-Type * __thiscall hkReflect::TypeBuilder::allocate(TypeBuilder *this,hkMemoryAllocator *param_1)
+Type * __thiscall hkReflect::TypeBuilder::allocate(TypeBuilder *this,hkMemoryAllocator *allocator)
 
 {
   hkMemoryAllocator local_res18;
   Type *local_res20;
   
-  allocate(this,&local_res18,(Type **)param_1);
+  allocate(this,&local_res18,(Type **)allocator);
   return local_res20;
 }
 
@@ -1304,13 +1303,13 @@ Type * __thiscall hkReflect::TypeBuilder::allocate(TypeBuilder *this,hkMemoryAll
 // global s_debugLog 1564aecf8 HighGlobal char (1)
 
 hkResult __thiscall
-hkReflect::TypeBuilder::allocate(TypeBuilder *this,hkMemoryAllocator *param_1,Type **param_2)
+hkReflect::TypeBuilder::allocate(TypeBuilder *this,hkMemoryAllocator *allocator,Type **type)
 
 {
   int iVar1;
   Message *pMVar2;
-  void *pvVar3;
-  undefined8 uVar4;
+  void *dst;
+  undefined8 uVar3;
   undefined8 *in_R9;
   Message local_48;
   
@@ -1328,28 +1327,28 @@ hkReflect::TypeBuilder::allocate(TypeBuilder *this,hkMemoryAllocator *param_1,Ty
                     /* WARNING: Subroutine does not return */
       hkLog::AutoMessage::~AutoMessage((AutoMessage *)&local_48);
     }
-    *(undefined4 *)param_1 = 0x80040200;
+    *(undefined4 *)allocator = 0x80040200;
   }
   else {
     iVar1 = (**(code **)(this->_padding_ + 8))();
     if ((this->m_deleteAttr != (DeleteTypeInfo *)0x0) &&
-       (this->m_deleteAttr->m_allocator = (hkMemoryAllocator *)param_2,
+       (this->m_deleteAttr->m_allocator = (hkMemoryAllocator *)type,
        this->m_useTypeSizeInDeleteInfo != false)) {
       this->m_deleteAttr->m_data = (longlong)iVar1;
     }
-    pvVar3 = (void *)(*(code *)(*param_2)->m_parent)(param_2);
-    hkMemUtil::memSet(pvVar3,0,(longlong)iVar1);
-    uVar4 = (**(code **)(this->_padding_ + 0x28))(this,pvVar3,iVar1);
-    *in_R9 = uVar4;
-    *(undefined4 *)param_1 = 0;
+    dst = (void *)(*(code *)(*type)->m_parent)(type);
+    hkMemUtil::memSet(dst,0,(longlong)iVar1);
+    uVar3 = (**(code **)(this->_padding_ + 0x28))(this,dst,iVar1);
+    *in_R9 = uVar3;
+    *(undefined4 *)allocator = 0;
   }
-  return (hkResult)(int)param_1;
+  return (hkResult)(int)allocator;
 }
 
 
 // 142BD9D20  destructType  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/builder/hktypebuilder.cpp:601)
 
-void __cdecl hkReflect::TypeBuilder::destructType(Type *param_1)
+void __cdecl hkReflect::TypeBuilder::destructType(Type *type)
 
 {
   longlong *plVar1;
@@ -1361,8 +1360,8 @@ void __cdecl hkReflect::TypeBuilder::destructType(Type *param_1)
   longlong lVar7;
   Var local_38;
   
-  if ((((param_1->m_optional & 0x20) != 0) &&
-      (puVar4 = Type::addressLocalUnchecked(param_1,ATTRIBUTES), puVar4 != (ulong64 *)0x0)) &&
+  if ((((type->m_optional & 0x20) != 0) &&
+      (puVar4 = Type::addressLocalUnchecked(type,ATTRIBUTES), puVar4 != (ulong64 *)0x0)) &&
      (plVar1 = (longlong *)*puVar4, plVar1 != (longlong *)0x0)) {
     plVar6 = plVar1 + 1;
     iVar3 = (int)((*plVar1 << 4) >> 4);
@@ -1372,8 +1371,8 @@ void __cdecl hkReflect::TypeBuilder::destructType(Type *param_1)
         bVar2 = Type::extendsOrEquals((Type *)plVar6[1],(Type *)&hk::AutoType::typeData);
         local_38.m_addr = (void *)*plVar6;
         if (bVar2) {
-          local_38.m_type.m_type = param_1;
-          IVar5 = (ImplPtr)Type::getImpl(param_1);
+          local_38.m_type.m_type = type;
+          IVar5 = (ImplPtr)Type::getImpl(type);
         }
         else {
           local_38.m_type.m_type = (Type *)plVar6[1];
@@ -1397,11 +1396,11 @@ void __cdecl hkReflect::TypeBuilder::destructType(Type *param_1)
       } while (lVar7 != 0);
     }
   }
-  if (((((uint)param_1->m_optional >> 0xe & 1) != 0) &&
-      (puVar4 = Type::addressLocalUnchecked(param_1,DEFAULT), puVar4 != (ulong64 *)0x0)) &&
+  if (((((uint)type->m_optional >> 0xe & 1) != 0) &&
+      (puVar4 = Type::addressLocalUnchecked(type,DEFAULT), puVar4 != (ulong64 *)0x0)) &&
      (local_38.m_addr = (void *)*puVar4, local_38.m_addr != (void *)0x0)) {
-    local_38.m_type.m_type = param_1;
-    local_38.m_impl = (ImplPtr)Type::getImpl(param_1);
+    local_38.m_type.m_type = type;
+    local_38.m_impl = (ImplPtr)Type::getImpl(type);
     if (((ulonglong)local_38.m_impl & 1) != 0) {
       Detail::Impl::addReference((Impl *)((ulonglong)local_38.m_impl & 0xfffffffffffffffe));
     }
@@ -1417,13 +1416,13 @@ void __cdecl hkReflect::TypeBuilder::destructType(Type *param_1)
 // 142BD9CD0  deallocateType  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/builder/hktypebuilder.cpp:629)
 
 void __cdecl
-hkReflect::TypeBuilder::deallocateType(Type *param_1,hkMemoryAllocator *param_2,ulong64 param_3)
+hkReflect::TypeBuilder::deallocateType(Type *type,hkMemoryAllocator *allocator,ulong64 data)
 
 {
-  destructType(param_1);
+  destructType(type);
                     /* WARNING: Could not recover jumptable at 0x000142bd9d08. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)((longlong)*param_2 + 0x10))(param_2,param_1,param_3 & 0xffffffff);
+  (**(code **)((longlong)*allocator + 0x10))(allocator,type,data & 0xffffffff);
   return;
 }
 
@@ -1431,47 +1430,47 @@ hkReflect::TypeBuilder::deallocateType(Type *param_1,hkMemoryAllocator *param_2,
 // 142BD9120  addMember  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/builder/hktypebuilder.cpp:636)
 
 TypeBuilder * __thiscall
-hkReflect::TypeBuilder::addMember(TypeBuilder *this,char *param_1,DeclFlags param_2,Type *param_3)
+hkReflect::TypeBuilder::addMember(TypeBuilder *this,char *name,DeclFlags flags,Type *type)
 
 {
   int iVar1;
   uint uVar2;
   longlong lVar3;
   TypeBuilder *pTVar4;
-  void *pvVar5;
-  uint uVar6;
-  int iVar7;
-  longlong lVar8;
-  uint uVar9;
+  void *src;
+  uint numElem;
+  int iVar5;
+  longlong lVar6;
+  uint uVar7;
   
-  if (((uint)param_2 & 0x10) == 0) {
-    iVar7 = this->m_nextField;
-    this->m_nextField = iVar7 + 1;
+  if (((uint)flags & 0x10) == 0) {
+    iVar5 = this->m_nextField;
+    this->m_nextField = iVar5 + 1;
     iVar1 = *(int *)&(this->m_fields).field_0x8;
     uVar2 = *(uint *)&(this->m_fields).field_0xc & 0x3fffffff;
-    uVar9 = iVar1 + 1;
-    if ((int)uVar2 < (int)uVar9) {
+    uVar7 = iVar1 + 1;
+    if ((int)uVar2 < (int)uVar7) {
       uVar2 = uVar2 * 2;
       if (0x3ffffffe < uVar2) {
         uVar2 = 0x3ffffffe;
       }
-      uVar6 = uVar9;
-      if ((int)uVar9 < (int)uVar2) {
-        uVar6 = uVar2;
+      numElem = uVar7;
+      if ((int)uVar7 < (int)uVar2) {
+        numElem = uVar2;
       }
       hkArrayUtil::_reserve
-                ((hkMemoryAllocator *)&hkContainerTempAllocator::s_alloc,&this->m_fields,uVar6,0x1d8
-                );
+                ((hkMemoryAllocator *)&hkContainerTempAllocator::s_alloc,&this->m_fields,numElem,
+                 0x1d8);
     }
-    lVar8 = (longlong)iVar7 * 0x1d8;
-    pvVar5 = (void *)(*(longlong *)&this->m_fields + lVar8);
-    hkMemUtil::memMove((void *)((longlong)pvVar5 + 0x1d8),pvVar5,(longlong)(iVar1 - iVar7) * 0x1d8);
+    lVar6 = (longlong)iVar5 * 0x1d8;
+    src = (void *)(*(longlong *)&this->m_fields + lVar6);
+    hkMemUtil::memMove((void *)((longlong)src + 0x1d8),src,(longlong)(iVar1 - iVar5) * 0x1d8);
     lVar3 = *(longlong *)&this->m_fields;
-    if ((TypeBuilder *)(lVar3 + lVar8) != (TypeBuilder *)0x0) {
-      TypeBuilder((TypeBuilder *)(lVar3 + lVar8));
+    if ((TypeBuilder *)(lVar3 + lVar6) != (TypeBuilder *)0x0) {
+      TypeBuilder((TypeBuilder *)(lVar3 + lVar6));
       lVar3 = *(longlong *)&this->m_fields;
     }
-    pTVar4 = (TypeBuilder *)(lVar8 + lVar3);
+    pTVar4 = (TypeBuilder *)(lVar6 + lVar3);
   }
   else {
     uVar2 = *(uint *)&(this->m_fields).field_0x8;
@@ -1487,19 +1486,19 @@ hkReflect::TypeBuilder::addMember(TypeBuilder *this,char *param_1,DeclFlags para
       uVar2 = *(uint *)&(this->m_fields).field_0x8;
       lVar3 = *(longlong *)&this->m_fields;
     }
-    uVar9 = uVar2 + 1;
+    uVar7 = uVar2 + 1;
     pTVar4 = (TypeBuilder *)((longlong)(int)uVar2 * 0x1d8 + lVar3);
   }
-  *(uint *)&(this->m_fields).field_0x8 = uVar9;
+  *(uint *)&(this->m_fields).field_0x8 = uVar7;
   this->m_optMask = this->m_optMask | 0x4000000;
   this->m_optData[0x1a] = 0;
   setTypeWorld(pTVar4,this->m_typeWorld);
-  beginDerived(pTVar4,param_3);
-  iVar7 = 0xffff;
-  if (((uint)param_2 & 0x10) != 0) {
-    iVar7 = 0;
+  beginDerived(pTVar4,type);
+  iVar5 = 0xffff;
+  if (((uint)flags & 0x10) != 0) {
+    iVar5 = 0;
   }
-  setField(pTVar4,param_1,iVar7,param_2);
+  setField(pTVar4,name,iVar5,flags);
   return pTVar4;
 }
 
@@ -1508,7 +1507,7 @@ hkReflect::TypeBuilder::addMember(TypeBuilder *this,char *param_1,DeclFlags para
 
 TypeBuilder * __thiscall
 hkReflect::TypeBuilder::addMember
-          (TypeBuilder *this,char *param_1,int param_2,DeclFlags param_3,Type *param_4)
+          (TypeBuilder *this,char *name,int offset,DeclFlags flags,Type *type)
 
 {
   int iVar1;
@@ -1516,39 +1515,39 @@ hkReflect::TypeBuilder::addMember
   uint uVar3;
   longlong lVar4;
   TypeBuilder *pTVar5;
-  void *pvVar6;
-  uint uVar7;
-  uint uVar8;
-  longlong lVar9;
+  void *src;
+  uint numElem;
+  uint uVar6;
+  longlong lVar7;
   
-  if (((uint)param_3 & 0x10) == 0) {
+  if (((uint)flags & 0x10) == 0) {
     iVar1 = this->m_nextField;
     this->m_nextField = iVar1 + 1;
     iVar2 = *(int *)&(this->m_fields).field_0x8;
     uVar3 = *(uint *)&(this->m_fields).field_0xc & 0x3fffffff;
-    uVar8 = iVar2 + 1;
-    if ((int)uVar3 < (int)uVar8) {
+    uVar6 = iVar2 + 1;
+    if ((int)uVar3 < (int)uVar6) {
       uVar3 = uVar3 * 2;
       if (0x3ffffffe < uVar3) {
         uVar3 = 0x3ffffffe;
       }
-      uVar7 = uVar8;
-      if ((int)uVar8 < (int)uVar3) {
-        uVar7 = uVar3;
+      numElem = uVar6;
+      if ((int)uVar6 < (int)uVar3) {
+        numElem = uVar3;
       }
       hkArrayUtil::_reserve
-                ((hkMemoryAllocator *)&hkContainerTempAllocator::s_alloc,&this->m_fields,uVar7,0x1d8
-                );
+                ((hkMemoryAllocator *)&hkContainerTempAllocator::s_alloc,&this->m_fields,numElem,
+                 0x1d8);
     }
-    lVar9 = (longlong)iVar1 * 0x1d8;
-    pvVar6 = (void *)(*(longlong *)&this->m_fields + lVar9);
-    hkMemUtil::memMove((void *)((longlong)pvVar6 + 0x1d8),pvVar6,(longlong)(iVar2 - iVar1) * 0x1d8);
+    lVar7 = (longlong)iVar1 * 0x1d8;
+    src = (void *)(*(longlong *)&this->m_fields + lVar7);
+    hkMemUtil::memMove((void *)((longlong)src + 0x1d8),src,(longlong)(iVar2 - iVar1) * 0x1d8);
     lVar4 = *(longlong *)&this->m_fields;
-    if ((TypeBuilder *)(lVar4 + lVar9) != (TypeBuilder *)0x0) {
-      TypeBuilder((TypeBuilder *)(lVar4 + lVar9));
+    if ((TypeBuilder *)(lVar4 + lVar7) != (TypeBuilder *)0x0) {
+      TypeBuilder((TypeBuilder *)(lVar4 + lVar7));
       lVar4 = *(longlong *)&this->m_fields;
     }
-    pTVar5 = (TypeBuilder *)(lVar9 + lVar4);
+    pTVar5 = (TypeBuilder *)(lVar7 + lVar4);
   }
   else {
     uVar3 = *(uint *)&(this->m_fields).field_0x8;
@@ -1564,15 +1563,15 @@ hkReflect::TypeBuilder::addMember
       uVar3 = *(uint *)&(this->m_fields).field_0x8;
       lVar4 = *(longlong *)&this->m_fields;
     }
-    uVar8 = uVar3 + 1;
+    uVar6 = uVar3 + 1;
     pTVar5 = (TypeBuilder *)((longlong)(int)uVar3 * 0x1d8 + lVar4);
   }
-  *(uint *)&(this->m_fields).field_0x8 = uVar8;
+  *(uint *)&(this->m_fields).field_0x8 = uVar6;
   this->m_optMask = this->m_optMask | 0x4000000;
   this->m_optData[0x1a] = 0;
   setTypeWorld(pTVar5,this->m_typeWorld);
-  beginDerived(pTVar5,param_4);
-  setField(pTVar5,param_1,param_2,param_3);
+  beginDerived(pTVar5,type);
+  setField(pTVar5,name,offset,flags);
   return pTVar5;
 }
 
@@ -1580,12 +1579,12 @@ hkReflect::TypeBuilder::addMember
 // 142BD9510  addProperty  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/builder/hktypebuilder.cpp:672)
 
 TypeBuilder * __thiscall
-hkReflect::TypeBuilder::addProperty(TypeBuilder *this,char *param_1,Type *param_2)
+hkReflect::TypeBuilder::addProperty(TypeBuilder *this,char *name,Type *type)
 
 {
   TypeBuilder *pTVar1;
   
-  pTVar1 = addMember(this,param_1,(DeclFlags)0x10,param_2);
+  pTVar1 = addMember(this,name,(DeclFlags)0x10,type);
   return pTVar1;
 }
 
@@ -1593,17 +1592,16 @@ hkReflect::TypeBuilder::addProperty(TypeBuilder *this,char *param_1,Type *param_
 // 142BDA270  setField  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/builder/hktypebuilder.cpp:677)
 
 void __thiscall
-hkReflect::TypeBuilder::setField(TypeBuilder *this,char *param_1,int param_2,DeclFlags param_3)
+hkReflect::TypeBuilder::setField(TypeBuilder *this,char *fieldName,int offset,DeclFlags flags)
 
 {
   this->m_optMask = this->m_optMask | 0x80000;
-  this->m_optData[0x13] = (ulong64)param_1;
-  if (((uint)param_3 & 0x30) == 0) {
-    param_3 = (DeclFlags)((uint)param_3 | 0x20);
+  this->m_optData[0x13] = (ulong64)fieldName;
+  if (((uint)flags & 0x30) == 0) {
+    flags = (DeclFlags)((uint)flags | 0x20);
   }
   this->m_optMask = this->m_optMask | 0x100000;
-  this->m_optData[0x14] =
-       (ulonglong)((uint)param_3 & 0xffff) << 0x10 | (ulonglong)(param_2 & 0xffff);
+  this->m_optData[0x14] = (ulonglong)((uint)flags & 0xffff) << 0x10 | (ulonglong)(offset & 0xffff);
   this->m_optMask = this->m_optMask | 0x200000;
   this->m_optData[0x15] = 0;
   return;
@@ -1655,11 +1653,11 @@ void __thiscall hkReflect::TypeBuilder::addImplicitSpecialMethods(TypeBuilder *t
 
 // 142BDA260  overrideFormat  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/builder/hktypebuilder.cpp:709)
 
-void __thiscall hkReflect::TypeBuilder::overrideFormat(TypeBuilder *this,ulong64 param_1)
+void __thiscall hkReflect::TypeBuilder::overrideFormat(TypeBuilder *this,ulong64 format)
 
 {
   this->m_optMask = this->m_optMask | 1;
-  this->m_optData[0] = param_1;
+  this->m_optData[0] = format;
   return;
 }
 
@@ -1668,22 +1666,22 @@ void __thiscall hkReflect::TypeBuilder::overrideFormat(TypeBuilder *this,ulong64
 
 BasicPointerType * __thiscall
 hkReflect::BasicPointerType::BasicPointerType
-          (BasicPointerType *this,QualifiedType<hkReflect::Type> param_1,char *param_2,
-          hkFlags<hkReflect::Type::FlagBits,unsigned_int> param_3)
+          (BasicPointerType *this,QualifiedType<hkReflect::Type> ptdType,char *name,
+          hkFlags<hkReflect::Type::FlagBits,unsigned_int> extraFlags)
 
 {
-  (this->m_next).m_type = param_1.m_type;
+  (this->m_next).m_type = ptdType.m_type;
   this->m_sizeAlign = 0x80008;
   this->_padding_ = 0x184000f;
   this->_padding_ = 0;
   this->m_format = 6;
-  this->m_name = param_2;
-  this->m_flags = (ulonglong)param_3.m_storage;
+  this->m_name = name;
+  this->m_flags = (ulonglong)extraFlags.m_storage;
   this->m_impl = (PointerImpl *)&Detail::RawPointerImpl::s_instance;
   (this->m_templateStorage).m_undecoratedType = (Type *)0x0;
   (this->m_templateStorage).m_array.m_head = 1;
   this->m_template = (TemplateParameterArray *)&this->m_templateStorage;
-  (this->m_templateStorage).m_array.m_items[0].m_storage = (ulong64)param_1.m_type;
+  (this->m_templateStorage).m_array.m_items[0].m_storage = (ulong64)ptdType.m_type;
   (this->m_template->m_array).m_store.m_items[0].m_kindAndName = "tT";
   return this;
 }
@@ -1693,19 +1691,19 @@ hkReflect::BasicPointerType::BasicPointerType
 
 BasicPointerType * __thiscall
 hkReflect::BasicPointerType::BasicPointerType
-          (BasicPointerType *this,QualifiedType<hkReflect::Type> param_1,char *param_2,
-          TemplateParameterArray *param_3,hkFlags<hkReflect::Type::FlagBits,unsigned_int> param_4)
+          (BasicPointerType *this,QualifiedType<hkReflect::Type> ptdType,char *name,
+          TemplateParameterArray *templ,hkFlags<hkReflect::Type::FlagBits,unsigned_int> extraFlags)
 
 {
   this->m_sizeAlign = 0x80008;
   this->m_impl = (PointerImpl *)&Detail::RawPointerImpl::s_instance;
-  this->m_flags = (ulonglong)param_4.m_storage;
+  this->m_flags = (ulonglong)extraFlags.m_storage;
   this->_padding_ = 0x184000f;
   this->_padding_ = 0;
   this->m_format = 6;
-  (this->m_next).m_type = param_1.m_type;
-  this->m_name = param_2;
-  this->m_template = param_3;
+  (this->m_next).m_type = ptdType.m_type;
+  this->m_name = name;
+  this->m_template = templ;
   return this;
 }
 
@@ -1714,18 +1712,18 @@ hkReflect::BasicPointerType::BasicPointerType
 
 BasicArrayType * __thiscall
 hkReflect::BasicArrayType::BasicArrayType
-          (BasicArrayType *this,QualifiedType<hkReflect::Type> param_1,int param_2,int param_3,
-          ArrayImpl *param_4,char *param_5,hkFlags<hkReflect::Type::FlagBits,unsigned_int> param_6)
+          (BasicArrayType *this,QualifiedType<hkReflect::Type> elemType,int sizeArr,int alignArr,
+          ArrayImpl *impl,char *name,hkFlags<hkReflect::Type::FlagBits,unsigned_int> extraFlags)
 
 {
-  this->m_name = param_5;
+  this->m_name = name;
   this->_padding_ = 0x180000f;
   this->_padding_ = 0;
   this->m_format = 8;
-  this->m_impl = param_4;
-  this->m_flags = (ulonglong)param_6.m_storage;
-  this->m_sizeAlign = (ulonglong)(CONCAT42(param_3,(short)param_2) & 0xfffffff);
-  (this->m_elemType).m_type = param_1.m_type;
+  this->m_impl = impl;
+  this->m_flags = (ulonglong)extraFlags.m_storage;
+  this->m_sizeAlign = (ulonglong)(CONCAT42(alignArr,(short)sizeArr) & 0xfffffff);
+  (this->m_elemType).m_type = elemType.m_type;
   return this;
 }
 
@@ -1734,23 +1732,23 @@ hkReflect::BasicArrayType::BasicArrayType
 
 BasicArrayTypeWithParams * __thiscall
 hkReflect::BasicArrayTypeWithParams::BasicArrayTypeWithParams
-          (BasicArrayTypeWithParams *this,QualifiedType<hkReflect::Type> param_1,int param_2,
-          int param_3,ArrayImpl *param_4,char *param_5,
-          hkFlags<hkReflect::Type::FlagBits,unsigned_int> param_6)
+          (BasicArrayTypeWithParams *this,QualifiedType<hkReflect::Type> elemType,int sizeArr,
+          int alignArr,ArrayImpl *impl,char *name,
+          hkFlags<hkReflect::Type::FlagBits,unsigned_int> extraFlags)
 
 {
-  this->m_name = param_5;
+  this->m_name = name;
   this->_padding_ = 0x184000f;
   this->m_format = 8;
-  (this->m_elemType).m_type = param_1.m_type;
-  this->m_impl = param_4;
-  this->m_flags = (ulonglong)param_6.m_storage;
-  this->m_sizeAlign = (ulonglong)(CONCAT42(param_3,(short)param_2) & 0xfffffff);
+  (this->m_elemType).m_type = elemType.m_type;
+  this->m_impl = impl;
+  this->m_flags = (ulonglong)extraFlags.m_storage;
+  this->m_sizeAlign = (ulonglong)(CONCAT42(alignArr,(short)sizeArr) & 0xfffffff);
   this->_padding_ = 0;
   (this->m_templateStorage).m_head = 0;
   (this->m_templateStorage).m_items[0].m_storage = 2;
   this->m_template = (TemplateParameterArray *)&this->m_templateStorage;
-  (this->m_templateStorage).m_items[0].m_kindAndName = (char *)param_1.m_type;
+  (this->m_templateStorage).m_items[0].m_kindAndName = (char *)elemType.m_type;
   (this->m_template->m_array).m_store.m_items[0].m_kindAndName = "tT";
   this->m_template[1].m_undecoratedType = (Type *)&hkContainerHeapAllocator::typeData;
   this->m_template[1].m_array.m_store.m_head = (ulong64)"tAllocator";
@@ -1762,10 +1760,10 @@ hkReflect::BasicArrayTypeWithParams::BasicArrayTypeWithParams
 
 BasicArrayTypeWithCustomParams * __thiscall
 hkReflect::BasicArrayTypeWithCustomParams::BasicArrayTypeWithCustomParams
-          (BasicArrayTypeWithCustomParams *this,QualifiedType<hkReflect::Type> param_1,int param_2,
-          int param_3,ArrayImpl *param_4,char *param_5,
-          hkFlags<hkReflect::Type::FlagBits,unsigned_int> param_6,
-          hkArrayView<hkReflect::Template::Parameter> *param_7)
+          (BasicArrayTypeWithCustomParams *this,QualifiedType<hkReflect::Type> elemType,int sizeArr,
+          int alignArr,ArrayImpl *impl,char *name,
+          hkFlags<hkReflect::Type::FlagBits,unsigned_int> extraFlags,
+          hkArrayView<hkReflect::Template::Parameter> *params)
 
 {
   Parameter *pPVar1;
@@ -1774,17 +1772,17 @@ hkReflect::BasicArrayTypeWithCustomParams::BasicArrayTypeWithCustomParams
   int iVar4;
   ulong64 uVar5;
   
-  this->m_name = param_5;
-  (this->m_elemType).m_type = param_1.m_type;
+  this->m_name = name;
+  (this->m_elemType).m_type = elemType.m_type;
   this->_padding_ = 0x184000f;
   this->m_format = 8;
   this->_padding_ = 0;
-  this->m_sizeAlign = (ulonglong)(CONCAT42(param_3,(short)param_2) & 0xfffffff);
-  this->m_impl = param_4;
-  this->m_flags = (ulonglong)param_6.m_storage;
+  this->m_sizeAlign = (ulonglong)(CONCAT42(alignArr,(short)sizeArr) & 0xfffffff);
+  this->m_impl = impl;
+  this->m_flags = (ulonglong)extraFlags.m_storage;
   (this->m_templateStorage).m_head = 0;
-  pPVar1 = param_7->m_begin;
-  iVar4 = (int)((longlong)param_7->m_end - (longlong)pPVar1 >> 4);
+  pPVar1 = params->m_begin;
+  iVar4 = (int)((longlong)params->m_end - (longlong)pPVar1 >> 4);
   iVar3 = 4;
   if (iVar4 < 4) {
     iVar3 = iVar4;
@@ -1812,23 +1810,24 @@ hkReflect::BasicArrayTypeWithCustomParams::BasicArrayTypeWithCustomParams
 
 RepeatArrayType * __thiscall
 hkReflect::RepeatArrayType::RepeatArrayType
-          (RepeatArrayType *this,QualifiedType<hkReflect::Type> param_1,int param_2,int param_3,
-          int param_4,ArrayImpl *param_5,char *param_6,
-          hkFlags<hkReflect::Type::FlagBits,unsigned_int> param_7)
+          (RepeatArrayType *this,QualifiedType<hkReflect::Type> elemType,int repeatCount,int sizeArr
+          ,int alignArr,ArrayImpl *impl,char *name,
+          hkFlags<hkReflect::Type::FlagBits,unsigned_int> extraFlags)
 
 {
-  this->m_name = param_6;
+  this->m_name = name;
   this->_padding_ = 0x184000f;
-  (this->m_elemType).m_type = param_1.m_type;
+  (this->m_elemType).m_type = elemType.m_type;
   this->_padding_ = 0;
-  this->m_sizeAlign = (ulonglong)(CONCAT42(param_4,(short)param_3) & 0xfffffff);
-  this->m_impl = param_5;
-  this->m_flags = (ulonglong)param_7.m_storage;
-  this->m_format = (longlong)(param_2 << 8) | 8U | (ulonglong)(-(uint)(param_2 != 0) & 0x20);
+  this->m_sizeAlign = (ulonglong)(CONCAT42(alignArr,(short)sizeArr) & 0xfffffff);
+  this->m_impl = impl;
+  this->m_flags = (ulonglong)extraFlags.m_storage;
+  this->m_format = (longlong)(repeatCount << 8) | 8U | (ulonglong)(-(uint)(repeatCount != 0) & 0x20)
+  ;
   (this->m_templateStorage).m_head = 0;
   (this->m_templateStorage).m_items[0].m_storage = 1;
   this->m_template = (TemplateParameterArray *)&this->m_templateStorage;
-  (this->m_templateStorage).m_items[0].m_kindAndName = (char *)param_1.m_type;
+  (this->m_templateStorage).m_items[0].m_kindAndName = (char *)elemType.m_type;
   (this->m_template->m_array).m_store.m_items[0].m_kindAndName = "tT";
   return this;
 }
@@ -1838,19 +1837,20 @@ hkReflect::RepeatArrayType::RepeatArrayType
 
 RepeatArrayTypeNoParams * __thiscall
 hkReflect::RepeatArrayTypeNoParams::RepeatArrayTypeNoParams
-          (RepeatArrayTypeNoParams *this,QualifiedType<hkReflect::Type> param_1,int param_2,
-          int param_3,int param_4,ArrayImpl *param_5,char *param_6,
-          hkFlags<hkReflect::Type::FlagBits,unsigned_int> param_7)
+          (RepeatArrayTypeNoParams *this,QualifiedType<hkReflect::Type> elemType,int repeatCount,
+          int sizeArr,int alignArr,ArrayImpl *impl,char *name,
+          hkFlags<hkReflect::Type::FlagBits,unsigned_int> extraFlags)
 
 {
-  this->m_name = param_6;
+  this->m_name = name;
   this->_padding_ = 0x180000f;
   this->_padding_ = 0;
-  (this->m_elemType).m_type = param_1.m_type;
-  this->m_sizeAlign = (ulonglong)(CONCAT42(param_4,(short)param_3) & 0xfffffff);
-  this->m_impl = param_5;
-  this->m_flags = (ulonglong)param_7.m_storage;
-  this->m_format = (longlong)(param_2 << 8) | 8U | (ulonglong)(-(uint)(param_2 != 0) & 0x20);
+  (this->m_elemType).m_type = elemType.m_type;
+  this->m_sizeAlign = (ulonglong)(CONCAT42(alignArr,(short)sizeArr) & 0xfffffff);
+  this->m_impl = impl;
+  this->m_flags = (ulonglong)extraFlags.m_storage;
+  this->m_format = (longlong)(repeatCount << 8) | 8U | (ulonglong)(-(uint)(repeatCount != 0) & 0x20)
+  ;
   return this;
 }
 
@@ -1859,10 +1859,10 @@ hkReflect::RepeatArrayTypeNoParams::RepeatArrayTypeNoParams
 
 RepeatArrayTypeCustomParams * __thiscall
 hkReflect::RepeatArrayTypeCustomParams::RepeatArrayTypeCustomParams
-          (RepeatArrayTypeCustomParams *this,QualifiedType<hkReflect::Type> param_1,int param_2,
-          int param_3,int param_4,ArrayImpl *param_5,char *param_6,
-          hkFlags<hkReflect::Type::FlagBits,unsigned_int> param_7,
-          hkArrayView<hkReflect::Template::Parameter> *param_8)
+          (RepeatArrayTypeCustomParams *this,QualifiedType<hkReflect::Type> elemType,int repeatCount
+          ,int sizeArr,int alignArr,ArrayImpl *impl,char *name,
+          hkFlags<hkReflect::Type::FlagBits,unsigned_int> extraFlags,
+          hkArrayView<hkReflect::Template::Parameter> *params)
 
 {
   Parameter *pPVar1;
@@ -1871,17 +1871,18 @@ hkReflect::RepeatArrayTypeCustomParams::RepeatArrayTypeCustomParams
   int iVar4;
   ulong64 uVar5;
   
-  this->m_name = param_6;
-  (this->m_elemType).m_type = param_1.m_type;
+  this->m_name = name;
+  (this->m_elemType).m_type = elemType.m_type;
   this->_padding_ = 0x184000f;
   this->_padding_ = 0;
-  this->m_sizeAlign = (ulonglong)(CONCAT42(param_4,(short)param_3) & 0xfffffff);
-  this->m_format = (longlong)(param_2 << 8) | 8U | (ulonglong)(-(uint)(param_2 != 0) & 0x20);
-  this->m_impl = param_5;
-  this->m_flags = (ulonglong)param_7.m_storage;
+  this->m_sizeAlign = (ulonglong)(CONCAT42(alignArr,(short)sizeArr) & 0xfffffff);
+  this->m_format = (longlong)(repeatCount << 8) | 8U | (ulonglong)(-(uint)(repeatCount != 0) & 0x20)
+  ;
+  this->m_impl = impl;
+  this->m_flags = (ulonglong)extraFlags.m_storage;
   (this->m_templateStorage).m_head = 0;
-  pPVar1 = param_8->m_begin;
-  iVar4 = (int)((longlong)param_8->m_end - (longlong)pPVar1 >> 4);
+  pPVar1 = params->m_begin;
+  iVar4 = (int)((longlong)params->m_end - (longlong)pPVar1 >> 4);
   iVar3 = 4;
   if (iVar4 < 4) {
     iVar3 = iVar4;
@@ -1909,17 +1910,17 @@ hkReflect::RepeatArrayTypeCustomParams::RepeatArrayTypeCustomParams
 
 BasicStringType * __thiscall
 hkReflect::BasicStringType::BasicStringType
-          (BasicStringType *this,int param_1,int param_2,StringImpl *param_3,char *param_4,
-          bool param_5,hkFlags<hkReflect::Type::FlagBits,unsigned_int> param_6)
+          (BasicStringType *this,int sizeStr,int alignStr,StringImpl *impl,char *name,bool immutable
+          ,hkFlags<hkReflect::Type::FlagBits,unsigned_int> extraFlags)
 
 {
   this->_padding_ = 0x180000d;
   this->_padding_ = 0;
-  this->m_impl = param_3;
-  this->m_sizeAlign = (ulonglong)(CONCAT42(param_2,(short)param_1) & 0xfffffff);
-  this->m_format = (ulonglong)param_5 * 0x80 + 3;
-  this->m_name = param_4;
-  this->m_flags = (ulonglong)param_6.m_storage;
+  this->m_impl = impl;
+  this->m_sizeAlign = (ulonglong)(CONCAT42(alignStr,(short)sizeStr) & 0xfffffff);
+  this->m_format = (ulonglong)immutable * 0x80 + 3;
+  this->m_name = name;
+  this->m_flags = (ulonglong)extraFlags.m_storage;
   return this;
 }
 
@@ -1928,13 +1929,13 @@ hkReflect::BasicStringType::BasicStringType
 
 BasicNamedDecoratorType * __thiscall
 hkReflect::BasicNamedDecoratorType::BasicNamedDecoratorType
-          (BasicNamedDecoratorType *this,Type *param_1,char *param_2,ulong64 param_3)
+          (BasicNamedDecoratorType *this,Type *parentType,char *name,ulong64 flags)
 
 {
   this->_padding_ = 0x1000008;
-  this->_padding_ = (longlong)param_1;
-  this->m_name = param_2;
-  this->m_flags = param_3;
+  this->_padding_ = (longlong)parentType;
+  this->m_name = name;
+  this->m_flags = flags;
   return this;
 }
 
@@ -1943,8 +1944,8 @@ hkReflect::BasicNamedDecoratorType::BasicNamedDecoratorType
 
 BasicNamedDecoratorTypeWithParams * __thiscall
 hkReflect::BasicNamedDecoratorTypeWithParams::BasicNamedDecoratorTypeWithParams
-          (BasicNamedDecoratorTypeWithParams *this,Type *param_1,char *param_2,ulong64 param_3,
-          hkArrayView<hkReflect::Template::Parameter> *param_4)
+          (BasicNamedDecoratorTypeWithParams *this,Type *parentType,char *name,ulong64 flags,
+          hkArrayView<hkReflect::Template::Parameter> *params)
 
 {
   Parameter *pPVar1;
@@ -1954,11 +1955,11 @@ hkReflect::BasicNamedDecoratorTypeWithParams::BasicNamedDecoratorTypeWithParams
   int iVar5;
   ulong64 uVar6;
   
-  this->_padding_ = (longlong)param_1;
-  this->m_name = param_2;
-  this->m_flags = param_3;
-  pPVar1 = param_4->m_begin;
-  pPVar2 = param_4->m_end;
+  this->_padding_ = (longlong)parentType;
+  this->m_name = name;
+  this->m_flags = flags;
+  pPVar1 = params->m_begin;
+  pPVar2 = params->m_end;
   this->_padding_ = 0x1040008;
   iVar4 = (int)((longlong)pPVar2 - (longlong)pPVar1 >> 4);
   iVar5 = 4;

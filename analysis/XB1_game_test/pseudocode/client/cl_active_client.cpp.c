@@ -5,7 +5,7 @@
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 ClActiveClient * __thiscall
-ClActiveClient::ClActiveClient(ClActiveClient *this,LocalClientNum_t param_1)
+ClActiveClient::ClActiveClient(ClActiveClient *this,LocalClientNum_t localClientNum)
 
 {
   this->cmd_number_aab = 0xffffffff;
@@ -20,7 +20,7 @@ ClActiveClient::ClActiveClient(ClActiveClient *this,LocalClientNum_t param_1)
   this->cmdTimeMsec = 0;
   this->clviewangles_aab = 0xffffffff;
   this->clviewangles_set_aab = 0xffffffff;
-  this->m_localClientNum = param_1;
+  this->m_localClientNum = localClientNum;
   return this;
 }
 

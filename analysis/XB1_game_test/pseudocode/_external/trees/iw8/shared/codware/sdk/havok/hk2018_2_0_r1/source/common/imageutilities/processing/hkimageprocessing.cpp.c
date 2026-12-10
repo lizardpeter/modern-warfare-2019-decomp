@@ -103,7 +103,7 @@ loadSample(hkColorf *__return_storage_ptr__,hkArrayView<hkColorf_const_> *param_
 // 142E15720  indexOf<enum_hkImageFormat::Enum>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/arrayview/hkarrayview.inl:58)
 
 int __thiscall
-hkArrayView<enum_hkImageFormat::Enum>::indexOf<enum_hkImageFormat::Enum>(void *this,Enum *param_1)
+hkArrayView<enum_hkImageFormat::Enum>::indexOf<enum_hkImageFormat::Enum>(void *this,Enum *needle)
 
 {
   Enum *pEVar1;
@@ -117,7 +117,7 @@ hkArrayView<enum_hkImageFormat::Enum>::indexOf<enum_hkImageFormat::Enum>(void *t
   if (0 < iVar4) {
     uVar3 = uVar2;
     do {
-      if (*pEVar1 == *param_1) {
+      if (*pEVar1 == *needle) {
         return (int)uVar3;
       }
       uVar3 = (ulonglong)((int)uVar3 + 1);
@@ -132,8 +132,8 @@ hkArrayView<enum_hkImageFormat::Enum>::indexOf<enum_hkImageFormat::Enum>(void *t
 // 142E171C0  filterLine  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/imageutilities/processing/hkimageprocessing.cpp:75)
 
 void __cdecl
-filterLine(hkArrayView<hkColorf_const_> *param_1,hkArrayView<hkVector4f> *param_2,
-          hkImageFilterWeights *param_3,Enum param_4,hkColorf *param_5)
+filterLine(hkArrayView<hkColorf_const_> *source,hkArrayView<hkVector4f> *target,
+          hkImageFilterWeights *weights,Enum addressMode,hkColorf *borderColor)
 
 {
   hkVector4f *phVar1;
@@ -154,10 +154,10 @@ filterLine(hkArrayView<hkColorf_const_> *param_1,hkArrayView<hkVector4f> *param_
   hkColorf local_a8;
   hkImageFilterWeightsRange local_98 [3];
   
-  uVar3 = hkImageFilterWeights::getNumWeights(param_3);
-  phVar1 = param_2->m_begin;
-  phVar2 = param_2->m_end;
-  hkImageFilterWeights::getWeightsRange(param_3,local_98);
+  uVar3 = hkImageFilterWeights::getNumWeights(weights);
+  phVar1 = target->m_begin;
+  phVar2 = target->m_end;
+  hkImageFilterWeights::getWeightsRange(weights,local_98);
   uVar6 = 0;
   uVar7 = (uint)((longlong)phVar2 - (longlong)phVar1 >> 4);
   if (uVar7 != 0) {
@@ -169,27 +169,28 @@ filterLine(hkArrayView<hkColorf_const_> *param_1,hkArrayView<hkVector4f> *param_
       auVar9 = vshufps_avx(auVar9,auVar9,0);
       auVar10._0_4_ =
            (auVar9._0_4_ + g_vectorfConstants[0x15].m128_f32[0]) *
-           (param_3->m_destToSourceScale).m_real.m128_f32[0];
+           (weights->m_destToSourceScale).m_real.m128_f32[0];
       auVar10._4_4_ =
            (auVar9._4_4_ + g_vectorfConstants[0x15].m128_f32[1]) *
-           (param_3->m_destToSourceScale).m_real.m128_f32[1];
+           (weights->m_destToSourceScale).m_real.m128_f32[1];
       auVar10._8_4_ =
            (auVar9._8_4_ + g_vectorfConstants[0x15].m128_f32[2]) *
-           (param_3->m_destToSourceScale).m_real.m128_f32[2];
+           (weights->m_destToSourceScale).m_real.m128_f32[2];
       auVar10._12_4_ =
            (auVar9._12_4_ + g_vectorfConstants[0x15].m128_f32[3]) *
-           (param_3->m_destToSourceScale).m_real.m128_f32[3];
-      auVar9 = vsubps_avx(auVar10,(undefined1  [16])(param_3->m_widthInSourceSpace).m_real);
+           (weights->m_destToSourceScale).m_real.m128_f32[3];
+      auVar9 = vsubps_avx(auVar10,(undefined1  [16])(weights->m_widthInSourceSpace).m_real);
       auVar9 = vroundps_avx(ZEXT416(auVar9._0_4_),1);
       _Var12 = auVar14._0_16_;
       if (uVar3 != 0) {
         do {
           auVar13 = ZEXT1664((undefined1  [16])_Var12);
-          local_b8.m_begin = param_1->m_begin;
-          local_b8.m_end = param_1->m_end;
+          local_b8.m_begin = source->m_begin;
+          local_b8.m_end = source->m_end;
           auVar11 = ZEXT464((uint)local_98[0].m_weights.m_begin
                                   [(int)local_98[0].m_currentWeightIndex]);
-          phVar4 = loadSample(&local_a8,&local_b8,uVar8 + (int)auVar9._0_4_,param_4,param_5);
+          phVar4 = loadSample(&local_a8,&local_b8,uVar8 + (int)auVar9._0_4_,addressMode,borderColor)
+          ;
           local_98[0].m_currentWeightIndex = local_98[0].m_currentWeightIndex + 1;
           auVar10 = vshufps_avx(auVar11._0_16_,auVar11._0_16_,0);
           _Var12._0_4_ = auVar10._0_4_ * *(float *)phVar4 + auVar13._0_4_;
@@ -215,8 +216,8 @@ filterLine(hkArrayView<hkColorf_const_> *param_1,hkArrayView<hkVector4f> *param_
 // 142E17020  downScaleFastLine  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/imageutilities/processing/hkimageprocessing.cpp:99)
 
 void __cdecl
-downScaleFastLine(uint param_1,uchar *param_2,uchar *param_3,uint param_4,uint param_5,uint param_6,
-                 uint param_7)
+downScaleFastLine(uint pixelStride,uchar *src,uchar *dest,uint lengthIn,uint strideIn,uint lengthOut
+                 ,uint strideOut)
 
 {
   uint uVar1;
@@ -231,37 +232,37 @@ downScaleFastLine(uint param_1,uchar *param_2,uchar *param_3,uint param_4,uint p
   uint uVar10;
   
   uVar7 = 0;
-  uVar4 = (uint)((ulonglong)param_4 / (ulonglong)param_6);
-  uVar3 = (ulonglong)param_4 / (ulonglong)param_6 >> 1;
+  uVar4 = (uint)((ulonglong)lengthIn / (ulonglong)lengthOut);
+  uVar3 = (ulonglong)lengthIn / (ulonglong)lengthOut >> 1;
   iVar2 = 0;
   if (uVar4 != 0) {
     for (; (uVar4 >> iVar2 & 1) == 0; iVar2 = iVar2 + 1) {
     }
   }
-  if (param_6 != 0) {
+  if (lengthOut != 0) {
     do {
       uVar10 = 0;
-      if (param_1 != 0) {
+      if (pixelStride != 0) {
         do {
           uVar5 = 0;
-          uVar1 = uVar7 * param_7 + uVar10;
+          uVar1 = uVar7 * strideOut + uVar10;
           uVar8 = (uint)uVar3;
           uVar9 = uVar3;
           if (uVar4 != 0) {
             do {
               uVar6 = uVar5 + 1;
-              uVar8 = (int)uVar9 + (uint)param_2[uVar5 * param_5 + uVar10];
+              uVar8 = (int)uVar9 + (uint)src[uVar5 * strideIn + uVar10];
               uVar9 = (ulonglong)uVar8;
               uVar5 = uVar6;
             } while (uVar6 < uVar4);
           }
           uVar10 = uVar10 + 1;
-          param_3[uVar1] = (uchar)(uVar8 >> ((byte)iVar2 & 0x1f));
-        } while (uVar10 < param_1);
+          dest[uVar1] = (uchar)(uVar8 >> ((byte)iVar2 & 0x1f));
+        } while (uVar10 < pixelStride);
       }
-      param_2 = param_2 + uVar4 * param_5;
+      src = src + uVar4 * strideIn;
       uVar7 = uVar7 + 1;
-    } while (uVar7 < param_6);
+    } while (uVar7 < lengthOut);
   }
   return;
 }
@@ -272,17 +273,17 @@ downScaleFastLine(uint param_1,uchar *param_2,uchar *param_3,uint param_4,uint p
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl downScaleFast(hkImage *param_1,hkImage *param_2,uint param_3,uint param_4)
+void __cdecl downScaleFast(hkImage *image,hkImage *out_Result,uint width,uint height)
 
 {
-  Enum EVar1;
-  uint uVar2;
-  uint uVar3;
-  uchar *puVar4;
-  uchar *puVar5;
-  uint uVar6;
-  uint uVar7;
-  uint uVar8;
+  Enum format;
+  uint uVar1;
+  uint strideOut;
+  uchar *puVar2;
+  uchar *puVar3;
+  uint uVar4;
+  uint uVar5;
+  uint lengthIn;
   undefined1 auStackY_1a8 [32];
   hkImageHeader local_160;
   hkImageHeader local_140;
@@ -290,55 +291,55 @@ void __cdecl downScaleFast(hkImage *param_1,hkImage *param_2,uint param_3,uint p
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_1a8;
-  EVar1 = (Enum)param_1->_padding_;
-  uVar7 = 1;
-  if (1 < *(uint *)((longlong)&param_1->_padding_ + 4)) {
-    uVar7 = *(uint *)((longlong)&param_1->_padding_ + 4);
+  format = (Enum)image->_padding_;
+  uVar5 = 1;
+  if (1 < *(uint *)((longlong)&image->_padding_ + 4)) {
+    uVar5 = *(uint *)((longlong)&image->_padding_ + 4);
   }
-  uVar8 = 1;
-  if (1 < (uint)param_1->_padding_) {
-    uVar8 = (uint)param_1->_padding_;
+  lengthIn = 1;
+  if (1 < (uint)image->_padding_) {
+    lengthIn = (uint)image->_padding_;
   }
-  uVar2 = hkImageFormat::getBitsPerPixel(EVar1);
-  uVar2 = uVar2 >> 3;
+  uVar1 = hkImageFormat::getBitsPerPixel(format);
+  uVar1 = uVar1 >> 3;
   hkImageHeader::hkImageHeader(&local_160);
-  local_160.m_width = param_3;
-  local_160.m_height = uVar8;
-  local_160.m_format = EVar1;
+  local_160.m_width = width;
+  local_160.m_height = lengthIn;
+  local_160.m_format = format;
   hkImage::hkImage(&local_118);
   hkImage::reset(&local_118,&local_160);
-  uVar6 = 0;
-  if (uVar8 != 0) {
+  uVar4 = 0;
+  if (lengthIn != 0) {
     do {
-      puVar4 = hkImage::getPixelPointer<unsigned_char>(&local_118,0,0,0,0,uVar6,0);
-      puVar5 = hkImage::getPixelPointer<unsigned_char>(param_1,0,0,0,0,uVar6,0);
-      downScaleFastLine(uVar2,puVar5,puVar4,uVar7,uVar2,param_3,uVar2);
-      uVar6 = uVar6 + 1;
-    } while (uVar6 < uVar8);
+      puVar2 = hkImage::getPixelPointer<unsigned_char>(&local_118,0,0,0,0,uVar4,0);
+      puVar3 = hkImage::getPixelPointer<unsigned_char>(image,0,0,0,0,uVar4,0);
+      downScaleFastLine(uVar1,puVar3,puVar2,uVar5,uVar1,width,uVar1);
+      uVar4 = uVar4 + 1;
+    } while (uVar4 < lengthIn);
   }
   hkImageHeader::hkImageHeader(&local_140);
-  local_140.m_width = param_3;
-  local_140.m_height = param_4;
-  local_140.m_format = EVar1;
-  hkImage::reset(param_2,&local_140);
-  uVar7 = 0;
-  if (param_3 != 0) {
+  local_140.m_width = width;
+  local_140.m_height = height;
+  local_140.m_format = format;
+  hkImage::reset(out_Result,&local_140);
+  uVar5 = 0;
+  if (width != 0) {
     do {
-      uVar6 = 1;
-      if (1 < *(uint *)((longlong)&param_2->_padding_ + 4)) {
-        uVar6 = *(uint *)((longlong)&param_2->_padding_ + 4);
+      uVar4 = 1;
+      if (1 < *(uint *)((longlong)&out_Result->_padding_ + 4)) {
+        uVar4 = *(uint *)((longlong)&out_Result->_padding_ + 4);
       }
-      uVar3 = hkImageFormat::getRowPitch((Enum)param_2->_padding_,uVar6);
-      uVar6 = 1;
+      strideOut = hkImageFormat::getRowPitch((Enum)out_Result->_padding_,uVar4);
+      uVar4 = 1;
       if (1 < local_118._padding_._4_4_) {
-        uVar6 = local_118._padding_._4_4_;
+        uVar4 = local_118._padding_._4_4_;
       }
-      uVar6 = hkImageFormat::getRowPitch((Enum)local_118._padding_,uVar6);
-      puVar4 = hkImage::getPixelPointer<unsigned_char>(param_2,0,0,0,uVar7,0,0);
-      puVar5 = hkImage::getPixelPointer<unsigned_char>(&local_118,0,0,0,uVar7,0,0);
-      downScaleFastLine(uVar2,puVar5,puVar4,uVar8,uVar6,param_4,uVar3);
-      uVar7 = uVar7 + 1;
-    } while (uVar7 < param_3);
+      uVar4 = hkImageFormat::getRowPitch((Enum)local_118._padding_,uVar4);
+      puVar2 = hkImage::getPixelPointer<unsigned_char>(out_Result,0,0,0,uVar5,0,0);
+      puVar3 = hkImage::getPixelPointer<unsigned_char>(&local_118,0,0,0,uVar5,0,0);
+      downScaleFastLine(uVar1,puVar3,puVar2,lengthIn,uVar4,height,strideOut);
+      uVar5 = uVar5 + 1;
+    } while (uVar5 < width);
   }
   hkImage::~hkImage(&local_118);
   return;
@@ -366,87 +367,90 @@ hkVector4f * __thiscall hkImage::getDataPointer<hkVector4f>(hkImage *this)
 // 142E15630  getSubImagePointer<float>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/imageutilities/image/hkimage.inl:144)
 
 float * __thiscall
-hkImage::getSubImagePointer<float>(hkImage *this,uint param_1,uint param_2,uint param_3)
+hkImage::getSubImagePointer<float>(hkImage *this,uint mipLevel,uint face,uint arrayIndex)
 
 {
   return (float *)((longlong)
                    *(int *)((this->m_subImages)._padding_ +
                            (longlong)
-                           (int)((*(int *)((longlong)&this->_padding_ + 4) * param_3 + param_2) *
-                                 (int)this->_padding_ + param_1) * 8) + *(longlong *)&this->m_data);
+                           (int)((*(int *)((longlong)&this->_padding_ + 4) * arrayIndex + face) *
+                                 (int)this->_padding_ + mipLevel) * 8) + *(longlong *)&this->m_data)
+  ;
 }
 
 
 // 142E15690  getSubImagePointer<hkColorf>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/imageutilities/image/hkimage.inl:144)
 
 hkColorf * __thiscall
-hkImage::getSubImagePointer<hkColorf>(hkImage *this,uint param_1,uint param_2,uint param_3)
+hkImage::getSubImagePointer<hkColorf>(hkImage *this,uint mipLevel,uint face,uint arrayIndex)
 
 {
   return (hkColorf *)
          ((longlong)
           *(int *)((this->m_subImages)._padding_ +
                   (longlong)
-                  (int)((*(int *)((longlong)&this->_padding_ + 4) * param_3 + param_2) *
-                        (int)this->_padding_ + param_1) * 8) + *(longlong *)&this->m_data);
+                  (int)((*(int *)((longlong)&this->_padding_ + 4) * arrayIndex + face) *
+                        (int)this->_padding_ + mipLevel) * 8) + *(longlong *)&this->m_data);
 }
 
 
 // 142E156F0  getSubImagePointer<hkVector4f>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/imageutilities/image/hkimage.inl:144)
 
 hkVector4f * __thiscall
-hkImage::getSubImagePointer<hkVector4f>(hkImage *this,uint param_1,uint param_2,uint param_3)
+hkImage::getSubImagePointer<hkVector4f>(hkImage *this,uint mipLevel,uint face,uint arrayIndex)
 
 {
   return (hkVector4f *)
          ((longlong)
           *(int *)((this->m_subImages)._padding_ +
                   (longlong)
-                  (int)((*(int *)((longlong)&this->_padding_ + 4) * param_3 + param_2) *
-                        (int)this->_padding_ + param_1) * 8) + *(longlong *)&this->m_data);
+                  (int)((*(int *)((longlong)&this->_padding_ + 4) * arrayIndex + face) *
+                        (int)this->_padding_ + mipLevel) * 8) + *(longlong *)&this->m_data);
 }
 
 
 // 142E15600  getSubImagePointer<unsigned_char>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/imageutilities/image/hkimage.inl:151)
 
 uchar * __thiscall
-hkImage::getSubImagePointer<unsigned_char>(hkImage *this,uint param_1,uint param_2,uint param_3)
+hkImage::getSubImagePointer<unsigned_char>(hkImage *this,uint mipLevel,uint face,uint arrayIndex)
 
 {
   return (uchar *)((longlong)
                    *(int *)((this->m_subImages)._padding_ +
                            (longlong)
-                           (int)((*(int *)((longlong)&this->_padding_ + 4) * param_3 + param_2) *
-                                 (int)this->_padding_ + param_1) * 8) + *(longlong *)&this->m_data);
+                           (int)((*(int *)((longlong)&this->_padding_ + 4) * arrayIndex + face) *
+                                 (int)this->_padding_ + mipLevel) * 8) + *(longlong *)&this->m_data)
+  ;
 }
 
 
 // 142E15660  getSubImagePointer<float>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/imageutilities/image/hkimage.inl:151)
 
 float * __thiscall
-hkImage::getSubImagePointer<float>(hkImage *this,uint param_1,uint param_2,uint param_3)
+hkImage::getSubImagePointer<float>(hkImage *this,uint mipLevel,uint face,uint arrayIndex)
 
 {
   return (float *)((longlong)
                    *(int *)((this->m_subImages)._padding_ +
                            (longlong)
-                           (int)((*(int *)((longlong)&this->_padding_ + 4) * param_3 + param_2) *
-                                 (int)this->_padding_ + param_1) * 8) + *(longlong *)&this->m_data);
+                           (int)((*(int *)((longlong)&this->_padding_ + 4) * arrayIndex + face) *
+                                 (int)this->_padding_ + mipLevel) * 8) + *(longlong *)&this->m_data)
+  ;
 }
 
 
 // 142E156C0  getSubImagePointer<hkColorf>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/imageutilities/image/hkimage.inl:151)
 
 hkColorf * __thiscall
-hkImage::getSubImagePointer<hkColorf>(hkImage *this,uint param_1,uint param_2,uint param_3)
+hkImage::getSubImagePointer<hkColorf>(hkImage *this,uint mipLevel,uint face,uint arrayIndex)
 
 {
   return (hkColorf *)
          ((longlong)
           *(int *)((this->m_subImages)._padding_ +
                   (longlong)
-                  (int)((*(int *)((longlong)&this->_padding_ + 4) * param_3 + param_2) *
-                        (int)this->_padding_ + param_1) * 8) + *(longlong *)&this->m_data);
+                  (int)((*(int *)((longlong)&this->_padding_ + 4) * arrayIndex + face) *
+                        (int)this->_padding_ + mipLevel) * 8) + *(longlong *)&this->m_data);
 }
 
 
@@ -454,8 +458,7 @@ hkImage::getSubImagePointer<hkColorf>(hkImage *this,uint param_1,uint param_2,ui
 
 float * __thiscall
 hkImage::getPixelPointer<float>
-          (hkImage *this,uint param_1,uint param_2,uint param_3,uint param_4,uint param_5,
-          uint param_6)
+          (hkImage *this,uint mipLevel,uint face,uint arrayIndex,uint x,uint y,uint z)
 
 {
   uint uVar1;
@@ -464,8 +467,8 @@ hkImage::getPixelPointer<float>
   uint uVar4;
   uint uVar5;
   
-  pfVar2 = getSubImagePointer<float>(this,param_1,param_2,param_3);
-  bVar3 = (byte)param_1;
+  pfVar2 = getSubImagePointer<float>(this,mipLevel,face,arrayIndex);
+  bVar3 = (byte)mipLevel;
   uVar5 = (uint)this->_padding_ >> (bVar3 & 0x1f);
   uVar4 = *(uint *)((longlong)&this->_padding_ + 4) >> (bVar3 & 0x1f);
   uVar1 = 1;
@@ -485,8 +488,7 @@ hkImage::getPixelPointer<float>
   uVar1 = hkImageFormat::getRowPitch((Enum)this->_padding_,uVar1);
   uVar5 = hkImageFormat::getBitsPerPixel((Enum)this->_padding_);
   return (float *)((longlong)pfVar2 +
-                  (ulonglong)(uVar4 * param_6) +
-                  (ulonglong)(uVar5 * param_4 >> 3) + (ulonglong)(uVar1 * param_5));
+                  (ulonglong)(uVar4 * z) + (ulonglong)(uVar5 * x >> 3) + (ulonglong)(uVar1 * y));
 }
 
 
@@ -494,8 +496,7 @@ hkImage::getPixelPointer<float>
 
 hkColorf * __thiscall
 hkImage::getPixelPointer<hkColorf>
-          (hkImage *this,uint param_1,uint param_2,uint param_3,uint param_4,uint param_5,
-          uint param_6)
+          (hkImage *this,uint mipLevel,uint face,uint arrayIndex,uint x,uint y,uint z)
 
 {
   uint uVar1;
@@ -504,8 +505,8 @@ hkImage::getPixelPointer<hkColorf>
   uint uVar4;
   uint uVar5;
   
-  phVar2 = getSubImagePointer<hkColorf>(this,param_1,param_2,param_3);
-  bVar3 = (byte)param_1;
+  phVar2 = getSubImagePointer<hkColorf>(this,mipLevel,face,arrayIndex);
+  bVar3 = (byte)mipLevel;
   uVar5 = (uint)this->_padding_ >> (bVar3 & 0x1f);
   uVar4 = *(uint *)((longlong)&this->_padding_ + 4) >> (bVar3 & 0x1f);
   uVar1 = 1;
@@ -526,8 +527,7 @@ hkImage::getPixelPointer<hkColorf>
   uVar5 = hkImageFormat::getBitsPerPixel((Enum)this->_padding_);
   return (hkColorf *)
          (&phVar2->field_0x0 +
-         (ulonglong)(uVar4 * param_6) +
-         (ulonglong)(uVar5 * param_4 >> 3) + (ulonglong)(uVar1 * param_5));
+         (ulonglong)(uVar4 * z) + (ulonglong)(uVar5 * x >> 3) + (ulonglong)(uVar1 * y));
 }
 
 
@@ -535,8 +535,7 @@ hkImage::getPixelPointer<hkColorf>
 
 hkVector4f * __thiscall
 hkImage::getPixelPointer<hkVector4f>
-          (hkImage *this,uint param_1,uint param_2,uint param_3,uint param_4,uint param_5,
-          uint param_6)
+          (hkImage *this,uint mipLevel,uint face,uint arrayIndex,uint x,uint y,uint z)
 
 {
   uint uVar1;
@@ -545,8 +544,8 @@ hkImage::getPixelPointer<hkVector4f>
   uint uVar4;
   uint uVar5;
   
-  phVar2 = getSubImagePointer<hkVector4f>(this,param_1,param_2,param_3);
-  bVar3 = (byte)param_1;
+  phVar2 = getSubImagePointer<hkVector4f>(this,mipLevel,face,arrayIndex);
+  bVar3 = (byte)mipLevel;
   uVar5 = (uint)this->_padding_ >> (bVar3 & 0x1f);
   uVar4 = *(uint *)((longlong)&this->_padding_ + 4) >> (bVar3 & 0x1f);
   uVar1 = 1;
@@ -567,14 +566,13 @@ hkImage::getPixelPointer<hkVector4f>
   uVar5 = hkImageFormat::getBitsPerPixel((Enum)this->_padding_);
   return (hkVector4f *)
          ((longlong)&phVar2->m_quad +
-         (ulonglong)(uVar4 * param_6) +
-         (ulonglong)(uVar5 * param_4 >> 3) + (ulonglong)(uVar1 * param_5));
+         (ulonglong)(uVar4 * z) + (ulonglong)(uVar5 * x >> 3) + (ulonglong)(uVar1 * y));
 }
 
 
 // 142E17140  evaluateAverageCoverage  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/imageutilities/processing/hkimageprocessing.cpp:163)
 
-float __cdecl evaluateAverageCoverage(hkArrayView<hkColorf_const_> *param_1,float param_2)
+float __cdecl evaluateAverageCoverage(hkArrayView<hkColorf_const_> *colors,float alphaThreshold)
 
 {
   longlong lVar1;
@@ -585,13 +583,13 @@ float __cdecl evaluateAverageCoverage(hkArrayView<hkColorf_const_> *param_1,floa
   
   uVar5 = 0;
   uVar2 = 0;
-  uVar4 = (longlong)param_1->m_end - (longlong)param_1->m_begin >> 4;
+  uVar4 = (longlong)colors->m_end - (longlong)colors->m_begin >> 4;
   uVar3 = (uint)uVar4;
   if (uVar3 != 0) {
     do {
       lVar1 = (longlong)(int)uVar2;
       uVar2 = uVar2 + 1;
-      uVar5 = uVar5 + (param_2 <= *(float *)&param_1->m_begin[lVar1].field_0xc);
+      uVar5 = uVar5 + (alphaThreshold <= *(float *)&colors->m_begin[lVar1].field_0xc);
     } while (uVar2 < uVar3);
   }
   return (float)uVar5 / (float)(uVar4 & 0xffffffff);
@@ -602,8 +600,7 @@ float __cdecl evaluateAverageCoverage(hkArrayView<hkColorf_const_> *param_1,floa
 
 uchar * __thiscall
 hkImage::getPixelPointer<unsigned_char>
-          (hkImage *this,uint param_1,uint param_2,uint param_3,uint param_4,uint param_5,
-          uint param_6)
+          (hkImage *this,uint mipLevel,uint face,uint arrayIndex,uint x,uint y,uint z)
 
 {
   uint uVar1;
@@ -612,8 +609,8 @@ hkImage::getPixelPointer<unsigned_char>
   uint uVar4;
   uint uVar5;
   
-  puVar2 = getSubImagePointer<unsigned_char>(this,param_1,param_2,param_3);
-  bVar3 = (byte)param_1;
+  puVar2 = getSubImagePointer<unsigned_char>(this,mipLevel,face,arrayIndex);
+  bVar3 = (byte)mipLevel;
   uVar5 = (uint)this->_padding_ >> (bVar3 & 0x1f);
   uVar4 = *(uint *)((longlong)&this->_padding_ + 4) >> (bVar3 & 0x1f);
   uVar1 = 1;
@@ -632,8 +629,7 @@ hkImage::getPixelPointer<unsigned_char>
   }
   uVar1 = hkImageFormat::getRowPitch((Enum)this->_padding_,uVar1);
   uVar5 = hkImageFormat::getBitsPerPixel((Enum)this->_padding_);
-  return puVar2 + (ulonglong)(uVar4 * param_6) +
-                  (ulonglong)(uVar5 * param_4 >> 3) + (ulonglong)(uVar1 * param_5);
+  return puVar2 + (ulonglong)(uVar4 * z) + (ulonglong)(uVar5 * x >> 3) + (ulonglong)(uVar1 * y);
 }
 
 
@@ -641,8 +637,7 @@ hkImage::getPixelPointer<unsigned_char>
 
 float * __thiscall
 hkImage::getPixelPointer<float>
-          (hkImage *this,uint param_1,uint param_2,uint param_3,uint param_4,uint param_5,
-          uint param_6)
+          (hkImage *this,uint mipLevel,uint face,uint arrayIndex,uint x,uint y,uint z)
 
 {
   uint uVar1;
@@ -651,8 +646,8 @@ hkImage::getPixelPointer<float>
   uint uVar4;
   uint uVar5;
   
-  pfVar2 = getSubImagePointer<float>(this,param_1,param_2,param_3);
-  bVar3 = (byte)param_1;
+  pfVar2 = getSubImagePointer<float>(this,mipLevel,face,arrayIndex);
+  bVar3 = (byte)mipLevel;
   uVar5 = (uint)this->_padding_ >> (bVar3 & 0x1f);
   uVar4 = *(uint *)((longlong)&this->_padding_ + 4) >> (bVar3 & 0x1f);
   uVar1 = 1;
@@ -672,8 +667,7 @@ hkImage::getPixelPointer<float>
   uVar1 = hkImageFormat::getRowPitch((Enum)this->_padding_,uVar1);
   uVar5 = hkImageFormat::getBitsPerPixel((Enum)this->_padding_);
   return (float *)((longlong)pfVar2 +
-                  (ulonglong)(uVar4 * param_6) +
-                  (ulonglong)(uVar5 * param_4 >> 3) + (ulonglong)(uVar1 * param_5));
+                  (ulonglong)(uVar4 * z) + (ulonglong)(uVar5 * x >> 3) + (ulonglong)(uVar1 * y));
 }
 
 
@@ -681,8 +675,7 @@ hkImage::getPixelPointer<float>
 
 hkColorf * __thiscall
 hkImage::getPixelPointer<hkColorf>
-          (hkImage *this,uint param_1,uint param_2,uint param_3,uint param_4,uint param_5,
-          uint param_6)
+          (hkImage *this,uint mipLevel,uint face,uint arrayIndex,uint x,uint y,uint z)
 
 {
   uint uVar1;
@@ -691,8 +684,8 @@ hkImage::getPixelPointer<hkColorf>
   uint uVar4;
   uint uVar5;
   
-  phVar2 = getSubImagePointer<hkColorf>(this,param_1,param_2,param_3);
-  bVar3 = (byte)param_1;
+  phVar2 = getSubImagePointer<hkColorf>(this,mipLevel,face,arrayIndex);
+  bVar3 = (byte)mipLevel;
   uVar5 = (uint)this->_padding_ >> (bVar3 & 0x1f);
   uVar4 = *(uint *)((longlong)&this->_padding_ + 4) >> (bVar3 & 0x1f);
   uVar1 = 1;
@@ -713,8 +706,7 @@ hkImage::getPixelPointer<hkColorf>
   uVar5 = hkImageFormat::getBitsPerPixel((Enum)this->_padding_);
   return (hkColorf *)
          (&phVar2->field_0x0 +
-         (ulonglong)(uVar4 * param_6) +
-         (ulonglong)(uVar5 * param_4 >> 3) + (ulonglong)(uVar1 * param_5));
+         (ulonglong)(uVar4 * z) + (ulonglong)(uVar5 * x >> 3) + (ulonglong)(uVar1 * y));
 }
 
 
@@ -723,7 +715,8 @@ hkImage::getPixelPointer<hkColorf>
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl normalizeCoverage(hkArrayView<hkColorf> *param_1,float param_2,float param_3)
+void __cdecl
+normalizeCoverage(hkArrayView<hkColorf> *colors,float alphaThreshold,float targetCoverage)
 
 {
   hkColorf hVar1;
@@ -751,8 +744,8 @@ void __cdecl normalizeCoverage(hkArrayView<hkColorf> *param_1,float param_2,floa
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStack_488;
-  phVar2 = param_1->m_begin;
-  uVar12 = (longlong)param_1->m_end - (longlong)phVar2 >> 4;
+  phVar2 = colors->m_begin;
+  uVar12 = (longlong)colors->m_end - (longlong)phVar2 >> 4;
   memset(local_458,0,0x400);
   uVar9 = 0;
   auVar18._0_12_ = ZEXT812(0);
@@ -773,7 +766,7 @@ void __cdecl normalizeCoverage(hkArrayView<hkColorf> *param_1,float param_2,floa
   piVar8 = local_68 + 1;
   iVar13 = 0xff;
   iVar5 = 0;
-  iVar10 = (int)((float)(uVar12 & 0xffffffff) * param_3);
+  iVar10 = (int)((float)(uVar12 & 0xffffffff) * targetCoverage);
   lVar6 = 0xff;
   do {
     if (iVar10 <= iVar5 + piVar8[2]) break;
@@ -807,7 +800,7 @@ void __cdecl normalizeCoverage(hkArrayView<hkColorf> *param_1,float param_2,floa
   auVar3._0_8_ = SUB648(ZEXT6064((undefined1  [60])0x0),4);
   auVar15 = SUB1612(auVar3 << 0x40,4);
   auVar19._4_12_ = auVar15;
-  auVar19._0_4_ = param_2 * 255.0 + 0.5;
+  auVar19._0_4_ = alphaThreshold * 255.0 + 0.5;
   auVar4._12_4_ = 0;
   auVar4._0_12_ = auVar15;
   auVar18 = vmaxss_avx(auVar19,auVar4 << 0x20);
@@ -820,7 +813,7 @@ void __cdecl normalizeCoverage(hkArrayView<hkColorf> *param_1,float param_2,floa
       uVar14 = uVar9 + 1;
       hVar1 = phVar2[(int)uVar9];
       auVar18 = vshufps_avx((undefined1  [16])hVar1,(undefined1  [16])hVar1,0xff);
-      auVar18 = ZEXT416((uint)(auVar18._0_4_ * (255.0 / (float)iVar7) * param_2));
+      auVar18 = ZEXT416((uint)(auVar18._0_4_ * (255.0 / (float)iVar7) * alphaThreshold));
       auVar18 = vshufps_avx(auVar18,auVar18,0);
       hVar1 = (hkColorf)vblendps_avx((undefined1  [16])hVar1,auVar18,8);
       phVar2[(int)uVar9] = hVar1;
@@ -864,31 +857,31 @@ hkImage::getRowView<hkColorf>
 
 hkResult __cdecl
 hkImageProcessing::scale
-          (hkImage *param_1,hkImage *param_2,uint param_3,uint param_4,hkImageFilter *param_5,
-          Enum param_6,Enum param_7,hkColorf *param_8)
+          (hkImage *source,hkImage *target,uint width,uint height,hkImageFilter *filter,
+          Enum addressModeU,Enum addressModeV,hkColorf *borderColor)
 
 {
-  Enum EVar1;
-  hkImageConversionStep *phVar2;
-  undefined8 uVar3;
-  uint uVar4;
-  int iVar5;
-  hkResult hVar6;
+  Enum format;
+  hkImageConversionStep *phVar1;
+  undefined8 uVar2;
+  uint uVar3;
+  int iVar4;
+  hkResult hVar5;
+  uint uVar6;
   uint uVar7;
-  uint uVar8;
-  ConversionPathNode *pCVar9;
-  hkMemoryAllocator *phVar10;
-  void *pvVar11;
-  hkArrayView<hkColorf> *phVar12;
-  hkColorf *phVar13;
-  longlong lVar14;
-  ulonglong uVar15;
+  ConversionPathNode *pCVar8;
+  hkMemoryAllocator *phVar9;
+  void *pvVar10;
+  hkArrayView<hkColorf> *phVar11;
+  hkColorf *phVar12;
+  longlong lVar13;
+  ulonglong uVar14;
+  uint uVar15;
   uint uVar16;
-  uint uVar17;
   hkImage *this;
-  uint uVar18;
-  ulonglong uVar19;
-  ConversionPathNode *pCVar20;
+  uint srcSamples;
+  ulonglong uVar17;
+  ConversionPathNode *pCVar18;
   undefined1 auStackY_7e8 [32];
   uint local_7a4;
   ConversionPathNode *local_7a0;
@@ -942,39 +935,39 @@ hkImageProcessing::scale
   ConversionPathNode local_60;
   
   local_60.m_step = (hkImageConversionStep *)(__security_cookie ^ (ulonglong)auStackY_7e8);
-  local_758.m_begin = (ConversionPathNode *)param_5;
-  local_780 = param_3;
-  local_768 = param_4;
-  local_6e8 = param_2;
-  local_698 = param_1;
-  if ((param_3 == 0) || (param_4 == 0)) {
+  local_758.m_begin = (ConversionPathNode *)filter;
+  local_780 = width;
+  local_768 = height;
+  local_6e8 = target;
+  local_698 = source;
+  if ((width == 0) || (height == 0)) {
     hkImageHeader::hkImageHeader(&local_650);
-    local_650.m_format = (Enum)param_1->_padding_;
-    hkImage::reset(param_2,&local_650);
+    local_650.m_format = (Enum)source->_padding_;
+    hkImage::reset(target,&local_650);
     return (hkResult)0;
   }
-  EVar1 = (Enum)param_1->_padding_;
-  local_748 = EVar1;
-  uVar4 = hkImageFormat::getBitsPerPixel(EVar1);
-  uVar4 = uVar4 >> 3;
-  uVar8 = 1;
-  if (1 < *(uint *)((longlong)&param_1->_padding_ + 4)) {
-    uVar8 = *(uint *)((longlong)&param_1->_padding_ + 4);
+  format = (Enum)source->_padding_;
+  local_748 = format;
+  uVar3 = hkImageFormat::getBitsPerPixel(format);
+  uVar3 = uVar3 >> 3;
+  uVar7 = 1;
+  if (1 < *(uint *)((longlong)&source->_padding_ + 4)) {
+    uVar7 = *(uint *)((longlong)&source->_padding_ + 4);
   }
-  uVar18 = 1;
-  if (1 < (uint)param_1->_padding_) {
-    uVar18 = (uint)param_1->_padding_;
+  srcSamples = 1;
+  if (1 < (uint)source->_padding_) {
+    srcSamples = (uint)source->_padding_;
   }
-  local_738 = uVar4;
-  local_734 = uVar18;
-  if ((uVar8 == param_3) && (uVar18 == param_4)) {
-    hkImage::operator=(param_2,param_1);
+  local_738 = uVar3;
+  local_734 = srcSamples;
+  if ((uVar7 == width) && (srcSamples == height)) {
+    hkImage::operator=(target,source);
     return (hkResult)0;
   }
   local_78._16_4_ = 0x70;
   local_78._20_4_ = 0x6e;
-  local_744 = uVar8 / param_3;
-  local_77c = uVar18 / param_4;
+  local_744 = uVar7 / width;
+  local_77c = srcSamples / height;
   local_78._0_8_ = (hkImageConversionStep *)0x5000000052;
   local_78._8_4_ = B8_G8_R8_A8_UNSIGNED_NORMALIZED;
   local_78._12_4_ = B8_G8_R8_UNSIGNED_NORMALIZED;
@@ -983,43 +976,43 @@ hkImageProcessing::scale
     local_708.m_end.m_ptr = &local_60;
     local_6f8 = local_708.m_begin.m_ptr;
     pCStack_6f0 = local_708.m_end.m_ptr;
-    iVar5 = hkArrayView<enum_hkImageFormat::Enum>::indexOf<enum_hkImageFormat::Enum>
+    iVar4 = hkArrayView<enum_hkImageFormat::Enum>::indexOf<enum_hkImageFormat::Enum>
                       (&local_6f8,&local_748);
-    if ((((iVar5 != -1) && (param_3 * local_744 == uVar8)) && (param_4 * local_77c == uVar18)) &&
+    if ((((iVar4 != -1) && (width * local_744 == uVar7)) && (height * local_77c == srcSamples)) &&
        ((POPCOUNT(local_744) == 1 && (POPCOUNT(local_77c) == 1)))) {
-      downScaleFast(param_1,param_2,param_3,param_4);
+      downScaleFast(source,target,width,height);
       return (hkResult)0;
     }
   }
   hkImageFilterTriangle::hkImageFilterTriangle((hkImageFilterTriangle *)&local_588,1.0);
   local_288._12_4_ = 0x80000010;
   local_498._12_4_ = 0x80000010;
-  pCVar9 = &local_588;
+  pCVar8 = &local_588;
   if (local_758.m_begin != (ConversionPathNode *)0x0) {
-    pCVar9 = local_758.m_begin;
+    pCVar8 = local_758.m_begin;
   }
-  uVar16 = 0;
+  uVar15 = 0;
   local_288._0_8_ = local_288 + 0x10;
   local_288._8_4_ = 0;
   local_498._0_8_ = local_498 + 0x10;
   local_498._8_4_ = 0;
-  local_758.m_begin = pCVar9;
-  hVar6 = hkImageConversion::buildPath
-                    (EVar1,R32_G32_B32_A32_FLOAT,false,
+  local_758.m_begin = pCVar8;
+  hVar5 = hkImageConversion::buildPath
+                    (format,R32_G32_B32_A32_FLOAT,false,
                      (hkInplaceArray<hkImageConversion::ConversionPathNode,16,hkContainerHeapAllocator>
                       *)local_288,&local_740);
-  if ((hVar6.m_code < 0) ||
-     (hVar6 = hkImageConversion::buildPath
-                        (R32_G32_B32_A32_FLOAT,EVar1,false,
+  if ((hVar5.m_code < 0) ||
+     (hVar5 = hkImageConversion::buildPath
+                        (R32_G32_B32_A32_FLOAT,format,false,
                          (hkInplaceArray<hkImageConversion::ConversionPathNode,16,hkContainerHeapAllocator>
-                          *)local_498,&local_73c), hVar6.m_code < 0)) {
-    uVar16 = 0x80040200;
+                          *)local_498,&local_73c), hVar5.m_code < 0)) {
+    uVar15 = 0x80040200;
     goto LAB_142e18e2a;
   }
   hkImageHeader::hkImageHeader(&local_690);
   local_690.m_format = R32_G32_B32_A32_FLOAT;
-  local_690.m_width = param_3;
-  local_690.m_height = uVar18;
+  local_690.m_width = width;
+  local_690.m_height = srcSamples;
   hkImage::hkImage(&local_568);
   hkImage::reset(&local_568,&local_690);
   local_7a0 = (ConversionPathNode *)0x0;
@@ -1032,36 +1025,37 @@ hkImageProcessing::scale
   local_770 = 0;
   local_76c = 0x80000000;
   hkImageFilterWeights::hkImageFilterWeights
-            ((hkImageFilterWeights *)&local_5d8,(hkImageFilter *)local_758.m_begin,uVar8,param_3);
+            ((hkImageFilterWeights *)&local_5d8,(hkImageFilter *)local_758.m_begin,uVar7,width);
   hkImageFilterWeights::hkImageFilterWeights
-            ((hkImageFilterWeights *)&local_628,(hkImageFilter *)local_758.m_begin,uVar18,param_4);
-  phVar10 = hkMemHeapAllocator();
-  if ((int)(local_794 & 0x3fffffff) < (int)uVar8) {
-    uVar17 = (local_794 & 0x3fffffff) * 2;
-    if (0x3ffffffe < uVar17) {
-      uVar17 = 0x3ffffffe;
+            ((hkImageFilterWeights *)&local_628,(hkImageFilter *)local_758.m_begin,srcSamples,height
+            );
+  phVar9 = hkMemHeapAllocator();
+  if ((int)(local_794 & 0x3fffffff) < (int)uVar7) {
+    uVar16 = (local_794 & 0x3fffffff) * 2;
+    if (0x3ffffffe < uVar16) {
+      uVar16 = 0x3ffffffe;
     }
-    uVar7 = uVar8;
-    if ((int)uVar8 < (int)uVar17) {
-      uVar7 = uVar17;
+    uVar6 = uVar7;
+    if ((int)uVar7 < (int)uVar16) {
+      uVar6 = uVar16;
     }
-    hkArrayUtil::_reserve(phVar10,&local_7a0,uVar7,0x10);
+    hkArrayUtil::_reserve(phVar9,&local_7a0,uVar6,0x10);
   }
-  uVar17 = uVar16;
-  local_798 = uVar8;
-  if (uVar18 != 0) {
+  uVar16 = uVar15;
+  local_798 = uVar7;
+  if (srcSamples != 0) {
     do {
-      local_77c = *(uint *)((longlong)&param_1->_padding_ + 4);
-      if (EVar1 == R32_G32_B32_A32_FLOAT) {
-        local_708.m_begin.m_ptr = hkImage::getPixelPointer<hkColorf>(param_1,0,0,0,0,uVar17,0);
-        uVar15 = 1;
+      local_77c = *(uint *)((longlong)&source->_padding_ + 4);
+      if (format == R32_G32_B32_A32_FLOAT) {
+        local_708.m_begin.m_ptr = hkImage::getPixelPointer<hkColorf>(source,0,0,0,0,uVar16,0);
+        uVar14 = 1;
         if (1 < local_77c) {
-          uVar15 = (ulonglong)local_77c;
+          uVar14 = (ulonglong)local_77c;
         }
-        pCVar20 = (ConversionPathNode *)
-                  (&((ConversionPathNode *)local_708.m_begin.m_ptr)->m_step + uVar15 * 2);
-        pCVar9 = local_708.m_begin.m_ptr;
-        local_708.m_end.m_ptr = pCVar20;
+        pCVar18 = (ConversionPathNode *)
+                  (&((ConversionPathNode *)local_708.m_begin.m_ptr)->m_step + uVar14 * 2);
+        pCVar8 = local_708.m_begin.m_ptr;
+        local_708.m_end.m_ptr = pCVar18;
       }
       else {
         local_758.m_end =
@@ -1070,118 +1064,118 @@ hkImageProcessing::scale
         local_728.m_end.m_ptr = &local_7a0->m_step + (longlong)(int)local_798 * 2;
         local_6b8 = local_7a0;
         local_758.m_begin = (ConversionPathNode *)local_288._0_8_;
-        uVar7 = 1;
+        uVar6 = 1;
         if (1 < local_77c) {
-          uVar7 = local_77c;
+          uVar6 = local_77c;
         }
         local_728.m_begin.m_ptr = local_7a0;
         pCStack_6c0 = local_758.m_end;
         pCStack_6b0 = local_728.m_end.m_ptr;
-        uVar7 = hkImageFormat::getRowPitch((Enum)param_1->_padding_,uVar7);
-        local_718.m_begin.m_ptr = hkImage::getPixelPointer<void>(param_1,0,0,0,0,uVar17,0);
+        uVar6 = hkImageFormat::getRowPitch((Enum)source->_padding_,uVar6);
+        local_718.m_begin.m_ptr = hkImage::getPixelPointer<void>(source,0,0,0,0,uVar16,0);
         local_718.m_end.m_ptr =
              (void *)((longlong)&((ConversionPathNode *)local_718.m_begin.m_ptr)->m_step +
-                     (ulonglong)uVar7);
+                     (ulonglong)uVar6);
         local_6a8 = local_718.m_begin.m_ptr;
         pCStack_6a0 = local_718.m_end.m_ptr;
-        hVar6 = hkImageConversion::convertRaw(&local_718,&local_728,uVar8,&local_758,local_740);
-        if (hVar6.m_code < 0) goto LAB_142e18e1b;
-        pCVar20 = (ConversionPathNode *)(&local_7a0->m_step + (longlong)(int)local_798 * 2);
+        hVar5 = hkImageConversion::convertRaw(&local_718,&local_728,uVar7,&local_758,local_740);
+        if (hVar5.m_code < 0) goto LAB_142e18e1b;
+        pCVar18 = (ConversionPathNode *)(&local_7a0->m_step + (longlong)(int)local_798 * 2);
         local_6d8 = local_7a0;
-        pCVar9 = local_7a0;
-        pCStack_6d0 = pCVar20;
+        pCVar8 = local_7a0;
+        pCStack_6d0 = pCVar18;
       }
-      local_758.m_begin = pCVar9;
-      local_758.m_end = pCVar20;
-      if (local_780 == uVar8) {
-        pvVar11 = hkImage::getPixelPointer<void>(&local_568,0,0,0,0,uVar17,0);
-        hkString::memCpy(pvVar11,local_758.m_begin,(int)pCVar20 - (int)pCVar9 & 0xfffffff0);
-        param_1 = local_698;
+      local_758.m_begin = pCVar8;
+      local_758.m_end = pCVar18;
+      if (local_780 == uVar7) {
+        pvVar10 = hkImage::getPixelPointer<void>(&local_568,0,0,0,0,uVar16,0);
+        hkString::memCpy(pvVar10,local_758.m_begin,(int)pCVar18 - (int)pCVar8 & 0xfffffff0);
+        source = local_698;
       }
       else {
-        phVar12 = hkImage::getRowView<hkColorf>
-                            (&local_568,(hkArrayView<hkColorf> *)&local_650,0,0,0,uVar17);
-        local_718.m_begin.m_ptr = phVar12->m_begin;
-        local_718.m_end.m_ptr = phVar12->m_end;
-        local_728.m_begin.m_ptr = pCVar9;
-        local_728.m_end.m_ptr = pCVar20;
+        phVar11 = hkImage::getRowView<hkColorf>
+                            (&local_568,(hkArrayView<hkColorf> *)&local_650,0,0,0,uVar16);
+        local_718.m_begin.m_ptr = phVar11->m_begin;
+        local_718.m_end.m_ptr = phVar11->m_end;
+        local_728.m_begin.m_ptr = pCVar8;
+        local_728.m_end.m_ptr = pCVar18;
         local_6f8 = local_718.m_begin.m_ptr;
         pCStack_6f0 = local_718.m_end.m_ptr;
         filterLine((hkArrayView<hkColorf_const_> *)&local_728,(hkArrayView<hkVector4f> *)&local_718,
-                   (hkImageFilterWeights *)&local_5d8,param_6,param_8);
+                   (hkImageFilterWeights *)&local_5d8,addressModeU,borderColor);
       }
-      uVar17 = uVar17 + 1;
-    } while (uVar17 < uVar18);
+      uVar16 = uVar16 + 1;
+    } while (uVar16 < srcSamples);
   }
   hkImageHeader::hkImageHeader(&local_670);
   this = local_6e8;
-  uVar8 = local_780;
+  uVar7 = local_780;
   local_670.m_width = local_780;
-  local_670.m_height = param_4;
-  local_670.m_format = EVar1;
+  local_670.m_height = height;
+  local_670.m_format = format;
   hkImage::reset(local_6e8,&local_670);
-  phVar10 = hkMemHeapAllocator();
-  if ((int)(local_794 & 0x3fffffff) < (int)uVar18) {
-    uVar17 = (local_794 & 0x3fffffff) * 2;
-    if (0x3ffffffe < uVar17) {
-      uVar17 = 0x3ffffffe;
+  phVar9 = hkMemHeapAllocator();
+  if ((int)(local_794 & 0x3fffffff) < (int)srcSamples) {
+    uVar16 = (local_794 & 0x3fffffff) * 2;
+    if (0x3ffffffe < uVar16) {
+      uVar16 = 0x3ffffffe;
     }
-    uVar7 = uVar18;
-    if ((int)uVar18 < (int)uVar17) {
-      uVar7 = uVar17;
+    uVar6 = srcSamples;
+    if ((int)srcSamples < (int)uVar16) {
+      uVar6 = uVar16;
     }
-    hkArrayUtil::_reserve(phVar10,&local_7a0,uVar7,0x10);
+    hkArrayUtil::_reserve(phVar9,&local_7a0,uVar6,0x10);
   }
-  local_798 = uVar18;
-  phVar10 = hkMemHeapAllocator();
-  if ((int)(local_784 & 0x3fffffff) < (int)param_4) {
-    uVar17 = (local_784 & 0x3fffffff) * 2;
-    if (0x3ffffffe < uVar17) {
-      uVar17 = 0x3ffffffe;
+  local_798 = srcSamples;
+  phVar9 = hkMemHeapAllocator();
+  if ((int)(local_784 & 0x3fffffff) < (int)height) {
+    uVar16 = (local_784 & 0x3fffffff) * 2;
+    if (0x3ffffffe < uVar16) {
+      uVar16 = 0x3ffffffe;
     }
-    uVar7 = param_4;
-    if ((int)param_4 < (int)uVar17) {
-      uVar7 = uVar17;
+    uVar6 = height;
+    if ((int)height < (int)uVar16) {
+      uVar6 = uVar16;
     }
-    hkArrayUtil::_reserve(phVar10,&local_790,uVar7,0x10);
+    hkArrayUtil::_reserve(phVar9,&local_790,uVar6,0x10);
   }
-  uVar4 = param_4 * uVar4;
-  local_788 = param_4;
-  phVar10 = hkMemHeapAllocator();
-  if ((int)(local_76c & 0x3fffffff) < (int)uVar4) {
-    uVar17 = (local_76c & 0x3fffffff) * 2;
-    if (0x3ffffffe < uVar17) {
-      uVar17 = 0x3ffffffe;
+  uVar3 = height * uVar3;
+  local_788 = height;
+  phVar9 = hkMemHeapAllocator();
+  if ((int)(local_76c & 0x3fffffff) < (int)uVar3) {
+    uVar16 = (local_76c & 0x3fffffff) * 2;
+    if (0x3ffffffe < uVar16) {
+      uVar16 = 0x3ffffffe;
     }
-    uVar7 = uVar4;
-    if ((int)uVar4 < (int)uVar17) {
-      uVar7 = uVar17;
+    uVar6 = uVar3;
+    if ((int)uVar3 < (int)uVar16) {
+      uVar6 = uVar16;
     }
-    hkArrayUtil::_reserve(phVar10,&local_778,uVar7,1);
+    hkArrayUtil::_reserve(phVar9,&local_778,uVar6,1);
   }
   local_7a4 = 0;
-  local_770 = uVar4;
-  if (uVar8 != 0) {
+  local_770 = uVar3;
+  if (uVar7 != 0) {
     do {
-      phVar13 = hkImage::getPixelPointer<hkColorf>(&local_568,0,0,0,local_7a4,0,0);
-      uVar8 = 1;
+      phVar12 = hkImage::getPixelPointer<hkColorf>(&local_568,0,0,0,local_7a4,0,0);
+      uVar7 = 1;
       if (1 < local_568._padding_._4_4_) {
-        uVar8 = local_568._padding_._4_4_;
+        uVar7 = local_568._padding_._4_4_;
       }
-      uVar8 = hkImageFormat::getRowPitch((Enum)local_568._padding_,uVar8);
-      if (uVar18 != 0) {
-        uVar4 = uVar16;
+      uVar7 = hkImageFormat::getRowPitch((Enum)local_568._padding_,uVar7);
+      if (srcSamples != 0) {
+        uVar3 = uVar15;
         do {
-          phVar2 = *(hkImageConversionStep **)phVar13;
-          uVar3 = *(undefined8 *)&phVar13->field_0x8;
-          phVar13 = (hkColorf *)((longlong)&phVar13->field_0x0 + (ulonglong)uVar8);
-          lVar14 = (longlong)(int)uVar4;
-          uVar4 = uVar4 + 1;
-          (&local_7a0->m_step)[lVar14 * 2] = phVar2;
-          (&local_7a0->m_step + lVar14 * 2)[1] = (hkImageConversionStep *)uVar3;
-        } while (uVar4 < uVar18);
+          phVar1 = *(hkImageConversionStep **)phVar12;
+          uVar2 = *(undefined8 *)&phVar12->field_0x8;
+          phVar12 = (hkColorf *)((longlong)&phVar12->field_0x0 + (ulonglong)uVar7);
+          lVar13 = (longlong)(int)uVar3;
+          uVar3 = uVar3 + 1;
+          (&local_7a0->m_step)[lVar13 * 2] = phVar1;
+          (&local_7a0->m_step + lVar13 * 2)[1] = (hkImageConversionStep *)uVar2;
+        } while (uVar3 < srcSamples);
       }
-      if (param_4 == uVar18) {
+      if (height == srcSamples) {
         hkString::memCpy(local_790,local_7a0,local_798 << 4);
       }
       else {
@@ -1194,10 +1188,10 @@ hkImageProcessing::scale
         pCStack_6f0 = local_718.m_end.m_ptr;
         pCStack_6d0 = local_728.m_end.m_ptr;
         filterLine((hkArrayView<hkColorf_const_> *)&local_728,(hkArrayView<hkVector4f> *)&local_718,
-                   (hkImageFilterWeights *)&local_628,param_7,param_8);
+                   (hkImageFilterWeights *)&local_628,addressModeV,borderColor);
       }
-      pCVar9 = local_790;
-      if (EVar1 != R32_G32_B32_A32_FLOAT) {
+      pCVar8 = local_790;
+      if (format != R32_G32_B32_A32_FLOAT) {
         local_718.m_end.m_ptr = (void *)(local_498._0_8_ + (longlong)(int)local_498._8_4_ * 0x20);
         local_6a8 = (ConversionPathNode *)local_498._0_8_;
         local_728.m_end.m_ptr = (void *)((longlong)&local_778->m_step + (longlong)(int)local_770);
@@ -1210,89 +1204,89 @@ hkImageProcessing::scale
         pCStack_6c0 = local_708.m_end.m_ptr;
         pCStack_6b0 = local_728.m_end.m_ptr;
         pCStack_6a0 = local_718.m_end.m_ptr;
-        hVar6 = hkImageConversion::convertRaw
-                          (&local_708,&local_728,param_4,
+        hVar5 = hkImageConversion::convertRaw
+                          (&local_708,&local_728,height,
                            (hkArrayView<hkImageConversion::ConversionPathNode> *)&local_718,
                            local_73c);
-        pCVar9 = local_778;
-        if (hVar6.m_code < 0) goto LAB_142e18e1b;
+        pCVar8 = local_778;
+        if (hVar5.m_code < 0) goto LAB_142e18e1b;
       }
-      pvVar11 = hkImage::getPixelPointer<void>(this,0,0,0,local_7a4,0,0);
-      uVar8 = 1;
+      pvVar10 = hkImage::getPixelPointer<void>(this,0,0,0,local_7a4,0,0);
+      uVar7 = 1;
       if (1 < *(uint *)((longlong)&this->_padding_ + 4)) {
-        uVar8 = *(uint *)((longlong)&this->_padding_ + 4);
+        uVar7 = *(uint *)((longlong)&this->_padding_ + 4);
       }
-      uVar4 = hkImageFormat::getRowPitch((Enum)this->_padding_,uVar8);
-      uVar8 = local_738;
-      if (param_4 != 0) {
-        uVar19 = (ulonglong)local_738;
-        uVar15 = (ulonglong)local_768;
+      uVar3 = hkImageFormat::getRowPitch((Enum)this->_padding_,uVar7);
+      uVar7 = local_738;
+      if (height != 0) {
+        uVar17 = (ulonglong)local_738;
+        uVar14 = (ulonglong)local_768;
         do {
-          hkString::memCpy(pvVar11,pCVar9,uVar8);
-          pCVar9 = (ConversionPathNode *)((longlong)&pCVar9->m_step + uVar19);
-          pvVar11 = (void *)((longlong)pvVar11 + (ulonglong)uVar4);
-          uVar15 = uVar15 - 1;
+          hkString::memCpy(pvVar10,pCVar8,uVar7);
+          pCVar8 = (ConversionPathNode *)((longlong)&pCVar8->m_step + uVar17);
+          pvVar10 = (void *)((longlong)pvVar10 + (ulonglong)uVar3);
+          uVar14 = uVar14 - 1;
           this = local_6e8;
-          param_4 = local_768;
-          uVar18 = local_734;
-        } while (uVar15 != 0);
+          height = local_768;
+          srcSamples = local_734;
+        } while (uVar14 != 0);
       }
       local_7a4 = local_7a4 + 1;
     } while (local_7a4 < local_780);
   }
 LAB_142e18cce:
-  phVar10 = hkMemHeapAllocator();
+  phVar9 = hkMemHeapAllocator();
   local_620 = 0;
   if (-1 < (int)local_61c) {
-    hkMemoryAllocator::bufFree2(phVar10,local_628,4,local_61c & 0x3fffffff);
+    hkMemoryAllocator::bufFree2(phVar9,local_628,4,local_61c & 0x3fffffff);
   }
   local_628 = (void *)0x0;
   local_61c = 0x80000000;
-  phVar10 = hkMemHeapAllocator();
+  phVar9 = hkMemHeapAllocator();
   local_5d0 = 0;
   if (-1 < (int)local_5cc) {
-    hkMemoryAllocator::bufFree2(phVar10,local_5d8,4,local_5cc & 0x3fffffff);
+    hkMemoryAllocator::bufFree2(phVar9,local_5d8,4,local_5cc & 0x3fffffff);
   }
   local_5d8 = (void *)0x0;
   local_5cc = 0x80000000;
-  phVar10 = hkMemHeapAllocator();
+  phVar9 = hkMemHeapAllocator();
   local_770 = 0;
   if (-1 < (int)local_76c) {
-    hkMemoryAllocator::bufFree2(phVar10,local_778,1,local_76c & 0x3fffffff);
+    hkMemoryAllocator::bufFree2(phVar9,local_778,1,local_76c & 0x3fffffff);
   }
   local_778 = (ConversionPathNode *)0x0;
   local_76c = 0x80000000;
-  phVar10 = hkMemHeapAllocator();
+  phVar9 = hkMemHeapAllocator();
   local_788 = 0;
   if (-1 < (int)local_784) {
-    hkMemoryAllocator::bufFree2(phVar10,local_790,0x10,local_784 & 0x3fffffff);
+    hkMemoryAllocator::bufFree2(phVar9,local_790,0x10,local_784 & 0x3fffffff);
   }
   local_790 = (ConversionPathNode *)0x0;
   local_784 = 0x80000000;
-  phVar10 = hkMemHeapAllocator();
+  phVar9 = hkMemHeapAllocator();
   local_798 = 0;
   if (-1 < (int)local_794) {
-    hkMemoryAllocator::bufFree2(phVar10,local_7a0,0x10,local_794 & 0x3fffffff);
+    hkMemoryAllocator::bufFree2(phVar9,local_7a0,0x10,local_794 & 0x3fffffff);
   }
   local_7a0 = (ConversionPathNode *)0x0;
   local_794 = 0x80000000;
   hkImage::~hkImage(&local_568);
 LAB_142e18e2a:
-  phVar10 = hkMemHeapAllocator();
+  phVar9 = hkMemHeapAllocator();
   local_498._8_4_ = 0;
   if (-1 < (int)local_498._12_4_) {
-    hkMemoryAllocator::bufFree2(phVar10,(void *)local_498._0_8_,0x20,local_498._12_4_ & 0x3fffffff);
+    hkMemoryAllocator::bufFree2(phVar9,(void *)local_498._0_8_,0x20,local_498._12_4_ & 0x3fffffff);
   }
   local_498._0_8_ = 0;
   local_498._12_4_ = 0x80000000;
-  phVar10 = hkMemHeapAllocator();
+  phVar9 = hkMemHeapAllocator();
   local_288._8_4_ = 0;
   if (-1 < (int)local_288._12_4_) {
-    hkMemoryAllocator::bufFree2(phVar10,(void *)local_288._0_8_,0x20,local_288._12_4_ & 0x3fffffff);
+    hkMemoryAllocator::bufFree2(phVar9,(void *)local_288._0_8_,0x20,local_288._12_4_ & 0x3fffffff);
   }
-  return (hkResult)uVar16;
+  return (hkResult)uVar15;
 LAB_142e18e1b:
-  uVar16 = 0x80040200;
+  uVar15 = 0x80040200;
   goto LAB_142e18cce;
 }
 
@@ -1321,16 +1315,16 @@ void __thiscall hkImage::validateDataTypeAccessor<hkVector4f>(hkImage *this)
 /* WARNING: Function: __chkstk replaced with injection: alloca_probe */
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl hkImageProcessing::flipVertical(hkImage *param_1)
+void __cdecl hkImageProcessing::flipVertical(hkImage *image)
 
 {
   uint uVar1;
   uint uVar2;
   uint uVar3;
   hkMemoryAllocator *phVar4;
-  void *pvVar5;
-  void *pvVar6;
-  uint uVar7;
+  void *src;
+  void *src_00;
+  uint mipLevel;
   undefined1 auStackY_1098 [32];
   uint local_1058;
   uint local_1054;
@@ -1345,20 +1339,20 @@ void __cdecl hkImageProcessing::flipVertical(hkImage *param_1)
   local_1040 = 0;
   local_103c = 0x80001000;
   local_1058 = 0;
-  if ((int)param_1->_padding_ != 0) {
+  if ((int)image->_padding_ != 0) {
     do {
       local_1054 = 0;
-      if (*(int *)((longlong)&param_1->_padding_ + 4) != 0) {
+      if (*(int *)((longlong)&image->_padding_ + 4) != 0) {
         do {
-          uVar7 = 0;
-          if ((int)param_1->_padding_ != 0) {
+          mipLevel = 0;
+          if ((int)image->_padding_ != 0) {
             do {
-              uVar1 = *(uint *)((longlong)&param_1->_padding_ + 4) >> ((byte)uVar7 & 0x1f);
+              uVar1 = *(uint *)((longlong)&image->_padding_ + 4) >> ((byte)mipLevel & 0x1f);
               uVar2 = 1;
               if (1 < uVar1) {
                 uVar2 = uVar1;
               }
-              uVar2 = hkImageFormat::getRowPitch((Enum)param_1->_padding_,uVar2);
+              uVar2 = hkImageFormat::getRowPitch((Enum)image->_padding_,uVar2);
               phVar4 = hkMemHeapAllocator();
               if ((int)(local_103c & 0x3fffffff) < (int)uVar2) {
                 uVar1 = (local_103c & 0x3fffffff) * 2;
@@ -1371,7 +1365,7 @@ void __cdecl hkImageProcessing::flipVertical(hkImage *param_1)
                 }
                 hkArrayUtil::_reserve(phVar4,&local_1048,uVar3,1);
               }
-              uVar3 = (uint)param_1->_padding_ >> ((byte)uVar7 & 0x1f);
+              uVar3 = (uint)image->_padding_ >> ((byte)mipLevel & 0x1f);
               uVar1 = 1;
               if (1 < uVar3) {
                 uVar1 = uVar3;
@@ -1380,24 +1374,24 @@ void __cdecl hkImageProcessing::flipVertical(hkImage *param_1)
               local_1040 = uVar2;
               if (uVar1 >> 1 != 0) {
                 do {
-                  pvVar5 = hkImage::getPixelPointer<void>
-                                     (param_1,uVar7,local_1054,local_1058,0,uVar3,0);
-                  pvVar6 = hkImage::getPixelPointer<void>
-                                     (param_1,uVar7,local_1054,local_1058,0,(uVar1 - uVar3) - 1,0);
-                  hkString::memCpy(local_1048,pvVar5,uVar2);
-                  hkString::memCpy(pvVar5,pvVar6,uVar2);
-                  hkString::memCpy(pvVar6,local_1048,uVar2);
+                  src = hkImage::getPixelPointer<void>
+                                  (image,mipLevel,local_1054,local_1058,0,uVar3,0);
+                  src_00 = hkImage::getPixelPointer<void>
+                                     (image,mipLevel,local_1054,local_1058,0,(uVar1 - uVar3) - 1,0);
+                  hkString::memCpy(local_1048,src,uVar2);
+                  hkString::memCpy(src,src_00,uVar2);
+                  hkString::memCpy(src_00,local_1048,uVar2);
                   uVar3 = uVar3 + 1;
                 } while (uVar3 < uVar1 >> 1);
               }
-              uVar7 = uVar7 + 1;
-            } while (uVar7 < (uint)param_1->_padding_);
+              mipLevel = mipLevel + 1;
+            } while (mipLevel < (uint)image->_padding_);
           }
           local_1054 = local_1054 + 1;
-        } while (local_1054 < *(uint *)((longlong)&param_1->_padding_ + 4));
+        } while (local_1054 < *(uint *)((longlong)&image->_padding_ + 4));
       }
       local_1058 = local_1058 + 1;
-    } while (local_1058 < (uint)param_1->_padding_);
+    } while (local_1058 < (uint)image->_padding_);
   }
   phVar4 = hkMemHeapAllocator();
   local_1040 = 0;
@@ -1414,7 +1408,7 @@ void __cdecl hkImageProcessing::flipVertical(hkImage *param_1)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __cdecl
-hkImageProcessing::generateMipMaps(hkImage *param_1,hkImage *param_2,MipMapOptions *param_3)
+hkImageProcessing::generateMipMaps(hkImage *source,hkImage *target,MipMapOptions *options)
 
 {
   uint uVar1;
@@ -1423,20 +1417,20 @@ hkImageProcessing::generateMipMaps(hkImage *param_1,hkImage *param_2,MipMapOptio
   uint uVar3;
   uint uVar4;
   uint uVar5;
-  void *pvVar6;
-  void *pvVar7;
+  void *src;
+  void *dst;
+  int iVar6;
+  uint uVar7;
   int iVar8;
   uint uVar9;
-  int iVar10;
-  uint uVar11;
-  uint uVar12;
-  char cVar13;
-  uint uVar14;
-  undefined1 auVar15 [16];
+  uint uVar10;
+  char cVar11;
+  uint face;
+  undefined1 auVar12 [16];
   undefined1 extraout_var [60];
-  undefined1 auVar16 [64];
+  undefined1 auVar13 [64];
   undefined1 in_ZMM7 [64];
-  undefined1 auVar17 [64];
+  undefined1 auVar14 [64];
   undefined1 auStackY_348 [32];
   undefined1 local_308 [16];
   undefined8 local_2f8;
@@ -1470,20 +1464,20 @@ hkImageProcessing::generateMipMaps(hkImage *param_1,hkImage *param_2,MipMapOptio
   undefined1 local_58 [16];
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_348;
-  local_2a0.m_format = (Enum)param_1->_padding_;
-  local_2a0._8_8_ = param_1->_padding_;
-  local_2a0._16_8_ = param_1->_padding_;
-  cVar13 = param_3->m_preserveCoverage;
-  local_22c = param_3->m_alphaThreshold;
-  auVar16 = ZEXT464((uint)local_22c);
-  local_238 = param_3->m_filter;
-  local_230 = param_3->m_renormalizeNormals;
-  local_228 = param_3->m_addressModeU;
-  local_2a0.m_numMipLevels = (uint)param_1->_padding_;
-  local_2a0.m_numFaces = (uint)((ulonglong)param_1->_padding_ >> 0x20);
-  local_218 = param_3->m_borderColor;
-  local_224 = param_3->m_addressModeV;
-  if (*(int *)((longlong)&param_1->_padding_ + 4) == 6) {
+  local_2a0.m_format = (Enum)source->_padding_;
+  local_2a0._8_8_ = source->_padding_;
+  local_2a0._16_8_ = source->_padding_;
+  cVar11 = options->m_preserveCoverage;
+  local_22c = options->m_alphaThreshold;
+  auVar13 = ZEXT464((uint)local_22c);
+  local_238 = options->m_filter;
+  local_230 = options->m_renormalizeNormals;
+  local_228 = options->m_addressModeU;
+  local_2a0.m_numMipLevels = (uint)source->_padding_;
+  local_2a0.m_numFaces = (uint)((ulonglong)source->_padding_ >> 0x20);
+  local_218 = options->m_borderColor;
+  local_224 = options->m_addressModeV;
+  if (*(int *)((longlong)&source->_padding_ + 4) == 6) {
     local_228 = CLAMP;
     local_224 = CLAMP;
   }
@@ -1492,32 +1486,32 @@ hkImageProcessing::generateMipMaps(hkImage *param_1,hkImage *param_2,MipMapOptio
     uVar2 = local_2a0.m_height;
   }
   uVar3 = (uint)((ulonglong)local_2a0._8_8_ >> 0x20);
-  uVar12 = 1;
+  uVar10 = 1;
   if (1 < uVar3) {
-    uVar12 = uVar3;
+    uVar10 = uVar3;
   }
-  local_2a8 = param_2;
-  local_280 = param_1;
-  local_22f = cVar13;
-  uVar2 = hkImage::computeNumberOfMipMaps(uVar12,uVar2,1);
+  local_2a8 = target;
+  local_280 = source;
+  local_22f = cVar11;
+  uVar2 = hkImage::computeNumberOfMipMaps(uVar10,uVar2,1);
   local_2e8 = uVar2;
   local_2a0.m_numMipLevels = uVar2;
-  hkImage::reset(param_2,&local_2a0);
-  uVar12 = 0;
-  if ((int)param_1->_padding_ != 0) {
+  hkImage::reset(target,&local_2a0);
+  uVar10 = 0;
+  if ((int)source->_padding_ != 0) {
     local_58 = in_ZMM7._0_16_;
     do {
-      uVar14 = 0;
+      face = 0;
       uVar3 = uVar2;
-      if (*(int *)((longlong)&param_1->_padding_ + 4) != 0) {
+      if (*(int *)((longlong)&source->_padding_ + 4) != 0) {
         do {
           uVar3 = 1;
-          if (1 < (uint)param_1->_padding_) {
-            uVar3 = (uint)param_1->_padding_;
+          if (1 < (uint)source->_padding_) {
+            uVar3 = (uint)source->_padding_;
           }
           uVar5 = 1;
-          if (1 < *(uint *)((longlong)&param_1->_padding_ + 4)) {
-            uVar5 = *(uint *)((longlong)&param_1->_padding_ + 4);
+          if (1 < *(uint *)((longlong)&source->_padding_ + 4)) {
+            uVar5 = *(uint *)((longlong)&source->_padding_ + 4);
           }
           local_2b8._0_4_ = local_2a0.m_height;
           local_2b8._4_4_ = local_2a0.m_depth;
@@ -1525,69 +1519,68 @@ hkImageProcessing::generateMipMaps(hkImage *param_1,hkImage *param_2,MipMapOptio
           local_2c8._12_4_ = local_2a0.m_width;
           local_2c8._8_4_ = 1;
           local_2c8._0_8_ = 0x100000001;
-          uVar3 = hkImageFormat::getDepthPitch((Enum)param_1->_padding_,uVar5,uVar3);
-          pvVar6 = hkImage::getSubImagePointer<void>(param_1,0,uVar14,uVar12);
-          pvVar7 = hkImage::getSubImagePointer<void>(local_2a8,0,uVar14,uVar12);
-          hkMemUtil::memCpy(pvVar7,pvVar6,(ulonglong)uVar3);
-          auVar15._0_12_ = ZEXT812(0);
-          auVar15._12_4_ = 0;
-          if (cVar13 != '\0') {
-            local_2d8.m_begin.m_ptr = hkImage::getSubImagePointer<hkColorf>(param_1,0,uVar14,uVar12)
-            ;
-            iVar10 = 1;
-            if (1 < (uint)param_1->_padding_) {
-              iVar10 = (int)param_1->_padding_;
-            }
+          uVar3 = hkImageFormat::getDepthPitch((Enum)source->_padding_,uVar5,uVar3);
+          src = hkImage::getSubImagePointer<void>(source,0,face,uVar10);
+          dst = hkImage::getSubImagePointer<void>(local_2a8,0,face,uVar10);
+          hkMemUtil::memCpy(dst,src,(ulonglong)uVar3);
+          auVar12._0_12_ = ZEXT812(0);
+          auVar12._12_4_ = 0;
+          if (cVar11 != '\0') {
+            local_2d8.m_begin.m_ptr = hkImage::getSubImagePointer<hkColorf>(source,0,face,uVar10);
             iVar8 = 1;
-            if (1 < *(uint *)((longlong)&param_1->_padding_ + 4)) {
-              iVar8 = *(int *)((longlong)&param_1->_padding_ + 4);
+            if (1 < (uint)source->_padding_) {
+              iVar8 = (int)source->_padding_;
+            }
+            iVar6 = 1;
+            if (1 < *(uint *)((longlong)&source->_padding_ + 4)) {
+              iVar6 = *(int *)((longlong)&source->_padding_ + 4);
             }
             local_2d8.m_end.m_ptr =
-                 local_2d8.m_begin.m_ptr + (ulonglong)(uint)(iVar8 * iVar10) * 0x10;
+                 local_2d8.m_begin.m_ptr + (ulonglong)(uint)(iVar6 * iVar8) * 0x10;
             local_278 = local_2d8.m_begin.m_ptr;
             phStack_270 = local_2d8.m_end.m_ptr;
-            auVar17._0_4_ =
-                 evaluateAverageCoverage((hkArrayView<hkColorf_const_> *)&local_2d8,auVar16._0_4_);
-            auVar17._4_60_ = extraout_var;
-            auVar15 = auVar17._0_16_;
+            auVar14._0_4_ =
+                 evaluateAverageCoverage((hkArrayView<hkColorf_const_> *)&local_2d8,auVar13._0_4_);
+            auVar14._4_60_ = extraout_var;
+            auVar12 = auVar14._0_16_;
           }
           this = local_2a8;
-          auVar17 = ZEXT1664(auVar15);
+          auVar14 = ZEXT1664(auVar12);
           uVar3 = 0;
           if (uVar2 != 1) {
             do {
               uVar4 = local_2c8._12_4_;
               local_2f0 = local_2b0;
               uVar5 = 1;
-              uVar9 = 0;
+              uVar7 = 0;
               if (1 < uVar4) {
-                uVar9 = uVar4;
+                uVar7 = uVar4;
               }
-              local_308._12_4_ = uVar9 >> 1;
-              if (uVar9 >> 1 == 0) {
+              local_308._12_4_ = uVar7 >> 1;
+              if (uVar7 >> 1 == 0) {
                 local_308._12_4_ = uVar5;
               }
               local_2f8._0_4_ = (uint)local_2b8;
-              uVar9 = (uint)local_2f8;
-              uVar11 = 0;
+              uVar7 = (uint)local_2f8;
+              uVar9 = 0;
               if (1 < (uint)local_2f8) {
-                uVar11 = (uint)local_2f8;
+                uVar9 = (uint)local_2f8;
               }
               local_308._0_12_ = local_2c8._0_12_;
-              uVar1 = uVar11 >> 1;
-              if (uVar11 >> 1 == 0) {
+              uVar1 = uVar9 >> 1;
+              if (uVar9 >> 1 == 0) {
                 uVar1 = uVar5;
               }
               local_2f8 = CONCAT44((uint)((ulonglong)local_2b8 >> 0x20),uVar1);
-              if (1 < uVar9) {
-                uVar5 = uVar9;
+              if (1 < uVar7) {
+                uVar5 = uVar7;
               }
-              uVar9 = 1;
+              uVar7 = 1;
               if (1 < uVar4) {
-                uVar9 = uVar4;
+                uVar7 = uVar4;
               }
-              uVar5 = hkImageFormat::getDepthPitch(local_2b0,uVar9,uVar5);
-              local_2d8.m_begin.m_ptr = hkImage::getSubImagePointer<void>(this,uVar3,uVar14,uVar12);
+              uVar5 = hkImageFormat::getDepthPitch(local_2b0,uVar7,uVar5);
+              local_2d8.m_begin.m_ptr = hkImage::getSubImagePointer<void>(this,uVar3,face,uVar10);
               local_2d8.m_end.m_ptr = local_2d8.m_begin.m_ptr + (ulonglong)uVar5;
               local_268 = local_2d8.m_begin.m_ptr;
               pvStack_260 = local_2d8.m_end.m_ptr;
@@ -1596,13 +1589,13 @@ hkImageProcessing::generateMipMaps(hkImage *param_1,hkImage *param_2,MipMapOptio
               if (1 < (uint)local_2f8) {
                 uVar5 = (uint)local_2f8;
               }
-              uVar9 = 1;
+              uVar7 = 1;
               if (1 < (uint)local_308._12_4_) {
-                uVar9 = local_308._12_4_;
+                uVar7 = local_308._12_4_;
               }
-              uVar5 = hkImageFormat::getDepthPitch(local_2f0,uVar9,uVar5);
+              uVar5 = hkImageFormat::getDepthPitch(local_2f0,uVar7,uVar5);
               uVar3 = uVar3 + 1;
-              local_2d8.m_begin.m_ptr = hkImage::getSubImagePointer<void>(this,uVar3,uVar14,uVar12);
+              local_2d8.m_begin.m_ptr = hkImage::getSubImagePointer<void>(this,uVar3,face,uVar10);
               local_2d8.m_end.m_ptr = &((hkColorf *)local_2d8.m_begin.m_ptr)->field_0x0 + uVar5;
               local_258 = local_2d8.m_begin.m_ptr;
               phStack_250 = local_2d8.m_end.m_ptr;
@@ -1611,27 +1604,27 @@ hkImageProcessing::generateMipMaps(hkImage *param_1,hkImage *param_2,MipMapOptio
               if (1 < (uint)local_2f8) {
                 uVar5 = (uint)local_2f8;
               }
-              uVar9 = 1;
+              uVar7 = 1;
               if (1 < (uint)local_308._12_4_) {
-                uVar9 = local_308._12_4_;
+                uVar7 = local_308._12_4_;
               }
-              scale(&local_138,&local_208,uVar9,uVar5,local_238,local_228,local_224,&local_218);
-              cVar13 = local_22f;
-              auVar16 = ZEXT464((uint)local_22c);
+              scale(&local_138,&local_208,uVar7,uVar5,local_238,local_228,local_224,&local_218);
+              cVar11 = local_22f;
+              auVar13 = ZEXT464((uint)local_22c);
               if (local_22f != '\0') {
                 local_2d8.m_begin.m_ptr = hkImage::getDataPointer<hkColorf>(&local_208);
                 uVar5 = 1;
                 if (1 < (uint)local_208._padding_) {
                   uVar5 = (uint)local_208._padding_;
                 }
-                uVar9 = 1;
+                uVar7 = 1;
                 if (1 < local_208._padding_._4_4_) {
-                  uVar9 = local_208._padding_._4_4_;
+                  uVar7 = local_208._padding_._4_4_;
                 }
-                local_2d8.m_end.m_ptr = local_2d8.m_begin.m_ptr + (ulonglong)(uVar5 * uVar9) * 0x10;
+                local_2d8.m_end.m_ptr = local_2d8.m_begin.m_ptr + (ulonglong)(uVar5 * uVar7) * 0x10;
                 local_248 = local_2d8.m_begin.m_ptr;
                 phStack_240 = local_2d8.m_end.m_ptr;
-                normalizeCoverage((hkArrayView<hkColorf> *)&local_2d8,auVar16._0_4_,auVar17._0_4_);
+                normalizeCoverage((hkArrayView<hkColorf> *)&local_2d8,auVar13._0_4_,auVar14._0_4_);
               }
               if (local_230 != '\0') {
                 renormalizeNormalMap(&local_208);
@@ -1641,16 +1634,16 @@ hkImageProcessing::generateMipMaps(hkImage *param_1,hkImage *param_2,MipMapOptio
               local_2b0 = local_2f0;
               hkImage::~hkImage(&local_208);
               hkImage::~hkImage(&local_138);
-              param_1 = local_280;
+              source = local_280;
             } while (uVar3 < uVar2 - 1);
           }
-          uVar14 = uVar14 + 1;
+          face = face + 1;
           uVar3 = local_2e8;
-        } while (uVar14 < *(uint *)((longlong)&param_1->_padding_ + 4));
+        } while (face < *(uint *)((longlong)&source->_padding_ + 4));
       }
       uVar2 = uVar3;
-      uVar12 = uVar12 + 1;
-    } while (uVar12 < (uint)param_1->_padding_);
+      uVar10 = uVar10 + 1;
+    } while (uVar10 < (uint)source->_padding_);
   }
   return;
 }
@@ -1660,7 +1653,7 @@ hkImageProcessing::generateMipMaps(hkImage *param_1,hkImage *param_2,MipMapOptio
 // global g_vectorfConstants 1486ecee0 HighGlobal __m128 (16)
 // global hkSse_floatThree 144575c60 HighGlobal uint[4] (16)
 
-void __cdecl hkImageProcessing::reconstructNormalZ(hkImage *param_1)
+void __cdecl hkImageProcessing::reconstructNormalZ(hkImage *image)
 
 {
   uint uVar1;
@@ -1678,9 +1671,9 @@ void __cdecl hkImageProcessing::reconstructNormalZ(hkImage *param_1)
   undefined1 auVar13 [16];
   undefined1 auVar14 [16];
   
-  phVar10 = hkImage::getDataPointer<hkVector4f>(param_1);
+  phVar10 = hkImage::getDataPointer<hkVector4f>(image);
   _Var9 = g_vectorfConstants[6];
-  uVar1 = *(uint *)&(param_1->m_data).field_0x8;
+  uVar1 = *(uint *)&(image->m_data).field_0x8;
   p_Var8 = &phVar10->m_quad;
   if (phVar10 < (hkVector4f *)(p_Var8->m128_i8 + uVar1)) {
     auVar14._0_12_ = ZEXT812(0);
@@ -1726,7 +1719,7 @@ void __cdecl hkImageProcessing::reconstructNormalZ(hkImage *param_1)
 // 142E18310  renormalizeNormalMap  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/imageutilities/processing/hkimageprocessing.cpp:570)
 // global hkSse_floatThree 144575c60 HighGlobal uint[4] (16)
 
-void __cdecl hkImageProcessing::renormalizeNormalMap(hkImage *param_1)
+void __cdecl hkImageProcessing::renormalizeNormalMap(hkImage *image)
 
 {
   uint uVar1;
@@ -1741,8 +1734,8 @@ void __cdecl hkImageProcessing::renormalizeNormalMap(hkImage *param_1)
   undefined1 auVar10 [16];
   undefined1 auVar11 [16];
   
-  phVar4 = hkImage::getPixelPointer<hkVector4f>(param_1,0,0,0,0,0,0);
-  uVar1 = *(uint *)&(param_1->m_data).field_0x8;
+  phVar4 = hkImage::getPixelPointer<hkVector4f>(image,0,0,0,0,0,0);
+  uVar1 = *(uint *)&(image->m_data).field_0x8;
   p_Var3 = &phVar4->m_quad;
   if (phVar4 < (hkVector4f *)(p_Var3->m128_i8 + uVar1)) {
     auVar11._0_12_ = ZEXT812(0);
@@ -1790,7 +1783,7 @@ void __cdecl hkImageProcessing::renormalizeNormalMap(hkImage *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl hkImageProcessing::adjustRoughness(hkImage *param_1,hkImage *param_2)
+void __cdecl hkImageProcessing::adjustRoughness(hkImage *roughnessMap,hkImage *normalMap)
 
 {
   float *pfVar1;
@@ -1853,26 +1846,26 @@ void __cdecl hkImageProcessing::adjustRoughness(hkImage *param_1,hkImage *param_
   fVar17 = hkColorf::gammaToLinear((float)(byte)hkColors::Black._2_1_ * fVar22);
   fStack_250 = fVar17;
   iVar11 = 1;
-  if (1 < *(uint *)((longlong)&param_2->_padding_ + 4)) {
-    iVar11 = *(int *)((longlong)&param_2->_padding_ + 4);
+  if (1 < *(uint *)((longlong)&normalMap->_padding_ + 4)) {
+    iVar11 = *(int *)((longlong)&normalMap->_padding_ + 4);
   }
   iVar5 = 1;
-  if (1 < *(uint *)((longlong)&param_1->_padding_ + 4)) {
-    iVar5 = *(int *)((longlong)&param_1->_padding_ + 4);
+  if (1 < *(uint *)((longlong)&roughnessMap->_padding_ + 4)) {
+    iVar5 = *(int *)((longlong)&roughnessMap->_padding_ + 4);
   }
   fStack_24c = (float)(byte)hkColors::Black._3_1_ * fVar22;
   local_288.m_borderColor = (hkColorf)vlddqu_avx((undefined1  [16])_local_258);
   if (iVar5 == iVar11) {
     iVar11 = 1;
-    if (1 < (uint)param_2->_padding_) {
-      iVar11 = (int)param_2->_padding_;
+    if (1 < (uint)normalMap->_padding_) {
+      iVar11 = (int)normalMap->_padding_;
     }
     iVar5 = 1;
-    if (1 < (uint)param_1->_padding_) {
-      iVar5 = (int)param_1->_padding_;
+    if (1 < (uint)roughnessMap->_padding_) {
+      iVar5 = (int)roughnessMap->_padding_;
     }
     if (iVar5 == iVar11) {
-      generateMipMaps(param_2,&local_248,&local_288);
+      generateMipMaps(normalMap,&local_248,&local_288);
       auVar24 = in_ZMM8._0_16_;
       goto LAB_142e15aec;
     }
@@ -1885,22 +1878,22 @@ void __cdecl hkImageProcessing::adjustRoughness(hkImage *param_1,hkImage *param_
   fVar17 = hkColorf::gammaToLinear((float)(byte)hkColors::Black._2_1_ * fVar22);
   fStack_250 = fVar17;
   uVar14 = 1;
-  if (1 < (uint)param_1->_padding_) {
-    uVar14 = (uint)param_1->_padding_;
+  if (1 < (uint)roughnessMap->_padding_) {
+    uVar14 = (uint)roughnessMap->_padding_;
   }
   uVar13 = 1;
-  if (1 < *(uint *)((longlong)&param_1->_padding_ + 4)) {
-    uVar13 = *(uint *)((longlong)&param_1->_padding_ + 4);
+  if (1 < *(uint *)((longlong)&roughnessMap->_padding_ + 4)) {
+    uVar13 = *(uint *)((longlong)&roughnessMap->_padding_ + 4);
   }
   fStack_24c = (float)(byte)hkColors::Black._3_1_ * fVar22;
   _local_258 = (hkColorf)vlddqu_avx((undefined1  [16])_local_258);
-  scale(param_2,&local_178,uVar13,uVar14,(hkImageFilter *)0x0,CLAMP,CLAMP,(hkColorf *)local_258);
+  scale(normalMap,&local_178,uVar13,uVar14,(hkImageFilter *)0x0,CLAMP,CLAMP,(hkColorf *)local_258);
   renormalizeNormalMap(&local_178);
   generateMipMaps(&local_178,&local_248,&local_288);
   hkImage::~hkImage(&local_178);
   auVar24 = in_ZMM8._0_16_;
 LAB_142e15aec:
-  uVar14 = (uint)param_1->_padding_;
+  uVar14 = (uint)roughnessMap->_padding_;
   uVar13 = 1;
   fVar17 = 2.0;
   fVar22 = 2.0;
@@ -1916,8 +1909,8 @@ LAB_142e15aec:
     local_58 = auVar24;
     do {
       bVar10 = (byte)uVar13;
-      uVar6 = (uint)param_1->_padding_ >> (bVar10 & 0x1f);
-      uVar15 = *(uint *)((longlong)&param_1->_padding_ + 4) >> (bVar10 & 0x1f);
+      uVar6 = (uint)roughnessMap->_padding_ >> (bVar10 & 0x1f);
+      uVar15 = *(uint *)((longlong)&roughnessMap->_padding_ + 4) >> (bVar10 & 0x1f);
       uVar4 = 1;
       if (1 < uVar6) {
         uVar4 = uVar6;
@@ -1926,8 +1919,8 @@ LAB_142e15aec:
       if (1 < uVar15) {
         uVar6 = uVar15;
       }
-      uVar6 = hkImageFormat::getDepthPitch((Enum)param_1->_padding_,uVar6,uVar4);
-      p_Var7 = &hkImage::getSubImagePointer<hkVector4f>(param_1,uVar13,0,0)->m_quad;
+      uVar6 = hkImageFormat::getDepthPitch((Enum)roughnessMap->_padding_,uVar6,uVar4);
+      p_Var7 = &hkImage::getSubImagePointer<hkVector4f>(roughnessMap,uVar13,0,0)->m_quad;
       uVar15 = (uint)local_248._padding_ >> (bVar10 & 0x1f);
       uVar16 = local_248._padding_._4_4_ >> (bVar10 & 0x1f);
       uVar4 = 1;
@@ -1988,7 +1981,7 @@ LAB_142e15aec:
 
 // 142E15EC0  convertCubemapLayout  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/imageutilities/processing/hkimageprocessing.cpp:651)
 
-void __cdecl convertCubemapLayout(hkImage *param_1,hkImage *param_2)
+void __cdecl convertCubemapLayout(hkImage *src,hkImage *dst)
 
 {
   undefined8 *puVar1;
@@ -1998,70 +1991,68 @@ void __cdecl convertCubemapLayout(hkImage *param_1,hkImage *param_2)
   float *pfVar5;
   float *pfVar6;
   longlong lVar7;
+  uint y;
   uint uVar8;
-  uint uVar9;
-  uint uVar10;
-  int iVar11;
-  uint *puVar12;
+  uint x;
+  int iVar9;
+  uint *puVar10;
   uint local_res8;
   
-  hkImage::reset(param_2,(hkImageHeader *)param_1);
-  puVar12 = faceMap;
-  uVar9 = 1;
-  if (1 < *(uint *)((longlong)&param_1->_padding_ + 4)) {
-    uVar9 = *(uint *)((longlong)&param_1->_padding_ + 4);
+  hkImage::reset(dst,(hkImageHeader *)src);
+  puVar10 = faceMap;
+  uVar8 = 1;
+  if (1 < *(uint *)((longlong)&src->_padding_ + 4)) {
+    uVar8 = *(uint *)((longlong)&src->_padding_ + 4);
   }
   local_res8 = 0;
   do {
     if (local_res8 - 2 < 2) {
-      uVar8 = 0;
-      if (uVar9 != 0) {
+      y = 0;
+      if (uVar8 != 0) {
         do {
-          uVar10 = 0;
+          x = 0;
           if (local_res8 == 2) {
             do {
-              phVar3 = hkImage::getPixelPointer<hkColorf>(param_1,0,2,0,uVar10,uVar8,0);
-              phVar4 = hkImage::getPixelPointer<hkColorf>
-                                 (param_2,0,*puVar12,0,(uVar9 - uVar8) - 1,uVar10,0);
+              phVar3 = hkImage::getPixelPointer<hkColorf>(src,0,2,0,x,y,0);
+              phVar4 = hkImage::getPixelPointer<hkColorf>(dst,0,*puVar10,0,(uVar8 - y) - 1,x,0);
               uVar2 = *(undefined8 *)&phVar3->field_0x8;
-              uVar10 = uVar10 + 1;
+              x = x + 1;
               *(undefined8 *)phVar4 = *(undefined8 *)phVar3;
               *(undefined8 *)&phVar4->field_0x8 = uVar2;
-            } while (uVar10 < uVar9);
+            } while (x < uVar8);
           }
           else {
             do {
-              phVar3 = hkImage::getPixelPointer<hkColorf>(param_1,0,local_res8,0,uVar10,uVar8,0);
-              phVar4 = hkImage::getPixelPointer<hkColorf>
-                                 (param_2,0,*puVar12,0,uVar8,(uVar9 - uVar10) - 1,0);
+              phVar3 = hkImage::getPixelPointer<hkColorf>(src,0,local_res8,0,x,y,0);
+              phVar4 = hkImage::getPixelPointer<hkColorf>(dst,0,*puVar10,0,y,(uVar8 - x) - 1,0);
               uVar2 = *(undefined8 *)&phVar3->field_0x8;
-              uVar10 = uVar10 + 1;
+              x = x + 1;
               *(undefined8 *)phVar4 = *(undefined8 *)phVar3;
               *(undefined8 *)&phVar4->field_0x8 = uVar2;
-            } while (uVar10 < uVar9);
+            } while (x < uVar8);
           }
-          uVar8 = uVar8 + 1;
-        } while (uVar8 < uVar9);
+          y = y + 1;
+        } while (y < uVar8);
       }
     }
     else {
-      pfVar5 = hkImage::getPixelPointer<float>(param_1,0,local_res8,0,0,0,0);
-      pfVar6 = hkImage::getPixelPointer<float>(param_2,0,*puVar12,0,0,0,0);
-      if (uVar9 * uVar9 != 0) {
+      pfVar5 = hkImage::getPixelPointer<float>(src,0,local_res8,0,0,0,0);
+      pfVar6 = hkImage::getPixelPointer<float>(dst,0,*puVar10,0,0,0,0);
+      if (uVar8 * uVar8 != 0) {
         lVar7 = (longlong)pfVar6 - (longlong)pfVar5;
-        iVar11 = uVar9 * uVar9;
+        iVar9 = uVar8 * uVar8;
         do {
           uVar2 = *(undefined8 *)(pfVar5 + 2);
           puVar1 = (undefined8 *)(lVar7 + (longlong)pfVar5);
           *puVar1 = *(undefined8 *)pfVar5;
           puVar1[1] = uVar2;
           pfVar5 = pfVar5 + 4;
-          iVar11 = iVar11 + -1;
-        } while (iVar11 != 0);
+          iVar9 = iVar9 + -1;
+        } while (iVar9 != 0);
       }
     }
     local_res8 = local_res8 + 1;
-    puVar12 = puVar12 + 1;
+    puVar10 = puVar10 + 1;
   } while (local_res8 < 6);
   return;
 }
@@ -2074,46 +2065,46 @@ void __cdecl convertCubemapLayout(hkImage *param_1,hkImage *param_2)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl convertSphericalToCubemap(hkImage *param_1,hkImage *param_2,uint param_3)
+void __cdecl convertSphericalToCubemap(hkImage *src,hkImage *dst,uint dstDim)
 
 {
   uint uVar1;
   uint uVar2;
-  uint uVar3;
-  undefined1 (*pauVar4) [16];
-  float *pfVar5;
-  __m128 *p_Var6;
-  uint uVar7;
-  uint uVar8;
-  uint uVar9;
+  uint y;
+  undefined1 (*pauVar3) [16];
+  float *pfVar4;
+  __m128 *header;
+  uint x;
+  uint y_00;
+  uint x_00;
+  undefined1 auVar5 [16];
+  undefined1 auVar6 [16];
+  undefined1 auVar7 [64];
+  undefined1 auVar8 [16];
+  undefined1 auVar9 [16];
+  uint x_01;
+  uint y_01;
   undefined1 auVar10 [16];
-  undefined1 auVar11 [16];
-  undefined1 auVar12 [64];
+  undefined1 auVar11 [64];
+  float fVar12;
+  float fVar14;
+  float fVar15;
+  float fVar16;
   undefined1 auVar13 [16];
-  undefined1 auVar14 [16];
-  uint uVar15;
-  uint uVar16;
   undefined1 auVar17 [16];
+  undefined1 in_ZMM6 [64];
   undefined1 auVar18 [64];
-  float fVar19;
-  float fVar21;
+  undefined1 auVar19 [64];
+  undefined1 auVar20 [64];
+  undefined1 auVar21 [64];
   float fVar22;
   float fVar23;
-  undefined1 auVar20 [16];
-  undefined1 auVar24 [16];
-  undefined1 in_ZMM6 [64];
-  undefined1 auVar25 [64];
-  undefined1 auVar26 [64];
-  undefined1 auVar27 [64];
-  undefined1 auVar28 [64];
+  float fVar24;
+  float fVar25;
+  float fVar26;
+  float fVar27;
+  float fVar28;
   float fVar29;
-  float fVar30;
-  float fVar31;
-  float fVar32;
-  float fVar33;
-  float fVar34;
-  float fVar35;
-  float fVar36;
   undefined1 auStackY_2b8 [32];
   uint local_270;
   float fStack_244;
@@ -2133,209 +2124,204 @@ void __cdecl convertSphericalToCubemap(hkImage *param_1,hkImage *param_2,uint pa
   
   local_48 = in_ZMM6._0_16_;
   local_e8 = __security_cookie ^ (ulonglong)auStackY_2b8;
-  local_218 = (undefined4)param_1->_padding_;
+  local_218 = (undefined4)src->_padding_;
   uVar1 = 1;
-  if (1 < (uint)param_1->_padding_) {
-    uVar1 = (uint)param_1->_padding_;
+  if (1 < (uint)src->_padding_) {
+    uVar1 = (uint)src->_padding_;
   }
   uVar2 = 1;
-  if (1 < *(uint *)((longlong)&param_1->_padding_ + 4)) {
-    uVar2 = *(uint *)((longlong)&param_1->_padding_ + 4);
+  if (1 < *(uint *)((longlong)&src->_padding_ + 4)) {
+    uVar2 = *(uint *)((longlong)&src->_padding_ + 4);
   }
-  local_230.m128_i32[2] = (int)param_1->_padding_;
-  local_230.m128_u32[3] = param_3;
-  _local_220 = CONCAT44((int)((ulonglong)param_1->_padding_ >> 0x20),param_3);
-  local_230.m128_i32[0] = (int)param_1->_padding_;
+  local_230.m128_i32[2] = (int)src->_padding_;
+  local_230.m128_u32[3] = dstDim;
+  _local_220 = CONCAT44((int)((ulonglong)src->_padding_ >> 0x20),dstDim);
+  local_230.m128_i32[0] = (int)src->_padding_;
   local_230.m128_f32[1] = (float)6;
   hkImage::hkImage(&local_1b8);
-  p_Var6 = &local_230;
-  hkImage::reset(&local_1b8,(hkImageHeader *)p_Var6);
-  fVar33 = 0.5;
-  auVar10._0_4_ = (float)(int)param_3;
-  auVar10._4_8_ = SUB128(ZEXT812(0),4);
-  auVar10._12_4_ = 0;
-  local_1c8 = vshufps_avx(auVar10,auVar10,0);
+  header = &local_230;
+  hkImage::reset(&local_1b8,(hkImageHeader *)header);
+  fVar26 = 0.5;
+  auVar5._0_4_ = (float)(int)dstDim;
+  auVar5._4_8_ = SUB128(ZEXT812(0),4);
+  auVar5._12_4_ = 0;
+  local_1c8 = vshufps_avx(auVar5,auVar5,0);
   local_270 = 0;
   do {
     if (local_270 == 0) {
-      fVar31 = -1.0;
-      fVar34 = 1.0;
+      fVar24 = -1.0;
+      fVar27 = 1.0;
 LAB_142e16300:
-      fVar29 = 0.0;
-      fVar35 = 0.0;
+      fVar22 = 0.0;
+      fVar28 = 0.0;
       fStack_244 = 1.0;
       fStack_240 = 0.0;
 LAB_142e16308:
-      fVar36 = 0.0;
+      fVar29 = 0.0;
     }
     else {
       if (local_270 == 1) {
-        fVar31 = 1.0;
-        fVar34 = -1.0;
+        fVar24 = 1.0;
+        fVar27 = -1.0;
         goto LAB_142e16300;
       }
       if (local_270 == 2) {
-        fVar29 = 1.0;
-        fVar31 = 0.0;
+        fVar22 = 1.0;
+        fVar24 = 0.0;
         fStack_244 = 0.0;
         fStack_240 = -1.0;
-        fVar34 = 0.0;
-        fVar35 = 1.0;
+        fVar27 = 0.0;
+        fVar28 = 1.0;
         goto LAB_142e16308;
       }
       if (local_270 == 3) {
-        fVar29 = 1.0;
-        fVar31 = 0.0;
+        fVar22 = 1.0;
+        fVar24 = 0.0;
         fStack_244 = 0.0;
         fStack_240 = 1.0;
-        fVar34 = 0.0;
-        fVar35 = -1.0;
+        fVar27 = 0.0;
+        fVar28 = -1.0;
         goto LAB_142e16308;
       }
       fStack_244 = 1.0;
       fStack_240 = 0.0;
       if (local_270 == 4) {
+        fVar22 = 1.0;
+        fVar24 = 0.0;
+        fVar27 = 0.0;
+        fVar28 = 0.0;
         fVar29 = 1.0;
-        fVar31 = 0.0;
-        fVar34 = 0.0;
-        fVar35 = 0.0;
-        fVar36 = 1.0;
       }
       else {
+        fVar22 = -1.0;
+        fVar24 = 0.0;
+        fVar27 = 0.0;
+        fVar28 = 0.0;
         fVar29 = -1.0;
-        fVar31 = 0.0;
-        fVar34 = 0.0;
-        fVar35 = 0.0;
-        fVar36 = -1.0;
       }
     }
-    fVar32 = 0.0;
-    fVar30 = 0.0;
-    uVar8 = 0;
-    fVar19 = local_1c8._0_4_ * g_vectorfConstants[0x15].m128_f32[0];
-    fVar21 = local_1c8._4_4_ * g_vectorfConstants[0x15].m128_f32[1];
-    fVar22 = local_1c8._8_4_ * g_vectorfConstants[0x15].m128_f32[2];
-    fVar23 = local_1c8._12_4_ * g_vectorfConstants[0x15].m128_f32[3];
-    auVar13._0_4_ = fVar34 * fVar19;
-    auVar13._4_4_ = fVar35 * fVar21;
-    auVar13._8_4_ = fVar36 * fVar22;
-    auVar13._12_4_ = fVar23 * 0.0;
-    auVar11._0_4_ = fVar29 * fVar19;
-    auVar11._4_4_ = fVar21 * 0.0;
-    auVar11._8_4_ = fVar31 * fVar22;
-    auVar11._12_4_ = fVar23 * 0.0;
-    auVar10 = vsubps_avx(auVar13,auVar11);
-    auVar14._0_4_ = fVar19 * 0.0;
-    auVar14._4_4_ = fStack_244 * fVar21;
-    auVar14._8_4_ = fStack_240 * fVar22;
-    auVar14._12_4_ = fVar23 * 0.0;
-    local_208 = vsubps_avx(auVar10,auVar14);
-    auVar18 = ZEXT1664(local_208);
-    if (param_3 != 0) {
-      auVar28 = ZEXT464(uVar2 - 1);
-      auVar25 = ZEXT464(0);
+    fVar25 = 0.0;
+    fVar23 = 0.0;
+    y_00 = 0;
+    fVar12 = local_1c8._0_4_ * g_vectorfConstants[0x15].m128_f32[0];
+    fVar14 = local_1c8._4_4_ * g_vectorfConstants[0x15].m128_f32[1];
+    fVar15 = local_1c8._8_4_ * g_vectorfConstants[0x15].m128_f32[2];
+    fVar16 = local_1c8._12_4_ * g_vectorfConstants[0x15].m128_f32[3];
+    auVar8._0_4_ = fVar27 * fVar12;
+    auVar8._4_4_ = fVar28 * fVar14;
+    auVar8._8_4_ = fVar29 * fVar15;
+    auVar8._12_4_ = fVar16 * 0.0;
+    auVar6._0_4_ = fVar22 * fVar12;
+    auVar6._4_4_ = fVar14 * 0.0;
+    auVar6._8_4_ = fVar24 * fVar15;
+    auVar6._12_4_ = fVar16 * 0.0;
+    auVar5 = vsubps_avx(auVar8,auVar6);
+    auVar9._0_4_ = fVar12 * 0.0;
+    auVar9._4_4_ = fStack_244 * fVar14;
+    auVar9._8_4_ = fStack_240 * fVar15;
+    auVar9._12_4_ = fVar16 * 0.0;
+    local_208 = vsubps_avx(auVar5,auVar9);
+    auVar11 = ZEXT1664(local_208);
+    if (dstDim != 0) {
+      auVar21 = ZEXT464(uVar2 - 1);
+      auVar18 = ZEXT464(0);
       local_1e8 = ZEXT416(uVar2 - 1);
       local_1f8 = ZEXT416(0);
       do {
-        uVar9 = 0;
-        auVar10 = vshufps_avx(ZEXT416((uint)((float)uVar8 + fVar33)),
-                              ZEXT416((uint)((float)uVar8 + fVar33)),0);
-        fVar34 = auVar10._0_4_ * 0.0;
-        fVar35 = auVar10._4_4_ * fStack_244;
-        fVar36 = auVar10._8_4_ * fStack_240;
-        fVar19 = auVar10._12_4_ * 0.0;
+        x_00 = 0;
+        auVar5 = vshufps_avx(ZEXT416((uint)((float)y_00 + fVar26)),
+                             ZEXT416((uint)((float)y_00 + fVar26)),0);
+        fVar27 = auVar5._0_4_ * 0.0;
+        fVar28 = auVar5._4_4_ * fStack_244;
+        fVar29 = auVar5._8_4_ * fStack_240;
+        fVar12 = auVar5._12_4_ * 0.0;
         do {
-          auVar10 = vshufps_avx(ZEXT416((uint)((float)uVar9 + fVar33)),
-                                ZEXT416((uint)((float)uVar9 + fVar33)),0);
-          auVar20._0_4_ = auVar10._0_4_ * fVar29 + auVar18._0_4_ + fVar34;
-          auVar20._4_4_ = auVar10._4_4_ * fVar30 + auVar18._4_4_ + fVar35;
-          auVar20._8_4_ = auVar10._8_4_ * fVar31 + auVar18._8_4_ + fVar36;
-          auVar20._12_4_ = auVar10._12_4_ * fVar32 + auVar18._12_4_ + fVar19;
-          auVar10 = vdpps_avx(auVar20,auVar20,0x7f);
-          auVar10 = vsqrtps_avx(auVar10);
-          auVar10 = vdivps_avx((undefined1  [16])g_vectorfConstants[6],auVar10);
-          auVar24._0_4_ = auVar10._0_4_ * auVar20._0_4_;
-          auVar24._4_4_ = auVar10._4_4_ * auVar20._4_4_;
-          auVar24._8_4_ = auVar10._8_4_ * auVar20._8_4_;
-          auVar24._12_4_ = auVar10._12_4_ * auVar20._12_4_;
-          auVar10 = vshufps_avx(auVar24,auVar24,0xaa);
-          auVar11 = vshufps_avx(auVar24,auVar24,0x55);
-          auVar18 = ZEXT1664(auVar11);
-          fVar22 = (float)uVar2;
-          fVar23 = (float)uVar1;
-          fVar21 = hkMath::atan2(auVar10._0_4_,auVar24._0_4_);
-          if (fVar21 <= -1.5707964) {
-            fVar21 = fVar21 + 6.2831855;
+          auVar5 = vshufps_avx(ZEXT416((uint)((float)x_00 + fVar26)),
+                               ZEXT416((uint)((float)x_00 + fVar26)),0);
+          auVar13._0_4_ = auVar5._0_4_ * fVar22 + auVar11._0_4_ + fVar27;
+          auVar13._4_4_ = auVar5._4_4_ * fVar23 + auVar11._4_4_ + fVar28;
+          auVar13._8_4_ = auVar5._8_4_ * fVar24 + auVar11._8_4_ + fVar29;
+          auVar13._12_4_ = auVar5._12_4_ * fVar25 + auVar11._12_4_ + fVar12;
+          auVar5 = vdpps_avx(auVar13,auVar13,0x7f);
+          auVar5 = vsqrtps_avx(auVar5);
+          auVar5 = vdivps_avx((undefined1  [16])g_vectorfConstants[6],auVar5);
+          auVar17._0_4_ = auVar5._0_4_ * auVar13._0_4_;
+          auVar17._4_4_ = auVar5._4_4_ * auVar13._4_4_;
+          auVar17._8_4_ = auVar5._8_4_ * auVar13._8_4_;
+          auVar17._12_4_ = auVar5._12_4_ * auVar13._12_4_;
+          auVar5 = vshufps_avx(auVar17,auVar17,0xaa);
+          auVar6 = vshufps_avx(auVar17,auVar17,0x55);
+          auVar11 = ZEXT1664(auVar6);
+          fVar15 = (float)uVar2;
+          fVar16 = (float)uVar1;
+          fVar14 = hkMath::atan2(auVar5._0_4_,auVar17._0_4_);
+          if (fVar14 <= -1.5707964) {
+            fVar14 = fVar14 + 6.2831855;
           }
-          auVar12 = ZEXT1264(ZEXT412(0));
-          local_1d8 = (__m128)ZEXT416(auVar18._0_4_);
-          hkMath::quadAsin(&local_1d8,p_Var6);
-          auVar10 = vsubps_avx((undefined1  [16])hkMath::hkSse_piOver2,auVar12._0_16_);
-          fVar23 = (1.0 - auVar10._0_4_ * 0.31830987) * fVar23 - fVar33;
-          fVar21 = (4.712389 - fVar21) * 0.15915494 * fVar22 - fVar33;
-          auVar10 = vroundps_avx(ZEXT416((uint)fVar21),1);
-          auVar10 = vpmaxsd_avx(ZEXT416((uint)(int)auVar10._0_4_),auVar25._0_16_);
-          auVar10 = vpminsd_avx(auVar10,auVar28._0_16_);
-          uVar15 = auVar10._0_4_;
-          auVar10 = vroundps_avx(ZEXT416((uint)fVar23),1);
-          uVar7 = uVar2 - 1;
-          if ((int)(uVar15 + 1) < (int)(uVar2 - 1)) {
-            uVar7 = uVar15 + 1;
+          auVar7 = ZEXT1264(ZEXT412(0));
+          local_1d8 = (__m128)ZEXT416(auVar11._0_4_);
+          hkMath::quadAsin(&local_1d8,header);
+          auVar5 = vsubps_avx((undefined1  [16])hkMath::hkSse_piOver2,auVar7._0_16_);
+          fVar16 = (1.0 - auVar5._0_4_ * 0.31830987) * fVar16 - fVar26;
+          fVar14 = (4.712389 - fVar14) * 0.15915494 * fVar15 - fVar26;
+          auVar5 = vroundps_avx(ZEXT416((uint)fVar14),1);
+          auVar5 = vpmaxsd_avx(ZEXT416((uint)(int)auVar5._0_4_),auVar18._0_16_);
+          auVar5 = vpminsd_avx(auVar5,auVar21._0_16_);
+          x_01 = auVar5._0_4_;
+          auVar5 = vroundps_avx(ZEXT416((uint)fVar16),1);
+          x = uVar2 - 1;
+          if ((int)(x_01 + 1) < (int)(uVar2 - 1)) {
+            x = x_01 + 1;
           }
-          auVar10 = vpmaxsd_avx(ZEXT416((uint)(int)auVar10._0_4_),auVar25._0_16_);
-          auVar10 = vpminsd_avx(auVar10,ZEXT416(uVar1 - 1));
-          uVar16 = auVar10._0_4_;
-          uVar3 = uVar1 - 1;
-          if ((int)(uVar16 + 1) < (int)(uVar1 - 1)) {
-            uVar3 = uVar16 + 1;
+          auVar5 = vpmaxsd_avx(ZEXT416((uint)(int)auVar5._0_4_),auVar18._0_16_);
+          auVar5 = vpminsd_avx(auVar5,ZEXT416(uVar1 - 1));
+          y_01 = auVar5._0_4_;
+          y = uVar1 - 1;
+          if ((int)(y_01 + 1) < (int)(uVar1 - 1)) {
+            y = y_01 + 1;
           }
-          pauVar4 = (undefined1 (*) [16])
-                    hkImage::getPixelPointer<float>(param_1,0,0,0,uVar15,uVar16,0);
-          auVar28 = ZEXT1664(*pauVar4);
-          pauVar4 = (undefined1 (*) [16])
-                    hkImage::getPixelPointer<float>(param_1,0,0,0,uVar7,uVar16,0);
-          auVar18 = ZEXT1664(*pauVar4);
-          pauVar4 = (undefined1 (*) [16])
-                    hkImage::getPixelPointer<float>(param_1,0,0,0,uVar15,uVar3,0);
-          auVar27 = ZEXT1664(*pauVar4);
-          pauVar4 = (undefined1 (*) [16])
-                    hkImage::getPixelPointer<float>(param_1,0,0,0,uVar7,uVar3,0);
-          auVar25 = ZEXT1664(*pauVar4);
-          auVar10 = vshufps_avx(ZEXT416((uint)(fVar21 - (float)(int)uVar15)),
-                                ZEXT416((uint)(fVar21 - (float)(int)uVar15)),0);
-          auVar26 = ZEXT1664(auVar10);
-          auVar11 = vsubps_avx(auVar18._0_16_,auVar28._0_16_);
-          auVar12 = ZEXT464((uint)(fVar23 - (float)(int)uVar16));
-          p_Var6 = (__m128 *)0x0;
-          auVar18 = ZEXT1664(CONCAT412(auVar11._12_4_ * auVar10._12_4_ + auVar28._12_4_,
-                                       CONCAT48(auVar11._8_4_ * auVar10._8_4_ + auVar28._8_4_,
-                                                CONCAT44(auVar11._4_4_ * auVar10._4_4_ +
-                                                         auVar28._4_4_,
-                                                         auVar11._0_4_ * auVar10._0_4_ +
-                                                         auVar28._0_4_))));
-          pfVar5 = hkImage::getPixelPointer<float>(&local_1b8,0,local_270,0,uVar9,uVar8,0);
-          auVar28 = ZEXT1664(local_1e8);
-          uVar9 = uVar9 + 1;
-          auVar10 = vsubps_avx(auVar25._0_16_,auVar27._0_16_);
-          auVar25 = ZEXT1664(local_1f8);
-          auVar17._0_4_ = auVar10._0_4_ * auVar26._0_4_ + auVar27._0_4_;
-          auVar17._4_4_ = auVar10._4_4_ * auVar26._4_4_ + auVar27._4_4_;
-          auVar17._8_4_ = auVar10._8_4_ * auVar26._8_4_ + auVar27._8_4_;
-          auVar17._12_4_ = auVar10._12_4_ * auVar26._12_4_ + auVar27._12_4_;
-          auVar11 = vsubps_avx(auVar17,auVar18._0_16_);
-          auVar10 = vshufps_avx(auVar12._0_16_,auVar12._0_16_,0);
-          *pfVar5 = auVar11._0_4_ * auVar10._0_4_ + auVar18._0_4_;
-          pfVar5[1] = auVar11._4_4_ * auVar10._4_4_ + auVar18._4_4_;
-          pfVar5[2] = auVar11._8_4_ * auVar10._8_4_ + auVar18._8_4_;
-          pfVar5[3] = auVar11._12_4_ * auVar10._12_4_ + auVar18._12_4_;
-          auVar18 = ZEXT1664(local_208);
-        } while (uVar9 < param_3);
-        uVar8 = uVar8 + 1;
-      } while (uVar8 < param_3);
+          pauVar3 = (undefined1 (*) [16])hkImage::getPixelPointer<float>(src,0,0,0,x_01,y_01,0);
+          auVar21 = ZEXT1664(*pauVar3);
+          pauVar3 = (undefined1 (*) [16])hkImage::getPixelPointer<float>(src,0,0,0,x,y_01,0);
+          auVar11 = ZEXT1664(*pauVar3);
+          pauVar3 = (undefined1 (*) [16])hkImage::getPixelPointer<float>(src,0,0,0,x_01,y,0);
+          auVar20 = ZEXT1664(*pauVar3);
+          pauVar3 = (undefined1 (*) [16])hkImage::getPixelPointer<float>(src,0,0,0,x,y,0);
+          auVar18 = ZEXT1664(*pauVar3);
+          auVar5 = vshufps_avx(ZEXT416((uint)(fVar14 - (float)(int)x_01)),
+                               ZEXT416((uint)(fVar14 - (float)(int)x_01)),0);
+          auVar19 = ZEXT1664(auVar5);
+          auVar6 = vsubps_avx(auVar11._0_16_,auVar21._0_16_);
+          auVar7 = ZEXT464((uint)(fVar16 - (float)(int)y_01));
+          header = (__m128 *)0x0;
+          auVar11 = ZEXT1664(CONCAT412(auVar6._12_4_ * auVar5._12_4_ + auVar21._12_4_,
+                                       CONCAT48(auVar6._8_4_ * auVar5._8_4_ + auVar21._8_4_,
+                                                CONCAT44(auVar6._4_4_ * auVar5._4_4_ + auVar21._4_4_
+                                                         ,auVar6._0_4_ * auVar5._0_4_ +
+                                                          auVar21._0_4_))));
+          pfVar4 = hkImage::getPixelPointer<float>(&local_1b8,0,local_270,0,x_00,y_00,0);
+          auVar21 = ZEXT1664(local_1e8);
+          x_00 = x_00 + 1;
+          auVar5 = vsubps_avx(auVar18._0_16_,auVar20._0_16_);
+          auVar18 = ZEXT1664(local_1f8);
+          auVar10._0_4_ = auVar5._0_4_ * auVar19._0_4_ + auVar20._0_4_;
+          auVar10._4_4_ = auVar5._4_4_ * auVar19._4_4_ + auVar20._4_4_;
+          auVar10._8_4_ = auVar5._8_4_ * auVar19._8_4_ + auVar20._8_4_;
+          auVar10._12_4_ = auVar5._12_4_ * auVar19._12_4_ + auVar20._12_4_;
+          auVar6 = vsubps_avx(auVar10,auVar11._0_16_);
+          auVar5 = vshufps_avx(auVar7._0_16_,auVar7._0_16_,0);
+          *pfVar4 = auVar6._0_4_ * auVar5._0_4_ + auVar11._0_4_;
+          pfVar4[1] = auVar6._4_4_ * auVar5._4_4_ + auVar11._4_4_;
+          pfVar4[2] = auVar6._8_4_ * auVar5._8_4_ + auVar11._8_4_;
+          pfVar4[3] = auVar6._12_4_ * auVar5._12_4_ + auVar11._12_4_;
+          auVar11 = ZEXT1664(local_208);
+        } while (x_00 < dstDim);
+        y_00 = y_00 + 1;
+      } while (y_00 < dstDim);
     }
     local_270 = local_270 + 1;
     if (5 < local_270) {
-      convertCubemapLayout(&local_1b8,param_2);
+      convertCubemapLayout(&local_1b8,dst);
       hkImage::~hkImage(&local_1b8);
       return;
     }
@@ -2348,20 +2334,20 @@ LAB_142e16308:
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl hkImageProcessing::convertToCubemap(hkImage *param_1,hkImage *param_2)
+void __cdecl hkImageProcessing::convertToCubemap(hkImage *src,hkImage *dst)
 
 {
   float *pfVar1;
-  int iVar2;
-  int *piVar3;
+  int srcTileX;
+  int *piVar2;
+  int srcTileX_00;
+  int iVar3;
   int iVar4;
-  int iVar5;
-  int iVar6;
-  uint uVar7;
-  int iVar8;
-  uint uVar9;
-  undefined8 uVar10;
-  undefined8 uVar11;
+  uint uVar5;
+  int srcTileY;
+  uint face;
+  undefined8 uVar6;
+  undefined8 uVar7;
   undefined1 auStackY_198 [32];
   uint local_158;
   int local_154;
@@ -2382,121 +2368,120 @@ void __cdecl hkImageProcessing::convertToCubemap(hkImage *param_1,hkImage *param
   local_58 = __security_cookie ^ (ulonglong)auStackY_198;
   local_138._0_8_ = local_118;
   local_158 = 1;
-  if (1 < *(uint *)((longlong)&param_1->_padding_ + 4)) {
-    local_158 = *(uint *)((longlong)&param_1->_padding_ + 4);
+  if (1 < *(uint *)((longlong)&src->_padding_ + 4)) {
+    local_158 = *(uint *)((longlong)&src->_padding_ + 4);
   }
   unique0x00009c00 = &local_158;
-  uVar7 = 1;
-  if (1 < (uint)param_1->_padding_) {
-    uVar7 = (uint)param_1->_padding_;
+  uVar5 = 1;
+  if (1 < (uint)src->_padding_) {
+    uVar5 = (uint)src->_padding_;
   }
-  if ((((local_158 & 3) == 0) && (uVar7 == (uVar7 / 3) * 3)) && (local_158 >> 2 == uVar7 / 3)) {
-    iVar2 = 1;
-    iVar6 = 1;
+  if ((((local_158 & 3) == 0) && (uVar5 == (uVar5 / 3) * 3)) && (local_158 >> 2 == uVar5 / 3)) {
+    srcTileX = 1;
+    iVar4 = 1;
     local_13c = 1;
     local_140 = 2;
-    iVar5 = 1;
+    iVar3 = 1;
     local_144 = 1;
-    iVar4 = 3;
+    srcTileX_00 = 3;
     local_148 = 0;
     local_14c = 2;
     local_150 = 1;
-    iVar8 = iVar5;
+    srcTileY = iVar3;
     local_158 = local_158 >> 2;
   }
   else {
-    if (((local_158 % 3 == 0) && ((uVar7 & 3) == 0)) && (local_158 / 3 == uVar7 >> 2)) {
-      iVar2 = 1;
-      iVar6 = 1;
-      local_13c = 1;
+    if (((local_158 % 3 == 0) && ((uVar5 & 3) == 0)) && (local_158 / 3 == uVar5 >> 2)) {
+      srcTileX = 1;
       iVar4 = 1;
+      local_13c = 1;
+      srcTileX_00 = 1;
       local_144 = 1;
       local_148 = 0;
       local_150 = 1;
-      iVar5 = 3;
+      iVar3 = 3;
       local_154 = 2;
       local_140 = 2;
       local_14c = 2;
-      iVar8 = iVar4;
+      srcTileY = srcTileX_00;
       local_158 = local_158 / 3;
       goto LAB_142e16a6a;
     }
-    if ((local_158 == (local_158 / 6) * 6) && (local_158 / 6 == uVar7)) {
-      iVar6 = 0;
-      iVar2 = 5;
+    if ((local_158 == (local_158 / 6) * 6) && (local_158 / 6 == uVar5)) {
+      iVar4 = 0;
+      srcTileX = 5;
       local_13c = 3;
       local_140 = 0;
       local_144 = 2;
       local_148 = 0;
-      iVar4 = 4;
+      srcTileX_00 = 4;
       local_14c = 1;
       local_150 = 0;
-      iVar5 = iVar6;
+      iVar3 = iVar4;
       local_158 = local_158 / 6;
     }
     else {
-      if ((uVar7 != (uVar7 / 6) * 6) || (local_158 != uVar7 / 6)) {
-        convertSphericalToCubemap(param_1,param_2,uVar7);
+      if ((uVar5 != (uVar5 / 6) * 6) || (local_158 != uVar5 / 6)) {
+        convertSphericalToCubemap(src,dst,uVar5);
         return;
       }
-      iVar2 = 0;
+      srcTileX = 0;
       local_13c = 0;
-      iVar4 = 0;
+      srcTileX_00 = 0;
       local_140 = 3;
       local_144 = 0;
-      iVar6 = 5;
+      iVar4 = 5;
       local_148 = 2;
-      iVar5 = 4;
+      iVar3 = 4;
       local_14c = 0;
       local_150 = 1;
     }
-    iVar8 = 0;
+    srcTileY = 0;
   }
   local_154 = 0;
 LAB_142e16a6a:
-  <lambda_c929993dd0e908193ce7f135c073524a>::operator()(local_138,0,0,iVar8,0);
+  <lambda_c929993dd0e908193ce7f135c073524a>::operator()(local_138,0,0,srcTileY,0);
   <lambda_c929993dd0e908193ce7f135c073524a>::operator()(local_138,1,local_14c,local_150,0);
   <lambda_c929993dd0e908193ce7f135c073524a>::operator()(local_138,2,local_144,local_148,2);
   <lambda_c929993dd0e908193ce7f135c073524a>::operator()(local_138,3,local_13c,local_140,2);
-  <lambda_c929993dd0e908193ce7f135c073524a>::operator()(local_138,4,iVar4,iVar5,local_154);
-  <lambda_c929993dd0e908193ce7f135c073524a>::operator()(local_138,5,iVar2,iVar6,0);
-  local_120 = (Enum)param_1->_padding_;
-  local_138._8_4_ = (undefined4)param_1->_padding_;
+  <lambda_c929993dd0e908193ce7f135c073524a>::operator()(local_138,4,srcTileX_00,iVar3,local_154);
+  <lambda_c929993dd0e908193ce7f135c073524a>::operator()(local_138,5,srcTileX,iVar4,0);
+  local_120 = (Enum)src->_padding_;
+  local_138._8_4_ = (undefined4)src->_padding_;
   uStack_12c = local_158;
-  uStack_124 = (uint)((ulonglong)param_1->_padding_ >> 0x20);
+  uStack_124 = (uint)((ulonglong)src->_padding_ >> 0x20);
   local_128 = local_158;
-  local_138._0_4_ = (undefined4)param_1->_padding_;
+  local_138._0_4_ = (undefined4)src->_padding_;
   local_138._4_4_ = 6;
-  hkImage::reset(param_2,(hkImageHeader *)local_138);
-  piVar3 = local_118;
-  uVar9 = 0;
-  uVar7 = local_158;
+  hkImage::reset(dst,(hkImageHeader *)local_138);
+  piVar2 = local_118;
+  face = 0;
+  uVar5 = local_158;
   do {
-    iVar5 = 0;
-    if (0 < (int)uVar7) {
+    iVar3 = 0;
+    if (0 < (int)uVar5) {
       do {
-        iVar6 = 0;
-        if (0 < (int)uVar7) {
+        iVar4 = 0;
+        if (0 < (int)uVar5) {
           do {
+            pfVar1 = hkImage::getPixelPointer<float>(src,0,0,0,*piVar2 + iVar4,piVar2[1] + iVar3,0);
+            uVar6 = *(undefined8 *)pfVar1;
+            uVar7 = *(undefined8 *)(pfVar1 + 2);
             pfVar1 = hkImage::getPixelPointer<float>
-                               (param_1,0,0,0,*piVar3 + iVar6,piVar3[1] + iVar5,0);
-            uVar10 = *(undefined8 *)pfVar1;
-            uVar11 = *(undefined8 *)(pfVar1 + 2);
-            pfVar1 = hkImage::getPixelPointer<float>
-                               (param_2,0,uVar9,0,piVar3[2] * iVar6 + piVar3[3] * iVar5 + piVar3[4],
-                                piVar3[6] * iVar5 + piVar3[5] * iVar6 + piVar3[7],0);
-            iVar6 = iVar6 + 1;
-            *(undefined8 *)pfVar1 = uVar10;
-            *(undefined8 *)(pfVar1 + 2) = uVar11;
-            uVar7 = local_158;
-          } while (iVar6 < (int)local_158);
+                               (dst,0,face,0,piVar2[2] * iVar4 + piVar2[3] * iVar3 + piVar2[4],
+                                piVar2[6] * iVar3 + piVar2[5] * iVar4 + piVar2[7],0);
+            iVar4 = iVar4 + 1;
+            *(undefined8 *)pfVar1 = uVar6;
+            *(undefined8 *)(pfVar1 + 2) = uVar7;
+            uVar5 = local_158;
+          } while (iVar4 < (int)local_158);
         }
-        iVar5 = iVar5 + 1;
-      } while (iVar5 < (int)uVar7);
+        iVar3 = iVar3 + 1;
+      } while (iVar3 < (int)uVar5);
     }
-    uVar9 = uVar9 + 1;
-    piVar3 = piVar3 + 8;
-  } while ((int)uVar9 < 6);
+    face = face + 1;
+    piVar2 = piVar2 + 8;
+  } while ((int)face < 6);
   return;
 }
 
@@ -2505,17 +2490,17 @@ LAB_142e16a6a:
 
 void __thiscall
 <lambda_c929993dd0e908193ce7f135c073524a>::operator()
-          (void *this,int param_1,int param_2,int param_3,int param_4)
+          (void *this,int face,int srcTileX,int srcTileY,int rotation)
 
 {
   int iVar1;
   uint uVar2;
   int *piVar3;
   
-  piVar3 = (int *)((longlong)param_1 * 0x20 + *(longlong *)this);
-  *piVar3 = **(int **)((longlong)this + 8) * param_2;
-  piVar3[1] = **(int **)((longlong)this + 8) * param_3;
-  uVar2 = param_4 & 3;
+  piVar3 = (int *)((longlong)face * 0x20 + *(longlong *)this);
+  *piVar3 = **(int **)((longlong)this + 8) * srcTileX;
+  piVar3[1] = **(int **)((longlong)this + 8) * srcTileY;
+  uVar2 = rotation & 3;
   if (uVar2 == 0) {
     piVar3[2] = 1;
     piVar3[3] = 0;
@@ -2557,7 +2542,7 @@ void __thiscall
 
 // 142E15E00  changeExposure  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/imageutilities/processing/hkimageprocessing.cpp:1000)
 
-void __cdecl hkImageProcessing::changeExposure(hkImage *param_1,float param_2)
+void __cdecl hkImageProcessing::changeExposure(hkImage *image,float bias)
 
 {
   uint uVar1;
@@ -2570,10 +2555,10 @@ void __cdecl hkImageProcessing::changeExposure(hkImage *param_1,float param_2)
   undefined1 auVar8 [64];
   undefined1 extraout_var [60];
   
-  phVar7 = hkImage::getPixelPointer<hkVector4f>(param_1,0,0,0,0,0,0);
-  auVar8._0_4_ = hkMath::pow(2.0,param_2);
+  phVar7 = hkImage::getPixelPointer<hkVector4f>(image,0,0,0,0,0,0);
+  auVar8._0_4_ = hkMath::pow(2.0,bias);
   auVar8._4_60_ = extraout_var;
-  uVar1 = *(uint *)&(param_1->m_data).field_0x8;
+  uVar1 = *(uint *)&(image->m_data).field_0x8;
   p_Var6 = &phVar7->m_quad;
   auVar2 = vshufps_avx(auVar8._0_16_,auVar8._0_16_,0);
   for (; phVar7 < (hkVector4f *)(p_Var6->m128_i8 + uVar1); phVar7 = phVar7 + 1) {

@@ -2,7 +2,8 @@
 
 // 142C53B80  flush  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/visualize/serialize/hkvdbcmdbatcher.cpp:14)
 
-void __thiscall hkVdbCmdBatcher::flush(hkVdbCmdBatcher *this,hkVdbOStream *param_1,int param_2)
+void __thiscall
+hkVdbCmdBatcher::flush(hkVdbCmdBatcher *this,hkVdbOStream *ostream,int optionalQueueIdx)
 
 {
   longlong lVar1;
@@ -12,12 +13,12 @@ void __thiscall hkVdbCmdBatcher::flush(hkVdbCmdBatcher *this,hkVdbOStream *param
   int iVar5;
   
   iVar2 = 0;
-  if (param_2 == -1) {
+  if (optionalQueueIdx == -1) {
     iVar5 = *(int *)&(this->m_queues).field_0x8;
   }
   else {
-    iVar5 = param_2 + 1;
-    iVar2 = param_2;
+    iVar5 = optionalQueueIdx + 1;
+    iVar2 = optionalQueueIdx;
   }
   lVar3 = (longlong)iVar2;
   if (lVar3 < iVar5) {
@@ -27,13 +28,13 @@ void __thiscall hkVdbCmdBatcher::flush(hkVdbCmdBatcher *this,hkVdbOStream *param
       lVar1 = *(longlong *)&this->m_queues;
       iVar2 = *(int *)(lVar4 + 0x10 + lVar1);
       if (iVar2 != 0) {
-        hkOArchive::write32((hkOArchive *)param_1,iVar2 + 5);
-        hkOArchive::write8u((hkOArchive *)param_1,*(uchar *)(lVar4 + lVar1));
+        hkOArchive::write32((hkOArchive *)ostream,iVar2 + 5);
+        hkOArchive::write8u((hkOArchive *)ostream,*(uchar *)(lVar4 + lVar1));
         *(undefined4 *)(lVar4 + lVar1) = 0xff;
-        hkOArchive::write32((hkOArchive *)param_1,*(int *)(lVar4 + 0x18 + lVar1));
+        hkOArchive::write32((hkOArchive *)ostream,*(int *)(lVar4 + 0x18 + lVar1));
         *(undefined4 *)(lVar4 + 0x18 + lVar1) = 0;
         hkOArchive::writeRaw
-                  ((hkOArchive *)param_1,*(void **)(lVar4 + 8 + lVar1),
+                  ((hkOArchive *)ostream,*(void **)(lVar4 + 8 + lVar1),
                    *(int *)(lVar4 + 0x10 + lVar1));
         *(undefined4 *)(lVar4 + 0x10 + lVar1) = 0;
       }

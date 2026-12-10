@@ -2,10 +2,10 @@
 
 // 1437AD5C0  hash_is_valid  (<external>/workspace/iw8/code_source/libs/libtomcrypt-1.18/src/misc/crypt/crypt_hash_is_valid.c:22)
 
-int __cdecl hash_is_valid(int param_1)
+int __cdecl hash_is_valid(int idx)
 
 {
-  if (((uint)param_1 < 0x20) && (*(longlong *)(&hash_descriptor + (longlong)param_1 * 0x80) != 0)) {
+  if (((uint)idx < 0x20) && (*(longlong *)(&hash_descriptor + (longlong)idx * 0x80) != 0)) {
     return 0;
   }
   return 0xb;

@@ -41,10 +41,10 @@ void __thiscall bfx::ComponentManager::~ComponentManager(ComponentManager *this)
 
 // 1429E29C0  GetComponentName  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxcomponents.cpp:39)
 
-char * __cdecl bfx::ComponentManager::GetComponentName(ComponentID param_1)
+char * __cdecl bfx::ComponentManager::GetComponentName(ComponentID componentID)
 
 {
-  switch(param_1) {
+  switch(componentID) {
   case COMPONENTID_SYSTEM:
     return "bfxSystem";
   case COMPONENTID_SURFACE_PLANNER:
@@ -71,12 +71,11 @@ char * __cdecl bfx::ComponentManager::GetComponentName(ComponentID param_1)
 
 void __thiscall
 bfx::ComponentManager::RegisterComponent
-          (ComponentManager *this,ComponentID param_1,InstanceComponent *param_2)
+          (ComponentManager *this,ComponentID id,InstanceComponent *pComponent)
 
 {
-  if ((param_1 < NUM_COMPONENTS) && (this->m_components[(int)param_1] == (InstanceComponent *)0x0))
-  {
-    this->m_components[(int)param_1] = param_2;
+  if ((id < NUM_COMPONENTS) && (this->m_components[(int)id] == (InstanceComponent *)0x0)) {
+    this->m_components[(int)id] = pComponent;
   }
   return;
 }
@@ -84,18 +83,17 @@ bfx::ComponentManager::RegisterComponent
 
 // 1429E2A70  IsComponentRegistered  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxcomponents.cpp:71)
 
-bool __thiscall
-bfx::ComponentManager::IsComponentRegistered(ComponentManager *this,ComponentID param_1)
+bool __thiscall bfx::ComponentManager::IsComponentRegistered(ComponentManager *this,ComponentID id)
 
 {
-  return this->m_components[(int)param_1] != (InstanceComponent *)0x0;
+  return this->m_components[(int)id] != (InstanceComponent *)0x0;
 }
 
 
 // 1429E28B0  CreateAllComponentsForSpace  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxcomponents.cpp:81)
 
 void __thiscall
-bfx::ComponentManager::CreateAllComponentsForSpace(ComponentManager *this,Space *param_1)
+bfx::ComponentManager::CreateAllComponentsForSpace(ComponentManager *this,Space *pSpace)
 
 {
   InstanceComponent *pIVar1;
@@ -105,7 +103,7 @@ bfx::ComponentManager::CreateAllComponentsForSpace(ComponentManager *this,Space 
   do {
     pIVar1 = this->m_components[0];
     if (pIVar1 != (InstanceComponent *)0x0) {
-      (**(code **)(pIVar1->_padding_ + 0x20))(pIVar1,param_1);
+      (**(code **)(pIVar1->_padding_ + 0x20))(pIVar1,pSpace);
     }
     this = (ComponentManager *)(this->m_components + 1);
     lVar2 = lVar2 + -1;
@@ -117,7 +115,7 @@ bfx::ComponentManager::CreateAllComponentsForSpace(ComponentManager *this,Space 
 // 1429E2910  DestroyAllComponentsForSpace  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxcomponents.cpp:95)
 
 void __thiscall
-bfx::ComponentManager::DestroyAllComponentsForSpace(ComponentManager *this,Space *param_1)
+bfx::ComponentManager::DestroyAllComponentsForSpace(ComponentManager *this,Space *pSpace)
 
 {
   InstanceComponent *pIVar1;
@@ -129,7 +127,7 @@ bfx::ComponentManager::DestroyAllComponentsForSpace(ComponentManager *this,Space
   do {
     pIVar1 = *ppIVar3;
     if (pIVar1 != (InstanceComponent *)0x0) {
-      (**(code **)(pIVar1->_padding_ + 0x28))(pIVar1,param_1);
+      (**(code **)(pIVar1->_padding_ + 0x28))(pIVar1,pSpace);
     }
     ppIVar3 = ppIVar3 + -1;
     iVar2 = iVar2 + -1;

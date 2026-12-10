@@ -5,7 +5,7 @@
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl CL_Demo_SetDemoState(LocalClientNum_t param_1,ClientDemoState param_2)
+void __cdecl CL_Demo_SetDemoState(LocalClientNum_t localClientNum,ClientDemoState state)
 
 {
   bool bVar1;
@@ -19,8 +19,8 @@ void __cdecl CL_Demo_SetDemoState(LocalClientNum_t param_1,ClientDemoState param
                        "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::CLIENT_DEMO_PLAYBACK_SUPPORT ))"
                        ,"%s");
   }
-  pCVar2 = ClConnectionMP::GetClientConnectionData(param_1);
-  (pCVar2->demoCommon).state = param_2;
+  pCVar2 = ClConnectionMP::GetClientConnectionData(localClientNum);
+  (pCVar2->demoCommon).state = state;
   return;
 }
 
@@ -31,30 +31,30 @@ void __cdecl CL_Demo_SetDemoState(LocalClientNum_t param_1,ClientDemoState param
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-ClientDemoState __cdecl CL_Demo_GetDemoState(LocalClientNum_t param_1)
+ClientDemoState __cdecl CL_Demo_GetDemoState(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
   ClConnectionDataMP *pCVar2;
   
-  bVar1 = CL_IsLocalClientActive(param_1);
+  bVar1 = CL_IsLocalClientActive(localClientNum);
   if (bVar1) {
-    if (LOCAL_CLIENT_1 < param_1) {
+    if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",0xae,
                          ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                          "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                         );
     }
-    if (clientUIActives[(int)param_1].connectionState != CA_DISCONNECTED) {
-      if (LOCAL_CLIENT_1 < param_1) {
+    if (clientUIActives[(int)localClientNum].connectionState != CA_DISCONNECTED) {
+      if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_connection.h",0x6a,
                            ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                            "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                           );
       }
-      if (ClConnection::ms_connections[(int)param_1] == (ClConnection *)0x0) {
+      if (ClConnection::ms_connections[(int)localClientNum] == (ClConnection *)0x0) {
         if (ClConnection::ms_activeConnectionType != NONE) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_connection.h",0x6b,
@@ -62,13 +62,13 @@ ClientDemoState __cdecl CL_Demo_GetDemoState(LocalClientNum_t param_1)
                              "(ms_connections[localClientNum] || ms_activeConnectionType == GameModeType::NONE)"
                              ,"%s");
         }
-        if (ClConnection::ms_connections[(int)param_1] == (ClConnection *)0x0) {
+        if (ClConnection::ms_connections[(int)localClientNum] == (ClConnection *)0x0) {
           return CLIENT_DEMO_STATE_IDLE;
         }
       }
       bVar1 = Com_GameMode_SupportsFeature(CLIENT_DEMO_PLAYBACK_SUPPORT);
       if (bVar1) {
-        pCVar2 = ClConnectionMP::GetClientConnectionData(param_1);
+        pCVar2 = ClConnectionMP::GetClientConnectionData(localClientNum);
         return (pCVar2->demoCommon).state;
       }
     }
@@ -95,12 +95,12 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl CL_Demo_IsIdle(LocalClientNum_t param_1)
+bool __cdecl CL_Demo_IsIdle(LocalClientNum_t localClientNum)
 
 {
   ClientDemoState CVar1;
   
-  CVar1 = CL_Demo_GetDemoState(param_1);
+  CVar1 = CL_Demo_GetDemoState(localClientNum);
   return CVar1 == CLIENT_DEMO_STATE_IDLE;
 }
 
@@ -109,7 +109,7 @@ bool __cdecl CL_Demo_IsIdle(LocalClientNum_t param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl CL_Demo_IsPlaying(LocalClientNum_t param_1)
+bool __cdecl CL_Demo_IsPlaying(LocalClientNum_t localClientNum)
 
 {
   return false;
@@ -120,12 +120,12 @@ bool __cdecl CL_Demo_IsPlaying(LocalClientNum_t param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl CL_Demo_IsPlayingServer(LocalClientNum_t param_1)
+bool __cdecl CL_Demo_IsPlayingServer(LocalClientNum_t localClientNum)
 
 {
   ClientDemoState CVar1;
   
-  CVar1 = CL_Demo_GetDemoState(param_1);
+  CVar1 = CL_Demo_GetDemoState(localClientNum);
   return CVar1 == CLIENT_DEMO_STATE_PLAYING_SERVER;
 }
 
@@ -134,12 +134,12 @@ bool __cdecl CL_Demo_IsPlayingServer(LocalClientNum_t param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl CL_Demo_IsPlayingAny(LocalClientNum_t param_1)
+bool __cdecl CL_Demo_IsPlayingAny(LocalClientNum_t localClientNum)
 
 {
   ClientDemoState CVar1;
   
-  CVar1 = CL_Demo_GetDemoState(param_1);
+  CVar1 = CL_Demo_GetDemoState(localClientNum);
   return CVar1 == CLIENT_DEMO_STATE_PLAYING_SERVER;
 }
 

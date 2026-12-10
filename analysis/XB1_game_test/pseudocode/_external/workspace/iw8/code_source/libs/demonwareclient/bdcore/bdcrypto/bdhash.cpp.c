@@ -14,13 +14,13 @@ bdHash * __thiscall bdHash::bdHash(bdHash *this)
 
 // 1435997C0  bdHash  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcrypto/bdhash.cpp:23)
 
-bdHash * __thiscall bdHash::bdHash(bdHash *this,bdHashAlgorithms param_1,uint param_2)
+bdHash * __thiscall bdHash::bdHash(bdHash *this,bdHashAlgorithms type,uint digestSize)
 
 {
-  this->m_type = param_1;
+  this->m_type = type;
   this->_padding_ = (longlong)&_vftable_;
-  this->m_digestSize = param_2;
-  bdHandleAssert(param_2 < 0x41,"(digestSize <= BD_HASH_DIGEST_SIZE_MAX)",
+  this->m_digestSize = digestSize;
+  bdHandleAssert(digestSize < 0x41,"(digestSize <= BD_HASH_DIGEST_SIZE_MAX)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcrypto\\bdhash.cpp"
                  ,"bdHash::bdHash",0x18,"BD_HASH_DIGEST_SIZE_MAX too small for hash of size[%d]");
   return this;

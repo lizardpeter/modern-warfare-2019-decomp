@@ -8,8 +8,8 @@
 
 void __cdecl
 hkAlgorithm::Morton::split
-          (hkArrayView<hkVector4f> *param_1,int param_2,hkArrayView<hkVector4f> *param_3,
-          hkArrayView<hkVector4f> *param_4)
+          (hkArrayView<hkVector4f> *points,int minNumElements,hkArrayView<hkVector4f> *leftOut,
+          hkArrayView<hkVector4f> *rightOut)
 
 {
   char cVar1;
@@ -42,14 +42,14 @@ hkAlgorithm::Morton::split
   local_48.m128_u32[3] = g_vectorfConstants[0x24].m128_u32[3] ^ auVar3._12_4_;
   local_58 = g_vectorfConstants[0x24];
   hkAabb::includePoints
-            ((hkAabb *)&local_58,param_1->m_begin,
-             (int)((longlong)param_1->m_end - (longlong)param_1->m_begin >> 4));
+            ((hkAabb *)&local_58,points->m_begin,
+             (int)((longlong)points->m_end - (longlong)points->m_begin >> 4));
   auVar3._4_4_ = local_48.m128_i32[1];
   auVar3._0_4_ = local_48.m128_i32[0];
   auVar3._8_4_ = local_48.m128_i32[2];
   auVar3._12_4_ = local_48.m128_i32[3];
   auVar5 = vsubps_avx(auVar3,(undefined1  [16])local_58);
-  phVar12 = param_1->m_begin;
+  phVar12 = points->m_begin;
   auVar3 = vpshufd_avx(auVar5,0x55);
   auVar4 = vpshufd_avx(auVar5,0);
   auVar3 = vpmaxsd_avx(auVar4,auVar3);
@@ -59,7 +59,7 @@ hkAlgorithm::Morton::split
   uVar9 = vmovmskps_avx(auVar3);
   cVar1 = ""[uVar9 & 7];
   lVar14 = (longlong)cVar1;
-  phVar10 = param_1->m_end + -1;
+  phVar10 = points->m_end + -1;
   fVar2 = (*(float *)((longlong)&local_48 + lVar14 * 4) +
           *(float *)((longlong)&local_58 + lVar14 * 4)) * 0.5;
   _local_68 = CONCAT44(fVar2,(int)cVar1);
@@ -80,7 +80,7 @@ hkAlgorithm::Morton::split
           goto LAB_1438daad4;
         }
         phVar12 = phVar12 + 4;
-      } while (phVar12 <= param_1->m_end + -4);
+      } while (phVar12 <= points->m_end + -4);
     }
     if (phVar12 <= phVar10) {
       do {
@@ -114,22 +114,22 @@ LAB_1438daad4:
     }
   }
 LAB_1438dab96:
-  phVar10 = param_1->m_begin;
+  phVar10 = points->m_begin;
   iVar11 = (int)((longlong)phVar12 - (longlong)phVar10 >> 4);
-  iVar13 = (int)((longlong)param_1->m_end - (longlong)phVar10 >> 4);
-  if ((iVar11 < param_2) || (iVar13 - iVar11 < param_2)) {
+  iVar13 = (int)((longlong)points->m_end - (longlong)phVar10 >> 4);
+  if ((iVar11 < minNumElements) || (iVar13 - iVar11 < minNumElements)) {
     if (1 < iVar13) {
       quickSortRecursive<hkVector4f,<lambda_42345f2ba59c44eab75402aee1e9b9cb>_>
                 (phVar10,0,iVar13 + -1,(<lambda_42345f2ba59c44eab75402aee1e9b9cb>)(int)cVar1);
-      phVar10 = param_1->m_begin;
+      phVar10 = points->m_begin;
     }
     iVar11 = iVar13 >> 1;
   }
-  param_3->m_begin = phVar10;
-  param_3->m_end = phVar10 + iVar11;
-  phVar12 = param_1->m_begin;
-  param_4->m_begin = phVar12 + iVar11;
-  param_4->m_end = phVar12 + iVar11 + (iVar13 - iVar11);
+  leftOut->m_begin = phVar10;
+  leftOut->m_end = phVar10 + iVar11;
+  phVar12 = points->m_begin;
+  rightOut->m_begin = phVar12 + iVar11;
+  rightOut->m_end = phVar12 + iVar11 + (iVar13 - iVar11);
   return;
 LAB_1438dab57:
   if (phVar12 < phVar10) {
@@ -162,8 +162,7 @@ LAB_1438dab57:
 
 void __cdecl
 hkAlgorithm::quickSortRecursive<hkVector4f,<lambda_24300af532f579543219913e4e9ebe19>_>
-          (hkVector4f *param_1,int param_2,int param_3,
-          <lambda_24300af532f579543219913e4e9ebe19> param_4)
+          (hkVector4f *pArr,int d,int h,<lambda_24300af532f579543219913e4e9ebe19> cmpLess)
 
 {
   float fVar1;
@@ -175,61 +174,61 @@ hkAlgorithm::quickSortRecursive<hkVector4f,<lambda_24300af532f579543219913e4e9eb
   longlong lVar7;
   int iVar8;
   longlong lVar9;
-  int iVar10;
-  longlong lVar11;
+  int h_00;
+  longlong lVar10;
   undefined1 auStack_78 [32];
   ulong64 local_58;
   ulong64 uStack_50;
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStack_78;
-  lVar7 = (longlong)param_4.axis;
-  lVar9 = (longlong)param_2;
+  lVar7 = (longlong)cmpLess.axis;
+  lVar9 = (longlong)d;
   do {
-    local_58 = param_1[(longlong)(param_3 + param_2) >> 1].m_quad.m128_u64[0];
-    uStack_50 = param_1[(longlong)(param_3 + param_2) >> 1].m_quad.m128_u64[1];
+    local_58 = pArr[(longlong)(h + d) >> 1].m_quad.m128_u64[0];
+    uStack_50 = pArr[(longlong)(h + d) >> 1].m_quad.m128_u64[1];
     fVar1 = *(float *)((longlong)&local_58 + lVar7 * 4);
-    lVar11 = (longlong)param_3;
-    iVar10 = param_3;
-    iVar8 = param_2;
+    lVar10 = (longlong)h;
+    h_00 = h;
+    iVar8 = d;
     do {
-      pfVar6 = param_1[lVar9].m_quad.m128_f32 + lVar7;
-      fVar2 = param_1[lVar9].m_quad.m128_f32[lVar7];
+      pfVar6 = pArr[lVar9].m_quad.m128_f32 + lVar7;
+      fVar2 = pArr[lVar9].m_quad.m128_f32[lVar7];
       while (fVar2 < fVar1) {
         iVar8 = iVar8 + 1;
         pfVar6 = pfVar6 + 4;
         lVar9 = lVar9 + 1;
         fVar2 = *pfVar6;
       }
-      pfVar6 = param_1[lVar11].m_quad.m128_f32 + lVar7;
-      fVar2 = param_1[lVar11].m_quad.m128_f32[lVar7];
+      pfVar6 = pArr[lVar10].m_quad.m128_f32 + lVar7;
+      fVar2 = pArr[lVar10].m_quad.m128_f32[lVar7];
       while (fVar1 < fVar2) {
-        iVar10 = iVar10 + -1;
+        h_00 = h_00 + -1;
         pfVar6 = pfVar6 + -4;
-        lVar11 = lVar11 + -1;
+        lVar10 = lVar10 + -1;
         fVar2 = *pfVar6;
       }
-      if (lVar11 < lVar9) break;
-      if (lVar11 != lVar9) {
-        uVar4 = param_1[lVar11].m_quad.m128_u64[0];
-        uVar5 = param_1[lVar11].m_quad.m128_u64[1];
-        uVar3 = param_1[lVar9].m_quad.m128_u64[1];
-        param_1[lVar11].m_quad.m128_u64[0] = param_1[lVar9].m_quad.m128_u64[0];
-        param_1[lVar11].m_quad.m128_u64[1] = uVar3;
-        param_1[lVar9].m_quad.m128_u64[0] = uVar4;
-        param_1[lVar9].m_quad.m128_u64[1] = uVar5;
+      if (lVar10 < lVar9) break;
+      if (lVar10 != lVar9) {
+        uVar4 = pArr[lVar10].m_quad.m128_u64[0];
+        uVar5 = pArr[lVar10].m_quad.m128_u64[1];
+        uVar3 = pArr[lVar9].m_quad.m128_u64[1];
+        pArr[lVar10].m_quad.m128_u64[0] = pArr[lVar9].m_quad.m128_u64[0];
+        pArr[lVar10].m_quad.m128_u64[1] = uVar3;
+        pArr[lVar9].m_quad.m128_u64[0] = uVar4;
+        pArr[lVar9].m_quad.m128_u64[1] = uVar5;
       }
-      iVar10 = iVar10 + -1;
-      lVar11 = lVar11 + -1;
+      h_00 = h_00 + -1;
+      lVar10 = lVar10 + -1;
       iVar8 = iVar8 + 1;
       lVar9 = lVar9 + 1;
-    } while (lVar9 <= lVar11);
-    if (param_2 < iVar10) {
-      quickSortRecursive<hkVector4f,<lambda_24300af532f579543219913e4e9ebe19>_>
-                (param_1,param_2,iVar10,param_4);
+    } while (lVar9 <= lVar10);
+    if (d < h_00) {
+      quickSortRecursive<hkVector4f,<lambda_24300af532f579543219913e4e9ebe19>_>(pArr,d,h_00,cmpLess)
+      ;
     }
-    param_2 = iVar8;
-    if (param_3 <= iVar8) {
+    d = iVar8;
+    if (h <= iVar8) {
       return;
     }
   } while( true );
@@ -243,8 +242,7 @@ hkAlgorithm::quickSortRecursive<hkVector4f,<lambda_24300af532f579543219913e4e9eb
 
 void __cdecl
 hkAlgorithm::quickSortRecursive<hkVector4f,<lambda_42345f2ba59c44eab75402aee1e9b9cb>_>
-          (hkVector4f *param_1,int param_2,int param_3,
-          <lambda_42345f2ba59c44eab75402aee1e9b9cb> param_4)
+          (hkVector4f *pArr,int d,int h,<lambda_42345f2ba59c44eab75402aee1e9b9cb> cmpLess)
 
 {
   float fVar1;
@@ -256,61 +254,61 @@ hkAlgorithm::quickSortRecursive<hkVector4f,<lambda_42345f2ba59c44eab75402aee1e9b
   longlong lVar7;
   int iVar8;
   longlong lVar9;
-  int iVar10;
-  longlong lVar11;
+  int h_00;
+  longlong lVar10;
   undefined1 auStack_78 [32];
   ulong64 local_58;
   ulong64 uStack_50;
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStack_78;
-  lVar7 = (longlong)param_4.axis;
-  lVar9 = (longlong)param_2;
+  lVar7 = (longlong)cmpLess.axis;
+  lVar9 = (longlong)d;
   do {
-    local_58 = param_1[(longlong)(param_3 + param_2) >> 1].m_quad.m128_u64[0];
-    uStack_50 = param_1[(longlong)(param_3 + param_2) >> 1].m_quad.m128_u64[1];
+    local_58 = pArr[(longlong)(h + d) >> 1].m_quad.m128_u64[0];
+    uStack_50 = pArr[(longlong)(h + d) >> 1].m_quad.m128_u64[1];
     fVar1 = *(float *)((longlong)&local_58 + lVar7 * 4);
-    lVar11 = (longlong)param_3;
-    iVar10 = param_3;
-    iVar8 = param_2;
+    lVar10 = (longlong)h;
+    h_00 = h;
+    iVar8 = d;
     do {
-      pfVar6 = param_1[lVar9].m_quad.m128_f32 + lVar7;
-      fVar2 = param_1[lVar9].m_quad.m128_f32[lVar7];
+      pfVar6 = pArr[lVar9].m_quad.m128_f32 + lVar7;
+      fVar2 = pArr[lVar9].m_quad.m128_f32[lVar7];
       while (fVar2 < fVar1) {
         iVar8 = iVar8 + 1;
         pfVar6 = pfVar6 + 4;
         lVar9 = lVar9 + 1;
         fVar2 = *pfVar6;
       }
-      pfVar6 = param_1[lVar11].m_quad.m128_f32 + lVar7;
-      fVar2 = param_1[lVar11].m_quad.m128_f32[lVar7];
+      pfVar6 = pArr[lVar10].m_quad.m128_f32 + lVar7;
+      fVar2 = pArr[lVar10].m_quad.m128_f32[lVar7];
       while (fVar1 < fVar2) {
-        iVar10 = iVar10 + -1;
+        h_00 = h_00 + -1;
         pfVar6 = pfVar6 + -4;
-        lVar11 = lVar11 + -1;
+        lVar10 = lVar10 + -1;
         fVar2 = *pfVar6;
       }
-      if (lVar11 < lVar9) break;
-      if (lVar11 != lVar9) {
-        uVar4 = param_1[lVar11].m_quad.m128_u64[0];
-        uVar5 = param_1[lVar11].m_quad.m128_u64[1];
-        uVar3 = param_1[lVar9].m_quad.m128_u64[1];
-        param_1[lVar11].m_quad.m128_u64[0] = param_1[lVar9].m_quad.m128_u64[0];
-        param_1[lVar11].m_quad.m128_u64[1] = uVar3;
-        param_1[lVar9].m_quad.m128_u64[0] = uVar4;
-        param_1[lVar9].m_quad.m128_u64[1] = uVar5;
+      if (lVar10 < lVar9) break;
+      if (lVar10 != lVar9) {
+        uVar4 = pArr[lVar10].m_quad.m128_u64[0];
+        uVar5 = pArr[lVar10].m_quad.m128_u64[1];
+        uVar3 = pArr[lVar9].m_quad.m128_u64[1];
+        pArr[lVar10].m_quad.m128_u64[0] = pArr[lVar9].m_quad.m128_u64[0];
+        pArr[lVar10].m_quad.m128_u64[1] = uVar3;
+        pArr[lVar9].m_quad.m128_u64[0] = uVar4;
+        pArr[lVar9].m_quad.m128_u64[1] = uVar5;
       }
-      iVar10 = iVar10 + -1;
-      lVar11 = lVar11 + -1;
+      h_00 = h_00 + -1;
+      lVar10 = lVar10 + -1;
       iVar8 = iVar8 + 1;
       lVar9 = lVar9 + 1;
-    } while (lVar9 <= lVar11);
-    if (param_2 < iVar10) {
-      quickSortRecursive<hkVector4f,<lambda_42345f2ba59c44eab75402aee1e9b9cb>_>
-                (param_1,param_2,iVar10,param_4);
+    } while (lVar9 <= lVar10);
+    if (d < h_00) {
+      quickSortRecursive<hkVector4f,<lambda_42345f2ba59c44eab75402aee1e9b9cb>_>(pArr,d,h_00,cmpLess)
+      ;
     }
-    param_2 = iVar8;
-    if (param_3 <= iVar8) {
+    d = iVar8;
+    if (h <= iVar8) {
       return;
     }
   } while( true );
@@ -324,8 +322,7 @@ hkAlgorithm::quickSortRecursive<hkVector4f,<lambda_42345f2ba59c44eab75402aee1e9b
 
 void __cdecl
 hkAlgorithm::quickSortRecursive<hkVector4f,<lambda_f4df3663d245ae3466735f1a7687f24d>_>
-          (hkVector4f *param_1,int param_2,int param_3,
-          <lambda_f4df3663d245ae3466735f1a7687f24d> param_4)
+          (hkVector4f *pArr,int d,int h,<lambda_f4df3663d245ae3466735f1a7687f24d> cmpLess)
 
 {
   float fVar1;
@@ -337,61 +334,61 @@ hkAlgorithm::quickSortRecursive<hkVector4f,<lambda_f4df3663d245ae3466735f1a7687f
   longlong lVar7;
   int iVar8;
   longlong lVar9;
-  int iVar10;
-  longlong lVar11;
+  int h_00;
+  longlong lVar10;
   undefined1 auStack_78 [32];
   ulong64 local_58;
   ulong64 uStack_50;
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStack_78;
-  lVar7 = (longlong)param_4.axis;
-  lVar9 = (longlong)param_2;
+  lVar7 = (longlong)cmpLess.axis;
+  lVar9 = (longlong)d;
   do {
-    local_58 = param_1[(longlong)(param_3 + param_2) >> 1].m_quad.m128_u64[0];
-    uStack_50 = param_1[(longlong)(param_3 + param_2) >> 1].m_quad.m128_u64[1];
+    local_58 = pArr[(longlong)(h + d) >> 1].m_quad.m128_u64[0];
+    uStack_50 = pArr[(longlong)(h + d) >> 1].m_quad.m128_u64[1];
     fVar1 = *(float *)((longlong)&local_58 + lVar7 * 4);
-    lVar11 = (longlong)param_3;
-    iVar10 = param_3;
-    iVar8 = param_2;
+    lVar10 = (longlong)h;
+    h_00 = h;
+    iVar8 = d;
     do {
-      pfVar6 = param_1[lVar9].m_quad.m128_f32 + lVar7;
-      fVar2 = param_1[lVar9].m_quad.m128_f32[lVar7];
+      pfVar6 = pArr[lVar9].m_quad.m128_f32 + lVar7;
+      fVar2 = pArr[lVar9].m_quad.m128_f32[lVar7];
       while (fVar2 < fVar1) {
         iVar8 = iVar8 + 1;
         pfVar6 = pfVar6 + 4;
         lVar9 = lVar9 + 1;
         fVar2 = *pfVar6;
       }
-      pfVar6 = param_1[lVar11].m_quad.m128_f32 + lVar7;
-      fVar2 = param_1[lVar11].m_quad.m128_f32[lVar7];
+      pfVar6 = pArr[lVar10].m_quad.m128_f32 + lVar7;
+      fVar2 = pArr[lVar10].m_quad.m128_f32[lVar7];
       while (fVar1 < fVar2) {
-        iVar10 = iVar10 + -1;
+        h_00 = h_00 + -1;
         pfVar6 = pfVar6 + -4;
-        lVar11 = lVar11 + -1;
+        lVar10 = lVar10 + -1;
         fVar2 = *pfVar6;
       }
-      if (lVar11 < lVar9) break;
-      if (lVar11 != lVar9) {
-        uVar4 = param_1[lVar11].m_quad.m128_u64[0];
-        uVar5 = param_1[lVar11].m_quad.m128_u64[1];
-        uVar3 = param_1[lVar9].m_quad.m128_u64[1];
-        param_1[lVar11].m_quad.m128_u64[0] = param_1[lVar9].m_quad.m128_u64[0];
-        param_1[lVar11].m_quad.m128_u64[1] = uVar3;
-        param_1[lVar9].m_quad.m128_u64[0] = uVar4;
-        param_1[lVar9].m_quad.m128_u64[1] = uVar5;
+      if (lVar10 < lVar9) break;
+      if (lVar10 != lVar9) {
+        uVar4 = pArr[lVar10].m_quad.m128_u64[0];
+        uVar5 = pArr[lVar10].m_quad.m128_u64[1];
+        uVar3 = pArr[lVar9].m_quad.m128_u64[1];
+        pArr[lVar10].m_quad.m128_u64[0] = pArr[lVar9].m_quad.m128_u64[0];
+        pArr[lVar10].m_quad.m128_u64[1] = uVar3;
+        pArr[lVar9].m_quad.m128_u64[0] = uVar4;
+        pArr[lVar9].m_quad.m128_u64[1] = uVar5;
       }
-      iVar10 = iVar10 + -1;
-      lVar11 = lVar11 + -1;
+      h_00 = h_00 + -1;
+      lVar10 = lVar10 + -1;
       iVar8 = iVar8 + 1;
       lVar9 = lVar9 + 1;
-    } while (lVar9 <= lVar11);
-    if (param_2 < iVar10) {
-      quickSortRecursive<hkVector4f,<lambda_f4df3663d245ae3466735f1a7687f24d>_>
-                (param_1,param_2,iVar10,param_4);
+    } while (lVar9 <= lVar10);
+    if (d < h_00) {
+      quickSortRecursive<hkVector4f,<lambda_f4df3663d245ae3466735f1a7687f24d>_>(pArr,d,h_00,cmpLess)
+      ;
     }
-    param_2 = iVar8;
-    if (param_3 <= iVar8) {
+    d = iVar8;
+    if (h <= iVar8) {
       return;
     }
   } while( true );
@@ -407,7 +404,7 @@ hkAlgorithm::quickSortRecursive<hkVector4f,<lambda_f4df3663d245ae3466735f1a7687f
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl hkAlgorithm::Morton::sortDeprecated(hkArrayView<hkVector4f> *param_1,int param_2)
+void __cdecl hkAlgorithm::Morton::sortDeprecated(hkArrayView<hkVector4f> *range,int mtTreshold)
 
 {
   char cVar1;
@@ -426,8 +423,8 @@ void __cdecl hkAlgorithm::Morton::sortDeprecated(hkArrayView<hkVector4f> *param_
   int iVar14;
   hkVector4f *phVar15;
   int iVar16;
-  int iVar17;
-  longlong lVar18;
+  int numPoints;
+  longlong lVar17;
   undefined1 auStack_c8 [32];
   undefined4 local_a8;
   undefined8 local_98;
@@ -441,8 +438,8 @@ void __cdecl hkAlgorithm::Morton::sortDeprecated(hkArrayView<hkVector4f> *param_
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStack_c8;
-  iVar17 = (int)((longlong)param_1->m_end - (longlong)param_1->m_begin >> 4);
-  if (iVar17 < 3) {
+  numPoints = (int)((longlong)range->m_end - (longlong)range->m_begin >> 4);
+  if (numPoints < 3) {
     return;
   }
   auVar4 = vpinsrw_avx((undefined1  [16])0x0,0x8000,1);
@@ -452,13 +449,13 @@ void __cdecl hkAlgorithm::Morton::sortDeprecated(hkArrayView<hkVector4f> *param_
   local_38.m128_u32[2] = g_vectorfConstants[0x24].m128_u32[2] ^ auVar4._8_4_;
   local_38.m128_u32[3] = g_vectorfConstants[0x24].m128_u32[3] ^ auVar4._12_4_;
   local_48 = g_vectorfConstants[0x24];
-  hkAabb::includePoints((hkAabb *)&local_48,param_1->m_begin,iVar17);
+  hkAabb::includePoints((hkAabb *)&local_48,range->m_begin,numPoints);
   auVar4._4_4_ = local_38.m128_i32[1];
   auVar4._0_4_ = local_38.m128_i32[0];
   auVar4._8_4_ = local_38.m128_i32[2];
   auVar4._12_4_ = local_38.m128_i32[3];
   auVar6 = vsubps_avx(auVar4,(undefined1  [16])local_48);
-  phVar15 = param_1->m_begin;
+  phVar15 = range->m_begin;
   auVar4 = vpshufd_avx(auVar6,0x55);
   auVar5 = vpshufd_avx(auVar6,0);
   auVar4 = vpmaxsd_avx(auVar5,auVar4);
@@ -467,10 +464,10 @@ void __cdecl hkAlgorithm::Morton::sortDeprecated(hkArrayView<hkVector4f> *param_
   auVar4 = vcmpps_avx(auVar4,auVar6,2);
   uVar10 = vmovmskps_avx(auVar4);
   cVar1 = ""[uVar10 & 7];
-  lVar18 = (longlong)cVar1;
-  phVar13 = param_1->m_end + -1;
-  fVar3 = (*(float *)((longlong)&local_38 + lVar18 * 4) +
-          *(float *)((longlong)&local_48 + lVar18 * 4)) * 0.5;
+  lVar17 = (longlong)cVar1;
+  phVar13 = range->m_end + -1;
+  fVar3 = (*(float *)((longlong)&local_38 + lVar17 * 4) +
+          *(float *)((longlong)&local_48 + lVar17 * 4)) * 0.5;
   local_98 = (_Handle *)CONCAT44(fVar3,(int)cVar1);
   local_58.m_begin = (hkVector4f *)0x0;
   local_58.m_end = (hkVector4f *)0x0;
@@ -479,41 +476,41 @@ void __cdecl hkAlgorithm::Morton::sortDeprecated(hkArrayView<hkVector4f> *param_
   if (phVar15 <= phVar13) {
     if (0x3f < ((longlong)phVar13 + (0x10 - (longlong)phVar15) & 0xfffffffffffffff0U)) {
       do {
-        if (fVar3 <= (phVar15->m_quad).m128_f32[lVar18]) goto LAB_1438da633;
-        if (fVar3 <= phVar15[1].m_quad.m128_f32[lVar18]) {
+        if (fVar3 <= (phVar15->m_quad).m128_f32[lVar17]) goto LAB_1438da633;
+        if (fVar3 <= phVar15[1].m_quad.m128_f32[lVar17]) {
           phVar15 = phVar15 + 1;
           goto LAB_1438da633;
         }
-        if (fVar3 <= phVar15[2].m_quad.m128_f32[lVar18]) {
+        if (fVar3 <= phVar15[2].m_quad.m128_f32[lVar17]) {
           phVar15 = phVar15 + 2;
           goto LAB_1438da633;
         }
-        if (fVar3 <= phVar15[3].m_quad.m128_f32[lVar18]) {
+        if (fVar3 <= phVar15[3].m_quad.m128_f32[lVar17]) {
           phVar15 = phVar15 + 3;
           goto LAB_1438da633;
         }
         phVar15 = phVar15 + 4;
-      } while (phVar15 <= param_1->m_end + -4);
+      } while (phVar15 <= range->m_end + -4);
     }
     if (phVar15 <= phVar13) {
       do {
-        if (fVar3 <= (phVar15->m_quad).m128_f32[lVar18]) break;
+        if (fVar3 <= (phVar15->m_quad).m128_f32[lVar17]) break;
         phVar15 = phVar15 + 1;
       } while (phVar15 <= phVar13);
 LAB_1438da633:
       if (phVar15 < phVar13) {
         if (0x3f < ((longlong)phVar13 + (0xf - (longlong)phVar15) & 0xfffffffffffffff0U)) {
           do {
-            if ((phVar13->m_quad).m128_f32[lVar18] < fVar3) goto LAB_1438da6b6;
-            if (phVar13[-1].m_quad.m128_f32[lVar18] < fVar3) {
+            if ((phVar13->m_quad).m128_f32[lVar17] < fVar3) goto LAB_1438da6b6;
+            if (phVar13[-1].m_quad.m128_f32[lVar17] < fVar3) {
               phVar13 = phVar13 + -1;
               goto LAB_1438da6b6;
             }
-            if (phVar13[-2].m_quad.m128_f32[lVar18] < fVar3) {
+            if (phVar13[-2].m_quad.m128_f32[lVar17] < fVar3) {
               phVar13 = phVar13 + -2;
               goto LAB_1438da6b6;
             }
-            if (phVar13[-3].m_quad.m128_f32[lVar18] < fVar3) {
+            if (phVar13[-3].m_quad.m128_f32[lVar17] < fVar3) {
               phVar13 = phVar13 + -3;
               goto LAB_1438da6b6;
             }
@@ -521,21 +518,21 @@ LAB_1438da633:
           } while (phVar15 + 3 < phVar13);
         }
         for (; phVar15 < phVar13; phVar13 = phVar13 + -1) {
-          if ((phVar13->m_quad).m128_f32[lVar18] < fVar3) goto LAB_1438da6b6;
+          if ((phVar13->m_quad).m128_f32[lVar17] < fVar3) goto LAB_1438da6b6;
         }
       }
     }
   }
 LAB_1438da6f6:
-  local_78.m_begin = param_1->m_begin;
+  local_78.m_begin = range->m_begin;
   iVar14 = (int)((longlong)phVar15 - (longlong)local_78.m_begin >> 4);
-  iVar16 = (int)((longlong)param_1->m_end - (longlong)local_78.m_begin >> 4);
+  iVar16 = (int)((longlong)range->m_end - (longlong)local_78.m_begin >> 4);
   if ((iVar14 < 1) || (iVar16 - iVar14 < 1)) {
     if (1 < iVar16) {
       quickSortRecursive<hkVector4f,<lambda_42345f2ba59c44eab75402aee1e9b9cb>_>
                 (local_78.m_begin,0,iVar16 + -1,
                  (<lambda_42345f2ba59c44eab75402aee1e9b9cb>)(int)cVar1);
-      local_78.m_begin = param_1->m_begin;
+      local_78.m_begin = range->m_begin;
     }
     iVar14 = iVar16 >> 1;
   }
@@ -544,8 +541,8 @@ LAB_1438da6f6:
   local_88.m_begin = local_78.m_end;
   local_58.m_end = local_78.m_end;
   local_58.m_begin = local_78.m_begin;
-  if (param_2 < iVar17) {
-    local_68 = param_2;
+  if (mtTreshold < numPoints) {
+    local_68 = mtTreshold;
     if ((*(char *)((longlong)hkConcurrency::singleton + 0x58) == '\0') &&
        (plVar2 = *(longlong **)((longlong)hkConcurrency::singleton + 0x50),
        plVar2 != (longlong *)0x0)) {
@@ -568,15 +565,15 @@ LAB_1438da6f6:
       local_98 = (_Handle *)(**(code **)(*plVar2 + 0x60))(plVar2,puVar12,1);
     }
     else {
-      sortDeprecated(&local_78,param_2);
+      sortDeprecated(&local_78,mtTreshold);
       local_98 = (_Handle *)0x0;
     }
-    sortDeprecated(&local_88,param_2);
+    sortDeprecated(&local_88,mtTreshold);
     hkConcurrency::await((_Handle **)&local_98,true);
   }
   else {
-    sortDeprecated(&local_58,param_2);
-    sortDeprecated(&local_88,param_2);
+    sortDeprecated(&local_58,mtTreshold);
+    sortDeprecated(&local_88,mtTreshold);
   }
   return;
 LAB_1438da6b6:
@@ -592,11 +589,11 @@ LAB_1438da6b6:
       do {
         phVar15 = phVar15 + 1;
         if (phVar13 <= phVar15) break;
-      } while ((phVar15->m_quad).m128_f32[lVar18] < fVar3);
+      } while ((phVar15->m_quad).m128_f32[lVar17] < fVar3);
       do {
         phVar13 = phVar13 + -1;
         if (phVar13 <= phVar15) goto LAB_1438da6f6;
-      } while (fVar3 <= (phVar13->m_quad).m128_f32[lVar18]);
+      } while (fVar3 <= (phVar13->m_quad).m128_f32[lVar17]);
     } while (phVar15 < phVar13);
   }
   goto LAB_1438da6f6;
@@ -612,7 +609,7 @@ LAB_1438da6b6:
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl hkAlgorithm_Morton_sort(hkArrayView<hkVector4f> *param_1,hkAabb *param_2,int param_3)
+void __cdecl hkAlgorithm_Morton_sort(hkArrayView<hkVector4f> *range,hkAabb *aabb,int mtThreshold)
 
 {
   float fVar1;
@@ -654,12 +651,12 @@ void __cdecl hkAlgorithm_Morton_sort(hkArrayView<hkVector4f> *param_1,hkAabb *pa
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStack_118;
-  p_Var3 = &param_1->m_end->m_quad;
-  p_Var19 = &param_1->m_begin->m_quad;
+  p_Var3 = &range->m_end->m_quad;
+  p_Var19 = &range->m_begin->m_quad;
   iVar17 = (int)((longlong)p_Var3 - (longlong)p_Var19 >> 4);
   if (2 < iVar17) {
-    auVar8 = vsubps_avx((undefined1  [16])(param_2->m_max).m_quad,
-                        (undefined1  [16])(param_2->m_min).m_quad);
+    auVar8 = vsubps_avx((undefined1  [16])(aabb->m_max).m_quad,
+                        (undefined1  [16])(aabb->m_min).m_quad);
     auVar6 = vpshufd_avx(auVar8,0x55);
     auVar7 = vpshufd_avx(auVar8,0);
     auVar6 = vpmaxsd_avx(auVar7,auVar6);
@@ -669,8 +666,7 @@ void __cdecl hkAlgorithm_Morton_sort(hkArrayView<hkVector4f> *param_1,hkAabb *pa
     uVar13 = vmovmskps_avx(auVar6);
     cVar2 = ""[uVar13 & 7];
     lVar20 = (longlong)cVar2;
-    fVar5 = ((param_2->m_max).m_quad.m128_f32[lVar20] + (param_2->m_min).m_quad.m128_f32[lVar20]) *
-            0.5;
+    fVar5 = ((aabb->m_max).m_quad.m128_f32[lVar20] + (aabb->m_min).m_quad.m128_f32[lVar20]) * 0.5;
     local_e8 = (_Handle *)CONCAT44(fVar5,(int)cVar2);
     local_c8.m_begin = (hkVector4f *)0x0;
     local_c8.m_end = (hkVector4f *)0x0;
@@ -719,15 +715,15 @@ void __cdecl hkAlgorithm_Morton_sort(hkArrayView<hkVector4f> *param_1,hkAabb *pa
       p_Var19 = p_Var19 + 1;
     }
 LAB_1438da07b:
-    local_78.m_begin = param_1->m_begin;
+    local_78.m_begin = range->m_begin;
     iVar18 = (int)((longlong)p_Var19 - (longlong)local_78.m_begin >> 4);
-    iVar16 = (int)((longlong)param_1->m_end - (longlong)local_78.m_begin >> 4);
+    iVar16 = (int)((longlong)range->m_end - (longlong)local_78.m_begin >> 4);
     if ((iVar18 < 1) || (iVar16 - iVar18 < 1)) {
       if (1 < iVar16) {
         hkAlgorithm::quickSortRecursive<hkVector4f,<lambda_f4df3663d245ae3466735f1a7687f24d>_>
                   (local_78.m_begin,0,iVar16 + -1,
                    (<lambda_f4df3663d245ae3466735f1a7687f24d>)(int)cVar2);
-        local_78.m_begin = param_1->m_begin;
+        local_78.m_begin = range->m_begin;
       }
       iVar18 = iVar16 >> 1;
     }
@@ -736,12 +732,12 @@ LAB_1438da07b:
     local_d8.m_begin = local_78.m_end;
     local_c8.m_end = local_78.m_end;
     local_c8.m_begin = local_78.m_begin;
-    if (param_3 < iVar17) {
+    if (mtThreshold < iVar17) {
       _Stack_68.m128_u64[0] = local_b8.m128_u64[0];
       _Stack_68.m128_u64[1] = local_b8.m128_u64[1];
       uStack_58 = auStack_a8._0_8_;
       uStack_50 = auStack_a8._8_8_;
-      iStack_48 = param_3;
+      iStack_48 = mtThreshold;
       if ((*(char *)((longlong)hkConcurrency::singleton + 0x58) == '\0') &&
          (plVar4 = *(longlong **)((longlong)hkConcurrency::singleton + 0x50),
          plVar4 != (longlong *)0x0)) {
@@ -769,15 +765,15 @@ LAB_1438da07b:
         local_e8 = (_Handle *)(**(code **)(*plVar4 + 0x60))(plVar4,puVar15,1);
       }
       else {
-        hkAlgorithm_Morton_sort(&local_78,(hkAabb *)&_Stack_68,param_3);
+        hkAlgorithm_Morton_sort(&local_78,(hkAabb *)&_Stack_68,mtThreshold);
         local_e8 = (_Handle *)0x0;
       }
-      hkAlgorithm_Morton_sort(&local_d8,(hkAabb *)&local_98,param_3);
+      hkAlgorithm_Morton_sort(&local_d8,(hkAabb *)&local_98,mtThreshold);
       hkConcurrency::await((_Handle **)&local_e8,true);
     }
     else {
-      hkAlgorithm_Morton_sort(&local_c8,(hkAabb *)&local_b8,param_3);
-      hkAlgorithm_Morton_sort(&local_d8,(hkAabb *)&local_98,param_3);
+      hkAlgorithm_Morton_sort(&local_c8,(hkAabb *)&local_b8,mtThreshold);
+      hkAlgorithm_Morton_sort(&local_d8,(hkAabb *)&local_98,mtThreshold);
     }
   }
   return;
@@ -790,7 +786,7 @@ LAB_1438da07b:
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl hkAlgorithm::Morton::sort(hkArrayView<hkVector4f> *param_1,int param_2)
+void __cdecl hkAlgorithm::Morton::sort(hkArrayView<hkVector4f> *range,int mtThreshold)
 
 {
   undefined1 auVar1 [16];
@@ -811,9 +807,9 @@ void __cdecl hkAlgorithm::Morton::sort(hkArrayView<hkVector4f> *param_1,int para
   uStack_1c = g_vectorfConstants[0x24].m128_u32[3] ^ auVar1._12_4_;
   local_38 = g_vectorfConstants[0x24];
   hkAabb::includePoints
-            ((hkAabb *)&local_38,param_1->m_begin,
-             (int)((longlong)param_1->m_end - (longlong)param_1->m_begin >> 4));
-  hkAlgorithm_Morton_sort(param_1,(hkAabb *)&local_38,param_2);
+            ((hkAabb *)&local_38,range->m_begin,
+             (int)((longlong)range->m_end - (longlong)range->m_begin >> 4));
+  hkAlgorithm_Morton_sort(range,(hkAabb *)&local_38,mtThreshold);
   return;
 }
 
@@ -830,7 +826,7 @@ void __thiscall hkConcurrencyInternals::AsyncTask::~AsyncTask(AsyncTask *this)
 
 // 1438DA3C0  process  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/thread/concurrency/hkconcurrency.inl:208)
 
-void __thiscall hkConcurrencyInternals::AsyncTask::process(AsyncTask *this,Input *param_1)
+void __thiscall hkConcurrencyInternals::AsyncTask::process(AsyncTask *this,Input *input)
 
 {
   (**(code **)(*(longlong *)this + 0x30))();
@@ -875,7 +871,7 @@ hkConcurrencyInternals::AsyncTaskT0<<lambda_edc6848239edeefc2e3a37eb022b58f4>_>:
 
 void __cdecl
 hkAlgorithm_Morton_sort2
-          (hkArrayView<hkVector4f> *param_1,hkAabb *param_2,hkArrayView<hkVector4f> *param_3)
+          (hkArrayView<hkVector4f> *range,hkAabb *aabb,hkArrayView<hkVector4f> *buffer)
 
 {
   float fVar1;
@@ -887,14 +883,14 @@ hkAlgorithm_Morton_sort2
   undefined1 auVar7 [16];
   __m128 *p_Var8;
   uint uVar9;
-  hkVector4f *phVar10;
-  int iVar11;
-  __m128 *p_Var12;
-  int iVar13;
-  __m128 *p_Var14;
-  hkVector4f *phVar15;
-  __m128 *p_Var16;
-  longlong lVar17;
+  hkVector4f *pArr;
+  int iVar10;
+  __m128 *p_Var11;
+  int iVar12;
+  __m128 *p_Var13;
+  hkVector4f *phVar14;
+  __m128 *p_Var15;
+  longlong lVar16;
   undefined1 auStack_b8 [32];
   undefined1 local_98 [8];
   hkVector4f *phStack_90;
@@ -907,11 +903,11 @@ hkAlgorithm_Morton_sort2
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStack_b8;
-  p_Var4 = &param_1->m_end->m_quad;
-  p_Var16 = &param_1->m_begin->m_quad;
-  if (2 < (int)((longlong)p_Var4 - (longlong)p_Var16 >> 4)) {
-    auVar7 = vsubps_avx((undefined1  [16])(param_2->m_max).m_quad,
-                        (undefined1  [16])(param_2->m_min).m_quad);
+  p_Var4 = &range->m_end->m_quad;
+  p_Var15 = &range->m_begin->m_quad;
+  if (2 < (int)((longlong)p_Var4 - (longlong)p_Var15 >> 4)) {
+    auVar7 = vsubps_avx((undefined1  [16])(aabb->m_max).m_quad,
+                        (undefined1  [16])(aabb->m_min).m_quad);
     auVar5 = vpshufd_avx(auVar7,0x55);
     auVar6 = vpshufd_avx(auVar7,0);
     auVar5 = vpmaxsd_avx(auVar6,auVar5);
@@ -920,12 +916,11 @@ hkAlgorithm_Morton_sort2
     auVar5 = vcmpps_avx(auVar5,auVar7,2);
     uVar9 = vmovmskps_avx(auVar5);
     cVar3 = ""[uVar9 & 7];
-    lVar17 = (longlong)cVar3;
-    p_Var14 = &param_3->m_end->m_quad;
+    lVar16 = (longlong)cVar3;
+    p_Var13 = &buffer->m_end->m_quad;
     local_98._4_4_ =
-         ((param_2->m_max).m_quad.m128_f32[lVar17] + (param_2->m_min).m_quad.m128_f32[lVar17]) * 0.5
-    ;
-    p_Var12 = &param_3->m_begin->m_quad;
+         ((aabb->m_max).m_quad.m128_f32[lVar16] + (aabb->m_min).m_quad.m128_f32[lVar16]) * 0.5;
+    p_Var11 = &buffer->m_begin->m_quad;
     local_98._0_4_ = (int)cVar3;
     local_88.m_begin = (hkVector4f *)0x0;
     local_88.m_end = (hkVector4f *)0x0;
@@ -944,64 +939,63 @@ hkAlgorithm_Morton_sort2
     local_68 = g_vectorfConstants[0x24];
     local_48 = g_vectorfConstants[0x24];
     while( true ) {
-      fVar1 = p_Var16->m128_f32[lVar17];
-      p_Var8 = p_Var12;
+      fVar1 = p_Var15->m128_f32[lVar16];
+      p_Var8 = p_Var11;
       while (fVar1 < (float)local_98._4_4_) {
-        _Var2 = *p_Var16;
-        p_Var16 = p_Var16 + 1;
+        _Var2 = *p_Var15;
+        p_Var15 = p_Var15 + 1;
         local_68.m128_f32 = (float  [4])vminps_avx(local_68.m128_f32,_Var2.m128_f32);
         local_58 = vmaxps_avx(local_58,(undefined1  [16])_Var2);
         *p_Var8 = _Var2;
         p_Var8 = p_Var8 + 1;
-        fVar1 = p_Var16->m128_f32[lVar17];
+        fVar1 = p_Var15->m128_f32[lVar16];
       }
       while( true ) {
         p_Var4 = p_Var4 + -1;
-        if (p_Var4 <= p_Var16) goto LAB_1438d9ce4;
-        p_Var14 = p_Var14 + -1;
-        if (*(float *)((longlong)p_Var4 + lVar17 * 4) < (float)local_98._4_4_) break;
+        if (p_Var4 <= p_Var15) goto LAB_1438d9ce4;
+        p_Var13 = p_Var13 + -1;
+        if (*(float *)((longlong)p_Var4 + lVar16 * 4) < (float)local_98._4_4_) break;
         _Var2 = *p_Var4;
         local_48.m128_f32 = (float  [4])vminps_avx(local_48.m128_f32,_Var2.m128_f32);
         local_38 = vmaxps_avx(local_38,(undefined1  [16])_Var2);
-        *p_Var14 = _Var2;
+        *p_Var13 = _Var2;
       }
-      if (p_Var4 <= p_Var16) break;
+      if (p_Var4 <= p_Var15) break;
       _Var2 = *p_Var4;
       local_68.m128_f32 = (float  [4])vminps_avx(local_68.m128_f32,_Var2.m128_f32);
       local_58 = vmaxps_avx(local_58,(undefined1  [16])_Var2);
-      p_Var12 = p_Var8 + 1;
+      p_Var11 = p_Var8 + 1;
       *p_Var8 = _Var2;
-      _Var2 = *p_Var16;
+      _Var2 = *p_Var15;
       local_48.m128_f32 = (float  [4])vminps_avx(local_48.m128_f32,_Var2.m128_f32);
-      p_Var16 = p_Var16 + 1;
+      p_Var15 = p_Var15 + 1;
       local_38 = vmaxps_avx(local_38,(undefined1  [16])_Var2);
-      *p_Var14 = _Var2;
+      *p_Var13 = _Var2;
     }
 LAB_1438d9ce4:
-    phVar15 = param_1->m_begin;
-    phVar10 = param_3->m_begin;
-    iVar11 = (int)((longlong)p_Var8 - (longlong)phVar10 >> 4);
-    iVar13 = (int)((longlong)param_1->m_end - (longlong)phVar15 >> 4);
-    if ((iVar11 < 1) || (iVar13 - iVar11 < 1)) {
-      if (1 < iVar13) {
+    phVar14 = range->m_begin;
+    pArr = buffer->m_begin;
+    iVar10 = (int)((longlong)p_Var8 - (longlong)pArr >> 4);
+    iVar12 = (int)((longlong)range->m_end - (longlong)phVar14 >> 4);
+    if ((iVar10 < 1) || (iVar12 - iVar10 < 1)) {
+      if (1 < iVar12) {
         hkAlgorithm::quickSortRecursive<hkVector4f,<lambda_24300af532f579543219913e4e9ebe19>_>
-                  (phVar10,0,iVar13 + -1,(<lambda_24300af532f579543219913e4e9ebe19>)(int)cVar3);
-        phVar10 = param_3->m_begin;
-        phVar15 = param_1->m_begin;
+                  (pArr,0,iVar12 + -1,(<lambda_24300af532f579543219913e4e9ebe19>)(int)cVar3);
+        pArr = buffer->m_begin;
+        phVar14 = range->m_begin;
       }
-      iVar11 = iVar13 >> 1;
+      iVar10 = iVar12 >> 1;
     }
-    local_88.m_end = phVar10 + iVar11;
-    phStack_90 = phVar15 + iVar11;
-    local_78.m_end = local_88.m_end + (iVar13 - iVar11);
+    local_88.m_end = pArr + iVar10;
+    phStack_90 = phVar14 + iVar10;
+    local_78.m_end = local_88.m_end + (iVar12 - iVar10);
     local_78.m_begin = local_88.m_end;
-    local_98 = (undefined1  [8])phVar15;
-    local_88.m_begin = phVar10;
+    local_98 = (undefined1  [8])phVar14;
+    local_88.m_begin = pArr;
     hkAlgorithm_Morton_sort2(&local_88,(hkAabb *)&local_68,(hkArrayView<hkVector4f> *)local_98);
-    phStack_90 = param_1->m_end;
+    phStack_90 = range->m_end;
     local_98 = (undefined1  [8])
-               (param_1->m_begin + (int)((longlong)local_88.m_end - (longlong)local_88.m_begin >> 4)
-               );
+               (range->m_begin + (int)((longlong)local_88.m_end - (longlong)local_88.m_begin >> 4));
     hkAlgorithm_Morton_sort2(&local_78,(hkAabb *)&local_48,(hkArrayView<hkVector4f> *)local_98);
   }
   return;
@@ -1011,7 +1005,7 @@ LAB_1438d9ce4:
 // 1438DA3F0  sort2  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/algorithm/sort/hkmortonsort.cpp:295)
 
 void __cdecl
-hkAlgorithm::Morton::sort2(hkArrayView<hkVector4f> *param_1,hkArrayView<hkVector4f> *param_2)
+hkAlgorithm::Morton::sort2(hkArrayView<hkVector4f> *range,hkArrayView<hkVector4f> *buffer)
 
 {
   return;

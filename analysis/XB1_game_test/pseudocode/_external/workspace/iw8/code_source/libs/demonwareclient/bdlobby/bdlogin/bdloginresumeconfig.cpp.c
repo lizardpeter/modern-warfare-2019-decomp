@@ -112,10 +112,10 @@ bool __thiscall bdLoginResumeConfig::isInitialized(bdLoginResumeConfig *this)
 // 1435B3950  setAccountInfo  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlogin/bdloginresumeconfig.cpp:67)
 
 void __thiscall
-bdLoginResumeConfig::setAccountInfo(bdLoginResumeConfig *this,bdUnoAccountInfo *param_1)
+bdLoginResumeConfig::setAccountInfo(bdLoginResumeConfig *this,bdUnoAccountInfo *accountInfo)
 
 {
-  bdUnoAccountInfo::operator=(&this->m_accountInfo,param_1);
+  bdUnoAccountInfo::operator=(&this->m_accountInfo,accountInfo);
   this->m_initialized = true;
   return;
 }
@@ -124,20 +124,20 @@ bdLoginResumeConfig::setAccountInfo(bdLoginResumeConfig *this,bdUnoAccountInfo *
 // 1435B3A80  setSubscription  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlogin/bdloginresumeconfig.cpp:73)
 
 void __thiscall
-bdLoginResumeConfig::setSubscription(bdLoginResumeConfig *this,bdUnoSubscription *param_1)
+bdLoginResumeConfig::setSubscription(bdLoginResumeConfig *this,bdUnoSubscription *subscriptions)
 
 {
-  this->m_subscriptions = param_1;
+  this->m_subscriptions = subscriptions;
   return;
 }
 
 
 // 1435B3A50  setNumSubscriptions  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlogin/bdloginresumeconfig.cpp:78)
 
-void __thiscall bdLoginResumeConfig::setNumSubscriptions(bdLoginResumeConfig *this,ushort param_1)
+void __thiscall bdLoginResumeConfig::setNumSubscriptions(bdLoginResumeConfig *this,ushort numSubs)
 
 {
-  this->m_numSubscriptions = param_1;
+  this->m_numSubscriptions = numSubs;
   return;
 }
 
@@ -145,30 +145,31 @@ void __thiscall bdLoginResumeConfig::setNumSubscriptions(bdLoginResumeConfig *th
 // 1435B3A90  setTermsOfService  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlogin/bdloginresumeconfig.cpp:83)
 
 void __thiscall
-bdLoginResumeConfig::setTermsOfService(bdLoginResumeConfig *this,bdUnoTermsOfService *param_1)
+bdLoginResumeConfig::setTermsOfService
+          (bdLoginResumeConfig *this,bdUnoTermsOfService *termsOfService)
 
 {
-  this->m_termsOfService = param_1;
+  this->m_termsOfService = termsOfService;
   return;
 }
 
 
 // 1435B39A0  setLocale  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlogin/bdloginresumeconfig.cpp:88)
 
-bool __thiscall bdLoginResumeConfig::setLocale(bdLoginResumeConfig *this,char *param_1)
+bool __thiscall bdLoginResumeConfig::setLocale(bdLoginResumeConfig *this,char *locale)
 
 {
   ulonglong uVar1;
   
-  bdHandleAssert(param_1 != (char *)0x0,"s != BD_NULL",
+  bdHandleAssert(locale != (char *)0x0,"s != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                  ,"bdStrlen",0x110,"null ptr in bdStrlen");
   uVar1 = 0xffffffffffffffff;
   do {
     uVar1 = uVar1 + 1;
-  } while (param_1[uVar1] != '\0');
+  } while (locale[uVar1] != '\0');
   if (uVar1 < 7) {
-    bdStrlcpy(this->m_locale,param_1,6);
+    bdStrlcpy(this->m_locale,locale,6);
     return true;
   }
   return false;
@@ -177,20 +178,20 @@ bool __thiscall bdLoginResumeConfig::setLocale(bdLoginResumeConfig *this,char *p
 
 // 1435B3980  setFields  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlogin/bdloginresumeconfig.cpp:99)
 
-void __thiscall bdLoginResumeConfig::setFields(bdLoginResumeConfig *this,char *param_1)
+void __thiscall bdLoginResumeConfig::setFields(bdLoginResumeConfig *this,char *fields)
 
 {
-  bdStrlcpy(this->m_fields,param_1,8);
+  bdStrlcpy(this->m_fields,fields,8);
   return;
 }
 
 
 // 1435B3A60  setSource  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlogin/bdloginresumeconfig.cpp:104)
 
-void __thiscall bdLoginResumeConfig::setSource(bdLoginResumeConfig *this,char *param_1)
+void __thiscall bdLoginResumeConfig::setSource(bdLoginResumeConfig *this,char *source)
 
 {
-  bdStrlcpy(this->m_source,param_1,8);
+  bdStrlcpy(this->m_source,source,8);
   return;
 }
 

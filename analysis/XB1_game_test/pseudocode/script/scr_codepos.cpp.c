@@ -9,15 +9,15 @@
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_CodePos_ClearTempMemory(scrContext_t *param_1)
+void __cdecl Scr_CodePos_ClearTempMemory(scrContext_t *scrContext)
 
 {
-  if ((param_1->m_varPub).readWriteTempHunkUser == (HunkUser *)0x0) {
+  if ((scrContext->m_varPub).readWriteTempHunkUser == (HunkUser *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_codepos.cpp",0x38,
                        ASSERT_TYPE_ASSERT,"( scrContext.m_varPub.readWriteTempHunkUser )","%s");
   }
-  Mem_HunkUser_Reset((param_1->m_varPub).readWriteTempHunkUser);
+  Mem_HunkUser_Reset((scrContext->m_varPub).readWriteTempHunkUser);
   return;
 }
 
@@ -31,17 +31,17 @@ void __cdecl Scr_CodePos_ClearTempMemory(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_CodePos_CheckClearTempMemory(scrContext_t *param_1)
+void __cdecl Scr_CodePos_CheckClearTempMemory(scrContext_t *scrContext)
 
 {
   ulong64 uVar1;
   
-  if ((param_1->m_varPub).readWriteTempHunkUser == (HunkUser *)0x0) {
+  if ((scrContext->m_varPub).readWriteTempHunkUser == (HunkUser *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_codepos.cpp",0x48,
                        ASSERT_TYPE_ASSERT,"( scrContext.m_varPub.readWriteTempHunkUser )","%s");
   }
-  uVar1 = Mem_HunkUser_GetUsedSize((param_1->m_varPub).readWriteTempHunkUser);
+  uVar1 = Mem_HunkUser_GetUsedSize((scrContext->m_varPub).readWriteTempHunkUser);
   if (uVar1 != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_codepos.cpp",0x49,
@@ -65,21 +65,21 @@ void __cdecl Scr_CodePos_CheckClearTempMemory(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_LoadCanonicalStrings(scrContext_t *param_1,MemCardFileHandle param_2)
+void __cdecl Scr_LoadCanonicalStrings(scrContext_t *scrContext,MemCardFileHandle fileHandle)
 
 {
-  CanonicalStringData *pCVar1;
+  CanonicalStringData *buffer;
   uint local_res8 [2];
   uint local_res18 [2];
   
-  pCVar1 = g_scrCanonicalStringPub.canonicalStringData;
-  if (param_1->m_Instance != SCRIPTINSTANCE_SERVER) {
+  buffer = g_scrCanonicalStringPub.canonicalStringData;
+  if (scrContext->m_Instance != SCRIPTINSTANCE_SERVER) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_codepos.cpp",0x53,
                        ASSERT_TYPE_ASSERT,"( scrContext.m_Instance == SCRIPTINSTANCE_SERVER )","%s")
     ;
   }
-  if ((param_1->m_varPub).developer != false) {
+  if ((scrContext->m_varPub).developer != false) {
     if (g_canonicalStrCount != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_codepos.cpp",0x58,
@@ -97,12 +97,12 @@ void __cdecl Scr_LoadCanonicalStrings(scrContext_t *param_1,MemCardFileHandle pa
                          ASSERT_TYPE_ASSERT,"( g_scrCanonicalStringPub.canonicalStringLimit > 0 )",
                          "%s");
     }
-    ReadFromDevice(local_res8,4,param_2);
+    ReadFromDevice(local_res8,4,fileHandle);
     if (0x64000 < local_res8[0]) {
       Com_PrintError(0xf,"Could not load canonical string buffer, too large. %d > %d \n");
       return;
     }
-    ReadFromDevice(local_res18,4,param_2);
+    ReadFromDevice(local_res18,4,fileHandle);
     if (0x1c000 < local_res18[0]) {
       Com_PrintError(0xf,"Could not load canonical string offets, too large. %d > %d \n");
       return;
@@ -114,8 +114,8 @@ void __cdecl Scr_LoadCanonicalStrings(scrContext_t *param_1,MemCardFileHandle pa
       return;
     }
     g_scrCanonicalStringPub.canonicalStringBufferSize = local_res8[0];
-    ReadFromDevice(pCVar1->stringBuffer,(ulonglong)local_res8[0],param_2);
-    ReadFromDevice(pCVar1,(ulonglong)g_scrCanonicalStringPub.canonicalStringLimit << 2,param_2);
+    ReadFromDevice(buffer->stringBuffer,(ulonglong)local_res8[0],fileHandle);
+    ReadFromDevice(buffer,(ulonglong)g_scrCanonicalStringPub.canonicalStringLimit << 2,fileHandle);
   }
   return;
 }
@@ -123,21 +123,21 @@ void __cdecl Scr_LoadCanonicalStrings(scrContext_t *param_1,MemCardFileHandle pa
 
 // 1414561F0  Scr_SkipCanonicalStrings  (script/scr_codepos.cpp:126)
 
-void __cdecl Scr_SkipCanonicalStrings(MemCardFileHandle param_1)
+void __cdecl Scr_SkipCanonicalStrings(MemCardFileHandle fileHandle)
 
 {
   uint local_res10 [2];
   uint local_res18 [4];
   
-  ReadFromDevice(local_res18,4,param_1);
-  ReadFromDevice(local_res10,4,param_1);
+  ReadFromDevice(local_res18,4,fileHandle);
+  ReadFromDevice(local_res10,4,fileHandle);
   if (0x6ffe < local_res10[0] - 1) {
     Com_PrintError(0xf,
                    "Invalid canonicalStringOffsetCount (%d). Save format may have changed, replace save game.\n"
                   );
   }
-  ReadFromDevice((void *)0x0,(ulonglong)local_res18[0],param_1);
-  ReadFromDevice((void *)0x0,(ulonglong)local_res10[0] << 2,param_1);
+  ReadFromDevice((void *)0x0,(ulonglong)local_res18[0],fileHandle);
+  ReadFromDevice((void *)0x0,(ulonglong)local_res10[0] << 2,fileHandle);
   return;
 }
 
@@ -151,14 +151,14 @@ void __cdecl Scr_SkipCanonicalStrings(MemCardFileHandle param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_SetUseCodePosMap(scrContext_t *param_1,int param_2)
+void __cdecl Scr_SetUseCodePosMap(scrContext_t *scrContext,int useCodePosMap)
 
 {
-  if ((param_2 != 0) && ((param_1->m_parserPub).codeOffsetMap != (CodeOffsetMap *)0x0)) {
-    (param_1->m_parserPub).useCodeOffsetMap = 1;
+  if ((useCodePosMap != 0) && ((scrContext->m_parserPub).codeOffsetMap != (CodeOffsetMap *)0x0)) {
+    (scrContext->m_parserPub).useCodeOffsetMap = 1;
     return;
   }
-  (param_1->m_parserPub).useCodeOffsetMap = 0;
+  (scrContext->m_parserPub).useCodeOffsetMap = 0;
   return;
 }
 
@@ -174,34 +174,34 @@ void __cdecl Scr_SetUseCodePosMap(scrContext_t *param_1,int param_2)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-int __cdecl Scr_GenerateCodePosMap(scrContext_t *param_1,MemCardFileHandle param_2)
+int __cdecl Scr_GenerateCodePosMap(scrContext_t *scrContext,MemCardFileHandle fileHandle)
 
 {
   undefined1 *puVar1;
   uchar uVar2;
   Scr_SourceType_t SVar3;
   char cVar4;
-  int iVar5;
-  longlong lVar6;
-  uchar *puVar7;
-  int iVar8;
-  CodeOffsetMap *pCVar9;
-  longlong lVar10;
-  uchar *puVar11;
-  CodeOffsetMap *pCVar12;
+  int toLen;
+  longlong lVar5;
+  uchar *puVar6;
+  int iVar7;
+  CodeOffsetMap *pCVar8;
+  longlong lVar9;
+  uchar *puVar10;
+  CodeOffsetMap *pCVar11;
+  char *pcVar12;
   char *pcVar13;
-  char *pcVar14;
-  uchar *puVar15;
+  uchar *puVar14;
+  uint uVar15;
   uint uVar16;
-  uint uVar17;
-  longlong lVar18;
-  Scr_SourceType_t *pSVar19;
-  char *pcVar20;
-  CodeOffsetMap *pCVar21;
-  scrContext_t *psVar22;
-  int iVar23;
-  int iVar24;
-  uchar *puVar25;
+  longlong lVar17;
+  Scr_SourceType_t *pSVar18;
+  char *codePos;
+  CodeOffsetMap *pCVar19;
+  scrContext_t *scrContext_00;
+  int iVar20;
+  int iVar21;
+  uchar *puVar22;
   undefined1 auStackY_188 [32];
   int local_148;
   uint local_144;
@@ -229,143 +229,144 @@ int __cdecl Scr_GenerateCodePosMap(scrContext_t *param_1,MemCardFileHandle param
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_188;
-  if ((param_1->m_varPub).developer == false) {
-    iVar24 = 0;
+  if ((scrContext->m_varPub).developer == false) {
+    iVar21 = 0;
   }
   else {
-    local_f8 = param_2.handle;
-    local_f0 = param_1;
+    local_f8 = fileHandle.handle;
+    local_f0 = scrContext;
     Mem_Ownership_AllocAcquire(SCRIPT_COMPILE_DEBUG);
-    Scr_RestartDebuggerRemote(param_1);
-    Scr_CodePos_CheckClearTempMemory(param_1);
-    if ((param_1->m_parserPub).codeOffsetMap != (CodeOffsetMap *)0x0) {
+    Scr_RestartDebuggerRemote(scrContext);
+    Scr_CodePos_CheckClearTempMemory(scrContext);
+    if ((scrContext->m_parserPub).codeOffsetMap != (CodeOffsetMap *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_codepos.cpp",0xca,
                          ASSERT_TYPE_ASSERT,"( !pScrParserPub->codeOffsetMap )","%s");
     }
-    if ((param_1->m_parserPub).codeOffsetMapLen != 0) {
+    if ((scrContext->m_parserPub).codeOffsetMapLen != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_codepos.cpp",0xcb,
                          ASSERT_TYPE_ASSERT,"( !pScrParserPub->codeOffsetMapLen )","%s");
     }
-    if ((param_1->m_parserPub).useCodeOffsetMap != 0) {
+    if ((scrContext->m_parserPub).useCodeOffsetMap != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_codepos.cpp",0xcc,
                          ASSERT_TYPE_ASSERT,"( !pScrParserPub->useCodeOffsetMap )","%s");
     }
-    ReadFromDevice(&local_134,4,param_2);
-    ReadFromDevice(&local_140,4,param_2);
+    ReadFromDevice(&local_134,4,fileHandle);
+    ReadFromDevice(&local_140,4,fileHandle);
     if (0x6ffe < local_140 - 1) {
       Com_PrintError(0xf,
                      "Invalid canonicalStringOffsetCount (%d). Save format may have changed, replace save game.\n"
                     );
     }
-    ReadFromDevice((void *)0x0,(ulonglong)local_134,param_2);
-    ReadFromDevice((void *)0x0,(ulonglong)local_140 << 2,param_2);
-    ReadFromDevice(&local_130,4,param_2);
-    (param_1->m_parserPub).codeOffsetMapLen = local_130;
-    pCVar9 = Scr_Mem_DebugAlloc(param_1,(longlong)(int)local_130 * 0x14,"Scr_GenerateCodePosMap");
-    iVar24 = 0;
-    (param_1->m_parserPub).codeOffsetMap = pCVar9;
-    (param_1->m_parserPub).useCodeOffsetMap = 1;
+    ReadFromDevice((void *)0x0,(ulonglong)local_134,fileHandle);
+    ReadFromDevice((void *)0x0,(ulonglong)local_140 << 2,fileHandle);
+    ReadFromDevice(&local_130,4,fileHandle);
+    (scrContext->m_parserPub).codeOffsetMapLen = local_130;
+    pCVar8 = Scr_Mem_DebugAlloc(scrContext,(longlong)(int)local_130 * 0x14,"Scr_GenerateCodePosMap")
+    ;
+    iVar21 = 0;
+    (scrContext->m_parserPub).codeOffsetMap = pCVar8;
+    (scrContext->m_parserPub).useCodeOffsetMap = 1;
     if (0 < (int)local_130) {
-      lVar18 = 0;
+      lVar17 = 0;
       do {
-        pSVar19 = &((param_1->m_parserPub).codeOffsetMap)->type + lVar18;
-        ReadFromDevice(local_d8,0x10,param_2);
-        iVar24 = iVar24 + 1;
-        *pSVar19 = local_d8[0];
-        lVar18 = lVar18 + 0x14;
-        *(uint *)(pSVar19 + 4) = local_d4;
-        *(int *)(pSVar19 + 8) = local_d0;
-        *(int *)(pSVar19 + 0xc) = local_cc;
-        *(int *)(pSVar19 + 0x10) = -1;
-      } while (iVar24 < (int)local_130);
+        pSVar18 = &((scrContext->m_parserPub).codeOffsetMap)->type + lVar17;
+        ReadFromDevice(local_d8,0x10,fileHandle);
+        iVar21 = iVar21 + 1;
+        *pSVar18 = local_d8[0];
+        lVar17 = lVar17 + 0x14;
+        *(uint *)(pSVar18 + 4) = local_d4;
+        *(int *)(pSVar18 + 8) = local_d0;
+        *(int *)(pSVar18 + 0xc) = local_cc;
+        *(int *)(pSVar18 + 0x10) = -1;
+      } while (iVar21 < (int)local_130);
     }
-    ReadFromDevice(local_110,4,param_2);
-    uVar16 = 0;
+    ReadFromDevice(local_110,4,fileHandle);
+    uVar15 = 0;
     local_144 = 0;
     Mem_Ownership_AllocRelease(SCRIPT_COMPILE_DEBUG);
     while (local_134 = local_110[0] - 1, -1 < (int)local_134) {
-      ReadFromDevice(&local_148,4,param_2);
+      ReadFromDevice(&local_148,4,fileHandle);
       local_110[0] = local_134;
       if (-1 < local_148) {
-        ReadFromDevice(&local_13c,4,param_2);
+        ReadFromDevice(&local_13c,4,fileHandle);
         if (0x80 < local_13c) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_codepos.cpp",0xf1,
                              ASSERT_TYPE_ASSERT,"( ( nameLen <= sizeof( filename ) ) )",
                              "( nameLen ) = %i");
         }
-        ReadFromDevice(local_c8,(longlong)(int)local_13c,param_2);
-        lVar18 = -1;
+        ReadFromDevice(local_c8,(longlong)(int)local_13c,fileHandle);
+        lVar17 = -1;
         do {
-          lVar10 = lVar18 + 1;
-          lVar6 = lVar18 + 1;
-          lVar18 = lVar10;
-        } while (local_c8[lVar6] != '\0');
-        if (local_13c != (int)lVar10 + 1U) {
+          lVar9 = lVar17 + 1;
+          lVar5 = lVar17 + 1;
+          lVar17 = lVar9;
+        } while (local_c8[lVar5] != '\0');
+        if (local_13c != (int)lVar9 + 1U) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_codepos.cpp",0xf4,
                              ASSERT_TYPE_ASSERT,"( nameLen == ( int )strlen( filename ) + 1 )","%s")
           ;
         }
         local_148 = local_148 - local_13c;
-        if ((param_1->m_varPub).readWriteTempHunkUser == (HunkUser *)0x0) {
+        if ((scrContext->m_varPub).readWriteTempHunkUser == (HunkUser *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_codepos.cpp",0x2f,
                              ASSERT_TYPE_ASSERT,"( scrContext.m_varPub.readWriteTempHunkUser )","%s"
                             );
         }
-        puVar11 = Mem_HunkUser_AllocInternal
-                            ((param_1->m_varPub).readWriteTempHunkUser,(longlong)(local_148 + 1),
+        puVar10 = Mem_HunkUser_AllocInternal
+                            ((scrContext->m_varPub).readWriteTempHunkUser,(longlong)(local_148 + 1),
                              0x10,"Scr_CodePos_AllocTempMemory");
-        local_100 = puVar11;
+        local_100 = puVar10;
         if (0 < local_148) {
-          ReadFromDevice(puVar11,(longlong)local_148,param_2);
+          ReadFromDevice(puVar10,(longlong)local_148,fileHandle);
         }
-        puVar11[local_148] = '\0';
-        ReadFromDevice(&local_138,4,param_2);
-        ReadFromDevice(&local_12c,4,param_2);
+        puVar10[local_148] = '\0';
+        ReadFromDevice(&local_138,4,fileHandle);
+        ReadFromDevice(&local_12c,4,fileHandle);
         if (local_138 < 0) {
-          if ((param_1->m_varPub).readWriteTempHunkUser == (HunkUser *)0x0) {
+          if ((scrContext->m_varPub).readWriteTempHunkUser == (HunkUser *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_codepos.cpp",0x38,
                                ASSERT_TYPE_ASSERT,"( scrContext.m_varPub.readWriteTempHunkUser )",
                                "%s");
           }
-          Mem_HunkUser_Reset((param_1->m_varPub).readWriteTempHunkUser);
+          Mem_HunkUser_Reset((scrContext->m_varPub).readWriteTempHunkUser);
           local_110[0] = local_134;
         }
         else {
-          local_120 = Scr_GetSourceInfo(param_1,local_c8);
-          iVar24 = local_148;
+          local_120 = Scr_GetSourceInfo(scrContext,local_c8);
+          iVar21 = local_148;
           if (local_120 == (SourceBufferInfo *)0x0) {
-            uVar17 = local_144;
-            if (uVar16 < (param_1->m_parserPub).codeOffsetMapLen) {
+            uVar16 = local_144;
+            if (uVar15 < (scrContext->m_parserPub).codeOffsetMapLen) {
               do {
-                iVar24 = (param_1->m_parserPub).codeOffsetMap[uVar16].codeOffset;
-                uVar17 = uVar16;
-                if (local_12c <= iVar24) break;
-                if (iVar24 < local_138) {
+                iVar21 = (scrContext->m_parserPub).codeOffsetMap[uVar15].codeOffset;
+                uVar16 = uVar15;
+                if (local_12c <= iVar21) break;
+                if (iVar21 < local_138) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_codepos.cpp"
                                      ,0x10b,ASSERT_TYPE_ASSERT,
                                      "( pScrParserPub->codeOffsetMap[fromEndCodeIndex].codeOffset >= startBufferCodeOffset )"
                                      ,"%s");
                 }
-                uVar16 = uVar16 + 1;
-                uVar17 = uVar16;
-              } while (uVar16 < (param_1->m_parserPub).codeOffsetMapLen);
+                uVar15 = uVar15 + 1;
+                uVar16 = uVar15;
+              } while (uVar15 < (scrContext->m_parserPub).codeOffsetMapLen);
             }
-            local_144 = uVar17;
-            if ((param_1->m_varPub).readWriteTempHunkUser == (HunkUser *)0x0) {
+            local_144 = uVar16;
+            if ((scrContext->m_varPub).readWriteTempHunkUser == (HunkUser *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_codepos.cpp",
                                  0x38,ASSERT_TYPE_ASSERT,
                                  "( scrContext.m_varPub.readWriteTempHunkUser )","%s");
             }
-            Mem_HunkUser_Reset((param_1->m_varPub).readWriteTempHunkUser);
+            Mem_HunkUser_Reset((scrContext->m_varPub).readWriteTempHunkUser);
             local_110[0] = local_134;
           }
           else {
@@ -374,117 +375,117 @@ int __cdecl Scr_GenerateCodePosMap(scrContext_t *param_1,MemCardFileHandle param
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_codepos.cpp",
                                  0x113,ASSERT_TYPE_ASSERT,"( toInfo->codePos )","%s");
             }
-            pcVar13 = local_120->codePos;
-            if (pcVar13 < (param_1->m_varPub).programBuffer) {
+            pcVar12 = local_120->codePos;
+            if (pcVar12 < (scrContext->m_varPub).programBuffer) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_context.h",0xc5,
                                  ASSERT_TYPE_ASSERT,
                                  "( codePos >= scrContext.m_varPub.programBuffer )","%s");
             }
             if (0x7fffff <
-                (ulonglong)((longlong)pcVar13 - (longlong)(param_1->m_varPub).programBuffer)) {
+                (ulonglong)((longlong)pcVar12 - (longlong)(scrContext->m_varPub).programBuffer)) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_context.h",199,
                                  ASSERT_TYPE_ASSERT,
                                  "( ( codePos - scrContext.m_varPub.programBuffer ) <= MAX_SCRIPT_OFFSET )"
                                  ,"%s");
             }
-            pCVar9 = (CodeOffsetMap *)local_120->sourceBuf;
-            iVar23 = *(int *)&(param_1->m_varPub).programBuffer;
-            local_118 = pCVar9;
-            if (pCVar9 == (CodeOffsetMap *)0x0) {
+            pCVar8 = (CodeOffsetMap *)local_120->sourceBuf;
+            iVar20 = *(int *)&(scrContext->m_varPub).programBuffer;
+            local_118 = pCVar8;
+            if (pCVar8 == (CodeOffsetMap *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_codepos.cpp",
                                  0x119,ASSERT_TYPE_ASSERT,"( toBuf )","%s");
             }
-            iVar5 = local_120->len;
-            if ((local_148 == iVar5) &&
-               (iVar8 = memcmp(puVar11,pCVar9,(longlong)local_148), iVar8 == 0)) {
-              uVar16 = local_144;
-              if (local_144 < (param_1->m_parserPub).codeOffsetMapLen) {
+            toLen = local_120->len;
+            if ((local_148 == toLen) &&
+               (iVar7 = memcmp(puVar10,pCVar8,(longlong)local_148), iVar7 == 0)) {
+              uVar15 = local_144;
+              if (local_144 < (scrContext->m_parserPub).codeOffsetMapLen) {
                 do {
-                  iVar24 = (param_1->m_parserPub).codeOffsetMap[uVar16].codeOffset;
-                  param_2.handle = local_f8;
-                  if (local_12c <= iVar24) break;
-                  if (iVar24 < local_138) {
+                  iVar21 = (scrContext->m_parserPub).codeOffsetMap[uVar15].codeOffset;
+                  fileHandle.handle = local_f8;
+                  if (local_12c <= iVar21) break;
+                  if (iVar21 < local_138) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_codepos.cpp"
                                        ,300,ASSERT_TYPE_ASSERT,
                                        "( pScrParserPub->codeOffsetMap[fromEndCodeIndex].codeOffset >= startBufferCodeOffset )"
                                        ,"%s");
                   }
-                  pCVar9 = (param_1->m_parserPub).codeOffsetMap;
-                  uVar17 = uVar16 + 1;
-                  pCVar9[uVar16].newCodeOffest =
-                       pCVar9[uVar16].codeOffset + (((int)pcVar13 - iVar23) - local_138);
-                  uVar16 = uVar17;
-                } while (uVar17 < (param_1->m_parserPub).codeOffsetMapLen);
+                  pCVar8 = (scrContext->m_parserPub).codeOffsetMap;
+                  uVar16 = uVar15 + 1;
+                  pCVar8[uVar15].newCodeOffest =
+                       pCVar8[uVar15].codeOffset + (((int)pcVar12 - iVar20) - local_138);
+                  uVar15 = uVar16;
+                } while (uVar16 < (scrContext->m_parserPub).codeOffsetMapLen);
               }
-              local_144 = uVar16;
-              uVar16 = local_144;
-              Scr_CodePos_ClearTempMemory(param_1);
+              local_144 = uVar15;
+              uVar15 = local_144;
+              Scr_CodePos_ClearTempMemory(scrContext);
               local_110[0] = local_134;
             }
             else {
-              uVar16 = 0;
-              iVar23 = 0;
-              local_e0 = Scr_GetDiffLineMap(param_1,local_c8,puVar11,iVar24,(uchar *)pCVar9,iVar5,
-                                            (_ScrDiffFiles *)0x0);
-              pCVar9 = local_118;
+              uVar15 = 0;
+              iVar20 = 0;
+              local_e0 = Scr_GetDiffLineMap(scrContext,local_c8,puVar10,iVar21,(uchar *)pCVar8,toLen
+                                            ,(_ScrDiffFiles *)0x0);
+              pCVar8 = local_118;
               if (local_e0 == (int *)0x0) {
-                Scr_CodePos_ClearTempMemory(param_1);
+                Scr_CodePos_ClearTempMemory(scrContext);
                 return 0;
               }
               local_128 = 0;
-              puVar15 = puVar11;
+              puVar14 = puVar10;
               if (0 < (longlong)local_148) {
                 do {
-                  uVar16 = uVar16 + 1;
-                  uVar2 = *puVar15;
+                  uVar15 = uVar15 + 1;
+                  uVar2 = *puVar14;
                   while (uVar2 != '\0') {
-                    puVar15 = puVar15 + 1;
-                    uVar2 = *puVar15;
+                    puVar14 = puVar14 + 1;
+                    uVar2 = *puVar14;
                   }
-                  puVar15 = puVar15 + 1;
-                  param_2.handle = local_f8;
-                  local_128 = uVar16;
-                } while ((longlong)puVar15 - (longlong)puVar11 < (longlong)local_148);
+                  puVar14 = puVar14 + 1;
+                  fileHandle.handle = local_f8;
+                  local_128 = uVar15;
+                } while ((longlong)puVar14 - (longlong)puVar10 < (longlong)local_148);
               }
               local_e8 = 0;
-              puVar15 = puVar11;
-              puVar25 = puVar11;
-              local_108 = puVar11;
-              if (local_144 < (param_1->m_parserPub).codeOffsetMapLen) {
+              puVar14 = puVar10;
+              puVar22 = puVar10;
+              local_108 = puVar10;
+              if (local_144 < (scrContext->m_parserPub).codeOffsetMapLen) {
 LAB_141454ead:
-                psVar22 = local_f0;
-                local_118 = (param_1->m_parserPub).codeOffsetMap;
-                iVar24 = local_118[local_144].codeOffset;
+                scrContext_00 = local_f0;
+                local_118 = (scrContext->m_parserPub).codeOffsetMap;
+                iVar21 = local_118[local_144].codeOffset;
                 local_118 = local_118 + local_144;
-                param_2.handle = local_f8;
-                if (iVar24 < local_12c) {
-                  lVar18 = (longlong)puVar25 - (longlong)puVar11;
-                  while (puVar7 = puVar25, lVar18 <= local_118->sourcePos) {
-                    uVar2 = *puVar7;
-                    puVar25 = puVar7;
+                fileHandle.handle = local_f8;
+                if (iVar21 < local_12c) {
+                  lVar17 = (longlong)puVar22 - (longlong)puVar10;
+                  while (puVar6 = puVar22, lVar17 <= local_118->sourcePos) {
+                    uVar2 = *puVar6;
+                    puVar22 = puVar6;
                     while (uVar2 != '\0') {
-                      puVar25 = puVar25 + 1;
-                      uVar2 = *puVar25;
+                      puVar22 = puVar22 + 1;
+                      uVar2 = *puVar22;
                     }
-                    iVar23 = iVar23 + 1;
+                    iVar20 = iVar20 + 1;
                     local_e8 = local_e8 + 1;
-                    lVar18 = (longlong)(puVar25 + 1) - (longlong)puVar11;
-                    puVar15 = puVar7;
-                    puVar25 = puVar25 + 1;
-                    local_108 = puVar7;
+                    lVar17 = (longlong)(puVar22 + 1) - (longlong)puVar10;
+                    puVar14 = puVar6;
+                    puVar22 = puVar22 + 1;
+                    local_108 = puVar6;
                   }
-                  if (iVar24 < local_138) {
+                  if (iVar21 < local_138) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_codepos.cpp"
                                        ,0x151,ASSERT_TYPE_ASSERT,
                                        "( codeOffsetEntry->codeOffset >= startBufferCodeOffset )",
                                        "%s");
                   }
-                  if (local_128 <= iVar23 - 1U) {
+                  if (local_128 <= iVar20 - 1U) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_codepos.cpp"
                                        ,0x153,ASSERT_TYPE_ASSERT,
@@ -492,29 +493,29 @@ LAB_141454ead:
                                        "fromLine - 1 doesn\'t index fromLineCount\n\t%i not in [0, %i)"
                                       );
                   }
-                  iVar24 = local_e0[local_e8 + -1];
-                  pCVar21 = pCVar9;
-                  if (iVar24 < 0) {
+                  iVar21 = local_e0[local_e8 + -1];
+                  pCVar19 = pCVar8;
+                  if (iVar21 < 0) {
 LAB_141455425:
                     Com_Printf(0x17,"Deleted thread in file \'%s\', line %d:\n");
                     Com_Printf(0x17,"%s\n\n\n");
-                    psVar22 = param_1;
+                    scrContext_00 = scrContext;
                   }
                   else {
                     while( true ) {
-                      SVar3 = pCVar21->type;
-                      pCVar12 = pCVar21;
+                      SVar3 = pCVar19->type;
+                      pCVar11 = pCVar19;
                       while (SVar3 != SOURCE_TYPE_NONE) {
-                        pCVar12 = (CodeOffsetMap *)&pCVar12->field_0x1;
-                        SVar3 = *(Scr_SourceType_t *)pCVar12;
+                        pCVar11 = (CodeOffsetMap *)&pCVar11->field_0x1;
+                        SVar3 = *(Scr_SourceType_t *)pCVar11;
                       }
-                      puVar1 = &pCVar12->field_0x1;
-                      if (iVar24 == 0) break;
-                      iVar24 = iVar24 + -1;
-                      pCVar21 = (CodeOffsetMap *)puVar1;
+                      puVar1 = &pCVar11->field_0x1;
+                      if (iVar21 == 0) break;
+                      iVar21 = iVar21 + -1;
+                      pCVar19 = (CodeOffsetMap *)puVar1;
                     }
-                    puVar11 = (uchar *)((((longlong)local_118->sourcePos - (longlong)puVar15) -
-                                        (longlong)pCVar9) + (longlong)pCVar21) + (longlong)local_100
+                    puVar10 = (uchar *)((((longlong)local_118->sourcePos - (longlong)puVar14) -
+                                        (longlong)pCVar8) + (longlong)pCVar19) + (longlong)local_100
                     ;
                     if (local_120 < (local_f0->m_parserPub).sourceBufferLookup) {
                     /* WARNING: Subroutine does not return */
@@ -531,53 +532,53 @@ LAB_141455425:
                                          "( ( toInfo - pScrParserPub->sourceBufferLookup ) <= 2147483647 )"
                                          ,"%s");
                     }
-                    lVar18 = (longlong)local_120 -
+                    lVar17 = (longlong)local_120 -
                              (longlong)(local_f0->m_parserPub).sourceBufferLookup;
-                    lVar18 = lVar18 + SUB168(SEXT816(-0x7777777777777777) * SEXT816(lVar18),8);
-                    if (pCVar21 < pCVar9) {
+                    lVar17 = lVar17 + SUB168(SEXT816(-0x7777777777777777) * SEXT816(lVar17),8);
+                    if (pCVar19 < pCVar8) {
                     /* WARNING: Subroutine does not return */
                       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_codepos.cpp"
                                          ,0x16e,ASSERT_TYPE_ASSERT,"( toStartPos >= toBuf )","%s");
                     }
-                    if (0xffffffff < (longlong)pCVar21 - (longlong)pCVar9) {
+                    if (0xffffffff < (longlong)pCVar19 - (longlong)pCVar8) {
                     /* WARNING: Subroutine does not return */
                       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_codepos.cpp"
                                          ,0x16f,ASSERT_TYPE_ASSERT,
                                          "( ( toStartPos - toBuf ) <= 0xffffffff )","%s");
                     }
-                    if (puVar1 < pCVar9) {
+                    if (puVar1 < pCVar8) {
                     /* WARNING: Subroutine does not return */
                       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_codepos.cpp"
                                          ,0x170,ASSERT_TYPE_ASSERT,"( toEndPos >= toBuf )","%s");
                     }
-                    if (0xffffffff < (longlong)puVar1 - (longlong)pCVar9) {
+                    if (0xffffffff < (longlong)puVar1 - (longlong)pCVar8) {
                     /* WARNING: Subroutine does not return */
                       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_codepos.cpp"
                                          ,0x171,ASSERT_TYPE_ASSERT,
                                          "( ( toEndPos - toBuf ) <= 0xffffffff )","%s");
                     }
-                    if ((longlong)puVar11 < 0) {
+                    if ((longlong)puVar10 < 0) {
                     /* WARNING: Subroutine does not return */
                       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_codepos.cpp"
                                          ,0x172,ASSERT_TYPE_ASSERT,"( newSourcePos >= 0 )","%s");
                     }
-                    if (0xffffffff < (longlong)puVar11) {
+                    if (0xffffffff < (longlong)puVar10) {
                     /* WARNING: Subroutine does not return */
                       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_codepos.cpp"
                                          ,0x173,ASSERT_TYPE_ASSERT,"( newSourcePos <= 0xffffffff )",
                                          "%s");
                     }
-                    pcVar13 = Scr_GetClosestOpcodePosOfType
-                                        (local_f0,(int)(lVar18 >> 6) - (int)(lVar18 >> 0x3f),
-                                         (uint)puVar11,(int)pCVar21 - (int)pCVar9,
-                                         (int)puVar1 - (int)pCVar9,local_118->type,
+                    pcVar12 = Scr_GetClosestOpcodePosOfType
+                                        (local_f0,(int)(lVar17 >> 6) - (int)(lVar17 >> 0x3f),
+                                         (uint)puVar10,(int)pCVar19 - (int)pCVar8,
+                                         (int)puVar1 - (int)pCVar8,local_118->type,
                                          local_118->cumulOffset);
-                    param_1 = psVar22;
-                    puVar15 = local_108;
-                    if (pcVar13 == (char *)0x0) goto LAB_141455425;
-                    iVar24 = Scr_IsInOpcodeMemory(psVar22,pcVar13);
-                    pCVar21 = local_118;
-                    if (iVar24 == 0) {
+                    scrContext = scrContext_00;
+                    puVar14 = local_108;
+                    if (pcVar12 == (char *)0x0) goto LAB_141455425;
+                    iVar21 = Scr_IsInOpcodeMemory(scrContext_00,pcVar12);
+                    pCVar19 = local_118;
+                    if (iVar21 == 0) {
                     /* WARNING: Subroutine does not return */
                       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_codepos.cpp"
                                          ,0x177,ASSERT_TYPE_ASSERT,
@@ -600,8 +601,8 @@ LAB_141455425:
                                            ,0x19a,ASSERT_TYPE_ASSERT,"( type & SOURCE_TYPE_STACK0 )"
                                            ,"%s");
                       }
-                      cVar4 = *pcVar13;
-                      pcVar20 = pcVar13 + 1;
+                      cVar4 = *pcVar12;
+                      codePos = pcVar12 + 1;
                       do {
                         switch(cVar4) {
                         case '\x05':
@@ -612,7 +613,7 @@ LAB_141455425:
                         case 'e':
                         case 'n':
                         case -0x76:
-                          pcVar20 = pcVar13 + 4;
+                          codePos = pcVar12 + 4;
                           goto switchD_14145533b_caseD_14;
                         default:
                     /* WARNING: Subroutine does not return */
@@ -627,7 +628,7 @@ LAB_141455425:
                           goto switchD_14145533b_caseD_14;
                         case '#':
                         case -0x7c:
-                          pcVar20 = pcVar13 + 2;
+                          codePos = pcVar12 + 2;
                         case '\v':
                         case '\x1d':
                         case '\x1e':
@@ -641,16 +642,16 @@ LAB_141455425:
                         case -0x7f:
                         case -0x7e:
                         case -0x7d:
-                          pcVar20 = pcVar20 + 2;
+                          codePos = codePos + 2;
                         case 'J':
                         case ']':
                         case '^':
                         case 'i':
                         case 'x':
                         case 'y':
-                          local_140 = GetProgramBufferOffset(psVar22,pcVar20);
-                          pCVar21->newCodeOffest = local_140;
-                          puVar15 = local_108;
+                          local_140 = GetProgramBufferOffset(scrContext_00,codePos);
+                          pCVar19->newCodeOffest = local_140;
+                          puVar14 = local_108;
                           goto LAB_141455451;
                         case '3':
                         case 'O':
@@ -658,55 +659,55 @@ LAB_141455425:
                         case 'u':
                         case -0x6a:
                         case -0x68:
-                          local_140 = GetProgramBufferOffset(psVar22,pcVar13 + 4);
-                          pCVar21->newCodeOffest = local_140;
-                          puVar15 = local_108;
+                          local_140 = GetProgramBufferOffset(scrContext_00,pcVar12 + 4);
+                          pCVar19->newCodeOffest = local_140;
+                          puVar14 = local_108;
                           goto LAB_141455451;
                         case -0x5e:
                         case -0x5d:
                         case -0x5c:
-                          pcVar14 = Scr_FindBreakpointInfo(psVar22,pcVar13);
-                          cVar4 = *pcVar14;
+                          pcVar13 = Scr_FindBreakpointInfo(scrContext_00,pcVar12);
+                          cVar4 = *pcVar13;
                         }
                       } while( true );
                     }
-                    local_140 = GetProgramBufferOffset(psVar22,pcVar13 + 1);
-                    pCVar21->newCodeOffest = local_140;
-                    puVar15 = local_108;
+                    local_140 = GetProgramBufferOffset(scrContext_00,pcVar12 + 1);
+                    pCVar19->newCodeOffest = local_140;
+                    puVar14 = local_108;
                   }
                   goto LAB_141455451;
                 }
               }
 LAB_14145547b:
-              uVar16 = local_144;
-              if ((param_1->m_varPub).readWriteTempHunkUser == (HunkUser *)0x0) {
+              uVar15 = local_144;
+              if ((scrContext->m_varPub).readWriteTempHunkUser == (HunkUser *)0x0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_codepos.cpp",
                                    0x38,ASSERT_TYPE_ASSERT,
                                    "( scrContext.m_varPub.readWriteTempHunkUser )","%s");
               }
-              Mem_HunkUser_Reset((param_1->m_varPub).readWriteTempHunkUser);
+              Mem_HunkUser_Reset((scrContext->m_varPub).readWriteTempHunkUser);
               local_110[0] = local_134;
             }
           }
         }
       }
     }
-    Scr_CodePos_CheckClearTempMemory(param_1);
-    iVar24 = 1;
+    Scr_CodePos_CheckClearTempMemory(scrContext);
+    iVar21 = 1;
   }
-  return iVar24;
+  return iVar21;
 switchD_14145533b_caseD_14:
-  local_140 = GetProgramBufferOffset(psVar22,pcVar20 + 1);
-  pCVar21->newCodeOffest = local_140;
-  puVar15 = local_108;
+  local_140 = GetProgramBufferOffset(scrContext_00,codePos + 1);
+  pCVar19->newCodeOffest = local_140;
+  puVar14 = local_108;
 LAB_141455451:
   local_144 = local_144 + 1;
-  param_2.handle = local_f8;
-  puVar11 = local_100;
-  param_1 = psVar22;
-  puVar25 = puVar7;
-  if ((psVar22->m_parserPub).codeOffsetMapLen <= local_144) goto LAB_14145547b;
+  fileHandle.handle = local_f8;
+  puVar10 = local_100;
+  scrContext = scrContext_00;
+  puVar22 = puVar6;
+  if ((scrContext_00->m_parserPub).codeOffsetMapLen <= local_144) goto LAB_14145547b;
   goto LAB_141454ead;
 }
 
@@ -720,22 +721,22 @@ LAB_141455451:
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-uint __cdecl GetProgramBufferOffset(scrContext_t *param_1,char *param_2)
+uint __cdecl GetProgramBufferOffset(scrContext_t *scrContext,char *codePos)
 
 {
-  if (param_2 < (param_1->m_varPub).programBuffer) {
+  if (codePos < (scrContext->m_varPub).programBuffer) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_context.h",0xc5,
                        ASSERT_TYPE_ASSERT,"( codePos >= scrContext.m_varPub.programBuffer )","%s");
   }
-  if (0x7fffff < (ulonglong)((longlong)param_2 - (longlong)(param_1->m_varPub).programBuffer)) {
+  if (0x7fffff < (ulonglong)((longlong)codePos - (longlong)(scrContext->m_varPub).programBuffer)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_context.h",199,
                        ASSERT_TYPE_ASSERT,
                        "( ( codePos - scrContext.m_varPub.programBuffer ) <= MAX_SCRIPT_OFFSET )",
                        "%s");
   }
-  return (int)param_2 - *(int *)&(param_1->m_varPub).programBuffer;
+  return (int)codePos - *(int *)&(scrContext->m_varPub).programBuffer;
 }
 
 
@@ -750,31 +751,30 @@ uint __cdecl GetProgramBufferOffset(scrContext_t *param_1,char *param_2)
 
 int __cdecl
 Scr_GetOpcodeTypeInfo
-          (scrContext_t *param_1,Scr_SourceType_t param_2,char *param_3,int *param_4,int *param_5)
+          (scrContext_t *scrContext,Scr_SourceType_t type,char *codePos,int *codeOffset,
+          int *sourceIndex)
 
 {
   byte bVar1;
   uint uVar2;
   int iVar3;
   byte *pbVar4;
-  char *pcVar5;
+  char *codePos_00;
   
-  if ((param_2 &
-      (SOURCE_TYPE_WAIT|SOURCE_TYPE_BUILTIN_CALL|SOURCE_TYPE_THREAD_START|SOURCE_TYPE_CALL_POINTER|
-      SOURCE_TYPE_CALL)) == SOURCE_TYPE_NONE) {
+  if ((type & (SOURCE_TYPE_WAIT|SOURCE_TYPE_BUILTIN_CALL|SOURCE_TYPE_THREAD_START|
+               SOURCE_TYPE_CALL_POINTER|SOURCE_TYPE_CALL)) == SOURCE_TYPE_NONE) {
     iVar3 = 0;
   }
   else {
-    if ((param_2 & SOURCE_TYPE_THREAD_START) == SOURCE_TYPE_NONE) {
-      if ((param_2 &
-          (SOURCE_TYPE_WAIT|SOURCE_TYPE_BUILTIN_CALL|SOURCE_TYPE_CALL_POINTER|SOURCE_TYPE_CALL)) ==
-          SOURCE_TYPE_NONE) {
+    if ((type & SOURCE_TYPE_THREAD_START) == SOURCE_TYPE_NONE) {
+      if ((type & (SOURCE_TYPE_WAIT|SOURCE_TYPE_BUILTIN_CALL|SOURCE_TYPE_CALL_POINTER|
+                  SOURCE_TYPE_CALL)) == SOURCE_TYPE_NONE) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_codepos.cpp",0x19a,
                            ASSERT_TYPE_ASSERT,"( type & SOURCE_TYPE_STACK0 )","%s");
       }
-      bVar1 = *param_3;
-      pcVar5 = param_3 + 1;
+      bVar1 = *codePos;
+      codePos_00 = codePos + 1;
 joined_r0x000141455d26:
       if (0x9f < bVar1 - 5) {
 switchD_141455d41_caseD_1:
@@ -791,20 +791,20 @@ switchD_141455d41_caseD_1:
       case 0x60:
       case 0x69:
       case 0x85:
-        pcVar5 = param_3 + 4;
+        codePos_00 = codePos + 4;
       case 0xf:
       case 0x2f:
       case 0x41:
       case 99:
       case 0x6f:
       case 0x8e:
-        pcVar5 = pcVar5 + 1;
+        codePos_00 = codePos_00 + 1;
         break;
       default:
         goto switchD_141455d41_caseD_1;
       case 0x1e:
       case 0x7f:
-        pcVar5 = param_3 + 2;
+        codePos_00 = codePos + 2;
       case 6:
       case 0x18:
       case 0x19:
@@ -818,7 +818,7 @@ switchD_141455d41_caseD_1:
       case 0x7c:
       case 0x7d:
       case 0x7e:
-        pcVar5 = pcVar5 + 2;
+        codePos_00 = codePos_00 + 2;
         break;
       case 0x2e:
       case 0x4a:
@@ -826,7 +826,7 @@ switchD_141455d41_caseD_1:
       case 0x70:
       case 0x91:
       case 0x93:
-        pcVar5 = param_3 + 4;
+        codePos_00 = codePos + 4;
         break;
       case 0x45:
       case 0x58:
@@ -840,19 +840,19 @@ switchD_141455d41_caseD_1:
       case 0x9f:
         goto switchD_141455d41_caseD_9d;
       }
-      uVar2 = GetProgramBufferOffset(param_1,pcVar5);
-      *param_4 = uVar2;
-      *param_5 = 0;
+      uVar2 = GetProgramBufferOffset(scrContext,codePos_00);
+      *codeOffset = uVar2;
+      *sourceIndex = 0;
       return 1;
     }
-    uVar2 = GetProgramBufferOffset(param_1,param_3 + 1);
-    *param_4 = uVar2;
+    uVar2 = GetProgramBufferOffset(scrContext,codePos + 1);
+    *codeOffset = uVar2;
     iVar3 = 1;
-    *param_5 = 1;
+    *sourceIndex = 1;
   }
   return iVar3;
 switchD_141455d41_caseD_9d:
-  pbVar4 = (byte *)Scr_FindBreakpointInfo(param_1,param_3);
+  pbVar4 = (byte *)Scr_FindBreakpointInfo(scrContext,codePos);
   bVar1 = *pbVar4;
   goto joined_r0x000141455d26;
 }
@@ -868,8 +868,8 @@ switchD_141455d41_caseD_9d:
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 int * __cdecl
-Scr_GetDiffLineMap(scrContext_t *param_1,char *param_2,uchar *param_3,int param_4,uchar *param_5,
-                  int param_6,_ScrDiffFiles *param_7)
+Scr_GetDiffLineMap(scrContext_t *scrContext,char *filename,uchar *fromBuf,int fromLen,uchar *toBuf,
+                  int toLen,_ScrDiffFiles *request)
 
 {
   uchar uVar1;
@@ -880,12 +880,12 @@ Scr_GetDiffLineMap(scrContext_t *param_1,char *param_2,uchar *param_3,int param_
   _DebugMessage local_98;
   _ScrDiffFiles local_70;
   
-  uVar4 = (ulong64)param_4;
-  iVar2 = Sys_IsRemoteDebugServer(param_1);
+  uVar4 = (ulong64)fromLen;
+  iVar2 = Sys_IsRemoteDebugServer(scrContext);
   if (iVar2 == 0) {
     return (int *)0x0;
   }
-  if (param_7 == (_ScrDiffFiles *)0x0) {
+  if (request == (_ScrDiffFiles *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_codepos.cpp",0x338,
                        ASSERT_TYPE_ASSERT,"(request)","%s");
@@ -893,17 +893,17 @@ Scr_GetDiffLineMap(scrContext_t *param_1,char *param_2,uchar *param_3,int param_
   _DebugMessage::_DebugMessage(&local_98);
   _ScrDiffFiles::_ScrDiffFiles(&local_70);
   local_98.field2_0x20.scrreadfile = (_ScrReadFile *)&local_70;
-  local_70.tobuf.len = (ulong64)param_6;
-  local_70.tobuf.data = param_5;
+  local_70.tobuf.len = (ulong64)toLen;
+  local_70.tobuf.data = toBuf;
   local_98.debug_message_case = DEBUG_MESSAGE__DEBUG_MESSAGE_SCR_DIFF_FILES;
   local_70.has_frombuf = 1;
   local_70.has_tobuf = 1;
-  local_70.filename = param_2;
+  local_70.filename = filename;
   local_70.frombuf.len = uVar4;
-  local_70.frombuf.data = param_3;
-  Sys_WriteDebugSocketMessage(param_1,&local_98);
+  local_70.frombuf.data = fromBuf;
+  Sys_WriteDebugSocketMessage(scrContext,&local_98);
   iVar2 = 0;
-  puVar3 = param_3;
+  puVar3 = fromBuf;
   if (0 < (longlong)uVar4) {
     do {
       iVar2 = iVar2 + 1;
@@ -913,15 +913,15 @@ Scr_GetDiffLineMap(scrContext_t *param_1,char *param_2,uchar *param_3,int param_
         uVar1 = *puVar3;
       }
       puVar3 = puVar3 + 1;
-    } while ((longlong)puVar3 - (longlong)param_3 < (longlong)uVar4);
+    } while ((longlong)puVar3 - (longlong)fromBuf < (longlong)uVar4);
   }
-  if ((param_1->m_varPub).readWriteTempHunkUser == (HunkUser *)0x0) {
+  if ((scrContext->m_varPub).readWriteTempHunkUser == (HunkUser *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_codepos.cpp",0x2f,
                        ASSERT_TYPE_ASSERT,"( scrContext.m_varPub.readWriteTempHunkUser )","%s");
   }
   _Dst = Mem_HunkUser_AllocInternal
-                   ((param_1->m_varPub).readWriteTempHunkUser,(longlong)(iVar2 * 4) + 4,0x10,
+                   ((scrContext->m_varPub).readWriteTempHunkUser,(longlong)(iVar2 * 4) + 4,0x10,
                     "Scr_CodePos_AllocTempMemory");
   memset(_Dst,0,(longlong)(iVar2 * 4) + 4);
                     /* WARNING: Subroutine does not return */

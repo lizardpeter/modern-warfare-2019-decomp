@@ -26,15 +26,15 @@ DLogEvent_Base * __thiscall DLogEvent_Base::DLogEvent_Base(DLogEvent_Base *this)
 // 1409A67B0  DLogEvent_Base  (dlog/dlog_event_base.cpp:32)
 // global PTR_ResetData_14506a6d0 14506a6d0 HighGlobal undefined * (8)
 
-DLogEvent_Base * __thiscall DLogEvent_Base::DLogEvent_Base(DLogEvent_Base *this,int param_1)
+DLogEvent_Base * __thiscall DLogEvent_Base::DLogEvent_Base(DLogEvent_Base *this,int controllerIndex)
 
 {
   ulong64 uVar1;
   
   this->_padding_ = (longlong)&_vftable_;
   (*(code *)PTR_ResetData_14506a6d0)();
-  this->m_controllerIndex = param_1;
-  uVar1 = DLog_GetUserId(param_1);
+  this->m_controllerIndex = controllerIndex;
+  uVar1 = DLog_GetUserId(controllerIndex);
   this->m_userId = uVar1;
   return this;
 }
@@ -56,13 +56,13 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 1409A6880  Init  (dlog/dlog_event_base.cpp:40)
 
-void __thiscall DLogEvent_Base::Init(DLogEvent_Base *this,int param_1)
+void __thiscall DLogEvent_Base::Init(DLogEvent_Base *this,int controllerIndex)
 
 {
   ulong64 uVar1;
   
-  this->m_controllerIndex = param_1;
-  uVar1 = DLog_GetUserId(param_1);
+  this->m_controllerIndex = controllerIndex;
+  uVar1 = DLog_GetUserId(controllerIndex);
   this->m_userId = uVar1;
   return;
 }
@@ -73,7 +73,7 @@ void __thiscall DLogEvent_Base::Init(DLogEvent_Base *this,int param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __thiscall DLogEvent_Base::Send(DLogEvent_Base *this,bool param_1)
+void __thiscall DLogEvent_Base::Send(DLogEvent_Base *this,bool resetAfterSend)
 
 {
   char cVar1;
@@ -90,7 +90,7 @@ void __thiscall DLogEvent_Base::Send(DLogEvent_Base *this,bool param_1)
   cVar1 = (**(code **)this->_padding_)(this,&local_178);
   if (cVar1 != '\0') {
     DLog_RecordContext(&local_178);
-    if (param_1) {
+    if (resetAfterSend) {
       (**(code **)(this->_padding_ + 8))(this);
     }
   }

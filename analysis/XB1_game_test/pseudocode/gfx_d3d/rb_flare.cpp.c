@@ -16,7 +16,7 @@
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 
-void __cdecl RB_Flare_UnmapGfxMeshFlare(GfxViewInfo *param_1)
+void __cdecl RB_Flare_UnmapGfxMeshFlare(GfxViewInfo *viewInfo)
 
 {
   return;
@@ -53,7 +53,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 
-void __cdecl RB_Flare_MapGfxMeshFlare(GfxViewInfo *param_1)
+void __cdecl RB_Flare_MapGfxMeshFlare(GfxViewInfo *viewInfo)
 
 {
   return;
@@ -104,9 +104,9 @@ void __cdecl RB_Flare_MapGfxMeshFlare(GfxViewInfo *param_1)
 
 void __cdecl
 R_Flare_CalculateOcclusion
-          (ComputeCmdBufState *param_1,GfxViewInfo *param_2,GfxBackEndData *param_3,
-          R_RT_ColorHandle *param_4,GfxImage *param_5,GfxImage *param_6,GfxImage *param_7,
-          GfxShaderBufferRWView *param_8,bool param_9)
+          (ComputeCmdBufState *computeState,GfxViewInfo *viewInfo,GfxBackEndData *data,
+          R_RT_ColorHandle *sceneAlphaRT,GfxImage *volScatterImage,GfxImage *volExtinctionImage,
+          GfxImage *scopeImage,GfxShaderBufferRWView *perFlareDataBuffer,bool vrsInlineResolve)
 
 {
   uint *puVar1;
@@ -117,10 +117,10 @@ R_Flare_CalculateOcclusion
   longlong lVar6;
   R_RT_Surface *pRVar7;
   GfxImage *pGVar8;
-  GfxTextureId GVar9;
-  ComputeShader *pCVar10;
-  uint uVar11;
-  longlong lVar12;
+  GfxTextureId id;
+  ComputeShader *computeShader;
+  uint uVar9;
+  longlong lVar10;
   undefined1 auStackY_178 [32];
   GfxBackEndData *local_138;
   GfxTexture *local_130;
@@ -156,39 +156,39 @@ R_Flare_CalculateOcclusion
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_178;
-  local_128 = param_7;
-  local_130 = (GfxTexture *)param_8;
-  local_108 = param_5;
-  local_100 = param_6;
-  if (param_2->flareCount != 0) {
-    local_e8 = *(undefined8 *)((longlong)&param_2->field0_0x0 + 0x80);
-    uStack_e0 = *(undefined8 *)((longlong)&param_2->field0_0x0 + 0x88);
-    uStack_d8 = *(undefined8 *)((longlong)&param_2->field0_0x0 + 0x90);
-    uStack_d0 = *(undefined8 *)((longlong)&param_2->field0_0x0 + 0x98);
-    local_c8 = *(undefined8 *)((longlong)&param_2->field0_0x0 + 0xa0);
-    uStack_c0 = *(undefined8 *)((longlong)&param_2->field0_0x0 + 0xa8);
-    uStack_b8 = *(undefined8 *)((longlong)&param_2->field0_0x0 + 0xb0);
-    uStack_b0 = *(undefined8 *)((longlong)&param_2->field0_0x0 + 0xb8);
+  local_128 = scopeImage;
+  local_130 = (GfxTexture *)perFlareDataBuffer;
+  local_108 = volScatterImage;
+  local_100 = volExtinctionImage;
+  if (viewInfo->flareCount != 0) {
+    local_e8 = *(undefined8 *)((longlong)&viewInfo->field0_0x0 + 0x80);
+    uStack_e0 = *(undefined8 *)((longlong)&viewInfo->field0_0x0 + 0x88);
+    uStack_d8 = *(undefined8 *)((longlong)&viewInfo->field0_0x0 + 0x90);
+    uStack_d0 = *(undefined8 *)((longlong)&viewInfo->field0_0x0 + 0x98);
+    local_c8 = *(undefined8 *)((longlong)&viewInfo->field0_0x0 + 0xa0);
+    uStack_c0 = *(undefined8 *)((longlong)&viewInfo->field0_0x0 + 0xa8);
+    uStack_b8 = *(undefined8 *)((longlong)&viewInfo->field0_0x0 + 0xb0);
+    uStack_b0 = *(undefined8 *)((longlong)&viewInfo->field0_0x0 + 0xb8);
     local_a8 = (r_flareOcclusionScale->current).integer;
     local_a4 = (r_flareOcclusionMin->current).integer;
     local_a0 = (r_flareOcclusionExtinctionBias->current).integer;
-    local_98 = (uint)param_2->flareCount;
-    local_94 = (uint)param_2->firstFlare;
+    local_98 = (uint)viewInfo->flareCount;
+    local_94 = (uint)viewInfo->firstFlare;
     local_9c = 0;
-    local_138 = param_3;
-    local_120 = param_1;
-    local_118 = param_2;
-    local_110 = param_4;
-    if (param_9) {
-      uVar11 = 0;
-      lVar12 = 0;
-      uVar2 = ((param_2->input).data)->frameCount;
+    local_138 = data;
+    local_120 = computeState;
+    local_118 = viewInfo;
+    local_110 = sceneAlphaRT;
+    if (vrsInlineResolve) {
+      uVar9 = 0;
+      lVar10 = 0;
+      uVar2 = ((viewInfo->input).data)->frameCount;
       do {
         uVar3 = uVar2 & 3;
         if ((r_vrsDebugFrameSamplePattern->current).integer != -1) {
           uVar3 = (r_vrsDebugFrameSamplePattern->current).unsignedInt;
         }
-        if (3 < uVar11) {
+        if (3 < uVar9) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_variable_rate_shading.h"
                              ,0x4b,ASSERT_TYPE_ASSERT,"(unsigned)( pixelIndex ) < (unsigned)( 4 )",
@@ -201,78 +201,79 @@ R_Flare_CalculateOcclusion
                              "(unsigned)( samplePattern ) < (unsigned)( 4 )",
                              "samplePattern doesn\'t index VRS_MAX_SAMPLES\n\t%i not in [0, %i)");
         }
-        puVar1 = s_VRSPixelToSampleOrdered[uVar3] + lVar12;
-        if (3 < uVar11) {
+        puVar1 = s_VRSPixelToSampleOrdered[uVar3] + lVar10;
+        if (3 < uVar9) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_vec_types.h",0x3d
                              ,ASSERT_TYPE_SANITY,
                              "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                              ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
         }
-        lVar6 = (longlong)(int)uVar11;
-        lVar12 = lVar12 + 1;
-        uVar11 = uVar11 + 1;
+        lVar6 = (longlong)(int)uVar9;
+        lVar10 = lVar10 + 1;
+        uVar9 = uVar9 + 1;
         *(uint *)((longlong)&local_f8 + lVar6 * 4) = *puVar1;
-      } while (uVar11 < 4);
+      } while (uVar9 < 4);
       local_88 = local_f8;
       uStack_80 = uStack_f0;
     }
-    local_78 = ((param_2->input).data)->volumetricsIndex;
-    local_68 = (float)(param_2->sceneViewport).width;
-    local_64 = (float)(param_2->sceneViewport).height;
+    local_78 = ((viewInfo->input).data)->volumetricsIndex;
+    local_68 = (float)(viewInfo->sceneViewport).width;
+    local_64 = (float)(viewInfo->sceneViewport).height;
     local_60 = 1.0 / local_68;
     local_5c = 1.0 / local_64;
-    R_UploadAndSetComputeConstants(param_1,0,&local_e8,0x90,(void *)0x0);
+    R_UploadAndSetComputeConstants(computeState,0,&local_e8,0x90,(void *)0x0);
     local_138 = (GfxBackEndData *)local_138->globalSceneConstantBuffer->_padding_;
-    R_SetComputeConstantBuffers(param_1,7,1,(ID3D12Resource **)&local_138);
+    R_SetComputeConstantBuffers(computeState,7,1,(ID3D12Resource **)&local_138);
     pGVar4 = backEndData;
-    bVar5 = R_RT_Handle::IsValid((R_RT_Handle *)param_4);
+    bVar5 = R_RT_Handle::IsValid((R_RT_Handle *)sceneAlphaRT);
     if (bVar5) {
-      pRVar7 = R_RT_Handle::GetSurface((R_RT_Handle *)param_4);
-      GVar9 = (pRVar7->m_image).m_base.textureId;
+      pRVar7 = R_RT_Handle::GetSurface((R_RT_Handle *)sceneAlphaRT);
+      id = (pRVar7->m_image).m_base.textureId;
     }
     else {
-      GVar9 = (rgp.zeroImage)->textureId;
+      id = (rgp.zeroImage)->textureId;
     }
-    local_138 = (GfxBackEndData *)R_Texture_GetResident(GVar9);
-    R_SetComputeTextures(param_1,1,1,(GfxTexture **)&local_138);
-    if (param_9) {
-      pRVar7 = R_RT_Handle::GetSurface((R_RT_Handle *)param_4);
+    local_138 = (GfxBackEndData *)R_Texture_GetResident(id);
+    R_SetComputeTextures(computeState,1,1,(GfxTexture **)&local_138);
+    if (vrsInlineResolve) {
+      pRVar7 = R_RT_Handle::GetSurface((R_RT_Handle *)sceneAlphaRT);
       local_138 = (GfxBackEndData *)
                   R_Texture_GetResident(*(GfxTextureId *)((longlong)&pRVar7->field19_0x438 + 0x10));
-      R_SetComputeTextures(param_1,2,1,(GfxTexture **)&local_138);
+      R_SetComputeTextures(computeState,2,1,(GfxTexture **)&local_138);
     }
-    local_138 = (GfxBackEndData *)R_Texture_GetResident(param_5->textureId);
-    R_SetComputeTextures(param_1,3,1,(GfxTexture **)&local_138);
-    local_138 = (GfxBackEndData *)R_Texture_GetResident(param_6->textureId);
-    R_SetComputeTextures(param_1,4,1,(GfxTexture **)&local_138);
+    local_138 = (GfxBackEndData *)R_Texture_GetResident(volScatterImage->textureId);
+    R_SetComputeTextures(computeState,3,1,(GfxTexture **)&local_138);
+    local_138 = (GfxBackEndData *)R_Texture_GetResident(volExtinctionImage->textureId);
+    R_SetComputeTextures(computeState,4,1,(GfxTexture **)&local_138);
     local_138 = (GfxBackEndData *)&pGVar4->mesh[3].perFlareDataBuffer._padding_;
-    R_SetComputeViews(param_1,0,1,(GfxShaderBufferView **)&local_138);
-    R_SetComputeRWViewsWithCounters(param_1,0,1,(GfxShaderBufferRWView **)&local_130,(uint *)0x0);
-    pGVar8 = RB_FogSpline_GetImage(&param_2->fog,param_2->clientIndex);
+    R_SetComputeViews(computeState,0,1,(GfxShaderBufferView **)&local_138);
+    R_SetComputeRWViewsWithCounters
+              (computeState,0,1,(GfxShaderBufferRWView **)&local_130,(uint *)0x0);
+    pGVar8 = RB_FogSpline_GetImage(&viewInfo->fog,viewInfo->clientIndex);
     local_130 = R_Texture_GetResident(pGVar8->textureId);
-    R_SetComputeTextures(param_1,5,1,&local_130);
+    R_SetComputeTextures(computeState,5,1,&local_130);
     local_128 = (GfxImage *)R_Texture_GetResident(local_128->textureId);
-    R_SetComputeTextures(param_1,6,1,(GfxTexture **)&local_128);
+    R_SetComputeTextures(computeState,6,1,(GfxTexture **)&local_128);
     pGVar8 = Particle_GetMagmaHeightfield();
     if (pGVar8 == (GfxImage *)0x0) {
       pGVar8 = rgp.blackImage;
     }
     local_128 = (GfxImage *)R_Texture_GetResident(pGVar8->textureId);
-    R_SetComputeTextures(param_1,7,1,(GfxTexture **)&local_128);
-    pCVar10 = rgp.flareOcclusionVrsInlineResolve;
-    if (!param_9) {
-      pCVar10 = rgp.flareOcclusion;
+    R_SetComputeTextures(computeState,7,1,(GfxTexture **)&local_128);
+    computeShader = rgp.flareOcclusionVrsInlineResolve;
+    if (!vrsInlineResolve) {
+      computeShader = rgp.flareOcclusion;
     }
-    R_SetComputeShader(param_1,pCVar10);
-    if (param_2->flareCount == 0) {
+    R_SetComputeShader(computeState,computeShader);
+    if (viewInfo->flareCount == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_compute.h",0x22e,
                          ASSERT_TYPE_ASSERT,
                          "(xThreads > 0 && yThreads > 0 && zThreads > 0 && xGroupSize > 0 && yGroupSize > 0 && zGroupSize > 0)"
                          ,"%s\n\tCompute thread count or group size is 0.");
     }
-    R_Dispatch(param_1,param_2->flareCount + 0x3f >> 6,1,1);
+    R_Dispatch(computeState,viewInfo->flareCount + 0x3f >> 6,1,1);
   }
   return;
 }
@@ -301,24 +302,24 @@ R_Flare_CalculateOcclusion
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 
 void __cdecl
-R_Flare_Draw(GfxCmdBufContext *param_1,GfxViewInfo *param_2,GfxWrappedBuffer *param_3,
-            MaterialTechniqueType param_4)
+R_Flare_Draw(GfxCmdBufContext *gfxContext,GfxViewInfo *viewInfo,GfxWrappedBuffer *perFlareDataBuffer
+            ,MaterialTechniqueType techType)
 
 {
   uint uVar1;
   uint uVar2;
   GfxViewStatsTarget GVar3;
-  GfxCmdBufSourceState *pGVar4;
-  Material *pMVar5;
-  GfxBackEndData *pGVar6;
-  bool bVar7;
-  MaterialTechnique *pMVar8;
-  GfxFlareSurf *pGVar9;
-  uint uVar10;
-  ulonglong uVar11;
-  GfxCmdBufState *pGVar12;
-  GfxFlareSurf *pGVar13;
-  uint uVar14;
+  GfxCmdBufSourceState *source;
+  Material *pMVar4;
+  GfxBackEndData *pGVar5;
+  bool bVar6;
+  MaterialTechnique *pMVar7;
+  GfxFlareSurf *pGVar8;
+  uint uVar9;
+  ulonglong uVar10;
+  GfxCmdBufState *pGVar11;
+  GfxFlareSurf *pGVar12;
+  uint uVar13;
   undefined1 auStackY_c8 [32];
   undefined1 local_68 [16];
   uint local_58;
@@ -327,135 +328,135 @@ R_Flare_Draw(GfxCmdBufContext *param_1,GfxViewInfo *param_2,GfxWrappedBuffer *pa
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_c8;
-  if (param_2->flareCount != 0) {
-    local_68._0_8_ = param_1->source;
-    local_68._8_8_ = param_1->state;
+  if (viewInfo->flareCount != 0) {
+    local_68._0_8_ = gfxContext->source;
+    local_68._8_8_ = gfxContext->state;
     RB_SetIdentity((GfxCmdBufContext *)local_68);
-    pGVar12 = param_1->state;
-    R_SetViewportAndScissorSeparate(pGVar12,&param_2->sceneGeoViewport,&param_2->scissorGeoViewport)
-    ;
-    pGVar4 = param_1->source;
-    R_UpdateViewport(pGVar4,&param_2->sceneViewport);
-    if (pGVar12->vertDeclType != VERTDECL_SPRITE) {
-      pGVar12->pipelineStateDirty = true;
+    pGVar11 = gfxContext->state;
+    R_SetViewportAndScissorSeparate
+              (pGVar11,&viewInfo->sceneGeoViewport,&viewInfo->scissorGeoViewport);
+    source = gfxContext->source;
+    R_UpdateViewport(source,&viewInfo->sceneViewport);
+    if (pGVar11->vertDeclType != VERTDECL_SPRITE) {
+      pGVar11->pipelineStateDirty = true;
     }
-    pGVar12->vertDeclType = VERTDECL_SPRITE;
-    if (0.0 < (param_2->dualViewScopeState).m_fade) {
-      R_SetDepthBoundsEnable(pGVar12,0.0,0.984375);
+    pGVar11->vertDeclType = VERTDECL_SPRITE;
+    if (0.0 < (viewInfo->dualViewScopeState).m_fade) {
+      R_SetDepthBoundsEnable(pGVar11,0.0,0.984375);
     }
-    if (pGVar4 == (GfxCmdBufSourceState *)0xfffffffffffff900) {
+    if (source == (GfxCmdBufSourceState *)0xfffffffffffff900) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x5d6,
                          ASSERT_TYPE_ASSERT,"(input)","%s");
     }
-    (pGVar4->input).codeBuffers[0x31] = param_3;
-    pGVar6 = backEndData;
-    pGVar13 = backEndData->flareSurfs;
-    if (pGVar13 == (GfxFlareSurf *)0x0) {
+    (source->input).codeBuffers[0x31] = perFlareDataBuffer;
+    pGVar5 = backEndData;
+    pGVar12 = backEndData->flareSurfs;
+    if (pGVar12 == (GfxFlareSurf *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_flare.cpp",0xae,
                          ASSERT_TYPE_ASSERT,"(flareSurfStart)","%s");
     }
-    uVar11 = (ulonglong)param_2->firstFlare;
-    uVar10 = (uint)param_2->firstFlare;
-    uVar14 = param_2->flareCount + uVar10;
+    uVar10 = (ulonglong)viewInfo->firstFlare;
+    uVar9 = (uint)viewInfo->firstFlare;
+    uVar13 = viewInfo->flareCount + uVar9;
     uVar1 = backEndData->mesh[3].vb.total;
     uVar2 = backEndData->mesh[3].vertSize;
-    if (0x300 < uVar14) {
+    if (0x300 < uVar13) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_flare.cpp",0xba,
                          ASSERT_TYPE_ASSERT,"( flareEnd ) <= ( ( 6*128 ) )","%s <= %s\n\t%i, %i");
     }
-    pGVar12 = param_1->state;
-    pGVar12->techType = param_4;
-    while (uVar10 < uVar14) {
-      pGVar9 = pGVar13 + uVar11;
-      pMVar5 = pGVar9->material;
-      if (pMVar5 == (Material *)0x0) {
+    pGVar11 = gfxContext->state;
+    pGVar11->techType = techType;
+    while (uVar9 < uVar13) {
+      pGVar8 = pGVar12 + uVar10;
+      pMVar4 = pGVar8->material;
+      if (pMVar4 == (Material *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material_inline.h",
                            0x1d0,ASSERT_TYPE_ASSERT,"(material)","%s");
       }
-      if (pMVar5->techniqueSet == (MaterialTechniqueSet *)0x0) {
+      if (pMVar4->techniqueSet == (MaterialTechniqueSet *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material_inline.h",
                            0x1d1,ASSERT_TYPE_ASSERT,"( ( material->techniqueSet ) )",
                            "( material->name ) = %s");
       }
-      if (pMVar5->techniqueSet == (MaterialTechniqueSet *)0x0) {
+      if (pMVar4->techniqueSet == (MaterialTechniqueSet *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material_inline.h",
                            0x1fa,ASSERT_TYPE_ASSERT,"(techSet)","%s");
       }
-      pMVar8 = Material_GetTechSetTechnique(pMVar5->techniqueSet,param_4);
-      if (pMVar8 == (MaterialTechnique *)0x0) {
-        pGVar12 = param_1->state;
-        uVar11 = (ulonglong)((int)uVar11 + 1);
+      pMVar7 = Material_GetTechSetTechnique(pMVar4->techniqueSet,techType);
+      if (pMVar7 == (MaterialTechnique *)0x0) {
+        pGVar11 = gfxContext->state;
+        uVar10 = (ulonglong)((int)uVar10 + 1);
       }
       else {
-        pGVar12 = param_1->state;
-        pGVar12->material = pMVar5;
-        pGVar12->technique = pMVar8;
-        if (pGVar12->material == (Material *)0x0) {
+        pGVar11 = gfxContext->state;
+        pGVar11->material = pMVar4;
+        pGVar11->technique = pMVar7;
+        if (pGVar11->material == (Material *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_flare.cpp",0xcd,
                              ASSERT_TYPE_ASSERT,"(gfxContext.state->material)","%s");
         }
-        if (pGVar12->technique == (MaterialTechnique *)0x0) {
+        if (pGVar11->technique == (MaterialTechnique *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_flare.cpp",0xce,
                              ASSERT_TYPE_ASSERT,"( ( gfxContext.state->technique ) )",
                              "( gfxContext.state->material->name ) = %s");
         }
-        R_ProfBeginMaterial(pGVar12);
-        local_68._0_8_ = param_1->source;
-        local_68._8_8_ = param_1->state;
-        bVar7 = R_SetupPass((GfxCmdBufContext *)local_68);
-        if (bVar7) {
-          if (param_1->source == (GfxCmdBufSourceState *)0xfffffffffffff900) {
+        R_ProfBeginMaterial(pGVar11);
+        local_68._0_8_ = gfxContext->source;
+        local_68._8_8_ = gfxContext->state;
+        bVar6 = R_SetupPass((GfxCmdBufContext *)local_68);
+        if (bVar6) {
+          if (gfxContext->source == (GfxCmdBufSourceState *)0xfffffffffffff900) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x5d6,
                                ASSERT_TYPE_ASSERT,"(input)","%s");
           }
-          (param_1->source->input).codeBuffers[0x30] = &pGVar6->mesh[3].perEmitterBuffer;
-          R_SetMeshStream(pGVar12,pGVar6->mesh + 3,uVar1 / uVar2);
-          local_68._0_8_ = param_1->source;
-          local_68._8_8_ = param_1->state;
+          (gfxContext->source->input).codeBuffers[0x30] = &pGVar5->mesh[3].perEmitterBuffer;
+          R_SetMeshStream(pGVar11,pGVar5->mesh + 3,uVar1 / uVar2);
+          local_68._0_8_ = gfxContext->source;
+          local_68._8_8_ = gfxContext->state;
           R_SetupPassStableArgsInternal
                     ((GfxCmdBufContext *)local_68,
                      "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_flare.cpp(226)");
-          local_68._0_8_ = param_1->source;
-          local_68._8_8_ = param_1->state;
+          local_68._0_8_ = gfxContext->source;
+          local_68._8_8_ = gfxContext->state;
           R_SetupPassPerObjectArgsInternal
                     ((GfxCmdBufContext *)local_68,
                      "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_flare.cpp(227)");
           do {
-            GVar3 = param_1->source->viewStatsTarget;
-            local_58 = ((param_1->source->input).data)->endSwapFrame;
-            local_68._0_8_ = *(undefined8 *)&pGVar9->args;
-            local_68._8_8_ = *(undefined8 *)&(pGVar9->args).baseIndex;
+            GVar3 = gfxContext->source->viewStatsTarget;
+            local_58 = ((gfxContext->source->input).data)->endSwapFrame;
+            local_68._0_8_ = *(undefined8 *)&pGVar8->args;
+            local_68._8_8_ = *(undefined8 *)&(pGVar8->args).baseIndex;
             if (0xff < GVar3 + 0x80) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                                  ASSERT_TYPE_ASSERT,"",
                                  "%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
             }
-            pGVar12 = param_1->state;
+            pGVar11 = gfxContext->state;
             local_53._0_1_ = '\x06';
             local_53._1_1_ = '\x01';
             local_54 = (char)GVar3;
-            R_DrawIndexedPrimitive(pGVar12,(GfxDrawPrimArgs *)local_68);
-            uVar10 = (int)uVar11 + 1;
-            uVar11 = (ulonglong)uVar10;
-            pGVar9 = pGVar13 + uVar11;
-            if (uVar14 <= uVar10) goto LAB_1421c0bdc;
-          } while (pGVar9->material == pGVar12->material);
+            R_DrawIndexedPrimitive(pGVar11,(GfxDrawPrimArgs *)local_68);
+            uVar9 = (int)uVar10 + 1;
+            uVar10 = (ulonglong)uVar9;
+            pGVar8 = pGVar12 + uVar10;
+            if (uVar13 <= uVar9) goto LAB_1421c0bdc;
+          } while (pGVar8->material == pGVar11->material);
         }
       }
-      uVar10 = (uint)uVar11;
+      uVar9 = (uint)uVar10;
     }
 LAB_1421c0bdc:
-    R_ProfEndMaterial(pGVar12);
+    R_ProfEndMaterial(pGVar11);
   }
   return;
 }
@@ -495,14 +496,14 @@ LAB_1421c0bdc:
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl RB_Flare_Draw(GfxCmdBufContext *param_1,GfxViewInfo *param_2,GfxBackEndData *param_3)
+void __cdecl RB_Flare_Draw(GfxCmdBufContext *gfxContext,GfxViewInfo *viewInfo,GfxBackEndData *data)
 
 {
   GfxCmdBufState *pGVar1;
   bool bVar2;
   R_RT_Surface *pRVar3;
-  ComputeCmdBufState *pCVar4;
-  GfxImageSemanticSpecific *pGVar5;
+  ComputeCmdBufState *computeState;
+  GfxImageSemanticSpecific *shaderRWView;
   undefined1 auStackY_118 [32];
   GfxCmdBufContext local_b8;
   GfxImage *local_a8;
@@ -513,7 +514,7 @@ void __cdecl RB_Flare_Draw(GfxCmdBufContext *param_1,GfxViewInfo *param_2,GfxBac
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_118;
   R_GPU_BeginTimer(GPU_TIMER_FLARES);
-  if (param_2->flareCount != 0) {
+  if (viewInfo->flareCount != 0) {
     R_RT_CreateBufferInternal
               ((R_RT_BufferHandle *)&local_78,8,0x100,GFX_DATA_FORMAT_R32_UINT,
                R_RT_Flag_BufferStructured|R_RT_Flag_RWView,R_RT_FlagInternal_None,
@@ -533,52 +534,52 @@ void __cdecl RB_Flare_Draw(GfxCmdBufContext *param_1,GfxViewInfo *param_2,GfxBac
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_manager.h",0x24e,
                          ASSERT_TYPE_ASSERT,"(surface->m_rtFlags & R_RT_Flag_RWView)","%s");
     }
-    pGVar1 = param_1->state;
-    pGVar5 = &(pRVar3->field19_0x438).m_color.m_fmaskImage.m_base.semanticSpecific;
-    pCVar4 = R_GetGfxComputeCmdBufState(pGVar1);
-    R_ProfBeginNamedEvent((CmdBufState *)pCVar4,"Flare occlusion");
+    pGVar1 = gfxContext->state;
+    shaderRWView = &(pRVar3->field19_0x438).m_color.m_fmaskImage.m_base.semanticSpecific;
+    computeState = R_GetGfxComputeCmdBufState(pGVar1);
+    R_ProfBeginNamedEvent((CmdBufState *)computeState,"Flare occlusion");
     R_HW_AddResourceTransition
-              ((CmdBufState *)pCVar4,(GfxShaderBufferRWView *)pGVar5,0xffffffff,
+              ((CmdBufState *)computeState,(GfxShaderBufferRWView *)shaderRWView,0xffffffff,
                D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE|
                D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
                D3D12_RESOURCE_BARRIER_FLAG_NONE);
-    local_98.m_surfaceID = *(ushort *)&(param_2->sceneRtInput).m_mainSceneAlphaRt.field_0x0;
-    local_98._2_6_ = *(undefined6 *)&(param_2->sceneRtInput).m_mainSceneAlphaRt.field_0x2;
+    local_98.m_surfaceID = *(ushort *)&(viewInfo->sceneRtInput).m_mainSceneAlphaRt.field_0x0;
+    local_98._2_6_ = *(undefined6 *)&(viewInfo->sceneRtInput).m_mainSceneAlphaRt.field_0x2;
     local_98.m_tracking.m_allocCounter =
-         *(uint *)&(param_2->sceneRtInput).m_mainSceneAlphaRt.field_0x8;
-    local_98.m_tracking._4_4_ = *(undefined4 *)&(param_2->sceneRtInput).m_mainSceneAlphaRt.field_0xc
-    ;
-    local_98.m_tracking.m_name = *(char **)&(param_2->sceneRtInput).m_mainSceneAlphaRt.field_0x10;
+         *(uint *)&(viewInfo->sceneRtInput).m_mainSceneAlphaRt.field_0x8;
+    local_98.m_tracking._4_4_ =
+         *(undefined4 *)&(viewInfo->sceneRtInput).m_mainSceneAlphaRt.field_0xc;
+    local_98.m_tracking.m_name = *(char **)&(viewInfo->sceneRtInput).m_mainSceneAlphaRt.field_0x10;
     local_98.m_tracking.m_location =
-         *(char **)&(param_2->sceneRtInput).m_mainSceneAlphaRt.field_0x18;
+         *(char **)&(viewInfo->sceneRtInput).m_mainSceneAlphaRt.field_0x18;
     R_AddRenderTargetTransition
               (pGVar1,(R_RT_ColorHandle *)&local_98,RENDERTARGET_TRANSITION_MODE_READ,
                D3D12_RESOURCE_BARRIER_FLAG_NONE);
     R_FlushResourceTransitions((CmdBufState *)pGVar1);
-    R_VOL_GetAccumImages(param_2,&local_a0,&local_a8,(GfxImage **)&local_b8);
+    R_VOL_GetAccumImages(viewInfo,&local_a0,&local_a8,(GfxImage **)&local_b8);
     R_Flare_CalculateOcclusion
-              (pCVar4,param_2,param_3,&(param_2->sceneRtInput).m_mainSceneAlphaRt,local_a0,local_a8,
-               rgp.blackImage,(GfxShaderBufferRWView *)pGVar5,false);
+              (computeState,viewInfo,data,&(viewInfo->sceneRtInput).m_mainSceneAlphaRt,local_a0,
+               local_a8,rgp.blackImage,(GfxShaderBufferRWView *)shaderRWView,false);
     R_HW_AddResourceTransition
-              ((CmdBufState *)pCVar4,(GfxShaderBufferRWView *)pGVar5,0xffffffff,
+              ((CmdBufState *)computeState,(GfxShaderBufferRWView *)shaderRWView,0xffffffff,
                D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
                D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE|
                D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_BARRIER_FLAG_NONE);
-    local_98.m_surfaceID = *(ushort *)&(param_2->sceneRtInput).m_mainSceneAlphaRt.field_0x0;
-    local_98._2_6_ = *(undefined6 *)&(param_2->sceneRtInput).m_mainSceneAlphaRt.field_0x2;
+    local_98.m_surfaceID = *(ushort *)&(viewInfo->sceneRtInput).m_mainSceneAlphaRt.field_0x0;
+    local_98._2_6_ = *(undefined6 *)&(viewInfo->sceneRtInput).m_mainSceneAlphaRt.field_0x2;
     local_98.m_tracking.m_allocCounter =
-         *(uint *)&(param_2->sceneRtInput).m_mainSceneAlphaRt.field_0x8;
-    local_98.m_tracking._4_4_ = *(undefined4 *)&(param_2->sceneRtInput).m_mainSceneAlphaRt.field_0xc
-    ;
-    local_98.m_tracking.m_name = *(char **)&(param_2->sceneRtInput).m_mainSceneAlphaRt.field_0x10;
+         *(uint *)&(viewInfo->sceneRtInput).m_mainSceneAlphaRt.field_0x8;
+    local_98.m_tracking._4_4_ =
+         *(undefined4 *)&(viewInfo->sceneRtInput).m_mainSceneAlphaRt.field_0xc;
+    local_98.m_tracking.m_name = *(char **)&(viewInfo->sceneRtInput).m_mainSceneAlphaRt.field_0x10;
     local_98.m_tracking.m_location =
-         *(char **)&(param_2->sceneRtInput).m_mainSceneAlphaRt.field_0x18;
+         *(char **)&(viewInfo->sceneRtInput).m_mainSceneAlphaRt.field_0x18;
     R_AddRenderTargetTransition
               (pGVar1,(R_RT_ColorHandle *)&local_98,RENDERTARGET_TRANSITION_MODE_WRITE,
                D3D12_RESOURCE_BARRIER_FLAG_NONE);
     R_FlushResourceTransitions((CmdBufState *)pGVar1);
-    R_ProfEndNamedEvent((CmdBufState *)pCVar4);
-    pGVar1 = param_1->state;
+    R_ProfEndNamedEvent((CmdBufState *)computeState);
+    pGVar1 = gfxContext->state;
     R_ProfBeginNamedEvent((CmdBufState *)pGVar1,"flares");
     pRVar3 = R_RT_Handle::GetSurface(&local_78);
     if ((~(byte)(pRVar3->m_rtFlagsInternal >> 3) & 1) != 0) {
@@ -587,12 +588,12 @@ void __cdecl RB_Flare_Draw(GfxCmdBufContext *param_1,GfxViewInfo *param_2,GfxBac
                          ASSERT_TYPE_ASSERT,
                          "(surface->m_rtFlagsInternal & R_RT_FlagInternal_Buffer)","%s");
     }
-    local_b8.source = param_1->source;
-    local_b8.state = param_1->state;
-    R_Flare_Draw(&local_b8,param_2,(GfxWrappedBuffer *)&(pRVar3->field19_0x438).m_color,
+    local_b8.source = gfxContext->source;
+    local_b8.state = gfxContext->state;
+    R_Flare_Draw(&local_b8,viewInfo,(GfxWrappedBuffer *)&(pRVar3->field19_0x438).m_color,
                  TECHNIQUE_DEFAULT);
     R_ProfEndNamedEvent((CmdBufState *)pGVar1);
-    if (0.0 < (param_2->dualViewScopeState).m_fade) {
+    if (0.0 < (viewInfo->dualViewScopeState).m_fade) {
       pGVar1->depthBoundsMin = 0.0;
       pGVar1->depthBoundsMax = 1.0;
       bVar2 = R_IsLockedIfGfxImmediateContext(*(GfxDevice **)&pGVar1->field_0x550);
@@ -614,13 +615,13 @@ void __cdecl RB_Flare_Draw(GfxCmdBufContext *param_1,GfxViewInfo *param_2,GfxBac
                            ASSERT_TYPE_ASSERT,
                            "(surface->m_rtFlagsInternal & R_RT_FlagInternal_Buffer)","%s");
       }
-      local_b8.source = param_1->source;
-      local_b8.state = param_1->state;
-      R_Flare_Draw(&local_b8,param_2,(GfxWrappedBuffer *)&(pRVar3->field19_0x438).m_color,
+      local_b8.source = gfxContext->source;
+      local_b8.state = gfxContext->state;
+      R_Flare_Draw(&local_b8,viewInfo,(GfxWrappedBuffer *)&(pRVar3->field19_0x438).m_color,
                    TECHNIQUE_LAST);
     }
-    local_b8.source = param_1->source;
-    local_b8.state = param_1->state;
+    local_b8.source = gfxContext->source;
+    local_b8.state = gfxContext->state;
     local_98.m_surfaceID = local_78.m_surfaceID;
     local_98._2_6_ = local_78._2_6_;
     local_98.m_tracking.m_allocCounter = local_78.m_tracking.m_allocCounter;
@@ -641,7 +642,7 @@ void __cdecl RB_Flare_Draw(GfxCmdBufContext *param_1,GfxViewInfo *param_2,GfxBac
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
 MaterialTechnique * __cdecl
-Material_GetTechSetTechnique(MaterialTechniqueSet *param_1,MaterialTechniqueType param_2)
+Material_GetTechSetTechnique(MaterialTechniqueSet *techSet,MaterialTechniqueType techType)
 
 {
   bool bVar1;
@@ -651,17 +652,17 @@ Material_GetTechSetTechnique(MaterialTechniqueSet *param_1,MaterialTechniqueType
   int iVar5;
   longlong lVar6;
   
-  bVar1 = Material_TechSetHasTechnique(param_1,param_2);
+  bVar1 = Material_TechSetHasTechnique(techSet,techType);
   if (!bVar1) {
     return (MaterialTechnique *)0x0;
   }
-  if (TECHNIQUE_TERRAIN_TESS_LAST < param_2) {
+  if (TECHNIQUE_TERRAIN_TESS_LAST < techType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material_inline.h",0x1e2,
                        ASSERT_TYPE_ASSERT,"(unsigned)( techType ) < (unsigned)( TECHNIQUE_COUNT )",
                        "techType doesn\'t index TECHNIQUE_COUNT\n\t%i not in [0, %i)");
   }
-  iVar5 = (int)param_2 >> 6;
+  iVar5 = (int)techType >> 6;
   if (3 < iVar5) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material_inline.h",0x199,
@@ -669,21 +670,21 @@ Material_GetTechSetTechnique(MaterialTechniqueSet *param_1,MaterialTechniqueType
                        "%s");
   }
   lVar6 = (longlong)iVar5;
-  if (((param_1->techniqueMask).mask[lVar6] & 1L << ((byte)param_2 & 0x3f)) != 0) {
+  if (((techSet->techniqueMask).mask[lVar6] & 1L << ((byte)techType & 0x3f)) != 0) {
     uVar2 = 0;
     uVar3 = 0;
     if (iVar5 < 4) {
       uVar4 = uVar2;
       if (0 < lVar6) {
         do {
-          uVar3 = (int)uVar4 + (int)POPCOUNT((param_1->techniqueMask).mask[uVar2]);
+          uVar3 = (int)uVar4 + (int)POPCOUNT((techSet->techniqueMask).mask[uVar2]);
           uVar2 = uVar2 + 1;
           uVar4 = (ulonglong)uVar3;
         } while ((longlong)uVar2 < lVar6);
       }
-      return param_1->maskedTechniques
-             [(int)POPCOUNT((param_1->techniqueMask).mask[lVar6] & ~(-1L << ((byte)param_2 & 0x3f)))
-              + uVar3];
+      return techSet->maskedTechniques
+             [(int)POPCOUNT((techSet->techniqueMask).mask[lVar6] & ~(-1L << ((byte)techType & 0x3f))
+                           ) + uVar3];
     }
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material_inline.h",0x1a4,
@@ -705,7 +706,7 @@ Material_GetTechSetTechnique(MaterialTechniqueSet *param_1,MaterialTechniqueType
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl R_SetDepthBoundsEnable(GfxCmdBufState *param_1,float param_2,float param_3)
+void __cdecl R_SetDepthBoundsEnable(GfxCmdBufState *state,float depthBoundsMin,float depthBoundsMax)
 
 {
   bool bVar1;
@@ -715,60 +716,60 @@ void __cdecl R_SetDepthBoundsEnable(GfxCmdBufState *param_1,float param_2,float 
   undefined1 auVar3 [64];
   
   auVar2._4_60_ = in_register_00001284;
-  auVar2._0_4_ = param_3;
+  auVar2._0_4_ = depthBoundsMax;
   auVar3._4_60_ = in_register_00001244;
-  auVar3._0_4_ = param_2;
+  auVar3._0_4_ = depthBoundsMin;
   auVar2 = ZEXT1664(auVar2._0_16_);
   auVar3 = ZEXT1664(auVar3._0_16_);
-  if ((param_2 < 0.0) || (1.0 < param_2)) {
+  if ((depthBoundsMin < 0.0) || (1.0 < depthBoundsMin)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x8e7,
                        ASSERT_TYPE_ASSERT,
                        "( 0.0f ) <= ( depthBoundsMin ) && ( depthBoundsMin ) <= ( 1.0f )",
                        "depthBoundsMin not in [0.0f, 1.0f]\n\t%g not in [%g, %g]");
   }
-  if ((param_3 < 0.0) || (1.0 < param_3)) {
+  if ((depthBoundsMax < 0.0) || (1.0 < depthBoundsMax)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x8e8,
                        ASSERT_TYPE_ASSERT,
                        "( 0.0f ) <= ( depthBoundsMax ) && ( depthBoundsMax ) <= ( 1.0f )",
                        "depthBoundsMax not in [0.0f, 1.0f]\n\t%g not in [%g, %g]");
   }
-  if (param_3 < param_2) {
+  if (depthBoundsMax < depthBoundsMin) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x8e9,
                        ASSERT_TYPE_ASSERT,"( depthBoundsMin ) <= ( depthBoundsMax )",
                        "%s <= %s\n\t%g, %g");
   }
-  if ((param_2 != param_1->depthBoundsMin) || (param_3 != param_1->depthBoundsMax)) {
-    param_1->depthBoundsMin = param_2;
-    param_1->depthBoundsMax = param_3;
-    if ((param_2 < 0.0) || (1.0 < param_2)) {
+  if ((depthBoundsMin != state->depthBoundsMin) || (depthBoundsMax != state->depthBoundsMax)) {
+    state->depthBoundsMin = depthBoundsMin;
+    state->depthBoundsMax = depthBoundsMax;
+    if ((depthBoundsMin < 0.0) || (1.0 < depthBoundsMin)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_setstate_d3d.h",0x3f4,
                          ASSERT_TYPE_ASSERT,"( 0.0f ) <= ( minZ ) && ( minZ ) <= ( 1.0f )",
                          "minZ not in [0.0f, 1.0f]\n\t%g not in [%g, %g]");
     }
-    if ((param_3 < 0.0) || (1.0 < param_3)) {
+    if ((depthBoundsMax < 0.0) || (1.0 < depthBoundsMax)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_setstate_d3d.h",0x3f5,
                          ASSERT_TYPE_ASSERT,"( 0.0f ) <= ( maxZ ) && ( maxZ ) <= ( 1.0f )",
                          "maxZ not in [0.0f, 1.0f]\n\t%g not in [%g, %g]");
     }
-    if (param_3 < param_2) {
+    if (depthBoundsMax < depthBoundsMin) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_setstate_d3d.h",0x3f6,
                          ASSERT_TYPE_ASSERT,"(minZ <= maxZ)","%s");
     }
-    bVar1 = R_IsLockedIfGfxImmediateContext(*(GfxDevice **)&param_1->field_0x550);
+    bVar1 = R_IsLockedIfGfxImmediateContext(*(GfxDevice **)&state->field_0x550);
     if (!bVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_immediate_context_lock.h"
                          ,0x1d,ASSERT_TYPE_ASSERT,"(R_IsLockedIfGfxImmediateContext( device ))","%s"
                         );
     }
-    (**(code **)(**(longlong **)&param_1->field_0x550 + 0x220))
-              (*(longlong **)&param_1->field_0x550,auVar3._0_8_,auVar2._0_8_);
+    (**(code **)(**(longlong **)&state->field_0x550 + 0x220))
+              (*(longlong **)&state->field_0x550,auVar3._0_8_,auVar2._0_8_);
   }
   return;
 }

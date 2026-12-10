@@ -2,8 +2,7 @@
 
 // 1420D0D60  R_HDRGradingClutImage_GetVersionInfoFinderBit  (gfx_d3d/r_hdr_grading_clut_image.cpp:9)
 
-int __cdecl
-R_HDRGradingClutImage_GetVersionInfoFinderBit(int param_1,int param_2,int param_3,int param_4)
+int __cdecl R_HDRGradingClutImage_GetVersionInfoFinderBit(int x,int y,int finderPosX,int finderPosY)
 
 {
   int iVar1;
@@ -11,12 +10,12 @@ R_HDRGradingClutImage_GetVersionInfoFinderBit(int param_1,int param_2,int param_
   uint uVar3;
   uint uVar4;
   
-  uVar3 = param_1 - param_3 >> 0x1f;
-  uVar4 = param_2 - param_4 >> 0x1f;
+  uVar3 = x - finderPosX >> 0x1f;
+  uVar4 = y - finderPosY >> 0x1f;
   iVar1 = 1;
   iVar2 = 1;
-  while ((iVar2 < (int)((param_1 - param_3 ^ uVar3) - uVar3) ||
-         (iVar2 < (int)((param_2 - param_4 ^ uVar4) - uVar4)))) {
+  while ((iVar2 < (int)((x - finderPosX ^ uVar3) - uVar3) ||
+         (iVar2 < (int)((y - finderPosY ^ uVar4) - uVar4)))) {
     iVar2 = iVar2 + 1;
     iVar1 = 1 - iVar1;
     if (4 < iVar2) {
@@ -29,12 +28,12 @@ R_HDRGradingClutImage_GetVersionInfoFinderBit(int param_1,int param_2,int param_
 
 // 1420D1180  R_HDRGradingClutImage_ProcessPQFromLinear  (gfx_d3d/r_hdr_grading_clut_image.cpp:69)
 
-ushort __cdecl R_HDRGradingClutImage_ProcessPQFromLinear(float param_1)
+ushort __cdecl R_HDRGradingClutImage_ProcessPQFromLinear(float inputLinear)
 
 {
   float fVar1;
   
-  fVar1 = I_fclamp(param_1,0.0,1024.0);
+  fVar1 = I_fclamp(inputLinear,0.0,1024.0);
   fVar1 = powf(fVar1 * 0.0009765625,0.15930176);
   fVar1 = powf((fVar1 * 18.851562 + 0.8359375) / (fVar1 * 18.6875 + 1.0),78.84375);
   fVar1 = I_fclamp(fVar1,0.0,1.0);
@@ -44,12 +43,12 @@ ushort __cdecl R_HDRGradingClutImage_ProcessPQFromLinear(float param_1)
 
 // 1420D1220  R_HDRGradingClutImage_ProcessPQFromPQ  (gfx_d3d/r_hdr_grading_clut_image.cpp:80)
 
-ushort __cdecl R_HDRGradingClutImage_ProcessPQFromPQ(float param_1)
+ushort __cdecl R_HDRGradingClutImage_ProcessPQFromPQ(float inputPQ)
 
 {
   float fVar1;
   
-  fVar1 = I_fclamp(param_1,0.0,1.0);
+  fVar1 = I_fclamp(inputPQ,0.0,1.0);
   return (ushort)(int)(fVar1 * 65535.0);
 }
 
@@ -59,24 +58,24 @@ ushort __cdecl R_HDRGradingClutImage_ProcessPQFromPQ(float param_1)
 /* WARNING: Enum "GfxHdrGradingClutOutputColorimetry": Some values do not have unique names */
 
 ushort __cdecl
-R_HDRGradingClutImage_PQFromSource(float param_1,GfxHdrGradingClutOutputColorimetry param_2)
+R_HDRGradingClutImage_PQFromSource(float input,GfxHdrGradingClutOutputColorimetry colorimetry)
 
 {
   float fVar1;
   
-  if (param_2 != HDR_GRADING_CLUT_OUTPUT_COLORIMETRY_BT2020_PQ) {
-    if (param_2 != HDR_GRADING_CLUT_OUTPUT_COLORIMETRY_BT2020_LINEAR) {
+  if (colorimetry != HDR_GRADING_CLUT_OUTPUT_COLORIMETRY_BT2020_PQ) {
+    if (colorimetry != HDR_GRADING_CLUT_OUTPUT_COLORIMETRY_BT2020_LINEAR) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_hdr_grading_clut_image.cpp"
                          ,0x5e,ASSERT_TYPE_ASSERT,
                          "(colorimetry == GfxHdrGradingClutOutputColorimetry::HDR_GRADING_CLUT_OUTPUT_COLORIMETRY_BT2020_LINEAR)"
                          ,"%s");
     }
-    fVar1 = I_fclamp(param_1,0.0,1024.0);
+    fVar1 = I_fclamp(input,0.0,1024.0);
     fVar1 = powf(fVar1 * 0.0009765625,0.15930176);
-    param_1 = powf((fVar1 * 18.851562 + 0.8359375) / (fVar1 * 18.6875 + 1.0),78.84375);
+    input = powf((fVar1 * 18.851562 + 0.8359375) / (fVar1 * 18.6875 + 1.0),78.84375);
   }
-  fVar1 = I_fclamp(param_1,0.0,1.0);
+  fVar1 = I_fclamp(input,0.0,1.0);
   return (ushort)(int)(fVar1 * 65535.0);
 }
 
@@ -84,7 +83,7 @@ R_HDRGradingClutImage_PQFromSource(float param_1,GfxHdrGradingClutOutputColorime
 // 1420D0AC0  R_HDRGradingClutImage_GetVersionInfoColors  (gfx_d3d/r_hdr_grading_clut_image.cpp:108)
 
 void __cdecl
-R_HDRGradingClutImage_GetVersionInfoColors(uint param_1,vec4_t *param_2,vec4_t *param_3)
+R_HDRGradingClutImage_GetVersionInfoColors(uint version,vec4_t *outClearRGBA,vec4_t *outSetRGBA)
 
 {
   float fVar1;
@@ -93,50 +92,50 @@ R_HDRGradingClutImage_GetVersionInfoColors(uint param_1,vec4_t *param_2,vec4_t *
   undefined1 auVar4 [16];
   undefined1 auVar5 [16];
   uint uVar6;
+  float max;
   float fVar7;
-  float fVar8;
   float _Y;
   
   _Y = 6.0;
-  fVar3 = (float)(param_1 & 0xffff) * 0.618034;
+  fVar3 = (float)(version & 0xffff) * 0.618034;
   auVar5._0_12_ = ZEXT812(0);
   auVar5._12_4_ = 0;
   auVar4 = vroundss_avx(auVar5,ZEXT416((uint)fVar3),1);
   fVar2 = (fVar3 - auVar4._0_4_) * 6.0;
   fVar1 = fmodf(fVar2,6.0);
-  fVar7 = 1.0;
-  fVar8 = 3.0;
+  max = 1.0;
+  fVar7 = 3.0;
   uVar6 = 0x7fffffff;
   fVar1 = I_fclamp(ABS(fVar1 - 3.0) - 1.0,0.0,1.0);
-  param_3->v[0] = fVar1;
+  outSetRGBA->v[0] = fVar1;
   fVar1 = fmodf(fVar2 + 4.0,_Y);
-  fVar1 = I_fclamp((float)((uint)(fVar1 - fVar8) & uVar6) - fVar7,0.0,fVar7);
-  param_3->v[1] = fVar1;
+  fVar1 = I_fclamp((float)((uint)(fVar1 - fVar7) & uVar6) - max,0.0,max);
+  outSetRGBA->v[1] = fVar1;
   fVar2 = fmodf(fVar2 + 2.0,_Y);
-  fVar2 = I_fclamp((float)((uint)(fVar2 - fVar8) & uVar6) - fVar7,0.0,fVar7);
+  fVar2 = I_fclamp((float)((uint)(fVar2 - fVar7) & uVar6) - max,0.0,max);
   auVar4._0_12_ = ZEXT812(0);
   auVar4._12_4_ = 0;
   auVar4 = vroundss_avx(auVar4,ZEXT416((uint)(fVar3 + 0.5)),1);
-  param_3->v[2] = fVar2;
+  outSetRGBA->v[2] = fVar2;
   fVar3 = ((fVar3 + 0.5) - auVar4._0_4_) * _Y;
-  param_3->v[3] = 1.0;
+  outSetRGBA->v[3] = 1.0;
   fVar2 = fmodf(fVar3,_Y);
-  fVar2 = I_fclamp((float)((uint)(fVar2 - fVar8) & uVar6) - fVar7,0.0,fVar7);
-  param_2->v[0] = fVar2;
+  fVar2 = I_fclamp((float)((uint)(fVar2 - fVar7) & uVar6) - max,0.0,max);
+  outClearRGBA->v[0] = fVar2;
   fVar2 = fmodf(fVar3 + 4.0,_Y);
-  fVar2 = I_fclamp((float)((uint)(fVar2 - fVar8) & uVar6) - fVar7,0.0,fVar7);
-  param_2->v[1] = fVar2;
+  fVar2 = I_fclamp((float)((uint)(fVar2 - fVar7) & uVar6) - max,0.0,max);
+  outClearRGBA->v[1] = fVar2;
   fVar3 = fmodf(fVar3 + 2.0,_Y);
-  fVar3 = I_fclamp((float)((uint)(fVar3 - fVar8) & uVar6) - fVar7,0.0,fVar7);
-  param_2->v[2] = fVar3;
-  param_2->v[3] = 1.0;
+  fVar3 = I_fclamp((float)((uint)(fVar3 - fVar7) & uVar6) - max,0.0,max);
+  outClearRGBA->v[2] = fVar3;
+  outClearRGBA->v[3] = 1.0;
   return;
 }
 
 
 // 1420D0DE0  R_HDRGradingClutImage_GetVersionInfoVisualHashBit  (gfx_d3d/r_hdr_grading_clut_image.cpp:153)
 
-int __cdecl R_HDRGradingClutImage_GetVersionInfoVisualHashBit(uint param_1,int param_2,int param_3)
+int __cdecl R_HDRGradingClutImage_GetVersionInfoVisualHashBit(uint seed,int x,int y)
 
 {
   int iVar1;
@@ -148,12 +147,12 @@ int __cdecl R_HDRGradingClutImage_GetVersionInfoVisualHashBit(uint param_1,int p
   uint uVar7;
   int iVar8;
   
-  uVar7 = (param_1 * 0x7df121 + 0x2490f3) % 0x7fff;
-  iVar1 = ((param_2 ^ param_2 >> 0x1f) - (param_2 >> 0x1f)) * 900;
+  uVar7 = (seed * 0x7df121 + 0x2490f3) % 0x7fff;
+  iVar1 = ((x ^ x >> 0x1f) - (x >> 0x1f)) * 900;
   iVar8 = (uVar7 >> 10) - 0x200;
   iVar6 = (uVar7 & 0x3ff) - 0x200;
   iVar5 = ((int)((iVar1 >> 0x1f & 0x3ffU) + iVar1) >> 10) + -0x14;
-  iVar1 = ((param_3 ^ param_3 >> 0x1f) - (param_3 >> 0x1f)) * 900;
+  iVar1 = ((y ^ y >> 0x1f) - (y >> 0x1f)) * 900;
   iVar2 = iVar5 * iVar8;
   iVar1 = ((int)((iVar1 >> 0x1f & 0x3ffU) + iVar1) >> 10) + -0x1e;
   uVar4 = ((int)((iVar2 >> 0x1f & 0x3ffU) + iVar2) >> 10) + iVar1;
@@ -197,40 +196,40 @@ int __cdecl R_HDRGradingClutImage_GetVersionInfoVisualHashBit(uint param_1,int p
 
 int __cdecl
 R_HDRGradingClutImage_GetVersionInfoBit
-          (uint param_1,uchar param_2,uchar param_3,int param_4,int param_5)
+          (uint version,uchar inputColorimetry,uchar outputColorimetry,int x,int y)
 
 {
   char cVar1;
   uint uVar2;
   int iVar3;
   int iVar4;
-  int iVar5;
+  int y_00;
   
-  iVar4 = param_4 + -2;
-  iVar5 = param_5 + -2;
-  if ((((iVar4 < 0) || (iVar5 < 0)) || (0x1b < iVar4)) || (0x1b < iVar5)) {
+  iVar4 = x + -2;
+  y_00 = y + -2;
+  if ((((iVar4 < 0) || (y_00 < 0)) || (0x1b < iVar4)) || (0x1b < y_00)) {
     uVar2 = 0;
   }
   else {
-    uVar2 = R_HDRGradingClutImage_GetVersionInfoFinderBit(iVar4,iVar5,3,3);
+    uVar2 = R_HDRGradingClutImage_GetVersionInfoFinderBit(iVar4,y_00,3,3);
     if ((int)uVar2 < 0) {
-      uVar2 = R_HDRGradingClutImage_GetVersionInfoFinderBit(iVar4,iVar5,0x18,3);
+      uVar2 = R_HDRGradingClutImage_GetVersionInfoFinderBit(iVar4,y_00,0x18,3);
       if ((int)uVar2 < 0) {
-        uVar2 = R_HDRGradingClutImage_GetVersionInfoFinderBit(iVar4,iVar5,3,0x18);
+        uVar2 = R_HDRGradingClutImage_GetVersionInfoFinderBit(iVar4,y_00,3,0x18);
         if ((int)uVar2 < 0) {
-          iVar4 = param_4 + -10;
+          iVar4 = x + -10;
           cVar1 = (char)iVar4;
-          if (((iVar4 < 0) || (iVar5 < 0)) || ((7 < iVar4 || (3 < iVar5)))) {
-            iVar3 = iVar5 + -4;
+          if (((iVar4 < 0) || (y_00 < 0)) || ((7 < iVar4 || (3 < y_00)))) {
+            iVar3 = y_00 + -4;
             if (((iVar4 < 0) || (iVar3 < 0)) || ((7 < iVar4 || (3 < iVar3)))) {
-              iVar3 = iVar5 + -8;
+              iVar3 = y_00 + -8;
               if ((((iVar4 < 0) || (iVar3 < 0)) || (7 < iVar4)) || (3 < iVar3)) {
                 uVar2 = R_HDRGradingClutImage_GetVersionInfoVisualHashBit
-                                  (param_1,param_4 + -0x10,iVar5 + -0xe);
+                                  (version,x + -0x10,y_00 + -0xe);
               }
               else {
-                uVar2 = (ushort)(CONCAT11(param_3,param_2) >> (cVar1 + (char)iVar3 * '\b' & 0x1fU))
-                        & 1;
+                uVar2 = (ushort)(CONCAT11(outputColorimetry,inputColorimetry) >>
+                                (cVar1 + (char)iVar3 * '\b' & 0x1fU)) & 1;
               }
             }
             else {
@@ -238,7 +237,7 @@ R_HDRGradingClutImage_GetVersionInfoBit
             }
           }
           else {
-            uVar2 = param_1 >> (cVar1 + (char)iVar5 * '\b' & 0x1fU) & 1;
+            uVar2 = version >> (cVar1 + (char)y_00 * '\b' & 0x1fU) & 1;
           }
         }
       }
@@ -257,35 +256,36 @@ R_HDRGradingClutImage_GetVersionInfoBit
 
 void __cdecl
 R_HDRGradingClutImage_GenerateVersionInfoImage
-          (ImageDesc *param_1,GfxHdrGradingClutInputColorimetry param_2,
-          GfxHdrGradingClutOutputColorimetry param_3)
+          (ImageDesc *versionInfoImageDesc,GfxHdrGradingClutInputColorimetry inputColorimetry,
+          GfxHdrGradingClutOutputColorimetry outputColorimetry)
 
 {
   uint uVar1;
-  int iVar2;
-  int iVar3;
+  int x;
+  int y;
   undefined1 auStackY_98 [32];
   vec4_t local_68 [2];
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_98;
-  R_ImageUtil_SetupDesc(param_1,GFX_PF_R32G32B32A32F,0x20,0x20,1);
+  R_ImageUtil_SetupDesc(versionInfoImageDesc,GFX_PF_R32G32B32A32F,0x20,0x20,1);
   R_HDRGradingClutImage_GetVersionInfoColors(0x3038574a,local_68,local_68 + 1);
-  iVar3 = 0;
+  y = 0;
   do {
-    iVar2 = 0;
+    x = 0;
     do {
-      uVar1 = R_HDRGradingClutImage_GetVersionInfoBit(0x3038574a,param_2,param_3,iVar2,iVar3);
+      uVar1 = R_HDRGradingClutImage_GetVersionInfoBit
+                        (0x3038574a,inputColorimetry,outputColorimetry,x,y);
       if (1 < uVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_hdr_grading_clut_image.cpp"
                            ,0xfc,ASSERT_TYPE_ASSERT,"(bit >= 0 && bit < 2)","%s");
       }
-      R_ImageUtil_SetPixel(param_1,iVar2,iVar3,local_68 + (int)uVar1);
-      iVar2 = iVar2 + 1;
-    } while (iVar2 < 0x20);
-    iVar3 = iVar3 + 1;
-  } while (iVar3 < 0x20);
+      R_ImageUtil_SetPixel(versionInfoImageDesc,x,y,local_68 + (int)uVar1);
+      x = x + 1;
+    } while (x < 0x20);
+    y = y + 1;
+  } while (y < 0x20);
   return;
 }
 
@@ -298,90 +298,91 @@ R_HDRGradingClutImage_GenerateVersionInfoImage
 
 void __cdecl
 R_HDRGradingClutImage_GenerateImage
-          (ImageDesc *param_1,GfxPixelFormat param_2,GfxHdrGradingClutInputColorimetry param_3)
+          (ImageDesc *clutImageDesc,GfxPixelFormat pixelFormat,
+          GfxHdrGradingClutInputColorimetry inputColorimetry)
 
 {
   float fVar1;
-  uint uVar2;
-  ulonglong uVar3;
-  uint uVar4;
+  uint x;
+  ulonglong uVar2;
+  uint y;
+  float fVar3;
+  float fVar4;
   float fVar5;
-  float fVar6;
-  float fVar7;
-  undefined1 auVar8 [16];
-  undefined1 auVar9 [64];
+  undefined1 auVar6 [16];
+  undefined1 auVar7 [64];
+  float fVar8;
+  float fVar9;
   float fVar10;
   float fVar11;
   float fVar12;
   float fVar13;
   float fVar14;
-  float fVar15;
-  float fVar16;
   undefined1 auStackY_118 [32];
   vec4_t local_e8;
   ulonglong local_d8;
   
   local_d8 = __security_cookie ^ (ulonglong)auStackY_118;
-  R_ImageUtil_SetupDesc(param_1,param_2,0x400,0x20,1);
-  fVar13 = 0.6274;
-  fVar14 = 0.3293;
-  fVar15 = 0.0433;
-  fVar16 = 0.0691;
-  fVar12 = 1.0;
-  uVar4 = 0;
-  auVar9 = ZEXT1264(ZEXT812(0));
+  R_ImageUtil_SetupDesc(clutImageDesc,pixelFormat,0x400,0x20,1);
+  fVar11 = 0.6274;
+  fVar12 = 0.3293;
+  fVar13 = 0.0433;
+  fVar14 = 0.0691;
+  fVar10 = 1.0;
+  y = 0;
+  auVar7 = ZEXT1264(ZEXT812(0));
   do {
-    fVar10 = 0.8359375;
-    fVar11 = 0.012683313;
-    fVar7 = 0.032258064;
-    auVar8 = vcvtdq2ps_avx(ZEXT416(uVar4));
-    uVar3 = 0;
-    fVar5 = powf(auVar8._0_4_ * 0.032258064,0.012683313);
-    auVar8 = vmaxss_avx(ZEXT416((uint)(fVar5 - fVar10)),auVar9._0_16_);
-    fVar5 = powf(auVar8._0_4_ / (18.851562 - fVar5 * 18.6875),6.277395);
-    fVar5 = fVar5 * 1024.0;
+    fVar8 = 0.8359375;
+    fVar9 = 0.012683313;
+    fVar5 = 0.032258064;
+    auVar6 = vcvtdq2ps_avx(ZEXT416(y));
+    uVar2 = 0;
+    fVar3 = powf(auVar6._0_4_ * 0.032258064,0.012683313);
+    auVar6 = vmaxss_avx(ZEXT416((uint)(fVar3 - fVar8)),auVar7._0_16_);
+    fVar3 = powf(auVar6._0_4_ / (18.851562 - fVar3 * 18.6875),6.277395);
+    fVar3 = fVar3 * 1024.0;
     do {
-      uVar2 = (uint)uVar3;
-      auVar8 = vcvtdq2ps_avx(ZEXT416(uVar2 & 0x1f));
-      fVar6 = powf(auVar8._0_4_ * fVar7,fVar11);
-      auVar8 = vmaxss_avx(ZEXT416((uint)(fVar6 - fVar10)),auVar9._0_16_);
-      fVar6 = powf(auVar8._0_4_ / (18.851562 - fVar6 * 18.6875),6.277395);
-      fVar6 = fVar6 * 1024.0;
-      auVar8 = vcvtdq2ps_avx(ZEXT416((uint)(uVar3 >> 5)));
-      fVar7 = powf(auVar8._0_4_ * fVar7,fVar11);
-      auVar8._0_12_ = ZEXT812(0);
-      auVar8._12_4_ = 0;
-      auVar8 = vmaxss_avx(ZEXT416((uint)(fVar7 - fVar10)),auVar8);
-      fVar7 = powf(auVar8._0_4_ / (18.851562 - fVar7 * 18.6875),6.277395);
-      fVar7 = fVar7 * 1024.0;
-      fVar11 = fVar5;
-      if (param_3 != HDR_GRADING_CLUT_INPUT_COLORIMETRY_BT2020_PQ) {
-        if (param_3 != HDR_GRADING_CLUT_INPUT_COLORIMETRY_BT709_PQ) {
+      x = (uint)uVar2;
+      auVar6 = vcvtdq2ps_avx(ZEXT416(x & 0x1f));
+      fVar4 = powf(auVar6._0_4_ * fVar5,fVar9);
+      auVar6 = vmaxss_avx(ZEXT416((uint)(fVar4 - fVar8)),auVar7._0_16_);
+      fVar4 = powf(auVar6._0_4_ / (18.851562 - fVar4 * 18.6875),6.277395);
+      fVar4 = fVar4 * 1024.0;
+      auVar6 = vcvtdq2ps_avx(ZEXT416((uint)(uVar2 >> 5)));
+      fVar5 = powf(auVar6._0_4_ * fVar5,fVar9);
+      auVar6._0_12_ = ZEXT812(0);
+      auVar6._12_4_ = 0;
+      auVar6 = vmaxss_avx(ZEXT416((uint)(fVar5 - fVar8)),auVar6);
+      fVar5 = powf(auVar6._0_4_ / (18.851562 - fVar5 * 18.6875),6.277395);
+      fVar5 = fVar5 * 1024.0;
+      fVar9 = fVar3;
+      if (inputColorimetry != HDR_GRADING_CLUT_INPUT_COLORIMETRY_BT2020_PQ) {
+        if (inputColorimetry != HDR_GRADING_CLUT_INPUT_COLORIMETRY_BT709_PQ) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_hdr_grading_clut_image.cpp"
                              ,0x136,ASSERT_TYPE_ASSERT,"",
                              "HDR Grading CLUT image inputColorimetry %d not supported");
         }
-        fVar11 = fVar7 * fVar15;
-        fVar10 = fVar7 * 0.0114;
-        fVar1 = fVar6 * fVar16;
-        fVar7 = fVar5 * 0.088 + fVar6 * 0.0164 + fVar7 * 0.8956;
-        fVar6 = fVar6 * fVar13 + fVar5 * fVar14 + fVar11;
-        fVar11 = fVar1 + fVar5 * 0.9195 + fVar10;
+        fVar9 = fVar5 * fVar13;
+        fVar8 = fVar5 * 0.0114;
+        fVar1 = fVar4 * fVar14;
+        fVar5 = fVar3 * 0.088 + fVar4 * 0.0164 + fVar5 * 0.8956;
+        fVar4 = fVar4 * fVar11 + fVar3 * fVar12 + fVar9;
+        fVar9 = fVar1 + fVar3 * 0.9195 + fVar8;
       }
-      local_e8.v[0] = fVar6;
-      local_e8.v[1] = fVar11;
-      local_e8.v[2] = fVar7;
-      local_e8.v[3] = fVar12;
-      R_ImageUtil_SetPixel(param_1,uVar2,uVar4,&local_e8);
-      fVar7 = 0.032258064;
-      fVar11 = 0.012683313;
-      fVar10 = 0.8359375;
-      uVar3 = (ulonglong)(uVar2 + 1);
-      auVar9 = ZEXT1264(ZEXT812(0));
-    } while ((int)(uVar2 + 1) < 0x400);
-    uVar4 = uVar4 + 1;
-  } while ((int)uVar4 < 0x20);
+      local_e8.v[0] = fVar4;
+      local_e8.v[1] = fVar9;
+      local_e8.v[2] = fVar5;
+      local_e8.v[3] = fVar10;
+      R_ImageUtil_SetPixel(clutImageDesc,x,y,&local_e8);
+      fVar5 = 0.032258064;
+      fVar9 = 0.012683313;
+      fVar8 = 0.8359375;
+      uVar2 = (ulonglong)(x + 1);
+      auVar7 = ZEXT1264(ZEXT812(0));
+    } while ((int)(x + 1) < 0x400);
+    y = y + 1;
+  } while ((int)y < 0x20);
   return;
 }
 

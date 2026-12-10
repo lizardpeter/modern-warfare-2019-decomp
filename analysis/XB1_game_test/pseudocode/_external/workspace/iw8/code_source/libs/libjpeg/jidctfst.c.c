@@ -6,8 +6,8 @@
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __cdecl
-jpeg_idct_ifast(jpeg_decompress_struct *param_1,jpeg_component_info *param_2,short *param_3,
-               uchar **param_4,uint param_5)
+jpeg_idct_ifast(jpeg_decompress_struct *cinfo,jpeg_component_info *compptr,short *coef_block,
+               uchar **output_buf,uint output_col)
 
 {
   int iVar1;
@@ -46,14 +46,14 @@ jpeg_idct_ifast(jpeg_decompress_struct *param_1,jpeg_component_info *param_2,sho
   
   local_38 = __security_cookie ^ (ulonglong)local_158;
   puVar21 = local_138;
-  piVar19 = param_2->dct_table;
-  puVar2 = param_1->sample_range_limit;
+  piVar19 = compptr->dct_table;
+  puVar2 = cinfo->sample_range_limit;
   local_150 = 4;
   do {
-    if ((((param_3[8] == 0) && (param_3[0x10] == 0)) && (param_3[0x18] == 0)) &&
-       (((param_3[0x20] == 0 && (param_3[0x28] == 0)) &&
-        ((param_3[0x30] == 0 && (param_3[0x38] == 0)))))) {
-      uVar14 = (int)*param_3 * *piVar19;
+    if ((((coef_block[8] == 0) && (coef_block[0x10] == 0)) && (coef_block[0x18] == 0)) &&
+       (((coef_block[0x20] == 0 && (coef_block[0x28] == 0)) &&
+        ((coef_block[0x30] == 0 && (coef_block[0x38] == 0)))))) {
+      uVar14 = (int)*coef_block * *piVar19;
       puVar21[0x30] = uVar14;
       puVar21[0x38] = uVar14;
       uVar3 = uVar14;
@@ -63,21 +63,21 @@ jpeg_idct_ifast(jpeg_decompress_struct *param_1,jpeg_component_info *param_2,sho
       uVar6 = uVar14;
     }
     else {
-      iVar12 = (int)param_3[0x20] * piVar19[0x20] + (int)*param_3 * *piVar19;
-      iVar18 = (int)*param_3 * *piVar19 - (int)param_3[0x20] * piVar19[0x20];
-      iVar4 = (int)param_3[0x30] * piVar19[0x30] + (int)param_3[0x10] * piVar19[0x10];
+      iVar12 = (int)coef_block[0x20] * piVar19[0x20] + (int)*coef_block * *piVar19;
+      iVar18 = (int)*coef_block * *piVar19 - (int)coef_block[0x20] * piVar19[0x20];
+      iVar4 = (int)coef_block[0x30] * piVar19[0x30] + (int)coef_block[0x10] * piVar19[0x10];
       iVar13 = iVar4 + iVar12;
       iVar12 = iVar12 - iVar4;
-      iVar4 = (((int)param_3[0x10] * piVar19[0x10] - (int)param_3[0x30] * piVar19[0x30]) * 0x16a >>
-              8) - iVar4;
-      iVar16 = piVar19[8] * (int)param_3[8];
+      iVar4 = (((int)coef_block[0x10] * piVar19[0x10] - (int)coef_block[0x30] * piVar19[0x30]) *
+               0x16a >> 8) - iVar4;
+      iVar16 = piVar19[8] * (int)coef_block[8];
       iVar1 = iVar4 + iVar18;
       iVar18 = iVar18 - iVar4;
-      iVar4 = (int)param_3[0x28] * piVar19[0x28] + (int)param_3[0x18] * piVar19[0x18];
-      iVar8 = (int)param_3[0x28] * piVar19[0x28] - (int)param_3[0x18] * piVar19[0x18];
-      iVar10 = (int)param_3[0x38] * piVar19[0x38] + iVar16;
+      iVar4 = (int)coef_block[0x28] * piVar19[0x28] + (int)coef_block[0x18] * piVar19[0x18];
+      iVar8 = (int)coef_block[0x28] * piVar19[0x28] - (int)coef_block[0x18] * piVar19[0x18];
+      iVar10 = (int)coef_block[0x38] * piVar19[0x38] + iVar16;
       iVar11 = iVar10 + iVar4;
-      iVar16 = iVar16 - (int)param_3[0x38] * piVar19[0x38];
+      iVar16 = iVar16 - (int)coef_block[0x38] * piVar19[0x38];
       puVar21[0x38] = iVar13 - iVar11;
       iVar15 = (iVar16 + iVar8) * 0x1d9 >> 8;
       iVar8 = ((iVar8 * -0x29d >> 8) - iVar11) + iVar15;
@@ -97,11 +97,11 @@ jpeg_idct_ifast(jpeg_decompress_struct *param_1,jpeg_component_info *param_2,sho
     puVar21[0x10] = uVar9;
     puVar21[0x28] = uVar3;
     puVar21[0x18] = uVar14;
-    if (((param_3[9] == 0) && (param_3[0x11] == 0)) &&
-       ((param_3[0x19] == 0 &&
-        ((((param_3[0x21] == 0 && (param_3[0x29] == 0)) && (param_3[0x31] == 0)) &&
-         (param_3[0x39] == 0)))))) {
-      uVar7 = (int)param_3[1] * piVar19[1];
+    if (((coef_block[9] == 0) && (coef_block[0x11] == 0)) &&
+       ((coef_block[0x19] == 0 &&
+        ((((coef_block[0x21] == 0 && (coef_block[0x29] == 0)) && (coef_block[0x31] == 0)) &&
+         (coef_block[0x39] == 0)))))) {
+      uVar7 = (int)coef_block[1] * piVar19[1];
       puVar21[1] = uVar7;
       puVar21[9] = uVar7;
       puVar21[0x11] = uVar7;
@@ -112,21 +112,21 @@ jpeg_idct_ifast(jpeg_decompress_struct *param_1,jpeg_component_info *param_2,sho
       puVar21[0x39] = uVar7;
     }
     else {
-      iVar12 = (int)param_3[0x21] * piVar19[0x21] + (int)param_3[1] * piVar19[1];
-      iVar18 = (int)param_3[1] * piVar19[1] - (int)param_3[0x21] * piVar19[0x21];
-      iVar4 = (int)param_3[0x31] * piVar19[0x31] + (int)param_3[0x11] * piVar19[0x11];
+      iVar12 = (int)coef_block[0x21] * piVar19[0x21] + (int)coef_block[1] * piVar19[1];
+      iVar18 = (int)coef_block[1] * piVar19[1] - (int)coef_block[0x21] * piVar19[0x21];
+      iVar4 = (int)coef_block[0x31] * piVar19[0x31] + (int)coef_block[0x11] * piVar19[0x11];
       iVar8 = iVar4 + iVar12;
       iVar12 = iVar12 - iVar4;
-      iVar4 = (((int)param_3[0x11] * piVar19[0x11] - (int)param_3[0x31] * piVar19[0x31]) * 0x16a >>
-              8) - iVar4;
-      iVar11 = piVar19[9] * (int)param_3[9];
+      iVar4 = (((int)coef_block[0x11] * piVar19[0x11] - (int)coef_block[0x31] * piVar19[0x31]) *
+               0x16a >> 8) - iVar4;
+      iVar11 = piVar19[9] * (int)coef_block[9];
       iVar1 = iVar4 + iVar18;
       iVar18 = iVar18 - iVar4;
-      iVar4 = (int)param_3[0x29] * piVar19[0x29] + (int)param_3[0x19] * piVar19[0x19];
-      iVar13 = (int)param_3[0x29] * piVar19[0x29] - (int)param_3[0x19] * piVar19[0x19];
-      iVar10 = (int)param_3[0x39] * piVar19[0x39] + iVar11;
+      iVar4 = (int)coef_block[0x29] * piVar19[0x29] + (int)coef_block[0x19] * piVar19[0x19];
+      iVar13 = (int)coef_block[0x29] * piVar19[0x29] - (int)coef_block[0x19] * piVar19[0x19];
+      iVar10 = (int)coef_block[0x39] * piVar19[0x39] + iVar11;
       iVar16 = iVar10 + iVar4;
-      iVar11 = iVar11 - (int)param_3[0x39] * piVar19[0x39];
+      iVar11 = iVar11 - (int)coef_block[0x39] * piVar19[0x39];
       puVar21[1] = iVar16 + iVar8;
       puVar21[0x39] = iVar8 - iVar16;
       iVar15 = (iVar11 + iVar13) * 0x1d9 >> 8;
@@ -140,7 +140,7 @@ jpeg_idct_ifast(jpeg_decompress_struct *param_1,jpeg_component_info *param_2,sho
       puVar21[0x21] = iVar4 + iVar12;
       puVar21[0x19] = iVar12 - iVar4;
     }
-    param_3 = param_3 + 2;
+    coef_block = coef_block + 2;
     puVar21 = puVar21 + 2;
     piVar19 = piVar19 + 2;
     local_150 = local_150 + -1;
@@ -149,7 +149,7 @@ jpeg_idct_ifast(jpeg_decompress_struct *param_1,jpeg_component_info *param_2,sho
   lVar20 = 0;
   do {
     uVar7 = puVar21[1];
-    puVar22 = param_4[lVar20] + param_5;
+    puVar22 = output_buf[lVar20] + output_col;
     if (((((uVar7 == 0) && (puVar21[2] == 0)) &&
          ((puVar21[3] == 0 && ((puVar21[4] == 0 && (puVar21[5] == 0)))))) && (puVar21[6] == 0)) &&
        (puVar21[7] == 0)) {
@@ -203,7 +203,7 @@ jpeg_idct_ifast(jpeg_decompress_struct *param_1,jpeg_component_info *param_2,sho
     }
     puVar22[3] = uVar5;
     uVar7 = puVar21[9];
-    puVar22 = param_4[lVar20 + 1] + param_5;
+    puVar22 = output_buf[lVar20 + 1] + output_col;
     if (((((uVar7 == 0) && (puVar21[10] == 0)) && (puVar21[0xb] == 0)) &&
         ((puVar21[0xc] == 0 && (puVar21[0xd] == 0)))) &&
        ((puVar21[0xe] == 0 && (puVar21[0xf] == 0)))) {

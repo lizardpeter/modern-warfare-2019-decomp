@@ -16,10 +16,10 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 14188DCD0  GetThreadProfilerName  (universal/profile.cpp:458)
 
-char * __cdecl GetThreadProfilerName(int param_1)
+char * __cdecl GetThreadProfilerName(int index)
 
 {
-  return g_profile_thread_values[param_1];
+  return g_profile_thread_values[index];
 }
 
 
@@ -120,7 +120,7 @@ void __cdecl Profile_Init(void)
 
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 
-void __cdecl Profile_InitContext(int param_1)
+void __cdecl Profile_InitContext(int profileContext)
 
 {
   uint *puVar1;
@@ -128,31 +128,31 @@ void __cdecl Profile_InitContext(int param_1)
   undefined8 uVar3;
   undefined8 uVar4;
   bool bVar5;
-  ThreadContext TVar6;
-  void *pvVar7;
-  profile_t *ppVar8;
-  uint uVar9;
-  longlong lVar10;
-  undefined1 auVar11 [16];
+  ThreadContext threadContext;
+  void *pvVar6;
+  profile_t *ppVar7;
+  uint uVar8;
+  longlong lVar9;
+  undefined1 auVar10 [16];
   
-  Sys_SetValue(0,g_prof_stack + param_1);
-  uVar9 = 0;
-  g_prof_stack[param_1].prof_pStack[0] = &g_prof_stack[param_1].prof_root;
-  g_prof_stack[param_1].prof_ppStack = g_prof_stack[param_1].prof_pStack;
-  g_prof_stack[param_1].prof_overhead_internal = (uint  [1])0x0;
-  g_prof_stack[param_1].prof_overhead_external = (uint  [1])0x0;
-  g_prof_stack[param_1].prof_guardpos = 0;
-  g_prof_stack[param_1].prof_timescale = 0.0;
+  Sys_SetValue(0,g_prof_stack + profileContext);
+  uVar8 = 0;
+  g_prof_stack[profileContext].prof_pStack[0] = &g_prof_stack[profileContext].prof_root;
+  g_prof_stack[profileContext].prof_ppStack = g_prof_stack[profileContext].prof_pStack;
+  g_prof_stack[profileContext].prof_overhead_internal = (uint  [1])0x0;
+  g_prof_stack[profileContext].prof_overhead_external = (uint  [1])0x0;
+  g_prof_stack[profileContext].prof_guardpos = 0;
+  g_prof_stack[profileContext].prof_timescale = 0.0;
   Profile_Begin(0);
   Profile_EndInternal((double *)0x0);
-  g_prof_stack[param_1].prof_array[0].write.total.value[0] = 0;
-  g_prof_stack[param_1].prof_root.write.total = (uint  [1])0x0;
-  g_prof_stack[param_1].prof_root.write.child = (uint  [1])0x0;
-  lVar10 = 1000;
+  g_prof_stack[profileContext].prof_array[0].write.total.value[0] = 0;
+  g_prof_stack[profileContext].prof_root.write.total = (uint  [1])0x0;
+  g_prof_stack[profileContext].prof_root.write.child = (uint  [1])0x0;
+  lVar9 = 1000;
   while( true ) {
     uVar3 = rdtsc();
-    pvVar7 = Sys_GetValue(0);
-    puVar1 = (uint *)((longlong)pvVar7 + 0x830);
+    pvVar6 = Sys_GetValue(0);
+    puVar1 = (uint *)((longlong)pvVar6 + 0x830);
     if (2 < *puVar1 + 1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",0x5f,
@@ -172,8 +172,8 @@ void __cdecl Profile_InitContext(int param_1)
                          "p->write.nesting doesn\'t index ARRAY_COUNT( p->write.start )\n\t%i not in [0, %i)"
                         );
     }
-    puVar2 = (ulonglong *)((longlong)pvVar7 + 0x828);
-    if (*puVar2 < (longlong)pvVar7 + 0x28U) {
+    puVar2 = (ulonglong *)((longlong)pvVar6 + 0x828);
+    if (*puVar2 < (longlong)pvVar6 + 0x28U) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",99,
                          ASSERT_TYPE_ASSERT,
@@ -182,41 +182,41 @@ void __cdecl Profile_InitContext(int param_1)
     *puVar2 = *puVar2 + 8;
     if (puVar2 <= (ulonglong *)*puVar2) break;
     *(uint **)*puVar2 = puVar1;
-    if (*puVar2 <= (longlong)pvVar7 + 0x28U) {
+    if (*puVar2 <= (longlong)pvVar6 + 0x28U) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",0x67,
                          ASSERT_TYPE_ASSERT,"( prof_stack->prof_ppStack > prof_stack->prof_pStack )"
                          ,"%s");
     }
     uVar4 = rdtsc();
-    *(int *)((longlong)pvVar7 + (longlong)(int)*puVar1 * 4 + 0x838) = (int)uVar4;
+    *(int *)((longlong)pvVar6 + (longlong)(int)*puVar1 * 4 + 0x838) = (int)uVar4;
     bVar5 = Sys_HasValidCurrentThreadContext();
     if (bVar5) {
-      TVar6 = Sys_GetCurrentThreadContext();
+      threadContext = Sys_GetCurrentThreadContext();
     }
     else {
-      TVar6 = THREAD_CONTEXT_COUNT;
+      threadContext = THREAD_CONTEXT_COUNT;
     }
-    CPUTimelineProfiler::BeginSample(&g_cpuProfiler,TVar6,0,(char *)0x0,0);
+    CPUTimelineProfiler::BeginSample(&g_cpuProfiler,threadContext,0,(char *)0x0,0);
     Profile_EndInternal((double *)0x0);
     uVar4 = rdtsc();
-    uVar9 = uVar9 + ((int)uVar4 - (int)uVar3);
-    lVar10 = lVar10 + -1;
-    if (lVar10 == 0) {
-      auVar11._8_8_ = 0;
-      auVar11._0_8_ = msecPerRawTimerTick;
-      auVar11 = vcvtpd2ps_avx(auVar11);
-      lVar10 = 0x33a;
-      g_prof_stack[param_1].prof_overhead_internal.value[0] =
-           g_prof_stack[param_1].prof_array[0].write.total.value[0] / 1000;
-      g_prof_stack[param_1].prof_timescale = auVar11._0_4_;
-      ppVar8 = g_prof_stack[param_1].prof_array;
-      g_prof_stack[param_1].prof_overhead_external.value[0] = uVar9 / 1000;
+    uVar8 = uVar8 + ((int)uVar4 - (int)uVar3);
+    lVar9 = lVar9 + -1;
+    if (lVar9 == 0) {
+      auVar10._8_8_ = 0;
+      auVar10._0_8_ = msecPerRawTimerTick;
+      auVar10 = vcvtpd2ps_avx(auVar10);
+      lVar9 = 0x33a;
+      g_prof_stack[profileContext].prof_overhead_internal.value[0] =
+           g_prof_stack[profileContext].prof_array[0].write.total.value[0] / 1000;
+      g_prof_stack[profileContext].prof_timescale = auVar10._0_4_;
+      ppVar7 = g_prof_stack[profileContext].prof_array;
+      g_prof_stack[profileContext].prof_overhead_external.value[0] = uVar8 / 1000;
       do {
-        (ppVar8->write).nesting = -1;
-        ppVar8 = ppVar8 + 1;
-        lVar10 = lVar10 + -1;
-      } while (lVar10 != 0);
+        (ppVar7->write).nesting = -1;
+        ppVar7 = ppVar7 + 1;
+        lVar9 = lVar9 + -1;
+      } while (lVar9 != 0);
       return;
     }
   }
@@ -229,7 +229,7 @@ void __cdecl Profile_InitContext(int param_1)
 
 // 14188E660  Profile_GetProbeIndexFromName  (universal/profile.cpp:582)
 
-int __cdecl Profile_GetProbeIndexFromName(char *param_1)
+int __cdecl Profile_GetProbeIndexFromName(char *name)
 
 {
   int iVar1;
@@ -239,7 +239,7 @@ int __cdecl Profile_GetProbeIndexFromName(char *param_1)
   ppuVar3 = &PTR_s_Mem_Paged_147f87878;
   uVar2 = 1;
   do {
-    iVar1 = I_strnicmp(*ppuVar3,param_1,0x7fffffff);
+    iVar1 = I_strnicmp(*ppuVar3,name,0x7fffffff);
     if (iVar1 == 0) {
       return uVar2;
     }
@@ -268,7 +268,7 @@ bool __cdecl Profile_IsStackEmpty(void)
 
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 
-void __cdecl Profile_ResetCounters(int param_1)
+void __cdecl Profile_ResetCounters(int system)
 
 {
   ulonglong *puVar1;
@@ -276,23 +276,23 @@ void __cdecl Profile_ResetCounters(int param_1)
   undefined8 uVar3;
   bool bVar4;
   int iVar5;
-  ThreadContext TVar6;
-  void *pvVar7;
-  undefined4 *puVar8;
-  int *piVar9;
+  ThreadContext threadContext;
+  void *pvVar6;
+  undefined4 *puVar7;
+  int *piVar8;
+  uint uVar9;
   uint uVar10;
-  uint uVar11;
-  ulonglong uVar12;
-  uint *puVar13;
-  longlong lVar14;
+  ulonglong uVar11;
+  uint *puVar12;
+  longlong lVar13;
   
   if ((profile->current).integer != 0) {
-    pvVar7 = Sys_GetValue(0);
-    uVar10 = 0;
-    if (*(longlong *)((longlong)pvVar7 + 0x828) != (longlong)pvVar7 + 0x28) {
-      piVar9 = g_profileStack;
+    pvVar6 = Sys_GetValue(0);
+    uVar9 = 0;
+    if (*(longlong *)((longlong)pvVar6 + 0x828) != (longlong)pvVar6 + 0x28) {
+      piVar8 = g_profileStack;
       do {
-        if (0xff < uVar10) {
+        if (0xff < uVar9) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.cpp",0x29f,
                              ASSERT_TYPE_ASSERT,
@@ -302,46 +302,46 @@ void __cdecl Profile_ResetCounters(int param_1)
                             );
         }
         iVar5 = Profile_EndInternal((double *)0x0);
-        *piVar9 = iVar5;
-        uVar10 = uVar10 + 1;
-        piVar9 = piVar9 + 1;
-      } while (*(longlong *)((longlong)pvVar7 + 0x828) != (longlong)pvVar7 + 0x28);
+        *piVar8 = iVar5;
+        uVar9 = uVar9 + 1;
+        piVar8 = piVar8 + 1;
+      } while (*(longlong *)((longlong)pvVar6 + 0x828) != (longlong)pvVar6 + 0x28);
     }
-    lVar14 = 0x14fde9280;
+    lVar13 = 0x14fde9280;
     do {
-      puVar13 = (uint *)(lVar14 + 0x14);
-      uVar12 = 0;
-      puVar8 = (undefined4 *)(lVar14 + 4);
-      piVar9 = prof_enumSystems;
+      puVar12 = (uint *)(lVar13 + 0x14);
+      uVar11 = 0;
+      puVar7 = (undefined4 *)(lVar13 + 4);
+      piVar8 = prof_enumSystems;
       do {
-        if (*piVar9 == param_1) {
-          lVar2 = lVar14 + uVar12 * 0x28;
-          *(undefined4 *)(lVar2 + 0x1c) = *puVar8;
-          puVar8[7] = puVar8[4];
-          if (*puVar13 < puVar13[1]) {
-            *(undefined4 *)(lVar14 + 0x24 + uVar12 * 0x28) = 0;
+        if (*piVar8 == system) {
+          lVar2 = lVar13 + uVar11 * 0x28;
+          *(undefined4 *)(lVar2 + 0x1c) = *puVar7;
+          puVar7[7] = puVar7[4];
+          if (*puVar12 < puVar12[1]) {
+            *(undefined4 *)(lVar13 + 0x24 + uVar11 * 0x28) = 0;
           }
           else {
-            *(uint *)(lVar14 + 0x24 + uVar12 * 0x28) = *puVar13 - puVar13[1];
+            *(uint *)(lVar13 + 0x24 + uVar11 * 0x28) = *puVar12 - puVar12[1];
           }
-          *puVar8 = 0;
+          *puVar7 = 0;
           *(undefined8 *)(lVar2 + 0x14) = 0;
         }
-        uVar11 = (int)uVar12 + 1;
-        uVar12 = (ulonglong)uVar11;
-        piVar9 = piVar9 + 1;
-        puVar13 = puVar13 + 10;
-        puVar8 = puVar8 + 10;
-      } while (uVar11 < 0x33a);
-      lVar14 = lVar14 + 0x8b50;
-    } while (lVar14 < 0x14fedcf40);
-    lVar14 = (longlong)(int)uVar10;
-    while (lVar14 != 0) {
-      lVar14 = lVar14 + -1;
-      iVar5 = g_profileStack[lVar14];
-      pvVar7 = Sys_GetValue(0);
-      puVar13 = (uint *)((longlong)pvVar7 + (longlong)iVar5 * 0x28 + 0x830);
-      if (2 < *puVar13 + 1) {
+        uVar10 = (int)uVar11 + 1;
+        uVar11 = (ulonglong)uVar10;
+        piVar8 = piVar8 + 1;
+        puVar12 = puVar12 + 10;
+        puVar7 = puVar7 + 10;
+      } while (uVar10 < 0x33a);
+      lVar13 = lVar13 + 0x8b50;
+    } while (lVar13 < 0x14fedcf40);
+    lVar13 = (longlong)(int)uVar9;
+    while (lVar13 != 0) {
+      lVar13 = lVar13 + -1;
+      iVar5 = g_profileStack[lVar13];
+      pvVar6 = Sys_GetValue(0);
+      puVar12 = (uint *)((longlong)pvVar6 + (longlong)iVar5 * 0x28 + 0x830);
+      if (2 < *puVar12 + 1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",0x5f,
                            ASSERT_TYPE_ASSERT,
@@ -350,8 +350,8 @@ void __cdecl Profile_ResetCounters(int param_1)
                            "p->write.nesting + 1 doesn\'t index ARRAY_COUNT( p->write.start )\n\t%i not in [0, %i)"
                           );
       }
-      *puVar13 = *puVar13 + 1;
-      if (2 < *puVar13) {
+      *puVar12 = *puVar12 + 1;
+      if (2 < *puVar12) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",0x61,
                            ASSERT_TYPE_ASSERT,
@@ -360,8 +360,8 @@ void __cdecl Profile_ResetCounters(int param_1)
                            "p->write.nesting doesn\'t index ARRAY_COUNT( p->write.start )\n\t%i not in [0, %i)"
                           );
       }
-      puVar1 = (ulonglong *)((longlong)pvVar7 + 0x828);
-      if (*puVar1 < (longlong)pvVar7 + 0x28U) {
+      puVar1 = (ulonglong *)((longlong)pvVar6 + 0x828);
+      if (*puVar1 < (longlong)pvVar6 + 0x28U) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",99,
                            ASSERT_TYPE_ASSERT,
@@ -374,25 +374,25 @@ void __cdecl Profile_ResetCounters(int param_1)
                            ASSERT_TYPE_ASSERT,
                            "( prof_stack->prof_ppStack < prof_stack->prof_pStack + 256 )","%s");
       }
-      *(uint **)*puVar1 = puVar13;
-      if (*puVar1 <= (longlong)pvVar7 + 0x28U) {
+      *(uint **)*puVar1 = puVar12;
+      if (*puVar1 <= (longlong)pvVar6 + 0x28U) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",0x67,
                            ASSERT_TYPE_ASSERT,
                            "( prof_stack->prof_ppStack > prof_stack->prof_pStack )","%s");
       }
       uVar3 = rdtsc();
-      puVar13[(longlong)(int)*puVar13 + 2] = (uint)uVar3;
+      puVar12[(longlong)(int)*puVar12 + 2] = (uint)uVar3;
       bVar4 = Sys_HasValidCurrentThreadContext();
       if (bVar4) {
-        TVar6 = Sys_GetCurrentThreadContext();
+        threadContext = Sys_GetCurrentThreadContext();
       }
       else {
-        TVar6 = THREAD_CONTEXT_COUNT;
+        threadContext = THREAD_CONTEXT_COUNT;
       }
-      CPUTimelineProfiler::BeginSample(&g_cpuProfiler,TVar6,iVar5,(char *)0x0,0);
+      CPUTimelineProfiler::BeginSample(&g_cpuProfiler,threadContext,iVar5,(char *)0x0,0);
     }
-    prof_parity[param_1] = prof_parity[param_1] + 1;
+    prof_parity[system] = prof_parity[system] + 1;
   }
   return;
 }
@@ -407,7 +407,7 @@ void __cdecl Profile_ResetCounters(int param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Profile_PrintProfilingScriptThreads(scrContext_t *param_1)
+void __cdecl Profile_PrintProfilingScriptThreads(scrContext_t *scrContext)
 
 {
   uint uVar1;
@@ -416,9 +416,9 @@ void __cdecl Profile_PrintProfilingScriptThreads(scrContext_t *param_1)
   ulonglong uVar4;
   uint uVar5;
   
-  pPVar2 = ScriptContext_GetProfileConst(param_1);
+  pPVar2 = ScriptContext_GetProfileConst(scrContext);
   uVar5 = 0;
-  uVar1 = ScriptContext_GetVarListParentSize(param_1);
+  uVar1 = ScriptContext_GetVarListParentSize(scrContext);
   if (uVar1 == 0) {
     return;
   }
@@ -446,7 +446,7 @@ void __cdecl Profile_PrintProfilingScriptThreads(scrContext_t *param_1)
     } while ((int)uVar1 < 0x80);
 LAB_14188ef92:
     uVar5 = uVar5 + 1;
-    uVar1 = ScriptContext_GetVarListParentSize(param_1);
+    uVar1 = ScriptContext_GetVarListParentSize(scrContext);
     if (uVar1 <= uVar5) {
       return;
     }
@@ -463,7 +463,7 @@ LAB_14188ef92:
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Profile_ResetScriptCounters(scrContext_t *param_1)
+void __cdecl Profile_ResetScriptCounters(scrContext_t *scrContext)
 
 {
   ProfileScript *_Dst;
@@ -474,7 +474,7 @@ void __cdecl Profile_ResetScriptCounters(scrContext_t *param_1)
   uint *puVar5;
   int *piVar6;
   
-  _Dst = ScriptContext_GetProfile(param_1);
+  _Dst = ScriptContext_GetProfile(scrContext);
   lVar2 = 0;
   lVar3 = 0x80;
   puVar4 = _Dst->totalTime;
@@ -510,14 +510,14 @@ void __cdecl Profile_ResetScriptCounters(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Profile_ClearScriptCounters(scrContext_t *param_1)
+void __cdecl Profile_ClearScriptCounters(scrContext_t *scrContext)
 
 {
   ProfileScript *_Dst;
   uint *puVar1;
   longlong lVar2;
   
-  _Dst = ScriptContext_GetProfile(param_1);
+  _Dst = ScriptContext_GetProfile(scrContext);
   lVar2 = 0x80;
   puVar1 = _Dst->totalCount;
   do {
@@ -542,25 +542,25 @@ void __cdecl Profile_ClearScriptCounters(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Profile_ClearScriptUsageValues(scrContext_t *param_1)
+void __cdecl Profile_ClearScriptUsageValues(scrContext_t *scrContext)
 
 {
-  (param_1->m_profileScript).srcTotal = 0;
-  (param_1->m_profileScript).srcAvgTime = 0;
-  (param_1->m_profileScript).srcMaxTime = 0;
-  (param_1->m_profileScript).scrProfileCalcTimeTotal = 0;
-  memset((param_1->m_profileScript).scrFileTimeTracking,0,0x8e800);
-  Scr_ScriptProfileResetUsageTimes(param_1);
+  (scrContext->m_profileScript).srcTotal = 0;
+  (scrContext->m_profileScript).srcAvgTime = 0;
+  (scrContext->m_profileScript).srcMaxTime = 0;
+  (scrContext->m_profileScript).scrProfileCalcTimeTotal = 0;
+  memset((scrContext->m_profileScript).scrFileTimeTracking,0,0x8e800);
+  Scr_ScriptProfileResetUsageTimes(scrContext);
   return;
 }
 
 
 // 14188E5E0  Profile_GetEnumParity  (universal/profile.cpp:777)
 
-int __cdecl Profile_GetEnumParity(int param_1)
+int __cdecl Profile_GetEnumParity(int profEnum)
 
 {
-  if (0x339 < (uint)param_1) {
+  if (0x339 < (uint)profEnum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.cpp",0x30a,
                        ASSERT_TYPE_ASSERT,
@@ -569,13 +569,13 @@ int __cdecl Profile_GetEnumParity(int param_1)
                        "profEnum doesn\'t index ARRAY_COUNT( prof_enumSystems )\n\t%i not in [0, %i)"
                       );
   }
-  return prof_parity[prof_enumSystems[param_1]];
+  return prof_parity[prof_enumSystems[profEnum]];
 }
 
 
 // 141890040  Profile_Unguard  (universal/profile.cpp:815)
 
-void __cdecl Profile_Unguard(int param_1)
+void __cdecl Profile_Unguard(int id)
 
 {
   int iVar1;
@@ -594,7 +594,7 @@ void __cdecl Profile_Unguard(int param_1)
   }
   iVar1 = *(int *)((longlong)pvVar2 + 0x8b48);
   *(int *)((longlong)pvVar2 + 0x8b48) = iVar1 + -1;
-  if (*(int *)((longlong)pvVar2 + (longlong)iVar1 * 0x10 + 0x8938) == param_1) {
+  if (*(int *)((longlong)pvVar2 + (longlong)iVar1 * 0x10 + 0x8938) == id) {
     if (*(longlong *)
          ((longlong)pvVar2 + ((longlong)*(int *)((longlong)pvVar2 + 0x8b48) + 0x895) * 0x10) ==
         *(longlong *)((longlong)pvVar2 + 0x828)) {
@@ -633,10 +633,10 @@ void __cdecl Profile_Unguard(int param_1)
 
 // 14188E6E0  Profile_GetStackForContext  (universal/profile.cpp:835)
 
-ProfileStack * __cdecl Profile_GetStackForContext(int param_1)
+ProfileStack * __cdecl Profile_GetStackForContext(int profileContext)
 
 {
-  return g_prof_stack + param_1;
+  return g_prof_stack + profileContext;
 }
 
 
@@ -649,7 +649,7 @@ ProfileStack * __cdecl Profile_GetStackForContext(int param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-int __cdecl Profile_AddScriptName(scrContext_t *param_1,char *param_2)
+int __cdecl Profile_AddScriptName(scrContext_t *scrContext,char *profileName)
 
 {
   byte bVar1;
@@ -659,24 +659,24 @@ int __cdecl Profile_AddScriptName(scrContext_t *param_1,char *param_2)
   uint uVar5;
   char (*pacVar6) [20];
   char *pcVar7;
-  char (*pacVar8) [20];
-  longlong lVar9;
-  int iVar10;
-  ulonglong uVar11;
+  char (*dest) [20];
+  longlong lVar8;
+  int iVar9;
+  ulonglong uVar10;
   
-  pPVar3 = ScriptContext_GetProfile(param_1);
-  uVar11 = 0;
-  pacVar8 = pPVar3->profileScriptNames;
-  pcVar7 = param_2 + (-0x9004 - (longlong)pPVar3);
+  pPVar3 = ScriptContext_GetProfile(scrContext);
+  uVar10 = 0;
+  dest = pPVar3->profileScriptNames;
+  pcVar7 = profileName + (-0x9004 - (longlong)pPVar3);
 LAB_14188e313:
-  if (param_2 == (char *)0x0) {
+  if (profileName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
   }
-  pacVar6 = pacVar8;
-  lVar9 = 0x13;
-  if (pacVar8 == (char (*) [20])0x0) {
+  pacVar6 = dest;
+  lVar8 = 0x13;
+  if (dest == (char (*) [20])0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd5,
                        ASSERT_TYPE_SANITY,"( s1 )","%s");
@@ -686,9 +686,9 @@ LAB_14188e313:
     uVar5 = (uint)bVar1;
     bVar2 = (*pacVar6)[0];
     pacVar6 = (char (*) [20])(*pacVar6 + 1);
-    iVar10 = (int)uVar11;
-    if (lVar9 == 0) {
-      return iVar10;
+    iVar9 = (int)uVar10;
+    if (lVar8 == 0) {
+      return iVar9;
     }
     if ((uint)bVar1 != (uint)bVar2) {
       uVar5 = bVar1 + 0x20;
@@ -701,22 +701,22 @@ LAB_14188e313:
       }
       if (uVar5 != uVar4) break;
     }
-    lVar9 = lVar9 + -1;
+    lVar8 = lVar8 + -1;
     if (uVar5 == 0) {
-      return iVar10;
+      return iVar9;
     }
   } while( true );
-  if ((*pacVar8)[0] == '\0') {
-    Core_strcpy_truncate(*pacVar8,0x14,param_2);
-    pPVar3->totalCount[uVar11] = 0;
-    pPVar3->maxTime[uVar11] = 0;
-    pPVar3->cumulative[uVar11] = 0.0;
-    return iVar10;
+  if ((*dest)[0] == '\0') {
+    Core_strcpy_truncate(*dest,0x14,profileName);
+    pPVar3->totalCount[uVar10] = 0;
+    pPVar3->maxTime[uVar10] = 0;
+    pPVar3->cumulative[uVar10] = 0.0;
+    return iVar9;
   }
-  uVar11 = (ulonglong)(iVar10 + 1U);
-  pacVar8 = pacVar8 + 1;
+  uVar10 = (ulonglong)(iVar9 + 1U);
+  dest = dest + 1;
   pcVar7 = pcVar7 + -0x14;
-  if (0x7f < iVar10 + 1U) {
+  if (0x7f < iVar9 + 1U) {
     return -1;
   }
   goto LAB_14188e313;
@@ -725,13 +725,13 @@ LAB_14188e313:
 
 // 14188F7B0  Profile_SetTotal  (universal/profile.cpp:871)
 
-void __cdecl Profile_SetTotal(int param_1,int param_2)
+void __cdecl Profile_SetTotal(int index,int total)
 
 {
   void *pvVar1;
   
   pvVar1 = Sys_GetValue(0);
-  *(int *)((longlong)pvVar1 + (longlong)param_1 * 0x28 + 0x844) = param_2;
+  *(int *)((longlong)pvVar1 + (longlong)index * 0x28 + 0x844) = total;
   return;
 }
 
@@ -754,7 +754,7 @@ int __cdecl Profile_GetDisplayThread(void)
 
 // 14188F020  Profile_Recover  (universal/profile.cpp:939)
 
-void __cdecl Profile_Recover(int param_1)
+void __cdecl Profile_Recover(int id)
 
 {
   int iVar1;
@@ -780,7 +780,7 @@ void __cdecl Profile_Recover(int param_1)
     lVar4 = (longlong)iVar2;
     *(int *)((longlong)pvVar3 + 0x8b48) = iVar1;
     iVar2 = iVar1;
-  } while (*(int *)((longlong)pvVar3 + lVar4 * 0x10 + 0x8938) != param_1);
+  } while (*(int *)((longlong)pvVar3 + lVar4 * 0x10 + 0x8938) != id);
   puVar5 = *(undefined8 **)((longlong)pvVar3 + 0x828);
   if (puVar5 == *(undefined8 **)((longlong)pvVar3 + ((longlong)iVar1 + 0x895) * 0x10)) {
     return;
@@ -840,45 +840,45 @@ int __cdecl Profile2_Update(void)
   undefined8 uVar4;
   int iVar5;
   uint uVar6;
-  int iVar7;
-  ulonglong uVar8;
-  int iVar9;
-  int *piVar10;
+  int index;
+  ulonglong uVar7;
+  int iVar8;
+  int *piVar9;
   
   iVar5 = g_prof2_history_index;
   if (((profile2->current).integer != 0) &&
      (g_prof2_inc = g_prof2_inc + 1, (profile2_frames->current).integer <= g_prof2_inc)) {
     g_prof2_inc = 0;
-    piVar10 = g_prof2_history[g_prof2_history_index];
+    piVar9 = g_prof2_history[g_prof2_history_index];
     uVar3 = rdtsc();
-    uVar8 = 0;
+    uVar7 = 0;
     do {
-      iVar7 = (int)uVar8;
-      uVar6 = g_prof2_begin_count[iVar7];
+      index = (int)uVar7;
+      uVar6 = g_prof2_begin_count[index];
       if (0x7fffffff < uVar6) {
-        Profile2_ClearEntry(iVar7);
+        Profile2_ClearEntry(index);
         uVar6 = 0;
       }
       uVar4 = rdtsc();
       LOCK();
-      iVar9 = g_prof2_begin[iVar7];
-      g_prof2_begin[iVar7] = (int)uVar4;
+      iVar8 = g_prof2_begin[index];
+      g_prof2_begin[index] = (int)uVar4;
       UNLOCK();
-      iVar9 = ((int)uVar4 - iVar9) * uVar6;
-      if (0 < iVar9) {
+      iVar8 = ((int)uVar4 - iVar8) * uVar6;
+      if (0 < iVar8) {
         LOCK();
-        g_prof2_total[iVar7] = g_prof2_total[iVar7] + iVar9;
+        g_prof2_total[index] = g_prof2_total[index] + iVar8;
         UNLOCK();
       }
-      plVar1 = g_prof2_total + uVar8;
-      uVar8 = (ulonglong)(iVar7 + 1U);
+      plVar1 = g_prof2_total + uVar7;
+      uVar7 = (ulonglong)(index + 1U);
       LOCK();
       lVar2 = *plVar1;
       *plVar1 = 0;
       UNLOCK();
-      *piVar10 = lVar2;
-      piVar10 = piVar10 + 1;
-    } while (iVar7 + 1U < 100);
+      *piVar9 = lVar2;
+      piVar9 = piVar9 + 1;
+    } while (index + 1U < 100);
     uVar6 = g_prof2_server_history_index + 4;
     g_prof2_history_update_times[iVar5] = (int)uVar3;
     g_prof2_history_update_server_index[iVar5] = uVar6 % 5;
@@ -909,9 +909,9 @@ void __cdecl Profile2_ServerUpdate(void)
   int iVar4;
   ulonglong uVar5;
   uint uVar6;
-  uint uVar7;
-  int iVar8;
-  int *piVar9;
+  uint index;
+  int iVar7;
+  int *piVar8;
   
   iVar4 = g_prof2_server_history_index;
   if ((profile2->current).integer != 0) {
@@ -919,34 +919,34 @@ void __cdecl Profile2_ServerUpdate(void)
     if ((profile2_frames->current).integer <= g_prof2_server_inc) {
       g_prof2_server_inc = 0;
       uVar2 = rdtsc();
-      uVar7 = 0x65;
-      piVar9 = g_prof2_history[g_prof2_server_history_index] + 0x65;
+      index = 0x65;
+      piVar8 = g_prof2_history[g_prof2_server_history_index] + 0x65;
       do {
-        uVar6 = g_prof2_begin_count[(int)uVar7];
+        uVar6 = g_prof2_begin_count[(int)index];
         if (0x7fffffff < uVar6) {
-          Profile2_ClearEntry(uVar7);
+          Profile2_ClearEntry(index);
           uVar6 = 0;
         }
         uVar3 = rdtsc();
         LOCK();
-        iVar8 = g_prof2_begin[(int)uVar7];
-        g_prof2_begin[(int)uVar7] = (int)uVar3;
+        iVar7 = g_prof2_begin[(int)index];
+        g_prof2_begin[(int)index] = (int)uVar3;
         UNLOCK();
-        iVar8 = ((int)uVar3 - iVar8) * uVar6;
-        if (0 < iVar8) {
+        iVar7 = ((int)uVar3 - iVar7) * uVar6;
+        if (0 < iVar7) {
           LOCK();
-          g_prof2_total[(int)uVar7] = g_prof2_total[(int)uVar7] + iVar8;
+          g_prof2_total[(int)index] = g_prof2_total[(int)index] + iVar7;
           UNLOCK();
         }
-        uVar5 = (ulonglong)uVar7;
-        uVar7 = uVar7 + 1;
+        uVar5 = (ulonglong)index;
+        index = index + 1;
         LOCK();
         lVar1 = g_prof2_total[uVar5];
         g_prof2_total[uVar5] = 0;
         UNLOCK();
-        *piVar9 = lVar1;
-        piVar9 = piVar9 + 1;
-      } while (uVar7 < 0x6c);
+        *piVar8 = lVar1;
+        piVar8 = piVar8 + 1;
+      } while (index < 0x6c);
       g_prof2_history_server_update_times[iVar4] = (int)uVar2;
       g_prof2_server_history_index = (iVar4 + 1U) % 5;
     }
@@ -967,10 +967,10 @@ void __cdecl Profile2_Recover(void)
 
 // 14188DCF0  Profile2_ClearEntry  (universal/profile.cpp:1125)
 
-void __cdecl Profile2_ClearEntry(int param_1)
+void __cdecl Profile2_ClearEntry(int index)
 
 {
-  g_prof2_begin_count[param_1] = 0;
+  g_prof2_begin_count[index] = 0;
   Com_PrintWarning(0,"Cleared profile entry \'%s\'.\n");
   return;
 }
@@ -1006,59 +1006,59 @@ void __cdecl Profile2_ClearEntry(int param_1)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl Profile_TrackUsageAnalysis(scrContext_t *param_1,float param_2,bool param_3)
+void __cdecl Profile_TrackUsageAnalysis(scrContext_t *scrContext,float framtTime,bool forceTrack)
 
 {
   uint *puVar1;
-  bool bVar2;
+  bool newScriptMax;
+  dvar_t *pdVar2;
   dvar_t *pdVar3;
-  dvar_t *pdVar4;
-  SvGameGlobals *pSVar5;
-  ProfileScript *pPVar6;
-  void *pvVar7;
-  ServerTiming *pSVar8;
+  SvGameGlobals *pSVar4;
+  ProfileScript *pPVar5;
+  void *pvVar6;
+  ServerTiming *pSVar7;
+  float fVar8;
   float fVar9;
   float fVar10;
   float fVar11;
   float fVar12;
-  float fVar13;
   
-  pPVar6 = ScriptContext_GetProfile(param_1);
+  pPVar5 = ScriptContext_GetProfile(scrContext);
   if ((script_usage_tracking != (dvar_t *)0x0) && ((script_usage_tracking->current).integer != 0)) {
-    pvVar7 = Sys_GetValue(0);
-    fVar12 = 1.8446744e+19;
-    fVar9 = (float)(longlong)pPVar6->srcTotal;
-    if ((longlong)pPVar6->srcTotal < 0) {
-      fVar9 = fVar9 + 1.8446744e+19;
+    pvVar6 = Sys_GetValue(0);
+    fVar11 = 1.8446744e+19;
+    fVar8 = (float)(longlong)pPVar5->srcTotal;
+    if ((longlong)pPVar5->srcTotal < 0) {
+      fVar8 = fVar8 + 1.8446744e+19;
     }
-    fVar9 = fVar9 * *(float *)((longlong)pvVar7 + 0x8b4c);
-    pvVar7 = Sys_GetValue(0);
-    fVar10 = (float)(longlong)pPVar6->scrProfileScriptThreadCreateTime;
-    if ((longlong)pPVar6->scrProfileScriptThreadCreateTime < 0) {
-      fVar10 = fVar10 + fVar12;
+    fVar8 = fVar8 * *(float *)((longlong)pvVar6 + 0x8b4c);
+    pvVar6 = Sys_GetValue(0);
+    fVar9 = (float)(longlong)pPVar5->scrProfileScriptThreadCreateTime;
+    if ((longlong)pPVar5->scrProfileScriptThreadCreateTime < 0) {
+      fVar9 = fVar9 + fVar11;
     }
-    fVar10 = fVar10 * *(float *)((longlong)pvVar7 + 0x8b4c);
-    pvVar7 = Sys_GetValue(0);
-    pdVar3 = DVARBOOL_sv_debugTrackServerTime;
-    fVar11 = (float)(longlong)pPVar6->scrProfileCalcTimeTotal;
-    if ((longlong)pPVar6->scrProfileCalcTimeTotal < 0) {
-      fVar11 = fVar11 + fVar12;
+    fVar9 = fVar9 * *(float *)((longlong)pvVar6 + 0x8b4c);
+    pvVar6 = Sys_GetValue(0);
+    pdVar2 = DVARBOOL_sv_debugTrackServerTime;
+    fVar10 = (float)(longlong)pPVar5->scrProfileCalcTimeTotal;
+    if ((longlong)pPVar5->scrProfileCalcTimeTotal < 0) {
+      fVar10 = fVar10 + fVar11;
     }
-    fVar11 = fVar11 * *(float *)((longlong)pvVar7 + 0x8b4c);
+    fVar10 = fVar10 * *(float *)((longlong)pvVar6 + 0x8b4c);
     if (DVARBOOL_sv_debugTrackServerTime == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARBOOL_sv_debugTrackServerTime);
-    if (((pdVar3->current).enabled != false) && (param_2 < fVar9)) {
+    if (((pdVar2->current).enabled != false) && (framtTime < fVar8)) {
       Com_Printf(0x17,
                  "Profile_TrackUsageAnalysis: Current script time of %0.3f exceeds current frame time of %0.3f. \n"
                 );
     }
-    pSVar8 = SV_Timing_GetCurrent();
-    pSVar5 = SvGameGlobals::ms_svGameGlobals;
-    fVar13 = pSVar8->serverTimeTarget;
+    pSVar7 = SV_Timing_GetCurrent();
+    pSVar4 = SvGameGlobals::ms_svGameGlobals;
+    fVar12 = pSVar7->serverTimeTarget;
     if (SvGameGlobals::ms_allocatedType == NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server\\sv_game_globals.h",0x62,
@@ -1072,84 +1072,84 @@ void __cdecl Profile_TrackUsageAnalysis(scrContext_t *param_1,float param_2,bool
                          ASSERT_TYPE_ASSERT,"( ms_svGameGlobals )","%s");
     }
     (SvGameGlobals::ms_svGameGlobals->timeStats).serverScriptTimeTotal =
-         fVar9 + (SvGameGlobals::ms_svGameGlobals->timeStats).serverScriptTimeTotal;
-    puVar1 = &(pSVar5->timeStats).serverScriptUsageOpTotal;
-    *puVar1 = *puVar1 + pPVar6->scrProfileScriptUsageOpCount;
-    puVar1 = &(pSVar5->timeStats).serverScriptUsageThreadResumeTotal;
-    *puVar1 = *puVar1 + pPVar6->scrProfileScriptThreadResumeCount;
-    (pSVar5->timeStats).serverScriptUsageThreadCreateTimeTotal =
-         fVar10 + (pSVar5->timeStats).serverScriptUsageThreadCreateTimeTotal;
-    puVar1 = &(pSVar5->timeStats).serverScriptUsageThreadCreateTimeCount;
-    *puVar1 = *puVar1 + pPVar6->scrProfileScriptThreadCreateCount;
-    (pSVar5->timeStats).serverScriptProfileCalcTimeTotal =
-         fVar11 + (pSVar5->timeStats).serverScriptProfileCalcTimeTotal;
-    bVar2 = (pSVar5->timeStats).serverScriptTimeMax < fVar9;
-    if (bVar2) {
-      (pSVar5->timeStats).serverScriptTimeMax = fVar9;
+         fVar8 + (SvGameGlobals::ms_svGameGlobals->timeStats).serverScriptTimeTotal;
+    puVar1 = &(pSVar4->timeStats).serverScriptUsageOpTotal;
+    *puVar1 = *puVar1 + pPVar5->scrProfileScriptUsageOpCount;
+    puVar1 = &(pSVar4->timeStats).serverScriptUsageThreadResumeTotal;
+    *puVar1 = *puVar1 + pPVar5->scrProfileScriptThreadResumeCount;
+    (pSVar4->timeStats).serverScriptUsageThreadCreateTimeTotal =
+         fVar9 + (pSVar4->timeStats).serverScriptUsageThreadCreateTimeTotal;
+    puVar1 = &(pSVar4->timeStats).serverScriptUsageThreadCreateTimeCount;
+    *puVar1 = *puVar1 + pPVar5->scrProfileScriptThreadCreateCount;
+    (pSVar4->timeStats).serverScriptProfileCalcTimeTotal =
+         fVar10 + (pSVar4->timeStats).serverScriptProfileCalcTimeTotal;
+    newScriptMax = (pSVar4->timeStats).serverScriptTimeMax < fVar8;
+    if (newScriptMax) {
+      (pSVar4->timeStats).serverScriptTimeMax = fVar8;
     }
-    if ((pSVar5->timeStats).serverScriptUsageThreadCreateTimeMax < fVar10) {
-      (pSVar5->timeStats).serverScriptUsageThreadCreateTimeMax = fVar10;
+    if ((pSVar4->timeStats).serverScriptUsageThreadCreateTimeMax < fVar9) {
+      (pSVar4->timeStats).serverScriptUsageThreadCreateTimeMax = fVar9;
     }
-    if ((pSVar5->timeStats).serverScriptProfileCalcTimeMax < fVar11) {
-      (pSVar5->timeStats).serverScriptProfileCalcTimeMax = fVar11;
-      (pSVar5->timeStats).serverScriptProfileCalcTimeMaxAtFrame = pSVar8->serverTimeCount;
+    if ((pSVar4->timeStats).serverScriptProfileCalcTimeMax < fVar10) {
+      (pSVar4->timeStats).serverScriptProfileCalcTimeMax = fVar10;
+      (pSVar4->timeStats).serverScriptProfileCalcTimeMaxAtFrame = pSVar7->serverTimeCount;
     }
-    if (fVar13 < param_2) {
-      pvVar7 = Sys_GetValue(0);
-      fVar10 = (float)(longlong)pPVar6->srcTotal;
-      if ((longlong)pPVar6->srcTotal < 0) {
-        fVar10 = fVar10 + fVar12;
+    if (fVar12 < framtTime) {
+      pvVar6 = Sys_GetValue(0);
+      fVar9 = (float)(longlong)pPVar5->srcTotal;
+      if ((longlong)pPVar5->srcTotal < 0) {
+        fVar9 = fVar9 + fVar11;
       }
-      (pSVar5->timeStats).serverScriptTimeExceedTotal =
-           fVar10 * *(float *)((longlong)pvVar7 + 0x8b4c) +
-           (pSVar5->timeStats).serverScriptTimeExceedTotal;
+      (pSVar4->timeStats).serverScriptTimeExceedTotal =
+           fVar9 * *(float *)((longlong)pvVar6 + 0x8b4c) +
+           (pSVar4->timeStats).serverScriptTimeExceedTotal;
     }
-    if ((param_3) || (fVar13 < param_2)) {
-      Scr_TrackServerTimeAccumScriptTime(param_1,bVar2);
+    if ((forceTrack) || (fVar12 < framtTime)) {
+      Scr_TrackServerTimeAccumScriptTime(scrContext,newScriptMax);
     }
-    if ((pSVar5->timeStats).serverScriptUsageOpCountMax < pPVar6->scrProfileScriptUsageOpCount) {
-      (pSVar5->timeStats).serverScriptUsageOpCountMax = pPVar6->scrProfileScriptUsageOpCount;
+    if ((pSVar4->timeStats).serverScriptUsageOpCountMax < pPVar5->scrProfileScriptUsageOpCount) {
+      (pSVar4->timeStats).serverScriptUsageOpCountMax = pPVar5->scrProfileScriptUsageOpCount;
     }
-    if ((pSVar5->timeStats).serverScriptUsageThreadResumeMax <
-        pPVar6->scrProfileScriptThreadResumeCount) {
-      (pSVar5->timeStats).serverScriptUsageThreadResumeMax =
-           pPVar6->scrProfileScriptThreadResumeCount;
+    if ((pSVar4->timeStats).serverScriptUsageThreadResumeMax <
+        pPVar5->scrProfileScriptThreadResumeCount) {
+      (pSVar4->timeStats).serverScriptUsageThreadResumeMax =
+           pPVar5->scrProfileScriptThreadResumeCount;
     }
-    pdVar3 = DVARBOOL_sv_debugTrackServerTime;
+    pdVar2 = DVARBOOL_sv_debugTrackServerTime;
     if (DVARBOOL_sv_debugTrackServerTime == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARBOOL_sv_debugTrackServerTime);
-    if (((pdVar3->current).enabled != false) &&
-       (pSVar8->serverTimeMax < (pSVar5->timeStats).serverScriptTimeMax)) {
+    if (((pdVar2->current).enabled != false) &&
+       (pSVar7->serverTimeMax < (pSVar4->timeStats).serverScriptTimeMax)) {
       Com_Printf(0x17,
                  "Profile_TrackUsageAnalysis: Script time max of %0.3f exceeds max server time of %0.3f. \n"
                 );
     }
-    pdVar3 = DVARBOOL_sv_debugTrackServerTime;
+    pdVar2 = DVARBOOL_sv_debugTrackServerTime;
     if (DVARBOOL_sv_debugTrackServerTime == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARBOOL_sv_debugTrackServerTime);
-    fVar12 = 0.0;
-    if ((pdVar3->current).enabled != false) {
+    fVar11 = 0.0;
+    if ((pdVar2->current).enabled != false) {
       Com_Printf(0,
                  "Script Time => [CurrentTime= %0.2f, ProfileCalc= %0.2f], [TotalTime= %0.2f, Count= %d, AvgTotal= %0.2f, Max= %0.2f], [ExceedTimeTotal= %0.2f, ExceedCount= %d, AvgExceed= %0.2f], [ProfileCalcTotal= %0.2f, AvgProfileCalc= %0.2f, MaxProfileCalc= %0.2f @ %d ] \n"
                 );
     }
-    pdVar3 = DVARFLT_script_usage_trigger_time;
+    pdVar2 = DVARFLT_script_usage_trigger_time;
     if (DVARFLT_script_usage_trigger_time == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARFLT_script_usage_trigger_time);
-    pdVar4 = DVARFLT_script_usage_trigger_time;
-    if (fVar12 < (pdVar3->current).value) {
+    pdVar3 = DVARFLT_script_usage_trigger_time;
+    if (fVar11 < (pdVar2->current).value) {
       if (DVARFLT_script_usage_trigger_time == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -1157,17 +1157,17 @@ void __cdecl Profile_TrackUsageAnalysis(scrContext_t *param_1,float param_2,bool
                           );
       }
       Dvar_CheckFrontendServerThread(DVARFLT_script_usage_trigger_time);
-      if ((pdVar4->current).value < fVar9) {
+      if ((pdVar3->current).value < fVar8) {
         Com_Printf(0x17,"\n==> Script Usage Summary triggered by %fmsec script frame=====\n\n");
         Dvar_SetFloat_Internal(DVARFLT_script_usage_trigger_time,0.0);
-        g_reportScriptContextUsage = param_1->m_Instance;
+        g_reportScriptContextUsage = scrContext->m_Instance;
       }
     }
-    if (g_reportScriptContextUsage == param_1->m_Instance) {
+    if (g_reportScriptContextUsage == scrContext->m_Instance) {
       g_reportScriptContextUsage = SCRIPTINSTANCE_COUNT;
-      Scr_ScriptProfilePrintUsageReportToLog(param_1);
+      Scr_ScriptProfilePrintUsageReportToLog(scrContext);
     }
-    Scr_ScriptProfileResetUsageTimes(param_1);
+    Scr_ScriptProfileResetUsageTimes(scrContext);
   }
   return;
 }

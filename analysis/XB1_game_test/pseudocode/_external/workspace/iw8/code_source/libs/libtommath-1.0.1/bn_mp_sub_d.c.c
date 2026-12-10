@@ -2,7 +2,7 @@
 
 // 1437B8160  mp_sub_d  (<external>/workspace/iw8/code_source/libs/libtommath-1.0.1/bn_mp_sub_d.c:21)
 
-int __cdecl mp_sub_d(mp_int *param_1,uint param_2,mp_int *param_3)
+int __cdecl mp_sub_d(mp_int *a,uint b,mp_int *c)
 
 {
   int iVar1;
@@ -12,51 +12,51 @@ int __cdecl mp_sub_d(mp_int *param_1,uint param_2,mp_int *param_3)
   uint *puVar5;
   uint *puVar6;
   
-  iVar4 = param_1->used + 1;
-  if ((param_3->alloc < iVar4) && (iVar4 = mp_grow(param_3,iVar4), iVar4 != 0)) {
+  iVar4 = a->used + 1;
+  if ((c->alloc < iVar4) && (iVar4 = mp_grow(c,iVar4), iVar4 != 0)) {
     return iVar4;
   }
-  if (param_1->sign == 1) {
-    param_1->sign = 0;
-    iVar4 = mp_add_d(param_1,param_2,param_3);
-    param_3->sign = 1;
-    param_1->sign = 1;
-    mp_clamp(param_3);
+  if (a->sign == 1) {
+    a->sign = 0;
+    iVar4 = mp_add_d(a,b,c);
+    c->sign = 1;
+    a->sign = 1;
+    mp_clamp(c);
     return iVar4;
   }
-  iVar4 = param_1->used;
-  iVar1 = param_3->used;
-  puVar5 = param_1->dp;
-  puVar6 = param_3->dp;
+  iVar4 = a->used;
+  iVar1 = c->used;
+  puVar5 = a->dp;
+  puVar6 = c->dp;
   if (iVar4 == 1) {
-    if (*puVar5 <= param_2) {
+    if (*puVar5 <= b) {
 LAB_1437b826f:
       if (iVar4 == 1) {
-        param_2 = param_2 - *puVar5;
+        b = b - *puVar5;
       }
-      *puVar6 = param_2;
+      *puVar6 = b;
       iVar4 = 1;
-      param_3->sign = 1;
+      c->sign = 1;
       puVar6 = puVar6 + 1;
-      param_3->used = 1;
+      c->used = 1;
       goto LAB_1437b8239;
     }
   }
   else if (iVar4 == 0) goto LAB_1437b826f;
-  param_3->sign = 0;
+  c->sign = 0;
   iVar4 = 1;
-  param_3->used = param_1->used;
-  uVar2 = *puVar5 - param_2;
+  c->used = a->used;
+  uVar2 = *puVar5 - b;
   *puVar6 = uVar2 & 0xfffffff;
   puVar6 = puVar6 + 1;
-  if (1 < param_1->used) {
+  if (1 < a->used) {
     do {
       puVar5 = puVar5 + 1;
       uVar2 = *puVar5 + ((int)uVar2 >> 0x1f);
       iVar4 = iVar4 + 1;
       *puVar6 = uVar2 & 0xfffffff;
       puVar6 = puVar6 + 1;
-    } while (iVar4 < param_1->used);
+    } while (iVar4 < a->used);
   }
 LAB_1437b8239:
   if (iVar4 < iVar1) {
@@ -65,7 +65,7 @@ LAB_1437b8239:
       puVar6 = puVar6 + 1;
     }
   }
-  mp_clamp(param_3);
+  mp_clamp(c);
   return 0;
 }
 

@@ -29,17 +29,17 @@
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-BulletPenetration * __cdecl BulletPenetration_Register(char *param_1)
+BulletPenetration * __cdecl BulletPenetration_Register(char *name)
 
 {
   XAssetHeader XVar1;
   
-  if (param_1 == (char *)0x0) {
+  if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_bulletpenetration_load_obj.cpp"
                        ,0x161,ASSERT_TYPE_ASSERT,"(name)","%s");
   }
-  XVar1 = DB_FindXAssetHeader(ASSET_TYPE_BULLETPENETRATION,param_1,1);
+  XVar1 = DB_FindXAssetHeader(ASSET_TYPE_BULLETPENETRATION,name,1);
   return (BulletPenetration *)XVar1.physicsLibrary;
 }
 

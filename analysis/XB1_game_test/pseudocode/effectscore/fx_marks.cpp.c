@@ -5,7 +5,8 @@
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 bool __cdecl
-FX_CullSphere(FxCamera *param_1,uint param_2,float4 *param_3,float param_4,bool param_5)
+FX_CullSphere(FxCamera *camera,uint frustumPlaneCount,float4 *posWorld,float radius,
+             bool ignoreIsValidCamera)
 
 {
   float4 fVar1;
@@ -17,28 +18,28 @@ FX_CullSphere(FxCamera *param_1,uint param_2,float4 *param_3,float param_4,bool 
   undefined1 in_register_000012c4 [60];
   undefined1 auVar7 [16];
   
-  if ((!param_5) && (param_1->isValid == 0)) {
+  if ((!ignoreIsValidCamera) && (camera->isValid == 0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_update_util.h",0x18,
                        ASSERT_TYPE_ASSERT,"(ignoreIsValidCamera || camera->isValid)","%s");
   }
-  if ((param_2 != param_1->frustumPlaneCount) && (param_2 != 5)) {
+  if ((frustumPlaneCount != camera->frustumPlaneCount) && (frustumPlaneCount != 5)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_update_util.h",0x19,
                        ASSERT_TYPE_ASSERT,
                        "(frustumPlaneCount == camera->frustumPlaneCount || frustumPlaneCount == 5)",
                        "%s\n\t%i, %i");
   }
-  auVar7._0_8_ = CONCAT44(in_register_000012c4._0_4_,param_4) ^ 0x8000000080000000;
+  auVar7._0_8_ = CONCAT44(in_register_000012c4._0_4_,radius) ^ 0x8000000080000000;
   auVar7._8_4_ = in_register_000012c4._4_4_ ^ 0x80000000;
   auVar7._12_4_ = in_register_000012c4._8_4_ ^ 0x80000000;
   uVar5 = 0;
   auVar7 = vshufps_avx(auVar7,auVar7,0);
-  if (param_2 != 0) {
+  if (frustumPlaneCount != 0) {
     do {
-      param_1 = (FxCamera *)((longlong)param_1 + 0x10);
+      camera = (FxCamera *)((longlong)camera + 0x10);
                     /* WARNING: Load size is inaccurate */
-      fVar1.v = *(__m128 *)param_1;
+      fVar1.v = *(__m128 *)camera;
       auVar2 = vshufps_avx((undefined1  [16])fVar1.v,(undefined1  [16])fVar1.v,0x55);
       auVar6 = vshufps_avx((undefined1  [16])fVar1.v,(undefined1  [16])fVar1.v,0xaa);
       if (0.004 <= ABS((fVar1.v._0_4_ * fVar1.v._0_4_ + auVar2._0_4_ * auVar2._0_4_ +
@@ -48,11 +49,11 @@ FX_CullSphere(FxCamera *param_1,uint param_2,float4 *param_3,float param_4,bool 
                            0x7f,ASSERT_TYPE_ASSERT,"(Particle_Vec3IsNormalized( normalVec ))",
                            "%s\n\t%g %g %g");
       }
-      auVar2 = *(undefined1 (*) [16])param_1;
-      auVar6._0_4_ = auVar2._0_4_ * (param_3->v).m128_f32[0];
-      auVar6._4_4_ = auVar2._4_4_ * (param_3->v).m128_f32[1];
-      auVar6._8_4_ = auVar2._8_4_ * (param_3->v).m128_f32[2];
-      auVar6._12_4_ = auVar2._12_4_ * (param_3->v).m128_f32[3];
+      auVar2 = *(undefined1 (*) [16])camera;
+      auVar6._0_4_ = auVar2._0_4_ * (posWorld->v).m128_f32[0];
+      auVar6._4_4_ = auVar2._4_4_ * (posWorld->v).m128_f32[1];
+      auVar6._8_4_ = auVar2._8_4_ * (posWorld->v).m128_f32[2];
+      auVar6._12_4_ = auVar2._12_4_ * (posWorld->v).m128_f32[3];
       auVar6 = vinsertps_avx(auVar6,auVar6,8);
       auVar3 = vshufps_avx(auVar2,auVar2,0xff);
       auVar2 = vhaddps_avx(auVar6,auVar6);
@@ -64,7 +65,7 @@ FX_CullSphere(FxCamera *param_1,uint param_2,float4 *param_3,float param_4,bool 
         return true;
       }
       uVar5 = uVar5 + 1;
-    } while (uVar5 < param_2);
+    } while (uVar5 < frustumPlaneCount);
   }
   return false;
 }
@@ -101,17 +102,17 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-int __cdecl FX_GetDobjModelGlobalBoneBase(DObj *param_1,int param_2)
+int __cdecl FX_GetDobjModelGlobalBoneBase(DObj *obj,int modelIndex)
 
 {
   int iVar1;
   XModel *pXVar2;
   int iVar3;
   
-  iVar1 = DObjGetNumModels(param_1);
-  if (iVar1 <= param_2) {
-    DObjGetName(param_1);
-    DObjGetNumModels(param_1);
+  iVar1 = DObjGetNumModels(obj);
+  if (iVar1 <= modelIndex) {
+    DObjGetName(obj);
+    DObjGetNumModels(obj);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_marks.cpp",0x7c,
                        ASSERT_TYPE_ASSERT,"(modelIndex < DObjGetNumModels( obj ))",
@@ -119,9 +120,9 @@ int __cdecl FX_GetDobjModelGlobalBoneBase(DObj *param_1,int param_2)
   }
   iVar3 = 0;
   iVar1 = 0;
-  if (param_2 != 0) {
+  if (modelIndex != 0) {
     do {
-      pXVar2 = DObjGetModel(param_1,iVar1);
+      pXVar2 = DObjGetModel(obj,iVar1);
       if (pXVar2 == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xmodel_utils.h",0x88,
@@ -129,7 +130,7 @@ int __cdecl FX_GetDobjModelGlobalBoneBase(DObj *param_1,int param_2)
       }
       iVar1 = iVar1 + 1;
       iVar3 = iVar3 + (uint)pXVar2->numBones;
-    } while (iVar1 != param_2);
+    } while (iVar1 != modelIndex);
   }
   return iVar3;
 }
@@ -148,27 +149,27 @@ int __cdecl FX_GetDobjModelGlobalBoneBase(DObj *param_1,int param_2)
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl FX_MarkAllocateClientMemory(HunkUser *param_1,int param_2)
+void __cdecl FX_MarkAllocateClientMemory(HunkUser *hunkUser,int maxLocalClients)
 
 {
-  ulong64 _Size;
+  ulong64 size;
   
-  if (2 < param_2) {
+  if (2 < maxLocalClients) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_marks.cpp",0x8e,
                        ASSERT_TYPE_ASSERT,"( maxLocalClients ) <= ( (2) )","%s <= %s\n\t%i, %i");
   }
-  s_markMaxLocalClients = param_2;
+  s_markMaxLocalClients = maxLocalClients;
   s_marksSystemPool =
        Mem_HunkUser_AllocInternal
-                 (param_1,(longlong)param_2 * 0x1030,0x80,"FX_MarkAllocateClientMemory");
-  _Size = (longlong)param_2 * 0x14000;
-  s_markBuffers = Mem_HunkUser_AllocInternal(param_1,_Size,0x80,"FX_MarkAllocateClientMemory");
-  memset(s_markBuffers,0,_Size);
+                 (hunkUser,(longlong)maxLocalClients * 0x1030,0x80,"FX_MarkAllocateClientMemory");
+  size = (longlong)maxLocalClients * 0x14000;
+  s_markBuffers = Mem_HunkUser_AllocInternal(hunkUser,size,0x80,"FX_MarkAllocateClientMemory");
+  memset(s_markBuffers,0,size);
   s_markWorldCellCache =
-       Mem_HunkUser_AllocInternal(param_1,0x4b008,0x40,"FX_MarkAllocateClientMemory");
+       Mem_HunkUser_AllocInternal(hunkUser,0x4b008,0x40,"FX_MarkAllocateClientMemory");
   memset(s_markWorldCellCache,0,0x4b008);
-  Mem_HunkUser_GetFreeReserveAmount(param_1);
+  Mem_HunkUser_GetFreeReserveAmount(hunkUser);
   Com_Printf(10,"GameAllocate: Free client hunk memory (Post-FX Marks): %zu kb\n");
   return;
 }
@@ -207,22 +208,22 @@ void __cdecl FX_MarkFreeClientMemory(void)
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-ushort __cdecl FX_MarkToHandle(FxMarksSystem *param_1,FxMark *param_2)
+ushort __cdecl FX_MarkToHandle(FxMarksSystem *marksSystem,FxMark *mark)
 
 {
   ushort uVar1;
   
-  if (param_1 == (FxMarksSystem *)0x0) {
+  if (marksSystem == (FxMarksSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_marks.h",0xab,
                        ASSERT_TYPE_ASSERT,"(marksSystem)","%s");
   }
-  if (param_2 == (FxMark *)0x0) {
+  if (mark == (FxMark *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_marks.h",0xac,
                        ASSERT_TYPE_ASSERT,"(mark)","%s");
   }
-  uVar1 = (ushort)(((longlong)param_2 - (longlong)param_1->marks) / 0xa0);
+  uVar1 = (ushort)(((longlong)mark - (longlong)marksSystem->marks) / 0xa0);
   if (0x1ff < uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_marks.h",0xaf,
@@ -245,7 +246,7 @@ ushort __cdecl FX_MarkToHandle(FxMarksSystem *param_1,FxMark *param_2)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-FxMarksSystem * __cdecl FX_GetMarksSystem(LocalClientNum_t param_1)
+FxMarksSystem * __cdecl FX_GetMarksSystem(LocalClientNum_t localClientNum)
 
 {
   if (s_marksSystemPool == (FxMarksSystem *)0x0) {
@@ -253,14 +254,14 @@ FxMarksSystem * __cdecl FX_GetMarksSystem(LocalClientNum_t param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_marks.cpp",0xb4,
                        ASSERT_TYPE_ASSERT,"(s_marksSystemPool)","%s");
   }
-  if ((uint)s_markMaxLocalClients <= param_1) {
+  if ((uint)s_markMaxLocalClients <= localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_marks.cpp",0xb6,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( localClientNum ) < (unsigned)( s_markMaxLocalClients )",
                        "localClientNum doesn\'t index s_markMaxLocalClients\n\t%i not in [0, %i)");
   }
-  return s_marksSystemPool + (int)param_1;
+  return s_marksSystemPool + (int)localClientNum;
 }
 
 
@@ -273,21 +274,21 @@ FxMarksSystem * __cdecl FX_GetMarksSystem(LocalClientNum_t param_1)
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-FxMark * __cdecl FX_MarkFromHandle(FxMarksSystem *param_1,ushort param_2)
+FxMark * __cdecl FX_MarkFromHandle(FxMarksSystem *marksSystem,ushort handle)
 
 {
-  if (0x1ff < param_2) {
+  if (0x1ff < handle) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_marks.h",0xb6,
                        ASSERT_TYPE_ASSERT,"(unsigned)( handle ) < (unsigned)( 512 )",
                        "handle doesn\'t index FX_MARKS_LIMIT\n\t%i not in [0, %i)");
   }
-  if (param_1 == (FxMarksSystem *)0x0) {
+  if (marksSystem == (FxMarksSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_marks.h",0xb7,
                        ASSERT_TYPE_ASSERT,"(marksSystem)","%s");
   }
-  return param_1->marks + param_2;
+  return marksSystem->marks + handle;
 }
 
 
@@ -318,125 +319,126 @@ FxMarkSystemWorldCellCache * __cdecl FX_GetMarkWorldCellCache(void)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl FX_InitMarksSystemInternal(LocalClientNum_t param_1,int param_2)
+void __cdecl FX_InitMarksSystemInternal(LocalClientNum_t localClientNum,int debugValue)
 
 {
   uchar *puVar1;
   char *pcVar2;
   FxMark *pFVar3;
   ushort uVar4;
-  FxMarksSystem *pFVar5;
+  FxMarksSystem *marksSystem;
+  longlong lVar5;
   longlong lVar6;
-  longlong lVar7;
-  ushort *puVar8;
+  ushort *puVar7;
+  longlong lVar8;
   longlong lVar9;
-  longlong lVar10;
-  bool bVar11;
+  bool bVar10;
   
-  pFVar5 = FX_GetMarksSystem(param_1);
-  bVar11 = s_markBuffers == (FxMarksSystemBuffers *)0x0;
-  pFVar5->localClientNum = param_1;
-  if (bVar11) {
+  marksSystem = FX_GetMarksSystem(localClientNum);
+  bVar10 = s_markBuffers == (FxMarksSystemBuffers *)0x0;
+  marksSystem->localClientNum = localClientNum;
+  if (bVar10) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_marks.cpp",0xcc,
                        ASSERT_TYPE_ASSERT,"(s_markBuffers)","%s");
   }
-  if ((uint)s_markMaxLocalClients <= param_1) {
+  if ((uint)s_markMaxLocalClients <= localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_marks.cpp",0xce,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( localClientNum ) < (unsigned)( s_markMaxLocalClients )",
                        "localClientNum doesn\'t index s_markMaxLocalClients\n\t%i not in [0, %i)");
   }
-  pFVar5->marks = s_markBuffers[(int)param_1].marksBuf;
-  puVar8 = pFVar5->entFirstMarkHandles;
-  for (lVar6 = 0x800; lVar6 != 0; lVar6 = lVar6 + -1) {
-    *puVar8 = 0xffff;
-    puVar8 = puVar8 + 1;
+  marksSystem->marks = s_markBuffers[(int)localClientNum].marksBuf;
+  puVar7 = marksSystem->entFirstMarkHandles;
+  for (lVar5 = 0x800; lVar5 != 0; lVar5 = lVar5 + -1) {
+    *puVar7 = 0xffff;
+    puVar7 = puVar7 + 1;
   }
-  pFVar5->firstViewmodelMarkHandle[0] = 0xffff;
-  pFVar5->firstViewmodelMarkHandle[1] = 0xffff;
-  pFVar5->firstViewmodelMarkHandle[2] = 0xffff;
-  pFVar5->firstViewmodelMarkHandle[3] = 0xffff;
-  uVar4 = FX_MarkToHandle(pFVar5,pFVar5->marks);
-  lVar7 = 0;
-  pFVar5->firstFreeMarkHandle = uVar4;
+  marksSystem->firstViewmodelMarkHandle[0] = 0xffff;
+  marksSystem->firstViewmodelMarkHandle[1] = 0xffff;
+  marksSystem->firstViewmodelMarkHandle[2] = 0xffff;
+  marksSystem->firstViewmodelMarkHandle[3] = 0xffff;
+  uVar4 = FX_MarkToHandle(marksSystem,marksSystem->marks);
   lVar6 = 0;
-  lVar10 = 0x1ff;
-  lVar9 = 1;
+  marksSystem->firstFreeMarkHandle = uVar4;
+  lVar5 = 0;
+  lVar9 = 0x1ff;
+  lVar8 = 1;
   while( true ) {
-    puVar1 = pFVar5->marks->nativeColor + lVar7 + -0x38;
+    puVar1 = marksSystem->marks->nativeColor + lVar6 + -0x38;
     puVar1[0] = 0xff;
     puVar1[1] = 0xff;
-    if (pFVar5->marks + lVar9 == (FxMark *)0x0) {
+    if (marksSystem->marks + lVar8 == (FxMark *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_marks.h",0xac,
                          ASSERT_TYPE_ASSERT,"(mark)","%s");
     }
-    uVar4 = (ushort)(((longlong)(pFVar5->marks + lVar9) - (longlong)pFVar5->marks) / 0xa0);
+    uVar4 = (ushort)(((longlong)(marksSystem->marks + lVar8) - (longlong)marksSystem->marks) / 0xa0)
+    ;
     if (0x1ff < uVar4) break;
-    lVar9 = lVar9 + 1;
-    *(ushort *)(pFVar5->marks->nativeColor + lVar7 + -0x36) = uVar4;
-    puVar1 = pFVar5->marks->nativeColor + lVar7 + -0x34;
+    lVar8 = lVar8 + 1;
+    *(ushort *)(marksSystem->marks->nativeColor + lVar6 + -0x36) = uVar4;
+    puVar1 = marksSystem->marks->nativeColor + lVar6 + -0x34;
     puVar1[0] = 0xff;
     puVar1[1] = 0xff;
     puVar1[2] = 0xff;
     puVar1[3] = 0xff;
-    *(int *)(pFVar5->marks->nativeColor + lVar7 + -0x2c) = param_2;
-    lVar7 = lVar7 + 0xa0;
-    pFVar3 = pFVar5->marks;
-    pcVar2 = pFVar3->vfxName + lVar6;
-    pcVar2[0] = '\0';
-    pcVar2[1] = '\0';
-    pcVar2[2] = '\0';
-    pcVar2[3] = '\0';
-    pcVar2[4] = '\0';
-    pcVar2[5] = '\0';
-    pcVar2[6] = '\0';
-    pcVar2[7] = '\0';
-    pcVar2 = pFVar3->vfxName + lVar6 + 8;
-    pcVar2[0] = '\0';
-    pcVar2[1] = '\0';
-    pcVar2[2] = '\0';
-    pcVar2[3] = '\0';
-    pcVar2[4] = '\0';
-    pcVar2[5] = '\0';
-    pcVar2[6] = '\0';
-    pcVar2[7] = '\0';
-    pcVar2 = pFVar3->vfxName + lVar6 + 0x10;
-    pcVar2[0] = '\0';
-    pcVar2[1] = '\0';
-    pcVar2[2] = '\0';
-    pcVar2[3] = '\0';
-    pcVar2[4] = '\0';
-    pcVar2[5] = '\0';
-    pcVar2[6] = '\0';
-    pcVar2[7] = '\0';
-    pcVar2 = pFVar3->vfxName + lVar6 + 0x18;
-    pcVar2[0] = '\0';
-    pcVar2[1] = '\0';
-    pcVar2[2] = '\0';
-    pcVar2[3] = '\0';
-    pcVar2[4] = '\0';
-    pcVar2[5] = '\0';
-    pcVar2[6] = '\0';
-    pcVar2[7] = '\0';
+    *(int *)(marksSystem->marks->nativeColor + lVar6 + -0x2c) = debugValue;
     lVar6 = lVar6 + 0xa0;
-    lVar10 = lVar10 + -1;
-    if (lVar10 == 0) {
-      pFVar5->marks[0x1ff].prevMark = 0xffff;
-      pFVar5->marks[0x1ff].nextMark = 0xffff;
-      pFVar5->marks[0x1ff].timeDrawn = -1;
-      pFVar5->marks[0x1ff].timeStopped = param_2;
-      pFVar5->firstActiveWorldMarkHandle = 0xffff;
-      pFVar5->firstGlassMarkHandle = 0xffff;
-      pFVar5->viewmodelMarksCount[0] = '\0';
-      pFVar5->viewmodelMarksCount[1] = '\0';
-      pFVar5->viewmodelMarksCount[2] = '\0';
-      pFVar5->viewmodelMarksCount[3] = '\0';
-      pFVar5->allocedMarkCount = 0;
-      pFVar5->freedMarkCount = 0;
-      pFVar5->time = 1;
+    pFVar3 = marksSystem->marks;
+    pcVar2 = pFVar3->vfxName + lVar5;
+    pcVar2[0] = '\0';
+    pcVar2[1] = '\0';
+    pcVar2[2] = '\0';
+    pcVar2[3] = '\0';
+    pcVar2[4] = '\0';
+    pcVar2[5] = '\0';
+    pcVar2[6] = '\0';
+    pcVar2[7] = '\0';
+    pcVar2 = pFVar3->vfxName + lVar5 + 8;
+    pcVar2[0] = '\0';
+    pcVar2[1] = '\0';
+    pcVar2[2] = '\0';
+    pcVar2[3] = '\0';
+    pcVar2[4] = '\0';
+    pcVar2[5] = '\0';
+    pcVar2[6] = '\0';
+    pcVar2[7] = '\0';
+    pcVar2 = pFVar3->vfxName + lVar5 + 0x10;
+    pcVar2[0] = '\0';
+    pcVar2[1] = '\0';
+    pcVar2[2] = '\0';
+    pcVar2[3] = '\0';
+    pcVar2[4] = '\0';
+    pcVar2[5] = '\0';
+    pcVar2[6] = '\0';
+    pcVar2[7] = '\0';
+    pcVar2 = pFVar3->vfxName + lVar5 + 0x18;
+    pcVar2[0] = '\0';
+    pcVar2[1] = '\0';
+    pcVar2[2] = '\0';
+    pcVar2[3] = '\0';
+    pcVar2[4] = '\0';
+    pcVar2[5] = '\0';
+    pcVar2[6] = '\0';
+    pcVar2[7] = '\0';
+    lVar5 = lVar5 + 0xa0;
+    lVar9 = lVar9 + -1;
+    if (lVar9 == 0) {
+      marksSystem->marks[0x1ff].prevMark = 0xffff;
+      marksSystem->marks[0x1ff].nextMark = 0xffff;
+      marksSystem->marks[0x1ff].timeDrawn = -1;
+      marksSystem->marks[0x1ff].timeStopped = debugValue;
+      marksSystem->firstActiveWorldMarkHandle = 0xffff;
+      marksSystem->firstGlassMarkHandle = 0xffff;
+      marksSystem->viewmodelMarksCount[0] = '\0';
+      marksSystem->viewmodelMarksCount[1] = '\0';
+      marksSystem->viewmodelMarksCount[2] = '\0';
+      marksSystem->viewmodelMarksCount[3] = '\0';
+      marksSystem->allocedMarkCount = 0;
+      marksSystem->freedMarkCount = 0;
+      marksSystem->time = 1;
       return;
     }
   }
@@ -451,10 +453,10 @@ void __cdecl FX_InitMarksSystemInternal(LocalClientNum_t param_1,int param_2)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl FX_InitMarksSystem(LocalClientNum_t param_1)
+void __cdecl FX_InitMarksSystem(LocalClientNum_t localClientNum)
 
 {
-  FX_InitMarksSystemInternal(param_1,-1);
+  FX_InitMarksSystemInternal(localClientNum,-1);
   return;
 }
 
@@ -477,12 +479,12 @@ void __cdecl FX_InitMarksSystem(LocalClientNum_t param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-ushort __cdecl FX_GetDynEntModelListHead(FxMarksSystem *param_1,uint param_2)
+ushort __cdecl FX_GetDynEntModelListHead(FxMarksSystem *marksSystem,uint dynEntId)
 
 {
   DynEntityClient *pDVar1;
   
-  pDVar1 = DynEnt_GetClient(param_1->localClientNum,param_2,DYNENT_BASIS_MODEL);
+  pDVar1 = DynEnt_GetClient(marksSystem->localClientNum,dynEntId,DYNENT_BASIS_MODEL);
   if (pDVar1 == (DynEntityClient *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_marks.cpp",0x122,
@@ -501,14 +503,14 @@ ushort __cdecl FX_GetDynEntModelListHead(FxMarksSystem *param_1,uint param_2)
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-ushort __cdecl FX_GetDynEntModelListHead(FxMarksSystem *param_1,GfxMarkContext *param_2)
+ushort __cdecl FX_GetDynEntModelListHead(FxMarksSystem *marksSystem,GfxMarkContext *context)
 
 {
   ushort uVar1;
-  uint uVar2;
+  uint dynEntId;
   
-  uVar2 = FX_GetMarkContext_DynEntModel(param_2);
-  uVar1 = FX_GetDynEntModelListHead(param_1,uVar2);
+  dynEntId = FX_GetMarkContext_DynEntModel(context);
+  uVar1 = FX_GetDynEntModelListHead(marksSystem,dynEntId);
   return uVar1;
 }
 
@@ -522,39 +524,40 @@ ushort __cdecl FX_GetDynEntModelListHead(FxMarksSystem *param_1,GfxMarkContext *
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl FX_FreeMarkFromList(FxMarksSystem *param_1,FxMark *param_2,ushort *param_3,int param_4)
+void __cdecl
+FX_FreeMarkFromList(FxMarksSystem *marksSystem,FxMark *mark,ushort *listHead,int debugValue)
 
 {
   ushort uVar1;
   ushort uVar2;
   FxMark *pFVar3;
   
-  uVar2 = FX_MarkToHandle(param_1,param_2);
-  if (param_2->nextMark != 0xffff) {
-    uVar1 = param_2->prevMark;
-    pFVar3 = FX_MarkFromHandle(param_1,param_2->nextMark);
+  uVar2 = FX_MarkToHandle(marksSystem,mark);
+  if (mark->nextMark != 0xffff) {
+    uVar1 = mark->prevMark;
+    pFVar3 = FX_MarkFromHandle(marksSystem,mark->nextMark);
     pFVar3->prevMark = uVar1;
   }
-  if (param_2->prevMark == 0xffff) {
-    if (param_3 != (ushort *)0x0) {
-      if (*param_3 != uVar2) {
+  if (mark->prevMark == 0xffff) {
+    if (listHead != (ushort *)0x0) {
+      if (*listHead != uVar2) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_marks.cpp",0x13e,
                            ASSERT_TYPE_ASSERT,"(*listHead == markHandle)","%s\n\t%i %i");
       }
-      *param_3 = param_2->nextMark;
+      *listHead = mark->nextMark;
     }
   }
   else {
-    uVar1 = param_2->nextMark;
-    pFVar3 = FX_MarkFromHandle(param_1,param_2->prevMark);
+    uVar1 = mark->nextMark;
+    pFVar3 = FX_MarkFromHandle(marksSystem,mark->prevMark);
     pFVar3->nextMark = uVar1;
   }
-  param_2->markGeneration = param_2->markGeneration + 1;
-  param_2->timeDrawn = -1;
-  param_2->nextMark = param_1->firstFreeMarkHandle;
-  param_2->timeStopped = param_4;
-  param_1->firstFreeMarkHandle = uVar2;
+  mark->markGeneration = mark->markGeneration + 1;
+  mark->timeDrawn = -1;
+  mark->nextMark = marksSystem->firstFreeMarkHandle;
+  mark->timeStopped = debugValue;
+  marksSystem->firstFreeMarkHandle = uVar2;
   return;
 }
 
@@ -577,89 +580,90 @@ void __cdecl FX_FreeMarkFromList(FxMarksSystem *param_1,FxMark *param_2,ushort *
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl FX_FreeMark(FxMarksSystem *param_1,FxMark *param_2,int param_3)
+void __cdecl FX_FreeMark(FxMarksSystem *marksSystem,FxMark *mark,int debugValue)
 
 {
-  GfxMarkContext *pGVar1;
-  bool bVar2;
-  ushort uVar3;
-  uint uVar4;
-  DynEntityClient *pDVar5;
+  GfxMarkContext *context;
+  bool bVar1;
+  ushort uVar2;
+  uint uVar3;
+  DynEntityClient *pDVar4;
   
-  bVar2 = R_DecalVolumesMarks_DebugEnabled();
-  if (bVar2) {
-    FX_GetMarkContext_ModelType(&param_2->context);
+  bVar1 = R_DecalVolumesMarks_DebugEnabled();
+  if (bVar1) {
+    FX_GetMarkContext_ModelType(&mark->context);
     Com_Printf(0x15,"D+ FX_FreeMark: material: %s, model type %d\n");
   }
-  pGVar1 = &param_2->context;
-  if (pGVar1 == (GfxMarkContext *)0x0) {
+  context = &mark->context;
+  if (context == (GfxMarkContext *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\renderer\\tr_types.h",0x7cc,
                        ASSERT_TYPE_ASSERT,"(context)","%s");
   }
-  switch(pGVar1->modelType) {
+  switch(context->modelType) {
   case '\0':
   case '\x01':
-    FX_FreeMarkFromList(param_1,param_2,&param_1->firstActiveWorldMarkHandle,param_3);
+    FX_FreeMarkFromList(marksSystem,mark,&marksSystem->firstActiveWorldMarkHandle,debugValue);
     break;
   case '\x02':
-    FX_FreeMarkFromList(param_1,param_2,(ushort *)0x0,param_3);
+    FX_FreeMarkFromList(marksSystem,mark,(ushort *)0x0,debugValue);
     break;
   case '\x04':
-    bVar2 = FX_GetMarkContext_DObjIsViewmodel(pGVar1);
-    if (bVar2) {
-      if (pGVar1 == (GfxMarkContext *)0x0) {
+    bVar1 = FX_GetMarkContext_DObjIsViewmodel(context);
+    if (bVar1) {
+      if (context == (GfxMarkContext *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\renderer\\tr_types.h",0x7e3,
                            ASSERT_TYPE_ASSERT,"(context)","%s");
       }
-      if (pGVar1->modelType != '\x04') {
+      if (context->modelType != '\x04') {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\renderer\\tr_types.h",0x7e4,
                            ASSERT_TYPE_ASSERT,
                            "(FX_GetMarkContext_ModelType( context ) == MARK_MODEL_TYPE_ENT_MODEL)",
                            "%s");
       }
-      if (-1 < (char)(param_2->context).field1_0x1.surfIndex) {
+      if (-1 < (char)(mark->context).field1_0x1.surfIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\renderer\\tr_types.h",0x7e5,
                            ASSERT_TYPE_ASSERT,"(FX_GetMarkContext_DObjIsViewmodel( context ))","%s")
         ;
       }
-      uVar4 = (param_2->context).field1_0x1.surfIndex >> 5 & 3;
-      FX_FreeMarkFromList(param_1,param_2,param_1->firstViewmodelMarkHandle + uVar4,param_3);
-      if (param_1->viewmodelMarksCount[uVar4] == '\0') {
+      uVar3 = (mark->context).field1_0x1.surfIndex >> 5 & 3;
+      FX_FreeMarkFromList(marksSystem,mark,marksSystem->firstViewmodelMarkHandle + uVar3,debugValue)
+      ;
+      if (marksSystem->viewmodelMarksCount[uVar3] == '\0') {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_marks.cpp",0x164,
                            ASSERT_TYPE_ASSERT,"(marksSystem->viewmodelMarksCount[vmClientIndex])",
                            "%s");
       }
-      param_1->viewmodelMarksCount[uVar4] = param_1->viewmodelMarksCount[uVar4] + 0xff;
+      marksSystem->viewmodelMarksCount[uVar3] = marksSystem->viewmodelMarksCount[uVar3] + 0xff;
       break;
     }
   case '\x03':
-    uVar3 = FX_GetMarkContext_EntNum(pGVar1);
-    FX_FreeMarkFromList(param_1,param_2,param_1->entFirstMarkHandles + uVar3,param_3);
+    uVar2 = FX_GetMarkContext_EntNum(context);
+    FX_FreeMarkFromList(marksSystem,mark,marksSystem->entFirstMarkHandles + uVar2,debugValue);
     break;
   case '\x05':
-    uVar4 = FX_GetMarkContext_DynEntModel(pGVar1);
-    pDVar5 = DynEnt_GetClient(param_1->localClientNum,uVar4,DYNENT_BASIS_MODEL);
-    if (pDVar5 == (DynEntityClient *)0x0) {
+    uVar3 = FX_GetMarkContext_DynEntModel(context);
+    pDVar4 = DynEnt_GetClient(marksSystem->localClientNum,uVar3,DYNENT_BASIS_MODEL);
+    if (pDVar4 == (DynEntityClient *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_marks.cpp",0x176,
                          ASSERT_TYPE_ASSERT,"(dynEntityClient)","%s");
     }
-    FX_FreeMarkFromList(param_1,param_2,&pDVar5->fxMarkListHead,param_3);
+    FX_FreeMarkFromList(marksSystem,mark,&pDVar4->fxMarkListHead,debugValue);
     break;
   case '\x06':
-    FX_FreeMarkFromList(param_1,param_2,&param_1->firstGlassMarkHandle,param_3);
+    FX_FreeMarkFromList(marksSystem,mark,&marksSystem->firstGlassMarkHandle,debugValue);
     break;
   default:
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_marks.cpp",0x18e,
                        ASSERT_TYPE_ASSERT,"","Unhandled case.\n");
   }
-  param_1->freedMarkCount = param_1->freedMarkCount + 1;
+  marksSystem->freedMarkCount = marksSystem->freedMarkCount + 1;
   return;
 }
 
@@ -674,23 +678,23 @@ void __cdecl FX_FreeMark(FxMarksSystem *param_1,FxMark *param_2,int param_3)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl FX_ClearMarks(LocalClientNum_t param_1)
+void __cdecl FX_ClearMarks(LocalClientNum_t localClientNum)
 
 {
   FxMark *pFVar1;
-  FxMarksSystem *pFVar2;
-  FxMark *pFVar3;
+  FxMarksSystem *marksSystem;
+  FxMark *mark;
   
-  if ((int)param_1 < s_markMaxLocalClients) {
-    pFVar2 = FX_GetMarksSystem(param_1);
-    pFVar3 = pFVar2->marks;
-    pFVar1 = pFVar3 + 0x200;
-    for (; pFVar3 != pFVar1; pFVar3 = pFVar3 + 1) {
-      if ((pFVar3->timeDrawn != -1) && ((pFVar3->context).modelType == '\x05')) {
-        FX_FreeMark(pFVar2,pFVar3,-2);
+  if ((int)localClientNum < s_markMaxLocalClients) {
+    marksSystem = FX_GetMarksSystem(localClientNum);
+    mark = marksSystem->marks;
+    pFVar1 = mark + 0x200;
+    for (; mark != pFVar1; mark = mark + 1) {
+      if ((mark->timeDrawn != -1) && ((mark->context).modelType == '\x05')) {
+        FX_FreeMark(marksSystem,mark,-2);
       }
     }
-    FX_InitMarksSystemInternal(param_1,-2);
+    FX_InitMarksSystemInternal(localClientNum,-2);
   }
   return;
 }
@@ -714,7 +718,7 @@ void __cdecl FX_ClearMarks(LocalClientNum_t param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl FX_OnKillcamTransition(FxMarksSystem *param_1)
+void __cdecl FX_OnKillcamTransition(FxMarksSystem *marksSystem)
 
 {
   FxMark *pFVar1;
@@ -723,108 +727,108 @@ void __cdecl FX_OnKillcamTransition(FxMarksSystem *param_1)
   ushort uVar4;
   uint uVar5;
   DynEntityClient *pDVar6;
-  GfxMarkContext *pGVar7;
-  FxMark *pFVar8;
-  ushort *puVar9;
+  GfxMarkContext *context;
+  FxMark *mark;
+  ushort *listHead;
   
-  if (param_1 == (FxMarksSystem *)0x0) {
+  if (marksSystem == (FxMarksSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_marks.cpp",0x1b4,
                        ASSERT_TYPE_ASSERT,"(marksSystem)","%s");
   }
-  pFVar8 = param_1->marks;
-  pFVar1 = pFVar8 + 0x200;
-  if (pFVar8 != pFVar1) {
-    pGVar7 = &pFVar8->context;
+  mark = marksSystem->marks;
+  pFVar1 = mark + 0x200;
+  if (mark != pFVar1) {
+    context = &mark->context;
     do {
-      iVar2._0_1_ = pGVar7[-9].modelType;
-      iVar2._1_1_ = pGVar7[-9].field1_0x1;
-      iVar2._2_2_ = pGVar7[-9].field2_0x2;
-      if ((iVar2 == -1) || ((*(byte *)((longlong)&pGVar7[3].field2_0x2 + 1) & 0x20) == 0))
+      iVar2._0_1_ = context[-9].modelType;
+      iVar2._1_1_ = context[-9].field1_0x1;
+      iVar2._2_2_ = context[-9].field2_0x2;
+      if ((iVar2 == -1) || ((*(byte *)((longlong)&context[3].field2_0x2 + 1) & 0x20) == 0))
       goto LAB_14200fd00;
       bVar3 = R_DecalVolumesMarks_DebugEnabled();
       if (bVar3) {
-        if (pGVar7 == (GfxMarkContext *)0x0) {
+        if (context == (GfxMarkContext *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\renderer\\tr_types.h",0x7cc,
                              ASSERT_TYPE_ASSERT,"(context)","%s");
         }
         Com_Printf(0x15,"D+ FX_FreeMark: material: %s, model type %d\n");
       }
-      if (pGVar7 == (GfxMarkContext *)0x0) {
+      if (context == (GfxMarkContext *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\renderer\\tr_types.h",0x7cc,
                            ASSERT_TYPE_ASSERT,"(context)","%s");
       }
-      switch(pGVar7->modelType) {
+      switch(context->modelType) {
       case '\0':
       case '\x01':
-        puVar9 = &param_1->firstActiveWorldMarkHandle;
+        listHead = &marksSystem->firstActiveWorldMarkHandle;
         break;
       case '\x02':
-        puVar9 = (ushort *)0x0;
+        listHead = (ushort *)0x0;
         break;
       case '\x03':
 switchD_14200faad_caseD_3:
-        uVar4 = FX_GetMarkContext_EntNum(pGVar7);
-        puVar9 = param_1->entFirstMarkHandles + uVar4;
+        uVar4 = FX_GetMarkContext_EntNum(context);
+        listHead = marksSystem->entFirstMarkHandles + uVar4;
         break;
       case '\x04':
-        bVar3 = FX_GetMarkContext_DObjIsViewmodel(pGVar7);
+        bVar3 = FX_GetMarkContext_DObjIsViewmodel(context);
         if (!bVar3) goto switchD_14200faad_caseD_3;
-        if (pGVar7 == (GfxMarkContext *)0x0) {
+        if (context == (GfxMarkContext *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\renderer\\tr_types.h",0x7e3,
                              ASSERT_TYPE_ASSERT,"(context)","%s");
         }
-        if (pGVar7->modelType != '\x04') {
+        if (context->modelType != '\x04') {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\renderer\\tr_types.h",0x7e4,
                              ASSERT_TYPE_ASSERT,
                              "(FX_GetMarkContext_ModelType( context ) == MARK_MODEL_TYPE_ENT_MODEL)"
                              ,"%s");
         }
-        if (-1 < (char)(pGVar7->field1_0x1).surfIndex) {
+        if (-1 < (char)(context->field1_0x1).surfIndex) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\renderer\\tr_types.h",0x7e5,
                              ASSERT_TYPE_ASSERT,"(FX_GetMarkContext_DObjIsViewmodel( context ))",
                              "%s");
         }
-        uVar5 = (pGVar7->field1_0x1).surfIndex >> 5 & 3;
-        FX_FreeMarkFromList(param_1,pFVar8,param_1->firstViewmodelMarkHandle + uVar5,-0x16);
-        if (param_1->viewmodelMarksCount[uVar5] == '\0') {
+        uVar5 = (context->field1_0x1).surfIndex >> 5 & 3;
+        FX_FreeMarkFromList(marksSystem,mark,marksSystem->firstViewmodelMarkHandle + uVar5,-0x16);
+        if (marksSystem->viewmodelMarksCount[uVar5] == '\0') {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_marks.cpp",0x164
                              ,ASSERT_TYPE_ASSERT,"(marksSystem->viewmodelMarksCount[vmClientIndex])"
                              ,"%s");
         }
-        param_1->viewmodelMarksCount[uVar5] = param_1->viewmodelMarksCount[uVar5] + 0xff;
+        marksSystem->viewmodelMarksCount[uVar5] = marksSystem->viewmodelMarksCount[uVar5] + 0xff;
         goto LAB_14200fcfa;
       case '\x05':
-        uVar5 = FX_GetMarkContext_DynEntModel(pGVar7);
-        pDVar6 = DynEnt_GetClient(param_1->localClientNum,uVar5,DYNENT_BASIS_MODEL);
+        uVar5 = FX_GetMarkContext_DynEntModel(context);
+        pDVar6 = DynEnt_GetClient(marksSystem->localClientNum,uVar5,DYNENT_BASIS_MODEL);
         if (pDVar6 == (DynEntityClient *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_marks.cpp",0x176
                              ,ASSERT_TYPE_ASSERT,"(dynEntityClient)","%s");
         }
-        FX_FreeMarkFromList(param_1,pFVar8,&pDVar6->fxMarkListHead,-0x16);
+        FX_FreeMarkFromList(marksSystem,mark,&pDVar6->fxMarkListHead,-0x16);
         goto LAB_14200fcfa;
       case '\x06':
-        puVar9 = &param_1->firstGlassMarkHandle;
+        listHead = &marksSystem->firstGlassMarkHandle;
         break;
       default:
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_marks.cpp",0x18e,
                            ASSERT_TYPE_ASSERT,"","Unhandled case.\n");
       }
-      FX_FreeMarkFromList(param_1,pFVar8,puVar9,-0x16);
+      FX_FreeMarkFromList(marksSystem,mark,listHead,-0x16);
 LAB_14200fcfa:
-      param_1->freedMarkCount = param_1->freedMarkCount + 1;
+      marksSystem->freedMarkCount = marksSystem->freedMarkCount + 1;
 LAB_14200fd00:
-      pFVar8 = pFVar8 + 1;
-      pGVar7 = pGVar7 + 0x14;
-    } while (pFVar8 != pFVar1);
+      mark = mark + 1;
+      context = context + 0x14;
+    } while (mark != pFVar1);
   }
   return;
 }
@@ -848,7 +852,7 @@ LAB_14200fd00:
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl FX_FreeRewoundMarks(FxMarksSystem *param_1,int param_2)
+void __cdecl FX_FreeRewoundMarks(FxMarksSystem *marksSystem,int cutoffTime)
 
 {
   FxMark *pFVar1;
@@ -857,108 +861,108 @@ void __cdecl FX_FreeRewoundMarks(FxMarksSystem *param_1,int param_2)
   ushort uVar4;
   uint uVar5;
   DynEntityClient *pDVar6;
-  GfxMarkContext *pGVar7;
-  FxMark *pFVar8;
-  ushort *puVar9;
+  GfxMarkContext *context;
+  FxMark *mark;
+  ushort *listHead;
   
-  if (param_1 == (FxMarksSystem *)0x0) {
+  if (marksSystem == (FxMarksSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_marks.cpp",0x1cf,
                        ASSERT_TYPE_ASSERT,"(marksSystem)","%s");
   }
-  pFVar8 = param_1->marks;
-  pFVar1 = pFVar8 + 0x200;
-  if (pFVar8 != pFVar1) {
-    pGVar7 = &pFVar8->context;
+  mark = marksSystem->marks;
+  pFVar1 = mark + 0x200;
+  if (mark != pFVar1) {
+    context = &mark->context;
     do {
-      iVar2._0_1_ = pGVar7[-9].modelType;
-      iVar2._1_1_ = pGVar7[-9].field1_0x1;
-      iVar2._2_2_ = pGVar7[-9].field2_0x2;
-      if ((iVar2 == -1) || ((int)pGVar7[-9].typeSpecificIndex.dynEntId < param_2))
+      iVar2._0_1_ = context[-9].modelType;
+      iVar2._1_1_ = context[-9].field1_0x1;
+      iVar2._2_2_ = context[-9].field2_0x2;
+      if ((iVar2 == -1) || ((int)context[-9].typeSpecificIndex.dynEntId < cutoffTime))
       goto LAB_1420080bf;
       bVar3 = R_DecalVolumesMarks_DebugEnabled();
       if (bVar3) {
-        if (pGVar7 == (GfxMarkContext *)0x0) {
+        if (context == (GfxMarkContext *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\renderer\\tr_types.h",0x7cc,
                              ASSERT_TYPE_ASSERT,"(context)","%s");
         }
         Com_Printf(0x15,"D+ FX_FreeMark: material: %s, model type %d\n");
       }
-      if (pGVar7 == (GfxMarkContext *)0x0) {
+      if (context == (GfxMarkContext *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\renderer\\tr_types.h",0x7cc,
                            ASSERT_TYPE_ASSERT,"(context)","%s");
       }
-      switch(pGVar7->modelType) {
+      switch(context->modelType) {
       case '\0':
       case '\x01':
-        puVar9 = &param_1->firstActiveWorldMarkHandle;
+        listHead = &marksSystem->firstActiveWorldMarkHandle;
         break;
       case '\x02':
-        puVar9 = (ushort *)0x0;
+        listHead = (ushort *)0x0;
         break;
       case '\x03':
 switchD_142007e65_caseD_3:
-        uVar4 = FX_GetMarkContext_EntNum(pGVar7);
-        puVar9 = param_1->entFirstMarkHandles + uVar4;
+        uVar4 = FX_GetMarkContext_EntNum(context);
+        listHead = marksSystem->entFirstMarkHandles + uVar4;
         break;
       case '\x04':
-        bVar3 = FX_GetMarkContext_DObjIsViewmodel(pGVar7);
+        bVar3 = FX_GetMarkContext_DObjIsViewmodel(context);
         if (!bVar3) goto switchD_142007e65_caseD_3;
-        if (pGVar7 == (GfxMarkContext *)0x0) {
+        if (context == (GfxMarkContext *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\renderer\\tr_types.h",0x7e3,
                              ASSERT_TYPE_ASSERT,"(context)","%s");
         }
-        if (pGVar7->modelType != '\x04') {
+        if (context->modelType != '\x04') {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\renderer\\tr_types.h",0x7e4,
                              ASSERT_TYPE_ASSERT,
                              "(FX_GetMarkContext_ModelType( context ) == MARK_MODEL_TYPE_ENT_MODEL)"
                              ,"%s");
         }
-        if (-1 < (char)(pGVar7->field1_0x1).surfIndex) {
+        if (-1 < (char)(context->field1_0x1).surfIndex) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\renderer\\tr_types.h",0x7e5,
                              ASSERT_TYPE_ASSERT,"(FX_GetMarkContext_DObjIsViewmodel( context ))",
                              "%s");
         }
-        uVar5 = (pGVar7->field1_0x1).surfIndex >> 5 & 3;
-        FX_FreeMarkFromList(param_1,pFVar8,param_1->firstViewmodelMarkHandle + uVar5,-3);
-        if (param_1->viewmodelMarksCount[uVar5] == '\0') {
+        uVar5 = (context->field1_0x1).surfIndex >> 5 & 3;
+        FX_FreeMarkFromList(marksSystem,mark,marksSystem->firstViewmodelMarkHandle + uVar5,-3);
+        if (marksSystem->viewmodelMarksCount[uVar5] == '\0') {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_marks.cpp",0x164
                              ,ASSERT_TYPE_ASSERT,"(marksSystem->viewmodelMarksCount[vmClientIndex])"
                              ,"%s");
         }
-        param_1->viewmodelMarksCount[uVar5] = param_1->viewmodelMarksCount[uVar5] + 0xff;
+        marksSystem->viewmodelMarksCount[uVar5] = marksSystem->viewmodelMarksCount[uVar5] + 0xff;
         goto LAB_1420080b9;
       case '\x05':
-        uVar5 = FX_GetMarkContext_DynEntModel(pGVar7);
-        pDVar6 = DynEnt_GetClient(param_1->localClientNum,uVar5,DYNENT_BASIS_MODEL);
+        uVar5 = FX_GetMarkContext_DynEntModel(context);
+        pDVar6 = DynEnt_GetClient(marksSystem->localClientNum,uVar5,DYNENT_BASIS_MODEL);
         if (pDVar6 == (DynEntityClient *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_marks.cpp",0x176
                              ,ASSERT_TYPE_ASSERT,"(dynEntityClient)","%s");
         }
-        FX_FreeMarkFromList(param_1,pFVar8,&pDVar6->fxMarkListHead,-3);
+        FX_FreeMarkFromList(marksSystem,mark,&pDVar6->fxMarkListHead,-3);
         goto LAB_1420080b9;
       case '\x06':
-        puVar9 = &param_1->firstGlassMarkHandle;
+        listHead = &marksSystem->firstGlassMarkHandle;
         break;
       default:
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_marks.cpp",0x18e,
                            ASSERT_TYPE_ASSERT,"","Unhandled case.\n");
       }
-      FX_FreeMarkFromList(param_1,pFVar8,puVar9,-3);
+      FX_FreeMarkFromList(marksSystem,mark,listHead,-3);
 LAB_1420080b9:
-      param_1->freedMarkCount = param_1->freedMarkCount + 1;
+      marksSystem->freedMarkCount = marksSystem->freedMarkCount + 1;
 LAB_1420080bf:
-      pFVar8 = pFVar8 + 1;
-      pGVar7 = pGVar7 + 0x14;
-    } while (pFVar8 != pFVar1);
+      mark = mark + 1;
+      context = context + 0x14;
+    } while (mark != pFVar1);
   }
   return;
 }
@@ -973,22 +977,22 @@ LAB_1420080bf:
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl FX_FreeLruMark(FxMarksSystem *param_1)
+void __cdecl FX_FreeLruMark(FxMarksSystem *marksSystem)
 
 {
   GfxMarkContext *pGVar1;
   FxMark *pFVar2;
   FxMark *pFVar3;
-  FxMark *pFVar4;
+  FxMark *mark;
   
   Profile_Begin(0xe1);
-  if (param_1 == (FxMarksSystem *)0x0) {
+  if (marksSystem == (FxMarksSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_marks.cpp",0x1e4,
                        ASSERT_TYPE_ASSERT,"(marksSystem)","%s");
   }
-  pFVar3 = param_1->marks;
-  pFVar4 = (FxMark *)0x0;
+  pFVar3 = marksSystem->marks;
+  mark = (FxMark *)0x0;
   pFVar2 = pFVar3 + 0x200;
   if (pFVar3 != pFVar2) {
     do {
@@ -1014,21 +1018,20 @@ void __cdecl FX_FreeLruMark(FxMarksSystem *param_1)
           }
           if ((char)(pFVar3->context).field1_0x1.surfIndex < '\0') goto LAB_142007574;
         }
-        if (((pFVar4 == (FxMark *)0x0) || (pFVar3->timeDrawn < pFVar4->timeDrawn)) ||
-           ((pFVar3->timeDrawn == pFVar4->timeDrawn && (pFVar3->timeAlloced < pFVar4->timeAlloced)))
-           ) {
-          pFVar4 = pFVar3;
+        if (((mark == (FxMark *)0x0) || (pFVar3->timeDrawn < mark->timeDrawn)) ||
+           ((pFVar3->timeDrawn == mark->timeDrawn && (pFVar3->timeAlloced < mark->timeAlloced)))) {
+          mark = pFVar3;
         }
       }
 LAB_142007574:
       pFVar3 = pFVar3 + 1;
     } while (pFVar3 != pFVar2);
-    if (pFVar4 != (FxMark *)0x0) {
-      FX_FreeMark(param_1,pFVar4,-4);
+    if (mark != (FxMark *)0x0) {
+      FX_FreeMark(marksSystem,mark,-4);
       goto LAB_1420076e5;
     }
   }
-  for (pFVar3 = param_1->marks; pFVar3 != pFVar2; pFVar3 = pFVar3 + 1) {
+  for (pFVar3 = marksSystem->marks; pFVar3 != pFVar2; pFVar3 = pFVar3 + 1) {
     if (pFVar3->timeDrawn != -1) {
       pGVar1 = &pFVar3->context;
       if (pGVar1 == (GfxMarkContext *)0x0) {
@@ -1071,8 +1074,8 @@ LAB_1420076e5:
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-FX_FindSpotForMark(ushort *param_1,ushort **param_2,FxMarksSystem *param_3,ushort *param_4,
-                  FxMark *param_5)
+FX_FindSpotForMark(ushort *outSpotMarkPrev,ushort **outSpotHandlePrev,FxMarksSystem *marksSystem,
+                  ushort *head,FxMark *mark)
 
 {
   float fVar1;
@@ -1085,9 +1088,9 @@ FX_FindSpotForMark(ushort *param_1,ushort **param_2,FxMarksSystem *param_3,ushor
   ushort uVar8;
   
   uVar8 = 0xffff;
-  *param_1 = 0xffff;
-  *param_2 = param_4;
-  uVar7 = *param_4;
+  *outSpotMarkPrev = 0xffff;
+  *outSpotHandlePrev = head;
+  uVar7 = *head;
   if (uVar7 != 0xffff) {
     do {
       if (0x1ff < uVar7) {
@@ -1096,33 +1099,32 @@ FX_FindSpotForMark(ushort *param_1,ushort **param_2,FxMarksSystem *param_3,ushor
                            ASSERT_TYPE_ASSERT,"(unsigned)( handle ) < (unsigned)( 512 )",
                            "handle doesn\'t index FX_MARKS_LIMIT\n\t%i not in [0, %i)");
       }
-      if (param_3 == (FxMarksSystem *)0x0) {
+      if (marksSystem == (FxMarksSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_marks.h",0xb7,
                            ASSERT_TYPE_ASSERT,"(marksSystem)","%s");
       }
-      pFVar6 = param_3->marks;
-      if (((pFVar6[uVar7].material == param_5->material) &&
-          (pFVar6[uVar7].context == param_5->context)) ||
-         (fVar2 = pFVar6[uVar7].origin.v[0] - (param_5->origin).v[0],
-         fVar3 = pFVar6[uVar7].origin.v[1] - (param_5->origin).v[1],
-         fVar4 = pFVar6[uVar7].origin.v[2] - (param_5->origin).v[2],
-         fVar1 = pFVar6[uVar7].radius + param_5->radius,
-         fVar3 * fVar3 + fVar2 * fVar2 + fVar4 * fVar4 < fVar1 * fVar1)) {
-        *param_1 = uVar8;
-        *param_2 = param_4;
+      pFVar6 = marksSystem->marks;
+      if (((pFVar6[uVar7].material == mark->material) && (pFVar6[uVar7].context == mark->context))
+         || (fVar2 = pFVar6[uVar7].origin.v[0] - (mark->origin).v[0],
+            fVar3 = pFVar6[uVar7].origin.v[1] - (mark->origin).v[1],
+            fVar4 = pFVar6[uVar7].origin.v[2] - (mark->origin).v[2],
+            fVar1 = pFVar6[uVar7].radius + mark->radius,
+            fVar3 * fVar3 + fVar2 * fVar2 + fVar4 * fVar4 < fVar1 * fVar1)) {
+        *outSpotMarkPrev = uVar8;
+        *outSpotHandlePrev = head;
       }
-      uVar8 = *param_4;
+      uVar8 = *head;
       uVar5 = (ulonglong)uVar7;
-      param_4 = &pFVar6[uVar7].nextMark;
+      head = &pFVar6[uVar7].nextMark;
       uVar7 = pFVar6[uVar5].nextMark;
     } while (pFVar6[uVar5].nextMark != 0xffff);
-    uVar7 = **param_2;
+    uVar7 = **outSpotHandlePrev;
   }
   if (uVar7 != 0xffff) {
-    *param_1 = uVar7;
-    pFVar6 = FX_MarkFromHandle(param_3,**param_2);
-    *param_2 = &pFVar6->nextMark;
+    *outSpotMarkPrev = uVar7;
+    pFVar6 = FX_MarkFromHandle(marksSystem,**outSpotHandlePrev);
+    *outSpotHandlePrev = &pFVar6->nextMark;
   }
   return;
 }
@@ -1137,30 +1139,30 @@ FX_FindSpotForMark(ushort *param_1,ushort **param_2,FxMarksSystem *param_3,ushor
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl FX_LinkMarkIntoList(FxMarksSystem *param_1,ushort *param_2,FxMark *param_3)
+void __cdecl FX_LinkMarkIntoList(FxMarksSystem *marksSystem,ushort *head,FxMark *mark)
 
 {
+  ushort handle;
   ushort uVar1;
-  ushort uVar2;
-  FxMark *pFVar3;
+  FxMark *pFVar2;
   ushort local_res18 [4];
   ushort *local_res20;
   
-  FX_FindSpotForMark(local_res18,&local_res20,param_1,param_2,param_3);
-  uVar2 = FX_MarkToHandle(param_1,param_3);
-  uVar1 = *local_res20;
-  param_3->nextMark = uVar1;
-  param_3->prevMark = local_res18[0];
-  if (uVar1 != 0xffff) {
-    pFVar3 = FX_MarkFromHandle(param_1,uVar1);
-    if (pFVar3->prevMark != param_3->prevMark) {
+  FX_FindSpotForMark(local_res18,&local_res20,marksSystem,head,mark);
+  uVar1 = FX_MarkToHandle(marksSystem,mark);
+  handle = *local_res20;
+  mark->nextMark = handle;
+  mark->prevMark = local_res18[0];
+  if (handle != 0xffff) {
+    pFVar2 = FX_MarkFromHandle(marksSystem,handle);
+    if (pFVar2->prevMark != mark->prevMark) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_marks.cpp",0x267,
                          ASSERT_TYPE_ASSERT,"(nextMark->prevMark == mark->prevMark)","%s");
     }
-    pFVar3->prevMark = uVar2;
+    pFVar2->prevMark = uVar1;
   }
-  *local_res20 = uVar2;
+  *local_res20 = uVar1;
   return;
 }
 
@@ -1174,40 +1176,40 @@ void __cdecl FX_LinkMarkIntoList(FxMarksSystem *param_1,ushort *param_2,FxMark *
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-ushort __cdecl FX_FindModelHead(FxMarksSystem *param_1,ushort param_2,int param_3)
+ushort __cdecl FX_FindModelHead(FxMarksSystem *marksSystem,ushort modelIndex,int type)
 
 {
   GfxMarkContext *pGVar1;
   FxMark *pFVar2;
   ushort uVar3;
-  FxMark *pFVar4;
+  FxMark *mark;
   
-  pFVar4 = param_1->marks;
-  pFVar2 = pFVar4 + 0x200;
+  mark = marksSystem->marks;
+  pFVar2 = mark + 0x200;
   do {
-    if (pFVar4 == pFVar2) {
+    if (mark == pFVar2) {
       return 0xffff;
     }
-    if ((pFVar4->timeDrawn != -1) && (pFVar4->prevMark == 0xffff)) {
-      pGVar1 = &pFVar4->context;
+    if ((mark->timeDrawn != -1) && (mark->prevMark == 0xffff)) {
+      pGVar1 = &mark->context;
       if (pGVar1 == (GfxMarkContext *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\renderer\\tr_types.h",0x7cc,
                            ASSERT_TYPE_ASSERT,"(context)","%s");
       }
-      if ((uint)pGVar1->modelType == param_3) {
+      if ((uint)pGVar1->modelType == type) {
         if (pGVar1 == (GfxMarkContext *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\renderer\\tr_types.h",0x850,
                              ASSERT_TYPE_ASSERT,"(context)","%s");
         }
-        if (*(ushort *)&(pFVar4->context).typeSpecificIndex == param_2) {
-          uVar3 = FX_MarkToHandle(param_1,pFVar4);
+        if (*(ushort *)&(mark->context).typeSpecificIndex == modelIndex) {
+          uVar3 = FX_MarkToHandle(marksSystem,mark);
           return uVar3;
         }
       }
     }
-    pFVar4 = pFVar4 + 1;
+    mark = mark + 1;
   } while( true );
 }
 
@@ -1241,8 +1243,8 @@ void __cdecl _dynamic_initializer_for__s_markCheckAngleThreshold__(void)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 FxMark * __cdecl
-FX_MarkCheckNearby(FxMarksSystem *param_1,ushort param_2,vec3_t *param_3,float param_4,
-                  vec3_t *param_5,bool param_6,bool param_7)
+FX_MarkCheckNearby(FxMarksSystem *marksSystem,ushort firstActiveMarkHandle,vec3_t *origin,
+                  float radius,vec3_t *dir,bool decalSpray,bool bypassStackLimiter)
 
 {
   float fVar1;
@@ -1274,38 +1276,38 @@ FX_MarkCheckNearby(FxMarksSystem *param_1,ushort param_2,vec3_t *param_3,float p
   ulonglong local_b8;
   
   auVar18._4_60_ = in_register_000012c4;
-  auVar18._0_4_ = param_4;
+  auVar18._0_4_ = radius;
   local_b8 = __security_cookie ^ (ulonglong)auStackY_138;
   uVar9 = 0;
   fVar1 = (fx_marks_limit_stacking_distance->current).value;
   auVar20._4_8_ = local_f8._4_8_;
-  auVar20._0_4_ = param_3->v[0];
+  auVar20._0_4_ = origin->v[0];
   auVar20._12_4_ = 0;
-  auVar20 = vinsertps_avx(auVar20,ZEXT416((uint)param_3->v[1]),0x10);
-  auVar20 = vinsertps_avx(auVar20,ZEXT416((uint)param_3->v[2]),0x20);
+  auVar20 = vinsertps_avx(auVar20,ZEXT416((uint)origin->v[1]),0x10);
+  auVar20 = vinsertps_avx(auVar20,ZEXT416((uint)origin->v[2]),0x20);
   auVar21._4_8_ = auVar20._4_8_;
-  auVar21._0_4_ = param_5->v[0];
+  auVar21._0_4_ = dir->v[0];
   auVar21._12_4_ = 0;
-  auVar21 = vinsertps_avx(auVar21,ZEXT416((uint)param_5->v[1]),0x10);
-  auVar21 = vinsertps_avx(auVar21,ZEXT416((uint)param_5->v[2]),0x20);
+  auVar21 = vinsertps_avx(auVar21,ZEXT416((uint)dir->v[1]),0x10);
+  auVar21 = vinsertps_avx(auVar21,ZEXT416((uint)dir->v[2]),0x20);
   uVar7 = 1;
-  if (param_7) {
+  if (bypassStackLimiter) {
     uVar7 = 4;
   }
   auVar3 = vshufps_avx(auVar18._0_16_,auVar18._0_16_,0);
   auVar17 = auVar21;
   while( true ) {
-    if (param_2 == 0xffff) {
+    if (firstActiveMarkHandle == 0xffff) {
       return (FxMark *)0x0;
     }
-    if (0x1ff < param_2) break;
-    if (param_1 == (FxMarksSystem *)0x0) {
+    if (0x1ff < firstActiveMarkHandle) break;
+    if (marksSystem == (FxMarksSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_marks.h",0xb7,
                          ASSERT_TYPE_ASSERT,"(marksSystem)","%s");
     }
-    pFVar6 = param_1->marks + param_2;
-    param_2 = pFVar6->nextMark;
+    pFVar6 = marksSystem->marks + firstActiveMarkHandle;
+    firstActiveMarkHandle = pFVar6->nextMark;
     if ((pFVar6->lerpInfo == 0) || (pFVar6->nativeColorLerp[3] != '\0')) {
       fVar2 = pFVar6->radius;
       auVar17._4_8_ = auVar17._4_8_;
@@ -1345,8 +1347,8 @@ FX_MarkCheckNearby(FxMarksSystem *param_1,ushort param_2,vec3_t *param_3,float p
         auVar4 = vhaddps_avx(auVar10,auVar10);
         auVar4 = vcmpps_avx((undefined1  [16])s_markCheckAngleThreshold.v,auVar4,1);
         uVar5 = vmovmskps_avx(auVar4);
-        if (((((byte)uVar5 & 0xf) == 0xf) && (param_4 < fVar2 * 4.0)) &&
-           (pFVar6->decalSpray == param_6)) {
+        if (((((byte)uVar5 & 0xf) == 0xf) && (radius < fVar2 * 4.0)) &&
+           (pFVar6->decalSpray == decalSpray)) {
           local_d8[uVar9] = pFVar6;
           uVar8 = (int)uVar9 + 1;
           uVar9 = (ulonglong)uVar8;
@@ -1397,36 +1399,38 @@ FX_MarkCheckNearby(FxMarksSystem *param_1,ushort param_2,vec3_t *param_3,float p
 
 uint __cdecl
 FX_AllocAndConstructMark
-          (LocalClientNum_t param_1,GfxMarkContext *param_2,Material *param_3,ushort param_4,
-          ushort param_5,ushort param_6,ushort param_7,ushort param_8,vec3_t *param_9,
-          vec4_t *param_10,vec3_t *param_11,vec3_t *param_12,vec3_t *param_13,uchar *param_14,
-          uchar *param_15,int param_16,FX_ImpactMark_AtlasInfo *param_17,bool param_18,bool param_19
-          ,bool param_20,bool param_21,bool param_22,bool param_23,char *param_24)
+          (LocalClientNum_t localClientNum,GfxMarkContext *context,Material *material,
+          ushort fadeInfo,ushort waitInfo,ushort lerpInfo,ushort fadeOutInfo,
+          ushort stoppableFadeOutInfo,vec3_t *origin,vec4_t *markSize,vec3_t *texCoordAxisX,
+          vec3_t *texCoordAxisY,vec3_t *texCoordAxisZ,uchar *nativeColor,uchar *nativeColorLerp,
+          int viewmodelClientIndex,FX_ImpactMark_AtlasInfo *atlasInfo,bool transparentSurface,
+          bool decalSpray,bool bypassStackingLimiter,bool affectsGameplay,
+          bool killOnKillcamTransition,bool hasSkinnedSurface,char *vfxName)
 
 {
-  GfxMarkContext *pGVar1;
-  undefined1 *puVar2;
-  int *piVar3;
+  GfxMarkContext *context_00;
+  undefined1 *puVar1;
+  int *piVar2;
+  byte bVar3;
   byte bVar4;
-  byte bVar5;
-  char *pcVar6;
-  FX_ImpactMark_AtlasInfo *pFVar7;
+  char *pcVar5;
+  FX_ImpactMark_AtlasInfo *pFVar6;
+  bool bVar7;
   bool bVar8;
-  bool bVar9;
+  ushort uVar9;
   ushort uVar10;
-  ushort uVar11;
-  short sVar12;
-  FxMarksSystem *pFVar13;
-  FxMark *pFVar14;
-  DynEntityClient *pDVar15;
-  int iVar16;
-  ushort *puVar17;
-  longlong lVar18;
-  ulonglong uVar19;
-  uint uVar21;
-  FxMark *pFVar22;
-  float fVar23;
-  float fVar24;
+  short sVar11;
+  FxMarksSystem *marksSystem;
+  FxMark *pFVar12;
+  DynEntityClient *pDVar13;
+  int iVar14;
+  ushort *head;
+  longlong lVar15;
+  ulonglong uVar16;
+  uint uVar18;
+  FxMark *pFVar19;
+  float fVar20;
+  float fVar21;
   undefined1 auStackY_148 [32];
   ushort local_e4 [2];
   ushort local_e0;
@@ -1440,55 +1444,55 @@ FX_AllocAndConstructMark
   vec3_t local_a8;
   tmat33_t<vec3_t> local_98;
   ulonglong local_68;
-  ulonglong uVar20;
+  ulonglong uVar17;
   
   local_b0 = 0xfffffffffffffffe;
   local_68 = __security_cookie ^ (ulonglong)auStackY_148;
-  local_b8 = param_10;
-  local_dc = param_16;
-  local_c0 = param_17;
-  local_d8 = param_24;
-  local_c8 = param_3;
-  if (param_3->decalVolumeMaterial == (GfxDecalVolumeMaterial *)0x0) {
+  local_b8 = markSize;
+  local_dc = viewmodelClientIndex;
+  local_c0 = atlasInfo;
+  local_d8 = vfxName;
+  local_c8 = material;
+  if (material->decalVolumeMaterial == (GfxDecalVolumeMaterial *)0x0) {
     R_WarnOncePerFrame(R_WARN_UNSUPPORTED_DECAL_VOLUME_MATERIAL);
   }
   Sys_ProfBeginNamedEvent(0xff808080,"FX_AllocAndConstructMark");
   Sys_EnterCriticalSection(CRITSECT_ALLOC_MARK);
-  piVar3 = g_markThread + (int)param_1;
+  piVar2 = g_markThread + (int)localClientNum;
   local_d0 = 0;
   LOCK();
-  iVar16 = *piVar3;
-  *piVar3 = *piVar3 + 1;
+  iVar14 = *piVar2;
+  *piVar2 = *piVar2 + 1;
   UNLOCK();
-  if (iVar16 != 0) {
+  if (iVar14 != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_marks.cpp",0x2fc,
                        ASSERT_TYPE_ASSERT,
                        "(Sys_InterlockedIncrement( &g_markThread[localClientNum] ) == 1)","%s");
   }
-  pFVar13 = FX_GetMarksSystem(param_1);
-  fVar23 = param_10->v[3];
-  pFVar22 = (FxMark *)0x0;
-  if ((param_6 == 0) || (bVar9 = true, param_15[3] != '\0')) {
-    bVar9 = false;
+  marksSystem = FX_GetMarksSystem(localClientNum);
+  fVar20 = markSize->v[3];
+  pFVar19 = (FxMark *)0x0;
+  if ((lerpInfo == 0) || (bVar8 = true, nativeColorLerp[3] != '\0')) {
+    bVar8 = false;
   }
-  if (param_2 == (GfxMarkContext *)0x0) {
+  if (context == (GfxMarkContext *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\renderer\\tr_types.h",0x7cc,
                        ASSERT_TYPE_ASSERT,"(context)","%s");
   }
-  bVar4 = param_2->modelType;
-  if ((bVar4 == 4) && (bVar8 = FX_GetMarkContext_DObjIsViewmodel(param_2), bVar8)) {
-    bVar5 = pFVar13->viewmodelMarksCount[local_dc];
-    fVar24 = 0.0;
-    pFVar14 = pFVar22;
+  bVar3 = context->modelType;
+  if ((bVar3 == 4) && (bVar7 = FX_GetMarkContext_DObjIsViewmodel(context), bVar7)) {
+    bVar4 = marksSystem->viewmodelMarksCount[local_dc];
+    fVar21 = 0.0;
+    pFVar12 = pFVar19;
     if ((fx_marks_limit_stacking_distance->current).value == 0.0) {
 LAB_142004d35:
-      if (bVar5 < 0x10) goto LAB_142004e73;
+      if (bVar4 < 0x10) goto LAB_142004e73;
     }
-    else if (bVar5 < 0x10) {
-      pFVar14 = FX_MarkCheckNearby(pFVar13,pFVar13->firstViewmodelMarkHandle[local_dc],param_9,
-                                   fVar23,param_13,param_19,param_20);
+    else if (bVar4 < 0x10) {
+      pFVar12 = FX_MarkCheckNearby(marksSystem,marksSystem->firstViewmodelMarkHandle[local_dc],
+                                   origin,fVar20,texCoordAxisZ,decalSpray,bypassStackingLimiter);
       goto LAB_142004d35;
     }
 LAB_142004d3e:
@@ -1499,56 +1503,57 @@ LAB_142004d3e:
                          "( ( IsAligned( addend, sizeof( volatile_int32 ) ) ) )","( addend ) = %p");
     }
     LOCK();
-    iVar16 = *piVar3;
-    *piVar3 = *piVar3 + -1;
+    iVar14 = *piVar2;
+    *piVar2 = *piVar2 + -1;
     UNLOCK();
-    if (iVar16 != 1) {
-      iVar16 = 0x336;
+    if (iVar14 != 1) {
+      iVar14 = 0x336;
 LAB_142004f18:
                     /* WARNING: Subroutine does not return */
-      CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_marks.cpp",iVar16,
+      CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_marks.cpp",iVar14,
                          ASSERT_TYPE_ASSERT,
                          "(Sys_InterlockedDecrement( &g_markThread[localClientNum] ) == 0)","%s");
     }
 LAB_142004f4b:
     Sys_LeaveCriticalSection(CRITSECT_ALLOC_MARK);
-    uVar21 = 0xffffffff;
+    uVar18 = 0xffffffff;
     goto LAB_1420056b7;
   }
-  fVar24 = 0.0;
-  if (((fx_marks_limit_stacking_distance->current).value != 0.0) && (!bVar9)) {
-    if ((byte)(bVar4 - 3) < 2) {
-      uVar10 = FX_GetMarkContext_EntNum(param_2);
-      uVar10 = pFVar13->entFirstMarkHandles[uVar10];
+  fVar21 = 0.0;
+  if (((fx_marks_limit_stacking_distance->current).value != 0.0) && (!bVar8)) {
+    if ((byte)(bVar3 - 3) < 2) {
+      uVar9 = FX_GetMarkContext_EntNum(context);
+      uVar9 = marksSystem->entFirstMarkHandles[uVar9];
     }
-    else if (bVar4 == 5) {
-      uVar21 = FX_GetMarkContext_DynEntModel(param_2);
-      uVar10 = FX_GetDynEntModelListHead(pFVar13,uVar21);
-      if (uVar10 == 0xffff) goto LAB_142004e9a;
+    else if (bVar3 == 5) {
+      uVar18 = FX_GetMarkContext_DynEntModel(context);
+      uVar9 = FX_GetDynEntModelListHead(marksSystem,uVar18);
+      if (uVar9 == 0xffff) goto LAB_142004e9a;
     }
-    else if (bVar4 == 2) {
-      uVar10 = FX_GetMarkContext_ModelIndex(param_2);
-      uVar10 = FX_FindModelHead(pFVar13,uVar10,2);
+    else if (bVar3 == 2) {
+      uVar9 = FX_GetMarkContext_ModelIndex(context);
+      uVar9 = FX_FindModelHead(marksSystem,uVar9,2);
     }
-    else if (bVar4 == 6) {
-      uVar10 = pFVar13->firstGlassMarkHandle;
+    else if (bVar3 == 6) {
+      uVar9 = marksSystem->firstGlassMarkHandle;
     }
     else {
-      uVar10 = pFVar13->firstActiveWorldMarkHandle;
+      uVar9 = marksSystem->firstActiveWorldMarkHandle;
     }
-    pFVar14 = FX_MarkCheckNearby(pFVar13,uVar10,param_9,fVar23,param_13,param_19,param_20);
+    pFVar12 = FX_MarkCheckNearby(marksSystem,uVar9,origin,fVar20,texCoordAxisZ,decalSpray,
+                                 bypassStackingLimiter);
 LAB_142004e73:
-    if (pFVar14 != (FxMark *)0x0) {
+    if (pFVar12 != (FxMark *)0x0) {
       if ((fx_marks_limit_stacking_freeold->current).enabled == false) goto LAB_142004d3e;
-      FX_FreeMark(pFVar13,pFVar14,-5);
+      FX_FreeMark(marksSystem,pFVar12,-5);
     }
   }
 LAB_142004e9a:
-  uVar10 = pFVar13->firstFreeMarkHandle;
-  if (uVar10 == 0xffff) {
-    FX_FreeLruMark(pFVar13);
-    uVar10 = pFVar13->firstFreeMarkHandle;
-    if (uVar10 == 0xffff) {
+  uVar9 = marksSystem->firstFreeMarkHandle;
+  if (uVar9 == 0xffff) {
+    FX_FreeLruMark(marksSystem);
+    uVar9 = marksSystem->firstFreeMarkHandle;
+    if (uVar9 == 0xffff) {
       if (local_d0 != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h",
@@ -1557,65 +1562,65 @@ LAB_142004e9a:
                           );
       }
       LOCK();
-      iVar16 = *piVar3;
-      *piVar3 = *piVar3 + -1;
+      iVar14 = *piVar2;
+      *piVar2 = *piVar2 + -1;
       UNLOCK();
-      if (iVar16 != 1) {
-        iVar16 = 0x34b;
+      if (iVar14 != 1) {
+        iVar14 = 0x34b;
         goto LAB_142004f18;
       }
       goto LAB_142004f4b;
     }
   }
-  pFVar14 = FX_MarkFromHandle(pFVar13,uVar10);
-  if (pFVar14 == (FxMark *)0x0) {
+  pFVar12 = FX_MarkFromHandle(marksSystem,uVar9);
+  if (pFVar12 == (FxMark *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_marks.cpp",0x356,
                        ASSERT_TYPE_ASSERT,"(newMark)","%s");
   }
-  pFVar13->firstFreeMarkHandle = pFVar14->nextMark;
-  pFVar14->markGeneration = pFVar14->markGeneration + 1;
-  local_e0 = pFVar14->markGeneration;
-  if (pFVar13->time < 1) {
+  marksSystem->firstFreeMarkHandle = pFVar12->nextMark;
+  pFVar12->markGeneration = pFVar12->markGeneration + 1;
+  local_e0 = pFVar12->markGeneration;
+  if (marksSystem->time < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_marks.cpp",0x35a,
                        ASSERT_TYPE_ASSERT,"( ( marksSystem->time > 0 ) )",
                        "( marksSystem->time ) = %i");
   }
-  pGVar1 = &pFVar14->context;
-  *pGVar1 = *param_2;
-  pFVar14->material = local_c8;
-  pFVar14->fadeInfo = param_4;
-  pFVar14->waitInfo = param_5;
-  pFVar14->lerpInfo = param_6;
-  pFVar14->fadeOutInfo = param_7;
-  pFVar14->stoppableFadeOutInfo = param_8;
-  pFVar14->radius = fVar23;
-  (pFVar14->origin).v[0] = param_9->v[0];
-  (pFVar14->origin).v[1] = param_9->v[1];
-  (pFVar14->origin).v[2] = param_9->v[2];
-  (pFVar14->texCoordAxisX).v[0] = param_11->v[0];
-  (pFVar14->texCoordAxisX).v[1] = param_11->v[1];
-  (pFVar14->texCoordAxisX).v[2] = param_11->v[2];
-  (pFVar14->texCoordAxisY).v[0] = -param_12->v[0];
-  (pFVar14->texCoordAxisY).v[1] = -param_12->v[1];
-  (pFVar14->texCoordAxisY).v[2] = -param_12->v[2];
-  *(undefined4 *)pFVar14->nativeColor = *(undefined4 *)param_14;
-  *(undefined4 *)pFVar14->nativeColorLerp = *(undefined4 *)param_15;
-  pFVar14->affectsGameplay = '\0';
-  pFVar14->decalSpray = '\0';
-  pFVar14->transparentSurface = '\0';
-  pFVar14->lerpedZeroAlpha = '\0';
-  pFVar14->field_0x67 =
-       (((param_23 | param_22 * '\x02') * '\x02' | param_19) * '\x02' | param_18) << 2 |
-       pFVar14->field_0x67 & 0xcf | param_21;
-  if (bVar4 == 4) {
-    bVar9 = FX_GetMarkContext_DObjIsViewmodel(pGVar1);
-    if (bVar9) {
-      lVar18 = (longlong)local_dc;
-      FX_LinkMarkIntoList(pFVar13,pFVar13->firstViewmodelMarkHandle + lVar18,pFVar14);
-      pFVar13->viewmodelMarksCount[lVar18] = pFVar13->viewmodelMarksCount[lVar18] + '\x01';
-      if (0x10 < pFVar13->viewmodelMarksCount[lVar18]) {
+  context_00 = &pFVar12->context;
+  *context_00 = *context;
+  pFVar12->material = local_c8;
+  pFVar12->fadeInfo = fadeInfo;
+  pFVar12->waitInfo = waitInfo;
+  pFVar12->lerpInfo = lerpInfo;
+  pFVar12->fadeOutInfo = fadeOutInfo;
+  pFVar12->stoppableFadeOutInfo = stoppableFadeOutInfo;
+  pFVar12->radius = fVar20;
+  (pFVar12->origin).v[0] = origin->v[0];
+  (pFVar12->origin).v[1] = origin->v[1];
+  (pFVar12->origin).v[2] = origin->v[2];
+  (pFVar12->texCoordAxisX).v[0] = texCoordAxisX->v[0];
+  (pFVar12->texCoordAxisX).v[1] = texCoordAxisX->v[1];
+  (pFVar12->texCoordAxisX).v[2] = texCoordAxisX->v[2];
+  (pFVar12->texCoordAxisY).v[0] = -texCoordAxisY->v[0];
+  (pFVar12->texCoordAxisY).v[1] = -texCoordAxisY->v[1];
+  (pFVar12->texCoordAxisY).v[2] = -texCoordAxisY->v[2];
+  *(undefined4 *)pFVar12->nativeColor = *(undefined4 *)nativeColor;
+  *(undefined4 *)pFVar12->nativeColorLerp = *(undefined4 *)nativeColorLerp;
+  pFVar12->affectsGameplay = '\0';
+  pFVar12->decalSpray = '\0';
+  pFVar12->transparentSurface = '\0';
+  pFVar12->lerpedZeroAlpha = '\0';
+  pFVar12->field_0x67 =
+       (((hasSkinnedSurface | killOnKillcamTransition * '\x02') * '\x02' | decalSpray) * '\x02' |
+       transparentSurface) << 2 | pFVar12->field_0x67 & 0xcf | affectsGameplay;
+  if (bVar3 == 4) {
+    bVar8 = FX_GetMarkContext_DObjIsViewmodel(context_00);
+    if (bVar8) {
+      lVar15 = (longlong)local_dc;
+      FX_LinkMarkIntoList(marksSystem,marksSystem->firstViewmodelMarkHandle + lVar15,pFVar12);
+      marksSystem->viewmodelMarksCount[lVar15] = marksSystem->viewmodelMarksCount[lVar15] + '\x01';
+      if (0x10 < marksSystem->viewmodelMarksCount[lVar15]) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_marks.cpp",0x377,
                            ASSERT_TYPE_ASSERT,
@@ -1624,153 +1629,153 @@ LAB_142004e9a:
       goto LAB_142005303;
     }
 LAB_1420052e1:
-    uVar11 = FX_GetMarkContext_EntNum(&pFVar14->context);
-    puVar17 = pFVar13->entFirstMarkHandles + uVar11;
+    uVar10 = FX_GetMarkContext_EntNum(&pFVar12->context);
+    head = marksSystem->entFirstMarkHandles + uVar10;
 LAB_1420052f1:
-    FX_LinkMarkIntoList(pFVar13,puVar17,pFVar14);
+    FX_LinkMarkIntoList(marksSystem,head,pFVar12);
   }
   else {
-    if (bVar4 == 3) goto LAB_1420052e1;
-    if (bVar4 != 5) {
-      if (bVar4 == 2) {
-        uVar11 = FX_GetMarkContext_ModelIndex(pGVar1);
-        local_e4[0] = FX_FindModelHead(pFVar13,uVar11,2);
-        if (local_e4[0] == uVar10) {
+    if (bVar3 == 3) goto LAB_1420052e1;
+    if (bVar3 != 5) {
+      if (bVar3 == 2) {
+        uVar10 = FX_GetMarkContext_ModelIndex(context_00);
+        local_e4[0] = FX_FindModelHead(marksSystem,uVar10,2);
+        if (local_e4[0] == uVar9) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_marks.cpp",0x394
                              ,ASSERT_TYPE_ASSERT,"(staticModelMarkHead != newMarkHandle)","%s");
         }
-        FX_LinkMarkIntoList(pFVar13,local_e4,pFVar14);
+        FX_LinkMarkIntoList(marksSystem,local_e4,pFVar12);
         goto LAB_142005303;
       }
-      if (bVar4 == 6) {
-        puVar17 = &pFVar13->firstGlassMarkHandle;
+      if (bVar3 == 6) {
+        head = &marksSystem->firstGlassMarkHandle;
       }
       else {
-        if (1 < bVar4) {
+        if (1 < bVar3) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_marks.cpp",0x3a7
                              ,ASSERT_TYPE_ASSERT,
                              "( ( modelType == MARK_MODEL_TYPE_WORLD_BRUSH || modelType == MARK_MODEL_TYPE_WORLD_BRUSH_DISPLACED ) )"
                              ,"( modelType ) = %i");
         }
-        puVar17 = &pFVar13->firstActiveWorldMarkHandle;
+        head = &marksSystem->firstActiveWorldMarkHandle;
       }
       goto LAB_1420052f1;
     }
-    uVar21 = FX_GetMarkContext_DynEntModel(param_2);
-    pDVar15 = DynEnt_GetClient(pFVar13->localClientNum,uVar21,DYNENT_BASIS_MODEL);
-    if (pDVar15 == (DynEntityClient *)0x0) {
+    uVar18 = FX_GetMarkContext_DynEntModel(context);
+    pDVar13 = DynEnt_GetClient(marksSystem->localClientNum,uVar18,DYNENT_BASIS_MODEL);
+    if (pDVar13 == (DynEntityClient *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_marks.cpp",0x385,
                          ASSERT_TYPE_ASSERT,"(dynEntityClient)","%s");
     }
-    FX_LinkMarkIntoList(pFVar13,&pDVar15->fxMarkListHead,pFVar14);
+    FX_LinkMarkIntoList(marksSystem,&pDVar13->fxMarkListHead,pFVar12);
   }
 LAB_142005303:
-  if (pFVar14->timeDrawn != -1) {
+  if (pFVar12->timeDrawn != -1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_marks.cpp",0x3ae,
                        ASSERT_TYPE_ASSERT,"(newMark->timeDrawn == FX_MARK_FREE)","%s");
   }
-  pFVar14->timeDrawn = pFVar13->time + -1;
-  pFVar14->timeAlloced = pFVar13->time;
-  pFVar14->timeStopped = -1;
+  pFVar12->timeDrawn = marksSystem->time + -1;
+  pFVar12->timeAlloced = marksSystem->time;
+  pFVar12->timeStopped = -1;
   LOCK();
-  iVar16 = *piVar3;
-  *piVar3 = *piVar3 + -1;
+  iVar14 = *piVar2;
+  *piVar2 = *piVar2 + -1;
   UNLOCK();
-  if (iVar16 != 1) {
+  if (iVar14 != 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_marks.cpp",0x3b4,
                        ASSERT_TYPE_ASSERT,
                        "(Sys_InterlockedDecrement( &g_markThread[localClientNum] ) == 0)","%s");
   }
-  pFVar13->allocedMarkCount = pFVar13->allocedMarkCount + 1;
+  marksSystem->allocedMarkCount = marksSystem->allocedMarkCount + 1;
   Sys_LeaveCriticalSection(CRITSECT_ALLOC_MARK);
-  bVar9 = R_DecalVolumesMarks_DebugEnabled();
-  if (bVar9) {
-    local_98._0_4_ = (pFVar14->texCoordAxisZ).v[0];
-    local_98._4_4_ = (pFVar14->texCoordAxisZ).v[1];
-    local_98._8_4_ = (pFVar14->texCoordAxisZ).v[2];
-    local_98._12_8_ = *(undefined8 *)&pFVar14->texCoordAxisX;
-    local_98._20_8_ = *(undefined8 *)((longlong)&pFVar14->texCoordAxisX + 8);
-    local_98._28_4_ = (pFVar14->texCoordAxisY).v[1];
-    local_98._32_4_ = (pFVar14->texCoordAxisY).v[2];
-    local_a8.v[0] = fVar23 * (pFVar14->halfSize).v[0] * 0.5;
-    local_a8.v[1] = fVar23 * (pFVar14->halfSize).v[1];
-    local_a8.v[2] = fVar23 * (pFVar14->halfSize).v[2] * 0.5;
-    R_DecalVolumesMarks_DebugAdd(param_9,&local_a8,&local_98,&colorRed);
+  bVar8 = R_DecalVolumesMarks_DebugEnabled();
+  if (bVar8) {
+    local_98._0_4_ = (pFVar12->texCoordAxisZ).v[0];
+    local_98._4_4_ = (pFVar12->texCoordAxisZ).v[1];
+    local_98._8_4_ = (pFVar12->texCoordAxisZ).v[2];
+    local_98._12_8_ = *(undefined8 *)&pFVar12->texCoordAxisX;
+    local_98._20_8_ = *(undefined8 *)((longlong)&pFVar12->texCoordAxisX + 8);
+    local_98._28_4_ = (pFVar12->texCoordAxisY).v[1];
+    local_98._32_4_ = (pFVar12->texCoordAxisY).v[2];
+    local_a8.v[0] = fVar20 * (pFVar12->halfSize).v[0] * 0.5;
+    local_a8.v[1] = fVar20 * (pFVar12->halfSize).v[1];
+    local_a8.v[2] = fVar20 * (pFVar12->halfSize).v[2] * 0.5;
+    R_DecalVolumesMarks_DebugAdd(origin,&local_a8,&local_98,&colorRed);
     Com_Printf(0x15,"D+ FX_AllocAndConstructMark: material: %s, time=%d \n");
   }
-  pFVar7 = local_c0;
-  (pFVar14->texCoordAxisZ).v[0] = param_13->v[0];
-  (pFVar14->texCoordAxisZ).v[1] = param_13->v[1];
-  (pFVar14->texCoordAxisZ).v[2] = param_13->v[2];
-  uVar21 = (uint)pFVar14->material->textureAtlasColumnCount *
-           (uint)pFVar14->material->textureAtlasRowCount;
-  if (uVar21 < 2) {
-    pFVar14->atlasLoopCount = 0;
-    pFVar14->atlasStartFrame = -1;
-    pFVar14->atlasFrameDurationMS = 0;
-    pFVar14->atlasNumEntries = '\0';
+  pFVar6 = local_c0;
+  (pFVar12->texCoordAxisZ).v[0] = texCoordAxisZ->v[0];
+  (pFVar12->texCoordAxisZ).v[1] = texCoordAxisZ->v[1];
+  (pFVar12->texCoordAxisZ).v[2] = texCoordAxisZ->v[2];
+  uVar18 = (uint)pFVar12->material->textureAtlasColumnCount *
+           (uint)pFVar12->material->textureAtlasRowCount;
+  if (uVar18 < 2) {
+    pFVar12->atlasLoopCount = 0;
+    pFVar12->atlasStartFrame = -1;
+    pFVar12->atlasFrameDurationMS = 0;
+    pFVar12->atlasNumEntries = '\0';
   }
   else {
-    sVar12 = truncate_cast<short,int>(local_c0->startFrame);
-    pFVar14->atlasStartFrame = sVar12;
-    fVar23 = pFVar7->fps1;
-    if (ABS(fVar23) <= 1.1920929e-07) {
-      pFVar14->atlasFrameDurationMS = 0;
+    sVar11 = truncate_cast<short,int>(local_c0->startFrame);
+    pFVar12->atlasStartFrame = sVar11;
+    fVar20 = pFVar6->fps1;
+    if (ABS(fVar20) <= 1.1920929e-07) {
+      pFVar12->atlasFrameDurationMS = 0;
     }
     else {
-      sVar12 = truncate_cast<short,int>((int)(1000.0 / fVar23));
-      pFVar14->atlasFrameDurationMS = sVar12;
+      sVar11 = truncate_cast<short,int>((int)(1000.0 / fVar20));
+      pFVar12->atlasFrameDurationMS = sVar11;
     }
-    sVar12 = truncate_cast<short,int>(pFVar7->loopCount);
-    pFVar14->atlasLoopCount = sVar12;
-    if (0xff < uVar21) {
+    sVar11 = truncate_cast<short,int>(pFVar6->loopCount);
+    pFVar12->atlasLoopCount = sVar11;
+    if (0xff < uVar18) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                          ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
     }
-    pFVar14->atlasNumEntries = (uchar)uVar21;
+    pFVar12->atlasNumEntries = (uchar)uVar18;
   }
-  pcVar6 = local_d8;
-  (pFVar14->halfSize).v[0] = local_b8->v[0];
-  (pFVar14->halfSize).v[1] = local_b8->v[1];
-  (pFVar14->halfSize).v[2] = local_b8->v[2];
-  if (((byte)(bVar4 - 4) < 2) && ((pFVar14->halfSize).v[0] < 3.0)) {
-    (pFVar14->halfSize).v[0] = (pFVar14->halfSize).v[0] * 2.0;
+  pcVar5 = local_d8;
+  (pFVar12->halfSize).v[0] = local_b8->v[0];
+  (pFVar12->halfSize).v[1] = local_b8->v[1];
+  (pFVar12->halfSize).v[2] = local_b8->v[2];
+  if (((byte)(bVar3 - 4) < 2) && ((pFVar12->halfSize).v[0] < 3.0)) {
+    (pFVar12->halfSize).v[0] = (pFVar12->halfSize).v[0] * 2.0;
   }
-  fVar23 = (fx_mark_max_thickness->current).value;
-  if ((fVar24 < fVar23) && (fVar23 < (pFVar14->halfSize).v[0])) {
+  fVar20 = (fx_mark_max_thickness->current).value;
+  if ((fVar21 < fVar20) && (fVar20 < (pFVar12->halfSize).v[0])) {
     Com_PrintWarning(0x15,
                      "FxMark \'%s\' thickness \'%3.3f\' is larger than allowed \'%3.3f\' and will be clamped\n"
                     );
-    (pFVar14->halfSize).v[0] = fVar23;
+    (pFVar12->halfSize).v[0] = fVar20;
   }
-  bVar9 = R_DecalVolumesMarks_DebugEnabled();
-  uVar19 = 0xffffffffffffffff;
-  if (bVar9) {
+  bVar8 = R_DecalVolumesMarks_DebugEnabled();
+  uVar16 = 0xffffffffffffffff;
+  if (bVar8) {
     Com_Printf(8,"Mark with material \'%s\' added\n");
   }
   do {
-    uVar20 = uVar19;
-    uVar19 = uVar20 + 1;
-  } while (pcVar6[uVar19] != '\0');
-  if (0x1f < uVar19) {
-    pFVar22 = (FxMark *)(uVar20 - 0x1e);
+    uVar17 = uVar16;
+    uVar16 = uVar17 + 1;
+  } while (pcVar5[uVar16] != '\0');
+  if (0x1f < uVar16) {
+    pFVar19 = (FxMark *)(uVar17 - 0x1e);
   }
-  memcpy(pFVar14->vfxName,pcVar6 + (longlong)(pFVar22->nativeColor + -0x38),
-         (uVar19 - (longlong)pFVar22) + 1);
-  if (pFVar22 != (FxMark *)0x0) {
-    pFVar14->vfxName[0] = '.';
-    pFVar14->vfxName[1] = '.';
+  memcpy(pFVar12->vfxName,pcVar5 + (longlong)(pFVar19->nativeColor + -0x38),
+         (uVar16 - (longlong)pFVar19) + 1);
+  if (pFVar19 != (FxMark *)0x0) {
+    pFVar12->vfxName[0] = '.';
+    pFVar12->vfxName[1] = '.';
   }
-  uVar21 = CONCAT22(local_e0,uVar10);
+  uVar18 = CONCAT22(local_e0,uVar9);
 LAB_1420056b7:
   Sys_ProfEndNamedEvent();
-  return uVar21;
+  return uVar18;
 }
 
 
@@ -1798,19 +1803,20 @@ LAB_1420056b7:
 
 void __cdecl
 FX_ImpactMark_Generate_AddEntityBrush
-          (LocalClientNum_t param_1,MarkInfo *param_2,uint param_3,vec3_t *param_4,float param_5)
+          (LocalClientNum_t localClientNum,MarkInfo *markInfo,uint entityIndex,vec3_t *origin,
+          float radius)
 
 {
   bool bVar1;
-  centity_t *pcVar2;
-  GfxBrushModel *pGVar3;
-  longlong lVar4;
-  vec3_t *pvVar5;
+  centity_t *pose;
+  GfxBrushModel *brushModel;
+  longlong lVar2;
+  vec3_t *pvVar3;
+  undefined1 auVar4 [16];
+  undefined1 auVar5 [16];
   undefined1 auVar6 [16];
   undefined1 auVar7 [16];
   undefined1 auVar8 [16];
-  undefined1 auVar9 [16];
-  undefined1 auVar10 [16];
   undefined1 auStackY_108 [32];
   vec3_t local_d8;
   undefined8 local_c8;
@@ -1822,72 +1828,73 @@ FX_ImpactMark_Generate_AddEntityBrush
   tmat33_t<vec3_t> local_68;
   ulonglong local_40;
   
-  if (param_3 != 0x7ff) {
+  if (entityIndex != 0x7ff) {
     local_c8 = 0xfffffffffffffffe;
     local_40 = __security_cookie ^ (ulonglong)auStackY_108;
     Profile_Begin(0xe0);
-    pcVar2 = CG_GetEntity(param_1,param_3);
-    if (((pcVar2->flags & 1) != 0) &&
+    pose = CG_GetEntity(localClientNum,entityIndex);
+    if (((pose->flags & 1) != 0) &&
        (bVar1 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-                ::TestFlagInternal(&(pcVar2->nextState).lerp,ACTIVE,1), bVar1)) {
-      if (pcVar2 == (centity_t *)0xfffffffffffffe70) {
+                ::TestFlagInternal(&(pose->nextState).lerp,ACTIVE,1), bVar1)) {
+      if (pose == (centity_t *)0xfffffffffffffe70) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_public.h",0x77a,
                            ASSERT_TYPE_ASSERT,"(es)","%s");
       }
-      if (((pcVar2->nextState).eType - ET_HELICOPTER & 0xfffd) != 0) {
-        pGVar3 = R_GetBrushModel((pcVar2->nextState).index.brushModel);
-        AnglesToAxis(&(pcVar2->pose).angles,&local_68);
-        auVar8._4_8_ = local_78._4_8_;
-        auVar8._0_4_ = (pGVar3->bounds).midPoint.v[0];
-        auVar8._12_4_ = 0;
-        auVar8 = vinsertps_avx(auVar8,ZEXT416((uint)(pGVar3->bounds).midPoint.v[1]),0x10);
-        local_b8 = (__m128)vinsertps_avx(auVar8,ZEXT416((uint)(pGVar3->bounds).midPoint.v[2]),0x20);
-        auVar9._4_8_ = local_b8._4_8_;
-        auVar9._0_4_ = (pGVar3->bounds).halfSize.v[0];
-        auVar9._12_4_ = 0;
-        auVar8 = vinsertps_avx(auVar9,ZEXT416((uint)(pGVar3->bounds).halfSize.v[1]),0x10);
-        local_a8 = vinsertps_avx(auVar8,ZEXT416((uint)(pGVar3->bounds).halfSize.v[2]),0x20);
+      if (((pose->nextState).eType - ET_HELICOPTER & 0xfffd) != 0) {
+        brushModel = R_GetBrushModel((pose->nextState).index.brushModel);
+        AnglesToAxis(&(pose->pose).angles,&local_68);
+        auVar6._4_8_ = local_78._4_8_;
+        auVar6._0_4_ = (brushModel->bounds).midPoint.v[0];
+        auVar6._12_4_ = 0;
+        auVar6 = vinsertps_avx(auVar6,ZEXT416((uint)(brushModel->bounds).midPoint.v[1]),0x10);
+        local_b8 = (__m128)vinsertps_avx(auVar6,ZEXT416((uint)(brushModel->bounds).midPoint.v[2]),
+                                         0x20);
+        auVar7._4_8_ = local_b8._4_8_;
+        auVar7._0_4_ = (brushModel->bounds).halfSize.v[0];
+        auVar7._12_4_ = 0;
+        auVar6 = vinsertps_avx(auVar7,ZEXT416((uint)(brushModel->bounds).halfSize.v[1]),0x10);
+        local_a8 = vinsertps_avx(auVar6,ZEXT416((uint)(brushModel->bounds).halfSize.v[2]),0x20);
         local_78 = local_a8;
-        CG_GetPoseOrigin(&pcVar2->pose,&local_d8);
+        CG_GetPoseOrigin(&pose->pose,&local_d8);
         Float4Bounds_Transform
                   ((Float4Bounds *)&local_b8,&local_d8,&local_68,(Float4Bounds *)&local_98);
-        auVar8 = local_78;
+        auVar6 = local_78;
         local_78._12_4_ = 0;
-        auVar10._4_8_ = auVar8._4_8_;
-        auVar10._0_4_ = param_4->v[0];
-        auVar10._12_4_ = 0;
-        auVar8 = vinsertps_avx(auVar10,ZEXT416((uint)param_4->v[1]),0x10);
-        auVar8 = vinsertps_avx(auVar8,ZEXT416((uint)param_4->v[2]),0x20);
-        auVar8 = vsubps_avx(auVar8,(undefined1  [16])local_98);
-        auVar6._0_4_ = ~g_negativeZero.v._0_4_ & auVar8._0_4_;
-        auVar6._4_4_ = ~g_negativeZero.v._4_4_ & auVar8._4_4_;
-        auVar6._8_4_ = ~g_negativeZero.v._8_4_ & auVar8._8_4_;
-        auVar6._12_4_ = ~g_negativeZero.v._12_4_ & auVar8._12_4_;
-        auVar8 = vsubps_avx(auVar6,local_88);
-        auVar8 = vmaxps_avx(auVar8,ZEXT816(0) << 0x20);
-        auVar7._0_4_ = auVar8._0_4_ * auVar8._0_4_;
-        auVar7._4_4_ = auVar8._4_4_ * auVar8._4_4_;
-        auVar7._8_4_ = auVar8._8_4_ * auVar8._8_4_;
-        auVar7._12_4_ = auVar8._12_4_ * auVar8._12_4_;
-        auVar8 = vinsertps_avx(auVar7,auVar7,8);
-        auVar8 = vhaddps_avx(auVar8,auVar8);
-        auVar8 = vhaddps_avx(auVar8,auVar8);
-        if (auVar8._0_4_ < param_5 * param_5) {
-          if ((param_3 & 0xffff) != param_3) {
+        auVar8._4_8_ = auVar6._4_8_;
+        auVar8._0_4_ = origin->v[0];
+        auVar8._12_4_ = 0;
+        auVar6 = vinsertps_avx(auVar8,ZEXT416((uint)origin->v[1]),0x10);
+        auVar6 = vinsertps_avx(auVar6,ZEXT416((uint)origin->v[2]),0x20);
+        auVar6 = vsubps_avx(auVar6,(undefined1  [16])local_98);
+        auVar4._0_4_ = ~g_negativeZero.v._0_4_ & auVar6._0_4_;
+        auVar4._4_4_ = ~g_negativeZero.v._4_4_ & auVar6._4_4_;
+        auVar4._8_4_ = ~g_negativeZero.v._8_4_ & auVar6._8_4_;
+        auVar4._12_4_ = ~g_negativeZero.v._12_4_ & auVar6._12_4_;
+        auVar6 = vsubps_avx(auVar4,local_88);
+        auVar6 = vmaxps_avx(auVar6,ZEXT816(0) << 0x20);
+        auVar5._0_4_ = auVar6._0_4_ * auVar6._0_4_;
+        auVar5._4_4_ = auVar6._4_4_ * auVar6._4_4_;
+        auVar5._8_4_ = auVar6._8_4_ * auVar6._8_4_;
+        auVar5._12_4_ = auVar6._12_4_ * auVar6._12_4_;
+        auVar6 = vinsertps_avx(auVar5,auVar5,8);
+        auVar6 = vhaddps_avx(auVar6,auVar6);
+        auVar6 = vhaddps_avx(auVar6,auVar6);
+        if (auVar6._0_4_ < radius * radius) {
+          if ((entityIndex & 0xffff) != entityIndex) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_marks.cpp",
                                0x448,ASSERT_TYPE_ASSERT,
                                "( ( entityIndexAsUnsignedShort == entityIndex ) )",
                                "( entityIndex ) = %i");
           }
-          R_MarkFragments_AddBModel(param_2,pGVar3,&pcVar2->pose,(ushort)param_3);
+          R_MarkFragments_AddBModel(markInfo,brushModel,&pose->pose,(ushort)entityIndex);
         }
         Profile_EndInternal((double *)0x0);
-        pvVar5 = &local_d8;
-        for (lVar4 = 0xc; lVar4 != 0; lVar4 = lVar4 + -1) {
-          *(undefined1 *)pvVar5 = 0;
-          pvVar5 = (vec3_t *)((longlong)pvVar5 + 1);
+        pvVar3 = &local_d8;
+        for (lVar2 = 0xc; lVar2 != 0; lVar2 = lVar2 + -1) {
+          *(undefined1 *)pvVar3 = 0;
+          pvVar3 = (vec3_t *)((longlong)pvVar3 + 1);
         }
         return;
       }
@@ -1923,47 +1930,48 @@ FX_ImpactMark_Generate_AddEntityBrush
 
 void __cdecl
 FX_ImpactMark_Generate_AddEntityModel
-          (LocalClientNum_t param_1,MarkInfo *param_2,uint param_3,vec3_t *param_4,float param_5)
+          (LocalClientNum_t localClientNum,MarkInfo *markInfo,uint entityIndex,vec3_t *origin,
+          float radius)
 
 {
   short sVar1;
-  centity_t *pcVar2;
-  longlong lVar3;
-  uint uVar4;
-  DObj *pDVar5;
-  vec3_t *pvVar6;
-  float fVar7;
+  centity_t *pose;
+  longlong lVar2;
+  uint uVar3;
+  DObj *obj;
+  vec3_t *pvVar4;
+  float fVar5;
   vec3_t local_68;
   undefined8 local_58;
   
-  if (param_3 != 0x7ff) {
+  if (entityIndex != 0x7ff) {
     local_58 = 0xfffffffffffffffe;
     Profile_Begin(0xe0);
-    pcVar2 = CG_GetEntity(param_1,param_3);
-    if ((pcVar2->flags & 1) != 0) {
-      uVar4 = (uint)(pcVar2->nextState).number;
-      if (0x9e4 < uVar4) {
+    pose = CG_GetEntity(localClientNum,entityIndex);
+    if ((pose->flags & 1) != 0) {
+      uVar3 = (uint)(pose->nextState).number;
+      if (0x9e4 < uVar3) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.h",0x37,
                            ASSERT_TYPE_ASSERT,
                            "( ( handle >= 0 && handle < ((((((((((((( 2048 ) + 0)) + NUM_WEAPON_HANDS) + 64 - 1) + 1) + 1) + 1) + 1) + CLIENT_MODEL_MAX_COUNT - 1) + 1) + ( 32 ) - 1) + 1) ) )"
                            ,"%s\n\t( handle ) = %i");
       }
-      if (LOCAL_CLIENT_1 < param_1) {
+      if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.h",0x3a,
                            ASSERT_TYPE_ASSERT,"(unsigned)( localClientIndex ) < (unsigned)( (2) )",
                            "localClientIndex doesn\'t index MAX_DOBJ_CLIENTS\n\t%i not in [0, %i)");
       }
-      uVar4 = uVar4 + param_1 * 0x9e5;
-      if (0x13c9 < uVar4) {
+      uVar3 = uVar3 + localClientNum * 0x9e5;
+      if (0x13c9 < uVar3) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.h",0x3e,
                            ASSERT_TYPE_ASSERT,
                            "( ( (unsigned)handle < ( sizeof( *array_counter( clientObjMap ) ) + 0 ) ) )"
                            ,"%s\n\t( handle ) = %i");
       }
-      sVar1 = clientObjMap[(int)uVar4];
+      sVar1 = clientObjMap[(int)uVar3];
       if (sVar1 != 0) {
         if (s_objCount <= (uint)(int)sVar1) {
                     /* WARNING: Subroutine does not return */
@@ -1972,28 +1980,28 @@ FX_ImpactMark_Generate_AddEntityModel
                              "( ( !objIndex || ( (unsigned)objIndex < s_objCount ) ) )",
                              "%s\n\t( objIndex ) = %i");
         }
-        pDVar5 = (DObj *)(s_objBuf + (uint)(int)sVar1);
-        if (pDVar5 != (DObj *)0x0) {
-          fVar7 = DObjGetRadius(pDVar5);
-          fVar7 = (fVar7 + param_5) * (fVar7 + param_5);
-          CG_GetPoseOrigin(&pcVar2->pose,&local_68);
-          if ((local_68.v[1] - param_4->v[1]) * (local_68.v[1] - param_4->v[1]) +
-              (local_68.v[0] - param_4->v[0]) * (local_68.v[0] - param_4->v[0]) +
-              (local_68.v[2] - param_4->v[2]) * (local_68.v[2] - param_4->v[2]) <= fVar7) {
-            if ((param_3 & 0xffff) != param_3) {
+        obj = (DObj *)(s_objBuf + (uint)(int)sVar1);
+        if (obj != (DObj *)0x0) {
+          fVar5 = DObjGetRadius(obj);
+          fVar5 = (fVar5 + radius) * (fVar5 + radius);
+          CG_GetPoseOrigin(&pose->pose,&local_68);
+          if ((local_68.v[1] - origin->v[1]) * (local_68.v[1] - origin->v[1]) +
+              (local_68.v[0] - origin->v[0]) * (local_68.v[0] - origin->v[0]) +
+              (local_68.v[2] - origin->v[2]) * (local_68.v[2] - origin->v[2]) <= fVar5) {
+            if ((entityIndex & 0xffff) != entityIndex) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_marks.cpp",
                                  0x47d,ASSERT_TYPE_ASSERT,
                                  "( ( entityIndexAsUnsignedShort == entityIndex ) )",
                                  "( entityIndex ) = %i");
             }
-            R_MarkFragments_AddDObj(param_2,pDVar5,&pcVar2->pose,(ushort)param_3);
+            R_MarkFragments_AddDObj(markInfo,obj,&pose->pose,(ushort)entityIndex);
           }
           Profile_EndInternal((double *)0x0);
-          pvVar6 = &local_68;
-          for (lVar3 = 0xc; lVar3 != 0; lVar3 = lVar3 + -1) {
-            *(undefined1 *)pvVar6 = 0;
-            pvVar6 = (vec3_t *)((longlong)&(pvVar6->_s_1).x + 1);
+          pvVar4 = &local_68;
+          for (lVar2 = 0xc; lVar2 != 0; lVar2 = lVar2 + -1) {
+            *(undefined1 *)pvVar4 = 0;
+            pvVar4 = (vec3_t *)((longlong)&(pvVar4->_s_1).x + 1);
           }
           return;
         }
@@ -2036,25 +2044,26 @@ FX_ImpactMark_Generate_AddEntityModel
 
 void __cdecl
 FX_ImpactMark_Generate_AddViewmodel
-          (LocalClientNum_t param_1,MarkInfo *param_2,vec3_t *param_3,float param_4,int param_5)
+          (LocalClientNum_t localClientNum,MarkInfo *markInfo,vec3_t *origin,float radius,
+          int viewmodelClientIndex)
 
 {
-  cpose_t *pcVar1;
-  DObj *pDVar2;
-  longlong lVar3;
-  vec3_t *pvVar4;
-  float fVar5;
+  cpose_t *pose;
+  DObj *obj;
+  longlong lVar1;
+  vec3_t *pvVar2;
+  float fVar3;
   vec3_t local_48;
   undefined8 local_38;
   
   local_38 = 0xfffffffffffffffe;
   Profile_Begin(0xe0);
-  if (param_5 != 0) {
+  if (viewmodelClientIndex != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_marks.cpp",0x498,
                        ASSERT_TYPE_ASSERT,"(viewmodelClientIndex == 0)","%s");
   }
-  if ((uint)cg_t::ms_allocatedCount <= param_1) {
+  if ((uint)cg_t::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_globals.h",0x48e,
                        ASSERT_TYPE_ASSERT,
@@ -2062,7 +2071,7 @@ FX_ImpactMark_Generate_AddViewmodel
                        "localClientNum doesn\'t index cg_t::ms_allocatedCount\n\t%i not in [0, %i)")
     ;
   }
-  if (cg_t::ms_cgArray[(int)param_1] == (cg_t *)0x0) {
+  if (cg_t::ms_cgArray[(int)localClientNum] == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_globals.h",0x48f,
                        ASSERT_TYPE_ASSERT,"(cg_t::ms_cgArray[localClientNum])",
@@ -2076,25 +2085,25 @@ FX_ImpactMark_Generate_AddViewmodel
                        "%s\n\tTrying to access client globals for localClientNum %d but the client global type is not known\n"
                       );
   }
-  pDVar2 = cg_t::ms_cgArray[(int)param_1]->m_weaponHand[0].viewModelDObj;
-  pcVar1 = &cg_t::ms_cgArray[(int)param_1]->viewModelPose;
-  if (pDVar2 == (DObj *)0x0) {
+  obj = cg_t::ms_cgArray[(int)localClientNum]->m_weaponHand[0].viewModelDObj;
+  pose = &cg_t::ms_cgArray[(int)localClientNum]->viewModelPose;
+  if (obj == (DObj *)0x0) {
     Profile_EndInternal((double *)0x0);
   }
   else {
-    fVar5 = DObjGetRadius(pDVar2);
-    fVar5 = (fVar5 + param_4) * (fVar5 + param_4);
-    CG_GetPoseOrigin(pcVar1,&local_48);
-    if ((local_48.v[1] - param_3->v[1]) * (local_48.v[1] - param_3->v[1]) +
-        (local_48.v[0] - param_3->v[0]) * (local_48.v[0] - param_3->v[0]) +
-        (local_48.v[2] - param_3->v[2]) * (local_48.v[2] - param_3->v[2]) <= fVar5) {
-      R_MarkFragments_AddViewModelDObj(param_2,pDVar2,pcVar1);
+    fVar3 = DObjGetRadius(obj);
+    fVar3 = (fVar3 + radius) * (fVar3 + radius);
+    CG_GetPoseOrigin(pose,&local_48);
+    if ((local_48.v[1] - origin->v[1]) * (local_48.v[1] - origin->v[1]) +
+        (local_48.v[0] - origin->v[0]) * (local_48.v[0] - origin->v[0]) +
+        (local_48.v[2] - origin->v[2]) * (local_48.v[2] - origin->v[2]) <= fVar3) {
+      R_MarkFragments_AddViewModelDObj(markInfo,obj,pose);
     }
     Profile_EndInternal((double *)0x0);
-    pvVar4 = &local_48;
-    for (lVar3 = 0xc; lVar3 != 0; lVar3 = lVar3 + -1) {
-      *(undefined1 *)pvVar4 = 0;
-      pvVar4 = (vec3_t *)((longlong)&(pvVar4->_s_1).x + 1);
+    pvVar2 = &local_48;
+    for (lVar1 = 0xc; lVar1 != 0; lVar1 = lVar1 + -1) {
+      *(undefined1 *)pvVar2 = 0;
+      pvVar2 = (vec3_t *)((longlong)&(pvVar2->_s_1).x + 1);
     }
   }
   return;
@@ -2103,7 +2112,7 @@ FX_ImpactMark_Generate_AddViewmodel
 
 // 142011680  LocalConvertQuatToSkelMat  (xanim/xanim_public.h:1215)
 
-void __cdecl LocalConvertQuatToSkelMat(DObjAnimMat *param_1,DObjSkelMat *param_2)
+void __cdecl LocalConvertQuatToSkelMat(DObjAnimMat *mat,DObjSkelMat *skelMat)
 
 {
   float fVar1;
@@ -2115,40 +2124,40 @@ void __cdecl LocalConvertQuatToSkelMat(DObjAnimMat *param_1,DObjSkelMat *param_2
   float fVar7;
   float fVar8;
   
-  if ((((((uint)(param_1->quat).v[0] & 0x7f800000) != 0x7f800000) &&
-       (((uint)(param_1->quat).v[1] & 0x7f800000) != 0x7f800000)) &&
-      (((uint)(param_1->quat).v[2] & 0x7f800000) != 0x7f800000)) &&
-     (((uint)(param_1->quat).v[3] & 0x7f800000) != 0x7f800000)) {
-    if (((uint)param_1->transWeight & 0x7f800000) == 0x7f800000) {
+  if ((((((uint)(mat->quat).v[0] & 0x7f800000) != 0x7f800000) &&
+       (((uint)(mat->quat).v[1] & 0x7f800000) != 0x7f800000)) &&
+      (((uint)(mat->quat).v[2] & 0x7f800000) != 0x7f800000)) &&
+     (((uint)(mat->quat).v[3] & 0x7f800000) != 0x7f800000)) {
+    if (((uint)mat->transWeight & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public.h",0x4c4,
                          ASSERT_TYPE_SANITY,"( !IS_NAN( mat->transWeight ) )","%s");
     }
-    fVar1 = (param_1->quat).v[2];
-    fVar2 = param_1->transWeight;
-    fVar5 = fVar2 * (param_1->quat).v[0];
-    fVar3 = (param_1->quat).v[1];
-    fVar6 = fVar5 * (param_1->quat).v[0];
+    fVar1 = (mat->quat).v[2];
+    fVar2 = mat->transWeight;
+    fVar5 = fVar2 * (mat->quat).v[0];
+    fVar3 = (mat->quat).v[1];
+    fVar6 = fVar5 * (mat->quat).v[0];
     fVar7 = fVar3 * fVar2;
-    fVar4 = (param_1->quat).v[3];
+    fVar4 = (mat->quat).v[3];
     fVar8 = fVar1 * fVar2 * fVar4;
     fVar2 = fVar1 * fVar2 * fVar1;
-    *(float *)&param_2->axis = 1.0 - (fVar2 + fVar7 * fVar3);
-    *(float *)((longlong)&param_2->axis + 4) = fVar8 + fVar5 * fVar3;
-    *(float *)((longlong)&param_2->axis + 8) = fVar5 * fVar1 - fVar7 * fVar4;
-    *(undefined4 *)((longlong)&param_2->axis + 0xc) = 0;
-    *(float *)((longlong)&param_2->axis + 0x10) = fVar5 * fVar3 - fVar8;
-    *(float *)((longlong)&param_2->axis + 0x14) = 1.0 - (fVar2 + fVar6);
-    *(float *)((longlong)&param_2->axis + 0x18) = fVar7 * fVar1 + fVar5 * fVar4;
-    *(undefined4 *)((longlong)&param_2->axis + 0x1c) = 0;
-    *(float *)((longlong)&param_2->axis + 0x20) = fVar7 * fVar4 + fVar5 * fVar1;
-    *(float *)((longlong)&param_2->axis + 0x24) = fVar7 * fVar1 - fVar5 * fVar4;
-    *(float *)((longlong)&param_2->axis + 0x28) = 1.0 - (fVar7 * fVar3 + fVar6);
-    *(undefined4 *)((longlong)&param_2->axis + 0x2c) = 0;
-    (param_2->origin).v[0] = (param_1->trans).v[0];
-    (param_2->origin).v[1] = (param_1->trans).v[1];
-    (param_2->origin).v[2] = (param_1->trans).v[2];
-    (param_2->origin).v[3] = 1.0;
+    *(float *)&skelMat->axis = 1.0 - (fVar2 + fVar7 * fVar3);
+    *(float *)((longlong)&skelMat->axis + 4) = fVar8 + fVar5 * fVar3;
+    *(float *)((longlong)&skelMat->axis + 8) = fVar5 * fVar1 - fVar7 * fVar4;
+    *(undefined4 *)((longlong)&skelMat->axis + 0xc) = 0;
+    *(float *)((longlong)&skelMat->axis + 0x10) = fVar5 * fVar3 - fVar8;
+    *(float *)((longlong)&skelMat->axis + 0x14) = 1.0 - (fVar2 + fVar6);
+    *(float *)((longlong)&skelMat->axis + 0x18) = fVar7 * fVar1 + fVar5 * fVar4;
+    *(undefined4 *)((longlong)&skelMat->axis + 0x1c) = 0;
+    *(float *)((longlong)&skelMat->axis + 0x20) = fVar7 * fVar4 + fVar5 * fVar1;
+    *(float *)((longlong)&skelMat->axis + 0x24) = fVar7 * fVar1 - fVar5 * fVar4;
+    *(float *)((longlong)&skelMat->axis + 0x28) = 1.0 - (fVar7 * fVar3 + fVar6);
+    *(undefined4 *)((longlong)&skelMat->axis + 0x2c) = 0;
+    (skelMat->origin).v[0] = (mat->trans).v[0];
+    (skelMat->origin).v[1] = (mat->trans).v[1];
+    (skelMat->origin).v[2] = (mat->trans).v[2];
+    (skelMat->origin).v[3] = 1.0;
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -2170,25 +2179,26 @@ void __cdecl LocalConvertQuatToSkelMat(DObjAnimMat *param_1,DObjSkelMat *param_2
 
 void __cdecl
 FX_ImpactMark_Generate_Callback
-          (void *param_1,GfxMarkContext *param_2,vec3_t *param_3,vec3_t *param_4,vec3_t *param_5,
-          vec3_t *param_6,bool param_7,bool param_8)
+          (void *context,GfxMarkContext *markContext,vec3_t *markOrigin,vec3_t *markTexCoordAxisX,
+          vec3_t *markTexCoordAxisY,vec3_t *markTexCoordAxisZ,bool transparentSurface,
+          bool skinnedSurface)
 
 {
   uint uVar1;
   
   uVar1 = FX_AllocAndConstructMark
-                    (*(LocalClientNum_t *)param_1,param_2,*(Material **)((longlong)param_1 + 8),
-                     *(ushort *)((longlong)param_1 + 0x38),*(ushort *)((longlong)param_1 + 0x3a),
-                     *(ushort *)((longlong)param_1 + 0x3c),*(ushort *)((longlong)param_1 + 0x3e),
-                     *(ushort *)((longlong)param_1 + 0x40),param_3,
-                     (vec4_t *)((longlong)param_1 + 0x18),param_4,param_5,param_6,
-                     *(uchar **)((longlong)param_1 + 0x28),*(uchar **)((longlong)param_1 + 0x30),
-                     *(int *)((longlong)param_1 + 0x44),
-                     *(FX_ImpactMark_AtlasInfo **)((longlong)param_1 + 0x48),param_7,
-                     *(bool *)((longlong)param_1 + 0x54),*(bool *)((longlong)param_1 + 0x55),
-                     *(bool *)((longlong)param_1 + 0x56),*(bool *)((longlong)param_1 + 0x57),param_8
-                     ,*(char **)((longlong)param_1 + 0x58));
-  *(uint *)((longlong)param_1 + 0x50) = uVar1;
+                    (*(LocalClientNum_t *)context,markContext,*(Material **)((longlong)context + 8),
+                     *(ushort *)((longlong)context + 0x38),*(ushort *)((longlong)context + 0x3a),
+                     *(ushort *)((longlong)context + 0x3c),*(ushort *)((longlong)context + 0x3e),
+                     *(ushort *)((longlong)context + 0x40),markOrigin,
+                     (vec4_t *)((longlong)context + 0x18),markTexCoordAxisX,markTexCoordAxisY,
+                     markTexCoordAxisZ,*(uchar **)((longlong)context + 0x28),
+                     *(uchar **)((longlong)context + 0x30),*(int *)((longlong)context + 0x44),
+                     *(FX_ImpactMark_AtlasInfo **)((longlong)context + 0x48),transparentSurface,
+                     *(bool *)((longlong)context + 0x54),*(bool *)((longlong)context + 0x55),
+                     *(bool *)((longlong)context + 0x56),*(bool *)((longlong)context + 0x57),
+                     skinnedSurface,*(char **)((longlong)context + 0x58));
+  *(uint *)((longlong)context + 0x50) = uVar1;
   return;
 }
 
@@ -2227,15 +2237,16 @@ FX_ImpactMark_Generate_Callback
 
 uint __cdecl
 FX_ImpactMark_Generate
-          (MarkInfo *param_1,LocalClientNum_t param_2,MarkFragmentsAgainstEnum param_3,
-          Material *param_4,Material *param_5,ushort param_6,ushort param_7,ushort param_8,
-          ushort param_9,ushort param_10,vec3_t *param_11,tmat33_t<vec3_t> *param_12,float param_13,
-          uchar *param_14,uchar *param_15,vec4_t *param_16,uint param_17,bool param_18,bool param_19
-          ,int param_20,bool param_21,FX_ImpactMark_AtlasInfo *param_22)
+          (MarkInfo *markInfo,LocalClientNum_t localClientNum,MarkFragmentsAgainstEnum markAgainst,
+          Material *material,Material *displacementMaterial,ushort fadeInfo,ushort waitInfo,
+          ushort lerpInfo,ushort fadeOutInfo,ushort stoppableFadeOutInfo,vec3_t *origin,
+          tmat33_t<vec3_t> *axis,float orientation,uchar *nativeColor,uchar *nativeColorLerp,
+          vec4_t *markSize,uint markEntnum,bool markGivenModelsOnly,bool markViewmodel,
+          int viewmodelClientIndex,bool markDynEnt,FX_ImpactMark_AtlasInfo *atlasInfo)
 
 {
-  float fVar1;
-  FxSystem *pFVar2;
+  float radius;
+  FxSystem *pFVar1;
   undefined1 auStackY_128 [32];
   LocalClientNum_t local_b8 [2];
   Material *local_b0;
@@ -2260,65 +2271,66 @@ FX_ImpactMark_Generate
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_128;
-  pFVar2 = FX_GetSystem(param_2);
-  local_a0 = *(undefined8 *)param_16;
-  uStack_98 = *(undefined8 *)(param_16->v + 2);
-  local_7a = param_9;
-  local_78 = param_10;
-  local_64 = param_1->decalSpray;
-  local_80 = param_6;
-  local_63 = param_1->bypassStackingLimiter;
-  local_7e = param_7;
-  local_61 = param_1->killOnKillcamTransition;
-  local_7c = param_8;
-  local_62 = param_1->affectsGameplay;
-  local_60 = param_1->vfxName;
-  local_88 = param_15;
-  local_a8 = param_5;
-  local_90 = param_14;
-  local_74 = param_20;
-  local_70 = param_22;
+  pFVar1 = FX_GetSystem(localClientNum);
+  local_a0 = *(undefined8 *)markSize;
+  uStack_98 = *(undefined8 *)(markSize->v + 2);
+  local_7a = fadeOutInfo;
+  local_78 = stoppableFadeOutInfo;
+  local_64 = markInfo->decalSpray;
+  local_80 = fadeInfo;
+  local_63 = markInfo->bypassStackingLimiter;
+  local_7e = waitInfo;
+  local_61 = markInfo->killOnKillcamTransition;
+  local_7c = lerpInfo;
+  local_62 = markInfo->affectsGameplay;
+  local_60 = markInfo->vfxName;
+  local_88 = nativeColorLerp;
+  local_a8 = displacementMaterial;
+  local_90 = nativeColor;
+  local_74 = viewmodelClientIndex;
+  local_70 = atlasInfo;
   local_68 = 0xffffffff;
   if (((((bool)local_62 == false) && ((fx_marks->current).enabled == false)) ||
       ((fx_marks_all->current).enabled == false)) ||
-     (((param_3 == MARK_FRAGMENTS_AGAINST_MODELS && ((fx_marks_ents->current).enabled == false)) &&
-      ((fx_marks_smodels->current).enabled == false)))) {
+     (((markAgainst == MARK_FRAGMENTS_AGAINST_MODELS && ((fx_marks_ents->current).enabled == false))
+      && ((fx_marks_smodels->current).enabled == false)))) {
 LAB_14200d9c5:
     local_68 = 0xffffffff;
   }
   else {
-    local_b8[0] = param_2;
-    local_b0 = param_4;
+    local_b8[0] = localClientNum;
+    local_b0 = material;
     R_MarkFragments_Begin
-              (param_1,param_3,param_12,&(pFVar2->camera).viewOffset,param_4,param_5,param_18,
-               param_21,param_20);
-    if (param_21) {
+              (markInfo,markAgainst,axis,&(pFVar1->camera).viewOffset,material,displacementMaterial,
+               markGivenModelsOnly,markDynEnt,viewmodelClientIndex);
+    if (markDynEnt) {
       if (((fx_marks_dynents->current).enabled == false) ||
-         (param_3 != MARK_FRAGMENTS_AGAINST_MODELS)) goto LAB_14200d9c5;
-      R_MarkFragments_AddDynEnt(param_1,param_17);
+         (markAgainst != MARK_FRAGMENTS_AGAINST_MODELS)) goto LAB_14200d9c5;
+      R_MarkFragments_AddDynEnt(markInfo,markEntnum);
     }
     else if ((fx_marks_ents->current).enabled != false) {
-      if (MARK_FRAGMENTS_AGAINST_MODELS < param_3) {
+      if (MARK_FRAGMENTS_AGAINST_MODELS < markAgainst) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_marks.cpp",0x51d,
                            ASSERT_TYPE_ASSERT,
                            "( ( markAgainst == MARK_FRAGMENTS_AGAINST_MODELS || markAgainst == MARK_FRAGMENTS_AGAINST_BRUSHES ) )"
                            ,"( markAgainst ) = %i");
       }
-      fVar1 = param_16->v[3];
-      if (param_3 == MARK_FRAGMENTS_AGAINST_MODELS) {
-        if (param_19) {
-          FX_ImpactMark_Generate_AddViewmodel(param_2,param_1,param_11,fVar1,param_20);
+      radius = markSize->v[3];
+      if (markAgainst == MARK_FRAGMENTS_AGAINST_MODELS) {
+        if (markViewmodel) {
+          FX_ImpactMark_Generate_AddViewmodel
+                    (localClientNum,markInfo,origin,radius,viewmodelClientIndex);
         }
         else {
-          FX_ImpactMark_Generate_AddEntityModel(param_2,param_1,param_17,param_11,fVar1);
+          FX_ImpactMark_Generate_AddEntityModel(localClientNum,markInfo,markEntnum,origin,radius);
         }
       }
       else {
-        FX_ImpactMark_Generate_AddEntityBrush(param_2,param_1,param_17,param_11,fVar1);
+        FX_ImpactMark_Generate_AddEntityBrush(localClientNum,markInfo,markEntnum,origin,radius);
       }
     }
-    R_MarkFragments_Go(param_1,FX_ImpactMark_Generate_Callback,local_b8);
+    R_MarkFragments_Go(markInfo,FX_ImpactMark_Generate_Callback,local_b8);
   }
   return local_68;
 }
@@ -2326,7 +2338,7 @@ LAB_14200d9c5:
 
 // 142011300  LocalConvertQuatToInverseSkelMat  (xanim/xanim_public.h:1322)
 
-void __cdecl LocalConvertQuatToInverseSkelMat(DObjAnimMat *param_1,DObjSkelMat *param_2)
+void __cdecl LocalConvertQuatToInverseSkelMat(DObjAnimMat *mat,DObjSkelMat *skelMat)
 
 {
   float fVar1;
@@ -2338,49 +2350,49 @@ void __cdecl LocalConvertQuatToInverseSkelMat(DObjAnimMat *param_1,DObjSkelMat *
   float fVar7;
   float fVar8;
   
-  if ((((((uint)(param_1->quat).v[0] & 0x7f800000) != 0x7f800000) &&
-       (((uint)(param_1->quat).v[1] & 0x7f800000) != 0x7f800000)) &&
-      (((uint)(param_1->quat).v[2] & 0x7f800000) != 0x7f800000)) &&
-     (((uint)(param_1->quat).v[3] & 0x7f800000) != 0x7f800000)) {
-    if (((uint)param_1->transWeight & 0x7f800000) == 0x7f800000) {
+  if ((((((uint)(mat->quat).v[0] & 0x7f800000) != 0x7f800000) &&
+       (((uint)(mat->quat).v[1] & 0x7f800000) != 0x7f800000)) &&
+      (((uint)(mat->quat).v[2] & 0x7f800000) != 0x7f800000)) &&
+     (((uint)(mat->quat).v[3] & 0x7f800000) != 0x7f800000)) {
+    if (((uint)mat->transWeight & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public.h",0x52f,
                          ASSERT_TYPE_SANITY,"( !IS_NAN( mat->transWeight ) )","%s");
     }
-    fVar1 = (param_1->quat).v[2];
-    fVar2 = param_1->transWeight;
-    fVar5 = fVar2 * (param_1->quat).v[0];
-    fVar6 = fVar5 * (param_1->quat).v[0];
-    fVar3 = (param_1->quat).v[1];
+    fVar1 = (mat->quat).v[2];
+    fVar2 = mat->transWeight;
+    fVar5 = fVar2 * (mat->quat).v[0];
+    fVar6 = fVar5 * (mat->quat).v[0];
+    fVar3 = (mat->quat).v[1];
     fVar7 = fVar3 * fVar2;
-    fVar4 = (param_1->quat).v[3];
+    fVar4 = (mat->quat).v[3];
     fVar8 = fVar4 * fVar1 * fVar2;
     fVar2 = fVar1 * fVar1 * fVar2;
-    *(float *)&param_2->axis = 1.0 - (fVar2 + fVar3 * fVar7);
-    *(float *)((longlong)&param_2->axis + 4) = fVar5 * fVar3 - fVar8;
-    *(float *)((longlong)&param_2->axis + 8) = fVar4 * fVar7 + fVar5 * fVar1;
-    *(undefined4 *)((longlong)&param_2->axis + 0xc) = 0;
-    *(float *)((longlong)&param_2->axis + 0x10) = fVar8 + fVar5 * fVar3;
-    *(float *)((longlong)&param_2->axis + 0x14) = 1.0 - (fVar2 + fVar6);
-    *(float *)((longlong)&param_2->axis + 0x18) = fVar1 * fVar7 - fVar5 * fVar4;
-    *(undefined4 *)((longlong)&param_2->axis + 0x1c) = 0;
-    *(float *)((longlong)&param_2->axis + 0x20) = fVar5 * fVar1 - fVar4 * fVar7;
-    *(float *)((longlong)&param_2->axis + 0x24) = fVar1 * fVar7 + fVar5 * fVar4;
-    *(float *)((longlong)&param_2->axis + 0x28) = 1.0 - (fVar3 * fVar7 + fVar6);
-    *(undefined4 *)((longlong)&param_2->axis + 0x2c) = 0;
-    (param_2->origin).v[0] =
-         -((param_1->trans).v[0] * *(float *)&param_2->axis +
-           *(float *)((longlong)&param_2->axis + 0x10) * (param_1->trans).v[1] +
-          *(float *)((longlong)&param_2->axis + 0x20) * (param_1->trans).v[2]);
-    (param_2->origin).v[1] =
-         -(*(float *)((longlong)&param_2->axis + 0x14) * (param_1->trans).v[1] +
-           (param_1->trans).v[0] * *(float *)((longlong)&param_2->axis + 4) +
-          (param_1->trans).v[2] * *(float *)((longlong)&param_2->axis + 0x24));
-    (param_2->origin).v[2] =
-         -((param_1->trans).v[0] * *(float *)((longlong)&param_2->axis + 8) +
-           *(float *)((longlong)&param_2->axis + 0x18) * (param_1->trans).v[1] +
-          (param_1->trans).v[2] * *(float *)((longlong)&param_2->axis + 0x28));
-    (param_2->origin).v[3] = 1.0;
+    *(float *)&skelMat->axis = 1.0 - (fVar2 + fVar3 * fVar7);
+    *(float *)((longlong)&skelMat->axis + 4) = fVar5 * fVar3 - fVar8;
+    *(float *)((longlong)&skelMat->axis + 8) = fVar4 * fVar7 + fVar5 * fVar1;
+    *(undefined4 *)((longlong)&skelMat->axis + 0xc) = 0;
+    *(float *)((longlong)&skelMat->axis + 0x10) = fVar8 + fVar5 * fVar3;
+    *(float *)((longlong)&skelMat->axis + 0x14) = 1.0 - (fVar2 + fVar6);
+    *(float *)((longlong)&skelMat->axis + 0x18) = fVar1 * fVar7 - fVar5 * fVar4;
+    *(undefined4 *)((longlong)&skelMat->axis + 0x1c) = 0;
+    *(float *)((longlong)&skelMat->axis + 0x20) = fVar5 * fVar1 - fVar4 * fVar7;
+    *(float *)((longlong)&skelMat->axis + 0x24) = fVar1 * fVar7 + fVar5 * fVar4;
+    *(float *)((longlong)&skelMat->axis + 0x28) = 1.0 - (fVar3 * fVar7 + fVar6);
+    *(undefined4 *)((longlong)&skelMat->axis + 0x2c) = 0;
+    (skelMat->origin).v[0] =
+         -((mat->trans).v[0] * *(float *)&skelMat->axis +
+           *(float *)((longlong)&skelMat->axis + 0x10) * (mat->trans).v[1] +
+          *(float *)((longlong)&skelMat->axis + 0x20) * (mat->trans).v[2]);
+    (skelMat->origin).v[1] =
+         -(*(float *)((longlong)&skelMat->axis + 0x14) * (mat->trans).v[1] +
+           (mat->trans).v[0] * *(float *)((longlong)&skelMat->axis + 4) +
+          (mat->trans).v[2] * *(float *)((longlong)&skelMat->axis + 0x24));
+    (skelMat->origin).v[2] =
+         -((mat->trans).v[0] * *(float *)((longlong)&skelMat->axis + 8) +
+           *(float *)((longlong)&skelMat->axis + 0x18) * (mat->trans).v[1] +
+          (mat->trans).v[2] * *(float *)((longlong)&skelMat->axis + 0x28));
+    (skelMat->origin).v[3] = 1.0;
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -2404,11 +2416,11 @@ FX_OrientDecalProjectionAxis
   undefined8 uVar3;
   undefined8 uVar4;
   undefined8 uVar5;
-  tmat33_t<vec3_t> *ptVar6;
-  tmat33_t<vec3_t> *ptVar7;
-  vec3_t *pvVar8;
-  tmat33_t<vec3_t> *ptVar9;
-  float fVar10;
+  tmat33_t<vec3_t> *dst;
+  tmat33_t<vec3_t> *v0;
+  vec3_t *point;
+  tmat33_t<vec3_t> *v1;
+  float fVar6;
   
   uVar3 = *(undefined8 *)((longlong)&(param_1->_s_1).row0 + 8);
   uVar4 = *(undefined8 *)((longlong)&(param_1->_s_1).row1 + 4);
@@ -2424,15 +2436,15 @@ FX_OrientDecalProjectionAxis
     (__return_storage_ptr__->_s_1).row0.v[1] = -(__return_storage_ptr__->_s_1).row0.v[1];
     (__return_storage_ptr__->_s_1).row0.v[2] = -(__return_storage_ptr__->_s_1).row0.v[2];
   case FX_MARK_PROJECTION_AXIS_NEG_X:
-    fVar10 = param_3 * 57.295776;
+    fVar6 = param_3 * 57.295776;
     goto LAB_14200ffdb;
   case FX_MARK_PROJECTION_AXIS_POS_Y:
-    fVar10 = __return_storage_ptr__->m[1].v[0];
-    *(float *)__return_storage_ptr__ = fVar10;
+    fVar6 = __return_storage_ptr__->m[1].v[0];
+    *(float *)__return_storage_ptr__ = fVar6;
     fVar1 = (__return_storage_ptr__->_s_1).row1.v[1];
     (__return_storage_ptr__->_s_1).row0.v[1] = fVar1;
     fVar2 = (__return_storage_ptr__->_s_1).row1.v[2];
-    *(float *)__return_storage_ptr__ = -fVar10;
+    *(float *)__return_storage_ptr__ = -fVar6;
     (__return_storage_ptr__->_s_1).row0.v[2] = -fVar2;
     (__return_storage_ptr__->_s_1).row0.v[1] = -fVar1;
     break;
@@ -2442,12 +2454,12 @@ FX_OrientDecalProjectionAxis
     (__return_storage_ptr__->_s_1).row0.v[2] = (__return_storage_ptr__->_s_1).row1.v[2];
     break;
   case FX_MARK_PROJECTION_AXIS_POS_Z:
-    fVar10 = __return_storage_ptr__->m[2].v[0];
-    *(float *)__return_storage_ptr__ = fVar10;
+    fVar6 = __return_storage_ptr__->m[2].v[0];
+    *(float *)__return_storage_ptr__ = fVar6;
     fVar1 = (__return_storage_ptr__->_s_1).row2.v[1];
     (__return_storage_ptr__->_s_1).row0.v[1] = fVar1;
     fVar2 = (__return_storage_ptr__->_s_1).row2.v[2];
-    *(float *)__return_storage_ptr__ = -fVar10;
+    *(float *)__return_storage_ptr__ = -fVar6;
     (__return_storage_ptr__->_s_1).row0.v[2] = -fVar2;
     (__return_storage_ptr__->_s_1).row0.v[1] = -fVar1;
     goto LAB_14200ffcb;
@@ -2456,12 +2468,12 @@ FX_OrientDecalProjectionAxis
     (__return_storage_ptr__->_s_1).row0.v[1] = (__return_storage_ptr__->_s_1).row2.v[1];
     (__return_storage_ptr__->_s_1).row0.v[2] = (__return_storage_ptr__->_s_1).row2.v[2];
 LAB_14200ffcb:
-    fVar10 = param_3 * 57.295776 - 90.0;
+    fVar6 = param_3 * 57.295776 - 90.0;
 LAB_14200ffdb:
-    ptVar6 = (tmat33_t<vec3_t> *)(__return_storage_ptr__->m + 2);
-    pvVar8 = __return_storage_ptr__->m + 1;
-    ptVar7 = __return_storage_ptr__;
-    ptVar9 = ptVar6;
+    dst = (tmat33_t<vec3_t> *)(__return_storage_ptr__->m + 2);
+    point = __return_storage_ptr__->m + 1;
+    v0 = __return_storage_ptr__;
+    v1 = dst;
     goto LAB_14200ffe5;
   default:
                     /* WARNING: Subroutine does not return */
@@ -2469,14 +2481,14 @@ LAB_14200ffdb:
                        ASSERT_TYPE_ASSERT,"",
                        "Unsupported projection axis in FX_OrientDecalProjectionAxis().");
   }
-  ptVar6 = (tmat33_t<vec3_t> *)(__return_storage_ptr__->m + 1);
-  fVar10 = param_3 * 57.295776;
-  pvVar8 = __return_storage_ptr__->m + 2;
-  ptVar7 = ptVar6;
-  ptVar9 = __return_storage_ptr__;
+  dst = (tmat33_t<vec3_t> *)(__return_storage_ptr__->m + 1);
+  fVar6 = param_3 * 57.295776;
+  point = __return_storage_ptr__->m + 2;
+  v0 = dst;
+  v1 = __return_storage_ptr__;
 LAB_14200ffe5:
-  RotatePointAroundVector(ptVar6->m,__return_storage_ptr__->m,pvVar8,fVar10);
-  Vec3Cross(ptVar7->m,ptVar9->m,pvVar8);
+  RotatePointAroundVector(dst->m,__return_storage_ptr__->m,point,fVar6);
+  Vec3Cross(v0->m,v1->m,point);
   return __return_storage_ptr__;
 }
 
@@ -2545,12 +2557,14 @@ vec4_t * __cdecl FX_DeriveMarkSize(vec4_t *__return_storage_ptr__,vec4_t *param_
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
 uint __cdecl
-FX_ImpactMark(LocalClientNum_t param_1,Material *param_2,ushort param_3,ushort param_4,
-             ushort param_5,ushort param_6,ushort param_7,vec3_t *param_8,vec4_t *param_9,
-             float param_10,uchar *param_11,uchar *param_12,vec4_t *param_13,uint param_14,
-             bool param_15,bool param_16,int param_17,uchar param_18,FxMarkProjectionAxis param_19,
-             FX_ImpactMark_AtlasInfo *param_20,float4 *param_21,float4 *param_22,bool param_23,
-             bool param_24,bool param_25,bool param_26,bool param_27,char *param_28)
+FX_ImpactMark(LocalClientNum_t localClientNum,Material *material,ushort fadeInfo,ushort waitInfo,
+             ushort lerpInfo,ushort fadeOutInfo,ushort stoppableFadeOutInfo,vec3_t *origin,
+             vec4_t *quat,float orientation,uchar *nativeColor,uchar *nativeColorLerp,
+             vec4_t *markSizeOrig,uint markEntnum,bool markGivenModelsOnly,bool markViewmodel,
+             int viewmodelClientIndex,uchar markBoneIndex,FxMarkProjectionAxis projectionAxis,
+             FX_ImpactMark_AtlasInfo *atlasInfo,float4 *boltOffsetPos,float4 *boltOffsetQuat,
+             bool decalSpray,bool bypassStackingLimiter,bool markDynEnt,bool affectsGameplay,
+             bool killOnKillcamTransition,char *vfxName)
 
 {
   undefined1 auVar1 [16];
@@ -2560,14 +2574,14 @@ FX_ImpactMark(LocalClientNum_t param_1,Material *param_2,ushort param_3,ushort p
   bool bVar5;
   uint uVar6;
   tmat33_t<vec3_t> *ptVar7;
-  FxMarkSystemWorldCellCache *pFVar8;
+  FxMarkSystemWorldCellCache *transientDrawContext;
+  undefined1 auVar8 [16];
   undefined1 auVar9 [16];
-  undefined1 auVar10 [16];
-  float fVar11;
-  undefined1 auVar12 [16];
+  float fVar10;
+  undefined1 auVar11 [16];
+  undefined1 auVar12 [64];
   undefined1 auVar13 [64];
   undefined1 auVar14 [64];
-  undefined1 auVar15 [64];
   undefined1 auStackY_4a58 [32];
   MarkInfo local_4968;
   tmat33_t<vec3_t> local_41a8;
@@ -2582,55 +2596,55 @@ FX_ImpactMark(LocalClientNum_t param_1,Material *param_2,ushort param_3,ushort p
   local_b8 = __security_cookie ^ (ulonglong)auStackY_4a58;
   local_4138.nodeCount = 0;
   local_4138.planeCount = 0;
-  FX_GetMarksSystem(param_1);
-  if (((param_26) || ((fx_marks->current).enabled != false)) &&
+  FX_GetMarksSystem(localClientNum);
+  if (((affectsGameplay) || ((fx_marks->current).enabled != false)) &&
      ((fx_marks_all->current).enabled != false)) {
-    auVar14 = ZEXT464((uint)param_13->v[2]);
-    fVar11 = param_13->v[0];
-    auVar10._0_12_ = ZEXT812(0);
-    auVar10._12_4_ = 0;
-    auVar9 = ZEXT416((uint)param_13->v[1]);
-    auVar12 = ZEXT416((uint)fVar11);
-    if (param_13->v[2] == 0.0) {
-      auVar1 = vmaxss_avx(auVar12,auVar9);
-      auVar14 = ZEXT1664(auVar1);
+    auVar13 = ZEXT464((uint)markSizeOrig->v[2]);
+    fVar10 = markSizeOrig->v[0];
+    auVar9._0_12_ = ZEXT812(0);
+    auVar9._12_4_ = 0;
+    auVar8 = ZEXT416((uint)markSizeOrig->v[1]);
+    auVar11 = ZEXT416((uint)fVar10);
+    if (markSizeOrig->v[2] == 0.0) {
+      auVar1 = vmaxss_avx(auVar11,auVar8);
+      auVar13 = ZEXT1664(auVar1);
     }
-    auVar10 = vcmpss_avx(auVar9,auVar10,0);
-    auVar9 = vblendvps_avx(auVar9,auVar12,auVar10);
-    auVar15 = ZEXT1664(auVar9);
-    auVar10 = vmaxss_avx(auVar9,auVar12);
-    auVar10 = vmaxss_avx(auVar10,auVar14._0_16_);
-    auVar13 = ZEXT1664(auVar10);
-    local_4180.v[3] = (float)auVar10._0_4_;
-    local_4180.v[0] = (float)auVar14._0_4_;
-    local_4180.v[2] = (float)auVar9._0_4_;
+    auVar9 = vcmpss_avx(auVar8,auVar9,0);
+    auVar8 = vblendvps_avx(auVar8,auVar11,auVar9);
+    auVar14 = ZEXT1664(auVar8);
+    auVar9 = vmaxss_avx(auVar8,auVar11);
+    auVar9 = vmaxss_avx(auVar9,auVar13._0_16_);
+    auVar12 = ZEXT1664(auVar9);
+    local_4180.v[3] = (float)auVar9._0_4_;
+    local_4180.v[0] = (float)auVar13._0_4_;
+    local_4180.v[2] = (float)auVar8._0_4_;
     if (0.1 <= local_4180.v[3]) {
-      local_4180.v[1] = fVar11;
+      local_4180.v[1] = fVar10;
       if (local_4180.v[3] <= 0.0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_marks.cpp",0x595,
                            ASSERT_TYPE_ASSERT,"( ( radius > 0 ) )","( radius ) = %g");
       }
-      if (param_21 == (float4 *)0x0) {
+      if (boltOffsetPos == (float4 *)0x0) {
         local_4968.boltOffsetValid = false;
       }
       else {
-        if (param_22 == (float4 *)0x0) {
+        if (boltOffsetQuat == (float4 *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_marks.cpp",0x599
                              ,ASSERT_TYPE_SANITY,"( boltOffsetQuat != nullptr )","%s");
         }
-        auVar9 = *(undefined1 (*) [16])(param_21->v).m128_f32;
-        local_4968.boltOffsetQuat._0_8_ = (param_22->v).m128_u64[0];
-        local_4968.boltOffsetQuat._8_8_ = (param_22->v).m128_u64[1];
-        local_4968.boltOffsetPos.v[0] = (float)auVar9._0_4_;
-        local_4968.boltOffsetPos.v[1] = (float)vextractps_avx(auVar9,1);
-        local_4968.boltOffsetPos.v[2] = (float)vextractps_avx(auVar9,2);
+        auVar8 = *(undefined1 (*) [16])(boltOffsetPos->v).m128_f32;
+        local_4968.boltOffsetQuat._0_8_ = (boltOffsetQuat->v).m128_u64[0];
+        local_4968.boltOffsetQuat._8_8_ = (boltOffsetQuat->v).m128_u64[1];
+        local_4968.boltOffsetPos.v[0] = (float)auVar8._0_4_;
+        local_4968.boltOffsetPos.v[1] = (float)vextractps_avx(auVar8,1);
+        local_4968.boltOffsetPos.v[2] = (float)vextractps_avx(auVar8,2);
         local_4968.boltOffsetValid = true;
-        param_9 = &local_4968.boltOffsetQuat;
+        quat = &local_4968.boltOffsetQuat;
       }
-      UnitQuatToAxis(param_9,&local_41a8);
-      ptVar7 = FX_OrientDecalProjectionAxis(&local_4160,&local_41a8,param_19,param_10);
+      UnitQuatToAxis(quat,&local_41a8);
+      ptVar7 = FX_OrientDecalProjectionAxis(&local_4160,&local_41a8,projectionAxis,orientation);
       uVar2 = *(undefined8 *)ptVar7;
       uVar3 = *(undefined8 *)((longlong)&(ptVar7->_s_1).row0 + 8);
       uVar4 = *(undefined8 *)((longlong)&(ptVar7->_s_1).row1 + 4);
@@ -2672,39 +2686,40 @@ FX_ImpactMark(LocalClientNum_t param_1,Material *param_2,ushort param_3,ushort p
         local_4170.v[0] = 0.4;
         local_4170.v[1] = 7.0;
         local_4170.v[2] = 1.25;
-        R_DecalVolumesMarks_DebugAdd(param_8,&local_4170,&local_4160,&colorYellow);
+        R_DecalVolumesMarks_DebugAdd(origin,&local_4170,&local_4160,&colorYellow);
       }
-      local_4138.sphere.origin.v[0] = param_8->v[0];
-      local_4138.sphere.origin.v[1] = param_8->v[1];
-      local_4138.sphere.origin.v[2] = param_8->v[2];
-      local_4138.sphere.radius = auVar13._0_4_;
+      local_4138.sphere.origin.v[0] = origin->v[0];
+      local_4138.sphere.origin.v[1] = origin->v[1];
+      local_4138.sphere.origin.v[2] = origin->v[2];
+      local_4138.sphere.radius = auVar12._0_4_;
       local_4138.sphere.radiusSq = local_4138.sphere.radius * local_4138.sphere.radius;
-      pFVar8 = FX_GetMarkWorldCellCache();
-      R_SetupSphereStaticGeo(&local_4138,&pFVar8->transientDrawContext);
+      transientDrawContext = FX_GetMarkWorldCellCache();
+      R_SetupSphereStaticGeo(&local_4138,&transientDrawContext->transientDrawContext);
       local_4968.collInfo = &local_4138;
       uVar6 = 0xffffffff;
-      local_4968.affectsGameplay = param_26;
+      local_4968.affectsGameplay = affectsGameplay;
       local_4968.staticModelOrWorldBrushAdded = false;
-      local_4968.markBoneIndex = param_18;
-      if (param_18 == 0xfe) {
+      local_4968.markBoneIndex = markBoneIndex;
+      if (markBoneIndex == 0xfe) {
         local_4968.markBoneIndex = '\0';
       }
-      local_4968.bypassStackingLimiter = param_24;
-      local_4968.decalSpray = param_23;
-      local_4968.killOnKillcamTransition = param_27;
-      local_4968.vfxName = param_28;
-      local_4968.markSize.v[0] = (float)auVar14._0_4_;
-      local_4968.markSize.v[2] = (float)auVar15._0_4_;
-      local_4968.markSize.v[3] = (float)auVar13._0_4_;
-      local_4968.markSize.v[1] = fVar11;
-      local_4968.localClientNum = param_1;
+      local_4968.bypassStackingLimiter = bypassStackingLimiter;
+      local_4968.decalSpray = decalSpray;
+      local_4968.killOnKillcamTransition = killOnKillcamTransition;
+      local_4968.vfxName = vfxName;
+      local_4968.markSize.v[0] = (float)auVar13._0_4_;
+      local_4968.markSize.v[2] = (float)auVar14._0_4_;
+      local_4968.markSize.v[3] = (float)auVar12._0_4_;
+      local_4968.markSize.v[1] = fVar10;
+      local_4968.localClientNum = localClientNum;
       Profile_Begin(0xde);
-      if (!param_15) {
+      if (!markGivenModelsOnly) {
         uVar6 = FX_ImpactMark_Generate
-                          (&local_4968,param_1,MARK_FRAGMENTS_AGAINST_BRUSHES,param_2,param_2,
-                           param_3,param_4,param_5,param_6,param_7,param_8,&local_41a8,param_10,
-                           param_11,param_12,&local_4180,param_14,false,param_16,param_17,param_25,
-                           param_20);
+                          (&local_4968,localClientNum,MARK_FRAGMENTS_AGAINST_BRUSHES,material,
+                           material,fadeInfo,waitInfo,lerpInfo,fadeOutInfo,stoppableFadeOutInfo,
+                           origin,&local_41a8,orientation,nativeColor,nativeColorLerp,&local_4180,
+                           markEntnum,false,markViewmodel,viewmodelClientIndex,markDynEnt,atlasInfo)
+        ;
       }
       Profile_EndInternal((double *)0x0);
       if ((((fx_marks_smodels->current).enabled == false) &&
@@ -2714,10 +2729,11 @@ FX_ImpactMark(LocalClientNum_t param_1,Material *param_2,ushort param_3,ushort p
       }
       Profile_Begin(0xdf);
       uVar6 = FX_ImpactMark_Generate
-                        (&local_4968,param_1,MARK_FRAGMENTS_AGAINST_MODELS,param_2,(Material *)0x0,
-                         param_3,param_4,param_5,param_6,param_7,param_8,&local_41a8,param_10,
-                         param_11,param_12,&local_4180,param_14,param_15,param_16,param_17,param_25,
-                         param_20);
+                        (&local_4968,localClientNum,MARK_FRAGMENTS_AGAINST_MODELS,material,
+                         (Material *)0x0,fadeInfo,waitInfo,lerpInfo,fadeOutInfo,stoppableFadeOutInfo
+                         ,origin,&local_41a8,orientation,nativeColor,nativeColorLerp,&local_4180,
+                         markEntnum,markGivenModelsOnly,markViewmodel,viewmodelClientIndex,
+                         markDynEnt,atlasInfo);
       Profile_EndInternal((double *)0x0);
       return uVar6;
     }
@@ -2738,17 +2754,17 @@ FX_ImpactMark(LocalClientNum_t param_1,Material *param_2,ushort param_3,ushort p
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl FX_StopImpactMark(LocalClientNum_t param_1,uint param_2)
+void __cdecl FX_StopImpactMark(LocalClientNum_t localClientNum,uint handle)
 
 {
   int *piVar1;
   int iVar2;
-  FxMarksSystem *pFVar3;
-  FxMark *pFVar4;
+  FxMarksSystem *marksSystem;
+  FxMark *mark;
   
-  pFVar3 = FX_GetMarksSystem(param_1);
+  marksSystem = FX_GetMarksSystem(localClientNum);
   Sys_EnterCriticalSection(CRITSECT_ALLOC_MARK);
-  piVar1 = g_markThread + (int)param_1;
+  piVar1 = g_markThread + (int)localClientNum;
   LOCK();
   iVar2 = *piVar1;
   *piVar1 = *piVar1 + 1;
@@ -2759,13 +2775,13 @@ void __cdecl FX_StopImpactMark(LocalClientNum_t param_1,uint param_2)
                        ASSERT_TYPE_ASSERT,
                        "(Sys_InterlockedIncrement( &g_markThread[localClientNum] ) == 1)","%s");
   }
-  pFVar4 = FX_MarkFromHandle(pFVar3,(ushort)param_2);
-  if (pFVar4->markGeneration == (ushort)(param_2 >> 0x10)) {
-    if (pFVar4->stoppableFadeOutInfo == 0) {
-      FX_FreeMark(pFVar3,pFVar4,-6);
+  mark = FX_MarkFromHandle(marksSystem,(ushort)handle);
+  if (mark->markGeneration == (ushort)(handle >> 0x10)) {
+    if (mark->stoppableFadeOutInfo == 0) {
+      FX_FreeMark(marksSystem,mark,-6);
     }
     else {
-      pFVar4->timeStopped = pFVar3->time;
+      mark->timeStopped = marksSystem->time;
     }
   }
   else {
@@ -2795,20 +2811,20 @@ void __cdecl FX_StopImpactMark(LocalClientNum_t param_1,uint param_2)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl FX_BeginMarks(LocalClientNum_t param_1,int param_2)
+void __cdecl FX_BeginMarks(LocalClientNum_t localClientNum,int serverTime)
 
 {
-  FxMarksSystem *pFVar1;
-  int iVar2;
+  FxMarksSystem *marksSystem;
+  int cutoffTime;
   
-  iVar2 = param_2 + 1;
-  pFVar1 = FX_GetMarksSystem(param_1);
-  if (iVar2 < pFVar1->time) {
-    FX_FreeRewoundMarks(pFVar1,iVar2);
-    pFVar1->time = iVar2;
+  cutoffTime = serverTime + 1;
+  marksSystem = FX_GetMarksSystem(localClientNum);
+  if (cutoffTime < marksSystem->time) {
+    FX_FreeRewoundMarks(marksSystem,cutoffTime);
+    marksSystem->time = cutoffTime;
     return;
   }
-  pFVar1->time = iVar2;
+  marksSystem->time = cutoffTime;
   return;
 }
 
@@ -2824,7 +2840,7 @@ void __cdecl FX_BeginMarks(LocalClientNum_t param_1,int param_2)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-void __cdecl FX_MarksCacheWorldCells(GfxWorldDraw *param_1)
+void __cdecl FX_MarksCacheWorldCells(GfxWorldDraw *worldDraw)
 
 {
   if (s_markWorldCellCache == (FxMarkSystemWorldCellCache *)0x0) {
@@ -2833,7 +2849,7 @@ void __cdecl FX_MarksCacheWorldCells(GfxWorldDraw *param_1)
                        ASSERT_TYPE_ASSERT,"(s_markWorldCellCache)","%s");
   }
   R_GenerateWorldTransientCache
-            (param_1,&s_markWorldCellCache->transientDrawContext,
+            (worldDraw,&s_markWorldCellCache->transientDrawContext,
              &s_markWorldCellCache->transientDrawCache);
   return;
 }
@@ -2848,13 +2864,13 @@ void __cdecl FX_MarksCacheWorldCells(GfxWorldDraw *param_1)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl FX_MarkEntDetachAll(LocalClientNum_t param_1,int param_2)
+void __cdecl FX_MarkEntDetachAll(LocalClientNum_t localClientNum,int entnum)
 
 {
   ushort uVar1;
-  FxMarksSystem *pFVar2;
+  FxMarksSystem *marksSystem;
   
-  if (0x7ff < (uint)param_2) {
+  if (0x7ff < (uint)entnum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_marks.cpp",0x63b,
                        ASSERT_TYPE_ASSERT,
@@ -2863,20 +2879,20 @@ void __cdecl FX_MarkEntDetachAll(LocalClientNum_t param_1,int param_2)
                        "entnum doesn\'t index ARRAY_COUNT( FxMarksSystem::entFirstMarkHandles )\n\t%i not in [0, %i)"
                       );
   }
-  pFVar2 = FX_GetMarksSystem(param_1);
-  uVar1 = pFVar2->entFirstMarkHandles[param_2];
+  marksSystem = FX_GetMarksSystem(localClientNum);
+  uVar1 = marksSystem->entFirstMarkHandles[entnum];
   while( true ) {
     if (uVar1 == 0xffff) {
       return;
     }
     if (0x1ff < uVar1) break;
-    if (pFVar2 == (FxMarksSystem *)0x0) {
+    if (marksSystem == (FxMarksSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_marks.h",0xb7,
                          ASSERT_TYPE_ASSERT,"(marksSystem)","%s");
     }
-    FX_FreeMark(pFVar2,pFVar2->marks + uVar1,-7);
-    uVar1 = pFVar2->entFirstMarkHandles[param_2];
+    FX_FreeMark(marksSystem,marksSystem->marks + uVar1,-7);
+    uVar1 = marksSystem->entFirstMarkHandles[entnum];
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_marks.h",0xb6,
@@ -2895,64 +2911,64 @@ void __cdecl FX_MarkEntDetachAll(LocalClientNum_t param_1,int param_2)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl FX_ClearEntImpactMarks(LocalClientNum_t param_1)
+void __cdecl FX_ClearEntImpactMarks(LocalClientNum_t localClientNum)
 
 {
-  FxMarksSystem *pFVar1;
-  ushort uVar2;
-  ulonglong uVar3;
+  FxMarksSystem *marksSystem;
+  ushort uVar1;
+  ulonglong uVar2;
+  uint uVar3;
   uint uVar4;
   uint uVar5;
-  uint uVar6;
   uint local_res10;
   
-  uVar3 = 0;
+  uVar2 = 0;
   local_res10 = 0;
-  uVar6 = g_cgameData.entFxMarkClearRequests.array[0];
+  uVar5 = g_cgameData.entFxMarkClearRequests.array[0];
   while( true ) {
-    while (uVar6 == 0) {
-      local_res10 = (int)uVar3 + 1;
-      uVar3 = (ulonglong)local_res10;
+    while (uVar5 == 0) {
+      local_res10 = (int)uVar2 + 1;
+      uVar2 = (ulonglong)local_res10;
       if (0x3f < local_res10) {
         return;
       }
-      uVar6 = g_cgameData.entFxMarkClearRequests.array[uVar3];
+      uVar5 = g_cgameData.entFxMarkClearRequests.array[uVar2];
     }
-    uVar4 = LZCOUNT(uVar6);
-    uVar5 = (int)uVar3 * 0x20 + uVar4;
-    if (0x1f < uVar4) {
+    uVar3 = LZCOUNT(uVar5);
+    uVar4 = (int)uVar2 * 0x20 + uVar3;
+    if (0x1f < uVar3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_bitops.h",0x68,
                          ASSERT_TYPE_ASSERT,"(unsigned)( count ) < (unsigned)( 32 )",
                          "count doesn\'t index 32\n\t%i not in [0, %i)");
     }
-    uVar4 = 0x80000000 >> ((byte)uVar4 & 0x1f);
-    if ((uVar4 & uVar6) == 0) {
+    uVar3 = 0x80000000 >> ((byte)uVar3 & 0x1f);
+    if ((uVar3 & uVar5) == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarrayiterator.h",0x4c,
                          ASSERT_TYPE_ASSERT,"(iter->bits & bit)","%s");
     }
-    uVar6 = uVar6 & ~uVar4;
-    if (0x7ff < uVar5) break;
-    pFVar1 = FX_GetMarksSystem(param_1);
-    uVar2 = pFVar1->entFirstMarkHandles[(int)uVar5];
-    if (uVar2 != 0xffff) {
+    uVar5 = uVar5 & ~uVar3;
+    if (0x7ff < uVar4) break;
+    marksSystem = FX_GetMarksSystem(localClientNum);
+    uVar1 = marksSystem->entFirstMarkHandles[(int)uVar4];
+    if (uVar1 != 0xffff) {
       do {
-        if (0x1ff < uVar2) {
+        if (0x1ff < uVar1) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_marks.h",0xb6,
                              ASSERT_TYPE_ASSERT,"(unsigned)( handle ) < (unsigned)( 512 )",
                              "handle doesn\'t index FX_MARKS_LIMIT\n\t%i not in [0, %i)");
         }
-        if (pFVar1 == (FxMarksSystem *)0x0) {
+        if (marksSystem == (FxMarksSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_marks.h",0xb7,
                              ASSERT_TYPE_ASSERT,"(marksSystem)","%s");
         }
-        FX_FreeMark(pFVar1,pFVar1->marks + uVar2,-7);
-        uVar2 = pFVar1->entFirstMarkHandles[(int)uVar5];
-      } while (uVar2 != 0xffff);
-      uVar3 = (ulonglong)local_res10;
+        FX_FreeMark(marksSystem,marksSystem->marks + uVar1,-7);
+        uVar1 = marksSystem->entFirstMarkHandles[(int)uVar4];
+      } while (uVar1 != 0xffff);
+      uVar2 = (ulonglong)local_res10;
     }
   }
                     /* WARNING: Subroutine does not return */
@@ -2974,15 +2990,15 @@ void __cdecl FX_ClearEntImpactMarks(LocalClientNum_t param_1)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl FX_MarkGlassDetachAll(LocalClientNum_t param_1,int param_2)
+void __cdecl FX_MarkGlassDetachAll(LocalClientNum_t localClientNum,int glassPieceIndex)
 
 {
   ushort uVar1;
-  FxMarksSystem *pFVar2;
-  FxMark *pFVar3;
+  FxMarksSystem *marksSystem;
+  FxMark *mark;
   
-  pFVar2 = FX_GetMarksSystem(param_1);
-  uVar1 = pFVar2->firstGlassMarkHandle;
+  marksSystem = FX_GetMarksSystem(localClientNum);
+  uVar1 = marksSystem->firstGlassMarkHandle;
   while( true ) {
     if (uVar1 == 0xffff) {
       return;
@@ -2993,16 +3009,16 @@ void __cdecl FX_MarkGlassDetachAll(LocalClientNum_t param_1,int param_2)
                          ASSERT_TYPE_ASSERT,"(unsigned)( handle ) < (unsigned)( 512 )",
                          "handle doesn\'t index FX_MARKS_LIMIT\n\t%i not in [0, %i)");
     }
-    pFVar3 = pFVar2->marks + uVar1;
-    uVar1 = pFVar3->nextMark;
-    if (&pFVar3->context == (GfxMarkContext *)0x0) {
+    mark = marksSystem->marks + uVar1;
+    uVar1 = mark->nextMark;
+    if (&mark->context == (GfxMarkContext *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\renderer\\tr_types.h",0x86d,
                          ASSERT_TYPE_ASSERT,"(context)","%s");
     }
-    if ((pFVar3->context).modelType != '\x06') break;
-    if ((uint)*(ushort *)&(pFVar3->context).typeSpecificIndex == param_2) {
-      FX_FreeMark(pFVar2,pFVar3,-0x12);
+    if ((mark->context).modelType != '\x06') break;
+    if ((uint)*(ushort *)&(mark->context).typeSpecificIndex == glassPieceIndex) {
+      FX_FreeMark(marksSystem,mark,-0x12);
     }
   }
                     /* WARNING: Subroutine does not return */
@@ -3021,15 +3037,15 @@ void __cdecl FX_MarkGlassDetachAll(LocalClientNum_t param_1,int param_2)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl FX_MarkEntDetachAllOfType(LocalClientNum_t param_1,int param_2,int param_3)
+void __cdecl FX_MarkEntDetachAllOfType(LocalClientNum_t localClientNum,int entnum,int markType)
 
 {
   ushort uVar1;
-  FxMarksSystem *pFVar2;
-  FxMark *pFVar3;
+  FxMarksSystem *marksSystem;
+  FxMark *mark;
   
-  pFVar2 = FX_GetMarksSystem(param_1);
-  uVar1 = pFVar2->entFirstMarkHandles[param_2];
+  marksSystem = FX_GetMarksSystem(localClientNum);
+  uVar1 = marksSystem->entFirstMarkHandles[entnum];
   while( true ) {
     if (uVar1 == 0xffff) {
       return;
@@ -3040,16 +3056,16 @@ void __cdecl FX_MarkEntDetachAllOfType(LocalClientNum_t param_1,int param_2,int 
                          ASSERT_TYPE_ASSERT,"(unsigned)( handle ) < (unsigned)( 512 )",
                          "handle doesn\'t index FX_MARKS_LIMIT\n\t%i not in [0, %i)");
     }
-    if (pFVar2 == (FxMarksSystem *)0x0) {
+    if (marksSystem == (FxMarksSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_marks.h",0xb7,
                          ASSERT_TYPE_ASSERT,"(marksSystem)","%s");
     }
-    pFVar3 = pFVar2->marks + uVar1;
-    uVar1 = pFVar3->nextMark;
-    if (&pFVar3->context == (GfxMarkContext *)0x0) break;
-    if ((uint)(pFVar3->context).modelType == param_3) {
-      FX_FreeMark(pFVar2,pFVar3,-8);
+    mark = marksSystem->marks + uVar1;
+    uVar1 = mark->nextMark;
+    if (&mark->context == (GfxMarkContext *)0x0) break;
+    if ((uint)(mark->context).modelType == markType) {
+      FX_FreeMark(marksSystem,mark,-8);
     }
   }
                     /* WARNING: Subroutine does not return */
@@ -3076,39 +3092,39 @@ void __cdecl FX_MarkEntDetachAllOfType(LocalClientNum_t param_1,int param_2,int 
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __cdecl
-FX_MarkEntUpdateBegin(FxMarkDObjUpdateContext *param_1,DObj *param_2,bool param_3,ushort param_4)
+FX_MarkEntUpdateBegin(FxMarkDObjUpdateContext *context,DObj *obj,bool isBrush,ushort brushIndex)
 
 {
   int iVar1;
   XModel *pXVar2;
   char *pcVar3;
   ulonglong uVar4;
-  int iVar5;
-  ulonglong uVar6;
+  int modelIndex;
+  ulonglong uVar5;
   
-  if (param_2 == (DObj *)0x0) {
-    param_1->isBrush = param_3;
-    param_1->modelCount = 0;
-    param_1->brushIndex = param_4;
+  if (obj == (DObj *)0x0) {
+    context->isBrush = isBrush;
+    context->modelCount = 0;
+    context->brushIndex = brushIndex;
   }
   else {
-    iVar1 = DObjGetNumModels(param_2);
+    iVar1 = DObjGetNumModels(obj);
     uVar4 = 0;
-    param_1->modelCount = iVar1;
-    uVar6 = uVar4;
+    context->modelCount = iVar1;
+    uVar5 = uVar4;
     if (iVar1 != 0) {
       do {
-        iVar5 = (int)uVar6;
-        pXVar2 = DObjGetModel(param_2,iVar5);
-        param_1->models[uVar4] = pXVar2;
-        pcVar3 = DObjGetModelParentBoneName(param_2,iVar5);
-        param_1->modelParentBones[uVar4] = pcVar3;
+        modelIndex = (int)uVar5;
+        pXVar2 = DObjGetModel(obj,modelIndex);
+        context->models[uVar4] = pXVar2;
+        pcVar3 = DObjGetModelParentBoneName(obj,modelIndex);
+        context->modelParentBones[uVar4] = pcVar3;
         uVar4 = uVar4 + 1;
-        uVar6 = (ulonglong)(iVar5 + 1);
+        uVar5 = (ulonglong)(modelIndex + 1);
       } while (uVar4 != (longlong)iVar1);
     }
-    param_1->brushIndex = param_4;
-    param_1->isBrush = param_3;
+    context->brushIndex = brushIndex;
+    context->isBrush = isBrush;
   }
   return;
 }
@@ -3134,64 +3150,64 @@ FX_MarkEntUpdateBegin(FxMarkDObjUpdateContext *param_1,DObj *param_2,bool param_
 
 void __cdecl
 FX_TransferMarksToNewModels
-          (FxMarksSystem *param_1,int param_2,FxMarkDObjUpdateContext *param_3,int *param_4)
+          (FxMarksSystem *marksSystem,int entnum,FxMarkDObjUpdateContext *context,int *oldToNewMap)
 
 {
-  GfxMarkContext *pGVar1;
-  ushort uVar2;
-  FxMark *pFVar3;
-  uint uVar4;
+  GfxMarkContext *context_00;
+  ushort uVar1;
+  FxMark *mark;
+  uint uVar2;
   
-  uVar2 = param_1->entFirstMarkHandles[param_2];
+  uVar1 = marksSystem->entFirstMarkHandles[entnum];
   while( true ) {
-    if (uVar2 == 0xffff) {
+    if (uVar1 == 0xffff) {
       return;
     }
-    if (0x1ff < uVar2) {
+    if (0x1ff < uVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_marks.h",0xb6,
                          ASSERT_TYPE_ASSERT,"(unsigned)( handle ) < (unsigned)( 512 )",
                          "handle doesn\'t index FX_MARKS_LIMIT\n\t%i not in [0, %i)");
     }
-    if (param_1 == (FxMarksSystem *)0x0) {
+    if (marksSystem == (FxMarksSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_marks.h",0xb7,
                          ASSERT_TYPE_ASSERT,"(marksSystem)","%s");
     }
-    pFVar3 = param_1->marks + uVar2;
-    uVar2 = pFVar3->nextMark;
-    pGVar1 = &pFVar3->context;
-    if (pGVar1 == (GfxMarkContext *)0x0) break;
-    if (pGVar1->modelType == '\x04') {
-      if (pGVar1 == (GfxMarkContext *)0x0) {
+    mark = marksSystem->marks + uVar1;
+    uVar1 = mark->nextMark;
+    context_00 = &mark->context;
+    if (context_00 == (GfxMarkContext *)0x0) break;
+    if (context_00->modelType == '\x04') {
+      if (context_00 == (GfxMarkContext *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\renderer\\tr_types.h",0x7d3,
                            ASSERT_TYPE_ASSERT,"(context)","%s");
       }
-      if (pGVar1->modelType != '\x04') {
+      if (context_00->modelType != '\x04') {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\renderer\\tr_types.h",0x7d4,
                            ASSERT_TYPE_ASSERT,
                            "(FX_GetMarkContext_ModelType( context ) == MARK_MODEL_TYPE_ENT_MODEL)",
                            "%s");
       }
-      uVar4 = (pFVar3->context).field1_0x1.surfIndex & 0x1f;
-      if ((int)uVar4 < param_3->modelCount) {
-        if (param_4[uVar4] == -1) {
-          if (pFVar3->timeDrawn == -1) {
+      uVar2 = (mark->context).field1_0x1.surfIndex & 0x1f;
+      if ((int)uVar2 < context->modelCount) {
+        if (oldToNewMap[uVar2] == -1) {
+          if (mark->timeDrawn == -1) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_marks.cpp",
                                0x6bc,ASSERT_TYPE_ASSERT,"(mark->timeDrawn != FX_MARK_FREE)","%s");
           }
-          FX_FreeMark(param_1,pFVar3,-0x13);
-          if (pFVar3->timeDrawn != -1) {
+          FX_FreeMark(marksSystem,mark,-0x13);
+          if (mark->timeDrawn != -1) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_marks.cpp",
                                0x6be,ASSERT_TYPE_ASSERT,"(mark->timeDrawn == FX_MARK_FREE)","%s");
           }
         }
         else {
-          FX_SetMarkContext_DObjModelIndex(pGVar1,param_4[uVar4]);
+          FX_SetMarkContext_DObjModelIndex(context_00,oldToNewMap[uVar2]);
         }
       }
       else {
@@ -3228,16 +3244,16 @@ FX_TransferMarksToNewModels
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-FX_MarkEntUpdateEnd(FxMarkDObjUpdateContext *param_1,LocalClientNum_t param_2,int param_3,
-                   DObj *param_4,bool param_5,ushort param_6,bool param_7)
+FX_MarkEntUpdateEnd(FxMarkDObjUpdateContext *context,LocalClientNum_t localClientNum,int entnum,
+                   DObj *obj,bool isBrush,ushort brushIndex,bool forceTransferMarks)
 
 {
   int iVar1;
   char *pcVar2;
   int iVar3;
   XModel *pXVar4;
-  int iVar5;
-  longlong lVar6;
+  int modelIndex;
+  longlong lVar5;
   undefined1 auStack_488 [32];
   int local_468;
   FxMarksSystem *local_460;
@@ -3245,39 +3261,39 @@ FX_MarkEntUpdateEnd(FxMarkDObjUpdateContext *param_1,LocalClientNum_t param_2,in
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStack_488;
-  local_468 = param_3;
-  if ((param_1->isBrush != false) && ((!param_5 || (param_1->brushIndex != param_6)))) {
-    FX_MarkEntDetachAllOfType(param_2,param_3,3);
+  local_468 = entnum;
+  if ((context->isBrush != false) && ((!isBrush || (context->brushIndex != brushIndex)))) {
+    FX_MarkEntDetachAllOfType(localClientNum,entnum,3);
   }
-  if (param_1->modelCount != 0) {
-    if (param_4 == (DObj *)0x0) {
-      FX_MarkEntDetachAllOfType(param_2,local_468,4);
+  if (context->modelCount != 0) {
+    if (obj == (DObj *)0x0) {
+      FX_MarkEntDetachAllOfType(localClientNum,local_468,4);
     }
     else {
-      local_460 = FX_GetMarksSystem(param_2);
-      iVar1 = param_1->modelCount;
-      iVar3 = DObjGetNumModels(param_4);
+      local_460 = FX_GetMarksSystem(localClientNum);
+      iVar1 = context->modelCount;
+      iVar3 = DObjGetNumModels(obj);
       if (0 < iVar1) {
-        lVar6 = 0;
+        lVar5 = 0;
         do {
-          pXVar4 = param_1->models[lVar6];
-          iVar5 = 0;
-          local_458[lVar6] = -1;
+          pXVar4 = context->models[lVar5];
+          modelIndex = 0;
+          local_458[lVar5] = -1;
           pcVar2 = pXVar4->name;
           if (0 < iVar3) {
             do {
-              pXVar4 = DObjGetModel(param_4,iVar5);
-              if ((pXVar4->name == pcVar2) || (param_7)) {
-                local_458[lVar6] = iVar5;
+              pXVar4 = DObjGetModel(obj,modelIndex);
+              if ((pXVar4->name == pcVar2) || (forceTransferMarks)) {
+                local_458[lVar5] = modelIndex;
                 break;
               }
-              iVar5 = iVar5 + 1;
-            } while (iVar5 < iVar3);
+              modelIndex = modelIndex + 1;
+            } while (modelIndex < iVar3);
           }
-          lVar6 = lVar6 + 1;
-        } while (lVar6 < iVar1);
+          lVar5 = lVar5 + 1;
+        } while (lVar5 < iVar1);
       }
-      FX_TransferMarksToNewModels(local_460,local_468,param_1,local_458);
+      FX_TransferMarksToNewModels(local_460,local_468,context,local_458);
     }
   }
   return;
@@ -3304,7 +3320,8 @@ FX_MarkEntUpdateEnd(FxMarkDObjUpdateContext *param_1,LocalClientNum_t param_2,in
 
 void __cdecl
 FX_TransferDObjMarksFromEntToEnt
-          (LocalClientNum_t param_1,int param_2,DObj *param_3,int param_4,XModel *param_5)
+          (LocalClientNum_t localClientNum,int entnumFrom,DObj *objFrom,int entnumTo,XModel *modelTo
+          )
 
 {
   GfxMarkContext *pGVar1;
@@ -3314,39 +3331,39 @@ FX_TransferDObjMarksFromEntToEnt
   ushort uVar5;
   ushort uVar6;
   uint uVar7;
-  FxMarksSystem *pFVar8;
-  XModel *pXVar9;
-  FxMark *pFVar10;
-  FxMark *pFVar11;
-  uint uVar12;
+  FxMarksSystem *marksSystem;
+  XModel *pXVar8;
+  FxMark *pFVar9;
+  FxMark *mark;
+  uint modelIndex;
   
-  if (param_3 == (DObj *)0x0) {
+  if (objFrom == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_marks.cpp",0x725,
                        ASSERT_TYPE_ASSERT,"(objFrom)","%s");
   }
-  if (param_5 == (XModel *)0x0) {
+  if (modelTo == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_marks.cpp",0x726,
                        ASSERT_TYPE_ASSERT,"(modelTo)","%s");
   }
-  pFVar8 = FX_GetMarksSystem(param_1);
-  uVar7 = DObjGetNumModels(param_3);
-  uVar12 = 0;
+  marksSystem = FX_GetMarksSystem(localClientNum);
+  uVar7 = DObjGetNumModels(objFrom);
+  modelIndex = 0;
   if (0 < (int)uVar7) {
     do {
-      pXVar9 = DObjGetModel(param_3,uVar12);
-      if (pXVar9 == param_5) break;
-      uVar12 = uVar12 + 1;
-    } while ((int)uVar12 < (int)uVar7);
+      pXVar8 = DObjGetModel(objFrom,modelIndex);
+      if (pXVar8 == modelTo) break;
+      modelIndex = modelIndex + 1;
+    } while ((int)modelIndex < (int)uVar7);
   }
-  if (uVar12 == uVar7) {
+  if (modelIndex == uVar7) {
     Com_PrintWarning(0xe,
                      "FX_TransferDObjMarksFromEntToEnt(): couldn\'t find a match for destination model \"%s\" in the source dobj.\n"
                     );
   }
   else {
-    puVar3 = pFVar8->entFirstMarkHandles + param_2;
+    puVar3 = marksSystem->entFirstMarkHandles + entnumFrom;
     uVar4 = *puVar3;
     while (uVar4 != 0xffff) {
       if (0x1ff < uVar4) {
@@ -3355,14 +3372,14 @@ FX_TransferDObjMarksFromEntToEnt
                            ASSERT_TYPE_ASSERT,"(unsigned)( handle ) < (unsigned)( 512 )",
                            "handle doesn\'t index FX_MARKS_LIMIT\n\t%i not in [0, %i)");
       }
-      if (pFVar8 == (FxMarksSystem *)0x0) {
+      if (marksSystem == (FxMarksSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_marks.h",0xb7,
                            ASSERT_TYPE_ASSERT,"(marksSystem)","%s");
       }
-      pFVar11 = pFVar8->marks + uVar4;
-      uVar4 = pFVar11->nextMark;
-      pGVar1 = &pFVar11->context;
+      mark = marksSystem->marks + uVar4;
+      uVar4 = mark->nextMark;
+      pGVar1 = &mark->context;
       if (pGVar1 == (GfxMarkContext *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\renderer\\tr_types.h",0x7cc,
@@ -3381,44 +3398,44 @@ FX_TransferDObjMarksFromEntToEnt
                              "(FX_GetMarkContext_ModelType( context ) == MARK_MODEL_TYPE_ENT_MODEL)"
                              ,"%s");
         }
-        if (((pFVar11->context).field1_0x1.surfIndex & 0x1f) == uVar12) {
+        if (((mark->context).field1_0x1.surfIndex & 0x1f) == modelIndex) {
           if (puVar3 == (ushort *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_marks.cpp",
                                0x707,ASSERT_TYPE_ASSERT,"(listHeadFrom)","%s");
           }
-          if (pFVar8->entFirstMarkHandles + param_4 == (ushort *)0x0) {
+          if (marksSystem->entFirstMarkHandles + entnumTo == (ushort *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_marks.cpp",
                                0x708,ASSERT_TYPE_ASSERT,"(listHeadTo)","%s");
           }
-          uVar6 = FX_MarkToHandle(pFVar8,pFVar11);
-          if (pFVar11->nextMark != 0xffff) {
-            uVar5 = pFVar11->prevMark;
-            pFVar10 = FX_MarkFromHandle(pFVar8,pFVar11->nextMark);
-            pFVar10->prevMark = uVar5;
+          uVar6 = FX_MarkToHandle(marksSystem,mark);
+          if (mark->nextMark != 0xffff) {
+            uVar5 = mark->prevMark;
+            pFVar9 = FX_MarkFromHandle(marksSystem,mark->nextMark);
+            pFVar9->prevMark = uVar5;
           }
-          if (pFVar11->prevMark == 0xffff) {
+          if (mark->prevMark == 0xffff) {
             if (*puVar3 != uVar6) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_marks.cpp",
                                  0x716,ASSERT_TYPE_ASSERT,"(*listHeadFrom == markHandle)",
                                  "%s\n\t%i %i");
             }
-            *puVar3 = pFVar11->nextMark;
+            *puVar3 = mark->nextMark;
           }
           else {
-            uVar6 = pFVar11->nextMark;
-            pFVar10 = FX_MarkFromHandle(pFVar8,pFVar11->prevMark);
-            pFVar10->nextMark = uVar6;
+            uVar6 = mark->nextMark;
+            pFVar9 = FX_MarkFromHandle(marksSystem,mark->prevMark);
+            pFVar9->nextMark = uVar6;
           }
-          FX_LinkMarkIntoList(pFVar8,pFVar8->entFirstMarkHandles + param_4,pFVar11);
+          FX_LinkMarkIntoList(marksSystem,marksSystem->entFirstMarkHandles + entnumTo,mark);
           if (pGVar1 == (GfxMarkContext *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\renderer\\tr_types.h",0x812,
                                ASSERT_TYPE_ASSERT,"(context)","%s");
           }
-          pGVar2 = &(pFVar11->context).field1_0x1;
+          pGVar2 = &(mark->context).field1_0x1;
           pGVar2->surfIndex = pGVar2->surfIndex & 0xe0;
           if (pGVar1->modelType != '\x04') {
                     /* WARNING: Subroutine does not return */
@@ -3427,7 +3444,7 @@ FX_TransferDObjMarksFromEntToEnt
                                "(FX_GetMarkContext_ModelType( context ) == MARK_MODEL_TYPE_ENT_MODEL)"
                                ,"%s");
           }
-          if (((pFVar11->context).field1_0x1.surfIndex & 0x1f) != 0) {
+          if (((mark->context).field1_0x1.surfIndex & 0x1f) != 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\renderer\\tr_types.h",0x817,
                                ASSERT_TYPE_ASSERT,
@@ -3446,7 +3463,7 @@ FX_TransferDObjMarksFromEntToEnt
                                "(FX_GetMarkContext_ModelType( context ) == MARK_MODEL_TYPE_ENT_MODEL || FX_GetMarkContext_ModelType( context ) == MARK_MODEL_TYPE_ENT_BRUSH)"
                                ,"%s");
           }
-          *(short *)&(pFVar11->context).typeSpecificIndex = (short)param_4;
+          *(short *)&(mark->context).typeSpecificIndex = (short)entnumTo;
           if (1 < (byte)(pGVar1->modelType - 3)) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\renderer\\tr_types.h",0x85e,
@@ -3454,7 +3471,7 @@ FX_TransferDObjMarksFromEntToEnt
                                "(FX_GetMarkContext_ModelType( context ) == MARK_MODEL_TYPE_ENT_MODEL || FX_GetMarkContext_ModelType( context ) == MARK_MODEL_TYPE_ENT_BRUSH)"
                                ,"%s");
           }
-          if ((short)param_4 != *(short *)&(pFVar11->context).typeSpecificIndex) {
+          if ((short)entnumTo != *(short *)&(mark->context).typeSpecificIndex) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\renderer\\tr_types.h",0x868,
                                ASSERT_TYPE_ASSERT,
@@ -3478,23 +3495,23 @@ FX_TransferDObjMarksFromEntToEnt
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl FX_ClearViewmodelMarks(LocalClientNum_t param_1)
+void __cdecl FX_ClearViewmodelMarks(LocalClientNum_t localClientNum)
 
 {
   ushort uVar1;
-  FxMarksSystem *pFVar2;
-  ulonglong uVar3;
+  FxMarksSystem *marksSystem;
+  ulonglong uVar2;
   
-  pFVar2 = FX_GetMarksSystem(param_1);
-  uVar1 = pFVar2->firstViewmodelMarkHandle[0];
+  marksSystem = FX_GetMarksSystem(localClientNum);
+  uVar1 = marksSystem->firstViewmodelMarkHandle[0];
   while( true ) {
     if (uVar1 == 0xffff) {
       return;
     }
     if (0x1ff < uVar1) break;
-    uVar3 = (ulonglong)uVar1;
-    uVar1 = pFVar2->marks[uVar3].nextMark;
-    FX_FreeMark(pFVar2,pFVar2->marks + uVar3,-0x14);
+    uVar2 = (ulonglong)uVar1;
+    uVar1 = marksSystem->marks[uVar2].nextMark;
+    FX_FreeMark(marksSystem,marksSystem->marks + uVar2,-0x14);
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_marks.h",0xb6,
@@ -3514,7 +3531,7 @@ void __cdecl FX_ClearViewmodelMarks(LocalClientNum_t param_1)
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl FX_ExpandMarkVerts_GetColor(FxMarksSystem *param_1,FxMark *param_2,uchar *param_3)
+void __cdecl FX_ExpandMarkVerts_GetColor(FxMarksSystem *marksSystem,FxMark *mark,uchar *outColor)
 
 {
   byte bVar1;
@@ -3527,85 +3544,84 @@ void __cdecl FX_ExpandMarkVerts_GetColor(FxMarksSystem *param_1,FxMark *param_2,
   int iVar8;
   bool bVar9;
   
-  *(undefined4 *)param_3 = *(undefined4 *)param_2->nativeColor;
+  *(undefined4 *)outColor = *(undefined4 *)mark->nativeColor;
   if ((-1 < (fx_mark_max_life->current).integer) &&
-     ((fx_mark_max_life->current).integer * 1000 < param_1->time - param_2->timeAlloced)) {
-    param_2->lerpedZeroAlpha = '\x01';
+     ((fx_mark_max_life->current).integer * 1000 < marksSystem->time - mark->timeAlloced)) {
+    mark->lerpedZeroAlpha = '\x01';
   }
-  if (((param_2->fadeInfo == 0) && (param_2->lerpInfo == 0)) && (param_2->fadeOutInfo == 0)) {
+  if (((mark->fadeInfo == 0) && (mark->lerpInfo == 0)) && (mark->fadeOutInfo == 0)) {
     return;
   }
-  iVar7 = param_1->time - param_2->timeAlloced;
-  iVar8 = (uint)param_2->fadeInfo * 0x7d;
-  iVar6 = (uint)param_2->fadeOutInfo * 0x7d;
-  iVar4 = (uint)param_2->waitInfo * 0x7d;
-  iVar5 = (uint)param_2->lerpInfo * 0x7d;
+  iVar7 = marksSystem->time - mark->timeAlloced;
+  iVar8 = (uint)mark->fadeInfo * 0x7d;
+  iVar6 = (uint)mark->fadeOutInfo * 0x7d;
+  iVar4 = (uint)mark->waitInfo * 0x7d;
+  iVar5 = (uint)mark->lerpInfo * 0x7d;
   if (iVar7 < iVar8) {
-    param_3[3] = (uchar)((int)((uint)param_3[3] * iVar7) / iVar8);
+    outColor[3] = (uchar)((int)((uint)outColor[3] * iVar7) / iVar8);
   }
   else if (iVar4 + iVar8 <= iVar7) {
     if (iVar7 < iVar5 + iVar4 + iVar8) {
       iVar7 = iVar7 - (iVar4 + iVar8);
-      *param_3 = (char)((int)(((uint)param_2->nativeColorLerp[0] - (uint)param_2->nativeColor[0]) *
-                             iVar7) / iVar5) + param_2->nativeColor[0];
-      param_3[1] = (char)((int)(((uint)param_2->nativeColorLerp[1] - (uint)param_2->nativeColor[1])
-                               * iVar7) / iVar5) + param_2->nativeColor[1];
-      param_3[2] = (char)((int)(((uint)param_2->nativeColorLerp[2] - (uint)param_2->nativeColor[2])
-                               * iVar7) / iVar5) + param_2->nativeColor[2];
-      param_3[3] = (char)((int)(((uint)param_2->nativeColorLerp[3] - (uint)param_2->nativeColor[3])
-                               * iVar7) / iVar5) + param_2->nativeColor[3];
+      *outColor = (char)((int)(((uint)mark->nativeColorLerp[0] - (uint)mark->nativeColor[0]) * iVar7
+                              ) / iVar5) + mark->nativeColor[0];
+      outColor[1] = (char)((int)(((uint)mark->nativeColorLerp[1] - (uint)mark->nativeColor[1]) *
+                                iVar7) / iVar5) + mark->nativeColor[1];
+      outColor[2] = (char)((int)(((uint)mark->nativeColorLerp[2] - (uint)mark->nativeColor[2]) *
+                                iVar7) / iVar5) + mark->nativeColor[2];
+      outColor[3] = (char)((int)(((uint)mark->nativeColorLerp[3] - (uint)mark->nativeColor[3]) *
+                                iVar7) / iVar5) + mark->nativeColor[3];
     }
     else {
-      if (iVar7 < (int)(((uint)param_2->fadeOutInfo + (uint)param_2->lerpInfo) * 0x7d + iVar4 +
-                       iVar8)) {
+      if (iVar7 < (int)(((uint)mark->fadeOutInfo + (uint)mark->lerpInfo) * 0x7d + iVar4 + iVar8)) {
         if (iVar5 == 0) {
-          uVar3 = *(uint *)param_2->nativeColor;
+          uVar3 = *(uint *)mark->nativeColor;
         }
         else {
-          uVar3 = *(uint *)param_2->nativeColorLerp;
+          uVar3 = *(uint *)mark->nativeColorLerp;
         }
-        *(uint *)param_3 = uVar3;
+        *(uint *)outColor = uVar3;
         uVar2 = (char)(uVar3 >> 0x18) -
                 (char)((int)((uVar3 >> 0x18) * (iVar7 - (iVar5 + iVar4 + iVar8))) / iVar6);
-        param_3[3] = uVar2;
-        param_2->lerpedZeroAlpha = '\0';
+        outColor[3] = uVar2;
+        mark->lerpedZeroAlpha = '\0';
         bVar9 = uVar2 == '\0';
       }
       else {
         if (iVar6 != 0) {
-          param_3[3] = '\0';
-          param_2->lerpedZeroAlpha = '\x01';
+          outColor[3] = '\0';
+          mark->lerpedZeroAlpha = '\x01';
           goto LAB_142006edb;
         }
         if (iVar5 == 0) goto LAB_142006edb;
-        uVar3 = *(uint *)param_2->nativeColorLerp;
-        *(uint *)param_3 = uVar3;
-        param_2->lerpedZeroAlpha = '\0';
+        uVar3 = *(uint *)mark->nativeColorLerp;
+        *(uint *)outColor = uVar3;
+        mark->lerpedZeroAlpha = '\0';
         bVar9 = uVar3 >> 0x18 == 0;
       }
       bVar1 = 0;
       if (bVar9) {
         bVar1 = 2;
       }
-      param_2->field_0x67 = param_2->field_0x67 | bVar1;
+      mark->field_0x67 = mark->field_0x67 | bVar1;
     }
   }
 LAB_142006edb:
-  if ((0 < param_2->timeStopped) && (param_2->lerpedZeroAlpha == '\0')) {
-    iVar4 = (uint)param_3[3] +
-            (int)((param_1->time - param_2->timeStopped) * (uint)param_3[3]) /
-            (int)((uint)param_2->stoppableFadeOutInfo * -0x7d);
+  if ((0 < mark->timeStopped) && (mark->lerpedZeroAlpha == '\0')) {
+    iVar4 = (uint)outColor[3] +
+            (int)((marksSystem->time - mark->timeStopped) * (uint)outColor[3]) /
+            (int)((uint)mark->stoppableFadeOutInfo * -0x7d);
     uVar2 = '\0';
     if (0 < iVar4) {
       uVar2 = (uchar)iVar4;
     }
-    param_3[3] = uVar2;
-    param_2->lerpedZeroAlpha = '\0';
+    outColor[3] = uVar2;
+    mark->lerpedZeroAlpha = '\0';
     bVar1 = 0;
     if (uVar2 == '\0') {
       bVar1 = 2;
     }
-    param_2->field_0x67 = param_2->field_0x67 | bVar1;
+    mark->field_0x67 = mark->field_0x67 | bVar1;
   }
   return;
 }
@@ -3613,36 +3629,36 @@ LAB_142006edb:
 
 // 14200C720  FX_GetMarkContext_ModelType  (renderer/tr_types.h:1995)
 
-int __cdecl FX_GetMarkContext_ModelType(GfxMarkContext *param_1)
+int __cdecl FX_GetMarkContext_ModelType(GfxMarkContext *context)
 
 {
-  if (param_1 == (GfxMarkContext *)0x0) {
+  if (context == (GfxMarkContext *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\renderer\\tr_types.h",0x7cc,
                        ASSERT_TYPE_ASSERT,"(context)","%s");
   }
-  return (int)param_1->modelType;
+  return (int)context->modelType;
 }
 
 
 // 14200C3B0  FX_GetMarkContext_DObjModelIndex  (renderer/tr_types.h:2002)
 
-int __cdecl FX_GetMarkContext_DObjModelIndex(GfxMarkContext *param_1)
+int __cdecl FX_GetMarkContext_DObjModelIndex(GfxMarkContext *context)
 
 {
-  if (param_1 == (GfxMarkContext *)0x0) {
+  if (context == (GfxMarkContext *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\renderer\\tr_types.h",0x7d3,
                        ASSERT_TYPE_ASSERT,"(context)","%s");
   }
-  if (param_1->modelType != '\x04') {
+  if (context->modelType != '\x04') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\renderer\\tr_types.h",0x7d4,
                        ASSERT_TYPE_ASSERT,
                        "(FX_GetMarkContext_ModelType( context ) == MARK_MODEL_TYPE_ENT_MODEL)","%s")
     ;
   }
-  return (param_1->field1_0x1).surfIndex & 0x1f;
+  return (context->field1_0x1).surfIndex & 0x1f;
 }
 
 
@@ -3655,7 +3671,7 @@ int __cdecl FX_GetMarkContext_DObjModelIndex(GfxMarkContext *param_1)
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl FX_CalculateMarkAtlasFrame(FxMarksSystem *param_1,FxMark *param_2)
+int __cdecl FX_CalculateMarkAtlasFrame(FxMarksSystem *marksSystem,FxMark *mark)
 
 {
   byte bVar1;
@@ -3663,14 +3679,14 @@ int __cdecl FX_CalculateMarkAtlasFrame(FxMarksSystem *param_1,FxMark *param_2)
   uint uVar3;
   int iVar4;
   
-  uVar3 = (uint)param_2->atlasStartFrame;
-  if (-1 < param_2->atlasStartFrame) {
-    sVar2 = param_2->atlasFrameDurationMS;
+  uVar3 = (uint)mark->atlasStartFrame;
+  if (-1 < mark->atlasStartFrame) {
+    sVar2 = mark->atlasFrameDurationMS;
     if (sVar2 < 0) {
-      bVar1 = param_2->atlasNumEntries;
-      iVar4 = ((param_1->time - param_2->timeAlloced) / (int)sVar2 - (uint)bVar1) + uVar3;
-      if ((-1 < param_2->atlasLoopCount) &&
-         (iVar4 <= (int)-((int)param_2->atlasLoopCount * (uint)bVar1))) {
+      bVar1 = mark->atlasNumEntries;
+      iVar4 = ((marksSystem->time - mark->timeAlloced) / (int)sVar2 - (uint)bVar1) + uVar3;
+      if ((-1 < mark->atlasLoopCount) && (iVar4 <= (int)-((int)mark->atlasLoopCount * (uint)bVar1)))
+      {
         iVar4 = 0;
       }
       iVar4 = iVar4 % (int)(uint)bVar1;
@@ -3691,13 +3707,13 @@ LAB_142006153:
       }
     }
     else if (0 < sVar2) {
-      iVar4 = uVar3 + (param_1->time - param_2->timeAlloced) / (int)sVar2;
-      if ((-1 < param_2->atlasLoopCount) &&
-         ((int)((int)param_2->atlasLoopCount * (uint)param_2->atlasNumEntries) <= iVar4)) {
-        iVar4 = param_2->atlasNumEntries - 1;
+      iVar4 = uVar3 + (marksSystem->time - mark->timeAlloced) / (int)sVar2;
+      if ((-1 < mark->atlasLoopCount) &&
+         ((int)((int)mark->atlasLoopCount * (uint)mark->atlasNumEntries) <= iVar4)) {
+        iVar4 = mark->atlasNumEntries - 1;
       }
-      uVar3 = iVar4 % (int)(uint)param_2->atlasNumEntries;
-      if (param_2->atlasNumEntries <= uVar3) {
+      uVar3 = iVar4 % (int)(uint)mark->atlasNumEntries;
+      if (mark->atlasNumEntries <= uVar3) {
         iVar4 = 0x7fb;
         goto LAB_142006153;
       }
@@ -3709,22 +3725,22 @@ LAB_142006153:
 
 // 14200C2B0  FX_GetMarkContext_DObjIsViewmodel  (renderer/tr_types.h:2010)
 
-bool __cdecl FX_GetMarkContext_DObjIsViewmodel(GfxMarkContext *param_1)
+bool __cdecl FX_GetMarkContext_DObjIsViewmodel(GfxMarkContext *context)
 
 {
-  if (param_1 == (GfxMarkContext *)0x0) {
+  if (context == (GfxMarkContext *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\renderer\\tr_types.h",0x7db,
                        ASSERT_TYPE_ASSERT,"(context)","%s");
   }
-  if (param_1->modelType != '\x04') {
+  if (context->modelType != '\x04') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\renderer\\tr_types.h",0x7dc,
                        ASSERT_TYPE_ASSERT,
                        "(FX_GetMarkContext_ModelType( context ) == MARK_MODEL_TYPE_ENT_MODEL)","%s")
     ;
   }
-  return (bool)((param_1->field1_0x1).surfIndex >> 7);
+  return (bool)((context->field1_0x1).surfIndex >> 7);
 }
 
 
@@ -3735,7 +3751,7 @@ bool __cdecl FX_GetMarkContext_DObjIsViewmodel(GfxMarkContext *param_1)
 
 void __cdecl
 FX_GenerateMarkVertsForMark_MatrixFromPlacement
-          (GfxPlacement *param_1,vec3_t *param_2,tmat43_t<vec3_t> *param_3)
+          (GfxPlacement *placement,vec3_t *viewOffset,tmat43_t<vec3_t> *outTransform)
 
 {
   undefined1 auStack_98 [32];
@@ -3751,58 +3767,58 @@ FX_GenerateMarkVertsForMark_MatrixFromPlacement
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_98;
-  local_78._0_8_ = *(undefined8 *)&param_1->quat;
-  local_78._8_8_ = *(undefined8 *)((longlong)&param_1->quat + 8);
-  local_68 = (param_1->origin).v[0];
+  local_78._0_8_ = *(undefined8 *)&placement->quat;
+  local_78._8_8_ = *(undefined8 *)((longlong)&placement->quat + 8);
+  local_68 = (placement->origin).v[0];
   local_5c = 0x40000000;
-  local_64 = (param_1->origin).v[1];
-  local_60 = (param_1->origin).v[2];
+  local_64 = (placement->origin).v[1];
+  local_60 = (placement->origin).v[2];
   LocalConvertQuatToSkelMat((DObjAnimMat *)&local_78._s_1,(DObjSkelMat *)&local_58._s_1);
-  *(undefined4 *)param_3 = local_58._0_4_;
-  (param_3->_s_1).row0.v[1] = (float)local_58._4_4_;
-  (param_3->_s_1).row0.v[2] = (float)local_58._8_4_;
-  param_3->m[1].v[0] = (float)local_58._16_4_;
-  (param_3->_s_1).row1.v[1] = (float)local_58._20_4_;
-  (param_3->_s_1).row1.v[2] = (float)local_58._24_4_;
-  param_3->m[2].v[0] = (float)local_58._32_4_;
-  (param_3->_s_1).row2.v[2] = (float)local_58._40_4_;
-  (param_3->_s_1).row2.v[1] = (float)local_58._36_4_;
-  param_3->m[3].v[0] = local_28;
-  (param_3->_s_1).row3.v[1] = local_24;
-  (param_3->_s_1).row3.v[2] = local_20;
-  param_3->m[3].v[0] = local_28 + param_2->v[0];
-  (param_3->_s_1).row3.v[1] = param_2->v[1] + (param_3->_s_1).row3.v[1];
-  (param_3->_s_1).row3.v[2] = param_2->v[2] + (param_3->_s_1).row3.v[2];
+  *(undefined4 *)outTransform = local_58._0_4_;
+  (outTransform->_s_1).row0.v[1] = (float)local_58._4_4_;
+  (outTransform->_s_1).row0.v[2] = (float)local_58._8_4_;
+  outTransform->m[1].v[0] = (float)local_58._16_4_;
+  (outTransform->_s_1).row1.v[1] = (float)local_58._20_4_;
+  (outTransform->_s_1).row1.v[2] = (float)local_58._24_4_;
+  outTransform->m[2].v[0] = (float)local_58._32_4_;
+  (outTransform->_s_1).row2.v[2] = (float)local_58._40_4_;
+  (outTransform->_s_1).row2.v[1] = (float)local_58._36_4_;
+  outTransform->m[3].v[0] = local_28;
+  (outTransform->_s_1).row3.v[1] = local_24;
+  (outTransform->_s_1).row3.v[2] = local_20;
+  outTransform->m[3].v[0] = local_28 + viewOffset->v[0];
+  (outTransform->_s_1).row3.v[1] = viewOffset->v[1] + (outTransform->_s_1).row3.v[1];
+  (outTransform->_s_1).row3.v[2] = viewOffset->v[2] + (outTransform->_s_1).row3.v[2];
   return;
 }
 
 
 // 1420104B0  FX_SetMarkContext_DObjModelIndex  (renderer/tr_types.h:2065)
 
-void __cdecl FX_SetMarkContext_DObjModelIndex(GfxMarkContext *param_1,int param_2)
+void __cdecl FX_SetMarkContext_DObjModelIndex(GfxMarkContext *context,int dobjModelIndex)
 
 {
-  if (param_1 == (GfxMarkContext *)0x0) {
+  if (context == (GfxMarkContext *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\renderer\\tr_types.h",0x812,
                        ASSERT_TYPE_ASSERT,"(context)","%s");
   }
-  if (0x1f < param_2) {
+  if (0x1f < dobjModelIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\renderer\\tr_types.h",0x813,
                        ASSERT_TYPE_ASSERT,"(dobjModelIndex <= MARK_ENTMODEL_MASK_DOBJMODELINDEX)",
                        "%s");
   }
-  (param_1->field1_0x1).surfIndex = (param_1->field1_0x1).surfIndex & 0xe0;
-  (param_1->field1_0x1).surfIndex = (param_1->field1_0x1).surfIndex | (byte)param_2;
-  if (param_1->modelType != '\x04') {
+  (context->field1_0x1).surfIndex = (context->field1_0x1).surfIndex & 0xe0;
+  (context->field1_0x1).surfIndex = (context->field1_0x1).surfIndex | (byte)dobjModelIndex;
+  if (context->modelType != '\x04') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\renderer\\tr_types.h",0x7d4,
                        ASSERT_TYPE_ASSERT,
                        "(FX_GetMarkContext_ModelType( context ) == MARK_MODEL_TYPE_ENT_MODEL)","%s")
     ;
   }
-  if (param_2 != ((param_1->field1_0x1).surfIndex & 0x1f)) {
+  if (dobjModelIndex != ((context->field1_0x1).surfIndex & 0x1f)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\renderer\\tr_types.h",0x817,
                        ASSERT_TYPE_ASSERT,
@@ -3817,16 +3833,16 @@ void __cdecl FX_SetMarkContext_DObjModelIndex(GfxMarkContext *param_1,int param_
 
 void __cdecl
 FX_GenerateMarkVertsForMark_MatrixFromScaledPlacement
-          (GfxScaledPlacement *param_1,vec3_t *param_2,tmat43_t<vec3_t> *param_3)
+          (GfxScaledPlacement *placement,vec3_t *viewOffset,tmat43_t<vec3_t> *outTransform)
 
 {
-  if (param_1->scale != 1.0) {
+  if (placement->scale != 1.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_marks.cpp",0x81f,
                        ASSERT_TYPE_ASSERT,"( ( placement->scale == 1.0f ) )",
                        "( placement->scale ) = %g");
   }
-  FX_GenerateMarkVertsForMark_MatrixFromPlacement(&param_1->base,param_2,param_3);
+  FX_GenerateMarkVertsForMark_MatrixFromPlacement(&placement->base,viewOffset,outTransform);
   return;
 }
 
@@ -3852,13 +3868,13 @@ FX_GenerateMarkVertsForMark_MatrixFromScaledPlacement
 
 void __cdecl
 FX_GenerateMarkVertsForMark_MatrixFromAnim
-          (FxMark *param_1,DObj *param_2,DObjAnimMat *param_3,vec3_t *param_4,
-          tmat43_t<vec3_t> *param_5)
+          (FxMark *mark,DObj *dobj,DObjAnimMat *boneMtx,vec3_t *viewOffset,
+          tmat43_t<vec3_t> *outTransform)
 
 {
   ushort uVar1;
-  int iVar2;
-  XModel *pXVar3;
+  int modelIndex;
+  XModel *pXVar2;
   undefined1 auStackY_118 [32];
   tmat34_t<vec4_t> local_e8;
   float local_b8;
@@ -3869,19 +3885,19 @@ FX_GenerateMarkVertsForMark_MatrixFromAnim
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_118;
-  if (param_2 == (DObj *)0x0) {
+  if (dobj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_marks.cpp",0x82f,
                        ASSERT_TYPE_ASSERT,"(dobj)","%s");
   }
-  if (param_3 == (DObjAnimMat *)0x0) {
+  if (boneMtx == (DObjAnimMat *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_marks.cpp",0x830,
                        ASSERT_TYPE_ASSERT,"(boneMtx)","%s");
   }
-  uVar1 = (param_1->context).field2_0x2.lmapIndex;
-  iVar2 = FX_GetMarkContext_DObjModelIndex(&param_1->context);
-  LocalConvertQuatToSkelMat(param_3,(DObjSkelMat *)&local_e8._s_1);
+  uVar1 = (mark->context).field2_0x2.lmapIndex;
+  modelIndex = FX_GetMarkContext_DObjModelIndex(&mark->context);
+  LocalConvertQuatToSkelMat(boneMtx,(DObjSkelMat *)&local_e8._s_1);
   local_a8._0_4_ = local_e8._0_4_;
   local_a8._4_4_ = local_e8._4_4_;
   local_a8._8_4_ = local_e8._8_4_;
@@ -3890,17 +3906,17 @@ FX_GenerateMarkVertsForMark_MatrixFromAnim
   local_a8._20_4_ = local_e8._24_4_;
   local_a8._24_4_ = local_e8._32_4_;
   local_a8._28_4_ = local_e8._36_4_;
-  local_a8._36_4_ = local_b8 + param_4->v[0];
+  local_a8._36_4_ = local_b8 + viewOffset->v[0];
   local_a8._32_4_ = local_e8._40_4_;
-  local_a8._40_4_ = local_b4 + param_4->v[1];
-  local_a8._44_4_ = local_b0 + param_4->v[2];
-  pXVar3 = DObjGetModel(param_2,iVar2);
-  if (pXVar3 == (XModel *)0x0) {
+  local_a8._40_4_ = local_b4 + viewOffset->v[1];
+  local_a8._44_4_ = local_b0 + viewOffset->v[2];
+  pXVar2 = DObjGetModel(dobj,modelIndex);
+  if (pXVar2 == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xmodel_utils.h",0x9e,
                        ASSERT_TYPE_ASSERT,"(model)","%s");
   }
-  LocalConvertQuatToInverseSkelMat(pXVar3->baseMat + uVar1,(DObjSkelMat *)&local_e8._s_1);
+  LocalConvertQuatToInverseSkelMat(pXVar2->baseMat + uVar1,(DObjSkelMat *)&local_e8._s_1);
   local_78._0_4_ = local_e8._0_4_;
   local_78._4_4_ = local_e8._4_4_;
   local_78._8_4_ = local_e8._8_4_;
@@ -3913,43 +3929,43 @@ FX_GenerateMarkVertsForMark_MatrixFromAnim
   local_78._36_4_ = local_b8;
   local_78._40_4_ = local_b4;
   local_78._44_4_ = local_b0;
-  MatrixMultiply43(&local_78,&local_a8,param_5);
+  MatrixMultiply43(&local_78,&local_a8,outTransform);
   return;
 }
 
 
 // 14200C6B0  FX_GetMarkContext_ModelIndex  (renderer/tr_types.h:2127)
 
-ushort __cdecl FX_GetMarkContext_ModelIndex(GfxMarkContext *param_1)
+ushort __cdecl FX_GetMarkContext_ModelIndex(GfxMarkContext *context)
 
 {
-  if (param_1 == (GfxMarkContext *)0x0) {
+  if (context == (GfxMarkContext *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\renderer\\tr_types.h",0x850,
                        ASSERT_TYPE_ASSERT,"(context)","%s");
   }
-  return *(ushort *)&param_1->typeSpecificIndex;
+  return *(ushort *)&context->typeSpecificIndex;
 }
 
 
 // 14200C5B0  FX_GetMarkContext_EntNum  (renderer/tr_types.h:2140)
 
-ushort __cdecl FX_GetMarkContext_EntNum(GfxMarkContext *param_1)
+ushort __cdecl FX_GetMarkContext_EntNum(GfxMarkContext *context)
 
 {
-  if (param_1 == (GfxMarkContext *)0x0) {
+  if (context == (GfxMarkContext *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\renderer\\tr_types.h",0x85d,
                        ASSERT_TYPE_ASSERT,"(context)","%s");
   }
-  if (1 < (byte)(param_1->modelType - 3)) {
+  if (1 < (byte)(context->modelType - 3)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\renderer\\tr_types.h",0x85e,
                        ASSERT_TYPE_ASSERT,
                        "(FX_GetMarkContext_ModelType( context ) == MARK_MODEL_TYPE_ENT_MODEL || FX_GetMarkContext_ModelType( context ) == MARK_MODEL_TYPE_ENT_BRUSH)"
                        ,"%s");
   }
-  return *(ushort *)&param_1->typeSpecificIndex;
+  return *(ushort *)&context->typeSpecificIndex;
 }
 
 
@@ -3964,52 +3980,52 @@ ushort __cdecl FX_GetMarkContext_EntNum(GfxMarkContext *param_1)
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl FX_AddDecalVolumeMark(FxMarksSystem *param_1,FxMark *param_2,uint param_3)
+void __cdecl FX_AddDecalVolumeMark(FxMarksSystem *marksSystem,FxMark *mark,uint markFlags)
 
 {
-  ushort uVar1;
-  int iVar2;
+  ushort uid;
+  int atlasIndex;
   undefined1 auStackY_98 [32];
   uchar local_58 [8];
   tmat33_t<vec3_t> local_50;
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_98;
-  local_50._0_4_ = (param_2->texCoordAxisZ).v[0];
-  local_50._4_4_ = (param_2->texCoordAxisZ).v[1];
-  local_50._8_4_ = (param_2->texCoordAxisZ).v[2];
-  local_50._12_8_ = *(undefined8 *)&param_2->texCoordAxisX;
-  local_50._20_8_ = *(undefined8 *)((longlong)&param_2->texCoordAxisX + 8);
-  local_50._32_4_ = (param_2->texCoordAxisY).v[2];
-  local_50._28_4_ = (param_2->texCoordAxisY).v[1];
-  FX_ExpandMarkVerts_GetColor(param_1,param_2,local_58);
-  iVar2 = FX_CalculateMarkAtlasFrame(param_1,param_2);
-  uVar1 = FX_MarkToHandle(param_1,param_2);
+  local_50._0_4_ = (mark->texCoordAxisZ).v[0];
+  local_50._4_4_ = (mark->texCoordAxisZ).v[1];
+  local_50._8_4_ = (mark->texCoordAxisZ).v[2];
+  local_50._12_8_ = *(undefined8 *)&mark->texCoordAxisX;
+  local_50._20_8_ = *(undefined8 *)((longlong)&mark->texCoordAxisX + 8);
+  local_50._32_4_ = (mark->texCoordAxisY).v[2];
+  local_50._28_4_ = (mark->texCoordAxisY).v[1];
+  FX_ExpandMarkVerts_GetColor(marksSystem,mark,local_58);
+  atlasIndex = FX_CalculateMarkAtlasFrame(marksSystem,mark);
+  uid = FX_MarkToHandle(marksSystem,mark);
   R_AddMarkDecalVolume
-            (&param_2->origin,&param_2->halfSize,&local_50,local_58,param_2->material,iVar2,param_3,
-             uVar1);
+            (&mark->origin,&mark->halfSize,&local_50,local_58,mark->material,atlasIndex,markFlags,
+             uid);
   return;
 }
 
 
 // 14200C4B0  FX_GetMarkContext_DynEntModel  (renderer/tr_types.h:2183)
 
-uint __cdecl FX_GetMarkContext_DynEntModel(GfxMarkContext *param_1)
+uint __cdecl FX_GetMarkContext_DynEntModel(GfxMarkContext *context)
 
 {
-  if (param_1 == (GfxMarkContext *)0x0) {
+  if (context == (GfxMarkContext *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\renderer\\tr_types.h",0x888,
                        ASSERT_TYPE_ASSERT,"(context)","%s");
   }
-  if (param_1->modelType != '\x05') {
+  if (context->modelType != '\x05') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\renderer\\tr_types.h",0x889,
                        ASSERT_TYPE_ASSERT,
                        "(FX_GetMarkContext_ModelType( context ) == MARK_MODEL_TYPE_DYN_ENT_MODEL)",
                        "%s");
   }
-  return (param_1->typeSpecificIndex).dynEntId;
+  return (context->typeSpecificIndex).dynEntId;
 }
 
 
@@ -4026,12 +4042,12 @@ uint __cdecl FX_GetMarkContext_DynEntModel(GfxMarkContext *param_1)
 
 void __cdecl
 FX_AddDecalVolumeMarkAnimated
-          (FxMarksSystem *param_1,FxMark *param_2,vec3_t *param_3,tmat43_t<vec3_t> *param_4,
-          uint param_5)
+          (FxMarksSystem *marksSystem,FxMark *mark,vec3_t *markCenter,
+          tmat43_t<vec3_t> *transformMatrix,uint markFlags)
 
 {
-  ushort uVar1;
-  int iVar2;
+  ushort uid;
+  int atlasIndex;
   undefined1 auStackY_98 [32];
   uchar local_58 [8];
   undefined1 local_50 [24];
@@ -4039,16 +4055,17 @@ FX_AddDecalVolumeMarkAnimated
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_98;
-  MatrixTransformVector(&param_2->texCoordAxisZ,(tmat33_t<vec3_t> *)param_4,(vec3_t *)local_50);
+  MatrixTransformVector(&mark->texCoordAxisZ,(tmat33_t<vec3_t> *)transformMatrix,(vec3_t *)local_50)
+  ;
   MatrixTransformVector
-            (&param_2->texCoordAxisX,(tmat33_t<vec3_t> *)param_4,(vec3_t *)(local_50 + 0xc));
-  MatrixTransformVector(&param_2->texCoordAxisY,(tmat33_t<vec3_t> *)param_4,&local_38);
-  FX_ExpandMarkVerts_GetColor(param_1,param_2,local_58);
-  iVar2 = FX_CalculateMarkAtlasFrame(param_1,param_2);
-  uVar1 = FX_MarkToHandle(param_1,param_2);
+            (&mark->texCoordAxisX,(tmat33_t<vec3_t> *)transformMatrix,(vec3_t *)(local_50 + 0xc));
+  MatrixTransformVector(&mark->texCoordAxisY,(tmat33_t<vec3_t> *)transformMatrix,&local_38);
+  FX_ExpandMarkVerts_GetColor(marksSystem,mark,local_58);
+  atlasIndex = FX_CalculateMarkAtlasFrame(marksSystem,mark);
+  uid = FX_MarkToHandle(marksSystem,mark);
   R_AddMarkDecalVolume
-            (param_3,&param_2->halfSize,(tmat33_t<vec3_t> *)local_50,local_58,param_2->material,
-             iVar2,param_5,uVar1);
+            (markCenter,&mark->halfSize,(tmat33_t<vec3_t> *)local_50,local_58,mark->material,
+             atlasIndex,markFlags,uid);
   return;
 }
 
@@ -4075,8 +4092,8 @@ FX_AddDecalVolumeMarkAnimated
 
 void __cdecl
 FX_GenerateMarkVertsForList_EntDObj
-          (FxMarksSystem *param_1,ushort param_2,FxCamera *param_3,uint *param_4,DObj *param_5,
-          DObjAnimMat *param_6,DObjPartBits *param_7)
+          (FxMarksSystem *marksSystem,ushort head,FxCamera *camera,uint *indexCount,DObj *dobj,
+          DObjAnimMat *boneMtxList,DObjPartBits *hidePartBits)
 
 {
   GfxMarkContext *pGVar1;
@@ -4084,10 +4101,10 @@ FX_GenerateMarkVertsForList_EntDObj
   int iVar3;
   int iVar4;
   XModel *pXVar5;
-  FxMark *pFVar6;
+  FxMark *mark;
+  uint uVar6;
   uint uVar7;
-  uint uVar8;
-  undefined1 auVar9 [16];
+  undefined1 auVar8 [16];
   undefined1 auStackY_f8 [32];
   __m128 local_a8;
   vec3_t local_98;
@@ -4096,26 +4113,26 @@ FX_GenerateMarkVertsForList_EntDObj
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_f8;
-  uVar8 = 0xffffffff;
+  uVar7 = 0xffffffff;
   iVar4 = -1;
   while( true ) {
-    if (param_2 == 0xffff) {
+    if (head == 0xffff) {
       return;
     }
-    if (0x1ff < param_2) {
+    if (0x1ff < head) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_marks.h",0xb6,
                          ASSERT_TYPE_ASSERT,"(unsigned)( handle ) < (unsigned)( 512 )",
                          "handle doesn\'t index FX_MARKS_LIMIT\n\t%i not in [0, %i)");
     }
-    if (param_1 == (FxMarksSystem *)0x0) {
+    if (marksSystem == (FxMarksSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_marks.h",0xb7,
                          ASSERT_TYPE_ASSERT,"(marksSystem)","%s");
     }
-    pFVar6 = param_1->marks + param_2;
-    param_2 = pFVar6->nextMark;
-    pGVar1 = &pFVar6->context;
+    mark = marksSystem->marks + head;
+    head = mark->nextMark;
+    pGVar1 = &mark->context;
     if (pGVar1 == (GfxMarkContext *)0x0) break;
     if (pGVar1->modelType == '\x04') {
       if (pGVar1 == (GfxMarkContext *)0x0) {
@@ -4130,20 +4147,20 @@ FX_GenerateMarkVertsForList_EntDObj
                            "(FX_GetMarkContext_ModelType( context ) == MARK_MODEL_TYPE_ENT_MODEL)",
                            "%s");
       }
-      uVar7 = (pFVar6->context).field1_0x1.surfIndex & 0x1f;
-      iVar3 = DObjGetNumModels(param_5);
-      if ((int)uVar7 < iVar3) {
-        pXVar5 = DObjGetModel(param_5,uVar7);
+      uVar6 = (mark->context).field1_0x1.surfIndex & 0x1f;
+      iVar3 = DObjGetNumModels(dobj);
+      if ((int)uVar6 < iVar3) {
+        pXVar5 = DObjGetModel(dobj,uVar6);
         if (pXVar5 == (XModel *)0x0) {
-          DObjGetName(param_5);
+          DObjGetName(dobj);
           Com_PrintError(0x15,
                          "FX MARKS: Invalid model with mark index %d for dobj %s. Please report the situation that caused this.\n"
                         );
         }
         else {
-          if (uVar7 != uVar8) {
-            iVar4 = FX_GetDobjModelGlobalBoneBase(param_5,uVar7);
-            uVar8 = uVar7;
+          if (uVar6 != uVar7) {
+            iVar4 = FX_GetDobjModelGlobalBoneBase(dobj,uVar6);
+            uVar7 = uVar6;
           }
           if (iVar4 < 0) {
                     /* WARNING: Subroutine does not return */
@@ -4151,35 +4168,35 @@ FX_GenerateMarkVertsForList_EntDObj
                                0x8e1,ASSERT_TYPE_ASSERT,"( ( markModelGlobalBoneBase >= 0 ) )",
                                "( markModelGlobalBoneBase ) = %i");
           }
-          uVar7 = (uint)(pFVar6->context).field2_0x2.lmapIndex + iVar4;
-          if (pFVar6->lerpedZeroAlpha == '\0') {
+          uVar6 = (uint)(mark->context).field2_0x2.lmapIndex + iVar4;
+          if (mark->lerpedZeroAlpha == '\0') {
             bVar2 = bitarray_base<bitarray<256>_>::testBit
-                              ((bitarray_base<bitarray<256>_> *)param_7,uVar7);
-            if ((!bVar2) && (iVar3 = DObjSkelIsBoneUpToDate(param_5,uVar7), iVar3 != 0)) {
+                              ((bitarray_base<bitarray<256>_> *)hidePartBits,uVar6);
+            if ((!bVar2) && (iVar3 = DObjSkelIsBoneUpToDate(dobj,uVar6), iVar3 != 0)) {
               FX_GenerateMarkVertsForMark_MatrixFromAnim
-                        (pFVar6,param_5,param_6 + (int)uVar7,&param_3->viewOffset,&local_78);
-              MatrixTransformVector43(&pFVar6->origin,&local_78,&local_98);
-              auVar9._4_8_ = local_88._4_8_;
-              auVar9._0_4_ = local_98.v[0];
-              auVar9._12_4_ = 0;
-              auVar9 = vinsertps_avx(auVar9,ZEXT416((uint)local_98.v[1]),0x10);
-              local_a8 = (__m128)vinsertps_avx(auVar9,ZEXT416((uint)local_98.v[2]),0x20);
+                        (mark,dobj,boneMtxList + (int)uVar6,&camera->viewOffset,&local_78);
+              MatrixTransformVector43(&mark->origin,&local_78,&local_98);
+              auVar8._4_8_ = local_88._4_8_;
+              auVar8._0_4_ = local_98.v[0];
+              auVar8._12_4_ = 0;
+              auVar8 = vinsertps_avx(auVar8,ZEXT416((uint)local_98.v[1]),0x10);
+              local_a8 = (__m128)vinsertps_avx(auVar8,ZEXT416((uint)local_98.v[2]),0x20);
               local_88 = local_a8;
-              bVar2 = FX_CullSphere(param_3,(uint)param_3->frustumPlaneCount,(float4 *)&local_a8,
-                                    pFVar6->radius,false);
+              bVar2 = FX_CullSphere(camera,(uint)camera->frustumPlaneCount,(float4 *)&local_a8,
+                                    mark->radius,false);
               if (!bVar2) {
-                FX_AddDecalVolumeMarkAnimated(param_1,pFVar6,&local_98,&local_78,0);
+                FX_AddDecalVolumeMarkAnimated(marksSystem,mark,&local_98,&local_78,0);
               }
             }
           }
           else {
-            FX_FreeMark(param_1,pFVar6,-0xc);
+            FX_FreeMark(marksSystem,mark,-0xc);
           }
         }
       }
       else {
-        DObjGetName(param_5);
-        DObjGetNumModels(param_5);
+        DObjGetName(dobj);
+        DObjGetNumModels(dobj);
         Com_PrintError(0x15,
                        "FX MARKS: Invalid model index %d for number of models %d for dobj %s. Please report the situation that caused this.\n"
                       );
@@ -4214,15 +4231,15 @@ FX_GenerateMarkVertsForList_EntDObj
 
 bool __cdecl
 FX_GenerateMarkVertsForList_EntXModel
-          (FxMarksSystem *param_1,ushort param_2,FxCamera *param_3,uint *param_4,DObj *param_5,
-          GfxScaledPlacement *param_6)
+          (FxMarksSystem *marksSystem,ushort head,FxCamera *camera,uint *indexCount,DObj *dobj,
+          GfxScaledPlacement *placement)
 
 {
   GfxMarkContext *pGVar1;
   ushort uVar2;
   bool bVar3;
-  FxMark *pFVar4;
-  undefined1 auVar5 [16];
+  FxMark *mark;
+  undefined1 auVar4 [16];
   undefined1 auStackY_108 [32];
   __m128 local_c8;
   vec3_t local_b8;
@@ -4232,37 +4249,37 @@ FX_GenerateMarkVertsForList_EntXModel
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_108;
-  if (param_6->scale != 1.0) {
+  if (placement->scale != 1.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_marks.cpp",0x81f,
                        ASSERT_TYPE_ASSERT,"( ( placement->scale == 1.0f ) )",
                        "( placement->scale ) = %g");
   }
-  FX_GenerateMarkVertsForMark_MatrixFromPlacement(&param_6->base,&vec3_origin,&local_78);
-  if (param_5 == (DObj *)0x0) {
+  FX_GenerateMarkVertsForMark_MatrixFromPlacement(&placement->base,&vec3_origin,&local_78);
+  if (dobj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_marks.cpp",0x90a,
                        ASSERT_TYPE_ASSERT,"(dobj)","%s");
   }
-  DObjGetHidePartBits(param_5,&local_98);
+  DObjGetHidePartBits(dobj,&local_98);
   while( true ) {
-    if (param_2 == 0xffff) {
+    if (head == 0xffff) {
       return true;
     }
-    if (0x1ff < param_2) {
+    if (0x1ff < head) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_marks.h",0xb6,
                          ASSERT_TYPE_ASSERT,"(unsigned)( handle ) < (unsigned)( 512 )",
                          "handle doesn\'t index FX_MARKS_LIMIT\n\t%i not in [0, %i)");
     }
-    if (param_1 == (FxMarksSystem *)0x0) {
+    if (marksSystem == (FxMarksSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_marks.h",0xb7,
                          ASSERT_TYPE_ASSERT,"(marksSystem)","%s");
     }
-    pFVar4 = param_1->marks + param_2;
-    param_2 = pFVar4->nextMark;
-    pGVar1 = &pFVar4->context;
+    mark = marksSystem->marks + head;
+    head = mark->nextMark;
+    pGVar1 = &mark->context;
     if (pGVar1 == (GfxMarkContext *)0x0) break;
     if (pGVar1->modelType == '\x04') {
       if (pGVar1 == (GfxMarkContext *)0x0) {
@@ -4277,14 +4294,14 @@ FX_GenerateMarkVertsForList_EntXModel
                            "(FX_GetMarkContext_ModelType( context ) == MARK_MODEL_TYPE_ENT_MODEL)",
                            "%s");
       }
-      if (((pFVar4->context).field1_0x1.surfIndex & 0x1f) != 0) {
+      if (((mark->context).field1_0x1.surfIndex & 0x1f) != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_marks.cpp",0x916,
                            ASSERT_TYPE_ASSERT,
                            "(FX_GetMarkContext_DObjModelIndex( &mark->context ) == 0)","%s");
       }
-      uVar2 = (pFVar4->context).field2_0x2.lmapIndex;
-      if (pFVar4->lerpedZeroAlpha == '\0') {
+      uVar2 = (mark->context).field2_0x2.lmapIndex;
+      if (mark->lerpedZeroAlpha == '\0') {
         if (0xff < uVar2) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
@@ -4293,22 +4310,22 @@ FX_GenerateMarkVertsForList_EntXModel
         }
         if ((*(uint *)(&local_98.field_0x0 + (ulonglong)(uVar2 >> 5) * 4) &
             0x80000000U >> ((byte)uVar2 & 0x1f)) == 0) {
-          MatrixTransformVector43(&pFVar4->origin,&local_78,&local_b8);
-          auVar5._4_8_ = local_a8._4_8_;
-          auVar5._0_4_ = local_b8.v[0];
-          auVar5._12_4_ = 0;
-          auVar5 = vinsertps_avx(auVar5,ZEXT416((uint)local_b8.v[1]),0x10);
-          local_c8 = (__m128)vinsertps_avx(auVar5,ZEXT416((uint)local_b8.v[2]),0x20);
+          MatrixTransformVector43(&mark->origin,&local_78,&local_b8);
+          auVar4._4_8_ = local_a8._4_8_;
+          auVar4._0_4_ = local_b8.v[0];
+          auVar4._12_4_ = 0;
+          auVar4 = vinsertps_avx(auVar4,ZEXT416((uint)local_b8.v[1]),0x10);
+          local_c8 = (__m128)vinsertps_avx(auVar4,ZEXT416((uint)local_b8.v[2]),0x20);
           local_a8 = local_c8;
-          bVar3 = FX_CullSphere(param_3,(uint)param_3->frustumPlaneCount,(float4 *)&local_c8,
-                                pFVar4->radius,false);
+          bVar3 = FX_CullSphere(camera,(uint)camera->frustumPlaneCount,(float4 *)&local_c8,
+                                mark->radius,false);
           if (!bVar3) {
-            FX_AddDecalVolumeMarkAnimated(param_1,pFVar4,&local_b8,&local_78,0);
+            FX_AddDecalVolumeMarkAnimated(marksSystem,mark,&local_b8,&local_78,0);
           }
         }
       }
       else {
-        FX_FreeMark(param_1,pFVar4,-0xd);
+        FX_FreeMark(marksSystem,mark,-0xd);
       }
     }
   }
@@ -4331,16 +4348,16 @@ FX_GenerateMarkVertsForList_EntXModel
 
 bool __cdecl
 FX_GenerateMarkVertsForList_EntBrush
-          (FxMarksSystem *param_1,FxCamera *param_2,ushort param_3,uint *param_4,
-          GfxPlacement *param_5)
+          (FxMarksSystem *marksSystem,FxCamera *camera,ushort head,uint *indexCount,
+          GfxPlacement *placement)
 
 {
   bool bVar1;
   ushort uVar2;
   int iVar3;
-  FxMark *pFVar4;
-  undefined1 auVar5 [16];
-  uint uVar6;
+  FxMark *mark;
+  undefined1 auVar4 [16];
+  uint uVar5;
   undefined1 auStackY_158 [32];
   uchar local_118 [4];
   uchar local_114 [4];
@@ -4356,85 +4373,85 @@ FX_GenerateMarkVertsForList_EntBrush
   ulonglong local_50;
   
   local_50 = __security_cookie ^ (ulonglong)auStackY_158;
-  local_110 = param_2;
-  FX_GenerateMarkVertsForMark_MatrixFromPlacement(param_5,&vec3_origin,&local_a8);
-  if (param_3 != 0xffff) {
-    uVar6 = 0x80000000;
+  local_110 = camera;
+  FX_GenerateMarkVertsForMark_MatrixFromPlacement(placement,&vec3_origin,&local_a8);
+  if (head != 0xffff) {
+    uVar5 = 0x80000000;
     do {
-      if (0x1ff < param_3) {
+      if (0x1ff < head) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_marks.h",0xb6,
                            ASSERT_TYPE_ASSERT,"(unsigned)( handle ) < (unsigned)( 512 )",
                            "handle doesn\'t index FX_MARKS_LIMIT\n\t%i not in [0, %i)");
       }
-      if (param_1 == (FxMarksSystem *)0x0) {
+      if (marksSystem == (FxMarksSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_marks.h",0xb7,
                            ASSERT_TYPE_ASSERT,"(marksSystem)","%s");
       }
-      pFVar4 = param_1->marks + param_3;
-      param_3 = pFVar4->nextMark;
-      if (&pFVar4->context == (GfxMarkContext *)0x0) {
+      mark = marksSystem->marks + head;
+      head = mark->nextMark;
+      if (&mark->context == (GfxMarkContext *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\renderer\\tr_types.h",0x7cc,
                            ASSERT_TYPE_ASSERT,"(context)","%s");
       }
-      if ((pFVar4->context).modelType == '\x03') {
-        if (pFVar4->lerpedZeroAlpha == '\0') {
-          MatrixTransformVector43(&pFVar4->origin,&local_a8,&local_f8);
-          auVar5._4_8_ = local_b8._4_8_;
-          auVar5._0_4_ = local_f8.v[0];
-          auVar5._12_4_ = 0;
-          auVar5 = vinsertps_avx(auVar5,ZEXT416((uint)local_f8.v[1]),0x10);
-          local_108 = (__m128)vinsertps_avx(auVar5,ZEXT416((uint)local_f8.v[2]),0x20);
+      if ((mark->context).modelType == '\x03') {
+        if (mark->lerpedZeroAlpha == '\0') {
+          MatrixTransformVector43(&mark->origin,&local_a8,&local_f8);
+          auVar4._4_8_ = local_b8._4_8_;
+          auVar4._0_4_ = local_f8.v[0];
+          auVar4._12_4_ = 0;
+          auVar4 = vinsertps_avx(auVar4,ZEXT416((uint)local_f8.v[1]),0x10);
+          local_108 = (__m128)vinsertps_avx(auVar4,ZEXT416((uint)local_f8.v[2]),0x20);
           local_b8 = local_108;
-          bVar1 = FX_CullSphere(param_2,(uint)param_2->frustumPlaneCount,(float4 *)&local_108,
-                                pFVar4->radius,false);
+          bVar1 = FX_CullSphere(camera,(uint)camera->frustumPlaneCount,(float4 *)&local_108,
+                                mark->radius,false);
           if (!bVar1) {
             MatrixTransformVector
-                      (&pFVar4->texCoordAxisZ,(tmat33_t<vec3_t> *)&local_a8,(vec3_t *)local_e8);
+                      (&mark->texCoordAxisZ,(tmat33_t<vec3_t> *)&local_a8,(vec3_t *)local_e8);
             MatrixTransformVector
-                      (&pFVar4->texCoordAxisX,(tmat33_t<vec3_t> *)&local_a8,
-                       (vec3_t *)(local_e8 + 0xc));
-            MatrixTransformVector(&pFVar4->texCoordAxisY,(tmat33_t<vec3_t> *)&local_a8,local_d0);
-            FX_ExpandMarkVerts_GetColor(param_1,pFVar4,local_118);
-            iVar3 = FX_CalculateMarkAtlasFrame(param_1,pFVar4);
-            uVar2 = FX_MarkToHandle(param_1,pFVar4);
+                      (&mark->texCoordAxisX,(tmat33_t<vec3_t> *)&local_a8,(vec3_t *)(local_e8 + 0xc)
+                      );
+            MatrixTransformVector(&mark->texCoordAxisY,(tmat33_t<vec3_t> *)&local_a8,local_d0);
+            FX_ExpandMarkVerts_GetColor(marksSystem,mark,local_118);
+            iVar3 = FX_CalculateMarkAtlasFrame(marksSystem,mark);
+            uVar2 = FX_MarkToHandle(marksSystem,mark);
             R_AddMarkDecalVolume
-                      (&local_f8,&pFVar4->halfSize,(tmat33_t<vec3_t> *)local_e8,local_118,
-                       pFVar4->material,iVar3,2,uVar2);
-            param_2 = local_110;
-            if (pFVar4->transparentSurface != '\0') {
-              local_e8._0_4_ = (uint)(pFVar4->texCoordAxisZ).v[0] ^ uVar6;
-              local_e8._4_4_ = (uint)(pFVar4->texCoordAxisZ).v[1] ^ uVar6;
-              local_e8._8_4_ = (uint)(pFVar4->texCoordAxisZ).v[2] ^ uVar6;
-              local_e8._12_4_ = (uint)(pFVar4->texCoordAxisX).v[0] ^ uVar6;
-              local_e8._16_4_ = (uint)(pFVar4->texCoordAxisX).v[1] ^ uVar6;
-              local_d0[0]._0_4_ = (pFVar4->texCoordAxisY).v[0];
-              local_e8._20_4_ = (uint)(pFVar4->texCoordAxisX).v[2] ^ uVar6;
-              local_d0[0]._4_4_ = (pFVar4->texCoordAxisY).v[1];
-              local_d0[0]._8_4_ = (pFVar4->texCoordAxisY).v[2];
+                      (&local_f8,&mark->halfSize,(tmat33_t<vec3_t> *)local_e8,local_118,
+                       mark->material,iVar3,2,uVar2);
+            camera = local_110;
+            if (mark->transparentSurface != '\0') {
+              local_e8._0_4_ = (uint)(mark->texCoordAxisZ).v[0] ^ uVar5;
+              local_e8._4_4_ = (uint)(mark->texCoordAxisZ).v[1] ^ uVar5;
+              local_e8._8_4_ = (uint)(mark->texCoordAxisZ).v[2] ^ uVar5;
+              local_e8._12_4_ = (uint)(mark->texCoordAxisX).v[0] ^ uVar5;
+              local_e8._16_4_ = (uint)(mark->texCoordAxisX).v[1] ^ uVar5;
+              local_d0[0]._0_4_ = (mark->texCoordAxisY).v[0];
+              local_e8._20_4_ = (uint)(mark->texCoordAxisX).v[2] ^ uVar5;
+              local_d0[0]._4_4_ = (mark->texCoordAxisY).v[1];
+              local_d0[0]._8_4_ = (mark->texCoordAxisY).v[2];
               MatrixTransformVector
                         ((vec3_t *)local_e8,(tmat33_t<vec3_t> *)&local_a8,(vec3_t *)local_78);
               MatrixTransformVector
                         ((vec3_t *)(local_e8 + 0xc),(tmat33_t<vec3_t> *)&local_a8,
                          (vec3_t *)(local_78 + 0xc));
               MatrixTransformVector(local_d0,(tmat33_t<vec3_t> *)&local_a8,&local_60);
-              FX_ExpandMarkVerts_GetColor(param_1,pFVar4,local_114);
-              iVar3 = FX_CalculateMarkAtlasFrame(param_1,pFVar4);
-              uVar2 = FX_MarkToHandle(param_1,pFVar4);
+              FX_ExpandMarkVerts_GetColor(marksSystem,mark,local_114);
+              iVar3 = FX_CalculateMarkAtlasFrame(marksSystem,mark);
+              uVar2 = FX_MarkToHandle(marksSystem,mark);
               R_AddMarkDecalVolume
-                        (&local_f8,&pFVar4->halfSize,(tmat33_t<vec3_t> *)local_78,local_114,
-                         pFVar4->material,iVar3,2,uVar2);
-              param_2 = local_110;
+                        (&local_f8,&mark->halfSize,(tmat33_t<vec3_t> *)local_78,local_114,
+                         mark->material,iVar3,2,uVar2);
+              camera = local_110;
             }
           }
         }
         else {
-          FX_FreeMark(param_1,pFVar4,-0xe);
+          FX_FreeMark(marksSystem,mark,-0xe);
         }
       }
-    } while (param_3 != 0xffff);
+    } while (head != 0xffff);
   }
   return true;
 }
@@ -4468,7 +4485,7 @@ FX_GenerateMarkVertsForList_EntBrush
 
 bool __cdecl
 FX_GenerateMarkVertsForList_Glass
-          (FxMarksSystem *param_1,ushort param_2,FxCamera *param_3,uint *param_4)
+          (FxMarksSystem *marksSystem,ushort head,FxCamera *camera,uint *indexCount)
 
 {
   float fVar1;
@@ -4481,20 +4498,20 @@ FX_GenerateMarkVertsForList_Glass
   float fVar8;
   float fVar9;
   ushort uVar10;
-  int iVar11;
-  GfxSceneGlass *pGVar12;
-  vec3_t *pvVar13;
-  FxGlassPiecePlace *pFVar14;
-  FxMark *pFVar15;
-  uchar *puVar16;
-  undefined1 auVar17 [16];
-  float fVar18;
-  uint uVar19;
-  undefined4 uVar20;
-  undefined4 uVar21;
-  undefined4 uVar22;
-  float fVar23;
-  uint uVar24;
+  int atlasIndex;
+  GfxSceneGlass *pGVar11;
+  vec3_t *origin;
+  FxGlassPiecePlace *pFVar12;
+  FxMark *mark;
+  uchar *color;
+  undefined1 auVar13 [16];
+  float fVar14;
+  uint uVar15;
+  undefined4 uVar16;
+  undefined4 uVar17;
+  undefined4 uVar18;
+  float fVar19;
+  uint uVar20;
   undefined1 auStackY_188 [32];
   uchar local_138 [4];
   uchar local_134 [4];
@@ -4506,42 +4523,42 @@ FX_GenerateMarkVertsForList_Glass
   
   local_e0 = __security_cookie ^ (ulonglong)auStackY_188;
   bVar4 = (fx_marks->current).enabled;
-  if (param_2 != 0xffff) {
-    fVar18 = 2.0;
-    uVar19 = 0x80000000;
-    uVar20 = 0;
-    uVar21 = 0;
-    uVar22 = 0;
-    fVar23 = 1.0;
-    uVar24 = 0x7fffffff;
+  if (head != 0xffff) {
+    fVar14 = 2.0;
+    uVar15 = 0x80000000;
+    uVar16 = 0;
+    uVar17 = 0;
+    uVar18 = 0;
+    fVar19 = 1.0;
+    uVar20 = 0x7fffffff;
     do {
-      if (0x1ff < param_2) {
+      if (0x1ff < head) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_marks.h",0xb6,
                            ASSERT_TYPE_ASSERT,"(unsigned)( handle ) < (unsigned)( 512 )",
                            "handle doesn\'t index FX_MARKS_LIMIT\n\t%i not in [0, %i)");
       }
-      if (param_1 == (FxMarksSystem *)0x0) {
+      if (marksSystem == (FxMarksSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_marks.h",0xb7,
                            ASSERT_TYPE_ASSERT,"(marksSystem)","%s");
       }
-      pFVar15 = param_1->marks + param_2;
-      param_2 = pFVar15->nextMark;
-      if ((pFVar15->affectsGameplay != 0) || (bVar4 != false)) {
-        if (&pFVar15->context == (GfxMarkContext *)0x0) {
+      mark = marksSystem->marks + head;
+      head = mark->nextMark;
+      if ((mark->affectsGameplay != 0) || (bVar4 != false)) {
+        if (&mark->context == (GfxMarkContext *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\renderer\\tr_types.h",0x86d,
                              ASSERT_TYPE_ASSERT,"(context)","%s");
         }
-        if ((pFVar15->context).modelType != '\x06') {
+        if ((mark->context).modelType != '\x06') {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\renderer\\tr_types.h",0x86e,
                              ASSERT_TYPE_ASSERT,
                              "(FX_GetMarkContext_ModelType( context ) == MARK_MODEL_TYPE_GLASS)",
                              "%s");
         }
-        uVar10 = *(ushort *)&(pFVar15->context).typeSpecificIndex;
+        uVar10 = *(ushort *)&(mark->context).typeSpecificIndex;
         if (0xffef < uVar10) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_marks.cpp",0x998
@@ -4550,90 +4567,90 @@ FX_GenerateMarkVertsForList_Glass
                              "pieceIndex doesn\'t index MAX_MAP_GLASS_PIECES + MAX_GLASS_BROKEN_PIECES\n\t%i not in [0, %i)"
                             );
         }
-        pGVar12 = R_GetSceneGlass((uint)uVar10);
-        if (pGVar12->rendered != false) {
-          if (pFVar15->lerpedZeroAlpha == '\0') {
-            pFVar14 = fxWorld.glassSys.piecePlaces + uVar10;
-            fVar1 = (pFVar14->_s_0).frame.quat.v[1];
-            fVar2 = (pFVar14->_s_0).frame.quat.v[2];
-            fVar3 = (pFVar14->_s_0).frame.quat.v[3];
-            if (0.002 <= (float)((uint)((*(float *)pFVar14 * *(float *)pFVar14 + fVar1 * fVar1 +
-                                         fVar2 * fVar2 + fVar3 * fVar3) - fVar23) & uVar24)) {
+        pGVar11 = R_GetSceneGlass((uint)uVar10);
+        if (pGVar11->rendered != false) {
+          if (mark->lerpedZeroAlpha == '\0') {
+            pFVar12 = fxWorld.glassSys.piecePlaces + uVar10;
+            fVar1 = (pFVar12->_s_0).frame.quat.v[1];
+            fVar2 = (pFVar12->_s_0).frame.quat.v[2];
+            fVar3 = (pFVar12->_s_0).frame.quat.v[3];
+            if (0.002 <= (float)((uint)((*(float *)pFVar12 * *(float *)pFVar12 + fVar1 * fVar1 +
+                                         fVar2 * fVar2 + fVar3 * fVar3) - fVar19) & uVar20)) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_quat_inline.h"
                                  ,0x26,ASSERT_TYPE_ASSERT,"( Vec4IsNormalized( quat ) )",
                                  "(%g, %g, %g, %g) len: %g");
             }
-            fVar1 = (pFVar14->_s_0).frame.quat.v[1];
-            fVar2 = *(float *)pFVar14;
-            fVar6 = (fVar2 * (pFVar14->_s_0).frame.quat.v[2] +
-                    fVar1 * (pFVar14->_s_0).frame.quat.v[3]) * fVar18;
-            fVar3 = (fVar1 * (pFVar14->_s_0).frame.quat.v[2] -
-                    fVar2 * (pFVar14->_s_0).frame.quat.v[3]) * fVar18;
-            fVar7 = (param_3->origin).v[0] - (pFVar14->_s_0).frame.origin.v[0];
-            fVar8 = (param_3->origin).v[2] - (pFVar14->_s_0).frame.origin.v[2];
-            fVar9 = (param_3->origin).v[1] - (pFVar14->_s_0).frame.origin.v[1];
-            fVar18 = fVar23 - (fVar2 * fVar2 + fVar1 * fVar1) * fVar18;
-            auVar17._0_4_ = (uint)fxWorld.glassSys.halfThickness[uVar10] ^ uVar19;
-            auVar17._4_4_ = uVar20;
-            auVar17._8_4_ = uVar21;
-            auVar17._12_4_ = uVar22;
+            fVar1 = (pFVar12->_s_0).frame.quat.v[1];
+            fVar2 = *(float *)pFVar12;
+            fVar6 = (fVar2 * (pFVar12->_s_0).frame.quat.v[2] +
+                    fVar1 * (pFVar12->_s_0).frame.quat.v[3]) * fVar14;
+            fVar3 = (fVar1 * (pFVar12->_s_0).frame.quat.v[2] -
+                    fVar2 * (pFVar12->_s_0).frame.quat.v[3]) * fVar14;
+            fVar7 = (camera->origin).v[0] - (pFVar12->_s_0).frame.origin.v[0];
+            fVar8 = (camera->origin).v[2] - (pFVar12->_s_0).frame.origin.v[2];
+            fVar9 = (camera->origin).v[1] - (pFVar12->_s_0).frame.origin.v[1];
+            fVar14 = fVar19 - (fVar2 * fVar2 + fVar1 * fVar1) * fVar14;
+            auVar13._0_4_ = (uint)fxWorld.glassSys.halfThickness[uVar10] ^ uVar15;
+            auVar13._4_4_ = uVar16;
+            auVar13._8_4_ = uVar17;
+            auVar13._12_4_ = uVar18;
             auVar5 = vcmpss_avx(ZEXT816(0),
-                                ZEXT416((uint)(fVar9 * fVar3 + fVar7 * fVar6 + fVar18 * fVar8)),2);
-            local_128._4_4_ = (pFVar15->texCoordAxisZ).v[1];
-            auVar5 = vblendvps_avx(auVar17,ZEXT416((uint)fxWorld.glassSys.halfThickness[uVar10]),
+                                ZEXT416((uint)(fVar9 * fVar3 + fVar7 * fVar6 + fVar14 * fVar8)),2);
+            local_128._4_4_ = (mark->texCoordAxisZ).v[1];
+            auVar5 = vblendvps_avx(auVar13,ZEXT416((uint)fxWorld.glassSys.halfThickness[uVar10]),
                                    auVar5);
             local_130 = auVar5._0_4_;
-            fVar18 = fVar18 * local_130;
-            local_128._0_4_ = (pFVar15->texCoordAxisZ).v[0];
+            fVar14 = fVar14 * local_130;
+            local_128._0_4_ = (mark->texCoordAxisZ).v[0];
             fVar3 = fVar3 * local_130;
-            local_128._8_4_ = (pFVar15->texCoordAxisZ).v[2];
+            local_128._8_4_ = (mark->texCoordAxisZ).v[2];
             fVar6 = fVar6 * local_130;
             if (fVar9 * (float)local_128._4_4_ + fVar7 * (float)local_128._0_4_ +
                 (float)local_128._8_4_ * fVar8 < 0.0) {
-              local_128._0_4_ = local_128._0_4_ ^ uVar19;
-              local_128._8_4_ = local_128._8_4_ ^ uVar19;
-              local_128._4_4_ = local_128._4_4_ ^ uVar19;
-              local_128._32_4_ = (pFVar15->texCoordAxisY).v[2];
-              local_f0.v[0] = fVar6 + (pFVar15->origin).v[0];
-              local_128._16_4_ = (uint)(pFVar15->texCoordAxisX).v[1] ^ uVar19;
-              local_128._12_4_ = (uint)(pFVar15->texCoordAxisX).v[0] ^ uVar19;
-              local_128._28_4_ = (pFVar15->texCoordAxisY).v[1];
-              local_f0.v[2] = fVar18 + (pFVar15->origin).v[2];
-              local_f0.v[1] = fVar3 + (pFVar15->origin).v[1];
-              local_128._24_4_ = (pFVar15->texCoordAxisY).v[0];
-              local_128._20_4_ = (uint)(pFVar15->texCoordAxisX).v[2] ^ uVar19;
-              FX_ExpandMarkVerts_GetColor(param_1,pFVar15,local_134);
-              iVar11 = FX_CalculateMarkAtlasFrame(param_1,pFVar15);
-              uVar10 = FX_MarkToHandle(param_1,pFVar15);
-              puVar16 = local_134;
-              pvVar13 = &local_f0;
+              local_128._0_4_ = local_128._0_4_ ^ uVar15;
+              local_128._8_4_ = local_128._8_4_ ^ uVar15;
+              local_128._4_4_ = local_128._4_4_ ^ uVar15;
+              local_128._32_4_ = (mark->texCoordAxisY).v[2];
+              local_f0.v[0] = fVar6 + (mark->origin).v[0];
+              local_128._16_4_ = (uint)(mark->texCoordAxisX).v[1] ^ uVar15;
+              local_128._12_4_ = (uint)(mark->texCoordAxisX).v[0] ^ uVar15;
+              local_128._28_4_ = (mark->texCoordAxisY).v[1];
+              local_f0.v[2] = fVar14 + (mark->origin).v[2];
+              local_f0.v[1] = fVar3 + (mark->origin).v[1];
+              local_128._24_4_ = (mark->texCoordAxisY).v[0];
+              local_128._20_4_ = (uint)(mark->texCoordAxisX).v[2] ^ uVar15;
+              FX_ExpandMarkVerts_GetColor(marksSystem,mark,local_134);
+              atlasIndex = FX_CalculateMarkAtlasFrame(marksSystem,mark);
+              uVar10 = FX_MarkToHandle(marksSystem,mark);
+              color = local_134;
+              origin = &local_f0;
             }
             else {
-              local_128._12_8_ = *(undefined8 *)&pFVar15->texCoordAxisX;
-              local_128._20_8_ = *(undefined8 *)((longlong)&pFVar15->texCoordAxisX + 8);
-              local_128._32_4_ = (pFVar15->texCoordAxisY).v[2];
-              local_128._28_4_ = (pFVar15->texCoordAxisY).v[1];
-              local_100.v[0] = fVar6 + (pFVar15->origin).v[0];
-              local_100.v[2] = fVar18 + (pFVar15->origin).v[2];
-              local_100.v[1] = fVar3 + (pFVar15->origin).v[1];
-              FX_ExpandMarkVerts_GetColor(param_1,pFVar15,local_138);
-              iVar11 = FX_CalculateMarkAtlasFrame(param_1,pFVar15);
-              uVar10 = FX_MarkToHandle(param_1,pFVar15);
-              puVar16 = local_138;
-              pvVar13 = &local_100;
+              local_128._12_8_ = *(undefined8 *)&mark->texCoordAxisX;
+              local_128._20_8_ = *(undefined8 *)((longlong)&mark->texCoordAxisX + 8);
+              local_128._32_4_ = (mark->texCoordAxisY).v[2];
+              local_128._28_4_ = (mark->texCoordAxisY).v[1];
+              local_100.v[0] = fVar6 + (mark->origin).v[0];
+              local_100.v[2] = fVar14 + (mark->origin).v[2];
+              local_100.v[1] = fVar3 + (mark->origin).v[1];
+              FX_ExpandMarkVerts_GetColor(marksSystem,mark,local_138);
+              atlasIndex = FX_CalculateMarkAtlasFrame(marksSystem,mark);
+              uVar10 = FX_MarkToHandle(marksSystem,mark);
+              color = local_138;
+              origin = &local_100;
             }
             R_AddMarkDecalVolume
-                      (pvVar13,&pFVar15->halfSize,(tmat33_t<vec3_t> *)local_128,puVar16,
-                       pFVar15->material,iVar11,0,uVar10);
-            fVar18 = 2.0;
+                      (origin,&mark->halfSize,(tmat33_t<vec3_t> *)local_128,color,mark->material,
+                       atlasIndex,0,uVar10);
+            fVar14 = 2.0;
           }
           else {
-            FX_FreeMark(param_1,pFVar15,-0x10);
+            FX_FreeMark(marksSystem,mark,-0x10);
           }
         }
       }
-    } while (param_2 != 0xffff);
+    } while (head != 0xffff);
   }
   return true;
 }
@@ -4654,17 +4671,17 @@ FX_GenerateMarkVertsForList_Glass
 
 bool __cdecl
 FX_GenerateMarkVertsForList_WorldBrush
-          (FxMarksSystem *param_1,ushort param_2,FxCamera *param_3,uint *param_4)
+          (FxMarksSystem *marksSystem,ushort head,FxCamera *camera,uint *indexCount)
 
 {
   bool bVar1;
   undefined1 uVar2;
   bool bVar3;
-  ushort uVar4;
-  int iVar5;
-  FxMark *pFVar6;
-  undefined1 auVar7 [16];
-  uint uVar8;
+  ushort uid;
+  int atlasIndex;
+  FxMark *mark;
+  undefined1 auVar4 [16];
+  uint uVar5;
   undefined1 auStackY_e8 [32];
   uchar local_a8 [16];
   __m128 local_98;
@@ -4674,58 +4691,58 @@ FX_GenerateMarkVertsForList_WorldBrush
   
   local_50 = __security_cookie ^ (ulonglong)auStackY_e8;
   bVar1 = (fx_marks->current).enabled;
-  if (param_2 != 0xffff) {
-    uVar8 = 0x80000000;
+  if (head != 0xffff) {
+    uVar5 = 0x80000000;
     do {
-      if (0x1ff < param_2) {
+      if (0x1ff < head) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_marks.h",0xb6,
                            ASSERT_TYPE_ASSERT,"(unsigned)( handle ) < (unsigned)( 512 )",
                            "handle doesn\'t index FX_MARKS_LIMIT\n\t%i not in [0, %i)");
       }
-      if (param_1 == (FxMarksSystem *)0x0) {
+      if (marksSystem == (FxMarksSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_marks.h",0xb7,
                            ASSERT_TYPE_ASSERT,"(marksSystem)","%s");
       }
-      pFVar6 = param_1->marks + param_2;
-      param_2 = pFVar6->nextMark;
-      if ((pFVar6->affectsGameplay != 0) || (bVar1 != false)) {
-        auVar7._4_8_ = local_88._4_8_;
-        auVar7._0_4_ = (pFVar6->origin).v[0];
-        auVar7._12_4_ = 0;
-        auVar7 = vinsertps_avx(auVar7,ZEXT416((uint)(pFVar6->origin).v[1]),0x10);
-        local_98 = (__m128)vinsertps_avx(auVar7,ZEXT416((uint)(pFVar6->origin).v[2]),0x20);
+      mark = marksSystem->marks + head;
+      head = mark->nextMark;
+      if ((mark->affectsGameplay != 0) || (bVar1 != false)) {
+        auVar4._4_8_ = local_88._4_8_;
+        auVar4._0_4_ = (mark->origin).v[0];
+        auVar4._12_4_ = 0;
+        auVar4 = vinsertps_avx(auVar4,ZEXT416((uint)(mark->origin).v[1]),0x10);
+        local_98 = (__m128)vinsertps_avx(auVar4,ZEXT416((uint)(mark->origin).v[2]),0x20);
         local_88 = local_98;
-        bVar3 = FX_CullSphere(param_3,(uint)param_3->frustumPlaneCount,(float4 *)&local_98,
-                              pFVar6->radius,false);
+        bVar3 = FX_CullSphere(camera,(uint)camera->frustumPlaneCount,(float4 *)&local_98,
+                              mark->radius,false);
         if (!bVar3) {
-          if (pFVar6->lerpedZeroAlpha == '\0') {
-            FX_AddDecalVolumeMark(param_1,pFVar6,0);
-            if (pFVar6->transparentSurface != '\0') {
-              local_78._0_4_ = (uint)(pFVar6->texCoordAxisZ).v[0] ^ uVar8;
-              local_78._4_4_ = (uint)(pFVar6->texCoordAxisZ).v[1] ^ uVar8;
-              local_78._8_4_ = (uint)(pFVar6->texCoordAxisZ).v[2] ^ uVar8;
-              local_78._12_4_ = (uint)(pFVar6->texCoordAxisX).v[0] ^ uVar8;
-              local_78._16_4_ = (uint)(pFVar6->texCoordAxisX).v[1] ^ uVar8;
-              local_78._24_4_ = (pFVar6->texCoordAxisY).v[0];
-              local_78._20_4_ = (uint)(pFVar6->texCoordAxisX).v[2] ^ uVar8;
-              local_78._28_4_ = (pFVar6->texCoordAxisY).v[1];
-              local_78._32_4_ = (pFVar6->texCoordAxisY).v[2];
-              FX_ExpandMarkVerts_GetColor(param_1,pFVar6,local_a8);
-              iVar5 = FX_CalculateMarkAtlasFrame(param_1,pFVar6);
-              uVar4 = FX_MarkToHandle(param_1,pFVar6);
+          if (mark->lerpedZeroAlpha == '\0') {
+            FX_AddDecalVolumeMark(marksSystem,mark,0);
+            if (mark->transparentSurface != '\0') {
+              local_78._0_4_ = (uint)(mark->texCoordAxisZ).v[0] ^ uVar5;
+              local_78._4_4_ = (uint)(mark->texCoordAxisZ).v[1] ^ uVar5;
+              local_78._8_4_ = (uint)(mark->texCoordAxisZ).v[2] ^ uVar5;
+              local_78._12_4_ = (uint)(mark->texCoordAxisX).v[0] ^ uVar5;
+              local_78._16_4_ = (uint)(mark->texCoordAxisX).v[1] ^ uVar5;
+              local_78._24_4_ = (mark->texCoordAxisY).v[0];
+              local_78._20_4_ = (uint)(mark->texCoordAxisX).v[2] ^ uVar5;
+              local_78._28_4_ = (mark->texCoordAxisY).v[1];
+              local_78._32_4_ = (mark->texCoordAxisY).v[2];
+              FX_ExpandMarkVerts_GetColor(marksSystem,mark,local_a8);
+              atlasIndex = FX_CalculateMarkAtlasFrame(marksSystem,mark);
+              uid = FX_MarkToHandle(marksSystem,mark);
               R_AddMarkDecalVolume
-                        (&pFVar6->origin,&pFVar6->halfSize,&local_78,local_a8,pFVar6->material,iVar5
-                         ,0,uVar4);
+                        (&mark->origin,&mark->halfSize,&local_78,local_a8,mark->material,atlasIndex,
+                         0,uid);
             }
           }
           else {
-            FX_FreeMark(param_1,pFVar6,-0x11);
+            FX_FreeMark(marksSystem,mark,-0x11);
           }
         }
       }
-    } while (param_2 != 0xffff);
+    } while (head != 0xffff);
   }
   return true;
 }
@@ -4751,16 +4768,16 @@ FX_GenerateMarkVertsForList_WorldBrush
 
 void __cdecl
 FX_GenerateMarkVertsForEntXModel
-          (FxMarksSystem *param_1,FxCamera *param_2,LocalClientNum_t param_3,int param_4,
-          uint *param_5,GfxScaledPlacement *param_6,DObj *param_7)
+          (FxMarksSystem *marksSystem,FxCamera *camera,LocalClientNum_t localClientNum,int entId,
+          uint *indexCount,GfxScaledPlacement *placement,DObj *dobj)
 
 {
-  ushort uVar1;
+  ushort head;
   
-  uVar1 = param_1->entFirstMarkHandles[param_4];
-  if (uVar1 != 0xffff) {
+  head = marksSystem->entFirstMarkHandles[entId];
+  if (head != 0xffff) {
     Profile_Begin(0xe4);
-    FX_GenerateMarkVertsForList_EntXModel(param_1,uVar1,param_2,param_5,param_7,param_6);
+    FX_GenerateMarkVertsForList_EntXModel(marksSystem,head,camera,indexCount,dobj,placement);
     Profile_EndInternal((double *)0x0);
   }
   return;
@@ -4789,38 +4806,39 @@ FX_GenerateMarkVertsForEntXModel
 
 void __cdecl
 FX_GenerateMarkVertsForEntDObj_internal
-          (FxMarksSystem *param_1,FxCamera *param_2,LocalClientNum_t param_3,uint *param_4,
-          DObj *param_5,ushort param_6)
+          (FxMarksSystem *marksSystem,FxCamera *camera,LocalClientNum_t localClientNum,
+          uint *indexCount,DObj *remoteDObj,ushort entMarkListHead)
 
 {
-  DObjAnimMat *pDVar1;
-  int iVar2;
+  DObjAnimMat *boneMtxList;
+  int iVar1;
   undefined1 auStackY_88 [32];
   DObjPartBits local_48;
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_88;
-  if (param_5 == (DObj *)0x0) {
+  if (remoteDObj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_marks.cpp",0xa08,
                        ASSERT_TYPE_ASSERT,"(remoteDObj)","%s");
   }
-  if (param_1 == (FxMarksSystem *)0x0) {
+  if (marksSystem == (FxMarksSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_marks.cpp",0xa09,
                        ASSERT_TYPE_ASSERT,"(marksSystem)","%s");
   }
-  if (param_6 != 0xffff) {
+  if (entMarkListHead != 0xffff) {
     Profile_Begin(0xe4);
-    DObjLock(param_5);
-    iVar2 = CL_Pose_GetSkelTimeStamp();
-    iVar2 = DObjSkelExists(param_5,iVar2);
-    if (iVar2 != 0) {
-      pDVar1 = (param_5->skel).mat;
-      DObjGetHidePartBits(param_5,&local_48);
-      FX_GenerateMarkVertsForList_EntDObj(param_1,param_6,param_2,param_4,param_5,pDVar1,&local_48);
+    DObjLock(remoteDObj);
+    iVar1 = CL_Pose_GetSkelTimeStamp();
+    iVar1 = DObjSkelExists(remoteDObj,iVar1);
+    if (iVar1 != 0) {
+      boneMtxList = (remoteDObj->skel).mat;
+      DObjGetHidePartBits(remoteDObj,&local_48);
+      FX_GenerateMarkVertsForList_EntDObj
+                (marksSystem,entMarkListHead,camera,indexCount,remoteDObj,boneMtxList,&local_48);
     }
-    DObjUnlock(param_5);
+    DObjUnlock(remoteDObj);
     Profile_EndInternal((double *)0x0);
   }
   return;
@@ -4847,12 +4865,13 @@ FX_GenerateMarkVertsForEntDObj_internal
 
 void __cdecl
 FX_GenerateMarkVertsForEntDObj
-          (FxMarksSystem *param_1,FxCamera *param_2,LocalClientNum_t param_3,int param_4,
-          uint *param_5,DObj *param_6)
+          (FxMarksSystem *marksSystem,FxCamera *camera,LocalClientNum_t localClientNum,int entId,
+          uint *indexCount,DObj *remoteDobj)
 
 {
   FX_GenerateMarkVertsForEntDObj_internal
-            (param_1,param_2,param_3,param_5,param_6,param_1->entFirstMarkHandles[param_4]);
+            (marksSystem,camera,localClientNum,indexCount,remoteDobj,
+             marksSystem->entFirstMarkHandles[entId]);
   return;
 }
 
@@ -4877,12 +4896,13 @@ FX_GenerateMarkVertsForEntDObj
 
 void __cdecl
 FX_GenerateMarkVertsForViewmodelDObj
-          (FxMarksSystem *param_1,FxCamera *param_2,LocalClientNum_t param_3,int param_4,
-          uint *param_5,DObj *param_6)
+          (FxMarksSystem *marksSystem,FxCamera *camera,LocalClientNum_t localClientNum,
+          int viewmodelClientIndex,uint *indexCount,DObj *remoteDobj)
 
 {
   FX_GenerateMarkVertsForEntDObj_internal
-            (param_1,param_2,param_3,param_5,param_6,param_1->firstViewmodelMarkHandle[param_4]);
+            (marksSystem,camera,localClientNum,indexCount,remoteDobj,
+             marksSystem->firstViewmodelMarkHandle[viewmodelClientIndex]);
   return;
 }
 
@@ -4898,21 +4918,21 @@ FX_GenerateMarkVertsForViewmodelDObj
 
 void __cdecl
 FX_GenerateMarkVertsForEntBrush
-          (FxMarksSystem *param_1,FxCamera *param_2,LocalClientNum_t param_3,int param_4,
-          uint *param_5,GfxPlacement *param_6)
+          (FxMarksSystem *marksSystem,FxCamera *camera,LocalClientNum_t localClientNum,int entId,
+          uint *indexCount,GfxPlacement *placement)
 
 {
-  ushort uVar1;
+  ushort head;
   
-  if (param_6 == (GfxPlacement *)0x0) {
+  if (placement == (GfxPlacement *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_marks.cpp",0xa3c,
                        ASSERT_TYPE_ASSERT,"(placement)","%s");
   }
-  uVar1 = param_1->entFirstMarkHandles[param_4];
-  if (uVar1 != 0xffff) {
+  head = marksSystem->entFirstMarkHandles[entId];
+  if (head != 0xffff) {
     Profile_Begin(0xe4);
-    FX_GenerateMarkVertsForList_EntBrush(param_1,param_2,uVar1,param_5,param_6);
+    FX_GenerateMarkVertsForList_EntBrush(marksSystem,camera,head,indexCount,placement);
     Profile_EndInternal((double *)0x0);
   }
   return;
@@ -4936,18 +4956,18 @@ FX_GenerateMarkVertsForEntBrush
 
 void __cdecl
 FX_GenerateMarkVertsForStaticModels
-          (FxMarksSystem *param_1,FxCamera *param_2,LocalClientNum_t param_3,int param_4,
-          uint *param_5,uint *param_6)
+          (FxMarksSystem *marksSystem,FxCamera *camera,LocalClientNum_t localClientNum,
+          int smodelCount,uint *smodelVisLods,uint *indexCount)
 
 {
   bool bVar1;
   FxMark *pFVar2;
   bool bVar3;
   ushort uVar4;
+  FxMark *mark;
   FxMark *pFVar5;
-  FxMark *pFVar6;
-  ushort uVar7;
-  undefined1 auVar8 [16];
+  ushort uVar6;
+  undefined1 auVar7 [16];
   undefined1 auStackY_b8 [32];
   __m128 local_68;
   __m128 local_58;
@@ -4961,14 +4981,14 @@ FX_GenerateMarkVertsForStaticModels
   }
   bVar1 = (fx_marks->current).enabled;
   Profile_Begin(0xe3);
-  pFVar2 = param_1->marks;
-  uVar7 = 0;
+  pFVar2 = marksSystem->marks;
+  uVar6 = 0;
   if (pFVar2 == (FxMark *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_marks.h",0xac,
                        ASSERT_TYPE_ASSERT,"(mark)","%s");
   }
-  uVar4 = (ushort)(((longlong)pFVar2 - (longlong)param_1->marks) / 0xa0);
+  uVar4 = (ushort)(((longlong)pFVar2 - (longlong)marksSystem->marks) / 0xa0);
   if (0x1ff < uVar4) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_marks.h",0xaf,
@@ -4976,21 +4996,21 @@ FX_GenerateMarkVertsForStaticModels
                        "handle doesn\'t index FX_MARKS_LIMIT\n\t%i not in [0, %i)");
   }
   if (uVar4 == 0) {
-    pFVar6 = param_1->marks;
+    pFVar5 = marksSystem->marks;
     do {
-      if (pFVar6 == pFVar2 + 0x200) {
+      if (pFVar5 == pFVar2 + 0x200) {
         Profile_EndInternal((double *)0x0);
         return;
       }
-      if ((((pFVar6->affectsGameplay != 0) || (bVar1 != false)) && (pFVar6->timeDrawn != -1)) &&
-         (pFVar6->prevMark == 0xffff)) {
-        if (&pFVar6->context == (GfxMarkContext *)0x0) {
+      if ((((pFVar5->affectsGameplay != 0) || (bVar1 != false)) && (pFVar5->timeDrawn != -1)) &&
+         (pFVar5->prevMark == 0xffff)) {
+        if (&pFVar5->context == (GfxMarkContext *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\renderer\\tr_types.h",0x7cc,
                              ASSERT_TYPE_ASSERT,"(context)","%s");
         }
-        uVar4 = uVar7;
-        if ((pFVar6->context).modelType == '\x02') {
+        uVar4 = uVar6;
+        if ((pFVar5->context).modelType == '\x02') {
           while (uVar4 != 0xffff) {
             if (0x1ff < uVar4) {
                     /* WARNING: Subroutine does not return */
@@ -4998,29 +5018,29 @@ FX_GenerateMarkVertsForStaticModels
                                  0xb6,ASSERT_TYPE_ASSERT,"(unsigned)( handle ) < (unsigned)( 512 )",
                                  "handle doesn\'t index FX_MARKS_LIMIT\n\t%i not in [0, %i)");
             }
-            pFVar5 = param_1->marks + uVar4;
-            uVar4 = pFVar5->nextMark;
-            if (pFVar5->lerpedZeroAlpha == '\0') {
-              auVar8._4_8_ = local_58._4_8_;
-              auVar8._0_4_ = (pFVar5->origin).v[0];
-              auVar8._12_4_ = 0;
-              auVar8 = vinsertps_avx(auVar8,ZEXT416((uint)(pFVar5->origin).v[1]),0x10);
-              local_68 = (__m128)vinsertps_avx(auVar8,ZEXT416((uint)(pFVar5->origin).v[2]),0x20);
+            mark = marksSystem->marks + uVar4;
+            uVar4 = mark->nextMark;
+            if (mark->lerpedZeroAlpha == '\0') {
+              auVar7._4_8_ = local_58._4_8_;
+              auVar7._0_4_ = (mark->origin).v[0];
+              auVar7._12_4_ = 0;
+              auVar7 = vinsertps_avx(auVar7,ZEXT416((uint)(mark->origin).v[1]),0x10);
+              local_68 = (__m128)vinsertps_avx(auVar7,ZEXT416((uint)(mark->origin).v[2]),0x20);
               local_58 = local_68;
-              bVar3 = FX_CullSphere(param_2,(uint)param_2->frustumPlaneCount,(float4 *)&local_68,
-                                    pFVar5->radius,false);
+              bVar3 = FX_CullSphere(camera,(uint)camera->frustumPlaneCount,(float4 *)&local_68,
+                                    mark->radius,false);
               if (!bVar3) {
-                FX_AddDecalVolumeMark(param_1,pFVar5,0);
+                FX_AddDecalVolumeMark(marksSystem,mark,0);
               }
             }
             else {
-              FX_FreeMark(param_1,pFVar5,-0xf);
+              FX_FreeMark(marksSystem,mark,-0xf);
             }
           }
         }
       }
-      pFVar6 = pFVar6 + 1;
-      uVar7 = uVar7 + 1;
+      pFVar5 = pFVar5 + 1;
+      uVar6 = uVar6 + 1;
     } while( true );
   }
                     /* WARNING: Subroutine does not return */
@@ -5044,17 +5064,17 @@ FX_GenerateMarkVertsForStaticModels
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl FX_GenerateMarkVertsForGlass(LocalClientNum_t param_1)
+void __cdecl FX_GenerateMarkVertsForGlass(LocalClientNum_t localClientNum)
 
 {
   int *piVar1;
   int iVar2;
-  FxMarksSystem *pFVar3;
-  FxSystem *pFVar4;
+  FxMarksSystem *marksSystem;
+  FxSystem *pFVar3;
   uint local_res10 [2];
   
   if ((fx_marks_all->current).enabled != false) {
-    piVar1 = g_markThread + (int)param_1;
+    piVar1 = g_markThread + (int)localClientNum;
     LOCK();
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + 1;
@@ -5065,10 +5085,10 @@ void __cdecl FX_GenerateMarkVertsForGlass(LocalClientNum_t param_1)
                          ASSERT_TYPE_ASSERT,
                          "(Sys_InterlockedIncrement( &g_markThread[localClientNum] ) == 1)","%s");
     }
-    pFVar3 = FX_GetMarksSystem(param_1);
-    pFVar4 = FX_GetSystem(param_1);
+    marksSystem = FX_GetMarksSystem(localClientNum);
+    pFVar3 = FX_GetSystem(localClientNum);
     FX_GenerateMarkVertsForList_Glass
-              (pFVar3,pFVar3->firstGlassMarkHandle,&pFVar4->camera,local_res10);
+              (marksSystem,marksSystem->firstGlassMarkHandle,&pFVar3->camera,local_res10);
     LOCK();
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
@@ -5098,19 +5118,19 @@ void __cdecl FX_GenerateMarkVertsForGlass(LocalClientNum_t param_1)
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl FX_GenerateMarkVertsForGlassCmd(void *param_1)
+void __cdecl FX_GenerateMarkVertsForGlassCmd(void *cmdInfo)
 
 {
   int *piVar1;
   int iVar2;
-  LocalClientNum_t LVar3;
-  FxMarksSystem *pFVar4;
-  FxSystem *pFVar5;
+  LocalClientNum_t localClientNum;
+  FxMarksSystem *marksSystem;
+  FxSystem *pFVar3;
   uint local_res8 [2];
   
   if ((fx_marks_all->current).enabled != false) {
-    LVar3 = *(LocalClientNum_t *)param_1;
-    piVar1 = g_markThread + (int)LVar3;
+    localClientNum = *(LocalClientNum_t *)cmdInfo;
+    piVar1 = g_markThread + (int)localClientNum;
     LOCK();
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + 1;
@@ -5121,10 +5141,10 @@ void __cdecl FX_GenerateMarkVertsForGlassCmd(void *param_1)
                          ASSERT_TYPE_ASSERT,
                          "(Sys_InterlockedIncrement( &g_markThread[localClientNum] ) == 1)","%s");
     }
-    pFVar4 = FX_GetMarksSystem(LVar3);
-    pFVar5 = FX_GetSystem(LVar3);
+    marksSystem = FX_GetMarksSystem(localClientNum);
+    pFVar3 = FX_GetSystem(localClientNum);
     FX_GenerateMarkVertsForList_Glass
-              (pFVar4,pFVar4->firstGlassMarkHandle,&pFVar5->camera,local_res8);
+              (marksSystem,marksSystem->firstGlassMarkHandle,&pFVar3->camera,local_res8);
     LOCK();
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
@@ -5151,19 +5171,19 @@ void __cdecl FX_GenerateMarkVertsForGlassCmd(void *param_1)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl FX_GenerateDynMarkVertsCmd(void *param_1)
+void __cdecl FX_GenerateDynMarkVertsCmd(void *cmdInfo)
 
 {
   int *piVar1;
   int iVar2;
-  FxMarksSystem *pFVar3;
-  longlong lVar4;
+  FxMarksSystem *marksSystem;
+  longlong lVar3;
   uint local_res8 [2];
   
-  if ((*(char *)((longlong)param_1 + 0x54) != '\0') &&
-     ((*(char *)((longlong)param_1 + 0x55) != '\0' || (*(char *)((longlong)param_1 + 0x56) != '\0'))
+  if ((*(char *)((longlong)cmdInfo + 0x54) != '\0') &&
+     ((*(char *)((longlong)cmdInfo + 0x55) != '\0' || (*(char *)((longlong)cmdInfo + 0x56) != '\0'))
      )) {
-    piVar1 = g_markThread + *(int *)((longlong)param_1 + 0x50);
+    piVar1 = g_markThread + *(int *)((longlong)cmdInfo + 0x50);
     LOCK();
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + 1;
@@ -5175,18 +5195,20 @@ void __cdecl FX_GenerateDynMarkVertsCmd(void *param_1)
                          "(Sys_InterlockedIncrement( &g_markThread[cmd->localClientNum] ) == 1)",
                          "%s");
     }
-    pFVar3 = *(FxMarksSystem **)((longlong)param_1 + 0x48);
-    lVar4 = *(longlong *)((longlong)param_1 + 0x40);
-    if ((*(char *)((longlong)param_1 + 0x55) != '\0') && (*(int *)((longlong)param_1 + 0x28) != 0))
+    marksSystem = *(FxMarksSystem **)((longlong)cmdInfo + 0x48);
+    lVar3 = *(longlong *)((longlong)cmdInfo + 0x40);
+    if ((*(char *)((longlong)cmdInfo + 0x55) != '\0') && (*(int *)((longlong)cmdInfo + 0x28) != 0))
     {
       FX_GenerateMarkVertsForStaticModels
-                (pFVar3,(FxCamera *)(lVar4 + 0x60),*(LocalClientNum_t *)((longlong)param_1 + 0x50),
-                 *(int *)((longlong)param_1 + 0x28),*(uint **)param_1,local_res8);
+                (marksSystem,(FxCamera *)(lVar3 + 0x60),
+                 *(LocalClientNum_t *)((longlong)cmdInfo + 0x50),*(int *)((longlong)cmdInfo + 0x28),
+                 *(uint **)cmdInfo,local_res8);
     }
-    if (*(char *)((longlong)param_1 + 0x56) != '\0') {
-      R_GenerateMarkVertsForDynamicModels(pFVar3,(FxCamera *)(lVar4 + 0x60),param_1,local_res8,0);
+    if (*(char *)((longlong)cmdInfo + 0x56) != '\0') {
+      R_GenerateMarkVertsForDynamicModels
+                (marksSystem,(FxCamera *)(lVar3 + 0x60),cmdInfo,local_res8,0);
     }
-    piVar1 = g_markThread + *(int *)((longlong)param_1 + 0x50);
+    piVar1 = g_markThread + *(int *)((longlong)cmdInfo + 0x50);
     LOCK();
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
@@ -5216,17 +5238,17 @@ void __cdecl FX_GenerateDynMarkVertsCmd(void *param_1)
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl FX_GenerateMarkVertsCmd(void *param_1)
+void __cdecl FX_GenerateMarkVertsCmd(void *cmdInfo)
 
 {
   int *piVar1;
   int iVar2;
-  FxMarksSystem *pFVar3;
+  FxMarksSystem *marksSystem;
   uint local_res8 [2];
   
   if ((fx_marks_all->current).enabled != false) {
-    iVar2 = *(int *)((longlong)param_1 + 0x10);
-    pFVar3 = *(FxMarksSystem **)((longlong)param_1 + 8);
+    iVar2 = *(int *)((longlong)cmdInfo + 0x10);
+    marksSystem = *(FxMarksSystem **)((longlong)cmdInfo + 8);
     Profile_Begin(0xe5);
     piVar1 = g_markThread + iVar2;
     LOCK();
@@ -5240,8 +5262,8 @@ void __cdecl FX_GenerateMarkVertsCmd(void *param_1)
                          "(Sys_InterlockedIncrement( &g_markThread[localClientNum] ) == 1)","%s");
     }
     FX_GenerateMarkVertsForList_WorldBrush
-              (pFVar3,pFVar3->firstActiveWorldMarkHandle,(FxCamera *)((longlong)param_1 + 0x20),
-               local_res8);
+              (marksSystem,marksSystem->firstActiveWorldMarkHandle,
+               (FxCamera *)((longlong)cmdInfo + 0x20),local_res8);
     LOCK();
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
@@ -5274,20 +5296,22 @@ void __cdecl FX_GenerateMarkVertsCmd(void *param_1)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl FX_FillGenerateModelMarksCmd(LocalClientNum_t param_1,FxGenerateModelMarksCmd *param_2)
+void __cdecl
+FX_FillGenerateModelMarksCmd
+          (LocalClientNum_t localClientNum,FxGenerateModelMarksCmd *genModelMarksCmd)
 
 {
   FxSystem *pFVar1;
   FxMarksSystem *pFVar2;
   
-  param_2->localClientNum = param_1;
-  pFVar1 = FX_GetSystem(param_1);
-  param_2->system = pFVar1;
-  pFVar2 = FX_GetMarksSystem(param_1);
-  param_2->marksSystem = pFVar2;
-  param_2->marksEnabled = (fx_marks_all->current).enabled;
-  param_2->marksSmodels = (fx_marks_smodels->current).enabled;
-  param_2->marksEnts = (fx_marks_ents->current).enabled;
+  genModelMarksCmd->localClientNum = localClientNum;
+  pFVar1 = FX_GetSystem(localClientNum);
+  genModelMarksCmd->system = pFVar1;
+  pFVar2 = FX_GetMarksSystem(localClientNum);
+  genModelMarksCmd->marksSystem = pFVar2;
+  genModelMarksCmd->marksEnabled = (fx_marks_all->current).enabled;
+  genModelMarksCmd->marksSmodels = (fx_marks_smodels->current).enabled;
+  genModelMarksCmd->marksEnts = (fx_marks_ents->current).enabled;
   return;
 }
 
@@ -5301,19 +5325,19 @@ void __cdecl FX_FillGenerateModelMarksCmd(LocalClientNum_t param_1,FxGenerateMod
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-uint __cdecl FX_EntHasMarks(LocalClientNum_t param_1,uint param_2)
+uint __cdecl FX_EntHasMarks(LocalClientNum_t clientIndex,uint entNum)
 
 {
   FxMarksSystem *pFVar1;
   
-  pFVar1 = FX_GetMarksSystem(param_1);
-  if (param_2 == 0x800) {
+  pFVar1 = FX_GetMarksSystem(clientIndex);
+  if (entNum == 0x800) {
     return (uint)(pFVar1->firstViewmodelMarkHandle[0] != 0xffff);
   }
-  if (0x800 < param_2) {
+  if (0x800 < entNum) {
     return 0;
   }
-  if (0x7ff < param_2) {
+  if (0x7ff < entNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_marks.cpp",0xb15,
                        ASSERT_TYPE_ASSERT,
@@ -5322,7 +5346,7 @@ uint __cdecl FX_EntHasMarks(LocalClientNum_t param_1,uint param_2)
                        "entNum doesn\'t index ARRAY_COUNT( FxMarksSystem::entFirstMarkHandles )\n\t%i not in [0, %i)"
                       );
   }
-  return (uint)(pFVar1->entFirstMarkHandles[param_2] != 0xffff);
+  return (uint)(pFVar1->entFirstMarkHandles[entNum] != 0xffff);
 }
 
 
@@ -5335,22 +5359,22 @@ uint __cdecl FX_EntHasMarks(LocalClientNum_t param_1,uint param_2)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-uint __cdecl FX_EntHasMarks(LocalClientNum_t param_1,uint param_2,uint param_3)
+uint __cdecl FX_EntHasMarks(LocalClientNum_t clientIndex,uint entNum,uint modelIndex)
 
 {
   int iVar1;
   uint uVar2;
-  FxMarksSystem *pFVar3;
-  FxMark *pFVar4;
-  ushort uVar5;
+  FxMarksSystem *marksSystem;
+  FxMark *pFVar3;
+  ushort handle;
   
-  pFVar3 = FX_GetMarksSystem(param_1);
-  if (param_2 == 0x800) {
-    uVar2 = (uint)(pFVar3->firstViewmodelMarkHandle[0] != 0xffff);
+  marksSystem = FX_GetMarksSystem(clientIndex);
+  if (entNum == 0x800) {
+    uVar2 = (uint)(marksSystem->firstViewmodelMarkHandle[0] != 0xffff);
   }
   else {
-    if (param_2 < 0x801) {
-      if (0x7ff < param_2) {
+    if (entNum < 0x801) {
+      if (0x7ff < entNum) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_marks.cpp",0xb25,
                            ASSERT_TYPE_ASSERT,
@@ -5359,14 +5383,14 @@ uint __cdecl FX_EntHasMarks(LocalClientNum_t param_1,uint param_2,uint param_3)
                            "entNum doesn\'t index ARRAY_COUNT( FxMarksSystem::entFirstMarkHandles )\n\t%i not in [0, %i)"
                           );
       }
-      uVar5 = pFVar3->entFirstMarkHandles[param_2];
-      if (uVar5 != 0xffff) {
-        while (uVar5 != 0xffff) {
-          pFVar4 = FX_MarkFromHandle(pFVar3,uVar5);
-          uVar5 = pFVar4->nextMark;
-          iVar1 = FX_GetMarkContext_ModelType(&pFVar4->context);
+      handle = marksSystem->entFirstMarkHandles[entNum];
+      if (handle != 0xffff) {
+        while (handle != 0xffff) {
+          pFVar3 = FX_MarkFromHandle(marksSystem,handle);
+          handle = pFVar3->nextMark;
+          iVar1 = FX_GetMarkContext_ModelType(&pFVar3->context);
           if ((iVar1 == 4) &&
-             (uVar2 = FX_GetMarkContext_DObjModelIndex(&pFVar4->context), uVar2 == param_3)) {
+             (uVar2 = FX_GetMarkContext_DObjModelIndex(&pFVar3->context), uVar2 == modelIndex)) {
             return 1;
           }
         }
@@ -5399,7 +5423,8 @@ uint __cdecl FX_EntHasMarks(LocalClientNum_t param_1,uint param_2,uint param_3)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
 void __cdecl
-FX_BeginModelMarkIterator(FxModelMarkIterator *param_1,LocalClientNum_t param_2,uint param_3)
+FX_BeginModelMarkIterator
+          (FxModelMarkIterator *markIterator,LocalClientNum_t clientIndex,uint modelIndex)
 
 {
   int *piVar1;
@@ -5408,27 +5433,28 @@ FX_BeginModelMarkIterator(FxModelMarkIterator *param_1,LocalClientNum_t param_2,
   FxMarksSystem *pFVar4;
   uint uVar5;
   
-  piVar1 = g_markThread + (int)param_2;
+  piVar1 = g_markThread + (int)clientIndex;
   LOCK();
   iVar2 = *piVar1;
   *piVar1 = *piVar1 + 1;
   UNLOCK();
   if (iVar2 == 0) {
-    pFVar4 = FX_GetMarksSystem(param_2);
-    uVar5 = scene.sceneModel[param_3].entnum;
-    param_1->clientIndex = param_2;
-    if ((scene.sceneModel[param_3].obj == (DObj *)0x0) || (gfxCfg.entnumOrdinaryEnd <= uVar5)) {
-      param_1->markHandle = 0xffff;
+    pFVar4 = FX_GetMarksSystem(clientIndex);
+    uVar5 = scene.sceneModel[modelIndex].entnum;
+    markIterator->clientIndex = clientIndex;
+    if ((scene.sceneModel[modelIndex].obj == (DObj *)0x0) || (gfxCfg.entnumOrdinaryEnd <= uVar5)) {
+      markIterator->markHandle = 0xffff;
     }
     else {
       uVar3 = pFVar4->entFirstMarkHandles[uVar5];
-      param_1->markHandle = uVar3;
+      markIterator->markHandle = uVar3;
       if (uVar3 != 0xffff) {
-        param_1->modelIndex = param_3;
-        param_1->entnum = uVar5;
-        DObjGetHidePartBits(scene.sceneModel[param_3].obj,&param_1->hidePartBits);
+        markIterator->modelIndex = modelIndex;
+        markIterator->entnum = uVar5;
+        DObjGetHidePartBits(scene.sceneModel[modelIndex].obj,&markIterator->hidePartBits);
         FX_GenerateMarkVertsForMark_MatrixFromScaledPlacement
-                  (&scene.sceneModel[param_3].placement,&vec3_origin,&param_1->transformMatrix);
+                  (&scene.sceneModel[modelIndex].placement,&vec3_origin,
+                   &markIterator->transformMatrix);
       }
     }
     return;
@@ -5449,20 +5475,20 @@ FX_BeginModelMarkIterator(FxModelMarkIterator *param_1,LocalClientNum_t param_2,
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-bool __cdecl FX_GetModelMarkFromIterator(FxModelMarkIterator *param_1,FxMarkResult *param_2)
+bool __cdecl FX_GetModelMarkFromIterator(FxModelMarkIterator *markIterator,FxMarkResult *markResult)
 
 {
   float fVar1;
   bool bVar2;
   int iVar3;
-  FxMarksSystem *pFVar4;
-  FxMark *pFVar5;
-  tmat43_t<vec3_t> *ptVar6;
+  FxMarksSystem *marksSystem;
+  FxMark *mark;
+  tmat43_t<vec3_t> *in2;
   
-  pFVar4 = FX_GetMarksSystem(param_1->clientIndex);
+  marksSystem = FX_GetMarksSystem(markIterator->clientIndex);
   while( true ) {
-    if (param_1->markHandle == 0xffff) {
-      iVar3 = Sys_InterlockedDecrement(g_markThread + (int)param_1->clientIndex);
+    if (markIterator->markHandle == 0xffff) {
+      iVar3 = Sys_InterlockedDecrement(g_markThread + (int)markIterator->clientIndex);
       if (iVar3 == 0) {
         return false;
       }
@@ -5472,54 +5498,54 @@ bool __cdecl FX_GetModelMarkFromIterator(FxModelMarkIterator *param_1,FxMarkResu
                          "(Sys_InterlockedDecrement( &g_markThread[markIterator->clientIndex] ) == 0)"
                          ,"%s");
     }
-    pFVar5 = FX_MarkFromHandle(pFVar4,param_1->markHandle);
-    param_2->markHandle = param_1->markHandle;
-    param_1->markHandle = pFVar5->nextMark;
-    iVar3 = FX_GetMarkContext_ModelType(&pFVar5->context);
+    mark = FX_MarkFromHandle(marksSystem,markIterator->markHandle);
+    markResult->markHandle = markIterator->markHandle;
+    markIterator->markHandle = mark->nextMark;
+    iVar3 = FX_GetMarkContext_ModelType(&mark->context);
     if (iVar3 != 4) break;
-    iVar3 = FX_GetMarkContext_DObjModelIndex(&pFVar5->context);
+    iVar3 = FX_GetMarkContext_DObjModelIndex(&mark->context);
     if (iVar3 != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_marks.cpp",0xb78,
                          ASSERT_TYPE_ASSERT,
                          "(FX_GetMarkContext_DObjModelIndex( &mark->context ) == 0)","%s");
     }
-    if (pFVar5->lerpedZeroAlpha == '\0') {
+    if (mark->lerpedZeroAlpha == '\0') {
       bVar2 = bitarray_base<bitarray<256>_>::testBit
-                        ((bitarray_base<bitarray<256>_> *)&param_1->hidePartBits,
-                         (uint)(pFVar5->context).field2_0x2.lmapIndex);
+                        ((bitarray_base<bitarray<256>_> *)&markIterator->hidePartBits,
+                         (uint)(mark->context).field2_0x2.lmapIndex);
       if (!bVar2) {
-        ptVar6 = &param_1->transformMatrix;
-        *(undefined8 *)&param_2->center = *(undefined8 *)&pFVar5->origin;
-        (param_2->center).v[2] = (pFVar5->origin).v[2];
-        fVar1 = (pFVar5->texCoordAxisZ).v[2];
-        *(undefined8 *)&param_2->axis = *(undefined8 *)&pFVar5->texCoordAxisZ;
-        *(float *)((longlong)&param_2->axis + 8) = fVar1;
-        fVar1 = (pFVar5->texCoordAxisX).v[2];
-        *(undefined8 *)((longlong)&param_2->axis + 0xc) = *(undefined8 *)&pFVar5->texCoordAxisX;
-        *(float *)((longlong)&param_2->axis + 0x14) = fVar1;
-        fVar1 = (pFVar5->texCoordAxisY).v[2];
-        *(undefined8 *)((longlong)&param_2->axis + 0x18) = *(undefined8 *)&pFVar5->texCoordAxisY;
-        *(float *)((longlong)&param_2->axis + 0x20) = fVar1;
-        MatrixTransformVector43(&pFVar5->origin,ptVar6,&param_2->worldCenter);
+        in2 = &markIterator->transformMatrix;
+        *(undefined8 *)&markResult->center = *(undefined8 *)&mark->origin;
+        (markResult->center).v[2] = (mark->origin).v[2];
+        fVar1 = (mark->texCoordAxisZ).v[2];
+        *(undefined8 *)&markResult->axis = *(undefined8 *)&mark->texCoordAxisZ;
+        *(float *)((longlong)&markResult->axis + 8) = fVar1;
+        fVar1 = (mark->texCoordAxisX).v[2];
+        *(undefined8 *)((longlong)&markResult->axis + 0xc) = *(undefined8 *)&mark->texCoordAxisX;
+        *(float *)((longlong)&markResult->axis + 0x14) = fVar1;
+        fVar1 = (mark->texCoordAxisY).v[2];
+        *(undefined8 *)((longlong)&markResult->axis + 0x18) = *(undefined8 *)&mark->texCoordAxisY;
+        *(float *)((longlong)&markResult->axis + 0x20) = fVar1;
+        MatrixTransformVector43(&mark->origin,in2,&markResult->worldCenter);
         MatrixTransformVector
-                  (&pFVar5->texCoordAxisZ,(tmat33_t<vec3_t> *)ptVar6,(param_2->worldAxis).m);
+                  (&mark->texCoordAxisZ,(tmat33_t<vec3_t> *)in2,(markResult->worldAxis).m);
         MatrixTransformVector
-                  (&pFVar5->texCoordAxisX,(tmat33_t<vec3_t> *)ptVar6,(param_2->worldAxis).m + 1);
+                  (&mark->texCoordAxisX,(tmat33_t<vec3_t> *)in2,(markResult->worldAxis).m + 1);
         MatrixTransformVector
-                  (&pFVar5->texCoordAxisY,(tmat33_t<vec3_t> *)ptVar6,(param_2->worldAxis).m + 2);
-        FX_ExpandMarkVerts_GetColor(pFVar4,pFVar5,param_2->color);
-        iVar3 = FX_CalculateMarkAtlasFrame(pFVar4,pFVar5);
-        param_2->atlasIndex = iVar3;
-        *(undefined8 *)&param_2->halfSize = *(undefined8 *)&pFVar5->halfSize;
-        (param_2->halfSize).v[2] = (pFVar5->halfSize).v[2];
-        param_2->material = pFVar5->material;
-        param_2->skinned = pFVar5->skinnedSurface;
+                  (&mark->texCoordAxisY,(tmat33_t<vec3_t> *)in2,(markResult->worldAxis).m + 2);
+        FX_ExpandMarkVerts_GetColor(marksSystem,mark,markResult->color);
+        iVar3 = FX_CalculateMarkAtlasFrame(marksSystem,mark);
+        markResult->atlasIndex = iVar3;
+        *(undefined8 *)&markResult->halfSize = *(undefined8 *)&mark->halfSize;
+        (markResult->halfSize).v[2] = (mark->halfSize).v[2];
+        markResult->material = mark->material;
+        markResult->skinned = mark->skinnedSurface;
         return true;
       }
     }
     else {
-      FX_FreeMark(pFVar4,pFVar5,-10);
+      FX_FreeMark(marksSystem,mark,-10);
     }
   }
                     /* WARNING: Subroutine does not return */
@@ -5553,8 +5579,8 @@ bool __cdecl FX_GetModelMarkFromIterator(FxModelMarkIterator *param_1,FxMarkResu
 
 void __cdecl
 FX_BeginDobjMarkIterator
-          (FxDobjMarkIterator *param_1,LocalClientNum_t param_2,uint param_3,uint param_4,
-          vec3_t *param_5)
+          (FxDobjMarkIterator *markIterator,LocalClientNum_t clientIndex,uint dobjIndex,
+          uint modelIndex,vec3_t *viewOffset)
 
 {
   int *piVar1;
@@ -5566,7 +5592,7 @@ FX_BeginDobjMarkIterator
   FxMarksSystem *pFVar7;
   uint uVar8;
   
-  piVar1 = g_markThread + (int)param_2;
+  piVar1 = g_markThread + (int)clientIndex;
   LOCK();
   iVar6 = *piVar1;
   *piVar1 = *piVar1 + 1;
@@ -5577,18 +5603,18 @@ FX_BeginDobjMarkIterator
                        ASSERT_TYPE_ASSERT,
                        "(Sys_InterlockedIncrement( &g_markThread[clientIndex] ) == 1)","%s");
   }
-  pFVar7 = FX_GetMarksSystem(param_2);
-  if (0x1ff < param_3) {
+  pFVar7 = FX_GetMarksSystem(clientIndex);
+  if (0x1ff < dobjIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_marks.cpp",0xba8,
                        ASSERT_TYPE_ASSERT,"(unsigned)( dobjIndex ) < (unsigned)( 512 )",
                        "dobjIndex doesn\'t index MAX_SCENE_DOBJ\n\t%i not in [0, %i)");
   }
-  param_1->clientIndex = param_2;
-  uVar8 = scene.sceneDObj[param_3].entnum;
-  param_1->dobjIndex = param_3;
-  param_1->modelIndex = param_4;
-  param_1->unlockDobj = false;
+  markIterator->clientIndex = clientIndex;
+  uVar8 = scene.sceneDObj[dobjIndex].entnum;
+  markIterator->dobjIndex = dobjIndex;
+  markIterator->modelIndex = modelIndex;
+  markIterator->unlockDobj = false;
   pdVar4 = DVARBOOL_cg_riotshield_decalfix_enable;
   if (DVARBOOL_cg_riotshield_decalfix_enable == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -5596,17 +5622,17 @@ FX_BeginDobjMarkIterator
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_cg_riotshield_decalfix_enable);
-  pDVar3 = scene.sceneDObj[param_3].obj;
+  pDVar3 = scene.sceneDObj[dobjIndex].obj;
   if ((pdVar4->current).enabled == false) {
     if ((pDVar3 == (DObj *)0x0) || (gfxCfg.entnumOrdinaryEnd <= uVar8)) goto LAB_142005c83;
     uVar5 = pFVar7->entFirstMarkHandles[uVar8];
-    param_1->markHandle = uVar5;
+    markIterator->markHandle = uVar5;
   }
   else {
     if (pDVar3 == (DObj *)0x0) goto LAB_142005c83;
     if (uVar8 == 0x800) {
       uVar5 = pFVar7->firstViewmodelMarkHandle[0];
-      param_1->markHandle = uVar5;
+      markIterator->markHandle = uVar5;
     }
     else if (uVar8 < 0x801) {
       if (0x7ff < uVar8) {
@@ -5619,29 +5645,29 @@ FX_BeginDobjMarkIterator
                           );
       }
       uVar5 = pFVar7->entFirstMarkHandles[uVar8];
-      param_1->markHandle = uVar5;
+      markIterator->markHandle = uVar5;
     }
     else {
       uVar5 = 0xffff;
-      param_1->markHandle = 0xffff;
+      markIterator->markHandle = 0xffff;
     }
   }
   if (uVar5 == 0xffff) {
     return;
   }
-  DObjLock(scene.sceneDObj[param_3].obj);
-  param_1->unlockDobj = true;
+  DObjLock(scene.sceneDObj[dobjIndex].obj);
+  markIterator->unlockDobj = true;
   iVar6 = CL_Pose_GetSkelTimeStamp();
-  iVar6 = DObjSkelExists(scene.sceneDObj[param_3].obj,iVar6);
+  iVar6 = DObjSkelExists(scene.sceneDObj[dobjIndex].obj,iVar6);
   if (iVar6 != 0) {
-    param_1->entnum = uVar8;
-    *(undefined8 *)&param_1->viewOffset = *(undefined8 *)param_5;
-    (param_1->viewOffset).v[2] = param_5->v[2];
-    DObjGetHidePartBits(scene.sceneDObj[param_3].obj,&param_1->hidePartBits);
+    markIterator->entnum = uVar8;
+    *(undefined8 *)&markIterator->viewOffset = *(undefined8 *)viewOffset;
+    (markIterator->viewOffset).v[2] = viewOffset->v[2];
+    DObjGetHidePartBits(scene.sceneDObj[dobjIndex].obj,&markIterator->hidePartBits);
     return;
   }
 LAB_142005c83:
-  param_1->markHandle = 0xffff;
+  markIterator->markHandle = 0xffff;
   return;
 }
 
@@ -5665,16 +5691,16 @@ LAB_142005c83:
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl FX_EndDobjMarkIterator(FxDobjMarkIterator *param_1)
+void __cdecl FX_EndDobjMarkIterator(FxDobjMarkIterator *markIterator)
 
 {
   int *piVar1;
   int iVar2;
   
-  if (param_1->unlockDobj != false) {
-    DObjUnlock(scene.sceneDObj[param_1->dobjIndex].obj);
+  if (markIterator->unlockDobj != false) {
+    DObjUnlock(scene.sceneDObj[markIterator->dobjIndex].obj);
   }
-  piVar1 = g_markThread + (int)param_1->clientIndex;
+  piVar1 = g_markThread + (int)markIterator->clientIndex;
   LOCK();
   iVar2 = *piVar1;
   *piVar1 = *piVar1 + -1;
@@ -5710,147 +5736,149 @@ void __cdecl FX_EndDobjMarkIterator(FxDobjMarkIterator *param_1)
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-bool __cdecl FX_GetDobjMarkFromIterator(FxDobjMarkIterator *param_1,FxMarkResult *param_2)
+bool __cdecl FX_GetDobjMarkFromIterator(FxDobjMarkIterator *markIterator,FxMarkResult *markResult)
 
 {
-  ushort uVar1;
-  float fVar2;
-  DObj *pDVar3;
-  bool bVar4;
+  ushort handle;
+  float fVar1;
+  DObj *obj;
+  bool bVar2;
+  int iVar3;
+  uint uVar4;
   int iVar5;
-  uint uVar6;
-  int iVar7;
-  FxMarksSystem *pFVar8;
-  FxMark *pFVar9;
-  XModel *pXVar10;
-  float fVar11;
+  FxMarksSystem *marksSystem;
+  FxMark *mark;
+  XModel *model;
+  float fVar6;
   undefined1 auStackY_138 [32];
   uint local_d8;
   tmat43_t<vec3_t> local_c8;
   ulonglong local_98;
   
   local_98 = __security_cookie ^ (ulonglong)auStackY_138;
-  pFVar8 = FX_GetMarksSystem(param_1->clientIndex);
-  uVar1 = param_1->markHandle;
-  iVar7 = -1;
+  marksSystem = FX_GetMarksSystem(markIterator->clientIndex);
+  handle = markIterator->markHandle;
+  iVar5 = -1;
   local_d8 = 0xffffffff;
-  pDVar3 = scene.sceneDObj[param_1->dobjIndex].obj;
+  obj = scene.sceneDObj[markIterator->dobjIndex].obj;
   do {
-    if (uVar1 == 0xffff) {
+    if (handle == 0xffff) {
       return false;
     }
-    pFVar9 = FX_MarkFromHandle(pFVar8,uVar1);
-    param_2->markHandle = param_1->markHandle;
-    param_1->markHandle = pFVar9->nextMark;
-    iVar5 = FX_GetMarkContext_ModelType(&pFVar9->context);
-    if ((iVar5 == 4) &&
-       (uVar6 = FX_GetMarkContext_DObjModelIndex(&pFVar9->context), uVar6 == param_1->modelIndex)) {
-      if (((int)uVar6 < 0) || (iVar5 = DObjGetNumModels(pDVar3), iVar5 <= (int)uVar6)) {
-        DObjGetName(pDVar3);
-        DObjGetNumModels(pDVar3);
+    mark = FX_MarkFromHandle(marksSystem,handle);
+    markResult->markHandle = markIterator->markHandle;
+    markIterator->markHandle = mark->nextMark;
+    iVar3 = FX_GetMarkContext_ModelType(&mark->context);
+    if ((iVar3 == 4) &&
+       (uVar4 = FX_GetMarkContext_DObjModelIndex(&mark->context), uVar4 == markIterator->modelIndex)
+       ) {
+      if (((int)uVar4 < 0) || (iVar3 = DObjGetNumModels(obj), iVar3 <= (int)uVar4)) {
+        DObjGetName(obj);
+        DObjGetNumModels(obj);
         Com_PrintError(0x15,
                        "FX MARKS: Invalid model index %d for number of models %d for dobj %s. Please report the situation that caused this.\n"
                       );
       }
       else {
-        pXVar10 = DObjGetModel(pDVar3,uVar6);
-        if (pXVar10 == (XModel *)0x0) {
-          DObjGetName(pDVar3);
+        model = DObjGetModel(obj,uVar4);
+        if (model == (XModel *)0x0) {
+          DObjGetName(obj);
           Com_PrintError(0x15,
                          "FX MARKS: Invalid model with mark index %d for dobj %s. Please report the situation that caused this.\n"
                         );
         }
         else {
-          iVar5 = XModelNumBones(pXVar10);
-          if ((int)(uint)(pFVar9->context).field2_0x2.lmapIndex < iVar5) {
-            if (uVar6 != local_d8) {
-              iVar7 = FX_GetDobjModelGlobalBoneBase(pDVar3,uVar6);
-              local_d8 = uVar6;
+          iVar3 = XModelNumBones(model);
+          if ((int)(uint)(mark->context).field2_0x2.lmapIndex < iVar3) {
+            if (uVar4 != local_d8) {
+              iVar5 = FX_GetDobjModelGlobalBoneBase(obj,uVar4);
+              local_d8 = uVar4;
             }
-            if (iVar7 < 0) {
+            if (iVar5 < 0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_marks.cpp",
                                  0xc3f,ASSERT_TYPE_ASSERT,"( ( markModelGlobalBoneBase >= 0 ) )",
                                  "( markModelGlobalBoneBase ) = %i");
             }
-            uVar6 = (uint)(pFVar9->context).field2_0x2.lmapIndex + iVar7;
-            if (pFVar9->lerpedZeroAlpha == '\0') {
-              bVar4 = bitarray_base<bitarray<256>_>::testBit
-                                ((bitarray_base<bitarray<256>_> *)&param_1->hidePartBits,uVar6);
-              if ((!bVar4) && (iVar5 = DObjSkelIsBoneUpToDate(pDVar3,uVar6), iVar5 != 0)) {
+            uVar4 = (uint)(mark->context).field2_0x2.lmapIndex + iVar5;
+            if (mark->lerpedZeroAlpha == '\0') {
+              bVar2 = bitarray_base<bitarray<256>_>::testBit
+                                ((bitarray_base<bitarray<256>_> *)&markIterator->hidePartBits,uVar4)
+              ;
+              if ((!bVar2) && (iVar3 = DObjSkelIsBoneUpToDate(obj,uVar4), iVar3 != 0)) {
                 FX_GenerateMarkVertsForMark_MatrixFromAnim
-                          (pFVar9,pDVar3,(pDVar3->skel).mat + (int)uVar6,&param_1->viewOffset,
-                           &local_c8);
-                uVar6 = 0x7fffffff;
-                fVar11 = 0.001;
-                if (0.001 <= ABS((pFVar9->texCoordAxisZ).v[1] * (pFVar9->texCoordAxisX).v[1] +
-                                 (pFVar9->texCoordAxisX).v[0] * (pFVar9->texCoordAxisZ).v[0] +
-                                 (pFVar9->texCoordAxisZ).v[2] * (pFVar9->texCoordAxisX).v[2])) {
+                          (mark,obj,(obj->skel).mat + (int)uVar4,&markIterator->viewOffset,&local_c8
+                          );
+                uVar4 = 0x7fffffff;
+                fVar6 = 0.001;
+                if (0.001 <= ABS((mark->texCoordAxisZ).v[1] * (mark->texCoordAxisX).v[1] +
+                                 (mark->texCoordAxisX).v[0] * (mark->texCoordAxisZ).v[0] +
+                                 (mark->texCoordAxisZ).v[2] * (mark->texCoordAxisX).v[2])) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_marks.cpp"
                                      ,0xc51,ASSERT_TYPE_ASSERT,
                                      "( Vec3IsOrthogonal( mark->texCoordAxisZ, mark->texCoordAxisX ) )"
                                      ,"v0:%g %g %g, v1:%g %g %g, dot product: %g");
                 }
-                if (0.001 <= ABS((pFVar9->texCoordAxisZ).v[1] * (pFVar9->texCoordAxisY).v[1] +
-                                 (pFVar9->texCoordAxisY).v[0] * (pFVar9->texCoordAxisZ).v[0] +
-                                 (pFVar9->texCoordAxisZ).v[2] * (pFVar9->texCoordAxisY).v[2])) {
+                if (0.001 <= ABS((mark->texCoordAxisZ).v[1] * (mark->texCoordAxisY).v[1] +
+                                 (mark->texCoordAxisY).v[0] * (mark->texCoordAxisZ).v[0] +
+                                 (mark->texCoordAxisZ).v[2] * (mark->texCoordAxisY).v[2])) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_marks.cpp"
                                      ,0xc52,ASSERT_TYPE_ASSERT,
                                      "( Vec3IsOrthogonal( mark->texCoordAxisZ, mark->texCoordAxisY ) )"
                                      ,"v0:%g %g %g, v1:%g %g %g, dot product: %g");
                 }
-                *(undefined8 *)&param_2->center = *(undefined8 *)&pFVar9->origin;
-                (param_2->center).v[2] = (pFVar9->origin).v[2];
-                fVar2 = (pFVar9->texCoordAxisZ).v[2];
-                *(undefined8 *)&param_2->axis = *(undefined8 *)&pFVar9->texCoordAxisZ;
-                *(float *)((longlong)&param_2->axis + 8) = fVar2;
-                fVar2 = (pFVar9->texCoordAxisX).v[2];
-                *(undefined8 *)((longlong)&param_2->axis + 0xc) =
-                     *(undefined8 *)&pFVar9->texCoordAxisX;
-                *(float *)((longlong)&param_2->axis + 0x14) = fVar2;
-                fVar2 = (pFVar9->texCoordAxisY).v[2];
-                *(undefined8 *)((longlong)&param_2->axis + 0x18) =
-                     *(undefined8 *)&pFVar9->texCoordAxisY;
-                *(float *)((longlong)&param_2->axis + 0x20) = fVar2;
-                MatrixTransformVector43(&pFVar9->origin,&local_c8,&param_2->worldCenter);
+                *(undefined8 *)&markResult->center = *(undefined8 *)&mark->origin;
+                (markResult->center).v[2] = (mark->origin).v[2];
+                fVar1 = (mark->texCoordAxisZ).v[2];
+                *(undefined8 *)&markResult->axis = *(undefined8 *)&mark->texCoordAxisZ;
+                *(float *)((longlong)&markResult->axis + 8) = fVar1;
+                fVar1 = (mark->texCoordAxisX).v[2];
+                *(undefined8 *)((longlong)&markResult->axis + 0xc) =
+                     *(undefined8 *)&mark->texCoordAxisX;
+                *(float *)((longlong)&markResult->axis + 0x14) = fVar1;
+                fVar1 = (mark->texCoordAxisY).v[2];
+                *(undefined8 *)((longlong)&markResult->axis + 0x18) =
+                     *(undefined8 *)&mark->texCoordAxisY;
+                *(float *)((longlong)&markResult->axis + 0x20) = fVar1;
+                MatrixTransformVector43(&mark->origin,&local_c8,&markResult->worldCenter);
                 MatrixTransformVector
-                          (&pFVar9->texCoordAxisZ,(tmat33_t<vec3_t> *)&local_c8,
-                           (param_2->worldAxis).m);
+                          (&mark->texCoordAxisZ,(tmat33_t<vec3_t> *)&local_c8,
+                           (markResult->worldAxis).m);
                 MatrixTransformVector
-                          (&pFVar9->texCoordAxisX,(tmat33_t<vec3_t> *)&local_c8,
-                           (param_2->worldAxis).m + 1);
+                          (&mark->texCoordAxisX,(tmat33_t<vec3_t> *)&local_c8,
+                           (markResult->worldAxis).m + 1);
                 MatrixTransformVector
-                          (&pFVar9->texCoordAxisY,(tmat33_t<vec3_t> *)&local_c8,
-                           (param_2->worldAxis).m + 2);
-                if (fVar11 <= (float)((uint)(*(float *)((longlong)&param_2->worldAxis + 0x10) *
-                                             *(float *)((longlong)&param_2->worldAxis + 4) +
-                                             *(float *)&param_2->worldAxis *
-                                             *(float *)((longlong)&param_2->worldAxis + 0xc) +
-                                            *(float *)((longlong)&param_2->worldAxis + 0x14) *
-                                            *(float *)((longlong)&param_2->worldAxis + 8)) & uVar6))
-                {
+                          (&mark->texCoordAxisY,(tmat33_t<vec3_t> *)&local_c8,
+                           (markResult->worldAxis).m + 2);
+                if (fVar6 <= (float)((uint)(*(float *)((longlong)&markResult->worldAxis + 0x10) *
+                                            *(float *)((longlong)&markResult->worldAxis + 4) +
+                                            *(float *)&markResult->worldAxis *
+                                            *(float *)((longlong)&markResult->worldAxis + 0xc) +
+                                           *(float *)((longlong)&markResult->worldAxis + 0x14) *
+                                           *(float *)((longlong)&markResult->worldAxis + 8)) & uVar4
+                                    )) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_marks.cpp"
                                      ,0xc5f,ASSERT_TYPE_ASSERT,
                                      "( Vec3IsOrthogonal( markResult.worldAxis[0], markResult.worldAxis[1] ) )"
                                      ,"v0:%g %g %g, v1:%g %g %g, dot product: %g");
                 }
-                if ((float)((uint)(*(float *)((longlong)&param_2->worldAxis + 0x1c) *
-                                   *(float *)((longlong)&param_2->worldAxis + 4) +
-                                   *(float *)((longlong)&param_2->worldAxis + 0x18) *
-                                   *(float *)&param_2->worldAxis +
-                                  *(float *)((longlong)&param_2->worldAxis + 0x20) *
-                                  *(float *)((longlong)&param_2->worldAxis + 8)) & uVar6) < fVar11)
-                {
-                  FX_ExpandMarkVerts_GetColor(pFVar8,pFVar9,param_2->color);
-                  iVar7 = FX_CalculateMarkAtlasFrame(pFVar8,pFVar9);
-                  param_2->atlasIndex = iVar7;
-                  *(undefined8 *)&param_2->halfSize = *(undefined8 *)&pFVar9->halfSize;
-                  (param_2->halfSize).v[2] = (pFVar9->halfSize).v[2];
-                  param_2->material = pFVar9->material;
-                  param_2->skinned = pFVar9->skinnedSurface;
+                if ((float)((uint)(*(float *)((longlong)&markResult->worldAxis + 0x1c) *
+                                   *(float *)((longlong)&markResult->worldAxis + 4) +
+                                   *(float *)((longlong)&markResult->worldAxis + 0x18) *
+                                   *(float *)&markResult->worldAxis +
+                                  *(float *)((longlong)&markResult->worldAxis + 0x20) *
+                                  *(float *)((longlong)&markResult->worldAxis + 8)) & uVar4) < fVar6
+                   ) {
+                  FX_ExpandMarkVerts_GetColor(marksSystem,mark,markResult->color);
+                  iVar5 = FX_CalculateMarkAtlasFrame(marksSystem,mark);
+                  markResult->atlasIndex = iVar5;
+                  *(undefined8 *)&markResult->halfSize = *(undefined8 *)&mark->halfSize;
+                  (markResult->halfSize).v[2] = (mark->halfSize).v[2];
+                  markResult->material = mark->material;
+                  markResult->skinned = mark->skinnedSurface;
                   return true;
                 }
                     /* WARNING: Subroutine does not return */
@@ -5861,11 +5889,11 @@ bool __cdecl FX_GetDobjMarkFromIterator(FxDobjMarkIterator *param_1,FxMarkResult
               }
             }
             else {
-              FX_FreeMark(pFVar8,pFVar9,-0xb);
+              FX_FreeMark(marksSystem,mark,-0xb);
             }
           }
           else {
-            XModelGetName(pXVar10);
+            XModelGetName(model);
             Com_PrintError(0x15,
                            "FX MARKS: Mark bone index %d is larger than model \'%s\' bone count %d. Please report the situation that caused this.\n"
                           );
@@ -5873,7 +5901,7 @@ bool __cdecl FX_GetDobjMarkFromIterator(FxDobjMarkIterator *param_1,FxMarkResult
         }
       }
     }
-    uVar1 = param_1->markHandle;
+    handle = markIterator->markHandle;
   } while( true );
 }
 
@@ -5895,10 +5923,10 @@ bool __cdecl FX_GetDobjMarkFromIterator(FxDobjMarkIterator *param_1,FxMarkResult
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl FX_InitDynEntMarks(DynEntityClient *param_1)
+void __cdecl FX_InitDynEntMarks(DynEntityClient *dynEntClient)
 
 {
-  param_1->fxMarkListHead = 0xffff;
+  dynEntClient->fxMarkListHead = 0xffff;
   return;
 }
 
@@ -5924,43 +5952,43 @@ void __cdecl FX_InitDynEntMarks(DynEntityClient *param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl FX_ReleaseDynEntMarks(LocalClientNum_t param_1,DynEntityClient *param_2)
+void __cdecl FX_ReleaseDynEntMarks(LocalClientNum_t localClientNum,DynEntityClient *dynEntClient)
 
 {
   int *piVar1;
   ushort uVar2;
   ushort uVar3;
-  FxMarksSystem *pFVar4;
-  FxMark *pFVar5;
-  int iVar6;
-  FxMark *pFVar7;
-  ushort *puVar8;
+  FxMarksSystem *marksSystem;
+  FxMark *pFVar4;
+  int iVar5;
+  FxMark *mark;
+  ushort *puVar6;
   
-  piVar1 = g_markThread + (int)param_1;
+  piVar1 = g_markThread + (int)localClientNum;
   LOCK();
-  iVar6 = *piVar1;
+  iVar5 = *piVar1;
   *piVar1 = *piVar1 + 1;
   UNLOCK();
-  if (iVar6 != 0) {
+  if (iVar5 != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_marks.cpp",0xc7a,
                        ASSERT_TYPE_ASSERT,
                        "(Sys_InterlockedIncrement( &g_markThread[localClientNum] ) == 1)","%s");
   }
-  puVar8 = &param_2->fxMarkListHead;
-  if (*puVar8 == 0xffff) {
+  puVar6 = &dynEntClient->fxMarkListHead;
+  if (*puVar6 == 0xffff) {
     LOCK();
-    iVar6 = *piVar1;
+    iVar5 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
-    if (iVar6 == 1) {
+    if (iVar5 == 1) {
       return;
     }
-    iVar6 = 0xc80;
+    iVar5 = 0xc80;
   }
   else {
-    pFVar4 = FX_GetMarksSystem(param_1);
-    uVar3 = *puVar8;
+    marksSystem = FX_GetMarksSystem(localClientNum);
+    uVar3 = *puVar6;
     do {
       if (0x1ff < uVar3) {
                     /* WARNING: Subroutine does not return */
@@ -5968,51 +5996,51 @@ void __cdecl FX_ReleaseDynEntMarks(LocalClientNum_t param_1,DynEntityClient *par
                            ASSERT_TYPE_ASSERT,"(unsigned)( handle ) < (unsigned)( 512 )",
                            "handle doesn\'t index FX_MARKS_LIMIT\n\t%i not in [0, %i)");
       }
-      if (pFVar4 == (FxMarksSystem *)0x0) {
+      if (marksSystem == (FxMarksSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_marks.h",0xb7,
                            ASSERT_TYPE_ASSERT,"(marksSystem)","%s");
       }
-      pFVar7 = pFVar4->marks + uVar3;
-      uVar3 = FX_MarkToHandle(pFVar4,pFVar7);
-      if (pFVar7->nextMark != 0xffff) {
-        uVar2 = pFVar7->prevMark;
-        pFVar5 = FX_MarkFromHandle(pFVar4,pFVar7->nextMark);
-        pFVar5->prevMark = uVar2;
+      mark = marksSystem->marks + uVar3;
+      uVar3 = FX_MarkToHandle(marksSystem,mark);
+      if (mark->nextMark != 0xffff) {
+        uVar2 = mark->prevMark;
+        pFVar4 = FX_MarkFromHandle(marksSystem,mark->nextMark);
+        pFVar4->prevMark = uVar2;
       }
-      if (pFVar7->prevMark == 0xffff) {
-        if (puVar8 != (ushort *)0x0) {
-          if (*puVar8 != uVar3) {
+      if (mark->prevMark == 0xffff) {
+        if (puVar6 != (ushort *)0x0) {
+          if (*puVar6 != uVar3) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_marks.cpp",
                                0x13e,ASSERT_TYPE_ASSERT,"(*listHead == markHandle)","%s\n\t%i %i");
           }
-          *puVar8 = pFVar7->nextMark;
+          *puVar6 = mark->nextMark;
         }
       }
       else {
-        uVar2 = pFVar7->nextMark;
-        pFVar5 = FX_MarkFromHandle(pFVar4,pFVar7->prevMark);
-        pFVar5->nextMark = uVar2;
+        uVar2 = mark->nextMark;
+        pFVar4 = FX_MarkFromHandle(marksSystem,mark->prevMark);
+        pFVar4->nextMark = uVar2;
       }
-      pFVar7->markGeneration = pFVar7->markGeneration + 1;
-      pFVar7->timeDrawn = -1;
-      pFVar7->nextMark = pFVar4->firstFreeMarkHandle;
-      pFVar7->timeStopped = -0x15;
-      pFVar4->firstFreeMarkHandle = uVar3;
-      uVar3 = *puVar8;
+      mark->markGeneration = mark->markGeneration + 1;
+      mark->timeDrawn = -1;
+      mark->nextMark = marksSystem->firstFreeMarkHandle;
+      mark->timeStopped = -0x15;
+      marksSystem->firstFreeMarkHandle = uVar3;
+      uVar3 = *puVar6;
     } while (uVar3 != 0xffff);
     LOCK();
-    iVar6 = *piVar1;
+    iVar5 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
-    if (iVar6 == 1) {
+    if (iVar5 == 1) {
       return;
     }
-    iVar6 = 0xc8f;
+    iVar5 = 0xc8f;
   }
                     /* WARNING: Subroutine does not return */
-  CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_marks.cpp",iVar6,
+  CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_marks.cpp",iVar5,
                      ASSERT_TYPE_ASSERT,
                      "(Sys_InterlockedDecrement( &g_markThread[localClientNum] ) == 0)","%s");
 }
@@ -6035,10 +6063,10 @@ void __cdecl FX_ReleaseDynEntMarks(LocalClientNum_t param_1,DynEntityClient *par
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-uint __cdecl FX_DynEntModelHasMarks(DynEntityClient *param_1)
+uint __cdecl FX_DynEntModelHasMarks(DynEntityClient *dynEntClient)
 
 {
-  return (uint)(param_1->fxMarkListHead != 0xffff);
+  return (uint)(dynEntClient->fxMarkListHead != 0xffff);
 }
 
 
@@ -6054,29 +6082,29 @@ uint __cdecl FX_DynEntModelHasMarks(DynEntityClient *param_1)
 
 void __cdecl
 FX_BeginDynEntModelMarkIterator
-          (FxDynEntModelMarkIterator *param_1,LocalClientNum_t param_2,uint param_3,ushort param_4,
-          vec3_t *param_5)
+          (FxDynEntModelMarkIterator *markIterator,LocalClientNum_t clientIndex,uint dynEntityId,
+          ushort dynEntClientId,vec3_t *viewOffset)
 
 {
   int *piVar1;
   int iVar2;
   ushort uVar3;
-  FxMarksSystem *pFVar4;
+  FxMarksSystem *marksSystem;
   
-  piVar1 = g_markThread + (int)param_2;
+  piVar1 = g_markThread + (int)clientIndex;
   LOCK();
   iVar2 = *piVar1;
   *piVar1 = *piVar1 + 1;
   UNLOCK();
   if (iVar2 == 0) {
-    pFVar4 = FX_GetMarksSystem(param_2);
-    param_1->clientIndex = param_2;
-    param_1->dynEntityId = param_3;
-    param_1->dynEntClientId = param_4;
-    *(undefined8 *)&param_1->viewOffset = *(undefined8 *)param_5;
-    (param_1->viewOffset).v[2] = param_5->v[2];
-    uVar3 = FX_GetDynEntModelListHead(pFVar4,param_3);
-    param_1->markHandle = uVar3;
+    marksSystem = FX_GetMarksSystem(clientIndex);
+    markIterator->clientIndex = clientIndex;
+    markIterator->dynEntityId = dynEntityId;
+    markIterator->dynEntClientId = dynEntClientId;
+    *(undefined8 *)&markIterator->viewOffset = *(undefined8 *)viewOffset;
+    (markIterator->viewOffset).v[2] = viewOffset->v[2];
+    uVar3 = FX_GetDynEntModelListHead(marksSystem,dynEntityId);
+    markIterator->markHandle = uVar3;
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -6096,25 +6124,25 @@ FX_BeginDynEntModelMarkIterator
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
 bool __cdecl
-FX_GetDynEntModelMarkFromIterator(FxDynEntModelMarkIterator *param_1,FxMarkResult *param_2)
+FX_GetDynEntModelMarkFromIterator(FxDynEntModelMarkIterator *markIterator,FxMarkResult *markResult)
 
 {
-  GfxPlacement *pGVar1;
-  ushort uVar2;
-  float fVar3;
-  int iVar4;
-  FxMarksSystem *pFVar5;
-  FxMark *pFVar6;
-  DynEntityPose *pDVar7;
-  uint uVar8;
-  float fVar9;
+  GfxPlacement *quat;
+  ushort handle;
+  float fVar1;
+  int iVar2;
+  FxMarksSystem *marksSystem;
+  FxMark *mark;
+  DynEntityPose *pDVar3;
+  uint uVar4;
+  float fVar5;
   
-  pFVar5 = FX_GetMarksSystem(param_1->clientIndex);
-  uVar2 = param_1->markHandle;
+  marksSystem = FX_GetMarksSystem(markIterator->clientIndex);
+  handle = markIterator->markHandle;
   while( true ) {
-    if (uVar2 == 0xffff) {
-      iVar4 = Sys_InterlockedDecrement(g_markThread + (int)param_1->clientIndex);
-      if (iVar4 == 0) {
+    if (handle == 0xffff) {
+      iVar2 = Sys_InterlockedDecrement(g_markThread + (int)markIterator->clientIndex);
+      if (iVar2 == 0) {
         return false;
       }
                     /* WARNING: Subroutine does not return */
@@ -6123,79 +6151,79 @@ FX_GetDynEntModelMarkFromIterator(FxDynEntModelMarkIterator *param_1,FxMarkResul
                          "(Sys_InterlockedDecrement( &g_markThread[markIterator->clientIndex] ) == 0)"
                          ,"%s");
     }
-    pFVar6 = FX_MarkFromHandle(pFVar5,uVar2);
-    param_2->markHandle = param_1->markHandle;
-    param_1->markHandle = pFVar6->nextMark;
-    iVar4 = FX_GetMarkContext_ModelType(&pFVar6->context);
-    if (iVar4 != 5) {
+    mark = FX_MarkFromHandle(marksSystem,handle);
+    markResult->markHandle = markIterator->markHandle;
+    markIterator->markHandle = mark->nextMark;
+    iVar2 = FX_GetMarkContext_ModelType(&mark->context);
+    if (iVar2 != 5) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_marks.cpp",0xcb3,
                          ASSERT_TYPE_ASSERT,
                          "(FX_GetMarkContext_ModelType( &mark->context ) == MARK_MODEL_TYPE_DYN_ENT_MODEL)"
                          ,"%s");
     }
-    if (pFVar6->lerpedZeroAlpha == '\0') break;
-    FX_FreeMark(pFVar5,pFVar6,-9);
-    uVar2 = param_1->markHandle;
+    if (mark->lerpedZeroAlpha == '\0') break;
+    FX_FreeMark(marksSystem,mark,-9);
+    handle = markIterator->markHandle;
   }
-  uVar8 = 0x7fffffff;
-  fVar9 = 0.001;
-  if (0.001 <= ABS((pFVar6->texCoordAxisZ).v[1] * (pFVar6->texCoordAxisX).v[1] +
-                   (pFVar6->texCoordAxisX).v[0] * (pFVar6->texCoordAxisZ).v[0] +
-                   (pFVar6->texCoordAxisZ).v[2] * (pFVar6->texCoordAxisX).v[2])) {
+  uVar4 = 0x7fffffff;
+  fVar5 = 0.001;
+  if (0.001 <= ABS((mark->texCoordAxisZ).v[1] * (mark->texCoordAxisX).v[1] +
+                   (mark->texCoordAxisX).v[0] * (mark->texCoordAxisZ).v[0] +
+                   (mark->texCoordAxisZ).v[2] * (mark->texCoordAxisX).v[2])) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_marks.cpp",0xcbb,
                        ASSERT_TYPE_ASSERT,
                        "( Vec3IsOrthogonal( mark->texCoordAxisZ, mark->texCoordAxisX ) )",
                        "v0:%g %g %g, v1:%g %g %g, dot product: %g");
   }
-  if (ABS((pFVar6->texCoordAxisZ).v[1] * (pFVar6->texCoordAxisY).v[1] +
-          (pFVar6->texCoordAxisY).v[0] * (pFVar6->texCoordAxisZ).v[0] +
-          (pFVar6->texCoordAxisZ).v[2] * (pFVar6->texCoordAxisY).v[2]) < 0.001) {
-    *(undefined8 *)&param_2->center = *(undefined8 *)&pFVar6->origin;
-    (param_2->center).v[2] = (pFVar6->origin).v[2];
-    fVar3 = (pFVar6->texCoordAxisZ).v[2];
-    *(undefined8 *)&param_2->axis = *(undefined8 *)&pFVar6->texCoordAxisZ;
-    *(float *)((longlong)&param_2->axis + 8) = fVar3;
-    fVar3 = (pFVar6->texCoordAxisX).v[2];
-    *(undefined8 *)((longlong)&param_2->axis + 0xc) = *(undefined8 *)&pFVar6->texCoordAxisX;
-    *(float *)((longlong)&param_2->axis + 0x14) = fVar3;
-    fVar3 = (pFVar6->texCoordAxisY).v[2];
-    *(undefined8 *)((longlong)&param_2->axis + 0x18) = *(undefined8 *)&pFVar6->texCoordAxisY;
-    *(float *)((longlong)&param_2->axis + 0x20) = fVar3;
-    pDVar7 = DynEnt_GetPoseFromClientId
-                       (param_1->clientIndex,param_1->dynEntClientId,DYNENT_BASIS_MODEL);
-    pGVar1 = &pDVar7->pose;
+  if (ABS((mark->texCoordAxisZ).v[1] * (mark->texCoordAxisY).v[1] +
+          (mark->texCoordAxisY).v[0] * (mark->texCoordAxisZ).v[0] +
+          (mark->texCoordAxisZ).v[2] * (mark->texCoordAxisY).v[2]) < 0.001) {
+    *(undefined8 *)&markResult->center = *(undefined8 *)&mark->origin;
+    (markResult->center).v[2] = (mark->origin).v[2];
+    fVar1 = (mark->texCoordAxisZ).v[2];
+    *(undefined8 *)&markResult->axis = *(undefined8 *)&mark->texCoordAxisZ;
+    *(float *)((longlong)&markResult->axis + 8) = fVar1;
+    fVar1 = (mark->texCoordAxisX).v[2];
+    *(undefined8 *)((longlong)&markResult->axis + 0xc) = *(undefined8 *)&mark->texCoordAxisX;
+    *(float *)((longlong)&markResult->axis + 0x14) = fVar1;
+    fVar1 = (mark->texCoordAxisY).v[2];
+    *(undefined8 *)((longlong)&markResult->axis + 0x18) = *(undefined8 *)&mark->texCoordAxisY;
+    *(float *)((longlong)&markResult->axis + 0x20) = fVar1;
+    pDVar3 = DynEnt_GetPoseFromClientId
+                       (markIterator->clientIndex,markIterator->dynEntClientId,DYNENT_BASIS_MODEL);
+    quat = &pDVar3->pose;
     QuatTrans_TransformPoint
-              (&pGVar1->quat,&(pDVar7->pose).origin,&pFVar6->origin,&param_2->worldCenter);
-    QuatTransform(&pGVar1->quat,&pFVar6->texCoordAxisZ,(param_2->worldAxis).m);
-    QuatTransform(&pGVar1->quat,&pFVar6->texCoordAxisX,(param_2->worldAxis).m + 1);
-    QuatTransform(&pGVar1->quat,&pFVar6->texCoordAxisY,(param_2->worldAxis).m + 2);
-    if (fVar9 <= (float)((uint)(*(float *)((longlong)&param_2->worldAxis + 0x10) *
-                                *(float *)((longlong)&param_2->worldAxis + 4) +
-                                *(float *)&param_2->worldAxis *
-                                *(float *)((longlong)&param_2->worldAxis + 0xc) +
-                               *(float *)((longlong)&param_2->worldAxis + 0x14) *
-                               *(float *)((longlong)&param_2->worldAxis + 8)) & uVar8)) {
+              (&quat->quat,&(pDVar3->pose).origin,&mark->origin,&markResult->worldCenter);
+    QuatTransform(&quat->quat,&mark->texCoordAxisZ,(markResult->worldAxis).m);
+    QuatTransform(&quat->quat,&mark->texCoordAxisX,(markResult->worldAxis).m + 1);
+    QuatTransform(&quat->quat,&mark->texCoordAxisY,(markResult->worldAxis).m + 2);
+    if (fVar5 <= (float)((uint)(*(float *)((longlong)&markResult->worldAxis + 0x10) *
+                                *(float *)((longlong)&markResult->worldAxis + 4) +
+                                *(float *)&markResult->worldAxis *
+                                *(float *)((longlong)&markResult->worldAxis + 0xc) +
+                               *(float *)((longlong)&markResult->worldAxis + 0x14) *
+                               *(float *)((longlong)&markResult->worldAxis + 8)) & uVar4)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_marks.cpp",0xcc9,
                          ASSERT_TYPE_ASSERT,
                          "( Vec3IsOrthogonal( markResult.worldAxis[0], markResult.worldAxis[1] ) )",
                          "v0:%g %g %g, v1:%g %g %g, dot product: %g");
     }
-    if ((float)((uint)(*(float *)((longlong)&param_2->worldAxis + 0x1c) *
-                       *(float *)((longlong)&param_2->worldAxis + 4) +
-                       *(float *)((longlong)&param_2->worldAxis + 0x18) *
-                       *(float *)&param_2->worldAxis +
-                      *(float *)((longlong)&param_2->worldAxis + 0x20) *
-                      *(float *)((longlong)&param_2->worldAxis + 8)) & uVar8) < fVar9) {
-      FX_ExpandMarkVerts_GetColor(pFVar5,pFVar6,param_2->color);
-      iVar4 = FX_CalculateMarkAtlasFrame(pFVar5,pFVar6);
-      param_2->atlasIndex = iVar4;
-      *(undefined8 *)&param_2->halfSize = *(undefined8 *)&pFVar6->halfSize;
-      (param_2->halfSize).v[2] = (pFVar6->halfSize).v[2];
-      param_2->material = pFVar6->material;
-      param_2->skinned = pFVar6->skinnedSurface;
+    if ((float)((uint)(*(float *)((longlong)&markResult->worldAxis + 0x1c) *
+                       *(float *)((longlong)&markResult->worldAxis + 4) +
+                       *(float *)((longlong)&markResult->worldAxis + 0x18) *
+                       *(float *)&markResult->worldAxis +
+                      *(float *)((longlong)&markResult->worldAxis + 0x20) *
+                      *(float *)((longlong)&markResult->worldAxis + 8)) & uVar4) < fVar5) {
+      FX_ExpandMarkVerts_GetColor(marksSystem,mark,markResult->color);
+      iVar2 = FX_CalculateMarkAtlasFrame(marksSystem,mark);
+      markResult->atlasIndex = iVar2;
+      *(undefined8 *)&markResult->halfSize = *(undefined8 *)&mark->halfSize;
+      (markResult->halfSize).v[2] = (mark->halfSize).v[2];
+      markResult->material = mark->material;
+      markResult->skinned = mark->skinnedSurface;
       return true;
     }
                     /* WARNING: Subroutine does not return */
@@ -6214,7 +6242,7 @@ FX_GetDynEntModelMarkFromIterator(FxDynEntModelMarkIterator *param_1,FxMarkResul
 
 // 142006670  FX_CopyMarkVfxDebugName  (effectscore/fx_marks.cpp:3347)
 
-void __cdecl FX_CopyMarkVfxDebugName(char *param_1,char *param_2)
+void __cdecl FX_CopyMarkVfxDebugName(char *vfxName,char *dstName)
 
 {
   longlong lVar1;
@@ -6225,17 +6253,17 @@ void __cdecl FX_CopyMarkVfxDebugName(char *param_1,char *param_2)
   do {
     uVar3 = uVar2;
     uVar2 = uVar3 + 1;
-  } while (param_1[uVar2] != '\0');
+  } while (vfxName[uVar2] != '\0');
   if (uVar2 < 0x20) {
     lVar1 = 0;
   }
   else {
     lVar1 = uVar3 - 0x1e;
   }
-  memcpy(param_2,param_1 + lVar1,(uVar2 - lVar1) + 1);
+  memcpy(dstName,vfxName + lVar1,(uVar2 - lVar1) + 1);
   if (lVar1 != 0) {
-    param_2[0] = '.';
-    param_2[1] = '.';
+    dstName[0] = '.';
+    dstName[1] = '.';
   }
   return;
 }
@@ -6250,15 +6278,15 @@ void __cdecl FX_CopyMarkVfxDebugName(char *param_1,char *param_2)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-char * __cdecl FX_MarkVfxName(LocalClientNum_t param_1,ushort param_2)
+char * __cdecl FX_MarkVfxName(LocalClientNum_t clientIndex,ushort markHandle)
 
 {
-  FxMarksSystem *pFVar1;
-  FxMark *pFVar2;
+  FxMarksSystem *marksSystem;
+  FxMark *pFVar1;
   
-  pFVar1 = FX_GetMarksSystem(param_1);
-  pFVar2 = FX_MarkFromHandle(pFVar1,param_2);
-  return pFVar2->vfxName;
+  marksSystem = FX_GetMarksSystem(clientIndex);
+  pFVar1 = FX_MarkFromHandle(marksSystem,markHandle);
+  return pFVar1->vfxName;
 }
 
 

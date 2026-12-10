@@ -15,11 +15,11 @@
 
 ID3D12Resource * __cdecl
 R_CreateDriverManagedResource
-          (D3D12_HEAP_TYPE param_1,D3D12_RESOURCE_DESC *param_2,D3D12_RESOURCE_STATES param_3,
-          D3D12_CLEAR_VALUE *param_4,bool param_5)
+          (D3D12_HEAP_TYPE heapType,D3D12_RESOURCE_DESC *resourceDesc,
+          D3D12_RESOURCE_STATES initState,D3D12_CLEAR_VALUE *clearValue,bool trackMips)
 
 {
-  int iVar1;
+  int hr;
   undefined1 auStackY_a8 [32];
   ID3D12Resource *local_68;
   ulonglong local_48;
@@ -28,7 +28,7 @@ R_CreateDriverManagedResource
   ulonglong local_30;
   
   local_30 = __security_cookie ^ (ulonglong)auStackY_a8;
-  if (param_2 == (D3D12_RESOURCE_DESC *)0x0) {
+  if (resourceDesc == (D3D12_RESOURCE_DESC *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_screenshot_data.cpp",0x1c,
                        ASSERT_TYPE_ASSERT,"(resourceDesc)","%s");
@@ -39,11 +39,12 @@ R_CreateDriverManagedResource
                        ASSERT_TYPE_ASSERT,"(device)","%s");
   }
   local_38 = 1;
-  local_48 = (ulonglong)param_1;
+  local_48 = (ulonglong)heapType;
   uStack_40 = 0x100000000;
-  iVar1 = (**(code **)((g_dx.d3d12device)->_padding_ + 0xd8))(g_dx.d3d12device,&local_48,0,param_2);
-  if (iVar1 < 0) {
-    R_ErrorDescription(iVar1);
+  hr = (**(code **)((g_dx.d3d12device)->_padding_ + 0xd8))
+                 (g_dx.d3d12device,&local_48,0,resourceDesc);
+  if (hr < 0) {
+    R_ErrorDescription(hr);
     Sys_Error((ObfuscateErrorText)0x1443c9b70);
   }
   return local_68;
@@ -52,7 +53,7 @@ R_CreateDriverManagedResource
 
 // 1421CE610  R_ConvertHalfToByte  (gfx_d3d/r_screenshot_data.cpp:48)
 
-uchar __cdecl R_ConvertHalfToByte(ushort param_1)
+uchar __cdecl R_ConvertHalfToByte(ushort half)
 
 {
   float fVar1;
@@ -60,17 +61,17 @@ uchar __cdecl R_ConvertHalfToByte(ushort param_1)
   bool bVar3;
   uint uVar4;
   
-  if ((param_1 & 0x7c00) == 0) {
-    if ((param_1 & 0x3ff) != 0) {
+  if ((half & 0x7c00) == 0) {
+    if ((half & 0x3ff) != 0) {
       return '\0';
     }
     uVar4 = 0xffffff90;
   }
   else {
-    uVar4 = param_1 >> 10 & 0x1f;
+    uVar4 = half >> 10 & 0x1f;
   }
-  fVar1 = (float)((param_1 & 0x8000) << 0x10 | (uVar4 + 0x70) * 0x800000 | (param_1 & 0x3ff) << 0xd)
-          * 255.0;
+  fVar1 = (float)((half & 0x8000) << 0x10 | (uVar4 + 0x70) * 0x800000 | (half & 0x3ff) << 0xd) *
+          255.0;
   if ((fVar1 < 0.0) || (16777216.0 < fVar1)) {
     bVar2 = false;
   }
@@ -95,7 +96,7 @@ uchar __cdecl R_ConvertHalfToByte(ushort param_1)
 // 1421CE8F0  R_DownsamplePixelData  (gfx_d3d/r_screenshot_data.cpp:84)
 
 void __cdecl
-R_DownsamplePixelData(int param_1,int param_2,int param_3,int param_4,uchar *param_5,uchar *param_6)
+R_DownsamplePixelData(int oldSize,int newSize,int stride,int bytesPerPixel,uchar *src,uchar *dst)
 
 {
   byte bVar1;
@@ -111,14 +112,14 @@ R_DownsamplePixelData(int param_1,int param_2,int param_3,int param_4,uchar *par
   undefined1 auVar12 [16];
   ulonglong uVar6;
   
-  uVar6 = (ulonglong)(uint)param_2;
-  if (param_1 <= param_2) {
+  uVar6 = (ulonglong)(uint)newSize;
+  if (oldSize <= newSize) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_screenshot_data.cpp",0x5b,
                        ASSERT_TYPE_ASSERT,"(newSize < oldSize)","%s");
   }
-  fVar11 = 1.0 / (float)param_1;
-  if (0 < param_2) {
+  fVar11 = 1.0 / (float)oldSize;
+  if (0 < newSize) {
     auVar12._0_12_ = ZEXT812(0);
     auVar12._12_4_ = 0;
     uVar10 = uVar6;
@@ -129,35 +130,35 @@ R_DownsamplePixelData(int param_1,int param_2,int param_3,int param_4,uchar *par
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_screenshot_data.cpp",99
                            ,ASSERT_TYPE_ASSERT,"(residual > 0)","%s");
       }
-      iVar4 = uVar5 - param_1;
-      iVar7 = *param_5 * uVar5;
-      iVar8 = param_5[1] * uVar5;
-      iVar9 = param_5[2] * uVar5;
+      iVar4 = uVar5 - oldSize;
+      iVar7 = *src * uVar5;
+      iVar8 = src[1] * uVar5;
+      iVar9 = src[2] * uVar5;
       while( true ) {
-        iVar4 = iVar4 + param_2;
-        param_5 = param_5 + param_3 * param_4;
+        iVar4 = iVar4 + newSize;
+        src = src + stride * bytesPerPixel;
         if (0 < iVar4) break;
-        uVar5 = (int)uVar6 + param_2;
+        uVar5 = (int)uVar6 + newSize;
         uVar6 = (ulonglong)uVar5;
-        iVar7 = iVar7 + (uint)*param_5 * param_2;
-        iVar8 = iVar8 + (uint)param_5[1] * param_2;
-        iVar9 = iVar9 + (uint)param_5[2] * param_2;
+        iVar7 = iVar7 + (uint)*src * newSize;
+        iVar8 = iVar8 + (uint)src[1] * newSize;
+        iVar9 = iVar9 + (uint)src[2] * newSize;
       }
-      bVar1 = param_5[1];
-      bVar2 = param_5[2];
-      uVar5 = uVar5 + (param_2 - param_1);
+      bVar1 = src[1];
+      bVar2 = src[2];
+      uVar5 = uVar5 + (newSize - oldSize);
       uVar6 = (ulonglong)uVar5;
-      iVar4 = param_2 - uVar5;
-      auVar3 = vroundss_avx(auVar12,ZEXT416((uint)((float)(int)((uint)*param_5 * iVar4 + iVar7) *
-                                                   fVar11 + 0.5)),1);
-      *param_6 = (uchar)(int)auVar3._0_4_;
+      iVar4 = newSize - uVar5;
+      auVar3 = vroundss_avx(auVar12,ZEXT416((uint)((float)(int)((uint)*src * iVar4 + iVar7) * fVar11
+                                                  + 0.5)),1);
+      *dst = (uchar)(int)auVar3._0_4_;
       auVar3 = vroundss_avx(auVar12,ZEXT416((uint)((float)(int)((uint)bVar1 * iVar4 + iVar8) *
                                                    fVar11 + 0.5)),1);
-      param_6[1] = (uchar)(int)auVar3._0_4_;
+      dst[1] = (uchar)(int)auVar3._0_4_;
       auVar3 = vroundss_avx(auVar12,ZEXT416((uint)((float)(int)((uint)bVar2 * iVar4 + iVar9) *
                                                    fVar11 + 0.5)),1);
-      param_6[2] = (uchar)(int)auVar3._0_4_;
-      param_6 = param_6 + param_3 * param_4;
+      dst[2] = (uchar)(int)auVar3._0_4_;
+      dst = dst + stride * bytesPerPixel;
       uVar10 = uVar10 - 1;
     } while (uVar10 != 0);
   }
@@ -173,7 +174,7 @@ R_DownsamplePixelData(int param_1,int param_2,int param_3,int param_4,uchar *par
 /* WARNING: Enum "D3D11X_NUMBER_FORMAT": Some values do not have unique names */
 /* WARNING: Enum "GfxRootSignatureType": Some values do not have unique names */
 
-void __cdecl R_HW_WaitForFence(ulong64 *param_1)
+void __cdecl R_HW_WaitForFence(ulong64 *fence)
 
 {
   bool bVar1;
@@ -186,15 +187,15 @@ void __cdecl R_HW_WaitForFence(ulong64 *param_1)
   }
   g_dx.immediateCommandQueue.lastQueriedCompletedFenceValue =
        (**(code **)(*(longlong *)g_dx.immediateCommandQueue.fence + 0x40))();
-  if (g_dx.immediateCommandQueue.lastQueriedCompletedFenceValue < *param_1) {
+  if (g_dx.immediateCommandQueue.lastQueriedCompletedFenceValue < *fence) {
     g_dx.immediateCommandQueue.lastQueriedCompletedFenceValue =
          (**(code **)(*(longlong *)g_dx.immediateCommandQueue.fence + 0x40))();
-    if (g_dx.immediateCommandQueue.lastQueriedCompletedFenceValue < *param_1) {
+    if (g_dx.immediateCommandQueue.lastQueriedCompletedFenceValue < *fence) {
       do {
         Sys_Sleep(0);
         g_dx.immediateCommandQueue.lastQueriedCompletedFenceValue =
              (**(code **)(*(longlong *)g_dx.immediateCommandQueue.fence + 0x40))();
-      } while (g_dx.immediateCommandQueue.lastQueriedCompletedFenceValue < *param_1);
+      } while (g_dx.immediateCommandQueue.lastQueriedCompletedFenceValue < *fence);
     }
   }
   return;
@@ -204,7 +205,7 @@ void __cdecl R_HW_WaitForFence(ulong64 *param_1)
 // 1421D1120  R_UpsamplePixelData  (gfx_d3d/r_screenshot_data.cpp:131)
 
 void __cdecl
-R_UpsamplePixelData(int param_1,int param_2,int param_3,int param_4,uchar *param_5,uchar *param_6)
+R_UpsamplePixelData(int oldSize,int newSize,int stride,int bytesPerPixel,uchar *src,uchar *dst)
 
 {
   undefined1 auVar1 [16];
@@ -219,19 +220,19 @@ R_UpsamplePixelData(int param_1,int param_2,int param_3,int param_4,uchar *param
   undefined1 auVar10 [16];
   float fVar11;
   
-  if (param_2 <= param_1) {
+  if (newSize <= oldSize) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_screenshot_data.cpp",0x8b,
                        ASSERT_TYPE_ASSERT,"(newSize > oldSize)","%s");
   }
-  iVar5 = param_1 + param_2;
-  iVar4 = param_3 * param_4;
-  iVar3 = param_2 + -1;
-  iVar2 = param_2 - param_1;
-  fVar11 = 0.5 / (float)param_2;
+  iVar5 = oldSize + newSize;
+  iVar4 = stride * bytesPerPixel;
+  iVar3 = newSize + -1;
+  iVar2 = newSize - oldSize;
+  fVar11 = 0.5 / (float)newSize;
   lVar8 = (longlong)iVar4;
-  pbVar6 = param_5 + (param_1 + -1) * iVar4;
-  puVar7 = param_6 + iVar3 * iVar4;
+  pbVar6 = src + (oldSize + -1) * iVar4;
+  puVar7 = dst + iVar3 * iVar4;
   pbVar6[lVar8] = *pbVar6;
   pbVar6[lVar8 + 1] = pbVar6[1];
   pbVar6[lVar8 + 2] = pbVar6[2];
@@ -239,15 +240,15 @@ R_UpsamplePixelData(int param_1,int param_2,int param_3,int param_4,uchar *param
     auVar10._0_12_ = ZEXT812(0);
     auVar10._12_4_ = 0;
     do {
-      if (pbVar6 < param_5) {
+      if (pbVar6 < src) {
         iVar4 = iVar5 + iVar2;
-        auVar1 = vcvtdq2ps_avx(ZEXT416((uint)*param_5 * iVar4));
+        auVar1 = vcvtdq2ps_avx(ZEXT416((uint)*src * iVar4));
         auVar1 = vroundss_avx(auVar10,ZEXT416((uint)(auVar1._0_4_ * fVar11 + 0.5)),1);
         *puVar7 = (uchar)(int)auVar1._0_4_;
-        auVar1 = vcvtdq2ps_avx(ZEXT416((uint)param_5[1] * iVar4));
+        auVar1 = vcvtdq2ps_avx(ZEXT416((uint)src[1] * iVar4));
         auVar1 = vroundss_avx(auVar10,ZEXT416((uint)(auVar1._0_4_ * fVar11 + 0.5)),1);
         puVar7[1] = (uchar)(int)auVar1._0_4_;
-        auVar1 = vcvtdq2ps_avx(ZEXT416((uint)param_5[2] * iVar4));
+        auVar1 = vcvtdq2ps_avx(ZEXT416((uint)src[2] * iVar4));
         fVar9 = auVar1._0_4_;
       }
       else {
@@ -263,12 +264,12 @@ R_UpsamplePixelData(int param_1,int param_2,int param_3,int param_4,uchar *param
       }
       auVar1 = vroundss_avx(auVar10,ZEXT416((uint)(fVar9 * fVar11 + 0.5)),1);
       puVar7[2] = (uchar)(int)auVar1._0_4_;
-      iVar5 = iVar5 + param_1 * 2;
+      iVar5 = iVar5 + oldSize * 2;
       puVar7 = puVar7 + -lVar8;
-      iVar2 = iVar2 + param_1 * -2;
+      iVar2 = iVar2 + oldSize * -2;
       if (iVar2 < 0) {
-        iVar5 = iVar5 + param_2 * -2;
-        iVar2 = iVar2 + param_2 * 2;
+        iVar5 = iVar5 + newSize * -2;
+        iVar2 = iVar2 + newSize * 2;
         pbVar6 = pbVar6 + -lVar8;
       }
       iVar3 = iVar3 + -1;
@@ -281,7 +282,7 @@ R_UpsamplePixelData(int param_1,int param_2,int param_3,int param_4,uchar *param
 // 1421D0B60  R_ResampleImage  (gfx_d3d/r_screenshot_data.cpp:183)
 
 void __cdecl
-R_ResampleImage(int param_1,int param_2,int param_3,int param_4,int param_5,uchar *param_6)
+R_ResampleImage(int oldWidth,int oldHeight,int newWidth,int newHeight,int bytesPerPixel,uchar *data)
 
 {
   ulonglong uVar1;
@@ -290,50 +291,50 @@ R_ResampleImage(int param_1,int param_2,int param_3,int param_4,int param_5,ucha
   int iVar4;
   uchar *puVar5;
   
-  uVar2 = (ulonglong)(uint)param_3;
-  if (param_3 < param_1) {
-    if (0 < param_2) {
-      uVar1 = (ulonglong)(uint)param_2;
-      puVar3 = param_6;
-      puVar5 = param_6;
+  uVar2 = (ulonglong)(uint)newWidth;
+  if (newWidth < oldWidth) {
+    if (0 < oldHeight) {
+      uVar1 = (ulonglong)(uint)oldHeight;
+      puVar3 = data;
+      puVar5 = data;
       do {
-        R_DownsamplePixelData(param_1,param_3,1,param_5,puVar5,puVar3);
-        puVar5 = puVar5 + param_1 * param_5;
-        puVar3 = puVar3 + param_3 * param_5;
+        R_DownsamplePixelData(oldWidth,newWidth,1,bytesPerPixel,puVar5,puVar3);
+        puVar5 = puVar5 + oldWidth * bytesPerPixel;
+        puVar3 = puVar3 + newWidth * bytesPerPixel;
         uVar1 = uVar1 - 1;
       } while (uVar1 != 0);
     }
   }
-  else if (param_1 < param_3) {
-    iVar4 = param_2 + -1;
-    puVar5 = param_6 + iVar4 * param_1 * param_5;
-    puVar3 = param_6 + iVar4 * param_3 * param_5;
+  else if (oldWidth < newWidth) {
+    iVar4 = oldHeight + -1;
+    puVar5 = data + iVar4 * oldWidth * bytesPerPixel;
+    puVar3 = data + iVar4 * newWidth * bytesPerPixel;
     if (-1 < iVar4) {
-      iVar4 = param_2 + -1;
+      iVar4 = oldHeight + -1;
       do {
-        R_UpsamplePixelData(param_1,param_3,1,param_5,puVar5,puVar3);
-        puVar3 = puVar3 + -(longlong)(param_3 * param_5);
-        puVar5 = puVar5 + -(longlong)(param_1 * param_5);
+        R_UpsamplePixelData(oldWidth,newWidth,1,bytesPerPixel,puVar5,puVar3);
+        puVar3 = puVar3 + -(longlong)(newWidth * bytesPerPixel);
+        puVar5 = puVar5 + -(longlong)(oldWidth * bytesPerPixel);
         iVar4 = iVar4 + -1;
       } while (-1 < iVar4);
     }
   }
-  if (param_4 < param_2) {
-    if (0 < param_3) {
+  if (newHeight < oldHeight) {
+    if (0 < newWidth) {
       do {
-        R_DownsamplePixelData(param_2,param_4,param_3,param_5,param_6,param_6);
-        param_6 = param_6 + param_5;
+        R_DownsamplePixelData(oldHeight,newHeight,newWidth,bytesPerPixel,data,data);
+        data = data + bytesPerPixel;
         uVar2 = uVar2 - 1;
       } while (uVar2 != 0);
       return;
     }
   }
-  else if (param_2 < param_4) {
-    iVar4 = param_3 + -1;
-    puVar3 = param_6 + iVar4 * param_5;
+  else if (oldHeight < newHeight) {
+    iVar4 = newWidth + -1;
+    puVar3 = data + iVar4 * bytesPerPixel;
     for (; -1 < iVar4; iVar4 = iVar4 + -1) {
-      R_UpsamplePixelData(param_2,param_4,param_3,param_5,puVar3,puVar3);
-      puVar3 = puVar3 + -(longlong)param_5;
+      R_UpsamplePixelData(oldHeight,newHeight,newWidth,bytesPerPixel,puVar3,puVar3);
+      puVar3 = puVar3 + -(longlong)bytesPerPixel;
     }
   }
   return;
@@ -348,106 +349,106 @@ R_ResampleImage(int param_1,int param_2,int param_3,int param_4,int param_5,ucha
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 
-uchar * __cdecl R_TakeResampledScreenshot(int param_1,int param_2,int param_3,int param_4)
+uchar * __cdecl R_TakeResampledScreenshot(int width,int height,int bytesPerPixel,int headerSize)
 
 {
-  GfxPixelFormat GVar1;
-  ID3D12Resource *pIVar2;
-  uint uVar3;
-  uint uVar4;
-  int iVar5;
-  int iVar6;
-  uchar *puVar7;
-  R_RT_Surface *pRVar8;
-  GfxTexture *pGVar9;
+  GfxPixelFormat image_format;
+  ID3D12Resource *sourceTexture;
+  uint uVar1;
+  uint uVar2;
+  int iVar3;
+  int iVar4;
+  uchar *buffer;
+  R_RT_Surface *pRVar5;
+  GfxTexture *pGVar6;
+  ulonglong uVar7;
+  uchar *puVar8;
+  uchar *puVar9;
   ulonglong uVar10;
   uchar *puVar11;
-  uchar *puVar12;
-  ulonglong uVar13;
-  uchar *puVar14;
   R_RT_Handle local_58;
   
-  uVar3 = vidConfig.displayWidth;
-  if ((int)vidConfig.displayWidth < param_1) {
-    uVar3 = param_1;
+  uVar1 = vidConfig.displayWidth;
+  if ((int)vidConfig.displayWidth < width) {
+    uVar1 = width;
   }
-  uVar10 = (ulonglong)(uint)param_1;
-  uVar4 = vidConfig.displayHeight;
-  if ((int)vidConfig.displayHeight < param_2) {
-    uVar4 = param_2;
+  uVar7 = (ulonglong)(uint)width;
+  uVar2 = vidConfig.displayHeight;
+  if ((int)vidConfig.displayHeight < height) {
+    uVar2 = height;
   }
-  puVar7 = Mem_Virtual_Alloc((longlong)(int)(uVar4 * uVar3 * param_3 + param_4),
+  buffer = Mem_Virtual_Alloc((longlong)(int)(uVar2 * uVar1 * bytesPerPixel + headerSize),
                              "R_TakeResampledScreenshot",TRACK_RENDERER_MISC);
   R_RT_GetGlobalColor((R_RT_ColorHandle *)&local_58,R_RENDERTARGET_DISPLAY_BUFFER);
-  uVar4 = vidConfig.displayHeight;
-  uVar3 = vidConfig.displayWidth;
+  uVar2 = vidConfig.displayHeight;
+  uVar1 = vidConfig.displayWidth;
   R_LockGfxImmediateContext();
-  pRVar8 = R_RT_Handle::GetSurface(&local_58);
-  GVar1 = (pRVar8->m_image).m_base.format;
-  pRVar8 = R_RT_Handle::GetSurface(&local_58);
-  pGVar9 = R_Texture_GetResident((pRVar8->m_image).m_base.textureId);
-  if ((pGVar9->field0_0x0).basemap != (ID3D12Resource *)0x0) {
-    pIVar2 = (pGVar9->field0_0x0).basemap;
-    pRVar8 = R_RT_Handle::GetSurface(&local_58);
-    iVar5 = R_GetBufferDataInternal
-                      (pIVar2,0,0,uVar3,uVar4,param_3,puVar7,GVar1,
-                       ((byte)~(byte)(pRVar8->m_rtFlagsInternal >> 6) & 1) << 0xb);
+  pRVar5 = R_RT_Handle::GetSurface(&local_58);
+  image_format = (pRVar5->m_image).m_base.format;
+  pRVar5 = R_RT_Handle::GetSurface(&local_58);
+  pGVar6 = R_Texture_GetResident((pRVar5->m_image).m_base.textureId);
+  if ((pGVar6->field0_0x0).basemap != (ID3D12Resource *)0x0) {
+    sourceTexture = (pGVar6->field0_0x0).basemap;
+    pRVar5 = R_RT_Handle::GetSurface(&local_58);
+    iVar3 = R_GetBufferDataInternal
+                      (sourceTexture,0,0,uVar1,uVar2,bytesPerPixel,buffer,image_format,
+                       ((byte)~(byte)(pRVar5->m_rtFlagsInternal >> 6) & 1) << 0xb);
     R_UnlockGfxImmediateContext();
-    uVar4 = vidConfig.displayHeight;
-    uVar3 = vidConfig.displayWidth;
-    if (iVar5 == 0) {
-      Mem_Virtual_Free(puVar7);
-      puVar7 = (uchar *)0x0;
+    uVar2 = vidConfig.displayHeight;
+    uVar1 = vidConfig.displayWidth;
+    if (iVar3 == 0) {
+      Mem_Virtual_Free(buffer);
+      buffer = (uchar *)0x0;
     }
     else {
-      puVar11 = puVar7 + param_4;
-      if (param_1 < (int)vidConfig.displayWidth) {
+      puVar8 = buffer + headerSize;
+      if (width < (int)vidConfig.displayWidth) {
         if (0 < (int)vidConfig.displayHeight) {
-          uVar13 = (ulonglong)vidConfig.displayHeight;
-          iVar5 = vidConfig.displayWidth * param_3;
-          puVar12 = puVar11;
-          puVar14 = puVar11;
+          uVar10 = (ulonglong)vidConfig.displayHeight;
+          iVar3 = vidConfig.displayWidth * bytesPerPixel;
+          puVar9 = puVar8;
+          puVar11 = puVar8;
           do {
-            R_DownsamplePixelData(uVar3,param_1,1,param_3,puVar14,puVar12);
-            puVar14 = puVar14 + iVar5;
-            puVar12 = puVar12 + param_1 * param_3;
-            uVar13 = uVar13 - 1;
-          } while (uVar13 != 0);
-        }
-      }
-      else if ((int)vidConfig.displayWidth < param_1) {
-        iVar5 = vidConfig.displayHeight - 1;
-        puVar14 = puVar11 + (int)(iVar5 * vidConfig.displayWidth * param_3);
-        puVar12 = puVar11 + iVar5 * param_1 * param_3;
-        if (-1 < iVar5) {
-          iVar6 = vidConfig.displayWidth * param_3;
-          do {
-            R_UpsamplePixelData(uVar3,param_1,1,param_3,puVar14,puVar12);
-            puVar14 = puVar14 + -(longlong)iVar6;
-            puVar12 = puVar12 + -(longlong)(param_1 * param_3);
-            iVar5 = iVar5 + -1;
-          } while (-1 < iVar5);
-        }
-      }
-      if (param_2 < (int)uVar4) {
-        if (0 < param_1) {
-          do {
-            R_DownsamplePixelData(uVar4,param_2,param_1,param_3,puVar11,puVar11);
-            puVar11 = puVar11 + param_3;
+            R_DownsamplePixelData(uVar1,width,1,bytesPerPixel,puVar11,puVar9);
+            puVar11 = puVar11 + iVar3;
+            puVar9 = puVar9 + width * bytesPerPixel;
             uVar10 = uVar10 - 1;
           } while (uVar10 != 0);
         }
       }
-      else if ((int)uVar4 < param_2) {
-        iVar5 = param_1 + -1;
-        puVar11 = puVar11 + iVar5 * param_3;
-        for (; -1 < iVar5; iVar5 = iVar5 + -1) {
-          R_UpsamplePixelData(uVar4,param_2,param_1,param_3,puVar11,puVar11);
-          puVar11 = puVar11 + -(longlong)param_3;
+      else if ((int)vidConfig.displayWidth < width) {
+        iVar3 = vidConfig.displayHeight - 1;
+        puVar11 = puVar8 + (int)(iVar3 * vidConfig.displayWidth * bytesPerPixel);
+        puVar9 = puVar8 + iVar3 * width * bytesPerPixel;
+        if (-1 < iVar3) {
+          iVar4 = vidConfig.displayWidth * bytesPerPixel;
+          do {
+            R_UpsamplePixelData(uVar1,width,1,bytesPerPixel,puVar11,puVar9);
+            puVar11 = puVar11 + -(longlong)iVar4;
+            puVar9 = puVar9 + -(longlong)(width * bytesPerPixel);
+            iVar3 = iVar3 + -1;
+          } while (-1 < iVar3);
+        }
+      }
+      if (height < (int)uVar2) {
+        if (0 < width) {
+          do {
+            R_DownsamplePixelData(uVar2,height,width,bytesPerPixel,puVar8,puVar8);
+            puVar8 = puVar8 + bytesPerPixel;
+            uVar7 = uVar7 - 1;
+          } while (uVar7 != 0);
+        }
+      }
+      else if ((int)uVar2 < height) {
+        iVar3 = width + -1;
+        puVar8 = puVar8 + iVar3 * bytesPerPixel;
+        for (; -1 < iVar3; iVar3 = iVar3 + -1) {
+          R_UpsamplePixelData(uVar2,height,width,bytesPerPixel,puVar8,puVar8);
+          puVar8 = puVar8 + -(longlong)bytesPerPixel;
         }
       }
     }
-    return puVar7;
+    return buffer;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_manager.h",300,
@@ -471,16 +472,17 @@ uchar * __cdecl R_TakeResampledScreenshot(int param_1,int param_2,int param_3,in
 /* WARNING: Enum "GfxRootSignatureType": Some values do not have unique names */
 
 int __cdecl
-R_GetFloat32BufferData(R_RT_DepthHandle *param_1,int param_2,int param_3,int param_4,uchar *param_5)
+R_GetFloat32BufferData
+          (R_RT_DepthHandle *depthRt,int width,int height,int bytesPerPixel,uchar *buffer)
 
 {
   undefined8 uVar1;
   bool bVar2;
   int iVar3;
   ID3D12Resource *pIVar4;
-  ID3D12Resource *pIVar5;
+  ID3D12Resource *resource;
   void *_Src;
-  ulonglong uVar6;
+  ulonglong uVar5;
   undefined1 auStackY_168 [32];
   void *local_118;
   size_t local_110;
@@ -491,8 +493,8 @@ R_GetFloat32BufferData(R_RT_DepthHandle *param_1,int param_2,int param_3,int par
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_168;
-  uVar6 = (ulonglong)(uint)param_3;
-  pIVar4 = R_RT_Handle::GetD3DTextureResource((R_RT_Handle *)param_1);
+  uVar5 = (ulonglong)(uint)height;
+  pIVar4 = R_RT_Handle::GetD3DTextureResource((R_RT_Handle *)depthRt);
   bVar2 = R_IsLockedGfxImmediateContext();
   if (!bVar2) {
                     /* WARNING: Subroutine does not return */
@@ -513,10 +515,10 @@ R_GetFloat32BufferData(R_RT_DepthHandle *param_1,int param_2,int param_3,int par
   local_f0.SampleDesc.Count = local_80.SampleDesc.Count;
   local_f0.SampleDesc.Quality = local_80.SampleDesc.Quality;
   local_f0.Layout = local_80.Layout;
-  if ((0 < param_2) && (param_2 <= (int)local_80.Width)) {
+  if ((0 < width) && (width <= (int)local_80.Width)) {
     local_f0.Height = local_80.Height;
     local_f0._24_8_ = uVar1;
-    if ((0 < param_3) && (param_3 <= (int)local_f0.Height)) {
+    if ((0 < height) && (height <= (int)local_f0.Height)) {
       local_b8.Dimension = local_80.Dimension;
       local_b8._4_4_ = local_80._4_4_;
       local_b8.Alignment = local_80.Alignment;
@@ -528,19 +530,19 @@ R_GetFloat32BufferData(R_RT_DepthHandle *param_1,int param_2,int param_3,int par
       local_b8._48_8_ = local_80._48_8_ & 0xffffffff00000000;
       local_b8.SampleDesc.Count = 1;
       local_b8.SampleDesc.Quality = 0;
-      pIVar5 = R_CreateDriverManagedResource
-                         (D3D12_HEAP_TYPE_READBACK,&local_b8,D3D12_RESOURCE_STATE_COPY_DEST,
-                          (D3D12_CLEAR_VALUE *)0x0,false);
-      if (pIVar5 == (ID3D12Resource *)0x0) {
+      resource = R_CreateDriverManagedResource
+                           (D3D12_HEAP_TYPE_READBACK,&local_b8,D3D12_RESOURCE_STATE_COPY_DEST,
+                            (D3D12_CLEAR_VALUE *)0x0,false);
+      if (resource == (ID3D12Resource *)0x0) {
         Com_PrintError(8,"ERROR: cannot take screenshot: R_CreateDriverManagedResource failed\n");
         iVar3 = 0;
       }
       else {
-        PIXSetDebugName((ID3D12DeviceChild *)pIVar5,"ExtractBufferData");
+        PIXSetDebugName((ID3D12DeviceChild *)resource,"ExtractBufferData");
         (**(code **)(*(longlong *)g_dx.immediateContext + 0x2a0))
-                  (g_dx.immediateContext,pIVar5,pIVar4,0);
+                  (g_dx.immediateContext,resource,pIVar4,0);
         local_118 = (void *)0x0;
-        iVar3 = (**(code **)(*(longlong *)pIVar5 + 0x40))(pIVar5,0,0,&local_118);
+        iVar3 = (**(code **)(*(longlong *)resource + 0x40))(resource,0,0,&local_118);
         if (iVar3 < 0) {
           R_ErrorDescription(iVar3);
           Sys_Error((ObfuscateErrorText)0x1443c9ed0);
@@ -549,18 +551,18 @@ R_GetFloat32BufferData(R_RT_DepthHandle *param_1,int param_2,int param_3,int par
         local_108[0] = R_FlushImmediateContext();
         R_HW_WaitForFence(local_108);
         _Src = local_118;
-        if (0 < param_3) {
+        if (0 < height) {
           do {
-            memcpy(param_5,_Src,local_110);
-            param_5 = param_5 + local_110;
-            uVar6 = uVar6 - 1;
+            memcpy(buffer,_Src,local_110);
+            buffer = buffer + local_110;
+            uVar5 = uVar5 - 1;
             _Src = (void *)((longlong)_Src + local_110);
-          } while (uVar6 != 0);
+          } while (uVar5 != 0);
         }
         local_108[1] = 0;
         local_108[2] = 0;
-        (**(code **)(*(longlong *)pIVar5 + 0x48))(pIVar5,0,local_108 + 1);
-        (**(code **)(*(longlong *)pIVar5 + 0x10))(pIVar5);
+        (**(code **)(*(longlong *)resource + 0x48))(resource,0,local_108 + 1);
+        (**(code **)(*(longlong *)resource + 0x10))(resource);
         iVar3 = 1;
       }
       return iVar3;
@@ -612,31 +614,31 @@ ID3D12Resource * __thiscall R_RT_Handle::GetD3DTextureResource(R_RT_Handle *this
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 
 int __cdecl
-R_GetBufferData(R_RT_ColorHandle *param_1,int param_2,int param_3,int param_4,int param_5,
-               int param_6,uchar *param_7)
+R_GetBufferData(R_RT_ColorHandle *colorRt,int x,int y,int width,int height,int bytesPerPixel,
+               uchar *buffer)
 
 {
-  GfxPixelFormat GVar1;
-  int iVar2;
-  R_RT_Surface *pRVar3;
-  ID3D12Resource *pIVar4;
+  GfxPixelFormat image_format;
+  int iVar1;
+  R_RT_Surface *pRVar2;
+  ID3D12Resource *sourceTexture;
   
   R_LockGfxImmediateContext();
-  pRVar3 = R_RT_Handle::GetSurface((R_RT_Handle *)param_1);
-  GVar1 = (pRVar3->m_image).m_base.format;
-  pIVar4 = R_RT_Handle::GetD3DTextureResource((R_RT_Handle *)param_1);
-  pRVar3 = R_RT_Handle::GetSurface((R_RT_Handle *)param_1);
-  iVar2 = R_GetBufferDataInternal
-                    (pIVar4,param_2,param_3,param_4,param_5,param_6,param_7,GVar1,
-                     ((byte)~(byte)(pRVar3->m_rtFlagsInternal >> 6) & 1) << 0xb);
+  pRVar2 = R_RT_Handle::GetSurface((R_RT_Handle *)colorRt);
+  image_format = (pRVar2->m_image).m_base.format;
+  sourceTexture = R_RT_Handle::GetD3DTextureResource((R_RT_Handle *)colorRt);
+  pRVar2 = R_RT_Handle::GetSurface((R_RT_Handle *)colorRt);
+  iVar1 = R_GetBufferDataInternal
+                    (sourceTexture,x,y,width,height,bytesPerPixel,buffer,image_format,
+                     ((byte)~(byte)(pRVar2->m_rtFlagsInternal >> 6) & 1) << 0xb);
   R_UnlockGfxImmediateContext();
-  return iVar2;
+  return iVar1;
 }
 
 
 // 1421D13C0  R_WriteClutIntoScreenshotDataTga  (gfx_d3d/r_screenshot_data.cpp:1044)
 
-void __cdecl R_WriteClutIntoScreenshotDataTga(uint param_1,uchar *param_2,int param_3)
+void __cdecl R_WriteClutIntoScreenshotDataTga(uint width,uchar *buffer,int bytesPerPixel)
 
 {
   byte bVar1;
@@ -652,10 +654,10 @@ void __cdecl R_WriteClutIntoScreenshotDataTga(uint param_1,uchar *param_2,int pa
       bVar1 = 0;
       do {
         bVar2 = bVar1 + 1;
-        uVar4 = ((uint)bVar1 * 0x20 + bVar5 * param_1 + (uint)bVar3) * param_3;
-        param_2[uVar4] = bVar1 >> 2 | bVar1 << 3;
-        param_2[uVar4 + 1] = bVar5 >> 2 | bVar5 << 3;
-        param_2[uVar4 + 2] = bVar3 >> 2 | bVar3 << 3;
+        uVar4 = ((uint)bVar1 * 0x20 + bVar5 * width + (uint)bVar3) * bytesPerPixel;
+        buffer[uVar4] = bVar1 >> 2 | bVar1 << 3;
+        buffer[uVar4 + 1] = bVar5 >> 2 | bVar5 << 3;
+        buffer[uVar4 + 2] = bVar3 >> 2 | bVar3 << 3;
         bVar1 = bVar2;
       } while (bVar2 < 0x20);
       bVar5 = bVar5 + 1;

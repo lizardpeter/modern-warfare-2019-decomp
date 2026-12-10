@@ -24,25 +24,25 @@ void __thiscall bdNATTravListener::~bdNATTravListener(bdNATTravListener *this)
 
 void __thiscall
 bdNATTravListener::onNATAddrDiscovery
-          (bdNATTravListener *this,bdReference<bdCommonAddr> param_1,bdAddr *param_2)
+          (bdNATTravListener *this,bdReference<bdCommonAddr> __formal,bdAddr *__formal_2)
 
 {
   int *piVar1;
   int iVar2;
   undefined8 *puVar3;
   
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((__formal.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((__formal.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(__formal.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (__formal.m_ptr)->_padding_ = 0;
     }
   }
   return;
@@ -53,25 +53,25 @@ bdNATTravListener::onNATAddrDiscovery
 
 void __thiscall
 bdNATTravListener::onNATAddrDiscoveryFailed
-          (bdNATTravListener *this,bdReference<bdCommonAddr> param_1)
+          (bdNATTravListener *this,bdReference<bdCommonAddr> __formal)
 
 {
   int *piVar1;
   int iVar2;
   undefined8 *puVar3;
   
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((__formal.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((__formal.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(__formal.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (__formal.m_ptr)->_padding_ = 0;
     }
   }
   return;

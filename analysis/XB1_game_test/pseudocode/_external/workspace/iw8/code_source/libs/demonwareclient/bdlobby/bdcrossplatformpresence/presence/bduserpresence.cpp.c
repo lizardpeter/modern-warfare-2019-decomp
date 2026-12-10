@@ -37,12 +37,12 @@ bdUserPresence * __thiscall bdUserPresence::bdUserPresence(bdUserPresence *this)
 
 bdUserPresence * __thiscall
 bdUserPresence::bdUserPresence
-          (bdUserPresence *this,bdUserAccountID *param_1,char *param_2,bdUserPresenceInfo *param_3)
+          (bdUserPresence *this,bdUserAccountID *user,char *context,bdUserPresenceInfo *presence)
 
 {
-  bdStructFixedSizeString<16>::copy(&this->m_context,param_2);
-  bdUserPresenceInfo::bdUserPresenceInfo(&this->m_presence,param_3);
-  bdUserDetails::bdUserDetails(&this->m_userDetails,param_1);
+  bdStructFixedSizeString<16>::copy(&this->m_context,context);
+  bdUserPresenceInfo::bdUserPresenceInfo(&this->m_presence,presence);
+  bdUserDetails::bdUserDetails(&this->m_userDetails,user);
   return this;
 }
 
@@ -51,12 +51,13 @@ bdUserPresence::bdUserPresence
 
 bdUserPresence * __thiscall
 bdUserPresence::bdUserPresence
-          (bdUserPresence *this,bdUserDetails *param_1,char *param_2,bdUserPresenceInfo *param_3)
+          (bdUserPresence *this,bdUserDetails *userDetails,char *context,
+          bdUserPresenceInfo *presence)
 
 {
-  bdStructFixedSizeString<16>::copy(&this->m_context,param_2);
-  bdUserPresenceInfo::bdUserPresenceInfo(&this->m_presence,param_3);
-  bdUserDetails::bdUserDetails(&this->m_userDetails,param_1);
+  bdStructFixedSizeString<16>::copy(&this->m_context,context);
+  bdUserPresenceInfo::bdUserPresenceInfo(&this->m_presence,presence);
+  bdUserDetails::bdUserDetails(&this->m_userDetails,userDetails);
   return this;
 }
 
@@ -64,35 +65,35 @@ bdUserPresence::bdUserPresence
 // 1436F1680  bdUserPresence  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcrossplatformpresence/presence/bduserpresence.cpp:40)
 
 bdUserPresence * __thiscall
-bdUserPresence::bdUserPresence(bdUserPresence *this,bdUserPresence *param_1)
+bdUserPresence::bdUserPresence(bdUserPresence *this,bdUserPresence *other)
 
 {
   undefined8 uVar1;
   
-  uVar1 = *(undefined8 *)((param_1->m_context).m_buffer + 8);
-  *(undefined8 *)(this->m_context).m_buffer = *(undefined8 *)(param_1->m_context).m_buffer;
+  uVar1 = *(undefined8 *)((other->m_context).m_buffer + 8);
+  *(undefined8 *)(this->m_context).m_buffer = *(undefined8 *)(other->m_context).m_buffer;
   *(undefined8 *)((this->m_context).m_buffer + 8) = uVar1;
-  (this->m_context).m_buffer[0x10] = (param_1->m_context).m_buffer[0x10];
-  bdUserPresenceInfo::bdUserPresenceInfo(&this->m_presence,&param_1->m_presence);
-  bdUserDetails::bdUserDetails(&this->m_userDetails,&param_1->m_userDetails);
+  (this->m_context).m_buffer[0x10] = (other->m_context).m_buffer[0x10];
+  bdUserPresenceInfo::bdUserPresenceInfo(&this->m_presence,&other->m_presence);
+  bdUserDetails::bdUserDetails(&this->m_userDetails,&other->m_userDetails);
   return this;
 }
 
 
 // 1436F1930  operator=  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcrossplatformpresence/presence/bduserpresence.cpp:44)
 
-bdUserPresence * __thiscall bdUserPresence::operator=(bdUserPresence *this,bdUserPresence *param_1)
+bdUserPresence * __thiscall bdUserPresence::operator=(bdUserPresence *this,bdUserPresence *other)
 
 {
   undefined8 uVar1;
   
-  if (this != param_1) {
-    uVar1 = *(undefined8 *)((param_1->m_context).m_buffer + 8);
-    *(undefined8 *)(this->m_context).m_buffer = *(undefined8 *)(param_1->m_context).m_buffer;
+  if (this != other) {
+    uVar1 = *(undefined8 *)((other->m_context).m_buffer + 8);
+    *(undefined8 *)(this->m_context).m_buffer = *(undefined8 *)(other->m_context).m_buffer;
     *(undefined8 *)((this->m_context).m_buffer + 8) = uVar1;
-    (this->m_context).m_buffer[0x10] = (param_1->m_context).m_buffer[0x10];
-    bdUserPresenceInfo::operator=(&this->m_presence,&param_1->m_presence);
-    bdUserDetails::operator=(&this->m_userDetails,&param_1->m_userDetails);
+    (this->m_context).m_buffer[0x10] = (other->m_context).m_buffer[0x10];
+    bdUserPresenceInfo::operator=(&this->m_presence,&other->m_presence);
+    bdUserDetails::operator=(&this->m_userDetails,&other->m_userDetails);
   }
   return this;
 }
@@ -116,10 +117,10 @@ void __thiscall bdUserPresence::~bdUserPresence(bdUserPresence *this)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __thiscall bdUserPresence::setUser(bdUserPresence *this,bdUserAccountID *param_1)
+void __thiscall bdUserPresence::setUser(bdUserPresence *this,bdUserAccountID *user)
 
 {
-  bdUserDetails *pbVar1;
+  bdUserDetails *other;
   undefined1 auStack_d8 [32];
   undefined8 local_b8;
   undefined1 local_a8 [128];
@@ -127,8 +128,8 @@ void __thiscall bdUserPresence::setUser(bdUserPresence *this,bdUserAccountID *pa
   
   local_b8 = 0xfffffffffffffffe;
   local_18 = __security_cookie ^ (ulonglong)auStack_d8;
-  pbVar1 = bdUserDetails::bdUserDetails((bdUserDetails *)local_a8,param_1);
-  bdUserDetails::operator=(&this->m_userDetails,pbVar1);
+  other = bdUserDetails::bdUserDetails((bdUserDetails *)local_a8,user);
+  bdUserDetails::operator=(&this->m_userDetails,other);
   bdUserDetails::~bdUserDetails((bdUserDetails *)&stack0xffffffffffffffd8);
   bdReferencable::~bdReferencable((bdReferencable *)&stack0xffffffffffffffd8);
   return;
@@ -137,12 +138,12 @@ void __thiscall bdUserPresence::setUser(bdUserPresence *this,bdUserAccountID *pa
 
 // 1436F1A80  setContext  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcrossplatformpresence/presence/bduserpresence.cpp:65)
 
-void __thiscall bdUserPresence::setContext(bdUserPresence *this,char *param_1)
+void __thiscall bdUserPresence::setContext(bdUserPresence *this,char *context)
 
 {
   ulong64 uVar1;
   
-  uVar1 = bdStrlcpy((char *)this,param_1,0x11);
+  uVar1 = bdStrlcpy((char *)this,context,0x11);
   if (0x10 < uVar1) {
     bdHandleAssert(false,"\"sLength <= MaxLength\" && false",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizestring.inl"
@@ -159,20 +160,20 @@ void __thiscall bdUserPresence::setContext(bdUserPresence *this,char *param_1)
 
 // 1436F1A90  setPresence  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcrossplatformpresence/presence/bduserpresence.cpp:70)
 
-void __thiscall bdUserPresence::setPresence(bdUserPresence *this,bdUserPresenceInfo *param_1)
+void __thiscall bdUserPresence::setPresence(bdUserPresence *this,bdUserPresenceInfo *presence)
 
 {
-  bdUserPresenceInfo::operator=(&this->m_presence,param_1);
+  bdUserPresenceInfo::operator=(&this->m_presence,presence);
   return;
 }
 
 
 // 1436F1B40  setUserDetails  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcrossplatformpresence/presence/bduserpresence.cpp:75)
 
-void __thiscall bdUserPresence::setUserDetails(bdUserPresence *this,bdUserDetails *param_1)
+void __thiscall bdUserPresence::setUserDetails(bdUserPresence *this,bdUserDetails *userDetails)
 
 {
-  bdUserDetails::operator=(&this->m_userDetails,param_1);
+  bdUserDetails::operator=(&this->m_userDetails,userDetails);
   return;
 }
 
@@ -183,13 +184,13 @@ bdUserAccountID * __thiscall
 bdUserPresence::getUser(bdUserPresence *this,bdUserAccountID *__return_storage_ptr__)
 
 {
-  char *pcVar1;
+  char *accountType;
   bdUserAccountID *local_res10;
   
   local_res10 = __return_storage_ptr__;
-  pcVar1 = bdUserDetails::getAccountType(&this->m_userDetails);
+  accountType = bdUserDetails::getAccountType(&this->m_userDetails);
   local_res10 = (bdUserAccountID *)bdUserDetails::getUserID(&this->m_userDetails);
-  bdUserAccountID::bdUserAccountID(__return_storage_ptr__,(ulong64 *)&local_res10,pcVar1);
+  bdUserAccountID::bdUserAccountID(__return_storage_ptr__,(ulong64 *)&local_res10,accountType);
   return __return_storage_ptr__;
 }
 

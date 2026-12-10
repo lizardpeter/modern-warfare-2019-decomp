@@ -22,7 +22,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 void __thiscall
-CgDistanceCacheClientData::AddOrigin(CgDistanceCacheClientData *this,vec3_t *param_1)
+CgDistanceCacheClientData::AddOrigin(CgDistanceCacheClientData *this,vec3_t *newOrigin)
 
 {
   vec3_t *pvVar1;
@@ -47,15 +47,15 @@ CgDistanceCacheClientData::AddOrigin(CgDistanceCacheClientData *this,vec3_t *par
                        "this->secureOriginCount doesn\'t index ARRAY_COUNT( this->secureOrigins )\n\t%i not in [0, %i)"
                       );
   }
-  local_res8[0] = param_1->v[0];
+  local_res8[0] = newOrigin->v[0];
   pvVar1 = this->secureOrigins + this->secureOriginCount;
   if (((((uint)local_res8[0] & 0x7f800000) != 0x7f800000) &&
-      (local_res8[0] = param_1->v[1], ((uint)local_res8[0] & 0x7f800000) != 0x7f800000)) &&
-     (local_res8[0] = param_1->v[2], ((uint)local_res8[0] & 0x7f800000) != 0x7f800000)) {
-    fVar5 = param_1->v[1];
-    fVar2 = param_1->v[2];
+      (local_res8[0] = newOrigin->v[1], ((uint)local_res8[0] & 0x7f800000) != 0x7f800000)) &&
+     (local_res8[0] = newOrigin->v[2], ((uint)local_res8[0] & 0x7f800000) != 0x7f800000)) {
+    fVar5 = newOrigin->v[1];
+    fVar2 = newOrigin->v[2];
     uVar9 = (uint)pvVar1;
-    uVar7 = ~s_cgdistancecache_aab_X ^ uVar9 ^ (uint)param_1->v[0];
+    uVar7 = ~s_cgdistancecache_aab_X ^ uVar9 ^ (uint)newOrigin->v[0];
     *(uint *)pvVar1 = uVar7;
     fVar5 = (float)((uint)fVar5 ^ uVar9 ^ uVar7 ^ uVar3);
     pvVar1->v[1] = fVar5;
@@ -84,7 +84,8 @@ CgDistanceCacheClientData::AddOrigin(CgDistanceCacheClientData *this,vec3_t *par
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 void __thiscall
-CgDistanceCacheClientData::GetOrigin(CgDistanceCacheClientData *this,uint param_1,vec3_t *param_2)
+CgDistanceCacheClientData::GetOrigin
+          (CgDistanceCacheClientData *this,uint viewIndex,vec3_t *outOrigin)
 
 {
   uint uVar1;
@@ -99,8 +100,8 @@ CgDistanceCacheClientData::GetOrigin(CgDistanceCacheClientData *this,uint param_
   float local_res10;
   
   uVar3 = s_cgdistancecache_aab_Y;
-  uVar5 = (ulonglong)param_1;
-  if (4 < param_1) {
+  uVar5 = (ulonglong)viewIndex;
+  if (4 < viewIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_distance_cache_mp.cpp",
                        0x5c,ASSERT_TYPE_ASSERT,
@@ -109,7 +110,7 @@ CgDistanceCacheClientData::GetOrigin(CgDistanceCacheClientData *this,uint param_
                        "viewIndex doesn\'t index ARRAY_COUNT( this->secureOrigins )\n\t%i not in [0, %i)"
                       );
   }
-  if (this->secureOriginCount <= param_1) {
+  if (this->secureOriginCount <= viewIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_distance_cache_mp.cpp",
                        0x5d,ASSERT_TYPE_ASSERT,
@@ -120,19 +121,19 @@ CgDistanceCacheClientData::GetOrigin(CgDistanceCacheClientData *this,uint param_
   uVar2 = *(uint *)((longlong)this->secureOrigins + uVar5 * 0xc + 4);
   uVar7 = (uint)(this->secureOrigins + uVar5);
   uVar8 = ~s_cgdistancecache_aab_X;
-  param_2->v[2] =
+  outOrigin->v[2] =
        (float)((uint)this->secureOrigins[uVar5].v[2] ^ uVar7 ^ s_cgdistancecache_aab_Z ^ uVar2);
-  param_2->v[1] = (float)(uVar7 ^ uVar2 ^ uVar1 ^ uVar3);
+  outOrigin->v[1] = (float)(uVar7 ^ uVar2 ^ uVar1 ^ uVar3);
   puVar6 = local_res8;
   for (lVar4 = 8; lVar4 != 0; lVar4 = lVar4 + -1) {
     *puVar6 = 0;
     puVar6 = puVar6 + 1;
   }
-  param_2->v[0] = (float)(uVar8 ^ uVar7 ^ uVar1);
-  local_res10 = param_2->v[0];
+  outOrigin->v[0] = (float)(uVar8 ^ uVar7 ^ uVar1);
+  local_res10 = outOrigin->v[0];
   if (((((uint)local_res10 & 0x7f800000) != 0x7f800000) &&
-      (local_res10 = param_2->v[1], ((uint)local_res10 & 0x7f800000) != 0x7f800000)) &&
-     (local_res10 = param_2->v[2], ((uint)local_res10 & 0x7f800000) != 0x7f800000)) {
+      (local_res10 = outOrigin->v[1], ((uint)local_res10 & 0x7f800000) != 0x7f800000)) &&
+     (local_res10 = outOrigin->v[2], ((uint)local_res10 & 0x7f800000) != 0x7f800000)) {
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -159,27 +160,27 @@ CgDistanceCacheClientData::GetOrigin(CgDistanceCacheClientData *this,uint param_
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-team_t * __cdecl CG_DistanceCacheMP_GetTeamForEntity(LocalClientNum_t param_1,uint param_2)
+team_t * __cdecl CG_DistanceCacheMP_GetTeamForEntity(LocalClientNum_t localClientNum,uint entNum)
 
 {
   char cVar1;
   CgStatic *this;
   characterInfo_t *pcVar2;
   
-  this = CgStatic::GetLocalClientStatics(param_1);
+  this = CgStatic::GetLocalClientStatics(localClientNum);
   if (this == (CgStatic *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_distance_cache_mp.cpp",
                        0x7c,ASSERT_TYPE_ASSERT,"( ( cgameStatic != nullptr ) )",
                        "( cgameStatic ) = %p");
   }
-  cVar1 = (**(code **)(this->_padding_ + 0x18))(this,param_2);
+  cVar1 = (**(code **)(this->_padding_ + 0x18))(this,entNum);
   if (cVar1 == '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_distance_cache_mp.cpp",
                        0x7d,ASSERT_TYPE_ASSERT,"(cgameStatic->HasCharacterInfo( entNum ))","%s");
   }
-  pcVar2 = CgStatic::GetCharacterInfo(this,param_2);
+  pcVar2 = CgStatic::GetCharacterInfo(this,entNum);
   if (pcVar2 == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_distance_cache_mp.cpp",
@@ -196,7 +197,7 @@ team_t * __cdecl CG_DistanceCacheMP_GetTeamForEntity(LocalClientNum_t param_1,ui
 
 void __cdecl
 CG_DistanceCacheMP_Init<CgDistanceCacheMpKey,5,48,CgDistanceCacheMpCompareKey>
-          (OneLevelSkipList<CgDistanceCacheMpKey,5,48,CgDistanceCacheMpCompareKey> *param_1)
+          (OneLevelSkipList<CgDistanceCacheMpKey,5,48,CgDistanceCacheMpCompareKey> *skipList)
 
 {
   float fVar1;
@@ -208,15 +209,15 @@ CG_DistanceCacheMP_Init<CgDistanceCacheMpKey,5,48,CgDistanceCacheMpCompareKey>
   uint uVar7;
   float fVar8;
   
-  memset(param_1,0,0x2cc);
-  param_1->m_nextFreePage = 0;
+  memset(skipList,0,0x2cc);
+  skipList->m_nextFreePage = 0;
   pfVar6 = s_cgDistanceCacheMP.ringRadiiSq;
-  param_1->m_linkPageIndices[0] = 0xb;
-  param_1->m_linkPageIndices[1] = 0xb;
+  skipList->m_linkPageIndices[0] = 0xb;
+  skipList->m_linkPageIndices[1] = 0xb;
   uVar7 = 0;
-  param_1->m_linkPageIndices[4] = 0xb;
-  param_1->m_linkPageIndices[2] = 0xb;
-  param_1->m_linkPageIndices[3] = 0xb;
+  skipList->m_linkPageIndices[4] = 0xb;
+  skipList->m_linkPageIndices[2] = 0xb;
+  skipList->m_linkPageIndices[3] = 0xb;
   fVar8 = 0.0;
   do {
     fVar1 = *pfVar6;
@@ -226,16 +227,16 @@ CG_DistanceCacheMP_Init<CgDistanceCacheMpKey,5,48,CgDistanceCacheMpCompareKey>
                          0x8e,ASSERT_TYPE_ASSERT,"( ringDistanceSq ) > ( 0.f )","%s > %s\n\t%g, %g")
       ;
     }
-    puVar4 = param_1->m_linkPageIndices;
+    puVar4 = skipList->m_linkPageIndices;
     uVar5 = 0;
     do {
       if (*puVar4 == 0xb) {
         uVar3 = OneLevelSkipList<CgDistanceCacheMpKey,5,48,CgDistanceCacheMpCompareKey>::AllocPage
-                          (param_1);
-        param_1->m_linkPageIndices[uVar5] = uVar3;
+                          (skipList);
+        skipList->m_linkPageIndices[uVar5] = uVar3;
         CVar2.distanceSq = fVar1;
         CVar2.index = 0xffffffff;
-        param_1->m_linkKeys[uVar5] = CVar2;
+        skipList->m_linkKeys[uVar5] = CVar2;
         goto LAB_14040e572;
       }
       uVar5 = uVar5 + 1;
@@ -259,7 +260,7 @@ LAB_14040e572:
 
 void __cdecl
 CG_DistanceCacheMP_Init<CgDistanceCacheMpKey,5,200,CgDistanceCacheMpCompareKey>
-          (OneLevelSkipList<CgDistanceCacheMpKey,5,200,CgDistanceCacheMpCompareKey> *param_1)
+          (OneLevelSkipList<CgDistanceCacheMpKey,5,200,CgDistanceCacheMpCompareKey> *skipList)
 
 {
   float fVar1;
@@ -271,15 +272,15 @@ CG_DistanceCacheMP_Init<CgDistanceCacheMpKey,5,200,CgDistanceCacheMpCompareKey>
   uint uVar7;
   float fVar8;
   
-  memset(param_1,0,0x7f4);
-  param_1->m_nextFreePage = 0;
+  memset(skipList,0,0x7f4);
+  skipList->m_nextFreePage = 0;
   pfVar6 = s_cgDistanceCacheMP.ringRadiiSq;
-  param_1->m_linkPageIndices[0] = 0x21;
-  param_1->m_linkPageIndices[1] = 0x21;
+  skipList->m_linkPageIndices[0] = 0x21;
+  skipList->m_linkPageIndices[1] = 0x21;
   uVar7 = 0;
-  param_1->m_linkPageIndices[4] = 0x21;
-  param_1->m_linkPageIndices[2] = 0x21;
-  param_1->m_linkPageIndices[3] = 0x21;
+  skipList->m_linkPageIndices[4] = 0x21;
+  skipList->m_linkPageIndices[2] = 0x21;
+  skipList->m_linkPageIndices[3] = 0x21;
   fVar8 = 0.0;
   do {
     fVar1 = *pfVar6;
@@ -289,16 +290,16 @@ CG_DistanceCacheMP_Init<CgDistanceCacheMpKey,5,200,CgDistanceCacheMpCompareKey>
                          0x8e,ASSERT_TYPE_ASSERT,"( ringDistanceSq ) > ( 0.f )","%s > %s\n\t%g, %g")
       ;
     }
-    puVar4 = param_1->m_linkPageIndices;
+    puVar4 = skipList->m_linkPageIndices;
     uVar5 = 0;
     do {
       if (*puVar4 == 0x21) {
         uVar3 = OneLevelSkipList<CgDistanceCacheMpKey,5,200,CgDistanceCacheMpCompareKey>::AllocPage
-                          (param_1);
-        param_1->m_linkPageIndices[uVar5] = uVar3;
+                          (skipList);
+        skipList->m_linkPageIndices[uVar5] = uVar3;
         CVar2.distanceSq = fVar1;
         CVar2.index = 0xffffffff;
-        param_1->m_linkKeys[uVar5] = CVar2;
+        skipList->m_linkKeys[uVar5] = CVar2;
         goto LAB_14040e7d2;
       }
       uVar5 = uVar5 + 1;
@@ -321,17 +322,17 @@ LAB_14040e7d2:
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 OneLevelSkipList<CgDistanceCacheMpKey,5,48,CgDistanceCacheMpCompareKey> * __cdecl
-CG_DistanceCacheMP_GetEnemyAgentCache(LocalClientNum_t param_1)
+CG_DistanceCacheMP_GetEnemyAgentCache(LocalClientNum_t localClientNum)
 
 {
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_distance_cache_mp.cpp",
                        0xa3,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  return s_cgDistanceCacheMP.enemyAgentDistanceCache + (int)param_1;
+  return s_cgDistanceCacheMP.enemyAgentDistanceCache + (int)localClientNum;
 }
 
 
@@ -341,17 +342,17 @@ CG_DistanceCacheMP_GetEnemyAgentCache(LocalClientNum_t param_1)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 OneLevelSkipList<CgDistanceCacheMpKey,5,48,CgDistanceCacheMpCompareKey> * __cdecl
-CG_DistanceCacheMP_GetFriendlyAgentCache(LocalClientNum_t param_1)
+CG_DistanceCacheMP_GetFriendlyAgentCache(LocalClientNum_t localClientNum)
 
 {
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_distance_cache_mp.cpp",
                        0xaa,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  return s_cgDistanceCacheMP.friendlyAgentDistanceCache + (int)param_1;
+  return s_cgDistanceCacheMP.friendlyAgentDistanceCache + (int)localClientNum;
 }
 
 
@@ -362,9 +363,9 @@ OneLevelSkipList<CgDistanceCacheMpKey,5,8,CgDistanceCacheMpCompareKey>::AllocPag
           (OneLevelSkipList<CgDistanceCacheMpKey,5,8,CgDistanceCacheMpCompareKey> *this)
 
 {
-  int iVar1;
-  ushort uVar2;
-  Page *pPVar3;
+  int val;
+  ushort uVar1;
+  Page *page;
   
   if (this->m_nextFreePage == 6) {
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143cfebf0);
@@ -376,15 +377,15 @@ OneLevelSkipList<CgDistanceCacheMpKey,5,8,CgDistanceCacheMpCompareKey>::AllocPag
                        "( addend ) = %p");
   }
   LOCK();
-  iVar1 = this->m_nextFreePage;
+  val = this->m_nextFreePage;
   this->m_nextFreePage = this->m_nextFreePage + 1;
   UNLOCK();
-  uVar2 = truncate_cast<unsigned_short,int>(iVar1);
-  pPVar3 = LockPage(this,this->m_pages + uVar2);
-  (pPVar3->field0_0x0).meta.nextPageIndex = 6;
-  (pPVar3->field0_0x0).meta.keyCount = '\0';
-  UnlockPage(this,pPVar3);
-  return uVar2;
+  uVar1 = truncate_cast<unsigned_short,int>(val);
+  page = LockPage(this,this->m_pages + uVar1);
+  (page->field0_0x0).meta.nextPageIndex = 6;
+  (page->field0_0x0).meta.keyCount = '\0';
+  UnlockPage(this,page);
+  return uVar1;
 }
 
 
@@ -395,9 +396,9 @@ OneLevelSkipList<CgDistanceCacheMpKey,5,48,CgDistanceCacheMpCompareKey>::AllocPa
           (OneLevelSkipList<CgDistanceCacheMpKey,5,48,CgDistanceCacheMpCompareKey> *this)
 
 {
-  int iVar1;
-  ushort uVar2;
-  Page *pPVar3;
+  int val;
+  ushort uVar1;
+  Page *page;
   
   if (this->m_nextFreePage == 0xb) {
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143cfebf0);
@@ -409,15 +410,15 @@ OneLevelSkipList<CgDistanceCacheMpKey,5,48,CgDistanceCacheMpCompareKey>::AllocPa
                        "( addend ) = %p");
   }
   LOCK();
-  iVar1 = this->m_nextFreePage;
+  val = this->m_nextFreePage;
   this->m_nextFreePage = this->m_nextFreePage + 1;
   UNLOCK();
-  uVar2 = truncate_cast<unsigned_short,int>(iVar1);
-  pPVar3 = LockPage(this,this->m_pages + uVar2);
-  (pPVar3->field0_0x0).meta.nextPageIndex = 0xb;
-  (pPVar3->field0_0x0).meta.keyCount = '\0';
-  UnlockPage(this,pPVar3);
-  return uVar2;
+  uVar1 = truncate_cast<unsigned_short,int>(val);
+  page = LockPage(this,this->m_pages + uVar1);
+  (page->field0_0x0).meta.nextPageIndex = 0xb;
+  (page->field0_0x0).meta.keyCount = '\0';
+  UnlockPage(this,page);
+  return uVar1;
 }
 
 
@@ -428,9 +429,9 @@ OneLevelSkipList<CgDistanceCacheMpKey,5,1800,CgDistanceCacheMpCompareKey>::Alloc
           (OneLevelSkipList<CgDistanceCacheMpKey,5,1800,CgDistanceCacheMpCompareKey> *this)
 
 {
-  int iVar1;
-  ushort uVar2;
-  Page *pPVar3;
+  int val;
+  ushort uVar1;
+  Page *page;
   
   if (this->m_nextFreePage == 0x106) {
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143cfebf0);
@@ -442,15 +443,15 @@ OneLevelSkipList<CgDistanceCacheMpKey,5,1800,CgDistanceCacheMpCompareKey>::Alloc
                        "( addend ) = %p");
   }
   LOCK();
-  iVar1 = this->m_nextFreePage;
+  val = this->m_nextFreePage;
   this->m_nextFreePage = this->m_nextFreePage + 1;
   UNLOCK();
-  uVar2 = truncate_cast<unsigned_short,int>(iVar1);
-  pPVar3 = LockPage(this,this->m_pages + uVar2);
-  (pPVar3->field0_0x0).meta.keyCount = '\0';
-  (pPVar3->field0_0x0).meta.nextPageIndex = 0x106;
-  UnlockPage(this,pPVar3);
-  return uVar2;
+  uVar1 = truncate_cast<unsigned_short,int>(val);
+  page = LockPage(this,this->m_pages + uVar1);
+  (page->field0_0x0).meta.keyCount = '\0';
+  (page->field0_0x0).meta.nextPageIndex = 0x106;
+  UnlockPage(this,page);
+  return uVar1;
 }
 
 
@@ -461,9 +462,9 @@ OneLevelSkipList<CgDistanceCacheMpKey,5,200,CgDistanceCacheMpCompareKey>::AllocP
           (OneLevelSkipList<CgDistanceCacheMpKey,5,200,CgDistanceCacheMpCompareKey> *this)
 
 {
-  int iVar1;
-  ushort uVar2;
-  Page *pPVar3;
+  int val;
+  ushort uVar1;
+  Page *page;
   
   if (this->m_nextFreePage == 0x21) {
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143cfebf0);
@@ -475,15 +476,15 @@ OneLevelSkipList<CgDistanceCacheMpKey,5,200,CgDistanceCacheMpCompareKey>::AllocP
                        "( addend ) = %p");
   }
   LOCK();
-  iVar1 = this->m_nextFreePage;
+  val = this->m_nextFreePage;
   this->m_nextFreePage = this->m_nextFreePage + 1;
   UNLOCK();
-  uVar2 = truncate_cast<unsigned_short,int>(iVar1);
-  pPVar3 = LockPage(this,this->m_pages + uVar2);
-  (pPVar3->field0_0x0).meta.nextPageIndex = 0x21;
-  (pPVar3->field0_0x0).meta.keyCount = '\0';
-  UnlockPage(this,pPVar3);
-  return uVar2;
+  uVar1 = truncate_cast<unsigned_short,int>(val);
+  page = LockPage(this,this->m_pages + uVar1);
+  (page->field0_0x0).meta.nextPageIndex = 0x21;
+  (page->field0_0x0).meta.keyCount = '\0';
+  UnlockPage(this,page);
+  return uVar1;
 }
 
 
@@ -493,17 +494,17 @@ OneLevelSkipList<CgDistanceCacheMpKey,5,200,CgDistanceCacheMpCompareKey>::AllocP
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 OneLevelSkipList<CgDistanceCacheMpKey,5,8,CgDistanceCacheMpCompareKey> * __cdecl
-CG_DistanceCacheMP_GetPlayerCorpseCache(LocalClientNum_t param_1)
+CG_DistanceCacheMP_GetPlayerCorpseCache(LocalClientNum_t localClientNum)
 
 {
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_distance_cache_mp.cpp",
                        0xb2,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  return s_cgDistanceCacheMP.playerCorpseDistanceCache + (int)param_1;
+  return s_cgDistanceCacheMP.playerCorpseDistanceCache + (int)localClientNum;
 }
 
 
@@ -513,17 +514,17 @@ CG_DistanceCacheMP_GetPlayerCorpseCache(LocalClientNum_t param_1)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 OneLevelSkipList<CgDistanceCacheMpKey,5,200,CgDistanceCacheMpCompareKey> * __cdecl
-CG_DistanceCacheMP_GetEnemyPlayerCache(LocalClientNum_t param_1)
+CG_DistanceCacheMP_GetEnemyPlayerCache(LocalClientNum_t localClientNum)
 
 {
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_distance_cache_mp.cpp",
                        0xba,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  return s_cgDistanceCacheMP.enemyPlayerDistanceCache + (int)param_1;
+  return s_cgDistanceCacheMP.enemyPlayerDistanceCache + (int)localClientNum;
 }
 
 
@@ -533,17 +534,17 @@ CG_DistanceCacheMP_GetEnemyPlayerCache(LocalClientNum_t param_1)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 OneLevelSkipList<CgDistanceCacheMpKey,5,200,CgDistanceCacheMpCompareKey> * __cdecl
-CG_DistanceCacheMP_GetFriendlyPlayerCache(LocalClientNum_t param_1)
+CG_DistanceCacheMP_GetFriendlyPlayerCache(LocalClientNum_t localClientNum)
 
 {
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_distance_cache_mp.cpp",
                        0xc2,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  return s_cgDistanceCacheMP.friendlyPlayerDistanceCache + (int)param_1;
+  return s_cgDistanceCacheMP.friendlyPlayerDistanceCache + (int)localClientNum;
 }
 
 
@@ -553,17 +554,17 @@ CG_DistanceCacheMP_GetFriendlyPlayerCache(LocalClientNum_t param_1)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 OneLevelSkipList<CgDistanceCacheMpKey,5,1800,CgDistanceCacheMpCompareKey> * __cdecl
-CG_DistanceCacheMP_GetItemCache(LocalClientNum_t param_1)
+CG_DistanceCacheMP_GetItemCache(LocalClientNum_t localClientNum)
 
 {
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_distance_cache_mp.cpp",
                        0xca,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  return s_cgDistanceCacheMP.itemDistanceCache + (int)param_1;
+  return s_cgDistanceCacheMP.itemDistanceCache + (int)localClientNum;
 }
 
 
@@ -572,60 +573,59 @@ CG_DistanceCacheMP_GetItemCache(LocalClientNum_t param_1)
 bool __thiscall
 OneLevelSkipList<CgDistanceCacheMpKey,5,8,CgDistanceCacheMpCompareKey>::AddKey
           (OneLevelSkipList<CgDistanceCacheMpKey,5,8,CgDistanceCacheMpCompareKey> *this,
-          CgDistanceCacheMpKey *param_1)
+          CgDistanceCacheMpKey *key)
 
 {
   uchar *puVar1;
   float fVar2;
-  int iVar3;
-  byte bVar4;
-  uint uVar5;
-  byte bVar6;
-  ushort uVar7;
-  Page *pPVar8;
-  Page *pPVar9;
-  longlong lVar10;
-  ulonglong uVar11;
-  CgDistanceCacheMpKey CVar12;
-  longlong lVar13;
-  CgDistanceCacheMpKey *pCVar14;
-  bool bVar15;
+  int val;
+  byte bVar3;
+  uint uVar4;
+  byte bVar5;
+  ushort uVar6;
+  Page *page;
+  Page *pPVar7;
+  longlong lVar8;
+  ulonglong uVar9;
+  CgDistanceCacheMpKey CVar10;
+  longlong lVar11;
+  CgDistanceCacheMpKey *pCVar12;
+  bool bVar13;
   ushort local_res8 [4];
   CgDistanceCacheMpKey local_res18;
   
-  pCVar14 = this->m_linkKeys;
-  lVar13 = (longlong)this + (0x194 - (longlong)pCVar14) >> 3;
-  if (0 < lVar13) {
+  pCVar12 = this->m_linkKeys;
+  lVar11 = (longlong)this + (0x194 - (longlong)pCVar12) >> 3;
+  if (0 < lVar11) {
     do {
-      lVar10 = lVar13 >> 1;
-      if ((pCVar14[lVar10].distanceSq < param_1->distanceSq) ||
-         ((pCVar14[lVar10].distanceSq == param_1->distanceSq &&
-          (pCVar14[lVar10].index < param_1->index)))) {
-        pCVar14 = pCVar14 + lVar10 + 1;
-        lVar10 = lVar13 + (-1 - lVar10);
+      lVar8 = lVar11 >> 1;
+      if ((pCVar12[lVar8].distanceSq < key->distanceSq) ||
+         ((pCVar12[lVar8].distanceSq == key->distanceSq && (pCVar12[lVar8].index < key->index)))) {
+        pCVar12 = pCVar12 + lVar8 + 1;
+        lVar8 = lVar11 + (-1 - lVar8);
       }
-      lVar13 = lVar10;
-    } while (0 < lVar10);
+      lVar11 = lVar8;
+    } while (0 < lVar8);
   }
-  uVar7 = truncate_cast<unsigned_short,__int64>((longlong)pCVar14 + (-0x16c - (longlong)this) >> 3);
-  if (uVar7 == 5) {
+  uVar6 = truncate_cast<unsigned_short,__int64>((longlong)pCVar12 + (-0x16c - (longlong)this) >> 3);
+  if (uVar6 == 5) {
     return false;
   }
-  if (4 < uVar7) {
+  if (4 < uVar6) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h",
                        0xdf,ASSERT_TYPE_ASSERT,"( linkIndex ) < ( LINK_COUNT )","%s < %s\n\t%i, %i")
     ;
   }
-  fVar2 = this->m_linkKeys[uVar7].distanceSq;
-  if ((fVar2 <= param_1->distanceSq) &&
-     ((param_1->distanceSq != fVar2 || (this->m_linkKeys[uVar7].index <= param_1->index)))) {
+  fVar2 = this->m_linkKeys[uVar6].distanceSq;
+  if ((fVar2 <= key->distanceSq) &&
+     ((key->distanceSq != fVar2 || (this->m_linkKeys[uVar6].index <= key->index)))) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h",
                        0xe0,ASSERT_TYPE_ASSERT,"(m_compare( key, m_linkKeys[linkIndex] ))","%s");
   }
-  local_res8[0] = this->m_linkPageIndices[uVar7];
-  uVar7 = local_res8[0];
+  local_res8[0] = this->m_linkPageIndices[uVar6];
+  uVar6 = local_res8[0];
   if (local_res8[0] == 6) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h",
@@ -633,7 +633,7 @@ OneLevelSkipList<CgDistanceCacheMpKey,5,8,CgDistanceCacheMpCompareKey>::AddKey
                        "%s != %s\n\t%i, %i");
   }
 joined_r0x00014040eba4:
-  local_res8[0] = uVar7;
+  local_res8[0] = uVar6;
   if (local_res8[0] != 6) {
     if (5 < local_res8[0]) {
                     /* WARNING: Subroutine does not return */
@@ -642,14 +642,14 @@ joined_r0x00014040eba4:
                          "(unsigned)( pageIndex ) < (unsigned)( PAGE_COUNT )",
                          "pageIndex doesn\'t index PAGE_COUNT\n\t%i not in [0, %i)");
     }
-    bVar4 = this->m_pages[local_res8[0]].field0_0x0.meta.keyCount;
-    pPVar8 = this->m_pages + local_res8[0];
-    if (bVar4 < 7) {
+    bVar3 = this->m_pages[local_res8[0]].field0_0x0.meta.keyCount;
+    page = this->m_pages + local_res8[0];
+    if (bVar3 < 7) {
 LAB_14040ec36:
       do {
-        uVar5 = (pPVar8->field0_0x0).lock;
-        if ((uVar5 & 0xff000000) == 0) {
-          if (((ulonglong)pPVar8 & 3) != 0) {
+        uVar4 = (page->field0_0x0).lock;
+        if ((uVar4 & 0xff000000) == 0) {
+          if (((ulonglong)page & 3) != 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h"
                                ,0x79,ASSERT_TYPE_ASSERT,
@@ -657,20 +657,20 @@ LAB_14040ec36:
                                "( target ) = %p");
           }
           LOCK();
-          bVar15 = uVar5 == (pPVar8->field0_0x0).lock;
-          if (bVar15) {
-            (pPVar8->field0_0x0).lock = uVar5 | 0xff000000;
+          bVar13 = uVar4 == (page->field0_0x0).lock;
+          if (bVar13) {
+            (page->field0_0x0).lock = uVar4 | 0xff000000;
           }
           UNLOCK();
-          if (bVar15) goto LAB_14040ec8a;
+          if (bVar13) goto LAB_14040ec8a;
         }
         Sys_Sleep(0);
       } while( true );
     }
-    fVar2 = pPVar8->keys[(ulonglong)bVar4 - 1].distanceSq;
-    if ((param_1->distanceSq < fVar2) ||
-       ((param_1->distanceSq == fVar2 && (param_1->index < pPVar8->keys[(ulonglong)bVar4 - 1].index)
-        ))) goto LAB_14040ec36;
+    fVar2 = page->keys[(ulonglong)bVar3 - 1].distanceSq;
+    if ((key->distanceSq < fVar2) ||
+       ((key->distanceSq == fVar2 && (key->index < page->keys[(ulonglong)bVar3 - 1].index))))
+    goto LAB_14040ec36;
     goto LAB_14040edc0;
   }
 LAB_14040efd0:
@@ -678,24 +678,23 @@ LAB_14040efd0:
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h",
                      0x10d,ASSERT_TYPE_ASSERT,"(mutablePage)","%s");
 LAB_14040ec8a:
-  if (((pPVar8->field0_0x0).lock & 0xff000000U) == 0) {
+  if (((page->field0_0x0).lock & 0xff000000U) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h",
                        0x134,ASSERT_TYPE_ASSERT,"(mutablePage->lock & PAGE_LOCK_MASK)","%s");
   }
-  bVar4 = (pPVar8->field0_0x0).meta.keyCount;
-  if (6 < bVar4) {
-    fVar2 = pPVar8->keys[(ulonglong)bVar4 - 1].distanceSq;
-    if ((fVar2 <= param_1->distanceSq) &&
-       ((param_1->distanceSq != fVar2 ||
-        (pPVar8->keys[(ulonglong)bVar4 - 1].index <= param_1->index)))) {
-      uVar5 = (pPVar8->field0_0x0).lock;
-      if ((uVar5 & 0xff000000) == 0) {
+  bVar3 = (page->field0_0x0).meta.keyCount;
+  if (6 < bVar3) {
+    fVar2 = page->keys[(ulonglong)bVar3 - 1].distanceSq;
+    if ((fVar2 <= key->distanceSq) &&
+       ((key->distanceSq != fVar2 || (page->keys[(ulonglong)bVar3 - 1].index <= key->index)))) {
+      uVar4 = (page->field0_0x0).lock;
+      if ((uVar4 & 0xff000000) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h"
                            ,0x142,ASSERT_TYPE_ASSERT,"(value & PAGE_LOCK_MASK)","%s");
       }
-      if (((ulonglong)pPVar8 & 3) != 0) {
+      if (((ulonglong)page & 3) != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h",
                            0x79,ASSERT_TYPE_ASSERT,
@@ -703,24 +702,24 @@ LAB_14040ec8a:
                           );
       }
       LOCK();
-      bVar15 = uVar5 == (pPVar8->field0_0x0).lock;
-      if (bVar15) {
-        (pPVar8->field0_0x0).lock = uVar5 & 0xffffff;
+      bVar13 = uVar4 == (page->field0_0x0).lock;
+      if (bVar13) {
+        (page->field0_0x0).lock = uVar4 & 0xffffff;
       }
       UNLOCK();
-      if (!bVar15) {
+      if (!bVar13) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h"
                            ,0x149,ASSERT_TYPE_ASSERT,"( returnedValue ) == ( value )",
                            "%s == %s\n\t%i, %i");
       }
 LAB_14040edc0:
-      uVar7 = (pPVar8->field0_0x0).meta.nextPageIndex;
-      if (uVar7 == 6) {
+      uVar6 = (page->field0_0x0).meta.nextPageIndex;
+      if (uVar6 == 6) {
         do {
-          uVar5 = (pPVar8->field0_0x0).lock;
-          if ((uVar5 & 0xff000000) == 0) {
-            if (((ulonglong)pPVar8 & 3) != 0) {
+          uVar4 = (page->field0_0x0).lock;
+          if ((uVar4 & 0xff000000) == 0) {
+            if (((ulonglong)page & 3) != 0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h"
                                  ,0x79,ASSERT_TYPE_ASSERT,
@@ -728,12 +727,12 @@ LAB_14040edc0:
                                  "( target ) = %p");
             }
             LOCK();
-            bVar15 = uVar5 == (pPVar8->field0_0x0).lock;
-            if (bVar15) {
-              (pPVar8->field0_0x0).lock = uVar5 | 0xff000000;
+            bVar13 = uVar4 == (page->field0_0x0).lock;
+            if (bVar13) {
+              (page->field0_0x0).lock = uVar4 | 0xff000000;
             }
             UNLOCK();
-            if (bVar15) goto LAB_14040ee21;
+            if (bVar13) goto LAB_14040ee21;
           }
           Sys_Sleep(0);
         } while( true );
@@ -742,59 +741,58 @@ LAB_14040edc0:
     }
   }
 LAB_14040efc4:
-  if (pPVar8 != (Page *)0x0) {
-    if (((pPVar8->field0_0x0).lock & 0xff000000U) == 0) {
+  if (page != (Page *)0x0) {
+    if (((page->field0_0x0).lock & 0xff000000U) == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h",
                          0x10e,ASSERT_TYPE_ASSERT,"(mutablePage->lock & PAGE_LOCK_MASK)","%s");
     }
-    local_res18 = *param_1;
+    local_res18 = *key;
     do {
-      if (((pPVar8->field0_0x0).lock & 0xff000000U) == 0) {
+      if (((page->field0_0x0).lock & 0xff000000U) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h"
                            ,0x160,ASSERT_TYPE_ASSERT,"(page.lock & PAGE_LOCK_MASK)","%s");
       }
-      pCVar14 = pPVar8->keys;
-      lVar13 = (longlong)
-               (((ulonglong)(pPVar8->field0_0x0).meta.keyCount * 8 - (longlong)pCVar14) + 4 +
-               (longlong)pPVar8) >> 3;
-      if (0 < lVar13) {
+      pCVar12 = page->keys;
+      lVar11 = (longlong)
+               (((ulonglong)(page->field0_0x0).meta.keyCount * 8 - (longlong)pCVar12) + 4 +
+               (longlong)page) >> 3;
+      if (0 < lVar11) {
         do {
-          lVar10 = lVar13 >> 1;
-          if ((pCVar14[lVar10].distanceSq < local_res18.distanceSq) ||
-             ((pCVar14[lVar10].distanceSq == local_res18.distanceSq &&
-              (pCVar14[lVar10].index < local_res18.index)))) {
-            pCVar14 = pCVar14 + lVar10 + 1;
-            lVar10 = lVar13 + (-1 - lVar10);
+          lVar8 = lVar11 >> 1;
+          if ((pCVar12[lVar8].distanceSq < local_res18.distanceSq) ||
+             ((pCVar12[lVar8].distanceSq == local_res18.distanceSq &&
+              (pCVar12[lVar8].index < local_res18.index)))) {
+            pCVar12 = pCVar12 + lVar8 + 1;
+            lVar8 = lVar11 + (-1 - lVar8);
           }
-          lVar13 = lVar10;
-        } while (0 < lVar10);
+          lVar11 = lVar8;
+        } while (0 < lVar8);
       }
-      bVar6 = truncate_cast<unsigned_char,__int64>((longlong)pCVar14 + (-4 - (longlong)pPVar8) >> 3)
-      ;
-      uVar7 = (ushort)bVar6;
-      bVar4 = (pPVar8->field0_0x0).meta.keyCount;
-      uVar11 = (ulonglong)bVar6;
-      CVar12 = local_res18;
-      if (bVar6 < bVar4) {
+      bVar5 = truncate_cast<unsigned_char,__int64>((longlong)pCVar12 + (-4 - (longlong)page) >> 3);
+      uVar6 = (ushort)bVar5;
+      bVar3 = (page->field0_0x0).meta.keyCount;
+      uVar9 = (ulonglong)bVar5;
+      CVar10 = local_res18;
+      if (bVar5 < bVar3) {
         do {
-          uVar7 = (short)uVar11 + 1;
-          local_res18 = pPVar8->keys[uVar11];
-          pPVar8->keys[uVar11] = CVar12;
-          bVar4 = (pPVar8->field0_0x0).meta.keyCount;
-          uVar11 = (ulonglong)uVar7;
-          CVar12 = local_res18;
-        } while (uVar7 < bVar4);
+          uVar6 = (short)uVar9 + 1;
+          local_res18 = page->keys[uVar9];
+          page->keys[uVar9] = CVar10;
+          bVar3 = (page->field0_0x0).meta.keyCount;
+          uVar9 = (ulonglong)uVar6;
+          CVar10 = local_res18;
+        } while (uVar6 < bVar3);
       }
-      if (uVar7 < 7) {
-        pPVar8->keys[bVar4] = local_res18;
-        puVar1 = &(pPVar8->field0_0x0).meta.keyCount;
+      if (uVar6 < 7) {
+        page->keys[bVar3] = local_res18;
+        puVar1 = &(page->field0_0x0).meta.keyCount;
         *puVar1 = *puVar1 + '\x01';
-        UnlockPage(this,pPVar8);
+        UnlockPage(this,page);
         return false;
       }
-      if ((bVar4 == 7) && ((pPVar8->field0_0x0).meta.nextPageIndex == 6)) {
+      if ((bVar3 == 7) && ((page->field0_0x0).meta.nextPageIndex == 6)) {
         if (this->m_nextFreePage == 6) {
           Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143cfebf0);
         }
@@ -806,91 +804,91 @@ LAB_14040efc4:
                              "( addend ) = %p");
         }
         LOCK();
-        iVar3 = this->m_nextFreePage;
+        val = this->m_nextFreePage;
         this->m_nextFreePage = this->m_nextFreePage + 1;
         UNLOCK();
-        uVar7 = truncate_cast<unsigned_short,int>(iVar3);
-        pPVar9 = LockPage(this,this->m_pages + uVar7);
-        (pPVar9->field0_0x0).meta.nextPageIndex = 6;
-        (pPVar9->field0_0x0).meta.keyCount = '\0';
-        UnlockPage(this,pPVar9);
-        if (uVar7 == 6) {
+        uVar6 = truncate_cast<unsigned_short,int>(val);
+        pPVar7 = LockPage(this,this->m_pages + uVar6);
+        (pPVar7->field0_0x0).meta.nextPageIndex = 6;
+        (pPVar7->field0_0x0).meta.keyCount = '\0';
+        UnlockPage(this,pPVar7);
+        if (uVar6 == 6) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h"
                              ,0x116,ASSERT_TYPE_ASSERT,"( newPageIndex ) != ( PAGE_COUNT )",
                              "%s != %s\n\t%i, %i");
         }
-        if ((pPVar8->field0_0x0).meta.nextPageIndex != 6) {
+        if ((page->field0_0x0).meta.nextPageIndex != 6) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h"
                              ,0x117,ASSERT_TYPE_ASSERT,
                              "( mutablePage->meta.nextPageIndex ) == ( PAGE_COUNT )",
                              "%s == %s\n\t%i, %i");
         }
-        (pPVar8->field0_0x0).meta.nextPageIndex = uVar7;
+        (page->field0_0x0).meta.nextPageIndex = uVar6;
       }
-      if (((pPVar8->field0_0x0).lock & 0xff000000U) == 0) {
+      if (((page->field0_0x0).lock & 0xff000000U) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h"
                            ,0x150,ASSERT_TYPE_ASSERT,"(page.lock & PAGE_LOCK_MASK)","%s");
       }
-      if ((pPVar8->field0_0x0).meta.nextPageIndex == 6) {
+      if ((page->field0_0x0).meta.nextPageIndex == 6) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h"
                            ,0x151,ASSERT_TYPE_ASSERT,"( page.meta.nextPageIndex ) != ( PAGE_COUNT )"
                            ,"%s != %s\n\t%i, %i");
       }
-      local_res8[0] = (pPVar8->field0_0x0).meta.nextPageIndex;
-      pPVar9 = GetPage(this,local_res8[0]);
-      pPVar9 = LockPage(this,pPVar9);
-      UnlockPage(this,pPVar8);
-      pPVar8 = pPVar9;
+      local_res8[0] = (page->field0_0x0).meta.nextPageIndex;
+      pPVar7 = GetPage(this,local_res8[0]);
+      pPVar7 = LockPage(this,pPVar7);
+      UnlockPage(this,page);
+      page = pPVar7;
     } while( true );
   }
   goto LAB_14040efd0;
 LAB_14040ee21:
-  if (((pPVar8->field0_0x0).lock & 0xff000000U) == 0) {
+  if (((page->field0_0x0).lock & 0xff000000U) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h",
                        0x134,ASSERT_TYPE_ASSERT,"(mutablePage->lock & PAGE_LOCK_MASK)","%s");
   }
-  if ((pPVar8->field0_0x0).meta.nextPageIndex != 6) {
-    uVar5 = (pPVar8->field0_0x0).lock;
-    if ((uVar5 & 0xff000000) == 0) {
+  if ((page->field0_0x0).meta.nextPageIndex != 6) {
+    uVar4 = (page->field0_0x0).lock;
+    if ((uVar4 & 0xff000000) == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h",
                          0x142,ASSERT_TYPE_ASSERT,"(value & PAGE_LOCK_MASK)","%s");
     }
-    if (((ulonglong)pPVar8 & 3) != 0) {
+    if (((ulonglong)page & 3) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h",
                          0x79,ASSERT_TYPE_ASSERT,
                          "( ( IsAligned( target, sizeof( volatile_int32 ) ) ) )","( target ) = %p");
     }
     LOCK();
-    bVar15 = uVar5 == (pPVar8->field0_0x0).lock;
-    if (bVar15) {
-      (pPVar8->field0_0x0).lock = uVar5 & 0xffffff;
+    bVar13 = uVar4 == (page->field0_0x0).lock;
+    if (bVar13) {
+      (page->field0_0x0).lock = uVar4 & 0xffffff;
     }
     UNLOCK();
-    if (!bVar15) {
+    if (!bVar13) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h",
                          0x149,ASSERT_TYPE_ASSERT,"( returnedValue ) == ( value )",
                          "%s == %s\n\t%i, %i");
     }
-    uVar7 = (pPVar8->field0_0x0).meta.nextPageIndex;
+    uVar6 = (page->field0_0x0).meta.nextPageIndex;
     goto joined_r0x00014040eba4;
   }
-  uVar7 = AllocPage(this);
-  if (uVar7 == 6) {
+  uVar6 = AllocPage(this);
+  if (uVar6 == 6) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h",
                        0xff,ASSERT_TYPE_ASSERT,"( newPageIndex ) != ( PAGE_COUNT )",
                        "%s != %s\n\t%i, %i");
   }
-  (pPVar8->field0_0x0).meta.nextPageIndex = uVar7;
-  pPVar8 = LockNextPage(this,pPVar8,local_res8);
+  (page->field0_0x0).meta.nextPageIndex = uVar6;
+  page = LockNextPage(this,page,local_res8);
   goto LAB_14040efc4;
 }
 
@@ -900,60 +898,59 @@ LAB_14040ee21:
 bool __thiscall
 OneLevelSkipList<CgDistanceCacheMpKey,5,48,CgDistanceCacheMpCompareKey>::AddKey
           (OneLevelSkipList<CgDistanceCacheMpKey,5,48,CgDistanceCacheMpCompareKey> *this,
-          CgDistanceCacheMpKey *param_1)
+          CgDistanceCacheMpKey *key)
 
 {
   uchar *puVar1;
   float fVar2;
-  int iVar3;
-  byte bVar4;
-  uint uVar5;
-  byte bVar6;
-  ushort uVar7;
-  Page *pPVar8;
-  Page *pPVar9;
-  longlong lVar10;
-  ulonglong uVar11;
-  CgDistanceCacheMpKey CVar12;
-  longlong lVar13;
-  CgDistanceCacheMpKey *pCVar14;
-  bool bVar15;
+  int val;
+  byte bVar3;
+  uint uVar4;
+  byte bVar5;
+  ushort uVar6;
+  Page *page;
+  Page *pPVar7;
+  longlong lVar8;
+  ulonglong uVar9;
+  CgDistanceCacheMpKey CVar10;
+  longlong lVar11;
+  CgDistanceCacheMpKey *pCVar12;
+  bool bVar13;
   ushort local_res8 [4];
   CgDistanceCacheMpKey local_res18;
   
-  pCVar14 = this->m_linkKeys;
-  lVar13 = (longlong)this + (0x2c0 - (longlong)pCVar14) >> 3;
-  if (0 < lVar13) {
+  pCVar12 = this->m_linkKeys;
+  lVar11 = (longlong)this + (0x2c0 - (longlong)pCVar12) >> 3;
+  if (0 < lVar11) {
     do {
-      lVar10 = lVar13 >> 1;
-      if ((pCVar14[lVar10].distanceSq < param_1->distanceSq) ||
-         ((pCVar14[lVar10].distanceSq == param_1->distanceSq &&
-          (pCVar14[lVar10].index < param_1->index)))) {
-        pCVar14 = pCVar14 + lVar10 + 1;
-        lVar10 = lVar13 + (-1 - lVar10);
+      lVar8 = lVar11 >> 1;
+      if ((pCVar12[lVar8].distanceSq < key->distanceSq) ||
+         ((pCVar12[lVar8].distanceSq == key->distanceSq && (pCVar12[lVar8].index < key->index)))) {
+        pCVar12 = pCVar12 + lVar8 + 1;
+        lVar8 = lVar11 + (-1 - lVar8);
       }
-      lVar13 = lVar10;
-    } while (0 < lVar10);
+      lVar11 = lVar8;
+    } while (0 < lVar8);
   }
-  uVar7 = truncate_cast<unsigned_short,__int64>((longlong)pCVar14 + (-0x298 - (longlong)this) >> 3);
-  if (uVar7 == 5) {
+  uVar6 = truncate_cast<unsigned_short,__int64>((longlong)pCVar12 + (-0x298 - (longlong)this) >> 3);
+  if (uVar6 == 5) {
     return false;
   }
-  if (4 < uVar7) {
+  if (4 < uVar6) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h",
                        0xdf,ASSERT_TYPE_ASSERT,"( linkIndex ) < ( LINK_COUNT )","%s < %s\n\t%i, %i")
     ;
   }
-  fVar2 = this->m_linkKeys[uVar7].distanceSq;
-  if ((fVar2 <= param_1->distanceSq) &&
-     ((param_1->distanceSq != fVar2 || (this->m_linkKeys[uVar7].index <= param_1->index)))) {
+  fVar2 = this->m_linkKeys[uVar6].distanceSq;
+  if ((fVar2 <= key->distanceSq) &&
+     ((key->distanceSq != fVar2 || (this->m_linkKeys[uVar6].index <= key->index)))) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h",
                        0xe0,ASSERT_TYPE_ASSERT,"(m_compare( key, m_linkKeys[linkIndex] ))","%s");
   }
-  local_res8[0] = this->m_linkPageIndices[uVar7];
-  uVar7 = local_res8[0];
+  local_res8[0] = this->m_linkPageIndices[uVar6];
+  uVar6 = local_res8[0];
   if (local_res8[0] == 0xb) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h",
@@ -961,7 +958,7 @@ OneLevelSkipList<CgDistanceCacheMpKey,5,48,CgDistanceCacheMpCompareKey>::AddKey
                        "%s != %s\n\t%i, %i");
   }
 joined_r0x00014040f804:
-  local_res8[0] = uVar7;
+  local_res8[0] = uVar6;
   if (local_res8[0] != 0xb) {
     if (10 < local_res8[0]) {
                     /* WARNING: Subroutine does not return */
@@ -970,14 +967,14 @@ joined_r0x00014040f804:
                          "(unsigned)( pageIndex ) < (unsigned)( PAGE_COUNT )",
                          "pageIndex doesn\'t index PAGE_COUNT\n\t%i not in [0, %i)");
     }
-    bVar4 = this->m_pages[local_res8[0]].field0_0x0.meta.keyCount;
-    pPVar8 = this->m_pages + local_res8[0];
-    if (bVar4 < 7) {
+    bVar3 = this->m_pages[local_res8[0]].field0_0x0.meta.keyCount;
+    page = this->m_pages + local_res8[0];
+    if (bVar3 < 7) {
 LAB_14040f896:
       do {
-        uVar5 = (pPVar8->field0_0x0).lock;
-        if ((uVar5 & 0xff000000) == 0) {
-          if (((ulonglong)pPVar8 & 3) != 0) {
+        uVar4 = (page->field0_0x0).lock;
+        if ((uVar4 & 0xff000000) == 0) {
+          if (((ulonglong)page & 3) != 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h"
                                ,0x79,ASSERT_TYPE_ASSERT,
@@ -985,20 +982,20 @@ LAB_14040f896:
                                "( target ) = %p");
           }
           LOCK();
-          bVar15 = uVar5 == (pPVar8->field0_0x0).lock;
-          if (bVar15) {
-            (pPVar8->field0_0x0).lock = uVar5 | 0xff000000;
+          bVar13 = uVar4 == (page->field0_0x0).lock;
+          if (bVar13) {
+            (page->field0_0x0).lock = uVar4 | 0xff000000;
           }
           UNLOCK();
-          if (bVar15) goto LAB_14040f8ea;
+          if (bVar13) goto LAB_14040f8ea;
         }
         Sys_Sleep(0);
       } while( true );
     }
-    fVar2 = pPVar8->keys[(ulonglong)bVar4 - 1].distanceSq;
-    if ((param_1->distanceSq < fVar2) ||
-       ((param_1->distanceSq == fVar2 && (param_1->index < pPVar8->keys[(ulonglong)bVar4 - 1].index)
-        ))) goto LAB_14040f896;
+    fVar2 = page->keys[(ulonglong)bVar3 - 1].distanceSq;
+    if ((key->distanceSq < fVar2) ||
+       ((key->distanceSq == fVar2 && (key->index < page->keys[(ulonglong)bVar3 - 1].index))))
+    goto LAB_14040f896;
     goto LAB_14040fa20;
   }
 LAB_14040fc30:
@@ -1006,24 +1003,23 @@ LAB_14040fc30:
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h",
                      0x10d,ASSERT_TYPE_ASSERT,"(mutablePage)","%s");
 LAB_14040f8ea:
-  if (((pPVar8->field0_0x0).lock & 0xff000000U) == 0) {
+  if (((page->field0_0x0).lock & 0xff000000U) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h",
                        0x134,ASSERT_TYPE_ASSERT,"(mutablePage->lock & PAGE_LOCK_MASK)","%s");
   }
-  bVar4 = (pPVar8->field0_0x0).meta.keyCount;
-  if (6 < bVar4) {
-    fVar2 = pPVar8->keys[(ulonglong)bVar4 - 1].distanceSq;
-    if ((fVar2 <= param_1->distanceSq) &&
-       ((param_1->distanceSq != fVar2 ||
-        (pPVar8->keys[(ulonglong)bVar4 - 1].index <= param_1->index)))) {
-      uVar5 = (pPVar8->field0_0x0).lock;
-      if ((uVar5 & 0xff000000) == 0) {
+  bVar3 = (page->field0_0x0).meta.keyCount;
+  if (6 < bVar3) {
+    fVar2 = page->keys[(ulonglong)bVar3 - 1].distanceSq;
+    if ((fVar2 <= key->distanceSq) &&
+       ((key->distanceSq != fVar2 || (page->keys[(ulonglong)bVar3 - 1].index <= key->index)))) {
+      uVar4 = (page->field0_0x0).lock;
+      if ((uVar4 & 0xff000000) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h"
                            ,0x142,ASSERT_TYPE_ASSERT,"(value & PAGE_LOCK_MASK)","%s");
       }
-      if (((ulonglong)pPVar8 & 3) != 0) {
+      if (((ulonglong)page & 3) != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h",
                            0x79,ASSERT_TYPE_ASSERT,
@@ -1031,24 +1027,24 @@ LAB_14040f8ea:
                           );
       }
       LOCK();
-      bVar15 = uVar5 == (pPVar8->field0_0x0).lock;
-      if (bVar15) {
-        (pPVar8->field0_0x0).lock = uVar5 & 0xffffff;
+      bVar13 = uVar4 == (page->field0_0x0).lock;
+      if (bVar13) {
+        (page->field0_0x0).lock = uVar4 & 0xffffff;
       }
       UNLOCK();
-      if (!bVar15) {
+      if (!bVar13) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h"
                            ,0x149,ASSERT_TYPE_ASSERT,"( returnedValue ) == ( value )",
                            "%s == %s\n\t%i, %i");
       }
 LAB_14040fa20:
-      uVar7 = (pPVar8->field0_0x0).meta.nextPageIndex;
-      if (uVar7 == 0xb) {
+      uVar6 = (page->field0_0x0).meta.nextPageIndex;
+      if (uVar6 == 0xb) {
         do {
-          uVar5 = (pPVar8->field0_0x0).lock;
-          if ((uVar5 & 0xff000000) == 0) {
-            if (((ulonglong)pPVar8 & 3) != 0) {
+          uVar4 = (page->field0_0x0).lock;
+          if ((uVar4 & 0xff000000) == 0) {
+            if (((ulonglong)page & 3) != 0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h"
                                  ,0x79,ASSERT_TYPE_ASSERT,
@@ -1056,12 +1052,12 @@ LAB_14040fa20:
                                  "( target ) = %p");
             }
             LOCK();
-            bVar15 = uVar5 == (pPVar8->field0_0x0).lock;
-            if (bVar15) {
-              (pPVar8->field0_0x0).lock = uVar5 | 0xff000000;
+            bVar13 = uVar4 == (page->field0_0x0).lock;
+            if (bVar13) {
+              (page->field0_0x0).lock = uVar4 | 0xff000000;
             }
             UNLOCK();
-            if (bVar15) goto LAB_14040fa81;
+            if (bVar13) goto LAB_14040fa81;
           }
           Sys_Sleep(0);
         } while( true );
@@ -1070,59 +1066,58 @@ LAB_14040fa20:
     }
   }
 LAB_14040fc24:
-  if (pPVar8 != (Page *)0x0) {
-    if (((pPVar8->field0_0x0).lock & 0xff000000U) == 0) {
+  if (page != (Page *)0x0) {
+    if (((page->field0_0x0).lock & 0xff000000U) == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h",
                          0x10e,ASSERT_TYPE_ASSERT,"(mutablePage->lock & PAGE_LOCK_MASK)","%s");
     }
-    local_res18 = *param_1;
+    local_res18 = *key;
     do {
-      if (((pPVar8->field0_0x0).lock & 0xff000000U) == 0) {
+      if (((page->field0_0x0).lock & 0xff000000U) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h"
                            ,0x160,ASSERT_TYPE_ASSERT,"(page.lock & PAGE_LOCK_MASK)","%s");
       }
-      pCVar14 = pPVar8->keys;
-      lVar13 = (longlong)
-               (((ulonglong)(pPVar8->field0_0x0).meta.keyCount * 8 - (longlong)pCVar14) + 4 +
-               (longlong)pPVar8) >> 3;
-      if (0 < lVar13) {
+      pCVar12 = page->keys;
+      lVar11 = (longlong)
+               (((ulonglong)(page->field0_0x0).meta.keyCount * 8 - (longlong)pCVar12) + 4 +
+               (longlong)page) >> 3;
+      if (0 < lVar11) {
         do {
-          lVar10 = lVar13 >> 1;
-          if ((pCVar14[lVar10].distanceSq < local_res18.distanceSq) ||
-             ((pCVar14[lVar10].distanceSq == local_res18.distanceSq &&
-              (pCVar14[lVar10].index < local_res18.index)))) {
-            pCVar14 = pCVar14 + lVar10 + 1;
-            lVar10 = lVar13 + (-1 - lVar10);
+          lVar8 = lVar11 >> 1;
+          if ((pCVar12[lVar8].distanceSq < local_res18.distanceSq) ||
+             ((pCVar12[lVar8].distanceSq == local_res18.distanceSq &&
+              (pCVar12[lVar8].index < local_res18.index)))) {
+            pCVar12 = pCVar12 + lVar8 + 1;
+            lVar8 = lVar11 + (-1 - lVar8);
           }
-          lVar13 = lVar10;
-        } while (0 < lVar10);
+          lVar11 = lVar8;
+        } while (0 < lVar8);
       }
-      bVar6 = truncate_cast<unsigned_char,__int64>((longlong)pCVar14 + (-4 - (longlong)pPVar8) >> 3)
-      ;
-      uVar7 = (ushort)bVar6;
-      bVar4 = (pPVar8->field0_0x0).meta.keyCount;
-      uVar11 = (ulonglong)bVar6;
-      CVar12 = local_res18;
-      if (bVar6 < bVar4) {
+      bVar5 = truncate_cast<unsigned_char,__int64>((longlong)pCVar12 + (-4 - (longlong)page) >> 3);
+      uVar6 = (ushort)bVar5;
+      bVar3 = (page->field0_0x0).meta.keyCount;
+      uVar9 = (ulonglong)bVar5;
+      CVar10 = local_res18;
+      if (bVar5 < bVar3) {
         do {
-          uVar7 = (short)uVar11 + 1;
-          local_res18 = pPVar8->keys[uVar11];
-          pPVar8->keys[uVar11] = CVar12;
-          bVar4 = (pPVar8->field0_0x0).meta.keyCount;
-          uVar11 = (ulonglong)uVar7;
-          CVar12 = local_res18;
-        } while (uVar7 < bVar4);
+          uVar6 = (short)uVar9 + 1;
+          local_res18 = page->keys[uVar9];
+          page->keys[uVar9] = CVar10;
+          bVar3 = (page->field0_0x0).meta.keyCount;
+          uVar9 = (ulonglong)uVar6;
+          CVar10 = local_res18;
+        } while (uVar6 < bVar3);
       }
-      if (uVar7 < 7) {
-        pPVar8->keys[bVar4] = local_res18;
-        puVar1 = &(pPVar8->field0_0x0).meta.keyCount;
+      if (uVar6 < 7) {
+        page->keys[bVar3] = local_res18;
+        puVar1 = &(page->field0_0x0).meta.keyCount;
         *puVar1 = *puVar1 + '\x01';
-        UnlockPage(this,pPVar8);
+        UnlockPage(this,page);
         return false;
       }
-      if ((bVar4 == 7) && ((pPVar8->field0_0x0).meta.nextPageIndex == 0xb)) {
+      if ((bVar3 == 7) && ((page->field0_0x0).meta.nextPageIndex == 0xb)) {
         if (this->m_nextFreePage == 0xb) {
           Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143cfebf0);
         }
@@ -1134,91 +1129,91 @@ LAB_14040fc24:
                              "( addend ) = %p");
         }
         LOCK();
-        iVar3 = this->m_nextFreePage;
+        val = this->m_nextFreePage;
         this->m_nextFreePage = this->m_nextFreePage + 1;
         UNLOCK();
-        uVar7 = truncate_cast<unsigned_short,int>(iVar3);
-        pPVar9 = LockPage(this,this->m_pages + uVar7);
-        (pPVar9->field0_0x0).meta.nextPageIndex = 0xb;
-        (pPVar9->field0_0x0).meta.keyCount = '\0';
-        UnlockPage(this,pPVar9);
-        if (uVar7 == 0xb) {
+        uVar6 = truncate_cast<unsigned_short,int>(val);
+        pPVar7 = LockPage(this,this->m_pages + uVar6);
+        (pPVar7->field0_0x0).meta.nextPageIndex = 0xb;
+        (pPVar7->field0_0x0).meta.keyCount = '\0';
+        UnlockPage(this,pPVar7);
+        if (uVar6 == 0xb) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h"
                              ,0x116,ASSERT_TYPE_ASSERT,"( newPageIndex ) != ( PAGE_COUNT )",
                              "%s != %s\n\t%i, %i");
         }
-        if ((pPVar8->field0_0x0).meta.nextPageIndex != 0xb) {
+        if ((page->field0_0x0).meta.nextPageIndex != 0xb) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h"
                              ,0x117,ASSERT_TYPE_ASSERT,
                              "( mutablePage->meta.nextPageIndex ) == ( PAGE_COUNT )",
                              "%s == %s\n\t%i, %i");
         }
-        (pPVar8->field0_0x0).meta.nextPageIndex = uVar7;
+        (page->field0_0x0).meta.nextPageIndex = uVar6;
       }
-      if (((pPVar8->field0_0x0).lock & 0xff000000U) == 0) {
+      if (((page->field0_0x0).lock & 0xff000000U) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h"
                            ,0x150,ASSERT_TYPE_ASSERT,"(page.lock & PAGE_LOCK_MASK)","%s");
       }
-      if ((pPVar8->field0_0x0).meta.nextPageIndex == 0xb) {
+      if ((page->field0_0x0).meta.nextPageIndex == 0xb) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h"
                            ,0x151,ASSERT_TYPE_ASSERT,"( page.meta.nextPageIndex ) != ( PAGE_COUNT )"
                            ,"%s != %s\n\t%i, %i");
       }
-      local_res8[0] = (pPVar8->field0_0x0).meta.nextPageIndex;
-      pPVar9 = GetPage(this,local_res8[0]);
-      pPVar9 = LockPage(this,pPVar9);
-      UnlockPage(this,pPVar8);
-      pPVar8 = pPVar9;
+      local_res8[0] = (page->field0_0x0).meta.nextPageIndex;
+      pPVar7 = GetPage(this,local_res8[0]);
+      pPVar7 = LockPage(this,pPVar7);
+      UnlockPage(this,page);
+      page = pPVar7;
     } while( true );
   }
   goto LAB_14040fc30;
 LAB_14040fa81:
-  if (((pPVar8->field0_0x0).lock & 0xff000000U) == 0) {
+  if (((page->field0_0x0).lock & 0xff000000U) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h",
                        0x134,ASSERT_TYPE_ASSERT,"(mutablePage->lock & PAGE_LOCK_MASK)","%s");
   }
-  if ((pPVar8->field0_0x0).meta.nextPageIndex != 0xb) {
-    uVar5 = (pPVar8->field0_0x0).lock;
-    if ((uVar5 & 0xff000000) == 0) {
+  if ((page->field0_0x0).meta.nextPageIndex != 0xb) {
+    uVar4 = (page->field0_0x0).lock;
+    if ((uVar4 & 0xff000000) == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h",
                          0x142,ASSERT_TYPE_ASSERT,"(value & PAGE_LOCK_MASK)","%s");
     }
-    if (((ulonglong)pPVar8 & 3) != 0) {
+    if (((ulonglong)page & 3) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h",
                          0x79,ASSERT_TYPE_ASSERT,
                          "( ( IsAligned( target, sizeof( volatile_int32 ) ) ) )","( target ) = %p");
     }
     LOCK();
-    bVar15 = uVar5 == (pPVar8->field0_0x0).lock;
-    if (bVar15) {
-      (pPVar8->field0_0x0).lock = uVar5 & 0xffffff;
+    bVar13 = uVar4 == (page->field0_0x0).lock;
+    if (bVar13) {
+      (page->field0_0x0).lock = uVar4 & 0xffffff;
     }
     UNLOCK();
-    if (!bVar15) {
+    if (!bVar13) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h",
                          0x149,ASSERT_TYPE_ASSERT,"( returnedValue ) == ( value )",
                          "%s == %s\n\t%i, %i");
     }
-    uVar7 = (pPVar8->field0_0x0).meta.nextPageIndex;
+    uVar6 = (page->field0_0x0).meta.nextPageIndex;
     goto joined_r0x00014040f804;
   }
-  uVar7 = AllocPage(this);
-  if (uVar7 == 0xb) {
+  uVar6 = AllocPage(this);
+  if (uVar6 == 0xb) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h",
                        0xff,ASSERT_TYPE_ASSERT,"( newPageIndex ) != ( PAGE_COUNT )",
                        "%s != %s\n\t%i, %i");
   }
-  (pPVar8->field0_0x0).meta.nextPageIndex = uVar7;
-  pPVar8 = LockNextPage(this,pPVar8,local_res8);
+  (page->field0_0x0).meta.nextPageIndex = uVar6;
+  page = LockNextPage(this,page,local_res8);
   goto LAB_14040fc24;
 }
 
@@ -1228,61 +1223,60 @@ LAB_14040fa81:
 bool __thiscall
 OneLevelSkipList<CgDistanceCacheMpKey,5,1800,CgDistanceCacheMpCompareKey>::AddKey
           (OneLevelSkipList<CgDistanceCacheMpKey,5,1800,CgDistanceCacheMpCompareKey> *this,
-          CgDistanceCacheMpKey *param_1)
+          CgDistanceCacheMpKey *key)
 
 {
   uchar *puVar1;
   float fVar2;
-  int iVar3;
-  byte bVar4;
-  uint uVar5;
-  byte bVar6;
-  ushort uVar7;
-  Page *pPVar8;
-  Page *pPVar9;
-  longlong lVar10;
-  ulonglong uVar11;
-  CgDistanceCacheMpKey CVar12;
-  longlong lVar13;
-  CgDistanceCacheMpKey *pCVar14;
-  bool bVar15;
+  int val;
+  byte bVar3;
+  uint uVar4;
+  byte bVar5;
+  ushort uVar6;
+  Page *page;
+  Page *pPVar7;
+  longlong lVar8;
+  ulonglong uVar9;
+  CgDistanceCacheMpKey CVar10;
+  longlong lVar11;
+  CgDistanceCacheMpKey *pCVar12;
+  bool bVar13;
   ushort local_res8 [4];
   CgDistanceCacheMpKey local_res18;
   
-  pCVar14 = this->m_linkKeys;
-  lVar13 = (longlong)this + (0x3d94 - (longlong)pCVar14) >> 3;
-  if (0 < lVar13) {
+  pCVar12 = this->m_linkKeys;
+  lVar11 = (longlong)this + (0x3d94 - (longlong)pCVar12) >> 3;
+  if (0 < lVar11) {
     do {
-      lVar10 = lVar13 >> 1;
-      if ((pCVar14[lVar10].distanceSq < param_1->distanceSq) ||
-         ((pCVar14[lVar10].distanceSq == param_1->distanceSq &&
-          (pCVar14[lVar10].index < param_1->index)))) {
-        pCVar14 = pCVar14 + lVar10 + 1;
-        lVar10 = lVar13 + (-1 - lVar10);
+      lVar8 = lVar11 >> 1;
+      if ((pCVar12[lVar8].distanceSq < key->distanceSq) ||
+         ((pCVar12[lVar8].distanceSq == key->distanceSq && (pCVar12[lVar8].index < key->index)))) {
+        pCVar12 = pCVar12 + lVar8 + 1;
+        lVar8 = lVar11 + (-1 - lVar8);
       }
-      lVar13 = lVar10;
-    } while (0 < lVar10);
+      lVar11 = lVar8;
+    } while (0 < lVar8);
   }
-  uVar7 = truncate_cast<unsigned_short,__int64>((longlong)pCVar14 + (-0x3d6c - (longlong)this) >> 3)
+  uVar6 = truncate_cast<unsigned_short,__int64>((longlong)pCVar12 + (-0x3d6c - (longlong)this) >> 3)
   ;
-  if (uVar7 == 5) {
+  if (uVar6 == 5) {
     return false;
   }
-  if (4 < uVar7) {
+  if (4 < uVar6) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h",
                        0xdf,ASSERT_TYPE_ASSERT,"( linkIndex ) < ( LINK_COUNT )","%s < %s\n\t%i, %i")
     ;
   }
-  fVar2 = this->m_linkKeys[uVar7].distanceSq;
-  if ((fVar2 <= param_1->distanceSq) &&
-     ((param_1->distanceSq != fVar2 || (this->m_linkKeys[uVar7].index <= param_1->index)))) {
+  fVar2 = this->m_linkKeys[uVar6].distanceSq;
+  if ((fVar2 <= key->distanceSq) &&
+     ((key->distanceSq != fVar2 || (this->m_linkKeys[uVar6].index <= key->index)))) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h",
                        0xe0,ASSERT_TYPE_ASSERT,"(m_compare( key, m_linkKeys[linkIndex] ))","%s");
   }
-  local_res8[0] = this->m_linkPageIndices[uVar7];
-  uVar7 = local_res8[0];
+  local_res8[0] = this->m_linkPageIndices[uVar6];
+  uVar6 = local_res8[0];
   if (local_res8[0] == 0x106) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h",
@@ -1290,7 +1284,7 @@ OneLevelSkipList<CgDistanceCacheMpKey,5,1800,CgDistanceCacheMpCompareKey>::AddKe
                        "%s != %s\n\t%i, %i");
   }
 joined_r0x00014041046c:
-  local_res8[0] = uVar7;
+  local_res8[0] = uVar6;
   if (local_res8[0] != 0x106) {
     if (0x105 < local_res8[0]) {
                     /* WARNING: Subroutine does not return */
@@ -1299,14 +1293,14 @@ joined_r0x00014041046c:
                          "(unsigned)( pageIndex ) < (unsigned)( PAGE_COUNT )",
                          "pageIndex doesn\'t index PAGE_COUNT\n\t%i not in [0, %i)");
     }
-    bVar4 = this->m_pages[local_res8[0]].field0_0x0.meta.keyCount;
-    pPVar8 = this->m_pages + local_res8[0];
-    if (bVar4 < 7) {
+    bVar3 = this->m_pages[local_res8[0]].field0_0x0.meta.keyCount;
+    page = this->m_pages + local_res8[0];
+    if (bVar3 < 7) {
 LAB_1404104f1:
       do {
-        uVar5 = (pPVar8->field0_0x0).lock;
-        if ((uVar5 & 0xff000000) == 0) {
-          if (((ulonglong)pPVar8 & 3) != 0) {
+        uVar4 = (page->field0_0x0).lock;
+        if ((uVar4 & 0xff000000) == 0) {
+          if (((ulonglong)page & 3) != 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h"
                                ,0x79,ASSERT_TYPE_ASSERT,
@@ -1314,20 +1308,20 @@ LAB_1404104f1:
                                "( target ) = %p");
           }
           LOCK();
-          bVar15 = uVar5 == (pPVar8->field0_0x0).lock;
-          if (bVar15) {
-            (pPVar8->field0_0x0).lock = uVar5 | 0xff000000;
+          bVar13 = uVar4 == (page->field0_0x0).lock;
+          if (bVar13) {
+            (page->field0_0x0).lock = uVar4 | 0xff000000;
           }
           UNLOCK();
-          if (bVar15) goto LAB_140410545;
+          if (bVar13) goto LAB_140410545;
         }
         Sys_Sleep(0);
       } while( true );
     }
-    fVar2 = pPVar8->keys[(ulonglong)bVar4 - 1].distanceSq;
-    if ((param_1->distanceSq < fVar2) ||
-       ((param_1->distanceSq == fVar2 && (param_1->index < pPVar8->keys[(ulonglong)bVar4 - 1].index)
-        ))) goto LAB_1404104f1;
+    fVar2 = page->keys[(ulonglong)bVar3 - 1].distanceSq;
+    if ((key->distanceSq < fVar2) ||
+       ((key->distanceSq == fVar2 && (key->index < page->keys[(ulonglong)bVar3 - 1].index))))
+    goto LAB_1404104f1;
     goto LAB_140410682;
   }
 LAB_140410898:
@@ -1335,24 +1329,23 @@ LAB_140410898:
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h",
                      0x10d,ASSERT_TYPE_ASSERT,"(mutablePage)","%s");
 LAB_140410545:
-  if (((pPVar8->field0_0x0).lock & 0xff000000U) == 0) {
+  if (((page->field0_0x0).lock & 0xff000000U) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h",
                        0x134,ASSERT_TYPE_ASSERT,"(mutablePage->lock & PAGE_LOCK_MASK)","%s");
   }
-  bVar4 = (pPVar8->field0_0x0).meta.keyCount;
-  if (6 < bVar4) {
-    fVar2 = pPVar8->keys[(ulonglong)bVar4 - 1].distanceSq;
-    if ((fVar2 <= param_1->distanceSq) &&
-       ((param_1->distanceSq != fVar2 ||
-        (pPVar8->keys[(ulonglong)bVar4 - 1].index <= param_1->index)))) {
-      uVar5 = (pPVar8->field0_0x0).lock;
-      if ((uVar5 & 0xff000000) == 0) {
+  bVar3 = (page->field0_0x0).meta.keyCount;
+  if (6 < bVar3) {
+    fVar2 = page->keys[(ulonglong)bVar3 - 1].distanceSq;
+    if ((fVar2 <= key->distanceSq) &&
+       ((key->distanceSq != fVar2 || (page->keys[(ulonglong)bVar3 - 1].index <= key->index)))) {
+      uVar4 = (page->field0_0x0).lock;
+      if ((uVar4 & 0xff000000) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h"
                            ,0x142,ASSERT_TYPE_ASSERT,"(value & PAGE_LOCK_MASK)","%s");
       }
-      if (((ulonglong)pPVar8 & 3) != 0) {
+      if (((ulonglong)page & 3) != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h",
                            0x79,ASSERT_TYPE_ASSERT,
@@ -1360,24 +1353,24 @@ LAB_140410545:
                           );
       }
       LOCK();
-      bVar15 = uVar5 == (pPVar8->field0_0x0).lock;
-      if (bVar15) {
-        (pPVar8->field0_0x0).lock = uVar5 & 0xffffff;
+      bVar13 = uVar4 == (page->field0_0x0).lock;
+      if (bVar13) {
+        (page->field0_0x0).lock = uVar4 & 0xffffff;
       }
       UNLOCK();
-      if (!bVar15) {
+      if (!bVar13) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h"
                            ,0x149,ASSERT_TYPE_ASSERT,"( returnedValue ) == ( value )",
                            "%s == %s\n\t%i, %i");
       }
 LAB_140410682:
-      uVar7 = (pPVar8->field0_0x0).meta.nextPageIndex;
-      if (uVar7 == 0x106) {
+      uVar6 = (page->field0_0x0).meta.nextPageIndex;
+      if (uVar6 == 0x106) {
         do {
-          uVar5 = (pPVar8->field0_0x0).lock;
-          if ((uVar5 & 0xff000000) == 0) {
-            if (((ulonglong)pPVar8 & 3) != 0) {
+          uVar4 = (page->field0_0x0).lock;
+          if ((uVar4 & 0xff000000) == 0) {
+            if (((ulonglong)page & 3) != 0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h"
                                  ,0x79,ASSERT_TYPE_ASSERT,
@@ -1385,12 +1378,12 @@ LAB_140410682:
                                  "( target ) = %p");
             }
             LOCK();
-            bVar15 = uVar5 == (pPVar8->field0_0x0).lock;
-            if (bVar15) {
-              (pPVar8->field0_0x0).lock = uVar5 | 0xff000000;
+            bVar13 = uVar4 == (page->field0_0x0).lock;
+            if (bVar13) {
+              (page->field0_0x0).lock = uVar4 | 0xff000000;
             }
             UNLOCK();
-            if (bVar15) goto LAB_1404106e3;
+            if (bVar13) goto LAB_1404106e3;
           }
           Sys_Sleep(0);
         } while( true );
@@ -1399,59 +1392,58 @@ LAB_140410682:
     }
   }
 LAB_14041088c:
-  if (pPVar8 != (Page *)0x0) {
-    if (((pPVar8->field0_0x0).lock & 0xff000000U) == 0) {
+  if (page != (Page *)0x0) {
+    if (((page->field0_0x0).lock & 0xff000000U) == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h",
                          0x10e,ASSERT_TYPE_ASSERT,"(mutablePage->lock & PAGE_LOCK_MASK)","%s");
     }
-    local_res18 = *param_1;
+    local_res18 = *key;
     do {
-      if (((pPVar8->field0_0x0).lock & 0xff000000U) == 0) {
+      if (((page->field0_0x0).lock & 0xff000000U) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h"
                            ,0x160,ASSERT_TYPE_ASSERT,"(page.lock & PAGE_LOCK_MASK)","%s");
       }
-      pCVar14 = pPVar8->keys;
-      lVar13 = (longlong)
-               (((ulonglong)(pPVar8->field0_0x0).meta.keyCount * 8 - (longlong)pCVar14) + 4 +
-               (longlong)pPVar8) >> 3;
-      if (0 < lVar13) {
+      pCVar12 = page->keys;
+      lVar11 = (longlong)
+               (((ulonglong)(page->field0_0x0).meta.keyCount * 8 - (longlong)pCVar12) + 4 +
+               (longlong)page) >> 3;
+      if (0 < lVar11) {
         do {
-          lVar10 = lVar13 >> 1;
-          if ((pCVar14[lVar10].distanceSq < local_res18.distanceSq) ||
-             ((pCVar14[lVar10].distanceSq == local_res18.distanceSq &&
-              (pCVar14[lVar10].index < local_res18.index)))) {
-            pCVar14 = pCVar14 + lVar10 + 1;
-            lVar10 = lVar13 + (-1 - lVar10);
+          lVar8 = lVar11 >> 1;
+          if ((pCVar12[lVar8].distanceSq < local_res18.distanceSq) ||
+             ((pCVar12[lVar8].distanceSq == local_res18.distanceSq &&
+              (pCVar12[lVar8].index < local_res18.index)))) {
+            pCVar12 = pCVar12 + lVar8 + 1;
+            lVar8 = lVar11 + (-1 - lVar8);
           }
-          lVar13 = lVar10;
-        } while (0 < lVar10);
+          lVar11 = lVar8;
+        } while (0 < lVar8);
       }
-      bVar6 = truncate_cast<unsigned_char,__int64>((longlong)pCVar14 + (-4 - (longlong)pPVar8) >> 3)
-      ;
-      uVar7 = (ushort)bVar6;
-      bVar4 = (pPVar8->field0_0x0).meta.keyCount;
-      uVar11 = (ulonglong)bVar6;
-      CVar12 = local_res18;
-      if (bVar6 < bVar4) {
+      bVar5 = truncate_cast<unsigned_char,__int64>((longlong)pCVar12 + (-4 - (longlong)page) >> 3);
+      uVar6 = (ushort)bVar5;
+      bVar3 = (page->field0_0x0).meta.keyCount;
+      uVar9 = (ulonglong)bVar5;
+      CVar10 = local_res18;
+      if (bVar5 < bVar3) {
         do {
-          uVar7 = (short)uVar11 + 1;
-          local_res18 = pPVar8->keys[uVar11];
-          pPVar8->keys[uVar11] = CVar12;
-          bVar4 = (pPVar8->field0_0x0).meta.keyCount;
-          uVar11 = (ulonglong)uVar7;
-          CVar12 = local_res18;
-        } while (uVar7 < bVar4);
+          uVar6 = (short)uVar9 + 1;
+          local_res18 = page->keys[uVar9];
+          page->keys[uVar9] = CVar10;
+          bVar3 = (page->field0_0x0).meta.keyCount;
+          uVar9 = (ulonglong)uVar6;
+          CVar10 = local_res18;
+        } while (uVar6 < bVar3);
       }
-      if (uVar7 < 7) {
-        pPVar8->keys[bVar4] = local_res18;
-        puVar1 = &(pPVar8->field0_0x0).meta.keyCount;
+      if (uVar6 < 7) {
+        page->keys[bVar3] = local_res18;
+        puVar1 = &(page->field0_0x0).meta.keyCount;
         *puVar1 = *puVar1 + '\x01';
-        UnlockPage(this,pPVar8);
+        UnlockPage(this,page);
         return false;
       }
-      if ((bVar4 == 7) && ((pPVar8->field0_0x0).meta.nextPageIndex == 0x106)) {
+      if ((bVar3 == 7) && ((page->field0_0x0).meta.nextPageIndex == 0x106)) {
         if (this->m_nextFreePage == 0x106) {
           Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143cfebf0);
         }
@@ -1463,41 +1455,41 @@ LAB_14041088c:
                              "( addend ) = %p");
         }
         LOCK();
-        iVar3 = this->m_nextFreePage;
+        val = this->m_nextFreePage;
         this->m_nextFreePage = this->m_nextFreePage + 1;
         UNLOCK();
-        uVar7 = truncate_cast<unsigned_short,int>(iVar3);
-        pPVar9 = LockPage(this,this->m_pages + uVar7);
-        (pPVar9->field0_0x0).meta.nextPageIndex = 0x106;
-        (pPVar9->field0_0x0).meta.keyCount = '\0';
-        UnlockPage(this,pPVar9);
-        if (uVar7 == 0x106) {
+        uVar6 = truncate_cast<unsigned_short,int>(val);
+        pPVar7 = LockPage(this,this->m_pages + uVar6);
+        (pPVar7->field0_0x0).meta.nextPageIndex = 0x106;
+        (pPVar7->field0_0x0).meta.keyCount = '\0';
+        UnlockPage(this,pPVar7);
+        if (uVar6 == 0x106) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h"
                              ,0x116,ASSERT_TYPE_ASSERT,"( newPageIndex ) != ( PAGE_COUNT )",
                              "%s != %s\n\t%i, %i");
         }
-        if ((pPVar8->field0_0x0).meta.nextPageIndex != 0x106) {
+        if ((page->field0_0x0).meta.nextPageIndex != 0x106) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h"
                              ,0x117,ASSERT_TYPE_ASSERT,
                              "( mutablePage->meta.nextPageIndex ) == ( PAGE_COUNT )",
                              "%s == %s\n\t%i, %i");
         }
-        (pPVar8->field0_0x0).meta.nextPageIndex = uVar7;
+        (page->field0_0x0).meta.nextPageIndex = uVar6;
       }
-      if (((pPVar8->field0_0x0).lock & 0xff000000U) == 0) {
+      if (((page->field0_0x0).lock & 0xff000000U) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h"
                            ,0x150,ASSERT_TYPE_ASSERT,"(page.lock & PAGE_LOCK_MASK)","%s");
       }
-      if ((pPVar8->field0_0x0).meta.nextPageIndex == 0x106) {
+      if ((page->field0_0x0).meta.nextPageIndex == 0x106) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h"
                            ,0x151,ASSERT_TYPE_ASSERT,"( page.meta.nextPageIndex ) != ( PAGE_COUNT )"
                            ,"%s != %s\n\t%i, %i");
       }
-      local_res8[0] = (pPVar8->field0_0x0).meta.nextPageIndex;
+      local_res8[0] = (page->field0_0x0).meta.nextPageIndex;
       if (0x105 < local_res8[0]) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h"
@@ -1505,55 +1497,55 @@ LAB_14041088c:
                            "(unsigned)( pageIndex ) < (unsigned)( PAGE_COUNT )",
                            "pageIndex doesn\'t index PAGE_COUNT\n\t%i not in [0, %i)");
       }
-      pPVar9 = LockPage(this,this->m_pages + local_res8[0]);
-      UnlockPage(this,pPVar8);
-      pPVar8 = pPVar9;
+      pPVar7 = LockPage(this,this->m_pages + local_res8[0]);
+      UnlockPage(this,page);
+      page = pPVar7;
     } while( true );
   }
   goto LAB_140410898;
 LAB_1404106e3:
-  if (((pPVar8->field0_0x0).lock & 0xff000000U) == 0) {
+  if (((page->field0_0x0).lock & 0xff000000U) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h",
                        0x134,ASSERT_TYPE_ASSERT,"(mutablePage->lock & PAGE_LOCK_MASK)","%s");
   }
-  if ((pPVar8->field0_0x0).meta.nextPageIndex != 0x106) {
-    uVar5 = (pPVar8->field0_0x0).lock;
-    if ((uVar5 & 0xff000000) == 0) {
+  if ((page->field0_0x0).meta.nextPageIndex != 0x106) {
+    uVar4 = (page->field0_0x0).lock;
+    if ((uVar4 & 0xff000000) == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h",
                          0x142,ASSERT_TYPE_ASSERT,"(value & PAGE_LOCK_MASK)","%s");
     }
-    if (((ulonglong)pPVar8 & 3) != 0) {
+    if (((ulonglong)page & 3) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h",
                          0x79,ASSERT_TYPE_ASSERT,
                          "( ( IsAligned( target, sizeof( volatile_int32 ) ) ) )","( target ) = %p");
     }
     LOCK();
-    bVar15 = uVar5 == (pPVar8->field0_0x0).lock;
-    if (bVar15) {
-      (pPVar8->field0_0x0).lock = uVar5 & 0xffffff;
+    bVar13 = uVar4 == (page->field0_0x0).lock;
+    if (bVar13) {
+      (page->field0_0x0).lock = uVar4 & 0xffffff;
     }
     UNLOCK();
-    if (!bVar15) {
+    if (!bVar13) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h",
                          0x149,ASSERT_TYPE_ASSERT,"( returnedValue ) == ( value )",
                          "%s == %s\n\t%i, %i");
     }
-    uVar7 = (pPVar8->field0_0x0).meta.nextPageIndex;
+    uVar6 = (page->field0_0x0).meta.nextPageIndex;
     goto joined_r0x00014041046c;
   }
-  uVar7 = AllocPage(this);
-  if (uVar7 == 0x106) {
+  uVar6 = AllocPage(this);
+  if (uVar6 == 0x106) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h",
                        0xff,ASSERT_TYPE_ASSERT,"( newPageIndex ) != ( PAGE_COUNT )",
                        "%s != %s\n\t%i, %i");
   }
-  (pPVar8->field0_0x0).meta.nextPageIndex = uVar7;
-  pPVar8 = LockNextPage(this,pPVar8,local_res8);
+  (page->field0_0x0).meta.nextPageIndex = uVar6;
+  page = LockNextPage(this,page,local_res8);
   goto LAB_14041088c;
 }
 
@@ -1563,60 +1555,59 @@ LAB_1404106e3:
 bool __thiscall
 OneLevelSkipList<CgDistanceCacheMpKey,5,200,CgDistanceCacheMpCompareKey>::AddKey
           (OneLevelSkipList<CgDistanceCacheMpKey,5,200,CgDistanceCacheMpCompareKey> *this,
-          CgDistanceCacheMpKey *param_1)
+          CgDistanceCacheMpKey *key)
 
 {
   uchar *puVar1;
   float fVar2;
-  int iVar3;
-  byte bVar4;
-  uint uVar5;
-  byte bVar6;
-  ushort uVar7;
-  Page *pPVar8;
-  Page *pPVar9;
-  longlong lVar10;
-  ulonglong uVar11;
-  CgDistanceCacheMpKey CVar12;
-  longlong lVar13;
-  CgDistanceCacheMpKey *pCVar14;
-  bool bVar15;
+  int val;
+  byte bVar3;
+  uint uVar4;
+  byte bVar5;
+  ushort uVar6;
+  Page *page;
+  Page *pPVar7;
+  longlong lVar8;
+  ulonglong uVar9;
+  CgDistanceCacheMpKey CVar10;
+  longlong lVar11;
+  CgDistanceCacheMpKey *pCVar12;
+  bool bVar13;
   ushort local_res8 [4];
   CgDistanceCacheMpKey local_res18;
   
-  pCVar14 = this->m_linkKeys;
-  lVar13 = (longlong)this + (0x7e8 - (longlong)pCVar14) >> 3;
-  if (0 < lVar13) {
+  pCVar12 = this->m_linkKeys;
+  lVar11 = (longlong)this + (0x7e8 - (longlong)pCVar12) >> 3;
+  if (0 < lVar11) {
     do {
-      lVar10 = lVar13 >> 1;
-      if ((pCVar14[lVar10].distanceSq < param_1->distanceSq) ||
-         ((pCVar14[lVar10].distanceSq == param_1->distanceSq &&
-          (pCVar14[lVar10].index < param_1->index)))) {
-        pCVar14 = pCVar14 + lVar10 + 1;
-        lVar10 = lVar13 + (-1 - lVar10);
+      lVar8 = lVar11 >> 1;
+      if ((pCVar12[lVar8].distanceSq < key->distanceSq) ||
+         ((pCVar12[lVar8].distanceSq == key->distanceSq && (pCVar12[lVar8].index < key->index)))) {
+        pCVar12 = pCVar12 + lVar8 + 1;
+        lVar8 = lVar11 + (-1 - lVar8);
       }
-      lVar13 = lVar10;
-    } while (0 < lVar10);
+      lVar11 = lVar8;
+    } while (0 < lVar8);
   }
-  uVar7 = truncate_cast<unsigned_short,__int64>((longlong)pCVar14 + (-0x7c0 - (longlong)this) >> 3);
-  if (uVar7 == 5) {
+  uVar6 = truncate_cast<unsigned_short,__int64>((longlong)pCVar12 + (-0x7c0 - (longlong)this) >> 3);
+  if (uVar6 == 5) {
     return false;
   }
-  if (4 < uVar7) {
+  if (4 < uVar6) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h",
                        0xdf,ASSERT_TYPE_ASSERT,"( linkIndex ) < ( LINK_COUNT )","%s < %s\n\t%i, %i")
     ;
   }
-  fVar2 = this->m_linkKeys[uVar7].distanceSq;
-  if ((fVar2 <= param_1->distanceSq) &&
-     ((param_1->distanceSq != fVar2 || (this->m_linkKeys[uVar7].index <= param_1->index)))) {
+  fVar2 = this->m_linkKeys[uVar6].distanceSq;
+  if ((fVar2 <= key->distanceSq) &&
+     ((key->distanceSq != fVar2 || (this->m_linkKeys[uVar6].index <= key->index)))) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h",
                        0xe0,ASSERT_TYPE_ASSERT,"(m_compare( key, m_linkKeys[linkIndex] ))","%s");
   }
-  local_res8[0] = this->m_linkPageIndices[uVar7];
-  uVar7 = local_res8[0];
+  local_res8[0] = this->m_linkPageIndices[uVar6];
+  uVar6 = local_res8[0];
   if (local_res8[0] == 0x21) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h",
@@ -1624,7 +1615,7 @@ OneLevelSkipList<CgDistanceCacheMpKey,5,200,CgDistanceCacheMpCompareKey>::AddKey
                        "%s != %s\n\t%i, %i");
   }
 joined_r0x000140411124:
-  local_res8[0] = uVar7;
+  local_res8[0] = uVar6;
   if (local_res8[0] != 0x21) {
     if (0x20 < local_res8[0]) {
                     /* WARNING: Subroutine does not return */
@@ -1633,14 +1624,14 @@ joined_r0x000140411124:
                          "(unsigned)( pageIndex ) < (unsigned)( PAGE_COUNT )",
                          "pageIndex doesn\'t index PAGE_COUNT\n\t%i not in [0, %i)");
     }
-    bVar4 = this->m_pages[local_res8[0]].field0_0x0.meta.keyCount;
-    pPVar8 = this->m_pages + local_res8[0];
-    if (bVar4 < 7) {
+    bVar3 = this->m_pages[local_res8[0]].field0_0x0.meta.keyCount;
+    page = this->m_pages + local_res8[0];
+    if (bVar3 < 7) {
 LAB_1404111b6:
       do {
-        uVar5 = (pPVar8->field0_0x0).lock;
-        if ((uVar5 & 0xff000000) == 0) {
-          if (((ulonglong)pPVar8 & 3) != 0) {
+        uVar4 = (page->field0_0x0).lock;
+        if ((uVar4 & 0xff000000) == 0) {
+          if (((ulonglong)page & 3) != 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h"
                                ,0x79,ASSERT_TYPE_ASSERT,
@@ -1648,20 +1639,20 @@ LAB_1404111b6:
                                "( target ) = %p");
           }
           LOCK();
-          bVar15 = uVar5 == (pPVar8->field0_0x0).lock;
-          if (bVar15) {
-            (pPVar8->field0_0x0).lock = uVar5 | 0xff000000;
+          bVar13 = uVar4 == (page->field0_0x0).lock;
+          if (bVar13) {
+            (page->field0_0x0).lock = uVar4 | 0xff000000;
           }
           UNLOCK();
-          if (bVar15) goto LAB_14041120a;
+          if (bVar13) goto LAB_14041120a;
         }
         Sys_Sleep(0);
       } while( true );
     }
-    fVar2 = pPVar8->keys[(ulonglong)bVar4 - 1].distanceSq;
-    if ((param_1->distanceSq < fVar2) ||
-       ((param_1->distanceSq == fVar2 && (param_1->index < pPVar8->keys[(ulonglong)bVar4 - 1].index)
-        ))) goto LAB_1404111b6;
+    fVar2 = page->keys[(ulonglong)bVar3 - 1].distanceSq;
+    if ((key->distanceSq < fVar2) ||
+       ((key->distanceSq == fVar2 && (key->index < page->keys[(ulonglong)bVar3 - 1].index))))
+    goto LAB_1404111b6;
     goto LAB_140411340;
   }
 LAB_140411550:
@@ -1669,24 +1660,23 @@ LAB_140411550:
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h",
                      0x10d,ASSERT_TYPE_ASSERT,"(mutablePage)","%s");
 LAB_14041120a:
-  if (((pPVar8->field0_0x0).lock & 0xff000000U) == 0) {
+  if (((page->field0_0x0).lock & 0xff000000U) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h",
                        0x134,ASSERT_TYPE_ASSERT,"(mutablePage->lock & PAGE_LOCK_MASK)","%s");
   }
-  bVar4 = (pPVar8->field0_0x0).meta.keyCount;
-  if (6 < bVar4) {
-    fVar2 = pPVar8->keys[(ulonglong)bVar4 - 1].distanceSq;
-    if ((fVar2 <= param_1->distanceSq) &&
-       ((param_1->distanceSq != fVar2 ||
-        (pPVar8->keys[(ulonglong)bVar4 - 1].index <= param_1->index)))) {
-      uVar5 = (pPVar8->field0_0x0).lock;
-      if ((uVar5 & 0xff000000) == 0) {
+  bVar3 = (page->field0_0x0).meta.keyCount;
+  if (6 < bVar3) {
+    fVar2 = page->keys[(ulonglong)bVar3 - 1].distanceSq;
+    if ((fVar2 <= key->distanceSq) &&
+       ((key->distanceSq != fVar2 || (page->keys[(ulonglong)bVar3 - 1].index <= key->index)))) {
+      uVar4 = (page->field0_0x0).lock;
+      if ((uVar4 & 0xff000000) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h"
                            ,0x142,ASSERT_TYPE_ASSERT,"(value & PAGE_LOCK_MASK)","%s");
       }
-      if (((ulonglong)pPVar8 & 3) != 0) {
+      if (((ulonglong)page & 3) != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h",
                            0x79,ASSERT_TYPE_ASSERT,
@@ -1694,24 +1684,24 @@ LAB_14041120a:
                           );
       }
       LOCK();
-      bVar15 = uVar5 == (pPVar8->field0_0x0).lock;
-      if (bVar15) {
-        (pPVar8->field0_0x0).lock = uVar5 & 0xffffff;
+      bVar13 = uVar4 == (page->field0_0x0).lock;
+      if (bVar13) {
+        (page->field0_0x0).lock = uVar4 & 0xffffff;
       }
       UNLOCK();
-      if (!bVar15) {
+      if (!bVar13) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h"
                            ,0x149,ASSERT_TYPE_ASSERT,"( returnedValue ) == ( value )",
                            "%s == %s\n\t%i, %i");
       }
 LAB_140411340:
-      uVar7 = (pPVar8->field0_0x0).meta.nextPageIndex;
-      if (uVar7 == 0x21) {
+      uVar6 = (page->field0_0x0).meta.nextPageIndex;
+      if (uVar6 == 0x21) {
         do {
-          uVar5 = (pPVar8->field0_0x0).lock;
-          if ((uVar5 & 0xff000000) == 0) {
-            if (((ulonglong)pPVar8 & 3) != 0) {
+          uVar4 = (page->field0_0x0).lock;
+          if ((uVar4 & 0xff000000) == 0) {
+            if (((ulonglong)page & 3) != 0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h"
                                  ,0x79,ASSERT_TYPE_ASSERT,
@@ -1719,12 +1709,12 @@ LAB_140411340:
                                  "( target ) = %p");
             }
             LOCK();
-            bVar15 = uVar5 == (pPVar8->field0_0x0).lock;
-            if (bVar15) {
-              (pPVar8->field0_0x0).lock = uVar5 | 0xff000000;
+            bVar13 = uVar4 == (page->field0_0x0).lock;
+            if (bVar13) {
+              (page->field0_0x0).lock = uVar4 | 0xff000000;
             }
             UNLOCK();
-            if (bVar15) goto LAB_1404113a1;
+            if (bVar13) goto LAB_1404113a1;
           }
           Sys_Sleep(0);
         } while( true );
@@ -1733,59 +1723,58 @@ LAB_140411340:
     }
   }
 LAB_140411544:
-  if (pPVar8 != (Page *)0x0) {
-    if (((pPVar8->field0_0x0).lock & 0xff000000U) == 0) {
+  if (page != (Page *)0x0) {
+    if (((page->field0_0x0).lock & 0xff000000U) == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h",
                          0x10e,ASSERT_TYPE_ASSERT,"(mutablePage->lock & PAGE_LOCK_MASK)","%s");
     }
-    local_res18 = *param_1;
+    local_res18 = *key;
     do {
-      if (((pPVar8->field0_0x0).lock & 0xff000000U) == 0) {
+      if (((page->field0_0x0).lock & 0xff000000U) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h"
                            ,0x160,ASSERT_TYPE_ASSERT,"(page.lock & PAGE_LOCK_MASK)","%s");
       }
-      pCVar14 = pPVar8->keys;
-      lVar13 = (longlong)
-               (((ulonglong)(pPVar8->field0_0x0).meta.keyCount * 8 - (longlong)pCVar14) + 4 +
-               (longlong)pPVar8) >> 3;
-      if (0 < lVar13) {
+      pCVar12 = page->keys;
+      lVar11 = (longlong)
+               (((ulonglong)(page->field0_0x0).meta.keyCount * 8 - (longlong)pCVar12) + 4 +
+               (longlong)page) >> 3;
+      if (0 < lVar11) {
         do {
-          lVar10 = lVar13 >> 1;
-          if ((pCVar14[lVar10].distanceSq < local_res18.distanceSq) ||
-             ((pCVar14[lVar10].distanceSq == local_res18.distanceSq &&
-              (pCVar14[lVar10].index < local_res18.index)))) {
-            pCVar14 = pCVar14 + lVar10 + 1;
-            lVar10 = lVar13 + (-1 - lVar10);
+          lVar8 = lVar11 >> 1;
+          if ((pCVar12[lVar8].distanceSq < local_res18.distanceSq) ||
+             ((pCVar12[lVar8].distanceSq == local_res18.distanceSq &&
+              (pCVar12[lVar8].index < local_res18.index)))) {
+            pCVar12 = pCVar12 + lVar8 + 1;
+            lVar8 = lVar11 + (-1 - lVar8);
           }
-          lVar13 = lVar10;
-        } while (0 < lVar10);
+          lVar11 = lVar8;
+        } while (0 < lVar8);
       }
-      bVar6 = truncate_cast<unsigned_char,__int64>((longlong)pCVar14 + (-4 - (longlong)pPVar8) >> 3)
-      ;
-      uVar7 = (ushort)bVar6;
-      bVar4 = (pPVar8->field0_0x0).meta.keyCount;
-      uVar11 = (ulonglong)bVar6;
-      CVar12 = local_res18;
-      if (bVar6 < bVar4) {
+      bVar5 = truncate_cast<unsigned_char,__int64>((longlong)pCVar12 + (-4 - (longlong)page) >> 3);
+      uVar6 = (ushort)bVar5;
+      bVar3 = (page->field0_0x0).meta.keyCount;
+      uVar9 = (ulonglong)bVar5;
+      CVar10 = local_res18;
+      if (bVar5 < bVar3) {
         do {
-          uVar7 = (short)uVar11 + 1;
-          local_res18 = pPVar8->keys[uVar11];
-          pPVar8->keys[uVar11] = CVar12;
-          bVar4 = (pPVar8->field0_0x0).meta.keyCount;
-          uVar11 = (ulonglong)uVar7;
-          CVar12 = local_res18;
-        } while (uVar7 < bVar4);
+          uVar6 = (short)uVar9 + 1;
+          local_res18 = page->keys[uVar9];
+          page->keys[uVar9] = CVar10;
+          bVar3 = (page->field0_0x0).meta.keyCount;
+          uVar9 = (ulonglong)uVar6;
+          CVar10 = local_res18;
+        } while (uVar6 < bVar3);
       }
-      if (uVar7 < 7) {
-        pPVar8->keys[bVar4] = local_res18;
-        puVar1 = &(pPVar8->field0_0x0).meta.keyCount;
+      if (uVar6 < 7) {
+        page->keys[bVar3] = local_res18;
+        puVar1 = &(page->field0_0x0).meta.keyCount;
         *puVar1 = *puVar1 + '\x01';
-        UnlockPage(this,pPVar8);
+        UnlockPage(this,page);
         return false;
       }
-      if ((bVar4 == 7) && ((pPVar8->field0_0x0).meta.nextPageIndex == 0x21)) {
+      if ((bVar3 == 7) && ((page->field0_0x0).meta.nextPageIndex == 0x21)) {
         if (this->m_nextFreePage == 0x21) {
           Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143cfebf0);
         }
@@ -1797,91 +1786,91 @@ LAB_140411544:
                              "( addend ) = %p");
         }
         LOCK();
-        iVar3 = this->m_nextFreePage;
+        val = this->m_nextFreePage;
         this->m_nextFreePage = this->m_nextFreePage + 1;
         UNLOCK();
-        uVar7 = truncate_cast<unsigned_short,int>(iVar3);
-        pPVar9 = LockPage(this,this->m_pages + uVar7);
-        (pPVar9->field0_0x0).meta.nextPageIndex = 0x21;
-        (pPVar9->field0_0x0).meta.keyCount = '\0';
-        UnlockPage(this,pPVar9);
-        if (uVar7 == 0x21) {
+        uVar6 = truncate_cast<unsigned_short,int>(val);
+        pPVar7 = LockPage(this,this->m_pages + uVar6);
+        (pPVar7->field0_0x0).meta.nextPageIndex = 0x21;
+        (pPVar7->field0_0x0).meta.keyCount = '\0';
+        UnlockPage(this,pPVar7);
+        if (uVar6 == 0x21) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h"
                              ,0x116,ASSERT_TYPE_ASSERT,"( newPageIndex ) != ( PAGE_COUNT )",
                              "%s != %s\n\t%i, %i");
         }
-        if ((pPVar8->field0_0x0).meta.nextPageIndex != 0x21) {
+        if ((page->field0_0x0).meta.nextPageIndex != 0x21) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h"
                              ,0x117,ASSERT_TYPE_ASSERT,
                              "( mutablePage->meta.nextPageIndex ) == ( PAGE_COUNT )",
                              "%s == %s\n\t%i, %i");
         }
-        (pPVar8->field0_0x0).meta.nextPageIndex = uVar7;
+        (page->field0_0x0).meta.nextPageIndex = uVar6;
       }
-      if (((pPVar8->field0_0x0).lock & 0xff000000U) == 0) {
+      if (((page->field0_0x0).lock & 0xff000000U) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h"
                            ,0x150,ASSERT_TYPE_ASSERT,"(page.lock & PAGE_LOCK_MASK)","%s");
       }
-      if ((pPVar8->field0_0x0).meta.nextPageIndex == 0x21) {
+      if ((page->field0_0x0).meta.nextPageIndex == 0x21) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h"
                            ,0x151,ASSERT_TYPE_ASSERT,"( page.meta.nextPageIndex ) != ( PAGE_COUNT )"
                            ,"%s != %s\n\t%i, %i");
       }
-      local_res8[0] = (pPVar8->field0_0x0).meta.nextPageIndex;
-      pPVar9 = GetPage(this,local_res8[0]);
-      pPVar9 = LockPage(this,pPVar9);
-      UnlockPage(this,pPVar8);
-      pPVar8 = pPVar9;
+      local_res8[0] = (page->field0_0x0).meta.nextPageIndex;
+      pPVar7 = GetPage(this,local_res8[0]);
+      pPVar7 = LockPage(this,pPVar7);
+      UnlockPage(this,page);
+      page = pPVar7;
     } while( true );
   }
   goto LAB_140411550;
 LAB_1404113a1:
-  if (((pPVar8->field0_0x0).lock & 0xff000000U) == 0) {
+  if (((page->field0_0x0).lock & 0xff000000U) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h",
                        0x134,ASSERT_TYPE_ASSERT,"(mutablePage->lock & PAGE_LOCK_MASK)","%s");
   }
-  if ((pPVar8->field0_0x0).meta.nextPageIndex != 0x21) {
-    uVar5 = (pPVar8->field0_0x0).lock;
-    if ((uVar5 & 0xff000000) == 0) {
+  if ((page->field0_0x0).meta.nextPageIndex != 0x21) {
+    uVar4 = (page->field0_0x0).lock;
+    if ((uVar4 & 0xff000000) == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h",
                          0x142,ASSERT_TYPE_ASSERT,"(value & PAGE_LOCK_MASK)","%s");
     }
-    if (((ulonglong)pPVar8 & 3) != 0) {
+    if (((ulonglong)page & 3) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h",
                          0x79,ASSERT_TYPE_ASSERT,
                          "( ( IsAligned( target, sizeof( volatile_int32 ) ) ) )","( target ) = %p");
     }
     LOCK();
-    bVar15 = uVar5 == (pPVar8->field0_0x0).lock;
-    if (bVar15) {
-      (pPVar8->field0_0x0).lock = uVar5 & 0xffffff;
+    bVar13 = uVar4 == (page->field0_0x0).lock;
+    if (bVar13) {
+      (page->field0_0x0).lock = uVar4 & 0xffffff;
     }
     UNLOCK();
-    if (!bVar15) {
+    if (!bVar13) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h",
                          0x149,ASSERT_TYPE_ASSERT,"( returnedValue ) == ( value )",
                          "%s == %s\n\t%i, %i");
     }
-    uVar7 = (pPVar8->field0_0x0).meta.nextPageIndex;
+    uVar6 = (page->field0_0x0).meta.nextPageIndex;
     goto joined_r0x000140411124;
   }
-  uVar7 = AllocPage(this);
-  if (uVar7 == 0x21) {
+  uVar6 = AllocPage(this);
+  if (uVar6 == 0x21) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h",
                        0xff,ASSERT_TYPE_ASSERT,"( newPageIndex ) != ( PAGE_COUNT )",
                        "%s != %s\n\t%i, %i");
   }
-  (pPVar8->field0_0x0).meta.nextPageIndex = uVar7;
-  pPVar8 = LockNextPage(this,pPVar8,local_res8);
+  (page->field0_0x0).meta.nextPageIndex = uVar6;
+  page = LockNextPage(this,page,local_res8);
   goto LAB_140411544;
 }
 
@@ -1899,7 +1888,7 @@ LAB_1404113a1:
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_DistanceCacheMP_Reset(LocalClientNum_t param_1)
+void __cdecl CG_DistanceCacheMP_Reset(LocalClientNum_t localClientNum)
 
 {
   float fVar1;
@@ -1916,8 +1905,8 @@ void __cdecl CG_DistanceCacheMP_Reset(LocalClientNum_t param_1)
   float fVar10;
   
   pdVar2 = DCONST_DVARFLT_cg_distanceCache_ringRadius0;
-  lVar9 = (longlong)(int)param_1;
-  if (LOCAL_CLIENT_1 < param_1) {
+  lVar9 = (longlong)(int)localClientNum;
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_distance_cache_mp.cpp",
                        0xdd,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
@@ -1963,7 +1952,7 @@ void __cdecl CG_DistanceCacheMP_Reset(LocalClientNum_t param_1)
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_cg_distanceCache_ringRadius4);
   s_cgDistanceCacheMP.ringRadiiSq[4] = (pdVar2->current).value * (pdVar2->current).value;
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_distance_cache_mp.cpp",
                        0xe1,ASSERT_TYPE_ASSERT,
@@ -1974,7 +1963,7 @@ void __cdecl CG_DistanceCacheMP_Reset(LocalClientNum_t param_1)
   }
   CG_DistanceCacheMP_Init<CgDistanceCacheMpKey,5,48,CgDistanceCacheMpCompareKey>
             (s_cgDistanceCacheMP.enemyAgentDistanceCache + lVar9);
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_distance_cache_mp.cpp",
                        0xe4,ASSERT_TYPE_ASSERT,
@@ -1985,7 +1974,7 @@ void __cdecl CG_DistanceCacheMP_Reset(LocalClientNum_t param_1)
   }
   CG_DistanceCacheMP_Init<CgDistanceCacheMpKey,5,48,CgDistanceCacheMpCompareKey>
             (s_cgDistanceCacheMP.friendlyAgentDistanceCache + lVar9);
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_distance_cache_mp.cpp",
                        0xe7,ASSERT_TYPE_ASSERT,
@@ -2032,9 +2021,9 @@ LAB_140413892:
     uVar8 = uVar8 + 1;
     pfVar7 = pfVar7 + 1;
   } while (uVar8 < 5);
-  lVar9 = (longlong)(int)param_1;
+  lVar9 = (longlong)(int)localClientNum;
   pfVar7 = s_cgDistanceCacheMP.ringRadiiSq;
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_distance_cache_mp.cpp",
                        0xea,ASSERT_TYPE_ASSERT,
@@ -2045,7 +2034,7 @@ LAB_140413892:
   }
   CG_DistanceCacheMP_Init<CgDistanceCacheMpKey,5,200,CgDistanceCacheMpCompareKey>
             (s_cgDistanceCacheMP.enemyPlayerDistanceCache + lVar9);
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_distance_cache_mp.cpp",
                        0xed,ASSERT_TYPE_ASSERT,
@@ -2056,7 +2045,7 @@ LAB_140413892:
   }
   CG_DistanceCacheMP_Init<CgDistanceCacheMpKey,5,200,CgDistanceCacheMpCompareKey>
             (s_cgDistanceCacheMP.friendlyPlayerDistanceCache + lVar9);
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_distance_cache_mp.cpp",
                        0xf0,ASSERT_TYPE_ASSERT,
@@ -2139,7 +2128,7 @@ LAB_140413af0:
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "Flags": Some values do not have unique names */
 
-void __cdecl CG_DistanceCacheMP_CacheLocalClientPlayerState(LocalClientNum_t param_1)
+void __cdecl CG_DistanceCacheMP_CacheLocalClientPlayerState(LocalClientNum_t localClientNum)
 
 {
   cg_t *pcVar1;
@@ -2149,7 +2138,7 @@ void __cdecl CG_DistanceCacheMP_CacheLocalClientPlayerState(LocalClientNum_t par
   characterInfo_t *pcVar4;
   CgDistanceCacheClientData *pCVar5;
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_distance_cache_mp.cpp",
                        0x49,ASSERT_TYPE_ASSERT,
@@ -2158,8 +2147,8 @@ void __cdecl CG_DistanceCacheMP_CacheLocalClientPlayerState(LocalClientNum_t par
                        "localClientNum doesn\'t index ARRAY_COUNT( s_cgDistanceCacheMP.localClientData )\n\t%i not in [0, %i)"
                       );
   }
-  pCVar5 = s_cgDistanceCacheMP.localClientData + (int)param_1;
-  if ((uint)cg_t::ms_allocatedCount <= param_1) {
+  pCVar5 = s_cgDistanceCacheMP.localClientData + (int)localClientNum;
+  if ((uint)cg_t::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_globals_mp.h",0xd9,
                        ASSERT_TYPE_ASSERT,
@@ -2173,13 +2162,13 @@ void __cdecl CG_DistanceCacheMP_CacheLocalClientPlayerState(LocalClientNum_t par
                        "%s\n\tCgGlobalsMP::GetLocalClientGlobals: Trying to get multiplayer globals but the globals were not allocated as multiplayer. Allocated type is:%d\n"
                       );
   }
-  pcVar1 = cg_t::ms_cgArray[(int)param_1];
+  pcVar1 = cg_t::ms_cgArray[(int)localClientNum];
   if (pcVar1 == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_distance_cache_mp.cpp",
                        0xfa,ASSERT_TYPE_ASSERT,"( ( cgameGlob != nullptr ) )","( cgameGlob ) = %p");
   }
-  this = CgStatic::GetLocalClientStatics(param_1);
+  this = CgStatic::GetLocalClientStatics(localClientNum);
   if (this == (CgStatic *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_distance_cache_mp.cpp",
@@ -2214,7 +2203,7 @@ void __cdecl CG_DistanceCacheMP_CacheLocalClientPlayerState(LocalClientNum_t par
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_DistanceCacheMP_SetClientStreamManualViews(LocalClientNum_t param_1)
+void __cdecl CG_DistanceCacheMP_SetClientStreamManualViews(LocalClientNum_t localClientNum)
 
 {
   uint *puVar1;
@@ -2225,15 +2214,15 @@ void __cdecl CG_DistanceCacheMP_SetClientStreamManualViews(LocalClientNum_t para
   vec3_t *pvVar6;
   uint uVar7;
   longlong lVar8;
-  StreamManualViewType SVar9;
-  longlong lVar10;
-  undefined1 *puVar11;
+  StreamManualViewType type;
+  longlong lVar9;
+  undefined1 *puVar10;
+  uint uVar11;
   uint uVar12;
-  uint uVar13;
   undefined1 local_res10 [8];
   
-  lVar10 = (longlong)(int)param_1;
-  if (LOCAL_CLIENT_1 < param_1) {
+  lVar9 = (longlong)(int)localClientNum;
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_distance_cache_mp.cpp",
                        0x49,ASSERT_TYPE_ASSERT,
@@ -2242,15 +2231,15 @@ void __cdecl CG_DistanceCacheMP_SetClientStreamManualViews(LocalClientNum_t para
                        "localClientNum doesn\'t index ARRAY_COUNT( s_cgDistanceCacheMP.localClientData )\n\t%i not in [0, %i)"
                       );
   }
-  SVar9 = CLIENT_CAMERA;
-  s_cgDistanceCacheMP.localClientData[lVar10].secureOriginCount = 0;
+  type = CLIENT_CAMERA;
+  s_cgDistanceCacheMP.localClientData[lVar9].secureOriginCount = 0;
   do {
-    bVar5 = CL_StreamViews_IsManualViewSet(SVar9,param_1);
+    bVar5 = CL_StreamViews_IsManualViewSet(type,localClientNum);
     if (bVar5) {
-      pvVar6 = CL_StreamViews_GetManualViewOrigin(SVar9,param_1);
+      pvVar6 = CL_StreamViews_GetManualViewOrigin(type,localClientNum);
       uVar4 = s_cgdistancecache_aab_Z;
       uVar7 = s_cgdistancecache_aab_Y;
-      if (4 < s_cgDistanceCacheMP.localClientData[lVar10].secureOriginCount) {
+      if (4 < s_cgDistanceCacheMP.localClientData[lVar9].secureOriginCount) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_distance_cache_mp.cpp"
                            ,0x50,ASSERT_TYPE_ASSERT,
@@ -2259,9 +2248,9 @@ void __cdecl CG_DistanceCacheMP_SetClientStreamManualViews(LocalClientNum_t para
                            "this->secureOriginCount doesn\'t index ARRAY_COUNT( this->secureOrigins )\n\t%i not in [0, %i)"
                           );
       }
-      puVar1 = (uint *)(lVar10 * 0x44 + 0x148c625a8 +
-                       (ulonglong)s_cgDistanceCacheMP.localClientData[lVar10].secureOriginCount *
-                       0xc);
+      puVar1 = (uint *)(lVar9 * 0x44 + 0x148c625a8 +
+                       (ulonglong)s_cgDistanceCacheMP.localClientData[lVar9].secureOriginCount * 0xc
+                       );
       if (((((uint)pvVar6->v[0] & 0x7f800000) == 0x7f800000) ||
           (((uint)pvVar6->v[1] & 0x7f800000) == 0x7f800000)) ||
          (((uint)pvVar6->v[2] & 0x7f800000) == 0x7f800000)) {
@@ -2272,23 +2261,23 @@ void __cdecl CG_DistanceCacheMP_SetClientStreamManualViews(LocalClientNum_t para
                            ,"%s");
       }
       fVar2 = pvVar6->v[1];
-      uVar13 = (uint)puVar1;
+      uVar12 = (uint)puVar1;
       fVar3 = pvVar6->v[2];
-      uVar12 = ~s_cgdistancecache_aab_X ^ (uint)pvVar6->v[0] ^ uVar13;
-      *puVar1 = uVar12;
-      uVar7 = (uint)fVar2 ^ uVar13 ^ uVar12 ^ uVar7;
+      uVar11 = ~s_cgdistancecache_aab_X ^ (uint)pvVar6->v[0] ^ uVar12;
+      *puVar1 = uVar11;
+      uVar7 = (uint)fVar2 ^ uVar12 ^ uVar11 ^ uVar7;
       puVar1[1] = uVar7;
-      puVar1[2] = (uint)fVar3 ^ uVar13 ^ uVar7 ^ uVar4;
-      puVar1 = &s_cgDistanceCacheMP.localClientData[lVar10].secureOriginCount;
+      puVar1[2] = (uint)fVar3 ^ uVar12 ^ uVar7 ^ uVar4;
+      puVar1 = &s_cgDistanceCacheMP.localClientData[lVar9].secureOriginCount;
       *puVar1 = *puVar1 + 1;
-      puVar11 = local_res10;
+      puVar10 = local_res10;
       for (lVar8 = 8; lVar8 != 0; lVar8 = lVar8 + -1) {
-        *puVar11 = 0;
-        puVar11 = puVar11 + 1;
+        *puVar10 = 0;
+        puVar10 = puVar10 + 1;
       }
     }
-    SVar9 = SVar9 + CLIENT_BODY;
-    if (SCRIPT1 < SVar9) {
+    type = type + CLIENT_BODY;
+    if (SCRIPT1 < type) {
       return;
     }
   } while( true );
@@ -2299,17 +2288,17 @@ void __cdecl CG_DistanceCacheMP_SetClientStreamManualViews(LocalClientNum_t para
 
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-float __cdecl CG_DistanceCacheMP_GetRingRadiusSq(CgDistanceCacheMpRing param_1)
+float __cdecl CG_DistanceCacheMP_GetRingRadiusSq(CgDistanceCacheMpRing ring)
 
 {
-  if (CG_DISTANCE_CACHE_RING_4 < param_1) {
+  if (CG_DISTANCE_CACHE_RING_4 < ring) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_distance_cache_mp.cpp",
                        0x11e,ASSERT_TYPE_ASSERT,
                        "(unsigned)( ring ) < (unsigned)( CG_DISTANCE_CACHE_RING_COUNT )",
                        "ring doesn\'t index CG_DISTANCE_CACHE_RING_COUNT\n\t%i not in [0, %i)");
   }
-  return s_cgDistanceCacheMP.ringRadiiSq[param_1];
+  return s_cgDistanceCacheMP.ringRadiiSq[ring];
 }
 
 
@@ -2318,16 +2307,16 @@ float __cdecl CG_DistanceCacheMP_GetRingRadiusSq(CgDistanceCacheMpRing param_1)
 Page * __thiscall
 OneLevelSkipList<CgDistanceCacheMpKey,5,48,CgDistanceCacheMpCompareKey>::GetPage
           (OneLevelSkipList<CgDistanceCacheMpKey,5,48,CgDistanceCacheMpCompareKey> *this,
-          ushort param_1)
+          ushort pageIndex)
 
 {
-  if (10 < param_1) {
+  if (10 < pageIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h",
                        0x125,ASSERT_TYPE_ASSERT,"(unsigned)( pageIndex ) < (unsigned)( PAGE_COUNT )"
                        ,"pageIndex doesn\'t index PAGE_COUNT\n\t%i not in [0, %i)");
   }
-  return this->m_pages + param_1;
+  return this->m_pages + pageIndex;
 }
 
 
@@ -2344,16 +2333,16 @@ OneLevelSkipList<CgDistanceCacheMpKey,5,48,CgDistanceCacheMpCompareKey>::GetPage
 
 float __cdecl
 CG_DistanceCacheMP_AddEntityInternal<OneLevelSkipList<CgDistanceCacheMpKey,5,8,CgDistanceCacheMpCompareKey>_>
-          (LocalClientNum_t param_1,uint param_2,float param_3,
-          OneLevelSkipList<CgDistanceCacheMpKey,5,8,CgDistanceCacheMpCompareKey> *param_4)
+          (LocalClientNum_t localClientNum,uint entNum,float distanceSqMultiplier,
+          OneLevelSkipList<CgDistanceCacheMpKey,5,8,CgDistanceCacheMpCompareKey> *distanceCache)
 
 {
   undefined1 auVar1 [16];
-  centity_t *pcVar2;
-  longlong lVar3;
-  uint uVar4;
-  vec3_t *pvVar5;
-  undefined1 auVar6 [64];
+  centity_t *pose;
+  longlong lVar2;
+  uint viewIndex;
+  vec3_t *pvVar3;
+  undefined1 auVar4 [64];
   undefined1 auStackY_d8 [32];
   vec3_t local_98;
   undefined8 local_88;
@@ -2362,16 +2351,16 @@ CG_DistanceCacheMP_AddEntityInternal<OneLevelSkipList<CgDistanceCacheMpKey,5,8,C
   
   local_88 = 0xfffffffffffffffe;
   local_70 = __security_cookie ^ (ulonglong)auStackY_d8;
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_distance_cache_mp.cpp",
                        300,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (param_2 < 0x800) {
-    auVar6 = ZEXT464(0x7f7fffff);
-    if (LOCAL_CLIENT_1 < param_1) {
+  if (entNum < 0x800) {
+    auVar4 = ZEXT464(0x7f7fffff);
+    if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_distance_cache_mp.cpp",
                          0x49,ASSERT_TYPE_ASSERT,
@@ -2380,37 +2369,38 @@ CG_DistanceCacheMP_AddEntityInternal<OneLevelSkipList<CgDistanceCacheMpKey,5,8,C
                          "localClientNum doesn\'t index ARRAY_COUNT( s_cgDistanceCacheMP.localClientData )\n\t%i not in [0, %i)"
                         );
     }
-    uVar4 = 0;
-    if (s_cgDistanceCacheMP.localClientData[(int)param_1].secureOriginCount != 0) {
+    viewIndex = 0;
+    if (s_cgDistanceCacheMP.localClientData[(int)localClientNum].secureOriginCount != 0) {
       do {
         CgDistanceCacheClientData::GetOrigin
-                  (s_cgDistanceCacheMP.localClientData + (int)param_1,uVar4,&local_98);
-        pcVar2 = CG_GetEntity(param_1,param_2);
-        if (pcVar2 == (centity_t *)0x0) {
+                  (s_cgDistanceCacheMP.localClientData + (int)localClientNum,viewIndex,&local_98);
+        pose = CG_GetEntity(localClientNum,entNum);
+        if (pose == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_distance_cache_mp.cpp"
                              ,0x6c,ASSERT_TYPE_ASSERT,"( ( cent != nullptr ) )","( cent ) = %p");
         }
-        CG_GetPoseOrigin(&pcVar2->pose,&local_80);
+        CG_GetPoseOrigin(&pose->pose,&local_80);
         auVar1 = vminss_avx(ZEXT416((uint)(((local_98.v[1] - local_80.v[1]) *
                                             (local_98.v[1] - local_80.v[1]) +
                                            (local_98.v[0] - local_80.v[0]) *
-                                           (local_98.v[0] - local_80.v[0])) * param_3)),
-                            auVar6._0_16_);
-        auVar6 = ZEXT1664(auVar1);
-        uVar4 = uVar4 + 1;
-      } while (uVar4 < s_cgDistanceCacheMP.localClientData[(int)param_1].secureOriginCount);
+                                           (local_98.v[0] - local_80.v[0])) * distanceSqMultiplier))
+                            ,auVar4._0_16_);
+        auVar4 = ZEXT1664(auVar1);
+        viewIndex = viewIndex + 1;
+      } while (viewIndex <
+               s_cgDistanceCacheMP.localClientData[(int)localClientNum].secureOriginCount);
     }
-    local_80.v[1] = (float)auVar6._0_4_;
-    local_80.v[0] = (float)param_2;
+    local_80.v[1] = (float)auVar4._0_4_;
+    local_80.v[0] = (float)entNum;
     OneLevelSkipList<CgDistanceCacheMpKey,5,8,CgDistanceCacheMpCompareKey>::AddKey
-              (param_4,(CgDistanceCacheMpKey *)&local_80._s_1);
-    pvVar5 = &local_98;
-    for (lVar3 = 0xc; lVar3 != 0; lVar3 = lVar3 + -1) {
-      *(undefined1 *)pvVar5 = 0;
-      pvVar5 = (vec3_t *)((longlong)&(pvVar5->_s_1).x + 1);
+              (distanceCache,(CgDistanceCacheMpKey *)&local_80._s_1);
+    pvVar3 = &local_98;
+    for (lVar2 = 0xc; lVar2 != 0; lVar2 = lVar2 + -1) {
+      *(undefined1 *)pvVar3 = 0;
+      pvVar3 = (vec3_t *)((longlong)&(pvVar3->_s_1).x + 1);
     }
-    return auVar6._0_4_;
+    return auVar4._0_4_;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_distance_cache_mp.cpp",
@@ -2432,16 +2422,16 @@ CG_DistanceCacheMP_AddEntityInternal<OneLevelSkipList<CgDistanceCacheMpKey,5,8,C
 
 float __cdecl
 CG_DistanceCacheMP_AddEntityInternal<OneLevelSkipList<CgDistanceCacheMpKey,5,48,CgDistanceCacheMpCompareKey>_>
-          (LocalClientNum_t param_1,uint param_2,float param_3,
-          OneLevelSkipList<CgDistanceCacheMpKey,5,48,CgDistanceCacheMpCompareKey> *param_4)
+          (LocalClientNum_t localClientNum,uint entNum,float distanceSqMultiplier,
+          OneLevelSkipList<CgDistanceCacheMpKey,5,48,CgDistanceCacheMpCompareKey> *distanceCache)
 
 {
   undefined1 auVar1 [16];
-  centity_t *pcVar2;
-  longlong lVar3;
-  uint uVar4;
-  vec3_t *pvVar5;
-  undefined1 auVar6 [64];
+  centity_t *pose;
+  longlong lVar2;
+  uint viewIndex;
+  vec3_t *pvVar3;
+  undefined1 auVar4 [64];
   undefined1 auStackY_d8 [32];
   vec3_t local_98;
   undefined8 local_88;
@@ -2450,16 +2440,16 @@ CG_DistanceCacheMP_AddEntityInternal<OneLevelSkipList<CgDistanceCacheMpKey,5,48,
   
   local_88 = 0xfffffffffffffffe;
   local_70 = __security_cookie ^ (ulonglong)auStackY_d8;
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_distance_cache_mp.cpp",
                        300,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (param_2 < 0x800) {
-    auVar6 = ZEXT464(0x7f7fffff);
-    if (LOCAL_CLIENT_1 < param_1) {
+  if (entNum < 0x800) {
+    auVar4 = ZEXT464(0x7f7fffff);
+    if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_distance_cache_mp.cpp",
                          0x49,ASSERT_TYPE_ASSERT,
@@ -2468,37 +2458,38 @@ CG_DistanceCacheMP_AddEntityInternal<OneLevelSkipList<CgDistanceCacheMpKey,5,48,
                          "localClientNum doesn\'t index ARRAY_COUNT( s_cgDistanceCacheMP.localClientData )\n\t%i not in [0, %i)"
                         );
     }
-    uVar4 = 0;
-    if (s_cgDistanceCacheMP.localClientData[(int)param_1].secureOriginCount != 0) {
+    viewIndex = 0;
+    if (s_cgDistanceCacheMP.localClientData[(int)localClientNum].secureOriginCount != 0) {
       do {
         CgDistanceCacheClientData::GetOrigin
-                  (s_cgDistanceCacheMP.localClientData + (int)param_1,uVar4,&local_98);
-        pcVar2 = CG_GetEntity(param_1,param_2);
-        if (pcVar2 == (centity_t *)0x0) {
+                  (s_cgDistanceCacheMP.localClientData + (int)localClientNum,viewIndex,&local_98);
+        pose = CG_GetEntity(localClientNum,entNum);
+        if (pose == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_distance_cache_mp.cpp"
                              ,0x6c,ASSERT_TYPE_ASSERT,"( ( cent != nullptr ) )","( cent ) = %p");
         }
-        CG_GetPoseOrigin(&pcVar2->pose,&local_80);
+        CG_GetPoseOrigin(&pose->pose,&local_80);
         auVar1 = vminss_avx(ZEXT416((uint)(((local_98.v[1] - local_80.v[1]) *
                                             (local_98.v[1] - local_80.v[1]) +
                                            (local_98.v[0] - local_80.v[0]) *
-                                           (local_98.v[0] - local_80.v[0])) * param_3)),
-                            auVar6._0_16_);
-        auVar6 = ZEXT1664(auVar1);
-        uVar4 = uVar4 + 1;
-      } while (uVar4 < s_cgDistanceCacheMP.localClientData[(int)param_1].secureOriginCount);
+                                           (local_98.v[0] - local_80.v[0])) * distanceSqMultiplier))
+                            ,auVar4._0_16_);
+        auVar4 = ZEXT1664(auVar1);
+        viewIndex = viewIndex + 1;
+      } while (viewIndex <
+               s_cgDistanceCacheMP.localClientData[(int)localClientNum].secureOriginCount);
     }
-    local_80.v[1] = (float)auVar6._0_4_;
-    local_80.v[0] = (float)param_2;
+    local_80.v[1] = (float)auVar4._0_4_;
+    local_80.v[0] = (float)entNum;
     OneLevelSkipList<CgDistanceCacheMpKey,5,48,CgDistanceCacheMpCompareKey>::AddKey
-              (param_4,(CgDistanceCacheMpKey *)&local_80._s_1);
-    pvVar5 = &local_98;
-    for (lVar3 = 0xc; lVar3 != 0; lVar3 = lVar3 + -1) {
-      *(undefined1 *)pvVar5 = 0;
-      pvVar5 = (vec3_t *)((longlong)&(pvVar5->_s_1).x + 1);
+              (distanceCache,(CgDistanceCacheMpKey *)&local_80._s_1);
+    pvVar3 = &local_98;
+    for (lVar2 = 0xc; lVar2 != 0; lVar2 = lVar2 + -1) {
+      *(undefined1 *)pvVar3 = 0;
+      pvVar3 = (vec3_t *)((longlong)&(pvVar3->_s_1).x + 1);
     }
-    return auVar6._0_4_;
+    return auVar4._0_4_;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_distance_cache_mp.cpp",
@@ -2520,16 +2511,16 @@ CG_DistanceCacheMP_AddEntityInternal<OneLevelSkipList<CgDistanceCacheMpKey,5,48,
 
 float __cdecl
 CG_DistanceCacheMP_AddEntityInternal<OneLevelSkipList<CgDistanceCacheMpKey,5,1800,CgDistanceCacheMpCompareKey>_>
-          (LocalClientNum_t param_1,uint param_2,float param_3,
-          OneLevelSkipList<CgDistanceCacheMpKey,5,1800,CgDistanceCacheMpCompareKey> *param_4)
+          (LocalClientNum_t localClientNum,uint entNum,float distanceSqMultiplier,
+          OneLevelSkipList<CgDistanceCacheMpKey,5,1800,CgDistanceCacheMpCompareKey> *distanceCache)
 
 {
   undefined1 auVar1 [16];
-  centity_t *pcVar2;
-  longlong lVar3;
-  uint uVar4;
-  vec3_t *pvVar5;
-  undefined1 auVar6 [64];
+  centity_t *pose;
+  longlong lVar2;
+  uint viewIndex;
+  vec3_t *pvVar3;
+  undefined1 auVar4 [64];
   undefined1 auStackY_d8 [32];
   vec3_t local_98;
   undefined8 local_88;
@@ -2538,16 +2529,16 @@ CG_DistanceCacheMP_AddEntityInternal<OneLevelSkipList<CgDistanceCacheMpKey,5,180
   
   local_88 = 0xfffffffffffffffe;
   local_70 = __security_cookie ^ (ulonglong)auStackY_d8;
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_distance_cache_mp.cpp",
                        300,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (param_2 < 0x800) {
-    auVar6 = ZEXT464(0x7f7fffff);
-    if (LOCAL_CLIENT_1 < param_1) {
+  if (entNum < 0x800) {
+    auVar4 = ZEXT464(0x7f7fffff);
+    if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_distance_cache_mp.cpp",
                          0x49,ASSERT_TYPE_ASSERT,
@@ -2556,37 +2547,38 @@ CG_DistanceCacheMP_AddEntityInternal<OneLevelSkipList<CgDistanceCacheMpKey,5,180
                          "localClientNum doesn\'t index ARRAY_COUNT( s_cgDistanceCacheMP.localClientData )\n\t%i not in [0, %i)"
                         );
     }
-    uVar4 = 0;
-    if (s_cgDistanceCacheMP.localClientData[(int)param_1].secureOriginCount != 0) {
+    viewIndex = 0;
+    if (s_cgDistanceCacheMP.localClientData[(int)localClientNum].secureOriginCount != 0) {
       do {
         CgDistanceCacheClientData::GetOrigin
-                  (s_cgDistanceCacheMP.localClientData + (int)param_1,uVar4,&local_98);
-        pcVar2 = CG_GetEntity(param_1,param_2);
-        if (pcVar2 == (centity_t *)0x0) {
+                  (s_cgDistanceCacheMP.localClientData + (int)localClientNum,viewIndex,&local_98);
+        pose = CG_GetEntity(localClientNum,entNum);
+        if (pose == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_distance_cache_mp.cpp"
                              ,0x6c,ASSERT_TYPE_ASSERT,"( ( cent != nullptr ) )","( cent ) = %p");
         }
-        CG_GetPoseOrigin(&pcVar2->pose,&local_80);
+        CG_GetPoseOrigin(&pose->pose,&local_80);
         auVar1 = vminss_avx(ZEXT416((uint)(((local_98.v[1] - local_80.v[1]) *
                                             (local_98.v[1] - local_80.v[1]) +
                                            (local_98.v[0] - local_80.v[0]) *
-                                           (local_98.v[0] - local_80.v[0])) * param_3)),
-                            auVar6._0_16_);
-        auVar6 = ZEXT1664(auVar1);
-        uVar4 = uVar4 + 1;
-      } while (uVar4 < s_cgDistanceCacheMP.localClientData[(int)param_1].secureOriginCount);
+                                           (local_98.v[0] - local_80.v[0])) * distanceSqMultiplier))
+                            ,auVar4._0_16_);
+        auVar4 = ZEXT1664(auVar1);
+        viewIndex = viewIndex + 1;
+      } while (viewIndex <
+               s_cgDistanceCacheMP.localClientData[(int)localClientNum].secureOriginCount);
     }
-    local_80.v[1] = (float)auVar6._0_4_;
-    local_80.v[0] = (float)param_2;
+    local_80.v[1] = (float)auVar4._0_4_;
+    local_80.v[0] = (float)entNum;
     OneLevelSkipList<CgDistanceCacheMpKey,5,1800,CgDistanceCacheMpCompareKey>::AddKey
-              (param_4,(CgDistanceCacheMpKey *)&local_80._s_1);
-    pvVar5 = &local_98;
-    for (lVar3 = 0xc; lVar3 != 0; lVar3 = lVar3 + -1) {
-      *(undefined1 *)pvVar5 = 0;
-      pvVar5 = (vec3_t *)((longlong)&(pvVar5->_s_1).x + 1);
+              (distanceCache,(CgDistanceCacheMpKey *)&local_80._s_1);
+    pvVar3 = &local_98;
+    for (lVar2 = 0xc; lVar2 != 0; lVar2 = lVar2 + -1) {
+      *(undefined1 *)pvVar3 = 0;
+      pvVar3 = (vec3_t *)((longlong)&(pvVar3->_s_1).x + 1);
     }
-    return auVar6._0_4_;
+    return auVar4._0_4_;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_distance_cache_mp.cpp",
@@ -2608,16 +2600,16 @@ CG_DistanceCacheMP_AddEntityInternal<OneLevelSkipList<CgDistanceCacheMpKey,5,180
 
 float __cdecl
 CG_DistanceCacheMP_AddEntityInternal<OneLevelSkipList<CgDistanceCacheMpKey,5,200,CgDistanceCacheMpCompareKey>_>
-          (LocalClientNum_t param_1,uint param_2,float param_3,
-          OneLevelSkipList<CgDistanceCacheMpKey,5,200,CgDistanceCacheMpCompareKey> *param_4)
+          (LocalClientNum_t localClientNum,uint entNum,float distanceSqMultiplier,
+          OneLevelSkipList<CgDistanceCacheMpKey,5,200,CgDistanceCacheMpCompareKey> *distanceCache)
 
 {
   undefined1 auVar1 [16];
-  centity_t *pcVar2;
-  longlong lVar3;
-  uint uVar4;
-  vec3_t *pvVar5;
-  undefined1 auVar6 [64];
+  centity_t *pose;
+  longlong lVar2;
+  uint viewIndex;
+  vec3_t *pvVar3;
+  undefined1 auVar4 [64];
   undefined1 auStackY_d8 [32];
   vec3_t local_98;
   undefined8 local_88;
@@ -2626,16 +2618,16 @@ CG_DistanceCacheMP_AddEntityInternal<OneLevelSkipList<CgDistanceCacheMpKey,5,200
   
   local_88 = 0xfffffffffffffffe;
   local_70 = __security_cookie ^ (ulonglong)auStackY_d8;
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_distance_cache_mp.cpp",
                        300,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (param_2 < 0x800) {
-    auVar6 = ZEXT464(0x7f7fffff);
-    if (LOCAL_CLIENT_1 < param_1) {
+  if (entNum < 0x800) {
+    auVar4 = ZEXT464(0x7f7fffff);
+    if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_distance_cache_mp.cpp",
                          0x49,ASSERT_TYPE_ASSERT,
@@ -2644,37 +2636,38 @@ CG_DistanceCacheMP_AddEntityInternal<OneLevelSkipList<CgDistanceCacheMpKey,5,200
                          "localClientNum doesn\'t index ARRAY_COUNT( s_cgDistanceCacheMP.localClientData )\n\t%i not in [0, %i)"
                         );
     }
-    uVar4 = 0;
-    if (s_cgDistanceCacheMP.localClientData[(int)param_1].secureOriginCount != 0) {
+    viewIndex = 0;
+    if (s_cgDistanceCacheMP.localClientData[(int)localClientNum].secureOriginCount != 0) {
       do {
         CgDistanceCacheClientData::GetOrigin
-                  (s_cgDistanceCacheMP.localClientData + (int)param_1,uVar4,&local_98);
-        pcVar2 = CG_GetEntity(param_1,param_2);
-        if (pcVar2 == (centity_t *)0x0) {
+                  (s_cgDistanceCacheMP.localClientData + (int)localClientNum,viewIndex,&local_98);
+        pose = CG_GetEntity(localClientNum,entNum);
+        if (pose == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_distance_cache_mp.cpp"
                              ,0x6c,ASSERT_TYPE_ASSERT,"( ( cent != nullptr ) )","( cent ) = %p");
         }
-        CG_GetPoseOrigin(&pcVar2->pose,&local_80);
+        CG_GetPoseOrigin(&pose->pose,&local_80);
         auVar1 = vminss_avx(ZEXT416((uint)(((local_98.v[1] - local_80.v[1]) *
                                             (local_98.v[1] - local_80.v[1]) +
                                            (local_98.v[0] - local_80.v[0]) *
-                                           (local_98.v[0] - local_80.v[0])) * param_3)),
-                            auVar6._0_16_);
-        auVar6 = ZEXT1664(auVar1);
-        uVar4 = uVar4 + 1;
-      } while (uVar4 < s_cgDistanceCacheMP.localClientData[(int)param_1].secureOriginCount);
+                                           (local_98.v[0] - local_80.v[0])) * distanceSqMultiplier))
+                            ,auVar4._0_16_);
+        auVar4 = ZEXT1664(auVar1);
+        viewIndex = viewIndex + 1;
+      } while (viewIndex <
+               s_cgDistanceCacheMP.localClientData[(int)localClientNum].secureOriginCount);
     }
-    local_80.v[1] = (float)auVar6._0_4_;
-    local_80.v[0] = (float)param_2;
+    local_80.v[1] = (float)auVar4._0_4_;
+    local_80.v[0] = (float)entNum;
     OneLevelSkipList<CgDistanceCacheMpKey,5,200,CgDistanceCacheMpCompareKey>::AddKey
-              (param_4,(CgDistanceCacheMpKey *)&local_80._s_1);
-    pvVar5 = &local_98;
-    for (lVar3 = 0xc; lVar3 != 0; lVar3 = lVar3 + -1) {
-      *(undefined1 *)pvVar5 = 0;
-      pvVar5 = (vec3_t *)((longlong)&(pvVar5->_s_1).x + 1);
+              (distanceCache,(CgDistanceCacheMpKey *)&local_80._s_1);
+    pvVar3 = &local_98;
+    for (lVar2 = 0xc; lVar2 != 0; lVar2 = lVar2 + -1) {
+      *(undefined1 *)pvVar3 = 0;
+      pvVar3 = (vec3_t *)((longlong)&(pvVar3->_s_1).x + 1);
     }
-    return auVar6._0_4_;
+    return auVar4._0_4_;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_distance_cache_mp.cpp",
@@ -2687,17 +2680,16 @@ CG_DistanceCacheMP_AddEntityInternal<OneLevelSkipList<CgDistanceCacheMpKey,5,200
 
 Page * __thiscall
 OneLevelSkipList<CgDistanceCacheMpKey,5,8,CgDistanceCacheMpCompareKey>::LockPage
-          (OneLevelSkipList<CgDistanceCacheMpKey,5,8,CgDistanceCacheMpCompareKey> *this,
-          Page *param_1)
+          (OneLevelSkipList<CgDistanceCacheMpKey,5,8,CgDistanceCacheMpCompareKey> *this,Page *page)
 
 {
   uint uVar1;
   bool bVar2;
   
   do {
-    uVar1 = (param_1->field0_0x0).lock;
+    uVar1 = (page->field0_0x0).lock;
     if ((uVar1 & 0xff000000) == 0) {
-      if (((ulonglong)param_1 & 3) != 0) {
+      if (((ulonglong)page & 3) != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h",
                            0x79,ASSERT_TYPE_ASSERT,
@@ -2705,14 +2697,14 @@ OneLevelSkipList<CgDistanceCacheMpKey,5,8,CgDistanceCacheMpCompareKey>::LockPage
                           );
       }
       LOCK();
-      bVar2 = uVar1 == (param_1->field0_0x0).lock;
+      bVar2 = uVar1 == (page->field0_0x0).lock;
       if (bVar2) {
-        (param_1->field0_0x0).lock = uVar1 | 0xff000000;
+        (page->field0_0x0).lock = uVar1 | 0xff000000;
       }
       UNLOCK();
       if (bVar2) {
-        if (((param_1->field0_0x0).lock & 0xff000000U) != 0) {
-          return param_1;
+        if (((page->field0_0x0).lock & 0xff000000U) != 0) {
+          return page;
         }
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h"
@@ -2728,17 +2720,16 @@ OneLevelSkipList<CgDistanceCacheMpKey,5,8,CgDistanceCacheMpCompareKey>::LockPage
 
 Page * __thiscall
 OneLevelSkipList<CgDistanceCacheMpKey,5,48,CgDistanceCacheMpCompareKey>::LockPage
-          (OneLevelSkipList<CgDistanceCacheMpKey,5,48,CgDistanceCacheMpCompareKey> *this,
-          Page *param_1)
+          (OneLevelSkipList<CgDistanceCacheMpKey,5,48,CgDistanceCacheMpCompareKey> *this,Page *page)
 
 {
   uint uVar1;
   bool bVar2;
   
   do {
-    uVar1 = (param_1->field0_0x0).lock;
+    uVar1 = (page->field0_0x0).lock;
     if ((uVar1 & 0xff000000) == 0) {
-      if (((ulonglong)param_1 & 3) != 0) {
+      if (((ulonglong)page & 3) != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h",
                            0x79,ASSERT_TYPE_ASSERT,
@@ -2746,14 +2737,14 @@ OneLevelSkipList<CgDistanceCacheMpKey,5,48,CgDistanceCacheMpCompareKey>::LockPag
                           );
       }
       LOCK();
-      bVar2 = uVar1 == (param_1->field0_0x0).lock;
+      bVar2 = uVar1 == (page->field0_0x0).lock;
       if (bVar2) {
-        (param_1->field0_0x0).lock = uVar1 | 0xff000000;
+        (page->field0_0x0).lock = uVar1 | 0xff000000;
       }
       UNLOCK();
       if (bVar2) {
-        if (((param_1->field0_0x0).lock & 0xff000000U) != 0) {
-          return param_1;
+        if (((page->field0_0x0).lock & 0xff000000U) != 0) {
+          return page;
         }
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h"
@@ -2770,16 +2761,16 @@ OneLevelSkipList<CgDistanceCacheMpKey,5,48,CgDistanceCacheMpCompareKey>::LockPag
 Page * __thiscall
 OneLevelSkipList<CgDistanceCacheMpKey,5,1800,CgDistanceCacheMpCompareKey>::LockPage
           (OneLevelSkipList<CgDistanceCacheMpKey,5,1800,CgDistanceCacheMpCompareKey> *this,
-          Page *param_1)
+          Page *page)
 
 {
   uint uVar1;
   bool bVar2;
   
   do {
-    uVar1 = (param_1->field0_0x0).lock;
+    uVar1 = (page->field0_0x0).lock;
     if ((uVar1 & 0xff000000) == 0) {
-      if (((ulonglong)param_1 & 3) != 0) {
+      if (((ulonglong)page & 3) != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h",
                            0x79,ASSERT_TYPE_ASSERT,
@@ -2787,14 +2778,14 @@ OneLevelSkipList<CgDistanceCacheMpKey,5,1800,CgDistanceCacheMpCompareKey>::LockP
                           );
       }
       LOCK();
-      bVar2 = uVar1 == (param_1->field0_0x0).lock;
+      bVar2 = uVar1 == (page->field0_0x0).lock;
       if (bVar2) {
-        (param_1->field0_0x0).lock = uVar1 | 0xff000000;
+        (page->field0_0x0).lock = uVar1 | 0xff000000;
       }
       UNLOCK();
       if (bVar2) {
-        if (((param_1->field0_0x0).lock & 0xff000000U) != 0) {
-          return param_1;
+        if (((page->field0_0x0).lock & 0xff000000U) != 0) {
+          return page;
         }
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h"
@@ -2810,17 +2801,17 @@ OneLevelSkipList<CgDistanceCacheMpKey,5,1800,CgDistanceCacheMpCompareKey>::LockP
 
 Page * __thiscall
 OneLevelSkipList<CgDistanceCacheMpKey,5,200,CgDistanceCacheMpCompareKey>::LockPage
-          (OneLevelSkipList<CgDistanceCacheMpKey,5,200,CgDistanceCacheMpCompareKey> *this,
-          Page *param_1)
+          (OneLevelSkipList<CgDistanceCacheMpKey,5,200,CgDistanceCacheMpCompareKey> *this,Page *page
+          )
 
 {
   uint uVar1;
   bool bVar2;
   
   do {
-    uVar1 = (param_1->field0_0x0).lock;
+    uVar1 = (page->field0_0x0).lock;
     if ((uVar1 & 0xff000000) == 0) {
-      if (((ulonglong)param_1 & 3) != 0) {
+      if (((ulonglong)page & 3) != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h",
                            0x79,ASSERT_TYPE_ASSERT,
@@ -2828,14 +2819,14 @@ OneLevelSkipList<CgDistanceCacheMpKey,5,200,CgDistanceCacheMpCompareKey>::LockPa
                           );
       }
       LOCK();
-      bVar2 = uVar1 == (param_1->field0_0x0).lock;
+      bVar2 = uVar1 == (page->field0_0x0).lock;
       if (bVar2) {
-        (param_1->field0_0x0).lock = uVar1 | 0xff000000;
+        (page->field0_0x0).lock = uVar1 | 0xff000000;
       }
       UNLOCK();
       if (bVar2) {
-        if (((param_1->field0_0x0).lock & 0xff000000U) != 0) {
-          return param_1;
+        if (((page->field0_0x0).lock & 0xff000000U) != 0) {
+          return page;
         }
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h"
@@ -2851,24 +2842,23 @@ OneLevelSkipList<CgDistanceCacheMpKey,5,200,CgDistanceCacheMpCompareKey>::LockPa
 
 void __thiscall
 OneLevelSkipList<CgDistanceCacheMpKey,5,8,CgDistanceCacheMpCompareKey>::UnlockPage
-          (OneLevelSkipList<CgDistanceCacheMpKey,5,8,CgDistanceCacheMpCompareKey> *this,
-          Page *param_1)
+          (OneLevelSkipList<CgDistanceCacheMpKey,5,8,CgDistanceCacheMpCompareKey> *this,Page *page)
 
 {
   uint uVar1;
   bool bVar2;
   
-  uVar1 = (param_1->field0_0x0).lock;
+  uVar1 = (page->field0_0x0).lock;
   if ((uVar1 & 0xff000000) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h",
                        0x142,ASSERT_TYPE_ASSERT,"(value & PAGE_LOCK_MASK)","%s");
   }
-  if (((ulonglong)param_1 & 3) == 0) {
+  if (((ulonglong)page & 3) == 0) {
     LOCK();
-    bVar2 = uVar1 == (param_1->field0_0x0).lock;
+    bVar2 = uVar1 == (page->field0_0x0).lock;
     if (bVar2) {
-      (param_1->field0_0x0).lock = uVar1 & 0xffffff;
+      (page->field0_0x0).lock = uVar1 & 0xffffff;
     }
     UNLOCK();
     if (bVar2) {
@@ -2890,24 +2880,23 @@ OneLevelSkipList<CgDistanceCacheMpKey,5,8,CgDistanceCacheMpCompareKey>::UnlockPa
 
 void __thiscall
 OneLevelSkipList<CgDistanceCacheMpKey,5,48,CgDistanceCacheMpCompareKey>::UnlockPage
-          (OneLevelSkipList<CgDistanceCacheMpKey,5,48,CgDistanceCacheMpCompareKey> *this,
-          Page *param_1)
+          (OneLevelSkipList<CgDistanceCacheMpKey,5,48,CgDistanceCacheMpCompareKey> *this,Page *page)
 
 {
   uint uVar1;
   bool bVar2;
   
-  uVar1 = (param_1->field0_0x0).lock;
+  uVar1 = (page->field0_0x0).lock;
   if ((uVar1 & 0xff000000) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h",
                        0x142,ASSERT_TYPE_ASSERT,"(value & PAGE_LOCK_MASK)","%s");
   }
-  if (((ulonglong)param_1 & 3) == 0) {
+  if (((ulonglong)page & 3) == 0) {
     LOCK();
-    bVar2 = uVar1 == (param_1->field0_0x0).lock;
+    bVar2 = uVar1 == (page->field0_0x0).lock;
     if (bVar2) {
-      (param_1->field0_0x0).lock = uVar1 & 0xffffff;
+      (page->field0_0x0).lock = uVar1 & 0xffffff;
     }
     UNLOCK();
     if (bVar2) {
@@ -2930,23 +2919,23 @@ OneLevelSkipList<CgDistanceCacheMpKey,5,48,CgDistanceCacheMpCompareKey>::UnlockP
 void __thiscall
 OneLevelSkipList<CgDistanceCacheMpKey,5,1800,CgDistanceCacheMpCompareKey>::UnlockPage
           (OneLevelSkipList<CgDistanceCacheMpKey,5,1800,CgDistanceCacheMpCompareKey> *this,
-          Page *param_1)
+          Page *page)
 
 {
   uint uVar1;
   bool bVar2;
   
-  uVar1 = (param_1->field0_0x0).lock;
+  uVar1 = (page->field0_0x0).lock;
   if ((uVar1 & 0xff000000) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h",
                        0x142,ASSERT_TYPE_ASSERT,"(value & PAGE_LOCK_MASK)","%s");
   }
-  if (((ulonglong)param_1 & 3) == 0) {
+  if (((ulonglong)page & 3) == 0) {
     LOCK();
-    bVar2 = uVar1 == (param_1->field0_0x0).lock;
+    bVar2 = uVar1 == (page->field0_0x0).lock;
     if (bVar2) {
-      (param_1->field0_0x0).lock = uVar1 & 0xffffff;
+      (page->field0_0x0).lock = uVar1 & 0xffffff;
     }
     UNLOCK();
     if (bVar2) {
@@ -2968,24 +2957,24 @@ OneLevelSkipList<CgDistanceCacheMpKey,5,1800,CgDistanceCacheMpCompareKey>::Unloc
 
 void __thiscall
 OneLevelSkipList<CgDistanceCacheMpKey,5,200,CgDistanceCacheMpCompareKey>::UnlockPage
-          (OneLevelSkipList<CgDistanceCacheMpKey,5,200,CgDistanceCacheMpCompareKey> *this,
-          Page *param_1)
+          (OneLevelSkipList<CgDistanceCacheMpKey,5,200,CgDistanceCacheMpCompareKey> *this,Page *page
+          )
 
 {
   uint uVar1;
   bool bVar2;
   
-  uVar1 = (param_1->field0_0x0).lock;
+  uVar1 = (page->field0_0x0).lock;
   if ((uVar1 & 0xff000000) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h",
                        0x142,ASSERT_TYPE_ASSERT,"(value & PAGE_LOCK_MASK)","%s");
   }
-  if (((ulonglong)param_1 & 3) == 0) {
+  if (((ulonglong)page & 3) == 0) {
     LOCK();
-    bVar2 = uVar1 == (param_1->field0_0x0).lock;
+    bVar2 = uVar1 == (page->field0_0x0).lock;
     if (bVar2) {
-      (param_1->field0_0x0).lock = uVar1 & 0xffffff;
+      (page->field0_0x0).lock = uVar1 & 0xffffff;
     }
     UNLOCK();
     if (bVar2) {
@@ -3014,7 +3003,8 @@ OneLevelSkipList<CgDistanceCacheMpKey,5,200,CgDistanceCacheMpCompareKey>::Unlock
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-float __cdecl CG_DistanceCacheMP_AddAgent(LocalClientNum_t param_1,uint param_2,float param_3)
+float __cdecl
+CG_DistanceCacheMP_AddAgent(LocalClientNum_t localClientNum,uint entNum,float distanceSqMultiplier)
 
 {
   centity_t *pcVar1;
@@ -3024,14 +3014,14 @@ float __cdecl CG_DistanceCacheMP_AddAgent(LocalClientNum_t param_1,uint param_2,
   float fVar5;
   undefined1 local_30 [40];
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_distance_cache_mp.cpp",
                        0x147,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (0xf7 < param_2) {
+  if (0xf7 < entNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_distance_cache_mp.cpp",
                        0x148,ASSERT_TYPE_ASSERT,
@@ -3049,7 +3039,7 @@ float __cdecl CG_DistanceCacheMP_AddAgent(LocalClientNum_t param_1,uint param_2,
                        ASSERT_TYPE_ASSERT,"(ms_isGameDataValid)","%s");
   }
   if (ComCharacterLimits::ms_gameData.m_agentCount <=
-      param_2 - ComCharacterLimits::ms_gameData.m_clientCount) {
+      entNum - ComCharacterLimits::ms_gameData.m_clientCount) {
     if (!ComCharacterLimits::ms_isGameDataValid) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h",
@@ -3063,7 +3053,7 @@ float __cdecl CG_DistanceCacheMP_AddAgent(LocalClientNum_t param_1,uint param_2,
                        "agentIndex doesn\'t index ComCharacterLimits::GetAgentMaxCount()\n\t%i not in [0, %i)"
                       );
   }
-  pcVar1 = CG_GetEntity(param_1,param_2);
+  pcVar1 = CG_GetEntity(localClientNum,entNum);
   if ((pcVar1->flags & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_distance_cache_mp.cpp",
@@ -3074,7 +3064,7 @@ float __cdecl CG_DistanceCacheMP_AddAgent(LocalClientNum_t param_1,uint param_2,
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_distance_cache_mp.cpp",
                        0x150,ASSERT_TYPE_ASSERT,"(cent->nextState.eType == ET_AGENT)","%s");
   }
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_distance_cache_mp.cpp",
                        0x49,ASSERT_TYPE_ASSERT,
@@ -3083,16 +3073,16 @@ float __cdecl CG_DistanceCacheMP_AddAgent(LocalClientNum_t param_1,uint param_2,
                        "localClientNum doesn\'t index ARRAY_COUNT( s_cgDistanceCacheMP.localClientData )\n\t%i not in [0, %i)"
                       );
   }
-  ptVar2 = CG_DistanceCacheMP_GetTeamForEntity(param_1,param_2);
+  ptVar2 = CG_DistanceCacheMP_GetTeamForEntity(localClientNum,entNum);
   lVar3 = 0x148c584f8;
-  if (*(undefined4 *)ptVar2 != *(undefined4 *)(s_cgDistanceCacheMP.localClientData + (int)param_1))
-  {
+  if (*(undefined4 *)ptVar2 !=
+      *(undefined4 *)(s_cgDistanceCacheMP.localClientData + (int)localClientNum)) {
     lVar3 = 0x148c57f60;
   }
   fVar5 = CG_DistanceCacheMP_AddEntityInternal<OneLevelSkipList<CgDistanceCacheMpKey,5,48,CgDistanceCacheMpCompareKey>_>
-                    (param_1,param_2,param_3,
+                    (localClientNum,entNum,distanceSqMultiplier,
                      (OneLevelSkipList<CgDistanceCacheMpKey,5,48,CgDistanceCacheMpCompareKey> *)
-                     ((longlong)(int)param_1 * 0x2cc + lVar3));
+                     ((longlong)(int)localClientNum * 0x2cc + lVar3));
   puVar4 = local_30;
   for (lVar3 = 0xc; lVar3 != 0; lVar3 = lVar3 + -1) {
     *puVar4 = 0;
@@ -3106,30 +3096,30 @@ float __cdecl CG_DistanceCacheMP_AddAgent(LocalClientNum_t param_1,uint param_2,
 
 Page * __thiscall
 OneLevelSkipList<CgDistanceCacheMpKey,5,8,CgDistanceCacheMpCompareKey>::LockNextPage
-          (OneLevelSkipList<CgDistanceCacheMpKey,5,8,CgDistanceCacheMpCompareKey> *this,
-          Page *param_1,ushort *param_2)
+          (OneLevelSkipList<CgDistanceCacheMpKey,5,8,CgDistanceCacheMpCompareKey> *this,Page *page,
+          ushort *outNextPageIndex)
 
 {
-  ushort uVar1;
-  Page *pPVar2;
+  ushort pageIndex;
+  Page *pPVar1;
   
-  if (((param_1->field0_0x0).lock & 0xff000000U) == 0) {
+  if (((page->field0_0x0).lock & 0xff000000U) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h",
                        0x150,ASSERT_TYPE_ASSERT,"(page.lock & PAGE_LOCK_MASK)","%s");
   }
-  if ((param_1->field0_0x0).meta.nextPageIndex == 6) {
+  if ((page->field0_0x0).meta.nextPageIndex == 6) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h",
                        0x151,ASSERT_TYPE_ASSERT,"( page.meta.nextPageIndex ) != ( PAGE_COUNT )",
                        "%s != %s\n\t%i, %i");
   }
-  uVar1 = (param_1->field0_0x0).meta.nextPageIndex;
-  *param_2 = uVar1;
-  pPVar2 = GetPage(this,uVar1);
-  pPVar2 = LockPage(this,pPVar2);
-  UnlockPage(this,param_1);
-  return pPVar2;
+  pageIndex = (page->field0_0x0).meta.nextPageIndex;
+  *outNextPageIndex = pageIndex;
+  pPVar1 = GetPage(this,pageIndex);
+  pPVar1 = LockPage(this,pPVar1);
+  UnlockPage(this,page);
+  return pPVar1;
 }
 
 
@@ -3137,30 +3127,30 @@ OneLevelSkipList<CgDistanceCacheMpKey,5,8,CgDistanceCacheMpCompareKey>::LockNext
 
 Page * __thiscall
 OneLevelSkipList<CgDistanceCacheMpKey,5,48,CgDistanceCacheMpCompareKey>::LockNextPage
-          (OneLevelSkipList<CgDistanceCacheMpKey,5,48,CgDistanceCacheMpCompareKey> *this,
-          Page *param_1,ushort *param_2)
+          (OneLevelSkipList<CgDistanceCacheMpKey,5,48,CgDistanceCacheMpCompareKey> *this,Page *page,
+          ushort *outNextPageIndex)
 
 {
-  ushort uVar1;
-  Page *pPVar2;
+  ushort pageIndex;
+  Page *pPVar1;
   
-  if (((param_1->field0_0x0).lock & 0xff000000U) == 0) {
+  if (((page->field0_0x0).lock & 0xff000000U) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h",
                        0x150,ASSERT_TYPE_ASSERT,"(page.lock & PAGE_LOCK_MASK)","%s");
   }
-  if ((param_1->field0_0x0).meta.nextPageIndex == 0xb) {
+  if ((page->field0_0x0).meta.nextPageIndex == 0xb) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h",
                        0x151,ASSERT_TYPE_ASSERT,"( page.meta.nextPageIndex ) != ( PAGE_COUNT )",
                        "%s != %s\n\t%i, %i");
   }
-  uVar1 = (param_1->field0_0x0).meta.nextPageIndex;
-  *param_2 = uVar1;
-  pPVar2 = GetPage(this,uVar1);
-  pPVar2 = LockPage(this,pPVar2);
-  UnlockPage(this,param_1);
-  return pPVar2;
+  pageIndex = (page->field0_0x0).meta.nextPageIndex;
+  *outNextPageIndex = pageIndex;
+  pPVar1 = GetPage(this,pageIndex);
+  pPVar1 = LockPage(this,pPVar1);
+  UnlockPage(this,page);
+  return pPVar1;
 }
 
 
@@ -3169,25 +3159,25 @@ OneLevelSkipList<CgDistanceCacheMpKey,5,48,CgDistanceCacheMpCompareKey>::LockNex
 Page * __thiscall
 OneLevelSkipList<CgDistanceCacheMpKey,5,1800,CgDistanceCacheMpCompareKey>::LockNextPage
           (OneLevelSkipList<CgDistanceCacheMpKey,5,1800,CgDistanceCacheMpCompareKey> *this,
-          Page *param_1,ushort *param_2)
+          Page *page,ushort *outNextPageIndex)
 
 {
   ushort uVar1;
   Page *pPVar2;
   
-  if (((param_1->field0_0x0).lock & 0xff000000U) == 0) {
+  if (((page->field0_0x0).lock & 0xff000000U) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h",
                        0x150,ASSERT_TYPE_ASSERT,"(page.lock & PAGE_LOCK_MASK)","%s");
   }
-  if ((param_1->field0_0x0).meta.nextPageIndex == 0x106) {
+  if ((page->field0_0x0).meta.nextPageIndex == 0x106) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h",
                        0x151,ASSERT_TYPE_ASSERT,"( page.meta.nextPageIndex ) != ( PAGE_COUNT )",
                        "%s != %s\n\t%i, %i");
   }
-  uVar1 = (param_1->field0_0x0).meta.nextPageIndex;
-  *param_2 = uVar1;
+  uVar1 = (page->field0_0x0).meta.nextPageIndex;
+  *outNextPageIndex = uVar1;
   if (0x105 < uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h",
@@ -3195,7 +3185,7 @@ OneLevelSkipList<CgDistanceCacheMpKey,5,1800,CgDistanceCacheMpCompareKey>::LockN
                        ,"pageIndex doesn\'t index PAGE_COUNT\n\t%i not in [0, %i)");
   }
   pPVar2 = LockPage(this,this->m_pages + uVar1);
-  UnlockPage(this,param_1);
+  UnlockPage(this,page);
   return pPVar2;
 }
 
@@ -3204,30 +3194,30 @@ OneLevelSkipList<CgDistanceCacheMpKey,5,1800,CgDistanceCacheMpCompareKey>::LockN
 
 Page * __thiscall
 OneLevelSkipList<CgDistanceCacheMpKey,5,200,CgDistanceCacheMpCompareKey>::LockNextPage
-          (OneLevelSkipList<CgDistanceCacheMpKey,5,200,CgDistanceCacheMpCompareKey> *this,
-          Page *param_1,ushort *param_2)
+          (OneLevelSkipList<CgDistanceCacheMpKey,5,200,CgDistanceCacheMpCompareKey> *this,Page *page
+          ,ushort *outNextPageIndex)
 
 {
-  ushort uVar1;
-  Page *pPVar2;
+  ushort pageIndex;
+  Page *pPVar1;
   
-  if (((param_1->field0_0x0).lock & 0xff000000U) == 0) {
+  if (((page->field0_0x0).lock & 0xff000000U) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h",
                        0x150,ASSERT_TYPE_ASSERT,"(page.lock & PAGE_LOCK_MASK)","%s");
   }
-  if ((param_1->field0_0x0).meta.nextPageIndex == 0x21) {
+  if ((page->field0_0x0).meta.nextPageIndex == 0x21) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h",
                        0x151,ASSERT_TYPE_ASSERT,"( page.meta.nextPageIndex ) != ( PAGE_COUNT )",
                        "%s != %s\n\t%i, %i");
   }
-  uVar1 = (param_1->field0_0x0).meta.nextPageIndex;
-  *param_2 = uVar1;
-  pPVar2 = GetPage(this,uVar1);
-  pPVar2 = LockPage(this,pPVar2);
-  UnlockPage(this,param_1);
-  return pPVar2;
+  pageIndex = (page->field0_0x0).meta.nextPageIndex;
+  *outNextPageIndex = pageIndex;
+  pPVar1 = GetPage(this,pageIndex);
+  pPVar1 = LockPage(this,pPVar1);
+  UnlockPage(this,page);
+  return pPVar1;
 }
 
 
@@ -3236,8 +3226,8 @@ OneLevelSkipList<CgDistanceCacheMpKey,5,200,CgDistanceCacheMpCompareKey>::LockNe
 bool __thiscall
 OneLevelSkipList<CgDistanceCacheMpKey,5,8,CgDistanceCacheMpCompareKey>::
 InsertIntoLockedPageWithOverflow
-          (OneLevelSkipList<CgDistanceCacheMpKey,5,8,CgDistanceCacheMpCompareKey> *this,
-          Page *param_1,CgDistanceCacheMpKey *param_2)
+          (OneLevelSkipList<CgDistanceCacheMpKey,5,8,CgDistanceCacheMpCompareKey> *this,Page *page,
+          CgDistanceCacheMpKey *inOutKey)
 
 {
   uchar *puVar1;
@@ -3251,49 +3241,49 @@ InsertIntoLockedPageWithOverflow
   ulonglong uVar9;
   CgDistanceCacheMpKey *pCVar10;
   
-  if (((param_1->field0_0x0).lock & 0xff000000U) == 0) {
+  if (((page->field0_0x0).lock & 0xff000000U) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h",
                        0x160,ASSERT_TYPE_ASSERT,"(page.lock & PAGE_LOCK_MASK)","%s");
   }
-  pCVar10 = param_1->keys;
+  pCVar10 = page->keys;
   lVar4 = (longlong)
-          (((ulonglong)(param_1->field0_0x0).meta.keyCount * 8 - (longlong)pCVar10) + 4 +
-          (longlong)param_1) >> 3;
+          (((ulonglong)(page->field0_0x0).meta.keyCount * 8 - (longlong)pCVar10) + 4 +
+          (longlong)page) >> 3;
   if (0 < lVar4) {
     do {
       lVar7 = lVar4 >> 1;
-      if ((pCVar10[lVar7].distanceSq < param_2->distanceSq) ||
-         ((pCVar10[lVar7].distanceSq == param_2->distanceSq &&
-          (pCVar10[lVar7].index < param_2->index)))) {
+      if ((pCVar10[lVar7].distanceSq < inOutKey->distanceSq) ||
+         ((pCVar10[lVar7].distanceSq == inOutKey->distanceSq &&
+          (pCVar10[lVar7].index < inOutKey->index)))) {
         pCVar10 = pCVar10 + lVar7 + 1;
         lVar7 = lVar4 + (-1 - lVar7);
       }
       lVar4 = lVar7;
     } while (0 < lVar7);
   }
-  bVar3 = truncate_cast<unsigned_char,__int64>((longlong)pCVar10 + (-4 - (longlong)param_1) >> 3);
-  CVar6 = *param_2;
+  bVar3 = truncate_cast<unsigned_char,__int64>((longlong)pCVar10 + (-4 - (longlong)page) >> 3);
+  CVar6 = *inOutKey;
   uVar9 = (ulonglong)bVar3;
   uVar8 = (ushort)bVar3;
-  bVar2 = (param_1->field0_0x0).meta.keyCount;
+  bVar2 = (page->field0_0x0).meta.keyCount;
   CVar5 = CVar6;
   if (bVar3 < bVar2) {
     do {
       uVar8 = (short)uVar9 + 1;
-      CVar6 = param_1->keys[uVar9];
-      param_1->keys[uVar9] = CVar5;
-      bVar2 = (param_1->field0_0x0).meta.keyCount;
+      CVar6 = page->keys[uVar9];
+      page->keys[uVar9] = CVar5;
+      bVar2 = (page->field0_0x0).meta.keyCount;
       CVar5 = CVar6;
       uVar9 = (ulonglong)uVar8;
     } while (uVar8 < bVar2);
   }
   if (6 < uVar8) {
-    *param_2 = CVar6;
+    *inOutKey = CVar6;
     return true;
   }
-  param_1->keys[bVar2] = CVar6;
-  puVar1 = &(param_1->field0_0x0).meta.keyCount;
+  page->keys[bVar2] = CVar6;
+  puVar1 = &(page->field0_0x0).meta.keyCount;
   *puVar1 = *puVar1 + '\x01';
   return false;
 }
@@ -3304,8 +3294,8 @@ InsertIntoLockedPageWithOverflow
 bool __thiscall
 OneLevelSkipList<CgDistanceCacheMpKey,5,48,CgDistanceCacheMpCompareKey>::
 InsertIntoLockedPageWithOverflow
-          (OneLevelSkipList<CgDistanceCacheMpKey,5,48,CgDistanceCacheMpCompareKey> *this,
-          Page *param_1,CgDistanceCacheMpKey *param_2)
+          (OneLevelSkipList<CgDistanceCacheMpKey,5,48,CgDistanceCacheMpCompareKey> *this,Page *page,
+          CgDistanceCacheMpKey *inOutKey)
 
 {
   uchar *puVar1;
@@ -3319,49 +3309,49 @@ InsertIntoLockedPageWithOverflow
   ulonglong uVar9;
   CgDistanceCacheMpKey *pCVar10;
   
-  if (((param_1->field0_0x0).lock & 0xff000000U) == 0) {
+  if (((page->field0_0x0).lock & 0xff000000U) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h",
                        0x160,ASSERT_TYPE_ASSERT,"(page.lock & PAGE_LOCK_MASK)","%s");
   }
-  pCVar10 = param_1->keys;
+  pCVar10 = page->keys;
   lVar4 = (longlong)
-          (((ulonglong)(param_1->field0_0x0).meta.keyCount * 8 - (longlong)pCVar10) + 4 +
-          (longlong)param_1) >> 3;
+          (((ulonglong)(page->field0_0x0).meta.keyCount * 8 - (longlong)pCVar10) + 4 +
+          (longlong)page) >> 3;
   if (0 < lVar4) {
     do {
       lVar7 = lVar4 >> 1;
-      if ((pCVar10[lVar7].distanceSq < param_2->distanceSq) ||
-         ((pCVar10[lVar7].distanceSq == param_2->distanceSq &&
-          (pCVar10[lVar7].index < param_2->index)))) {
+      if ((pCVar10[lVar7].distanceSq < inOutKey->distanceSq) ||
+         ((pCVar10[lVar7].distanceSq == inOutKey->distanceSq &&
+          (pCVar10[lVar7].index < inOutKey->index)))) {
         pCVar10 = pCVar10 + lVar7 + 1;
         lVar7 = lVar4 + (-1 - lVar7);
       }
       lVar4 = lVar7;
     } while (0 < lVar7);
   }
-  bVar3 = truncate_cast<unsigned_char,__int64>((longlong)pCVar10 + (-4 - (longlong)param_1) >> 3);
-  CVar6 = *param_2;
+  bVar3 = truncate_cast<unsigned_char,__int64>((longlong)pCVar10 + (-4 - (longlong)page) >> 3);
+  CVar6 = *inOutKey;
   uVar9 = (ulonglong)bVar3;
   uVar8 = (ushort)bVar3;
-  bVar2 = (param_1->field0_0x0).meta.keyCount;
+  bVar2 = (page->field0_0x0).meta.keyCount;
   CVar5 = CVar6;
   if (bVar3 < bVar2) {
     do {
       uVar8 = (short)uVar9 + 1;
-      CVar6 = param_1->keys[uVar9];
-      param_1->keys[uVar9] = CVar5;
-      bVar2 = (param_1->field0_0x0).meta.keyCount;
+      CVar6 = page->keys[uVar9];
+      page->keys[uVar9] = CVar5;
+      bVar2 = (page->field0_0x0).meta.keyCount;
       CVar5 = CVar6;
       uVar9 = (ulonglong)uVar8;
     } while (uVar8 < bVar2);
   }
   if (6 < uVar8) {
-    *param_2 = CVar6;
+    *inOutKey = CVar6;
     return true;
   }
-  param_1->keys[bVar2] = CVar6;
-  puVar1 = &(param_1->field0_0x0).meta.keyCount;
+  page->keys[bVar2] = CVar6;
+  puVar1 = &(page->field0_0x0).meta.keyCount;
   *puVar1 = *puVar1 + '\x01';
   return false;
 }
@@ -3373,7 +3363,7 @@ bool __thiscall
 OneLevelSkipList<CgDistanceCacheMpKey,5,1800,CgDistanceCacheMpCompareKey>::
 InsertIntoLockedPageWithOverflow
           (OneLevelSkipList<CgDistanceCacheMpKey,5,1800,CgDistanceCacheMpCompareKey> *this,
-          Page *param_1,CgDistanceCacheMpKey *param_2)
+          Page *page,CgDistanceCacheMpKey *inOutKey)
 
 {
   uchar *puVar1;
@@ -3387,49 +3377,49 @@ InsertIntoLockedPageWithOverflow
   ulonglong uVar9;
   CgDistanceCacheMpKey *pCVar10;
   
-  if (((param_1->field0_0x0).lock & 0xff000000U) == 0) {
+  if (((page->field0_0x0).lock & 0xff000000U) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h",
                        0x160,ASSERT_TYPE_ASSERT,"(page.lock & PAGE_LOCK_MASK)","%s");
   }
-  pCVar10 = param_1->keys;
+  pCVar10 = page->keys;
   lVar4 = (longlong)
-          (((ulonglong)(param_1->field0_0x0).meta.keyCount * 8 - (longlong)pCVar10) + 4 +
-          (longlong)param_1) >> 3;
+          (((ulonglong)(page->field0_0x0).meta.keyCount * 8 - (longlong)pCVar10) + 4 +
+          (longlong)page) >> 3;
   if (0 < lVar4) {
     do {
       lVar7 = lVar4 >> 1;
-      if ((pCVar10[lVar7].distanceSq < param_2->distanceSq) ||
-         ((pCVar10[lVar7].distanceSq == param_2->distanceSq &&
-          (pCVar10[lVar7].index < param_2->index)))) {
+      if ((pCVar10[lVar7].distanceSq < inOutKey->distanceSq) ||
+         ((pCVar10[lVar7].distanceSq == inOutKey->distanceSq &&
+          (pCVar10[lVar7].index < inOutKey->index)))) {
         pCVar10 = pCVar10 + lVar7 + 1;
         lVar7 = lVar4 + (-1 - lVar7);
       }
       lVar4 = lVar7;
     } while (0 < lVar7);
   }
-  bVar3 = truncate_cast<unsigned_char,__int64>((longlong)pCVar10 + (-4 - (longlong)param_1) >> 3);
-  CVar6 = *param_2;
+  bVar3 = truncate_cast<unsigned_char,__int64>((longlong)pCVar10 + (-4 - (longlong)page) >> 3);
+  CVar6 = *inOutKey;
   uVar9 = (ulonglong)bVar3;
   uVar8 = (ushort)bVar3;
-  bVar2 = (param_1->field0_0x0).meta.keyCount;
+  bVar2 = (page->field0_0x0).meta.keyCount;
   CVar5 = CVar6;
   if (bVar3 < bVar2) {
     do {
       uVar8 = (short)uVar9 + 1;
-      CVar6 = param_1->keys[uVar9];
-      param_1->keys[uVar9] = CVar5;
-      bVar2 = (param_1->field0_0x0).meta.keyCount;
+      CVar6 = page->keys[uVar9];
+      page->keys[uVar9] = CVar5;
+      bVar2 = (page->field0_0x0).meta.keyCount;
       CVar5 = CVar6;
       uVar9 = (ulonglong)uVar8;
     } while (uVar8 < bVar2);
   }
   if (6 < uVar8) {
-    *param_2 = CVar6;
+    *inOutKey = CVar6;
     return true;
   }
-  param_1->keys[bVar2] = CVar6;
-  puVar1 = &(param_1->field0_0x0).meta.keyCount;
+  page->keys[bVar2] = CVar6;
+  puVar1 = &(page->field0_0x0).meta.keyCount;
   *puVar1 = *puVar1 + '\x01';
   return false;
 }
@@ -3440,8 +3430,8 @@ InsertIntoLockedPageWithOverflow
 bool __thiscall
 OneLevelSkipList<CgDistanceCacheMpKey,5,200,CgDistanceCacheMpCompareKey>::
 InsertIntoLockedPageWithOverflow
-          (OneLevelSkipList<CgDistanceCacheMpKey,5,200,CgDistanceCacheMpCompareKey> *this,
-          Page *param_1,CgDistanceCacheMpKey *param_2)
+          (OneLevelSkipList<CgDistanceCacheMpKey,5,200,CgDistanceCacheMpCompareKey> *this,Page *page
+          ,CgDistanceCacheMpKey *inOutKey)
 
 {
   uchar *puVar1;
@@ -3455,49 +3445,49 @@ InsertIntoLockedPageWithOverflow
   ulonglong uVar9;
   CgDistanceCacheMpKey *pCVar10;
   
-  if (((param_1->field0_0x0).lock & 0xff000000U) == 0) {
+  if (((page->field0_0x0).lock & 0xff000000U) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h",
                        0x160,ASSERT_TYPE_ASSERT,"(page.lock & PAGE_LOCK_MASK)","%s");
   }
-  pCVar10 = param_1->keys;
+  pCVar10 = page->keys;
   lVar4 = (longlong)
-          (((ulonglong)(param_1->field0_0x0).meta.keyCount * 8 - (longlong)pCVar10) + 4 +
-          (longlong)param_1) >> 3;
+          (((ulonglong)(page->field0_0x0).meta.keyCount * 8 - (longlong)pCVar10) + 4 +
+          (longlong)page) >> 3;
   if (0 < lVar4) {
     do {
       lVar7 = lVar4 >> 1;
-      if ((pCVar10[lVar7].distanceSq < param_2->distanceSq) ||
-         ((pCVar10[lVar7].distanceSq == param_2->distanceSq &&
-          (pCVar10[lVar7].index < param_2->index)))) {
+      if ((pCVar10[lVar7].distanceSq < inOutKey->distanceSq) ||
+         ((pCVar10[lVar7].distanceSq == inOutKey->distanceSq &&
+          (pCVar10[lVar7].index < inOutKey->index)))) {
         pCVar10 = pCVar10 + lVar7 + 1;
         lVar7 = lVar4 + (-1 - lVar7);
       }
       lVar4 = lVar7;
     } while (0 < lVar7);
   }
-  bVar3 = truncate_cast<unsigned_char,__int64>((longlong)pCVar10 + (-4 - (longlong)param_1) >> 3);
-  CVar6 = *param_2;
+  bVar3 = truncate_cast<unsigned_char,__int64>((longlong)pCVar10 + (-4 - (longlong)page) >> 3);
+  CVar6 = *inOutKey;
   uVar9 = (ulonglong)bVar3;
   uVar8 = (ushort)bVar3;
-  bVar2 = (param_1->field0_0x0).meta.keyCount;
+  bVar2 = (page->field0_0x0).meta.keyCount;
   CVar5 = CVar6;
   if (bVar3 < bVar2) {
     do {
       uVar8 = (short)uVar9 + 1;
-      CVar6 = param_1->keys[uVar9];
-      param_1->keys[uVar9] = CVar5;
-      bVar2 = (param_1->field0_0x0).meta.keyCount;
+      CVar6 = page->keys[uVar9];
+      page->keys[uVar9] = CVar5;
+      bVar2 = (page->field0_0x0).meta.keyCount;
       CVar5 = CVar6;
       uVar9 = (ulonglong)uVar8;
     } while (uVar8 < bVar2);
   }
   if (6 < uVar8) {
-    *param_2 = CVar6;
+    *inOutKey = CVar6;
     return true;
   }
-  param_1->keys[bVar2] = CVar6;
-  puVar1 = &(param_1->field0_0x0).meta.keyCount;
+  page->keys[bVar2] = CVar6;
+  puVar1 = &(page->field0_0x0).meta.keyCount;
   *puVar1 = *puVar1 + '\x01';
   return false;
 }
@@ -3514,7 +3504,8 @@ InsertIntoLockedPageWithOverflow
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-float __cdecl CG_DistanceCacheMP_AddPlayer(LocalClientNum_t param_1,uint param_2,float param_3)
+float __cdecl
+CG_DistanceCacheMP_AddPlayer(LocalClientNum_t localClientNum,uint entNum,float distanceSqMultiplier)
 
 {
   centity_t *pcVar1;
@@ -3524,14 +3515,14 @@ float __cdecl CG_DistanceCacheMP_AddPlayer(LocalClientNum_t param_1,uint param_2
   float fVar5;
   undefined1 local_30 [40];
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_distance_cache_mp.cpp",
                        0x168,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (199 < param_2) {
+  if (199 < entNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_distance_cache_mp.cpp",
                        0x169,ASSERT_TYPE_ASSERT,
@@ -3543,7 +3534,7 @@ float __cdecl CG_DistanceCacheMP_AddPlayer(LocalClientNum_t param_1,uint param_2
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h",0x6d,
                        ASSERT_TYPE_ASSERT,"(ms_isGameDataValid)","%s");
   }
-  if (ComCharacterLimits::ms_gameData.m_clientCount <= param_2) {
+  if (ComCharacterLimits::ms_gameData.m_clientCount <= entNum) {
     if (!ComCharacterLimits::ms_isGameDataValid) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h",
@@ -3557,7 +3548,7 @@ float __cdecl CG_DistanceCacheMP_AddPlayer(LocalClientNum_t param_1,uint param_2
                        "entNum doesn\'t index ComCharacterLimits::GetClientMaxCount()\n\t%i not in [0, %i)"
                       );
   }
-  pcVar1 = CG_GetEntity(param_1,param_2);
+  pcVar1 = CG_GetEntity(localClientNum,entNum);
   if ((pcVar1->flags & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_distance_cache_mp.cpp",
@@ -3568,7 +3559,7 @@ float __cdecl CG_DistanceCacheMP_AddPlayer(LocalClientNum_t param_1,uint param_2
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_distance_cache_mp.cpp",
                        0x16f,ASSERT_TYPE_ASSERT,"(cent->nextState.eType == ET_PLAYER)","%s");
   }
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_distance_cache_mp.cpp",
                        0x49,ASSERT_TYPE_ASSERT,
@@ -3577,16 +3568,16 @@ float __cdecl CG_DistanceCacheMP_AddPlayer(LocalClientNum_t param_1,uint param_2
                        "localClientNum doesn\'t index ARRAY_COUNT( s_cgDistanceCacheMP.localClientData )\n\t%i not in [0, %i)"
                       );
   }
-  ptVar2 = CG_DistanceCacheMP_GetTeamForEntity(param_1,param_2);
+  ptVar2 = CG_DistanceCacheMP_GetTeamForEntity(localClientNum,entNum);
   lVar3 = 0x148c59a78;
-  if (*(undefined4 *)ptVar2 != *(undefined4 *)(s_cgDistanceCacheMP.localClientData + (int)param_1))
-  {
+  if (*(undefined4 *)ptVar2 !=
+      *(undefined4 *)(s_cgDistanceCacheMP.localClientData + (int)localClientNum)) {
     lVar3 = 0x148c58a90;
   }
   fVar5 = CG_DistanceCacheMP_AddEntityInternal<OneLevelSkipList<CgDistanceCacheMpKey,5,200,CgDistanceCacheMpCompareKey>_>
-                    (param_1,param_2,param_3,
+                    (localClientNum,entNum,distanceSqMultiplier,
                      (OneLevelSkipList<CgDistanceCacheMpKey,5,200,CgDistanceCacheMpCompareKey> *)
-                     ((longlong)(int)param_1 * 0x7f4 + lVar3));
+                     ((longlong)(int)localClientNum * 0x7f4 + lVar3));
   puVar4 = local_30;
   for (lVar3 = 0xc; lVar3 != 0; lVar3 = lVar3 + -1) {
     *puVar4 = 0;
@@ -3603,37 +3594,37 @@ OneLevelSkipList<CgDistanceCacheMpKey,5,8,CgDistanceCacheMpCompareKey>::Validate
           (OneLevelSkipList<CgDistanceCacheMpKey,5,8,CgDistanceCacheMpCompareKey> *this)
 
 {
-  Page *pPVar1;
+  Page *page;
+  float fVar1;
   float fVar2;
-  float fVar3;
-  byte bVar4;
-  ushort uVar5;
-  uint uVar6;
-  byte bVar7;
-  ulonglong uVar8;
+  byte bVar3;
+  ushort uVar4;
+  uint uVar5;
+  byte bVar6;
+  ulonglong uVar7;
+  CgDistanceCacheMpKey *pCVar8;
   CgDistanceCacheMpKey *pCVar9;
-  CgDistanceCacheMpKey *pCVar10;
-  ushort uVar11;
-  bool bVar12;
+  ushort uVar10;
+  bool bVar11;
   
-  pCVar9 = (CgDistanceCacheMpKey *)0x0;
-  uVar11 = 0;
+  pCVar8 = (CgDistanceCacheMpKey *)0x0;
+  uVar10 = 0;
   do {
-    uVar5 = this->m_linkPageIndices[uVar11];
+    uVar4 = this->m_linkPageIndices[uVar10];
 joined_r0x00014041587e:
-    if (uVar5 != 6) {
-      if (5 < uVar5) {
+    if (uVar4 != 6) {
+      if (5 < uVar4) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h"
                            ,0x125,ASSERT_TYPE_ASSERT,
                            "(unsigned)( pageIndex ) < (unsigned)( PAGE_COUNT )",
                            "pageIndex doesn\'t index PAGE_COUNT\n\t%i not in [0, %i)");
       }
-      pPVar1 = this->m_pages + uVar5;
+      page = this->m_pages + uVar4;
       do {
-        uVar6 = (pPVar1->field0_0x0).lock;
-        if ((uVar6 & 0xff000000) == 0) {
-          if (((ulonglong)pPVar1 & 3) != 0) {
+        uVar5 = (page->field0_0x0).lock;
+        if ((uVar5 & 0xff000000) == 0) {
+          if (((ulonglong)page & 3) != 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h"
                                ,0x79,ASSERT_TYPE_ASSERT,
@@ -3641,71 +3632,71 @@ joined_r0x00014041587e:
                                "( target ) = %p");
           }
           LOCK();
-          bVar12 = uVar6 == (pPVar1->field0_0x0).lock;
-          if (bVar12) {
-            (pPVar1->field0_0x0).lock = uVar6 | 0xff000000;
+          bVar11 = uVar5 == (page->field0_0x0).lock;
+          if (bVar11) {
+            (page->field0_0x0).lock = uVar5 | 0xff000000;
           }
           UNLOCK();
-          if (bVar12) goto LAB_140415923;
+          if (bVar11) goto LAB_140415923;
         }
         Sys_Sleep(0);
       } while( true );
     }
-    uVar11 = uVar11 + 1;
-    if (4 < uVar11) {
+    uVar10 = uVar10 + 1;
+    if (4 < uVar10) {
       return true;
     }
   } while( true );
 LAB_140415923:
-  if (((pPVar1->field0_0x0).lock & 0xff000000U) == 0) {
+  if (((page->field0_0x0).lock & 0xff000000U) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h",
                        0x134,ASSERT_TYPE_ASSERT,"(mutablePage->lock & PAGE_LOCK_MASK)","%s");
   }
-  bVar4 = (pPVar1->field0_0x0).meta.keyCount;
-  if ((bVar4 != 0) && (uVar8 = 0, bVar4 != 0)) {
-    fVar2 = this->m_linkKeys[uVar11].distanceSq;
-    pCVar10 = pCVar9;
+  bVar3 = (page->field0_0x0).meta.keyCount;
+  if ((bVar3 != 0) && (uVar7 = 0, bVar3 != 0)) {
+    fVar1 = this->m_linkKeys[uVar10].distanceSq;
+    pCVar9 = pCVar8;
     do {
-      pCVar9 = pPVar1->keys + uVar8;
-      fVar3 = pCVar9->distanceSq;
-      if ((fVar2 <= fVar3) &&
-         ((fVar3 != fVar2 || (this->m_linkKeys[uVar11].index <= pCVar9->index)))) {
+      pCVar8 = page->keys + uVar7;
+      fVar2 = pCVar8->distanceSq;
+      if ((fVar1 <= fVar2) &&
+         ((fVar2 != fVar1 || (this->m_linkKeys[uVar10].index <= pCVar8->index)))) {
         Com_PrintError(1,"key at 0x%p >= link key [%d] (0x%p)\n");
-        UnlockPage(this,pPVar1);
+        UnlockPage(this,page);
         return false;
       }
-      if (((pCVar10 != (CgDistanceCacheMpKey *)0x0) && (fVar3 <= pCVar10->distanceSq)) &&
-         ((pCVar10->distanceSq != fVar3 || (pCVar9->index <= pCVar10->index)))) {
+      if (((pCVar9 != (CgDistanceCacheMpKey *)0x0) && (fVar2 <= pCVar9->distanceSq)) &&
+         ((pCVar9->distanceSq != fVar2 || (pCVar8->index <= pCVar9->index)))) {
         Com_PrintError(1,"key at 0x%p >= link[%d], page [%d], key [%d] (0x%p)\n");
-        UnlockPage(this,pPVar1);
+        UnlockPage(this,page);
         return false;
       }
-      bVar7 = (char)uVar8 + 1;
-      uVar8 = (ulonglong)bVar7;
-      pCVar10 = pCVar9;
-    } while (bVar7 < bVar4);
+      bVar6 = (char)uVar7 + 1;
+      uVar7 = (ulonglong)bVar6;
+      pCVar9 = pCVar8;
+    } while (bVar6 < bVar3);
   }
-  uVar6 = (pPVar1->field0_0x0).lock;
-  uVar5 = (pPVar1->field0_0x0).meta.nextPageIndex;
-  if ((uVar6 & 0xff000000) == 0) {
+  uVar5 = (page->field0_0x0).lock;
+  uVar4 = (page->field0_0x0).meta.nextPageIndex;
+  if ((uVar5 & 0xff000000) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h",
                        0x142,ASSERT_TYPE_ASSERT,"(value & PAGE_LOCK_MASK)","%s");
   }
-  if (((ulonglong)pPVar1 & 3) != 0) {
+  if (((ulonglong)page & 3) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h",0x79,
                        ASSERT_TYPE_ASSERT,"( ( IsAligned( target, sizeof( volatile_int32 ) ) ) )",
                        "( target ) = %p");
   }
   LOCK();
-  bVar12 = uVar6 == (pPVar1->field0_0x0).lock;
-  if (bVar12) {
-    (pPVar1->field0_0x0).lock = uVar6 & 0xffffff;
+  bVar11 = uVar5 == (page->field0_0x0).lock;
+  if (bVar11) {
+    (page->field0_0x0).lock = uVar5 & 0xffffff;
   }
   UNLOCK();
-  if (!bVar12) {
+  if (!bVar11) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h",
                        0x149,ASSERT_TYPE_ASSERT,"( returnedValue ) == ( value )",
@@ -3722,37 +3713,37 @@ OneLevelSkipList<CgDistanceCacheMpKey,5,48,CgDistanceCacheMpCompareKey>::Validat
           (OneLevelSkipList<CgDistanceCacheMpKey,5,48,CgDistanceCacheMpCompareKey> *this)
 
 {
-  Page *pPVar1;
+  Page *page;
+  float fVar1;
   float fVar2;
-  float fVar3;
-  byte bVar4;
-  ushort uVar5;
-  uint uVar6;
-  byte bVar7;
-  ulonglong uVar8;
+  byte bVar3;
+  ushort uVar4;
+  uint uVar5;
+  byte bVar6;
+  ulonglong uVar7;
+  CgDistanceCacheMpKey *pCVar8;
   CgDistanceCacheMpKey *pCVar9;
-  CgDistanceCacheMpKey *pCVar10;
-  ushort uVar11;
-  bool bVar12;
+  ushort uVar10;
+  bool bVar11;
   
-  pCVar9 = (CgDistanceCacheMpKey *)0x0;
-  uVar11 = 0;
+  pCVar8 = (CgDistanceCacheMpKey *)0x0;
+  uVar10 = 0;
   do {
-    uVar5 = this->m_linkPageIndices[uVar11];
+    uVar4 = this->m_linkPageIndices[uVar10];
 joined_r0x000140415c6e:
-    if (uVar5 != 0xb) {
-      if (10 < uVar5) {
+    if (uVar4 != 0xb) {
+      if (10 < uVar4) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h"
                            ,0x125,ASSERT_TYPE_ASSERT,
                            "(unsigned)( pageIndex ) < (unsigned)( PAGE_COUNT )",
                            "pageIndex doesn\'t index PAGE_COUNT\n\t%i not in [0, %i)");
       }
-      pPVar1 = this->m_pages + uVar5;
+      page = this->m_pages + uVar4;
       do {
-        uVar6 = (pPVar1->field0_0x0).lock;
-        if ((uVar6 & 0xff000000) == 0) {
-          if (((ulonglong)pPVar1 & 3) != 0) {
+        uVar5 = (page->field0_0x0).lock;
+        if ((uVar5 & 0xff000000) == 0) {
+          if (((ulonglong)page & 3) != 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h"
                                ,0x79,ASSERT_TYPE_ASSERT,
@@ -3760,71 +3751,71 @@ joined_r0x000140415c6e:
                                "( target ) = %p");
           }
           LOCK();
-          bVar12 = uVar6 == (pPVar1->field0_0x0).lock;
-          if (bVar12) {
-            (pPVar1->field0_0x0).lock = uVar6 | 0xff000000;
+          bVar11 = uVar5 == (page->field0_0x0).lock;
+          if (bVar11) {
+            (page->field0_0x0).lock = uVar5 | 0xff000000;
           }
           UNLOCK();
-          if (bVar12) goto LAB_140415d13;
+          if (bVar11) goto LAB_140415d13;
         }
         Sys_Sleep(0);
       } while( true );
     }
-    uVar11 = uVar11 + 1;
-    if (4 < uVar11) {
+    uVar10 = uVar10 + 1;
+    if (4 < uVar10) {
       return true;
     }
   } while( true );
 LAB_140415d13:
-  if (((pPVar1->field0_0x0).lock & 0xff000000U) == 0) {
+  if (((page->field0_0x0).lock & 0xff000000U) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h",
                        0x134,ASSERT_TYPE_ASSERT,"(mutablePage->lock & PAGE_LOCK_MASK)","%s");
   }
-  bVar4 = (pPVar1->field0_0x0).meta.keyCount;
-  if ((bVar4 != 0) && (uVar8 = 0, bVar4 != 0)) {
-    fVar2 = this->m_linkKeys[uVar11].distanceSq;
-    pCVar10 = pCVar9;
+  bVar3 = (page->field0_0x0).meta.keyCount;
+  if ((bVar3 != 0) && (uVar7 = 0, bVar3 != 0)) {
+    fVar1 = this->m_linkKeys[uVar10].distanceSq;
+    pCVar9 = pCVar8;
     do {
-      pCVar9 = pPVar1->keys + uVar8;
-      fVar3 = pCVar9->distanceSq;
-      if ((fVar2 <= fVar3) &&
-         ((fVar3 != fVar2 || (this->m_linkKeys[uVar11].index <= pCVar9->index)))) {
+      pCVar8 = page->keys + uVar7;
+      fVar2 = pCVar8->distanceSq;
+      if ((fVar1 <= fVar2) &&
+         ((fVar2 != fVar1 || (this->m_linkKeys[uVar10].index <= pCVar8->index)))) {
         Com_PrintError(1,"key at 0x%p >= link key [%d] (0x%p)\n");
-        UnlockPage(this,pPVar1);
+        UnlockPage(this,page);
         return false;
       }
-      if (((pCVar10 != (CgDistanceCacheMpKey *)0x0) && (fVar3 <= pCVar10->distanceSq)) &&
-         ((pCVar10->distanceSq != fVar3 || (pCVar9->index <= pCVar10->index)))) {
+      if (((pCVar9 != (CgDistanceCacheMpKey *)0x0) && (fVar2 <= pCVar9->distanceSq)) &&
+         ((pCVar9->distanceSq != fVar2 || (pCVar8->index <= pCVar9->index)))) {
         Com_PrintError(1,"key at 0x%p >= link[%d], page [%d], key [%d] (0x%p)\n");
-        UnlockPage(this,pPVar1);
+        UnlockPage(this,page);
         return false;
       }
-      bVar7 = (char)uVar8 + 1;
-      uVar8 = (ulonglong)bVar7;
-      pCVar10 = pCVar9;
-    } while (bVar7 < bVar4);
+      bVar6 = (char)uVar7 + 1;
+      uVar7 = (ulonglong)bVar6;
+      pCVar9 = pCVar8;
+    } while (bVar6 < bVar3);
   }
-  uVar6 = (pPVar1->field0_0x0).lock;
-  uVar5 = (pPVar1->field0_0x0).meta.nextPageIndex;
-  if ((uVar6 & 0xff000000) == 0) {
+  uVar5 = (page->field0_0x0).lock;
+  uVar4 = (page->field0_0x0).meta.nextPageIndex;
+  if ((uVar5 & 0xff000000) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h",
                        0x142,ASSERT_TYPE_ASSERT,"(value & PAGE_LOCK_MASK)","%s");
   }
-  if (((ulonglong)pPVar1 & 3) != 0) {
+  if (((ulonglong)page & 3) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h",0x79,
                        ASSERT_TYPE_ASSERT,"( ( IsAligned( target, sizeof( volatile_int32 ) ) ) )",
                        "( target ) = %p");
   }
   LOCK();
-  bVar12 = uVar6 == (pPVar1->field0_0x0).lock;
-  if (bVar12) {
-    (pPVar1->field0_0x0).lock = uVar6 & 0xffffff;
+  bVar11 = uVar5 == (page->field0_0x0).lock;
+  if (bVar11) {
+    (page->field0_0x0).lock = uVar5 & 0xffffff;
   }
   UNLOCK();
-  if (!bVar12) {
+  if (!bVar11) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h",
                        0x149,ASSERT_TYPE_ASSERT,"( returnedValue ) == ( value )",
@@ -3841,37 +3832,37 @@ OneLevelSkipList<CgDistanceCacheMpKey,5,1800,CgDistanceCacheMpCompareKey>::Valid
           (OneLevelSkipList<CgDistanceCacheMpKey,5,1800,CgDistanceCacheMpCompareKey> *this)
 
 {
-  Page *pPVar1;
+  Page *page;
+  float fVar1;
   float fVar2;
-  float fVar3;
-  byte bVar4;
-  ushort uVar5;
-  uint uVar6;
-  byte bVar7;
-  ulonglong uVar8;
+  byte bVar3;
+  ushort uVar4;
+  uint uVar5;
+  byte bVar6;
+  ulonglong uVar7;
+  CgDistanceCacheMpKey *pCVar8;
   CgDistanceCacheMpKey *pCVar9;
-  CgDistanceCacheMpKey *pCVar10;
-  ushort uVar11;
-  bool bVar12;
+  ushort uVar10;
+  bool bVar11;
   
-  pCVar9 = (CgDistanceCacheMpKey *)0x0;
-  uVar11 = 0;
+  pCVar8 = (CgDistanceCacheMpKey *)0x0;
+  uVar10 = 0;
   do {
-    uVar5 = this->m_linkPageIndices[uVar11];
+    uVar4 = this->m_linkPageIndices[uVar10];
 joined_r0x000140416062:
-    if (uVar5 != 0x106) {
-      if (0x105 < uVar5) {
+    if (uVar4 != 0x106) {
+      if (0x105 < uVar4) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h"
                            ,0x125,ASSERT_TYPE_ASSERT,
                            "(unsigned)( pageIndex ) < (unsigned)( PAGE_COUNT )",
                            "pageIndex doesn\'t index PAGE_COUNT\n\t%i not in [0, %i)");
       }
-      pPVar1 = this->m_pages + uVar5;
+      page = this->m_pages + uVar4;
       do {
-        uVar6 = (pPVar1->field0_0x0).lock;
-        if ((uVar6 & 0xff000000) == 0) {
-          if (((ulonglong)pPVar1 & 3) != 0) {
+        uVar5 = (page->field0_0x0).lock;
+        if ((uVar5 & 0xff000000) == 0) {
+          if (((ulonglong)page & 3) != 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h"
                                ,0x79,ASSERT_TYPE_ASSERT,
@@ -3879,71 +3870,71 @@ joined_r0x000140416062:
                                "( target ) = %p");
           }
           LOCK();
-          bVar12 = uVar6 == (pPVar1->field0_0x0).lock;
-          if (bVar12) {
-            (pPVar1->field0_0x0).lock = uVar6 | 0xff000000;
+          bVar11 = uVar5 == (page->field0_0x0).lock;
+          if (bVar11) {
+            (page->field0_0x0).lock = uVar5 | 0xff000000;
           }
           UNLOCK();
-          if (bVar12) goto LAB_140416103;
+          if (bVar11) goto LAB_140416103;
         }
         Sys_Sleep(0);
       } while( true );
     }
-    uVar11 = uVar11 + 1;
-    if (4 < uVar11) {
+    uVar10 = uVar10 + 1;
+    if (4 < uVar10) {
       return true;
     }
   } while( true );
 LAB_140416103:
-  if (((pPVar1->field0_0x0).lock & 0xff000000U) == 0) {
+  if (((page->field0_0x0).lock & 0xff000000U) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h",
                        0x134,ASSERT_TYPE_ASSERT,"(mutablePage->lock & PAGE_LOCK_MASK)","%s");
   }
-  bVar4 = (pPVar1->field0_0x0).meta.keyCount;
-  if ((bVar4 != 0) && (uVar8 = 0, bVar4 != 0)) {
-    fVar2 = this->m_linkKeys[uVar11].distanceSq;
-    pCVar10 = pCVar9;
+  bVar3 = (page->field0_0x0).meta.keyCount;
+  if ((bVar3 != 0) && (uVar7 = 0, bVar3 != 0)) {
+    fVar1 = this->m_linkKeys[uVar10].distanceSq;
+    pCVar9 = pCVar8;
     do {
-      pCVar9 = pPVar1->keys + uVar8;
-      fVar3 = pCVar9->distanceSq;
-      if ((fVar2 <= fVar3) &&
-         ((fVar3 != fVar2 || (this->m_linkKeys[uVar11].index <= pCVar9->index)))) {
+      pCVar8 = page->keys + uVar7;
+      fVar2 = pCVar8->distanceSq;
+      if ((fVar1 <= fVar2) &&
+         ((fVar2 != fVar1 || (this->m_linkKeys[uVar10].index <= pCVar8->index)))) {
         Com_PrintError(1,"key at 0x%p >= link key [%d] (0x%p)\n");
-        UnlockPage(this,pPVar1);
+        UnlockPage(this,page);
         return false;
       }
-      if (((pCVar10 != (CgDistanceCacheMpKey *)0x0) && (fVar3 <= pCVar10->distanceSq)) &&
-         ((pCVar10->distanceSq != fVar3 || (pCVar9->index <= pCVar10->index)))) {
+      if (((pCVar9 != (CgDistanceCacheMpKey *)0x0) && (fVar2 <= pCVar9->distanceSq)) &&
+         ((pCVar9->distanceSq != fVar2 || (pCVar8->index <= pCVar9->index)))) {
         Com_PrintError(1,"key at 0x%p >= link[%d], page [%d], key [%d] (0x%p)\n");
-        UnlockPage(this,pPVar1);
+        UnlockPage(this,page);
         return false;
       }
-      bVar7 = (char)uVar8 + 1;
-      uVar8 = (ulonglong)bVar7;
-      pCVar10 = pCVar9;
-    } while (bVar7 < bVar4);
+      bVar6 = (char)uVar7 + 1;
+      uVar7 = (ulonglong)bVar6;
+      pCVar9 = pCVar8;
+    } while (bVar6 < bVar3);
   }
-  uVar6 = (pPVar1->field0_0x0).lock;
-  uVar5 = (pPVar1->field0_0x0).meta.nextPageIndex;
-  if ((uVar6 & 0xff000000) == 0) {
+  uVar5 = (page->field0_0x0).lock;
+  uVar4 = (page->field0_0x0).meta.nextPageIndex;
+  if ((uVar5 & 0xff000000) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h",
                        0x142,ASSERT_TYPE_ASSERT,"(value & PAGE_LOCK_MASK)","%s");
   }
-  if (((ulonglong)pPVar1 & 3) != 0) {
+  if (((ulonglong)page & 3) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h",0x79,
                        ASSERT_TYPE_ASSERT,"( ( IsAligned( target, sizeof( volatile_int32 ) ) ) )",
                        "( target ) = %p");
   }
   LOCK();
-  bVar12 = uVar6 == (pPVar1->field0_0x0).lock;
-  if (bVar12) {
-    (pPVar1->field0_0x0).lock = uVar6 & 0xffffff;
+  bVar11 = uVar5 == (page->field0_0x0).lock;
+  if (bVar11) {
+    (page->field0_0x0).lock = uVar5 & 0xffffff;
   }
   UNLOCK();
-  if (!bVar12) {
+  if (!bVar11) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h",
                        0x149,ASSERT_TYPE_ASSERT,"( returnedValue ) == ( value )",
@@ -3960,37 +3951,37 @@ OneLevelSkipList<CgDistanceCacheMpKey,5,200,CgDistanceCacheMpCompareKey>::Valida
           (OneLevelSkipList<CgDistanceCacheMpKey,5,200,CgDistanceCacheMpCompareKey> *this)
 
 {
-  Page *pPVar1;
+  Page *page;
+  float fVar1;
   float fVar2;
-  float fVar3;
-  byte bVar4;
-  ushort uVar5;
-  uint uVar6;
-  byte bVar7;
-  ulonglong uVar8;
+  byte bVar3;
+  ushort uVar4;
+  uint uVar5;
+  byte bVar6;
+  ulonglong uVar7;
+  CgDistanceCacheMpKey *pCVar8;
   CgDistanceCacheMpKey *pCVar9;
-  CgDistanceCacheMpKey *pCVar10;
-  ushort uVar11;
-  bool bVar12;
+  ushort uVar10;
+  bool bVar11;
   
-  pCVar9 = (CgDistanceCacheMpKey *)0x0;
-  uVar11 = 0;
+  pCVar8 = (CgDistanceCacheMpKey *)0x0;
+  uVar10 = 0;
   do {
-    uVar5 = this->m_linkPageIndices[uVar11];
+    uVar4 = this->m_linkPageIndices[uVar10];
 joined_r0x00014041644e:
-    if (uVar5 != 0x21) {
-      if (0x20 < uVar5) {
+    if (uVar4 != 0x21) {
+      if (0x20 < uVar4) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h"
                            ,0x125,ASSERT_TYPE_ASSERT,
                            "(unsigned)( pageIndex ) < (unsigned)( PAGE_COUNT )",
                            "pageIndex doesn\'t index PAGE_COUNT\n\t%i not in [0, %i)");
       }
-      pPVar1 = this->m_pages + uVar5;
+      page = this->m_pages + uVar4;
       do {
-        uVar6 = (pPVar1->field0_0x0).lock;
-        if ((uVar6 & 0xff000000) == 0) {
-          if (((ulonglong)pPVar1 & 3) != 0) {
+        uVar5 = (page->field0_0x0).lock;
+        if ((uVar5 & 0xff000000) == 0) {
+          if (((ulonglong)page & 3) != 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h"
                                ,0x79,ASSERT_TYPE_ASSERT,
@@ -3998,71 +3989,71 @@ joined_r0x00014041644e:
                                "( target ) = %p");
           }
           LOCK();
-          bVar12 = uVar6 == (pPVar1->field0_0x0).lock;
-          if (bVar12) {
-            (pPVar1->field0_0x0).lock = uVar6 | 0xff000000;
+          bVar11 = uVar5 == (page->field0_0x0).lock;
+          if (bVar11) {
+            (page->field0_0x0).lock = uVar5 | 0xff000000;
           }
           UNLOCK();
-          if (bVar12) goto LAB_1404164f3;
+          if (bVar11) goto LAB_1404164f3;
         }
         Sys_Sleep(0);
       } while( true );
     }
-    uVar11 = uVar11 + 1;
-    if (4 < uVar11) {
+    uVar10 = uVar10 + 1;
+    if (4 < uVar10) {
       return true;
     }
   } while( true );
 LAB_1404164f3:
-  if (((pPVar1->field0_0x0).lock & 0xff000000U) == 0) {
+  if (((page->field0_0x0).lock & 0xff000000U) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h",
                        0x134,ASSERT_TYPE_ASSERT,"(mutablePage->lock & PAGE_LOCK_MASK)","%s");
   }
-  bVar4 = (pPVar1->field0_0x0).meta.keyCount;
-  if ((bVar4 != 0) && (uVar8 = 0, bVar4 != 0)) {
-    fVar2 = this->m_linkKeys[uVar11].distanceSq;
-    pCVar10 = pCVar9;
+  bVar3 = (page->field0_0x0).meta.keyCount;
+  if ((bVar3 != 0) && (uVar7 = 0, bVar3 != 0)) {
+    fVar1 = this->m_linkKeys[uVar10].distanceSq;
+    pCVar9 = pCVar8;
     do {
-      pCVar9 = pPVar1->keys + uVar8;
-      fVar3 = pCVar9->distanceSq;
-      if ((fVar2 <= fVar3) &&
-         ((fVar3 != fVar2 || (this->m_linkKeys[uVar11].index <= pCVar9->index)))) {
+      pCVar8 = page->keys + uVar7;
+      fVar2 = pCVar8->distanceSq;
+      if ((fVar1 <= fVar2) &&
+         ((fVar2 != fVar1 || (this->m_linkKeys[uVar10].index <= pCVar8->index)))) {
         Com_PrintError(1,"key at 0x%p >= link key [%d] (0x%p)\n");
-        UnlockPage(this,pPVar1);
+        UnlockPage(this,page);
         return false;
       }
-      if (((pCVar10 != (CgDistanceCacheMpKey *)0x0) && (fVar3 <= pCVar10->distanceSq)) &&
-         ((pCVar10->distanceSq != fVar3 || (pCVar9->index <= pCVar10->index)))) {
+      if (((pCVar9 != (CgDistanceCacheMpKey *)0x0) && (fVar2 <= pCVar9->distanceSq)) &&
+         ((pCVar9->distanceSq != fVar2 || (pCVar8->index <= pCVar9->index)))) {
         Com_PrintError(1,"key at 0x%p >= link[%d], page [%d], key [%d] (0x%p)\n");
-        UnlockPage(this,pPVar1);
+        UnlockPage(this,page);
         return false;
       }
-      bVar7 = (char)uVar8 + 1;
-      uVar8 = (ulonglong)bVar7;
-      pCVar10 = pCVar9;
-    } while (bVar7 < bVar4);
+      bVar6 = (char)uVar7 + 1;
+      uVar7 = (ulonglong)bVar6;
+      pCVar9 = pCVar8;
+    } while (bVar6 < bVar3);
   }
-  uVar6 = (pPVar1->field0_0x0).lock;
-  uVar5 = (pPVar1->field0_0x0).meta.nextPageIndex;
-  if ((uVar6 & 0xff000000) == 0) {
+  uVar5 = (page->field0_0x0).lock;
+  uVar4 = (page->field0_0x0).meta.nextPageIndex;
+  if ((uVar5 & 0xff000000) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h",
                        0x142,ASSERT_TYPE_ASSERT,"(value & PAGE_LOCK_MASK)","%s");
   }
-  if (((ulonglong)pPVar1 & 3) != 0) {
+  if (((ulonglong)page & 3) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h",0x79,
                        ASSERT_TYPE_ASSERT,"( ( IsAligned( target, sizeof( volatile_int32 ) ) ) )",
                        "( target ) = %p");
   }
   LOCK();
-  bVar12 = uVar6 == (pPVar1->field0_0x0).lock;
-  if (bVar12) {
-    (pPVar1->field0_0x0).lock = uVar6 & 0xffffff;
+  bVar11 = uVar5 == (page->field0_0x0).lock;
+  if (bVar11) {
+    (page->field0_0x0).lock = uVar5 & 0xffffff;
   }
   UNLOCK();
-  if (!bVar12) {
+  if (!bVar11) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_one_level_skip_list.h",
                        0x149,ASSERT_TYPE_ASSERT,"( returnedValue ) == ( value )",
@@ -4082,26 +4073,27 @@ LAB_1404164f3:
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 float __cdecl
-CG_DistanceCacheMP_AddPlayerCorpse(LocalClientNum_t param_1,uint param_2,float param_3)
+CG_DistanceCacheMP_AddPlayerCorpse
+          (LocalClientNum_t localClientNum,uint entNum,float distanceSqMultiplier)
 
 {
   centity_t *pcVar1;
   float fVar2;
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_distance_cache_mp.cpp",
                        0x185,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (0x7ff < param_2) {
+  if (0x7ff < entNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_distance_cache_mp.cpp",
                        0x186,ASSERT_TYPE_ASSERT,"(unsigned)( entNum ) < (unsigned)( ( 2048 ) )",
                        "entNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  pcVar1 = CG_GetEntity(param_1,param_2);
+  pcVar1 = CG_GetEntity(localClientNum,entNum);
   if ((pcVar1->flags & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_distance_cache_mp.cpp",
@@ -4113,19 +4105,19 @@ CG_DistanceCacheMP_AddPlayerCorpse(LocalClientNum_t param_1,uint param_2,float p
                        0x18b,ASSERT_TYPE_ASSERT,"(cent->nextState.eType == ET_PLAYER_CORPSE)","%s");
   }
   fVar2 = CG_DistanceCacheMP_AddEntityInternal<OneLevelSkipList<CgDistanceCacheMpKey,5,8,CgDistanceCacheMpCompareKey>_>
-                    (param_1,param_2,param_3,
-                     s_cgDistanceCacheMP.playerCorpseDistanceCache + (int)param_1);
+                    (localClientNum,entNum,distanceSqMultiplier,
+                     s_cgDistanceCacheMP.playerCorpseDistanceCache + (int)localClientNum);
   return fVar2;
 }
 
 
 // 14040E8A0  truncate_cast<unsigned_short,__int64>  (<external>/workspace/iw8/shared/codware/core/core_assert.h:394)
 
-ushort __cdecl truncate_cast<unsigned_short,__int64>(long64 param_1)
+ushort __cdecl truncate_cast<unsigned_short,__int64>(long64 val)
 
 {
-  if ((-1 < param_1) && ((ulonglong)param_1 < 0x10000)) {
-    return (ushort)param_1;
+  if ((-1 < val) && ((ulonglong)val < 0x10000)) {
+    return (ushort)val;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
@@ -4142,26 +4134,27 @@ ushort __cdecl truncate_cast<unsigned_short,__int64>(long64 param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-float __cdecl CG_DistanceCacheMP_AddItem(LocalClientNum_t param_1,uint param_2,float param_3)
+float __cdecl
+CG_DistanceCacheMP_AddItem(LocalClientNum_t localClientNum,uint entNum,float distanceSqMultiplier)
 
 {
   centity_t *pcVar1;
   float fVar2;
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_distance_cache_mp.cpp",
                        0x196,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (0x7ff < param_2) {
+  if (0x7ff < entNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_distance_cache_mp.cpp",
                        0x197,ASSERT_TYPE_ASSERT,"(unsigned)( entNum ) < (unsigned)( ( 2048 ) )",
                        "entNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  pcVar1 = CG_GetEntity(param_1,param_2);
+  pcVar1 = CG_GetEntity(localClientNum,entNum);
   if ((pcVar1->flags & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_distance_cache_mp.cpp",
@@ -4173,7 +4166,8 @@ float __cdecl CG_DistanceCacheMP_AddItem(LocalClientNum_t param_1,uint param_2,f
                        0x19c,ASSERT_TYPE_ASSERT,"(cent->nextState.eType == ET_ITEM)","%s");
   }
   fVar2 = CG_DistanceCacheMP_AddEntityInternal<OneLevelSkipList<CgDistanceCacheMpKey,5,1800,CgDistanceCacheMpCompareKey>_>
-                    (param_1,param_2,param_3,s_cgDistanceCacheMP.itemDistanceCache + (int)param_1);
+                    (localClientNum,entNum,distanceSqMultiplier,
+                     s_cgDistanceCacheMP.itemDistanceCache + (int)localClientNum);
   return fVar2;
 }
 
@@ -4183,12 +4177,12 @@ float __cdecl CG_DistanceCacheMP_AddItem(LocalClientNum_t param_1,uint param_2,f
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_DistanceCacheMP_Validate(LocalClientNum_t param_1)
+void __cdecl CG_DistanceCacheMP_Validate(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_distance_cache_mp.cpp",
                        0x1a7,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
@@ -4196,7 +4190,7 @@ void __cdecl CG_DistanceCacheMP_Validate(LocalClientNum_t param_1)
                       );
   }
   bVar1 = OneLevelSkipList<CgDistanceCacheMpKey,5,48,CgDistanceCacheMpCompareKey>::Validate
-                    (s_cgDistanceCacheMP.friendlyAgentDistanceCache + (int)param_1);
+                    (s_cgDistanceCacheMP.friendlyAgentDistanceCache + (int)localClientNum);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_distance_cache_mp.cpp",
@@ -4205,7 +4199,7 @@ void __cdecl CG_DistanceCacheMP_Validate(LocalClientNum_t param_1)
                        ,"%s");
   }
   bVar1 = OneLevelSkipList<CgDistanceCacheMpKey,5,48,CgDistanceCacheMpCompareKey>::Validate
-                    (s_cgDistanceCacheMP.enemyAgentDistanceCache + (int)param_1);
+                    (s_cgDistanceCacheMP.enemyAgentDistanceCache + (int)localClientNum);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_distance_cache_mp.cpp",
@@ -4214,7 +4208,7 @@ void __cdecl CG_DistanceCacheMP_Validate(LocalClientNum_t param_1)
                        "%s");
   }
   bVar1 = OneLevelSkipList<CgDistanceCacheMpKey,5,8,CgDistanceCacheMpCompareKey>::Validate
-                    (s_cgDistanceCacheMP.playerCorpseDistanceCache + (int)param_1);
+                    (s_cgDistanceCacheMP.playerCorpseDistanceCache + (int)localClientNum);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_distance_cache_mp.cpp",
@@ -4223,7 +4217,7 @@ void __cdecl CG_DistanceCacheMP_Validate(LocalClientNum_t param_1)
                        "%s");
   }
   bVar1 = OneLevelSkipList<CgDistanceCacheMpKey,5,200,CgDistanceCacheMpCompareKey>::Validate
-                    (s_cgDistanceCacheMP.enemyPlayerDistanceCache + (int)param_1);
+                    (s_cgDistanceCacheMP.enemyPlayerDistanceCache + (int)localClientNum);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_distance_cache_mp.cpp",
@@ -4232,7 +4226,7 @@ void __cdecl CG_DistanceCacheMP_Validate(LocalClientNum_t param_1)
                        "%s");
   }
   bVar1 = OneLevelSkipList<CgDistanceCacheMpKey,5,200,CgDistanceCacheMpCompareKey>::Validate
-                    (s_cgDistanceCacheMP.friendlyPlayerDistanceCache + (int)param_1);
+                    (s_cgDistanceCacheMP.friendlyPlayerDistanceCache + (int)localClientNum);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_distance_cache_mp.cpp",
@@ -4241,7 +4235,7 @@ void __cdecl CG_DistanceCacheMP_Validate(LocalClientNum_t param_1)
                        ,"%s");
   }
   bVar1 = OneLevelSkipList<CgDistanceCacheMpKey,5,1800,CgDistanceCacheMpCompareKey>::Validate
-                    (s_cgDistanceCacheMP.itemDistanceCache + (int)param_1);
+                    (s_cgDistanceCacheMP.itemDistanceCache + (int)localClientNum);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_distance_cache_mp.cpp",
@@ -4256,19 +4250,19 @@ void __cdecl CG_DistanceCacheMP_Validate(LocalClientNum_t param_1)
 
 void __cdecl
 _vector_copy_constructor_iterator_
-          (void *param_1,void *param_2,ulong64 param_3,ulong64 param_4,
-          _func___cdecl_void_ptr_void_ptr_void_ptr *param_5)
+          (void *__t,void *__u,ulong64 __s,ulong64 __n,_func___cdecl_void_ptr_void_ptr_void_ptr *__f
+          )
 
 {
   longlong lVar1;
   
-  if (param_4 != 0) {
-    lVar1 = (longlong)param_1 - (longlong)param_2;
+  if (__n != 0) {
+    lVar1 = (longlong)__t - (longlong)__u;
     do {
-      (*param_5)((void *)(lVar1 + (longlong)param_2),param_2);
-      param_2 = (void *)((longlong)param_2 + param_3);
-      param_4 = param_4 - 1;
-    } while (param_4 != 0);
+      (*__f)((void *)(lVar1 + (longlong)__u),__u);
+      __u = (void *)((longlong)__u + __s);
+      __n = __n - 1;
+    } while (__n != 0);
   }
   return;
 }

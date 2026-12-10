@@ -128,7 +128,7 @@ void __cdecl ProfLoad_Deactivate(void)
 
 // 1413A5190  Com_GetEntryForNewLabel  (qcommon/com_profilemapload.cpp:265)
 
-MapProfileEntry * __cdecl Com_GetEntryForNewLabel(MapProfileThread *param_1,char *param_2)
+MapProfileEntry * __cdecl Com_GetEntryForNewLabel(MapProfileThread *thread,char *label)
 
 {
   int iVar1;
@@ -137,11 +137,11 @@ MapProfileEntry * __cdecl Com_GetEntryForNewLabel(MapProfileThread *param_1,char
   MapProfileEntry *pMVar4;
   uint uVar5;
   
-  if (param_1->currentEntry == (MapProfileEntry *)0x0) {
+  if (thread->currentEntry == (MapProfileEntry *)0x0) {
     uVar5 = 0;
   }
   else {
-    lVar3 = (longlong)param_1->currentEntry - (longlong)param_1->profileEntries;
+    lVar3 = (longlong)thread->currentEntry - (longlong)thread->profileEntries;
     lVar3 = lVar3 / 6 + (lVar3 >> 0x3f);
     lVar3 = (lVar3 >> 3) - (lVar3 >> 0x3f);
     if (0xffffffff < lVar3 + 0x80000000U) {
@@ -151,11 +151,11 @@ MapProfileEntry * __cdecl Com_GetEntryForNewLabel(MapProfileThread *param_1,char
     }
     uVar5 = (int)lVar3 + 1;
   }
-  uVar2 = param_1->profileEntryCount;
+  uVar2 = thread->profileEntryCount;
   if ((int)uVar5 < (int)uVar2) {
     lVar3 = (longlong)(int)uVar5 * 0x30;
     do {
-      if ((uint)param_1->profileEntryMax <= uVar5) {
+      if ((uint)thread->profileEntryMax <= uVar5) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_profilemapload.cpp",
                            0x115,ASSERT_TYPE_ASSERT,
@@ -163,19 +163,19 @@ MapProfileEntry * __cdecl Com_GetEntryForNewLabel(MapProfileThread *param_1,char
                            "entryIndex doesn\'t index thread->profileEntryMax\n\t%i not in [0, %i)")
         ;
       }
-      pMVar4 = (MapProfileEntry *)((longlong)&param_1->profileEntries->label + lVar3);
-      if ((pMVar4->parent == param_1->currentEntry) && (pMVar4->label == param_2)) {
+      pMVar4 = (MapProfileEntry *)((longlong)&thread->profileEntries->label + lVar3);
+      if ((pMVar4->parent == thread->currentEntry) && (pMVar4->label == label)) {
         return pMVar4;
       }
-      uVar2 = param_1->profileEntryCount;
+      uVar2 = thread->profileEntryCount;
       uVar5 = uVar5 + 1;
       lVar3 = lVar3 + 0x30;
     } while ((int)uVar5 < (int)uVar2);
   }
-  if (uVar2 < (uint)param_1->profileEntryMax) {
-    iVar1 = param_1->profileEntryCount;
-    param_1->profileEntryCount = iVar1 + 1;
-    return param_1->profileEntries + iVar1;
+  if (uVar2 < (uint)thread->profileEntryMax) {
+    iVar1 = thread->profileEntryCount;
+    thread->profileEntryCount = iVar1 + 1;
+    return thread->profileEntries + iVar1;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_profilemapload.cpp",0x11c,
@@ -189,7 +189,7 @@ MapProfileEntry * __cdecl Com_GetEntryForNewLabel(MapProfileThread *param_1,char
 
 // 1413A56A0  ProfLoad_CalculateSelfTicks  (qcommon/com_profilemapload.cpp:292)
 
-void __cdecl ProfLoad_CalculateSelfTicks(MapProfileThread *param_1)
+void __cdecl ProfLoad_CalculateSelfTicks(MapProfileThread *thread)
 
 {
   longlong *plVar1;
@@ -202,26 +202,26 @@ void __cdecl ProfLoad_CalculateSelfTicks(MapProfileThread *param_1)
   uVar3 = 0;
   uVar4 = uVar3;
   uVar6 = uVar3;
-  if (0 < param_1->profileEntryCount) {
+  if (0 < thread->profileEntryCount) {
     do {
       uVar5 = (int)uVar6 + 1;
-      *(undefined8 *)((longlong)&param_1->profileEntries->ticksSelf + uVar4) =
-           *(undefined8 *)((longlong)&param_1->profileEntries->ticksTotal + uVar4);
+      *(undefined8 *)((longlong)&thread->profileEntries->ticksSelf + uVar4) =
+           *(undefined8 *)((longlong)&thread->profileEntries->ticksTotal + uVar4);
       uVar4 = uVar4 + 0x30;
       uVar6 = (ulonglong)uVar5;
-    } while ((int)uVar5 < param_1->profileEntryCount);
+    } while ((int)uVar5 < thread->profileEntryCount);
     uVar4 = uVar3;
-    if (0 < param_1->profileEntryCount) {
+    if (0 < thread->profileEntryCount) {
       do {
-        lVar2 = *(longlong *)((longlong)&param_1->profileEntries->parent + uVar3);
+        lVar2 = *(longlong *)((longlong)&thread->profileEntries->parent + uVar3);
         if (lVar2 != 0) {
           plVar1 = (longlong *)(lVar2 + 0x20);
-          *plVar1 = *plVar1 - *(longlong *)((longlong)&param_1->profileEntries->ticksTotal + uVar3);
+          *plVar1 = *plVar1 - *(longlong *)((longlong)&thread->profileEntries->ticksTotal + uVar3);
         }
         uVar5 = (int)uVar4 + 1;
         uVar3 = uVar3 + 0x30;
         uVar4 = (ulonglong)uVar5;
-      } while ((int)uVar5 < param_1->profileEntryCount);
+      } while ((int)uVar5 < thread->profileEntryCount);
     }
   }
   return;
@@ -232,10 +232,11 @@ void __cdecl ProfLoad_CalculateSelfTicks(MapProfileThread *param_1)
 
 void __cdecl
 ProfLoad_GetEntryRowText
-          (MapProfileThread *param_1,MapProfileEntry *param_2,char *param_3,int param_4)
+          (MapProfileThread *thread,MapProfileEntry *entry,char *rowText,int sizeofRowText)
 
 {
-  Com_sprintf(param_3,(longlong)param_4,"%s - %5.3f total, %5.3f self, %i hits. Last Hit @ %5.3f");
+  Com_sprintf(rowText,(longlong)sizeofRowText,
+              "%s - %5.3f total, %5.3f self, %i hits. Last Hit @ %5.3f");
   return;
 }
 
@@ -244,31 +245,32 @@ ProfLoad_GetEntryRowText
 
 void __cdecl
 ProfLoad_PrintTreeRecurse
-          (MapProfileThread *param_1,MapProfileEntry *param_2,char *param_3,int param_4,int param_5,
-          int param_6)
+          (MapProfileThread *thread,MapProfileEntry *entry,char *rowText,int sizeofRowText,
+          int startIndex,int level)
 
 {
   int iVar1;
   ulonglong uVar2;
   longlong lVar3;
   
-  if (param_6 < 0x11) {
-    if (param_2 != (MapProfileEntry *)0x0) {
-      ProfLoad_GetEntryRowText(param_1,param_2,param_3,param_4);
+  if (level < 0x11) {
+    if (entry != (MapProfileEntry *)0x0) {
+      ProfLoad_GetEntryRowText(thread,entry,rowText,sizeofRowText);
       Com_Printf(0x1a,"^6%*c %s\n");
     }
-    uVar2 = (ulonglong)param_5;
-    if (param_5 < param_1->profileEntryCount) {
+    uVar2 = (ulonglong)startIndex;
+    if (startIndex < thread->profileEntryCount) {
       lVar3 = uVar2 * 0x30;
       do {
         iVar1 = (int)uVar2;
-        if (*(MapProfileEntry **)((longlong)&param_1->profileEntries->parent + lVar3) == param_2) {
+        if (*(MapProfileEntry **)((longlong)&thread->profileEntries->parent + lVar3) == entry) {
           ProfLoad_PrintTreeRecurse
-                    (param_1,param_1->profileEntries + iVar1,param_3,param_4,iVar1 + 1,param_6 + 1);
+                    (thread,thread->profileEntries + iVar1,rowText,sizeofRowText,iVar1 + 1,level + 1
+                    );
         }
         uVar2 = (ulonglong)(iVar1 + 1U);
         lVar3 = lVar3 + 0x30;
-      } while ((int)(iVar1 + 1U) < param_1->profileEntryCount);
+      } while ((int)(iVar1 + 1U) < thread->profileEntryCount);
     }
   }
   else {
@@ -280,19 +282,19 @@ ProfLoad_PrintTreeRecurse
 
 // 1413A5720  ProfLoad_CompareHotSpotNames  (qcommon/com_profilemapload.cpp:366)
 
-bool __cdecl ProfLoad_CompareHotSpotNames(MapProfileHotSpot *param_1,MapProfileHotSpot *param_2)
+bool __cdecl ProfLoad_CompareHotSpotNames(MapProfileHotSpot *hotSpot0,MapProfileHotSpot *hotSpot1)
 
 {
-  return param_2->label < param_1->label;
+  return hotSpot1->label < hotSpot0->label;
 }
 
 
 // 1413A5730  ProfLoad_CompareHotSpotTicks  (qcommon/com_profilemapload.cpp:372)
 
-bool __cdecl ProfLoad_CompareHotSpotTicks(MapProfileHotSpot *param_1,MapProfileHotSpot *param_2)
+bool __cdecl ProfLoad_CompareHotSpotTicks(MapProfileHotSpot *hotSpot0,MapProfileHotSpot *hotSpot1)
 
 {
-  return param_2->ticksSelf < param_1->ticksSelf;
+  return hotSpot1->ticksSelf < hotSpot0->ticksSelf;
 }
 
 
@@ -302,7 +304,7 @@ bool __cdecl ProfLoad_CompareHotSpotTicks(MapProfileHotSpot *param_1,MapProfileH
 /* WARNING: Function: __chkstk replaced with injection: alloca_probe */
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl ProfLoad_PrintHotSpots(MapProfileThread *param_1)
+void __cdecl ProfLoad_PrintHotSpots(MapProfileThread *thread)
 
 {
   ulong64 *puVar1;
@@ -324,10 +326,10 @@ void __cdecl ProfLoad_PrintHotSpots(MapProfileThread *param_1)
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStack_10078;
-  lVar10 = (longlong)param_1->profileEntryCount;
+  lVar10 = (longlong)thread->profileEntryCount;
   if (0 < lVar10) {
     piVar8 = &aMStack_10048[0].accessCount;
-    pMVar12 = param_1->profileEntries;
+    pMVar12 = thread->profileEntries;
     lVar13 = lVar10;
     do {
       ((MapProfileHotSpot *)(piVar8 + -2))->label = pMVar12->label;
@@ -341,7 +343,7 @@ void __cdecl ProfLoad_PrintHotSpots(MapProfileThread *param_1)
   std::
   _Sort_unchecked<MapProfileHotSpot_*,bool_(__cdecl*)(MapProfileHotSpot_const_&,MapProfileHotSpot_const_&)>
             (aMStack_10048,aMStack_10048 + lVar10,lVar10,ProfLoad_CompareHotSpotNames);
-  iVar6 = param_1->profileEntryCount;
+  iVar6 = thread->profileEntryCount;
   iVar9 = 0;
   iVar11 = 0;
   if (iVar6 != 0) {
@@ -403,7 +405,7 @@ void __cdecl ProfLoad_PrintHotSpots(MapProfileThread *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl ProfLoad_PrintThread(MapProfileThread *param_1,char *param_2)
+void __cdecl ProfLoad_PrintThread(MapProfileThread *thread,char *name)
 
 {
   int iVar1;
@@ -414,20 +416,20 @@ void __cdecl ProfLoad_PrintThread(MapProfileThread *param_1,char *param_2)
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_148;
   Com_Printf(0x1a,"^6Profiling Thread: %s\n\n");
-  ProfLoad_CalculateSelfTicks(param_1);
+  ProfLoad_CalculateSelfTicks(thread);
   iVar1 = 0;
-  if (0 < param_1->profileEntryCount) {
+  if (0 < thread->profileEntryCount) {
     lVar2 = 0;
     do {
-      if (*(longlong *)((longlong)&param_1->profileEntries->parent + lVar2) == 0) {
-        ProfLoad_PrintTreeRecurse
-                  (param_1,param_1->profileEntries + iVar1,local_118,0x100,iVar1 + 1,1);
+      if (*(longlong *)((longlong)&thread->profileEntries->parent + lVar2) == 0) {
+        ProfLoad_PrintTreeRecurse(thread,thread->profileEntries + iVar1,local_118,0x100,iVar1 + 1,1)
+        ;
       }
       iVar1 = iVar1 + 1;
       lVar2 = lVar2 + 0x30;
-    } while (iVar1 < param_1->profileEntryCount);
+    } while (iVar1 < thread->profileEntryCount);
   }
-  ProfLoad_PrintHotSpots(param_1);
+  ProfLoad_PrintHotSpots(thread);
   Com_Printf(0x1a,"^6Total Load Time: %5.4f\n");
   Com_Printf(0x1a,"^6Profiled Time: %5.4f\n");
   Com_Printf(0x1a,"^6Unprofiled Time: %5.4f\n");
@@ -443,7 +445,7 @@ void __cdecl ProfLoad_PrintThread(MapProfileThread *param_1,char *param_2)
 // ptradd PTRSUB 14cb2cf58 44 1
 // ptradd PTRSUB 14cb2cf58 44 1
 
-void __cdecl ProfLoad_Begin(char *param_1)
+void __cdecl ProfLoad_Begin(char *label)
 
 {
   ulonglong uVar1;
@@ -478,7 +480,7 @@ void __cdecl ProfLoad_Begin(char *param_1)
       ProfLoad_EndThread(&mapLoadProfile.mainThread);
     }
     if (mapLoadProfile.isLoading != false) {
-      pMVar4 = Com_GetEntryForNewLabel(&mapLoadProfile.mainThread,param_1);
+      pMVar4 = Com_GetEntryForNewLabel(&mapLoadProfile.mainThread,label);
       pMVar4->accessCount = pMVar4->accessCount + 1;
       pMVar4->parent = mapLoadProfile.mainThread.currentEntry;
       if (mapLoadProfile.mainThread.currentEntry != (MapProfileEntry *)0x0) {
@@ -488,7 +490,7 @@ void __cdecl ProfLoad_Begin(char *param_1)
       uVar1 = rdtsc();
       uVar2 = (ulonglong)mapLoadProfile.mainThread.currentEntry >> 0x20;
       mapLoadProfile.mainThread.currentEntry = pMVar4;
-      pMVar4->label = param_1;
+      pMVar4->label = label;
       pMVar4->ticksStart = CONCAT44((int)uVar2,(int)uVar1) | uVar1 & 0xffffffff00000000;
     }
   }
@@ -498,7 +500,7 @@ void __cdecl ProfLoad_Begin(char *param_1)
 
 // 1413A61C0  ProfLoad_EndThread  (qcommon/com_profilemapload.cpp:506)
 
-void __cdecl ProfLoad_EndThread(MapProfileThread *param_1)
+void __cdecl ProfLoad_EndThread(MapProfileThread *thread)
 
 {
   MapProfileEntry *pMVar1;
@@ -507,12 +509,12 @@ void __cdecl ProfLoad_EndThread(MapProfileThread *param_1)
   longlong lVar3;
   MapProfileEntry *pMVar4;
   
-  if (param_1 == (MapProfileThread *)0x0) {
+  if (thread == (MapProfileThread *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_profilemapload.cpp",0x1ff
                        ,ASSERT_TYPE_ASSERT,"(thread)","%s");
   }
-  pMVar1 = param_1->currentEntry;
+  pMVar1 = thread->currentEntry;
   if (pMVar1 != (MapProfileEntry *)0x0) {
     if (pMVar1->label == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -521,15 +523,15 @@ void __cdecl ProfLoad_EndThread(MapProfileThread *param_1)
     }
     uVar2 = rdtsc();
     uVar2 = CONCAT44((int)((ulonglong)in_RAX >> 0x20),(int)uVar2) | uVar2 & 0xffffffff00000000;
-    param_1->ticksFinish = uVar2;
+    thread->ticksFinish = uVar2;
     lVar3 = uVar2 - pMVar1->ticksStart;
     pMVar1->ticksTotal = pMVar1->ticksTotal + lVar3;
     pMVar4 = pMVar1->parent;
     if (pMVar4 == (MapProfileEntry *)0x0) {
-      param_1->ticksProfiled = param_1->ticksProfiled + lVar3;
+      thread->ticksProfiled = thread->ticksProfiled + lVar3;
       pMVar4 = pMVar1->parent;
     }
-    param_1->currentEntry = pMVar4;
+    thread->currentEntry = pMVar4;
   }
   return;
 }
@@ -591,16 +593,16 @@ void __cdecl ProfLoad_End(void)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl ProfLoad_DrawOverlay(ScreenPlacement *param_1,rectDef_s *param_2)
+void __cdecl ProfLoad_DrawOverlay(ScreenPlacement *scrPlace,rectDef_s *rect)
 
 {
-  GfxFont *pGVar1;
-  GfxFont *pGVar2;
-  longlong lVar3;
-  int iVar4;
-  int iVar5;
-  float fVar6;
-  float fVar7;
+  GfxFont *font;
+  GfxFont *font_00;
+  longlong lVar1;
+  int iVar2;
+  int iVar3;
+  float fVar4;
+  float scale;
   undefined1 auStackY_2f8 [32];
   char local_288 [256];
   char local_188 [256];
@@ -608,40 +610,40 @@ void __cdecl ProfLoad_DrawOverlay(ScreenPlacement *param_1,rectDef_s *param_2)
   
   local_88 = __security_cookie ^ (ulonglong)auStackY_2f8;
   if ((com_profileLoading->current).enabled != false) {
-    fVar7 = 0.36;
-    pGVar1 = UI_GetFontHandle(param_1,0,0.36);
-    UI_FillRect(param_1,param_2->x,param_2->y,param_2->w,param_2->h,(uint)param_2->horzAlign,
-                (uint)param_2->vertAlign,&PROFLOAD_BACKGROUND_COLOR);
+    scale = 0.36;
+    font = UI_GetFontHandle(scrPlace,0,0.36);
+    UI_FillRect(scrPlace,rect->x,rect->y,rect->w,rect->h,(uint)rect->horzAlign,(uint)rect->vertAlign
+                ,&PROFLOAD_BACKGROUND_COLOR);
     ProfLoad_CalculateSelfTicks(&mapLoadProfile.mainThread);
-    pGVar2 = UI_GetFontHandle(param_1,0,fVar7);
-    iVar4 = mapLoadProfile.mainThread.profileEntryCount + -0x10;
+    font_00 = UI_GetFontHandle(scrPlace,0,scale);
+    iVar2 = mapLoadProfile.mainThread.profileEntryCount + -0x10;
     if (mapLoadProfile.mainThread.profileEntryCount + -0x10 < 0) {
-      iVar4 = 0;
+      iVar2 = 0;
     }
-    if (iVar4 < mapLoadProfile.mainThread.profileEntryCount) {
-      iVar5 = 0x46;
-      lVar3 = (longlong)iVar4 * 0x30;
+    if (iVar2 < mapLoadProfile.mainThread.profileEntryCount) {
+      iVar3 = 0x46;
+      lVar1 = (longlong)iVar2 * 0x30;
       do {
-        fVar6 = (float)(*(int *)((longlong)&(mapLoadProfile.mainThread.profileEntries)->indent +
-                                lVar3) * 5 + 0x3c);
+        fVar4 = (float)(*(int *)((longlong)&(mapLoadProfile.mainThread.profileEntries)->indent +
+                                lVar1) * 5 + 0x3c);
         Com_sprintf(local_188,0x100,"%s - %5.3f total, %5.3f self, %i hits. Last Hit @ %5.3f");
-        UI_DrawText(param_1,local_188,0x100,pGVar2,fVar6,(float)iVar5,0,0,fVar7,&PROFLOAD_TEXT_COLOR
-                    ,0);
-        iVar5 = iVar5 + 0x10;
-        iVar4 = iVar4 + 1;
-        lVar3 = lVar3 + 0x30;
-      } while (iVar4 < mapLoadProfile.mainThread.profileEntryCount);
+        UI_DrawText(scrPlace,local_188,0x100,font_00,fVar4,(float)iVar3,0,0,scale,
+                    &PROFLOAD_TEXT_COLOR,0);
+        iVar3 = iVar3 + 0x10;
+        iVar2 = iVar2 + 1;
+        lVar1 = lVar1 + 0x30;
+      } while (iVar2 < mapLoadProfile.mainThread.profileEntryCount);
     }
     sprintf(local_288,"Total Load Time: %5.4f");
-    fVar6 = 60.0;
-    UI_DrawText(param_1,local_288,0x100,pGVar1,60.0,395.0,(uint)param_2->horzAlign,
-                (uint)param_2->vertAlign,fVar7,&PROFLOAD_TEXT_COLOR,0);
+    fVar4 = 60.0;
+    UI_DrawText(scrPlace,local_288,0x100,font,60.0,395.0,(uint)rect->horzAlign,(uint)rect->vertAlign
+                ,scale,&PROFLOAD_TEXT_COLOR,0);
     sprintf(local_288,"Profiled Time: %5.4f");
-    UI_DrawText(param_1,local_288,0x100,pGVar1,fVar6,410.0,(uint)param_2->horzAlign,
-                (uint)param_2->vertAlign,fVar7,&PROFLOAD_TEXT_COLOR,0);
+    UI_DrawText(scrPlace,local_288,0x100,font,fVar4,410.0,(uint)rect->horzAlign,
+                (uint)rect->vertAlign,scale,&PROFLOAD_TEXT_COLOR,0);
     sprintf(local_288,"Unprofiled Time: %5.4f");
-    UI_DrawText(param_1,local_288,0x100,pGVar1,fVar6,425.0,(uint)param_2->horzAlign,
-                (uint)param_2->vertAlign,fVar7,&PROFLOAD_TEXT_COLOR,0);
+    UI_DrawText(scrPlace,local_288,0x100,font,fVar4,425.0,(uint)rect->horzAlign,
+                (uint)rect->vertAlign,scale,&PROFLOAD_TEXT_COLOR,0);
   }
   return;
 }
@@ -653,7 +655,7 @@ void __cdecl ProfLoad_DrawOverlay(ScreenPlacement *param_1,rectDef_s *param_2)
 // global mapLoadProfile 14cb2cf88 HighGlobal MapProfileEntry * (8)
 // ptradd PTRSUB 14cb2cf88 44 1
 
-void __cdecl ProfLoad_DB_Begin(char *param_1)
+void __cdecl ProfLoad_DB_Begin(char *label)
 
 {
   ulong64 uVar1;
@@ -664,7 +666,7 @@ void __cdecl ProfLoad_DB_Begin(char *param_1)
   bVar2 = Sys_IsDatabaseThread();
   if (((bVar2) && (mapLoadProfile.isLoading != false)) &&
      (mapLoadProfile.dbThreadState - DB_THREAD_STARTED < 2)) {
-    pMVar4 = Com_GetEntryForNewLabel(&mapLoadProfile.dbThread,param_1);
+    pMVar4 = Com_GetEntryForNewLabel(&mapLoadProfile.dbThread,label);
     pMVar4->accessCount = pMVar4->accessCount + 1;
     pMVar4->parent = mapLoadProfile.dbThread.currentEntry;
     iVar3 = 0;
@@ -674,7 +676,7 @@ void __cdecl ProfLoad_DB_Begin(char *param_1)
     pMVar4->indent = iVar3;
     uVar1 = rdtsc();
     mapLoadProfile.dbThread.currentEntry = pMVar4;
-    pMVar4->label = param_1;
+    pMVar4->label = label;
     pMVar4->ticksStart = uVar1;
   }
   return;
@@ -781,8 +783,8 @@ void __cdecl ProfLoad_DB_LoadCompleted(void)
 void __cdecl
 std::
 _Pop_heap_hole_by_index<MapProfileHotSpot_*,MapProfileHotSpot,bool_(__cdecl*)(MapProfileHotSpot_const_&,MapProfileHotSpot_const_&)>
-          (MapProfileHotSpot *param_1,long64 param_2,long64 param_3,MapProfileHotSpot *param_4,
-          _func___cdecl_bool_MapProfileHotSpot_ptr_MapProfileHotSpot_ptr *param_5)
+          (MapProfileHotSpot *_First,long64 _Hole,long64 _Bottom,MapProfileHotSpot *_Val,
+          _func___cdecl_bool_MapProfileHotSpot_ptr_MapProfileHotSpot_ptr *_Pred)
 
 {
   MapProfileHotSpot *pMVar1;
@@ -796,20 +798,20 @@ _Pop_heap_hole_by_index<MapProfileHotSpot_*,MapProfileHotSpot,bool_(__cdecl*)(Ma
   MapProfileHotSpot *pMVar9;
   longlong lVar10;
   
-  lVar8 = param_3 + -1 >> 1;
-  lVar4 = param_2;
+  lVar8 = _Bottom + -1 >> 1;
+  lVar4 = _Hole;
   while (lVar4 < lVar8) {
     lVar10 = lVar4 * 2 + 2;
-    bVar7 = (*param_5)(param_1 + lVar10,param_1 + lVar10 + -1);
+    bVar7 = (*_Pred)(_First + lVar10,_First + lVar10 + -1);
     if (bVar7) {
       lVar10 = lVar4 * 2 + 1;
     }
-    pMVar9 = param_1 + lVar10;
+    pMVar9 = _First + lVar10;
     iVar5 = pMVar9->accessCount;
     uVar6 = *(undefined4 *)&pMVar9->field_0xc;
     uVar2 = pMVar9->ticksSelf;
     uVar3 = pMVar9->ticksFile;
-    pMVar1 = param_1 + lVar4;
+    pMVar1 = _First + lVar4;
     pMVar1->label = pMVar9->label;
     pMVar1->accessCount = iVar5;
     *(undefined4 *)&pMVar1->field_0xc = uVar6;
@@ -817,30 +819,30 @@ _Pop_heap_hole_by_index<MapProfileHotSpot_*,MapProfileHotSpot,bool_(__cdecl*)(Ma
     pMVar1->ticksFile = uVar3;
     lVar4 = lVar10;
   }
-  if ((lVar4 == lVar8) && ((param_3 & 1U) == 0)) {
-    pMVar1 = param_1 + param_3 + -1;
+  if ((lVar4 == lVar8) && ((_Bottom & 1U) == 0)) {
+    pMVar1 = _First + _Bottom + -1;
     iVar5 = pMVar1->accessCount;
     uVar6 = *(undefined4 *)&pMVar1->field_0xc;
     uVar2 = pMVar1->ticksSelf;
     uVar3 = pMVar1->ticksFile;
-    pMVar9 = param_1 + lVar4;
+    pMVar9 = _First + lVar4;
     pMVar9->label = pMVar1->label;
     pMVar9->accessCount = iVar5;
     *(undefined4 *)&pMVar9->field_0xc = uVar6;
     pMVar9->ticksSelf = uVar2;
     pMVar9->ticksFile = uVar3;
-    lVar4 = param_3 + -1;
+    lVar4 = _Bottom + -1;
   }
-  while (param_2 < lVar4) {
+  while (_Hole < lVar4) {
     lVar8 = lVar4 + -1 >> 1;
-    pMVar9 = param_1 + lVar8;
-    bVar7 = (*param_5)(pMVar9,param_4);
+    pMVar9 = _First + lVar8;
+    bVar7 = (*_Pred)(pMVar9,_Val);
     if (!bVar7) break;
     iVar5 = pMVar9->accessCount;
     uVar6 = *(undefined4 *)&pMVar9->field_0xc;
     uVar2 = pMVar9->ticksSelf;
     uVar3 = pMVar9->ticksFile;
-    pMVar1 = param_1 + lVar4;
+    pMVar1 = _First + lVar4;
     pMVar1->label = pMVar9->label;
     pMVar1->accessCount = iVar5;
     *(undefined4 *)&pMVar1->field_0xc = uVar6;
@@ -848,12 +850,12 @@ _Pop_heap_hole_by_index<MapProfileHotSpot_*,MapProfileHotSpot,bool_(__cdecl*)(Ma
     pMVar1->ticksFile = uVar3;
     lVar4 = lVar8;
   }
-  iVar5 = param_4->accessCount;
-  uVar6 = *(undefined4 *)&param_4->field_0xc;
-  uVar2 = param_4->ticksSelf;
-  uVar3 = param_4->ticksFile;
-  pMVar9 = param_1 + lVar4;
-  pMVar9->label = param_4->label;
+  iVar5 = _Val->accessCount;
+  uVar6 = *(undefined4 *)&_Val->field_0xc;
+  uVar2 = _Val->ticksSelf;
+  uVar3 = _Val->ticksFile;
+  pMVar9 = _First + lVar4;
+  pMVar9->label = _Val->label;
   pMVar9->accessCount = iVar5;
   *(undefined4 *)&pMVar9->field_0xc = uVar6;
   pMVar9->ticksSelf = uVar2;
@@ -867,8 +869,8 @@ _Pop_heap_hole_by_index<MapProfileHotSpot_*,MapProfileHotSpot,bool_(__cdecl*)(Ma
 void __cdecl
 std::
 _Med3_unchecked<MapProfileHotSpot_*,bool_(__cdecl*)(MapProfileHotSpot_const_&,MapProfileHotSpot_const_&)>
-          (MapProfileHotSpot *param_1,MapProfileHotSpot *param_2,MapProfileHotSpot *param_3,
-          _func___cdecl_bool_MapProfileHotSpot_ptr_MapProfileHotSpot_ptr *param_4)
+          (MapProfileHotSpot *_First,MapProfileHotSpot *_Mid,MapProfileHotSpot *_Last,
+          _func___cdecl_bool_MapProfileHotSpot_ptr_MapProfileHotSpot_ptr *_Pred)
 
 {
   ulong64 uVar1;
@@ -882,70 +884,70 @@ _Med3_unchecked<MapProfileHotSpot_*,bool_(__cdecl*)(MapProfileHotSpot_const_&,Ma
   undefined4 uVar9;
   bool bVar10;
   
-  bVar10 = (*param_4)(param_2,param_1);
+  bVar10 = (*_Pred)(_Mid,_First);
   if (bVar10) {
-    iVar6 = param_1->accessCount;
-    uVar7 = *(undefined4 *)&param_1->field_0xc;
-    uVar1 = param_1->ticksSelf;
-    uVar2 = param_1->ticksFile;
-    pcVar3 = param_2->label;
-    iVar8 = param_2->accessCount;
-    uVar9 = *(undefined4 *)&param_2->field_0xc;
-    uVar4 = param_2->ticksSelf;
-    uVar5 = param_2->ticksFile;
-    param_2->label = param_1->label;
-    param_2->accessCount = iVar6;
-    *(undefined4 *)&param_2->field_0xc = uVar7;
-    param_2->ticksSelf = uVar1;
-    param_2->ticksFile = uVar2;
-    param_1->label = pcVar3;
-    param_1->accessCount = iVar8;
-    *(undefined4 *)&param_1->field_0xc = uVar9;
-    param_1->ticksSelf = uVar4;
-    param_1->ticksFile = uVar5;
+    iVar6 = _First->accessCount;
+    uVar7 = *(undefined4 *)&_First->field_0xc;
+    uVar1 = _First->ticksSelf;
+    uVar2 = _First->ticksFile;
+    pcVar3 = _Mid->label;
+    iVar8 = _Mid->accessCount;
+    uVar9 = *(undefined4 *)&_Mid->field_0xc;
+    uVar4 = _Mid->ticksSelf;
+    uVar5 = _Mid->ticksFile;
+    _Mid->label = _First->label;
+    _Mid->accessCount = iVar6;
+    *(undefined4 *)&_Mid->field_0xc = uVar7;
+    _Mid->ticksSelf = uVar1;
+    _Mid->ticksFile = uVar2;
+    _First->label = pcVar3;
+    _First->accessCount = iVar8;
+    *(undefined4 *)&_First->field_0xc = uVar9;
+    _First->ticksSelf = uVar4;
+    _First->ticksFile = uVar5;
   }
-  bVar10 = (*param_4)(param_3,param_2);
+  bVar10 = (*_Pred)(_Last,_Mid);
   if (bVar10) {
-    iVar6 = param_2->accessCount;
-    uVar7 = *(undefined4 *)&param_2->field_0xc;
-    uVar1 = param_2->ticksSelf;
-    uVar2 = param_2->ticksFile;
-    pcVar3 = param_3->label;
-    iVar8 = param_3->accessCount;
-    uVar9 = *(undefined4 *)&param_3->field_0xc;
-    uVar4 = param_3->ticksSelf;
-    uVar5 = param_3->ticksFile;
-    param_3->label = param_2->label;
-    param_3->accessCount = iVar6;
-    *(undefined4 *)&param_3->field_0xc = uVar7;
-    param_3->ticksSelf = uVar1;
-    param_3->ticksFile = uVar2;
-    param_2->label = pcVar3;
-    param_2->accessCount = iVar8;
-    *(undefined4 *)&param_2->field_0xc = uVar9;
-    param_2->ticksSelf = uVar4;
-    param_2->ticksFile = uVar5;
-    bVar10 = (*param_4)(param_2,param_1);
+    iVar6 = _Mid->accessCount;
+    uVar7 = *(undefined4 *)&_Mid->field_0xc;
+    uVar1 = _Mid->ticksSelf;
+    uVar2 = _Mid->ticksFile;
+    pcVar3 = _Last->label;
+    iVar8 = _Last->accessCount;
+    uVar9 = *(undefined4 *)&_Last->field_0xc;
+    uVar4 = _Last->ticksSelf;
+    uVar5 = _Last->ticksFile;
+    _Last->label = _Mid->label;
+    _Last->accessCount = iVar6;
+    *(undefined4 *)&_Last->field_0xc = uVar7;
+    _Last->ticksSelf = uVar1;
+    _Last->ticksFile = uVar2;
+    _Mid->label = pcVar3;
+    _Mid->accessCount = iVar8;
+    *(undefined4 *)&_Mid->field_0xc = uVar9;
+    _Mid->ticksSelf = uVar4;
+    _Mid->ticksFile = uVar5;
+    bVar10 = (*_Pred)(_Mid,_First);
     if (bVar10) {
-      iVar6 = param_1->accessCount;
-      uVar7 = *(undefined4 *)&param_1->field_0xc;
-      uVar1 = param_1->ticksSelf;
-      uVar2 = param_1->ticksFile;
-      pcVar3 = param_2->label;
-      iVar8 = param_2->accessCount;
-      uVar9 = *(undefined4 *)&param_2->field_0xc;
-      uVar4 = param_2->ticksSelf;
-      uVar5 = param_2->ticksFile;
-      param_2->label = param_1->label;
-      param_2->accessCount = iVar6;
-      *(undefined4 *)&param_2->field_0xc = uVar7;
-      param_2->ticksSelf = uVar1;
-      param_2->ticksFile = uVar2;
-      param_1->label = pcVar3;
-      param_1->accessCount = iVar8;
-      *(undefined4 *)&param_1->field_0xc = uVar9;
-      param_1->ticksSelf = uVar4;
-      param_1->ticksFile = uVar5;
+      iVar6 = _First->accessCount;
+      uVar7 = *(undefined4 *)&_First->field_0xc;
+      uVar1 = _First->ticksSelf;
+      uVar2 = _First->ticksFile;
+      pcVar3 = _Mid->label;
+      iVar8 = _Mid->accessCount;
+      uVar9 = *(undefined4 *)&_Mid->field_0xc;
+      uVar4 = _Mid->ticksSelf;
+      uVar5 = _Mid->ticksFile;
+      _Mid->label = _First->label;
+      _Mid->accessCount = iVar6;
+      *(undefined4 *)&_Mid->field_0xc = uVar7;
+      _Mid->ticksSelf = uVar1;
+      _Mid->ticksFile = uVar2;
+      _First->label = pcVar3;
+      _First->accessCount = iVar8;
+      *(undefined4 *)&_First->field_0xc = uVar9;
+      _First->ticksSelf = uVar4;
+      _First->ticksFile = uVar5;
     }
   }
   return;
@@ -976,15 +978,15 @@ _Partition_by_median_guess_unchecked<MapProfileHotSpot_*,bool_(__cdecl*)(MapProf
   MapProfileHotSpot *pMVar12;
   longlong lVar13;
   MapProfileHotSpot *pMVar14;
+  MapProfileHotSpot *_Mid;
   MapProfileHotSpot *pMVar15;
   MapProfileHotSpot *pMVar16;
   MapProfileHotSpot *pMVar17;
-  MapProfileHotSpot *pMVar18;
   
-  pMVar15 = param_1 + ((longlong)param_2 - (longlong)param_1 >> 6);
+  _Mid = param_1 + ((longlong)param_2 - (longlong)param_1 >> 6);
   lVar13 = (longlong)param_2 + (-0x20 - (longlong)param_1) >> 5;
   if (lVar13 < 0x29) {
-    pMVar18 = param_2 + -1;
+    pMVar17 = param_2 + -1;
     pMVar12 = param_1;
   }
   else {
@@ -992,55 +994,55 @@ _Partition_by_median_guess_unchecked<MapProfileHotSpot_*,bool_(__cdecl*)(MapProf
     _Med3_unchecked<MapProfileHotSpot_*,bool_(__cdecl*)(MapProfileHotSpot_const_&,MapProfileHotSpot_const_&)>
               (param_1,param_1 + lVar13,param_1 + lVar13 * 2,param_3);
     _Med3_unchecked<MapProfileHotSpot_*,bool_(__cdecl*)(MapProfileHotSpot_const_&,MapProfileHotSpot_const_&)>
-              (pMVar15 + -lVar13,pMVar15,pMVar15 + lVar13,param_3);
-    pMVar18 = param_2 + (-1 - lVar13);
+              (_Mid + -lVar13,_Mid,_Mid + lVar13,param_3);
+    pMVar17 = param_2 + (-1 - lVar13);
     _Med3_unchecked<MapProfileHotSpot_*,bool_(__cdecl*)(MapProfileHotSpot_const_&,MapProfileHotSpot_const_&)>
-              (param_2 + lVar13 * -2 + -1,pMVar18,param_2 + -1,param_3);
+              (param_2 + lVar13 * -2 + -1,pMVar17,param_2 + -1,param_3);
     pMVar12 = param_1 + lVar13;
   }
   _Med3_unchecked<MapProfileHotSpot_*,bool_(__cdecl*)(MapProfileHotSpot_const_&,MapProfileHotSpot_const_&)>
-            (pMVar12,pMVar15,pMVar18,param_3);
-  pMVar18 = pMVar15;
-  while (pMVar12 = pMVar18, param_1 < pMVar12) {
-    pMVar18 = pMVar12 + -1;
-    bVar11 = (*param_3)(pMVar18,pMVar12);
-    if ((bVar11) || (bVar11 = (*param_3)(pMVar12,pMVar18), bVar11)) break;
+            (pMVar12,_Mid,pMVar17,param_3);
+  pMVar17 = _Mid;
+  while (pMVar12 = pMVar17, param_1 < pMVar12) {
+    pMVar17 = pMVar12 + -1;
+    bVar11 = (*param_3)(pMVar17,pMVar12);
+    if ((bVar11) || (bVar11 = (*param_3)(pMVar12,pMVar17), bVar11)) break;
   }
   do {
-    pMVar15 = pMVar15 + 1;
-    pMVar18 = pMVar15;
-    pMVar16 = pMVar12;
-    if (param_2 <= pMVar15) break;
-    bVar11 = (*param_3)(pMVar15,pMVar12);
-    if ((bVar11) || (bVar11 = (*param_3)(pMVar12,pMVar15), bVar11)) break;
+    _Mid = _Mid + 1;
+    pMVar17 = _Mid;
+    pMVar15 = pMVar12;
+    if (param_2 <= _Mid) break;
+    bVar11 = (*param_3)(_Mid,pMVar12);
+    if ((bVar11) || (bVar11 = (*param_3)(pMVar12,_Mid), bVar11)) break;
   } while( true );
 joined_r0x0001413a4a7c:
   pMVar6 = pMVar12;
-  if (param_2 <= pMVar15) {
+  if (param_2 <= _Mid) {
 joined_r0x0001413a4abd:
     for (; param_1 < pMVar6; pMVar6 = pMVar6 + -1) {
       pMVar14 = pMVar12 + -1;
-      bVar11 = (*param_3)(pMVar14,pMVar16);
-      pMVar17 = pMVar16;
+      bVar11 = (*param_3)(pMVar14,pMVar15);
+      pMVar16 = pMVar15;
       if (!bVar11) {
-        bVar11 = (*param_3)(pMVar16,pMVar14);
+        bVar11 = (*param_3)(pMVar15,pMVar14);
         if (bVar11) break;
-        pMVar17 = pMVar16 + -1;
-        if (pMVar17 != pMVar14) {
+        pMVar16 = pMVar15 + -1;
+        if (pMVar16 != pMVar14) {
           iVar7 = pMVar12[-1].accessCount;
           uVar8 = *(undefined4 *)&pMVar12[-1].field_0xc;
           uVar1 = pMVar12[-1].ticksSelf;
           uVar2 = pMVar12[-1].ticksFile;
-          pcVar3 = pMVar17->label;
-          iVar9 = pMVar16[-1].accessCount;
-          uVar10 = *(undefined4 *)&pMVar16[-1].field_0xc;
-          uVar4 = pMVar16[-1].ticksSelf;
-          uVar5 = pMVar16[-1].ticksFile;
-          pMVar17->label = pMVar14->label;
-          pMVar16[-1].accessCount = iVar7;
-          *(undefined4 *)&pMVar16[-1].field_0xc = uVar8;
-          pMVar16[-1].ticksSelf = uVar1;
-          pMVar16[-1].ticksFile = uVar2;
+          pcVar3 = pMVar16->label;
+          iVar9 = pMVar15[-1].accessCount;
+          uVar10 = *(undefined4 *)&pMVar15[-1].field_0xc;
+          uVar4 = pMVar15[-1].ticksSelf;
+          uVar5 = pMVar15[-1].ticksFile;
+          pMVar16->label = pMVar14->label;
+          pMVar15[-1].accessCount = iVar7;
+          *(undefined4 *)&pMVar15[-1].field_0xc = uVar8;
+          pMVar15[-1].ticksSelf = uVar1;
+          pMVar15[-1].ticksFile = uVar2;
           pMVar14->label = pcVar3;
           pMVar12[-1].accessCount = iVar9;
           *(undefined4 *)&pMVar12[-1].field_0xc = uVar10;
@@ -1049,159 +1051,159 @@ joined_r0x0001413a4abd:
         }
       }
       pMVar12 = pMVar14;
-      pMVar16 = pMVar17;
+      pMVar15 = pMVar16;
     }
     if (pMVar6 == param_1) {
-      if (pMVar15 == param_2) {
-        __return_storage_ptr__->first = pMVar16;
-        __return_storage_ptr__->second = pMVar18;
+      if (_Mid == param_2) {
+        __return_storage_ptr__->first = pMVar15;
+        __return_storage_ptr__->second = pMVar17;
         return __return_storage_ptr__;
       }
-      if (pMVar18 != pMVar15) {
-        iVar7 = pMVar18->accessCount;
-        uVar8 = *(undefined4 *)&pMVar18->field_0xc;
-        uVar1 = pMVar18->ticksSelf;
-        uVar2 = pMVar18->ticksFile;
-        pcVar3 = pMVar16->label;
-        iVar9 = pMVar16->accessCount;
-        uVar10 = *(undefined4 *)&pMVar16->field_0xc;
-        uVar4 = pMVar16->ticksSelf;
-        uVar5 = pMVar16->ticksFile;
-        pMVar16->label = pMVar18->label;
-        pMVar16->accessCount = iVar7;
-        *(undefined4 *)&pMVar16->field_0xc = uVar8;
-        pMVar16->ticksSelf = uVar1;
-        pMVar16->ticksFile = uVar2;
-        pMVar18->label = pcVar3;
-        pMVar18->accessCount = iVar9;
-        *(undefined4 *)&pMVar18->field_0xc = uVar10;
-        pMVar18->ticksSelf = uVar4;
-        pMVar18->ticksFile = uVar5;
-      }
-      iVar7 = pMVar15->accessCount;
-      uVar8 = *(undefined4 *)&pMVar15->field_0xc;
-      uVar1 = pMVar15->ticksSelf;
-      uVar2 = pMVar15->ticksFile;
-      pcVar3 = pMVar16->label;
-      iVar9 = pMVar16->accessCount;
-      uVar10 = *(undefined4 *)&pMVar16->field_0xc;
-      uVar4 = pMVar16->ticksSelf;
-      uVar5 = pMVar16->ticksFile;
-      pMVar16->label = pMVar15->label;
-      pMVar16->accessCount = iVar7;
-      *(undefined4 *)&pMVar16->field_0xc = uVar8;
-      pMVar16->ticksSelf = uVar1;
-      pMVar16->ticksFile = uVar2;
-      pMVar15->label = pcVar3;
-      pMVar15->accessCount = iVar9;
-      *(undefined4 *)&pMVar15->field_0xc = uVar10;
-      pMVar15->ticksSelf = uVar4;
-      pMVar15->ticksFile = uVar5;
-      pMVar15 = pMVar15 + 1;
-      pMVar18 = pMVar18 + 1;
-      pMVar12 = pMVar6;
-      pMVar16 = pMVar16 + 1;
-    }
-    else {
-      pMVar12 = pMVar6 + -1;
-      if (pMVar15 == param_2) {
-        pMVar17 = pMVar16 + -1;
-        if (pMVar12 != pMVar17) {
-          iVar7 = pMVar16[-1].accessCount;
-          uVar8 = *(undefined4 *)&pMVar16[-1].field_0xc;
-          uVar1 = pMVar16[-1].ticksSelf;
-          uVar2 = pMVar16[-1].ticksFile;
-          pcVar3 = pMVar12->label;
-          iVar9 = pMVar6[-1].accessCount;
-          uVar10 = *(undefined4 *)&pMVar6[-1].field_0xc;
-          uVar4 = pMVar6[-1].ticksSelf;
-          uVar5 = pMVar6[-1].ticksFile;
-          pMVar12->label = pMVar17->label;
-          pMVar6[-1].accessCount = iVar7;
-          *(undefined4 *)&pMVar6[-1].field_0xc = uVar8;
-          pMVar6[-1].ticksSelf = uVar1;
-          pMVar6[-1].ticksFile = uVar2;
-          pMVar17->label = pcVar3;
-          pMVar16[-1].accessCount = iVar9;
-          *(undefined4 *)&pMVar16[-1].field_0xc = uVar10;
-          pMVar16[-1].ticksSelf = uVar4;
-          pMVar16[-1].ticksFile = uVar5;
-        }
-        iVar7 = pMVar18[-1].accessCount;
-        uVar8 = *(undefined4 *)&pMVar18[-1].field_0xc;
-        uVar1 = pMVar18[-1].ticksSelf;
-        uVar2 = pMVar18[-1].ticksFile;
-        pcVar3 = pMVar17->label;
-        iVar9 = pMVar16[-1].accessCount;
-        uVar10 = *(undefined4 *)&pMVar16[-1].field_0xc;
-        uVar4 = pMVar16[-1].ticksSelf;
-        uVar5 = pMVar16[-1].ticksFile;
-        pMVar17->label = pMVar18[-1].label;
-        pMVar16[-1].accessCount = iVar7;
-        *(undefined4 *)&pMVar16[-1].field_0xc = uVar8;
-        pMVar16[-1].ticksSelf = uVar1;
-        pMVar16[-1].ticksFile = uVar2;
-        pMVar18[-1].label = pcVar3;
-        pMVar18[-1].accessCount = iVar9;
-        *(undefined4 *)&pMVar18[-1].field_0xc = uVar10;
-        pMVar18[-1].ticksSelf = uVar4;
-        pMVar18[-1].ticksFile = uVar5;
-        pMVar18 = pMVar18 + -1;
-        pMVar16 = pMVar17;
-      }
-      else {
+      if (pMVar17 != _Mid) {
+        iVar7 = pMVar17->accessCount;
+        uVar8 = *(undefined4 *)&pMVar17->field_0xc;
+        uVar1 = pMVar17->ticksSelf;
+        uVar2 = pMVar17->ticksFile;
         pcVar3 = pMVar15->label;
         iVar9 = pMVar15->accessCount;
         uVar10 = *(undefined4 *)&pMVar15->field_0xc;
         uVar4 = pMVar15->ticksSelf;
         uVar5 = pMVar15->ticksFile;
-        iVar7 = pMVar6[-1].accessCount;
-        uVar8 = *(undefined4 *)&pMVar6[-1].field_0xc;
-        uVar1 = pMVar6[-1].ticksSelf;
-        uVar2 = pMVar6[-1].ticksFile;
-        pMVar15->label = pMVar12->label;
+        pMVar15->label = pMVar17->label;
         pMVar15->accessCount = iVar7;
         *(undefined4 *)&pMVar15->field_0xc = uVar8;
         pMVar15->ticksSelf = uVar1;
         pMVar15->ticksFile = uVar2;
+        pMVar17->label = pcVar3;
+        pMVar17->accessCount = iVar9;
+        *(undefined4 *)&pMVar17->field_0xc = uVar10;
+        pMVar17->ticksSelf = uVar4;
+        pMVar17->ticksFile = uVar5;
+      }
+      iVar7 = _Mid->accessCount;
+      uVar8 = *(undefined4 *)&_Mid->field_0xc;
+      uVar1 = _Mid->ticksSelf;
+      uVar2 = _Mid->ticksFile;
+      pcVar3 = pMVar15->label;
+      iVar9 = pMVar15->accessCount;
+      uVar10 = *(undefined4 *)&pMVar15->field_0xc;
+      uVar4 = pMVar15->ticksSelf;
+      uVar5 = pMVar15->ticksFile;
+      pMVar15->label = _Mid->label;
+      pMVar15->accessCount = iVar7;
+      *(undefined4 *)&pMVar15->field_0xc = uVar8;
+      pMVar15->ticksSelf = uVar1;
+      pMVar15->ticksFile = uVar2;
+      _Mid->label = pcVar3;
+      _Mid->accessCount = iVar9;
+      *(undefined4 *)&_Mid->field_0xc = uVar10;
+      _Mid->ticksSelf = uVar4;
+      _Mid->ticksFile = uVar5;
+      _Mid = _Mid + 1;
+      pMVar17 = pMVar17 + 1;
+      pMVar12 = pMVar6;
+      pMVar15 = pMVar15 + 1;
+    }
+    else {
+      pMVar12 = pMVar6 + -1;
+      if (_Mid == param_2) {
+        pMVar16 = pMVar15 + -1;
+        if (pMVar12 != pMVar16) {
+          iVar7 = pMVar15[-1].accessCount;
+          uVar8 = *(undefined4 *)&pMVar15[-1].field_0xc;
+          uVar1 = pMVar15[-1].ticksSelf;
+          uVar2 = pMVar15[-1].ticksFile;
+          pcVar3 = pMVar12->label;
+          iVar9 = pMVar6[-1].accessCount;
+          uVar10 = *(undefined4 *)&pMVar6[-1].field_0xc;
+          uVar4 = pMVar6[-1].ticksSelf;
+          uVar5 = pMVar6[-1].ticksFile;
+          pMVar12->label = pMVar16->label;
+          pMVar6[-1].accessCount = iVar7;
+          *(undefined4 *)&pMVar6[-1].field_0xc = uVar8;
+          pMVar6[-1].ticksSelf = uVar1;
+          pMVar6[-1].ticksFile = uVar2;
+          pMVar16->label = pcVar3;
+          pMVar15[-1].accessCount = iVar9;
+          *(undefined4 *)&pMVar15[-1].field_0xc = uVar10;
+          pMVar15[-1].ticksSelf = uVar4;
+          pMVar15[-1].ticksFile = uVar5;
+        }
+        iVar7 = pMVar17[-1].accessCount;
+        uVar8 = *(undefined4 *)&pMVar17[-1].field_0xc;
+        uVar1 = pMVar17[-1].ticksSelf;
+        uVar2 = pMVar17[-1].ticksFile;
+        pcVar3 = pMVar16->label;
+        iVar9 = pMVar15[-1].accessCount;
+        uVar10 = *(undefined4 *)&pMVar15[-1].field_0xc;
+        uVar4 = pMVar15[-1].ticksSelf;
+        uVar5 = pMVar15[-1].ticksFile;
+        pMVar16->label = pMVar17[-1].label;
+        pMVar15[-1].accessCount = iVar7;
+        *(undefined4 *)&pMVar15[-1].field_0xc = uVar8;
+        pMVar15[-1].ticksSelf = uVar1;
+        pMVar15[-1].ticksFile = uVar2;
+        pMVar17[-1].label = pcVar3;
+        pMVar17[-1].accessCount = iVar9;
+        *(undefined4 *)&pMVar17[-1].field_0xc = uVar10;
+        pMVar17[-1].ticksSelf = uVar4;
+        pMVar17[-1].ticksFile = uVar5;
+        pMVar17 = pMVar17 + -1;
+        pMVar15 = pMVar16;
+      }
+      else {
+        pcVar3 = _Mid->label;
+        iVar9 = _Mid->accessCount;
+        uVar10 = *(undefined4 *)&_Mid->field_0xc;
+        uVar4 = _Mid->ticksSelf;
+        uVar5 = _Mid->ticksFile;
+        iVar7 = pMVar6[-1].accessCount;
+        uVar8 = *(undefined4 *)&pMVar6[-1].field_0xc;
+        uVar1 = pMVar6[-1].ticksSelf;
+        uVar2 = pMVar6[-1].ticksFile;
+        _Mid->label = pMVar12->label;
+        _Mid->accessCount = iVar7;
+        *(undefined4 *)&_Mid->field_0xc = uVar8;
+        _Mid->ticksSelf = uVar1;
+        _Mid->ticksFile = uVar2;
         pMVar12->label = pcVar3;
         pMVar6[-1].accessCount = iVar9;
         *(undefined4 *)&pMVar6[-1].field_0xc = uVar10;
         pMVar6[-1].ticksSelf = uVar4;
         pMVar6[-1].ticksFile = uVar5;
-        pMVar15 = pMVar15 + 1;
+        _Mid = _Mid + 1;
       }
     }
     goto joined_r0x0001413a4a7c;
   }
-  bVar11 = (*param_3)(pMVar16,pMVar15);
+  bVar11 = (*param_3)(pMVar15,_Mid);
   if (!bVar11) {
-    bVar11 = (*param_3)(pMVar15,pMVar16);
+    bVar11 = (*param_3)(_Mid,pMVar15);
     if (bVar11) goto joined_r0x0001413a4abd;
-    if (pMVar18 != pMVar15) {
-      iVar7 = pMVar15->accessCount;
-      uVar8 = *(undefined4 *)&pMVar15->field_0xc;
-      uVar1 = pMVar15->ticksSelf;
-      uVar2 = pMVar15->ticksFile;
-      pcVar3 = pMVar18->label;
-      iVar9 = pMVar18->accessCount;
-      uVar10 = *(undefined4 *)&pMVar18->field_0xc;
-      uVar4 = pMVar18->ticksSelf;
-      uVar5 = pMVar18->ticksFile;
-      pMVar18->label = pMVar15->label;
-      pMVar18->accessCount = iVar7;
-      *(undefined4 *)&pMVar18->field_0xc = uVar8;
-      pMVar18->ticksSelf = uVar1;
-      pMVar18->ticksFile = uVar2;
-      pMVar15->label = pcVar3;
-      pMVar15->accessCount = iVar9;
-      *(undefined4 *)&pMVar15->field_0xc = uVar10;
-      pMVar15->ticksSelf = uVar4;
-      pMVar15->ticksFile = uVar5;
+    if (pMVar17 != _Mid) {
+      iVar7 = _Mid->accessCount;
+      uVar8 = *(undefined4 *)&_Mid->field_0xc;
+      uVar1 = _Mid->ticksSelf;
+      uVar2 = _Mid->ticksFile;
+      pcVar3 = pMVar17->label;
+      iVar9 = pMVar17->accessCount;
+      uVar10 = *(undefined4 *)&pMVar17->field_0xc;
+      uVar4 = pMVar17->ticksSelf;
+      uVar5 = pMVar17->ticksFile;
+      pMVar17->label = _Mid->label;
+      pMVar17->accessCount = iVar7;
+      *(undefined4 *)&pMVar17->field_0xc = uVar8;
+      pMVar17->ticksSelf = uVar1;
+      pMVar17->ticksFile = uVar2;
+      _Mid->label = pcVar3;
+      _Mid->accessCount = iVar9;
+      *(undefined4 *)&_Mid->field_0xc = uVar10;
+      _Mid->ticksSelf = uVar4;
+      _Mid->ticksFile = uVar5;
     }
-    pMVar18 = pMVar18 + 1;
+    pMVar17 = pMVar17 + 1;
   }
-  pMVar15 = pMVar15 + 1;
+  _Mid = _Mid + 1;
   goto joined_r0x0001413a4a7c;
 }
 
@@ -1211,8 +1213,8 @@ joined_r0x0001413a4abd:
 void __cdecl
 std::
 _Sort_unchecked<MapProfileHotSpot_*,bool_(__cdecl*)(MapProfileHotSpot_const_&,MapProfileHotSpot_const_&)>
-          (MapProfileHotSpot *param_1,MapProfileHotSpot *param_2,long64 param_3,
-          _func___cdecl_bool_MapProfileHotSpot_ptr_MapProfileHotSpot_ptr *param_4)
+          (MapProfileHotSpot *_First,MapProfileHotSpot *_Last,long64 _Ideal,
+          _func___cdecl_bool_MapProfileHotSpot_ptr_MapProfileHotSpot_ptr *_Pred)
 
 {
   ulong64 uVar1;
@@ -1236,29 +1238,29 @@ _Sort_unchecked<MapProfileHotSpot_*,bool_(__cdecl*)(MapProfileHotSpot_const_&,Ma
   ulong64 uStack_48;
   ulong64 uStack_40;
   
-  lVar9 = (longlong)param_2 - (longlong)param_1;
-  local_res10 = param_2;
+  lVar9 = (longlong)_Last - (longlong)_First;
+  local_res10 = _Last;
   do {
     lVar9 = lVar9 >> 5;
     if (lVar9 < 0x21) {
 LAB_1413a4e75:
-      if ((1 < lVar9) && (pMVar16 = param_1, pMVar10 = param_1, param_1 != param_2)) {
-        while (pMVar10 = pMVar10 + 1, pMVar10 != param_2) {
+      if ((1 < lVar9) && (pMVar16 = _First, pMVar10 = _First, _First != _Last)) {
+        while (pMVar10 = pMVar10 + 1, pMVar10 != _Last) {
           local_58._0_8_ = pMVar10->label;
           local_58._8_8_ = *(undefined8 *)&pMVar10->accessCount;
           uStack_48 = pMVar10->ticksSelf;
           uStack_40 = pMVar10->ticksFile;
-          bVar8 = (*param_4)((MapProfileHotSpot *)local_58,param_1);
+          bVar8 = (*_Pred)((MapProfileHotSpot *)local_58,_First);
           if (bVar8) {
-            memmove((void *)((longlong)pMVar16 + (0x40 - ((longlong)pMVar10 - (longlong)param_1))),
-                    param_1,(longlong)pMVar10 - (longlong)param_1);
-            param_1->label = (char *)local_58._0_8_;
-            *(undefined8 *)&param_1->accessCount = local_58._8_8_;
-            param_1->ticksSelf = uStack_48;
-            param_1->ticksFile = uStack_40;
+            memmove((void *)((longlong)pMVar16 + (0x40 - ((longlong)pMVar10 - (longlong)_First))),
+                    _First,(longlong)pMVar10 - (longlong)_First);
+            _First->label = (char *)local_58._0_8_;
+            *(undefined8 *)&_First->accessCount = local_58._8_8_;
+            _First->ticksSelf = uStack_48;
+            _First->ticksFile = uStack_40;
           }
           else {
-            bVar8 = (*param_4)((MapProfileHotSpot *)local_58,pMVar16);
+            bVar8 = (*_Pred)((MapProfileHotSpot *)local_58,pMVar16);
             pMVar7 = pMVar16;
             pMVar11 = pMVar10;
             pMVar12 = pMVar10;
@@ -1274,7 +1276,7 @@ LAB_1413a4e75:
                 *(undefined4 *)&pMVar11->field_0xc = uVar5;
                 pMVar11->ticksSelf = uVar1;
                 pMVar11->ticksFile = uVar2;
-                bVar8 = (*param_4)((MapProfileHotSpot *)local_58,pMVar12 + -1);
+                bVar8 = (*_Pred)((MapProfileHotSpot *)local_58,pMVar12 + -1);
                 pMVar7 = pMVar12 + -1;
                 pMVar11 = pMVar12;
               } while (bVar8);
@@ -1289,13 +1291,13 @@ LAB_1413a4e75:
       }
       return;
     }
-    if (param_3 < 1) {
+    if (_Ideal < 1) {
       if (0x20 < lVar9) {
-        uVar14 = (longlong)param_2 - (longlong)param_1 >> 5;
-        lVar9 = (longlong)param_2 - (longlong)param_1 >> 6;
+        uVar14 = (longlong)_Last - (longlong)_First >> 5;
+        lVar9 = (longlong)_Last - (longlong)_First >> 6;
         if (0 < lVar9) {
           lVar15 = (longlong)(uVar14 - 1) >> 1;
-          pMVar10 = param_1 + lVar9;
+          pMVar10 = _First + lVar9;
           do {
             lVar9 = lVar9 + -1;
             local_58._0_8_ = pMVar10[-1].label;
@@ -1305,16 +1307,16 @@ LAB_1413a4e75:
             lVar3 = lVar9;
             while (lVar3 < lVar15) {
               lVar13 = lVar3 * 2 + 2;
-              bVar8 = (*param_4)(param_1 + lVar13,param_1 + lVar13 + -1);
+              bVar8 = (*_Pred)(_First + lVar13,_First + lVar13 + -1);
               if (bVar8) {
                 lVar13 = lVar3 * 2 + 1;
               }
-              pMVar16 = param_1 + lVar13;
+              pMVar16 = _First + lVar13;
               iVar4 = pMVar16->accessCount;
               uVar5 = *(undefined4 *)&pMVar16->field_0xc;
               uVar1 = pMVar16->ticksSelf;
               uVar2 = pMVar16->ticksFile;
-              pMVar7 = param_1 + lVar3;
+              pMVar7 = _First + lVar3;
               pMVar7->label = pMVar16->label;
               pMVar7->accessCount = iVar4;
               *(undefined4 *)&pMVar7->field_0xc = uVar5;
@@ -1323,12 +1325,12 @@ LAB_1413a4e75:
               lVar3 = lVar13;
             }
             if ((lVar3 == lVar15) && ((uVar14 & 1) == 0)) {
-              pMVar7 = param_1 + (uVar14 - 1);
+              pMVar7 = _First + (uVar14 - 1);
               iVar4 = pMVar7->accessCount;
               uVar5 = *(undefined4 *)&pMVar7->field_0xc;
               uVar1 = pMVar7->ticksSelf;
               uVar2 = pMVar7->ticksFile;
-              pMVar16 = param_1 + lVar3;
+              pMVar16 = _First + lVar3;
               pMVar16->label = pMVar7->label;
               pMVar16->accessCount = iVar4;
               *(undefined4 *)&pMVar16->field_0xc = uVar5;
@@ -1338,14 +1340,14 @@ LAB_1413a4e75:
             }
             while (lVar9 < lVar3) {
               lVar13 = lVar3 + -1 >> 1;
-              pMVar16 = param_1 + lVar13;
-              bVar8 = (*param_4)(pMVar16,(MapProfileHotSpot *)local_58);
+              pMVar16 = _First + lVar13;
+              bVar8 = (*_Pred)(pMVar16,(MapProfileHotSpot *)local_58);
               if (!bVar8) break;
               iVar4 = pMVar16->accessCount;
               uVar5 = *(undefined4 *)&pMVar16->field_0xc;
               uVar1 = pMVar16->ticksSelf;
               uVar2 = pMVar16->ticksFile;
-              pMVar7 = param_1 + lVar3;
+              pMVar7 = _First + lVar3;
               pMVar7->label = pMVar16->label;
               pMVar7->accessCount = iVar4;
               *(undefined4 *)&pMVar7->field_0xc = uVar5;
@@ -1353,64 +1355,64 @@ LAB_1413a4e75:
               pMVar7->ticksFile = uVar2;
               lVar3 = lVar13;
             }
-            pMVar16 = param_1 + lVar3;
+            pMVar16 = _First + lVar3;
             pMVar16->label = (char *)local_58._0_8_;
             *(undefined8 *)&pMVar16->accessCount = local_58._8_8_;
             pMVar16->ticksSelf = uStack_48;
             pMVar16->ticksFile = uStack_40;
-            param_2 = local_res10;
+            _Last = local_res10;
             pMVar10 = pMVar10 + -1;
           } while (0 < lVar9);
         }
         if ((longlong)uVar14 < 2) {
           return;
         }
-        pMVar10 = param_2 + -1;
+        pMVar10 = _Last + -1;
         do {
           if (1 < (longlong)uVar14) {
             local_58._0_8_ = pMVar10->label;
             local_58._8_8_ = *(undefined8 *)&pMVar10->accessCount;
             uStack_48 = pMVar10->ticksSelf;
             uStack_40 = pMVar10->ticksFile;
-            iVar4 = param_1->accessCount;
-            uVar5 = *(undefined4 *)&param_1->field_0xc;
-            uVar1 = param_1->ticksSelf;
-            uVar2 = param_1->ticksFile;
-            pMVar10->label = param_1->label;
+            iVar4 = _First->accessCount;
+            uVar5 = *(undefined4 *)&_First->field_0xc;
+            uVar1 = _First->ticksSelf;
+            uVar2 = _First->ticksFile;
+            pMVar10->label = _First->label;
             pMVar10->accessCount = iVar4;
             *(undefined4 *)&pMVar10->field_0xc = uVar5;
             pMVar10->ticksSelf = uVar1;
             pMVar10->ticksFile = uVar2;
             _Pop_heap_hole_by_index<MapProfileHotSpot_*,MapProfileHotSpot,bool_(__cdecl*)(MapProfileHotSpot_const_&,MapProfileHotSpot_const_&)>
-                      (param_1,0,(longlong)pMVar10 - (longlong)param_1 >> 5,
-                       (MapProfileHotSpot *)local_58,param_4);
+                      (_First,0,(longlong)pMVar10 - (longlong)_First >> 5,
+                       (MapProfileHotSpot *)local_58,_Pred);
           }
           pMVar10 = pMVar10 + -1;
-          uVar14 = (longlong)pMVar10 + (0x20 - (longlong)param_1) >> 5;
+          uVar14 = (longlong)pMVar10 + (0x20 - (longlong)_First) >> 5;
         } while (1 < (longlong)uVar14);
         return;
       }
       goto LAB_1413a4e75;
     }
     _Partition_by_median_guess_unchecked<MapProfileHotSpot_*,bool_(__cdecl*)(MapProfileHotSpot_const_&,MapProfileHotSpot_const_&)>
-              ((pair<MapProfileHotSpot_*,MapProfileHotSpot_*> *)local_58,param_1,param_2,param_4);
+              ((pair<MapProfileHotSpot_*,MapProfileHotSpot_*> *)local_58,_First,_Last,_Pred);
     uVar6 = local_58._8_8_;
     pMVar10 = (MapProfileHotSpot *)local_58._0_8_;
-    param_3 = (param_3 >> 1) + (param_3 >> 2);
-    if ((longlong)(local_58._0_8_ - (longlong)param_1 & 0xffffffffffffffe0U) <
-        (longlong)((longlong)param_2 - local_58._8_8_ & 0xffffffffffffffe0U)) {
+    _Ideal = (_Ideal >> 1) + (_Ideal >> 2);
+    if ((longlong)(local_58._0_8_ - (longlong)_First & 0xffffffffffffffe0U) <
+        (longlong)((longlong)_Last - local_58._8_8_ & 0xffffffffffffffe0U)) {
       _Sort_unchecked<MapProfileHotSpot_*,bool_(__cdecl*)(MapProfileHotSpot_const_&,MapProfileHotSpot_const_&)>
-                (param_1,(MapProfileHotSpot *)local_58._0_8_,param_3,param_4);
-      param_1 = (MapProfileHotSpot *)uVar6;
-      pMVar10 = param_2;
+                (_First,(MapProfileHotSpot *)local_58._0_8_,_Ideal,_Pred);
+      _First = (MapProfileHotSpot *)uVar6;
+      pMVar10 = _Last;
     }
     else {
       _Sort_unchecked<MapProfileHotSpot_*,bool_(__cdecl*)(MapProfileHotSpot_const_&,MapProfileHotSpot_const_&)>
-                ((MapProfileHotSpot *)local_58._8_8_,param_2,param_3,param_4);
+                ((MapProfileHotSpot *)local_58._8_8_,_Last,_Ideal,_Pred);
       local_res10 = pMVar10;
     }
-    lVar9 = (longlong)pMVar10 - (longlong)param_1;
-    param_2 = pMVar10;
+    lVar9 = (longlong)pMVar10 - (longlong)_First;
+    _Last = pMVar10;
   } while( true );
 }
 

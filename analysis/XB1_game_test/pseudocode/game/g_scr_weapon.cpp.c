@@ -25,12 +25,12 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl GScr_Weapon_PrintTable(scrContext_t *param_1)
+void __cdecl GScr_Weapon_PrintTable(scrContext_t *scrContext)
 
 {
-  GScrWeaponTable *pGVar1;
-  ushort uVar2;
-  ushort *puVar3;
+  GScrWeaponTable *r_weapon;
+  ushort uVar1;
+  ushort *puVar2;
   undefined1 auStack_258 [32];
   uint local_238;
   char local_228 [512];
@@ -38,19 +38,19 @@ void __cdecl GScr_Weapon_PrintTable(scrContext_t *param_1)
   
   local_28 = __security_cookie ^ (ulonglong)auStack_258;
   Com_Printf(0x18,"----- BEGIN WEAPON LIST -----\n");
-  pGVar1 = ScriptContext_GetWeaponTableConst(param_1);
-  uVar2 = 0;
-  puVar3 = pGVar1->refCount;
+  r_weapon = ScriptContext_GetWeaponTableConst(scrContext);
+  uVar1 = 0;
+  puVar2 = r_weapon->refCount;
   do {
-    if (*puVar3 != 0) {
-      BG_GetWeaponNameComplete((Weapon *)pGVar1,pGVar1->data[0].isAlternate,local_228,0x200);
-      local_238 = (uint)uVar2;
+    if (*puVar2 != 0) {
+      BG_GetWeaponNameComplete((Weapon *)r_weapon,r_weapon->data[0].isAlternate,local_228,0x200);
+      local_238 = (uint)uVar1;
       Com_Printf(0x18,"%s -- cnt:%d  idx:%d\n");
     }
-    uVar2 = uVar2 + 1;
-    puVar3 = puVar3 + 1;
-    pGVar1 = (GScrWeaponTable *)(pGVar1->data + 1);
-  } while (uVar2 < 1000);
+    uVar1 = uVar1 + 1;
+    puVar2 = puVar2 + 1;
+    r_weapon = (GScrWeaponTable *)(r_weapon->data + 1);
+  } while (uVar1 < 1000);
   Com_Printf(0x18,"----- END WEAPON LIST -----\n");
   return;
 }
@@ -65,17 +65,17 @@ void __cdecl GScr_Weapon_PrintTable(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-ushort __cdecl GScr_Weapon_GetReferenceCount(scrContext_t *param_1,scr_weapon_t param_2)
+ushort __cdecl GScr_Weapon_GetReferenceCount(scrContext_t *scrContext,scr_weapon_t weap)
 
 {
   ushort uVar1;
   GScrWeaponTable *pGVar2;
   
-  if (param_2 == 0) {
+  if (weap == 0) {
     return 0;
   }
-  pGVar2 = ScriptContext_GetWeaponTableConst(param_1);
-  uVar1 = truncate_cast<unsigned_short,enum_scr_weapon_t>(param_2);
+  pGVar2 = ScriptContext_GetWeaponTableConst(scrContext);
+  uVar1 = truncate_cast<unsigned_short,enum_scr_weapon_t>(weap);
   if (999 < (ushort)(uVar1 - 1)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_weapon.cpp",0x46,
@@ -89,7 +89,7 @@ ushort __cdecl GScr_Weapon_GetReferenceCount(scrContext_t *param_1,scr_weapon_t 
 
 // 140A5DD40  GScr_Weapon_GetBucket  (game/g_scr_weapon.cpp:81)
 
-ushort __cdecl GScr_Weapon_GetBucket(GScrWeaponData *param_1)
+ushort __cdecl GScr_Weapon_GetBucket(GScrWeaponData *weapData)
 
 {
   Weapon *pWVar1;
@@ -97,19 +97,19 @@ ushort __cdecl GScr_Weapon_GetBucket(GScrWeaponData *param_1)
   uint uVar3;
   GScrWeaponData *pGVar4;
   
-  if (param_1 == (GScrWeaponData *)0x0) {
+  if (weapData == (GScrWeaponData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_weapon.cpp",0x52,
                        ASSERT_TYPE_ASSERT,"( weapData )","%s");
   }
   uVar3 = 0;
-  pGVar4 = param_1;
-  if (param_1 <= param_1 + 1) {
+  pGVar4 = weapData;
+  if (weapData <= weapData + 1) {
     do {
       pWVar1 = &pGVar4->weapon;
       pGVar4 = (GScrWeaponData *)((longlong)&(pGVar4->weapon).weaponIdx + 1);
       uVar3 = uVar3 * 0x1000193 ^ (uint)(byte)pWVar1->weaponIdx;
-    } while ((longlong)pGVar4 - (longlong)param_1 != 0x3e);
+    } while ((longlong)pGVar4 - (longlong)weapData != 0x3e);
   }
   uVar2 = truncate_cast<unsigned_short,unsigned_int>(uVar3 % 0x511);
   return uVar2;
@@ -125,7 +125,7 @@ ushort __cdecl GScr_Weapon_GetBucket(GScrWeaponData *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-ushort __cdecl GScr_Weapon_Insert(scrContext_t *param_1,GScrWeaponData *param_2)
+ushort __cdecl GScr_Weapon_Insert(scrContext_t *scrContext,GScrWeaponData *weapData)
 
 {
   ushort uVar1;
@@ -142,18 +142,18 @@ ushort __cdecl GScr_Weapon_Insert(scrContext_t *param_1,GScrWeaponData *param_2)
   GScrWeaponTable *pGVar12;
   GScrWeaponData *pGVar13;
   
-  if (param_2 == (GScrWeaponData *)0x0) {
+  if (weapData == (GScrWeaponData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_weapon.cpp",199,
                        ASSERT_TYPE_ASSERT,"( weapData != nullptr )","%s");
   }
-  uVar10 = GScr_Weapon_GetBucket(param_2);
-  if (param_2 == (GScrWeaponData *)0x0) {
+  uVar10 = GScr_Weapon_GetBucket(weapData);
+  if (weapData == (GScrWeaponData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_weapon.cpp",0x5f,
                        ASSERT_TYPE_ASSERT,"( weapData != nullptr )","%s");
   }
-  pGVar12 = ScriptContext_GetWeaponTableConst(param_1);
+  pGVar12 = ScriptContext_GetWeaponTableConst(scrContext);
   if (0x510 < uVar10) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_weapon.cpp",0x62,
@@ -167,12 +167,12 @@ ushort __cdecl GScr_Weapon_Insert(scrContext_t *param_1,GScrWeaponData *param_2)
   do {
     if (uVar1 == 0xffff) {
 LAB_140a5e624:
-      if (param_2 == (GScrWeaponData *)0x0) {
+      if (weapData == (GScrWeaponData *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_weapon.cpp",0x7a,
                            ASSERT_TYPE_ASSERT,"( weapData != nullptr )","%s");
       }
-      pGVar12 = ScriptContext_GetWeaponTable(param_1);
+      pGVar12 = ScriptContext_GetWeaponTable(scrContext);
       if (uVar10 < 0x511) {
         uVar1 = pGVar12->free;
         if (uVar1 != 0xffff) {
@@ -194,35 +194,35 @@ LAB_140a5e624:
             pGVar12->prev[pGVar12->bucket[uVar10]] = uVar1;
           }
           pGVar12->bucket[uVar10] = uVar1;
-          uVar10 = (param_2->weapon).stickerIndices[0];
-          uVar2 = (param_2->weapon).stickerIndices[1];
-          uVar6 = (param_2->weapon).stickerIndices[2];
-          uVar3 = *(undefined8 *)((param_2->weapon).stickerIndices + 3);
-          uVar4 = *(undefined8 *)((param_2->weapon).weaponAttachments + 2);
-          uVar5 = *(undefined8 *)((param_2->weapon).weaponAttachments + 10);
+          uVar10 = (weapData->weapon).stickerIndices[0];
+          uVar2 = (weapData->weapon).stickerIndices[1];
+          uVar6 = (weapData->weapon).stickerIndices[2];
+          uVar3 = *(undefined8 *)((weapData->weapon).stickerIndices + 3);
+          uVar4 = *(undefined8 *)((weapData->weapon).weaponAttachments + 2);
+          uVar5 = *(undefined8 *)((weapData->weapon).weaponAttachments + 10);
           pGVar13 = pGVar12->data + uVar1;
-          (pGVar13->weapon).weaponIdx = (param_2->weapon).weaponIdx;
+          (pGVar13->weapon).weaponIdx = (weapData->weapon).weaponIdx;
           (pGVar13->weapon).stickerIndices[0] = uVar10;
           (pGVar13->weapon).stickerIndices[1] = uVar2;
           (pGVar13->weapon).stickerIndices[2] = uVar6;
           *(undefined8 *)((pGVar13->weapon).stickerIndices + 3) = uVar3;
           *(undefined8 *)((pGVar13->weapon).weaponAttachments + 2) = uVar4;
           *(undefined8 *)((pGVar13->weapon).weaponAttachments + 10) = uVar5;
-          uVar3 = *(undefined8 *)((param_2->weapon).attachmentVariationIndices + 0xd);
+          uVar3 = *(undefined8 *)((weapData->weapon).attachmentVariationIndices + 0xd);
           *(undefined8 *)((pGVar13->weapon).attachmentVariationIndices + 5) =
-               *(undefined8 *)((param_2->weapon).attachmentVariationIndices + 5);
+               *(undefined8 *)((weapData->weapon).attachmentVariationIndices + 5);
           *(undefined8 *)((pGVar13->weapon).attachmentVariationIndices + 0xd) = uVar3;
           *(undefined8 *)((pGVar13->weapon).attachmentVariationIndices + 0x15) =
-               *(undefined8 *)((param_2->weapon).attachmentVariationIndices + 0x15);
-          uVar7 = (param_2->weapon).weaponLootId;
-          uVar8 = (param_2->weapon).scopeVariation;
-          uVar9 = (param_2->weapon).visualAttachmentHighAddr;
-          (pGVar13->weapon).weaponCamo = (param_2->weapon).weaponCamo;
+               *(undefined8 *)((weapData->weapon).attachmentVariationIndices + 0x15);
+          uVar7 = (weapData->weapon).weaponLootId;
+          uVar8 = (weapData->weapon).scopeVariation;
+          uVar9 = (weapData->weapon).visualAttachmentHighAddr;
+          (pGVar13->weapon).weaponCamo = (weapData->weapon).weaponCamo;
           (pGVar13->weapon).weaponLootId = uVar7;
           (pGVar13->weapon).scopeVariation = uVar8;
           (pGVar13->weapon).visualAttachmentHighAddr = uVar9;
-          uVar7 = param_2->pad;
-          pGVar13->isAlternate = param_2->isAlternate;
+          uVar7 = weapData->pad;
+          pGVar13->isAlternate = weapData->isAlternate;
           pGVar13->pad = uVar7;
         }
         return uVar1;
@@ -235,8 +235,8 @@ LAB_140a5e624:
                          "bucketIndex doesn\'t index ARRAY_COUNT( weapTable->bucket )\n\t%i not in [0, %i)"
                         );
     }
-    iVar11 = memcmp(pGVar12->data + uVar1,param_2,0x3c);
-    if ((iVar11 == 0) && (pGVar12->data[uVar1].isAlternate == param_2->isAlternate)) {
+    iVar11 = memcmp(pGVar12->data + uVar1,weapData,0x3c);
+    if ((iVar11 == 0) && (pGVar12->data[uVar1].isAlternate == weapData->isAlternate)) {
       if (uVar1 != 0xffff) {
         return uVar1;
       }
@@ -256,7 +256,7 @@ LAB_140a5e624:
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl GScr_Weapon_Erase(scrContext_t *param_1,ushort param_2)
+void __cdecl GScr_Weapon_Erase(scrContext_t *scrContext,ushort weapIndex)
 
 {
   ushort uVar1;
@@ -264,29 +264,29 @@ void __cdecl GScr_Weapon_Erase(scrContext_t *param_1,ushort param_2)
   ushort uVar3;
   GScrWeaponTable *pGVar4;
   
-  if (999 < param_2) {
+  if (999 < weapIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_weapon.cpp",0xd7,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( weapIndex ) < (unsigned)( MAX_SCRIPT_WEAPONS )",
                        "weapIndex doesn\'t index MAX_SCRIPT_WEAPONS\n\t%i not in [0, %i)");
   }
-  pGVar4 = ScriptContext_GetWeaponTableConst(param_1);
-  if (pGVar4->refCount[param_2] != 0) {
+  pGVar4 = ScriptContext_GetWeaponTableConst(scrContext);
+  if (pGVar4->refCount[weapIndex] != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_weapon.cpp",0xda,
                        ASSERT_TYPE_ASSERT,"( weapTable->refCount[weapIndex] ) == ( 0 )",
                        "weapTable->refCount[weapIndex] == 0\n\t%i, %i");
   }
-  uVar3 = GScr_Weapon_GetBucket(pGVar4->data + param_2);
-  if (999 < param_2) {
+  uVar3 = GScr_Weapon_GetBucket(pGVar4->data + weapIndex);
+  if (999 < weapIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_weapon.cpp",0xa0,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( weapIndex ) < (unsigned)( MAX_SCRIPT_WEAPONS )",
                        "weapIndex doesn\'t index MAX_SCRIPT_WEAPONS\n\t%i not in [0, %i)");
   }
-  pGVar4 = ScriptContext_GetWeaponTable(param_1);
+  pGVar4 = ScriptContext_GetWeaponTable(scrContext);
   if (0x510 < uVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_weapon.cpp",0xa3,
@@ -296,15 +296,15 @@ void __cdecl GScr_Weapon_Erase(scrContext_t *param_1,ushort param_2)
                        "bucketIndex doesn\'t index ARRAY_COUNT( weapTable->bucket )\n\t%i not in [0, %i)"
                       );
   }
-  uVar1 = pGVar4->next[param_2];
-  uVar2 = pGVar4->prev[param_2];
+  uVar1 = pGVar4->next[weapIndex];
+  uVar2 = pGVar4->prev[weapIndex];
   if (uVar1 != 0xffff) {
     pGVar4->prev[uVar1] = uVar2;
   }
   if (uVar2 != 0xffff) {
     pGVar4->next[uVar2] = uVar1;
   }
-  if (pGVar4->bucket[uVar3] == param_2) {
+  if (pGVar4->bucket[uVar3] == weapIndex) {
     if (uVar2 != 0xffff) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_weapon.cpp",0xb4,
@@ -313,12 +313,12 @@ void __cdecl GScr_Weapon_Erase(scrContext_t *param_1,ushort param_2)
     }
     pGVar4->bucket[uVar3] = uVar1;
   }
-  pGVar4->next[param_2] = pGVar4->free;
-  pGVar4->prev[param_2] = 0xffff;
+  pGVar4->next[weapIndex] = pGVar4->free;
+  pGVar4->prev[weapIndex] = 0xffff;
   if (pGVar4->free != 0xffff) {
-    pGVar4->prev[pGVar4->free] = param_2;
+    pGVar4->prev[pGVar4->free] = weapIndex;
   }
-  pGVar4->free = param_2;
+  pGVar4->free = weapIndex;
   return;
 }
 
@@ -332,17 +332,17 @@ void __cdecl GScr_Weapon_Erase(scrContext_t *param_1,ushort param_2)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-GScrWeaponData * __cdecl GScr_Weapon_GetWeaponData(scrContext_t *param_1,scr_weapon_t param_2)
+GScrWeaponData * __cdecl GScr_Weapon_GetWeaponData(scrContext_t *scrContext,scr_weapon_t weap)
 
 {
   ushort uVar1;
   GScrWeaponTable *pGVar2;
   
-  if (param_2 == 0) {
+  if (weap == 0) {
     return &s_nullWeapon;
   }
-  pGVar2 = ScriptContext_GetWeaponTableConst(param_1);
-  uVar1 = truncate_cast<unsigned_short,enum_scr_weapon_t>(param_2);
+  pGVar2 = ScriptContext_GetWeaponTableConst(scrContext);
+  uVar1 = truncate_cast<unsigned_short,enum_scr_weapon_t>(weap);
   if (999 < (ushort)(uVar1 - 1)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_weapon.cpp",0x46,
@@ -351,15 +351,15 @@ GScrWeaponData * __cdecl GScr_Weapon_GetWeaponData(scrContext_t *param_1,scr_wea
                        "weapIndex doesn\'t index MAX_SCRIPT_WEAPONS\n\t%i not in [0, %i)");
   }
   if (pGVar2->refCount[(ushort)(uVar1 - 1)] == 0) {
-    GScr_Weapon_GetReferenceCount(param_1,param_2);
+    GScr_Weapon_GetReferenceCount(scrContext,weap);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_weapon.cpp",0xe8,
                        ASSERT_TYPE_ASSERT,
                        "( GScr_Weapon_GetReferenceCount( scrContext, weap ) ) > ( 0 )",
                        "GScr_Weapon_GetReferenceCount( scrContext, weap ) > 0\n\t%i, %i");
   }
-  pGVar2 = ScriptContext_GetWeaponTableConst(param_1);
-  uVar1 = (short)param_2 - 1;
+  pGVar2 = ScriptContext_GetWeaponTableConst(scrContext);
+  uVar1 = (short)weap - 1;
   if (999 < uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_weapon.cpp",0xed,
@@ -380,7 +380,7 @@ GScrWeaponData * __cdecl GScr_Weapon_GetWeaponData(scrContext_t *param_1,scr_wea
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl GScr_Weapon_ValidateReferences(scrContext_t *param_1)
+void __cdecl GScr_Weapon_ValidateReferences(scrContext_t *scrContext)
 
 {
   ushort uVar1;
@@ -388,7 +388,7 @@ void __cdecl GScr_Weapon_ValidateReferences(scrContext_t *param_1)
   ushort *puVar3;
   longlong local_res10;
   
-  pGVar2 = ScriptContext_GetWeaponTableConst(param_1);
+  pGVar2 = ScriptContext_GetWeaponTableConst(scrContext);
   local_res10 = 0x511;
   puVar3 = pGVar2->bucket;
   do {
@@ -443,47 +443,47 @@ void __cdecl GScr_Weapon_ValidateReferences(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl GScr_Weapon_Init(scrContext_t *param_1,bool param_2)
+void __cdecl GScr_Weapon_Init(scrContext_t *scrContext,bool isFullInit)
 
 {
   ushort uVar1;
   ushort uVar2;
-  GScrWeaponTable *pGVar3;
-  ulonglong uVar4;
-  longlong lVar5;
-  ushort *puVar6;
-  ushort uVar7;
+  GScrWeaponTable *mem;
+  ulonglong uVar3;
+  longlong lVar4;
+  ushort *puVar5;
+  ushort uVar6;
   
-  pGVar3 = ScriptContext_GetWeaponTable(param_1);
-  if (param_2) {
-    DebugWipe(pGVar3,0x113c4);
-    pGVar3->free = 0;
-    pGVar3->prev[0] = 0xffff;
-    pGVar3->next[pGVar3->free] = 1;
-    uVar7 = pGVar3->next[pGVar3->free];
-    if (uVar7 < 1000) {
-      uVar4 = (ulonglong)uVar7;
-      uVar2 = uVar7 + 1;
-      uVar7 = 1000;
-      puVar6 = pGVar3->next + uVar4;
+  mem = ScriptContext_GetWeaponTable(scrContext);
+  if (isFullInit) {
+    DebugWipe(mem,0x113c4);
+    mem->free = 0;
+    mem->prev[0] = 0xffff;
+    mem->next[mem->free] = 1;
+    uVar6 = mem->next[mem->free];
+    if (uVar6 < 1000) {
+      uVar3 = (ulonglong)uVar6;
+      uVar2 = uVar6 + 1;
+      uVar6 = 1000;
+      puVar5 = mem->next + uVar3;
       do {
         uVar1 = uVar2 - 2;
-        *puVar6 = uVar2;
+        *puVar5 = uVar2;
         uVar2 = uVar2 + 1;
-        puVar6[1000] = uVar1;
-        puVar6 = puVar6 + 1;
+        puVar5[1000] = uVar1;
+        puVar5 = puVar5 + 1;
       } while (uVar2 < 0x3e9);
     }
-    pGVar3->refCount[(ulonglong)uVar7 + 999] = 0xffff;
-    puVar6 = pGVar3->bucket;
-    for (lVar5 = 0x511; lVar5 != 0; lVar5 = lVar5 + -1) {
-      *puVar6 = 0xffff;
-      puVar6 = puVar6 + 1;
+    mem->refCount[(ulonglong)uVar6 + 999] = 0xffff;
+    puVar5 = mem->bucket;
+    for (lVar4 = 0x511; lVar4 != 0; lVar4 = lVar4 + -1) {
+      *puVar5 = 0xffff;
+      puVar5 = puVar5 + 1;
     }
-    memset(pGVar3->refCount,0,2000);
+    memset(mem->refCount,0,2000);
     return;
   }
-  GScr_Weapon_ValidateReferences(param_1);
+  GScr_Weapon_ValidateReferences(scrContext);
   return;
 }
 
@@ -498,7 +498,7 @@ void __cdecl GScr_Weapon_Init(scrContext_t *param_1,bool param_2)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 
-void __cdecl GScr_Weapon_Shutdown(scrContext_t *param_1,bool param_2)
+void __cdecl GScr_Weapon_Shutdown(scrContext_t *scrContext,bool isFullClear)
 
 {
   ushort uVar1;
@@ -506,8 +506,8 @@ void __cdecl GScr_Weapon_Shutdown(scrContext_t *param_1,bool param_2)
   ushort *puVar3;
   longlong local_res20;
   
-  if (param_2) {
-    pGVar2 = ScriptContext_GetWeaponTable(param_1);
+  if (isFullClear) {
+    pGVar2 = ScriptContext_GetWeaponTable(scrContext);
     local_res20 = 0x511;
     puVar3 = pGVar2->bucket;
     do {
@@ -525,12 +525,12 @@ void __cdecl GScr_Weapon_Shutdown(scrContext_t *param_1,bool param_2)
                              ASSERT_TYPE_ASSERT,"( weapTable->refCount[weapIndex] ) != ( 0 )",
                              "weapTable->refCount[weapIndex] != 0\n\t%i, %i");
         }
-        Scr_FreeEntityNum(param_1,uVar1 + 1,ENTITY_CLASS_SAVED_COUNT);
+        Scr_FreeEntityNum(scrContext,uVar1 + 1,ENTITY_CLASS_SAVED_COUNT);
       }
       puVar3 = puVar3 + 1;
       local_res20 = local_res20 + -1;
     } while (local_res20 != 0);
-    Scr_FreeEntityNum(param_1,0,ENTITY_CLASS_SAVED_COUNT);
+    Scr_FreeEntityNum(scrContext,0,ENTITY_CLASS_SAVED_COUNT);
   }
   return;
 }
@@ -547,18 +547,18 @@ void __cdecl GScr_Weapon_Shutdown(scrContext_t *param_1,bool param_2)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl GScr_Weapon_Save(scrContext_t *param_1,scr_weapon_t param_2,MemoryFile *param_3)
+void __cdecl GScr_Weapon_Save(scrContext_t *scrContext,scr_weapon_t weap,MemoryFile *memFile)
 
 {
-  GScrWeaponData *pGVar1;
+  GScrWeaponData *r_weapon;
   undefined1 auStack_238 [32];
   char local_218 [512];
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_238;
-  pGVar1 = GScr_Weapon_GetWeaponData(param_1,param_2);
-  BG_GetWeaponNameComplete(&pGVar1->weapon,pGVar1->isAlternate,local_218,0x200);
-  MemFile_WriteCString(param_3,local_218);
+  r_weapon = GScr_Weapon_GetWeaponData(scrContext,weap);
+  BG_GetWeaponNameComplete(&r_weapon->weapon,r_weapon->isAlternate,local_218,0x200);
+  MemFile_WriteCString(memFile,local_218);
   return;
 }
 
@@ -574,19 +574,19 @@ void __cdecl GScr_Weapon_Save(scrContext_t *param_1,scr_weapon_t param_2,MemoryF
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-scr_weapon_t __cdecl GScr_Weapon_Load(scrContext_t *param_1,MemoryFile *param_2)
+scr_weapon_t __cdecl GScr_Weapon_Load(scrContext_t *scrContext,MemoryFile *memFile)
 
 {
   bool bVar1;
   scr_weapon_t sVar2;
-  char *pcVar3;
+  char *name;
   undefined1 auStackY_88 [32];
   Weapon local_58;
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_88;
-  pcVar3 = MemFile_ReadCString(param_2);
-  bVar1 = BG_Weapons_GetFullWeaponForName(pcVar3,&local_58,BG_FindBaseWeaponForName);
+  name = MemFile_ReadCString(memFile);
+  bVar1 = BG_Weapons_GetFullWeaponForName(name,&local_58,BG_FindBaseWeaponForName);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_weapon.cpp",0x15e,
@@ -594,8 +594,8 @@ scr_weapon_t __cdecl GScr_Weapon_Load(scrContext_t *param_1,MemoryFile *param_2)
                        "(BG_Weapons_GetFullWeaponForName( weaponName, &weapon, BG_FindBaseWeaponForName ))"
                        ,"%s");
   }
-  bVar1 = BG_IsAlternate(pcVar3);
-  sVar2 = GScr_Weapon_Create(param_1,&local_58,bVar1);
+  bVar1 = BG_IsAlternate(name);
+  sVar2 = GScr_Weapon_Create(scrContext,&local_58,bVar1);
   return sVar2;
 }
 
@@ -609,7 +609,7 @@ scr_weapon_t __cdecl GScr_Weapon_Load(scrContext_t *param_1,MemoryFile *param_2)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl GScr_Weapon_LoadPost(scrContext_t *param_1)
+void __cdecl GScr_Weapon_LoadPost(scrContext_t *scrContext)
 
 {
   ushort uVar1;
@@ -617,7 +617,7 @@ void __cdecl GScr_Weapon_LoadPost(scrContext_t *param_1)
   ushort *puVar3;
   longlong lStackX_10;
   
-  pGVar2 = ScriptContext_GetWeaponTableConst(param_1);
+  pGVar2 = ScriptContext_GetWeaponTableConst(scrContext);
   lStackX_10 = 0x511;
   puVar3 = pGVar2->bucket;
   do {
@@ -682,53 +682,54 @@ void __cdecl GScr_Weapon_LoadPost(scrContext_t *param_1)
 
 bool __cdecl
 GScr_Weapon_GetAttachmentIndex
-          (scr_string_t param_1,WeaponAttachment **param_2,uint param_3,ushort *param_4)
+          (scr_string_t attachmentName,WeaponAttachment **attachments,uint numAttachments,
+          ushort *outAttachmentIndex)
 
 {
   ushort uVar1;
   
-  if ((param_3 != 0) && (param_2 == (WeaponAttachment **)0x0)) {
+  if ((numAttachments != 0) && (attachments == (WeaponAttachment **)0x0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_weapon.cpp",0x17f,
                        ASSERT_TYPE_ASSERT,"( (numAttachments == 0) || (attachments != nullptr) )",
                        "%s");
   }
-  if (param_4 == (ushort *)0x0) {
+  if (outAttachmentIndex == (ushort *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_weapon.cpp",0x180,
                        ASSERT_TYPE_ASSERT,"( outAttachmentIndex )","%s");
   }
   uVar1 = 0;
   while( true ) {
-    if (0xffff < param_3) {
+    if (0xffff < numAttachments) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                          ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
     }
-    if ((ushort)param_3 <= uVar1) {
-      *param_4 = 0;
+    if ((ushort)numAttachments <= uVar1) {
+      *outAttachmentIndex = 0;
       return false;
     }
-    if (param_2[uVar1] == (WeaponAttachment *)0x0) {
+    if (attachments[uVar1] == (WeaponAttachment *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_weapon.cpp",0x185,
                          ASSERT_TYPE_ASSERT,"( attachment )","%s");
     }
-    if (param_1 == param_2[uVar1]->internalName) break;
+    if (attachmentName == attachments[uVar1]->internalName) break;
     uVar1 = uVar1 + 1;
   }
-  *param_4 = uVar1;
+  *outAttachmentIndex = uVar1;
   return true;
 }
 
 
 // 140A5CD70  truncate_cast<unsigned_short,enum_scr_weapon_t>  (<external>/workspace/iw8/shared/codware/core/core_assert.h:394)
 
-ushort __cdecl truncate_cast<unsigned_short,enum_scr_weapon_t>(scr_weapon_t param_1)
+ushort __cdecl truncate_cast<unsigned_short,enum_scr_weapon_t>(scr_weapon_t val)
 
 {
-  if ((-1 < (int)param_1) && (param_1 < 0x10000)) {
-    return (ushort)param_1;
+  if ((-1 < (int)val) && (val < 0x10000)) {
+    return (ushort)val;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
@@ -759,19 +760,21 @@ ushort __cdecl truncate_cast<unsigned_short,enum_scr_weapon_t>(scr_weapon_t para
 
 void __cdecl
 GScr_Weapon_CheckAttachmentVariationIsValid
-          (scrContext_t *param_1,WeaponAttachment *param_2,int param_3,int param_4,uint param_5,
-          uchar param_6)
+          (scrContext_t *scrContext,WeaponAttachment *attachment,int attachmentVariationIndex,
+          int attachmentIndicesVarIndex,uint attachmentNameVarIndex,uchar attachmentType)
 
 {
-  char *pcVar1;
+  char *error;
   
-  if (param_2 != (WeaponAttachment *)0x0) {
-    if ((param_3 < 0) || ((param_3 != 0 && ((int)param_2->numModelVariations <= param_3)))) {
-      pcVar1 = va("%d attachment \'%s\' variation index %d is invalid. Model variation count: %d.");
-      if (-1 < param_4) {
-        param_5 = param_4;
+  if (attachment != (WeaponAttachment *)0x0) {
+    if ((attachmentVariationIndex < 0) ||
+       ((attachmentVariationIndex != 0 &&
+        ((int)attachment->numModelVariations <= attachmentVariationIndex)))) {
+      error = va("%d attachment \'%s\' variation index %d is invalid. Model variation count: %d.");
+      if (-1 < attachmentIndicesVarIndex) {
+        attachmentNameVarIndex = attachmentIndicesVarIndex;
       }
-      Scr_ParamError(COM_ERR_5166,param_1,param_5,pcVar1);
+      Scr_ParamError(COM_ERR_5166,scrContext,attachmentNameVarIndex,error);
     }
     return;
   }
@@ -804,95 +807,102 @@ GScr_Weapon_CheckAttachmentVariationIsValid
 
 void __cdecl
 GScr_Weapon_AddAttachmentToWeapon
-          (scrContext_t *param_1,uint param_2,int param_3,scr_string_t param_4,int param_5,
-          bool param_6,Weapon *param_7)
+          (scrContext_t *scrContext,uint attachmentNameVarIndex,int attachmentIndicesVarIndex,
+          scr_string_t attachmentName,int attachmentVariationIndex,bool errorOnDuplicate,
+          Weapon *outWeapon)
 
 {
   WeaponAttachment *pWVar1;
-  Weapon *pWVar2;
-  bool bVar3;
-  uchar uVar4;
-  byte bVar5;
-  ushort uVar6;
-  WeaponCompleteDef *pWVar7;
-  char *pcVar8;
-  ushort uVar9;
-  ulonglong uVar10;
-  AttachmentList *pAVar11;
-  AttachmentSlot AVar12;
-  ulonglong uVar13;
+  Weapon *weapon;
+  bool bVar2;
+  uchar uVar3;
+  byte bVar4;
+  ushort uVar5;
+  WeaponCompleteDef *pWVar6;
+  char *pcVar7;
+  ushort uVar8;
+  ulonglong uVar9;
+  AttachmentList *pAVar10;
+  AttachmentSlot val;
+  ulonglong uVar11;
   AttachmentSlot local_38 [4];
   
-  pWVar2 = param_7;
-  if (param_7 == (Weapon *)0x0) {
+  weapon = outWeapon;
+  if (outWeapon == (Weapon *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_weapon.cpp",0x1b7,
                        ASSERT_TYPE_ASSERT,"( outWeapon )","%s");
   }
-  pWVar7 = BG_WeaponCompleteDef(param_7,false);
-  uVar13 = 0;
-  pAVar11 = pWVar7->attachments;
+  pWVar6 = BG_WeaponCompleteDef(outWeapon,false);
+  uVar11 = 0;
+  pAVar10 = pWVar6->attachments;
   do {
-    bVar3 = GScr_Weapon_GetAttachmentIndex
-                      (param_4,pAVar11->attachments,pAVar11->attachmentCount,(ushort *)&param_7);
-    AVar12 = (AttachmentSlot)uVar13;
-    if (bVar3) {
-      local_38[0] = AVar12;
-      if ((param_6) && (uVar6 = BG_Weapon_GetPrimaryAttachmentIndex(pWVar2,local_38), uVar6 != 0)) {
-        pcVar8 = va("Trying to set more than one attachment in slot %d on weapon");
-        Scr_ParamError(COM_ERR_5167,param_1,param_2,pcVar8);
+    bVar2 = GScr_Weapon_GetAttachmentIndex
+                      (attachmentName,pAVar10->attachments,pAVar10->attachmentCount,
+                       (ushort *)&outWeapon);
+    val = (AttachmentSlot)uVar11;
+    if (bVar2) {
+      local_38[0] = val;
+      if ((errorOnDuplicate) &&
+         (uVar5 = BG_Weapon_GetPrimaryAttachmentIndex(weapon,local_38), uVar5 != 0)) {
+        pcVar7 = va("Trying to set more than one attachment in slot %d on weapon");
+        Scr_ParamError(COM_ERR_5167,scrContext,attachmentNameVarIndex,pcVar7);
       }
-      uVar10 = (ulonglong)(ushort)param_7;
-      BG_Weapon_SetPrimaryAttachmentIndex(local_38,(ushort)param_7 + 1,pWVar2);
-      pWVar1 = pAVar11->attachments[uVar10];
+      uVar9 = (ulonglong)(ushort)outWeapon;
+      BG_Weapon_SetPrimaryAttachmentIndex(local_38,(ushort)outWeapon + 1,weapon);
+      pWVar1 = pAVar10->attachments[uVar9];
       if (pWVar1 != (WeaponAttachment *)0x0) {
-        uVar4 = truncate_cast<unsigned_char,unsigned_int>(AVar12);
-        GScr_Weapon_CheckAttachmentVariationIsValid(param_1,pWVar1,param_5,param_3,param_2,uVar4);
-        uVar4 = truncate_cast<unsigned_char,int>(param_5);
-        pWVar2->attachmentVariationIndices[uVar13] = uVar4;
+        uVar3 = truncate_cast<unsigned_char,unsigned_int>(val);
+        GScr_Weapon_CheckAttachmentVariationIsValid
+                  (scrContext,pWVar1,attachmentVariationIndex,attachmentIndicesVarIndex,
+                   attachmentNameVarIndex,uVar3);
+        uVar3 = truncate_cast<unsigned_char,int>(attachmentVariationIndex);
+        weapon->attachmentVariationIndices[uVar11] = uVar3;
         return;
       }
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_weapon.cpp",0x1c9,
                          ASSERT_TYPE_ASSERT,"(attachment)","%s");
     }
-    uVar13 = (ulonglong)(AVar12 + ATT_SLOT_FRONT_PIECE);
-    pAVar11 = pAVar11 + 1;
-  } while (AVar12 + ATT_SLOT_FRONT_PIECE < 0xd);
-  bVar3 = GScr_Weapon_GetAttachmentIndex
-                    (param_4,pWVar7->attachments[0xd].attachments,
-                     pWVar7->attachments[0xd].attachmentCount,(ushort *)&param_7);
-  uVar6 = (ushort)param_7;
-  if (bVar3) {
-    uVar9 = 1 << ((byte)(ushort)param_7 & 0x1f);
-    if ((param_6) && ((pWVar2->weaponOthers & uVar9) != 0)) {
-      SL_ConvertToString(param_4);
-      pcVar8 = va("Trying to set the same other attachment (%s) more than once on weapon");
-      Scr_ParamError(COM_ERR_5180,param_1,param_2,pcVar8);
+    uVar11 = (ulonglong)(val + ATT_SLOT_FRONT_PIECE);
+    pAVar10 = pAVar10 + 1;
+  } while (val + ATT_SLOT_FRONT_PIECE < 0xd);
+  bVar2 = GScr_Weapon_GetAttachmentIndex
+                    (attachmentName,pWVar6->attachments[0xd].attachments,
+                     pWVar6->attachments[0xd].attachmentCount,(ushort *)&outWeapon);
+  uVar5 = (ushort)outWeapon;
+  if (bVar2) {
+    uVar8 = 1 << ((byte)(ushort)outWeapon & 0x1f);
+    if ((errorOnDuplicate) && ((weapon->weaponOthers & uVar8) != 0)) {
+      SL_ConvertToString(attachmentName);
+      pcVar7 = va("Trying to set the same other attachment (%s) more than once on weapon");
+      Scr_ParamError(COM_ERR_5180,scrContext,attachmentNameVarIndex,pcVar7);
     }
-    pWVar2->weaponOthers = pWVar2->weaponOthers | uVar9;
-    pWVar1 = pWVar7->attachments[0xd].attachments[uVar6];
+    weapon->weaponOthers = weapon->weaponOthers | uVar8;
+    pWVar1 = pWVar6->attachments[0xd].attachments[uVar5];
     if (pWVar1 == (WeaponAttachment *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_weapon.cpp",0x1df,
                          ASSERT_TYPE_ASSERT,"(attachment)","%s");
     }
-    if (0xf < uVar6) {
+    if (0xf < uVar5) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\q_shared.h",0x711,
                          ASSERT_TYPE_ASSERT,"(unsigned)( otherIndex ) < (unsigned)( 16 )",
                          "otherIndex doesn\'t index MAX_ATTACHMENT_OTHERS\n\t%i not in [0, %i)");
     }
-    uVar4 = truncate_cast<unsigned_char,unsigned_int>(uVar6 + 0xd);
-    GScr_Weapon_CheckAttachmentVariationIsValid(param_1,pWVar1,param_5,param_3,param_2,uVar4);
-    if (0xf < uVar6) {
+    uVar3 = truncate_cast<unsigned_char,unsigned_int>(uVar5 + 0xd);
+    GScr_Weapon_CheckAttachmentVariationIsValid
+              (scrContext,pWVar1,attachmentVariationIndex,attachmentIndicesVarIndex,
+               attachmentNameVarIndex,uVar3);
+    if (0xf < uVar5) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\q_shared.h",0x711,
                          ASSERT_TYPE_ASSERT,"(unsigned)( otherIndex ) < (unsigned)( 16 )",
                          "otherIndex doesn\'t index MAX_ATTACHMENT_OTHERS\n\t%i not in [0, %i)");
     }
-    bVar5 = truncate_cast<unsigned_char,unsigned_int>(uVar6 + 0xd);
-    if (0x1c < bVar5) {
+    bVar4 = truncate_cast<unsigned_char,unsigned_int>(uVar5 + 0xd);
+    if (0x1c < bVar4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_weapon.cpp",0x1e4,
                          ASSERT_TYPE_ASSERT,
@@ -900,13 +910,13 @@ GScr_Weapon_AddAttachmentToWeapon
                          "attachmentSlot doesn\'t index WEAPON_ATTACHMENT_ID_COUNT\n\t%i not in [0, %i)"
                         );
     }
-    uVar4 = truncate_cast<unsigned_char,int>(param_5);
-    pWVar2->attachmentVariationIndices[bVar5] = uVar4;
+    uVar3 = truncate_cast<unsigned_char,int>(attachmentVariationIndex);
+    weapon->attachmentVariationIndices[bVar4] = uVar3;
   }
   else {
-    SL_ConvertToString(param_4);
-    pcVar8 = va("Unknown attachment name \'%s\' specified for weapon \'%s\'");
-    Scr_ParamError(COM_ERR_5181,param_1,param_2,pcVar8);
+    SL_ConvertToString(attachmentName);
+    pcVar7 = va("Unknown attachment name \'%s\' specified for weapon \'%s\'");
+    Scr_ParamError(COM_ERR_5181,scrContext,attachmentNameVarIndex,pcVar7);
   }
   return;
 }
@@ -935,7 +945,7 @@ GScr_Weapon_AddAttachmentToWeapon
 
 void __cdecl
 GScr_Weapon_RemoveAttachmentFromWeapon
-          (scrContext_t *param_1,uint param_2,scr_string_t param_3,Weapon *param_4)
+          (scrContext_t *scrContext,uint index,scr_string_t attachmentName,Weapon *outWeapon)
 
 {
   bool bVar1;
@@ -949,29 +959,29 @@ GScr_Weapon_RemoveAttachmentFromWeapon
   ushort local_res20 [4];
   AttachmentSlot local_38 [4];
   
-  if (param_4 == (Weapon *)0x0) {
+  if (outWeapon == (Weapon *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_weapon.cpp",0x1f2,
                        ASSERT_TYPE_ASSERT,"( outWeapon )","%s");
   }
-  pWVar4 = BG_WeaponCompleteDef(param_4,false);
+  pWVar4 = BG_WeaponCompleteDef(outWeapon,false);
   uVar7 = 0;
   pAVar8 = pWVar4->attachments;
   do {
     bVar1 = GScr_Weapon_GetAttachmentIndex
-                      (param_3,pAVar8->attachments,pAVar8->attachmentCount,local_res20);
+                      (attachmentName,pAVar8->attachments,pAVar8->attachmentCount,local_res20);
     local_38[0] = (AttachmentSlot)uVar7;
     if (bVar1) {
-      uVar6 = BG_Weapon_GetPrimaryAttachmentIndex(param_4,local_38);
+      uVar6 = BG_Weapon_GetPrimaryAttachmentIndex(outWeapon,local_38);
       if ((uint)uVar6 != local_res20[0] + 1) {
-        SL_ConvertToString(param_3);
+        SL_ConvertToString(attachmentName);
         pcVar5 = va(
                    "Trying to remove attachment %s in slot %d from weapon %%s that does not have that scope"
                    );
-        GScr_Main_WeaponParamError(COM_ERR_5350,param_1,param_2,param_4,pcVar5);
+        GScr_Main_WeaponParamError(COM_ERR_5350,scrContext,index,outWeapon,pcVar5);
       }
-      BG_Weapon_SetPrimaryAttachmentIndex(local_38,0,param_4);
-      param_4->attachmentVariationIndices[uVar7] = '\0';
+      BG_Weapon_SetPrimaryAttachmentIndex(local_38,0,outWeapon);
+      outWeapon->attachmentVariationIndices[uVar7] = '\0';
       return;
     }
     uVar7 = (ulonglong)(local_38[0] + ATT_SLOT_FRONT_PIECE);
@@ -981,16 +991,16 @@ GScr_Weapon_RemoveAttachmentFromWeapon
   uVar3 = Com_GetWeaponAttachmentSlotSize(local_38);
   if (pWVar4->attachments[0xd].attachmentCount <= uVar3) {
     bVar1 = GScr_Weapon_GetAttachmentIndex
-                      (param_3,pWVar4->attachments[0xd].attachments,
+                      (attachmentName,pWVar4->attachments[0xd].attachments,
                        pWVar4->attachments[0xd].attachmentCount,local_res20);
     if (bVar1) {
       uVar6 = 1 << ((byte)local_res20[0] & 0x1f);
-      if ((param_4->weaponOthers & uVar6) == 0) {
-        SL_ConvertToString(param_3);
+      if ((outWeapon->weaponOthers & uVar6) == 0) {
+        SL_ConvertToString(attachmentName);
         pcVar5 = va(
                    "Trying to remove other attachment %s from weapon %%s that does not have that other attachment"
                    );
-        GScr_Main_WeaponParamError(COM_ERR_5363,param_1,param_2,param_4,pcVar5);
+        GScr_Main_WeaponParamError(COM_ERR_5363,scrContext,index,outWeapon,pcVar5);
       }
       if (0xf < local_res20[0]) {
                     /* WARNING: Subroutine does not return */
@@ -1008,13 +1018,13 @@ GScr_Weapon_RemoveAttachmentFromWeapon
                            "attachmentSlot doesn\'t index WEAPON_ATTACHMENT_ID_COUNT\n\t%i not in [0, %i)"
                           );
       }
-      param_4->weaponOthers = param_4->weaponOthers & ~uVar6;
-      param_4->attachmentVariationIndices[bVar2] = '\0';
+      outWeapon->weaponOthers = outWeapon->weaponOthers & ~uVar6;
+      outWeapon->attachmentVariationIndices[bVar2] = '\0';
     }
     else {
-      SL_ConvertToString(param_3);
+      SL_ConvertToString(attachmentName);
       pcVar5 = va("Unknown attachment name \'%s\' specified for weapon \'%s\'");
-      Scr_Error(COM_ERR_5182,param_1,pcVar5);
+      Scr_Error(COM_ERR_5182,scrContext,pcVar5);
     }
     return;
   }
@@ -1043,7 +1053,8 @@ GScr_Weapon_RemoveAttachmentFromWeapon
 
 void __cdecl
 GScr_Weapon_ReadAttachments
-          (scrContext_t *param_1,uint param_2,int param_3,bool param_4,Weapon *param_5)
+          (scrContext_t *scrContext,uint attachmentNamesVarIndex,int attachmentIndicesVarIndex,
+          bool errorOnDuplicate,Weapon *outWeapon)
 
 {
   VariableType VVar1;
@@ -1063,36 +1074,37 @@ GScr_Weapon_ReadAttachments
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_198;
-  if (param_5 == (Weapon *)0x0) {
+  if (outWeapon == (Weapon *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_weapon.cpp",0x250,
                        ASSERT_TYPE_ASSERT,"( outWeapon )","%s");
   }
-  uVar2 = BGScr_Main_GetArrayObject(param_1,param_2);
-  uVar3 = GetArraySize(param_1,uVar2);
+  uVar2 = BGScr_Main_GetArrayObject(scrContext,attachmentNamesVarIndex);
+  uVar3 = GetArraySize(scrContext,uVar2);
   if (0x1d < uVar3) {
     pcVar4 = va("Too many attachments specified (%d > %d)");
-    Scr_ParamError(COM_ERR_5185,param_1,param_2,pcVar4);
+    Scr_ParamError(COM_ERR_5185,scrContext,attachmentNamesVarIndex,pcVar4);
   }
   uVar8 = 0;
   iVar7 = 0;
-  uVar2 = FindFirstSibling(param_1,uVar2);
+  uVar2 = FindFirstSibling(scrContext,uVar2);
   if (uVar2 != 0) {
     psVar9 = local_c8;
     uVar10 = uVar8;
     do {
-      VVar1 = GetValueType(param_1,uVar2);
+      VVar1 = GetValueType(scrContext,uVar2);
       if (VVar1 != VAR_UNDEFINED) {
         if (VVar1 != VAR_STRING) {
-          Scr_ParamError(COM_ERR_5186,param_1,param_2,"Attachment name specified is not a string");
+          Scr_ParamError(COM_ERR_5186,scrContext,attachmentNamesVarIndex,
+                         "Attachment name specified is not a string");
         }
-        pVVar5 = GetVariableValueAddress(param_1,uVar2);
+        pVVar5 = GetVariableValueAddress(scrContext,uVar2);
         uVar10 = (ulonglong)((int)uVar10 + 1);
         *psVar9 = pVVar5->intValue;
         psVar9 = psVar9 + 1;
       }
       iVar7 = (int)uVar10;
-      uVar2 = FindNextSibling(param_1,uVar2);
+      uVar2 = FindNextSibling(scrContext,uVar2);
     } while (uVar2 != 0);
     if (iVar7 < 0) {
                     /* WARNING: Subroutine does not return */
@@ -1101,19 +1113,19 @@ GScr_Weapon_ReadAttachments
     }
   }
   memset(local_148,0,0x74);
-  if (-1 < param_3) {
-    uVar2 = BGScr_Main_GetArrayObject(param_1,param_3);
-    uVar3 = GetArraySize(param_1,uVar2);
+  if (-1 < attachmentIndicesVarIndex) {
+    uVar2 = BGScr_Main_GetArrayObject(scrContext,attachmentIndicesVarIndex);
+    uVar3 = GetArraySize(scrContext,uVar2);
     if (uVar3 < 0x1e) {
-      for (uVar2 = FindFirstSibling(param_1,uVar2); uVar2 != 0;
-          uVar2 = FindNextSibling(param_1,uVar2)) {
-        VVar1 = GetValueType(param_1,uVar2);
+      for (uVar2 = FindFirstSibling(scrContext,uVar2); uVar2 != 0;
+          uVar2 = FindNextSibling(scrContext,uVar2)) {
+        VVar1 = GetValueType(scrContext,uVar2);
         if (VVar1 != VAR_UNDEFINED) {
           if (VVar1 != VAR_INTEGER) {
-            Scr_ParamError(COM_ERR_5184,param_1,param_3,
+            Scr_ParamError(COM_ERR_5184,scrContext,attachmentIndicesVarIndex,
                            "Attachment index specified is not an integer");
           }
-          pVVar5 = GetVariableValueAddress(param_1,uVar2);
+          pVVar5 = GetVariableValueAddress(scrContext,uVar2);
           lVar6 = (longlong)local_154;
           local_154 = local_154 + 1;
           local_148[lVar6] = pVVar5->intValue;
@@ -1122,17 +1134,18 @@ GScr_Weapon_ReadAttachments
     }
     else {
       pcVar4 = va("Too many attachment indices specified (%d > %d)");
-      Scr_ParamError(COM_ERR_5183,param_1,param_3,pcVar4);
+      Scr_ParamError(COM_ERR_5183,scrContext,attachmentIndicesVarIndex,pcVar4);
     }
     if (iVar7 != local_154) {
       pcVar4 = va("Different number of attachment names and indices specified (%d != %d)");
-      Scr_ParamError(COM_ERR_5187,param_1,param_3,pcVar4);
+      Scr_ParamError(COM_ERR_5187,scrContext,attachmentIndicesVarIndex,pcVar4);
     }
   }
   if (0 < (longlong)iVar7) {
     do {
       GScr_Weapon_AddAttachmentToWeapon
-                (param_1,param_2,param_3,local_c8[uVar8],local_148[uVar8],param_4,param_5);
+                (scrContext,attachmentNamesVarIndex,attachmentIndicesVarIndex,local_c8[uVar8],
+                 local_148[uVar8],errorOnDuplicate,outWeapon);
       uVar8 = uVar8 + 1;
     } while ((longlong)uVar8 < (longlong)iVar7);
   }
@@ -1149,13 +1162,13 @@ GScr_Weapon_ReadAttachments
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl GScr_Weapon_GetBaseName(scrContext_t *param_1,GScrWeaponData *param_2)
+void __cdecl GScr_Weapon_GetBaseName(scrContext_t *scrContext,GScrWeaponData *data)
 
 {
-  char *pcVar1;
+  char *value;
   
-  pcVar1 = BG_GetWeaponBaseName(&param_2->weapon,param_2->isAlternate);
-  Scr_AddString(param_1,pcVar1);
+  value = BG_GetWeaponBaseName(&data->weapon,data->isAlternate);
+  Scr_AddString(scrContext,value);
   return;
 }
 
@@ -1169,10 +1182,10 @@ void __cdecl GScr_Weapon_GetBaseName(scrContext_t *param_1,GScrWeaponData *param
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl GScr_Weapon_GetIsAlternate(scrContext_t *param_1,GScrWeaponData *param_2)
+void __cdecl GScr_Weapon_GetIsAlternate(scrContext_t *scrContext,GScrWeaponData *data)
 
 {
-  Scr_AddBool(param_1,(uint)param_2->isAlternate);
+  Scr_AddBool(scrContext,(uint)data->isAlternate);
   return;
 }
 
@@ -1198,27 +1211,27 @@ void __cdecl GScr_Weapon_GetIsAlternate(scrContext_t *param_1,GScrWeaponData *pa
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl GScr_Weapon_GetCamo(scrContext_t *param_1,GScrWeaponData *param_2)
+void __cdecl GScr_Weapon_GetCamo(scrContext_t *scrContext,GScrWeaponData *data)
 
 {
   Camo *pCVar1;
   
-  if ((param_2->weapon).weaponCamo == '\0') {
-    Scr_AddUndefined(param_1);
+  if ((data->weapon).weaponCamo == '\0') {
+    Scr_AddUndefined(scrContext);
     return;
   }
-  if ((param_2->weapon).weaponIdx == 0) {
+  if ((data->weapon).weaponIdx == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_weapon.cpp",0x294,
                        ASSERT_TYPE_ASSERT,"( !BG_IsNullWeapon( data->weapon ) )","%s");
   }
-  pCVar1 = BG_Camo_GetCamo((uint)(param_2->weapon).weaponCamo);
+  pCVar1 = BG_Camo_GetCamo((uint)(data->weapon).weaponCamo);
   if (pCVar1 == (Camo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_weapon.cpp",0x297,
                        ASSERT_TYPE_ASSERT,"(camo)","%s");
   }
-  Scr_AddConstString(param_1,pCVar1->internalName);
+  Scr_AddConstString(scrContext,pCVar1->internalName);
   return;
 }
 
@@ -1232,10 +1245,10 @@ void __cdecl GScr_Weapon_GetCamo(scrContext_t *param_1,GScrWeaponData *param_2)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl GScr_Weapon_GetUnderBarrelVarIndex(scrContext_t *param_1,GScrWeaponData *param_2)
+void __cdecl GScr_Weapon_GetUnderBarrelVarIndex(scrContext_t *scrContext,GScrWeaponData *data)
 
 {
-  Scr_AddInt(param_1,(uint)(param_2->weapon).attachmentVariationIndices[10]);
+  Scr_AddInt(scrContext,(uint)(data->weapon).attachmentVariationIndices[10]);
   return;
 }
 
@@ -1249,10 +1262,10 @@ void __cdecl GScr_Weapon_GetUnderBarrelVarIndex(scrContext_t *param_1,GScrWeapon
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl GScr_Weapon_GetScopeVarIndex(scrContext_t *param_1,GScrWeaponData *param_2)
+void __cdecl GScr_Weapon_GetScopeVarIndex(scrContext_t *scrContext,GScrWeaponData *data)
 
 {
-  Scr_AddInt(param_1,(uint)(param_2->weapon).attachmentVariationIndices[9]);
+  Scr_AddInt(scrContext,(uint)(data->weapon).attachmentVariationIndices[9]);
   return;
 }
 
@@ -1266,10 +1279,10 @@ void __cdecl GScr_Weapon_GetScopeVarIndex(scrContext_t *param_1,GScrWeaponData *
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl GScr_Weapon_GetReceiverVarIndex(scrContext_t *param_1,GScrWeaponData *param_2)
+void __cdecl GScr_Weapon_GetReceiverVarIndex(scrContext_t *scrContext,GScrWeaponData *data)
 
 {
-  Scr_AddInt(param_1,(uint)(param_2->weapon).attachmentVariationIndices[0]);
+  Scr_AddInt(scrContext,(uint)(data->weapon).attachmentVariationIndices[0]);
   return;
 }
 
@@ -1283,10 +1296,10 @@ void __cdecl GScr_Weapon_GetReceiverVarIndex(scrContext_t *param_1,GScrWeaponDat
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl GScr_Weapon_GetFrontPieceVarIndex(scrContext_t *param_1,GScrWeaponData *param_2)
+void __cdecl GScr_Weapon_GetFrontPieceVarIndex(scrContext_t *scrContext,GScrWeaponData *data)
 
 {
-  Scr_AddInt(param_1,(uint)(param_2->weapon).attachmentVariationIndices[1]);
+  Scr_AddInt(scrContext,(uint)(data->weapon).attachmentVariationIndices[1]);
   return;
 }
 
@@ -1300,10 +1313,10 @@ void __cdecl GScr_Weapon_GetFrontPieceVarIndex(scrContext_t *param_1,GScrWeaponD
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl GScr_Weapon_GetBackPieceVarIndex(scrContext_t *param_1,GScrWeaponData *param_2)
+void __cdecl GScr_Weapon_GetBackPieceVarIndex(scrContext_t *scrContext,GScrWeaponData *data)
 
 {
-  Scr_AddInt(param_1,(uint)(param_2->weapon).attachmentVariationIndices[2]);
+  Scr_AddInt(scrContext,(uint)(data->weapon).attachmentVariationIndices[2]);
   return;
 }
 
@@ -1317,10 +1330,10 @@ void __cdecl GScr_Weapon_GetBackPieceVarIndex(scrContext_t *param_1,GScrWeaponDa
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl GScr_Weapon_GetMagazineVarIndex(scrContext_t *param_1,GScrWeaponData *param_2)
+void __cdecl GScr_Weapon_GetMagazineVarIndex(scrContext_t *scrContext,GScrWeaponData *data)
 
 {
-  Scr_AddInt(param_1,(uint)(param_2->weapon).attachmentVariationIndices[3]);
+  Scr_AddInt(scrContext,(uint)(data->weapon).attachmentVariationIndices[3]);
   return;
 }
 
@@ -1334,10 +1347,10 @@ void __cdecl GScr_Weapon_GetMagazineVarIndex(scrContext_t *param_1,GScrWeaponDat
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl GScr_Weapon_GetModifierVarIndex(scrContext_t *param_1,GScrWeaponData *param_2)
+void __cdecl GScr_Weapon_GetModifierVarIndex(scrContext_t *scrContext,GScrWeaponData *data)
 
 {
-  Scr_AddInt(param_1,(uint)(param_2->weapon).attachmentVariationIndices[0xb]);
+  Scr_AddInt(scrContext,(uint)(data->weapon).attachmentVariationIndices[0xb]);
   return;
 }
 
@@ -1351,10 +1364,10 @@ void __cdecl GScr_Weapon_GetModifierVarIndex(scrContext_t *param_1,GScrWeaponDat
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl GScr_Weapon_GetVisualVarIndex(scrContext_t *param_1,GScrWeaponData *param_2)
+void __cdecl GScr_Weapon_GetVisualVarIndex(scrContext_t *scrContext,GScrWeaponData *data)
 
 {
-  Scr_AddInt(param_1,(uint)(param_2->weapon).attachmentVariationIndices[0xc]);
+  Scr_AddInt(scrContext,(uint)(data->weapon).attachmentVariationIndices[0xc]);
   return;
 }
 
@@ -1368,10 +1381,10 @@ void __cdecl GScr_Weapon_GetVisualVarIndex(scrContext_t *param_1,GScrWeaponData 
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl GScr_Weapon_GetOverrideVarIndex(scrContext_t *param_1,GScrWeaponData *param_2)
+void __cdecl GScr_Weapon_GetOverrideVarIndex(scrContext_t *scrContext,GScrWeaponData *data)
 
 {
-  Scr_AddInt(param_1,(uint)(param_2->weapon).attachmentVariationIndices[4]);
+  Scr_AddInt(scrContext,(uint)(data->weapon).attachmentVariationIndices[4]);
   return;
 }
 
@@ -1385,10 +1398,10 @@ void __cdecl GScr_Weapon_GetOverrideVarIndex(scrContext_t *param_1,GScrWeaponDat
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl GScr_Weapon_GetMuzzleVarIndex(scrContext_t *param_1,GScrWeaponData *param_2)
+void __cdecl GScr_Weapon_GetMuzzleVarIndex(scrContext_t *scrContext,GScrWeaponData *data)
 
 {
-  Scr_AddInt(param_1,(uint)(param_2->weapon).attachmentVariationIndices[5]);
+  Scr_AddInt(scrContext,(uint)(data->weapon).attachmentVariationIndices[5]);
   return;
 }
 
@@ -1402,10 +1415,10 @@ void __cdecl GScr_Weapon_GetMuzzleVarIndex(scrContext_t *param_1,GScrWeaponData 
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl GScr_Weapon_GetRearGripVarIndex(scrContext_t *param_1,GScrWeaponData *param_2)
+void __cdecl GScr_Weapon_GetRearGripVarIndex(scrContext_t *scrContext,GScrWeaponData *data)
 
 {
-  Scr_AddInt(param_1,(uint)(param_2->weapon).attachmentVariationIndices[6]);
+  Scr_AddInt(scrContext,(uint)(data->weapon).attachmentVariationIndices[6]);
   return;
 }
 
@@ -1419,10 +1432,10 @@ void __cdecl GScr_Weapon_GetRearGripVarIndex(scrContext_t *param_1,GScrWeaponDat
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl GScr_Weapon_GetTriggerVarIndex(scrContext_t *param_1,GScrWeaponData *param_2)
+void __cdecl GScr_Weapon_GetTriggerVarIndex(scrContext_t *scrContext,GScrWeaponData *data)
 
 {
-  Scr_AddInt(param_1,(uint)(param_2->weapon).attachmentVariationIndices[7]);
+  Scr_AddInt(scrContext,(uint)(data->weapon).attachmentVariationIndices[7]);
   return;
 }
 
@@ -1436,10 +1449,10 @@ void __cdecl GScr_Weapon_GetTriggerVarIndex(scrContext_t *param_1,GScrWeaponData
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl GScr_Weapon_GetExtraVarIndex(scrContext_t *param_1,GScrWeaponData *param_2)
+void __cdecl GScr_Weapon_GetExtraVarIndex(scrContext_t *scrContext,GScrWeaponData *data)
 
 {
-  Scr_AddInt(param_1,(uint)(param_2->weapon).attachmentVariationIndices[8]);
+  Scr_AddInt(scrContext,(uint)(data->weapon).attachmentVariationIndices[8]);
   return;
 }
 
@@ -1465,22 +1478,22 @@ void __cdecl GScr_Weapon_GetExtraVarIndex(scrContext_t *param_1,GScrWeaponData *
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl GScr_Weapon_GetScope(scrContext_t *param_1,GScrWeaponData *param_2)
+void __cdecl GScr_Weapon_GetScope(scrContext_t *scrContext,GScrWeaponData *data)
 
 {
   WeaponAttachment *pWVar1;
   
-  pWVar1 = BG_GetWeaponPrimaryAttachment(&param_2->weapon,ATT_SLOT_SCOPE);
+  pWVar1 = BG_GetWeaponPrimaryAttachment(&data->weapon,ATT_SLOT_SCOPE);
   if (pWVar1 == (WeaponAttachment *)0x0) {
-    Scr_AddUndefined(param_1);
+    Scr_AddUndefined(scrContext);
     return;
   }
-  if ((param_2->weapon).weaponIdx == 0) {
+  if ((data->weapon).weaponIdx == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_weapon.cpp",0x2f5,
                        ASSERT_TYPE_ASSERT,"( !BG_IsNullWeapon( data->weapon ) )","%s");
   }
-  Scr_AddConstString(param_1,pWVar1->internalName);
+  Scr_AddConstString(scrContext,pWVar1->internalName);
   return;
 }
 
@@ -1494,17 +1507,16 @@ void __cdecl GScr_Weapon_GetScope(scrContext_t *param_1,GScrWeaponData *param_2)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl GScr_Weapon_GetReticle(scrContext_t *param_1,GScrWeaponData *param_2)
+void __cdecl GScr_Weapon_GetReticle(scrContext_t *scrContext,GScrWeaponData *data)
 
 {
   byte bVar1;
   
-  if (((param_2->weapon).weaponIdx != 0) && (bVar1 = (param_2->weapon).scopeVariation, bVar1 != 0))
-  {
-    Scr_AddInt(param_1,bVar1 - 1);
+  if (((data->weapon).weaponIdx != 0) && (bVar1 = (data->weapon).scopeVariation, bVar1 != 0)) {
+    Scr_AddInt(scrContext,bVar1 - 1);
     return;
   }
-  Scr_AddUndefined(param_1);
+  Scr_AddUndefined(scrContext);
   return;
 }
 
@@ -1530,22 +1542,22 @@ void __cdecl GScr_Weapon_GetReticle(scrContext_t *param_1,GScrWeaponData *param_
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl GScr_Weapon_GetUnderBarrel(scrContext_t *param_1,GScrWeaponData *param_2)
+void __cdecl GScr_Weapon_GetUnderBarrel(scrContext_t *scrContext,GScrWeaponData *data)
 
 {
   WeaponAttachment *pWVar1;
   
-  pWVar1 = BG_GetWeaponPrimaryAttachment(&param_2->weapon,ATT_SLOT_UNDERBARREL);
+  pWVar1 = BG_GetWeaponPrimaryAttachment(&data->weapon,ATT_SLOT_UNDERBARREL);
   if (pWVar1 == (WeaponAttachment *)0x0) {
-    Scr_AddUndefined(param_1);
+    Scr_AddUndefined(scrContext);
     return;
   }
-  if ((param_2->weapon).weaponIdx == 0) {
+  if ((data->weapon).weaponIdx == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_weapon.cpp",0x315,
                        ASSERT_TYPE_ASSERT,"( !BG_IsNullWeapon( data->weapon ) )","%s");
   }
-  Scr_AddConstString(param_1,pWVar1->internalName);
+  Scr_AddConstString(scrContext,pWVar1->internalName);
   return;
 }
 
@@ -1571,22 +1583,22 @@ void __cdecl GScr_Weapon_GetUnderBarrel(scrContext_t *param_1,GScrWeaponData *pa
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl GScr_Weapon_GetModifier(scrContext_t *param_1,GScrWeaponData *param_2)
+void __cdecl GScr_Weapon_GetModifier(scrContext_t *scrContext,GScrWeaponData *data)
 
 {
   WeaponAttachment *pWVar1;
   
-  pWVar1 = BG_GetWeaponPrimaryAttachment(&param_2->weapon,ATT_SLOT_MODIFIER);
+  pWVar1 = BG_GetWeaponPrimaryAttachment(&data->weapon,ATT_SLOT_MODIFIER);
   if (pWVar1 == (WeaponAttachment *)0x0) {
-    Scr_AddUndefined(param_1);
+    Scr_AddUndefined(scrContext);
     return;
   }
-  if ((param_2->weapon).weaponIdx == 0) {
+  if ((data->weapon).weaponIdx == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_weapon.cpp",0x324,
                        ASSERT_TYPE_ASSERT,"( !BG_IsNullWeapon( data->weapon ) )","%s");
   }
-  Scr_AddConstString(param_1,pWVar1->internalName);
+  Scr_AddConstString(scrContext,pWVar1->internalName);
   return;
 }
 
@@ -1612,22 +1624,22 @@ void __cdecl GScr_Weapon_GetModifier(scrContext_t *param_1,GScrWeaponData *param
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl GScr_Weapon_GetVisual(scrContext_t *param_1,GScrWeaponData *param_2)
+void __cdecl GScr_Weapon_GetVisual(scrContext_t *scrContext,GScrWeaponData *data)
 
 {
   WeaponAttachment *pWVar1;
   
-  pWVar1 = BG_GetWeaponPrimaryAttachment(&param_2->weapon,ATT_SLOT_VISUAL);
+  pWVar1 = BG_GetWeaponPrimaryAttachment(&data->weapon,ATT_SLOT_VISUAL);
   if (pWVar1 == (WeaponAttachment *)0x0) {
-    Scr_AddUndefined(param_1);
+    Scr_AddUndefined(scrContext);
     return;
   }
-  if ((param_2->weapon).weaponIdx == 0) {
+  if ((data->weapon).weaponIdx == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_weapon.cpp",0x333,
                        ASSERT_TYPE_ASSERT,"( !BG_IsNullWeapon( data->weapon ) )","%s");
   }
-  Scr_AddConstString(param_1,pWVar1->internalName);
+  Scr_AddConstString(scrContext,pWVar1->internalName);
   return;
 }
 
@@ -1653,22 +1665,22 @@ void __cdecl GScr_Weapon_GetVisual(scrContext_t *param_1,GScrWeaponData *param_2
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl GScr_Weapon_GetOverride(scrContext_t *param_1,GScrWeaponData *param_2)
+void __cdecl GScr_Weapon_GetOverride(scrContext_t *scrContext,GScrWeaponData *data)
 
 {
   WeaponAttachment *pWVar1;
   
-  pWVar1 = BG_GetWeaponPrimaryAttachment(&param_2->weapon,ATT_SLOT_OVERRIDE);
+  pWVar1 = BG_GetWeaponPrimaryAttachment(&data->weapon,ATT_SLOT_OVERRIDE);
   if (pWVar1 == (WeaponAttachment *)0x0) {
-    Scr_AddUndefined(param_1);
+    Scr_AddUndefined(scrContext);
     return;
   }
-  if ((param_2->weapon).weaponIdx == 0) {
+  if ((data->weapon).weaponIdx == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_weapon.cpp",0x342,
                        ASSERT_TYPE_ASSERT,"( !BG_IsNullWeapon( data->weapon ) )","%s");
   }
-  Scr_AddConstString(param_1,pWVar1->internalName);
+  Scr_AddConstString(scrContext,pWVar1->internalName);
   return;
 }
 
@@ -1694,22 +1706,22 @@ void __cdecl GScr_Weapon_GetOverride(scrContext_t *param_1,GScrWeaponData *param
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl GScr_Weapon_GetReceiver(scrContext_t *param_1,GScrWeaponData *param_2)
+void __cdecl GScr_Weapon_GetReceiver(scrContext_t *scrContext,GScrWeaponData *data)
 
 {
   WeaponAttachment *pWVar1;
   
-  pWVar1 = BG_GetWeaponPrimaryAttachment(&param_2->weapon,ATT_SLOT_RECEIVER);
+  pWVar1 = BG_GetWeaponPrimaryAttachment(&data->weapon,ATT_SLOT_RECEIVER);
   if (pWVar1 == (WeaponAttachment *)0x0) {
-    Scr_AddUndefined(param_1);
+    Scr_AddUndefined(scrContext);
     return;
   }
-  if ((param_2->weapon).weaponIdx == 0) {
+  if ((data->weapon).weaponIdx == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_weapon.cpp",0x351,
                        ASSERT_TYPE_ASSERT,"( !BG_IsNullWeapon( data->weapon ) )","%s");
   }
-  Scr_AddConstString(param_1,pWVar1->internalName);
+  Scr_AddConstString(scrContext,pWVar1->internalName);
   return;
 }
 
@@ -1735,22 +1747,22 @@ void __cdecl GScr_Weapon_GetReceiver(scrContext_t *param_1,GScrWeaponData *param
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl GScr_Weapon_GetFrontPiece(scrContext_t *param_1,GScrWeaponData *param_2)
+void __cdecl GScr_Weapon_GetFrontPiece(scrContext_t *scrContext,GScrWeaponData *data)
 
 {
   WeaponAttachment *pWVar1;
   
-  pWVar1 = BG_GetWeaponPrimaryAttachment(&param_2->weapon,ATT_SLOT_FRONT_PIECE);
+  pWVar1 = BG_GetWeaponPrimaryAttachment(&data->weapon,ATT_SLOT_FRONT_PIECE);
   if (pWVar1 == (WeaponAttachment *)0x0) {
-    Scr_AddUndefined(param_1);
+    Scr_AddUndefined(scrContext);
     return;
   }
-  if ((param_2->weapon).weaponIdx == 0) {
+  if ((data->weapon).weaponIdx == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_weapon.cpp",0x360,
                        ASSERT_TYPE_ASSERT,"( !BG_IsNullWeapon( data->weapon ) )","%s");
   }
-  Scr_AddConstString(param_1,pWVar1->internalName);
+  Scr_AddConstString(scrContext,pWVar1->internalName);
   return;
 }
 
@@ -1776,22 +1788,22 @@ void __cdecl GScr_Weapon_GetFrontPiece(scrContext_t *param_1,GScrWeaponData *par
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl GScr_Weapon_GetBackPiece(scrContext_t *param_1,GScrWeaponData *param_2)
+void __cdecl GScr_Weapon_GetBackPiece(scrContext_t *scrContext,GScrWeaponData *data)
 
 {
   WeaponAttachment *pWVar1;
   
-  pWVar1 = BG_GetWeaponPrimaryAttachment(&param_2->weapon,ATT_SLOT_BACK_PIECE);
+  pWVar1 = BG_GetWeaponPrimaryAttachment(&data->weapon,ATT_SLOT_BACK_PIECE);
   if (pWVar1 == (WeaponAttachment *)0x0) {
-    Scr_AddUndefined(param_1);
+    Scr_AddUndefined(scrContext);
     return;
   }
-  if ((param_2->weapon).weaponIdx == 0) {
+  if ((data->weapon).weaponIdx == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_weapon.cpp",0x36f,
                        ASSERT_TYPE_ASSERT,"( !BG_IsNullWeapon( data->weapon ) )","%s");
   }
-  Scr_AddConstString(param_1,pWVar1->internalName);
+  Scr_AddConstString(scrContext,pWVar1->internalName);
   return;
 }
 
@@ -1817,22 +1829,22 @@ void __cdecl GScr_Weapon_GetBackPiece(scrContext_t *param_1,GScrWeaponData *para
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl GScr_Weapon_GetMagazine(scrContext_t *param_1,GScrWeaponData *param_2)
+void __cdecl GScr_Weapon_GetMagazine(scrContext_t *scrContext,GScrWeaponData *data)
 
 {
   WeaponAttachment *pWVar1;
   
-  pWVar1 = BG_GetWeaponPrimaryAttachment(&param_2->weapon,ATT_SLOT_MAGAZINE);
+  pWVar1 = BG_GetWeaponPrimaryAttachment(&data->weapon,ATT_SLOT_MAGAZINE);
   if (pWVar1 == (WeaponAttachment *)0x0) {
-    Scr_AddUndefined(param_1);
+    Scr_AddUndefined(scrContext);
     return;
   }
-  if ((param_2->weapon).weaponIdx == 0) {
+  if ((data->weapon).weaponIdx == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_weapon.cpp",0x37e,
                        ASSERT_TYPE_ASSERT,"( !BG_IsNullWeapon( data->weapon ) )","%s");
   }
-  Scr_AddConstString(param_1,pWVar1->internalName);
+  Scr_AddConstString(scrContext,pWVar1->internalName);
   return;
 }
 
@@ -1858,22 +1870,22 @@ void __cdecl GScr_Weapon_GetMagazine(scrContext_t *param_1,GScrWeaponData *param
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl GScr_Weapon_GetMuzzle(scrContext_t *param_1,GScrWeaponData *param_2)
+void __cdecl GScr_Weapon_GetMuzzle(scrContext_t *scrContext,GScrWeaponData *data)
 
 {
   WeaponAttachment *pWVar1;
   
-  pWVar1 = BG_GetWeaponPrimaryAttachment(&param_2->weapon,ATT_SLOT_MUZZLE);
+  pWVar1 = BG_GetWeaponPrimaryAttachment(&data->weapon,ATT_SLOT_MUZZLE);
   if (pWVar1 == (WeaponAttachment *)0x0) {
-    Scr_AddUndefined(param_1);
+    Scr_AddUndefined(scrContext);
     return;
   }
-  if ((param_2->weapon).weaponIdx == 0) {
+  if ((data->weapon).weaponIdx == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_weapon.cpp",0x38d,
                        ASSERT_TYPE_ASSERT,"( !BG_IsNullWeapon( data->weapon ) )","%s");
   }
-  Scr_AddConstString(param_1,pWVar1->internalName);
+  Scr_AddConstString(scrContext,pWVar1->internalName);
   return;
 }
 
@@ -1899,22 +1911,22 @@ void __cdecl GScr_Weapon_GetMuzzle(scrContext_t *param_1,GScrWeaponData *param_2
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl GScr_Weapon_GetRearGrip(scrContext_t *param_1,GScrWeaponData *param_2)
+void __cdecl GScr_Weapon_GetRearGrip(scrContext_t *scrContext,GScrWeaponData *data)
 
 {
   WeaponAttachment *pWVar1;
   
-  pWVar1 = BG_GetWeaponPrimaryAttachment(&param_2->weapon,ATT_SLOT_REAR_GRIP);
+  pWVar1 = BG_GetWeaponPrimaryAttachment(&data->weapon,ATT_SLOT_REAR_GRIP);
   if (pWVar1 == (WeaponAttachment *)0x0) {
-    Scr_AddUndefined(param_1);
+    Scr_AddUndefined(scrContext);
     return;
   }
-  if ((param_2->weapon).weaponIdx == 0) {
+  if ((data->weapon).weaponIdx == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_weapon.cpp",0x39c,
                        ASSERT_TYPE_ASSERT,"( !BG_IsNullWeapon( data->weapon ) )","%s");
   }
-  Scr_AddConstString(param_1,pWVar1->internalName);
+  Scr_AddConstString(scrContext,pWVar1->internalName);
   return;
 }
 
@@ -1940,22 +1952,22 @@ void __cdecl GScr_Weapon_GetRearGrip(scrContext_t *param_1,GScrWeaponData *param
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl GScr_Weapon_GetTrigger(scrContext_t *param_1,GScrWeaponData *param_2)
+void __cdecl GScr_Weapon_GetTrigger(scrContext_t *scrContext,GScrWeaponData *data)
 
 {
   WeaponAttachment *pWVar1;
   
-  pWVar1 = BG_GetWeaponPrimaryAttachment(&param_2->weapon,ATT_SLOT_TRIGGER);
+  pWVar1 = BG_GetWeaponPrimaryAttachment(&data->weapon,ATT_SLOT_TRIGGER);
   if (pWVar1 == (WeaponAttachment *)0x0) {
-    Scr_AddUndefined(param_1);
+    Scr_AddUndefined(scrContext);
     return;
   }
-  if ((param_2->weapon).weaponIdx == 0) {
+  if ((data->weapon).weaponIdx == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_weapon.cpp",0x3ab,
                        ASSERT_TYPE_ASSERT,"( !BG_IsNullWeapon( data->weapon ) )","%s");
   }
-  Scr_AddConstString(param_1,pWVar1->internalName);
+  Scr_AddConstString(scrContext,pWVar1->internalName);
   return;
 }
 
@@ -1981,22 +1993,22 @@ void __cdecl GScr_Weapon_GetTrigger(scrContext_t *param_1,GScrWeaponData *param_
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl GScr_Weapon_GetExtra(scrContext_t *param_1,GScrWeaponData *param_2)
+void __cdecl GScr_Weapon_GetExtra(scrContext_t *scrContext,GScrWeaponData *data)
 
 {
   WeaponAttachment *pWVar1;
   
-  pWVar1 = BG_GetWeaponPrimaryAttachment(&param_2->weapon,ATT_SLOT_EXTRA);
+  pWVar1 = BG_GetWeaponPrimaryAttachment(&data->weapon,ATT_SLOT_EXTRA);
   if (pWVar1 == (WeaponAttachment *)0x0) {
-    Scr_AddUndefined(param_1);
+    Scr_AddUndefined(scrContext);
     return;
   }
-  if ((param_2->weapon).weaponIdx == 0) {
+  if ((data->weapon).weaponIdx == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_weapon.cpp",0x3ba,
                        ASSERT_TYPE_ASSERT,"( !BG_IsNullWeapon( data->weapon ) )","%s");
   }
-  Scr_AddConstString(param_1,pWVar1->internalName);
+  Scr_AddConstString(scrContext,pWVar1->internalName);
   return;
 }
 
@@ -2022,16 +2034,16 @@ void __cdecl GScr_Weapon_GetExtra(scrContext_t *param_1,GScrWeaponData *param_2)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl GScr_Weapon_GetOthers(scrContext_t *param_1,GScrWeaponData *param_2)
+void __cdecl GScr_Weapon_GetOthers(scrContext_t *scrContext,GScrWeaponData *data)
 
 {
   WeaponCompleteDef *pWVar1;
   uint uVar2;
   ulonglong uVar3;
   
-  Scr_MakeArray(param_1);
-  if ((param_2->weapon).weaponIdx != 0) {
-    pWVar1 = BG_WeaponCompleteDef(&param_2->weapon,param_2->isAlternate);
+  Scr_MakeArray(scrContext);
+  if ((data->weapon).weaponIdx != 0) {
+    pWVar1 = BG_WeaponCompleteDef(&data->weapon,data->isAlternate);
     uVar3 = 0;
     if (pWVar1->attachments[0xd].attachmentCount != 0) {
       do {
@@ -2041,9 +2053,9 @@ void __cdecl GScr_Weapon_GetOthers(scrContext_t *param_1,GScrWeaponData *param_2
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                              ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
         }
-        if (((param_2->weapon).weaponOthers & (ushort)uVar2) != 0) {
-          Scr_AddConstString(param_1,pWVar1->attachments[0xd].attachments[uVar3]->internalName);
-          Scr_AddArray(param_1);
+        if (((data->weapon).weaponOthers & (ushort)uVar2) != 0) {
+          Scr_AddConstString(scrContext,pWVar1->attachments[0xd].attachments[uVar3]->internalName);
+          Scr_AddArray(scrContext);
         }
         uVar2 = (int)uVar3 + 1;
         uVar3 = (ulonglong)uVar2;
@@ -2075,7 +2087,7 @@ void __cdecl GScr_Weapon_GetOthers(scrContext_t *param_1,GScrWeaponData *param_2
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl GScr_Weapon_GetOtherVarIndices(scrContext_t *param_1,GScrWeaponData *param_2)
+void __cdecl GScr_Weapon_GetOtherVarIndices(scrContext_t *scrContext,GScrWeaponData *data)
 
 {
   WeaponAttachment *pWVar1;
@@ -2085,9 +2097,9 @@ void __cdecl GScr_Weapon_GetOtherVarIndices(scrContext_t *param_1,GScrWeaponData
   ulonglong uVar5;
   uint uVar6;
   
-  Scr_MakeArray(param_1);
-  if ((param_2->weapon).weaponIdx != 0) {
-    pWVar3 = BG_WeaponCompleteDef(&param_2->weapon,param_2->isAlternate);
+  Scr_MakeArray(scrContext);
+  if ((data->weapon).weaponIdx != 0) {
+    pWVar3 = BG_WeaponCompleteDef(&data->weapon,data->isAlternate);
     uVar5 = 0;
     if (pWVar3->attachments[0xd].attachmentCount != 0) {
       do {
@@ -2098,7 +2110,7 @@ void __cdecl GScr_Weapon_GetOtherVarIndices(scrContext_t *param_1,GScrWeaponData
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                              ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
         }
-        if (((param_2->weapon).weaponOthers & (ushort)uVar6) != 0) {
+        if (((data->weapon).weaponOthers & (ushort)uVar6) != 0) {
           pWVar1 = pWVar3->attachments[0xd].attachments[uVar5];
           if (0xf < uVar4) {
                     /* WARNING: Subroutine does not return */
@@ -2108,8 +2120,8 @@ void __cdecl GScr_Weapon_GetOtherVarIndices(scrContext_t *param_1,GScrWeaponData
                               );
           }
           bVar2 = truncate_cast<unsigned_char,unsigned_int>(uVar4 + 0xd);
-          Scr_AddInt(param_1,(uint)(param_2->weapon).attachmentVariationIndices[bVar2]);
-          Scr_AddArrayStringIndexed(param_1,pWVar1->internalName);
+          Scr_AddInt(scrContext,(uint)(data->weapon).attachmentVariationIndices[bVar2]);
+          Scr_AddArrayStringIndexed(scrContext,pWVar1->internalName);
         }
         uVar5 = (ulonglong)(uVar4 + 1);
       } while (uVar4 + 1 < pWVar3->attachments[0xd].attachmentCount);
@@ -2142,7 +2154,7 @@ void __cdecl GScr_Weapon_GetOtherVarIndices(scrContext_t *param_1,GScrWeaponData
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl GScr_Weapon_GetAttachments(scrContext_t *param_1,GScrWeaponData *param_2)
+void __cdecl GScr_Weapon_GetAttachments(scrContext_t *scrContext,GScrWeaponData *data)
 
 {
   uint uVar1;
@@ -2153,14 +2165,14 @@ void __cdecl GScr_Weapon_GetAttachments(scrContext_t *param_1,GScrWeaponData *pa
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_128;
-  Scr_MakeArray(param_1);
-  if (((param_2->weapon).weaponIdx != 0) &&
-     (uVar1 = BG_GetAllWeaponAttachments(&param_2->weapon,local_108), uVar1 != 0)) {
+  Scr_MakeArray(scrContext);
+  if (((data->weapon).weaponIdx != 0) &&
+     (uVar1 = BG_GetAllWeaponAttachments(&data->weapon,local_108), uVar1 != 0)) {
     ppWVar2 = local_108;
     uVar3 = (ulonglong)uVar1;
     do {
-      Scr_AddConstString(param_1,(*ppWVar2)->internalName);
-      Scr_AddArray(param_1);
+      Scr_AddConstString(scrContext,(*ppWVar2)->internalName);
+      Scr_AddArray(scrContext);
       ppWVar2 = ppWVar2 + 1;
       uVar3 = uVar3 - 1;
     } while (uVar3 != 0);
@@ -2192,7 +2204,7 @@ void __cdecl GScr_Weapon_GetAttachments(scrContext_t *param_1,GScrWeaponData *pa
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl GScr_Weapon_GetAttachmentVarIndices(scrContext_t *param_1,GScrWeaponData *param_2)
+void __cdecl GScr_Weapon_GetAttachmentVarIndices(scrContext_t *scrContext,GScrWeaponData *data)
 
 {
   uint uVar1;
@@ -2205,15 +2217,15 @@ void __cdecl GScr_Weapon_GetAttachmentVarIndices(scrContext_t *param_1,GScrWeapo
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStack_158;
-  Scr_MakeArray(param_1);
-  if (((param_2->weapon).weaponIdx != 0) &&
-     (uVar1 = BG_GetAllWeaponAttachmentsWithIds(&param_2->weapon,local_138,local_48), uVar1 != 0)) {
+  Scr_MakeArray(scrContext);
+  if (((data->weapon).weaponIdx != 0) &&
+     (uVar1 = BG_GetAllWeaponAttachmentsWithIds(&data->weapon,local_138,local_48), uVar1 != 0)) {
     pbVar2 = local_48;
     ppWVar4 = local_138;
     uVar3 = (ulonglong)uVar1;
     do {
-      Scr_AddInt(param_1,(uint)(param_2->weapon).attachmentVariationIndices[*pbVar2]);
-      Scr_AddArrayStringIndexed(param_1,(*ppWVar4)->internalName);
+      Scr_AddInt(scrContext,(uint)(data->weapon).attachmentVariationIndices[*pbVar2]);
+      Scr_AddArrayStringIndexed(scrContext,(*ppWVar4)->internalName);
       pbVar2 = pbVar2 + 1;
       ppWVar4 = ppWVar4 + 1;
       uVar3 = uVar3 - 1;
@@ -2232,17 +2244,17 @@ void __cdecl GScr_Weapon_GetAttachmentVarIndices(scrContext_t *param_1,GScrWeapo
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl GScr_Weapon_GetLootVariant(scrContext_t *param_1,GScrWeaponData *param_2)
+void __cdecl GScr_Weapon_GetLootVariant(scrContext_t *scrContext,GScrWeaponData *data)
 
 {
   byte bVar1;
   
-  bVar1 = (param_2->weapon).weaponLootId;
+  bVar1 = (data->weapon).weaponLootId;
   if (bVar1 != 0) {
-    Scr_AddInt(param_1,bVar1 - 1);
+    Scr_AddInt(scrContext,bVar1 - 1);
     return;
   }
-  Scr_AddUndefined(param_1);
+  Scr_AddUndefined(scrContext);
   return;
 }
 
@@ -2256,17 +2268,17 @@ void __cdecl GScr_Weapon_GetLootVariant(scrContext_t *param_1,GScrWeaponData *pa
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl GScr_Weapon_GetHasAlternate(scrContext_t *param_1,GScrWeaponData *param_2)
+void __cdecl GScr_Weapon_GetHasAlternate(scrContext_t *scrContext,GScrWeaponData *data)
 
 {
   Weapon *pWVar1;
   
-  if (param_2->isAlternate != false) {
-    Scr_AddBool(param_1,0);
+  if (data->isAlternate != false) {
+    Scr_AddBool(scrContext,0);
     return;
   }
-  pWVar1 = BG_GetAltWeapon(&param_2->weapon);
-  Scr_AddBool(param_1,(uint)(pWVar1->weaponIdx != 0));
+  pWVar1 = BG_GetAltWeapon(&data->weapon);
+  Scr_AddBool(scrContext,(uint)(pWVar1->weaponIdx != 0));
   return;
 }
 
@@ -2280,19 +2292,19 @@ void __cdecl GScr_Weapon_GetHasAlternate(scrContext_t *param_1,GScrWeaponData *p
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl GScr_Weapon_GetClass(scrContext_t *param_1,GScrWeaponData *param_2)
+void __cdecl GScr_Weapon_GetClass(scrContext_t *scrContext,GScrWeaponData *data)
 
 {
-  weapClass_t wVar1;
-  char *pcVar2;
+  weapClass_t type;
+  char *value;
   
-  if ((param_2->weapon).weaponIdx == 0) {
-    Scr_AddString(param_1,"none");
+  if ((data->weapon).weaponIdx == 0) {
+    Scr_AddString(scrContext,"none");
     return;
   }
-  wVar1 = BG_GetWeaponClass(&param_2->weapon,param_2->isAlternate);
-  pcVar2 = BG_GetWeaponClassName(wVar1);
-  Scr_AddString(param_1,pcVar2);
+  type = BG_GetWeaponClass(&data->weapon,data->isAlternate);
+  value = BG_GetWeaponClassName(type);
+  Scr_AddString(scrContext,value);
   return;
 }
 
@@ -2306,15 +2318,15 @@ void __cdecl GScr_Weapon_GetClass(scrContext_t *param_1,GScrWeaponData *param_2)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl GScr_Weapon_GetType(scrContext_t *param_1,GScrWeaponData *param_2)
+void __cdecl GScr_Weapon_GetType(scrContext_t *scrContext,GScrWeaponData *data)
 
 {
-  weapType_t wVar1;
-  char *pcVar2;
+  weapType_t type;
+  char *value;
   
-  wVar1 = BG_GetWeaponType(&param_2->weapon,param_2->isAlternate);
-  pcVar2 = BG_GetWeaponTypeName(wVar1);
-  Scr_AddString(param_1,pcVar2);
+  type = BG_GetWeaponType(&data->weapon,data->isAlternate);
+  value = BG_GetWeaponTypeName(type);
+  Scr_AddString(scrContext,value);
   return;
 }
 
@@ -2341,15 +2353,15 @@ void __cdecl GScr_Weapon_GetType(scrContext_t *param_1,GScrWeaponData *param_2)
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 
-void __cdecl GScr_Weapon_GetInventoryType(scrContext_t *param_1,GScrWeaponData *param_2)
+void __cdecl GScr_Weapon_GetInventoryType(scrContext_t *scrContext,GScrWeaponData *data)
 
 {
   ushort uVar1;
-  char *pcVar2;
-  weapInventoryType_t wVar3;
+  char *value;
+  weapInventoryType_t type;
   
-  if (param_2->isAlternate == false) {
-    uVar1 = (param_2->weapon).weaponIdx;
+  if (data->isAlternate == false) {
+    uVar1 = (data->weapon).weaponIdx;
     if (bg_lastParsedWeaponIndex < uVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_util.h",0x4b3,
@@ -2361,13 +2373,13 @@ void __cdecl GScr_Weapon_GetInventoryType(scrContext_t *param_1,GScrWeaponData *
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_util.h",0x4b4,
                          ASSERT_TYPE_ASSERT,"(bg_weaponDefs[weaponIdx])","%s");
     }
-    wVar3 = bg_weaponDefs[uVar1]->inventoryType;
+    type = bg_weaponDefs[uVar1]->inventoryType;
   }
   else {
-    wVar3 = WEAPINVENTORY_ALTMODE;
+    type = WEAPINVENTORY_ALTMODE;
   }
-  pcVar2 = BG_GetWeaponInventoryTypeName(wVar3);
-  Scr_AddString(param_1,pcVar2);
+  value = BG_GetWeaponInventoryTypeName(type);
+  Scr_AddString(scrContext,value);
   return;
 }
 
@@ -2385,13 +2397,13 @@ void __cdecl GScr_Weapon_GetInventoryType(scrContext_t *param_1,GScrWeaponData *
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-void __cdecl GScr_Weapon_GetClipSize(scrContext_t *param_1,GScrWeaponData *param_2)
+void __cdecl GScr_Weapon_GetClipSize(scrContext_t *scrContext,GScrWeaponData *data)
 
 {
-  int iVar1;
+  int value;
   
-  iVar1 = BG_GetClipSize((playerState_s *)0x0,&param_2->weapon,param_2->isAlternate);
-  Scr_AddInt(param_1,iVar1);
+  value = BG_GetClipSize((playerState_s *)0x0,&data->weapon,data->isAlternate);
+  Scr_AddInt(scrContext,value);
   return;
 }
 
@@ -2405,13 +2417,13 @@ void __cdecl GScr_Weapon_GetClipSize(scrContext_t *param_1,GScrWeaponData *param
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl GScr_Weapon_GetStartAmmo(scrContext_t *param_1,GScrWeaponData *param_2)
+void __cdecl GScr_Weapon_GetStartAmmo(scrContext_t *scrContext,GScrWeaponData *data)
 
 {
-  int iVar1;
+  int value;
   
-  iVar1 = BG_StartAmmo(&param_2->weapon,param_2->isAlternate,false);
-  Scr_AddInt(param_1,iVar1);
+  value = BG_StartAmmo(&data->weapon,data->isAlternate,false);
+  Scr_AddInt(scrContext,value);
   return;
 }
 
@@ -2425,13 +2437,13 @@ void __cdecl GScr_Weapon_GetStartAmmo(scrContext_t *param_1,GScrWeaponData *para
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl GScr_Weapon_GetMaxAmmo(scrContext_t *param_1,GScrWeaponData *param_2)
+void __cdecl GScr_Weapon_GetMaxAmmo(scrContext_t *scrContext,GScrWeaponData *data)
 
 {
-  int iVar1;
+  int value;
   
-  iVar1 = BG_MaxAmmo(&param_2->weapon,param_2->isAlternate,false);
-  Scr_AddInt(param_1,iVar1);
+  value = BG_MaxAmmo(&data->weapon,data->isAlternate,false);
+  Scr_AddInt(scrContext,value);
   return;
 }
 
@@ -2445,21 +2457,21 @@ void __cdecl GScr_Weapon_GetMaxAmmo(scrContext_t *param_1,GScrWeaponData *param_
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl GScr_Weapon_GetIsAuto(scrContext_t *param_1,GScrWeaponData *param_2)
+void __cdecl GScr_Weapon_GetIsAuto(scrContext_t *scrContext,GScrWeaponData *data)
 
 {
   weapFireType_t wVar1;
   weapType_t wVar2;
   
-  wVar1 = BG_GetWeaponFireType(&param_2->weapon,param_2->isAlternate);
+  wVar1 = BG_GetWeaponFireType(&data->weapon,data->isAlternate);
   if (wVar1 == WEAPON_FIRETYPE_FULLAUTO) {
-    wVar2 = BG_GetWeaponType(&param_2->weapon,param_2->isAlternate);
+    wVar2 = BG_GetWeaponType(&data->weapon,data->isAlternate);
     if (wVar2 == WEAPTYPE_BULLET) {
-      Scr_AddInt(param_1,1);
+      Scr_AddInt(scrContext,1);
       return;
     }
   }
-  Scr_AddInt(param_1,0);
+  Scr_AddInt(scrContext,0);
   return;
 }
 
@@ -2473,28 +2485,28 @@ void __cdecl GScr_Weapon_GetIsAuto(scrContext_t *param_1,GScrWeaponData *param_2
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl GScr_Weapon_GetIsSemiAuto(scrContext_t *param_1,GScrWeaponData *param_2)
+void __cdecl GScr_Weapon_GetIsSemiAuto(scrContext_t *scrContext,GScrWeaponData *data)
 
 {
   weapFireType_t wVar1;
   weapType_t wVar2;
   
-  wVar1 = BG_GetWeaponFireType(&param_2->weapon,param_2->isAlternate);
+  wVar1 = BG_GetWeaponFireType(&data->weapon,data->isAlternate);
   if ((wVar1 - WEAPON_FIRETYPE_SINGLESHOT & 0xfffffffd) == 0) {
-    wVar2 = BG_GetWeaponType(&param_2->weapon,param_2->isAlternate);
+    wVar2 = BG_GetWeaponType(&data->weapon,data->isAlternate);
     if (wVar2 == WEAPTYPE_BULLET) {
-      Scr_AddInt(param_1,1);
+      Scr_AddInt(scrContext,1);
       return;
     }
   }
-  Scr_AddInt(param_1,0);
+  Scr_AddInt(scrContext,0);
   return;
 }
 
 
 // 140A5CE20  BG_IsAlternate  (bgame/bg_weapons_util.h:1137)
 
-bool __cdecl BG_IsAlternate(char *param_1)
+bool __cdecl BG_IsAlternate(char *weaponName)
 
 {
   char *pcVar1;
@@ -2504,20 +2516,20 @@ bool __cdecl BG_IsAlternate(char *param_1)
   char *pcVar5;
   longlong lVar6;
   
-  if (param_1 == (char *)0x0) {
+  if (weaponName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_util.h",0x472,
                        ASSERT_TYPE_ASSERT,"(weaponName)","%s");
   }
   pcVar5 = "none";
-  if (param_1 == (char *)0x0) {
+  if (weaponName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
   }
   lVar6 = 4;
   while( true ) {
-    pcVar1 = param_1 + -0x143ca0618 + (longlong)pcVar5;
+    pcVar1 = weaponName + -0x143ca0618 + (longlong)pcVar5;
     cVar2 = *pcVar5;
     pcVar5 = pcVar5 + 1;
     if (lVar6 == 0) goto LAB_140a5cedf;
@@ -2528,9 +2540,9 @@ bool __cdecl BG_IsAlternate(char *param_1)
   uVar4 = 0xffffffffffffffff;
   do {
     uVar4 = uVar4 + 1;
-  } while (param_1[uVar4] != '\0');
-  if ((((uVar4 < 5) || (*param_1 != 'a')) || (param_1[1] != 'l')) ||
-     ((param_1[2] != 't' || (param_1[3] != '_')))) {
+  } while (weaponName[uVar4] != '\0');
+  if ((((uVar4 < 5) || (*weaponName != 'a')) || (weaponName[1] != 'l')) ||
+     ((weaponName[2] != 't' || (weaponName[3] != '_')))) {
 LAB_140a5cedf:
     bVar3 = false;
   }
@@ -2550,13 +2562,13 @@ LAB_140a5cedf:
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl GScr_Weapon_GetIsBeam(scrContext_t *param_1,GScrWeaponData *param_2)
+void __cdecl GScr_Weapon_GetIsBeam(scrContext_t *scrContext,GScrWeaponData *data)
 
 {
   weapFireType_t wVar1;
   
-  wVar1 = BG_GetWeaponFireType(&param_2->weapon,param_2->isAlternate);
-  Scr_AddInt(param_1,(uint)(wVar1 == WEAPON_FIRETYPE_BEAM));
+  wVar1 = BG_GetWeaponFireType(&data->weapon,data->isAlternate);
+  Scr_AddInt(scrContext,(uint)(wVar1 == WEAPON_FIRETYPE_BEAM));
   return;
 }
 
@@ -2570,13 +2582,13 @@ void __cdecl GScr_Weapon_GetIsBeam(scrContext_t *param_1,GScrWeaponData *param_2
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl GScr_Weapon_GetIsBolt(scrContext_t *param_1,GScrWeaponData *param_2)
+void __cdecl GScr_Weapon_GetIsBolt(scrContext_t *scrContext,GScrWeaponData *data)
 
 {
   bool bVar1;
   
-  bVar1 = BG_IsBoltAction(&param_2->weapon,param_2->isAlternate);
-  Scr_AddInt(param_1,(uint)bVar1);
+  bVar1 = BG_IsBoltAction(&data->weapon,data->isAlternate);
+  Scr_AddInt(scrContext,(uint)bVar1);
   return;
 }
 
@@ -2590,13 +2602,13 @@ void __cdecl GScr_Weapon_GetIsBolt(scrContext_t *param_1,GScrWeaponData *param_2
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl GScr_Weapon_GetIsMelee(scrContext_t *param_1,GScrWeaponData *param_2)
+void __cdecl GScr_Weapon_GetIsMelee(scrContext_t *scrContext,GScrWeaponData *data)
 
 {
   bool bVar1;
   
-  bVar1 = BG_IsMeleeOnlyWeapon(&param_2->weapon,param_2->isAlternate);
-  Scr_AddInt(param_1,(uint)bVar1);
+  bVar1 = BG_IsMeleeOnlyWeapon(&data->weapon,data->isAlternate);
+  Scr_AddInt(scrContext,(uint)bVar1);
   return;
 }
 
@@ -2610,13 +2622,13 @@ void __cdecl GScr_Weapon_GetIsMelee(scrContext_t *param_1,GScrWeaponData *param_
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl GScr_Weapon_GetMaxDamage(scrContext_t *param_1,GScrWeaponData *param_2)
+void __cdecl GScr_Weapon_GetMaxDamage(scrContext_t *scrContext,GScrWeaponData *data)
 
 {
-  int iVar1;
+  int value;
   
-  iVar1 = BG_GetDamage(WEAP_DMG_CALC_TYPE_DEFAULT,&param_2->weapon,param_2->isAlternate);
-  Scr_AddInt(param_1,iVar1);
+  value = BG_GetDamage(WEAP_DMG_CALC_TYPE_DEFAULT,&data->weapon,data->isAlternate);
+  Scr_AddInt(scrContext,value);
   return;
 }
 
@@ -2630,13 +2642,13 @@ void __cdecl GScr_Weapon_GetMaxDamage(scrContext_t *param_1,GScrWeaponData *para
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl GScr_Weapon_GetMinDamage(scrContext_t *param_1,GScrWeaponData *param_2)
+void __cdecl GScr_Weapon_GetMinDamage(scrContext_t *scrContext,GScrWeaponData *data)
 
 {
-  int iVar1;
+  int value;
   
-  iVar1 = BG_GetMinDamage(WEAP_DMG_CALC_TYPE_DEFAULT,&param_2->weapon,param_2->isAlternate);
-  Scr_AddInt(param_1,iVar1);
+  value = BG_GetMinDamage(WEAP_DMG_CALC_TYPE_DEFAULT,&data->weapon,data->isAlternate);
+  Scr_AddInt(scrContext,value);
   return;
 }
 
@@ -2650,13 +2662,13 @@ void __cdecl GScr_Weapon_GetMinDamage(scrContext_t *param_1,GScrWeaponData *para
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl GScr_Weapon_GetDamageRadius(scrContext_t *param_1,GScrWeaponData *param_2)
+void __cdecl GScr_Weapon_GetDamageRadius(scrContext_t *scrContext,GScrWeaponData *data)
 
 {
-  int iVar1;
+  int value;
   
-  iVar1 = BG_ExplosionRadius(&param_2->weapon,param_2->isAlternate);
-  Scr_AddInt(param_1,iVar1);
+  value = BG_ExplosionRadius(&data->weapon,data->isAlternate);
+  Scr_AddInt(scrContext,value);
   return;
 }
 
@@ -2670,13 +2682,13 @@ void __cdecl GScr_Weapon_GetDamageRadius(scrContext_t *param_1,GScrWeaponData *p
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl GScr_Weapon_GetFuseTime(scrContext_t *param_1,GScrWeaponData *param_2)
+void __cdecl GScr_Weapon_GetFuseTime(scrContext_t *scrContext,GScrWeaponData *data)
 
 {
-  int iVar1;
+  int value;
   
-  iVar1 = BG_WeaponFuseTime(&param_2->weapon,param_2->isAlternate);
-  Scr_AddInt(param_1,iVar1);
+  value = BG_WeaponFuseTime(&data->weapon,data->isAlternate);
+  Scr_AddInt(scrContext,value);
   return;
 }
 
@@ -2690,13 +2702,13 @@ void __cdecl GScr_Weapon_GetFuseTime(scrContext_t *param_1,GScrWeaponData *param
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl GScr_Weapon_GetAIFuseTime(scrContext_t *param_1,GScrWeaponData *param_2)
+void __cdecl GScr_Weapon_GetAIFuseTime(scrContext_t *scrContext,GScrWeaponData *data)
 
 {
-  int iVar1;
+  int value;
   
-  iVar1 = BG_WeaponAIFuseTime(&param_2->weapon,param_2->isAlternate);
-  Scr_AddInt(param_1,iVar1);
+  value = BG_WeaponAIFuseTime(&data->weapon,data->isAlternate);
+  Scr_AddInt(scrContext,value);
   return;
 }
 
@@ -2710,20 +2722,20 @@ void __cdecl GScr_Weapon_GetAIFuseTime(scrContext_t *param_1,GScrWeaponData *par
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl GScr_Weapon_GetBurstCount(scrContext_t *param_1,GScrWeaponData *param_2)
+void __cdecl GScr_Weapon_GetBurstCount(scrContext_t *scrContext,GScrWeaponData *data)
 
 {
   weapFireType_t wVar1;
-  int iVar2;
+  int value;
   
-  wVar1 = BG_GetWeaponFireType(&param_2->weapon,param_2->isAlternate);
+  wVar1 = BG_GetWeaponFireType(&data->weapon,data->isAlternate);
   if (wVar1 == WEAPON_FIRETYPE_BURST) {
-    iVar2 = BG_GetWeaponBurstCount(&param_2->weapon,param_2->isAlternate);
+    value = BG_GetWeaponBurstCount(&data->weapon,data->isAlternate);
   }
   else {
-    iVar2 = 0;
+    value = 0;
   }
-  Scr_AddInt(param_1,iVar2);
+  Scr_AddInt(scrContext,value);
   return;
 }
 
@@ -2741,17 +2753,17 @@ void __cdecl GScr_Weapon_GetBurstCount(scrContext_t *param_1,GScrWeaponData *par
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-void __cdecl GScr_Weapon_GetFireTime(scrContext_t *param_1,GScrWeaponData *param_2)
+void __cdecl GScr_Weapon_GetFireTime(scrContext_t *scrContext,GScrWeaponData *data)
 
 {
-  bool bVar1;
+  bool isDualWielding;
   int local_res10 [2];
   int local_res18 [4];
   
-  bVar1 = BG_WeaponIsDualWield(&param_2->weapon);
-  BG_GetFireTime((BgWeaponMap *)0x0,(playerState_s *)0x0,&param_2->weapon,param_2->isAlternate,bVar1
-                 ,0,local_res10,local_res18);
-  Scr_AddFloat(param_1,(float)local_res10[0] * 0.001);
+  isDualWielding = BG_WeaponIsDualWield(&data->weapon);
+  BG_GetFireTime((BgWeaponMap *)0x0,(playerState_s *)0x0,&data->weapon,data->isAlternate,
+                 isDualWielding,0,local_res10,local_res18);
+  Scr_AddFloat(scrContext,(float)local_res10[0] * 0.001);
   return;
 }
 
@@ -2765,13 +2777,13 @@ void __cdecl GScr_Weapon_GetFireTime(scrContext_t *param_1,GScrWeaponData *param
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl GScr_Weapon_GetCanDrop(scrContext_t *param_1,GScrWeaponData *param_2)
+void __cdecl GScr_Weapon_GetCanDrop(scrContext_t *scrContext,GScrWeaponData *data)
 
 {
   bool bVar1;
   
-  bVar1 = BG_WeaponDropIsDisabled(&param_2->weapon,param_2->isAlternate);
-  Scr_AddBool(param_1,(uint)!bVar1);
+  bVar1 = BG_WeaponDropIsDisabled(&data->weapon,data->isAlternate);
+  Scr_AddBool(scrContext,(uint)!bVar1);
   return;
 }
 
@@ -2785,13 +2797,13 @@ void __cdecl GScr_Weapon_GetCanDrop(scrContext_t *param_1,GScrWeaponData *param_
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl GScr_Weapon_GetPreferredDrop(scrContext_t *param_1,GScrWeaponData *param_2)
+void __cdecl GScr_Weapon_GetPreferredDrop(scrContext_t *scrContext,GScrWeaponData *data)
 
 {
   bool bVar1;
   
-  bVar1 = BG_WeaponIsPrefferedDrop(&param_2->weapon,param_2->isAlternate);
-  Scr_AddBool(param_1,(uint)!bVar1);
+  bVar1 = BG_WeaponIsPrefferedDrop(&data->weapon,data->isAlternate);
+  Scr_AddBool(scrContext,(uint)!bVar1);
   return;
 }
 
@@ -2806,17 +2818,17 @@ void __cdecl GScr_Weapon_GetPreferredDrop(scrContext_t *param_1,GScrWeaponData *
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void __cdecl GScr_Weapon_GetMaterialType(scrContext_t *param_1,GScrWeaponData *param_2)
+void __cdecl GScr_Weapon_GetMaterialType(scrContext_t *scrContext,GScrWeaponData *data)
 
 {
   WeaponSFXPackage *pWVar1;
   
-  pWVar1 = BG_GetSfxPackage(&param_2->weapon,param_2->isAlternate);
+  pWVar1 = BG_GetSfxPackage(&data->weapon,data->isAlternate);
   if (pWVar1 == (WeaponSFXPackage *)0x0) {
-    Scr_AddUndefined(param_1);
+    Scr_AddUndefined(scrContext);
     return;
   }
-  Scr_AddConstString(param_1,*s_weapMaterialName[(int)pWVar1->sfxMaterialType]);
+  Scr_AddConstString(scrContext,*s_weapMaterialName[(int)pWVar1->sfxMaterialType]);
   return;
 }
 
@@ -2835,7 +2847,7 @@ void __cdecl GScr_Weapon_GetMaterialType(scrContext_t *param_1,GScrWeaponData *p
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __cdecl
-GScr_Weapon_GetStickerSlot(scrContext_t *param_1,GScrWeaponData *param_2,ulong64 param_3)
+GScr_Weapon_GetStickerSlot(scrContext_t *scrContext,GScrWeaponData *data,ulong64 slotIndex)
 
 {
   ushort uVar1;
@@ -2844,15 +2856,15 @@ GScr_Weapon_GetStickerSlot(scrContext_t *param_1,GScrWeaponData *param_2,ulong64
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_468;
-  if (3 < param_3) {
+  if (3 < slotIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_weapon.cpp",0x4ee,
                        ASSERT_TYPE_ASSERT,"( slotIndex ) <= ( WEAPON_STICKER_SLOT_COUNT - 1 )",
                        "slotIndex not in [0, WEAPON_STICKER_SLOT_COUNT - 1]\n\t%u not in [0, %u]");
   }
-  uVar1 = (param_2->weapon).stickerIndices[param_3];
+  uVar1 = (data->weapon).stickerIndices[slotIndex];
   if (uVar1 == 0) {
-    Scr_AddConstString(param_1,scr_const.none);
+    Scr_AddConstString(scrContext,scr_const.none);
   }
   else {
     if (GConfigStrings::ms_gConfigStrings == (GConfigStrings *)0x0) {
@@ -2862,7 +2874,7 @@ GScr_Weapon_GetStickerSlot(scrContext_t *param_1,GScrWeaponData *param_2,ulong64
     }
     (**(code **)((longlong)*GConfigStrings::ms_gConfigStrings + 0x58))
               (GConfigStrings::ms_gConfigStrings,uVar1,local_428,0x400);
-    Scr_AddString(param_1,local_428);
+    Scr_AddString(scrContext,local_428);
   }
   return;
 }
@@ -2877,10 +2889,10 @@ GScr_Weapon_GetStickerSlot(scrContext_t *param_1,GScrWeaponData *param_2,ulong64
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl GScr_Weapon_GetStickerSlot0(scrContext_t *param_1,GScrWeaponData *param_2)
+void __cdecl GScr_Weapon_GetStickerSlot0(scrContext_t *scrContext,GScrWeaponData *data)
 
 {
-  GScr_Weapon_GetStickerSlot(param_1,param_2,0);
+  GScr_Weapon_GetStickerSlot(scrContext,data,0);
   return;
 }
 
@@ -2894,10 +2906,10 @@ void __cdecl GScr_Weapon_GetStickerSlot0(scrContext_t *param_1,GScrWeaponData *p
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl GScr_Weapon_GetStickerSlot1(scrContext_t *param_1,GScrWeaponData *param_2)
+void __cdecl GScr_Weapon_GetStickerSlot1(scrContext_t *scrContext,GScrWeaponData *data)
 
 {
-  GScr_Weapon_GetStickerSlot(param_1,param_2,1);
+  GScr_Weapon_GetStickerSlot(scrContext,data,1);
   return;
 }
 
@@ -2911,10 +2923,10 @@ void __cdecl GScr_Weapon_GetStickerSlot1(scrContext_t *param_1,GScrWeaponData *p
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl GScr_Weapon_GetStickerSlot2(scrContext_t *param_1,GScrWeaponData *param_2)
+void __cdecl GScr_Weapon_GetStickerSlot2(scrContext_t *scrContext,GScrWeaponData *data)
 
 {
-  GScr_Weapon_GetStickerSlot(param_1,param_2,2);
+  GScr_Weapon_GetStickerSlot(scrContext,data,2);
   return;
 }
 
@@ -2928,28 +2940,28 @@ void __cdecl GScr_Weapon_GetStickerSlot2(scrContext_t *param_1,GScrWeaponData *p
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl GScr_Weapon_GetStickerSlot3(scrContext_t *param_1,GScrWeaponData *param_2)
+void __cdecl GScr_Weapon_GetStickerSlot3(scrContext_t *scrContext,GScrWeaponData *data)
 
 {
-  GScr_Weapon_GetStickerSlot(param_1,param_2,3);
+  GScr_Weapon_GetStickerSlot(scrContext,data,3);
   return;
 }
 
 
 // 140A5CF70  Com_GetOtherAttachmentId  (universal/q_shared.h:1808)
 
-uchar __cdecl Com_GetOtherAttachmentId(uint param_1)
+uchar __cdecl Com_GetOtherAttachmentId(uint otherIndex)
 
 {
   uchar uVar1;
   
-  if (0xf < param_1) {
+  if (0xf < otherIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\q_shared.h",0x711,
                        ASSERT_TYPE_ASSERT,"(unsigned)( otherIndex ) < (unsigned)( 16 )",
                        "otherIndex doesn\'t index MAX_ATTACHMENT_OTHERS\n\t%i not in [0, %i)");
   }
-  uVar1 = truncate_cast<unsigned_char,unsigned_int>(param_1 + 0xd);
+  uVar1 = truncate_cast<unsigned_char,unsigned_int>(otherIndex + 0xd);
   return uVar1;
 }
 
@@ -2965,52 +2977,52 @@ uchar __cdecl Com_GetOtherAttachmentId(uint param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-scr_weapon_t __cdecl GScr_Weapon_Create(scrContext_t *param_1,Weapon *param_2,bool param_3)
+scr_weapon_t __cdecl GScr_Weapon_Create(scrContext_t *scrContext,Weapon *r_weapon,bool isAlternate)
 
 {
   bool bVar1;
   ushort uVar2;
   scr_weapon_t sVar3;
-  char *pcVar4;
+  char *error;
   undefined1 auStack_88 [32];
   GScrWeaponData local_68;
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStack_88;
-  if (param_2->weaponIdx == 0) {
+  if (r_weapon->weaponIdx == 0) {
     sVar3 = 0;
   }
   else {
-    bVar1 = BG_ValidateWeapon(param_2);
+    bVar1 = BG_ValidateWeapon(r_weapon);
     if (!bVar1) {
-      GScr_Weapon_PrintTable(param_1);
-      Scr_Error(COM_ERR_6077,param_1,
+      GScr_Weapon_PrintTable(scrContext);
+      Scr_Error(COM_ERR_6077,scrContext,
                 "GScr_Weapon_Create called with invalid weapon. See console log for details.\n");
     }
-    local_68.weapon.weaponIdx = param_2->weaponIdx;
-    local_68.weapon.stickerIndices[0] = param_2->stickerIndices[0];
-    local_68.weapon.stickerIndices[1] = param_2->stickerIndices[1];
-    local_68.weapon.stickerIndices[2] = param_2->stickerIndices[2];
-    local_68.weapon._8_8_ = *(undefined8 *)(param_2->stickerIndices + 3);
-    local_68.weapon.weaponAttachments._2_8_ = *(undefined8 *)(param_2->weaponAttachments + 2);
-    local_68.weapon._24_8_ = *(undefined8 *)(param_2->weaponAttachments + 10);
+    local_68.weapon.weaponIdx = r_weapon->weaponIdx;
+    local_68.weapon.stickerIndices[0] = r_weapon->stickerIndices[0];
+    local_68.weapon.stickerIndices[1] = r_weapon->stickerIndices[1];
+    local_68.weapon.stickerIndices[2] = r_weapon->stickerIndices[2];
+    local_68.weapon._8_8_ = *(undefined8 *)(r_weapon->stickerIndices + 3);
+    local_68.weapon.weaponAttachments._2_8_ = *(undefined8 *)(r_weapon->weaponAttachments + 2);
+    local_68.weapon._24_8_ = *(undefined8 *)(r_weapon->weaponAttachments + 10);
     local_68.weapon.attachmentVariationIndices._5_8_ =
-         *(undefined8 *)(param_2->attachmentVariationIndices + 5);
+         *(undefined8 *)(r_weapon->attachmentVariationIndices + 5);
     local_68.weapon.attachmentVariationIndices._13_8_ =
-         *(undefined8 *)(param_2->attachmentVariationIndices + 0xd);
-    local_68.weapon.weaponCamo = param_2->weaponCamo;
-    local_68.weapon.weaponLootId = param_2->weaponLootId;
-    local_68.weapon.scopeVariation = param_2->scopeVariation;
-    local_68.weapon.visualAttachmentHighAddr = param_2->visualAttachmentHighAddr;
+         *(undefined8 *)(r_weapon->attachmentVariationIndices + 0xd);
+    local_68.weapon.weaponCamo = r_weapon->weaponCamo;
+    local_68.weapon.weaponLootId = r_weapon->weaponLootId;
+    local_68.weapon.scopeVariation = r_weapon->scopeVariation;
+    local_68.weapon.visualAttachmentHighAddr = r_weapon->visualAttachmentHighAddr;
     local_68.weapon.attachmentVariationIndices._21_8_ =
-         *(undefined8 *)(param_2->attachmentVariationIndices + 0x15);
+         *(undefined8 *)(r_weapon->attachmentVariationIndices + 0x15);
     local_68.pad = '\0';
-    local_68.isAlternate = param_3;
-    uVar2 = GScr_Weapon_Insert(param_1,&local_68);
+    local_68.isAlternate = isAlternate;
+    uVar2 = GScr_Weapon_Insert(scrContext,&local_68);
     if (uVar2 == 0xffff) {
-      GScr_Weapon_PrintTable(param_1);
-      pcVar4 = va("Too many allocated script weapons. Limit is %d. See console log for details.\n");
-      Scr_Error(COM_ERR_5190,param_1,pcVar4);
+      GScr_Weapon_PrintTable(scrContext);
+      error = va("Too many allocated script weapons. Limit is %d. See console log for details.\n");
+      Scr_Error(COM_ERR_5190,scrContext,error);
     }
     sVar3 = uVar2 + 1;
   }
@@ -3027,15 +3039,15 @@ scr_weapon_t __cdecl GScr_Weapon_Create(scrContext_t *param_1,Weapon *param_2,bo
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl GScr_Weapon_AddReference(scrContext_t *param_1,scr_weapon_t param_2)
+void __cdecl GScr_Weapon_AddReference(scrContext_t *scrContext,scr_weapon_t weap)
 
 {
   ushort uVar1;
   GScrWeaponTable *pGVar2;
   
-  if (param_2 != 0) {
-    pGVar2 = ScriptContext_GetWeaponTable(param_1);
-    uVar1 = truncate_cast<unsigned_short,enum_scr_weapon_t>(param_2);
+  if (weap != 0) {
+    pGVar2 = ScriptContext_GetWeaponTable(scrContext);
+    uVar1 = truncate_cast<unsigned_short,enum_scr_weapon_t>(weap);
     if (999 < (ushort)(uVar1 - 1)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_weapon.cpp",0x82e,
@@ -3059,16 +3071,16 @@ void __cdecl GScr_Weapon_AddReference(scrContext_t *param_1,scr_weapon_t param_2
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 
-void __cdecl GScr_Weapon_RemoveReference(scrContext_t *param_1,scr_weapon_t param_2)
+void __cdecl GScr_Weapon_RemoveReference(scrContext_t *scrContext,scr_weapon_t weap)
 
 {
   ushort *puVar1;
   ushort uVar2;
   GScrWeaponTable *pGVar3;
   
-  if (param_2 != 0) {
-    pGVar3 = ScriptContext_GetWeaponTable(param_1);
-    uVar2 = truncate_cast<unsigned_short,enum_scr_weapon_t>(param_2);
+  if (weap != 0) {
+    pGVar3 = ScriptContext_GetWeaponTable(scrContext);
+    uVar2 = truncate_cast<unsigned_short,enum_scr_weapon_t>(weap);
     if (999 < (ushort)(uVar2 - 1)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_weapon.cpp",0x83c,
@@ -3084,9 +3096,9 @@ void __cdecl GScr_Weapon_RemoveReference(scrContext_t *param_1,scr_weapon_t para
     }
     *puVar1 = *puVar1 - 1;
     if (*puVar1 == 0) {
-      Scr_ClearEntityNum(param_1,param_2,ENTITY_CLASS_SAVED_COUNT);
-      uVar2 = truncate_cast<unsigned_short,enum_scr_weapon_t>(param_2);
-      GScr_Weapon_Erase(param_1,uVar2 - 1);
+      Scr_ClearEntityNum(scrContext,weap,ENTITY_CLASS_SAVED_COUNT);
+      uVar2 = truncate_cast<unsigned_short,enum_scr_weapon_t>(weap);
+      GScr_Weapon_Erase(scrContext,uVar2 - 1);
     }
   }
   return;
@@ -3103,13 +3115,13 @@ void __cdecl GScr_Weapon_RemoveReference(scrContext_t *param_1,scr_weapon_t para
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 
-void __cdecl GScr_Weapon_AddParam(scrContext_t *param_1,Weapon *param_2,bool param_3)
+void __cdecl GScr_Weapon_AddParam(scrContext_t *scrContext,Weapon *r_weapon,bool isAlternate)
 
 {
-  scr_weapon_t sVar1;
+  scr_weapon_t entnum;
   
-  sVar1 = GScr_Weapon_Create(param_1,param_2,param_3);
-  Scr_AddEntityNum(param_1,sVar1,ENTITY_CLASS_SAVED_COUNT);
+  entnum = GScr_Weapon_Create(scrContext,r_weapon,isAlternate);
+  Scr_AddEntityNum(scrContext,entnum,ENTITY_CLASS_SAVED_COUNT);
   return;
 }
 
@@ -3124,16 +3136,16 @@ void __cdecl GScr_Weapon_AddParam(scrContext_t *param_1,Weapon *param_2,bool par
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-GScrWeaponData * __cdecl GScr_Weapon_GetRefConst(scrContext_t *param_1,scr_entref_t param_2)
+GScrWeaponData * __cdecl GScr_Weapon_GetRefConst(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   GScrWeaponData *pGVar1;
   
-  if (param_2.entclass == ENTITY_CLASS_SAVED_COUNT) {
-    pGVar1 = GScr_Weapon_GetWeaponData(param_1,param_2.entnum);
+  if (entref.entclass == ENTITY_CLASS_SAVED_COUNT) {
+    pGVar1 = GScr_Weapon_GetWeaponData(scrContext,entref.entnum);
     return pGVar1;
   }
-  Scr_Error(COM_ERR_5191,param_1,"Not a weapon object");
+  Scr_Error(COM_ERR_5191,scrContext,"Not a weapon object");
   return (GScrWeaponData *)0x0;
 }
 
@@ -3148,25 +3160,25 @@ GScrWeaponData * __cdecl GScr_Weapon_GetRefConst(scrContext_t *param_1,scr_entre
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 
-GScrWeaponData * __cdecl GScr_Weapon_GetParamConst(scrContext_t *param_1,uint param_2)
+GScrWeaponData * __cdecl GScr_Weapon_GetParamConst(scrContext_t *scrContext,uint index)
 
 {
   VariableType VVar1;
   scr_entref_t sVar2;
   GScrWeaponData *pGVar3;
   
-  VVar1 = Scr_GetType(param_1,param_2);
+  VVar1 = Scr_GetType(scrContext,index);
   if (VVar1 == VAR_BEGIN_REF) {
-    VVar1 = Scr_GetPointerType(param_1,param_2);
+    VVar1 = Scr_GetPointerType(scrContext,index);
     if (VVar1 == VAR_ENTITY) {
-      sVar2 = Scr_GetEntityRef(param_1,param_2);
+      sVar2 = Scr_GetEntityRef(scrContext,index);
       if (sVar2.entclass == ENTITY_CLASS_SAVED_COUNT) {
-        pGVar3 = GScr_Weapon_GetWeaponData(param_1,sVar2.entnum);
+        pGVar3 = GScr_Weapon_GetWeaponData(scrContext,sVar2.entnum);
         return pGVar3;
       }
     }
   }
-  Scr_ParamError(COM_ERR_5192,param_1,param_2,"Not a weapon object");
+  Scr_ParamError(COM_ERR_5192,scrContext,index,"Not a weapon object");
   return (GScrWeaponData *)0x0;
 }
 
@@ -3180,18 +3192,18 @@ GScrWeaponData * __cdecl GScr_Weapon_GetParamConst(scrContext_t *param_1,uint pa
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl GScr_Weapon_Set(scrContext_t *param_1,scr_weapon_t *param_2,scr_weapon_t param_3)
+void __cdecl GScr_Weapon_Set(scrContext_t *scrContext,scr_weapon_t *dest,scr_weapon_t src)
 
 {
-  if (param_2 == (scr_weapon_t *)0x0) {
+  if (dest == (scr_weapon_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_weapon.cpp",0x86f,
                        ASSERT_TYPE_ASSERT,"( dest != nullptr )","%s");
   }
-  if (*param_2 != param_3) {
-    GScr_Weapon_RemoveReference(param_1,*param_2);
-    *param_2 = param_3;
-    GScr_Weapon_AddReference(param_1,param_3);
+  if (*dest != src) {
+    GScr_Weapon_RemoveReference(scrContext,*dest);
+    *dest = src;
+    GScr_Weapon_AddReference(scrContext,src);
   }
   return;
 }
@@ -3207,26 +3219,26 @@ void __cdecl GScr_Weapon_Set(scrContext_t *param_1,scr_weapon_t *param_2,scr_wea
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __cdecl
-GScr_Weapon_SetWeapon(scrContext_t *param_1,scr_weapon_t *param_2,Weapon *param_3,bool param_4)
+GScr_Weapon_SetWeapon(scrContext_t *scrContext,scr_weapon_t *weap,Weapon *r_weapon,bool isAlternate)
 
 {
   int iVar1;
-  scr_weapon_t sVar2;
+  scr_weapon_t weap_00;
   GScrWeaponData *_Buf1;
   
-  if (param_2 == (scr_weapon_t *)0x0) {
+  if (weap == (scr_weapon_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_weapon.cpp",0x87e,
                        ASSERT_TYPE_ASSERT,"( weap != nullptr )","%s");
   }
-  _Buf1 = GScr_Weapon_GetWeaponData(param_1,*param_2);
-  if ((_Buf1->isAlternate == param_4) && (iVar1 = memcmp(_Buf1,param_3,0x3c), iVar1 == 0)) {
+  _Buf1 = GScr_Weapon_GetWeaponData(scrContext,*weap);
+  if ((_Buf1->isAlternate == isAlternate) && (iVar1 = memcmp(_Buf1,r_weapon,0x3c), iVar1 == 0)) {
     return;
   }
-  GScr_Weapon_RemoveReference(param_1,*param_2);
-  sVar2 = GScr_Weapon_Create(param_1,param_3,param_4);
-  *param_2 = sVar2;
-  GScr_Weapon_AddReference(param_1,sVar2);
+  GScr_Weapon_RemoveReference(scrContext,*weap);
+  weap_00 = GScr_Weapon_Create(scrContext,r_weapon,isAlternate);
+  *weap = weap_00;
+  GScr_Weapon_AddReference(scrContext,weap_00);
   return;
 }
 
@@ -3240,17 +3252,17 @@ GScr_Weapon_SetWeapon(scrContext_t *param_1,scr_weapon_t *param_2,Weapon *param_
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-Weapon * __cdecl GScr_Weapon_GetWeapon(scrContext_t *param_1,scr_weapon_t param_2)
+Weapon * __cdecl GScr_Weapon_GetWeapon(scrContext_t *scrContext,scr_weapon_t weap)
 
 {
   ushort uVar1;
   GScrWeaponTable *pGVar2;
   
-  if (param_2 == 0) {
+  if (weap == 0) {
     return &s_nullWeapon.weapon;
   }
-  pGVar2 = ScriptContext_GetWeaponTableConst(param_1);
-  uVar1 = truncate_cast<unsigned_short,enum_scr_weapon_t>(param_2);
+  pGVar2 = ScriptContext_GetWeaponTableConst(scrContext);
+  uVar1 = truncate_cast<unsigned_short,enum_scr_weapon_t>(weap);
   if (999 < (ushort)(uVar1 - 1)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_weapon.cpp",0x46,
@@ -3259,15 +3271,15 @@ Weapon * __cdecl GScr_Weapon_GetWeapon(scrContext_t *param_1,scr_weapon_t param_
                        "weapIndex doesn\'t index MAX_SCRIPT_WEAPONS\n\t%i not in [0, %i)");
   }
   if (pGVar2->refCount[(ushort)(uVar1 - 1)] == 0) {
-    GScr_Weapon_GetReferenceCount(param_1,param_2);
+    GScr_Weapon_GetReferenceCount(scrContext,weap);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_weapon.cpp",0xe8,
                        ASSERT_TYPE_ASSERT,
                        "( GScr_Weapon_GetReferenceCount( scrContext, weap ) ) > ( 0 )",
                        "GScr_Weapon_GetReferenceCount( scrContext, weap ) > 0\n\t%i, %i");
   }
-  pGVar2 = ScriptContext_GetWeaponTableConst(param_1);
-  uVar1 = (short)param_2 - 1;
+  pGVar2 = ScriptContext_GetWeaponTableConst(scrContext);
+  uVar1 = (short)weap - 1;
   if (999 < uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_weapon.cpp",0xed,
@@ -3288,12 +3300,12 @@ Weapon * __cdecl GScr_Weapon_GetWeapon(scrContext_t *param_1,scr_weapon_t param_
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-bool __cdecl GScr_Weapon_IsAlternate(scrContext_t *param_1,scr_weapon_t param_2)
+bool __cdecl GScr_Weapon_IsAlternate(scrContext_t *scrContext,scr_weapon_t weap)
 
 {
   GScrWeaponData *pGVar1;
   
-  pGVar1 = GScr_Weapon_GetWeaponData(param_1,param_2);
+  pGVar1 = GScr_Weapon_GetWeaponData(scrContext,weap);
   return pGVar1->isAlternate;
 }
 
@@ -3308,7 +3320,7 @@ bool __cdecl GScr_Weapon_IsAlternate(scrContext_t *param_1,scr_weapon_t param_2)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 
-void __cdecl GScr_Weapon_AddFields(scrContext_t *param_1)
+void __cdecl GScr_Weapon_AddFields(scrContext_t *scrContext)
 
 {
   longlong *plVar1;
@@ -3323,7 +3335,7 @@ void __cdecl GScr_Weapon_AddFields(scrContext_t *param_1)
                          ASSERT_TYPE_ASSERT,"( field->name )","%s");
     }
     if ((uVar2 & 0xe000) != 0) break;
-    Scr_AddClassField(param_1,ENTITY_CLASS_SAVED_COUNT,*(uint *)*plVar1,*(uint *)(plVar1 + 1),
+    Scr_AddClassField(scrContext,ENTITY_CLASS_SAVED_COUNT,*(uint *)*plVar1,*(uint *)(plVar1 + 1),
                       (uint)uVar2);
     uVar2 = uVar2 + 1;
     plVar1 = plVar1 + 3;
@@ -3363,30 +3375,30 @@ void __cdecl GScr_Weapon_AddFields(scrContext_t *param_1)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl GScr_Weapon_GetField(scrContext_t *param_1,scr_weapon_t param_2,int param_3)
+void __cdecl GScr_Weapon_GetField(scrContext_t *scrContext,scr_weapon_t weap,int offset)
 
 {
   ushort uVar1;
   byte bVar2;
   bool bVar3;
   uint uVar4;
-  weapClass_t wVar5;
-  weapType_t wVar6;
-  weapFireType_t wVar7;
-  int iVar8;
-  Camo *pCVar9;
-  WeaponAttachment *pWVar10;
-  WeaponCompleteDef *pWVar11;
-  Weapon *pWVar12;
-  WeaponSFXPackage *pWVar13;
-  GScrWeaponData *pGVar14;
-  char *pcVar15;
-  weapInventoryType_t wVar16;
-  WeaponAttachment **ppWVar17;
-  char **ppcVar18;
-  ulonglong uVar19;
+  weapClass_t type;
+  weapType_t wVar5;
+  weapFireType_t wVar6;
+  int iVar7;
+  Camo *pCVar8;
+  WeaponAttachment *pWVar9;
+  WeaponCompleteDef *pWVar10;
+  Weapon *pWVar11;
+  WeaponSFXPackage *pWVar12;
+  GScrWeaponData *data;
+  char *pcVar13;
+  weapInventoryType_t type_00;
+  WeaponAttachment **ppWVar14;
+  char **ppcVar15;
+  ulonglong uVar16;
   int unaff_ESI;
-  uint uVar20;
+  uint uVar17;
   int aiStackX_18 [2];
   WeaponAttachment *apWStackY_138 [6];
   WeaponAttachment *apWStackY_108 [17];
@@ -3396,7 +3408,7 @@ void __cdecl GScr_Weapon_GetField(scrContext_t *param_1,scr_weapon_t param_2,int
   char *pcStack_38;
   longlong lStack_30;
   
-  if (0x3c < (uint)param_3) {
+  if (0x3c < (uint)offset) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_weapon.cpp",0x8ab,
                        ASSERT_TYPE_ASSERT,
@@ -3405,31 +3417,31 @@ void __cdecl GScr_Weapon_GetField(scrContext_t *param_1,scr_weapon_t param_2,int
                        "offset doesn\'t index ARRAY_COUNT( s_scrWeaponFields )\n\t%i not in [0, %i)"
                       );
   }
-  pGVar14 = GScr_Weapon_GetWeaponData(param_1,param_2);
-  if ((&switchD_140a5de8b::switchdataD_143d8a280)[(longlong)param_3 * 3] == (undefined *)0x0) {
-    SL_ConvertToString(**(scr_string_t **)(&s_scrWeaponFields + (longlong)param_3 * 0x18));
-    pcVar15 = va("Weapon field %s cannot be read");
-    Scr_Error(COM_ERR_5189,param_1,pcVar15);
+  data = GScr_Weapon_GetWeaponData(scrContext,weap);
+  if ((&switchD_140a5de8b::switchdataD_143d8a280)[(longlong)offset * 3] == (undefined *)0x0) {
+    SL_ConvertToString(**(scr_string_t **)(&s_scrWeaponFields + (longlong)offset * 0x18));
+    pcVar13 = va("Weapon field %s cannot be read");
+    Scr_Error(COM_ERR_5189,scrContext,pcVar13);
     return;
   }
-  switch(param_3) {
+  switch(offset) {
   case 0:
     lStack_30 = 0x140a58c28;
-    pcVar15 = BG_GetWeaponBaseName(&pGVar14->weapon,pGVar14->isAlternate);
-    Scr_AddString(param_1,pcVar15);
+    pcVar13 = BG_GetWeaponBaseName(&data->weapon,data->isAlternate);
+    Scr_AddString(scrContext,pcVar13);
     return;
   case 1:
-    Scr_AddBool(param_1,(uint)pGVar14->isAlternate);
+    Scr_AddBool(scrContext,(uint)data->isAlternate);
     return;
   case 3:
     puStack_40 = (undefined *)0x140a58e52;
-    pWVar10 = BG_GetWeaponPrimaryAttachment(&pGVar14->weapon,ATT_SLOT_SCOPE);
-    if (pWVar10 == (WeaponAttachment *)0x0) {
-      Scr_AddUndefined(param_1);
+    pWVar9 = BG_GetWeaponPrimaryAttachment(&data->weapon,ATT_SLOT_SCOPE);
+    if (pWVar9 == (WeaponAttachment *)0x0) {
+      Scr_AddUndefined(scrContext);
       return;
     }
-    if ((pGVar14->weapon).weaponIdx != 0) {
-      Scr_AddConstString(param_1,pWVar10->internalName);
+    if ((data->weapon).weaponIdx != 0) {
+      Scr_AddConstString(scrContext,pWVar9->internalName);
       return;
     }
                     /* WARNING: Subroutine does not return */
@@ -3437,25 +3449,24 @@ void __cdecl GScr_Weapon_GetField(scrContext_t *param_1,scr_weapon_t param_2,int
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_weapon.cpp",0x2f5,
                        ASSERT_TYPE_ASSERT,"( !BG_IsNullWeapon( data->weapon ) )","%s");
   case 4:
-    Scr_AddInt(param_1,(uint)(pGVar14->weapon).attachmentVariationIndices[9]);
+    Scr_AddInt(scrContext,(uint)(data->weapon).attachmentVariationIndices[9]);
     return;
   case 5:
-    if (((pGVar14->weapon).weaponIdx != 0) && (bVar2 = (pGVar14->weapon).scopeVariation, bVar2 != 0)
-       ) {
-      Scr_AddInt(param_1,bVar2 - 1);
+    if (((data->weapon).weaponIdx != 0) && (bVar2 = (data->weapon).scopeVariation, bVar2 != 0)) {
+      Scr_AddInt(scrContext,bVar2 - 1);
       return;
     }
-    Scr_AddUndefined(param_1);
+    Scr_AddUndefined(scrContext);
     return;
   case 6:
     puStack_40 = (undefined *)0x140a58f42;
-    pWVar10 = BG_GetWeaponPrimaryAttachment(&pGVar14->weapon,ATT_SLOT_UNDERBARREL);
-    if (pWVar10 == (WeaponAttachment *)0x0) {
-      Scr_AddUndefined(param_1);
+    pWVar9 = BG_GetWeaponPrimaryAttachment(&data->weapon,ATT_SLOT_UNDERBARREL);
+    if (pWVar9 == (WeaponAttachment *)0x0) {
+      Scr_AddUndefined(scrContext);
       return;
     }
-    if ((pGVar14->weapon).weaponIdx != 0) {
-      Scr_AddConstString(param_1,pWVar10->internalName);
+    if ((data->weapon).weaponIdx != 0) {
+      Scr_AddConstString(scrContext,pWVar9->internalName);
       return;
     }
                     /* WARNING: Subroutine does not return */
@@ -3463,17 +3474,17 @@ void __cdecl GScr_Weapon_GetField(scrContext_t *param_1,scr_weapon_t param_2,int
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_weapon.cpp",0x315,
                        ASSERT_TYPE_ASSERT,"( !BG_IsNullWeapon( data->weapon ) )","%s");
   case 7:
-    Scr_AddInt(param_1,(uint)(pGVar14->weapon).attachmentVariationIndices[10]);
+    Scr_AddInt(scrContext,(uint)(data->weapon).attachmentVariationIndices[10]);
     return;
   case 8:
     puStack_40 = (undefined *)0x140a59002;
-    pWVar10 = BG_GetWeaponPrimaryAttachment(&pGVar14->weapon,ATT_SLOT_MODIFIER);
-    if (pWVar10 == (WeaponAttachment *)0x0) {
-      Scr_AddUndefined(param_1);
+    pWVar9 = BG_GetWeaponPrimaryAttachment(&data->weapon,ATT_SLOT_MODIFIER);
+    if (pWVar9 == (WeaponAttachment *)0x0) {
+      Scr_AddUndefined(scrContext);
       return;
     }
-    if ((pGVar14->weapon).weaponIdx != 0) {
-      Scr_AddConstString(param_1,pWVar10->internalName);
+    if ((data->weapon).weaponIdx != 0) {
+      Scr_AddConstString(scrContext,pWVar9->internalName);
       return;
     }
                     /* WARNING: Subroutine does not return */
@@ -3481,17 +3492,17 @@ void __cdecl GScr_Weapon_GetField(scrContext_t *param_1,scr_weapon_t param_2,int
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_weapon.cpp",0x324,
                        ASSERT_TYPE_ASSERT,"( !BG_IsNullWeapon( data->weapon ) )","%s");
   case 9:
-    Scr_AddInt(param_1,(uint)(pGVar14->weapon).attachmentVariationIndices[0xb]);
+    Scr_AddInt(scrContext,(uint)(data->weapon).attachmentVariationIndices[0xb]);
     return;
   case 10:
     puStack_40 = (undefined *)0x140a590c2;
-    pWVar10 = BG_GetWeaponPrimaryAttachment(&pGVar14->weapon,ATT_SLOT_VISUAL);
-    if (pWVar10 == (WeaponAttachment *)0x0) {
-      Scr_AddUndefined(param_1);
+    pWVar9 = BG_GetWeaponPrimaryAttachment(&data->weapon,ATT_SLOT_VISUAL);
+    if (pWVar9 == (WeaponAttachment *)0x0) {
+      Scr_AddUndefined(scrContext);
       return;
     }
-    if ((pGVar14->weapon).weaponIdx != 0) {
-      Scr_AddConstString(param_1,pWVar10->internalName);
+    if ((data->weapon).weaponIdx != 0) {
+      Scr_AddConstString(scrContext,pWVar9->internalName);
       return;
     }
                     /* WARNING: Subroutine does not return */
@@ -3499,17 +3510,17 @@ void __cdecl GScr_Weapon_GetField(scrContext_t *param_1,scr_weapon_t param_2,int
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_weapon.cpp",0x333,
                        ASSERT_TYPE_ASSERT,"( !BG_IsNullWeapon( data->weapon ) )","%s");
   case 0xb:
-    Scr_AddInt(param_1,(uint)(pGVar14->weapon).attachmentVariationIndices[0xc]);
+    Scr_AddInt(scrContext,(uint)(data->weapon).attachmentVariationIndices[0xc]);
     return;
   case 0xc:
     puStack_40 = (undefined *)0x140a59182;
-    pWVar10 = BG_GetWeaponPrimaryAttachment(&pGVar14->weapon,ATT_SLOT_OVERRIDE);
-    if (pWVar10 == (WeaponAttachment *)0x0) {
-      Scr_AddUndefined(param_1);
+    pWVar9 = BG_GetWeaponPrimaryAttachment(&data->weapon,ATT_SLOT_OVERRIDE);
+    if (pWVar9 == (WeaponAttachment *)0x0) {
+      Scr_AddUndefined(scrContext);
       return;
     }
-    if ((pGVar14->weapon).weaponIdx != 0) {
-      Scr_AddConstString(param_1,pWVar10->internalName);
+    if ((data->weapon).weaponIdx != 0) {
+      Scr_AddConstString(scrContext,pWVar9->internalName);
       return;
     }
                     /* WARNING: Subroutine does not return */
@@ -3517,17 +3528,17 @@ void __cdecl GScr_Weapon_GetField(scrContext_t *param_1,scr_weapon_t param_2,int
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_weapon.cpp",0x342,
                        ASSERT_TYPE_ASSERT,"( !BG_IsNullWeapon( data->weapon ) )","%s");
   case 0xd:
-    Scr_AddInt(param_1,(uint)(pGVar14->weapon).attachmentVariationIndices[4]);
+    Scr_AddInt(scrContext,(uint)(data->weapon).attachmentVariationIndices[4]);
     return;
   case 0xe:
     puStack_40 = (undefined *)0x140a5923f;
-    pWVar10 = BG_GetWeaponPrimaryAttachment(&pGVar14->weapon,ATT_SLOT_RECEIVER);
-    if (pWVar10 == (WeaponAttachment *)0x0) {
-      Scr_AddUndefined(param_1);
+    pWVar9 = BG_GetWeaponPrimaryAttachment(&data->weapon,ATT_SLOT_RECEIVER);
+    if (pWVar9 == (WeaponAttachment *)0x0) {
+      Scr_AddUndefined(scrContext);
       return;
     }
-    if ((pGVar14->weapon).weaponIdx != 0) {
-      Scr_AddConstString(param_1,pWVar10->internalName);
+    if ((data->weapon).weaponIdx != 0) {
+      Scr_AddConstString(scrContext,pWVar9->internalName);
       return;
     }
                     /* WARNING: Subroutine does not return */
@@ -3535,17 +3546,17 @@ void __cdecl GScr_Weapon_GetField(scrContext_t *param_1,scr_weapon_t param_2,int
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_weapon.cpp",0x351,
                        ASSERT_TYPE_ASSERT,"( !BG_IsNullWeapon( data->weapon ) )","%s");
   case 0xf:
-    Scr_AddInt(param_1,(uint)(pGVar14->weapon).attachmentVariationIndices[0]);
+    Scr_AddInt(scrContext,(uint)(data->weapon).attachmentVariationIndices[0]);
     return;
   case 0x10:
     puStack_40 = (undefined *)0x140a59302;
-    pWVar10 = BG_GetWeaponPrimaryAttachment(&pGVar14->weapon,ATT_SLOT_FRONT_PIECE);
-    if (pWVar10 == (WeaponAttachment *)0x0) {
-      Scr_AddUndefined(param_1);
+    pWVar9 = BG_GetWeaponPrimaryAttachment(&data->weapon,ATT_SLOT_FRONT_PIECE);
+    if (pWVar9 == (WeaponAttachment *)0x0) {
+      Scr_AddUndefined(scrContext);
       return;
     }
-    if ((pGVar14->weapon).weaponIdx != 0) {
-      Scr_AddConstString(param_1,pWVar10->internalName);
+    if ((data->weapon).weaponIdx != 0) {
+      Scr_AddConstString(scrContext,pWVar9->internalName);
       return;
     }
                     /* WARNING: Subroutine does not return */
@@ -3553,17 +3564,17 @@ void __cdecl GScr_Weapon_GetField(scrContext_t *param_1,scr_weapon_t param_2,int
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_weapon.cpp",0x360,
                        ASSERT_TYPE_ASSERT,"( !BG_IsNullWeapon( data->weapon ) )","%s");
   case 0x11:
-    Scr_AddInt(param_1,(uint)(pGVar14->weapon).attachmentVariationIndices[1]);
+    Scr_AddInt(scrContext,(uint)(data->weapon).attachmentVariationIndices[1]);
     return;
   case 0x12:
     puStack_40 = (undefined *)0x140a593c2;
-    pWVar10 = BG_GetWeaponPrimaryAttachment(&pGVar14->weapon,ATT_SLOT_BACK_PIECE);
-    if (pWVar10 == (WeaponAttachment *)0x0) {
-      Scr_AddUndefined(param_1);
+    pWVar9 = BG_GetWeaponPrimaryAttachment(&data->weapon,ATT_SLOT_BACK_PIECE);
+    if (pWVar9 == (WeaponAttachment *)0x0) {
+      Scr_AddUndefined(scrContext);
       return;
     }
-    if ((pGVar14->weapon).weaponIdx != 0) {
-      Scr_AddConstString(param_1,pWVar10->internalName);
+    if ((data->weapon).weaponIdx != 0) {
+      Scr_AddConstString(scrContext,pWVar9->internalName);
       return;
     }
                     /* WARNING: Subroutine does not return */
@@ -3571,17 +3582,17 @@ void __cdecl GScr_Weapon_GetField(scrContext_t *param_1,scr_weapon_t param_2,int
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_weapon.cpp",0x36f,
                        ASSERT_TYPE_ASSERT,"( !BG_IsNullWeapon( data->weapon ) )","%s");
   case 0x13:
-    Scr_AddInt(param_1,(uint)(pGVar14->weapon).attachmentVariationIndices[2]);
+    Scr_AddInt(scrContext,(uint)(data->weapon).attachmentVariationIndices[2]);
     return;
   case 0x14:
     puStack_40 = (undefined *)0x140a59482;
-    pWVar10 = BG_GetWeaponPrimaryAttachment(&pGVar14->weapon,ATT_SLOT_MAGAZINE);
-    if (pWVar10 == (WeaponAttachment *)0x0) {
-      Scr_AddUndefined(param_1);
+    pWVar9 = BG_GetWeaponPrimaryAttachment(&data->weapon,ATT_SLOT_MAGAZINE);
+    if (pWVar9 == (WeaponAttachment *)0x0) {
+      Scr_AddUndefined(scrContext);
       return;
     }
-    if ((pGVar14->weapon).weaponIdx != 0) {
-      Scr_AddConstString(param_1,pWVar10->internalName);
+    if ((data->weapon).weaponIdx != 0) {
+      Scr_AddConstString(scrContext,pWVar9->internalName);
       return;
     }
                     /* WARNING: Subroutine does not return */
@@ -3589,17 +3600,17 @@ void __cdecl GScr_Weapon_GetField(scrContext_t *param_1,scr_weapon_t param_2,int
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_weapon.cpp",0x37e,
                        ASSERT_TYPE_ASSERT,"( !BG_IsNullWeapon( data->weapon ) )","%s");
   case 0x15:
-    Scr_AddInt(param_1,(uint)(pGVar14->weapon).attachmentVariationIndices[3]);
+    Scr_AddInt(scrContext,(uint)(data->weapon).attachmentVariationIndices[3]);
     return;
   case 0x16:
     puStack_40 = (undefined *)0x140a59542;
-    pWVar10 = BG_GetWeaponPrimaryAttachment(&pGVar14->weapon,ATT_SLOT_MUZZLE);
-    if (pWVar10 == (WeaponAttachment *)0x0) {
-      Scr_AddUndefined(param_1);
+    pWVar9 = BG_GetWeaponPrimaryAttachment(&data->weapon,ATT_SLOT_MUZZLE);
+    if (pWVar9 == (WeaponAttachment *)0x0) {
+      Scr_AddUndefined(scrContext);
       return;
     }
-    if ((pGVar14->weapon).weaponIdx != 0) {
-      Scr_AddConstString(param_1,pWVar10->internalName);
+    if ((data->weapon).weaponIdx != 0) {
+      Scr_AddConstString(scrContext,pWVar9->internalName);
       return;
     }
                     /* WARNING: Subroutine does not return */
@@ -3607,17 +3618,17 @@ void __cdecl GScr_Weapon_GetField(scrContext_t *param_1,scr_weapon_t param_2,int
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_weapon.cpp",0x38d,
                        ASSERT_TYPE_ASSERT,"( !BG_IsNullWeapon( data->weapon ) )","%s");
   case 0x17:
-    Scr_AddInt(param_1,(uint)(pGVar14->weapon).attachmentVariationIndices[5]);
+    Scr_AddInt(scrContext,(uint)(data->weapon).attachmentVariationIndices[5]);
     return;
   case 0x18:
     puStack_40 = (undefined *)0x140a59602;
-    pWVar10 = BG_GetWeaponPrimaryAttachment(&pGVar14->weapon,ATT_SLOT_REAR_GRIP);
-    if (pWVar10 == (WeaponAttachment *)0x0) {
-      Scr_AddUndefined(param_1);
+    pWVar9 = BG_GetWeaponPrimaryAttachment(&data->weapon,ATT_SLOT_REAR_GRIP);
+    if (pWVar9 == (WeaponAttachment *)0x0) {
+      Scr_AddUndefined(scrContext);
       return;
     }
-    if ((pGVar14->weapon).weaponIdx != 0) {
-      Scr_AddConstString(param_1,pWVar10->internalName);
+    if ((data->weapon).weaponIdx != 0) {
+      Scr_AddConstString(scrContext,pWVar9->internalName);
       return;
     }
                     /* WARNING: Subroutine does not return */
@@ -3625,17 +3636,17 @@ void __cdecl GScr_Weapon_GetField(scrContext_t *param_1,scr_weapon_t param_2,int
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_weapon.cpp",0x39c,
                        ASSERT_TYPE_ASSERT,"( !BG_IsNullWeapon( data->weapon ) )","%s");
   case 0x19:
-    Scr_AddInt(param_1,(uint)(pGVar14->weapon).attachmentVariationIndices[6]);
+    Scr_AddInt(scrContext,(uint)(data->weapon).attachmentVariationIndices[6]);
     return;
   case 0x1a:
     puStack_40 = (undefined *)0x140a596c2;
-    pWVar10 = BG_GetWeaponPrimaryAttachment(&pGVar14->weapon,ATT_SLOT_TRIGGER);
-    if (pWVar10 == (WeaponAttachment *)0x0) {
-      Scr_AddUndefined(param_1);
+    pWVar9 = BG_GetWeaponPrimaryAttachment(&data->weapon,ATT_SLOT_TRIGGER);
+    if (pWVar9 == (WeaponAttachment *)0x0) {
+      Scr_AddUndefined(scrContext);
       return;
     }
-    if ((pGVar14->weapon).weaponIdx != 0) {
-      Scr_AddConstString(param_1,pWVar10->internalName);
+    if ((data->weapon).weaponIdx != 0) {
+      Scr_AddConstString(scrContext,pWVar9->internalName);
       return;
     }
                     /* WARNING: Subroutine does not return */
@@ -3643,17 +3654,17 @@ void __cdecl GScr_Weapon_GetField(scrContext_t *param_1,scr_weapon_t param_2,int
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_weapon.cpp",0x3ab,
                        ASSERT_TYPE_ASSERT,"( !BG_IsNullWeapon( data->weapon ) )","%s");
   case 0x1b:
-    Scr_AddInt(param_1,(uint)(pGVar14->weapon).attachmentVariationIndices[7]);
+    Scr_AddInt(scrContext,(uint)(data->weapon).attachmentVariationIndices[7]);
     return;
   case 0x1c:
     puStack_40 = (undefined *)0x140a59782;
-    pWVar10 = BG_GetWeaponPrimaryAttachment(&pGVar14->weapon,ATT_SLOT_EXTRA);
-    if (pWVar10 == (WeaponAttachment *)0x0) {
-      Scr_AddUndefined(param_1);
+    pWVar9 = BG_GetWeaponPrimaryAttachment(&data->weapon,ATT_SLOT_EXTRA);
+    if (pWVar9 == (WeaponAttachment *)0x0) {
+      Scr_AddUndefined(scrContext);
       return;
     }
-    if ((pGVar14->weapon).weaponIdx != 0) {
-      Scr_AddConstString(param_1,pWVar10->internalName);
+    if ((data->weapon).weaponIdx != 0) {
+      Scr_AddConstString(scrContext,pWVar9->internalName);
       return;
     }
                     /* WARNING: Subroutine does not return */
@@ -3661,18 +3672,18 @@ void __cdecl GScr_Weapon_GetField(scrContext_t *param_1,scr_weapon_t param_2,int
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_weapon.cpp",0x3ba,
                        ASSERT_TYPE_ASSERT,"( !BG_IsNullWeapon( data->weapon ) )","%s");
   case 0x1d:
-    Scr_AddInt(param_1,(uint)(pGVar14->weapon).attachmentVariationIndices[8]);
+    Scr_AddInt(scrContext,(uint)(data->weapon).attachmentVariationIndices[8]);
     return;
   case 0x1e:
     puStackY_80 = (undefined *)0x140a59833;
-    Scr_MakeArray(param_1);
-    if ((pGVar14->weapon).weaponIdx != 0) {
+    Scr_MakeArray(scrContext);
+    if ((data->weapon).weaponIdx != 0) {
       puStackY_80 = (undefined *)0x140a5985a;
-      pWVar11 = BG_WeaponCompleteDef(&pGVar14->weapon,pGVar14->isAlternate);
-      uVar19 = 0;
-      if (pWVar11->attachments[0xd].attachmentCount != 0) {
+      pWVar10 = BG_WeaponCompleteDef(&data->weapon,data->isAlternate);
+      uVar16 = 0;
+      if (pWVar10->attachments[0xd].attachmentCount != 0) {
         do {
-          uVar4 = 1 << ((byte)uVar19 & 0x1f);
+          uVar4 = 1 << ((byte)uVar16 & 0x1f);
           if (((int)uVar4 < 0) || (0xffff < uVar4)) {
             lStack_30 = (longlong)(int)uVar4;
             pcStack_38 = "signed";
@@ -3684,33 +3695,34 @@ void __cdecl GScr_Weapon_GetField(scrContext_t *param_1,scr_weapon_t param_2,int
                                ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx"
                               );
           }
-          if (((pGVar14->weapon).weaponOthers & (ushort)uVar4) != 0) {
+          if (((data->weapon).weaponOthers & (ushort)uVar4) != 0) {
             puStackY_80 = (undefined *)0x140a59913;
-            Scr_AddConstString(param_1,pWVar11->attachments[0xd].attachments[uVar19]->internalName);
+            Scr_AddConstString(scrContext,
+                               pWVar10->attachments[0xd].attachments[uVar16]->internalName);
             puStackY_80 = (undefined *)0x140a5991b;
-            Scr_AddArray(param_1);
+            Scr_AddArray(scrContext);
           }
-          uVar4 = (int)uVar19 + 1;
-          uVar19 = (ulonglong)uVar4;
-        } while (uVar4 < pWVar11->attachments[0xd].attachmentCount);
+          uVar4 = (int)uVar16 + 1;
+          uVar16 = (ulonglong)uVar4;
+        } while (uVar4 < pWVar10->attachments[0xd].attachmentCount);
       }
     }
     return;
   case 0x1f:
     puStackY_80 = (undefined *)0x140a599c3;
-    Scr_MakeArray(param_1);
-    if ((pGVar14->weapon).weaponIdx != 0) {
+    Scr_MakeArray(scrContext);
+    if ((data->weapon).weaponIdx != 0) {
       puStackY_80 = (undefined *)0x140a599ea;
-      pWVar11 = BG_WeaponCompleteDef(&pGVar14->weapon,pGVar14->isAlternate);
-      uVar19 = 0;
-      if (pWVar11->attachments[0xd].attachmentCount != 0) {
+      pWVar10 = BG_WeaponCompleteDef(&data->weapon,data->isAlternate);
+      uVar16 = 0;
+      if (pWVar10->attachments[0xd].attachmentCount != 0) {
         do {
-          uVar4 = (uint)uVar19;
-          uVar20 = 1 << ((byte)uVar19 & 0x1f);
-          if (((int)uVar20 < 0) || (0xffff < uVar20)) {
-            lStack_30 = (longlong)(int)uVar20;
+          uVar4 = (uint)uVar16;
+          uVar17 = 1 << ((byte)uVar16 & 0x1f);
+          if (((int)uVar17 < 0) || (0xffff < uVar17)) {
+            lStack_30 = (longlong)(int)uVar17;
             pcStack_38 = "signed";
-            puStack_40 = (undefined *)(ulonglong)(uVar20 & 0xffff);
+            puStack_40 = (undefined *)(ulonglong)(uVar17 & 0xffff);
             pcStack_48 = "unsigned";
                     /* WARNING: Subroutine does not return */
             puStackY_80 = &UNK_140a59a89;
@@ -3718,8 +3730,8 @@ void __cdecl GScr_Weapon_GetField(scrContext_t *param_1,scr_weapon_t param_2,int
                                ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx"
                               );
           }
-          if (((pGVar14->weapon).weaponOthers & (ushort)uVar20) != 0) {
-            pWVar10 = pWVar11->attachments[0xd].attachments[uVar19];
+          if (((data->weapon).weaponOthers & (ushort)uVar17) != 0) {
+            pWVar9 = pWVar10->attachments[0xd].attachments[uVar16];
             if (0xf < uVar4) {
               pcStack_48 = (char *)CONCAT44(pcStack_48._4_4_,0x10);
                     /* WARNING: Subroutine does not return */
@@ -3732,90 +3744,90 @@ void __cdecl GScr_Weapon_GetField(scrContext_t *param_1,scr_weapon_t param_2,int
             puStackY_80 = (undefined *)0x140a59add;
             bVar2 = truncate_cast<unsigned_char,unsigned_int>(uVar4 + 0xd);
             puStackY_80 = (undefined *)0x140a59aed;
-            Scr_AddInt(param_1,(uint)(pGVar14->weapon).attachmentVariationIndices[bVar2]);
+            Scr_AddInt(scrContext,(uint)(data->weapon).attachmentVariationIndices[bVar2]);
             puStackY_80 = (undefined *)0x140a59af8;
-            Scr_AddArrayStringIndexed(param_1,pWVar10->internalName);
+            Scr_AddArrayStringIndexed(scrContext,pWVar9->internalName);
           }
-          uVar19 = (ulonglong)(uVar4 + 1);
-        } while (uVar4 + 1 < pWVar11->attachments[0xd].attachmentCount);
+          uVar16 = (ulonglong)(uVar4 + 1);
+        } while (uVar4 + 1 < pWVar10->attachments[0xd].attachmentCount);
       }
     }
     return;
   case 0x20:
     apWStackY_138[1] = (WeaponAttachment *)0x140a59bda;
-    Scr_MakeArray(param_1);
-    if ((pGVar14->weapon).weaponIdx != 0) {
+    Scr_MakeArray(scrContext);
+    if ((data->weapon).weaponIdx != 0) {
       apWStackY_138[1] = (WeaponAttachment *)0x140a59bed;
-      uVar4 = BG_GetAllWeaponAttachments(&pGVar14->weapon,apWStackY_108);
+      uVar4 = BG_GetAllWeaponAttachments(&data->weapon,apWStackY_108);
       if (uVar4 != 0) {
-        ppWVar17 = apWStackY_108;
-        uVar19 = (ulonglong)uVar4;
+        ppWVar14 = apWStackY_108;
+        uVar16 = (ulonglong)uVar4;
         do {
           apWStackY_138[1] = (WeaponAttachment *)0x140a59c0e;
-          Scr_AddConstString(param_1,(*ppWVar17)->internalName);
+          Scr_AddConstString(scrContext,(*ppWVar14)->internalName);
           apWStackY_138[1] = (WeaponAttachment *)0x140a59c16;
-          Scr_AddArray(param_1);
-          ppWVar17 = ppWVar17 + 1;
-          uVar19 = uVar19 - 1;
-        } while (uVar19 != 0);
+          Scr_AddArray(scrContext);
+          ppWVar14 = ppWVar14 + 1;
+          uVar16 = uVar16 - 1;
+        } while (uVar16 != 0);
       }
     }
     return;
   case 0x21:
-    Scr_MakeArray(param_1);
-    if (((pGVar14->weapon).weaponIdx != 0) &&
-       (uVar4 = BG_GetAllWeaponAttachmentsWithIds
-                          (&pGVar14->weapon,apWStackY_138,(uchar *)&pcStack_48), uVar4 != 0)) {
-      ppcVar18 = &pcStack_48;
-      ppWVar17 = apWStackY_138;
-      uVar19 = (ulonglong)uVar4;
+    Scr_MakeArray(scrContext);
+    if (((data->weapon).weaponIdx != 0) &&
+       (uVar4 = BG_GetAllWeaponAttachmentsWithIds(&data->weapon,apWStackY_138,(uchar *)&pcStack_48),
+       uVar4 != 0)) {
+      ppcVar15 = &pcStack_48;
+      ppWVar14 = apWStackY_138;
+      uVar16 = (ulonglong)uVar4;
       do {
-        Scr_AddInt(param_1,(uint)(pGVar14->weapon).attachmentVariationIndices[*(byte *)ppcVar18]);
-        Scr_AddArrayStringIndexed(param_1,(*ppWVar17)->internalName);
-        ppcVar18 = (char **)((longlong)ppcVar18 + 1);
-        ppWVar17 = ppWVar17 + 1;
-        uVar19 = uVar19 - 1;
-      } while (uVar19 != 0);
+        Scr_AddInt(scrContext,(uint)(data->weapon).attachmentVariationIndices[*(byte *)ppcVar15]);
+        Scr_AddArrayStringIndexed(scrContext,(*ppWVar14)->internalName);
+        ppcVar15 = (char **)((longlong)ppcVar15 + 1);
+        ppWVar14 = ppWVar14 + 1;
+        uVar16 = uVar16 - 1;
+      } while (uVar16 != 0);
     }
     return;
   case 0x22:
-    bVar2 = (pGVar14->weapon).weaponLootId;
+    bVar2 = (data->weapon).weaponLootId;
     if (bVar2 == 0) {
-      Scr_AddUndefined(param_1);
+      Scr_AddUndefined(scrContext);
       return;
     }
-    Scr_AddInt(param_1,bVar2 - 1);
+    Scr_AddInt(scrContext,bVar2 - 1);
     return;
   case 0x23:
-    if (pGVar14->isAlternate == false) {
+    if (data->isAlternate == false) {
       lStack_30 = 0x140a59dc3;
-      pWVar12 = BG_GetAltWeapon(&pGVar14->weapon);
-      Scr_AddBool(param_1,(uint)(pWVar12->weaponIdx != 0));
+      pWVar11 = BG_GetAltWeapon(&data->weapon);
+      Scr_AddBool(scrContext,(uint)(pWVar11->weaponIdx != 0));
       return;
     }
-    Scr_AddBool(param_1,0);
+    Scr_AddBool(scrContext,0);
     return;
   case 0x24:
-    if ((pGVar14->weapon).weaponIdx != 0) {
+    if ((data->weapon).weaponIdx != 0) {
       lStack_30 = 0x140a59e22;
-      wVar5 = BG_GetWeaponClass(&pGVar14->weapon,pGVar14->isAlternate);
+      type = BG_GetWeaponClass(&data->weapon,data->isAlternate);
       lStack_30 = 0x140a59e29;
-      pcVar15 = BG_GetWeaponClassName(wVar5);
-      Scr_AddString(param_1,pcVar15);
+      pcVar13 = BG_GetWeaponClassName(type);
+      Scr_AddString(scrContext,pcVar13);
       return;
     }
-    Scr_AddString(param_1,"none");
+    Scr_AddString(scrContext,"none");
     return;
   case 0x25:
     lStack_30 = 0x140a59e68;
-    wVar6 = BG_GetWeaponType(&pGVar14->weapon,pGVar14->isAlternate);
+    wVar5 = BG_GetWeaponType(&data->weapon,data->isAlternate);
     lStack_30 = 0x140a59e6f;
-    pcVar15 = BG_GetWeaponTypeName(wVar6);
-    Scr_AddString(param_1,pcVar15);
+    pcVar13 = BG_GetWeaponTypeName(wVar5);
+    Scr_AddString(scrContext,pcVar13);
     return;
   case 0x26:
-    if (pGVar14->isAlternate == false) {
-      uVar1 = (pGVar14->weapon).weaponIdx;
+    if (data->isAlternate == false) {
+      uVar1 = (data->weapon).weaponIdx;
       if (bg_lastParsedWeaponIndex < uVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_util.h",0x4b3,
@@ -3827,154 +3839,154 @@ void __cdecl GScr_Weapon_GetField(scrContext_t *param_1,scr_weapon_t param_2,int
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_util.h",0x4b4,
                            ASSERT_TYPE_ASSERT,"(bg_weaponDefs[weaponIdx])","%s");
       }
-      wVar16 = bg_weaponDefs[uVar1]->inventoryType;
+      type_00 = bg_weaponDefs[uVar1]->inventoryType;
     }
     else {
-      wVar16 = WEAPINVENTORY_ALTMODE;
+      type_00 = WEAPINVENTORY_ALTMODE;
     }
-    pcVar15 = BG_GetWeaponInventoryTypeName(wVar16);
-    Scr_AddString(param_1,pcVar15);
+    pcVar13 = BG_GetWeaponInventoryTypeName(type_00);
+    Scr_AddString(scrContext,pcVar13);
     return;
   case 0x27:
     lStack_30 = 0x140a59fb5;
-    iVar8 = BG_GetClipSize((playerState_s *)0x0,&pGVar14->weapon,pGVar14->isAlternate);
-    Scr_AddInt(param_1,iVar8);
+    iVar7 = BG_GetClipSize((playerState_s *)0x0,&data->weapon,data->isAlternate);
+    Scr_AddInt(scrContext,iVar7);
     return;
   case 0x28:
     lStack_30 = 0x140a59feb;
-    iVar8 = BG_StartAmmo(&pGVar14->weapon,pGVar14->isAlternate,false);
-    Scr_AddInt(param_1,iVar8);
+    iVar7 = BG_StartAmmo(&data->weapon,data->isAlternate,false);
+    Scr_AddInt(scrContext,iVar7);
     return;
   case 0x29:
     lStack_30 = 0x140a5a02b;
-    iVar8 = BG_MaxAmmo(&pGVar14->weapon,pGVar14->isAlternate,false);
-    Scr_AddInt(param_1,iVar8);
+    iVar7 = BG_MaxAmmo(&data->weapon,data->isAlternate,false);
+    Scr_AddInt(scrContext,iVar7);
     return;
   case 0x2a:
     lStack_30 = 0x140a5a06c;
-    wVar7 = BG_GetWeaponFireType(&pGVar14->weapon,pGVar14->isAlternate);
-    if (wVar7 == WEAPON_FIRETYPE_FULLAUTO) {
+    wVar6 = BG_GetWeaponFireType(&data->weapon,data->isAlternate);
+    if (wVar6 == WEAPON_FIRETYPE_FULLAUTO) {
       lStack_30 = 0x140a5a07c;
-      wVar6 = BG_GetWeaponType(&pGVar14->weapon,pGVar14->isAlternate);
-      if (wVar6 == WEAPTYPE_BULLET) {
-        Scr_AddInt(param_1,1);
+      wVar5 = BG_GetWeaponType(&data->weapon,data->isAlternate);
+      if (wVar5 == WEAPTYPE_BULLET) {
+        Scr_AddInt(scrContext,1);
         return;
       }
     }
-    Scr_AddInt(param_1,0);
+    Scr_AddInt(scrContext,0);
     return;
   case 0x2b:
     lStack_30 = 0x140a5a0dc;
-    wVar7 = BG_GetWeaponFireType(&pGVar14->weapon,pGVar14->isAlternate);
-    if ((wVar7 - WEAPON_FIRETYPE_SINGLESHOT & 0xfffffffd) == 0) {
+    wVar6 = BG_GetWeaponFireType(&data->weapon,data->isAlternate);
+    if ((wVar6 - WEAPON_FIRETYPE_SINGLESHOT & 0xfffffffd) == 0) {
       lStack_30 = 0x140a5a0f1;
-      wVar6 = BG_GetWeaponType(&pGVar14->weapon,pGVar14->isAlternate);
-      if (wVar6 == WEAPTYPE_BULLET) {
-        Scr_AddInt(param_1,1);
+      wVar5 = BG_GetWeaponType(&data->weapon,data->isAlternate);
+      if (wVar5 == WEAPTYPE_BULLET) {
+        Scr_AddInt(scrContext,1);
         return;
       }
     }
-    Scr_AddInt(param_1,0);
+    Scr_AddInt(scrContext,0);
     return;
   case 0x2c:
     lStack_30 = 0x140a5a158;
-    wVar7 = BG_GetWeaponFireType(&pGVar14->weapon,pGVar14->isAlternate);
-    Scr_AddInt(param_1,(uint)(wVar7 == WEAPON_FIRETYPE_BEAM));
+    wVar6 = BG_GetWeaponFireType(&data->weapon,data->isAlternate);
+    Scr_AddInt(scrContext,(uint)(wVar6 == WEAPON_FIRETYPE_BEAM));
     return;
   case 0x2d:
     lStack_30 = 0x140a5a198;
-    bVar3 = BG_IsBoltAction(&pGVar14->weapon,pGVar14->isAlternate);
-    Scr_AddInt(param_1,(uint)bVar3);
+    bVar3 = BG_IsBoltAction(&data->weapon,data->isAlternate);
+    Scr_AddInt(scrContext,(uint)bVar3);
     return;
   case 0x2e:
     lStack_30 = 0x140a5a1d8;
-    bVar3 = BG_IsMeleeOnlyWeapon(&pGVar14->weapon,pGVar14->isAlternate);
-    Scr_AddInt(param_1,(uint)bVar3);
+    bVar3 = BG_IsMeleeOnlyWeapon(&data->weapon,data->isAlternate);
+    Scr_AddInt(scrContext,(uint)bVar3);
     return;
   case 0x2f:
     lStack_30 = 0x140a5a215;
-    iVar8 = BG_GetDamage(WEAP_DMG_CALC_TYPE_DEFAULT,&pGVar14->weapon,pGVar14->isAlternate);
-    Scr_AddInt(param_1,iVar8);
+    iVar7 = BG_GetDamage(WEAP_DMG_CALC_TYPE_DEFAULT,&data->weapon,data->isAlternate);
+    Scr_AddInt(scrContext,iVar7);
     return;
   case 0x30:
     lStack_30 = 0x140a5a245;
-    iVar8 = BG_GetMinDamage(WEAP_DMG_CALC_TYPE_DEFAULT,&pGVar14->weapon,pGVar14->isAlternate);
-    Scr_AddInt(param_1,iVar8);
+    iVar7 = BG_GetMinDamage(WEAP_DMG_CALC_TYPE_DEFAULT,&data->weapon,data->isAlternate);
+    Scr_AddInt(scrContext,iVar7);
     return;
   case 0x31:
     lStack_30 = 0x140a5a278;
-    iVar8 = BG_ExplosionRadius(&pGVar14->weapon,pGVar14->isAlternate);
-    Scr_AddInt(param_1,iVar8);
+    iVar7 = BG_ExplosionRadius(&data->weapon,data->isAlternate);
+    Scr_AddInt(scrContext,iVar7);
     return;
   case 0x32:
     lStack_30 = 0x140a5a2a8;
-    iVar8 = BG_WeaponFuseTime(&pGVar14->weapon,pGVar14->isAlternate);
-    Scr_AddInt(param_1,iVar8);
+    iVar7 = BG_WeaponFuseTime(&data->weapon,data->isAlternate);
+    Scr_AddInt(scrContext,iVar7);
     return;
   case 0x33:
     lStack_30 = 0x140a5a2d8;
-    iVar8 = BG_WeaponAIFuseTime(&pGVar14->weapon,pGVar14->isAlternate);
-    Scr_AddInt(param_1,iVar8);
+    iVar7 = BG_WeaponAIFuseTime(&data->weapon,data->isAlternate);
+    Scr_AddInt(scrContext,iVar7);
     return;
   case 0x34:
     lStack_30 = 0x140a5a30c;
-    wVar7 = BG_GetWeaponFireType(&pGVar14->weapon,pGVar14->isAlternate);
-    if (wVar7 == WEAPON_FIRETYPE_BURST) {
+    wVar6 = BG_GetWeaponFireType(&data->weapon,data->isAlternate);
+    if (wVar6 == WEAPON_FIRETYPE_BURST) {
       lStack_30 = 0x140a5a31d;
-      iVar8 = BG_GetWeaponBurstCount(&pGVar14->weapon,pGVar14->isAlternate);
+      iVar7 = BG_GetWeaponBurstCount(&data->weapon,data->isAlternate);
     }
     else {
-      iVar8 = 0;
+      iVar7 = 0;
     }
-    Scr_AddInt(param_1,iVar8);
+    Scr_AddInt(scrContext,iVar7);
     return;
   case 0x35:
-    bVar3 = BG_WeaponIsDualWield(&pGVar14->weapon);
-    BG_GetFireTime((BgWeaponMap *)0x0,(playerState_s *)0x0,&pGVar14->weapon,pGVar14->isAlternate,
-                   bVar3,0,(int *)&stack0x00000010,aiStackX_18);
-    Scr_AddFloat(param_1,(float)unaff_ESI * 0.001);
+    bVar3 = BG_WeaponIsDualWield(&data->weapon);
+    BG_GetFireTime((BgWeaponMap *)0x0,(playerState_s *)0x0,&data->weapon,data->isAlternate,bVar3,0,
+                   (int *)&stack0x00000010,aiStackX_18);
+    Scr_AddFloat(scrContext,(float)unaff_ESI * 0.001);
     return;
   case 0x36:
     lStack_30 = 0x140a5a3f8;
-    bVar3 = BG_WeaponDropIsDisabled(&pGVar14->weapon,pGVar14->isAlternate);
-    Scr_AddBool(param_1,(uint)!bVar3);
+    bVar3 = BG_WeaponDropIsDisabled(&data->weapon,data->isAlternate);
+    Scr_AddBool(scrContext,(uint)!bVar3);
     return;
   case 0x37:
     lStack_30 = 0x140a5a438;
-    bVar3 = BG_WeaponIsPrefferedDrop(&pGVar14->weapon,pGVar14->isAlternate);
-    Scr_AddBool(param_1,(uint)!bVar3);
+    bVar3 = BG_WeaponIsPrefferedDrop(&data->weapon,data->isAlternate);
+    Scr_AddBool(scrContext,(uint)!bVar3);
     return;
   case 0x38:
     lStack_30 = 0x140a5a478;
-    pWVar13 = BG_GetSfxPackage(&pGVar14->weapon,pGVar14->isAlternate);
-    if (pWVar13 != (WeaponSFXPackage *)0x0) {
-      Scr_AddConstString(param_1,*s_weapMaterialName[(int)pWVar13->sfxMaterialType]);
+    pWVar12 = BG_GetSfxPackage(&data->weapon,data->isAlternate);
+    if (pWVar12 != (WeaponSFXPackage *)0x0) {
+      Scr_AddConstString(scrContext,*s_weapMaterialName[(int)pWVar12->sfxMaterialType]);
       return;
     }
-    Scr_AddUndefined(param_1);
+    Scr_AddUndefined(scrContext);
     return;
   case 0x39:
-    GScr_Weapon_GetStickerSlot(param_1,pGVar14,0);
+    GScr_Weapon_GetStickerSlot(scrContext,data,0);
     return;
   case 0x3a:
-    GScr_Weapon_GetStickerSlot(param_1,pGVar14,1);
+    GScr_Weapon_GetStickerSlot(scrContext,data,1);
     return;
   case 0x3b:
-    GScr_Weapon_GetStickerSlot(param_1,pGVar14,2);
+    GScr_Weapon_GetStickerSlot(scrContext,data,2);
     return;
   case 0x3c:
-    GScr_Weapon_GetStickerSlot(param_1,pGVar14,3);
+    GScr_Weapon_GetStickerSlot(scrContext,data,3);
     return;
   }
-  if ((pGVar14->weapon).weaponCamo == '\0') {
-    Scr_AddUndefined(param_1);
+  if ((data->weapon).weaponCamo == '\0') {
+    Scr_AddUndefined(scrContext);
     return;
   }
-  if ((pGVar14->weapon).weaponIdx != 0) {
+  if ((data->weapon).weaponIdx != 0) {
     puStack_40 = (undefined *)0x140a58cd1;
-    pCVar9 = BG_Camo_GetCamo((uint)(pGVar14->weapon).weaponCamo);
-    if (pCVar9 != (Camo *)0x0) {
-      Scr_AddConstString(param_1,pCVar9->internalName);
+    pCVar8 = BG_Camo_GetCamo((uint)(data->weapon).weaponCamo);
+    if (pCVar8 != (Camo *)0x0) {
+      Scr_AddConstString(scrContext,pCVar8->internalName);
       return;
     }
                     /* WARNING: Subroutine does not return */
@@ -3998,12 +4010,12 @@ void __cdecl GScr_Weapon_GetField(scrContext_t *param_1,scr_weapon_t param_2,int
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl GScr_Weapon_SetField(scrContext_t *param_1,scr_weapon_t param_2,int param_3)
+void __cdecl GScr_Weapon_SetField(scrContext_t *scrContext,scr_weapon_t weap,int offset)
 
 {
-  char *pcVar1;
+  char *error;
   
-  if (0x3c < (uint)param_3) {
+  if (0x3c < (uint)offset) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_weapon.cpp",0x8bc,
                        ASSERT_TYPE_ASSERT,
@@ -4012,9 +4024,9 @@ void __cdecl GScr_Weapon_SetField(scrContext_t *param_1,scr_weapon_t param_2,int
                        "offset doesn\'t index ARRAY_COUNT( s_scrWeaponFields )\n\t%i not in [0, %i)"
                       );
   }
-  SL_ConvertToString(**(scr_string_t **)(&s_scrWeaponFields + (longlong)param_3 * 0x18));
-  pcVar1 = va("Weapon field %s is read-only");
-  Scr_Error(COM_ERR_5188,param_1,pcVar1);
+  SL_ConvertToString(**(scr_string_t **)(&s_scrWeaponFields + (longlong)offset * 0x18));
+  error = va("Weapon field %s is read-only");
+  Scr_Error(COM_ERR_5188,scrContext,error);
   return;
 }
 
@@ -4044,7 +4056,7 @@ void __cdecl GScr_Weapon_SetField(scrContext_t *param_1,scr_weapon_t param_2,int
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl GScr_Weapon_SpawnInternal(scrContext_t *param_1,bool param_2)
+void __cdecl GScr_Weapon_SpawnInternal(scrContext_t *scrContext,bool isAlternate)
 
 {
   VariableType VVar1;
@@ -4052,14 +4064,14 @@ void __cdecl GScr_Weapon_SpawnInternal(scrContext_t *param_1,bool param_2)
   bool bVar3;
   ushort uVar4;
   scr_string_t sVar5;
-  scr_weapon_t sVar6;
+  scr_weapon_t entnum;
+  uint uVar6;
   uint uVar7;
-  uint uVar8;
-  char *pcVar9;
-  Weapon *pWVar10;
-  WeaponAttachment *pWVar11;
-  WeaponCompleteDef *pWVar12;
-  int iVar13;
+  char *pcVar8;
+  Weapon *pWVar9;
+  WeaponAttachment *pWVar10;
+  WeaponCompleteDef *pWVar11;
+  int attachmentIndicesVarIndex;
   undefined1 auStackY_d8 [32];
   AttachmentSlot local_a8 [2];
   Weapon local_a0;
@@ -4067,132 +4079,132 @@ void __cdecl GScr_Weapon_SpawnInternal(scrContext_t *param_1,bool param_2)
   ulonglong local_20;
   
   local_20 = __security_cookie ^ (ulonglong)auStackY_d8;
-  sVar5 = Scr_GetConstString(param_1,0);
+  sVar5 = Scr_GetConstString(scrContext,0);
   if (sVar5 == scr_const.none) {
-    sVar6 = 0;
+    entnum = 0;
     goto LAB_140a5fb5a;
   }
-  pcVar9 = Scr_GetString(param_1,0);
-  pWVar10 = BG_FindBaseWeaponForName(&local_a0,pcVar9);
-  local_60.weaponIdx = pWVar10->weaponIdx;
-  local_60.stickerIndices[0] = pWVar10->stickerIndices[0];
-  local_60.stickerIndices[1] = pWVar10->stickerIndices[1];
-  local_60.stickerIndices[2] = pWVar10->stickerIndices[2];
-  local_60._8_8_ = *(undefined8 *)(pWVar10->stickerIndices + 3);
-  local_60.weaponAttachments._2_8_ = *(undefined8 *)(pWVar10->weaponAttachments + 2);
-  local_60._24_8_ = *(undefined8 *)(pWVar10->weaponAttachments + 10);
+  pcVar8 = Scr_GetString(scrContext,0);
+  pWVar9 = BG_FindBaseWeaponForName(&local_a0,pcVar8);
+  local_60.weaponIdx = pWVar9->weaponIdx;
+  local_60.stickerIndices[0] = pWVar9->stickerIndices[0];
+  local_60.stickerIndices[1] = pWVar9->stickerIndices[1];
+  local_60.stickerIndices[2] = pWVar9->stickerIndices[2];
+  local_60._8_8_ = *(undefined8 *)(pWVar9->stickerIndices + 3);
+  local_60.weaponAttachments._2_8_ = *(undefined8 *)(pWVar9->weaponAttachments + 2);
+  local_60._24_8_ = *(undefined8 *)(pWVar9->weaponAttachments + 10);
   local_60.attachmentVariationIndices._5_8_ =
-       *(undefined8 *)(pWVar10->attachmentVariationIndices + 5);
+       *(undefined8 *)(pWVar9->attachmentVariationIndices + 5);
   local_60.attachmentVariationIndices._13_8_ =
-       *(undefined8 *)(pWVar10->attachmentVariationIndices + 0xd);
+       *(undefined8 *)(pWVar9->attachmentVariationIndices + 0xd);
   local_60.attachmentVariationIndices._21_8_ =
-       *(undefined8 *)(pWVar10->attachmentVariationIndices + 0x15);
-  local_60.weaponCamo = pWVar10->weaponCamo;
-  local_60.weaponLootId = pWVar10->weaponLootId;
-  local_60.scopeVariation = pWVar10->scopeVariation;
-  local_60.visualAttachmentHighAddr = pWVar10->visualAttachmentHighAddr;
-  if (param_2) {
+       *(undefined8 *)(pWVar9->attachmentVariationIndices + 0x15);
+  local_60.weaponCamo = pWVar9->weaponCamo;
+  local_60.weaponLootId = pWVar9->weaponLootId;
+  local_60.scopeVariation = pWVar9->scopeVariation;
+  local_60.visualAttachmentHighAddr = pWVar9->visualAttachmentHighAddr;
+  if (isAlternate) {
 LAB_140a5f85d:
     if (local_60.weaponIdx == 0) {
-      Scr_Error(COM_ERR_5193,param_1,"Cannot set the attachments on null weapon");
+      Scr_Error(COM_ERR_5193,scrContext,"Cannot set the attachments on null weapon");
     }
     else {
-      uVar7 = Scr_GetNumParam(param_1);
-      iVar13 = -1;
-      if (5 < uVar7) {
-        VVar1 = Scr_GetType(param_1,5);
-        iVar13 = -1;
+      uVar6 = Scr_GetNumParam(scrContext);
+      attachmentIndicesVarIndex = -1;
+      if (5 < uVar6) {
+        VVar1 = Scr_GetType(scrContext,5);
+        attachmentIndicesVarIndex = -1;
         if (VVar1 != VAR_UNDEFINED) {
-          iVar13 = 5;
+          attachmentIndicesVarIndex = 5;
         }
       }
-      GScr_Weapon_ReadAttachments(param_1,1,iVar13,true,&local_60);
+      GScr_Weapon_ReadAttachments(scrContext,1,attachmentIndicesVarIndex,true,&local_60);
     }
   }
   else {
-    uVar7 = Scr_GetNumParam(param_1);
-    if (1 < uVar7) {
-      VVar1 = Scr_GetType(param_1,1);
+    uVar6 = Scr_GetNumParam(scrContext);
+    if (1 < uVar6) {
+      VVar1 = Scr_GetType(scrContext,1);
       if (VVar1 != VAR_UNDEFINED) goto LAB_140a5f85d;
     }
   }
-  uVar7 = Scr_GetNumParam(param_1);
-  if (2 < uVar7) {
-    VVar1 = Scr_GetType(param_1,2);
+  uVar6 = Scr_GetNumParam(scrContext);
+  if (2 < uVar6) {
+    VVar1 = Scr_GetType(scrContext,2);
     if (VVar1 != VAR_UNDEFINED) {
-      uVar7 = Scr_GetInt(param_1,2);
-      if (uVar7 != 0) {
+      uVar6 = Scr_GetInt(scrContext,2);
+      if (uVar6 != 0) {
         local_a8[0] = ATT_SLOT_SCOPE;
         uVar4 = BG_Weapon_GetPrimaryAttachmentIndex(&local_60,local_a8);
         if (uVar4 == 0) {
-          pcVar9 = va("Specified reticle %d on weapon \'%s\' that does not have a scope attachment")
+          pcVar8 = va("Specified reticle %d on weapon \'%s\' that does not have a scope attachment")
           ;
-          Scr_ParamError(COM_ERR_5194,param_1,2,pcVar9);
+          Scr_ParamError(COM_ERR_5194,scrContext,2,pcVar8);
         }
       }
-      pWVar11 = BG_GetScopeAttachment(&local_60);
-      if (pWVar11 == (WeaponAttachment *)0x0) {
+      pWVar10 = BG_GetScopeAttachment(&local_60);
+      if (pWVar10 == (WeaponAttachment *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_weapon.cpp",0x8ee,
                            ASSERT_TYPE_ASSERT,"(scopeAttachment != nullptr)","%s");
       }
-      if (pWVar11->numReticles <= uVar7) {
-        pcVar9 = va(
+      if (pWVar10->numReticles <= uVar6) {
+        pcVar8 = va(
                    "Specified reticle %d is out of bounds for weapon \'%s\' with scope \'%s\'. Maximum allowed reticle index for scope \'%s\' is %d"
                    );
-        Scr_ParamError(COM_ERR_5195,param_1,2,pcVar9);
+        Scr_ParamError(COM_ERR_5195,scrContext,2,pcVar8);
       }
-      uVar2 = truncate_cast<unsigned_char,int>(uVar7);
+      uVar2 = truncate_cast<unsigned_char,int>(uVar6);
       local_60.scopeVariation = uVar2;
     }
   }
-  uVar7 = Scr_GetNumParam(param_1);
-  if (3 < uVar7) {
-    VVar1 = Scr_GetType(param_1,3);
+  uVar6 = Scr_GetNumParam(scrContext);
+  if (3 < uVar6) {
+    VVar1 = Scr_GetType(scrContext,3);
     if (VVar1 != VAR_UNDEFINED) {
-      sVar5 = Scr_GetConstString(param_1,3);
-      uVar7 = BG_Camo_GetIndexFromScrString(sVar5);
-      uVar8 = BG_Camo_GetCamoCount();
-      if (uVar8 <= uVar7) {
+      sVar5 = Scr_GetConstString(scrContext,3);
+      uVar6 = BG_Camo_GetIndexFromScrString(sVar5);
+      uVar7 = BG_Camo_GetCamoCount();
+      if (uVar7 <= uVar6) {
         SL_ConvertToString(sVar5);
-        pcVar9 = va("Specified camo \'%s\' not found for weapon \'%s\'");
-        Scr_ParamError(COM_ERR_5196,param_1,3,pcVar9);
+        pcVar8 = va("Specified camo \'%s\' not found for weapon \'%s\'");
+        Scr_ParamError(COM_ERR_5196,scrContext,3,pcVar8);
       }
       bVar3 = BG_WeaponCanAcceptCamo(&local_60);
       if (!bVar3) {
         SL_ConvertToString(sVar5);
-        pcVar9 = va("Tried to set camo \'%s\' on a weapon %s that doesn\'t support camo.");
-        Scr_ParamError(COM_ERR_5197,param_1,3,pcVar9);
+        pcVar8 = va("Tried to set camo \'%s\' on a weapon %s that doesn\'t support camo.");
+        Scr_ParamError(COM_ERR_5197,scrContext,3,pcVar8);
       }
-      uVar2 = truncate_cast<unsigned_char,unsigned_int>(uVar7);
+      uVar2 = truncate_cast<unsigned_char,unsigned_int>(uVar6);
       local_60.weaponCamo = uVar2;
     }
   }
-  uVar7 = Scr_GetNumParam(param_1);
-  if (4 < uVar7) {
-    VVar1 = Scr_GetType(param_1,4);
+  uVar6 = Scr_GetNumParam(scrContext);
+  if (4 < uVar6) {
+    VVar1 = Scr_GetType(scrContext,4);
     if (VVar1 != VAR_UNDEFINED) {
-      uVar7 = Scr_GetInt(param_1,4);
-      pWVar12 = BG_WeaponCompleteDef(&local_60,param_2);
-      if (pWVar12->numLootVariants <= uVar7) {
-        pcVar9 = va(
+      uVar6 = Scr_GetInt(scrContext,4);
+      pWVar11 = BG_WeaponCompleteDef(&local_60,isAlternate);
+      if (pWVar11->numLootVariants <= uVar6) {
+        pcVar8 = va(
                    "Invalid loot variant specified: %d does not index the supported %d variants for weapon \'%s\'"
                    );
-        Scr_ParamError(COM_ERR_5198,param_1,4,pcVar9);
+        Scr_ParamError(COM_ERR_5198,scrContext,4,pcVar8);
       }
-      uVar2 = truncate_cast<unsigned_char,unsigned_int>(uVar7 + 1);
+      uVar2 = truncate_cast<unsigned_char,unsigned_int>(uVar6 + 1);
       local_60.weaponLootId = uVar2;
     }
   }
   bVar3 = BG_ActiveUnderbarrel(&local_60);
-  if ((!bVar3) && (param_2)) {
-    Scr_Error(COM_ERR_5199,param_1,
+  if ((!bVar3) && (isAlternate)) {
+    Scr_Error(COM_ERR_5199,scrContext,
               "Trying to create a weapon in alternate mode that has no underbarrel attachment with an alternate fire"
              );
   }
-  sVar6 = GScr_Weapon_Create(param_1,&local_60,param_2);
+  entnum = GScr_Weapon_Create(scrContext,&local_60,isAlternate);
 LAB_140a5fb5a:
-  Scr_AddEntityNum(param_1,sVar6,ENTITY_CLASS_SAVED_COUNT);
+  Scr_AddEntityNum(scrContext,entnum,ENTITY_CLASS_SAVED_COUNT);
   return;
 }
 
@@ -4206,10 +4218,10 @@ LAB_140a5fb5a:
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl GScr_Weapon_Spawn(scrContext_t *param_1)
+void __cdecl GScr_Weapon_Spawn(scrContext_t *scrContext)
 
 {
-  GScr_Weapon_SpawnInternal(param_1,false);
+  GScr_Weapon_SpawnInternal(scrContext,false);
   return;
 }
 
@@ -4223,10 +4235,10 @@ void __cdecl GScr_Weapon_Spawn(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl GScr_Weapon_SpawnAlt(scrContext_t *param_1)
+void __cdecl GScr_Weapon_SpawnAlt(scrContext_t *scrContext)
 
 {
-  GScr_Weapon_SpawnInternal(param_1,true);
+  GScr_Weapon_SpawnInternal(scrContext,true);
   return;
 }
 
@@ -4243,21 +4255,21 @@ void __cdecl GScr_Weapon_SpawnAlt(scrContext_t *param_1)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 
-void __cdecl GScr_Weapon_SpawnFromString(scrContext_t *param_1)
+void __cdecl GScr_Weapon_SpawnFromString(scrContext_t *scrContext)
 
 {
   VariableType VVar1;
-  bool bVar2;
-  scr_weapon_t sVar3;
-  char *pcVar4;
-  Weapon *pWVar5;
+  bool isAlternate;
+  scr_weapon_t entnum;
+  char *weaponName;
+  Weapon *pWVar2;
   undefined1 auStack_b8 [32];
   Weapon local_98;
   Weapon local_58;
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_b8;
-  VVar1 = Scr_GetType(param_1,0);
+  VVar1 = Scr_GetType(scrContext,0);
   if (VVar1 == VAR_UNDEFINED) {
     local_58.weaponIdx = 0;
     local_58.stickerIndices[0] = 0;
@@ -4288,7 +4300,7 @@ void __cdecl GScr_Weapon_SpawnFromString(scrContext_t *param_1)
     local_58.weaponLootId = '\0';
     local_58.scopeVariation = '\0';
     local_58.visualAttachmentHighAddr = '\0';
-    bVar2 = false;
+    isAlternate = false;
     local_58.attachmentVariationIndices[0x15] = '\0';
     local_58.attachmentVariationIndices[0x16] = '\0';
     local_58.attachmentVariationIndices[0x17] = '\0';
@@ -4315,29 +4327,29 @@ void __cdecl GScr_Weapon_SpawnFromString(scrContext_t *param_1)
     local_58.attachmentVariationIndices[0x14] = '\0';
   }
   else {
-    pcVar4 = Scr_GetString(param_1,0);
-    pWVar5 = GScr_Main_GetWeaponForName(&local_98,param_1,pcVar4);
-    local_58.weaponIdx = pWVar5->weaponIdx;
-    local_58.stickerIndices[0] = pWVar5->stickerIndices[0];
-    local_58.stickerIndices[1] = pWVar5->stickerIndices[1];
-    local_58.stickerIndices[2] = pWVar5->stickerIndices[2];
-    local_58._8_8_ = *(undefined8 *)(pWVar5->stickerIndices + 3);
-    local_58.weaponAttachments._2_8_ = *(undefined8 *)(pWVar5->weaponAttachments + 2);
-    local_58._24_8_ = *(undefined8 *)(pWVar5->weaponAttachments + 10);
+    weaponName = Scr_GetString(scrContext,0);
+    pWVar2 = GScr_Main_GetWeaponForName(&local_98,scrContext,weaponName);
+    local_58.weaponIdx = pWVar2->weaponIdx;
+    local_58.stickerIndices[0] = pWVar2->stickerIndices[0];
+    local_58.stickerIndices[1] = pWVar2->stickerIndices[1];
+    local_58.stickerIndices[2] = pWVar2->stickerIndices[2];
+    local_58._8_8_ = *(undefined8 *)(pWVar2->stickerIndices + 3);
+    local_58.weaponAttachments._2_8_ = *(undefined8 *)(pWVar2->weaponAttachments + 2);
+    local_58._24_8_ = *(undefined8 *)(pWVar2->weaponAttachments + 10);
     local_58.attachmentVariationIndices._5_8_ =
-         *(undefined8 *)(pWVar5->attachmentVariationIndices + 5);
+         *(undefined8 *)(pWVar2->attachmentVariationIndices + 5);
     local_58.attachmentVariationIndices._13_8_ =
-         *(undefined8 *)(pWVar5->attachmentVariationIndices + 0xd);
+         *(undefined8 *)(pWVar2->attachmentVariationIndices + 0xd);
     local_58.attachmentVariationIndices._21_8_ =
-         *(undefined8 *)(pWVar5->attachmentVariationIndices + 0x15);
-    local_58.weaponCamo = pWVar5->weaponCamo;
-    local_58.weaponLootId = pWVar5->weaponLootId;
-    local_58.scopeVariation = pWVar5->scopeVariation;
-    local_58.visualAttachmentHighAddr = pWVar5->visualAttachmentHighAddr;
-    bVar2 = BG_IsAlternate(pcVar4);
+         *(undefined8 *)(pWVar2->attachmentVariationIndices + 0x15);
+    local_58.weaponCamo = pWVar2->weaponCamo;
+    local_58.weaponLootId = pWVar2->weaponLootId;
+    local_58.scopeVariation = pWVar2->scopeVariation;
+    local_58.visualAttachmentHighAddr = pWVar2->visualAttachmentHighAddr;
+    isAlternate = BG_IsAlternate(weaponName);
   }
-  sVar3 = GScr_Weapon_Create(param_1,&local_58,bVar2);
-  Scr_AddEntityNum(param_1,sVar3,ENTITY_CLASS_SAVED_COUNT);
+  entnum = GScr_Weapon_Create(scrContext,&local_58,isAlternate);
+  Scr_AddEntityNum(scrContext,entnum,ENTITY_CLASS_SAVED_COUNT);
   return;
 }
 
@@ -4352,10 +4364,10 @@ void __cdecl GScr_Weapon_SpawnFromString(scrContext_t *param_1)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 
-void __cdecl GScr_Weapon_SpawnNull(scrContext_t *param_1)
+void __cdecl GScr_Weapon_SpawnNull(scrContext_t *scrContext)
 
 {
-  Scr_AddEntityNum(param_1,0,ENTITY_CLASS_SAVED_COUNT);
+  Scr_AddEntityNum(scrContext,0,ENTITY_CLASS_SAVED_COUNT);
   return;
 }
 
@@ -4370,24 +4382,24 @@ void __cdecl GScr_Weapon_SpawnNull(scrContext_t *param_1)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 
-void __cdecl GScr_Weapon_IsWeaponObject(scrContext_t *param_1)
+void __cdecl GScr_Weapon_IsWeaponObject(scrContext_t *scrContext)
 
 {
   VariableType VVar1;
   scr_entref_t sVar2;
   
-  VVar1 = Scr_GetType(param_1,0);
+  VVar1 = Scr_GetType(scrContext,0);
   if (VVar1 == VAR_BEGIN_REF) {
-    VVar1 = Scr_GetPointerType(param_1,0);
+    VVar1 = Scr_GetPointerType(scrContext,0);
     if (VVar1 == VAR_ENTITY) {
-      sVar2 = Scr_GetEntityRef(param_1,0);
+      sVar2 = Scr_GetEntityRef(scrContext,0);
       if (sVar2.entclass == ENTITY_CLASS_SAVED_COUNT) {
-        Scr_AddInt(param_1,1);
+        Scr_AddInt(scrContext,1);
         return;
       }
     }
   }
-  Scr_AddInt(param_1,0);
+  Scr_AddInt(scrContext,0);
   return;
 }
 
@@ -4402,51 +4414,51 @@ void __cdecl GScr_Weapon_IsWeaponObject(scrContext_t *param_1)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 
-void __cdecl GScr_Weapon_IsSameWeapon(scrContext_t *param_1)
+void __cdecl GScr_Weapon_IsSameWeapon(scrContext_t *scrContext)
 
 {
   VariableType VVar1;
   VariableType VVar2;
   uint uVar3;
   int iVar4;
-  scr_entref_t sVar5;
-  scr_entref_t sVar6;
+  scr_entref_t entref;
+  scr_entref_t entref_00;
   GScrWeaponData *_Buf1;
   GScrWeaponData *_Buf2;
   
-  VVar1 = Scr_GetType(param_1,0);
-  VVar2 = Scr_GetType(param_1,1);
+  VVar1 = Scr_GetType(scrContext,0);
+  VVar2 = Scr_GetType(scrContext,1);
   if ((VVar1 == VAR_UNDEFINED) || (VVar2 == VAR_UNDEFINED)) {
-    Scr_AddBool(param_1,0);
+    Scr_AddBool(scrContext,0);
     return;
   }
-  sVar5 = Scr_GetEntityRef(param_1,0);
-  if (sVar5.entclass != ENTITY_CLASS_SAVED_COUNT) {
-    Scr_ParamError(COM_ERR_5200,param_1,0,
+  entref = Scr_GetEntityRef(scrContext,0);
+  if (entref.entclass != ENTITY_CLASS_SAVED_COUNT) {
+    Scr_ParamError(COM_ERR_5200,scrContext,0,
                    "Invalid weapon parameter specified. Weapon must be a weapon object");
     return;
   }
-  sVar6 = Scr_GetEntityRef(param_1,1);
-  if (sVar6.entclass != ENTITY_CLASS_SAVED_COUNT) {
-    Scr_ParamError(COM_ERR_5201,param_1,1,
+  entref_00 = Scr_GetEntityRef(scrContext,1);
+  if (entref_00.entclass != ENTITY_CLASS_SAVED_COUNT) {
+    Scr_ParamError(COM_ERR_5201,scrContext,1,
                    "Invalid weapon parameter specified. Weapon must be a weapon object");
     return;
   }
-  uVar3 = Scr_GetNumParam(param_1);
+  uVar3 = Scr_GetNumParam(scrContext);
   if (2 < uVar3) {
-    VVar1 = Scr_GetType(param_1,2);
+    VVar1 = Scr_GetType(scrContext,2);
     if (VVar1 != VAR_UNDEFINED) {
-      iVar4 = Scr_GetInt(param_1,2);
+      iVar4 = Scr_GetInt(scrContext,2);
       if (iVar4 != 0) {
-        _Buf1 = GScr_Weapon_GetRefConst(param_1,sVar5);
-        _Buf2 = GScr_Weapon_GetRefConst(param_1,sVar6);
+        _Buf1 = GScr_Weapon_GetRefConst(scrContext,entref);
+        _Buf2 = GScr_Weapon_GetRefConst(scrContext,entref_00);
         iVar4 = memcmp(_Buf1,_Buf2,0x3c);
-        Scr_AddBool(param_1,(uint)(iVar4 == 0));
+        Scr_AddBool(scrContext,(uint)(iVar4 == 0));
         return;
       }
     }
   }
-  Scr_AddBool(param_1,(uint)(sVar5.entnum == sVar6.entnum));
+  Scr_AddBool(scrContext,(uint)(entref.entnum == entref_00.entnum));
   return;
 }
 
@@ -4460,18 +4472,18 @@ void __cdecl GScr_Weapon_IsSameWeapon(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl GScr_Weapon_IsWeaponNull(scrContext_t *param_1)
+void __cdecl GScr_Weapon_IsWeaponNull(scrContext_t *scrContext)
 
 {
   GScrWeaponData *pGVar1;
   
-  pGVar1 = GScr_Weapon_GetParamConst(param_1,0);
+  pGVar1 = GScr_Weapon_GetParamConst(scrContext,0);
   if (pGVar1 == (GScrWeaponData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_weapon.cpp",0x9db,
                        ASSERT_TYPE_ASSERT,"( data != nullptr )","%s");
   }
-  Scr_AddBool(param_1,(uint)((pGVar1->weapon).weaponIdx == 0));
+  Scr_AddBool(scrContext,(uint)((pGVar1->weapon).weaponIdx == 0));
   return;
 }
 
@@ -4486,43 +4498,43 @@ void __cdecl GScr_Weapon_IsWeaponNull(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl GScr_Weapon_IsWeaponUndefined(scrContext_t *param_1)
+void __cdecl GScr_Weapon_IsWeaponUndefined(scrContext_t *scrContext)
 
 {
   VariableType VVar1;
   scr_string_t sVar2;
   GScrWeaponData *pGVar3;
   
-  VVar1 = Scr_GetType(param_1,0);
+  VVar1 = Scr_GetType(scrContext,0);
   if (VVar1 != VAR_UNDEFINED) {
-    VVar1 = Scr_GetType(param_1,0);
+    VVar1 = Scr_GetType(scrContext,0);
     if (VVar1 == VAR_STRING) {
-      sVar2 = Scr_GetConstString(param_1,0);
+      sVar2 = Scr_GetConstString(scrContext,0);
       if (sVar2 == scr_const.none) goto LAB_140a5a974;
     }
     else {
-      VVar1 = Scr_GetType(param_1,0);
+      VVar1 = Scr_GetType(scrContext,0);
       if (VVar1 == VAR_BEGIN_REF) {
-        VVar1 = Scr_GetPointerType(param_1,0);
+        VVar1 = Scr_GetPointerType(scrContext,0);
         if (VVar1 == VAR_ENTITY) {
-          pGVar3 = GScr_Weapon_GetParamConst(param_1,0);
+          pGVar3 = GScr_Weapon_GetParamConst(scrContext,0);
           if ((pGVar3->weapon).weaponIdx == 0) {
-            Scr_AddBool(param_1,1);
+            Scr_AddBool(scrContext,1);
             return;
           }
           goto LAB_140a5a9d6;
         }
       }
-      Scr_ParamError(COM_ERR_5202,param_1,0,
+      Scr_ParamError(COM_ERR_5202,scrContext,0,
                      "Invalid weapon parameter specified. Weapon must be a undefined, weapon object, or weapon string"
                     );
     }
 LAB_140a5a9d6:
-    Scr_AddBool(param_1,0);
+    Scr_AddBool(scrContext,0);
     return;
   }
 LAB_140a5a974:
-  Scr_AddBool(param_1,1);
+  Scr_AddBool(scrContext,1);
   return;
 }
 
@@ -4538,18 +4550,18 @@ LAB_140a5a974:
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl GScr_Weapon_GetCompleteWeaponName(scrContext_t *param_1)
+void __cdecl GScr_Weapon_GetCompleteWeaponName(scrContext_t *scrContext)
 
 {
-  GScrWeaponData *pGVar1;
+  GScrWeaponData *r_weapon;
   undefined1 auStack_238 [32];
   char local_218 [512];
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_238;
-  pGVar1 = GScr_Weapon_GetParamConst(param_1,0);
-  BG_GetWeaponNameComplete(&pGVar1->weapon,pGVar1->isAlternate,local_218,0x200);
-  Scr_AddString(param_1,local_218);
+  r_weapon = GScr_Weapon_GetParamConst(scrContext,0);
+  BG_GetWeaponNameComplete(&r_weapon->weapon,r_weapon->isAlternate,local_218,0x200);
+  Scr_AddString(scrContext,local_218);
   return;
 }
 
@@ -4563,13 +4575,13 @@ void __cdecl GScr_Weapon_GetCompleteWeaponName(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl GScr_Weapon_GetWeaponIndex(scrContext_t *param_1)
+void __cdecl GScr_Weapon_GetWeaponIndex(scrContext_t *scrContext)
 
 {
   GScrWeaponData *pGVar1;
   
-  pGVar1 = GScr_Weapon_GetParamConst(param_1,0);
-  Scr_AddInt(param_1,(uint)(pGVar1->weapon).weaponIdx);
+  pGVar1 = GScr_Weapon_GetParamConst(scrContext,0);
+  Scr_AddInt(scrContext,(uint)(pGVar1->weapon).weaponIdx);
   return;
 }
 
@@ -4596,42 +4608,42 @@ void __cdecl GScr_Weapon_GetWeaponIndex(scrContext_t *param_1)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl GScr_Weapon_CanUseAttachment(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl GScr_Weapon_CanUseAttachment(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   bool bVar1;
-  scr_string_t sVar2;
-  GScrWeaponData *pGVar3;
-  WeaponCompleteDef *pWVar4;
-  AttachmentList *pAVar5;
-  int iVar6;
-  uint uVar7;
+  scr_string_t attachmentName;
+  GScrWeaponData *r_weapon;
+  WeaponCompleteDef *pWVar2;
+  AttachmentList *pAVar3;
+  int value;
+  uint uVar4;
   ushort local_res10 [4];
   
-  iVar6 = 0;
-  if (param_2.entclass == ENTITY_CLASS_SAVED_COUNT) {
-    pGVar3 = GScr_Weapon_GetWeaponData(param_1,param_2.entnum);
-    if (pGVar3 != (GScrWeaponData *)0x0) {
-      sVar2 = Scr_GetConstString(param_1,0);
-      pWVar4 = BG_WeaponCompleteDef(&pGVar3->weapon,pGVar3->isAlternate);
-      uVar7 = 0;
-      pAVar5 = pWVar4->attachments;
+  value = 0;
+  if (entref.entclass == ENTITY_CLASS_SAVED_COUNT) {
+    r_weapon = GScr_Weapon_GetWeaponData(scrContext,entref.entnum);
+    if (r_weapon != (GScrWeaponData *)0x0) {
+      attachmentName = Scr_GetConstString(scrContext,0);
+      pWVar2 = BG_WeaponCompleteDef(&r_weapon->weapon,r_weapon->isAlternate);
+      uVar4 = 0;
+      pAVar3 = pWVar2->attachments;
       do {
         bVar1 = GScr_Weapon_GetAttachmentIndex
-                          (sVar2,pAVar5->attachments,pAVar5->attachmentCount,local_res10);
+                          (attachmentName,pAVar3->attachments,pAVar3->attachmentCount,local_res10);
         if (bVar1) {
-          iVar6 = 1;
+          value = 1;
           break;
         }
-        uVar7 = uVar7 + 1;
-        pAVar5 = pAVar5 + 1;
-      } while (uVar7 < 0xe);
-      Scr_AddBool(param_1,iVar6);
+        uVar4 = uVar4 + 1;
+        pAVar3 = pAVar3 + 1;
+      } while (uVar4 < 0xe);
+      Scr_AddBool(scrContext,value);
       return;
     }
   }
   else {
-    Scr_Error(COM_ERR_5191,param_1,"Not a weapon object");
+    Scr_Error(COM_ERR_5191,scrContext,"Not a weapon object");
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_weapon.cpp",0xa4b,
@@ -4651,60 +4663,60 @@ void __cdecl GScr_Weapon_CanUseAttachment(scrContext_t *param_1,scr_entref_t par
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl GScr_Weapon_WithAttachments(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl GScr_Weapon_WithAttachments(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   VariableType VVar1;
   bool bVar2;
-  scr_weapon_t sVar3;
-  GScrWeaponData *pGVar4;
+  scr_weapon_t entnum;
+  GScrWeaponData *pGVar3;
   undefined1 auStackY_88 [32];
   Weapon local_58;
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_88;
-  if (param_2.entclass == ENTITY_CLASS_SAVED_COUNT) {
-    pGVar4 = GScr_Weapon_GetWeaponData(param_1,param_2.entnum);
-    if (pGVar4 != (GScrWeaponData *)0x0) {
-      local_58.weaponIdx = (pGVar4->weapon).weaponIdx;
-      local_58.stickerIndices[0] = (pGVar4->weapon).stickerIndices[0];
-      local_58.stickerIndices[1] = (pGVar4->weapon).stickerIndices[1];
-      local_58.stickerIndices[2] = (pGVar4->weapon).stickerIndices[2];
-      local_58._8_8_ = *(undefined8 *)((pGVar4->weapon).stickerIndices + 3);
-      local_58.weaponAttachments._2_8_ = *(undefined8 *)((pGVar4->weapon).weaponAttachments + 2);
-      local_58._24_8_ = *(undefined8 *)((pGVar4->weapon).weaponAttachments + 10);
+  if (entref.entclass == ENTITY_CLASS_SAVED_COUNT) {
+    pGVar3 = GScr_Weapon_GetWeaponData(scrContext,entref.entnum);
+    if (pGVar3 != (GScrWeaponData *)0x0) {
+      local_58.weaponIdx = (pGVar3->weapon).weaponIdx;
+      local_58.stickerIndices[0] = (pGVar3->weapon).stickerIndices[0];
+      local_58.stickerIndices[1] = (pGVar3->weapon).stickerIndices[1];
+      local_58.stickerIndices[2] = (pGVar3->weapon).stickerIndices[2];
+      local_58._8_8_ = *(undefined8 *)((pGVar3->weapon).stickerIndices + 3);
+      local_58.weaponAttachments._2_8_ = *(undefined8 *)((pGVar3->weapon).weaponAttachments + 2);
+      local_58._24_8_ = *(undefined8 *)((pGVar3->weapon).weaponAttachments + 10);
       local_58.attachmentVariationIndices._5_8_ =
-           *(undefined8 *)((pGVar4->weapon).attachmentVariationIndices + 5);
+           *(undefined8 *)((pGVar3->weapon).attachmentVariationIndices + 5);
       local_58.attachmentVariationIndices._13_8_ =
-           *(undefined8 *)((pGVar4->weapon).attachmentVariationIndices + 0xd);
+           *(undefined8 *)((pGVar3->weapon).attachmentVariationIndices + 0xd);
       local_58.attachmentVariationIndices._21_8_ =
-           *(undefined8 *)((pGVar4->weapon).attachmentVariationIndices + 0x15);
-      local_58.weaponCamo = (pGVar4->weapon).weaponCamo;
-      local_58.weaponLootId = (pGVar4->weapon).weaponLootId;
-      local_58.scopeVariation = (pGVar4->weapon).scopeVariation;
-      local_58.visualAttachmentHighAddr = (pGVar4->weapon).visualAttachmentHighAddr;
-      VVar1 = Scr_GetType(param_1,0);
+           *(undefined8 *)((pGVar3->weapon).attachmentVariationIndices + 0x15);
+      local_58.weaponCamo = (pGVar3->weapon).weaponCamo;
+      local_58.weaponLootId = (pGVar3->weapon).weaponLootId;
+      local_58.scopeVariation = (pGVar3->weapon).scopeVariation;
+      local_58.visualAttachmentHighAddr = (pGVar3->weapon).visualAttachmentHighAddr;
+      VVar1 = Scr_GetType(scrContext,0);
       if (VVar1 != VAR_UNDEFINED) {
         if (local_58.weaponIdx == 0) {
-          Scr_Error(COM_ERR_5203,param_1,"Cannot set the attachments on null weapon");
+          Scr_Error(COM_ERR_5203,scrContext,"Cannot set the attachments on null weapon");
         }
         else {
-          GScr_Weapon_ReadAttachments(param_1,0,-1,false,&local_58);
+          GScr_Weapon_ReadAttachments(scrContext,0,-1,false,&local_58);
         }
       }
       bVar2 = BG_ActiveUnderbarrel(&local_58);
-      if ((!bVar2) && (pGVar4->isAlternate != false)) {
-        Scr_Error(COM_ERR_5204,param_1,
+      if ((!bVar2) && (pGVar3->isAlternate != false)) {
+        Scr_Error(COM_ERR_5204,scrContext,
                   "Trying to set underbarrel attachment without alt fire mode on a weapon in alt mode"
                  );
       }
-      sVar3 = GScr_Weapon_Create(param_1,&local_58,pGVar4->isAlternate);
-      Scr_AddEntityNum(param_1,sVar3,ENTITY_CLASS_SAVED_COUNT);
+      entnum = GScr_Weapon_Create(scrContext,&local_58,pGVar3->isAlternate);
+      Scr_AddEntityNum(scrContext,entnum,ENTITY_CLASS_SAVED_COUNT);
       return;
     }
   }
   else {
-    Scr_Error(COM_ERR_5191,param_1,"Not a weapon object");
+    Scr_Error(COM_ERR_5191,scrContext,"Not a weapon object");
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_weapon.cpp",0xa72,
@@ -4724,43 +4736,43 @@ void __cdecl GScr_Weapon_WithAttachments(scrContext_t *param_1,scr_entref_t para
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl GScr_Weapon_WithoutAttachments(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl GScr_Weapon_WithoutAttachments(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   uint uVar1;
   bool bVar2;
-  scr_weapon_t sVar3;
-  GScrWeaponData *pGVar4;
+  scr_weapon_t entnum;
+  GScrWeaponData *pGVar3;
   undefined1 auStackY_c8 [32];
   Weapon local_58;
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_c8;
-  if (param_2.entclass == ENTITY_CLASS_SAVED_COUNT) {
-    pGVar4 = GScr_Weapon_GetWeaponData(param_1,param_2.entnum);
-    if (pGVar4 != (GScrWeaponData *)0x0) {
-      local_58.weaponIdx = (pGVar4->weapon).weaponIdx;
-      local_58.stickerIndices[0] = (pGVar4->weapon).stickerIndices[0];
-      local_58.stickerIndices[1] = (pGVar4->weapon).stickerIndices[1];
-      local_58.stickerIndices[2] = (pGVar4->weapon).stickerIndices[2];
-      local_58._8_8_ = *(undefined8 *)((pGVar4->weapon).stickerIndices + 3);
-      local_58.weaponAttachments._2_8_ = *(undefined8 *)((pGVar4->weapon).weaponAttachments + 2);
-      local_58._24_8_ = *(undefined8 *)((pGVar4->weapon).weaponAttachments + 10);
+  if (entref.entclass == ENTITY_CLASS_SAVED_COUNT) {
+    pGVar3 = GScr_Weapon_GetWeaponData(scrContext,entref.entnum);
+    if (pGVar3 != (GScrWeaponData *)0x0) {
+      local_58.weaponIdx = (pGVar3->weapon).weaponIdx;
+      local_58.stickerIndices[0] = (pGVar3->weapon).stickerIndices[0];
+      local_58.stickerIndices[1] = (pGVar3->weapon).stickerIndices[1];
+      local_58.stickerIndices[2] = (pGVar3->weapon).stickerIndices[2];
+      local_58._8_8_ = *(undefined8 *)((pGVar3->weapon).stickerIndices + 3);
+      local_58.weaponAttachments._2_8_ = *(undefined8 *)((pGVar3->weapon).weaponAttachments + 2);
+      local_58._24_8_ = *(undefined8 *)((pGVar3->weapon).weaponAttachments + 10);
       local_58.attachmentVariationIndices._5_8_ =
-           *(undefined8 *)((pGVar4->weapon).attachmentVariationIndices + 5);
+           *(undefined8 *)((pGVar3->weapon).attachmentVariationIndices + 5);
       local_58.attachmentVariationIndices._13_8_ =
-           *(undefined8 *)((pGVar4->weapon).attachmentVariationIndices + 0xd);
+           *(undefined8 *)((pGVar3->weapon).attachmentVariationIndices + 0xd);
       local_58.attachmentVariationIndices._21_8_ =
-           *(undefined8 *)((pGVar4->weapon).attachmentVariationIndices + 0x15);
-      local_58.weaponCamo = (pGVar4->weapon).weaponCamo;
-      local_58.weaponLootId = (pGVar4->weapon).weaponLootId;
-      local_58.scopeVariation = (pGVar4->weapon).scopeVariation;
-      local_58.visualAttachmentHighAddr = (pGVar4->weapon).visualAttachmentHighAddr;
-      if ((pGVar4->weapon).weaponIdx != 0) {
-        uVar1._0_1_ = (pGVar4->weapon).weaponCamo;
-        uVar1._1_1_ = (pGVar4->weapon).weaponLootId;
-        uVar1._2_1_ = (pGVar4->weapon).scopeVariation;
-        uVar1._3_1_ = (pGVar4->weapon).visualAttachmentHighAddr;
+           *(undefined8 *)((pGVar3->weapon).attachmentVariationIndices + 0x15);
+      local_58.weaponCamo = (pGVar3->weapon).weaponCamo;
+      local_58.weaponLootId = (pGVar3->weapon).weaponLootId;
+      local_58.scopeVariation = (pGVar3->weapon).scopeVariation;
+      local_58.visualAttachmentHighAddr = (pGVar3->weapon).visualAttachmentHighAddr;
+      if ((pGVar3->weapon).weaponIdx != 0) {
+        uVar1._0_1_ = (pGVar3->weapon).weaponCamo;
+        uVar1._1_1_ = (pGVar3->weapon).weaponLootId;
+        uVar1._2_1_ = (pGVar3->weapon).scopeVariation;
+        uVar1._3_1_ = (pGVar3->weapon).visualAttachmentHighAddr;
         local_58.weaponAttachments[2] = '\0';
         local_58.weaponAttachments[3] = '\0';
         local_58.weaponAttachments[4] = '\0';
@@ -4804,24 +4816,24 @@ void __cdecl GScr_Weapon_WithoutAttachments(scrContext_t *param_1,scr_entref_t p
         local_58.stickerIndices[0] = 0;
         local_58.stickerIndices[1] = 0;
         local_58.stickerIndices[2] = 0;
-        local_58.weaponIdx = (pGVar4->weapon).weaponIdx;
+        local_58.weaponIdx = (pGVar3->weapon).weaponIdx;
         local_58._56_4_ = uVar1 & 0xffff;
-        local_58._8_8_ = (ulonglong)(pGVar4->weapon).weaponClientLoadout << 0x10;
+        local_58._8_8_ = (ulonglong)(pGVar3->weapon).weaponClientLoadout << 0x10;
       }
       bVar2 = BG_ActiveUnderbarrel(&local_58);
-      if ((bVar2) && (pGVar4->isAlternate != false)) {
+      if ((bVar2) && (pGVar3->isAlternate != false)) {
         bVar2 = true;
       }
       else {
         bVar2 = false;
       }
-      sVar3 = GScr_Weapon_Create(param_1,&local_58,bVar2);
-      Scr_AddEntityNum(param_1,sVar3,ENTITY_CLASS_SAVED_COUNT);
+      entnum = GScr_Weapon_Create(scrContext,&local_58,bVar2);
+      Scr_AddEntityNum(scrContext,entnum,ENTITY_CLASS_SAVED_COUNT);
       return;
     }
   }
   else {
-    Scr_Error(COM_ERR_5191,param_1,"Not a weapon object");
+    Scr_Error(COM_ERR_5191,scrContext,"Not a weapon object");
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_weapon.cpp",0xa9b,
@@ -4841,57 +4853,60 @@ void __cdecl GScr_Weapon_WithoutAttachments(scrContext_t *param_1,scr_entref_t p
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl GScr_Weapon_WithAttachment(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl GScr_Weapon_WithAttachment(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   VariableType VVar1;
-  scr_string_t sVar2;
-  uint uVar3;
-  int iVar4;
-  scr_weapon_t sVar5;
-  GScrWeaponData *pGVar6;
-  int iVar7;
+  scr_string_t attachmentName;
+  uint uVar2;
+  int attachmentVariationIndex;
+  scr_weapon_t entnum;
+  GScrWeaponData *pGVar3;
+  int attachmentIndicesVarIndex;
   undefined1 auStackY_a8 [32];
   Weapon local_68;
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_a8;
-  if (param_2.entclass == ENTITY_CLASS_SAVED_COUNT) {
-    pGVar6 = GScr_Weapon_GetWeaponData(param_1,param_2.entnum);
-    if (pGVar6 != (GScrWeaponData *)0x0) {
-      local_68.weaponIdx = (pGVar6->weapon).weaponIdx;
-      local_68.stickerIndices[0] = (pGVar6->weapon).stickerIndices[0];
-      local_68.stickerIndices[1] = (pGVar6->weapon).stickerIndices[1];
-      local_68.stickerIndices[2] = (pGVar6->weapon).stickerIndices[2];
-      local_68._8_8_ = *(undefined8 *)((pGVar6->weapon).stickerIndices + 3);
-      local_68.weaponAttachments._2_8_ = *(undefined8 *)((pGVar6->weapon).weaponAttachments + 2);
-      local_68._24_8_ = *(undefined8 *)((pGVar6->weapon).weaponAttachments + 10);
+  if (entref.entclass == ENTITY_CLASS_SAVED_COUNT) {
+    pGVar3 = GScr_Weapon_GetWeaponData(scrContext,entref.entnum);
+    if (pGVar3 != (GScrWeaponData *)0x0) {
+      local_68.weaponIdx = (pGVar3->weapon).weaponIdx;
+      local_68.stickerIndices[0] = (pGVar3->weapon).stickerIndices[0];
+      local_68.stickerIndices[1] = (pGVar3->weapon).stickerIndices[1];
+      local_68.stickerIndices[2] = (pGVar3->weapon).stickerIndices[2];
+      local_68._8_8_ = *(undefined8 *)((pGVar3->weapon).stickerIndices + 3);
+      local_68.weaponAttachments._2_8_ = *(undefined8 *)((pGVar3->weapon).weaponAttachments + 2);
+      local_68._24_8_ = *(undefined8 *)((pGVar3->weapon).weaponAttachments + 10);
       local_68.attachmentVariationIndices._5_8_ =
-           *(undefined8 *)((pGVar6->weapon).attachmentVariationIndices + 5);
+           *(undefined8 *)((pGVar3->weapon).attachmentVariationIndices + 5);
       local_68.attachmentVariationIndices._13_8_ =
-           *(undefined8 *)((pGVar6->weapon).attachmentVariationIndices + 0xd);
+           *(undefined8 *)((pGVar3->weapon).attachmentVariationIndices + 0xd);
       local_68.attachmentVariationIndices._21_8_ =
-           *(undefined8 *)((pGVar6->weapon).attachmentVariationIndices + 0x15);
-      local_68.weaponCamo = (pGVar6->weapon).weaponCamo;
-      local_68.weaponLootId = (pGVar6->weapon).weaponLootId;
-      local_68.scopeVariation = (pGVar6->weapon).scopeVariation;
-      local_68.visualAttachmentHighAddr = (pGVar6->weapon).visualAttachmentHighAddr;
-      sVar2 = Scr_GetConstString(param_1,0);
-      iVar7 = -1;
-      uVar3 = Scr_GetNumParam(param_1);
-      iVar4 = 0;
-      if ((1 < uVar3) && (VVar1 = Scr_GetType(param_1,1), iVar4 = 0, VVar1 == VAR_INTEGER)) {
-        iVar7 = 1;
-        iVar4 = Scr_GetInt(param_1,1);
+           *(undefined8 *)((pGVar3->weapon).attachmentVariationIndices + 0x15);
+      local_68.weaponCamo = (pGVar3->weapon).weaponCamo;
+      local_68.weaponLootId = (pGVar3->weapon).weaponLootId;
+      local_68.scopeVariation = (pGVar3->weapon).scopeVariation;
+      local_68.visualAttachmentHighAddr = (pGVar3->weapon).visualAttachmentHighAddr;
+      attachmentName = Scr_GetConstString(scrContext,0);
+      attachmentIndicesVarIndex = -1;
+      uVar2 = Scr_GetNumParam(scrContext);
+      attachmentVariationIndex = 0;
+      if ((1 < uVar2) &&
+         (VVar1 = Scr_GetType(scrContext,1), attachmentVariationIndex = 0, VVar1 == VAR_INTEGER)) {
+        attachmentIndicesVarIndex = 1;
+        attachmentVariationIndex = Scr_GetInt(scrContext,1);
       }
-      GScr_Weapon_AddAttachmentToWeapon(param_1,0,iVar7,sVar2,iVar4,false,&local_68);
-      sVar5 = GScr_Weapon_Create(param_1,&local_68,pGVar6->isAlternate);
-      Scr_AddEntityNum(param_1,sVar5,ENTITY_CLASS_SAVED_COUNT);
+      GScr_Weapon_AddAttachmentToWeapon
+                (scrContext,0,attachmentIndicesVarIndex,attachmentName,attachmentVariationIndex,
+                 false,&local_68);
+      entnum = GScr_Weapon_Create(scrContext,&local_68,pGVar3->isAlternate);
+      Scr_AddEntityNum(scrContext,entnum,ENTITY_CLASS_SAVED_COUNT);
       return;
     }
   }
   else {
-    Scr_Error(COM_ERR_5191,param_1,"Not a weapon object");
+    Scr_Error(COM_ERR_5191,scrContext,"Not a weapon object");
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_weapon.cpp",0xab9,
@@ -4911,46 +4926,46 @@ void __cdecl GScr_Weapon_WithAttachment(scrContext_t *param_1,scr_entref_t param
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl GScr_Weapon_WithoutAttachment(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl GScr_Weapon_WithoutAttachment(scrContext_t *scrContext,scr_entref_t entref)
 
 {
-  scr_string_t sVar1;
-  scr_weapon_t sVar2;
-  GScrWeaponData *pGVar3;
+  scr_string_t attachmentName;
+  scr_weapon_t entnum;
+  GScrWeaponData *pGVar1;
   undefined1 auStackY_88 [32];
   Weapon local_58;
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_88;
-  if (param_2.entclass == ENTITY_CLASS_SAVED_COUNT) {
-    pGVar3 = GScr_Weapon_GetWeaponData(param_1,param_2.entnum);
-    if (pGVar3 != (GScrWeaponData *)0x0) {
-      local_58.weaponIdx = (pGVar3->weapon).weaponIdx;
-      local_58.stickerIndices[0] = (pGVar3->weapon).stickerIndices[0];
-      local_58.stickerIndices[1] = (pGVar3->weapon).stickerIndices[1];
-      local_58.stickerIndices[2] = (pGVar3->weapon).stickerIndices[2];
-      local_58._8_8_ = *(undefined8 *)((pGVar3->weapon).stickerIndices + 3);
-      local_58.weaponAttachments._2_8_ = *(undefined8 *)((pGVar3->weapon).weaponAttachments + 2);
-      local_58._24_8_ = *(undefined8 *)((pGVar3->weapon).weaponAttachments + 10);
+  if (entref.entclass == ENTITY_CLASS_SAVED_COUNT) {
+    pGVar1 = GScr_Weapon_GetWeaponData(scrContext,entref.entnum);
+    if (pGVar1 != (GScrWeaponData *)0x0) {
+      local_58.weaponIdx = (pGVar1->weapon).weaponIdx;
+      local_58.stickerIndices[0] = (pGVar1->weapon).stickerIndices[0];
+      local_58.stickerIndices[1] = (pGVar1->weapon).stickerIndices[1];
+      local_58.stickerIndices[2] = (pGVar1->weapon).stickerIndices[2];
+      local_58._8_8_ = *(undefined8 *)((pGVar1->weapon).stickerIndices + 3);
+      local_58.weaponAttachments._2_8_ = *(undefined8 *)((pGVar1->weapon).weaponAttachments + 2);
+      local_58._24_8_ = *(undefined8 *)((pGVar1->weapon).weaponAttachments + 10);
       local_58.attachmentVariationIndices._5_8_ =
-           *(undefined8 *)((pGVar3->weapon).attachmentVariationIndices + 5);
+           *(undefined8 *)((pGVar1->weapon).attachmentVariationIndices + 5);
       local_58.attachmentVariationIndices._13_8_ =
-           *(undefined8 *)((pGVar3->weapon).attachmentVariationIndices + 0xd);
+           *(undefined8 *)((pGVar1->weapon).attachmentVariationIndices + 0xd);
       local_58.attachmentVariationIndices._21_8_ =
-           *(undefined8 *)((pGVar3->weapon).attachmentVariationIndices + 0x15);
-      local_58.weaponCamo = (pGVar3->weapon).weaponCamo;
-      local_58.weaponLootId = (pGVar3->weapon).weaponLootId;
-      local_58.scopeVariation = (pGVar3->weapon).scopeVariation;
-      local_58.visualAttachmentHighAddr = (pGVar3->weapon).visualAttachmentHighAddr;
-      sVar1 = Scr_GetConstString(param_1,0);
-      GScr_Weapon_RemoveAttachmentFromWeapon(param_1,0,sVar1,&local_58);
-      sVar2 = GScr_Weapon_Create(param_1,&local_58,pGVar3->isAlternate);
-      Scr_AddEntityNum(param_1,sVar2,ENTITY_CLASS_SAVED_COUNT);
+           *(undefined8 *)((pGVar1->weapon).attachmentVariationIndices + 0x15);
+      local_58.weaponCamo = (pGVar1->weapon).weaponCamo;
+      local_58.weaponLootId = (pGVar1->weapon).weaponLootId;
+      local_58.scopeVariation = (pGVar1->weapon).scopeVariation;
+      local_58.visualAttachmentHighAddr = (pGVar1->weapon).visualAttachmentHighAddr;
+      attachmentName = Scr_GetConstString(scrContext,0);
+      GScr_Weapon_RemoveAttachmentFromWeapon(scrContext,0,attachmentName,&local_58);
+      entnum = GScr_Weapon_Create(scrContext,&local_58,pGVar1->isAlternate);
+      Scr_AddEntityNum(scrContext,entnum,ENTITY_CLASS_SAVED_COUNT);
       return;
     }
   }
   else {
-    Scr_Error(COM_ERR_5191,param_1,"Not a weapon object");
+    Scr_Error(COM_ERR_5191,scrContext,"Not a weapon object");
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_weapon.cpp",0xadd,
@@ -4983,7 +4998,7 @@ void __cdecl GScr_Weapon_WithoutAttachment(scrContext_t *param_1,scr_entref_t pa
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl GScr_Weapon_WithOtherAttachment(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl GScr_Weapon_WithOtherAttachment(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   WeaponCompleteDef *pWVar1;
@@ -4992,60 +5007,60 @@ void __cdecl GScr_Weapon_WithOtherAttachment(scrContext_t *param_1,scr_entref_t 
   uchar uVar4;
   byte bVar5;
   ushort uVar6;
-  scr_string_t sVar7;
-  int iVar8;
-  scr_weapon_t sVar9;
-  GScrWeaponData *pGVar10;
-  char *pcVar11;
-  uint uVar12;
+  scr_string_t attachmentName;
+  int val;
+  scr_weapon_t entnum;
+  GScrWeaponData *pGVar7;
+  char *error;
+  uint uVar8;
   undefined1 auStackY_b8 [32];
   ushort local_78 [4];
   Weapon local_70;
   ulonglong local_30;
   
   local_30 = __security_cookie ^ (ulonglong)auStackY_b8;
-  iVar8 = 0;
-  if (param_2.entclass == ENTITY_CLASS_SAVED_COUNT) {
-    pGVar10 = GScr_Weapon_GetWeaponData(param_1,param_2.entnum);
-    if (pGVar10 != (GScrWeaponData *)0x0) {
-      local_70.weaponIdx = (pGVar10->weapon).weaponIdx;
-      local_70.stickerIndices[0] = (pGVar10->weapon).stickerIndices[0];
-      local_70.stickerIndices._2_4_ = *(undefined4 *)((pGVar10->weapon).stickerIndices + 1);
-      local_70._8_4_ = *(undefined4 *)((pGVar10->weapon).stickerIndices + 3);
-      local_70.weaponOthers = (pGVar10->weapon).weaponOthers;
-      local_70.weaponAttachments[0] = (pGVar10->weapon).weaponAttachments[0];
-      local_70.weaponAttachments[1] = (pGVar10->weapon).weaponAttachments[1];
-      local_70.weaponAttachments._2_4_ = *(undefined4 *)((pGVar10->weapon).weaponAttachments + 2);
-      local_70.weaponAttachments._6_4_ = *(undefined4 *)((pGVar10->weapon).weaponAttachments + 6);
-      local_70._24_4_ = *(undefined4 *)((pGVar10->weapon).weaponAttachments + 10);
+  val = 0;
+  if (entref.entclass == ENTITY_CLASS_SAVED_COUNT) {
+    pGVar7 = GScr_Weapon_GetWeaponData(scrContext,entref.entnum);
+    if (pGVar7 != (GScrWeaponData *)0x0) {
+      local_70.weaponIdx = (pGVar7->weapon).weaponIdx;
+      local_70.stickerIndices[0] = (pGVar7->weapon).stickerIndices[0];
+      local_70.stickerIndices._2_4_ = *(undefined4 *)((pGVar7->weapon).stickerIndices + 1);
+      local_70._8_4_ = *(undefined4 *)((pGVar7->weapon).stickerIndices + 3);
+      local_70.weaponOthers = (pGVar7->weapon).weaponOthers;
+      local_70.weaponAttachments[0] = (pGVar7->weapon).weaponAttachments[0];
+      local_70.weaponAttachments[1] = (pGVar7->weapon).weaponAttachments[1];
+      local_70.weaponAttachments._2_4_ = *(undefined4 *)((pGVar7->weapon).weaponAttachments + 2);
+      local_70.weaponAttachments._6_4_ = *(undefined4 *)((pGVar7->weapon).weaponAttachments + 6);
+      local_70._24_4_ = *(undefined4 *)((pGVar7->weapon).weaponAttachments + 10);
       local_70.attachmentVariationIndices._1_4_ =
-           *(undefined4 *)((pGVar10->weapon).attachmentVariationIndices + 1);
+           *(undefined4 *)((pGVar7->weapon).attachmentVariationIndices + 1);
       local_70.attachmentVariationIndices._5_8_ =
-           *(undefined8 *)((pGVar10->weapon).attachmentVariationIndices + 5);
+           *(undefined8 *)((pGVar7->weapon).attachmentVariationIndices + 5);
       local_70.attachmentVariationIndices._13_8_ =
-           *(undefined8 *)((pGVar10->weapon).attachmentVariationIndices + 0xd);
+           *(undefined8 *)((pGVar7->weapon).attachmentVariationIndices + 0xd);
       local_70.attachmentVariationIndices._21_8_ =
-           *(undefined8 *)((pGVar10->weapon).attachmentVariationIndices + 0x15);
-      local_70.weaponCamo = (pGVar10->weapon).weaponCamo;
-      local_70.weaponLootId = (pGVar10->weapon).weaponLootId;
-      local_70.scopeVariation = (pGVar10->weapon).scopeVariation;
-      local_70.visualAttachmentHighAddr = (pGVar10->weapon).visualAttachmentHighAddr;
-      uVar12 = local_70._0_4_ & 0xffff;
-      if (bg_lastParsedWeaponIndex < uVar12) {
+           *(undefined8 *)((pGVar7->weapon).attachmentVariationIndices + 0x15);
+      local_70.weaponCamo = (pGVar7->weapon).weaponCamo;
+      local_70.weaponLootId = (pGVar7->weapon).weaponLootId;
+      local_70.scopeVariation = (pGVar7->weapon).scopeVariation;
+      local_70.visualAttachmentHighAddr = (pGVar7->weapon).visualAttachmentHighAddr;
+      uVar8 = local_70._0_4_ & 0xffff;
+      if (bg_lastParsedWeaponIndex < uVar8) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_util.h",0x4c2,
                            ASSERT_TYPE_ASSERT,"( weaponIndex ) <= ( bg_lastParsedWeaponIndex )",
                            "weaponIndex not in [0, bg_lastParsedWeaponIndex]\n\t%u not in [0, %u]");
       }
-      if (bg_weaponCompleteDefs[uVar12] == (WeaponCompleteDef *)0x0) {
+      if (bg_weaponCompleteDefs[uVar8] == (WeaponCompleteDef *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_util.h",0x4c3,
                            ASSERT_TYPE_ASSERT,"(bg_weaponCompleteDefs[weaponIndex])","%s");
       }
-      pWVar1 = bg_weaponCompleteDefs[uVar12];
-      sVar7 = Scr_GetConstString(param_1,0);
+      pWVar1 = bg_weaponCompleteDefs[uVar8];
+      attachmentName = Scr_GetConstString(scrContext,0);
       bVar2 = GScr_Weapon_GetAttachmentIndex
-                        (sVar7,pWVar1->attachments[0xd].attachments,
+                        (attachmentName,pWVar1->attachments[0xd].attachments,
                          pWVar1->attachments[0xd].attachmentCount,local_78);
       if (bVar2) {
         if (pWVar1->attachments[0xd].attachmentCount <= (uint)local_78[0]) {
@@ -5058,11 +5073,11 @@ void __cdecl GScr_Weapon_WithOtherAttachment(scrContext_t *param_1,scr_entref_t 
         }
         uVar6 = truncate_cast<unsigned_short,int>(1 << ((byte)local_78[0] & 0x1f));
         local_70.weaponOthers = local_70.weaponOthers | uVar6;
-        uVar12 = Scr_GetNumParam(param_1);
-        if ((1 < uVar12) && (VVar3 = Scr_GetType(param_1,1), VVar3 == VAR_INTEGER)) {
-          iVar8 = Scr_GetInt(param_1,1);
+        uVar8 = Scr_GetNumParam(scrContext);
+        if ((1 < uVar8) && (VVar3 = Scr_GetType(scrContext,1), VVar3 == VAR_INTEGER)) {
+          val = Scr_GetInt(scrContext,1);
         }
-        uVar4 = truncate_cast<unsigned_char,int>(iVar8);
+        uVar4 = truncate_cast<unsigned_char,int>(val);
         if (0xf < local_78[0]) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\q_shared.h",0x711,
@@ -5074,18 +5089,18 @@ void __cdecl GScr_Weapon_WithOtherAttachment(scrContext_t *param_1,scr_entref_t 
         local_70.attachmentVariationIndices[bVar5] = uVar4;
       }
       else {
-        BG_GetWeaponBaseName(&local_70,pGVar10->isAlternate);
-        Scr_GetString(param_1,0);
-        pcVar11 = va("Unknown other attachment \'%s\' specified for weapon %s");
-        Scr_Error(COM_ERR_5205,param_1,pcVar11);
+        BG_GetWeaponBaseName(&local_70,pGVar7->isAlternate);
+        Scr_GetString(scrContext,0);
+        error = va("Unknown other attachment \'%s\' specified for weapon %s");
+        Scr_Error(COM_ERR_5205,scrContext,error);
       }
-      sVar9 = GScr_Weapon_Create(param_1,&local_70,pGVar10->isAlternate);
-      Scr_AddEntityNum(param_1,sVar9,ENTITY_CLASS_SAVED_COUNT);
+      entnum = GScr_Weapon_Create(scrContext,&local_70,pGVar7->isAlternate);
+      Scr_AddEntityNum(scrContext,entnum,ENTITY_CLASS_SAVED_COUNT);
       return;
     }
   }
   else {
-    Scr_Error(COM_ERR_5191,param_1,"Not a weapon object");
+    Scr_Error(COM_ERR_5191,scrContext,"Not a weapon object");
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_weapon.cpp",0xafb,
@@ -5118,19 +5133,19 @@ void __cdecl GScr_Weapon_WithOtherAttachment(scrContext_t *param_1,scr_entref_t 
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl GScr_Weapon_RemoveOtherAttachment(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl GScr_Weapon_RemoveOtherAttachment(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   WeaponCompleteDef *pWVar1;
   bool bVar2;
   byte bVar3;
   ushort uVar4;
-  scr_string_t sVar5;
-  scr_weapon_t sVar6;
-  GScrWeaponData *pGVar7;
-  char *pcVar8;
-  ComErrorCode CVar9;
-  uint uVar10;
+  scr_string_t attachmentName;
+  scr_weapon_t entnum;
+  GScrWeaponData *pGVar5;
+  char *error;
+  ComErrorCode uniqueErrorCode;
+  uint uVar6;
   undefined1 auStackY_2b8 [32];
   ushort local_278 [4];
   Weapon local_270;
@@ -5138,53 +5153,53 @@ void __cdecl GScr_Weapon_RemoveOtherAttachment(scrContext_t *param_1,scr_entref_
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_2b8;
-  if (param_2.entclass != ENTITY_CLASS_SAVED_COUNT) {
-    Scr_Error(COM_ERR_5191,param_1,"Not a weapon object");
+  if (entref.entclass != ENTITY_CLASS_SAVED_COUNT) {
+    Scr_Error(COM_ERR_5191,scrContext,"Not a weapon object");
 LAB_140a5b651:
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_weapon.cpp",0xb29,
                        ASSERT_TYPE_ASSERT,"( data != nullptr )","%s");
   }
-  pGVar7 = GScr_Weapon_GetWeaponData(param_1,param_2.entnum);
-  if (pGVar7 == (GScrWeaponData *)0x0) goto LAB_140a5b651;
-  local_270.weaponIdx = (pGVar7->weapon).weaponIdx;
-  local_270.stickerIndices[0] = (pGVar7->weapon).stickerIndices[0];
-  local_270.stickerIndices._2_4_ = *(undefined4 *)((pGVar7->weapon).stickerIndices + 1);
-  local_270._8_4_ = *(undefined4 *)((pGVar7->weapon).stickerIndices + 3);
-  local_270.weaponOthers = (pGVar7->weapon).weaponOthers;
-  local_270.weaponAttachments[0] = (pGVar7->weapon).weaponAttachments[0];
-  local_270.weaponAttachments[1] = (pGVar7->weapon).weaponAttachments[1];
-  local_270.weaponAttachments._2_4_ = *(undefined4 *)((pGVar7->weapon).weaponAttachments + 2);
-  local_270.weaponAttachments._6_4_ = *(undefined4 *)((pGVar7->weapon).weaponAttachments + 6);
-  local_270._24_4_ = *(undefined4 *)((pGVar7->weapon).weaponAttachments + 10);
+  pGVar5 = GScr_Weapon_GetWeaponData(scrContext,entref.entnum);
+  if (pGVar5 == (GScrWeaponData *)0x0) goto LAB_140a5b651;
+  local_270.weaponIdx = (pGVar5->weapon).weaponIdx;
+  local_270.stickerIndices[0] = (pGVar5->weapon).stickerIndices[0];
+  local_270.stickerIndices._2_4_ = *(undefined4 *)((pGVar5->weapon).stickerIndices + 1);
+  local_270._8_4_ = *(undefined4 *)((pGVar5->weapon).stickerIndices + 3);
+  local_270.weaponOthers = (pGVar5->weapon).weaponOthers;
+  local_270.weaponAttachments[0] = (pGVar5->weapon).weaponAttachments[0];
+  local_270.weaponAttachments[1] = (pGVar5->weapon).weaponAttachments[1];
+  local_270.weaponAttachments._2_4_ = *(undefined4 *)((pGVar5->weapon).weaponAttachments + 2);
+  local_270.weaponAttachments._6_4_ = *(undefined4 *)((pGVar5->weapon).weaponAttachments + 6);
+  local_270._24_4_ = *(undefined4 *)((pGVar5->weapon).weaponAttachments + 10);
   local_270.attachmentVariationIndices._1_4_ =
-       *(undefined4 *)((pGVar7->weapon).attachmentVariationIndices + 1);
+       *(undefined4 *)((pGVar5->weapon).attachmentVariationIndices + 1);
   local_270.attachmentVariationIndices._5_8_ =
-       *(undefined8 *)((pGVar7->weapon).attachmentVariationIndices + 5);
+       *(undefined8 *)((pGVar5->weapon).attachmentVariationIndices + 5);
   local_270.attachmentVariationIndices._13_8_ =
-       *(undefined8 *)((pGVar7->weapon).attachmentVariationIndices + 0xd);
+       *(undefined8 *)((pGVar5->weapon).attachmentVariationIndices + 0xd);
   local_270.attachmentVariationIndices._21_8_ =
-       *(undefined8 *)((pGVar7->weapon).attachmentVariationIndices + 0x15);
-  local_270.weaponCamo = (pGVar7->weapon).weaponCamo;
-  local_270.weaponLootId = (pGVar7->weapon).weaponLootId;
-  local_270.scopeVariation = (pGVar7->weapon).scopeVariation;
-  local_270.visualAttachmentHighAddr = (pGVar7->weapon).visualAttachmentHighAddr;
-  uVar10 = local_270._0_4_ & 0xffff;
-  if (bg_lastParsedWeaponIndex < uVar10) {
+       *(undefined8 *)((pGVar5->weapon).attachmentVariationIndices + 0x15);
+  local_270.weaponCamo = (pGVar5->weapon).weaponCamo;
+  local_270.weaponLootId = (pGVar5->weapon).weaponLootId;
+  local_270.scopeVariation = (pGVar5->weapon).scopeVariation;
+  local_270.visualAttachmentHighAddr = (pGVar5->weapon).visualAttachmentHighAddr;
+  uVar6 = local_270._0_4_ & 0xffff;
+  if (bg_lastParsedWeaponIndex < uVar6) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_util.h",0x4c2,
                        ASSERT_TYPE_ASSERT,"( weaponIndex ) <= ( bg_lastParsedWeaponIndex )",
                        "weaponIndex not in [0, bg_lastParsedWeaponIndex]\n\t%u not in [0, %u]");
   }
-  if (bg_weaponCompleteDefs[uVar10] == (WeaponCompleteDef *)0x0) {
+  if (bg_weaponCompleteDefs[uVar6] == (WeaponCompleteDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_util.h",0x4c3,
                        ASSERT_TYPE_ASSERT,"(bg_weaponCompleteDefs[weaponIndex])","%s");
   }
-  pWVar1 = bg_weaponCompleteDefs[uVar10];
-  sVar5 = Scr_GetConstString(param_1,0);
+  pWVar1 = bg_weaponCompleteDefs[uVar6];
+  attachmentName = Scr_GetConstString(scrContext,0);
   bVar2 = GScr_Weapon_GetAttachmentIndex
-                    (sVar5,pWVar1->attachments[0xd].attachments,
+                    (attachmentName,pWVar1->attachments[0xd].attachments,
                      pWVar1->attachments[0xd].attachmentCount,local_278);
   if (bVar2) {
     if (pWVar1->attachments[0xd].attachmentCount <= (uint)local_278[0]) {
@@ -5202,23 +5217,23 @@ LAB_140a5b651:
       local_270.attachmentVariationIndices[bVar3] = '\0';
       goto LAB_140a5b866;
     }
-    BG_GetWeaponNameComplete(&local_270,pGVar7->isAlternate,local_228,0x200);
-    Scr_GetString(param_1,0);
-    pcVar8 = va(
-               "Other attachment \'%s\' cannot be removed from weapon %s. The attachment is not present"
-               );
-    CVar9 = COM_ERR_5206;
+    BG_GetWeaponNameComplete(&local_270,pGVar5->isAlternate,local_228,0x200);
+    Scr_GetString(scrContext,0);
+    error = va(
+              "Other attachment \'%s\' cannot be removed from weapon %s. The attachment is not present"
+              );
+    uniqueErrorCode = COM_ERR_5206;
   }
   else {
-    BG_GetWeaponBaseName(&local_270,pGVar7->isAlternate);
-    Scr_GetString(param_1,0);
-    pcVar8 = va("Unknown other attachment \'%s\' specified for weapon %s");
-    CVar9 = COM_ERR_5207;
+    BG_GetWeaponBaseName(&local_270,pGVar5->isAlternate);
+    Scr_GetString(scrContext,0);
+    error = va("Unknown other attachment \'%s\' specified for weapon %s");
+    uniqueErrorCode = COM_ERR_5207;
   }
-  Scr_Error(CVar9,param_1,pcVar8);
+  Scr_Error(uniqueErrorCode,scrContext,error);
 LAB_140a5b866:
-  sVar6 = GScr_Weapon_Create(param_1,&local_270,pGVar7->isAlternate);
-  Scr_AddEntityNum(param_1,sVar6,ENTITY_CLASS_SAVED_COUNT);
+  entnum = GScr_Weapon_Create(scrContext,&local_270,pGVar5->isAlternate);
+  Scr_AddEntityNum(scrContext,entnum,ENTITY_CLASS_SAVED_COUNT);
   return;
 }
 
@@ -5235,93 +5250,93 @@ LAB_140a5b866:
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl GScr_Weapon_WithCamo(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl GScr_Weapon_WithCamo(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   VariableType VVar1;
   bool bVar2;
   uchar uVar3;
-  scr_string_t sVar4;
-  uint uVar5;
-  uint uVar6;
-  scr_weapon_t sVar7;
-  GScrWeaponData *pGVar8;
-  char *pcVar9;
-  ComErrorCode CVar10;
+  scr_string_t str;
+  uint val;
+  uint uVar4;
+  scr_weapon_t entnum;
+  GScrWeaponData *r_weapon;
+  char *pcVar5;
+  ComErrorCode uniqueErrorCode;
   undefined1 auStackY_98 [32];
   Weapon local_68;
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_98;
-  if (param_2.entclass != ENTITY_CLASS_SAVED_COUNT) {
-    Scr_Error(COM_ERR_5191,param_1,"Not a weapon object");
+  if (entref.entclass != ENTITY_CLASS_SAVED_COUNT) {
+    Scr_Error(COM_ERR_5191,scrContext,"Not a weapon object");
 LAB_140a5b9ac:
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_weapon.cpp",0xb5c,
                        ASSERT_TYPE_ASSERT,"( data != nullptr )","%s");
   }
-  pGVar8 = GScr_Weapon_GetWeaponData(param_1,param_2.entnum);
-  if (pGVar8 == (GScrWeaponData *)0x0) goto LAB_140a5b9ac;
-  local_68.weaponIdx = (pGVar8->weapon).weaponIdx;
-  local_68.stickerIndices[0] = (pGVar8->weapon).stickerIndices[0];
-  local_68.stickerIndices[1] = (pGVar8->weapon).stickerIndices[1];
-  local_68.stickerIndices[2] = (pGVar8->weapon).stickerIndices[2];
-  local_68._8_8_ = *(undefined8 *)((pGVar8->weapon).stickerIndices + 3);
-  local_68.weaponAttachments._2_8_ = *(undefined8 *)((pGVar8->weapon).weaponAttachments + 2);
-  local_68._24_8_ = *(undefined8 *)((pGVar8->weapon).weaponAttachments + 10);
+  r_weapon = GScr_Weapon_GetWeaponData(scrContext,entref.entnum);
+  if (r_weapon == (GScrWeaponData *)0x0) goto LAB_140a5b9ac;
+  local_68.weaponIdx = (r_weapon->weapon).weaponIdx;
+  local_68.stickerIndices[0] = (r_weapon->weapon).stickerIndices[0];
+  local_68.stickerIndices[1] = (r_weapon->weapon).stickerIndices[1];
+  local_68.stickerIndices[2] = (r_weapon->weapon).stickerIndices[2];
+  local_68._8_8_ = *(undefined8 *)((r_weapon->weapon).stickerIndices + 3);
+  local_68.weaponAttachments._2_8_ = *(undefined8 *)((r_weapon->weapon).weaponAttachments + 2);
+  local_68._24_8_ = *(undefined8 *)((r_weapon->weapon).weaponAttachments + 10);
   local_68.attachmentVariationIndices._5_8_ =
-       *(undefined8 *)((pGVar8->weapon).attachmentVariationIndices + 5);
+       *(undefined8 *)((r_weapon->weapon).attachmentVariationIndices + 5);
   local_68.attachmentVariationIndices._13_8_ =
-       *(undefined8 *)((pGVar8->weapon).attachmentVariationIndices + 0xd);
+       *(undefined8 *)((r_weapon->weapon).attachmentVariationIndices + 0xd);
   local_68.attachmentVariationIndices._21_8_ =
-       *(undefined8 *)((pGVar8->weapon).attachmentVariationIndices + 0x15);
-  local_68.weaponCamo = (pGVar8->weapon).weaponCamo;
-  local_68.weaponLootId = (pGVar8->weapon).weaponLootId;
-  local_68.scopeVariation = (pGVar8->weapon).scopeVariation;
-  local_68.visualAttachmentHighAddr = (pGVar8->weapon).visualAttachmentHighAddr;
-  VVar1 = Scr_GetType(param_1,0);
+       *(undefined8 *)((r_weapon->weapon).attachmentVariationIndices + 0x15);
+  local_68.weaponCamo = (r_weapon->weapon).weaponCamo;
+  local_68.weaponLootId = (r_weapon->weapon).weaponLootId;
+  local_68.scopeVariation = (r_weapon->weapon).scopeVariation;
+  local_68.visualAttachmentHighAddr = (r_weapon->weapon).visualAttachmentHighAddr;
+  VVar1 = Scr_GetType(scrContext,0);
   if (VVar1 == VAR_UNDEFINED) {
     local_68._56_4_ = local_68._56_4_ & 0xffffff00;
     goto LAB_140a5bb40;
   }
   if (local_68.weaponIdx == 0) {
-    Scr_Error(COM_ERR_5208,param_1,"Cannot set the camo on null weapon");
+    Scr_Error(COM_ERR_5208,scrContext,"Cannot set the camo on null weapon");
     goto LAB_140a5bb40;
   }
-  VVar1 = Scr_GetType(param_1,0);
+  VVar1 = Scr_GetType(scrContext,0);
   if (VVar1 == VAR_STRING) {
-    sVar4 = Scr_GetConstString(param_1,0);
-    uVar5 = BG_Camo_GetIndexFromScrString(sVar4);
-    uVar6 = BG_Camo_GetCamoCount();
-    if (uVar6 <= uVar5) {
-      BG_GetWeaponBaseName(&pGVar8->weapon,pGVar8->isAlternate);
-      SL_ConvertToString(sVar4);
-      pcVar9 = va("Invalid camo %s specified for weapon %s. Camo name does not exist.");
-      Scr_Error(COM_ERR_5209,param_1,pcVar9);
-      uVar5 = 0;
+    str = Scr_GetConstString(scrContext,0);
+    val = BG_Camo_GetIndexFromScrString(str);
+    uVar4 = BG_Camo_GetCamoCount();
+    if (uVar4 <= val) {
+      BG_GetWeaponBaseName(&r_weapon->weapon,r_weapon->isAlternate);
+      SL_ConvertToString(str);
+      pcVar5 = va("Invalid camo %s specified for weapon %s. Camo name does not exist.");
+      Scr_Error(COM_ERR_5209,scrContext,pcVar5);
+      val = 0;
     }
-    bVar2 = BG_WeaponCanAcceptCamo(&pGVar8->weapon);
+    bVar2 = BG_WeaponCanAcceptCamo(&r_weapon->weapon);
     if (!bVar2) {
-      BG_GetWeaponBaseName(&pGVar8->weapon,pGVar8->isAlternate);
-      SL_ConvertToString(sVar4);
-      pcVar9 = va("Tried to set camo %s on a weapon %s that doesn\'t support camo.");
-      CVar10 = COM_ERR_5210;
+      BG_GetWeaponBaseName(&r_weapon->weapon,r_weapon->isAlternate);
+      SL_ConvertToString(str);
+      pcVar5 = va("Tried to set camo %s on a weapon %s that doesn\'t support camo.");
+      uniqueErrorCode = COM_ERR_5210;
       goto LAB_140a5bb18;
     }
   }
   else {
-    BG_GetWeaponBaseName(&pGVar8->weapon,pGVar8->isAlternate);
-    pcVar9 = va("Invalid camo specified for weapon %s. Camo must be specified using a string name");
-    CVar10 = COM_ERR_5211;
+    BG_GetWeaponBaseName(&r_weapon->weapon,r_weapon->isAlternate);
+    pcVar5 = va("Invalid camo specified for weapon %s. Camo must be specified using a string name");
+    uniqueErrorCode = COM_ERR_5211;
 LAB_140a5bb18:
-    Scr_Error(CVar10,param_1,pcVar9);
-    uVar5 = 0;
+    Scr_Error(uniqueErrorCode,scrContext,pcVar5);
+    val = 0;
   }
-  uVar3 = truncate_cast<unsigned_char,unsigned_int>(uVar5);
+  uVar3 = truncate_cast<unsigned_char,unsigned_int>(val);
   local_68.weaponCamo = uVar3;
 LAB_140a5bb40:
-  sVar7 = GScr_Weapon_Create(param_1,&local_68,pGVar8->isAlternate);
-  Scr_AddEntityNum(param_1,sVar7,ENTITY_CLASS_SAVED_COUNT);
+  entnum = GScr_Weapon_Create(scrContext,&local_68,r_weapon->isAlternate);
+  Scr_AddEntityNum(scrContext,entnum,ENTITY_CLASS_SAVED_COUNT);
   return;
 }
 
@@ -5338,45 +5353,45 @@ LAB_140a5bb40:
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl GScr_Weapon_WithoutCamo(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl GScr_Weapon_WithoutCamo(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   uint uVar1;
-  scr_weapon_t sVar2;
-  GScrWeaponData *pGVar3;
+  scr_weapon_t entnum;
+  GScrWeaponData *pGVar2;
   undefined1 auStackY_88 [32];
   Weapon local_58;
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_88;
-  if (param_2.entclass == ENTITY_CLASS_SAVED_COUNT) {
-    pGVar3 = GScr_Weapon_GetWeaponData(param_1,param_2.entnum);
-    if (pGVar3 != (GScrWeaponData *)0x0) {
-      local_58.weaponIdx = (pGVar3->weapon).weaponIdx;
-      local_58.stickerIndices[0] = (pGVar3->weapon).stickerIndices[0];
-      local_58.stickerIndices[1] = (pGVar3->weapon).stickerIndices[1];
-      local_58.stickerIndices[2] = (pGVar3->weapon).stickerIndices[2];
-      local_58._8_8_ = *(undefined8 *)((pGVar3->weapon).stickerIndices + 3);
-      local_58.weaponAttachments._2_8_ = *(undefined8 *)((pGVar3->weapon).weaponAttachments + 2);
-      local_58._24_8_ = *(undefined8 *)((pGVar3->weapon).weaponAttachments + 10);
+  if (entref.entclass == ENTITY_CLASS_SAVED_COUNT) {
+    pGVar2 = GScr_Weapon_GetWeaponData(scrContext,entref.entnum);
+    if (pGVar2 != (GScrWeaponData *)0x0) {
+      local_58.weaponIdx = (pGVar2->weapon).weaponIdx;
+      local_58.stickerIndices[0] = (pGVar2->weapon).stickerIndices[0];
+      local_58.stickerIndices[1] = (pGVar2->weapon).stickerIndices[1];
+      local_58.stickerIndices[2] = (pGVar2->weapon).stickerIndices[2];
+      local_58._8_8_ = *(undefined8 *)((pGVar2->weapon).stickerIndices + 3);
+      local_58.weaponAttachments._2_8_ = *(undefined8 *)((pGVar2->weapon).weaponAttachments + 2);
+      local_58._24_8_ = *(undefined8 *)((pGVar2->weapon).weaponAttachments + 10);
       local_58.attachmentVariationIndices._5_8_ =
-           *(undefined8 *)((pGVar3->weapon).attachmentVariationIndices + 5);
+           *(undefined8 *)((pGVar2->weapon).attachmentVariationIndices + 5);
       local_58.attachmentVariationIndices._13_8_ =
-           *(undefined8 *)((pGVar3->weapon).attachmentVariationIndices + 0xd);
+           *(undefined8 *)((pGVar2->weapon).attachmentVariationIndices + 0xd);
       local_58.attachmentVariationIndices._21_8_ =
-           *(undefined8 *)((pGVar3->weapon).attachmentVariationIndices + 0x15);
-      uVar1._0_1_ = (pGVar3->weapon).weaponCamo;
-      uVar1._1_1_ = (pGVar3->weapon).weaponLootId;
-      uVar1._2_1_ = (pGVar3->weapon).scopeVariation;
-      uVar1._3_1_ = (pGVar3->weapon).visualAttachmentHighAddr;
+           *(undefined8 *)((pGVar2->weapon).attachmentVariationIndices + 0x15);
+      uVar1._0_1_ = (pGVar2->weapon).weaponCamo;
+      uVar1._1_1_ = (pGVar2->weapon).weaponLootId;
+      uVar1._2_1_ = (pGVar2->weapon).scopeVariation;
+      uVar1._3_1_ = (pGVar2->weapon).visualAttachmentHighAddr;
       local_58._56_4_ = uVar1 & 0xffffff00;
-      sVar2 = GScr_Weapon_Create(param_1,&local_58,pGVar3->isAlternate);
-      Scr_AddEntityNum(param_1,sVar2,ENTITY_CLASS_SAVED_COUNT);
+      entnum = GScr_Weapon_Create(scrContext,&local_58,pGVar2->isAlternate);
+      Scr_AddEntityNum(scrContext,entnum,ENTITY_CLASS_SAVED_COUNT);
       return;
     }
   }
   else {
-    Scr_Error(COM_ERR_5191,param_1,"Not a weapon object");
+    Scr_Error(COM_ERR_5191,scrContext,"Not a weapon object");
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_weapon.cpp",0xb9a,
@@ -5397,126 +5412,22 @@ void __cdecl GScr_Weapon_WithoutCamo(scrContext_t *param_1,scr_entref_t param_2)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl GScr_Weapon_SetSticker(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl GScr_Weapon_SetSticker(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   VariableType VVar1;
   ushort uVar2;
   int iVar3;
-  scr_weapon_t sVar4;
-  GScrWeaponData *pGVar5;
-  char *pcVar6;
-  undefined1 auStackY_98 [32];
-  Weapon local_68;
-  ulonglong local_28;
-  
-  local_28 = __security_cookie ^ (ulonglong)auStackY_98;
-  if (param_2.entclass == ENTITY_CLASS_SAVED_COUNT) {
-    pGVar5 = GScr_Weapon_GetWeaponData(param_1,param_2.entnum);
-    if (pGVar5 != (GScrWeaponData *)0x0) {
-      local_68.weaponIdx = (pGVar5->weapon).weaponIdx;
-      local_68.stickerIndices[0] = (pGVar5->weapon).stickerIndices[0];
-      local_68.stickerIndices[1] = (pGVar5->weapon).stickerIndices[1];
-      local_68.stickerIndices[2] = (pGVar5->weapon).stickerIndices[2];
-      local_68.stickerIndices[3] = (pGVar5->weapon).stickerIndices[3];
-      local_68.weaponClientLoadout = (pGVar5->weapon).weaponClientLoadout;
-      local_68.weaponOthers = (pGVar5->weapon).weaponOthers;
-      local_68.weaponAttachments._0_2_ = *(undefined2 *)(pGVar5->weapon).weaponAttachments;
-      local_68.weaponAttachments._2_2_ = *(undefined2 *)((pGVar5->weapon).weaponAttachments + 2);
-      local_68.weaponAttachments._4_2_ = *(undefined2 *)((pGVar5->weapon).weaponAttachments + 4);
-      local_68.weaponAttachments._6_2_ = *(undefined2 *)((pGVar5->weapon).weaponAttachments + 6);
-      local_68.weaponAttachments._8_2_ = *(undefined2 *)((pGVar5->weapon).weaponAttachments + 8);
-      local_68.weaponAttachments._10_2_ = *(undefined2 *)((pGVar5->weapon).weaponAttachments + 10);
-      local_68._26_2_ = *(undefined2 *)((pGVar5->weapon).weaponAttachments + 0xc);
-      local_68.attachmentVariationIndices._1_2_ =
-           *(undefined2 *)((pGVar5->weapon).attachmentVariationIndices + 1);
-      local_68.attachmentVariationIndices._3_2_ =
-           *(undefined2 *)((pGVar5->weapon).attachmentVariationIndices + 3);
-      local_68.attachmentVariationIndices._5_8_ =
-           *(undefined8 *)((pGVar5->weapon).attachmentVariationIndices + 5);
-      local_68.attachmentVariationIndices._13_8_ =
-           *(undefined8 *)((pGVar5->weapon).attachmentVariationIndices + 0xd);
-      local_68.attachmentVariationIndices._21_8_ =
-           *(undefined8 *)((pGVar5->weapon).attachmentVariationIndices + 0x15);
-      local_68.weaponCamo = (pGVar5->weapon).weaponCamo;
-      local_68.weaponLootId = (pGVar5->weapon).weaponLootId;
-      local_68.scopeVariation = (pGVar5->weapon).scopeVariation;
-      local_68.visualAttachmentHighAddr = (pGVar5->weapon).visualAttachmentHighAddr;
-      if (local_68.weaponIdx == 0) {
-        Scr_Error(COM_ERR_5938,param_1,"Cannot set the sticker on null weapon");
-      }
-      VVar1 = Scr_GetType(param_1,0);
-      if (VVar1 != VAR_INTEGER) {
-        Scr_Error(COM_ERR_5939,param_1,
-                  "Invalid argument specified to SetSticker function. First argument must be an integer. Usage: weaponObj = weaponObj SetSticker( <slot index>, <sticker material> );"
-                 );
-      }
-      VVar1 = Scr_GetType(param_1,1);
-      if (VVar1 != VAR_STRING) {
-        Scr_Error(COM_ERR_5769,param_1,
-                  "Invalid argument specified to SetSticker function. Second argument must be a string. Usage: weaponObj = weaponObj SetSticker( <slot index>, <sticker material> );"
-                 );
-      }
-      iVar3 = Scr_GetInt(param_1,0);
-      if ((iVar3 < 0) || (3 < (ulonglong)(longlong)iVar3)) {
-        Scr_Error(COM_ERR_5770,param_1,
-                  "Invalid argument specified to SetSticker function. Sticker slot index must be in the range of [0, 3]. Usage: weaponObj = weaponObj SetSticker( <slot index>, <sticker material> );"
-                 );
-      }
-      pcVar6 = Scr_GetString(param_1,1);
-      if ((pcVar6 == (char *)0x0) || (*pcVar6 == '\0')) {
-        Scr_Error(COM_ERR_5771,param_1,
-                  "Invalid argument specified to SetSticker function. Sticker material cannot be empty string. Usage: weaponObj = weaponObj SetSticker( <slot index>, <sticker material> );"
-                 );
-      }
-      if (GConfigStrings::ms_gConfigStrings != (GConfigStrings *)0x0) {
-        uVar2 = (**(code **)((longlong)*GConfigStrings::ms_gConfigStrings + 0x50))
-                          (GConfigStrings::ms_gConfigStrings,pcVar6);
-        local_68.stickerIndices[iVar3] = uVar2;
-        sVar4 = GScr_Weapon_Create(param_1,&local_68,pGVar5->isAlternate);
-        Scr_AddEntityNum(param_1,sVar4,ENTITY_CLASS_SAVED_COUNT);
-        return;
-      }
-                    /* WARNING: Subroutine does not return */
-      CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_configstrings.h",0x47,
-                         ASSERT_TYPE_ASSERT,"( ms_gConfigStrings )","%s");
-    }
-  }
-  else {
-    Scr_Error(COM_ERR_5191,param_1,"Not a weapon object");
-  }
-                    /* WARNING: Subroutine does not return */
-  CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_weapon.cpp",0xbb4,
-                     ASSERT_TYPE_ASSERT,"( data != nullptr )","%s");
-}
-
-
-// 140A5BFC0  GScr_Weapon_ClearSticker  (game/g_scr_weapon.cpp:3048)
-// global __security_cookie 14888ec78 HighGlobal ulong64 (8)
-
-/* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
-/* WARNING: Enum "EntityClass": Some values do not have unique names */
-/* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
-/* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
-/* WARNING: Enum "ScriptAbort": Some values do not have unique names */
-/* WARNING: Enum "VariableType": Some values do not have unique names */
-/* WARNING: Enum "ThreadContext": Some values do not have unique names */
-/* WARNING: Enum "CriticalSection": Some values do not have unique names */
-
-void __cdecl GScr_Weapon_ClearSticker(scrContext_t *param_1,scr_entref_t param_2)
-
-{
-  VariableType VVar1;
-  int iVar2;
-  scr_weapon_t sVar3;
+  scr_weapon_t entnum;
   GScrWeaponData *pGVar4;
+  char *pcVar5;
   undefined1 auStackY_98 [32];
   Weapon local_68;
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_98;
-  if (param_2.entclass == ENTITY_CLASS_SAVED_COUNT) {
-    pGVar4 = GScr_Weapon_GetWeaponData(param_1,param_2.entnum);
+  if (entref.entclass == ENTITY_CLASS_SAVED_COUNT) {
+    pGVar4 = GScr_Weapon_GetWeaponData(scrContext,entref.entnum);
     if (pGVar4 != (GScrWeaponData *)0x0) {
       local_68.weaponIdx = (pGVar4->weapon).weaponIdx;
       local_68.stickerIndices[0] = (pGVar4->weapon).stickerIndices[0];
@@ -5547,28 +5458,132 @@ void __cdecl GScr_Weapon_ClearSticker(scrContext_t *param_1,scr_entref_t param_2
       local_68.scopeVariation = (pGVar4->weapon).scopeVariation;
       local_68.visualAttachmentHighAddr = (pGVar4->weapon).visualAttachmentHighAddr;
       if (local_68.weaponIdx == 0) {
-        Scr_Error(COM_ERR_5772,param_1,"Cannot clear sticker on null weapon");
+        Scr_Error(COM_ERR_5938,scrContext,"Cannot set the sticker on null weapon");
       }
-      VVar1 = Scr_GetType(param_1,0);
+      VVar1 = Scr_GetType(scrContext,0);
       if (VVar1 != VAR_INTEGER) {
-        Scr_Error(COM_ERR_5773,param_1,
+        Scr_Error(COM_ERR_5939,scrContext,
+                  "Invalid argument specified to SetSticker function. First argument must be an integer. Usage: weaponObj = weaponObj SetSticker( <slot index>, <sticker material> );"
+                 );
+      }
+      VVar1 = Scr_GetType(scrContext,1);
+      if (VVar1 != VAR_STRING) {
+        Scr_Error(COM_ERR_5769,scrContext,
+                  "Invalid argument specified to SetSticker function. Second argument must be a string. Usage: weaponObj = weaponObj SetSticker( <slot index>, <sticker material> );"
+                 );
+      }
+      iVar3 = Scr_GetInt(scrContext,0);
+      if ((iVar3 < 0) || (3 < (ulonglong)(longlong)iVar3)) {
+        Scr_Error(COM_ERR_5770,scrContext,
+                  "Invalid argument specified to SetSticker function. Sticker slot index must be in the range of [0, 3]. Usage: weaponObj = weaponObj SetSticker( <slot index>, <sticker material> );"
+                 );
+      }
+      pcVar5 = Scr_GetString(scrContext,1);
+      if ((pcVar5 == (char *)0x0) || (*pcVar5 == '\0')) {
+        Scr_Error(COM_ERR_5771,scrContext,
+                  "Invalid argument specified to SetSticker function. Sticker material cannot be empty string. Usage: weaponObj = weaponObj SetSticker( <slot index>, <sticker material> );"
+                 );
+      }
+      if (GConfigStrings::ms_gConfigStrings != (GConfigStrings *)0x0) {
+        uVar2 = (**(code **)((longlong)*GConfigStrings::ms_gConfigStrings + 0x50))
+                          (GConfigStrings::ms_gConfigStrings,pcVar5);
+        local_68.stickerIndices[iVar3] = uVar2;
+        entnum = GScr_Weapon_Create(scrContext,&local_68,pGVar4->isAlternate);
+        Scr_AddEntityNum(scrContext,entnum,ENTITY_CLASS_SAVED_COUNT);
+        return;
+      }
+                    /* WARNING: Subroutine does not return */
+      CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_configstrings.h",0x47,
+                         ASSERT_TYPE_ASSERT,"( ms_gConfigStrings )","%s");
+    }
+  }
+  else {
+    Scr_Error(COM_ERR_5191,scrContext,"Not a weapon object");
+  }
+                    /* WARNING: Subroutine does not return */
+  CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_weapon.cpp",0xbb4,
+                     ASSERT_TYPE_ASSERT,"( data != nullptr )","%s");
+}
+
+
+// 140A5BFC0  GScr_Weapon_ClearSticker  (game/g_scr_weapon.cpp:3048)
+// global __security_cookie 14888ec78 HighGlobal ulong64 (8)
+
+/* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
+/* WARNING: Enum "EntityClass": Some values do not have unique names */
+/* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
+/* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
+/* WARNING: Enum "ScriptAbort": Some values do not have unique names */
+/* WARNING: Enum "VariableType": Some values do not have unique names */
+/* WARNING: Enum "ThreadContext": Some values do not have unique names */
+/* WARNING: Enum "CriticalSection": Some values do not have unique names */
+
+void __cdecl GScr_Weapon_ClearSticker(scrContext_t *scrContext,scr_entref_t entref)
+
+{
+  VariableType VVar1;
+  int iVar2;
+  scr_weapon_t entnum;
+  GScrWeaponData *pGVar3;
+  undefined1 auStackY_98 [32];
+  Weapon local_68;
+  ulonglong local_28;
+  
+  local_28 = __security_cookie ^ (ulonglong)auStackY_98;
+  if (entref.entclass == ENTITY_CLASS_SAVED_COUNT) {
+    pGVar3 = GScr_Weapon_GetWeaponData(scrContext,entref.entnum);
+    if (pGVar3 != (GScrWeaponData *)0x0) {
+      local_68.weaponIdx = (pGVar3->weapon).weaponIdx;
+      local_68.stickerIndices[0] = (pGVar3->weapon).stickerIndices[0];
+      local_68.stickerIndices[1] = (pGVar3->weapon).stickerIndices[1];
+      local_68.stickerIndices[2] = (pGVar3->weapon).stickerIndices[2];
+      local_68.stickerIndices[3] = (pGVar3->weapon).stickerIndices[3];
+      local_68.weaponClientLoadout = (pGVar3->weapon).weaponClientLoadout;
+      local_68.weaponOthers = (pGVar3->weapon).weaponOthers;
+      local_68.weaponAttachments._0_2_ = *(undefined2 *)(pGVar3->weapon).weaponAttachments;
+      local_68.weaponAttachments._2_2_ = *(undefined2 *)((pGVar3->weapon).weaponAttachments + 2);
+      local_68.weaponAttachments._4_2_ = *(undefined2 *)((pGVar3->weapon).weaponAttachments + 4);
+      local_68.weaponAttachments._6_2_ = *(undefined2 *)((pGVar3->weapon).weaponAttachments + 6);
+      local_68.weaponAttachments._8_2_ = *(undefined2 *)((pGVar3->weapon).weaponAttachments + 8);
+      local_68.weaponAttachments._10_2_ = *(undefined2 *)((pGVar3->weapon).weaponAttachments + 10);
+      local_68._26_2_ = *(undefined2 *)((pGVar3->weapon).weaponAttachments + 0xc);
+      local_68.attachmentVariationIndices._1_2_ =
+           *(undefined2 *)((pGVar3->weapon).attachmentVariationIndices + 1);
+      local_68.attachmentVariationIndices._3_2_ =
+           *(undefined2 *)((pGVar3->weapon).attachmentVariationIndices + 3);
+      local_68.attachmentVariationIndices._5_8_ =
+           *(undefined8 *)((pGVar3->weapon).attachmentVariationIndices + 5);
+      local_68.attachmentVariationIndices._13_8_ =
+           *(undefined8 *)((pGVar3->weapon).attachmentVariationIndices + 0xd);
+      local_68.attachmentVariationIndices._21_8_ =
+           *(undefined8 *)((pGVar3->weapon).attachmentVariationIndices + 0x15);
+      local_68.weaponCamo = (pGVar3->weapon).weaponCamo;
+      local_68.weaponLootId = (pGVar3->weapon).weaponLootId;
+      local_68.scopeVariation = (pGVar3->weapon).scopeVariation;
+      local_68.visualAttachmentHighAddr = (pGVar3->weapon).visualAttachmentHighAddr;
+      if (local_68.weaponIdx == 0) {
+        Scr_Error(COM_ERR_5772,scrContext,"Cannot clear sticker on null weapon");
+      }
+      VVar1 = Scr_GetType(scrContext,0);
+      if (VVar1 != VAR_INTEGER) {
+        Scr_Error(COM_ERR_5773,scrContext,
                   "Invalid argument specified to ClearSticker function. First argument must be an integer. Usage: weaponObj = weaponObj ClearSticker( <slot index> );"
                  );
       }
-      iVar2 = Scr_GetInt(param_1,0);
+      iVar2 = Scr_GetInt(scrContext,0);
       if ((iVar2 < 0) || (3 < (ulonglong)(longlong)iVar2)) {
-        Scr_Error(COM_ERR_5774,param_1,
+        Scr_Error(COM_ERR_5774,scrContext,
                   "Invalid argument specified to ClearSticker function. Sticker slot index must be in the range of [0, 3]. Usage: weaponObj = weaponObj ClearSticker( <slot index> );"
                  );
       }
       local_68.stickerIndices[iVar2] = 0;
-      sVar3 = GScr_Weapon_Create(param_1,&local_68,pGVar4->isAlternate);
-      Scr_AddEntityNum(param_1,sVar3,ENTITY_CLASS_SAVED_COUNT);
+      entnum = GScr_Weapon_Create(scrContext,&local_68,pGVar3->isAlternate);
+      Scr_AddEntityNum(scrContext,entnum,ENTITY_CLASS_SAVED_COUNT);
       return;
     }
   }
   else {
-    Scr_Error(COM_ERR_5191,param_1,"Not a weapon object");
+    Scr_Error(COM_ERR_5191,scrContext,"Not a weapon object");
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_weapon.cpp",0xbec,
@@ -5588,58 +5603,58 @@ void __cdecl GScr_Weapon_ClearSticker(scrContext_t *param_1,scr_entref_t param_2
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl GScr_Weapon_ClearStickers(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl GScr_Weapon_ClearStickers(scrContext_t *scrContext,scr_entref_t entref)
 
 {
-  scr_weapon_t sVar1;
-  GScrWeaponData *pGVar2;
+  scr_weapon_t entnum;
+  GScrWeaponData *pGVar1;
   undefined1 auStackY_88 [32];
   Weapon local_58;
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_88;
-  if (param_2.entclass == ENTITY_CLASS_SAVED_COUNT) {
-    pGVar2 = GScr_Weapon_GetWeaponData(param_1,param_2.entnum);
-    if (pGVar2 != (GScrWeaponData *)0x0) {
-      local_58.weaponIdx = (pGVar2->weapon).weaponIdx;
-      local_58.stickerIndices = *&(pGVar2->weapon).stickerIndices;
-      local_58.weaponClientLoadout = (pGVar2->weapon).weaponClientLoadout;
-      local_58.weaponOthers = (pGVar2->weapon).weaponOthers;
-      local_58.weaponAttachments._0_2_ = *(undefined2 *)(pGVar2->weapon).weaponAttachments;
-      local_58.weaponAttachments._2_2_ = *(undefined2 *)((pGVar2->weapon).weaponAttachments + 2);
-      local_58.weaponAttachments._4_2_ = *(undefined2 *)((pGVar2->weapon).weaponAttachments + 4);
-      local_58.weaponAttachments._6_2_ = *(undefined2 *)((pGVar2->weapon).weaponAttachments + 6);
-      local_58.weaponAttachments._8_2_ = *(undefined2 *)((pGVar2->weapon).weaponAttachments + 8);
-      local_58.weaponAttachments._10_2_ = *(undefined2 *)((pGVar2->weapon).weaponAttachments + 10);
-      local_58._26_2_ = *(undefined2 *)((pGVar2->weapon).weaponAttachments + 0xc);
+  if (entref.entclass == ENTITY_CLASS_SAVED_COUNT) {
+    pGVar1 = GScr_Weapon_GetWeaponData(scrContext,entref.entnum);
+    if (pGVar1 != (GScrWeaponData *)0x0) {
+      local_58.weaponIdx = (pGVar1->weapon).weaponIdx;
+      local_58.stickerIndices = *&(pGVar1->weapon).stickerIndices;
+      local_58.weaponClientLoadout = (pGVar1->weapon).weaponClientLoadout;
+      local_58.weaponOthers = (pGVar1->weapon).weaponOthers;
+      local_58.weaponAttachments._0_2_ = *(undefined2 *)(pGVar1->weapon).weaponAttachments;
+      local_58.weaponAttachments._2_2_ = *(undefined2 *)((pGVar1->weapon).weaponAttachments + 2);
+      local_58.weaponAttachments._4_2_ = *(undefined2 *)((pGVar1->weapon).weaponAttachments + 4);
+      local_58.weaponAttachments._6_2_ = *(undefined2 *)((pGVar1->weapon).weaponAttachments + 6);
+      local_58.weaponAttachments._8_2_ = *(undefined2 *)((pGVar1->weapon).weaponAttachments + 8);
+      local_58.weaponAttachments._10_2_ = *(undefined2 *)((pGVar1->weapon).weaponAttachments + 10);
+      local_58._26_2_ = *(undefined2 *)((pGVar1->weapon).weaponAttachments + 0xc);
       local_58.attachmentVariationIndices._1_2_ =
-           *(undefined2 *)((pGVar2->weapon).attachmentVariationIndices + 1);
+           *(undefined2 *)((pGVar1->weapon).attachmentVariationIndices + 1);
       local_58.attachmentVariationIndices._3_2_ =
-           *(undefined2 *)((pGVar2->weapon).attachmentVariationIndices + 3);
+           *(undefined2 *)((pGVar1->weapon).attachmentVariationIndices + 3);
       local_58.attachmentVariationIndices._5_8_ =
-           *(undefined8 *)((pGVar2->weapon).attachmentVariationIndices + 5);
+           *(undefined8 *)((pGVar1->weapon).attachmentVariationIndices + 5);
       local_58.attachmentVariationIndices._13_8_ =
-           *(undefined8 *)((pGVar2->weapon).attachmentVariationIndices + 0xd);
+           *(undefined8 *)((pGVar1->weapon).attachmentVariationIndices + 0xd);
       local_58.attachmentVariationIndices._21_8_ =
-           *(undefined8 *)((pGVar2->weapon).attachmentVariationIndices + 0x15);
-      local_58.weaponCamo = (pGVar2->weapon).weaponCamo;
-      local_58.weaponLootId = (pGVar2->weapon).weaponLootId;
-      local_58.scopeVariation = (pGVar2->weapon).scopeVariation;
-      local_58.visualAttachmentHighAddr = (pGVar2->weapon).visualAttachmentHighAddr;
+           *(undefined8 *)((pGVar1->weapon).attachmentVariationIndices + 0x15);
+      local_58.weaponCamo = (pGVar1->weapon).weaponCamo;
+      local_58.weaponLootId = (pGVar1->weapon).weaponLootId;
+      local_58.scopeVariation = (pGVar1->weapon).scopeVariation;
+      local_58.visualAttachmentHighAddr = (pGVar1->weapon).visualAttachmentHighAddr;
       if (local_58.weaponIdx == 0) {
-        Scr_Error(COM_ERR_5775,param_1,"Cannot clear stickers on null weapon");
+        Scr_Error(COM_ERR_5775,scrContext,"Cannot clear stickers on null weapon");
       }
       local_58.stickerIndices[0] = 0;
       local_58.stickerIndices[1] = 0;
       local_58.stickerIndices[2] = 0;
       local_58.stickerIndices[3] = 0;
-      sVar1 = GScr_Weapon_Create(param_1,&local_58,pGVar2->isAlternate);
-      Scr_AddEntityNum(param_1,sVar1,ENTITY_CLASS_SAVED_COUNT);
+      entnum = GScr_Weapon_Create(scrContext,&local_58,pGVar1->isAlternate);
+      Scr_AddEntityNum(scrContext,entnum,ENTITY_CLASS_SAVED_COUNT);
       return;
     }
   }
   else {
-    Scr_Error(COM_ERR_5191,param_1,"Not a weapon object");
+    Scr_Error(COM_ERR_5191,scrContext,"Not a weapon object");
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_weapon.cpp",0xc15,
@@ -5659,92 +5674,92 @@ void __cdecl GScr_Weapon_ClearStickers(scrContext_t *param_1,scr_entref_t param_
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl GScr_Weapon_WithReticle(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl GScr_Weapon_WithReticle(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   VariableType VVar1;
   uchar uVar2;
   int iVar3;
-  scr_weapon_t sVar4;
-  GScrWeaponData *pGVar5;
-  char *pcVar6;
+  scr_weapon_t entnum;
+  GScrWeaponData *pGVar4;
+  char *pcVar5;
   undefined1 auStackY_88 [32];
   uint local_58;
   Weapon local_50;
   ulonglong local_10;
   
   local_10 = __security_cookie ^ (ulonglong)auStackY_88;
-  if (param_2.entclass != ENTITY_CLASS_SAVED_COUNT) {
-    Scr_Error(COM_ERR_5191,param_1,"Not a weapon object");
+  if (entref.entclass != ENTITY_CLASS_SAVED_COUNT) {
+    Scr_Error(COM_ERR_5191,scrContext,"Not a weapon object");
 LAB_140a5c32f:
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_weapon.cpp",0xc34,
                        ASSERT_TYPE_ASSERT,"( data != nullptr )","%s");
   }
-  pGVar5 = GScr_Weapon_GetWeaponData(param_1,param_2.entnum);
-  if (pGVar5 == (GScrWeaponData *)0x0) goto LAB_140a5c32f;
-  local_50.weaponIdx = (pGVar5->weapon).weaponIdx;
-  local_50.stickerIndices[0] = (pGVar5->weapon).stickerIndices[0];
-  local_50.stickerIndices[1] = (pGVar5->weapon).stickerIndices[1];
-  local_50.stickerIndices[2] = (pGVar5->weapon).stickerIndices[2];
-  local_50._8_8_ = *(undefined8 *)((pGVar5->weapon).stickerIndices + 3);
-  local_50.weaponAttachments._2_8_ = *(undefined8 *)((pGVar5->weapon).weaponAttachments + 2);
-  local_50._24_8_ = *(undefined8 *)((pGVar5->weapon).weaponAttachments + 10);
+  pGVar4 = GScr_Weapon_GetWeaponData(scrContext,entref.entnum);
+  if (pGVar4 == (GScrWeaponData *)0x0) goto LAB_140a5c32f;
+  local_50.weaponIdx = (pGVar4->weapon).weaponIdx;
+  local_50.stickerIndices[0] = (pGVar4->weapon).stickerIndices[0];
+  local_50.stickerIndices[1] = (pGVar4->weapon).stickerIndices[1];
+  local_50.stickerIndices[2] = (pGVar4->weapon).stickerIndices[2];
+  local_50._8_8_ = *(undefined8 *)((pGVar4->weapon).stickerIndices + 3);
+  local_50.weaponAttachments._2_8_ = *(undefined8 *)((pGVar4->weapon).weaponAttachments + 2);
+  local_50._24_8_ = *(undefined8 *)((pGVar4->weapon).weaponAttachments + 10);
   local_50.attachmentVariationIndices._5_8_ =
-       *(undefined8 *)((pGVar5->weapon).attachmentVariationIndices + 5);
+       *(undefined8 *)((pGVar4->weapon).attachmentVariationIndices + 5);
   local_50.attachmentVariationIndices._13_8_ =
-       *(undefined8 *)((pGVar5->weapon).attachmentVariationIndices + 0xd);
+       *(undefined8 *)((pGVar4->weapon).attachmentVariationIndices + 0xd);
   local_50.attachmentVariationIndices._21_8_ =
-       *(undefined8 *)((pGVar5->weapon).attachmentVariationIndices + 0x15);
-  local_50.weaponCamo = (pGVar5->weapon).weaponCamo;
-  local_50.weaponLootId = (pGVar5->weapon).weaponLootId;
-  local_50.scopeVariation = (pGVar5->weapon).scopeVariation;
-  local_50.visualAttachmentHighAddr = (pGVar5->weapon).visualAttachmentHighAddr;
-  VVar1 = Scr_GetType(param_1,0);
+       *(undefined8 *)((pGVar4->weapon).attachmentVariationIndices + 0x15);
+  local_50.weaponCamo = (pGVar4->weapon).weaponCamo;
+  local_50.weaponLootId = (pGVar4->weapon).weaponLootId;
+  local_50.scopeVariation = (pGVar4->weapon).scopeVariation;
+  local_50.visualAttachmentHighAddr = (pGVar4->weapon).visualAttachmentHighAddr;
+  VVar1 = Scr_GetType(scrContext,0);
   if (VVar1 == VAR_UNDEFINED) {
     local_50.scopeVariation = '\0';
     goto LAB_140a5c4dc;
   }
   if (local_50.weaponIdx == 0) {
-    Scr_Error(COM_ERR_5212,param_1,"Cannot set the reticle on null weapon");
+    Scr_Error(COM_ERR_5212,scrContext,"Cannot set the reticle on null weapon");
     goto LAB_140a5c4dc;
   }
-  VVar1 = Scr_GetType(param_1,0);
+  VVar1 = Scr_GetType(scrContext,0);
   if (VVar1 == VAR_INTEGER) {
-    local_58 = Scr_GetInt(param_1,0);
+    local_58 = Scr_GetInt(scrContext,0);
 LAB_140a5c457:
     if (0xfe < local_58) {
-      BG_GetWeaponBaseName(&local_50,pGVar5->isAlternate);
-      pcVar6 = va(
+      BG_GetWeaponBaseName(&local_50,pGVar4->isAlternate);
+      pcVar5 = va(
                  "Specified reticle \'scope%d\' is out of bounds for weapon %s. Maximum allowed reticle is %d"
                  );
-      Scr_Error(COM_ERR_5215,param_1,pcVar6);
+      Scr_Error(COM_ERR_5215,scrContext,pcVar5);
     }
   }
   else {
-    VVar1 = Scr_GetType(param_1,0);
+    VVar1 = Scr_GetType(scrContext,0);
     if (VVar1 == VAR_STRING) {
-      pcVar6 = Scr_GetString(param_1,0);
-      iVar3 = sscanf(pcVar6,"scope%d");
+      pcVar5 = Scr_GetString(scrContext,0);
+      iVar3 = sscanf(pcVar5,"scope%d");
       if (iVar3 != 1) {
-        BG_GetWeaponBaseName(&local_50,pGVar5->isAlternate);
-        pcVar6 = va("Invalid reticle name \'%s\' specified for weapon %s");
-        Scr_Error(COM_ERR_5213,param_1,pcVar6);
+        BG_GetWeaponBaseName(&local_50,pGVar4->isAlternate);
+        pcVar5 = va("Invalid reticle name \'%s\' specified for weapon %s");
+        Scr_Error(COM_ERR_5213,scrContext,pcVar5);
       }
       goto LAB_140a5c457;
     }
-    BG_GetWeaponBaseName(&local_50,pGVar5->isAlternate);
-    pcVar6 = va(
+    BG_GetWeaponBaseName(&local_50,pGVar4->isAlternate);
+    pcVar5 = va(
                "Invalid reticle specified for weapon %s. Reticle must be specified using an integer or string of the format \'scope01\'"
                );
-    Scr_Error(COM_ERR_5214,param_1,pcVar6);
+    Scr_Error(COM_ERR_5214,scrContext,pcVar5);
     local_58 = 0;
   }
   uVar2 = truncate_cast<unsigned_char,int>(local_58);
   local_50.scopeVariation = uVar2;
 LAB_140a5c4dc:
-  sVar4 = GScr_Weapon_Create(param_1,&local_50,pGVar5->isAlternate);
-  Scr_AddEntityNum(param_1,sVar4,ENTITY_CLASS_SAVED_COUNT);
+  entnum = GScr_Weapon_Create(scrContext,&local_50,pGVar4->isAlternate);
+  Scr_AddEntityNum(scrContext,entnum,ENTITY_CLASS_SAVED_COUNT);
   return;
 }
 
@@ -5761,47 +5776,47 @@ LAB_140a5c4dc:
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl GScr_Weapon_WithoutReticle(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl GScr_Weapon_WithoutReticle(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   undefined4 uVar1;
-  scr_weapon_t sVar2;
-  GScrWeaponData *pGVar3;
+  scr_weapon_t entnum;
+  GScrWeaponData *pGVar2;
   undefined1 auStackY_88 [32];
   Weapon local_58;
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_88;
-  if (param_2.entclass == ENTITY_CLASS_SAVED_COUNT) {
-    pGVar3 = GScr_Weapon_GetWeaponData(param_1,param_2.entnum);
-    if (pGVar3 != (GScrWeaponData *)0x0) {
-      local_58.weaponIdx = (pGVar3->weapon).weaponIdx;
-      local_58.stickerIndices[0] = (pGVar3->weapon).stickerIndices[0];
-      local_58.stickerIndices[1] = (pGVar3->weapon).stickerIndices[1];
-      local_58.stickerIndices[2] = (pGVar3->weapon).stickerIndices[2];
-      local_58._8_8_ = *(undefined8 *)((pGVar3->weapon).stickerIndices + 3);
-      local_58.weaponAttachments._2_8_ = *(undefined8 *)((pGVar3->weapon).weaponAttachments + 2);
-      local_58._24_8_ = *(undefined8 *)((pGVar3->weapon).weaponAttachments + 10);
+  if (entref.entclass == ENTITY_CLASS_SAVED_COUNT) {
+    pGVar2 = GScr_Weapon_GetWeaponData(scrContext,entref.entnum);
+    if (pGVar2 != (GScrWeaponData *)0x0) {
+      local_58.weaponIdx = (pGVar2->weapon).weaponIdx;
+      local_58.stickerIndices[0] = (pGVar2->weapon).stickerIndices[0];
+      local_58.stickerIndices[1] = (pGVar2->weapon).stickerIndices[1];
+      local_58.stickerIndices[2] = (pGVar2->weapon).stickerIndices[2];
+      local_58._8_8_ = *(undefined8 *)((pGVar2->weapon).stickerIndices + 3);
+      local_58.weaponAttachments._2_8_ = *(undefined8 *)((pGVar2->weapon).weaponAttachments + 2);
+      local_58._24_8_ = *(undefined8 *)((pGVar2->weapon).weaponAttachments + 10);
       local_58.attachmentVariationIndices._5_8_ =
-           *(undefined8 *)((pGVar3->weapon).attachmentVariationIndices + 5);
+           *(undefined8 *)((pGVar2->weapon).attachmentVariationIndices + 5);
       local_58.attachmentVariationIndices._13_8_ =
-           *(undefined8 *)((pGVar3->weapon).attachmentVariationIndices + 0xd);
+           *(undefined8 *)((pGVar2->weapon).attachmentVariationIndices + 0xd);
       local_58.attachmentVariationIndices._21_8_ =
-           *(undefined8 *)((pGVar3->weapon).attachmentVariationIndices + 0x15);
-      uVar1._0_1_ = (pGVar3->weapon).weaponCamo;
-      uVar1._1_1_ = (pGVar3->weapon).weaponLootId;
-      uVar1._2_1_ = (pGVar3->weapon).scopeVariation;
-      uVar1._3_1_ = (pGVar3->weapon).visualAttachmentHighAddr;
+           *(undefined8 *)((pGVar2->weapon).attachmentVariationIndices + 0x15);
+      uVar1._0_1_ = (pGVar2->weapon).weaponCamo;
+      uVar1._1_1_ = (pGVar2->weapon).weaponLootId;
+      uVar1._2_1_ = (pGVar2->weapon).scopeVariation;
+      uVar1._3_1_ = (pGVar2->weapon).visualAttachmentHighAddr;
       local_58._56_2_ = SUB42(uVar1,0);
       local_58.scopeVariation = '\0';
       local_58.visualAttachmentHighAddr = uVar1._3_1_;
-      sVar2 = GScr_Weapon_Create(param_1,&local_58,pGVar3->isAlternate);
-      Scr_AddEntityNum(param_1,sVar2,ENTITY_CLASS_SAVED_COUNT);
+      entnum = GScr_Weapon_Create(scrContext,&local_58,pGVar2->isAlternate);
+      Scr_AddEntityNum(scrContext,entnum,ENTITY_CLASS_SAVED_COUNT);
       return;
     }
   }
   else {
-    Scr_Error(COM_ERR_5191,param_1,"Not a weapon object");
+    Scr_Error(COM_ERR_5191,scrContext,"Not a weapon object");
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_weapon.cpp",0xc71,
@@ -5833,69 +5848,69 @@ void __cdecl GScr_Weapon_WithoutReticle(scrContext_t *param_1,scr_entref_t param
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl GScr_Weapon_HasAttachment(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl GScr_Weapon_HasAttachment(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   VariableType VVar1;
-  scr_string_t sVar2;
-  uint uVar3;
-  int iVar4;
-  GScrWeaponData *pGVar5;
-  char *pcVar6;
-  char *pcVar7;
-  WeaponAttachment **ppWVar8;
-  int iVar9;
-  uint uVar10;
-  bool bVar11;
+  scr_string_t stringValue;
+  uint uVar2;
+  int iVar3;
+  GScrWeaponData *r_weapon;
+  char *substr;
+  char *pcVar4;
+  WeaponAttachment **ppWVar5;
+  int value;
+  uint uVar6;
+  bool bVar7;
   undefined1 auStackY_168 [32];
   WeaponAttachment *local_138 [30];
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_168;
-  if (param_2.entclass != ENTITY_CLASS_SAVED_COUNT) {
-    Scr_Error(COM_ERR_5191,param_1,"Not a weapon object");
+  if (entref.entclass != ENTITY_CLASS_SAVED_COUNT) {
+    Scr_Error(COM_ERR_5191,scrContext,"Not a weapon object");
 LAB_140a5c735:
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_weapon.cpp",0xc8b,
                        ASSERT_TYPE_ASSERT,"( data != nullptr )","%s");
   }
-  pGVar5 = GScr_Weapon_GetWeaponData(param_1,param_2.entnum);
-  if (pGVar5 == (GScrWeaponData *)0x0) goto LAB_140a5c735;
-  sVar2 = Scr_GetConstString(param_1,0);
-  uVar3 = Scr_GetNumParam(param_1);
-  iVar9 = 1;
-  if ((uVar3 < 2) || (VVar1 = Scr_GetType(param_1,1), VVar1 == VAR_UNDEFINED)) {
-    bVar11 = true;
+  r_weapon = GScr_Weapon_GetWeaponData(scrContext,entref.entnum);
+  if (r_weapon == (GScrWeaponData *)0x0) goto LAB_140a5c735;
+  stringValue = Scr_GetConstString(scrContext,0);
+  uVar2 = Scr_GetNumParam(scrContext);
+  value = 1;
+  if ((uVar2 < 2) || (VVar1 = Scr_GetType(scrContext,1), VVar1 == VAR_UNDEFINED)) {
+    bVar7 = true;
   }
   else {
-    iVar4 = Scr_GetInt(param_1,1);
-    bVar11 = iVar4 == 0;
-    if (!bVar11) {
-      pcVar6 = SL_ConvertToString(sVar2);
+    iVar3 = Scr_GetInt(scrContext,1);
+    bVar7 = iVar3 == 0;
+    if (!bVar7) {
+      substr = SL_ConvertToString(stringValue);
       goto LAB_140a5c7d2;
     }
   }
-  pcVar6 = (char *)0x0;
+  substr = (char *)0x0;
 LAB_140a5c7d2:
-  uVar3 = BG_GetAllWeaponAttachments(&pGVar5->weapon,local_138);
-  uVar10 = 0;
-  if (uVar3 != 0) {
-    ppWVar8 = local_138;
+  uVar2 = BG_GetAllWeaponAttachments(&r_weapon->weapon,local_138);
+  uVar6 = 0;
+  if (uVar2 != 0) {
+    ppWVar5 = local_138;
     do {
-      if (bVar11) {
-        if (sVar2 == (*ppWVar8)->internalName) goto LAB_140a5c81a;
+      if (bVar7) {
+        if (stringValue == (*ppWVar5)->internalName) goto LAB_140a5c81a;
       }
       else {
-        pcVar7 = I_stristr((*ppWVar8)->szInternalName,pcVar6);
-        if (pcVar7 != (char *)0x0) goto LAB_140a5c81a;
+        pcVar4 = I_stristr((*ppWVar5)->szInternalName,substr);
+        if (pcVar4 != (char *)0x0) goto LAB_140a5c81a;
       }
-      uVar10 = uVar10 + 1;
-      ppWVar8 = ppWVar8 + 1;
-    } while (uVar10 < uVar3);
+      uVar6 = uVar6 + 1;
+      ppWVar5 = ppWVar5 + 1;
+    } while (uVar6 < uVar2);
   }
-  iVar9 = 0;
+  value = 0;
 LAB_140a5c81a:
-  Scr_AddBool(param_1,iVar9);
+  Scr_AddBool(scrContext,value);
   return;
 }
 
@@ -5912,19 +5927,19 @@ LAB_140a5c81a:
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl GScr_Weapon_GetBaseWeapon(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl GScr_Weapon_GetBaseWeapon(scrContext_t *scrContext,scr_entref_t entref)
 
 {
-  scr_weapon_t sVar1;
-  GScrWeaponData *pGVar2;
+  scr_weapon_t entnum;
+  GScrWeaponData *pGVar1;
   undefined1 auStackY_88 [32];
   Weapon local_58;
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_88;
-  if (param_2.entclass == ENTITY_CLASS_SAVED_COUNT) {
-    pGVar2 = GScr_Weapon_GetWeaponData(param_1,param_2.entnum);
-    if (pGVar2 != (GScrWeaponData *)0x0) {
+  if (entref.entclass == ENTITY_CLASS_SAVED_COUNT) {
+    pGVar1 = GScr_Weapon_GetWeaponData(scrContext,entref.entnum);
+    if (pGVar1 != (GScrWeaponData *)0x0) {
       local_58.stickerIndices[3] = 0;
       local_58.weaponClientLoadout = 0;
       local_58.weaponOthers = 0;
@@ -5977,14 +5992,14 @@ void __cdecl GScr_Weapon_GetBaseWeapon(scrContext_t *param_1,scr_entref_t param_
       local_58.stickerIndices[0] = 0;
       local_58.stickerIndices[1] = 0;
       local_58.stickerIndices[2] = 0;
-      local_58.weaponIdx = (pGVar2->weapon).weaponIdx;
-      sVar1 = GScr_Weapon_Create(param_1,&local_58,false);
-      Scr_AddEntityNum(param_1,sVar1,ENTITY_CLASS_SAVED_COUNT);
+      local_58.weaponIdx = (pGVar1->weapon).weaponIdx;
+      entnum = GScr_Weapon_Create(scrContext,&local_58,false);
+      Scr_AddEntityNum(scrContext,entnum,ENTITY_CLASS_SAVED_COUNT);
       return;
     }
   }
   else {
-    Scr_Error(COM_ERR_5191,param_1,"Not a weapon object");
+    Scr_Error(COM_ERR_5191,scrContext,"Not a weapon object");
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_weapon.cpp",0xcba,
@@ -6002,30 +6017,30 @@ void __cdecl GScr_Weapon_GetBaseWeapon(scrContext_t *param_1,scr_entref_t param_
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 
-void __cdecl GScr_Weapon_GetAltWeapon(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl GScr_Weapon_GetAltWeapon(scrContext_t *scrContext,scr_entref_t entref)
 
 {
-  scr_weapon_t sVar1;
-  GScrWeaponData *pGVar2;
-  Weapon *pWVar3;
-  bool bVar4;
+  scr_weapon_t entnum;
+  GScrWeaponData *r_weapon;
+  Weapon *r_weapon_00;
+  bool isAlternate;
   
-  if (param_2.entclass == ENTITY_CLASS_SAVED_COUNT) {
-    pGVar2 = GScr_Weapon_GetWeaponData(param_1,param_2.entnum);
+  if (entref.entclass == ENTITY_CLASS_SAVED_COUNT) {
+    r_weapon = GScr_Weapon_GetWeaponData(scrContext,entref.entnum);
   }
   else {
-    Scr_Error(COM_ERR_5191,param_1,"Not a weapon object");
-    pGVar2 = (GScrWeaponData *)0x0;
+    Scr_Error(COM_ERR_5191,scrContext,"Not a weapon object");
+    r_weapon = (GScrWeaponData *)0x0;
   }
-  bVar4 = pGVar2->isAlternate == false;
-  if (bVar4) {
-    pWVar3 = BG_GetAltWeapon(&pGVar2->weapon);
+  isAlternate = r_weapon->isAlternate == false;
+  if (isAlternate) {
+    r_weapon_00 = BG_GetAltWeapon(&r_weapon->weapon);
   }
   else {
-    pWVar3 = &NULL_WEAPON;
+    r_weapon_00 = &NULL_WEAPON;
   }
-  sVar1 = GScr_Weapon_Create(param_1,pWVar3,bVar4);
-  Scr_AddEntityNum(param_1,sVar1,ENTITY_CLASS_SAVED_COUNT);
+  entnum = GScr_Weapon_Create(scrContext,r_weapon_00,isAlternate);
+  Scr_AddEntityNum(scrContext,entnum,ENTITY_CLASS_SAVED_COUNT);
   return;
 }
 
@@ -6040,21 +6055,21 @@ void __cdecl GScr_Weapon_GetAltWeapon(scrContext_t *param_1,scr_entref_t param_2
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl GScr_Weapon_GetNoAltWeapon(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl GScr_Weapon_GetNoAltWeapon(scrContext_t *scrContext,scr_entref_t entref)
 
 {
-  scr_weapon_t sVar1;
-  GScrWeaponData *pGVar2;
+  scr_weapon_t entnum;
+  GScrWeaponData *r_weapon;
   
-  if (param_2.entclass == ENTITY_CLASS_SAVED_COUNT) {
-    pGVar2 = GScr_Weapon_GetWeaponData(param_1,param_2.entnum);
+  if (entref.entclass == ENTITY_CLASS_SAVED_COUNT) {
+    r_weapon = GScr_Weapon_GetWeaponData(scrContext,entref.entnum);
   }
   else {
-    Scr_Error(COM_ERR_5191,param_1,"Not a weapon object");
-    pGVar2 = (GScrWeaponData *)0x0;
+    Scr_Error(COM_ERR_5191,scrContext,"Not a weapon object");
+    r_weapon = (GScrWeaponData *)0x0;
   }
-  sVar1 = GScr_Weapon_Create(param_1,&pGVar2->weapon,false);
-  Scr_AddEntityNum(param_1,sVar1,ENTITY_CLASS_SAVED_COUNT);
+  entnum = GScr_Weapon_Create(scrContext,&r_weapon->weapon,false);
+  Scr_AddEntityNum(scrContext,entnum,ENTITY_CLASS_SAVED_COUNT);
   return;
 }
 
@@ -6069,27 +6084,27 @@ void __cdecl GScr_Weapon_GetNoAltWeapon(scrContext_t *param_1,scr_entref_t param
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl GScr_Weapon_GetMid1Damage(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl GScr_Weapon_GetMid1Damage(scrContext_t *scrContext,scr_entref_t entref)
 
 {
-  GScrWeaponData *pGVar1;
+  GScrWeaponData *r_weapon;
   int local_res10 [2];
   int local_res18 [2];
   int local_res20 [2];
   
-  if (param_2.entclass == ENTITY_CLASS_SAVED_COUNT) {
-    pGVar1 = GScr_Weapon_GetWeaponData(param_1,param_2.entnum);
+  if (entref.entclass == ENTITY_CLASS_SAVED_COUNT) {
+    r_weapon = GScr_Weapon_GetWeaponData(scrContext,entref.entnum);
   }
   else {
-    Scr_Error(COM_ERR_5191,param_1,"Not a weapon object");
-    pGVar1 = (GScrWeaponData *)0x0;
+    Scr_Error(COM_ERR_5191,scrContext,"Not a weapon object");
+    r_weapon = (GScrWeaponData *)0x0;
   }
   local_res10[0] = 0;
   local_res20[0] = 0;
   local_res18[0] = 0;
-  BG_GetMidDamage(WEAP_DMG_CALC_TYPE_DEFAULT,&pGVar1->weapon,pGVar1->isAlternate,local_res10,
+  BG_GetMidDamage(WEAP_DMG_CALC_TYPE_DEFAULT,&r_weapon->weapon,r_weapon->isAlternate,local_res10,
                   local_res20,local_res18);
-  Scr_AddInt(param_1,local_res10[0]);
+  Scr_AddInt(scrContext,local_res10[0]);
   return;
 }
 
@@ -6104,27 +6119,27 @@ void __cdecl GScr_Weapon_GetMid1Damage(scrContext_t *param_1,scr_entref_t param_
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl GScr_Weapon_GetMid2Damage(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl GScr_Weapon_GetMid2Damage(scrContext_t *scrContext,scr_entref_t entref)
 
 {
-  GScrWeaponData *pGVar1;
+  GScrWeaponData *r_weapon;
   int local_res10 [2];
   int local_res18 [2];
   int local_res20 [2];
   
-  if (param_2.entclass == ENTITY_CLASS_SAVED_COUNT) {
-    pGVar1 = GScr_Weapon_GetWeaponData(param_1,param_2.entnum);
+  if (entref.entclass == ENTITY_CLASS_SAVED_COUNT) {
+    r_weapon = GScr_Weapon_GetWeaponData(scrContext,entref.entnum);
   }
   else {
-    Scr_Error(COM_ERR_5191,param_1,"Not a weapon object");
-    pGVar1 = (GScrWeaponData *)0x0;
+    Scr_Error(COM_ERR_5191,scrContext,"Not a weapon object");
+    r_weapon = (GScrWeaponData *)0x0;
   }
   local_res20[0] = 0;
   local_res10[0] = 0;
   local_res18[0] = 0;
-  BG_GetMidDamage(WEAP_DMG_CALC_TYPE_DEFAULT,&pGVar1->weapon,pGVar1->isAlternate,local_res20,
+  BG_GetMidDamage(WEAP_DMG_CALC_TYPE_DEFAULT,&r_weapon->weapon,r_weapon->isAlternate,local_res20,
                   local_res10,local_res18);
-  Scr_AddInt(param_1,local_res10[0]);
+  Scr_AddInt(scrContext,local_res10[0]);
   return;
 }
 
@@ -6139,27 +6154,27 @@ void __cdecl GScr_Weapon_GetMid2Damage(scrContext_t *param_1,scr_entref_t param_
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl GScr_Weapon_GetMid3Damage(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl GScr_Weapon_GetMid3Damage(scrContext_t *scrContext,scr_entref_t entref)
 
 {
-  GScrWeaponData *pGVar1;
+  GScrWeaponData *r_weapon;
   int local_res10 [2];
   int local_res18 [2];
   int local_res20 [2];
   
-  if (param_2.entclass == ENTITY_CLASS_SAVED_COUNT) {
-    pGVar1 = GScr_Weapon_GetWeaponData(param_1,param_2.entnum);
+  if (entref.entclass == ENTITY_CLASS_SAVED_COUNT) {
+    r_weapon = GScr_Weapon_GetWeaponData(scrContext,entref.entnum);
   }
   else {
-    Scr_Error(COM_ERR_5191,param_1,"Not a weapon object");
-    pGVar1 = (GScrWeaponData *)0x0;
+    Scr_Error(COM_ERR_5191,scrContext,"Not a weapon object");
+    r_weapon = (GScrWeaponData *)0x0;
   }
   local_res20[0] = 0;
   local_res18[0] = 0;
   local_res10[0] = 0;
-  BG_GetMidDamage(WEAP_DMG_CALC_TYPE_DEFAULT,&pGVar1->weapon,pGVar1->isAlternate,local_res20,
+  BG_GetMidDamage(WEAP_DMG_CALC_TYPE_DEFAULT,&r_weapon->weapon,r_weapon->isAlternate,local_res20,
                   local_res18,local_res10);
-  Scr_AddInt(param_1,local_res10[0]);
+  Scr_AddInt(scrContext,local_res10[0]);
   return;
 }
 
@@ -6174,21 +6189,21 @@ void __cdecl GScr_Weapon_GetMid3Damage(scrContext_t *param_1,scr_entref_t param_
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl GScr_Weapon_GetWeaponClassInt(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl GScr_Weapon_GetWeaponClassInt(scrContext_t *scrContext,scr_entref_t entref)
 
 {
-  weapClass_t wVar1;
-  GScrWeaponData *pGVar2;
+  weapClass_t value;
+  GScrWeaponData *r_weapon;
   
-  if (param_2.entclass == ENTITY_CLASS_SAVED_COUNT) {
-    pGVar2 = GScr_Weapon_GetWeaponData(param_1,param_2.entnum);
+  if (entref.entclass == ENTITY_CLASS_SAVED_COUNT) {
+    r_weapon = GScr_Weapon_GetWeaponData(scrContext,entref.entnum);
   }
   else {
-    Scr_Error(COM_ERR_5191,param_1,"Not a weapon object");
-    pGVar2 = (GScrWeaponData *)0x0;
+    Scr_Error(COM_ERR_5191,scrContext,"Not a weapon object");
+    r_weapon = (GScrWeaponData *)0x0;
   }
-  wVar1 = BG_GetWeaponClass(&pGVar2->weapon,pGVar2->isAlternate);
-  Scr_AddInt(param_1,wVar1);
+  value = BG_GetWeaponClass(&r_weapon->weapon,r_weapon->isAlternate);
+  Scr_AddInt(scrContext,value);
   return;
 }
 

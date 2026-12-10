@@ -3,14 +3,14 @@
 // 143A9AE1C  DllGetActivationFactory  (<external>/agent/_work/3/s/src/vctools/winrt/vccorlib/dllexports.cpp:18)
 // global module_ 15643a030 HighGlobal ModuleBase * (8)
 
-long __cdecl DllGetActivationFactory(HSTRING__ *param_1,IActivationFactory **param_2)
+long __cdecl DllGetActivationFactory(HSTRING__ *activatibleClassId,IActivationFactory **ppFactory)
 
 {
   long lVar1;
   
   lVar1 = Platform::Details::GetActivationFactory
-                    (Microsoft::WRL::Details::ModuleBase::module_,param_1,
-                     (IActivationFactory **)param_2);
+                    (Microsoft::WRL::Details::ModuleBase::module_,activatibleClassId,
+                     (IActivationFactory **)ppFactory);
   return lVar1;
 }
 

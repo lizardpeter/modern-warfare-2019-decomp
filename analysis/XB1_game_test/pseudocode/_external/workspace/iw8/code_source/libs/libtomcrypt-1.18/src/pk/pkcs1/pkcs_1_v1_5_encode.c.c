@@ -3,8 +3,8 @@
 // 1437B0E00  pkcs_1_v1_5_encode  (<external>/workspace/iw8/code_source/libs/libtomcrypt-1.18/src/pk/pkcs1/pkcs_1_v1_5_encode.c:39)
 
 int __cdecl
-pkcs_1_v1_5_encode(uchar *param_1,ulong param_2,int param_3,ulong param_4,prng_state *param_5,
-                  int param_6,uchar *param_7,ulong *param_8)
+pkcs_1_v1_5_encode(uchar *msg,ulong msglen,int block_type,ulong modulus_bitlen,prng_state *prng,
+                  int prng_idx,uchar *out,ulong *outlen)
 
 {
   uint uVar1;
@@ -17,31 +17,30 @@ pkcs_1_v1_5_encode(uchar *param_1,ulong param_2,int param_3,ulong param_4,prng_s
   ulonglong uVar7;
   uint uVar8;
   
-  if (param_3 != 1) {
-    if (param_3 != 2) {
+  if (block_type != 1) {
+    if (block_type != 2) {
       return 0x18;
     }
-    iVar2 = prng_is_valid(param_6);
+    iVar2 = prng_is_valid(prng_idx);
     if (iVar2 != 0) {
       return iVar2;
     }
   }
   iVar2 = 0;
-  uVar8 = (uint)((param_4 & 7) != 0) + (param_4 >> 3);
-  if (uVar8 < param_2 + 0xb) {
+  uVar8 = (uint)((modulus_bitlen & 7) != 0) + (modulus_bitlen >> 3);
+  if (uVar8 < msglen + 0xb) {
     iVar2 = 0x16;
   }
-  else if (*param_8 < uVar8) {
-    *param_8 = uVar8;
+  else if (*outlen < uVar8) {
+    *outlen = uVar8;
     iVar2 = 6;
   }
   else {
-    uVar3 = uVar8 - param_2;
-    _Dst = param_7 + 2;
+    uVar3 = uVar8 - msglen;
+    _Dst = out + 2;
     uVar1 = uVar3 - 3;
-    if (param_3 == 2) {
-      uVar4 = (**(code **)(&DAT_156677858 + (longlong)param_6 * 0x50))
-                        (_Dst,(ulonglong)uVar1,param_5);
+    if (block_type == 2) {
+      uVar4 = (**(code **)(&DAT_156677858 + (longlong)prng_idx * 0x50))(_Dst,(ulonglong)uVar1,prng);
       if (uVar4 != uVar1) {
         return 9;
       }
@@ -51,8 +50,8 @@ pkcs_1_v1_5_encode(uchar *param_1,ulong param_2,int param_3,ulong param_4,prng_s
         do {
           if (*puVar6 == '\0') {
             do {
-              iVar5 = (**(code **)(&DAT_156677858 + (longlong)param_6 * 0x50))
-                                (_Dst + uVar7,1,param_5);
+              iVar5 = (**(code **)(&DAT_156677858 + (longlong)prng_idx * 0x50))(_Dst + uVar7,1,prng)
+              ;
               if (iVar5 != 1) {
                 return 9;
               }
@@ -67,11 +66,11 @@ pkcs_1_v1_5_encode(uchar *param_1,ulong param_2,int param_3,ulong param_4,prng_s
     else {
       memset(_Dst,0xff,(ulonglong)uVar1);
     }
-    *param_7 = '\0';
-    param_7[1] = (uchar)param_3;
-    param_7[uVar3 - 1] = '\0';
-    memcpy(param_7 + uVar3,param_1,(ulonglong)param_2);
-    *param_8 = uVar8;
+    *out = '\0';
+    out[1] = (uchar)block_type;
+    out[uVar3 - 1] = '\0';
+    memcpy(out + uVar3,msg,(ulonglong)msglen);
+    *outlen = uVar8;
   }
   return iVar2;
 }

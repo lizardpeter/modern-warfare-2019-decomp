@@ -65,17 +65,17 @@ void __thiscall hknpPhysicsSceneData::~hknpPhysicsSceneData(hknpPhysicsSceneData
 
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
-void __thiscall hknpPhysicsSceneData::addWorld(hknpPhysicsSceneData *this,hknpWorld *param_1)
+void __thiscall hknpPhysicsSceneData::addWorld(hknpPhysicsSceneData *this,hknpWorld *world)
 
 {
   undefined8 *puVar1;
   hkMemoryRouter *phVar2;
   hknpRefWorldCinfo *phVar3;
   hknpRefWorldCinfo *phVar4;
-  hkMemoryAllocator *phVar5;
-  longlong lVar6;
+  hkMemoryAllocator *mem;
+  longlong lVar5;
   hknpRefWorldCinfo *this_00;
-  uint uVar7;
+  uint uVar6;
   
   phVar4 = this->m_worldCinfo;
   this_00 = (hknpRefWorldCinfo *)0x0;
@@ -96,7 +96,7 @@ void __thiscall hknpPhysicsSceneData::addWorld(hknpPhysicsSceneData *this,hknpWo
     }
     this->m_worldCinfo = phVar4;
   }
-  hknpWorld::getCinfo(param_1,&phVar4->m_info);
+  hknpWorld::getCinfo(world,&phVar4->m_info);
   phVar2 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
   if (phVar2 == (hkMemoryRouter *)0x0) {
     phVar2 = hkMemoryRouter::s_fallbackRouter;
@@ -123,22 +123,22 @@ void __thiscall hknpPhysicsSceneData::addWorld(hknpPhysicsSceneData *this,hknpWo
     this_00 = phVar4;
   }
   hknpPhysicsSystemData::addWorld
-            ((hknpPhysicsSystemData *)this_00,param_1,(hknpCollisionFlags)0xffffffff);
-  phVar5 = hkMemHeapAllocator();
-  uVar7 = *(uint *)&(this->m_systemDatas).field_0x8;
-  if (uVar7 == (*(uint *)&(this->m_systemDatas).field_0xc & 0x3fffffff)) {
-    hkArrayUtil::_reserveMore(phVar5,&this->m_systemDatas,8);
-    uVar7 = *(uint *)&(this->m_systemDatas).field_0x8;
+            ((hknpPhysicsSystemData *)this_00,world,(hknpCollisionFlags)0xffffffff);
+  mem = hkMemHeapAllocator();
+  uVar6 = *(uint *)&(this->m_systemDatas).field_0x8;
+  if (uVar6 == (*(uint *)&(this->m_systemDatas).field_0xc & 0x3fffffff)) {
+    hkArrayUtil::_reserveMore(mem,&this->m_systemDatas,8);
+    uVar6 = *(uint *)&(this->m_systemDatas).field_0x8;
   }
-  lVar6 = *(longlong *)&this->m_systemDatas;
-  puVar1 = (undefined8 *)(lVar6 + (longlong)(int)uVar7 * 8);
+  lVar5 = *(longlong *)&this->m_systemDatas;
+  puVar1 = (undefined8 *)(lVar5 + (longlong)(int)uVar6 * 8);
   if (puVar1 != (undefined8 *)0x0) {
     *puVar1 = 0;
-    uVar7 = *(uint *)&(this->m_systemDatas).field_0x8;
-    lVar6 = *(longlong *)&this->m_systemDatas;
+    uVar6 = *(uint *)&(this->m_systemDatas).field_0x8;
+    lVar5 = *(longlong *)&this->m_systemDatas;
   }
-  puVar1 = (undefined8 *)(lVar6 + (longlong)(int)uVar7 * 8);
-  *(uint *)&(this->m_systemDatas).field_0x8 = uVar7 + 1;
+  puVar1 = (undefined8 *)(lVar5 + (longlong)(int)uVar6 * 8);
+  *(uint *)&(this->m_systemDatas).field_0x8 = uVar6 + 1;
   phVar4 = (hknpRefWorldCinfo *)*puVar1;
   if (this_00 != phVar4) {
     if (phVar4 != (hknpRefWorldCinfo *)0x0) {
@@ -153,36 +153,35 @@ void __thiscall hknpPhysicsSceneData::addWorld(hknpPhysicsSceneData *this,hknpWo
 // 142FD40C0  getSystemByName  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/extensions/physicssystem/hknpphysicsscenedata.cpp:45)
 
 hknpPhysicsSystemData * __thiscall
-hknpPhysicsSceneData::getSystemByName(hknpPhysicsSceneData *this,char *param_1)
+hknpPhysicsSceneData::getSystemByName(hknpPhysicsSceneData *this,char *name)
 
 {
   int iVar1;
-  char *pcVar2;
-  int iVar3;
-  longlong lVar4;
+  char *a;
+  int iVar2;
+  longlong lVar3;
   
-  iVar3 = 0;
+  iVar2 = 0;
   if (0 < *(int *)&(this->m_systemDatas).field_0x8) {
-    lVar4 = 0;
+    lVar3 = 0;
     do {
-      pcVar2 = (char *)(*(ulonglong *)
-                         (*(longlong *)(*(longlong *)&this->m_systemDatas + lVar4) + 0x58) &
-                       0xfffffffffffffffe);
-      if (pcVar2 == (char *)0x0) {
-        iVar1 = -(uint)(param_1 != (char *)0x0);
+      a = (char *)(*(ulonglong *)(*(longlong *)(*(longlong *)&this->m_systemDatas + lVar3) + 0x58) &
+                  0xfffffffffffffffe);
+      if (a == (char *)0x0) {
+        iVar1 = -(uint)(name != (char *)0x0);
 LAB_142fd410c:
         if (iVar1 == 0) {
           return *(hknpPhysicsSystemData **)
-                  (*(longlong *)&this->m_systemDatas + (longlong)iVar3 * 8);
+                  (*(longlong *)&this->m_systemDatas + (longlong)iVar2 * 8);
         }
       }
-      else if (param_1 != (char *)0x0) {
-        iVar1 = hkString::strCmp(pcVar2,param_1);
+      else if (name != (char *)0x0) {
+        iVar1 = hkString::strCmp(a,name);
         goto LAB_142fd410c;
       }
-      iVar3 = iVar3 + 1;
-      lVar4 = lVar4 + 8;
-    } while (iVar3 < *(int *)&(this->m_systemDatas).field_0x8);
+      iVar2 = iVar2 + 1;
+      lVar3 = lVar3 + 8;
+    } while (iVar2 < *(int *)&(this->m_systemDatas).field_0x8);
   }
   return (hknpPhysicsSystemData *)0x0;
 }
@@ -190,7 +189,7 @@ LAB_142fd410c:
 
 // 142FD3F30  getBodyByName  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/extensions/physicssystem/hknpphysicsscenedata.cpp:57)
 
-int __thiscall hknpPhysicsSceneData::getBodyByName(hknpPhysicsSceneData *this,hkStringPtr param_1)
+int __thiscall hknpPhysicsSceneData::getBodyByName(hknpPhysicsSceneData *this,hkStringPtr name)
 
 {
   hknpPhysicsSystemData *this_00;
@@ -206,17 +205,16 @@ int __thiscall hknpPhysicsSceneData::getBodyByName(hknpPhysicsSceneData *this,hk
     do {
       this_00 = *(hknpPhysicsSystemData **)(*(longlong *)&this->m_systemDatas + uVar2 * 8);
       iVar1 = hknpPhysicsSystemData::findBodyByName
-                        (this_00,(char *)(*(ulonglong *)param_1.m_stringAndFlag & 0xfffffffffffffffe
-                                         ));
+                        (this_00,(char *)(*(ulonglong *)name.m_stringAndFlag & 0xfffffffffffffffe));
       if (iVar1 != -1) {
-        hkStringPtr::~hkStringPtr((hkStringPtr *)param_1.m_stringAndFlag);
+        hkStringPtr::~hkStringPtr((hkStringPtr *)name.m_stringAndFlag);
         return iVar1 + (int)uVar4;
       }
       uVar2 = uVar2 + 1;
       uVar4 = (ulonglong)(uint)((int)uVar4 + *(int *)&(this_00->m_bodyCinfos).field_0x8);
     } while ((longlong)uVar2 < lVar3);
   }
-  hkStringPtr::~hkStringPtr((hkStringPtr *)param_1.m_stringAndFlag);
+  hkStringPtr::~hkStringPtr((hkStringPtr *)name.m_stringAndFlag);
   return -1;
 }
 
@@ -224,13 +222,13 @@ int __thiscall hknpPhysicsSceneData::getBodyByName(hknpPhysicsSceneData *this,hk
 // 142FD3FF0  getBodyCinfo  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/extensions/physicssystem/hknpphysicsscenedata.cpp:78)
 
 hknpBodyCinfo * __thiscall
-hknpPhysicsSceneData::getBodyCinfo(hknpPhysicsSceneData *this,int param_1)
+hknpPhysicsSceneData::getBodyCinfo(hknpPhysicsSceneData *this,int bodyIndex)
 
 {
   hknpPhysicsSystemData *phVar1;
   int local_res10 [6];
   
-  local_res10[0] = param_1;
+  local_res10[0] = bodyIndex;
   phVar1 = getBodySystem(this,local_res10);
   if (phVar1 != (hknpPhysicsSystemData *)0x0) {
     return (hknpBodyCinfo *)((longlong)local_res10[0] * 0xc0 + *(longlong *)&phVar1->m_bodyCinfos);
@@ -242,13 +240,13 @@ hknpPhysicsSceneData::getBodyCinfo(hknpPhysicsSceneData *this,int param_1)
 // 142FD3CF0  accessBodyCinfo  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/extensions/physicssystem/hknpphysicsscenedata.cpp:89)
 
 hknpBodyCinfo * __thiscall
-hknpPhysicsSceneData::accessBodyCinfo(hknpPhysicsSceneData *this,int param_1)
+hknpPhysicsSceneData::accessBodyCinfo(hknpPhysicsSceneData *this,int bodyIndex)
 
 {
   hknpPhysicsSystemData *phVar1;
   int aiStackX_10 [6];
   
-  aiStackX_10[0] = param_1;
+  aiStackX_10[0] = bodyIndex;
   phVar1 = getBodySystem(this,aiStackX_10);
   if (phVar1 != (hknpPhysicsSystemData *)0x0) {
     return (hknpBodyCinfo *)((longlong)aiStackX_10[0] * 0xc0 + *(longlong *)&phVar1->m_bodyCinfos);
@@ -260,7 +258,7 @@ hknpPhysicsSceneData::accessBodyCinfo(hknpPhysicsSceneData *this,int param_1)
 // 142FD4040  getBodySystem  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/extensions/physicssystem/hknpphysicsscenedata.cpp:94)
 
 hknpPhysicsSystemData * __thiscall
-hknpPhysicsSceneData::getBodySystem(hknpPhysicsSceneData *this,int *param_1)
+hknpPhysicsSceneData::getBodySystem(hknpPhysicsSceneData *this,int *bodyIndex)
 
 {
   int iVar1;
@@ -278,10 +276,10 @@ hknpPhysicsSceneData::getBodySystem(hknpPhysicsSceneData *this,int *param_1)
     lVar7 = 0;
     do {
       phVar3 = (hknpPhysicsSystemData *)*plVar5;
-      iVar4 = *param_1 - iVar6;
+      iVar4 = *bodyIndex - iVar6;
       iVar2 = *(int *)&(phVar3->m_bodyCinfos).field_0x8;
       if ((-1 < iVar4) && (iVar4 < iVar2)) {
-        *param_1 = iVar4;
+        *bodyIndex = iVar4;
         return phVar3;
       }
       iVar6 = iVar6 + iVar2;
@@ -296,7 +294,7 @@ hknpPhysicsSceneData::getBodySystem(hknpPhysicsSceneData *this,int *param_1)
 // 142FD3D00  accessBodySystem  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/extensions/physicssystem/hknpphysicsscenedata.cpp:116)
 
 hknpPhysicsSystemData * __thiscall
-hknpPhysicsSceneData::accessBodySystem(hknpPhysicsSceneData *this,int *param_1)
+hknpPhysicsSceneData::accessBodySystem(hknpPhysicsSceneData *this,int *bodyIndex)
 
 {
   int iVar1;
@@ -314,10 +312,10 @@ hknpPhysicsSceneData::accessBodySystem(hknpPhysicsSceneData *this,int *param_1)
     lVar7 = 0;
     do {
       phVar3 = (hknpPhysicsSystemData *)*plVar5;
-      iVar4 = *param_1 - iVar6;
+      iVar4 = *bodyIndex - iVar6;
       iVar2 = *(int *)&(phVar3->m_bodyCinfos).field_0x8;
       if ((-1 < iVar4) && (iVar4 < iVar2)) {
-        *param_1 = iVar4;
+        *bodyIndex = iVar4;
         return phVar3;
       }
       iVar6 = iVar6 + iVar2;

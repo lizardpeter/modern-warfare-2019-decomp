@@ -9,7 +9,8 @@
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 
 void __thiscall
-hknpDeactivationState::initDeactivationState(hknpDeactivationState *this,int param_1,Enum param_2)
+hknpDeactivationState::initDeactivationState
+          (hknpDeactivationState *this,int random,Enum activationMode)
 
 {
   undefined1 auVar1 [16];
@@ -20,7 +21,7 @@ hknpDeactivationState::initDeactivationState(hknpDeactivationState *this,int par
   undefined1 auVar6 [16];
   
   this->m_numDeactivationChecks = '\0';
-  this->m_frameCounter = (byte)param_1 & 3;
+  this->m_frameCounter = (byte)random & 3;
   auVar6._0_4_ = g_vectorfConstants[6].m128_f32[0] * 1024.0 * g_vectorfConstants[5].m128_f32[0];
   auVar6._4_4_ = g_vectorfConstants[6].m128_f32[1] * 1024.0 * g_vectorfConstants[5].m128_f32[1];
   auVar6._8_4_ = g_vectorfConstants[6].m128_f32[2] * 1024.0 * g_vectorfConstants[5].m128_f32[2];
@@ -61,7 +62,7 @@ hknpDeactivationState::initDeactivationState(hknpDeactivationState *this,int par
   auVar5 = vpackssdw_avx(auVar5,auVar5);
   auVar5 = vpackuswb_avx(auVar5,auVar5);
   this->m_referenceOrientation = auVar5._0_4_;
-  (this->m_activationControl).m_storage = (schar)param_2;
+  (this->m_activationControl).m_storage = (schar)activationMode;
   this->m_islandIndex = -1;
   return;
 }
@@ -81,8 +82,8 @@ hknpDeactivationState::initDeactivationState(hknpDeactivationState *this,int par
 
 int __thiscall
 hknpDeactivationState::checkMotionForDeactivation
-          (hknpDeactivationState *this,hknpMotion *param_1,hknpMotionProperties *param_2,
-          hkVector4f *param_3)
+          (hknpDeactivationState *this,hknpMotion *motion,hknpMotionProperties *allMotionProperties,
+          hkVector4f *prevLinearVelocity)
 
 {
   float fVar1;
@@ -155,16 +156,17 @@ hknpDeactivationState::checkMotionForDeactivation
     return 0;
   }
   uVar21 = (uint)bVar3;
-  hVar5 = param_1->m_motionPropertiesId;
+  hVar5 = motion->m_motionPropertiesId;
   iVar17 = 4;
   bVar23 = 0;
   bVar4 = this->m_frameCounter;
-  bVar15 = param_2[(ushort)hVar5].m_deactivationSettings.m_numDeactivationFrequencyPasses;
+  bVar15 = allMotionProperties[(ushort)hVar5].m_deactivationSettings.
+           m_numDeactivationFrequencyPasses;
   bVar22 = bVar15 << 2;
   uVar18 = bVar4 + 1;
   if (bVar3 != 0) {
     auVar34 = vpminsd_avx(ZEXT416(bVar3 - 1 >> 2),ZEXT116(bVar15));
-    _Var2 = (param_1->m_previousStepLinearVelocity).m_quad;
+    _Var2 = (motion->m_previousStepLinearVelocity).m_quad;
     auVar35 = vdpps_avx((undefined1  [16])_Var2,(undefined1  [16])_Var2,0x7f);
     auVar45 = vpand_avx(auVar35,(undefined1  [16])exponentIntMask);
     bVar23 = auVar34[0];
@@ -175,7 +177,7 @@ hknpDeactivationState::checkMotionForDeactivation
     auVar45 = vcmpss_avx(auVar35,auVar47,0);
     uVar33 = auVar34._0_4_;
     if ((auVar45._0_4_ & 1) == 0) {
-      auVar45 = *(undefined1 (*) [16])(param_3->m_quad).m128_f32;
+      auVar45 = *(undefined1 (*) [16])(prevLinearVelocity->m_quad).m128_f32;
       auVar44 = vdpps_avx(auVar45,auVar45,0x7f);
       auVar34 = vcmpps_avx(auVar44,auVar47,2);
       auVar47 = vrsqrtps_avx(auVar44);
@@ -184,10 +186,10 @@ hknpDeactivationState::checkMotionForDeactivation
       auVar48._8_4_ = (float)(~auVar34._8_4_ & auVar47._8_4_) * auVar45._8_4_;
       auVar48._12_4_ = (float)(~auVar34._12_4_ & auVar47._12_4_) * auVar45._12_4_;
       auVar45 = vrsqrtps_avx(auVar35);
-      auVar34._0_4_ = auVar45._0_4_ * (param_1->m_previousStepLinearVelocity).m_quad.m128_f32[0];
-      auVar34._4_4_ = auVar45._4_4_ * (param_1->m_previousStepLinearVelocity).m_quad.m128_f32[1];
-      auVar34._8_4_ = auVar45._8_4_ * (param_1->m_previousStepLinearVelocity).m_quad.m128_f32[2];
-      auVar34._12_4_ = auVar45._12_4_ * (param_1->m_previousStepLinearVelocity).m_quad.m128_f32[3];
+      auVar34._0_4_ = auVar45._0_4_ * (motion->m_previousStepLinearVelocity).m_quad.m128_f32[0];
+      auVar34._4_4_ = auVar45._4_4_ * (motion->m_previousStepLinearVelocity).m_quad.m128_f32[1];
+      auVar34._8_4_ = auVar45._8_4_ * (motion->m_previousStepLinearVelocity).m_quad.m128_f32[2];
+      auVar34._12_4_ = auVar45._12_4_ * (motion->m_previousStepLinearVelocity).m_quad.m128_f32[3];
       uVar19._0_2_ = this->m_accumVelocityDiff;
       uVar19._2_1_ = this->m_frameCounter;
       uVar19._3_1_ = this->m_numDeactivationChecks;
@@ -235,11 +237,12 @@ hknpDeactivationState::checkMotionForDeactivation
       uVar19 = auVar45._0_4_;
     }
     if (((2 < uVar20) &&
-        (param_2[(ushort)hVar5].m_deactivationSettings.m_minimumSpikingVelocityScaleSquared < uVar33
-        )) && (uVar21 = uVar20,
-              (uint)param_2[(ushort)hVar5].m_deactivationSettings.
-                    m_spikingVelocityScaleThresholdSquared +
-              (uint)*(byte *)((longlong)this + (0xd - uVar16)) < uVar33)) {
+        (allMotionProperties[(ushort)hVar5].m_deactivationSettings.
+         m_minimumSpikingVelocityScaleSquared < uVar33)) &&
+       (uVar21 = uVar20,
+       (uint)allMotionProperties[(ushort)hVar5].m_deactivationSettings.
+             m_spikingVelocityScaleThresholdSquared +
+       (uint)*(byte *)((longlong)this + (0xd - uVar16)) < uVar33)) {
       uVar21 = 0;
     }
     this->m_velocityScaleSquared[uVar16] = (uchar)uVar19;
@@ -247,7 +250,7 @@ hknpDeactivationState::checkMotionForDeactivation
   auVar45 = ___xmm_3f8ccccd3f8ccccd3f8ccccd3f8ccccd;
   if ((uVar18 & iVar17 - 1U) != 0) goto LAB_142f74197;
   uVar33 = this->m_referencePosition;
-  fVar1 = param_2[(ushort)hVar5].m_deactivationSettings.m_invBlockSize;
+  fVar1 = allMotionProperties[(ushort)hVar5].m_deactivationSettings.m_invBlockSize;
   auVar64._4_4_ = fVar1;
   auVar64._0_4_ = fVar1;
   auVar64._8_4_ = fVar1;
@@ -285,10 +288,10 @@ hknpDeactivationState::checkMotionForDeactivation
   auVar56._12_4_ = 0x3f8ccccd;
   auVar57 = SUB6416(ZEXT464(0x44800000),0);
   auVar35 = vshufps_avx(auVar57,auVar57,0);
-  auVar59._0_4_ = auVar35._0_4_ * fVar1 * (param_1->m_centerOfMass).m_quad.m128_f32[0];
-  auVar59._4_4_ = auVar35._4_4_ * fVar1 * (param_1->m_centerOfMass).m_quad.m128_f32[1];
-  auVar59._8_4_ = auVar35._8_4_ * fVar1 * (param_1->m_centerOfMass).m_quad.m128_f32[2];
-  auVar59._12_4_ = auVar35._12_4_ * fVar1 * (param_1->m_centerOfMass).m_quad.m128_f32[3];
+  auVar59._0_4_ = auVar35._0_4_ * fVar1 * (motion->m_centerOfMass).m_quad.m128_f32[0];
+  auVar59._4_4_ = auVar35._4_4_ * fVar1 * (motion->m_centerOfMass).m_quad.m128_f32[1];
+  auVar59._8_4_ = auVar35._8_4_ * fVar1 * (motion->m_centerOfMass).m_quad.m128_f32[2];
+  auVar59._12_4_ = auVar35._12_4_ * fVar1 * (motion->m_centerOfMass).m_quad.m128_f32[3];
   auVar35 = vcmpps_avx(_two31,auVar59,2);
   auVar44 = vrcpps_avx(auVar54);
   auVar34 = vrcpps_avx(auVar56);
@@ -303,13 +306,13 @@ hknpDeactivationState::checkMotionForDeactivation
   auVar25._12_4_ = auVar44._12_4_ * 128.0;
   auVar25 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatTwo,auVar25);
   auVar26._0_4_ =
-       auVar24._0_4_ * auVar34._0_4_ * 128.0 * (param_1->m_orientation).m_vec.m_quad.m128_f32[0];
+       auVar24._0_4_ * auVar34._0_4_ * 128.0 * (motion->m_orientation).m_vec.m_quad.m128_f32[0];
   auVar26._4_4_ =
-       auVar24._4_4_ * auVar34._4_4_ * 128.0 * (param_1->m_orientation).m_vec.m_quad.m128_f32[1];
+       auVar24._4_4_ * auVar34._4_4_ * 128.0 * (motion->m_orientation).m_vec.m_quad.m128_f32[1];
   auVar26._8_4_ =
-       auVar24._8_4_ * auVar34._8_4_ * 128.0 * (param_1->m_orientation).m_vec.m_quad.m128_f32[2];
+       auVar24._8_4_ * auVar34._8_4_ * 128.0 * (motion->m_orientation).m_vec.m_quad.m128_f32[2];
   auVar26._12_4_ =
-       auVar24._12_4_ * auVar34._12_4_ * 128.0 * (param_1->m_orientation).m_vec.m_quad.m128_f32[3];
+       auVar24._12_4_ * auVar34._12_4_ * 128.0 * (motion->m_orientation).m_vec.m_quad.m128_f32[3];
   auVar34 = vcmpps_avx(_two31,auVar26,2);
   auVar27._0_4_ = (int)auVar26._0_4_;
   auVar27._4_4_ = (int)auVar26._4_4_;
@@ -343,7 +346,7 @@ hknpDeactivationState::checkMotionForDeactivation
   auVar47 = vsubps_avx(auVar63,auVar55);
   auVar35 = vblendvps_avx(auVar47,auVar55,auVar35);
   auVar35 = vdpps_avx(auVar35,auVar35,0x7f);
-  if (auVar35._0_4_ <= param_2[(ushort)hVar5].m_deactivationSettings.m_maxDistSqrd) {
+  if (auVar35._0_4_ <= allMotionProperties[(ushort)hVar5].m_deactivationSettings.m_maxDistSqrd) {
     auVar47 = vrcpps_avx(___xmm_43000000430000004300000043000000);
     fVar58 = (float)__xmm_43000000430000004300000043000000;
     auVar29._0_4_ = auVar47._0_4_ * fVar58;
@@ -372,7 +375,7 @@ hknpDeactivationState::checkMotionForDeactivation
     auVar12._12_4_ = auVar34._12_4_ * auVar25._12_4_ * auVar44._12_4_ * 1.1;
     auVar35 = vsubps_avx(auVar50,auVar12);
     auVar35 = vdpps_avx(auVar35,auVar35,0xff);
-    if (auVar35._0_4_ <= param_2[(ushort)hVar5].m_deactivationSettings.m_maxRotSqrd) {
+    if (auVar35._0_4_ <= allMotionProperties[(ushort)hVar5].m_deactivationSettings.m_maxRotSqrd) {
       if (uVar21 == 0) {
         this->m_accumVelocityDiff = 0;
         this->m_velocityScaleSquared[0] = '\0';
@@ -380,8 +383,10 @@ hknpDeactivationState::checkMotionForDeactivation
         uVar18 = 0;
       }
       else if ((uVar21 & 3) == 0) {
-        bVar3 = param_2[(ushort)hVar5].m_deactivationSettings.m_deactivationVelocityScaleSquare;
-        bVar4 = param_2[(ushort)hVar5].m_deactivationSettings.m_minimumPathingVelocityScaleSquare;
+        bVar3 = allMotionProperties[(ushort)hVar5].m_deactivationSettings.
+                m_deactivationVelocityScaleSquare;
+        bVar4 = allMotionProperties[(ushort)hVar5].m_deactivationSettings.
+                m_minimumPathingVelocityScaleSquare;
         bVar15 = this->m_velocityScaleSquared[1];
         if ((this->m_velocityScaleSquared[0] < bVar3) && (bVar15 < bVar3)) {
           bVar14 = true;
@@ -395,17 +400,18 @@ hknpDeactivationState::checkMotionForDeactivation
         else {
           bVar13 = false;
         }
-        if (0x7fff - (0x7fff - param_2[(ushort)hVar5].m_deactivationSettings.m_pathingUpperThreshold
-                     >> (bVar23 & 0x1f)) < (int)this->m_accumVelocityDiff) {
+        if (0x7fff - (0x7fff - allMotionProperties[(ushort)hVar5].m_deactivationSettings.
+                               m_pathingUpperThreshold >> (bVar23 & 0x1f)) <
+            (int)this->m_accumVelocityDiff) {
           if ((uVar21 == bVar22) && (!bVar13)) goto LAB_142f740c9;
         }
         else if (((int)this->m_accumVelocityDiff <
-                  (int)param_2[(ushort)hVar5].m_deactivationSettings.m_pathingLowerThreshold) ||
-                (bVar14)) {
+                  (int)allMotionProperties[(ushort)hVar5].m_deactivationSettings.
+                       m_pathingLowerThreshold) || (bVar14)) {
           uVar21 = (uint)bVar22;
         }
-        auVar35 = vblendps_avx((undefined1  [16])(param_1->m_centerOfMass).m_quad,ZEXT416(0) << 0x20
-                               ,8);
+        auVar35 = vblendps_avx((undefined1  [16])(motion->m_centerOfMass).m_quad,ZEXT416(0) << 0x20,
+                               8);
         uVar18 = 0;
         auVar34 = vshufps_avx(auVar57,auVar57,0);
         auVar52._0_4_ = auVar34._0_4_ * fVar1 * auVar35._0_4_;
@@ -433,16 +439,16 @@ hknpDeactivationState::checkMotionForDeactivation
         auVar35 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatTwo,auVar41);
         auVar42._0_4_ =
              auVar35._0_4_ * auVar45._0_4_ * fVar58 *
-             (param_1->m_orientation).m_vec.m_quad.m128_f32[0];
+             (motion->m_orientation).m_vec.m_quad.m128_f32[0];
         auVar42._4_4_ =
              auVar35._4_4_ * auVar45._4_4_ * fVar61 *
-             (param_1->m_orientation).m_vec.m_quad.m128_f32[1];
+             (motion->m_orientation).m_vec.m_quad.m128_f32[1];
         auVar42._8_4_ =
              auVar35._8_4_ * auVar45._8_4_ * fVar6 *
-             (param_1->m_orientation).m_vec.m_quad.m128_f32[2];
+             (motion->m_orientation).m_vec.m_quad.m128_f32[2];
         auVar42._12_4_ =
              auVar35._12_4_ * auVar45._12_4_ * fVar8 *
-             (param_1->m_orientation).m_vec.m_quad.m128_f32[3];
+             (motion->m_orientation).m_vec.m_quad.m128_f32[3];
         auVar45 = vcmpps_avx(_two31,auVar42,2);
         auVar43._0_4_ = (int)auVar42._0_4_;
         auVar43._4_4_ = (int)auVar42._4_4_;
@@ -470,7 +476,7 @@ hknpDeactivationState::checkMotionForDeactivation
 LAB_142f740c9:
   auVar30._0_12_ = ZEXT812(0);
   auVar30._12_4_ = 0;
-  auVar45 = vblendps_avx((undefined1  [16])(param_1->m_centerOfMass).m_quad,auVar30,8);
+  auVar45 = vblendps_avx((undefined1  [16])(motion->m_centerOfMass).m_quad,auVar30,8);
   auVar35 = vshufps_avx(auVar57,auVar57,0);
   auVar51._0_4_ = auVar35._0_4_ * fVar1 * auVar45._0_4_;
   auVar51._4_4_ = auVar35._4_4_ * fVar1 * auVar45._4_4_;
@@ -496,13 +502,13 @@ LAB_142f740c9:
   auVar38._12_4_ = auVar34._12_4_ * 1.1;
   auVar45 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatTwo,auVar38);
   auVar39._0_4_ =
-       auVar45._0_4_ * auVar34._0_4_ * 128.0 * (param_1->m_orientation).m_vec.m_quad.m128_f32[0];
+       auVar45._0_4_ * auVar34._0_4_ * 128.0 * (motion->m_orientation).m_vec.m_quad.m128_f32[0];
   auVar39._4_4_ =
-       auVar45._4_4_ * auVar34._4_4_ * 128.0 * (param_1->m_orientation).m_vec.m_quad.m128_f32[1];
+       auVar45._4_4_ * auVar34._4_4_ * 128.0 * (motion->m_orientation).m_vec.m_quad.m128_f32[1];
   auVar39._8_4_ =
-       auVar45._8_4_ * auVar34._8_4_ * 128.0 * (param_1->m_orientation).m_vec.m_quad.m128_f32[2];
+       auVar45._8_4_ * auVar34._8_4_ * 128.0 * (motion->m_orientation).m_vec.m_quad.m128_f32[2];
   auVar39._12_4_ =
-       auVar45._12_4_ * auVar34._12_4_ * 128.0 * (param_1->m_orientation).m_vec.m_quad.m128_f32[3];
+       auVar45._12_4_ * auVar34._12_4_ * 128.0 * (motion->m_orientation).m_vec.m_quad.m128_f32[3];
   auVar45 = vcmpps_avx(_two31,auVar39,2);
   auVar40._0_4_ = (int)auVar39._0_4_;
   auVar40._4_4_ = (int)auVar39._4_4_;
@@ -520,7 +526,7 @@ LAB_142f740c9:
 LAB_142f74197:
   this->m_frameCounter = (uchar)uVar18;
   this->m_numDeactivationChecks = (uchar)uVar21;
-  return (int)((uint)param_2[(ushort)hVar5].m_deactivationSettings.m_numDeactivationFrequencyPasses
-               * 4 - (uVar21 & 0xff)) >> 0x1f;
+  return (int)((uint)allMotionProperties[(ushort)hVar5].m_deactivationSettings.
+                     m_numDeactivationFrequencyPasses * 4 - (uVar21 & 0xff)) >> 0x1f;
 }
 

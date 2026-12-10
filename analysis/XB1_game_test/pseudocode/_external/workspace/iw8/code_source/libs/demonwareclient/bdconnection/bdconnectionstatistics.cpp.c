@@ -53,99 +53,99 @@ void __thiscall bdConnectionStatistics::reset(bdConnectionStatistics *this)
 
 // 143A85290  addBytesSent  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdconnection/bdconnectionstatistics.cpp:43)
 
-void __thiscall bdConnectionStatistics::addBytesSent(bdConnectionStatistics *this,uint param_1)
+void __thiscall bdConnectionStatistics::addBytesSent(bdConnectionStatistics *this,uint bytes)
 
 {
-  this->m_bytesSent = this->m_bytesSent + param_1;
+  this->m_bytesSent = this->m_bytesSent + bytes;
   return;
 }
 
 
 // 143A85280  addBytesRecv  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdconnection/bdconnectionstatistics.cpp:48)
 
-void __thiscall bdConnectionStatistics::addBytesRecv(bdConnectionStatistics *this,uint param_1)
+void __thiscall bdConnectionStatistics::addBytesRecv(bdConnectionStatistics *this,uint bytes)
 
 {
-  this->m_bytesRecv = this->m_bytesRecv + param_1;
+  this->m_bytesRecv = this->m_bytesRecv + bytes;
   return;
 }
 
 
 // 143A852E0  addPacketSizeSent  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdconnection/bdconnectionstatistics.cpp:53)
 
-void __thiscall bdConnectionStatistics::addPacketSizeSent(bdConnectionStatistics *this,uint param_1)
+void __thiscall bdConnectionStatistics::addPacketSizeSent(bdConnectionStatistics *this,uint bytes)
 
 {
   uint uVar1;
   
-  uVar1 = param_1;
-  if (param_1 < this->m_maxPacketSizeSent) {
+  uVar1 = bytes;
+  if (bytes < this->m_maxPacketSizeSent) {
     uVar1 = this->m_maxPacketSizeSent;
   }
   this->m_maxPacketSizeSent = uVar1;
-  uVar1 = param_1;
-  if (this->m_minPacketSizeSent < param_1) {
+  uVar1 = bytes;
+  if (this->m_minPacketSizeSent < bytes) {
     uVar1 = this->m_minPacketSizeSent;
   }
   this->m_minPacketSizeSent = uVar1;
   if (this->m_avgPacketSentSize == 0) {
-    this->m_avgPacketSentSize = param_1;
+    this->m_avgPacketSentSize = bytes;
     return;
   }
-  this->m_avgPacketSentSize = this->m_avgPacketSentSize + param_1 >> 1;
+  this->m_avgPacketSentSize = this->m_avgPacketSentSize + bytes >> 1;
   return;
 }
 
 
 // 143A852A0  addPacketSizeRecv  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdconnection/bdconnectionstatistics.cpp:68)
 
-void __thiscall bdConnectionStatistics::addPacketSizeRecv(bdConnectionStatistics *this,uint param_1)
+void __thiscall bdConnectionStatistics::addPacketSizeRecv(bdConnectionStatistics *this,uint bytes)
 
 {
   uint uVar1;
   
-  uVar1 = param_1;
-  if (param_1 < this->m_maxPacketSizeRecv) {
+  uVar1 = bytes;
+  if (bytes < this->m_maxPacketSizeRecv) {
     uVar1 = this->m_maxPacketSizeRecv;
   }
   this->m_maxPacketSizeRecv = uVar1;
-  uVar1 = param_1;
-  if (this->m_minPacketSizeRecv < param_1) {
+  uVar1 = bytes;
+  if (this->m_minPacketSizeRecv < bytes) {
     uVar1 = this->m_minPacketSizeRecv;
   }
   this->m_minPacketSizeRecv = uVar1;
   if (this->m_avgPacketRecvSize == 0) {
-    this->m_avgPacketRecvSize = param_1;
+    this->m_avgPacketRecvSize = bytes;
     return;
   }
-  this->m_avgPacketRecvSize = this->m_avgPacketRecvSize + param_1 >> 1;
+  this->m_avgPacketRecvSize = this->m_avgPacketRecvSize + bytes >> 1;
   return;
 }
 
 
 // 143A85330  addPacketsSent  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdconnection/bdconnectionstatistics.cpp:83)
 
-void __thiscall bdConnectionStatistics::addPacketsSent(bdConnectionStatistics *this,uint param_1)
+void __thiscall bdConnectionStatistics::addPacketsSent(bdConnectionStatistics *this,uint numPackets)
 
 {
-  this->m_packetsSent = this->m_packetsSent + param_1;
+  this->m_packetsSent = this->m_packetsSent + numPackets;
   return;
 }
 
 
 // 143A85320  addPacketsRecv  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdconnection/bdconnectionstatistics.cpp:88)
 
-void __thiscall bdConnectionStatistics::addPacketsRecv(bdConnectionStatistics *this,uint param_1)
+void __thiscall bdConnectionStatistics::addPacketsRecv(bdConnectionStatistics *this,uint numPackets)
 
 {
-  this->m_packetsRecv = this->m_packetsRecv + param_1;
+  this->m_packetsRecv = this->m_packetsRecv + numPackets;
   return;
 }
 
 
 // 143A853E0  setLastRTT  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdconnection/bdconnectionstatistics.cpp:93)
 
-void __thiscall bdConnectionStatistics::setLastRTT(bdConnectionStatistics *this,float param_1)
+void __thiscall bdConnectionStatistics::setLastRTT(bdConnectionStatistics *this,float time)
 
 {
   float fVar1;
@@ -156,19 +156,19 @@ void __thiscall bdConnectionStatistics::setLastRTT(bdConnectionStatistics *this,
   undefined1 auVar5 [64];
   
   auVar5._4_60_ = in_register_00001244;
-  auVar5._0_4_ = param_1;
+  auVar5._0_4_ = time;
   fVar1 = this->m_maxRTT;
   auVar4 = auVar5._0_16_;
   auVar3 = ZEXT416((uint)fVar1);
   if ((fVar1 == 0.0) && (this->m_minRTT == 0.0)) {
-    this->m_minRTT = param_1;
+    this->m_minRTT = time;
     auVar3 = auVar4;
   }
   auVar2 = vminss_avx(auVar4,ZEXT416((uint)this->m_minRTT));
   auVar3 = vmaxss_avx(auVar3,auVar4);
   this->m_maxRTT = auVar3._0_4_;
   this->m_minRTT = auVar2._0_4_;
-  this->m_avgRTT = param_1;
+  this->m_avgRTT = time;
   return;
 }
 
@@ -229,17 +229,17 @@ float __thiscall bdConnectionStatistics::getAvgRTT(bdConnectionStatistics *this)
 
 // 143A85430  update  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdconnection/bdconnectionstatistics.cpp:138)
 
-void __thiscall bdConnectionStatistics::update(bdConnectionStatistics *this,float param_1)
+void __thiscall bdConnectionStatistics::update(bdConnectionStatistics *this,float time)
 
 {
   uint uVar1;
   
-  if (0.0 < param_1) {
+  if (0.0 < time) {
     uVar1 = this->m_lastBytesSent;
     this->m_lastBytesSent = this->m_bytesSent;
     uVar1 = this->m_avgBytesSent + (this->m_bytesSent - uVar1) >> 1;
     this->m_avgBytesSent = uVar1;
-    this->m_bytesSentPerSecond = (uint)(longlong)((float)uVar1 / param_1);
+    this->m_bytesSentPerSecond = (uint)(longlong)((float)uVar1 / time);
   }
   return;
 }

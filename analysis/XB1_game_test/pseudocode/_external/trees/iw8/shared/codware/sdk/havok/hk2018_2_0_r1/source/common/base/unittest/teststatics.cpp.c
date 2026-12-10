@@ -5,7 +5,7 @@
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __thiscall VarTest::InPadding::operator=(InPadding *this,InPadding *param_1)
+void __thiscall VarTest::InPadding::operator=(InPadding *this,InPadding *rhs)
 
 {
   undefined1 auStack_e8 [32];
@@ -43,7 +43,7 @@ void __thiscall VarTest::InPadding::operator=(InPadding *this,InPadding *param_1
                  local_a8.m_string._padding_._4_4_ & 0x3fffffff);
     }
   }
-  this->m_data = param_1->m_data;
+  this->m_data = rhs->m_data;
   return;
 }
 
@@ -73,20 +73,19 @@ void __thiscall PropertyBagTest::ComplexProperty::afterReflectNew(ComplexPropert
 
 // 142B7FDC0  toString  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/unittest/teststatics.cpp:50)
 
-void __cdecl
-UnitTest::CustomFormatter::toString(Var *param_1,hkStringBuf *param_2,hkStringView *param_3)
+void __cdecl UnitTest::CustomFormatter::toString(Var *var,hkStringBuf *sb,hkStringView *extra)
 
 {
   int iVar1;
-  char *pcVar2;
+  char *format;
   
-  hkReflect::upCast<UnitTest::CustomFormatter,void>(param_1->m_addr,(param_1->m_type).m_type);
-  iVar1 = hkStringView::compare(param_3,"s1");
-  pcVar2 = "(%i%i) %i%i%i %i%i%i%i";
+  hkReflect::upCast<UnitTest::CustomFormatter,void>(var->m_addr,(var->m_type).m_type);
+  iVar1 = hkStringView::compare(extra,"s1");
+  format = "(%i%i) %i%i%i %i%i%i%i";
   if (iVar1 != 0) {
-    pcVar2 = "%i%i-%i%i%i-%i%i%i%i";
+    format = "%i%i-%i%i%i-%i%i%i%i";
   }
-  hkStringBuf::printf(param_2,pcVar2);
+  hkStringBuf::printf(sb,format);
   return;
 }
 
@@ -106,12 +105,12 @@ CustomFormatter * __thiscall hkReflect::Var::dynCast<UnitTest::CustomFormatter>(
 // 142B7FC10  upCast<UnitTest::CustomFormatter,void>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/core/hkreflectfuncs.inl:97)
 
 CustomFormatter * __cdecl
-hkReflect::upCast<UnitTest::CustomFormatter,void>(void *param_1,Type *param_2)
+hkReflect::upCast<UnitTest::CustomFormatter,void>(void *object,Type *srcType)
 
 {
   CustomFormatter *pCVar1;
   
-  pCVar1 = upCast<void>(param_1,param_2,(Type *)&UnitTest::CustomFormatter::typeData);
+  pCVar1 = upCast<void>(object,srcType,(Type *)&UnitTest::CustomFormatter::typeData);
   return pCVar1;
 }
 

@@ -38,18 +38,18 @@ void __cdecl `dynamic_initializer_for_'Online_PatchStreamer::s_instance__(void)
   undefined8 *puVar2;
   bool *pbVar3;
   undefined8 *puVar4;
-  CCSPatchType CVar5;
+  CCSPatchType patchType;
   CCSPatchData *this;
-  longlong lVar6;
-  uint uVar7;
+  longlong lVar5;
+  uint uVar6;
   
   this = Online_PatchStreamer::s_instance.m_ccsPatchData;
-  lVar6 = 2;
+  lVar5 = 2;
   do {
     CCSPatchData::CCSPatchData(this);
     this = this + 1;
-    lVar6 = lVar6 + -1;
-  } while (lVar6 != 0);
+    lVar5 = lVar5 + -1;
+  } while (lVar5 != 0);
   puVar4 = (undefined8 *)
            &Online_PatchStreamer::s_instance.m_currentActions.actionInfoList.field_0x29fd60;
   puVar2 = (undefined8 *)0x147bef320;
@@ -67,8 +67,8 @@ void __cdecl `dynamic_initializer_for_'Online_PatchStreamer::s_instance__(void)
   if ((undefined8 *)Online_PatchStreamer::s_instance.m_currentActions.actionInfoList._2752512_8_ !=
       (undefined8 *)0x0) {
     Online_PatchStreamer::s_instance.m_currentActions.actionInfoList._2752528_8_ = 0x147bef328;
-    CVar5 = CCS_PATCH;
-    uVar7 = 0;
+    patchType = CCS_PATCH;
+    uVar6 = 0;
     pbVar3 = Online_PatchStreamer::s_instance.m_currentActions.valid + 1;
     puVar1 = Online_PatchStreamer::s_instance.m_currentActions.allActions;
     do {
@@ -78,10 +78,10 @@ void __cdecl `dynamic_initializer_for_'Online_PatchStreamer::s_instance__(void)
       *pbVar3 = false;
       puVar1[3] = 0;
       puVar1[1] = 0;
-      uVar7 = uVar7 + 2;
+      uVar6 = uVar6 + 2;
       pbVar3 = pbVar3 + 2;
       puVar1 = puVar1 + 2;
-    } while (uVar7 < 2);
+    } while (uVar6 < 2);
     if (Online_PatchStreamer::s_instance.m_currentActions.actionInfoList._2752528_8_ != 0x147bef328)
     {
       do {
@@ -98,9 +98,9 @@ void __cdecl `dynamic_initializer_for_'Online_PatchStreamer::s_instance__(void)
     Online_PatchStreamer::s_instance.m_currentActions.actionInfoList._2752520_8_ = 0x147bef328;
     Online_PatchStreamer::s_instance.m_currentActions.actionInfoList._2752528_8_ = 0x147bef328;
     do {
-      Online_PatchStreamer::Reset(&Online_PatchStreamer::s_instance,CVar5,false);
-      CVar5 = CVar5 + CCS_COMMS;
-    } while ((int)CVar5 < 2);
+      Online_PatchStreamer::Reset(&Online_PatchStreamer::s_instance,patchType,false);
+      patchType = patchType + CCS_COMMS;
+    } while ((int)patchType < 2);
     atexit(`dynamic_atexit_destructor_for_'Online_PatchStreamer::s_instance__);
     return;
   }
@@ -133,53 +133,54 @@ Online_PatchStreamer * __cdecl Online_PatchStreamer::GetInstance(void)
 
 /* WARNING: Removing unreachable block (ram,0x000140e274db) */
 
-void __thiscall Online_PatchStreamer::ResetAll(Online_PatchStreamer *this,bool param_1)
+void __thiscall
+Online_PatchStreamer::ResetAll(Online_PatchStreamer *this,bool persistManifestVersion)
 
 {
   CCSPatchData *pCVar1;
-  CCSPatchType CVar2;
+  CCSPatchType patchType;
   
-  CVar2 = CCS_PATCH;
+  patchType = CCS_PATCH;
   do {
-    pCVar1 = this->m_ccsPatchData + (int)CVar2;
+    pCVar1 = this->m_ccsPatchData + (int)patchType;
     pCVar1->requestedDownload = false;
     pCVar1->requestedManifest = false;
     pCVar1->requestedPreRelease = false;
     pCVar1->downloadedManifest = false;
-    this->m_ccsPatchData[(int)CVar2].requestedContext = COUNT;
-    this->m_ccsPatchData[(int)CVar2].patchingStatus = PS_PATCHING_IN_PROGRESS;
-    this->m_ccsPatchData[(int)CVar2].errorDetected = false;
-    this->m_ccsPatchData[(int)CVar2].patchingErrorCode = 0;
-    this->m_ccsPatchData[(int)CVar2].restartRequired = false;
-    psManifestActionResults_t::Reset(&this->m_currentActions,CVar2);
-    this->m_ccsPatchData[(int)CVar2].downloadInfo[0].valid = false;
-    this->m_ccsPatchData[(int)CVar2].downloadInfo[0].patchFilesNeeded = 0;
-    this->m_ccsPatchData[(int)CVar2].downloadInfo[0].totalPatchBytes = 0;
-    this->m_ccsPatchData[(int)CVar2].downloadInfo[0].streamedPatchBytesTotal = 0;
-    this->m_ccsPatchData[(int)CVar2].downloadInfo[0].streamedPatchBytesCurrent = 0;
-    this->m_ccsPatchData[(int)CVar2].downloadInfo[1].valid = false;
-    this->m_ccsPatchData[(int)CVar2].downloadInfo[1].patchFilesNeeded = 0;
-    this->m_ccsPatchData[(int)CVar2].downloadInfo[1].totalPatchBytes = 0;
-    this->m_ccsPatchData[(int)CVar2].downloadInfo[1].streamedPatchBytesTotal = 0;
-    this->m_ccsPatchData[(int)CVar2].downloadInfo[1].streamedPatchBytesCurrent = 0;
-    this->m_ccsPatchData[(int)CVar2].downloadInfo[2].valid = false;
-    this->m_ccsPatchData[(int)CVar2].downloadInfo[2].patchFilesNeeded = 0;
-    this->m_ccsPatchData[(int)CVar2].downloadInfo[2].totalPatchBytes = 0;
-    this->m_ccsPatchData[(int)CVar2].downloadInfo[2].streamedPatchBytesTotal = 0;
-    this->m_ccsPatchData[(int)CVar2].downloadInfo[2].streamedPatchBytesCurrent = 0;
-    this->m_ccsPatchData[(int)CVar2].downloadInfo[3].valid = false;
-    this->m_ccsPatchData[(int)CVar2].downloadInfo[3].patchFilesNeeded = 0;
-    this->m_ccsPatchData[(int)CVar2].downloadInfo[3].totalPatchBytes = 0;
-    this->m_ccsPatchData[(int)CVar2].downloadInfo[3].streamedPatchBytesTotal = 0;
-    this->m_ccsPatchData[(int)CVar2].downloadInfo[3].streamedPatchBytesCurrent = 0;
-    if (!param_1) {
-      this->m_ccsPatchData[(int)CVar2].currentManifestVersion = 0x7fff;
+    this->m_ccsPatchData[(int)patchType].requestedContext = COUNT;
+    this->m_ccsPatchData[(int)patchType].patchingStatus = PS_PATCHING_IN_PROGRESS;
+    this->m_ccsPatchData[(int)patchType].errorDetected = false;
+    this->m_ccsPatchData[(int)patchType].patchingErrorCode = 0;
+    this->m_ccsPatchData[(int)patchType].restartRequired = false;
+    psManifestActionResults_t::Reset(&this->m_currentActions,patchType);
+    this->m_ccsPatchData[(int)patchType].downloadInfo[0].valid = false;
+    this->m_ccsPatchData[(int)patchType].downloadInfo[0].patchFilesNeeded = 0;
+    this->m_ccsPatchData[(int)patchType].downloadInfo[0].totalPatchBytes = 0;
+    this->m_ccsPatchData[(int)patchType].downloadInfo[0].streamedPatchBytesTotal = 0;
+    this->m_ccsPatchData[(int)patchType].downloadInfo[0].streamedPatchBytesCurrent = 0;
+    this->m_ccsPatchData[(int)patchType].downloadInfo[1].valid = false;
+    this->m_ccsPatchData[(int)patchType].downloadInfo[1].patchFilesNeeded = 0;
+    this->m_ccsPatchData[(int)patchType].downloadInfo[1].totalPatchBytes = 0;
+    this->m_ccsPatchData[(int)patchType].downloadInfo[1].streamedPatchBytesTotal = 0;
+    this->m_ccsPatchData[(int)patchType].downloadInfo[1].streamedPatchBytesCurrent = 0;
+    this->m_ccsPatchData[(int)patchType].downloadInfo[2].valid = false;
+    this->m_ccsPatchData[(int)patchType].downloadInfo[2].patchFilesNeeded = 0;
+    this->m_ccsPatchData[(int)patchType].downloadInfo[2].totalPatchBytes = 0;
+    this->m_ccsPatchData[(int)patchType].downloadInfo[2].streamedPatchBytesTotal = 0;
+    this->m_ccsPatchData[(int)patchType].downloadInfo[2].streamedPatchBytesCurrent = 0;
+    this->m_ccsPatchData[(int)patchType].downloadInfo[3].valid = false;
+    this->m_ccsPatchData[(int)patchType].downloadInfo[3].patchFilesNeeded = 0;
+    this->m_ccsPatchData[(int)patchType].downloadInfo[3].totalPatchBytes = 0;
+    this->m_ccsPatchData[(int)patchType].downloadInfo[3].streamedPatchBytesTotal = 0;
+    this->m_ccsPatchData[(int)patchType].downloadInfo[3].streamedPatchBytesCurrent = 0;
+    if (!persistManifestVersion) {
+      this->m_ccsPatchData[(int)patchType].currentManifestVersion = 0x7fff;
     }
-    CVar2 = CVar2 + CCS_COMMS;
+    patchType = patchType + CCS_COMMS;
     this->m_controllerIndex = -1;
     this->m_manifestUpdateNextCheckTime = 0x7fffffff;
     this->m_manifestUpdateCheckAttemptCount = 0;
-  } while (CVar2 < COUNT);
+  } while (patchType < COUNT);
   return;
 }
 
@@ -187,39 +188,39 @@ void __thiscall Online_PatchStreamer::ResetAll(Online_PatchStreamer *this,bool p
 // 140E27340  Reset  (online/online_patchsystem.h:108)
 
 void __thiscall
-psManifestActionResults_t::Reset(psManifestActionResults_t *this,CCSPatchType param_1)
+psManifestActionResults_t::Reset(psManifestActionResults_t *this,CCSPatchType patchType)
 
 {
   undefined1 *this_00;
   list_node<psManifestActionInfo_t> *plVar1;
-  list_node<psManifestActionInfo_t> *plVar2;
+  list_node<psManifestActionInfo_t> *p_node;
   
-  this->valid[(int)param_1] = false;
+  this->valid[(int)patchType] = false;
   this_00 = &(this->actionInfoList).field_0x2a0008;
-  this->downloadActionContexts[(int)param_1] = 0;
-  this->allActions[(int)param_1] = 0;
-  plVar2 = *(list_node<psManifestActionInfo_t> **)&(this->actionInfoList).field_0x2a0010;
+  this->downloadActionContexts[(int)patchType] = 0;
+  this->allActions[(int)patchType] = 0;
+  p_node = *(list_node<psManifestActionInfo_t> **)&(this->actionInfoList).field_0x2a0010;
   while( true ) {
-    if (plVar2 == (list_node<psManifestActionInfo_t> *)this_00) {
+    if (p_node == (list_node<psManifestActionInfo_t> *)this_00) {
       return;
     }
-    if (plVar2 == (list_node<psManifestActionInfo_t> *)0x0) break;
-    if ((plVar2->m_data).patchType == param_1) {
-      if (plVar2 == (list_node<psManifestActionInfo_t> *)0x0) {
+    if (p_node == (list_node<psManifestActionInfo_t> *)0x0) break;
+    if ((p_node->m_data).patchType == patchType) {
+      if (p_node == (list_node<psManifestActionInfo_t> *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x1b7,
                            ASSERT_TYPE_ASSERT,"( pos.mp_node )","%s");
       }
-      plVar1 = (list_node<psManifestActionInfo_t> *)plVar2->_padding_;
+      plVar1 = (list_node<psManifestActionInfo_t> *)p_node->_padding_;
       ntl::internal::list_head_base<ntl::internal::list_node<psManifestActionInfo_t>_>::remove
-                ((list_head_base<ntl::internal::list_node<psManifestActionInfo_t>_> *)this_00,plVar2
+                ((list_head_base<ntl::internal::list_node<psManifestActionInfo_t>_> *)this_00,p_node
                 );
-      plVar2->_padding_ = *(longlong *)&(this->actionInfoList).field_0x2a0000;
-      *(list_node<psManifestActionInfo_t> **)&(this->actionInfoList).field_0x2a0000 = plVar2;
-      plVar2 = plVar1;
+      p_node->_padding_ = *(longlong *)&(this->actionInfoList).field_0x2a0000;
+      *(list_node<psManifestActionInfo_t> **)&(this->actionInfoList).field_0x2a0000 = p_node;
+      p_node = plVar1;
     }
     else {
-      plVar2 = (list_node<psManifestActionInfo_t> *)plVar2->_padding_;
+      p_node = (list_node<psManifestActionInfo_t> *)p_node->_padding_;
     }
   }
                     /* WARNING: Subroutine does not return */
@@ -231,12 +232,13 @@ psManifestActionResults_t::Reset(psManifestActionResults_t *this,CCSPatchType pa
 // 140E27200  Reset  (online/online_patchsystem.cpp:115)
 
 void __thiscall
-Online_PatchStreamer::Reset(Online_PatchStreamer *this,CCSPatchType param_1,bool param_2)
+Online_PatchStreamer::Reset
+          (Online_PatchStreamer *this,CCSPatchType patchType,bool persistManifestVersion)
 
 {
   CCSPatchData *pCVar1;
   
-  if (CCS_COMMS < param_1) {
+  if (CCS_COMMS < patchType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_patchsystem.cpp",0x130,
                        ASSERT_TYPE_ASSERT,
@@ -245,7 +247,7 @@ Online_PatchStreamer::Reset(Online_PatchStreamer *this,CCSPatchType param_1,bool
                        "static_cast< int >( patchType ) doesn\'t index static_cast< int >( CCSPatchType::COUNT )\n\t%i not in [0, %i)"
                       );
   }
-  pCVar1 = this->m_ccsPatchData + (int)param_1;
+  pCVar1 = this->m_ccsPatchData + (int)patchType;
   pCVar1->requestedDownload = false;
   pCVar1->requestedManifest = false;
   pCVar1->requestedPreRelease = false;
@@ -255,7 +257,7 @@ Online_PatchStreamer::Reset(Online_PatchStreamer *this,CCSPatchType param_1,bool
   pCVar1->errorDetected = false;
   pCVar1->patchingErrorCode = 0;
   pCVar1->restartRequired = false;
-  psManifestActionResults_t::Reset(&this->m_currentActions,param_1);
+  psManifestActionResults_t::Reset(&this->m_currentActions,patchType);
   pCVar1->downloadInfo[0].valid = false;
   pCVar1->downloadInfo[0].patchFilesNeeded = 0;
   pCVar1->downloadInfo[0].totalPatchBytes = 0;
@@ -276,7 +278,7 @@ Online_PatchStreamer::Reset(Online_PatchStreamer *this,CCSPatchType param_1,bool
   pCVar1->downloadInfo[3].totalPatchBytes = 0;
   pCVar1->downloadInfo[3].streamedPatchBytesTotal = 0;
   pCVar1->downloadInfo[3].streamedPatchBytesCurrent = 0;
-  if (!param_2) {
+  if (!persistManifestVersion) {
     pCVar1->currentManifestVersion = 0x7fff;
   }
   this->m_controllerIndex = -1;
@@ -299,22 +301,22 @@ Online_PatchStreamer::Online_PatchStreamer(Online_PatchStreamer *this)
   ulonglong *puVar5;
   uint *puVar6;
   bool *pbVar7;
-  CCSPatchType CVar8;
-  longlong lVar9;
+  CCSPatchType patchType;
+  longlong lVar8;
   CCSPatchData *this_00;
-  CCSPatchType CVar10;
+  CCSPatchType CVar9;
   
-  CVar8 = CCS_PATCH;
+  patchType = CCS_PATCH;
   this->_padding_ = 0;
   *(undefined1 *)((longlong)&this->_padding_ + 4) = 0;
   this->_padding_ = (longlong)&_vftable_;
   this_00 = this->m_ccsPatchData;
-  lVar9 = 2;
+  lVar8 = 2;
   do {
     CCSPatchData::CCSPatchData(this_00);
     this_00 = this_00 + 1;
-    lVar9 = lVar9 + -1;
-  } while (lVar9 != 0);
+    lVar8 = lVar8 + -1;
+  } while (lVar8 != 0);
   puVar5 = (ulonglong *)&(this->m_currentActions).actionInfoList.field_0x2a0000;
   do {
     puVar4 = (ulonglong *)((longlong)puVar5 + -0x2a0);
@@ -333,7 +335,7 @@ Online_PatchStreamer::Online_PatchStreamer(Online_PatchStreamer *this)
   *(undefined1 **)&(this->m_currentActions).actionInfoList.field_0x2a0010 = puVar1;
   pbVar7 = (this->m_currentActions).valid + 1;
   puVar6 = (this->m_currentActions).allActions;
-  CVar10 = CVar8;
+  CVar9 = patchType;
   do {
     ((psManifestActionResults_t *)(pbVar7 + -1))->valid[0] = false;
     puVar6[2] = 0;
@@ -341,10 +343,10 @@ Online_PatchStreamer::Online_PatchStreamer(Online_PatchStreamer *this)
     *pbVar7 = false;
     puVar6[3] = 0;
     puVar6[1] = 0;
-    CVar10 = CVar10 + COUNT;
+    CVar9 = CVar9 + COUNT;
     puVar6 = puVar6 + 2;
     pbVar7 = pbVar7 + 2;
-  } while (CVar10 < COUNT);
+  } while (CVar9 < COUNT);
   puVar1 = &(this->m_currentActions).actionInfoList.field_0x2a0008;
   puVar3 = *(undefined8 **)&(this->m_currentActions).actionInfoList.field_0x2a0010;
   while (puVar3 != (undefined8 *)puVar1) {
@@ -356,9 +358,9 @@ Online_PatchStreamer::Online_PatchStreamer(Online_PatchStreamer *this)
   *(undefined1 **)puVar1 = puVar1;
   *(undefined1 **)&(this->m_currentActions).actionInfoList.field_0x2a0010 = puVar1;
   do {
-    Reset(this,CVar8,false);
-    CVar8 = CVar8 + CCS_COMMS;
-  } while ((int)CVar8 < 2);
+    Reset(this,patchType,false);
+    patchType = patchType + CCS_COMMS;
+  } while ((int)patchType < 2);
   return this;
 }
 
@@ -392,7 +394,7 @@ void __thiscall Online_PatchStreamer::~Online_PatchStreamer(Online_PatchStreamer
 void __thiscall
 ntl::internal::list_head_base<ntl::internal::list_node<dcacheFileDetails_t_*>_>::remove
           (list_head_base<ntl::internal::list_node<dcacheFileDetails_t_*>_> *this,
-          list_node<dcacheFileDetails_t_*> *param_1)
+          list_node<dcacheFileDetails_t_*> *p_node)
 
 {
   list_node_base *plVar1;
@@ -408,33 +410,33 @@ ntl::internal::list_head_base<ntl::internal::list_node<dcacheFileDetails_t_*>_>:
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0x9e,
                        ASSERT_TYPE_ASSERT,"( empty() == false )","%s");
   }
-  if (param_1 == (list_node<dcacheFileDetails_t_*> *)this) {
+  if (p_node == (list_node<dcacheFileDetails_t_*> *)this) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xa1,
                        ASSERT_TYPE_ASSERT,"( p_node != end() )","%s");
   }
-  if (param_1->_padding_ == 0) {
+  if (p_node->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xa5,
                        ASSERT_TYPE_ASSERT,"( p_node->mp_prev )","%s");
   }
-  if (*(longlong *)(param_1->_padding_ + 8) == 0) {
+  if (*(longlong *)(p_node->_padding_ + 8) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xa6,
                        ASSERT_TYPE_ASSERT,"( p_node->mp_prev->mp_next )","%s");
   }
-  *(longlong *)(param_1->_padding_ + 8) = param_1->_padding_;
-  if (param_1->_padding_ == 0) {
+  *(longlong *)(p_node->_padding_ + 8) = p_node->_padding_;
+  if (p_node->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xaa,
                        ASSERT_TYPE_ASSERT,"( p_node->mp_next )","%s");
   }
-  if (*(longlong *)param_1->_padding_ == 0) {
+  if (*(longlong *)p_node->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xab,
                        ASSERT_TYPE_ASSERT,"( p_node->mp_next->mp_prev )","%s");
   }
-  *(longlong *)param_1->_padding_ = param_1->_padding_;
+  *(longlong *)p_node->_padding_ = p_node->_padding_;
   return;
 }
 
@@ -444,7 +446,7 @@ ntl::internal::list_head_base<ntl::internal::list_node<dcacheFileDetails_t_*>_>:
 void __thiscall
 ntl::internal::list_head_base<ntl::internal::list_node<psManifestActionInfo_t>_>::remove
           (list_head_base<ntl::internal::list_node<psManifestActionInfo_t>_> *this,
-          list_node<psManifestActionInfo_t> *param_1)
+          list_node<psManifestActionInfo_t> *p_node)
 
 {
   list_node_base *plVar1;
@@ -460,33 +462,33 @@ ntl::internal::list_head_base<ntl::internal::list_node<psManifestActionInfo_t>_>
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0x9e,
                        ASSERT_TYPE_ASSERT,"( empty() == false )","%s");
   }
-  if (param_1 == (list_node<psManifestActionInfo_t> *)this) {
+  if (p_node == (list_node<psManifestActionInfo_t> *)this) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xa1,
                        ASSERT_TYPE_ASSERT,"( p_node != end() )","%s");
   }
-  if (param_1->_padding_ == 0) {
+  if (p_node->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xa5,
                        ASSERT_TYPE_ASSERT,"( p_node->mp_prev )","%s");
   }
-  if (*(longlong *)(param_1->_padding_ + 8) == 0) {
+  if (*(longlong *)(p_node->_padding_ + 8) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xa6,
                        ASSERT_TYPE_ASSERT,"( p_node->mp_prev->mp_next )","%s");
   }
-  *(longlong *)(param_1->_padding_ + 8) = param_1->_padding_;
-  if (param_1->_padding_ == 0) {
+  *(longlong *)(p_node->_padding_ + 8) = p_node->_padding_;
+  if (p_node->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xaa,
                        ASSERT_TYPE_ASSERT,"( p_node->mp_next )","%s");
   }
-  if (*(longlong *)param_1->_padding_ == 0) {
+  if (*(longlong *)p_node->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xab,
                        ASSERT_TYPE_ASSERT,"( p_node->mp_next->mp_prev )","%s");
   }
-  *(longlong *)param_1->_padding_ = param_1->_padding_;
+  *(longlong *)p_node->_padding_ = p_node->_padding_;
   return;
 }
 
@@ -533,38 +535,38 @@ bool __thiscall Online_PatchStreamer::Init(Online_PatchStreamer *this)
 void __thiscall
 ntl::internal::list_head_base<ntl::internal::list_node<psManifestActionInfo_t>_>::insert_before
           (list_head_base<ntl::internal::list_node<psManifestActionInfo_t>_> *this,
-          list_node<psManifestActionInfo_t> *param_1,list_node<psManifestActionInfo_t> *param_2)
+          list_node<psManifestActionInfo_t> *p_posNode,list_node<psManifestActionInfo_t> *p_newNode)
 
 {
-  if (param_2 == (list_node<psManifestActionInfo_t> *)0x0) {
+  if (p_newNode == (list_node<psManifestActionInfo_t> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xb4,
                        ASSERT_TYPE_ASSERT,"( p_newNode )","%s");
   }
-  if (param_2->_padding_ != 0) {
+  if (p_newNode->_padding_ != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xb5,
                        ASSERT_TYPE_ASSERT,"( p_newNode->mp_next == 0 )","%s");
   }
-  if (param_2->_padding_ != 0) {
+  if (p_newNode->_padding_ != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xb6,
                        ASSERT_TYPE_ASSERT,"( p_newNode->mp_prev == 0 )","%s");
   }
-  if (param_1 == (list_node<psManifestActionInfo_t> *)0x0) {
+  if (p_posNode == (list_node<psManifestActionInfo_t> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xb9,
                        ASSERT_TYPE_ASSERT,"( p_posNode )","%s");
   }
-  if (param_1->_padding_ == 0) {
+  if (p_posNode->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xba,
                        ASSERT_TYPE_ASSERT,"( p_posNode->mp_prev )","%s");
   }
-  param_2->_padding_ = param_1->_padding_;
-  param_2->_padding_ = (longlong)param_1;
-  param_1->_padding_ = (longlong)param_2;
-  *(list_node<psManifestActionInfo_t> **)(param_2->_padding_ + 8) = param_2;
+  p_newNode->_padding_ = p_posNode->_padding_;
+  p_newNode->_padding_ = (longlong)p_posNode;
+  p_posNode->_padding_ = (longlong)p_newNode;
+  *(list_node<psManifestActionInfo_t> **)(p_newNode->_padding_ + 8) = p_newNode;
   return;
 }
 
@@ -620,7 +622,8 @@ void __thiscall Online_PatchStreamer::OnUnregistered(Online_PatchStreamer *this)
 
 void __thiscall
 Online_PatchStreamer::AllocatePMem
-          (Online_PatchStreamer *this,uchar (**param_1) [917504],psSignedManifestData_t **param_2)
+          (Online_PatchStreamer *this,uchar (**outManifestBuffer) [917504],
+          psSignedManifestData_t **outManifestData)
 
 {
   uchar (*pauVar1) [917504];
@@ -629,17 +632,17 @@ Online_PatchStreamer::AllocatePMem
   PMem_BeginAlloc("patch_system",PMEM_STACK_GAME);
   pauVar1 = PMem_Alloc(0xe0000,0x40,MEM_POOL_MAIN,PMEM_STACK_GAME,
                        "patch_system:m_currentManifestBuffer");
-  *param_1 = pauVar1;
+  *outManifestBuffer = pauVar1;
   ppVar2 = PMem_Alloc(0xdc10c,0x40,MEM_POOL_MAIN,PMEM_STACK_GAME,
                       "patch_system:m_currentManifestData");
-  *param_2 = ppVar2;
+  *outManifestData = ppVar2;
   PMem_EndAlloc("patch_system",PMEM_STACK_GAME);
-  if (*param_1 == (uchar (*) [917504])0x0) {
+  if (*outManifestBuffer == (uchar (*) [917504])0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_patchsystem.cpp",0xdf,
                        ASSERT_TYPE_ASSERT,"(*outManifestBuffer)","%s");
   }
-  if (*param_2 == (psSignedManifestData_t *)0x0) {
+  if (*outManifestData == (psSignedManifestData_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_patchsystem.cpp",0xe0,
                        ASSERT_TYPE_ASSERT,"(*outManifestData)","%s");
@@ -671,7 +674,7 @@ void __thiscall Online_PatchStreamer::FreePMem(Online_PatchStreamer *this)
 // global DVARINT_online_patching_fetch_prerelease 150a519b8 HighGlobal dvar_t * (8)
 
 bool __thiscall
-Online_PatchStreamer::CheckManifestUpdate(Online_PatchStreamer *this,CCSPatchType param_1)
+Online_PatchStreamer::CheckManifestUpdate(Online_PatchStreamer *this,CCSPatchType patchType)
 
 {
   dvar_t *pdVar1;
@@ -691,7 +694,7 @@ Online_PatchStreamer::CheckManifestUpdate(Online_PatchStreamer *this,CCSPatchTyp
                           );
       }
       Dvar_CheckFrontendServerThread(DVARINT_online_patching_fetch_prerelease);
-      bVar2 = FetchManifest(this,param_1,(pdVar1->current).integer != 0);
+      bVar2 = FetchManifest(this,patchType,(pdVar1->current).integer != 0);
       return bVar2;
     }
   }
@@ -704,13 +707,13 @@ Online_PatchStreamer::CheckManifestUpdate(Online_PatchStreamer *this,CCSPatchTyp
 
 void __thiscall
 Online_PatchStreamer::UpdatePatchingStatus
-          (Online_PatchStreamer *this,CCSPatchType param_1,GameModeType param_2)
+          (Online_PatchStreamer *this,CCSPatchType patchType,GameModeType gamemode)
 
 {
   int iVar1;
-  char *pcVar2;
+  char *msg;
   
-  if (CCS_COMMS < param_1) {
+  if (CCS_COMMS < patchType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_patchsystem.cpp",0x130,
                        ASSERT_TYPE_ASSERT,
@@ -719,15 +722,15 @@ Online_PatchStreamer::UpdatePatchingStatus
                        "static_cast< int >( patchType ) doesn\'t index static_cast< int >( CCSPatchType::COUNT )\n\t%i not in [0, %i)"
                       );
   }
-  if (((this->m_ccsPatchData[(int)param_1].patchingStatus != PS_PATCHING_FAILED) &&
-      (this->m_ccsPatchData[(int)param_1].downloadInfo[param_2].valid != false)) &&
-     ((this->m_currentActions).valid[(int)param_1] != false)) {
-    if (this->m_ccsPatchData[(int)param_1].downloadInfo[param_2].patchFilesNeeded < 1) {
-      pcVar2 = va("UpdatePatchingStatus: All patch files acquired for mode %d");
-      OnlineSystem::DebugLog((OnlineSystem *)this,pcVar2);
-      if ((this->m_ccsPatchData[(int)param_1].restartRequired == false) &&
-         (((this->m_currentActions).allActions[(int)param_1] & 0x40f) == 0)) {
-        this->m_ccsPatchData[(int)param_1].patchingStatus = PS_PATCHING_COMPLETE;
+  if (((this->m_ccsPatchData[(int)patchType].patchingStatus != PS_PATCHING_FAILED) &&
+      (this->m_ccsPatchData[(int)patchType].downloadInfo[gamemode].valid != false)) &&
+     ((this->m_currentActions).valid[(int)patchType] != false)) {
+    if (this->m_ccsPatchData[(int)patchType].downloadInfo[gamemode].patchFilesNeeded < 1) {
+      msg = ::va("UpdatePatchingStatus: All patch files acquired for mode %d");
+      OnlineSystem::DebugLog((OnlineSystem *)this,msg);
+      if ((this->m_ccsPatchData[(int)patchType].restartRequired == false) &&
+         (((this->m_currentActions).allActions[(int)patchType] & 0x40f) == 0)) {
+        this->m_ccsPatchData[(int)patchType].patchingStatus = PS_PATCHING_COMPLETE;
       }
       else {
         if (DVARINT_ccs_sendActionReport != (dvar_t *)0x0) {
@@ -738,11 +741,11 @@ Online_PatchStreamer::UpdatePatchingStatus
           }
         }
         OnlineSystem::DebugLog((OnlineSystem *)this,"UpdatePatchingStatus: Restart requested.");
-        this->m_ccsPatchData[(int)param_1].patchingStatus = PS_PATCHING_COMPLETE_RESTART;
+        this->m_ccsPatchData[(int)patchType].patchingStatus = PS_PATCHING_COMPLETE_RESTART;
       }
     }
     else {
-      this->m_ccsPatchData[(int)param_1].patchingStatus = PS_PATCHING_IN_PROGRESS;
+      this->m_ccsPatchData[(int)patchType].patchingStatus = PS_PATCHING_IN_PROGRESS;
     }
   }
   return;
@@ -752,10 +755,10 @@ Online_PatchStreamer::UpdatePatchingStatus
 // 140E21710  GetCCSPatchData  (online/online_patchsystem.cpp:303)
 
 CCSPatchData * __thiscall
-Online_PatchStreamer::GetCCSPatchData(Online_PatchStreamer *this,CCSPatchType param_1)
+Online_PatchStreamer::GetCCSPatchData(Online_PatchStreamer *this,CCSPatchType patchType)
 
 {
-  if (CCS_COMMS < param_1) {
+  if (CCS_COMMS < patchType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_patchsystem.cpp",0x130,
                        ASSERT_TYPE_ASSERT,
@@ -764,7 +767,7 @@ Online_PatchStreamer::GetCCSPatchData(Online_PatchStreamer *this,CCSPatchType pa
                        "static_cast< int >( patchType ) doesn\'t index static_cast< int >( CCSPatchType::COUNT )\n\t%i not in [0, %i)"
                       );
   }
-  return this->m_ccsPatchData + (int)param_1;
+  return this->m_ccsPatchData + (int)patchType;
 }
 
 
@@ -775,17 +778,17 @@ void __thiscall Online_PatchStreamer::Frame(Online_PatchStreamer *this)
 
 {
   dvar_t *pdVar1;
-  GameModeType GVar2;
-  bool bVar3;
-  int iVar4;
-  CCSPatchType CVar5;
-  PSPatchingStatus *pPVar6;
+  GameModeType gameMode;
+  bool bVar2;
+  int iVar3;
+  CCSPatchType patchType;
+  PSPatchingStatus *pPVar4;
   
-  GVar2 = Com_GameMode_GetActiveGameMode();
-  CVar5 = CCS_PATCH;
-  pPVar6 = &this->m_ccsPatchData[0].patchingStatus;
+  gameMode = Com_GameMode_GetActiveGameMode();
+  patchType = CCS_PATCH;
+  pPVar4 = &this->m_ccsPatchData[0].patchingStatus;
   do {
-    if (CCS_COMMS < CVar5) {
+    if (CCS_COMMS < patchType) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_patchsystem.cpp",
                          0x130,ASSERT_TYPE_ASSERT,
@@ -794,16 +797,16 @@ void __thiscall Online_PatchStreamer::Frame(Online_PatchStreamer *this)
                          "static_cast< int >( patchType ) doesn\'t index static_cast< int >( CCSPatchType::COUNT )\n\t%i not in [0, %i)"
                         );
     }
-    if (((CCSPatchData *)(pPVar6 + -0x59))->requestedDownload == false) {
-      if (*pPVar6 == PS_PATCHING_IN_PROGRESS) {
-        ProcessDownloadActions(this,CVar5,GVar2,false,true);
+    if (((CCSPatchData *)(pPVar4 + -0x59))->requestedDownload == false) {
+      if (*pPVar4 == PS_PATCHING_IN_PROGRESS) {
+        ProcessDownloadActions(this,patchType,gameMode,false,true);
       }
       else {
 LAB_140e1f236:
-        bVar3 = Com_FrontEnd_IsInFrontEnd();
-        if (bVar3) {
-          iVar4 = Sys_Milliseconds();
-          if (this->m_manifestUpdateNextCheckTime <= iVar4) {
+        bVar2 = Com_FrontEnd_IsInFrontEnd();
+        if (bVar2) {
+          iVar3 = Sys_Milliseconds();
+          if (this->m_manifestUpdateNextCheckTime <= iVar3) {
             this->m_manifestUpdateCheckAttemptCount = this->m_manifestUpdateCheckAttemptCount + 1;
             pdVar1 = DVARINT_online_patching_fetch_prerelease;
             if (DVARINT_online_patching_fetch_prerelease == (dvar_t *)0x0) {
@@ -813,15 +816,15 @@ LAB_140e1f236:
                                  "%s\n\tDvar %s accessed after deregistration");
             }
             Dvar_CheckFrontendServerThread(DVARINT_online_patching_fetch_prerelease);
-            FetchManifest(this,CVar5,(pdVar1->current).integer != 0);
+            FetchManifest(this,patchType,(pdVar1->current).integer != 0);
           }
         }
       }
     }
-    else if (*pPVar6 != PS_PATCHING_IN_PROGRESS) goto LAB_140e1f236;
-    CVar5 = CVar5 + CCS_COMMS;
-    pPVar6 = pPVar6 + 100;
-    if (1 < (int)CVar5) {
+    else if (*pPVar4 != PS_PATCHING_IN_PROGRESS) goto LAB_140e1f236;
+    patchType = patchType + CCS_COMMS;
+    pPVar4 = pPVar4 + 100;
+    if (1 < (int)patchType) {
       return;
     }
   } while( true );
@@ -833,20 +836,21 @@ LAB_140e1f236:
 // global s_instance 14794f230 HighGlobal int (4)
 // global DVARINT_online_patching_fetch_prerelease 150a519b8 HighGlobal dvar_t * (8)
 
-void __thiscall Online_PatchStreamer::ControllerFrame(Online_PatchStreamer *this,int param_1)
+void __thiscall
+Online_PatchStreamer::ControllerFrame(Online_PatchStreamer *this,int controllerIndex)
 
 {
   dvar_t *pdVar1;
   bool bVar2;
   int iVar3;
   CCSPatchData *pCVar4;
-  CCSPatchType CVar5;
-  bool *pbVar6;
+  CCSPatchType patchType;
+  bool *pbVar5;
   
-  CVar5 = CCS_PATCH;
-  pbVar6 = &s_instance.m_ccsPatchData[0].downloadedManifest;
+  patchType = CCS_PATCH;
+  pbVar5 = &s_instance.m_ccsPatchData[0].downloadedManifest;
   do {
-    if (CCS_COMMS < CVar5) {
+    if (CCS_COMMS < patchType) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_patchsystem.cpp",
                          0x130,ASSERT_TYPE_ASSERT,
@@ -855,8 +859,8 @@ void __thiscall Online_PatchStreamer::ControllerFrame(Online_PatchStreamer *this
                          "static_cast< int >( patchType ) doesn\'t index static_cast< int >( CCSPatchType::COUNT )\n\t%i not in [0, %i)"
                         );
     }
-    if (((*pbVar6 == false) && (s_patchFenceDependenciesMet[param_1] != false)) &&
-       (bVar2 = Live_IsUserSignedInToDemonware(param_1),
+    if (((*pbVar5 == false) && (s_patchFenceDependenciesMet[controllerIndex] != false)) &&
+       (bVar2 = Live_IsUserSignedInToDemonware(controllerIndex),
        pdVar1 = DVARBOOL_online_ccs_cs_support_enabled, bVar2)) {
       if (DVARBOOL_online_ccs_cs_support_enabled == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -866,20 +870,21 @@ void __thiscall Online_PatchStreamer::ControllerFrame(Online_PatchStreamer *this
       }
       Dvar_CheckFrontendServerThread(DVARBOOL_online_ccs_cs_support_enabled);
       if (((((pdVar1->current).enabled == false) ||
-           (bVar2 = LiveStorage_CS_IsAvailable(param_1), bVar2)) &&
-          ((iVar3 = param_1, s_instance.m_controllerIndex == -1 ||
-           (iVar3 = s_instance.m_controllerIndex, s_instance.m_controllerIndex == param_1)))) &&
-         ((s_instance.m_controllerIndex = iVar3, pCVar4 = GetCCSPatchData(&s_instance,CVar5),
-          pCVar4->requestedManifest == false && (pCVar4->downloadedManifest == false)))) {
+           (bVar2 = LiveStorage_CS_IsAvailable(controllerIndex), bVar2)) &&
+          ((iVar3 = controllerIndex, s_instance.m_controllerIndex == -1 ||
+           (iVar3 = s_instance.m_controllerIndex, s_instance.m_controllerIndex == controllerIndex)))
+          ) && ((s_instance.m_controllerIndex = iVar3,
+                pCVar4 = GetCCSPatchData(&s_instance,patchType), pCVar4->requestedManifest == false
+                && (pCVar4->downloadedManifest == false)))) {
         iVar3 = Dvar_GetInt_Internal_DebugName
                           (DVARINT_online_patching_fetch_prerelease,
                            "online_patching_fetch_prerelease");
-        FetchManifest(&s_instance,CVar5,iVar3 != 0);
+        FetchManifest(&s_instance,patchType,iVar3 != 0);
       }
     }
-    CVar5 = CVar5 + CCS_COMMS;
-    pbVar6 = pbVar6 + 100;
-  } while ((int)CVar5 < 2);
+    patchType = patchType + CCS_COMMS;
+    pbVar5 = pbVar5 + 100;
+  } while ((int)patchType < 2);
   return;
 }
 
@@ -887,18 +892,19 @@ void __thiscall Online_PatchStreamer::ControllerFrame(Online_PatchStreamer *this
 // 140E1F510  OnSignedIn  (online/online_patchsystem.cpp:343)
 
 void __thiscall
-Online_PatchStreamer::OnSignedIn(Online_PatchStreamer *this,int param_1,GenericSignInState param_2)
+Online_PatchStreamer::OnSignedIn
+          (Online_PatchStreamer *this,int controllerIndex,GenericSignInState signinState)
 
 {
   bool bVar1;
-  CCSPatchType CVar2;
-  bool *pbVar3;
+  CCSPatchType patchType;
+  bool *pbVar2;
   
-  if (this->m_controllerIndex == param_1) {
-    CVar2 = CCS_PATCH;
-    pbVar3 = &this->m_ccsPatchData[0].downloadedManifest;
+  if (this->m_controllerIndex == controllerIndex) {
+    patchType = CCS_PATCH;
+    pbVar2 = &this->m_ccsPatchData[0].downloadedManifest;
     do {
-      if (CCS_COMMS < CVar2) {
+      if (CCS_COMMS < patchType) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_patchsystem.cpp",
                            0x130,ASSERT_TYPE_ASSERT,
@@ -907,18 +913,19 @@ Online_PatchStreamer::OnSignedIn(Online_PatchStreamer *this,int param_1,GenericS
                            "static_cast< int >( patchType ) doesn\'t index static_cast< int >( CCSPatchType::COUNT )\n\t%i not in [0, %i)"
                           );
       }
-      if ((pbVar3[-2] == false) && (*pbVar3 == false)) {
+      if ((pbVar2[-2] == false) && (*pbVar2 == false)) {
         bVar1 = false;
       }
       else {
         bVar1 = true;
       }
-      if (((bVar1) && (1 < (byte)(pbVar3[0x56] - PS_PATCHING_COMPLETE))) && ((int)param_2 < 3)) {
-        Reset(this,CVar2,true);
+      if (((bVar1) && (1 < (byte)(pbVar2[0x56] - PS_PATCHING_COMPLETE))) && ((int)signinState < 3))
+      {
+        Reset(this,patchType,true);
       }
-      CVar2 = CVar2 + CCS_COMMS;
-      pbVar3 = pbVar3 + 100;
-    } while ((int)CVar2 < 2);
+      patchType = patchType + CCS_COMMS;
+      pbVar2 = pbVar2 + 100;
+    } while ((int)patchType < 2);
   }
   return;
 }
@@ -928,21 +935,21 @@ Online_PatchStreamer::OnSignedIn(Online_PatchStreamer *this,int param_1,GenericS
 
 void __thiscall
 Online_PatchStreamer::OnSignedOut
-          (Online_PatchStreamer *this,int param_1,GenericSignOutState param_2)
+          (Online_PatchStreamer *this,int controllerIndex,GenericSignOutState signOutState)
 
 {
-  char *pcVar1;
-  CCSPatchType CVar2;
+  char *msg;
+  CCSPatchType patchType;
   
-  pcVar1 = va("Online_PatchStreamer::OnSignedOut: m_controllerIndex=%d, controllerIndex=%d ");
-  OnlineSystem::DebugLog((OnlineSystem *)this,pcVar1);
-  CVar2 = CCS_PATCH;
+  msg = ::va("Online_PatchStreamer::OnSignedOut: m_controllerIndex=%d, controllerIndex=%d ");
+  OnlineSystem::DebugLog((OnlineSystem *)this,msg);
+  patchType = CCS_PATCH;
   do {
-    if (this->m_controllerIndex == param_1) {
-      Reset(this,CVar2,true);
+    if (this->m_controllerIndex == controllerIndex) {
+      Reset(this,patchType,true);
     }
-    CVar2 = CVar2 + CCS_COMMS;
-  } while ((int)CVar2 < 2);
+    patchType = patchType + CCS_COMMS;
+  } while ((int)patchType < 2);
   return;
 }
 
@@ -950,19 +957,19 @@ Online_PatchStreamer::OnSignedOut
 // 140E1F690  OnDisconnect  (online/online_patchsystem.cpp:378)
 
 void __thiscall
-Online_PatchStreamer::OnDisconnect(Online_PatchStreamer *this,ONLINE_DISCONNECT param_1)
+Online_PatchStreamer::OnDisconnect(Online_PatchStreamer *this,ONLINE_DISCONNECT reason)
 
 {
-  char *pcVar1;
-  CCSPatchType CVar2;
+  char *msg;
+  CCSPatchType patchType;
   
-  pcVar1 = va("Online_PatchStreamer::OnDisconnect: m_controllerIndex=%d, reason=%d ");
-  OnlineSystem::DebugLog((OnlineSystem *)this,pcVar1);
-  CVar2 = CCS_PATCH;
+  msg = ::va("Online_PatchStreamer::OnDisconnect: m_controllerIndex=%d, reason=%d ");
+  OnlineSystem::DebugLog((OnlineSystem *)this,msg);
+  patchType = CCS_PATCH;
   do {
-    Reset(this,CVar2,true);
-    CVar2 = CVar2 + CCS_COMMS;
-  } while ((int)CVar2 < 2);
+    Reset(this,patchType,true);
+    patchType = patchType + CCS_COMMS;
+  } while ((int)patchType < 2);
   return;
 }
 
@@ -970,7 +977,7 @@ Online_PatchStreamer::OnDisconnect(Online_PatchStreamer *this,ONLINE_DISCONNECT 
 // 140E1F6F0  RegisterLuaFunctions  (online/online_patchsystem.cpp:390)
 
 void __thiscall
-Online_PatchStreamer::RegisterLuaFunctions(Online_PatchStreamer *this,lua_State *param_1)
+Online_PatchStreamer::RegisterLuaFunctions(Online_PatchStreamer *this,lua_State *luaVM)
 
 {
   return;
@@ -980,10 +987,10 @@ Online_PatchStreamer::RegisterLuaFunctions(Online_PatchStreamer *this,lua_State 
 // 140E201E0  DoWeHaveManifest  (online/online_patchsystem.cpp:396)
 
 bool __thiscall
-Online_PatchStreamer::DoWeHaveManifest(Online_PatchStreamer *this,CCSPatchType param_1)
+Online_PatchStreamer::DoWeHaveManifest(Online_PatchStreamer *this,CCSPatchType patchType)
 
 {
-  if (CCS_COMMS < param_1) {
+  if (CCS_COMMS < patchType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_patchsystem.cpp",0x130,
                        ASSERT_TYPE_ASSERT,
@@ -992,7 +999,7 @@ Online_PatchStreamer::DoWeHaveManifest(Online_PatchStreamer *this,CCSPatchType p
                        "static_cast< int >( patchType ) doesn\'t index static_cast< int >( CCSPatchType::COUNT )\n\t%i not in [0, %i)"
                       );
   }
-  return this->m_ccsPatchData[(int)param_1].downloadedManifest;
+  return this->m_ccsPatchData[(int)patchType].downloadedManifest;
 }
 
 
@@ -1001,7 +1008,8 @@ Online_PatchStreamer::DoWeHaveManifest(Online_PatchStreamer *this,CCSPatchType p
 // global DVARINT_online_patching_fetch_prerelease 150a519b8 HighGlobal dvar_t * (8)
 
 bool __thiscall
-Online_PatchStreamer::StartPatchProcess(Online_PatchStreamer *this,CCSPatchType param_1,int param_2)
+Online_PatchStreamer::StartPatchProcess
+          (Online_PatchStreamer *this,CCSPatchType patchType,int controllerIndex)
 
 {
   dvar_t *pdVar1;
@@ -1009,7 +1017,7 @@ Online_PatchStreamer::StartPatchProcess(Online_PatchStreamer *this,CCSPatchType 
   int iVar3;
   CCSPatchData *pCVar4;
   
-  bVar2 = Live_IsUserSignedInToDemonware(param_2);
+  bVar2 = Live_IsUserSignedInToDemonware(controllerIndex);
   pdVar1 = DVARBOOL_online_ccs_cs_support_enabled;
   if (bVar2) {
     if (DVARBOOL_online_ccs_cs_support_enabled == (dvar_t *)0x0) {
@@ -1019,21 +1027,21 @@ Online_PatchStreamer::StartPatchProcess(Online_PatchStreamer *this,CCSPatchType 
     }
     Dvar_CheckFrontendServerThread(DVARBOOL_online_ccs_cs_support_enabled);
     if (((pdVar1->current).enabled != false) &&
-       (bVar2 = LiveStorage_CS_IsAvailable(param_2), !bVar2)) {
+       (bVar2 = LiveStorage_CS_IsAvailable(controllerIndex), !bVar2)) {
       return false;
     }
     if (this->m_controllerIndex == -1) {
-      this->m_controllerIndex = param_2;
+      this->m_controllerIndex = controllerIndex;
     }
-    else if (this->m_controllerIndex != param_2) {
+    else if (this->m_controllerIndex != controllerIndex) {
       return false;
     }
-    pCVar4 = GetCCSPatchData(this,param_1);
+    pCVar4 = GetCCSPatchData(this,patchType);
     if ((pCVar4->requestedManifest == false) && (pCVar4->downloadedManifest == false)) {
       iVar3 = Dvar_GetInt_Internal_DebugName
                         (DVARINT_online_patching_fetch_prerelease,"online_patching_fetch_prerelease"
                         );
-      bVar2 = FetchManifest(this,param_1,iVar3 != 0);
+      bVar2 = FetchManifest(this,patchType,iVar3 != 0);
       return bVar2;
     }
   }
@@ -1043,10 +1051,10 @@ Online_PatchStreamer::StartPatchProcess(Online_PatchStreamer *this,CCSPatchType 
 
 // 140E23780  PatchFenceDependenciesUpdated  (online/online_patchsystem.cpp:484)
 
-void __cdecl PatchFenceDependenciesUpdated(int param_1,bool param_2)
+void __cdecl PatchFenceDependenciesUpdated(int controllerIndex,bool value)
 
 {
-  s_patchFenceDependenciesMet[param_1] = param_2;
+  s_patchFenceDependenciesMet[controllerIndex] = value;
   return;
 }
 
@@ -1093,40 +1101,41 @@ void __thiscall Online_PatchStreamer::OnFenceReset(Online_PatchStreamer *this)
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bool __thiscall
-Online_PatchStreamer::FetchManifest(Online_PatchStreamer *this,CCSPatchType param_1,bool param_2)
+Online_PatchStreamer::FetchManifest
+          (Online_PatchStreamer *this,CCSPatchType patchType,bool preRelease)
 
 {
   dvar_t *pdVar1;
   bool bVar2;
-  char *pcVar3;
-  Online_ErrorReporting *pOVar4;
-  CCSPatchData *pCVar5;
+  char *contextString;
+  Online_ErrorReporting *pOVar3;
+  CCSPatchData *pCVar4;
   Online_CachedContentStreamer *this_00;
-  int iVar6;
-  uint uVar7;
+  int iVar5;
+  uint fileVersion;
   undefined1 auStackY_198 [32];
   char local_138 [256];
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_198;
   if (this->m_controllerIndex == -1) {
-    pcVar3 = va("%d");
-    pOVar4 = Online_ErrorReporting::GetInstancePtr();
-    Online_ErrorReporting::ReportError(pOVar4,MANIFEST_FETCH_CONTROLLER,pcVar3);
-    pCVar5 = GetCCSPatchData(this,param_1);
-    pCVar5->patchingStatus = PS_PATCHING_FAILED;
+    contextString = ::va("%d");
+    pOVar3 = Online_ErrorReporting::GetInstancePtr();
+    Online_ErrorReporting::ReportError(pOVar3,MANIFEST_FETCH_CONTROLLER,contextString);
+    pCVar4 = GetCCSPatchData(this,patchType);
+    pCVar4->patchingStatus = PS_PATCHING_FAILED;
     OnlineErrorManager::SetLastRecordedErrorCode
-              (&g_onlineMgr.m_errorManager,MANIFEST_FETCH_CONTROLLER,pcVar3);
-    iVar6 = 0;
+              (&g_onlineMgr.m_errorManager,MANIFEST_FETCH_CONTROLLER,contextString);
+    iVar5 = 0;
     do {
-      if (0x40 < iVar6) break;
-      iVar6 = iVar6 + 1;
-    } while ((0x10000000000000U >> ((byte)iVar6 & 0x3f) & 1) == 0);
-    pCVar5->patchingErrorCode = iVar6;
+      if (0x40 < iVar5) break;
+      iVar5 = iVar5 + 1;
+    } while ((0x10000000000000U >> ((byte)iVar5 & 0x3f) & 1) == 0);
+    pCVar4->patchingErrorCode = iVar5;
     bVar2 = false;
   }
   else {
-    GetManifestFileName(this,param_1,local_138);
+    GetManifestFileName(this,patchType,local_138);
     pdVar1 = DVARINT_patchmanifestversionoverride;
     if (DVARINT_patchmanifestversionoverride == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1134,31 +1143,31 @@ Online_PatchStreamer::FetchManifest(Online_PatchStreamer *this,CCSPatchType para
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARINT_patchmanifestversionoverride);
-    uVar7 = (pdVar1->current).unsignedInt;
-    if (uVar7 == 0) {
-      uVar7 = param_2 + 1;
+    fileVersion = (pdVar1->current).unsignedInt;
+    if (fileVersion == 0) {
+      fileVersion = preRelease + 1;
     }
-    pCVar5 = GetCCSPatchData(this,param_1);
+    pCVar4 = GetCCSPatchData(this,patchType);
     this_00 = Online_CachedContentStreamer::GetInstance();
     bVar2 = Online_CachedContentStreamer::TryRequestStreamToCache
                       (this_00,this->m_controllerIndex,DCACHE_TYPE_PERSISTENT,DCACHE_LOC_CCS_DEFAULT
-                       ,local_138,uVar7,true,param_1,PatchStreamer_OnManifestSuccess,
+                       ,local_138,fileVersion,true,patchType,PatchStreamer_OnManifestSuccess,
                        PatchStreamer_OnManifestFailure,PatchStreamer_OnManifestProgress);
     if (!bVar2) {
-      pOVar4 = Online_ErrorReporting::GetInstancePtr();
-      Online_ErrorReporting::ReportError(pOVar4,FETCH_MANIFEST,(char *)0x0);
-      pCVar5 = GetCCSPatchData(this,param_1);
-      pCVar5->patchingStatus = PS_PATCHING_FAILED;
+      pOVar3 = Online_ErrorReporting::GetInstancePtr();
+      Online_ErrorReporting::ReportError(pOVar3,FETCH_MANIFEST,(char *)0x0);
+      pCVar4 = GetCCSPatchData(this,patchType);
+      pCVar4->patchingStatus = PS_PATCHING_FAILED;
       OnlineErrorManager::SetLastRecordedErrorCode
                 (&g_onlineMgr.m_errorManager,FETCH_MANIFEST,(char *)0x0);
-      pCVar5->patchingErrorCode = 0;
+      pCVar4->patchingErrorCode = 0;
     }
     else {
-      iVar6 = Sys_Milliseconds();
+      iVar5 = Sys_Milliseconds();
       this->m_manifestUpdateNextCheckTime =
-           iVar6 + (patchManifestUpdateCheckMinutes->current).integer * 60000;
-      pCVar5->requestedManifest = true;
-      pCVar5->requestedPreRelease = param_2;
+           iVar5 + (patchManifestUpdateCheckMinutes->current).integer * 60000;
+      pCVar4->requestedManifest = true;
+      pCVar4->requestedPreRelease = preRelease;
     }
     bVar2 = bVar2;
   }
@@ -1172,8 +1181,8 @@ Online_PatchStreamer::FetchManifest(Online_PatchStreamer *this,CCSPatchType para
 
 bool __thiscall
 Online_PatchStreamer::PerformManifestDownloadAction
-          (Online_PatchStreamer *this,CCSPatchType param_1,GameModeType param_2,
-          psManifestActionInfo_t *param_3)
+          (Online_PatchStreamer *this,CCSPatchType patchType,GameModeType gameMode,
+          psManifestActionInfo_t *actionInfo)
 
 {
   bool bVar1;
@@ -1183,7 +1192,7 @@ Online_PatchStreamer::PerformManifestDownloadAction
   Online_ErrorReporting *this_01;
   int iVar4;
   
-  if (param_3->action != PATCH_MAN_ACT_DOWNLOAD) {
+  if (actionInfo->action != PATCH_MAN_ACT_DOWNLOAD) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_patchsystem.cpp",0x261,
                        ASSERT_TYPE_ASSERT,"(actionInfo.action == PATCH_MAN_ACT_DOWNLOAD)","%s");
@@ -1195,25 +1204,26 @@ Online_PatchStreamer::PerformManifestDownloadAction
   }
   this_00 = Online_CachedContentStreamer::GetInstance();
   bVar1 = Online_CachedContentStreamer::TryRequestStreamToCache
-                    (this_00,this->m_controllerIndex,param_3->dcacheType,
-                     (param_3->fileDetails).m_location,(param_3->fileDetails).m_name,
-                     (param_3->fileDetails).m_version,true,param_1,PatchStreamer_OnPatchFileSuccess,
-                     PatchStreamer_OnPatchFileFailure,PatchStreamer_OnPatchFileProgress);
+                    (this_00,this->m_controllerIndex,actionInfo->dcacheType,
+                     (actionInfo->fileDetails).m_location,(actionInfo->fileDetails).m_name,
+                     (actionInfo->fileDetails).m_version,true,patchType,
+                     PatchStreamer_OnPatchFileSuccess,PatchStreamer_OnPatchFileFailure,
+                     PatchStreamer_OnPatchFileProgress);
   if (bVar1) {
-    pcVar2 = va(
-               "PerformManifestDownloadAction: contorller Idx:%d, action:%d, cacheType:%d, location:%d, name:%s\n"
-               );
+    pcVar2 = ::va(
+                 "PerformManifestDownloadAction: contorller Idx:%d, action:%d, cacheType:%d, location:%d, name:%s\n"
+                 );
     OnlineSystem::DebugLog((OnlineSystem *)this,pcVar2);
-    pCVar3 = GetCCSPatchData(this,param_1);
+    pCVar3 = GetCCSPatchData(this,patchType);
     pCVar3->requestedDownload = true;
-    pCVar3->requestedContext = param_2;
+    pCVar3->requestedContext = gameMode;
     bVar1 = true;
   }
   else {
-    pcVar2 = va("%d,%s,%d,%d");
+    pcVar2 = ::va("%d,%s,%d,%d");
     this_01 = Online_ErrorReporting::GetInstancePtr();
     Online_ErrorReporting::ReportError(this_01,FETCH_MANIFEST_ENTRY,pcVar2);
-    pCVar3 = GetCCSPatchData(this,param_1);
+    pCVar3 = GetCCSPatchData(this,patchType);
     pCVar3->patchingStatus = PS_PATCHING_FAILED;
     OnlineErrorManager::SetLastRecordedErrorCode
               (&g_onlineMgr.m_errorManager,FETCH_MANIFEST_ENTRY,pcVar2);
@@ -1232,14 +1242,14 @@ Online_PatchStreamer::PerformManifestDownloadAction
 // 140E216D0  GetActionContext  (online/online_patchsystem.cpp:672)
 
 PatchManifestActionContext __thiscall
-Online_PatchStreamer::GetActionContext(Online_PatchStreamer *this,GameModeType param_1)
+Online_PatchStreamer::GetActionContext(Online_PatchStreamer *this,GameModeType gameMode)
 
 {
-  if (param_1 == SP) {
+  if (gameMode == SP) {
     return PATCH_MAN_ACT_CONTEXT_SP;
   }
-  if (param_1 != MP) {
-    if (param_1 != CP) {
+  if (gameMode != MP) {
+    if (gameMode != CP) {
       return PATCH_MAN_ACT_CONTEXT_SHARED;
     }
     return PATCH_MAN_ACT_CONTEXT_CP;
@@ -1254,25 +1264,25 @@ Online_PatchStreamer::GetActionContext(Online_PatchStreamer *this,GameModeType p
 
 void __thiscall
 Online_PatchStreamer::ProcessDownloadActions
-          (Online_PatchStreamer *this,CCSPatchType param_1,GameModeType param_2,bool param_3,
-          bool param_4)
+          (Online_PatchStreamer *this,CCSPatchType patchType,GameModeType gameMode,bool reevaluate,
+          bool requestDownload)
 
 {
   CCSPatchData *pCVar1;
   GameModeType GVar2;
   undefined1 *puVar3;
   list_node<psManifestActionInfo_t> *plVar4;
-  list_node<psManifestActionInfo_t> *plVar5;
-  dvar_t *pdVar6;
-  bool bVar7;
-  char cVar8;
-  int iVar9;
-  char *pcVar10;
-  int *piVar11;
-  uint uVar12;
-  PatchManifestActionContext PVar13;
+  list_node<psManifestActionInfo_t> *p_node;
+  dvar_t *pdVar5;
+  bool bVar6;
+  char cVar7;
+  int iVar8;
+  char *msg;
+  int *piVar9;
+  uint uVar10;
+  PatchManifestActionContext PVar11;
   
-  if (CCS_COMMS < param_1) {
+  if (CCS_COMMS < patchType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_patchsystem.cpp",0x130,
                        ASSERT_TYPE_ASSERT,
@@ -1281,40 +1291,40 @@ Online_PatchStreamer::ProcessDownloadActions
                        "static_cast< int >( patchType ) doesn\'t index static_cast< int >( CCSPatchType::COUNT )\n\t%i not in [0, %i)"
                       );
   }
-  pCVar1 = this->m_ccsPatchData + (int)param_1;
-  if ((this->m_currentActions).valid[(int)param_1] != false) {
-    if (param_2 == SP) {
-      PVar13 = PATCH_MAN_ACT_CONTEXT_SP|PATCH_MAN_ACT_CONTEXT_SHARED;
+  pCVar1 = this->m_ccsPatchData + (int)patchType;
+  if ((this->m_currentActions).valid[(int)patchType] != false) {
+    if (gameMode == SP) {
+      PVar11 = PATCH_MAN_ACT_CONTEXT_SP|PATCH_MAN_ACT_CONTEXT_SHARED;
     }
-    else if (param_2 == MP) {
-      PVar13 = PATCH_MAN_ACT_CONTEXT_MP|PATCH_MAN_ACT_CONTEXT_SHARED;
+    else if (gameMode == MP) {
+      PVar11 = PATCH_MAN_ACT_CONTEXT_MP|PATCH_MAN_ACT_CONTEXT_SHARED;
     }
-    else if (param_2 == CP) {
-      PVar13 = PATCH_MAN_ACT_CONTEXT_CP|PATCH_MAN_ACT_CONTEXT_SHARED;
+    else if (gameMode == CP) {
+      PVar11 = PATCH_MAN_ACT_CONTEXT_CP|PATCH_MAN_ACT_CONTEXT_SHARED;
     }
     else {
-      PVar13 = PATCH_MAN_ACT_CONTEXT_SHARED;
+      PVar11 = PATCH_MAN_ACT_CONTEXT_SHARED;
     }
-    bVar7 = pCVar1->downloadInfo[param_2].valid;
-    if ((param_3) || (bVar7 == false)) {
-      pCVar1->downloadInfo[param_2].patchFilesNeeded = 0;
-      pCVar1->downloadInfo[param_2].totalPatchBytes = 0;
-      pCVar1->downloadInfo[param_2].streamedPatchBytesTotal = 0;
-      pCVar1->downloadInfo[param_2].streamedPatchBytesCurrent = 0;
-      pCVar1->downloadInfo[param_2].valid = true;
+    bVar6 = pCVar1->downloadInfo[gameMode].valid;
+    if ((reevaluate) || (bVar6 == false)) {
+      pCVar1->downloadInfo[gameMode].patchFilesNeeded = 0;
+      pCVar1->downloadInfo[gameMode].totalPatchBytes = 0;
+      pCVar1->downloadInfo[gameMode].streamedPatchBytesTotal = 0;
+      pCVar1->downloadInfo[gameMode].streamedPatchBytesCurrent = 0;
+      pCVar1->downloadInfo[gameMode].valid = true;
     }
-    if ((((this->m_currentActions).allActions[(int)param_1] & 0x10) != 0) &&
-       (((this->m_currentActions).downloadActionContexts[(int)param_1] & PVar13) != 0)) {
-      if ((param_3) || (bVar7 == false)) {
+    if ((((this->m_currentActions).allActions[(int)patchType] & 0x10) != 0) &&
+       (((this->m_currentActions).downloadActionContexts[(int)patchType] & PVar11) != 0)) {
+      if ((reevaluate) || (bVar6 == false)) {
         if (pCVar1->requestedDownload != false) {
           GVar2 = pCVar1->requestedContext;
-          pCVar1->requestedContext = param_2;
-          pCVar1->downloadInfo[param_2].patchFilesNeeded = 1;
-          pCVar1->downloadInfo[param_2].totalPatchBytes =
+          pCVar1->requestedContext = gameMode;
+          pCVar1->downloadInfo[gameMode].patchFilesNeeded = 1;
+          pCVar1->downloadInfo[gameMode].totalPatchBytes =
                pCVar1->downloadInfo[GVar2].totalPatchBytes;
-          pCVar1->downloadInfo[param_2].streamedPatchBytesCurrent =
+          pCVar1->downloadInfo[gameMode].streamedPatchBytesCurrent =
                pCVar1->downloadInfo[GVar2].streamedPatchBytesCurrent;
-          pCVar1->downloadInfo[param_2].streamedPatchBytesTotal =
+          pCVar1->downloadInfo[gameMode].streamedPatchBytesTotal =
                pCVar1->downloadInfo[GVar2].streamedPatchBytesTotal;
         }
         for (puVar3 = *(undefined1 **)&(this->m_currentActions).actionInfoList.field_0x2a0010;
@@ -1326,55 +1336,55 @@ Online_PatchStreamer::ProcessDownloadActions
                                ASSERT_TYPE_ASSERT,"( mp_node )","%s");
           }
           if (((puVar3[0xdc] & 0x10) != 0) &&
-             ((*(PatchManifestActionContext *)(puVar3 + 0xe0) & PVar13) != 0)) {
-            piVar11 = &pCVar1->downloadInfo[param_2].totalPatchBytes;
-            *piVar11 = *piVar11 + *(int *)(puVar3 + 0xc0);
-            piVar11 = &pCVar1->downloadInfo[param_2].patchFilesNeeded;
-            *piVar11 = *piVar11 + 1;
+             ((*(PatchManifestActionContext *)(puVar3 + 0xe0) & PVar11) != 0)) {
+            piVar9 = &pCVar1->downloadInfo[gameMode].totalPatchBytes;
+            *piVar9 = *piVar9 + *(int *)(puVar3 + 0xc0);
+            piVar9 = &pCVar1->downloadInfo[gameMode].patchFilesNeeded;
+            *piVar9 = *piVar9 + 1;
             if (*(int *)(puVar3 + 0xd8) == 0) {
               pCVar1->restartRequired = true;
             }
           }
         }
       }
-      if (param_4) {
+      if (requestDownload) {
         puVar3 = &(this->m_currentActions).actionInfoList.field_0x2a0008;
-        plVar5 = *(list_node<psManifestActionInfo_t> **)
+        p_node = *(list_node<psManifestActionInfo_t> **)
                   &(this->m_currentActions).actionInfoList.field_0x2a0010;
-        while (plVar5 != (list_node<psManifestActionInfo_t> *)puVar3) {
-          if (plVar5 == (list_node<psManifestActionInfo_t> *)0x0) {
+        while (p_node != (list_node<psManifestActionInfo_t> *)puVar3) {
+          if (p_node == (list_node<psManifestActionInfo_t> *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x61,
                                ASSERT_TYPE_ASSERT,"( mp_node )","%s");
           }
-          if ((((((plVar5->m_data).action & PATCH_MAN_ACT_DOWNLOAD) == PATCH_MAN_ACT_NONE) ||
-               (((plVar5->m_data).context & PVar13) == 0)) || (pCVar1->requestedDownload != false))
+          if ((((((p_node->m_data).action & PATCH_MAN_ACT_DOWNLOAD) == PATCH_MAN_ACT_NONE) ||
+               (((p_node->m_data).context & PVar11) == 0)) || (pCVar1->requestedDownload != false))
              || ((pCVar1->patchingStatus == PS_PATCHING_FAILED ||
-                 (bVar7 = PerformManifestDownloadAction(this,param_1,param_2,&plVar5->m_data),
-                 !bVar7)))) {
-            plVar5 = (list_node<psManifestActionInfo_t> *)plVar5->_padding_;
+                 (bVar6 = PerformManifestDownloadAction(this,patchType,gameMode,&p_node->m_data),
+                 !bVar6)))) {
+            p_node = (list_node<psManifestActionInfo_t> *)p_node->_padding_;
           }
           else {
-            if (plVar5 == (list_node<psManifestActionInfo_t> *)0x0) {
+            if (p_node == (list_node<psManifestActionInfo_t> *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",
                                  0x1b7,ASSERT_TYPE_ASSERT,"( pos.mp_node )","%s");
             }
-            plVar4 = (list_node<psManifestActionInfo_t> *)plVar5->_padding_;
+            plVar4 = (list_node<psManifestActionInfo_t> *)p_node->_padding_;
             ntl::internal::list_head_base<ntl::internal::list_node<psManifestActionInfo_t>_>::remove
                       ((list_head_base<ntl::internal::list_node<psManifestActionInfo_t>_> *)puVar3,
-                       plVar5);
-            plVar5->_padding_ = *(longlong *)&(this->m_currentActions).actionInfoList.field_0x2a0000
+                       p_node);
+            p_node->_padding_ = *(longlong *)&(this->m_currentActions).actionInfoList.field_0x2a0000
             ;
             *(list_node<psManifestActionInfo_t> **)
-             &(this->m_currentActions).actionInfoList.field_0x2a0000 = plVar5;
-            plVar5 = plVar4;
+             &(this->m_currentActions).actionInfoList.field_0x2a0000 = p_node;
+            p_node = plVar4;
           }
         }
       }
     }
-    uVar12 = 0;
-    if (CCS_COMMS < param_1) {
+    uVar10 = 0;
+    if (CCS_COMMS < patchType) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_patchsystem.cpp",
                          0x130,ASSERT_TYPE_ASSERT,
@@ -1384,19 +1394,19 @@ Online_PatchStreamer::ProcessDownloadActions
                         );
     }
     if (((pCVar1->patchingStatus != PS_PATCHING_FAILED) &&
-        (pCVar1->downloadInfo[param_2].valid != false)) &&
-       ((this->m_currentActions).valid[(int)param_1] != false)) {
-      if (pCVar1->downloadInfo[param_2].patchFilesNeeded < 1) {
-        pcVar10 = va("UpdatePatchingStatus: All patch files acquired for mode %d");
-        OnlineSystem::DebugLog((OnlineSystem *)this,pcVar10);
+        (pCVar1->downloadInfo[gameMode].valid != false)) &&
+       ((this->m_currentActions).valid[(int)patchType] != false)) {
+      if (pCVar1->downloadInfo[gameMode].patchFilesNeeded < 1) {
+        msg = ::va("UpdatePatchingStatus: All patch files acquired for mode %d");
+        OnlineSystem::DebugLog((OnlineSystem *)this,msg);
         if ((pCVar1->restartRequired == false) &&
-           (((this->m_currentActions).allActions[(int)param_1] & 0x40f) == 0)) {
+           (((this->m_currentActions).allActions[(int)patchType] & 0x40f) == 0)) {
           pCVar1->patchingStatus = PS_PATCHING_COMPLETE;
         }
         else {
           if ((DVARINT_ccs_sendActionReport != (dvar_t *)0x0) &&
-             (iVar9 = Dvar_GetInt_Internal_DebugName
-                                (DVARINT_ccs_sendActionReport,"ccs_sendActionReport"), iVar9 != 0))
+             (iVar8 = Dvar_GetInt_Internal_DebugName
+                                (DVARINT_ccs_sendActionReport,"ccs_sendActionReport"), iVar8 != 0))
           {
             SendActionReport(this);
           }
@@ -1408,15 +1418,15 @@ Online_PatchStreamer::ProcessDownloadActions
         pCVar1->patchingStatus = PS_PATCHING_IN_PROGRESS;
       }
     }
-    piVar11 = &pCVar1->downloadInfo[0].totalPatchBytes;
+    piVar9 = &pCVar1->downloadInfo[0].totalPatchBytes;
     do {
-      if (((psDownloadInfo_t *)(piVar11 + -2))->valid != false) {
-        GetPatchingProgressForMode(this,param_1,param_2);
+      if (((psDownloadInfo_t *)(piVar9 + -2))->valid != false) {
+        GetPatchingProgressForMode(this,patchType,gameMode);
       }
-      va(
-        "ProcessDownloadActions: [Current Gamemode:%d], GameMode:%d, File Needed: %d, Total Size: %d, Restart:%d, Percent: %f %% \n"
-        );
-      pdVar6 = DVARINT_onlineSystemDebugAll;
+      ::va(
+          "ProcessDownloadActions: [Current Gamemode:%d], GameMode:%d, File Needed: %d, Total Size: %d, Restart:%d, Percent: %f %% \n"
+          );
+      pdVar5 = DVARINT_onlineSystemDebugAll;
       if (DVARINT_onlineSystemDebugAll == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -1424,13 +1434,13 @@ Online_PatchStreamer::ProcessDownloadActions
                           );
       }
       Dvar_CheckFrontendServerThread(DVARINT_onlineSystemDebugAll);
-      if (((pdVar6->current).integer != 0) ||
-         (cVar8 = (**(code **)(this->_padding_ + 0x80))(this), cVar8 != '\0')) {
+      if (((pdVar5->current).integer != 0) ||
+         (cVar7 = (**(code **)(this->_padding_ + 0x80))(this), cVar7 != '\0')) {
         Com_Printf(0x19,"%s: %s");
       }
-      uVar12 = uVar12 + 1;
-      piVar11 = piVar11 + 5;
-    } while (uVar12 < 4);
+      uVar10 = uVar10 + 1;
+      piVar9 = piVar9 + 5;
+    } while (uVar10 < 4);
   }
   return;
 }
@@ -1446,22 +1456,22 @@ Online_PatchStreamer::ProcessDownloadActions
 
 void __thiscall
 Online_PatchStreamer::OnPatchManifestSuccess
-          (Online_PatchStreamer *this,CCSPatchType param_1,dcacheType_t param_2,ulong64 param_3,
-          dcacheLocation_t param_4,uint param_5,bool param_6)
+          (Online_PatchStreamer *this,CCSPatchType patchType,dcacheType_t cacheType,ulong64 fileID,
+          dcacheLocation_t location,uint fileSize,bool existingFile)
 
 {
   dvar_t *pdVar1;
-  uchar (*pauVar2) [917504];
-  psSignedManifestData_t *ppVar3;
-  bool bVar4;
-  PSPatchingStatus PVar5;
-  GameModeType GVar6;
-  uint uVar7;
-  char *pcVar8;
-  Online_ErrorReporting *pOVar9;
-  CCSPatchData *pCVar10;
-  int iVar11;
-  uint uVar12;
+  uchar (*manifestBuffer) [917504];
+  psSignedManifestData_t *manifestData;
+  bool bVar2;
+  PSPatchingStatus PVar3;
+  GameModeType gameMode;
+  uint uVar4;
+  char *pcVar5;
+  Online_ErrorReporting *pOVar6;
+  CCSPatchData *pCVar7;
+  int iVar8;
+  uint uVar9;
   undefined1 auStackY_1e8 [32];
   uchar (*local_190) [917504];
   psSignedManifestData_t *local_188 [2];
@@ -1470,7 +1480,7 @@ Online_PatchStreamer::OnPatchManifestSuccess
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_1e8;
-  if (CCS_COMMS < param_1) {
+  if (CCS_COMMS < patchType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_patchsystem.cpp",0x130,
                        ASSERT_TYPE_ASSERT,
@@ -1479,34 +1489,34 @@ Online_PatchStreamer::OnPatchManifestSuccess
                        "static_cast< int >( patchType ) doesn\'t index static_cast< int >( CCSPatchType::COUNT )\n\t%i not in [0, %i)"
                       );
   }
-  pCVar10 = this->m_ccsPatchData + (int)param_1;
-  if (pCVar10 == (CCSPatchData *)0x0) {
+  pCVar7 = this->m_ccsPatchData + (int)patchType;
+  if (pCVar7 == (CCSPatchData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_patchsystem.cpp",799,
                        ASSERT_TYPE_ASSERT,"(patchData)","%s");
   }
-  iVar11 = 0;
-  pCVar10->requestedPreRelease = false;
-  pCVar10->downloadedManifest = true;
-  pCVar10->requestedManifest = false;
-  uVar7 = 0;
+  iVar8 = 0;
+  pCVar7->requestedPreRelease = false;
+  pCVar7->downloadedManifest = true;
+  pCVar7->requestedManifest = false;
+  uVar4 = 0;
   this->m_manifestUpdateCheckAttemptCount = 0;
-  if (0xe0000 < param_5) {
+  if (0xe0000 < fileSize) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_patchsystem.cpp",0x329,
                        ASSERT_TYPE_ASSERT,"(fileSize <= 896*1024)","%s");
   }
-  bVar4 = EvaluatePatchManifestVersion(this,param_1);
+  bVar2 = EvaluatePatchManifestVersion(this,patchType);
   pdVar1 = DVARINT_ccs_expectedPatchVersion;
-  if (bVar4) {
-    uVar12 = uVar7;
+  if (bVar2) {
+    uVar9 = uVar4;
     if (DVARINT_ccs_expectedPatchVersion != (dvar_t *)0x0) {
       Dvar_CheckFrontendServerThread(DVARINT_ccs_expectedPatchVersion);
-      uVar12 = (pdVar1->current).integer;
+      uVar9 = (pdVar1->current).integer;
     }
-    if (((uVar12 != 0) && (param_1 == CCS_PATCH)) && (pCVar10->currentManifestVersion != uVar12)) {
+    if (((uVar9 != 0) && (patchType == CCS_PATCH)) && (pCVar7->currentManifestVersion != uVar9)) {
       memset(&local_178,0,200);
-      DCache_TOC_GetFileDetails(DCACHE_TYPE_PERSISTENT,param_3,DCACHE_LOC_CCS_DEFAULT,&local_178);
+      DCache_TOC_GetFileDetails(DCACHE_TYPE_PERSISTENT,fileID,DCACHE_LOC_CCS_DEFAULT,&local_178);
       local_a8[0] = '\0';
       local_a8[1] = '\0';
       local_a8[2] = '\0';
@@ -1573,91 +1583,92 @@ Online_PatchStreamer::OnPatchManifestSuccess
       local_a8[0x3f] = '\0';
       local_a8[0x40] = 0;
       ByteBufferToHexString(local_178.m_computedHashValue.hashBytes,0x20,local_a8,0x41);
-      pcVar8 = va("[%d != %d], %s, [%d,%d], %d, %d, %d, %s");
-      pOVar9 = Online_ErrorReporting::GetInstancePtr();
-      Online_ErrorReporting::ReportError(pOVar9,MANIFEST_VERSION_MISMATCH,pcVar8);
+      pcVar5 = ::va("[%d != %d], %s, [%d,%d], %d, %d, %d, %s");
+      pOVar6 = Online_ErrorReporting::GetInstancePtr();
+      Online_ErrorReporting::ReportError(pOVar6,MANIFEST_VERSION_MISMATCH,pcVar5);
     }
-    if ((!param_6) && (PVar5 = GetPatchingStatus(this,param_1), PVar5 != PS_PATCHING_IN_PROGRESS)) {
+    if ((!existingFile) &&
+       (PVar3 = GetPatchingStatus(this,patchType), PVar3 != PS_PATCHING_IN_PROGRESS)) {
       if (DVARINT_ccs_single_restart_enabled != (dvar_t *)0x0) {
-        uVar7 = Dvar_GetInt_Internal_DebugName
+        uVar4 = Dvar_GetInt_Internal_DebugName
                           (DVARINT_ccs_single_restart_enabled,"ccs_single_restart_enabled");
       }
-      if (uVar7 == 0) {
-        pCVar10->patchingStatus = PS_PATCHING_UPDATE_NEEDED;
+      if (uVar4 == 0) {
+        pCVar7->patchingStatus = PS_PATCHING_UPDATE_NEEDED;
         return;
       }
-      pCVar10->patchingStatus = PS_PATCHING_IN_PROGRESS;
+      pCVar7->patchingStatus = PS_PATCHING_IN_PROGRESS;
     }
-    PVar5 = GetPatchingStatus(this,param_1);
-    if (PVar5 == PS_PATCHING_IN_PROGRESS) {
+    PVar3 = GetPatchingStatus(this,patchType);
+    if (PVar3 == PS_PATCHING_IN_PROGRESS) {
       local_188[0] = (psSignedManifestData_t *)0x0;
       local_190 = (uchar (*) [917504])0x0;
       AllocatePMem(this,&local_190,local_188);
-      pauVar2 = local_190;
-      bVar4 = GetDCachePatchManifestBuffer(this,param_1,param_2,param_3,param_4,local_190);
-      ppVar3 = local_188[0];
-      if ((bVar4) && (bVar4 = GetDCachePatchManifestData(this,param_1,pauVar2,local_188[0]), bVar4))
-      {
-        bVar4 = GenerateManifestResults(this,param_1,ppVar3,false);
-        if (bVar4) {
-          if (((((this->m_currentActions).allActions[(int)param_1] & 0x10) == 0) ||
-              ((ppVar3->data).purgeCache == 0)) ||
-             (bVar4 = GenerateManifestResults(this,param_1,ppVar3,true), bVar4)) {
+      manifestBuffer = local_190;
+      bVar2 = GetDCachePatchManifestBuffer(this,patchType,cacheType,fileID,location,local_190);
+      manifestData = local_188[0];
+      if ((bVar2) &&
+         (bVar2 = GetDCachePatchManifestData(this,patchType,manifestBuffer,local_188[0]), bVar2)) {
+        bVar2 = GenerateManifestResults(this,patchType,manifestData,false);
+        if (bVar2) {
+          if (((((this->m_currentActions).allActions[(int)patchType] & 0x10) == 0) ||
+              ((manifestData->data).purgeCache == 0)) ||
+             (bVar2 = GenerateManifestResults(this,patchType,manifestData,true), bVar2)) {
             FreePMem(this);
-            GVar6 = Com_GameMode_GetActiveGameMode();
-            ProcessDownloadActions(this,param_1,GVar6,true,false);
+            gameMode = Com_GameMode_GetActiveGameMode();
+            ProcessDownloadActions(this,patchType,gameMode,true,false);
             return;
           }
           FreePMem(this);
-          pcVar8 = va("OnPatchManifestSuccess: Error generating actions WITH purge cache. \n");
-          OnlineSystem::DebugLog((OnlineSystem *)this,pcVar8);
-          pcVar8 = va("%d,%zu,%d");
-          pOVar9 = Online_ErrorReporting::GetInstancePtr();
-          Online_ErrorReporting::ReportError(pOVar9,MANIFEST_STREAMER_ACTIONS,pcVar8);
-          pCVar10 = GetCCSPatchData(this,param_1);
-          pCVar10->patchingStatus = PS_PATCHING_FAILED;
+          pcVar5 = ::va("OnPatchManifestSuccess: Error generating actions WITH purge cache. \n");
+          OnlineSystem::DebugLog((OnlineSystem *)this,pcVar5);
+          pcVar5 = ::va("%d,%zu,%d");
+          pOVar6 = Online_ErrorReporting::GetInstancePtr();
+          Online_ErrorReporting::ReportError(pOVar6,MANIFEST_STREAMER_ACTIONS,pcVar5);
+          pCVar7 = GetCCSPatchData(this,patchType);
+          pCVar7->patchingStatus = PS_PATCHING_FAILED;
           OnlineErrorManager::SetLastRecordedErrorCode
-                    (&g_onlineMgr.m_errorManager,MANIFEST_STREAMER_ACTIONS,pcVar8);
+                    (&g_onlineMgr.m_errorManager,MANIFEST_STREAMER_ACTIONS,pcVar5);
           do {
-            if (0x40 < iVar11) break;
-            iVar11 = iVar11 + 1;
-          } while ((0x100UL >> ((byte)iVar11 & 0x3f) & 1) == 0);
+            if (0x40 < iVar8) break;
+            iVar8 = iVar8 + 1;
+          } while ((0x100UL >> ((byte)iVar8 & 0x3f) & 1) == 0);
         }
         else {
           FreePMem(this);
-          pcVar8 = va("%d,%zu,%d");
-          pOVar9 = Online_ErrorReporting::GetInstancePtr();
-          Online_ErrorReporting::ReportError(pOVar9,MANIFEST_STREAMER_ACTIONS,pcVar8);
-          pCVar10 = GetCCSPatchData(this,param_1);
-          pCVar10->patchingStatus = PS_PATCHING_FAILED;
+          pcVar5 = ::va("%d,%zu,%d");
+          pOVar6 = Online_ErrorReporting::GetInstancePtr();
+          Online_ErrorReporting::ReportError(pOVar6,MANIFEST_STREAMER_ACTIONS,pcVar5);
+          pCVar7 = GetCCSPatchData(this,patchType);
+          pCVar7->patchingStatus = PS_PATCHING_FAILED;
           OnlineErrorManager::SetLastRecordedErrorCode
-                    (&g_onlineMgr.m_errorManager,MANIFEST_STREAMER_ACTIONS,pcVar8);
+                    (&g_onlineMgr.m_errorManager,MANIFEST_STREAMER_ACTIONS,pcVar5);
           do {
-            if (0x40 < iVar11) break;
-            iVar11 = iVar11 + 1;
-          } while ((0x100UL >> ((byte)iVar11 & 0x3f) & 1) == 0);
+            if (0x40 < iVar8) break;
+            iVar8 = iVar8 + 1;
+          } while ((0x100UL >> ((byte)iVar8 & 0x3f) & 1) == 0);
         }
       }
       else {
         FreePMem(this);
-        pcVar8 = va("%d,%zu,%d");
-        pOVar9 = Online_ErrorReporting::GetInstancePtr();
-        Online_ErrorReporting::ReportError(pOVar9,MANIFEST_STREAMER_READ,pcVar8);
-        pCVar10 = GetCCSPatchData(this,param_1);
-        pCVar10->patchingStatus = PS_PATCHING_FAILED;
+        pcVar5 = ::va("%d,%zu,%d");
+        pOVar6 = Online_ErrorReporting::GetInstancePtr();
+        Online_ErrorReporting::ReportError(pOVar6,MANIFEST_STREAMER_READ,pcVar5);
+        pCVar7 = GetCCSPatchData(this,patchType);
+        pCVar7->patchingStatus = PS_PATCHING_FAILED;
         OnlineErrorManager::SetLastRecordedErrorCode
-                  (&g_onlineMgr.m_errorManager,MANIFEST_STREAMER_READ,pcVar8);
+                  (&g_onlineMgr.m_errorManager,MANIFEST_STREAMER_READ,pcVar5);
         do {
-          if (0x40 < iVar11) break;
-          iVar11 = iVar11 + 1;
-        } while ((0x200UL >> ((byte)iVar11 & 0x3f) & 1) == 0);
+          if (0x40 < iVar8) break;
+          iVar8 = iVar8 + 1;
+        } while ((0x200UL >> ((byte)iVar8 & 0x3f) & 1) == 0);
       }
-      pCVar10->patchingErrorCode = iVar11;
+      pCVar7->patchingErrorCode = iVar8;
     }
   }
   else {
-    pcVar8 = va("OnPatchManifestSuccess: EvaluatePatchManifestVersion failed. \n");
-    OnlineSystem::DebugLog((OnlineSystem *)this,pcVar8);
+    pcVar5 = ::va("OnPatchManifestSuccess: EvaluatePatchManifestVersion failed. \n");
+    OnlineSystem::DebugLog((OnlineSystem *)this,pcVar5);
   }
   return;
 }
@@ -1675,7 +1686,7 @@ Online_PatchStreamer::OnPatchManifestSuccess
 
 void __thiscall
 Online_PatchStreamer::OnPatchManifestFailure
-          (Online_PatchStreamer *this,CCSPatchType param_1,Online_Error_CAT_CCS_t param_2)
+          (Online_PatchStreamer *this,CCSPatchType patchType,Online_Error_CAT_CCS_t error)
 
 {
   dvar_t *pdVar1;
@@ -1688,20 +1699,20 @@ Online_PatchStreamer::OnPatchManifestFailure
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_178;
-  if (param_2 == CS_SHUTDOWN) {
-    Reset(this,param_1,true);
+  if (error == CS_SHUTDOWN) {
+    Reset(this,patchType,true);
   }
   else {
-    GetManifestFileName(this,param_1,local_138);
+    GetManifestFileName(this,patchType,local_138);
     if (this->m_controllerIndex == -1) {
-      pcVar3 = va("OnPatchManifestFailure: error:%zu with an invalid controller ID, ignoring.\n");
+      pcVar3 = ::va("OnPatchManifestFailure: error:%zu with an invalid controller ID, ignoring.\n");
       OnlineSystem::DebugLog((OnlineSystem *)this,pcVar3);
       pOVar4 = Online_ErrorReporting::GetInstancePtr();
-      pcVar3 = va("%s, %zu");
+      pcVar3 = ::va("%s, %zu");
       Online_ErrorReporting::ReportError(pOVar4,CONT_INVALID_MANIFEST_FAIL,pcVar3);
     }
     else {
-      pCVar5 = GetCCSPatchData(this,param_1);
+      pCVar5 = GetCCSPatchData(this,patchType);
       pdVar1 = DVARINT_online_patching_fetch_prerelease;
       if (DVARINT_online_patching_fetch_prerelease == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1711,7 +1722,7 @@ Online_PatchStreamer::OnPatchManifestFailure
       }
       Dvar_CheckFrontendServerThread(DVARINT_online_patching_fetch_prerelease);
       if (((pdVar1->current).integer == 1) && (pCVar5->requestedPreRelease != false)) {
-        FetchManifest(this,param_1,false);
+        FetchManifest(this,patchType,false);
       }
       else if (pCVar5->errorDetected == false) {
         if ((this->m_manifestUpdateCheckAttemptCount < 1) ||
@@ -1720,7 +1731,7 @@ Online_PatchStreamer::OnPatchManifestFailure
           this->m_manifestUpdateCheckAttemptCount = 0;
           pCVar5->errorDetected = true;
           pOVar4 = Online_ErrorReporting::GetInstancePtr();
-          Online_ErrorReporting::ReportError(pOVar4,param_2,local_138);
+          Online_ErrorReporting::ReportError(pOVar4,error,local_138);
           pOVar4 = Online_ErrorReporting::GetInstancePtr();
           Online_ErrorReporting::ReportError(pOVar4,MANIFEST_DOWNLOAD,local_138);
           pCVar5->downloadedManifest = false;
@@ -1728,7 +1739,7 @@ Online_PatchStreamer::OnPatchManifestFailure
         }
         else {
           pOVar4 = Online_ErrorReporting::GetInstancePtr();
-          pcVar3 = va("%s, %zu, %d");
+          pcVar3 = ::va("%s, %zu, %d");
           Online_ErrorReporting::ReportError(pOVar4,MANIFEST_DOWNLOAD_UPDATE_CHECK,pcVar3);
           iVar2 = Sys_Milliseconds();
           this->m_manifestUpdateNextCheckTime =
@@ -1745,8 +1756,8 @@ Online_PatchStreamer::OnPatchManifestFailure
 
 void __thiscall
 Online_PatchStreamer::OnPatchManifestProgress
-          (Online_PatchStreamer *this,CCSPatchType param_1,dcacheType_t param_2,ulong64 param_3,
-          dcacheLocation_t param_4,uint param_5,uint param_6,uint param_7)
+          (Online_PatchStreamer *this,CCSPatchType patchType,dcacheType_t cacheType,ulong64 fileID,
+          dcacheLocation_t location,uint packetBytes,uint currentDownloadBytes,uint totalSizeBytes)
 
 {
   return;
@@ -1757,19 +1768,19 @@ Online_PatchStreamer::OnPatchManifestProgress
 
 void __thiscall
 Online_PatchStreamer::OnPatchFileSuccess
-          (Online_PatchStreamer *this,CCSPatchType param_1,dcacheType_t param_2,ulong64 param_3,
-          dcacheLocation_t param_4,uint param_5,bool param_6)
+          (Online_PatchStreamer *this,CCSPatchType patchType,dcacheType_t cacheType,ulong64 fileID,
+          dcacheLocation_t location,uint fileSize,bool existingFile)
 
 {
   CCSPatchData *pCVar1;
   int *piVar2;
   GameModeType GVar3;
   int iVar4;
-  char *pcVar5;
+  char *msg;
   
-  pcVar5 = va("OnPatchFileSuccess: cacheType:%d, fileID:%zu location:%d\n");
-  OnlineSystem::DebugLog((OnlineSystem *)this,pcVar5);
-  if (CCS_COMMS < param_1) {
+  msg = ::va("OnPatchFileSuccess: cacheType:%d, fileID:%zu location:%d\n");
+  OnlineSystem::DebugLog((OnlineSystem *)this,msg);
+  if (CCS_COMMS < patchType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_patchsystem.cpp",0x130,
                        ASSERT_TYPE_ASSERT,
@@ -1778,7 +1789,7 @@ Online_PatchStreamer::OnPatchFileSuccess
                        "static_cast< int >( patchType ) doesn\'t index static_cast< int >( CCSPatchType::COUNT )\n\t%i not in [0, %i)"
                       );
   }
-  pCVar1 = this->m_ccsPatchData + (int)param_1;
+  pCVar1 = this->m_ccsPatchData + (int)patchType;
   GVar3 = pCVar1->requestedContext;
   pCVar1->requestedDownload = false;
   pCVar1->requestedContext = COUNT;
@@ -1798,7 +1809,7 @@ Online_PatchStreamer::OnPatchFileSuccess
 
 void __thiscall
 Online_PatchStreamer::OnPatchFileFailure
-          (Online_PatchStreamer *this,CCSPatchType param_1,Online_Error_CAT_CCS_t param_2)
+          (Online_PatchStreamer *this,CCSPatchType patchType,Online_Error_CAT_CCS_t error)
 
 {
   CCSPatchData *pCVar1;
@@ -1807,26 +1818,26 @@ Online_PatchStreamer::OnPatchFileFailure
   CCSPatchData *pCVar4;
   int iVar5;
   
-  if (param_2 == CS_SHUTDOWN) {
-    Reset(this,param_1,true);
+  if (error == CS_SHUTDOWN) {
+    Reset(this,patchType,true);
     return;
   }
-  pCVar1 = GetCCSPatchData(this,param_1);
+  pCVar1 = GetCCSPatchData(this,patchType);
   if (pCVar1->errorDetected == false) {
     if (this->m_controllerIndex == -1) {
-      pcVar2 = va("OnPatchFileFailure: error:%zu with an invalid controller ID, ignoring.\n");
+      pcVar2 = ::va("OnPatchFileFailure: error:%zu with an invalid controller ID, ignoring.\n");
       OnlineSystem::DebugLog((OnlineSystem *)this,pcVar2);
       pOVar3 = Online_ErrorReporting::GetInstancePtr();
-      pcVar2 = va("%zu");
+      pcVar2 = ::va("%zu");
       Online_ErrorReporting::ReportError(pOVar3,CONT_INVALID_PATCH_FILE_FAIL,pcVar2);
     }
     else {
-      pcVar2 = va("OnPatchFileFailure: error:%zu.\n");
+      pcVar2 = ::va("OnPatchFileFailure: error:%zu.\n");
       OnlineSystem::DebugLog((OnlineSystem *)this,pcVar2);
       pCVar1->errorDetected = true;
       pOVar3 = Online_ErrorReporting::GetInstancePtr();
       Online_ErrorReporting::ReportError(pOVar3,PATCH_FILE_DOWNLOAD,(char *)0x0);
-      pCVar4 = GetCCSPatchData(this,param_1);
+      pCVar4 = GetCCSPatchData(this,patchType);
       pCVar4->patchingStatus = PS_PATCHING_FAILED;
       OnlineErrorManager::SetLastRecordedErrorCode
                 (&g_onlineMgr.m_errorManager,PATCH_FILE_DOWNLOAD,(char *)0x0);
@@ -1853,15 +1864,15 @@ Online_PatchStreamer::OnPatchFileFailure
 
 void __thiscall
 Online_PatchStreamer::OnPatchFileProgress
-          (Online_PatchStreamer *this,CCSPatchType param_1,dcacheType_t param_2,ulong64 param_3,
-          dcacheLocation_t param_4,uint param_5,uint param_6,uint param_7)
+          (Online_PatchStreamer *this,CCSPatchType patchType,dcacheType_t cacheType,ulong64 fileID,
+          dcacheLocation_t location,uint packetBytes,uint currentDownloadBytes,uint totalSizeBytes)
 
 {
   int *piVar1;
-  GameModeType GVar2;
-  Online_ErrorReporting *pOVar3;
-  CCSPatchData *pCVar4;
-  int iVar5;
+  GameModeType gamemode;
+  Online_ErrorReporting *pOVar2;
+  CCSPatchData *pCVar3;
+  int iVar4;
   undefined1 auStack_468 [32];
   dcacheLocation_t local_448;
   ulong64 local_440;
@@ -1869,43 +1880,43 @@ Online_PatchStreamer::OnPatchFileProgress
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStack_468;
-  local_440 = param_3;
+  local_440 = fileID;
   if (this->m_controllerIndex == -1) {
-    local_448 = param_4;
+    local_448 = location;
     Com_sprintf(local_438,0x400,"OnPatchFileProgress: Invalid controller ID. (%d, %d, %zu)\n");
     OnlineSystem::DebugLog((OnlineSystem *)this,local_438);
-    local_448 = param_4;
-    local_440 = param_3;
+    local_448 = location;
+    local_440 = fileID;
     Com_sprintf(local_438,0x400,"%d, %d, %zu");
-    pOVar3 = Online_ErrorReporting::GetInstancePtr();
-    Online_ErrorReporting::ReportError(pOVar3,CONT_INVALID_PATCH_FILE_PROGRESS,local_438);
+    pOVar2 = Online_ErrorReporting::GetInstancePtr();
+    Online_ErrorReporting::ReportError(pOVar2,CONT_INVALID_PATCH_FILE_PROGRESS,local_438);
   }
   else {
-    pCVar4 = GetCCSPatchData(this,param_1);
-    if ((pCVar4->requestedDownload == false) || (CP < pCVar4->requestedContext)) {
+    pCVar3 = GetCCSPatchData(this,patchType);
+    if ((pCVar3->requestedDownload == false) || (CP < pCVar3->requestedContext)) {
       OnlineSystem::DebugLog
                 ((OnlineSystem *)this,"OnPatchFileProgress: File progress callback not expected. \n"
                 );
-      local_448 = param_4;
+      local_448 = location;
       Com_sprintf(local_438,0x400,"%d, %d, %zu");
-      pOVar3 = Online_ErrorReporting::GetInstancePtr();
-      Online_ErrorReporting::ReportError(pOVar3,MANIFEST_DOWNLOAD_PROGRESS_ERROR,local_438);
-      pCVar4 = GetCCSPatchData(this,param_1);
-      pCVar4->patchingStatus = PS_PATCHING_FAILED;
+      pOVar2 = Online_ErrorReporting::GetInstancePtr();
+      Online_ErrorReporting::ReportError(pOVar2,MANIFEST_DOWNLOAD_PROGRESS_ERROR,local_438);
+      pCVar3 = GetCCSPatchData(this,patchType);
+      pCVar3->patchingStatus = PS_PATCHING_FAILED;
       OnlineErrorManager::SetLastRecordedErrorCode
                 (&g_onlineMgr.m_errorManager,MANIFEST_DOWNLOAD_PROGRESS_ERROR,local_438);
-      iVar5 = 0;
+      iVar4 = 0;
       do {
-        if (0x40 < iVar5) break;
-        iVar5 = iVar5 + 1;
-      } while ((0x400000000000U >> ((byte)iVar5 & 0x3f) & 1) == 0);
-      pCVar4->patchingErrorCode = iVar5;
+        if (0x40 < iVar4) break;
+        iVar4 = iVar4 + 1;
+      } while ((0x400000000000U >> ((byte)iVar4 & 0x3f) & 1) == 0);
+      pCVar3->patchingErrorCode = iVar4;
     }
     else {
-      piVar1 = &pCVar4->downloadInfo[pCVar4->requestedContext].streamedPatchBytesCurrent;
-      *piVar1 = *piVar1 + param_5;
-      GVar2 = Com_GameMode_GetActiveGameMode();
-      GetPatchingProgressForMode(this,param_1,GVar2);
+      piVar1 = &pCVar3->downloadInfo[pCVar3->requestedContext].streamedPatchBytesCurrent;
+      *piVar1 = *piVar1 + packetBytes;
+      gamemode = Com_GameMode_GetActiveGameMode();
+      GetPatchingProgressForMode(this,patchType,gamemode);
       Com_sprintf(local_438,0x400,"OnPatchFileProgress: patch progress %f %% \n");
       OnlineSystem::DebugLog((OnlineSystem *)this,local_438);
     }
@@ -1917,10 +1928,10 @@ Online_PatchStreamer::OnPatchFileProgress
 // 140E221B0  GetPatchingStatus  (online/online_patchsystem.cpp:1053)
 
 PSPatchingStatus __thiscall
-Online_PatchStreamer::GetPatchingStatus(Online_PatchStreamer *this,CCSPatchType param_1)
+Online_PatchStreamer::GetPatchingStatus(Online_PatchStreamer *this,CCSPatchType patchType)
 
 {
-  if (CCS_COMMS < param_1) {
+  if (CCS_COMMS < patchType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_patchsystem.cpp",0x130,
                        ASSERT_TYPE_ASSERT,
@@ -1929,17 +1940,17 @@ Online_PatchStreamer::GetPatchingStatus(Online_PatchStreamer *this,CCSPatchType 
                        "static_cast< int >( patchType ) doesn\'t index static_cast< int >( CCSPatchType::COUNT )\n\t%i not in [0, %i)"
                       );
   }
-  return this->m_ccsPatchData[(int)param_1].patchingStatus;
+  return this->m_ccsPatchData[(int)patchType].patchingStatus;
 }
 
 
 // 140E21FD0  GetPatchingErrorCode  (online/online_patchsystem.cpp:1059)
 
 int __thiscall
-Online_PatchStreamer::GetPatchingErrorCode(Online_PatchStreamer *this,CCSPatchType param_1)
+Online_PatchStreamer::GetPatchingErrorCode(Online_PatchStreamer *this,CCSPatchType patchType)
 
 {
-  if (CCS_COMMS < param_1) {
+  if (CCS_COMMS < patchType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_patchsystem.cpp",0x130,
                        ASSERT_TYPE_ASSERT,
@@ -1948,7 +1959,7 @@ Online_PatchStreamer::GetPatchingErrorCode(Online_PatchStreamer *this,CCSPatchTy
                        "static_cast< int >( patchType ) doesn\'t index static_cast< int >( CCSPatchType::COUNT )\n\t%i not in [0, %i)"
                       );
   }
-  return this->m_ccsPatchData[(int)param_1].patchingErrorCode;
+  return this->m_ccsPatchData[(int)patchType].patchingErrorCode;
 }
 
 
@@ -1956,13 +1967,13 @@ Online_PatchStreamer::GetPatchingErrorCode(Online_PatchStreamer *this,CCSPatchTy
 
 float __thiscall
 Online_PatchStreamer::GetPatchingProgressForMode
-          (Online_PatchStreamer *this,CCSPatchType param_1,GameModeType param_2)
+          (Online_PatchStreamer *this,CCSPatchType patchType,GameModeType gamemode)
 
 {
   int iVar1;
   float fVar2;
   
-  if (CCS_COMMS < param_1) {
+  if (CCS_COMMS < patchType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_patchsystem.cpp",0x130,
                        ASSERT_TYPE_ASSERT,
@@ -1971,15 +1982,15 @@ Online_PatchStreamer::GetPatchingProgressForMode
                        "static_cast< int >( patchType ) doesn\'t index static_cast< int >( CCSPatchType::COUNT )\n\t%i not in [0, %i)"
                       );
   }
-  if (this->m_ccsPatchData[(int)param_1].downloadInfo[param_2].valid == false) {
+  if (this->m_ccsPatchData[(int)patchType].downloadInfo[gamemode].valid == false) {
     return 0.0;
   }
-  if ((0 < this->m_ccsPatchData[(int)param_1].downloadInfo[param_2].patchFilesNeeded) &&
-     (iVar1 = this->m_ccsPatchData[(int)param_1].downloadInfo[param_2].totalPatchBytes, 0 < iVar1))
-  {
-    fVar2 = I_fclamp((float)(this->m_ccsPatchData[(int)param_1].downloadInfo[param_2].
+  if ((0 < this->m_ccsPatchData[(int)patchType].downloadInfo[gamemode].patchFilesNeeded) &&
+     (iVar1 = this->m_ccsPatchData[(int)patchType].downloadInfo[gamemode].totalPatchBytes, 0 < iVar1
+     )) {
+    fVar2 = I_fclamp((float)(this->m_ccsPatchData[(int)patchType].downloadInfo[gamemode].
                              streamedPatchBytesCurrent +
-                            this->m_ccsPatchData[(int)param_1].downloadInfo[param_2].
+                            this->m_ccsPatchData[(int)patchType].downloadInfo[gamemode].
                             streamedPatchBytesTotal) / (float)iVar1,0.0,1.0);
     return fVar2;
   }
@@ -1990,15 +2001,15 @@ Online_PatchStreamer::GetPatchingProgressForMode
 // 140E22050  GetPatchingProgress  (online/online_patchsystem.cpp:1084)
 
 float __thiscall
-Online_PatchStreamer::GetPatchingProgress(Online_PatchStreamer *this,CCSPatchType param_1)
+Online_PatchStreamer::GetPatchingProgress(Online_PatchStreamer *this,CCSPatchType patchType)
 
 {
-  GameModeType GVar1;
-  float fVar2;
+  GameModeType gamemode;
+  float fVar1;
   
-  GVar1 = Com_GameMode_GetActiveGameMode();
-  fVar2 = GetPatchingProgressForMode(this,param_1,GVar1);
-  return fVar2;
+  gamemode = Com_GameMode_GetActiveGameMode();
+  fVar1 = GetPatchingProgressForMode(this,patchType,gamemode);
+  return fVar1;
 }
 
 
@@ -2008,47 +2019,47 @@ Online_PatchStreamer::GetPatchingProgress(Online_PatchStreamer *this,CCSPatchTyp
 
 bool __thiscall
 Online_PatchStreamer::GetDCachePatchManifestBuffer
-          (Online_PatchStreamer *this,CCSPatchType param_1,dcacheType_t param_2,ulong64 param_3,
-          dcacheLocation_t param_4,uchar (*param_5) [917504])
+          (Online_PatchStreamer *this,CCSPatchType patchType,dcacheType_t cacheType,ulong64 fileID,
+          dcacheLocation_t location,uchar (*outManifestBuffer) [917504])
 
 {
-  uchar (*pauVar1) [917504];
-  bool bVar2;
-  char *pcVar3;
+  uchar (*buffer) [917504];
+  bool bVar1;
+  char *contextString;
   Online_ErrorReporting *this_00;
-  CCSPatchData *pCVar4;
-  int iVar5;
+  CCSPatchData *pCVar2;
+  int iVar3;
   
-  pauVar1 = param_5;
-  if (param_5 == (uchar (*) [917504])0x0) {
+  buffer = outManifestBuffer;
+  if (outManifestBuffer == (uchar (*) [917504])0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_patchsystem.cpp",0x445,
                        ASSERT_TYPE_ASSERT,"(outManifestBuffer)","%s");
   }
-  memset(param_5,0,0xe0000);
-  bVar2 = DCache_ReadFromCacheByOffset
-                    (param_2,param_3,DCACHE_LOC_CCS_DEFAULT,0,0xe0000,*pauVar1,(int *)&param_5,true)
-  ;
-  if (bVar2) {
-    bVar2 = true;
+  memset(outManifestBuffer,0,0xe0000);
+  bVar1 = DCache_ReadFromCacheByOffset
+                    (cacheType,fileID,DCACHE_LOC_CCS_DEFAULT,0,0xe0000,*buffer,
+                     (int *)&outManifestBuffer,true);
+  if (bVar1) {
+    bVar1 = true;
   }
   else {
-    pcVar3 = va("%d,%d,%zu,%d");
+    contextString = ::va("%d,%d,%zu,%d");
     this_00 = Online_ErrorReporting::GetInstancePtr();
-    Online_ErrorReporting::ReportError(this_00,MANIFEST_CACHE_READ,pcVar3);
-    pCVar4 = GetCCSPatchData(this,param_1);
-    pCVar4->patchingStatus = PS_PATCHING_FAILED;
+    Online_ErrorReporting::ReportError(this_00,MANIFEST_CACHE_READ,contextString);
+    pCVar2 = GetCCSPatchData(this,patchType);
+    pCVar2->patchingStatus = PS_PATCHING_FAILED;
     OnlineErrorManager::SetLastRecordedErrorCode
-              (&g_onlineMgr.m_errorManager,MANIFEST_CACHE_READ,pcVar3);
-    iVar5 = 0;
+              (&g_onlineMgr.m_errorManager,MANIFEST_CACHE_READ,contextString);
+    iVar3 = 0;
     do {
-      if (0x40 < iVar5) break;
-      iVar5 = iVar5 + 1;
-    } while ((4UL >> ((byte)iVar5 & 0x3f) & 1) == 0);
-    pCVar4->patchingErrorCode = iVar5;
-    bVar2 = false;
+      if (0x40 < iVar3) break;
+      iVar3 = iVar3 + 1;
+    } while ((4UL >> ((byte)iVar3 & 0x3f) & 1) == 0);
+    pCVar2->patchingErrorCode = iVar3;
+    bVar1 = false;
   }
-  return bVar2;
+  return bVar1;
 }
 
 
@@ -2058,44 +2069,44 @@ Online_PatchStreamer::GetDCachePatchManifestBuffer
 
 bool __thiscall
 Online_PatchStreamer::GetDCachePatchManifestData
-          (Online_PatchStreamer *this,CCSPatchType param_1,uchar (*param_2) [917504],
-          psSignedManifestData_t *param_3)
+          (Online_PatchStreamer *this,CCSPatchType patchType,uchar (*manifestBuffer) [917504],
+          psSignedManifestData_t *outManifestData)
 
 {
   bool bVar1;
-  char *pcVar2;
+  char *contextString;
   Online_ErrorReporting *this_00;
-  CCSPatchData *pCVar3;
-  int iVar4;
+  CCSPatchData *pCVar2;
+  int iVar3;
   
-  if (param_2 == (uchar (*) [917504])0x0) {
+  if (manifestBuffer == (uchar (*) [917504])0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_patchsystem.cpp",0x455,
                        ASSERT_TYPE_ASSERT,"(manifestBuffer)","%s");
   }
-  if (param_3 == (psSignedManifestData_t *)0x0) {
+  if (outManifestData == (psSignedManifestData_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_patchsystem.cpp",0x456,
                        ASSERT_TYPE_ASSERT,"(outManifestData)","%s");
   }
-  bVar1 = ProcessManifestBuffer(*param_2,param_3);
+  bVar1 = ProcessManifestBuffer(*manifestBuffer,outManifestData);
   if (bVar1) {
     bVar1 = true;
   }
   else {
-    pcVar2 = va("%d");
+    contextString = ::va("%d");
     this_00 = Online_ErrorReporting::GetInstancePtr();
-    Online_ErrorReporting::ReportError(this_00,MANIFEST_PROCESS,pcVar2);
-    pCVar3 = GetCCSPatchData(this,param_1);
-    pCVar3->patchingStatus = PS_PATCHING_FAILED;
+    Online_ErrorReporting::ReportError(this_00,MANIFEST_PROCESS,contextString);
+    pCVar2 = GetCCSPatchData(this,patchType);
+    pCVar2->patchingStatus = PS_PATCHING_FAILED;
     OnlineErrorManager::SetLastRecordedErrorCode
-              (&g_onlineMgr.m_errorManager,MANIFEST_PROCESS,pcVar2);
-    iVar4 = 0;
+              (&g_onlineMgr.m_errorManager,MANIFEST_PROCESS,contextString);
+    iVar3 = 0;
     do {
-      if (0x40 < iVar4) break;
-      iVar4 = iVar4 + 1;
-    } while ((8UL >> ((byte)iVar4 & 0x3f) & 1) == 0);
-    pCVar3->patchingErrorCode = iVar4;
+      if (0x40 < iVar3) break;
+      iVar3 = iVar3 + 1;
+    } while ((8UL >> ((byte)iVar3 & 0x3f) & 1) == 0);
+    pCVar2->patchingErrorCode = iVar3;
     bVar1 = false;
   }
   return bVar1;
@@ -2111,8 +2122,8 @@ Online_PatchStreamer::GetDCachePatchManifestData
 
 bool __thiscall
 Online_PatchStreamer::GenerateManifestResults
-          (Online_PatchStreamer *this,CCSPatchType param_1,psSignedManifestData_t *param_2,
-          bool param_3)
+          (Online_PatchStreamer *this,CCSPatchType patchType,psSignedManifestData_t *manifestData,
+          bool purgeCache)
 
 {
   dvar_t *pdVar1;
@@ -2123,7 +2134,7 @@ Online_PatchStreamer::GenerateManifestResults
   char *pcVar6;
   Online_ErrorReporting *this_00;
   longlong *****ppppplVar7;
-  uint uVar8;
+  uint entryIndex;
   undefined1 auStackY_18398 [32];
   psManifestActionInfo_t pStack_18338;
   cccHashValueSHA256_t cStack_180a8;
@@ -2205,7 +2216,7 @@ Online_PatchStreamer::GenerateManifestResults
   local_c080 = &local_c080;
   local_c078 = (longlong ****)&local_c080;
   psManifestActionInfo_t::psManifestActionInfo_t(&pStack_18338);
-  if (param_2 == (psSignedManifestData_t *)0x0) {
+  if (manifestData == (psSignedManifestData_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_patchsystem.cpp",0x46a,
                        ASSERT_TYPE_ASSERT,"(manifestData)","%s");
@@ -2218,7 +2229,7 @@ Online_PatchStreamer::GenerateManifestResults
                        ASSERT_TYPE_ASSERT,"(hashResult)","%s");
   }
   pCVar5 = CachedContentCrypto::GetInstance();
-  bVar3 = CachedContentCrypto::Hash_SHA256Process(pCVar5,(uchar *)param_2,0xdc00c);
+  bVar3 = CachedContentCrypto::Hash_SHA256Process(pCVar5,(uchar *)manifestData,0xdc00c);
   if (!bVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_patchsystem.cpp",0x474,
@@ -2228,16 +2239,16 @@ Online_PatchStreamer::GenerateManifestResults
   bVar3 = CachedContentCrypto::Hash_SHA256Done(pCVar5,&cStack_180a8);
   if (bVar3) {
     pCVar5 = CachedContentCrypto::GetInstance();
-    bVar3 = CachedContentCrypto::RSAVerify_SHA256(pCVar5,&cStack_180a8,&param_2->signature);
+    bVar3 = CachedContentCrypto::RSAVerify_SHA256(pCVar5,&cStack_180a8,&manifestData->signature);
     if (!bVar3) {
-      pcVar6 = va("GenerateManifestResults: Error: Manifest signature mismatch!\n");
+      pcVar6 = ::va("GenerateManifestResults: Error: Manifest signature mismatch!\n");
       OnlineSystem::DebugLog((OnlineSystem *)this,pcVar6);
       this_00 = Online_ErrorReporting::GetInstancePtr();
       Online_ErrorReporting::ReportError(this_00,MANIFEST_SIGNATURE_INVALID,(char *)0x0);
     }
-    pcVar6 = va("GenerateManifestResults: Started.\n");
+    pcVar6 = ::va("GenerateManifestResults: Started.\n");
     OnlineSystem::DebugLog((OnlineSystem *)this,pcVar6);
-    psManifestActionResults_t::Reset(&this->m_currentActions,param_1);
+    psManifestActionResults_t::Reset(&this->m_currentActions,patchType);
     if ((undefined8 *****)local_58 != &local_60) {
       do {
         ppppplVar7 = (longlong *****)local_58;
@@ -2258,10 +2269,10 @@ Online_PatchStreamer::GenerateManifestResults
     }
     local_c080 = &local_c080;
     local_c078 = (longlong ****)&local_c080;
-    if (param_3) {
-      pcVar6 = va(
-                 "GenerateManifestResults: Requested to purge the perm cache. Assume the perm cache is empty when generating actions.\n"
-                 );
+    if (purgeCache) {
+      pcVar6 = ::va(
+                   "GenerateManifestResults: Requested to purge the perm cache. Assume the perm cache is empty when generating actions.\n"
+                   );
       OnlineSystem::DebugLog((OnlineSystem *)this,pcVar6);
     }
     else {
@@ -2275,7 +2286,7 @@ Online_PatchStreamer::GenerateManifestResults
         ppppplVar7 = (longlong *****)ppppplVar7[1];
       } while (ppppplVar7 != &local_60);
     }
-    pcVar6 = va("\t Perm Files(cacheType, fileID, location, size, name) - count(%zu): \n");
+    pcVar6 = ::va("\t Perm Files(cacheType, fileID, location, size, name) - count(%zu): \n");
     OnlineSystem::DebugLog((OnlineSystem *)this,pcVar6);
     ppppplVar7 = (longlong *****)local_58;
     if ((undefined8 *****)local_58 != &local_60) {
@@ -2285,7 +2296,7 @@ Online_PatchStreamer::GenerateManifestResults
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x61,
                              ASSERT_TYPE_ASSERT,"( mp_node )","%s");
         }
-        va("\t\t %20d %20zu %20d %20d %40s \n");
+        ::va("\t\t %20d %20zu %20d %20d %40s \n");
         pdVar1 = DVARINT_onlineSystemDebugAll;
         if (DVARINT_onlineSystemDebugAll == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -2322,7 +2333,7 @@ Online_PatchStreamer::GenerateManifestResults
         ppppplVar7 = (longlong *****)ppppplVar7[1];
       } while (ppppplVar7 != &local_c080);
     }
-    pcVar6 = va("\t Temp Files(cacheType, fileID, location, size, name) - count(%zu): \n");
+    pcVar6 = ::va("\t Temp Files(cacheType, fileID, location, size, name) - count(%zu): \n");
     OnlineSystem::DebugLog((OnlineSystem *)this,pcVar6);
     ppppplVar7 = (longlong *****)local_c078;
     if ((undefined8 *****)local_c078 != &local_c080) {
@@ -2332,7 +2343,7 @@ Online_PatchStreamer::GenerateManifestResults
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x61,
                              ASSERT_TYPE_ASSERT,"( mp_node )","%s");
         }
-        va("\t\t %20d %20zu %20d %20d %40s \n");
+        ::va("\t\t %20d %20zu %20d %20d %40s \n");
         pdVar1 = DVARINT_onlineSystemDebugAll;
         if (DVARINT_onlineSystemDebugAll == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -2360,17 +2371,17 @@ Online_PatchStreamer::GenerateManifestResults
        (cVar4 = (**(code **)(this->_padding_ + 0x80))(), cVar4 != '\0')) {
       DCache_TOC_DumpTOC(DCACHE_TYPE_TEMPORARY);
     }
-    if ((param_2->data).dataVersionFF == 0x100f) {
-      uVar8 = 0;
-      if ((param_2->data).fileCount != 0) {
+    if ((manifestData->data).dataVersionFF == 0x100f) {
+      entryIndex = 0;
+      if ((manifestData->data).fileCount != 0) {
         do {
           bVar3 = ProcessManifestEntry
-                            (this,param_1,uVar8,(param_2->data).files + uVar8,
+                            (this,patchType,entryIndex,(manifestData->data).files + entryIndex,
                              (fixed_list<dcacheFileDetails_t_*,2048,0> *)local_c068,
                              (fixed_list<dcacheFileDetails_t_*,2048,0> *)auStack_18088,&pStack_18338
                             );
           if (bVar3) {
-            AddAction(this,param_1,&pStack_18338);
+            AddAction(this,patchType,&pStack_18338);
           }
           ppppplVar7 = (longlong *****)local_c078;
           if ((undefined8 *****)local_c078 != &local_c080) {
@@ -2384,9 +2395,9 @@ Online_PatchStreamer::GenerateManifestResults
               ppppplVar7 = (longlong *****)ppppplVar7[1];
             } while (ppppplVar7 != &local_60);
           }
-          va(
-            "\t Adding Action: action:%10d, cacheType:%10d, location:%10d, permFiles:%10zu, tempFiles:%10zu, name:%40s \n"
-            );
+          ::va(
+              "\t Adding Action: action:%10d, cacheType:%10d, location:%10d, permFiles:%10zu, tempFiles:%10zu, name:%40s \n"
+              );
           pdVar1 = DVARINT_onlineSystemDebugAll;
           if (DVARINT_onlineSystemDebugAll == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -2399,22 +2410,22 @@ Online_PatchStreamer::GenerateManifestResults
              (cVar4 = (**(code **)(this->_padding_ + 0x80))(this), cVar4 != '\0')) {
             Com_Printf(0x19,"%s: %s");
           }
-          uVar8 = uVar8 + 1;
-        } while (uVar8 < (param_2->data).fileCount);
+          entryIndex = entryIndex + 1;
+        } while (entryIndex < (manifestData->data).fileCount);
       }
-      MarkAllForDelete(this,param_1,DCACHE_TYPE_PERSISTENT,
+      MarkAllForDelete(this,patchType,DCACHE_TYPE_PERSISTENT,
                        (fixed_list<dcacheFileDetails_t_*,2048,0> *)local_c068);
-      MarkAllForDelete(this,param_1,DCACHE_TYPE_TEMPORARY,
+      MarkAllForDelete(this,patchType,DCACHE_TYPE_TEMPORARY,
                        (fixed_list<dcacheFileDetails_t_*,2048,0> *)auStack_18088);
-      pcVar6 = va("GenerateManifestResults: Ended.\n");
+      pcVar6 = ::va("GenerateManifestResults: Ended.\n");
     }
     else {
-      pcVar6 = va(
-                 "GenerateManifestResults: FF version mismatch, no actions generated. Expecting %d, Manifest contains %d.\n"
-                 );
+      pcVar6 = ::va(
+                   "GenerateManifestResults: FF version mismatch, no actions generated. Expecting %d, Manifest contains %d.\n"
+                   );
     }
     OnlineSystem::DebugLog((OnlineSystem *)this,pcVar6);
-    (this->m_currentActions).valid[(int)param_1] = true;
+    (this->m_currentActions).valid[(int)patchType] = true;
     if ((undefined8 *****)local_c078 != &local_c080) {
       do {
         ppppplVar7 = (longlong *****)local_c078;
@@ -2442,10 +2453,10 @@ Online_PatchStreamer::GenerateManifestResults
 // 140E21E30  GetPatchManifestVersion  (online/online_patchsystem.cpp:1254)
 
 ushort __thiscall
-Online_PatchStreamer::GetPatchManifestVersion(Online_PatchStreamer *this,CCSPatchType param_1)
+Online_PatchStreamer::GetPatchManifestVersion(Online_PatchStreamer *this,CCSPatchType patchType)
 
 {
-  if (CCS_COMMS < param_1) {
+  if (CCS_COMMS < patchType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_patchsystem.cpp",0x130,
                        ASSERT_TYPE_ASSERT,
@@ -2454,7 +2465,7 @@ Online_PatchStreamer::GetPatchManifestVersion(Online_PatchStreamer *this,CCSPatc
                        "static_cast< int >( patchType ) doesn\'t index static_cast< int >( CCSPatchType::COUNT )\n\t%i not in [0, %i)"
                       );
   }
-  return this->m_ccsPatchData[(int)param_1].currentManifestVersion;
+  return this->m_ccsPatchData[(int)patchType].currentManifestVersion;
 }
 
 
@@ -2465,18 +2476,19 @@ Online_PatchStreamer::GetPatchManifestVersion(Online_PatchStreamer *this,CCSPatc
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bool __thiscall
-Online_PatchStreamer::EvaluatePatchManifestVersion(Online_PatchStreamer *this,CCSPatchType param_1)
+Online_PatchStreamer::EvaluatePatchManifestVersion
+          (Online_PatchStreamer *this,CCSPatchType patchType)
 
 {
-  uchar (*pauVar1) [917504];
-  psSignedManifestData_t *ppVar2;
-  bool bVar3;
-  ulong64 uVar4;
-  char *pcVar5;
-  CachedContentCrypto *pCVar6;
-  Online_ErrorReporting *pOVar7;
-  CCSPatchData *pCVar8;
-  int iVar9;
+  uchar (*manifestBuffer) [917504];
+  psSignedManifestData_t *data;
+  bool bVar1;
+  ulong64 fileID;
+  char *pcVar2;
+  CachedContentCrypto *pCVar3;
+  Online_ErrorReporting *pOVar4;
+  CCSPatchData *pCVar5;
+  int iVar6;
   undefined1 auStackY_1c8 [32];
   uchar (*local_188) [917504];
   psSignedManifestData_t *local_180;
@@ -2518,9 +2530,9 @@ Online_PatchStreamer::EvaluatePatchManifestVersion(Online_PatchStreamer *this,CC
   local_178.hashBytes[0x1d] = '\0';
   local_178.hashBytes[0x1e] = '\0';
   local_178.hashBytes[0x1f] = '\0';
-  GetManifestFileName(this,param_1,local_138);
-  uVar4 = DCache_GetFileIDByFilename(local_138,DCACHE_TYPE_PERSISTENT,DCACHE_LOC_CCS_DEFAULT);
-  if (CCS_COMMS < param_1) {
+  GetManifestFileName(this,patchType,local_138);
+  fileID = DCache_GetFileIDByFilename(local_138,DCACHE_TYPE_PERSISTENT,DCACHE_LOC_CCS_DEFAULT);
+  if (CCS_COMMS < patchType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_patchsystem.cpp",0x130,
                        ASSERT_TYPE_ASSERT,
@@ -2529,76 +2541,78 @@ Online_PatchStreamer::EvaluatePatchManifestVersion(Online_PatchStreamer *this,CC
                        "static_cast< int >( patchType ) doesn\'t index static_cast< int >( CCSPatchType::COUNT )\n\t%i not in [0, %i)"
                       );
   }
-  if (uVar4 == 0) {
-    pcVar5 = va("GetPatchManifestVersion: Manifest file not found. \n");
-    OnlineSystem::DebugLog((OnlineSystem *)this,pcVar5);
-    this->m_ccsPatchData[(int)param_1].currentManifestVersion = 0x7fff;
-    bVar3 = false;
+  if (fileID == 0) {
+    pcVar2 = ::va("GetPatchManifestVersion: Manifest file not found. \n");
+    OnlineSystem::DebugLog((OnlineSystem *)this,pcVar2);
+    this->m_ccsPatchData[(int)patchType].currentManifestVersion = 0x7fff;
+    bVar1 = false;
   }
   else {
-    iVar9 = 0;
+    iVar6 = 0;
     local_180 = (psSignedManifestData_t *)0x0;
     local_188 = (uchar (*) [917504])0x0;
     AllocatePMem(this,&local_188,&local_180);
-    pauVar1 = local_188;
-    bVar3 = GetDCachePatchManifestBuffer
-                      (this,param_1,DCACHE_TYPE_PERSISTENT,uVar4,DCACHE_LOC_CCS_DEFAULT,local_188);
-    ppVar2 = local_180;
-    if ((bVar3) && (bVar3 = GetDCachePatchManifestData(this,param_1,pauVar1,local_180), bVar3)) {
-      pCVar6 = CachedContentCrypto::GetInstance();
-      bVar3 = CachedContentCrypto::Hash_SHA256Init(pCVar6);
-      if (!bVar3) {
+    manifestBuffer = local_188;
+    bVar1 = GetDCachePatchManifestBuffer
+                      (this,patchType,DCACHE_TYPE_PERSISTENT,fileID,DCACHE_LOC_CCS_DEFAULT,local_188
+                      );
+    data = local_180;
+    if ((bVar1) &&
+       (bVar1 = GetDCachePatchManifestData(this,patchType,manifestBuffer,local_180), bVar1)) {
+      pCVar3 = CachedContentCrypto::GetInstance();
+      bVar1 = CachedContentCrypto::Hash_SHA256Init(pCVar3);
+      if (!bVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_patchsystem.cpp",
                            0x513,ASSERT_TYPE_ASSERT,"(hashResult)","%s");
       }
-      pCVar6 = CachedContentCrypto::GetInstance();
-      bVar3 = CachedContentCrypto::Hash_SHA256Process(pCVar6,(uchar *)ppVar2,0xdc00c);
-      if (!bVar3) {
+      pCVar3 = CachedContentCrypto::GetInstance();
+      bVar1 = CachedContentCrypto::Hash_SHA256Process(pCVar3,(uchar *)data,0xdc00c);
+      if (!bVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_patchsystem.cpp",
                            0x515,ASSERT_TYPE_ASSERT,"(hashResult)","%s");
       }
-      pCVar6 = CachedContentCrypto::GetInstance();
-      bVar3 = CachedContentCrypto::Hash_SHA256Done(pCVar6,&local_178);
-      if (!bVar3) {
+      pCVar3 = CachedContentCrypto::GetInstance();
+      bVar1 = CachedContentCrypto::Hash_SHA256Done(pCVar3,&local_178);
+      if (!bVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_patchsystem.cpp",
                            0x517,ASSERT_TYPE_ASSERT,"(hashResult)","%s");
       }
-      pCVar6 = CachedContentCrypto::GetInstance();
-      bVar3 = CachedContentCrypto::RSAVerify_SHA256(pCVar6,&local_178,&ppVar2->signature);
-      if (!bVar3) {
-        pcVar5 = va("GetPatchManifestVersion: Error: Manifest signature mismatch!\n");
-        OnlineSystem::DebugLog((OnlineSystem *)this,pcVar5);
-        pOVar7 = Online_ErrorReporting::GetInstancePtr();
-        Online_ErrorReporting::ReportError(pOVar7,MANIFEST_VERSION_SIGNATURE,(char *)0x0);
+      pCVar3 = CachedContentCrypto::GetInstance();
+      bVar1 = CachedContentCrypto::RSAVerify_SHA256(pCVar3,&local_178,&data->signature);
+      if (!bVar1) {
+        pcVar2 = ::va("GetPatchManifestVersion: Error: Manifest signature mismatch!\n");
+        OnlineSystem::DebugLog((OnlineSystem *)this,pcVar2);
+        pOVar4 = Online_ErrorReporting::GetInstancePtr();
+        Online_ErrorReporting::ReportError(pOVar4,MANIFEST_VERSION_SIGNATURE,(char *)0x0);
       }
-      this->m_ccsPatchData[(int)param_1].currentManifestVersion = (ppVar2->data).manifestVersion;
+      this->m_ccsPatchData[(int)patchType].currentManifestVersion = (data->data).manifestVersion;
       FreePMem(this);
-      bVar3 = true;
+      bVar1 = true;
     }
     else {
-      pcVar5 = va("GetPatchManifestVersion: Error processing manifest. \n");
-      OnlineSystem::DebugLog((OnlineSystem *)this,pcVar5);
+      pcVar2 = ::va("GetPatchManifestVersion: Error processing manifest. \n");
+      OnlineSystem::DebugLog((OnlineSystem *)this,pcVar2);
       PMem_Free(&local_158,"patch_system",PMEM_STACK_GAME);
       StreamerMemLoan::~StreamerMemLoan(&local_158);
-      pOVar7 = Online_ErrorReporting::GetInstancePtr();
-      Online_ErrorReporting::ReportError(pOVar7,MANIFEST_VERSION_READ,(char *)0x0);
-      pCVar8 = GetCCSPatchData(this,param_1);
-      pCVar8->patchingStatus = PS_PATCHING_FAILED;
+      pOVar4 = Online_ErrorReporting::GetInstancePtr();
+      Online_ErrorReporting::ReportError(pOVar4,MANIFEST_VERSION_READ,(char *)0x0);
+      pCVar5 = GetCCSPatchData(this,patchType);
+      pCVar5->patchingStatus = PS_PATCHING_FAILED;
       OnlineErrorManager::SetLastRecordedErrorCode
                 (&g_onlineMgr.m_errorManager,MANIFEST_VERSION_READ,(char *)0x0);
       do {
-        if (0x40 < iVar9) break;
-        iVar9 = iVar9 + 1;
-      } while ((0x800000000000U >> ((byte)iVar9 & 0x3f) & 1) == 0);
-      pCVar8->patchingErrorCode = iVar9;
-      this->m_ccsPatchData[(int)param_1].currentManifestVersion = 0x7ffe;
-      bVar3 = false;
+        if (0x40 < iVar6) break;
+        iVar6 = iVar6 + 1;
+      } while ((0x800000000000U >> ((byte)iVar6 & 0x3f) & 1) == 0);
+      pCVar5->patchingErrorCode = iVar6;
+      this->m_ccsPatchData[(int)patchType].currentManifestVersion = 0x7ffe;
+      bVar1 = false;
     }
   }
-  return bVar3;
+  return bVar1;
 }
 
 
@@ -2614,12 +2628,12 @@ Online_PatchStreamer::PerformStartupPatchManifestProcessing(Online_PatchStreamer
   ulonglong *puVar2;
   undefined8 uVar3;
   bool bVar4;
-  ThreadContext TVar5;
-  void *pvVar6;
-  CCSPatchType CVar7;
+  ThreadContext threadContext;
+  void *pvVar5;
+  CCSPatchType patchType;
   
-  pvVar6 = Sys_GetValue(0);
-  puVar1 = (uint *)((longlong)pvVar6 + 0x8918);
+  pvVar5 = Sys_GetValue(0);
+  puVar1 = (uint *)((longlong)pvVar5 + 0x8918);
   if (2 < *puVar1 + 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",0x5f,
@@ -2639,8 +2653,8 @@ Online_PatchStreamer::PerformStartupPatchManifestProcessing(Online_PatchStreamer
                        "p->write.nesting doesn\'t index ARRAY_COUNT( p->write.start )\n\t%i not in [0, %i)"
                       );
   }
-  puVar2 = (ulonglong *)((longlong)pvVar6 + 0x828);
-  if (*puVar2 < (longlong)pvVar6 + 0x28U) {
+  puVar2 = (ulonglong *)((longlong)pvVar5 + 0x828);
+  if (*puVar2 < (longlong)pvVar5 + 0x28U) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",99,
                        ASSERT_TYPE_ASSERT,"( prof_stack->prof_ppStack >= prof_stack->prof_pStack )",
@@ -2654,27 +2668,27 @@ Online_PatchStreamer::PerformStartupPatchManifestProcessing(Online_PatchStreamer
                        "( prof_stack->prof_ppStack < prof_stack->prof_pStack + 256 )","%s");
   }
   *(uint **)*puVar2 = puVar1;
-  if (*puVar2 <= (longlong)pvVar6 + 0x28U) {
+  if (*puVar2 <= (longlong)pvVar5 + 0x28U) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",0x67,
                        ASSERT_TYPE_ASSERT,"( prof_stack->prof_ppStack > prof_stack->prof_pStack )",
                        "%s");
   }
   uVar3 = rdtsc();
-  *(int *)((longlong)pvVar6 + (longlong)(int)*puVar1 * 4 + 0x8920) = (int)uVar3;
+  *(int *)((longlong)pvVar5 + (longlong)(int)*puVar1 * 4 + 0x8920) = (int)uVar3;
   bVar4 = Sys_HasValidCurrentThreadContext();
   if (bVar4) {
-    TVar5 = Sys_GetCurrentThreadContext();
+    threadContext = Sys_GetCurrentThreadContext();
   }
   else {
-    TVar5 = THREAD_CONTEXT_COUNT;
+    threadContext = THREAD_CONTEXT_COUNT;
   }
-  CVar7 = CCS_PATCH;
-  CPUTimelineProfiler::BeginSample(&g_cpuProfiler,TVar5,0x339,(char *)0x0,0);
+  patchType = CCS_PATCH;
+  CPUTimelineProfiler::BeginSample(&g_cpuProfiler,threadContext,0x339,(char *)0x0,0);
   do {
-    PerformStartupPatchManifestProcessing_Internal(this,CVar7);
-    CVar7 = CVar7 + CCS_COMMS;
-  } while (CVar7 < COUNT);
+    PerformStartupPatchManifestProcessing_Internal(this,patchType);
+    patchType = patchType + CCS_COMMS;
+  } while (patchType < COUNT);
   Profile_EndInternal((double *)0x0);
   return;
 }
@@ -2689,22 +2703,22 @@ Online_PatchStreamer::PerformStartupPatchManifestProcessing(Online_PatchStreamer
 
 bool __thiscall
 Online_PatchStreamer::PerformStartupPatchManifestProcessing_Internal
-          (Online_PatchStreamer *this,CCSPatchType param_1)
+          (Online_PatchStreamer *this,CCSPatchType patchType)
 
 {
   undefined1 *puVar1;
   PatchManifestAction PVar2;
+  psSignedManifestData_t *p_node;
   psSignedManifestData_t *ppVar3;
-  psSignedManifestData_t *ppVar4;
-  uchar (*pauVar5) [917504];
-  bool bVar6;
-  ulong64 uVar7;
-  Online_ErrorReporting *pOVar8;
-  CCSPatchData *pCVar9;
-  dcacheType_t dVar10;
-  char *pcVar11;
-  list_node<psManifestActionInfo_t> *plVar12;
-  dcacheType_t dVar13;
+  uchar (*manifestBuffer) [917504];
+  bool bVar4;
+  ulong64 fileID;
+  Online_ErrorReporting *pOVar5;
+  CCSPatchData *pCVar6;
+  dcacheType_t dVar7;
+  char *pcVar8;
+  list_node<psManifestActionInfo_t> *p_node_00;
+  dcacheType_t dVar9;
   undefined1 auStackY_1a8 [32];
   psSignedManifestData_t *local_178;
   uchar (*local_170) [917504];
@@ -2713,76 +2727,149 @@ Online_PatchStreamer::PerformStartupPatchManifestProcessing_Internal
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_1a8;
-  GetManifestFileName(this,param_1,local_148);
-  uVar7 = DCache_GetFileIDByFilename(local_148,DCACHE_TYPE_PERSISTENT,DCACHE_LOC_CCS_DEFAULT);
-  if (uVar7 == 0) {
-    pcVar11 = "PerformStartupPatchManifestProcessing: Manifest file not found. \n";
+  GetManifestFileName(this,patchType,local_148);
+  fileID = DCache_GetFileIDByFilename(local_148,DCACHE_TYPE_PERSISTENT,DCACHE_LOC_CCS_DEFAULT);
+  if (fileID == 0) {
+    pcVar8 = "PerformStartupPatchManifestProcessing: Manifest file not found. \n";
   }
   else {
-    bVar6 = EvaluatePatchManifestVersion(this,param_1);
-    if (bVar6) {
-      dVar13 = DCACHE_TYPE_TEMPORARY;
+    bVar4 = EvaluatePatchManifestVersion(this,patchType);
+    if (bVar4) {
+      dVar9 = DCACHE_TYPE_TEMPORARY;
       local_178 = (psSignedManifestData_t *)0x0;
       local_170 = (uchar (*) [917504])0x0;
       AllocatePMem(this,&local_170,&local_178);
-      pauVar5 = local_170;
-      bVar6 = GetDCachePatchManifestBuffer
-                        (this,param_1,DCACHE_TYPE_PERSISTENT,uVar7,DCACHE_LOC_CCS_DEFAULT,local_170)
-      ;
-      ppVar4 = local_178;
-      if ((bVar6) && (bVar6 = GetDCachePatchManifestData(this,param_1,pauVar5,local_178), bVar6)) {
-        bVar6 = GenerateManifestResults(this,param_1,ppVar4,false);
-        if (bVar6) {
-          if ((this->m_currentActions).allActions[(int)param_1] == 0) {
-            pcVar11 = va("PerformStartupPatchManifestProcessing: No actions to perform. \n");
-            OnlineSystem::DebugLog((OnlineSystem *)this,pcVar11);
+      manifestBuffer = local_170;
+      bVar4 = GetDCachePatchManifestBuffer
+                        (this,patchType,DCACHE_TYPE_PERSISTENT,fileID,DCACHE_LOC_CCS_DEFAULT,
+                         local_170);
+      ppVar3 = local_178;
+      if ((bVar4) &&
+         (bVar4 = GetDCachePatchManifestData(this,patchType,manifestBuffer,local_178), bVar4)) {
+        bVar4 = GenerateManifestResults(this,patchType,ppVar3,false);
+        if (bVar4) {
+          if ((this->m_currentActions).allActions[(int)patchType] == 0) {
+            pcVar8 = ::va("PerformStartupPatchManifestProcessing: No actions to perform. \n");
+            OnlineSystem::DebugLog((OnlineSystem *)this,pcVar8);
             FreePMem(this);
             return true;
           }
-          if (((ppVar4->data).purgeCache != 0) &&
-             (bVar6 = GenerateManifestResults(this,param_1,ppVar4,true), !bVar6)) {
-            pcVar11 = va(
-                        "PerformStartupPatchManifestProcessing: Error reevaluating actions with purgeCache = %d. \n"
-                        );
-            OnlineSystem::DebugLog((OnlineSystem *)this,pcVar11);
+          if (((ppVar3->data).purgeCache != 0) &&
+             (bVar4 = GenerateManifestResults(this,patchType,ppVar3,true), !bVar4)) {
+            pcVar8 = ::va(
+                         "PerformStartupPatchManifestProcessing: Error reevaluating actions with purgeCache = %d. \n"
+                         );
+            OnlineSystem::DebugLog((OnlineSystem *)this,pcVar8);
             FreePMem(this);
-            pcVar11 = va("%d");
-            pOVar8 = Online_ErrorReporting::GetInstancePtr();
-            Online_ErrorReporting::ReportError(pOVar8,MANIFEST_STARTUP_ACTIONS,pcVar11);
-            pCVar9 = GetCCSPatchData(this,param_1);
-            pCVar9->patchingStatus = PS_PATCHING_FAILED;
+            pcVar8 = ::va("%d");
+            pOVar5 = Online_ErrorReporting::GetInstancePtr();
+            Online_ErrorReporting::ReportError(pOVar5,MANIFEST_STARTUP_ACTIONS,pcVar8);
+            pCVar6 = GetCCSPatchData(this,patchType);
+            pCVar6->patchingStatus = PS_PATCHING_FAILED;
             OnlineErrorManager::SetLastRecordedErrorCode
-                      (&g_onlineMgr.m_errorManager,MANIFEST_STARTUP_ACTIONS,pcVar11);
+                      (&g_onlineMgr.m_errorManager,MANIFEST_STARTUP_ACTIONS,pcVar8);
             do {
-              if (0x40 < (int)dVar13) break;
-              dVar13 = dVar13 + DCACHE_TYPE_PERSISTENT;
-            } while ((0x400UL >> ((byte)dVar13 & 0x3f) & 1) == 0);
-            pCVar9->patchingErrorCode = dVar13;
+              if (0x40 < (int)dVar9) break;
+              dVar9 = dVar9 + DCACHE_TYPE_PERSISTENT;
+            } while ((0x400UL >> ((byte)dVar9 & 0x3f) & 1) == 0);
+            pCVar6->patchingErrorCode = dVar9;
             return false;
           }
-          if ((((this->m_currentActions).allActions[(int)param_1] & 0x10) != 0) &&
-             (((this->m_currentActions).downloadActionContexts[(int)param_1] & 1) != 0)) {
-            pcVar11 = va(
-                        "PerformStartupPatchManifestProcessing: Cannot perform startup actions until we atleast have all shared files. \n"
-                        );
-            OnlineSystem::DebugLog((OnlineSystem *)this,pcVar11);
+          if ((((this->m_currentActions).allActions[(int)patchType] & 0x10) != 0) &&
+             (((this->m_currentActions).downloadActionContexts[(int)patchType] & 1) != 0)) {
+            pcVar8 = ::va(
+                         "PerformStartupPatchManifestProcessing: Cannot perform startup actions until we atleast have all shared files. \n"
+                         );
+            OnlineSystem::DebugLog((OnlineSystem *)this,pcVar8);
             FreePMem(this);
             return false;
           }
-          pcVar11 = va("PerformStartupPatchManifestProcessing: Started.\n");
-          OnlineSystem::DebugLog((OnlineSystem *)this,pcVar11);
-          if ((ppVar4->data).purgeCache != 0) {
-            pcVar11 = va(
-                        "PerformStartupPatchManifestProcessing: Purging perm cache as requested by the manifest.\n"
-                        );
-            OnlineSystem::DebugLog((OnlineSystem *)this,pcVar11);
+          pcVar8 = ::va("PerformStartupPatchManifestProcessing: Started.\n");
+          OnlineSystem::DebugLog((OnlineSystem *)this,pcVar8);
+          if ((ppVar3->data).purgeCache != 0) {
+            pcVar8 = ::va(
+                         "PerformStartupPatchManifestProcessing: Purging perm cache as requested by the manifest.\n"
+                         );
+            OnlineSystem::DebugLog((OnlineSystem *)this,pcVar8);
             Com_DCache_Clear(DCACHE_TYPE_PERSISTENT);
           }
           puVar1 = &(this->m_currentActions).actionInfoList.field_0x2a0008;
-          if (((this->m_currentActions).allActions[(int)param_1] & 0x400) != 0) {
+          if (((this->m_currentActions).allActions[(int)patchType] & 0x400) != 0) {
+            for (p_node = *(psSignedManifestData_t **)
+                           &(this->m_currentActions).actionInfoList.field_0x2a0010;
+                p_node != (psSignedManifestData_t *)puVar1;
+                p_node = *(psSignedManifestData_t **)
+                          ((longlong)(p_node->data).files[0].fileName + 8)) {
+              if (p_node == (psSignedManifestData_t *)0x0) {
+                    /* WARNING: Subroutine does not return */
+                CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",
+                                   0x61,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
+              }
+              if (*(PatchManifestAction *)((longlong)(p_node->data).files[0].fileName + 0xdc) ==
+                  PATCH_MAN_ACT_UNPACK) {
+                bVar4 = StartupProcessingHandleUnpack
+                                  (this,patchType,
+                                   (psManifestActionInfo_t *)
+                                   ((longlong)(p_node->data).files[0].fileName + 0x10));
+                if (!bVar4) {
+                  pcVar8 = ::va("PerformStartupPatchManifestProcessing: failed to unpack file %s \n"
+                               );
+                  OnlineSystem::DebugLog((OnlineSystem *)this,pcVar8);
+                  FreePMem(this);
+                  return false;
+                }
+                local_178 = p_node;
+                ntl::internal::list_head_base<ntl::internal::list_node<psManifestActionInfo_t>_>::
+                remove((list_head_base<ntl::internal::list_node<psManifestActionInfo_t>_> *)
+                       &(this->m_currentActions).actionInfoList.field_0x2a0008,
+                       (list_node<psManifestActionInfo_t> *)p_node);
+                *(longlong *)(p_node->data).files[0].fileName =
+                     *(longlong *)&(this->m_currentActions).actionInfoList.field_0x2a0000;
+                *(psSignedManifestData_t **)&(this->m_currentActions).actionInfoList.field_0x2a0000
+                     = p_node;
+                pcVar8 = ::va("\t Unpack action: name:%s, cacheType:%d, location:%d \n");
+                OnlineSystem::DebugLog((OnlineSystem *)this,pcVar8);
+                bVar4 = Sys_IsMainThread();
+                if (bVar4) {
+                  Sys_LoadingProcessEvents();
+                }
+              }
+              else {
+                pcVar8 = ::va(
+                             "PerformStartupPatchManifestProcessing: skipping action %d for file %s as it\'s not unpacking related. \n"
+                             );
+                OnlineSystem::DebugLog((OnlineSystem *)this,pcVar8);
+              }
+            }
+            DCache_SaveTOC(DCACHE_TYPE_TEMPORARY);
+            DCache_SaveTOC(DCACHE_TYPE_PERSISTENT);
+            bVar4 = GenerateManifestResults(this,patchType,ppVar3,false);
+            if (!bVar4) {
+              pcVar8 = ::va(
+                           "PerformStartupPatchManifestProcessing: Error reevaluating actions with purgeCache = %d. \n"
+                           );
+              OnlineSystem::DebugLog((OnlineSystem *)this,pcVar8);
+              FreePMem(this);
+              pcVar8 = ::va("%d");
+              pOVar5 = Online_ErrorReporting::GetInstancePtr();
+              Online_ErrorReporting::ReportError(pOVar5,MANIFEST_STARTUP_ACTIONS,pcVar8);
+              pCVar6 = GetCCSPatchData(this,patchType);
+              pCVar6->patchingStatus = PS_PATCHING_FAILED;
+              OnlineErrorManager::SetLastRecordedErrorCode
+                        (&g_onlineMgr.m_errorManager,MANIFEST_STARTUP_ACTIONS,pcVar8);
+              do {
+                if (0x40 < (int)dVar9) break;
+                dVar9 = dVar9 + DCACHE_TYPE_PERSISTENT;
+              } while ((0x400UL >> ((byte)dVar9 & 0x3f) & 1) == 0);
+              goto LAB_140e246f5;
+            }
+          }
+          FreePMem(this);
+          if (((this->m_currentActions).allActions[(int)patchType] & 1) != 0) {
             for (ppVar3 = *(psSignedManifestData_t **)
                            &(this->m_currentActions).actionInfoList.field_0x2a0010;
-                ppVar3 != (psSignedManifestData_t *)puVar1;
+                ppVar3 != (psSignedManifestData_t *)
+                          &(this->m_currentActions).actionInfoList.field_0x2a0008;
                 ppVar3 = *(psSignedManifestData_t **)
                           ((longlong)(ppVar3->data).files[0].fileName + 8)) {
               if (ppVar3 == (psSignedManifestData_t *)0x0) {
@@ -2790,19 +2877,32 @@ Online_PatchStreamer::PerformStartupPatchManifestProcessing_Internal
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",
                                    0x61,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
               }
-              if (*(PatchManifestAction *)((longlong)(ppVar3->data).files[0].fileName + 0xdc) ==
-                  PATCH_MAN_ACT_UNPACK) {
-                bVar6 = StartupProcessingHandleUnpack
-                                  (this,param_1,
-                                   (psManifestActionInfo_t *)
-                                   ((longlong)(ppVar3->data).files[0].fileName + 0x10));
-                if (!bVar6) {
-                  pcVar11 = va("PerformStartupPatchManifestProcessing: failed to unpack file %s \n")
-                  ;
-                  OnlineSystem::DebugLog((OnlineSystem *)this,pcVar11);
-                  FreePMem(this);
-                  return false;
+              if ((*(undefined1 *)((longlong)(ppVar3->data).files[0].fileName + 0xdc) &
+                  PATCH_MAN_ACT_DELETE) != PATCH_MAN_ACT_NONE) {
+                bVar4 = DCache_DeleteFromCacheInMemory
+                                  (*(dcacheType_t *)
+                                    ((longlong)(ppVar3->data).files[0].fileName + 0xd8),
+                                   (((psManifestActionInfo_t *)
+                                    ((longlong)(ppVar3->data).files[0].fileName + 0x10))->
+                                   fileDetails).m_fileID,
+                                   *(dcacheLocation_t *)
+                                    ((longlong)(ppVar3->data).files[0].fileName + 0x18));
+                if (!bVar4) {
+                  pcVar8 = ::va("PerformStartupPatchManifestProcessing: failed to delete %s \n");
+                  OnlineSystem::DebugLog((OnlineSystem *)this,pcVar8);
+                  pcVar8 = ::va("%d,%zu,%d");
+                  pOVar5 = Online_ErrorReporting::GetInstancePtr();
+                  Online_ErrorReporting::ReportError(pOVar5,MANIFEST_STARTUP_DELETE,pcVar8);
+                  pCVar6 = GetCCSPatchData(this,patchType);
+                  pCVar6->patchingStatus = PS_PATCHING_FAILED;
+                  OnlineErrorManager::SetLastRecordedErrorCode
+                            (&g_onlineMgr.m_errorManager,MANIFEST_STARTUP_DELETE,pcVar8);
+                  goto LAB_140e24965;
                 }
+                pcVar8 = ::va(
+                             "\t Performed Action : action:%10d, cacheType:%10d, location:%10d, name:%40s \n"
+                             );
+                OnlineSystem::DebugLog((OnlineSystem *)this,pcVar8);
                 local_178 = ppVar3;
                 ntl::internal::list_head_base<ntl::internal::list_node<psManifestActionInfo_t>_>::
                 remove((list_head_base<ntl::internal::list_node<psManifestActionInfo_t>_> *)
@@ -2812,344 +2912,259 @@ Online_PatchStreamer::PerformStartupPatchManifestProcessing_Internal
                      *(longlong *)&(this->m_currentActions).actionInfoList.field_0x2a0000;
                 *(psSignedManifestData_t **)&(this->m_currentActions).actionInfoList.field_0x2a0000
                      = ppVar3;
-                pcVar11 = va("\t Unpack action: name:%s, cacheType:%d, location:%d \n");
-                OnlineSystem::DebugLog((OnlineSystem *)this,pcVar11);
-                bVar6 = Sys_IsMainThread();
-                if (bVar6) {
-                  Sys_LoadingProcessEvents();
-                }
               }
-              else {
-                pcVar11 = va(
-                            "PerformStartupPatchManifestProcessing: skipping action %d for file %s as it\'s not unpacking related. \n"
-                            );
-                OnlineSystem::DebugLog((OnlineSystem *)this,pcVar11);
-              }
-            }
-            DCache_SaveTOC(DCACHE_TYPE_TEMPORARY);
-            DCache_SaveTOC(DCACHE_TYPE_PERSISTENT);
-            bVar6 = GenerateManifestResults(this,param_1,ppVar4,false);
-            if (!bVar6) {
-              pcVar11 = va(
-                          "PerformStartupPatchManifestProcessing: Error reevaluating actions with purgeCache = %d. \n"
-                          );
-              OnlineSystem::DebugLog((OnlineSystem *)this,pcVar11);
-              FreePMem(this);
-              pcVar11 = va("%d");
-              pOVar8 = Online_ErrorReporting::GetInstancePtr();
-              Online_ErrorReporting::ReportError(pOVar8,MANIFEST_STARTUP_ACTIONS,pcVar11);
-              pCVar9 = GetCCSPatchData(this,param_1);
-              pCVar9->patchingStatus = PS_PATCHING_FAILED;
-              OnlineErrorManager::SetLastRecordedErrorCode
-                        (&g_onlineMgr.m_errorManager,MANIFEST_STARTUP_ACTIONS,pcVar11);
-              do {
-                if (0x40 < (int)dVar13) break;
-                dVar13 = dVar13 + DCACHE_TYPE_PERSISTENT;
-              } while ((0x400UL >> ((byte)dVar13 & 0x3f) & 1) == 0);
-              goto LAB_140e246f5;
-            }
-          }
-          FreePMem(this);
-          if (((this->m_currentActions).allActions[(int)param_1] & 1) != 0) {
-            for (ppVar4 = *(psSignedManifestData_t **)
-                           &(this->m_currentActions).actionInfoList.field_0x2a0010;
-                ppVar4 != (psSignedManifestData_t *)
-                          &(this->m_currentActions).actionInfoList.field_0x2a0008;
-                ppVar4 = *(psSignedManifestData_t **)
-                          ((longlong)(ppVar4->data).files[0].fileName + 8)) {
-              if (ppVar4 == (psSignedManifestData_t *)0x0) {
-                    /* WARNING: Subroutine does not return */
-                CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",
-                                   0x61,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
-              }
-              if ((*(undefined1 *)((longlong)(ppVar4->data).files[0].fileName + 0xdc) &
-                  PATCH_MAN_ACT_DELETE) != PATCH_MAN_ACT_NONE) {
-                bVar6 = DCache_DeleteFromCacheInMemory
-                                  (*(dcacheType_t *)
-                                    ((longlong)(ppVar4->data).files[0].fileName + 0xd8),
-                                   (((psManifestActionInfo_t *)
-                                    ((longlong)(ppVar4->data).files[0].fileName + 0x10))->
-                                   fileDetails).m_fileID,
-                                   *(dcacheLocation_t *)
-                                    ((longlong)(ppVar4->data).files[0].fileName + 0x18));
-                if (!bVar6) {
-                  pcVar11 = va("PerformStartupPatchManifestProcessing: failed to delete %s \n");
-                  OnlineSystem::DebugLog((OnlineSystem *)this,pcVar11);
-                  pcVar11 = va("%d,%zu,%d");
-                  pOVar8 = Online_ErrorReporting::GetInstancePtr();
-                  Online_ErrorReporting::ReportError(pOVar8,MANIFEST_STARTUP_DELETE,pcVar11);
-                  pCVar9 = GetCCSPatchData(this,param_1);
-                  pCVar9->patchingStatus = PS_PATCHING_FAILED;
-                  OnlineErrorManager::SetLastRecordedErrorCode
-                            (&g_onlineMgr.m_errorManager,MANIFEST_STARTUP_DELETE,pcVar11);
-                  goto LAB_140e24965;
-                }
-                pcVar11 = va(
-                            "\t Performed Action : action:%10d, cacheType:%10d, location:%10d, name:%40s \n"
-                            );
-                OnlineSystem::DebugLog((OnlineSystem *)this,pcVar11);
-                local_178 = ppVar4;
-                ntl::internal::list_head_base<ntl::internal::list_node<psManifestActionInfo_t>_>::
-                remove((list_head_base<ntl::internal::list_node<psManifestActionInfo_t>_> *)
-                       &(this->m_currentActions).actionInfoList.field_0x2a0008,
-                       (list_node<psManifestActionInfo_t> *)ppVar4);
-                *(longlong *)(ppVar4->data).files[0].fileName =
-                     *(longlong *)&(this->m_currentActions).actionInfoList.field_0x2a0000;
-                *(psSignedManifestData_t **)&(this->m_currentActions).actionInfoList.field_0x2a0000
-                     = ppVar4;
-              }
-              bVar6 = Sys_IsMainThread();
-              if (bVar6) {
+              bVar4 = Sys_IsMainThread();
+              if (bVar4) {
                 Sys_LoadingProcessEvents();
               }
             }
           }
-          plVar12 = *(list_node<psManifestActionInfo_t> **)
-                     &(this->m_currentActions).actionInfoList.field_0x2a0010;
-          if (plVar12 != (list_node<psManifestActionInfo_t> *)puVar1) {
+          p_node_00 = *(list_node<psManifestActionInfo_t> **)
+                       &(this->m_currentActions).actionInfoList.field_0x2a0010;
+          if (p_node_00 != (list_node<psManifestActionInfo_t> *)puVar1) {
             local_178 = (psSignedManifestData_t *)
-                        ((this->m_currentActions).downloadActionContexts + (int)param_1);
+                        ((this->m_currentActions).downloadActionContexts + (int)patchType);
             do {
-              ppVar4 = local_178;
-              if (plVar12 == (list_node<psManifestActionInfo_t> *)0x0) {
+              ppVar3 = local_178;
+              if (p_node_00 == (list_node<psManifestActionInfo_t> *)0x0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",
                                    0x61,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
               }
               if (((PatchManifestActionContext)*(longlong *)(local_178->data).files[0].fileName &
-                  (plVar12->m_data).context) == 0) {
-                PVar2 = (plVar12->m_data).action;
-                dVar10 = dVar13;
+                  (p_node_00->m_data).context) == 0) {
+                PVar2 = (p_node_00->m_data).action;
+                dVar7 = dVar9;
                 if (PVar2 < (PATCH_MAN_ACT_DOWNLOAD|PATCH_MAN_ACT_DELETE)) {
                   if (PVar2 == PATCH_MAN_ACT_DOWNLOAD) {
-                    pcVar11 = va(
-                                "PerformStartupPatchManifestProcessing: ignored download action for file %s with context %u \n"
-                                );
-                    OnlineSystem::DebugLog((OnlineSystem *)this,pcVar11);
-                    if (((plVar12->m_data).context &
-                        ~(uint)*(longlong *)(ppVar4->data).files[0].fileName) != 0) {
-                      pcVar11 = va("%d,%zu,%d");
-                      pOVar8 = Online_ErrorReporting::GetInstancePtr();
+                    pcVar8 = ::va(
+                                 "PerformStartupPatchManifestProcessing: ignored download action for file %s with context %u \n"
+                                 );
+                    OnlineSystem::DebugLog((OnlineSystem *)this,pcVar8);
+                    if (((p_node_00->m_data).context &
+                        ~(uint)*(longlong *)(ppVar3->data).files[0].fileName) != 0) {
+                      pcVar8 = ::va("%d,%zu,%d");
+                      pOVar5 = Online_ErrorReporting::GetInstancePtr();
                       Online_ErrorReporting::ReportError
-                                (pOVar8,MANIFEST_STARTUP_DOWNLOAD_INVALID,pcVar11);
-                      pCVar9 = GetCCSPatchData(this,param_1);
-                      pCVar9->patchingStatus = PS_PATCHING_FAILED;
+                                (pOVar5,MANIFEST_STARTUP_DOWNLOAD_INVALID,pcVar8);
+                      pCVar6 = GetCCSPatchData(this,patchType);
+                      pCVar6->patchingStatus = PS_PATCHING_FAILED;
                       OnlineErrorManager::SetLastRecordedErrorCode
                                 (&g_onlineMgr.m_errorManager,MANIFEST_STARTUP_DOWNLOAD_INVALID,
-                                 pcVar11);
+                                 pcVar8);
                       do {
-                        if (0x40 < (int)dVar10) break;
-                        dVar10 = dVar10 + DCACHE_TYPE_PERSISTENT;
-                      } while ((0x200000000000U >> ((byte)dVar10 & 0x3f) & 1) == 0);
-                      pCVar9->patchingErrorCode = dVar10;
+                        if (0x40 < (int)dVar7) break;
+                        dVar7 = dVar7 + DCACHE_TYPE_PERSISTENT;
+                      } while ((0x200000000000U >> ((byte)dVar7 & 0x3f) & 1) == 0);
+                      pCVar6->patchingErrorCode = dVar7;
                     }
                   }
                   else {
                     if (PVar2 != PATCH_MAN_ACT_NONE) {
                       if (PVar2 == PATCH_MAN_ACT_MARK_DORM) {
-                        bVar6 = DCache_TOC_SetNewLocation
-                                          ((plVar12->m_data).dcacheType,
-                                           (plVar12->m_data).fileDetails.m_fileID,
-                                           (plVar12->m_data).fileDetails.m_location,
+                        bVar4 = DCache_TOC_SetNewLocation
+                                          ((p_node_00->m_data).dcacheType,
+                                           (p_node_00->m_data).fileDetails.m_fileID,
+                                           (p_node_00->m_data).fileDetails.m_location,
                                            DCACHE_LOC_PATCH_MAN_DORM);
-                        if (!bVar6) {
-                          pcVar11 = va(
-                                      "PerformStartupPatchManifestProcessing: failed to mark dormant %s \n"
-                                      );
-                          OnlineSystem::DebugLog((OnlineSystem *)this,pcVar11);
-                          pcVar11 = va("%d,%zu,%d");
-                          pOVar8 = Online_ErrorReporting::GetInstancePtr();
+                        if (!bVar4) {
+                          pcVar8 = ::va(
+                                       "PerformStartupPatchManifestProcessing: failed to mark dormant %s \n"
+                                       );
+                          OnlineSystem::DebugLog((OnlineSystem *)this,pcVar8);
+                          pcVar8 = ::va("%d,%zu,%d");
+                          pOVar5 = Online_ErrorReporting::GetInstancePtr();
                           Online_ErrorReporting::ReportError
-                                    (pOVar8,MANIFEST_STARTUP_MARK_DORM,pcVar11);
-                          pCVar9 = GetCCSPatchData(this,param_1);
-                          pCVar9->patchingStatus = PS_PATCHING_FAILED;
+                                    (pOVar5,MANIFEST_STARTUP_MARK_DORM,pcVar8);
+                          pCVar6 = GetCCSPatchData(this,patchType);
+                          pCVar6->patchingStatus = PS_PATCHING_FAILED;
                           OnlineErrorManager::SetLastRecordedErrorCode
-                                    (&g_onlineMgr.m_errorManager,MANIFEST_STARTUP_MARK_DORM,pcVar11)
-                          ;
+                                    (&g_onlineMgr.m_errorManager,MANIFEST_STARTUP_MARK_DORM,pcVar8);
                           do {
-                            if (0x40 < (int)dVar10) break;
-                            dVar10 = dVar10 + DCACHE_TYPE_PERSISTENT;
-                          } while ((0x2000UL >> ((byte)dVar10 & 0x3f) & 1) == 0);
+                            if (0x40 < (int)dVar7) break;
+                            dVar7 = dVar7 + DCACHE_TYPE_PERSISTENT;
+                          } while ((0x2000UL >> ((byte)dVar7 & 0x3f) & 1) == 0);
 LAB_140e24bf4:
-                          pCVar9->patchingErrorCode = dVar10;
+                          pCVar6->patchingErrorCode = dVar7;
                         }
                       }
                       else if (PVar2 == PATCH_MAN_ACT_MARK_AVAIL) {
-                        bVar6 = DCache_TOC_SetNewLocation
-                                          ((plVar12->m_data).dcacheType,
-                                           (plVar12->m_data).fileDetails.m_fileID,
-                                           (plVar12->m_data).fileDetails.m_location,
+                        bVar4 = DCache_TOC_SetNewLocation
+                                          ((p_node_00->m_data).dcacheType,
+                                           (p_node_00->m_data).fileDetails.m_fileID,
+                                           (p_node_00->m_data).fileDetails.m_location,
                                            DCACHE_LOC_PATCH_MAN);
-                        if (!bVar6) {
-                          pcVar11 = va(
-                                      "PerformStartupPatchManifestProcessing: failed to mark avail %s \n"
-                                      );
-                          OnlineSystem::DebugLog((OnlineSystem *)this,pcVar11);
-                          pcVar11 = va("%d,%zu,%d");
-                          pOVar8 = Online_ErrorReporting::GetInstancePtr();
+                        if (!bVar4) {
+                          pcVar8 = ::va(
+                                       "PerformStartupPatchManifestProcessing: failed to mark avail %s \n"
+                                       );
+                          OnlineSystem::DebugLog((OnlineSystem *)this,pcVar8);
+                          pcVar8 = ::va("%d,%zu,%d");
+                          pOVar5 = Online_ErrorReporting::GetInstancePtr();
                           Online_ErrorReporting::ReportError
-                                    (pOVar8,MANIFEST_STARTUP_MARK_AVAIL,pcVar11);
-                          pCVar9 = GetCCSPatchData(this,param_1);
-                          pCVar9->patchingStatus = PS_PATCHING_FAILED;
+                                    (pOVar5,MANIFEST_STARTUP_MARK_AVAIL,pcVar8);
+                          pCVar6 = GetCCSPatchData(this,patchType);
+                          pCVar6->patchingStatus = PS_PATCHING_FAILED;
                           OnlineErrorManager::SetLastRecordedErrorCode
-                                    (&g_onlineMgr.m_errorManager,MANIFEST_STARTUP_MARK_AVAIL,pcVar11
-                                    );
+                                    (&g_onlineMgr.m_errorManager,MANIFEST_STARTUP_MARK_AVAIL,pcVar8)
+                          ;
                           do {
-                            if (0x40 < (int)dVar10) goto LAB_140e24bf4;
-                            dVar10 = dVar10 + DCACHE_TYPE_PERSISTENT;
-                          } while ((0x20000000UL >> ((byte)dVar10 & 0x3f) & 1) == 0);
-                          pCVar9->patchingErrorCode = dVar10;
+                            if (0x40 < (int)dVar7) goto LAB_140e24bf4;
+                            dVar7 = dVar7 + DCACHE_TYPE_PERSISTENT;
+                          } while ((0x20000000UL >> ((byte)dVar7 & 0x3f) & 1) == 0);
+                          pCVar6->patchingErrorCode = dVar7;
                         }
                       }
                       else {
                         if (PVar2 != PATCH_MAN_ACT_MARK_ENC) goto LAB_140e24cd4;
-                        bVar6 = DCache_TOC_SetNewLocation
-                                          ((plVar12->m_data).dcacheType,
-                                           (plVar12->m_data).fileDetails.m_fileID,
-                                           (plVar12->m_data).fileDetails.m_location,
+                        bVar4 = DCache_TOC_SetNewLocation
+                                          ((p_node_00->m_data).dcacheType,
+                                           (p_node_00->m_data).fileDetails.m_fileID,
+                                           (p_node_00->m_data).fileDetails.m_location,
                                            DCACHE_LOC_PATCH_MAN_ENC);
-                        if (!bVar6) {
-                          pcVar11 = va(
-                                      "PerformStartupPatchManifestProcessing: failed to mark avail enc %s \n"
-                                      );
-                          OnlineSystem::DebugLog((OnlineSystem *)this,pcVar11);
-                          pcVar11 = va("%d,%zu,%d");
-                          pOVar8 = Online_ErrorReporting::GetInstancePtr();
+                        if (!bVar4) {
+                          pcVar8 = ::va(
+                                       "PerformStartupPatchManifestProcessing: failed to mark avail enc %s \n"
+                                       );
+                          OnlineSystem::DebugLog((OnlineSystem *)this,pcVar8);
+                          pcVar8 = ::va("%d,%zu,%d");
+                          pOVar5 = Online_ErrorReporting::GetInstancePtr();
                           Online_ErrorReporting::ReportError
-                                    (pOVar8,MANIFEST_STARTUP_MARK_ENC,pcVar11);
-                          pCVar9 = GetCCSPatchData(this,param_1);
-                          pCVar9->patchingStatus = PS_PATCHING_FAILED;
+                                    (pOVar5,MANIFEST_STARTUP_MARK_ENC,pcVar8);
+                          pCVar6 = GetCCSPatchData(this,patchType);
+                          pCVar6->patchingStatus = PS_PATCHING_FAILED;
                           OnlineErrorManager::SetLastRecordedErrorCode
-                                    (&g_onlineMgr.m_errorManager,MANIFEST_STARTUP_MARK_ENC,pcVar11);
+                                    (&g_onlineMgr.m_errorManager,MANIFEST_STARTUP_MARK_ENC,pcVar8);
                           do {
-                            if (0x40 < (int)dVar10) goto LAB_140e24bf4;
-                            dVar10 = dVar10 + DCACHE_TYPE_PERSISTENT;
-                          } while ((0x40000000UL >> ((byte)dVar10 & 0x3f) & 1) == 0);
-                          pCVar9->patchingErrorCode = dVar10;
+                            if (0x40 < (int)dVar7) goto LAB_140e24bf4;
+                            dVar7 = dVar7 + DCACHE_TYPE_PERSISTENT;
+                          } while ((0x40000000UL >> ((byte)dVar7 & 0x3f) & 1) == 0);
+                          pCVar6->patchingErrorCode = dVar7;
                         }
                       }
                     }
 LAB_140e24e4a:
-                    pcVar11 = va(
-                                "\t Performed Action : action:%10d, cacheType:%10d, location:%10d, name:%40s \n"
-                                );
-                    OnlineSystem::DebugLog((OnlineSystem *)this,pcVar11);
+                    pcVar8 = ::va(
+                                 "\t Performed Action : action:%10d, cacheType:%10d, location:%10d, name:%40s \n"
+                                 );
+                    OnlineSystem::DebugLog((OnlineSystem *)this,pcVar8);
                     ntl::internal::list_head_base<ntl::internal::list_node<psManifestActionInfo_t>_>
                     ::remove((list_head_base<ntl::internal::list_node<psManifestActionInfo_t>_> *)
-                             &(this->m_currentActions).actionInfoList.field_0x2a0008,plVar12);
-                    plVar12->_padding_ =
+                             &(this->m_currentActions).actionInfoList.field_0x2a0008,p_node_00);
+                    p_node_00->_padding_ =
                          *(longlong *)&(this->m_currentActions).actionInfoList.field_0x2a0000;
                     *(list_node<psManifestActionInfo_t> **)
-                     &(this->m_currentActions).actionInfoList.field_0x2a0000 = plVar12;
-                    bVar6 = Sys_IsMainThread();
-                    if (bVar6) {
+                     &(this->m_currentActions).actionInfoList.field_0x2a0000 = p_node_00;
+                    bVar4 = Sys_IsMainThread();
+                    if (bVar4) {
                       Sys_LoadingProcessEvents();
                     }
                   }
                 }
                 else {
                   if (PVar2 == PATCH_MAN_ACT_COPY) {
-                    bVar6 = StartupProcessingHandleCopy(this,param_1,&plVar12->m_data);
+                    bVar4 = StartupProcessingHandleCopy(this,patchType,&p_node_00->m_data);
                   }
                   else if (PVar2 == PATCH_MAN_ACT_DECRYPT) {
-                    bVar6 = StartupProcessingHandleDecrypt(this,param_1,&plVar12->m_data);
+                    bVar4 = StartupProcessingHandleDecrypt(this,patchType,&p_node_00->m_data);
                   }
                   else if (PVar2 == PATCH_MAN_ACT_INFLATE) {
-                    bVar6 = StartupProcessingHandleInflate(this,param_1,&plVar12->m_data);
+                    bVar4 = StartupProcessingHandleInflate(this,patchType,&p_node_00->m_data);
                   }
                   else {
                     if (PVar2 != PATCH_MAN_ACT_DECRYPT_INFLATE) goto LAB_140e24cd4;
-                    bVar6 = StartupProcessingHandleDecryptInflate(this,param_1,&plVar12->m_data);
+                    bVar4 = StartupProcessingHandleDecryptInflate(this,patchType,&p_node_00->m_data)
+                    ;
                   }
-                  if (bVar6 != false) goto LAB_140e24e4a;
+                  if (bVar4 != false) goto LAB_140e24e4a;
                 }
               }
               else {
-                pcVar11 = va(
-                            "PerformStartupPatchManifestProcessing: skipping action for file %s as not all context files present for context %u. \n"
-                            );
-                OnlineSystem::DebugLog((OnlineSystem *)this,pcVar11);
+                pcVar8 = ::va(
+                             "PerformStartupPatchManifestProcessing: skipping action for file %s as not all context files present for context %u. \n"
+                             );
+                OnlineSystem::DebugLog((OnlineSystem *)this,pcVar8);
               }
-              plVar12 = (list_node<psManifestActionInfo_t> *)plVar12->_padding_;
-            } while (plVar12 != (list_node<psManifestActionInfo_t> *)puVar1);
+              p_node_00 = (list_node<psManifestActionInfo_t> *)p_node_00->_padding_;
+            } while (p_node_00 != (list_node<psManifestActionInfo_t> *)puVar1);
           }
           DCache_SaveTOC(DCACHE_TYPE_PERSISTENT);
           DCache_SaveTOC(DCACHE_TYPE_TEMPORARY);
-          pcVar11 = va("PerformStartupPatchManifestProcessing: completed.\n");
-          OnlineSystem::DebugLog((OnlineSystem *)this,pcVar11);
+          pcVar8 = ::va("PerformStartupPatchManifestProcessing: completed.\n");
+          OnlineSystem::DebugLog((OnlineSystem *)this,pcVar8);
           return true;
         }
-        pcVar11 = va(
-                    "PerformStartupPatchManifestProcessing: Error generating actions with NO purge cache. \n"
-                    );
-        OnlineSystem::DebugLog((OnlineSystem *)this,pcVar11);
+        pcVar8 = ::va(
+                     "PerformStartupPatchManifestProcessing: Error generating actions with NO purge cache. \n"
+                     );
+        OnlineSystem::DebugLog((OnlineSystem *)this,pcVar8);
         FreePMem(this);
-        pOVar8 = Online_ErrorReporting::GetInstancePtr();
-        Online_ErrorReporting::ReportError(pOVar8,MANIFEST_STARTUP_ACTIONS,(char *)0x0);
-        pCVar9 = GetCCSPatchData(this,param_1);
-        pCVar9->patchingStatus = PS_PATCHING_FAILED;
+        pOVar5 = Online_ErrorReporting::GetInstancePtr();
+        Online_ErrorReporting::ReportError(pOVar5,MANIFEST_STARTUP_ACTIONS,(char *)0x0);
+        pCVar6 = GetCCSPatchData(this,patchType);
+        pCVar6->patchingStatus = PS_PATCHING_FAILED;
         OnlineErrorManager::SetLastRecordedErrorCode
                   (&g_onlineMgr.m_errorManager,MANIFEST_STARTUP_ACTIONS,(char *)0x0);
-        while ((int)dVar13 < 0x41) {
-          dVar13 = dVar13 + DCACHE_TYPE_PERSISTENT;
-          if ((0x400UL >> ((byte)dVar13 & 0x3f) & 1) != 0) {
-            pCVar9->patchingErrorCode = dVar13;
+        while ((int)dVar9 < 0x41) {
+          dVar9 = dVar9 + DCACHE_TYPE_PERSISTENT;
+          if ((0x400UL >> ((byte)dVar9 & 0x3f) & 1) != 0) {
+            pCVar6->patchingErrorCode = dVar9;
             return false;
           }
         }
       }
       else {
-        pcVar11 = va("PerformStartupPatchManifestProcessing: Error processing manifest. \n");
-        OnlineSystem::DebugLog((OnlineSystem *)this,pcVar11);
+        pcVar8 = ::va("PerformStartupPatchManifestProcessing: Error processing manifest. \n");
+        OnlineSystem::DebugLog((OnlineSystem *)this,pcVar8);
         PMem_Free(&local_168,"patch_system",PMEM_STACK_GAME);
         StreamerMemLoan::~StreamerMemLoan(&local_168);
-        pOVar8 = Online_ErrorReporting::GetInstancePtr();
-        Online_ErrorReporting::ReportError(pOVar8,MANIFEST_STARTUP_READ,(char *)0x0);
-        pCVar9 = GetCCSPatchData(this,param_1);
-        pCVar9->patchingStatus = PS_PATCHING_FAILED;
+        pOVar5 = Online_ErrorReporting::GetInstancePtr();
+        Online_ErrorReporting::ReportError(pOVar5,MANIFEST_STARTUP_READ,(char *)0x0);
+        pCVar6 = GetCCSPatchData(this,patchType);
+        pCVar6->patchingStatus = PS_PATCHING_FAILED;
         OnlineErrorManager::SetLastRecordedErrorCode
                   (&g_onlineMgr.m_errorManager,MANIFEST_STARTUP_READ,(char *)0x0);
         do {
-          if (0x40 < (int)dVar13) break;
-          dVar13 = dVar13 + DCACHE_TYPE_PERSISTENT;
-        } while ((0x800UL >> ((byte)dVar13 & 0x3f) & 1) == 0);
+          if (0x40 < (int)dVar9) break;
+          dVar9 = dVar9 + DCACHE_TYPE_PERSISTENT;
+        } while ((0x800UL >> ((byte)dVar9 & 0x3f) & 1) == 0);
       }
-      pCVar9->patchingErrorCode = dVar13;
+      pCVar6->patchingErrorCode = dVar9;
       return false;
     }
-    pcVar11 = "PerformStartupPatchManifestProcessing: EvaluatePatchManifestVersion failed. \n";
+    pcVar8 = "PerformStartupPatchManifestProcessing: EvaluatePatchManifestVersion failed. \n";
   }
-  pcVar11 = va(pcVar11);
-  OnlineSystem::DebugLog((OnlineSystem *)this,pcVar11);
+  pcVar8 = ::va(pcVar8);
+  OnlineSystem::DebugLog((OnlineSystem *)this,pcVar8);
   return false;
 LAB_140e24cd4:
   do {
-    DCache_OnCorruption(dVar10,CORRUPTION_UNEXPECTED_ACTION);
-    dVar10 = dVar10 + DCACHE_TYPE_PERSISTENT;
-  } while ((int)dVar10 < 2);
-  pcVar11 = va("\t Unexpected action: action:%d, name:%s, cacheType:%d, location:%d \n");
-  OnlineSystem::DebugLog((OnlineSystem *)this,pcVar11);
-  pcVar11 = va("%d,%d,%zu,%d");
-  pOVar8 = Online_ErrorReporting::GetInstancePtr();
-  Online_ErrorReporting::ReportError(pOVar8,MANIFEST_STARTUP_UNEXPECTED_ACTION,pcVar11);
-  pCVar9 = GetCCSPatchData(this,param_1);
-  pCVar9->patchingStatus = PS_PATCHING_FAILED;
+    DCache_OnCorruption(dVar7,CORRUPTION_UNEXPECTED_ACTION);
+    dVar7 = dVar7 + DCACHE_TYPE_PERSISTENT;
+  } while ((int)dVar7 < 2);
+  pcVar8 = ::va("\t Unexpected action: action:%d, name:%s, cacheType:%d, location:%d \n");
+  OnlineSystem::DebugLog((OnlineSystem *)this,pcVar8);
+  pcVar8 = ::va("%d,%d,%zu,%d");
+  pOVar5 = Online_ErrorReporting::GetInstancePtr();
+  Online_ErrorReporting::ReportError(pOVar5,MANIFEST_STARTUP_UNEXPECTED_ACTION,pcVar8);
+  pCVar6 = GetCCSPatchData(this,patchType);
+  pCVar6->patchingStatus = PS_PATCHING_FAILED;
   OnlineErrorManager::SetLastRecordedErrorCode
-            (&g_onlineMgr.m_errorManager,MANIFEST_STARTUP_UNEXPECTED_ACTION,pcVar11);
+            (&g_onlineMgr.m_errorManager,MANIFEST_STARTUP_UNEXPECTED_ACTION,pcVar8);
   do {
-    if (0x40 < (int)dVar13) break;
-    dVar13 = dVar13 + DCACHE_TYPE_PERSISTENT;
-  } while ((0x20000000000U >> ((byte)dVar13 & 0x3f) & 1) == 0);
-  pCVar9->patchingErrorCode = dVar13;
+    if (0x40 < (int)dVar9) break;
+    dVar9 = dVar9 + DCACHE_TYPE_PERSISTENT;
+  } while ((0x20000000000U >> ((byte)dVar9 & 0x3f) & 1) == 0);
+  pCVar6->patchingErrorCode = dVar9;
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_patchsystem.cpp",0x64b,
                      ASSERT_TYPE_ASSERT,"","Unexpected action: action: %d");
-  while (dVar13 = dVar13 + DCACHE_TYPE_PERSISTENT, (0x1000UL >> ((byte)dVar13 & 0x3f) & 1) == 0) {
+  while (dVar9 = dVar9 + DCACHE_TYPE_PERSISTENT, (0x1000UL >> ((byte)dVar9 & 0x3f) & 1) == 0) {
 LAB_140e24965:
-    if (0x40 < (int)dVar13) break;
+    if (0x40 < (int)dVar9) break;
   }
 LAB_140e246f5:
-  pCVar9->patchingErrorCode = dVar13;
+  pCVar6->patchingErrorCode = dVar9;
   return false;
 }
 
@@ -3157,12 +3172,12 @@ LAB_140e246f5:
 // 140E21FB0  GetPatchTypeString  (online/online_patchsystem.cpp:1644)
 
 char * __thiscall
-Online_PatchStreamer::GetPatchTypeString(Online_PatchStreamer *this,CCSPatchType param_1)
+Online_PatchStreamer::GetPatchTypeString(Online_PatchStreamer *this,CCSPatchType patchType)
 
 {
   char *pcVar1;
   
-  if ((param_1 == CCS_PATCH) || (pcVar1 = "comms", param_1 != CCS_COMMS)) {
+  if ((patchType == CCS_PATCH) || (pcVar1 = "comms", patchType != CCS_COMMS)) {
     pcVar1 = "patch";
   }
   return pcVar1;
@@ -3174,24 +3189,24 @@ Online_PatchStreamer::GetPatchTypeString(Online_PatchStreamer *this,CCSPatchType
 
 bool __thiscall
 Online_PatchStreamer::GetManifestFileName
-          (Online_PatchStreamer *this,CCSPatchType param_1,char *param_2)
+          (Online_PatchStreamer *this,CCSPatchType patchType,char *manifestFilename)
 
 {
   dvar_t *pdVar1;
   
   pdVar1 = DVARSTR_patchmanifestoverride;
-  if (param_2 == (char *)0x0) {
+  if (manifestFilename == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_patchsystem.cpp",0x688,
                        ASSERT_TYPE_ASSERT,"(manifestFilename)","%s");
   }
   if (DVARSTR_patchmanifestoverride != (dvar_t *)0x0) {
     Dvar_CheckFrontendServerThread(DVARSTR_patchmanifestoverride);
-    Core_strcpy(param_2,0x100,(pdVar1->current).string);
-    if (*param_2 != '\0') {
+    Core_strcpy(manifestFilename,0x100,(pdVar1->current).string);
+    if (*manifestFilename != '\0') {
       return true;
     }
-    Com_sprintf(param_2,0x100,"%s_%s_%s_%s.%s");
+    Com_sprintf(manifestFilename,0x100,"%s_%s_%s_%s.%s");
     return false;
   }
                     /* WARNING: Subroutine does not return */
@@ -3203,11 +3218,12 @@ Online_PatchStreamer::GetManifestFileName
 // 140E21D50  GetPackFileName  (online/online_patchsystem.cpp:1690)
 
 void __thiscall
-Online_PatchStreamer::GetPackFileName(Online_PatchStreamer *this,CCSPatchType param_1,char *param_2)
+Online_PatchStreamer::GetPackFileName
+          (Online_PatchStreamer *this,CCSPatchType patchType,char *packFileName)
 
 {
-  if (param_2 != (char *)0x0) {
-    Com_sprintf(param_2,0x100,"%s_%s_%s_%s.%s");
+  if (packFileName != (char *)0x0) {
+    Com_sprintf(packFileName,0x100,"%s_%s_%s_%s.%s");
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -3220,7 +3236,8 @@ Online_PatchStreamer::GetPackFileName(Online_PatchStreamer *this,CCSPatchType pa
 // global DVARINT_patchmanifestversionoverride 14cdca098 HighGlobal dvar_t * (8)
 
 bool __thiscall
-Online_PatchStreamer::GetManifestFileVersion(Online_PatchStreamer *this,bool param_1,int *param_2)
+Online_PatchStreamer::GetManifestFileVersion
+          (Online_PatchStreamer *this,bool preRelease,int *manifestVersion)
 
 {
   int iVar1;
@@ -3234,9 +3251,9 @@ Online_PatchStreamer::GetManifestFileVersion(Online_PatchStreamer *this,bool par
   }
   Dvar_CheckFrontendServerThread(DVARINT_patchmanifestversionoverride);
   iVar1 = (pdVar2->current).integer;
-  *param_2 = iVar1;
+  *manifestVersion = iVar1;
   if (iVar1 == 0) {
-    *param_2 = param_1 + 1;
+    *manifestVersion = preRelease + 1;
     return false;
   }
   return true;
@@ -3247,25 +3264,25 @@ Online_PatchStreamer::GetManifestFileVersion(Online_PatchStreamer *this,bool par
 
 void __thiscall
 Online_PatchStreamer::AddAction
-          (Online_PatchStreamer *this,CCSPatchType param_1,psManifestActionInfo_t *param_2)
+          (Online_PatchStreamer *this,CCSPatchType patchType,psManifestActionInfo_t *inActionInfo)
 
 {
   undefined1 *puVar1;
   uint *puVar2;
-  list_node<psManifestActionInfo_t> *plVar3;
-  undefined8 uVar4;
-  dcacheLocation_t dVar5;
+  list_node<psManifestActionInfo_t> *p_newNode;
+  undefined8 uVar3;
+  dcacheLocation_t dVar4;
+  char cVar5;
   char cVar6;
   char cVar7;
   char cVar8;
-  char cVar9;
+  psManifestActionInfo_t *ppVar9;
   psManifestActionInfo_t *ppVar10;
   psManifestActionInfo_t *ppVar11;
   psManifestActionInfo_t *ppVar12;
-  psManifestActionInfo_t *ppVar13;
-  longlong lVar14;
+  longlong lVar13;
   
-  if (param_2 == (psManifestActionInfo_t *)0x0) {
+  if (inActionInfo == (psManifestActionInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_patchsystem.cpp",0x6c3,
                        ASSERT_TYPE_ASSERT,"(inActionInfo)","%s");
@@ -3283,71 +3300,71 @@ Online_PatchStreamer::AddAction
                        ,0x12a,ASSERT_TYPE_ASSERT,"( !empty() )",
                        "Pool out of elements to allocate (Elem size=%zu, Num elems=%zu)");
   }
-  plVar3 = *(list_node<psManifestActionInfo_t> **)puVar1;
-  lVar14 = 5;
-  *(longlong *)puVar1 = plVar3->_padding_;
-  plVar3->_padding_ = 0;
-  plVar3->_padding_ = 0;
-  ppVar10 = &plVar3->m_data;
-  ppVar11 = param_2;
+  p_newNode = *(list_node<psManifestActionInfo_t> **)puVar1;
+  lVar13 = 5;
+  *(longlong *)puVar1 = p_newNode->_padding_;
+  p_newNode->_padding_ = 0;
+  p_newNode->_padding_ = 0;
+  ppVar9 = &p_newNode->m_data;
+  ppVar10 = inActionInfo;
   do {
-    ppVar13 = ppVar11;
     ppVar12 = ppVar10;
+    ppVar11 = ppVar9;
+    ppVar9 = (psManifestActionInfo_t *)((ppVar11->fileDetails).m_name + 0x74);
+    dVar4 = (ppVar12->fileDetails).m_location;
+    cVar5 = (ppVar12->fileDetails).m_name[0];
+    cVar6 = (ppVar12->fileDetails).m_name[1];
+    cVar7 = (ppVar12->fileDetails).m_name[2];
+    cVar8 = (ppVar12->fileDetails).m_name[3];
     ppVar10 = (psManifestActionInfo_t *)((ppVar12->fileDetails).m_name + 0x74);
-    dVar5 = (ppVar13->fileDetails).m_location;
-    cVar6 = (ppVar13->fileDetails).m_name[0];
-    cVar7 = (ppVar13->fileDetails).m_name[1];
-    cVar8 = (ppVar13->fileDetails).m_name[2];
-    cVar9 = (ppVar13->fileDetails).m_name[3];
-    ppVar11 = (psManifestActionInfo_t *)((ppVar13->fileDetails).m_name + 0x74);
-    (ppVar12->fileDetails).m_fileID = (ppVar13->fileDetails).m_fileID;
-    (ppVar12->fileDetails).m_location = dVar5;
-    (ppVar12->fileDetails).m_name[0] = cVar6;
-    (ppVar12->fileDetails).m_name[1] = cVar7;
-    (ppVar12->fileDetails).m_name[2] = cVar8;
-    (ppVar12->fileDetails).m_name[3] = cVar9;
-    uVar4 = *(undefined8 *)((ppVar13->fileDetails).m_name + 0xc);
-    *(undefined8 *)((ppVar12->fileDetails).m_name + 4) =
-         *(undefined8 *)((ppVar13->fileDetails).m_name + 4);
-    *(undefined8 *)((ppVar12->fileDetails).m_name + 0xc) = uVar4;
-    uVar4 = *(undefined8 *)((ppVar13->fileDetails).m_name + 0x1c);
-    *(undefined8 *)((ppVar12->fileDetails).m_name + 0x14) =
-         *(undefined8 *)((ppVar13->fileDetails).m_name + 0x14);
-    *(undefined8 *)((ppVar12->fileDetails).m_name + 0x1c) = uVar4;
-    uVar4 = *(undefined8 *)((ppVar13->fileDetails).m_name + 0x2c);
-    *(undefined8 *)((ppVar12->fileDetails).m_name + 0x24) =
-         *(undefined8 *)((ppVar13->fileDetails).m_name + 0x24);
-    *(undefined8 *)((ppVar12->fileDetails).m_name + 0x2c) = uVar4;
-    uVar4 = *(undefined8 *)((ppVar13->fileDetails).m_name + 0x3c);
-    *(undefined8 *)((ppVar12->fileDetails).m_name + 0x34) =
-         *(undefined8 *)((ppVar13->fileDetails).m_name + 0x34);
-    *(undefined8 *)((ppVar12->fileDetails).m_name + 0x3c) = uVar4;
-    uVar4 = *(undefined8 *)((ppVar13->fileDetails).m_name + 0x4c);
-    *(undefined8 *)((ppVar12->fileDetails).m_name + 0x44) =
-         *(undefined8 *)((ppVar13->fileDetails).m_name + 0x44);
-    *(undefined8 *)((ppVar12->fileDetails).m_name + 0x4c) = uVar4;
-    uVar4 = *(undefined8 *)((ppVar13->fileDetails).m_name + 0x5c);
-    *(undefined8 *)((ppVar12->fileDetails).m_name + 0x54) =
-         *(undefined8 *)((ppVar13->fileDetails).m_name + 0x54);
-    *(undefined8 *)((ppVar12->fileDetails).m_name + 0x5c) = uVar4;
-    uVar4 = *(undefined8 *)((ppVar13->fileDetails).m_name + 0x6c);
-    *(undefined8 *)((ppVar12->fileDetails).m_name + 100) =
-         *(undefined8 *)((ppVar13->fileDetails).m_name + 100);
-    *(undefined8 *)((ppVar12->fileDetails).m_name + 0x6c) = uVar4;
-    lVar14 = lVar14 + -1;
-  } while (lVar14 != 0);
-  uVar4 = *(undefined8 *)((ppVar13->fileDetails).m_name + 0x7c);
+    (ppVar11->fileDetails).m_fileID = (ppVar12->fileDetails).m_fileID;
+    (ppVar11->fileDetails).m_location = dVar4;
+    (ppVar11->fileDetails).m_name[0] = cVar5;
+    (ppVar11->fileDetails).m_name[1] = cVar6;
+    (ppVar11->fileDetails).m_name[2] = cVar7;
+    (ppVar11->fileDetails).m_name[3] = cVar8;
+    uVar3 = *(undefined8 *)((ppVar12->fileDetails).m_name + 0xc);
+    *(undefined8 *)((ppVar11->fileDetails).m_name + 4) =
+         *(undefined8 *)((ppVar12->fileDetails).m_name + 4);
+    *(undefined8 *)((ppVar11->fileDetails).m_name + 0xc) = uVar3;
+    uVar3 = *(undefined8 *)((ppVar12->fileDetails).m_name + 0x1c);
+    *(undefined8 *)((ppVar11->fileDetails).m_name + 0x14) =
+         *(undefined8 *)((ppVar12->fileDetails).m_name + 0x14);
+    *(undefined8 *)((ppVar11->fileDetails).m_name + 0x1c) = uVar3;
+    uVar3 = *(undefined8 *)((ppVar12->fileDetails).m_name + 0x2c);
+    *(undefined8 *)((ppVar11->fileDetails).m_name + 0x24) =
+         *(undefined8 *)((ppVar12->fileDetails).m_name + 0x24);
+    *(undefined8 *)((ppVar11->fileDetails).m_name + 0x2c) = uVar3;
+    uVar3 = *(undefined8 *)((ppVar12->fileDetails).m_name + 0x3c);
+    *(undefined8 *)((ppVar11->fileDetails).m_name + 0x34) =
+         *(undefined8 *)((ppVar12->fileDetails).m_name + 0x34);
+    *(undefined8 *)((ppVar11->fileDetails).m_name + 0x3c) = uVar3;
+    uVar3 = *(undefined8 *)((ppVar12->fileDetails).m_name + 0x4c);
+    *(undefined8 *)((ppVar11->fileDetails).m_name + 0x44) =
+         *(undefined8 *)((ppVar12->fileDetails).m_name + 0x44);
+    *(undefined8 *)((ppVar11->fileDetails).m_name + 0x4c) = uVar3;
+    uVar3 = *(undefined8 *)((ppVar12->fileDetails).m_name + 0x5c);
+    *(undefined8 *)((ppVar11->fileDetails).m_name + 0x54) =
+         *(undefined8 *)((ppVar12->fileDetails).m_name + 0x54);
+    *(undefined8 *)((ppVar11->fileDetails).m_name + 0x5c) = uVar3;
+    uVar3 = *(undefined8 *)((ppVar12->fileDetails).m_name + 0x6c);
+    *(undefined8 *)((ppVar11->fileDetails).m_name + 100) =
+         *(undefined8 *)((ppVar12->fileDetails).m_name + 100);
+    *(undefined8 *)((ppVar11->fileDetails).m_name + 0x6c) = uVar3;
+    lVar13 = lVar13 + -1;
+  } while (lVar13 != 0);
+  uVar3 = *(undefined8 *)((ppVar12->fileDetails).m_name + 0x7c);
   puVar1 = &(this->m_currentActions).actionInfoList.field_0x2a0008;
-  (ppVar10->fileDetails).m_fileID = (ppVar11->fileDetails).m_fileID;
-  *(undefined8 *)((ppVar12->fileDetails).m_name + 0x7c) = uVar4;
+  (ppVar9->fileDetails).m_fileID = (ppVar10->fileDetails).m_fileID;
+  *(undefined8 *)((ppVar11->fileDetails).m_name + 0x7c) = uVar3;
   ntl::internal::list_head_base<ntl::internal::list_node<psManifestActionInfo_t>_>::insert_before
             ((list_head_base<ntl::internal::list_node<psManifestActionInfo_t>_> *)puVar1,
-             (list_node<psManifestActionInfo_t> *)puVar1,plVar3);
-  puVar2 = (this->m_currentActions).allActions + (int)param_1;
-  *puVar2 = *puVar2 | param_2->action;
-  if ((param_2->action & PATCH_MAN_ACT_DOWNLOAD) != PATCH_MAN_ACT_NONE) {
-    puVar2 = (this->m_currentActions).downloadActionContexts + (int)param_1;
-    *puVar2 = *puVar2 | param_2->context;
+             (list_node<psManifestActionInfo_t> *)puVar1,p_newNode);
+  puVar2 = (this->m_currentActions).allActions + (int)patchType;
+  *puVar2 = *puVar2 | inActionInfo->action;
+  if ((inActionInfo->action & PATCH_MAN_ACT_DOWNLOAD) != PATCH_MAN_ACT_NONE) {
+    puVar2 = (this->m_currentActions).downloadActionContexts + (int)patchType;
+    *puVar2 = *puVar2 | inActionInfo->context;
   }
   return;
 }
@@ -3362,9 +3379,11 @@ Online_PatchStreamer::AddAction
 
 bool __thiscall
 Online_PatchStreamer::ProcessManifestEntry
-          (Online_PatchStreamer *this,CCSPatchType param_1,uint param_2,
-          psManifestFileEntry_t *param_3,fixed_list<dcacheFileDetails_t_*,2048,0> *param_4,
-          fixed_list<dcacheFileDetails_t_*,2048,0> *param_5,psManifestActionInfo_t *param_6)
+          (Online_PatchStreamer *this,CCSPatchType patchType,uint entryIndex,
+          psManifestFileEntry_t *inManifestEntry,
+          fixed_list<dcacheFileDetails_t_*,2048,0> *inOutPermDCacheFiles,
+          fixed_list<dcacheFileDetails_t_*,2048,0> *inOutTempDcacheFiles,
+          psManifestActionInfo_t *outAction)
 
 {
   char *pcVar1;
@@ -3409,22 +3428,22 @@ Online_PatchStreamer::ProcessManifestEntry
   local_48 = __security_cookie ^ (ulonglong)auStackY_1d8;
   local_160 = 0;
   local_158 = 0;
-  if (param_3 == (psManifestFileEntry_t *)0x0) {
+  if (inManifestEntry == (psManifestFileEntry_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_patchsystem.cpp",0x6d9,
                        ASSERT_TYPE_ASSERT,"(inManifestEntry)","%s");
   }
-  if (param_4 == (fixed_list<dcacheFileDetails_t_*,2048,0> *)0x0) {
+  if (inOutPermDCacheFiles == (fixed_list<dcacheFileDetails_t_*,2048,0> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_patchsystem.cpp",0x6da,
                        ASSERT_TYPE_ASSERT,"(inOutPermDCacheFiles)","%s");
   }
-  if (param_5 == (fixed_list<dcacheFileDetails_t_*,2048,0> *)0x0) {
+  if (inOutTempDcacheFiles == (fixed_list<dcacheFileDetails_t_*,2048,0> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_patchsystem.cpp",0x6db,
                        ASSERT_TYPE_ASSERT,"(inOutTempDcacheFiles)","%s");
   }
-  if (param_6 == (psManifestActionInfo_t *)0x0) {
+  if (outAction == (psManifestActionInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_patchsystem.cpp",0x6dc,
                        ASSERT_TYPE_ASSERT,"(outAction)","%s");
@@ -3436,10 +3455,10 @@ Online_PatchStreamer::ProcessManifestEntry
   local_168 = 0;
   local_160 = 0;
   local_158 = 0;
-  memset(param_6,0,0x290);
+  memset(outAction,0,0x290);
   lVar24 = 3;
-  ppVar29 = param_3;
-  ppVar14 = &param_6->manifestEntry;
+  ppVar29 = inManifestEntry;
+  ppVar14 = &outAction->manifestEntry;
   do {
     ppVar23 = ppVar14;
     ppVar18 = ppVar29;
@@ -3482,7 +3501,7 @@ Online_PatchStreamer::ProcessManifestEntry
   *(undefined8 *)(ppVar23->fileName + 0xa0) = *(undefined8 *)(ppVar18->fileName + 0xa0);
   *(undefined8 *)(ppVar23->fileName + 0xa8) = uVar22;
   *(undefined8 *)(ppVar23->fileName + 0xb0) = *(undefined8 *)(ppVar18->fileName + 0xb0);
-  GVar2 = param_3->gameMode;
+  GVar2 = inManifestEntry->gameMode;
   if (GVar2 == SP) {
     PVar15 = PATCH_MAN_ACT_CONTEXT_SP;
   }
@@ -3495,10 +3514,10 @@ Online_PatchStreamer::ProcessManifestEntry
   else {
     PVar15 = PATCH_MAN_ACT_CONTEXT_SHARED;
   }
-  param_6->context = PVar15;
-  plVar25 = *(list_node<dcacheFileDetails_t_*> **)&param_4->field_0xc010;
-  if (param_3->isDormant != 0) {
-    if (plVar25 == (list_node<dcacheFileDetails_t_*> *)&param_4->field_0xc008) {
+  outAction->context = PVar15;
+  plVar25 = *(list_node<dcacheFileDetails_t_*> **)&inOutPermDCacheFiles->field_0xc010;
+  if (inManifestEntry->isDormant != 0) {
+    if (plVar25 == (list_node<dcacheFileDetails_t_*> *)&inOutPermDCacheFiles->field_0xc008) {
       return false;
     }
     do {
@@ -3509,7 +3528,7 @@ Online_PatchStreamer::ProcessManifestEntry
       }
       pcVar19 = plVar25->m_data->m_name;
       lVar24 = 0x80;
-      ppVar29 = param_3;
+      ppVar29 = inManifestEntry;
       if (pcVar19 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
@@ -3525,20 +3544,20 @@ Online_PatchStreamer::ProcessManifestEntry
         lVar24 = lVar24 + -1;
       } while (cVar3 != '\0');
       pdVar27 = plVar25->m_data;
-      iVar16 = memcmp(&pdVar27->m_computedHashValue,&param_3->rawHash,0x20);
+      iVar16 = memcmp(&pdVar27->m_computedHashValue,&inManifestEntry->rawHash,0x20);
       if ((iVar16 == 0) ||
-         (iVar16 = memcmp(&pdVar27->m_computedHashValue,&param_3->encryptedHash,0x20), iVar16 == 0))
-      {
+         (iVar16 = memcmp(&pdVar27->m_computedHashValue,&inManifestEntry->encryptedHash,0x20),
+         iVar16 == 0)) {
         dVar5 = pdVar27->m_location;
         if (dVar5 != DCACHE_LOC_PATCH_MAN) {
           if (dVar5 == DCACHE_LOC_PATCH_MAN_DORM) goto LAB_140e25e6a;
           if (dVar5 != DCACHE_LOC_PATCH_MAN_ENC) {
-            pcVar19 = va("\t Stale: Unexpected Location: name:%s, cacheType:%d, location:%d \n");
+            pcVar19 = ::va("\t Stale: Unexpected Location: name:%s, cacheType:%d, location:%d \n");
             OnlineSystem::DebugLog((OnlineSystem *)this,pcVar19);
-            pcVar19 = va("%d,%zu,%d");
+            pcVar19 = ::va("%d,%zu,%d");
             pOVar20 = Online_ErrorReporting::GetInstancePtr();
             Online_ErrorReporting::ReportError(pOVar20,MANIFEST_ACTION_LOC_PERM_DORM,pcVar19);
-            pCVar21 = GetCCSPatchData(this,param_1);
+            pCVar21 = GetCCSPatchData(this,patchType);
             pCVar21->patchingStatus = PS_PATCHING_FAILED;
             OnlineErrorManager::SetLastRecordedErrorCode
                       (&g_onlineMgr.m_errorManager,MANIFEST_ACTION_LOC_PERM_DORM,pcVar19);
@@ -3551,74 +3570,74 @@ Online_PatchStreamer::ProcessManifestEntry
         cVar4 = pdVar27->m_name[1];
         cVar7 = pdVar27->m_name[2];
         cVar8 = pdVar27->m_name[3];
-        (param_6->fileDetails).m_fileID = pdVar27->m_fileID;
-        (param_6->fileDetails).m_location = dVar5;
-        (param_6->fileDetails).m_name[0] = cVar3;
-        (param_6->fileDetails).m_name[1] = cVar4;
-        (param_6->fileDetails).m_name[2] = cVar7;
-        (param_6->fileDetails).m_name[3] = cVar8;
+        (outAction->fileDetails).m_fileID = pdVar27->m_fileID;
+        (outAction->fileDetails).m_location = dVar5;
+        (outAction->fileDetails).m_name[0] = cVar3;
+        (outAction->fileDetails).m_name[1] = cVar4;
+        (outAction->fileDetails).m_name[2] = cVar7;
+        (outAction->fileDetails).m_name[3] = cVar8;
         uVar22 = *(undefined8 *)(pdVar27->m_name + 0xc);
-        *(undefined8 *)((param_6->fileDetails).m_name + 4) = *(undefined8 *)(pdVar27->m_name + 4);
-        *(undefined8 *)((param_6->fileDetails).m_name + 0xc) = uVar22;
+        *(undefined8 *)((outAction->fileDetails).m_name + 4) = *(undefined8 *)(pdVar27->m_name + 4);
+        *(undefined8 *)((outAction->fileDetails).m_name + 0xc) = uVar22;
         uVar22 = *(undefined8 *)(pdVar27->m_name + 0x1c);
-        *(undefined8 *)((param_6->fileDetails).m_name + 0x14) =
+        *(undefined8 *)((outAction->fileDetails).m_name + 0x14) =
              *(undefined8 *)(pdVar27->m_name + 0x14);
-        *(undefined8 *)((param_6->fileDetails).m_name + 0x1c) = uVar22;
+        *(undefined8 *)((outAction->fileDetails).m_name + 0x1c) = uVar22;
         uVar22 = *(undefined8 *)(pdVar27->m_name + 0x2c);
-        *(undefined8 *)((param_6->fileDetails).m_name + 0x24) =
+        *(undefined8 *)((outAction->fileDetails).m_name + 0x24) =
              *(undefined8 *)(pdVar27->m_name + 0x24);
-        *(undefined8 *)((param_6->fileDetails).m_name + 0x2c) = uVar22;
+        *(undefined8 *)((outAction->fileDetails).m_name + 0x2c) = uVar22;
         uVar22 = *(undefined8 *)(pdVar27->m_name + 0x3c);
-        *(undefined8 *)((param_6->fileDetails).m_name + 0x34) =
+        *(undefined8 *)((outAction->fileDetails).m_name + 0x34) =
              *(undefined8 *)(pdVar27->m_name + 0x34);
-        *(undefined8 *)((param_6->fileDetails).m_name + 0x3c) = uVar22;
+        *(undefined8 *)((outAction->fileDetails).m_name + 0x3c) = uVar22;
         uVar22 = *(undefined8 *)(pdVar27->m_name + 0x4c);
-        *(undefined8 *)((param_6->fileDetails).m_name + 0x44) =
+        *(undefined8 *)((outAction->fileDetails).m_name + 0x44) =
              *(undefined8 *)(pdVar27->m_name + 0x44);
-        *(undefined8 *)((param_6->fileDetails).m_name + 0x4c) = uVar22;
+        *(undefined8 *)((outAction->fileDetails).m_name + 0x4c) = uVar22;
         uVar22 = *(undefined8 *)(pdVar27->m_name + 0x5c);
-        *(undefined8 *)((param_6->fileDetails).m_name + 0x54) =
+        *(undefined8 *)((outAction->fileDetails).m_name + 0x54) =
              *(undefined8 *)(pdVar27->m_name + 0x54);
-        *(undefined8 *)((param_6->fileDetails).m_name + 0x5c) = uVar22;
+        *(undefined8 *)((outAction->fileDetails).m_name + 0x5c) = uVar22;
         uVar22 = *(undefined8 *)(pdVar27->m_name + 0x6c);
-        *(undefined8 *)((param_6->fileDetails).m_name + 100) =
+        *(undefined8 *)((outAction->fileDetails).m_name + 100) =
              *(undefined8 *)(pdVar27->m_name + 100);
-        *(undefined8 *)((param_6->fileDetails).m_name + 0x6c) = uVar22;
+        *(undefined8 *)((outAction->fileDetails).m_name + 0x6c) = uVar22;
         uVar22 = *(undefined8 *)(pdVar27->m_name + 0x7c);
-        *(undefined8 *)((param_6->fileDetails).m_name + 0x74) =
+        *(undefined8 *)((outAction->fileDetails).m_name + 0x74) =
              *(undefined8 *)(pdVar27->m_name + 0x74);
-        *(undefined8 *)((param_6->fileDetails).m_name + 0x7c) = uVar22;
+        *(undefined8 *)((outAction->fileDetails).m_name + 0x7c) = uVar22;
         uVar22 = *(undefined8 *)((pdVar27->m_computedHashValue).hashBytes + 8);
-        *(undefined8 *)(param_6->fileDetails).m_computedHashValue.hashBytes =
+        *(undefined8 *)(outAction->fileDetails).m_computedHashValue.hashBytes =
              *(undefined8 *)(pdVar27->m_computedHashValue).hashBytes;
-        *(undefined8 *)((param_6->fileDetails).m_computedHashValue.hashBytes + 8) = uVar22;
+        *(undefined8 *)((outAction->fileDetails).m_computedHashValue.hashBytes + 8) = uVar22;
         uVar22 = *(undefined8 *)((pdVar27->m_computedHashValue).hashBytes + 0x18);
-        *(undefined8 *)((param_6->fileDetails).m_computedHashValue.hashBytes + 0x10) =
+        *(undefined8 *)((outAction->fileDetails).m_computedHashValue.hashBytes + 0x10) =
              *(undefined8 *)((pdVar27->m_computedHashValue).hashBytes + 0x10);
-        *(undefined8 *)((param_6->fileDetails).m_computedHashValue.hashBytes + 0x18) = uVar22;
+        *(undefined8 *)((outAction->fileDetails).m_computedHashValue.hashBytes + 0x18) = uVar22;
         sVar9 = pdVar27->m_originID;
         uVar10 = *(undefined2 *)&pdVar27->field_0xb6;
         uVar17 = pdVar27->m_serverCreateTime;
         uVar11 = pdVar27->m_serverModifiedTime;
-        (param_6->fileDetails).m_size = pdVar27->m_size;
-        (param_6->fileDetails).m_originID = sVar9;
-        *(undefined2 *)&(param_6->fileDetails).field_0xb6 = uVar10;
-        (param_6->fileDetails).m_serverCreateTime = uVar17;
-        (param_6->fileDetails).m_serverModifiedTime = uVar11;
+        (outAction->fileDetails).m_size = pdVar27->m_size;
+        (outAction->fileDetails).m_originID = sVar9;
+        *(undefined2 *)&(outAction->fileDetails).field_0xb6 = uVar10;
+        (outAction->fileDetails).m_serverCreateTime = uVar17;
+        (outAction->fileDetails).m_serverModifiedTime = uVar11;
         uVar22._0_4_ = pdVar27->m_timestamp;
         uVar22._4_1_ = pdVar27->m_streamingInProgress;
         uVar22._5_3_ = *(undefined3 *)&pdVar27->field_0xc5;
-        param_6->action = PATCH_MAN_ACT_MARK_DORM;
+        outAction->action = PATCH_MAN_ACT_MARK_DORM;
         goto LAB_140e25fad;
       }
 LAB_140e25d67:
       plVar25 = (list_node<dcacheFileDetails_t_*> *)plVar25->_padding_;
-      if (plVar25 == (list_node<dcacheFileDetails_t_*> *)&param_4->field_0xc008) {
+      if (plVar25 == (list_node<dcacheFileDetails_t_*> *)&inOutPermDCacheFiles->field_0xc008) {
         return false;
       }
     } while( true );
   }
-  if (plVar25 != (list_node<dcacheFileDetails_t_*> *)&param_4->field_0xc008) {
+  if (plVar25 != (list_node<dcacheFileDetails_t_*> *)&inOutPermDCacheFiles->field_0xc008) {
     do {
       if (plVar25 == (list_node<dcacheFileDetails_t_*> *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -3627,7 +3646,7 @@ LAB_140e25d67:
       }
       pcVar19 = plVar25->m_data->m_name;
       lVar24 = 0x80;
-      ppVar29 = param_3;
+      ppVar29 = inManifestEntry;
       if (pcVar19 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
@@ -3643,18 +3662,18 @@ LAB_140e25d67:
         lVar24 = lVar24 + -1;
       } while (cVar3 != '\0');
       pdVar27 = plVar25->m_data;
-      iVar16 = memcmp(&pdVar27->m_computedHashValue,&param_3->rawHash,0x20);
+      iVar16 = memcmp(&pdVar27->m_computedHashValue,&inManifestEntry->rawHash,0x20);
       if (iVar16 == 0) {
         if (pdVar27->m_location == DCACHE_LOC_PATCH_MAN) goto LAB_140e25e6a;
         if (pdVar27->m_location != DCACHE_LOC_PATCH_MAN_DORM) {
-          pcVar19 = va(
-                      "\t Perm Raw match: Unexpected Location: name:%s, cacheType:%d, location:%d \n"
-                      );
+          pcVar19 = ::va(
+                        "\t Perm Raw match: Unexpected Location: name:%s, cacheType:%d, location:%d \n"
+                        );
           OnlineSystem::DebugLog((OnlineSystem *)this,pcVar19);
-          pcVar19 = va("%d,%zu,%d");
+          pcVar19 = ::va("%d,%zu,%d");
           pOVar20 = Online_ErrorReporting::GetInstancePtr();
           Online_ErrorReporting::ReportError(pOVar20,MANIFEST_ACTION_LOC_PERM_RAW,pcVar19);
-          pCVar21 = GetCCSPatchData(this,param_1);
+          pCVar21 = GetCCSPatchData(this,patchType);
           pCVar21->patchingStatus = PS_PATCHING_FAILED;
           OnlineErrorManager::SetLastRecordedErrorCode
                     (&g_onlineMgr.m_errorManager,MANIFEST_ACTION_LOC_PERM_RAW,pcVar19);
@@ -3673,78 +3692,78 @@ LAB_140e25d67:
         cVar4 = pdVar27->m_name[1];
         cVar7 = pdVar27->m_name[2];
         cVar8 = pdVar27->m_name[3];
-        (param_6->fileDetails).m_fileID = pdVar27->m_fileID;
-        (param_6->fileDetails).m_location = dVar5;
-        (param_6->fileDetails).m_name[0] = cVar3;
-        (param_6->fileDetails).m_name[1] = cVar4;
-        (param_6->fileDetails).m_name[2] = cVar7;
-        (param_6->fileDetails).m_name[3] = cVar8;
+        (outAction->fileDetails).m_fileID = pdVar27->m_fileID;
+        (outAction->fileDetails).m_location = dVar5;
+        (outAction->fileDetails).m_name[0] = cVar3;
+        (outAction->fileDetails).m_name[1] = cVar4;
+        (outAction->fileDetails).m_name[2] = cVar7;
+        (outAction->fileDetails).m_name[3] = cVar8;
         uVar22 = *(undefined8 *)(pdVar27->m_name + 0xc);
-        *(undefined8 *)((param_6->fileDetails).m_name + 4) = *(undefined8 *)(pdVar27->m_name + 4);
-        *(undefined8 *)((param_6->fileDetails).m_name + 0xc) = uVar22;
+        *(undefined8 *)((outAction->fileDetails).m_name + 4) = *(undefined8 *)(pdVar27->m_name + 4);
+        *(undefined8 *)((outAction->fileDetails).m_name + 0xc) = uVar22;
         uVar22 = *(undefined8 *)(pdVar27->m_name + 0x1c);
-        *(undefined8 *)((param_6->fileDetails).m_name + 0x14) =
+        *(undefined8 *)((outAction->fileDetails).m_name + 0x14) =
              *(undefined8 *)(pdVar27->m_name + 0x14);
-        *(undefined8 *)((param_6->fileDetails).m_name + 0x1c) = uVar22;
+        *(undefined8 *)((outAction->fileDetails).m_name + 0x1c) = uVar22;
         uVar22 = *(undefined8 *)(pdVar27->m_name + 0x2c);
-        *(undefined8 *)((param_6->fileDetails).m_name + 0x24) =
+        *(undefined8 *)((outAction->fileDetails).m_name + 0x24) =
              *(undefined8 *)(pdVar27->m_name + 0x24);
-        *(undefined8 *)((param_6->fileDetails).m_name + 0x2c) = uVar22;
+        *(undefined8 *)((outAction->fileDetails).m_name + 0x2c) = uVar22;
         uVar22 = *(undefined8 *)(pdVar27->m_name + 0x3c);
-        *(undefined8 *)((param_6->fileDetails).m_name + 0x34) =
+        *(undefined8 *)((outAction->fileDetails).m_name + 0x34) =
              *(undefined8 *)(pdVar27->m_name + 0x34);
-        *(undefined8 *)((param_6->fileDetails).m_name + 0x3c) = uVar22;
+        *(undefined8 *)((outAction->fileDetails).m_name + 0x3c) = uVar22;
         uVar22 = *(undefined8 *)(pdVar27->m_name + 0x4c);
-        *(undefined8 *)((param_6->fileDetails).m_name + 0x44) =
+        *(undefined8 *)((outAction->fileDetails).m_name + 0x44) =
              *(undefined8 *)(pdVar27->m_name + 0x44);
-        *(undefined8 *)((param_6->fileDetails).m_name + 0x4c) = uVar22;
+        *(undefined8 *)((outAction->fileDetails).m_name + 0x4c) = uVar22;
         uVar22 = *(undefined8 *)(pdVar27->m_name + 0x5c);
-        *(undefined8 *)((param_6->fileDetails).m_name + 0x54) =
+        *(undefined8 *)((outAction->fileDetails).m_name + 0x54) =
              *(undefined8 *)(pdVar27->m_name + 0x54);
-        *(undefined8 *)((param_6->fileDetails).m_name + 0x5c) = uVar22;
+        *(undefined8 *)((outAction->fileDetails).m_name + 0x5c) = uVar22;
         uVar22 = *(undefined8 *)(pdVar27->m_name + 0x6c);
-        *(undefined8 *)((param_6->fileDetails).m_name + 100) =
+        *(undefined8 *)((outAction->fileDetails).m_name + 100) =
              *(undefined8 *)(pdVar27->m_name + 100);
-        *(undefined8 *)((param_6->fileDetails).m_name + 0x6c) = uVar22;
+        *(undefined8 *)((outAction->fileDetails).m_name + 0x6c) = uVar22;
         uVar22 = *(undefined8 *)(pdVar27->m_name + 0x7c);
-        *(undefined8 *)((param_6->fileDetails).m_name + 0x74) =
+        *(undefined8 *)((outAction->fileDetails).m_name + 0x74) =
              *(undefined8 *)(pdVar27->m_name + 0x74);
-        *(undefined8 *)((param_6->fileDetails).m_name + 0x7c) = uVar22;
+        *(undefined8 *)((outAction->fileDetails).m_name + 0x7c) = uVar22;
         uVar22 = *(undefined8 *)((pdVar27->m_computedHashValue).hashBytes + 8);
-        *(undefined8 *)(param_6->fileDetails).m_computedHashValue.hashBytes =
+        *(undefined8 *)(outAction->fileDetails).m_computedHashValue.hashBytes =
              *(undefined8 *)(pdVar27->m_computedHashValue).hashBytes;
-        *(undefined8 *)((param_6->fileDetails).m_computedHashValue.hashBytes + 8) = uVar22;
+        *(undefined8 *)((outAction->fileDetails).m_computedHashValue.hashBytes + 8) = uVar22;
         uVar22 = *(undefined8 *)((pdVar27->m_computedHashValue).hashBytes + 0x18);
-        *(undefined8 *)((param_6->fileDetails).m_computedHashValue.hashBytes + 0x10) =
+        *(undefined8 *)((outAction->fileDetails).m_computedHashValue.hashBytes + 0x10) =
              *(undefined8 *)((pdVar27->m_computedHashValue).hashBytes + 0x10);
-        *(undefined8 *)((param_6->fileDetails).m_computedHashValue.hashBytes + 0x18) = uVar22;
+        *(undefined8 *)((outAction->fileDetails).m_computedHashValue.hashBytes + 0x18) = uVar22;
         sVar9 = pdVar27->m_originID;
         uVar10 = *(undefined2 *)&pdVar27->field_0xb6;
         uVar17 = pdVar27->m_serverCreateTime;
         uVar11 = pdVar27->m_serverModifiedTime;
-        (param_6->fileDetails).m_size = pdVar27->m_size;
-        (param_6->fileDetails).m_originID = sVar9;
-        *(undefined2 *)&(param_6->fileDetails).field_0xb6 = uVar10;
-        (param_6->fileDetails).m_serverCreateTime = uVar17;
-        (param_6->fileDetails).m_serverModifiedTime = uVar11;
+        (outAction->fileDetails).m_size = pdVar27->m_size;
+        (outAction->fileDetails).m_originID = sVar9;
+        *(undefined2 *)&(outAction->fileDetails).field_0xb6 = uVar10;
+        (outAction->fileDetails).m_serverCreateTime = uVar17;
+        (outAction->fileDetails).m_serverModifiedTime = uVar11;
         uVar22._0_4_ = pdVar27->m_timestamp;
         uVar22._4_1_ = pdVar27->m_streamingInProgress;
         uVar22._5_3_ = *(undefined3 *)&pdVar27->field_0xc5;
-        param_6->action = PATCH_MAN_ACT_MARK_AVAIL;
+        outAction->action = PATCH_MAN_ACT_MARK_AVAIL;
 LAB_140e25fad:
-        (param_6->fileDetails).m_timestamp = (int)uVar22;
-        (param_6->fileDetails).m_streamingInProgress = (bool)(char)((ulonglong)uVar22 >> 0x20);
-        *(int3 *)&(param_6->fileDetails).field_0xc5 = (int3)((ulonglong)uVar22 >> 0x28);
-        param_6->dcacheType = DCACHE_TYPE_PERSISTENT;
+        (outAction->fileDetails).m_timestamp = (int)uVar22;
+        (outAction->fileDetails).m_streamingInProgress = (bool)(char)((ulonglong)uVar22 >> 0x20);
+        *(int3 *)&(outAction->fileDetails).field_0xc5 = (int3)((ulonglong)uVar22 >> 0x28);
+        outAction->dcacheType = DCACHE_TYPE_PERSISTENT;
 LAB_140e25fc2:
         ntl::internal::list_head_base<ntl::internal::list_node<dcacheFileDetails_t_*>_>::remove
                   ((list_head_base<ntl::internal::list_node<dcacheFileDetails_t_*>_> *)
-                   &param_4->field_0xc008,plVar25);
-        plVar25->_padding_ = *(longlong *)&param_4->field_0xc000;
-        *(list_node<dcacheFileDetails_t_*> **)&param_4->field_0xc000 = plVar25;
+                   &inOutPermDCacheFiles->field_0xc008,plVar25);
+        plVar25->_padding_ = *(longlong *)&inOutPermDCacheFiles->field_0xc000;
+        *(list_node<dcacheFileDetails_t_*> **)&inOutPermDCacheFiles->field_0xc000 = plVar25;
         return true;
       }
-      iVar16 = memcmp(&pdVar27->m_computedHashValue,&param_3->encryptedHash,0x20);
+      iVar16 = memcmp(&pdVar27->m_computedHashValue,&inManifestEntry->encryptedHash,0x20);
       if (iVar16 == 0) {
         if (pdVar27->m_location == DCACHE_LOC_PATCH_MAN_DORM) {
           dVar5 = pdVar27->m_location;
@@ -3752,162 +3771,164 @@ LAB_140e25fc2:
           cVar4 = pdVar27->m_name[1];
           cVar7 = pdVar27->m_name[2];
           cVar8 = pdVar27->m_name[3];
-          (param_6->fileDetails).m_fileID = pdVar27->m_fileID;
-          (param_6->fileDetails).m_location = dVar5;
-          (param_6->fileDetails).m_name[0] = cVar3;
-          (param_6->fileDetails).m_name[1] = cVar4;
-          (param_6->fileDetails).m_name[2] = cVar7;
-          (param_6->fileDetails).m_name[3] = cVar8;
+          (outAction->fileDetails).m_fileID = pdVar27->m_fileID;
+          (outAction->fileDetails).m_location = dVar5;
+          (outAction->fileDetails).m_name[0] = cVar3;
+          (outAction->fileDetails).m_name[1] = cVar4;
+          (outAction->fileDetails).m_name[2] = cVar7;
+          (outAction->fileDetails).m_name[3] = cVar8;
           uVar22 = *(undefined8 *)(pdVar27->m_name + 0xc);
-          *(undefined8 *)((param_6->fileDetails).m_name + 4) = *(undefined8 *)(pdVar27->m_name + 4);
-          *(undefined8 *)((param_6->fileDetails).m_name + 0xc) = uVar22;
+          *(undefined8 *)((outAction->fileDetails).m_name + 4) =
+               *(undefined8 *)(pdVar27->m_name + 4);
+          *(undefined8 *)((outAction->fileDetails).m_name + 0xc) = uVar22;
           uVar22 = *(undefined8 *)(pdVar27->m_name + 0x1c);
-          *(undefined8 *)((param_6->fileDetails).m_name + 0x14) =
+          *(undefined8 *)((outAction->fileDetails).m_name + 0x14) =
                *(undefined8 *)(pdVar27->m_name + 0x14);
-          *(undefined8 *)((param_6->fileDetails).m_name + 0x1c) = uVar22;
+          *(undefined8 *)((outAction->fileDetails).m_name + 0x1c) = uVar22;
           uVar22 = *(undefined8 *)(pdVar27->m_name + 0x2c);
-          *(undefined8 *)((param_6->fileDetails).m_name + 0x24) =
+          *(undefined8 *)((outAction->fileDetails).m_name + 0x24) =
                *(undefined8 *)(pdVar27->m_name + 0x24);
-          *(undefined8 *)((param_6->fileDetails).m_name + 0x2c) = uVar22;
+          *(undefined8 *)((outAction->fileDetails).m_name + 0x2c) = uVar22;
           uVar22 = *(undefined8 *)(pdVar27->m_name + 0x3c);
-          *(undefined8 *)((param_6->fileDetails).m_name + 0x34) =
+          *(undefined8 *)((outAction->fileDetails).m_name + 0x34) =
                *(undefined8 *)(pdVar27->m_name + 0x34);
-          *(undefined8 *)((param_6->fileDetails).m_name + 0x3c) = uVar22;
+          *(undefined8 *)((outAction->fileDetails).m_name + 0x3c) = uVar22;
           uVar22 = *(undefined8 *)(pdVar27->m_name + 0x4c);
-          *(undefined8 *)((param_6->fileDetails).m_name + 0x44) =
+          *(undefined8 *)((outAction->fileDetails).m_name + 0x44) =
                *(undefined8 *)(pdVar27->m_name + 0x44);
-          *(undefined8 *)((param_6->fileDetails).m_name + 0x4c) = uVar22;
+          *(undefined8 *)((outAction->fileDetails).m_name + 0x4c) = uVar22;
           uVar22 = *(undefined8 *)(pdVar27->m_name + 0x5c);
-          *(undefined8 *)((param_6->fileDetails).m_name + 0x54) =
+          *(undefined8 *)((outAction->fileDetails).m_name + 0x54) =
                *(undefined8 *)(pdVar27->m_name + 0x54);
-          *(undefined8 *)((param_6->fileDetails).m_name + 0x5c) = uVar22;
+          *(undefined8 *)((outAction->fileDetails).m_name + 0x5c) = uVar22;
           uVar22 = *(undefined8 *)(pdVar27->m_name + 0x6c);
-          *(undefined8 *)((param_6->fileDetails).m_name + 100) =
+          *(undefined8 *)((outAction->fileDetails).m_name + 100) =
                *(undefined8 *)(pdVar27->m_name + 100);
-          *(undefined8 *)((param_6->fileDetails).m_name + 0x6c) = uVar22;
+          *(undefined8 *)((outAction->fileDetails).m_name + 0x6c) = uVar22;
           uVar22 = *(undefined8 *)(pdVar27->m_name + 0x7c);
-          *(undefined8 *)((param_6->fileDetails).m_name + 0x74) =
+          *(undefined8 *)((outAction->fileDetails).m_name + 0x74) =
                *(undefined8 *)(pdVar27->m_name + 0x74);
-          *(undefined8 *)((param_6->fileDetails).m_name + 0x7c) = uVar22;
+          *(undefined8 *)((outAction->fileDetails).m_name + 0x7c) = uVar22;
           uVar22 = *(undefined8 *)((pdVar27->m_computedHashValue).hashBytes + 8);
-          *(undefined8 *)(param_6->fileDetails).m_computedHashValue.hashBytes =
+          *(undefined8 *)(outAction->fileDetails).m_computedHashValue.hashBytes =
                *(undefined8 *)(pdVar27->m_computedHashValue).hashBytes;
-          *(undefined8 *)((param_6->fileDetails).m_computedHashValue.hashBytes + 8) = uVar22;
+          *(undefined8 *)((outAction->fileDetails).m_computedHashValue.hashBytes + 8) = uVar22;
           uVar22 = *(undefined8 *)((pdVar27->m_computedHashValue).hashBytes + 0x18);
-          *(undefined8 *)((param_6->fileDetails).m_computedHashValue.hashBytes + 0x10) =
+          *(undefined8 *)((outAction->fileDetails).m_computedHashValue.hashBytes + 0x10) =
                *(undefined8 *)((pdVar27->m_computedHashValue).hashBytes + 0x10);
-          *(undefined8 *)((param_6->fileDetails).m_computedHashValue.hashBytes + 0x18) = uVar22;
+          *(undefined8 *)((outAction->fileDetails).m_computedHashValue.hashBytes + 0x18) = uVar22;
           sVar9 = pdVar27->m_originID;
           uVar10 = *(undefined2 *)&pdVar27->field_0xb6;
           uVar17 = pdVar27->m_serverCreateTime;
           uVar11 = pdVar27->m_serverModifiedTime;
-          (param_6->fileDetails).m_size = pdVar27->m_size;
-          (param_6->fileDetails).m_originID = sVar9;
-          *(undefined2 *)&(param_6->fileDetails).field_0xb6 = uVar10;
-          (param_6->fileDetails).m_serverCreateTime = uVar17;
-          (param_6->fileDetails).m_serverModifiedTime = uVar11;
+          (outAction->fileDetails).m_size = pdVar27->m_size;
+          (outAction->fileDetails).m_originID = sVar9;
+          *(undefined2 *)&(outAction->fileDetails).field_0xb6 = uVar10;
+          (outAction->fileDetails).m_serverCreateTime = uVar17;
+          (outAction->fileDetails).m_serverModifiedTime = uVar11;
           uVar22._0_4_ = pdVar27->m_timestamp;
           uVar22._4_1_ = pdVar27->m_streamingInProgress;
           uVar22._5_3_ = *(undefined3 *)&pdVar27->field_0xc5;
-          param_6->action = PATCH_MAN_ACT_MARK_ENC;
+          outAction->action = PATCH_MAN_ACT_MARK_ENC;
           goto LAB_140e25fad;
         }
         if (pdVar27->m_location != DCACHE_LOC_PATCH_MAN_ENC) {
-          pcVar19 = va(
-                      "\tPerm Ecrypted match: Unexpected Location: name:%s, cacheType:%d, location:%d \n"
-                      );
+          pcVar19 = ::va(
+                        "\tPerm Ecrypted match: Unexpected Location: name:%s, cacheType:%d, location:%d \n"
+                        );
           OnlineSystem::DebugLog((OnlineSystem *)this,pcVar19);
-          pcVar19 = va("%d,%zu,%d");
+          pcVar19 = ::va("%d,%zu,%d");
           pOVar20 = Online_ErrorReporting::GetInstancePtr();
           Online_ErrorReporting::ReportError(pOVar20,MANIFEST_ACTION_LOC_PERM_ENC,pcVar19);
-          pCVar21 = GetCCSPatchData(this,param_1);
+          pCVar21 = GetCCSPatchData(this,patchType);
           pCVar21->patchingStatus = PS_PATCHING_FAILED;
           OnlineErrorManager::SetLastRecordedErrorCode
                     (&g_onlineMgr.m_errorManager,MANIFEST_ACTION_LOC_PERM_ENC,pcVar19);
           iVar16 = 0;
           goto LAB_140e26320;
         }
-        iVar16 = memcmp(&local_180,&param_3->encryptionKey,0x30);
+        iVar16 = memcmp(&local_180,&inManifestEntry->encryptionKey,0x30);
         dVar5 = pdVar27->m_location;
         cVar3 = pdVar27->m_name[0];
         cVar4 = pdVar27->m_name[1];
         cVar7 = pdVar27->m_name[2];
         cVar8 = pdVar27->m_name[3];
-        (param_6->fileDetails).m_fileID = pdVar27->m_fileID;
-        (param_6->fileDetails).m_location = dVar5;
-        (param_6->fileDetails).m_name[0] = cVar3;
-        (param_6->fileDetails).m_name[1] = cVar4;
-        (param_6->fileDetails).m_name[2] = cVar7;
-        (param_6->fileDetails).m_name[3] = cVar8;
+        (outAction->fileDetails).m_fileID = pdVar27->m_fileID;
+        (outAction->fileDetails).m_location = dVar5;
+        (outAction->fileDetails).m_name[0] = cVar3;
+        (outAction->fileDetails).m_name[1] = cVar4;
+        (outAction->fileDetails).m_name[2] = cVar7;
+        (outAction->fileDetails).m_name[3] = cVar8;
         uVar22 = *(undefined8 *)(pdVar27->m_name + 0xc);
-        *(undefined8 *)((param_6->fileDetails).m_name + 4) = *(undefined8 *)(pdVar27->m_name + 4);
-        *(undefined8 *)((param_6->fileDetails).m_name + 0xc) = uVar22;
+        *(undefined8 *)((outAction->fileDetails).m_name + 4) = *(undefined8 *)(pdVar27->m_name + 4);
+        *(undefined8 *)((outAction->fileDetails).m_name + 0xc) = uVar22;
         uVar22 = *(undefined8 *)(pdVar27->m_name + 0x1c);
-        *(undefined8 *)((param_6->fileDetails).m_name + 0x14) =
+        *(undefined8 *)((outAction->fileDetails).m_name + 0x14) =
              *(undefined8 *)(pdVar27->m_name + 0x14);
-        *(undefined8 *)((param_6->fileDetails).m_name + 0x1c) = uVar22;
+        *(undefined8 *)((outAction->fileDetails).m_name + 0x1c) = uVar22;
         uVar22 = *(undefined8 *)(pdVar27->m_name + 0x2c);
-        *(undefined8 *)((param_6->fileDetails).m_name + 0x24) =
+        *(undefined8 *)((outAction->fileDetails).m_name + 0x24) =
              *(undefined8 *)(pdVar27->m_name + 0x24);
-        *(undefined8 *)((param_6->fileDetails).m_name + 0x2c) = uVar22;
+        *(undefined8 *)((outAction->fileDetails).m_name + 0x2c) = uVar22;
         uVar22 = *(undefined8 *)(pdVar27->m_name + 0x3c);
-        *(undefined8 *)((param_6->fileDetails).m_name + 0x34) =
+        *(undefined8 *)((outAction->fileDetails).m_name + 0x34) =
              *(undefined8 *)(pdVar27->m_name + 0x34);
-        *(undefined8 *)((param_6->fileDetails).m_name + 0x3c) = uVar22;
+        *(undefined8 *)((outAction->fileDetails).m_name + 0x3c) = uVar22;
         uVar22 = *(undefined8 *)(pdVar27->m_name + 0x4c);
-        *(undefined8 *)((param_6->fileDetails).m_name + 0x44) =
+        *(undefined8 *)((outAction->fileDetails).m_name + 0x44) =
              *(undefined8 *)(pdVar27->m_name + 0x44);
-        *(undefined8 *)((param_6->fileDetails).m_name + 0x4c) = uVar22;
+        *(undefined8 *)((outAction->fileDetails).m_name + 0x4c) = uVar22;
         uVar22 = *(undefined8 *)(pdVar27->m_name + 0x5c);
-        *(undefined8 *)((param_6->fileDetails).m_name + 0x54) =
+        *(undefined8 *)((outAction->fileDetails).m_name + 0x54) =
              *(undefined8 *)(pdVar27->m_name + 0x54);
-        *(undefined8 *)((param_6->fileDetails).m_name + 0x5c) = uVar22;
+        *(undefined8 *)((outAction->fileDetails).m_name + 0x5c) = uVar22;
         uVar22 = *(undefined8 *)(pdVar27->m_name + 100);
         uVar6 = *(undefined8 *)(pdVar27->m_name + 0x6c);
         pcVar19 = pdVar27->m_name + 0x74;
         if (iVar16 == 0) goto LAB_140e25ec7;
-        *(undefined8 *)((param_6->fileDetails).m_name + 100) = uVar22;
-        *(undefined8 *)((param_6->fileDetails).m_name + 0x6c) = uVar6;
+        *(undefined8 *)((outAction->fileDetails).m_name + 100) = uVar22;
+        *(undefined8 *)((outAction->fileDetails).m_name + 0x6c) = uVar6;
         uVar22 = *(undefined8 *)(pdVar27->m_name + 0x7c);
-        *(undefined8 *)((param_6->fileDetails).m_name + 0x74) = *(undefined8 *)pcVar19;
-        *(undefined8 *)((param_6->fileDetails).m_name + 0x7c) = uVar22;
+        *(undefined8 *)((outAction->fileDetails).m_name + 0x74) = *(undefined8 *)pcVar19;
+        *(undefined8 *)((outAction->fileDetails).m_name + 0x7c) = uVar22;
         uVar22 = *(undefined8 *)((pdVar27->m_computedHashValue).hashBytes + 8);
-        *(undefined8 *)(param_6->fileDetails).m_computedHashValue.hashBytes =
+        *(undefined8 *)(outAction->fileDetails).m_computedHashValue.hashBytes =
              *(undefined8 *)(pdVar27->m_computedHashValue).hashBytes;
-        *(undefined8 *)((param_6->fileDetails).m_computedHashValue.hashBytes + 8) = uVar22;
+        *(undefined8 *)((outAction->fileDetails).m_computedHashValue.hashBytes + 8) = uVar22;
         uVar22 = *(undefined8 *)((pdVar27->m_computedHashValue).hashBytes + 0x18);
-        *(undefined8 *)((param_6->fileDetails).m_computedHashValue.hashBytes + 0x10) =
+        *(undefined8 *)((outAction->fileDetails).m_computedHashValue.hashBytes + 0x10) =
              *(undefined8 *)((pdVar27->m_computedHashValue).hashBytes + 0x10);
-        *(undefined8 *)((param_6->fileDetails).m_computedHashValue.hashBytes + 0x18) = uVar22;
+        *(undefined8 *)((outAction->fileDetails).m_computedHashValue.hashBytes + 0x18) = uVar22;
         sVar9 = pdVar27->m_originID;
         uVar10 = *(undefined2 *)&pdVar27->field_0xb6;
         uVar17 = pdVar27->m_serverCreateTime;
         uVar11 = pdVar27->m_serverModifiedTime;
-        (param_6->fileDetails).m_size = pdVar27->m_size;
-        (param_6->fileDetails).m_originID = sVar9;
-        *(undefined2 *)&(param_6->fileDetails).field_0xb6 = uVar10;
-        (param_6->fileDetails).m_serverCreateTime = uVar17;
-        (param_6->fileDetails).m_serverModifiedTime = uVar11;
+        (outAction->fileDetails).m_size = pdVar27->m_size;
+        (outAction->fileDetails).m_originID = sVar9;
+        *(undefined2 *)&(outAction->fileDetails).field_0xb6 = uVar10;
+        (outAction->fileDetails).m_serverCreateTime = uVar17;
+        (outAction->fileDetails).m_serverModifiedTime = uVar11;
         bVar12 = pdVar27->m_streamingInProgress;
         uVar13 = *(undefined3 *)&pdVar27->field_0xc5;
-        (param_6->fileDetails).m_timestamp = pdVar27->m_timestamp;
-        (param_6->fileDetails).m_streamingInProgress = bVar12;
-        *(undefined3 *)&(param_6->fileDetails).field_0xc5 = uVar13;
-        param_6->dcacheType = DCACHE_TYPE_PERSISTENT;
+        (outAction->fileDetails).m_timestamp = pdVar27->m_timestamp;
+        (outAction->fileDetails).m_streamingInProgress = bVar12;
+        *(undefined3 *)&(outAction->fileDetails).field_0xc5 = uVar13;
+        outAction->dcacheType = DCACHE_TYPE_PERSISTENT;
         PVar28 = PATCH_MAN_ACT_DECRYPT;
-        if (param_3->fileSizeCompressed != 0) {
+        if (inManifestEntry->fileSizeCompressed != 0) {
           PVar28 = PATCH_MAN_ACT_DECRYPT_INFLATE;
         }
-        param_6->action = PVar28;
+        outAction->action = PVar28;
         goto LAB_140e25fc2;
       }
 LAB_140e260d5:
       plVar25 = (list_node<dcacheFileDetails_t_*> *)plVar25->_padding_;
-    } while (plVar25 != (list_node<dcacheFileDetails_t_*> *)&param_4->field_0xc008);
+    } while (plVar25 != (list_node<dcacheFileDetails_t_*> *)&inOutPermDCacheFiles->field_0xc008);
   }
-  plVar25 = *(list_node<dcacheFileDetails_t_*> **)&param_5->field_0xc010;
+  plVar25 = *(list_node<dcacheFileDetails_t_*> **)&inOutTempDcacheFiles->field_0xc010;
 joined_r0x000140e26127:
-  if (plVar25 == (list_node<dcacheFileDetails_t_*> *)&param_5->field_0xc008) goto LAB_140e2624c;
+  if (plVar25 == (list_node<dcacheFileDetails_t_*> *)&inOutTempDcacheFiles->field_0xc008)
+  goto LAB_140e2624c;
   if (plVar25 == (list_node<dcacheFileDetails_t_*> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x61,
@@ -3915,7 +3936,7 @@ joined_r0x000140e26127:
   }
   pcVar19 = plVar25->m_data->m_name;
   lVar24 = 0x80;
-  ppVar29 = param_3;
+  ppVar29 = inManifestEntry;
   if (pcVar19 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
@@ -3931,7 +3952,7 @@ joined_r0x000140e26127:
     lVar24 = lVar24 + -1;
   } while (cVar3 != '\0');
   pdVar27 = plVar25->m_data;
-  iVar16 = memcmp(&pdVar27->m_computedHashValue,&param_3->rawHash,0x20);
+  iVar16 = memcmp(&pdVar27->m_computedHashValue,&inManifestEntry->rawHash,0x20);
   if (iVar16 == 0) {
     if (pdVar27->m_location == DCACHE_LOC_PATCH_MAN) {
       dVar5 = pdVar27->m_location;
@@ -3939,76 +3960,77 @@ joined_r0x000140e26127:
       cVar4 = pdVar27->m_name[1];
       cVar7 = pdVar27->m_name[2];
       cVar8 = pdVar27->m_name[3];
-      (param_6->fileDetails).m_fileID = pdVar27->m_fileID;
-      (param_6->fileDetails).m_location = dVar5;
-      (param_6->fileDetails).m_name[0] = cVar3;
-      (param_6->fileDetails).m_name[1] = cVar4;
-      (param_6->fileDetails).m_name[2] = cVar7;
-      (param_6->fileDetails).m_name[3] = cVar8;
+      (outAction->fileDetails).m_fileID = pdVar27->m_fileID;
+      (outAction->fileDetails).m_location = dVar5;
+      (outAction->fileDetails).m_name[0] = cVar3;
+      (outAction->fileDetails).m_name[1] = cVar4;
+      (outAction->fileDetails).m_name[2] = cVar7;
+      (outAction->fileDetails).m_name[3] = cVar8;
       uVar22 = *(undefined8 *)(pdVar27->m_name + 0xc);
-      *(undefined8 *)((param_6->fileDetails).m_name + 4) = *(undefined8 *)(pdVar27->m_name + 4);
-      *(undefined8 *)((param_6->fileDetails).m_name + 0xc) = uVar22;
+      *(undefined8 *)((outAction->fileDetails).m_name + 4) = *(undefined8 *)(pdVar27->m_name + 4);
+      *(undefined8 *)((outAction->fileDetails).m_name + 0xc) = uVar22;
       uVar22 = *(undefined8 *)(pdVar27->m_name + 0x1c);
-      *(undefined8 *)((param_6->fileDetails).m_name + 0x14) =
+      *(undefined8 *)((outAction->fileDetails).m_name + 0x14) =
            *(undefined8 *)(pdVar27->m_name + 0x14);
-      *(undefined8 *)((param_6->fileDetails).m_name + 0x1c) = uVar22;
+      *(undefined8 *)((outAction->fileDetails).m_name + 0x1c) = uVar22;
       uVar22 = *(undefined8 *)(pdVar27->m_name + 0x2c);
-      *(undefined8 *)((param_6->fileDetails).m_name + 0x24) =
+      *(undefined8 *)((outAction->fileDetails).m_name + 0x24) =
            *(undefined8 *)(pdVar27->m_name + 0x24);
-      *(undefined8 *)((param_6->fileDetails).m_name + 0x2c) = uVar22;
+      *(undefined8 *)((outAction->fileDetails).m_name + 0x2c) = uVar22;
       uVar22 = *(undefined8 *)(pdVar27->m_name + 0x3c);
-      *(undefined8 *)((param_6->fileDetails).m_name + 0x34) =
+      *(undefined8 *)((outAction->fileDetails).m_name + 0x34) =
            *(undefined8 *)(pdVar27->m_name + 0x34);
-      *(undefined8 *)((param_6->fileDetails).m_name + 0x3c) = uVar22;
+      *(undefined8 *)((outAction->fileDetails).m_name + 0x3c) = uVar22;
       uVar22 = *(undefined8 *)(pdVar27->m_name + 0x4c);
-      *(undefined8 *)((param_6->fileDetails).m_name + 0x44) =
+      *(undefined8 *)((outAction->fileDetails).m_name + 0x44) =
            *(undefined8 *)(pdVar27->m_name + 0x44);
-      *(undefined8 *)((param_6->fileDetails).m_name + 0x4c) = uVar22;
+      *(undefined8 *)((outAction->fileDetails).m_name + 0x4c) = uVar22;
       uVar22 = *(undefined8 *)(pdVar27->m_name + 0x5c);
-      *(undefined8 *)((param_6->fileDetails).m_name + 0x54) =
+      *(undefined8 *)((outAction->fileDetails).m_name + 0x54) =
            *(undefined8 *)(pdVar27->m_name + 0x54);
-      *(undefined8 *)((param_6->fileDetails).m_name + 0x5c) = uVar22;
+      *(undefined8 *)((outAction->fileDetails).m_name + 0x5c) = uVar22;
       uVar22 = *(undefined8 *)(pdVar27->m_name + 0x6c);
-      *(undefined8 *)((param_6->fileDetails).m_name + 100) = *(undefined8 *)(pdVar27->m_name + 100);
-      *(undefined8 *)((param_6->fileDetails).m_name + 0x6c) = uVar22;
+      *(undefined8 *)((outAction->fileDetails).m_name + 100) =
+           *(undefined8 *)(pdVar27->m_name + 100);
+      *(undefined8 *)((outAction->fileDetails).m_name + 0x6c) = uVar22;
       uVar22 = *(undefined8 *)(pdVar27->m_name + 0x7c);
-      *(undefined8 *)((param_6->fileDetails).m_name + 0x74) =
+      *(undefined8 *)((outAction->fileDetails).m_name + 0x74) =
            *(undefined8 *)(pdVar27->m_name + 0x74);
-      *(undefined8 *)((param_6->fileDetails).m_name + 0x7c) = uVar22;
+      *(undefined8 *)((outAction->fileDetails).m_name + 0x7c) = uVar22;
       uVar22 = *(undefined8 *)((pdVar27->m_computedHashValue).hashBytes + 8);
-      *(undefined8 *)(param_6->fileDetails).m_computedHashValue.hashBytes =
+      *(undefined8 *)(outAction->fileDetails).m_computedHashValue.hashBytes =
            *(undefined8 *)(pdVar27->m_computedHashValue).hashBytes;
-      *(undefined8 *)((param_6->fileDetails).m_computedHashValue.hashBytes + 8) = uVar22;
+      *(undefined8 *)((outAction->fileDetails).m_computedHashValue.hashBytes + 8) = uVar22;
       uVar22 = *(undefined8 *)((pdVar27->m_computedHashValue).hashBytes + 0x18);
-      *(undefined8 *)((param_6->fileDetails).m_computedHashValue.hashBytes + 0x10) =
+      *(undefined8 *)((outAction->fileDetails).m_computedHashValue.hashBytes + 0x10) =
            *(undefined8 *)((pdVar27->m_computedHashValue).hashBytes + 0x10);
-      *(undefined8 *)((param_6->fileDetails).m_computedHashValue.hashBytes + 0x18) = uVar22;
+      *(undefined8 *)((outAction->fileDetails).m_computedHashValue.hashBytes + 0x18) = uVar22;
       sVar9 = pdVar27->m_originID;
       uVar10 = *(undefined2 *)&pdVar27->field_0xb6;
       uVar17 = pdVar27->m_serverCreateTime;
       uVar11 = pdVar27->m_serverModifiedTime;
-      (param_6->fileDetails).m_size = pdVar27->m_size;
-      (param_6->fileDetails).m_originID = sVar9;
-      *(undefined2 *)&(param_6->fileDetails).field_0xb6 = uVar10;
-      (param_6->fileDetails).m_serverCreateTime = uVar17;
-      (param_6->fileDetails).m_serverModifiedTime = uVar11;
+      (outAction->fileDetails).m_size = pdVar27->m_size;
+      (outAction->fileDetails).m_originID = sVar9;
+      *(undefined2 *)&(outAction->fileDetails).field_0xb6 = uVar10;
+      (outAction->fileDetails).m_serverCreateTime = uVar17;
+      (outAction->fileDetails).m_serverModifiedTime = uVar11;
       bVar12 = pdVar27->m_streamingInProgress;
       uVar13 = *(undefined3 *)&pdVar27->field_0xc5;
       iVar16 = 0;
-      (param_6->fileDetails).m_timestamp = pdVar27->m_timestamp;
-      (param_6->fileDetails).m_streamingInProgress = bVar12;
-      *(undefined3 *)&(param_6->fileDetails).field_0xc5 = uVar13;
+      (outAction->fileDetails).m_timestamp = pdVar27->m_timestamp;
+      (outAction->fileDetails).m_streamingInProgress = bVar12;
+      *(undefined3 *)&(outAction->fileDetails).field_0xc5 = uVar13;
       pcVar19 = local_148;
-      param_6->dcacheType = DCACHE_TYPE_TEMPORARY;
+      outAction->dcacheType = DCACHE_TYPE_TEMPORARY;
       lVar24 = 0x100;
       goto LAB_140e26ba9;
     }
-    pcVar19 = va("\t Temp raw match: Unexpected Location: name:%s, cacheType:%d, location:%d \n");
+    pcVar19 = ::va("\t Temp raw match: Unexpected Location: name:%s, cacheType:%d, location:%d \n");
     OnlineSystem::DebugLog((OnlineSystem *)this,pcVar19);
-    pcVar19 = va("%d,%zu,%d");
+    pcVar19 = ::va("%d,%zu,%d");
     pOVar20 = Online_ErrorReporting::GetInstancePtr();
     Online_ErrorReporting::ReportError(pOVar20,MANIFEST_ACTION_LOC_TEMP_RAW,pcVar19);
-    if (CCS_COMMS < param_1) {
+    if (CCS_COMMS < patchType) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_patchsystem.cpp",
                          0x130,ASSERT_TYPE_ASSERT,
@@ -4017,23 +4039,23 @@ joined_r0x000140e26127:
                          "static_cast< int >( patchType ) doesn\'t index static_cast< int >( CCSPatchType::COUNT )\n\t%i not in [0, %i)"
                         );
     }
-    this->m_ccsPatchData[(int)param_1].patchingStatus = PS_PATCHING_FAILED;
+    this->m_ccsPatchData[(int)patchType].patchingStatus = PS_PATCHING_FAILED;
     OnlineErrorManager::SetLastRecordedErrorCode
               (&g_onlineMgr.m_errorManager,MANIFEST_ACTION_LOC_TEMP_RAW,pcVar19);
     iVar16 = 0;
     goto LAB_140e26ae0;
   }
-  iVar16 = memcmp(&pdVar27->m_computedHashValue,&param_3->compressedHash,0x20);
+  iVar16 = memcmp(&pdVar27->m_computedHashValue,&inManifestEntry->compressedHash,0x20);
   if (iVar16 == 0) {
     if (pdVar27->m_location != DCACHE_LOC_PATCH_MAN_CMP) {
-      pcVar19 = va(
-                  "\t Temp Compressed match: Unexpected Location: name:%s, cacheType:%d, location:%d \n"
-                  );
+      pcVar19 = ::va(
+                    "\t Temp Compressed match: Unexpected Location: name:%s, cacheType:%d, location:%d \n"
+                    );
       OnlineSystem::DebugLog((OnlineSystem *)this,pcVar19);
-      pcVar19 = va("%d,%zu,%d");
+      pcVar19 = ::va("%d,%zu,%d");
       pOVar20 = Online_ErrorReporting::GetInstancePtr();
       Online_ErrorReporting::ReportError(pOVar20,MANIFEST_ACTION_LOC_TEMP_CMP,pcVar19);
-      pCVar21 = GetCCSPatchData(this,param_1);
+      pCVar21 = GetCCSPatchData(this,patchType);
       pCVar21->patchingStatus = PS_PATCHING_FAILED;
       OnlineErrorManager::SetLastRecordedErrorCode
                 (&g_onlineMgr.m_errorManager,MANIFEST_ACTION_LOC_TEMP_CMP,pcVar19);
@@ -4052,78 +4074,84 @@ joined_r0x000140e26127:
     cVar4 = pdVar27->m_name[1];
     cVar7 = pdVar27->m_name[2];
     cVar8 = pdVar27->m_name[3];
-    (param_6->fileDetails).m_fileID = pdVar27->m_fileID;
-    (param_6->fileDetails).m_location = dVar5;
-    (param_6->fileDetails).m_name[0] = cVar3;
-    (param_6->fileDetails).m_name[1] = cVar4;
-    (param_6->fileDetails).m_name[2] = cVar7;
-    (param_6->fileDetails).m_name[3] = cVar8;
+    (outAction->fileDetails).m_fileID = pdVar27->m_fileID;
+    (outAction->fileDetails).m_location = dVar5;
+    (outAction->fileDetails).m_name[0] = cVar3;
+    (outAction->fileDetails).m_name[1] = cVar4;
+    (outAction->fileDetails).m_name[2] = cVar7;
+    (outAction->fileDetails).m_name[3] = cVar8;
     uVar22 = *(undefined8 *)(pdVar27->m_name + 0xc);
-    *(undefined8 *)((param_6->fileDetails).m_name + 4) = *(undefined8 *)(pdVar27->m_name + 4);
-    *(undefined8 *)((param_6->fileDetails).m_name + 0xc) = uVar22;
+    *(undefined8 *)((outAction->fileDetails).m_name + 4) = *(undefined8 *)(pdVar27->m_name + 4);
+    *(undefined8 *)((outAction->fileDetails).m_name + 0xc) = uVar22;
     uVar22 = *(undefined8 *)(pdVar27->m_name + 0x1c);
-    *(undefined8 *)((param_6->fileDetails).m_name + 0x14) = *(undefined8 *)(pdVar27->m_name + 0x14);
-    *(undefined8 *)((param_6->fileDetails).m_name + 0x1c) = uVar22;
+    *(undefined8 *)((outAction->fileDetails).m_name + 0x14) =
+         *(undefined8 *)(pdVar27->m_name + 0x14);
+    *(undefined8 *)((outAction->fileDetails).m_name + 0x1c) = uVar22;
     uVar22 = *(undefined8 *)(pdVar27->m_name + 0x2c);
-    *(undefined8 *)((param_6->fileDetails).m_name + 0x24) = *(undefined8 *)(pdVar27->m_name + 0x24);
-    *(undefined8 *)((param_6->fileDetails).m_name + 0x2c) = uVar22;
+    *(undefined8 *)((outAction->fileDetails).m_name + 0x24) =
+         *(undefined8 *)(pdVar27->m_name + 0x24);
+    *(undefined8 *)((outAction->fileDetails).m_name + 0x2c) = uVar22;
     uVar22 = *(undefined8 *)(pdVar27->m_name + 0x3c);
-    *(undefined8 *)((param_6->fileDetails).m_name + 0x34) = *(undefined8 *)(pdVar27->m_name + 0x34);
-    *(undefined8 *)((param_6->fileDetails).m_name + 0x3c) = uVar22;
+    *(undefined8 *)((outAction->fileDetails).m_name + 0x34) =
+         *(undefined8 *)(pdVar27->m_name + 0x34);
+    *(undefined8 *)((outAction->fileDetails).m_name + 0x3c) = uVar22;
     uVar22 = *(undefined8 *)(pdVar27->m_name + 0x4c);
-    *(undefined8 *)((param_6->fileDetails).m_name + 0x44) = *(undefined8 *)(pdVar27->m_name + 0x44);
-    *(undefined8 *)((param_6->fileDetails).m_name + 0x4c) = uVar22;
+    *(undefined8 *)((outAction->fileDetails).m_name + 0x44) =
+         *(undefined8 *)(pdVar27->m_name + 0x44);
+    *(undefined8 *)((outAction->fileDetails).m_name + 0x4c) = uVar22;
     uVar22 = *(undefined8 *)(pdVar27->m_name + 0x5c);
-    *(undefined8 *)((param_6->fileDetails).m_name + 0x54) = *(undefined8 *)(pdVar27->m_name + 0x54);
-    *(undefined8 *)((param_6->fileDetails).m_name + 0x5c) = uVar22;
+    *(undefined8 *)((outAction->fileDetails).m_name + 0x54) =
+         *(undefined8 *)(pdVar27->m_name + 0x54);
+    *(undefined8 *)((outAction->fileDetails).m_name + 0x5c) = uVar22;
     uVar22 = *(undefined8 *)(pdVar27->m_name + 0x6c);
-    *(undefined8 *)((param_6->fileDetails).m_name + 100) = *(undefined8 *)(pdVar27->m_name + 100);
-    *(undefined8 *)((param_6->fileDetails).m_name + 0x6c) = uVar22;
+    *(undefined8 *)((outAction->fileDetails).m_name + 100) = *(undefined8 *)(pdVar27->m_name + 100);
+    *(undefined8 *)((outAction->fileDetails).m_name + 0x6c) = uVar22;
     uVar22 = *(undefined8 *)(pdVar27->m_name + 0x7c);
-    *(undefined8 *)((param_6->fileDetails).m_name + 0x74) = *(undefined8 *)(pdVar27->m_name + 0x74);
-    *(undefined8 *)((param_6->fileDetails).m_name + 0x7c) = uVar22;
+    *(undefined8 *)((outAction->fileDetails).m_name + 0x74) =
+         *(undefined8 *)(pdVar27->m_name + 0x74);
+    *(undefined8 *)((outAction->fileDetails).m_name + 0x7c) = uVar22;
     uVar22 = *(undefined8 *)((pdVar27->m_computedHashValue).hashBytes + 8);
-    *(undefined8 *)(param_6->fileDetails).m_computedHashValue.hashBytes =
+    *(undefined8 *)(outAction->fileDetails).m_computedHashValue.hashBytes =
          *(undefined8 *)(pdVar27->m_computedHashValue).hashBytes;
-    *(undefined8 *)((param_6->fileDetails).m_computedHashValue.hashBytes + 8) = uVar22;
+    *(undefined8 *)((outAction->fileDetails).m_computedHashValue.hashBytes + 8) = uVar22;
     uVar22 = *(undefined8 *)((pdVar27->m_computedHashValue).hashBytes + 0x18);
-    *(undefined8 *)((param_6->fileDetails).m_computedHashValue.hashBytes + 0x10) =
+    *(undefined8 *)((outAction->fileDetails).m_computedHashValue.hashBytes + 0x10) =
          *(undefined8 *)((pdVar27->m_computedHashValue).hashBytes + 0x10);
-    *(undefined8 *)((param_6->fileDetails).m_computedHashValue.hashBytes + 0x18) = uVar22;
+    *(undefined8 *)((outAction->fileDetails).m_computedHashValue.hashBytes + 0x18) = uVar22;
     sVar9 = pdVar27->m_originID;
     uVar10 = *(undefined2 *)&pdVar27->field_0xb6;
     uVar17 = pdVar27->m_serverCreateTime;
     uVar11 = pdVar27->m_serverModifiedTime;
-    (param_6->fileDetails).m_size = pdVar27->m_size;
-    (param_6->fileDetails).m_originID = sVar9;
-    *(undefined2 *)&(param_6->fileDetails).field_0xb6 = uVar10;
-    (param_6->fileDetails).m_serverCreateTime = uVar17;
-    (param_6->fileDetails).m_serverModifiedTime = uVar11;
+    (outAction->fileDetails).m_size = pdVar27->m_size;
+    (outAction->fileDetails).m_originID = sVar9;
+    *(undefined2 *)&(outAction->fileDetails).field_0xb6 = uVar10;
+    (outAction->fileDetails).m_serverCreateTime = uVar17;
+    (outAction->fileDetails).m_serverModifiedTime = uVar11;
     iVar16 = pdVar27->m_timestamp;
     bVar12 = pdVar27->m_streamingInProgress;
     uVar13 = *(undefined3 *)&pdVar27->field_0xc5;
-    param_6->dcacheType = DCACHE_TYPE_TEMPORARY;
-    (param_6->fileDetails).m_timestamp = iVar16;
-    (param_6->fileDetails).m_streamingInProgress = bVar12;
-    *(undefined3 *)&(param_6->fileDetails).field_0xc5 = uVar13;
-    param_6->action = PATCH_MAN_ACT_INFLATE;
+    outAction->dcacheType = DCACHE_TYPE_TEMPORARY;
+    (outAction->fileDetails).m_timestamp = iVar16;
+    (outAction->fileDetails).m_streamingInProgress = bVar12;
+    *(undefined3 *)&(outAction->fileDetails).field_0xc5 = uVar13;
+    outAction->action = PATCH_MAN_ACT_INFLATE;
     goto LAB_140e267ab;
   }
-  iVar16 = memcmp(&pdVar27->m_computedHashValue,&param_3->encryptedHash,0x20);
+  iVar16 = memcmp(&pdVar27->m_computedHashValue,&inManifestEntry->encryptedHash,0x20);
   if (iVar16 != 0) {
 LAB_140e2622c:
     plVar25 = (list_node<dcacheFileDetails_t_*> *)plVar25->_padding_;
     goto joined_r0x000140e26127;
   }
   if (pdVar27->m_location != DCACHE_LOC_PATCH_MAN_ENC) {
-    pcVar19 = va(
-                "\t Temp Encrypted match: Unexpected Location: name:%s, cacheType:%d, location:%d \n"
-                );
+    pcVar19 = ::va(
+                  "\t Temp Encrypted match: Unexpected Location: name:%s, cacheType:%d, location:%d \n"
+                  );
     OnlineSystem::DebugLog((OnlineSystem *)this,pcVar19);
-    pcVar19 = va("%d,%zu,%d");
+    pcVar19 = ::va("%d,%zu,%d");
     pOVar20 = Online_ErrorReporting::GetInstancePtr();
     Online_ErrorReporting::ReportError(pOVar20,MANIFEST_ACTION_LOC_TEMP_ENC,pcVar19);
-    pCVar21 = GetCCSPatchData(this,param_1);
+    pCVar21 = GetCCSPatchData(this,patchType);
     pCVar21->patchingStatus = PS_PATCHING_FAILED;
     OnlineErrorManager::SetLastRecordedErrorCode
               (&g_onlineMgr.m_errorManager,MANIFEST_ACTION_LOC_TEMP_ENC,pcVar19);
@@ -4137,79 +4165,86 @@ LAB_140e2622c:
     }
     goto LAB_140e26333;
   }
-  iVar16 = memcmp(&local_180,&param_3->encryptionKey,0x30);
+  iVar16 = memcmp(&local_180,&inManifestEntry->encryptionKey,0x30);
   if (iVar16 != 0) {
     dVar5 = pdVar27->m_location;
     cVar3 = pdVar27->m_name[0];
     cVar4 = pdVar27->m_name[1];
     cVar7 = pdVar27->m_name[2];
     cVar8 = pdVar27->m_name[3];
-    (param_6->fileDetails).m_fileID = pdVar27->m_fileID;
-    (param_6->fileDetails).m_location = dVar5;
-    (param_6->fileDetails).m_name[0] = cVar3;
-    (param_6->fileDetails).m_name[1] = cVar4;
-    (param_6->fileDetails).m_name[2] = cVar7;
-    (param_6->fileDetails).m_name[3] = cVar8;
+    (outAction->fileDetails).m_fileID = pdVar27->m_fileID;
+    (outAction->fileDetails).m_location = dVar5;
+    (outAction->fileDetails).m_name[0] = cVar3;
+    (outAction->fileDetails).m_name[1] = cVar4;
+    (outAction->fileDetails).m_name[2] = cVar7;
+    (outAction->fileDetails).m_name[3] = cVar8;
     uVar22 = *(undefined8 *)(pdVar27->m_name + 0xc);
-    *(undefined8 *)((param_6->fileDetails).m_name + 4) = *(undefined8 *)(pdVar27->m_name + 4);
-    *(undefined8 *)((param_6->fileDetails).m_name + 0xc) = uVar22;
+    *(undefined8 *)((outAction->fileDetails).m_name + 4) = *(undefined8 *)(pdVar27->m_name + 4);
+    *(undefined8 *)((outAction->fileDetails).m_name + 0xc) = uVar22;
     uVar22 = *(undefined8 *)(pdVar27->m_name + 0x1c);
-    *(undefined8 *)((param_6->fileDetails).m_name + 0x14) = *(undefined8 *)(pdVar27->m_name + 0x14);
-    *(undefined8 *)((param_6->fileDetails).m_name + 0x1c) = uVar22;
+    *(undefined8 *)((outAction->fileDetails).m_name + 0x14) =
+         *(undefined8 *)(pdVar27->m_name + 0x14);
+    *(undefined8 *)((outAction->fileDetails).m_name + 0x1c) = uVar22;
     uVar22 = *(undefined8 *)(pdVar27->m_name + 0x2c);
-    *(undefined8 *)((param_6->fileDetails).m_name + 0x24) = *(undefined8 *)(pdVar27->m_name + 0x24);
-    *(undefined8 *)((param_6->fileDetails).m_name + 0x2c) = uVar22;
+    *(undefined8 *)((outAction->fileDetails).m_name + 0x24) =
+         *(undefined8 *)(pdVar27->m_name + 0x24);
+    *(undefined8 *)((outAction->fileDetails).m_name + 0x2c) = uVar22;
     uVar22 = *(undefined8 *)(pdVar27->m_name + 0x3c);
-    *(undefined8 *)((param_6->fileDetails).m_name + 0x34) = *(undefined8 *)(pdVar27->m_name + 0x34);
-    *(undefined8 *)((param_6->fileDetails).m_name + 0x3c) = uVar22;
+    *(undefined8 *)((outAction->fileDetails).m_name + 0x34) =
+         *(undefined8 *)(pdVar27->m_name + 0x34);
+    *(undefined8 *)((outAction->fileDetails).m_name + 0x3c) = uVar22;
     uVar22 = *(undefined8 *)(pdVar27->m_name + 0x4c);
-    *(undefined8 *)((param_6->fileDetails).m_name + 0x44) = *(undefined8 *)(pdVar27->m_name + 0x44);
-    *(undefined8 *)((param_6->fileDetails).m_name + 0x4c) = uVar22;
+    *(undefined8 *)((outAction->fileDetails).m_name + 0x44) =
+         *(undefined8 *)(pdVar27->m_name + 0x44);
+    *(undefined8 *)((outAction->fileDetails).m_name + 0x4c) = uVar22;
     uVar22 = *(undefined8 *)(pdVar27->m_name + 0x5c);
-    *(undefined8 *)((param_6->fileDetails).m_name + 0x54) = *(undefined8 *)(pdVar27->m_name + 0x54);
-    *(undefined8 *)((param_6->fileDetails).m_name + 0x5c) = uVar22;
+    *(undefined8 *)((outAction->fileDetails).m_name + 0x54) =
+         *(undefined8 *)(pdVar27->m_name + 0x54);
+    *(undefined8 *)((outAction->fileDetails).m_name + 0x5c) = uVar22;
     uVar22 = *(undefined8 *)(pdVar27->m_name + 0x6c);
-    *(undefined8 *)((param_6->fileDetails).m_name + 100) = *(undefined8 *)(pdVar27->m_name + 100);
-    *(undefined8 *)((param_6->fileDetails).m_name + 0x6c) = uVar22;
+    *(undefined8 *)((outAction->fileDetails).m_name + 100) = *(undefined8 *)(pdVar27->m_name + 100);
+    *(undefined8 *)((outAction->fileDetails).m_name + 0x6c) = uVar22;
     uVar22 = *(undefined8 *)(pdVar27->m_name + 0x7c);
-    *(undefined8 *)((param_6->fileDetails).m_name + 0x74) = *(undefined8 *)(pdVar27->m_name + 0x74);
-    *(undefined8 *)((param_6->fileDetails).m_name + 0x7c) = uVar22;
+    *(undefined8 *)((outAction->fileDetails).m_name + 0x74) =
+         *(undefined8 *)(pdVar27->m_name + 0x74);
+    *(undefined8 *)((outAction->fileDetails).m_name + 0x7c) = uVar22;
     uVar22 = *(undefined8 *)((pdVar27->m_computedHashValue).hashBytes + 8);
-    *(undefined8 *)(param_6->fileDetails).m_computedHashValue.hashBytes =
+    *(undefined8 *)(outAction->fileDetails).m_computedHashValue.hashBytes =
          *(undefined8 *)(pdVar27->m_computedHashValue).hashBytes;
-    *(undefined8 *)((param_6->fileDetails).m_computedHashValue.hashBytes + 8) = uVar22;
+    *(undefined8 *)((outAction->fileDetails).m_computedHashValue.hashBytes + 8) = uVar22;
     uVar22 = *(undefined8 *)((pdVar27->m_computedHashValue).hashBytes + 0x18);
-    *(undefined8 *)((param_6->fileDetails).m_computedHashValue.hashBytes + 0x10) =
+    *(undefined8 *)((outAction->fileDetails).m_computedHashValue.hashBytes + 0x10) =
          *(undefined8 *)((pdVar27->m_computedHashValue).hashBytes + 0x10);
-    *(undefined8 *)((param_6->fileDetails).m_computedHashValue.hashBytes + 0x18) = uVar22;
+    *(undefined8 *)((outAction->fileDetails).m_computedHashValue.hashBytes + 0x18) = uVar22;
     sVar9 = pdVar27->m_originID;
     uVar10 = *(undefined2 *)&pdVar27->field_0xb6;
     uVar17 = pdVar27->m_serverCreateTime;
     uVar11 = pdVar27->m_serverModifiedTime;
-    (param_6->fileDetails).m_size = pdVar27->m_size;
-    (param_6->fileDetails).m_originID = sVar9;
-    *(undefined2 *)&(param_6->fileDetails).field_0xb6 = uVar10;
-    (param_6->fileDetails).m_serverCreateTime = uVar17;
-    (param_6->fileDetails).m_serverModifiedTime = uVar11;
+    (outAction->fileDetails).m_size = pdVar27->m_size;
+    (outAction->fileDetails).m_originID = sVar9;
+    *(undefined2 *)&(outAction->fileDetails).field_0xb6 = uVar10;
+    (outAction->fileDetails).m_serverCreateTime = uVar17;
+    (outAction->fileDetails).m_serverModifiedTime = uVar11;
     bVar12 = pdVar27->m_streamingInProgress;
     uVar13 = *(undefined3 *)&pdVar27->field_0xc5;
-    (param_6->fileDetails).m_timestamp = pdVar27->m_timestamp;
-    (param_6->fileDetails).m_streamingInProgress = bVar12;
-    *(undefined3 *)&(param_6->fileDetails).field_0xc5 = uVar13;
-    param_6->dcacheType = DCACHE_TYPE_TEMPORARY;
+    (outAction->fileDetails).m_timestamp = pdVar27->m_timestamp;
+    (outAction->fileDetails).m_streamingInProgress = bVar12;
+    *(undefined3 *)&(outAction->fileDetails).field_0xc5 = uVar13;
+    outAction->dcacheType = DCACHE_TYPE_TEMPORARY;
     PVar28 = PATCH_MAN_ACT_DECRYPT;
-    if (param_3->fileSizeCompressed != 0) {
+    if (inManifestEntry->fileSizeCompressed != 0) {
       PVar28 = PATCH_MAN_ACT_DECRYPT_INFLATE;
     }
-    param_6->action = PVar28;
+    outAction->action = PVar28;
     goto LAB_140e267ab;
   }
-  pcVar19 = va("\t Temp Encrypted match: no key available: name:%s, cacheType:%d, location:%d \n");
+  pcVar19 = ::va("\t Temp Encrypted match: no key available: name:%s, cacheType:%d, location:%d \n")
+  ;
   OnlineSystem::DebugLog((OnlineSystem *)this,pcVar19);
-  pcVar19 = va("%d,%zu,%d");
+  pcVar19 = ::va("%d,%zu,%d");
   pOVar20 = Online_ErrorReporting::GetInstancePtr();
   Online_ErrorReporting::ReportError(pOVar20,MANIFEST_ACTION_LOC_TEMP_KEYLESS,pcVar19);
-  pCVar21 = GetCCSPatchData(this,param_1);
+  pCVar21 = GetCCSPatchData(this,patchType);
   pCVar21->patchingStatus = PS_PATCHING_FAILED;
   OnlineErrorManager::SetLastRecordedErrorCode
             (&g_onlineMgr.m_errorManager,MANIFEST_ACTION_LOC_TEMP_KEYLESS,pcVar19);
@@ -4242,56 +4277,56 @@ LAB_140e25e6a:
   cVar4 = pdVar27->m_name[1];
   cVar7 = pdVar27->m_name[2];
   cVar8 = pdVar27->m_name[3];
-  (param_6->fileDetails).m_fileID = pdVar27->m_fileID;
-  (param_6->fileDetails).m_location = dVar5;
-  (param_6->fileDetails).m_name[0] = cVar3;
-  (param_6->fileDetails).m_name[1] = cVar4;
-  (param_6->fileDetails).m_name[2] = cVar7;
-  (param_6->fileDetails).m_name[3] = cVar8;
+  (outAction->fileDetails).m_fileID = pdVar27->m_fileID;
+  (outAction->fileDetails).m_location = dVar5;
+  (outAction->fileDetails).m_name[0] = cVar3;
+  (outAction->fileDetails).m_name[1] = cVar4;
+  (outAction->fileDetails).m_name[2] = cVar7;
+  (outAction->fileDetails).m_name[3] = cVar8;
   uVar22 = *(undefined8 *)(pdVar27->m_name + 0xc);
-  *(undefined8 *)((param_6->fileDetails).m_name + 4) = *(undefined8 *)(pdVar27->m_name + 4);
-  *(undefined8 *)((param_6->fileDetails).m_name + 0xc) = uVar22;
+  *(undefined8 *)((outAction->fileDetails).m_name + 4) = *(undefined8 *)(pdVar27->m_name + 4);
+  *(undefined8 *)((outAction->fileDetails).m_name + 0xc) = uVar22;
   uVar22 = *(undefined8 *)(pdVar27->m_name + 0x1c);
-  *(undefined8 *)((param_6->fileDetails).m_name + 0x14) = *(undefined8 *)(pdVar27->m_name + 0x14);
-  *(undefined8 *)((param_6->fileDetails).m_name + 0x1c) = uVar22;
+  *(undefined8 *)((outAction->fileDetails).m_name + 0x14) = *(undefined8 *)(pdVar27->m_name + 0x14);
+  *(undefined8 *)((outAction->fileDetails).m_name + 0x1c) = uVar22;
   uVar22 = *(undefined8 *)(pdVar27->m_name + 0x2c);
-  *(undefined8 *)((param_6->fileDetails).m_name + 0x24) = *(undefined8 *)(pdVar27->m_name + 0x24);
-  *(undefined8 *)((param_6->fileDetails).m_name + 0x2c) = uVar22;
+  *(undefined8 *)((outAction->fileDetails).m_name + 0x24) = *(undefined8 *)(pdVar27->m_name + 0x24);
+  *(undefined8 *)((outAction->fileDetails).m_name + 0x2c) = uVar22;
   uVar22 = *(undefined8 *)(pdVar27->m_name + 0x3c);
-  *(undefined8 *)((param_6->fileDetails).m_name + 0x34) = *(undefined8 *)(pdVar27->m_name + 0x34);
-  *(undefined8 *)((param_6->fileDetails).m_name + 0x3c) = uVar22;
+  *(undefined8 *)((outAction->fileDetails).m_name + 0x34) = *(undefined8 *)(pdVar27->m_name + 0x34);
+  *(undefined8 *)((outAction->fileDetails).m_name + 0x3c) = uVar22;
   uVar22 = *(undefined8 *)(pdVar27->m_name + 0x4c);
-  *(undefined8 *)((param_6->fileDetails).m_name + 0x44) = *(undefined8 *)(pdVar27->m_name + 0x44);
-  *(undefined8 *)((param_6->fileDetails).m_name + 0x4c) = uVar22;
+  *(undefined8 *)((outAction->fileDetails).m_name + 0x44) = *(undefined8 *)(pdVar27->m_name + 0x44);
+  *(undefined8 *)((outAction->fileDetails).m_name + 0x4c) = uVar22;
   uVar22 = *(undefined8 *)(pdVar27->m_name + 0x5c);
-  *(undefined8 *)((param_6->fileDetails).m_name + 0x54) = *(undefined8 *)(pdVar27->m_name + 0x54);
-  *(undefined8 *)((param_6->fileDetails).m_name + 0x5c) = uVar22;
+  *(undefined8 *)((outAction->fileDetails).m_name + 0x54) = *(undefined8 *)(pdVar27->m_name + 0x54);
+  *(undefined8 *)((outAction->fileDetails).m_name + 0x5c) = uVar22;
   uVar22 = *(undefined8 *)(pdVar27->m_name + 100);
   uVar6 = *(undefined8 *)(pdVar27->m_name + 0x6c);
   pcVar19 = pdVar27->m_name + 0x74;
 LAB_140e25ec7:
-  *(undefined8 *)((param_6->fileDetails).m_name + 100) = uVar22;
-  *(undefined8 *)((param_6->fileDetails).m_name + 0x6c) = uVar6;
+  *(undefined8 *)((outAction->fileDetails).m_name + 100) = uVar22;
+  *(undefined8 *)((outAction->fileDetails).m_name + 0x6c) = uVar6;
   uVar22 = *(undefined8 *)(pcVar19 + 8);
-  *(undefined8 *)((param_6->fileDetails).m_name + 0x74) = *(undefined8 *)pcVar19;
-  *(undefined8 *)((param_6->fileDetails).m_name + 0x7c) = uVar22;
+  *(undefined8 *)((outAction->fileDetails).m_name + 0x74) = *(undefined8 *)pcVar19;
+  *(undefined8 *)((outAction->fileDetails).m_name + 0x7c) = uVar22;
   uVar22 = *(undefined8 *)(pcVar19 + 0x18);
-  *(undefined8 *)(param_6->fileDetails).m_computedHashValue.hashBytes =
+  *(undefined8 *)(outAction->fileDetails).m_computedHashValue.hashBytes =
        *(undefined8 *)((cccHashValueSHA256_t *)(pcVar19 + 0x10))->hashBytes;
-  *(undefined8 *)((param_6->fileDetails).m_computedHashValue.hashBytes + 8) = uVar22;
+  *(undefined8 *)((outAction->fileDetails).m_computedHashValue.hashBytes + 8) = uVar22;
   uVar22 = *(undefined8 *)(pcVar19 + 0x28);
-  *(undefined8 *)((param_6->fileDetails).m_computedHashValue.hashBytes + 0x10) =
+  *(undefined8 *)((outAction->fileDetails).m_computedHashValue.hashBytes + 0x10) =
        *(undefined8 *)(pcVar19 + 0x20);
-  *(undefined8 *)((param_6->fileDetails).m_computedHashValue.hashBytes + 0x18) = uVar22;
+  *(undefined8 *)((outAction->fileDetails).m_computedHashValue.hashBytes + 0x18) = uVar22;
   uVar22 = *(undefined8 *)(pcVar19 + 0x38);
-  *(undefined8 *)&(param_6->fileDetails).m_size = *(undefined8 *)(pcVar19 + 0x30);
-  *(undefined8 *)&(param_6->fileDetails).m_serverCreateTime = uVar22;
-  *(undefined8 *)&(param_6->fileDetails).m_timestamp = *(undefined8 *)(pcVar19 + 0x40);
+  *(undefined8 *)&(outAction->fileDetails).m_size = *(undefined8 *)(pcVar19 + 0x30);
+  *(undefined8 *)&(outAction->fileDetails).m_serverCreateTime = uVar22;
+  *(undefined8 *)&(outAction->fileDetails).m_timestamp = *(undefined8 *)(pcVar19 + 0x40);
   ntl::internal::list_head_base<ntl::internal::list_node<dcacheFileDetails_t_*>_>::remove
             ((list_head_base<ntl::internal::list_node<dcacheFileDetails_t_*>_> *)
-             &param_4->field_0xc008,plVar25);
-  plVar25->_padding_ = *(longlong *)&param_4->field_0xc000;
-  *(list_node<dcacheFileDetails_t_*> **)&param_4->field_0xc000 = plVar25;
+             &inOutPermDCacheFiles->field_0xc008,plVar25);
+  plVar25->_padding_ = *(longlong *)&inOutPermDCacheFiles->field_0xc000;
+  *(list_node<dcacheFileDetails_t_*> **)&inOutPermDCacheFiles->field_0xc000 = plVar25;
   return false;
   while( true ) {
     if (cVar3 != cVar4) {
@@ -4304,73 +4339,73 @@ LAB_140e25ec7:
     lVar24 = lVar24 + -1;
     if (cVar3 == '\0') break;
 LAB_140e26ba9:
-    cVar3 = pcVar19[(longlong)param_3 - (longlong)local_148];
+    cVar3 = pcVar19[(longlong)inManifestEntry - (longlong)local_148];
     cVar4 = *pcVar19;
     pcVar19 = pcVar19 + 1;
     if (lVar24 == 0) {
 LAB_140e26be9:
-      param_6->action = -(uint)(iVar16 != 0) & PATCH_MAN_ACT_COPY;
+      outAction->action = -(uint)(iVar16 != 0) & PATCH_MAN_ACT_COPY;
       goto LAB_140e267ab;
     }
   }
-  param_6->action = PATCH_MAN_ACT_NONE;
+  outAction->action = PATCH_MAN_ACT_NONE;
 LAB_140e267ab:
   ntl::internal::list_head_base<ntl::internal::list_node<dcacheFileDetails_t_*>_>::remove
             ((list_head_base<ntl::internal::list_node<dcacheFileDetails_t_*>_> *)
-             &param_5->field_0xc008,plVar25);
-  plVar25->_padding_ = *(longlong *)&param_5->field_0xc000;
-  *(list_node<dcacheFileDetails_t_*> **)&param_5->field_0xc000 = plVar25;
+             &inOutTempDcacheFiles->field_0xc008,plVar25);
+  plVar25->_padding_ = *(longlong *)&inOutTempDcacheFiles->field_0xc000;
+  *(list_node<dcacheFileDetails_t_*> **)&inOutTempDcacheFiles->field_0xc000 = plVar25;
   return true;
   while (iVar16 = iVar16 + 1, (0x2000000000U >> ((byte)iVar16 & 0x3f) & 1) == 0) {
 LAB_140e26ae0:
     if (0x40 < iVar16) break;
   }
-  this->m_ccsPatchData[(int)param_1].patchingErrorCode = iVar16;
+  this->m_ccsPatchData[(int)patchType].patchingErrorCode = iVar16;
   return false;
 LAB_140e2624c:
   dVar26 = DCACHE_TYPE_TEMPORARY;
-  if (param_3->packSize == 0) {
-    if (((this->m_currentActions).allActions[(int)param_1] & 0x400) == 0) {
+  if (inManifestEntry->packSize == 0) {
+    if (((this->m_currentActions).allActions[(int)patchType] & 0x400) == 0) {
       pcVar19 = local_148;
       lVar24 = 0x100;
       do {
-        pcVar1 = pcVar19 + ((longlong)param_3 - (longlong)local_148);
+        pcVar1 = pcVar19 + ((longlong)inManifestEntry - (longlong)local_148);
         cVar3 = *pcVar19;
         pcVar19 = pcVar19 + 1;
         if (lVar24 == 0) break;
         if (*pcVar1 != cVar3) goto LAB_140e26c52;
         lVar24 = lVar24 + -1;
       } while (*pcVar1 != '\0');
-      param_6->action = PATCH_MAN_ACT_NONE;
+      outAction->action = PATCH_MAN_ACT_NONE;
     }
     else {
 LAB_140e26c52:
-      param_6->action = PATCH_MAN_ACT_DOWNLOAD;
+      outAction->action = PATCH_MAN_ACT_DOWNLOAD;
     }
   }
   else {
-    param_6->action = PATCH_MAN_ACT_UNPACK;
+    outAction->action = PATCH_MAN_ACT_UNPACK;
   }
-  Core_strcpy((param_6->fileDetails).m_name,0x80,param_3->fileName);
-  (param_6->fileDetails).m_version = param_3->fileVersion;
-  if (param_3->fileSizeEncrypted == 0) {
-    if (param_3->fileSizeCompressed != 0) {
-      (param_6->fileDetails).m_size = param_3->fileSizeCompressed;
-      (param_6->fileDetails).m_location = DCACHE_LOC_PATCH_MAN_CMP;
+  Core_strcpy((outAction->fileDetails).m_name,0x80,inManifestEntry->fileName);
+  (outAction->fileDetails).m_version = inManifestEntry->fileVersion;
+  if (inManifestEntry->fileSizeEncrypted == 0) {
+    if (inManifestEntry->fileSizeCompressed != 0) {
+      (outAction->fileDetails).m_size = inManifestEntry->fileSizeCompressed;
+      (outAction->fileDetails).m_location = DCACHE_LOC_PATCH_MAN_CMP;
       goto LAB_140e26cea;
     }
-    (param_6->fileDetails).m_size = param_3->fileSizeRaw;
-    (param_6->fileDetails).m_location = DCACHE_LOC_PATCH_MAN;
-    uVar17 = param_3->forceRestart;
+    (outAction->fileDetails).m_size = inManifestEntry->fileSizeRaw;
+    (outAction->fileDetails).m_location = DCACHE_LOC_PATCH_MAN;
+    uVar17 = inManifestEntry->forceRestart;
   }
   else {
-    (param_6->fileDetails).m_location = DCACHE_LOC_PATCH_MAN_ENC;
-    (param_6->fileDetails).m_size = param_3->fileSizeEncrypted;
-    uVar17 = memcmp(&local_180,&param_3->encryptionKey,0x30);
+    (outAction->fileDetails).m_location = DCACHE_LOC_PATCH_MAN_ENC;
+    (outAction->fileDetails).m_size = inManifestEntry->fileSizeEncrypted;
+    uVar17 = memcmp(&local_180,&inManifestEntry->encryptionKey,0x30);
   }
   dVar26 = (dcacheType_t)(uVar17 == 0);
 LAB_140e26cea:
-  param_6->dcacheType = dVar26;
+  outAction->dcacheType = dVar26;
   return true;
 }
 
@@ -4383,109 +4418,109 @@ LAB_140e26cea:
 
 void __thiscall
 Online_PatchStreamer::MarkAllForDelete
-          (Online_PatchStreamer *this,CCSPatchType param_1,dcacheType_t param_2,
-          fixed_list<dcacheFileDetails_t_*,2048,0> *param_3)
+          (Online_PatchStreamer *this,CCSPatchType patchType,dcacheType_t cacheType,
+          fixed_list<dcacheFileDetails_t_*,2048,0> *inOutDCacheFiles)
 
 {
   undefined1 *this_00;
-  list_node<dcacheFileDetails_t_*> *plVar1;
-  dcacheFileDetails_t *pdVar2;
-  undefined1 *puVar3;
-  dvar_t *pdVar4;
-  char cVar5;
+  list_node<dcacheFileDetails_t_*> *p_node;
+  dcacheFileDetails_t *pdVar1;
+  undefined1 *puVar2;
+  dvar_t *pdVar3;
+  char cVar4;
   undefined1 auStackY_338 [32];
   psManifestActionInfo_t local_2e8;
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_338;
   psManifestActionInfo_t::psManifestActionInfo_t(&local_2e8);
-  if (param_3 == (fixed_list<dcacheFileDetails_t_*,2048,0> *)0x0) {
+  if (inOutDCacheFiles == (fixed_list<dcacheFileDetails_t_*,2048,0> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_patchsystem.cpp",0x824,
                        ASSERT_TYPE_ASSERT,"(inOutDCacheFiles)","%s");
   }
   memset(&local_2e8,0,200);
   memset(&local_2e8.manifestEntry,0,0x1bc);
-  this_00 = &param_3->field_0xc008;
-  plVar1 = *(list_node<dcacheFileDetails_t_*> **)&param_3->field_0xc010;
+  this_00 = &inOutDCacheFiles->field_0xc008;
+  p_node = *(list_node<dcacheFileDetails_t_*> **)&inOutDCacheFiles->field_0xc010;
   local_2e8.action = PATCH_MAN_ACT_DELETE;
   local_2e8.context = PATCH_MAN_ACT_CONTEXT_SHARED;
-  local_2e8.dcacheType = param_2;
+  local_2e8.dcacheType = cacheType;
   while( true ) {
-    if (plVar1 == (list_node<dcacheFileDetails_t_*> *)this_00) {
+    if (p_node == (list_node<dcacheFileDetails_t_*> *)this_00) {
       return;
     }
-    if (plVar1 == (list_node<dcacheFileDetails_t_*> *)0x0) break;
-    pdVar2 = plVar1->m_data;
-    if (pdVar2->m_originID == (short)param_1) {
-      local_2e8.fileDetails.m_fileID = pdVar2->m_fileID;
-      local_2e8.fileDetails.m_location = pdVar2->m_location;
-      local_2e8.fileDetails.m_name[0] = pdVar2->m_name[0];
-      local_2e8.fileDetails.m_name[1] = pdVar2->m_name[1];
-      local_2e8.fileDetails.m_name[2] = pdVar2->m_name[2];
-      local_2e8.fileDetails.m_name[3] = pdVar2->m_name[3];
-      local_2e8.fileDetails.m_name._4_8_ = *(undefined8 *)(pdVar2->m_name + 4);
-      local_2e8.fileDetails.m_name._12_8_ = *(undefined8 *)(pdVar2->m_name + 0xc);
-      local_2e8.fileDetails.m_name._20_8_ = *(undefined8 *)(pdVar2->m_name + 0x14);
-      local_2e8.fileDetails.m_name._28_8_ = *(undefined8 *)(pdVar2->m_name + 0x1c);
-      local_2e8.fileDetails.m_name._36_8_ = *(undefined8 *)(pdVar2->m_name + 0x24);
-      local_2e8.fileDetails.m_name._44_8_ = *(undefined8 *)(pdVar2->m_name + 0x2c);
-      local_2e8.fileDetails.m_name._52_8_ = *(undefined8 *)(pdVar2->m_name + 0x34);
-      local_2e8.fileDetails.m_name._60_8_ = *(undefined8 *)(pdVar2->m_name + 0x3c);
-      local_2e8.fileDetails.m_name._68_8_ = *(undefined8 *)(pdVar2->m_name + 0x44);
-      local_2e8.fileDetails.m_name._76_8_ = *(undefined8 *)(pdVar2->m_name + 0x4c);
-      local_2e8.fileDetails.m_name._84_8_ = *(undefined8 *)(pdVar2->m_name + 0x54);
-      local_2e8.fileDetails.m_name._92_8_ = *(undefined8 *)(pdVar2->m_name + 0x5c);
-      local_2e8.fileDetails.m_name._100_8_ = *(undefined8 *)(pdVar2->m_name + 100);
-      local_2e8.fileDetails.m_name._108_8_ = *(undefined8 *)(pdVar2->m_name + 0x6c);
-      local_2e8.fileDetails.m_name._116_8_ = *(undefined8 *)(pdVar2->m_name + 0x74);
-      local_2e8.fileDetails._136_8_ = *(undefined8 *)(pdVar2->m_name + 0x7c);
+    if (p_node == (list_node<dcacheFileDetails_t_*> *)0x0) break;
+    pdVar1 = p_node->m_data;
+    if (pdVar1->m_originID == (short)patchType) {
+      local_2e8.fileDetails.m_fileID = pdVar1->m_fileID;
+      local_2e8.fileDetails.m_location = pdVar1->m_location;
+      local_2e8.fileDetails.m_name[0] = pdVar1->m_name[0];
+      local_2e8.fileDetails.m_name[1] = pdVar1->m_name[1];
+      local_2e8.fileDetails.m_name[2] = pdVar1->m_name[2];
+      local_2e8.fileDetails.m_name[3] = pdVar1->m_name[3];
+      local_2e8.fileDetails.m_name._4_8_ = *(undefined8 *)(pdVar1->m_name + 4);
+      local_2e8.fileDetails.m_name._12_8_ = *(undefined8 *)(pdVar1->m_name + 0xc);
+      local_2e8.fileDetails.m_name._20_8_ = *(undefined8 *)(pdVar1->m_name + 0x14);
+      local_2e8.fileDetails.m_name._28_8_ = *(undefined8 *)(pdVar1->m_name + 0x1c);
+      local_2e8.fileDetails.m_name._36_8_ = *(undefined8 *)(pdVar1->m_name + 0x24);
+      local_2e8.fileDetails.m_name._44_8_ = *(undefined8 *)(pdVar1->m_name + 0x2c);
+      local_2e8.fileDetails.m_name._52_8_ = *(undefined8 *)(pdVar1->m_name + 0x34);
+      local_2e8.fileDetails.m_name._60_8_ = *(undefined8 *)(pdVar1->m_name + 0x3c);
+      local_2e8.fileDetails.m_name._68_8_ = *(undefined8 *)(pdVar1->m_name + 0x44);
+      local_2e8.fileDetails.m_name._76_8_ = *(undefined8 *)(pdVar1->m_name + 0x4c);
+      local_2e8.fileDetails.m_name._84_8_ = *(undefined8 *)(pdVar1->m_name + 0x54);
+      local_2e8.fileDetails.m_name._92_8_ = *(undefined8 *)(pdVar1->m_name + 0x5c);
+      local_2e8.fileDetails.m_name._100_8_ = *(undefined8 *)(pdVar1->m_name + 100);
+      local_2e8.fileDetails.m_name._108_8_ = *(undefined8 *)(pdVar1->m_name + 0x6c);
+      local_2e8.fileDetails.m_name._116_8_ = *(undefined8 *)(pdVar1->m_name + 0x74);
+      local_2e8.fileDetails._136_8_ = *(undefined8 *)(pdVar1->m_name + 0x7c);
       local_2e8.fileDetails.m_computedHashValue.hashBytes._0_8_ =
-           *(undefined8 *)(pdVar2->m_computedHashValue).hashBytes;
+           *(undefined8 *)(pdVar1->m_computedHashValue).hashBytes;
       local_2e8.fileDetails.m_computedHashValue.hashBytes._8_8_ =
-           *(undefined8 *)((pdVar2->m_computedHashValue).hashBytes + 8);
+           *(undefined8 *)((pdVar1->m_computedHashValue).hashBytes + 8);
       local_2e8.fileDetails.m_computedHashValue.hashBytes._16_8_ =
-           *(undefined8 *)((pdVar2->m_computedHashValue).hashBytes + 0x10);
+           *(undefined8 *)((pdVar1->m_computedHashValue).hashBytes + 0x10);
       local_2e8.fileDetails.m_computedHashValue.hashBytes._24_8_ =
-           *(undefined8 *)((pdVar2->m_computedHashValue).hashBytes + 0x18);
-      local_2e8.fileDetails.m_size = pdVar2->m_size;
-      local_2e8.fileDetails.m_originID = pdVar2->m_originID;
-      local_2e8.fileDetails._182_2_ = *(undefined2 *)&pdVar2->field_0xb6;
-      local_2e8.fileDetails.m_serverCreateTime = pdVar2->m_serverCreateTime;
-      local_2e8.fileDetails.m_serverModifiedTime = pdVar2->m_serverModifiedTime;
-      local_2e8.fileDetails.m_timestamp = pdVar2->m_timestamp;
-      local_2e8.fileDetails.m_streamingInProgress = pdVar2->m_streamingInProgress;
-      local_2e8.fileDetails._197_3_ = *(undefined3 *)&pdVar2->field_0xc5;
+           *(undefined8 *)((pdVar1->m_computedHashValue).hashBytes + 0x18);
+      local_2e8.fileDetails.m_size = pdVar1->m_size;
+      local_2e8.fileDetails.m_originID = pdVar1->m_originID;
+      local_2e8.fileDetails._182_2_ = *(undefined2 *)&pdVar1->field_0xb6;
+      local_2e8.fileDetails.m_serverCreateTime = pdVar1->m_serverCreateTime;
+      local_2e8.fileDetails.m_serverModifiedTime = pdVar1->m_serverModifiedTime;
+      local_2e8.fileDetails.m_timestamp = pdVar1->m_timestamp;
+      local_2e8.fileDetails.m_streamingInProgress = pdVar1->m_streamingInProgress;
+      local_2e8.fileDetails._197_3_ = *(undefined3 *)&pdVar1->field_0xc5;
       ntl::internal::list_head_base<ntl::internal::list_node<dcacheFileDetails_t_*>_>::remove
-                ((list_head_base<ntl::internal::list_node<dcacheFileDetails_t_*>_> *)this_00,plVar1)
+                ((list_head_base<ntl::internal::list_node<dcacheFileDetails_t_*>_> *)this_00,p_node)
       ;
-      plVar1->_padding_ = *(longlong *)&param_3->field_0xc000;
-      *(list_node<dcacheFileDetails_t_*> **)&param_3->field_0xc000 = plVar1;
-      AddAction(this,param_1,&local_2e8);
-      for (puVar3 = *(undefined1 **)&param_3->field_0xc010; puVar3 != this_00;
-          puVar3 = *(undefined1 **)(puVar3 + 8)) {
+      p_node->_padding_ = *(longlong *)&inOutDCacheFiles->field_0xc000;
+      *(list_node<dcacheFileDetails_t_*> **)&inOutDCacheFiles->field_0xc000 = p_node;
+      AddAction(this,patchType,&local_2e8);
+      for (puVar2 = *(undefined1 **)&inOutDCacheFiles->field_0xc010; puVar2 != this_00;
+          puVar2 = *(undefined1 **)(puVar2 + 8)) {
       }
-      va(
-        "\t Adding Action: action:%10d, cacheType:%10d, location:%10d, cacheFiles:%31zu, name:%40s \n"
-        );
+      ::va(
+          "\t Adding Action: action:%10d, cacheType:%10d, location:%10d, cacheFiles:%31zu, name:%40s \n"
+          );
     }
     else {
-      va(
-        "\t MarkAllForDelete: skipping file %s due to origin ID mismatch. PatchType: %d, File Origin ID: %d \n"
-        );
+      ::va(
+          "\t MarkAllForDelete: skipping file %s due to origin ID mismatch. PatchType: %d, File Origin ID: %d \n"
+          );
     }
-    pdVar4 = DVARINT_onlineSystemDebugAll;
+    pdVar3 = DVARINT_onlineSystemDebugAll;
     if (DVARINT_onlineSystemDebugAll == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARINT_onlineSystemDebugAll);
-    if (((pdVar4->current).integer != 0) ||
-       (cVar5 = (**(code **)(this->_padding_ + 0x80))(this), cVar5 != '\0')) {
+    if (((pdVar3->current).integer != 0) ||
+       (cVar4 = (**(code **)(this->_padding_ + 0x80))(this), cVar4 != '\0')) {
       Com_Printf(0x19,"%s: %s");
     }
-    plVar1 = (list_node<dcacheFileDetails_t_*> *)plVar1->_padding_;
+    p_node = (list_node<dcacheFileDetails_t_*> *)p_node->_padding_;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x61,
@@ -4500,7 +4535,7 @@ Online_PatchStreamer::MarkAllForDelete
 
 bool __thiscall
 Online_PatchStreamer::GetPatchPackFileDetails
-          (Online_PatchStreamer *this,CCSPatchType param_1,dcacheFileDetails_t *param_2)
+          (Online_PatchStreamer *this,CCSPatchType patchType,dcacheFileDetails_t *outFileDetails)
 
 {
   bool bVar1;
@@ -4514,7 +4549,7 @@ Online_PatchStreamer::GetPatchPackFileDetails
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_168;
-  if ((param_1 == CCS_PATCH) || (local_148 = "comms", param_1 != CCS_COMMS)) {
+  if ((patchType == CCS_PATCH) || (local_148 = "comms", patchType != CCS_COMMS)) {
     local_148 = "patch";
   }
   local_130 = "bin";
@@ -4525,7 +4560,8 @@ Online_PatchStreamer::GetPatchPackFileDetails
                     (local_118,DCACHE_TYPE_TEMPORARY,DCACHE_LOC_PATCH_MAN,local_128);
   if ((bVar1) &&
      (bVar1 = DCache_TOC_GetFileDetails
-                        (DCACHE_TYPE_TEMPORARY,local_128[0],DCACHE_LOC_PATCH_MAN,param_2), bVar1)) {
+                        (DCACHE_TYPE_TEMPORARY,local_128[0],DCACHE_LOC_PATCH_MAN,outFileDetails),
+     bVar1)) {
     return true;
   }
   return false;
@@ -4540,7 +4576,7 @@ Online_PatchStreamer::GetPatchPackFileDetails
 
 bool __thiscall
 Online_PatchStreamer::StartupProcessingHandleUnpack
-          (Online_PatchStreamer *this,CCSPatchType param_1,psManifestActionInfo_t *param_2)
+          (Online_PatchStreamer *this,CCSPatchType patchType,psManifestActionInfo_t *action)
 
 {
   bool bVar1;
@@ -4559,7 +4595,7 @@ Online_PatchStreamer::StartupProcessingHandleUnpack
   
   local_4c8[1] = 0xfffffffffffffffe;
   local_38 = __security_cookie ^ (ulonglong)auStackY_508;
-  if (param_2->action != PATCH_MAN_ACT_UNPACK) {
+  if (action->action != PATCH_MAN_ACT_UNPACK) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_patchsystem.cpp",0x858,
                        ASSERT_TYPE_ASSERT,"(action.action == PATCH_MAN_ACT_UNPACK)","%s");
@@ -4606,62 +4642,62 @@ Online_PatchStreamer::StartupProcessingHandleUnpack
                         (DCACHE_TYPE_TEMPORARY,local_4c8[0],DCACHE_LOC_PATCH_MAN,
                          &local_3e8.fileDetails), bVar1)) {
     CachedContentIOStreamDCache::CachedContentIOStreamDCache(&local_228,&local_3e8,CCIOSModeRead);
-    local_4b8.cacheType = param_2->dcacheType;
-    local_4b8.fileDetails.m_fileID = (param_2->fileDetails).m_fileID;
-    local_4b8.fileDetails.m_location = (param_2->fileDetails).m_location;
-    local_4b8.fileDetails.m_name[0] = (param_2->fileDetails).m_name[0];
-    local_4b8.fileDetails.m_name[1] = (param_2->fileDetails).m_name[1];
-    local_4b8.fileDetails.m_name[2] = (param_2->fileDetails).m_name[2];
-    local_4b8.fileDetails.m_name[3] = (param_2->fileDetails).m_name[3];
-    local_4b8.fileDetails.m_name._4_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 4);
-    local_4b8.fileDetails.m_name._12_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0xc);
-    local_4b8.fileDetails.m_name._20_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x14);
-    local_4b8.fileDetails.m_name._28_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x1c);
-    local_4b8.fileDetails.m_name._36_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x24);
-    local_4b8.fileDetails.m_name._44_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x2c);
-    local_4b8.fileDetails.m_name._52_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x34);
-    local_4b8.fileDetails.m_name._60_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x3c);
-    local_4b8.fileDetails.m_name._68_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x44);
-    local_4b8.fileDetails.m_name._76_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x4c);
-    local_4b8.fileDetails.m_name._84_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x54);
-    local_4b8.fileDetails.m_name._92_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x5c);
-    local_4b8.fileDetails.m_name._100_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 100);
-    local_4b8.fileDetails.m_name._108_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x6c);
-    local_4b8.fileDetails.m_name._116_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x74);
-    local_4b8.fileDetails._136_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x7c);
+    local_4b8.cacheType = action->dcacheType;
+    local_4b8.fileDetails.m_fileID = (action->fileDetails).m_fileID;
+    local_4b8.fileDetails.m_location = (action->fileDetails).m_location;
+    local_4b8.fileDetails.m_name[0] = (action->fileDetails).m_name[0];
+    local_4b8.fileDetails.m_name[1] = (action->fileDetails).m_name[1];
+    local_4b8.fileDetails.m_name[2] = (action->fileDetails).m_name[2];
+    local_4b8.fileDetails.m_name[3] = (action->fileDetails).m_name[3];
+    local_4b8.fileDetails.m_name._4_8_ = *(undefined8 *)((action->fileDetails).m_name + 4);
+    local_4b8.fileDetails.m_name._12_8_ = *(undefined8 *)((action->fileDetails).m_name + 0xc);
+    local_4b8.fileDetails.m_name._20_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x14);
+    local_4b8.fileDetails.m_name._28_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x1c);
+    local_4b8.fileDetails.m_name._36_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x24);
+    local_4b8.fileDetails.m_name._44_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x2c);
+    local_4b8.fileDetails.m_name._52_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x34);
+    local_4b8.fileDetails.m_name._60_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x3c);
+    local_4b8.fileDetails.m_name._68_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x44);
+    local_4b8.fileDetails.m_name._76_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x4c);
+    local_4b8.fileDetails.m_name._84_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x54);
+    local_4b8.fileDetails.m_name._92_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x5c);
+    local_4b8.fileDetails.m_name._100_8_ = *(undefined8 *)((action->fileDetails).m_name + 100);
+    local_4b8.fileDetails.m_name._108_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x6c);
+    local_4b8.fileDetails.m_name._116_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x74);
+    local_4b8.fileDetails._136_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x7c);
     local_4b8.fileDetails.m_computedHashValue.hashBytes._0_8_ =
-         *(undefined8 *)(param_2->fileDetails).m_computedHashValue.hashBytes;
+         *(undefined8 *)(action->fileDetails).m_computedHashValue.hashBytes;
     local_4b8.fileDetails.m_computedHashValue.hashBytes._8_8_ =
-         *(undefined8 *)((param_2->fileDetails).m_computedHashValue.hashBytes + 8);
+         *(undefined8 *)((action->fileDetails).m_computedHashValue.hashBytes + 8);
     local_4b8.fileDetails.m_computedHashValue.hashBytes._16_8_ =
-         *(undefined8 *)((param_2->fileDetails).m_computedHashValue.hashBytes + 0x10);
+         *(undefined8 *)((action->fileDetails).m_computedHashValue.hashBytes + 0x10);
     local_4b8.fileDetails.m_computedHashValue.hashBytes._24_8_ =
-         *(undefined8 *)((param_2->fileDetails).m_computedHashValue.hashBytes + 0x18);
-    local_4b8.fileDetails.m_size = (param_2->fileDetails).m_size;
-    local_4b8.fileDetails.m_originID = (param_2->fileDetails).m_originID;
-    local_4b8.fileDetails._182_2_ = *(undefined2 *)&(param_2->fileDetails).field_0xb6;
-    local_4b8.fileDetails.m_serverCreateTime = (param_2->fileDetails).m_serverCreateTime;
-    local_4b8.fileDetails.m_serverModifiedTime = (param_2->fileDetails).m_serverModifiedTime;
-    local_4b8.fileDetails.m_timestamp = (param_2->fileDetails).m_timestamp;
-    local_4b8.fileDetails.m_streamingInProgress = (param_2->fileDetails).m_streamingInProgress;
-    local_4b8.fileDetails._197_3_ = *(undefined3 *)&(param_2->fileDetails).field_0xc5;
+         *(undefined8 *)((action->fileDetails).m_computedHashValue.hashBytes + 0x18);
+    local_4b8.fileDetails.m_size = (action->fileDetails).m_size;
+    local_4b8.fileDetails.m_originID = (action->fileDetails).m_originID;
+    local_4b8.fileDetails._182_2_ = *(undefined2 *)&(action->fileDetails).field_0xb6;
+    local_4b8.fileDetails.m_serverCreateTime = (action->fileDetails).m_serverCreateTime;
+    local_4b8.fileDetails.m_serverModifiedTime = (action->fileDetails).m_serverModifiedTime;
+    local_4b8.fileDetails.m_timestamp = (action->fileDetails).m_timestamp;
+    local_4b8.fileDetails.m_streamingInProgress = (action->fileDetails).m_streamingInProgress;
+    local_4b8.fileDetails._197_3_ = *(undefined3 *)&(action->fileDetails).field_0xc5;
     local_4b8.fileDetails.m_fileID = DCache_GetNextLocalFileID();
     CachedContentIOStreamDCache::CachedContentIOStreamDCache(&local_318,&local_4b8,CCIOSModeWrite);
     bVar1 = CachedContentIOStreamCopy::PerformCopyOffsetSize
-                      ((CachedContentIOStreamBase *)&local_228,(param_2->manifestEntry).packOffset,
-                       (param_2->manifestEntry).packSize,(CachedContentIOStreamBase *)&local_318);
+                      ((CachedContentIOStreamBase *)&local_228,(action->manifestEntry).packOffset,
+                       (action->manifestEntry).packSize,(CachedContentIOStreamBase *)&local_318);
     if (bVar1) {
       CachedContentIOStreamDCache::Close(&local_228);
       CachedContentIOStreamDCache::Close(&local_318);
       bVar1 = true;
     }
     else {
-      pcVar2 = va("StartupProcessingHandleUnpack: failed to copy %s \n");
+      pcVar2 = ::va("StartupProcessingHandleUnpack: failed to copy %s \n");
       OnlineSystem::DebugLog((OnlineSystem *)this,pcVar2);
-      pcVar2 = va("%d,%zu,%d,%u,%u");
+      pcVar2 = ::va("%d,%zu,%d,%u,%u");
       pOVar3 = Online_ErrorReporting::GetInstancePtr();
       Online_ErrorReporting::ReportError(pOVar3,MANIFEST_STARTUP_UNPACK,pcVar2);
-      pCVar4 = GetCCSPatchData(this,param_1);
+      pCVar4 = GetCCSPatchData(this,patchType);
       pCVar4->patchingStatus = PS_PATCHING_FAILED;
       OnlineErrorManager::SetLastRecordedErrorCode
                 (&g_onlineMgr.m_errorManager,MANIFEST_STARTUP_UNPACK,pcVar2);
@@ -4676,11 +4712,11 @@ Online_PatchStreamer::StartupProcessingHandleUnpack
     CachedContentIOStreamDCache::~CachedContentIOStreamDCache(&local_228);
   }
   else {
-    pcVar2 = va("StartupProcessingHandleUnpack: failed to unpack due to missing pack file. \n");
+    pcVar2 = ::va("StartupProcessingHandleUnpack: failed to unpack due to missing pack file. \n");
     OnlineSystem::DebugLog((OnlineSystem *)this,pcVar2);
     pOVar3 = Online_ErrorReporting::GetInstancePtr();
     Online_ErrorReporting::ReportError(pOVar3,MANIFEST_STARTUP_UNPACK_PACK_FILE,(char *)0x0);
-    pCVar4 = GetCCSPatchData(this,param_1);
+    pCVar4 = GetCCSPatchData(this,patchType);
     pCVar4->patchingStatus = PS_PATCHING_FAILED;
     OnlineErrorManager::SetLastRecordedErrorCode
               (&g_onlineMgr.m_errorManager,MANIFEST_STARTUP_UNPACK_PACK_FILE,(char *)0x0);
@@ -4703,7 +4739,7 @@ Online_PatchStreamer::StartupProcessingHandleUnpack
 
 bool __thiscall
 Online_PatchStreamer::StartupProcessingHandleCopy
-          (Online_PatchStreamer *this,CCSPatchType param_1,psManifestActionInfo_t *param_2)
+          (Online_PatchStreamer *this,CCSPatchType patchType,psManifestActionInfo_t *action)
 
 {
   bool bVar1;
@@ -4722,85 +4758,85 @@ Online_PatchStreamer::StartupProcessingHandleCopy
   
   local_3b8 = 0xfffffffffffffffe;
   local_28 = __security_cookie ^ (ulonglong)auStack_3e8;
-  local_3a8.cacheType = param_2->dcacheType;
-  local_3a8.fileDetails.m_fileID = (param_2->fileDetails).m_fileID;
-  local_3a8.fileDetails.m_location = (param_2->fileDetails).m_location;
-  local_3a8.fileDetails.m_name[0] = (param_2->fileDetails).m_name[0];
-  local_3a8.fileDetails.m_name[1] = (param_2->fileDetails).m_name[1];
-  local_3a8.fileDetails.m_name[2] = (param_2->fileDetails).m_name[2];
-  local_3a8.fileDetails.m_name[3] = (param_2->fileDetails).m_name[3];
-  local_3a8.fileDetails.m_name._4_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 4);
-  local_3a8.fileDetails.m_name._12_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0xc);
-  local_3a8.fileDetails.m_name._20_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x14);
-  local_3a8.fileDetails.m_name._28_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x1c);
-  local_3a8.fileDetails.m_name._36_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x24);
-  local_3a8.fileDetails.m_name._44_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x2c);
-  local_3a8.fileDetails.m_name._52_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x34);
-  local_3a8.fileDetails.m_name._60_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x3c);
-  local_3a8.fileDetails.m_name._68_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x44);
-  local_3a8.fileDetails.m_name._76_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x4c);
-  local_3a8.fileDetails.m_name._84_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x54);
-  local_3a8.fileDetails.m_name._92_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x5c);
-  local_3a8.fileDetails.m_name._100_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 100);
-  local_3a8.fileDetails.m_name._108_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x6c);
-  local_3a8.fileDetails.m_name._116_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x74);
-  local_3a8.fileDetails._136_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x7c);
+  local_3a8.cacheType = action->dcacheType;
+  local_3a8.fileDetails.m_fileID = (action->fileDetails).m_fileID;
+  local_3a8.fileDetails.m_location = (action->fileDetails).m_location;
+  local_3a8.fileDetails.m_name[0] = (action->fileDetails).m_name[0];
+  local_3a8.fileDetails.m_name[1] = (action->fileDetails).m_name[1];
+  local_3a8.fileDetails.m_name[2] = (action->fileDetails).m_name[2];
+  local_3a8.fileDetails.m_name[3] = (action->fileDetails).m_name[3];
+  local_3a8.fileDetails.m_name._4_8_ = *(undefined8 *)((action->fileDetails).m_name + 4);
+  local_3a8.fileDetails.m_name._12_8_ = *(undefined8 *)((action->fileDetails).m_name + 0xc);
+  local_3a8.fileDetails.m_name._20_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x14);
+  local_3a8.fileDetails.m_name._28_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x1c);
+  local_3a8.fileDetails.m_name._36_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x24);
+  local_3a8.fileDetails.m_name._44_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x2c);
+  local_3a8.fileDetails.m_name._52_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x34);
+  local_3a8.fileDetails.m_name._60_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x3c);
+  local_3a8.fileDetails.m_name._68_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x44);
+  local_3a8.fileDetails.m_name._76_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x4c);
+  local_3a8.fileDetails.m_name._84_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x54);
+  local_3a8.fileDetails.m_name._92_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x5c);
+  local_3a8.fileDetails.m_name._100_8_ = *(undefined8 *)((action->fileDetails).m_name + 100);
+  local_3a8.fileDetails.m_name._108_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x6c);
+  local_3a8.fileDetails.m_name._116_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x74);
+  local_3a8.fileDetails._136_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x7c);
   local_3a8.fileDetails.m_computedHashValue.hashBytes._0_8_ =
-       *(undefined8 *)(param_2->fileDetails).m_computedHashValue.hashBytes;
+       *(undefined8 *)(action->fileDetails).m_computedHashValue.hashBytes;
   local_3a8.fileDetails.m_computedHashValue.hashBytes._8_8_ =
-       *(undefined8 *)((param_2->fileDetails).m_computedHashValue.hashBytes + 8);
+       *(undefined8 *)((action->fileDetails).m_computedHashValue.hashBytes + 8);
   local_3a8.fileDetails.m_computedHashValue.hashBytes._16_8_ =
-       *(undefined8 *)((param_2->fileDetails).m_computedHashValue.hashBytes + 0x10);
+       *(undefined8 *)((action->fileDetails).m_computedHashValue.hashBytes + 0x10);
   local_3a8.fileDetails.m_computedHashValue.hashBytes._24_8_ =
-       *(undefined8 *)((param_2->fileDetails).m_computedHashValue.hashBytes + 0x18);
-  local_3a8.fileDetails.m_size = (param_2->fileDetails).m_size;
-  local_3a8.fileDetails.m_originID = (param_2->fileDetails).m_originID;
-  local_3a8.fileDetails._182_2_ = *(undefined2 *)&(param_2->fileDetails).field_0xb6;
-  local_3a8.fileDetails.m_serverCreateTime = (param_2->fileDetails).m_serverCreateTime;
-  local_3a8.fileDetails.m_serverModifiedTime = (param_2->fileDetails).m_serverModifiedTime;
-  local_3a8.fileDetails.m_timestamp = (param_2->fileDetails).m_timestamp;
-  local_3a8.fileDetails.m_streamingInProgress = (param_2->fileDetails).m_streamingInProgress;
-  local_3a8.fileDetails._197_3_ = *(undefined3 *)&(param_2->fileDetails).field_0xc5;
+       *(undefined8 *)((action->fileDetails).m_computedHashValue.hashBytes + 0x18);
+  local_3a8.fileDetails.m_size = (action->fileDetails).m_size;
+  local_3a8.fileDetails.m_originID = (action->fileDetails).m_originID;
+  local_3a8.fileDetails._182_2_ = *(undefined2 *)&(action->fileDetails).field_0xb6;
+  local_3a8.fileDetails.m_serverCreateTime = (action->fileDetails).m_serverCreateTime;
+  local_3a8.fileDetails.m_serverModifiedTime = (action->fileDetails).m_serverModifiedTime;
+  local_3a8.fileDetails.m_timestamp = (action->fileDetails).m_timestamp;
+  local_3a8.fileDetails.m_streamingInProgress = (action->fileDetails).m_streamingInProgress;
+  local_3a8.fileDetails._197_3_ = *(undefined3 *)&(action->fileDetails).field_0xc5;
   CachedContentIOStreamDCache::CachedContentIOStreamDCache(&local_118,&local_3a8,CCIOSModeRead);
   local_2d8.cacheType = DCACHE_TYPE_PERSISTENT;
-  local_2d8.fileDetails.m_fileID = (param_2->fileDetails).m_fileID;
-  local_2d8.fileDetails.m_location = (param_2->fileDetails).m_location;
-  local_2d8.fileDetails.m_name[0] = (param_2->fileDetails).m_name[0];
-  local_2d8.fileDetails.m_name[1] = (param_2->fileDetails).m_name[1];
-  local_2d8.fileDetails.m_name[2] = (param_2->fileDetails).m_name[2];
-  local_2d8.fileDetails.m_name[3] = (param_2->fileDetails).m_name[3];
-  local_2d8.fileDetails.m_name._4_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 4);
-  local_2d8.fileDetails.m_name._12_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0xc);
-  local_2d8.fileDetails.m_name._20_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x14);
-  local_2d8.fileDetails.m_name._28_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x1c);
-  local_2d8.fileDetails.m_name._36_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x24);
-  local_2d8.fileDetails.m_name._44_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x2c);
-  local_2d8.fileDetails.m_name._52_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x34);
-  local_2d8.fileDetails.m_name._60_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x3c);
-  local_2d8.fileDetails.m_name._68_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x44);
-  local_2d8.fileDetails.m_name._76_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x4c);
-  local_2d8.fileDetails.m_name._84_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x54);
-  local_2d8.fileDetails.m_name._92_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x5c);
-  local_2d8.fileDetails.m_name._100_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 100);
-  local_2d8.fileDetails.m_name._108_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x6c);
-  local_2d8.fileDetails.m_name._116_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x74);
-  local_2d8.fileDetails._136_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x7c);
+  local_2d8.fileDetails.m_fileID = (action->fileDetails).m_fileID;
+  local_2d8.fileDetails.m_location = (action->fileDetails).m_location;
+  local_2d8.fileDetails.m_name[0] = (action->fileDetails).m_name[0];
+  local_2d8.fileDetails.m_name[1] = (action->fileDetails).m_name[1];
+  local_2d8.fileDetails.m_name[2] = (action->fileDetails).m_name[2];
+  local_2d8.fileDetails.m_name[3] = (action->fileDetails).m_name[3];
+  local_2d8.fileDetails.m_name._4_8_ = *(undefined8 *)((action->fileDetails).m_name + 4);
+  local_2d8.fileDetails.m_name._12_8_ = *(undefined8 *)((action->fileDetails).m_name + 0xc);
+  local_2d8.fileDetails.m_name._20_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x14);
+  local_2d8.fileDetails.m_name._28_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x1c);
+  local_2d8.fileDetails.m_name._36_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x24);
+  local_2d8.fileDetails.m_name._44_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x2c);
+  local_2d8.fileDetails.m_name._52_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x34);
+  local_2d8.fileDetails.m_name._60_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x3c);
+  local_2d8.fileDetails.m_name._68_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x44);
+  local_2d8.fileDetails.m_name._76_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x4c);
+  local_2d8.fileDetails.m_name._84_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x54);
+  local_2d8.fileDetails.m_name._92_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x5c);
+  local_2d8.fileDetails.m_name._100_8_ = *(undefined8 *)((action->fileDetails).m_name + 100);
+  local_2d8.fileDetails.m_name._108_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x6c);
+  local_2d8.fileDetails.m_name._116_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x74);
+  local_2d8.fileDetails._136_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x7c);
   local_2d8.fileDetails.m_computedHashValue.hashBytes._0_8_ =
-       *(undefined8 *)(param_2->fileDetails).m_computedHashValue.hashBytes;
+       *(undefined8 *)(action->fileDetails).m_computedHashValue.hashBytes;
   local_2d8.fileDetails.m_computedHashValue.hashBytes._8_8_ =
-       *(undefined8 *)((param_2->fileDetails).m_computedHashValue.hashBytes + 8);
+       *(undefined8 *)((action->fileDetails).m_computedHashValue.hashBytes + 8);
   local_2d8.fileDetails.m_computedHashValue.hashBytes._16_8_ =
-       *(undefined8 *)((param_2->fileDetails).m_computedHashValue.hashBytes + 0x10);
+       *(undefined8 *)((action->fileDetails).m_computedHashValue.hashBytes + 0x10);
   local_2d8.fileDetails.m_computedHashValue.hashBytes._24_8_ =
-       *(undefined8 *)((param_2->fileDetails).m_computedHashValue.hashBytes + 0x18);
-  local_2d8.fileDetails.m_size = (param_2->fileDetails).m_size;
-  local_2d8.fileDetails.m_originID = (param_2->fileDetails).m_originID;
-  local_2d8.fileDetails._182_2_ = *(undefined2 *)&(param_2->fileDetails).field_0xb6;
-  local_2d8.fileDetails.m_serverCreateTime = (param_2->fileDetails).m_serverCreateTime;
-  local_2d8.fileDetails.m_serverModifiedTime = (param_2->fileDetails).m_serverModifiedTime;
-  local_2d8.fileDetails.m_timestamp = (param_2->fileDetails).m_timestamp;
-  local_2d8.fileDetails.m_streamingInProgress = (param_2->fileDetails).m_streamingInProgress;
-  local_2d8.fileDetails._197_3_ = *(undefined3 *)&(param_2->fileDetails).field_0xc5;
+       *(undefined8 *)((action->fileDetails).m_computedHashValue.hashBytes + 0x18);
+  local_2d8.fileDetails.m_size = (action->fileDetails).m_size;
+  local_2d8.fileDetails.m_originID = (action->fileDetails).m_originID;
+  local_2d8.fileDetails._182_2_ = *(undefined2 *)&(action->fileDetails).field_0xb6;
+  local_2d8.fileDetails.m_serverCreateTime = (action->fileDetails).m_serverCreateTime;
+  local_2d8.fileDetails.m_serverModifiedTime = (action->fileDetails).m_serverModifiedTime;
+  local_2d8.fileDetails.m_timestamp = (action->fileDetails).m_timestamp;
+  local_2d8.fileDetails.m_streamingInProgress = (action->fileDetails).m_streamingInProgress;
+  local_2d8.fileDetails._197_3_ = *(undefined3 *)&(action->fileDetails).field_0xc5;
   CachedContentIOStreamDCache::CachedContentIOStreamDCache(&local_208,&local_2d8,CCIOSModeWrite);
   bVar1 = CachedContentIOStreamCopy::PerformCopy
                     ((CachedContentIOStreamBase *)&local_118,(CachedContentIOStreamBase *)&local_208
@@ -4809,23 +4845,22 @@ Online_PatchStreamer::StartupProcessingHandleCopy
     CachedContentIOStreamDCache::Close(&local_118);
     CachedContentIOStreamDCache::Close(&local_208);
     bVar1 = DCache_TOC_VerifyHash
-                      (DCACHE_TYPE_PERSISTENT,(param_2->fileDetails).m_fileID,
-                       (param_2->fileDetails).m_location,&(param_2->fileDetails).m_computedHashValue
-                      );
+                      (DCACHE_TYPE_PERSISTENT,(action->fileDetails).m_fileID,
+                       (action->fileDetails).m_location,&(action->fileDetails).m_computedHashValue);
     if (bVar1) {
       bVar1 = DCache_DeleteFromCacheInMemory
-                        (param_2->dcacheType,(param_2->fileDetails).m_fileID,
-                         (param_2->fileDetails).m_location);
+                        (action->dcacheType,(action->fileDetails).m_fileID,
+                         (action->fileDetails).m_location);
       if (bVar1) {
         bVar1 = true;
         goto LAB_140e27f98;
       }
-      pcVar2 = va("StartupProcessingHandleCopy: copy temp delete %s \n");
+      pcVar2 = ::va("StartupProcessingHandleCopy: copy temp delete %s \n");
       OnlineSystem::DebugLog((OnlineSystem *)this,pcVar2);
-      pcVar2 = va("%d,%zu,%d");
+      pcVar2 = ::va("%d,%zu,%d");
       pOVar3 = Online_ErrorReporting::GetInstancePtr();
       Online_ErrorReporting::ReportError(pOVar3,MANIFEST_STARTUP_DEL_COPY_TEMP,pcVar2);
-      pCVar4 = GetCCSPatchData(this,param_1);
+      pCVar4 = GetCCSPatchData(this,patchType);
       pCVar4->patchingStatus = PS_PATCHING_FAILED;
       OnlineErrorManager::SetLastRecordedErrorCode
                 (&g_onlineMgr.m_errorManager,MANIFEST_STARTUP_DEL_COPY_TEMP,pcVar2);
@@ -4836,12 +4871,12 @@ Online_PatchStreamer::StartupProcessingHandleCopy
       } while ((0x10000UL >> ((byte)iVar5 & 0x3f) & 1) == 0);
     }
     else {
-      pcVar2 = va("StartupProcessingHandleCopy: copy hash mismatch %s \n");
+      pcVar2 = ::va("StartupProcessingHandleCopy: copy hash mismatch %s \n");
       OnlineSystem::DebugLog((OnlineSystem *)this,pcVar2);
-      pcVar2 = va("%d,%zu,%d");
+      pcVar2 = ::va("%d,%zu,%d");
       pOVar3 = Online_ErrorReporting::GetInstancePtr();
       Online_ErrorReporting::ReportError(pOVar3,MANIFEST_STARTUP_COPY_HASH,pcVar2);
-      pCVar4 = GetCCSPatchData(this,param_1);
+      pCVar4 = GetCCSPatchData(this,patchType);
       pCVar4->patchingStatus = PS_PATCHING_FAILED;
       OnlineErrorManager::SetLastRecordedErrorCode
                 (&g_onlineMgr.m_errorManager,MANIFEST_STARTUP_COPY_HASH,pcVar2);
@@ -4853,13 +4888,13 @@ Online_PatchStreamer::StartupProcessingHandleCopy
     }
   }
   else {
-    pcVar2 = va("StartupProcessingHandleCopy: failed to copy %s \n");
+    pcVar2 = ::va("StartupProcessingHandleCopy: failed to copy %s \n");
     OnlineSystem::DebugLog((OnlineSystem *)this,pcVar2);
-    local_3c8 = (param_2->fileDetails).m_location;
-    pcVar2 = va("%d,%d,%zu,%d");
+    local_3c8 = (action->fileDetails).m_location;
+    pcVar2 = ::va("%d,%d,%zu,%d");
     pOVar3 = Online_ErrorReporting::GetInstancePtr();
     Online_ErrorReporting::ReportError(pOVar3,MANIFEST_STARTUP_COPY,pcVar2);
-    pCVar4 = GetCCSPatchData(this,param_1);
+    pCVar4 = GetCCSPatchData(this,patchType);
     pCVar4->patchingStatus = PS_PATCHING_FAILED;
     OnlineErrorManager::SetLastRecordedErrorCode
               (&g_onlineMgr.m_errorManager,MANIFEST_STARTUP_COPY,pcVar2);
@@ -4886,7 +4921,7 @@ LAB_140e27f98:
 
 bool __thiscall
 Online_PatchStreamer::StartupProcessingHandleInflate
-          (Online_PatchStreamer *this,CCSPatchType param_1,psManifestActionInfo_t *param_2)
+          (Online_PatchStreamer *this,CCSPatchType patchType,psManifestActionInfo_t *action)
 
 {
   undefined1 uVar1;
@@ -4912,90 +4947,90 @@ Online_PatchStreamer::StartupProcessingHandleInflate
   
   local_3b8 = 0xfffffffffffffffe;
   local_28 = __security_cookie ^ (ulonglong)auStack_3e8;
-  local_2d8.cacheType = param_2->dcacheType;
-  local_2d8.fileDetails.m_fileID = (param_2->fileDetails).m_fileID;
-  local_2d8.fileDetails.m_location = (param_2->fileDetails).m_location;
-  local_2d8.fileDetails.m_name[0] = (param_2->fileDetails).m_name[0];
-  local_2d8.fileDetails.m_name[1] = (param_2->fileDetails).m_name[1];
-  local_2d8.fileDetails.m_name[2] = (param_2->fileDetails).m_name[2];
-  local_2d8.fileDetails.m_name[3] = (param_2->fileDetails).m_name[3];
-  local_2d8.fileDetails.m_name._4_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 4);
-  local_2d8.fileDetails.m_name._12_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0xc);
-  local_2d8.fileDetails.m_name._20_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x14);
-  local_2d8.fileDetails.m_name._28_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x1c);
-  local_2d8.fileDetails.m_name._36_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x24);
-  local_2d8.fileDetails.m_name._44_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x2c);
-  local_2d8.fileDetails.m_name._52_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x34);
-  local_2d8.fileDetails.m_name._60_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x3c);
-  local_2d8.fileDetails.m_name._68_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x44);
-  local_2d8.fileDetails.m_name._76_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x4c);
-  local_2d8.fileDetails.m_name._84_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x54);
-  local_2d8.fileDetails.m_name._92_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x5c);
-  local_2d8.fileDetails.m_name._100_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 100);
-  local_2d8.fileDetails.m_name._108_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x6c);
-  local_2d8.fileDetails.m_name._116_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x74);
-  local_2d8.fileDetails._136_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x7c);
+  local_2d8.cacheType = action->dcacheType;
+  local_2d8.fileDetails.m_fileID = (action->fileDetails).m_fileID;
+  local_2d8.fileDetails.m_location = (action->fileDetails).m_location;
+  local_2d8.fileDetails.m_name[0] = (action->fileDetails).m_name[0];
+  local_2d8.fileDetails.m_name[1] = (action->fileDetails).m_name[1];
+  local_2d8.fileDetails.m_name[2] = (action->fileDetails).m_name[2];
+  local_2d8.fileDetails.m_name[3] = (action->fileDetails).m_name[3];
+  local_2d8.fileDetails.m_name._4_8_ = *(undefined8 *)((action->fileDetails).m_name + 4);
+  local_2d8.fileDetails.m_name._12_8_ = *(undefined8 *)((action->fileDetails).m_name + 0xc);
+  local_2d8.fileDetails.m_name._20_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x14);
+  local_2d8.fileDetails.m_name._28_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x1c);
+  local_2d8.fileDetails.m_name._36_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x24);
+  local_2d8.fileDetails.m_name._44_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x2c);
+  local_2d8.fileDetails.m_name._52_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x34);
+  local_2d8.fileDetails.m_name._60_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x3c);
+  local_2d8.fileDetails.m_name._68_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x44);
+  local_2d8.fileDetails.m_name._76_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x4c);
+  local_2d8.fileDetails.m_name._84_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x54);
+  local_2d8.fileDetails.m_name._92_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x5c);
+  local_2d8.fileDetails.m_name._100_8_ = *(undefined8 *)((action->fileDetails).m_name + 100);
+  local_2d8.fileDetails.m_name._108_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x6c);
+  local_2d8.fileDetails.m_name._116_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x74);
+  local_2d8.fileDetails._136_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x7c);
   local_2d8.fileDetails.m_computedHashValue.hashBytes._0_8_ =
-       *(undefined8 *)(param_2->fileDetails).m_computedHashValue.hashBytes;
+       *(undefined8 *)(action->fileDetails).m_computedHashValue.hashBytes;
   local_2d8.fileDetails.m_computedHashValue.hashBytes._8_8_ =
-       *(undefined8 *)((param_2->fileDetails).m_computedHashValue.hashBytes + 8);
+       *(undefined8 *)((action->fileDetails).m_computedHashValue.hashBytes + 8);
   local_2d8.fileDetails.m_computedHashValue.hashBytes._16_8_ =
-       *(undefined8 *)((param_2->fileDetails).m_computedHashValue.hashBytes + 0x10);
+       *(undefined8 *)((action->fileDetails).m_computedHashValue.hashBytes + 0x10);
   local_2d8.fileDetails.m_computedHashValue.hashBytes._24_8_ =
-       *(undefined8 *)((param_2->fileDetails).m_computedHashValue.hashBytes + 0x18);
-  local_2d8.fileDetails.m_size = (param_2->fileDetails).m_size;
-  local_2d8.fileDetails.m_originID = (param_2->fileDetails).m_originID;
-  local_2d8.fileDetails._182_2_ = *(undefined2 *)&(param_2->fileDetails).field_0xb6;
-  local_2d8.fileDetails.m_serverCreateTime = (param_2->fileDetails).m_serverCreateTime;
-  local_2d8.fileDetails.m_serverModifiedTime = (param_2->fileDetails).m_serverModifiedTime;
-  local_2d8.fileDetails.m_timestamp = (param_2->fileDetails).m_timestamp;
-  local_2d8.fileDetails.m_streamingInProgress = (param_2->fileDetails).m_streamingInProgress;
-  local_2d8.fileDetails._197_3_ = *(undefined3 *)&(param_2->fileDetails).field_0xc5;
+       *(undefined8 *)((action->fileDetails).m_computedHashValue.hashBytes + 0x18);
+  local_2d8.fileDetails.m_size = (action->fileDetails).m_size;
+  local_2d8.fileDetails.m_originID = (action->fileDetails).m_originID;
+  local_2d8.fileDetails._182_2_ = *(undefined2 *)&(action->fileDetails).field_0xb6;
+  local_2d8.fileDetails.m_serverCreateTime = (action->fileDetails).m_serverCreateTime;
+  local_2d8.fileDetails.m_serverModifiedTime = (action->fileDetails).m_serverModifiedTime;
+  local_2d8.fileDetails.m_timestamp = (action->fileDetails).m_timestamp;
+  local_2d8.fileDetails.m_streamingInProgress = (action->fileDetails).m_streamingInProgress;
+  local_2d8.fileDetails._197_3_ = *(undefined3 *)&(action->fileDetails).field_0xc5;
   CachedContentIOStreamDCache::CachedContentIOStreamDCache(&local_118,&local_2d8,CCIOSModeRead);
   local_3a8.cacheType = DCACHE_TYPE_PERSISTENT;
-  local_3a8.fileDetails.m_fileID = (param_2->fileDetails).m_fileID;
-  uVar1 = (param_2->fileDetails).m_name[0];
-  uVar2 = (param_2->fileDetails).m_name[1];
-  uVar3 = (param_2->fileDetails).m_name[2];
-  uVar4 = (param_2->fileDetails).m_name[3];
+  local_3a8.fileDetails.m_fileID = (action->fileDetails).m_fileID;
+  uVar1 = (action->fileDetails).m_name[0];
+  uVar2 = (action->fileDetails).m_name[1];
+  uVar3 = (action->fileDetails).m_name[2];
+  uVar4 = (action->fileDetails).m_name[3];
   local_3a8.fileDetails.m_name[3] = uVar4;
   local_3a8.fileDetails.m_name[2] = uVar3;
   local_3a8.fileDetails.m_name[1] = uVar2;
   local_3a8.fileDetails.m_name[0] = uVar1;
-  local_3a8.fileDetails.m_name._4_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 4);
-  local_3a8.fileDetails.m_name._12_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0xc);
-  local_3a8.fileDetails.m_name._20_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x14);
-  local_3a8.fileDetails.m_name._28_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x1c);
-  local_3a8.fileDetails.m_name._36_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x24);
-  local_3a8.fileDetails.m_name._44_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x2c);
-  local_3a8.fileDetails.m_name._52_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x34);
-  local_3a8.fileDetails.m_name._60_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x3c);
-  local_3a8.fileDetails.m_name._68_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x44);
-  local_3a8.fileDetails.m_name._76_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x4c);
-  local_3a8.fileDetails.m_name._84_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x54);
-  local_3a8.fileDetails.m_name._92_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x5c);
-  local_3a8.fileDetails.m_name._100_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 100);
-  local_3a8.fileDetails.m_name._108_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x6c);
-  local_3a8.fileDetails.m_name._116_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x74);
-  local_3a8.fileDetails._136_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x7c);
+  local_3a8.fileDetails.m_name._4_8_ = *(undefined8 *)((action->fileDetails).m_name + 4);
+  local_3a8.fileDetails.m_name._12_8_ = *(undefined8 *)((action->fileDetails).m_name + 0xc);
+  local_3a8.fileDetails.m_name._20_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x14);
+  local_3a8.fileDetails.m_name._28_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x1c);
+  local_3a8.fileDetails.m_name._36_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x24);
+  local_3a8.fileDetails.m_name._44_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x2c);
+  local_3a8.fileDetails.m_name._52_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x34);
+  local_3a8.fileDetails.m_name._60_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x3c);
+  local_3a8.fileDetails.m_name._68_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x44);
+  local_3a8.fileDetails.m_name._76_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x4c);
+  local_3a8.fileDetails.m_name._84_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x54);
+  local_3a8.fileDetails.m_name._92_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x5c);
+  local_3a8.fileDetails.m_name._100_8_ = *(undefined8 *)((action->fileDetails).m_name + 100);
+  local_3a8.fileDetails.m_name._108_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x6c);
+  local_3a8.fileDetails.m_name._116_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x74);
+  local_3a8.fileDetails._136_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x7c);
   local_3a8.fileDetails.m_computedHashValue.hashBytes._0_8_ =
-       *(undefined8 *)(param_2->fileDetails).m_computedHashValue.hashBytes;
+       *(undefined8 *)(action->fileDetails).m_computedHashValue.hashBytes;
   local_3a8.fileDetails.m_computedHashValue.hashBytes._8_8_ =
-       *(undefined8 *)((param_2->fileDetails).m_computedHashValue.hashBytes + 8);
+       *(undefined8 *)((action->fileDetails).m_computedHashValue.hashBytes + 8);
   local_3a8.fileDetails.m_computedHashValue.hashBytes._16_8_ =
-       *(undefined8 *)((param_2->fileDetails).m_computedHashValue.hashBytes + 0x10);
+       *(undefined8 *)((action->fileDetails).m_computedHashValue.hashBytes + 0x10);
   local_3a8.fileDetails.m_computedHashValue.hashBytes._24_8_ =
-       *(undefined8 *)((param_2->fileDetails).m_computedHashValue.hashBytes + 0x18);
-  uVar5 = (param_2->fileDetails).m_originID;
-  uVar6 = *(undefined2 *)&(param_2->fileDetails).field_0xb6;
+       *(undefined8 *)((action->fileDetails).m_computedHashValue.hashBytes + 0x18);
+  uVar5 = (action->fileDetails).m_originID;
+  uVar6 = *(undefined2 *)&(action->fileDetails).field_0xb6;
   local_3a8.fileDetails._182_2_ = uVar6;
   local_3a8.fileDetails.m_originID = uVar5;
-  local_3a8.fileDetails.m_serverCreateTime = (param_2->fileDetails).m_serverCreateTime;
-  local_3a8.fileDetails.m_serverModifiedTime = (param_2->fileDetails).m_serverModifiedTime;
-  local_3a8.fileDetails.m_timestamp = (param_2->fileDetails).m_timestamp;
-  local_3a8.fileDetails.m_streamingInProgress = (param_2->fileDetails).m_streamingInProgress;
-  local_3a8.fileDetails._197_3_ = *(undefined3 *)&(param_2->fileDetails).field_0xc5;
-  local_3a8.fileDetails.m_size = (param_2->manifestEntry).fileSizeRaw;
+  local_3a8.fileDetails.m_serverCreateTime = (action->fileDetails).m_serverCreateTime;
+  local_3a8.fileDetails.m_serverModifiedTime = (action->fileDetails).m_serverModifiedTime;
+  local_3a8.fileDetails.m_timestamp = (action->fileDetails).m_timestamp;
+  local_3a8.fileDetails.m_streamingInProgress = (action->fileDetails).m_streamingInProgress;
+  local_3a8.fileDetails._197_3_ = *(undefined3 *)&(action->fileDetails).field_0xc5;
+  local_3a8.fileDetails.m_size = (action->manifestEntry).fileSizeRaw;
   local_3a8.fileDetails.m_location = DCACHE_LOC_PATCH_MAN;
   CachedContentIOStreamDCache::CachedContentIOStreamDCache(&local_208,&local_3a8,CCIOSModeWrite);
   this_00 = CachedContentCompressor::GetInstance();
@@ -5006,22 +5041,22 @@ Online_PatchStreamer::StartupProcessingHandleInflate
     CachedContentIOStreamDCache::Close(&local_118);
     CachedContentIOStreamDCache::Close(&local_208);
     bVar7 = DCache_TOC_VerifyHash
-                      (DCACHE_TYPE_PERSISTENT,(param_2->fileDetails).m_fileID,DCACHE_LOC_PATCH_MAN,
-                       &(param_2->manifestEntry).rawHash);
+                      (DCACHE_TYPE_PERSISTENT,(action->fileDetails).m_fileID,DCACHE_LOC_PATCH_MAN,
+                       &(action->manifestEntry).rawHash);
     if (bVar7) {
       bVar7 = DCache_DeleteFromCacheInMemory
-                        (param_2->dcacheType,(param_2->fileDetails).m_fileID,
-                         (param_2->fileDetails).m_location);
+                        (action->dcacheType,(action->fileDetails).m_fileID,
+                         (action->fileDetails).m_location);
       if (bVar7) {
         bVar7 = true;
         goto LAB_140e29718;
       }
-      pcVar8 = va("StartupProcessingHandleInflate: inflate temp delete %s \n");
+      pcVar8 = ::va("StartupProcessingHandleInflate: inflate temp delete %s \n");
       OnlineSystem::DebugLog((OnlineSystem *)this,pcVar8);
-      pcVar8 = va("%d,%zu,%d");
+      pcVar8 = ::va("%d,%zu,%d");
       pOVar9 = Online_ErrorReporting::GetInstancePtr();
       Online_ErrorReporting::ReportError(pOVar9,MANIFEST_STARTUP_DEL_INFLATE_TMP,pcVar8);
-      pCVar10 = GetCCSPatchData(this,param_1);
+      pCVar10 = GetCCSPatchData(this,patchType);
       pCVar10->patchingStatus = PS_PATCHING_FAILED;
       OnlineErrorManager::SetLastRecordedErrorCode
                 (&g_onlineMgr.m_errorManager,MANIFEST_STARTUP_DEL_INFLATE_TMP,pcVar8);
@@ -5032,12 +5067,12 @@ Online_PatchStreamer::StartupProcessingHandleInflate
       } while ((0x80000UL >> ((byte)iVar11 & 0x3f) & 1) == 0);
     }
     else {
-      pcVar8 = va("StartupProcessingHandleInflate: inflate hash mismatch %s \n");
+      pcVar8 = ::va("StartupProcessingHandleInflate: inflate hash mismatch %s \n");
       OnlineSystem::DebugLog((OnlineSystem *)this,pcVar8);
-      pcVar8 = va("%d,%zu,%d");
+      pcVar8 = ::va("%d,%zu,%d");
       pOVar9 = Online_ErrorReporting::GetInstancePtr();
       Online_ErrorReporting::ReportError(pOVar9,MANIFEST_STARTUP_INFLATE_HASH,pcVar8);
-      pCVar10 = GetCCSPatchData(this,param_1);
+      pCVar10 = GetCCSPatchData(this,patchType);
       pCVar10->patchingStatus = PS_PATCHING_FAILED;
       OnlineErrorManager::SetLastRecordedErrorCode
                 (&g_onlineMgr.m_errorManager,MANIFEST_STARTUP_INFLATE_HASH,pcVar8);
@@ -5049,13 +5084,13 @@ Online_PatchStreamer::StartupProcessingHandleInflate
     }
   }
   else {
-    pcVar8 = va("StartupProcessingHandleInflate: failed to inflate %s \n");
+    pcVar8 = ::va("StartupProcessingHandleInflate: failed to inflate %s \n");
     OnlineSystem::DebugLog((OnlineSystem *)this,pcVar8);
-    local_3c8 = (param_2->fileDetails).m_location;
-    pcVar8 = va("%d,%d,%zu,%d");
+    local_3c8 = (action->fileDetails).m_location;
+    pcVar8 = ::va("%d,%d,%zu,%d");
     pOVar9 = Online_ErrorReporting::GetInstancePtr();
     Online_ErrorReporting::ReportError(pOVar9,MANIFEST_STARTUP_INFLATE,pcVar8);
-    pCVar10 = GetCCSPatchData(this,param_1);
+    pCVar10 = GetCCSPatchData(this,patchType);
     pCVar10->patchingStatus = PS_PATCHING_FAILED;
     OnlineErrorManager::SetLastRecordedErrorCode
               (&g_onlineMgr.m_errorManager,MANIFEST_STARTUP_INFLATE,pcVar8);
@@ -5082,7 +5117,7 @@ LAB_140e29718:
 
 bool __thiscall
 Online_PatchStreamer::StartupProcessingHandleDecrypt
-          (Online_PatchStreamer *this,CCSPatchType param_1,psManifestActionInfo_t *param_2)
+          (Online_PatchStreamer *this,CCSPatchType patchType,psManifestActionInfo_t *action)
 
 {
   undefined1 uVar1;
@@ -5108,87 +5143,87 @@ Online_PatchStreamer::StartupProcessingHandleDecrypt
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_628;
-  local_358.cacheType = param_2->dcacheType;
-  local_358.fileDetails.m_fileID = (param_2->fileDetails).m_fileID;
-  local_358.fileDetails.m_location = (param_2->fileDetails).m_location;
-  local_358.fileDetails.m_name[0] = (param_2->fileDetails).m_name[0];
-  local_358.fileDetails.m_name[1] = (param_2->fileDetails).m_name[1];
-  local_358.fileDetails.m_name[2] = (param_2->fileDetails).m_name[2];
-  local_358.fileDetails.m_name[3] = (param_2->fileDetails).m_name[3];
-  local_358.fileDetails.m_name._4_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 4);
-  local_358.fileDetails.m_name._12_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0xc);
-  local_358.fileDetails.m_name._20_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x14);
-  local_358.fileDetails.m_name._28_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x1c);
-  local_358.fileDetails.m_name._36_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x24);
-  local_358.fileDetails.m_name._44_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x2c);
-  local_358.fileDetails.m_name._52_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x34);
-  local_358.fileDetails.m_name._60_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x3c);
-  local_358.fileDetails.m_name._68_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x44);
-  local_358.fileDetails.m_name._76_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x4c);
-  local_358.fileDetails.m_name._84_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x54);
-  local_358.fileDetails.m_name._92_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x5c);
-  local_358.fileDetails.m_name._100_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 100);
-  local_358.fileDetails.m_name._108_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x6c);
-  local_358.fileDetails.m_name._116_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x74);
-  local_358.fileDetails._136_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x7c);
+  local_358.cacheType = action->dcacheType;
+  local_358.fileDetails.m_fileID = (action->fileDetails).m_fileID;
+  local_358.fileDetails.m_location = (action->fileDetails).m_location;
+  local_358.fileDetails.m_name[0] = (action->fileDetails).m_name[0];
+  local_358.fileDetails.m_name[1] = (action->fileDetails).m_name[1];
+  local_358.fileDetails.m_name[2] = (action->fileDetails).m_name[2];
+  local_358.fileDetails.m_name[3] = (action->fileDetails).m_name[3];
+  local_358.fileDetails.m_name._4_8_ = *(undefined8 *)((action->fileDetails).m_name + 4);
+  local_358.fileDetails.m_name._12_8_ = *(undefined8 *)((action->fileDetails).m_name + 0xc);
+  local_358.fileDetails.m_name._20_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x14);
+  local_358.fileDetails.m_name._28_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x1c);
+  local_358.fileDetails.m_name._36_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x24);
+  local_358.fileDetails.m_name._44_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x2c);
+  local_358.fileDetails.m_name._52_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x34);
+  local_358.fileDetails.m_name._60_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x3c);
+  local_358.fileDetails.m_name._68_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x44);
+  local_358.fileDetails.m_name._76_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x4c);
+  local_358.fileDetails.m_name._84_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x54);
+  local_358.fileDetails.m_name._92_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x5c);
+  local_358.fileDetails.m_name._100_8_ = *(undefined8 *)((action->fileDetails).m_name + 100);
+  local_358.fileDetails.m_name._108_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x6c);
+  local_358.fileDetails.m_name._116_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x74);
+  local_358.fileDetails._136_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x7c);
   local_358.fileDetails.m_computedHashValue.hashBytes._0_8_ =
-       *(undefined8 *)(param_2->fileDetails).m_computedHashValue.hashBytes;
+       *(undefined8 *)(action->fileDetails).m_computedHashValue.hashBytes;
   local_358.fileDetails.m_computedHashValue.hashBytes._8_8_ =
-       *(undefined8 *)((param_2->fileDetails).m_computedHashValue.hashBytes + 8);
+       *(undefined8 *)((action->fileDetails).m_computedHashValue.hashBytes + 8);
   local_358.fileDetails.m_computedHashValue.hashBytes._16_8_ =
-       *(undefined8 *)((param_2->fileDetails).m_computedHashValue.hashBytes + 0x10);
+       *(undefined8 *)((action->fileDetails).m_computedHashValue.hashBytes + 0x10);
   local_358.fileDetails.m_computedHashValue.hashBytes._24_8_ =
-       *(undefined8 *)((param_2->fileDetails).m_computedHashValue.hashBytes + 0x18);
-  local_358.fileDetails.m_size = (param_2->fileDetails).m_size;
-  local_358.fileDetails.m_originID = (param_2->fileDetails).m_originID;
-  local_358.fileDetails._182_2_ = *(undefined2 *)&(param_2->fileDetails).field_0xb6;
-  local_358.fileDetails.m_serverCreateTime = (param_2->fileDetails).m_serverCreateTime;
-  local_358.fileDetails.m_serverModifiedTime = (param_2->fileDetails).m_serverModifiedTime;
-  local_358.fileDetails.m_timestamp = (param_2->fileDetails).m_timestamp;
-  local_358.fileDetails.m_streamingInProgress = (param_2->fileDetails).m_streamingInProgress;
-  local_358.fileDetails._197_3_ = *(undefined3 *)&(param_2->fileDetails).field_0xc5;
+       *(undefined8 *)((action->fileDetails).m_computedHashValue.hashBytes + 0x18);
+  local_358.fileDetails.m_size = (action->fileDetails).m_size;
+  local_358.fileDetails.m_originID = (action->fileDetails).m_originID;
+  local_358.fileDetails._182_2_ = *(undefined2 *)&(action->fileDetails).field_0xb6;
+  local_358.fileDetails.m_serverCreateTime = (action->fileDetails).m_serverCreateTime;
+  local_358.fileDetails.m_serverModifiedTime = (action->fileDetails).m_serverModifiedTime;
+  local_358.fileDetails.m_timestamp = (action->fileDetails).m_timestamp;
+  local_358.fileDetails.m_streamingInProgress = (action->fileDetails).m_streamingInProgress;
+  local_358.fileDetails._197_3_ = *(undefined3 *)&(action->fileDetails).field_0xc5;
   CachedContentIOStreamDCache::CachedContentIOStreamDCache(&local_448,&local_358,CCIOSModeRead);
   iVar11 = 0;
-  if (param_2->dcacheType == DCACHE_TYPE_PERSISTENT) {
+  if (action->dcacheType == DCACHE_TYPE_PERSISTENT) {
     local_518.cacheType = DCACHE_TYPE_TEMPORARY;
-    local_518.fileDetails.m_fileID = (param_2->fileDetails).m_fileID;
-    local_518.fileDetails.m_location = (param_2->fileDetails).m_location;
-    local_518.fileDetails.m_name[0] = (param_2->fileDetails).m_name[0];
-    local_518.fileDetails.m_name[1] = (param_2->fileDetails).m_name[1];
-    local_518.fileDetails.m_name[2] = (param_2->fileDetails).m_name[2];
-    local_518.fileDetails.m_name[3] = (param_2->fileDetails).m_name[3];
-    local_518.fileDetails.m_name._4_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 4);
-    local_518.fileDetails.m_name._12_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0xc);
-    local_518.fileDetails.m_name._20_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x14);
-    local_518.fileDetails.m_name._28_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x1c);
-    local_518.fileDetails.m_name._36_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x24);
-    local_518.fileDetails.m_name._44_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x2c);
-    local_518.fileDetails.m_name._52_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x34);
-    local_518.fileDetails.m_name._60_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x3c);
-    local_518.fileDetails.m_name._68_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x44);
-    local_518.fileDetails.m_name._76_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x4c);
-    local_518.fileDetails.m_name._84_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x54);
-    local_518.fileDetails.m_name._92_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x5c);
-    local_518.fileDetails.m_name._100_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 100);
-    local_518.fileDetails.m_name._108_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x6c);
-    local_518.fileDetails.m_name._116_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x74);
-    local_518.fileDetails._136_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x7c);
+    local_518.fileDetails.m_fileID = (action->fileDetails).m_fileID;
+    local_518.fileDetails.m_location = (action->fileDetails).m_location;
+    local_518.fileDetails.m_name[0] = (action->fileDetails).m_name[0];
+    local_518.fileDetails.m_name[1] = (action->fileDetails).m_name[1];
+    local_518.fileDetails.m_name[2] = (action->fileDetails).m_name[2];
+    local_518.fileDetails.m_name[3] = (action->fileDetails).m_name[3];
+    local_518.fileDetails.m_name._4_8_ = *(undefined8 *)((action->fileDetails).m_name + 4);
+    local_518.fileDetails.m_name._12_8_ = *(undefined8 *)((action->fileDetails).m_name + 0xc);
+    local_518.fileDetails.m_name._20_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x14);
+    local_518.fileDetails.m_name._28_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x1c);
+    local_518.fileDetails.m_name._36_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x24);
+    local_518.fileDetails.m_name._44_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x2c);
+    local_518.fileDetails.m_name._52_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x34);
+    local_518.fileDetails.m_name._60_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x3c);
+    local_518.fileDetails.m_name._68_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x44);
+    local_518.fileDetails.m_name._76_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x4c);
+    local_518.fileDetails.m_name._84_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x54);
+    local_518.fileDetails.m_name._92_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x5c);
+    local_518.fileDetails.m_name._100_8_ = *(undefined8 *)((action->fileDetails).m_name + 100);
+    local_518.fileDetails.m_name._108_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x6c);
+    local_518.fileDetails.m_name._116_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x74);
+    local_518.fileDetails._136_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x7c);
     local_518.fileDetails.m_computedHashValue.hashBytes._0_8_ =
-         *(undefined8 *)(param_2->fileDetails).m_computedHashValue.hashBytes;
+         *(undefined8 *)(action->fileDetails).m_computedHashValue.hashBytes;
     local_518.fileDetails.m_computedHashValue.hashBytes._8_8_ =
-         *(undefined8 *)((param_2->fileDetails).m_computedHashValue.hashBytes + 8);
+         *(undefined8 *)((action->fileDetails).m_computedHashValue.hashBytes + 8);
     local_518.fileDetails.m_computedHashValue.hashBytes._16_8_ =
-         *(undefined8 *)((param_2->fileDetails).m_computedHashValue.hashBytes + 0x10);
+         *(undefined8 *)((action->fileDetails).m_computedHashValue.hashBytes + 0x10);
     local_518.fileDetails.m_computedHashValue.hashBytes._24_8_ =
-         *(undefined8 *)((param_2->fileDetails).m_computedHashValue.hashBytes + 0x18);
-    local_518.fileDetails.m_size = (param_2->fileDetails).m_size;
-    local_518.fileDetails.m_originID = (param_2->fileDetails).m_originID;
-    local_518.fileDetails._182_2_ = *(undefined2 *)&(param_2->fileDetails).field_0xb6;
-    local_518.fileDetails.m_serverCreateTime = (param_2->fileDetails).m_serverCreateTime;
-    local_518.fileDetails.m_serverModifiedTime = (param_2->fileDetails).m_serverModifiedTime;
-    local_518.fileDetails.m_timestamp = (param_2->fileDetails).m_timestamp;
-    local_518.fileDetails.m_streamingInProgress = (param_2->fileDetails).m_streamingInProgress;
-    local_518.fileDetails._197_3_ = *(undefined3 *)&(param_2->fileDetails).field_0xc5;
+         *(undefined8 *)((action->fileDetails).m_computedHashValue.hashBytes + 0x18);
+    local_518.fileDetails.m_size = (action->fileDetails).m_size;
+    local_518.fileDetails.m_originID = (action->fileDetails).m_originID;
+    local_518.fileDetails._182_2_ = *(undefined2 *)&(action->fileDetails).field_0xb6;
+    local_518.fileDetails.m_serverCreateTime = (action->fileDetails).m_serverCreateTime;
+    local_518.fileDetails.m_serverModifiedTime = (action->fileDetails).m_serverModifiedTime;
+    local_518.fileDetails.m_timestamp = (action->fileDetails).m_timestamp;
+    local_518.fileDetails.m_streamingInProgress = (action->fileDetails).m_streamingInProgress;
+    local_518.fileDetails._197_3_ = *(undefined3 *)&(action->fileDetails).field_0xc5;
     CachedContentIOStreamDCache::CachedContentIOStreamDCache(&local_288,&local_518,CCIOSModeWrite);
     bVar7 = CachedContentIOStreamCopy::PerformCopy
                       ((CachedContentIOStreamBase *)&local_448,
@@ -5197,13 +5232,13 @@ Online_PatchStreamer::StartupProcessingHandleDecrypt
       CachedContentIOStreamDCache::Close(&local_448);
       CachedContentIOStreamDCache::Close(&local_288);
       bVar7 = DCache_TOC_VerifyHash
-                        (DCACHE_TYPE_TEMPORARY,(param_2->fileDetails).m_fileID,
-                         (param_2->fileDetails).m_location,
-                         &(param_2->fileDetails).m_computedHashValue);
+                        (DCACHE_TYPE_TEMPORARY,(action->fileDetails).m_fileID,
+                         (action->fileDetails).m_location,&(action->fileDetails).m_computedHashValue
+                        );
       if (bVar7) {
         bVar7 = DCache_DeleteFromCacheInMemory
-                          (param_2->dcacheType,(param_2->fileDetails).m_fileID,
-                           (param_2->fileDetails).m_location);
+                          (action->dcacheType,(action->fileDetails).m_fileID,
+                           (action->fileDetails).m_location);
         if (bVar7) {
           CachedContentIOStreamDCache::~CachedContentIOStreamDCache(&local_448);
           CachedContentIOStreamDCache::CachedContentIOStreamDCache
@@ -5211,12 +5246,12 @@ Online_PatchStreamer::StartupProcessingHandleDecrypt
           CachedContentIOStreamDCache::~CachedContentIOStreamDCache(&local_288);
           goto LAB_140e2846b;
         }
-        pcVar8 = va("StartupProcessingHandleDecrypt: temp delete %s \n");
+        pcVar8 = ::va("StartupProcessingHandleDecrypt: temp delete %s \n");
         OnlineSystem::DebugLog((OnlineSystem *)this,pcVar8);
-        pcVar8 = va("%d,%zu,%d");
+        pcVar8 = ::va("%d,%zu,%d");
         pOVar9 = Online_ErrorReporting::GetInstancePtr();
         Online_ErrorReporting::ReportError(pOVar9,MANIFEST_STARTUP_DEL_DECRYPT_TEMP,pcVar8);
-        pCVar10 = GetCCSPatchData(this,param_1);
+        pCVar10 = GetCCSPatchData(this,patchType);
         pCVar10->patchingStatus = PS_PATCHING_FAILED;
         OnlineErrorManager::SetLastRecordedErrorCode
                   (&g_onlineMgr.m_errorManager,MANIFEST_STARTUP_DEL_DECRYPT_TEMP,pcVar8);
@@ -5226,12 +5261,12 @@ Online_PatchStreamer::StartupProcessingHandleDecrypt
         } while ((0x80000000000U >> ((byte)iVar11 & 0x3f) & 1) == 0);
       }
       else {
-        pcVar8 = va("StartupProcessingHandleCopy: copy hash mismatch %s \n");
+        pcVar8 = ::va("StartupProcessingHandleCopy: copy hash mismatch %s \n");
         OnlineSystem::DebugLog((OnlineSystem *)this,pcVar8);
-        pcVar8 = va("%d,%zu,%d");
+        pcVar8 = ::va("%d,%zu,%d");
         pOVar9 = Online_ErrorReporting::GetInstancePtr();
         Online_ErrorReporting::ReportError(pOVar9,MANIFEST_STARTUP_DECRYPT_HASH_TEMP,pcVar8);
-        pCVar10 = GetCCSPatchData(this,param_1);
+        pCVar10 = GetCCSPatchData(this,patchType);
         pCVar10->patchingStatus = PS_PATCHING_FAILED;
         OnlineErrorManager::SetLastRecordedErrorCode
                   (&g_onlineMgr.m_errorManager,MANIFEST_STARTUP_DECRYPT_HASH_TEMP,pcVar8);
@@ -5242,12 +5277,12 @@ Online_PatchStreamer::StartupProcessingHandleDecrypt
       }
     }
     else {
-      pcVar8 = va("StartupProcessingHandleDecrypt: failed to copy %s \n");
+      pcVar8 = ::va("StartupProcessingHandleDecrypt: failed to copy %s \n");
       OnlineSystem::DebugLog((OnlineSystem *)this,pcVar8);
-      pcVar8 = va("%d,%d,%zu,%d");
+      pcVar8 = ::va("%d,%d,%zu,%d");
       pOVar9 = Online_ErrorReporting::GetInstancePtr();
       Online_ErrorReporting::ReportError(pOVar9,MANIFEST_STARTUP_DECRYPT_COPY,pcVar8);
-      pCVar10 = GetCCSPatchData(this,param_1);
+      pCVar10 = GetCCSPatchData(this,patchType);
       pCVar10->patchingStatus = PS_PATCHING_FAILED;
       OnlineErrorManager::SetLastRecordedErrorCode
                 (&g_onlineMgr.m_errorManager,MANIFEST_STARTUP_DECRYPT_COPY,pcVar8);
@@ -5263,71 +5298,71 @@ Online_PatchStreamer::StartupProcessingHandleDecrypt
   }
 LAB_140e2846b:
   local_5e8.cacheType = DCACHE_TYPE_PERSISTENT;
-  local_5e8.fileDetails.m_fileID = (param_2->fileDetails).m_fileID;
-  uVar1 = (param_2->fileDetails).m_name[0];
-  uVar2 = (param_2->fileDetails).m_name[1];
-  uVar3 = (param_2->fileDetails).m_name[2];
-  uVar4 = (param_2->fileDetails).m_name[3];
+  local_5e8.fileDetails.m_fileID = (action->fileDetails).m_fileID;
+  uVar1 = (action->fileDetails).m_name[0];
+  uVar2 = (action->fileDetails).m_name[1];
+  uVar3 = (action->fileDetails).m_name[2];
+  uVar4 = (action->fileDetails).m_name[3];
   local_5e8.fileDetails.m_name[3] = uVar4;
   local_5e8.fileDetails.m_name[2] = uVar3;
   local_5e8.fileDetails.m_name[1] = uVar2;
   local_5e8.fileDetails.m_name[0] = uVar1;
-  local_5e8.fileDetails.m_name._4_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 4);
-  local_5e8.fileDetails.m_name._12_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0xc);
-  local_5e8.fileDetails.m_name._20_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x14);
-  local_5e8.fileDetails.m_name._28_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x1c);
-  local_5e8.fileDetails.m_name._36_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x24);
-  local_5e8.fileDetails.m_name._44_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x2c);
-  local_5e8.fileDetails.m_name._52_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x34);
-  local_5e8.fileDetails.m_name._60_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x3c);
-  local_5e8.fileDetails.m_name._68_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x44);
-  local_5e8.fileDetails.m_name._76_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x4c);
-  local_5e8.fileDetails.m_name._84_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x54);
-  local_5e8.fileDetails.m_name._92_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x5c);
-  local_5e8.fileDetails.m_name._100_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 100);
-  local_5e8.fileDetails.m_name._108_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x6c);
-  local_5e8.fileDetails.m_name._116_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x74);
-  local_5e8.fileDetails._136_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x7c);
+  local_5e8.fileDetails.m_name._4_8_ = *(undefined8 *)((action->fileDetails).m_name + 4);
+  local_5e8.fileDetails.m_name._12_8_ = *(undefined8 *)((action->fileDetails).m_name + 0xc);
+  local_5e8.fileDetails.m_name._20_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x14);
+  local_5e8.fileDetails.m_name._28_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x1c);
+  local_5e8.fileDetails.m_name._36_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x24);
+  local_5e8.fileDetails.m_name._44_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x2c);
+  local_5e8.fileDetails.m_name._52_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x34);
+  local_5e8.fileDetails.m_name._60_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x3c);
+  local_5e8.fileDetails.m_name._68_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x44);
+  local_5e8.fileDetails.m_name._76_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x4c);
+  local_5e8.fileDetails.m_name._84_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x54);
+  local_5e8.fileDetails.m_name._92_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x5c);
+  local_5e8.fileDetails.m_name._100_8_ = *(undefined8 *)((action->fileDetails).m_name + 100);
+  local_5e8.fileDetails.m_name._108_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x6c);
+  local_5e8.fileDetails.m_name._116_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x74);
+  local_5e8.fileDetails._136_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x7c);
   local_5e8.fileDetails.m_computedHashValue.hashBytes._0_8_ =
-       *(undefined8 *)(param_2->fileDetails).m_computedHashValue.hashBytes;
+       *(undefined8 *)(action->fileDetails).m_computedHashValue.hashBytes;
   local_5e8.fileDetails.m_computedHashValue.hashBytes._8_8_ =
-       *(undefined8 *)((param_2->fileDetails).m_computedHashValue.hashBytes + 8);
+       *(undefined8 *)((action->fileDetails).m_computedHashValue.hashBytes + 8);
   local_5e8.fileDetails.m_computedHashValue.hashBytes._16_8_ =
-       *(undefined8 *)((param_2->fileDetails).m_computedHashValue.hashBytes + 0x10);
+       *(undefined8 *)((action->fileDetails).m_computedHashValue.hashBytes + 0x10);
   local_5e8.fileDetails.m_computedHashValue.hashBytes._24_8_ =
-       *(undefined8 *)((param_2->fileDetails).m_computedHashValue.hashBytes + 0x18);
-  uVar5 = (param_2->fileDetails).m_originID;
-  uVar6 = *(undefined2 *)&(param_2->fileDetails).field_0xb6;
+       *(undefined8 *)((action->fileDetails).m_computedHashValue.hashBytes + 0x18);
+  uVar5 = (action->fileDetails).m_originID;
+  uVar6 = *(undefined2 *)&(action->fileDetails).field_0xb6;
   local_5e8.fileDetails._182_2_ = uVar6;
   local_5e8.fileDetails.m_originID = uVar5;
-  local_5e8.fileDetails.m_serverCreateTime = (param_2->fileDetails).m_serverCreateTime;
-  local_5e8.fileDetails.m_serverModifiedTime = (param_2->fileDetails).m_serverModifiedTime;
-  local_5e8.fileDetails.m_timestamp = (param_2->fileDetails).m_timestamp;
-  local_5e8.fileDetails.m_streamingInProgress = (param_2->fileDetails).m_streamingInProgress;
-  local_5e8.fileDetails._197_3_ = *(undefined3 *)&(param_2->fileDetails).field_0xc5;
-  local_5e8.fileDetails.m_size = (param_2->manifestEntry).fileSizeRaw;
+  local_5e8.fileDetails.m_serverCreateTime = (action->fileDetails).m_serverCreateTime;
+  local_5e8.fileDetails.m_serverModifiedTime = (action->fileDetails).m_serverModifiedTime;
+  local_5e8.fileDetails.m_timestamp = (action->fileDetails).m_timestamp;
+  local_5e8.fileDetails.m_streamingInProgress = (action->fileDetails).m_streamingInProgress;
+  local_5e8.fileDetails._197_3_ = *(undefined3 *)&(action->fileDetails).field_0xc5;
+  local_5e8.fileDetails.m_size = (action->manifestEntry).fileSizeRaw;
   local_5e8.fileDetails.m_location = DCACHE_LOC_PATCH_MAN;
   CachedContentIOStreamDCache::CachedContentIOStreamDCache(&local_198,&local_5e8,CCIOSModeWrite);
   this_00 = CachedContentCrypto::GetInstance();
   bVar7 = CachedContentCrypto::Cipher_AESDecryptStream
-                    (this_00,&(param_2->manifestEntry).encryptionKey,
+                    (this_00,&(action->manifestEntry).encryptionKey,
                      (CachedContentIOStreamBase *)&local_448,(CachedContentIOStreamBase *)&local_198
-                     ,(param_2->manifestEntry).fileSizeRaw);
+                     ,(action->manifestEntry).fileSizeRaw);
   if (bVar7) {
     CachedContentIOStreamDCache::Close(&local_448);
     CachedContentIOStreamDCache::Close(&local_198);
     bVar7 = DCache_TOC_VerifyHash
-                      (DCACHE_TYPE_PERSISTENT,(param_2->fileDetails).m_fileID,DCACHE_LOC_PATCH_MAN,
-                       &(param_2->manifestEntry).rawHash);
+                      (DCACHE_TYPE_PERSISTENT,(action->fileDetails).m_fileID,DCACHE_LOC_PATCH_MAN,
+                       &(action->manifestEntry).rawHash);
     if (!bVar7) {
       memset(local_a8,0,0x61);
-      ByteBufferToHexString((param_2->manifestEntry).encryptionKey.keyBytes,0x30,local_a8,0x61);
-      pcVar8 = va("StartupProcessingHandleDecrypt: decrypt hash mismatch %s using key %s\n");
+      ByteBufferToHexString((action->manifestEntry).encryptionKey.keyBytes,0x30,local_a8,0x61);
+      pcVar8 = ::va("StartupProcessingHandleDecrypt: decrypt hash mismatch %s using key %s\n");
       OnlineSystem::DebugLog((OnlineSystem *)this,pcVar8);
-      pcVar8 = va("%d,%zu,%d");
+      pcVar8 = ::va("%d,%zu,%d");
       pOVar9 = Online_ErrorReporting::GetInstancePtr();
       Online_ErrorReporting::ReportError(pOVar9,MANIFEST_STARTUP_DECRYPT_HASH,pcVar8);
-      pCVar10 = GetCCSPatchData(this,param_1);
+      pCVar10 = GetCCSPatchData(this,patchType);
       pCVar10->patchingStatus = PS_PATCHING_FAILED;
       OnlineErrorManager::SetLastRecordedErrorCode
                 (&g_onlineMgr.m_errorManager,MANIFEST_STARTUP_DECRYPT_HASH,pcVar8);
@@ -5338,15 +5373,15 @@ LAB_140e2846b:
       goto LAB_140e28855;
     }
     bVar7 = DCache_DeleteFromCacheInMemory
-                      (DCACHE_TYPE_TEMPORARY,(param_2->fileDetails).m_fileID,
-                       (param_2->fileDetails).m_location);
+                      (DCACHE_TYPE_TEMPORARY,(action->fileDetails).m_fileID,
+                       (action->fileDetails).m_location);
     if (!bVar7) {
-      pcVar8 = va("StartupProcessingHandleDecrypt: decrypt temp delete %s \n");
+      pcVar8 = ::va("StartupProcessingHandleDecrypt: decrypt temp delete %s \n");
       OnlineSystem::DebugLog((OnlineSystem *)this,pcVar8);
-      pcVar8 = va("%d,%zu,%d");
+      pcVar8 = ::va("%d,%zu,%d");
       pOVar9 = Online_ErrorReporting::GetInstancePtr();
       Online_ErrorReporting::ReportError(pOVar9,MANIFEST_STARTUP_DEL_DECRYPT_TMP,pcVar8);
-      pCVar10 = GetCCSPatchData(this,param_1);
+      pCVar10 = GetCCSPatchData(this,patchType);
       pCVar10->patchingStatus = PS_PATCHING_FAILED;
       OnlineErrorManager::SetLastRecordedErrorCode
                 (&g_onlineMgr.m_errorManager,MANIFEST_STARTUP_DEL_DECRYPT_TMP,pcVar8);
@@ -5359,12 +5394,12 @@ LAB_140e2846b:
     bVar7 = true;
   }
   else {
-    pcVar8 = va("StartupProcessingHandleDecrypt: failed to decrypt %s using key\n");
+    pcVar8 = ::va("StartupProcessingHandleDecrypt: failed to decrypt %s using key\n");
     OnlineSystem::DebugLog((OnlineSystem *)this,pcVar8);
-    pcVar8 = va("%d,%zu,%d");
+    pcVar8 = ::va("%d,%zu,%d");
     pOVar9 = Online_ErrorReporting::GetInstancePtr();
     Online_ErrorReporting::ReportError(pOVar9,MANIFEST_STARTUP_DECRYPT,pcVar8);
-    pCVar10 = GetCCSPatchData(this,param_1);
+    pCVar10 = GetCCSPatchData(this,patchType);
     pCVar10->patchingStatus = PS_PATCHING_FAILED;
     OnlineErrorManager::SetLastRecordedErrorCode
               (&g_onlineMgr.m_errorManager,MANIFEST_STARTUP_DECRYPT,pcVar8);
@@ -5391,7 +5426,7 @@ LAB_140e28867:
 
 bool __thiscall
 Online_PatchStreamer::StartupProcessingHandleDecryptInflate
-          (Online_PatchStreamer *this,CCSPatchType param_1,psManifestActionInfo_t *param_2)
+          (Online_PatchStreamer *this,CCSPatchType patchType,psManifestActionInfo_t *action)
 
 {
   undefined1 uVar1;
@@ -5424,158 +5459,156 @@ Online_PatchStreamer::StartupProcessingHandleDecryptInflate
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_6a8;
-  local_4c8.cacheType = param_2->dcacheType;
-  local_4c8.fileDetails.m_fileID = (param_2->fileDetails).m_fileID;
-  local_4c8.fileDetails.m_location = (param_2->fileDetails).m_location;
-  local_4c8.fileDetails.m_name[0] = (param_2->fileDetails).m_name[0];
-  local_4c8.fileDetails.m_name[1] = (param_2->fileDetails).m_name[1];
-  local_4c8.fileDetails.m_name[2] = (param_2->fileDetails).m_name[2];
-  local_4c8.fileDetails.m_name[3] = (param_2->fileDetails).m_name[3];
-  local_4c8.fileDetails.m_name._4_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 4);
-  local_4c8.fileDetails.m_name._12_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0xc);
-  local_4c8.fileDetails.m_name._20_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x14);
-  local_4c8.fileDetails.m_name._28_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x1c);
-  local_4c8.fileDetails.m_name._36_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x24);
-  local_4c8.fileDetails.m_name._44_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x2c);
-  local_4c8.fileDetails.m_name._52_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x34);
-  local_4c8.fileDetails.m_name._60_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x3c);
-  local_4c8.fileDetails.m_name._68_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x44);
-  local_4c8.fileDetails.m_name._76_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x4c);
-  local_4c8.fileDetails.m_name._84_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x54);
-  local_4c8.fileDetails.m_name._92_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x5c);
-  local_4c8.fileDetails.m_name._100_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 100);
-  local_4c8.fileDetails.m_name._108_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x6c);
-  local_4c8.fileDetails.m_name._116_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x74);
-  local_4c8.fileDetails._136_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x7c);
+  local_4c8.cacheType = action->dcacheType;
+  local_4c8.fileDetails.m_fileID = (action->fileDetails).m_fileID;
+  local_4c8.fileDetails.m_location = (action->fileDetails).m_location;
+  local_4c8.fileDetails.m_name[0] = (action->fileDetails).m_name[0];
+  local_4c8.fileDetails.m_name[1] = (action->fileDetails).m_name[1];
+  local_4c8.fileDetails.m_name[2] = (action->fileDetails).m_name[2];
+  local_4c8.fileDetails.m_name[3] = (action->fileDetails).m_name[3];
+  local_4c8.fileDetails.m_name._4_8_ = *(undefined8 *)((action->fileDetails).m_name + 4);
+  local_4c8.fileDetails.m_name._12_8_ = *(undefined8 *)((action->fileDetails).m_name + 0xc);
+  local_4c8.fileDetails.m_name._20_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x14);
+  local_4c8.fileDetails.m_name._28_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x1c);
+  local_4c8.fileDetails.m_name._36_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x24);
+  local_4c8.fileDetails.m_name._44_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x2c);
+  local_4c8.fileDetails.m_name._52_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x34);
+  local_4c8.fileDetails.m_name._60_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x3c);
+  local_4c8.fileDetails.m_name._68_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x44);
+  local_4c8.fileDetails.m_name._76_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x4c);
+  local_4c8.fileDetails.m_name._84_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x54);
+  local_4c8.fileDetails.m_name._92_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x5c);
+  local_4c8.fileDetails.m_name._100_8_ = *(undefined8 *)((action->fileDetails).m_name + 100);
+  local_4c8.fileDetails.m_name._108_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x6c);
+  local_4c8.fileDetails.m_name._116_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x74);
+  local_4c8.fileDetails._136_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x7c);
   local_4c8.fileDetails.m_computedHashValue.hashBytes._0_8_ =
-       *(undefined8 *)(param_2->fileDetails).m_computedHashValue.hashBytes;
+       *(undefined8 *)(action->fileDetails).m_computedHashValue.hashBytes;
   local_4c8.fileDetails.m_computedHashValue.hashBytes._8_8_ =
-       *(undefined8 *)((param_2->fileDetails).m_computedHashValue.hashBytes + 8);
+       *(undefined8 *)((action->fileDetails).m_computedHashValue.hashBytes + 8);
   local_4c8.fileDetails.m_computedHashValue.hashBytes._16_8_ =
-       *(undefined8 *)((param_2->fileDetails).m_computedHashValue.hashBytes + 0x10);
+       *(undefined8 *)((action->fileDetails).m_computedHashValue.hashBytes + 0x10);
   local_4c8.fileDetails.m_computedHashValue.hashBytes._24_8_ =
-       *(undefined8 *)((param_2->fileDetails).m_computedHashValue.hashBytes + 0x18);
-  local_4c8.fileDetails.m_size = (param_2->fileDetails).m_size;
-  local_4c8.fileDetails.m_originID = (param_2->fileDetails).m_originID;
-  local_4c8.fileDetails._182_2_ = *(undefined2 *)&(param_2->fileDetails).field_0xb6;
-  local_4c8.fileDetails.m_serverCreateTime = (param_2->fileDetails).m_serverCreateTime;
-  local_4c8.fileDetails.m_serverModifiedTime = (param_2->fileDetails).m_serverModifiedTime;
-  local_4c8.fileDetails.m_timestamp = (param_2->fileDetails).m_timestamp;
-  local_4c8.fileDetails.m_streamingInProgress = (param_2->fileDetails).m_streamingInProgress;
-  local_4c8.fileDetails._197_3_ = *(undefined3 *)&(param_2->fileDetails).field_0xc5;
+       *(undefined8 *)((action->fileDetails).m_computedHashValue.hashBytes + 0x18);
+  local_4c8.fileDetails.m_size = (action->fileDetails).m_size;
+  local_4c8.fileDetails.m_originID = (action->fileDetails).m_originID;
+  local_4c8.fileDetails._182_2_ = *(undefined2 *)&(action->fileDetails).field_0xb6;
+  local_4c8.fileDetails.m_serverCreateTime = (action->fileDetails).m_serverCreateTime;
+  local_4c8.fileDetails.m_serverModifiedTime = (action->fileDetails).m_serverModifiedTime;
+  local_4c8.fileDetails.m_timestamp = (action->fileDetails).m_timestamp;
+  local_4c8.fileDetails.m_streamingInProgress = (action->fileDetails).m_streamingInProgress;
+  local_4c8.fileDetails._197_3_ = *(undefined3 *)&(action->fileDetails).field_0xc5;
   CachedContentIOStreamDCache::CachedContentIOStreamDCache(&local_128,&local_4c8,CCIOSModeRead);
   iVar17 = 0;
   local_668.cacheType = DCACHE_TYPE_TEMPORARY;
-  local_668.fileDetails.m_fileID = (param_2->fileDetails).m_fileID;
-  uVar1 = (param_2->fileDetails).m_name[0];
-  uVar2 = (param_2->fileDetails).m_name[1];
-  uVar3 = (param_2->fileDetails).m_name[2];
-  uVar4 = (param_2->fileDetails).m_name[3];
+  local_668.fileDetails.m_fileID = (action->fileDetails).m_fileID;
+  uVar1 = (action->fileDetails).m_name[0];
+  uVar2 = (action->fileDetails).m_name[1];
+  uVar3 = (action->fileDetails).m_name[2];
+  uVar4 = (action->fileDetails).m_name[3];
   local_668.fileDetails.m_name[3] = uVar4;
   local_668.fileDetails.m_name[2] = uVar3;
   local_668.fileDetails.m_name[1] = uVar2;
   local_668.fileDetails.m_name[0] = uVar1;
-  local_668.fileDetails.m_name._4_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 4);
-  local_668.fileDetails.m_name._12_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0xc);
-  local_668.fileDetails.m_name._20_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x14);
-  local_668.fileDetails.m_name._28_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x1c);
-  local_668.fileDetails.m_name._36_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x24);
-  local_668.fileDetails.m_name._44_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x2c);
-  local_668.fileDetails.m_name._52_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x34);
-  local_668.fileDetails.m_name._60_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x3c);
-  local_668.fileDetails.m_name._68_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x44);
-  local_668.fileDetails.m_name._76_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x4c);
-  local_668.fileDetails.m_name._84_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x54);
-  local_668.fileDetails.m_name._92_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x5c);
-  local_668.fileDetails.m_name._100_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 100);
-  local_668.fileDetails.m_name._108_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x6c);
-  local_668.fileDetails.m_name._116_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x74);
-  local_668.fileDetails._136_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x7c);
+  local_668.fileDetails.m_name._4_8_ = *(undefined8 *)((action->fileDetails).m_name + 4);
+  local_668.fileDetails.m_name._12_8_ = *(undefined8 *)((action->fileDetails).m_name + 0xc);
+  local_668.fileDetails.m_name._20_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x14);
+  local_668.fileDetails.m_name._28_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x1c);
+  local_668.fileDetails.m_name._36_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x24);
+  local_668.fileDetails.m_name._44_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x2c);
+  local_668.fileDetails.m_name._52_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x34);
+  local_668.fileDetails.m_name._60_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x3c);
+  local_668.fileDetails.m_name._68_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x44);
+  local_668.fileDetails.m_name._76_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x4c);
+  local_668.fileDetails.m_name._84_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x54);
+  local_668.fileDetails.m_name._92_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x5c);
+  local_668.fileDetails.m_name._100_8_ = *(undefined8 *)((action->fileDetails).m_name + 100);
+  local_668.fileDetails.m_name._108_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x6c);
+  local_668.fileDetails.m_name._116_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x74);
+  local_668.fileDetails._136_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x7c);
   local_668.fileDetails.m_computedHashValue.hashBytes._0_8_ =
-       *(undefined8 *)(param_2->fileDetails).m_computedHashValue.hashBytes;
+       *(undefined8 *)(action->fileDetails).m_computedHashValue.hashBytes;
   local_668.fileDetails.m_computedHashValue.hashBytes._8_8_ =
-       *(undefined8 *)((param_2->fileDetails).m_computedHashValue.hashBytes + 8);
+       *(undefined8 *)((action->fileDetails).m_computedHashValue.hashBytes + 8);
   local_668.fileDetails.m_computedHashValue.hashBytes._16_8_ =
-       *(undefined8 *)((param_2->fileDetails).m_computedHashValue.hashBytes + 0x10);
+       *(undefined8 *)((action->fileDetails).m_computedHashValue.hashBytes + 0x10);
   local_668.fileDetails.m_computedHashValue.hashBytes._24_8_ =
-       *(undefined8 *)((param_2->fileDetails).m_computedHashValue.hashBytes + 0x18);
-  uVar5 = (param_2->fileDetails).m_originID;
-  uVar6 = *(undefined2 *)&(param_2->fileDetails).field_0xb6;
+       *(undefined8 *)((action->fileDetails).m_computedHashValue.hashBytes + 0x18);
+  uVar5 = (action->fileDetails).m_originID;
+  uVar6 = *(undefined2 *)&(action->fileDetails).field_0xb6;
   local_668.fileDetails._182_2_ = uVar6;
   local_668.fileDetails.m_originID = uVar5;
-  local_668.fileDetails.m_serverCreateTime = (param_2->fileDetails).m_serverCreateTime;
-  local_668.fileDetails.m_serverModifiedTime = (param_2->fileDetails).m_serverModifiedTime;
-  local_668.fileDetails.m_timestamp = (param_2->fileDetails).m_timestamp;
-  local_668.fileDetails.m_streamingInProgress = (param_2->fileDetails).m_streamingInProgress;
-  local_668.fileDetails._197_3_ = *(undefined3 *)&(param_2->fileDetails).field_0xc5;
-  local_668.fileDetails.m_size = (param_2->manifestEntry).fileSizeCompressed;
+  local_668.fileDetails.m_serverCreateTime = (action->fileDetails).m_serverCreateTime;
+  local_668.fileDetails.m_serverModifiedTime = (action->fileDetails).m_serverModifiedTime;
+  local_668.fileDetails.m_timestamp = (action->fileDetails).m_timestamp;
+  local_668.fileDetails.m_streamingInProgress = (action->fileDetails).m_streamingInProgress;
+  local_668.fileDetails._197_3_ = *(undefined3 *)&(action->fileDetails).field_0xc5;
+  local_668.fileDetails.m_size = (action->manifestEntry).fileSizeCompressed;
   local_668.fileDetails.m_location = DCACHE_LOC_PATCH_MAN_SCRATCHPAD;
   CachedContentIOStreamDCache::CachedContentIOStreamDCache(&local_218,&local_668,CCIOSModeWrite);
   this_00 = CachedContentCrypto::GetInstance();
   bVar13 = CachedContentCrypto::Cipher_AESDecryptStream
-                     (this_00,&(param_2->manifestEntry).encryptionKey,
+                     (this_00,&(action->manifestEntry).encryptionKey,
                       (CachedContentIOStreamBase *)&local_128,
                       (CachedContentIOStreamBase *)&local_218,
-                      (param_2->manifestEntry).fileSizeCompressed);
+                      (action->manifestEntry).fileSizeCompressed);
   if (bVar13) {
     CachedContentIOStreamDCache::Close(&local_128);
     CachedContentIOStreamDCache::Close(&local_218);
     bVar13 = DCache_TOC_VerifyHash
-                       (DCACHE_TYPE_TEMPORARY,(param_2->fileDetails).m_fileID,
-                        DCACHE_LOC_PATCH_MAN_SCRATCHPAD,&(param_2->manifestEntry).compressedHash);
+                       (DCACHE_TYPE_TEMPORARY,(action->fileDetails).m_fileID,
+                        DCACHE_LOC_PATCH_MAN_SCRATCHPAD,&(action->manifestEntry).compressedHash);
     if (bVar13) {
       bVar13 = DCache_DeleteFromCacheInMemory
-                         (param_2->dcacheType,(param_2->fileDetails).m_fileID,
-                          (param_2->fileDetails).m_location);
+                         (action->dcacheType,(action->fileDetails).m_fileID,
+                          (action->fileDetails).m_location);
       if (bVar13) {
         CachedContentIOStreamDCache::CachedContentIOStreamDCache
                   (&local_308,&local_668,CCIOSModeRead);
         local_598.cacheType = DCACHE_TYPE_PERSISTENT;
-        local_598.fileDetails.m_fileID = (param_2->fileDetails).m_fileID;
-        uVar7 = (param_2->fileDetails).m_name[0];
-        uVar8 = (param_2->fileDetails).m_name[1];
-        uVar9 = (param_2->fileDetails).m_name[2];
-        uVar10 = (param_2->fileDetails).m_name[3];
+        local_598.fileDetails.m_fileID = (action->fileDetails).m_fileID;
+        uVar7 = (action->fileDetails).m_name[0];
+        uVar8 = (action->fileDetails).m_name[1];
+        uVar9 = (action->fileDetails).m_name[2];
+        uVar10 = (action->fileDetails).m_name[3];
         local_598.fileDetails.m_name[3] = uVar10;
         local_598.fileDetails.m_name[2] = uVar9;
         local_598.fileDetails.m_name[1] = uVar8;
         local_598.fileDetails.m_name[0] = uVar7;
-        local_598.fileDetails.m_name._4_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 4);
-        local_598.fileDetails.m_name._12_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0xc);
-        local_598.fileDetails.m_name._20_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x14);
-        local_598.fileDetails.m_name._28_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x1c);
-        local_598.fileDetails.m_name._36_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x24);
-        local_598.fileDetails.m_name._44_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x2c);
-        local_598.fileDetails.m_name._52_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x34);
-        local_598.fileDetails.m_name._60_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x3c);
-        local_598.fileDetails.m_name._68_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x44);
-        local_598.fileDetails.m_name._76_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x4c);
-        local_598.fileDetails.m_name._84_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x54);
-        local_598.fileDetails.m_name._92_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x5c);
-        local_598.fileDetails.m_name._100_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 100);
-        local_598.fileDetails.m_name._108_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x6c)
-        ;
-        local_598.fileDetails.m_name._116_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x74)
-        ;
-        local_598.fileDetails._136_8_ = *(undefined8 *)((param_2->fileDetails).m_name + 0x7c);
+        local_598.fileDetails.m_name._4_8_ = *(undefined8 *)((action->fileDetails).m_name + 4);
+        local_598.fileDetails.m_name._12_8_ = *(undefined8 *)((action->fileDetails).m_name + 0xc);
+        local_598.fileDetails.m_name._20_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x14);
+        local_598.fileDetails.m_name._28_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x1c);
+        local_598.fileDetails.m_name._36_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x24);
+        local_598.fileDetails.m_name._44_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x2c);
+        local_598.fileDetails.m_name._52_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x34);
+        local_598.fileDetails.m_name._60_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x3c);
+        local_598.fileDetails.m_name._68_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x44);
+        local_598.fileDetails.m_name._76_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x4c);
+        local_598.fileDetails.m_name._84_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x54);
+        local_598.fileDetails.m_name._92_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x5c);
+        local_598.fileDetails.m_name._100_8_ = *(undefined8 *)((action->fileDetails).m_name + 100);
+        local_598.fileDetails.m_name._108_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x6c);
+        local_598.fileDetails.m_name._116_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x74);
+        local_598.fileDetails._136_8_ = *(undefined8 *)((action->fileDetails).m_name + 0x7c);
         local_598.fileDetails.m_computedHashValue.hashBytes._0_8_ =
-             *(undefined8 *)(param_2->fileDetails).m_computedHashValue.hashBytes;
+             *(undefined8 *)(action->fileDetails).m_computedHashValue.hashBytes;
         local_598.fileDetails.m_computedHashValue.hashBytes._8_8_ =
-             *(undefined8 *)((param_2->fileDetails).m_computedHashValue.hashBytes + 8);
+             *(undefined8 *)((action->fileDetails).m_computedHashValue.hashBytes + 8);
         local_598.fileDetails.m_computedHashValue.hashBytes._16_8_ =
-             *(undefined8 *)((param_2->fileDetails).m_computedHashValue.hashBytes + 0x10);
+             *(undefined8 *)((action->fileDetails).m_computedHashValue.hashBytes + 0x10);
         local_598.fileDetails.m_computedHashValue.hashBytes._24_8_ =
-             *(undefined8 *)((param_2->fileDetails).m_computedHashValue.hashBytes + 0x18);
-        uVar11 = (param_2->fileDetails).m_originID;
-        uVar12 = *(undefined2 *)&(param_2->fileDetails).field_0xb6;
+             *(undefined8 *)((action->fileDetails).m_computedHashValue.hashBytes + 0x18);
+        uVar11 = (action->fileDetails).m_originID;
+        uVar12 = *(undefined2 *)&(action->fileDetails).field_0xb6;
         local_598.fileDetails._182_2_ = uVar12;
         local_598.fileDetails.m_originID = uVar11;
-        local_598.fileDetails.m_serverCreateTime = (param_2->fileDetails).m_serverCreateTime;
-        local_598.fileDetails.m_serverModifiedTime = (param_2->fileDetails).m_serverModifiedTime;
-        local_598.fileDetails.m_timestamp = (param_2->fileDetails).m_timestamp;
-        local_598.fileDetails.m_streamingInProgress = (param_2->fileDetails).m_streamingInProgress;
-        local_598.fileDetails._197_3_ = *(undefined3 *)&(param_2->fileDetails).field_0xc5;
-        local_598.fileDetails.m_size = (param_2->manifestEntry).fileSizeRaw;
+        local_598.fileDetails.m_serverCreateTime = (action->fileDetails).m_serverCreateTime;
+        local_598.fileDetails.m_serverModifiedTime = (action->fileDetails).m_serverModifiedTime;
+        local_598.fileDetails.m_timestamp = (action->fileDetails).m_timestamp;
+        local_598.fileDetails.m_streamingInProgress = (action->fileDetails).m_streamingInProgress;
+        local_598.fileDetails._197_3_ = *(undefined3 *)&(action->fileDetails).field_0xc5;
+        local_598.fileDetails.m_size = (action->manifestEntry).fileSizeRaw;
         local_598.fileDetails.m_location = DCACHE_LOC_PATCH_MAN;
         CachedContentIOStreamDCache::CachedContentIOStreamDCache
                   (&local_3f8,&local_598,CCIOSModeWrite);
@@ -5587,15 +5620,15 @@ Online_PatchStreamer::StartupProcessingHandleDecryptInflate
           CachedContentIOStreamDCache::Close(&local_308);
           CachedContentIOStreamDCache::Close(&local_3f8);
           bVar13 = DCache_TOC_VerifyHash
-                             (DCACHE_TYPE_PERSISTENT,(param_2->fileDetails).m_fileID,
-                              DCACHE_LOC_PATCH_MAN,&(param_2->manifestEntry).rawHash);
+                             (DCACHE_TYPE_PERSISTENT,(action->fileDetails).m_fileID,
+                              DCACHE_LOC_PATCH_MAN,&(action->manifestEntry).rawHash);
           if (!bVar13) {
-            pcVar14 = va("StartupProcessingHandleDecryptInflate: inflate hash mismatch %s \n");
+            pcVar14 = ::va("StartupProcessingHandleDecryptInflate: inflate hash mismatch %s \n");
             OnlineSystem::DebugLog((OnlineSystem *)this,pcVar14);
-            pcVar14 = va("%d,%zu,%d");
+            pcVar14 = ::va("%d,%zu,%d");
             pOVar15 = Online_ErrorReporting::GetInstancePtr();
             Online_ErrorReporting::ReportError(pOVar15,MANIFEST_STARTUP_DEC_INF_HASH_2,pcVar14);
-            pCVar16 = GetCCSPatchData(this,param_1);
+            pCVar16 = GetCCSPatchData(this,patchType);
             pCVar16->patchingStatus = PS_PATCHING_FAILED;
             OnlineErrorManager::SetLastRecordedErrorCode
                       (&g_onlineMgr.m_errorManager,MANIFEST_STARTUP_DEC_INF_HASH_2,pcVar14);
@@ -5606,15 +5639,15 @@ Online_PatchStreamer::StartupProcessingHandleDecryptInflate
             goto LAB_140e290b5;
           }
           bVar13 = DCache_DeleteFromCacheInMemory
-                             (DCACHE_TYPE_TEMPORARY,(param_2->fileDetails).m_fileID,
+                             (DCACHE_TYPE_TEMPORARY,(action->fileDetails).m_fileID,
                               DCACHE_LOC_PATCH_MAN_SCRATCHPAD);
           if (!bVar13) {
-            pcVar14 = va("StartupProcessingHandleDecryptInflate: inflate temp delete %s \n");
+            pcVar14 = ::va("StartupProcessingHandleDecryptInflate: inflate temp delete %s \n");
             OnlineSystem::DebugLog((OnlineSystem *)this,pcVar14);
-            pcVar14 = va("%d,%zu,%d");
+            pcVar14 = ::va("%d,%zu,%d");
             pOVar15 = Online_ErrorReporting::GetInstancePtr();
             Online_ErrorReporting::ReportError(pOVar15,MANIFEST_STARTUP_DEL_DEC_INF_TMP_2,pcVar14);
-            pCVar16 = GetCCSPatchData(this,param_1);
+            pCVar16 = GetCCSPatchData(this,patchType);
             pCVar16->patchingStatus = PS_PATCHING_FAILED;
             OnlineErrorManager::SetLastRecordedErrorCode
                       (&g_onlineMgr.m_errorManager,MANIFEST_STARTUP_DEL_DEC_INF_TMP_2,pcVar14);
@@ -5627,12 +5660,12 @@ Online_PatchStreamer::StartupProcessingHandleDecryptInflate
           bVar13 = true;
         }
         else {
-          pcVar14 = va("StartupProcessingHandleDecryptInflate: failed to inflate %s \n");
+          pcVar14 = ::va("StartupProcessingHandleDecryptInflate: failed to inflate %s \n");
           OnlineSystem::DebugLog((OnlineSystem *)this,pcVar14);
-          pcVar14 = va("%d,%zu,%d");
+          pcVar14 = ::va("%d,%zu,%d");
           pOVar15 = Online_ErrorReporting::GetInstancePtr();
           Online_ErrorReporting::ReportError(pOVar15,MANIFEST_STARTUP_DEC_INF_2,pcVar14);
-          pCVar16 = GetCCSPatchData(this,param_1);
+          pCVar16 = GetCCSPatchData(this,patchType);
           pCVar16->patchingStatus = PS_PATCHING_FAILED;
           OnlineErrorManager::SetLastRecordedErrorCode
                     (&g_onlineMgr.m_errorManager,MANIFEST_STARTUP_DEC_INF_2,pcVar14);
@@ -5648,12 +5681,12 @@ LAB_140e290b5:
         CachedContentIOStreamDCache::~CachedContentIOStreamDCache(&local_308);
         goto LAB_140e29162;
       }
-      pcVar14 = va("StartupProcessingHandleDecryptInflate: decrypt temp delete %s \n");
+      pcVar14 = ::va("StartupProcessingHandleDecryptInflate: decrypt temp delete %s \n");
       OnlineSystem::DebugLog((OnlineSystem *)this,pcVar14);
-      pcVar14 = va("%d,%zu,%d");
+      pcVar14 = ::va("%d,%zu,%d");
       pOVar15 = Online_ErrorReporting::GetInstancePtr();
       Online_ErrorReporting::ReportError(pOVar15,MANIFEST_STARTUP_DEL_DEC_INF_TMP_1,pcVar14);
-      pCVar16 = GetCCSPatchData(this,param_1);
+      pCVar16 = GetCCSPatchData(this,patchType);
       pCVar16->patchingStatus = PS_PATCHING_FAILED;
       OnlineErrorManager::SetLastRecordedErrorCode
                 (&g_onlineMgr.m_errorManager,MANIFEST_STARTUP_DEL_DEC_INF_TMP_1,pcVar14);
@@ -5663,12 +5696,12 @@ LAB_140e290b5:
       } while ((0x2000000UL >> ((byte)iVar17 & 0x3f) & 1) == 0);
     }
     else {
-      pcVar14 = va("StartupProcessingHandleDecryptInflate: decrypt hash mismatch %s \n");
+      pcVar14 = ::va("StartupProcessingHandleDecryptInflate: decrypt hash mismatch %s \n");
       OnlineSystem::DebugLog((OnlineSystem *)this,pcVar14);
-      pcVar14 = va("%d,%zu,%d");
+      pcVar14 = ::va("%d,%zu,%d");
       pOVar15 = Online_ErrorReporting::GetInstancePtr();
       Online_ErrorReporting::ReportError(pOVar15,MANIFEST_STARTUP_DEC_INF_HASH_1,pcVar14);
-      pCVar16 = GetCCSPatchData(this,param_1);
+      pCVar16 = GetCCSPatchData(this,patchType);
       pCVar16->patchingStatus = PS_PATCHING_FAILED;
       OnlineErrorManager::SetLastRecordedErrorCode
                 (&g_onlineMgr.m_errorManager,MANIFEST_STARTUP_DEC_INF_HASH_1,pcVar14);
@@ -5679,12 +5712,12 @@ LAB_140e290b5:
     }
   }
   else {
-    pcVar14 = va("StartupProcessingHandleDecryptInflate: failed to decrypt %s \n");
+    pcVar14 = ::va("StartupProcessingHandleDecryptInflate: failed to decrypt %s \n");
     OnlineSystem::DebugLog((OnlineSystem *)this,pcVar14);
-    pcVar14 = va("%d,%zu,%d");
+    pcVar14 = ::va("%d,%zu,%d");
     pOVar15 = Online_ErrorReporting::GetInstancePtr();
     Online_ErrorReporting::ReportError(pOVar15,MANIFEST_STARTUP_DEC_INF_1,pcVar14);
-    pCVar16 = GetCCSPatchData(this,param_1);
+    pCVar16 = GetCCSPatchData(this,patchType);
     pCVar16->patchingStatus = PS_PATCHING_FAILED;
     OnlineErrorManager::SetLastRecordedErrorCode
               (&g_onlineMgr.m_errorManager,MANIFEST_STARTUP_DEC_INF_1,pcVar14);
@@ -5708,8 +5741,8 @@ LAB_140e29162:
 
 void __thiscall
 Online_PatchStreamer::HandlePatchSystemError
-          (Online_PatchStreamer *this,CCSPatchType param_1,Online_Error_CAT_PATCHER_t param_2,
-          char *param_3,bool param_4)
+          (Online_PatchStreamer *this,CCSPatchType patchType,Online_Error_CAT_PATCHER_t error,
+          char *context,bool restartWithError)
 
 {
   Online_ErrorReporting *this_00;
@@ -5718,16 +5751,16 @@ Online_PatchStreamer::HandlePatchSystemError
   int iVar3;
   
   this_00 = Online_ErrorReporting::GetInstancePtr();
-  Online_ErrorReporting::ReportError(this_00,param_2,param_3);
-  if (param_4) {
-    pCVar1 = GetCCSPatchData(this,param_1);
+  Online_ErrorReporting::ReportError(this_00,error,context);
+  if (restartWithError) {
+    pCVar1 = GetCCSPatchData(this,patchType);
     pCVar1->patchingStatus = PS_PATCHING_FAILED;
-    OnlineErrorManager::SetLastRecordedErrorCode(&g_onlineMgr.m_errorManager,param_2,param_3);
+    OnlineErrorManager::SetLastRecordedErrorCode(&g_onlineMgr.m_errorManager,error,context);
     iVar3 = 0;
-    OVar2 = param_2;
+    OVar2 = error;
     while (((OVar2 & FETCH_MANIFEST) == 0 && (iVar3 < 0x41))) {
       iVar3 = iVar3 + 1;
-      OVar2 = param_2 >> ((byte)iVar3 & 0x3f);
+      OVar2 = error >> ((byte)iVar3 & 0x3f);
     }
     pCVar1->patchingErrorCode = iVar3;
   }
@@ -5737,17 +5770,17 @@ Online_PatchStreamer::HandlePatchSystemError
 
 // 140E226F0  OnDWLogonStart  (online/online_patchsystem.cpp:2487)
 
-void __thiscall Online_PatchStreamer::OnDWLogonStart(Online_PatchStreamer *this,int param_1)
+void __thiscall Online_PatchStreamer::OnDWLogonStart(Online_PatchStreamer *this,int controllerIndex)
 
 {
   int *piVar1;
-  CCSPatchType CVar2;
+  CCSPatchType patchType;
   
-  if (this->m_controllerIndex == param_1) {
+  if (this->m_controllerIndex == controllerIndex) {
     piVar1 = &this->m_ccsPatchData[0].downloadInfo[1].totalPatchBytes;
-    CVar2 = CCS_PATCH;
+    patchType = CCS_PATCH;
     do {
-      if (CCS_COMMS < CVar2) {
+      if (CCS_COMMS < patchType) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_patchsystem.cpp",
                            0x130,ASSERT_TYPE_ASSERT,
@@ -5761,9 +5794,9 @@ void __thiscall Online_PatchStreamer::OnDWLogonStart(Online_PatchStreamer *this,
       *(undefined1 *)((longlong)piVar1 + 0x36) = 0;
       piVar1[0xe] = 0;
       *(undefined1 *)(piVar1 + 0xf) = 0;
-      psManifestActionResults_t::Reset(&this->m_currentActions,CVar2);
+      psManifestActionResults_t::Reset(&this->m_currentActions,patchType);
       *(undefined1 *)(piVar1 + -7) = 0;
-      CVar2 = CVar2 + CCS_COMMS;
+      patchType = patchType + CCS_COMMS;
       *(undefined8 *)(piVar1 + -6) = 0;
       *(undefined8 *)(piVar1 + -4) = 0;
       ((psDownloadInfo_t *)(piVar1 + -2))->valid = false;
@@ -5779,7 +5812,7 @@ void __thiscall Online_PatchStreamer::OnDWLogonStart(Online_PatchStreamer *this,
       this->m_controllerIndex = -1;
       this->m_manifestUpdateNextCheckTime = 0x7fffffff;
       this->m_manifestUpdateCheckAttemptCount = 0;
-    } while ((int)CVar2 < 2);
+    } while ((int)patchType < 2);
   }
   return;
 }
@@ -5798,8 +5831,8 @@ void __thiscall Online_PatchStreamer::SendActionReport(Online_PatchStreamer *thi
   char *pcVar3;
   longlong lVar4;
   Online_ErrorReporting *pOVar5;
-  char *pcVar6;
-  longlong lVar7;
+  char *contextString;
+  longlong lVar6;
   undefined1 auStackY_548 [32];
   undefined8 local_4a8;
   undefined8 local_4a0;
@@ -5826,13 +5859,13 @@ void __thiscall Online_PatchStreamer::SendActionReport(Online_PatchStreamer *thi
   puVar1 = *(undefined1 **)&(this->m_currentActions).actionInfoList.field_0x2a0010;
   while( true ) {
     if (puVar1 == &(this->m_currentActions).actionInfoList.field_0x2a0008) {
-      lVar7 = -1;
+      lVar6 = -1;
       do {
-        lVar7 = lVar7 + 1;
-      } while (local_438[lVar7] != '\0');
-      if ((int)lVar7 != 0) {
+        lVar6 = lVar6 + 1;
+      } while (local_438[lVar6] != '\0');
+      if ((int)lVar6 != 0) {
         pOVar5 = Online_ErrorReporting::GetInstancePtr();
-        pcVar3 = va("%d:%s");
+        pcVar3 = ::va("%d:%s");
         Online_ErrorReporting::ReportError(pOVar5,SEND_ACTION_REPORT,pcVar3);
       }
       return;
@@ -5861,19 +5894,19 @@ void __thiscall Online_PatchStreamer::SendActionReport(Online_PatchStreamer *thi
       ByteBufferToHexString(puVar1 + 0xa0,0x20,(char *)&local_488,0x41);
     }
     if (puVar1 == (undefined1 *)0x0) break;
-    pcVar3 = va("[%d,%d,%d,%d],[%s,%d,%d,%d],[%s,%d,%d,%d,%d,%d,%d,%d,%s], ");
-    lVar7 = -1;
+    pcVar3 = ::va("[%d,%d,%d,%d],[%s,%d,%d,%d],[%s,%d,%d,%d,%d,%d,%d,%d,%s], ");
+    lVar6 = -1;
     do {
-      lVar7 = lVar7 + 1;
-    } while (local_438[lVar7] != '\0');
+      lVar6 = lVar6 + 1;
+    } while (local_438[lVar6] != '\0');
     lVar4 = -1;
     do {
       lVar4 = lVar4 + 1;
     } while (pcVar3[lVar4] != '\0');
-    if (0x400U - (int)lVar7 <= (uint)lVar4) {
+    if (0x400U - (int)lVar6 <= (uint)lVar4) {
       pOVar5 = Online_ErrorReporting::GetInstancePtr();
-      pcVar6 = va("%d:%s");
-      Online_ErrorReporting::ReportError(pOVar5,SEND_ACTION_REPORT,pcVar6);
+      contextString = ::va("%d:%s");
+      Online_ErrorReporting::ReportError(pOVar5,SEND_ACTION_REPORT,contextString);
       memset(local_438,0,0x400);
     }
     I_strcat_truncate(local_438,0x400,pcVar3);
@@ -5889,22 +5922,23 @@ void __thiscall Online_PatchStreamer::SendActionReport(Online_PatchStreamer *thi
 
 void __cdecl
 PatchStreamer_OnManifestSuccess
-          (CCSPatchType param_1,dcacheType_t param_2,ulong64 param_3,dcacheLocation_t param_4,
-          uint param_5,bool param_6)
+          (CCSPatchType patchType,dcacheType_t cacheType,ulong64 fileID,dcacheLocation_t location,
+          uint fileSize,bool existingFile)
 
 {
   Online_PatchStreamer::OnPatchManifestSuccess
-            (&Online_PatchStreamer::s_instance,param_1,param_2,param_3,param_4,param_5,param_6);
+            (&Online_PatchStreamer::s_instance,patchType,cacheType,fileID,location,fileSize,
+             existingFile);
   return;
 }
 
 
 // 140E237A0  PatchStreamer_OnManifestFailure  (online/online_patchsystem.cpp:2564)
 
-void __cdecl PatchStreamer_OnManifestFailure(CCSPatchType param_1,Online_Error_CAT_CCS_t param_2)
+void __cdecl PatchStreamer_OnManifestFailure(CCSPatchType patchType,Online_Error_CAT_CCS_t error)
 
 {
-  Online_PatchStreamer::OnPatchManifestFailure(&Online_PatchStreamer::s_instance,param_1,param_2);
+  Online_PatchStreamer::OnPatchManifestFailure(&Online_PatchStreamer::s_instance,patchType,error);
   return;
 }
 
@@ -5913,8 +5947,8 @@ void __cdecl PatchStreamer_OnManifestFailure(CCSPatchType param_1,Online_Error_C
 
 void __cdecl
 PatchStreamer_OnManifestProgress
-          (CCSPatchType param_1,dcacheType_t param_2,ulong64 param_3,dcacheLocation_t param_4,
-          uint param_5,uint param_6,uint param_7)
+          (CCSPatchType patchType,dcacheType_t cacheType,ulong64 fileID,dcacheLocation_t location,
+          uint packetBytes,uint currentDownloadBytes,uint totalSizeBytes)
 
 {
   return;
@@ -5925,20 +5959,20 @@ PatchStreamer_OnManifestProgress
 
 void __cdecl
 PatchStreamer_OnPatchFileSuccess
-          (CCSPatchType param_1,dcacheType_t param_2,ulong64 param_3,dcacheLocation_t param_4,
-          uint param_5,bool param_6)
+          (CCSPatchType patchType,dcacheType_t cacheType,ulong64 fileID,dcacheLocation_t location,
+          uint fileSize,bool existingFile)
 
 {
   int *piVar1;
-  char *pcVar2;
-  ulonglong uVar3;
+  char *msg;
+  ulonglong uVar2;
+  longlong lVar3;
   longlong lVar4;
-  longlong lVar5;
   
-  lVar5 = (longlong)(int)param_1;
-  pcVar2 = va("OnPatchFileSuccess: cacheType:%d, fileID:%zu location:%d\n");
-  OnlineSystem::DebugLog((OnlineSystem *)&Online_PatchStreamer::s_instance,pcVar2);
-  if (CCS_COMMS < param_1) {
+  lVar4 = (longlong)(int)patchType;
+  msg = va("OnPatchFileSuccess: cacheType:%d, fileID:%zu location:%d\n");
+  OnlineSystem::DebugLog((OnlineSystem *)&Online_PatchStreamer::s_instance,msg);
+  if (CCS_COMMS < patchType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_patchsystem.cpp",0x130,
                        ASSERT_TYPE_ASSERT,
@@ -5947,15 +5981,15 @@ PatchStreamer_OnPatchFileSuccess
                        "static_cast< int >( patchType ) doesn\'t index static_cast< int >( CCSPatchType::COUNT )\n\t%i not in [0, %i)"
                       );
   }
-  lVar4 = lVar5 * 100;
-  uVar3 = (ulonglong)Online_PatchStreamer::s_instance.m_ccsPatchData[lVar5].requestedContext;
-  Online_PatchStreamer::s_instance.m_ccsPatchData[lVar5].requestedDownload = false;
-  Online_PatchStreamer::s_instance.m_ccsPatchData[lVar5].requestedContext = COUNT;
-  piVar1 = (int *)(lVar4 + 0x14794f248 + uVar3 * 0x14);
+  lVar3 = lVar4 * 100;
+  uVar2 = (ulonglong)Online_PatchStreamer::s_instance.m_ccsPatchData[lVar4].requestedContext;
+  Online_PatchStreamer::s_instance.m_ccsPatchData[lVar4].requestedDownload = false;
+  Online_PatchStreamer::s_instance.m_ccsPatchData[lVar4].requestedContext = COUNT;
+  piVar1 = (int *)(lVar3 + 0x14794f248 + uVar2 * 0x14);
   *piVar1 = *piVar1 + -1;
-  piVar1 = (int *)(lVar4 + 0x14794f250 + uVar3 * 0x14);
-  *piVar1 = *piVar1 + *(int *)(lVar4 + 0x14794f254 + uVar3 * 0x14);
-  *(undefined4 *)(lVar4 + 0x14794f254 + uVar3 * 0x14) = 0;
+  piVar1 = (int *)(lVar3 + 0x14794f250 + uVar2 * 0x14);
+  *piVar1 = *piVar1 + *(int *)(lVar3 + 0x14794f254 + uVar2 * 0x14);
+  *(undefined4 *)(lVar3 + 0x14794f254 + uVar2 * 0x14) = 0;
   return;
 }
 
@@ -5965,7 +5999,7 @@ PatchStreamer_OnPatchFileSuccess
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl PatchStreamer_OnPatchFileFailure(CCSPatchType param_1,Online_Error_CAT_CCS_t param_2)
+void __cdecl PatchStreamer_OnPatchFileFailure(CCSPatchType patchType,Online_Error_CAT_CCS_t error)
 
 {
   CCSPatchData *pCVar1;
@@ -5974,11 +6008,11 @@ void __cdecl PatchStreamer_OnPatchFileFailure(CCSPatchType param_1,Online_Error_
   CCSPatchData *pCVar4;
   int iVar5;
   
-  if (param_2 == CS_SHUTDOWN) {
-    Online_PatchStreamer::Reset(&Online_PatchStreamer::s_instance,param_1,true);
+  if (error == CS_SHUTDOWN) {
+    Online_PatchStreamer::Reset(&Online_PatchStreamer::s_instance,patchType,true);
     return;
   }
-  pCVar1 = Online_PatchStreamer::GetCCSPatchData(&Online_PatchStreamer::s_instance,param_1);
+  pCVar1 = Online_PatchStreamer::GetCCSPatchData(&Online_PatchStreamer::s_instance,patchType);
   if (pCVar1->errorDetected == false) {
     if (Online_PatchStreamer::s_instance.m_controllerIndex == -1) {
       pcVar2 = va("OnPatchFileFailure: error:%zu with an invalid controller ID, ignoring.\n");
@@ -5993,7 +6027,7 @@ void __cdecl PatchStreamer_OnPatchFileFailure(CCSPatchType param_1,Online_Error_
     pCVar1->errorDetected = true;
     pOVar3 = Online_ErrorReporting::GetInstancePtr();
     Online_ErrorReporting::ReportError(pOVar3,PATCH_FILE_DOWNLOAD,(char *)0x0);
-    pCVar4 = Online_PatchStreamer::GetCCSPatchData(&Online_PatchStreamer::s_instance,param_1);
+    pCVar4 = Online_PatchStreamer::GetCCSPatchData(&Online_PatchStreamer::s_instance,patchType);
     pCVar4->patchingStatus = PS_PATCHING_FAILED;
     OnlineErrorManager::SetLastRecordedErrorCode
               (&g_onlineMgr.m_errorManager,PATCH_FILE_DOWNLOAD,(char *)0x0);
@@ -6020,15 +6054,15 @@ void __cdecl PatchStreamer_OnPatchFileFailure(CCSPatchType param_1,Online_Error_
 
 void __cdecl
 PatchStreamer_OnPatchFileProgress
-          (CCSPatchType param_1,dcacheType_t param_2,ulong64 param_3,dcacheLocation_t param_4,
-          uint param_5,uint param_6,uint param_7)
+          (CCSPatchType patchType,dcacheType_t cacheType,ulong64 fileID,dcacheLocation_t location,
+          uint packetBytes,uint currentDownloadBytes,uint totalSizeBytes)
 
 {
   int *piVar1;
-  GameModeType GVar2;
-  Online_ErrorReporting *pOVar3;
-  CCSPatchData *pCVar4;
-  int iVar5;
+  GameModeType gamemode;
+  Online_ErrorReporting *pOVar2;
+  CCSPatchData *pCVar3;
+  int iVar4;
   undefined1 auStack_468 [32];
   dcacheLocation_t local_448;
   ulong64 local_440;
@@ -6036,43 +6070,43 @@ PatchStreamer_OnPatchFileProgress
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStack_468;
-  local_448 = param_4;
-  local_440 = param_3;
+  local_448 = location;
+  local_440 = fileID;
   if (Online_PatchStreamer::s_instance.m_controllerIndex == -1) {
     Com_sprintf(local_438,0x400,"OnPatchFileProgress: Invalid controller ID. (%d, %d, %zu)\n");
     OnlineSystem::DebugLog((OnlineSystem *)&Online_PatchStreamer::s_instance,local_438);
-    local_448 = param_4;
-    local_440 = param_3;
+    local_448 = location;
+    local_440 = fileID;
     Com_sprintf(local_438,0x400,"%d, %d, %zu");
-    pOVar3 = Online_ErrorReporting::GetInstancePtr();
-    Online_ErrorReporting::ReportError(pOVar3,CONT_INVALID_PATCH_FILE_PROGRESS,local_438);
+    pOVar2 = Online_ErrorReporting::GetInstancePtr();
+    Online_ErrorReporting::ReportError(pOVar2,CONT_INVALID_PATCH_FILE_PROGRESS,local_438);
   }
   else {
-    pCVar4 = Online_PatchStreamer::GetCCSPatchData(&Online_PatchStreamer::s_instance,param_1);
-    if ((pCVar4->requestedDownload == false) || (CP < pCVar4->requestedContext)) {
+    pCVar3 = Online_PatchStreamer::GetCCSPatchData(&Online_PatchStreamer::s_instance,patchType);
+    if ((pCVar3->requestedDownload == false) || (CP < pCVar3->requestedContext)) {
       OnlineSystem::DebugLog
                 ((OnlineSystem *)&Online_PatchStreamer::s_instance,
                  "OnPatchFileProgress: File progress callback not expected. \n");
       Com_sprintf(local_438,0x400,"%d, %d, %zu");
-      pOVar3 = Online_ErrorReporting::GetInstancePtr();
-      Online_ErrorReporting::ReportError(pOVar3,MANIFEST_DOWNLOAD_PROGRESS_ERROR,local_438);
-      pCVar4 = Online_PatchStreamer::GetCCSPatchData(&Online_PatchStreamer::s_instance,param_1);
-      pCVar4->patchingStatus = PS_PATCHING_FAILED;
+      pOVar2 = Online_ErrorReporting::GetInstancePtr();
+      Online_ErrorReporting::ReportError(pOVar2,MANIFEST_DOWNLOAD_PROGRESS_ERROR,local_438);
+      pCVar3 = Online_PatchStreamer::GetCCSPatchData(&Online_PatchStreamer::s_instance,patchType);
+      pCVar3->patchingStatus = PS_PATCHING_FAILED;
       OnlineErrorManager::SetLastRecordedErrorCode
                 (&g_onlineMgr.m_errorManager,MANIFEST_DOWNLOAD_PROGRESS_ERROR,local_438);
-      iVar5 = 0;
+      iVar4 = 0;
       do {
-        if (0x40 < iVar5) break;
-        iVar5 = iVar5 + 1;
-      } while ((0x400000000000U >> ((byte)iVar5 & 0x3f) & 1) == 0);
-      pCVar4->patchingErrorCode = iVar5;
+        if (0x40 < iVar4) break;
+        iVar4 = iVar4 + 1;
+      } while ((0x400000000000U >> ((byte)iVar4 & 0x3f) & 1) == 0);
+      pCVar3->patchingErrorCode = iVar4;
     }
     else {
-      piVar1 = &pCVar4->downloadInfo[pCVar4->requestedContext].streamedPatchBytesCurrent;
-      *piVar1 = *piVar1 + param_5;
-      GVar2 = Com_GameMode_GetActiveGameMode();
+      piVar1 = &pCVar3->downloadInfo[pCVar3->requestedContext].streamedPatchBytesCurrent;
+      *piVar1 = *piVar1 + packetBytes;
+      gamemode = Com_GameMode_GetActiveGameMode();
       Online_PatchStreamer::GetPatchingProgressForMode
-                (&Online_PatchStreamer::s_instance,param_1,GVar2);
+                (&Online_PatchStreamer::s_instance,patchType,gamemode);
       Com_sprintf(local_438,0x400,"OnPatchFileProgress: patch progress %f %% \n");
       OnlineSystem::DebugLog((OnlineSystem *)&Online_PatchStreamer::s_instance,local_438);
     }
@@ -6083,7 +6117,8 @@ PatchStreamer_OnPatchFileProgress
 
 // 140E1F700  OutputCurrentState  (online/online_patchsystem.cpp:2595)
 
-void __thiscall Online_PatchStreamer::OutputCurrentState(Online_PatchStreamer *this,int param_1)
+void __thiscall
+Online_PatchStreamer::OutputCurrentState(Online_PatchStreamer *this,int controllerIndex)
 
 {
   Com_Printf(0x19,"PATCHSTREAMER SYSTEM DUMP START controllerIndex %d\n");
@@ -6108,16 +6143,16 @@ void __cdecl PS_DebugSetGameMode_f(void)
 
 {
   int iVar1;
-  GameModeType GVar2;
+  GameModeType gameMode;
   
-  GVar2 = MP;
+  gameMode = MP;
   iVar1 = Cmd_Argc();
   if (0 < iVar1) {
     iVar1 = Cmd_ArgInt(1);
-    GVar2 = (GameModeType)iVar1;
+    gameMode = (GameModeType)iVar1;
   }
   Online_PatchStreamer::ProcessDownloadActions
-            (&Online_PatchStreamer::s_instance,CCS_PATCH,GVar2,true,true);
+            (&Online_PatchStreamer::s_instance,CCS_PATCH,gameMode,true,true);
   return;
 }
 

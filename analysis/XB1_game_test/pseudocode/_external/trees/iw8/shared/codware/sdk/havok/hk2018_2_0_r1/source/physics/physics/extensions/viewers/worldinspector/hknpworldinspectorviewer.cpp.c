@@ -3,7 +3,7 @@
 // 142FF4A60  Var<hknpVdbBodies>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/core/hkreflectvar.inl:16)
 
 Var * __thiscall
-hkReflect::Var::Var<hknpVdbBodies>(Var *this,hknpVdbBodies *param_1,UnusedType param_2)
+hkReflect::Var::Var<hknpVdbBodies>(Var *this,hknpVdbBodies *addr,UnusedType __formal)
 
 {
   void *pvVar1;
@@ -15,13 +15,13 @@ hkReflect::Var::Var<hknpVdbBodies>(Var *this,hknpVdbBodies *param_1,UnusedType p
   IVar3 = (ImplPtr)0x0;
   (this->m_type).m_type = (Type *)0x0;
   this->m_impl = (ImplPtr)0x0;
-  if (param_1 == (hknpVdbBodies *)0x0) {
+  if (addr == (hknpVdbBodies *)0x0) {
     local_18.m_addr = (void *)0x0;
     local_18.m_type = (Type *)0x0;
     pAVar2 = &local_18;
   }
   else {
-    pAVar2 = exactObj(&local_18,param_1,(Type *)&hknpVdbBodies::typeData);
+    pAVar2 = exactObj(&local_18,addr,(Type *)&hknpVdbBodies::typeData);
   }
   pvVar1 = pAVar2->m_addr;
   this_00 = pAVar2->m_type;
@@ -43,7 +43,7 @@ hkReflect::Var::Var<hknpVdbBodies>(Var *this,hknpVdbBodies *param_1,UnusedType p
 
 // 142FF4B20  Var<hknpVdbBody>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/core/hkreflectvar.inl:16)
 
-Var * __thiscall hkReflect::Var::Var<hknpVdbBody>(Var *this,hknpVdbBody *param_1,UnusedType param_2)
+Var * __thiscall hkReflect::Var::Var<hknpVdbBody>(Var *this,hknpVdbBody *addr,UnusedType __formal)
 
 {
   void *pvVar1;
@@ -55,13 +55,13 @@ Var * __thiscall hkReflect::Var::Var<hknpVdbBody>(Var *this,hknpVdbBody *param_1
   IVar3 = (ImplPtr)0x0;
   (this->m_type).m_type = (Type *)0x0;
   this->m_impl = (ImplPtr)0x0;
-  if (param_1 == (hknpVdbBody *)0x0) {
+  if (addr == (hknpVdbBody *)0x0) {
     local_18.m_addr = (void *)0x0;
     local_18.m_type = (Type *)0x0;
     pAVar2 = &local_18;
   }
   else {
-    pAVar2 = exactObj(&local_18,param_1,(Type *)&hknpVdbBody::typeData);
+    pAVar2 = exactObj(&local_18,addr,(Type *)&hknpVdbBody::typeData);
   }
   pvVar1 = pAVar2->m_addr;
   this_00 = pAVar2->m_type;
@@ -83,8 +83,7 @@ Var * __thiscall hkReflect::Var::Var<hknpVdbBody>(Var *this,hknpVdbBody *param_1
 
 // 142FF4BE0  Var<hknpVdbWorld>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/core/hkreflectvar.inl:16)
 
-Var * __thiscall
-hkReflect::Var::Var<hknpVdbWorld>(Var *this,hknpVdbWorld *param_1,UnusedType param_2)
+Var * __thiscall hkReflect::Var::Var<hknpVdbWorld>(Var *this,hknpVdbWorld *addr,UnusedType __formal)
 
 {
   void *pvVar1;
@@ -96,13 +95,13 @@ hkReflect::Var::Var<hknpVdbWorld>(Var *this,hknpVdbWorld *param_1,UnusedType par
   IVar3 = (ImplPtr)0x0;
   (this->m_type).m_type = (Type *)0x0;
   this->m_impl = (ImplPtr)0x0;
-  if (param_1 == (hknpVdbWorld *)0x0) {
+  if (addr == (hknpVdbWorld *)0x0) {
     local_18.m_addr = (void *)0x0;
     local_18.m_type = (Type *)0x0;
     pAVar2 = &local_18;
   }
   else {
-    pAVar2 = exactObj(&local_18,param_1,(Type *)&hknpVdbWorld::typeData);
+    pAVar2 = exactObj(&local_18,addr,(Type *)&hknpVdbWorld::typeData);
   }
   pvVar1 = pAVar2->m_addr;
   this_00 = pAVar2->m_type;
@@ -128,8 +127,7 @@ hkReflect::Var::Var<hknpVdbWorld>(Var *this,hknpVdbWorld *param_1,UnusedType par
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
-hknpVdbWorld * __thiscall
-hknpVdbWorld::hknpVdbWorld(hknpVdbWorld *this,hknpWorld *param_1,WorldId param_2)
+hknpVdbWorld * __thiscall hknpVdbWorld::hknpVdbWorld(hknpVdbWorld *this,hknpWorld *world,WorldId id)
 
 {
   undefined1 auStack_d8 [32];
@@ -139,7 +137,7 @@ hknpVdbWorld::hknpVdbWorld(hknpVdbWorld *this,hknpWorld *param_1,WorldId param_2
   local_28 = __security_cookie ^ (ulonglong)auStack_d8;
   hknpWorldCinfo::hknpWorldCinfo((hknpWorldCinfo *)this);
   (this->m_name).m_stringAndFlag = (char *)0x0;
-  hknpWorld::getCinfo(param_1,(hknpWorldCinfo *)this);
+  hknpWorld::getCinfo(world,(hknpWorldCinfo *)this);
   local_b8.m_string._padding_ = (longlong)&local_b8.m_string.m_storage;
   local_b8.m_string._padding_._4_4_ = 0x80000080;
   local_b8.m_string._padding_._0_4_ = 1;
@@ -175,7 +173,7 @@ void __thiscall
 hkSignal3<hknpWorld_*,hknpBodyId_const_*,int>::
 MemberSlot<hknpWorldInspectorViewerEx,void_(__cdecl_hknpWorldInspectorViewerEx::*)(hknpWorld_*,hknpBodyId_const_*,int)>
 ::call(MemberSlot<hknpWorldInspectorViewerEx,void_(__cdecl_hknpWorldInspectorViewerEx::*)(hknpWorld_*,hknpBodyId_const_*,int)>
-       *this,hknpWorld *param_1,hknpBodyId *param_2,int param_3)
+       *this,hknpWorld *p0,hknpBodyId *p1,int p2)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142ff57eb. Too many branches */
@@ -191,18 +189,18 @@ MemberSlot<hknpWorldInspectorViewerEx,void_(__cdecl_hknpWorldInspectorViewerEx::
 
 void __thiscall
 hknpWorldInspectorViewerEx::onBodiesAddedSignal
-          (hknpWorldInspectorViewerEx *this,hknpWorld *param_1,hknpBodyId *param_2,int param_3)
+          (hknpWorldInspectorViewerEx *this,hknpWorld *world,hknpBodyId *bodyIds,int numBodyIds)
 
 {
-  hknpBodyId hVar1;
-  UnusedType UVar2;
-  byte bVar3;
-  int iVar4;
-  longlong *plVar5;
-  ulong64 uVar6;
+  hknpBodyId bodyId;
+  UnusedType __formal;
+  byte bVar1;
+  int iVar2;
+  longlong *plVar3;
+  ulong64 uVar4;
+  ulonglong uVar5;
+  ulonglong uVar6;
   ulonglong uVar7;
-  ulonglong uVar8;
-  ulonglong uVar9;
   uint local_res20 [2];
   hkPackInt<4> local_118;
   ulong64 local_110;
@@ -221,73 +219,73 @@ hknpWorldInspectorViewerEx::onBodiesAddedSignal
   Var local_70;
   Var local_58;
   
-  uVar9 = 0;
-  iVar4 = *(int *)(*(longlong *)&this->field_0x58 + 0x30);
-  if (0 < iVar4) {
-    plVar5 = *(longlong **)(*(longlong *)&this->field_0x58 + 0x28);
-    uVar7 = uVar9;
-    uVar8 = uVar9;
+  uVar7 = 0;
+  iVar2 = *(int *)(*(longlong *)&this->field_0x58 + 0x30);
+  if (0 < iVar2) {
+    plVar3 = *(longlong **)(*(longlong *)&this->field_0x58 + 0x28);
+    uVar5 = uVar7;
+    uVar6 = uVar7;
     do {
-      if ((hknpWorld *)*plVar5 == param_1) {
-        local_118 = (hkPackInt<4>)((ulonglong)(((uint)uVar8 ^ (uint)this) & 0xf) ^ (ulonglong)this);
+      if ((hknpWorld *)*plVar3 == world) {
+        local_118 = (hkPackInt<4>)((ulonglong)(((uint)uVar6 ^ (uint)this) & 0xf) ^ (ulonglong)this);
         goto LAB_142ff5980;
       }
-      uVar8 = (ulonglong)((uint)uVar8 + 1);
-      uVar7 = uVar7 + 1;
-      plVar5 = plVar5 + 2;
-    } while ((longlong)uVar7 < (longlong)iVar4);
+      uVar6 = (ulonglong)((uint)uVar6 + 1);
+      uVar5 = uVar5 + 1;
+      plVar3 = plVar3 + 2;
+    } while ((longlong)uVar5 < (longlong)iVar2);
   }
   local_118 = (hkPackInt<4>)((ulonglong)this | 0xf);
 LAB_142ff5980:
-  if (0 < param_3) {
+  if (0 < numBodyIds) {
     local_f0 = (longlong *)&this->field_0x18;
     local_100 = local_118;
     local_f8 = local_118;
     local_e8 = hkPack::Pack<unsigned___int64,hkPack::hkPackInt<4>_>(&local_118);
-    UVar2 = local_res20[0]._0_1_;
+    __formal = local_res20[0]._0_1_;
     do {
-      hVar1.m_serialAndIndex = param_2[uVar9].m_serialAndIndex;
-      local_res20[0] = hVar1.m_serialAndIndex;
-      bVar3 = hkServerObjectSerializer::getOrCreateTypeStreamId
+      bodyId.m_serialAndIndex = bodyIds[uVar7].m_serialAndIndex;
+      local_res20[0] = bodyId.m_serialAndIndex;
+      bVar1 = hkServerObjectSerializer::getOrCreateTypeStreamId
                         (*(hkServerObjectSerializer **)(*(longlong *)&this->field_0x38 + 0x38),
                          (Type *)&hknpVdbBody::typeData);
       local_110 = hkPack::Pack<unsigned___int64,hkPack::hkPackInt<4>,unsigned_int>
                             (&local_100,local_res20);
-      local_110 = ((ulonglong)bVar3 << 0x26) + local_110;
-      local_res20[0] = hVar1.m_serialAndIndex;
-      bVar3 = hkServerObjectSerializer::getOrCreateTypeStreamId
+      local_110 = ((ulonglong)bVar1 << 0x26) + local_110;
+      local_res20[0] = bodyId.m_serialAndIndex;
+      bVar1 = hkServerObjectSerializer::getOrCreateTypeStreamId
                         (*(hkServerObjectSerializer **)(*(longlong *)&this->field_0x38 + 0x38),
                          (Type *)hkDebugDisplayMarker::typeData);
-      uVar6 = hkPack::Pack<unsigned___int64,hkPack::hkPackInt<4>,unsigned_int>
+      uVar4 = hkPack::Pack<unsigned___int64,hkPack::hkPackInt<4>,unsigned_int>
                         (&local_f8,local_res20);
-      local_118 = (hkPackInt<4>)(((ulonglong)bVar3 << 0x26) + uVar6);
-      bVar3 = hkServerObjectSerializer::getOrCreateTypeStreamId
+      local_118 = (hkPackInt<4>)(((ulonglong)bVar1 << 0x26) + uVar4);
+      bVar1 = hkServerObjectSerializer::getOrCreateTypeStreamId
                         (*(hkServerObjectSerializer **)(*(longlong *)&this->field_0x38 + 0x38),
                          (Type *)&hknpVdbBodies::typeData);
-      hknpVdbBody::hknpVdbBody(&local_80,param_1,hVar1);
-      hkReflect::Var::Var<hknpVdbBody>(&local_58,&local_80,UVar2);
+      hknpVdbBody::hknpVdbBody(&local_80,world,bodyId);
+      hkReflect::Var::Var<hknpVdbBody>(&local_58,&local_80,__formal);
       local_108[0].m_type = IMMEDIATE;
-      hkReflect::Var::Var<hkDebugDisplayMarker>(&local_70,local_108,UVar2);
-      iVar4 = (**(code **)(*local_f0 + 0x10))();
+      hkReflect::Var::Var<hkDebugDisplayMarker>(&local_70,local_108,__formal);
+      iVar2 = (**(code **)(*local_f0 + 0x10))();
       local_e0.m_begin = &local_58;
       local_e0.m_end = (Var *)&stack0xffffffffffffffc0;
       local_d0.m_begin = &local_110;
       local_d0.m_end = (ulong64 *)local_108;
       hkServerObjectHandler::addObjects
                 ((hkServerObjectHandler *)(*(longlong *)&this->field_0x38 + 0x20),&local_d0,
-                 &local_e0,(hkObjectFlags)0x3,iVar4);
+                 &local_e0,(hkObjectFlags)0x3,iVar2);
       local_c0.m_begin = &local_70;
       local_c0.m_end = &local_58;
       local_b0.m_begin = (ulong64 *)&local_118;
       local_b0.m_end = &local_110;
       hkServerObjectHandler::addObjects
                 ((hkServerObjectHandler *)(*(longlong *)&this->field_0x38 + 0x20),&local_b0,
-                 &local_c0,(hkObjectFlags)0x0,iVar4);
+                 &local_c0,(hkObjectFlags)0x0,iVar2);
       local_a0.m_begin = &local_110;
       local_a0.m_end = (ulong64 *)local_108;
       hkServerObjectHandler::connect
                 ((hkServerObjectHandler *)(*(longlong *)&this->field_0x38 + 0x28),
-                 local_e8 + ((ulonglong)bVar3 << 0x26),&local_a0,0);
+                 local_e8 + ((ulonglong)bVar1 << 0x26),&local_a0,0);
       local_90.m_begin = (ulong64 *)&local_118;
       local_90.m_end = &local_110;
       hkServerObjectHandler::connect
@@ -302,8 +300,8 @@ LAB_142ff5980:
                   ((Impl *)((ulonglong)local_58.m_impl & 0xfffffffffffffffe));
       }
       hkStringPtr::~hkStringPtr(&local_80.m_name);
-      uVar9 = uVar9 + 1;
-    } while ((longlong)uVar9 < (longlong)param_3);
+      uVar7 = uVar7 + 1;
+    } while ((longlong)uVar7 < (longlong)numBodyIds);
   }
   return;
 }
@@ -315,20 +313,20 @@ uint __thiscall
 hkSignal3<hknpWorld_*,hknpBodyId_const_*,int>::
 MemberSlot<hknpWorldInspectorViewerEx,void_(__cdecl_hknpWorldInspectorViewerEx::*)(hknpWorld_*,hknpBodyId_const_*,int)>
 ::matchMethod(MemberSlot<hknpWorldInspectorViewerEx,void_(__cdecl_hknpWorldInspectorViewerEx::*)(hknpWorld_*,hknpBodyId_const_*,int)>
-              *this,void *param_1,int param_2)
+              *this,void *methodData,int methodLength)
 
 {
   bool bVar1;
   
-  if ((*(longlong *)param_1 == *(longlong *)&this->m_method) &&
-     ((*(longlong *)param_1 == 0 ||
-      (*(int *)((longlong)param_1 + 8) == *(int *)&(this->m_method).field_0x8)))) {
+  if ((*(longlong *)methodData == *(longlong *)&this->m_method) &&
+     ((*(longlong *)methodData == 0 ||
+      (*(int *)((longlong)methodData + 8) == *(int *)&(this->m_method).field_0x8)))) {
     bVar1 = true;
   }
   else {
     bVar1 = false;
   }
-  if ((param_2 == 0x10) && (bVar1)) {
+  if ((methodLength == 0x10) && (bVar1)) {
     return 1;
   }
   return 0;
@@ -341,7 +339,7 @@ void __thiscall
 hkSignal3<hknpWorld_*,hknpBodyId_const_*,int>::
 MemberSlot<hknpWorldInspectorViewerEx,void_(__cdecl_hknpWorldInspectorViewerEx::*)(hknpWorld_*,hknpBodyId_const_*,int)>
 ::subscribe(MemberSlot<hknpWorldInspectorViewerEx,void_(__cdecl_hknpWorldInspectorViewerEx::*)(hknpWorld_*,hknpBodyId_const_*,int)>
-            *this,hkSignal3<hknpWorld_*,hknpBodyId_const_*,int> *param_1)
+            *this,hkSignal3<hknpWorld_*,hknpBodyId_const_*,int> *signal)
 
 {
   pmf_bef20bb7 local_18;
@@ -349,7 +347,7 @@ MemberSlot<hknpWorldInspectorViewerEx,void_(__cdecl_hknpWorldInspectorViewerEx::
   local_18._0_8_ = *(undefined8 *)&this->m_method;
   local_18._8_8_ = *(undefined8 *)&(this->m_method).field_0x8;
   subscribe<hknpWorldInspectorViewerEx,void_(__cdecl_hknpWorldInspectorViewerEx::*)(hknpWorld_*,hknpBodyId_const_*,int)>
-            (param_1,(hknpWorldInspectorViewerEx *)this->_padding_,&local_18,"Unnamed");
+            (signal,(hknpWorldInspectorViewerEx *)this->_padding_,&local_18,"Unnamed");
   return;
 }
 
@@ -360,11 +358,11 @@ void __thiscall
 hkSignal3<hknpWorld_*,hknpBodyId_const_*,int>::
 MemberSlot<hknpWorldInspectorViewerEx,void_(__cdecl_hknpWorldInspectorViewerEx::*)(hknpWorld_*,hknpBodyId_const_*,int)>
 ::getMethod(MemberSlot<hknpWorldInspectorViewerEx,void_(__cdecl_hknpWorldInspectorViewerEx::*)(hknpWorld_*,hknpBodyId_const_*,int)>
-            *this,void **param_1,int *param_2)
+            *this,void **methodDataOut,int *methodLengthOut)
 
 {
-  *param_1 = &this->m_method;
-  *param_2 = 0x10;
+  *methodDataOut = &this->m_method;
+  *methodLengthOut = 0x10;
   return;
 }
 
@@ -375,7 +373,7 @@ MemberSlot<hknpWorldInspectorViewerEx,void_(__cdecl_hknpWorldInspectorViewerEx::
 
 void __thiscall
 hknpWorldInspectorViewerEx::onBodiesRemovedSignal
-          (hknpWorldInspectorViewerEx *this,hknpWorld *param_1,hknpBodyId *param_2,int param_3)
+          (hknpWorldInspectorViewerEx *this,hknpWorld *world,hknpBodyId *bodyIds,int numBodyIds)
 
 {
   int iVar1;
@@ -409,7 +407,7 @@ hknpWorldInspectorViewerEx::onBodiesRemovedSignal
     uVar8 = uVar7;
     uVar9 = uVar7;
     do {
-      if ((hknpWorld *)*plVar6 == param_1) {
+      if ((hknpWorld *)*plVar6 == world) {
         local_88 = (hkPackInt<4>)
                    ((ulonglong)(((uint)uVar9 ^ local_res8) & 0xf) ^ CONCAT44(uStackX_c,local_res8));
         goto LAB_142ff5d20;
@@ -421,7 +419,7 @@ hknpWorldInspectorViewerEx::onBodiesRemovedSignal
   }
   local_88 = (hkPackInt<4>)(CONCAT44(uStackX_c,local_res8) | 0xf);
 LAB_142ff5d20:
-  if (0 < param_3) {
+  if (0 < numBodyIds) {
     puVar10 = &local_78;
     ppuVar11 = &local_68;
     puVar12 = &local_78;
@@ -432,7 +430,7 @@ LAB_142ff5d20:
     local_58[0].m_begin = puVar12;
     local_58[0].m_end = (ulong64 *)ppuVar13;
     do {
-      uVar2 = param_2[uVar7].m_serialAndIndex;
+      uVar2 = bodyIds[uVar7].m_serialAndIndex;
       local_res20[0] = uVar2;
       bVar3 = hkServerObjectSerializer::getOrCreateTypeStreamId
                         (*(hkServerObjectSerializer **)(*(longlong *)&this->field_0x38 + 0x38),
@@ -456,7 +454,7 @@ LAB_142ff5d20:
       local_58[0].m_end = (ulong64 *)ppuVar13;
       (**(code **)(*plVar6 + 0x10))(plVar6,local_58,3);
       uVar7 = uVar7 + 1;
-    } while ((longlong)uVar7 < (longlong)param_3);
+    } while ((longlong)uVar7 < (longlong)numBodyIds);
   }
   return;
 }
@@ -465,11 +463,11 @@ LAB_142ff5d20:
 // 142FF5EC0  registerViewer  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/extensions/viewers/worldinspector/hknpworldinspectorviewer.cpp:95)
 // global s_tag register:00000000 HighGlobal int (4)
 
-void __cdecl hknpWorldInspectorViewer::registerViewer(hkProcessFactory *param_1)
+void __cdecl hknpWorldInspectorViewer::registerViewer(hkProcessFactory *factory)
 
 {
   s_tag = hkProcessFactory::registerProcess
-                    (param_1,"Physics/Inspection/Worlds",create,(hkProcessRegisterFlags)0x0);
+                    (factory,"Physics/Inspection/Worlds",create,(hkProcessRegisterFlags)0x0);
   return;
 }
 
@@ -479,7 +477,7 @@ void __cdecl hknpWorldInspectorViewer::registerViewer(hkProcessFactory *param_1)
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
 hkProcess * __cdecl
-hknpWorldInspectorViewer::create(hkArray<hkProcessContext_*,hkContainerHeapAllocator> *param_1)
+hknpWorldInspectorViewer::create(hkArray<hkProcessContext_*,hkContainerHeapAllocator> *contexts)
 
 {
   hkMemoryRouter *phVar1;
@@ -495,8 +493,8 @@ hknpWorldInspectorViewer::create(hkArray<hkProcessContext_*,hkContainerHeapAlloc
            (**(code **)((longlong)*phVar1->m_heap + 8))(phVar1->m_heap,0x70);
   phVar3 = (hknpWorldInspectorViewer *)0x0;
   if (phVar2 != (hknpWorldInspectorViewer *)0x0) {
-    local_18.m_begin = *(hkProcessContext ***)param_1;
-    local_18.m_end = local_18.m_begin + *(int *)&param_1->field_0x8;
+    local_18.m_begin = *(hkProcessContext ***)contexts;
+    local_18.m_end = local_18.m_begin + *(int *)&contexts->field_0x8;
     phVar3 = hknpWorldInspectorViewer(phVar2,&local_18);
   }
   phVar2 = (hknpWorldInspectorViewer *)&phVar3->_padding_;
@@ -511,10 +509,10 @@ hknpWorldInspectorViewer::create(hkArray<hkProcessContext_*,hkContainerHeapAlloc
 
 hknpWorldInspectorViewer * __thiscall
 hknpWorldInspectorViewer::hknpWorldInspectorViewer
-          (hknpWorldInspectorViewer *this,hkArrayView<hkProcessContext_*> *param_1)
+          (hknpWorldInspectorViewer *this,hkArrayView<hkProcessContext_*> *contexts)
 
 {
-  hknpViewer::hknpViewer((hknpViewer *)this,param_1);
+  hknpViewer::hknpViewer((hknpViewer *)this,contexts);
   this->_padding_ = (longlong)vftable_for_hkReferencedObject_;
   this->_padding_ = (longlong)vftable_for_hkProcess_;
   return this;
@@ -539,7 +537,7 @@ void __thiscall hknpWorldInspectorViewer::~hknpWorldInspectorViewer(hknpWorldIns
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 void __thiscall
-hknpWorldInspectorViewer::worldAddedCallback(hknpWorldInspectorViewer *this,hknpWorld *param_1)
+hknpWorldInspectorViewer::worldAddedCallback(hknpWorldInspectorViewer *this,hknpWorld *world)
 
 {
   if ((this->_padding_ != 0) && ((char)this->_padding_ != '\0')) {
@@ -557,7 +555,7 @@ hknpWorldInspectorViewer::worldAddedCallback(hknpWorldInspectorViewer *this,hknp
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 void __thiscall
-hknpWorldInspectorViewer::worldRemovedCallback(hknpWorldInspectorViewer *this,hknpWorld *param_1)
+hknpWorldInspectorViewer::worldRemovedCallback(hknpWorldInspectorViewer *this,hknpWorld *world)
 
 {
   if ((this->_padding_ != 0) && ((char)this->_padding_ != '\0')) {
@@ -579,20 +577,20 @@ hknpWorldInspectorViewer::worldRemovedCallback(hknpWorldInspectorViewer *this,hk
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 void __thiscall
-hknpWorldInspectorViewer::addToObjectHandler(hknpWorldInspectorViewer *this,hknpWorld *param_1)
+hknpWorldInspectorViewer::addToObjectHandler(hknpWorldInspectorViewer *this,hknpWorld *world)
 
 {
-  hknpBodyId hVar1;
-  hknpWorldInspectorViewer *phVar2;
-  byte bVar3;
-  int iVar4;
-  longlong *plVar5;
-  ulong64 uVar6;
-  longlong lVar7;
-  uint uVar8;
-  Var *pVVar9;
-  WorldId WVar10;
-  uint uVar11;
+  hknpBodyId bodyId;
+  hknpWorldInspectorViewer *phVar1;
+  byte bVar2;
+  int iVar3;
+  longlong *plVar4;
+  ulong64 uVar5;
+  longlong lVar6;
+  uint uVar7;
+  Var *pVVar8;
+  WorldId id;
+  uint uVar9;
   undefined1 auStackY_2d8 [32];
   UnusedType local_2a8 [8];
   hknpWorldInspectorViewer *local_2a0;
@@ -619,34 +617,34 @@ hknpWorldInspectorViewer::addToObjectHandler(hknpWorldInspectorViewer *this,hknp
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_2d8;
-  uVar8 = 0;
-  iVar4 = *(int *)(this->_padding_ + 0x30);
-  if (0 < iVar4) {
-    plVar5 = *(longlong **)(this->_padding_ + 0x28);
-    lVar7 = 0;
+  uVar7 = 0;
+  iVar3 = *(int *)(this->_padding_ + 0x30);
+  if (0 < iVar3) {
+    plVar4 = *(longlong **)(this->_padding_ + 0x28);
+    lVar6 = 0;
     do {
-      if ((hknpWorld *)*plVar5 == param_1) {
-        WVar10.m_value =
-             (hkPackInt<4>)
-             ((ulonglong)((uVar8 ^ (uint)local_288.m_begin) & 0xf) ^ (ulonglong)local_288.m_begin);
+      if ((hknpWorld *)*plVar4 == world) {
+        id.m_value = (hkPackInt<4>)
+                     ((ulonglong)((uVar7 ^ (uint)local_288.m_begin) & 0xf) ^
+                     (ulonglong)local_288.m_begin);
         goto LAB_142ff5120;
       }
-      uVar8 = uVar8 + 1;
-      lVar7 = lVar7 + 1;
-      plVar5 = plVar5 + 2;
-    } while (lVar7 < iVar4);
+      uVar7 = uVar7 + 1;
+      lVar6 = lVar6 + 1;
+      plVar4 = plVar4 + 2;
+    } while (lVar6 < iVar3);
   }
-  WVar10.m_value = (hkPackInt<4>)((ulonglong)local_288.m_begin | 0xf);
+  id.m_value = (hkPackInt<4>)((ulonglong)local_288.m_begin | 0xf);
 LAB_142ff5120:
   local_2a0 = this;
-  local_298 = WVar10.m_value;
-  local_230._8_8_ = param_1;
-  bVar3 = hkServerObjectSerializer::getOrCreateTypeStreamId
+  local_298 = id.m_value;
+  local_230._8_8_ = world;
+  bVar2 = hkServerObjectSerializer::getOrCreateTypeStreamId
                     (*(hkServerObjectSerializer **)(this->_padding_ + 0x38),
                      (Type *)&hknpVdbWorld::typeData);
-  uVar6 = hkPack::Pack<unsigned___int64,hkPack::hkPackInt<4>_>(&local_298);
-  local_258._0_8_ = ((ulonglong)bVar3 << 0x26) + uVar6;
-  hknpVdbWorld::hknpVdbWorld((hknpVdbWorld *)(local_190 + 8),param_1,WVar10);
+  uVar5 = hkPack::Pack<unsigned___int64,hkPack::hkPackInt<4>_>(&local_298);
+  local_258._0_8_ = ((ulonglong)bVar2 << 0x26) + uVar5;
+  hknpVdbWorld::hknpVdbWorld((hknpVdbWorld *)(local_190 + 8),world,id);
   hkReflect::Var::Var<hknpVdbWorld>(&local_278,(hknpVdbWorld *)(local_190 + 8),local_2a8[0]);
   local_288.m_begin = &local_278;
   local_288.m_end = (Var *)local_260;
@@ -666,12 +664,12 @@ LAB_142ff5120:
   }
   hkStringPtr::~hkStringPtr(&local_188.m_name);
   hknpWorldCinfo::~hknpWorldCinfo((hknpWorldCinfo *)(local_190 + 8));
-  local_298 = WVar10.m_value;
-  bVar3 = hkServerObjectSerializer::getOrCreateTypeStreamId
+  local_298 = id.m_value;
+  bVar2 = hkServerObjectSerializer::getOrCreateTypeStreamId
                     (*(hkServerObjectSerializer **)(this->_padding_ + 0x38),
                      (Type *)&hknpVdbBodies::typeData);
-  uVar6 = hkPack::Pack<unsigned___int64,hkPack::hkPackInt<4>_>(&local_298);
-  local_238 = (undefined1  [8])(((ulonglong)bVar3 << 0x26) + uVar6);
+  uVar5 = hkPack::Pack<unsigned___int64,hkPack::hkPackInt<4>_>(&local_298);
+  local_238 = (undefined1  [8])(((ulonglong)bVar2 << 0x26) + uVar5);
   hkReflect::Var::Var<hknpVdbBodies>(&local_278,(hknpVdbBodies *)local_2a8,local_2a8[0]);
   local_288.m_begin = &local_278;
   local_288.m_end = (Var *)local_260;
@@ -689,19 +687,19 @@ LAB_142ff5120:
     hkReflect::Detail::Impl::removeReference
               ((Impl *)((ulonglong)local_278.m_impl & 0xfffffffffffffffe));
   }
-  uVar8 = 0;
-  pVVar9 = *(Var **)&(param_1->m_bodyManager).m_bodies.m_objects;
-  uVar11 = (param_1->m_bodyManager).m_bodies.m_peakIndex + 1;
-  local_288.m_begin = pVVar9;
-  if ((param_1->m_bodyManager).m_bodies.m_numAllocated != 0) {
-    if ((pVVar9[2].m_impl.field_0x4 & 0xf) != 0) goto LAB_142ff5373;
-    uVar8 = 1;
-    if (1 < uVar11) {
+  uVar7 = 0;
+  pVVar8 = *(Var **)&(world->m_bodyManager).m_bodies.m_objects;
+  uVar9 = (world->m_bodyManager).m_bodies.m_peakIndex + 1;
+  local_288.m_begin = pVVar8;
+  if ((world->m_bodyManager).m_bodies.m_numAllocated != 0) {
+    if ((pVVar8[2].m_impl.field_0x4 & 0xf) != 0) goto LAB_142ff5373;
+    uVar7 = 1;
+    if (1 < uVar9) {
       do {
-        if ((*(byte *)((ulonglong)uVar8 * 0xb0 + 0x44 + (longlong)pVVar9) & 0xf) != 0)
+        if ((*(byte *)((ulonglong)uVar7 * 0xb0 + 0x44 + (longlong)pVVar8) & 0xf) != 0)
         goto joined_r0x000142ff535a;
-        uVar8 = uVar8 + 1;
-      } while (uVar8 < uVar11);
+        uVar7 = uVar7 + 1;
+      } while (uVar7 < uVar9);
     }
   }
 LAB_142ff55da:
@@ -709,71 +707,71 @@ LAB_142ff55da:
   local_278.m_addr = hknpWorldInspectorViewerEx::onBodiesAddedSignal;
   hkSignal3<hknpWorld_*,hknpBodyId_const_*,int>::
   subscribe<hknpWorldInspectorViewerEx,void_(__cdecl_hknpWorldInspectorViewerEx::*)(hknpWorld_*,hknpBodyId_const_*,int)>
-            ((hkSignal3<hknpWorld_*,hknpBodyId_const_*,int> *)((longlong)param_1 + 0x918),
+            ((hkSignal3<hknpWorld_*,hknpBodyId_const_*,int> *)((longlong)world + 0x918),
              (hknpWorldInspectorViewerEx *)this,(pmf_bef20bb7 *)&local_278,(char *)0x0);
   local_278.m_type.m_type = (Type *)((ulonglong)local_278.m_type.m_type._4_4_ << 0x20);
   local_278.m_addr = hknpWorldInspectorViewerEx::onBodiesRemovedSignal;
   hkSignal3<hknpWorld_*,hknpBodyId_const_*,int>::
   subscribe<hknpWorldInspectorViewerEx,void_(__cdecl_hknpWorldInspectorViewerEx::*)(hknpWorld_*,hknpBodyId_const_*,int)>
-            ((hkSignal3<hknpWorld_*,hknpBodyId_const_*,int> *)((longlong)param_1 + 0x920),
+            ((hkSignal3<hknpWorld_*,hknpBodyId_const_*,int> *)((longlong)world + 0x920),
              (hknpWorldInspectorViewerEx *)this,(pmf_bef20bb7 *)&local_278,(char *)0x0);
   return;
 joined_r0x000142ff535a:
-  while (uVar8 != 0xffffffff) {
+  while (uVar7 != 0xffffffff) {
 LAB_142ff5373:
-    if (*(int *)((ulonglong)uVar8 * 0xb0 + 0x74 + (longlong)pVVar9) != -1) {
-      hVar1.m_serialAndIndex = *(uint *)((ulonglong)uVar8 * 0xb0 + 0x70 + (longlong)pVVar9);
-      local_290._0_4_ = hVar1.m_serialAndIndex;
-      local_248.m_type = (Type *)WVar10.m_value;
-      bVar3 = hkServerObjectSerializer::getOrCreateTypeStreamId
+    if (*(int *)((ulonglong)uVar7 * 0xb0 + 0x74 + (longlong)pVVar8) != -1) {
+      bodyId.m_serialAndIndex = *(uint *)((ulonglong)uVar7 * 0xb0 + 0x70 + (longlong)pVVar8);
+      local_290._0_4_ = bodyId.m_serialAndIndex;
+      local_248.m_type = (Type *)id.m_value;
+      bVar2 = hkServerObjectSerializer::getOrCreateTypeStreamId
                         (*(hkServerObjectSerializer **)(local_2a0->_padding_ + 0x38),
                          (Type *)&hknpVdbBody::typeData);
-      uVar6 = hkPack::Pack<unsigned___int64,hkPack::hkPackInt<4>,unsigned_int>
+      uVar5 = hkPack::Pack<unsigned___int64,hkPack::hkPackInt<4>,unsigned_int>
                         ((hkPackInt<4> *)&local_248,(uint *)&local_290);
-      local_258._8_8_ = ((ulonglong)bVar3 << 0x26) + uVar6;
-      local_290._0_4_ = hVar1.m_serialAndIndex;
-      local_248.m_type = (Type *)WVar10.m_value;
-      bVar3 = hkServerObjectSerializer::getOrCreateTypeStreamId
+      local_258._8_8_ = ((ulonglong)bVar2 << 0x26) + uVar5;
+      local_290._0_4_ = bodyId.m_serialAndIndex;
+      local_248.m_type = (Type *)id.m_value;
+      bVar2 = hkServerObjectSerializer::getOrCreateTypeStreamId
                         (*(hkServerObjectSerializer **)(local_2a0->_padding_ + 0x38),
                          (Type *)hkDebugDisplayMarker::typeData);
-      uVar6 = hkPack::Pack<unsigned___int64,hkPack::hkPackInt<4>,unsigned_int>
+      uVar5 = hkPack::Pack<unsigned___int64,hkPack::hkPackInt<4>,unsigned_int>
                         ((hkPackInt<4> *)&local_248,(uint *)&local_290);
-      local_298 = (hkPackInt<4>)(((ulonglong)bVar3 << 0x26) + uVar6);
-      local_248.m_type = (Type *)WVar10.m_value;
-      bVar3 = hkServerObjectSerializer::getOrCreateTypeStreamId
+      local_298 = (hkPackInt<4>)(((ulonglong)bVar2 << 0x26) + uVar5);
+      local_248.m_type = (Type *)id.m_value;
+      bVar2 = hkServerObjectSerializer::getOrCreateTypeStreamId
                         (*(hkServerObjectSerializer **)(local_2a0->_padding_ + 0x38),
                          (Type *)&hknpVdbBodies::typeData);
-      hknpVdbBody::hknpVdbBody((hknpVdbBody *)&local_278,(hknpWorld *)local_230._8_8_,hVar1);
+      hknpVdbBody::hknpVdbBody((hknpVdbBody *)&local_278,(hknpWorld *)local_230._8_8_,bodyId);
       hkReflect::Var::Var<hknpVdbBody>(&local_1a8,(hknpVdbBody *)&local_278,local_2a8[0]);
       local_230._0_4_ = IMMEDIATE;
       hkReflect::Var::Var<hkDebugDisplayMarker>
                 (&local_1c0,(hkDebugDisplayMarker *)local_230,local_2a8[0]);
-      iVar4 = (**(code **)(local_2a0->_padding_ + 0x10))();
+      iVar3 = (**(code **)(local_2a0->_padding_ + 0x10))();
       local_230._16_8_ = &local_1a8;
       local_218 = local_190;
       local_210.m_begin = (ulong64 *)(local_258 + 8);
       local_210.m_end = (ulong64 *)&local_248;
       hkServerObjectHandler::addObjects
                 ((hkServerObjectHandler *)(local_2a0->_padding_ + 0x20),&local_210,
-                 (hkArrayView<hkReflect::Var> *)(local_230 + 0x10),(hkObjectFlags)0x3,iVar4);
+                 (hkArrayView<hkReflect::Var> *)(local_230 + 0x10),(hkObjectFlags)0x3,iVar3);
       local_200.m_begin = &local_1c0;
       local_200.m_end = &local_1a8;
       local_1f0.m_begin = (ulong64 *)&local_298;
       local_1f0.m_end = &local_290;
       hkServerObjectHandler::addObjects
                 ((hkServerObjectHandler *)(local_2a0->_padding_ + 0x20),&local_1f0,&local_200,
-                 (hkObjectFlags)0x0,iVar4);
+                 (hkObjectFlags)0x0,iVar3);
       local_1e0.m_begin = (ulong64 *)(local_258 + 8);
       local_1e0.m_end = (ulong64 *)&local_248;
-      uVar6 = hkPack::Pack<unsigned___int64,hkPack::hkPackInt<4>_>((hkPackInt<4> *)&local_248);
-      phVar2 = local_2a0;
+      uVar5 = hkPack::Pack<unsigned___int64,hkPack::hkPackInt<4>_>((hkPackInt<4> *)&local_248);
+      phVar1 = local_2a0;
       hkServerObjectHandler::connect
                 ((hkServerObjectHandler *)(local_2a0->_padding_ + 0x28),
-                 ((ulonglong)bVar3 << 0x26) + uVar6,&local_1e0,0);
+                 ((ulonglong)bVar2 << 0x26) + uVar5,&local_1e0,0);
       local_1d0.m_begin = (ulong64 *)&local_298;
       local_1d0.m_end = &local_290;
       hkServerObjectHandler::connect
-                ((hkServerObjectHandler *)(phVar2->_padding_ + 0x28),local_258._8_8_,&local_1d0,0);
+                ((hkServerObjectHandler *)(phVar1->_padding_ + 0x28),local_258._8_8_,&local_1d0,0);
       if (((ulonglong)local_1c0.m_impl & 1) != 0) {
         hkReflect::Detail::Impl::removeReference
                   ((Impl *)((ulonglong)local_1c0.m_impl & 0xfffffffffffffffe));
@@ -783,14 +781,14 @@ LAB_142ff5373:
                   ((Impl *)((ulonglong)local_1a8.m_impl & 0xfffffffffffffffe));
       }
       hkStringPtr::~hkStringPtr((hkStringPtr *)&local_278.m_type);
-      pVVar9 = local_288.m_begin;
+      pVVar8 = local_288.m_begin;
     }
     do {
-      uVar8 = uVar8 + 1;
+      uVar7 = uVar7 + 1;
       this = local_2a0;
-      param_1 = (hknpWorld *)local_230._8_8_;
-      if (uVar11 <= uVar8) goto LAB_142ff55da;
-    } while ((*(byte *)((ulonglong)uVar8 * 0xb0 + 0x44 + (longlong)pVVar9) & 0xf) == 0);
+      world = (hknpWorld *)local_230._8_8_;
+      if (uVar9 <= uVar7) goto LAB_142ff55da;
+    } while ((*(byte *)((ulonglong)uVar7 * 0xb0 + 0x44 + (longlong)pVVar8) & 0xf) == 0);
   }
   goto LAB_142ff55da;
 }
@@ -803,8 +801,8 @@ LAB_142ff5373:
 Slot * __thiscall
 hkSignal3<hknpWorld_*,hknpBodyId_const_*,int>::
 subscribe<hknpWorldInspectorViewerEx,void_(__cdecl_hknpWorldInspectorViewerEx::*)(hknpWorld_*,hknpBodyId_const_*,int)>
-          (hkSignal3<hknpWorld_*,hknpBodyId_const_*,int> *this,hknpWorldInspectorViewerEx *param_1,
-          pmf_bef20bb7 *param_2,char *param_3)
+          (hkSignal3<hknpWorld_*,hknpBodyId_const_*,int> *this,hknpWorldInspectorViewerEx *object,
+          pmf_bef20bb7 *method,char *name)
 
 {
   undefined8 uVar1;
@@ -818,11 +816,11 @@ subscribe<hknpWorldInspectorViewerEx,void_(__cdecl_hknpWorldInspectorViewerEx::*
   }
   pSVar4 = (Slot *)(**(code **)((longlong)*phVar3->m_heap + 8))(phVar3->m_heap,0x28);
   if (pSVar4 != (Slot *)0x0) {
-    uVar1 = *(undefined8 *)param_2;
-    uVar2 = *(undefined8 *)&param_2->field_0x8;
+    uVar1 = *(undefined8 *)method;
+    uVar2 = *(undefined8 *)&method->field_0x8;
     *(undefined ***)pSVar4 = hkSlot::vftable;
     *(ulonglong *)&pSVar4->field_0x8 = (ulonglong)*this & 0xfffffffffffffffc;
-    *(hknpWorldInspectorViewerEx **)&pSVar4->field_0x10 = param_1;
+    *(hknpWorldInspectorViewerEx **)&pSVar4->field_0x10 = object;
     *this = (hkSignal3<hknpWorld_*,hknpBodyId_const_*,int>)((ulonglong)*this & 3);
     *this = (hkSignal3<hknpWorld_*,hknpBodyId_const_*,int>)((ulonglong)*this | (ulonglong)pSVar4);
     *(undefined ***)pSVar4 =
@@ -842,7 +840,7 @@ subscribe<hknpWorldInspectorViewerEx,void_(__cdecl_hknpWorldInspectorViewerEx::*
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 void __thiscall
-hknpWorldInspectorViewer::removeFromObjectHandler(hknpWorldInspectorViewer *this,hknpWorld *param_1)
+hknpWorldInspectorViewer::removeFromObjectHandler(hknpWorldInspectorViewer *this,hknpWorld *world)
 
 {
   int iVar1;
@@ -876,7 +874,7 @@ hknpWorldInspectorViewer::removeFromObjectHandler(hknpWorldInspectorViewer *this
     plVar6 = *(longlong **)(this->_padding_ + 0x28);
     lVar9 = 0;
     do {
-      if ((hknpWorld *)*plVar6 == param_1) {
+      if ((hknpWorld *)*plVar6 == world) {
         hVar8 = (hkPackInt<4>)
                 ((ulonglong)((uVar10 ^ local_res8.m_value) & 0xf) ^ (ulonglong)local_res8);
         goto LAB_142ff5f5c;
@@ -888,11 +886,11 @@ hknpWorldInspectorViewer::removeFromObjectHandler(hknpWorldInspectorViewer *this
   }
   hVar8 = (hkPackInt<4>)((ulonglong)local_res8 | 0xf);
 LAB_142ff5f5c:
-  hkSignal::unsubscribeAll((hkSignal *)&(param_1->m_signals).m_bodiesAdded,this);
-  hkSignal::unsubscribeAll((hkSignal *)&(param_1->m_signals).m_bodiesRemoved,this);
-  lVar9 = *(longlong *)&(param_1->m_bodyManager).m_bodies.m_objects;
-  uVar10 = (param_1->m_bodyManager).m_bodies.m_peakIndex + 1;
-  if ((param_1->m_bodyManager).m_bodies.m_numAllocated != 0) {
+  hkSignal::unsubscribeAll((hkSignal *)&(world->m_signals).m_bodiesAdded,this);
+  hkSignal::unsubscribeAll((hkSignal *)&(world->m_signals).m_bodiesRemoved,this);
+  lVar9 = *(longlong *)&(world->m_bodyManager).m_bodies.m_objects;
+  uVar10 = (world->m_bodyManager).m_bodies.m_peakIndex + 1;
+  if ((world->m_bodyManager).m_bodies.m_numAllocated != 0) {
     if ((*(byte *)(lVar9 + 0x44) & 0xf) == 0) {
       uVar7 = 1;
       if (1 < uVar10) {
@@ -974,13 +972,13 @@ LAB_142ff6117:
 
 // 142FF4CA0  Pack<unsigned___int64,hkPack::hkPackInt<4>_>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/util/hkpack.h:250)
 
-ulong64 __cdecl hkPack::Pack<unsigned___int64,hkPack::hkPackInt<4>_>(hkPackInt<4> *param_1)
+ulong64 __cdecl hkPack::Pack<unsigned___int64,hkPack::hkPackInt<4>_>(hkPackInt<4> *head)
 
 {
   ulong64 uVar1;
   
   uVar1 = Pack<unsigned___int64>();
-  return uVar1 + param_1->m_value;
+  return uVar1 + head->m_value;
 }
 
 

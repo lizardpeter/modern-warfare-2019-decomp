@@ -2,7 +2,7 @@
 
 // 1437B7480  mp_cnt_lsb  (<external>/workspace/iw8/code_source/libs/libtommath-1.0.1/bn_mp_cnt_lsb.c:24)
 
-int __cdecl mp_cnt_lsb(mp_int *param_1)
+int __cdecl mp_cnt_lsb(mp_int *a)
 
 {
   int iVar1;
@@ -12,14 +12,14 @@ int __cdecl mp_cnt_lsb(mp_int *param_1)
   uint uVar5;
   ulonglong uVar6;
   
-  iVar1 = param_1->used;
+  iVar1 = a->used;
   if (iVar1 == 0) {
     return 0;
   }
   uVar3 = 0;
   uVar4 = 0;
   if (0 < iVar1) {
-    puVar2 = param_1->dp;
+    puVar2 = a->dp;
     uVar6 = uVar3;
     do {
       uVar4 = (uint)uVar6;
@@ -31,8 +31,8 @@ int __cdecl mp_cnt_lsb(mp_int *param_1)
     } while ((longlong)uVar3 < (longlong)iVar1);
   }
   iVar1 = uVar4 * 0x1c;
-  uVar5 = param_1->dp[(int)uVar4] & 1;
-  uVar4 = param_1->dp[(int)uVar4];
+  uVar5 = a->dp[(int)uVar4] & 1;
+  uVar4 = a->dp[(int)uVar4];
   while (uVar5 == 0) {
     uVar5 = uVar4 & 0xf;
     iVar1 = iVar1 + lnz[uVar5];

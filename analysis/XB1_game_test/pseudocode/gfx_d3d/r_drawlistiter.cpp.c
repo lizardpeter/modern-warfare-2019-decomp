@@ -199,12 +199,12 @@ uint __thiscall GfxBspSurfIter::GetPrimarySortKey(GfxBspSurfIter *this)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-uint __cdecl R_DrawListIter_GetSortKey<GfxBspSurfIter>(GfxDrawListIter *param_1)
+uint __cdecl R_DrawListIter_GetSortKey<GfxBspSurfIter>(GfxDrawListIter *drawListIter)
 
 {
   uint uVar1;
   
-  uVar1 = (uint)(**(ulonglong **)&param_1->bspSurfIter >> 0x12) & 0x3ffff;
+  uVar1 = (uint)(**(ulonglong **)&drawListIter->bspSurfIter >> 0x12) & 0x3ffff;
   if ((rgp.world)->models->surfaceCount <= uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_bspsurfiter.h",0x41,
@@ -234,10 +234,10 @@ uint __cdecl R_DrawListIter_GetSortKey<GfxBspSurfIter>(GfxDrawListIter *param_1)
 /* WARNING: Enum "GfxViewStatsTarget": Some values do not have unique names */
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 
-uint __cdecl R_DrawListIter_GetSortKey<GfxCodeSurfIter>(GfxDrawListIter *param_1)
+uint __cdecl R_DrawListIter_GetSortKey<GfxCodeSurfIter>(GfxDrawListIter *drawListIter)
 
 {
-  return (uint)g_drawConsts.sortedMaterialKeys[*(ushort *)(param_1->codeSurfIter)._padding_];
+  return (uint)g_drawConsts.sortedMaterialKeys[*(ushort *)(drawListIter->codeSurfIter)._padding_];
 }
 
 
@@ -257,10 +257,10 @@ uint __cdecl R_DrawListIter_GetSortKey<GfxCodeSurfIter>(GfxDrawListIter *param_1
 /* WARNING: Enum "GfxViewStatsTarget": Some values do not have unique names */
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 
-uint __cdecl R_DrawListIter_GetSortKey<GfxDrawSurfIter>(GfxDrawListIter *param_1)
+uint __cdecl R_DrawListIter_GetSortKey<GfxDrawSurfIter>(GfxDrawListIter *drawListIter)
 
 {
-  return (uint)(*(ulonglong *)(*(longlong *)&param_1->drawSurfIter + 8) >> 0x1b) & 0x3f;
+  return (uint)(*(ulonglong *)(*(longlong *)&drawListIter->drawSurfIter + 8) >> 0x1b) & 0x3f;
 }
 
 
@@ -280,10 +280,10 @@ uint __cdecl R_DrawListIter_GetSortKey<GfxDrawSurfIter>(GfxDrawListIter *param_1
 /* WARNING: Enum "GfxViewStatsTarget": Some values do not have unique names */
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 
-uint __cdecl R_DrawListIter_GetSortKey<GfxGlassSurfIter>(GfxDrawListIter *param_1)
+uint __cdecl R_DrawListIter_GetSortKey<GfxGlassSurfIter>(GfxDrawListIter *drawListIter)
 
 {
-  return (uint)g_drawConsts.sortedMaterialKeys[**(ushort **)&param_1->glassSurfIter];
+  return (uint)g_drawConsts.sortedMaterialKeys[**(ushort **)&drawListIter->glassSurfIter];
 }
 
 
@@ -303,11 +303,11 @@ uint __cdecl R_DrawListIter_GetSortKey<GfxGlassSurfIter>(GfxDrawListIter *param_
 /* WARNING: Enum "GfxViewStatsTarget": Some values do not have unique names */
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 
-uint __cdecl R_DrawListIter_GetSortKey<GfxSModelInstancedSurfIter>(GfxDrawListIter *param_1)
+uint __cdecl R_DrawListIter_GetSortKey<GfxSModelInstancedSurfIter>(GfxDrawListIter *drawListIter)
 
 {
   return (uint)g_drawConsts.sortedMaterialKeys
-               [*(ushort *)(*(longlong *)&param_1->smodelInstancedSurfIter + 6)];
+               [*(ushort *)(*(longlong *)&drawListIter->smodelInstancedSurfIter + 6)];
 }
 
 
@@ -327,11 +327,11 @@ uint __cdecl R_DrawListIter_GetSortKey<GfxSModelInstancedSurfIter>(GfxDrawListIt
 /* WARNING: Enum "GfxViewStatsTarget": Some values do not have unique names */
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 
-uint __cdecl R_DrawListIter_GetSortKey<GfxSModelSubdivPatchSurfIter>(GfxDrawListIter *param_1)
+uint __cdecl R_DrawListIter_GetSortKey<GfxSModelSubdivPatchSurfIter>(GfxDrawListIter *drawListIter)
 
 {
   return (uint)g_drawConsts.sortedMaterialKeys
-               [*(ushort *)(*(longlong *)&param_1->smodelSubdivPatchSurfIter + 6)];
+               [*(ushort *)(*(longlong *)&drawListIter->smodelSubdivPatchSurfIter + 6)];
 }
 
 
@@ -351,11 +351,11 @@ uint __cdecl R_DrawListIter_GetSortKey<GfxSModelSubdivPatchSurfIter>(GfxDrawList
 /* WARNING: Enum "GfxViewStatsTarget": Some values do not have unique names */
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 
-uint __cdecl R_DrawListIter_GetSortKey<GfxSModelSubdivSurfIter>(GfxDrawListIter *param_1)
+uint __cdecl R_DrawListIter_GetSortKey<GfxSModelSubdivSurfIter>(GfxDrawListIter *drawListIter)
 
 {
   return (uint)g_drawConsts.sortedMaterialKeys
-               [*(ushort *)(*(longlong *)&param_1->smodelSubdivSurfIter + 6)];
+               [*(ushort *)(*(longlong *)&drawListIter->smodelSubdivSurfIter + 6)];
 }
 
 
@@ -375,10 +375,10 @@ uint __cdecl R_DrawListIter_GetSortKey<GfxSModelSubdivSurfIter>(GfxDrawListIter 
 /* WARNING: Enum "GfxViewStatsTarget": Some values do not have unique names */
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 
-uint __cdecl R_DrawListIter_GetSortKey<GfxStDrawSurfIter>(GfxDrawListIter *param_1)
+uint __cdecl R_DrawListIter_GetSortKey<GfxStDrawSurfIter>(GfxDrawListIter *drawListIter)
 
 {
-  return (uint)g_drawConsts.sortedMaterialKeys[**(ushort **)&param_1->superTerrainSurfIter];
+  return (uint)g_drawConsts.sortedMaterialKeys[**(ushort **)&drawListIter->superTerrainSurfIter];
 }
 
 
@@ -399,36 +399,39 @@ uint __cdecl R_DrawListIter_GetSortKey<GfxStDrawSurfIter>(GfxDrawListIter *param
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 
 GfxDrawCallbackStatus __cdecl
-R_DrawListIter_RenderDrawGroup<GfxBspSurfIter>(GfxCmdBufContext *param_1,GfxDrawListIter *param_2)
+R_DrawListIter_RenderDrawGroup<GfxBspSurfIter>
+          (GfxCmdBufContext *context,GfxDrawListIter *drawListIter)
 
 {
-  GfxCmdBufState *pGVar1;
-  GfxCmdBufSourceState *pGVar2;
-  bool bVar3;
-  int iVar4;
-  GfxDrawCallbackStatus GVar5;
+  GfxCmdBufState *state;
+  GfxCmdBufSourceState *source;
+  bool bVar1;
+  int iVar2;
+  GfxDrawCallbackStatus GVar3;
   GfxDrawGroupSetup local_res8;
   GfxCmdBufContext local_28 [2];
   
   Profile_Begin(0x4e);
-  iVar4 = R_CheckReserveBuffers(param_1->state);
-  if (iVar4 == 0) {
+  iVar2 = R_CheckReserveBuffers(context->state);
+  if (iVar2 == 0) {
 LAB_1422994fe:
-    GVar5 = GFX_DRAWCALLBACK_FLUSH_AND_RETRY;
+    GVar3 = GFX_DRAWCALLBACK_FLUSH_AND_RETRY;
     goto LAB_142299503;
   }
-  if (*(ulonglong *)&(param_2->bspSurfIter).field_0x8 < *(ulonglong *)&param_2->bspSurfIter) {
+  if (*(ulonglong *)&(drawListIter->bspSurfIter).field_0x8 <
+      *(ulonglong *)&drawListIter->bspSurfIter) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_bspsurfiter.h",0x49,
                        ASSERT_TYPE_ASSERT,"( current ) <= ( end )","%s <= %s\n\t%p, %p");
   }
-  if ((*(longlong **)&(param_2->bspSurfIter).field_0x8 <= *(longlong **)&param_2->bspSurfIter) ||
-     (**(longlong **)&param_2->bspSurfIter == -1)) {
+  if ((*(longlong **)&(drawListIter->bspSurfIter).field_0x8 <=
+       *(longlong **)&drawListIter->bspSurfIter) ||
+     (**(longlong **)&drawListIter->bspSurfIter == -1)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_drawlistiter.cpp",0x61,
                        ASSERT_TYPE_ASSERT,"(!surfIter->IsDone())","%s");
   }
-  GfxBspSurfIter::GetDrawGroupSetup(&param_2->bspSurfIter);
+  GfxBspSurfIter::GetDrawGroupSetup(&drawListIter->bspSurfIter);
   if (0xb3ff < (local_res8.packed & 0xffff)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_drawlistiter.cpp",100,
@@ -438,45 +441,45 @@ LAB_1422994fe:
                        "drawGroup.fields.materialSortedIndex doesn\'t index MAX_MATERIALS\n\t%i not in [0, %i)"
                       );
   }
-  local_28[0].source = param_1->source;
-  local_28[0].state = param_1->state;
-  iVar4 = R_SetupDrawGroup(local_28,local_res8);
-  if (iVar4 == 0) {
+  local_28[0].source = context->source;
+  local_28[0].state = context->state;
+  iVar2 = R_SetupDrawGroup(local_28,local_res8);
+  if (iVar2 == 0) {
 LAB_142299527:
-    GfxBspSurfIter::SkipToNextDrawGroup(&param_2->bspSurfIter);
+    GfxBspSurfIter::SkipToNextDrawGroup(&drawListIter->bspSurfIter);
   }
   else {
-    local_28[0].source = param_1->source;
-    local_28[0].state = param_1->state;
-    bVar3 = R_SetupPass(local_28);
-    if (!bVar3) goto LAB_142299527;
-    pGVar1 = param_1->state;
-    R_ProfSetPrimarySortKey
-              (pGVar1,(uint)g_drawConsts.sortedMaterialKeys[local_res8.packed & 0xffff]);
-    R_ProfBeginMaterial(pGVar1);
-    pGVar2 = param_1->source;
-    R_UpdateMaterialTime(pGVar2,0.0);
-    R_UpdateScriptablePackedColorEmissive(pGVar2,&SCRIPTABLE_PACKED_COLOR_EMISSIVE_DEFAULT);
-    R_UpdateMaterialEntityID(pGVar2,0);
-    R_UpdateScriptableTemperature(pGVar2,&SCRIPTABLE_TEMPERATURE_DEFAULT);
+    local_28[0].source = context->source;
+    local_28[0].state = context->state;
+    bVar1 = R_SetupPass(local_28);
+    if (!bVar1) goto LAB_142299527;
+    state = context->state;
+    R_ProfSetPrimarySortKey(state,(uint)g_drawConsts.sortedMaterialKeys[local_res8.packed & 0xffff])
+    ;
+    R_ProfBeginMaterial(state);
+    source = context->source;
+    R_UpdateMaterialTime(source,0.0);
+    R_UpdateScriptablePackedColorEmissive(source,&SCRIPTABLE_PACKED_COLOR_EMISSIVE_DEFAULT);
+    R_UpdateMaterialEntityID(source,0);
+    R_UpdateScriptableTemperature(source,&SCRIPTABLE_TEMPERATURE_DEFAULT);
     Profile_Begin(0x4d);
-    local_28[0].source = param_1->source;
-    local_28[0].state = param_1->state;
-    R_DrawBspSurf(&param_2->bspSurfIter,local_28);
+    local_28[0].source = context->source;
+    local_28[0].state = context->state;
+    R_DrawBspSurf(&drawListIter->bspSurfIter,local_28);
     Profile_EndInternal((double *)0x0);
-    R_ProfEndMaterial(pGVar1);
-    if (*(char *)(*(longlong *)&pGVar1->field_0x9c0 + 0x11) != '\0') goto LAB_1422994fe;
+    R_ProfEndMaterial(state);
+    if (*(char *)(*(longlong *)&state->field_0x9c0 + 0x11) != '\0') goto LAB_1422994fe;
   }
-  bVar3 = GfxBspSurfIter::IsDone(&param_2->bspSurfIter);
-  if (bVar3) {
-    GVar5 = GFX_DRAWCALLBACK_DONE;
+  bVar1 = GfxBspSurfIter::IsDone(&drawListIter->bspSurfIter);
+  if (bVar1) {
+    GVar3 = GFX_DRAWCALLBACK_DONE;
   }
   else {
-    GVar5 = GFX_DRAWCALLBACK_CONTINUE;
+    GVar3 = GFX_DRAWCALLBACK_CONTINUE;
   }
 LAB_142299503:
   Profile_EndInternal((double *)0x0);
-  return GVar5;
+  return GVar3;
 }
 
 
@@ -497,38 +500,39 @@ LAB_142299503:
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 
 GfxDrawCallbackStatus __cdecl
-R_DrawListIter_RenderDrawGroup<GfxCodeSurfIter>(GfxCmdBufContext *param_1,GfxDrawListIter *param_2)
+R_DrawListIter_RenderDrawGroup<GfxCodeSurfIter>
+          (GfxCmdBufContext *context,GfxDrawListIter *drawListIter)
 
 {
-  GfxDrawGroupSetup GVar1;
-  GfxCmdBufState *pGVar2;
-  GfxCmdBufSourceState *pGVar3;
-  bool bVar4;
-  int iVar5;
-  GfxDrawCallbackStatus GVar6;
+  GfxDrawGroupSetup drawGroup;
+  GfxCmdBufState *state;
+  GfxCmdBufSourceState *source;
+  bool bVar1;
+  int iVar2;
+  GfxDrawCallbackStatus GVar3;
   GfxCodeSurfIter *this;
   GfxCmdBufContext local_28 [2];
   
   Profile_Begin(0x4e);
-  iVar5 = R_CheckReserveBuffers(param_1->state);
-  if (iVar5 == 0) {
+  iVar2 = R_CheckReserveBuffers(context->state);
+  if (iVar2 == 0) {
 LAB_1422997dd:
-    GVar6 = GFX_DRAWCALLBACK_FLUSH_AND_RETRY;
+    GVar3 = GFX_DRAWCALLBACK_FLUSH_AND_RETRY;
     goto LAB_1422997e2;
   }
-  this = &param_2->codeSurfIter;
-  if ((ulonglong)(param_2->codeSurfIter)._padding_ < (ulonglong)this->_padding_) {
+  this = &drawListIter->codeSurfIter;
+  if ((ulonglong)(drawListIter->codeSurfIter)._padding_ < (ulonglong)this->_padding_) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_surfiter.h",0x30,
                        ASSERT_TYPE_ASSERT,"( current ) <= ( end )","%s <= %s\n\t%p, %p");
   }
-  if (this->_padding_ == (param_2->codeSurfIter)._padding_) {
+  if (this->_padding_ == (drawListIter->codeSurfIter)._padding_) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_drawlistiter.cpp",0x61,
                        ASSERT_TYPE_ASSERT,"(!surfIter->IsDone())","%s");
   }
-  GVar1 = *(GfxDrawGroupSetup *)this->_padding_;
-  if (0xb3ff < (GVar1.packed & 0xffff)) {
+  drawGroup = *(GfxDrawGroupSetup *)this->_padding_;
+  if (0xb3ff < (drawGroup.packed & 0xffff)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_drawlistiter.cpp",100,
                        ASSERT_TYPE_ASSERT,
@@ -537,45 +541,45 @@ LAB_1422997dd:
                        "drawGroup.fields.materialSortedIndex doesn\'t index MAX_MATERIALS\n\t%i not in [0, %i)"
                       );
   }
-  local_28[0].source = param_1->source;
-  local_28[0].state = param_1->state;
-  iVar5 = R_SetupDrawGroup(local_28,GVar1);
-  if (iVar5 == 0) {
+  local_28[0].source = context->source;
+  local_28[0].state = context->state;
+  iVar2 = R_SetupDrawGroup(local_28,drawGroup);
+  if (iVar2 == 0) {
 LAB_142299806:
     GfxCodeSurfIter::SkipToNextDrawGroup(this);
   }
   else {
-    local_28[0].source = param_1->source;
-    local_28[0].state = param_1->state;
-    bVar4 = R_SetupPass(local_28);
-    if (!bVar4) goto LAB_142299806;
-    pGVar2 = param_1->state;
-    R_ProfSetPrimarySortKey(pGVar2,(uint)g_drawConsts.sortedMaterialKeys[GVar1.packed & 0xffff]);
-    R_ProfBeginMaterial(pGVar2);
-    pGVar3 = param_1->source;
-    R_UpdateMaterialTime(pGVar3,0.0);
-    R_UpdateScriptablePackedColorEmissive(pGVar3,&SCRIPTABLE_PACKED_COLOR_EMISSIVE_DEFAULT);
-    R_UpdateMaterialEntityID(pGVar3,0);
-    R_UpdateScriptableTemperature(pGVar3,&SCRIPTABLE_TEMPERATURE_DEFAULT);
+    local_28[0].source = context->source;
+    local_28[0].state = context->state;
+    bVar1 = R_SetupPass(local_28);
+    if (!bVar1) goto LAB_142299806;
+    state = context->state;
+    R_ProfSetPrimarySortKey(state,(uint)g_drawConsts.sortedMaterialKeys[drawGroup.packed & 0xffff]);
+    R_ProfBeginMaterial(state);
+    source = context->source;
+    R_UpdateMaterialTime(source,0.0);
+    R_UpdateScriptablePackedColorEmissive(source,&SCRIPTABLE_PACKED_COLOR_EMISSIVE_DEFAULT);
+    R_UpdateMaterialEntityID(source,0);
+    R_UpdateScriptableTemperature(source,&SCRIPTABLE_TEMPERATURE_DEFAULT);
     Profile_Begin(0x4d);
-    local_28[0].source = param_1->source;
-    local_28[0].state = param_1->state;
+    local_28[0].source = context->source;
+    local_28[0].state = context->state;
     R_DrawCodeSurf(this,local_28);
     Profile_EndInternal((double *)0x0);
-    R_ProfEndMaterial(pGVar2);
-    if (*(char *)(*(longlong *)&pGVar2->field_0x9c0 + 0x11) != '\0') goto LAB_1422997dd;
+    R_ProfEndMaterial(state);
+    if (*(char *)(*(longlong *)&state->field_0x9c0 + 0x11) != '\0') goto LAB_1422997dd;
   }
-  bVar4 = GfxSurfIter<GfxCodeSurf,GfxCodeSurfList>::IsDone
+  bVar1 = GfxSurfIter<GfxCodeSurf,GfxCodeSurfList>::IsDone
                     ((GfxSurfIter<GfxCodeSurf,GfxCodeSurfList> *)this);
-  if (bVar4) {
-    GVar6 = GFX_DRAWCALLBACK_DONE;
+  if (bVar1) {
+    GVar3 = GFX_DRAWCALLBACK_DONE;
   }
   else {
-    GVar6 = GFX_DRAWCALLBACK_CONTINUE;
+    GVar3 = GFX_DRAWCALLBACK_CONTINUE;
   }
 LAB_1422997e2:
   Profile_EndInternal((double *)0x0);
-  return GVar6;
+  return GVar3;
 }
 
 
@@ -596,49 +600,50 @@ LAB_1422997e2:
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 
 GfxDrawCallbackStatus __cdecl
-R_DrawListIter_RenderDrawGroup<GfxDrawSurfIter>(GfxCmdBufContext *param_1,GfxDrawListIter *param_2)
+R_DrawListIter_RenderDrawGroup<GfxDrawSurfIter>
+          (GfxCmdBufContext *context,GfxDrawListIter *drawListIter)
 
 {
   undefined1 auVar1 [16];
-  GfxCmdBufState *pGVar2;
-  GfxCmdBufSourceState *pGVar3;
-  bool bVar4;
-  int iVar5;
-  uint uVar6;
-  uint uVar7;
-  GfxDrawCallbackStatus GVar8;
+  GfxCmdBufState *state;
+  GfxCmdBufSourceState *source;
+  bool bVar2;
+  int iVar3;
+  uint uVar4;
+  uint uVar5;
+  GfxDrawCallbackStatus GVar6;
   GfxDrawSurfIter *this;
-  ulonglong uVar9;
+  ulonglong uVar7;
   uint local_res8;
   GfxCmdBufContext local_38 [2];
   
   Profile_Begin(0x4e);
-  iVar5 = R_CheckReserveBuffers(param_1->state);
-  if (iVar5 == 0) {
+  iVar3 = R_CheckReserveBuffers(context->state);
+  if (iVar3 == 0) {
 LAB_142299c34:
-    GVar8 = GFX_DRAWCALLBACK_FLUSH_AND_RETRY;
+    GVar6 = GFX_DRAWCALLBACK_FLUSH_AND_RETRY;
     goto LAB_142299c39;
   }
-  this = &param_2->drawSurfIter;
-  if (*(ulonglong *)&(param_2->drawSurfIter).field_0x8 < *(ulonglong *)&this->field_0x0) {
+  this = &drawListIter->drawSurfIter;
+  if (*(ulonglong *)&(drawListIter->drawSurfIter).field_0x8 < *(ulonglong *)&this->field_0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_surfiter.h",0x30,
                        ASSERT_TYPE_ASSERT,"( current ) <= ( end )","%s <= %s\n\t%p, %p");
   }
-  if (*(longlong *)&this->field_0x0 == *(longlong *)&(param_2->drawSurfIter).field_0x8) {
+  if (*(longlong *)&this->field_0x0 == *(longlong *)&(drawListIter->drawSurfIter).field_0x8) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_drawlistiter.cpp",0x61,
                        ASSERT_TYPE_ASSERT,"(!surfIter->IsDone())","%s");
   }
   auVar1 = **(undefined1 (**) [16])&this->field_0x0;
-  uVar9 = auVar1._8_8_;
-  uVar6 = local_res8 ^ (auVar1._8_4_ ^ local_res8) & 0xffff;
-  GVar8 = GFX_DRAWCALLBACK_DONE;
-  uVar7 = 0x10000;
+  uVar7 = auVar1._8_8_;
+  uVar4 = local_res8 ^ (auVar1._8_4_ ^ local_res8) & 0xffff;
+  GVar6 = GFX_DRAWCALLBACK_DONE;
+  uVar5 = 0x10000;
   if (((ulonglong)(auVar1._10_4_ & 7) - 1 & 0xfffffffffffffffd) != 0) {
-    uVar7 = 0;
+    uVar5 = 0;
   }
-  if (0xb3ff < (uVar6 & 0xffff)) {
+  if (0xb3ff < (uVar4 & 0xffff)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_drawlistiter.cpp",100,
                        ASSERT_TYPE_ASSERT,
@@ -647,64 +652,64 @@ LAB_142299c34:
                        "drawGroup.fields.materialSortedIndex doesn\'t index MAX_MATERIALS\n\t%i not in [0, %i)"
                       );
   }
-  local_38[0].source = param_1->source;
-  local_38[0].state = param_1->state;
-  iVar5 = R_SetupDrawGroup(local_38,(GfxDrawGroupSetup)
-                                    (((((uint)(uVar9 >> 0x15) & 1) << 7 |
-                                      (uint)(uVar9 >> 0x17) & 0xf) * 2 | (uint)(uVar9 >> 0x16) & 1)
-                                     << 0x11 | uVar6 & 0xfc00ffff | uVar7));
-  if (iVar5 == 0) {
+  local_38[0].source = context->source;
+  local_38[0].state = context->state;
+  iVar3 = R_SetupDrawGroup(local_38,(GfxDrawGroupSetup)
+                                    (((((uint)(uVar7 >> 0x15) & 1) << 7 |
+                                      (uint)(uVar7 >> 0x17) & 0xf) * 2 | (uint)(uVar7 >> 0x16) & 1)
+                                     << 0x11 | uVar4 & 0xfc00ffff | uVar5));
+  if (iVar3 == 0) {
 LAB_142299c60:
     GfxDrawSurfIter::SkipToNextDrawGroup(this);
   }
   else {
-    local_38[0].source = param_1->source;
-    local_38[0].state = param_1->state;
-    bVar4 = R_SetupPass(local_38);
-    if (!bVar4) goto LAB_142299c60;
-    pGVar2 = param_1->state;
-    R_ProfSetPrimarySortKey(pGVar2,(uint)g_drawConsts.sortedMaterialKeys[uVar6 & 0xffff]);
-    R_ProfBeginMaterial(pGVar2);
-    pGVar3 = param_1->source;
-    R_UpdateMaterialTime(pGVar3,0.0);
-    R_UpdateScriptablePackedColorEmissive(pGVar3,&SCRIPTABLE_PACKED_COLOR_EMISSIVE_DEFAULT);
-    R_UpdateMaterialEntityID(pGVar3,0);
-    R_UpdateScriptableTemperature(pGVar3,&SCRIPTABLE_TEMPERATURE_DEFAULT);
+    local_38[0].source = context->source;
+    local_38[0].state = context->state;
+    bVar2 = R_SetupPass(local_38);
+    if (!bVar2) goto LAB_142299c60;
+    state = context->state;
+    R_ProfSetPrimarySortKey(state,(uint)g_drawConsts.sortedMaterialKeys[uVar4 & 0xffff]);
+    R_ProfBeginMaterial(state);
+    source = context->source;
+    R_UpdateMaterialTime(source,0.0);
+    R_UpdateScriptablePackedColorEmissive(source,&SCRIPTABLE_PACKED_COLOR_EMISSIVE_DEFAULT);
+    R_UpdateMaterialEntityID(source,0);
+    R_UpdateScriptableTemperature(source,&SCRIPTABLE_TEMPERATURE_DEFAULT);
     Profile_Begin(0x4d);
     switch((uint)(*(ulonglong *)(*(longlong *)&this->field_0x0 + 8) >> 0x17) & 0xf) {
     case 5:
-      local_38[0].source = param_1->source;
-      local_38[0].state = param_1->state;
+      local_38[0].source = context->source;
+      local_38[0].state = context->state;
       R_DrawBModelSurf(this,local_38);
       break;
     case 6:
-      local_38[0].source = param_1->source;
-      local_38[0].state = param_1->state;
+      local_38[0].source = context->source;
+      local_38[0].state = context->state;
       R_DrawXModelRigidSurf(this,local_38);
       break;
     case 7:
-      local_38[0].source = param_1->source;
-      local_38[0].state = param_1->state;
+      local_38[0].source = context->source;
+      local_38[0].state = context->state;
       R_DrawXModelSkinnedSurf(this,local_38);
       break;
     case 8:
-      local_38[0].source = param_1->source;
-      local_38[0].state = param_1->state;
+      local_38[0].source = context->source;
+      local_38[0].state = context->state;
       R_DrawXModelRigidSubdivSurf(this,local_38);
       break;
     case 9:
-      local_38[0].source = param_1->source;
-      local_38[0].state = param_1->state;
+      local_38[0].source = context->source;
+      local_38[0].state = context->state;
       R_DrawXModelSkinnedSubdivSurf(this,local_38);
       break;
     case 10:
-      local_38[0].source = param_1->source;
-      local_38[0].state = param_1->state;
+      local_38[0].source = context->source;
+      local_38[0].state = context->state;
       R_DrawXModelRigidSubdivPatchSurf(this,local_38);
       break;
     case 0xb:
-      local_38[0].source = param_1->source;
-      local_38[0].state = param_1->state;
+      local_38[0].source = context->source;
+      local_38[0].state = context->state;
       R_DrawXModelSkinnedSubdivPatchSurf(this,local_38);
       break;
     default:
@@ -715,17 +720,17 @@ LAB_142299c60:
                         );
     }
     Profile_EndInternal((double *)0x0);
-    R_ProfEndMaterial(pGVar2);
-    if (*(char *)(*(longlong *)&pGVar2->field_0x9c0 + 0x11) != '\0') goto LAB_142299c34;
+    R_ProfEndMaterial(state);
+    if (*(char *)(*(longlong *)&state->field_0x9c0 + 0x11) != '\0') goto LAB_142299c34;
   }
-  bVar4 = GfxSurfIter<GfxDrawSurf,GfxDrawSurfList>::IsDone
+  bVar2 = GfxSurfIter<GfxDrawSurf,GfxDrawSurfList>::IsDone
                     ((GfxSurfIter<GfxDrawSurf,GfxDrawSurfList> *)this);
-  if (!bVar4) {
-    GVar8 = GFX_DRAWCALLBACK_CONTINUE;
+  if (!bVar2) {
+    GVar6 = GFX_DRAWCALLBACK_CONTINUE;
   }
 LAB_142299c39:
   Profile_EndInternal((double *)0x0);
-  return GVar8;
+  return GVar6;
 }
 
 
@@ -746,32 +751,33 @@ LAB_142299c39:
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 
 GfxDrawCallbackStatus __cdecl
-R_DrawListIter_RenderDrawGroup<GfxGlassSurfIter>(GfxCmdBufContext *param_1,GfxDrawListIter *param_2)
+R_DrawListIter_RenderDrawGroup<GfxGlassSurfIter>
+          (GfxCmdBufContext *context,GfxDrawListIter *drawListIter)
 
 {
-  GfxCmdBufState *pGVar1;
-  GfxCmdBufSourceState *pGVar2;
-  bool bVar3;
-  int iVar4;
-  GfxDrawCallbackStatus GVar5;
+  GfxCmdBufState *state;
+  GfxCmdBufSourceState *source;
+  bool bVar1;
+  int iVar2;
+  GfxDrawCallbackStatus GVar3;
   GfxGlassSurfIter *this;
   GfxDrawGroupSetup local_res8;
   GfxCmdBufContext local_28 [2];
   
   Profile_Begin(0x4e);
-  iVar4 = R_CheckReserveBuffers(param_1->state);
-  if (iVar4 == 0) {
+  iVar2 = R_CheckReserveBuffers(context->state);
+  if (iVar2 == 0) {
 LAB_142299f9f:
-    GVar5 = GFX_DRAWCALLBACK_FLUSH_AND_RETRY;
+    GVar3 = GFX_DRAWCALLBACK_FLUSH_AND_RETRY;
     goto LAB_142299fa4;
   }
-  this = &param_2->glassSurfIter;
-  if (*(ulonglong *)&(param_2->glassSurfIter).field_0x8 < *(ulonglong *)&this->field_0x0) {
+  this = &drawListIter->glassSurfIter;
+  if (*(ulonglong *)&(drawListIter->glassSurfIter).field_0x8 < *(ulonglong *)&this->field_0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_surfiter.h",0x30,
                        ASSERT_TYPE_ASSERT,"( current ) <= ( end )","%s <= %s\n\t%p, %p");
   }
-  if (*(longlong *)&this->field_0x0 == *(longlong *)&(param_2->glassSurfIter).field_0x8) {
+  if (*(longlong *)&this->field_0x0 == *(longlong *)&(drawListIter->glassSurfIter).field_0x8) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_drawlistiter.cpp",0x61,
                        ASSERT_TYPE_ASSERT,"(!surfIter->IsDone())","%s");
@@ -786,46 +792,46 @@ LAB_142299f9f:
                        "drawGroup.fields.materialSortedIndex doesn\'t index MAX_MATERIALS\n\t%i not in [0, %i)"
                       );
   }
-  local_28[0].source = param_1->source;
-  local_28[0].state = param_1->state;
-  iVar4 = R_SetupDrawGroup(local_28,local_res8);
-  if (iVar4 == 0) {
+  local_28[0].source = context->source;
+  local_28[0].state = context->state;
+  iVar2 = R_SetupDrawGroup(local_28,local_res8);
+  if (iVar2 == 0) {
 LAB_142299fc8:
     GfxGlassSurfIter::SkipToNextDrawGroup(this);
   }
   else {
-    local_28[0].source = param_1->source;
-    local_28[0].state = param_1->state;
-    bVar3 = R_SetupPass(local_28);
-    if (!bVar3) goto LAB_142299fc8;
-    pGVar1 = param_1->state;
-    R_ProfSetPrimarySortKey
-              (pGVar1,(uint)g_drawConsts.sortedMaterialKeys[local_res8.packed & 0xffff]);
-    R_ProfBeginMaterial(pGVar1);
-    pGVar2 = param_1->source;
-    R_UpdateMaterialTime(pGVar2,0.0);
-    R_UpdateScriptablePackedColorEmissive(pGVar2,&SCRIPTABLE_PACKED_COLOR_EMISSIVE_DEFAULT);
-    R_UpdateMaterialEntityID(pGVar2,0);
-    R_UpdateScriptableTemperature(pGVar2,&SCRIPTABLE_TEMPERATURE_DEFAULT);
+    local_28[0].source = context->source;
+    local_28[0].state = context->state;
+    bVar1 = R_SetupPass(local_28);
+    if (!bVar1) goto LAB_142299fc8;
+    state = context->state;
+    R_ProfSetPrimarySortKey(state,(uint)g_drawConsts.sortedMaterialKeys[local_res8.packed & 0xffff])
+    ;
+    R_ProfBeginMaterial(state);
+    source = context->source;
+    R_UpdateMaterialTime(source,0.0);
+    R_UpdateScriptablePackedColorEmissive(source,&SCRIPTABLE_PACKED_COLOR_EMISSIVE_DEFAULT);
+    R_UpdateMaterialEntityID(source,0);
+    R_UpdateScriptableTemperature(source,&SCRIPTABLE_TEMPERATURE_DEFAULT);
     Profile_Begin(0x4d);
-    local_28[0].source = param_1->source;
-    local_28[0].state = param_1->state;
+    local_28[0].source = context->source;
+    local_28[0].state = context->state;
     R_DrawGlassSurf(this,local_28);
     Profile_EndInternal((double *)0x0);
-    R_ProfEndMaterial(pGVar1);
-    if (*(char *)(*(longlong *)&pGVar1->field_0x9c0 + 0x11) != '\0') goto LAB_142299f9f;
+    R_ProfEndMaterial(state);
+    if (*(char *)(*(longlong *)&state->field_0x9c0 + 0x11) != '\0') goto LAB_142299f9f;
   }
-  bVar3 = GfxSurfIter<GfxGlassSurf,GfxGlassSurfList>::IsDone
+  bVar1 = GfxSurfIter<GfxGlassSurf,GfxGlassSurfList>::IsDone
                     ((GfxSurfIter<GfxGlassSurf,GfxGlassSurfList> *)this);
-  if (bVar3) {
-    GVar5 = GFX_DRAWCALLBACK_DONE;
+  if (bVar1) {
+    GVar3 = GFX_DRAWCALLBACK_DONE;
   }
   else {
-    GVar5 = GFX_DRAWCALLBACK_CONTINUE;
+    GVar3 = GFX_DRAWCALLBACK_CONTINUE;
   }
 LAB_142299fa4:
   Profile_EndInternal((double *)0x0);
-  return GVar5;
+  return GVar3;
 }
 
 
@@ -847,40 +853,41 @@ LAB_142299fa4:
 
 GfxDrawCallbackStatus __cdecl
 R_DrawListIter_RenderDrawGroup<GfxSModelInstancedSurfIter>
-          (GfxCmdBufContext *param_1,GfxDrawListIter *param_2)
+          (GfxCmdBufContext *context,GfxDrawListIter *drawListIter)
 
 {
-  GfxCmdBufState *pGVar1;
-  GfxCmdBufSourceState *pGVar2;
-  bool bVar3;
-  int iVar4;
-  uint uVar5;
-  GfxDrawCallbackStatus GVar6;
+  GfxCmdBufState *state;
+  GfxCmdBufSourceState *source;
+  bool bVar1;
+  int iVar2;
+  uint uVar3;
+  GfxDrawCallbackStatus GVar4;
   GfxSModelInstancedSurfIter *this;
   uint local_res8;
   GfxCmdBufContext local_28 [2];
   
   Profile_Begin(0x4e);
-  iVar4 = R_CheckReserveBuffers(param_1->state);
-  if (iVar4 == 0) {
+  iVar2 = R_CheckReserveBuffers(context->state);
+  if (iVar2 == 0) {
 LAB_14229a29f:
-    GVar6 = GFX_DRAWCALLBACK_FLUSH_AND_RETRY;
+    GVar4 = GFX_DRAWCALLBACK_FLUSH_AND_RETRY;
     goto LAB_14229a2a4;
   }
-  this = &param_2->smodelInstancedSurfIter;
-  if (*(ulonglong *)&(param_2->smodelInstancedSurfIter).field_0x8 < *(ulonglong *)&this->field_0x0)
-  {
+  this = &drawListIter->smodelInstancedSurfIter;
+  if (*(ulonglong *)&(drawListIter->smodelInstancedSurfIter).field_0x8 <
+      *(ulonglong *)&this->field_0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_surfiter.h",0x30,
                        ASSERT_TYPE_ASSERT,"( current ) <= ( end )","%s <= %s\n\t%p, %p");
   }
-  if (*(longlong *)&this->field_0x0 == *(longlong *)&(param_2->smodelInstancedSurfIter).field_0x8) {
+  if (*(longlong *)&this->field_0x0 ==
+      *(longlong *)&(drawListIter->smodelInstancedSurfIter).field_0x8) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_drawlistiter.cpp",0x61,
                        ASSERT_TYPE_ASSERT,"(!surfIter->IsDone())","%s");
   }
-  uVar5 = (uint)*(ushort *)(*(longlong *)&this->field_0x0 + 6);
-  if (0xb3ff < uVar5) {
+  uVar3 = (uint)*(ushort *)(*(longlong *)&this->field_0x0 + 6);
+  if (0xb3ff < uVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_drawlistiter.cpp",100,
                        ASSERT_TYPE_ASSERT,
@@ -889,48 +896,48 @@ LAB_14229a29f:
                        "drawGroup.fields.materialSortedIndex doesn\'t index MAX_MATERIALS\n\t%i not in [0, %i)"
                       );
   }
-  local_28[0].source = param_1->source;
-  local_28[0].state = param_1->state;
-  iVar4 = R_SetupDrawGroup(local_28,(GfxDrawGroupSetup)
-                                    (uVar5 | local_res8 & 0xfc080000 |
+  local_28[0].source = context->source;
+  local_28[0].state = context->state;
+  iVar2 = R_SetupDrawGroup(local_28,(GfxDrawGroupSetup)
+                                    (uVar3 | local_res8 & 0xfc080000 |
                                     (*(ushort *)(*(longlong *)&this->field_0x0 + 4) & 1 | 4) << 0x11
                                     ));
-  if (iVar4 == 0) {
+  if (iVar2 == 0) {
 LAB_14229a2c8:
     GfxSModelSurfIter::SkipToNextDrawGroup((GfxSModelSurfIter *)this);
   }
   else {
-    local_28[0].source = param_1->source;
-    local_28[0].state = param_1->state;
-    bVar3 = R_SetupPass(local_28);
-    if (!bVar3) goto LAB_14229a2c8;
-    pGVar1 = param_1->state;
-    R_ProfSetPrimarySortKey(pGVar1,(uint)g_drawConsts.sortedMaterialKeys[uVar5]);
-    R_ProfBeginMaterial(pGVar1);
-    pGVar2 = param_1->source;
-    R_UpdateMaterialTime(pGVar2,0.0);
-    R_UpdateScriptablePackedColorEmissive(pGVar2,&SCRIPTABLE_PACKED_COLOR_EMISSIVE_DEFAULT);
-    R_UpdateMaterialEntityID(pGVar2,0);
-    R_UpdateScriptableTemperature(pGVar2,&SCRIPTABLE_TEMPERATURE_DEFAULT);
+    local_28[0].source = context->source;
+    local_28[0].state = context->state;
+    bVar1 = R_SetupPass(local_28);
+    if (!bVar1) goto LAB_14229a2c8;
+    state = context->state;
+    R_ProfSetPrimarySortKey(state,(uint)g_drawConsts.sortedMaterialKeys[uVar3]);
+    R_ProfBeginMaterial(state);
+    source = context->source;
+    R_UpdateMaterialTime(source,0.0);
+    R_UpdateScriptablePackedColorEmissive(source,&SCRIPTABLE_PACKED_COLOR_EMISSIVE_DEFAULT);
+    R_UpdateMaterialEntityID(source,0);
+    R_UpdateScriptableTemperature(source,&SCRIPTABLE_TEMPERATURE_DEFAULT);
     Profile_Begin(0x4d);
-    local_28[0].source = param_1->source;
-    local_28[0].state = param_1->state;
+    local_28[0].source = context->source;
+    local_28[0].state = context->state;
     R_DrawStaticModelSurf((GfxSModelSurfIter *)this,local_28);
     Profile_EndInternal((double *)0x0);
-    R_ProfEndMaterial(pGVar1);
-    if (*(char *)(*(longlong *)&pGVar1->field_0x9c0 + 0x11) != '\0') goto LAB_14229a29f;
+    R_ProfEndMaterial(state);
+    if (*(char *)(*(longlong *)&state->field_0x9c0 + 0x11) != '\0') goto LAB_14229a29f;
   }
-  bVar3 = GfxSurfIter<GfxSModelSurf,GfxSModelSurfList>::IsDone
+  bVar1 = GfxSurfIter<GfxSModelSurf,GfxSModelSurfList>::IsDone
                     ((GfxSurfIter<GfxSModelSurf,GfxSModelSurfList> *)this);
-  if (bVar3) {
-    GVar6 = GFX_DRAWCALLBACK_DONE;
+  if (bVar1) {
+    GVar4 = GFX_DRAWCALLBACK_DONE;
   }
   else {
-    GVar6 = GFX_DRAWCALLBACK_CONTINUE;
+    GVar4 = GFX_DRAWCALLBACK_CONTINUE;
   }
 LAB_14229a2a4:
   Profile_EndInternal((double *)0x0);
-  return GVar6;
+  return GVar4;
 }
 
 
@@ -952,41 +959,41 @@ LAB_14229a2a4:
 
 GfxDrawCallbackStatus __cdecl
 R_DrawListIter_RenderDrawGroup<GfxSModelSubdivPatchSurfIter>
-          (GfxCmdBufContext *param_1,GfxDrawListIter *param_2)
+          (GfxCmdBufContext *context,GfxDrawListIter *drawListIter)
 
 {
-  GfxCmdBufState *pGVar1;
-  GfxCmdBufSourceState *pGVar2;
-  bool bVar3;
-  int iVar4;
-  uint uVar5;
-  GfxDrawCallbackStatus GVar6;
+  GfxCmdBufState *state;
+  GfxCmdBufSourceState *source;
+  bool bVar1;
+  int iVar2;
+  uint uVar3;
+  GfxDrawCallbackStatus GVar4;
   GfxSModelSubdivPatchSurfIter *this;
   uint local_res8;
   GfxCmdBufContext local_28 [2];
   
   Profile_Begin(0x4e);
-  iVar4 = R_CheckReserveBuffers(param_1->state);
-  if (iVar4 == 0) {
+  iVar2 = R_CheckReserveBuffers(context->state);
+  if (iVar2 == 0) {
 LAB_14229a5af:
-    GVar6 = GFX_DRAWCALLBACK_FLUSH_AND_RETRY;
+    GVar4 = GFX_DRAWCALLBACK_FLUSH_AND_RETRY;
     goto LAB_14229a5b4;
   }
-  this = &param_2->smodelSubdivPatchSurfIter;
-  if (*(ulonglong *)&(param_2->smodelSubdivPatchSurfIter).field_0x8 < *(ulonglong *)&this->field_0x0
-     ) {
+  this = &drawListIter->smodelSubdivPatchSurfIter;
+  if (*(ulonglong *)&(drawListIter->smodelSubdivPatchSurfIter).field_0x8 <
+      *(ulonglong *)&this->field_0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_surfiter.h",0x30,
                        ASSERT_TYPE_ASSERT,"( current ) <= ( end )","%s <= %s\n\t%p, %p");
   }
-  if (*(longlong *)&this->field_0x0 == *(longlong *)&(param_2->smodelSubdivPatchSurfIter).field_0x8)
-  {
+  if (*(longlong *)&this->field_0x0 ==
+      *(longlong *)&(drawListIter->smodelSubdivPatchSurfIter).field_0x8) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_drawlistiter.cpp",0x61,
                        ASSERT_TYPE_ASSERT,"(!surfIter->IsDone())","%s");
   }
-  uVar5 = (uint)*(ushort *)(*(longlong *)&this->field_0x0 + 6);
-  if (0xb3ff < uVar5) {
+  uVar3 = (uint)*(ushort *)(*(longlong *)&this->field_0x0 + 6);
+  if (0xb3ff < uVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_drawlistiter.cpp",100,
                        ASSERT_TYPE_ASSERT,
@@ -995,48 +1002,48 @@ LAB_14229a5af:
                        "drawGroup.fields.materialSortedIndex doesn\'t index MAX_MATERIALS\n\t%i not in [0, %i)"
                       );
   }
-  local_28[0].source = param_1->source;
-  local_28[0].state = param_1->state;
-  iVar4 = R_SetupDrawGroup(local_28,(GfxDrawGroupSetup)
-                                    (uVar5 | local_res8 & 0xfc100000 |
+  local_28[0].source = context->source;
+  local_28[0].state = context->state;
+  iVar2 = R_SetupDrawGroup(local_28,(GfxDrawGroupSetup)
+                                    (uVar3 | local_res8 & 0xfc100000 |
                                     (*(ushort *)(*(longlong *)&this->field_0x0 + 4) & 1 | 8) << 0x11
                                     ));
-  if (iVar4 == 0) {
+  if (iVar2 == 0) {
 LAB_14229a5d8:
     GfxSModelSurfIter::SkipToNextDrawGroup((GfxSModelSurfIter *)this);
   }
   else {
-    local_28[0].source = param_1->source;
-    local_28[0].state = param_1->state;
-    bVar3 = R_SetupPass(local_28);
-    if (!bVar3) goto LAB_14229a5d8;
-    pGVar1 = param_1->state;
-    R_ProfSetPrimarySortKey(pGVar1,(uint)g_drawConsts.sortedMaterialKeys[uVar5]);
-    R_ProfBeginMaterial(pGVar1);
-    pGVar2 = param_1->source;
-    R_UpdateMaterialTime(pGVar2,0.0);
-    R_UpdateScriptablePackedColorEmissive(pGVar2,&SCRIPTABLE_PACKED_COLOR_EMISSIVE_DEFAULT);
-    R_UpdateMaterialEntityID(pGVar2,0);
-    R_UpdateScriptableTemperature(pGVar2,&SCRIPTABLE_TEMPERATURE_DEFAULT);
+    local_28[0].source = context->source;
+    local_28[0].state = context->state;
+    bVar1 = R_SetupPass(local_28);
+    if (!bVar1) goto LAB_14229a5d8;
+    state = context->state;
+    R_ProfSetPrimarySortKey(state,(uint)g_drawConsts.sortedMaterialKeys[uVar3]);
+    R_ProfBeginMaterial(state);
+    source = context->source;
+    R_UpdateMaterialTime(source,0.0);
+    R_UpdateScriptablePackedColorEmissive(source,&SCRIPTABLE_PACKED_COLOR_EMISSIVE_DEFAULT);
+    R_UpdateMaterialEntityID(source,0);
+    R_UpdateScriptableTemperature(source,&SCRIPTABLE_TEMPERATURE_DEFAULT);
     Profile_Begin(0x4d);
-    local_28[0].source = param_1->source;
-    local_28[0].state = param_1->state;
+    local_28[0].source = context->source;
+    local_28[0].state = context->state;
     R_DrawStaticModelSubdivPatchSurf((GfxSModelSurfIter *)this,local_28);
     Profile_EndInternal((double *)0x0);
-    R_ProfEndMaterial(pGVar1);
-    if (*(char *)(*(longlong *)&pGVar1->field_0x9c0 + 0x11) != '\0') goto LAB_14229a5af;
+    R_ProfEndMaterial(state);
+    if (*(char *)(*(longlong *)&state->field_0x9c0 + 0x11) != '\0') goto LAB_14229a5af;
   }
-  bVar3 = GfxSurfIter<GfxSModelSurf,GfxSModelSurfList>::IsDone
+  bVar1 = GfxSurfIter<GfxSModelSurf,GfxSModelSurfList>::IsDone
                     ((GfxSurfIter<GfxSModelSurf,GfxSModelSurfList> *)this);
-  if (bVar3) {
-    GVar6 = GFX_DRAWCALLBACK_DONE;
+  if (bVar1) {
+    GVar4 = GFX_DRAWCALLBACK_DONE;
   }
   else {
-    GVar6 = GFX_DRAWCALLBACK_CONTINUE;
+    GVar4 = GFX_DRAWCALLBACK_CONTINUE;
   }
 LAB_14229a5b4:
   Profile_EndInternal((double *)0x0);
-  return GVar6;
+  return GVar4;
 }
 
 
@@ -1058,39 +1065,41 @@ LAB_14229a5b4:
 
 GfxDrawCallbackStatus __cdecl
 R_DrawListIter_RenderDrawGroup<GfxSModelSubdivSurfIter>
-          (GfxCmdBufContext *param_1,GfxDrawListIter *param_2)
+          (GfxCmdBufContext *context,GfxDrawListIter *drawListIter)
 
 {
-  GfxCmdBufState *pGVar1;
-  GfxCmdBufSourceState *pGVar2;
-  bool bVar3;
-  int iVar4;
-  uint uVar5;
-  GfxDrawCallbackStatus GVar6;
+  GfxCmdBufState *state;
+  GfxCmdBufSourceState *source;
+  bool bVar1;
+  int iVar2;
+  uint uVar3;
+  GfxDrawCallbackStatus GVar4;
   GfxSModelSubdivSurfIter *this;
   uint local_res8;
   GfxCmdBufContext local_28 [2];
   
   Profile_Begin(0x4e);
-  iVar4 = R_CheckReserveBuffers(param_1->state);
-  if (iVar4 == 0) {
+  iVar2 = R_CheckReserveBuffers(context->state);
+  if (iVar2 == 0) {
 LAB_14229a8bf:
-    GVar6 = GFX_DRAWCALLBACK_FLUSH_AND_RETRY;
+    GVar4 = GFX_DRAWCALLBACK_FLUSH_AND_RETRY;
     goto LAB_14229a8c4;
   }
-  this = &param_2->smodelSubdivSurfIter;
-  if (*(ulonglong *)&(param_2->smodelSubdivSurfIter).field_0x8 < *(ulonglong *)&this->field_0x0) {
+  this = &drawListIter->smodelSubdivSurfIter;
+  if (*(ulonglong *)&(drawListIter->smodelSubdivSurfIter).field_0x8 < *(ulonglong *)&this->field_0x0
+     ) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_surfiter.h",0x30,
                        ASSERT_TYPE_ASSERT,"( current ) <= ( end )","%s <= %s\n\t%p, %p");
   }
-  if (*(longlong *)&this->field_0x0 == *(longlong *)&(param_2->smodelSubdivSurfIter).field_0x8) {
+  if (*(longlong *)&this->field_0x0 == *(longlong *)&(drawListIter->smodelSubdivSurfIter).field_0x8)
+  {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_drawlistiter.cpp",0x61,
                        ASSERT_TYPE_ASSERT,"(!surfIter->IsDone())","%s");
   }
-  uVar5 = (uint)*(ushort *)(*(longlong *)&this->field_0x0 + 6);
-  if (0xb3ff < uVar5) {
+  uVar3 = (uint)*(ushort *)(*(longlong *)&this->field_0x0 + 6);
+  if (0xb3ff < uVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_drawlistiter.cpp",100,
                        ASSERT_TYPE_ASSERT,
@@ -1099,48 +1108,48 @@ LAB_14229a8bf:
                        "drawGroup.fields.materialSortedIndex doesn\'t index MAX_MATERIALS\n\t%i not in [0, %i)"
                       );
   }
-  local_28[0].source = param_1->source;
-  local_28[0].state = param_1->state;
-  iVar4 = R_SetupDrawGroup(local_28,(GfxDrawGroupSetup)
-                                    (uVar5 | local_res8 & 0xfc0c0000 |
+  local_28[0].source = context->source;
+  local_28[0].state = context->state;
+  iVar2 = R_SetupDrawGroup(local_28,(GfxDrawGroupSetup)
+                                    (uVar3 | local_res8 & 0xfc0c0000 |
                                     (*(ushort *)(*(longlong *)&this->field_0x0 + 4) & 1 | 6) << 0x11
                                     ));
-  if (iVar4 == 0) {
+  if (iVar2 == 0) {
 LAB_14229a8e8:
     GfxSModelSurfIter::SkipToNextDrawGroup((GfxSModelSurfIter *)this);
   }
   else {
-    local_28[0].source = param_1->source;
-    local_28[0].state = param_1->state;
-    bVar3 = R_SetupPass(local_28);
-    if (!bVar3) goto LAB_14229a8e8;
-    pGVar1 = param_1->state;
-    R_ProfSetPrimarySortKey(pGVar1,(uint)g_drawConsts.sortedMaterialKeys[uVar5]);
-    R_ProfBeginMaterial(pGVar1);
-    pGVar2 = param_1->source;
-    R_UpdateMaterialTime(pGVar2,0.0);
-    R_UpdateScriptablePackedColorEmissive(pGVar2,&SCRIPTABLE_PACKED_COLOR_EMISSIVE_DEFAULT);
-    R_UpdateMaterialEntityID(pGVar2,0);
-    R_UpdateScriptableTemperature(pGVar2,&SCRIPTABLE_TEMPERATURE_DEFAULT);
+    local_28[0].source = context->source;
+    local_28[0].state = context->state;
+    bVar1 = R_SetupPass(local_28);
+    if (!bVar1) goto LAB_14229a8e8;
+    state = context->state;
+    R_ProfSetPrimarySortKey(state,(uint)g_drawConsts.sortedMaterialKeys[uVar3]);
+    R_ProfBeginMaterial(state);
+    source = context->source;
+    R_UpdateMaterialTime(source,0.0);
+    R_UpdateScriptablePackedColorEmissive(source,&SCRIPTABLE_PACKED_COLOR_EMISSIVE_DEFAULT);
+    R_UpdateMaterialEntityID(source,0);
+    R_UpdateScriptableTemperature(source,&SCRIPTABLE_TEMPERATURE_DEFAULT);
     Profile_Begin(0x4d);
-    local_28[0].source = param_1->source;
-    local_28[0].state = param_1->state;
+    local_28[0].source = context->source;
+    local_28[0].state = context->state;
     R_DrawStaticModelSubdivSurf((GfxSModelSurfIter *)this,local_28);
     Profile_EndInternal((double *)0x0);
-    R_ProfEndMaterial(pGVar1);
-    if (*(char *)(*(longlong *)&pGVar1->field_0x9c0 + 0x11) != '\0') goto LAB_14229a8bf;
+    R_ProfEndMaterial(state);
+    if (*(char *)(*(longlong *)&state->field_0x9c0 + 0x11) != '\0') goto LAB_14229a8bf;
   }
-  bVar3 = GfxSurfIter<GfxSModelSurf,GfxSModelSurfList>::IsDone
+  bVar1 = GfxSurfIter<GfxSModelSurf,GfxSModelSurfList>::IsDone
                     ((GfxSurfIter<GfxSModelSurf,GfxSModelSurfList> *)this);
-  if (bVar3) {
-    GVar6 = GFX_DRAWCALLBACK_DONE;
+  if (bVar1) {
+    GVar4 = GFX_DRAWCALLBACK_DONE;
   }
   else {
-    GVar6 = GFX_DRAWCALLBACK_CONTINUE;
+    GVar4 = GFX_DRAWCALLBACK_CONTINUE;
   }
 LAB_14229a8c4:
   Profile_EndInternal((double *)0x0);
-  return GVar6;
+  return GVar4;
 }
 
 
@@ -1162,38 +1171,40 @@ LAB_14229a8c4:
 
 GfxDrawCallbackStatus __cdecl
 R_DrawListIter_RenderDrawGroup<GfxStDrawSurfIter>
-          (GfxCmdBufContext *param_1,GfxDrawListIter *param_2)
+          (GfxCmdBufContext *context,GfxDrawListIter *drawListIter)
 
 {
-  GfxDrawGroupSetup GVar1;
-  GfxCmdBufState *pGVar2;
-  GfxCmdBufSourceState *pGVar3;
-  bool bVar4;
-  int iVar5;
-  GfxDrawCallbackStatus GVar6;
+  GfxDrawGroupSetup drawGroup;
+  GfxCmdBufState *state;
+  GfxCmdBufSourceState *source;
+  bool bVar1;
+  int iVar2;
+  GfxDrawCallbackStatus GVar3;
   GfxStDrawSurfIter *this;
   GfxCmdBufContext local_28 [2];
   
   Profile_Begin(0x4e);
-  iVar5 = R_CheckReserveBuffers(param_1->state);
-  if (iVar5 == 0) {
+  iVar2 = R_CheckReserveBuffers(context->state);
+  if (iVar2 == 0) {
 LAB_14229abad:
-    GVar6 = GFX_DRAWCALLBACK_FLUSH_AND_RETRY;
+    GVar3 = GFX_DRAWCALLBACK_FLUSH_AND_RETRY;
     goto LAB_14229abb2;
   }
-  this = &param_2->superTerrainSurfIter;
-  if (*(ulonglong *)&(param_2->superTerrainSurfIter).field_0x8 < *(ulonglong *)&this->field_0x0) {
+  this = &drawListIter->superTerrainSurfIter;
+  if (*(ulonglong *)&(drawListIter->superTerrainSurfIter).field_0x8 < *(ulonglong *)&this->field_0x0
+     ) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_surfiter.h",0x30,
                        ASSERT_TYPE_ASSERT,"( current ) <= ( end )","%s <= %s\n\t%p, %p");
   }
-  if (*(longlong *)&this->field_0x0 == *(longlong *)&(param_2->superTerrainSurfIter).field_0x8) {
+  if (*(longlong *)&this->field_0x0 == *(longlong *)&(drawListIter->superTerrainSurfIter).field_0x8)
+  {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_drawlistiter.cpp",0x61,
                        ASSERT_TYPE_ASSERT,"(!surfIter->IsDone())","%s");
   }
-  GVar1 = **(GfxDrawGroupSetup **)&this->field_0x0;
-  if (0xb3ff < (GVar1.packed & 0xffff)) {
+  drawGroup = **(GfxDrawGroupSetup **)&this->field_0x0;
+  if (0xb3ff < (drawGroup.packed & 0xffff)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_drawlistiter.cpp",100,
                        ASSERT_TYPE_ASSERT,
@@ -1202,45 +1213,45 @@ LAB_14229abad:
                        "drawGroup.fields.materialSortedIndex doesn\'t index MAX_MATERIALS\n\t%i not in [0, %i)"
                       );
   }
-  local_28[0].source = param_1->source;
-  local_28[0].state = param_1->state;
-  iVar5 = R_SetupDrawGroup(local_28,GVar1);
-  if (iVar5 == 0) {
+  local_28[0].source = context->source;
+  local_28[0].state = context->state;
+  iVar2 = R_SetupDrawGroup(local_28,drawGroup);
+  if (iVar2 == 0) {
 LAB_14229abd6:
     GfxStDrawSurfIter::SkipToNextDrawGroup(this);
   }
   else {
-    local_28[0].source = param_1->source;
-    local_28[0].state = param_1->state;
-    bVar4 = R_SetupPass(local_28);
-    if (!bVar4) goto LAB_14229abd6;
-    pGVar2 = param_1->state;
-    R_ProfSetPrimarySortKey(pGVar2,(uint)g_drawConsts.sortedMaterialKeys[GVar1.packed & 0xffff]);
-    R_ProfBeginMaterial(pGVar2);
-    pGVar3 = param_1->source;
-    R_UpdateMaterialTime(pGVar3,0.0);
-    R_UpdateScriptablePackedColorEmissive(pGVar3,&SCRIPTABLE_PACKED_COLOR_EMISSIVE_DEFAULT);
-    R_UpdateMaterialEntityID(pGVar3,0);
-    R_UpdateScriptableTemperature(pGVar3,&SCRIPTABLE_TEMPERATURE_DEFAULT);
+    local_28[0].source = context->source;
+    local_28[0].state = context->state;
+    bVar1 = R_SetupPass(local_28);
+    if (!bVar1) goto LAB_14229abd6;
+    state = context->state;
+    R_ProfSetPrimarySortKey(state,(uint)g_drawConsts.sortedMaterialKeys[drawGroup.packed & 0xffff]);
+    R_ProfBeginMaterial(state);
+    source = context->source;
+    R_UpdateMaterialTime(source,0.0);
+    R_UpdateScriptablePackedColorEmissive(source,&SCRIPTABLE_PACKED_COLOR_EMISSIVE_DEFAULT);
+    R_UpdateMaterialEntityID(source,0);
+    R_UpdateScriptableTemperature(source,&SCRIPTABLE_TEMPERATURE_DEFAULT);
     Profile_Begin(0x4d);
-    local_28[0].source = param_1->source;
-    local_28[0].state = param_1->state;
+    local_28[0].source = context->source;
+    local_28[0].state = context->state;
     R_DrawSuperTerrainSurf(this,local_28);
     Profile_EndInternal((double *)0x0);
-    R_ProfEndMaterial(pGVar2);
-    if (*(char *)(*(longlong *)&pGVar2->field_0x9c0 + 0x11) != '\0') goto LAB_14229abad;
+    R_ProfEndMaterial(state);
+    if (*(char *)(*(longlong *)&state->field_0x9c0 + 0x11) != '\0') goto LAB_14229abad;
   }
-  bVar4 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone
+  bVar1 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone
                     ((GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)this);
-  if (bVar4) {
-    GVar6 = GFX_DRAWCALLBACK_DONE;
+  if (bVar1) {
+    GVar3 = GFX_DRAWCALLBACK_DONE;
   }
   else {
-    GVar6 = GFX_DRAWCALLBACK_CONTINUE;
+    GVar3 = GFX_DRAWCALLBACK_CONTINUE;
   }
 LAB_14229abb2:
   Profile_EndInternal((double *)0x0);
-  return GVar6;
+  return GVar3;
 }
 
 
@@ -1282,20 +1293,22 @@ GfxSurfIter<GfxSModelSurf,GfxSModelSurfList>::GoToMark
 /* WARNING: Enum "GfxViewStatsTarget": Some values do not have unique names */
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 
-bool __cdecl R_DrawListIter_SkipDrawGroup<GfxBspSurfIter>(GfxDrawListIter *param_1)
+bool __cdecl R_DrawListIter_SkipDrawGroup<GfxBspSurfIter>(GfxDrawListIter *drawListIter)
 
 {
   bool bVar1;
   
-  if (*(ulonglong *)&(param_1->bspSurfIter).field_0x8 < *(ulonglong *)&param_1->bspSurfIter) {
+  if (*(ulonglong *)&(drawListIter->bspSurfIter).field_0x8 <
+      *(ulonglong *)&drawListIter->bspSurfIter) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_bspsurfiter.h",0x49,
                        ASSERT_TYPE_ASSERT,"( current ) <= ( end )","%s <= %s\n\t%p, %p");
   }
-  if ((*(longlong **)&param_1->bspSurfIter < *(longlong **)&(param_1->bspSurfIter).field_0x8) &&
-     (**(longlong **)&param_1->bspSurfIter != -1)) {
-    GfxBspSurfIter::SkipToNextDrawGroup(&param_1->bspSurfIter);
-    bVar1 = GfxBspSurfIter::IsDone(&param_1->bspSurfIter);
+  if ((*(longlong **)&drawListIter->bspSurfIter <
+       *(longlong **)&(drawListIter->bspSurfIter).field_0x8) &&
+     (**(longlong **)&drawListIter->bspSurfIter != -1)) {
+    GfxBspSurfIter::SkipToNextDrawGroup(&drawListIter->bspSurfIter);
+    bVar1 = GfxBspSurfIter::IsDone(&drawListIter->bspSurfIter);
     return !bVar1;
   }
                     /* WARNING: Subroutine does not return */
@@ -1321,19 +1334,19 @@ bool __cdecl R_DrawListIter_SkipDrawGroup<GfxBspSurfIter>(GfxDrawListIter *param
 /* WARNING: Enum "GfxViewStatsTarget": Some values do not have unique names */
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 
-bool __cdecl R_DrawListIter_SkipDrawGroup<GfxCodeSurfIter>(GfxDrawListIter *param_1)
+bool __cdecl R_DrawListIter_SkipDrawGroup<GfxCodeSurfIter>(GfxDrawListIter *drawListIter)
 
 {
   GfxCodeSurfIter *this;
   bool bVar1;
   
-  this = &param_1->codeSurfIter;
-  if ((ulonglong)(param_1->codeSurfIter)._padding_ < (ulonglong)this->_padding_) {
+  this = &drawListIter->codeSurfIter;
+  if ((ulonglong)(drawListIter->codeSurfIter)._padding_ < (ulonglong)this->_padding_) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_surfiter.h",0x30,
                        ASSERT_TYPE_ASSERT,"( current ) <= ( end )","%s <= %s\n\t%p, %p");
   }
-  if (this->_padding_ == (param_1->codeSurfIter)._padding_) {
+  if (this->_padding_ == (drawListIter->codeSurfIter)._padding_) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_drawlistiter.cpp",0xa7,
                        ASSERT_TYPE_ASSERT,"( !surfIter->IsDone() )",
@@ -1362,19 +1375,20 @@ bool __cdecl R_DrawListIter_SkipDrawGroup<GfxCodeSurfIter>(GfxDrawListIter *para
 /* WARNING: Enum "GfxViewStatsTarget": Some values do not have unique names */
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 
-bool __cdecl R_DrawListIter_SkipDrawGroup<GfxDrawSurfIter>(GfxDrawListIter *param_1)
+bool __cdecl R_DrawListIter_SkipDrawGroup<GfxDrawSurfIter>(GfxDrawListIter *drawListIter)
 
 {
   GfxDrawSurfIter *this;
   bool bVar1;
   
-  this = &param_1->drawSurfIter;
-  if (*(ulonglong *)&(param_1->drawSurfIter).field_0x8 < *(ulonglong *)&param_1->drawSurfIter) {
+  this = &drawListIter->drawSurfIter;
+  if (*(ulonglong *)&(drawListIter->drawSurfIter).field_0x8 <
+      *(ulonglong *)&drawListIter->drawSurfIter) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_surfiter.h",0x30,
                        ASSERT_TYPE_ASSERT,"( current ) <= ( end )","%s <= %s\n\t%p, %p");
   }
-  if (*(longlong *)&this->field_0x0 == *(longlong *)&(param_1->drawSurfIter).field_0x8) {
+  if (*(longlong *)&this->field_0x0 == *(longlong *)&(drawListIter->drawSurfIter).field_0x8) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_drawlistiter.cpp",0xa7,
                        ASSERT_TYPE_ASSERT,"( !surfIter->IsDone() )",
@@ -1403,19 +1417,19 @@ bool __cdecl R_DrawListIter_SkipDrawGroup<GfxDrawSurfIter>(GfxDrawListIter *para
 /* WARNING: Enum "GfxViewStatsTarget": Some values do not have unique names */
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 
-bool __cdecl R_DrawListIter_SkipDrawGroup<GfxGlassSurfIter>(GfxDrawListIter *param_1)
+bool __cdecl R_DrawListIter_SkipDrawGroup<GfxGlassSurfIter>(GfxDrawListIter *drawListIter)
 
 {
   GfxGlassSurfIter *this;
   bool bVar1;
   
-  this = &param_1->glassSurfIter;
-  if (*(ulonglong *)&(param_1->glassSurfIter).field_0x8 < *(ulonglong *)&this->field_0x0) {
+  this = &drawListIter->glassSurfIter;
+  if (*(ulonglong *)&(drawListIter->glassSurfIter).field_0x8 < *(ulonglong *)&this->field_0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_surfiter.h",0x30,
                        ASSERT_TYPE_ASSERT,"( current ) <= ( end )","%s <= %s\n\t%p, %p");
   }
-  if (*(longlong *)&this->field_0x0 == *(longlong *)&(param_1->glassSurfIter).field_0x8) {
+  if (*(longlong *)&this->field_0x0 == *(longlong *)&(drawListIter->glassSurfIter).field_0x8) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_drawlistiter.cpp",0xa7,
                        ASSERT_TYPE_ASSERT,"( !surfIter->IsDone() )",
@@ -1444,20 +1458,21 @@ bool __cdecl R_DrawListIter_SkipDrawGroup<GfxGlassSurfIter>(GfxDrawListIter *par
 /* WARNING: Enum "GfxViewStatsTarget": Some values do not have unique names */
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 
-bool __cdecl R_DrawListIter_SkipDrawGroup<GfxSModelInstancedSurfIter>(GfxDrawListIter *param_1)
+bool __cdecl R_DrawListIter_SkipDrawGroup<GfxSModelInstancedSurfIter>(GfxDrawListIter *drawListIter)
 
 {
   GfxSModelInstancedSurfIter *this;
   bool bVar1;
   
-  this = &param_1->smodelInstancedSurfIter;
-  if (*(ulonglong *)&(param_1->smodelInstancedSurfIter).field_0x8 <
-      *(ulonglong *)&param_1->smodelInstancedSurfIter) {
+  this = &drawListIter->smodelInstancedSurfIter;
+  if (*(ulonglong *)&(drawListIter->smodelInstancedSurfIter).field_0x8 <
+      *(ulonglong *)&drawListIter->smodelInstancedSurfIter) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_surfiter.h",0x30,
                        ASSERT_TYPE_ASSERT,"( current ) <= ( end )","%s <= %s\n\t%p, %p");
   }
-  if (*(longlong *)&this->field_0x0 == *(longlong *)&(param_1->smodelInstancedSurfIter).field_0x8) {
+  if (*(longlong *)&this->field_0x0 ==
+      *(longlong *)&(drawListIter->smodelInstancedSurfIter).field_0x8) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_drawlistiter.cpp",0xa7,
                        ASSERT_TYPE_ASSERT,"( !surfIter->IsDone() )",
@@ -1486,21 +1501,22 @@ bool __cdecl R_DrawListIter_SkipDrawGroup<GfxSModelInstancedSurfIter>(GfxDrawLis
 /* WARNING: Enum "GfxViewStatsTarget": Some values do not have unique names */
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 
-bool __cdecl R_DrawListIter_SkipDrawGroup<GfxSModelSubdivPatchSurfIter>(GfxDrawListIter *param_1)
+bool __cdecl
+R_DrawListIter_SkipDrawGroup<GfxSModelSubdivPatchSurfIter>(GfxDrawListIter *drawListIter)
 
 {
   GfxSModelSubdivPatchSurfIter *this;
   bool bVar1;
   
-  this = &param_1->smodelSubdivPatchSurfIter;
-  if (*(ulonglong *)&(param_1->smodelSubdivPatchSurfIter).field_0x8 <
-      *(ulonglong *)&param_1->smodelSubdivPatchSurfIter) {
+  this = &drawListIter->smodelSubdivPatchSurfIter;
+  if (*(ulonglong *)&(drawListIter->smodelSubdivPatchSurfIter).field_0x8 <
+      *(ulonglong *)&drawListIter->smodelSubdivPatchSurfIter) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_surfiter.h",0x30,
                        ASSERT_TYPE_ASSERT,"( current ) <= ( end )","%s <= %s\n\t%p, %p");
   }
-  if (*(longlong *)&this->field_0x0 == *(longlong *)&(param_1->smodelSubdivPatchSurfIter).field_0x8)
-  {
+  if (*(longlong *)&this->field_0x0 ==
+      *(longlong *)&(drawListIter->smodelSubdivPatchSurfIter).field_0x8) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_drawlistiter.cpp",0xa7,
                        ASSERT_TYPE_ASSERT,"( !surfIter->IsDone() )",
@@ -1529,20 +1545,21 @@ bool __cdecl R_DrawListIter_SkipDrawGroup<GfxSModelSubdivPatchSurfIter>(GfxDrawL
 /* WARNING: Enum "GfxViewStatsTarget": Some values do not have unique names */
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 
-bool __cdecl R_DrawListIter_SkipDrawGroup<GfxSModelSubdivSurfIter>(GfxDrawListIter *param_1)
+bool __cdecl R_DrawListIter_SkipDrawGroup<GfxSModelSubdivSurfIter>(GfxDrawListIter *drawListIter)
 
 {
   GfxSModelSubdivSurfIter *this;
   bool bVar1;
   
-  this = &param_1->smodelSubdivSurfIter;
-  if (*(ulonglong *)&(param_1->smodelSubdivSurfIter).field_0x8 <
-      *(ulonglong *)&param_1->smodelSubdivSurfIter) {
+  this = &drawListIter->smodelSubdivSurfIter;
+  if (*(ulonglong *)&(drawListIter->smodelSubdivSurfIter).field_0x8 <
+      *(ulonglong *)&drawListIter->smodelSubdivSurfIter) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_surfiter.h",0x30,
                        ASSERT_TYPE_ASSERT,"( current ) <= ( end )","%s <= %s\n\t%p, %p");
   }
-  if (*(longlong *)&this->field_0x0 == *(longlong *)&(param_1->smodelSubdivSurfIter).field_0x8) {
+  if (*(longlong *)&this->field_0x0 == *(longlong *)&(drawListIter->smodelSubdivSurfIter).field_0x8)
+  {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_drawlistiter.cpp",0xa7,
                        ASSERT_TYPE_ASSERT,"( !surfIter->IsDone() )",
@@ -1571,19 +1588,21 @@ bool __cdecl R_DrawListIter_SkipDrawGroup<GfxSModelSubdivSurfIter>(GfxDrawListIt
 /* WARNING: Enum "GfxViewStatsTarget": Some values do not have unique names */
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 
-bool __cdecl R_DrawListIter_SkipDrawGroup<GfxStDrawSurfIter>(GfxDrawListIter *param_1)
+bool __cdecl R_DrawListIter_SkipDrawGroup<GfxStDrawSurfIter>(GfxDrawListIter *drawListIter)
 
 {
   GfxStDrawSurfIter *this;
   bool bVar1;
   
-  this = &param_1->superTerrainSurfIter;
-  if (*(ulonglong *)&(param_1->superTerrainSurfIter).field_0x8 < *(ulonglong *)&this->field_0x0) {
+  this = &drawListIter->superTerrainSurfIter;
+  if (*(ulonglong *)&(drawListIter->superTerrainSurfIter).field_0x8 < *(ulonglong *)&this->field_0x0
+     ) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_surfiter.h",0x30,
                        ASSERT_TYPE_ASSERT,"( current ) <= ( end )","%s <= %s\n\t%p, %p");
   }
-  if (*(longlong *)&this->field_0x0 == *(longlong *)&(param_1->superTerrainSurfIter).field_0x8) {
+  if (*(longlong *)&this->field_0x0 == *(longlong *)&(drawListIter->superTerrainSurfIter).field_0x8)
+  {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_drawlistiter.cpp",0xa7,
                        ASSERT_TYPE_ASSERT,"( !surfIter->IsDone() )",
@@ -1612,10 +1631,11 @@ bool __cdecl R_DrawListIter_SkipDrawGroup<GfxStDrawSurfIter>(GfxDrawListIter *pa
 /* WARNING: Enum "GfxViewStatsTarget": Some values do not have unique names */
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 
-void __cdecl R_DrawListIter_SaveMark<GfxBspSurfIter>(GfxDrawListIter *param_1)
+void __cdecl R_DrawListIter_SaveMark<GfxBspSurfIter>(GfxDrawListIter *drawListIter)
 
 {
-  *(undefined8 *)&(param_1->bspSurfIter).field_0x10 = *(undefined8 *)&param_1->bspSurfIter;
+  *(undefined8 *)&(drawListIter->bspSurfIter).field_0x10 = *(undefined8 *)&drawListIter->bspSurfIter
+  ;
   return;
 }
 
@@ -1636,10 +1656,10 @@ void __cdecl R_DrawListIter_SaveMark<GfxBspSurfIter>(GfxDrawListIter *param_1)
 /* WARNING: Enum "GfxViewStatsTarget": Some values do not have unique names */
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 
-void __cdecl R_DrawListIter_SaveMark<GfxCodeSurfIter>(GfxDrawListIter *param_1)
+void __cdecl R_DrawListIter_SaveMark<GfxCodeSurfIter>(GfxDrawListIter *drawListIter)
 
 {
-  (param_1->codeSurfIter)._padding_ = (param_1->codeSurfIter)._padding_;
+  (drawListIter->codeSurfIter)._padding_ = (drawListIter->codeSurfIter)._padding_;
   return;
 }
 
@@ -1660,10 +1680,11 @@ void __cdecl R_DrawListIter_SaveMark<GfxCodeSurfIter>(GfxDrawListIter *param_1)
 /* WARNING: Enum "GfxViewStatsTarget": Some values do not have unique names */
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 
-void __cdecl R_DrawListIter_SaveMark<GfxDrawSurfIter>(GfxDrawListIter *param_1)
+void __cdecl R_DrawListIter_SaveMark<GfxDrawSurfIter>(GfxDrawListIter *drawListIter)
 
 {
-  *(undefined8 *)&(param_1->drawSurfIter).field_0x10 = *(undefined8 *)&param_1->drawSurfIter;
+  *(undefined8 *)&(drawListIter->drawSurfIter).field_0x10 =
+       *(undefined8 *)&drawListIter->drawSurfIter;
   return;
 }
 
@@ -1684,10 +1705,11 @@ void __cdecl R_DrawListIter_SaveMark<GfxDrawSurfIter>(GfxDrawListIter *param_1)
 /* WARNING: Enum "GfxViewStatsTarget": Some values do not have unique names */
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 
-void __cdecl R_DrawListIter_SaveMark<GfxGlassSurfIter>(GfxDrawListIter *param_1)
+void __cdecl R_DrawListIter_SaveMark<GfxGlassSurfIter>(GfxDrawListIter *drawListIter)
 
 {
-  *(undefined8 *)&(param_1->glassSurfIter).field_0x10 = *(undefined8 *)&param_1->glassSurfIter;
+  *(undefined8 *)&(drawListIter->glassSurfIter).field_0x10 =
+       *(undefined8 *)&drawListIter->glassSurfIter;
   return;
 }
 
@@ -1708,11 +1730,11 @@ void __cdecl R_DrawListIter_SaveMark<GfxGlassSurfIter>(GfxDrawListIter *param_1)
 /* WARNING: Enum "GfxViewStatsTarget": Some values do not have unique names */
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 
-void __cdecl R_DrawListIter_SaveMark<GfxSModelInstancedSurfIter>(GfxDrawListIter *param_1)
+void __cdecl R_DrawListIter_SaveMark<GfxSModelInstancedSurfIter>(GfxDrawListIter *drawListIter)
 
 {
-  *(undefined8 *)&(param_1->smodelInstancedSurfIter).field_0x10 =
-       *(undefined8 *)&param_1->smodelInstancedSurfIter;
+  *(undefined8 *)&(drawListIter->smodelInstancedSurfIter).field_0x10 =
+       *(undefined8 *)&drawListIter->smodelInstancedSurfIter;
   return;
 }
 
@@ -1733,11 +1755,11 @@ void __cdecl R_DrawListIter_SaveMark<GfxSModelInstancedSurfIter>(GfxDrawListIter
 /* WARNING: Enum "GfxViewStatsTarget": Some values do not have unique names */
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 
-void __cdecl R_DrawListIter_SaveMark<GfxSModelSubdivPatchSurfIter>(GfxDrawListIter *param_1)
+void __cdecl R_DrawListIter_SaveMark<GfxSModelSubdivPatchSurfIter>(GfxDrawListIter *drawListIter)
 
 {
-  *(undefined8 *)&(param_1->smodelSubdivPatchSurfIter).field_0x10 =
-       *(undefined8 *)&param_1->smodelSubdivPatchSurfIter;
+  *(undefined8 *)&(drawListIter->smodelSubdivPatchSurfIter).field_0x10 =
+       *(undefined8 *)&drawListIter->smodelSubdivPatchSurfIter;
   return;
 }
 
@@ -1758,11 +1780,11 @@ void __cdecl R_DrawListIter_SaveMark<GfxSModelSubdivPatchSurfIter>(GfxDrawListIt
 /* WARNING: Enum "GfxViewStatsTarget": Some values do not have unique names */
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 
-void __cdecl R_DrawListIter_SaveMark<GfxSModelSubdivSurfIter>(GfxDrawListIter *param_1)
+void __cdecl R_DrawListIter_SaveMark<GfxSModelSubdivSurfIter>(GfxDrawListIter *drawListIter)
 
 {
-  *(undefined8 *)&(param_1->smodelSubdivSurfIter).field_0x10 =
-       *(undefined8 *)&param_1->smodelSubdivSurfIter;
+  *(undefined8 *)&(drawListIter->smodelSubdivSurfIter).field_0x10 =
+       *(undefined8 *)&drawListIter->smodelSubdivSurfIter;
   return;
 }
 
@@ -1783,11 +1805,11 @@ void __cdecl R_DrawListIter_SaveMark<GfxSModelSubdivSurfIter>(GfxDrawListIter *p
 /* WARNING: Enum "GfxViewStatsTarget": Some values do not have unique names */
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 
-void __cdecl R_DrawListIter_SaveMark<GfxStDrawSurfIter>(GfxDrawListIter *param_1)
+void __cdecl R_DrawListIter_SaveMark<GfxStDrawSurfIter>(GfxDrawListIter *drawListIter)
 
 {
-  *(undefined8 *)&(param_1->superTerrainSurfIter).field_0x10 =
-       *(undefined8 *)&param_1->superTerrainSurfIter;
+  *(undefined8 *)&(drawListIter->superTerrainSurfIter).field_0x10 =
+       *(undefined8 *)&drawListIter->superTerrainSurfIter;
   return;
 }
 
@@ -1808,25 +1830,26 @@ void __cdecl R_DrawListIter_SaveMark<GfxStDrawSurfIter>(GfxDrawListIter *param_1
 /* WARNING: Enum "GfxViewStatsTarget": Some values do not have unique names */
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 
-bool __cdecl R_DrawListIter_Terminate<GfxBspSurfIter>(GfxDrawListIter *param_1)
+bool __cdecl R_DrawListIter_Terminate<GfxBspSurfIter>(GfxDrawListIter *drawListIter)
 
 {
   bool bVar1;
   
-  *(undefined8 *)&(param_1->bspSurfIter).field_0x8 = *(undefined8 *)&param_1->bspSurfIter;
-  if (*(longlong *)&(param_1->bspSurfIter).field_0x10 == 0) {
+  *(undefined8 *)&(drawListIter->bspSurfIter).field_0x8 = *(undefined8 *)&drawListIter->bspSurfIter;
+  if (*(longlong *)&(drawListIter->bspSurfIter).field_0x10 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_surfiter.h",100,
                        ASSERT_TYPE_ASSERT,"( mark ) != ( nullptr )","%s != %s\n\t%p, %p");
   }
-  if (*(ulonglong *)&(param_1->bspSurfIter).field_0x8 <
-      *(ulonglong *)&(param_1->bspSurfIter).field_0x10) {
+  if (*(ulonglong *)&(drawListIter->bspSurfIter).field_0x8 <
+      *(ulonglong *)&(drawListIter->bspSurfIter).field_0x10) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_surfiter.h",0x65,
                        ASSERT_TYPE_ASSERT,"( mark ) <= ( end )","%s <= %s\n\t%p, %p");
   }
-  *(undefined8 *)&param_1->bspSurfIter = *(undefined8 *)&(param_1->bspSurfIter).field_0x10;
-  bVar1 = GfxBspSurfIter::IsDone(&param_1->bspSurfIter);
+  *(undefined8 *)&drawListIter->bspSurfIter = *(undefined8 *)&(drawListIter->bspSurfIter).field_0x10
+  ;
+  bVar1 = GfxBspSurfIter::IsDone(&drawListIter->bspSurfIter);
   return !bVar1;
 }
 
@@ -1847,25 +1870,26 @@ bool __cdecl R_DrawListIter_Terminate<GfxBspSurfIter>(GfxDrawListIter *param_1)
 /* WARNING: Enum "GfxViewStatsTarget": Some values do not have unique names */
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 
-bool __cdecl R_DrawListIter_Terminate<GfxCodeSurfIter>(GfxDrawListIter *param_1)
+bool __cdecl R_DrawListIter_Terminate<GfxCodeSurfIter>(GfxDrawListIter *drawListIter)
 
 {
   GfxCodeSurfIter *this;
   bool bVar1;
   
-  this = &param_1->codeSurfIter;
-  (param_1->codeSurfIter)._padding_ = this->_padding_;
-  if ((param_1->codeSurfIter)._padding_ == 0) {
+  this = &drawListIter->codeSurfIter;
+  (drawListIter->codeSurfIter)._padding_ = this->_padding_;
+  if ((drawListIter->codeSurfIter)._padding_ == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_surfiter.h",100,
                        ASSERT_TYPE_ASSERT,"( mark ) != ( nullptr )","%s != %s\n\t%p, %p");
   }
-  if ((ulonglong)(param_1->codeSurfIter)._padding_ < (ulonglong)(param_1->codeSurfIter)._padding_) {
+  if ((ulonglong)(drawListIter->codeSurfIter)._padding_ <
+      (ulonglong)(drawListIter->codeSurfIter)._padding_) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_surfiter.h",0x65,
                        ASSERT_TYPE_ASSERT,"( mark ) <= ( end )","%s <= %s\n\t%p, %p");
   }
-  this->_padding_ = (param_1->codeSurfIter)._padding_;
+  this->_padding_ = (drawListIter->codeSurfIter)._padding_;
   bVar1 = GfxSurfIter<GfxCodeSurf,GfxCodeSurfList>::IsDone
                     ((GfxSurfIter<GfxCodeSurf,GfxCodeSurfList> *)this);
   return !bVar1;
@@ -1888,27 +1912,28 @@ bool __cdecl R_DrawListIter_Terminate<GfxCodeSurfIter>(GfxDrawListIter *param_1)
 /* WARNING: Enum "GfxViewStatsTarget": Some values do not have unique names */
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 
-bool __cdecl R_DrawListIter_Terminate<GfxDrawSurfIter>(GfxDrawListIter *param_1)
+bool __cdecl R_DrawListIter_Terminate<GfxDrawSurfIter>(GfxDrawListIter *drawListIter)
 
 {
   bool bVar1;
   
-  *(undefined8 *)&(param_1->drawSurfIter).field_0x8 = *(undefined8 *)&param_1->drawSurfIter;
-  if (*(longlong *)&(param_1->drawSurfIter).field_0x10 == 0) {
+  *(undefined8 *)&(drawListIter->drawSurfIter).field_0x8 =
+       *(undefined8 *)&drawListIter->drawSurfIter;
+  if (*(longlong *)&(drawListIter->drawSurfIter).field_0x10 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_surfiter.h",100,
                        ASSERT_TYPE_ASSERT,"( mark ) != ( nullptr )","%s != %s\n\t%p, %p");
   }
-  if (*(ulonglong *)&(param_1->drawSurfIter).field_0x8 <
-      *(ulonglong *)&(param_1->drawSurfIter).field_0x10) {
+  if (*(ulonglong *)&(drawListIter->drawSurfIter).field_0x8 <
+      *(ulonglong *)&(drawListIter->drawSurfIter).field_0x10) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_surfiter.h",0x65,
                        ASSERT_TYPE_ASSERT,"( mark ) <= ( end )","%s <= %s\n\t%p, %p");
   }
-  *(undefined8 *)&(param_1->drawSurfIter).field_0x0 =
-       *(undefined8 *)&(param_1->drawSurfIter).field_0x10;
+  *(undefined8 *)&(drawListIter->drawSurfIter).field_0x0 =
+       *(undefined8 *)&(drawListIter->drawSurfIter).field_0x10;
   bVar1 = GfxSurfIter<GfxDrawSurf,GfxDrawSurfList>::IsDone
-                    ((GfxSurfIter<GfxDrawSurf,GfxDrawSurfList> *)&param_1->drawSurfIter);
+                    ((GfxSurfIter<GfxDrawSurf,GfxDrawSurfList> *)&drawListIter->drawSurfIter);
   return !bVar1;
 }
 
@@ -1929,26 +1954,26 @@ bool __cdecl R_DrawListIter_Terminate<GfxDrawSurfIter>(GfxDrawListIter *param_1)
 /* WARNING: Enum "GfxViewStatsTarget": Some values do not have unique names */
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 
-bool __cdecl R_DrawListIter_Terminate<GfxGlassSurfIter>(GfxDrawListIter *param_1)
+bool __cdecl R_DrawListIter_Terminate<GfxGlassSurfIter>(GfxDrawListIter *drawListIter)
 
 {
   GfxGlassSurfIter *this;
   bool bVar1;
   
-  this = &param_1->glassSurfIter;
-  *(undefined8 *)&(param_1->glassSurfIter).field_0x8 = *(undefined8 *)&this->field_0x0;
-  if (*(longlong *)&(param_1->glassSurfIter).field_0x10 == 0) {
+  this = &drawListIter->glassSurfIter;
+  *(undefined8 *)&(drawListIter->glassSurfIter).field_0x8 = *(undefined8 *)&this->field_0x0;
+  if (*(longlong *)&(drawListIter->glassSurfIter).field_0x10 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_surfiter.h",100,
                        ASSERT_TYPE_ASSERT,"( mark ) != ( nullptr )","%s != %s\n\t%p, %p");
   }
-  if (*(ulonglong *)&(param_1->glassSurfIter).field_0x8 <
-      *(ulonglong *)&(param_1->glassSurfIter).field_0x10) {
+  if (*(ulonglong *)&(drawListIter->glassSurfIter).field_0x8 <
+      *(ulonglong *)&(drawListIter->glassSurfIter).field_0x10) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_surfiter.h",0x65,
                        ASSERT_TYPE_ASSERT,"( mark ) <= ( end )","%s <= %s\n\t%p, %p");
   }
-  *(undefined8 *)&this->field_0x0 = *(undefined8 *)&(param_1->glassSurfIter).field_0x10;
+  *(undefined8 *)&this->field_0x0 = *(undefined8 *)&(drawListIter->glassSurfIter).field_0x10;
   bVar1 = GfxSurfIter<GfxGlassSurf,GfxGlassSurfList>::IsDone
                     ((GfxSurfIter<GfxGlassSurf,GfxGlassSurfList> *)this);
   return !bVar1;
@@ -1971,18 +1996,19 @@ bool __cdecl R_DrawListIter_Terminate<GfxGlassSurfIter>(GfxDrawListIter *param_1
 /* WARNING: Enum "GfxViewStatsTarget": Some values do not have unique names */
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 
-bool __cdecl R_DrawListIter_Terminate<GfxSModelInstancedSurfIter>(GfxDrawListIter *param_1)
+bool __cdecl R_DrawListIter_Terminate<GfxSModelInstancedSurfIter>(GfxDrawListIter *drawListIter)
 
 {
   bool bVar1;
   
-  *(undefined8 *)&(param_1->smodelInstancedSurfIter).field_0x8 =
-       *(undefined8 *)&param_1->smodelInstancedSurfIter;
+  *(undefined8 *)&(drawListIter->smodelInstancedSurfIter).field_0x8 =
+       *(undefined8 *)&drawListIter->smodelInstancedSurfIter;
   GfxSurfIter<GfxSModelSurf,GfxSModelSurfList>::GoToMark
-            ((GfxSurfIter<GfxSModelSurf,GfxSModelSurfList> *)&param_1->smodelInstancedSurfIter);
+            ((GfxSurfIter<GfxSModelSurf,GfxSModelSurfList> *)&drawListIter->smodelInstancedSurfIter)
+  ;
   bVar1 = GfxSurfIter<GfxSModelSurf,GfxSModelSurfList>::IsDone
                     ((GfxSurfIter<GfxSModelSurf,GfxSModelSurfList> *)
-                     &param_1->smodelInstancedSurfIter);
+                     &drawListIter->smodelInstancedSurfIter);
   return !bVar1;
 }
 
@@ -2003,18 +2029,19 @@ bool __cdecl R_DrawListIter_Terminate<GfxSModelInstancedSurfIter>(GfxDrawListIte
 /* WARNING: Enum "GfxViewStatsTarget": Some values do not have unique names */
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 
-bool __cdecl R_DrawListIter_Terminate<GfxSModelSubdivPatchSurfIter>(GfxDrawListIter *param_1)
+bool __cdecl R_DrawListIter_Terminate<GfxSModelSubdivPatchSurfIter>(GfxDrawListIter *drawListIter)
 
 {
   bool bVar1;
   
-  *(undefined8 *)&(param_1->smodelSubdivPatchSurfIter).field_0x8 =
-       *(undefined8 *)&param_1->smodelSubdivPatchSurfIter;
+  *(undefined8 *)&(drawListIter->smodelSubdivPatchSurfIter).field_0x8 =
+       *(undefined8 *)&drawListIter->smodelSubdivPatchSurfIter;
   GfxSurfIter<GfxSModelSurf,GfxSModelSurfList>::GoToMark
-            ((GfxSurfIter<GfxSModelSurf,GfxSModelSurfList> *)&param_1->smodelSubdivPatchSurfIter);
+            ((GfxSurfIter<GfxSModelSurf,GfxSModelSurfList> *)
+             &drawListIter->smodelSubdivPatchSurfIter);
   bVar1 = GfxSurfIter<GfxSModelSurf,GfxSModelSurfList>::IsDone
                     ((GfxSurfIter<GfxSModelSurf,GfxSModelSurfList> *)
-                     &param_1->smodelSubdivPatchSurfIter);
+                     &drawListIter->smodelSubdivPatchSurfIter);
   return !bVar1;
 }
 
@@ -2035,18 +2062,18 @@ bool __cdecl R_DrawListIter_Terminate<GfxSModelSubdivPatchSurfIter>(GfxDrawListI
 /* WARNING: Enum "GfxViewStatsTarget": Some values do not have unique names */
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 
-bool __cdecl R_DrawListIter_Terminate<GfxSModelSubdivSurfIter>(GfxDrawListIter *param_1)
+bool __cdecl R_DrawListIter_Terminate<GfxSModelSubdivSurfIter>(GfxDrawListIter *drawListIter)
 
 {
   bool bVar1;
   
-  *(undefined8 *)&(param_1->smodelSubdivSurfIter).field_0x8 =
-       *(undefined8 *)&param_1->smodelSubdivSurfIter;
+  *(undefined8 *)&(drawListIter->smodelSubdivSurfIter).field_0x8 =
+       *(undefined8 *)&drawListIter->smodelSubdivSurfIter;
   GfxSurfIter<GfxSModelSurf,GfxSModelSurfList>::GoToMark
-            ((GfxSurfIter<GfxSModelSurf,GfxSModelSurfList> *)&param_1->smodelSubdivSurfIter);
+            ((GfxSurfIter<GfxSModelSurf,GfxSModelSurfList> *)&drawListIter->smodelSubdivSurfIter);
   bVar1 = GfxSurfIter<GfxSModelSurf,GfxSModelSurfList>::IsDone
-                    ((GfxSurfIter<GfxSModelSurf,GfxSModelSurfList> *)&param_1->smodelSubdivSurfIter)
-  ;
+                    ((GfxSurfIter<GfxSModelSurf,GfxSModelSurfList> *)
+                     &drawListIter->smodelSubdivSurfIter);
   return !bVar1;
 }
 
@@ -2067,26 +2094,26 @@ bool __cdecl R_DrawListIter_Terminate<GfxSModelSubdivSurfIter>(GfxDrawListIter *
 /* WARNING: Enum "GfxViewStatsTarget": Some values do not have unique names */
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 
-bool __cdecl R_DrawListIter_Terminate<GfxStDrawSurfIter>(GfxDrawListIter *param_1)
+bool __cdecl R_DrawListIter_Terminate<GfxStDrawSurfIter>(GfxDrawListIter *drawListIter)
 
 {
   GfxStDrawSurfIter *this;
   bool bVar1;
   
-  this = &param_1->superTerrainSurfIter;
-  *(undefined8 *)&(param_1->superTerrainSurfIter).field_0x8 = *(undefined8 *)&this->field_0x0;
-  if (*(longlong *)&(param_1->superTerrainSurfIter).field_0x10 == 0) {
+  this = &drawListIter->superTerrainSurfIter;
+  *(undefined8 *)&(drawListIter->superTerrainSurfIter).field_0x8 = *(undefined8 *)&this->field_0x0;
+  if (*(longlong *)&(drawListIter->superTerrainSurfIter).field_0x10 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_surfiter.h",100,
                        ASSERT_TYPE_ASSERT,"( mark ) != ( nullptr )","%s != %s\n\t%p, %p");
   }
-  if (*(ulonglong *)&(param_1->superTerrainSurfIter).field_0x8 <
-      *(ulonglong *)&(param_1->superTerrainSurfIter).field_0x10) {
+  if (*(ulonglong *)&(drawListIter->superTerrainSurfIter).field_0x8 <
+      *(ulonglong *)&(drawListIter->superTerrainSurfIter).field_0x10) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_surfiter.h",0x65,
                        ASSERT_TYPE_ASSERT,"( mark ) <= ( end )","%s <= %s\n\t%p, %p");
   }
-  *(undefined8 *)&this->field_0x0 = *(undefined8 *)&(param_1->superTerrainSurfIter).field_0x10;
+  *(undefined8 *)&this->field_0x0 = *(undefined8 *)&(drawListIter->superTerrainSurfIter).field_0x10;
   bVar1 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone
                     ((GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)this);
   return !bVar1;
@@ -2109,257 +2136,259 @@ bool __cdecl R_DrawListIter_Terminate<GfxStDrawSurfIter>(GfxDrawListIter *param_
 /* WARNING: Enum "GfxViewStatsTarget": Some values do not have unique names */
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 
-void __cdecl R_DrawListIter_Init(GfxDrawList *param_1,GfxDrawListIter *param_2)
+void __cdecl R_DrawListIter_Init(GfxDrawList *drawList,GfxDrawListIter *drawListIter)
 
 {
   GfxGlassSurf *pGVar1;
   bool bVar2;
   uint uVar3;
   
-  *(ulong64 **)&param_2->bspSurfIter = (param_1->bspSurfList).stream;
-  *(ulong64 **)&(param_2->bspSurfIter).field_0x8 =
-       (param_1->bspSurfList).stream + (param_1->bspSurfList).count;
-  *(undefined8 *)&(param_2->bspSurfIter).field_0x10 = 0;
-  *(uchar **)&param_2->smodelInstancedSurfIter = param_1->smodelSurfList[0].surfData;
-  *(uchar **)&(param_2->smodelInstancedSurfIter).field_0x8 =
-       param_1->smodelSurfList[0].surfData + param_1->smodelSurfList[0].surfDataBytes;
-  *(undefined8 *)&(param_2->smodelInstancedSurfIter).field_0x10 = 0;
-  *(uchar **)&(param_2->smodelInstancedSurfIter).field_0x18 = param_1->smodelSurfList[0].visData;
-  *(uchar **)&param_2->smodelSubdivSurfIter = param_1->smodelSurfList[1].surfData;
-  *(uchar **)&(param_2->smodelSubdivSurfIter).field_0x8 =
-       param_1->smodelSurfList[1].surfData + param_1->smodelSurfList[1].surfDataBytes;
-  *(undefined8 *)&(param_2->smodelSubdivSurfIter).field_0x10 = 0;
-  *(uchar **)&(param_2->smodelSubdivSurfIter).field_0x18 = param_1->smodelSurfList[1].visData;
-  *(uchar **)&param_2->smodelSubdivPatchSurfIter = param_1->smodelSurfList[2].surfData;
-  *(uchar **)&(param_2->smodelSubdivPatchSurfIter).field_0x8 =
-       param_1->smodelSurfList[2].surfData + param_1->smodelSurfList[2].surfDataBytes;
-  *(undefined8 *)&(param_2->smodelSubdivPatchSurfIter).field_0x10 = 0;
-  *(uchar **)&(param_2->smodelSubdivPatchSurfIter).field_0x18 = param_1->smodelSurfList[2].visData;
-  *(GfxDrawSurf **)&param_2->drawSurfIter = (param_1->drawSurfList).array;
-  *(GfxDrawSurf **)&(param_2->drawSurfIter).field_0x8 =
-       (param_1->drawSurfList).array + (param_1->drawSurfList).count;
-  *(undefined8 *)&(param_2->drawSurfIter).field_0x10 = 0;
-  *(GfxGlassSurf **)&param_2->glassSurfIter = (param_1->glassSurfList).surfs;
-  uVar3 = (param_1->glassSurfList).count;
-  pGVar1 = (param_1->glassSurfList).surfs;
-  *(undefined8 *)&(param_2->glassSurfIter).field_0x10 = 0;
-  *(GfxGlassSurf **)&(param_2->glassSurfIter).field_0x8 = pGVar1 + uVar3;
-  (param_2->codeSurfIter)._padding_ = (longlong)(param_1->codeSurfList).surfs;
-  (param_2->codeSurfIter)._padding_ =
-       (longlong)((param_1->codeSurfList).surfs + (param_1->codeSurfList).count);
-  (param_2->codeSurfIter)._padding_ = 0;
-  (param_2->codeSurfIter).listType = (param_1->codeSurfList).listType;
-  *(GfxStDrawSurf **)&param_2->superTerrainSurfIter = (param_1->superTerrainSurfList).surfs;
-  *(GfxStDrawSurf **)&(param_2->superTerrainSurfIter).field_0x8 =
-       (param_1->superTerrainSurfList).surfs + (param_1->superTerrainSurfList).count;
-  *(undefined8 *)&(param_2->superTerrainSurfIter).field_0x10 = 0;
-  param_2->iteratorBegin = 0;
-  param_2->iteratorCount = 0;
-  bVar2 = GfxBspSurfIter::IsDone(&param_2->bspSurfIter);
+  *(ulong64 **)&drawListIter->bspSurfIter = (drawList->bspSurfList).stream;
+  *(ulong64 **)&(drawListIter->bspSurfIter).field_0x8 =
+       (drawList->bspSurfList).stream + (drawList->bspSurfList).count;
+  *(undefined8 *)&(drawListIter->bspSurfIter).field_0x10 = 0;
+  *(uchar **)&drawListIter->smodelInstancedSurfIter = drawList->smodelSurfList[0].surfData;
+  *(uchar **)&(drawListIter->smodelInstancedSurfIter).field_0x8 =
+       drawList->smodelSurfList[0].surfData + drawList->smodelSurfList[0].surfDataBytes;
+  *(undefined8 *)&(drawListIter->smodelInstancedSurfIter).field_0x10 = 0;
+  *(uchar **)&(drawListIter->smodelInstancedSurfIter).field_0x18 =
+       drawList->smodelSurfList[0].visData;
+  *(uchar **)&drawListIter->smodelSubdivSurfIter = drawList->smodelSurfList[1].surfData;
+  *(uchar **)&(drawListIter->smodelSubdivSurfIter).field_0x8 =
+       drawList->smodelSurfList[1].surfData + drawList->smodelSurfList[1].surfDataBytes;
+  *(undefined8 *)&(drawListIter->smodelSubdivSurfIter).field_0x10 = 0;
+  *(uchar **)&(drawListIter->smodelSubdivSurfIter).field_0x18 = drawList->smodelSurfList[1].visData;
+  *(uchar **)&drawListIter->smodelSubdivPatchSurfIter = drawList->smodelSurfList[2].surfData;
+  *(uchar **)&(drawListIter->smodelSubdivPatchSurfIter).field_0x8 =
+       drawList->smodelSurfList[2].surfData + drawList->smodelSurfList[2].surfDataBytes;
+  *(undefined8 *)&(drawListIter->smodelSubdivPatchSurfIter).field_0x10 = 0;
+  *(uchar **)&(drawListIter->smodelSubdivPatchSurfIter).field_0x18 =
+       drawList->smodelSurfList[2].visData;
+  *(GfxDrawSurf **)&drawListIter->drawSurfIter = (drawList->drawSurfList).array;
+  *(GfxDrawSurf **)&(drawListIter->drawSurfIter).field_0x8 =
+       (drawList->drawSurfList).array + (drawList->drawSurfList).count;
+  *(undefined8 *)&(drawListIter->drawSurfIter).field_0x10 = 0;
+  *(GfxGlassSurf **)&drawListIter->glassSurfIter = (drawList->glassSurfList).surfs;
+  uVar3 = (drawList->glassSurfList).count;
+  pGVar1 = (drawList->glassSurfList).surfs;
+  *(undefined8 *)&(drawListIter->glassSurfIter).field_0x10 = 0;
+  *(GfxGlassSurf **)&(drawListIter->glassSurfIter).field_0x8 = pGVar1 + uVar3;
+  (drawListIter->codeSurfIter)._padding_ = (longlong)(drawList->codeSurfList).surfs;
+  (drawListIter->codeSurfIter)._padding_ =
+       (longlong)((drawList->codeSurfList).surfs + (drawList->codeSurfList).count);
+  (drawListIter->codeSurfIter)._padding_ = 0;
+  (drawListIter->codeSurfIter).listType = (drawList->codeSurfList).listType;
+  *(GfxStDrawSurf **)&drawListIter->superTerrainSurfIter = (drawList->superTerrainSurfList).surfs;
+  *(GfxStDrawSurf **)&(drawListIter->superTerrainSurfIter).field_0x8 =
+       (drawList->superTerrainSurfList).surfs + (drawList->superTerrainSurfList).count;
+  *(undefined8 *)&(drawListIter->superTerrainSurfIter).field_0x10 = 0;
+  drawListIter->iteratorBegin = 0;
+  drawListIter->iteratorCount = 0;
+  bVar2 = GfxBspSurfIter::IsDone(&drawListIter->bspSurfIter);
   if (!bVar2) {
-    if (8 < param_2->iteratorCount) {
+    if (8 < drawListIter->iteratorCount) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_drawlistiter.cpp",0xfd,
                          ASSERT_TYPE_ASSERT,
                          "( drawListIter->iteratorCount ) < ( ( sizeof( *array_counter( drawListIter->iteratorPool ) ) + 0 ) )"
                          ,"%s < %s\n\t%i, %i");
     }
-    param_2->iteratorPool[param_2->iteratorCount].SkipDrawGroupCallback =
+    drawListIter->iteratorPool[drawListIter->iteratorCount].SkipDrawGroupCallback =
          R_DrawListIter_SkipDrawGroup<GfxBspSurfIter>;
-    param_2->iteratorPool[param_2->iteratorCount].SaveMarkCallback =
+    drawListIter->iteratorPool[drawListIter->iteratorCount].SaveMarkCallback =
          R_DrawListIter_SaveMark<GfxBspSurfIter>;
-    param_2->iteratorPool[param_2->iteratorCount].TerminateCallback =
+    drawListIter->iteratorPool[drawListIter->iteratorCount].TerminateCallback =
          R_DrawListIter_Terminate<GfxBspSurfIter>;
-    uVar3 = GfxBspSurfIter::GetPrimarySortKey(&param_2->bspSurfIter);
-    param_2->iteratorPool[param_2->iteratorCount].key.fields.sortKey = uVar3;
-    param_2->iteratorPool[param_2->iteratorCount].key.fields.spliceIndex = 0;
-    param_2->iteratorPool[param_2->iteratorCount].GetSortKeyCallback =
+    uVar3 = GfxBspSurfIter::GetPrimarySortKey(&drawListIter->bspSurfIter);
+    drawListIter->iteratorPool[drawListIter->iteratorCount].key.fields.sortKey = uVar3;
+    drawListIter->iteratorPool[drawListIter->iteratorCount].key.fields.spliceIndex = 0;
+    drawListIter->iteratorPool[drawListIter->iteratorCount].GetSortKeyCallback =
          R_DrawListIter_GetSortKey<GfxBspSurfIter>;
-    param_2->iteratorPool[param_2->iteratorCount].RenderDrawGroupCallback =
+    drawListIter->iteratorPool[drawListIter->iteratorCount].RenderDrawGroupCallback =
          R_DrawListIter_RenderDrawGroup<GfxBspSurfIter>;
-    param_2->iteratorCount = param_2->iteratorCount + 1;
+    drawListIter->iteratorCount = drawListIter->iteratorCount + 1;
   }
   bVar2 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone
-                    ((GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)&param_2->superTerrainSurfIter)
-  ;
+                    ((GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)
+                     &drawListIter->superTerrainSurfIter);
   if (!bVar2) {
-    if (8 < param_2->iteratorCount) {
+    if (8 < drawListIter->iteratorCount) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_drawlistiter.cpp",0xfd,
                          ASSERT_TYPE_ASSERT,
                          "( drawListIter->iteratorCount ) < ( ( sizeof( *array_counter( drawListIter->iteratorPool ) ) + 0 ) )"
                          ,"%s < %s\n\t%i, %i");
     }
-    param_2->iteratorPool[param_2->iteratorCount].SkipDrawGroupCallback =
+    drawListIter->iteratorPool[drawListIter->iteratorCount].SkipDrawGroupCallback =
          R_DrawListIter_SkipDrawGroup<GfxStDrawSurfIter>;
-    param_2->iteratorPool[param_2->iteratorCount].SaveMarkCallback =
+    drawListIter->iteratorPool[drawListIter->iteratorCount].SaveMarkCallback =
          R_DrawListIter_SaveMark<GfxStDrawSurfIter>;
-    param_2->iteratorPool[param_2->iteratorCount].TerminateCallback =
+    drawListIter->iteratorPool[drawListIter->iteratorCount].TerminateCallback =
          R_DrawListIter_Terminate<GfxStDrawSurfIter>;
-    *(uint *)((longlong)&param_2->iteratorPool[param_2->iteratorCount].key + 4) =
-         (uint)g_drawConsts.sortedMaterialKeys[**(ushort **)&param_2->superTerrainSurfIter];
-    param_2->iteratorPool[param_2->iteratorCount].key.fields.spliceIndex = 0;
-    param_2->iteratorPool[param_2->iteratorCount].GetSortKeyCallback =
+    *(uint *)((longlong)&drawListIter->iteratorPool[drawListIter->iteratorCount].key + 4) =
+         (uint)g_drawConsts.sortedMaterialKeys[**(ushort **)&drawListIter->superTerrainSurfIter];
+    drawListIter->iteratorPool[drawListIter->iteratorCount].key.fields.spliceIndex = 0;
+    drawListIter->iteratorPool[drawListIter->iteratorCount].GetSortKeyCallback =
          R_DrawListIter_GetSortKey<GfxStDrawSurfIter>;
-    param_2->iteratorPool[param_2->iteratorCount].RenderDrawGroupCallback =
+    drawListIter->iteratorPool[drawListIter->iteratorCount].RenderDrawGroupCallback =
          R_DrawListIter_RenderDrawGroup<GfxStDrawSurfIter>;
-    param_2->iteratorCount = param_2->iteratorCount + 1;
+    drawListIter->iteratorCount = drawListIter->iteratorCount + 1;
   }
   bVar2 = GfxSurfIter<GfxSModelSurf,GfxSModelSurfList>::IsDone
                     ((GfxSurfIter<GfxSModelSurf,GfxSModelSurfList> *)
-                     &param_2->smodelInstancedSurfIter);
+                     &drawListIter->smodelInstancedSurfIter);
   if (!bVar2) {
-    if (8 < param_2->iteratorCount) {
+    if (8 < drawListIter->iteratorCount) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_drawlistiter.cpp",0xfd,
                          ASSERT_TYPE_ASSERT,
                          "( drawListIter->iteratorCount ) < ( ( sizeof( *array_counter( drawListIter->iteratorPool ) ) + 0 ) )"
                          ,"%s < %s\n\t%i, %i");
     }
-    param_2->iteratorPool[param_2->iteratorCount].SkipDrawGroupCallback =
+    drawListIter->iteratorPool[drawListIter->iteratorCount].SkipDrawGroupCallback =
          R_DrawListIter_SkipDrawGroup<GfxSModelInstancedSurfIter>;
-    param_2->iteratorPool[param_2->iteratorCount].SaveMarkCallback =
+    drawListIter->iteratorPool[drawListIter->iteratorCount].SaveMarkCallback =
          R_DrawListIter_SaveMark<GfxSModelInstancedSurfIter>;
-    param_2->iteratorPool[param_2->iteratorCount].TerminateCallback =
+    drawListIter->iteratorPool[drawListIter->iteratorCount].TerminateCallback =
          R_DrawListIter_Terminate<GfxSModelInstancedSurfIter>;
-    *(uint *)((longlong)&param_2->iteratorPool[param_2->iteratorCount].key + 4) =
+    *(uint *)((longlong)&drawListIter->iteratorPool[drawListIter->iteratorCount].key + 4) =
          (uint)g_drawConsts.sortedMaterialKeys
-               [*(ushort *)(*(longlong *)&param_2->smodelInstancedSurfIter + 6)];
-    param_2->iteratorPool[param_2->iteratorCount].key.fields.spliceIndex = 1;
-    param_2->iteratorPool[param_2->iteratorCount].GetSortKeyCallback =
+               [*(ushort *)(*(longlong *)&drawListIter->smodelInstancedSurfIter + 6)];
+    drawListIter->iteratorPool[drawListIter->iteratorCount].key.fields.spliceIndex = 1;
+    drawListIter->iteratorPool[drawListIter->iteratorCount].GetSortKeyCallback =
          R_DrawListIter_GetSortKey<GfxSModelInstancedSurfIter>;
-    param_2->iteratorPool[param_2->iteratorCount].RenderDrawGroupCallback =
+    drawListIter->iteratorPool[drawListIter->iteratorCount].RenderDrawGroupCallback =
          R_DrawListIter_RenderDrawGroup<GfxSModelInstancedSurfIter>;
-    param_2->iteratorCount = param_2->iteratorCount + 1;
-  }
-  bVar2 = GfxSurfIter<GfxSModelSurf,GfxSModelSurfList>::IsDone
-                    ((GfxSurfIter<GfxSModelSurf,GfxSModelSurfList> *)&param_2->smodelSubdivSurfIter)
-  ;
-  if (!bVar2) {
-    if (8 < param_2->iteratorCount) {
-                    /* WARNING: Subroutine does not return */
-      CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_drawlistiter.cpp",0xfd,
-                         ASSERT_TYPE_ASSERT,
-                         "( drawListIter->iteratorCount ) < ( ( sizeof( *array_counter( drawListIter->iteratorPool ) ) + 0 ) )"
-                         ,"%s < %s\n\t%i, %i");
-    }
-    param_2->iteratorPool[param_2->iteratorCount].SkipDrawGroupCallback =
-         R_DrawListIter_SkipDrawGroup<GfxSModelSubdivSurfIter>;
-    param_2->iteratorPool[param_2->iteratorCount].SaveMarkCallback =
-         R_DrawListIter_SaveMark<GfxSModelSubdivSurfIter>;
-    param_2->iteratorPool[param_2->iteratorCount].TerminateCallback =
-         R_DrawListIter_Terminate<GfxSModelSubdivSurfIter>;
-    *(uint *)((longlong)&param_2->iteratorPool[param_2->iteratorCount].key + 4) =
-         (uint)g_drawConsts.sortedMaterialKeys
-               [*(ushort *)(*(longlong *)&param_2->smodelSubdivSurfIter + 6)];
-    param_2->iteratorPool[param_2->iteratorCount].key.fields.spliceIndex = 2;
-    param_2->iteratorPool[param_2->iteratorCount].GetSortKeyCallback =
-         R_DrawListIter_GetSortKey<GfxSModelSubdivSurfIter>;
-    param_2->iteratorPool[param_2->iteratorCount].RenderDrawGroupCallback =
-         R_DrawListIter_RenderDrawGroup<GfxSModelSubdivSurfIter>;
-    param_2->iteratorCount = param_2->iteratorCount + 1;
+    drawListIter->iteratorCount = drawListIter->iteratorCount + 1;
   }
   bVar2 = GfxSurfIter<GfxSModelSurf,GfxSModelSurfList>::IsDone
                     ((GfxSurfIter<GfxSModelSurf,GfxSModelSurfList> *)
-                     &param_2->smodelSubdivPatchSurfIter);
+                     &drawListIter->smodelSubdivSurfIter);
   if (!bVar2) {
-    if (8 < param_2->iteratorCount) {
+    if (8 < drawListIter->iteratorCount) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_drawlistiter.cpp",0xfd,
                          ASSERT_TYPE_ASSERT,
                          "( drawListIter->iteratorCount ) < ( ( sizeof( *array_counter( drawListIter->iteratorPool ) ) + 0 ) )"
                          ,"%s < %s\n\t%i, %i");
     }
-    param_2->iteratorPool[param_2->iteratorCount].SkipDrawGroupCallback =
-         R_DrawListIter_SkipDrawGroup<GfxSModelSubdivPatchSurfIter>;
-    param_2->iteratorPool[param_2->iteratorCount].SaveMarkCallback =
-         R_DrawListIter_SaveMark<GfxSModelSubdivPatchSurfIter>;
-    param_2->iteratorPool[param_2->iteratorCount].TerminateCallback =
-         R_DrawListIter_Terminate<GfxSModelSubdivPatchSurfIter>;
-    *(uint *)((longlong)&param_2->iteratorPool[param_2->iteratorCount].key + 4) =
+    drawListIter->iteratorPool[drawListIter->iteratorCount].SkipDrawGroupCallback =
+         R_DrawListIter_SkipDrawGroup<GfxSModelSubdivSurfIter>;
+    drawListIter->iteratorPool[drawListIter->iteratorCount].SaveMarkCallback =
+         R_DrawListIter_SaveMark<GfxSModelSubdivSurfIter>;
+    drawListIter->iteratorPool[drawListIter->iteratorCount].TerminateCallback =
+         R_DrawListIter_Terminate<GfxSModelSubdivSurfIter>;
+    *(uint *)((longlong)&drawListIter->iteratorPool[drawListIter->iteratorCount].key + 4) =
          (uint)g_drawConsts.sortedMaterialKeys
-               [*(ushort *)(*(longlong *)&param_2->smodelSubdivPatchSurfIter + 6)];
-    param_2->iteratorPool[param_2->iteratorCount].key.fields.spliceIndex = 2;
-    param_2->iteratorPool[param_2->iteratorCount].GetSortKeyCallback =
+               [*(ushort *)(*(longlong *)&drawListIter->smodelSubdivSurfIter + 6)];
+    drawListIter->iteratorPool[drawListIter->iteratorCount].key.fields.spliceIndex = 2;
+    drawListIter->iteratorPool[drawListIter->iteratorCount].GetSortKeyCallback =
+         R_DrawListIter_GetSortKey<GfxSModelSubdivSurfIter>;
+    drawListIter->iteratorPool[drawListIter->iteratorCount].RenderDrawGroupCallback =
+         R_DrawListIter_RenderDrawGroup<GfxSModelSubdivSurfIter>;
+    drawListIter->iteratorCount = drawListIter->iteratorCount + 1;
+  }
+  bVar2 = GfxSurfIter<GfxSModelSurf,GfxSModelSurfList>::IsDone
+                    ((GfxSurfIter<GfxSModelSurf,GfxSModelSurfList> *)
+                     &drawListIter->smodelSubdivPatchSurfIter);
+  if (!bVar2) {
+    if (8 < drawListIter->iteratorCount) {
+                    /* WARNING: Subroutine does not return */
+      CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_drawlistiter.cpp",0xfd,
+                         ASSERT_TYPE_ASSERT,
+                         "( drawListIter->iteratorCount ) < ( ( sizeof( *array_counter( drawListIter->iteratorPool ) ) + 0 ) )"
+                         ,"%s < %s\n\t%i, %i");
+    }
+    drawListIter->iteratorPool[drawListIter->iteratorCount].SkipDrawGroupCallback =
+         R_DrawListIter_SkipDrawGroup<GfxSModelSubdivPatchSurfIter>;
+    drawListIter->iteratorPool[drawListIter->iteratorCount].SaveMarkCallback =
+         R_DrawListIter_SaveMark<GfxSModelSubdivPatchSurfIter>;
+    drawListIter->iteratorPool[drawListIter->iteratorCount].TerminateCallback =
+         R_DrawListIter_Terminate<GfxSModelSubdivPatchSurfIter>;
+    *(uint *)((longlong)&drawListIter->iteratorPool[drawListIter->iteratorCount].key + 4) =
+         (uint)g_drawConsts.sortedMaterialKeys
+               [*(ushort *)(*(longlong *)&drawListIter->smodelSubdivPatchSurfIter + 6)];
+    drawListIter->iteratorPool[drawListIter->iteratorCount].key.fields.spliceIndex = 2;
+    drawListIter->iteratorPool[drawListIter->iteratorCount].GetSortKeyCallback =
          R_DrawListIter_GetSortKey<GfxSModelSubdivPatchSurfIter>;
-    param_2->iteratorPool[param_2->iteratorCount].RenderDrawGroupCallback =
+    drawListIter->iteratorPool[drawListIter->iteratorCount].RenderDrawGroupCallback =
          R_DrawListIter_RenderDrawGroup<GfxSModelSubdivPatchSurfIter>;
-    param_2->iteratorCount = param_2->iteratorCount + 1;
+    drawListIter->iteratorCount = drawListIter->iteratorCount + 1;
   }
   bVar2 = GfxSurfIter<GfxDrawSurf,GfxDrawSurfList>::IsDone
-                    ((GfxSurfIter<GfxDrawSurf,GfxDrawSurfList> *)&param_2->drawSurfIter);
+                    ((GfxSurfIter<GfxDrawSurf,GfxDrawSurfList> *)&drawListIter->drawSurfIter);
   if (!bVar2) {
-    if (8 < param_2->iteratorCount) {
+    if (8 < drawListIter->iteratorCount) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_drawlistiter.cpp",0xfd,
                          ASSERT_TYPE_ASSERT,
                          "( drawListIter->iteratorCount ) < ( ( sizeof( *array_counter( drawListIter->iteratorPool ) ) + 0 ) )"
                          ,"%s < %s\n\t%i, %i");
     }
-    param_2->iteratorPool[param_2->iteratorCount].SkipDrawGroupCallback =
+    drawListIter->iteratorPool[drawListIter->iteratorCount].SkipDrawGroupCallback =
          R_DrawListIter_SkipDrawGroup<GfxDrawSurfIter>;
-    param_2->iteratorPool[param_2->iteratorCount].SaveMarkCallback =
+    drawListIter->iteratorPool[drawListIter->iteratorCount].SaveMarkCallback =
          R_DrawListIter_SaveMark<GfxDrawSurfIter>;
-    param_2->iteratorPool[param_2->iteratorCount].TerminateCallback =
+    drawListIter->iteratorPool[drawListIter->iteratorCount].TerminateCallback =
          R_DrawListIter_Terminate<GfxDrawSurfIter>;
-    param_2->iteratorPool[param_2->iteratorCount].key.fields.sortKey =
-         (uint)(*(ulonglong *)(*(longlong *)&param_2->drawSurfIter + 8) >> 0x1b) & 0x3f;
-    param_2->iteratorPool[param_2->iteratorCount].key.fields.spliceIndex = 3;
-    param_2->iteratorPool[param_2->iteratorCount].GetSortKeyCallback =
+    drawListIter->iteratorPool[drawListIter->iteratorCount].key.fields.sortKey =
+         (uint)(*(ulonglong *)(*(longlong *)&drawListIter->drawSurfIter + 8) >> 0x1b) & 0x3f;
+    drawListIter->iteratorPool[drawListIter->iteratorCount].key.fields.spliceIndex = 3;
+    drawListIter->iteratorPool[drawListIter->iteratorCount].GetSortKeyCallback =
          R_DrawListIter_GetSortKey<GfxDrawSurfIter>;
-    param_2->iteratorPool[param_2->iteratorCount].RenderDrawGroupCallback =
+    drawListIter->iteratorPool[drawListIter->iteratorCount].RenderDrawGroupCallback =
          R_DrawListIter_RenderDrawGroup<GfxDrawSurfIter>;
-    param_2->iteratorCount = param_2->iteratorCount + 1;
+    drawListIter->iteratorCount = drawListIter->iteratorCount + 1;
   }
   bVar2 = GfxSurfIter<GfxGlassSurf,GfxGlassSurfList>::IsDone
-                    ((GfxSurfIter<GfxGlassSurf,GfxGlassSurfList> *)&param_2->glassSurfIter);
+                    ((GfxSurfIter<GfxGlassSurf,GfxGlassSurfList> *)&drawListIter->glassSurfIter);
   if (!bVar2) {
-    if (8 < param_2->iteratorCount) {
+    if (8 < drawListIter->iteratorCount) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_drawlistiter.cpp",0xfd,
                          ASSERT_TYPE_ASSERT,
                          "( drawListIter->iteratorCount ) < ( ( sizeof( *array_counter( drawListIter->iteratorPool ) ) + 0 ) )"
                          ,"%s < %s\n\t%i, %i");
     }
-    param_2->iteratorPool[param_2->iteratorCount].SkipDrawGroupCallback =
+    drawListIter->iteratorPool[drawListIter->iteratorCount].SkipDrawGroupCallback =
          R_DrawListIter_SkipDrawGroup<GfxGlassSurfIter>;
-    param_2->iteratorPool[param_2->iteratorCount].SaveMarkCallback =
+    drawListIter->iteratorPool[drawListIter->iteratorCount].SaveMarkCallback =
          R_DrawListIter_SaveMark<GfxGlassSurfIter>;
-    param_2->iteratorPool[param_2->iteratorCount].TerminateCallback =
+    drawListIter->iteratorPool[drawListIter->iteratorCount].TerminateCallback =
          R_DrawListIter_Terminate<GfxGlassSurfIter>;
-    *(uint *)((longlong)&param_2->iteratorPool[param_2->iteratorCount].key + 4) =
-         (uint)g_drawConsts.sortedMaterialKeys[**(ushort **)&param_2->glassSurfIter];
-    param_2->iteratorPool[param_2->iteratorCount].key.fields.spliceIndex = 4;
-    param_2->iteratorPool[param_2->iteratorCount].GetSortKeyCallback =
+    *(uint *)((longlong)&drawListIter->iteratorPool[drawListIter->iteratorCount].key + 4) =
+         (uint)g_drawConsts.sortedMaterialKeys[**(ushort **)&drawListIter->glassSurfIter];
+    drawListIter->iteratorPool[drawListIter->iteratorCount].key.fields.spliceIndex = 4;
+    drawListIter->iteratorPool[drawListIter->iteratorCount].GetSortKeyCallback =
          R_DrawListIter_GetSortKey<GfxGlassSurfIter>;
-    param_2->iteratorPool[param_2->iteratorCount].RenderDrawGroupCallback =
+    drawListIter->iteratorPool[drawListIter->iteratorCount].RenderDrawGroupCallback =
          R_DrawListIter_RenderDrawGroup<GfxGlassSurfIter>;
-    param_2->iteratorCount = param_2->iteratorCount + 1;
+    drawListIter->iteratorCount = drawListIter->iteratorCount + 1;
   }
   bVar2 = GfxSurfIter<GfxCodeSurf,GfxCodeSurfList>::IsDone
-                    ((GfxSurfIter<GfxCodeSurf,GfxCodeSurfList> *)&param_2->codeSurfIter);
+                    ((GfxSurfIter<GfxCodeSurf,GfxCodeSurfList> *)&drawListIter->codeSurfIter);
   if (!bVar2) {
-    if (8 < param_2->iteratorCount) {
+    if (8 < drawListIter->iteratorCount) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_drawlistiter.cpp",0xfd,
                          ASSERT_TYPE_ASSERT,
                          "( drawListIter->iteratorCount ) < ( ( sizeof( *array_counter( drawListIter->iteratorPool ) ) + 0 ) )"
                          ,"%s < %s\n\t%i, %i");
     }
-    param_2->iteratorPool[param_2->iteratorCount].SkipDrawGroupCallback =
+    drawListIter->iteratorPool[drawListIter->iteratorCount].SkipDrawGroupCallback =
          R_DrawListIter_SkipDrawGroup<GfxCodeSurfIter>;
-    param_2->iteratorPool[param_2->iteratorCount].SaveMarkCallback =
+    drawListIter->iteratorPool[drawListIter->iteratorCount].SaveMarkCallback =
          R_DrawListIter_SaveMark<GfxCodeSurfIter>;
-    param_2->iteratorPool[param_2->iteratorCount].TerminateCallback =
+    drawListIter->iteratorPool[drawListIter->iteratorCount].TerminateCallback =
          R_DrawListIter_Terminate<GfxCodeSurfIter>;
-    *(uint *)((longlong)&param_2->iteratorPool[param_2->iteratorCount].key + 4) =
-         (uint)g_drawConsts.sortedMaterialKeys[*(ushort *)(param_2->codeSurfIter)._padding_];
-    param_2->iteratorPool[param_2->iteratorCount].key.fields.spliceIndex = 5;
-    param_2->iteratorPool[param_2->iteratorCount].GetSortKeyCallback =
+    *(uint *)((longlong)&drawListIter->iteratorPool[drawListIter->iteratorCount].key + 4) =
+         (uint)g_drawConsts.sortedMaterialKeys[*(ushort *)(drawListIter->codeSurfIter)._padding_];
+    drawListIter->iteratorPool[drawListIter->iteratorCount].key.fields.spliceIndex = 5;
+    drawListIter->iteratorPool[drawListIter->iteratorCount].GetSortKeyCallback =
          R_DrawListIter_GetSortKey<GfxCodeSurfIter>;
-    param_2->iteratorPool[param_2->iteratorCount].RenderDrawGroupCallback =
+    drawListIter->iteratorPool[drawListIter->iteratorCount].RenderDrawGroupCallback =
          R_DrawListIter_RenderDrawGroup<GfxCodeSurfIter>;
-    param_2->iteratorCount = param_2->iteratorCount + 1;
+    drawListIter->iteratorCount = drawListIter->iteratorCount + 1;
   }
   return;
 }
@@ -2381,7 +2410,7 @@ void __cdecl R_DrawListIter_Init(GfxDrawList *param_1,GfxDrawListIter *param_2)
 /* WARNING: Enum "GfxViewStatsTarget": Some values do not have unique names */
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 
-void __cdecl R_DrawSurfs_InsertionSortHeadIterator(GfxSurfsIterator *param_1,uint param_2)
+void __cdecl R_DrawSurfs_InsertionSortHeadIterator(GfxSurfsIterator *iterators,uint iteratorCount)
 
 {
   GfxSurfsIterator *pGVar1;
@@ -2401,27 +2430,27 @@ void __cdecl R_DrawSurfs_InsertionSortHeadIterator(GfxSurfsIterator *param_1,uin
   GfxSurfsIterator *pGVar15;
   uint uVar16;
   
-  if ((1 < param_2) && (param_1[1].key.packed < (param_1->key).packed)) {
-    uVar6 = (param_1->key).packed;
-    p_Var7 = param_1->GetSortKeyCallback;
-    p_Var8 = param_1->RenderDrawGroupCallback;
-    p_Var9 = param_1->SkipDrawGroupCallback;
-    p_Var2 = param_1->SaveMarkCallback;
-    p_Var3 = param_1->TerminateCallback;
-    p_Var10 = param_1[1].GetSortKeyCallback;
-    p_Var11 = param_1[1].RenderDrawGroupCallback;
-    p_Var12 = param_1[1].SkipDrawGroupCallback;
-    p_Var4 = param_1[1].SaveMarkCallback;
-    p_Var5 = param_1[1].TerminateCallback;
+  if ((1 < iteratorCount) && (iterators[1].key.packed < (iterators->key).packed)) {
+    uVar6 = (iterators->key).packed;
+    p_Var7 = iterators->GetSortKeyCallback;
+    p_Var8 = iterators->RenderDrawGroupCallback;
+    p_Var9 = iterators->SkipDrawGroupCallback;
+    p_Var2 = iterators->SaveMarkCallback;
+    p_Var3 = iterators->TerminateCallback;
+    p_Var10 = iterators[1].GetSortKeyCallback;
+    p_Var11 = iterators[1].RenderDrawGroupCallback;
+    p_Var12 = iterators[1].SkipDrawGroupCallback;
+    p_Var4 = iterators[1].SaveMarkCallback;
+    p_Var5 = iterators[1].TerminateCallback;
     uVar16 = 2;
-    param_1->key = param_1[1].key;
-    param_1->GetSortKeyCallback = p_Var10;
-    param_1->RenderDrawGroupCallback = p_Var11;
-    param_1->SkipDrawGroupCallback = p_Var12;
-    param_1->SaveMarkCallback = p_Var4;
-    param_1->TerminateCallback = p_Var5;
-    if (2 < param_2) {
-      pGVar15 = param_1 + 2;
+    iterators->key = iterators[1].key;
+    iterators->GetSortKeyCallback = p_Var10;
+    iterators->RenderDrawGroupCallback = p_Var11;
+    iterators->SkipDrawGroupCallback = p_Var12;
+    iterators->SaveMarkCallback = p_Var4;
+    iterators->TerminateCallback = p_Var5;
+    if (2 < iteratorCount) {
+      pGVar15 = iterators + 2;
       do {
         if (uVar6 <= (pGVar15->key).packed) break;
         pGVar13 = &pGVar15->key;
@@ -2433,22 +2462,22 @@ void __cdecl R_DrawSurfs_InsertionSortHeadIterator(GfxSurfsIterator *param_1,uin
         uVar14 = uVar16 - 1;
         pGVar15 = pGVar15 + 1;
         uVar16 = uVar16 + 1;
-        pGVar1 = param_1 + uVar14;
+        pGVar1 = iterators + uVar14;
         pGVar1->key = *pGVar13;
         pGVar1->GetSortKeyCallback = p_Var10;
         pGVar1->RenderDrawGroupCallback = p_Var11;
         pGVar1->SkipDrawGroupCallback = p_Var12;
-        param_1[uVar14].SaveMarkCallback = p_Var4;
-        (&param_1[uVar14].SaveMarkCallback)[1] = (_func___cdecl_void_GfxDrawListIter_ptr *)p_Var5;
-      } while (uVar16 < param_2);
+        iterators[uVar14].SaveMarkCallback = p_Var4;
+        (&iterators[uVar14].SaveMarkCallback)[1] = (_func___cdecl_void_GfxDrawListIter_ptr *)p_Var5;
+      } while (uVar16 < iteratorCount);
     }
-    pGVar15 = param_1 + (uVar16 - 1);
+    pGVar15 = iterators + (uVar16 - 1);
     (pGVar15->key).packed = uVar6;
     pGVar15->GetSortKeyCallback = p_Var7;
     pGVar15->RenderDrawGroupCallback = p_Var8;
     pGVar15->SkipDrawGroupCallback = p_Var9;
-    param_1[uVar16 - 1].SaveMarkCallback = p_Var2;
-    (&param_1[uVar16 - 1].SaveMarkCallback)[1] = (_func___cdecl_void_GfxDrawListIter_ptr *)p_Var3;
+    iterators[uVar16 - 1].SaveMarkCallback = p_Var2;
+    (&iterators[uVar16 - 1].SaveMarkCallback)[1] = (_func___cdecl_void_GfxDrawListIter_ptr *)p_Var3;
   }
   return;
 }
@@ -2470,7 +2499,7 @@ void __cdecl R_DrawSurfs_InsertionSortHeadIterator(GfxSurfsIterator *param_1,uin
 /* WARNING: Enum "GfxViewStatsTarget": Some values do not have unique names */
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 
-void __cdecl R_DrawSurfs_SortIterators(GfxSurfsIterator *param_1,uint param_2)
+void __cdecl R_DrawSurfs_SortIterators(GfxSurfsIterator *iterators,uint iteratorCount)
 
 {
   GfxSurfsIterator *pGVar1;
@@ -2493,13 +2522,13 @@ void __cdecl R_DrawSurfs_SortIterators(GfxSurfsIterator *param_1,uint param_2)
   uint uVar18;
   uint uVar19;
   
-  if (param_2 < 2) {
+  if (iteratorCount < 2) {
     return;
   }
-  uVar19 = param_2 - 2;
+  uVar19 = iteratorCount - 2;
   do {
-    uVar18 = param_2 - uVar19;
-    pGVar14 = param_1 + uVar19;
+    uVar18 = iteratorCount - uVar19;
+    pGVar14 = iterators + uVar19;
     if ((1 < uVar18) && (pGVar14[1].key.packed < (pGVar14->key).packed)) {
       uVar7 = (pGVar14->key).packed;
       p_Var8 = pGVar14->GetSortKeyCallback;
@@ -2581,16 +2610,16 @@ void __cdecl R_DrawSurfs_SortIterators(GfxSurfsIterator *param_1,uint param_2)
 /* WARNING: Enum "D3D11X_NUMBER_FORMAT": Some values do not have unique names */
 
 void __cdecl
-R_DrawSurfs<1>(GfxCmdBufContext *param_1,GfxDrawListIter *param_2,MaterialTechniqueType param_3,
-              GfxDrawListType param_4)
+R_DrawSurfs<1>(GfxCmdBufContext *context,GfxDrawListIter *drawListIter,
+              MaterialTechniqueType baseTechType,GfxDrawListType drawListType)
 
 {
   GfxCmdBufSourceState *pGVar1;
-  GfxCmdBufState *pGVar2;
-  bool bVar3;
-  GfxDrawCallbackStatus GVar4;
-  uint uVar5;
-  uint *puVar6;
+  GfxCmdBufState *state;
+  bool bVar2;
+  GfxDrawCallbackStatus GVar3;
+  uint uVar4;
+  uint *puVar5;
   undefined1 auStackY_c8 [32];
   GfxCmdBufContext local_78;
   undefined8 local_68;
@@ -2599,71 +2628,71 @@ R_DrawSurfs<1>(GfxCmdBufContext *param_1,GfxDrawListIter *param_2,MaterialTechni
   
   local_68 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStackY_c8;
-  if (param_2->iteratorCount != 0) {
+  if (drawListIter->iteratorCount != 0) {
     Profile_Begin(0x4c);
-    local_78.source = param_1->source;
-    local_78.state = param_1->state;
+    local_78.source = context->source;
+    local_78.state = context->state;
     R_DrawSurfs_Viewport(&local_78);
     if (g_dx.d3d12device == (ID3D12Device *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_drawlistiter.cpp",0x178,
                          ASSERT_TYPE_ASSERT,"(g_dx.d3d12device)","%s");
     }
-    R_ProfBeginMaterials(param_1->state);
-    pGVar1 = param_1->source;
-    pGVar1->drawListType = param_4;
-    pGVar1->baseTechType = param_3;
-    uVar5 = param_2->iteratorBegin;
-    R_DrawSurfs_SortIterators(param_2->iteratorPool + uVar5,param_2->iteratorCount);
-    if (param_2->iteratorCount != 0) {
-      puVar6 = &param_2->iteratorPool[uVar5].key.fields.sortKey;
+    R_ProfBeginMaterials(context->state);
+    pGVar1 = context->source;
+    pGVar1->drawListType = drawListType;
+    pGVar1->baseTechType = baseTechType;
+    uVar4 = drawListIter->iteratorBegin;
+    R_DrawSurfs_SortIterators(drawListIter->iteratorPool + uVar4,drawListIter->iteratorCount);
+    if (drawListIter->iteratorCount != 0) {
+      puVar5 = &drawListIter->iteratorPool[uVar4].key.fields.sortKey;
       do {
-        bVar3 = R_IsHandoffDrawListIter(param_2);
-        if (bVar3) break;
-        local_78.source = param_1->source;
-        local_78.state = param_1->state;
-        GVar4 = (**(code **)(puVar6 + 3))(&local_78,param_2);
-        if (GVar4 == GFX_DRAWCALLBACK_FLUSH_AND_RETRY) {
-          pGVar2 = param_1->state;
-          if (*(GfxDevice **)&pGVar2->field_0x550 != g_dx.immediateContext) break;
+        bVar2 = R_IsHandoffDrawListIter(drawListIter);
+        if (bVar2) break;
+        local_78.source = context->source;
+        local_78.state = context->state;
+        GVar3 = (**(code **)(puVar5 + 3))(&local_78,drawListIter);
+        if (GVar3 == GFX_DRAWCALLBACK_FLUSH_AND_RETRY) {
+          state = context->state;
+          if (*(GfxDevice **)&state->field_0x550 != g_dx.immediateContext) break;
           R_FlushImmediateContext();
-          *(GfxDevice **)&pGVar2->field_0x550 = g_dx.immediateContext;
-          local_60.x = (pGVar2->scissor).x;
-          local_60.y = (pGVar2->scissor).y;
-          local_60.width = (pGVar2->scissor).width;
-          local_60.height = (pGVar2->scissor).height;
-          R_InvalidateState(pGVar2);
-          R_ForceSetViewportAndScissorSeparate(pGVar2,&pGVar2->viewport,&local_60);
+          *(GfxDevice **)&state->field_0x550 = g_dx.immediateContext;
+          local_60.x = (state->scissor).x;
+          local_60.y = (state->scissor).y;
+          local_60.width = (state->scissor).width;
+          local_60.height = (state->scissor).height;
+          R_InvalidateState(state);
+          R_ForceSetViewportAndScissorSeparate(state,&state->viewport,&local_60);
         }
-        else if (GVar4 == GFX_DRAWCALLBACK_CONTINUE) {
-          uVar5 = (**(code **)(puVar6 + 1))(param_2);
-          if (uVar5 < *puVar6) {
+        else if (GVar3 == GFX_DRAWCALLBACK_CONTINUE) {
+          uVar4 = (**(code **)(puVar5 + 1))(drawListIter);
+          if (uVar4 < *puVar5) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_drawlistiter.cpp",
                                0x1cf,ASSERT_TYPE_ASSERT,
                                "( iterators[0].key.fields.sortKey <= newSortKey )",
                                "Old key %d, New key %d, Old material %s\n");
           }
-          *puVar6 = uVar5;
+          *puVar5 = uVar4;
           R_DrawSurfs_InsertionSortHeadIterator
-                    ((GfxSurfsIterator *)(puVar6 + -1),param_2->iteratorCount);
+                    ((GfxSurfsIterator *)(puVar5 + -1),drawListIter->iteratorCount);
         }
         else {
-          if (GVar4 == GFX_DRAWCALLBACK_ABORTED) break;
-          if (GVar4 != GFX_DRAWCALLBACK_DONE) {
+          if (GVar3 == GFX_DRAWCALLBACK_ABORTED) break;
+          if (GVar3 != GFX_DRAWCALLBACK_DONE) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_drawlistiter.cpp",
                                0x1da,ASSERT_TYPE_ASSERT,
                                "( drawCallbackResult ) == ( GFX_DRAWCALLBACK_DONE )",
                                "%s == %s\n\t%i, %i");
           }
-          puVar6 = puVar6 + 0xc;
-          param_2->iteratorBegin = param_2->iteratorBegin + 1;
-          param_2->iteratorCount = param_2->iteratorCount - 1;
+          puVar5 = puVar5 + 0xc;
+          drawListIter->iteratorBegin = drawListIter->iteratorBegin + 1;
+          drawListIter->iteratorCount = drawListIter->iteratorCount - 1;
         }
-      } while (param_2->iteratorCount != 0);
+      } while (drawListIter->iteratorCount != 0);
     }
-    R_ProfEndMaterials(param_1->state);
+    R_ProfEndMaterials(context->state);
     Profile_EndInternal((double *)0x0);
   }
   return;
@@ -2693,15 +2722,15 @@ R_DrawSurfs<1>(GfxCmdBufContext *param_1,GfxDrawListIter *param_2,MaterialTechni
 /* WARNING: Enum "D3D11X_NUMBER_FORMAT": Some values do not have unique names */
 
 void __cdecl
-R_DrawSurfs<0>(GfxCmdBufContext *param_1,GfxDrawListIter *param_2,MaterialTechniqueType param_3,
-              GfxDrawListType param_4)
+R_DrawSurfs<0>(GfxCmdBufContext *context,GfxDrawListIter *drawListIter,
+              MaterialTechniqueType baseTechType,GfxDrawListType drawListType)
 
 {
   GfxCmdBufSourceState *pGVar1;
-  GfxCmdBufState *pGVar2;
-  bool bVar3;
-  GfxDrawCallbackStatus GVar4;
-  _func___cdecl_GfxDrawCallbackStatus_GfxCmdBufContext_GfxDrawListIter_ptr **pp_Var5;
+  GfxCmdBufState *state;
+  bool bVar2;
+  GfxDrawCallbackStatus GVar3;
+  _func___cdecl_GfxDrawCallbackStatus_GfxCmdBufContext_GfxDrawListIter_ptr **pp_Var4;
   undefined1 auStackY_c8 [32];
   GfxCmdBufContext local_78;
   undefined8 local_68;
@@ -2710,59 +2739,59 @@ R_DrawSurfs<0>(GfxCmdBufContext *param_1,GfxDrawListIter *param_2,MaterialTechni
   
   local_68 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStackY_c8;
-  if (param_2->iteratorCount != 0) {
+  if (drawListIter->iteratorCount != 0) {
     Profile_Begin(0x4c);
-    local_78.source = param_1->source;
-    local_78.state = param_1->state;
+    local_78.source = context->source;
+    local_78.state = context->state;
     R_DrawSurfs_Viewport(&local_78);
     if (g_dx.d3d12device == (ID3D12Device *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_drawlistiter.cpp",0x178,
                          ASSERT_TYPE_ASSERT,"(g_dx.d3d12device)","%s");
     }
-    R_ProfBeginMaterials(param_1->state);
-    pGVar1 = param_1->source;
-    pGVar1->drawListType = param_4;
-    pGVar1->baseTechType = param_3;
-    if (param_2->iteratorCount != 0) {
-      pp_Var5 = &param_2->iteratorPool[param_2->iteratorBegin].RenderDrawGroupCallback;
+    R_ProfBeginMaterials(context->state);
+    pGVar1 = context->source;
+    pGVar1->drawListType = drawListType;
+    pGVar1->baseTechType = baseTechType;
+    if (drawListIter->iteratorCount != 0) {
+      pp_Var4 = &drawListIter->iteratorPool[drawListIter->iteratorBegin].RenderDrawGroupCallback;
       do {
         do {
-          bVar3 = R_IsHandoffDrawListIter(param_2);
-          if (bVar3) goto LAB_14229c05a;
-          local_78.source = param_1->source;
-          local_78.state = param_1->state;
-          GVar4 = (**pp_Var5)(&local_78,param_2);
-        } while (GVar4 == GFX_DRAWCALLBACK_CONTINUE);
-        if (GVar4 == GFX_DRAWCALLBACK_FLUSH_AND_RETRY) {
-          pGVar2 = param_1->state;
-          if (*(GfxDevice **)&pGVar2->field_0x550 != g_dx.immediateContext) break;
+          bVar2 = R_IsHandoffDrawListIter(drawListIter);
+          if (bVar2) goto LAB_14229c05a;
+          local_78.source = context->source;
+          local_78.state = context->state;
+          GVar3 = (**pp_Var4)(&local_78,drawListIter);
+        } while (GVar3 == GFX_DRAWCALLBACK_CONTINUE);
+        if (GVar3 == GFX_DRAWCALLBACK_FLUSH_AND_RETRY) {
+          state = context->state;
+          if (*(GfxDevice **)&state->field_0x550 != g_dx.immediateContext) break;
           R_FlushImmediateContext();
-          *(GfxDevice **)&pGVar2->field_0x550 = g_dx.immediateContext;
-          local_60.x = (pGVar2->scissor).x;
-          local_60.y = (pGVar2->scissor).y;
-          local_60.width = (pGVar2->scissor).width;
-          local_60.height = (pGVar2->scissor).height;
-          R_InvalidateState(pGVar2);
-          R_ForceSetViewportAndScissorSeparate(pGVar2,&pGVar2->viewport,&local_60);
+          *(GfxDevice **)&state->field_0x550 = g_dx.immediateContext;
+          local_60.x = (state->scissor).x;
+          local_60.y = (state->scissor).y;
+          local_60.width = (state->scissor).width;
+          local_60.height = (state->scissor).height;
+          R_InvalidateState(state);
+          R_ForceSetViewportAndScissorSeparate(state,&state->viewport,&local_60);
         }
         else {
-          if (GVar4 == GFX_DRAWCALLBACK_ABORTED) break;
-          if (GVar4 != GFX_DRAWCALLBACK_DONE) {
+          if (GVar3 == GFX_DRAWCALLBACK_ABORTED) break;
+          if (GVar3 != GFX_DRAWCALLBACK_DONE) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_drawlistiter.cpp",
                                0x1da,ASSERT_TYPE_ASSERT,
                                "( drawCallbackResult ) == ( GFX_DRAWCALLBACK_DONE )",
                                "%s == %s\n\t%i, %i");
           }
-          pp_Var5 = pp_Var5 + 6;
-          param_2->iteratorBegin = param_2->iteratorBegin + 1;
-          param_2->iteratorCount = param_2->iteratorCount - 1;
+          pp_Var4 = pp_Var4 + 6;
+          drawListIter->iteratorBegin = drawListIter->iteratorBegin + 1;
+          drawListIter->iteratorCount = drawListIter->iteratorCount - 1;
         }
-      } while (param_2->iteratorCount != 0);
+      } while (drawListIter->iteratorCount != 0);
     }
 LAB_14229c05a:
-    R_ProfEndMaterials(param_1->state);
+    R_ProfEndMaterials(context->state);
     Profile_EndInternal((double *)0x0);
   }
   return;
@@ -2786,15 +2815,15 @@ LAB_14229c05a:
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 
 void __cdecl
-R_DrawSurfs_Sorted(GfxCmdBufContext *param_1,GfxDrawListIter *param_2,MaterialTechniqueType param_3,
-                  GfxDrawListType param_4)
+R_DrawSurfs_Sorted(GfxCmdBufContext *context,GfxDrawListIter *drawListIter,
+                  MaterialTechniqueType baseTechType,GfxDrawListType drawListType)
 
 {
   GfxCmdBufContext local_18;
   
-  local_18.source = param_1->source;
-  local_18.state = param_1->state;
-  R_DrawSurfs<1>(&local_18,param_2,param_3,param_4);
+  local_18.source = context->source;
+  local_18.state = context->state;
+  R_DrawSurfs<1>(&local_18,drawListIter,baseTechType,drawListType);
   return;
 }
 
@@ -2817,15 +2846,15 @@ R_DrawSurfs_Sorted(GfxCmdBufContext *param_1,GfxDrawListIter *param_2,MaterialTe
 
 void __cdecl
 R_DrawSurfs_Unsorted
-          (GfxCmdBufContext *param_1,GfxDrawListIter *param_2,MaterialTechniqueType param_3,
-          GfxDrawListType param_4)
+          (GfxCmdBufContext *context,GfxDrawListIter *drawListIter,
+          MaterialTechniqueType baseTechType,GfxDrawListType drawListType)
 
 {
   GfxCmdBufContext local_18;
   
-  local_18.source = param_1->source;
-  local_18.state = param_1->state;
-  R_DrawSurfs<0>(&local_18,param_2,param_3,param_4);
+  local_18.source = context->source;
+  local_18.state = context->state;
+  R_DrawSurfs<0>(&local_18,drawListIter,baseTechType,drawListType);
   return;
 }
 
@@ -2846,60 +2875,60 @@ R_DrawSurfs_Unsorted
 /* WARNING: Enum "GfxViewStatsTarget": Some values do not have unique names */
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 
-uint __cdecl R_DrawSurfs_Iterate_Sorted_NoRender(GfxDrawListIter *param_1,uint param_2)
+uint __cdecl R_DrawSurfs_Iterate_Sorted_NoRender(GfxDrawListIter *iterGroup,uint count)
 
 {
   bool bVar1;
   uint uVar2;
-  GfxSurfsIterator *pGVar3;
-  uint uVar4;
+  GfxSurfsIterator *iterators;
+  uint uVar3;
   
-  uVar2 = param_1->iteratorCount;
+  uVar2 = iterGroup->iteratorCount;
   if (uVar2 == 0) {
     return 0;
   }
-  uVar4 = 0;
-  pGVar3 = param_1->iteratorPool + param_1->iteratorBegin;
+  uVar3 = 0;
+  iterators = iterGroup->iteratorPool + iterGroup->iteratorBegin;
   if (uVar2 < 2) {
 joined_r0x00014229d2a0:
     do {
-      uVar4 = uVar4 + 1;
-      if (uVar4 == param_2) {
-        return uVar4;
+      uVar3 = uVar3 + 1;
+      if (uVar3 == count) {
+        return uVar3;
       }
-      bVar1 = (*pGVar3->SkipDrawGroupCallback)(param_1);
+      bVar1 = (*iterators->SkipDrawGroupCallback)(iterGroup);
     } while (bVar1);
-    param_1->iteratorBegin = param_1->iteratorBegin + 1;
-    param_1->iteratorCount = param_1->iteratorCount - 1;
+    iterGroup->iteratorBegin = iterGroup->iteratorBegin + 1;
+    iterGroup->iteratorCount = iterGroup->iteratorCount - 1;
   }
   else {
-    R_DrawSurfs_SortIterators(param_1->iteratorPool,uVar2);
-    uVar4 = 1;
-    if (param_2 != 1) {
+    R_DrawSurfs_SortIterators(iterGroup->iteratorPool,uVar2);
+    uVar3 = 1;
+    if (count != 1) {
       do {
-        bVar1 = (*pGVar3->SkipDrawGroupCallback)(param_1);
+        bVar1 = (*iterators->SkipDrawGroupCallback)(iterGroup);
         if (bVar1) {
-          uVar2 = (*pGVar3->GetSortKeyCallback)(param_1);
-          if (uVar2 < (pGVar3->key).fields.sortKey) {
+          uVar2 = (*iterators->GetSortKeyCallback)(iterGroup);
+          if (uVar2 < (iterators->key).fields.sortKey) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_drawlistiter.cpp",
                                0x219,ASSERT_TYPE_ASSERT,
                                "(iterators[0].key.fields.sortKey <= newSortKey)","%s");
           }
-          (pGVar3->key).fields.sortKey = uVar2;
-          R_DrawSurfs_InsertionSortHeadIterator(pGVar3,param_1->iteratorCount);
+          (iterators->key).fields.sortKey = uVar2;
+          R_DrawSurfs_InsertionSortHeadIterator(iterators,iterGroup->iteratorCount);
         }
         else {
-          param_1->iteratorBegin = param_1->iteratorBegin + 1;
-          pGVar3 = pGVar3 + 1;
-          param_1->iteratorCount = param_1->iteratorCount - 1;
-          if (param_1->iteratorCount == 1) goto joined_r0x00014229d2a0;
+          iterGroup->iteratorBegin = iterGroup->iteratorBegin + 1;
+          iterators = iterators + 1;
+          iterGroup->iteratorCount = iterGroup->iteratorCount - 1;
+          if (iterGroup->iteratorCount == 1) goto joined_r0x00014229d2a0;
         }
-        uVar4 = uVar4 + 1;
-      } while (uVar4 != param_2);
+        uVar3 = uVar3 + 1;
+      } while (uVar3 != count);
     }
   }
-  return uVar4;
+  return uVar3;
 }
 
 
@@ -2922,7 +2951,7 @@ joined_r0x00014229d2a0:
 /* WARNING: Enum "GfxViewStatsTarget": Some values do not have unique names */
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 
-void __cdecl R_SplitIterGroup(GfxDrawListIter *param_1,uint param_2)
+void __cdecl R_SplitIterGroup(GfxDrawListIter *iterGroup,uint iterCount)
 
 {
   uint uVar1;
@@ -2953,23 +2982,23 @@ void __cdecl R_SplitIterGroup(GfxDrawListIter *param_1,uint param_2)
   uint uVar26;
   uint *puVar27;
   ulonglong uVar28;
-  GfxSurfsIterator *pGVar29;
-  uint *puVar30;
+  GfxSurfsIterator *iterators;
+  uint *puVar29;
+  ulonglong uVar30;
   ulonglong uVar31;
-  ulonglong uVar32;
   undefined1 auStackY_328 [32];
   GfxDrawListIter local_2e8;
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_328;
-  if (param_2 < 2) {
+  if (iterCount < 2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_drawlistiter.cpp",0x244,
                        ASSERT_TYPE_ASSERT,"( ( iterCount > 1 ) )","( iterCount ) = %i");
   }
   Sys_ProfBeginNamedEvent(0xffff7f50,"split iter");
   lVar25 = 5;
-  pGVar22 = param_1;
+  pGVar22 = iterGroup;
   pGVar18 = &local_2e8;
   do {
     pGVar23 = pGVar18;
@@ -3016,13 +3045,13 @@ void __cdecl R_SplitIterGroup(GfxDrawListIter *param_1,uint param_2)
   *(undefined8 *)&(pGVar23->drawSurfIter).field_0x10 = uVar3;
   *(undefined8 *)&pGVar23->glassSurfIter = uVar2;
   if (local_2e8.iteratorCount != 0) {
-    pGVar29 = local_2e8.iteratorPool + local_2e8.iteratorBegin;
+    iterators = local_2e8.iteratorPool + local_2e8.iteratorBegin;
     if (local_2e8.iteratorCount < 2) {
 joined_r0x00014229d688:
       do {
         uVar26 = uVar26 + 1;
         if (uVar26 == 0) goto LAB_14229d6ae;
-        bVar19 = (*pGVar29->SkipDrawGroupCallback)(&local_2e8);
+        bVar19 = (*iterators->SkipDrawGroupCallback)(&local_2e8);
       } while (bVar19);
       local_2e8.iteratorBegin = local_2e8.iteratorBegin + 1;
       local_2e8.iteratorCount = local_2e8.iteratorCount - 1;
@@ -3031,20 +3060,20 @@ joined_r0x00014229d688:
       R_DrawSurfs_SortIterators(local_2e8.iteratorPool,local_2e8.iteratorCount);
       uVar26 = 1;
       do {
-        bVar19 = (*pGVar29->SkipDrawGroupCallback)(&local_2e8);
+        bVar19 = (*iterators->SkipDrawGroupCallback)(&local_2e8);
         if (bVar19) {
-          uVar20 = (*pGVar29->GetSortKeyCallback)(&local_2e8);
-          if (uVar20 < (pGVar29->key).fields.sortKey) {
+          uVar20 = (*iterators->GetSortKeyCallback)(&local_2e8);
+          if (uVar20 < (iterators->key).fields.sortKey) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_drawlistiter.cpp",
                                0x219,ASSERT_TYPE_ASSERT,
                                "(iterators[0].key.fields.sortKey <= newSortKey)","%s");
           }
-          (pGVar29->key).fields.sortKey = uVar20;
-          R_DrawSurfs_InsertionSortHeadIterator(pGVar29,local_2e8.iteratorCount);
+          (iterators->key).fields.sortKey = uVar20;
+          R_DrawSurfs_InsertionSortHeadIterator(iterators,local_2e8.iteratorCount);
         }
         else {
-          pGVar29 = pGVar29 + 1;
+          iterators = iterators + 1;
           local_2e8.iteratorBegin = local_2e8.iteratorBegin + 1;
           local_2e8.iteratorCount = local_2e8.iteratorCount - 1;
           if (local_2e8.iteratorCount == 1) goto joined_r0x00014229d688;
@@ -3055,27 +3084,27 @@ joined_r0x00014229d688:
     }
   }
 LAB_14229d6ae:
-  if (param_2 - 1 != 0) {
-    puVar30 = &param_1->iteratorCount;
-    uVar32 = (ulonglong)(param_2 - 1);
+  if (iterCount - 1 != 0) {
+    puVar29 = &iterGroup->iteratorCount;
+    uVar31 = (ulonglong)(iterCount - 1);
     do {
-      uVar20 = puVar30[-1];
-      uVar31 = (ulonglong)uVar20;
-      uVar1 = *puVar30;
+      uVar20 = puVar29[-1];
+      uVar30 = (ulonglong)uVar20;
+      uVar1 = *puVar29;
       if (uVar1 != 0) {
-        puVar27 = puVar30 + uVar31 * 0xc + 9;
+        puVar27 = puVar29 + uVar30 * 0xc + 9;
         uVar28 = (ulonglong)uVar1;
         do {
-          (**(code **)puVar27)((GfxDrawListIter *)(puVar30 + -0x39));
+          (**(code **)puVar27)((GfxDrawListIter *)(puVar29 + -0x39));
           puVar27 = puVar27 + 0xc;
           uVar28 = uVar28 - 1;
         } while (uVar28 != 0);
       }
-      R_DrawSurfs_Iterate_Sorted_NoRender((GfxDrawListIter *)(puVar30 + -0x39),uVar26 / param_2 + 1)
-      ;
+      R_DrawSurfs_Iterate_Sorted_NoRender
+                ((GfxDrawListIter *)(puVar29 + -0x39),uVar26 / iterCount + 1);
       lVar25 = 5;
-      pGVar18 = (GfxDrawListIter *)(puVar30 + -0x39);
-      puVar27 = puVar30 + 0x6d;
+      pGVar18 = (GfxDrawListIter *)(puVar29 + -0x39);
+      puVar27 = puVar29 + 0x6d;
       do {
         puVar24 = puVar27;
         pGVar22 = pGVar18;
@@ -3150,8 +3179,8 @@ LAB_14229d6ae:
       uVar11 = *(undefined4 *)&(pGVar22->glassSurfIter).field_0x0;
       uVar12 = *(undefined4 *)&(pGVar22->glassSurfIter).field_0x4;
       uVar28 = 0;
-      puVar30[-1] = uVar20;
-      *puVar30 = uVar1;
+      puVar29[-1] = uVar20;
+      *puVar29 = uVar1;
       puVar27[0] = uVar7;
       puVar27[1] = uVar8;
       puVar24[0x22] = uVar9;
@@ -3160,17 +3189,17 @@ LAB_14229d6ae:
       puVar24[0x25] = uVar12;
       if (uVar1 != 0) {
         do {
-          puVar27 = puVar30 + uVar31 * 0xc + uVar28 * 0xc + 1;
-          bVar19 = (**(code **)(puVar27 + 10))((GfxDrawListIter *)(puVar30 + -0x39));
+          puVar27 = puVar29 + uVar30 * 0xc + uVar28 * 0xc + 1;
+          bVar19 = (**(code **)(puVar27 + 10))((GfxDrawListIter *)(puVar29 + -0x39));
           if (bVar19) {
-            uVar20 = (**(code **)(puVar27 + 2))((GfxDrawListIter *)(puVar30 + -0x39));
+            uVar20 = (**(code **)(puVar27 + 2))((GfxDrawListIter *)(puVar29 + -0x39));
             (((GfxSurfsIterator *)(puVar27 + 1))->key).fields.spliceIndex = uVar20;
             uVar28 = (ulonglong)((int)uVar28 + 1);
           }
           else {
-            *puVar30 = *puVar30 - 1;
-            uVar20 = *puVar30;
-            puVar24 = puVar30 + uVar31 * 0xc + (ulonglong)uVar20 * 0xc + 1;
+            *puVar29 = *puVar29 - 1;
+            uVar20 = *puVar29;
+            puVar24 = puVar29 + uVar30 * 0xc + (ulonglong)uVar20 * 0xc + 1;
             uVar2 = *(undefined8 *)(puVar24 + 2);
             uVar3 = *(undefined8 *)(puVar24 + 4);
             uVar4 = *(undefined8 *)(puVar24 + 6);
@@ -3178,16 +3207,16 @@ LAB_14229d6ae:
             *(undefined8 *)(puVar27 + 2) = uVar2;
             *(undefined8 *)(puVar27 + 4) = uVar3;
             *(undefined8 *)(puVar27 + 6) = uVar4;
-            uVar2 = *(undefined8 *)(puVar30 + uVar31 * 0xc + (ulonglong)uVar20 * 0xc + 9 + 2);
+            uVar2 = *(undefined8 *)(puVar29 + uVar30 * 0xc + (ulonglong)uVar20 * 0xc + 9 + 2);
             *(undefined8 *)(puVar27 + 8) =
-                 *(undefined8 *)(puVar30 + uVar31 * 0xc + (ulonglong)uVar20 * 0xc + 9);
+                 *(undefined8 *)(puVar29 + uVar30 * 0xc + (ulonglong)uVar20 * 0xc + 9);
             *(undefined8 *)(puVar27 + 10) = uVar2;
           }
-        } while ((uint)uVar28 < *puVar30);
+        } while ((uint)uVar28 < *puVar29);
       }
-      puVar30 = puVar30 + 0xa6;
-      uVar32 = uVar32 - 1;
-    } while (uVar32 != 0);
+      puVar29 = puVar29 + 0xa6;
+      uVar31 = uVar31 - 1;
+    } while (uVar31 != 0);
   }
   Sys_ProfEndNamedEvent();
   return;

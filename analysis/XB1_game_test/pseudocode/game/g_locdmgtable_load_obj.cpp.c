@@ -29,17 +29,17 @@
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-LocDmgTable * __cdecl LocDmgTable_Register(char *param_1)
+LocDmgTable * __cdecl LocDmgTable_Register(char *name)
 
 {
   XAssetHeader XVar1;
   
-  if (param_1 == (char *)0x0) {
+  if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_locdmgtable_load_obj.cpp",0xb6
                        ,ASSERT_TYPE_ASSERT,"(name)","%s");
   }
-  XVar1 = DB_FindXAssetHeader(ASSET_TYPE_LOCDMGTABLE,param_1,1);
+  XVar1 = DB_FindXAssetHeader(ASSET_TYPE_LOCDMGTABLE,name,1);
   return (LocDmgTable *)XVar1.physicsLibrary;
 }
 

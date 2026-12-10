@@ -83,7 +83,7 @@ void __thiscall NetConnectionBuffer::Reset(NetConnectionBuffer *this)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __thiscall NetConnectionBuffer::Register(NetConnectionBuffer *this,NetConnection *param_1)
+void __thiscall NetConnectionBuffer::Register(NetConnectionBuffer *this,NetConnection *connection)
 
 {
   ThreadContext TVar1;
@@ -100,7 +100,7 @@ void __thiscall NetConnectionBuffer::Register(NetConnectionBuffer *this,NetConne
   lVar5 = 0;
   ppvVar2 = ppvVar4;
   do {
-    if (*ppvVar2 == param_1) {
+    if (*ppvVar2 == connection) {
       if (-1 < iVar6) {
         return;
       }
@@ -123,7 +123,7 @@ void __thiscall NetConnectionBuffer::Register(NetConnectionBuffer *this,NetConne
       LOCK();
       bVar7 = this->m_connections[iVar3] == (void *)0x0;
       if (bVar7) {
-        this->m_connections[iVar3] = param_1;
+        this->m_connections[iVar3] = connection;
       }
       UNLOCK();
       if (bVar7) {
@@ -148,7 +148,7 @@ void __thiscall NetConnectionBuffer::Register(NetConnectionBuffer *this,NetConne
     iVar3 = iVar3 + 1;
     ppvVar4 = ppvVar4 + 1;
     if (0x259 < iVar3) {
-      NetConnection::GetString(param_1);
+      NetConnection::GetString(connection);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_connection_buffer.cpp",
                          0x47,ASSERT_TYPE_ASSERT,"",
@@ -163,7 +163,7 @@ void __thiscall NetConnectionBuffer::Register(NetConnectionBuffer *this,NetConne
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __thiscall NetConnectionBuffer::Unregister(NetConnectionBuffer *this,NetConnection *param_1)
+void __thiscall NetConnectionBuffer::Unregister(NetConnectionBuffer *this,NetConnection *connection)
 
 {
   ThreadContext TVar1;
@@ -177,12 +177,12 @@ void __thiscall NetConnectionBuffer::Unregister(NetConnectionBuffer *this,NetCon
   ppvVar3 = this->m_connections;
   ppvVar4 = ppvVar3;
   do {
-    if (*ppvVar4 == param_1) {
+    if (*ppvVar4 == connection) {
       if (-1 < iVar2) {
         iVar2 = 0;
         lVar5 = 0;
         do {
-          if (*ppvVar3 == param_1) {
+          if (*ppvVar3 == connection) {
             if (iVar2 != -1) {
               this->m_connections[iVar2] = (void *)0x0;
               if (((ulonglong)this & 3) != 0) {
@@ -406,7 +406,7 @@ LAB_140f875a2:
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-bool __thiscall NetConnectionBuffer::Exists(NetConnectionBuffer *this,NetConnection *param_1)
+bool __thiscall NetConnectionBuffer::Exists(NetConnectionBuffer *this,NetConnection *connection)
 
 {
   ulonglong uVar1;
@@ -416,7 +416,7 @@ bool __thiscall NetConnectionBuffer::Exists(NetConnectionBuffer *this,NetConnect
   uVar2 = uVar1;
   do {
     this = (NetConnectionBuffer *)this->m_connections;
-    if (*(NetConnection **)this == param_1) {
+    if (*(NetConnection **)this == connection) {
       return (bool)((byte)(uVar2 >> 0x1f) ^ 1);
     }
     uVar2 = (ulonglong)((int)uVar2 + 1);
@@ -431,7 +431,7 @@ bool __thiscall NetConnectionBuffer::Exists(NetConnectionBuffer *this,NetConnect
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-int __thiscall NetConnectionBuffer::FindIndex(NetConnectionBuffer *this,NetConnection *param_1)
+int __thiscall NetConnectionBuffer::FindIndex(NetConnectionBuffer *this,NetConnection *connection)
 
 {
   int iVar1;
@@ -441,7 +441,7 @@ int __thiscall NetConnectionBuffer::FindIndex(NetConnectionBuffer *this,NetConne
   lVar2 = 0;
   do {
     this = (NetConnectionBuffer *)this->m_connections;
-    if (*(NetConnection **)this == param_1) {
+    if (*(NetConnection **)this == connection) {
       return iVar1;
     }
     iVar1 = iVar1 + 1;
@@ -474,7 +474,8 @@ void __thiscall NetConnectionBuffer::RequestPrint(NetConnectionBuffer *this)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-bool __thiscall NetConnectionBuffer::ShouldPrint(NetConnectionBuffer *this,NetConnection *param_1)
+bool __thiscall
+NetConnectionBuffer::ShouldPrint(NetConnectionBuffer *this,NetConnection *connection)
 
 {
   netsrc_t nVar1;
@@ -482,23 +483,23 @@ bool __thiscall NetConnectionBuffer::ShouldPrint(NetConnectionBuffer *this,NetCo
   undefined7 extraout_var;
   undefined7 extraout_var_00;
   
-  if (param_1 != (NetConnection *)0x0) {
+  if (connection != (NetConnection *)0x0) {
     if (this->m_printContext == THREAD_CONTEXT_MAIN) {
-      TVar2 = NetConnection::GetType(param_1);
+      TVar2 = NetConnection::GetType(connection);
       if (0 < (int)TVar2) {
         if ((int)TVar2 < 4) {
           return true;
         }
         if ((int)TVar2 < 6) {
-          nVar1 = NetConnection::GetNetId(param_1);
+          nVar1 = NetConnection::GetNetId(connection);
           return (int)CONCAT71(extraout_var,nVar1) == 2;
         }
       }
     }
     else if (this->m_printContext == THREAD_CONTEXT_SERVER) {
-      TVar2 = NetConnection::GetType(param_1);
+      TVar2 = NetConnection::GetType(connection);
       if (TVar2 - TYPE_FRONTEND < 2) {
-        nVar1 = NetConnection::GetNetId(param_1);
+        nVar1 = NetConnection::GetNetId(connection);
         return (int)CONCAT71(extraout_var_00,nVar1) != 2;
       }
     }

@@ -4,26 +4,26 @@
 
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-uint __cdecl PhysicsCage_Create(Physics_WorldId param_1,PhysicsCage_Type param_2)
+uint __cdecl PhysicsCage_Create(Physics_WorldId worldId,PhysicsCage_Type cageType)
 
 {
   uint uVar1;
   
-  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicscage.cpp"
                        ,0x14,ASSERT_TYPE_ASSERT,
                        "(worldId >= PHYSICS_WORLD_ID_FIRST && worldId <= PHYSICS_WORLD_ID_LAST)",
                        "%s\n\tPhysicsCage_Create: Invalid world index: %d");
   }
-  if (param_2 != PhysicsCage_Midphase) {
+  if (cageType != PhysicsCage_Midphase) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicscage.cpp"
                        ,0x15,ASSERT_TYPE_ASSERT,
                        "(cageType == PhysicsCage_Type::PhysicsCage_Midphase)",
                        "%s\n\tPhysicsCage_Create: Only PhysicsCage_Midphase is supported");
   }
-  uVar1 = HavokPhysicsCage_Create(param_1,PhysicsCage_Midphase);
+  uVar1 = HavokPhysicsCage_Create(worldId,PhysicsCage_Midphase);
   return uVar1;
 }
 
@@ -35,7 +35,8 @@ uint __cdecl PhysicsCage_Create(Physics_WorldId param_1,PhysicsCage_Type param_2
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 void __cdecl
-PhysicsCage_Update(uint param_1,HavokPhysics_IgnoreBodies *param_2,vec3_t *param_3,vec3_t *param_4)
+PhysicsCage_Update(uint cageId,HavokPhysics_IgnoreBodies *ignoreBodies,vec3_t *minAabb,
+                  vec3_t *maxAabb)
 
 {
   undefined1 auStackY_88 [32];
@@ -48,20 +49,20 @@ PhysicsCage_Update(uint param_1,HavokPhysics_IgnoreBodies *param_2,vec3_t *param
   
   local_20 = __security_cookie ^ (ulonglong)auStackY_88;
   Sys_ProfBeginNamedEvent(0xff808080,"PhysicsCage_Update");
-  if (3 < param_1 - 1) {
+  if (3 < cageId - 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicscage.cpp"
                        ,0x22,ASSERT_TYPE_ASSERT,"(cageId > 0 && cageId <= MAX_CAGE_COUNT)","%s");
   }
-  local_48.m128_f32[0] = param_3->v[0] * 0.03125;
-  local_48.m128_f32[1] = param_3->v[1] * 0.03125;
-  local_48.m128_f32[2] = param_3->v[2] * 0.03125;
+  local_48.m128_f32[0] = minAabb->v[0] * 0.03125;
+  local_48.m128_f32[1] = minAabb->v[1] * 0.03125;
+  local_48.m128_f32[2] = minAabb->v[2] * 0.03125;
   local_48.m128_f32[3] = 0.0;
-  local_38 = param_4->v[0] * 0.03125;
-  local_34 = param_4->v[1] * 0.03125;
-  local_30 = param_4->v[2] * 0.03125;
+  local_38 = maxAabb->v[0] * 0.03125;
+  local_34 = maxAabb->v[1] * 0.03125;
+  local_30 = maxAabb->v[2] * 0.03125;
   local_2c = 0;
-  HavokPhysicsCage_Update(param_1,param_2,(hkAabb *)&local_48);
+  HavokPhysicsCage_Update(cageId,ignoreBodies,(hkAabb *)&local_48);
   Sys_ProfEndNamedEvent();
   return;
 }
@@ -69,30 +70,30 @@ PhysicsCage_Update(uint param_1,HavokPhysics_IgnoreBodies *param_2,vec3_t *param
 
 // 140ED1A40  PhysicsCage_Invalidate  (physics/private/core/physicscage.cpp:47)
 
-void __cdecl PhysicsCage_Invalidate(uint param_1)
+void __cdecl PhysicsCage_Invalidate(uint cageId)
 
 {
-  if (3 < param_1) {
+  if (3 < cageId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicscage.cpp"
                        ,0x30,ASSERT_TYPE_ASSERT,"(cageId >= 0 && cageId < MAX_CAGE_COUNT)","%s");
   }
-  HavokPhysicsCage_Invalidate(param_1);
+  HavokPhysicsCage_Invalidate(cageId);
   return;
 }
 
 
 // 140ED1950  PhysicsCage_Destroy  (physics/private/core/physicscage.cpp:57)
 
-void __cdecl PhysicsCage_Destroy(uint param_1)
+void __cdecl PhysicsCage_Destroy(uint cageId)
 
 {
-  if (3 < param_1 - 1) {
+  if (3 < cageId - 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicscage.cpp"
                        ,0x3a,ASSERT_TYPE_ASSERT,"(cageId > 0 && cageId <= MAX_CAGE_COUNT)","%s");
   }
-  HavokPhysicsCage_Destroy(param_1);
+  HavokPhysicsCage_Destroy(cageId);
   return;
 }
 
@@ -102,7 +103,7 @@ void __cdecl PhysicsCage_Destroy(uint param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl PhysicsCage_ClipPlanes(uint param_1,vec4_t *param_2,uint param_3)
+void __cdecl PhysicsCage_ClipPlanes(uint cageId,vec4_t *planesWs,uint planeCount)
 
 {
   longlong lVar1;
@@ -129,30 +130,30 @@ void __cdecl PhysicsCage_ClipPlanes(uint param_1,vec4_t *param_2,uint param_3)
   
   local_80 = 0xfffffffffffffffe;
   local_40 = __security_cookie ^ (ulonglong)auStackY_e8;
-  local_88 = param_2;
+  local_88 = planesWs;
   Sys_ProfBeginNamedEvent(0xff808080,"PhysicsCage_ClipPlanes");
-  if (3 < param_1 - 1) {
+  if (3 < cageId - 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicscage.cpp"
                        ,0x45,ASSERT_TYPE_ASSERT,"(cageId > 0 && cageId <= MAX_CAGE_COUNT)","%s");
   }
-  if (param_2 != (vec4_t *)0x0) {
-    if (param_3 - 1 < 2) {
+  if (planesWs != (vec4_t *)0x0) {
+    if (planeCount - 1 < 2) {
       uVar9 = 0;
-      if (3 < param_3) {
-        puVar11 = (undefined4 *)((longlong)param_2 + 0x18);
-        lVar12 = -(longlong)param_2;
-        lVar1 = -(longlong)param_2;
-        lVar2 = -(longlong)param_2;
-        lVar3 = -(longlong)param_2;
-        lVar4 = -(longlong)param_2;
-        lVar6 = 4 - (longlong)param_2;
-        lVar7 = 8 - (longlong)param_2;
-        lVar8 = 0xc - (longlong)param_2;
-        lVar10 = (longlong)&local_90 - (longlong)param_2;
-        lVar5 = -(longlong)param_2;
-        local_90 = (longlong)local_60 - (longlong)param_2;
-        uVar9 = (param_3 - 4 >> 2) + 1;
+      if (3 < planeCount) {
+        puVar11 = (undefined4 *)((longlong)planesWs + 0x18);
+        lVar12 = -(longlong)planesWs;
+        lVar1 = -(longlong)planesWs;
+        lVar2 = -(longlong)planesWs;
+        lVar3 = -(longlong)planesWs;
+        lVar4 = -(longlong)planesWs;
+        lVar6 = 4 - (longlong)planesWs;
+        lVar7 = 8 - (longlong)planesWs;
+        lVar8 = 0xc - (longlong)planesWs;
+        lVar10 = (longlong)&local_90 - (longlong)planesWs;
+        lVar5 = -(longlong)planesWs;
+        local_90 = (longlong)local_60 - (longlong)planesWs;
+        uVar9 = (planeCount - 4 >> 2) + 1;
         uVar13 = (ulonglong)uVar9;
         uVar9 = uVar9 * 4;
         do {
@@ -176,13 +177,13 @@ void __cdecl PhysicsCage_ClipPlanes(uint param_1,vec4_t *param_2,uint param_3)
           *(float *)((longlong)puVar11 + (longlong)local_60 + lVar8) = (float)puVar11[9] * 0.03125;
           puVar11 = puVar11 + 0x10;
           uVar13 = uVar13 - 1;
-          param_2 = local_88;
+          planesWs = local_88;
         } while (uVar13 != 0);
       }
-      if (uVar9 < param_3) {
+      if (uVar9 < planeCount) {
         puVar11 = (undefined4 *)(local_78 + (ulonglong)uVar9 * 0x10 + 4);
-        lVar12 = (longlong)param_2 - (longlong)(local_78 + 4);
-        uVar13 = (ulonglong)(param_3 - uVar9);
+        lVar12 = (longlong)planesWs - (longlong)(local_78 + 4);
+        uVar13 = (ulonglong)(planeCount - uVar9);
         do {
           puVar11[-1] = *(undefined4 *)(lVar12 + (longlong)puVar11);
           *puVar11 = *(undefined4 *)(lVar12 + 4 + (longlong)puVar11);
@@ -192,7 +193,7 @@ void __cdecl PhysicsCage_ClipPlanes(uint param_1,vec4_t *param_2,uint param_3)
           uVar13 = uVar13 - 1;
         } while (uVar13 != 0);
       }
-      HavokPhysicsCage_ClipPlanes(param_1,(hkVector4f *)local_78,param_3);
+      HavokPhysicsCage_ClipPlanes(cageId,(hkVector4f *)local_78,planeCount);
       Sys_ProfEndNamedEvent();
       return;
     }
@@ -213,15 +214,15 @@ void __cdecl PhysicsCage_ClipPlanes(uint param_1,vec4_t *param_2,uint param_3)
 
 void __cdecl
 PhysicsCage_Point3DWorldSpaceToPoint2DInPlane
-          (uint param_1,uint param_2,vec3_t *param_3,vec2_t *param_4)
+          (uint cageId,uint planeIndex,vec3_t *pointWs,vec2_t *outPoint)
 
 {
-  if (3 < param_1 - 1) {
+  if (3 < cageId - 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicscage.cpp"
                        ,0x56,ASSERT_TYPE_ASSERT,"(cageId > 0 && cageId <= MAX_CAGE_COUNT)","%s");
   }
-  HavokPhysicsCage_Point3DWorldSpaceToPoint2DInPlane(param_1,param_2,param_3,param_4);
+  HavokPhysicsCage_Point3DWorldSpaceToPoint2DInPlane(cageId,planeIndex,pointWs,outPoint);
   return;
 }
 
@@ -230,23 +231,23 @@ PhysicsCage_Point3DWorldSpaceToPoint2DInPlane
 
 bool __cdecl
 PhysicsCage_SegmentCastInPlane
-          (uint param_1,vec3_t *param_2,vec3_t *param_3,uint param_4,float *param_5)
+          (uint cageId,vec3_t *startWs,vec3_t *endWs,uint planeIndex,float *outFrac)
 
 {
   bool bVar1;
   
-  if (3 < param_1 - 1) {
+  if (3 < cageId - 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicscage.cpp"
                        ,0x61,ASSERT_TYPE_ASSERT,"(cageId > 0 && cageId <= MAX_CAGE_COUNT)","%s");
   }
-  if (1 < param_4) {
+  if (1 < planeIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicscage.cpp"
                        ,0x62,ASSERT_TYPE_ASSERT,
                        "(planeIndex >= 0 && planeIndex < MAX_MIDCAGE_CLIPPLANES)","%s");
   }
-  bVar1 = HavokPhysicsCage_SegmentCastInPlane(param_1,param_2,param_3,param_4,param_5);
+  bVar1 = HavokPhysicsCage_SegmentCastInPlane(cageId,startWs,endWs,planeIndex,outFrac);
   return bVar1;
 }
 
@@ -266,15 +267,15 @@ void __cdecl PhysicsCage_ResetAll(void)
 
 // 140ED19C0  PhysicsCage_DrawDebug  (physics/private/core/physicscage.cpp:119)
 
-void __cdecl PhysicsCage_DrawDebug(uint param_1,uint param_2)
+void __cdecl PhysicsCage_DrawDebug(uint cageId,uint planesCount)
 
 {
-  if (3 < param_1 - 1) {
+  if (3 < cageId - 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicscage.cpp"
                        ,0x78,ASSERT_TYPE_ASSERT,"(cageId > 0 && cageId <= MAX_CAGE_COUNT)","%s");
   }
-  HavokPhysicsCage_DrawDebug(param_1,param_2);
+  HavokPhysicsCage_DrawDebug(cageId,planesCount);
   return;
 }
 

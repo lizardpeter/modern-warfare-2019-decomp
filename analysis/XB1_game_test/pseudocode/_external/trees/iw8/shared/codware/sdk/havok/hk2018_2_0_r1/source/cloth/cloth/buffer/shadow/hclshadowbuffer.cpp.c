@@ -15,7 +15,7 @@ void __thiscall hclShadowBuffer::~hclShadowBuffer(hclShadowBuffer *this)
 // 142D9D830  hclShadowBuffer  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/buffer/shadow/hclshadowbuffer.cpp:21)
 
 hclShadowBuffer * __thiscall
-hclShadowBuffer::hclShadowBuffer(hclShadowBuffer *this,hclShadowBufferDefinition *param_1)
+hclShadowBuffer::hclShadowBuffer(hclShadowBuffer *this,hclShadowBufferDefinition *bufferDefinition)
 
 {
   char cVar1;
@@ -24,11 +24,11 @@ hclShadowBuffer::hclShadowBuffer(hclShadowBuffer *this,hclShadowBufferDefinition
   undefined4 uVar4;
   
   hclBuffer::hclBuffer((hclBuffer *)this);
-  this->m_definition = param_1;
+  this->m_definition = bufferDefinition;
   *(undefined ***)this = vftable;
-  hkReferencedObject::addReference((hkReferencedObject *)param_1);
-  cVar1 = (param_1->m_shadowPositions).m_bool;
-  uVar2 = (undefined4)param_1->_padding_;
+  hkReferencedObject::addReference((hkReferencedObject *)bufferDefinition);
+  cVar1 = (bufferDefinition->m_shadowPositions).m_bool;
+  uVar2 = (undefined4)bufferDefinition->_padding_;
   *(undefined8 *)&this->field_0x18 = 0;
   uVar4 = 0;
   uVar3 = uVar4;
@@ -38,7 +38,7 @@ hclShadowBuffer::hclShadowBuffer(hclShadowBuffer *this,hclShadowBufferDefinition
     uVar3 = uVar2;
   }
   *(undefined4 *)&this->field_0x20 = uVar3;
-  cVar1 = (param_1->m_shadowNormals).m_bool;
+  cVar1 = (bufferDefinition->m_shadowNormals).m_bool;
   *(undefined8 *)&this->field_0x40 = 0;
   uVar3 = uVar4;
   if (cVar1 != '\0') {
@@ -47,7 +47,7 @@ hclShadowBuffer::hclShadowBuffer(hclShadowBuffer *this,hclShadowBufferDefinition
     uVar3 = uVar2;
   }
   *(undefined4 *)&this->field_0x48 = uVar3;
-  cVar1 = (param_1->m_shadowTangents).m_bool;
+  cVar1 = (bufferDefinition->m_shadowTangents).m_bool;
   *(undefined8 *)&this->field_0x58 = 0;
   uVar3 = uVar4;
   if (cVar1 != '\0') {
@@ -56,7 +56,7 @@ hclShadowBuffer::hclShadowBuffer(hclShadowBuffer *this,hclShadowBufferDefinition
     uVar3 = uVar2;
   }
   *(undefined4 *)&this->field_0x60 = uVar3;
-  cVar1 = (param_1->m_shadowBiTangents).m_bool;
+  cVar1 = (bufferDefinition->m_shadowBiTangents).m_bool;
   *(undefined8 *)&this->field_0x70 = 0;
   if (cVar1 != '\0') {
     this->field_0x7c = 0x10;
@@ -64,14 +64,14 @@ hclShadowBuffer::hclShadowBuffer(hclShadowBuffer *this,hclShadowBufferDefinition
     uVar4 = uVar2;
   }
   *(undefined4 *)&this->field_0x78 = uVar4;
-  if (*(int *)((longlong)&param_1->_padding_ + 4) == 0) {
+  if (*(int *)((longlong)&bufferDefinition->_padding_ + 4) == 0) {
     *(undefined4 *)&this->field_0x38 = 0;
     *(undefined8 *)&this->field_0x30 = 0;
     return this;
   }
-  *(undefined8 *)&this->field_0x30 = *(undefined8 *)&param_1->m_triangleIndices;
+  *(undefined8 *)&this->field_0x30 = *(undefined8 *)&bufferDefinition->m_triangleIndices;
   this->field_0x3c = 6;
-  *(undefined4 *)&this->field_0x38 = *(undefined4 *)((longlong)&param_1->_padding_ + 4);
+  *(undefined4 *)&this->field_0x38 = *(undefined4 *)((longlong)&bufferDefinition->_padding_ + 4);
   this->field_0x3d = 1;
   return this;
 }
@@ -113,7 +113,7 @@ uint __thiscall hclShadowBuffer::_getRuntimeBufferSize(hclShadowBuffer *this)
 
 // 142D9DAB0  _prepareRuntimeBuffers  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/buffer/shadow/hclshadowbuffer.cpp:113)
 
-void * __thiscall hclShadowBuffer::_prepareRuntimeBuffers(hclShadowBuffer *this,void *param_1)
+void * __thiscall hclShadowBuffer::_prepareRuntimeBuffers(hclShadowBuffer *this,void *buffer)
 
 {
   hclShadowBufferDefinition *phVar1;
@@ -122,22 +122,22 @@ void * __thiscall hclShadowBuffer::_prepareRuntimeBuffers(hclShadowBuffer *this,
   phVar1 = this->m_definition;
   uVar2 = (longlong)((int)phVar1->_padding_ * 0x10 + 0x7f) & 0xffffffffffffff80;
   if ((phVar1->m_shadowPositions).m_bool != '\0') {
-    *(void **)&this->field_0x18 = param_1;
-    param_1 = (void *)((longlong)param_1 + uVar2);
+    *(void **)&this->field_0x18 = buffer;
+    buffer = (void *)((longlong)buffer + uVar2);
   }
   if ((phVar1->m_shadowNormals).m_bool != '\0') {
-    *(void **)&this->field_0x40 = param_1;
-    param_1 = (void *)((longlong)param_1 + uVar2);
+    *(void **)&this->field_0x40 = buffer;
+    buffer = (void *)((longlong)buffer + uVar2);
   }
   if ((phVar1->m_shadowTangents).m_bool != '\0') {
-    *(void **)&this->field_0x58 = param_1;
-    param_1 = (void *)((longlong)param_1 + uVar2);
+    *(void **)&this->field_0x58 = buffer;
+    buffer = (void *)((longlong)buffer + uVar2);
   }
   if ((phVar1->m_shadowBiTangents).m_bool != '\0') {
-    *(void **)&this->field_0x70 = param_1;
-    return (void *)(uVar2 + (longlong)param_1);
+    *(void **)&this->field_0x70 = buffer;
+    return (void *)(uVar2 + (longlong)buffer);
   }
-  return param_1;
+  return buffer;
 }
 
 

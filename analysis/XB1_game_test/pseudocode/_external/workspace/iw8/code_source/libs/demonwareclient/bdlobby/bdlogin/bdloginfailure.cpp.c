@@ -15,16 +15,16 @@ bdLoginFailure * __thiscall bdLoginFailure::bdLoginFailure(bdLoginFailure *this)
 // 143651A50  bdLoginFailure  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlogin/bdloginfailure.cpp:18)
 
 bdLoginFailure * __thiscall
-bdLoginFailure::bdLoginFailure(bdLoginFailure *this,char *param_1,bdLoginFailureCode *param_2)
+bdLoginFailure::bdLoginFailure(bdLoginFailure *this,char *messageInfo,bdLoginFailureCode *code)
 
 {
   this->_padding_ = (longlong)&_vftable_;
-  this->m_loginFailureCode = *param_2;
-  bdHandleAssert(param_1 != (char *)0x0,"(messageInfo != BD_NULL)",
+  this->m_loginFailureCode = *code;
+  bdHandleAssert(messageInfo != (char *)0x0,"(messageInfo != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdloginfailure.cpp"
                  ,"bdLoginFailure::bdLoginFailure",0x13,
                  "Attempted bdLoginFailure instantiation with invalid message.");
-  bdStrlcpy(this->m_loginFailureMessage,param_1,0x200);
+  bdStrlcpy(this->m_loginFailureMessage,messageInfo,0x200);
   return this;
 }
 
@@ -59,25 +59,24 @@ char * __thiscall bdLoginFailure::getLoginFailureMessage(bdLoginFailure *this)
 
 // 143651C10  updateLoginFailureCode  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlogin/bdloginfailure.cpp:38)
 
-void __thiscall
-bdLoginFailure::updateLoginFailureCode(bdLoginFailure *this,bdLoginFailureCode param_1)
+void __thiscall bdLoginFailure::updateLoginFailureCode(bdLoginFailure *this,bdLoginFailureCode code)
 
 {
-  this->m_loginFailureCode = param_1;
+  this->m_loginFailureCode = code;
   return;
 }
 
 
 // 143651C20  updateLoginFailureMessage  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlogin/bdloginfailure.cpp:43)
 
-void __thiscall bdLoginFailure::updateLoginFailureMessage(bdLoginFailure *this,char *param_1)
+void __thiscall bdLoginFailure::updateLoginFailureMessage(bdLoginFailure *this,char *messageInfo)
 
 {
-  bdHandleAssert(param_1 != (char *)0x0,"(messageInfo != BD_NULL)",
+  bdHandleAssert(messageInfo != (char *)0x0,"(messageInfo != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdloginfailure.cpp"
                  ,"bdLoginFailure::updateLoginFailureMessage",0x2c,
                  "Must provide valid message to update login failure message!");
-  bdStrlcpy(this->m_loginFailureMessage,param_1,0x200);
+  bdStrlcpy(this->m_loginFailureMessage,messageInfo,0x200);
   return;
 }
 
@@ -85,15 +84,15 @@ void __thiscall bdLoginFailure::updateLoginFailureMessage(bdLoginFailure *this,c
 // 143651B70  updateLoginFailure  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlogin/bdloginfailure.cpp:49)
 
 void __thiscall
-bdLoginFailure::updateLoginFailure(bdLoginFailure *this,char *param_1,bdLoginFailureCode param_2)
+bdLoginFailure::updateLoginFailure(bdLoginFailure *this,char *messageInfo,bdLoginFailureCode code)
 
 {
-  bdHandleAssert(param_1 != (char *)0x0,"(messageInfo != BD_NULL)",
+  bdHandleAssert(messageInfo != (char *)0x0,"(messageInfo != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdloginfailure.cpp"
                  ,"bdLoginFailure::updateLoginFailureMessage",0x2c,
                  "Must provide valid message to update login failure message!");
-  bdStrlcpy(this->m_loginFailureMessage,param_1,0x200);
-  this->m_loginFailureCode = param_2;
+  bdStrlcpy(this->m_loginFailureMessage,messageInfo,0x200);
+  this->m_loginFailureCode = code;
   return;
 }
 

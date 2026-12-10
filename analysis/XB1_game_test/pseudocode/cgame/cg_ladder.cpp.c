@@ -7,20 +7,25 @@
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "weapAnimFiles_t": Some values do not have unique names */
 
-void __cdecl CG_Ladder_SetClimbParameters(WeaponXAnim *param_1,weapAnimFiles_t param_2)
+void __cdecl CG_Ladder_SetClimbParameters(WeaponXAnim *pAnims,weapAnimFiles_t climbParentAnim)
 
 {
-  XAnimBindGameParameterToNodeParameterByIndex(&param_1->xanim,param_2,0x13,scr_const.ladderAnchor);
-  XAnimBindGameParameterToNodeParameterByIndex(&param_1->xanim,param_2,0xc,scr_const.ladderBottom);
-  XAnimBindGameParameterToNodeParameterByIndex(&param_1->xanim,param_2,0xd,scr_const.ladderTop);
-  XAnimBindGameParameterToNodeParameterByIndex(&param_1->xanim,param_2,0xe,scr_const.ladderAngles);
-  XAnimBindGameParameterToNodeParameterByIndex(&param_1->xanim,param_2,0x14,scr_const.ladderSpeed);
   XAnimBindGameParameterToNodeParameterByIndex
-            (&param_1->xanim,param_2,0x10,scr_const.ladderRungDist);
+            (&pAnims->xanim,climbParentAnim,0x13,scr_const.ladderAnchor);
   XAnimBindGameParameterToNodeParameterByIndex
-            (&param_1->xanim,param_2,0x15,scr_const.ladderHandDist);
-  XAnimBindGameParameterToNodeParameterByIndex(&param_1->xanim,param_2,0x16,scr_const.ladderIsTorso)
-  ;
+            (&pAnims->xanim,climbParentAnim,0xc,scr_const.ladderBottom);
+  XAnimBindGameParameterToNodeParameterByIndex
+            (&pAnims->xanim,climbParentAnim,0xd,scr_const.ladderTop);
+  XAnimBindGameParameterToNodeParameterByIndex
+            (&pAnims->xanim,climbParentAnim,0xe,scr_const.ladderAngles);
+  XAnimBindGameParameterToNodeParameterByIndex
+            (&pAnims->xanim,climbParentAnim,0x14,scr_const.ladderSpeed);
+  XAnimBindGameParameterToNodeParameterByIndex
+            (&pAnims->xanim,climbParentAnim,0x10,scr_const.ladderRungDist);
+  XAnimBindGameParameterToNodeParameterByIndex
+            (&pAnims->xanim,climbParentAnim,0x15,scr_const.ladderHandDist);
+  XAnimBindGameParameterToNodeParameterByIndex
+            (&pAnims->xanim,climbParentAnim,0x16,scr_const.ladderIsTorso);
   return;
 }
 
@@ -46,32 +51,32 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "weapAnimFiles_t": Some values do not have unique names */
 
-void __cdecl CG_Ladder_CreateAnims(WeaponXAnim *param_1)
+void __cdecl CG_Ladder_CreateAnims(WeaponXAnim *pAnims)
 
 {
-  if (param_1 == (WeaponXAnim *)0x0) {
+  if (pAnims == (WeaponXAnim *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_ladder.cpp",0x2e,
                        ASSERT_TYPE_ASSERT,"(pAnims)","%s");
   }
-  XAnimCustomNode(scr_const.xanimIKLadder,&param_1->xanim,6,"ladder_root",7,1,0,COUNT,false);
-  XAnimBindGameParameterToNodeParameterByIndex(&param_1->xanim,6,0x13,scr_const.ladderAnchor);
-  XAnimBindGameParameterToNodeParameterByIndex(&param_1->xanim,6,0xc,scr_const.ladderBottom);
-  XAnimBindGameParameterToNodeParameterByIndex(&param_1->xanim,6,0xd,scr_const.ladderTop);
-  XAnimBindGameParameterToNodeParameterByIndex(&param_1->xanim,6,0xe,scr_const.ladderAngles);
-  XAnimBindGameParameterToNodeParameterByIndex(&param_1->xanim,6,0xf,scr_const.ladderWidth);
-  XAnimBindGameParameterToNodeParameterByIndex(&param_1->xanim,6,0x10,scr_const.ladderRungDist);
-  XAnimBindGameParameterToNodeParameterByIndex(&param_1->xanim,6,0x11,scr_const.ladderState);
-  XAnimBindGameParameterToNodeParameterByIndex(&param_1->xanim,6,0x19,scr_const.ladderStateTime);
-  XAnimBindGameParameterToNodeParameterByIndex(&param_1->xanim,6,0x12,scr_const.ladderHand);
-  XAnimBindGameParameterToNodeParameterByIndex(&param_1->xanim,6,0x1a,scr_const.ladderHasWeapon);
-  XAnimCustomNode(scr_const.xanimLadderClimb,&param_1->xanim,0x178,"ladder_climb",0x19d,2,0,COUNT,
+  XAnimCustomNode(scr_const.xanimIKLadder,&pAnims->xanim,6,"ladder_root",7,1,0,COUNT,false);
+  XAnimBindGameParameterToNodeParameterByIndex(&pAnims->xanim,6,0x13,scr_const.ladderAnchor);
+  XAnimBindGameParameterToNodeParameterByIndex(&pAnims->xanim,6,0xc,scr_const.ladderBottom);
+  XAnimBindGameParameterToNodeParameterByIndex(&pAnims->xanim,6,0xd,scr_const.ladderTop);
+  XAnimBindGameParameterToNodeParameterByIndex(&pAnims->xanim,6,0xe,scr_const.ladderAngles);
+  XAnimBindGameParameterToNodeParameterByIndex(&pAnims->xanim,6,0xf,scr_const.ladderWidth);
+  XAnimBindGameParameterToNodeParameterByIndex(&pAnims->xanim,6,0x10,scr_const.ladderRungDist);
+  XAnimBindGameParameterToNodeParameterByIndex(&pAnims->xanim,6,0x11,scr_const.ladderState);
+  XAnimBindGameParameterToNodeParameterByIndex(&pAnims->xanim,6,0x19,scr_const.ladderStateTime);
+  XAnimBindGameParameterToNodeParameterByIndex(&pAnims->xanim,6,0x12,scr_const.ladderHand);
+  XAnimBindGameParameterToNodeParameterByIndex(&pAnims->xanim,6,0x1a,scr_const.ladderHasWeapon);
+  XAnimCustomNode(scr_const.xanimLadderClimb,&pAnims->xanim,0x178,"ladder_climb",0x19d,2,0,COUNT,
                   false);
-  XAnimBlend(&param_1->xanim,0x19e,"ladder_overlays",0x19f,6,0x100,COUNT,false);
-  CG_Ladder_SetClimbParameters(param_1,WEAP_ANIM_LADDER_CLIMB);
-  XAnimCustomNode(scr_const.xanimLadderClimb,&param_1->xanim,0x179,"ladder_climb_weapon",0x1a5,1,0,
+  XAnimBlend(&pAnims->xanim,0x19e,"ladder_overlays",0x19f,6,0x100,COUNT,false);
+  CG_Ladder_SetClimbParameters(pAnims,WEAP_ANIM_LADDER_CLIMB);
+  XAnimCustomNode(scr_const.xanimLadderClimb,&pAnims->xanim,0x179,"ladder_climb_weapon",0x1a5,1,0,
                   COUNT,false);
-  CG_Ladder_SetClimbParameters(param_1,WEAP_ANIM_LADDER_CLIMB_WEAPON);
+  CG_Ladder_SetClimbParameters(pAnims,WEAP_ANIM_LADDER_CLIMB_WEAPON);
   return;
 }
 
@@ -111,47 +116,47 @@ void __cdecl CG_Ladder_CreateAnims(WeaponXAnim *param_1)
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 
 void __cdecl
-CG_Ladder_PlayAnims(LocalClientNum_t param_1,playerState_s *param_2,PlayerHandIndex param_3,
-                   DObj *param_4)
+CG_Ladder_PlayAnims(LocalClientNum_t localClientNum,playerState_s *ps,PlayerHandIndex hand,DObj *obj
+                   )
 
 {
   uint uVar1;
-  XAnimTree *pXVar2;
+  XAnimTree *tree;
+  dvar_t *pdVar2;
   dvar_t *pdVar3;
-  dvar_t *pdVar4;
+  bool bVar4;
   bool bVar5;
-  bool bVar6;
-  int iVar7;
-  cg_t *pcVar8;
-  BgWeaponMap *pBVar9;
-  Weapon *pWVar10;
-  ulonglong uVar11;
-  int iVar12;
+  int iVar6;
+  cg_t *pcVar7;
+  BgWeaponMap *weaponMap;
+  Weapon *r_weapon;
+  ulonglong uVar8;
+  int iVar9;
+  float fVar10;
+  float fVar11;
+  float fVar12;
   float fVar13;
-  float fVar14;
-  float fVar15;
-  float fVar16;
-  float fVar17;
+  float goalTime;
   undefined1 auStackY_128 [32];
   vec3_t local_b8;
   vec3_t local_a8;
   ulonglong local_98;
   
-  pdVar3 = DCONST_DVARMPBOOL_ladderEnableEnhanced;
+  pdVar2 = DCONST_DVARMPBOOL_ladderEnableEnhanced;
   local_98 = __security_cookie ^ (ulonglong)auStackY_128;
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_ladder.cpp",0x4b,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (param_2 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_ladder.cpp",0x4c,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if (param_4 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_ladder.cpp",0x4d,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
@@ -162,104 +167,103 @@ CG_Ladder_PlayAnims(LocalClientNum_t param_1,playerState_s *param_2,PlayerHandIn
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARMPBOOL_ladderEnableEnhanced);
-  if ((pdVar3->current).enabled == false) {
+  if ((pdVar2->current).enabled == false) {
     return;
   }
-  pXVar2 = param_4->tree;
-  if (pXVar2 == (XAnimTree *)0x0) {
+  tree = obj->tree;
+  if (tree == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_ladder.cpp",0x55,
                        ASSERT_TYPE_ASSERT,"(animTree)","%s");
   }
-  pcVar8 = CG_GetLocalClientGlobals(param_1);
-  if (pcVar8 == (cg_t *)0x0) {
+  pcVar7 = CG_GetLocalClientGlobals(localClientNum);
+  if (pcVar7 == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_ladder.cpp",0x58,
                        ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
   }
-  bVar5 = BG_HasLadderHand(param_2);
-  iVar12 = param_2->weapState[(int)param_3].weaponTime;
-  uVar1 = param_2->weapState[(int)param_3].weaponState;
-  uVar11 = (ulonglong)(int)uVar1;
-  pBVar9 = (BgWeaponMap *)CgWeaponMap::GetInstance(param_1);
-  pWVar10 = BG_GetViewmodelWeapon(pBVar9,param_2);
-  bVar6 = BG_UsingAlternate(param_2);
-  bVar6 = BG_IsLadderWeapon(pWVar10,bVar6);
-  if (bVar6) {
-    bVar6 = BG_UsingAlternate(param_2);
-    iVar7 = BG_GetAmmoInClip(param_2,pWVar10,bVar6,WEAPON_HAND_DEFAULT);
-    if ((iVar7 == 0) || (bVar6 = true, uVar1 == 0xc)) goto LAB_141ce934a;
+  bVar4 = BG_HasLadderHand(ps);
+  iVar9 = ps->weapState[(int)hand].weaponTime;
+  uVar1 = ps->weapState[(int)hand].weaponState;
+  uVar8 = (ulonglong)(int)uVar1;
+  weaponMap = (BgWeaponMap *)CgWeaponMap::GetInstance(localClientNum);
+  r_weapon = BG_GetViewmodelWeapon(weaponMap,ps);
+  bVar5 = BG_UsingAlternate(ps);
+  bVar5 = BG_IsLadderWeapon(r_weapon,bVar5);
+  if (bVar5) {
+    bVar5 = BG_UsingAlternate(ps);
+    iVar6 = BG_GetAmmoInClip(ps,r_weapon,bVar5,WEAPON_HAND_DEFAULT);
+    if ((iVar6 == 0) || (bVar5 = true, uVar1 == 0xc)) goto LAB_141ce934a;
   }
   else {
 LAB_141ce934a:
-    bVar6 = false;
-  }
-  if (((uVar1 != pcVar8->ladderInterpData[(int)param_3].m_prevWeaponState) && (uVar1 < 0x32)) &&
-     ((0x2000000003040U >> (uVar11 & 0x3f) & 1) != 0)) {
-    iVar7 = pcVar8->time;
-    pcVar8->ladderInterpData[(int)param_3].m_interpBegin = iVar7;
-    pcVar8->ladderInterpData[(int)param_3].m_interpFinish = iVar7 + iVar12;
-  }
-  fVar16 = 1.0;
-  fVar17 = 0.0;
-  if ((bVar5) && (uVar1 != 7)) {
-    fVar13 = XAnimGetGoalWeight(pXVar2,0,XANIM_SUBTREE_DEFAULT,6);
-    fVar14 = fVar16;
-    if (fVar16 <= fVar13) goto LAB_141ce9445;
-  }
-  else {
-    fVar13 = XAnimGetGoalWeight(pXVar2,0,XANIM_SUBTREE_DEFAULT,6);
-    fVar14 = fVar17;
-    if (fVar13 <= fVar17) goto LAB_141ce9445;
-  }
-  XAnimSetGoalWeight(param_4,0,XANIM_SUBTREE_DEFAULT,6,fVar14,fVar17,fVar16,0,0,0,DEFAULT,
-                     (XModelNameMap *)0x0);
-LAB_141ce9445:
-  if ((uVar1 < 0x33) && ((0x4800000003020U >> (uVar11 & 0x3f) & 1) != 0)) {
-    iVar12 = 1;
-  }
-  else if ((uVar1 == 0x31) || (uVar1 == 0xe)) {
-    iVar12 = 4;
-  }
-  else if ((0x30 < uVar1) || (iVar12 = 2, (0x1000000000041U >> (uVar11 & 0x3f) & 1) == 0)) {
-    iVar12 = 0;
-  }
-  XAnimSetIntGameParameterByIndex(param_4,0x11,iVar12);
-  XAnimSetFloatGameParameterByIndex
-            (param_4,0x19,
-             (float)(pcVar8->ladderInterpData[(int)param_3].m_interpFinish -
-                    pcVar8->ladderInterpData[(int)param_3].m_interpBegin) * 0.001);
-  if ((bVar6) && (param_3 == WEAPON_HAND_DEFAULT)) {
-    bVar5 = true;
-  }
-  else {
     bVar5 = false;
   }
-  XAnimSetBoolGameParameterByIndex(param_4,0x1a,bVar5);
-  AxisToAngles(&(pcVar8->ladderInfo).axis,&local_a8);
-  BG_Ladder_GetAnchorWorldPosition(&param_2->origin,param_2->suitIndex,true,&local_b8);
-  fVar14 = BG_Ladder_GetHandAnimDistance(param_2);
-  XAnimSetVec3GameParameterByIndex(param_4,0x13,&local_b8);
-  XAnimSetVec3GameParameterByIndex(param_4,0xc,&(pcVar8->ladderInfo).bottom);
-  XAnimSetVec3GameParameterByIndex(param_4,0xd,&(pcVar8->ladderInfo).top);
-  XAnimSetFloatGameParameterByIndex(param_4,0x14,(param_2->velocity).v[2]);
-  XAnimSetFloatGameParameterByIndex(param_4,0x10,12.0);
-  XAnimSetFloatGameParameterByIndex(param_4,0x15,fVar14);
-  XAnimSetVec3GameParameterByIndex(param_4,0xe,&local_a8);
-  XAnimSetFloatGameParameterByIndex(param_4,0xf,(pcVar8->ladderInfo).width);
-  XAnimSetIntGameParameterByIndex(param_4,0x12,param_3);
-  XAnimSetBoolGameParameterByIndex(param_4,0x16,true);
-  fVar14 = BG_Ladder_GetTargetAnimationTimeClamped
-                     (&local_b8,&(pcVar8->ladderInfo).bottom,&(pcVar8->ladderInfo).top,fVar14);
-  bVar5 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-          TestFlagInternal(&param_2->pm_flags,ACTIVE,6);
-  if (bVar5) {
-    XAnimSetFloatGameParameterByIndex(param_4,0x18,fVar14);
-    XAnimSetFloatGameParameterByIndex(param_4,0x17,0.0);
+  if (((uVar1 != pcVar7->ladderInterpData[(int)hand].m_prevWeaponState) && (uVar1 < 0x32)) &&
+     ((0x2000000003040U >> (uVar8 & 0x3f) & 1) != 0)) {
+    iVar6 = pcVar7->time;
+    pcVar7->ladderInterpData[(int)hand].m_interpBegin = iVar6;
+    pcVar7->ladderInterpData[(int)hand].m_interpFinish = iVar6 + iVar9;
   }
-  pdVar3 = DCONST_DVARMPFLT_cg_ladderCameraAnimWeight;
-  if (param_3 == WEAPON_HAND_DEFAULT) {
-    if ((param_2->ladderState).mode == LADDER_MODE_CLIMB) {
+  fVar13 = 1.0;
+  goalTime = 0.0;
+  if ((bVar4) && (uVar1 != 7)) {
+    fVar10 = XAnimGetGoalWeight(tree,0,XANIM_SUBTREE_DEFAULT,6);
+    fVar11 = fVar13;
+    if (fVar13 <= fVar10) goto LAB_141ce9445;
+  }
+  else {
+    fVar10 = XAnimGetGoalWeight(tree,0,XANIM_SUBTREE_DEFAULT,6);
+    fVar11 = goalTime;
+    if (fVar10 <= goalTime) goto LAB_141ce9445;
+  }
+  XAnimSetGoalWeight(obj,0,XANIM_SUBTREE_DEFAULT,6,fVar11,goalTime,fVar13,0,0,0,DEFAULT,
+                     (XModelNameMap *)0x0);
+LAB_141ce9445:
+  if ((uVar1 < 0x33) && ((0x4800000003020U >> (uVar8 & 0x3f) & 1) != 0)) {
+    iVar9 = 1;
+  }
+  else if ((uVar1 == 0x31) || (uVar1 == 0xe)) {
+    iVar9 = 4;
+  }
+  else if ((0x30 < uVar1) || (iVar9 = 2, (0x1000000000041U >> (uVar8 & 0x3f) & 1) == 0)) {
+    iVar9 = 0;
+  }
+  XAnimSetIntGameParameterByIndex(obj,0x11,iVar9);
+  XAnimSetFloatGameParameterByIndex
+            (obj,0x19,(float)(pcVar7->ladderInterpData[(int)hand].m_interpFinish -
+                             pcVar7->ladderInterpData[(int)hand].m_interpBegin) * 0.001);
+  if ((bVar5) && (hand == WEAPON_HAND_DEFAULT)) {
+    bVar4 = true;
+  }
+  else {
+    bVar4 = false;
+  }
+  XAnimSetBoolGameParameterByIndex(obj,0x1a,bVar4);
+  AxisToAngles(&(pcVar7->ladderInfo).axis,&local_a8);
+  BG_Ladder_GetAnchorWorldPosition(&ps->origin,ps->suitIndex,true,&local_b8);
+  fVar11 = BG_Ladder_GetHandAnimDistance(ps);
+  XAnimSetVec3GameParameterByIndex(obj,0x13,&local_b8);
+  XAnimSetVec3GameParameterByIndex(obj,0xc,&(pcVar7->ladderInfo).bottom);
+  XAnimSetVec3GameParameterByIndex(obj,0xd,&(pcVar7->ladderInfo).top);
+  XAnimSetFloatGameParameterByIndex(obj,0x14,(ps->velocity).v[2]);
+  XAnimSetFloatGameParameterByIndex(obj,0x10,12.0);
+  XAnimSetFloatGameParameterByIndex(obj,0x15,fVar11);
+  XAnimSetVec3GameParameterByIndex(obj,0xe,&local_a8);
+  XAnimSetFloatGameParameterByIndex(obj,0xf,(pcVar7->ladderInfo).width);
+  XAnimSetIntGameParameterByIndex(obj,0x12,hand);
+  XAnimSetBoolGameParameterByIndex(obj,0x16,true);
+  fVar11 = BG_Ladder_GetTargetAnimationTimeClamped
+                     (&local_b8,&(pcVar7->ladderInfo).bottom,&(pcVar7->ladderInfo).top,fVar11);
+  bVar4 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
+          TestFlagInternal(&ps->pm_flags,ACTIVE,6);
+  if (bVar4) {
+    XAnimSetFloatGameParameterByIndex(obj,0x18,fVar11);
+    XAnimSetFloatGameParameterByIndex(obj,0x17,0.0);
+  }
+  pdVar2 = DCONST_DVARMPFLT_cg_ladderCameraAnimWeight;
+  if (hand == WEAPON_HAND_DEFAULT) {
+    if ((ps->ladderState).mode == LADDER_MODE_CLIMB) {
       if (DCONST_DVARMPFLT_cg_ladderCameraAnimWeight == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -267,8 +271,8 @@ LAB_141ce9445:
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARMPFLT_cg_ladderCameraAnimWeight);
-      pdVar4 = DCONST_DVARFLT_cg_ladderCameraAnimBlendInTime;
-      fVar16 = (pdVar3->current).value;
+      pdVar3 = DCONST_DVARFLT_cg_ladderCameraAnimBlendInTime;
+      fVar13 = (pdVar2->current).value;
       if (DCONST_DVARFLT_cg_ladderCameraAnimBlendInTime == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -276,23 +280,23 @@ LAB_141ce9445:
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARFLT_cg_ladderCameraAnimBlendInTime);
-      fVar13 = (pdVar4->current).value;
-      fVar15 = XAnimGetGoalWeight(param_4->tree,0,XANIM_SUBTREE_DEFAULT,0xaa);
-      if (fVar15 <= fVar17) {
-        XAnimSetGoalWeight(param_4,0,XANIM_SUBTREE_DEFAULT,0xaa,fVar16,fVar13,fVar17,0,0,0,DEFAULT,
+      fVar10 = (pdVar3->current).value;
+      fVar12 = XAnimGetGoalWeight(obj->tree,0,XANIM_SUBTREE_DEFAULT,0xaa);
+      if (fVar12 <= goalTime) {
+        XAnimSetGoalWeight(obj,0,XANIM_SUBTREE_DEFAULT,0xaa,fVar13,fVar10,goalTime,0,0,0,DEFAULT,
                            (XModelNameMap *)0x0);
-        XAnimSetGoalWeight(param_4,0,XANIM_SUBTREE_DEFAULT,0xab,fVar16,fVar17,fVar17,0,0,0,DEFAULT,
+        XAnimSetGoalWeight(obj,0,XANIM_SUBTREE_DEFAULT,0xab,fVar13,goalTime,goalTime,0,0,0,DEFAULT,
                            (XModelNameMap *)0x0);
       }
-      XAnimSetTime(param_4->tree,0,XANIM_SUBTREE_DEFAULT,0xab,fVar14);
+      XAnimSetTime(obj->tree,0,XANIM_SUBTREE_DEFAULT,0xab,fVar11);
     }
     else {
-      fVar14 = XAnimGetGoalWeight(param_4->tree,0,XANIM_SUBTREE_DEFAULT,0xaa);
-      if (fVar17 < fVar14) {
-        fVar14 = Dvar_GetFloat_Internal_DebugName
+      fVar11 = XAnimGetGoalWeight(obj->tree,0,XANIM_SUBTREE_DEFAULT,0xaa);
+      if (goalTime < fVar11) {
+        fVar11 = Dvar_GetFloat_Internal_DebugName
                            (DCONST_DVARFLT_cg_ladderCameraAnimBlendOutTime,
                             "cg_ladderCameraAnimBlendOutTime");
-        XAnimSetGoalWeight(param_4,0,XANIM_SUBTREE_DEFAULT,0xaa,fVar17,fVar14,fVar16,0,0,0,DEFAULT,
+        XAnimSetGoalWeight(obj,0,XANIM_SUBTREE_DEFAULT,0xaa,goalTime,fVar11,fVar13,0,0,0,DEFAULT,
                            (XModelNameMap *)0x0);
       }
     }
@@ -330,27 +334,26 @@ LAB_141ce9445:
 
 void __cdecl
 CG_Ladder_ResetHandInterpolation
-          (LocalClientNum_t param_1,playerState_s *param_2,PlayerHandIndex param_3)
+          (LocalClientNum_t localClientNum,playerState_s *ps,PlayerHandIndex hand)
 
 {
   bool bVar1;
   cg_t *pcVar2;
   
-  if (param_2 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_ladder.cpp",0xbe,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  bVar1 = BG_HasLadderHand(param_2);
+  bVar1 = BG_HasLadderHand(ps);
   if (!bVar1) {
-    pcVar2 = CG_GetLocalClientGlobals(param_1);
-    *(undefined8 *)&pcVar2->ladderInterpData[(int)param_3].m_beginQuat = 0;
-    *(undefined8 *)((longlong)&pcVar2->ladderInterpData[(int)param_3].m_beginQuat + 8) = 0;
-    *(undefined8 *)&pcVar2->ladderInterpData[(int)param_3].m_currQuat = 0;
-    *(undefined8 *)((longlong)&pcVar2->ladderInterpData[(int)param_3].m_currQuat + 8) = 0;
-    pcVar2->ladderInterpData[(int)param_3].m_prevWeaponState =
-         param_2->weapState[(int)param_3].weaponState;
-    pcVar2->ladderInterpData[(int)param_3].m_fovRatio = 1.0;
+    pcVar2 = CG_GetLocalClientGlobals(localClientNum);
+    *(undefined8 *)&pcVar2->ladderInterpData[(int)hand].m_beginQuat = 0;
+    *(undefined8 *)((longlong)&pcVar2->ladderInterpData[(int)hand].m_beginQuat + 8) = 0;
+    *(undefined8 *)&pcVar2->ladderInterpData[(int)hand].m_currQuat = 0;
+    *(undefined8 *)((longlong)&pcVar2->ladderInterpData[(int)hand].m_currQuat + 8) = 0;
+    pcVar2->ladderInterpData[(int)hand].m_prevWeaponState = ps->weapState[(int)hand].weaponState;
+    pcVar2->ladderInterpData[(int)hand].m_fovRatio = 1.0;
   }
   return;
 }
@@ -388,7 +391,7 @@ CG_Ladder_ResetHandInterpolation
 
 void __cdecl
 CG_Ladder_InterpolateHand
-          (LocalClientNum_t param_1,playerState_s *param_2,PlayerHandIndex param_3,cpose_t *param_4)
+          (LocalClientNum_t localClientNum,playerState_s *ps,PlayerHandIndex hand,cpose_t *outPose)
 
 {
   uint uVar1;
@@ -399,18 +402,18 @@ CG_Ladder_InterpolateHand
   bool bVar6;
   int iVar7;
   cg_t *pcVar8;
-  BgWeaponMap *pBVar9;
-  Weapon *pWVar10;
-  int iVar11;
-  vec4_t *pvVar12;
-  vec4_t *pvVar13;
-  ulonglong uVar14;
+  BgWeaponMap *weaponMap;
+  Weapon *r_weapon;
+  int iVar9;
+  vec4_t *pvVar10;
+  vec4_t *to;
+  ulonglong uVar11;
+  float fVar12;
+  float fVar13;
+  undefined1 auVar14 [64];
   float fVar15;
-  float fVar16;
+  undefined1 auVar16 [16];
   undefined1 auVar17 [64];
-  float fVar18;
-  undefined1 auVar19 [16];
-  undefined1 auVar20 [64];
   undefined1 auStackY_138 [32];
   vec3_t local_e8;
   vec4_t local_d8;
@@ -420,34 +423,34 @@ CG_Ladder_InterpolateHand
   ulonglong local_78;
   
   local_78 = __security_cookie ^ (ulonglong)auStackY_138;
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_ladder.cpp",0xd5,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (param_2 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_ladder.cpp",0xd6,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if (param_4 == (cpose_t *)0x0) {
+  if (outPose == (cpose_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_ladder.cpp",0xd7,
                        ASSERT_TYPE_ASSERT,"(outPose)","%s");
   }
-  pcVar8 = CG_GetLocalClientGlobals(param_1);
-  uVar1 = param_2->weapState[(int)param_3].weaponState;
-  uVar14 = (ulonglong)(int)uVar1;
-  if (((param_3 == WEAPON_HAND_DEFAULT) &&
+  pcVar8 = CG_GetLocalClientGlobals(localClientNum);
+  uVar1 = ps->weapState[(int)hand].weaponState;
+  uVar11 = (ulonglong)(int)uVar1;
+  if (((hand == WEAPON_HAND_DEFAULT) &&
       (bVar6 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-               TestFlagInternal(&param_2->pm_flags,ACTIVE,5), bVar6)) && (uVar1 == 6)) {
+               TestFlagInternal(&ps->pm_flags,ACTIVE,5), bVar6)) && (uVar1 == 6)) {
     *(undefined8 *)&pcVar8->ladderInterpData[0].m_beginQuat = 0;
     *(undefined8 *)((longlong)&pcVar8->ladderInterpData[0].m_beginQuat + 8) = 0;
     *(undefined8 *)&pcVar8->ladderInterpData[0].m_currQuat = 0;
     *(undefined8 *)((longlong)&pcVar8->ladderInterpData[0].m_currQuat + 8) = 0;
-    iVar7 = param_2->weapState[0].weaponState;
+    iVar7 = ps->weapState[0].weaponState;
     pcVar8->ladderInterpData[0].m_fovRatio = 1.0;
     pcVar8->ladderInterpData[0].m_prevWeaponState = iVar7;
     return;
@@ -462,44 +465,44 @@ CG_Ladder_InterpolateHand
   local_b8._28_4_ = *(undefined4 *)((longlong)&(pcVar8->ladderInfo).axis + 0x1c);
   local_b8._32_4_ = *(undefined4 *)((longlong)&(pcVar8->ladderInfo).axis + 0x20);
   AxisToQuat(&local_b8,&local_88);
-  AnglesToQuat(&param_4->angles,&local_d8);
-  auVar17 = ZEXT1264(ZEXT812(0));
-  pvVar12 = &pcVar8->ladderInterpData[(int)param_3].m_beginQuat;
-  if (((pvVar12->v[0] == 0.0) && (pvVar12->v[1] == 0.0)) &&
-     ((pvVar12->v[2] == 0.0 && (pvVar12->v[3] == 0.0)))) {
-    pvVar12->v[0] = local_d8.v[0];
-    pvVar12->v[1] = local_d8.v[1];
-    pvVar12->v[2] = local_d8.v[2];
-    pvVar12->v[3] = local_d8.v[3];
-    pcVar8->ladderInterpData[(int)param_3].m_currQuat.v[0] = local_d8.v[0];
-    pcVar8->ladderInterpData[(int)param_3].m_currQuat.v[1] = local_d8.v[1];
-    pcVar8->ladderInterpData[(int)param_3].m_currQuat.v[2] = local_d8.v[2];
-    pcVar8->ladderInterpData[(int)param_3].m_currQuat.v[3] = local_d8.v[3];
-    pcVar8->ladderInterpData[(int)param_3].m_fovBeginRatio = 1.0;
+  AnglesToQuat(&outPose->angles,&local_d8);
+  auVar14 = ZEXT1264(ZEXT812(0));
+  pvVar10 = &pcVar8->ladderInterpData[(int)hand].m_beginQuat;
+  if (((pvVar10->v[0] == 0.0) && (pvVar10->v[1] == 0.0)) &&
+     ((pvVar10->v[2] == 0.0 && (pvVar10->v[3] == 0.0)))) {
+    pvVar10->v[0] = local_d8.v[0];
+    pvVar10->v[1] = local_d8.v[1];
+    pvVar10->v[2] = local_d8.v[2];
+    pvVar10->v[3] = local_d8.v[3];
+    pcVar8->ladderInterpData[(int)hand].m_currQuat.v[0] = local_d8.v[0];
+    pcVar8->ladderInterpData[(int)hand].m_currQuat.v[1] = local_d8.v[1];
+    pcVar8->ladderInterpData[(int)hand].m_currQuat.v[2] = local_d8.v[2];
+    pcVar8->ladderInterpData[(int)hand].m_currQuat.v[3] = local_d8.v[3];
+    pcVar8->ladderInterpData[(int)hand].m_fovBeginRatio = 1.0;
   }
-  uVar2 = pcVar8->ladderInterpData[(int)param_3].m_prevWeaponState;
+  uVar2 = pcVar8->ladderInterpData[(int)hand].m_prevWeaponState;
   if (((uVar2 == 0x31) && (uVar1 == 0x30)) ||
-     (((uVar1 < 0x32 && ((0x2000000003040U >> (uVar14 & 0x3f) & 1) != 0)) || (uVar2 == 0x2c)))) {
+     (((uVar1 < 0x32 && ((0x2000000003040U >> (uVar11 & 0x3f) & 1) != 0)) || (uVar2 == 0x2c)))) {
     bVar6 = true;
   }
   else {
     bVar6 = false;
   }
-  auVar20 = ZEXT464(0x3f800000);
-  auVar19 = auVar20._0_16_;
+  auVar17 = ZEXT464(0x3f800000);
+  auVar16 = auVar17._0_16_;
   if ((uVar1 != uVar2) && (bVar6)) {
-    pBVar9 = (BgWeaponMap *)CgWeaponMap::GetInstance(param_1);
-    pWVar10 = BG_GetViewmodelWeapon(pBVar9,param_2);
+    weaponMap = (BgWeaponMap *)CgWeaponMap::GetInstance(localClientNum);
+    r_weapon = BG_GetViewmodelWeapon(weaponMap,ps);
     if (uVar1 == 6) {
 LAB_141ce8bc5:
-      iVar7 = BG_LadderAimRaiseTime(param_2,pWVar10,false,false);
+      iVar7 = BG_LadderAimRaiseTime(ps,r_weapon,false,false);
     }
     else if (uVar1 == 0xd) {
-      iVar7 = BG_LadderAimDropTime(param_2,pWVar10,false,false);
+      iVar7 = BG_LadderAimDropTime(ps,r_weapon,false,false);
     }
     else {
       if (uVar1 - 0x30 < 2) goto LAB_141ce8bc5;
-      iVar7 = BG_LadderClimbDropTime(param_2,pWVar10,false,false);
+      iVar7 = BG_LadderClimbDropTime(ps,r_weapon,false,false);
     }
     pdVar5 = DCONST_DVARFLT_cg_ladderSpinTimePercent;
     if (DCONST_DVARFLT_cg_ladderSpinTimePercent == (dvar_t *)0x0) {
@@ -508,95 +511,95 @@ LAB_141ce8bc5:
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_cg_ladderSpinTimePercent);
-    iVar11 = (int)((float)iVar7 * (pdVar5->current).value);
-    auVar19 = auVar20._0_16_;
-    if (pcVar8->ladderInterpData[(int)param_3].m_prevWeaponState == 0x2c) {
-      pcVar8->ladderInterpData[(int)param_3].m_interpBegin = pcVar8->time;
+    iVar9 = (int)((float)iVar7 * (pdVar5->current).value);
+    auVar16 = auVar17._0_16_;
+    if (pcVar8->ladderInterpData[(int)hand].m_prevWeaponState == 0x2c) {
+      pcVar8->ladderInterpData[(int)hand].m_interpBegin = pcVar8->time;
       iVar7 = pcVar8->time;
       auVar4 = vpcmpeqd_avx(ZEXT416(uVar1),ZEXT416(6));
-      auVar4 = vblendvps_avx(auVar17._0_16_,auVar19,auVar4);
-      fVar16 = auVar4._0_4_;
+      auVar4 = vblendvps_avx(auVar14._0_16_,auVar16,auVar4);
+      fVar13 = auVar4._0_4_;
     }
-    else if ((uVar1 < 0x31) && ((0x1000000001040U >> (uVar14 & 0x3f) & 1) != 0)) {
+    else if ((uVar1 < 0x31) && ((0x1000000001040U >> (uVar11 & 0x3f) & 1) != 0)) {
       iVar7 = pcVar8->time;
-      pcVar8->ladderInterpData[(int)param_3].m_interpBegin = iVar7;
-      iVar7 = iVar7 + iVar11;
-      fVar16 = auVar20._0_4_;
+      pcVar8->ladderInterpData[(int)hand].m_interpBegin = iVar7;
+      iVar7 = iVar7 + iVar9;
+      fVar13 = auVar17._0_4_;
     }
     else {
-      pcVar8->ladderInterpData[(int)param_3].m_interpBegin = (pcVar8->time - iVar11) + iVar7;
+      pcVar8->ladderInterpData[(int)hand].m_interpBegin = (pcVar8->time - iVar9) + iVar7;
       iVar7 = pcVar8->time + iVar7;
-      fVar16 = 0.0;
+      fVar13 = 0.0;
     }
-    pcVar8->ladderInterpData[(int)param_3].m_interpFinish = iVar7;
-    pcVar8->ladderInterpData[(int)param_3].m_fovEndRatio = fVar16;
-    pcVar8->ladderInterpData[(int)param_3].m_fovBeginRatio =
-         pcVar8->ladderInterpData[(int)param_3].m_fovRatio;
-    pvVar12->v[0] = pcVar8->ladderInterpData[(int)param_3].m_currQuat.v[0];
-    pvVar12->v[1] = pcVar8->ladderInterpData[(int)param_3].m_currQuat.v[1];
-    pvVar12->v[2] = pcVar8->ladderInterpData[(int)param_3].m_currQuat.v[2];
-    pvVar12->v[3] = pcVar8->ladderInterpData[(int)param_3].m_currQuat.v[3];
+    pcVar8->ladderInterpData[(int)hand].m_interpFinish = iVar7;
+    pcVar8->ladderInterpData[(int)hand].m_fovEndRatio = fVar13;
+    pcVar8->ladderInterpData[(int)hand].m_fovBeginRatio =
+         pcVar8->ladderInterpData[(int)hand].m_fovRatio;
+    pvVar10->v[0] = pcVar8->ladderInterpData[(int)hand].m_currQuat.v[0];
+    pvVar10->v[1] = pcVar8->ladderInterpData[(int)hand].m_currQuat.v[1];
+    pvVar10->v[2] = pcVar8->ladderInterpData[(int)hand].m_currQuat.v[2];
+    pvVar10->v[3] = pcVar8->ladderInterpData[(int)hand].m_currQuat.v[3];
   }
-  fVar16 = auVar17._0_4_;
+  fVar13 = auVar14._0_4_;
   iVar7 = pcVar8->time;
-  iVar11 = pcVar8->ladderInterpData[(int)param_3].m_interpBegin;
-  fVar18 = auVar19._0_4_;
-  if (iVar7 < iVar11) {
-    fVar15 = 0.0;
+  iVar9 = pcVar8->ladderInterpData[(int)hand].m_interpBegin;
+  fVar15 = auVar16._0_4_;
+  if (iVar7 < iVar9) {
+    fVar12 = 0.0;
   }
   else {
-    iVar3 = pcVar8->ladderInterpData[(int)param_3].m_interpFinish;
-    fVar15 = fVar18;
+    iVar3 = pcVar8->ladderInterpData[(int)hand].m_interpFinish;
+    fVar12 = fVar15;
     if (0 < iVar3 - iVar7) {
-      fVar15 = (float)(iVar7 - iVar11) / (float)(iVar3 - iVar11);
+      fVar12 = (float)(iVar7 - iVar9) / (float)(iVar3 - iVar9);
     }
   }
-  if (((0x2f < uVar1) || ((0x800000001020U >> (uVar14 & 0x3f) & 1) == 0)) &&
-     (fVar16 = pcVar8->ladderInterpData[(int)param_3].m_fovEndRatio, fVar15 < fVar18)) {
-    auVar19 = vminss_avx(ZEXT416((uint)((fVar18 - fVar15) *
-                                        pcVar8->ladderInterpData[(int)param_3].m_fovBeginRatio +
-                                       fVar16 * fVar15)),auVar19);
-    fVar16 = auVar19._0_4_;
+  if (((0x2f < uVar1) || ((0x800000001020U >> (uVar11 & 0x3f) & 1) == 0)) &&
+     (fVar13 = pcVar8->ladderInterpData[(int)hand].m_fovEndRatio, fVar12 < fVar15)) {
+    auVar16 = vminss_avx(ZEXT416((uint)((fVar15 - fVar12) *
+                                        pcVar8->ladderInterpData[(int)hand].m_fovBeginRatio +
+                                       fVar13 * fVar12)),auVar16);
+    fVar13 = auVar16._0_4_;
   }
-  pcVar8->ladderInterpData[(int)param_3].m_fovRatio = fVar16;
+  pcVar8->ladderInterpData[(int)hand].m_fovRatio = fVar13;
   if ((uVar1 == 0xd) || (uVar1 == 0x31)) {
-    pvVar13 = &local_88;
+    to = &local_88;
 LAB_141ce8e45:
-    QuatSlerp(pvVar12,pvVar13,fVar15 * fVar15,&local_c8);
-    pvVar12 = &local_c8;
+    QuatSlerp(pvVar10,to,fVar12 * fVar12,&local_c8);
+    pvVar10 = &local_c8;
   }
   else {
-    if ((uVar1 < 0x31) && ((0x1000000001040U >> (uVar14 & 0x3f) & 1) != 0)) {
-      pvVar13 = &local_d8;
+    if ((uVar1 < 0x31) && ((0x1000000001040U >> (uVar11 & 0x3f) & 1) != 0)) {
+      to = &local_d8;
       goto LAB_141ce8e45;
     }
-    if ((0x32 < uVar1) || ((0x4800000004020U >> (uVar14 & 0x3f) & 1) == 0)) {
-      pcVar8->ladderInterpData[(int)param_3].m_interpBegin = pcVar8->time;
-      pcVar8->ladderInterpData[(int)param_3].m_interpFinish = pcVar8->time;
-      AnglesToQuat(&param_4->angles,&local_c8);
+    if ((0x32 < uVar1) || ((0x4800000004020U >> (uVar11 & 0x3f) & 1) == 0)) {
+      pcVar8->ladderInterpData[(int)hand].m_interpBegin = pcVar8->time;
+      pcVar8->ladderInterpData[(int)hand].m_interpFinish = pcVar8->time;
+      AnglesToQuat(&outPose->angles,&local_c8);
       goto LAB_141ce8ec1;
     }
-    pvVar12 = &local_88;
-    pcVar8->ladderInterpData[(int)param_3].m_interpBegin = pcVar8->time;
-    pcVar8->ladderInterpData[(int)param_3].m_interpFinish = pcVar8->time;
+    pvVar10 = &local_88;
+    pcVar8->ladderInterpData[(int)hand].m_interpBegin = pcVar8->time;
+    pcVar8->ladderInterpData[(int)hand].m_interpFinish = pcVar8->time;
     local_c8._0_8_ = local_88._0_8_;
     local_c8._8_8_ = local_88._8_8_;
   }
-  QuatToAngles(pvVar12,&local_e8);
-  if (param_4 == (cpose_t *)0x0) {
+  QuatToAngles(pvVar10,&local_e8);
+  if (outPose == (cpose_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_pose.h",0x22f,
                        ASSERT_TYPE_ASSERT,"(pose)","%s");
   }
-  (param_4->angles).v[0] = local_e8.v[0];
-  (param_4->angles).v[2] = local_e8.v[2];
-  (param_4->angles).v[1] = local_e8.v[1];
+  (outPose->angles).v[0] = local_e8.v[0];
+  (outPose->angles).v[2] = local_e8.v[2];
+  (outPose->angles).v[1] = local_e8.v[1];
 LAB_141ce8ec1:
-  pcVar8->ladderInterpData[(int)param_3].m_currQuat.v[0] = local_c8.v[0];
-  pcVar8->ladderInterpData[(int)param_3].m_currQuat.v[1] = local_c8.v[1];
-  pcVar8->ladderInterpData[(int)param_3].m_currQuat.v[2] = local_c8.v[2];
-  pcVar8->ladderInterpData[(int)param_3].m_currQuat.v[3] = local_c8.v[3];
-  pcVar8->ladderInterpData[(int)param_3].m_prevWeaponState = uVar1;
+  pcVar8->ladderInterpData[(int)hand].m_currQuat.v[0] = local_c8.v[0];
+  pcVar8->ladderInterpData[(int)hand].m_currQuat.v[1] = local_c8.v[1];
+  pcVar8->ladderInterpData[(int)hand].m_currQuat.v[2] = local_c8.v[2];
+  pcVar8->ladderInterpData[(int)hand].m_currQuat.v[3] = local_c8.v[3];
+  pcVar8->ladderInterpData[(int)hand].m_prevWeaponState = uVar1;
   return;
 }
 
@@ -611,33 +614,34 @@ LAB_141ce8ec1:
 
 void __cdecl
 CG_Ladder_SetRenderFlagsForHand
-          (LocalClientNum_t param_1,playerState_s *param_2,PlayerHandIndex param_3,uint *param_4)
+          (LocalClientNum_t localClientNum,playerState_s *ps,PlayerHandIndex hand,
+          uint *outRenderFlags)
 
 {
   uint uVar1;
   bool bVar2;
   int iVar3;
-  BgWeaponMap *pBVar4;
-  Weapon *pWVar5;
+  BgWeaponMap *weaponMap;
+  Weapon *r_weapon;
   
-  if (param_2 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_ladder.cpp",0x186,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if (param_4 == (uint *)0x0) {
+  if (outRenderFlags == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_ladder.cpp",0x187,
                        ASSERT_TYPE_ASSERT,"(outRenderFlags)","%s");
   }
   bVar2 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-          TestFlagInternal(&param_2->pm_flags,ACTIVE,6);
+          TestFlagInternal(&ps->pm_flags,ACTIVE,6);
   if (bVar2) {
-    pBVar4 = (BgWeaponMap *)CgWeaponMap::GetInstance(param_1);
-    pWVar5 = BG_GetViewmodelWeapon(pBVar4,param_2);
-    uVar1 = param_2->weapState[(int)param_3].weaponState;
-    if (param_4 != (uint *)0x0) {
-      if (param_3 == WEAPON_HAND_LEFT) {
+    weaponMap = (BgWeaponMap *)CgWeaponMap::GetInstance(localClientNum);
+    r_weapon = BG_GetViewmodelWeapon(weaponMap,ps);
+    uVar1 = ps->weapState[(int)hand].weaponState;
+    if (outRenderFlags != (uint *)0x0) {
+      if (hand == WEAPON_HAND_LEFT) {
         if (0x2f < uVar1) {
           return;
         }
@@ -646,7 +650,7 @@ CG_Ladder_SetRenderFlagsForHand
         }
       }
       else {
-        if (param_3 != WEAPON_HAND_DEFAULT) {
+        if (hand != WEAPON_HAND_DEFAULT) {
           return;
         }
         if (0x2f < uVar1) {
@@ -655,16 +659,16 @@ CG_Ladder_SetRenderFlagsForHand
         if ((0x800000001020U >> ((longlong)(int)uVar1 & 0x3fU) & 1) == 0) {
           return;
         }
-        bVar2 = BG_IsLadderWeapon(pWVar5,false);
+        bVar2 = BG_IsLadderWeapon(r_weapon,false);
         if (bVar2) {
-          bVar2 = BG_UsingAlternate(param_2);
-          iVar3 = BG_GetAmmoInClip(param_2,pWVar5,bVar2,WEAPON_HAND_DEFAULT);
+          bVar2 = BG_UsingAlternate(ps);
+          iVar3 = BG_GetAmmoInClip(ps,r_weapon,bVar2,WEAPON_HAND_DEFAULT);
           if (iVar3 != 0) {
             return;
           }
         }
       }
-      *param_4 = *param_4 & 0xfffffffe;
+      *outRenderFlags = *outRenderFlags & 0xfffffffe;
     }
   }
   return;
@@ -704,7 +708,8 @@ CG_Ladder_SetRenderFlagsForHand
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_Ladder_SetLegsPose(LocalClientNum_t param_1,playerState_s *param_2,cpose_t *param_3)
+void __cdecl
+CG_Ladder_SetLegsPose(LocalClientNum_t localClientNum,playerState_s *ps,cpose_t *outPose)
 
 {
   dvar_t *pdVar1;
@@ -720,16 +725,16 @@ void __cdecl CG_Ladder_SetLegsPose(LocalClientNum_t param_1,playerState_s *param
   
   pdVar1 = DCONST_DVARMPBOOL_ladderEnableEnhanced;
   local_40 = __security_cookie ^ (ulonglong)auStackY_c8;
-  if (param_2 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_ladder.cpp",0x1a2,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if (param_3 != (cpose_t *)0x0) {
+  if (outPose != (cpose_t *)0x0) {
     if (DCONST_DVARMPBOOL_ladderEnableEnhanced != (dvar_t *)0x0) {
       Dvar_CheckFrontendServerThread(DCONST_DVARMPBOOL_ladderEnableEnhanced);
-      if (((pdVar1->current).enabled != false) && (bVar2 = BG_HasLadderHand(param_2), bVar2)) {
-        pcVar3 = CG_GetLocalClientGlobals(param_1);
+      if (((pdVar1->current).enabled != false) && (bVar2 = BG_HasLadderHand(ps), bVar2)) {
+        pcVar3 = CG_GetLocalClientGlobals(localClientNum);
         uVar5 = 0x80000000;
         local_78._0_4_ = *(uint *)&(pcVar3->ladderInfo).axis ^ 0x80000000;
         local_78._4_4_ = *(uint *)((longlong)&(pcVar3->ladderInfo).axis + 4) ^ 0x80000000;
@@ -742,7 +747,7 @@ void __cdecl CG_Ladder_SetLegsPose(LocalClientNum_t param_1,playerState_s *param
         local_78._32_4_ = *(undefined4 *)((longlong)&(pcVar3->ladderInfo).axis + 0x20);
         AxisToAngles(&local_78,&local_50);
         fVar4 = AngleNormalize360(local_50.v[1]);
-        fVar4 = AngleDelta((param_2->viewangles).v[1],fVar4);
+        fVar4 = AngleDelta((ps->viewangles).v[1],fVar4);
         if (LEFT_DIFF_BEGIN < ABS(fVar4)) {
           if (fVar4 <= 0.0) {
             fVar4 = I_fclamp(fVar4,(float)((uint)LEFT_DIFF_END ^ uVar5),
@@ -754,13 +759,13 @@ void __cdecl CG_Ladder_SetLegsPose(LocalClientNum_t param_1,playerState_s *param
             fVar4 = fVar4 - LEFT_DIFF_BEGIN;
           }
           fVar4 = fVar4 / (LEFT_DIFF_END - LEFT_DIFF_BEGIN);
-          CG_GetPoseOrigin(param_3,&local_88);
+          CG_GetPoseOrigin(outPose,&local_88);
           fVar4 = (float)((uint)(((fVar4 * 6.0 - 15.0) * fVar4 + 10.0) * fVar4 * fVar4 * fVar4 *
                                 LEFT_MOVE_DIST) ^ uVar5);
           local_88.v[0] = fVar4 * (float)local_78._12_4_ + local_88.v[0];
           local_88.v[1] = fVar4 * (float)local_78._16_4_ + local_88.v[1];
           local_88.v[2] = fVar4 * (float)local_78._20_4_ + local_88.v[2];
-          CG_SetPoseOrigin(param_3,&local_88);
+          CG_SetPoseOrigin(outPose,&local_88);
         }
       }
       return;
@@ -805,14 +810,14 @@ void __cdecl CG_Ladder_SetLegsPose(LocalClientNum_t param_1,playerState_s *param
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_Ladder_Update(LocalClientNum_t param_1)
+void __cdecl CG_Ladder_Update(LocalClientNum_t localClientNum)
 
 {
   dvar_t *pdVar1;
   bool bVar2;
   cg_t *pcVar3;
-  CgHandler *pCVar4;
-  longlong lVar5;
+  CgHandler *handler;
+  longlong lVar4;
   undefined1 auStackY_a8 [32];
   tmat33_t<vec3_t> local_68;
   undefined8 uStack_40;
@@ -829,15 +834,15 @@ void __cdecl CG_Ladder_Update(LocalClientNum_t param_1)
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARMPBOOL_ladderEnableEnhanced);
   if ((pdVar1->current).enabled != false) {
-    CG_Ladder_ValidateEdges(param_1);
-    if (LOCAL_CLIENT_1 < param_1) {
+    CG_Ladder_ValidateEdges(localClientNum);
+    if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_ladder.cpp",0x1e1,
                          ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                          "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                         );
     }
-    pcVar3 = CG_GetLocalClientGlobals(param_1);
+    pcVar3 = CG_GetLocalClientGlobals(localClientNum);
     if (pcVar3 == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_ladder.cpp",0x1e4,
@@ -848,8 +853,8 @@ void __cdecl CG_Ladder_Update(LocalClientNum_t param_1)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_ladder.cpp",0x1e7,
                          ASSERT_TYPE_ASSERT,"(ps)","%s");
     }
-    pCVar4 = CgHandler::getHandler(param_1);
-    if (pCVar4 == (CgHandler *)0x0) {
+    handler = CgHandler::getHandler(localClientNum);
+    if (handler == (CgHandler *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_ladder.cpp",0x1ea,
                          ASSERT_TYPE_ASSERT,"(handler)","%s");
@@ -857,11 +862,11 @@ void __cdecl CG_Ladder_Update(LocalClientNum_t param_1)
     bVar2 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
             TestFlagInternal(&(pcVar3->predictedPlayerState).pm_flags,ACTIVE,6);
     if (bVar2) {
-      lVar5 = (**(code **)(pCVar4->_padding_ + 400))
-                        (pCVar4,(pcVar3->predictedPlayerState).clientNum);
-      bVar2 = BG_GetLadderInfo(&(pcVar3->predictedPlayerState).origin,(BgHandler *)pCVar4,
-                               (LadderInfo *)&local_68._s_1,(vec3_t *)0x0,false,(uint *)(lVar5 + 8),
-                               (uint *)(lVar5 + 0x10));
+      lVar4 = (**(code **)(handler->_padding_ + 400))
+                        (handler,(pcVar3->predictedPlayerState).clientNum);
+      bVar2 = BG_GetLadderInfo(&(pcVar3->predictedPlayerState).origin,(BgHandler *)handler,
+                               (LadderInfo *)&local_68._s_1,(vec3_t *)0x0,false,(uint *)(lVar4 + 8),
+                               (uint *)(lVar4 + 0x10));
       if (bVar2) {
         *(undefined8 *)&(pcVar3->ladderInfo).axis = local_68._0_8_;
         *(undefined8 *)((longlong)&(pcVar3->ladderInfo).axis + 8) = local_68._8_8_;
@@ -915,59 +920,61 @@ void __cdecl CG_Ladder_Update(LocalClientNum_t param_1)
 
 void __cdecl
 CG_Ladder_AttachIKMarkers
-          (PlayerHandIndex param_1,LocalClientNum_t param_2,XAnimWeaponIKModelsContainer *param_3,
-          XAnimIKTagRequest *param_4,DObjModel *param_5,ushort *param_6)
+          (PlayerHandIndex hand,LocalClientNum_t localClientNum,
+          XAnimWeaponIKModelsContainer *weaponIKModels,XAnimIKTagRequest *tagRequest,
+          DObjModel *dobjModels,ushort *modelCount)
 
 {
   int iVar1;
   cg_t *pcVar2;
-  XModel *pXVar3;
-  scr_string_t sVar4;
+  XModel *tagIKTargetModel;
+  scr_string_t tagName;
   undefined1 auStackY_118 [32];
   int local_d8 [4];
   CharacterModelType local_c8 [128];
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_118;
-  if (LOCAL_CLIENT_1 < param_2) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_ladder.cpp",0x1fc,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (param_3 == (XAnimWeaponIKModelsContainer *)0x0) {
+  if (weaponIKModels == (XAnimWeaponIKModelsContainer *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_ladder.cpp",0x1fd,
                        ASSERT_TYPE_ASSERT,"(weaponIKModels)","%s");
   }
-  if (param_4 == (XAnimIKTagRequest *)0x0) {
+  if (tagRequest == (XAnimIKTagRequest *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_ladder.cpp",0x1fe,
                        ASSERT_TYPE_ASSERT,"(tagRequest)","%s");
   }
-  if (param_5 != (DObjModel *)0x0) {
-    if (param_6 == (ushort *)0x0) {
+  if (dobjModels != (DObjModel *)0x0) {
+    if (modelCount == (ushort *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_ladder.cpp",0x200,
                          ASSERT_TYPE_ASSERT,"(modelCount)","%s");
     }
-    pcVar2 = CG_GetLocalClientGlobals(param_2);
+    pcVar2 = CG_GetLocalClientGlobals(localClientNum);
     if (pcVar2 != (cg_t *)0x0) {
       memset(local_c8,0,0x80);
-      pXVar3 = cg_tagIKTargetModelLeft;
-      sVar4 = scr_const.j_left_hand;
-      if (((param_1 == WEAPON_HAND_LEFT) ||
-          (pXVar3 = cg_tagIKTargetModelRight, sVar4 = scr_const.j_right_hand,
+      tagIKTargetModel = cg_tagIKTargetModelLeft;
+      tagName = scr_const.j_left_hand;
+      if (((hand == WEAPON_HAND_LEFT) ||
+          (tagIKTargetModel = cg_tagIKTargetModelRight, tagName = scr_const.j_right_hand,
           (pcVar2->playerWeaponInfo).isWeaponHidden != false)) ||
-         (iVar1 = XAnimWeaponIKModelsContainer::GetXModelCount(param_3),
-         pXVar3 = cg_tagIKTargetModelRight, sVar4 = scr_const.j_right_hand, iVar1 < 1)) {
-        XAnimIKAttachTargetToTag(pXVar3,sVar4,param_5,param_6,local_d8,&local_c8);
+         (iVar1 = XAnimWeaponIKModelsContainer::GetXModelCount(weaponIKModels),
+         tagIKTargetModel = cg_tagIKTargetModelRight, tagName = scr_const.j_right_hand, iVar1 < 1))
+      {
+        XAnimIKAttachTargetToTag(tagIKTargetModel,tagName,dobjModels,modelCount,local_d8,&local_c8);
       }
       else {
         XAnimIKAttachTargetToWeapon
-                  (XANIM_IK_ACTOR_RIGHT_HAND,cg_tagIKTargetModelRight,param_3,param_4,param_5,
-                   param_6,&local_c8);
+                  (XANIM_IK_ACTOR_RIGHT_HAND,cg_tagIKTargetModelRight,weaponIKModels,tagRequest,
+                   dobjModels,modelCount,&local_c8);
       }
       return;
     }
@@ -1009,47 +1016,49 @@ CG_Ladder_AttachIKMarkers
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_Ladder_ProccessNotetracks(LocalClientNum_t param_1,scr_string_t param_2)
+void __cdecl CG_Ladder_ProccessNotetracks(LocalClientNum_t localClientNum,scr_string_t noteName)
 
 {
-  int iVar1;
+  int entNum;
+  bool bVar1;
   bool bVar2;
-  bool bVar3;
-  cg_t *pcVar4;
-  bool bVar5;
+  cg_t *pcVar3;
+  bool isLeft;
   
-  if (param_2 != 0) {
-    pcVar4 = CG_GetLocalClientGlobals(param_1);
-    if (pcVar4 == (cg_t *)0x0) {
+  if (noteName != 0) {
+    pcVar3 = CG_GetLocalClientGlobals(localClientNum);
+    if (pcVar3 == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_ladder.cpp",0x226,
                          ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
     }
-    if ((param_2 == scr_const.ladder_grab_left) || (param_2 == scr_const.ladder_grab_right)) {
-      bVar3 = true;
-    }
-    else {
-      bVar3 = false;
-    }
-    if ((param_2 == scr_const.footstep_left_large) || (param_2 == scr_const.footstep_right_large)) {
+    if ((noteName == scr_const.ladder_grab_left) || (noteName == scr_const.ladder_grab_right)) {
       bVar2 = true;
     }
     else {
       bVar2 = false;
     }
-    if ((param_2 == scr_const.ladder_grab_left) || (param_2 == scr_const.footstep_left_large)) {
-      bVar5 = true;
+    if ((noteName == scr_const.footstep_left_large) || (noteName == scr_const.footstep_right_large))
+    {
+      bVar1 = true;
     }
     else {
-      bVar5 = false;
+      bVar1 = false;
     }
-    iVar1 = (pcVar4->predictedPlayerState).clientNum;
-    if (bVar2) {
+    if ((noteName == scr_const.ladder_grab_left) || (noteName == scr_const.footstep_left_large)) {
+      isLeft = true;
+    }
+    else {
+      isLeft = false;
+    }
+    entNum = (pcVar3->predictedPlayerState).clientNum;
+    if (bVar1) {
       CG_Event_PlayFootstepSound
-                (param_1,iVar1,bVar5,(uchar)pcVar4->lastGroundSurfaceType,SCRIPTABLE_FOOTSTEP_NONE);
+                (localClientNum,entNum,isLeft,(uchar)pcVar3->lastGroundSurfaceType,
+                 SCRIPTABLE_FOOTSTEP_NONE);
     }
-    if (bVar3) {
-      CG_Event_PlayHandGrabSound(param_1,iVar1,bVar5,(uchar)pcVar4->lastGroundSurfaceType);
+    if (bVar2) {
+      CG_Event_PlayHandGrabSound(localClientNum,entNum,isLeft,(uchar)pcVar3->lastGroundSurfaceType);
     }
   }
   return;
@@ -1091,22 +1100,23 @@ void __cdecl CG_Ladder_ProccessNotetracks(LocalClientNum_t param_1,scr_string_t 
 
 void __cdecl
 CG_Ladder_PlayLadderSlideAudio
-          (LocalClientNum_t param_1,int param_2,vec3_t *param_3,uchar param_4,bool param_5)
+          (LocalClientNum_t localClientNum,int entNum,vec3_t *pos,uchar surfaceType,
+          bool isLocalClient)
 
 {
   CgSoundSystem *this;
   dvar_t *pdVar1;
   bool bVar2;
   cg_t *pcVar3;
-  BgWeaponMap *pBVar4;
-  centity_t *pcVar5;
-  SndAliasList *pSVar6;
+  BgWeaponMap *weaponMap;
+  centity_t *cent;
+  SndAliasList *pSVar4;
   undefined1 auStackY_498 [32];
   char local_458 [1024];
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_498;
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_ladder.cpp",0x23b,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
@@ -1120,55 +1130,55 @@ CG_Ladder_PlayLadderSlideAudio
                        "%s\n\tTrying to access the sound system for localClientNum %d but the sound system type is not known\n"
                       );
   }
-  if ((uint)CgSoundSystem::ms_allocatedCount <= param_1) {
+  if ((uint)CgSoundSystem::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_sound.h",0xb4,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( localClientNum ) < (unsigned)( ms_allocatedCount )",
                        "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)");
   }
-  if (CgSoundSystem::ms_soundSystemArray[(int)param_1] == (CgSoundSystem *)0x0) {
+  if (CgSoundSystem::ms_soundSystemArray[(int)localClientNum] == (CgSoundSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_sound.h",0xb5,
                        ASSERT_TYPE_ASSERT,"(ms_soundSystemArray[localClientNum])",
                        "%s\n\tTrying to access unallocated sound system for localClientNum %d\n");
   }
-  this = CgSoundSystem::ms_soundSystemArray[(int)param_1];
+  this = CgSoundSystem::ms_soundSystemArray[(int)localClientNum];
   if (this == (CgSoundSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_ladder.cpp",0x23e,
                        ASSERT_TYPE_ASSERT,"(soundSystem)","%s");
   }
-  pcVar3 = CG_GetLocalClientGlobals(param_1);
+  pcVar3 = CG_GetLocalClientGlobals(localClientNum);
   if (pcVar3 == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_ladder.cpp",0x241,
                        ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
   }
   if (pcVar3->renderingThirdPerson == 0) {
-    pBVar4 = (BgWeaponMap *)CgWeaponMap::GetInstance(pcVar3->localClientNum);
-    bVar2 = BG_IsThirdPersonMode(pBVar4,&pcVar3->predictedPlayerState);
+    weaponMap = (BgWeaponMap *)CgWeaponMap::GetInstance(pcVar3->localClientNum);
+    bVar2 = BG_IsThirdPersonMode(weaponMap,&pcVar3->predictedPlayerState);
     if (!bVar2) goto LAB_141cea27c;
   }
   bVar2 = true;
 LAB_141cea27c:
-  if ((param_2 == (pcVar3->predictedPlayerState).clientNum) && (bVar2 == false)) {
+  if ((entNum == (pcVar3->predictedPlayerState).clientNum) && (bVar2 == false)) {
     bVar2 = true;
   }
   else {
     bVar2 = false;
   }
-  if ((!param_5) || (pSVar6 = cgMedia.ladderSlideLoopSoundPlayer, !bVar2)) {
-    pSVar6 = cgMedia.ladderSlideLoopSound;
+  if ((!isLocalClient) || (pSVar4 = cgMedia.ladderSlideLoopSoundPlayer, !bVar2)) {
+    pSVar4 = cgMedia.ladderSlideLoopSound;
   }
-  pcVar5 = CG_GetEntity(param_1,param_2);
-  if (pcVar5 == (centity_t *)0x0) {
+  cent = CG_GetEntity(localClientNum,entNum);
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_ladder.cpp",0x249,
                        ASSERT_TYPE_ASSERT,"(cent)","%s");
   }
-  CgSoundSystem::GetFootstepVolumeScale(this,pcVar5,3,1);
-  (**(code **)(this->_padding_ + 0x40))(this,param_2,param_3,pSVar6);
+  CgSoundSystem::GetFootstepVolumeScale(this,cent,3,1);
+  (**(code **)(this->_padding_ + 0x40))(this,entNum,pos,pSVar4);
   pdVar1 = DCONST_DVARBOOL_cg_drawLadderSlideAudio;
   if (DCONST_DVARBOOL_cg_drawLadderSlideAudio == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1211,7 +1221,7 @@ LAB_141cea27c:
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_Ladder_PlayAudioClient(LocalClientNum_t param_1)
+void __cdecl CG_Ladder_PlayAudioClient(LocalClientNum_t localClientNum)
 
 {
   RefdefView *pRVar1;
@@ -1224,14 +1234,14 @@ void __cdecl CG_Ladder_PlayAudioClient(LocalClientNum_t param_1)
   vec3_t *pvVar8;
   vec3_t local_30 [2];
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_ladder.cpp",0x25b,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  pcVar5 = CG_GetLocalClientGlobals(param_1);
+  pcVar5 = CG_GetLocalClientGlobals(localClientNum);
   if (pcVar5 == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_ladder.cpp",0x25e,
@@ -1265,7 +1275,7 @@ void __cdecl CG_Ladder_PlayAudioClient(LocalClientNum_t param_1)
     uVar4 = iVar2 + 0x10U ^ uVar4;
     local_30[0]._8_4_ = (uint)(pcVar5->refdef).view.org.org.v[2] ^ (uVar4 + 2) * uVar4;
     CG_Ladder_PlayLadderSlideAudio
-              (param_1,(pcVar5->predictedPlayerState).clientNum,local_30,
+              (localClientNum,(pcVar5->predictedPlayerState).clientNum,local_30,
                (uchar)pcVar5->lastGroundSurfaceType,true);
     pvVar8 = local_30;
     for (lVar6 = 0xc; lVar6 != 0; lVar6 = lVar6 + -1) {
@@ -1309,42 +1319,42 @@ void __cdecl CG_Ladder_PlayAudioClient(LocalClientNum_t param_1)
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 /* WARNING: Enum "PlayerASM_AnimSlot": Some values do not have unique names */
 
-void __cdecl CG_Ladder_PlayAudioClientEntity(LocalClientNum_t param_1,centity_t *param_2)
+void __cdecl CG_Ladder_PlayAudioClientEntity(LocalClientNum_t localClientNum,centity_t *cent)
 
 {
   bool bVar1;
-  uint uVar2;
-  uint uVar3;
-  int iVar4;
-  SuitAnimType SVar5;
-  cg_t *pcVar6;
+  uint animSet;
+  uint packedAnimIndex;
+  int iVar2;
+  SuitAnimType suitAnimIndex;
+  cg_t *pcVar3;
   CgStatic *this;
-  characterInfo_t *pcVar7;
-  longlong lVar8;
-  int iVar9;
-  vec3_t *pvVar10;
+  characterInfo_t *ci;
+  longlong lVar4;
+  int characterIndex;
+  vec3_t *pvVar5;
   vec3_t local_40 [2];
   
   bVar1 = Com_GameMode_SupportsFeature(PLAYER_ANIMATION);
   if (!bVar1) {
     return;
   }
-  if (param_2 == (centity_t *)0x0) {
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_ladder.cpp",0x275,
                        ASSERT_TYPE_ASSERT,"(cent)","%s");
   }
-  iVar9 = (int)(param_2->nextState).number;
-  pcVar6 = CG_GetLocalClientGlobals(param_1);
-  if (pcVar6 == (cg_t *)0xfffffffffffffff8) {
+  characterIndex = (int)(cent->nextState).number;
+  pcVar3 = CG_GetLocalClientGlobals(localClientNum);
+  if (pcVar3 == (cg_t *)0xfffffffffffffff8) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_local.h",0x80,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
   if ((GameModeFlagValues::ms_mpValue == ACTIVE) &&
      (bVar1 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>
-              ::TestFlagInternal(&(pcVar6->predictedPlayerState).otherFlags,ACTIVE,0x22), !bVar1)) {
-    if (pcVar6 == (cg_t *)0xfffffffffffffff8) {
+              ::TestFlagInternal(&(pcVar3->predictedPlayerState).otherFlags,ACTIVE,0x22), !bVar1)) {
+    if (pcVar3 == (cg_t *)0xfffffffffffffff8) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_public.h",0x904,
                          ASSERT_TYPE_ASSERT,"(ps)","%s");
@@ -1352,56 +1362,56 @@ void __cdecl CG_Ladder_PlayAudioClientEntity(LocalClientNum_t param_1,centity_t 
     bVar1 = Com_GameMode_SupportsFeature(AGENTS);
     if ((!bVar1) ||
        (bVar1 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>
-                ::TestFlagInternal(&(pcVar6->predictedPlayerState).otherFlags,
+                ::TestFlagInternal(&(pcVar3->predictedPlayerState).otherFlags,
                                    GameModeFlagValues::ms_mpValue,0x29), !bVar1)) {
-      if (pcVar6 == (cg_t *)0xfffffffffffffff8) {
+      if (pcVar3 == (cg_t *)0xfffffffffffffff8) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_public.h",0x8e3,
                            ASSERT_TYPE_ASSERT,"(ps)","%s");
       }
       bVar1 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>
-              ::TestFlagInternal(&(pcVar6->predictedPlayerState).otherFlags,
+              ::TestFlagInternal(&(pcVar3->predictedPlayerState).otherFlags,
                                  GameModeFlagValues::ms_mpValue,0x21);
       if (!bVar1) goto LAB_141ce9e90;
     }
   }
-  if (iVar9 == (pcVar6->predictedPlayerState).clientNum) {
+  if (characterIndex == (pcVar3->predictedPlayerState).clientNum) {
     return;
   }
 LAB_141ce9e90:
-  this = CgStatic::GetLocalClientStatics(param_1);
-  pcVar7 = CgStatic::GetCharacterInfo(this,iVar9);
-  if (pcVar7 == (characterInfo_t *)0x0) {
+  this = CgStatic::GetLocalClientStatics(localClientNum);
+  ci = CgStatic::GetCharacterInfo(this,characterIndex);
+  if (ci == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_ladder.cpp",0x281,
                        ASSERT_TYPE_ASSERT,"(ci)","%s");
   }
-  if (pcVar7->usingAnimState == 0) {
+  if (ci->usingAnimState == 0) {
     bVar1 = PlayerASM_IsEnabled();
     if (bVar1) {
-      uVar2 = BG_PlayerASM_GetAnimset(pcVar7);
-      uVar3 = BG_PlayerASM_GetAnim(pcVar7,PRIMARY);
-      iVar4 = BG_PlayerASM_IsLadderSlideAlias(uVar3,uVar2);
+      animSet = BG_PlayerASM_GetAnimset(ci);
+      packedAnimIndex = BG_PlayerASM_GetAnim(ci,PRIMARY);
+      iVar2 = BG_PlayerASM_IsLadderSlideAlias(packedAnimIndex,animSet);
     }
     else {
-      SVar5 = BG_GetSuitAnimIndexFromCharacter(pcVar7);
-      iVar4 = BG_IsLadderSlideAnim((pcVar7->field173_0x39bc).playerAnim.legsAnim,SVar5);
+      suitAnimIndex = BG_GetSuitAnimIndexFromCharacter(ci);
+      iVar2 = BG_IsLadderSlideAnim((ci->field173_0x39bc).playerAnim.legsAnim,suitAnimIndex);
     }
-    if (iVar4 != 0) {
-      bVar1 = BG_PlayerASM_IsOnLadder(pcVar7);
+    if (iVar2 != 0) {
+      bVar1 = BG_PlayerASM_IsOnLadder(ci);
       if (!bVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_ladder.cpp",0x294,
                            ASSERT_TYPE_ASSERT,"(BG_PlayerASM_IsOnLadder( ci ))","%s");
       }
-      CG_GetPoseOrigin(&param_2->pose,local_40);
+      CG_GetPoseOrigin(&cent->pose,local_40);
       CG_Ladder_PlayLadderSlideAudio
-                (param_1,iVar9,local_40,pcVar6->slideSurfaceType[(param_2->nextState).number],false)
-      ;
-      pvVar10 = local_40;
-      for (lVar8 = 0xc; lVar8 != 0; lVar8 = lVar8 + -1) {
-        *(undefined1 *)pvVar10 = 0;
-        pvVar10 = (vec3_t *)((longlong)pvVar10 + 1);
+                (localClientNum,characterIndex,local_40,
+                 pcVar3->slideSurfaceType[(cent->nextState).number],false);
+      pvVar5 = local_40;
+      for (lVar4 = 0xc; lVar4 != 0; lVar4 = lVar4 + -1) {
+        *(undefined1 *)pvVar5 = 0;
+        pvVar5 = (vec3_t *)((longlong)pvVar5 + 1);
       }
     }
   }
@@ -1436,14 +1446,15 @@ LAB_141ce9e90:
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-float __cdecl CG_Ladder_GetDepthHackFoV(LocalClientNum_t param_1,float param_2,float param_3)
+float __cdecl
+CG_Ladder_GetDepthHackFoV(LocalClientNum_t localClientNum,float hackFov,float sceneFov)
 
 {
   cg_t *pcVar1;
   
-  pcVar1 = CG_GetLocalClientGlobals(param_1);
-  return (1.0 - pcVar1->ladderInterpData[0].m_fovRatio) * param_3 +
-         param_2 * pcVar1->ladderInterpData[0].m_fovRatio;
+  pcVar1 = CG_GetLocalClientGlobals(localClientNum);
+  return (1.0 - pcVar1->ladderInterpData[0].m_fovRatio) * sceneFov +
+         hackFov * pcVar1->ladderInterpData[0].m_fovRatio;
 }
 
 
@@ -1477,15 +1488,15 @@ float __cdecl CG_Ladder_GetDepthHackFoV(LocalClientNum_t param_1,float param_2,f
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "edgeQueryBucket_t": Some values do not have unique names */
 
-void __cdecl CG_Ladder_InputUpdate(LocalClientNum_t param_1,usercmd_s *param_2)
+void __cdecl CG_Ladder_InputUpdate(LocalClientNum_t localClientNum,usercmd_s *cmd)
 
 {
   byte bVar1;
   bool bVar2;
   char cVar3;
   cg_t *pcVar4;
-  CgHandler *pCVar5;
-  longlong lVar6;
+  CgHandler *handler;
+  longlong lVar5;
   undefined1 auStackY_168 [32];
   ulong64 local_128;
   EdgeOctreeQuery<EdgeOctreeQuerySphere> local_120;
@@ -1497,25 +1508,25 @@ void __cdecl CG_Ladder_InputUpdate(LocalClientNum_t param_1,usercmd_s *param_2)
   
   local_108 = 0xfffffffffffffffe;
   local_20 = __security_cookie ^ (ulonglong)auStackY_168;
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_ladder.cpp",0x2ac,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (param_2 == (usercmd_s *)0x0) {
+  if (cmd == (usercmd_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_ladder.cpp",0x2ad,
                        ASSERT_TYPE_ASSERT,"(cmd)","%s");
   }
   Sys_ProfBeginNamedEvent(0xff808080,"CG_Ladder_InputUpdate");
-  pcVar4 = CG_GetLocalClientGlobals(param_1);
-  pCVar5 = CgHandler::getHandler(param_1);
-  lVar6 = (**(code **)(pCVar5->_padding_ + 400))(pCVar5,(pcVar4->predictedPlayerState).clientNum);
+  pcVar4 = CG_GetLocalClientGlobals(localClientNum);
+  handler = CgHandler::getHandler(localClientNum);
+  lVar5 = (**(code **)(handler->_padding_ + 400))(handler,(pcVar4->predictedPlayerState).clientNum);
   bVar2 = Physics_IsInitialized();
-  if (((bVar2) && (bVar2 = Physics_AreClientWorldsCreated(param_1), bVar2)) &&
-     (cVar3 = (**(code **)(pCVar5->_padding_ + 0x50))(pCVar5), cVar3 != '\0')) {
+  if (((bVar2) && (bVar2 = Physics_AreClientWorldsCreated(localClientNum), bVar2)) &&
+     (cVar3 = (**(code **)(handler->_padding_ + 0x50))(handler), cVar3 != '\0')) {
     bVar1 = 1;
   }
   else {
@@ -1526,13 +1537,13 @@ void __cdecl CG_Ladder_InputUpdate(LocalClientNum_t param_1,usercmd_s *param_2)
             (&local_f8,&(pcVar4->predictedPlayerState).origin,100.0);
   local_120.m_bucket = LADDER_CENTERLINE;
   local_120.m_queryShape = &local_f8;
-  local_120.m_hint = *(uint *)(lVar6 + 0xc);
+  local_120.m_hint = *(uint *)(lVar5 + 0xc);
   local_120.m_flags = (uint)bVar1;
   EdgeOctreeQuery<EdgeOctreeQuerySphere>::Execute
-            (&local_120,(BgHandler *)pCVar5,local_48,local_58,(float *)0x0,4,&local_128,
-             (uint *)(lVar6 + 0xc));
+            (&local_120,(BgHandler *)handler,local_48,local_58,(float *)0x0,4,&local_128,
+             (uint *)(lVar5 + 0xc));
   if (local_128 != 0) {
-    param_2->buttons = param_2->buttons | 0x800000000000000;
+    cmd->buttons = cmd->buttons | 0x800000000000000;
   }
   Sys_ProfEndNamedEvent();
   return;
@@ -1565,26 +1576,26 @@ void __cdecl CG_Ladder_InputUpdate(LocalClientNum_t param_1,usercmd_s *param_2)
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-void __cdecl CG_Ladder_ValidateEdges(LocalClientNum_t param_1)
+void __cdecl CG_Ladder_ValidateEdges(LocalClientNum_t localClientNum)
 
 {
   MapEdgeList *pMVar1;
   dvar_t *pdVar2;
   edgeFlags_t eVar3;
   uint uVar4;
-  uint uVar5;
-  CgHandler *pCVar6;
-  MapEnts *pMVar7;
-  float *pfVar8;
+  uint edgeIndex;
+  CgHandler *handler;
+  MapEnts *pMVar5;
+  float *pfVar6;
+  ulonglong uVar7;
+  uint uVar8;
+  vec3_t *point;
   ulonglong uVar9;
-  uint uVar10;
-  vec3_t *pvVar11;
-  ulonglong uVar12;
+  float fVar10;
+  float fVar11;
+  float fVar12;
   float fVar13;
   float fVar14;
-  float fVar15;
-  float fVar16;
-  float fVar17;
   EdgeId EStack_187a8;
   CgHandler *pCStack_187a0;
   EdgeId EStack_18798;
@@ -1608,119 +1619,119 @@ void __cdecl CG_Ladder_ValidateEdges(LocalClientNum_t param_1)
   if ((pdVar2->current).enabled != false) {
     Dvar_SetBool_Internal(DVARBOOL_cg_ladders_validate,false);
     memset(auStack_18758,0,100000);
-    pCVar6 = CgHandler::getHandler(param_1);
-    uVar12 = 0;
-    uVar10 = 0;
-    fVar17 = 0.5;
-    fVar16 = -0.5;
+    handler = CgHandler::getHandler(localClientNum);
     uVar9 = 0;
-    pMVar7 = cm.mapEnts;
-    pCStack_187a0 = pCVar6;
+    uVar8 = 0;
+    fVar14 = 0.5;
+    fVar13 = -0.5;
+    uVar7 = 0;
+    pMVar5 = cm.mapEnts;
+    pCStack_187a0 = handler;
     if ((cm.mapEnts)->numEdgeLists != 0) {
-      fVar14 = 12.0;
-      fVar15 = 0.1;
+      fVar11 = 12.0;
+      fVar12 = 0.1;
       do {
-        if (4999 < (uint)uVar12) break;
-        pMVar1 = pMVar7->edgeLists[uVar9];
+        if (4999 < (uint)uVar9) break;
+        pMVar1 = pMVar5->edgeLists[uVar7];
         if (((pMVar1 != (MapEdgeList *)0x0) && (pMVar1->valid != false)) &&
-           (uVar10 = 0, pMVar1->numEdges != 0)) {
+           (uVar8 = 0, pMVar1->numEdges != 0)) {
           do {
-            pMVar7 = cm.mapEnts;
-            if (4999 < (uint)uVar12) break;
-            uVar4 = MapEdgeList_MakeEdgeIndex((uint)uVar9,uVar10);
+            pMVar5 = cm.mapEnts;
+            if (4999 < (uint)uVar9) break;
+            uVar4 = MapEdgeList_MakeEdgeIndex((uint)uVar7,uVar8);
             EdgeId::Set(&EStack_187a8,uVar4);
             eVar3 = Edge_GetFlags(EStack_187a8);
             if ((eVar3 & LADDER_CENTERLINE) != NONE) {
-              Edge_GetLineSegment((BgHandler *)pCVar6,EStack_187a8,(vec3_t (*) [2])&vStack_18790);
-              fVar13 = vStack_18790.v[2] - fStack_1877c;
-              if (fVar13 <= fVar17) {
-                if (fVar16 <= fVar13) goto LAB_141ceb3d3;
-                *(float *)(auStack_18758 + uVar12 * 0x14) = fStack_18784;
-                *(float *)(auStack_18758 + uVar12 * 0x14 + 4) = fStack_18780;
-                afStack_18750[uVar12 * 5] = fStack_1877c;
+              Edge_GetLineSegment((BgHandler *)handler,EStack_187a8,(vec3_t (*) [2])&vStack_18790);
+              fVar10 = vStack_18790.v[2] - fStack_1877c;
+              if (fVar10 <= fVar14) {
+                if (fVar13 <= fVar10) goto LAB_141ceb3d3;
+                *(float *)(auStack_18758 + uVar9 * 0x14) = fStack_18784;
+                *(float *)(auStack_18758 + uVar9 * 0x14 + 4) = fStack_18780;
+                afStack_18750[uVar9 * 5] = fStack_1877c;
               }
               else {
-                *(float *)(auStack_18758 + uVar12 * 0x14) = vStack_18790.v[0];
-                *(float *)(auStack_18758 + uVar12 * 0x14 + 4) = vStack_18790.v[1];
-                afStack_18750[uVar12 * 5] = vStack_18790.v[2];
+                *(float *)(auStack_18758 + uVar9 * 0x14) = vStack_18790.v[0];
+                *(float *)(auStack_18758 + uVar9 * 0x14 + 4) = vStack_18790.v[1];
+                afStack_18750[uVar9 * 5] = vStack_18790.v[2];
               }
-              fVar13 = fmodf(SQRT((vStack_18790.v[1] - fStack_18780) *
+              fVar10 = fmodf(SQRT((vStack_18790.v[1] - fStack_18780) *
                                   (vStack_18790.v[1] - fStack_18780) +
                                   (vStack_18790.v[0] - fStack_18784) *
-                                  (vStack_18790.v[0] - fStack_18784) + fVar13 * fVar13),fVar14);
-              if (fVar15 < fVar13) {
+                                  (vStack_18790.v[0] - fStack_18784) + fVar10 * fVar10),fVar11);
+              if (fVar12 < fVar10) {
                 Com_PrintWarning(0x22,
                                  "WARNING: ladder at %0.2f %0.2f %0.2f has a segment length (%0.2f) that is not a multiple of %0.2f. \n"
                                 );
               }
-              auStack_18748[uVar12 * 5] = uVar4;
-              pCVar6 = pCStack_187a0;
-              uVar12 = (ulonglong)((uint)uVar12 + 1);
+              auStack_18748[uVar9 * 5] = uVar4;
+              handler = pCStack_187a0;
+              uVar9 = (ulonglong)((uint)uVar9 + 1);
             }
 LAB_141ceb3d3:
-            uVar10 = uVar10 + 1;
-            pMVar7 = cm.mapEnts;
-          } while (uVar10 < pMVar1->numEdges);
+            uVar8 = uVar8 + 1;
+            pMVar5 = cm.mapEnts;
+          } while (uVar8 < pMVar1->numEdges);
         }
-        uVar10 = (uint)uVar9 + 1;
-        uVar9 = (ulonglong)uVar10;
-      } while (uVar10 < pMVar7->numEdgeLists);
-      uVar10 = (uint)uVar12;
+        uVar8 = (uint)uVar7 + 1;
+        uVar7 = (ulonglong)uVar8;
+      } while (uVar8 < pMVar5->numEdgeLists);
+      uVar8 = (uint)uVar9;
     }
-    uVar12 = 0;
-    if (pMVar7->numEdgeLists != 0) {
-      fVar14 = 25.0;
+    uVar9 = 0;
+    if (pMVar5->numEdgeLists != 0) {
+      fVar11 = 25.0;
       do {
-        pMVar1 = pMVar7->edgeLists[uVar12];
+        pMVar1 = pMVar5->edgeLists[uVar9];
         if (((pMVar1 != (MapEdgeList *)0x0) && (pMVar1->valid != false)) &&
            (uVar4 = 0, pMVar1->numEdges != 0)) {
           do {
-            uVar5 = MapEdgeList_MakeEdgeIndex((uint)uVar12,uVar4);
-            EdgeId::Set(&EStack_18798,uVar5);
+            edgeIndex = MapEdgeList_MakeEdgeIndex((uint)uVar9,uVar4);
+            EdgeId::Set(&EStack_18798,edgeIndex);
             eVar3 = Edge_GetFlags(EStack_18798);
             if ((eVar3 & LADDER_CENTERLINE) != NONE) {
-              Edge_GetLineSegment((BgHandler *)pCVar6,EStack_18798,(vec3_t (*) [2])&vStack_18778);
-              if (((vStack_18778.v[2] - vStack_1876c.v[2] <= fVar17) &&
-                  (fVar16 <= vStack_18778.v[2] - vStack_1876c.v[2])) && (uVar10 != 0)) {
-                pfVar8 = afStack_18750;
-                uVar9 = (ulonglong)uVar10;
-                pvVar11 = (vec3_t *)auStack_18758;
+              Edge_GetLineSegment((BgHandler *)handler,EStack_18798,(vec3_t (*) [2])&vStack_18778);
+              if (((vStack_18778.v[2] - vStack_1876c.v[2] <= fVar14) &&
+                  (fVar13 <= vStack_18778.v[2] - vStack_1876c.v[2])) && (uVar8 != 0)) {
+                pfVar6 = afStack_18750;
+                uVar7 = (ulonglong)uVar8;
+                point = (vec3_t *)auStack_18758;
                 do {
                   ProjectPointOntoVectorClamped
-                            (pvVar11,&vStack_18778,&vStack_1876c,&vStack_18790,
-                             (float *)&EStack_187a8);
-                  if ((vStack_18790.v[1] - pfVar8[-1]) * (vStack_18790.v[1] - pfVar8[-1]) +
-                      (vStack_18790.v[0] - pfVar8[-2]) * (vStack_18790.v[0] - pfVar8[-2]) +
-                      (vStack_18790.v[2] - *pfVar8) * (vStack_18790.v[2] - *pfVar8) < fVar14) {
-                    *(undefined1 *)(pfVar8 + 1) = 1;
+                            (point,&vStack_18778,&vStack_1876c,&vStack_18790,(float *)&EStack_187a8)
+                  ;
+                  if ((vStack_18790.v[1] - pfVar6[-1]) * (vStack_18790.v[1] - pfVar6[-1]) +
+                      (vStack_18790.v[0] - pfVar6[-2]) * (vStack_18790.v[0] - pfVar6[-2]) +
+                      (vStack_18790.v[2] - *pfVar6) * (vStack_18790.v[2] - *pfVar6) < fVar11) {
+                    *(undefined1 *)(pfVar6 + 1) = 1;
                   }
-                  pvVar11 = (vec3_t *)((longlong)pvVar11 + 0x14);
-                  pfVar8 = pfVar8 + 5;
-                  uVar9 = uVar9 - 1;
-                } while (uVar9 != 0);
+                  point = (vec3_t *)((longlong)point + 0x14);
+                  pfVar6 = pfVar6 + 5;
+                  uVar7 = uVar7 - 1;
+                } while (uVar7 != 0);
               }
             }
             uVar4 = uVar4 + 1;
-            pMVar7 = cm.mapEnts;
-            pCVar6 = pCStack_187a0;
+            pMVar5 = cm.mapEnts;
+            handler = pCStack_187a0;
           } while (uVar4 < pMVar1->numEdges);
         }
-        uVar4 = (uint)uVar12 + 1;
-        uVar12 = (ulonglong)uVar4;
-        pCVar6 = pCStack_187a0;
-      } while (uVar4 < pMVar7->numEdgeLists);
+        uVar4 = (uint)uVar9 + 1;
+        uVar9 = (ulonglong)uVar4;
+        handler = pCStack_187a0;
+      } while (uVar4 < pMVar5->numEdgeLists);
     }
-    if (uVar10 != 0) {
-      pfVar8 = afStack_18750;
-      uVar12 = (ulonglong)uVar10;
+    if (uVar8 != 0) {
+      pfVar6 = afStack_18750;
+      uVar9 = (ulonglong)uVar8;
       do {
-        if (*(char *)(pfVar8 + 1) == '\0') {
+        if (*(char *)(pfVar6 + 1) == '\0') {
           Com_PrintWarning(0x22,"WARNING: ladder at %0.2f %0.2f %0.2f did not have a width edge. \n"
                           );
         }
-        pfVar8 = pfVar8 + 5;
-        uVar12 = uVar12 - 1;
-      } while (uVar12 != 0);
+        pfVar6 = pfVar6 + 5;
+        uVar9 = uVar9 - 1;
+      } while (uVar9 != 0);
     }
   }
   return;

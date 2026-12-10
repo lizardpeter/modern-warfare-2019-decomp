@@ -3,7 +3,7 @@
 // 1437B7020  mp_init  (<external>/workspace/iw8/code_source/libs/libtommath-1.0.1/bn_mp_init.c:20)
 // global ltc_malloc 148741540 HighGlobal _func___cdecl_void_ptr_ulong64 * (8)
 
-int __cdecl mp_init(mp_int *param_1)
+int __cdecl mp_init(mp_int *a)
 
 {
   uint **ppuVar1;
@@ -12,8 +12,8 @@ int __cdecl mp_init(mp_int *param_1)
   ulonglong uVar4;
   
   puVar2 = (*ltc_malloc)(0x80);
-  param_1->dp = puVar2;
-  ppuVar1 = &param_1->dp;
+  a->dp = puVar2;
+  ppuVar1 = &a->dp;
   if (puVar2 == (uint *)0x0) {
     return -2;
   }
@@ -32,9 +32,9 @@ int __cdecl mp_init(mp_int *param_1)
       lVar3 = lVar3 + 4;
     } while (lVar3 < 0x80);
   }
-  param_1->used = 0;
-  param_1->alloc = 0x20;
-  param_1->sign = 0;
+  a->used = 0;
+  a->alloc = 0x20;
+  a->sign = 0;
   return 0;
 }
 

@@ -2,7 +2,7 @@
 
 // 1416FC160  SND_Hash  (snd/snd_utils.cpp:29)
 
-uint __cdecl SND_Hash(void *param_1,uint param_2)
+uint __cdecl SND_Hash(void *data,uint length)
 
 {
   byte bVar1;
@@ -10,11 +10,11 @@ uint __cdecl SND_Hash(void *param_1,uint param_2)
   ulonglong uVar3;
   
   uVar2 = 0x1505;
-  if (param_2 != 0) {
-    uVar3 = (ulonglong)param_2;
+  if (length != 0) {
+    uVar3 = (ulonglong)length;
     do {
-      bVar1 = *(byte *)param_1;
-      param_1 = (void *)((longlong)param_1 + 1);
+      bVar1 = *(byte *)data;
+      data = (void *)((longlong)data + 1);
       uVar2 = uVar2 * 0x1003f + (uint)bVar1;
       uVar3 = uVar3 - 1;
     } while (uVar3 != 0);
@@ -33,84 +33,82 @@ uint __cdecl SND_Hash(void *param_1,uint param_2)
 // global escale register:00001200 HighGlobal float (4)
 
 float __cdecl
-SND_AssetEnvelope(int param_1,int param_2,uchar param_3,uchar param_4,uchar param_5,uchar param_6,
-                 ushort param_7,ushort param_8)
+SND_AssetEnvelope(int played,int length,uchar e0,uchar e1,uchar e2,uchar e3,ushort i1,ushort i2)
 
 {
   undefined1 auVar1 [16];
   int iVar2;
-  float fVar3;
-  undefined1 auVar4 [16];
-  undefined1 auVar5 [64];
-  undefined1 auVar6 [16];
-  undefined1 auVar8 [16];
-  undefined1 auVar10 [16];
+  float max;
+  undefined1 auVar3 [16];
+  undefined1 auVar4 [64];
+  undefined1 auVar5 [16];
+  undefined1 auVar7 [16];
+  undefined1 auVar9 [16];
+  undefined1 auVar11 [16];
   undefined1 auVar12 [16];
-  undefined1 auVar13 [16];
-  undefined1 auVar7 [64];
-  undefined1 auVar9 [64];
-  undefined1 auVar11 [64];
-  undefined1 auVar14 [64];
+  undefined1 auVar6 [64];
+  undefined1 auVar8 [64];
+  undefined1 auVar10 [64];
+  undefined1 auVar13 [64];
   
-  auVar5 = ZEXT464(0x3f800000);
-  auVar13._0_4_ = (float)param_6;
-  auVar13._4_8_ = SUB128(ZEXT812(0),4);
-  auVar13._12_4_ = 0;
-  auVar14 = ZEXT1664(auVar13);
-  auVar8._0_4_ = (float)param_5;
-  auVar8._4_8_ = SUB128(ZEXT812(0),4);
-  auVar8._12_4_ = 0;
-  auVar9 = ZEXT1664(auVar8);
-  auVar12 = vmaxss_avx(auVar8,auVar13);
-  auVar6._0_4_ = (float)param_4;
-  auVar6._4_8_ = SUB128(ZEXT812(0),4);
-  auVar6._12_4_ = 0;
-  auVar7 = ZEXT1664(auVar6);
-  auVar12 = vmaxss_avx(auVar6,auVar12);
-  auVar10._0_4_ = (float)param_3;
-  auVar10._4_8_ = SUB128(ZEXT812(0),4);
-  auVar10._12_4_ = 0;
-  auVar11 = ZEXT1664(auVar10);
-  auVar1 = vmaxss_avx(auVar10,auVar12);
-  auVar12._0_12_ = ZEXT812(0);
+  auVar4 = ZEXT464(0x3f800000);
+  auVar12._0_4_ = (float)e3;
+  auVar12._4_8_ = SUB128(ZEXT812(0),4);
   auVar12._12_4_ = 0;
-  auVar12 = vcmpss_avx(auVar1,auVar12,0);
-  auVar4 = auVar5._0_16_;
-  auVar12 = vblendvps_avx(auVar1,auVar4,auVar12);
-  iVar2 = (int)(((float)param_1 * 65535.0) / (float)param_2);
+  auVar13 = ZEXT1664(auVar12);
+  auVar7._0_4_ = (float)e2;
+  auVar7._4_8_ = SUB128(ZEXT812(0),4);
+  auVar7._12_4_ = 0;
+  auVar8 = ZEXT1664(auVar7);
+  auVar11 = vmaxss_avx(auVar7,auVar12);
+  auVar5._0_4_ = (float)e1;
+  auVar5._4_8_ = SUB128(ZEXT812(0),4);
+  auVar5._12_4_ = 0;
+  auVar6 = ZEXT1664(auVar5);
+  auVar11 = vmaxss_avx(auVar5,auVar11);
+  auVar9._0_4_ = (float)e0;
+  auVar9._4_8_ = SUB128(ZEXT812(0),4);
+  auVar9._12_4_ = 0;
+  auVar10 = ZEXT1664(auVar9);
+  auVar1 = vmaxss_avx(auVar9,auVar11);
+  auVar11._0_12_ = ZEXT812(0);
+  auVar11._12_4_ = 0;
+  auVar11 = vcmpss_avx(auVar1,auVar11,0);
+  auVar3 = auVar4._0_16_;
+  auVar11 = vblendvps_avx(auVar1,auVar3,auVar11);
+  iVar2 = (int)(((float)played * 65535.0) / (float)length);
   if (*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8) +
               0x6ec) < DAT_14eaff664) {
     _Init_thread_header(&DAT_14eaff664);
-    auVar13._0_4_ = auVar14._0_4_;
-    auVar8._0_4_ = auVar9._0_4_;
-    auVar10._0_4_ = auVar11._0_4_;
-    auVar6._0_4_ = auVar7._0_4_;
-    auVar4 = auVar5._0_16_;
+    auVar12._0_4_ = auVar13._0_4_;
+    auVar7._0_4_ = auVar8._0_4_;
+    auVar9._0_4_ = auVar10._0_4_;
+    auVar5._0_4_ = auVar6._0_4_;
+    auVar3 = auVar4._0_16_;
     if (DAT_14eaff664 == -1) {
-      escale = auVar5._0_4_ / auVar12._0_4_;
+      escale = auVar4._0_4_ / auVar11._0_4_;
       _Init_thread_footer(&DAT_14eaff664);
-      auVar13._0_4_ = auVar14._0_4_;
-      auVar8._0_4_ = auVar9._0_4_;
-      auVar10._0_4_ = auVar11._0_4_;
-      auVar6._0_4_ = auVar7._0_4_;
-      auVar4 = auVar5._0_16_;
+      auVar12._0_4_ = auVar13._0_4_;
+      auVar7._0_4_ = auVar8._0_4_;
+      auVar9._0_4_ = auVar10._0_4_;
+      auVar5._0_4_ = auVar6._0_4_;
+      auVar3 = auVar4._0_16_;
     }
   }
-  fVar3 = auVar4._0_4_;
-  if (iVar2 < (int)(uint)param_7) {
-    auVar8._0_4_ = (float)iVar2 / (float)param_7;
-    auVar6._0_4_ = ((fVar3 - auVar8._0_4_) * auVar10._0_4_ + auVar6._0_4_ * auVar8._0_4_) * escale;
+  max = auVar3._0_4_;
+  if (iVar2 < (int)(uint)i1) {
+    auVar7._0_4_ = (float)iVar2 / (float)i1;
+    auVar5._0_4_ = ((max - auVar7._0_4_) * auVar9._0_4_ + auVar5._0_4_ * auVar7._0_4_) * escale;
   }
-  else if (iVar2 < (int)(uint)param_8) {
-    auVar10._0_4_ =
-         (float)(int)(iVar2 - (uint)param_7) / (float)(int)((uint)param_8 - (uint)param_7);
-    auVar6._0_4_ = ((fVar3 - auVar10._0_4_) * auVar6._0_4_ + auVar8._0_4_ * auVar10._0_4_) * escale;
+  else if (iVar2 < (int)(uint)i2) {
+    auVar9._0_4_ = (float)(int)(iVar2 - (uint)i1) / (float)(int)((uint)i2 - (uint)i1);
+    auVar5._0_4_ = ((max - auVar9._0_4_) * auVar5._0_4_ + auVar7._0_4_ * auVar9._0_4_) * escale;
   }
   else {
-    auVar6._0_4_ = (float)(int)(iVar2 - (uint)param_8) / (float)(int)(param_2 - (uint)param_8);
-    auVar6._0_4_ = ((fVar3 - auVar6._0_4_) * auVar8._0_4_ + auVar13._0_4_ * auVar6._0_4_) * escale;
+    auVar5._0_4_ = (float)(int)(iVar2 - (uint)i2) / (float)(int)(length - (uint)i2);
+    auVar5._0_4_ = ((max - auVar5._0_4_) * auVar7._0_4_ + auVar12._0_4_ * auVar5._0_4_) * escale;
   }
-  auVar6._0_4_ = I_fclamp(auVar6._0_4_,0.0,fVar3);
-  return auVar6._0_4_;
+  auVar5._0_4_ = I_fclamp(auVar5._0_4_,0.0,max);
+  return auVar5._0_4_;
 }
 

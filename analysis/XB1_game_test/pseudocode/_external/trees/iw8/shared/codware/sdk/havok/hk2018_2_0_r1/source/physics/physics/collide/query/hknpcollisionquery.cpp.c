@@ -28,7 +28,8 @@ hknpCollisionQueryContext::hknpCollisionQueryContext(hknpCollisionQueryContext *
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __thiscall
-hknpShapeCastQuery::setDeltaAngle(hknpShapeCastQuery *this,hkVector4f *param_1,hkVector4f *param_2)
+hknpShapeCastQuery::setDeltaAngle
+          (hknpShapeCastQuery *this,hkVector4f *deltaAngleLocal,hkVector4f *rotationCenterLocal)
 
 {
   float fVar1;
@@ -46,16 +47,17 @@ hknpShapeCastQuery::setDeltaAngle(hknpShapeCastQuery *this,hkVector4f *param_1,h
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStack_68;
-  (**(code **)(this->m_shape->_padding_ + 0x30))(this->m_shape,param_2,local_48);
+  (**(code **)(this->m_shape->_padding_ + 0x30))(this->m_shape,rotationCenterLocal,local_48);
   fVar1 = this->m_shape->m_convexRadius;
   auVar9._4_4_ = fVar1;
   auVar9._0_4_ = fVar1;
   auVar9._8_4_ = fVar1;
   auVar9._12_4_ = fVar1;
   auVar7 = vsubps_avx(local_48,auVar9);
-  _Var2.m128_f32 = (float  [4])vblendps_avx(param_1->m_quad,auVar7,8);
+  _Var2.m128_f32 = (float  [4])vblendps_avx(deltaAngleLocal->m_quad,auVar7,8);
   (this->m_deltaAngleLocal).m_quad = _Var2;
-  auVar3 = vdpps_avx((undefined1  [16])param_1->m_quad,(undefined1  [16])param_1->m_quad,0x7f);
+  auVar3 = vdpps_avx((undefined1  [16])deltaAngleLocal->m_quad,
+                     (undefined1  [16])deltaAngleLocal->m_quad,0x7f);
   auVar8 = vrsqrtps_avx(auVar3);
   auVar9 = vcmpps_avx(auVar3,ZEXT816(0) << 0x20,2);
   fVar1 = auVar8._0_4_;
@@ -79,7 +81,7 @@ hknpShapeCastQuery::setDeltaAngle(hknpShapeCastQuery *this,hkVector4f *param_1,h
   auVar10._12_4_ =
        (float)(~auVar9._12_4_ & (uint)(auVar8._12_4_ * fVar6 * (float)0x3f000000 * auVar3._12_4_)) *
        auVar7._12_4_;
-  _Var2.m128_f32 = (float  [4])vblendps_avx(param_2->m_quad,auVar10,8);
+  _Var2.m128_f32 = (float  [4])vblendps_avx(rotationCenterLocal->m_quad,auVar10,8);
   (this->m_rotationCenterLocal).m_quad = _Var2;
   return;
 }

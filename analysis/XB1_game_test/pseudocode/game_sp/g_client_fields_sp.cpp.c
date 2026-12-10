@@ -19,10 +19,10 @@
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __cdecl
-GScr_ClientFieldsSP_GetCurrentWeapon(scrContext_t *param_1,gclient_s *param_2,GClientField *param_3)
+GScr_ClientFieldsSP_GetCurrentWeapon(scrContext_t *scrContext,gclient_s *pSelf,GClientField *pField)
 
 {
-  GScr_ClientFields_GetCurrentWeapon(param_1,param_2,false,true,param_3);
+  GScr_ClientFields_GetCurrentWeapon(scrContext,pSelf,false,true,pField);
   return;
 }
 
@@ -47,10 +47,10 @@ GScr_ClientFieldsSP_GetCurrentWeapon(scrContext_t *param_1,gclient_s *param_2,GC
 
 void __cdecl
 GScr_ClientFieldsSP_GetCurrentPrimaryWeapon
-          (scrContext_t *param_1,gclient_s *param_2,GClientField *param_3)
+          (scrContext_t *scrContext,gclient_s *pSelf,GClientField *pField)
 
 {
-  GScr_ClientFields_GetCurrentWeapon(param_1,param_2,true,true,param_3);
+  GScr_ClientFields_GetCurrentWeapon(scrContext,pSelf,true,true,pField);
   return;
 }
 

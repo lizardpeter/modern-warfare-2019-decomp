@@ -62,21 +62,21 @@ nav_obstacle_s * __cdecl Nav_GetFirstObstacle(void)
 // global g_NavData 14baa14e8 HighGlobal nav_obstacle_s * (8)
 // ptradd PTRADD 14baa14e8 -1 328
 
-nav_obstacle_s * __cdecl Nav_GetNextObstacle(nav_obstacle_s *param_1)
+nav_obstacle_s * __cdecl Nav_GetNextObstacle(nav_obstacle_s *pObstacle)
 
 {
   uint uVar1;
   
-  if (param_1 == (nav_obstacle_s *)0x0) {
+  if (pObstacle == (nav_obstacle_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_obstacle.cpp",0x33,
                        ASSERT_TYPE_ASSERT,"( pObstacle )","%s");
   }
-  if (param_1->nextIdx < 0) {
+  if (pObstacle->nextIdx < 0) {
     return (nav_obstacle_s *)0x0;
   }
   uVar1 = Nav_GetMaxNumObstacles();
-  if (uVar1 <= (uint)(int)param_1->nextIdx) {
+  if (uVar1 <= (uint)(int)pObstacle->nextIdx) {
     Nav_GetMaxNumObstacles();
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_obstacle.cpp",0x36,
@@ -85,7 +85,7 @@ nav_obstacle_s * __cdecl Nav_GetNextObstacle(nav_obstacle_s *param_1)
                        "pObstacle->nextIdx doesn\'t index Nav_GetMaxNumObstacles()\n\t%i not in [0, %i)"
                       );
   }
-  return g_NavData.obstacles + param_1->nextIdx;
+  return g_NavData.obstacles + pObstacle->nextIdx;
 }
 
 
@@ -94,10 +94,10 @@ nav_obstacle_s * __cdecl Nav_GetNextObstacle(nav_obstacle_s *param_1)
 // global g_NavData 14ba63ca0 HighGlobal nav_obstacle_bounds_s * * (8)
 // ptradd PTRADD 14ba63ca0 -1 8
 
-nav_obstacle_bounds_s * __cdecl Nav_GetObstacleBounds(int param_1)
+nav_obstacle_bounds_s * __cdecl Nav_GetObstacleBounds(int idx)
 
 {
-  if ((param_1 < 0) || (g_NavData.numObstacleBounds <= param_1)) {
+  if ((idx < 0) || (g_NavData.numObstacleBounds <= idx)) {
     if (g_NavData.numResources < 1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_obstacle.cpp",0x3f,
@@ -105,7 +105,7 @@ nav_obstacle_bounds_s * __cdecl Nav_GetObstacleBounds(int param_1)
                          "%s\n\tUnable to create nav obstacle from brushmodel.  Unable to find any nav data.  If MP, was this map compiled without connectpaths?  If SP, have you seeded the navmesh properly?"
                         );
     }
-    if ((param_1 < 0) || (g_NavData.numObstacleBounds <= param_1)) {
+    if ((idx < 0) || (g_NavData.numObstacleBounds <= idx)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_obstacle.cpp",0x40,
                          ASSERT_TYPE_ASSERT,"(idx >= 0 && idx < g_NavData.numObstacleBounds)",
@@ -113,7 +113,7 @@ nav_obstacle_bounds_s * __cdecl Nav_GetObstacleBounds(int param_1)
                         );
     }
   }
-  return g_NavData.obstacleBounds[param_1];
+  return g_NavData.obstacleBounds[idx];
 }
 
 
@@ -132,40 +132,40 @@ int __cdecl Nav_GetNumObstacleBounds(void)
 // global g_NavData 14baa150c HighGlobal int (4)
 // ptradd PTRADD 14baa1500 -1 8
 
-void __cdecl Nav_QueueObstacleCreation(nav_obstacle_s *param_1)
+void __cdecl Nav_QueueObstacleCreation(nav_obstacle_s *pObstacle)
 
 {
   bool bVar1;
   int iVar2;
   
-  if (param_1 == (nav_obstacle_s *)0x0) {
+  if (pObstacle == (nav_obstacle_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_obstacle.cpp",0x4f,
                        ASSERT_TYPE_ASSERT,"( pObstacle )","%s");
   }
-  bVar1 = bfx::ObstacleHandle::IsValid(&param_1->hObstacle);
+  bVar1 = bfx::ObstacleHandle::IsValid(&pObstacle->hObstacle);
   if (bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_obstacle.cpp",0x50,
                        ASSERT_TYPE_ASSERT,"(!pObstacle->hObstacle.IsValid())",
                        "%s\n\tobstacle already created and/or needs to be cleaned up first.");
   }
-  if ((param_1->pNext != (nav_obstacle_s *)0x0) || (param_1->pPrev != (nav_obstacle_s *)0x0)) {
+  if ((pObstacle->pNext != (nav_obstacle_s *)0x0) || (pObstacle->pPrev != (nav_obstacle_s *)0x0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_obstacle.cpp",0x51,
                        ASSERT_TYPE_ASSERT,"(!pObstacle->pNext && !pObstacle->pPrev)",
                        "%s\n\tobstacle already in space and/or needs to be cleaned up first.");
   }
-  if (param_1->pSpace == (nav_space_s *)0x0) {
+  if (pObstacle->pSpace == (nav_space_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_obstacle.cpp",0x52,
                        ASSERT_TYPE_ASSERT,"(pObstacle->pSpace)",
                        "%s\n\tobstacle needs to know what space it wants to be added to.");
   }
-  g_NavData.pendingObstacles[g_NavData.nextFreePendingObstacleIdx] = param_1;
+  g_NavData.pendingObstacles[g_NavData.nextFreePendingObstacleIdx] = pObstacle;
   iVar2 = Nav_GetMaxNumObstacles();
   g_NavData.nextFreePendingObstacleIdx = (g_NavData.nextFreePendingObstacleIdx + 1) % iVar2;
-  param_1->m_bPending = true;
+  pObstacle->m_bPending = true;
   if (g_NavData.nextFreePendingObstacleIdx == g_NavData.curPendingObstacleIdx) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_obstacle.cpp",0x57,
@@ -181,8 +181,8 @@ void __cdecl Nav_QueueObstacleCreation(nav_obstacle_s *param_1)
 
 nav_obstacle_s * __cdecl
 Nav_SetupObstacleByExtents
-          (nav_space_s *param_1,vec3_t *param_2,vec4_t *param_3,BoxExtents *param_4,uint param_5,
-          bool param_6,ObstacleDat *param_7)
+          (nav_space_s *pSpace,vec3_t *pos,vec4_t *qRot,BoxExtents *extents,uint id,bool bGlass,
+          ObstacleDat *obsData)
 
 {
   ulong64 uVar1;
@@ -193,12 +193,12 @@ Nav_SetupObstacleByExtents
   bool bVar6;
   nav_obstacle_s *pnVar7;
   
-  if (param_1 == (nav_space_s *)0x0) {
+  if (pSpace == (nav_space_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_obstacle.cpp",0x5e,
                        ASSERT_TYPE_ASSERT,"( pSpace )","%s");
   }
-  bVar6 = bfx::SpaceHandle::IsValid(&param_1->hSpace);
+  bVar6 = bfx::SpaceHandle::IsValid(&pSpace->hSpace);
   if (!bVar6) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_obstacle.cpp",0x5f,
@@ -206,28 +206,28 @@ Nav_SetupObstacleByExtents
   }
   pnVar7 = Nav_AllocObstacle();
   if (pnVar7 != (nav_obstacle_s *)0x0) {
-    pnVar7->id = param_5;
-    OVar3 = param_7->m_obstacleBehavior;
-    fVar4 = param_7->m_penaltyMult;
-    uVar5 = param_7->m_obstacleBlockageFlags;
-    uVar1 = param_7->m_userData;
-    pcVar2 = param_7->m_obstacleName;
-    (pnVar7->obsData).m_layerMask = param_7->m_layerMask;
+    pnVar7->id = id;
+    OVar3 = obsData->m_obstacleBehavior;
+    fVar4 = obsData->m_penaltyMult;
+    uVar5 = obsData->m_obstacleBlockageFlags;
+    uVar1 = obsData->m_userData;
+    pcVar2 = obsData->m_obstacleName;
+    (pnVar7->obsData).m_layerMask = obsData->m_layerMask;
     (pnVar7->obsData).m_obstacleBehavior = OVar3;
     (pnVar7->obsData).m_penaltyMult = fVar4;
     (pnVar7->obsData).m_obstacleBlockageFlags = uVar5;
     (pnVar7->obsData).m_userData = uVar1;
     (pnVar7->obsData).m_obstacleName = pcVar2;
-    Nav_SpaceConvertWorldToLocal(param_1,param_2,param_3,&pnVar7->pos,&pnVar7->qRot);
-    (pnVar7->extents).v[0] = param_4->m_length;
-    (pnVar7->extents).v[1] = param_4->m_width;
-    (pnVar7->extents).v[2] = param_4->m_height;
-    pnVar7->m_bGlass = param_6;
+    Nav_SpaceConvertWorldToLocal(pSpace,pos,qRot,&pnVar7->pos,&pnVar7->qRot);
+    (pnVar7->extents).v[0] = extents->m_length;
+    (pnVar7->extents).v[1] = extents->m_width;
+    (pnVar7->extents).v[2] = extents->m_height;
+    pnVar7->m_bGlass = bGlass;
     pnVar7->m_NumBoundaryPlanes = 0;
     pnVar7->m_bUsesExtents = true;
     pnVar7->m_bDeleteMe = false;
     pnVar7->m_bPending = true;
-    pnVar7->pSpace = param_1;
+    pnVar7->pSpace = pSpace;
   }
   return pnVar7;
 }
@@ -238,7 +238,7 @@ Nav_SetupObstacleByExtents
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl Nav_CreateObstacleHandle(nav_obstacle_s *param_1)
+void __cdecl Nav_CreateObstacleHandle(nav_obstacle_s *pObstacle)
 
 {
   uint uVar1;
@@ -261,18 +261,19 @@ void __cdecl Nav_CreateObstacleHandle(nav_obstacle_s *param_1)
   
   local_108 = 0xfffffffffffffffe;
   local_18 = __security_cookie ^ (ulonglong)auStackY_188;
-  if (param_1 == (nav_obstacle_s *)0x0) {
+  if (pObstacle == (nav_obstacle_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_obstacle.cpp",0x7e,
                        ASSERT_TYPE_ASSERT,"( pObstacle )","%s");
   }
-  bVar2 = bfx::ObstacleHandle::IsValid(&param_1->hObstacle);
+  bVar2 = bfx::ObstacleHandle::IsValid(&pObstacle->hObstacle);
   if (bVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_obstacle.cpp",0x7f,
                        ASSERT_TYPE_ASSERT,"( !pObstacle->hObstacle.IsValid() )","%s");
   }
-  Nav_SpaceConvertLocalToWorld(param_1->pSpace,&param_1->pos,&param_1->qRot,local_f0,&local_100);
+  Nav_SpaceConvertLocalToWorld
+            (pObstacle->pSpace,&pObstacle->pos,&pObstacle->qRot,local_f0,&local_100);
   local_128.m_x = (float)local_f0[0]._0_4_;
   local_128.m_y = (float)local_f0[0]._4_4_;
   local_128.m_z = (float)local_f0[0]._8_4_;
@@ -280,9 +281,9 @@ void __cdecl Nav_CreateObstacleHandle(nav_obstacle_s *param_1)
   local_148.m_y = local_100.v[1];
   local_148.m_z = local_100.v[2];
   local_148.m_w = local_100.v[3];
-  if (param_1->m_bUsesExtents == false) {
-    if (param_1->m_NumBoundaryPlanes < 1) {
-      bfx::ObstacleHandle::Release(&param_1->hObstacle);
+  if (pObstacle->m_bUsesExtents == false) {
+    if (pObstacle->m_NumBoundaryPlanes < 1) {
+      bfx::ObstacleHandle::Release(&pObstacle->hObstacle);
     }
     else {
       this = local_d8;
@@ -292,37 +293,38 @@ void __cdecl Nav_CreateObstacleHandle(nav_obstacle_s *param_1)
         this = this + 1;
         lVar6 = lVar6 + -1;
       } while (lVar6 != 0);
-      uVar1 = param_1->m_NumBoundaryPlanes;
+      uVar1 = pObstacle->m_NumBoundaryPlanes;
       if (0 < (int)uVar1) {
-        pfVar4 = &param_1->m_BoundaryPlanes[0].m_Normal._s_1.z;
+        pfVar4 = &pObstacle->m_BoundaryPlanes[0].m_Normal._s_1.z;
         uVar5 = (ulonglong)uVar1;
         do {
-          *(float *)((longlong)&local_148 + (4 - (longlong)param_1) + (longlong)pfVar4) =
+          *(float *)((longlong)&local_148 + (4 - (longlong)pObstacle) + (longlong)pfVar4) =
                ((vec3_t_s_1 *)(pfVar4 + -2))->x;
-          *(float *)((longlong)&local_148 + (8 - (longlong)param_1) + (longlong)pfVar4) = pfVar4[-1]
-          ;
-          *(float *)((longlong)&local_148 + (0xc - (longlong)param_1) + (longlong)pfVar4) = *pfVar4;
-          *(float *)(((longlong)&local_138 - (longlong)param_1) + (longlong)pfVar4) = pfVar4[1];
+          *(float *)((longlong)&local_148 + (8 - (longlong)pObstacle) + (longlong)pfVar4) =
+               pfVar4[-1];
+          *(float *)((longlong)&local_148 + (0xc - (longlong)pObstacle) + (longlong)pfVar4) =
+               *pfVar4;
+          *(float *)(((longlong)&local_138 - (longlong)pObstacle) + (longlong)pfVar4) = pfVar4[1];
           pfVar4 = pfVar4 + 4;
           uVar5 = uVar5 - 1;
         } while (uVar5 != 0);
       }
-      pOVar3 = bfx::CreateObstacle(&local_118,&param_1->pSpace->hSpace,&local_128,&local_148,
-                                   local_d8,uVar1,&param_1->obsData);
-      bfx::ObstacleHandle::operator=(&param_1->hObstacle,pOVar3);
+      pOVar3 = bfx::CreateObstacle(&local_118,&pObstacle->pSpace->hSpace,&local_128,&local_148,
+                                   local_d8,uVar1,&pObstacle->obsData);
+      bfx::ObstacleHandle::operator=(&pObstacle->hObstacle,pOVar3);
       bfx::ObstacleHandle::~ObstacleHandle(&local_118);
     }
   }
   else {
-    local_138.m_height = (param_1->extents).v[2];
-    local_138.m_width = (param_1->extents).v[1];
-    local_138.m_length = (param_1->extents).v[0];
-    pOVar3 = bfx::CreateObstacle(&local_118,&param_1->pSpace->hSpace,&local_128,&local_148,
-                                 &local_138,&param_1->obsData);
-    bfx::ObstacleHandle::operator=(&param_1->hObstacle,pOVar3);
+    local_138.m_height = (pObstacle->extents).v[2];
+    local_138.m_width = (pObstacle->extents).v[1];
+    local_138.m_length = (pObstacle->extents).v[0];
+    pOVar3 = bfx::CreateObstacle(&local_118,&pObstacle->pSpace->hSpace,&local_128,&local_148,
+                                 &local_138,&pObstacle->obsData);
+    bfx::ObstacleHandle::operator=(&pObstacle->hObstacle,pOVar3);
     bfx::ObstacleHandle::~ObstacleHandle(&local_118);
   }
-  param_1->m_bPending = false;
+  pObstacle->m_bPending = false;
   return;
 }
 
@@ -330,40 +332,40 @@ void __cdecl Nav_CreateObstacleHandle(nav_obstacle_s *param_1)
 // 140D63580  Nav_CreateObstacle  (game/nav_obstacle.cpp:162)
 
 bool __cdecl
-Nav_CreateObstacle(nav_space_s *param_1,vec3_t *param_2,vec4_t *param_3,BoxExtents *param_4,
-                  uint param_5,bool param_6,ObstacleDat *param_7)
+Nav_CreateObstacle(nav_space_s *pSpace,vec3_t *pos,vec4_t *qRot,BoxExtents *extents,uint id,
+                  bool bGlass,ObstacleDat *obsData)
 
 {
   bool bVar1;
-  nav_obstacle_s *pnVar2;
+  nav_obstacle_s *pObstacle;
   BoxExtents local_38;
   ObstacleDat local_28;
   
-  if (param_1 == (nav_space_s *)0x0) {
+  if (pSpace == (nav_space_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_obstacle.cpp",0xa5,
                        ASSERT_TYPE_ASSERT,"( pSpace )","%s");
   }
-  bVar1 = bfx::SpaceHandle::IsValid(&param_1->hSpace);
+  bVar1 = bfx::SpaceHandle::IsValid(&pSpace->hSpace);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_obstacle.cpp",0xa6,
                        ASSERT_TYPE_ASSERT,"( pSpace->hSpace.IsValid() )","%s");
   }
-  local_38.m_length = param_4->m_length;
-  local_38.m_width = param_4->m_width;
-  local_28.m_layerMask = param_7->m_layerMask;
-  local_28.m_obstacleBehavior = param_7->m_obstacleBehavior;
-  local_28.m_penaltyMult = param_7->m_penaltyMult;
-  local_28.m_obstacleBlockageFlags = param_7->m_obstacleBlockageFlags;
-  local_28.m_userData = param_7->m_userData;
-  local_28.m_obstacleName = param_7->m_obstacleName;
-  local_38.m_height = param_4->m_height;
-  pnVar2 = Nav_SetupObstacleByExtents(param_1,param_2,param_3,&local_38,param_5,param_6,&local_28);
-  if (pnVar2 != (nav_obstacle_s *)0x0) {
-    Nav_QueueObstacleCreation(pnVar2);
+  local_38.m_length = extents->m_length;
+  local_38.m_width = extents->m_width;
+  local_28.m_layerMask = obsData->m_layerMask;
+  local_28.m_obstacleBehavior = obsData->m_obstacleBehavior;
+  local_28.m_penaltyMult = obsData->m_penaltyMult;
+  local_28.m_obstacleBlockageFlags = obsData->m_obstacleBlockageFlags;
+  local_28.m_userData = obsData->m_userData;
+  local_28.m_obstacleName = obsData->m_obstacleName;
+  local_38.m_height = extents->m_height;
+  pObstacle = Nav_SetupObstacleByExtents(pSpace,pos,qRot,&local_38,id,bGlass,&local_28);
+  if (pObstacle != (nav_obstacle_s *)0x0) {
+    Nav_QueueObstacleCreation(pObstacle);
   }
-  return pnVar2 != (nav_obstacle_s *)0x0;
+  return pObstacle != (nav_obstacle_s *)0x0;
 }
 
 
@@ -371,47 +373,47 @@ Nav_CreateObstacle(nav_space_s *param_1,vec3_t *param_2,vec4_t *param_3,BoxExten
 
 bool __cdecl
 Nav_CreateObstacleNow
-          (nav_space_s *param_1,vec3_t *param_2,vec4_t *param_3,BoxExtents *param_4,uint param_5,
-          bool param_6,ObstacleDat *param_7)
+          (nav_space_s *pSpace,vec3_t *pos,vec4_t *qRot,BoxExtents *extents,uint id,bool bGlass,
+          ObstacleDat *obsData)
 
 {
   bool bVar1;
-  nav_obstacle_s *this;
+  nav_obstacle_s *pObstacle;
   BoxExtents local_38;
   ObstacleDat local_28;
   
-  if (param_1 == (nav_space_s *)0x0) {
+  if (pSpace == (nav_space_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_obstacle.cpp",0xb9,
                        ASSERT_TYPE_ASSERT,"( pSpace )","%s");
   }
-  bVar1 = bfx::SpaceHandle::IsValid(&param_1->hSpace);
+  bVar1 = bfx::SpaceHandle::IsValid(&pSpace->hSpace);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_obstacle.cpp",0xba,
                        ASSERT_TYPE_ASSERT,"( pSpace->hSpace.IsValid() )","%s");
   }
-  local_38.m_length = param_4->m_length;
-  local_38.m_width = param_4->m_width;
-  local_28.m_layerMask = param_7->m_layerMask;
-  local_28.m_obstacleBehavior = param_7->m_obstacleBehavior;
-  local_28.m_penaltyMult = param_7->m_penaltyMult;
-  local_28.m_obstacleBlockageFlags = param_7->m_obstacleBlockageFlags;
-  local_28.m_userData = param_7->m_userData;
-  local_28.m_obstacleName = param_7->m_obstacleName;
-  local_38.m_height = param_4->m_height;
-  this = Nav_SetupObstacleByExtents(param_1,param_2,param_3,&local_38,param_5,param_6,&local_28);
+  local_38.m_length = extents->m_length;
+  local_38.m_width = extents->m_width;
+  local_28.m_layerMask = obsData->m_layerMask;
+  local_28.m_obstacleBehavior = obsData->m_obstacleBehavior;
+  local_28.m_penaltyMult = obsData->m_penaltyMult;
+  local_28.m_obstacleBlockageFlags = obsData->m_obstacleBlockageFlags;
+  local_28.m_userData = obsData->m_userData;
+  local_28.m_obstacleName = obsData->m_obstacleName;
+  local_38.m_height = extents->m_height;
+  pObstacle = Nav_SetupObstacleByExtents(pSpace,pos,qRot,&local_38,id,bGlass,&local_28);
   bVar1 = false;
-  if (this != (nav_obstacle_s *)0x0) {
-    Nav_CreateObstacleHandle(this);
-    bVar1 = bfx::ObstacleHandle::IsValid(&this->hObstacle);
+  if (pObstacle != (nav_obstacle_s *)0x0) {
+    Nav_CreateObstacleHandle(pObstacle);
+    bVar1 = bfx::ObstacleHandle::IsValid(&pObstacle->hObstacle);
     if (bVar1) {
-      Nav_AddObstacleToSpace(param_1,this);
-      Nav_ClearCachedData(param_1);
+      Nav_AddObstacleToSpace(pSpace,pObstacle);
+      Nav_ClearCachedData(pSpace);
     }
     else {
-      bfx::ObstacleHandle::Release(&this->hObstacle);
-      Nav_FreeObstacle(this);
+      bfx::ObstacleHandle::Release(&pObstacle->hObstacle);
+      Nav_FreeObstacle(pObstacle);
     }
     bVar1 = true;
   }
@@ -423,8 +425,8 @@ Nav_CreateObstacleNow
 
 nav_obstacle_s * __cdecl
 Nav_SetupObstacleByBoundaries
-          (nav_space_s *param_1,vec3_t *param_2,vec4_t *param_3,nav_boundary_plane_s *param_4,
-          int param_5,uint param_6,bool param_7,ObstacleDat *param_8)
+          (nav_space_s *pSpace,vec3_t *pos,vec4_t *qRot,nav_boundary_plane_s *pPlanes,int numPlanes,
+          uint id,bool bGlass,ObstacleDat *obsData)
 
 {
   ulong64 uVar1;
@@ -439,19 +441,19 @@ Nav_SetupObstacleByBoundaries
   longlong lVar10;
   longlong lVar11;
   
-  if (param_1 == (nav_space_s *)0x0) {
+  if (pSpace == (nav_space_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_obstacle.cpp",0xd8,
                        ASSERT_TYPE_ASSERT,"( pSpace )","%s");
   }
-  bVar6 = bfx::SpaceHandle::IsValid(&param_1->hSpace);
+  bVar6 = bfx::SpaceHandle::IsValid(&pSpace->hSpace);
   if (!bVar6) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_obstacle.cpp",0xd9,
                        ASSERT_TYPE_ASSERT,"( pSpace->hSpace.IsValid() )","%s");
   }
-  lVar9 = (longlong)param_5;
-  if (0xc < param_5) {
+  lVar9 = (longlong)numPlanes;
+  if (0xc < numPlanes) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_obstacle.cpp",0xdb,
                        ASSERT_TYPE_ASSERT,"(numPlanes <= cMaxNumBoundaryPlanes)",
@@ -460,8 +462,8 @@ Nav_SetupObstacleByBoundaries
   }
   pnVar7 = Nav_AllocObstacle();
   if (pnVar7 != (nav_obstacle_s *)0x0) {
-    pnVar7->id = param_6;
-    Nav_SpaceConvertWorldToLocal(param_1,param_2,param_3,&pnVar7->pos,&pnVar7->qRot);
+    pnVar7->id = id;
+    Nav_SpaceConvertWorldToLocal(pSpace,pos,qRot,&pnVar7->pos,&pnVar7->qRot);
     lVar11 = 0;
     if (3 < lVar9) {
       lVar10 = (lVar9 - 4U >> 2) + 1;
@@ -469,35 +471,35 @@ Nav_SetupObstacleByBoundaries
       lVar11 = lVar10 * 4;
       do {
         ((vec3_t_s_1 *)(pfVar8 + -2))->x =
-             *(float *)((longlong)pfVar8 + (longlong)param_4 + (-0x6c - (longlong)pnVar7));
-        pfVar8[-1] = *(float *)((longlong)pfVar8 + (longlong)param_4 + (-0x68 - (longlong)pnVar7));
-        *pfVar8 = *(float *)((longlong)pfVar8 + (longlong)param_4 + (-100 - (longlong)pnVar7));
+             *(float *)((longlong)pfVar8 + (longlong)pPlanes + (-0x6c - (longlong)pnVar7));
+        pfVar8[-1] = *(float *)((longlong)pfVar8 + (longlong)pPlanes + (-0x68 - (longlong)pnVar7));
+        *pfVar8 = *(float *)((longlong)pfVar8 + (longlong)pPlanes + (-100 - (longlong)pnVar7));
         pfVar8[1] = (float)*(undefined4 *)
-                            ((longlong)pfVar8 + (longlong)param_4 + (-0x60 - (longlong)pnVar7));
+                            ((longlong)pfVar8 + (longlong)pPlanes + (-0x60 - (longlong)pnVar7));
         pfVar8[2] = (float)*(undefined4 *)
-                            ((longlong)pfVar8 + (longlong)param_4 + (-0x5c - (longlong)pnVar7));
+                            ((longlong)pfVar8 + (longlong)pPlanes + (-0x5c - (longlong)pnVar7));
         pfVar8[3] = (float)*(undefined4 *)
-                            ((longlong)pfVar8 + (longlong)param_4 + (-0x58 - (longlong)pnVar7));
+                            ((longlong)pfVar8 + (longlong)pPlanes + (-0x58 - (longlong)pnVar7));
         pfVar8[4] = (float)*(undefined4 *)
-                            ((longlong)pfVar8 + (longlong)param_4 + (-0x54 - (longlong)pnVar7));
+                            ((longlong)pfVar8 + (longlong)pPlanes + (-0x54 - (longlong)pnVar7));
         pfVar8[5] = (float)*(undefined4 *)
-                            ((longlong)pfVar8 + (longlong)param_4 + (-0x50 - (longlong)pnVar7));
+                            ((longlong)pfVar8 + (longlong)pPlanes + (-0x50 - (longlong)pnVar7));
         pfVar8[6] = (float)*(undefined4 *)
-                            ((longlong)pfVar8 + (longlong)param_4 + (-0x4c - (longlong)pnVar7));
+                            ((longlong)pfVar8 + (longlong)pPlanes + (-0x4c - (longlong)pnVar7));
         pfVar8[7] = (float)*(undefined4 *)
-                            ((longlong)pfVar8 + (longlong)param_4 + (-0x48 - (longlong)pnVar7));
+                            ((longlong)pfVar8 + (longlong)pPlanes + (-0x48 - (longlong)pnVar7));
         pfVar8[8] = (float)*(undefined4 *)
-                            ((longlong)pfVar8 + (longlong)param_4 + (-0x44 - (longlong)pnVar7));
+                            ((longlong)pfVar8 + (longlong)pPlanes + (-0x44 - (longlong)pnVar7));
         pfVar8[9] = (float)*(undefined4 *)
-                            ((longlong)pfVar8 + (longlong)param_4 + (-0x40 - (longlong)pnVar7));
+                            ((longlong)pfVar8 + (longlong)pPlanes + (-0x40 - (longlong)pnVar7));
         pfVar8[10] = (float)*(undefined4 *)
-                             ((longlong)pfVar8 + (longlong)param_4 + (-0x3c - (longlong)pnVar7));
+                             ((longlong)pfVar8 + (longlong)pPlanes + (-0x3c - (longlong)pnVar7));
         pfVar8[0xb] = (float)*(undefined4 *)
-                              ((longlong)pfVar8 + (longlong)param_4 + (-0x38 - (longlong)pnVar7));
+                              ((longlong)pfVar8 + (longlong)pPlanes + (-0x38 - (longlong)pnVar7));
         pfVar8[0xc] = (float)*(undefined4 *)
-                              ((longlong)pfVar8 + (longlong)param_4 + (-0x34 - (longlong)pnVar7));
+                              ((longlong)pfVar8 + (longlong)pPlanes + (-0x34 - (longlong)pnVar7));
         pfVar8[0xd] = (float)*(undefined4 *)
-                              ((longlong)pfVar8 + (longlong)param_4 + (-0x30 - (longlong)pnVar7));
+                              ((longlong)pfVar8 + (longlong)pPlanes + (-0x30 - (longlong)pnVar7));
         pfVar8 = pfVar8 + 0x10;
         lVar10 = lVar10 + -1;
       } while (lVar10 != 0);
@@ -507,32 +509,32 @@ Nav_SetupObstacleByBoundaries
       pfVar8 = &pnVar7->m_BoundaryPlanes[lVar11].m_Normal._s_1.z;
       do {
         ((vec3_t_s_1 *)(pfVar8 + -2))->x =
-             *(float *)((longlong)pfVar8 + (longlong)param_4 + (-0x6c - (longlong)pnVar7));
-        pfVar8[-1] = *(float *)((longlong)pfVar8 + (longlong)param_4 + (-0x68 - (longlong)pnVar7));
-        *pfVar8 = *(float *)((longlong)pfVar8 + (longlong)param_4 + (-100 - (longlong)pnVar7));
+             *(float *)((longlong)pfVar8 + (longlong)pPlanes + (-0x6c - (longlong)pnVar7));
+        pfVar8[-1] = *(float *)((longlong)pfVar8 + (longlong)pPlanes + (-0x68 - (longlong)pnVar7));
+        *pfVar8 = *(float *)((longlong)pfVar8 + (longlong)pPlanes + (-100 - (longlong)pnVar7));
         pfVar8[1] = (float)*(undefined4 *)
-                            ((longlong)pfVar8 + (longlong)param_4 + (-0x60 - (longlong)pnVar7));
+                            ((longlong)pfVar8 + (longlong)pPlanes + (-0x60 - (longlong)pnVar7));
         pfVar8 = pfVar8 + 4;
         lVar9 = lVar9 + -1;
       } while (lVar9 != 0);
     }
-    pnVar7->m_bGlass = param_7;
-    pnVar7->m_NumBoundaryPlanes = param_5;
+    pnVar7->m_bGlass = bGlass;
+    pnVar7->m_NumBoundaryPlanes = numPlanes;
     pnVar7->m_bUsesExtents = false;
     pnVar7->m_bDeleteMe = false;
     pnVar7->m_bPending = true;
-    OVar3 = param_8->m_obstacleBehavior;
-    fVar4 = param_8->m_penaltyMult;
-    uVar5 = param_8->m_obstacleBlockageFlags;
-    uVar1 = param_8->m_userData;
-    pcVar2 = param_8->m_obstacleName;
-    (pnVar7->obsData).m_layerMask = param_8->m_layerMask;
+    OVar3 = obsData->m_obstacleBehavior;
+    fVar4 = obsData->m_penaltyMult;
+    uVar5 = obsData->m_obstacleBlockageFlags;
+    uVar1 = obsData->m_userData;
+    pcVar2 = obsData->m_obstacleName;
+    (pnVar7->obsData).m_layerMask = obsData->m_layerMask;
     (pnVar7->obsData).m_obstacleBehavior = OVar3;
     (pnVar7->obsData).m_penaltyMult = fVar4;
     (pnVar7->obsData).m_obstacleBlockageFlags = uVar5;
     (pnVar7->obsData).m_userData = uVar1;
     (pnVar7->obsData).m_obstacleName = pcVar2;
-    pnVar7->pSpace = param_1;
+    pnVar7->pSpace = pSpace;
   }
   return pnVar7;
 }
@@ -541,38 +543,36 @@ Nav_SetupObstacleByBoundaries
 // 140D63420  Nav_CreateObstacle  (game/nav_obstacle.cpp:250)
 
 bool __cdecl
-Nav_CreateObstacle(nav_space_s *param_1,vec3_t *param_2,vec4_t *param_3,
-                  nav_boundary_plane_s *param_4,int param_5,uint param_6,bool param_7,
-                  ObstacleDat *param_8)
+Nav_CreateObstacle(nav_space_s *pSpace,vec3_t *pos,vec4_t *qRot,nav_boundary_plane_s *pPlanes,
+                  int numPlanes,uint id,bool bGlass,ObstacleDat *obsData)
 
 {
   bool bVar1;
-  nav_obstacle_s *pnVar2;
+  nav_obstacle_s *pObstacle;
   ObstacleDat local_28;
   
-  if (param_1 == (nav_space_s *)0x0) {
+  if (pSpace == (nav_space_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_obstacle.cpp",0xfd,
                        ASSERT_TYPE_ASSERT,"( pSpace )","%s");
   }
-  bVar1 = bfx::SpaceHandle::IsValid(&param_1->hSpace);
+  bVar1 = bfx::SpaceHandle::IsValid(&pSpace->hSpace);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_obstacle.cpp",0xfe,
                        ASSERT_TYPE_ASSERT,"( pSpace->hSpace.IsValid() )","%s");
   }
-  local_28.m_layerMask = param_8->m_layerMask;
-  local_28.m_obstacleBehavior = param_8->m_obstacleBehavior;
-  local_28.m_penaltyMult = param_8->m_penaltyMult;
-  local_28.m_obstacleBlockageFlags = param_8->m_obstacleBlockageFlags;
-  local_28.m_userData = param_8->m_userData;
-  local_28.m_obstacleName = param_8->m_obstacleName;
-  pnVar2 = Nav_SetupObstacleByBoundaries
-                     (param_1,param_2,param_3,param_4,param_5,param_6,param_7,&local_28);
-  if (pnVar2 != (nav_obstacle_s *)0x0) {
-    Nav_QueueObstacleCreation(pnVar2);
+  local_28.m_layerMask = obsData->m_layerMask;
+  local_28.m_obstacleBehavior = obsData->m_obstacleBehavior;
+  local_28.m_penaltyMult = obsData->m_penaltyMult;
+  local_28.m_obstacleBlockageFlags = obsData->m_obstacleBlockageFlags;
+  local_28.m_userData = obsData->m_userData;
+  local_28.m_obstacleName = obsData->m_obstacleName;
+  pObstacle = Nav_SetupObstacleByBoundaries(pSpace,pos,qRot,pPlanes,numPlanes,id,bGlass,&local_28);
+  if (pObstacle != (nav_obstacle_s *)0x0) {
+    Nav_QueueObstacleCreation(pObstacle);
   }
-  return pnVar2 != (nav_obstacle_s *)0x0;
+  return pObstacle != (nav_obstacle_s *)0x0;
 }
 
 
@@ -580,44 +580,43 @@ Nav_CreateObstacle(nav_space_s *param_1,vec3_t *param_2,vec4_t *param_3,
 
 bool __cdecl
 Nav_CreateObstacleNow
-          (nav_space_s *param_1,vec3_t *param_2,vec4_t *param_3,nav_boundary_plane_s *param_4,
-          int param_5,uint param_6,bool param_7,ObstacleDat *param_8)
+          (nav_space_s *pSpace,vec3_t *pos,vec4_t *qRot,nav_boundary_plane_s *pPlanes,int numPlanes,
+          uint id,bool bGlass,ObstacleDat *obsData)
 
 {
   bool bVar1;
-  nav_obstacle_s *this;
+  nav_obstacle_s *pObstacle;
   ObstacleDat local_28;
   
-  if (param_1 == (nav_space_s *)0x0) {
+  if (pSpace == (nav_space_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_obstacle.cpp",0x111,
                        ASSERT_TYPE_ASSERT,"( pSpace )","%s");
   }
-  bVar1 = bfx::SpaceHandle::IsValid(&param_1->hSpace);
+  bVar1 = bfx::SpaceHandle::IsValid(&pSpace->hSpace);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_obstacle.cpp",0x112,
                        ASSERT_TYPE_ASSERT,"( pSpace->hSpace.IsValid() )","%s");
   }
-  local_28.m_layerMask = param_8->m_layerMask;
-  local_28.m_obstacleBehavior = param_8->m_obstacleBehavior;
-  local_28.m_penaltyMult = param_8->m_penaltyMult;
-  local_28.m_obstacleBlockageFlags = param_8->m_obstacleBlockageFlags;
-  local_28.m_userData = param_8->m_userData;
-  local_28.m_obstacleName = param_8->m_obstacleName;
-  this = Nav_SetupObstacleByBoundaries
-                   (param_1,param_2,param_3,param_4,param_5,param_6,param_7,&local_28);
+  local_28.m_layerMask = obsData->m_layerMask;
+  local_28.m_obstacleBehavior = obsData->m_obstacleBehavior;
+  local_28.m_penaltyMult = obsData->m_penaltyMult;
+  local_28.m_obstacleBlockageFlags = obsData->m_obstacleBlockageFlags;
+  local_28.m_userData = obsData->m_userData;
+  local_28.m_obstacleName = obsData->m_obstacleName;
+  pObstacle = Nav_SetupObstacleByBoundaries(pSpace,pos,qRot,pPlanes,numPlanes,id,bGlass,&local_28);
   bVar1 = false;
-  if (this != (nav_obstacle_s *)0x0) {
-    Nav_CreateObstacleHandle(this);
-    bVar1 = bfx::ObstacleHandle::IsValid(&this->hObstacle);
+  if (pObstacle != (nav_obstacle_s *)0x0) {
+    Nav_CreateObstacleHandle(pObstacle);
+    bVar1 = bfx::ObstacleHandle::IsValid(&pObstacle->hObstacle);
     if (bVar1) {
-      Nav_AddObstacleToSpace(param_1,this);
-      Nav_ClearCachedData(param_1);
+      Nav_AddObstacleToSpace(pSpace,pObstacle);
+      Nav_ClearCachedData(pSpace);
     }
     else {
-      bfx::ObstacleHandle::Release(&this->hObstacle);
-      Nav_FreeObstacle(this);
+      bfx::ObstacleHandle::Release(&pObstacle->hObstacle);
+      Nav_FreeObstacle(pObstacle);
     }
     bVar1 = true;
   }
@@ -636,7 +635,7 @@ Nav_CreateObstacleNow
 void __cdecl Nav_ProcessPendingObstacleCreation(void)
 
 {
-  nav_obstacle_s *this;
+  nav_obstacle_s *pObstacle;
   bool bVar1;
   int iVar2;
   ulonglong uVar3;
@@ -661,22 +660,22 @@ void __cdecl Nav_ProcessPendingObstacleCreation(void)
     do {
       iVar6 = (int)uVar8;
       if (g_NavData.curPendingObstacleIdx == g_NavData.nextFreePendingObstacleIdx) break;
-      this = g_NavData.pendingObstacles[g_NavData.curPendingObstacleIdx];
-      if (this != (nav_obstacle_s *)0x0) {
-        if (this->m_bPending == false) {
+      pObstacle = g_NavData.pendingObstacles[g_NavData.curPendingObstacleIdx];
+      if (pObstacle != (nav_obstacle_s *)0x0) {
+        if (pObstacle->m_bPending == false) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_obstacle.cpp",0x13a,
                              ASSERT_TYPE_ASSERT,"( pObstacle->m_bPending )","%s");
         }
-        if (this->m_bDeleteMe == false) {
-          Nav_CreateObstacleHandle(this);
-          bVar1 = bfx::ObstacleHandle::IsValid(&this->hObstacle);
+        if (pObstacle->m_bDeleteMe == false) {
+          Nav_CreateObstacleHandle(pObstacle);
+          bVar1 = bfx::ObstacleHandle::IsValid(&pObstacle->hObstacle);
           if (bVar1) {
-            Nav_AddObstacleToSpace(this->pSpace,this);
+            Nav_AddObstacleToSpace(pObstacle->pSpace,pObstacle);
             if (0 < (longlong)uVar5) {
               uVar3 = uVar7;
               do {
-                if ((nav_space_s *)auStack_138[uVar3] == this->pSpace) goto LAB_140d66973;
+                if ((nav_space_s *)auStack_138[uVar3] == pObstacle->pSpace) goto LAB_140d66973;
                 uVar3 = uVar3 + 1;
               } while ((longlong)uVar3 < (longlong)uVar5);
             }
@@ -688,34 +687,35 @@ void __cdecl Nav_ProcessPendingObstacleCreation(void)
                                  "really? you added obstacles to %d different spaces in a single frame?"
                                 );
             }
-            auStack_138[uVar5] = this->pSpace;
+            auStack_138[uVar5] = pObstacle->pSpace;
             uVar8 = (ulonglong)(iVar6 + 1);
             uVar5 = uVar5 + 1;
           }
           else {
-            bfx::ObstacleHandle::Release(&this->hObstacle);
-            Nav_FreeObstacle(this);
+            bfx::ObstacleHandle::Release(&pObstacle->hObstacle);
+            Nav_FreeObstacle(pObstacle);
           }
 LAB_140d66973:
           uVar4 = (ulonglong)((int)uVar4 + 1);
         }
         else {
-          bVar1 = bfx::ObstacleHandle::IsValid(&this->hObstacle);
+          bVar1 = bfx::ObstacleHandle::IsValid(&pObstacle->hObstacle);
           if (bVar1) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_obstacle.cpp",0x13e,
                                ASSERT_TYPE_ASSERT,"( !pObstacle->hObstacle.IsValid() )","%s");
           }
-          if ((this->pNext != (nav_obstacle_s *)0x0) || (this->pPrev != (nav_obstacle_s *)0x0)) {
+          if ((pObstacle->pNext != (nav_obstacle_s *)0x0) ||
+             (pObstacle->pPrev != (nav_obstacle_s *)0x0)) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_obstacle.cpp",0x13f,
                                ASSERT_TYPE_ASSERT,"( !pObstacle->pNext && !pObstacle->pPrev )","%s")
             ;
           }
-          this->m_bDeleteMe = false;
-          this->m_bPending = false;
-          this->pSpace = (nav_space_s *)0x0;
-          Nav_FreeObstacle(this);
+          pObstacle->m_bDeleteMe = false;
+          pObstacle->m_bPending = false;
+          pObstacle->pSpace = (nav_space_s *)0x0;
+          Nav_FreeObstacle(pObstacle);
         }
       }
       iVar6 = (int)uVar8;
@@ -739,41 +739,41 @@ LAB_140d66973:
 // ptradd PTRADD 14baa1500 -1 8
 // ptradd PTRADD 14baa1500 -1 8
 
-void __cdecl Nav_DestroyObstacle(nav_obstacle_s *param_1,bool param_2)
+void __cdecl Nav_DestroyObstacle(nav_obstacle_s *pObs,bool bPreserveOrdering)
 
 {
-  nav_space_s *pnVar1;
+  nav_space_s *pSpace;
+  int iVar1;
   int iVar2;
-  int iVar3;
   
-  if (param_1 == (nav_obstacle_s *)0x0) {
+  if (pObs == (nav_obstacle_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_obstacle.cpp",0x176,
                        ASSERT_TYPE_ASSERT,"( pObs )","%s");
   }
-  if (param_1->m_bPending != false) {
-    iVar2 = Nav_GetMaxNumObstacles();
-    iVar3 = g_NavData.curPendingObstacleIdx;
+  if (pObs->m_bPending != false) {
+    iVar1 = Nav_GetMaxNumObstacles();
+    iVar2 = g_NavData.curPendingObstacleIdx;
     if (g_NavData.curPendingObstacleIdx != g_NavData.nextFreePendingObstacleIdx) {
-      while (g_NavData.pendingObstacles[iVar3] != param_1) {
-        iVar3 = (iVar3 + 1) % iVar2;
-        if (iVar3 == g_NavData.nextFreePendingObstacleIdx) {
-          Nav_FreeObstacle(param_1);
+      while (g_NavData.pendingObstacles[iVar2] != pObs) {
+        iVar2 = (iVar2 + 1) % iVar1;
+        if (iVar2 == g_NavData.nextFreePendingObstacleIdx) {
+          Nav_FreeObstacle(pObs);
           return;
         }
       }
-      g_NavData.pendingObstacles[iVar3] = (nav_obstacle_s *)0x0;
+      g_NavData.pendingObstacles[iVar2] = (nav_obstacle_s *)0x0;
     }
-    Nav_FreeObstacle(param_1);
+    Nav_FreeObstacle(pObs);
     return;
   }
-  bfx::DestroyObstacle(&param_1->hObstacle);
-  bfx::ObstacleHandle::Release(&param_1->hObstacle);
-  pnVar1 = param_1->pSpace;
-  Nav_RemoveObstacleFromSpace(pnVar1,param_1,param_2);
-  param_1->pSpace = (nav_space_s *)0x0;
-  Nav_ClearCachedData(pnVar1);
-  Nav_FreeObstacle(param_1);
+  bfx::DestroyObstacle(&pObs->hObstacle);
+  bfx::ObstacleHandle::Release(&pObs->hObstacle);
+  pSpace = pObs->pSpace;
+  Nav_RemoveObstacleFromSpace(pSpace,pObs,bPreserveOrdering);
+  pObs->pSpace = (nav_space_s *)0x0;
+  Nav_ClearCachedData(pSpace);
+  Nav_FreeObstacle(pObs);
   return;
 }
 
@@ -819,34 +819,34 @@ void __cdecl Nav_DestroyObstacle(nav_obstacle_s *param_1,bool param_2)
 
 void __cdecl
 Nav_CreateObstacleByEnt
-          (nav_space_s *param_1,gentity_s *param_2,float param_3,uint param_4,uint param_5,
-          bool param_6,uint param_7)
+          (nav_space_s *pSpace,gentity_s *pEnt,float penalty,uint layerFlags,uint blockageFlags,
+          bool bNow,uint userDataFlags)
 
 {
   vec3_t *pvVar1;
   short sVar2;
   ushort uVar3;
-  nav_space_s *pnVar4;
-  nav_obstacle_bounds_s *pnVar5;
-  nav_obstacle_hull_s *pnVar6;
-  nav_boundary_plane_s *pnVar7;
-  undefined1 auVar8 [16];
-  bool bVar9;
-  ObstacleBehavior OVar10;
-  nav_obstacle_s *pnVar11;
-  nav_obstacle_s *pnVar12;
-  longlong lVar13;
-  ulonglong uVar14;
-  int iVar15;
-  uint uVar16;
-  vec3_t *pvVar17;
-  ulonglong uVar18;
-  bool bVar19;
-  undefined1 auVar20 [16];
-  float fVar21;
-  float fVar22;
-  float fVar23;
-  float fVar24;
+  nav_space_s *pSpace_00;
+  nav_obstacle_bounds_s *pnVar4;
+  nav_obstacle_hull_s *pnVar5;
+  nav_boundary_plane_s *pPlanes;
+  undefined1 auVar6 [16];
+  bool bVar7;
+  ObstacleBehavior OVar8;
+  nav_obstacle_s *pnVar9;
+  nav_obstacle_s *pnVar10;
+  longlong lVar11;
+  ulonglong uVar12;
+  int iVar13;
+  uint uVar14;
+  vec3_t *angles;
+  ulonglong uVar15;
+  bool bPreserveOrdering;
+  undefined1 auVar16 [16];
+  float fVar17;
+  float fVar18;
+  float fVar19;
+  float fVar20;
   undefined1 auStackY_2d8 [32];
   int local_294;
   ObstacleDat local_228;
@@ -861,19 +861,19 @@ Nav_CreateObstacleByEnt
   ulonglong local_98;
   
   local_98 = __security_cookie ^ (ulonglong)auStackY_2d8;
-  uVar14 = 0;
-  iVar15 = 0;
-  if (param_1 == (nav_space_s *)0x0) {
+  uVar12 = 0;
+  iVar13 = 0;
+  if (pSpace == (nav_space_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_obstacle.cpp",0x19f,
                        ASSERT_TYPE_ASSERT,"( pSpace )","%s");
   }
-  if (param_2 == (gentity_s *)0x0) {
+  if (pEnt == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_obstacle.cpp",0x1a0,
                        ASSERT_TYPE_ASSERT,"( pEnt )","%s");
   }
-  if ((param_7 >> 0x1b & 1) != 0 && (param_7 & 0xf7ffffff) != 0) {
+  if ((userDataFlags >> 0x1b & 1) != 0 && (userDataFlags & 0xf7ffffff) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_obstacle.cpp",0x1a1,
                        ASSERT_TYPE_ASSERT,
@@ -882,66 +882,65 @@ Nav_CreateObstacleByEnt
                        "%s\n\tCan\'t set player obstacle user data flag when setting other user data flags"
                       );
   }
-  bVar9 = Nav_MeshLoaded();
-  if (bVar9) {
-    if (param_2 == (gentity_s *)0x0) {
+  bVar7 = Nav_MeshLoaded();
+  if (bVar7) {
+    if (pEnt == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_obstacle.cpp",0x1fc,
                          ASSERT_TYPE_ASSERT,"( pEnt )","%s");
     }
-    sVar2 = (param_2->s).number;
+    sVar2 = (pEnt->s).number;
     Sys_ProfBeginNamedEvent(0xffffffff,"Nav_DestroyObstacleByID");
-    bVar9 = g_NavData.bShuttingDown;
-    bVar19 = g_NavData.bShuttingDown == false;
-    pnVar11 = Nav_GetFirstObstacle();
-    uVar18 = uVar14;
-    while (pnVar11 != (nav_obstacle_s *)0x0) {
-      pnVar12 = Nav_GetNextObstacle(pnVar11);
-      if ((pnVar11->id == (int)sVar2) && (pnVar11->m_bGlass == false)) {
-        if (pnVar11->pSpace != (nav_space_s *)0x0) {
-          lVar13 = 0;
-          if (0 < (longlong)uVar14) {
+    bVar7 = g_NavData.bShuttingDown;
+    bPreserveOrdering = g_NavData.bShuttingDown == false;
+    pnVar9 = Nav_GetFirstObstacle();
+    uVar15 = uVar12;
+    while (pnVar9 != (nav_obstacle_s *)0x0) {
+      pnVar10 = Nav_GetNextObstacle(pnVar9);
+      if ((pnVar9->id == (int)sVar2) && (pnVar9->m_bGlass == false)) {
+        if (pnVar9->pSpace != (nav_space_s *)0x0) {
+          lVar11 = 0;
+          if (0 < (longlong)uVar12) {
             do {
-              if ((nav_space_s *)alStack_198[lVar13] == pnVar11->pSpace) goto LAB_140d63d0c;
-              lVar13 = lVar13 + 1;
-            } while (lVar13 < (longlong)uVar14);
+              if ((nav_space_s *)alStack_198[lVar11] == pnVar9->pSpace) goto LAB_140d63d0c;
+              lVar11 = lVar11 + 1;
+            } while (lVar11 < (longlong)uVar12);
           }
-          if (0x1f < (longlong)uVar14) {
+          if (0x1f < (longlong)uVar12) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_obstacle.cpp",0x272,
                                ASSERT_TYPE_ASSERT,"(numSpaces < cMaxNumSpaces)",
                                "%s\n\ta single ent produced more than %d obstacles spread across more than %d spaces? really?"
                               );
           }
-          uVar18 = (ulonglong)((int)uVar18 + 1);
-          alStack_198[uVar14] = (longlong)pnVar11->pSpace;
-          uVar14 = uVar14 + 1;
+          uVar15 = (ulonglong)((int)uVar15 + 1);
+          alStack_198[uVar12] = (longlong)pnVar9->pSpace;
+          uVar12 = uVar12 + 1;
         }
 LAB_140d63d0c:
-        pnVar11->m_bDeleteMe = true;
+        pnVar9->m_bDeleteMe = true;
       }
-      iVar15 = (int)uVar18;
-      pnVar11 = pnVar12;
+      iVar13 = (int)uVar15;
+      pnVar9 = pnVar10;
     }
-    lVar13 = 0;
-    if ((bVar9 != false) && (0 < iVar15)) {
+    lVar11 = 0;
+    if ((bVar7 != false) && (0 < iVar13)) {
       do {
-        pnVar4 = (nav_space_s *)alStack_198[lVar13];
-        Nav_RemoveObstaclesMarkedForDeleteFromSpace(pnVar4,bVar19);
-        Nav_ClearCachedData(pnVar4);
-        lVar13 = lVar13 + 1;
-      } while (lVar13 < iVar15);
+        pSpace_00 = (nav_space_s *)alStack_198[lVar11];
+        Nav_RemoveObstaclesMarkedForDeleteFromSpace(pSpace_00,bPreserveOrdering);
+        Nav_ClearCachedData(pSpace_00);
+        lVar11 = lVar11 + 1;
+      } while (lVar11 < iVar13);
     }
     Sys_ProfEndNamedEvent();
-    uVar16 = (uint)(param_2->s).number;
-    OVar10 = OBSTACLE_BEHAVIOR_AUTOMATIC;
-    if (param_5 == 0x2000) {
-      OVar10 = OBSTACLE_BEHAVIOR_PENALTY_IMPASSABLE;
+    uVar14 = (uint)(pEnt->s).number;
+    OVar8 = OBSTACLE_BEHAVIOR_AUTOMATIC;
+    if (blockageFlags == 0x2000) {
+      OVar8 = OBSTACLE_BEHAVIOR_PENALTY_IMPASSABLE;
     }
-    uVar14 = (ulonglong)param_7;
-    if (((param_2->r).modelType == '\x05') && (iVar15 = (param_2->s).index.brushModel, iVar15 != 0))
-    {
-      uVar3 = (cm.mapEnts)->cmodels[iVar15].navObstacleIdx;
+    uVar12 = (ulonglong)userDataFlags;
+    if (((pEnt->r).modelType == '\x05') && (iVar13 = (pEnt->s).index.brushModel, iVar13 != 0)) {
+      uVar3 = (cm.mapEnts)->cmodels[iVar13].navObstacleIdx;
       if (uVar3 != 0xffff) {
         if (g_NavData.numObstacleBounds <= (int)(uint)uVar3) {
           if (g_NavData.numResources < 1) {
@@ -959,25 +958,25 @@ LAB_140d63d0c:
                               );
           }
         }
-        pnVar5 = g_NavData.obstacleBounds[uVar3];
-        if (pnVar5 == (nav_obstacle_bounds_s *)0x0) {
+        pnVar4 = g_NavData.obstacleBounds[uVar3];
+        if (pnVar4 == (nav_obstacle_bounds_s *)0x0) {
           return;
         }
-        if (pnVar5->m_NumHulls < 1) {
+        if (pnVar4->m_NumHulls < 1) {
           return;
         }
-        pvVar17 = &(param_2->r).currentAngles;
-        AnglesToQuat(pvVar17,&local_1f8);
+        angles = &(pEnt->r).currentAngles;
+        AnglesToQuat(angles,&local_1f8);
         local_294 = 0;
-        if (pnVar5->m_NumHulls < 1) {
+        if (pnVar4->m_NumHulls < 1) {
           return;
         }
-        fVar22 = 2.0;
-        lVar13 = 0;
+        fVar18 = 2.0;
+        lVar11 = 0;
         do {
-          pnVar6 = pnVar5->m_Hulls;
-          AnglesToAxis(pvVar17,&local_1c8);
-          pvVar1 = (vec3_t *)((longlong)&pnVar6->m_Offset + lVar13);
+          pnVar5 = pnVar4->m_Hulls;
+          AnglesToAxis(angles,&local_1c8);
+          pvVar1 = (vec3_t *)((longlong)&pnVar5->m_Offset + lVar11);
           if (pvVar1 == &local_208) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_math.h",0x1d6,
@@ -985,218 +984,218 @@ LAB_140d63d0c:
           }
           local_208.v[0] =
                (float)local_1c8._0_4_ * pvVar1->v[0] + (float)local_1c8._12_4_ * pvVar1->v[1] +
-               (float)local_1c8._24_4_ * pvVar1->v[2] + (param_2->r).currentOrigin.v[0];
+               (float)local_1c8._24_4_ * pvVar1->v[2] + (pEnt->r).currentOrigin.v[0];
           local_208.v[1] =
                (float)local_1c8._4_4_ * pvVar1->v[0] + (float)local_1c8._16_4_ * pvVar1->v[1] +
-               (float)local_1c8._28_4_ * pvVar1->v[2] + (param_2->r).currentOrigin.v[1];
+               (float)local_1c8._28_4_ * pvVar1->v[2] + (pEnt->r).currentOrigin.v[1];
           local_208.v[2] =
                pvVar1->v[0] * (float)local_1c8._8_4_ + pvVar1->v[1] * (float)local_1c8._20_4_ +
-               pvVar1->v[2] * (float)local_1c8._32_4_ + (param_2->r).currentOrigin.v[2];
-          if ((&pnVar6->m_bUseBounds)[lVar13] == false) {
-            local_228.m_obstacleBehavior = OVar10;
-            local_228.m_layerMask = param_4;
-            local_228.m_obstacleBlockageFlags = param_5;
-            local_228.m_penaltyMult = param_3;
-            iVar15 = *(int *)((longlong)&pnVar6->m_NumBoundaries + lVar13);
-            pnVar7 = *(nav_boundary_plane_s **)((longlong)&pnVar6->m_Boundaries + lVar13);
+               pvVar1->v[2] * (float)local_1c8._32_4_ + (pEnt->r).currentOrigin.v[2];
+          if ((&pnVar5->m_bUseBounds)[lVar11] == false) {
+            local_228.m_obstacleBehavior = OVar8;
+            local_228.m_layerMask = layerFlags;
+            local_228.m_obstacleBlockageFlags = blockageFlags;
+            local_228.m_penaltyMult = penalty;
+            iVar13 = *(int *)((longlong)&pnVar5->m_NumBoundaries + lVar11);
+            pPlanes = *(nav_boundary_plane_s **)((longlong)&pnVar5->m_Boundaries + lVar11);
             local_228.m_obstacleName = (char *)0x0;
-            if (param_6) {
-              local_228.m_userData = uVar14;
+            if (bNow) {
+              local_228.m_userData = uVar12;
               Nav_CreateObstacleNow
-                        (param_1,&local_208,&local_1f8,pnVar7,iVar15,uVar16,false,&local_228);
+                        (pSpace,&local_208,&local_1f8,pPlanes,iVar13,uVar14,false,&local_228);
             }
             else {
-              local_228.m_userData = uVar14;
-              Nav_CreateObstacle(param_1,&local_208,&local_1f8,pnVar7,iVar15,uVar16,false,&local_228
+              local_228.m_userData = uVar12;
+              Nav_CreateObstacle(pSpace,&local_208,&local_1f8,pPlanes,iVar13,uVar14,false,&local_228
                                 );
             }
           }
           else {
-            fVar24 = fVar22 * *(float *)((longlong)&pnVar6->m_BoundsZ + lVar13);
-            fVar21 = fVar22 * *(float *)((longlong)&pnVar6->m_BoundsX + lVar13);
-            fVar23 = fVar22 * *(float *)((longlong)&pnVar6->m_BoundsY + lVar13);
-            if (param_6) {
-              local_228.m_obstacleBehavior = OVar10;
-              local_228.m_layerMask = param_4;
-              local_228.m_obstacleBlockageFlags = param_5;
-              local_228.m_penaltyMult = param_3;
-              fStack_1e0 = fVar24;
-              auVar8 = _local_1e8;
+            fVar20 = fVar18 * *(float *)((longlong)&pnVar5->m_BoundsZ + lVar11);
+            fVar17 = fVar18 * *(float *)((longlong)&pnVar5->m_BoundsX + lVar11);
+            fVar19 = fVar18 * *(float *)((longlong)&pnVar5->m_BoundsY + lVar11);
+            if (bNow) {
+              local_228.m_obstacleBehavior = OVar8;
+              local_228.m_layerMask = layerFlags;
+              local_228.m_obstacleBlockageFlags = blockageFlags;
+              local_228.m_penaltyMult = penalty;
+              fStack_1e0 = fVar20;
+              auVar6 = _local_1e8;
               local_228.m_obstacleName = (char *)0x0;
-              local_1e8._4_4_ = fVar23;
-              local_1e8._0_4_ = fVar21;
-              _fStack_1e0 = auVar8._8_8_;
-              local_228.m_userData = uVar14;
+              local_1e8._4_4_ = fVar19;
+              local_1e8._0_4_ = fVar17;
+              _fStack_1e0 = auVar6._8_8_;
+              local_228.m_userData = uVar12;
               Nav_CreateObstacleNow
-                        (param_1,&local_208,&local_1f8,(BoxExtents *)local_1e8,uVar16,false,
+                        (pSpace,&local_208,&local_1f8,(BoxExtents *)local_1e8,uVar14,false,
                          &local_228);
             }
             else {
-              if (param_1 == (nav_space_s *)0x0) {
+              if (pSpace == (nav_space_s *)0x0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_obstacle.cpp",
                                    0xa5,ASSERT_TYPE_ASSERT,"( pSpace )","%s");
               }
-              bVar9 = bfx::SpaceHandle::IsValid(&param_1->hSpace);
-              if (!bVar9) {
+              bVar7 = bfx::SpaceHandle::IsValid(&pSpace->hSpace);
+              if (!bVar7) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_obstacle.cpp",
                                    0xa6,ASSERT_TYPE_ASSERT,"( pSpace->hSpace.IsValid() )","%s");
               }
-              if (param_1 == (nav_space_s *)0x0) {
+              if (pSpace == (nav_space_s *)0x0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_obstacle.cpp",
                                    0x5e,ASSERT_TYPE_ASSERT,"( pSpace )","%s");
               }
-              bVar9 = bfx::SpaceHandle::IsValid(&param_1->hSpace);
-              if (!bVar9) {
+              bVar7 = bfx::SpaceHandle::IsValid(&pSpace->hSpace);
+              if (!bVar7) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_obstacle.cpp",
                                    0x5f,ASSERT_TYPE_ASSERT,"( pSpace->hSpace.IsValid() )","%s");
               }
-              pnVar11 = Nav_AllocObstacle();
-              if (pnVar11 != (nav_obstacle_s *)0x0) {
-                pnVar11->id = uVar16;
-                (pnVar11->obsData).m_layerMask = param_4;
-                (pnVar11->obsData).m_obstacleBehavior = OVar10;
-                (pnVar11->obsData).m_penaltyMult = param_3;
-                (pnVar11->obsData).m_obstacleBlockageFlags = param_5;
-                (pnVar11->obsData).m_userData = uVar14;
-                (pnVar11->obsData).m_obstacleName = (char *)0x0;
+              pnVar9 = Nav_AllocObstacle();
+              if (pnVar9 != (nav_obstacle_s *)0x0) {
+                pnVar9->id = uVar14;
+                (pnVar9->obsData).m_layerMask = layerFlags;
+                (pnVar9->obsData).m_obstacleBehavior = OVar8;
+                (pnVar9->obsData).m_penaltyMult = penalty;
+                (pnVar9->obsData).m_obstacleBlockageFlags = blockageFlags;
+                (pnVar9->obsData).m_userData = uVar12;
+                (pnVar9->obsData).m_obstacleName = (char *)0x0;
                 Nav_SpaceConvertWorldToLocal
-                          (param_1,&local_208,&local_1f8,&pnVar11->pos,&pnVar11->qRot);
-                (pnVar11->extents).v[0] = fVar21;
-                (pnVar11->extents).v[1] = fVar23;
-                (pnVar11->extents).v[2] = fVar24;
-                pnVar11->m_NumBoundaryPlanes = 0;
-                pnVar11->m_bUsesExtents = true;
-                pnVar11->m_bGlass = false;
-                pnVar11->m_bDeleteMe = false;
-                pnVar11->m_bPending = true;
-                pnVar11->pSpace = param_1;
-                Nav_QueueObstacleCreation(pnVar11);
+                          (pSpace,&local_208,&local_1f8,&pnVar9->pos,&pnVar9->qRot);
+                (pnVar9->extents).v[0] = fVar17;
+                (pnVar9->extents).v[1] = fVar19;
+                (pnVar9->extents).v[2] = fVar20;
+                pnVar9->m_NumBoundaryPlanes = 0;
+                pnVar9->m_bUsesExtents = true;
+                pnVar9->m_bGlass = false;
+                pnVar9->m_bDeleteMe = false;
+                pnVar9->m_bPending = true;
+                pnVar9->pSpace = pSpace;
+                Nav_QueueObstacleCreation(pnVar9);
               }
             }
           }
-          lVar13 = lVar13 + 0x28;
+          lVar11 = lVar11 + 0x28;
           local_294 = local_294 + 1;
-          if (pnVar5->m_NumHulls <= local_294) {
+          if (pnVar4->m_NumHulls <= local_294) {
             return;
           }
         } while( true );
       }
     }
-    local_1d8 = *(ulonglong *)((longlong)&(param_2->r).box.halfSize + 4);
-    auVar20._8_8_ = 0;
-    auVar20._0_8_ = local_1d8;
-    _local_1e8 = *(undefined1 (*) [16])&(param_2->r).box;
-    auVar8 = vshufps_avx(_local_1e8,_local_1e8,0xaa);
-    auVar20 = vshufps_avx(auVar20,auVar20,0x55);
-    local_208.v[0] = (float)local_1e8._0_4_ + (param_2->r).currentOrigin.v[0];
-    local_208.v[1] = (float)local_1e8._4_4_ + (param_2->r).currentOrigin.v[1];
-    local_208.v[2] = auVar8._0_4_ + -18.0 + (param_2->r).currentOrigin.v[2];
-    fVar22 = fStack_1dc * 2.0;
-    fVar24 = (float)local_1d8 * 2.0;
-    fVar21 = (auVar20._0_4_ + 18.0) * 2.0;
-    AnglesToQuat(&(param_2->r).currentAngles,&local_1f8);
-    uVar16 = (uint)(param_2->s).number;
-    if (param_6) {
-      if (param_1 == (nav_space_s *)0x0) {
+    local_1d8 = *(ulonglong *)((longlong)&(pEnt->r).box.halfSize + 4);
+    auVar16._8_8_ = 0;
+    auVar16._0_8_ = local_1d8;
+    _local_1e8 = *(undefined1 (*) [16])&(pEnt->r).box;
+    auVar6 = vshufps_avx(_local_1e8,_local_1e8,0xaa);
+    auVar16 = vshufps_avx(auVar16,auVar16,0x55);
+    local_208.v[0] = (float)local_1e8._0_4_ + (pEnt->r).currentOrigin.v[0];
+    local_208.v[1] = (float)local_1e8._4_4_ + (pEnt->r).currentOrigin.v[1];
+    local_208.v[2] = auVar6._0_4_ + -18.0 + (pEnt->r).currentOrigin.v[2];
+    fVar18 = fStack_1dc * 2.0;
+    fVar20 = (float)local_1d8 * 2.0;
+    fVar17 = (auVar16._0_4_ + 18.0) * 2.0;
+    AnglesToQuat(&(pEnt->r).currentAngles,&local_1f8);
+    uVar14 = (uint)(pEnt->s).number;
+    if (bNow) {
+      if (pSpace == (nav_space_s *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_obstacle.cpp",0xb9,
                            ASSERT_TYPE_ASSERT,"( pSpace )","%s");
       }
-      bVar9 = bfx::SpaceHandle::IsValid(&param_1->hSpace);
-      if (!bVar9) {
+      bVar7 = bfx::SpaceHandle::IsValid(&pSpace->hSpace);
+      if (!bVar7) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_obstacle.cpp",0xba,
                            ASSERT_TYPE_ASSERT,"( pSpace->hSpace.IsValid() )","%s");
       }
-      if (param_1 == (nav_space_s *)0x0) {
+      if (pSpace == (nav_space_s *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_obstacle.cpp",0x5e,
                            ASSERT_TYPE_ASSERT,"( pSpace )","%s");
       }
-      bVar9 = bfx::SpaceHandle::IsValid(&param_1->hSpace);
-      if (!bVar9) {
+      bVar7 = bfx::SpaceHandle::IsValid(&pSpace->hSpace);
+      if (!bVar7) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_obstacle.cpp",0x5f,
                            ASSERT_TYPE_ASSERT,"( pSpace->hSpace.IsValid() )","%s");
       }
-      pnVar11 = Nav_AllocObstacle();
-      if (pnVar11 != (nav_obstacle_s *)0x0) {
-        pnVar11->id = uVar16;
-        (pnVar11->obsData).m_layerMask = param_4;
-        (pnVar11->obsData).m_obstacleBehavior = OVar10;
-        (pnVar11->obsData).m_penaltyMult = param_3;
-        (pnVar11->obsData).m_obstacleBlockageFlags = param_5;
-        (pnVar11->obsData).m_userData = uVar14;
-        (pnVar11->obsData).m_obstacleName = (char *)0x0;
-        Nav_SpaceConvertWorldToLocal(param_1,&local_208,&local_1f8,&pnVar11->pos,&pnVar11->qRot);
-        (pnVar11->extents).v[0] = fVar22;
-        (pnVar11->extents).v[1] = fVar24;
-        (pnVar11->extents).v[2] = fVar21;
-        pnVar11->m_NumBoundaryPlanes = 0;
-        pnVar11->m_bUsesExtents = true;
-        pnVar11->m_bGlass = false;
-        pnVar11->m_bDeleteMe = false;
-        pnVar11->m_bPending = true;
-        pnVar11->pSpace = param_1;
-        Nav_CreateObstacleHandle(pnVar11);
-        bVar9 = bfx::ObstacleHandle::IsValid(&pnVar11->hObstacle);
-        if (bVar9) {
-          Nav_AddObstacleToSpace(param_1,pnVar11);
-          Nav_ClearCachedData(param_1);
+      pnVar9 = Nav_AllocObstacle();
+      if (pnVar9 != (nav_obstacle_s *)0x0) {
+        pnVar9->id = uVar14;
+        (pnVar9->obsData).m_layerMask = layerFlags;
+        (pnVar9->obsData).m_obstacleBehavior = OVar8;
+        (pnVar9->obsData).m_penaltyMult = penalty;
+        (pnVar9->obsData).m_obstacleBlockageFlags = blockageFlags;
+        (pnVar9->obsData).m_userData = uVar12;
+        (pnVar9->obsData).m_obstacleName = (char *)0x0;
+        Nav_SpaceConvertWorldToLocal(pSpace,&local_208,&local_1f8,&pnVar9->pos,&pnVar9->qRot);
+        (pnVar9->extents).v[0] = fVar18;
+        (pnVar9->extents).v[1] = fVar20;
+        (pnVar9->extents).v[2] = fVar17;
+        pnVar9->m_NumBoundaryPlanes = 0;
+        pnVar9->m_bUsesExtents = true;
+        pnVar9->m_bGlass = false;
+        pnVar9->m_bDeleteMe = false;
+        pnVar9->m_bPending = true;
+        pnVar9->pSpace = pSpace;
+        Nav_CreateObstacleHandle(pnVar9);
+        bVar7 = bfx::ObstacleHandle::IsValid(&pnVar9->hObstacle);
+        if (bVar7) {
+          Nav_AddObstacleToSpace(pSpace,pnVar9);
+          Nav_ClearCachedData(pSpace);
         }
         else {
-          bfx::ObstacleHandle::Release(&pnVar11->hObstacle);
-          Nav_FreeObstacle(pnVar11);
+          bfx::ObstacleHandle::Release(&pnVar9->hObstacle);
+          Nav_FreeObstacle(pnVar9);
         }
       }
     }
     else {
-      if (param_1 == (nav_space_s *)0x0) {
+      if (pSpace == (nav_space_s *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_obstacle.cpp",0xa5,
                            ASSERT_TYPE_ASSERT,"( pSpace )","%s");
       }
-      bVar9 = bfx::SpaceHandle::IsValid(&param_1->hSpace);
-      if (!bVar9) {
+      bVar7 = bfx::SpaceHandle::IsValid(&pSpace->hSpace);
+      if (!bVar7) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_obstacle.cpp",0xa6,
                            ASSERT_TYPE_ASSERT,"( pSpace->hSpace.IsValid() )","%s");
       }
-      if (param_1 == (nav_space_s *)0x0) {
+      if (pSpace == (nav_space_s *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_obstacle.cpp",0x5e,
                            ASSERT_TYPE_ASSERT,"( pSpace )","%s");
       }
-      bVar9 = bfx::SpaceHandle::IsValid(&param_1->hSpace);
-      if (!bVar9) {
+      bVar7 = bfx::SpaceHandle::IsValid(&pSpace->hSpace);
+      if (!bVar7) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_obstacle.cpp",0x5f,
                            ASSERT_TYPE_ASSERT,"( pSpace->hSpace.IsValid() )","%s");
       }
-      pnVar11 = Nav_AllocObstacle();
-      if (pnVar11 != (nav_obstacle_s *)0x0) {
-        pnVar11->id = uVar16;
-        (pnVar11->obsData).m_layerMask = param_4;
-        (pnVar11->obsData).m_obstacleBehavior = OVar10;
-        (pnVar11->obsData).m_penaltyMult = param_3;
-        (pnVar11->obsData).m_obstacleBlockageFlags = param_5;
-        (pnVar11->obsData).m_userData = uVar14;
-        (pnVar11->obsData).m_obstacleName = (char *)0x0;
-        Nav_SpaceConvertWorldToLocal(param_1,&local_208,&local_1f8,&pnVar11->pos,&pnVar11->qRot);
-        (pnVar11->extents).v[0] = fVar22;
-        (pnVar11->extents).v[1] = fVar24;
-        (pnVar11->extents).v[2] = fVar21;
-        pnVar11->m_NumBoundaryPlanes = 0;
-        pnVar11->m_bUsesExtents = true;
-        pnVar11->m_bGlass = false;
-        pnVar11->m_bDeleteMe = false;
-        pnVar11->m_bPending = true;
-        pnVar11->pSpace = param_1;
-        Nav_QueueObstacleCreation(pnVar11);
+      pnVar9 = Nav_AllocObstacle();
+      if (pnVar9 != (nav_obstacle_s *)0x0) {
+        pnVar9->id = uVar14;
+        (pnVar9->obsData).m_layerMask = layerFlags;
+        (pnVar9->obsData).m_obstacleBehavior = OVar8;
+        (pnVar9->obsData).m_penaltyMult = penalty;
+        (pnVar9->obsData).m_obstacleBlockageFlags = blockageFlags;
+        (pnVar9->obsData).m_userData = uVar12;
+        (pnVar9->obsData).m_obstacleName = (char *)0x0;
+        Nav_SpaceConvertWorldToLocal(pSpace,&local_208,&local_1f8,&pnVar9->pos,&pnVar9->qRot);
+        (pnVar9->extents).v[0] = fVar18;
+        (pnVar9->extents).v[1] = fVar20;
+        (pnVar9->extents).v[2] = fVar17;
+        pnVar9->m_NumBoundaryPlanes = 0;
+        pnVar9->m_bUsesExtents = true;
+        pnVar9->m_bGlass = false;
+        pnVar9->m_bDeleteMe = false;
+        pnVar9->m_bPending = true;
+        pnVar9->pSpace = pSpace;
+        Nav_QueueObstacleCreation(pnVar9);
       }
     }
   }
@@ -1224,78 +1223,78 @@ LAB_140d63d0c:
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Nav_DestroyObstacleByEnt(gentity_s *param_1)
+void __cdecl Nav_DestroyObstacleByEnt(gentity_s *pEnt)
 
 {
   short sVar1;
-  nav_space_s *pnVar2;
-  bool bVar3;
-  nav_obstacle_s *pnVar4;
-  nav_obstacle_s *pnVar5;
-  ulonglong uVar6;
+  nav_space_s *pSpace;
+  bool bVar2;
+  nav_obstacle_s *pObstacle;
+  nav_obstacle_s *pnVar3;
+  ulonglong uVar4;
+  ulonglong uVar5;
+  int iVar6;
   ulonglong uVar7;
-  int iVar8;
-  ulonglong uVar9;
-  ulonglong uVar10;
-  bool bVar11;
+  ulonglong uVar8;
+  bool bPreserveOrdering;
   undefined1 auStackY_188 [32];
   longlong alStack_138 [32];
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_188;
-  if (param_1 == (gentity_s *)0x0) {
+  if (pEnt == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_obstacle.cpp",0x1fc,
                        ASSERT_TYPE_ASSERT,"( pEnt )","%s");
   }
-  sVar1 = (param_1->s).number;
-  uVar9 = 0;
-  iVar8 = 0;
+  sVar1 = (pEnt->s).number;
+  uVar7 = 0;
+  iVar6 = 0;
   Sys_ProfBeginNamedEvent(0xffffffff,"Nav_DestroyObstacleByID");
-  bVar3 = g_NavData.bShuttingDown;
-  bVar11 = g_NavData.bShuttingDown == false;
-  pnVar4 = Nav_GetFirstObstacle();
-  uVar7 = uVar9;
-  uVar10 = uVar9;
+  bVar2 = g_NavData.bShuttingDown;
+  bPreserveOrdering = g_NavData.bShuttingDown == false;
+  pObstacle = Nav_GetFirstObstacle();
+  uVar5 = uVar7;
+  uVar8 = uVar7;
   do {
-    if (pnVar4 == (nav_obstacle_s *)0x0) {
-      if ((bVar3 != false) && (0 < iVar8)) {
+    if (pObstacle == (nav_obstacle_s *)0x0) {
+      if ((bVar2 != false) && (0 < iVar6)) {
         do {
-          pnVar2 = (nav_space_s *)alStack_138[uVar9];
-          Nav_RemoveObstaclesMarkedForDeleteFromSpace(pnVar2,bVar11);
-          Nav_ClearCachedData(pnVar2);
-          uVar9 = uVar9 + 1;
-        } while ((longlong)uVar9 < (longlong)iVar8);
+          pSpace = (nav_space_s *)alStack_138[uVar7];
+          Nav_RemoveObstaclesMarkedForDeleteFromSpace(pSpace,bPreserveOrdering);
+          Nav_ClearCachedData(pSpace);
+          uVar7 = uVar7 + 1;
+        } while ((longlong)uVar7 < (longlong)iVar6);
       }
       Sys_ProfEndNamedEvent();
       return;
     }
-    pnVar5 = Nav_GetNextObstacle(pnVar4);
-    if ((pnVar4->id == (int)sVar1) && (pnVar4->m_bGlass == false)) {
-      if (pnVar4->pSpace != (nav_space_s *)0x0) {
-        uVar6 = uVar9;
-        if (0 < (longlong)uVar7) {
+    pnVar3 = Nav_GetNextObstacle(pObstacle);
+    if ((pObstacle->id == (int)sVar1) && (pObstacle->m_bGlass == false)) {
+      if (pObstacle->pSpace != (nav_space_s *)0x0) {
+        uVar4 = uVar7;
+        if (0 < (longlong)uVar5) {
           do {
-            if ((nav_space_s *)alStack_138[uVar6] == pnVar4->pSpace) goto LAB_140d65a8e;
-            uVar6 = uVar6 + 1;
-          } while ((longlong)uVar6 < (longlong)uVar7);
+            if ((nav_space_s *)alStack_138[uVar4] == pObstacle->pSpace) goto LAB_140d65a8e;
+            uVar4 = uVar4 + 1;
+          } while ((longlong)uVar4 < (longlong)uVar5);
         }
-        if (0x1f < (longlong)uVar7) {
+        if (0x1f < (longlong)uVar5) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_obstacle.cpp",0x272,
                              ASSERT_TYPE_ASSERT,"(numSpaces < cMaxNumSpaces)",
                              "%s\n\ta single ent produced more than %d obstacles spread across more than %d spaces? really?"
                             );
         }
-        uVar10 = (ulonglong)((int)uVar10 + 1);
-        alStack_138[uVar7] = (longlong)pnVar4->pSpace;
-        uVar7 = uVar7 + 1;
+        uVar8 = (ulonglong)((int)uVar8 + 1);
+        alStack_138[uVar5] = (longlong)pObstacle->pSpace;
+        uVar5 = uVar5 + 1;
       }
 LAB_140d65a8e:
-      pnVar4->m_bDeleteMe = true;
+      pObstacle->m_bDeleteMe = true;
     }
-    iVar8 = (int)uVar10;
-    pnVar4 = pnVar5;
+    iVar6 = (int)uVar8;
+    pObstacle = pnVar3;
   } while( true );
 }
 
@@ -1308,88 +1307,89 @@ LAB_140d65a8e:
 
 uint __cdecl
 Nav_CreateObstacleByBounds
-          (nav_space_s *param_1,Bounds *param_2,vec3_t *param_3,float param_4,uint param_5,
-          uint param_6)
+          (nav_space_s *pSpace,Bounds *bounds,vec3_t *angles,float penalty,uint layerFlags,
+          uint blockageFlags)
 
 {
   ulonglong uVar1;
   bool bVar2;
-  nav_obstacle_s *pnVar3;
-  uint uVar4;
+  nav_obstacle_s *pObstacle;
+  uint uVar3;
+  float fVar4;
   float fVar5;
   float fVar6;
-  float fVar7;
   undefined1 auStackY_d8 [32];
   vec4_t local_88;
   ulonglong local_78;
   
   local_78 = __security_cookie ^ (ulonglong)auStackY_d8;
-  if (param_1 == (nav_space_s *)0x0) {
+  if (pSpace == (nav_space_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_obstacle.cpp",0x207,
                        ASSERT_TYPE_ASSERT,"( pSpace )","%s");
   }
-  fVar5 = (param_2->halfSize).v[0] * 2.0;
-  fVar6 = (param_2->halfSize).v[1] * 2.0;
-  fVar7 = (param_2->halfSize).v[2] * 2.0;
-  AnglesToQuat(param_3,&local_88);
-  uVar4 = s_NavObstacleIDGen + 1;
-  s_NavObstacleIDGen = uVar4;
-  if (0xfffffffd < uVar4) {
+  fVar4 = (bounds->halfSize).v[0] * 2.0;
+  fVar5 = (bounds->halfSize).v[1] * 2.0;
+  fVar6 = (bounds->halfSize).v[2] * 2.0;
+  AnglesToQuat(angles,&local_88);
+  uVar3 = s_NavObstacleIDGen + 1;
+  s_NavObstacleIDGen = uVar3;
+  if (0xfffffffd < uVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_obstacle.cpp",0x24,
                        ASSERT_TYPE_ASSERT,"( s_NavObstacleIDGen < 0xffffffff - 1 )","%s");
   }
-  if (uVar4 < 0x801) {
+  if (uVar3 < 0x801) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_obstacle.cpp",0x217,
                        ASSERT_TYPE_ASSERT,"( id > ( 2048 ) )","%s");
   }
-  if (param_1 == (nav_space_s *)0x0) {
+  if (pSpace == (nav_space_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_obstacle.cpp",0xa5,
                        ASSERT_TYPE_ASSERT,"( pSpace )","%s");
   }
-  bVar2 = bfx::SpaceHandle::IsValid(&param_1->hSpace);
+  bVar2 = bfx::SpaceHandle::IsValid(&pSpace->hSpace);
   if (!bVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_obstacle.cpp",0xa6,
                        ASSERT_TYPE_ASSERT,"( pSpace->hSpace.IsValid() )","%s");
   }
-  if (param_1 == (nav_space_s *)0x0) {
+  if (pSpace == (nav_space_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_obstacle.cpp",0x5e,
                        ASSERT_TYPE_ASSERT,"( pSpace )","%s");
   }
-  bVar2 = bfx::SpaceHandle::IsValid(&param_1->hSpace);
+  bVar2 = bfx::SpaceHandle::IsValid(&pSpace->hSpace);
   if (!bVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_obstacle.cpp",0x5f,
                        ASSERT_TYPE_ASSERT,"( pSpace->hSpace.IsValid() )","%s");
   }
-  pnVar3 = Nav_AllocObstacle();
-  if (pnVar3 != (nav_obstacle_s *)0x0) {
-    uVar1 = CONCAT44(-(uint)((param_6 & 0x2000) != 0),param_5) & 0x3ffffffff;
-    pnVar3->id = uVar4;
-    (pnVar3->obsData).m_layerMask = (int)uVar1;
-    (pnVar3->obsData).m_obstacleBehavior = (int)(uVar1 >> 0x20);
-    (pnVar3->obsData).m_penaltyMult = param_4;
-    (pnVar3->obsData).m_obstacleBlockageFlags = param_6;
-    (pnVar3->obsData).m_userData = 0;
-    (pnVar3->obsData).m_obstacleName = (char *)0x0;
-    Nav_SpaceConvertWorldToLocal(param_1,&param_2->midPoint,&local_88,&pnVar3->pos,&pnVar3->qRot);
-    (pnVar3->extents).v[0] = fVar5;
-    (pnVar3->extents).v[1] = fVar6;
-    (pnVar3->extents).v[2] = fVar7;
-    pnVar3->m_NumBoundaryPlanes = 0;
-    pnVar3->m_bUsesExtents = true;
-    pnVar3->m_bGlass = false;
-    pnVar3->m_bDeleteMe = false;
-    pnVar3->m_bPending = true;
-    pnVar3->pSpace = param_1;
-    Nav_QueueObstacleCreation(pnVar3);
+  pObstacle = Nav_AllocObstacle();
+  if (pObstacle != (nav_obstacle_s *)0x0) {
+    uVar1 = CONCAT44(-(uint)((blockageFlags & 0x2000) != 0),layerFlags) & 0x3ffffffff;
+    pObstacle->id = uVar3;
+    (pObstacle->obsData).m_layerMask = (int)uVar1;
+    (pObstacle->obsData).m_obstacleBehavior = (int)(uVar1 >> 0x20);
+    (pObstacle->obsData).m_penaltyMult = penalty;
+    (pObstacle->obsData).m_obstacleBlockageFlags = blockageFlags;
+    (pObstacle->obsData).m_userData = 0;
+    (pObstacle->obsData).m_obstacleName = (char *)0x0;
+    Nav_SpaceConvertWorldToLocal
+              (pSpace,&bounds->midPoint,&local_88,&pObstacle->pos,&pObstacle->qRot);
+    (pObstacle->extents).v[0] = fVar4;
+    (pObstacle->extents).v[1] = fVar5;
+    (pObstacle->extents).v[2] = fVar6;
+    pObstacle->m_NumBoundaryPlanes = 0;
+    pObstacle->m_bUsesExtents = true;
+    pObstacle->m_bGlass = false;
+    pObstacle->m_bDeleteMe = false;
+    pObstacle->m_bPending = true;
+    pObstacle->pSpace = pSpace;
+    Nav_QueueObstacleCreation(pObstacle);
   }
-  return uVar4;
+  return uVar3;
 }
 
 
@@ -1402,21 +1402,21 @@ Nav_CreateObstacleByBounds
 
 uint __cdecl
 Nav_CreateObstacleByShape
-          (nav_space_s *param_1,vec3_t *param_2,int param_3,float param_4,float param_5,
-          float param_6,uint param_7,uint param_8,bool param_9,uint param_10)
+          (nav_space_s *pSpace,vec3_t *pos,int numSides,float distFromCenter,float halfHeight,
+          float penalty,uint layerFlags,uint blockageFlags,bool bNow,uint userDataFlags)
 
 {
   float fVar1;
   bool bVar2;
   nav_obstacle_s *pnVar3;
-  uint uVar4;
-  float *pfVar5;
-  longlong lVar6;
+  uint id;
+  float *pfVar4;
+  longlong lVar5;
+  int iVar6;
   int iVar7;
-  int iVar8;
-  longlong lVar9;
-  undefined1 auVar10 [64];
-  float fVar11;
+  longlong lVar8;
+  undefined1 auVar9 [64];
+  float fVar10;
   undefined1 auStackY_198 [32];
   ObstacleDat local_158;
   vec4_t local_138;
@@ -1425,86 +1425,86 @@ Nav_CreateObstacleByShape
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_198;
-  if (param_1 == (nav_space_s *)0x0) {
+  if (pSpace == (nav_space_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_obstacle.cpp",0x222,
                        ASSERT_TYPE_ASSERT,"( pSpace )","%s");
   }
-  if (param_3 < 3) {
+  if (numSides < 3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_obstacle.cpp",0x223,
                        ASSERT_TYPE_ASSERT,"( numSides > 2 )","%s");
   }
-  iVar8 = 10;
-  if (param_3 < 0xb) {
-    iVar8 = param_3;
+  iVar7 = 10;
+  if (numSides < 0xb) {
+    iVar7 = numSides;
   }
-  iVar7 = 0;
-  lVar9 = (longlong)iVar8;
-  fVar11 = 6.2831855 / (float)iVar8;
-  if (0 < iVar8) {
-    pfVar5 = (((nav_boundary_plane_s *)local_128)->m_Normal).v + 2;
-    lVar6 = lVar9;
+  iVar6 = 0;
+  lVar8 = (longlong)iVar7;
+  fVar10 = 6.2831855 / (float)iVar7;
+  if (0 < iVar7) {
+    pfVar4 = (((nav_boundary_plane_s *)local_128)->m_Normal).v + 2;
+    lVar5 = lVar8;
     do {
-      auVar10 = ZEXT464((uint)((float)iVar7 * fVar11));
+      auVar9 = ZEXT464((uint)((float)iVar6 * fVar10));
       __libm_sse2_sincosf_();
-      iVar7 = iVar7 + 1;
-      *pfVar5 = 0.0;
-      fVar1 = (float)vextractps_avx(auVar10._0_16_,1);
-      pfVar5[-2] = fVar1;
-      pfVar5[-1] = auVar10._0_4_;
-      pfVar5[1] = param_4;
-      pfVar5 = pfVar5 + 4;
-      lVar6 = lVar6 + -1;
-    } while (lVar6 != 0);
+      iVar6 = iVar6 + 1;
+      *pfVar4 = 0.0;
+      fVar1 = (float)vextractps_avx(auVar9._0_16_,1);
+      pfVar4[-2] = fVar1;
+      pfVar4[-1] = auVar9._0_4_;
+      pfVar4[1] = distFromCenter;
+      pfVar4 = pfVar4 + 4;
+      lVar5 = lVar5 + -1;
+    } while (lVar5 != 0);
   }
   local_158.m_obstacleName = (char *)0x0;
-  *(undefined8 *)&((nav_boundary_plane_s *)local_128)[lVar9].m_Normal = 0;
-  ((nav_boundary_plane_s *)local_128)[lVar9].m_Normal.v[2] = 1.0;
-  ((nav_boundary_plane_s *)local_128)[lVar9].m_DistFromCenter = param_5;
-  lVar9 = lVar9 + 1;
-  *(undefined8 *)&((nav_boundary_plane_s *)local_128)[lVar9].m_Normal = 0;
-  ((nav_boundary_plane_s *)local_128)[lVar9].m_Normal.v[2] = -1.0;
-  ((nav_boundary_plane_s *)local_128)[lVar9].m_DistFromCenter = param_5;
-  local_158.m_obstacleBlockageFlags = param_8;
-  local_158.m_penaltyMult = param_6;
-  uVar4 = s_NavObstacleIDGen + 1;
-  local_158._0_8_ = CONCAT44(-(uint)((param_8 & 0x2000) != 0),param_7) & 0x3ffffffff;
-  local_158.m_userData = (ulong64)param_10;
+  *(undefined8 *)&((nav_boundary_plane_s *)local_128)[lVar8].m_Normal = 0;
+  ((nav_boundary_plane_s *)local_128)[lVar8].m_Normal.v[2] = 1.0;
+  ((nav_boundary_plane_s *)local_128)[lVar8].m_DistFromCenter = halfHeight;
+  lVar8 = lVar8 + 1;
+  *(undefined8 *)&((nav_boundary_plane_s *)local_128)[lVar8].m_Normal = 0;
+  ((nav_boundary_plane_s *)local_128)[lVar8].m_Normal.v[2] = -1.0;
+  ((nav_boundary_plane_s *)local_128)[lVar8].m_DistFromCenter = halfHeight;
+  local_158.m_obstacleBlockageFlags = blockageFlags;
+  local_158.m_penaltyMult = penalty;
+  id = s_NavObstacleIDGen + 1;
+  local_158._0_8_ = CONCAT44(-(uint)((blockageFlags & 0x2000) != 0),layerFlags) & 0x3ffffffff;
+  local_158.m_userData = (ulong64)userDataFlags;
   local_138._0_8_ = 0;
   local_138._8_8_ = 0x3f80000000000000;
-  s_NavObstacleIDGen = uVar4;
-  if (0xfffffffd < uVar4) {
+  s_NavObstacleIDGen = id;
+  if (0xfffffffd < id) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_obstacle.cpp",0x24,
                        ASSERT_TYPE_ASSERT,"( s_NavObstacleIDGen < 0xffffffff - 1 )","%s");
   }
-  if (uVar4 < 0x801) {
+  if (id < 0x801) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_obstacle.cpp",0x242,
                        ASSERT_TYPE_ASSERT,"( id > ( 2048 ) )","%s");
   }
-  if (param_9) {
-    if (param_1 == (nav_space_s *)0x0) {
+  if (bNow) {
+    if (pSpace == (nav_space_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_obstacle.cpp",0x111,
                          ASSERT_TYPE_ASSERT,"( pSpace )","%s");
     }
-    bVar2 = bfx::SpaceHandle::IsValid(&param_1->hSpace);
+    bVar2 = bfx::SpaceHandle::IsValid(&pSpace->hSpace);
     if (!bVar2) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_obstacle.cpp",0x112,
                          ASSERT_TYPE_ASSERT,"( pSpace->hSpace.IsValid() )","%s");
     }
     pnVar3 = Nav_SetupObstacleByBoundaries
-                       (param_1,param_2,&local_138,(nav_boundary_plane_s *)local_128,iVar8 + 2,uVar4
-                        ,false,&local_158);
+                       (pSpace,pos,&local_138,(nav_boundary_plane_s *)local_128,iVar7 + 2,id,false,
+                        &local_158);
     if (pnVar3 != (nav_obstacle_s *)0x0) {
       Nav_CreateObstacleHandle(pnVar3);
       bVar2 = bfx::ObstacleHandle::IsValid(&pnVar3->hObstacle);
       if (bVar2) {
-        Nav_AddObstacleToSpace(param_1,pnVar3);
-        Nav_ClearCachedData(param_1);
+        Nav_AddObstacleToSpace(pSpace,pnVar3);
+        Nav_ClearCachedData(pSpace);
       }
       else {
         bfx::ObstacleHandle::Release(&pnVar3->hObstacle);
@@ -1513,25 +1513,25 @@ Nav_CreateObstacleByShape
     }
   }
   else {
-    if (param_1 == (nav_space_s *)0x0) {
+    if (pSpace == (nav_space_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_obstacle.cpp",0xfd,
                          ASSERT_TYPE_ASSERT,"( pSpace )","%s");
     }
-    bVar2 = bfx::SpaceHandle::IsValid(&param_1->hSpace);
+    bVar2 = bfx::SpaceHandle::IsValid(&pSpace->hSpace);
     if (!bVar2) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_obstacle.cpp",0xfe,
                          ASSERT_TYPE_ASSERT,"( pSpace->hSpace.IsValid() )","%s");
     }
     pnVar3 = Nav_SetupObstacleByBoundaries
-                       (param_1,param_2,&local_138,(nav_boundary_plane_s *)local_128,iVar8 + 2,uVar4
-                        ,false,&local_158);
+                       (pSpace,pos,&local_138,(nav_boundary_plane_s *)local_128,iVar7 + 2,id,false,
+                        &local_158);
     if (pnVar3 != (nav_obstacle_s *)0x0) {
       Nav_QueueObstacleCreation(pnVar3);
     }
   }
-  return uVar4;
+  return id;
 }
 
 
@@ -1541,71 +1541,71 @@ Nav_CreateObstacleByShape
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl Nav_DestroyObstacleByID(uint param_1)
+void __cdecl Nav_DestroyObstacleByID(uint id)
 
 {
-  nav_space_s *pnVar1;
-  bool bVar2;
-  nav_obstacle_s *pnVar3;
-  nav_obstacle_s *pnVar4;
-  ulonglong uVar5;
+  nav_space_s *pSpace;
+  bool bVar1;
+  nav_obstacle_s *pObstacle;
+  nav_obstacle_s *pnVar2;
+  ulonglong uVar3;
+  ulonglong uVar4;
+  int iVar5;
   ulonglong uVar6;
-  int iVar7;
-  ulonglong uVar8;
-  ulonglong uVar9;
-  bool bVar10;
+  ulonglong uVar7;
+  bool bPreserveOrdering;
   undefined1 auStackY_188 [32];
   longlong alStack_138 [32];
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_188;
-  uVar8 = 0;
-  iVar7 = 0;
+  uVar6 = 0;
+  iVar5 = 0;
   Sys_ProfBeginNamedEvent(0xffffffff,"Nav_DestroyObstacleByID");
-  bVar2 = g_NavData.bShuttingDown;
-  bVar10 = g_NavData.bShuttingDown == false;
-  pnVar3 = Nav_GetFirstObstacle();
-  uVar6 = uVar8;
-  uVar9 = uVar8;
+  bVar1 = g_NavData.bShuttingDown;
+  bPreserveOrdering = g_NavData.bShuttingDown == false;
+  pObstacle = Nav_GetFirstObstacle();
+  uVar4 = uVar6;
+  uVar7 = uVar6;
   do {
-    if (pnVar3 == (nav_obstacle_s *)0x0) {
-      if ((bVar2 != false) && (0 < iVar7)) {
+    if (pObstacle == (nav_obstacle_s *)0x0) {
+      if ((bVar1 != false) && (0 < iVar5)) {
         do {
-          pnVar1 = (nav_space_s *)alStack_138[uVar8];
-          Nav_RemoveObstaclesMarkedForDeleteFromSpace(pnVar1,bVar10);
-          Nav_ClearCachedData(pnVar1);
-          uVar8 = uVar8 + 1;
-        } while ((longlong)uVar8 < (longlong)iVar7);
+          pSpace = (nav_space_s *)alStack_138[uVar6];
+          Nav_RemoveObstaclesMarkedForDeleteFromSpace(pSpace,bPreserveOrdering);
+          Nav_ClearCachedData(pSpace);
+          uVar6 = uVar6 + 1;
+        } while ((longlong)uVar6 < (longlong)iVar5);
       }
       Sys_ProfEndNamedEvent();
       return;
     }
-    pnVar4 = Nav_GetNextObstacle(pnVar3);
-    if ((pnVar3->id == param_1) && (pnVar3->m_bGlass == false)) {
-      if (pnVar3->pSpace != (nav_space_s *)0x0) {
-        uVar5 = uVar8;
-        if (0 < (longlong)uVar6) {
+    pnVar2 = Nav_GetNextObstacle(pObstacle);
+    if ((pObstacle->id == id) && (pObstacle->m_bGlass == false)) {
+      if (pObstacle->pSpace != (nav_space_s *)0x0) {
+        uVar3 = uVar6;
+        if (0 < (longlong)uVar4) {
           do {
-            if ((nav_space_s *)alStack_138[uVar5] == pnVar3->pSpace) goto LAB_140d65d9e;
-            uVar5 = uVar5 + 1;
-          } while ((longlong)uVar5 < (longlong)uVar6);
+            if ((nav_space_s *)alStack_138[uVar3] == pObstacle->pSpace) goto LAB_140d65d9e;
+            uVar3 = uVar3 + 1;
+          } while ((longlong)uVar3 < (longlong)uVar4);
         }
-        if (0x1f < (longlong)uVar6) {
+        if (0x1f < (longlong)uVar4) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_obstacle.cpp",0x272,
                              ASSERT_TYPE_ASSERT,"(numSpaces < cMaxNumSpaces)",
                              "%s\n\ta single ent produced more than %d obstacles spread across more than %d spaces? really?"
                             );
         }
-        uVar9 = (ulonglong)((int)uVar9 + 1);
-        alStack_138[uVar6] = (longlong)pnVar3->pSpace;
-        uVar6 = uVar6 + 1;
+        uVar7 = (ulonglong)((int)uVar7 + 1);
+        alStack_138[uVar4] = (longlong)pObstacle->pSpace;
+        uVar4 = uVar4 + 1;
       }
 LAB_140d65d9e:
-      pnVar3->m_bDeleteMe = true;
+      pObstacle->m_bDeleteMe = true;
     }
-    iVar7 = (int)uVar9;
-    pnVar3 = pnVar4;
+    iVar5 = (int)uVar7;
+    pObstacle = pnVar2;
   } while( true );
 }
 
@@ -1622,7 +1622,7 @@ BoundaryPlane * __thiscall bfx::BoundaryPlane::BoundaryPlane(BoundaryPlane *this
 // 140D64940  Nav_CreateObstacleByGlass  (game/nav_obstacle.cpp:650)
 // global g_NavData 14baa1910 HighGlobal int (4)
 
-void __cdecl Nav_CreateObstacleByGlass(nav_space_s *param_1,uint param_2)
+void __cdecl Nav_CreateObstacleByGlass(nav_space_s *pSpace,uint navGlassPieceIndex)
 
 {
   nav_glass_bounds_s *pnVar1;
@@ -1631,12 +1631,12 @@ void __cdecl Nav_CreateObstacleByGlass(nav_space_s *param_1,uint param_2)
   nav_glass_bounds_s **ppnVar4;
   ObstacleDat local_28;
   
-  if (param_1 == (nav_space_s *)0x0) {
+  if (pSpace == (nav_space_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_obstacle.cpp",0x28b,
                        ASSERT_TYPE_ASSERT,"( pSpace )","%s");
   }
-  bVar2 = G_Glass_IsIndexValid(param_2 - 1);
+  bVar2 = G_Glass_IsIndexValid(navGlassPieceIndex - 1);
   if (!bVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_obstacle.cpp",0x28c,
@@ -1648,7 +1648,7 @@ void __cdecl Nav_CreateObstacleByGlass(nav_space_s *param_1,uint param_2)
     ppnVar4 = g_NavData.glassBounds;
     do {
       pnVar1 = *ppnVar4;
-      if (pnVar1->m_GlassPieceIndex == param_2) {
+      if (pnVar1->m_GlassPieceIndex == navGlassPieceIndex) {
         local_28.m_layerMask = 0xffffffff;
         local_28.m_obstacleBehavior = OBSTACLE_BEHAVIOR_AUTOMATIC;
         local_28.m_penaltyMult = 15.0;
@@ -1656,8 +1656,8 @@ void __cdecl Nav_CreateObstacleByGlass(nav_space_s *param_1,uint param_2)
         local_28.m_userData = 0;
         local_28.m_obstacleName = (char *)0x0;
         Nav_CreateObstacleNow
-                  (param_1,&pnVar1->m_Pos,&quat_identity,pnVar1->m_Boundaries,
-                   pnVar1->m_NumBoundaries,param_2,true,&local_28);
+                  (pSpace,&pnVar1->m_Pos,&quat_identity,pnVar1->m_Boundaries,pnVar1->m_NumBoundaries
+                   ,navGlassPieceIndex,true,&local_28);
         return;
       }
       iVar3 = iVar3 + 1;
@@ -1675,32 +1675,32 @@ void __cdecl Nav_CreateObstacleByGlass(nav_space_s *param_1,uint param_2)
 // 140D65BA0  Nav_DestroyObstacleByGlass  (game/nav_obstacle.cpp:679)
 // global g_NavData 14baabf02 HighGlobal bool (1)
 
-void __cdecl Nav_DestroyObstacleByGlass(uint param_1)
+void __cdecl Nav_DestroyObstacleByGlass(uint glassPieceIndex)
 
 {
   bool bVar1;
-  nav_obstacle_s *pnVar2;
+  nav_obstacle_s *pObs;
   
-  bVar1 = G_Glass_IsIndexValid(param_1);
+  bVar1 = G_Glass_IsIndexValid(glassPieceIndex);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_obstacle.cpp",0x2a8,
                        ASSERT_TYPE_ASSERT,"( G_Glass_IsIndexValid( glassPieceIndex ) )","%s");
   }
   bVar1 = g_NavData.bShuttingDown != false;
-  pnVar2 = Nav_GetFirstObstacle();
-  if (pnVar2 != (nav_obstacle_s *)0x0) {
-    while ((pnVar2->m_bGlass == false || (pnVar2->id - 1 != param_1))) {
-      pnVar2 = Nav_GetNextObstacle(pnVar2);
-      if (pnVar2 == (nav_obstacle_s *)0x0) {
+  pObs = Nav_GetFirstObstacle();
+  if (pObs != (nav_obstacle_s *)0x0) {
+    while ((pObs->m_bGlass == false || (pObs->id - 1 != glassPieceIndex))) {
+      pObs = Nav_GetNextObstacle(pObs);
+      if (pObs == (nav_obstacle_s *)0x0) {
         return;
       }
     }
     if (bVar1) {
-      Nav_DestroyObstacle(pnVar2,false);
+      Nav_DestroyObstacle(pObs,false);
       return;
     }
-    pnVar2->m_bDeleteMe = true;
+    pObs->m_bDeleteMe = true;
   }
   return;
 }
@@ -1714,37 +1714,37 @@ void __cdecl Nav_DestroyObstacleByGlass(uint param_1)
 void __cdecl Nav_CreateGlassObstacles(void)
 
 {
-  uint uVar1;
-  nav_glass_bounds_s *pnVar2;
-  bool bVar3;
-  nav_space_s *pnVar4;
-  nav_glass_bounds_s **ppnVar5;
-  int iVar6;
-  int iVar7;
-  nav_glass_bounds_s **ppnVar8;
-  float fVar9;
+  uint id;
+  nav_glass_bounds_s *pnVar1;
+  bool bVar2;
+  nav_space_s *pSpace;
+  nav_glass_bounds_s **ppnVar3;
+  int iVar4;
+  int iVar5;
+  nav_glass_bounds_s **ppnVar6;
+  float fVar7;
   ObstacleDat local_58;
   
   if (0 < g_NavData.numGlassBounds) {
-    ppnVar8 = g_NavData.glassBounds;
-    fVar9 = 15.0;
-    iVar7 = 0;
+    ppnVar6 = g_NavData.glassBounds;
+    fVar7 = 15.0;
+    iVar5 = 0;
     do {
-      pnVar2 = *ppnVar8;
-      bVar3 = G_Glass_IsPieceSolid(pnVar2->m_GlassPieceIndex - 1);
-      if (bVar3) {
-        pnVar4 = Nav_FindMostLikelySpace(&pnVar2->m_Pos,NAV_LAYER_DOG,(nav_space_s *)0x0);
-        if (pnVar4 == (nav_space_s *)0x0) {
-          pnVar4 = Nav_GetDefaultSpace();
+      pnVar1 = *ppnVar6;
+      bVar2 = G_Glass_IsPieceSolid(pnVar1->m_GlassPieceIndex - 1);
+      if (bVar2) {
+        pSpace = Nav_FindMostLikelySpace(&pnVar1->m_Pos,NAV_LAYER_DOG,(nav_space_s *)0x0);
+        if (pSpace == (nav_space_s *)0x0) {
+          pSpace = Nav_GetDefaultSpace();
         }
-        uVar1 = pnVar2->m_GlassPieceIndex;
-        if (pnVar4 == (nav_space_s *)0x0) {
+        id = pnVar1->m_GlassPieceIndex;
+        if (pSpace == (nav_space_s *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_obstacle.cpp",0x28b,
                              ASSERT_TYPE_ASSERT,"( pSpace )","%s");
         }
-        bVar3 = G_Glass_IsIndexValid(uVar1 - 1);
-        if (!bVar3) {
+        bVar2 = G_Glass_IsIndexValid(id - 1);
+        if (!bVar2) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_obstacle.cpp",0x28c,
                              ASSERT_TYPE_ASSERT,"( G_Glass_IsIndexValid( navGlassPieceIndex - 1 ) )"
@@ -1758,26 +1758,26 @@ LAB_140d62dd7:
                              "Unable to find glass bounds for glass %d.  Has nav-blocking func_glass changed without rebuilding navmesh?"
                             );
         }
-        ppnVar5 = g_NavData.glassBounds;
-        iVar6 = 0;
-        while (pnVar2 = *ppnVar5, pnVar2->m_GlassPieceIndex != uVar1) {
-          iVar6 = iVar6 + 1;
-          ppnVar5 = ppnVar5 + 1;
-          if (g_NavData.numGlassBounds <= iVar6) goto LAB_140d62dd7;
+        ppnVar3 = g_NavData.glassBounds;
+        iVar4 = 0;
+        while (pnVar1 = *ppnVar3, pnVar1->m_GlassPieceIndex != id) {
+          iVar4 = iVar4 + 1;
+          ppnVar3 = ppnVar3 + 1;
+          if (g_NavData.numGlassBounds <= iVar4) goto LAB_140d62dd7;
         }
         local_58.m_layerMask = 0xffffffff;
         local_58.m_obstacleBehavior = OBSTACLE_BEHAVIOR_AUTOMATIC;
         local_58.m_obstacleBlockageFlags = 0xffffe07f;
-        local_58.m_penaltyMult = fVar9;
+        local_58.m_penaltyMult = fVar7;
         local_58.m_userData = 0;
         local_58.m_obstacleName = (char *)0x0;
         Nav_CreateObstacleNow
-                  (pnVar4,&pnVar2->m_Pos,&quat_identity,pnVar2->m_Boundaries,pnVar2->m_NumBoundaries
-                   ,uVar1,true,&local_58);
+                  (pSpace,&pnVar1->m_Pos,&quat_identity,pnVar1->m_Boundaries,pnVar1->m_NumBoundaries
+                   ,id,true,&local_58);
       }
-      iVar7 = iVar7 + 1;
-      ppnVar8 = ppnVar8 + 1;
-    } while (iVar7 < g_NavData.numGlassBounds);
+      iVar5 = iVar5 + 1;
+      ppnVar6 = ppnVar6 + 1;
+    } while (iVar5 < g_NavData.numGlassBounds);
   }
   return;
 }
@@ -1797,35 +1797,35 @@ void __cdecl Nav_CreateModifiers(void)
   nav_modifier_s *pnVar3;
   int iVar4;
   AINavLayer AVar5;
-  nav_space_s *pnVar6;
+  nav_space_s *pSpace;
+  AINavLayer layer;
+  nav_modifier_s **ppnVar6;
   AINavLayer AVar7;
-  nav_modifier_s **ppnVar8;
-  AINavLayer AVar9;
-  float fVar10;
-  undefined1 auVar11 [64];
-  undefined1 auVar12 [64];
+  float fVar8;
+  undefined1 auVar9 [64];
+  undefined1 auVar10 [64];
   ObstacleDat local_68 [2];
   
   if (0 < g_NavData.numModifiers) {
-    ppnVar8 = g_NavData.modifiers;
-    auVar11 = ZEXT464(0x41700000);
-    auVar12 = ZEXT464(0x3f800000);
+    ppnVar6 = g_NavData.modifiers;
+    auVar9 = ZEXT464(0x41700000);
+    auVar10 = ZEXT464(0x3f800000);
     iVar4 = g_NavData.numModifiers;
-    AVar9 = NAV_LAYER_DOG;
+    AVar7 = NAV_LAYER_DOG;
     do {
-      pnVar3 = *ppnVar8;
+      pnVar3 = *ppnVar6;
       if (pnVar3->m_bActiveOnLoad != false) {
         AVar5 = NAV_LAYER_DOG;
         do {
-          AVar7 = AVar5;
+          layer = AVar5;
           if ((pnVar3->m_LayerFlags >> (AVar5 & 0x1f) & 1) != 0) break;
           AVar5 = AVar5 + NAV_LAYER_SUPERSLASHER;
-          AVar7 = NAV_LAYER_DOG;
+          layer = NAV_LAYER_DOG;
         } while ((int)AVar5 < 3);
-        pnVar6 = Nav_FindMostLikelySpace(&pnVar3->m_Pos,AVar7,(nav_space_s *)0x0);
+        pSpace = Nav_FindMostLikelySpace(&pnVar3->m_Pos,layer,(nav_space_s *)0x0);
         uVar1 = pnVar3->m_LayerFlags;
         uVar2 = pnVar3->m_UserFlags;
-        fVar10 = I_fclamp(pnVar3->m_Weight,auVar12._0_4_,auVar11._0_4_);
+        fVar8 = I_fclamp(pnVar3->m_Weight,auVar10._0_4_,auVar9._0_4_);
         s_NavObstacleIDGen = s_NavObstacleIDGen + 1;
         if (0xfffffffd < s_NavObstacleIDGen) {
                     /* WARNING: Subroutine does not return */
@@ -1835,17 +1835,17 @@ void __cdecl Nav_CreateModifiers(void)
         local_68[0].m_obstacleBehavior = OBSTACLE_BEHAVIOR_NOEFFECT_PENALTY;
         local_68[0].m_layerMask = uVar1;
         local_68[0].m_obstacleBlockageFlags = 0xffffe07f;
-        local_68[0].m_penaltyMult = fVar10;
+        local_68[0].m_penaltyMult = fVar8;
         local_68[0].m_obstacleName = (char *)0x0;
         local_68[0].m_userData = (ulonglong)uVar2;
         Nav_CreateObstacleNow
-                  (pnVar6,&pnVar3->m_Pos,&quat_identity,pnVar3->m_Boundaries,pnVar3->m_NumBoundaries
+                  (pSpace,&pnVar3->m_Pos,&quat_identity,pnVar3->m_Boundaries,pnVar3->m_NumBoundaries
                    ,s_NavObstacleIDGen,false,local_68);
         iVar4 = g_NavData.numModifiers;
       }
-      AVar9 = AVar9 + NAV_LAYER_SUPERSLASHER;
-      ppnVar8 = ppnVar8 + 1;
-    } while ((int)AVar9 < iVar4);
+      AVar7 = AVar7 + NAV_LAYER_SUPERSLASHER;
+      ppnVar6 = ppnVar6 + 1;
+    } while ((int)AVar7 < iVar4);
   }
   return;
 }
@@ -1858,75 +1858,75 @@ void __cdecl Nav_CreateModifiers(void)
 
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-bool __cdecl Nav_CreateModifierByName(scr_string_t param_1,scr_string_t param_2,int *param_3)
+bool __cdecl Nav_CreateModifierByName(scr_string_t key,scr_string_t name,int *outModifierID)
 
 {
   nav_modifier_s *pnVar1;
   scr_string_t sVar2;
   AINavLayer AVar3;
-  nav_space_s *pnVar4;
-  AINavLayer AVar5;
-  uint uVar6;
-  int iVar7;
-  nav_modifier_s **ppnVar8;
-  int iVar9;
-  undefined1 auVar10 [64];
-  undefined1 auVar11 [64];
+  nav_space_s *pSpace;
+  AINavLayer layer;
+  uint id;
+  int iVar4;
+  nav_modifier_s **ppnVar5;
+  int iVar6;
+  undefined1 auVar7 [64];
+  undefined1 auVar8 [64];
   ObstacleDat local_68 [2];
   
-  iVar9 = 0;
-  uVar6 = 0xffffffff;
+  iVar6 = 0;
+  id = 0xffffffff;
   if (0 < g_NavData.numModifiers) {
-    ppnVar8 = g_NavData.modifiers;
-    auVar10 = ZEXT464(0x41700000);
-    auVar11 = ZEXT464(0x3f800000);
-    iVar7 = g_NavData.numModifiers;
+    ppnVar5 = g_NavData.modifiers;
+    auVar7 = ZEXT464(0x41700000);
+    auVar8 = ZEXT464(0x3f800000);
+    iVar4 = g_NavData.numModifiers;
     do {
-      pnVar1 = *ppnVar8;
-      if (param_1 == scr_const.target) {
+      pnVar1 = *ppnVar5;
+      if (key == scr_const.target) {
         sVar2 = pnVar1->m_Target;
       }
-      else if (param_1 == scr_const.targetname) {
+      else if (key == scr_const.targetname) {
         sVar2 = pnVar1->m_TargetName;
       }
-      else if (param_1 == scr_const.script_noteworthy) {
+      else if (key == scr_const.script_noteworthy) {
         sVar2 = pnVar1->m_ScriptNoteworthy;
       }
       else {
-        if (param_1 != scr_const.script_linkname) break;
+        if (key != scr_const.script_linkname) break;
         sVar2 = pnVar1->m_ScriptLinkName;
       }
-      if ((sVar2 == param_2) && (pnVar1->m_bActiveOnLoad == false)) {
+      if ((sVar2 == name) && (pnVar1->m_bActiveOnLoad == false)) {
         AVar3 = NAV_LAYER_DOG;
         do {
-          AVar5 = AVar3;
+          layer = AVar3;
           if ((pnVar1->m_LayerFlags >> (AVar3 & 0x1f) & 1) != 0) break;
           AVar3 = AVar3 + NAV_LAYER_SUPERSLASHER;
-          AVar5 = NAV_LAYER_DOG;
+          layer = NAV_LAYER_DOG;
         } while ((int)AVar3 < 3);
-        pnVar4 = Nav_FindMostLikelySpace(&pnVar1->m_Pos,AVar5,(nav_space_s *)0x0);
+        pSpace = Nav_FindMostLikelySpace(&pnVar1->m_Pos,layer,(nav_space_s *)0x0);
         local_68[0].m_obstacleName = (char *)0x0;
         local_68[0].m_layerMask = pnVar1->m_LayerFlags;
         local_68[0].m_userData = (ulong64)pnVar1->m_UserFlags;
-        local_68[0].m_penaltyMult = I_fclamp(pnVar1->m_Weight,auVar11._0_4_,auVar10._0_4_);
+        local_68[0].m_penaltyMult = I_fclamp(pnVar1->m_Weight,auVar8._0_4_,auVar7._0_4_);
         local_68[0].m_obstacleBehavior = OBSTACLE_BEHAVIOR_NOEFFECT_PENALTY;
         local_68[0].m_obstacleBlockageFlags = 0xffffe07f;
-        if (((int)uVar6 < 0) &&
-           (uVar6 = s_NavObstacleIDGen + 1, s_NavObstacleIDGen = uVar6, 0xfffffffd < uVar6)) {
+        if (((int)id < 0) && (id = s_NavObstacleIDGen + 1, s_NavObstacleIDGen = id, 0xfffffffd < id)
+           ) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_obstacle.cpp",0x24,
                              ASSERT_TYPE_ASSERT,"( s_NavObstacleIDGen < 0xffffffff - 1 )","%s");
         }
-        Nav_CreateObstacle(pnVar4,&pnVar1->m_Pos,&quat_identity,pnVar1->m_Boundaries,
-                           pnVar1->m_NumBoundaries,uVar6,false,local_68);
-        iVar7 = g_NavData.numModifiers;
+        Nav_CreateObstacle(pSpace,&pnVar1->m_Pos,&quat_identity,pnVar1->m_Boundaries,
+                           pnVar1->m_NumBoundaries,id,false,local_68);
+        iVar4 = g_NavData.numModifiers;
       }
-      iVar9 = iVar9 + 1;
-      ppnVar8 = ppnVar8 + 1;
-    } while (iVar9 < iVar7);
+      iVar6 = iVar6 + 1;
+      ppnVar5 = ppnVar5 + 1;
+    } while (iVar6 < iVar4);
   }
-  *param_3 = uVar6;
-  return (bool)((byte)(uVar6 >> 0x1f) ^ 1);
+  *outModifierID = id;
+  return (bool)((byte)(id >> 0x1f) ^ 1);
 }
 
 
@@ -1940,11 +1940,11 @@ void __cdecl Nav_DestroyAllObstacles(void)
 
 {
   uint uVar1;
-  nav_obstacle_s *pnVar2;
+  nav_obstacle_s *pObs;
   
-  pnVar2 = Nav_GetFirstObstacle();
-  while ((pnVar2 != (nav_obstacle_s *)0x0 &&
-         (Nav_DestroyObstacle(pnVar2,false), -1 < g_NavData.obstaclePoolInfo.firstUsed))) {
+  pObs = Nav_GetFirstObstacle();
+  while ((pObs != (nav_obstacle_s *)0x0 &&
+         (Nav_DestroyObstacle(pObs,false), -1 < g_NavData.obstaclePoolInfo.firstUsed))) {
     uVar1 = Nav_GetMaxNumObstacles();
     if (uVar1 <= (uint)(int)g_NavData.obstaclePoolInfo.firstUsed) {
       Nav_GetMaxNumObstacles();
@@ -1956,7 +1956,7 @@ void __cdecl Nav_DestroyAllObstacles(void)
                          "g_NavData.obstaclePoolInfo.firstUsed doesn\'t index Nav_GetMaxNumObstacles()\n\t%i not in [0, %i)"
                         );
     }
-    pnVar2 = g_NavData.obstacles + g_NavData.obstaclePoolInfo.firstUsed;
+    pObs = g_NavData.obstacles + g_NavData.obstaclePoolInfo.firstUsed;
   }
   g_NavData.curPendingObstacleIdx = 0;
   g_NavData.nextFreePendingObstacleIdx = 0;
@@ -1971,20 +1971,20 @@ void __cdecl Nav_DestroyAllObstacles(void)
 
 // 140D66310  Nav_GetObstacleByID  (game/nav_obstacle.cpp:824)
 
-nav_obstacle_s * __cdecl Nav_GetObstacleByID(uint param_1)
+nav_obstacle_s * __cdecl Nav_GetObstacleByID(uint id)
 
 {
-  nav_obstacle_s *pnVar1;
+  nav_obstacle_s *pObstacle;
   
-  pnVar1 = Nav_GetFirstObstacle();
+  pObstacle = Nav_GetFirstObstacle();
   while( true ) {
-    if (pnVar1 == (nav_obstacle_s *)0x0) {
+    if (pObstacle == (nav_obstacle_s *)0x0) {
       return (nav_obstacle_s *)0x0;
     }
-    if ((pnVar1->id == param_1) && (pnVar1->m_bGlass == false)) break;
-    pnVar1 = Nav_GetNextObstacle(pnVar1);
+    if ((pObstacle->id == id) && (pObstacle->m_bGlass == false)) break;
+    pObstacle = Nav_GetNextObstacle(pObstacle);
   }
-  return pnVar1;
+  return pObstacle;
 }
 
 
@@ -2009,7 +2009,7 @@ nav_obstacle_s * __cdecl Nav_GetObstacleByID(uint param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Nav_AddExistingObstacleToSpace(nav_space_s *param_1,nav_obstacle_s *param_2)
+void __cdecl Nav_AddExistingObstacleToSpace(nav_space_s *pSpace,nav_obstacle_s *pObstacle)
 
 {
   bool bVar1;
@@ -2023,43 +2023,44 @@ void __cdecl Nav_AddExistingObstacleToSpace(nav_space_s *param_1,nav_obstacle_s 
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_68;
-  if (param_2 == (nav_obstacle_s *)0x0) {
+  if (pObstacle == (nav_obstacle_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_obstacle.cpp",0x34f,
                        ASSERT_TYPE_ASSERT,"( pObstacle )","%s");
   }
-  if (param_1 == (nav_space_s *)0x0) {
+  if (pSpace == (nav_space_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_obstacle.cpp",0x350,
                        ASSERT_TYPE_ASSERT,"( pSpace )","%s");
   }
-  bVar1 = bfx::SpaceHandle::IsValid(&param_1->hSpace);
+  bVar1 = bfx::SpaceHandle::IsValid(&pSpace->hSpace);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_obstacle.cpp",0x351,
                        ASSERT_TYPE_ASSERT,"( pSpace->hSpace.IsValid() )","%s");
   }
-  if (param_1 != param_2->pSpace) {
+  if (pSpace != pObstacle->pSpace) {
     Sys_ProfBeginNamedEvent(0xffffffff,"Nav_AddExistingObstacleToSpace");
-    bfx::DestroyObstacle(&param_2->hObstacle);
+    bfx::DestroyObstacle(&pObstacle->hObstacle);
     pnVar2 = Nav_GetDefaultSpace();
-    if (param_1 != pnVar2) {
-      pVVar3 = bfx::SpaceHandle::GetPos(&param_1->hSpace,&local_38);
+    if (pSpace != pnVar2) {
+      pVVar3 = bfx::SpaceHandle::GetPos(&pSpace->hSpace,&local_38);
       local_20 = pVVar3->m_z;
       local_24 = pVVar3->m_y;
       local_28 = pVVar3->m_x;
-      VecNCompareCustomEpsilon
-                (g_entities[param_1->parentEntNum].r.currentOrigin.v,&local_28,0.001,3);
+      VecNCompareCustomEpsilon(g_entities[pSpace->parentEntNum].r.currentOrigin.v,&local_28,0.001,3)
+      ;
     }
-    if ((param_2->pNext != (nav_obstacle_s *)0x0) || (param_2->pPrev != (nav_obstacle_s *)0x0)) {
+    if ((pObstacle->pNext != (nav_obstacle_s *)0x0) || (pObstacle->pPrev != (nav_obstacle_s *)0x0))
+    {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_obstacle.cpp",0x366,
                          ASSERT_TYPE_ASSERT,"(!pObstacle->pNext && !pObstacle->pPrev)",
                          "%s\n\tobstacle has not yet been removed from previous space.");
     }
-    param_2->pSpace = param_1;
-    Nav_CreateObstacleHandle(param_2);
-    Nav_AddObstacleToSpace(param_1,param_2);
+    pObstacle->pSpace = pSpace;
+    Nav_CreateObstacleHandle(pObstacle);
+    Nav_AddObstacleToSpace(pSpace,pObstacle);
     Sys_ProfEndNamedEvent();
   }
   return;
@@ -2071,7 +2072,9 @@ void __cdecl Nav_AddExistingObstacleToSpace(nav_space_s *param_1,nav_obstacle_s 
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl Nav_MoveObstacleToSpace(nav_obstacle_s *param_1,nav_space_s *param_2,bool param_3)
+void __cdecl
+Nav_MoveObstacleToSpace
+          (nav_obstacle_s *pObstacle,nav_space_s *pSpace,bool bPreserveOrderingInOldSpace)
 
 {
   ulong64 uVar1;
@@ -2089,62 +2092,62 @@ void __cdecl Nav_MoveObstacleToSpace(nav_obstacle_s *param_1,nav_space_s *param_
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_88;
-  if (param_1 == (nav_obstacle_s *)0x0) {
+  if (pObstacle == (nav_obstacle_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_obstacle.cpp",0x376,
                        ASSERT_TYPE_ASSERT,"( pObstacle )","%s");
   }
-  if (param_1->pSpace == (nav_space_s *)0x0) {
+  if (pObstacle->pSpace == (nav_space_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_obstacle.cpp",0x377,
                        ASSERT_TYPE_ASSERT,"( pObstacle->pSpace )","%s");
   }
-  if (param_2 == (nav_space_s *)0x0) {
+  if (pSpace == (nav_space_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_obstacle.cpp",0x378,
                        ASSERT_TYPE_ASSERT,"( pSpace )","%s");
   }
-  if (param_1->m_bDeleteMe == false) {
-    if (param_2 != param_1->pSpace) {
-      if (param_1->m_bPending == false) {
-        if (param_1->m_bDeleteMe != false) {
+  if (pObstacle->m_bDeleteMe == false) {
+    if (pSpace != pObstacle->pSpace) {
+      if (pObstacle->m_bPending == false) {
+        if (pObstacle->m_bDeleteMe != false) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_obstacle.cpp",0x388,
                              ASSERT_TYPE_ASSERT,"( !pObstacle->m_bDeleteMe )","%s");
         }
-        if (param_3) {
-          param_1->m_bDeleteMe = true;
+        if (bPreserveOrderingInOldSpace) {
+          pObstacle->m_bDeleteMe = true;
           pnVar6 = Nav_AllocObstacle();
           if (pnVar6 == (nav_obstacle_s *)0x0) {
             return;
           }
           iVar9 = 0;
-          pnVar6->id = param_1->id;
-          (pnVar6->pos).v[0] = (param_1->pos).v[0];
-          (pnVar6->pos).v[1] = (param_1->pos).v[1];
-          (pnVar6->pos).v[2] = (param_1->pos).v[2];
-          (pnVar6->qRot).v[0] = (param_1->qRot).v[0];
-          (pnVar6->qRot).v[1] = (param_1->qRot).v[1];
-          (pnVar6->qRot).v[2] = (param_1->qRot).v[2];
-          (pnVar6->qRot).v[3] = (param_1->qRot).v[3];
-          OVar3 = (param_1->obsData).m_obstacleBehavior;
-          fVar4 = (param_1->obsData).m_penaltyMult;
-          uVar5 = (param_1->obsData).m_obstacleBlockageFlags;
-          uVar1 = (param_1->obsData).m_userData;
-          pcVar2 = (param_1->obsData).m_obstacleName;
-          (pnVar6->obsData).m_layerMask = (param_1->obsData).m_layerMask;
+          pnVar6->id = pObstacle->id;
+          (pnVar6->pos).v[0] = (pObstacle->pos).v[0];
+          (pnVar6->pos).v[1] = (pObstacle->pos).v[1];
+          (pnVar6->pos).v[2] = (pObstacle->pos).v[2];
+          (pnVar6->qRot).v[0] = (pObstacle->qRot).v[0];
+          (pnVar6->qRot).v[1] = (pObstacle->qRot).v[1];
+          (pnVar6->qRot).v[2] = (pObstacle->qRot).v[2];
+          (pnVar6->qRot).v[3] = (pObstacle->qRot).v[3];
+          OVar3 = (pObstacle->obsData).m_obstacleBehavior;
+          fVar4 = (pObstacle->obsData).m_penaltyMult;
+          uVar5 = (pObstacle->obsData).m_obstacleBlockageFlags;
+          uVar1 = (pObstacle->obsData).m_userData;
+          pcVar2 = (pObstacle->obsData).m_obstacleName;
+          (pnVar6->obsData).m_layerMask = (pObstacle->obsData).m_layerMask;
           (pnVar6->obsData).m_obstacleBehavior = OVar3;
           (pnVar6->obsData).m_penaltyMult = fVar4;
           (pnVar6->obsData).m_obstacleBlockageFlags = uVar5;
           (pnVar6->obsData).m_userData = uVar1;
           (pnVar6->obsData).m_obstacleName = pcVar2;
-          (pnVar6->extents).v[0] = (param_1->extents).v[0];
-          (pnVar6->extents).v[1] = (param_1->extents).v[1];
-          (pnVar6->extents).v[2] = (param_1->extents).v[2];
-          pnVar6->m_NumBoundaryPlanes = param_1->m_NumBoundaryPlanes;
-          if (0 < param_1->m_NumBoundaryPlanes) {
+          (pnVar6->extents).v[0] = (pObstacle->extents).v[0];
+          (pnVar6->extents).v[1] = (pObstacle->extents).v[1];
+          (pnVar6->extents).v[2] = (pObstacle->extents).v[2];
+          pnVar6->m_NumBoundaryPlanes = pObstacle->m_NumBoundaryPlanes;
+          if (0 < pObstacle->m_NumBoundaryPlanes) {
             pfVar7 = &pnVar6->m_BoundaryPlanes[0].m_Normal._s_1.y;
-            lVar8 = (longlong)param_1 - (longlong)pnVar6;
+            lVar8 = (longlong)pObstacle - (longlong)pnVar6;
             do {
               iVar9 = iVar9 + 1;
               ((vec3_t_s_1 *)(pfVar7 + -1))->x = *(float *)(lVar8 + -4 + (longlong)pfVar7);
@@ -2152,28 +2155,28 @@ void __cdecl Nav_MoveObstacleToSpace(nav_obstacle_s *param_1,nav_space_s *param_
               pfVar7[1] = *(float *)(lVar8 + 4 + (longlong)pfVar7);
               pfVar7[2] = (float)*(undefined4 *)(lVar8 + 8 + (longlong)pfVar7);
               pfVar7 = pfVar7 + 4;
-            } while (iVar9 < param_1->m_NumBoundaryPlanes);
+            } while (iVar9 < pObstacle->m_NumBoundaryPlanes);
           }
-          pnVar6->m_bUsesExtents = param_1->m_bUsesExtents;
-          pnVar6->m_bGlass = param_1->m_bGlass;
+          pnVar6->m_bUsesExtents = pObstacle->m_bUsesExtents;
+          pnVar6->m_bGlass = pObstacle->m_bGlass;
           pnVar6->m_bDeleteMe = false;
-          pnVar6->pSpace = param_1->pSpace;
-          param_1 = pnVar6;
+          pnVar6->pSpace = pObstacle->pSpace;
+          pObstacle = pnVar6;
         }
         else {
-          Nav_ClearCachedData(param_1->pSpace);
-          Nav_RemoveObstacleFromSpace(param_1->pSpace,param_1,false);
-          bfx::DestroyObstacle(&param_1->hObstacle);
-          bfx::ObstacleHandle::Release(&param_1->hObstacle);
-          param_1->pSpace = param_2;
+          Nav_ClearCachedData(pObstacle->pSpace);
+          Nav_RemoveObstacleFromSpace(pObstacle->pSpace,pObstacle,false);
+          bfx::DestroyObstacle(&pObstacle->hObstacle);
+          bfx::ObstacleHandle::Release(&pObstacle->hObstacle);
+          pObstacle->pSpace = pSpace;
         }
-        Nav_QueueObstacleCreation(param_1);
+        Nav_QueueObstacleCreation(pObstacle);
       }
       else {
         Nav_SpaceConvertLocalToWorld
-                  (param_1->pSpace,&param_1->pos,&param_1->qRot,&local_58,&local_48);
-        Nav_SpaceConvertWorldToLocal(param_2,&local_58,&local_48,&param_1->pos,&param_1->qRot);
-        param_1->pSpace = param_2;
+                  (pObstacle->pSpace,&pObstacle->pos,&pObstacle->qRot,&local_58,&local_48);
+        Nav_SpaceConvertWorldToLocal(pSpace,&local_58,&local_48,&pObstacle->pos,&pObstacle->qRot);
+        pObstacle->pSpace = pSpace;
       }
     }
     return;
@@ -2193,7 +2196,7 @@ void __cdecl Nav_MoveObstacleToSpace(nav_obstacle_s *param_1,nav_space_s *param_
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl Nav_ClearObstaclesFromSpace(nav_space_s *param_1,bool param_2,nav_space_s *param_3)
+void __cdecl Nav_ClearObstaclesFromSpace(nav_space_s *pSpace,bool bDeleteAll,nav_space_s *pNewSpace)
 
 {
   nav_obstacle_s *pnVar1;
@@ -2207,21 +2210,21 @@ void __cdecl Nav_ClearObstaclesFromSpace(nav_space_s *param_1,bool param_2,nav_s
   ulonglong local_40;
   
   local_40 = __security_cookie ^ (ulonglong)auStackY_b8;
-  if (param_1 == (nav_space_s *)0x0) {
+  if (pSpace == (nav_space_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_obstacle.cpp",0x3cf,
                        ASSERT_TYPE_ASSERT,"( pSpace )","%s");
   }
   iVar2 = Nav_GetMaxNumObstacles();
-  pnVar1 = (param_1->obstacleList).pNext;
+  pnVar1 = (pSpace->obstacleList).pNext;
   iVar4 = g_NavData.curPendingObstacleIdx;
-  while (g_NavData.curPendingObstacleIdx = iVar4, pnVar1 != &param_1->obstacleList) {
-    if ((param_2) || (pnVar1->m_bDeleteMe != false)) {
+  while (g_NavData.curPendingObstacleIdx = iVar4, pnVar1 != &pSpace->obstacleList) {
+    if ((bDeleteAll) || (pnVar1->m_bDeleteMe != false)) {
       Nav_DestroyObstacle(pnVar1,false);
     }
     else {
-      pnVar3 = param_3;
-      if (param_3 == (nav_space_s *)0x0) {
+      pnVar3 = pNewSpace;
+      if (pNewSpace == (nav_space_s *)0x0) {
         Nav_SpaceConvertLocalToWorld(pnVar1->pSpace,&pnVar1->pos,&pnVar1->qRot,&local_60,&local_50);
         bfx::ObstacleHandle::GetObstacleDat(&pnVar1->hObstacle,&local_80);
         do {
@@ -2236,15 +2239,15 @@ void __cdecl Nav_ClearObstaclesFromSpace(nav_space_s *param_1,bool param_2,nav_s
       Nav_MoveObstacleToSpace(pnVar1,pnVar3,false);
     }
     iVar4 = g_NavData.curPendingObstacleIdx;
-    pnVar1 = (param_1->obstacleList).pNext;
+    pnVar1 = (pSpace->obstacleList).pNext;
   }
   if (iVar4 != g_NavData.nextFreePendingObstacleIdx) {
     do {
       pnVar1 = g_NavData.pendingObstacles[iVar4];
-      if ((pnVar1 != (nav_obstacle_s *)0x0) && (pnVar1->pSpace == param_1)) {
+      if ((pnVar1 != (nav_obstacle_s *)0x0) && (pnVar1->pSpace == pSpace)) {
         if (pnVar1->m_bDeleteMe == false) {
-          pnVar3 = param_3;
-          if (param_3 == (nav_space_s *)0x0) {
+          pnVar3 = pNewSpace;
+          if (pNewSpace == (nav_space_s *)0x0) {
             Nav_SpaceConvertLocalToWorld
                       (pnVar1->pSpace,&pnVar1->pos,&pnVar1->qRot,&local_60,&local_50);
             bfx::ObstacleHandle::GetObstacleDat(&pnVar1->hObstacle,&local_80);
@@ -2279,12 +2282,12 @@ void __cdecl Nav_ClearObstaclesFromSpace(nav_space_s *param_1,bool param_2,nav_s
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl Nav_TransferObstaclesToSpace(nav_space_s *param_1)
+void __cdecl Nav_TransferObstaclesToSpace(nav_space_s *pNewSpace)
 
 {
   int iVar1;
   nav_space_s *pnVar2;
-  nav_obstacle_s *this;
+  nav_obstacle_s *pObstacle;
   undefined1 auStackY_88 [32];
   ObstacleDat local_58;
   vec3_t local_38;
@@ -2292,23 +2295,24 @@ void __cdecl Nav_TransferObstaclesToSpace(nav_space_s *param_1)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_88;
-  if (param_1 != (nav_space_s *)0x0) {
+  if (pNewSpace != (nav_space_s *)0x0) {
     iVar1 = (int)g_NavData.obstaclePoolInfo.firstUsed;
     if (-1 < iVar1) {
       do {
-        this = g_NavData.obstacles + iVar1;
-        if ((this->m_bDeleteMe == false) && (this->pSpace != param_1)) {
-          Nav_SpaceConvertLocalToWorld(this->pSpace,&this->pos,&this->qRot,&local_38,&local_28);
-          bfx::ObstacleHandle::GetObstacleDat(&this->hObstacle,&local_58);
+        pObstacle = g_NavData.obstacles + iVar1;
+        if ((pObstacle->m_bDeleteMe == false) && (pObstacle->pSpace != pNewSpace)) {
+          Nav_SpaceConvertLocalToWorld
+                    (pObstacle->pSpace,&pObstacle->pos,&pObstacle->qRot,&local_38,&local_28);
+          bfx::ObstacleHandle::GetObstacleDat(&pObstacle->hObstacle,&local_58);
           do {
           } while ((local_58.m_layerMask & 1) == 0);
           pnVar2 = Nav_FindMostLikelySpace(&local_38,NAV_LAYER_DOG,(nav_space_s *)0x0);
-          if (pnVar2 == param_1) {
-            Nav_MoveObstacleToSpace(this,param_1,true);
+          if (pnVar2 == pNewSpace) {
+            Nav_MoveObstacleToSpace(pObstacle,pNewSpace,true);
           }
         }
-        iVar1 = (int)this->nextIdx;
-      } while (-1 < this->nextIdx);
+        iVar1 = (int)pObstacle->nextIdx;
+      } while (-1 < pObstacle->nextIdx);
     }
     return;
   }
@@ -2320,14 +2324,14 @@ void __cdecl Nav_TransferObstaclesToSpace(nav_space_s *param_1)
 
 // 140D661A0  Nav_GetObstacleBlockageFlagsFromTeamFlags  (game/nav_obstacle.cpp:1062)
 
-uint __cdecl Nav_GetObstacleBlockageFlagsFromTeamFlags(bitarray<224> *param_1)
+uint __cdecl Nav_GetObstacleBlockageFlagsFromTeamFlags(bitarray<224> *teamflags)
 
 {
   uint uVar1;
   uint uVar2;
   uint uVar3;
   
-  uVar1 = param_1->array[0];
+  uVar1 = teamflags->array[0];
   uVar2 = (uVar1 >> 0x1d & 1) * 2;
   uVar3 = uVar2 | 4;
   if ((uVar1 >> 0x1e & 1) == 0) {
@@ -2355,7 +2359,7 @@ uint __cdecl Nav_GetObstacleBlockageFlagsFromTeamFlags(bitarray<224> *param_1)
 
 // 140D67A60  Nav_WriteObstacle  (game/nav_obstacle.cpp:1086)
 
-void __cdecl Nav_WriteObstacle(MemoryFile *param_1,nav_obstacle_s *param_2)
+void __cdecl Nav_WriteObstacle(MemoryFile *memFile,nav_obstacle_s *pObstacle)
 
 {
   int iVar1;
@@ -2363,37 +2367,37 @@ void __cdecl Nav_WriteObstacle(MemoryFile *param_1,nav_obstacle_s *param_2)
   uint local_res8 [2];
   ObstacleDat local_28;
   
-  if (param_1 == (MemoryFile *)0x0) {
+  if (memFile == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_obstacle.cpp",0x43f,
                        ASSERT_TYPE_ASSERT,"( memFile )","%s");
   }
-  if (param_2 != (nav_obstacle_s *)0x0) {
-    bfx::ObstacleHandle::GetObstacleDat(&param_2->hObstacle,&local_28);
-    local_res8[0] = param_2->id;
-    MemFile_WriteData(param_1,4,local_res8);
-    MemFile_WriteData(param_1,0xc,&param_2->pos);
-    MemFile_WriteData(param_1,0x10,&param_2->qRot);
-    MemFile_WriteData(param_1,0xc,&param_2->extents);
-    local_res8[0] = param_2->m_NumBoundaryPlanes;
-    MemFile_WriteData(param_1,4,local_res8);
+  if (pObstacle != (nav_obstacle_s *)0x0) {
+    bfx::ObstacleHandle::GetObstacleDat(&pObstacle->hObstacle,&local_28);
+    local_res8[0] = pObstacle->id;
+    MemFile_WriteData(memFile,4,local_res8);
+    MemFile_WriteData(memFile,0xc,&pObstacle->pos);
+    MemFile_WriteData(memFile,0x10,&pObstacle->qRot);
+    MemFile_WriteData(memFile,0xc,&pObstacle->extents);
+    local_res8[0] = pObstacle->m_NumBoundaryPlanes;
+    MemFile_WriteData(memFile,4,local_res8);
     iVar1 = 0;
-    if (0 < param_2->m_NumBoundaryPlanes) {
-      pfVar2 = &param_2->m_BoundaryPlanes[0].m_DistFromCenter;
+    if (0 < pObstacle->m_NumBoundaryPlanes) {
+      pfVar2 = &pObstacle->m_BoundaryPlanes[0].m_DistFromCenter;
       do {
-        MemFile_WriteData(param_1,0xc,param_2->m_BoundaryPlanes + iVar1);
-        MemFile_WriteFloat(param_1,*pfVar2);
+        MemFile_WriteData(memFile,0xc,pObstacle->m_BoundaryPlanes + iVar1);
+        MemFile_WriteFloat(memFile,*pfVar2);
         iVar1 = iVar1 + 1;
         pfVar2 = pfVar2 + 4;
-      } while (iVar1 < param_2->m_NumBoundaryPlanes);
+      } while (iVar1 < pObstacle->m_NumBoundaryPlanes);
     }
-    local_res8[0]._0_1_ = param_2->m_bGlass;
-    MemFile_WriteData(param_1,1,local_res8);
-    local_res8[0]._0_1_ = param_2->m_bDeleteMe;
-    MemFile_WriteData(param_1,1,local_res8);
-    local_res8[0] = CONCAT31(local_res8[0]._1_3_,param_2->m_bPending);
-    MemFile_WriteData(param_1,1,local_res8);
-    MemFile_WriteData(param_1,0x20,&local_28);
+    local_res8[0]._0_1_ = pObstacle->m_bGlass;
+    MemFile_WriteData(memFile,1,local_res8);
+    local_res8[0]._0_1_ = pObstacle->m_bDeleteMe;
+    MemFile_WriteData(memFile,1,local_res8);
+    local_res8[0] = CONCAT31(local_res8[0]._1_3_,pObstacle->m_bPending);
+    MemFile_WriteData(memFile,1,local_res8);
+    MemFile_WriteData(memFile,0x20,&local_28);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -2407,19 +2411,19 @@ void __cdecl Nav_WriteObstacle(MemoryFile *param_1,nav_obstacle_s *param_2)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-nav_obstacle_s * __cdecl Nav_ReadObstacle(MemoryFile *param_1,nav_space_s *param_2)
+nav_obstacle_s * __cdecl Nav_ReadObstacle(MemoryFile *memFile,nav_space_s *pSpace)
 
 {
+  bool bGlass;
   bool bVar1;
   bool bVar2;
-  bool bVar3;
-  nav_obstacle_s *pnVar4;
-  float *pfVar5;
-  longlong lVar6;
+  nav_obstacle_s *pnVar3;
+  float *pfVar4;
+  longlong lVar5;
+  float fVar6;
   float fVar7;
   float fVar8;
   float fVar9;
-  float fVar10;
   undefined1 auStackY_208 [32];
   bool local_1c8 [4];
   int local_1c4;
@@ -2446,51 +2450,51 @@ nav_obstacle_s * __cdecl Nav_ReadObstacle(MemoryFile *param_1,nav_space_s *param
   uStack_1a8 = 0;
   pcStack_1a0 = (char *)0x0;
   fStack_1b0 = 15.0;
-  if (param_1 == (MemoryFile *)0x0) {
+  if (memFile == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_obstacle.cpp",0x466,
                        ASSERT_TYPE_ASSERT,"( memFile )","%s");
   }
-  if (param_2 == (nav_space_s *)0x0) {
+  if (pSpace == (nav_space_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_obstacle.cpp",0x467,
                        ASSERT_TYPE_ASSERT,"( pSpace )","%s");
   }
-  MemFile_ReadData(param_1,4,local_1c0);
-  local_178.v[0] = MemFile_ReadFloat(param_1);
-  local_178.v[1] = MemFile_ReadFloat(param_1);
-  local_178.v[2] = MemFile_ReadFloat(param_1);
-  local_168.v[0] = MemFile_ReadFloat(param_1);
-  local_168.v[1] = MemFile_ReadFloat(param_1);
-  local_168.v[2] = MemFile_ReadFloat(param_1);
-  local_168.v[3] = MemFile_ReadFloat(param_1);
-  fVar7 = MemFile_ReadFloat(param_1);
-  fVar8 = MemFile_ReadFloat(param_1);
-  fVar9 = MemFile_ReadFloat(param_1);
-  MemFile_ReadData(param_1,4,&local_1c4);
-  lVar6 = (longlong)local_1c4;
-  if (0 < lVar6) {
-    pfVar5 = local_130;
+  MemFile_ReadData(memFile,4,local_1c0);
+  local_178.v[0] = MemFile_ReadFloat(memFile);
+  local_178.v[1] = MemFile_ReadFloat(memFile);
+  local_178.v[2] = MemFile_ReadFloat(memFile);
+  local_168.v[0] = MemFile_ReadFloat(memFile);
+  local_168.v[1] = MemFile_ReadFloat(memFile);
+  local_168.v[2] = MemFile_ReadFloat(memFile);
+  local_168.v[3] = MemFile_ReadFloat(memFile);
+  fVar6 = MemFile_ReadFloat(memFile);
+  fVar7 = MemFile_ReadFloat(memFile);
+  fVar8 = MemFile_ReadFloat(memFile);
+  MemFile_ReadData(memFile,4,&local_1c4);
+  lVar5 = (longlong)local_1c4;
+  if (0 < lVar5) {
+    pfVar4 = local_130;
     do {
-      fVar10 = MemFile_ReadFloat(param_1);
-      pfVar5[-2] = fVar10;
-      fVar10 = MemFile_ReadFloat(param_1);
-      pfVar5[-1] = fVar10;
-      fVar10 = MemFile_ReadFloat(param_1);
-      *pfVar5 = fVar10;
-      fVar10 = MemFile_ReadFloat(param_1);
-      pfVar5[1] = fVar10;
-      pfVar5 = pfVar5 + 4;
-      lVar6 = lVar6 + -1;
-    } while (lVar6 != 0);
+      fVar9 = MemFile_ReadFloat(memFile);
+      pfVar4[-2] = fVar9;
+      fVar9 = MemFile_ReadFloat(memFile);
+      pfVar4[-1] = fVar9;
+      fVar9 = MemFile_ReadFloat(memFile);
+      *pfVar4 = fVar9;
+      fVar9 = MemFile_ReadFloat(memFile);
+      pfVar4[1] = fVar9;
+      pfVar4 = pfVar4 + 4;
+      lVar5 = lVar5 + -1;
+    } while (lVar5 != 0);
   }
-  MemFile_ReadData(param_1,1,local_1c8);
+  MemFile_ReadData(memFile,1,local_1c8);
+  bGlass = local_1c8[0];
+  MemFile_ReadData(memFile,1,local_1c8);
   bVar1 = local_1c8[0];
-  MemFile_ReadData(param_1,1,local_1c8);
-  bVar2 = local_1c8[0];
-  MemFile_ReadData(param_1,1,local_1c8);
-  MemFile_ReadData(param_1,0x20,&local_1b8);
-  Nav_SpaceConvertLocalToWorld(param_2,&local_178,&local_168,&local_158,&local_148);
+  MemFile_ReadData(memFile,1,local_1c8);
+  MemFile_ReadData(memFile,0x20,&local_1b8);
+  Nav_SpaceConvertLocalToWorld(pSpace,&local_178,&local_168,&local_158,&local_148);
   local_198.m_obstacleBehavior = OStack_1b4;
   local_198.m_layerMask = local_1b8;
   local_198.m_obstacleBlockageFlags = uStack_1ac;
@@ -2498,46 +2502,46 @@ nav_obstacle_s * __cdecl Nav_ReadObstacle(MemoryFile *param_1,nav_space_s *param
   local_198.m_userData = uStack_1a8;
   local_198.m_obstacleName = pcStack_1a0;
   if (local_1c4 < 1) {
-    if (param_2 == (nav_space_s *)0x0) {
+    if (pSpace == (nav_space_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_obstacle.cpp",0x5e,
                          ASSERT_TYPE_ASSERT,"( pSpace )","%s");
     }
-    bVar3 = bfx::SpaceHandle::IsValid(&param_2->hSpace);
-    if (!bVar3) {
+    bVar2 = bfx::SpaceHandle::IsValid(&pSpace->hSpace);
+    if (!bVar2) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_obstacle.cpp",0x5f,
                          ASSERT_TYPE_ASSERT,"( pSpace->hSpace.IsValid() )","%s");
     }
-    pnVar4 = Nav_AllocObstacle();
-    if (pnVar4 == (nav_obstacle_s *)0x0) goto LAB_140d670a3;
-    pnVar4->id = local_1c0[0];
-    (pnVar4->obsData).m_layerMask = local_198.m_layerMask;
-    (pnVar4->obsData).m_obstacleBehavior = local_198.m_obstacleBehavior;
-    (pnVar4->obsData).m_penaltyMult = local_198.m_penaltyMult;
-    (pnVar4->obsData).m_obstacleBlockageFlags = local_198.m_obstacleBlockageFlags;
-    (pnVar4->obsData).m_userData = local_198.m_userData;
-    (pnVar4->obsData).m_obstacleName = local_198.m_obstacleName;
-    Nav_SpaceConvertWorldToLocal(param_2,&local_158,&local_148,&pnVar4->pos,&pnVar4->qRot);
-    (pnVar4->extents).v[0] = fVar7;
-    (pnVar4->extents).v[1] = fVar8;
-    (pnVar4->extents).v[2] = fVar9;
-    pnVar4->m_NumBoundaryPlanes = 0;
-    pnVar4->m_bUsesExtents = true;
-    pnVar4->m_bGlass = bVar1;
-    pnVar4->m_bDeleteMe = false;
-    pnVar4->m_bPending = true;
-    pnVar4->pSpace = param_2;
+    pnVar3 = Nav_AllocObstacle();
+    if (pnVar3 == (nav_obstacle_s *)0x0) goto LAB_140d670a3;
+    pnVar3->id = local_1c0[0];
+    (pnVar3->obsData).m_layerMask = local_198.m_layerMask;
+    (pnVar3->obsData).m_obstacleBehavior = local_198.m_obstacleBehavior;
+    (pnVar3->obsData).m_penaltyMult = local_198.m_penaltyMult;
+    (pnVar3->obsData).m_obstacleBlockageFlags = local_198.m_obstacleBlockageFlags;
+    (pnVar3->obsData).m_userData = local_198.m_userData;
+    (pnVar3->obsData).m_obstacleName = local_198.m_obstacleName;
+    Nav_SpaceConvertWorldToLocal(pSpace,&local_158,&local_148,&pnVar3->pos,&pnVar3->qRot);
+    (pnVar3->extents).v[0] = fVar6;
+    (pnVar3->extents).v[1] = fVar7;
+    (pnVar3->extents).v[2] = fVar8;
+    pnVar3->m_NumBoundaryPlanes = 0;
+    pnVar3->m_bUsesExtents = true;
+    pnVar3->m_bGlass = bGlass;
+    pnVar3->m_bDeleteMe = false;
+    pnVar3->m_bPending = true;
+    pnVar3->pSpace = pSpace;
   }
   else {
-    pnVar4 = Nav_SetupObstacleByBoundaries
-                       (param_2,&local_158,&local_148,(nav_boundary_plane_s *)local_138,local_1c4,
-                        local_1c0[0],bVar1,&local_198);
+    pnVar3 = Nav_SetupObstacleByBoundaries
+                       (pSpace,&local_158,&local_148,(nav_boundary_plane_s *)local_138,local_1c4,
+                        local_1c0[0],bGlass,&local_198);
   }
-  if (pnVar4 != (nav_obstacle_s *)0x0) {
-    pnVar4->m_bDeleteMe = bVar2;
-    pnVar4->m_bPending = local_1c8[0];
-    return pnVar4;
+  if (pnVar3 != (nav_obstacle_s *)0x0) {
+    pnVar3->m_bDeleteMe = bVar1;
+    pnVar3->m_bPending = local_1c8[0];
+    return pnVar3;
   }
 LAB_140d670a3:
                     /* WARNING: Subroutine does not return */
@@ -2548,19 +2552,19 @@ LAB_140d670a3:
 
 // 140D66C90  Nav_ReadAndCreateObstacle  (game/nav_obstacle.cpp:1173)
 
-void __cdecl Nav_ReadAndCreateObstacle(MemoryFile *param_1,nav_space_s *param_2)
+void __cdecl Nav_ReadAndCreateObstacle(MemoryFile *memFile,nav_space_s *pSpace)
 
 {
-  nav_obstacle_s *pnVar1;
+  nav_obstacle_s *pObstacle;
   
-  pnVar1 = Nav_ReadObstacle(param_1,param_2);
-  if (pnVar1->m_bPending != false) {
+  pObstacle = Nav_ReadObstacle(memFile,pSpace);
+  if (pObstacle->m_bPending != false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_obstacle.cpp",0x499,
                        ASSERT_TYPE_ASSERT,"( !pObstacle->m_bPending )","%s");
   }
-  Nav_CreateObstacleHandle(pnVar1);
-  Nav_AddObstacleToSpace(pnVar1->pSpace,pnVar1);
+  Nav_CreateObstacleHandle(pObstacle);
+  Nav_AddObstacleToSpace(pObstacle->pSpace,pObstacle);
   return;
 }
 
@@ -2570,7 +2574,7 @@ void __cdecl Nav_ReadAndCreateObstacle(MemoryFile *param_1,nav_space_s *param_2)
 // global g_NavData 14baa1500 HighGlobal nav_obstacle_s * * (8)
 // ptradd PTRADD 14baa1500 -1 8
 
-void __cdecl Nav_WritePendingObstacles(MemoryFile *param_1)
+void __cdecl Nav_WritePendingObstacles(MemoryFile *memFile)
 
 {
   nav_obstacle_s *this;
@@ -2587,7 +2591,7 @@ void __cdecl Nav_WritePendingObstacles(MemoryFile *param_1)
   local_res10[0] =
        (int)((g_NavData.nextFreePendingObstacleIdx - g_NavData.curPendingObstacleIdx) + uVar1) %
        (int)uVar1;
-  MemFile_WriteData(param_1,4,local_res10);
+  MemFile_WriteData(memFile,4,local_res10);
   if (uVar2 != g_NavData.nextFreePendingObstacleIdx) {
     do {
       if (uVar1 <= uVar2) {
@@ -2599,41 +2603,41 @@ void __cdecl Nav_WritePendingObstacles(MemoryFile *param_1)
       this = g_NavData.pendingObstacles[(int)uVar2];
       if (this == (nav_obstacle_s *)0x0) {
         local_res10[0] = 0xbc614e;
-        MemFile_WriteData(param_1,4,local_res10);
+        MemFile_WriteData(memFile,4,local_res10);
       }
       else {
         local_res18[0] = this->pSpace->parentEntNum;
-        MemFile_WriteData(param_1,4,local_res18);
-        if (param_1 == (MemoryFile *)0x0) {
+        MemFile_WriteData(memFile,4,local_res18);
+        if (memFile == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_obstacle.cpp",0x43f,
                              ASSERT_TYPE_ASSERT,"( memFile )","%s");
         }
         bfx::ObstacleHandle::GetObstacleDat(&this->hObstacle,&local_58);
         local_res10[0] = this->id;
-        MemFile_WriteData(param_1,4,local_res10);
-        MemFile_WriteData(param_1,0xc,&this->pos);
-        MemFile_WriteData(param_1,0x10,&this->qRot);
-        MemFile_WriteData(param_1,0xc,&this->extents);
+        MemFile_WriteData(memFile,4,local_res10);
+        MemFile_WriteData(memFile,0xc,&this->pos);
+        MemFile_WriteData(memFile,0x10,&this->qRot);
+        MemFile_WriteData(memFile,0xc,&this->extents);
         local_res10[0] = this->m_NumBoundaryPlanes;
-        MemFile_WriteData(param_1,4,local_res10);
+        MemFile_WriteData(memFile,4,local_res10);
         iVar4 = 0;
         if (0 < this->m_NumBoundaryPlanes) {
           pfVar3 = &this->m_BoundaryPlanes[0].m_DistFromCenter;
           do {
-            MemFile_WriteData(param_1,0xc,this->m_BoundaryPlanes + iVar4);
-            MemFile_WriteFloat(param_1,*pfVar3);
+            MemFile_WriteData(memFile,0xc,this->m_BoundaryPlanes + iVar4);
+            MemFile_WriteFloat(memFile,*pfVar3);
             iVar4 = iVar4 + 1;
             pfVar3 = pfVar3 + 4;
           } while (iVar4 < this->m_NumBoundaryPlanes);
         }
         local_res10[0]._0_1_ = this->m_bGlass;
-        MemFile_WriteData(param_1,1,local_res10);
+        MemFile_WriteData(memFile,1,local_res10);
         local_res10[0]._0_1_ = this->m_bDeleteMe;
-        MemFile_WriteData(param_1,1,local_res10);
+        MemFile_WriteData(memFile,1,local_res10);
         local_res10[0] = CONCAT31(local_res10[0]._1_3_,this->m_bPending);
-        MemFile_WriteData(param_1,1,local_res10);
-        MemFile_WriteData(param_1,0x20,&local_58);
+        MemFile_WriteData(memFile,1,local_res10);
+        MemFile_WriteData(memFile,0x20,&local_58);
       }
       uVar2 = (int)(uVar2 + 1) % (int)uVar1;
     } while (uVar2 != g_NavData.nextFreePendingObstacleIdx);
@@ -2648,34 +2652,34 @@ void __cdecl Nav_WritePendingObstacles(MemoryFile *param_1)
 // ptradd PTRADD 14baa1500 -1 8
 // ptradd PTRADD 14baa1500 -1 8
 
-void __cdecl Nav_ReadPendingObstacles(MemoryFile *param_1)
+void __cdecl Nav_ReadPendingObstacles(MemoryFile *memFile)
 
 {
   uint uVar1;
   int iVar2;
-  nav_space_s *pnVar3;
-  nav_obstacle_s *pnVar4;
+  nav_space_s *pSpace;
+  nav_obstacle_s *pnVar3;
+  longlong lVar4;
   longlong lVar5;
-  longlong lVar6;
   uint local_res10 [2];
   
-  MemFile_ReadData(param_1,4,local_res10);
+  MemFile_ReadData(memFile,4,local_res10);
   uVar1 = local_res10[0];
-  lVar5 = (longlong)(int)local_res10[0];
+  lVar4 = (longlong)(int)local_res10[0];
   iVar2 = Nav_GetMaxNumObstacles();
   if (iVar2 < (int)uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_obstacle.cpp",0x4c1,
                        ASSERT_TYPE_ASSERT,"( numObstacles <= Nav_GetMaxNumObstacles() )","%s");
   }
-  lVar6 = 0;
+  lVar5 = 0;
   g_NavData.nextFreePendingObstacleIdx = uVar1;
   g_NavData.curPendingObstacleIdx = 0;
   if (0 < (int)uVar1) {
     do {
-      MemFile_ReadData(param_1,4,local_res10);
+      MemFile_ReadData(memFile,4,local_res10);
       if (local_res10[0] == 0xbc614e) {
-        g_NavData.pendingObstacles[lVar6] = (nav_obstacle_s *)0x0;
+        g_NavData.pendingObstacles[lVar5] = (nav_obstacle_s *)0x0;
       }
       else {
         if (0x7ff < local_res10[0]) {
@@ -2684,23 +2688,23 @@ void __cdecl Nav_ReadPendingObstacles(MemoryFile *param_1)
                              ASSERT_TYPE_ASSERT,"(unsigned)( spaceEntNum ) < (unsigned)( ( 2048 ) )"
                              ,"spaceEntNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
         }
-        pnVar3 = Nav_GetSpaceByEntNum(local_res10[0]);
-        if (pnVar3 == (nav_space_s *)0x0) {
+        pSpace = Nav_GetSpaceByEntNum(local_res10[0]);
+        if (pSpace == (nav_space_s *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_obstacle.cpp",0x4d2,
                              ASSERT_TYPE_ASSERT,"( pSpace )","%s");
         }
-        pnVar4 = Nav_ReadObstacle(param_1,pnVar3);
-        if (pnVar4->m_bPending == false) {
+        pnVar3 = Nav_ReadObstacle(memFile,pSpace);
+        if (pnVar3->m_bPending == false) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_obstacle.cpp",0x4d5,
                              ASSERT_TYPE_ASSERT,"( pObstacle->m_bPending )","%s");
         }
-        pnVar4->pSpace = pnVar3;
-        g_NavData.pendingObstacles[lVar6] = pnVar4;
+        pnVar3->pSpace = pSpace;
+        g_NavData.pendingObstacles[lVar5] = pnVar3;
       }
-      lVar6 = lVar6 + 1;
-    } while (lVar6 < lVar5);
+      lVar5 = lVar5 + 1;
+    } while (lVar5 < lVar4);
   }
   return;
 }
@@ -2731,29 +2735,30 @@ void __cdecl Nav_DumpObstaclesInfo(void)
 {
   uint uVar1;
   gentity_s *pgVar2;
-  nav_obstacle_s *pnVar3;
+  nav_obstacle_s *pObstacle;
   undefined1 auStackY_68 [32];
   vec3_t local_38;
   vec4_t local_28;
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_68;
-  pnVar3 = Nav_GetFirstObstacle();
+  pObstacle = Nav_GetFirstObstacle();
   Com_Printf(0x12,"\nDumping Obstacle List...\n");
   pgVar2 = g_entities;
-  while (g_entities = pgVar2, pnVar3 != (nav_obstacle_s *)0x0) {
-    uVar1 = pnVar3->id;
+  while (g_entities = pgVar2, pObstacle != (nav_obstacle_s *)0x0) {
+    uVar1 = pObstacle->id;
     if (uVar1 < 0x800) {
       SL_ConvertToString(pgVar2[uVar1].targetname);
       vtos(&pgVar2[uVar1].r.currentOrigin);
       Com_Printf(0x12,"Obstacle for Ent %d at pos %s with targetname %s \n");
     }
     else {
-      Nav_SpaceConvertLocalToWorld(pnVar3->pSpace,&pnVar3->pos,&pnVar3->qRot,&local_38,&local_28);
+      Nav_SpaceConvertLocalToWorld
+                (pObstacle->pSpace,&pObstacle->pos,&pObstacle->qRot,&local_38,&local_28);
       vtos(&local_38);
       Com_Printf(0x12,"Obstacle with ID %d at pos %s\n");
     }
-    pnVar3 = Nav_GetNextObstacle(pnVar3);
+    pObstacle = Nav_GetNextObstacle(pObstacle);
     pgVar2 = g_entities;
   }
   Com_Printf(0x12,"End Obstacle List...\n");
@@ -2782,22 +2787,22 @@ void __cdecl Nav_DumpObstaclesInfo(void)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Nav_BadObstaclesCheck(bool param_1)
+void __cdecl Nav_BadObstaclesCheck(bool bFirstCheck)
 
 {
   uint uVar1;
   bool bVar2;
   gentity_s *pgVar3;
   nav_obstacle_s *pnVar4;
-  char *pcVar5;
-  int iVar6;
-  byte *pbVar7;
-  undefined1 auVar8 [64];
-  float fVar9;
-  float fVar10;
-  undefined1 auVar11 [64];
-  float fVar12;
-  undefined1 auVar13 [64];
+  char *text;
+  int iVar5;
+  byte *pbVar6;
+  undefined1 auVar7 [64];
+  float fVar8;
+  float scale;
+  undefined1 auVar9 [64];
+  float x;
+  undefined1 auVar10 [64];
   undefined1 auStackY_8a8 [32];
   vec3_t local_878;
   vec4_t local_868;
@@ -2805,9 +2810,9 @@ void __cdecl Nav_BadObstaclesCheck(bool param_1)
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_8a8;
-  auVar8 = ZEXT464(0x43a50000);
-  auVar11 = ZEXT464(0x3fa00000);
-  auVar13 = ZEXT464(0x42c80000);
+  auVar7 = ZEXT464(0x43a50000);
+  auVar9 = ZEXT464(0x3fa00000);
+  auVar10 = ZEXT464(0x42c80000);
   bVar2 = false;
   if (g_NavData.obstaclePoolInfo.count < 0x181) {
     memset(local_858,0,0x800);
@@ -2820,27 +2825,27 @@ void __cdecl Nav_BadObstaclesCheck(bool param_1)
         }
       }
     }
-    fVar9 = 14.0;
-    iVar6 = 0;
-    pbVar7 = local_858;
+    fVar8 = 14.0;
+    iVar5 = 0;
+    pbVar6 = local_858;
     do {
-      if (3 < *pbVar7) {
+      if (3 < *pbVar6) {
         bVar2 = true;
-        pcVar5 = va("%d obstacles for ent %d");
-        G_Main_AddDebugString2D(auVar13._0_4_,auVar8._0_4_,&colorRed,auVar11._0_4_,pcVar5);
-        auVar8 = ZEXT464((uint)(auVar8._0_4_ + fVar9));
+        text = va("%d obstacles for ent %d");
+        G_Main_AddDebugString2D(auVar10._0_4_,auVar7._0_4_,&colorRed,auVar9._0_4_,text);
+        auVar7 = ZEXT464((uint)(auVar7._0_4_ + fVar8));
       }
-      iVar6 = iVar6 + 1;
-      pbVar7 = pbVar7 + 1;
-    } while (iVar6 < 0x800);
+      iVar5 = iVar5 + 1;
+      pbVar6 = pbVar6 + 1;
+    } while (iVar5 < 0x800);
     if (!bVar2) {
       return;
     }
   }
-  fVar12 = auVar13._0_4_;
-  fVar9 = auVar8._0_4_;
-  fVar10 = auVar11._0_4_;
-  if (param_1) {
+  x = auVar10._0_4_;
+  fVar8 = auVar7._0_4_;
+  scale = auVar9._0_4_;
+  if (bFirstCheck) {
     pnVar4 = Nav_GetFirstObstacle();
     Com_Printf(0x12,"\nDumping Obstacle List...\n");
     pgVar3 = g_entities;
@@ -2861,11 +2866,11 @@ void __cdecl Nav_BadObstaclesCheck(bool param_1)
       pgVar3 = g_entities;
     }
     Com_Printf(0x12,"End Obstacle List...\n");
-    fVar12 = auVar13._0_4_;
-    fVar9 = auVar8._0_4_;
-    fVar10 = auVar11._0_4_;
+    x = auVar10._0_4_;
+    fVar8 = auVar7._0_4_;
+    scale = auVar9._0_4_;
   }
-  G_Main_AddDebugString2D(fVar12,fVar9,&colorRed,fVar10,"Check console for obstacle dump.");
+  G_Main_AddDebugString2D(x,fVar8,&colorRed,scale,"Check console for obstacle dump.");
   return;
 }
 

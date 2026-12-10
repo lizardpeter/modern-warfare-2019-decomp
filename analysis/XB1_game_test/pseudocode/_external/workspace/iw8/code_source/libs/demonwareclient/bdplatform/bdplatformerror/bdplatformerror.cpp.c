@@ -5,10 +5,11 @@
 
 void __cdecl
 bdRegisterCustomAssertHandler
-          (_func___cdecl_void_bool_char_ptr_char_ptr_char_ptr_uint_char_ptr_char_ptr *param_1)
+          (_func___cdecl_void_bool_char_ptr_char_ptr_char_ptr_uint_char_ptr_char_ptr *customFunction
+          )
 
 {
-  g_CustomAssertHandler = param_1;
+  g_CustomAssertHandler = customFunction;
   return;
 }
 
@@ -20,7 +21,7 @@ bdRegisterCustomAssertHandler
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __cdecl
-bdHandleAssert(bool param_1,char *param_2,char *param_3,char *param_4,uint param_5,char *param_6)
+bdHandleAssert(bool expr,char *exprString,char *file,char *function,uint line,char *format)
 
 {
   uint uVar1;
@@ -32,10 +33,10 @@ bdHandleAssert(bool param_1,char *param_2,char *param_3,char *param_4,uint param
   local_48 = __security_cookie ^ (ulonglong)auStackY_198;
   if (g_CustomAssertHandler ==
       (_func___cdecl_void_bool_char_ptr_char_ptr_char_ptr_uint_char_ptr_char_ptr *)0x0) {
-    if (!param_1) {
+    if (!expr) {
       memset(local_148,0,0x100);
       puVar2 = __local_stdio_printf_options();
-      uVar1 = __stdio_common_vsprintf(*puVar2 | 2,0,0,param_6);
+      uVar1 = __stdio_common_vsprintf(*puVar2 | 2,0,0,format);
       __stdio_common_vsnprintf_s(*puVar2,local_148,0x100,0xffffffffffffffff);
       if ((int)uVar1 < 0) {
         uVar1 = 0xffffffff;
@@ -45,19 +46,18 @@ bdHandleAssert(bool param_1,char *param_2,char *param_3,char *param_4,uint param
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformerror\\bdplatformerror.cpp"
                      ,"bdHandleAssert",0x36,"Assert Message truncated");
       }
-      if (param_2 == (char *)0x0) {
-        bdLogMessage(BD_LOG_ERROR,"err/",(char *)0x0,param_3,param_4,param_5,
-                     "BD_ASSERT failed. \"%s\"");
+      if (exprString == (char *)0x0) {
+        bdLogMessage(BD_LOG_ERROR,"err/",(char *)0x0,file,function,line,"BD_ASSERT failed. \"%s\"");
       }
       else {
-        bdLogMessage(BD_LOG_ERROR,"err/",(char *)0x0,param_3,param_4,param_5,
+        bdLogMessage(BD_LOG_ERROR,"err/",(char *)0x0,file,function,line,
                      "BD_ASSERT(%s) failed. \"%s\"");
       }
       DebugBreak();
     }
   }
   else {
-    (*g_CustomAssertHandler)(param_1,param_2,param_3,param_4,param_5,param_6,&stack0x00000038);
+    (*g_CustomAssertHandler)(expr,exprString,file,function,line,format,&stack0x00000038);
   }
   return;
 }

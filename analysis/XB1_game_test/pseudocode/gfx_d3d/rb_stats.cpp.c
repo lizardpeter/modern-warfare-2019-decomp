@@ -16,13 +16,13 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 14240DF30  RB_Stats_ReadLockBuffer  (gfx_d3d/rb_stats.cpp:123)
 
-void __cdecl RB_Stats_ReadLockBuffer(RB_Stats_Buffer *param_1)
+void __cdecl RB_Stats_ReadLockBuffer(RB_Stats_Buffer *buffer)
 
 {
   long *plVar1;
   int iVar2;
   
-  plVar1 = &param_1->readWriteLockCount;
+  plVar1 = &buffer->readWriteLockCount;
   do {
     if (*plVar1 != 0) {
       Sys_PushUnblockDatabaseThread();
@@ -48,15 +48,15 @@ void __cdecl RB_Stats_ReadLockBuffer(RB_Stats_Buffer *param_1)
 
 // 14240E150  RB_Stats_ReadUnlockBuffer  (gfx_d3d/rb_stats.cpp:144)
 
-void __cdecl RB_Stats_ReadUnlockBuffer(RB_Stats_Buffer *param_1)
+void __cdecl RB_Stats_ReadUnlockBuffer(RB_Stats_Buffer *buffer)
 
 {
-  if (param_1->readWriteLockCount != -1) {
+  if (buffer->readWriteLockCount != -1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_stats.cpp",0x93,
                        ASSERT_TYPE_ASSERT,"(buffer->readWriteLockCount == -1)","%s");
   }
-  param_1->readWriteLockCount = 0;
+  buffer->readWriteLockCount = 0;
   return;
 }
 
@@ -115,14 +115,14 @@ RB_Stats_Buffer * __cdecl RB_Stats_ReadLockEldest(void)
 
 // 14240E950  RB_Stats_WriteUnlockBuffer  (gfx_d3d/rb_stats.cpp:203)
 
-void __cdecl RB_Stats_WriteUnlockBuffer(RB_Stats_Buffer *param_1)
+void __cdecl RB_Stats_WriteUnlockBuffer(RB_Stats_Buffer *buffer)
 
 {
   long *plVar1;
   int iVar2;
   int iVar3;
   
-  plVar1 = &param_1->readWriteLockCount;
+  plVar1 = &buffer->readWriteLockCount;
   while( true ) {
     iVar3 = *plVar1;
     if (iVar3 < 1) {
@@ -150,16 +150,16 @@ void __cdecl RB_Stats_WriteUnlockBuffer(RB_Stats_Buffer *param_1)
 
 // 14240DC00  RB_Stats_Clear  (gfx_d3d/rb_stats.cpp:231)
 
-void __cdecl RB_Stats_Clear(uint param_1)
+void __cdecl RB_Stats_Clear(uint trackFrameIndex)
 
 {
-  RB_Stats_Buffer *pRVar1;
+  RB_Stats_Buffer *buffer;
   
-  pRVar1 = g_RB_Stats_Internal.buffers + (param_1 & 3);
-  RB_Stats_ReadLockBuffer(pRVar1);
-  pRVar1->frameIndex = param_1;
-  memset(&g_RB_Stats_Internal.buffers[param_1 & 3].frame,0,0x8c4);
-  RB_Stats_ReadUnlockBuffer(pRVar1);
+  buffer = g_RB_Stats_Internal.buffers + (trackFrameIndex & 3);
+  RB_Stats_ReadLockBuffer(buffer);
+  buffer->frameIndex = trackFrameIndex;
+  memset(&g_RB_Stats_Internal.buffers[trackFrameIndex & 3].frame,0,0x8c4);
+  RB_Stats_ReadUnlockBuffer(buffer);
   return;
 }
 
@@ -176,8 +176,9 @@ void __cdecl RB_Stats_Clear(uint param_1)
 
 void __cdecl
 RB_TrackDrawPrimCall
-          (uint param_1,GfxViewStatsTarget param_2,GfxPrimStatsTarget param_3,
-          GfxPrimStatsTriSource param_4,uint param_5,uint param_6)
+          (uint trackFrameIndex,GfxViewStatsTarget viewStatsTarget,
+          GfxPrimStatsTarget primStatsTarget,GfxPrimStatsTriSource triSource,uint triCount,
+          uint instanceCount)
 
 {
   long *plVar1;
@@ -187,10 +188,10 @@ RB_TrackDrawPrimCall
   int iVar5;
   ulonglong uVar6;
   GfxPrimStats *pGVar7;
-  RB_Stats_Buffer *pRVar8;
+  RB_Stats_Buffer *buffer;
   
-  uVar3 = param_1 & 3;
-  pRVar8 = g_RB_Stats_Internal.buffers + uVar3;
+  uVar3 = trackFrameIndex & 3;
+  buffer = g_RB_Stats_Internal.buffers + uVar3;
   lVar2 = g_RB_Stats_Internal.buffers[uVar3].readWriteLockCount;
   plVar1 = &g_RB_Stats_Internal.buffers[uVar3].readWriteLockCount;
   while( true ) {
@@ -206,8 +207,8 @@ RB_TrackDrawPrimCall
     if (lVar2 == iVar5) break;
     lVar2 = *plVar1;
   }
-  if (pRVar8->frameIndex == param_1) {
-    if (GFX_VIEW_STATS_SHADOW_SPOT < param_2) {
+  if (buffer->frameIndex == trackFrameIndex) {
+    if (GFX_VIEW_STATS_SHADOW_SPOT < viewStatsTarget) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_stats.cpp",0xfa,
                          ASSERT_TYPE_ASSERT,
@@ -216,7 +217,7 @@ RB_TrackDrawPrimCall
                          "static_cast<uint>( viewStatsTarget ) doesn\'t index GFX_VIEW_STATS_COUNT\n\t%i not in [0, %i)"
                         );
     }
-    if (GFX_PRIM_STATS_CODE < param_3) {
+    if (GFX_PRIM_STATS_CODE < primStatsTarget) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_stats.cpp",0xfb,
                          ASSERT_TYPE_ASSERT,
@@ -225,7 +226,7 @@ RB_TrackDrawPrimCall
                          "static_cast<uint>( primStatsTarget ) doesn\'t index GFX_PRIM_STATS_COUNT\n\t%i not in [0, %i)"
                         );
     }
-    if (GFX_TRI_SOURCE_TESS < param_4) {
+    if (GFX_TRI_SOURCE_TESS < triSource) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_stats.cpp",0xfc,
                          ASSERT_TYPE_ASSERT,
@@ -235,46 +236,46 @@ RB_TrackDrawPrimCall
                         );
     }
     plVar1 = &g_RB_Stats_Internal.buffers[uVar3].frame.geoIndexCount;
-    pGVar7 = (pRVar8->frame).viewStats[(int)param_2].primStats + (int)param_3;
+    pGVar7 = (buffer->frame).viewStats[(int)viewStatsTarget].primStats + (int)primStatsTarget;
     LOCK();
-    *plVar1 = *plVar1 + param_5 * param_6 * 3;
+    *plVar1 = *plVar1 + triCount * instanceCount * 3;
     UNLOCK();
     LOCK();
-    pGVar7->triCount[(int)param_4] = pGVar7->triCount[(int)param_4] + param_5 * param_6;
+    pGVar7->triCount[(int)triSource] = pGVar7->triCount[(int)triSource] + triCount * instanceCount;
     UNLOCK();
     LOCK();
-    pGVar7->primCount = pGVar7->primCount + param_6;
+    pGVar7->primCount = pGVar7->primCount + instanceCount;
     UNLOCK();
     uVar6 = 0;
     puVar4 = drawPrimHistogramLimit;
     do {
-      if (param_5 <= *puVar4) break;
+      if (triCount <= *puVar4) break;
       iVar5 = (int)uVar6;
-      if (param_5 <= puVar4[1]) {
+      if (triCount <= puVar4[1]) {
         uVar6 = (ulonglong)(iVar5 + 1);
         break;
       }
-      if (param_5 <= puVar4[2]) {
+      if (triCount <= puVar4[2]) {
         uVar6 = (ulonglong)(iVar5 + 2);
         break;
       }
-      if (param_5 <= puVar4[3]) {
+      if (triCount <= puVar4[3]) {
         uVar6 = (ulonglong)(iVar5 + 3);
         break;
       }
-      if (param_5 <= puVar4[4]) {
+      if (triCount <= puVar4[4]) {
         uVar6 = (ulonglong)(iVar5 + 4);
         break;
       }
       puVar4 = puVar4 + 5;
       uVar6 = (ulonglong)(iVar5 + 5U);
     } while (iVar5 + 5U < 0xf);
-    plVar1 = (pRVar8->frame).viewStats[(int)param_2].drawPrimHistogram + uVar6;
+    plVar1 = (buffer->frame).viewStats[(int)viewStatsTarget].drawPrimHistogram + uVar6;
     LOCK();
-    *plVar1 = *plVar1 + param_6;
+    *plVar1 = *plVar1 + instanceCount;
     UNLOCK();
   }
-  RB_Stats_WriteUnlockBuffer(pRVar8);
+  RB_Stats_WriteUnlockBuffer(buffer);
   return;
 }
 
@@ -283,7 +284,7 @@ RB_TrackDrawPrimCall
 
 /* WARNING: Enum "GfxViewStatsTarget": Some values do not have unique names */
 
-uint __cdecl RB_Stats_ViewIndexCount(GfxFrameStats *param_1,GfxViewStatsTarget param_2)
+uint __cdecl RB_Stats_ViewIndexCount(GfxFrameStats *frameStats,GfxViewStatsTarget viewStatsTarget)
 
 {
   int iVar1;
@@ -295,7 +296,7 @@ uint __cdecl RB_Stats_ViewIndexCount(GfxFrameStats *param_1,GfxViewStatsTarget p
   uint uVar7;
   
   lVar4 = 10;
-  if (GFX_VIEW_STATS_SHADOW_SPOT < param_2) {
+  if (GFX_VIEW_STATS_SHADOW_SPOT < viewStatsTarget) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_stats.cpp",0x129,
                        ASSERT_TYPE_ASSERT,
@@ -305,7 +306,7 @@ uint __cdecl RB_Stats_ViewIndexCount(GfxFrameStats *param_1,GfxViewStatsTarget p
                       );
   }
   uVar7 = 0;
-  plVar6 = param_1->viewStats[(int)param_2].primStats[0].triCount;
+  plVar6 = frameStats->viewStats[(int)viewStatsTarget].primStats[0].triCount;
   do {
     iVar3 = 0;
     lVar5 = 3;
@@ -343,7 +344,7 @@ uint __cdecl RB_Stats_ViewIndexCount(GfxFrameStats *param_1,GfxViewStatsTarget p
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-void __cdecl RB_Stats_GatherPrimStatTotals(GfxPrimStatTotals *param_1)
+void __cdecl RB_Stats_GatherPrimStatTotals(GfxPrimStatTotals *outTotals)
 
 {
   int iVar1;
@@ -351,19 +352,19 @@ void __cdecl RB_Stats_GatherPrimStatTotals(GfxPrimStatTotals *param_1)
   uint uVar3;
   uint uVar4;
   uint uVar5;
-  RB_Stats_Buffer *pRVar6;
-  long *plVar7;
-  uint uVar8;
-  long *plVar9;
-  GfxFrameStats *pGVar10;
-  int iVar11;
-  GfxViewStatsTarget GVar12;
-  longlong lVar13;
-  uint uVar14;
-  GfxFrameStats *pGVar15;
+  RB_Stats_Buffer *buffer;
+  long *plVar6;
+  uint uVar7;
+  long *plVar8;
+  GfxFrameStats *pGVar9;
+  int iVar10;
+  GfxViewStatsTarget GVar11;
+  longlong lVar12;
+  uint uVar13;
+  GfxFrameStats *frameStats;
+  longlong lVar14;
+  long *plVar15;
   longlong lVar16;
-  long *plVar17;
-  longlong lVar18;
   
   Sys_ProfBeginNamedEvent(0xffff7f50,"dev perf counters");
   if (3 < (uint)g_RB_Stats_gatherFrameDelay) {
@@ -372,97 +373,97 @@ void __cdecl RB_Stats_GatherPrimStatTotals(GfxPrimStatTotals *param_1)
                        ASSERT_TYPE_ASSERT,"(g_RB_Stats_gatherFrameDelay < GFX_STATS_BUFFER_COUNT)",
                        "%s");
   }
-  uVar8 = frontEndDataOut->endSwapFrame - g_RB_Stats_gatherFrameDelay;
+  uVar7 = frontEndDataOut->endSwapFrame - g_RB_Stats_gatherFrameDelay;
   uVar3 = 0;
-  if (0 < (int)uVar8) {
-    uVar3 = uVar8;
+  if (0 < (int)uVar7) {
+    uVar3 = uVar7;
   }
-  pRVar6 = g_RB_Stats_Internal.buffers + (uVar3 & 3);
-  RB_Stats_ReadLockBuffer(pRVar6);
-  if (pRVar6->frameIndex != uVar3) {
-    RB_Stats_ReadUnlockBuffer(pRVar6);
-    pRVar6 = RB_Stats_ReadLockEldest();
+  buffer = g_RB_Stats_Internal.buffers + (uVar3 & 3);
+  RB_Stats_ReadLockBuffer(buffer);
+  if (buffer->frameIndex != uVar3) {
+    RB_Stats_ReadUnlockBuffer(buffer);
+    buffer = RB_Stats_ReadLockEldest();
   }
   uVar3 = 0;
-  plVar17 = (pRVar6->frame).viewStats[0].primStats[0].triCount;
-  lVar13 = 10;
+  plVar15 = (buffer->frame).viewStats[0].primStats[0].triCount;
+  lVar12 = 10;
   do {
-    lVar18 = 6;
-    plVar9 = plVar17;
+    lVar16 = 6;
+    plVar8 = plVar15;
     do {
-      iVar11 = 0;
-      lVar16 = 3;
-      plVar7 = plVar9;
+      iVar10 = 0;
+      lVar14 = 3;
+      plVar6 = plVar8;
       do {
-        iVar1 = *plVar7;
-        plVar7 = plVar7 + 1;
-        iVar11 = iVar11 + iVar1;
-        lVar16 = lVar16 + -1;
-      } while (lVar16 != 0);
-      plVar9 = plVar9 + 4;
-      uVar3 = uVar3 + iVar11 * 3;
-      lVar18 = lVar18 + -1;
-    } while (lVar18 != 0);
-    plVar17 = plVar17 + 0x38;
-    lVar13 = lVar13 + -1;
-  } while (lVar13 != 0);
-  uVar8 = 0;
-  plVar17 = (pRVar6->frame).viewStats[0].primStats[6].triCount;
-  lVar13 = 10;
+        iVar1 = *plVar6;
+        plVar6 = plVar6 + 1;
+        iVar10 = iVar10 + iVar1;
+        lVar14 = lVar14 + -1;
+      } while (lVar14 != 0);
+      plVar8 = plVar8 + 4;
+      uVar3 = uVar3 + iVar10 * 3;
+      lVar16 = lVar16 + -1;
+    } while (lVar16 != 0);
+    plVar15 = plVar15 + 0x38;
+    lVar12 = lVar12 + -1;
+  } while (lVar12 != 0);
+  uVar7 = 0;
+  plVar15 = (buffer->frame).viewStats[0].primStats[6].triCount;
+  lVar12 = 10;
   do {
-    iVar11 = 0;
-    lVar18 = 3;
-    plVar9 = plVar17;
+    iVar10 = 0;
+    lVar16 = 3;
+    plVar8 = plVar15;
     do {
-      iVar1 = *plVar9;
-      plVar9 = plVar9 + 1;
-      iVar11 = iVar11 + iVar1;
-      lVar18 = lVar18 + -1;
-    } while (lVar18 != 0);
-    plVar17 = plVar17 + 0x38;
-    uVar8 = uVar8 + iVar11 * 3;
-    lVar13 = lVar13 + -1;
-  } while (lVar13 != 0);
-  uVar14 = 0;
-  pGVar15 = &pRVar6->frame;
-  GVar12 = GFX_VIEW_STATS_2D;
+      iVar1 = *plVar8;
+      plVar8 = plVar8 + 1;
+      iVar10 = iVar10 + iVar1;
+      lVar16 = lVar16 + -1;
+    } while (lVar16 != 0);
+    plVar15 = plVar15 + 0x38;
+    uVar7 = uVar7 + iVar10 * 3;
+    lVar12 = lVar12 + -1;
+  } while (lVar12 != 0);
+  uVar13 = 0;
+  frameStats = &buffer->frame;
+  GVar11 = GFX_VIEW_STATS_2D;
   do {
-    uVar4 = RB_Stats_ViewIndexCount(pGVar15,GVar12);
-    uVar14 = uVar14 + uVar4;
-    GVar12 = GVar12 + GFX_VIEW_STATS_OPAQUE;
-  } while (GVar12 != GFX_VIEW_STATS_SHADOW_BEGIN);
+    uVar4 = RB_Stats_ViewIndexCount(frameStats,GVar11);
+    uVar13 = uVar13 + uVar4;
+    GVar11 = GVar11 + GFX_VIEW_STATS_OPAQUE;
+  } while (GVar11 != GFX_VIEW_STATS_SHADOW_BEGIN);
   uVar4 = 0;
-  GVar12 = GFX_VIEW_STATS_SHADOW_BEGIN;
+  GVar11 = GFX_VIEW_STATS_SHADOW_BEGIN;
   do {
-    uVar5 = RB_Stats_ViewIndexCount(pGVar15,GVar12);
+    uVar5 = RB_Stats_ViewIndexCount(frameStats,GVar11);
     uVar4 = uVar4 + uVar5;
-    GVar12 = GVar12 + GFX_VIEW_STATS_OPAQUE;
-  } while (GVar12 != GFX_VIEW_STATS_COUNT);
+    GVar11 = GVar11 + GFX_VIEW_STATS_OPAQUE;
+  } while (GVar11 != GFX_VIEW_STATS_COUNT);
   uVar5 = 0;
-  lVar13 = 10;
+  lVar12 = 10;
   do {
-    lVar18 = 10;
-    pGVar10 = pGVar15;
+    lVar16 = 10;
+    pGVar9 = frameStats;
     do {
-      pGVar2 = pGVar10->viewStats;
-      pGVar10 = (GfxFrameStats *)(pGVar10->viewStats[0].primStats + 1);
+      pGVar2 = pGVar9->viewStats;
+      pGVar9 = (GfxFrameStats *)(pGVar9->viewStats[0].primStats + 1);
       uVar5 = uVar5 + pGVar2->primStats[0].primCount;
-      lVar18 = lVar18 + -1;
-    } while (lVar18 != 0);
-    pGVar15 = (GfxFrameStats *)(pGVar15->viewStats + 1);
-    lVar13 = lVar13 + -1;
-  } while (lVar13 != 0);
-  if (pRVar6->readWriteLockCount != -1) {
+      lVar16 = lVar16 + -1;
+    } while (lVar16 != 0);
+    frameStats = (GfxFrameStats *)(frameStats->viewStats + 1);
+    lVar12 = lVar12 + -1;
+  } while (lVar12 != 0);
+  if (buffer->readWriteLockCount != -1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_stats.cpp",0x93,
                        ASSERT_TYPE_ASSERT,"(buffer->readWriteLockCount == -1)","%s");
   }
-  pRVar6->readWriteLockCount = 0;
-  param_1->geoIndexCount = uVar3;
-  param_1->fxIndexCount = uVar8;
-  param_1->viewIndexCount = uVar14;
-  param_1->shadowIndexCount = uVar4;
-  param_1->primCount = uVar5;
+  buffer->readWriteLockCount = 0;
+  outTotals->geoIndexCount = uVar3;
+  outTotals->fxIndexCount = uVar7;
+  outTotals->viewIndexCount = uVar13;
+  outTotals->shadowIndexCount = uVar4;
+  outTotals->primCount = uVar5;
   Sys_ProfEndNamedEvent();
   return;
 }
@@ -473,7 +474,7 @@ void __cdecl RB_Stats_GatherPrimStatTotals(GfxPrimStatTotals *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl RB_Stats_SummarizePrimStats(char *param_1,GfxPrimStats *param_2)
+void __cdecl RB_Stats_SummarizePrimStats(char *label,GfxPrimStats *primStats)
 
 {
   GfxPrimStats *pGVar1;
@@ -486,7 +487,7 @@ void __cdecl RB_Stats_SummarizePrimStats(char *param_1,GfxPrimStats *param_2)
   local_28 = __security_cookie ^ (ulonglong)auStack_68;
   iVar2 = 0;
   lVar3 = 3;
-  pGVar1 = param_2;
+  pGVar1 = primStats;
   do {
     pGVar1 = (GfxPrimStats *)pGVar1->triCount;
     iVar2 = iVar2 + *(int *)pGVar1;
@@ -494,21 +495,21 @@ void __cdecl RB_Stats_SummarizePrimStats(char *param_1,GfxPrimStats *param_2)
   } while (lVar3 != 0);
   if (iVar2 * 3 != 0) {
     Com_Printf(8,"|%-14s");
-    if (param_2->primCount != 0) {
+    if (primStats->primCount != 0) {
       Com_sprintf(local_48,0x20,"%i");
     }
     Com_Printf(8,"|%5s");
     Com_sprintf(local_48,0x20,"%i");
     Com_Printf(8,"|%7s");
-    if (param_2->triCount[0] != 0) {
+    if (primStats->triCount[0] != 0) {
       Com_sprintf(local_48,0x20,"%i");
     }
     Com_Printf(8,"|%7s");
-    if (param_2->triCount[1] != 0) {
+    if (primStats->triCount[1] != 0) {
       Com_sprintf(local_48,0x20,"%i");
     }
     Com_Printf(8,"|%7s");
-    if (param_2->triCount[2] != 0) {
+    if (primStats->triCount[2] != 0) {
       Com_sprintf(local_48,0x20,"%i");
     }
     Com_Printf(8,"|%7s|\n");
@@ -522,7 +523,7 @@ void __cdecl RB_Stats_SummarizePrimStats(char *param_1,GfxPrimStats *param_2)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl RB_Stats_Summarize(char *param_1,GfxViewStats *param_2,int param_3)
+void __cdecl RB_Stats_Summarize(char *label,GfxViewStats *viewStats,int useHistogram)
 
 {
   int *piVar1;
@@ -530,101 +531,101 @@ void __cdecl RB_Stats_Summarize(char *param_1,GfxViewStats *param_2,int param_3)
   long *plVar3;
   longlong lVar4;
   long *plVar5;
-  char *pcVar6;
-  longlong lVar7;
-  GfxViewStats *pGVar8;
-  ulonglong uVar9;
-  char **ppcVar10;
-  uint uVar11;
-  int iVar12;
-  int iVar13;
+  char *fmt;
+  longlong lVar6;
+  GfxViewStats *primStats;
+  ulonglong uVar7;
+  char **ppcVar8;
+  uint uVar9;
+  int iVar10;
+  int iVar11;
   undefined1 auStack_78 [32];
   GfxPrimStats local_58;
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStack_78;
-  uVar11 = 0;
-  plVar5 = param_2->primStats[0].triCount;
-  iVar13 = 0;
-  lVar7 = 10;
+  uVar9 = 0;
+  plVar5 = viewStats->primStats[0].triCount;
+  iVar11 = 0;
+  lVar6 = 10;
   do {
-    iVar12 = 0;
+    iVar10 = 0;
     lVar4 = 3;
     plVar3 = plVar5;
     do {
       iVar2 = *plVar3;
       plVar3 = plVar3 + 1;
-      iVar12 = iVar12 + iVar2;
+      iVar10 = iVar10 + iVar2;
       lVar4 = lVar4 + -1;
     } while (lVar4 != 0);
     plVar5 = plVar5 + 4;
-    iVar13 = iVar13 + iVar12 * 3;
-    lVar7 = lVar7 + -1;
-  } while (lVar7 != 0);
-  if (iVar13 != 0) {
+    iVar11 = iVar11 + iVar10 * 3;
+    lVar6 = lVar6 + -1;
+  } while (lVar6 != 0);
+  if (iVar11 != 0) {
     Com_Printf(8,"\n=== %s Geometry ===\n");
     Com_Printf(8,"|--------------|-----|-------|-------|-------|-------|\n");
     Com_Printf(8,"|geometry type |prims|   tris| static|dynamic|   tess|\n");
     Com_Printf(8,"|--------------|-----|-------|-------|-------|-------|\n");
-    ppcVar10 = primStatsLabel;
+    ppcVar8 = primStatsLabel;
     local_58.primCount = 0;
     local_58.triCount[0] = 0;
     local_58.triCount[1] = 0;
     local_58.triCount[2] = 0;
-    pGVar8 = param_2;
+    primStats = viewStats;
     do {
-      RB_Stats_SummarizePrimStats(*ppcVar10,pGVar8->primStats);
+      RB_Stats_SummarizePrimStats(*ppcVar8,primStats->primStats);
       plVar5 = local_58.triCount;
-      local_58.primCount = local_58.primCount + pGVar8->primStats[0].primCount;
-      lVar7 = 3;
+      local_58.primCount = local_58.primCount + primStats->primStats[0].primCount;
+      lVar6 = 3;
       plVar3 = local_58.triCount;
       do {
-        piVar1 = (int *)(((longlong)pGVar8 - (longlong)&local_58) + (longlong)plVar5);
-        iVar13 = *plVar5;
+        piVar1 = (int *)(((longlong)primStats - (longlong)&local_58) + (longlong)plVar5);
+        iVar11 = *plVar5;
         plVar5 = plVar5 + 1;
-        *plVar3 = *piVar1 + iVar13;
-        lVar7 = lVar7 + -1;
+        *plVar3 = *piVar1 + iVar11;
+        lVar6 = lVar6 + -1;
         plVar3 = plVar3 + 1;
-      } while (lVar7 != 0);
-      pGVar8 = (GfxViewStats *)(pGVar8->primStats + 1);
-      ppcVar10 = ppcVar10 + 1;
-    } while ((longlong)ppcVar10 < 0x1482e03a0);
+      } while (lVar6 != 0);
+      primStats = (GfxViewStats *)(primStats->primStats + 1);
+      ppcVar8 = ppcVar8 + 1;
+    } while ((longlong)ppcVar8 < 0x1482e03a0);
     Com_Printf(8,"|--------------|-----|-------|-------|-------|-------|\n");
     RB_Stats_SummarizePrimStats("total",&local_58);
     Com_Printf(8,"|--------------|-----|-------|-------|-------|-------|\n");
-    if (param_3 != 0) {
-      plVar5 = param_2->drawPrimHistogram;
-      iVar13 = 0;
-      lVar7 = 0x10;
+    if (useHistogram != 0) {
+      plVar5 = viewStats->drawPrimHistogram;
+      iVar11 = 0;
+      lVar6 = 0x10;
       plVar3 = plVar5;
       do {
-        if (iVar13 < *plVar3) {
-          iVar13 = *plVar3;
+        if (iVar11 < *plVar3) {
+          iVar11 = *plVar3;
         }
         plVar3 = plVar3 + 1;
-        lVar7 = lVar7 + -1;
-      } while (lVar7 != 0);
-      if (iVar13 != 0) {
+        lVar6 = lVar6 + -1;
+      } while (lVar6 != 0);
+      if (iVar11 != 0) {
         Com_Printf(8,"\nTriangles Per Primitive Histogram:\n");
         do {
-          pcVar6 = "<= %4i: ";
-          if (0xe < uVar11) {
-            pcVar6 = " > %4i: ";
+          fmt = "<= %4i: ";
+          if (0xe < uVar9) {
+            fmt = " > %4i: ";
           }
-          Com_Printf(8,pcVar6);
+          Com_Printf(8,fmt);
           Com_Printf(8,"%4i (%4.1f%%) ");
-          uVar9 = (longlong)(iVar13 / 2 + *plVar5 * 0x28) / (longlong)iVar13;
-          if (0 < (int)uVar9) {
-            uVar9 = uVar9 & 0xffffffff;
+          uVar7 = (longlong)(iVar11 / 2 + *plVar5 * 0x28) / (longlong)iVar11;
+          if (0 < (int)uVar7) {
+            uVar7 = uVar7 & 0xffffffff;
             do {
               Com_Printf(8,"#");
-              uVar9 = uVar9 - 1;
-            } while (uVar9 != 0);
+              uVar7 = uVar7 - 1;
+            } while (uVar7 != 0);
           }
           Com_Printf(8,"\n");
-          uVar11 = uVar11 + 1;
+          uVar9 = uVar9 + 1;
           plVar5 = plVar5 + 1;
-        } while (uVar11 < 0x10);
+        } while (uVar9 < 0x10);
       }
     }
   }
@@ -648,38 +649,38 @@ void __cdecl RB_Stats_f(void)
   uint uVar9;
   byte *pbVar10;
   char **ppcVar11;
-  uint uVar12;
-  longlong lVar13;
-  GfxViewStats *pGVar14;
+  uint argIndex;
+  longlong lVar12;
+  GfxViewStats *pGVar13;
+  longlong lVar14;
   longlong lVar15;
-  longlong lVar16;
-  int iVar17;
-  GfxViewStats *pGVar18;
+  int useHistogram;
+  GfxViewStats *pGVar16;
   
   R_SyncRenderThread();
   pRVar6 = RB_Stats_ReadLockEldest();
-  iVar17 = 0;
+  useHistogram = 0;
   pGVar1 = &pRVar6->frame;
   uVar4 = Cmd_Argc();
-  uVar12 = 1;
-  pGVar18 = pGVar1->viewStats;
-  pGVar14 = pGVar1->viewStats;
+  argIndex = 1;
+  pGVar16 = pGVar1->viewStats;
+  pGVar13 = pGVar1->viewStats;
   if (1 < uVar4) {
     do {
       pbVar10 = &s_max;
-      pcVar7 = Cmd_Argv(uVar12);
+      pcVar7 = Cmd_Argv(argIndex);
       if (pcVar7 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                            ASSERT_TYPE_SANITY,"( s0 )","%s");
       }
-      lVar13 = 0x7fffffff;
+      lVar12 = 0x7fffffff;
       do {
         bVar2 = (pcVar7 + -0x143c7b87c)[(longlong)pbVar10];
         uVar9 = (uint)bVar2;
         bVar3 = *pbVar10;
         pbVar10 = pbVar10 + 1;
-        if (lVar13 == 0) break;
+        if (lVar12 == 0) break;
         if ((uint)bVar2 != (uint)bVar3) {
           uVar9 = bVar2 + 0x20;
           if (0x19 < bVar2 - 0x41) {
@@ -696,49 +697,49 @@ void __cdecl RB_Stats_f(void)
               CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                                  ASSERT_TYPE_SANITY,"( s0 )","%s");
             }
-            lVar13 = 0x7fffffff;
+            lVar12 = 0x7fffffff;
             goto LAB_14240ed1f;
           }
         }
-        lVar13 = lVar13 + -1;
+        lVar12 = lVar12 + -1;
       } while (uVar9 != 0);
-      pGVar14 = backEnd.frameStatsMax.viewStats;
+      pGVar13 = backEnd.frameStatsMax.viewStats;
 LAB_14240eb40:
-      uVar12 = uVar12 + 1;
-      pGVar18 = pGVar14;
-    } while (uVar12 < uVar4);
+      argIndex = argIndex + 1;
+      pGVar16 = pGVar13;
+    } while (argIndex < uVar4);
   }
   ppcVar11 = s_viewStatsName;
-  lVar13 = 10;
+  lVar12 = 10;
   do {
-    RB_Stats_Summarize(*ppcVar11,pGVar14,iVar17);
-    pGVar14 = pGVar14 + 1;
+    RB_Stats_Summarize(*ppcVar11,pGVar13,useHistogram);
+    pGVar13 = pGVar13 + 1;
     ppcVar11 = ppcVar11 + 1;
-    lVar13 = lVar13 + -1;
-  } while (lVar13 != 0);
+    lVar12 = lVar12 + -1;
+  } while (lVar12 != 0);
   Com_Printf(8,"SUMMARY:\n");
   Com_Printf(8,"%i raw tris\n");
-  lVar13 = 10;
+  lVar12 = 10;
   do {
-    lVar16 = 10;
+    lVar15 = 10;
     do {
-      lVar15 = 3;
+      lVar14 = 3;
       do {
-        lVar15 = lVar15 + -1;
-      } while (lVar15 != 0);
-      lVar16 = lVar16 + -1;
-    } while (lVar16 != 0);
-    lVar13 = lVar13 + -1;
-  } while (lVar13 != 0);
+        lVar14 = lVar14 + -1;
+      } while (lVar14 != 0);
+      lVar15 = lVar15 + -1;
+    } while (lVar15 != 0);
+    lVar12 = lVar12 + -1;
+  } while (lVar12 != 0);
   Com_Printf(8,"%i total tris\n");
-  lVar13 = 10;
+  lVar12 = 10;
   do {
-    lVar16 = 10;
+    lVar15 = 10;
     do {
-      lVar16 = lVar16 + -1;
-    } while (lVar16 != 0);
-    lVar13 = lVar13 + -1;
-  } while (lVar13 != 0);
+      lVar15 = lVar15 + -1;
+    } while (lVar15 != 0);
+    lVar12 = lVar12 + -1;
+  } while (lVar12 != 0);
   Com_Printf(8,"%i total prims\n");
 LAB_14240ec53:
   if (pRVar6->readWriteLockCount == -1) {
@@ -753,8 +754,8 @@ LAB_14240ed1f:
   uVar9 = (uint)bVar2;
   bVar3 = *pbVar10;
   pbVar10 = pbVar10 + 1;
-  pGVar14 = pGVar1->viewStats;
-  if (lVar13 == 0) goto LAB_14240eb40;
+  pGVar13 = pGVar1->viewStats;
+  if (lVar12 == 0) goto LAB_14240eb40;
   if ((uint)bVar2 != (uint)bVar3) {
     uVar9 = bVar2 + 0x20;
     if (0x19 < bVar2 - 0x41) {
@@ -766,9 +767,9 @@ LAB_14240ed1f:
     }
     if (uVar9 != uVar8) {
       iVar5 = I_stricmp(pcVar7,"hist");
-      pGVar14 = pGVar18;
+      pGVar13 = pGVar16;
       if (iVar5 == 0) {
-        iVar17 = 1;
+        useHistogram = 1;
       }
       else {
         iVar5 = I_stricmp(pcVar7,"bsp");
@@ -786,9 +787,9 @@ LAB_14240ed1f:
           Com_Printf(8,"\n");
           goto LAB_14240ec53;
         }
-        uVar12 = uVar12 + 1;
-        if (uVar12 < uVar4) {
-          pcVar7 = Cmd_Argv(uVar12);
+        argIndex = argIndex + 1;
+        if (argIndex < uVar4) {
+          pcVar7 = Cmd_Argv(argIndex);
           R_Stats_DumpBspInfo(pcVar7);
         }
         else {
@@ -798,7 +799,7 @@ LAB_14240ed1f:
       goto LAB_14240eb40;
     }
   }
-  lVar13 = lVar13 + -1;
+  lVar12 = lVar12 + -1;
   if (uVar9 == 0) goto LAB_14240eb40;
   goto LAB_14240ed1f;
 }
@@ -806,30 +807,30 @@ LAB_14240ed1f:
 
 // 14240E780  RB_Stats_UpdateMaxs  (gfx_d3d/rb_stats.cpp:586)
 
-void __cdecl RB_Stats_UpdateMaxs(uint param_1,GfxFrameStats *param_2)
+void __cdecl RB_Stats_UpdateMaxs(uint trackFrameIndex,GfxFrameStats *frameStatsMax)
 
 {
   int iVar1;
   ulonglong uVar2;
   longlong lVar3;
   longlong lVar4;
-  RB_Stats_Buffer *pRVar5;
+  RB_Stats_Buffer *buffer;
   
-  uVar2 = (ulonglong)(param_1 & 3);
-  pRVar5 = g_RB_Stats_Internal.buffers + uVar2;
-  RB_Stats_ReadLockBuffer(pRVar5);
-  if (pRVar5->frameIndex != param_1) {
-    RB_Stats_ReadUnlockBuffer(pRVar5);
+  uVar2 = (ulonglong)(trackFrameIndex & 3);
+  buffer = g_RB_Stats_Internal.buffers + uVar2;
+  RB_Stats_ReadLockBuffer(buffer);
+  if (buffer->frameIndex != trackFrameIndex) {
+    RB_Stats_ReadUnlockBuffer(buffer);
     return;
   }
   lVar3 = 0x231;
-  lVar4 = (uVar2 * 0x8cc + 0x1544bd908) - (longlong)param_2;
+  lVar4 = (uVar2 * 0x8cc + 0x1544bd908) - (longlong)frameStatsMax;
   do {
-    iVar1 = *(int *)(lVar4 + (longlong)param_2);
-    if (param_2->viewStats[0].primStats[0].primCount < iVar1) {
-      param_2->viewStats[0].primStats[0].primCount = iVar1;
+    iVar1 = *(int *)(lVar4 + (longlong)frameStatsMax);
+    if (frameStatsMax->viewStats[0].primStats[0].primCount < iVar1) {
+      frameStatsMax->viewStats[0].primStats[0].primCount = iVar1;
     }
-    param_2 = (GfxFrameStats *)param_2->viewStats[0].primStats[0].triCount;
+    frameStatsMax = (GfxFrameStats *)frameStatsMax->viewStats[0].primStats[0].triCount;
     lVar3 = lVar3 + -1;
   } while (lVar3 != 0);
   if (g_RB_Stats_Internal.buffers[uVar2].readWriteLockCount != -1) {
@@ -872,46 +873,46 @@ void __cdecl RB_Stats_UpdateMaxs(uint param_1,GfxFrameStats *param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl RB_DrawPrimHistogramOverlay(GfxCmdBufContext *param_1,uint param_2)
+void __cdecl RB_DrawPrimHistogramOverlay(GfxCmdBufContext *gfxContext,uint trackFrameIndex)
 
 {
-  float fVar1;
+  float y;
+  int iVar1;
   int iVar2;
-  int iVar3;
-  RB_Stats_Buffer *pRVar4;
-  uint *puVar5;
-  materialCommands_t *pmVar6;
-  int iVar7;
-  long *plVar8;
-  longlong lVar9;
-  int *piVar10;
-  char **ppcVar11;
-  uint uVar12;
-  int *piVar13;
+  RB_Stats_Buffer *buffer;
+  uint *puVar3;
+  materialCommands_t *pmVar4;
+  int iVar5;
+  long *plVar6;
+  longlong lVar7;
+  int *piVar8;
+  char **ppcVar9;
+  uint uVar10;
+  int *piVar11;
+  longlong lVar12;
+  long *plVar13;
   longlong lVar14;
-  long *plVar15;
-  longlong lVar16;
-  int iVar17;
+  int iVar15;
+  int *piVar16;
+  int *piVar17;
   int *piVar18;
-  int *piVar19;
-  int *piVar20;
+  float w;
+  float fVar19;
+  float fVar20;
   float fVar21;
-  float fVar22;
+  undefined1 auVar22 [64];
   float fVar23;
   float fVar24;
   undefined1 auVar25 [64];
   float fVar26;
   float fVar27;
-  undefined1 auVar28 [64];
+  float fVar28;
   float fVar29;
   float fVar30;
-  float fVar31;
+  undefined1 auVar31 [64];
   float fVar32;
   float fVar33;
-  undefined1 auVar34 [64];
-  float fVar35;
-  float fVar36;
-  float fVar37;
+  float fVar34;
   undefined1 auStackY_328 [32];
   uint local_2c0;
   uint *local_2a0;
@@ -937,58 +938,58 @@ void __cdecl RB_DrawPrimHistogramOverlay(GfxCmdBufContext *param_1,uint param_2)
   ulonglong local_e8;
   
   local_e8 = __security_cookie ^ (ulonglong)auStackY_328;
-  pRVar4 = g_RB_Stats_Internal.buffers + (param_2 & 3);
-  RB_Stats_ReadLockBuffer(pRVar4);
-  if (pRVar4->frameIndex != param_2) {
-    RB_Stats_ReadUnlockBuffer(pRVar4);
-    pRVar4 = RB_Stats_ReadLockEldest();
+  buffer = g_RB_Stats_Internal.buffers + (trackFrameIndex & 3);
+  RB_Stats_ReadLockBuffer(buffer);
+  if (buffer->frameIndex != trackFrameIndex) {
+    RB_Stats_ReadUnlockBuffer(buffer);
+    buffer = RB_Stats_ReadLockEldest();
   }
-  uVar12 = pRVar4->frameIndex & 0x8000003f;
-  if ((int)uVar12 < 0) {
-    uVar12 = (uVar12 - 1 | 0xffffffc0) + 1;
+  uVar10 = buffer->frameIndex & 0x8000003f;
+  if ((int)uVar10 < 0) {
+    uVar10 = (uVar10 - 1 | 0xffffffc0) + 1;
   }
-  iVar17 = 0;
-  plVar15 = backEnd.frameStatsMax.viewStats[0].drawPrimHistogram;
-  lVar16 = 0x10;
+  iVar15 = 0;
+  plVar13 = backEnd.frameStatsMax.viewStats[0].drawPrimHistogram;
+  lVar14 = 0x10;
   do {
-    lVar9 = 10;
-    plVar8 = plVar15;
+    lVar7 = 10;
+    plVar6 = plVar13;
     do {
-      if (iVar17 < *plVar8) {
-        iVar17 = *plVar8;
+      if (iVar15 < *plVar6) {
+        iVar15 = *plVar6;
       }
-      plVar8 = plVar8 + 0x38;
-      lVar9 = lVar9 + -1;
-    } while (lVar9 != 0);
-    plVar15 = plVar15 + 1;
-    lVar16 = lVar16 + -1;
-  } while (lVar16 != 0);
-  if (iVar17 != 0) {
-    iVar2 = R_TextHeight(backEnd.debugFont);
-    fVar32 = (float)iVar2;
-    fVar33 = fVar32;
-    iVar2 = R_TextWidth("8888 ",5,backEnd.debugFont);
-    fVar31 = (float)iVar2;
-    fVar24 = fVar31;
-    iVar2 = R_TextWidth("8888:",5,backEnd.debugFont);
-    fVar26 = fVar33 + 47.0;
-    fVar29 = 31.2;
-    fVar30 = (float)iVar2 + 52.0;
-    fVar36 = 27.2 - fVar24;
-    ppcVar11 = s_viewStatsHeader;
-    fVar22 = fVar30;
+      plVar6 = plVar6 + 0x38;
+      lVar7 = lVar7 + -1;
+    } while (lVar7 != 0);
+    plVar13 = plVar13 + 1;
+    lVar14 = lVar14 + -1;
+  } while (lVar14 != 0);
+  if (iVar15 != 0) {
+    iVar1 = R_TextHeight(backEnd.debugFont);
+    fVar29 = (float)iVar1;
+    fVar30 = fVar29;
+    iVar1 = R_TextWidth("8888 ",5,backEnd.debugFont);
+    fVar28 = (float)iVar1;
+    fVar21 = fVar28;
+    iVar1 = R_TextWidth("8888:",5,backEnd.debugFont);
+    fVar23 = fVar30 + 47.0;
+    fVar26 = 31.2;
+    fVar27 = (float)iVar1 + 52.0;
+    fVar33 = 27.2 - fVar21;
+    ppcVar9 = s_viewStatsHeader;
+    fVar19 = fVar27;
     do {
-      local_278.source = param_1->source;
-      local_278.state = param_1->state;
-      RB_DrawText(&local_278,*ppcVar11,backEnd.debugFont,fVar22,fVar26,(GfxColor)0xffffffff);
-      ppcVar11 = ppcVar11 + 1;
-      fVar22 = fVar22 + fVar29;
-    } while ((longlong)ppcVar11 < 0x1482e0350);
-    auVar25 = ZEXT464(0x42400000);
+      local_278.source = gfxContext->source;
+      local_278.state = gfxContext->state;
+      RB_DrawText(&local_278,*ppcVar9,backEnd.debugFont,fVar19,fVar23,(GfxColor)0xffffffff);
+      ppcVar9 = ppcVar9 + 1;
+      fVar19 = fVar19 + fVar26;
+    } while ((longlong)ppcVar9 < 0x1482e0350);
+    auVar22 = ZEXT464(0x42400000);
     local_1d8[0] = 0xff4040ff;
     local_1c8[0] = 0xff0000a0;
     local_1d8[1] = 0xff40ffff;
-    fVar26 = fVar33 + 48.0;
+    fVar23 = fVar30 + 48.0;
     local_1c8[1] = 0xff00a0a0;
     local_1d8[2] = 0xff40ff40;
     local_1c8[2] = 0xff00a000;
@@ -1003,294 +1004,294 @@ void __cdecl RB_DrawPrimHistogramOverlay(GfxCmdBufContext *param_1,uint param_2)
     local_1b8[8] = 0;
     local_1b8[9] = 0;
     memset(&local_188,0,0x78);
-    fVar35 = 4.0;
-    auVar28 = ZEXT464(0x3f800000);
-    fVar29 = 2.0;
+    fVar32 = 4.0;
+    auVar25 = ZEXT464(0x3f800000);
+    fVar26 = 2.0;
     local_2c0 = 0;
     local_290 = 0;
-    fVar22 = 0.0;
+    fVar19 = 0.0;
     do {
       if (local_2c0 < 0xf) {
         Com_sprintf<32>(&local_108,"%4i: ");
-        fVar23 = auVar25._0_4_;
+        fVar20 = auVar22._0_4_;
       }
       else {
         Core_strcpy(local_108,0x20,"more:");
-        fVar23 = auVar25._0_4_;
+        fVar20 = auVar22._0_4_;
       }
-      local_268.source = param_1->source;
-      local_268.state = param_1->state;
-      fVar37 = fVar26 + fVar33;
-      fVar1 = fVar37 - auVar28._0_4_;
-      fVar27 = fVar1;
-      RB_DrawText(&local_268,local_108,backEnd.debugFont,fVar23,fVar1,(GfxColor)0xffffffff);
+      local_268.source = gfxContext->source;
+      local_268.state = gfxContext->state;
+      fVar34 = fVar23 + fVar30;
+      y = fVar34 - auVar25._0_4_;
+      fVar24 = y;
+      RB_DrawText(&local_268,local_108,backEnd.debugFont,fVar20,y,(GfxColor)0xffffffff);
       if ((local_2c0 == 0xf) || (300 < *(uint *)((longlong)drawPrimHistogramLimit + local_290))) {
         local_2a0 = local_1c8 + 2;
-        piVar13 = local_180;
-        puVar5 = local_1d8 + 2;
+        piVar11 = local_180;
+        puVar3 = local_1d8 + 2;
       }
       else if (*(uint *)((longlong)drawPrimHistogramLimit + local_290) < 0x33) {
         local_2a0 = local_1c8;
-        puVar5 = local_1d8;
-        piVar13 = &local_188;
+        puVar3 = local_1d8;
+        piVar11 = &local_188;
       }
       else {
         local_2a0 = local_1c8 + 1;
-        puVar5 = local_1d8 + 1;
-        piVar13 = &local_184;
+        puVar3 = local_1d8 + 1;
+        piVar11 = &local_184;
       }
-      piVar19 = local_1b8;
-      piVar20 = (int *)((longlong)g_RB_Stats_Internal.histogramHistory[2][0] + local_290);
+      piVar17 = local_1b8;
+      piVar18 = (int *)((longlong)g_RB_Stats_Internal.histogramHistory[2][0] + local_290);
       local_298 = 10;
-      piVar18 = (int *)((longlong)(pRVar4->frame).viewStats[0].drawPrimHistogram + local_290);
-      fVar23 = fVar30;
+      piVar16 = (int *)((longlong)(buffer->frame).viewStats[0].drawPrimHistogram + local_290);
+      fVar20 = fVar27;
       do {
-        auVar25 = ZEXT464((uint)fVar23);
-        iVar2 = *piVar18;
-        *piVar13 = *piVar13 + iVar2;
-        *piVar19 = *piVar19 + iVar2;
-        if (iVar2 != 0) {
+        auVar22 = ZEXT464((uint)fVar20);
+        iVar1 = *piVar16;
+        *piVar11 = *piVar11 + iVar1;
+        *piVar17 = *piVar17 + iVar1;
+        if (iVar1 != 0) {
           Com_sprintf<32>(&local_108,"%4i");
-          local_258 = *param_1;
-          RB_DrawText(&local_258,local_108,backEnd.debugFont,auVar25._0_4_,fVar27,(GfxColor)*puVar5)
+          local_258 = *gfxContext;
+          RB_DrawText(&local_258,local_108,backEnd.debugFont,auVar22._0_4_,fVar24,(GfxColor)*puVar3)
           ;
-          fVar23 = auVar25._0_4_;
+          fVar20 = auVar22._0_4_;
         }
-        fVar23 = fVar23 + fVar24;
-        lVar16 = 2;
-        piVar10 = piVar20;
-        iVar7 = iVar2;
+        fVar20 = fVar20 + fVar21;
+        lVar14 = 2;
+        piVar8 = piVar18;
+        iVar5 = iVar1;
         do {
-          iVar3 = piVar10[-0x140];
-          if (piVar10[-0x140] <= iVar7) {
-            iVar3 = iVar7;
+          iVar2 = piVar8[-0x140];
+          if (piVar8[-0x140] <= iVar5) {
+            iVar2 = iVar5;
           }
-          iVar7 = piVar10[-0xa0];
-          if (piVar10[-0xa0] <= iVar3) {
-            iVar7 = iVar3;
+          iVar5 = piVar8[-0xa0];
+          if (piVar8[-0xa0] <= iVar2) {
+            iVar5 = iVar2;
           }
-          iVar3 = *piVar10;
-          if (*piVar10 <= iVar7) {
-            iVar3 = iVar7;
+          iVar2 = *piVar8;
+          if (*piVar8 <= iVar5) {
+            iVar2 = iVar5;
           }
-          iVar7 = piVar10[0xa0];
-          if (piVar10[0xa0] <= iVar3) {
-            iVar7 = iVar3;
+          iVar5 = piVar8[0xa0];
+          if (piVar8[0xa0] <= iVar2) {
+            iVar5 = iVar2;
           }
-          iVar3 = piVar10[0x140];
-          if (piVar10[0x140] <= iVar7) {
-            iVar3 = iVar7;
+          iVar2 = piVar8[0x140];
+          if (piVar8[0x140] <= iVar5) {
+            iVar2 = iVar5;
           }
-          iVar7 = piVar10[0x1e0];
-          if (piVar10[0x1e0] <= iVar3) {
-            iVar7 = iVar3;
+          iVar5 = piVar8[0x1e0];
+          if (piVar8[0x1e0] <= iVar2) {
+            iVar5 = iVar2;
           }
-          iVar3 = piVar10[0x280];
-          if (piVar10[0x280] <= iVar7) {
-            iVar3 = iVar7;
+          iVar2 = piVar8[0x280];
+          if (piVar8[0x280] <= iVar5) {
+            iVar2 = iVar5;
           }
-          iVar7 = piVar10[800];
-          if (piVar10[800] <= iVar3) {
-            iVar7 = iVar3;
+          iVar5 = piVar8[800];
+          if (piVar8[800] <= iVar2) {
+            iVar5 = iVar2;
           }
-          iVar3 = piVar10[0x3c0];
-          if (piVar10[0x3c0] <= iVar7) {
-            iVar3 = iVar7;
+          iVar2 = piVar8[0x3c0];
+          if (piVar8[0x3c0] <= iVar5) {
+            iVar2 = iVar5;
           }
-          iVar7 = piVar10[0x460];
-          if (piVar10[0x460] <= iVar3) {
-            iVar7 = iVar3;
+          iVar5 = piVar8[0x460];
+          if (piVar8[0x460] <= iVar2) {
+            iVar5 = iVar2;
           }
-          iVar3 = piVar10[0x500];
-          if (piVar10[0x500] <= iVar7) {
-            iVar3 = iVar7;
+          iVar2 = piVar8[0x500];
+          if (piVar8[0x500] <= iVar5) {
+            iVar2 = iVar5;
           }
-          iVar7 = piVar10[0x5a0];
-          if (piVar10[0x5a0] <= iVar3) {
-            iVar7 = iVar3;
+          iVar5 = piVar8[0x5a0];
+          if (piVar8[0x5a0] <= iVar2) {
+            iVar5 = iVar2;
           }
-          iVar3 = piVar10[0x640];
-          if (piVar10[0x640] <= iVar7) {
-            iVar3 = iVar7;
+          iVar2 = piVar8[0x640];
+          if (piVar8[0x640] <= iVar5) {
+            iVar2 = iVar5;
           }
-          iVar7 = piVar10[0x6e0];
-          if (piVar10[0x6e0] <= iVar3) {
-            iVar7 = iVar3;
+          iVar5 = piVar8[0x6e0];
+          if (piVar8[0x6e0] <= iVar2) {
+            iVar5 = iVar2;
           }
-          iVar3 = piVar10[0x780];
-          if (piVar10[0x780] <= iVar7) {
-            iVar3 = iVar7;
+          iVar2 = piVar8[0x780];
+          if (piVar8[0x780] <= iVar5) {
+            iVar2 = iVar5;
           }
-          iVar7 = piVar10[0x820];
-          if (piVar10[0x820] <= iVar3) {
-            iVar7 = iVar3;
+          iVar5 = piVar8[0x820];
+          if (piVar8[0x820] <= iVar2) {
+            iVar5 = iVar2;
           }
-          iVar3 = piVar10[0x8c0];
-          if (piVar10[0x8c0] <= iVar7) {
-            iVar3 = iVar7;
+          iVar2 = piVar8[0x8c0];
+          if (piVar8[0x8c0] <= iVar5) {
+            iVar2 = iVar5;
           }
-          iVar7 = piVar10[0x960];
-          if (piVar10[0x960] <= iVar3) {
-            iVar7 = iVar3;
+          iVar5 = piVar8[0x960];
+          if (piVar8[0x960] <= iVar2) {
+            iVar5 = iVar2;
           }
-          iVar3 = piVar10[0xa00];
-          if (piVar10[0xa00] <= iVar7) {
-            iVar3 = iVar7;
+          iVar2 = piVar8[0xa00];
+          if (piVar8[0xa00] <= iVar5) {
+            iVar2 = iVar5;
           }
-          iVar7 = piVar10[0xaa0];
-          if (piVar10[0xaa0] <= iVar3) {
-            iVar7 = iVar3;
+          iVar5 = piVar8[0xaa0];
+          if (piVar8[0xaa0] <= iVar2) {
+            iVar5 = iVar2;
           }
-          iVar3 = piVar10[0xb40];
-          if (piVar10[0xb40] <= iVar7) {
-            iVar3 = iVar7;
+          iVar2 = piVar8[0xb40];
+          if (piVar8[0xb40] <= iVar5) {
+            iVar2 = iVar5;
           }
-          iVar7 = piVar10[0xbe0];
-          if (piVar10[0xbe0] <= iVar3) {
-            iVar7 = iVar3;
+          iVar5 = piVar8[0xbe0];
+          if (piVar8[0xbe0] <= iVar2) {
+            iVar5 = iVar2;
           }
-          iVar3 = piVar10[0xc80];
-          if (piVar10[0xc80] <= iVar7) {
-            iVar3 = iVar7;
+          iVar2 = piVar8[0xc80];
+          if (piVar8[0xc80] <= iVar5) {
+            iVar2 = iVar5;
           }
-          iVar7 = piVar10[0xd20];
-          if (piVar10[0xd20] <= iVar3) {
-            iVar7 = iVar3;
+          iVar5 = piVar8[0xd20];
+          if (piVar8[0xd20] <= iVar2) {
+            iVar5 = iVar2;
           }
-          iVar3 = piVar10[0xdc0];
-          if (piVar10[0xdc0] <= iVar7) {
-            iVar3 = iVar7;
+          iVar2 = piVar8[0xdc0];
+          if (piVar8[0xdc0] <= iVar5) {
+            iVar2 = iVar5;
           }
-          iVar7 = piVar10[0xe60];
-          if (piVar10[0xe60] <= iVar3) {
-            iVar7 = iVar3;
+          iVar5 = piVar8[0xe60];
+          if (piVar8[0xe60] <= iVar2) {
+            iVar5 = iVar2;
           }
-          iVar3 = piVar10[0xf00];
-          if (piVar10[0xf00] <= iVar7) {
-            iVar3 = iVar7;
+          iVar2 = piVar8[0xf00];
+          if (piVar8[0xf00] <= iVar5) {
+            iVar2 = iVar5;
           }
-          iVar7 = piVar10[4000];
-          if (piVar10[4000] <= iVar3) {
-            iVar7 = iVar3;
+          iVar5 = piVar8[4000];
+          if (piVar8[4000] <= iVar2) {
+            iVar5 = iVar2;
           }
-          iVar3 = piVar10[0x1040];
-          if (piVar10[0x1040] <= iVar7) {
-            iVar3 = iVar7;
+          iVar2 = piVar8[0x1040];
+          if (piVar8[0x1040] <= iVar5) {
+            iVar2 = iVar5;
           }
-          iVar7 = piVar10[0x10e0];
-          if (piVar10[0x10e0] <= iVar3) {
-            iVar7 = iVar3;
+          iVar5 = piVar8[0x10e0];
+          if (piVar8[0x10e0] <= iVar2) {
+            iVar5 = iVar2;
           }
-          iVar3 = piVar10[0x1180];
-          if (piVar10[0x1180] <= iVar7) {
-            iVar3 = iVar7;
+          iVar2 = piVar8[0x1180];
+          if (piVar8[0x1180] <= iVar5) {
+            iVar2 = iVar5;
           }
-          iVar7 = piVar10[0x1220];
-          if (piVar10[0x1220] <= iVar3) {
-            iVar7 = iVar3;
+          iVar5 = piVar8[0x1220];
+          if (piVar8[0x1220] <= iVar2) {
+            iVar5 = iVar2;
           }
-          lVar16 = lVar16 + -1;
-          piVar10 = piVar10 + 0x1400;
-        } while (lVar16 != 0);
-        if (iVar7 != 0) {
-          fVar27 = auVar28._0_4_;
-          auVar25 = ZEXT1664(CONCAT124(auVar28._4_12_,fVar27 / (float)iVar17));
-          local_248.source = param_1->source;
-          local_248.state = param_1->state;
-          fVar24 = (float)iVar7 * fVar36 * (fVar27 / (float)iVar17);
-          RB_DrawStretchPic(&local_248,rgp.whiteMaterial,fVar23 - fVar29,fVar26 + fVar29,
-                            fVar24 + fVar35,fVar33 - fVar35,fVar22,fVar22,fVar27,fVar27,0xff000000,
+          lVar14 = lVar14 + -1;
+          piVar8 = piVar8 + 0x1400;
+        } while (lVar14 != 0);
+        if (iVar5 != 0) {
+          fVar24 = auVar25._0_4_;
+          auVar22 = ZEXT1664(CONCAT124(auVar25._4_12_,fVar24 / (float)iVar15));
+          local_248.source = gfxContext->source;
+          local_248.state = gfxContext->state;
+          fVar21 = (float)iVar5 * fVar33 * (fVar24 / (float)iVar15);
+          RB_DrawStretchPic(&local_248,rgp.whiteMaterial,fVar20 - fVar26,fVar23 + fVar26,
+                            fVar21 + fVar32,fVar30 - fVar32,fVar19,fVar19,fVar24,fVar24,0xff000000,
                             GFX_PRIM_STATS_DEBUG);
-          local_238 = *param_1;
-          fVar33 = fVar33 - 8.0;
-          auVar34 = ZEXT464((uint)(fVar26 + fVar35));
-          RB_DrawStretchPic(&local_238,rgp.whiteMaterial,fVar23,fVar26 + fVar35,fVar24,fVar33,fVar22
-                            ,fVar22,auVar28._0_4_,auVar28._0_4_,*local_2a0,GFX_PRIM_STATS_DEBUG);
-          if (iVar2 != 0) {
-            local_228.source = param_1->source;
-            local_228.state = param_1->state;
-            RB_DrawStretchPic(&local_228,rgp.whiteMaterial,fVar23,auVar34._0_4_,
-                              (float)iVar2 * fVar36 * auVar25._0_4_,fVar33,fVar22,fVar22,
-                              auVar28._0_4_,auVar28._0_4_,*puVar5,GFX_PRIM_STATS_DEBUG);
+          local_238 = *gfxContext;
+          fVar30 = fVar30 - 8.0;
+          auVar31 = ZEXT464((uint)(fVar23 + fVar32));
+          RB_DrawStretchPic(&local_238,rgp.whiteMaterial,fVar20,fVar23 + fVar32,fVar21,fVar30,fVar19
+                            ,fVar19,auVar25._0_4_,auVar25._0_4_,*local_2a0,GFX_PRIM_STATS_DEBUG);
+          if (iVar1 != 0) {
+            local_228.source = gfxContext->source;
+            local_228.state = gfxContext->state;
+            RB_DrawStretchPic(&local_228,rgp.whiteMaterial,fVar20,auVar31._0_4_,
+                              (float)iVar1 * fVar33 * auVar22._0_4_,fVar30,fVar19,fVar19,
+                              auVar25._0_4_,auVar25._0_4_,*puVar3,GFX_PRIM_STATS_DEBUG);
           }
-          fVar29 = 2.0;
-          fVar24 = fVar31;
-          fVar33 = fVar32;
+          fVar26 = 2.0;
+          fVar21 = fVar28;
+          fVar30 = fVar29;
         }
-        piVar18 = piVar18 + 0x38;
-        fVar21 = fVar36 + fVar35;
-        piVar13 = piVar13 + 3;
-        piVar19 = piVar19 + 1;
-        fVar23 = fVar23 + fVar21;
-        piVar20[((ulonglong)uVar12 * 5 + -10) * 0x20] = iVar2;
-        piVar20 = piVar20 + 0x10;
+        piVar16 = piVar16 + 0x38;
+        w = fVar33 + fVar32;
+        piVar11 = piVar11 + 3;
+        piVar17 = piVar17 + 1;
+        fVar20 = fVar20 + w;
+        piVar18[((ulonglong)uVar10 * 5 + -10) * 0x20] = iVar1;
+        piVar18 = piVar18 + 0x10;
         local_298 = local_298 + -1;
-        fVar27 = fVar1;
+        fVar24 = y;
       } while (local_298 != 0);
-      auVar25 = ZEXT464(0x42400000);
+      auVar22 = ZEXT464(0x42400000);
       local_2c0 = local_2c0 + 1;
       local_290 = local_290 + 4;
-      fVar26 = fVar37;
+      fVar23 = fVar34;
     } while (local_2c0 < 0x10);
-    lVar9 = 0;
-    lVar16 = 0x50;
+    lVar7 = 0;
+    lVar14 = 0x50;
     do {
-      iVar17 = local_1b8[lVar9];
-      fVar30 = fVar30 + fVar24;
-      if (iVar17 == 0) {
-        fVar30 = fVar30 + fVar21;
+      iVar15 = local_1b8[lVar7];
+      fVar27 = fVar27 + fVar21;
+      if (iVar15 == 0) {
+        fVar27 = fVar27 + w;
       }
       else {
-        local_218.source = param_1->source;
-        local_218.state = param_1->state;
-        RB_DrawStretchPic(&local_218,rgp.whiteMaterial,fVar30 - fVar29,fVar37 + fVar29,fVar21,
-                          fVar33 - fVar35,fVar22,fVar22,auVar28._0_4_,auVar28._0_4_,0xff000000,
+        local_218.source = gfxContext->source;
+        local_218.state = gfxContext->state;
+        RB_DrawStretchPic(&local_218,rgp.whiteMaterial,fVar27 - fVar26,fVar34 + fVar26,w,
+                          fVar30 - fVar32,fVar19,fVar19,auVar25._0_4_,auVar25._0_4_,0xff000000,
                           GFX_PRIM_STATS_DEBUG);
-        fVar33 = fVar33 - 8.0;
-        auVar25 = ZEXT1664(CONCAT124(auVar28._4_12_,auVar28._0_4_ / (float)iVar17));
-        fVar26 = fVar37 + fVar35;
-        puVar5 = local_1d8;
-        lVar14 = 3;
+        fVar30 = fVar30 - 8.0;
+        auVar22 = ZEXT1664(CONCAT124(auVar25._4_12_,auVar25._0_4_ / (float)iVar15));
+        fVar23 = fVar34 + fVar32;
+        puVar3 = local_1d8;
+        lVar12 = 3;
         do {
-          local_208.source = param_1->source;
-          local_208.state = param_1->state;
-          fVar24 = (float)*(int *)(lVar16 + (longlong)puVar5) * fVar36 * auVar25._0_4_;
-          RB_DrawStretchPic(&local_208,rgp.whiteMaterial,fVar30,fVar26,fVar24,fVar33,fVar22,fVar22,
-                            auVar28._0_4_,auVar28._0_4_,*puVar5,GFX_PRIM_STATS_DEBUG);
-          puVar5 = puVar5 + 1;
-          fVar30 = fVar30 + fVar24;
-          lVar14 = lVar14 + -1;
-        } while (lVar14 != 0);
-        fVar30 = fVar30 + fVar35;
-        fVar21 = fVar36 + fVar35;
-        fVar24 = fVar31;
+          local_208.source = gfxContext->source;
+          local_208.state = gfxContext->state;
+          fVar21 = (float)*(int *)(lVar14 + (longlong)puVar3) * fVar33 * auVar22._0_4_;
+          RB_DrawStretchPic(&local_208,rgp.whiteMaterial,fVar27,fVar23,fVar21,fVar30,fVar19,fVar19,
+                            auVar25._0_4_,auVar25._0_4_,*puVar3,GFX_PRIM_STATS_DEBUG);
+          puVar3 = puVar3 + 1;
+          fVar27 = fVar27 + fVar21;
+          lVar12 = lVar12 + -1;
+        } while (lVar12 != 0);
+        fVar27 = fVar27 + fVar32;
+        w = fVar33 + fVar32;
+        fVar21 = fVar28;
       }
-      fVar29 = 2.0;
-      lVar9 = lVar9 + 1;
-      lVar16 = lVar16 + 0xc;
-      fVar33 = fVar32;
-    } while (lVar9 < 10);
-    local_1f8.source = param_1->source;
-    local_1f8.state = param_1->state;
-    pmVar6 = R_GetTess(&local_1f8);
-    if (pmVar6->vertexCount == 0) {
-      if (pmVar6->indexCount != 0) {
+      fVar26 = 2.0;
+      lVar7 = lVar7 + 1;
+      lVar14 = lVar14 + 0xc;
+      fVar30 = fVar29;
+    } while (lVar7 < 10);
+    local_1f8.source = gfxContext->source;
+    local_1f8.state = gfxContext->state;
+    pmVar4 = R_GetTess(&local_1f8);
+    if (pmVar4->vertexCount == 0) {
+      if (pmVar4->indexCount != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_backend.h",0xa6,
                            ASSERT_TYPE_ASSERT,"(tess.indexCount == 0)","%s");
       }
-      pmVar6->viewStatsTarget = GFX_VIEW_STATS_INVALID;
-      pmVar6->primStatsTarget = GFX_PRIM_STATS_INVALID;
+      pmVar4->viewStatsTarget = GFX_VIEW_STATS_INVALID;
+      pmVar4->primStatsTarget = GFX_PRIM_STATS_INVALID;
     }
     else {
-      local_1e8.source = param_1->source;
-      local_1e8.state = param_1->state;
+      local_1e8.source = gfxContext->source;
+      local_1e8.state = gfxContext->state;
       RB_EndTessSurfaceInternal
                 (&local_1e8,"c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_backend.h(162)");
     }
   }
-  if (pRVar4->readWriteLockCount == -1) {
-    pRVar4->readWriteLockCount = 0;
+  if (buffer->readWriteLockCount == -1) {
+    buffer->readWriteLockCount = 0;
     return;
   }
                     /* WARNING: Subroutine does not return */

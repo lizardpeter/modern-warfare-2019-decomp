@@ -29,8 +29,7 @@ bdClansGroupIdentifier::bdClansGroupIdentifier(bdClansGroupIdentifier *this)
 
 bdClansGroupIdentifier * __thiscall
 bdClansGroupIdentifier::bdClansGroupIdentifier
-          (bdClansGroupIdentifier *this,ushort param_1,ulong64 param_2,ushort param_3,
-          ulong64 param_4)
+          (bdClansGroupIdentifier *this,ushort kind,ulong64 id,ushort rootKind,ulong64 rootID)
 
 {
   int in_stack_00000030;
@@ -44,10 +43,10 @@ bdClansGroupIdentifier::bdClansGroupIdentifier
   *(undefined ***)this = &_vftable__for__bdStructBufferSerializable__;
   *(undefined ***)(&this->field_0x8 + *(int *)(*(longlong *)&this->field_0x8 + 4)) =
        &_vftable__for__bdReferencable__;
-  this->m_kind = param_1;
-  this->m_id = param_2;
-  this->m_rootKind = param_3;
-  this->m_rootID = param_4;
+  this->m_kind = kind;
+  this->m_id = id;
+  this->m_rootKind = rootKind;
+  this->m_rootID = rootID;
   return this;
 }
 
@@ -63,10 +62,10 @@ ushort __thiscall bdClansGroupIdentifier::getKind(bdClansGroupIdentifier *this)
 
 // 1435BF360  setKind  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdmw4/bdclans/bdclansgroupidentifier.cpp:36)
 
-void __thiscall bdClansGroupIdentifier::setKind(bdClansGroupIdentifier *this,ushort param_1)
+void __thiscall bdClansGroupIdentifier::setKind(bdClansGroupIdentifier *this,ushort kind)
 
 {
-  this->m_kind = param_1;
+  this->m_kind = kind;
   return;
 }
 
@@ -82,10 +81,10 @@ ulong64 __thiscall bdClansGroupIdentifier::getID(bdClansGroupIdentifier *this)
 
 // 1435BF350  setID  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdmw4/bdclans/bdclansgroupidentifier.cpp:46)
 
-void __thiscall bdClansGroupIdentifier::setID(bdClansGroupIdentifier *this,ulong64 param_1)
+void __thiscall bdClansGroupIdentifier::setID(bdClansGroupIdentifier *this,ulong64 id)
 
 {
-  this->m_id = param_1;
+  this->m_id = id;
   return;
 }
 
@@ -101,10 +100,10 @@ ushort __thiscall bdClansGroupIdentifier::getRootKind(bdClansGroupIdentifier *th
 
 // 1435BF380  setRootKind  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdmw4/bdclans/bdclansgroupidentifier.cpp:56)
 
-void __thiscall bdClansGroupIdentifier::setRootKind(bdClansGroupIdentifier *this,ushort param_1)
+void __thiscall bdClansGroupIdentifier::setRootKind(bdClansGroupIdentifier *this,ushort rootKind)
 
 {
-  this->m_rootKind = param_1;
+  this->m_rootKind = rootKind;
   return;
 }
 
@@ -120,10 +119,10 @@ ulong64 __thiscall bdClansGroupIdentifier::getRootID(bdClansGroupIdentifier *thi
 
 // 1435BF370  setRootID  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdmw4/bdclans/bdclansgroupidentifier.cpp:66)
 
-void __thiscall bdClansGroupIdentifier::setRootID(bdClansGroupIdentifier *this,ulong64 param_1)
+void __thiscall bdClansGroupIdentifier::setRootID(bdClansGroupIdentifier *this,ulong64 rootID)
 
 {
-  this->m_rootID = param_1;
+  this->m_rootID = rootID;
   return;
 }
 
@@ -144,18 +143,18 @@ void __thiscall bdClansGroupIdentifier::reset(bdClansGroupIdentifier *this)
 // 1435BF2B0  serialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdmw4/bdclans/bdclansgroupidentifier.cpp:79)
 
 bool __thiscall
-bdClansGroupIdentifier::serialize(bdClansGroupIdentifier *this,bdStructBufferSerializer *param_1)
+bdClansGroupIdentifier::serialize(bdClansGroupIdentifier *this,bdStructBufferSerializer *serializer)
 
 {
   bool bVar1;
   
-  bVar1 = bdStructBufferSerializer::writeUInt16(param_1,1,this->m_kind);
+  bVar1 = bdStructBufferSerializer::writeUInt16(serializer,1,this->m_kind);
   if (bVar1) {
-    bVar1 = bdStructBufferSerializer::writeUInt64(param_1,2,this->m_id);
+    bVar1 = bdStructBufferSerializer::writeUInt64(serializer,2,this->m_id);
     if (bVar1) {
-      bVar1 = bdStructBufferSerializer::writeUInt16(param_1,3,this->m_rootKind);
+      bVar1 = bdStructBufferSerializer::writeUInt16(serializer,3,this->m_rootKind);
       if (bVar1) {
-        bVar1 = bdStructBufferSerializer::writeUInt64(param_1,4,this->m_rootID);
+        bVar1 = bdStructBufferSerializer::writeUInt64(serializer,4,this->m_rootID);
         if (bVar1) {
           return true;
         }
@@ -170,18 +169,18 @@ bdClansGroupIdentifier::serialize(bdClansGroupIdentifier *this,bdStructBufferSer
 
 bool __thiscall
 bdClansGroupIdentifier::deserialize
-          (bdClansGroupIdentifier *this,bdStructBufferDeserializer *param_1)
+          (bdClansGroupIdentifier *this,bdStructBufferDeserializer *deserializer)
 
 {
   bool bVar1;
   
-  bVar1 = bdStructBufferDeserializer::readUInt16(param_1,1,&this->m_kind);
+  bVar1 = bdStructBufferDeserializer::readUInt16(deserializer,1,&this->m_kind);
   if (bVar1) {
-    bVar1 = bdStructBufferDeserializer::readUInt64(param_1,2,&this->m_id);
+    bVar1 = bdStructBufferDeserializer::readUInt64(deserializer,2,&this->m_id);
     if (bVar1) {
-      bVar1 = bdStructBufferDeserializer::readUInt16(param_1,3,&this->m_rootKind);
+      bVar1 = bdStructBufferDeserializer::readUInt16(deserializer,3,&this->m_rootKind);
       if (bVar1) {
-        bVar1 = bdStructBufferDeserializer::readUInt64(param_1,4,&this->m_rootID);
+        bVar1 = bdStructBufferDeserializer::readUInt64(deserializer,4,&this->m_rootID);
         if (bVar1) {
           return true;
         }

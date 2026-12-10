@@ -17,23 +17,23 @@
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl CanTouchXModelLod(XModel *param_1,uint param_2)
+bool __cdecl CanTouchXModelLod(XModel *model,uint lod)
 
 {
   XModelLodInfo *pXVar1;
   
-  if (param_1 == (XModel *)0x0) {
+  if (model == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_touch.cpp",0x2a,
                        ASSERT_TYPE_ASSERT,"(model)","%s");
   }
-  if (param_1->numLods <= param_2) {
+  if (model->numLods <= lod) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_touch.cpp",0x2b,
                        ASSERT_TYPE_ASSERT,"(unsigned)( lod ) < (unsigned)( model->numLods )",
                        "lod doesn\'t index model->numLods\n\t%i not in [0, %i)");
   }
-  pXVar1 = XModelGetLodInfo(param_1,param_2);
+  pXVar1 = XModelGetLodInfo(model,lod);
   if ((pXVar1->numsurfs != 0) && (pXVar1->surfs != (XSurface *)0x0)) {
     return true;
   }
@@ -43,21 +43,21 @@ bool __cdecl CanTouchXModelLod(XModel *param_1,uint param_2)
 
 // 1417BCD40  Sys_InterlockedOr  (qcommon/threads_interlock_pc.h:64)
 
-int __cdecl Sys_InterlockedOr(long *param_1,int param_2)
+int __cdecl Sys_InterlockedOr(long *target,int mask)
 
 {
   uint uVar1;
   uint uVar2;
   bool bVar3;
   
-  if (((ulonglong)param_1 & 3) == 0) {
-    uVar2 = *param_1;
+  if (((ulonglong)target & 3) == 0) {
+    uVar2 = *target;
     do {
       LOCK();
-      uVar1 = *param_1;
+      uVar1 = *target;
       bVar3 = uVar2 == uVar1;
       if (bVar3) {
-        *param_1 = uVar2 | param_2;
+        *target = uVar2 | mask;
         uVar1 = uVar2;
       }
       uVar2 = uVar1;
@@ -79,46 +79,45 @@ int __cdecl Sys_InterlockedOr(long *param_1,int param_2)
 /* WARNING: Enum "StreamImageMip": Some values do not have unique names */
 
 void __cdecl
-Stream_GetImageStreamedPartsRange
-          (GfxImage *param_1,StreamImageMip param_2,uint *param_3,uint *param_4)
+Stream_GetImageStreamedPartsRange(GfxImage *image,StreamImageMip streamMip,uint *low,uint *high)
 
 {
   byte bVar1;
   uint uVar2;
   
-  if (param_1 == (GfxImage *)0x0) {
+  if (image == (GfxImage *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_touch.cpp",0x50,
                        ASSERT_TYPE_ASSERT,"(image)","%s");
   }
-  if ((param_1->flags >> 6 & 1) == 0) {
+  if ((image->flags >> 6 & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_touch.cpp",0x51,
                        ASSERT_TYPE_ASSERT,"(R_IsStreamedImage( image ))","%s");
   }
-  if ((param_1->flags >> 6 & 1) == 0) {
+  if ((image->flags >> 6 & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_touch.cpp",0x53,
                        ASSERT_TYPE_ASSERT,"(ImagePartsRange( image, streamMip, low, high ))","%s");
   }
-  bVar1 = param_1->streamedPartCount;
-  if (param_2 == EXCLUDE_HIGHEST) {
-    param_2 = bVar1 - LOWEST;
+  bVar1 = image->streamedPartCount;
+  if (streamMip == EXCLUDE_HIGHEST) {
+    streamMip = bVar1 - LOWEST;
   }
-  uVar2 = DB_GetGfxImageIndex(param_1);
+  uVar2 = DB_GetGfxImageIndex(image);
   if (bVar1 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vector.h",799,
                        ASSERT_TYPE_SANITY,"( min ) <= ( max )","min <= max\n\t%i, %i");
   }
-  *param_3 = uVar2 * 4;
-  if ((int)(uint)bVar1 < (int)param_2) {
-    param_2 = (StreamImageMip)bVar1;
+  *low = uVar2 * 4;
+  if ((int)(uint)bVar1 < (int)streamMip) {
+    streamMip = (StreamImageMip)bVar1;
   }
-  if ((int)param_2 < 1) {
-    param_2 = LOWEST;
+  if ((int)streamMip < 1) {
+    streamMip = LOWEST;
   }
-  *param_4 = param_2 + uVar2 * 4;
+  *high = streamMip + uVar2 * 4;
   return;
 }
 
@@ -141,15 +140,15 @@ Stream_GetImageStreamedPartsRange
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-uint __cdecl RequestedXModelLod(XModel *param_1,StreamModelLod param_2)
+uint __cdecl RequestedXModelLod(XModel *model,StreamModelLod streamLod)
 
 {
   byte bVar1;
   uint uVar2;
   
-  bVar1 = param_1->numLods;
+  bVar1 = model->numLods;
   if (bVar1 != 0) {
-    switch(param_2) {
+    switch(streamLod) {
     case NO_LODS:
       break;
     default:
@@ -210,15 +209,15 @@ uint __cdecl RequestedXModelLod(XModel *param_1,StreamModelLod param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-uint __cdecl Stream_RequestedXModelLod(XModel *param_1,StreamModelLod param_2)
+uint __cdecl Stream_RequestedXModelLod(XModel *model,StreamModelLod streamLod)
 
 {
   byte bVar1;
   uint uVar2;
   
-  bVar1 = param_1->numLods;
+  bVar1 = model->numLods;
   if (bVar1 != 0) {
-    switch(param_2) {
+    switch(streamLod) {
     case NO_LODS:
       break;
     default:
@@ -268,7 +267,7 @@ uint __cdecl Stream_RequestedXModelLod(XModel *param_1,StreamModelLod param_2)
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
 void __cdecl
-Stream_TouchImage_Array(GfxImage *param_1,StreamImageMip param_2,long (*param_3) [10240])
+Stream_TouchImage_Array(GfxImage *image,StreamImageMip streamMip,long (*touchArray) [10240])
 
 {
   uint uVar1;
@@ -278,19 +277,19 @@ Stream_TouchImage_Array(GfxImage *param_1,StreamImageMip param_2,long (*param_3)
   int iVar5;
   uint uVar6;
   
-  if (param_1 == (GfxImage *)0x0) {
+  if (image == (GfxImage *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_touch.cpp",0x34,
                        ASSERT_TYPE_ASSERT,"(image)","%s");
   }
-  if ((param_1->flags >> 6 & 1) != 0) {
-    bVar3 = param_1->streamedPartCount;
-    if (param_2 == EXCLUDE_HIGHEST) {
-      param_2 = bVar3 - LOWEST;
+  if ((image->flags >> 6 & 1) != 0) {
+    bVar3 = image->streamedPartCount;
+    if (streamMip == EXCLUDE_HIGHEST) {
+      streamMip = bVar3 - LOWEST;
     }
-    uVar4 = DB_GetGfxImageIndex(param_1);
+    uVar4 = DB_GetGfxImageIndex(image);
     uVar4 = uVar4 * 4;
-    iVar5 = I_clamp(param_2,1,(uint)bVar3);
+    iVar5 = I_clamp(streamMip,1,(uint)bVar3);
     uVar1 = uVar4 + iVar5;
     if (uVar4 < uVar1) {
       bVar3 = (byte)uVar4 & 0x1f;
@@ -305,7 +304,7 @@ Stream_TouchImage_Array(GfxImage *param_1,StreamImageMip param_2,long (*param_3)
                              "( index >> 5 ) doesn\'t index ARRAY_COUNT( bitArray )\n\t%i not in [0, %i)"
                             );
         }
-        plVar2 = *param_3 + ((longlong)(int)uVar4 >> 5);
+        plVar2 = *touchArray + ((longlong)(int)uVar4 >> 5);
         if (((ulonglong)plVar2 & 3) != 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h"
@@ -351,7 +350,7 @@ Stream_TouchImage_Array(GfxImage *param_1,StreamImageMip param_2,long (*param_3)
 
 bool __cdecl
 Stream_TouchImageAndCheck_Internal<1>
-          (GfxImage *param_1,StreamImageMip param_2,long (*param_3) [10240])
+          (GfxImage *image,StreamImageMip streamMip,long (*touchArray) [10240])
 
 {
   uint uVar1;
@@ -364,21 +363,21 @@ Stream_TouchImageAndCheck_Internal<1>
   uint uVar8;
   bool bVar9;
   
-  if (param_1 == (GfxImage *)0x0) {
+  if (image == (GfxImage *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_touch.cpp",0x34,
                        ASSERT_TYPE_ASSERT,"(image)","%s");
   }
-  if ((param_1->flags >> 6 & 1) == 0) {
+  if ((image->flags >> 6 & 1) == 0) {
     return true;
   }
-  bVar4 = param_1->streamedPartCount;
-  if (param_2 == EXCLUDE_HIGHEST) {
-    param_2 = bVar4 - LOWEST;
+  bVar4 = image->streamedPartCount;
+  if (streamMip == EXCLUDE_HIGHEST) {
+    streamMip = bVar4 - LOWEST;
   }
-  uVar5 = DB_GetGfxImageIndex(param_1);
+  uVar5 = DB_GetGfxImageIndex(image);
   uVar5 = uVar5 * 4;
-  iVar6 = I_clamp(param_2,1,(uint)bVar4);
+  iVar6 = I_clamp(streamMip,1,(uint)bVar4);
   bVar9 = false;
   uVar1 = uVar5 + iVar6;
   if (uVar5 < uVar1) {
@@ -395,7 +394,7 @@ Stream_TouchImageAndCheck_Internal<1>
                           );
       }
       lVar7 = (longlong)(int)uVar5 >> 5;
-      plVar2 = *param_3 + lVar7;
+      plVar2 = *touchArray + lVar7;
       if (((ulonglong)plVar2 & 3) != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h",
@@ -467,7 +466,7 @@ LAB_1417b6f88:
 
 bool __cdecl
 Stream_TouchImageAndCheck_Internal<0>
-          (GfxImage *param_1,StreamImageMip param_2,long (*param_3) [10240])
+          (GfxImage *image,StreamImageMip streamMip,long (*touchArray) [10240])
 
 {
   uint uVar1;
@@ -480,21 +479,21 @@ Stream_TouchImageAndCheck_Internal<0>
   uint uVar8;
   bool bVar9;
   
-  if (param_1 == (GfxImage *)0x0) {
+  if (image == (GfxImage *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_touch.cpp",0x34,
                        ASSERT_TYPE_ASSERT,"(image)","%s");
   }
-  if ((param_1->flags >> 6 & 1) == 0) {
+  if ((image->flags >> 6 & 1) == 0) {
     return true;
   }
-  bVar4 = param_1->streamedPartCount;
-  if (param_2 == EXCLUDE_HIGHEST) {
-    param_2 = bVar4 - LOWEST;
+  bVar4 = image->streamedPartCount;
+  if (streamMip == EXCLUDE_HIGHEST) {
+    streamMip = bVar4 - LOWEST;
   }
-  uVar5 = DB_GetGfxImageIndex(param_1);
+  uVar5 = DB_GetGfxImageIndex(image);
   uVar5 = uVar5 * 4;
-  iVar6 = I_clamp(param_2,1,(uint)bVar4);
+  iVar6 = I_clamp(streamMip,1,(uint)bVar4);
   bVar9 = true;
   uVar1 = uVar5 + iVar6;
   if (uVar5 < uVar1) {
@@ -511,7 +510,7 @@ Stream_TouchImageAndCheck_Internal<0>
                           );
       }
       lVar7 = (longlong)(int)uVar5 >> 5;
-      plVar2 = *param_3 + lVar7;
+      plVar2 = *touchArray + lVar7;
       if (((ulonglong)plVar2 & 3) != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h",
@@ -567,53 +566,54 @@ LAB_1417b72a8:
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
 void __cdecl
-Stream_TouchMaterial_Internal(Material *param_1,StreamImageMip param_2,long (*param_3) [10240])
+Stream_TouchMaterial_Internal
+          (Material *material,StreamImageMip streamMip,long (*touchArray) [10240])
 
 {
   long *plVar1;
   byte bVar2;
-  GfxImage *pGVar3;
-  uint uVar4;
-  StreamImageMip SVar5;
+  GfxImage *image;
+  uint uVar3;
+  StreamImageMip SVar4;
+  uint uVar5;
   uint uVar6;
-  uint uVar7;
-  ulonglong uVar8;
+  ulonglong uVar7;
   
   Sys_ProfBeginNamedEvent(0xff000000,"Stream TouchMaterial");
-  uVar8 = 0;
-  if (param_1->textureCount != '\0') {
+  uVar7 = 0;
+  if (material->textureCount != '\0') {
     do {
-      pGVar3 = param_1->textureTable[uVar8].image;
-      if (pGVar3 == (GfxImage *)0x0) {
+      image = material->textureTable[uVar7].image;
+      if (image == (GfxImage *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_touch.cpp",0x34,
                            ASSERT_TYPE_ASSERT,"(image)","%s");
       }
-      if ((pGVar3->flags >> 6 & 1) != 0) {
-        bVar2 = pGVar3->streamedPartCount;
-        SVar5 = bVar2 - LOWEST;
-        if (param_2 != EXCLUDE_HIGHEST) {
-          SVar5 = param_2;
+      if ((image->flags >> 6 & 1) != 0) {
+        bVar2 = image->streamedPartCount;
+        SVar4 = bVar2 - LOWEST;
+        if (streamMip != EXCLUDE_HIGHEST) {
+          SVar4 = streamMip;
         }
-        uVar4 = DB_GetGfxImageIndex(pGVar3);
-        uVar4 = uVar4 * 4;
+        uVar3 = DB_GetGfxImageIndex(image);
+        uVar3 = uVar3 * 4;
         if (bVar2 == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vector.h",799,
                              ASSERT_TYPE_SANITY,"( min ) <= ( max )","min <= max\n\t%i, %i");
         }
-        if ((int)(uint)bVar2 < (int)SVar5) {
-          SVar5 = (StreamImageMip)bVar2;
+        if ((int)(uint)bVar2 < (int)SVar4) {
+          SVar4 = (StreamImageMip)bVar2;
         }
-        if ((int)SVar5 < 1) {
-          SVar5 = LOWEST;
+        if ((int)SVar4 < 1) {
+          SVar4 = LOWEST;
         }
-        uVar6 = SVar5 + uVar4;
-        if (uVar4 < uVar6) {
-          bVar2 = (byte)uVar4 & 0x1f;
-          uVar7 = 1 << bVar2 | 1U >> 0x20 - bVar2;
+        uVar5 = SVar4 + uVar3;
+        if (uVar3 < uVar5) {
+          bVar2 = (byte)uVar3 & 0x1f;
+          uVar6 = 1 << bVar2 | 1U >> 0x20 - bVar2;
           do {
-            if (0x27ff < (uint)((int)uVar4 >> 5)) {
+            if (0x27ff < (uint)((int)uVar3 >> 5)) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0x20,
                                  ASSERT_TYPE_ASSERT,
@@ -622,7 +622,7 @@ Stream_TouchMaterial_Internal(Material *param_1,StreamImageMip param_2,long (*pa
                                  "( index >> 5 ) doesn\'t index ARRAY_COUNT( bitArray )\n\t%i not in [0, %i)"
                                 );
             }
-            plVar1 = *param_3 + ((longlong)(int)uVar4 >> 5);
+            plVar1 = *touchArray + ((longlong)(int)uVar3 >> 5);
             if (((ulonglong)plVar1 & 3) != 0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h"
@@ -631,16 +631,16 @@ Stream_TouchMaterial_Internal(Material *param_1,StreamImageMip param_2,long (*pa
                                  "( target ) = %p");
             }
             LOCK();
-            *plVar1 = *plVar1 | uVar7;
+            *plVar1 = *plVar1 | uVar6;
             UNLOCK();
-            uVar4 = uVar4 + 1;
-            uVar7 = uVar7 << 1 | (uint)((int)uVar7 < 0);
-          } while (uVar4 < uVar6);
+            uVar3 = uVar3 + 1;
+            uVar6 = uVar6 << 1 | (uint)((int)uVar6 < 0);
+          } while (uVar3 < uVar5);
         }
       }
-      uVar4 = (int)uVar8 + 1;
-      uVar8 = (ulonglong)uVar4;
-    } while (uVar4 < param_1->textureCount);
+      uVar3 = (int)uVar7 + 1;
+      uVar7 = (ulonglong)uVar3;
+    } while (uVar3 < material->textureCount);
   }
   Sys_ProfEndNamedEvent();
   return;
@@ -673,64 +673,64 @@ Stream_TouchMaterial_Internal(Material *param_1,StreamImageMip param_2,long (*pa
 
 bool __cdecl
 Stream_TouchMaterialAndCheck_Internal<1>
-          (Material *param_1,StreamImageMip param_2,long (*param_3) [10240])
+          (Material *material,StreamImageMip streamMip,long (*touchArray) [10240])
 
 {
   long *plVar1;
-  GfxImage *pGVar2;
-  uint *puVar3;
-  byte bVar4;
-  uint uVar5;
-  longlong lVar6;
-  uint uVar7;
-  byte bVar8;
-  bool bVar9;
-  StreamImageMip SVar10;
-  uint uVar11;
+  GfxImage *image;
+  uint *puVar2;
+  byte bVar3;
+  uint uVar4;
+  longlong lVar5;
+  uint uVar6;
+  byte bVar7;
+  bool bVar8;
+  StreamImageMip SVar9;
+  uint uVar10;
   bool local_res20;
   uint local_68;
   
   Sys_ProfBeginNamedEvent(0xff000000,"Stream TouchMaterialAndCheck");
-  bVar9 = true;
+  bVar8 = true;
   local_res20 = true;
   local_68 = 0;
-  if (param_1->textureCount != '\0') {
+  if (material->textureCount != '\0') {
     do {
-      pGVar2 = param_1->textureTable[local_68].image;
-      if (pGVar2 == (GfxImage *)0x0) {
+      image = material->textureTable[local_68].image;
+      if (image == (GfxImage *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_touch.cpp",0x34,
                            ASSERT_TYPE_ASSERT,"(image)","%s");
       }
-      if ((pGVar2->flags >> 6 & 1) == 0) {
-        bVar8 = 1;
+      if ((image->flags >> 6 & 1) == 0) {
+        bVar7 = 1;
       }
       else {
-        bVar8 = pGVar2->streamedPartCount;
-        SVar10 = bVar8 - LOWEST;
-        if (param_2 != EXCLUDE_HIGHEST) {
-          SVar10 = param_2;
+        bVar7 = image->streamedPartCount;
+        SVar9 = bVar7 - LOWEST;
+        if (streamMip != EXCLUDE_HIGHEST) {
+          SVar9 = streamMip;
         }
-        uVar5 = DB_GetGfxImageIndex(pGVar2);
-        uVar5 = uVar5 * 4;
-        if (bVar8 == 0) {
+        uVar4 = DB_GetGfxImageIndex(image);
+        uVar4 = uVar4 * 4;
+        if (bVar7 == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vector.h",799,
                              ASSERT_TYPE_SANITY,"( min ) <= ( max )","min <= max\n\t%i, %i");
         }
-        if ((int)(uint)bVar8 < (int)SVar10) {
-          SVar10 = (StreamImageMip)bVar8;
+        if ((int)(uint)bVar7 < (int)SVar9) {
+          SVar9 = (StreamImageMip)bVar7;
         }
-        if ((int)SVar10 < 1) {
-          SVar10 = LOWEST;
+        if ((int)SVar9 < 1) {
+          SVar9 = LOWEST;
         }
-        uVar11 = SVar10 + uVar5;
-        bVar8 = 0;
-        if (uVar5 < uVar11) {
-          bVar4 = (byte)uVar5 & 0x1f;
-          uVar7 = 1 << bVar4 | 1U >> 0x20 - bVar4;
+        uVar10 = SVar9 + uVar4;
+        bVar7 = 0;
+        if (uVar4 < uVar10) {
+          bVar3 = (byte)uVar4 & 0x1f;
+          uVar6 = 1 << bVar3 | 1U >> 0x20 - bVar3;
           do {
-            if (0x27ff < (uint)((int)uVar5 >> 5)) {
+            if (0x27ff < (uint)((int)uVar4 >> 5)) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0x20,
                                  ASSERT_TYPE_ASSERT,
@@ -739,8 +739,8 @@ Stream_TouchMaterialAndCheck_Internal<1>
                                  "( index >> 5 ) doesn\'t index ARRAY_COUNT( bitArray )\n\t%i not in [0, %i)"
                                 );
             }
-            lVar6 = (longlong)(int)uVar5 >> 5;
-            plVar1 = *param_3 + lVar6;
+            lVar5 = (longlong)(int)uVar4 >> 5;
+            plVar1 = *touchArray + lVar5;
             if (((ulonglong)plVar1 & 3) != 0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h"
@@ -749,47 +749,47 @@ Stream_TouchMaterialAndCheck_Internal<1>
                                  "( target ) = %p");
             }
             LOCK();
-            *plVar1 = *plVar1 | uVar7;
+            *plVar1 = *plVar1 | uVar6;
             UNLOCK();
-            if ((streamFrontendGlob->imageBits).mBitCount <= uVar5) {
+            if ((streamFrontendGlob->imageBits).mBitCount <= uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0x173
                                  ,ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( mBitCount )"
                                  ,"index doesn\'t index mBitCount\n\t%i not in [0, %i)");
             }
-            puVar3 = (streamFrontendGlob->imageBits).mUse;
-            if (puVar3 == (uint *)0x0) {
+            puVar2 = (streamFrontendGlob->imageBits).mUse;
+            if (puVar2 == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0xc,
                                  ASSERT_TYPE_SANITY,"( array )","%s");
             }
-            if ((puVar3[lVar6] & uVar7) == 0) {
+            if ((puVar2[lVar5] & uVar6) == 0) {
 LAB_1417b7646:
-              bVar4 = 0;
+              bVar3 = 0;
             }
             else {
-              puVar3 = (streamFrontendGlob->imageBits).mLoaded;
-              if (puVar3 == (uint *)0x0) {
+              puVar2 = (streamFrontendGlob->imageBits).mLoaded;
+              if (puVar2 == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0xc,
                                    ASSERT_TYPE_SANITY,"( array )","%s");
               }
-              if ((puVar3[lVar6] & uVar7) == 0) goto LAB_1417b7646;
-              bVar4 = 1;
+              if ((puVar2[lVar5] & uVar6) == 0) goto LAB_1417b7646;
+              bVar3 = 1;
             }
-            bVar8 = bVar8 | bVar4;
-            uVar5 = uVar5 + 1;
-            uVar7 = uVar7 << 1 | (uint)((int)uVar7 < 0);
-          } while (uVar5 < uVar11);
+            bVar7 = bVar7 | bVar3;
+            uVar4 = uVar4 + 1;
+            uVar6 = uVar6 << 1 | (uint)((int)uVar6 < 0);
+          } while (uVar4 < uVar10);
         }
       }
-      bVar9 = (bool)(local_res20 & bVar8);
+      bVar8 = (bool)(local_res20 & bVar7);
       local_68 = local_68 + 1;
-      local_res20 = bVar9;
-    } while (local_68 < param_1->textureCount);
+      local_res20 = bVar8;
+    } while (local_68 < material->textureCount);
   }
   Sys_ProfEndNamedEvent();
-  return bVar9;
+  return bVar8;
 }
 
 
@@ -819,64 +819,64 @@ LAB_1417b7646:
 
 bool __cdecl
 Stream_TouchMaterialAndCheck_Internal<0>
-          (Material *param_1,StreamImageMip param_2,long (*param_3) [10240])
+          (Material *material,StreamImageMip streamMip,long (*touchArray) [10240])
 
 {
   long *plVar1;
-  GfxImage *pGVar2;
-  uint *puVar3;
-  byte bVar4;
-  uint uVar5;
-  longlong lVar6;
-  uint uVar7;
-  byte bVar8;
-  bool bVar9;
-  StreamImageMip SVar10;
-  uint uVar11;
+  GfxImage *image;
+  uint *puVar2;
+  byte bVar3;
+  uint uVar4;
+  longlong lVar5;
+  uint uVar6;
+  byte bVar7;
+  bool bVar8;
+  StreamImageMip SVar9;
+  uint uVar10;
   bool local_res20;
   uint local_68;
   
   Sys_ProfBeginNamedEvent(0xff000000,"Stream TouchMaterialAndCheck");
-  bVar9 = true;
+  bVar8 = true;
   local_res20 = true;
   local_68 = 0;
-  if (param_1->textureCount != '\0') {
+  if (material->textureCount != '\0') {
     do {
-      pGVar2 = param_1->textureTable[local_68].image;
-      if (pGVar2 == (GfxImage *)0x0) {
+      image = material->textureTable[local_68].image;
+      if (image == (GfxImage *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_touch.cpp",0x34,
                            ASSERT_TYPE_ASSERT,"(image)","%s");
       }
-      if ((pGVar2->flags >> 6 & 1) == 0) {
-        bVar8 = 1;
+      if ((image->flags >> 6 & 1) == 0) {
+        bVar7 = 1;
       }
       else {
-        bVar8 = pGVar2->streamedPartCount;
-        SVar10 = bVar8 - LOWEST;
-        if (param_2 != EXCLUDE_HIGHEST) {
-          SVar10 = param_2;
+        bVar7 = image->streamedPartCount;
+        SVar9 = bVar7 - LOWEST;
+        if (streamMip != EXCLUDE_HIGHEST) {
+          SVar9 = streamMip;
         }
-        uVar5 = DB_GetGfxImageIndex(pGVar2);
-        uVar5 = uVar5 * 4;
-        if (bVar8 == 0) {
+        uVar4 = DB_GetGfxImageIndex(image);
+        uVar4 = uVar4 * 4;
+        if (bVar7 == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vector.h",799,
                              ASSERT_TYPE_SANITY,"( min ) <= ( max )","min <= max\n\t%i, %i");
         }
-        if ((int)(uint)bVar8 < (int)SVar10) {
-          SVar10 = (StreamImageMip)bVar8;
+        if ((int)(uint)bVar7 < (int)SVar9) {
+          SVar9 = (StreamImageMip)bVar7;
         }
-        if ((int)SVar10 < 1) {
-          SVar10 = LOWEST;
+        if ((int)SVar9 < 1) {
+          SVar9 = LOWEST;
         }
-        uVar11 = SVar10 + uVar5;
-        bVar8 = 1;
-        if (uVar5 < uVar11) {
-          bVar4 = (byte)uVar5 & 0x1f;
-          uVar7 = 1 << bVar4 | 1U >> 0x20 - bVar4;
+        uVar10 = SVar9 + uVar4;
+        bVar7 = 1;
+        if (uVar4 < uVar10) {
+          bVar3 = (byte)uVar4 & 0x1f;
+          uVar6 = 1 << bVar3 | 1U >> 0x20 - bVar3;
           do {
-            if (0x27ff < (uint)((int)uVar5 >> 5)) {
+            if (0x27ff < (uint)((int)uVar4 >> 5)) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0x20,
                                  ASSERT_TYPE_ASSERT,
@@ -885,8 +885,8 @@ Stream_TouchMaterialAndCheck_Internal<0>
                                  "( index >> 5 ) doesn\'t index ARRAY_COUNT( bitArray )\n\t%i not in [0, %i)"
                                 );
             }
-            lVar6 = (longlong)(int)uVar5 >> 5;
-            plVar1 = *param_3 + lVar6;
+            lVar5 = (longlong)(int)uVar4 >> 5;
+            plVar1 = *touchArray + lVar5;
             if (((ulonglong)plVar1 & 3) != 0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h"
@@ -895,47 +895,47 @@ Stream_TouchMaterialAndCheck_Internal<0>
                                  "( target ) = %p");
             }
             LOCK();
-            *plVar1 = *plVar1 | uVar7;
+            *plVar1 = *plVar1 | uVar6;
             UNLOCK();
-            if ((streamFrontendGlob->imageBits).mBitCount <= uVar5) {
+            if ((streamFrontendGlob->imageBits).mBitCount <= uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0x173
                                  ,ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( mBitCount )"
                                  ,"index doesn\'t index mBitCount\n\t%i not in [0, %i)");
             }
-            puVar3 = (streamFrontendGlob->imageBits).mUse;
-            if (puVar3 == (uint *)0x0) {
+            puVar2 = (streamFrontendGlob->imageBits).mUse;
+            if (puVar2 == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0xc,
                                  ASSERT_TYPE_SANITY,"( array )","%s");
             }
-            if ((puVar3[lVar6] & uVar7) == 0) {
+            if ((puVar2[lVar5] & uVar6) == 0) {
 LAB_1417b7a46:
-              bVar4 = 0;
+              bVar3 = 0;
             }
             else {
-              puVar3 = (streamFrontendGlob->imageBits).mLoaded;
-              if (puVar3 == (uint *)0x0) {
+              puVar2 = (streamFrontendGlob->imageBits).mLoaded;
+              if (puVar2 == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0xc,
                                    ASSERT_TYPE_SANITY,"( array )","%s");
               }
-              if ((puVar3[lVar6] & uVar7) == 0) goto LAB_1417b7a46;
-              bVar4 = 1;
+              if ((puVar2[lVar5] & uVar6) == 0) goto LAB_1417b7a46;
+              bVar3 = 1;
             }
-            bVar8 = bVar8 & bVar4;
-            uVar5 = uVar5 + 1;
-            uVar7 = uVar7 << 1 | (uint)((int)uVar7 < 0);
-          } while (uVar5 < uVar11);
+            bVar7 = bVar7 & bVar3;
+            uVar4 = uVar4 + 1;
+            uVar6 = uVar6 << 1 | (uint)((int)uVar6 < 0);
+          } while (uVar4 < uVar10);
         }
       }
-      bVar9 = (bool)(local_res20 & bVar8);
+      bVar8 = (bool)(local_res20 & bVar7);
       local_68 = local_68 + 1;
-      local_res20 = bVar9;
-    } while (local_68 < param_1->textureCount);
+      local_res20 = bVar8;
+    } while (local_68 < material->textureCount);
   }
   Sys_ProfEndNamedEvent();
-  return bVar9;
+  return bVar8;
 }
 
 
@@ -957,21 +957,21 @@ LAB_1417b7a46:
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "StreamModelLod": Some values do not have unique names */
 
-void __cdecl Stream_TouchMeshForXModelLod(XModel *param_1,StreamModelLod param_2)
+void __cdecl Stream_TouchMeshForXModelLod(XModel *model,StreamModelLod streamLod)
 
 {
   uint uVar1;
   XModelSurfs *pXVar2;
   
-  if (param_2 != NO_LODS) {
-    uVar1 = RequestedXModelLod(param_1,param_2);
-    if (param_1->numLods <= uVar1) {
+  if (streamLod != NO_LODS) {
+    uVar1 = RequestedXModelLod(model,streamLod);
+    if (model->numLods <= uVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_touch.cpp",0xe1,
                          ASSERT_TYPE_ASSERT,"(unsigned)( lod ) < (unsigned)( model->numLods )",
                          "lod doesn\'t index model->numLods\n\t%i not in [0, %i)");
     }
-    pXVar2 = param_1->lodInfo[uVar1].modelSurfsStaging;
+    pXVar2 = model->lodInfo[uVar1].modelSurfsStaging;
     if (pXVar2 == (XModelSurfs *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_touch.cpp",0xe3,
@@ -1017,7 +1017,7 @@ void __cdecl Stream_TouchMeshForXModelLod(XModel *param_1,StreamModelLod param_2
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-bool __cdecl Stream_TouchDObjAndCheck(DObj *param_1,StreamImageMip param_2)
+bool __cdecl Stream_TouchDObjAndCheck(DObj *obj,StreamImageMip streamMip)
 
 {
   ushort uVar1;
@@ -1033,17 +1033,17 @@ bool __cdecl Stream_TouchDObjAndCheck(DObj *param_1,StreamImageMip param_2)
   bool bVar11;
   uint uVar12;
   uint uVar13;
-  XModel *pXVar14;
-  XModelLodInfo *pXVar15;
-  Material **ppMVar16;
-  byte bVar17;
+  XModel *model;
+  XModelLodInfo *pXVar14;
+  Material **ppMVar15;
+  byte bVar16;
+  uint uVar17;
   uint uVar18;
-  uint uVar19;
-  ulonglong uVar20;
-  XModelMaterialOverride *pXVar21;
-  undefined1 (*pauVar22) [16];
+  ulonglong uVar19;
+  XModelMaterialOverride *pXVar20;
+  undefined1 (*pauVar21) [16];
+  uint uVar22;
   uint uVar23;
-  uint uVar24;
   undefined1 auStackY_3e8 [32];
   bool local_3a8;
   uint local_3a4;
@@ -1071,7 +1071,7 @@ bool __cdecl Stream_TouchDObjAndCheck(DObj *param_1,StreamImageMip param_2)
   
   local_40 = __security_cookie ^ (ulonglong)auStackY_3e8;
   Sys_ProfBeginNamedEvent(0xff808080,"Stream_TouchDObjAndCheck");
-  if (param_1 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_touch.cpp",0xef,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
@@ -1082,7 +1082,7 @@ bool __cdecl Stream_TouchDObjAndCheck(DObj *param_1,StreamImageMip param_2)
     palVar8 = streamFrontendGlob->imageTouchBits;
     local_38c = 0;
     local_3a0 = 0;
-    uVar12 = DObjGetNumModels(param_1);
+    uVar12 = DObjGetNumModels(obj);
     if (0xfe < uVar12) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_touch.cpp",0xfd,
@@ -1091,18 +1091,18 @@ bool __cdecl Stream_TouchDObjAndCheck(DObj *param_1,StreamImageMip param_2)
     bVar10 = true;
     local_3a8 = true;
     local_2c8 = 0;
-    local_2c0 = param_2;
-    DObjGetHidePartBits(param_1,&local_2bc);
+    local_2c0 = streamMip;
+    DObjGetHidePartBits(obj,&local_2bc);
     memset(local_298,0,0x200);
     local_98 = 0;
     local_3a4 = 0;
-    local_90 = param_2;
+    local_90 = streamMip;
     if (uVar12 != 0) {
       local_388 = 0;
       do {
-        pXVar14 = DObjGetModel(param_1,local_3a4);
+        model = DObjGetModel(obj,local_3a4);
         pdVar9 = DCONST_DVARBOOL_stream_workerTouchDObj;
-        if (pXVar14 == (XModel *)0x0) {
+        if (model == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_touch.cpp",0x10e,
                              ASSERT_TYPE_ASSERT,"(model)","%s");
@@ -1115,7 +1115,7 @@ bool __cdecl Stream_TouchDObjAndCheck(DObj *param_1,StreamImageMip param_2)
                                "%s\n\tDvar %s accessed after deregistration");
           }
           if ((((g_checkServerThread != false) && (bVar11 = Sys_IsAnyServerThreadWork(), bVar11)) &&
-              (uVar18 = pdVar9->flags, (uVar18 & 0x81488) != 0)) && ((uVar18 >> 0x12 & 1) == 0)) {
+              (uVar17 = pdVar9->flags, (uVar17 & 0x81488) != 0)) && ((uVar17 >> 0x12 & 1) == 0)) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x264,
                                ASSERT_TYPE_ASSERT,
@@ -1131,14 +1131,14 @@ bool __cdecl Stream_TouchDObjAndCheck(DObj *param_1,StreamImageMip param_2)
             local_2c8 = 0;
             Sys_ProfEndNamedEvent();
           }
-          local_348[local_2c8] = pXVar14;
+          local_348[local_2c8] = model;
           local_2c8 = local_2c8 + 1;
-          if (((param_1->modelMaterialOverrides != (XModelMaterialOverride *)0x0) &&
-              (pXVar21 = param_1->modelMaterialOverrides + local_388,
-              pXVar21 != (XModelMaterialOverride *)0x0)) &&
-             (uVar20 = 0, pXVar21->materialOverrideCount != 0)) {
+          if (((obj->modelMaterialOverrides != (XModelMaterialOverride *)0x0) &&
+              (pXVar20 = obj->modelMaterialOverrides + local_388,
+              pXVar20 != (XModelMaterialOverride *)0x0)) &&
+             (uVar19 = 0, pXVar20->materialOverrideCount != 0)) {
             do {
-              pMVar3 = pXVar21->materialOverride[uVar20];
+              pMVar3 = pXVar20->materialOverride[uVar19];
               if (pMVar3 != (MaterialOverride *)0x0) {
                 if (local_98 == 0x10) {
                   Sys_ProfBeginNamedEvent(0xff808080,"Stream_TouchDObjAndCheck::AddExtraWorker");
@@ -1149,58 +1149,58 @@ bool __cdecl Stream_TouchDObjAndCheck(DObj *param_1,StreamImageMip param_2)
                 local_298[local_98] = *pMVar3;
                 local_98 = local_98 + 1;
               }
-              uVar18 = (int)uVar20 + 1;
-              uVar20 = (ulonglong)uVar18;
-            } while (uVar18 < pXVar21->materialOverrideCount);
+              uVar17 = (int)uVar19 + 1;
+              uVar19 = (ulonglong)uVar17;
+            } while (uVar17 < pXVar20->materialOverrideCount);
           }
         }
         else {
 LAB_1417b9c90:
-          if (pXVar14 == (XModel *)0x0) {
+          if (model == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xmodel_utils.h",0x88,
                                ASSERT_TYPE_ASSERT,"(model)","%s");
           }
-          local_38c = (uint)pXVar14->numBones;
-          uVar18 = XModelHighLod(pXVar14);
-          if (pXVar14->numLods <= uVar18) {
+          local_38c = (uint)model->numBones;
+          uVar17 = XModelHighLod(model);
+          if (model->numLods <= uVar17) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_touch.cpp",0x2b
                                ,ASSERT_TYPE_ASSERT,
                                "(unsigned)( lod ) < (unsigned)( model->numLods )",
                                "lod doesn\'t index model->numLods\n\t%i not in [0, %i)");
           }
-          pXVar15 = XModelGetLodInfo(pXVar14,uVar18);
-          if ((pXVar15->numsurfs != 0) && (pXVar15->surfs != (XSurface *)0x0)) {
-            if (LOD5 < uVar18 + HIGHEST) {
+          pXVar14 = XModelGetLodInfo(model,uVar17);
+          if ((pXVar14->numsurfs != 0) && (pXVar14->surfs != (XSurface *)0x0)) {
+            if (LOD5 < uVar17 + HIGHEST) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_touch.cpp",
                                  0xd6,ASSERT_TYPE_ASSERT,
                                  "(newLod <= static_cast<uint>( StreamModelLod::LOWEST ))","%s");
             }
-            Stream_TouchMeshForXModelLod(pXVar14,uVar18 + HIGHEST);
-            ppMVar16 = XModelGetSkins(pXVar14,uVar18);
-            pXVar15 = XModelGetLodInfo(pXVar14,uVar18);
-            uVar1 = pXVar15->numsurfs;
+            Stream_TouchMeshForXModelLod(model,uVar17 + HIGHEST);
+            ppMVar15 = XModelGetSkins(model,uVar17);
+            pXVar14 = XModelGetLodInfo(model,uVar17);
+            uVar1 = pXVar14->numsurfs;
             if (uVar1 == 0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_touch.cpp",
                                  0x14b,ASSERT_TYPE_ASSERT,"(surfaceCount > 0)","%s");
             }
-            uVar23 = 0;
+            uVar22 = 0;
             if (uVar1 != 0) {
               local_370 = 0;
-              uVar24 = local_3a0 >> 5;
+              uVar23 = local_3a0 >> 5;
               sVar7 = (sbyte)(local_3a0 & 0x1f);
-              bVar17 = 0x20 - sVar7;
+              bVar16 = 0x20 - sVar7;
               do {
-                pXVar15 = XModelGetLodInfo(pXVar14,uVar18);
-                if (pXVar15 == (XModelLodInfo *)0x0) {
+                pXVar14 = XModelGetLodInfo(model,uVar17);
+                if (pXVar14 == (XModelLodInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xmodel_utils.h",
                                      0x14b,ASSERT_TYPE_ASSERT,"(lodInfo)","%s");
                 }
-                if (pXVar15->numsurfs <= uVar23) {
+                if (pXVar14->numsurfs <= uVar22) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xmodel_utils.h",
                                      0x14c,ASSERT_TYPE_ASSERT,
@@ -1208,7 +1208,7 @@ LAB_1417b9c90:
                                      "surfIndex doesn\'t index lodInfo->numsurfs\n\t%i not in [0, %i)"
                                     );
                 }
-                if ((uint)pXVar14->numsurfs <= pXVar15->surfIndex + uVar23) {
+                if ((uint)model->numsurfs <= pXVar14->surfIndex + uVar22) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xmodel_utils.h",
                                      0x14d,ASSERT_TYPE_ASSERT,
@@ -1217,26 +1217,26 @@ LAB_1417b9c90:
                                      "lodInfo->surfIndex + surfIndex doesn\'t index model->numsurfs\n\t%i not in [0, %i)"
                                     );
                 }
-                if (pXVar15->surfs == (XSurface *)0x0) {
+                if (pXVar14->surfs == (XSurface *)0x0) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xmodel_utils.h",
                                      0x154,ASSERT_TYPE_ASSERT,"(lodInfo->surfs)",
                                      "%s\n\tModel missing surfs : %s,%u. Perhaps you need to check XModelIsLodUsable()?"
                                     );
                 }
-                if (pXVar15->modelSurfsStaging == (XModelSurfs *)0x0) {
+                if (pXVar14->modelSurfsStaging == (XModelSurfs *)0x0) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xmodel_utils.h",
                                      0x155,ASSERT_TYPE_ASSERT,"(lodInfo->modelSurfsStaging)","%s");
                 }
-                pXVar4 = pXVar15->surfs;
-                uVar19 = 0;
-                pauVar22 = (undefined1 (*) [16])local_88;
+                pXVar4 = pXVar14->surfs;
+                uVar18 = 0;
+                pauVar21 = (undefined1 (*) [16])local_88;
                 do {
                   auVar5 = vlddqu_avx(*(undefined1 (*) [16])
-                                       (((longlong)(int)uVar23 * 0xc0 - (longlong)local_88) + 0x70 +
-                                        (longlong)pXVar4 + (longlong)pauVar22));
-                  if (1 < uVar19) {
+                                       (((longlong)(int)uVar22 * 0xc0 - (longlong)local_88) + 0x70 +
+                                        (longlong)pXVar4 + (longlong)pauVar21));
+                  if (1 < uVar18) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",
                                        0x342,ASSERT_TYPE_ASSERT,
@@ -1244,55 +1244,55 @@ LAB_1417b9c90:
                                        "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)"
                                       );
                   }
-                  *pauVar22 = auVar5;
-                  uVar19 = uVar19 + 1;
-                  pauVar22 = pauVar22 + 1;
-                } while (uVar19 < 2);
+                  *pauVar21 = auVar5;
+                  uVar18 = uVar18 + 1;
+                  pauVar21 = pauVar21 + 1;
+                } while (uVar18 < 2);
                 if ((local_3a0 & 0x1f) == 0) {
                   if (local_3a0 >> 5 == 0) {
-                    local_68 = local_88[-uVar24];
+                    local_68 = local_88[-uVar23];
                   }
                   else {
                     local_68 = 0;
                   }
-                  if (uVar24 < 2) {
-                    local_64 = local_88[1 - uVar24];
+                  if (uVar23 < 2) {
+                    local_64 = local_88[1 - uVar23];
                   }
                   else {
                     local_64 = 0;
                   }
-                  if (uVar24 < 3) {
-                    local_60 = local_88[2 - uVar24];
+                  if (uVar23 < 3) {
+                    local_60 = local_88[2 - uVar23];
                   }
                   else {
                     local_60 = 0;
                   }
-                  if (uVar24 < 4) {
-                    local_5c = local_88[3 - uVar24];
+                  if (uVar23 < 4) {
+                    local_5c = local_88[3 - uVar23];
                   }
                   else {
                     local_5c = 0;
                   }
-                  if (uVar24 < 5) {
-                    local_58 = local_88[4 - uVar24];
+                  if (uVar23 < 5) {
+                    local_58 = local_88[4 - uVar23];
                   }
                   else {
                     local_58 = 0;
                   }
-                  if (uVar24 < 6) {
-                    local_54 = local_88[5 - uVar24];
+                  if (uVar23 < 6) {
+                    local_54 = local_88[5 - uVar23];
                   }
                   else {
                     local_54 = 0;
                   }
-                  if (uVar24 < 7) {
-                    local_50 = local_88[6 - uVar24];
+                  if (uVar23 < 7) {
+                    local_50 = local_88[6 - uVar23];
                   }
                   else {
                     local_50 = 0;
                   }
-                  if (uVar24 < 8) {
-                    local_4c = local_88[7 - uVar24];
+                  if (uVar23 < 8) {
+                    local_4c = local_88[7 - uVar23];
                   }
                   else {
                     local_4c = 0;
@@ -1306,91 +1306,91 @@ LAB_1417b9c90:
                     local_68 = 0;
                   }
                   if (local_3a0 >> 5 == 0) {
-                    uVar19 = local_88[-uVar24] << (bVar17 & 0x1f);
+                    uVar18 = local_88[-uVar23] << (bVar16 & 0x1f);
                   }
                   else {
-                    uVar19 = 0;
+                    uVar18 = 0;
                   }
-                  if (uVar24 < 2) {
-                    uVar13 = local_88[1 - uVar24] >> sVar7;
-                  }
-                  else {
-                    uVar13 = 0;
-                  }
-                  local_64 = uVar13 | uVar19;
-                  if (uVar24 < 2) {
-                    uVar19 = local_88[1 - uVar24] << (bVar17 & 0x1f);
-                  }
-                  else {
-                    uVar19 = 0;
-                  }
-                  if (uVar24 < 3) {
-                    uVar13 = local_88[2 - uVar24] >> sVar7;
+                  if (uVar23 < 2) {
+                    uVar13 = local_88[1 - uVar23] >> sVar7;
                   }
                   else {
                     uVar13 = 0;
                   }
-                  local_60 = uVar13 | uVar19;
-                  if (uVar24 < 3) {
-                    uVar19 = local_88[2 - uVar24] << (bVar17 & 0x1f);
+                  local_64 = uVar13 | uVar18;
+                  if (uVar23 < 2) {
+                    uVar18 = local_88[1 - uVar23] << (bVar16 & 0x1f);
                   }
                   else {
-                    uVar19 = 0;
+                    uVar18 = 0;
                   }
-                  if (uVar24 < 4) {
-                    uVar13 = local_88[3 - uVar24] >> sVar7;
-                  }
-                  else {
-                    uVar13 = 0;
-                  }
-                  local_5c = uVar13 | uVar19;
-                  if (uVar24 < 4) {
-                    uVar19 = local_88[3 - uVar24] << (bVar17 & 0x1f);
-                  }
-                  else {
-                    uVar19 = 0;
-                  }
-                  if (uVar24 < 5) {
-                    uVar13 = local_88[4 - uVar24] >> sVar7;
+                  if (uVar23 < 3) {
+                    uVar13 = local_88[2 - uVar23] >> sVar7;
                   }
                   else {
                     uVar13 = 0;
                   }
-                  local_58 = uVar13 | uVar19;
-                  if (uVar24 < 5) {
-                    uVar19 = local_88[4 - uVar24] << (bVar17 & 0x1f);
+                  local_60 = uVar13 | uVar18;
+                  if (uVar23 < 3) {
+                    uVar18 = local_88[2 - uVar23] << (bVar16 & 0x1f);
                   }
                   else {
-                    uVar19 = 0;
+                    uVar18 = 0;
                   }
-                  if (uVar24 < 6) {
-                    uVar13 = local_88[5 - uVar24] >> sVar7;
-                  }
-                  else {
-                    uVar13 = 0;
-                  }
-                  local_54 = uVar13 | uVar19;
-                  if (uVar24 < 6) {
-                    uVar19 = local_88[5 - uVar24] << (bVar17 & 0x1f);
-                  }
-                  else {
-                    uVar19 = 0;
-                  }
-                  if (uVar24 < 7) {
-                    uVar13 = local_88[6 - uVar24] >> sVar7;
+                  if (uVar23 < 4) {
+                    uVar13 = local_88[3 - uVar23] >> sVar7;
                   }
                   else {
                     uVar13 = 0;
                   }
-                  local_50 = uVar13 | uVar19;
-                  if (uVar24 < 7) {
-                    local_4c = local_88[6 - uVar24] << (bVar17 & 0x1f);
+                  local_5c = uVar13 | uVar18;
+                  if (uVar23 < 4) {
+                    uVar18 = local_88[3 - uVar23] << (bVar16 & 0x1f);
+                  }
+                  else {
+                    uVar18 = 0;
+                  }
+                  if (uVar23 < 5) {
+                    uVar13 = local_88[4 - uVar23] >> sVar7;
+                  }
+                  else {
+                    uVar13 = 0;
+                  }
+                  local_58 = uVar13 | uVar18;
+                  if (uVar23 < 5) {
+                    uVar18 = local_88[4 - uVar23] << (bVar16 & 0x1f);
+                  }
+                  else {
+                    uVar18 = 0;
+                  }
+                  if (uVar23 < 6) {
+                    uVar13 = local_88[5 - uVar23] >> sVar7;
+                  }
+                  else {
+                    uVar13 = 0;
+                  }
+                  local_54 = uVar13 | uVar18;
+                  if (uVar23 < 6) {
+                    uVar18 = local_88[5 - uVar23] << (bVar16 & 0x1f);
+                  }
+                  else {
+                    uVar18 = 0;
+                  }
+                  if (uVar23 < 7) {
+                    uVar13 = local_88[6 - uVar23] >> sVar7;
+                  }
+                  else {
+                    uVar13 = 0;
+                  }
+                  local_50 = uVar13 | uVar18;
+                  if (uVar23 < 7) {
+                    local_4c = local_88[6 - uVar23] << (bVar16 & 0x1f);
                   }
                   else {
                     local_4c = 0;
                   }
-                  if (uVar24 < 8) {
-                    local_4c = local_88[7 - uVar24] >> sVar7 | local_4c;
+                  if (uVar23 < 8) {
+                    local_4c = local_88[7 - uVar23] >> sVar7 | local_4c;
                   }
                 }
                 if ((local_88[7] >> 1 & 1) == 0) {
@@ -1399,9 +1399,9 @@ LAB_1417b9c90:
                 else {
                   local_4c = local_4c | 2;
                 }
-                uVar19 = 0;
+                uVar18 = 0;
                 do {
-                  if (1 < uVar19) {
+                  if (1 < uVar18) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",
                                        0x348,ASSERT_TYPE_ASSERT,
@@ -1409,8 +1409,8 @@ LAB_1417b9c90:
                                        "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)"
                                       );
                   }
-                  auVar5 = vlddqu_avx(*(undefined1 (*) [16])(&local_68 + (ulonglong)uVar19 * 4));
-                  if (1 < uVar19) {
+                  auVar5 = vlddqu_avx(*(undefined1 (*) [16])(&local_68 + (ulonglong)uVar18 * 4));
+                  if (1 < uVar18) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",
                                        0x348,ASSERT_TYPE_ASSERT,
@@ -1419,27 +1419,27 @@ LAB_1417b9c90:
                                       );
                   }
                   auVar6 = vlddqu_avx(*(undefined1 (*) [16])
-                                       (&local_2bc.field_0x0 + (ulonglong)uVar19 * 0x10));
+                                       (&local_2bc.field_0x0 + (ulonglong)uVar18 * 0x10));
                   auVar5 = vpand_avx(auVar5,auVar6);
                   if (auVar5 != (undefined1  [16])0x0) goto LAB_1417ba402;
-                  uVar19 = uVar19 + 1;
-                } while (uVar19 < 2);
+                  uVar18 = uVar18 + 1;
+                } while (uVar18 < 2);
                 bVar10 = Stream_TouchMaterialAndCheck_Internal<0>
-                                   (ppMVar16[local_370],param_2,palVar8 + iVar2);
+                                   (ppMVar15[local_370],streamMip,palVar8 + iVar2);
                 local_3a8 = (bool)(local_3a8 & bVar10);
 LAB_1417ba402:
-                uVar23 = uVar23 + 1;
+                uVar22 = uVar22 + 1;
                 local_370 = local_370 + 1;
                 bVar10 = local_3a8;
-              } while (uVar23 < uVar1);
+              } while (uVar22 < uVar1);
             }
           }
-          uVar20 = 0;
-          if ((param_1->modelMaterialOverrides != (XModelMaterialOverride *)0x0) &&
-             (pXVar21 = param_1->modelMaterialOverrides + local_388,
-             pXVar21->materialOverrideCount != 0)) {
+          uVar19 = 0;
+          if ((obj->modelMaterialOverrides != (XModelMaterialOverride *)0x0) &&
+             (pXVar20 = obj->modelMaterialOverrides + local_388, pXVar20->materialOverrideCount != 0
+             )) {
             do {
-              pMVar3 = pXVar21->materialOverride[uVar20];
+              pMVar3 = pXVar20->materialOverride[uVar19];
               if (pMVar3 != (MaterialOverride *)0x0) {
                 if (pMVar3->overrideType == MATERIAL_OVERRIDETYPE_CAMO) {
                   if ((pMVar3->field1_0x8).overrideCamo == (Camo *)0x0) {
@@ -1448,7 +1448,7 @@ LAB_1417ba402:
                                        ,0x172,ASSERT_TYPE_ASSERT,"( ( camo != nullptr ) )",
                                        "( camo ) = %p");
                   }
-                  bVar11 = Stream_TouchCamoAndCheck((pMVar3->field1_0x8).overrideCamo,param_2);
+                  bVar11 = Stream_TouchCamoAndCheck((pMVar3->field1_0x8).overrideCamo,streamMip);
                 }
                 else {
                   if (pMVar3->overrideType != MATERIAL_OVERRIDETYPE_STICKER_REPLACE) {
@@ -1465,16 +1465,16 @@ LAB_1417ba402:
                                        "( material ) = %p");
                   }
                   bVar11 = Stream_TouchMaterialAndCheck_Internal<0>
-                                     ((pMVar3->field1_0x8).overrideMaterial,param_2,
+                                     ((pMVar3->field1_0x8).overrideMaterial,streamMip,
                                       streamFrontendGlob->imageTouchBits +
                                       streamFrontendGlob->touchBufferIndex);
                 }
                 bVar10 = (bool)(bVar10 & bVar11);
               }
-              uVar18 = (int)uVar20 + 1;
-              uVar20 = (ulonglong)uVar18;
+              uVar17 = (int)uVar19 + 1;
+              uVar19 = (ulonglong)uVar17;
               local_3a8 = bVar10;
-            } while (uVar18 < pXVar21->materialOverrideCount);
+            } while (uVar17 < pXVar20->materialOverrideCount);
           }
         }
         local_3a4 = local_3a4 + 1;
@@ -1566,17 +1566,17 @@ LAB_1417ba402:
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-uint __cdecl XModelGetSurfCount(XModel *param_1,uint param_2)
+uint __cdecl XModelGetSurfCount(XModel *model,uint lod)
 
 {
   XModelLodInfo *pXVar1;
   
-  if (param_1 == (XModel *)0x0) {
+  if (model == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xmodel_utils.h",0xf7,
                        ASSERT_TYPE_ASSERT,"(model)","%s");
   }
-  pXVar1 = XModelGetLodInfo(param_1,param_2);
+  pXVar1 = XModelGetLodInfo(model,lod);
   return (uint)pXVar1->numsurfs;
 }
 
@@ -1604,7 +1604,7 @@ uint __cdecl XModelGetSurfCount(XModel *param_1,uint param_2)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-void __cdecl Stream_TouchDObj(DObj *param_1,StreamImageMip param_2)
+void __cdecl Stream_TouchDObj(DObj *obj,StreamImageMip streamMip)
 
 {
   uint *puVar1;
@@ -1619,7 +1619,7 @@ void __cdecl Stream_TouchDObj(DObj *param_1,StreamImageMip param_2)
   uint uVar10;
   ulonglong uVar11;
   longlong lVar12;
-  uint uVar13;
+  uint modelIndex;
   undefined1 auStackY_348 [32];
   undefined8 local_308 [16];
   longlong local_288;
@@ -1632,7 +1632,7 @@ void __cdecl Stream_TouchDObj(DObj *param_1,StreamImageMip param_2)
   
   local_40 = __security_cookie ^ (ulonglong)auStackY_348;
   Sys_ProfBeginNamedEvent(0xff808080,"Stream_TouchDObj");
-  if (param_1 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_touch.cpp",0x19d,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
@@ -1642,24 +1642,24 @@ void __cdecl Stream_TouchDObj(DObj *param_1,StreamImageMip param_2)
     bVar6 = Dvar_GetBool_Internal_DebugName
                       (DCONST_DVARBOOL_stream_workerTouchDObj,"stream_workerTouchDObj");
     if (bVar6) {
-      uVar7 = DObjGetNumModels(param_1);
+      uVar7 = DObjGetNumModels(obj);
       if (0xfe < uVar7) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_touch.cpp",0x1ac,
                            ASSERT_TYPE_SANITY,"( modelCount <= ( DOBJ_MAX_PARTS ) )","%s");
       }
       local_288 = 0;
-      local_280 = param_2;
-      DObjGetHidePartBits(param_1,&local_27c);
+      local_280 = streamMip;
+      DObjGetHidePartBits(obj,&local_27c);
       memset(local_258,0,0x200);
       lVar9 = 0;
       local_58 = 0;
-      uVar13 = 0;
-      local_50 = param_2;
+      modelIndex = 0;
+      local_50 = streamMip;
       if (uVar7 != 0) {
         lVar12 = 0;
         do {
-          pXVar8 = DObjGetModel(param_1,uVar13);
+          pXVar8 = DObjGetModel(obj,modelIndex);
           if (pXVar8 == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_touch.cpp",
@@ -1674,8 +1674,8 @@ void __cdecl Stream_TouchDObj(DObj *param_1,StreamImageMip param_2)
           local_308[local_288] = pXVar8;
           local_288 = local_288 + 1;
           lVar9 = local_58;
-          if (((param_1->modelMaterialOverrides != (XModelMaterialOverride *)0x0) &&
-              (puVar1 = (uint *)((longlong)&param_1->modelMaterialOverrides->materialOverrideCount +
+          if (((obj->modelMaterialOverrides != (XModelMaterialOverride *)0x0) &&
+              (puVar1 = (uint *)((longlong)&obj->modelMaterialOverrides->materialOverrideCount +
                                 lVar12), puVar1 != (uint *)0x0)) && (uVar11 = 0, *puVar1 != 0)) {
             do {
               puVar2 = *(undefined8 **)(*(longlong *)(puVar1 + 2) + uVar11 * 8);
@@ -1701,9 +1701,9 @@ void __cdecl Stream_TouchDObj(DObj *param_1,StreamImageMip param_2)
               uVar11 = (ulonglong)uVar10;
             } while (uVar10 < *puVar1);
           }
-          uVar13 = uVar13 + 1;
+          modelIndex = modelIndex + 1;
           lVar12 = lVar12 + 0x10;
-        } while (uVar13 < uVar7);
+        } while (modelIndex < uVar7);
       }
       if (local_288 != 0) {
         Sys_ProfBeginNamedEvent(0xff808080,"Stream_TouchDObj::AddExtraWorker");
@@ -1718,7 +1718,7 @@ void __cdecl Stream_TouchDObj(DObj *param_1,StreamImageMip param_2)
       }
     }
     else {
-      Stream_TouchDObjAndCheck(param_1,param_2);
+      Stream_TouchDObjAndCheck(obj,streamMip);
     }
   }
   Sys_ProfEndNamedEvent();
@@ -1728,12 +1728,12 @@ void __cdecl Stream_TouchDObj(DObj *param_1,StreamImageMip param_2)
 
 // 1417B7C90  CheckInUseAndLoaded  (stream/stream_bits.h:414)
 
-bool __thiscall StreamableBits::CheckInUseAndLoaded(StreamableBits *this,int param_1)
+bool __thiscall StreamableBits::CheckInUseAndLoaded(StreamableBits *this,int index)
 
 {
   uint uVar1;
   
-  if (this->mBitCount <= (uint)param_1) {
+  if (this->mBitCount <= (uint)index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0x173,
                        ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( mBitCount )",
@@ -1744,14 +1744,14 @@ bool __thiscall StreamableBits::CheckInUseAndLoaded(StreamableBits *this,int par
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0xc,
                        ASSERT_TYPE_SANITY,"( array )","%s");
   }
-  uVar1 = 1 << ((byte)param_1 & 0x1f);
-  if ((this->mUse[(longlong)param_1 >> 5] & uVar1) != 0) {
+  uVar1 = 1 << ((byte)index & 0x1f);
+  if ((this->mUse[(longlong)index >> 5] & uVar1) != 0) {
     if (this->mLoaded == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0xc,
                          ASSERT_TYPE_SANITY,"( array )","%s");
     }
-    if ((this->mLoaded[(longlong)param_1 >> 5] & uVar1) != 0) {
+    if ((this->mLoaded[(longlong)index >> 5] & uVar1) != 0) {
       return true;
     }
   }
@@ -1785,27 +1785,27 @@ bool __thiscall StreamableBits::CheckInUseAndLoaded(StreamableBits *this,int par
 /* WARNING: Enum "StreamImageMip": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Stream_TouchDObjCmd(void *param_1)
+void __cdecl Stream_TouchDObjCmd(void *data)
 
 {
   byte bVar1;
   ushort uVar2;
   ushort uVar3;
   ulonglong uVar4;
-  XModel *pXVar5;
-  Material **ppMVar6;
-  XSurface *pXVar7;
+  XModel *model;
+  Material **ppMVar5;
+  XSurface *pXVar6;
+  undefined1 auVar7 [16];
   undefined1 auVar8 [16];
-  undefined1 auVar9 [16];
-  sbyte sVar10;
-  uint uVar11;
-  uint uVar12;
-  XModelLodInfo *pXVar13;
-  byte bVar14;
+  sbyte sVar9;
+  uint lod;
+  uint uVar10;
+  XModelLodInfo *pXVar11;
+  byte bVar12;
+  uint uVar13;
+  longlong lVar14;
   uint uVar15;
-  longlong lVar16;
-  uint uVar17;
-  uint uVar18;
+  uint uVar16;
   undefined1 auStackY_108 [32];
   uint local_c8;
   longlong local_b0;
@@ -1822,12 +1822,12 @@ void __cdecl Stream_TouchDObjCmd(void *param_1)
   ulonglong local_40;
   
   local_40 = __security_cookie ^ (ulonglong)auStackY_108;
-  if (*(longlong *)((longlong)param_1 + 0x80) == 0) {
+  if (*(longlong *)((longlong)data + 0x80) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_touch.cpp",0x1fd,
                        ASSERT_TYPE_ASSERT,"(cmd->modelCount)","%s");
   }
-  if (0x10 < *(ulonglong *)((longlong)param_1 + 0x80)) {
+  if (0x10 < *(ulonglong *)((longlong)data + 0x80)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_touch.cpp",0x1fe,
                        ASSERT_TYPE_ASSERT,
@@ -1835,7 +1835,7 @@ void __cdecl Stream_TouchDObjCmd(void *param_1)
                        "cmd->modelCount not in [0, StreamTouchDObjCmd::MAX_MODEL_COUNT]\n\t%u not in [0, %u]"
                       );
   }
-  uVar4 = *(ulonglong *)((longlong)param_1 + 0x80);
+  uVar4 = *(ulonglong *)((longlong)data + 0x80);
   local_c8 = 0;
   if (0xfe < uVar4) {
                     /* WARNING: Subroutine does not return */
@@ -1845,31 +1845,31 @@ void __cdecl Stream_TouchDObjCmd(void *param_1)
   local_a0 = 0;
   if (uVar4 != 0) {
     do {
-      pXVar5 = *(XModel **)((longlong)param_1 + local_a0 * 8);
-      if (pXVar5 == (XModel *)0x0) {
+      model = *(XModel **)((longlong)data + local_a0 * 8);
+      if (model == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_touch.cpp",0x20b,
                            ASSERT_TYPE_ASSERT,"(model)","%s");
       }
-      bVar1 = pXVar5->numBones;
-      uVar11 = XModelHighLod(pXVar5);
-      if (pXVar5->numLods <= uVar11) {
+      bVar1 = model->numBones;
+      lod = XModelHighLod(model);
+      if (model->numLods <= lod) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_touch.cpp",0x2b,
                            ASSERT_TYPE_ASSERT,"(unsigned)( lod ) < (unsigned)( model->numLods )",
                            "lod doesn\'t index model->numLods\n\t%i not in [0, %i)");
       }
-      pXVar13 = XModelGetLodInfo(pXVar5,uVar11);
-      if ((pXVar13->numsurfs != 0) && (pXVar13->surfs != (XSurface *)0x0)) {
-        if (LOD5 < uVar11 + HIGHEST) {
+      pXVar11 = XModelGetLodInfo(model,lod);
+      if ((pXVar11->numsurfs != 0) && (pXVar11->surfs != (XSurface *)0x0)) {
+        if (LOD5 < lod + HIGHEST) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_touch.cpp",0xd6,
                              ASSERT_TYPE_ASSERT,
                              "(newLod <= static_cast<uint>( StreamModelLod::LOWEST ))","%s");
         }
-        Stream_TouchMeshForXModelLod(pXVar5,uVar11 + HIGHEST);
-        pXVar13 = XModelGetLodInfo(pXVar5,uVar11);
-        if (pXVar5->numsurfs <= pXVar13->surfIndex) {
+        Stream_TouchMeshForXModelLod(model,lod + HIGHEST);
+        pXVar11 = XModelGetLodInfo(model,lod);
+        if (model->numsurfs <= pXVar11->surfIndex) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xmodel_utils.h",0x105,
                              ASSERT_TYPE_ASSERT,
@@ -1877,36 +1877,36 @@ void __cdecl Stream_TouchDObjCmd(void *param_1)
                              "lodInfo->surfIndex doesn\'t index model->numsurfs\n\t%i not in [0, %i)"
                             );
         }
-        uVar2 = pXVar13->surfIndex;
-        ppMVar6 = pXVar5->materialHandles;
-        pXVar13 = XModelGetLodInfo(pXVar5,uVar11);
-        uVar3 = pXVar13->numsurfs;
+        uVar2 = pXVar11->surfIndex;
+        ppMVar5 = model->materialHandles;
+        pXVar11 = XModelGetLodInfo(model,lod);
+        uVar3 = pXVar11->numsurfs;
         if (uVar3 == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_touch.cpp",0x218,
                              ASSERT_TYPE_ASSERT,"(surfaceCount > 0)","%s");
         }
-        uVar17 = 0;
+        uVar15 = 0;
         if (uVar3 != 0) {
           local_b0 = 0;
-          uVar18 = local_c8 >> 5;
-          sVar10 = (sbyte)(local_c8 & 0x1f);
-          bVar14 = 0x20 - sVar10;
+          uVar16 = local_c8 >> 5;
+          sVar9 = (sbyte)(local_c8 & 0x1f);
+          bVar12 = 0x20 - sVar9;
           do {
-            pXVar13 = XModelGetLodInfo(pXVar5,uVar11);
-            if (pXVar13 == (XModelLodInfo *)0x0) {
+            pXVar11 = XModelGetLodInfo(model,lod);
+            if (pXVar11 == (XModelLodInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xmodel_utils.h",0x14b
                                  ,ASSERT_TYPE_ASSERT,"(lodInfo)","%s");
             }
-            if (pXVar13->numsurfs <= uVar17) {
+            if (pXVar11->numsurfs <= uVar15) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xmodel_utils.h",0x14c
                                  ,ASSERT_TYPE_ASSERT,
                                  "(unsigned)( surfIndex ) < (unsigned)( lodInfo->numsurfs )",
                                  "surfIndex doesn\'t index lodInfo->numsurfs\n\t%i not in [0, %i)");
             }
-            if ((uint)pXVar5->numsurfs <= pXVar13->surfIndex + uVar17) {
+            if ((uint)model->numsurfs <= pXVar11->surfIndex + uVar15) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xmodel_utils.h",0x14d
                                  ,ASSERT_TYPE_ASSERT,
@@ -1915,80 +1915,80 @@ void __cdecl Stream_TouchDObjCmd(void *param_1)
                                  "lodInfo->surfIndex + surfIndex doesn\'t index model->numsurfs\n\t%i not in [0, %i)"
                                 );
             }
-            if (pXVar13->surfs == (XSurface *)0x0) {
+            if (pXVar11->surfs == (XSurface *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xmodel_utils.h",0x154
                                  ,ASSERT_TYPE_ASSERT,"(lodInfo->surfs)",
                                  "%s\n\tModel missing surfs : %s,%u. Perhaps you need to check XModelIsLodUsable()?"
                                 );
             }
-            if (pXVar13->modelSurfsStaging == (XModelSurfs *)0x0) {
+            if (pXVar11->modelSurfsStaging == (XModelSurfs *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xmodel_utils.h",0x155
                                  ,ASSERT_TYPE_ASSERT,"(lodInfo->modelSurfsStaging)","%s");
             }
-            lVar16 = 0;
-            pXVar7 = pXVar13->surfs;
-            uVar15 = 0;
+            lVar14 = 0;
+            pXVar6 = pXVar11->surfs;
+            uVar13 = 0;
             do {
-              auVar8 = vlddqu_avx(*(undefined1 (*) [16])
-                                   ((longlong)pXVar7[(int)uVar17].blendVertCounts + lVar16 + 0x60));
-              if (1 < uVar15) {
+              auVar7 = vlddqu_avx(*(undefined1 (*) [16])
+                                   ((longlong)pXVar6[(int)uVar15].blendVertCounts + lVar14 + 0x60));
+              if (1 < uVar13) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x342
                                    ,ASSERT_TYPE_ASSERT,
                                    "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                    "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
               }
-              *(undefined1 (*) [16])((longlong)local_80 + lVar16) = auVar8;
-              lVar16 = lVar16 + 0x10;
-              uVar15 = uVar15 + 1;
-            } while (uVar15 < 2);
+              *(undefined1 (*) [16])((longlong)local_80 + lVar14) = auVar7;
+              lVar14 = lVar14 + 0x10;
+              uVar13 = uVar13 + 1;
+            } while (uVar13 < 2);
             if ((local_c8 & 0x1f) == 0) {
               if (local_c8 >> 5 == 0) {
-                local_60 = local_80[-uVar18];
+                local_60 = local_80[-uVar16];
               }
               else {
                 local_60 = 0;
               }
-              if (uVar18 < 2) {
-                local_5c = local_80[1 - uVar18];
+              if (uVar16 < 2) {
+                local_5c = local_80[1 - uVar16];
               }
               else {
                 local_5c = 0;
               }
-              if (uVar18 < 3) {
-                local_58 = local_80[2 - uVar18];
+              if (uVar16 < 3) {
+                local_58 = local_80[2 - uVar16];
               }
               else {
                 local_58 = 0;
               }
-              if (uVar18 < 4) {
-                local_54 = local_80[3 - uVar18];
+              if (uVar16 < 4) {
+                local_54 = local_80[3 - uVar16];
               }
               else {
                 local_54 = 0;
               }
-              if (uVar18 < 5) {
-                local_50 = local_80[4 - uVar18];
+              if (uVar16 < 5) {
+                local_50 = local_80[4 - uVar16];
               }
               else {
                 local_50 = 0;
               }
-              if (uVar18 < 6) {
-                local_4c = local_80[5 - uVar18];
+              if (uVar16 < 6) {
+                local_4c = local_80[5 - uVar16];
               }
               else {
                 local_4c = 0;
               }
-              if (uVar18 < 7) {
-                local_48 = local_80[6 - uVar18];
+              if (uVar16 < 7) {
+                local_48 = local_80[6 - uVar16];
               }
               else {
                 local_48 = 0;
               }
-              if (uVar18 < 8) {
-                local_44 = local_80[7 - uVar18];
+              if (uVar16 < 8) {
+                local_44 = local_80[7 - uVar16];
               }
               else {
                 local_44 = 0;
@@ -1996,97 +1996,97 @@ void __cdecl Stream_TouchDObjCmd(void *param_1)
             }
             else {
               if (local_c8 >> 5 == 0) {
-                local_60 = local_80[0] >> sVar10;
+                local_60 = local_80[0] >> sVar9;
               }
               else {
                 local_60 = 0;
               }
               if (local_c8 >> 5 == 0) {
-                uVar15 = local_80[-uVar18] << (bVar14 & 0x1f);
+                uVar13 = local_80[-uVar16] << (bVar12 & 0x1f);
               }
               else {
-                uVar15 = 0;
+                uVar13 = 0;
               }
-              if (uVar18 < 2) {
-                uVar12 = local_80[1 - uVar18] >> sVar10;
-              }
-              else {
-                uVar12 = 0;
-              }
-              local_5c = uVar12 | uVar15;
-              if (uVar18 < 2) {
-                uVar15 = local_80[1 - uVar18] << (bVar14 & 0x1f);
+              if (uVar16 < 2) {
+                uVar10 = local_80[1 - uVar16] >> sVar9;
               }
               else {
-                uVar15 = 0;
+                uVar10 = 0;
               }
-              if (uVar18 < 3) {
-                uVar12 = local_80[2 - uVar18] >> sVar10;
-              }
-              else {
-                uVar12 = 0;
-              }
-              local_58 = uVar12 | uVar15;
-              if (uVar18 < 3) {
-                uVar15 = local_80[2 - uVar18] << (bVar14 & 0x1f);
+              local_5c = uVar10 | uVar13;
+              if (uVar16 < 2) {
+                uVar13 = local_80[1 - uVar16] << (bVar12 & 0x1f);
               }
               else {
-                uVar15 = 0;
+                uVar13 = 0;
               }
-              if (uVar18 < 4) {
-                uVar12 = local_80[3 - uVar18] >> sVar10;
-              }
-              else {
-                uVar12 = 0;
-              }
-              local_54 = uVar12 | uVar15;
-              if (uVar18 < 4) {
-                uVar15 = local_80[3 - uVar18] << (bVar14 & 0x1f);
+              if (uVar16 < 3) {
+                uVar10 = local_80[2 - uVar16] >> sVar9;
               }
               else {
-                uVar15 = 0;
+                uVar10 = 0;
               }
-              if (uVar18 < 5) {
-                uVar12 = local_80[4 - uVar18] >> sVar10;
-              }
-              else {
-                uVar12 = 0;
-              }
-              local_50 = uVar12 | uVar15;
-              if (uVar18 < 5) {
-                uVar15 = local_80[4 - uVar18] << (bVar14 & 0x1f);
+              local_58 = uVar10 | uVar13;
+              if (uVar16 < 3) {
+                uVar13 = local_80[2 - uVar16] << (bVar12 & 0x1f);
               }
               else {
-                uVar15 = 0;
+                uVar13 = 0;
               }
-              if (uVar18 < 6) {
-                uVar12 = local_80[5 - uVar18] >> sVar10;
-              }
-              else {
-                uVar12 = 0;
-              }
-              local_4c = uVar12 | uVar15;
-              if (uVar18 < 6) {
-                uVar15 = local_80[5 - uVar18] << (bVar14 & 0x1f);
+              if (uVar16 < 4) {
+                uVar10 = local_80[3 - uVar16] >> sVar9;
               }
               else {
-                uVar15 = 0;
+                uVar10 = 0;
               }
-              if (uVar18 < 7) {
-                uVar12 = local_80[6 - uVar18] >> sVar10;
+              local_54 = uVar10 | uVar13;
+              if (uVar16 < 4) {
+                uVar13 = local_80[3 - uVar16] << (bVar12 & 0x1f);
               }
               else {
-                uVar12 = 0;
+                uVar13 = 0;
               }
-              local_48 = uVar12 | uVar15;
-              if (uVar18 < 7) {
-                local_44 = local_80[6 - uVar18] << (bVar14 & 0x1f);
+              if (uVar16 < 5) {
+                uVar10 = local_80[4 - uVar16] >> sVar9;
+              }
+              else {
+                uVar10 = 0;
+              }
+              local_50 = uVar10 | uVar13;
+              if (uVar16 < 5) {
+                uVar13 = local_80[4 - uVar16] << (bVar12 & 0x1f);
+              }
+              else {
+                uVar13 = 0;
+              }
+              if (uVar16 < 6) {
+                uVar10 = local_80[5 - uVar16] >> sVar9;
+              }
+              else {
+                uVar10 = 0;
+              }
+              local_4c = uVar10 | uVar13;
+              if (uVar16 < 6) {
+                uVar13 = local_80[5 - uVar16] << (bVar12 & 0x1f);
+              }
+              else {
+                uVar13 = 0;
+              }
+              if (uVar16 < 7) {
+                uVar10 = local_80[6 - uVar16] >> sVar9;
+              }
+              else {
+                uVar10 = 0;
+              }
+              local_48 = uVar10 | uVar13;
+              if (uVar16 < 7) {
+                local_44 = local_80[6 - uVar16] << (bVar12 & 0x1f);
               }
               else {
                 local_44 = 0;
               }
-              if (uVar18 < 8) {
-                local_44 = local_80[7 - uVar18] >> sVar10 | local_44;
+              if (uVar16 < 8) {
+                local_44 = local_80[7 - uVar16] >> sVar9 | local_44;
               }
             }
             if ((local_80[7] >> 1 & 1) == 0) {
@@ -2095,37 +2095,37 @@ void __cdecl Stream_TouchDObjCmd(void *param_1)
             else {
               local_44 = local_44 | 2;
             }
-            uVar15 = 0;
+            uVar13 = 0;
             do {
-              if (1 < uVar15) {
+              if (1 < uVar13) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x348
                                    ,ASSERT_TYPE_ASSERT,
                                    "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                    "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
               }
-              auVar8 = vlddqu_avx(*(undefined1 (*) [16])(&local_60 + (ulonglong)uVar15 * 4));
-              if (1 < uVar15) {
+              auVar7 = vlddqu_avx(*(undefined1 (*) [16])(&local_60 + (ulonglong)uVar13 * 4));
+              if (1 < uVar13) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x348
                                    ,ASSERT_TYPE_ASSERT,
                                    "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                    "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
               }
-              auVar9 = vlddqu_avx(*(undefined1 (*) [16])
-                                   ((longlong)param_1 + (ulonglong)uVar15 * 0x10 + 0x8c));
-              auVar8 = vpand_avx(auVar9,auVar8);
-              if (auVar8 != (undefined1  [16])0x0) goto LAB_1417bb4cd;
-              uVar15 = uVar15 + 1;
-            } while (uVar15 < 2);
+              auVar8 = vlddqu_avx(*(undefined1 (*) [16])
+                                   ((longlong)data + (ulonglong)uVar13 * 0x10 + 0x8c));
+              auVar7 = vpand_avx(auVar8,auVar7);
+              if (auVar7 != (undefined1  [16])0x0) goto LAB_1417bb4cd;
+              uVar13 = uVar13 + 1;
+            } while (uVar13 < 2);
             Stream_TouchMaterial_Internal
-                      (ppMVar6[(ulonglong)uVar2 + local_b0],
-                       *(StreamImageMip *)((longlong)param_1 + 0x88),
+                      (ppMVar5[(ulonglong)uVar2 + local_b0],
+                       *(StreamImageMip *)((longlong)data + 0x88),
                        streamFrontendGlob->imageTouchBits + streamFrontendGlob->touchBufferIndex);
 LAB_1417bb4cd:
             local_b0 = local_b0 + 1;
-            uVar17 = uVar17 + 1;
-          } while (uVar17 < uVar3);
+            uVar15 = uVar15 + 1;
+          } while (uVar15 < uVar3);
         }
       }
       local_c8 = local_c8 + bVar1;
@@ -2159,21 +2159,21 @@ LAB_1417bb4cd:
 /* WARNING: Enum "StreamImageMip": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Stream_TouchMaterialOverridesCmd(void *param_1)
+void __cdecl Stream_TouchMaterialOverridesCmd(void *data)
 
 {
   int iVar1;
-  Material *pMVar2;
-  Camo *pCVar3;
-  longlong lVar4;
-  ulonglong uVar5;
+  Material *material;
+  Camo *camo;
+  longlong lVar2;
+  ulonglong uVar3;
   
-  if (*(longlong *)((longlong)param_1 + 0x200) == 0) {
+  if (*(longlong *)((longlong)data + 0x200) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_touch.cpp",0x236,
                        ASSERT_TYPE_ASSERT,"(cmd->materialOverrideCount)","%s");
   }
-  if (0x10 < *(ulonglong *)((longlong)param_1 + 0x200)) {
+  if (0x10 < *(ulonglong *)((longlong)data + 0x200)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_touch.cpp",0x237,
                        ASSERT_TYPE_ASSERT,
@@ -2182,19 +2182,19 @@ void __cdecl Stream_TouchMaterialOverridesCmd(void *param_1)
                        "cmd->materialOverrideCount not in [0, StreamTouchMaterialOverridesCmd::MAX_MATERIAL_OVERRRIDE_COUNT]\n\t%u not in [0, %u]"
                       );
   }
-  uVar5 = 0;
-  if (*(longlong *)((longlong)param_1 + 0x200) != 0) {
+  uVar3 = 0;
+  if (*(longlong *)((longlong)data + 0x200) != 0) {
     do {
-      lVar4 = uVar5 * 0x20;
-      iVar1 = *(int *)(lVar4 + 0x18 + (longlong)param_1);
+      lVar2 = uVar3 * 0x20;
+      iVar1 = *(int *)(lVar2 + 0x18 + (longlong)data);
       if (iVar1 == 1) {
-        pCVar3 = *(Camo **)(lVar4 + 8 + (longlong)param_1);
-        if (pCVar3 == (Camo *)0x0) {
+        camo = *(Camo **)(lVar2 + 8 + (longlong)data);
+        if (camo == (Camo *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_touch.cpp",0x242,
                              ASSERT_TYPE_ASSERT,"( ( camo != nullptr ) )","( camo ) = %p");
         }
-        Stream_TouchCamo(pCVar3,*(StreamImageMip *)((longlong)param_1 + 0x208));
+        Stream_TouchCamo(camo,*(StreamImageMip *)((longlong)data + 0x208));
       }
       else {
         if (iVar1 != 3) {
@@ -2204,18 +2204,18 @@ void __cdecl Stream_TouchMaterialOverridesCmd(void *param_1)
                              "c:\\workspace\\iw8\\code_source\\src\\stream\\stream_touch.cpp(590): unhandled case %d in switch statement"
                             );
         }
-        pMVar2 = *(Material **)(lVar4 + 8 + (longlong)param_1);
-        if (pMVar2 == (Material *)0x0) {
+        material = *(Material **)(lVar2 + 8 + (longlong)data);
+        if (material == (Material *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_touch.cpp",0x249,
                              ASSERT_TYPE_ASSERT,"( ( material != nullptr ) )","( material ) = %p");
         }
         Stream_TouchMaterial_Internal
-                  (pMVar2,*(StreamImageMip *)((longlong)param_1 + 0x208),
+                  (material,*(StreamImageMip *)((longlong)data + 0x208),
                    streamFrontendGlob->imageTouchBits + streamFrontendGlob->touchBufferIndex);
       }
-      uVar5 = (ulonglong)((int)uVar5 + 1);
-    } while (uVar5 < *(ulonglong *)((longlong)param_1 + 0x200));
+      uVar3 = (ulonglong)((int)uVar3 + 1);
+    } while (uVar3 < *(ulonglong *)((longlong)data + 0x200));
   }
   return;
 }
@@ -2240,7 +2240,7 @@ void __cdecl Stream_TouchMaterialOverridesCmd(void *param_1)
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-bool __cdecl Stream_CheckAndBoostDObjModels(DObj *param_1,StreamModelLod param_2)
+bool __cdecl Stream_CheckAndBoostDObjModels(DObj *obj,StreamModelLod streamLod)
 
 {
   byte bVar1;
@@ -2248,12 +2248,12 @@ bool __cdecl Stream_CheckAndBoostDObjModels(DObj *param_1,StreamModelLod param_2
   uint uVar3;
   uint uVar4;
   uint uVar5;
-  XModel *pXVar6;
-  XModelSurfs *pXVar7;
-  uint uVar8;
-  uint uVar9;
+  XModel *model;
+  XModelSurfs *pXVar6;
+  uint modelIndex;
+  uint uVar7;
   
-  if (param_1 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_touch.cpp",600,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
@@ -2262,29 +2262,29 @@ bool __cdecl Stream_CheckAndBoostDObjModels(DObj *param_1,StreamModelLod param_2
   if (!bVar2) {
     return false;
   }
-  uVar3 = DObjGetNumModels(param_1);
+  uVar3 = DObjGetNumModels(obj);
   if (0xfe < uVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_touch.cpp",0x25e,
                        ASSERT_TYPE_SANITY,"( modelCount <= ( DOBJ_MAX_PARTS ) )","%s");
   }
-  uVar9 = 0;
-  uVar8 = 0;
+  uVar7 = 0;
+  modelIndex = 0;
   if (uVar3 != 0) {
     do {
-      pXVar6 = DObjGetModel(param_1,uVar8);
-      if (pXVar6 == (XModel *)0x0) {
+      model = DObjGetModel(obj,modelIndex);
+      if (model == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_touch.cpp",0x265,
                            ASSERT_TYPE_ASSERT,"(model)","%s");
       }
-      bVar1 = pXVar6->numLods;
+      bVar1 = model->numLods;
       if (bVar1 == 0) {
 switchD_1417b825e_caseD_0:
         uVar5 = 6;
       }
       else {
-        switch(param_2) {
+        switch(streamLod) {
         case NO_LODS:
           goto switchD_1417b825e_caseD_0;
         default:
@@ -2331,29 +2331,29 @@ switchD_1417b825e_caseD_0:
                            "(unsigned)( minimumLod ) < (unsigned)( model->numLods )",
                            "minimumLod doesn\'t index model->numLods\n\t%i not in [0, %i)");
       }
-      uVar4 = XModelHighLod(pXVar6);
-      if (uVar4 < pXVar6->numLods) {
+      uVar4 = XModelHighLod(model);
+      if (uVar4 < model->numLods) {
         do {
-          bVar2 = Stream_MeshIsSafeToUse(pXVar6->lodInfo[uVar4].modelSurfsStaging);
+          bVar2 = Stream_MeshIsSafeToUse(model->lodInfo[uVar4].modelSurfsStaging);
           if (bVar2) {
-            uVar9 = uVar9 + 1;
+            uVar7 = uVar7 + 1;
             break;
           }
           if (uVar4 == uVar5) {
-            uVar5 = DB_GetXModelSurfsIndex(pXVar6->lodInfo[uVar5].modelSurfsStaging);
-            pXVar7 = DB_GetXModelSurfsAtIndex(uVar5);
-            Stream_RequestMeshInternal(pXVar7,uVar5);
-            pXVar7 = DB_GetXModelSurfsAtIndex(uVar5);
-            Stream_BoostMeshInternal(pXVar7,uVar5,1000);
+            uVar5 = DB_GetXModelSurfsIndex(model->lodInfo[uVar5].modelSurfsStaging);
+            pXVar6 = DB_GetXModelSurfsAtIndex(uVar5);
+            Stream_RequestMeshInternal(pXVar6,uVar5);
+            pXVar6 = DB_GetXModelSurfsAtIndex(uVar5);
+            Stream_BoostMeshInternal(pXVar6,uVar5,1000);
             break;
           }
           uVar4 = uVar4 + 1;
-        } while (uVar4 < pXVar6->numLods);
+        } while (uVar4 < model->numLods);
       }
-      uVar8 = uVar8 + 1;
-    } while (uVar8 < uVar3);
+      modelIndex = modelIndex + 1;
+    } while (modelIndex < uVar3);
   }
-  return uVar9 == uVar3;
+  return uVar7 == uVar3;
 }
 
 
@@ -2376,19 +2376,19 @@ switchD_1417b825e_caseD_0:
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-bool __cdecl Stream_CheckDObjModels(DObj *param_1,StreamModelLod param_2)
+bool __cdecl Stream_CheckDObjModels(DObj *obj,StreamModelLod streamLod)
 
 {
   byte bVar1;
   bool bVar2;
   uint uVar3;
   uint uVar4;
-  XModel *pXVar5;
+  XModel *model;
+  uint modelIndex;
+  uint uVar5;
   uint uVar6;
-  uint uVar7;
-  uint uVar8;
   
-  if (param_1 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_touch.cpp",0x284,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
@@ -2397,87 +2397,87 @@ bool __cdecl Stream_CheckDObjModels(DObj *param_1,StreamModelLod param_2)
   if (!bVar2) {
     return false;
   }
-  uVar3 = DObjGetNumModels(param_1);
+  uVar3 = DObjGetNumModels(obj);
   if (0xfe < uVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_touch.cpp",0x28a,
                        ASSERT_TYPE_SANITY,"( modelCount <= ( DOBJ_MAX_PARTS ) )","%s");
   }
-  uVar8 = 0;
   uVar6 = 0;
+  modelIndex = 0;
   if (uVar3 != 0) {
     do {
-      pXVar5 = DObjGetModel(param_1,uVar6);
-      if (pXVar5 == (XModel *)0x0) {
+      model = DObjGetModel(obj,modelIndex);
+      if (model == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_touch.cpp",0x290,
                            ASSERT_TYPE_ASSERT,"(model)","%s");
       }
-      bVar1 = pXVar5->numLods;
+      bVar1 = model->numLods;
       if (bVar1 == 0) {
 switchD_1417b85ee_caseD_0:
-        uVar7 = 6;
+        uVar5 = 6;
       }
       else {
-        switch(param_2) {
+        switch(streamLod) {
         case NO_LODS:
           goto switchD_1417b85ee_caseD_0;
         default:
-          uVar7 = 0;
+          uVar5 = 0;
           break;
         case LOD1:
-          uVar7 = bVar1 - 1;
+          uVar5 = bVar1 - 1;
           if (1 < (int)(bVar1 - 1)) {
-            uVar7 = 1;
+            uVar5 = 1;
           }
           break;
         case LOD2:
-          uVar7 = bVar1 - 1;
+          uVar5 = bVar1 - 1;
           if (2 < (int)(bVar1 - 1)) {
-            uVar7 = 2;
+            uVar5 = 2;
           }
           break;
         case LOD3:
-          uVar7 = bVar1 - 1;
+          uVar5 = bVar1 - 1;
           if (3 < (int)(bVar1 - 1)) {
-            uVar7 = 3;
+            uVar5 = 3;
           }
           break;
         case LOD4:
-          uVar7 = bVar1 - 1;
+          uVar5 = bVar1 - 1;
           if (4 < (int)(bVar1 - 1)) {
-            uVar7 = 4;
+            uVar5 = 4;
           }
           break;
         case LOD5:
-          uVar7 = bVar1 - 1;
+          uVar5 = bVar1 - 1;
           if (5 < (int)(bVar1 - 1)) {
-            uVar7 = 5;
+            uVar5 = 5;
           }
           break;
         case EXCLUDE_HIGHEST:
-          uVar7 = 1;
+          uVar5 = 1;
         }
       }
-      if (bVar1 <= uVar7) {
+      if (bVar1 <= uVar5) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_touch.cpp",0x293,
                            ASSERT_TYPE_ASSERT,
                            "(unsigned)( minimumLod ) < (unsigned)( model->numLods )",
                            "minimumLod doesn\'t index model->numLods\n\t%i not in [0, %i)");
       }
-      uVar4 = XModelHighLod(pXVar5);
-      if (uVar4 < pXVar5->numLods) {
-        while (bVar2 = Stream_MeshIsSafeToUse(pXVar5->lodInfo[uVar4].modelSurfsStaging), !bVar2) {
-          if ((uVar4 == uVar7) || (uVar4 = uVar4 + 1, pXVar5->numLods <= uVar4)) goto LAB_1417b86ca;
+      uVar4 = XModelHighLod(model);
+      if (uVar4 < model->numLods) {
+        while (bVar2 = Stream_MeshIsSafeToUse(model->lodInfo[uVar4].modelSurfsStaging), !bVar2) {
+          if ((uVar4 == uVar5) || (uVar4 = uVar4 + 1, model->numLods <= uVar4)) goto LAB_1417b86ca;
         }
-        uVar8 = uVar8 + 1;
+        uVar6 = uVar6 + 1;
       }
 LAB_1417b86ca:
-      uVar6 = uVar6 + 1;
-    } while (uVar6 < uVar3);
+      modelIndex = modelIndex + 1;
+    } while (modelIndex < uVar3);
   }
-  return uVar8 == uVar3;
+  return uVar6 == uVar3;
 }
 
 
@@ -2505,43 +2505,43 @@ LAB_1417b86ca:
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-Stream_TouchXModel_Internal(XModel *param_1,StreamModelLod param_2,StreamImageMip param_3)
+Stream_TouchXModel_Internal(XModel *model,StreamModelLod streamLod,StreamImageMip streamMip)
 
 {
   bool bVar1;
+  uint lod;
   uint uVar2;
-  uint uVar3;
-  Material **ppMVar4;
-  ulonglong uVar5;
+  Material **ppMVar3;
+  ulonglong uVar4;
   
-  if (param_2 == NO_LODS) {
-    uVar2 = 0;
+  if (streamLod == NO_LODS) {
+    lod = 0;
   }
   else {
-    uVar2 = RequestedXModelLod(param_1,param_2);
+    lod = RequestedXModelLod(model,streamLod);
   }
-  if (param_1->numLods <= uVar2) {
+  if (model->numLods <= lod) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_touch.cpp",0x2ab,
                        ASSERT_TYPE_ASSERT,"(unsigned)( lod ) < (unsigned)( model->numLods )",
                        "lod doesn\'t index model->numLods\n\t%i not in [0, %i)");
   }
-  bVar1 = CanTouchXModelLod(param_1,uVar2);
+  bVar1 = CanTouchXModelLod(model,lod);
   if (bVar1) {
     Sys_ProfBeginNamedEvent(0xff000000,"Stream TouchXModel");
-    uVar3 = XModelGetSurfCount(param_1,uVar2);
-    uVar5 = (ulonglong)uVar3;
-    ppMVar4 = XModelGetSkins(param_1,uVar2);
-    if (uVar3 != 0) {
+    uVar2 = XModelGetSurfCount(model,lod);
+    uVar4 = (ulonglong)uVar2;
+    ppMVar3 = XModelGetSkins(model,lod);
+    if (uVar2 != 0) {
       do {
         Stream_TouchMaterial_Internal
-                  (*ppMVar4,param_3,
+                  (*ppMVar3,streamMip,
                    streamFrontendGlob->imageTouchBits + streamFrontendGlob->touchBufferIndex);
-        ppMVar4 = ppMVar4 + 1;
-        uVar5 = uVar5 - 1;
-      } while (uVar5 != 0);
+        ppMVar3 = ppMVar3 + 1;
+        uVar4 = uVar4 - 1;
+      } while (uVar4 != 0);
     }
-    Stream_TouchMeshForXModelLod(param_1,param_2);
+    Stream_TouchMeshForXModelLod(model,streamLod);
     Sys_ProfEndNamedEvent();
   }
   return;
@@ -2576,75 +2576,75 @@ Stream_TouchXModel_Internal(XModel *param_1,StreamModelLod param_2,StreamImageMi
 /* WARNING: Enum "StreamImageMip": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Stream_TouchXModel(XModel *param_1,StreamModelLod param_2,StreamImageMip param_3)
+void __cdecl Stream_TouchXModel(XModel *model,StreamModelLod streamLod,StreamImageMip streamMip)
 
 {
   ushort uVar1;
   uint uVar2;
   StreamFrontendGlob *pSVar3;
   bool bVar4;
-  uint uVar5;
-  StreamImageMip *pSVar6;
-  XModelLodInfo *pXVar7;
-  Material **ppMVar8;
-  ulonglong uVar9;
+  uint lod;
+  StreamImageMip *pSVar5;
+  XModelLodInfo *pXVar6;
+  Material **ppMVar7;
+  ulonglong uVar8;
   ScopedStreamFrontendUpdateLock local_res20 [8];
   
   Sys_ProfBeginNamedEvent(0xff000000,"Stream_TouchXModel");
   bVar4 = Dvar_GetBool_Internal_DebugName
                     (DCONST_DVARBOOL_stream_deferTouchXModel,"stream_deferTouchXModel");
-  uVar9 = 0;
-  uVar5 = 0;
+  uVar8 = 0;
+  lod = 0;
   if (bVar4) {
     ScopedStreamFrontendUpdateLock::ScopedStreamFrontendUpdateLock(local_res20);
     pSVar3 = streamFrontendGlob;
     uVar2 = streamFrontendGlob->deferredTouchXModelCount;
     if (uVar2 < 0x3e) {
-      streamFrontendGlob->deferredTouchXModels[uVar2].model = param_1;
-      pSVar3->deferredTouchXModels[uVar2].streamLod = param_2;
-      pSVar3->deferredTouchXModels[uVar2].streamMip = param_3;
+      streamFrontendGlob->deferredTouchXModels[uVar2].model = model;
+      pSVar3->deferredTouchXModels[uVar2].streamLod = streamLod;
+      pSVar3->deferredTouchXModels[uVar2].streamMip = streamMip;
       streamFrontendGlob->deferredTouchXModelCount =
            streamFrontendGlob->deferredTouchXModelCount + 1;
       ScopedStreamFrontendUpdateLock::~ScopedStreamFrontendUpdateLock(local_res20);
       goto LAB_1417bc4dd;
     }
-    pSVar6 = &streamFrontendGlob->deferredTouchXModels[0].streamMip;
+    pSVar5 = &streamFrontendGlob->deferredTouchXModels[0].streamMip;
     do {
-      if (((((StreamTouchXModelDeferred *)(pSVar6 + -3))->model == param_1) &&
-          (pSVar6[-1] == param_2)) && (*pSVar6 == param_3)) goto LAB_1417bc3b3;
-      uVar9 = uVar9 + 1;
-      pSVar6 = pSVar6 + 4;
-    } while (uVar9 < 0x3e);
+      if (((((StreamTouchXModelDeferred *)(pSVar5 + -3))->model == model) &&
+          (pSVar5[-1] == streamLod)) && (*pSVar5 == streamMip)) goto LAB_1417bc3b3;
+      uVar8 = uVar8 + 1;
+      pSVar5 = pSVar5 + 4;
+    } while (uVar8 < 0x3e);
     Com_PrintError(0x23,"Max deferred xmodel touch count reached: STREAM_MAX_TOUCH_XMODEL = %u\n");
 LAB_1417bc3b3:
     ScopedStreamFrontendUpdateLock::~ScopedStreamFrontendUpdateLock(local_res20);
   }
-  if (param_2 != NO_LODS) {
-    uVar5 = RequestedXModelLod(param_1,param_2);
+  if (streamLod != NO_LODS) {
+    lod = RequestedXModelLod(model,streamLod);
   }
-  if (param_1->numLods <= uVar5) {
+  if (model->numLods <= lod) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_touch.cpp",0x2ab,
                        ASSERT_TYPE_ASSERT,"(unsigned)( lod ) < (unsigned)( model->numLods )",
                        "lod doesn\'t index model->numLods\n\t%i not in [0, %i)");
   }
-  bVar4 = CanTouchXModelLod(param_1,uVar5);
+  bVar4 = CanTouchXModelLod(model,lod);
   if (bVar4) {
     Sys_ProfBeginNamedEvent(0xff000000,"Stream TouchXModel");
-    pXVar7 = XModelGetLodInfo(param_1,uVar5);
-    uVar1 = pXVar7->numsurfs;
-    ppMVar8 = XModelGetSkins(param_1,uVar5);
+    pXVar6 = XModelGetLodInfo(model,lod);
+    uVar1 = pXVar6->numsurfs;
+    ppMVar7 = XModelGetSkins(model,lod);
     if (uVar1 != 0) {
-      uVar9 = (ulonglong)uVar1;
+      uVar8 = (ulonglong)uVar1;
       do {
         Stream_TouchMaterial_Internal
-                  (*ppMVar8,param_3,
+                  (*ppMVar7,streamMip,
                    streamFrontendGlob->imageTouchBits + streamFrontendGlob->touchBufferIndex);
-        ppMVar8 = ppMVar8 + 1;
-        uVar9 = uVar9 - 1;
-      } while (uVar9 != 0);
+        ppMVar7 = ppMVar7 + 1;
+        uVar8 = uVar8 - 1;
+      } while (uVar8 != 0);
     }
-    Stream_TouchMeshForXModelLod(param_1,param_2);
+    Stream_TouchMeshForXModelLod(model,streamLod);
     Sys_ProfEndNamedEvent();
   }
 LAB_1417bc4dd:
@@ -2677,47 +2677,47 @@ LAB_1417bc4dd:
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 bool __cdecl
-Stream_TouchXModelAndCheck(XModel *param_1,StreamModelLod param_2,StreamImageMip param_3)
+Stream_TouchXModelAndCheck(XModel *model,StreamModelLod streamLod,StreamImageMip streamMip)
 
 {
   bool bVar1;
   bool bVar2;
+  uint lod;
   uint uVar3;
-  uint uVar4;
-  Material **ppMVar5;
-  ulonglong uVar6;
+  Material **ppMVar4;
+  ulonglong uVar5;
   
-  if (param_2 == NO_LODS) {
-    uVar3 = 0;
+  if (streamLod == NO_LODS) {
+    lod = 0;
   }
   else {
-    uVar3 = RequestedXModelLod(param_1,param_2);
+    lod = RequestedXModelLod(model,streamLod);
   }
-  if (param_1->numLods <= uVar3) {
+  if (model->numLods <= lod) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_touch.cpp",0x2f3,
                        ASSERT_TYPE_ASSERT,"(unsigned)( lod ) < (unsigned)( model->numLods )",
                        "lod doesn\'t index model->numLods\n\t%i not in [0, %i)");
   }
-  bVar1 = CanTouchXModelLod(param_1,uVar3);
+  bVar1 = CanTouchXModelLod(model,lod);
   if (bVar1) {
     Sys_ProfBeginNamedEvent(0xff000000,"Stream TouchXModelAndCheck");
-    uVar4 = XModelGetSurfCount(param_1,uVar3);
-    uVar6 = (ulonglong)uVar4;
-    ppMVar5 = XModelGetSkins(param_1,uVar3);
+    uVar3 = XModelGetSurfCount(model,lod);
+    uVar5 = (ulonglong)uVar3;
+    ppMVar4 = XModelGetSkins(model,lod);
     bVar1 = true;
-    if (uVar4 != 0) {
+    if (uVar3 != 0) {
       do {
         bVar2 = Stream_TouchMaterialAndCheck_Internal<0>
-                          (*ppMVar5,param_3,
+                          (*ppMVar4,streamMip,
                            streamFrontendGlob->imageTouchBits + streamFrontendGlob->touchBufferIndex
                           );
         bVar1 = (bool)(bVar1 & bVar2);
-        ppMVar5 = ppMVar5 + 1;
-        uVar6 = uVar6 - 1;
-      } while (uVar6 != 0);
+        ppMVar4 = ppMVar4 + 1;
+        uVar5 = uVar5 - 1;
+      } while (uVar5 != 0);
     }
-    Stream_TouchMeshForXModelLod(param_1,param_2);
+    Stream_TouchMeshForXModelLod(model,streamLod);
     Sys_ProfEndNamedEvent();
   }
   else {
@@ -2746,19 +2746,19 @@ Stream_TouchXModelAndCheck(XModel *param_1,StreamModelLod param_2,StreamImageMip
 /* WARNING: Enum "StreamModelLod": Some values do not have unique names */
 /* WARNING: Enum "StreamImageMip": Some values do not have unique names */
 
-void __cdecl Stream_TouchXModel(XModel *param_1)
+void __cdecl Stream_TouchXModel(XModel *model)
 
 {
   uint uVar1;
   
-  uVar1 = XModelHighLod(param_1);
+  uVar1 = XModelHighLod(model);
   if (LOD5 < uVar1 + HIGHEST) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_touch.cpp",0xd6,
                        ASSERT_TYPE_ASSERT,"(newLod <= static_cast<uint>( StreamModelLod::LOWEST ))",
                        "%s");
   }
-  Stream_TouchXModel(param_1,uVar1 + HIGHEST,HIGHEST);
+  Stream_TouchXModel(model,uVar1 + HIGHEST,HIGHEST);
   return;
 }
 
@@ -2782,19 +2782,19 @@ void __cdecl Stream_TouchXModel(XModel *param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "StreamModelLod": Some values do not have unique names */
 
-void __cdecl Stream_TouchXModel(XModel *param_1,StreamImageMip param_2)
+void __cdecl Stream_TouchXModel(XModel *model,StreamImageMip streamMip)
 
 {
   uint uVar1;
   
-  uVar1 = XModelHighLod(param_1);
+  uVar1 = XModelHighLod(model);
   if (LOD5 < uVar1 + HIGHEST) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_touch.cpp",0xd6,
                        ASSERT_TYPE_ASSERT,"(newLod <= static_cast<uint>( StreamModelLod::LOWEST ))",
                        "%s");
   }
-  Stream_TouchXModel(param_1,uVar1 + HIGHEST,param_2);
+  Stream_TouchXModel(model,uVar1 + HIGHEST,streamMip);
   return;
 }
 
@@ -2818,20 +2818,20 @@ void __cdecl Stream_TouchXModel(XModel *param_1,StreamImageMip param_2)
 /* WARNING: Enum "StreamImageMip": Some values do not have unique names */
 /* WARNING: Enum "StreamModelLod": Some values do not have unique names */
 
-bool __cdecl Stream_TouchXModelAndCheck(XModel *param_1)
+bool __cdecl Stream_TouchXModelAndCheck(XModel *model)
 
 {
   bool bVar1;
   uint uVar2;
   
-  uVar2 = XModelHighLod(param_1);
+  uVar2 = XModelHighLod(model);
   if (LOD5 < uVar2 + HIGHEST) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_touch.cpp",0xd6,
                        ASSERT_TYPE_ASSERT,"(newLod <= static_cast<uint>( StreamModelLod::LOWEST ))",
                        "%s");
   }
-  bVar1 = Stream_TouchXModelAndCheck(param_1,uVar2 + HIGHEST,HIGHEST);
+  bVar1 = Stream_TouchXModelAndCheck(model,uVar2 + HIGHEST,HIGHEST);
   return bVar1;
 }
 
@@ -2855,20 +2855,20 @@ bool __cdecl Stream_TouchXModelAndCheck(XModel *param_1)
 /* WARNING: Enum "StreamImageMip": Some values do not have unique names */
 /* WARNING: Enum "StreamModelLod": Some values do not have unique names */
 
-bool __cdecl Stream_TouchXModelAndCheck(XModel *param_1,StreamImageMip param_2)
+bool __cdecl Stream_TouchXModelAndCheck(XModel *model,StreamImageMip streamMip)
 
 {
   bool bVar1;
   uint uVar2;
   
-  uVar2 = XModelHighLod(param_1);
+  uVar2 = XModelHighLod(model);
   if (LOD5 < uVar2 + HIGHEST) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_touch.cpp",0xd6,
                        ASSERT_TYPE_ASSERT,"(newLod <= static_cast<uint>( StreamModelLod::LOWEST ))",
                        "%s");
   }
-  bVar1 = Stream_TouchXModelAndCheck(param_1,uVar2 + HIGHEST,param_2);
+  bVar1 = Stream_TouchXModelAndCheck(model,uVar2 + HIGHEST,streamMip);
   return bVar1;
 }
 
@@ -2896,11 +2896,11 @@ bool __cdecl Stream_TouchXModelAndCheck(XModel *param_1,StreamImageMip param_2)
 /* WARNING: Enum "StreamImageMip": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Stream_TouchMaterial(Material *param_1)
+void __cdecl Stream_TouchMaterial(Material *material)
 
 {
   Stream_TouchMaterial_Internal
-            (param_1,HIGHEST,
+            (material,HIGHEST,
              streamFrontendGlob->imageTouchBits + streamFrontendGlob->touchBufferIndex);
   return;
 }
@@ -2929,11 +2929,11 @@ void __cdecl Stream_TouchMaterial(Material *param_1)
 /* WARNING: Enum "StreamModelLod": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Stream_TouchMaterial(Material *param_1,StreamImageMip param_2)
+void __cdecl Stream_TouchMaterial(Material *material,StreamImageMip streamMip)
 
 {
   Stream_TouchMaterial_Internal
-            (param_1,param_2,
+            (material,streamMip,
              streamFrontendGlob->imageTouchBits + streamFrontendGlob->touchBufferIndex);
   return;
 }
@@ -2964,7 +2964,7 @@ void __cdecl Stream_TouchMaterial(Material *param_1,StreamImageMip param_2)
 /* WARNING: Enum "StreamImageMip": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Stream_SetMaterialTouchedUntilLoaded(Material *param_1)
+void __cdecl Stream_SetMaterialTouchedUntilLoaded(Material *material)
 
 {
   uint uVar1;
@@ -2972,12 +2972,12 @@ void __cdecl Stream_SetMaterialTouchedUntilLoaded(Material *param_1)
   longlong lVar3;
   ScopedStreamFrontendUpdateLock local_res8 [32];
   
-  if (param_1 == (Material *)0x0) {
+  if (material == (Material *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material_inline.h",0x3aa,
                        ASSERT_TYPE_ASSERT,"(material)","%s");
   }
-  if ((*(byte *)&param_1->field7_0x1a >> 4 & 1) == 0) {
+  if ((*(byte *)&material->field7_0x1a >> 4 & 1) == 0) {
     Com_PrintWarning(0x23,
                      "Stream_TouchMaterialUntilLoad: the given material doesn\'t use any streamed images: %s\n"
                     );
@@ -2991,7 +2991,7 @@ void __cdecl Stream_SetMaterialTouchedUntilLoaded(Material *param_1)
       lVar3 = 0;
       ppMVar2 = streamFrontendGlob->touchMaterialsUntilLoad;
       do {
-        if (*ppMVar2 == param_1) {
+        if (*ppMVar2 == material) {
           Com_PrintWarning(0x23,
                            "Stream_TouchMaterialUntilLoad: the given material is already in the list: %s\n"
                           );
@@ -3001,7 +3001,7 @@ void __cdecl Stream_SetMaterialTouchedUntilLoaded(Material *param_1)
         ppMVar2 = ppMVar2 + 1;
       } while (lVar3 < (int)uVar1);
     }
-    streamFrontendGlob->touchMaterialsUntilLoad[(int)uVar1] = param_1;
+    streamFrontendGlob->touchMaterialsUntilLoad[(int)uVar1] = material;
     streamFrontendGlob->touchMaterialUntilLoadCount =
          streamFrontendGlob->touchMaterialUntilLoadCount + 1;
   }
@@ -3041,7 +3041,7 @@ LAB_1417b9172:
 /* WARNING: Enum "StreamImageMip": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Stream_ClearMaterialTouchedUntilLoaded(Material *param_1)
+void __cdecl Stream_ClearMaterialTouchedUntilLoaded(Material *material)
 
 {
   Material **ppMVar1;
@@ -3056,7 +3056,7 @@ void __cdecl Stream_ClearMaterialTouchedUntilLoaded(Material *param_1)
   if (0 < lVar4) {
     ppMVar1 = streamFrontendGlob->touchMaterialsUntilLoad;
     uVar3 = uVar2;
-    while (*ppMVar1 != param_1) {
+    while (*ppMVar1 != material) {
       uVar3 = (ulonglong)((int)uVar3 + 1);
       uVar2 = uVar2 + 1;
       ppMVar1 = ppMVar1 + 1;
@@ -3098,13 +3098,13 @@ void __cdecl Stream_ClearMaterialTouchedUntilLoaded(Material *param_1)
 /* WARNING: Enum "StreamImageMip": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl Stream_TouchMaterialAndCheck(Material *param_1)
+bool __cdecl Stream_TouchMaterialAndCheck(Material *material)
 
 {
   bool bVar1;
   
   bVar1 = Stream_TouchMaterialAndCheck_Internal<0>
-                    (param_1,HIGHEST,
+                    (material,HIGHEST,
                      streamFrontendGlob->imageTouchBits + streamFrontendGlob->touchBufferIndex);
   return bVar1;
 }
@@ -3133,13 +3133,13 @@ bool __cdecl Stream_TouchMaterialAndCheck(Material *param_1)
 /* WARNING: Enum "StreamModelLod": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl Stream_TouchMaterialAndCheck(Material *param_1,StreamImageMip param_2)
+bool __cdecl Stream_TouchMaterialAndCheck(Material *material,StreamImageMip streamMip)
 
 {
   bool bVar1;
   
   bVar1 = Stream_TouchMaterialAndCheck_Internal<0>
-                    (param_1,param_2,
+                    (material,streamMip,
                      streamFrontendGlob->imageTouchBits + streamFrontendGlob->touchBufferIndex);
   return bVar1;
 }
@@ -3168,13 +3168,13 @@ bool __cdecl Stream_TouchMaterialAndCheck(Material *param_1,StreamImageMip param
 /* WARNING: Enum "StreamModelLod": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl Stream_TouchMaterialAndCheckAnyAvailable(Material *param_1,StreamImageMip param_2)
+bool __cdecl Stream_TouchMaterialAndCheckAnyAvailable(Material *material,StreamImageMip streamMip)
 
 {
   bool bVar1;
   
   bVar1 = Stream_TouchMaterialAndCheck_Internal<1>
-                    (param_1,param_2,
+                    (material,streamMip,
                      streamFrontendGlob->imageTouchBits + streamFrontendGlob->touchBufferIndex);
   return bVar1;
 }
@@ -3203,12 +3203,12 @@ bool __cdecl Stream_TouchMaterialAndCheckAnyAvailable(Material *param_1,StreamIm
 /* WARNING: Enum "StreamImageMip": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Stream_TouchImage(GfxImage *param_1)
+void __cdecl Stream_TouchImage(GfxImage *image)
 
 {
   Stream_TouchImage_Array
-            (param_1,HIGHEST,
-             streamFrontendGlob->imageTouchBits + streamFrontendGlob->touchBufferIndex);
+            (image,HIGHEST,streamFrontendGlob->imageTouchBits + streamFrontendGlob->touchBufferIndex
+            );
   return;
 }
 
@@ -3236,11 +3236,11 @@ void __cdecl Stream_TouchImage(GfxImage *param_1)
 /* WARNING: Enum "StreamModelLod": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Stream_TouchImage(GfxImage *param_1,StreamImageMip param_2)
+void __cdecl Stream_TouchImage(GfxImage *image,StreamImageMip streamMip)
 
 {
   Stream_TouchImage_Array
-            (param_1,param_2,
+            (image,streamMip,
              streamFrontendGlob->imageTouchBits + streamFrontendGlob->touchBufferIndex);
   return;
 }
@@ -3269,13 +3269,13 @@ void __cdecl Stream_TouchImage(GfxImage *param_1,StreamImageMip param_2)
 /* WARNING: Enum "StreamImageMip": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl Stream_TouchImageAndCheck(GfxImage *param_1)
+bool __cdecl Stream_TouchImageAndCheck(GfxImage *image)
 
 {
   bool bVar1;
   
   bVar1 = Stream_TouchImageAndCheck_Internal<0>
-                    (param_1,HIGHEST,
+                    (image,HIGHEST,
                      streamFrontendGlob->imageTouchBits + streamFrontendGlob->touchBufferIndex);
   return bVar1;
 }
@@ -3304,13 +3304,13 @@ bool __cdecl Stream_TouchImageAndCheck(GfxImage *param_1)
 /* WARNING: Enum "StreamModelLod": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl Stream_TouchImageAndCheck(GfxImage *param_1,StreamImageMip param_2)
+bool __cdecl Stream_TouchImageAndCheck(GfxImage *image,StreamImageMip streamMip)
 
 {
   bool bVar1;
   
   bVar1 = Stream_TouchImageAndCheck_Internal<0>
-                    (param_1,param_2,
+                    (image,streamMip,
                      streamFrontendGlob->imageTouchBits + streamFrontendGlob->touchBufferIndex);
   return bVar1;
 }
@@ -3339,13 +3339,13 @@ bool __cdecl Stream_TouchImageAndCheck(GfxImage *param_1,StreamImageMip param_2)
 /* WARNING: Enum "StreamModelLod": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl Stream_TouchImageAndCheckAnyAvailable(GfxImage *param_1,StreamImageMip param_2)
+bool __cdecl Stream_TouchImageAndCheckAnyAvailable(GfxImage *image,StreamImageMip streamMip)
 
 {
   bool bVar1;
   
   bVar1 = Stream_TouchImageAndCheck_Internal<1>
-                    (param_1,param_2,
+                    (image,streamMip,
                      streamFrontendGlob->imageTouchBits + streamFrontendGlob->touchBufferIndex);
   return bVar1;
 }
@@ -3369,10 +3369,10 @@ bool __cdecl Stream_TouchImageAndCheckAnyAvailable(GfxImage *param_1,StreamImage
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 /* WARNING: Enum "StreamImageMip": Some values do not have unique names */
 
-void __cdecl Stream_TouchCamo(Camo *param_1)
+void __cdecl Stream_TouchCamo(Camo *camo)
 
 {
-  Stream_TouchCamo(param_1,HIGHEST);
+  Stream_TouchCamo(camo,HIGHEST);
   return;
 }
 
@@ -3400,42 +3400,42 @@ void __cdecl Stream_TouchCamo(Camo *param_1)
 /* WARNING: Enum "StreamModelLod": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Stream_TouchCamo(Camo *param_1,StreamImageMip param_2)
+void __cdecl Stream_TouchCamo(Camo *camo,StreamImageMip streamMip)
 
 {
-  GfxImage *pGVar1;
-  uchar *puVar2;
-  ulonglong uVar3;
-  longlong lVar4;
+  GfxImage *image;
+  uchar *puVar1;
+  ulonglong uVar2;
+  longlong lVar3;
   
-  lVar4 = 0;
-  if (param_1 == (Camo *)0x0) {
+  lVar3 = 0;
+  if (camo == (Camo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_touch.cpp",0x43e,
                        ASSERT_TYPE_ASSERT,"( ( camo != nullptr ) )","( camo ) = %p");
   }
-  if (param_1->textureDefCount != 0) {
-    uVar3 = (ulonglong)param_1->textureDefCount;
+  if (camo->textureDefCount != 0) {
+    uVar2 = (ulonglong)camo->textureDefCount;
     do {
-      puVar2 = &param_1->textureDefs->index + lVar4;
-      if (puVar2 == (uchar *)0x0) {
+      puVar1 = &camo->textureDefs->index + lVar3;
+      if (puVar1 == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_touch.cpp",0x444,
                            ASSERT_TYPE_ASSERT,"( ( textureDef != nullptr ) )","( textureDef ) = %p")
         ;
       }
-      pGVar1 = *(GfxImage **)(puVar2 + 8);
-      if (pGVar1 == (GfxImage *)0x0) {
+      image = *(GfxImage **)(puVar1 + 8);
+      if (image == (GfxImage *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_touch.cpp",0x447,
                            ASSERT_TYPE_ASSERT,"( ( image != nullptr ) )","( image ) = %p");
       }
       Stream_TouchImage_Array
-                (pGVar1,param_2,
+                (image,streamMip,
                  streamFrontendGlob->imageTouchBits + streamFrontendGlob->touchBufferIndex);
-      lVar4 = lVar4 + 0x10;
-      uVar3 = uVar3 - 1;
-    } while (uVar3 != 0);
+      lVar3 = lVar3 + 0x10;
+      uVar2 = uVar2 - 1;
+    } while (uVar2 != 0);
   }
   return;
 }
@@ -3459,12 +3459,12 @@ void __cdecl Stream_TouchCamo(Camo *param_1,StreamImageMip param_2)
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 /* WARNING: Enum "StreamImageMip": Some values do not have unique names */
 
-bool __cdecl Stream_TouchCamoAndCheck(Camo *param_1)
+bool __cdecl Stream_TouchCamoAndCheck(Camo *camo)
 
 {
   bool bVar1;
   
-  bVar1 = Stream_TouchCamoAndCheck(param_1,HIGHEST);
+  bVar1 = Stream_TouchCamoAndCheck(camo,HIGHEST);
   return bVar1;
 }
 
@@ -3492,7 +3492,7 @@ bool __cdecl Stream_TouchCamoAndCheck(Camo *param_1)
 /* WARNING: Enum "StreamModelLod": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl Stream_TouchCamoAndCheck(Camo *param_1,StreamImageMip param_2)
+bool __cdecl Stream_TouchCamoAndCheck(Camo *camo,StreamImageMip streamMip)
 
 {
   bool bVar1;
@@ -3501,13 +3501,13 @@ bool __cdecl Stream_TouchCamoAndCheck(Camo *param_1,StreamImageMip param_2)
   longlong lVar4;
   
   lVar4 = 0;
-  if (param_1 != (Camo *)0x0) {
+  if (camo != (Camo *)0x0) {
     bVar2 = true;
-    if (param_1->textureDefCount != 0) {
-      uVar3 = (ulonglong)param_1->textureDefCount;
+    if (camo->textureDefCount != 0) {
+      uVar3 = (ulonglong)camo->textureDefCount;
       do {
         bVar1 = Stream_TouchImageAndCheck_Internal<0>
-                          (*(GfxImage **)((longlong)&param_1->textureDefs->image + lVar4),param_2,
+                          (*(GfxImage **)((longlong)&camo->textureDefs->image + lVar4),streamMip,
                            streamFrontendGlob->imageTouchBits + streamFrontendGlob->touchBufferIndex
                           );
         bVar2 = (bool)(bVar2 & bVar1);
@@ -3546,7 +3546,7 @@ bool __cdecl Stream_TouchCamoAndCheck(Camo *param_1,StreamImageMip param_2)
 /* WARNING: Enum "StreamModelLod": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl Stream_CheckImage(GfxImage *param_1,StreamImageMip param_2)
+bool __cdecl Stream_CheckImage(GfxImage *image,StreamImageMip streamMip)
 
 {
   uint uVar1;
@@ -3555,14 +3555,14 @@ bool __cdecl Stream_CheckImage(GfxImage *param_1,StreamImageMip param_2)
   uint uVar4;
   int iVar5;
   
-  if ((param_1->flags >> 6 & 1) != 0) {
-    bVar2 = param_1->streamedPartCount;
-    if (param_2 == EXCLUDE_HIGHEST) {
-      param_2 = bVar2 - LOWEST;
+  if ((image->flags >> 6 & 1) != 0) {
+    bVar2 = image->streamedPartCount;
+    if (streamMip == EXCLUDE_HIGHEST) {
+      streamMip = bVar2 - LOWEST;
     }
-    uVar4 = DB_GetGfxImageIndex(param_1);
+    uVar4 = DB_GetGfxImageIndex(image);
     uVar4 = uVar4 * 4;
-    iVar5 = I_clamp(param_2,1,(uint)bVar2);
+    iVar5 = I_clamp(streamMip,1,(uint)bVar2);
     uVar1 = uVar4 + iVar5;
     bVar3 = Dvar_GetBool_Internal_DebugName
                       (DCONST_DVARBOOL_stream_concurrentImagePartLoading,
@@ -3604,16 +3604,16 @@ bool __cdecl Stream_CheckImage(GfxImage *param_1,StreamImageMip param_2)
 /* WARNING: Enum "StreamImageMip": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl Stream_CheckImageLowMipUsable(GfxImage *param_1)
+bool __cdecl Stream_CheckImageLowMipUsable(GfxImage *image)
 
 {
   bool bVar1;
   uint uVar2;
   
-  if ((param_1->flags >> 6 & 1) == 0) {
+  if ((image->flags >> 6 & 1) == 0) {
     return true;
   }
-  uVar2 = DB_GetGfxImageIndex(param_1);
+  uVar2 = DB_GetGfxImageIndex(image);
   bVar1 = StreamableBits::CheckInUseAndLoaded(&streamFrontendGlob->imageBits,uVar2 << 2);
   return bVar1;
 }
@@ -3643,7 +3643,7 @@ bool __cdecl Stream_CheckImageLowMipUsable(GfxImage *param_1)
 /* WARNING: Enum "StreamImageMip": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl Stream_GetImageHighestResidentPart(GfxImage *param_1)
+int __cdecl Stream_GetImageHighestResidentPart(GfxImage *image)
 
 {
   uint *puVar1;
@@ -3651,10 +3651,10 @@ int __cdecl Stream_GetImageHighestResidentPart(GfxImage *param_1)
   int iVar3;
   uint uVar4;
   
-  if ((param_1->flags >> 6 & 1) == 0) {
+  if ((image->flags >> 6 & 1) == 0) {
     return -1;
   }
-  uVar2 = DB_GetGfxImageIndex(param_1);
+  uVar2 = DB_GetGfxImageIndex(image);
   uVar2 = uVar2 << 2;
   iVar3 = -1;
   while( true ) {
@@ -3714,14 +3714,14 @@ int __cdecl Stream_GetImageHighestResidentPart(GfxImage *param_1)
 /* WARNING: Enum "StreamImageMip": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Stream_UsedImage(GfxImage *param_1)
+void __cdecl Stream_UsedImage(GfxImage *image)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if ((param_1->flags >> 6 & 1) != 0) {
-    uVar1 = DB_GetGfxImageIndex(param_1);
+  if ((image->flags >> 6 & 1) != 0) {
+    uVar1 = DB_GetGfxImageIndex(image);
     uVar2 = StreamUpdateScheduler::FrameIndex(&streamFrontendGlob->globalScheduler);
     if (((ulonglong)(streamFrontendGlob->imageUsedFrame + uVar1) & 3) != 0) {
                     /* WARNING: Subroutine does not return */
@@ -3760,24 +3760,24 @@ void __cdecl Stream_UsedImage(GfxImage *param_1)
 /* WARNING: Enum "StreamImageMip": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Stream_BoostMeshInternal(XModelSurfs *param_1,uint param_2,int param_3)
+void __cdecl Stream_BoostMeshInternal(XModelSurfs *mesh,uint meshIndex,int amount)
 
 {
   uint *puVar1;
   
-  if (param_1 == (XModelSurfs *)0x0) {
+  if (mesh == (XModelSurfs *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_touch.cpp",0x4ad,
                        ASSERT_TYPE_ASSERT,"(mesh)","%s");
   }
-  if (param_1->shared == (XSurfaceShared *)0x0) {
+  if (mesh->shared == (XSurfaceShared *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_touch.cpp",0x4ae,
                        ASSERT_TYPE_ASSERT,"(mesh->shared)","%s");
   }
-  if ((param_1->shared->flags & STREAMED) != NONE) {
-    puVar1 = (streamFrontendGlob->meshRequest).count[streamFrontendGlob->touchBufferIndex] + param_2
-    ;
+  if ((mesh->shared->flags & STREAMED) != NONE) {
+    puVar1 = (streamFrontendGlob->meshRequest).count[streamFrontendGlob->touchBufferIndex] +
+             meshIndex;
     if (((ulonglong)puVar1 & 3) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h",
@@ -3785,7 +3785,7 @@ void __cdecl Stream_BoostMeshInternal(XModelSurfs *param_1,uint param_2,int para
                          "( ( IsAligned( addend, sizeof( volatile_int32 ) ) ) )","( addend ) = %p");
     }
     LOCK();
-    *puVar1 = *puVar1 + param_3;
+    *puVar1 = *puVar1 + amount;
     UNLOCK();
   }
   return;
@@ -3817,24 +3817,24 @@ void __cdecl Stream_BoostMeshInternal(XModelSurfs *param_1,uint param_2,int para
 /* WARNING: Enum "StreamImageMip": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Stream_RequestMeshInternal(XModelSurfs *param_1,uint param_2)
+void __cdecl Stream_RequestMeshInternal(XModelSurfs *mesh,uint meshIndex)
 
 {
   uint *puVar1;
   
-  if (param_1 == (XModelSurfs *)0x0) {
+  if (mesh == (XModelSurfs *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_touch.cpp",0x4bb,
                        ASSERT_TYPE_ASSERT,"(mesh)","%s");
   }
-  if (param_1->shared == (XSurfaceShared *)0x0) {
+  if (mesh->shared == (XSurfaceShared *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_touch.cpp",0x4bc,
                        ASSERT_TYPE_ASSERT,"(mesh->shared)","%s");
   }
-  if ((param_1->shared->flags & STREAMED) != NONE) {
-    puVar1 = (streamFrontendGlob->meshRequest).count[streamFrontendGlob->touchBufferIndex] + param_2
-    ;
+  if ((mesh->shared->flags & STREAMED) != NONE) {
+    puVar1 = (streamFrontendGlob->meshRequest).count[streamFrontendGlob->touchBufferIndex] +
+             meshIndex;
     if (((ulonglong)puVar1 & 3) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h",
@@ -3845,7 +3845,7 @@ void __cdecl Stream_RequestMeshInternal(XModelSurfs *param_1,uint param_2)
     *puVar1 = *puVar1 + 1;
     UNLOCK();
     puVar1 = (streamFrontendGlob->meshRequest).bits[streamFrontendGlob->touchBufferIndex] +
-             (param_2 >> 5);
+             (meshIndex >> 5);
     if (((ulonglong)puVar1 & 3) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h",
@@ -3853,7 +3853,7 @@ void __cdecl Stream_RequestMeshInternal(XModelSurfs *param_1,uint param_2)
                          "( ( IsAligned( target, sizeof( volatile_int32 ) ) ) )","( target ) = %p");
     }
     LOCK();
-    *puVar1 = *puVar1 | 1 << ((byte)param_2 & 0x1f);
+    *puVar1 = *puVar1 | 1 << ((byte)meshIndex & 0x1f);
     UNLOCK();
   }
   return;
@@ -3885,24 +3885,24 @@ void __cdecl Stream_RequestMeshInternal(XModelSurfs *param_1,uint param_2)
 /* WARNING: Enum "StreamImageMip": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Stream_UsedMeshInternal(XModelSurfs *param_1,uint param_2)
+void __cdecl Stream_UsedMeshInternal(XModelSurfs *mesh,uint meshIndex)
 
 {
   uint *puVar1;
   
-  if (param_1 == (XModelSurfs *)0x0) {
+  if (mesh == (XModelSurfs *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_touch.cpp",0x4ca,
                        ASSERT_TYPE_ASSERT,"(mesh)","%s");
   }
-  if (param_1->shared == (XSurfaceShared *)0x0) {
+  if (mesh->shared == (XSurfaceShared *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_touch.cpp",0x4cb,
                        ASSERT_TYPE_ASSERT,"(mesh->shared)","%s");
   }
-  if ((param_1->shared->flags & STREAMED) != NONE) {
-    puVar1 = (streamFrontendGlob->meshRequest).count[streamFrontendGlob->touchBufferIndex] + param_2
-    ;
+  if ((mesh->shared->flags & STREAMED) != NONE) {
+    puVar1 = (streamFrontendGlob->meshRequest).count[streamFrontendGlob->touchBufferIndex] +
+             meshIndex;
     if (((ulonglong)puVar1 & 3) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h",
@@ -3913,7 +3913,7 @@ void __cdecl Stream_UsedMeshInternal(XModelSurfs *param_1,uint param_2)
     *puVar1 = *puVar1 | 0x100000;
     UNLOCK();
     puVar1 = (streamFrontendGlob->meshRequest).bits[streamFrontendGlob->touchBufferIndex] +
-             (param_2 >> 5);
+             (meshIndex >> 5);
     if (((ulonglong)puVar1 & 3) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h",
@@ -3921,7 +3921,7 @@ void __cdecl Stream_UsedMeshInternal(XModelSurfs *param_1,uint param_2)
                          "( ( IsAligned( target, sizeof( volatile_int32 ) ) ) )","( target ) = %p");
     }
     LOCK();
-    *puVar1 = *puVar1 | 1 << ((byte)param_2 & 0x1f);
+    *puVar1 = *puVar1 | 1 << ((byte)meshIndex & 0x1f);
     UNLOCK();
   }
   return;
@@ -3930,78 +3930,78 @@ void __cdecl Stream_UsedMeshInternal(XModelSurfs *param_1,uint param_2)
 
 // 1417B7F80  Stream_BoostMesh  (stream/stream_touch.cpp:1240)
 
-void __cdecl Stream_BoostMesh(XModelSurfs *param_1,int param_2)
+void __cdecl Stream_BoostMesh(XModelSurfs *mesh,int amount)
 
 {
-  uint uVar1;
+  uint meshIndex;
   
-  uVar1 = DB_GetXModelSurfsIndex(param_1);
-  Stream_BoostMeshInternal(param_1,uVar1,param_2);
+  meshIndex = DB_GetXModelSurfsIndex(mesh);
+  Stream_BoostMeshInternal(mesh,meshIndex,amount);
   return;
 }
 
 
 // 1417B8E60  Stream_RequestMesh  (stream/stream_touch.cpp:1254)
 
-void __cdecl Stream_RequestMesh(XModelSurfs *param_1)
+void __cdecl Stream_RequestMesh(XModelSurfs *mesh)
 
 {
-  uint uVar1;
+  uint meshIndex;
   
-  uVar1 = DB_GetXModelSurfsIndex(param_1);
-  Stream_RequestMeshInternal(param_1,uVar1);
+  meshIndex = DB_GetXModelSurfsIndex(mesh);
+  Stream_RequestMeshInternal(mesh,meshIndex);
   return;
 }
 
 
 // 1417BCB30  Stream_UsedMesh  (stream/stream_touch.cpp:1268)
 
-void __cdecl Stream_UsedMesh(XModelSurfs *param_1)
+void __cdecl Stream_UsedMesh(XModelSurfs *mesh)
 
 {
-  uint uVar1;
+  uint meshIndex;
   
-  uVar1 = DB_GetXModelSurfsIndex(param_1);
-  Stream_UsedMeshInternal(param_1,uVar1);
+  meshIndex = DB_GetXModelSurfsIndex(mesh);
+  Stream_UsedMeshInternal(mesh,meshIndex);
   return;
 }
 
 
 // 1417B7F40  Stream_BoostMesh  (stream/stream_touch.cpp:1282)
 
-void __cdecl Stream_BoostMesh(uint param_1,int param_2)
+void __cdecl Stream_BoostMesh(uint meshIndex,int amount)
 
 {
-  XModelSurfs *pXVar1;
+  XModelSurfs *mesh;
   
-  pXVar1 = DB_GetXModelSurfsAtIndex(param_1);
-  Stream_BoostMeshInternal(pXVar1,param_1,param_2);
+  mesh = DB_GetXModelSurfsAtIndex(meshIndex);
+  Stream_BoostMeshInternal(mesh,meshIndex,amount);
   return;
 }
 
 
 // 1417B8E30  Stream_RequestMesh  (stream/stream_touch.cpp:1289)
 
-void __cdecl Stream_RequestMesh(uint param_1)
+void __cdecl Stream_RequestMesh(uint meshIndex)
 
 {
-  XModelSurfs *pXVar1;
+  XModelSurfs *mesh;
   
-  pXVar1 = DB_GetXModelSurfsAtIndex(param_1);
-  Stream_RequestMeshInternal(pXVar1,param_1);
+  mesh = DB_GetXModelSurfsAtIndex(meshIndex);
+  Stream_RequestMeshInternal(mesh,meshIndex);
   return;
 }
 
 
 // 1417BCB00  Stream_UsedMesh  (stream/stream_touch.cpp:1296)
 
-void __cdecl Stream_UsedMesh(uint param_1)
+void __cdecl Stream_UsedMesh(uint meshIndex)
 
 {
-  XModelSurfs *pXVar1;
+  XModelSurfs *mesh;
   
-  pXVar1 = DB_GetXModelSurfsAtIndex(param_1);
-  Stream_UsedMeshInternal(pXVar1,param_1);
+  mesh = DB_GetXModelSurfsAtIndex(meshIndex);
+  Stream_UsedMeshInternal(mesh,meshIndex);
   return;
 }
 
@@ -4029,16 +4029,16 @@ void __cdecl Stream_UsedMesh(uint param_1)
 /* WARNING: Enum "StreamImageMip": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Stream_BoostGeneric(StreamKey *param_1,int param_2)
+void __cdecl Stream_BoostGeneric(StreamKey *streamKey,int amount)
 
 {
   uint uVar1;
   
-  if (((param_1->flags & 2) == 0) && (param_1->dataSize != 0)) {
-    uVar1 = DB_GetStreamKeyIndex(param_1);
+  if (((streamKey->flags & 2) == 0) && (streamKey->dataSize != 0)) {
+    uVar1 = DB_GetStreamKeyIndex(streamKey);
     Sys_InterlockedExchangeAdd
               ((long *)((streamFrontendGlob->genericRequest).count
-                        [streamFrontendGlob->touchBufferIndex] + uVar1),param_2);
+                        [streamFrontendGlob->touchBufferIndex] + uVar1),amount);
     return;
   }
   return;
@@ -4070,13 +4070,13 @@ void __cdecl Stream_BoostGeneric(StreamKey *param_1,int param_2)
 /* WARNING: Enum "StreamImageMip": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Stream_RequestGeneric(StreamKey *param_1)
+void __cdecl Stream_RequestGeneric(StreamKey *streamKey)
 
 {
   uint uVar1;
   
-  if (((param_1->flags & 2) == 0) && (param_1->dataSize != 0)) {
-    uVar1 = DB_GetStreamKeyIndex(param_1);
+  if (((streamKey->flags & 2) == 0) && (streamKey->dataSize != 0)) {
+    uVar1 = DB_GetStreamKeyIndex(streamKey);
     Sys_InterlockedIncrement
               ((long *)((streamFrontendGlob->genericRequest).count
                         [streamFrontendGlob->touchBufferIndex] + uVar1));
@@ -4113,13 +4113,13 @@ void __cdecl Stream_RequestGeneric(StreamKey *param_1)
 /* WARNING: Enum "StreamImageMip": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Stream_UsedGeneric(StreamKey *param_1)
+void __cdecl Stream_UsedGeneric(StreamKey *streamKey)
 
 {
   uint uVar1;
   
-  if (((param_1->flags & 2) == 0) && (param_1->dataSize != 0)) {
-    uVar1 = DB_GetStreamKeyIndex(param_1);
+  if (((streamKey->flags & 2) == 0) && (streamKey->dataSize != 0)) {
+    uVar1 = DB_GetStreamKeyIndex(streamKey);
     Sys_InterlockedOr((long *)((streamFrontendGlob->genericRequest).count
                                [streamFrontendGlob->touchBufferIndex] + uVar1),0x100000);
     Sys_InterlockedOr((long *)((streamFrontendGlob->genericRequest).bits

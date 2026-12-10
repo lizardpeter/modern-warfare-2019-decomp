@@ -5,7 +5,7 @@
 void __thiscall
 bdCrossPlatformPresencePushMessageHandler::presenceSubscriptionUpdateReceived
           (bdCrossPlatformPresencePushMessageHandler *this,
-          UserPresenceUpdatedPushMessageCrossTitle *param_1)
+          UserPresenceUpdatedPushMessageCrossTitle *__formal)
 
 {
   bdLogMessage(BD_LOG_WARNING,"warn/","bdCrossPlatformPresencePushMessageHandler",
@@ -25,12 +25,12 @@ bdCrossPlatformPresencePushMessageHandler::presenceSubscriptionUpdateReceived
 
 void __thiscall
 bdCrossPlatformPresencePushMessageHandler::handlePushMessage
-          (bdCrossPlatformPresencePushMessageHandler *this,bdDemonataPushMessage *param_1)
+          (bdCrossPlatformPresencePushMessageHandler *this,bdDemonataPushMessage *message)
 
 {
   bool bVar1;
   char *pcVar2;
-  bdUserPresence *pbVar3;
+  bdUserPresence *other;
   undefined1 auStackY_c08 [32];
   ulong64 local_bc8;
   bdJSONDeserializer local_bc0;
@@ -46,12 +46,12 @@ bdCrossPlatformPresencePushMessageHandler::handlePushMessage
   
   local_ba0 = 0xfffffffffffffffe;
   local_28 = __security_cookie ^ (ulonglong)auStackY_c08;
-  pcVar2 = bdDemonataPushMessage::getSchema(param_1);
+  pcVar2 = bdDemonataPushMessage::getSchema(message);
   pcVar2 = strstr(pcVar2,"UserPresenceUpdatedPushMessage");
   if (pcVar2 != (char *)0x0) {
     bdUserPresence::bdUserPresence((bdUserPresence *)(local_ac8 + 0x10));
     bdJSONDeserializer::bdJSONDeserializer(&local_bc0);
-    bVar1 = bdDemonataPushMessage::getBodyAsJSON(param_1,&local_bc0);
+    bVar1 = bdDemonataPushMessage::getBodyAsJSON(message,&local_bc0);
     local_bc8 = 0;
     local_48[0] = '\0';
     local_48[1] = '\0';
@@ -92,9 +92,9 @@ bdCrossPlatformPresencePushMessageHandler::handlePushMessage
        (bVar1 = bdUserPresenceInfo::deserialize(&local_b98,"presence",&local_bc0), bVar1)) {
       bVar1 = true;
       bdUserDetails::bdUserDetails((bdUserDetails *)local_b48,&local_bc8,local_48);
-      pbVar3 = bdUserPresence::bdUserPresence
-                         (&local_9c8,(bdUserDetails *)local_b48,local_38,&local_b98);
-      bdUserPresence::operator=((bdUserPresence *)(local_ac8 + 0x10),pbVar3);
+      other = bdUserPresence::bdUserPresence
+                        (&local_9c8,(bdUserDetails *)local_b48,local_38,&local_b98);
+      bdUserPresence::operator=((bdUserPresence *)(local_ac8 + 0x10),other);
       bdUserPresence::~bdUserPresence(&local_9c8);
       bdUserDetails::~bdUserDetails((bdUserDetails *)local_ac8);
       bdReferencable::~bdReferencable((bdReferencable *)local_ac8);
@@ -107,13 +107,13 @@ bdCrossPlatformPresencePushMessageHandler::handlePushMessage
     bdUserPresenceV3::bdUserPresenceV3(&local_8d8);
     if ((bVar1) &&
        (bVar1 = UserPresenceUpdatedPushMessageCrossTitle::initFromMessage
-                          ((UserPresenceUpdatedPushMessageCrossTitle *)&local_8d8,param_1), bVar1))
+                          ((UserPresenceUpdatedPushMessageCrossTitle *)&local_8d8,message), bVar1))
     {
       (**(code **)((longlong)*this + 0x18))(this,local_ac8 + 0x10);
       (**(code **)((longlong)*this + 0x10))(this,&local_8d8);
     }
     else {
-      bdDemonataPushMessage::getSchema(param_1);
+      bdDemonataPushMessage::getSchema(message);
       bdLogMessage(BD_LOG_WARNING,"warn/","bdCrossPlatformPresencePushMessageHandler",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdcrossplatformpresence\\presence\\bdcrossplatformpresencepushmessagehandler.cpp"
                    ,"bdCrossPlatformPresencePushMessageHandler::handlePushMessage",0x24,
@@ -123,7 +123,7 @@ bdCrossPlatformPresencePushMessageHandler::handlePushMessage
     bdUserPresence::~bdUserPresence((bdUserPresence *)(local_ac8 + 0x10));
     return;
   }
-  bdDemonataPushMessage::getSchema(param_1);
+  bdDemonataPushMessage::getSchema(message);
   bdLogMessage(BD_LOG_WARNING,"warn/","bdCrossPlatformPresencePushMessageHandler",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdcrossplatformpresence\\presence\\bdcrossplatformpresencepushmessagehandler.cpp"
                ,"bdCrossPlatformPresencePushMessageHandler::handlePushMessage",0x29,
@@ -150,11 +150,11 @@ UserPresenceUpdatedPushMessage::UserPresenceUpdatedPushMessage(UserPresenceUpdat
 
 bool __thiscall
 UserPresenceUpdatedPushMessage::initFromMessage
-          (UserPresenceUpdatedPushMessage *this,bdDemonataPushMessage *param_1)
+          (UserPresenceUpdatedPushMessage *this,bdDemonataPushMessage *message)
 
 {
   bool bVar1;
-  bdUserPresence *pbVar2;
+  bdUserPresence *other;
   undefined1 auStack_258 [32];
   ulong64 local_238;
   bdJSONDeserializer local_230;
@@ -169,7 +169,7 @@ UserPresenceUpdatedPushMessage::initFromMessage
   local_210 = 0xfffffffffffffffe;
   local_18 = __security_cookie ^ (ulonglong)auStack_258;
   bdJSONDeserializer::bdJSONDeserializer(&local_230);
-  bVar1 = bdDemonataPushMessage::getBodyAsJSON(param_1,&local_230);
+  bVar1 = bdDemonataPushMessage::getBodyAsJSON(message,&local_230);
   local_238 = 0;
   local_38[0] = '\0';
   local_38[1] = '\0';
@@ -216,10 +216,10 @@ LAB_14368ad2f:
     if (bVar1) {
       bVar1 = true;
       bdUserDetails::bdUserDetails((bdUserDetails *)local_1b8,&local_238,local_38);
-      pbVar2 = bdUserPresence::bdUserPresence
-                         ((bdUserPresence *)(local_138 + 0x10),(bdUserDetails *)local_1b8,local_28,
-                          &local_208);
-      bdUserPresence::operator=(&this->m_userPresence,pbVar2);
+      other = bdUserPresence::bdUserPresence
+                        ((bdUserPresence *)(local_138 + 0x10),(bdUserDetails *)local_1b8,local_28,
+                         &local_208);
+      bdUserPresence::operator=(&this->m_userPresence,other);
       bdUserPresence::~bdUserPresence((bdUserPresence *)(local_138 + 0x10));
       bdUserDetails::~bdUserDetails((bdUserDetails *)local_138);
       bdReferencable::~bdReferencable((bdReferencable *)local_138);
@@ -263,7 +263,7 @@ UserPresenceUpdatedPushMessageCrossTitle::UserPresenceUpdatedPushMessageCrossTit
 
 bool __thiscall
 UserPresenceUpdatedPushMessageCrossTitle::initFromMessage
-          (UserPresenceUpdatedPushMessageCrossTitle *this,bdDemonataPushMessage *param_1)
+          (UserPresenceUpdatedPushMessageCrossTitle *this,bdDemonataPushMessage *message)
 
 {
   bdStructFixedSizeArray<bdUserPresenceInfoV3,3> *pbVar1;
@@ -291,7 +291,7 @@ UserPresenceUpdatedPushMessageCrossTitle::initFromMessage
   local_c30 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStack_c88;
   bdJSONDeserializer::bdJSONDeserializer(&local_c58);
-  bVar6 = bdDemonataPushMessage::getBodyAsJSON(param_1,&local_c58);
+  bVar6 = bdDemonataPushMessage::getBodyAsJSON(message,&local_c58);
   uVar9 = 0;
   local_c60 = 0;
   local_c68[0] = 0;

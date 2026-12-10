@@ -96,8 +96,9 @@ void __thiscall bdSingleIdentityBase::~bdSingleIdentityBase(bdSingleIdentityBase
 
 bool __thiscall
 bdSingleIdentityBase::init
-          (bdSingleIdentityBase *this,char *param_1,uint param_2,char *param_3,uint param_4,
-          bdEnvironment param_5,char *param_6,char *param_7)
+          (bdSingleIdentityBase *this,char *httpRequestBuffer,uint requestBufferSize,
+          char *httpResponseBuffer,uint responseBufferSize,bdEnvironment environment,char *client,
+          char *region)
 
 {
   bool bVar1;
@@ -105,8 +106,8 @@ bdSingleIdentityBase::init
   ulonglong uVar3;
   undefined1 uStack0000000000000031;
   undefined2 uStack0000000000000032;
-  uint uVar4;
-  char *pcVar5;
+  uint line;
+  char *format;
   
   if ((((this->m_httpRequestBuffer != (char *)0x0) && (this->m_httpResponseBuffer != (char *)0x0))
       && (this->m_requestBufferSize != 0)) && (this->m_responseBufferSize != 0)) {
@@ -117,40 +118,40 @@ bdSingleIdentityBase::init
                  "Error calling %s init(): object has already been initialized");
     return false;
   }
-  if ((((param_1 == (char *)0x0) || (param_3 == (char *)0x0)) ||
-      ((param_2 == 0 || ((param_4 == 0 || (param_6 == (char *)0x0)))))) ||
-     (uVar2 = bdStrlen(param_6), 0x40 < uVar2)) {
-    bdHandleAssert(param_6 != (char *)0x0,"s != BD_NULL",
+  if ((((httpRequestBuffer == (char *)0x0) || (httpResponseBuffer == (char *)0x0)) ||
+      ((requestBufferSize == 0 || ((responseBufferSize == 0 || (client == (char *)0x0)))))) ||
+     (uVar2 = bdStrlen(client), 0x40 < uVar2)) {
+    bdHandleAssert(client != (char *)0x0,"s != BD_NULL",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                    ,"bdStrlen",0x110,"null ptr in bdStrlen");
     uVar3 = 0xffffffffffffffff;
     do {
       uVar3 = uVar3 + 1;
-    } while (param_6[uVar3] != '\0');
+    } while (client[uVar3] != '\0');
     if (uVar3 < 0x41) {
       (**(code **)(this->_padding_ + 0x18))(this);
-      pcVar5 = "Error calling %s init(): buffers and client must be non-null and have sizes > 0";
-      uVar4 = 0x4c;
+      format = "Error calling %s init(): buffers and client must be non-null and have sizes > 0";
+      line = 0x4c;
     }
     else {
-      pcVar5 = "client must be <= %u bytes";
-      uVar4 = 0x46;
+      format = "client must be <= %u bytes";
+      line = 0x46;
     }
     bdLogMessage(BD_LOG_ERROR,"err/","bdSingleIdentity/bdSingleIdentityBase",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdsingleidentity\\bdsingleidentitybase.cpp"
-                 ,"bdSingleIdentityBase::init",uVar4,pcVar5);
+                 ,"bdSingleIdentityBase::init",line,format);
     bVar1 = false;
   }
   else {
-    this->m_environment = param_5;
+    this->m_environment = environment;
     this->field_0x39 = uStack0000000000000031;
     this->_padding_ = uStack0000000000000032;
-    this->m_httpRequestBuffer = param_1;
-    this->m_httpResponseBuffer = param_3;
-    this->m_requestBufferSize = param_2;
-    this->m_responseBufferSize = param_4;
-    bdStrlcpy(this->m_client,param_6,0x40);
-    bdStrlcpy(this->m_region,param_7,7);
+    this->m_httpRequestBuffer = httpRequestBuffer;
+    this->m_httpResponseBuffer = httpResponseBuffer;
+    this->m_requestBufferSize = requestBufferSize;
+    this->m_responseBufferSize = responseBufferSize;
+    bdStrlcpy(this->m_client,client,0x40);
+    bdStrlcpy(this->m_region,region,7);
     memset(this->m_httpRequestBuffer,0,(ulonglong)this->m_requestBufferSize);
     memset(this->m_httpResponseBuffer,0,(ulonglong)this->m_responseBufferSize);
     bVar1 = true;
@@ -330,7 +331,7 @@ bdReference<bdRemoteTask> __thiscall bdSingleIdentityBase::getFailedTask(bdSingl
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __thiscall bdSingleIdentityBase::abortHTTPOperation(bdSingleIdentityBase *this,bool param_1)
+void __thiscall bdSingleIdentityBase::abortHTTPOperation(bdSingleIdentityBase *this,bool joinThread)
 
 {
   int iVar1;
@@ -345,7 +346,7 @@ void __thiscall bdSingleIdentityBase::abortHTTPOperation(bdSingleIdentityBase *t
     }
     bdRemoteTask::cancelTask((this->m_remoteTask).m_ptr);
   }
-  if (param_1) {
+  if (joinThread) {
     (**(code **)(this->m_httpInterface->_padding_ + 0x80))();
   }
   return;
@@ -449,7 +450,7 @@ void __thiscall bdSingleIdentityBase::parseErrorJSON(bdSingleIdentityBase *this)
   bool bVar1;
   uint uVar2;
   bdLobbyErrorCode bVar3;
-  uint uVar4;
+  uint index;
   bdJSONDeserializer local_98;
   bdJSONDeserializer local_78;
   bdJSONDeserializer local_58;
@@ -468,17 +469,17 @@ void __thiscall bdSingleIdentityBase::parseErrorJSON(bdSingleIdentityBase *this)
       bdJSONDeserializer::getArray(&local_98,"context",&local_78);
       bVar1 = bdJSONDeserializer::isArray(&local_78);
       if (bVar1) {
-        uVar4 = 0;
+        index = 0;
         if (local_78.m_count != 0) {
           do {
             bdJSONDeserializer::bdJSONDeserializer(&local_58);
-            bdJSONDeserializer::getObject(&local_78,uVar4,&local_58);
+            bdJSONDeserializer::getObject(&local_78,index,&local_58);
             if (local_58.m_type == BD_JSON_OBJECT) {
               parseSingleError(this,&local_58);
             }
             bdJSONDeserializer::~bdJSONDeserializer(&local_58);
-            uVar4 = uVar4 + 1;
-          } while (uVar4 < local_78.m_count);
+            index = index + 1;
+          } while (index < local_78.m_count);
         }
       }
       bdJSONDeserializer::~bdJSONDeserializer(&local_78);
@@ -508,7 +509,7 @@ void __thiscall bdSingleIdentityBase::parseErrorJSON(bdSingleIdentityBase *this)
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 uint __thiscall
-bdSingleIdentityBase::parseSingleError(bdSingleIdentityBase *this,bdJSONDeserializer *param_1)
+bdSingleIdentityBase::parseSingleError(bdSingleIdentityBase *this,bdJSONDeserializer *json)
 
 {
   undefined1 auStackY_228 [32];
@@ -519,13 +520,13 @@ bdSingleIdentityBase::parseSingleError(bdSingleIdentityBase *this,bdJSONDeserial
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_228;
   local_1b8[0] = 0;
-  if (param_1 == (bdJSONDeserializer *)0x0) {
+  if (json == (bdJSONDeserializer *)0x0) {
     local_1b8[0] = 0;
   }
   else {
-    bdJSONDeserializer::getUInt32(param_1,"code",local_1b8);
-    bdJSONDeserializer::getString(param_1,"name",local_1a8,0x80);
-    bdJSONDeserializer::getString(param_1,"msg",local_128,0x100);
+    bdJSONDeserializer::getUInt32(json,"code",local_1b8);
+    bdJSONDeserializer::getString(json,"name",local_1a8,0x80);
+    bdJSONDeserializer::getString(json,"msg",local_128,0x100);
     (**(code **)(this->m_httpInterface->_padding_ + 0x68))();
     bdRemoteTask::getTransactionID((this->m_remoteTask).m_ptr);
     (**(code **)(this->_padding_ + 0x18))(this);
@@ -535,7 +536,7 @@ bdSingleIdentityBase::parseSingleError(bdSingleIdentityBase *this,bdJSONDeserial
                  "%s request failed. trID: %I64u; HTTP code: %u; Error: %s; Error code: %u; Message: %s"
                 );
     if (this->m_numErrors < 5) {
-      bdJSONDeserializer::getString(param_1,"field",this->m_errors[this->m_numErrors].field,0x33);
+      bdJSONDeserializer::getString(json,"field",this->m_errors[this->m_numErrors].field,0x33);
       this->m_errors[this->m_numErrors].code = local_1b8[0];
       this->m_numErrors = this->m_numErrors + 1;
     }
@@ -650,14 +651,14 @@ void __thiscall bdSingleIdentityBase::clearBuffers(bdSingleIdentityBase *this)
 
 void __thiscall
 bdSingleIdentityBase::appendQueryString
-          (bdSingleIdentityBase *this,char *param_1,char *param_2,char *param_3)
+          (bdSingleIdentityBase *this,char *url,char *queryFormat,char *queryVal)
 
 {
   ulong64 uVar1;
   
-  if (((param_3 != (char *)0x0) && (param_2 != (char *)0x0)) && (param_1 != (char *)0x0)) {
-    uVar1 = bdStrlen(param_1);
-    bdSnprintf(param_1 + uVar1,0x400 - uVar1,param_2);
+  if (((queryVal != (char *)0x0) && (queryFormat != (char *)0x0)) && (url != (char *)0x0)) {
+    uVar1 = bdStrlen(url);
+    bdSnprintf(url + uVar1,0x400 - uVar1,queryFormat);
   }
   return;
 }
@@ -669,14 +670,14 @@ bdSingleIdentityBase::appendQueryString
 
 void __thiscall
 bdSingleIdentityBase::appendQueryString
-          (bdSingleIdentityBase *this,char *param_1,char *param_2,uint param_3)
+          (bdSingleIdentityBase *this,char *url,char *queryFormat,uint queryVal)
 
 {
   ulong64 uVar1;
   
-  if ((param_2 != (char *)0x0) && (param_1 != (char *)0x0)) {
-    uVar1 = bdStrlen(param_1);
-    bdSnprintf(param_1 + uVar1,0x400 - uVar1,param_2);
+  if ((queryFormat != (char *)0x0) && (url != (char *)0x0)) {
+    uVar1 = bdStrlen(url);
+    bdSnprintf(url + uVar1,0x400 - uVar1,queryFormat);
   }
   return;
 }
@@ -688,23 +689,24 @@ bdSingleIdentityBase::appendQueryString
 
 void __thiscall
 bdSingleIdentityBase::setBasicHeaders
-          (bdSingleIdentityBase *this,bdHTTPHeader *param_1,uint param_2,char *param_3,bool param_4)
+          (bdSingleIdentityBase *this,bdHTTPHeader *headers,uint numHeaders,
+          char *authorizationHeader,bool contentTypeHeader)
 
 {
   longlong lVar1;
   
-  if ((param_1 != (bdHTTPHeader *)0x0) && (param_2 != 0)) {
-    param_1->key = "Accept";
+  if ((headers != (bdHTTPHeader *)0x0) && (numHeaders != 0)) {
+    headers->key = "Accept";
     lVar1 = 1;
-    param_1->value = "application/json";
-    if ((param_3 != (char *)0x0) && (1 < param_2)) {
-      param_1[1].value = param_3;
-      param_1[1].key = "Authorization";
+    headers->value = "application/json";
+    if ((authorizationHeader != (char *)0x0) && (1 < numHeaders)) {
+      headers[1].value = authorizationHeader;
+      headers[1].key = "Authorization";
       lVar1 = 2;
     }
-    if ((param_4) && ((uint)lVar1 < param_2)) {
-      param_1[lVar1].key = "Content-Type";
-      param_1[lVar1].value = "application/json";
+    if ((contentTypeHeader) && ((uint)lVar1 < numHeaders)) {
+      headers[lVar1].key = "Content-Type";
+      headers[lVar1].value = "application/json";
     }
   }
   return;

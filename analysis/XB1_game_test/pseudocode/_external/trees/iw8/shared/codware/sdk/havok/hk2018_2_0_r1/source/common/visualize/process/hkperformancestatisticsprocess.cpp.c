@@ -4,7 +4,7 @@
 
 Var * __thiscall
 hkReflect::Var::Var<hkMonitorStreamStringMap>
-          (Var *this,hkMonitorStreamStringMap *param_1,UnusedType param_2)
+          (Var *this,hkMonitorStreamStringMap *addr,UnusedType __formal)
 
 {
   void *pvVar1;
@@ -16,12 +16,12 @@ hkReflect::Var::Var<hkMonitorStreamStringMap>
   IVar3 = (ImplPtr)0x0;
   (this->m_type).m_type = (Type *)0x0;
   this->m_impl = (ImplPtr)0x0;
-  if (param_1 == (hkMonitorStreamStringMap *)0x0) {
+  if (addr == (hkMonitorStreamStringMap *)0x0) {
     local_18 = (undefined1  [16])0x0;
     puVar2 = (undefined8 *)local_18;
   }
   else {
-    puVar2 = (undefined8 *)(**(code **)param_1->_padding_)(param_1,local_18);
+    puVar2 = (undefined8 *)(**(code **)addr->_padding_)(addr,local_18);
   }
   pvVar1 = (void *)*puVar2;
   this_00 = (Type *)puVar2[1];
@@ -45,7 +45,7 @@ hkReflect::Var::Var<hkMonitorStreamStringMap>
 
 Var * __thiscall
 hkReflect::Var::Var<hkMonitorStreamTypeMap>
-          (Var *this,hkMonitorStreamTypeMap *param_1,UnusedType param_2)
+          (Var *this,hkMonitorStreamTypeMap *addr,UnusedType __formal)
 
 {
   void *pvVar1;
@@ -57,12 +57,12 @@ hkReflect::Var::Var<hkMonitorStreamTypeMap>
   IVar3 = (ImplPtr)0x0;
   (this->m_type).m_type = (Type *)0x0;
   this->m_impl = (ImplPtr)0x0;
-  if (param_1 == (hkMonitorStreamTypeMap *)0x0) {
+  if (addr == (hkMonitorStreamTypeMap *)0x0) {
     local_18 = (undefined1  [16])0x0;
     puVar2 = (undefined8 *)local_18;
   }
   else {
-    puVar2 = (undefined8 *)(**(code **)param_1->_padding_)(param_1,local_18);
+    puVar2 = (undefined8 *)(**(code **)addr->_padding_)(addr,local_18);
   }
   pvVar1 = (void *)*puVar2;
   this_00 = (Type *)puVar2[1];
@@ -88,7 +88,7 @@ hkReflect::Var::Var<hkMonitorStreamTypeMap>
 
 hkProcess * __cdecl
 hkPerformanceStatisticsProcess::create
-          (hkArray<hkProcessContext_*,hkContainerHeapAllocator> *param_1)
+          (hkArray<hkProcessContext_*,hkContainerHeapAllocator> *contexts)
 
 {
   hkMemoryRouter *phVar1;
@@ -103,7 +103,7 @@ hkPerformanceStatisticsProcess::create
            (**(code **)((longlong)*phVar1->m_heap + 8))(phVar1->m_heap,0x120);
   phVar3 = (hkPerformanceStatisticsProcess *)0x0;
   if (phVar2 != (hkPerformanceStatisticsProcess *)0x0) {
-    phVar3 = hkPerformanceStatisticsProcess(phVar2,param_1);
+    phVar3 = hkPerformanceStatisticsProcess(phVar2,contexts);
   }
   phVar2 = (hkPerformanceStatisticsProcess *)&phVar3->_padding_;
   if (phVar3 == (hkPerformanceStatisticsProcess *)0x0) {
@@ -133,15 +133,15 @@ void __cdecl hkPerformanceStatisticsProcess::registerProcess(void)
 hkPerformanceStatisticsProcess * __thiscall
 hkPerformanceStatisticsProcess::hkPerformanceStatisticsProcess
           (hkPerformanceStatisticsProcess *this,
-          hkArray<hkProcessContext_*,hkContainerHeapAllocator> *param_1)
+          hkArray<hkProcessContext_*,hkContainerHeapAllocator> *contexts)
 
 {
   longlong *plVar1;
   longlong *plVar2;
   int iVar3;
-  char *pcVar4;
-  hkCommonProcessContext *phVar5;
-  longlong *plVar6;
+  char *b;
+  hkCommonProcessContext *phVar4;
+  longlong *plVar5;
   
   this->_padding_ = 0;
   *(undefined4 *)&this->_padding_ = 0x1ffff;
@@ -182,27 +182,27 @@ hkPerformanceStatisticsProcess::hkPerformanceStatisticsProcess
   *(undefined8 *)&this->m_typeMapBuffer = 0;
   *(undefined4 *)&(this->m_typeMapBuffer).field_0x8 = 0;
   *(undefined4 *)&(this->m_typeMapBuffer).field_0xc = 0x80000000;
-  plVar6 = *(longlong **)param_1;
-  plVar1 = plVar6 + *(int *)&param_1->field_0x8;
+  plVar5 = *(longlong **)contexts;
+  plVar1 = plVar5 + *(int *)&contexts->field_0x8;
   do {
-    if (plVar6 == plVar1) {
+    if (plVar5 == plVar1) {
 LAB_142c4b26d:
       this->m_sessionId = s_nextSessionId;
       s_nextSessionId = s_nextSessionId + 1;
       return this;
     }
-    plVar2 = (longlong *)*plVar6;
-    pcVar4 = (char *)(**(code **)(*plVar2 + 8))(plVar2);
-    iVar3 = hkString::strCmp("Common",pcVar4);
+    plVar2 = (longlong *)*plVar5;
+    b = (char *)(**(code **)(*plVar2 + 8))(plVar2);
+    iVar3 = hkString::strCmp("Common",b);
     if (iVar3 == 0) {
-      phVar5 = (hkCommonProcessContext *)(plVar2 + -3);
+      phVar4 = (hkCommonProcessContext *)(plVar2 + -3);
       if (plVar2 == (longlong *)0x0) {
-        phVar5 = (hkCommonProcessContext *)0x0;
+        phVar4 = (hkCommonProcessContext *)0x0;
       }
-      this->m_context = phVar5;
+      this->m_context = phVar4;
       goto LAB_142c4b26d;
     }
-    plVar6 = plVar6 + 1;
+    plVar5 = plVar5 + 1;
   } while( true );
 }
 
@@ -264,7 +264,7 @@ hkPerformanceStatisticsProcess::~hkPerformanceStatisticsProcess
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 void __thiscall
-hkPerformanceStatisticsProcess::step(hkPerformanceStatisticsProcess *this,float param_1)
+hkPerformanceStatisticsProcess::step(hkPerformanceStatisticsProcess *this,float frameTimeInMs)
 
 {
   longlong lVar1;
@@ -303,105 +303,105 @@ hkPerformanceStatisticsProcess::step(hkPerformanceStatisticsProcess *this,float 
 
 void __thiscall
 hkPerformanceStatisticsProcess::writeOutStatsBuffers
-          (hkPerformanceStatisticsProcess *this,hkArrayView<hkTimerData> *param_1,Enum param_2)
+          (hkPerformanceStatisticsProcess *this,hkArrayView<hkTimerData> *timers,Enum commandType)
 
 {
-  uint uVar1;
-  uint uVar2;
-  Type *pTVar3;
+  uint u;
+  uint u_00;
+  Type *pTVar1;
   hkOArchive *this_00;
-  hkResult hVar4;
-  ulong64 uVar5;
-  hkTimerData *phVar6;
-  longlong lVar7;
-  uint uVar8;
-  char *pcVar9;
-  longlong lVar10;
-  hkTimerData *phVar11;
-  float fVar12;
+  hkResult hVar2;
+  ulong64 uVar3;
+  hkTimerData *phVar4;
+  longlong lVar5;
+  uint uVar6;
+  char *pcVar7;
+  longlong lVar8;
+  hkTimerData *phVar9;
+  float fVar10;
   UnusedType local_res10;
   uchar local_res18;
   Var local_78;
   CommandStreamConfig local_58;
   
-  pTVar3 = (Type *)param_1->m_end;
-  pcVar9 = (char *)0x0;
-  phVar11 = param_1->m_begin;
-  uVar8 = (uint)((longlong)pTVar3 - (longlong)phVar11 >> 4);
-  lVar10 = (longlong)(int)uVar8;
-  phVar6 = phVar11;
-  lVar7 = lVar10;
-  if (0 < (int)uVar8) {
+  pTVar1 = (Type *)timers->m_end;
+  pcVar7 = (char *)0x0;
+  phVar9 = timers->m_begin;
+  uVar6 = (uint)((longlong)pTVar1 - (longlong)phVar9 >> 4);
+  lVar8 = (longlong)(int)uVar6;
+  phVar4 = phVar9;
+  lVar5 = lVar8;
+  if (0 < (int)uVar6) {
     do {
-      pcVar9 = phVar6->m_streamEnd + ((longlong)pcVar9 - (longlong)phVar6->m_streamBegin);
-      lVar7 = lVar7 + -1;
-      phVar6 = phVar6 + 1;
-    } while (lVar7 != 0);
-    if (pcVar9 != (char *)0x0) {
+      pcVar7 = phVar4->m_streamEnd + ((longlong)pcVar7 - (longlong)phVar4->m_streamBegin);
+      lVar5 = lVar5 + -1;
+      phVar4 = phVar4 + 1;
+    } while (lVar5 != 0);
+    if (pcVar7 != (char *)0x0) {
       hkMemHeapAllocator();
       *(undefined4 *)&(this->m_stringMapBuffer).field_0x8 = 0;
       hkMemHeapAllocator();
       *(undefined4 *)&(this->m_typeMapBuffer).field_0x8 = 0;
       hkMonitorStream::CommandStreamConfig::CommandStreamConfig(&local_58);
-      local_78.m_addr = phVar11;
-      local_78.m_type.m_type = pTVar3;
+      local_78.m_addr = phVar9;
+      local_78.m_type.m_type = pTVar1;
       hkMonitorStreamParserUtil::extractMapsFromStreams
                 (&local_58,(hkArrayView<hkTimerData_const_> *)&local_78,&this->m_stringMap,
                  &this->m_typeMap);
       if (*(int *)&(this->m_stringMap).m_map.field_0x8 != 0) {
         hkReflect::Var::Var<hkMonitorStreamStringMap>(&local_78,&this->m_stringMap,local_res10);
-        hVar4 = hkProcessSerializeUtils::varToBuffer
+        hVar2 = hkProcessSerializeUtils::varToBuffer
                           (&this->m_format,&local_78,&this->m_stringMapBuffer);
         if (((ulonglong)local_78.m_impl & 1) != 0) {
           hkReflect::Detail::Impl::removeReference
                     ((Impl *)((ulonglong)local_78.m_impl & 0xfffffffffffffffe));
         }
-        if (-1 < hVar4.m_code) {
+        if (-1 < hVar2.m_code) {
           hkReflect::Var::Var<hkMonitorStreamTypeMap>(&local_78,&this->m_typeMap,local_res10);
-          hVar4 = hkProcessSerializeUtils::varToBuffer
+          hVar2 = hkProcessSerializeUtils::varToBuffer
                             (&this->m_format,&local_78,&this->m_typeMapBuffer);
           if (((ulonglong)local_78.m_impl & 1) != 0) {
             hkReflect::Detail::Impl::removeReference
                       ((Impl *)((ulonglong)local_78.m_impl & 0xfffffffffffffffe));
           }
-          if (-1 < hVar4.m_code) {
-            uVar1 = *(uint *)&(this->m_stringMapBuffer).field_0x8;
-            uVar2 = *(uint *)&(this->m_typeMapBuffer).field_0x8;
-            hkOArchive::write32((hkOArchive *)this->_padding_,uVar2 + 0xd + uVar1);
+          if (-1 < hVar2.m_code) {
+            u = *(uint *)&(this->m_stringMapBuffer).field_0x8;
+            u_00 = *(uint *)&(this->m_typeMapBuffer).field_0x8;
+            hkOArchive::write32((hkOArchive *)this->_padding_,u_00 + 0xd + u);
             hkOArchive::write8u((hkOArchive *)this->_padding_,'/');
             hkOArchive::write32u((hkOArchive *)this->_padding_,this->m_sessionId);
-            hkOArchive::write32u((hkOArchive *)this->_padding_,uVar1);
-            if (0 < (int)uVar1) {
+            hkOArchive::write32u((hkOArchive *)this->_padding_,u);
+            if (0 < (int)u) {
               hkOArchive::writeRaw
-                        ((hkOArchive *)this->_padding_,*(void **)&this->m_stringMapBuffer,uVar1);
+                        ((hkOArchive *)this->_padding_,*(void **)&this->m_stringMapBuffer,u);
             }
-            hkOArchive::write32u((hkOArchive *)this->_padding_,uVar2);
-            if (0 < (int)uVar2) {
+            hkOArchive::write32u((hkOArchive *)this->_padding_,u_00);
+            if (0 < (int)u_00) {
               hkOArchive::writeRaw
-                        ((hkOArchive *)this->_padding_,*(void **)&this->m_typeMapBuffer,uVar2);
+                        ((hkOArchive *)this->_padding_,*(void **)&this->m_typeMapBuffer,u_00);
             }
-            hkOArchive::write32((hkOArchive *)this->_padding_,(int)pcVar9 + 0xb + uVar8 * 4);
-            local_res18 = (uchar)param_2;
+            hkOArchive::write32((hkOArchive *)this->_padding_,(int)pcVar7 + 0xb + uVar6 * 4);
+            local_res18 = (uchar)commandType;
             hkOArchive::write8u((hkOArchive *)this->_padding_,local_res18);
             hkOArchive::write8u((hkOArchive *)this->_padding_,'@');
             hkOArchive::write8u((hkOArchive *)this->_padding_,'\x01');
             this_00 = (hkOArchive *)this->_padding_;
-            uVar5 = hkSystemClock::getTicksPerSecond();
-            fVar12 = (float)(longlong)uVar5;
-            if ((longlong)uVar5 < 0) {
-              fVar12 = fVar12 + 1.8446744e+19;
+            uVar3 = hkSystemClock::getTicksPerSecond();
+            fVar10 = (float)(longlong)uVar3;
+            if ((longlong)uVar3 < 0) {
+              fVar10 = fVar10 + 1.8446744e+19;
             }
-            hkOArchive::writeFloat32(this_00,1000.0 / fVar12);
-            hkOArchive::write32u((hkOArchive *)this->_padding_,uVar8);
+            hkOArchive::writeFloat32(this_00,1000.0 / fVar10);
+            hkOArchive::write32u((hkOArchive *)this->_padding_,uVar6);
             do {
-              uVar8 = *(int *)&phVar11->m_streamEnd - *(int *)&phVar11->m_streamBegin;
-              hkOArchive::write32u((hkOArchive *)this->_padding_,uVar8);
-              if (uVar8 != 0) {
-                hkOArchive::writeRaw((hkOArchive *)this->_padding_,phVar11->m_streamBegin,uVar8);
+              uVar6 = *(int *)&phVar9->m_streamEnd - *(int *)&phVar9->m_streamBegin;
+              hkOArchive::write32u((hkOArchive *)this->_padding_,uVar6);
+              if (uVar6 != 0) {
+                hkOArchive::writeRaw((hkOArchive *)this->_padding_,phVar9->m_streamBegin,uVar6);
               }
-              phVar11 = phVar11 + 1;
-              lVar10 = lVar10 + -1;
-            } while (lVar10 != 0);
+              phVar9 = phVar9 + 1;
+              lVar8 = lVar8 + -1;
+            } while (lVar8 != 0);
           }
         }
       }

@@ -4,10 +4,10 @@
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __thiscall PrivateMatchId::SerializeToMsg(PrivateMatchId *this,msg_t *param_1)
+void __thiscall PrivateMatchId::SerializeToMsg(PrivateMatchId *this,msg_t *msg)
 
 {
-  MSG_WriteInt64(param_1,this->m_id);
+  MSG_WriteInt64(msg,this->m_id);
   return;
 }
 
@@ -16,12 +16,12 @@ void __thiscall PrivateMatchId::SerializeToMsg(PrivateMatchId *this,msg_t *param
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __thiscall PrivateMatchId::DeserializeFromMsg(PrivateMatchId *this,msg_t *param_1)
+void __thiscall PrivateMatchId::DeserializeFromMsg(PrivateMatchId *this,msg_t *msg)
 
 {
   ulong64 uVar1;
   
-  uVar1 = MSG_ReadInt64(param_1);
+  uVar1 = MSG_ReadInt64(msg);
   this->m_id = uVar1;
   return;
 }

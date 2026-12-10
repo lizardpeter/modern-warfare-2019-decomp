@@ -16,14 +16,14 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 1428BB520  XB3_Privacy_ResetUserDataAtIndex  (xb3/xb3_privacy.cpp:96)
 
-void __cdecl XB3_Privacy_ResetUserDataAtIndex(int param_1)
+void __cdecl XB3_Privacy_ResetUserDataAtIndex(int userIndex)
 
 {
   longlong lVar1;
   longlong lVar2;
   int *piVar3;
   
-  lVar1 = (longlong)param_1;
+  lVar1 = (longlong)userIndex;
   s_privacyDetails[lVar1].userId = 0;
   s_privacyDetails[lVar1].lastQueriedTime = 0;
   piVar3 = s_privacyDetails[lVar1].lastFetchedTime;
@@ -333,11 +333,11 @@ Agile<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::P
   code *pcVar1;
   IUnknown *pIVar2;
   longlong *plVar3;
-  HRESULT HVar4;
-  long lVar5;
-  int iVar6;
-  void **ppvVar7;
-  IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult__> *pIVar8;
+  HRESULT __hrArg;
+  long __hrArg_00;
+  int iVar4;
+  void **ppvVar5;
+  IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult__> *pIVar6;
   IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult__> *local_res8;
   longlong *local_res10;
   ulong64 local_res18;
@@ -346,35 +346,35 @@ Agile<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::P
   if ((this->_agileState == AgilePointer) ||
      (this->_object ==
       (IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult__> *)0x0)) {
-    pIVar8 = this->_object;
+    pIVar6 = this->_object;
   }
   else {
-    HVar4 = CoGetContextToken(&local_res18);
-    if (HVar4 < 0) {
+    __hrArg = CoGetContextToken(&local_res18);
+    if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(HVar4);
+      __abi_WinRTraiseException(__hrArg);
     }
     if (local_res18 != this->_contextToken) {
       local_res8 = (IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult__>
                     *)0x0;
-      lVar5 = Platform::Details::GetProxyImpl
-                        ((IUnknown *)this->_object,
-                         (_GUID *)&
-                                  __uuidof__AU__IVectorView_PE_AAVMultiplePermissionsCheckResult_Privacy_Services_Xbox_Microsoft___Collections_Foundation_Windows__
-                         ,(IUnknown *)(this->_contextCallback).ptr_,(IUnknown **)&local_res8);
-      if (lVar5 < 0) {
+      __hrArg_00 = Platform::Details::GetProxyImpl
+                             ((IUnknown *)this->_object,
+                              (_GUID *)&
+                                       __uuidof__AU__IVectorView_PE_AAVMultiplePermissionsCheckResult_Privacy_Services_Xbox_Microsoft___Collections_Foundation_Windows__
+                              ,(IUnknown *)(this->_contextCallback).ptr_,(IUnknown **)&local_res8);
+      if (__hrArg_00 < 0) {
                     /* WARNING: Subroutine does not return */
-        __abi_WinRTraiseException(lVar5);
+        __abi_WinRTraiseException(__hrArg_00);
       }
       if (this->_agileState == Unknown) {
         local_res10 = (longlong *)0x0;
         pcVar1 = (code *)**(undefined8 **)local_res8;
         local_res20 = (ComPtrRef<Microsoft::WRL::ComPtr<IAgileObject>_>)&local_res10;
-        ppvVar7 = Microsoft::WRL::Details::ComPtrRef<Microsoft::WRL::ComPtr<IAgileObject>_>::
+        ppvVar5 = Microsoft::WRL::Details::ComPtrRef<Microsoft::WRL::ComPtr<IAgileObject>_>::
                   operator_void____(&local_res20);
-        iVar6 = (*pcVar1)(local_res8,&_GUID_94ea2b94_e9cc_49e0_c0ff_ee64ca8f5b90,ppvVar7);
+        iVar4 = (*pcVar1)(local_res8,&_GUID_94ea2b94_e9cc_49e0_c0ff_ee64ca8f5b90,ppvVar5);
         plVar3 = local_res10;
-        if (iVar6 == 0) {
+        if (iVar4 == 0) {
           this->_agileState = AgilePointer;
           this->_contextToken = 0;
           pIVar2 = (this->_contextCallback).ptr_;
@@ -382,10 +382,10 @@ Agile<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::P
             (this->_contextCallback).ptr_ = (IUnknown *)0x0;
             (**(code **)((longlong)*pIVar2 + 0x10))();
           }
-          pIVar8 = this->_object;
-          if (pIVar8 != (IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult__>
+          pIVar6 = this->_object;
+          if (pIVar6 != (IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult__>
                          *)0x0) {
-            (**(code **)(*(longlong *)pIVar8 + 8))(pIVar8);
+            (**(code **)(*(longlong *)pIVar6 + 8))(pIVar6);
           }
           plVar3 = local_res10;
           if (local_res10 != (longlong *)0x0) {
@@ -395,10 +395,10 @@ Agile<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::P
           if (local_res8 ==
               (IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult__> *)
               0x0) {
-            return pIVar8;
+            return pIVar6;
           }
           (**(code **)(*(longlong *)local_res8 + 0x10))();
-          return pIVar8;
+          return pIVar6;
         }
         this->_agileState = NonAgilePointer;
         if (local_res10 != (longlong *)0x0) {
@@ -406,7 +406,7 @@ Agile<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::P
           (**(code **)(*plVar3 + 0x10))();
         }
       }
-      pIVar8 = local_res8;
+      pIVar6 = local_res8;
       if (local_res8 !=
           (IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult__> *)0x0)
       {
@@ -415,18 +415,18 @@ Agile<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::P
       if (local_res8 ==
           (IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult__> *)0x0)
       {
-        return pIVar8;
+        return pIVar6;
       }
       (**(code **)(*(longlong *)local_res8 + 0x10))();
-      return pIVar8;
+      return pIVar6;
     }
-    pIVar8 = this->_object;
+    pIVar6 = this->_object;
   }
-  if (pIVar8 != (IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult__> *
+  if (pIVar6 != (IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult__> *
                 )0x0) {
-    (**(code **)(*(longlong *)pIVar8 + 8))(pIVar8);
+    (**(code **)(*(longlong *)pIVar6 + 8))(pIVar6);
   }
-  return pIVar8;
+  return pIVar6;
 }
 
 
@@ -441,7 +441,7 @@ Platform::
 Agile<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult_^>_^,1>
 ::operator=(Agile<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult__>__,1>
             *this,IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult__>
-                  *param_1)
+                  *object)
 
 {
   AgileState AVar1;
@@ -465,11 +465,11 @@ Agile<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::P
   CStack_38.ptr_ = (IUnknown *)0x0;
   local_30 = (longlong *)0x0;
   local_28 = Unknown;
-  if (param_1 !=
-      (IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult__> *)0x0) {
+  if (object != (IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult__> *
+                )0x0) {
     local_res10 = (longlong *)0x0;
-    iVar4 = (*(code *)**(undefined8 **)param_1)
-                      (param_1,&_GUID_94ea2b94_e9cc_49e0_c0ff_ee64ca8f5b90,&local_res10,in_R9,
+    iVar4 = (*(code *)**(undefined8 **)object)
+                      (object,&_GUID_94ea2b94_e9cc_49e0_c0ff_ee64ca8f5b90,&local_res10,in_R9,
                        0xfffffffffffffffe);
     if (iVar4 == 0) {
       local_28 = AgilePointer;
@@ -493,10 +493,10 @@ Agile<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::P
       local_res10 = (longlong *)0x0;
       (**(code **)(*plVar3 + 0x10))();
     }
-    if (param_1 !=
-        (IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult__> *)0x0) {
-      (**(code **)(*(longlong *)param_1 + 8))(param_1);
-      local_40 = param_1;
+    if (object != (IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult__>
+                   *)0x0) {
+      (**(code **)(*(longlong *)object + 8))(object);
+      local_40 = object;
     }
   }
   pIVar7 = local_40;
@@ -585,23 +585,23 @@ Agile<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::P
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl XB3_Privacy_UpdateCacheAndFetchIfRequired(int param_1,int param_2)
+void __cdecl XB3_Privacy_UpdateCacheAndFetchIfRequired(int controllerIndex,int currentTime)
 
 {
   Vector<Platform::String__,std::equal_to<Platform::String__>,1> *pVVar1;
   Vector<Platform::String__,std::equal_to<Platform::String__>,1> *pVVar2;
-  String *pSVar3;
-  longlong lVar4;
-  XB3PrivacyUpdateState *pXVar5;
-  Vector<Platform::String__,std::equal_to<Platform::String__>,1> *pVVar6;
-  PrivacyDetailsStruct *pPVar7;
+  String *item;
+  longlong lVar3;
+  XB3PrivacyUpdateState *pXVar4;
+  Vector<Platform::String__,std::equal_to<Platform::String__>,1> *pVVar5;
+  PrivacyDetailsStruct *pPVar6;
   undefined1 auStackY_d8 [32];
   wchar_t local_78 [32];
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_d8;
-  pVVar6 = (Vector<Platform::String__,std::equal_to<Platform::String__>,1> *)0x0;
-  if (7 < (uint)param_1) {
+  pVVar5 = (Vector<Platform::String__,std::equal_to<Platform::String__>,1> *)0x0;
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_privacy.cpp",0x10a,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
@@ -610,7 +610,7 @@ void __cdecl XB3_Privacy_UpdateCacheAndFetchIfRequired(int param_1,int param_2)
   pVVar1 = Platform::Details::Heap::Allocate(0x68,0x90);
   pVVar2 = Platform::Collections::Vector<Platform::String_^,std::equal_to<Platform::String_^>,1>::
            Vector<Platform::String__,std::equal_to<Platform::String__>,1>(pVVar1);
-  pVVar1 = pVVar6;
+  pVVar1 = pVVar5;
   if ((pVVar2 != (Vector<Platform::String__,std::equal_to<Platform::String__>,1> *)0x0) &&
      (pVVar1 = pVVar2,
      pVVar2 != (Vector<Platform::String__,std::equal_to<Platform::String__>,1> *)0x0)) {
@@ -619,26 +619,26 @@ void __cdecl XB3_Privacy_UpdateCacheAndFetchIfRequired(int param_1,int param_2)
   if (pVVar2 != (Vector<Platform::String__,std::equal_to<Platform::String__>,1> *)0x0) {
     (**(code **)(pVVar2->_padding_ + 0x10))(pVVar2);
   }
-  pPVar7 = s_privacyDetails;
-  pXVar5 = s_privacyDetails[0].updateState + param_1;
-  lVar4 = 0x100;
+  pPVar6 = s_privacyDetails;
+  pXVar4 = s_privacyDetails[0].updateState + controllerIndex;
+  lVar3 = 0x100;
   do {
-    if ((pPVar7->userId != 0) && (*pXVar5 == PRIVACY_UPDATE_STATE_PENDING)) {
+    if ((pPVar6->userId != 0) && (*pXVar4 == PRIVACY_UPDATE_STATE_PENDING)) {
       swprintf_s<32>(&local_78,L"%llu");
-      pSVar3 = Platform::String::String((String *)0x0,local_78);
+      item = Platform::String::String((String *)0x0,local_78);
       Platform::Collections::Vector<Platform::String_^,std::equal_to<Platform::String_^>,1>::
-      [Windows::Foundation::Collections::IVector<Platform::String_^>]::Append(pVVar1,pSVar3);
-      __Platform_WindowsDeleteString(pSVar3);
-      *pXVar5 = PRIVACY_UPDATE_STATE_UPDATING;
-      pVVar6 = (Vector<Platform::String__,std::equal_to<Platform::String__>,1> *)
-               (ulonglong)((int)pVVar6 + 1);
+      [Windows::Foundation::Collections::IVector<Platform::String_^>]::Append(pVVar1,item);
+      __Platform_WindowsDeleteString(item);
+      *pXVar4 = PRIVACY_UPDATE_STATE_UPDATING;
+      pVVar5 = (Vector<Platform::String__,std::equal_to<Platform::String__>,1> *)
+               (ulonglong)((int)pVVar5 + 1);
     }
-    pPVar7 = pPVar7 + 1;
-    pXVar5 = pXVar5 + 0x1a;
-    lVar4 = lVar4 + -1;
-  } while (lVar4 != 0);
-  if (0 < (int)pVVar6) {
-    XB3_Privacy_GetUserPrivacyDetailsForUsers(param_1,pVVar1);
+    pPVar6 = pPVar6 + 1;
+    pXVar4 = pXVar4 + 0x1a;
+    lVar3 = lVar3 + -1;
+  } while (lVar3 != 0);
+  if (0 < (int)pVVar5) {
+    XB3_Privacy_GetUserPrivacyDetailsForUsers(controllerIndex,pVVar1);
     if (pVVar1 != (Vector<Platform::String__,std::equal_to<Platform::String__>,1> *)0x0) {
       (**(code **)(pVVar1->_padding_ + 0x10))(pVVar1);
     }
@@ -661,7 +661,7 @@ Agile<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::P
 {
   IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult__> *This;
   IUnknown *pIVar1;
-  HRESULT HVar2;
+  HRESULT __hrArg;
   ulong64 local_res8;
   
   This = this->_object;
@@ -669,10 +669,10 @@ Agile<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::P
               0x0) {
     this->_object =
          (IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult__> *)0x0;
-    HVar2 = CoGetContextToken(&local_res8);
-    if (HVar2 < 0) {
+    __hrArg = CoGetContextToken(&local_res8);
+    if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(HVar2);
+      __abi_WinRTraiseException(__hrArg);
     }
     if (((this->_contextToken == 0) ||
         (pIVar1 = (this->_contextCallback).ptr_, pIVar1 == (IUnknown *)0x0)) ||
@@ -711,99 +711,99 @@ void __cdecl XB3_Privacy_Frame(void)
   User *pUVar1;
   bool bVar2;
   bool bVar3;
+  int currentTime;
   int iVar4;
   int iVar5;
-  int iVar6;
-  byte bVar7;
-  XB3PrivacyUpdateState *pXVar8;
-  bool *pbVar9;
-  uint uVar10;
-  uint uVar11;
-  int *piVar12;
-  PrivacyDetailsStruct *pPVar13;
-  XB3PrivacyUpdateState *pXVar14;
-  uint uVar15;
+  byte bVar6;
+  XB3PrivacyUpdateState *pXVar7;
+  bool *pbVar8;
+  uint uVar9;
+  uint controllerIndex;
+  int *piVar10;
+  PrivacyDetailsStruct *pPVar11;
+  XB3PrivacyUpdateState *pXVar12;
+  uint uVar13;
   undefined8 local_res8;
   User *local_res10;
   
-  uVar11 = 0;
+  controllerIndex = 0;
   local_res8 = (User *)((ulonglong)local_res8 & 0xffffffff00000000);
-  iVar4 = Sys_Milliseconds();
+  currentTime = Sys_Milliseconds();
   if (s_privacyCheckIsInProgress != false) goto LAB_1428b9b78;
   bVar2 = Com_FrontEnd_IsInFrontEnd();
-  if ((bVar2) && (iVar5 = Sys_Milliseconds(), 0 < iVar5 - s_lastStaleDataCheckTime)) {
-    iVar6 = Dvar_GetInt_Internal_DebugName
+  if ((bVar2) && (iVar4 = Sys_Milliseconds(), 0 < iVar4 - s_lastStaleDataCheckTime)) {
+    iVar5 = Dvar_GetInt_Internal_DebugName
                       (DVARINT_xb3_privacy_stale_data_check_rate_ms,
                        "xb3_privacy_stale_data_check_rate_ms");
-    s_lastStaleDataCheckTime = iVar6 + iVar5;
-    pbVar9 = s_isListDirty;
-    pXVar14 = s_privacyDetails[0].updateState;
-    uVar15 = uVar11;
+    s_lastStaleDataCheckTime = iVar5 + iVar4;
+    pbVar8 = s_isListDirty;
+    pXVar12 = s_privacyDetails[0].updateState;
+    uVar13 = controllerIndex;
     do {
-      bVar2 = Live_IsSignedIn(uVar15);
-      if ((bVar2) && (local_res8 = Live_GetCachedXboxUser(uVar15), local_res8 != (User *)0x0)) {
+      bVar2 = Live_IsSignedIn(uVar13);
+      if ((bVar2) && (local_res8 = Live_GetCachedXboxUser(uVar13), local_res8 != (User *)0x0)) {
         (**(code **)(*(longlong *)local_res8 + 0x10))(local_res8);
-        iVar6 = Dvar_GetInt_Internal_DebugName
+        iVar5 = Dvar_GetInt_Internal_DebugName
                           (DVARINT_xb3_privacy_user_data_refresh_rate_ms,
                            "xb3_privacy_user_data_refresh_rate_ms");
-        pPVar13 = s_privacyDetails;
-        pXVar8 = pXVar14;
+        pPVar11 = s_privacyDetails;
+        pXVar7 = pXVar12;
         do {
-          if ((pPVar13->userId != 0) && (iVar6 < (int)(iVar5 - pXVar8[8]))) {
-            *pXVar8 = PRIVACY_UPDATE_STATE_PENDING;
-            *pbVar9 = true;
+          if ((pPVar11->userId != 0) && (iVar5 < (int)(iVar4 - pXVar7[8]))) {
+            *pXVar7 = PRIVACY_UPDATE_STATE_PENDING;
+            *pbVar8 = true;
           }
-          pPVar13 = pPVar13 + 1;
-          pXVar8 = pXVar8 + 0x1a;
-        } while ((longlong)pPVar13 < 0x1564a0100);
+          pPVar11 = pPVar11 + 1;
+          pXVar7 = pXVar7 + 0x1a;
+        } while ((longlong)pPVar11 < 0x1564a0100);
       }
-      uVar15 = uVar15 + 1;
-      pXVar14 = pXVar14 + 1;
-      pbVar9 = pbVar9 + 1;
-    } while ((int)uVar15 < 8);
+      uVar13 = uVar13 + 1;
+      pXVar12 = pXVar12 + 1;
+      pbVar8 = pbVar8 + 1;
+    } while ((int)uVar13 < 8);
   }
-  if (iVar4 - s_lastPrivacyUpdateTime < 1) {
-    piVar12 = s_crossplayPrivacy.failcount;
-    uVar15 = uVar11;
+  if (currentTime - s_lastPrivacyUpdateTime < 1) {
+    piVar10 = s_crossplayPrivacy.failcount;
+    uVar13 = controllerIndex;
     do {
-      bVar2 = Live_IsSignedIn(uVar15);
-      if ((bVar2) && (local_res8 = Live_GetCachedXboxUser(uVar15), local_res8 != (User *)0x0)) {
+      bVar2 = Live_IsSignedIn(uVar13);
+      if ((bVar2) && (local_res8 = Live_GetCachedXboxUser(uVar13), local_res8 != (User *)0x0)) {
         (**(code **)(*(longlong *)local_res8 + 0x10))(local_res8);
-        local_res8 = (User *)Live_GetUsersXboxLiveContext(uVar15);
+        local_res8 = (User *)Live_GetUsersXboxLiveContext(uVar13);
         if ((local_res8 != (User *)0x0) &&
            (((**(code **)(*(longlong *)local_res8 + 0x10))(local_res8),
-            piVar12[-0x11] != PRIVACY_UPDATE_STATE_COMPLETED &&
-            (iVar5 = Dvar_GetInt_Internal_DebugName
+            piVar10[-0x11] != PRIVACY_UPDATE_STATE_COMPLETED &&
+            (iVar4 = Dvar_GetInt_Internal_DebugName
                                (DVARINT_xb3_privacy_failure_backoff_count_max,
-                                "xb3_privacy_failure_backoff_count_max"), *piVar12 < iVar5)))) {
-          iVar5 = Sys_Milliseconds();
-          iVar6 = Dvar_GetInt_Internal_DebugName
+                                "xb3_privacy_failure_backoff_count_max"), *piVar10 < iVar4)))) {
+          iVar4 = Sys_Milliseconds();
+          iVar5 = Dvar_GetInt_Internal_DebugName
                             (DVARINT_xb3_privacy_update_delay_ms,"xb3_privacy_update_delay_ms");
-          if (iVar6 + piVar12[-9] < iVar5) {
-            s_crossplayPrivacy.crossPlatformUser.lastFetchedTime[(int)uVar15] = iVar5;
-            XB3_Privacy_GetCrossplayPrivacy(uVar15);
+          if (iVar5 + piVar10[-9] < iVar4) {
+            s_crossplayPrivacy.crossPlatformUser.lastFetchedTime[(int)uVar13] = iVar4;
+            XB3_Privacy_GetCrossplayPrivacy(uVar13);
             break;
           }
         }
       }
-      uVar15 = uVar15 + 1;
-      piVar12 = piVar12 + 1;
-    } while ((int)uVar15 < 8);
+      uVar13 = uVar13 + 1;
+      piVar10 = piVar10 + 1;
+    } while ((int)uVar13 < 8);
     goto LAB_1428b9b78;
   }
-  bVar7 = (byte)s_failureCount;
-  iVar5 = Dvar_GetInt_Internal_DebugName
+  bVar6 = (byte)s_failureCount;
+  iVar4 = Dvar_GetInt_Internal_DebugName
                     (DVARINT_xb3_privacy_update_delay_ms,"xb3_privacy_update_delay_ms");
-  s_lastPrivacyUpdateTime = iVar5 * (1 << (bVar7 & 0x1f)) + iVar4;
+  s_lastPrivacyUpdateTime = iVar4 * (1 << (bVar6 & 0x1f)) + currentTime;
   bVar2 = Live_IsSignedIn(s_nextTurnControllerIndex);
-  uVar15 = uVar11;
+  uVar13 = controllerIndex;
   if (bVar2) {
     local_res10 = Live_GetCachedXboxUser(s_nextTurnControllerIndex);
     local_res8 = (User *)CONCAT44(local_res8._4_4_,2);
-    uVar15 = 2;
+    uVar13 = 2;
     if (local_res10 == (User *)0x0) goto LAB_1428b9a39;
     local_res8 = (User *)Live_GetUsersXboxLiveContext(s_nextTurnControllerIndex);
-    uVar15 = 6;
+    uVar13 = 6;
     if (local_res8 == (User *)0x0) goto LAB_1428b9a39;
     bVar2 = true;
   }
@@ -812,35 +812,35 @@ LAB_1428b9a39:
     bVar2 = false;
   }
   pUVar1 = local_res8;
-  uVar10 = uVar15;
-  if ((uVar15 & 4) != 0) {
-    uVar10 = uVar15 & 0xfffffffb;
-    local_res8 = (User *)(CONCAT44(local_res8._4_4_,uVar15) & 0xfffffffffffffffb);
+  uVar9 = uVar13;
+  if ((uVar13 & 4) != 0) {
+    uVar9 = uVar13 & 0xfffffffb;
+    local_res8 = (User *)(CONCAT44(local_res8._4_4_,uVar13) & 0xfffffffffffffffb);
     if (pUVar1 != (User *)0x0) {
       (**(code **)(*(longlong *)pUVar1 + 0x10))();
     }
   }
-  if (((uVar10 & 2) != 0) && (local_res10 != (User *)0x0)) {
+  if (((uVar9 & 2) != 0) && (local_res10 != (User *)0x0)) {
     (**(code **)(*(longlong *)local_res10 + 0x10))(local_res10);
   }
-  iVar5 = -1;
-  if ((bVar2) && (iVar5 = -1, s_isListDirty[s_nextTurnControllerIndex] != false)) {
-    iVar5 = s_nextTurnControllerIndex;
+  iVar4 = -1;
+  if ((bVar2) && (iVar4 = -1, s_isListDirty[s_nextTurnControllerIndex] != false)) {
+    iVar4 = s_nextTurnControllerIndex;
   }
   s_nextTurnControllerIndex = s_nextTurnControllerIndex + 1U & 0x80000007;
   if (s_nextTurnControllerIndex < 0) {
     s_nextTurnControllerIndex = (s_nextTurnControllerIndex - 1U | 0xfffffff8) + 1;
   }
-  if (-1 < iVar5) {
-    XB3_Privacy_UpdateCacheAndFetchIfRequired(iVar5,iVar4);
+  if (-1 < iVar4) {
+    XB3_Privacy_UpdateCacheAndFetchIfRequired(iVar4,currentTime);
   }
 LAB_1428b9b78:
   bVar2 = false;
-  pbVar9 = &s_muteListFetchData[0].shouldFetchMuteList;
+  pbVar8 = &s_muteListFetchData[0].shouldFetchMuteList;
   do {
-    bVar3 = Live_IsSignedIn(uVar11);
+    bVar3 = Live_IsSignedIn(controllerIndex);
     if (bVar3) {
-      local_res8 = Live_GetCachedXboxUser(uVar11);
+      local_res8 = Live_GetCachedXboxUser(controllerIndex);
       bVar2 = true;
       if (local_res8 == (User *)0x0) goto LAB_1428b9bab;
       bVar3 = false;
@@ -853,17 +853,18 @@ LAB_1428b9bab:
       (**(code **)(*(longlong *)local_res8 + 0x10))(local_res8);
     }
     if (!bVar3) {
-      if (pbVar9[1] != false) {
+      if (pbVar8[1] != false) {
         return;
       }
-      if ((*pbVar9 != false) && (((MuteListFetchData *)(pbVar9 + -4))->nextMuteFetchTime < iVar4)) {
-        XB3_Privacy_GetMuteList(uVar11);
+      if ((*pbVar8 != false) &&
+         (((MuteListFetchData *)(pbVar8 + -4))->nextMuteFetchTime < currentTime)) {
+        XB3_Privacy_GetMuteList(controllerIndex);
         return;
       }
     }
-    uVar11 = uVar11 + 1;
-    pbVar9 = pbVar9 + 8;
-    if (7 < (int)uVar11) {
+    controllerIndex = controllerIndex + 1;
+    pbVar8 = pbVar8 + 8;
+    if (7 < (int)controllerIndex) {
       return;
     }
   } while( true );
@@ -872,13 +873,13 @@ LAB_1428b9bab:
 
 // 1428B9CF0  XB3_Privacy_GetArrayIndexFromPlatformId  (xb3/xb3_privacy.cpp:351)
 
-int __cdecl XB3_Privacy_GetArrayIndexFromPlatformId(ulong64 param_1)
+int __cdecl XB3_Privacy_GetArrayIndexFromPlatformId(ulong64 targetUserId)
 
 {
   int iVar1;
   PrivacyDetailsStruct *pPVar2;
   
-  if (param_1 == 0) {
+  if (targetUserId == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_privacy.cpp",0x162,
                        ASSERT_TYPE_ASSERT,"(targetUserId != (0))","%s");
@@ -886,7 +887,7 @@ int __cdecl XB3_Privacy_GetArrayIndexFromPlatformId(ulong64 param_1)
   iVar1 = 0;
   pPVar2 = s_privacyDetails;
   do {
-    if (param_1 == pPVar2->userId) {
+    if (targetUserId == pPVar2->userId) {
       return iVar1;
     }
     iVar1 = iVar1 + 1;
@@ -901,7 +902,7 @@ int __cdecl XB3_Privacy_GetArrayIndexFromPlatformId(ulong64 param_1)
 // global DVARINT_xb3_privacy_failure_backoff_count_max 150a50c20 HighGlobal dvar_t * (8)
 // global s_privacyCheckIsInProgress 1564998e8 HighGlobal bool (1)
 
-void __cdecl XB3_Privacy_GetUserPrivacyDetailsForUsersComplete(int param_1,bool param_2)
+void __cdecl XB3_Privacy_GetUserPrivacyDetailsForUsersComplete(int controllerIndex,bool successful)
 
 {
   int iVar1;
@@ -909,13 +910,13 @@ void __cdecl XB3_Privacy_GetUserPrivacyDetailsForUsersComplete(int param_1,bool 
   longlong lVar3;
   ulonglong uVar4;
   
-  uVar4 = (ulonglong)param_1;
+  uVar4 = (ulonglong)controllerIndex;
   if (s_isListDirty[uVar4] != true) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_privacy.cpp",0x17e,
                        ASSERT_TYPE_ASSERT,"(s_isListDirty[controllerIndex] == true)","%s");
   }
-  if (param_2) {
+  if (successful) {
     s_failureCount = 0;
     if (7 < uVar4) {
                     /* WARNING: Subroutine does not return */
@@ -962,7 +963,8 @@ void __cdecl XB3_Privacy_GetUserPrivacyDetailsForUsersComplete(int param_1,bool 
 
 void __cdecl
 XB3_Privacy_GetUserPrivacyDetailsForUsers
-          (int param_1,Vector<Platform::String__,std::equal_to<Platform::String__>,1> *param_2)
+          (int controllerIndex,Vector<Platform::String__,std::equal_to<Platform::String__>,1> *users
+          )
 
 {
   longlong *plVar1;
@@ -973,11 +975,11 @@ XB3_Privacy_GetUserPrivacyDetailsForUsers
   User *pUVar6;
   XboxLiveContext *this;
   PrivacyService *this_00;
-  VectorView<Platform::String__,std::equal_to<Platform::String__>,1> *pVVar7;
-  VectorView<Platform::String__,std::equal_to<Platform::String__>,1> *pVVar8;
+  VectorView<Platform::String__,std::equal_to<Platform::String__>,1> *__param1;
+  VectorView<Platform::String__,std::equal_to<Platform::String__>,1> *__param0;
   IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult__>__>
-  *pIVar9;
-  task_options *ptVar10;
+  *pIVar7;
+  task_options *ptVar8;
   task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult__>__>
   *this_01;
   VectorView<Platform::String__,std::equal_to<Platform::String__>,1> *local_res18;
@@ -995,24 +997,24 @@ XB3_Privacy_GetUserPrivacyDetailsForUsers
   task_options local_a0;
   
   local_d0 = 0xfffffffffffffffe;
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_privacy.cpp",0x1a8,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  pUVar6 = Live_GetCachedXboxUser(param_1);
+  pUVar6 = Live_GetCachedXboxUser(controllerIndex);
   if (pUVar6 != (User *)0x0) {
     local_res18 = (VectorView<Platform::String__,std::equal_to<Platform::String__>,1> *)pUVar6;
     (**(code **)(*(longlong *)pUVar6 + 8))(pUVar6);
     local_res20 = pUVar6;
     (**(code **)(*(longlong *)pUVar6 + 0x10))(pUVar6);
-    if (0x100 < (uint)((*(longlong **)&param_2->m_vec)[1] - **(longlong **)&param_2->m_vec >> 3)) {
+    if (0x100 < (uint)((*(longlong **)&users->m_vec)[1] - **(longlong **)&users->m_vec >> 3)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_privacy.cpp",0x1b0,
                          ASSERT_TYPE_ASSERT,"(users->Size <= 256)","%s");
     }
-    this = Live_GetUsersXboxLiveContext(param_1);
+    this = Live_GetUsersXboxLiveContext(controllerIndex);
     local_e8 = this;
     local_c8 = this;
     if (this != (XboxLiveContext *)0x0) {
@@ -1030,53 +1032,53 @@ XB3_Privacy_GetUserPrivacyDetailsForUsers
       Com_Printf(0x19,
                  "Fetching privacy settings for controller index %d with a request size of %d\n");
       local_res18 = Platform::Details::Heap::Allocate(0x58,0x70);
-      pVVar7 = Platform::Collections::
-               VectorView<Platform::String_^,std::equal_to<Platform::String_^>,1>::
-               VectorView<Platform::String__,std::equal_to<Platform::String__>,1>
-                         (local_res18,&param_2->m_ctr,&param_2->m_vec);
-      if (pVVar7 != (VectorView<Platform::String__,std::equal_to<Platform::String__>,1> *)0x0) {
-        local_res18 = pVVar7;
-        (**(code **)(pVVar7->_padding_ + 8))(pVVar7);
-        (**(code **)(pVVar7->_padding_ + 0x10))(pVVar7);
+      __param1 = Platform::Collections::
+                 VectorView<Platform::String_^,std::equal_to<Platform::String_^>,1>::
+                 VectorView<Platform::String__,std::equal_to<Platform::String__>,1>
+                           (local_res18,&users->m_ctr,&users->m_vec);
+      if (__param1 != (VectorView<Platform::String__,std::equal_to<Platform::String__>,1> *)0x0) {
+        local_res18 = __param1;
+        (**(code **)(__param1->_padding_ + 8))(__param1);
+        (**(code **)(__param1->_padding_ + 0x10))(__param1);
       }
       pVVar5 = s_permissionIds;
-      local_res18 = pVVar7;
+      local_res18 = __param1;
       local_f8 = Platform::Details::Heap::Allocate(0x58,0x70);
-      pVVar8 = Platform::Collections::
-               VectorView<Platform::String_^,std::equal_to<Platform::String_^>,1>::
-               VectorView<Platform::String__,std::equal_to<Platform::String__>,1>
-                         (local_f8,&pVVar5->m_ctr,&pVVar5->m_vec);
-      if (pVVar8 != (VectorView<Platform::String__,std::equal_to<Platform::String__>,1> *)0x0) {
-        local_f8 = pVVar8;
-        (**(code **)(pVVar8->_padding_ + 8))(pVVar8);
-        (**(code **)(pVVar8->_padding_ + 0x10))(pVVar8);
+      __param0 = Platform::Collections::
+                 VectorView<Platform::String_^,std::equal_to<Platform::String_^>,1>::
+                 VectorView<Platform::String__,std::equal_to<Platform::String__>,1>
+                           (local_f8,&pVVar5->m_ctr,&pVVar5->m_vec);
+      if (__param0 != (VectorView<Platform::String__,std::equal_to<Platform::String__>,1> *)0x0) {
+        local_f8 = __param0;
+        (**(code **)(__param0->_padding_ + 8))(__param0);
+        (**(code **)(__param0->_padding_ + 0x10))(__param0);
       }
-      local_f8 = pVVar8;
-      pIVar9 = Microsoft::Xbox::Services::Privacy::__IPrivacyServicePublicNonVirtuals::
+      local_f8 = __param0;
+      pIVar7 = Microsoft::Xbox::Services::Privacy::__IPrivacyServicePublicNonVirtuals::
                CheckMultiplePermissionsWithMultipleTargetUsersAsync
                          ((__IPrivacyServicePublicNonVirtuals *)this_00,
-                          (IVectorView<Platform::String__> *)pVVar8,
-                          (IVectorView<Platform::String__> *)pVVar7);
-      local_d8 = pIVar9;
-      if (pIVar9 != (IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult__>__>
+                          (IVectorView<Platform::String__> *)__param0,
+                          (IVectorView<Platform::String__> *)__param1);
+      local_d8 = pIVar7;
+      if (pIVar7 != (IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult__>__>
                      *)0x0) {
-        (**(code **)(*(longlong *)pIVar9 + 8))(pIVar9);
-        local_d8 = pIVar9;
-        (**(code **)(*(longlong *)pIVar9 + 0x10))(pIVar9);
+        (**(code **)(*(longlong *)pIVar7 + 8))(pIVar7);
+        local_d8 = pIVar7;
+        (**(code **)(*(longlong *)pIVar7 + 0x10))(pIVar7);
       }
-      if (pVVar8 != (VectorView<Platform::String__,std::equal_to<Platform::String__>,1> *)0x0) {
-        (**(code **)(pVVar8->_padding_ + 0x10))(pVVar8);
+      if (__param0 != (VectorView<Platform::String__,std::equal_to<Platform::String__>,1> *)0x0) {
+        (**(code **)(__param0->_padding_ + 0x10))(__param0);
       }
-      if (pVVar7 != (VectorView<Platform::String__,std::equal_to<Platform::String__>,1> *)0x0) {
-        (**(code **)(pVVar7->_padding_ + 0x10))(pVVar7);
+      if (__param1 != (VectorView<Platform::String__,std::equal_to<Platform::String__>,1> *)0x0) {
+        (**(code **)(__param1->_padding_ + 0x10))(__param1);
       }
-      ptVar10 = Concurrency::task_options::task_options(&local_a0);
+      ptVar8 = Concurrency::task_options::task_options(&local_a0);
       this_01 = Concurrency::
                 create_task<Windows::Foundation::IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult__>__>__>
                           ((task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult__>__>
-                            *)local_b0,pIVar9,ptVar10);
+                            *)local_b0,pIVar7,ptVar8);
       local_res18 = (VectorView<Platform::String__,std::equal_to<Platform::String__>,1> *)
-                    CONCAT44(local_res18._4_4_,param_1);
+                    CONCAT44(local_res18._4_4_,controllerIndex);
       Concurrency::
       task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult_^>_^>
       ::then<<lambda_b7084e662869f29cb6fb57e918b8484d>_>
@@ -1118,9 +1120,9 @@ XB3_Privacy_GetUserPrivacyDetailsForUsers
           }
         }
       }
-      if (pIVar9 != (IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult__>__>
+      if (pIVar7 != (IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult__>__>
                      *)0x0) {
-        (**(code **)(*(longlong *)pIVar9 + 0x10))(pIVar9);
+        (**(code **)(*(longlong *)pIVar7 + 0x10))(pIVar7);
       }
       if (this_00 != (PrivacyService *)0x0) {
         (**(code **)(*(longlong *)this_00 + 0x10))(this_00);
@@ -1140,15 +1142,15 @@ XB3_Privacy_GetUserPrivacyDetailsForUsers
 void __cdecl
 __abi_winrt_ptrto_delegate_dtor<Windows::Foundation::AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult__>__>_>
           (AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult__>__>
-           *param_1)
+           *__objArg)
 
 {
-  if (param_1 !=
+  if (__objArg !=
       (AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult__>__>
        *)0x0) {
                     /* WARNING: Could not recover jumptable at 0x0001428b5eb8. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    (**(code **)(param_1->_padding_ + 0x10))();
+    (**(code **)(__objArg->_padding_ + 0x10))();
     return;
   }
   return;
@@ -1165,7 +1167,7 @@ void __thiscall
 <lambda_b7084e662869f29cb6fb57e918b8484d>::operator()
           (<lambda_b7084e662869f29cb6fb57e918b8484d> *this,
           task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult__>__>
-          *param_1)
+          *t)
 
 {
   longlong *plVar1;
@@ -1207,7 +1209,7 @@ void __thiscall
   local_58 = 0xfffffffffffffffe;
   pIVar9 = Concurrency::
            task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult_^>_^>
-           ::get(param_1);
+           ::get(t);
   local_res18 = pIVar9;
   local_60 = pIVar9;
   local_50 = pIVar9;
@@ -1246,7 +1248,7 @@ void __thiscall
                      *)0x0) {
         (**(code **)(*(longlong *)pIVar9 + 0x10))(pIVar9);
       }
-      plVar3 = *(longlong **)&(param_1->_M_Impl).field_0x8;
+      plVar3 = *(longlong **)&(t->_M_Impl).field_0x8;
       if (plVar3 != (longlong *)0x0) {
         LOCK();
         plVar1 = plVar3 + 1;
@@ -1478,7 +1480,7 @@ undefined *
 
 void __cdecl
 Concurrency::details::_ScheduleFuncWithAutoInline
-          (function<void___cdecl(void)> *param_1,_TaskInliningMode param_2)
+          (function<void___cdecl(void)> *_Func,_TaskInliningMode _InliningMode)
 
 {
   int *piVar1;
@@ -1503,14 +1505,14 @@ Concurrency::details::_ScheduleFuncWithAutoInline
   }
   else {
     ppuVar6[7] = (undefined *)0x0;
-    puVar4 = *(undefined8 **)&param_1->field_0x38;
+    puVar4 = *(undefined8 **)&_Func->field_0x38;
     local_res20 = ppuVar6;
     if (puVar4 != (undefined8 *)0x0) {
       puVar7 = (undefined *)(**(code **)*puVar4)(puVar4,ppuVar6);
       ppuVar6[7] = puVar7;
     }
   }
-  if (param_2 != _ForceInline) {
+  if (_InliningMode != _ForceInline) {
     psVar8 = get_ambient_scheduler();
     plVar9 = (longlong *)0x0;
     if (*(longlong *)&psVar8->field_0x8 != 0) {
@@ -1557,7 +1559,7 @@ Concurrency::details::_ScheduleFuncWithAutoInline
 // global s_privacyCheckIsInProgress 1564998e8 HighGlobal bool (1)
 // global s_permissionIds 1564998d0 HighGlobal Vector<Platform::String_^,std::equal_to<Platform::String_^>,1> * (8)
 
-void __cdecl XB3_Privacy_GetCrossplayPrivacy(int param_1)
+void __cdecl XB3_Privacy_GetCrossplayPrivacy(int controllerIndex)
 
 {
   longlong *plVar1;
@@ -1569,11 +1571,11 @@ void __cdecl XB3_Privacy_GetCrossplayPrivacy(int param_1)
   User *pUVar6;
   XboxLiveContext *this_00;
   PrivacyService *this_01;
-  VectorView<Platform::String__,std::equal_to<Platform::String__>,1> *pVVar7;
-  VectorView<Platform::String__,std::equal_to<Platform::String__>,1> *pVVar8;
+  VectorView<Platform::String__,std::equal_to<Platform::String__>,1> *__param1;
+  VectorView<Platform::String__,std::equal_to<Platform::String__>,1> *__param0;
   IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult__>__>
-  *pIVar9;
-  task_options *ptVar10;
+  *pIVar7;
+  task_options *ptVar8;
   task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult__>__>
   *this_02;
   Vector<Platform::String__,std::equal_to<Platform::String__>,1> *local_res10;
@@ -1596,7 +1598,7 @@ void __cdecl XB3_Privacy_GetCrossplayPrivacy(int param_1)
   task_options local_a0;
   
   local_100 = 0xfffffffffffffffe;
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_privacy.cpp",0x215,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
@@ -1625,7 +1627,7 @@ void __cdecl XB3_Privacy_GetCrossplayPrivacy(int param_1)
   }
   Platform::Collections::Vector<Platform::String_^,std::equal_to<Platform::String_^>,1>::[Windows::
   Foundation::Collections::IVector<Platform::String_^>]::Append(this,local_res20);
-  pUVar6 = Live_GetCachedXboxUser(param_1);
+  pUVar6 = Live_GetCachedXboxUser(controllerIndex);
   local_res10 = (Vector<Platform::String__,std::equal_to<Platform::String__>,1> *)pUVar6;
   local_120 = pUVar6;
   if (pUVar6 != (User *)0x0) {
@@ -1636,7 +1638,7 @@ void __cdecl XB3_Privacy_GetCrossplayPrivacy(int param_1)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_privacy.cpp",0x223,
                          ASSERT_TYPE_ASSERT,"(users->Size <= 256)","%s");
     }
-    this_00 = Live_GetUsersXboxLiveContext(param_1);
+    this_00 = Live_GetUsersXboxLiveContext(controllerIndex);
     local_118 = this_00;
     local_f8 = this_00;
     if (this_00 != (XboxLiveContext *)0x0) {
@@ -1655,54 +1657,54 @@ void __cdecl XB3_Privacy_GetCrossplayPrivacy(int param_1)
                  "%s: Fetching crossplay privacy settings for controller index %d with a request size of %d\n"
                 );
       local_res10 = Platform::Details::Heap::Allocate(0x58,0x70);
-      pVVar7 = Platform::Collections::
-               VectorView<Platform::String_^,std::equal_to<Platform::String_^>,1>::
-               VectorView<Platform::String__,std::equal_to<Platform::String__>,1>
-                         ((VectorView<Platform::String__,std::equal_to<Platform::String__>,1> *)
-                          local_res10,&this->m_ctr,&this->m_vec);
-      if (pVVar7 != (VectorView<Platform::String__,std::equal_to<Platform::String__>,1> *)0x0) {
-        local_res10 = (Vector<Platform::String__,std::equal_to<Platform::String__>,1> *)pVVar7;
-        (**(code **)(pVVar7->_padding_ + 8))(pVVar7);
-        (**(code **)(pVVar7->_padding_ + 0x10))(pVVar7);
+      __param1 = Platform::Collections::
+                 VectorView<Platform::String_^,std::equal_to<Platform::String_^>,1>::
+                 VectorView<Platform::String__,std::equal_to<Platform::String__>,1>
+                           ((VectorView<Platform::String__,std::equal_to<Platform::String__>,1> *)
+                            local_res10,&this->m_ctr,&this->m_vec);
+      if (__param1 != (VectorView<Platform::String__,std::equal_to<Platform::String__>,1> *)0x0) {
+        local_res10 = (Vector<Platform::String__,std::equal_to<Platform::String__>,1> *)__param1;
+        (**(code **)(__param1->_padding_ + 8))(__param1);
+        (**(code **)(__param1->_padding_ + 0x10))(__param1);
       }
       pVVar4 = s_permissionIds;
-      local_res10 = (Vector<Platform::String__,std::equal_to<Platform::String__>,1> *)pVVar7;
+      local_res10 = (Vector<Platform::String__,std::equal_to<Platform::String__>,1> *)__param1;
       local_138 = Platform::Details::Heap::Allocate(0x58,0x70);
-      pVVar8 = Platform::Collections::
-               VectorView<Platform::String_^,std::equal_to<Platform::String_^>,1>::
-               VectorView<Platform::String__,std::equal_to<Platform::String__>,1>
-                         (local_138,&pVVar4->m_ctr,&pVVar4->m_vec);
-      if (pVVar8 != (VectorView<Platform::String__,std::equal_to<Platform::String__>,1> *)0x0) {
-        local_138 = pVVar8;
-        (**(code **)(pVVar8->_padding_ + 8))(pVVar8);
-        (**(code **)(pVVar8->_padding_ + 0x10))(pVVar8);
+      __param0 = Platform::Collections::
+                 VectorView<Platform::String_^,std::equal_to<Platform::String_^>,1>::
+                 VectorView<Platform::String__,std::equal_to<Platform::String__>,1>
+                           (local_138,&pVVar4->m_ctr,&pVVar4->m_vec);
+      if (__param0 != (VectorView<Platform::String__,std::equal_to<Platform::String__>,1> *)0x0) {
+        local_138 = __param0;
+        (**(code **)(__param0->_padding_ + 8))(__param0);
+        (**(code **)(__param0->_padding_ + 0x10))(__param0);
       }
-      local_138 = pVVar8;
-      pIVar9 = Microsoft::Xbox::Services::Privacy::__IPrivacyServicePublicNonVirtuals::
+      local_138 = __param0;
+      pIVar7 = Microsoft::Xbox::Services::Privacy::__IPrivacyServicePublicNonVirtuals::
                CheckMultiplePermissionsWithMultipleTargetUsersAsync
                          ((__IPrivacyServicePublicNonVirtuals *)this_01,
-                          (IVectorView<Platform::String__> *)pVVar8,
-                          (IVectorView<Platform::String__> *)pVVar7);
-      local_108 = pIVar9;
-      if (pIVar9 != (IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult__>__>
+                          (IVectorView<Platform::String__> *)__param0,
+                          (IVectorView<Platform::String__> *)__param1);
+      local_108 = pIVar7;
+      if (pIVar7 != (IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult__>__>
                      *)0x0) {
-        (**(code **)(*(longlong *)pIVar9 + 8))(pIVar9);
-        local_108 = pIVar9;
-        (**(code **)(*(longlong *)pIVar9 + 0x10))(pIVar9);
+        (**(code **)(*(longlong *)pIVar7 + 8))(pIVar7);
+        local_108 = pIVar7;
+        (**(code **)(*(longlong *)pIVar7 + 0x10))(pIVar7);
       }
-      if (pVVar8 != (VectorView<Platform::String__,std::equal_to<Platform::String__>,1> *)0x0) {
-        (**(code **)(pVVar8->_padding_ + 0x10))(pVVar8);
+      if (__param0 != (VectorView<Platform::String__,std::equal_to<Platform::String__>,1> *)0x0) {
+        (**(code **)(__param0->_padding_ + 0x10))(__param0);
       }
-      if (pVVar7 != (VectorView<Platform::String__,std::equal_to<Platform::String__>,1> *)0x0) {
-        (**(code **)(pVVar7->_padding_ + 0x10))(pVVar7);
+      if (__param1 != (VectorView<Platform::String__,std::equal_to<Platform::String__>,1> *)0x0) {
+        (**(code **)(__param1->_padding_ + 0x10))(__param1);
       }
-      ptVar10 = Concurrency::task_options::task_options(&local_a0);
+      ptVar8 = Concurrency::task_options::task_options(&local_a0);
       this_02 = Concurrency::
                 create_task<Windows::Foundation::IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult__>__>__>
                           ((task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult__>__>
-                            *)local_e0,pIVar9,ptVar10);
+                            *)local_e0,pIVar7,ptVar8);
       local_res10 = (Vector<Platform::String__,std::equal_to<Platform::String__>,1> *)
-                    CONCAT44(local_res10._4_4_,param_1);
+                    CONCAT44(local_res10._4_4_,controllerIndex);
       Concurrency::
       task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult_^>_^>
       ::then<<lambda_8c70ec2fca17549e113f7b2056d924e0>_>
@@ -1744,9 +1746,9 @@ void __cdecl XB3_Privacy_GetCrossplayPrivacy(int param_1)
           }
         }
       }
-      if (pIVar9 != (IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult__>__>
+      if (pIVar7 != (IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult__>__>
                      *)0x0) {
-        (**(code **)(*(longlong *)pIVar9 + 0x10))(pIVar9);
+        (**(code **)(*(longlong *)pIVar7 + 0x10))(pIVar7);
       }
       if (this_01 != (PrivacyService *)0x0) {
         (**(code **)(*(longlong *)this_01 + 0x10))(this_01);
@@ -1777,7 +1779,7 @@ void __thiscall
 <lambda_8c70ec2fca17549e113f7b2056d924e0>::operator()
           (<lambda_8c70ec2fca17549e113f7b2056d924e0> *this,
           task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult__>__>
-          *param_1)
+          *t)
 
 {
   int *piVar1;
@@ -1817,7 +1819,7 @@ void __thiscall
   local_68 = 0xfffffffffffffffe;
   pIVar7 = Concurrency::
            task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult_^>_^>
-           ::get(param_1);
+           ::get(t);
   local_res18 = pIVar7;
   local_70 = pIVar7;
   local_60 = pIVar7;
@@ -1843,7 +1845,7 @@ void __thiscall
                      *)0x0) {
         (**(code **)(*(longlong *)pIVar7 + 0x10))(pIVar7);
       }
-      plVar9 = *(longlong **)&(param_1->_M_Impl).field_0x8;
+      plVar9 = *(longlong **)&(t->_M_Impl).field_0x8;
       if (plVar9 != (longlong *)0x0) {
         LOCK();
         plVar8 = plVar9 + 1;
@@ -2093,7 +2095,7 @@ void __cdecl XB3_Privacy_GetMuteListComplete(void)
 
 // 1428BA370  XB3_Privacy_GetMuteList  (xb3/xb3_privacy.cpp:646)
 
-void __cdecl XB3_Privacy_GetMuteList(int param_1)
+void __cdecl XB3_Privacy_GetMuteList(int controllerIndex)
 
 {
   longlong *plVar1;
@@ -2114,19 +2116,19 @@ void __cdecl XB3_Privacy_GetMuteList(int param_1)
   undefined1 local_b0 [16];
   task_options local_a0;
   
-  if (s_muteListFetchData[param_1].shouldFetchMuteList == false) {
+  if (s_muteListFetchData[controllerIndex].shouldFetchMuteList == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_privacy.cpp",0x287,
                        ASSERT_TYPE_ASSERT,
                        "(s_muteListFetchData[controllerIndex].shouldFetchMuteList)","%s");
   }
-  if ((uint)param_1 < 8) {
-    pUVar6 = Live_GetCachedXboxUser(param_1);
+  if ((uint)controllerIndex < 8) {
+    pUVar6 = Live_GetCachedXboxUser(controllerIndex);
     local_res10 = (IAsyncOperation<Windows::Foundation::Collections::IVectorView<Platform::String__>__>
                    *)0x0;
     if (pUVar6 != (User *)0x0) {
       local_res20 = pUVar6;
-      this = Live_GetUsersXboxLiveContext(param_1);
+      this = Live_GetUsersXboxLiveContext(controllerIndex);
       local_res10 = (IAsyncOperation<Windows::Foundation::Collections::IVectorView<Platform::String__>__>
                      *)0x0;
       if (this != (XboxLiveContext *)0x0) {
@@ -2136,8 +2138,8 @@ void __cdecl XB3_Privacy_GetMuteList(int param_1)
                        *)0x0;
         if (pPVar7 != (PrivacyService *)0x0) {
           Com_Printf(0x19,"Fetching mute list for controller index %d\n");
-          s_muteListFetchData[param_1].shouldFetchMuteList = false;
-          s_muteListFetchData[param_1].fetching = true;
+          s_muteListFetchData[controllerIndex].shouldFetchMuteList = false;
+          s_muteListFetchData[controllerIndex].fetching = true;
           local_res10 = (IAsyncOperation<Windows::Foundation::Collections::IVectorView<Platform::String__>__>
                          *)0x0;
           iVar5 = (**(code **)(*(longlong *)pPVar7 + 0x48))(pPVar7,&local_res10);
@@ -2162,7 +2164,7 @@ void __cdecl XB3_Privacy_GetMuteList(int param_1)
                     create_task<Windows::Foundation::IAsyncOperation<Windows::Foundation::Collections::IVectorView<Platform::String__>__>__>
                               ((task<Windows::Foundation::Collections::IVectorView<Platform::String__>__>
                                 *)local_b0,pIVar4,ptVar8);
-          local_res8[0].controllerIndex = param_1;
+          local_res8[0].controllerIndex = controllerIndex;
           Concurrency::task<Windows::Foundation::Collections::IVectorView<Platform::String_^>_^>::
           then<<lambda_7774803703cddf44b1c5581e3f7b1e81>_>
                     (this_00,(task<void> *)local_c0,local_res8);
@@ -2226,7 +2228,7 @@ void __cdecl XB3_Privacy_GetMuteList(int param_1)
 void __thiscall
 <lambda_7774803703cddf44b1c5581e3f7b1e81>::operator()
           (<lambda_7774803703cddf44b1c5581e3f7b1e81> *this,
-          task<Windows::Foundation::Collections::IVectorView<Platform::String__>__> *param_1)
+          task<Windows::Foundation::Collections::IVectorView<Platform::String__>__> *t)
 
 {
   longlong *plVar1;
@@ -2242,8 +2244,8 @@ void __thiscall
   String *pSVar10;
   String *pSVar11;
   undefined8 in_R9;
+  String *stringXUID;
   String *pSVar12;
-  String *pSVar13;
   IVectorView<Platform::String__> *local_res18;
   longlong local_res20;
   String *local_80;
@@ -2255,11 +2257,11 @@ void __thiscall
   task_canceled local_50;
   
   local_60 = 0xfffffffffffffffe;
-  if (*(_Task_impl_base **)&param_1->_M_Impl == (_Task_impl_base *)0x0) {
+  if (*(_Task_impl_base **)&t->_M_Impl == (_Task_impl_base *)0x0) {
                     /* WARNING: Subroutine does not return */
     Concurrency::details::_DefaultTaskHelper::_NoCallOnDefaultTask_ErrorImpl();
   }
-  tVar5 = Concurrency::details::_Task_impl_base::_Wait(*(_Task_impl_base **)&param_1->_M_Impl);
+  tVar5 = Concurrency::details::_Task_impl_base::_Wait(*(_Task_impl_base **)&t->_M_Impl);
   if (tVar5 == canceled) {
     this_00 = (exception *)Concurrency::task_canceled::task_canceled(&local_50);
                     /* WARNING: Subroutine does not return */
@@ -2267,7 +2269,7 @@ void __thiscall
   }
   pIVar8 = Platform::Agile<Windows::Foundation::Collections::IVectorView<Platform::String_^>_^,1>::
            Get((Agile<Windows::Foundation::Collections::IVectorView<Platform::String__>__,1> *)
-               (*(longlong *)&param_1->_M_Impl + 0x170));
+               (*(longlong *)&t->_M_Impl + 0x170));
   local_res18 = pIVar8;
   local_58 = pIVar8;
   if (pIVar8 != (IVectorView<Platform::String__> *)0x0) {
@@ -2293,10 +2295,10 @@ void __thiscall
   Com_Printf(0x19,"Received privacy settings for %d users\n");
   Voice_ClearXB3MuteList();
   pSVar11 = (String *)0x0;
-  for (pSVar13 = pSVar11; (int)pSVar13 < iVar6; pSVar13 = (String *)(ulonglong)((int)pSVar13 + 1)) {
+  for (pSVar12 = pSVar11; (int)pSVar12 < iVar6; pSVar12 = (String *)(ulonglong)((int)pSVar12 + 1)) {
     local_50._0_8_ = 0;
     local_res20 = 0;
-    iVar7 = (**(code **)(*(longlong *)pIVar8 + 0x30))(pIVar8,pSVar13,&local_res20,in_R9,0);
+    iVar7 = (**(code **)(*(longlong *)pIVar8 + 0x30))(pIVar8,pSVar12,&local_res20,in_R9,0);
     if (iVar7 < 0) {
                     /* WARNING: Subroutine does not return */
       __abi_WinRTraiseException(iVar7);
@@ -2309,18 +2311,18 @@ void __thiscall
       __abi_WinRTraiseException(iVar7);
     }
     __Platform_WindowsDeleteString(local_res20);
-    pSVar12 = pSVar11;
+    stringXUID = pSVar11;
     local_68 = pSVar10;
     if ((pSVar10 != (String *)0x0) &&
-       (iVar7 = __Platform_WindowsDuplicateString(pSVar10,&local_78), pSVar12 = local_78, iVar7 < 0)
-       ) {
+       (iVar7 = __Platform_WindowsDuplicateString(pSVar10,&local_78), stringXUID = local_78,
+       iVar7 < 0)) {
                     /* WARNING: Subroutine does not return */
       __abi_WinRTraiseException(iVar7);
     }
     __Platform_WindowsDeleteString(pSVar10);
-    ConvertPlatformStringToPlatformId(pSVar12,&local_70);
+    ConvertPlatformStringToPlatformId(stringXUID,&local_70);
     Voice_XB3MutePlayer(local_70);
-    __Platform_WindowsDeleteString(pSVar12);
+    __Platform_WindowsDeleteString(stringXUID);
   }
   pbVar9 = &s_muteListFetchData[0].fetching;
   do {
@@ -2332,7 +2334,7 @@ void __thiscall
     pbVar9 = pbVar9 + 8;
   } while ((longlong)pbVar9 < 0x1564a0235);
   (**(code **)(*(longlong *)pIVar8 + 0x10))(pIVar8);
-  plVar3 = *(longlong **)&(param_1->_M_Impl).field_0x8;
+  plVar3 = *(longlong **)&(t->_M_Impl).field_0x8;
   if (plVar3 != (longlong *)0x0) {
     LOCK();
     plVar1 = plVar3 + 1;
@@ -2388,7 +2390,7 @@ undefined * `XB3_Privacy_GetMuteList'::__l1::catch_15(void)
 // 1428B9120  XB3_Privacy_AddUserToCache  (xb3/xb3_privacy.cpp:807)
 // global s_nextAvailableSlotInCache 1564998ec HighGlobal int (4)
 
-bool __cdecl XB3_Privacy_AddUserToCache(int param_1,ulong64 param_2)
+bool __cdecl XB3_Privacy_AddUserToCache(int controllerIndex,ulong64 userId)
 
 {
   uint uVar1;
@@ -2399,12 +2401,12 @@ bool __cdecl XB3_Privacy_AddUserToCache(int param_1,ulong64 param_2)
   longlong lVar6;
   int iVar7;
   uint uVar8;
+  uint userIndex;
   uint uVar9;
-  uint uVar10;
   
   uVar4 = 0;
   uVar8 = 0xffffffff;
-  uVar9 = 0xffffffff;
+  userIndex = 0xffffffff;
   if (0xff < (uint)s_nextAvailableSlotInCache) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_privacy.cpp",0x2fe,
@@ -2433,24 +2435,24 @@ bool __cdecl XB3_Privacy_AddUserToCache(int param_1,ulong64 param_2)
       }
       break;
     }
-    uVar10 = iVar3 - s_privacyDetails[s_nextAvailableSlotInCache].lastQueriedTime;
-    uVar1 = uVar9;
+    uVar9 = iVar3 - s_privacyDetails[s_nextAvailableSlotInCache].lastQueriedTime;
+    uVar1 = userIndex;
     uVar2 = uVar4;
-    if (uVar4 < uVar10) {
+    if (uVar4 < uVar9) {
       lVar6 = 0;
       pXVar5 = s_privacyDetails[s_nextAvailableSlotInCache].updateState;
       do {
-        uVar1 = uVar9;
+        uVar1 = userIndex;
         uVar2 = uVar4;
         if (*pXVar5 == PRIVACY_UPDATE_STATE_UPDATING) break;
         lVar6 = lVar6 + 1;
         pXVar5 = pXVar5 + 1;
         uVar1 = s_nextAvailableSlotInCache;
-        uVar2 = uVar10;
+        uVar2 = uVar9;
       } while (lVar6 < 8);
     }
     uVar4 = uVar2;
-    uVar9 = uVar1;
+    userIndex = uVar1;
     s_nextAvailableSlotInCache = s_nextAvailableSlotInCache + 1U & 0x800000ff;
     if (s_nextAvailableSlotInCache < 0) {
       s_nextAvailableSlotInCache = (s_nextAvailableSlotInCache - 1U | 0xffffff00) + 1;
@@ -2466,18 +2468,18 @@ bool __cdecl XB3_Privacy_AddUserToCache(int param_1,ulong64 param_2)
     iVar7 = iVar7 + 1;
   } while (iVar7 < 0x100);
   if (uVar8 != 0xffffffff) {
-    uVar9 = uVar8;
+    userIndex = uVar8;
   }
-  if ((int)uVar9 < 0) {
+  if ((int)userIndex < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_privacy.cpp",0x33f,
                        ASSERT_TYPE_ASSERT,"","No free slot found in the privacy settings cache\n");
   }
   iVar3 = Sys_Milliseconds();
-  XB3_Privacy_ResetUserDataAtIndex(uVar9);
-  s_privacyDetails[(int)uVar9].userId = param_2;
-  s_privacyDetails[(int)uVar9].lastQueriedTime = iVar3;
-  s_privacyDetails[(int)uVar9].updateState[param_1] = PRIVACY_UPDATE_STATE_PENDING;
+  XB3_Privacy_ResetUserDataAtIndex(userIndex);
+  s_privacyDetails[(int)userIndex].userId = userId;
+  s_privacyDetails[(int)userIndex].lastQueriedTime = iVar3;
+  s_privacyDetails[(int)userIndex].updateState[controllerIndex] = PRIVACY_UPDATE_STATE_PENDING;
   Com_Printf(0x19,"Adding xuid: %llu at slot %d\n");
   return true;
 }
@@ -2486,27 +2488,28 @@ bool __cdecl XB3_Privacy_AddUserToCache(int param_1,ulong64 param_2)
 // 1428BA710  XB3_Privacy_GetPrivacySettingsForUser  (xb3/xb3_privacy.cpp:839)
 
 bool __cdecl
-XB3_Privacy_GetPrivacySettingsForUser(int param_1,ulong64 param_2,XB3PrivacyPermissionId param_3)
+XB3_Privacy_GetPrivacySettingsForUser
+          (int controllerIndex,ulong64 targetUserId,XB3PrivacyPermissionId targetPermissionId)
 
 {
   bool bVar1;
   int iVar2;
   int iVar3;
   
-  if (2 < (int)param_3) {
+  if (2 < (int)targetPermissionId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_privacy.cpp",0x34d,
                        ASSERT_TYPE_ASSERT,"(targetPermissionId < PERMISSION_COUNT)","%s");
   }
-  iVar2 = XB3_Privacy_GetArrayIndexFromPlatformId(param_2);
+  iVar2 = XB3_Privacy_GetArrayIndexFromPlatformId(targetUserId);
   if (-1 < iVar2) {
     iVar3 = Sys_Milliseconds();
     s_privacyDetails[iVar2].lastQueriedTime = iVar3;
-    return s_privacyDetails[iVar2].privacySettings[param_1][(int)param_3];
+    return s_privacyDetails[iVar2].privacySettings[controllerIndex][(int)targetPermissionId];
   }
-  bVar1 = XB3_Privacy_AddUserToCache(param_1,param_2);
+  bVar1 = XB3_Privacy_AddUserToCache(controllerIndex,targetUserId);
   if (bVar1) {
-    s_isListDirty[param_1] = true;
+    s_isListDirty[controllerIndex] = true;
   }
   return false;
 }
@@ -2515,24 +2518,24 @@ XB3_Privacy_GetPrivacySettingsForUser(int param_1,ulong64 param_2,XB3PrivacyPerm
 // 1428B9400  XB3_Privacy_BeginFetchMuteList  (xb3/xb3_privacy.cpp:872)
 // global DVARINT_xb3_mutelist_fetch_delay 150a50c40 HighGlobal dvar_t * (8)
 
-void __cdecl XB3_Privacy_BeginFetchMuteList(int param_1)
+void __cdecl XB3_Privacy_BeginFetchMuteList(int controllerIndex)
 
 {
-  dvar_t *pdVar1;
+  dvar_t *dvar;
+  int iVar1;
   int iVar2;
-  int iVar3;
   
-  pdVar1 = DVARINT_xb3_mutelist_fetch_delay;
-  if (7 < (uint)param_1) {
+  dvar = DVARINT_xb3_mutelist_fetch_delay;
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_privacy.cpp",0x369,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  s_muteListFetchData[param_1].shouldFetchMuteList = true;
-  iVar2 = Dvar_GetInt_Internal_DebugName(pdVar1,"xb3_mutelist_fetch_delay");
-  iVar3 = Sys_Milliseconds();
-  s_muteListFetchData[param_1].nextMuteFetchTime = iVar2 + iVar3;
+  s_muteListFetchData[controllerIndex].shouldFetchMuteList = true;
+  iVar1 = Dvar_GetInt_Internal_DebugName(dvar,"xb3_mutelist_fetch_delay");
+  iVar2 = Sys_Milliseconds();
+  s_muteListFetchData[controllerIndex].nextMuteFetchTime = iVar1 + iVar2;
   return;
 }
 
@@ -2540,46 +2543,46 @@ void __cdecl XB3_Privacy_BeginFetchMuteList(int param_1)
 // 1428BB3B0  XB3_Privacy_RefetchAllPrivacy  (xb3/xb3_privacy.cpp:880)
 // global DVARINT_xb3_mutelist_fetch_delay 150a50c40 HighGlobal dvar_t * (8)
 
-void __cdecl XB3_Privacy_RefetchAllPrivacy(int param_1)
+void __cdecl XB3_Privacy_RefetchAllPrivacy(int controllerIndex)
 
 {
-  dvar_t *pdVar1;
+  dvar_t *dvar;
+  int iVar1;
   int iVar2;
-  int iVar3;
-  XB3PrivacyUpdateState *pXVar4;
-  PrivacyDetailsStruct *pPVar5;
-  uint uVar6;
+  XB3PrivacyUpdateState *pXVar3;
+  PrivacyDetailsStruct *pPVar4;
+  uint uVar5;
   
-  pdVar1 = DVARINT_xb3_mutelist_fetch_delay;
-  if (7 < param_1) {
+  dvar = DVARINT_xb3_mutelist_fetch_delay;
+  if (7 < controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_privacy.cpp",0x371,
                        ASSERT_TYPE_ASSERT,"(controllerIndex < 8)","%s");
   }
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_privacy.cpp",0x369,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  s_muteListFetchData[param_1].shouldFetchMuteList = true;
-  iVar2 = Dvar_GetInt_Internal_DebugName(pdVar1,"xb3_mutelist_fetch_delay");
-  iVar3 = Sys_Milliseconds();
-  pPVar5 = s_privacyDetails;
-  uVar6 = 0;
-  s_muteListFetchData[param_1].nextMuteFetchTime = iVar2 + iVar3;
-  s_crossplayPrivacy.crossPlatformUser.updateState[param_1] = PRIVACY_UPDATE_STATE_PENDING;
-  pXVar4 = s_privacyDetails[0].updateState + param_1;
+  s_muteListFetchData[controllerIndex].shouldFetchMuteList = true;
+  iVar1 = Dvar_GetInt_Internal_DebugName(dvar,"xb3_mutelist_fetch_delay");
+  iVar2 = Sys_Milliseconds();
+  pPVar4 = s_privacyDetails;
+  uVar5 = 0;
+  s_muteListFetchData[controllerIndex].nextMuteFetchTime = iVar1 + iVar2;
+  s_crossplayPrivacy.crossPlatformUser.updateState[controllerIndex] = PRIVACY_UPDATE_STATE_PENDING;
+  pXVar3 = s_privacyDetails[0].updateState + controllerIndex;
   do {
-    if (pPVar5->userId != 0) {
-      pXVar4[8] = 0;
-      *pXVar4 = PRIVACY_UPDATE_STATE_PENDING;
-      s_isListDirty[param_1] = true;
+    if (pPVar4->userId != 0) {
+      pXVar3[8] = 0;
+      *pXVar3 = PRIVACY_UPDATE_STATE_PENDING;
+      s_isListDirty[controllerIndex] = true;
     }
-    uVar6 = uVar6 + 1;
-    pPVar5 = pPVar5 + 1;
-    pXVar4 = pXVar4 + 0x1a;
-  } while (uVar6 < 0x100);
+    uVar5 = uVar5 + 1;
+    pPVar4 = pPVar4 + 1;
+    pXVar3 = pXVar3 + 0x1a;
+  } while (uVar5 < 0x100);
   return;
 }
 
@@ -2591,18 +2594,18 @@ Platform::Details::
 __abi_FunctorCapture<<lambda_5a6d6b12586caee51b14878f34fd0b0e>,void,Windows::Foundation::IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult_^>_^>_^,enum_Windows::Foundation::AsyncStatus>
 ::Invoke(void *this,
         IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult__>__>
-        *param_1,AsyncStatus param_2)
+        *<__args_0>,AsyncStatus <__args_1>)
 
 {
   <lambda_5a6d6b12586caee51b14878f34fd0b0e>::operator()
-            ((void *)((longlong)this + 8),param_1,param_2);
+            ((void *)((longlong)this + 8),<__args_0>,<__args_1>);
   return;
 }
 
 
 // 1428B9550  XB3_Privacy_CanCommunicateWithCrossplayUser  (xb3/xb3_privacy.cpp:902)
 
-bool __cdecl XB3_Privacy_CanCommunicateWithCrossplayUser(int param_1,XUID param_2)
+bool __cdecl XB3_Privacy_CanCommunicateWithCrossplayUser(int controllerIndex,XUID xuid)
 
 {
   bool bVar1;
@@ -2611,8 +2614,8 @@ bool __cdecl XB3_Privacy_CanCommunicateWithCrossplayUser(int param_1,XUID param_
   longlong lVar3;
   XUID local_res10 [3];
   
-  local_res10[0].m_id = param_2.m_id;
-  if (7 < (uint)param_1) {
+  local_res10[0].m_id = xuid.m_id;
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_privacy.cpp",0x387,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
@@ -2624,52 +2627,52 @@ bool __cdecl XB3_Privacy_CanCommunicateWithCrossplayUser(int param_1,XUID param_
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_privacy.cpp",0x388,
                        ASSERT_TYPE_ASSERT,"(xuid.IsValid())","%s");
   }
-  if (param_1 == -1) {
+  if (controllerIndex == -1) {
     return false;
   }
   this = Online_Friends::GetInstance();
-  iVar2 = Online_Friends::Crossplay_FindIndex(this,param_1,local_res10[0]);
+  iVar2 = Online_Friends::Crossplay_FindIndex(this,controllerIndex,local_res10[0]);
   lVar3 = 0x1564a010e;
   if (iVar2 == -1) {
     lVar3 = 0x1564a0176;
   }
-  return (bool)*(undefined1 *)(lVar3 + (longlong)param_1 * 3);
+  return (bool)*(undefined1 *)(lVar3 + (longlong)controllerIndex * 3);
 }
 
 
 // 1428B9660  XB3_Privacy_CanCommunicateWithCrossplayUsers  (xb3/xb3_privacy.cpp:929)
 
-bool __cdecl XB3_Privacy_CanCommunicateWithCrossplayUsers(int param_1)
+bool __cdecl XB3_Privacy_CanCommunicateWithCrossplayUsers(int controllerIndex)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_privacy.cpp",0x3a2,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  if (param_1 == -1) {
+  if (controllerIndex == -1) {
     return false;
   }
-  return s_crossplayPrivacy.crossPlatformUser.privacySettings[param_1][2];
+  return s_crossplayPrivacy.crossPlatformUser.privacySettings[controllerIndex][2];
 }
 
 
 // 1428B94C0  XB3_Privacy_CanCommunicateWithCrossplayFriends  (xb3/xb3_privacy.cpp:940)
 
-bool __cdecl XB3_Privacy_CanCommunicateWithCrossplayFriends(int param_1)
+bool __cdecl XB3_Privacy_CanCommunicateWithCrossplayFriends(int controllerIndex)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_privacy.cpp",0x3ad,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  if (param_1 == -1) {
+  if (controllerIndex == -1) {
     return false;
   }
-  return s_crossplayPrivacy.crossPlatformFriend.privacySettings[param_1][2];
+  return s_crossplayPrivacy.crossPlatformFriend.privacySettings[controllerIndex][2];
 }
 
 
@@ -2679,9 +2682,9 @@ void __cdecl
 std::
 _Enable_shared_from_this1<Concurrency::details::_Task_impl<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult__>__>,Concurrency::details::_Task_impl<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult__>__>_>
           (shared_ptr<Concurrency::details::_Task_impl<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult__>__>_>
-           *param_1,
+           *__formal,
           _Task_impl<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult__>__>
-          *param_2,integral_constant<bool,0> param_3)
+          *__formal_2,integral_constant<bool,0> __formal_3)
 
 {
   return;
@@ -2694,9 +2697,8 @@ void __cdecl
 std::
 _Enable_shared_from_this<Concurrency::details::_Task_impl<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult__>__>,Concurrency::details::_Task_impl<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult__>__>_>
           (shared_ptr<Concurrency::details::_Task_impl<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult__>__>_>
-           *param_1,
-          _Task_impl<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult__>__>
-          *param_2)
+           *_This,_Task_impl<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult__>__>
+                  *_Ptr)
 
 {
   return;
@@ -2710,7 +2712,7 @@ _Func_base<unsigned_char,Concurrency::task<Windows::Foundation::Collections::IVe
 std::
 _Func_impl_no_alloc<<lambda_0eeaabf1004de2933f5e03f6edf3a766>,unsigned_char,Concurrency::task<Windows::Foundation::Collections::IVectorView<Platform::String_^>_^>_>
 ::_Copy(_Func_impl_no_alloc<<lambda_0eeaabf1004de2933f5e03f6edf3a766>,unsigned_char,Concurrency::task<Windows::Foundation::Collections::IVectorView<Platform::String__>__>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
   undefined8 *puVar1;
@@ -2744,12 +2746,12 @@ _Func_base<void,Concurrency::task<Windows::Foundation::Collections::IVectorView<
 std::
 _Func_impl_no_alloc<<lambda_7774803703cddf44b1c5581e3f7b1e81>,void,Concurrency::task<Windows::Foundation::Collections::IVectorView<Platform::String_^>_^>_>
 ::_Copy(_Func_impl_no_alloc<<lambda_7774803703cddf44b1c5581e3f7b1e81>,void,Concurrency::task<Windows::Foundation::Collections::IVectorView<Platform::String__>__>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = &_vftable_;
-  *(int *)((longlong)param_1 + 8) = (this->_Callee).controllerIndex;
-  return param_1;
+  *(undefined ***)_Where = &_vftable_;
+  *(int *)((longlong)_Where + 8) = (this->_Callee).controllerIndex;
+  return _Where;
 }
 
 
@@ -2760,12 +2762,12 @@ _Func_base<void,Concurrency::task<Windows::Foundation::Collections::IVectorView<
 std::
 _Func_impl_no_alloc<<lambda_8c70ec2fca17549e113f7b2056d924e0>,void,Concurrency::task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult_^>_^>_>
 ::_Copy(_Func_impl_no_alloc<<lambda_8c70ec2fca17549e113f7b2056d924e0>,void,Concurrency::task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult__>__>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = &_vftable_;
-  *(int *)((longlong)param_1 + 8) = (this->_Callee).controllerIndex;
-  return param_1;
+  *(undefined ***)_Where = &_vftable_;
+  *(int *)((longlong)_Where + 8) = (this->_Callee).controllerIndex;
+  return _Where;
 }
 
 
@@ -2773,21 +2775,21 @@ _Func_impl_no_alloc<<lambda_8c70ec2fca17549e113f7b2056d924e0>,void,Concurrency::
 
 _Func_base<void> * __thiscall
 std::_Func_impl_no_alloc<<lambda_a5de4f20fa0af5f6f895b209ab45ba47>,void>::_Copy
-          (_Func_impl_no_alloc<<lambda_a5de4f20fa0af5f6f895b209ab45ba47>,void> *this,void *param_1)
+          (_Func_impl_no_alloc<<lambda_a5de4f20fa0af5f6f895b209ab45ba47>,void> *this,void *_Where)
 
 {
   IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult__>__>
   *pIVar1;
   
-  *(undefined ***)param_1 = &_vftable_;
+  *(undefined ***)_Where = &_vftable_;
   pIVar1 = (this->_Callee)._AsyncOp;
   if (pIVar1 != (IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult__>__>
                  *)0x0) {
     (**(code **)(*(longlong *)pIVar1 + 8))(pIVar1);
   }
   *(IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult__>__>
-    **)((longlong)param_1 + 8) = pIVar1;
-  return param_1;
+    **)((longlong)_Where + 8) = pIVar1;
+  return _Where;
 }
 
 
@@ -2795,13 +2797,13 @@ std::_Func_impl_no_alloc<<lambda_a5de4f20fa0af5f6f895b209ab45ba47>,void>::_Copy
 
 _Func_base<void> * __thiscall
 std::_Func_impl_no_alloc<<lambda_b3b3aaf552392b47ef2b807d97f19845>,void>::_Copy
-          (_Func_impl_no_alloc<<lambda_b3b3aaf552392b47ef2b807d97f19845>,void> *this,void *param_1)
+          (_Func_impl_no_alloc<<lambda_b3b3aaf552392b47ef2b807d97f19845>,void> *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = &_vftable_;
+  *(undefined ***)_Where = &_vftable_;
   *(_Task_impl<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult__>__>
-    **)((longlong)param_1 + 8) = (this->_Callee).__this;
-  return param_1;
+    **)((longlong)_Where + 8) = (this->_Callee).__this;
+  return _Where;
 }
 
 
@@ -2812,7 +2814,7 @@ _Func_base<unsigned_char,Concurrency::task<Windows::Foundation::Collections::IVe
 std::
 _Func_impl_no_alloc<<lambda_b4dc462608b187d8f8dc64d6ac23bf9a>,unsigned_char,Concurrency::task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult_^>_^>_>
 ::_Copy(_Func_impl_no_alloc<<lambda_b4dc462608b187d8f8dc64d6ac23bf9a>,unsigned_char,Concurrency::task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult__>__>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
   undefined8 *puVar1;
@@ -2846,12 +2848,12 @@ _Func_base<void,Concurrency::task<Windows::Foundation::Collections::IVectorView<
 std::
 _Func_impl_no_alloc<<lambda_b7084e662869f29cb6fb57e918b8484d>,void,Concurrency::task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult_^>_^>_>
 ::_Copy(_Func_impl_no_alloc<<lambda_b7084e662869f29cb6fb57e918b8484d>,void,Concurrency::task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult__>__>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = &_vftable_;
-  *(int *)((longlong)param_1 + 8) = (this->_Callee).controllerIndex;
-  return param_1;
+  *(undefined ***)_Where = &_vftable_;
+  *(int *)((longlong)_Where + 8) = (this->_Callee).controllerIndex;
+  return _Where;
 }
 
 
@@ -2862,7 +2864,7 @@ _Func_base<unsigned_char,Concurrency::task<Windows::Foundation::Collections::IVe
 std::
 _Func_impl_no_alloc<<lambda_0eeaabf1004de2933f5e03f6edf3a766>,unsigned_char,Concurrency::task<Windows::Foundation::Collections::IVectorView<Platform::String_^>_^>_>
 ::_Move(_Func_impl_no_alloc<<lambda_0eeaabf1004de2933f5e03f6edf3a766>,unsigned_char,Concurrency::task<Windows::Foundation::Collections::IVectorView<Platform::String__>__>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
   undefined8 *puVar1;
@@ -2870,14 +2872,14 @@ _Func_impl_no_alloc<<lambda_0eeaabf1004de2933f5e03f6edf3a766>,unsigned_char,Conc
   undefined8 in_R8;
   undefined8 in_R9;
   
-  *(undefined ***)param_1 = &_vftable_;
-  *(undefined8 *)((longlong)param_1 + 0x40) = 0;
+  *(undefined ***)_Where = &_vftable_;
+  *(undefined8 *)((longlong)_Where + 0x40) = 0;
   puVar1 = *(undefined8 **)&(this->_Callee)._Func.field_0x38;
   if (puVar1 != (undefined8 *)0x0) {
-    uVar2 = (**(code **)*puVar1)(puVar1,(longlong)param_1 + 8,in_R8,in_R9,0xfffffffffffffffe);
-    *(undefined8 *)((longlong)param_1 + 0x40) = uVar2;
+    uVar2 = (**(code **)*puVar1)(puVar1,(longlong)_Where + 8,in_R8,in_R9,0xfffffffffffffffe);
+    *(undefined8 *)((longlong)_Where + 0x40) = uVar2;
   }
-  return param_1;
+  return _Where;
 }
 
 
@@ -2888,12 +2890,12 @@ _Func_base<void,Concurrency::task<Windows::Foundation::Collections::IVectorView<
 std::
 _Func_impl_no_alloc<<lambda_7774803703cddf44b1c5581e3f7b1e81>,void,Concurrency::task<Windows::Foundation::Collections::IVectorView<Platform::String_^>_^>_>
 ::_Move(_Func_impl_no_alloc<<lambda_7774803703cddf44b1c5581e3f7b1e81>,void,Concurrency::task<Windows::Foundation::Collections::IVectorView<Platform::String__>__>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = &_vftable_;
-  *(int *)((longlong)param_1 + 8) = (this->_Callee).controllerIndex;
-  return param_1;
+  *(undefined ***)_Where = &_vftable_;
+  *(int *)((longlong)_Where + 8) = (this->_Callee).controllerIndex;
+  return _Where;
 }
 
 
@@ -2904,12 +2906,12 @@ _Func_base<void,Concurrency::task<Windows::Foundation::Collections::IVectorView<
 std::
 _Func_impl_no_alloc<<lambda_8c70ec2fca17549e113f7b2056d924e0>,void,Concurrency::task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult_^>_^>_>
 ::_Move(_Func_impl_no_alloc<<lambda_8c70ec2fca17549e113f7b2056d924e0>,void,Concurrency::task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult__>__>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = &_vftable_;
-  *(int *)((longlong)param_1 + 8) = (this->_Callee).controllerIndex;
-  return param_1;
+  *(undefined ***)_Where = &_vftable_;
+  *(int *)((longlong)_Where + 8) = (this->_Callee).controllerIndex;
+  return _Where;
 }
 
 
@@ -2917,21 +2919,21 @@ _Func_impl_no_alloc<<lambda_8c70ec2fca17549e113f7b2056d924e0>,void,Concurrency::
 
 _Func_base<void> * __thiscall
 std::_Func_impl_no_alloc<<lambda_a5de4f20fa0af5f6f895b209ab45ba47>,void>::_Move
-          (_Func_impl_no_alloc<<lambda_a5de4f20fa0af5f6f895b209ab45ba47>,void> *this,void *param_1)
+          (_Func_impl_no_alloc<<lambda_a5de4f20fa0af5f6f895b209ab45ba47>,void> *this,void *_Where)
 
 {
   IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult__>__>
   *pIVar1;
   
-  *(undefined ***)param_1 = &_vftable_;
+  *(undefined ***)_Where = &_vftable_;
   pIVar1 = (this->_Callee)._AsyncOp;
   if (pIVar1 != (IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult__>__>
                  *)0x0) {
     (**(code **)(*(longlong *)pIVar1 + 8))(pIVar1);
   }
   *(IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult__>__>
-    **)((longlong)param_1 + 8) = pIVar1;
-  return param_1;
+    **)((longlong)_Where + 8) = pIVar1;
+  return _Where;
 }
 
 
@@ -2939,13 +2941,13 @@ std::_Func_impl_no_alloc<<lambda_a5de4f20fa0af5f6f895b209ab45ba47>,void>::_Move
 
 _Func_base<void> * __thiscall
 std::_Func_impl_no_alloc<<lambda_b3b3aaf552392b47ef2b807d97f19845>,void>::_Move
-          (_Func_impl_no_alloc<<lambda_b3b3aaf552392b47ef2b807d97f19845>,void> *this,void *param_1)
+          (_Func_impl_no_alloc<<lambda_b3b3aaf552392b47ef2b807d97f19845>,void> *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = &_vftable_;
+  *(undefined ***)_Where = &_vftable_;
   *(_Task_impl<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult__>__>
-    **)((longlong)param_1 + 8) = (this->_Callee).__this;
-  return param_1;
+    **)((longlong)_Where + 8) = (this->_Callee).__this;
+  return _Where;
 }
 
 
@@ -2956,7 +2958,7 @@ _Func_base<unsigned_char,Concurrency::task<Windows::Foundation::Collections::IVe
 std::
 _Func_impl_no_alloc<<lambda_b4dc462608b187d8f8dc64d6ac23bf9a>,unsigned_char,Concurrency::task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult_^>_^>_>
 ::_Move(_Func_impl_no_alloc<<lambda_b4dc462608b187d8f8dc64d6ac23bf9a>,unsigned_char,Concurrency::task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult__>__>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
   undefined8 *puVar1;
@@ -2964,14 +2966,14 @@ _Func_impl_no_alloc<<lambda_b4dc462608b187d8f8dc64d6ac23bf9a>,unsigned_char,Conc
   undefined8 in_R8;
   undefined8 in_R9;
   
-  *(undefined ***)param_1 = &_vftable_;
-  *(undefined8 *)((longlong)param_1 + 0x40) = 0;
+  *(undefined ***)_Where = &_vftable_;
+  *(undefined8 *)((longlong)_Where + 0x40) = 0;
   puVar1 = *(undefined8 **)&(this->_Callee)._Func.field_0x38;
   if (puVar1 != (undefined8 *)0x0) {
-    uVar2 = (**(code **)*puVar1)(puVar1,(longlong)param_1 + 8,in_R8,in_R9,0xfffffffffffffffe);
-    *(undefined8 *)((longlong)param_1 + 0x40) = uVar2;
+    uVar2 = (**(code **)*puVar1)(puVar1,(longlong)_Where + 8,in_R8,in_R9,0xfffffffffffffffe);
+    *(undefined8 *)((longlong)_Where + 0x40) = uVar2;
   }
-  return param_1;
+  return _Where;
 }
 
 
@@ -2982,12 +2984,12 @@ _Func_base<void,Concurrency::task<Windows::Foundation::Collections::IVectorView<
 std::
 _Func_impl_no_alloc<<lambda_b7084e662869f29cb6fb57e918b8484d>,void,Concurrency::task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult_^>_^>_>
 ::_Move(_Func_impl_no_alloc<<lambda_b7084e662869f29cb6fb57e918b8484d>,void,Concurrency::task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult__>__>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = &_vftable_;
-  *(int *)((longlong)param_1 + 8) = (this->_Callee).controllerIndex;
-  return param_1;
+  *(undefined ***)_Where = &_vftable_;
+  *(int *)((longlong)_Where + 8) = (this->_Callee).controllerIndex;
+  return _Where;
 }
 
 
@@ -3171,7 +3173,7 @@ void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_0eeaabf1004de2933f5e03f6edf3a766>,unsigned_char,Concurrency::task<Windows::Foundation::Collections::IVectorView<Platform::String_^>_^>_>
 ::_Delete_this(_Func_impl_no_alloc<<lambda_0eeaabf1004de2933f5e03f6edf3a766>,unsigned_char,Concurrency::task<Windows::Foundation::Collections::IVectorView<Platform::String__>__>_>
-               *this,bool param_1)
+               *this,bool _Dealloc)
 
 {
   longlong *plVar1;
@@ -3185,7 +3187,7 @@ _Func_impl_no_alloc<<lambda_0eeaabf1004de2933f5e03f6edf3a766>,unsigned_char,Conc
                               ));
     *(undefined8 *)&(this->_Callee)._Func.field_0x38 = 0;
   }
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x48);
   }
   return;
@@ -3198,10 +3200,10 @@ void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_7774803703cddf44b1c5581e3f7b1e81>,void,Concurrency::task<Windows::Foundation::Collections::IVectorView<Platform::String_^>_^>_>
 ::_Delete_this(_Func_impl_no_alloc<<lambda_7774803703cddf44b1c5581e3f7b1e81>,void,Concurrency::task<Windows::Foundation::Collections::IVectorView<Platform::String__>__>_>
-               *this,bool param_1)
+               *this,bool _Dealloc)
 
 {
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x10);
     return;
   }
@@ -3215,10 +3217,10 @@ void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_8c70ec2fca17549e113f7b2056d924e0>,void,Concurrency::task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult_^>_^>_>
 ::_Delete_this(_Func_impl_no_alloc<<lambda_8c70ec2fca17549e113f7b2056d924e0>,void,Concurrency::task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult__>__>_>
-               *this,bool param_1)
+               *this,bool _Dealloc)
 
 {
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x10);
     return;
   }
@@ -3230,7 +3232,7 @@ _Func_impl_no_alloc<<lambda_8c70ec2fca17549e113f7b2056d924e0>,void,Concurrency::
 
 void __thiscall
 std::_Func_impl_no_alloc<<lambda_a5de4f20fa0af5f6f895b209ab45ba47>,void>::_Delete_this
-          (_Func_impl_no_alloc<<lambda_a5de4f20fa0af5f6f895b209ab45ba47>,void> *this,bool param_1)
+          (_Func_impl_no_alloc<<lambda_a5de4f20fa0af5f6f895b209ab45ba47>,void> *this,bool _Dealloc)
 
 {
   IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult__>__>
@@ -3241,7 +3243,7 @@ std::_Func_impl_no_alloc<<lambda_a5de4f20fa0af5f6f895b209ab45ba47>,void>::_Delet
                  *)0x0) {
     (**(code **)(*(longlong *)pIVar1 + 0x10))();
   }
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x10);
   }
   return;
@@ -3252,10 +3254,10 @@ std::_Func_impl_no_alloc<<lambda_a5de4f20fa0af5f6f895b209ab45ba47>,void>::_Delet
 
 void __thiscall
 std::_Func_impl_no_alloc<<lambda_b3b3aaf552392b47ef2b807d97f19845>,void>::_Delete_this
-          (_Func_impl_no_alloc<<lambda_b3b3aaf552392b47ef2b807d97f19845>,void> *this,bool param_1)
+          (_Func_impl_no_alloc<<lambda_b3b3aaf552392b47ef2b807d97f19845>,void> *this,bool _Dealloc)
 
 {
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x10);
     return;
   }
@@ -3269,7 +3271,7 @@ void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_b4dc462608b187d8f8dc64d6ac23bf9a>,unsigned_char,Concurrency::task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult_^>_^>_>
 ::_Delete_this(_Func_impl_no_alloc<<lambda_b4dc462608b187d8f8dc64d6ac23bf9a>,unsigned_char,Concurrency::task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult__>__>_>
-               *this,bool param_1)
+               *this,bool _Dealloc)
 
 {
   longlong *plVar1;
@@ -3283,7 +3285,7 @@ _Func_impl_no_alloc<<lambda_b4dc462608b187d8f8dc64d6ac23bf9a>,unsigned_char,Conc
                               ));
     *(undefined8 *)&(this->_Callee)._Func.field_0x38 = 0;
   }
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x48);
   }
   return;
@@ -3296,10 +3298,10 @@ void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_b7084e662869f29cb6fb57e918b8484d>,void,Concurrency::task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult_^>_^>_>
 ::_Delete_this(_Func_impl_no_alloc<<lambda_b7084e662869f29cb6fb57e918b8484d>,void,Concurrency::task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult__>__>_>
-               *this,bool param_1)
+               *this,bool _Dealloc)
 
 {
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x10);
     return;
   }
@@ -3560,7 +3562,7 @@ void __thiscall
 <lambda_5a6d6b12586caee51b14878f34fd0b0e>::operator()
           (void *this,
           IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult__>__>
-          *param_1,AsyncStatus param_2)
+          *_Operation,AsyncStatus _Status)
 
 {
   longlong *plVar1;
@@ -3583,18 +3585,18 @@ void __thiscall
   Exception *local_20;
   
   local_28 = 0xfffffffffffffffe;
-  if (param_2 == Canceled) {
+  if (_Status == Canceled) {
     plVar3 = *(longlong **)this;
     (**(code **)(*plVar3 + 8))(plVar3,1,0,0,plVar3 + 2);
   }
-  else if (param_2 == Error) {
+  else if (_Status == Error) {
     p_Var4 = *(_Task_impl_base **)this;
     local_78 = (Exception *)0x0;
-    if ((param_1 !=
+    if ((_Operation !=
          (IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult__>__>
           *)0x0) &&
-       (iVar7 = (*(code *)**(undefined8 **)param_1)
-                          (param_1,&__uuidof__AUIAsyncInfo_Foundation_Windows__,&local_78),
+       (iVar7 = (*(code *)**(undefined8 **)_Operation)
+                          (_Operation,&__uuidof__AUIAsyncInfo_Foundation_Windows__,&local_78),
        iVar7 < 0)) {
                     /* WARNING: Subroutine does not return */
       __abi_WinRTraiseException(iVar7);
@@ -3630,7 +3632,7 @@ void __thiscall
   else {
     p_Var4 = *(_Task_impl_base **)this;
     local_res20 = (Exception *)0x0;
-    iVar7 = (**(code **)(*(longlong *)param_1 + 0x40))(param_1,&local_res20);
+    iVar7 = (**(code **)(*(longlong *)_Operation + 0x40))(_Operation,&local_res20);
     pEVar6 = local_res20;
     if (iVar7 < 0) {
                     /* WARNING: Subroutine does not return */
@@ -3803,8 +3805,8 @@ Concurrency::details::
 _Task_impl<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult_^>_^>
 ::_CancelAndRunContinuations
           (_Task_impl<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult__>__>
-           *this,bool param_1,bool param_2,bool param_3,
-          shared_ptr<Concurrency::details::_ExceptionHolder> *param_4)
+           *this,bool _SynchronousCancel,bool _UserException,bool _PropagatedFromAncestor,
+          shared_ptr<Concurrency::details::_ExceptionHolder> *_ExceptionHolder_arg)
 
 {
   longlong *plVar1;
@@ -3825,7 +3827,7 @@ _Task_impl<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Servic
     std::_Throw_C_error(iVar2);
   }
   iVar2 = (int)this->_padding_;
-  if (param_2) {
+  if (_UserException) {
     if (iVar2 == 4) {
 LAB_1428bb891:
       iVar2 = _Mtx_unlock(local_78);
@@ -3835,9 +3837,10 @@ LAB_1428bb891:
       return false;
     }
     std::shared_ptr<Concurrency::details::_ExceptionHolder>::operator=
-              ((shared_ptr<Concurrency::details::_ExceptionHolder> *)&this->_padding_,param_4);
+              ((shared_ptr<Concurrency::details::_ExceptionHolder> *)&this->_padding_,
+               _ExceptionHolder_arg);
 LAB_1428bb864:
-    if (!param_1) {
+    if (!_SynchronousCancel) {
       iVar2 = 0;
       if ((int)this->_padding_ == 1) {
         iVar2 = 2;
@@ -3850,7 +3853,7 @@ LAB_1428bb864:
   else {
     if ((iVar2 == 3) || ((int)this->_padding_ == 4)) goto LAB_1428bb891;
     if ((int)this->_padding_ != 2) goto LAB_1428bb864;
-    if (!param_1) goto LAB_1428bb891;
+    if (!_SynchronousCancel) goto LAB_1428bb891;
   }
   *(undefined4 *)&this->_padding_ = 4;
   iVar2 = 1;
@@ -3896,7 +3899,7 @@ _Task_impl<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Servic
 ::_SetUnwrappedAsyncOp
           (_Task_impl<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult__>__>
            *this,IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult__>__>
-                 *param_1)
+                 *_AsyncOp)
 
 {
   bool bVar1;
@@ -3915,15 +3918,15 @@ _Task_impl<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Servic
   
   local_68 = 0xfffffffffffffffe;
   local_18 = __security_cookie ^ (ulonglong)auStack_a8;
-  if (param_1 !=
+  if (_AsyncOp !=
       (IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult__>__>
        *)0x0) {
-    local_78 = param_1;
-    (**(code **)(*(longlong *)param_1 + 8))(param_1);
+    local_78 = _AsyncOp;
+    (**(code **)(*(longlong *)_AsyncOp + 8))(_AsyncOp);
   }
   bVar1 = false;
   local_70 = &this->_padding_;
-  local_78 = param_1;
+  local_78 = _AsyncOp;
   iVar3 = _Mtx_lock();
   if (iVar3 != 0) {
     std::_Throw_C_error(iVar3);
@@ -3933,22 +3936,22 @@ _Task_impl<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Servic
   }
   else if (((int)this->_padding_ != 4) && ((int)this->_padding_ != 3)) {
     *(undefined4 *)&this->_padding_ = 1;
-    if (param_1 !=
+    if (_AsyncOp !=
         (IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult__>__>
          *)0x0) {
-      (**(code **)(*(longlong *)param_1 + 8))(param_1);
-      (**(code **)(*(longlong *)param_1 + 8))(param_1);
+      (**(code **)(*(longlong *)_AsyncOp + 8))(_AsyncOp);
+      (**(code **)(*(longlong *)_AsyncOp + 8))(_AsyncOp);
     }
     local_58._0_8_ =
          &std::_Func_impl_no_alloc<<lambda_a5de4f20fa0af5f6f895b209ab45ba47>,void>::_vftable_;
     local_20 = (longlong *)local_58;
-    local_58._8_8_ = param_1;
-    if (param_1 !=
+    local_58._8_8_ = _AsyncOp;
+    if (_AsyncOp !=
         (IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult__>__>
          *)0x0) {
-      (**(code **)(*(longlong *)param_1 + 8))(param_1);
+      (**(code **)(*(longlong *)_AsyncOp + 8))(_AsyncOp);
       local_20 = (longlong *)local_58;
-      (**(code **)(*(longlong *)param_1 + 0x10))(param_1);
+      (**(code **)(*(longlong *)_AsyncOp + 0x10))(_AsyncOp);
     }
     std::function<void___cdecl(void)>::swap
               ((function<void___cdecl(void)> *)local_58,&this->_M_InternalCancellation);
@@ -3957,10 +3960,10 @@ _Task_impl<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Servic
                 (local_20,CONCAT71((int7)((ulonglong)local_58 >> 8),local_20 != (longlong *)local_58
                                   ));
     }
-    if (param_1 !=
+    if (_AsyncOp !=
         (IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult__>__>
          *)0x0) {
-      (**(code **)(*(longlong *)param_1 + 0x10))(param_1);
+      (**(code **)(*(longlong *)_AsyncOp + 0x10))(_AsyncOp);
     }
   }
   iVar3 = _Mtx_unlock(local_70);
@@ -3969,11 +3972,11 @@ _Task_impl<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Servic
   }
   if (bVar1) {
     local_88 = (longlong *)0x0;
-    if ((param_1 !=
+    if ((_AsyncOp !=
          (IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult__>__>
           *)0x0) &&
-       (iVar3 = (*(code *)**(undefined8 **)param_1)
-                          (param_1,&__uuidof__AUIAsyncInfo_Foundation_Windows__,&local_88),
+       (iVar3 = (*(code *)**(undefined8 **)_AsyncOp)
+                          (_AsyncOp,&__uuidof__AUIAsyncInfo_Foundation_Windows__,&local_88),
        iVar3 < 0)) {
                     /* WARNING: Subroutine does not return */
       __abi_WinRTraiseException(iVar3);
@@ -3987,10 +3990,10 @@ _Task_impl<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Servic
     }
     (**(code **)(*plVar2 + 0x10))(plVar2);
   }
-  if (param_1 !=
+  if (_AsyncOp !=
       (IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult__>__>
        *)0x0) {
-    (**(code **)(*(longlong *)param_1 + 0x10))(param_1);
+    (**(code **)(*(longlong *)_AsyncOp + 0x10))(_AsyncOp);
   }
   return;
 }
@@ -4044,7 +4047,7 @@ void __cdecl
 Concurrency::details::
 _ValidateTaskConstructorArgs<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult__>__,Windows::Foundation::IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult__>__>__>
           (IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult__>__>
-           **param_1)
+           **_Param)
 
 {
   return;
@@ -4061,7 +4064,7 @@ task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Pr
 task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult__>__><Windows::Foundation::IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult__>__>__>
           (task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult__>__>
            *this,IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult__>__>
-                 *param_1,task_options *param_2)
+                 *_Param,task_options *_TaskOptions)
 
 {
   int *piVar1;
@@ -4070,14 +4073,14 @@ task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Pr
   longlong lVar3;
   _CancellationTokenState *p_Var4;
   longlong lVar5;
-  int iVar6;
-  _TaskCreationCallstack *p_Var7;
+  int __hrArg;
+  _TaskCreationCallstack *p_Var6;
   AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult__>__>
-  *pAVar8;
-  void *pvVar9;
-  _CancellationTokenState *p_Var10;
-  ulonglong uVar11;
-  bool bVar12;
+  *pAVar7;
+  void *pvVar8;
+  _CancellationTokenState *_Ct;
+  ulonglong uVar9;
+  bool bVar10;
   void *unaff_retaddr;
   forward_iterator_tag local_res10;
   undefined8 local_b8;
@@ -4093,14 +4096,13 @@ task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Pr
   longlong local_48;
   
   local_70 = 0xfffffffffffffffe;
-  if (param_1 !=
-      (IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult__>__>
-       *)0x0) {
-    (**(code **)(*(longlong *)param_1 + 8))(param_1);
+  if (_Param != (IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult__>__>
+                 *)0x0) {
+    (**(code **)(*(longlong *)_Param + 8))(_Param);
   }
   *(undefined8 *)&this->_M_Impl = 0;
   *(undefined8 *)&(this->_M_Impl).field_0x8 = 0;
-  lVar3 = *(longlong *)&(param_2->_M_Scheduler)._M_sharedScheduler.field_0x8;
+  lVar3 = *(longlong *)&(_TaskOptions->_M_Scheduler)._M_sharedScheduler.field_0x8;
   local_a8._M_sharedScheduler._8_8_ = 0;
   if (lVar3 != 0) {
     LOCK();
@@ -4108,21 +4110,22 @@ task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Pr
     *piVar1 = *piVar1 + 1;
     UNLOCK();
     local_a8._M_sharedScheduler._8_8_ =
-         *(undefined8 *)&(param_2->_M_Scheduler)._M_sharedScheduler.field_0x8;
+         *(undefined8 *)&(_TaskOptions->_M_Scheduler)._M_sharedScheduler.field_0x8;
   }
-  local_a8._M_sharedScheduler._0_8_ = *(undefined8 *)&(param_2->_M_Scheduler)._M_sharedScheduler;
-  local_a8._M_scheduler = (param_2->_M_Scheduler)._M_scheduler;
-  p_Var4 = (param_2->_M_CancellationToken)._M_Impl;
+  local_a8._M_sharedScheduler._0_8_ =
+       *(undefined8 *)&(_TaskOptions->_M_Scheduler)._M_sharedScheduler;
+  local_a8._M_scheduler = (_TaskOptions->_M_Scheduler)._M_scheduler;
+  p_Var4 = (_TaskOptions->_M_CancellationToken)._M_Impl;
   if (p_Var4 == (_CancellationTokenState *)0x0) {
-    p_Var10 = (_CancellationTokenState *)0x2;
+    _Ct = (_CancellationTokenState *)0x2;
   }
   else {
     LOCK();
     *(int *)&p_Var4->_padding_ = (int)p_Var4->_padding_ + 1;
     UNLOCK();
-    p_Var10 = p_Var4;
+    _Ct = p_Var4;
   }
-  _CreateImpl(this,p_Var10,&local_a8);
+  _CreateImpl(this,_Ct,&local_a8);
   if (p_Var4 != (_CancellationTokenState *)0x0) {
     LOCK();
     plVar2 = &p_Var4->_padding_;
@@ -4133,53 +4136,53 @@ task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Pr
       (**(code **)(p_Var4->_padding_ + 8))(p_Var4);
     }
   }
-  bVar12 = (param_2->_M_InternalTaskOptions)._M_hasPresetCreationCallstack == false;
-  if (bVar12) {
+  bVar10 = (_TaskOptions->_M_InternalTaskOptions)._M_hasPresetCreationCallstack == false;
+  if (bVar10) {
     local_88 = (undefined1  [16])0x0;
     local_78 = 0;
-    p_Var7 = (_TaskCreationCallstack *)local_90;
+    p_Var6 = (_TaskCreationCallstack *)local_90;
   }
   else {
-    p_Var7 = Concurrency::details::_TaskCreationCallstack::_TaskCreationCallstack
+    p_Var6 = Concurrency::details::_TaskCreationCallstack::_TaskCreationCallstack
                        ((_TaskCreationCallstack *)local_60,
-                        &(param_2->_M_InternalTaskOptions)._M_presetCreationCallstack);
-    unaff_retaddr = p_Var7->_M_SingleFrame;
+                        &(_TaskOptions->_M_InternalTaskOptions)._M_presetCreationCallstack);
+    unaff_retaddr = p_Var6->_M_SingleFrame;
   }
   lVar5 = local_78;
   lVar3 = *(longlong *)&this->_M_Impl;
   *(void **)(lVar3 + 0x140) = unaff_retaddr;
   this_00 = (vector<void_*,std::allocator<void_*>_> *)(lVar3 + 0x148);
-  if (this_00 != &p_Var7->_M_frames) {
-    local_res10 = SUB81(param_1,0);
+  if (this_00 != &p_Var6->_M_frames) {
+    local_res10 = SUB81(_Param,0);
     std::vector<void_*,std::allocator<void_*>_>::_Assign_range<void_*_*>
-              (this_00,*(void ***)&p_Var7->_M_frames,*(void ***)&(p_Var7->_M_frames).field_0x8,
+              (this_00,*(void ***)&p_Var6->_M_frames,*(void ***)&(p_Var6->_M_frames).field_0x8,
                local_res10);
   }
-  if ((bVar12) && ((void *)local_88._0_8_ != (void *)0x0)) {
-    uVar11 = (lVar5 - local_88._0_8_ >> 3) * 8;
-    pvVar9 = (void *)local_88._0_8_;
-    if (0xfff < uVar11) {
-      uVar11 = uVar11 + 0x27;
-      pvVar9 = *(void **)(local_88._0_8_ + -8);
-      if (0x1f < (ulonglong)(local_88._0_8_ + (-8 - (longlong)pvVar9))) {
+  if ((bVar10) && ((void *)local_88._0_8_ != (void *)0x0)) {
+    uVar9 = (lVar5 - local_88._0_8_ >> 3) * 8;
+    pvVar8 = (void *)local_88._0_8_;
+    if (0xfff < uVar9) {
+      uVar9 = uVar9 + 0x27;
+      pvVar8 = *(void **)(local_88._0_8_ + -8);
+      if (0x1f < (ulonglong)(local_88._0_8_ + (-8 - (longlong)pvVar8))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar9,uVar11);
+    ::operator_delete(pvVar8,uVar9);
   }
-  if ((!bVar12) && ((void *)local_60._8_8_ != (void *)0x0)) {
-    uVar11 = (local_48 - local_60._8_8_ >> 3) * 8;
-    pvVar9 = (void *)local_60._8_8_;
-    if (0xfff < uVar11) {
-      uVar11 = uVar11 + 0x27;
-      pvVar9 = *(void **)(local_60._8_8_ + -8);
-      if (0x1f < (ulonglong)(local_60._8_8_ + (-8 - (longlong)pvVar9))) {
+  if ((!bVar10) && ((void *)local_60._8_8_ != (void *)0x0)) {
+    uVar9 = (local_48 - local_60._8_8_ >> 3) * 8;
+    pvVar8 = (void *)local_60._8_8_;
+    if (0xfff < uVar9) {
+      uVar9 = uVar9 + 0x27;
+      pvVar8 = *(void **)(local_60._8_8_ + -8);
+      if (0x1f < (ulonglong)(local_60._8_8_ + (-8 - (longlong)pvVar8))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar9,uVar11);
+    ::operator_delete(pvVar8,uVar9);
   }
   *(undefined1 *)(*(longlong *)&this->_M_Impl + 0xc) = 1;
   local_68 = Platform::Details::Heap::Allocate(0x18,0x130);
@@ -4193,26 +4196,26 @@ task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Pr
     uStack_b0 = *(undefined8 *)&(this->_M_Impl).field_0x8;
   }
   local_b8 = *(undefined8 *)&this->_M_Impl;
-  pAVar8 = Windows::Foundation::
+  pAVar7 = Windows::Foundation::
            AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult_^>_^>
            ::
            AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult__>__><<lambda_5a6d6b12586caee51b14878f34fd0b0e>_>
                      (local_68,&local_b8,2,0);
-  iVar6 = (**(code **)(*(longlong *)param_1 + 0x30))(param_1,pAVar8);
-  if (iVar6 < 0) {
+  __hrArg = (**(code **)(*(longlong *)_Param + 0x30))(_Param,pAVar7);
+  if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar6);
+    __abi_WinRTraiseException(__hrArg);
   }
-  if (pAVar8 != (AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult__>__>
+  if (pAVar7 != (AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult__>__>
                  *)0x0) {
-    (**(code **)(pAVar8->_padding_ + 0x10))(pAVar8);
+    (**(code **)(pAVar7->_padding_ + 0x10))(pAVar7);
   }
   Concurrency::details::
   _Task_impl<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult_^>_^>
   ::_SetUnwrappedAsyncOp
             (*(_Task_impl<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult__>__>
-               **)&this->_M_Impl,param_1);
-  (**(code **)(*(longlong *)param_1 + 0x10))(param_1);
+               **)&this->_M_Impl,_Param);
+  (**(code **)(*(longlong *)_Param + 0x10))(_Param);
   return this;
 }
 
@@ -4235,8 +4238,8 @@ then<<lambda_7774803703cddf44b1c5581e3f7b1e81>_>
   longlong lVar4;
   undefined8 uVar5;
   shared_ptr<Concurrency::scheduler_interface> *psVar6;
-  void *pvVar7;
-  ulonglong uVar8;
+  void *ptr;
+  ulonglong size;
   undefined1 auStack_1c8 [32];
   forward_iterator_tag local_1a8;
   task<void> *local_1a0;
@@ -4345,17 +4348,17 @@ then<<lambda_7774803703cddf44b1c5581e3f7b1e81>_>
       local_40 = (longlong *)0x0;
     }
     if (local_a0 != (void *)0x0) {
-      uVar8 = (local_98._8_8_ - (longlong)local_a0 >> 3) * 8;
-      pvVar7 = local_a0;
-      if (0xfff < uVar8) {
-        uVar8 = uVar8 + 0x27;
-        pvVar7 = *(void **)((longlong)local_a0 + -8);
-        if (0x1f < (ulonglong)((longlong)local_a0 + (-8 - (longlong)pvVar7))) {
+      size = (local_98._8_8_ - (longlong)local_a0 >> 3) * 8;
+      ptr = local_a0;
+      if (0xfff < size) {
+        size = size + 0x27;
+        ptr = *(void **)((longlong)local_a0 + -8);
+        if (0x1f < (ulonglong)((longlong)local_a0 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar7,uVar8);
+      ::operator_delete(ptr,size);
       local_a0 = (void *)0x0;
       local_98 = (undefined1  [16])0x0;
     }
@@ -4406,8 +4409,8 @@ task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Pr
   longlong lVar4;
   undefined8 uVar5;
   shared_ptr<Concurrency::scheduler_interface> *psVar6;
-  void *pvVar7;
-  ulonglong uVar8;
+  void *ptr;
+  ulonglong size;
   undefined1 auStack_1c8 [32];
   forward_iterator_tag local_1a8;
   task<void> *local_1a0;
@@ -4516,17 +4519,17 @@ task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Pr
       local_40 = (longlong *)0x0;
     }
     if (local_a0 != (void *)0x0) {
-      uVar8 = (local_98._8_8_ - (longlong)local_a0 >> 3) * 8;
-      pvVar7 = local_a0;
-      if (0xfff < uVar8) {
-        uVar8 = uVar8 + 0x27;
-        pvVar7 = *(void **)((longlong)local_a0 + -8);
-        if (0x1f < (ulonglong)((longlong)local_a0 + (-8 - (longlong)pvVar7))) {
+      size = (local_98._8_8_ - (longlong)local_a0 >> 3) * 8;
+      ptr = local_a0;
+      if (0xfff < size) {
+        size = size + 0x27;
+        ptr = *(void **)((longlong)local_a0 + -8);
+        if (0x1f < (ulonglong)((longlong)local_a0 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar7,uVar8);
+      ::operator_delete(ptr,size);
       local_a0 = (void *)0x0;
       local_98 = (undefined1  [16])0x0;
     }
@@ -4577,8 +4580,8 @@ task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Pr
   longlong lVar4;
   undefined8 uVar5;
   shared_ptr<Concurrency::scheduler_interface> *psVar6;
-  void *pvVar7;
-  ulonglong uVar8;
+  void *ptr;
+  ulonglong size;
   undefined1 auStack_1c8 [32];
   forward_iterator_tag local_1a8;
   task<void> *local_1a0;
@@ -4687,17 +4690,17 @@ task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Pr
       local_40 = (longlong *)0x0;
     }
     if (local_a0 != (void *)0x0) {
-      uVar8 = (local_98._8_8_ - (longlong)local_a0 >> 3) * 8;
-      pvVar7 = local_a0;
-      if (0xfff < uVar8) {
-        uVar8 = uVar8 + 0x27;
-        pvVar7 = *(void **)((longlong)local_a0 + -8);
-        if (0x1f < (ulonglong)((longlong)local_a0 + (-8 - (longlong)pvVar7))) {
+      size = (local_98._8_8_ - (longlong)local_a0 >> 3) * 8;
+      ptr = local_a0;
+      if (0xfff < size) {
+        size = size + 0x27;
+        ptr = *(void **)((longlong)local_a0 + -8);
+        if (0x1f < (ulonglong)((longlong)local_a0 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar7,uVar8);
+      ::operator_delete(ptr,size);
       local_a0 = (void *)0x0;
       local_98 = (undefined1  [16])0x0;
     }
@@ -4836,7 +4839,7 @@ task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Pr
 ::
 _ContinuationTaskHandle<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult_^>_^,void,std::function<void___cdecl(Concurrency::task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult_^>_^>)>,std::integral_constant<bool,1>,Concurrency::details::_TypeSelectorNoAsync>
 ::_Continue(_ContinuationTaskHandle<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult__>__,void,std::function<void___cdecl(Concurrency::task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult__>__>)>,std::integral_constant<bool,1>,Concurrency::details::_TypeSelectorNoAsync>
-            *this,integral_constant<bool,1> param_1,_TypeSelectorNoAsync param_2)
+            *this,integral_constant<bool,1> __formal,_TypeSelectorNoAsync __formal_2)
 
 {
   int *piVar1;
@@ -4845,11 +4848,11 @@ _ContinuationTaskHandle<Windows::Foundation::Collections::IVectorView<Microsoft:
   undefined8 uVar4;
   _Task_impl<unsigned_char> *this_00;
   undefined8 *puVar5;
-  uchar uVar6;
-  longlong *plVar7;
-  longlong lVar8;
+  uchar _Result;
+  longlong *plVar6;
+  longlong lVar7;
   _TaskEventLogger *this_01;
-  longlong *plVar9;
+  longlong *plVar8;
   undefined1 auStack_168 [32];
   _TaskEventLogger *local_148;
   longlong *local_140;
@@ -4869,17 +4872,17 @@ _ContinuationTaskHandle<Windows::Foundation::Collections::IVectorView<Microsoft:
   
   local_d0 = 0xfffffffffffffffe;
   local_38 = __security_cookie ^ (ulonglong)auStack_168;
-  lVar8 = *(longlong *)&(this->_M_ancestorTaskImpl).field_0x8;
-  plVar9 = (longlong *)0x0;
-  if (lVar8 != 0) {
+  lVar7 = *(longlong *)&(this->_M_ancestorTaskImpl).field_0x8;
+  plVar8 = (longlong *)0x0;
+  if (lVar7 != 0) {
     LOCK();
-    piVar1 = (int *)(lVar8 + 8);
+    piVar1 = (int *)(lVar7 + 8);
     *piVar1 = *piVar1 + 1;
     UNLOCK();
-    plVar9 = *(longlong **)&(this->_M_ancestorTaskImpl).field_0x8;
+    plVar8 = *(longlong **)&(this->_M_ancestorTaskImpl).field_0x8;
   }
   uVar4 = *(undefined8 *)&this->_M_ancestorTaskImpl;
-  local_120._8_8_ = plVar9;
+  local_120._8_8_ = plVar8;
   local_120._0_8_ = uVar4;
   this_00 = (_Task_impl<unsigned_char> *)this->_padding_;
   local_148 = (_TaskEventLogger *)local_c0;
@@ -4897,18 +4900,18 @@ _ContinuationTaskHandle<Windows::Foundation::Collections::IVectorView<Microsoft:
   }
   local_140 = local_110;
   local_40 = (longlong *)0x0;
-  plVar7 = ::operator_new(0x48);
-  *plVar7 = (longlong)
+  plVar6 = ::operator_new(0x48);
+  *plVar6 = (longlong)
             &std::
              _Func_impl_no_alloc<<lambda_b4dc462608b187d8f8dc64d6ac23bf9a>,unsigned_char,Concurrency::task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult_^>_^>_>
              ::_vftable_;
-  local_138 = plVar7 + 1;
-  plVar7[8] = 0;
+  local_138 = plVar6 + 1;
+  plVar6[8] = 0;
   if (local_d8 != (longlong *)0x0) {
-    lVar8 = (**(code **)*local_d8)(local_d8,local_138);
-    plVar7[8] = lVar8;
+    lVar7 = (**(code **)*local_d8)(local_d8,local_138);
+    plVar6[8] = lVar7;
   }
-  local_40 = plVar7;
+  local_40 = plVar6;
   if (local_d8 != (longlong *)0x0) {
     (**(code **)(*local_d8 + 0x20))
               (local_d8,CONCAT71((int7)((ulonglong)local_110 >> 8),local_d8 != local_110));
@@ -4925,33 +4928,33 @@ _ContinuationTaskHandle<Windows::Foundation::Collections::IVectorView<Microsoft:
   local_120 = (undefined1  [16])0x0;
   local_138 = &local_130;
   local_130 = uVar4;
-  local_128 = plVar9;
-  uVar6 = (**(code **)(*plVar7 + 0x10))(plVar7,&local_130);
-  plVar9 = local_128;
+  local_128 = plVar8;
+  _Result = (**(code **)(*plVar6 + 0x10))(plVar6,&local_130);
+  plVar8 = local_128;
   if (local_128 != (longlong *)0x0) {
     LOCK();
     plVar2 = local_128 + 1;
-    lVar8 = *plVar2;
+    lVar7 = *plVar2;
     *(int *)plVar2 = (int)*plVar2 + -1;
     UNLOCK();
     this_01 = local_148;
-    if ((int)lVar8 == 1) {
+    if ((int)lVar7 == 1) {
       (**(code **)*local_128)(local_128);
       LOCK();
-      piVar1 = (int *)((longlong)plVar9 + 0xc);
+      piVar1 = (int *)((longlong)plVar8 + 0xc);
       iVar3 = *piVar1;
       *piVar1 = *piVar1 + -1;
       UNLOCK();
       this_01 = local_148;
       if (iVar3 == 1) {
-        (**(code **)(*plVar9 + 8))(plVar9);
+        (**(code **)(*plVar8 + 8))(plVar8);
         this_01 = local_148;
       }
     }
   }
   Concurrency::details::_TaskEventLogger::_LogWorkItemCompleted(this_01);
-  Concurrency::details::_Task_impl<unsigned_char>::_FinalizeAndRunContinuations(this_00,uVar6);
-  (**(code **)(*plVar7 + 0x20))(plVar7,plVar7 != local_78);
+  Concurrency::details::_Task_impl<unsigned_char>::_FinalizeAndRunContinuations(this_00,_Result);
+  (**(code **)(*plVar6 + 0x20))(plVar6,plVar6 != local_78);
   return;
 }
 
@@ -5611,16 +5614,16 @@ IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::S
 * __thiscall
 Microsoft::Xbox::Services::Privacy::__IPrivacyServicePublicNonVirtuals::
 CheckMultiplePermissionsWithMultipleTargetUsersAsync
-          (__IPrivacyServicePublicNonVirtuals *this,IVectorView<Platform::String__> *param_1,
-          IVectorView<Platform::String__> *param_2)
+          (__IPrivacyServicePublicNonVirtuals *this,IVectorView<Platform::String__> *__param0,
+          IVectorView<Platform::String__> *__param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)((longlong)*this + 0x40))();
-  if (iVar1 < 0) {
+  __hrArg = (**(code **)((longlong)*this + 0x40))();
+  if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar1);
+    __abi_WinRTraiseException(__hrArg);
   }
   return (IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult__>__>
           *)0x0;
@@ -5633,21 +5636,21 @@ MultiplePermissionsCheckResult * __thiscall
 Windows::Foundation::Collections::
 IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult_^>::GetAt
           (IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult__> *this,
-          uint param_1)
+          uint __param0)
 
 {
   MultiplePermissionsCheckResult *pMVar1;
-  int iVar2;
+  int __hrArg;
   undefined4 in_register_00000014;
   undefined8 in_R9;
   MultiplePermissionsCheckResult *local_res8 [4];
   
   local_res8[0] = (MultiplePermissionsCheckResult *)0x0;
-  iVar2 = (**(code **)(*(longlong *)this + 0x30))
-                    (this,CONCAT44(in_register_00000014,param_1),local_res8,in_R9,0xfffffffffffffffe
-                    );
+  __hrArg = (**(code **)(*(longlong *)this + 0x30))
+                      (this,CONCAT44(in_register_00000014,__param0),local_res8,in_R9,
+                       0xfffffffffffffffe);
   pMVar1 = local_res8[0];
-  if (-1 < iVar2) {
+  if (-1 < __hrArg) {
     if (local_res8[0] != (MultiplePermissionsCheckResult *)0x0) {
       (**(code **)(*(longlong *)local_res8[0] + 8))();
     }
@@ -5657,7 +5660,7 @@ IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult_^
     return pMVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -5667,21 +5670,21 @@ PermissionCheckResult * __thiscall
 Windows::Foundation::Collections::
 IVectorView<Microsoft::Xbox::Services::Privacy::PermissionCheckResult_^>::GetAt
           (IVectorView<Microsoft::Xbox::Services::Privacy::PermissionCheckResult__> *this,
-          uint param_1)
+          uint __param0)
 
 {
   PermissionCheckResult *pPVar1;
-  int iVar2;
+  int __hrArg;
   undefined4 in_register_00000014;
   undefined8 in_R9;
   PermissionCheckResult *local_res8 [4];
   
   local_res8[0] = (PermissionCheckResult *)0x0;
-  iVar2 = (**(code **)(*(longlong *)this + 0x30))
-                    (this,CONCAT44(in_register_00000014,param_1),local_res8,in_R9,0xfffffffffffffffe
-                    );
+  __hrArg = (**(code **)(*(longlong *)this + 0x30))
+                      (this,CONCAT44(in_register_00000014,__param0),local_res8,in_R9,
+                       0xfffffffffffffffe);
   pPVar1 = local_res8[0];
-  if (-1 < iVar2) {
+  if (-1 < __hrArg) {
     if (local_res8[0] != (PermissionCheckResult *)0x0) {
       (**(code **)(*(longlong *)local_res8[0] + 8))();
     }
@@ -5691,7 +5694,7 @@ IVectorView<Microsoft::Xbox::Services::Privacy::PermissionCheckResult_^>::GetAt
     return pPVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -5703,7 +5706,7 @@ Microsoft::Xbox::Services::Privacy::__IPrivacyServicePublicNonVirtuals::GetMuteL
 
 {
   IAsyncOperation<Windows::Foundation::Collections::IVectorView<Platform::String__>__> *pIVar1;
-  int iVar2;
+  int __hrArg;
   undefined8 in_R8;
   undefined8 in_R9;
   IAsyncOperation<Windows::Foundation::Collections::IVectorView<Platform::String__>__>
@@ -5711,9 +5714,9 @@ Microsoft::Xbox::Services::Privacy::__IPrivacyServicePublicNonVirtuals::GetMuteL
   
   local_res8[0] =
        (IAsyncOperation<Windows::Foundation::Collections::IVectorView<Platform::String__>__> *)0x0;
-  iVar2 = (**(code **)((longlong)*this + 0x48))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
+  __hrArg = (**(code **)((longlong)*this + 0x48))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
   pIVar1 = local_res8[0];
-  if (-1 < iVar2) {
+  if (-1 < __hrArg) {
     if (local_res8[0] !=
         (IAsyncOperation<Windows::Foundation::Collections::IVectorView<Platform::String__>__> *)0x0)
     {
@@ -5727,7 +5730,7 @@ Microsoft::Xbox::Services::Privacy::__IPrivacyServicePublicNonVirtuals::GetMuteL
     return pIVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -5741,16 +5744,16 @@ IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::S
 
 {
   IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult__> *pIVar1;
-  int iVar2;
+  int __hrArg;
   undefined8 in_R8;
   undefined8 in_R9;
   IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult__> *local_res8 [4];
   
   local_res8[0] =
        (IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult__> *)0x0;
-  iVar2 = (**(code **)(*(longlong *)this + 0x40))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
+  __hrArg = (**(code **)(*(longlong *)this + 0x40))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
   pIVar1 = local_res8[0];
-  if (-1 < iVar2) {
+  if (-1 < __hrArg) {
     if (local_res8[0] !=
         (IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult__> *)0x0) {
       (**(code **)(*(longlong *)local_res8[0] + 8))();
@@ -5762,7 +5765,7 @@ IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::S
     return pIVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -5773,10 +5776,10 @@ Windows::Foundation::
 AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult_^>_^>
 ::Invoke(AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult__>__>
          *this,IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult__>__>
-               *param_1,AsyncStatus param_2)
+               *__param0,AsyncStatus __param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
   if ((undefined **)this->_padding_ ==
       &AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult_^___ptr64>_^___ptr64>
@@ -5786,10 +5789,10 @@ AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Mic
     (**(code **)((longlong)*(this->__capture).ptr + 8))();
     return;
   }
-  iVar1 = (*(code *)((undefined **)this->_padding_)[3])();
-  if (iVar1 < 0) {
+  __hrArg = (*(code *)((undefined **)this->_padding_)[3])();
+  if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar1);
+    __abi_WinRTraiseException(__hrArg);
   }
   return;
 }
@@ -5803,17 +5806,17 @@ AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Mic
 ::__abi_IDelegate::Invoke
           (__abi_IDelegate *this,
           IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult__>__>
-          *param_1,AsyncStatus param_2)
+          *__param0,AsyncStatus __param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x18))();
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x18))();
+  if (-1 < __hrArg) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -5823,7 +5826,8 @@ uchar __thiscall
 std::
 _Func_impl_no_alloc<<lambda_0eeaabf1004de2933f5e03f6edf3a766>,unsigned_char,Concurrency::task<Windows::Foundation::Collections::IVectorView<Platform::String_^>_^>_>
 ::_Do_call(_Func_impl_no_alloc<<lambda_0eeaabf1004de2933f5e03f6edf3a766>,unsigned_char,Concurrency::task<Windows::Foundation::Collections::IVectorView<Platform::String__>__>_>
-           *this,task<Windows::Foundation::Collections::IVectorView<Platform::String__>__> *param_1)
+           *this,task<Windows::Foundation::Collections::IVectorView<Platform::String__>__>
+                 *<_Args_0>)
 
 {
   longlong *plVar1;
@@ -5837,10 +5841,10 @@ _Func_impl_no_alloc<<lambda_0eeaabf1004de2933f5e03f6edf3a766>,unsigned_char,Conc
   undefined8 local_20;
   longlong *plStack_18;
   
-  local_20 = *(undefined8 *)&param_1->_M_Impl;
-  plVar4 = *(longlong **)&(param_1->_M_Impl).field_0x8;
-  *(undefined8 *)&param_1->_M_Impl = 0;
-  *(undefined8 *)&(param_1->_M_Impl).field_0x8 = 0;
+  local_20 = *(undefined8 *)&<_Args_0>->_M_Impl;
+  plVar4 = *(longlong **)&(<_Args_0>->_M_Impl).field_0x8;
+  *(undefined8 *)&<_Args_0>->_M_Impl = 0;
+  *(undefined8 *)&(<_Args_0>->_M_Impl).field_0x8 = 0;
   if (plVar4 != (longlong *)0x0) {
     LOCK();
     *(int *)(plVar4 + 1) = (int)plVar4[1] + 1;
@@ -5900,15 +5904,16 @@ void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_7774803703cddf44b1c5581e3f7b1e81>,void,Concurrency::task<Windows::Foundation::Collections::IVectorView<Platform::String_^>_^>_>
 ::_Do_call(_Func_impl_no_alloc<<lambda_7774803703cddf44b1c5581e3f7b1e81>,void,Concurrency::task<Windows::Foundation::Collections::IVectorView<Platform::String__>__>_>
-           *this,task<Windows::Foundation::Collections::IVectorView<Platform::String__>__> *param_1)
+           *this,task<Windows::Foundation::Collections::IVectorView<Platform::String__>__>
+                 *<_Args_0>)
 
 {
   task<Windows::Foundation::Collections::IVectorView<Platform::String__>__> local_20 [2];
   
-  local_20[0]._M_Impl._0_8_ = *(undefined8 *)&param_1->_M_Impl;
-  local_20[0]._M_Impl._8_8_ = *(undefined8 *)&(param_1->_M_Impl).field_0x8;
-  *(undefined8 *)&param_1->_M_Impl = 0;
-  *(undefined8 *)&(param_1->_M_Impl).field_0x8 = 0;
+  local_20[0]._M_Impl._0_8_ = *(undefined8 *)&<_Args_0>->_M_Impl;
+  local_20[0]._M_Impl._8_8_ = *(undefined8 *)&(<_Args_0>->_M_Impl).field_0x8;
+  *(undefined8 *)&<_Args_0>->_M_Impl = 0;
+  *(undefined8 *)&(<_Args_0>->_M_Impl).field_0x8 = 0;
   <lambda_7774803703cddf44b1c5581e3f7b1e81>::operator()(&this->_Callee,local_20);
   return;
 }
@@ -5921,16 +5926,16 @@ std::
 _Func_impl_no_alloc<<lambda_8c70ec2fca17549e113f7b2056d924e0>,void,Concurrency::task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult_^>_^>_>
 ::_Do_call(_Func_impl_no_alloc<<lambda_8c70ec2fca17549e113f7b2056d924e0>,void,Concurrency::task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult__>__>_>
            *this,task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult__>__>
-                 *param_1)
+                 *<_Args_0>)
 
 {
   task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult__>__>
   local_20 [2];
   
-  local_20[0]._M_Impl._0_8_ = *(undefined8 *)&param_1->_M_Impl;
-  local_20[0]._M_Impl._8_8_ = *(undefined8 *)&(param_1->_M_Impl).field_0x8;
-  *(undefined8 *)&param_1->_M_Impl = 0;
-  *(undefined8 *)&(param_1->_M_Impl).field_0x8 = 0;
+  local_20[0]._M_Impl._0_8_ = *(undefined8 *)&<_Args_0>->_M_Impl;
+  local_20[0]._M_Impl._8_8_ = *(undefined8 *)&(<_Args_0>->_M_Impl).field_0x8;
+  *(undefined8 *)&<_Args_0>->_M_Impl = 0;
+  *(undefined8 *)&(<_Args_0>->_M_Impl).field_0x8 = 0;
   <lambda_8c70ec2fca17549e113f7b2056d924e0>::operator()(&this->_Callee,local_20);
   return;
 }
@@ -5993,7 +5998,7 @@ std::
 _Func_impl_no_alloc<<lambda_b4dc462608b187d8f8dc64d6ac23bf9a>,unsigned_char,Concurrency::task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult_^>_^>_>
 ::_Do_call(_Func_impl_no_alloc<<lambda_b4dc462608b187d8f8dc64d6ac23bf9a>,unsigned_char,Concurrency::task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult__>__>_>
            *this,task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult__>__>
-                 *param_1)
+                 *<_Args_0>)
 
 {
   longlong *plVar1;
@@ -6007,10 +6012,10 @@ _Func_impl_no_alloc<<lambda_b4dc462608b187d8f8dc64d6ac23bf9a>,unsigned_char,Conc
   undefined8 local_20;
   longlong *plStack_18;
   
-  local_20 = *(undefined8 *)&param_1->_M_Impl;
-  plVar4 = *(longlong **)&(param_1->_M_Impl).field_0x8;
-  *(undefined8 *)&param_1->_M_Impl = 0;
-  *(undefined8 *)&(param_1->_M_Impl).field_0x8 = 0;
+  local_20 = *(undefined8 *)&<_Args_0>->_M_Impl;
+  plVar4 = *(longlong **)&(<_Args_0>->_M_Impl).field_0x8;
+  *(undefined8 *)&<_Args_0>->_M_Impl = 0;
+  *(undefined8 *)&(<_Args_0>->_M_Impl).field_0x8 = 0;
   if (plVar4 != (longlong *)0x0) {
     LOCK();
     *(int *)(plVar4 + 1) = (int)plVar4[1] + 1;
@@ -6071,16 +6076,16 @@ std::
 _Func_impl_no_alloc<<lambda_b7084e662869f29cb6fb57e918b8484d>,void,Concurrency::task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult_^>_^>_>
 ::_Do_call(_Func_impl_no_alloc<<lambda_b7084e662869f29cb6fb57e918b8484d>,void,Concurrency::task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult__>__>_>
            *this,task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult__>__>
-                 *param_1)
+                 *<_Args_0>)
 
 {
   task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult__>__>
   local_20 [2];
   
-  local_20[0]._M_Impl._0_8_ = *(undefined8 *)&param_1->_M_Impl;
-  local_20[0]._M_Impl._8_8_ = *(undefined8 *)&(param_1->_M_Impl).field_0x8;
-  *(undefined8 *)&param_1->_M_Impl = 0;
-  *(undefined8 *)&(param_1->_M_Impl).field_0x8 = 0;
+  local_20[0]._M_Impl._0_8_ = *(undefined8 *)&<_Args_0>->_M_Impl;
+  local_20[0]._M_Impl._8_8_ = *(undefined8 *)&(<_Args_0>->_M_Impl).field_0x8;
+  *(undefined8 *)&<_Args_0>->_M_Impl = 0;
+  *(undefined8 *)&(<_Args_0>->_M_Impl).field_0x8 = 0;
   <lambda_b7084e662869f29cb6fb57e918b8484d>::operator()(&this->_Callee,local_20);
   return;
 }
@@ -6170,7 +6175,7 @@ long __thiscall
 Windows::Foundation::
 AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult_^>_^>
 ::__abi_GetIids(AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult__>__>
-                *this,ulong *param_1,Guid **param_2)
+                *this,ulong *__param0,Guid **__param1)
 
 {
   long lVar1;
@@ -6190,7 +6195,7 @@ AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Mic
   local_28.Data4[5] = 'K';
   local_28.Data4[6] = 0x83;
   local_28.Data4[7] = 0xa5;
-  lVar1 = __winRT::__getIids(1,param_1,&local_28,param_2);
+  lVar1 = __winRT::__getIids(1,__param0,&local_28,__param1);
   return lVar1;
 }
 
@@ -6252,14 +6257,14 @@ Windows::Foundation::
 AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult_^>_^>
 ::__abi_GetRuntimeClassName
           (AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult__>__>
-           *this,HSTRING__ **param_1)
+           *this,HSTRING__ **__param0)
 
 {
   long lVar1;
   
   lVar1 = __winRT::__windowsCreateString
                     (L"Windows.Foundation.AsyncOperationCompletedHandler`1<Windows.Foundation.Collections.IVectorView`1<Microsoft.Xbox.Services.Privacy.MultiplePermissionsCheckResult>>"
-                     ,0xa1,param_1);
+                     ,0xa1,__param0);
   return lVar1;
 }
 
@@ -6323,10 +6328,10 @@ Windows::Foundation::
 AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult_^>_^>
 ::__abi_GetTrustLevel
           (AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult__>__>
-           *this,__abi_TrustLevel *param_1)
+           *this,__abi_TrustLevel *__param0)
 
 {
-  *param_1 = __abi_BaseTrust;
+  *__param0 = __abi_BaseTrust;
   return 0;
 }
 
@@ -6388,7 +6393,7 @@ Windows::Foundation::
 AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult_^>_^>
 ::__abi_QueryInterface
           (AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult__>__>
-           *this,Guid *param_1,void **param_2)
+           *this,Guid *__param0,void **__param1)
 
 {
   long *plVar1;
@@ -6407,32 +6412,32 @@ AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Mic
   long lVar14;
   __abi_FTMWeakRefData *this_00;
   
-  if (((((((param_1->__a == 0) &&
-          (iVar2._0_2_ = param_1->__b, iVar2._2_2_ = param_1->__c, iVar2 == 0)) &&
-         (iVar3._0_1_ = param_1->__d, iVar3._1_1_ = param_1->__e, iVar3._2_1_ = param_1->__f,
-         iVar3._3_1_ = param_1->__g, iVar3 == 0xc0)) &&
-        (iVar4._0_1_ = param_1->__h, iVar4._1_1_ = param_1->__i, iVar4._2_1_ = param_1->__j,
-        iVar4._3_1_ = param_1->__k, iVar4 == 0x46000000)) ||
-       (((param_1->__a == 0x67ee5366 &&
-         (iVar5._0_2_ = param_1->__b, iVar5._2_2_ = param_1->__c, iVar5 == 0x5a5fcc22)) &&
-        ((iVar6._0_1_ = param_1->__d, iVar6._1_1_ = param_1->__e, iVar6._2_1_ = param_1->__f,
-         iVar6._3_1_ = param_1->__g, iVar6 == 0x1f7b4c8a &&
-         (iVar7._0_1_ = param_1->__h, iVar7._1_1_ = param_1->__i, iVar7._2_1_ = param_1->__j,
-         iVar7._3_1_ = param_1->__k, iVar7 == -0x107b17f0)))))) ||
+  if (((((((__param0->__a == 0) &&
+          (iVar2._0_2_ = __param0->__b, iVar2._2_2_ = __param0->__c, iVar2 == 0)) &&
+         (iVar3._0_1_ = __param0->__d, iVar3._1_1_ = __param0->__e, iVar3._2_1_ = __param0->__f,
+         iVar3._3_1_ = __param0->__g, iVar3 == 0xc0)) &&
+        (iVar4._0_1_ = __param0->__h, iVar4._1_1_ = __param0->__i, iVar4._2_1_ = __param0->__j,
+        iVar4._3_1_ = __param0->__k, iVar4 == 0x46000000)) ||
+       (((__param0->__a == 0x67ee5366 &&
+         (iVar5._0_2_ = __param0->__b, iVar5._2_2_ = __param0->__c, iVar5 == 0x5a5fcc22)) &&
+        ((iVar6._0_1_ = __param0->__d, iVar6._1_1_ = __param0->__e, iVar6._2_1_ = __param0->__f,
+         iVar6._3_1_ = __param0->__g, iVar6 == 0x1f7b4c8a &&
+         (iVar7._0_1_ = __param0->__h, iVar7._1_1_ = __param0->__i, iVar7._2_1_ = __param0->__j,
+         iVar7._3_1_ = __param0->__k, iVar7 == -0x107b17f0)))))) ||
       ((((this->__abi_reference_count).__pUnkMarshal != (__abi_IUnknown *)0x0 &&
-        (param_1->__a == 0x94ea2b94)) &&
-       ((iVar8._0_2_ = param_1->__b, iVar8._2_2_ = param_1->__c, iVar8 == 0x49e0e9cc &&
-        ((iVar9._0_1_ = param_1->__d, iVar9._1_1_ = param_1->__e, iVar9._2_1_ = param_1->__f,
-         iVar9._3_1_ = param_1->__g, iVar9 == 0x64eeffc0 &&
-         (iVar10._0_1_ = param_1->__h, iVar10._1_1_ = param_1->__i, iVar10._2_1_ = param_1->__j,
-         iVar10._3_1_ = param_1->__k, iVar10 == -0x6fa47036)))))))) ||
-     ((param_1->__a == 0xfcdcf02c &&
-      (((iVar11._0_2_ = param_1->__b, iVar11._2_2_ = param_1->__c, iVar11 == 0x4478e5d8 &&
-        (iVar12._0_1_ = param_1->__d, iVar12._1_1_ = param_1->__e, iVar12._2_1_ = param_1->__f,
-        iVar12._3_1_ = param_1->__g, iVar12 == -0x6fb2a56f)) &&
-       (iVar13._0_1_ = param_1->__h, iVar13._1_1_ = param_1->__i, iVar13._2_1_ = param_1->__j,
-       iVar13._3_1_ = param_1->__k, iVar13 == -0x5a7cb449)))))) {
-    *param_2 = this;
+        (__param0->__a == 0x94ea2b94)) &&
+       ((iVar8._0_2_ = __param0->__b, iVar8._2_2_ = __param0->__c, iVar8 == 0x49e0e9cc &&
+        ((iVar9._0_1_ = __param0->__d, iVar9._1_1_ = __param0->__e, iVar9._2_1_ = __param0->__f,
+         iVar9._3_1_ = __param0->__g, iVar9 == 0x64eeffc0 &&
+         (iVar10._0_1_ = __param0->__h, iVar10._1_1_ = __param0->__i, iVar10._2_1_ = __param0->__j,
+         iVar10._3_1_ = __param0->__k, iVar10 == -0x6fa47036)))))))) ||
+     ((__param0->__a == 0xfcdcf02c &&
+      (((iVar11._0_2_ = __param0->__b, iVar11._2_2_ = __param0->__c, iVar11 == 0x4478e5d8 &&
+        (iVar12._0_1_ = __param0->__d, iVar12._1_1_ = __param0->__e, iVar12._2_1_ = __param0->__f,
+        iVar12._3_1_ = __param0->__g, iVar12 == -0x6fb2a56f)) &&
+       (iVar13._0_1_ = __param0->__h, iVar13._1_1_ = __param0->__i, iVar13._2_1_ = __param0->__j,
+       iVar13._3_1_ = __param0->__k, iVar13 == -0x5a7cb449)))))) {
+    *__param1 = this;
     if (((this->__abi_reference_count).__weakRefSource != (ControlBlock *)0x0) &&
        (-1 < ((this->__abi_reference_count).__weakRefSource)->__strongRefCount)) {
       LOCK();
@@ -6448,7 +6453,7 @@ AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Mic
     if ((this->__abi_reference_count).__pUnkMarshal == (__abi_IUnknown *)0x0) {
       this_00 = (__abi_FTMWeakRefData *)0x0;
     }
-    lVar14 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,param_1,param_2);
+    lVar14 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,__param0,__param1);
     if (lVar14 == 0) {
       return 0;
     }
@@ -6610,10 +6615,10 @@ long __thiscall
 ___abi_Windows_Foundation___AsyncOperationCompletedHandler_PE_AAU__IVectorView_PE_AAVMultiplePermissionsCheckResult_Privacy_Services_Xbox_Microsoft___Collections_Foundation_Windows_____abi_IDelegate____abi_Invoke__Q__abi_IDelegate___AsyncOperationCompletedHandler_PE_AAU__IVectorView_PE_AAVMultiplePermissionsCheckResult_Privacy_Services_Xbox_Microsoft___Collections_Foundation_Windows___Foundation_Windows__234_UE_AAAJPE_AAU__IAsyncOperation_PE_AAU__IVectorView_PE_AAVMultiplePermissionsCheckResult_Privacy_Services_Xbox_Microsoft___Collections_Foundation_Windows___34_W4AsyncStatus_34__Z
           (void *this,
           IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult__>__>
-          *param_1,AsyncStatus param_2)
+          *__param0,AsyncStatus __param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
   if (*(undefined ***)this ==
       &Windows::Foundation::
@@ -6622,10 +6627,10 @@ ___abi_Windows_Foundation___AsyncOperationCompletedHandler_PE_AAU__IVectorView_P
     (**(code **)(**(longlong **)((longlong)this + 0x128) + 8))();
   }
   else {
-    iVar1 = (*(code *)(*(undefined ***)this)[3])();
-    if (iVar1 < 0) {
+    __hrArg = (*(code *)(*(undefined ***)this)[3])();
+    if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar1);
+      __abi_WinRTraiseException(__hrArg);
     }
   }
   return 0;
@@ -6671,15 +6676,15 @@ Microsoft::Xbox::Services::Privacy::__IPermissionCheckResultPublicNonVirtuals::I
           (void *this)
 
 {
-  int iVar1;
+  int __hrArg;
   undefined1 local_res8 [32];
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x30))(this,local_res8);
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x30))(this,local_res8);
+  if (-1 < __hrArg) {
     return (bool)local_res8[0];
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -6691,15 +6696,15 @@ Microsoft::Xbox::Services::Privacy::__IMultiplePermissionsCheckResultPublicNonVi
 
 {
   IVectorView<Microsoft::Xbox::Services::Privacy::PermissionCheckResult__> *pIVar1;
-  int iVar2;
+  int __hrArg;
   undefined8 in_R8;
   undefined8 in_R9;
   IVectorView<Microsoft::Xbox::Services::Privacy::PermissionCheckResult__> *local_res8 [4];
   
   local_res8[0] = (IVectorView<Microsoft::Xbox::Services::Privacy::PermissionCheckResult__> *)0x0;
-  iVar2 = (**(code **)(*(longlong *)this + 0x38))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
+  __hrArg = (**(code **)(*(longlong *)this + 0x38))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
   pIVar1 = local_res8[0];
-  if (-1 < iVar2) {
+  if (-1 < __hrArg) {
     if (local_res8[0] !=
         (IVectorView<Microsoft::Xbox::Services::Privacy::PermissionCheckResult__> *)0x0) {
       (**(code **)(*(longlong *)local_res8[0] + 8))();
@@ -6711,7 +6716,7 @@ Microsoft::Xbox::Services::Privacy::__IMultiplePermissionsCheckResultPublicNonVi
     return pIVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -6723,15 +6728,15 @@ IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult_^
           (void *this)
 
 {
-  int iVar1;
+  int __hrArg;
   uint local_res8 [8];
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x38))(this,local_res8);
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x38))(this,local_res8);
+  if (-1 < __hrArg) {
     return local_res8[0];
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -6742,15 +6747,15 @@ Windows::Foundation::Collections::
 IVectorView<Microsoft::Xbox::Services::Privacy::PermissionCheckResult_^>::Size::get(void *this)
 
 {
-  int iVar1;
+  int __hrArg;
   uint local_res8 [8];
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x38))(this,local_res8);
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x38))(this,local_res8);
+  if (-1 < __hrArg) {
     return local_res8[0];
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -6857,17 +6862,17 @@ Windows::Foundation::
 IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult_^>_^>
 ::Completed::set(void *this,
                 AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult__>__>
-                *param_1)
+                *__param0)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x30))();
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x30))();
+  if (-1 < __hrArg) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 

@@ -27,7 +27,7 @@ bdGrantProductAchievementTrigger::bdGrantProductAchievementTrigger
 
 bdGrantProductAchievementTrigger * __thiscall
 bdGrantProductAchievementTrigger::bdGrantProductAchievementTrigger
-          (bdGrantProductAchievementTrigger *this,uint param_1)
+          (bdGrantProductAchievementTrigger *this,uint productID)
 
 {
   int in_R8D;
@@ -41,7 +41,7 @@ bdGrantProductAchievementTrigger::bdGrantProductAchievementTrigger
   *(undefined ***)this = &_vftable__for__bdStructBufferSerializable__;
   *(undefined ***)(&this->field_0x8 + *(int *)(*(longlong *)&this->field_0x8 + 4)) =
        &_vftable__for__bdReferencable__;
-  this->m_productID = param_1;
+  this->m_productID = productID;
   return this;
 }
 
@@ -50,10 +50,10 @@ bdGrantProductAchievementTrigger::bdGrantProductAchievementTrigger
 
 bool __thiscall
 bdGrantProductAchievementTrigger::operator==
-          (bdGrantProductAchievementTrigger *this,bdGrantProductAchievementTrigger *param_1)
+          (bdGrantProductAchievementTrigger *this,bdGrantProductAchievementTrigger *rhs)
 
 {
-  return this->m_productID == param_1->m_productID;
+  return this->m_productID == rhs->m_productID;
 }
 
 
@@ -61,10 +61,10 @@ bdGrantProductAchievementTrigger::operator==
 
 bool __thiscall
 bdGrantProductAchievementTrigger::operator!=
-          (bdGrantProductAchievementTrigger *this,bdGrantProductAchievementTrigger *param_1)
+          (bdGrantProductAchievementTrigger *this,bdGrantProductAchievementTrigger *rhs)
 
 {
-  return this->m_productID != param_1->m_productID;
+  return this->m_productID != rhs->m_productID;
 }
 
 
@@ -82,7 +82,7 @@ bdGrantProductAchievementTrigger::getProductID(bdGrantProductAchievementTrigger 
 
 bool __thiscall
 bdGrantProductAchievementTrigger::serialize
-          (bdGrantProductAchievementTrigger *this,bdStructBufferSerializer *param_1)
+          (bdGrantProductAchievementTrigger *this,bdStructBufferSerializer *__formal)
 
 {
   bdHandleAssert(false,"false",
@@ -96,17 +96,17 @@ bdGrantProductAchievementTrigger::serialize
 
 bdString __cdecl
 makeArrayString<bdActivateAchievementAchievementTrigger,2>
-          (bdStructFixedSizeArray<bdActivateAchievementAchievementTrigger,2> *param_1)
+          (bdStructFixedSizeArray<bdActivateAchievementAchievementTrigger,2> *arr)
 
 {
   bool bVar1;
   bool bVar2;
   uint uVar3;
-  bdString *pbVar4;
+  bdString *str;
   bdString this;
   longlong in_RDX;
-  uint uVar5;
-  longlong lVar6;
+  uint uVar4;
+  longlong lVar5;
   bdString local_res10;
   bdString local_res18;
   bdString local_res20;
@@ -115,38 +115,38 @@ makeArrayString<bdActivateAchievementAchievementTrigger,2>
   undefined8 local_50;
   
   local_50 = 0xfffffffffffffffe;
-  uVar5 = 0;
-  bdString::bdString((bdString *)param_1);
+  uVar4 = 0;
+  bdString::bdString((bdString *)arr);
   bVar2 = false;
   bVar1 = false;
-  bdString::operator+=((bdString *)param_1,"[");
+  bdString::operator+=((bdString *)arr,"[");
   uVar3 = *(uint *)(in_RDX + 0x2a0);
   if (uVar3 != 0) {
     do {
-      if (uVar5 != 0) {
-        bdString::operator+=((bdString *)param_1," , ");
+      if (uVar4 != 0) {
+        bdString::operator+=((bdString *)arr," , ");
         uVar3 = *(uint *)(in_RDX + 0x2a0);
       }
-      bdHandleAssert(uVar5 < uVar3,"i < m_size",
+      bdHandleAssert(uVar4 < uVar3,"i < m_size",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizearray.inl"
                      ,
                      "bdStructFixedSizeArray<class bdActivateAchievementAchievementTrigger,2>::operator []"
                      ,0x54,"i is out of range");
-      lVar6 = (ulonglong)uVar5 * 0x150 + in_RDX;
-      if (*(bool *)(lVar6 + 0xd8) == false) {
-        pbVar4 = bdString::bdString(&local_60,"none");
+      lVar5 = (ulonglong)uVar4 * 0x150 + in_RDX;
+      if (*(bool *)(lVar5 + 0xd8) == false) {
+        str = bdString::bdString(&local_60,"none");
         bVar1 = true;
       }
       else {
-        bdHandleAssert(*(bool *)(lVar6 + 0xd8),"m_hasValue",
+        bdHandleAssert(*(bool *)(lVar5 + 0xd8),"m_hasValue",
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructoptionalobject.inl"
                        ,"bdStructOptionalObject<class bdAchievementRelativeTimestamp>::getValue",
                        0x3c,"Has no value");
-        bdAchievementRelativeTimestamp::toString((bdAchievementRelativeTimestamp *)(lVar6 + 0xe0));
-        pbVar4 = &local_res10;
+        bdAchievementRelativeTimestamp::toString((bdAchievementRelativeTimestamp *)(lVar5 + 0xe0));
+        str = &local_res10;
         bVar2 = true;
       }
-      bdString::bdString(&local_res18,pbVar4);
+      bdString::bdString(&local_res18,str);
       if (bVar1) {
         bVar1 = false;
         bdString::~bdString(&local_60);
@@ -157,19 +157,19 @@ makeArrayString<bdActivateAchievementAchievementTrigger,2>
       }
       bdString::getBuffer(&local_res18);
       this = bdAchievementRelativeTimestamp::toString
-                       ((bdAchievementRelativeTimestamp *)(lVar6 + 0x78));
+                       ((bdAchievementRelativeTimestamp *)(lVar5 + 0x78));
       bdString::getBuffer((bdString *)this.m_string);
       makeFormattedString((char *)&local_res20);
       bdString::~bdString(&local_58);
       bdString::~bdString(&local_res18);
-      bdString::operator+=((bdString *)param_1,&local_res20);
+      bdString::operator+=((bdString *)arr,&local_res20);
       bdString::~bdString(&local_res20);
-      uVar5 = uVar5 + 1;
+      uVar4 = uVar4 + 1;
       uVar3 = *(uint *)(in_RDX + 0x2a0);
-    } while (uVar5 < uVar3);
+    } while (uVar4 < uVar3);
   }
-  bdString::operator+=((bdString *)param_1,"]");
-  return (bdString)(char *)param_1;
+  bdString::operator+=((bdString *)arr,"]");
+  return (bdString)(char *)arr;
 }
 
 
@@ -177,7 +177,7 @@ makeArrayString<bdActivateAchievementAchievementTrigger,2>
 
 bdString __cdecl
 makeArrayString<bdGrantCurrencyAchievementTrigger,2>
-          (bdStructFixedSizeArray<bdGrantCurrencyAchievementTrigger,2> *param_1)
+          (bdStructFixedSizeArray<bdGrantCurrencyAchievementTrigger,2> *arr)
 
 {
   longlong in_RDX;
@@ -185,12 +185,12 @@ makeArrayString<bdGrantCurrencyAchievementTrigger,2>
   bdString local_res10;
   
   uVar1 = 0;
-  bdString::bdString((bdString *)param_1);
-  bdString::operator+=((bdString *)param_1,"[");
+  bdString::bdString((bdString *)arr);
+  bdString::operator+=((bdString *)arr,"[");
   if (*(int *)(in_RDX + 0x50) != 0) {
     do {
       if (uVar1 != 0) {
-        bdString::operator+=((bdString *)param_1," , ");
+        bdString::operator+=((bdString *)arr," , ");
       }
       bdHandleAssert(uVar1 < *(uint *)(in_RDX + 0x50),"i < m_size",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizearray.inl"
@@ -198,13 +198,13 @@ makeArrayString<bdGrantCurrencyAchievementTrigger,2>
                      "bdStructFixedSizeArray<class bdGrantCurrencyAchievementTrigger,2>::operator []"
                      ,0x54,"i is out of range");
       makeFormattedString((char *)&local_res10);
-      bdString::operator+=((bdString *)param_1,&local_res10);
+      bdString::operator+=((bdString *)arr,&local_res10);
       bdString::~bdString(&local_res10);
       uVar1 = uVar1 + 1;
     } while (uVar1 < *(uint *)(in_RDX + 0x50));
   }
-  bdString::operator+=((bdString *)param_1,"]");
-  return (bdString)(char *)param_1;
+  bdString::operator+=((bdString *)arr,"]");
+  return (bdString)(char *)arr;
 }
 
 
@@ -212,7 +212,7 @@ makeArrayString<bdGrantCurrencyAchievementTrigger,2>
 
 bdString __cdecl
 makeArrayString<bdGrantProductAchievementTrigger,2>
-          (bdStructFixedSizeArray<bdGrantProductAchievementTrigger,2> *param_1)
+          (bdStructFixedSizeArray<bdGrantProductAchievementTrigger,2> *arr)
 
 {
   longlong in_RDX;
@@ -220,12 +220,12 @@ makeArrayString<bdGrantProductAchievementTrigger,2>
   bdString local_res10;
   
   uVar1 = 0;
-  bdString::bdString((bdString *)param_1);
-  bdString::operator+=((bdString *)param_1,"[");
+  bdString::bdString((bdString *)arr);
+  bdString::operator+=((bdString *)arr,"[");
   if (*(int *)(in_RDX + 0x50) != 0) {
     do {
       if (uVar1 != 0) {
-        bdString::operator+=((bdString *)param_1," , ");
+        bdString::operator+=((bdString *)arr," , ");
       }
       bdHandleAssert(uVar1 < *(uint *)(in_RDX + 0x50),"i < m_size",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizearray.inl"
@@ -233,13 +233,13 @@ makeArrayString<bdGrantProductAchievementTrigger,2>
                      "bdStructFixedSizeArray<class bdGrantProductAchievementTrigger,2>::operator []"
                      ,0x54,"i is out of range");
       makeFormattedString((char *)&local_res10);
-      bdString::operator+=((bdString *)param_1,&local_res10);
+      bdString::operator+=((bdString *)arr,&local_res10);
       bdString::~bdString(&local_res10);
       uVar1 = uVar1 + 1;
     } while (uVar1 < *(uint *)(in_RDX + 0x50));
   }
-  bdString::operator+=((bdString *)param_1,"]");
-  return (bdString)(char *)param_1;
+  bdString::operator+=((bdString *)arr,"]");
+  return (bdString)(char *)arr;
 }
 
 
@@ -247,12 +247,12 @@ makeArrayString<bdGrantProductAchievementTrigger,2>
 
 bool __thiscall
 bdGrantProductAchievementTrigger::deserialize
-          (bdGrantProductAchievementTrigger *this,bdStructBufferDeserializer *param_1)
+          (bdGrantProductAchievementTrigger *this,bdStructBufferDeserializer *deserializer)
 
 {
   bool bVar1;
   
-  bVar1 = bdStructBufferDeserializer::readUInt32(param_1,1,&this->m_productID);
+  bVar1 = bdStructBufferDeserializer::readUInt32(deserializer,1,&this->m_productID);
   return bVar1;
 }
 
@@ -299,7 +299,7 @@ bdGrantCurrencyAchievementTrigger::bdGrantCurrencyAchievementTrigger
 bdStructFixedSizeArray<bdActivateAchievementAchievementTrigger,2> * __thiscall
 bdStructFixedSizeArray<bdActivateAchievementAchievementTrigger,2>::pushBack
           (bdStructFixedSizeArray<bdActivateAchievementAchievementTrigger,2> *this,
-          bdActivateAchievementAchievementTrigger *param_1)
+          bdActivateAchievementAchievementTrigger *value)
 
 {
   bdStructOptionalObject<bdAchievementRelativeTimestamp> *pbVar1;
@@ -321,42 +321,42 @@ bdStructFixedSizeArray<bdActivateAchievementAchievementTrigger,2>::pushBack
                (this->m_elements[uVar2].m_name.m_buffer +
                (longlong)*(int *)(*(longlong *)&this->m_elements[uVar2].field_0x8 + 4) + -8),
                (bdReferencable *)
-               ((param_1->m_name).m_buffer +
-               (longlong)*(int *)(*(longlong *)&param_1->field_0x8 + 4) + -8));
-    uVar3 = *(undefined8 *)((param_1->m_name).m_buffer + 8);
-    uVar4 = *(undefined8 *)((param_1->m_name).m_buffer + 0x10);
-    uVar5 = *(undefined8 *)((param_1->m_name).m_buffer + 0x18);
-    *(undefined8 *)this->m_elements[uVar2].m_name.m_buffer =
-         *(undefined8 *)(param_1->m_name).m_buffer;
+               ((value->m_name).m_buffer +
+               (longlong)*(int *)(*(longlong *)&value->field_0x8 + 4) + -8));
+    uVar3 = *(undefined8 *)((value->m_name).m_buffer + 8);
+    uVar4 = *(undefined8 *)((value->m_name).m_buffer + 0x10);
+    uVar5 = *(undefined8 *)((value->m_name).m_buffer + 0x18);
+    *(undefined8 *)this->m_elements[uVar2].m_name.m_buffer = *(undefined8 *)(value->m_name).m_buffer
+    ;
     *(undefined8 *)(this->m_elements[uVar2].m_name.m_buffer + 8) = uVar3;
     *(undefined8 *)(this->m_elements[uVar2].m_name.m_buffer + 0x10) = uVar4;
     *(undefined8 *)(this->m_elements[uVar2].m_name.m_buffer + 0x18) = uVar5;
-    uVar3 = *(undefined8 *)((param_1->m_name).m_buffer + 0x28);
-    uVar4 = *(undefined8 *)((param_1->m_name).m_buffer + 0x30);
-    uVar5 = *(undefined8 *)((param_1->m_name).m_buffer + 0x38);
+    uVar3 = *(undefined8 *)((value->m_name).m_buffer + 0x28);
+    uVar4 = *(undefined8 *)((value->m_name).m_buffer + 0x30);
+    uVar5 = *(undefined8 *)((value->m_name).m_buffer + 0x38);
     *(undefined8 *)(this->m_elements[uVar2].m_name.m_buffer + 0x20) =
-         *(undefined8 *)((param_1->m_name).m_buffer + 0x20);
+         *(undefined8 *)((value->m_name).m_buffer + 0x20);
     *(undefined8 *)(this->m_elements[uVar2].m_name.m_buffer + 0x28) = uVar3;
     *(undefined8 *)(this->m_elements[uVar2].m_name.m_buffer + 0x30) = uVar4;
     *(undefined8 *)(this->m_elements[uVar2].m_name.m_buffer + 0x38) = uVar5;
-    uVar3 = *(undefined8 *)((param_1->m_name).m_buffer + 0x48);
-    uVar4 = *(undefined8 *)((param_1->m_name).m_buffer + 0x50);
-    uVar5 = *(undefined8 *)((param_1->m_name).m_buffer + 0x58);
+    uVar3 = *(undefined8 *)((value->m_name).m_buffer + 0x48);
+    uVar4 = *(undefined8 *)((value->m_name).m_buffer + 0x50);
+    uVar5 = *(undefined8 *)((value->m_name).m_buffer + 0x58);
     *(undefined8 *)(this->m_elements[uVar2].m_name.m_buffer + 0x40) =
-         *(undefined8 *)((param_1->m_name).m_buffer + 0x40);
+         *(undefined8 *)((value->m_name).m_buffer + 0x40);
     *(undefined8 *)(this->m_elements[uVar2].m_name.m_buffer + 0x48) = uVar3;
     *(undefined8 *)(this->m_elements[uVar2].m_name.m_buffer + 0x50) = uVar4;
     *(undefined8 *)(this->m_elements[uVar2].m_name.m_buffer + 0x58) = uVar5;
     *(undefined4 *)(this->m_elements[uVar2].m_name.m_buffer + 0x60) =
-         *(undefined4 *)((param_1->m_name).m_buffer + 0x60);
-    this->m_elements[uVar2].m_name.m_buffer[100] = (param_1->m_name).m_buffer[100];
+         *(undefined4 *)((value->m_name).m_buffer + 0x60);
+    this->m_elements[uVar2].m_name.m_buffer[100] = (value->m_name).m_buffer[100];
     bdAchievementRelativeTimestamp::operator=
-              (&this->m_elements[uVar2].m_startTimestamp,&param_1->m_startTimestamp);
+              (&this->m_elements[uVar2].m_startTimestamp,&value->m_startTimestamp);
     pbVar1 = &this->m_elements[uVar2].m_timeLimit;
-    if (pbVar1 != &param_1->m_timeLimit) {
-      pbVar1->m_hasValue = (param_1->m_timeLimit).m_hasValue;
+    if (pbVar1 != &value->m_timeLimit) {
+      pbVar1->m_hasValue = (value->m_timeLimit).m_hasValue;
       bdAchievementRelativeTimestamp::operator=
-                (&this->m_elements[uVar2].m_timeLimit.m_value,&(param_1->m_timeLimit).m_value);
+                (&this->m_elements[uVar2].m_timeLimit.m_value,&(value->m_timeLimit).m_value);
     }
   }
   return this;
@@ -368,7 +368,7 @@ bdStructFixedSizeArray<bdActivateAchievementAchievementTrigger,2>::pushBack
 bdStructFixedSizeArray<bdGrantCurrencyAchievementTrigger,2> * __thiscall
 bdStructFixedSizeArray<bdGrantCurrencyAchievementTrigger,2>::pushBack
           (bdStructFixedSizeArray<bdGrantCurrencyAchievementTrigger,2> *this,
-          bdGrantCurrencyAchievementTrigger *param_1)
+          bdGrantCurrencyAchievementTrigger *value)
 
 {
   uint uVar1;
@@ -384,10 +384,10 @@ bdStructFixedSizeArray<bdGrantCurrencyAchievementTrigger,2>::pushBack
               ((bdReferencable *)
                (&this->m_elements[uVar1].field_0x8 +
                *(int *)(*(longlong *)&this->m_elements[uVar1].field_0x8 + 4)),
-               (bdReferencable *)
-               (&param_1->field_0x8 + *(int *)(*(longlong *)&param_1->field_0x8 + 4)));
-    this->m_elements[uVar1].m_currencyID = param_1->m_currencyID;
-    this->m_elements[uVar1].m_amount = param_1->m_amount;
+               (bdReferencable *)(&value->field_0x8 + *(int *)(*(longlong *)&value->field_0x8 + 4)))
+    ;
+    this->m_elements[uVar1].m_currencyID = value->m_currencyID;
+    this->m_elements[uVar1].m_amount = value->m_amount;
   }
   return this;
 }
@@ -398,7 +398,7 @@ bdStructFixedSizeArray<bdGrantCurrencyAchievementTrigger,2>::pushBack
 bdStructFixedSizeArray<bdGrantProductAchievementTrigger,2> * __thiscall
 bdStructFixedSizeArray<bdGrantProductAchievementTrigger,2>::pushBack
           (bdStructFixedSizeArray<bdGrantProductAchievementTrigger,2> *this,
-          bdGrantProductAchievementTrigger *param_1)
+          bdGrantProductAchievementTrigger *value)
 
 {
   uint uVar1;
@@ -414,9 +414,9 @@ bdStructFixedSizeArray<bdGrantProductAchievementTrigger,2>::pushBack
               ((bdReferencable *)
                (&this->m_elements[uVar1].field_0x8 +
                *(int *)(*(longlong *)&this->m_elements[uVar1].field_0x8 + 4)),
-               (bdReferencable *)
-               (&param_1->field_0x8 + *(int *)(*(longlong *)&param_1->field_0x8 + 4)));
-    this->m_elements[uVar1].m_productID = param_1->m_productID;
+               (bdReferencable *)(&value->field_0x8 + *(int *)(*(longlong *)&value->field_0x8 + 4)))
+    ;
+    this->m_elements[uVar1].m_productID = value->m_productID;
   }
   return this;
 }
@@ -426,7 +426,7 @@ bdStructFixedSizeArray<bdGrantProductAchievementTrigger,2>::pushBack
 
 bdGrantCurrencyAchievementTrigger * __thiscall
 bdGrantCurrencyAchievementTrigger::bdGrantCurrencyAchievementTrigger
-          (bdGrantCurrencyAchievementTrigger *this,uint param_1,uint param_2)
+          (bdGrantCurrencyAchievementTrigger *this,uint currencyID,uint amount)
 
 {
   int in_R9D;
@@ -440,8 +440,8 @@ bdGrantCurrencyAchievementTrigger::bdGrantCurrencyAchievementTrigger
   *(undefined ***)this = &_vftable__for__bdStructBufferSerializable__;
   *(undefined ***)(&this->field_0x8 + *(int *)(*(longlong *)&this->field_0x8 + 4)) =
        &_vftable__for__bdReferencable__;
-  this->m_currencyID = param_1;
-  this->m_amount = param_2;
+  this->m_currencyID = currencyID;
+  this->m_amount = amount;
   return this;
 }
 
@@ -450,10 +450,10 @@ bdGrantCurrencyAchievementTrigger::bdGrantCurrencyAchievementTrigger
 
 bool __thiscall
 bdGrantCurrencyAchievementTrigger::operator==
-          (bdGrantCurrencyAchievementTrigger *this,bdGrantCurrencyAchievementTrigger *param_1)
+          (bdGrantCurrencyAchievementTrigger *this,bdGrantCurrencyAchievementTrigger *rhs)
 
 {
-  if ((this->m_currencyID == param_1->m_currencyID) && (this->m_amount == param_1->m_amount)) {
+  if ((this->m_currencyID == rhs->m_currencyID) && (this->m_amount == rhs->m_amount)) {
     return true;
   }
   return false;
@@ -464,14 +464,14 @@ bdGrantCurrencyAchievementTrigger::operator==
 
 bool __cdecl
 operator==<bdAchievementRelativeTimestamp>
-          (bdStructOptionalObject<bdAchievementRelativeTimestamp> *param_1,
-          bdStructOptionalObject<bdAchievementRelativeTimestamp> *param_2)
+          (bdStructOptionalObject<bdAchievementRelativeTimestamp> *lhs,
+          bdStructOptionalObject<bdAchievementRelativeTimestamp> *rhs)
 
 {
   bool bVar1;
   
-  bVar1 = param_1->m_hasValue;
-  if (bVar1 != param_2->m_hasValue) {
+  bVar1 = lhs->m_hasValue;
+  if (bVar1 != rhs->m_hasValue) {
     return false;
   }
   if (bVar1 != false) {
@@ -479,11 +479,11 @@ operator==<bdAchievementRelativeTimestamp>
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructoptionalobject.inl"
                    ,"bdStructOptionalObject<class bdAchievementRelativeTimestamp>::getValue",0x3c,
                    "Has no value");
-    bdHandleAssert(param_2->m_hasValue,"m_hasValue",
+    bdHandleAssert(rhs->m_hasValue,"m_hasValue",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructoptionalobject.inl"
                    ,"bdStructOptionalObject<class bdAchievementRelativeTimestamp>::getValue",0x3c,
                    "Has no value");
-    bVar1 = bdAchievementRelativeTimestamp::operator==(&param_1->m_value,&param_2->m_value);
+    bVar1 = bdAchievementRelativeTimestamp::operator==(&lhs->m_value,&rhs->m_value);
     return bVar1;
   }
   return true;
@@ -497,8 +497,8 @@ operator==<bdAchievementRelativeTimestamp>
 
 bool __thiscall
 bdStructBufferDeserializer::readObjectArray<bdActivateAchievementAchievementTrigger,2>
-          (bdStructBufferDeserializer *this,uint param_1,
-          bdStructFixedSizeArray<bdActivateAchievementAchievementTrigger,2> *param_2)
+          (bdStructBufferDeserializer *this,uint tag,
+          bdStructFixedSizeArray<bdActivateAchievementAchievementTrigger,2> *objects)
 
 {
   bdStructOptionalObject<bdAchievementRelativeTimestamp> *pbVar1;
@@ -534,7 +534,7 @@ bdStructBufferDeserializer::readObjectArray<bdActivateAchievementAchievementTrig
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_1f8;
   bVar5 = true;
-  param_2->m_size = 0;
+  objects->m_size = 0;
   bVar3 = false;
   do {
     if (bVar3) {
@@ -542,15 +542,14 @@ bdStructBufferDeserializer::readObjectArray<bdActivateAchievementAchievementTrig
     }
     bdActivateAchievementAchievementTrigger::bdActivateAchievementAchievementTrigger
               ((bdActivateAchievementAchievementTrigger *)local_198);
-    if ((bVar5) && (bVar5 = readObject(this,param_1,(bdStructBufferSerializable *)local_198), bVar5)
-       ) {
+    if ((bVar5) && (bVar5 = readObject(this,tag,(bdStructBufferSerializable *)local_198), bVar5)) {
       bVar5 = true;
       bVar6 = getLastReadResult(this);
       if (bVar6 == BD_READ_SUCCESS_TAG_NOT_FOUND) {
         bVar3 = true;
       }
       else {
-        if (1 < param_2->m_size) {
+        if (1 < objects->m_size) {
           bdLogMessage(BD_LOG_ERROR,"err/","lobby/common/structbufferdeserializer",
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructbufferdeserializer.inl"
                        ,"bdStructBufferDeserializer::readObjectArray",0x61,
@@ -562,15 +561,15 @@ bdStructBufferDeserializer::readObjectArray<bdActivateAchievementAchievementTrig
                        ,
                        "bdStructFixedSizeArray<class bdActivateAchievementAchievementTrigger,2>::pushBack"
                        ,0x40,"No more capacity for pushBack");
-        uVar2 = param_2->m_size;
+        uVar2 = objects->m_size;
         if (uVar2 < 2) {
-          param_2->m_size = uVar2 + 1;
+          objects->m_size = uVar2 + 1;
           bdReferencable::operator=
                     ((bdReferencable *)
-                     (param_2->m_elements[uVar2].m_name.m_buffer +
-                     (longlong)*(int *)(*(longlong *)&param_2->m_elements[uVar2].field_0x8 + 4) + -8
+                     (objects->m_elements[uVar2].m_name.m_buffer +
+                     (longlong)*(int *)(*(longlong *)&objects->m_elements[uVar2].field_0x8 + 4) + -8
                      ),(bdReferencable *)(local_198 + (longlong)*(int *)(local_198._8_8_ + 4) + 8));
-          pbVar4 = param_2->m_elements + uVar2;
+          pbVar4 = objects->m_elements + uVar2;
           (pbVar4->m_name).m_buffer[0] = local_188._0_1_;
           (pbVar4->m_name).m_buffer[1] = local_188._1_1_;
           (pbVar4->m_name).m_buffer[2] = local_188._2_1_;
@@ -579,7 +578,7 @@ bdStructBufferDeserializer::readObjectArray<bdActivateAchievementAchievementTrig
           (pbVar4->m_name).m_buffer[5] = local_188._5_1_;
           (pbVar4->m_name).m_buffer[6] = local_188._6_1_;
           (pbVar4->m_name).m_buffer[7] = local_188._7_1_;
-          pbVar4 = param_2->m_elements + uVar2;
+          pbVar4 = objects->m_elements + uVar2;
           (pbVar4->m_name).m_buffer[8] = local_188._8_1_;
           (pbVar4->m_name).m_buffer[9] = local_188._9_1_;
           (pbVar4->m_name).m_buffer[10] = local_188._10_1_;
@@ -588,7 +587,7 @@ bdStructBufferDeserializer::readObjectArray<bdActivateAchievementAchievementTrig
           (pbVar4->m_name).m_buffer[0xd] = local_188._13_1_;
           (pbVar4->m_name).m_buffer[0xe] = local_188._14_1_;
           (pbVar4->m_name).m_buffer[0xf] = local_188._15_1_;
-          pbVar4 = param_2->m_elements + uVar2;
+          pbVar4 = objects->m_elements + uVar2;
           (pbVar4->m_name).m_buffer[0x10] = local_188._16_1_;
           (pbVar4->m_name).m_buffer[0x11] = local_188._17_1_;
           (pbVar4->m_name).m_buffer[0x12] = local_188._18_1_;
@@ -597,7 +596,7 @@ bdStructBufferDeserializer::readObjectArray<bdActivateAchievementAchievementTrig
           (pbVar4->m_name).m_buffer[0x15] = local_188._21_1_;
           (pbVar4->m_name).m_buffer[0x16] = local_188._22_1_;
           (pbVar4->m_name).m_buffer[0x17] = local_188._23_1_;
-          pbVar4 = param_2->m_elements + uVar2;
+          pbVar4 = objects->m_elements + uVar2;
           (pbVar4->m_name).m_buffer[0x18] = local_188._24_1_;
           (pbVar4->m_name).m_buffer[0x19] = local_188._25_1_;
           (pbVar4->m_name).m_buffer[0x1a] = local_188._26_1_;
@@ -606,24 +605,24 @@ bdStructBufferDeserializer::readObjectArray<bdActivateAchievementAchievementTrig
           (pbVar4->m_name).m_buffer[0x1d] = local_188._29_1_;
           (pbVar4->m_name).m_buffer[0x1e] = local_188._30_1_;
           (pbVar4->m_name).m_buffer[0x1f] = local_188._31_1_;
-          *(char (*) [8])(param_2->m_elements[uVar2].m_name.m_buffer + 0x20) = local_168;
-          *(char (*) [8])(param_2->m_elements[uVar2].m_name.m_buffer + 0x28) = acStack_160;
-          *(char (*) [8])(param_2->m_elements[uVar2].m_name.m_buffer + 0x30) = acStack_158;
-          *(char (*) [8])(param_2->m_elements[uVar2].m_name.m_buffer + 0x38) = acStack_150;
-          *(char (*) [8])(param_2->m_elements[uVar2].m_name.m_buffer + 0x40) = local_148;
-          *(char (*) [8])(param_2->m_elements[uVar2].m_name.m_buffer + 0x48) = acStack_140;
-          *(char (*) [8])(param_2->m_elements[uVar2].m_name.m_buffer + 0x50) = acStack_138;
-          *(char (*) [8])(param_2->m_elements[uVar2].m_name.m_buffer + 0x58) = acStack_130;
-          *(char (*) [4])(param_2->m_elements[uVar2].m_name.m_buffer + 0x60) = local_128;
-          param_2->m_elements[uVar2].m_name.m_buffer[100] = local_124;
+          *(char (*) [8])(objects->m_elements[uVar2].m_name.m_buffer + 0x20) = local_168;
+          *(char (*) [8])(objects->m_elements[uVar2].m_name.m_buffer + 0x28) = acStack_160;
+          *(char (*) [8])(objects->m_elements[uVar2].m_name.m_buffer + 0x30) = acStack_158;
+          *(char (*) [8])(objects->m_elements[uVar2].m_name.m_buffer + 0x38) = acStack_150;
+          *(char (*) [8])(objects->m_elements[uVar2].m_name.m_buffer + 0x40) = local_148;
+          *(char (*) [8])(objects->m_elements[uVar2].m_name.m_buffer + 0x48) = acStack_140;
+          *(char (*) [8])(objects->m_elements[uVar2].m_name.m_buffer + 0x50) = acStack_138;
+          *(char (*) [8])(objects->m_elements[uVar2].m_name.m_buffer + 0x58) = acStack_130;
+          *(char (*) [4])(objects->m_elements[uVar2].m_name.m_buffer + 0x60) = local_128;
+          objects->m_elements[uVar2].m_name.m_buffer[100] = local_124;
           bdAchievementRelativeTimestamp::operator=
-                    (&param_2->m_elements[uVar2].m_startTimestamp,
+                    (&objects->m_elements[uVar2].m_startTimestamp,
                      (bdAchievementRelativeTimestamp *)local_120);
-          pbVar1 = &param_2->m_elements[uVar2].m_timeLimit;
+          pbVar1 = &objects->m_elements[uVar2].m_timeLimit;
           if (pbVar1 != (bdStructOptionalObject<bdAchievementRelativeTimestamp> *)local_c0) {
             pbVar1->m_hasValue = local_c0[0];
             bdAchievementRelativeTimestamp::operator=
-                      (&param_2->m_elements[uVar2].m_timeLimit.m_value,
+                      (&objects->m_elements[uVar2].m_timeLimit.m_value,
                        (bdAchievementRelativeTimestamp *)local_b8);
           }
         }
@@ -667,8 +666,8 @@ LAB_1436bfa67:
 
 bool __thiscall
 bdStructBufferDeserializer::readObjectArray<bdGrantCurrencyAchievementTrigger,2>
-          (bdStructBufferDeserializer *this,uint param_1,
-          bdStructFixedSizeArray<bdGrantCurrencyAchievementTrigger,2> *param_2)
+          (bdStructBufferDeserializer *this,uint tag,
+          bdStructFixedSizeArray<bdGrantCurrencyAchievementTrigger,2> *objects)
 
 {
   uint uVar1;
@@ -680,7 +679,7 @@ bdStructBufferDeserializer::readObjectArray<bdGrantCurrencyAchievementTrigger,2>
   bdReferencable local_38;
   
   bVar3 = true;
-  param_2->m_size = 0;
+  objects->m_size = 0;
   bVar2 = false;
   do {
     if (bVar2) {
@@ -695,15 +694,14 @@ bdStructBufferDeserializer::readObjectArray<bdGrantCurrencyAchievementTrigger,2>
          &bdGrantCurrencyAchievementTrigger::_vftable__for__bdReferencable__;
     local_48.m_refCount.m_value = (atomic<int>)0x0;
     local_48._12_4_ = 0;
-    if ((bVar3) && (bVar3 = readObject(this,param_1,(bdStructBufferSerializable *)&local_50), bVar3)
-       ) {
+    if ((bVar3) && (bVar3 = readObject(this,tag,(bdStructBufferSerializable *)&local_50), bVar3)) {
       bVar3 = true;
       bVar4 = getLastReadResult(this);
       if (bVar4 == BD_READ_SUCCESS_TAG_NOT_FOUND) {
         bVar2 = true;
       }
       else {
-        if (1 < param_2->m_size) {
+        if (1 < objects->m_size) {
           bdLogMessage(BD_LOG_ERROR,"err/","lobby/common/structbufferdeserializer",
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructbufferdeserializer.inl"
                        ,"bdStructBufferDeserializer::readObjectArray",0x61,
@@ -715,17 +713,17 @@ bdStructBufferDeserializer::readObjectArray<bdGrantCurrencyAchievementTrigger,2>
                        ,
                        "bdStructFixedSizeArray<class bdGrantCurrencyAchievementTrigger,2>::pushBack"
                        ,0x40,"No more capacity for pushBack");
-        uVar1 = param_2->m_size;
+        uVar1 = objects->m_size;
         if (uVar1 < 2) {
-          param_2->m_size = uVar1 + 1;
+          objects->m_size = uVar1 + 1;
           bdReferencable::operator=
                     ((bdReferencable *)
-                     (&param_2->m_elements[uVar1].field_0x8 +
-                     *(int *)(*(longlong *)&param_2->m_elements[uVar1].field_0x8 + 4)),
+                     (&objects->m_elements[uVar1].field_0x8 +
+                     *(int *)(*(longlong *)&objects->m_elements[uVar1].field_0x8 + 4)),
                      (bdReferencable *)
                      ((longlong)&local_48._padding_ + (longlong)*(int *)(local_48._padding_ + 4)));
-          param_2->m_elements[uVar1].m_currencyID = (uint)local_48.m_refCount.m_value;
-          param_2->m_elements[uVar1].m_amount = local_48._12_4_;
+          objects->m_elements[uVar1].m_currencyID = (uint)local_48.m_refCount.m_value;
+          objects->m_elements[uVar1].m_amount = local_48._12_4_;
         }
       }
     }
@@ -747,8 +745,8 @@ LAB_1436bfe28:
 
 bool __thiscall
 bdStructBufferDeserializer::readObjectArray<bdGrantProductAchievementTrigger,2>
-          (bdStructBufferDeserializer *this,uint param_1,
-          bdStructFixedSizeArray<bdGrantProductAchievementTrigger,2> *param_2)
+          (bdStructBufferDeserializer *this,uint tag,
+          bdStructFixedSizeArray<bdGrantProductAchievementTrigger,2> *objects)
 
 {
   uint uVar1;
@@ -760,7 +758,7 @@ bdStructBufferDeserializer::readObjectArray<bdGrantProductAchievementTrigger,2>
   bdReferencable local_38;
   
   bVar3 = true;
-  param_2->m_size = 0;
+  objects->m_size = 0;
   bVar2 = false;
   do {
     if (bVar2) {
@@ -774,15 +772,14 @@ bdStructBufferDeserializer::readObjectArray<bdGrantProductAchievementTrigger,2>
     *(undefined ***)((longlong)&local_48._padding_ + (longlong)*(int *)(local_48._padding_ + 4)) =
          &bdGrantProductAchievementTrigger::_vftable__for__bdReferencable__;
     local_48.m_refCount.m_value = (atomic<int>)0x0;
-    if ((bVar3) && (bVar3 = readObject(this,param_1,(bdStructBufferSerializable *)&local_50), bVar3)
-       ) {
+    if ((bVar3) && (bVar3 = readObject(this,tag,(bdStructBufferSerializable *)&local_50), bVar3)) {
       bVar3 = true;
       bVar4 = getLastReadResult(this);
       if (bVar4 == BD_READ_SUCCESS_TAG_NOT_FOUND) {
         bVar2 = true;
       }
       else {
-        if (1 < param_2->m_size) {
+        if (1 < objects->m_size) {
           bdLogMessage(BD_LOG_ERROR,"err/","lobby/common/structbufferdeserializer",
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructbufferdeserializer.inl"
                        ,"bdStructBufferDeserializer::readObjectArray",0x61,
@@ -793,16 +790,16 @@ bdStructBufferDeserializer::readObjectArray<bdGrantProductAchievementTrigger,2>
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizearray.inl"
                        ,"bdStructFixedSizeArray<class bdGrantProductAchievementTrigger,2>::pushBack"
                        ,0x40,"No more capacity for pushBack");
-        uVar1 = param_2->m_size;
+        uVar1 = objects->m_size;
         if (uVar1 < 2) {
-          param_2->m_size = uVar1 + 1;
+          objects->m_size = uVar1 + 1;
           bdReferencable::operator=
                     ((bdReferencable *)
-                     (&param_2->m_elements[uVar1].field_0x8 +
-                     *(int *)(*(longlong *)&param_2->m_elements[uVar1].field_0x8 + 4)),
+                     (&objects->m_elements[uVar1].field_0x8 +
+                     *(int *)(*(longlong *)&objects->m_elements[uVar1].field_0x8 + 4)),
                      (bdReferencable *)
                      ((longlong)&local_48._padding_ + (longlong)*(int *)(local_48._padding_ + 4)));
-          param_2->m_elements[uVar1].m_productID = (uint)local_48.m_refCount.m_value;
+          objects->m_elements[uVar1].m_productID = (uint)local_48.m_refCount.m_value;
         }
       }
     }
@@ -824,10 +821,10 @@ LAB_1436c00af:
 
 bool __thiscall
 bdGrantCurrencyAchievementTrigger::operator!=
-          (bdGrantCurrencyAchievementTrigger *this,bdGrantCurrencyAchievementTrigger *param_1)
+          (bdGrantCurrencyAchievementTrigger *this,bdGrantCurrencyAchievementTrigger *rhs)
 
 {
-  if ((this->m_currencyID == param_1->m_currencyID) && (this->m_amount == param_1->m_amount)) {
+  if ((this->m_currencyID == rhs->m_currencyID) && (this->m_amount == rhs->m_amount)) {
     return false;
   }
   return true;
@@ -858,7 +855,7 @@ bdGrantCurrencyAchievementTrigger::getAmount(bdGrantCurrencyAchievementTrigger *
 
 bool __thiscall
 bdGrantCurrencyAchievementTrigger::serialize
-          (bdGrantCurrencyAchievementTrigger *this,bdStructBufferSerializer *param_1)
+          (bdGrantCurrencyAchievementTrigger *this,bdStructBufferSerializer *__formal)
 
 {
   bdHandleAssert(false,"false",
@@ -872,14 +869,14 @@ bdGrantCurrencyAchievementTrigger::serialize
 
 bool __thiscall
 bdGrantCurrencyAchievementTrigger::deserialize
-          (bdGrantCurrencyAchievementTrigger *this,bdStructBufferDeserializer *param_1)
+          (bdGrantCurrencyAchievementTrigger *this,bdStructBufferDeserializer *deserializer)
 
 {
   bool bVar1;
   
-  bVar1 = bdStructBufferDeserializer::readUInt32(param_1,1,&this->m_currencyID);
+  bVar1 = bdStructBufferDeserializer::readUInt32(deserializer,1,&this->m_currencyID);
   if (bVar1) {
-    bVar1 = bdStructBufferDeserializer::readUInt32(param_1,2,&this->m_amount);
+    bVar1 = bdStructBufferDeserializer::readUInt32(deserializer,2,&this->m_amount);
     if (bVar1) {
       return true;
     }
@@ -954,8 +951,8 @@ bdActivateAchievementAchievementTrigger::bdActivateAchievementAchievementTrigger
 
 bdActivateAchievementAchievementTrigger * __thiscall
 bdActivateAchievementAchievementTrigger::bdActivateAchievementAchievementTrigger
-          (bdActivateAchievementAchievementTrigger *this,char *param_1,
-          bdAchievementRelativeTimestamp *param_2)
+          (bdActivateAchievementAchievementTrigger *this,char *name,
+          bdAchievementRelativeTimestamp *startTimestamp)
 
 {
   int in_R9D;
@@ -970,8 +967,9 @@ bdActivateAchievementAchievementTrigger::bdActivateAchievementAchievementTrigger
   *(undefined ***)
    ((this->m_name).m_buffer + (longlong)*(int *)(*(longlong *)&this->field_0x8 + 4) + -8) =
        &_vftable__for__bdReferencable__;
-  bdStructFixedSizeString<100>::bdStructFixedSizeString<100>(&this->m_name,param_1);
-  bdAchievementRelativeTimestamp::bdAchievementRelativeTimestamp(&this->m_startTimestamp,param_2);
+  bdStructFixedSizeString<100>::bdStructFixedSizeString<100>(&this->m_name,name);
+  bdAchievementRelativeTimestamp::bdAchievementRelativeTimestamp
+            (&this->m_startTimestamp,startTimestamp);
   (this->m_timeLimit).m_hasValue = false;
   bdAchievementRelativeTimestamp::bdAchievementRelativeTimestamp(&(this->m_timeLimit).m_value);
   return this;
@@ -982,8 +980,8 @@ bdActivateAchievementAchievementTrigger::bdActivateAchievementAchievementTrigger
 
 bool __cdecl
 operator==<bdActivateAchievementAchievementTrigger,2>
-          (bdStructFixedSizeArray<bdActivateAchievementAchievementTrigger,2> *param_1,
-          bdStructFixedSizeArray<bdActivateAchievementAchievementTrigger,2> *param_2)
+          (bdStructFixedSizeArray<bdActivateAchievementAchievementTrigger,2> *lhs,
+          bdStructFixedSizeArray<bdActivateAchievementAchievementTrigger,2> *rhs)
 
 {
   uint uVar1;
@@ -991,8 +989,8 @@ operator==<bdActivateAchievementAchievementTrigger,2>
   uint uVar3;
   bool bVar4;
   
-  uVar1 = param_1->m_size;
-  if (uVar1 != param_2->m_size) {
+  uVar1 = lhs->m_size;
+  if (uVar1 != rhs->m_size) {
     return false;
   }
   uVar3 = 0;
@@ -1004,19 +1002,19 @@ operator==<bdActivateAchievementAchievementTrigger,2>
                      ,
                      "bdStructFixedSizeArray<class bdActivateAchievementAchievementTrigger,2>::operator []"
                      ,0x54,"i is out of range");
-      bdHandleAssert(uVar3 < param_2->m_size,"i < m_size",
+      bdHandleAssert(uVar3 < rhs->m_size,"i < m_size",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizearray.inl"
                      ,
                      "bdStructFixedSizeArray<class bdActivateAchievementAchievementTrigger,2>::operator []"
                      ,0x54,"i is out of range");
-      iVar2 = strncmp(param_1->m_elements[uVar3].m_name.m_buffer,
-                      param_2->m_elements[uVar3].m_name.m_buffer,100);
+      iVar2 = strncmp(lhs->m_elements[uVar3].m_name.m_buffer,rhs->m_elements[uVar3].m_name.m_buffer,
+                      100);
       if (((iVar2 != 0) ||
           (bVar4 = bdAchievementRelativeTimestamp::operator==
-                             (&param_1->m_elements[uVar3].m_startTimestamp,
-                              &param_2->m_elements[uVar3].m_startTimestamp), !bVar4)) ||
-         (bVar4 = param_1->m_elements[uVar3].m_timeLimit.m_hasValue,
-         bVar4 != param_2->m_elements[uVar3].m_timeLimit.m_hasValue)) {
+                             (&lhs->m_elements[uVar3].m_startTimestamp,
+                              &rhs->m_elements[uVar3].m_startTimestamp), !bVar4)) ||
+         (bVar4 = lhs->m_elements[uVar3].m_timeLimit.m_hasValue,
+         bVar4 != rhs->m_elements[uVar3].m_timeLimit.m_hasValue)) {
         return false;
       }
       if (bVar4 != false) {
@@ -1024,20 +1022,20 @@ operator==<bdActivateAchievementAchievementTrigger,2>
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructoptionalobject.inl"
                        ,"bdStructOptionalObject<class bdAchievementRelativeTimestamp>::getValue",
                        0x3c,"Has no value");
-        bdHandleAssert(param_2->m_elements[uVar3].m_timeLimit.m_hasValue,"m_hasValue",
+        bdHandleAssert(rhs->m_elements[uVar3].m_timeLimit.m_hasValue,"m_hasValue",
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructoptionalobject.inl"
                        ,"bdStructOptionalObject<class bdAchievementRelativeTimestamp>::getValue",
                        0x3c,"Has no value");
         bVar4 = bdAchievementRelativeTimestamp::operator==
-                          (&param_1->m_elements[uVar3].m_timeLimit.m_value,
-                           &param_2->m_elements[uVar3].m_timeLimit.m_value);
+                          (&lhs->m_elements[uVar3].m_timeLimit.m_value,
+                           &rhs->m_elements[uVar3].m_timeLimit.m_value);
         if (!bVar4) {
           return false;
         }
       }
       uVar3 = uVar3 + 1;
       bVar4 = true;
-    } while (uVar3 < param_1->m_size);
+    } while (uVar3 < lhs->m_size);
     return true;
   }
   return true;
@@ -1048,38 +1046,38 @@ operator==<bdActivateAchievementAchievementTrigger,2>
 
 bool __cdecl
 operator==<bdGrantCurrencyAchievementTrigger,2>
-          (bdStructFixedSizeArray<bdGrantCurrencyAchievementTrigger,2> *param_1,
-          bdStructFixedSizeArray<bdGrantCurrencyAchievementTrigger,2> *param_2)
+          (bdStructFixedSizeArray<bdGrantCurrencyAchievementTrigger,2> *lhs,
+          bdStructFixedSizeArray<bdGrantCurrencyAchievementTrigger,2> *rhs)
 
 {
   uint uVar1;
   ulonglong uVar2;
-  bool bVar3;
+  bool expr;
   
-  uVar1 = param_1->m_size;
-  if (uVar1 != param_2->m_size) {
+  uVar1 = lhs->m_size;
+  if (uVar1 != rhs->m_size) {
     return false;
   }
   uVar2 = 0;
   if (uVar1 != 0) {
-    bVar3 = uVar1 != 0;
+    expr = uVar1 != 0;
     while( true ) {
-      bdHandleAssert(bVar3,"i < m_size",
+      bdHandleAssert(expr,"i < m_size",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizearray.inl"
                      ,
                      "bdStructFixedSizeArray<class bdGrantCurrencyAchievementTrigger,2>::operator []"
                      ,0x54,"i is out of range");
-      bdHandleAssert((uint)uVar2 < param_2->m_size,"i < m_size",
+      bdHandleAssert((uint)uVar2 < rhs->m_size,"i < m_size",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizearray.inl"
                      ,
                      "bdStructFixedSizeArray<class bdGrantCurrencyAchievementTrigger,2>::operator []"
                      ,0x54,"i is out of range");
-      if ((param_1->m_elements[uVar2].m_currencyID != param_2->m_elements[uVar2].m_currencyID) ||
-         (param_1->m_elements[uVar2].m_amount != param_2->m_elements[uVar2].m_amount)) break;
+      if ((lhs->m_elements[uVar2].m_currencyID != rhs->m_elements[uVar2].m_currencyID) ||
+         (lhs->m_elements[uVar2].m_amount != rhs->m_elements[uVar2].m_amount)) break;
       uVar1 = (uint)uVar2 + 1;
       uVar2 = (ulonglong)uVar1;
-      bVar3 = uVar1 < param_1->m_size;
-      if (!bVar3) {
+      expr = uVar1 < lhs->m_size;
+      if (!expr) {
         return true;
       }
     }
@@ -1093,39 +1091,39 @@ operator==<bdGrantCurrencyAchievementTrigger,2>
 
 bool __cdecl
 operator==<bdGrantProductAchievementTrigger,2>
-          (bdStructFixedSizeArray<bdGrantProductAchievementTrigger,2> *param_1,
-          bdStructFixedSizeArray<bdGrantProductAchievementTrigger,2> *param_2)
+          (bdStructFixedSizeArray<bdGrantProductAchievementTrigger,2> *lhs,
+          bdStructFixedSizeArray<bdGrantProductAchievementTrigger,2> *rhs)
 
 {
   uint uVar1;
   ulonglong uVar2;
-  bool bVar3;
+  bool expr;
   
-  uVar1 = param_1->m_size;
-  if (uVar1 != param_2->m_size) {
+  uVar1 = lhs->m_size;
+  if (uVar1 != rhs->m_size) {
     return false;
   }
   uVar2 = 0;
   if (uVar1 != 0) {
-    bVar3 = uVar1 != 0;
+    expr = uVar1 != 0;
     do {
-      bdHandleAssert(bVar3,"i < m_size",
+      bdHandleAssert(expr,"i < m_size",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizearray.inl"
                      ,
                      "bdStructFixedSizeArray<class bdGrantProductAchievementTrigger,2>::operator []"
                      ,0x54,"i is out of range");
-      bdHandleAssert((uint)uVar2 < param_2->m_size,"i < m_size",
+      bdHandleAssert((uint)uVar2 < rhs->m_size,"i < m_size",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizearray.inl"
                      ,
                      "bdStructFixedSizeArray<class bdGrantProductAchievementTrigger,2>::operator []"
                      ,0x54,"i is out of range");
-      if (param_1->m_elements[uVar2].m_productID != param_2->m_elements[uVar2].m_productID) {
+      if (lhs->m_elements[uVar2].m_productID != rhs->m_elements[uVar2].m_productID) {
         return false;
       }
       uVar1 = (uint)uVar2 + 1;
       uVar2 = (ulonglong)uVar1;
-      bVar3 = true;
-    } while (uVar1 < param_1->m_size);
+      expr = true;
+    } while (uVar1 < lhs->m_size);
     return true;
   }
   return true;
@@ -1136,8 +1134,8 @@ operator==<bdGrantProductAchievementTrigger,2>
 
 bdActivateAchievementAchievementTrigger * __thiscall
 bdActivateAchievementAchievementTrigger::bdActivateAchievementAchievementTrigger
-          (bdActivateAchievementAchievementTrigger *this,char *param_1,
-          bdAchievementRelativeTimestamp *param_2,bdAchievementRelativeTimestamp *param_3)
+          (bdActivateAchievementAchievementTrigger *this,char *name,
+          bdAchievementRelativeTimestamp *startTimestamp,bdAchievementRelativeTimestamp *timeLimit)
 
 {
   int in_stack_00000028;
@@ -1152,11 +1150,12 @@ bdActivateAchievementAchievementTrigger::bdActivateAchievementAchievementTrigger
   *(undefined ***)
    ((this->m_name).m_buffer + (longlong)*(int *)(*(longlong *)&this->field_0x8 + 4) + -8) =
        &_vftable__for__bdReferencable__;
-  bdStructFixedSizeString<100>::bdStructFixedSizeString<100>(&this->m_name,param_1);
-  bdAchievementRelativeTimestamp::bdAchievementRelativeTimestamp(&this->m_startTimestamp,param_2);
+  bdStructFixedSizeString<100>::bdStructFixedSizeString<100>(&this->m_name,name);
+  bdAchievementRelativeTimestamp::bdAchievementRelativeTimestamp
+            (&this->m_startTimestamp,startTimestamp);
   (this->m_timeLimit).m_hasValue = true;
   bdAchievementRelativeTimestamp::bdAchievementRelativeTimestamp
-            (&(this->m_timeLimit).m_value,param_3);
+            (&(this->m_timeLimit).m_value,timeLimit);
   return this;
 }
 
@@ -1166,28 +1165,28 @@ bdActivateAchievementAchievementTrigger::bdActivateAchievementAchievementTrigger
 bool __thiscall
 bdActivateAchievementAchievementTrigger::operator==
           (bdActivateAchievementAchievementTrigger *this,
-          bdActivateAchievementAchievementTrigger *param_1)
+          bdActivateAchievementAchievementTrigger *rhs)
 
 {
   bool bVar1;
   int iVar2;
   
-  iVar2 = strncmp((this->m_name).m_buffer,(param_1->m_name).m_buffer,100);
+  iVar2 = strncmp((this->m_name).m_buffer,(rhs->m_name).m_buffer,100);
   if (((iVar2 == 0) &&
       (bVar1 = bdAchievementRelativeTimestamp::operator==
-                         (&this->m_startTimestamp,&param_1->m_startTimestamp), bVar1)) &&
-     (bVar1 = (this->m_timeLimit).m_hasValue, bVar1 == (param_1->m_timeLimit).m_hasValue)) {
+                         (&this->m_startTimestamp,&rhs->m_startTimestamp), bVar1)) &&
+     (bVar1 = (this->m_timeLimit).m_hasValue, bVar1 == (rhs->m_timeLimit).m_hasValue)) {
     if (bVar1 != false) {
       bdHandleAssert(bVar1,"m_hasValue",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructoptionalobject.inl"
                      ,"bdStructOptionalObject<class bdAchievementRelativeTimestamp>::getValue",0x3c,
                      "Has no value");
-      bdHandleAssert((param_1->m_timeLimit).m_hasValue,"m_hasValue",
+      bdHandleAssert((rhs->m_timeLimit).m_hasValue,"m_hasValue",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructoptionalobject.inl"
                      ,"bdStructOptionalObject<class bdAchievementRelativeTimestamp>::getValue",0x3c,
                      "Has no value");
       bVar1 = bdAchievementRelativeTimestamp::operator==
-                        (&(this->m_timeLimit).m_value,&(param_1->m_timeLimit).m_value);
+                        (&(this->m_timeLimit).m_value,&(rhs->m_timeLimit).m_value);
       if (!bVar1) {
         return false;
       }
@@ -1203,28 +1202,28 @@ bdActivateAchievementAchievementTrigger::operator==
 bool __thiscall
 bdActivateAchievementAchievementTrigger::operator!=
           (bdActivateAchievementAchievementTrigger *this,
-          bdActivateAchievementAchievementTrigger *param_1)
+          bdActivateAchievementAchievementTrigger *rhs)
 
 {
   bool bVar1;
   int iVar2;
   
-  iVar2 = strncmp((this->m_name).m_buffer,(param_1->m_name).m_buffer,100);
+  iVar2 = strncmp((this->m_name).m_buffer,(rhs->m_name).m_buffer,100);
   if (((iVar2 == 0) &&
       (bVar1 = bdAchievementRelativeTimestamp::operator==
-                         (&this->m_startTimestamp,&param_1->m_startTimestamp), bVar1)) &&
-     (bVar1 = (this->m_timeLimit).m_hasValue, bVar1 == (param_1->m_timeLimit).m_hasValue)) {
+                         (&this->m_startTimestamp,&rhs->m_startTimestamp), bVar1)) &&
+     (bVar1 = (this->m_timeLimit).m_hasValue, bVar1 == (rhs->m_timeLimit).m_hasValue)) {
     if (bVar1 != false) {
       bdHandleAssert(bVar1,"m_hasValue",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructoptionalobject.inl"
                      ,"bdStructOptionalObject<class bdAchievementRelativeTimestamp>::getValue",0x3c,
                      "Has no value");
-      bdHandleAssert((param_1->m_timeLimit).m_hasValue,"m_hasValue",
+      bdHandleAssert((rhs->m_timeLimit).m_hasValue,"m_hasValue",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructoptionalobject.inl"
                      ,"bdStructOptionalObject<class bdAchievementRelativeTimestamp>::getValue",0x3c,
                      "Has no value");
       bVar1 = bdAchievementRelativeTimestamp::operator==
-                        (&(this->m_timeLimit).m_value,&(param_1->m_timeLimit).m_value);
+                        (&(this->m_timeLimit).m_value,&(rhs->m_timeLimit).m_value);
       if (!bVar1) {
         return true;
       }
@@ -1284,7 +1283,7 @@ bdActivateAchievementAchievementTrigger::getTimeLimit(bdActivateAchievementAchie
 
 bool __thiscall
 bdActivateAchievementAchievementTrigger::serialize
-          (bdActivateAchievementAchievementTrigger *this,bdStructBufferSerializer *param_1)
+          (bdActivateAchievementAchievementTrigger *this,bdStructBufferSerializer *__formal)
 
 {
   bdHandleAssert(false,"false",
@@ -1298,7 +1297,7 @@ bdActivateAchievementAchievementTrigger::serialize
 
 bool __thiscall
 bdActivateAchievementAchievementTrigger::deserialize
-          (bdActivateAchievementAchievementTrigger *this,bdStructBufferDeserializer *param_1)
+          (bdActivateAchievementAchievementTrigger *this,bdStructBufferDeserializer *deserializer)
 
 {
   bool bVar1;
@@ -1308,18 +1307,19 @@ bdActivateAchievementAchievementTrigger::deserialize
   undefined1 local_40 [40];
   bdReferencable local_18;
   
-  bVar1 = bdStructBufferDeserializer::readString(param_1,1,(this->m_name).m_buffer,0x65);
+  bVar1 = bdStructBufferDeserializer::readString(deserializer,1,(this->m_name).m_buffer,0x65);
   if ((bVar1) &&
      (bVar1 = bdStructBufferDeserializer::readObject
-                        (param_1,2,(bdStructBufferSerializable *)&this->m_startTimestamp), bVar1)) {
+                        (deserializer,2,(bdStructBufferSerializable *)&this->m_startTimestamp),
+     bVar1)) {
     (this->m_timeLimit).m_hasValue = false;
     bdAchievementRelativeTimestamp::bdAchievementRelativeTimestamp
               ((bdAchievementRelativeTimestamp *)local_68);
-    bVar1 = bdStructBufferDeserializer::readObject(param_1,3,(bdStructBufferSerializable *)local_68)
-    ;
+    bVar1 = bdStructBufferDeserializer::readObject
+                      (deserializer,3,(bdStructBufferSerializable *)local_68);
     if (bVar1) {
       bVar1 = true;
-      bVar2 = bdStructBufferDeserializer::getLastReadResult(param_1);
+      bVar2 = bdStructBufferDeserializer::getLastReadResult(deserializer);
       if (bVar2 != BD_READ_SUCCESS_TAG_NOT_FOUND) {
         (this->m_timeLimit).m_hasValue = true;
         bdReferencable::operator=
@@ -1361,8 +1361,8 @@ bdString __thiscall
 bdActivateAchievementAchievementTrigger::toString(bdActivateAchievementAchievementTrigger *this)
 
 {
-  bool bVar1;
-  bdString *pbVar2;
+  bool expr;
+  bdString *str;
   bdString this_00;
   char *in_RDX;
   bdString local_res8;
@@ -1370,20 +1370,20 @@ bdActivateAchievementAchievementTrigger::toString(bdActivateAchievementAchieveme
   bdString local_res18;
   bdString local_res20;
   
-  bVar1 = (this->m_timeLimit).m_hasValue;
-  if (bVar1 == false) {
-    pbVar2 = bdString::bdString(&local_res18,"none");
+  expr = (this->m_timeLimit).m_hasValue;
+  if (expr == false) {
+    str = bdString::bdString(&local_res18,"none");
   }
   else {
-    bdHandleAssert(bVar1,"m_hasValue",
+    bdHandleAssert(expr,"m_hasValue",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructoptionalobject.inl"
                    ,"bdStructOptionalObject<class bdAchievementRelativeTimestamp>::getValue",0x3c,
                    "Has no value");
     bdAchievementRelativeTimestamp::toString(&(this->m_timeLimit).m_value);
-    pbVar2 = &local_res10;
+    str = &local_res10;
   }
-  bdString::bdString(&local_res8,pbVar2);
-  if (bVar1 == false) {
+  bdString::bdString(&local_res8,str);
+  if (expr == false) {
     bdString::~bdString(&local_res18);
   }
   else {
@@ -1440,11 +1440,11 @@ bdAchievementTriggers::bdAchievementTriggers(bdAchievementTriggers *this)
 
 bdAchievementTriggers * __thiscall
 bdAchievementTriggers::addGrantProduct
-          (bdAchievementTriggers *this,bdGrantProductAchievementTrigger *param_1)
+          (bdAchievementTriggers *this,bdGrantProductAchievementTrigger *grantProduct)
 
 {
   bdStructFixedSizeArray<bdGrantProductAchievementTrigger,2>::pushBack
-            (&this->m_grantProducts,param_1);
+            (&this->m_grantProducts,grantProduct);
   return this;
 }
 
@@ -1453,11 +1453,11 @@ bdAchievementTriggers::addGrantProduct
 
 bdAchievementTriggers * __thiscall
 bdAchievementTriggers::addGrantCurrency
-          (bdAchievementTriggers *this,bdGrantCurrencyAchievementTrigger *param_1)
+          (bdAchievementTriggers *this,bdGrantCurrencyAchievementTrigger *grantCurrency)
 
 {
   bdStructFixedSizeArray<bdGrantCurrencyAchievementTrigger,2>::pushBack
-            (&this->m_grantCurrencies,param_1);
+            (&this->m_grantCurrencies,grantCurrency);
   return this;
 }
 
@@ -1466,8 +1466,8 @@ bdAchievementTriggers::addGrantCurrency
 
 bool __thiscall
 bdStructBufferDeserializer::readOptionalObject<bdAchievementRelativeTimestamp>
-          (bdStructBufferDeserializer *this,uint param_1,
-          bdStructOptionalObject<bdAchievementRelativeTimestamp> *param_2)
+          (bdStructBufferDeserializer *this,uint tag,
+          bdStructOptionalObject<bdAchievementRelativeTimestamp> *object)
 
 {
   bool bVar1;
@@ -1477,31 +1477,31 @@ bdStructBufferDeserializer::readOptionalObject<bdAchievementRelativeTimestamp>
   undefined1 local_40 [40];
   bdReferencable local_18;
   
-  param_2->m_hasValue = false;
+  object->m_hasValue = false;
   bdAchievementRelativeTimestamp::bdAchievementRelativeTimestamp
             ((bdAchievementRelativeTimestamp *)local_68);
-  bVar1 = readObject(this,param_1,(bdStructBufferSerializable *)local_68);
+  bVar1 = readObject(this,tag,(bdStructBufferSerializable *)local_68);
   if (bVar1) {
     bVar1 = true;
     bVar2 = getLastReadResult(this);
     if (bVar2 != BD_READ_SUCCESS_TAG_NOT_FOUND) {
-      param_2->m_hasValue = true;
+      object->m_hasValue = true;
       bdReferencable::operator=
                 ((bdReferencable *)
-                 (&(param_2->m_value).field_0x8 +
-                 *(int *)(*(longlong *)&(param_2->m_value).field_0x8 + 4)),
+                 (&(object->m_value).field_0x8 +
+                 *(int *)(*(longlong *)&(object->m_value).field_0x8 + 4)),
                  (bdReferencable *)(local_58 + (longlong)*(int *)(local_68._8_8_ + 4) + -8));
-      (param_2->m_value).m_type = local_58._0_4_;
+      (object->m_value).m_type = local_58._0_4_;
       bdReferencable::operator=
                 ((bdReferencable *)
-                 (&(param_2->m_value).m_periodParams.field_0x8 +
-                 *(int *)(*(longlong *)&(param_2->m_value).m_periodParams.field_0x8 + 4)),
+                 (&(object->m_value).m_periodParams.field_0x8 +
+                 *(int *)(*(longlong *)&(object->m_value).m_periodParams.field_0x8 + 4)),
                  (bdReferencable *)(local_58 + (longlong)*(int *)(local_58._16_8_ + 4) + 0x10));
-      (param_2->m_value).m_periodParams.m_seconds = local_40._0_4_;
-      (param_2->m_value).m_periodParams.m_minutes = local_40._4_4_;
-      (param_2->m_value).m_periodParams.m_hours = local_40._8_4_;
-      (param_2->m_value).m_periodParams.m_days = local_40._12_4_;
-      (param_2->m_value).m_periodParams.m_weeks = local_40._16_4_;
+      (object->m_value).m_periodParams.m_seconds = local_40._0_4_;
+      (object->m_value).m_periodParams.m_minutes = local_40._4_4_;
+      (object->m_value).m_periodParams.m_hours = local_40._8_4_;
+      (object->m_value).m_periodParams.m_days = local_40._12_4_;
+      (object->m_value).m_periodParams.m_weeks = local_40._16_4_;
     }
   }
   else {
@@ -1519,11 +1519,11 @@ bdStructBufferDeserializer::readOptionalObject<bdAchievementRelativeTimestamp>
 
 bdAchievementTriggers * __thiscall
 bdAchievementTriggers::addActivateAchievement
-          (bdAchievementTriggers *this,bdActivateAchievementAchievementTrigger *param_1)
+          (bdAchievementTriggers *this,bdActivateAchievementAchievementTrigger *activateAchievement)
 
 {
   bdStructFixedSizeArray<bdActivateAchievementAchievementTrigger,2>::pushBack
-            (&this->m_activateAchievements,param_1);
+            (&this->m_activateAchievements,activateAchievement);
   return this;
 }
 
@@ -1531,7 +1531,7 @@ bdAchievementTriggers::addActivateAchievement
 // 1436C0C60  operator==  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdachievementsengine/bdachievementtriggers.cpp:215)
 
 bool __thiscall
-bdAchievementTriggers::operator==(bdAchievementTriggers *this,bdAchievementTriggers *param_1)
+bdAchievementTriggers::operator==(bdAchievementTriggers *this,bdAchievementTriggers *rhs)
 
 {
   uint uVar1;
@@ -1543,7 +1543,7 @@ bdAchievementTriggers::operator==(bdAchievementTriggers *this,bdAchievementTrigg
   bool bVar7;
   
   uVar1 = (this->m_grantProducts).m_size;
-  if (uVar1 == (param_1->m_grantProducts).m_size) {
+  if (uVar1 == (rhs->m_grantProducts).m_size) {
     uVar6 = 0;
     uVar4 = 0;
     if (uVar1 != 0) {
@@ -1554,13 +1554,13 @@ bdAchievementTriggers::operator==(bdAchievementTriggers *this,bdAchievementTrigg
                        ,
                        "bdStructFixedSizeArray<class bdGrantProductAchievementTrigger,2>::operator []"
                        ,0x54,"i is out of range");
-        bdHandleAssert(uVar4 < (param_1->m_grantProducts).m_size,"i < m_size",
+        bdHandleAssert(uVar4 < (rhs->m_grantProducts).m_size,"i < m_size",
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizearray.inl"
                        ,
                        "bdStructFixedSizeArray<class bdGrantProductAchievementTrigger,2>::operator []"
                        ,0x54,"i is out of range");
         if ((this->m_grantProducts).m_elements[uVar4].m_productID !=
-            (param_1->m_grantProducts).m_elements[uVar4].m_productID) {
+            (rhs->m_grantProducts).m_elements[uVar4].m_productID) {
           return false;
         }
         uVar4 = uVar4 + 1;
@@ -1568,7 +1568,7 @@ bdAchievementTriggers::operator==(bdAchievementTriggers *this,bdAchievementTrigg
       } while (uVar4 < (this->m_grantProducts).m_size);
     }
     uVar1 = (this->m_grantCurrencies).m_size;
-    if (uVar1 == (param_1->m_grantCurrencies).m_size) {
+    if (uVar1 == (rhs->m_grantCurrencies).m_size) {
       uVar4 = 0;
       if (uVar1 != 0) {
         bVar7 = uVar1 != 0;
@@ -1578,17 +1578,17 @@ bdAchievementTriggers::operator==(bdAchievementTriggers *this,bdAchievementTrigg
                          ,
                          "bdStructFixedSizeArray<class bdGrantCurrencyAchievementTrigger,2>::operator []"
                          ,0x54,"i is out of range");
-          bdHandleAssert(uVar4 < (param_1->m_grantCurrencies).m_size,"i < m_size",
+          bdHandleAssert(uVar4 < (rhs->m_grantCurrencies).m_size,"i < m_size",
                          "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizearray.inl"
                          ,
                          "bdStructFixedSizeArray<class bdGrantCurrencyAchievementTrigger,2>::operator []"
                          ,0x54,"i is out of range");
           if ((this->m_grantCurrencies).m_elements[uVar4].m_currencyID !=
-              (param_1->m_grantCurrencies).m_elements[uVar4].m_currencyID) {
+              (rhs->m_grantCurrencies).m_elements[uVar4].m_currencyID) {
             return false;
           }
           if ((this->m_grantCurrencies).m_elements[uVar4].m_amount !=
-              (param_1->m_grantCurrencies).m_elements[uVar4].m_amount) {
+              (rhs->m_grantCurrencies).m_elements[uVar4].m_amount) {
             return false;
           }
           uVar4 = uVar4 + 1;
@@ -1596,7 +1596,7 @@ bdAchievementTriggers::operator==(bdAchievementTriggers *this,bdAchievementTrigg
         } while (uVar4 < (this->m_grantCurrencies).m_size);
       }
       uVar1 = (this->m_activateAchievements).m_size;
-      if (uVar1 == (param_1->m_activateAchievements).m_size) {
+      if (uVar1 == (rhs->m_activateAchievements).m_size) {
         if (uVar1 != 0) {
           bVar7 = uVar1 != 0;
           do {
@@ -1607,13 +1607,13 @@ bdAchievementTriggers::operator==(bdAchievementTriggers *this,bdAchievementTrigg
                            ,0x54,"i is out of range");
             uVar3 = (ulonglong)uVar6;
             lVar5 = uVar3 * 0x150;
-            bdHandleAssert(uVar6 < (param_1->m_activateAchievements).m_size,"i < m_size",
+            bdHandleAssert(uVar6 < (rhs->m_activateAchievements).m_size,"i < m_size",
                            "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizearray.inl"
                            ,
                            "bdStructFixedSizeArray<class bdActivateAchievementAchievementTrigger,2>::operator []"
                            ,0x54,"i is out of range");
             iVar2 = strncmp((char *)((longlong)&this->m_grantCurrencies + lVar5 + 0x68),
-                            (char *)((longlong)&param_1->m_grantCurrencies + lVar5 + 0x68),100);
+                            (char *)((longlong)&rhs->m_grantCurrencies + lVar5 + 0x68),100);
             if (iVar2 != 0) {
               return false;
             }
@@ -1621,13 +1621,12 @@ bdAchievementTriggers::operator==(bdAchievementTriggers *this,bdAchievementTrigg
                               ((bdAchievementRelativeTimestamp *)
                                ((longlong)&this->m_grantCurrencies + lVar5 + 0xd0),
                                (bdAchievementRelativeTimestamp *)
-                               ((longlong)&param_1->m_grantCurrencies + lVar5 + 0xd0));
+                               ((longlong)&rhs->m_grantCurrencies + lVar5 + 0xd0));
             if (!bVar7) {
               return false;
             }
             bVar7 = (this->m_activateAchievements).m_elements[uVar3].m_timeLimit.m_hasValue;
-            if (bVar7 != (param_1->m_activateAchievements).m_elements[uVar3].m_timeLimit.m_hasValue)
-            {
+            if (bVar7 != (rhs->m_activateAchievements).m_elements[uVar3].m_timeLimit.m_hasValue) {
               return false;
             }
             if (bVar7 != false) {
@@ -1636,15 +1635,15 @@ bdAchievementTriggers::operator==(bdAchievementTriggers *this,bdAchievementTrigg
                              ,
                              "bdStructOptionalObject<class bdAchievementRelativeTimestamp>::getValue"
                              ,0x3c,"Has no value");
-              bdHandleAssert((param_1->m_activateAchievements).m_elements[uVar3].m_timeLimit.
-                             m_hasValue,"m_hasValue",
+              bdHandleAssert((rhs->m_activateAchievements).m_elements[uVar3].m_timeLimit.m_hasValue,
+                             "m_hasValue",
                              "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructoptionalobject.inl"
                              ,
                              "bdStructOptionalObject<class bdAchievementRelativeTimestamp>::getValue"
                              ,0x3c,"Has no value");
               bVar7 = bdAchievementRelativeTimestamp::operator==
                                 (&(this->m_activateAchievements).m_elements[uVar3].m_timeLimit.
-                                  m_value,&(param_1->m_activateAchievements).m_elements[uVar3].
+                                  m_value,&(rhs->m_activateAchievements).m_elements[uVar3].
                                            m_timeLimit.m_value);
               if (!bVar7) {
                 return false;
@@ -1665,12 +1664,12 @@ bdAchievementTriggers::operator==(bdAchievementTriggers *this,bdAchievementTrigg
 // 1436C1190  operator!=  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdachievementsengine/bdachievementtriggers.cpp:223)
 
 bool __thiscall
-bdAchievementTriggers::operator!=(bdAchievementTriggers *this,bdAchievementTriggers *param_1)
+bdAchievementTriggers::operator!=(bdAchievementTriggers *this,bdAchievementTriggers *rhs)
 
 {
   bool bVar1;
   
-  bVar1 = operator==(this,param_1);
+  bVar1 = operator==(this,rhs);
   return !bVar1;
 }
 
@@ -1687,14 +1686,14 @@ uint __thiscall bdAchievementTriggers::getNumGrantProducts(bdAchievementTriggers
 // 1436C1DC0  getGrantProduct  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdachievementsengine/bdachievementtriggers.cpp:233)
 
 bdGrantProductAchievementTrigger * __thiscall
-bdAchievementTriggers::getGrantProduct(bdAchievementTriggers *this,uint param_1)
+bdAchievementTriggers::getGrantProduct(bdAchievementTriggers *this,uint i)
 
 {
-  bdHandleAssert(param_1 < (this->m_grantProducts).m_size,"i < m_size",
+  bdHandleAssert(i < (this->m_grantProducts).m_size,"i < m_size",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizearray.inl"
                  ,"bdStructFixedSizeArray<class bdGrantProductAchievementTrigger,2>::operator []",
                  0x54,"i is out of range");
-  return (this->m_grantProducts).m_elements + param_1;
+  return (this->m_grantProducts).m_elements + i;
 }
 
 
@@ -1710,14 +1709,14 @@ uint __thiscall bdAchievementTriggers::getNumGrantCurrencies(bdAchievementTrigge
 // 1436C1D50  getGrantCurency  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdachievementsengine/bdachievementtriggers.cpp:243)
 
 bdGrantCurrencyAchievementTrigger * __thiscall
-bdAchievementTriggers::getGrantCurency(bdAchievementTriggers *this,uint param_1)
+bdAchievementTriggers::getGrantCurency(bdAchievementTriggers *this,uint i)
 
 {
-  bdHandleAssert(param_1 < (this->m_grantCurrencies).m_size,"i < m_size",
+  bdHandleAssert(i < (this->m_grantCurrencies).m_size,"i < m_size",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizearray.inl"
                  ,"bdStructFixedSizeArray<class bdGrantCurrencyAchievementTrigger,2>::operator []",
                  0x54,"i is out of range");
-  return (this->m_grantCurrencies).m_elements + param_1;
+  return (this->m_grantCurrencies).m_elements + i;
 }
 
 
@@ -1733,22 +1732,22 @@ uint __thiscall bdAchievementTriggers::getNumActivateAchievements(bdAchievementT
 // 1436C1CB0  getActivateAchievement  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdachievementsengine/bdachievementtriggers.cpp:253)
 
 bdActivateAchievementAchievementTrigger * __thiscall
-bdAchievementTriggers::getActivateAchievement(bdAchievementTriggers *this,uint param_1)
+bdAchievementTriggers::getActivateAchievement(bdAchievementTriggers *this,uint i)
 
 {
-  bdHandleAssert(param_1 < (this->m_activateAchievements).m_size,"i < m_size",
+  bdHandleAssert(i < (this->m_activateAchievements).m_size,"i < m_size",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizearray.inl"
                  ,
                  "bdStructFixedSizeArray<class bdActivateAchievementAchievementTrigger,2>::operator []"
                  ,0x54,"i is out of range");
-  return (this->m_activateAchievements).m_elements + param_1;
+  return (this->m_activateAchievements).m_elements + i;
 }
 
 
 // 1436C21F0  serialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdachievementsengine/bdachievementtriggers.cpp:258)
 
 bool __thiscall
-bdAchievementTriggers::serialize(bdAchievementTriggers *this,bdStructBufferSerializer *param_1)
+bdAchievementTriggers::serialize(bdAchievementTriggers *this,bdStructBufferSerializer *__formal)
 
 {
   bdHandleAssert(false,"false",
@@ -1763,7 +1762,8 @@ bdAchievementTriggers::serialize(bdAchievementTriggers *this,bdStructBufferSeria
 /* WARNING: Type propagation algorithm not settling */
 
 bool __thiscall
-bdAchievementTriggers::deserialize(bdAchievementTriggers *this,bdStructBufferDeserializer *param_1)
+bdAchievementTriggers::deserialize
+          (bdAchievementTriggers *this,bdStructBufferDeserializer *deserializer)
 
 {
   uint uVar1;
@@ -1786,10 +1786,10 @@ bdAchievementTriggers::deserialize(bdAchievementTriggers *this,bdStructBufferDes
          &bdGrantProductAchievementTrigger::_vftable__for__bdReferencable__;
     local_48._8_8_ = local_48._8_8_ & 0xffffffff00000000;
     bVar2 = bdStructBufferDeserializer::readObject
-                      (param_1,1,(bdStructBufferSerializable *)&local_50);
+                      (deserializer,1,(bdStructBufferSerializable *)&local_50);
     if (bVar2) {
       bVar2 = true;
-      bVar4 = bdStructBufferDeserializer::getLastReadResult(param_1);
+      bVar4 = bdStructBufferDeserializer::getLastReadResult(deserializer);
       if (bVar4 == BD_READ_SUCCESS_TAG_NOT_FOUND) {
         bVar3 = true;
       }
@@ -1835,7 +1835,7 @@ LAB_1436c1681:
   do {
     if (bVar3) {
       bVar3 = bdStructBufferDeserializer::readObjectArray<bdActivateAchievementAchievementTrigger,2>
-                        (param_1,3,&this->m_activateAchievements);
+                        (deserializer,3,&this->m_activateAchievements);
       if (!bVar3) {
         return false;
       }
@@ -1850,10 +1850,10 @@ LAB_1436c1681:
          &bdGrantCurrencyAchievementTrigger::_vftable__for__bdReferencable__;
     local_48._8_8_ = 0;
     bVar2 = bdStructBufferDeserializer::readObject
-                      (param_1,2,(bdStructBufferSerializable *)&local_50);
+                      (deserializer,2,(bdStructBufferSerializable *)&local_50);
     if (bVar2) {
       bVar2 = true;
-      bVar4 = bdStructBufferDeserializer::getLastReadResult(param_1);
+      bVar4 = bdStructBufferDeserializer::getLastReadResult(deserializer);
       if (bVar4 == BD_READ_SUCCESS_TAG_NOT_FOUND) {
         bVar3 = true;
       }
@@ -1933,7 +1933,7 @@ bdString __thiscall bdAchievementTriggers::toString(bdAchievementTriggers *this)
 
 bdAchievementRelativeTimestamp * __thiscall
 bdAchievementRelativeTimestamp::bdAchievementRelativeTimestamp
-          (bdAchievementRelativeTimestamp *this,bdAchievementRelativeTimestamp *param_1)
+          (bdAchievementRelativeTimestamp *this,bdAchievementRelativeTimestamp *__that)
 
 {
   bdAchievementRelativeTimestampPeriodParams *this_00;
@@ -1944,35 +1944,35 @@ bdAchievementRelativeTimestamp::bdAchievementRelativeTimestamp
     bdReferencable::bdReferencable
               ((bdReferencable *)&this->field_0x50,
                (bdReferencable *)
-               (&param_1->field_0x8 + *(int *)(*(longlong *)&param_1->field_0x8 + 4)));
+               (&__that->field_0x8 + *(int *)(*(longlong *)&__that->field_0x8 + 4)));
   }
   bdStructBufferSerializable::bdStructBufferSerializable
-            ((bdStructBufferSerializable *)this,(bdStructBufferSerializable *)param_1);
+            ((bdStructBufferSerializable *)this,(bdStructBufferSerializable *)__that);
   *(undefined ***)this = &_vftable__for__bdStructBufferSerializable__;
   *(undefined ***)(&this->field_0x8 + *(int *)(*(longlong *)&this->field_0x8 + 4)) =
        &_vftable__for__bdReferencable__;
-  this->m_type = param_1->m_type;
+  this->m_type = __that->m_type;
   this_00 = &this->m_periodParams;
   *(undefined1 **)&(this->m_periodParams).field_0x8 =
        &bdAchievementRelativeTimestampPeriodParams::_vbtable_;
   bdReferencable::bdReferencable
             ((bdReferencable *)&(this->m_periodParams).field_0x28,
              (bdReferencable *)
-             (&(param_1->m_periodParams).field_0x8 +
-             *(int *)(*(longlong *)&(param_1->m_periodParams).field_0x8 + 4)));
+             (&(__that->m_periodParams).field_0x8 +
+             *(int *)(*(longlong *)&(__that->m_periodParams).field_0x8 + 4)));
   bdStructBufferSerializable::bdStructBufferSerializable
             ((bdStructBufferSerializable *)this_00,
-             (bdStructBufferSerializable *)&param_1->m_periodParams);
+             (bdStructBufferSerializable *)&__that->m_periodParams);
   *(undefined ***)this_00 =
        &bdAchievementRelativeTimestampPeriodParams::_vftable__for__bdStructBufferSerializable__;
   *(undefined ***)
    (&this_00->field_0x8 + *(int *)(*(longlong *)&(this->m_periodParams).field_0x8 + 4)) =
        &bdAchievementRelativeTimestampPeriodParams::_vftable__for__bdReferencable__;
-  (this->m_periodParams).m_seconds = (param_1->m_periodParams).m_seconds;
-  (this->m_periodParams).m_minutes = (param_1->m_periodParams).m_minutes;
-  (this->m_periodParams).m_hours = (param_1->m_periodParams).m_hours;
-  (this->m_periodParams).m_days = (param_1->m_periodParams).m_days;
-  (this->m_periodParams).m_weeks = (param_1->m_periodParams).m_weeks;
+  (this->m_periodParams).m_seconds = (__that->m_periodParams).m_seconds;
+  (this->m_periodParams).m_minutes = (__that->m_periodParams).m_minutes;
+  (this->m_periodParams).m_hours = (__that->m_periodParams).m_hours;
+  (this->m_periodParams).m_days = (__that->m_periodParams).m_days;
+  (this->m_periodParams).m_weeks = (__that->m_periodParams).m_weeks;
   return this;
 }
 

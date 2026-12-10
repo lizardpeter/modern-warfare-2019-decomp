@@ -42,19 +42,19 @@ void __thiscall bdBoolResult::~bdBoolResult(bdBoolResult *this)
 
 // 1435ACD10  serialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bdboolresult.cpp:24)
 
-bool __thiscall bdBoolResult::serialize(bdBoolResult *this,bdByteBuffer *param_1)
+bool __thiscall bdBoolResult::serialize(bdBoolResult *this,bdByteBuffer *buffer)
 
 {
   bool bVar1;
   
-  bVar1 = bdByteBuffer::writeBool(param_1,(bool)this->field_0x10);
+  bVar1 = bdByteBuffer::writeBool(buffer,(bool)this->field_0x10);
   return bVar1;
 }
 
 
 // 1435ACC80  deserialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bdboolresult.cpp:29)
 
-bool __thiscall bdBoolResult::deserialize(bdBoolResult *this,bdReference<bdByteBuffer> param_1)
+bool __thiscall bdBoolResult::deserialize(bdBoolResult *this,bdReference<bdByteBuffer> buffer)
 
 {
   int *piVar1;
@@ -65,19 +65,19 @@ bool __thiscall bdBoolResult::deserialize(bdBoolResult *this,bdReference<bdByteB
   undefined8 uVar5;
   
   uVar5 = 0xfffffffffffffffe;
-  bVar4 = bdByteBuffer::readBool((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->m_result);
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  bVar4 = bdByteBuffer::readBool((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_result);
+  if ((buffer.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((buffer.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(buffer.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1,(undefined8 *)*puVar3,in_R9,uVar5);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (buffer.m_ptr)->_padding_ = 0;
     }
   }
   return bVar4;

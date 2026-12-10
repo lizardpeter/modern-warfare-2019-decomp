@@ -24,25 +24,25 @@ void __thiscall bdQoSProbeListener::~bdQoSProbeListener(bdQoSProbeListener *this
 
 void __thiscall
 bdQoSProbeListener::onQoSProbeFail
-          (bdQoSProbeListener *this,bdReference<bdCommonAddr> param_1,bdAddr *param_2)
+          (bdQoSProbeListener *this,bdReference<bdCommonAddr> addr,bdAddr *realAddr)
 
 {
   int *piVar1;
   int iVar2;
   undefined8 *puVar3;
   
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((addr.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((addr.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(addr.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (addr.m_ptr)->_padding_ = 0;
     }
   }
   return;
@@ -51,20 +51,20 @@ bdQoSProbeListener::onQoSProbeFail
 
 // 143730B30  onQoSProbeFail  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdsocket/bdqos/bdqosprobelistener.cpp:31)
 
-void __thiscall bdQoSProbeListener::onQoSProbeFail(bdQoSProbeListener *this,bdQoSProbeInfo *param_1)
+void __thiscall bdQoSProbeListener::onQoSProbeFail(bdQoSProbeListener *this,bdQoSProbeInfo *info)
 
 {
   code *pcVar1;
   bdCommonAddr *local_res8 [4];
   
-  local_res8[0] = (param_1->m_addr).m_ptr;
+  local_res8[0] = (info->m_addr).m_ptr;
   pcVar1 = *(code **)((longlong)*this + 0x18);
   if (local_res8[0] != (bdCommonAddr *)0x0) {
     LOCK();
     *(int *)&local_res8[0]->_padding_ = (int)local_res8[0]->_padding_ + 1;
     UNLOCK();
   }
-  (*pcVar1)(this,local_res8,&param_1->m_realAddr);
+  (*pcVar1)(this,local_res8,&info->m_realAddr);
   return;
 }
 

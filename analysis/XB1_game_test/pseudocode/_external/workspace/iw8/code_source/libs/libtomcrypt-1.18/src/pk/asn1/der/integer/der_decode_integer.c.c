@@ -8,7 +8,7 @@
 // global ltc_mp 1566746d8 HighGlobal _func___cdecl_int_void_ptr_void_ptr_void_ptr * (8)
 // global ltc_mp 156674640 HighGlobal _func___cdecl_void_void_ptr * (8)
 
-int __cdecl der_decode_integer(uchar *param_1,ulong param_2,void *param_3)
+int __cdecl der_decode_integer(uchar *in,ulong inlen,void *num)
 
 {
   byte bVar1;
@@ -20,23 +20,23 @@ int __cdecl der_decode_integer(uchar *param_1,ulong param_2,void *param_3)
   uint uVar7;
   void *local_res20;
   
-  if ((2 < param_2) && ((*param_1 & 0x1f) == 2)) {
-    bVar1 = param_1[1];
+  if ((2 < inlen) && ((*in & 0x1f) == 2)) {
+    bVar1 = in[1];
     uVar5 = 2;
     if ((char)bVar1 < '\0') {
       uVar7 = bVar1 & 0x7f;
-      if ((uVar7 + 2 <= param_2) && (uVar7 - 1 < 4)) {
+      if ((uVar7 + 2 <= inlen) && (uVar7 - 1 < 4)) {
         uVar3 = 0;
         uVar6 = uVar5;
         do {
           uVar4 = (int)uVar6 + 1;
           uVar5 = (ulonglong)uVar4;
-          uVar3 = (uint)param_1[uVar6] | uVar3 << 8;
+          uVar3 = (uint)in[uVar6] | uVar3 << 8;
           uVar7 = uVar7 - 1;
           uVar6 = uVar5;
         } while (uVar7 != 0);
-        if (uVar3 + uVar4 <= param_2) {
-          iVar2 = (*ltc_mp.unsigned_read)(param_3,param_1 + uVar5,uVar3);
+        if (uVar3 + uVar4 <= inlen) {
+          iVar2 = (*ltc_mp.unsigned_read)(num,in + uVar5,uVar3);
           if (iVar2 != 0) {
             return iVar2;
           }
@@ -44,20 +44,20 @@ int __cdecl der_decode_integer(uchar *param_1,ulong param_2,void *param_3)
         }
       }
     }
-    else if (bVar1 + 2 <= param_2) {
-      iVar2 = (*ltc_mp.unsigned_read)(param_3,param_1 + 2,(uint)bVar1);
+    else if (bVar1 + 2 <= inlen) {
+      iVar2 = (*ltc_mp.unsigned_read)(num,in + 2,(uint)bVar1);
       if (iVar2 != 0) {
         return iVar2;
       }
 LAB_1437b2963:
-      if (-1 < (char)param_1[uVar5]) {
+      if (-1 < (char)in[uVar5]) {
         return 0;
       }
       iVar2 = (*ltc_mp.init)(&local_res20);
       if (iVar2 == 0) {
-        iVar2 = (*ltc_mp.count_bits)(param_3);
+        iVar2 = (*ltc_mp.count_bits)(num);
         iVar2 = (*ltc_mp.twoexpt)(local_res20,iVar2);
-        if ((iVar2 == 0) && (iVar2 = (*ltc_mp.sub)(param_3,local_res20,param_3), iVar2 == 0)) {
+        if ((iVar2 == 0) && (iVar2 = (*ltc_mp.sub)(num,local_res20,num), iVar2 == 0)) {
           (*ltc_mp.deinit)(local_res20);
           return 0;
         }

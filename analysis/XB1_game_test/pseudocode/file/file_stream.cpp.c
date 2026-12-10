@@ -16,7 +16,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 1409BDBB0  UNUSED_VAR<unsigned_char_*>  (<external>/workspace/iw8/shared/codware/core/core_types.h:75)
 
-void __cdecl UNUSED_VAR<unsigned_char_*>(uchar **param_1)
+void __cdecl UNUSED_VAR<unsigned_char_*>(uchar **__formal)
 
 {
   return;
@@ -25,7 +25,7 @@ void __cdecl UNUSED_VAR<unsigned_char_*>(uchar **param_1)
 
 // 1409BDBC0  UNUSED_VAR<int_*>  (<external>/workspace/iw8/shared/codware/core/core_types.h:75)
 
-void __cdecl UNUSED_VAR<int_*>(int **param_1)
+void __cdecl UNUSED_VAR<int_*>(int **__formal)
 
 {
   return;
@@ -34,7 +34,7 @@ void __cdecl UNUSED_VAR<int_*>(int **param_1)
 
 // 1409BDBD0  UNUSED_VAR<FileStreamCallbackInfo_*>  (<external>/workspace/iw8/shared/codware/core/core_types.h:75)
 
-void __cdecl UNUSED_VAR<FileStreamCallbackInfo_*>(FileStreamCallbackInfo **param_1)
+void __cdecl UNUSED_VAR<FileStreamCallbackInfo_*>(FileStreamCallbackInfo **__formal)
 
 {
   return;
@@ -43,7 +43,7 @@ void __cdecl UNUSED_VAR<FileStreamCallbackInfo_*>(FileStreamCallbackInfo **param
 
 // 1409BDBE0  UNUSED_VAR<FileStreamFileHandle_*>  (<external>/workspace/iw8/shared/codware/core/core_types.h:75)
 
-void __cdecl UNUSED_VAR<FileStreamFileHandle_*>(FileStreamFileHandle **param_1)
+void __cdecl UNUSED_VAR<FileStreamFileHandle_*>(FileStreamFileHandle **__formal)
 
 {
   return;
@@ -52,7 +52,7 @@ void __cdecl UNUSED_VAR<FileStreamFileHandle_*>(FileStreamFileHandle **param_1)
 
 // 1409BDBF0  UNUSED_VAR<FileStreamRequest_*>  (<external>/workspace/iw8/shared/codware/core/core_types.h:75)
 
-void __cdecl UNUSED_VAR<FileStreamRequest_*>(FileStreamRequest **param_1)
+void __cdecl UNUSED_VAR<FileStreamRequest_*>(FileStreamRequest **__formal)
 
 {
   return;
@@ -61,7 +61,7 @@ void __cdecl UNUSED_VAR<FileStreamRequest_*>(FileStreamRequest **param_1)
 
 // 1409BDC00  UNUSED_VAR<enum_FileStreamFileID>  (<external>/workspace/iw8/shared/codware/core/core_types.h:75)
 
-void __cdecl UNUSED_VAR<enum_FileStreamFileID>(FileStreamFileID *param_1)
+void __cdecl UNUSED_VAR<enum_FileStreamFileID>(FileStreamFileID *__formal)
 
 {
   return;
@@ -70,7 +70,7 @@ void __cdecl UNUSED_VAR<enum_FileStreamFileID>(FileStreamFileID *param_1)
 
 // 1409BDC10  UNUSED_VAR<__int64>  (<external>/workspace/iw8/shared/codware/core/core_types.h:75)
 
-void __cdecl UNUSED_VAR<__int64>(long64 *param_1)
+void __cdecl UNUSED_VAR<__int64>(long64 *__formal)
 
 {
   return;
@@ -79,16 +79,16 @@ void __cdecl UNUSED_VAR<__int64>(long64 *param_1)
 
 // 1409C3080  Sys_InterlockedLoad  (qcommon/threads_interlock_pc.h:140)
 
-int __cdecl Sys_InterlockedLoad(long *param_1)
+int __cdecl Sys_InterlockedLoad(long *addr)
 
 {
-  if (((ulonglong)param_1 & 3) != 0) {
+  if (((ulonglong)addr & 3) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h",0x8d,
                        ASSERT_TYPE_ASSERT,"( ( IsAligned( addr, sizeof( volatile_int32 ) ) ) )",
                        "( addr ) = %p");
   }
-  return *param_1;
+  return *addr;
 }
 
 
@@ -126,7 +126,7 @@ void __cdecl _dynamic_initializer_for__s_fileStreamGlob__(void)
 // 1409C1C10  FileStream_ReadThrottle  (file/file_stream.cpp:206)
 // global DVARFLT_fileStream_mbPerSec 1490c9ba8 HighGlobal dvar_t * (8)
 
-void __cdecl FileStream_ReadThrottle(int param_1,ulong64 param_2)
+void __cdecl FileStream_ReadThrottle(int startingTimeMs,ulong64 numBytesRead)
 
 {
   dvar_t *pdVar1;
@@ -135,7 +135,7 @@ void __cdecl FileStream_ReadThrottle(int param_1,ulong64 param_2)
   float fVar4;
   
   pdVar1 = DVARFLT_fileStream_mbPerSec;
-  if (param_2 != 0) {
+  if (numBytesRead != 0) {
     if (DVARFLT_fileStream_mbPerSec == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -145,15 +145,15 @@ void __cdecl FileStream_ReadThrottle(int param_1,ulong64 param_2)
     fVar4 = (pdVar1->current).value;
     if (0.0 < fVar4) {
       iVar2 = 0;
-      if (0 < param_1) {
+      if (0 < startingTimeMs) {
         iVar2 = Sys_Milliseconds();
-        iVar2 = iVar2 - param_1;
+        iVar2 = iVar2 - startingTimeMs;
         if (iVar2 < 0) {
           iVar2 = 0;
         }
       }
-      fVar3 = (float)(longlong)param_2;
-      if ((longlong)param_2 < 0) {
+      fVar3 = (float)(longlong)numBytesRead;
+      if ((longlong)numBytesRead < 0) {
         fVar3 = fVar3 + 1.8446744e+19;
       }
       iVar2 = -(int)((-0.0009536743 / fVar4) * fVar3) - iVar2;
@@ -309,7 +309,7 @@ FileStreamFileID __cdecl FileStream_GetNextFileID(void)
 
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl FileStream_DoneWithFileID(FileStreamFileID param_1)
+void __cdecl FileStream_DoneWithFileID(FileStreamFileID id)
 
 {
   FileStreamFileHandle *pFVar1;
@@ -321,22 +321,22 @@ void __cdecl FileStream_DoneWithFileID(FileStreamFileID param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\file\\file_stream.cpp",0x14a,
                        ASSERT_TYPE_ASSERT,"(Sys_InCriticalSection( CRITSECT_FILE_ID_ARRAY ))","%s");
   }
-  if (0xff < param_1) {
+  if (0xff < id) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\file\\file_stream.cpp",0x14b,
                        ASSERT_TYPE_ASSERT,"(unsigned)( id ) < (unsigned)( MAX_FILE_IDS )",
                        "id doesn\'t index MAX_FILE_IDS\n\t%i not in [0, %i)");
   }
-  pFVar1 = s_fileStreamGlob.fileIDs + (int)param_1;
+  pFVar1 = s_fileStreamGlob.fileIDs + (int)id;
   pFVar1->inUse = false;
   pFVar1->shouldOpen = false;
   pFVar1->shouldClose = false;
   pFVar1->error = false;
-  s_fileStreamGlob.fileIDs[(int)param_1].h = (DB_IFileSysFile *)0x0;
-  s_fileStreamGlob.fileIDs[(int)param_1].name[0] = '\0';
-  s_fileStreamGlob.fileIDs[(int)param_1].readOffset = 0;
-  s_fileStreamGlob.fileIDs[(int)param_1].easyOffset = 0;
-  s_fileStreamGlob.fileIDs[(int)param_1].fileSize = -1;
+  s_fileStreamGlob.fileIDs[(int)id].h = (DB_IFileSysFile *)0x0;
+  s_fileStreamGlob.fileIDs[(int)id].name[0] = '\0';
+  s_fileStreamGlob.fileIDs[(int)id].readOffset = 0;
+  s_fileStreamGlob.fileIDs[(int)id].easyOffset = 0;
+  s_fileStreamGlob.fileIDs[(int)id].fileSize = -1;
   return;
 }
 
@@ -347,14 +347,14 @@ void __cdecl FileStream_DoneWithFileID(FileStreamFileID param_1)
 /* WARNING: Removing unreachable block (ram,0x0001409c1da3) */
 /* WARNING: Removing unreachable block (ram,0x0001409c1d5f) */
 
-void __cdecl FileStream_RecordBandwidth(ulong64 param_1)
+void __cdecl FileStream_RecordBandwidth(ulong64 numBytesRead)
 
 {
   LOCK();
   s_fileStreamGlob.frameReads = s_fileStreamGlob.frameReads + 1;
   UNLOCK();
   LOCK();
-  s_fileStreamGlob.frameReadBytes = s_fileStreamGlob.frameReadBytes + param_1;
+  s_fileStreamGlob.frameReadBytes = s_fileStreamGlob.frameReadBytes + numBytesRead;
   UNLOCK();
   return;
 }
@@ -363,7 +363,7 @@ void __cdecl FileStream_RecordBandwidth(ulong64 param_1)
 // 1409C2020  FileStream_RecordReadStart  (file/file_stream.cpp:356)
 // global s_fileStreamGlob 1490c4394 HighGlobal uint (4)
 
-void __cdecl FileStream_RecordReadStart(FileStreamRequest *param_1)
+void __cdecl FileStream_RecordReadStart(FileStreamRequest *request)
 
 {
   FileStreamTrackType FVar1;
@@ -380,13 +380,13 @@ void __cdecl FileStream_RecordReadStart(FileStreamRequest *param_1)
   longlong lVar12;
   FastCriticalSectionScopeWrite local_res10;
   
-  FVar1 = param_1->fileStreamTrack;
-  lVar2 = param_1->estMsToFinish;
+  FVar1 = request->fileStreamTrack;
+  lVar2 = request->estMsToFinish;
   iVar9 = Sys_Milliseconds();
-  FVar3 = param_1->id;
-  uVar5 = param_1->buffer_size;
-  lVar6 = param_1->start_offset;
-  FVar4 = param_1->file;
+  FVar3 = request->id;
+  uVar5 = request->buffer_size;
+  lVar6 = request->start_offset;
+  FVar4 = request->file;
   local_res10.cs = &s_fileStreamGlob.readHistory.m_readHistoryLock;
   Sys_LockWrite(&s_fileStreamGlob.readHistory.m_readHistoryLock);
   uVar8 = s_fileStreamGlob.readHistory.m_readHistoryEndIndex;
@@ -414,14 +414,14 @@ void __cdecl FileStream_RecordReadStart(FileStreamRequest *param_1)
          uVar11 + (int)(((ulonglong)uVar11 - lVar12 >> 1) + lVar12 >> 5) * -0x32;
   }
   FastCriticalSectionScopeWrite::~FastCriticalSectionScopeWrite(&local_res10);
-  param_1->readHistoryIndex = uVar8;
+  request->readHistoryIndex = uVar8;
   return;
 }
 
 
 // 1409C1E10  FileStream_RecordReadEnd  (file/file_stream.cpp:369)
 
-void __cdecl FileStream_RecordReadEnd(FileStreamRequest *param_1)
+void __cdecl FileStream_RecordReadEnd(FileStreamRequest *request)
 
 {
   FileStreamRequestID FVar1;
@@ -432,17 +432,17 @@ void __cdecl FileStream_RecordReadEnd(FileStreamRequest *param_1)
   ulonglong uVar6;
   FastCriticalSectionScopeWrite local_res8;
   
-  if (param_1 == (FileStreamRequest *)0x0) {
+  if (request == (FileStreamRequest *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\file\\file_stream.cpp",0x172,
                        ASSERT_TYPE_ASSERT,"(request)","%s");
   }
   iVar5 = Sys_Milliseconds();
-  FVar1 = param_1->id;
-  uVar3 = param_1->buffer_size;
-  lVar4 = param_1->start_offset;
-  FVar2 = param_1->file;
-  uVar6 = (ulonglong)param_1->readHistoryIndex;
+  FVar1 = request->id;
+  uVar3 = request->buffer_size;
+  lVar4 = request->start_offset;
+  FVar2 = request->file;
+  uVar6 = (ulonglong)request->readHistoryIndex;
   local_res8.cs = &s_fileStreamGlob.readHistory.m_readHistoryLock;
   Sys_LockWrite(&s_fileStreamGlob.readHistory.m_readHistoryLock);
   if (FVar1 == s_fileStreamGlob.activeAsyncReadsPerPriority[uVar6 * 0xc + 0x19]) {
@@ -475,10 +475,10 @@ void __cdecl FileStream_RecordReadEnd(FileStreamRequest *param_1)
 
 // 1409BDF10  FileStreamTrack_GetCount  (file/file_stream.cpp:380)
 
-ulong64 __cdecl FileStreamTrack_GetCount(FileStreamTrackType param_1)
+ulong64 __cdecl FileStreamTrack_GetCount(FileStreamTrackType fileStreamTrack)
 
 {
-  if (FILE_STREAM_TRACK_XHASH < param_1) {
+  if (FILE_STREAM_TRACK_XHASH < fileStreamTrack) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\file\\file_stream.cpp",0x17d,
                        ASSERT_TYPE_ASSERT,
@@ -486,7 +486,7 @@ ulong64 __cdecl FileStreamTrack_GetCount(FileStreamTrackType param_1)
                        "fileStreamTrack doesn\'t index FILE_STREAM_TRACK_COUNT\n\t%i not in [0, %i)"
                       );
   }
-  return (longlong)s_fileStreamGlob.profileCounter[(int)param_1];
+  return (longlong)s_fileStreamGlob.profileCounter[(int)fileStreamTrack];
 }
 
 
@@ -494,13 +494,13 @@ ulong64 __cdecl FileStreamTrack_GetCount(FileStreamTrackType param_1)
 
 /* WARNING: Removing unreachable block (ram,0x0001409bdfd6) */
 
-void __cdecl FileStreamTrack_IncrementCounter(FileStreamTrackType param_1)
+void __cdecl FileStreamTrack_IncrementCounter(FileStreamTrackType fileStreamTrack)
 
 {
-  if (param_1 < FILE_STREAM_TRACK_COUNT) {
+  if (fileStreamTrack < FILE_STREAM_TRACK_COUNT) {
     LOCK();
-    s_fileStreamGlob.profileCounter[(int)param_1] =
-         s_fileStreamGlob.profileCounter[(int)param_1] + 1;
+    s_fileStreamGlob.profileCounter[(int)fileStreamTrack] =
+         s_fileStreamGlob.profileCounter[(int)fileStreamTrack] + 1;
     UNLOCK();
     return;
   }
@@ -516,10 +516,10 @@ void __cdecl FileStreamTrack_IncrementCounter(FileStreamTrackType param_1)
 
 /* WARNING: Removing unreachable block (ram,0x0001409bde90) */
 
-void __cdecl FileStreamTrack_DecrementCounter(FileStreamTrackType param_1)
+void __cdecl FileStreamTrack_DecrementCounter(FileStreamTrackType fileStreamTrack)
 
 {
-  if (FILE_STREAM_TRACK_XHASH < param_1) {
+  if (FILE_STREAM_TRACK_XHASH < fileStreamTrack) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\file\\file_stream.cpp",0x18b,
                        ASSERT_TYPE_ASSERT,
@@ -527,10 +527,10 @@ void __cdecl FileStreamTrack_DecrementCounter(FileStreamTrackType param_1)
                        "fileStreamTrack doesn\'t index FILE_STREAM_TRACK_COUNT\n\t%i not in [0, %i)"
                       );
   }
-  if (-1 < s_fileStreamGlob.profileCounter[(int)param_1]) {
+  if (-1 < s_fileStreamGlob.profileCounter[(int)fileStreamTrack]) {
     LOCK();
-    s_fileStreamGlob.profileCounter[(int)param_1] =
-         s_fileStreamGlob.profileCounter[(int)param_1] + -1;
+    s_fileStreamGlob.profileCounter[(int)fileStreamTrack] =
+         s_fileStreamGlob.profileCounter[(int)fileStreamTrack] + -1;
     UNLOCK();
     return;
   }
@@ -544,28 +544,28 @@ void __cdecl FileStreamTrack_DecrementCounter(FileStreamTrackType param_1)
 
 // 1409C0F90  FileStream_IsFileAsync  (file/file_stream.cpp:404)
 
-bool __cdecl FileStream_IsFileAsync(FileStreamFileID param_1)
+bool __cdecl FileStream_IsFileAsync(FileStreamFileID file)
 
 {
-  if (0xff < param_1) {
+  if (0xff < file) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\file\\file_stream.cpp",0x195,
                        ASSERT_TYPE_ASSERT,"(unsigned)( file ) < (unsigned)( MAX_FILE_IDS )",
                        "file doesn\'t index MAX_FILE_IDS\n\t%i not in [0, %i)");
   }
-  return (bool)((byte)((uint)s_fileStreamGlob.fileIDs[(int)param_1].flags >> 3) & 1);
+  return (bool)((byte)((uint)s_fileStreamGlob.fileIDs[(int)file].flags >> 3) & 1);
 }
 
 
 // 1409C0AF0  FileStream_GetStatus  (file/file_stream.cpp:420)
 
-FileStreamStatus __cdecl FileStream_GetStatus(FileStreamRequestID param_1)
+FileStreamStatus __cdecl FileStream_GetStatus(FileStreamRequestID id)
 
 {
   FileStreamStatus FVar1;
   
-  if (s_fileStreamGlob.requests[param_1 & 0x7f].id == param_1) {
-    FVar1 = s_fileStreamGlob.requests[param_1 & 0x7f].status;
+  if (s_fileStreamGlob.requests[id & 0x7f].id == id) {
+    FVar1 = s_fileStreamGlob.requests[id & 0x7f].status;
     if (FVar1 == CANCELLING) {
       FVar1 = CANCELLED;
     }
@@ -579,7 +579,7 @@ FileStreamStatus __cdecl FileStream_GetStatus(FileStreamRequestID param_1)
 // global DCONST_DVARBOOL_fileStream_allowBackSeeking 1490c9bb0 HighGlobal dvar_t * (8)
 // global DCONST_DVARBOOL_fileStream_printQueue 1490c9bf0 HighGlobal dvar_t * (8)
 
-void __cdecl FileStream_AddToQueue(FileStreamRequest *param_1,FileStreamInfoQueue *param_2)
+void __cdecl FileStream_AddToQueue(FileStreamRequest *newStreamInfo,FileStreamInfoQueue *queue)
 
 {
   dvar_t *pdVar1;
@@ -593,20 +593,20 @@ void __cdecl FileStream_AddToQueue(FileStreamRequest *param_1,FileStreamInfoQueu
   FileStreamRequest *pFVar9;
   
   pFVar6 = (FileStreamRequest *)0x0;
-  if (param_2->first == (FileStreamRequest *)0x0) {
-    if (param_2->size != 0) {
+  if (queue->first == (FileStreamRequest *)0x0) {
+    if (queue->size != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\file\\file_stream.cpp",0x1b5,
                          ASSERT_TYPE_ASSERT,"( ( queue->size == 0 ) )","( queue->size ) = %i");
     }
-    param_1->prevInQueue = param_1;
-    param_1->nextInQueue = param_1;
-    param_2->first = param_1;
+    newStreamInfo->prevInQueue = newStreamInfo;
+    newStreamInfo->nextInQueue = newStreamInfo;
+    queue->first = newStreamInfo;
   }
   else {
     iVar2 = Sys_Milliseconds();
     pdVar1 = DCONST_DVARBOOL_fileStream_allowBackSeeking;
-    pFVar4 = param_2->first;
+    pFVar4 = queue->first;
     if (DCONST_DVARBOOL_fileStream_allowBackSeeking == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -614,21 +614,22 @@ void __cdecl FileStream_AddToQueue(FileStreamRequest *param_1,FileStreamInfoQueu
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_fileStream_allowBackSeeking);
     pFVar8 = pFVar6;
-    if (0 < param_2->size) {
+    if (0 < queue->size) {
       pFVar9 = pFVar6;
       do {
         pFVar3 = pFVar6;
         if (0 < (int)pFVar9) {
           pFVar3 = pFVar4->prevInQueue;
         }
-        if ((((param_1->file == pFVar4->file) && (param_1->start_offset < pFVar4->start_offset)) &&
-            (pFVar4->status != INPROGRESS)) ||
-           (((pFVar7 = pFVar8, pFVar3 != (FileStreamRequest *)0x0 && (param_1->file == pFVar3->file)
-             ) && ((pFVar3->start_offset < param_1->start_offset ||
+        if ((((newStreamInfo->file == pFVar4->file) &&
+             (newStreamInfo->start_offset < pFVar4->start_offset)) && (pFVar4->status != INPROGRESS)
+            ) || (((pFVar7 = pFVar8, pFVar3 != (FileStreamRequest *)0x0 &&
+                   (newStreamInfo->file == pFVar3->file)) &&
+                  ((pFVar3->start_offset < newStreamInfo->start_offset ||
                    (((pdVar1->current).enabled != false && (pFVar3->status == INPROGRESS)))))))) {
           pFVar7 = pFVar4;
         }
-        if ((int)pFVar4->priority < (int)param_1->priority) {
+        if ((int)pFVar4->priority < (int)newStreamInfo->priority) {
           pFVar8 = pFVar7;
           if (pFVar7 == (FileStreamRequest *)0x0) {
             pFVar8 = pFVar4;
@@ -636,39 +637,39 @@ void __cdecl FileStream_AddToQueue(FileStreamRequest *param_1,FileStreamInfoQueu
           break;
         }
         pFVar8 = pFVar6;
-        if (param_1->estMsToFinish + iVar2 <= pFVar4->endDeadline + pFVar4->estMsToFinish) {
+        if (newStreamInfo->estMsToFinish + iVar2 <= pFVar4->endDeadline + pFVar4->estMsToFinish) {
           pFVar8 = pFVar7;
         }
         iVar2 = iVar2 + pFVar4->estMsToFinish;
         pFVar4 = pFVar4->nextInQueue;
         uVar5 = (int)pFVar9 + 1;
         pFVar9 = (FileStreamRequest *)(ulonglong)uVar5;
-      } while ((int)uVar5 < param_2->size);
+      } while ((int)uVar5 < queue->size);
     }
-    if (pFVar8 == param_2->first) {
-      param_2->first = param_1;
+    if (pFVar8 == queue->first) {
+      queue->first = newStreamInfo;
     }
     else if (pFVar8 == (FileStreamRequest *)0x0) {
-      pFVar8 = param_2->first;
+      pFVar8 = queue->first;
     }
-    param_1->nextInQueue = pFVar8;
-    param_1->prevInQueue = pFVar8->prevInQueue;
-    pFVar8->prevInQueue = param_1;
-    param_1->prevInQueue->nextInQueue = param_1;
+    newStreamInfo->nextInQueue = pFVar8;
+    newStreamInfo->prevInQueue = pFVar8->prevInQueue;
+    pFVar8->prevInQueue = newStreamInfo;
+    newStreamInfo->prevInQueue->nextInQueue = newStreamInfo;
     pdVar1 = DCONST_DVARBOOL_fileStream_printQueue;
-    if (param_1->nextInQueue->prevInQueue != param_1) {
+    if (newStreamInfo->nextInQueue->prevInQueue != newStreamInfo) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\file\\file_stream.cpp",0x1f1,
                          ASSERT_TYPE_SANITY,
                          "( newStreamInfo->nextInQueue->prevInQueue == newStreamInfo )","%s");
     }
-    if (param_1->prevInQueue->nextInQueue != param_1) {
+    if (newStreamInfo->prevInQueue->nextInQueue != newStreamInfo) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\file\\file_stream.cpp",0x1f2,
                          ASSERT_TYPE_SANITY,
                          "( newStreamInfo->prevInQueue->nextInQueue == newStreamInfo )","%s");
     }
-    if (param_1->nextInQueue->nextInQueue->prevInQueue != param_1->nextInQueue) {
+    if (newStreamInfo->nextInQueue->nextInQueue->prevInQueue != newStreamInfo->nextInQueue) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\file\\file_stream.cpp",499,
                          ASSERT_TYPE_SANITY,
@@ -682,21 +683,21 @@ void __cdecl FileStream_AddToQueue(FileStreamRequest *param_1,FileStreamInfoQueu
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_fileStream_printQueue);
     if (((pdVar1->current).enabled != false) &&
-       (Com_Printf(10,"addtoqueue\n"), pFVar4 = pFVar6, 0 < param_2->size + 1)) {
+       (Com_Printf(10,"addtoqueue\n"), pFVar4 = pFVar6, 0 < queue->size + 1)) {
       do {
         Com_Printf(10," %d: %s %zu %d%s\n");
         uVar5 = (int)pFVar4 + 1;
         pFVar4 = (FileStreamRequest *)(ulonglong)uVar5;
-      } while ((int)uVar5 < param_2->size + 1);
+      } while ((int)uVar5 < queue->size + 1);
     }
   }
-  param_2->size = param_2->size + 1;
-  if (param_2->first == (FileStreamRequest *)0x0) {
+  queue->size = queue->size + 1;
+  if (queue->first == (FileStreamRequest *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\file\\file_stream.cpp",0x206,
                        ASSERT_TYPE_ASSERT,"(queue->first)","%s");
   }
-  pFVar4 = param_2->first;
+  pFVar4 = queue->first;
   while( true ) {
     uVar5 = (int)pFVar6 + 1;
     pFVar6 = (FileStreamRequest *)(ulonglong)uVar5;
@@ -707,8 +708,8 @@ void __cdecl FileStream_AddToQueue(FileStreamRequest *param_1,FileStreamInfoQueu
     }
     if (pFVar4->prevInQueue->nextInQueue != pFVar4) break;
     pFVar4 = pFVar4->nextInQueue;
-    if (pFVar4 == param_2->first) {
-      if (uVar5 != param_2->size) {
+    if (pFVar4 == queue->first) {
+      if (uVar5 != queue->size) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\file\\file_stream.cpp",0x211,
                            ASSERT_TYPE_ASSERT,"( ( numItemsInQueue == queue->size ) )",
@@ -754,8 +755,8 @@ void __cdecl FileStream_CallbackDone(void)
 
 void __cdecl
 FileStream_RemoveFromQueue
-          (FileStreamRequest *param_1,FileStreamStatus param_2,FileStreamCallbackInfo *param_3,
-          int *param_4)
+          (FileStreamRequest *stream,FileStreamStatus reason,FileStreamCallbackInfo *callbacks,
+          int *numCallbacks)
 
 {
   int *piVar1;
@@ -772,12 +773,12 @@ FileStream_RemoveFromQueue
   ScopedCriticalSection::ScopedCriticalSection
             (&local_40,CRITSECT_IO_SCHEDULER,SCOPED_CRITSECT_NORMAL);
   pdVar3 = DCONST_DVARBOOL_fileStream_printQueue;
-  if (param_1->id == INVALID) {
+  if (stream->id == INVALID) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\file\\file_stream.cpp",0x22a,
                        ASSERT_TYPE_ASSERT,"(stream->id != FileStreamRequestID::INVALID)","%s");
   }
-  if (param_1->status == INVALID) {
+  if (stream->status == INVALID) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\file\\file_stream.cpp",0x22b,
                        ASSERT_TYPE_ASSERT,"(stream->status != FileStreamStatus::INVALID)","%s");
@@ -791,20 +792,20 @@ FileStream_RemoveFromQueue
   if ((pdVar3->current).enabled != false) {
     Com_Printf(10,"removefromqueue %s %zu %d %d\n");
   }
-  if (param_1->status != CANCELLING) {
-    if ((param_1->status == INPROGRESS) && (param_2 == CANCELLED)) {
-      bVar4 = FileStream_IsFileAsync(param_1->file);
+  if (stream->status != CANCELLING) {
+    if ((stream->status == INPROGRESS) && (reason == CANCELLED)) {
+      bVar4 = FileStream_IsFileAsync(stream->file);
       if (bVar4) {
-        param_1->status = CANCELLING;
-        (**(code **)((longlong)*g_fileSystem + 0x48))(g_fileSystem,param_1->asyncCtrl);
+        stream->status = CANCELLING;
+        (**(code **)((longlong)*g_fileSystem + 0x48))(g_fileSystem,stream->asyncCtrl);
       }
       else {
-        param_1->status = CANCELLED;
+        stream->status = CANCELLED;
       }
     }
     else {
-      if (param_1->callbackOnly == false) {
-        if (FILE_STREAM_TRACK_XHASH < param_1->fileStreamTrack) {
+      if (stream->callbackOnly == false) {
+        if (FILE_STREAM_TRACK_XHASH < stream->fileStreamTrack) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\file\\file_stream.cpp",0x18b,
                              ASSERT_TYPE_ASSERT,
@@ -813,7 +814,7 @@ FileStream_RemoveFromQueue
                              "fileStreamTrack doesn\'t index FILE_STREAM_TRACK_COUNT\n\t%i not in [0, %i)"
                             );
         }
-        plVar2 = s_fileStreamGlob.profileCounter + (int)param_1->fileStreamTrack;
+        plVar2 = s_fileStreamGlob.profileCounter + (int)stream->fileStreamTrack;
         if (*plVar2 < 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\file\\file_stream.cpp",0x18c,
@@ -825,45 +826,45 @@ FileStream_RemoveFromQueue
         *plVar2 = *plVar2 + -1;
         UNLOCK();
       }
-      if ((param_1->field8_0x30).genericCallback !=
+      if ((stream->field8_0x30).genericCallback !=
           (_func___cdecl_void_int_void_ptr_FileStreamRequestID *)0x0) {
-        if (0x7f < *param_4) {
+        if (0x7f < *numCallbacks) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\file\\file_stream.cpp",0x252,
                              ASSERT_TYPE_ASSERT,"(*numCallbacks < MAX_FILE_STREAM_REQUESTS)","%s");
         }
-        pFVar7 = (FileStreamRequest_u_48 *)(param_3 + *param_4);
-        *param_4 = *param_4 + 1;
-        *pFVar7 = param_1->field8_0x30;
-        pFVar7[3] = (FileStreamRequest_u_48)param_1->callbackUser;
-        *(FileStreamStatus *)((longlong)pFVar7 + 0xc) = param_2;
-        *(FileStreamRequestID *)(pFVar7 + 1) = param_1->id;
-        p_Var6 = (_func___cdecl_void_int_void_ptr_FileStreamRequestID *)param_1->buffer_size;
-        if ((_func___cdecl_void_int_void_ptr_FileStreamRequestID *)param_1->bytes_read <
-            (_func___cdecl_void_int_void_ptr_FileStreamRequestID *)param_1->buffer_size) {
-          p_Var6 = (_func___cdecl_void_int_void_ptr_FileStreamRequestID *)param_1->bytes_read;
+        pFVar7 = (FileStreamRequest_u_48 *)(callbacks + *numCallbacks);
+        *numCallbacks = *numCallbacks + 1;
+        *pFVar7 = stream->field8_0x30;
+        pFVar7[3] = (FileStreamRequest_u_48)stream->callbackUser;
+        *(FileStreamStatus *)((longlong)pFVar7 + 0xc) = reason;
+        *(FileStreamRequestID *)(pFVar7 + 1) = stream->id;
+        p_Var6 = (_func___cdecl_void_int_void_ptr_FileStreamRequestID *)stream->buffer_size;
+        if ((_func___cdecl_void_int_void_ptr_FileStreamRequestID *)stream->bytes_read <
+            (_func___cdecl_void_int_void_ptr_FileStreamRequestID *)stream->buffer_size) {
+          p_Var6 = (_func___cdecl_void_int_void_ptr_FileStreamRequestID *)stream->bytes_read;
         }
         pFVar7[2].genericCallback = p_Var6;
         LOCK();
         s_fileStreamGlob.callbacksPendingCount = s_fileStreamGlob.callbacksPendingCount + 1;
         UNLOCK();
       }
-      bVar4 = FileStream_IsFileAsync(param_1->file);
+      bVar4 = FileStream_IsFileAsync(stream->file);
       pFVar8 = &s_fileStreamGlob.syncQueue;
       if (bVar4) {
         pFVar8 = &s_fileStreamGlob.asyncQueue;
       }
-      if (pFVar8->first == param_1) {
+      if (pFVar8->first == stream) {
         pFVar5 = (FileStreamRequest *)0x0;
-        if (param_1->nextInQueue != param_1) {
-          pFVar5 = param_1->nextInQueue;
+        if (stream->nextInQueue != stream) {
+          pFVar5 = stream->nextInQueue;
         }
         pFVar8->first = pFVar5;
       }
-      param_1->nextInQueue->prevInQueue = param_1->prevInQueue;
-      param_1->prevInQueue->nextInQueue = param_1->nextInQueue;
-      param_1->nextInQueue = (FileStreamRequest *)0x0;
-      param_1->prevInQueue = (FileStreamRequest *)0x0;
+      stream->nextInQueue->prevInQueue = stream->prevInQueue;
+      stream->prevInQueue->nextInQueue = stream->nextInQueue;
+      stream->nextInQueue = (FileStreamRequest *)0x0;
+      stream->prevInQueue = (FileStreamRequest *)0x0;
       piVar1 = &pFVar8->size;
       *piVar1 = *piVar1 + -1;
       if (*piVar1 < 0) {
@@ -871,8 +872,8 @@ FileStream_RemoveFromQueue
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\file\\file_stream.cpp",0x26c,
                            ASSERT_TYPE_ASSERT,"( ( queue->size >= 0 ) )","( queue->size ) = %i");
       }
-      param_1->status = INVALID;
-      param_1->id = INVALID;
+      stream->status = INVALID;
+      stream->id = INVALID;
     }
   }
   ScopedCriticalSection::~ScopedCriticalSection(&local_40);
@@ -932,8 +933,7 @@ LAB_1409c0f48:
 
 FileStreamFileID __cdecl
 FileStream_OpenFileInternal
-          (Sys_Folder param_1,char *param_2,int param_3,uchar *param_4,ulong64 param_5,
-          uchar *param_6,ulong64 param_7)
+          (Sys_Folder folder,char *name,int flags,uchar *key,ulong64 keyLen,uchar *iv,ulong64 ivLen)
 
 {
   char cVar1;
@@ -944,7 +944,7 @@ FileStream_OpenFileInternal
   char *pcVar6;
   char *pcVar7;
   ulong64 uVar8;
-  FileStreamFileHandle *_Str;
+  FileStreamFileHandle *dest;
   ScopedCriticalSection local_30;
   ScopedCriticalSection local_20;
   
@@ -957,25 +957,25 @@ FileStream_OpenFileInternal
   Sys_ProfBeginNamedEvent(0xff808080,"FileStream_OpenFileInternal");
   ScopedCriticalSection::ScopedCriticalSection
             (&local_20,CRITSECT_FILE_ID_ARRAY,SCOPED_CRITSECT_NORMAL);
-  if ((param_4 != (uchar *)0x0) && (((uint)param_3 >> 0x10 & 1) == 0)) {
+  if ((key != (uchar *)0x0) && (((uint)flags >> 0x10 & 1) == 0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\file\\file_stream.cpp",0x2a6,
                        ASSERT_TYPE_ASSERT,
                        "(key == nullptr || ( flags & FILE_STREAM_OPEN_ENCRYPTED ) != 0)","%s");
   }
   FVar4 = FileStream_GetNextFileID();
-  _Str = s_fileStreamGlob.fileIDs + (int)FVar4;
-  s_fileStreamGlob.fileIDs[(int)FVar4].flags = param_3;
-  Core_strcpy(_Str->name,0x100,param_2);
-  s_fileStreamGlob.fileIDs[(int)FVar4].folder = param_1;
-  pcVar6 = strchr(_Str->name,0x2e);
+  dest = s_fileStreamGlob.fileIDs + (int)FVar4;
+  s_fileStreamGlob.fileIDs[(int)FVar4].flags = flags;
+  Core_strcpy(dest->name,0x100,name);
+  s_fileStreamGlob.fileIDs[(int)FVar4].folder = folder;
+  pcVar6 = strchr(dest->name,0x2e);
   if (pcVar6 != (char *)0x0) {
     pcVar7 = strchr(pcVar6 + 1,0x2e);
     if (pcVar7 != (char *)0x0) {
       strchr(pcVar6 + 1,0x2e);
     }
   }
-  uVar8 = DCache_GetFileIDByFilename(_Str->name,DCACHE_TYPE_PERSISTENT,DCACHE_LOC_PATCH_MAN);
+  uVar8 = DCache_GetFileIDByFilename(dest->name,DCACHE_TYPE_PERSISTENT,DCACHE_LOC_PATCH_MAN);
   s_fileStreamGlob.fileIDs[(int)FVar4].dcacheFileID = uVar8;
   if (uVar8 == 0) {
     s_fileStreamGlob.fileIDs[(int)FVar4].shouldOpen = true;
@@ -1024,17 +1024,17 @@ FileStream_OpenFileInternal
 
 // 1409C1480  FileStream_OpenFile  (file/file_stream.cpp:770)
 
-FileStreamFileID __cdecl FileStream_OpenFile(Sys_Folder param_1,char *param_2,int param_3)
+FileStreamFileID __cdecl FileStream_OpenFile(Sys_Folder folder,char *name,int flags)
 
 {
   FileStreamFileID FVar1;
   
-  if (((uint)param_3 >> 0x10 & 1) != 0) {
+  if (((uint)flags >> 0x10 & 1) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\file\\file_stream.cpp",0x303,
                        ASSERT_TYPE_ASSERT,"(( flags & FILE_STREAM_OPEN_ENCRYPTED ) == 0)","%s");
   }
-  FVar1 = FileStream_OpenFileInternal(param_1,param_2,param_3,(uchar *)0x0,0,(uchar *)0x0,0);
+  FVar1 = FileStream_OpenFileInternal(folder,name,flags,(uchar *)0x0,0,(uchar *)0x0,0);
   return FVar1;
 }
 
@@ -1042,21 +1042,21 @@ FileStreamFileID __cdecl FileStream_OpenFile(Sys_Folder param_1,char *param_2,in
 // 1409C04A0  FileStream_Exists  (file/file_stream.cpp:785)
 // global g_fileSystem 14a2ab5c8 HighGlobal DB_FileSysInterface * (8)
 
-bool __cdecl FileStream_Exists(Sys_Folder param_1,char *param_2)
+bool __cdecl FileStream_Exists(Sys_Folder folder,char *name)
 
 {
   undefined1 uVar1;
   
                     /* WARNING: Could not recover jumptable at 0x0001409c04b3. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  uVar1 = (**(code **)((longlong)*g_fileSystem + 0x30))(g_fileSystem,param_1,param_2);
+  uVar1 = (**(code **)((longlong)*g_fileSystem + 0x30))(g_fileSystem,folder,name);
   return (bool)uVar1;
 }
 
 
 // 1409C04F0  FileStream_FileIsOpen  (file/file_stream.cpp:792)
 
-bool __cdecl FileStream_FileIsOpen(FileStreamFileID param_1)
+bool __cdecl FileStream_FileIsOpen(FileStreamFileID handle)
 
 {
   bool bVar1;
@@ -1067,15 +1067,15 @@ bool __cdecl FileStream_FileIsOpen(FileStreamFileID param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\file\\file_stream.cpp",0x319,
                        ASSERT_TYPE_ASSERT,"(!Sys_IsFileStreamThread())","%s");
   }
-  if (0xff < param_1) {
+  if (0xff < handle) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\file\\file_stream.cpp",0x31a,
                        ASSERT_TYPE_ASSERT,"(unsigned)( handle ) < (unsigned)( MAX_FILE_IDS )",
                        "handle doesn\'t index MAX_FILE_IDS\n\t%i not in [0, %i)");
   }
-  if (((s_fileStreamGlob.fileIDs[(int)param_1].inUse != false) &&
-      (s_fileStreamGlob.fileIDs[(int)param_1].shouldOpen == false)) &&
-     (s_fileStreamGlob.fileIDs[(int)param_1].shouldClose == false)) {
+  if (((s_fileStreamGlob.fileIDs[(int)handle].inUse != false) &&
+      (s_fileStreamGlob.fileIDs[(int)handle].shouldOpen == false)) &&
+     (s_fileStreamGlob.fileIDs[(int)handle].shouldClose == false)) {
     return true;
   }
   return false;
@@ -1084,11 +1084,11 @@ bool __cdecl FileStream_FileIsOpen(FileStreamFileID param_1)
 
 // 1409C04C0  FileStream_FileIsError  (file/file_stream.cpp:805)
 
-bool __cdecl FileStream_FileIsError(FileStreamFileID param_1)
+bool __cdecl FileStream_FileIsError(FileStreamFileID handle)
 
 {
-  if (param_1 < 0x100) {
-    return s_fileStreamGlob.fileIDs[(int)param_1].error;
+  if (handle < 0x100) {
+    return s_fileStreamGlob.fileIDs[(int)handle].error;
   }
   return true;
 }
@@ -1098,12 +1098,12 @@ bool __cdecl FileStream_FileIsError(FileStreamFileID param_1)
 
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl FileStream_CloseFile(FileStreamFileID param_1)
+void __cdecl FileStream_CloseFile(FileStreamFileID handle)
 
 {
   ScopedCriticalSection local_20;
   
-  if (0xff < param_1) {
+  if (0xff < handle) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\file\\file_stream.cpp",0x333,
                        ASSERT_TYPE_ASSERT,"(unsigned)( handle ) < (unsigned)( MAX_FILE_IDS )",
@@ -1111,12 +1111,12 @@ void __cdecl FileStream_CloseFile(FileStreamFileID param_1)
   }
   ScopedCriticalSection::ScopedCriticalSection
             (&local_20,CRITSECT_FILE_ID_ARRAY,SCOPED_CRITSECT_NORMAL);
-  if (s_fileStreamGlob.fileIDs[(int)param_1].shouldOpen == false) {
-    s_fileStreamGlob.fileIDs[(int)param_1].shouldClose = true;
+  if (s_fileStreamGlob.fileIDs[(int)handle].shouldOpen == false) {
+    s_fileStreamGlob.fileIDs[(int)handle].shouldClose = true;
     Sys_WakeFileStream();
   }
   else {
-    FileStream_DoneWithFileID(param_1);
+    FileStream_DoneWithFileID(handle);
   }
   ScopedCriticalSection::~ScopedCriticalSection(&local_20);
   return;
@@ -1127,7 +1127,7 @@ void __cdecl FileStream_CloseFile(FileStreamFileID param_1)
 
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-bool __cdecl FileStream_CloseAllFilesAtPath(char *param_1)
+bool __cdecl FileStream_CloseAllFilesAtPath(char *path)
 
 {
   byte bVar1;
@@ -1136,36 +1136,36 @@ bool __cdecl FileStream_CloseAllFilesAtPath(char *param_1)
   ulonglong uVar4;
   uint uVar5;
   FileStreamGlob *pFVar6;
-  FileStreamFileID FVar7;
-  FileStreamGlob *pFVar8;
-  bool bVar9;
-  char *pcVar10;
+  FileStreamFileID id;
+  FileStreamGlob *pFVar7;
+  bool bVar8;
+  char *pcVar9;
   ScopedCriticalSection local_40;
   
-  if ((param_1 == (char *)0x0) || (*param_1 == '\0')) {
+  if ((path == (char *)0x0) || (*path == '\0')) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\file\\file_stream.cpp",0x348,
                        ASSERT_TYPE_ASSERT,"(path && path[0])","%s");
   }
-  bVar9 = false;
-  FVar7 = 0;
-  pFVar8 = &s_fileStreamGlob;
-  pcVar10 = param_1 + -0x1490ac520;
+  bVar8 = false;
+  id = 0;
+  pFVar7 = &s_fileStreamGlob;
+  pcVar9 = path + -0x1490ac520;
   do {
-    if (pFVar8->fileIDs[0].inUse != false) {
+    if (pFVar7->fileIDs[0].inUse != false) {
       uVar4 = 0xffffffffffffffff;
       do {
         uVar4 = uVar4 + 1;
-      } while (param_1[uVar4] != '\0');
-      pFVar6 = pFVar8;
+      } while (path[uVar4] != '\0');
+      pFVar6 = pFVar7;
       uVar4 = uVar4 & 0xffffffff;
-      if (param_1 == (char *)0x0) {
+      if (path == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                            ASSERT_TYPE_SANITY,"( s0 )","%s");
       }
       do {
-        bVar1 = pcVar10[(longlong)pFVar6];
+        bVar1 = pcVar9[(longlong)pFVar6];
         uVar3 = (uint)bVar1;
         bVar2 = pFVar6->fileIDs[0].name[0];
         pFVar6 = (FileStreamGlob *)(pFVar6->fileIDs[0].name + 1);
@@ -1183,7 +1183,7 @@ bool __cdecl FileStream_CloseAllFilesAtPath(char *param_1)
         }
         uVar4 = uVar4 - 1;
       } while (uVar3 != 0);
-      if (0xff < FVar7) {
+      if (0xff < id) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\file\\file_stream.cpp",0x333,
                            ASSERT_TYPE_ASSERT,"(unsigned)( handle ) < (unsigned)( MAX_FILE_IDS )",
@@ -1191,22 +1191,22 @@ bool __cdecl FileStream_CloseAllFilesAtPath(char *param_1)
       }
       ScopedCriticalSection::ScopedCriticalSection
                 (&local_40,CRITSECT_FILE_ID_ARRAY,SCOPED_CRITSECT_NORMAL);
-      if (pFVar8->fileIDs[0].shouldOpen == false) {
-        pFVar8->fileIDs[0].shouldClose = true;
+      if (pFVar7->fileIDs[0].shouldOpen == false) {
+        pFVar7->fileIDs[0].shouldClose = true;
         Sys_WakeFileStream();
       }
       else {
-        FileStream_DoneWithFileID(FVar7);
+        FileStream_DoneWithFileID(id);
       }
       ScopedCriticalSection::~ScopedCriticalSection(&local_40);
-      bVar9 = true;
+      bVar8 = true;
     }
 LAB_1409bfcc6:
-    FVar7 = FVar7 + 1;
-    pFVar8 = (FileStreamGlob *)(pFVar8->fileIDs + 1);
-    pcVar10 = pcVar10 + -0x140;
-    if (0xff < (int)FVar7) {
-      return bVar9;
+    id = id + 1;
+    pFVar7 = (FileStreamGlob *)(pFVar7->fileIDs + 1);
+    pcVar9 = pcVar9 + -0x140;
+    if (0xff < (int)id) {
+      return bVar8;
     }
   } while( true );
 }
@@ -1221,10 +1221,10 @@ LAB_1409bfcc6:
 
 bool __cdecl
 FileStream_AddRequest
-          (FileStreamFileID param_1,long64 param_2,long64 param_3,void *param_4,int param_5,
-          FileStreamPriority param_6,
-          _func___cdecl_void_FileStreamRequestID_FileStreamStatus_long64_void_ptr *param_7,
-          void *param_8,FileStreamRequestID *param_9,FileStreamTrackType param_10)
+          (FileStreamFileID handle,long64 offs,long64 bufferSize,void *buf,int msUntilRequired,
+          FileStreamPriority priority,
+          _func___cdecl_void_FileStreamRequestID_FileStreamStatus_long64_void_ptr *callback,
+          void *user,FileStreamRequestID *outId,FileStreamTrackType fileStreamTrack)
 
 {
   uint *puVar1;
@@ -1236,35 +1236,35 @@ FileStream_AddRequest
   FileStreamRequestID FVar7;
   ScopedCriticalSection local_50;
   
-  if (0xff < param_1) {
+  if (0xff < handle) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\file\\file_stream.cpp",0x364,
                        ASSERT_TYPE_ASSERT,"(unsigned)( handle ) < (unsigned)( MAX_FILE_IDS )",
                        "handle doesn\'t index MAX_FILE_IDS\n\t%i not in [0, %i)");
   }
   Sys_ProfBeginNamedEvent(0xff808080,"FileStream_AddRequest");
-  if ((s_fileStreamGlob.fileIDs[(int)param_1].error == false) &&
+  if ((s_fileStreamGlob.fileIDs[(int)handle].error == false) &&
      (s_fileStreamGlob.threadsSpawned != false)) {
-    if ((s_fileStreamGlob.fileIDs[(int)param_1].inUse == false) ||
-       (s_fileStreamGlob.fileIDs[(int)param_1].shouldClose != false)) {
+    if ((s_fileStreamGlob.fileIDs[(int)handle].inUse == false) ||
+       (s_fileStreamGlob.fileIDs[(int)handle].shouldClose != false)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\file\\file_stream.cpp",0x371,
                          ASSERT_TYPE_ASSERT,"(fh->inUse && !fh->shouldClose)","%s");
     }
-    if (param_5 < 0) {
+    if (msUntilRequired < 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\file\\file_stream.cpp",0x373,
                          ASSERT_TYPE_ASSERT,"( ( msUntilRequired >= 0 ) )",
                          "( msUntilRequired ) = %i");
     }
-    if (0x1fffffff < param_3 - 1U) {
+    if (0x1fffffff < bufferSize - 1U) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\file\\file_stream.cpp",0x377,
                          ASSERT_TYPE_ASSERT,
                          "( ( ( ( bufferSize > 0 ) && ( bufferSize <= 512 * MB ) ) ) )",
                          "( bufferSize ) = %lli");
     }
-    if (param_4 == (void *)0x0) {
+    if (buf == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\file\\file_stream.cpp",0x37a,
                          ASSERT_TYPE_ASSERT,"(buf)","%s");
@@ -1279,8 +1279,8 @@ FileStream_AddRequest
         FVar7 = FVar7 + 1;
         pFVar5 = pFVar5 + 1;
         if (pFVar5 == (FileStreamRequest *)s_fileStreamGlob.requestIDs) {
-          if (param_9 != (FileStreamRequestID *)0x0) {
-            *param_9 = INVALID;
+          if (outId != (FileStreamRequestID *)0x0) {
+            *outId = INVALID;
           }
           bVar2 = false;
           goto LAB_1409be7bb;
@@ -1292,8 +1292,8 @@ FileStream_AddRequest
     puVar1 = s_fileStreamGlob.requestIDs + (int)FVar7;
     FVar4 = *puVar1;
     pFVar5->id = FVar4;
-    if (param_9 != (FileStreamRequestID *)0x0) {
-      *param_9 = FVar4;
+    if (outId != (FileStreamRequestID *)0x0) {
+      *outId = FVar4;
       FVar4 = pFVar5->id;
     }
     if ((FVar4 & 0x7f) != FVar7) {
@@ -1303,42 +1303,42 @@ FileStream_AddRequest
                          "( ( static_cast<int32_t>( newStreamInfo->id ) & FILE_STREAM_INDEX_MASK ) ) == ( index )"
                          ,"%s == %s\n\t%i, %i");
     }
-    if ((s_fileStreamGlob.fileIDs[(int)param_1].flags & 0x10) != 0) {
-      if ((param_2 & 0xfffU) != 0) {
+    if ((s_fileStreamGlob.fileIDs[(int)handle].flags & 0x10) != 0) {
+      if ((offs & 0xfffU) != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\file\\file_stream.cpp",0x396,
                            ASSERT_TYPE_ASSERT,"(IsAligned( offs, 4096 ))","%s");
       }
-      if ((param_3 & 0xfffU) != 0) {
+      if ((bufferSize & 0xfffU) != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\file\\file_stream.cpp",0x397,
                            ASSERT_TYPE_ASSERT,"(IsAligned( bufferSize, 4096 ))","%s");
       }
-      if (((ulonglong)param_4 & 0xfff) != 0) {
+      if (((ulonglong)buf & 0xfff) != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\file\\file_stream.cpp",0x398,
                            ASSERT_TYPE_ASSERT,"(IsAligned( buf, 4096 ))","%s");
       }
-      bVar2 = XB3XMem_IsInAuxMem(param_4);
+      bVar2 = XB3XMem_IsInAuxMem(buf);
       if (bVar2) {
         Sys_Error((ObfuscateErrorText)0x143d69550);
       }
     }
-    s_fileStreamGlob.requests[(int)FVar7].file = param_1;
-    s_fileStreamGlob.requests[(int)FVar7].start_offset = param_2;
-    s_fileStreamGlob.requests[(int)FVar7].buffer_size = param_3;
-    s_fileStreamGlob.requests[(int)FVar7].destination = param_4;
-    lVar6 = SUB168(SEXT816(-0x59523d9bf9fa38b9) * SEXT816(param_3),8) + param_3;
+    s_fileStreamGlob.requests[(int)FVar7].file = handle;
+    s_fileStreamGlob.requests[(int)FVar7].start_offset = offs;
+    s_fileStreamGlob.requests[(int)FVar7].buffer_size = bufferSize;
+    s_fileStreamGlob.requests[(int)FVar7].destination = buf;
+    lVar6 = SUB168(SEXT816(-0x59523d9bf9fa38b9) * SEXT816(bufferSize),8) + bufferSize;
     s_fileStreamGlob.requests[(int)FVar7].estMsToFinish =
          ((int)(lVar6 >> 0xd) - (int)(lVar6 >> 0x3f)) + 0x24;
-    s_fileStreamGlob.requests[(int)FVar7].endDeadline = param_5 + iVar3;
-    s_fileStreamGlob.requests[(int)FVar7].field8_0x30.callback = param_7;
-    s_fileStreamGlob.requests[(int)FVar7].callbackUser = param_8;
+    s_fileStreamGlob.requests[(int)FVar7].endDeadline = msUntilRequired + iVar3;
+    s_fileStreamGlob.requests[(int)FVar7].field8_0x30.callback = callback;
+    s_fileStreamGlob.requests[(int)FVar7].callbackUser = user;
     s_fileStreamGlob.requests[(int)FVar7].status = QUEUED;
-    s_fileStreamGlob.requests[(int)FVar7].priority = param_6;
+    s_fileStreamGlob.requests[(int)FVar7].priority = priority;
     s_fileStreamGlob.requests[(int)FVar7].callbackOnly = false;
-    s_fileStreamGlob.requests[(int)FVar7].fileStreamTrack = param_10;
-    if (FILE_STREAM_TRACK_XHASH < param_10) {
+    s_fileStreamGlob.requests[(int)FVar7].fileStreamTrack = fileStreamTrack;
+    if (FILE_STREAM_TRACK_XHASH < fileStreamTrack) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\file\\file_stream.cpp",0x184,
                          ASSERT_TYPE_ASSERT,
@@ -1347,10 +1347,10 @@ FileStream_AddRequest
                         );
     }
     LOCK();
-    s_fileStreamGlob.profileCounter[(int)param_10] =
-         s_fileStreamGlob.profileCounter[(int)param_10] + 1;
+    s_fileStreamGlob.profileCounter[(int)fileStreamTrack] =
+         s_fileStreamGlob.profileCounter[(int)fileStreamTrack] + 1;
     UNLOCK();
-    bVar2 = FileStream_IsFileAsync(param_1);
+    bVar2 = FileStream_IsFileAsync(handle);
     if (bVar2) {
       FileStream_AddToQueue(pFVar5,&s_fileStreamGlob.asyncQueue);
       Sys_WakeFileStreamAsync();
@@ -1380,9 +1380,9 @@ LAB_1409be7bb:
 
 bool __cdecl
 FileStream_AddCallbackOnlyRequest
-          (int param_1,int param_2,FileStreamPriority param_3,
-          _func___cdecl_void_int_void_ptr_FileStreamRequestID *param_4,void *param_5,
-          FileStreamRequestID *param_6)
+          (int estMsNeeded,int msUntilRequired,FileStreamPriority priority,
+          _func___cdecl_void_int_void_ptr_FileStreamRequestID *callback,void *user,
+          FileStreamRequestID *outId)
 
 {
   bool bVar1;
@@ -1394,13 +1394,13 @@ FileStream_AddCallbackOnlyRequest
   
   if (s_fileStreamGlob.threadsSpawned) {
     iVar2 = Sys_Milliseconds();
-    if (param_2 < 0) {
+    if (msUntilRequired < 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\file\\file_stream.cpp",0x3cd,
                          ASSERT_TYPE_ASSERT,"( ( msUntilRequired >= 0 ) )",
                          "( msUntilRequired ) = %i");
     }
-    if (param_2 < param_1) {
+    if (msUntilRequired < estMsNeeded) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\file\\file_stream.cpp",0x3ce,
                          ASSERT_TYPE_ASSERT,"( msUntilRequired ) >= ( estMsNeeded )",
@@ -1424,8 +1424,8 @@ FileStream_AddCallbackOnlyRequest
     memset(pFVar4,0,0x78);
     FVar3 = s_fileStreamGlob.requestIDs[(int)FVar5];
     pFVar4->id = FVar3;
-    if (param_6 != (FileStreamRequestID *)0x0) {
-      *param_6 = FVar3;
+    if (outId != (FileStreamRequestID *)0x0) {
+      *outId = FVar3;
       FVar3 = pFVar4->id;
     }
     if ((FVar3 & 0x7f) != FVar5) {
@@ -1436,12 +1436,12 @@ FileStream_AddCallbackOnlyRequest
                          ,"%s == %s\n\t%i, %i");
     }
     s_fileStreamGlob.requests[(int)FVar5].file = INVALID;
-    s_fileStreamGlob.requests[(int)FVar5].estMsToFinish = param_1;
-    s_fileStreamGlob.requests[(int)FVar5].endDeadline = iVar2 + param_2;
-    s_fileStreamGlob.requests[(int)FVar5].field8_0x30.genericCallback = param_4;
-    s_fileStreamGlob.requests[(int)FVar5].callbackUser = param_5;
+    s_fileStreamGlob.requests[(int)FVar5].estMsToFinish = estMsNeeded;
+    s_fileStreamGlob.requests[(int)FVar5].endDeadline = iVar2 + msUntilRequired;
+    s_fileStreamGlob.requests[(int)FVar5].field8_0x30.genericCallback = callback;
+    s_fileStreamGlob.requests[(int)FVar5].callbackUser = user;
     s_fileStreamGlob.requests[(int)FVar5].status = QUEUED;
-    s_fileStreamGlob.requests[(int)FVar5].priority = param_3;
+    s_fileStreamGlob.requests[(int)FVar5].priority = priority;
     s_fileStreamGlob.requests[(int)FVar5].callbackOnly = true;
     FileStream_AddToQueue(pFVar4,&s_fileStreamGlob.syncQueue);
     Sys_WakeFileStream();
@@ -1462,7 +1462,7 @@ LAB_1409be238:
 
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-bool __cdecl FileStream_FreeRequest(FileStreamRequestID param_1,bool param_2)
+bool __cdecl FileStream_FreeRequest(FileStreamRequestID id,bool freeEvenIfLoadInProgress)
 
 {
   FileStreamStatus FVar1;
@@ -1473,13 +1473,13 @@ bool __cdecl FileStream_FreeRequest(FileStreamRequestID param_1,bool param_2)
   FileStreamCallbackInfo local_30;
   
   local_res8[0] = 0;
-  if (param_1 != INVALID) {
+  if (id != INVALID) {
     ScopedCriticalSection::ScopedCriticalSection
               (&local_40,CRITSECT_IO_SCHEDULER,SCOPED_CRITSECT_NORMAL);
-    FVar3 = param_1 & 0x7f;
-    if ((s_fileStreamGlob.requests[FVar3].id == param_1) &&
+    FVar3 = id & 0x7f;
+    if ((s_fileStreamGlob.requests[FVar3].id == id) &&
        (FVar1 = s_fileStreamGlob.requests[FVar3].status, FVar1 != CANCELLED)) {
-      if ((param_2) || (FVar1 != INPROGRESS)) {
+      if ((freeEvenIfLoadInProgress) || (FVar1 != INPROGRESS)) {
         FileStream_RemoveFromQueue(s_fileStreamGlob.requests + FVar3,CANCELLED,&local_30,local_res8)
         ;
         ScopedCriticalSection::~ScopedCriticalSection(&local_40);
@@ -1512,107 +1512,106 @@ bool __cdecl FileStream_FreeRequest(FileStreamRequestID param_1,bool param_2)
 /* WARNING: Removing unreachable block (ram,0x0001409c1336) */
 /* WARNING: Removing unreachable block (ram,0x0001409c12f9) */
 
-bool __cdecl FileStream_LoadFileSynchronously(FileStreamRequest *param_1)
+bool __cdecl FileStream_LoadFileSynchronously(FileStreamRequest *stream)
 
 {
   long64 *plVar1;
   FileStreamFileID FVar2;
-  ulong64 uVar3;
-  longlong lVar4;
-  uchar *puVar5;
-  bool bVar6;
-  int iVar7;
-  int iVar8;
-  ulong64 uVar9;
+  ulong64 val;
+  longlong lVar3;
+  uchar *buffer;
+  bool bVar4;
+  int startingTimeMs;
+  int iVar5;
+  ulong64 numBytesRead;
   int local_res10 [2];
   ulong64 local_res18;
   
-  FVar2 = param_1->file;
+  FVar2 = stream->file;
   if (FVar2 == INVALID) goto LAB_1409c137a;
-  uVar3 = param_1->buffer_size;
-  iVar7 = Sys_Milliseconds();
-  if (param_1->callbackOnly != false) {
-    (*(param_1->field8_0x30).genericCallback)
-              (param_1->estMsToFinish,param_1->callbackUser,param_1->id);
-    (param_1->field8_0x30).genericCallback =
+  val = stream->buffer_size;
+  startingTimeMs = Sys_Milliseconds();
+  if (stream->callbackOnly != false) {
+    (*(stream->field8_0x30).genericCallback)(stream->estMsToFinish,stream->callbackUser,stream->id);
+    (stream->field8_0x30).genericCallback =
          (_func___cdecl_void_int_void_ptr_FileStreamRequestID *)0x0;
     return true;
   }
-  uVar9 = 0;
-  if (uVar3 == 0) {
+  numBytesRead = 0;
+  if (val == 0) {
 LAB_1409c12aa:
-    param_1->estMsToFinish = 0;
-    if (param_1->bytes_read != 0) {
+    stream->estMsToFinish = 0;
+    if (stream->bytes_read != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\file\\file_stream.cpp",0x488,
                          ASSERT_TYPE_ASSERT,"( ( stream->bytes_read == 0 ) )",
                          "( stream->bytes_read ) = %i");
     }
-    param_1->bytes_read = uVar9;
+    stream->bytes_read = numBytesRead;
     LOCK();
     s_fileStreamGlob.frameReads = s_fileStreamGlob.frameReads + 1;
     UNLOCK();
     LOCK();
-    s_fileStreamGlob.frameReadBytes = s_fileStreamGlob.frameReadBytes + uVar9;
+    s_fileStreamGlob.frameReadBytes = s_fileStreamGlob.frameReadBytes + numBytesRead;
     UNLOCK();
-    FileStream_ReadThrottle(iVar7,uVar9);
-    bVar6 = true;
+    FileStream_ReadThrottle(startingTimeMs,numBytesRead);
+    bVar4 = true;
   }
   else {
-    if (param_1->bytes_read != 0) {
+    if (stream->bytes_read != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\file\\file_stream.cpp",0x454,
                          ASSERT_TYPE_ASSERT,"( ( stream->bytes_read == 0 ) )",
                          "( stream->bytes_read ) = %i");
     }
-    lVar4 = param_1->start_offset;
+    lVar3 = stream->start_offset;
     if (s_fileStreamGlob.fileIDs[(int)FVar2].dcacheFileID == 0) {
-      FileStream_RecordReadStart(param_1);
-      if (s_fileStreamGlob.fileIDs[(int)FVar2].readOffset != lVar4) {
+      FileStream_RecordReadStart(stream);
+      if (s_fileStreamGlob.fileIDs[(int)FVar2].readOffset != lVar3) {
         (**(code **)((longlong)*g_fileSystem + 0x20))
                   (g_fileSystem,s_fileStreamGlob.fileIDs[(int)FVar2].h);
-        s_fileStreamGlob.fileIDs[(int)FVar2].readOffset = lVar4;
+        s_fileStreamGlob.fileIDs[(int)FVar2].readOffset = lVar3;
       }
-      bVar6 = Sys_IsFileStreamThread();
-      if (!bVar6) {
+      bVar4 = Sys_IsFileStreamThread();
+      if (!bVar4) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\file\\file_stream.cpp",0x762,
                            ASSERT_TYPE_ASSERT,"(Sys_IsFileStreamThread())","%s");
       }
       if ((s_fileStreamGlob.fileIDs[(int)FVar2].h != (DB_IFileSysFile *)0x0) &&
-         (iVar8 = (**(code **)((longlong)*g_fileSystem + 0x38))(), iVar8 == 0)) {
+         (iVar5 = (**(code **)((longlong)*g_fileSystem + 0x38))(), iVar5 == 0)) {
         plVar1 = &s_fileStreamGlob.fileIDs[(int)FVar2].readOffset;
         *plVar1 = *plVar1 + local_res18;
-        FileStream_RecordReadEnd(param_1);
-        uVar9 = local_res18;
+        FileStream_RecordReadEnd(stream);
+        numBytesRead = local_res18;
         goto LAB_1409c12aa;
       }
     }
     else {
-      if (s_fileStreamGlob.fileIDs[(int)FVar2].readOffset != lVar4) {
-        s_fileStreamGlob.fileIDs[(int)FVar2].readOffset = lVar4;
+      if (s_fileStreamGlob.fileIDs[(int)FVar2].readOffset != lVar3) {
+        s_fileStreamGlob.fileIDs[(int)FVar2].readOffset = lVar3;
       }
-      puVar5 = param_1->destination;
-      iVar8 = truncate_cast<int,unsigned___int64>(uVar3);
-      if (0xffffffff < lVar4 + 0x80000000U) {
+      buffer = stream->destination;
+      iVar5 = truncate_cast<int,unsigned___int64>(val);
+      if (0xffffffff < lVar3 + 0x80000000U) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                            ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
       }
-      bVar6 = DCache_ReadFromCacheByOffset
+      bVar4 = DCache_ReadFromCacheByOffset
                         (DCACHE_TYPE_PERSISTENT,s_fileStreamGlob.fileIDs[(int)FVar2].dcacheFileID,
-                         DCACHE_LOC_PATCH_MAN,(int)lVar4,iVar8,puVar5,local_res10,true);
-      if (bVar6) {
+                         DCACHE_LOC_PATCH_MAN,(int)lVar3,iVar5,buffer,local_res10,true);
+      if (bVar4) {
         plVar1 = &s_fileStreamGlob.fileIDs[(int)FVar2].readOffset;
         *plVar1 = *plVar1 + (longlong)local_res10[0];
-        uVar9 = (longlong)local_res10[0];
+        numBytesRead = (longlong)local_res10[0];
         goto LAB_1409c12aa;
       }
     }
 LAB_1409c137a:
-    bVar6 = false;
+    bVar4 = false;
   }
-  return bVar6;
+  return bVar4;
 }
 
 
@@ -1622,104 +1621,104 @@ LAB_1409c137a:
 
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl FileStream_ProcessOpenRequests(FileStreamCallbackInfo *param_1,int *param_2)
+void __cdecl FileStream_ProcessOpenRequests(FileStreamCallbackInfo *callbacks,int *numCallbacks)
 
 {
   bool bVar1;
   FileStreamInfoQueue *pFVar2;
-  char *pcVar3;
-  DB_IFileSysFile *pDVar4;
-  long64 lVar5;
-  FileStreamRequest *pFVar6;
-  FileStreamRequest *pFVar7;
-  bool *pbVar8;
-  FileStreamFileID FVar9;
-  ulonglong uVar10;
-  ulonglong uVar11;
+  char *str;
+  DB_IFileSysFile *pDVar3;
+  long64 lVar4;
+  FileStreamRequest *stream;
+  FileStreamRequest *pFVar5;
+  bool *pbVar6;
+  FileStreamFileID id;
+  ulonglong uVar7;
+  ulonglong uVar8;
   ScopedCriticalSection local_50;
   ScopedCriticalSection local_40;
   
   Sys_ProfBeginNamedEvent(0xff808080,"FileStream_ProcessOpenRequests");
   ScopedCriticalSection::ScopedCriticalSection
             (&local_40,CRITSECT_FILE_ID_ARRAY,SCOPED_CRITSECT_NORMAL);
-  uVar11 = 0;
-  pbVar8 = &s_fileStreamGlob.fileIDs[0].inUse;
-  uVar10 = uVar11;
+  uVar8 = 0;
+  pbVar6 = &s_fileStreamGlob.fileIDs[0].inUse;
+  uVar7 = uVar8;
   do {
-    FVar9 = (FileStreamFileID)uVar10;
-    if ((*pbVar8 != false) && (pbVar8[2] != false)) {
+    id = (FileStreamFileID)uVar7;
+    if ((*pbVar6 != false) && (pbVar6[2] != false)) {
       ScopedCriticalSection::ScopedCriticalSection
                 (&local_50,CRITSECT_IO_SCHEDULER,SCOPED_CRITSECT_NORMAL);
-      if (0xff < FVar9) {
+      if (0xff < id) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\file\\file_stream.cpp",0x195,
                            ASSERT_TYPE_ASSERT,"(unsigned)( file ) < (unsigned)( MAX_FILE_IDS )",
                            "file doesn\'t index MAX_FILE_IDS\n\t%i not in [0, %i)");
       }
       pFVar2 = &s_fileStreamGlob.syncQueue;
-      if ((*(uint *)(pbVar8 + 4) >> 3 & 1) != 0) {
+      if ((*(uint *)(pbVar6 + 4) >> 3 & 1) != 0) {
         pFVar2 = &s_fileStreamGlob.asyncQueue;
       }
       if (0 < pFVar2->size) {
-        uVar10 = (ulonglong)(uint)pFVar2->size;
-        pFVar6 = pFVar2->first;
+        uVar7 = (ulonglong)(uint)pFVar2->size;
+        stream = pFVar2->first;
         do {
-          pFVar7 = pFVar6;
-          if ((pFVar6 != (FileStreamRequest *)0x0) &&
-             (pFVar7 = pFVar6->nextInQueue, pFVar6->file == FVar9)) {
-            FileStream_RemoveFromQueue(pFVar6,CANCELLED,param_1,param_2);
+          pFVar5 = stream;
+          if ((stream != (FileStreamRequest *)0x0) &&
+             (pFVar5 = stream->nextInQueue, stream->file == id)) {
+            FileStream_RemoveFromQueue(stream,CANCELLED,callbacks,numCallbacks);
           }
-          uVar10 = uVar10 - 1;
-          pFVar6 = pFVar7;
-        } while (uVar10 != 0);
+          uVar7 = uVar7 - 1;
+          stream = pFVar5;
+        } while (uVar7 != 0);
       }
       ScopedCriticalSection::~ScopedCriticalSection(&local_50);
-      if (FVar9 == 0) {
-        CrashReport_AddKVP("FileStream_Close_ID0",(char *)(pbVar8 + -0x118));
+      if (id == 0) {
+        CrashReport_AddKVP("FileStream_Close_ID0",(char *)(pbVar6 + -0x118));
       }
-      if (*(DB_IFileSysFile **)(pbVar8 + -0x10) != (DB_IFileSysFile *)0x0) {
+      if (*(DB_IFileSysFile **)(pbVar6 + -0x10) != (DB_IFileSysFile *)0x0) {
         (**(code **)((longlong)*g_fileSystem + 0x28))();
       }
-      FileStream_DoneWithFileID(FVar9);
+      FileStream_DoneWithFileID(id);
     }
-    uVar10 = (ulonglong)(FVar9 + 1);
-    pbVar8 = pbVar8 + 0x140;
-  } while ((int)(FVar9 + 1) < 0x100);
+    uVar7 = (ulonglong)(id + 1);
+    pbVar6 = pbVar6 + 0x140;
+  } while ((int)(id + 1) < 0x100);
   do {
-    if ((s_fileStreamGlob.fileIDs[uVar11].inUse != false) &&
-       (s_fileStreamGlob.fileIDs[uVar11].shouldOpen != false)) {
-      if (uVar11 == 0) {
+    if ((s_fileStreamGlob.fileIDs[uVar8].inUse != false) &&
+       (s_fileStreamGlob.fileIDs[uVar8].shouldOpen != false)) {
+      if (uVar8 == 0) {
         CrashReport_AddKVP("FileStream_Open_ID0",(char *)&s_fileStreamGlob);
       }
-      s_fileStreamGlob.fileIDs[uVar11].fakeGlobalOffset = s_fileStreamGlob.currentFakeGlobalOffset;
-      pcVar3 = va("FileStream_OpenInternal: %s");
-      Sys_ProfBeginNamedEvent(0xff808080,pcVar3);
+      s_fileStreamGlob.fileIDs[uVar8].fakeGlobalOffset = s_fileStreamGlob.currentFakeGlobalOffset;
+      str = va("FileStream_OpenInternal: %s");
+      Sys_ProfBeginNamedEvent(0xff808080,str);
       bVar1 = Sys_IsFileStreamThread();
       if (!bVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\file\\file_stream.cpp",0x74c,
                            ASSERT_TYPE_ASSERT,"(Sys_IsFileStreamThread())","%s");
       }
-      pDVar4 = (DB_IFileSysFile *)
+      pDVar3 = (DB_IFileSysFile *)
                (**(code **)((longlong)*g_fileSystem + 0x10))
-                         (g_fileSystem,s_fileStreamGlob.fileIDs[uVar11].folder,
-                          s_fileStreamGlob.fileIDs + uVar11,s_fileStreamGlob.fileIDs[uVar11].flags);
-      if (pDVar4 == (DB_IFileSysFile *)0x0) {
+                         (g_fileSystem,s_fileStreamGlob.fileIDs[uVar8].folder,
+                          s_fileStreamGlob.fileIDs + uVar8,s_fileStreamGlob.fileIDs[uVar8].flags);
+      if (pDVar3 == (DB_IFileSysFile *)0x0) {
         Sys_ProfEndNamedEvent();
-        s_fileStreamGlob.fileIDs[uVar11].error = true;
+        s_fileStreamGlob.fileIDs[uVar8].error = true;
       }
       else {
-        lVar5 = (**(code **)((longlong)*g_fileSystem + 0x18))(g_fileSystem,pDVar4);
-        s_fileStreamGlob.fileIDs[uVar11].fileSize = lVar5;
-        s_fileStreamGlob.fileIDs[uVar11].h = pDVar4;
+        lVar4 = (**(code **)((longlong)*g_fileSystem + 0x18))(g_fileSystem,pDVar3);
+        s_fileStreamGlob.fileIDs[uVar8].fileSize = lVar4;
+        s_fileStreamGlob.fileIDs[uVar8].h = pDVar3;
         Sys_ProfEndNamedEvent();
         s_fileStreamGlob.currentFakeGlobalOffset =
-             s_fileStreamGlob.currentFakeGlobalOffset + s_fileStreamGlob.fileIDs[uVar11].fileSize;
+             s_fileStreamGlob.currentFakeGlobalOffset + s_fileStreamGlob.fileIDs[uVar8].fileSize;
       }
-      s_fileStreamGlob.fileIDs[uVar11].shouldOpen = false;
+      s_fileStreamGlob.fileIDs[uVar8].shouldOpen = false;
     }
-    uVar11 = uVar11 + 1;
-    if (0xff < (longlong)uVar11) {
+    uVar8 = uVar8 + 1;
+    if (0xff < (longlong)uVar8) {
       ScopedCriticalSection::~ScopedCriticalSection(&local_40);
       Sys_ProfEndNamedEvent();
       return;
@@ -1738,7 +1737,7 @@ void __cdecl FileStream_ProcessOpenRequests(FileStreamCallbackInfo *param_1,int 
 /* WARNING: Removing unreachable block (ram,0x0001409c0c72) */
 /* WARNING: Removing unreachable block (ram,0x0001409c0bf6) */
 
-int __cdecl FileStream_GetStreamPerfDataAndClearAfterMinTime(float *param_1,float *param_2)
+int __cdecl FileStream_GetStreamPerfDataAndClearAfterMinTime(float *readsPerSec,float *mBytesPerSec)
 
 {
   long64 lVar1;
@@ -1781,11 +1780,11 @@ int __cdecl FileStream_GetStreamPerfDataAndClearAfterMinTime(float *param_1,floa
     s_fileStreamGlob.frameCachedReadsPerSec = (float)lVar1 * fVar6;
     s_fileStreamGlob.frameCachedMBytesPerSec = (float)lVar2 * 9.536743e-07 * fVar6;
   }
-  if (param_1 != (float *)0x0) {
-    *param_1 = s_fileStreamGlob.frameCachedReadsPerSec;
+  if (readsPerSec != (float *)0x0) {
+    *readsPerSec = s_fileStreamGlob.frameCachedReadsPerSec;
   }
-  if (param_2 != (float *)0x0) {
-    *param_2 = s_fileStreamGlob.frameCachedMBytesPerSec;
+  if (mBytesPerSec != (float *)0x0) {
+    *mBytesPerSec = s_fileStreamGlob.frameCachedMBytesPerSec;
   }
   return iVar5;
 }
@@ -1802,16 +1801,16 @@ FileStreamReadHistory * __cdecl FileStream_GetReadHistory(void)
 
 // 1409C07A0  FileStream_GetFileName  (file/file_stream.cpp:1400)
 
-char * __cdecl FileStream_GetFileName(FileStreamFileID param_1)
+char * __cdecl FileStream_GetFileName(FileStreamFileID fileID)
 
 {
-  if (0xff < param_1) {
+  if (0xff < fileID) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\file\\file_stream.cpp",0x579,
                        ASSERT_TYPE_ASSERT,"(unsigned)( fileID ) < (unsigned)( MAX_FILE_IDS )",
                        "fileID doesn\'t index MAX_FILE_IDS\n\t%i not in [0, %i)");
   }
-  return s_fileStreamGlob.fileIDs[(int)param_1].name;
+  return s_fileStreamGlob.fileIDs[(int)fileID].name;
 }
 
 
@@ -1825,7 +1824,8 @@ char * __cdecl FileStream_GetFileName(FileStreamFileID param_1)
 /* WARNING: Removing unreachable block (ram,0x0001409bef7d) */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl FileStream_AsyncReadCallback(void *param_1,FileSysResult param_2,ulong64 param_3)
+void __cdecl
+FileStream_AsyncReadCallback(void *pStreamInfo,FileSysResult readResult,ulong64 numBytesRead)
 
 {
   long *plVar1;
@@ -1833,7 +1833,7 @@ void __cdecl FileStream_AsyncReadCallback(void *param_1,FileSysResult param_2,ul
   ScopedCriticalSection local_30;
   
   Sys_ProfBeginNamedEvent(0xff808080,"FileStream_AsyncReadCallback");
-  FileStream_ReadThrottle(0,param_3);
+  FileStream_ReadThrottle(0,numBytesRead);
   ScopedCriticalSection::ScopedCriticalSection
             (&local_30,CRITSECT_IO_SCHEDULER,SCOPED_CRITSECT_NORMAL);
   if (local_30._hasOwnership == false) {
@@ -1851,7 +1851,7 @@ void __cdecl FileStream_AsyncReadCallback(void *param_1,FileSysResult param_2,ul
                        "((Sys_InterlockedDecrement( &s_fileStreamGlob.activeAsyncReads )) >= (0))",
                        "%s");
   }
-  plVar1 = s_fileStreamGlob.activeAsyncReadsPerPriority + *(int *)((longlong)param_1 + 0x44);
+  plVar1 = s_fileStreamGlob.activeAsyncReadsPerPriority + *(int *)((longlong)pStreamInfo + 0x44);
   LOCK();
   iVar2 = *plVar1;
   s_fileStreamGlob.activeAsyncReads = s_fileStreamGlob.activeAsyncReads + -1;
@@ -1864,11 +1864,11 @@ void __cdecl FileStream_AsyncReadCallback(void *param_1,FileSysResult param_2,ul
                        "((Sys_InterlockedDecrement( &s_fileStreamGlob.activeAsyncReadsPerPriority[static_cast< int >( stream->priority )] )) >= (0))"
                        ,"%s");
   }
-  if (*(int *)((longlong)param_1 + 0x40) != 0) {
-    iVar2 = *(int *)((longlong)param_1 + 0x40);
+  if (*(int *)((longlong)pStreamInfo + 0x40) != 0) {
+    iVar2 = *(int *)((longlong)pStreamInfo + 0x40);
     if (iVar2 != 0) {
-      if ((iVar2 - 3U < 2) || (param_2 == FILESYSRESULT_CANCELLED)) {
-        *(undefined4 *)((longlong)param_1 + 0x40) = 4;
+      if ((iVar2 - 3U < 2) || (readResult == FILESYSRESULT_CANCELLED)) {
+        *(undefined4 *)((longlong)pStreamInfo + 0x40) = 4;
       }
       else {
         if (iVar2 != 2) {
@@ -1877,16 +1877,16 @@ void __cdecl FileStream_AsyncReadCallback(void *param_1,FileSysResult param_2,ul
                              ASSERT_TYPE_ASSERT,"(stream->status == FileStreamStatus::INPROGRESS)",
                              "%s");
         }
-        *(ulong64 *)((longlong)param_1 + 0x18) = param_3;
+        *(ulong64 *)((longlong)pStreamInfo + 0x18) = numBytesRead;
         LOCK();
         s_fileStreamGlob.frameReads = s_fileStreamGlob.frameReads + 1;
         UNLOCK();
         LOCK();
-        s_fileStreamGlob.frameReadBytes = s_fileStreamGlob.frameReadBytes + param_3;
+        s_fileStreamGlob.frameReadBytes = s_fileStreamGlob.frameReadBytes + numBytesRead;
         UNLOCK();
-        FileStream_RecordReadEnd(param_1);
-        *(uint *)((longlong)param_1 + 0x40) =
-             (param_3 == *(ulong64 *)((longlong)param_1 + 0x10)) + 7;
+        FileStream_RecordReadEnd(pStreamInfo);
+        *(uint *)((longlong)pStreamInfo + 0x40) =
+             (numBytesRead == *(ulong64 *)((longlong)pStreamInfo + 0x10)) + 7;
       }
     }
     Sys_WakeFileStreamAsync();
@@ -1921,21 +1921,21 @@ void __cdecl FileStream_AsyncUpdate(void)
 
 {
   FileStreamFileID FVar1;
-  FileStreamStatus FVar2;
-  long lVar3;
+  FileStreamStatus reason;
+  long lVar2;
+  dvar_t *pdVar3;
   dvar_t *pdVar4;
-  dvar_t *pdVar5;
-  int iVar6;
-  char *pcVar7;
-  FileReadContext *pFVar8;
-  int iVar9;
-  long *plVar10;
-  ulong64 *puVar11;
-  ulonglong uVar12;
+  int iVar5;
+  char *str;
+  FileReadContext *pFVar6;
+  int iVar7;
+  long *plVar8;
+  ulong64 *puVar9;
+  ulonglong uVar10;
+  int iVar11;
+  FileStreamRequest *stream;
+  FileStreamRequest *pFVar12;
   int iVar13;
-  FileStreamRequest *pFVar14;
-  FileStreamRequest *pFVar15;
-  int iVar16;
   undefined1 auStackY_10a8 [32];
   int local_1058 [2];
   ScopedCriticalSection local_1050;
@@ -1946,26 +1946,26 @@ void __cdecl FileStream_AsyncUpdate(void)
   local_1040 = 0xfffffffffffffffe;
   local_30 = __security_cookie ^ (ulonglong)auStackY_10a8;
   Sys_ProfBeginNamedEvent(0xff808080,"FileStream_AsyncUpdate");
-  iVar16 = 0;
+  iVar13 = 0;
   local_1058[0] = 0;
   FileStream_ProcessOpenRequests(local_1038,local_1058);
   if (s_fileStreamGlob.asyncQueue.size != 0) {
     ScopedCriticalSection::ScopedCriticalSection
               (&local_1050,CRITSECT_IO_SCHEDULER,SCOPED_CRITSECT_NORMAL);
-    pFVar14 = s_fileStreamGlob.asyncQueue.first;
+    stream = s_fileStreamGlob.asyncQueue.first;
     if (s_fileStreamGlob.asyncQueue.first != (FileStreamRequest *)0x0) {
       do {
-        pdVar4 = DVARBOOL_fileStream_enforceRequestPrioritization;
-        if (pFVar14->id == INVALID) {
+        pdVar3 = DVARBOOL_fileStream_enforceRequestPrioritization;
+        if (stream->id == INVALID) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\file\\file_stream.cpp",0x617,
                              ASSERT_TYPE_ASSERT,"(stream->id != FileStreamRequestID::INVALID)","%s")
           ;
         }
-        FVar1 = pFVar14->file;
+        FVar1 = stream->file;
         if (s_fileStreamGlob.fileIDs[(int)FVar1].shouldOpen == false) {
-          FVar2 = pFVar14->status;
-          if (FVar2 == QUEUED) {
+          reason = stream->status;
+          if (reason == QUEUED) {
             if (s_fileStreamGlob.fileIDs[(int)FVar1].error == false) {
               if (DVARBOOL_fileStream_enforceRequestPrioritization == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1974,22 +1974,22 @@ void __cdecl FileStream_AsyncUpdate(void)
                                    "%s\n\tDvar %s accessed after deregistration");
               }
               Dvar_CheckFrontendServerThread(DVARBOOL_fileStream_enforceRequestPrioritization);
-              pdVar5 = DVARINT_fileStream_maxConcurrentReadRequests;
-              lVar3 = s_fileStreamGlob.activeAsyncReads;
-              if ((pdVar4->current).enabled == false) {
+              pdVar4 = DVARINT_fileStream_maxConcurrentReadRequests;
+              lVar2 = s_fileStreamGlob.activeAsyncReads;
+              if ((pdVar3->current).enabled == false) {
 LAB_1409bf575:
                 if (s_fileStreamGlob.fileIDs[(int)FVar1].h == (DB_IFileSysFile *)0x0) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\file\\file_stream.cpp",
                                      0x62a,ASSERT_TYPE_ASSERT,"(fh->h)","%s");
                 }
-                pcVar7 = va("FileStream_ReadAsync: %s (%lu)");
-                Sys_ProfBeginNamedEvent(0xff808080,pcVar7);
-                pFVar14->status = INPROGRESS;
+                str = va("FileStream_ReadAsync: %s (%lu)");
+                Sys_ProfBeginNamedEvent(0xff808080,str);
+                stream->status = INPROGRESS;
                 Sys_ProfBeginNamedEvent(0xffffffff,"leave io scheduler critsect");
                 ScopedCriticalSection::LeaveCritSect(&local_1050);
                 Sys_ProfEndNamedEvent();
-                FileStream_RecordReadStart(pFVar14);
+                FileStream_RecordReadStart(stream);
                 LOCK();
                 UNLOCK();
                 if (0x20 < s_fileStreamGlob.activeAsyncReads + 1) {
@@ -2000,29 +2000,29 @@ LAB_1409bf575:
                                      "((Sys_InterlockedIncrement( &s_fileStreamGlob.activeAsyncReads )) <= (( (1 &&(((1 && 1))?1:0)&& 1) ? 32 : 256 )))"
                                      ,"%s");
                 }
-                plVar10 = s_fileStreamGlob.activeAsyncReadsPerPriority + (int)pFVar14->priority;
+                plVar8 = s_fileStreamGlob.activeAsyncReadsPerPriority + (int)stream->priority;
                 LOCK();
-                iVar9 = *plVar10;
+                iVar7 = *plVar8;
                 s_fileStreamGlob.activeAsyncReads = s_fileStreamGlob.activeAsyncReads + 1;
-                *plVar10 = *plVar10 + 1;
+                *plVar8 = *plVar8 + 1;
                 UNLOCK();
-                if (0x20 < iVar9 + 1) {
+                if (0x20 < iVar7 + 1) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\file\\file_stream.cpp",
                                      0x5af,ASSERT_TYPE_ASSERT,
                                      "((Sys_InterlockedIncrement( &s_fileStreamGlob.activeAsyncReadsPerPriority[static_cast< int >( stream->priority )] )) <= (( (1 &&(((1 && 1))?1:0)&& 1) ? 32 : 256 )))"
                                      ,"%s");
                 }
-                pFVar8 = (FileReadContext *)
+                pFVar6 = (FileReadContext *)
                          (**(code **)((longlong)*g_fileSystem + 0x40))
                                    (g_fileSystem,s_fileStreamGlob.fileIDs[(int)FVar1].h,
-                                    pFVar14->start_offset,pFVar14->buffer_size);
-                pFVar14->asyncCtrl = pFVar8;
+                                    stream->start_offset,stream->buffer_size);
+                stream->asyncCtrl = pFVar6;
                 Sys_ProfBeginNamedEvent(0xffffffff,"leave io scheduler critsect");
                 ScopedCriticalSection::EnterCritSect(&local_1050);
                 Sys_ProfEndNamedEvent();
-                if (pFVar8 == (FileReadContext *)0x0) {
-                  pFVar14->status = READFAILED;
+                if (pFVar6 == (FileReadContext *)0x0) {
+                  stream->status = READFAILED;
                 }
                 Sys_ProfEndNamedEvent();
               }
@@ -2034,57 +2034,57 @@ LAB_1409bf575:
                                      "%s\n\tDvar %s accessed after deregistration");
                 }
                 Dvar_CheckFrontendServerThread(DVARINT_fileStream_maxConcurrentReadRequests);
-                if (lVar3 < (pdVar5->current).integer) {
-                  if ((1 < lVar3) &&
-                     (iVar9 = pFVar14->endDeadline, iVar13 = pFVar14->estMsToFinish,
-                     iVar6 = Sys_Milliseconds(), iVar6 <= iVar9 - iVar13)) {
-                    iVar13 = 0;
-                    iVar9 = pFVar14->priority + NORMAL;
-                    if (iVar9 < 3) {
-                      plVar10 = s_fileStreamGlob.activeAsyncReadsPerPriority + iVar9;
-                      uVar12 = (ulonglong)(3 - iVar9);
+                if (lVar2 < (pdVar4->current).integer) {
+                  if ((1 < lVar2) &&
+                     (iVar7 = stream->endDeadline, iVar11 = stream->estMsToFinish,
+                     iVar5 = Sys_Milliseconds(), iVar5 <= iVar7 - iVar11)) {
+                    iVar11 = 0;
+                    iVar7 = stream->priority + NORMAL;
+                    if (iVar7 < 3) {
+                      plVar8 = s_fileStreamGlob.activeAsyncReadsPerPriority + iVar7;
+                      uVar10 = (ulonglong)(3 - iVar7);
                       do {
-                        iVar9 = Sys_InterlockedLoad(plVar10);
-                        iVar13 = iVar13 + iVar9;
-                        plVar10 = plVar10 + 1;
-                        uVar12 = uVar12 - 1;
-                      } while (uVar12 != 0);
+                        iVar7 = Sys_InterlockedLoad(plVar8);
+                        iVar11 = iVar11 + iVar7;
+                        plVar8 = plVar8 + 1;
+                        uVar10 = uVar10 - 1;
+                      } while (uVar10 != 0);
                     }
-                    if (iVar13 != 0) goto LAB_1409bf76f;
+                    if (iVar11 != 0) goto LAB_1409bf76f;
                   }
                   goto LAB_1409bf575;
                 }
               }
 LAB_1409bf76f:
-              pFVar15 = pFVar14->nextInQueue;
+              pFVar12 = stream->nextInQueue;
             }
             else {
-              pFVar14->status = READFAILED;
-              pFVar15 = pFVar14->nextInQueue;
+              stream->status = READFAILED;
+              pFVar12 = stream->nextInQueue;
             }
           }
           else {
-            pFVar15 = pFVar14->nextInQueue;
-            if (FVar2 != INPROGRESS) {
-              FileStream_RemoveFromQueue(pFVar14,FVar2,local_1038,local_1058);
+            pFVar12 = stream->nextInQueue;
+            if (reason != INPROGRESS) {
+              FileStream_RemoveFromQueue(stream,reason,local_1038,local_1058);
             }
           }
         }
         else {
-          pFVar15 = pFVar14->nextInQueue;
+          pFVar12 = stream->nextInQueue;
         }
-      } while (((pFVar15 != (FileStreamRequest *)0x0) && (s_fileStreamGlob.asyncQueue.size != 0)) &&
-              (pFVar14 = pFVar15, pFVar15 != s_fileStreamGlob.asyncQueue.first));
+      } while (((pFVar12 != (FileStreamRequest *)0x0) && (s_fileStreamGlob.asyncQueue.size != 0)) &&
+              (stream = pFVar12, pFVar12 != s_fileStreamGlob.asyncQueue.first));
     }
     ScopedCriticalSection::~ScopedCriticalSection(&local_1050);
   }
   if (0 < local_1058[0]) {
-    puVar11 = &local_1038[0].bytes;
+    puVar9 = &local_1038[0].bytes;
     do {
       Sys_ProfBeginNamedEvent(0xff808080,"file stream async callback");
-      (*((FileStreamCallbackInfo *)(puVar11 + -2))->callback)
-                (*(FileStreamRequestID *)(puVar11 + -1),
-                 *(FileStreamStatus *)((longlong)puVar11 + -4),*puVar11,(void *)puVar11[1]);
+      (*((FileStreamCallbackInfo *)(puVar9 + -2))->callback)
+                (*(FileStreamRequestID *)(puVar9 + -1),*(FileStreamStatus *)((longlong)puVar9 + -4),
+                 *puVar9,(void *)puVar9[1]);
       LOCK();
       s_fileStreamGlob.callbacksPendingCount = s_fileStreamGlob.callbacksPendingCount + -1;
       UNLOCK();
@@ -2094,9 +2094,9 @@ LAB_1409bf76f:
                            ASSERT_TYPE_ASSERT,"(s_fileStreamGlob.callbacksPendingCount >= 0)","%s");
       }
       Sys_ProfEndNamedEvent();
-      iVar16 = iVar16 + 1;
-      puVar11 = puVar11 + 4;
-    } while (iVar16 < local_1058[0]);
+      iVar13 = iVar13 + 1;
+      puVar9 = puVar9 + 4;
+    } while (iVar13 < local_1058[0]);
   }
   Sys_ProfEndNamedEvent();
   return;
@@ -2105,7 +2105,7 @@ LAB_1409bf76f:
 
 // 1409BF2A0  FileStream_AsyncThread  (file/file_stream.cpp:1636)
 
-void __cdecl FileStream_AsyncThread(uint param_1)
+void __cdecl FileStream_AsyncThread(uint threadContext)
 
 {
   do {
@@ -2127,18 +2127,18 @@ void __cdecl FileStream_AsyncThread(uint param_1)
 /* WARNING: Removing unreachable block (ram,0x0001409c2df7) */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl FileStream_Thread(uint param_1)
+void __cdecl FileStream_Thread(uint threadContext)
 
 {
   bool bVar1;
   int iVar2;
   void *pvVar3;
   uint uVar4;
-  FileStreamStatus FVar5;
-  FileStreamRequest *pFVar6;
-  ulong64 *puVar7;
-  uint *puVar8;
-  longlong lVar9;
+  FileStreamStatus reason;
+  FileStreamRequest *pFVar5;
+  ulong64 *puVar6;
+  uint *puVar7;
+  longlong lVar8;
   undefined1 auStackY_10b8 [32];
   int local_1068 [2];
   uint local_1060;
@@ -2149,8 +2149,8 @@ void __cdecl FileStream_Thread(uint param_1)
   
   local_1048 = 0xfffffffffffffffe;
   local_30 = __security_cookie ^ (ulonglong)auStackY_10b8;
-  local_1060 = param_1;
-  if (param_1 != 0x16) {
+  local_1060 = threadContext;
+  if (threadContext != 0x16) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\file\\file_stream.cpp",0x675,
                        ASSERT_TYPE_ASSERT,"( threadContext ) == ( THREAD_CONTEXT_FILE_STREAM )",
@@ -2161,143 +2161,143 @@ void __cdecl FileStream_Thread(uint param_1)
     iVar2 = _setjmp(pvVar3,auStackY_10b8);
   } while (iVar2 != 0);
   uVar4 = 2;
-  pFVar6 = s_fileStreamGlob.requests + 2;
-  puVar8 = s_fileStreamGlob.requestIDs + 2;
-  lVar9 = 2;
+  pFVar5 = s_fileStreamGlob.requests + 2;
+  puVar7 = s_fileStreamGlob.requestIDs + 2;
+  lVar8 = 2;
   do {
-    puVar8[-2] = uVar4 - 2;
-    pFVar6[-2].id = INVALID;
-    puVar8[-1] = uVar4 - 1;
-    pFVar6[-1].id = INVALID;
-    *puVar8 = uVar4;
-    pFVar6->id = INVALID;
-    puVar8[1] = uVar4 + 1;
-    pFVar6[1].id = INVALID;
-    puVar8[2] = uVar4 + 2;
-    pFVar6[2].id = INVALID;
-    puVar8[3] = uVar4 + 3;
-    pFVar6[3].id = INVALID;
-    puVar8[4] = uVar4 + 4;
-    pFVar6[4].id = INVALID;
-    puVar8[5] = uVar4 + 5;
-    pFVar6[5].id = INVALID;
-    puVar8[6] = uVar4 + 6;
-    pFVar6[6].id = INVALID;
-    puVar8[7] = uVar4 + 7;
-    pFVar6[7].id = INVALID;
-    puVar8[8] = uVar4 + 8;
-    pFVar6[8].id = INVALID;
-    puVar8[9] = uVar4 + 9;
-    pFVar6[9].id = INVALID;
-    puVar8[10] = uVar4 + 10;
-    pFVar6[10].id = INVALID;
-    puVar8[0xb] = uVar4 + 0xb;
-    pFVar6[0xb].id = INVALID;
-    puVar8[0xc] = uVar4 + 0xc;
-    pFVar6[0xc].id = INVALID;
-    puVar8[0xd] = uVar4 + 0xd;
-    pFVar6[0xd].id = INVALID;
-    puVar8[0xe] = uVar4 + 0xe;
-    pFVar6[0xe].id = INVALID;
-    puVar8[0xf] = uVar4 + 0xf;
-    pFVar6[0xf].id = INVALID;
-    puVar8[0x10] = uVar4 + 0x10;
-    pFVar6[0x10].id = INVALID;
-    puVar8[0x11] = uVar4 + 0x11;
-    pFVar6[0x11].id = INVALID;
-    puVar8[0x12] = uVar4 + 0x12;
-    pFVar6[0x12].id = INVALID;
-    puVar8[0x13] = uVar4 + 0x13;
-    pFVar6[0x13].id = INVALID;
-    puVar8[0x14] = uVar4 + 0x14;
-    pFVar6[0x14].id = INVALID;
-    puVar8[0x15] = uVar4 + 0x15;
-    pFVar6[0x15].id = INVALID;
-    puVar8[0x16] = uVar4 + 0x16;
-    pFVar6[0x16].id = INVALID;
-    puVar8[0x17] = uVar4 + 0x17;
-    pFVar6[0x17].id = INVALID;
-    puVar8[0x18] = uVar4 + 0x18;
-    pFVar6[0x18].id = INVALID;
-    puVar8[0x19] = uVar4 + 0x19;
-    pFVar6[0x19].id = INVALID;
-    puVar8[0x1a] = uVar4 + 0x1a;
-    pFVar6[0x1a].id = INVALID;
-    puVar8[0x1b] = uVar4 + 0x1b;
-    pFVar6[0x1b].id = INVALID;
-    puVar8[0x1c] = uVar4 + 0x1c;
-    pFVar6[0x1c].id = INVALID;
-    puVar8[0x1d] = uVar4 + 0x1d;
-    pFVar6[0x1d].id = INVALID;
-    puVar8[0x1e] = uVar4 + 0x1e;
-    pFVar6[0x1e].id = INVALID;
-    puVar8[0x1f] = uVar4 + 0x1f;
-    pFVar6[0x1f].id = INVALID;
-    puVar8[0x20] = uVar4 + 0x20;
-    pFVar6[0x20].id = INVALID;
-    puVar8[0x21] = uVar4 + 0x21;
-    pFVar6[0x21].id = INVALID;
-    puVar8[0x22] = uVar4 + 0x22;
-    pFVar6[0x22].id = INVALID;
-    puVar8[0x23] = uVar4 + 0x23;
-    pFVar6[0x23].id = INVALID;
-    puVar8[0x24] = uVar4 + 0x24;
-    pFVar6[0x24].id = INVALID;
-    puVar8[0x25] = uVar4 + 0x25;
-    pFVar6[0x25].id = INVALID;
-    puVar8[0x26] = uVar4 + 0x26;
-    pFVar6[0x26].id = INVALID;
-    puVar8[0x27] = uVar4 + 0x27;
-    pFVar6[0x27].id = INVALID;
-    puVar8[0x28] = uVar4 + 0x28;
-    pFVar6[0x28].id = INVALID;
-    puVar8[0x29] = uVar4 + 0x29;
-    pFVar6[0x29].id = INVALID;
-    puVar8[0x2a] = uVar4 + 0x2a;
-    pFVar6[0x2a].id = INVALID;
-    puVar8[0x2b] = uVar4 + 0x2b;
-    pFVar6[0x2b].id = INVALID;
-    puVar8[0x2c] = uVar4 + 0x2c;
-    pFVar6[0x2c].id = INVALID;
-    puVar8[0x2d] = uVar4 + 0x2d;
-    pFVar6[0x2d].id = INVALID;
-    puVar8[0x2e] = uVar4 + 0x2e;
-    pFVar6[0x2e].id = INVALID;
-    puVar8[0x2f] = uVar4 + 0x2f;
-    pFVar6[0x2f].id = INVALID;
-    puVar8[0x30] = uVar4 + 0x30;
-    pFVar6[0x30].id = INVALID;
-    puVar8[0x31] = uVar4 + 0x31;
-    pFVar6[0x31].id = INVALID;
-    puVar8[0x32] = uVar4 + 0x32;
-    pFVar6[0x32].id = INVALID;
-    puVar8[0x33] = uVar4 + 0x33;
-    pFVar6[0x33].id = INVALID;
-    puVar8[0x34] = uVar4 + 0x34;
-    pFVar6[0x34].id = INVALID;
-    puVar8[0x35] = uVar4 + 0x35;
-    pFVar6[0x35].id = INVALID;
-    puVar8[0x36] = uVar4 + 0x36;
-    pFVar6[0x36].id = INVALID;
-    puVar8[0x37] = uVar4 + 0x37;
-    pFVar6[0x37].id = INVALID;
-    puVar8[0x38] = uVar4 + 0x38;
-    pFVar6[0x38].id = INVALID;
-    puVar8[0x39] = uVar4 + 0x39;
-    pFVar6[0x39].id = INVALID;
-    puVar8[0x3a] = uVar4 + 0x3a;
-    pFVar6[0x3a].id = INVALID;
-    puVar8[0x3b] = uVar4 + 0x3b;
-    pFVar6[0x3b].id = INVALID;
-    puVar8[0x3c] = uVar4 + 0x3c;
-    pFVar6[0x3c].id = INVALID;
-    puVar8[0x3d] = uVar4 + 0x3d;
-    pFVar6[0x3d].id = INVALID;
+    puVar7[-2] = uVar4 - 2;
+    pFVar5[-2].id = INVALID;
+    puVar7[-1] = uVar4 - 1;
+    pFVar5[-1].id = INVALID;
+    *puVar7 = uVar4;
+    pFVar5->id = INVALID;
+    puVar7[1] = uVar4 + 1;
+    pFVar5[1].id = INVALID;
+    puVar7[2] = uVar4 + 2;
+    pFVar5[2].id = INVALID;
+    puVar7[3] = uVar4 + 3;
+    pFVar5[3].id = INVALID;
+    puVar7[4] = uVar4 + 4;
+    pFVar5[4].id = INVALID;
+    puVar7[5] = uVar4 + 5;
+    pFVar5[5].id = INVALID;
+    puVar7[6] = uVar4 + 6;
+    pFVar5[6].id = INVALID;
+    puVar7[7] = uVar4 + 7;
+    pFVar5[7].id = INVALID;
+    puVar7[8] = uVar4 + 8;
+    pFVar5[8].id = INVALID;
+    puVar7[9] = uVar4 + 9;
+    pFVar5[9].id = INVALID;
+    puVar7[10] = uVar4 + 10;
+    pFVar5[10].id = INVALID;
+    puVar7[0xb] = uVar4 + 0xb;
+    pFVar5[0xb].id = INVALID;
+    puVar7[0xc] = uVar4 + 0xc;
+    pFVar5[0xc].id = INVALID;
+    puVar7[0xd] = uVar4 + 0xd;
+    pFVar5[0xd].id = INVALID;
+    puVar7[0xe] = uVar4 + 0xe;
+    pFVar5[0xe].id = INVALID;
+    puVar7[0xf] = uVar4 + 0xf;
+    pFVar5[0xf].id = INVALID;
+    puVar7[0x10] = uVar4 + 0x10;
+    pFVar5[0x10].id = INVALID;
+    puVar7[0x11] = uVar4 + 0x11;
+    pFVar5[0x11].id = INVALID;
+    puVar7[0x12] = uVar4 + 0x12;
+    pFVar5[0x12].id = INVALID;
+    puVar7[0x13] = uVar4 + 0x13;
+    pFVar5[0x13].id = INVALID;
+    puVar7[0x14] = uVar4 + 0x14;
+    pFVar5[0x14].id = INVALID;
+    puVar7[0x15] = uVar4 + 0x15;
+    pFVar5[0x15].id = INVALID;
+    puVar7[0x16] = uVar4 + 0x16;
+    pFVar5[0x16].id = INVALID;
+    puVar7[0x17] = uVar4 + 0x17;
+    pFVar5[0x17].id = INVALID;
+    puVar7[0x18] = uVar4 + 0x18;
+    pFVar5[0x18].id = INVALID;
+    puVar7[0x19] = uVar4 + 0x19;
+    pFVar5[0x19].id = INVALID;
+    puVar7[0x1a] = uVar4 + 0x1a;
+    pFVar5[0x1a].id = INVALID;
+    puVar7[0x1b] = uVar4 + 0x1b;
+    pFVar5[0x1b].id = INVALID;
+    puVar7[0x1c] = uVar4 + 0x1c;
+    pFVar5[0x1c].id = INVALID;
+    puVar7[0x1d] = uVar4 + 0x1d;
+    pFVar5[0x1d].id = INVALID;
+    puVar7[0x1e] = uVar4 + 0x1e;
+    pFVar5[0x1e].id = INVALID;
+    puVar7[0x1f] = uVar4 + 0x1f;
+    pFVar5[0x1f].id = INVALID;
+    puVar7[0x20] = uVar4 + 0x20;
+    pFVar5[0x20].id = INVALID;
+    puVar7[0x21] = uVar4 + 0x21;
+    pFVar5[0x21].id = INVALID;
+    puVar7[0x22] = uVar4 + 0x22;
+    pFVar5[0x22].id = INVALID;
+    puVar7[0x23] = uVar4 + 0x23;
+    pFVar5[0x23].id = INVALID;
+    puVar7[0x24] = uVar4 + 0x24;
+    pFVar5[0x24].id = INVALID;
+    puVar7[0x25] = uVar4 + 0x25;
+    pFVar5[0x25].id = INVALID;
+    puVar7[0x26] = uVar4 + 0x26;
+    pFVar5[0x26].id = INVALID;
+    puVar7[0x27] = uVar4 + 0x27;
+    pFVar5[0x27].id = INVALID;
+    puVar7[0x28] = uVar4 + 0x28;
+    pFVar5[0x28].id = INVALID;
+    puVar7[0x29] = uVar4 + 0x29;
+    pFVar5[0x29].id = INVALID;
+    puVar7[0x2a] = uVar4 + 0x2a;
+    pFVar5[0x2a].id = INVALID;
+    puVar7[0x2b] = uVar4 + 0x2b;
+    pFVar5[0x2b].id = INVALID;
+    puVar7[0x2c] = uVar4 + 0x2c;
+    pFVar5[0x2c].id = INVALID;
+    puVar7[0x2d] = uVar4 + 0x2d;
+    pFVar5[0x2d].id = INVALID;
+    puVar7[0x2e] = uVar4 + 0x2e;
+    pFVar5[0x2e].id = INVALID;
+    puVar7[0x2f] = uVar4 + 0x2f;
+    pFVar5[0x2f].id = INVALID;
+    puVar7[0x30] = uVar4 + 0x30;
+    pFVar5[0x30].id = INVALID;
+    puVar7[0x31] = uVar4 + 0x31;
+    pFVar5[0x31].id = INVALID;
+    puVar7[0x32] = uVar4 + 0x32;
+    pFVar5[0x32].id = INVALID;
+    puVar7[0x33] = uVar4 + 0x33;
+    pFVar5[0x33].id = INVALID;
+    puVar7[0x34] = uVar4 + 0x34;
+    pFVar5[0x34].id = INVALID;
+    puVar7[0x35] = uVar4 + 0x35;
+    pFVar5[0x35].id = INVALID;
+    puVar7[0x36] = uVar4 + 0x36;
+    pFVar5[0x36].id = INVALID;
+    puVar7[0x37] = uVar4 + 0x37;
+    pFVar5[0x37].id = INVALID;
+    puVar7[0x38] = uVar4 + 0x38;
+    pFVar5[0x38].id = INVALID;
+    puVar7[0x39] = uVar4 + 0x39;
+    pFVar5[0x39].id = INVALID;
+    puVar7[0x3a] = uVar4 + 0x3a;
+    pFVar5[0x3a].id = INVALID;
+    puVar7[0x3b] = uVar4 + 0x3b;
+    pFVar5[0x3b].id = INVALID;
+    puVar7[0x3c] = uVar4 + 0x3c;
+    pFVar5[0x3c].id = INVALID;
+    puVar7[0x3d] = uVar4 + 0x3d;
+    pFVar5[0x3d].id = INVALID;
     uVar4 = uVar4 + 0x40;
-    puVar8 = puVar8 + 0x40;
-    pFVar6 = pFVar6 + 0x40;
-    lVar9 = lVar9 + -1;
-  } while (lVar9 != 0);
+    puVar7 = puVar7 + 0x40;
+    pFVar5 = pFVar5 + 0x40;
+    lVar8 = lVar8 + -1;
+  } while (lVar8 != 0);
   s_fileStreamGlob.requestArraysInitialized = true;
   do {
     Sys_FileStreamSleep();
@@ -2308,7 +2308,7 @@ void __cdecl FileStream_Thread(uint param_1)
                 (&local_1058,CRITSECT_IO_SCHEDULER,SCOPED_CRITSECT_NORMAL);
       if (s_fileStreamGlob.syncQueue.first == (FileStreamRequest *)0x0) {
         ScopedCriticalSection::~ScopedCriticalSection(&local_1058);
-        pFVar6 = (FileStreamRequest *)0x0;
+        pFVar5 = (FileStreamRequest *)0x0;
       }
       else {
         if ((s_fileStreamGlob.syncQueue.first)->status != QUEUED) {
@@ -2319,39 +2319,39 @@ void __cdecl FileStream_Thread(uint param_1)
                              ,"( s_fileStreamGlob.syncQueue.first->status ) = %i");
         }
         (s_fileStreamGlob.syncQueue.first)->status = INPROGRESS;
-        pFVar6 = s_fileStreamGlob.syncQueue.first;
+        pFVar5 = s_fileStreamGlob.syncQueue.first;
         ScopedCriticalSection::~ScopedCriticalSection(&local_1058);
       }
       FileStream_ProcessOpenRequests(local_1038,local_1068);
-      if (pFVar6 != (FileStreamRequest *)0x0) {
-        bVar1 = FileStream_LoadFileSynchronously(pFVar6);
+      if (pFVar5 != (FileStreamRequest *)0x0) {
+        bVar1 = FileStream_LoadFileSynchronously(pFVar5);
         if (bVar1) {
-          if (pFVar6->status == INVALID) {
+          if (pFVar5->status == INVALID) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\file\\file_stream.cpp",0x51d,
                                ASSERT_TYPE_ASSERT,
                                "( ( streamToLoad->status != FileStreamStatus::INVALID ) )",
                                "( streamToLoad->status ) = %i");
           }
-          if (pFVar6->status == CANCELLED) {
-            FVar5 = CANCELLED;
+          if (pFVar5->status == CANCELLED) {
+            reason = CANCELLED;
           }
           else {
-            FVar5 = (pFVar6->bytes_read == pFVar6->buffer_size) + ENDOFFILE;
+            reason = (pFVar5->bytes_read == pFVar5->buffer_size) + ENDOFFILE;
           }
         }
         else {
-          FVar5 = READFAILED;
+          reason = READFAILED;
         }
-        FileStream_RemoveFromQueue(pFVar6,FVar5,local_1038,local_1068);
+        FileStream_RemoveFromQueue(pFVar5,reason,local_1038,local_1068);
       }
       if (0 < local_1068[0]) {
-        puVar7 = &local_1038[0].bytes;
-        pFVar6 = (FileStreamRequest *)0x0;
+        puVar6 = &local_1038[0].bytes;
+        pFVar5 = (FileStreamRequest *)0x0;
         do {
-          (*((FileStreamCallbackInfo *)(puVar7 + -2))->callback)
-                    (*(FileStreamRequestID *)(puVar7 + -1),
-                     *(FileStreamStatus *)((longlong)puVar7 + -4),*puVar7,(void *)puVar7[1]);
+          (*((FileStreamCallbackInfo *)(puVar6 + -2))->callback)
+                    (*(FileStreamRequestID *)(puVar6 + -1),
+                     *(FileStreamStatus *)((longlong)puVar6 + -4),*puVar6,(void *)puVar6[1]);
           LOCK();
           s_fileStreamGlob.callbacksPendingCount = s_fileStreamGlob.callbacksPendingCount + -1;
           UNLOCK();
@@ -2361,9 +2361,9 @@ void __cdecl FileStream_Thread(uint param_1)
                                ASSERT_TYPE_ASSERT,"(s_fileStreamGlob.callbacksPendingCount >= 0)",
                                "%s");
           }
-          uVar4 = (int)pFVar6 + 1;
-          pFVar6 = (FileStreamRequest *)(ulonglong)uVar4;
-          puVar7 = puVar7 + 4;
+          uVar4 = (int)pFVar5 + 1;
+          pFVar5 = (FileStreamRequest *)(ulonglong)uVar4;
+          puVar6 = puVar6 + 4;
         } while ((int)uVar4 < local_1068[0]);
       }
       if (s_fileStreamGlob.syncQueue.first == (FileStreamRequest *)0x0) {
@@ -2436,12 +2436,12 @@ void __cdecl FileStream_Shutdown(void)
 
 void __cdecl
 FileStream_InternalSyncCallback
-          (FileStreamRequestID param_1,FileStreamStatus param_2,long64 param_3,void *param_4)
+          (FileStreamRequestID id,FileStreamStatus result,long64 numBytesRead,void *user)
 
 {
-  *(FileStreamStatus *)((longlong)param_4 + 4) = param_2;
-  *(long64 *)((longlong)param_4 + 8) = param_3;
-  *(undefined1 *)param_4 = 1;
+  *(FileStreamStatus *)((longlong)user + 4) = result;
+  *(long64 *)((longlong)user + 8) = numBytesRead;
+  *(undefined1 *)user = 1;
   return;
 }
 
@@ -2453,14 +2453,14 @@ FileStream_InternalSyncCallback
 
 long64 __cdecl
 FileStream_Easy_Read
-          (FileStreamFileID param_1,void *param_2,long64 param_3,long64 *param_4,
-          FileStreamTrackType param_5)
+          (FileStreamFileID handle,void *buf,long64 bufferSize,long64 *bytesRead,
+          FileStreamTrackType fileStreamTrack)
 
 {
   long64 *plVar1;
-  ulonglong uVar2;
-  bool bVar3;
-  longlong lVar4;
+  ulonglong offs;
+  bool bVar2;
+  longlong lVar3;
   undefined1 auStackY_b8 [32];
   FileStreamRequestID local_68 [2];
   char local_60 [4];
@@ -2469,22 +2469,22 @@ FileStream_Easy_Read
   ulonglong local_50;
   
   local_50 = __security_cookie ^ (ulonglong)auStackY_b8;
-  lVar4 = 0;
+  lVar3 = 0;
   local_5c = 0;
   local_60[0] = '\0';
   local_58 = 0;
-  if (param_3 == 0) {
+  if (bufferSize == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\file\\file_stream.cpp",0x728,
                        ASSERT_TYPE_ASSERT,"",
                        "Zero-sized file read, this is likely unintentional and should be fixed.");
   }
-  if (param_3 < 1) {
+  if (bufferSize < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\file\\file_stream.cpp",0x6ec,
                        ASSERT_TYPE_ASSERT,"( bufferSize ) > ( 0 )","%s > %s\n\t%lli, %lli");
   }
-  if (0xff < param_1) {
+  if (0xff < handle) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\file\\file_stream.cpp",0x6ee,
                        ASSERT_TYPE_ASSERT,
@@ -2494,44 +2494,44 @@ FileStream_Easy_Read
                       );
   }
   local_68[0] = ~INVALID;
-  uVar2 = s_fileStreamGlob.fileIDs[(int)param_1].easyOffset;
-  if ((s_fileStreamGlob.fileIDs[(int)param_1].flags & 0x10) != 0) {
-    if ((uVar2 & 0xfff) != 0) {
+  offs = s_fileStreamGlob.fileIDs[(int)handle].easyOffset;
+  if ((s_fileStreamGlob.fileIDs[(int)handle].flags & 0x10) != 0) {
+    if ((offs & 0xfff) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\file\\file_stream.cpp",0x6f8,
                          ASSERT_TYPE_ASSERT,"(IsAligned( offset, 4096 ))","%s");
     }
-    if ((param_3 & 0xfffU) != 0) {
+    if ((bufferSize & 0xfffU) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\file\\file_stream.cpp",0x6f9,
                          ASSERT_TYPE_ASSERT,"(IsAligned( bufferSize, 4096 ))","%s");
     }
-    if (((ulonglong)param_2 & 0xfff) != 0) {
+    if (((ulonglong)buf & 0xfff) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\file\\file_stream.cpp",0x6fa,
                          ASSERT_TYPE_ASSERT,"(IsAligned( buf, 4096 ))","%s");
     }
-    bVar3 = XB3XMem_IsInAuxMem(param_2);
-    if (bVar3) {
+    bVar2 = XB3XMem_IsInAuxMem(buf);
+    if (bVar2) {
       Sys_Error((ObfuscateErrorText)0x143d69550);
     }
   }
   do {
-    bVar3 = FileStream_AddRequest
-                      (param_1,uVar2,param_3,param_2,0,HIGH,FileStream_InternalSyncCallback,local_60
-                       ,local_68,param_5);
-    if (bVar3) goto joined_r0x0001409c0232;
+    bVar2 = FileStream_AddRequest
+                      (handle,offs,bufferSize,buf,0,HIGH,FileStream_InternalSyncCallback,local_60,
+                       local_68,fileStreamTrack);
+    if (bVar2) goto joined_r0x0001409c0232;
   } while (local_68[0] == INVALID);
 LAB_1409c0249:
-  plVar1 = &s_fileStreamGlob.fileIDs[(int)param_1].easyOffset;
-  *plVar1 = *plVar1 + lVar4;
-  if (param_4 != (long64 *)0x0) {
-    *param_4 = lVar4;
+  plVar1 = &s_fileStreamGlob.fileIDs[(int)handle].easyOffset;
+  *plVar1 = *plVar1 + lVar3;
+  if (bytesRead != (long64 *)0x0) {
+    *bytesRead = lVar3;
   }
-  return lVar4;
+  return lVar3;
 joined_r0x0001409c0232:
-  while (lVar4 = local_58, local_60[0] == '\0') {
-    local_58 = lVar4;
+  while (lVar3 = local_58, local_60[0] == '\0') {
+    local_58 = lVar3;
     Sys_Sleep(0);
   }
   goto LAB_1409c0249;
@@ -2540,47 +2540,47 @@ joined_r0x0001409c0232:
 
 // 1409C0390  FileStream_Easy_SeekSet  (file/file_stream.cpp:1844)
 
-void __cdecl FileStream_Easy_SeekSet(FileStreamFileID param_1,long64 param_2)
+void __cdecl FileStream_Easy_SeekSet(FileStreamFileID handle,long64 offset)
 
 {
-  if (0xff < param_1) {
+  if (0xff < handle) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\file\\file_stream.cpp",0x735,
                        ASSERT_TYPE_ASSERT,"(unsigned)( handle ) < (unsigned)( MAX_FILE_IDS )",
                        "handle doesn\'t index MAX_FILE_IDS\n\t%i not in [0, %i)");
   }
-  s_fileStreamGlob.fileIDs[(int)param_1].easyOffset = param_2;
+  s_fileStreamGlob.fileIDs[(int)handle].easyOffset = offset;
   return;
 }
 
 
 // 1409C0420  FileStream_Easy_Tell  (file/file_stream.cpp:1851)
 
-long64 __cdecl FileStream_Easy_Tell(FileStreamFileID param_1)
+long64 __cdecl FileStream_Easy_Tell(FileStreamFileID handle)
 
 {
-  if (0xff < param_1) {
+  if (0xff < handle) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\file\\file_stream.cpp",0x73c,
                        ASSERT_TYPE_ASSERT,"(unsigned)( handle ) < (unsigned)( MAX_FILE_IDS )",
                        "handle doesn\'t index MAX_FILE_IDS\n\t%i not in [0, %i)");
   }
-  return s_fileStreamGlob.fileIDs[(int)param_1].easyOffset;
+  return s_fileStreamGlob.fileIDs[(int)handle].easyOffset;
 }
 
 
 // 1409BFF70  FileStream_Easy_FileSize  (file/file_stream.cpp:1858)
 
-long64 __cdecl FileStream_Easy_FileSize(FileStreamFileID param_1)
+long64 __cdecl FileStream_Easy_FileSize(FileStreamFileID handle)
 
 {
-  if (0xff < param_1) {
+  if (0xff < handle) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\file\\file_stream.cpp",0x743,
                        ASSERT_TYPE_ASSERT,"(unsigned)( handle ) < (unsigned)( MAX_FILE_IDS )",
                        "handle doesn\'t index MAX_FILE_IDS\n\t%i not in [0, %i)");
   }
-  return s_fileStreamGlob.fileIDs[(int)param_1].fileSize;
+  return s_fileStreamGlob.fileIDs[(int)handle].fileSize;
 }
 
 

@@ -8,7 +8,7 @@
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl ATClient_StateMachineThrowGrenadeEnter(LocalClientNum_t param_1)
+void __cdecl ATClient_StateMachineThrowGrenadeEnter(LocalClientNum_t localClientNum)
 
 {
   dvar_t *pdVar1;
@@ -58,7 +58,7 @@ void __cdecl ATClient_StateMachineThrowGrenadeEnter(LocalClientNum_t param_1)
     local_48._28_4_ = 0;
     local_48._36_16_ = ZEXT816(0) << 0x20;
     local_48._32_4_ = 0;
-    CL_Input_AddAutomatedSequence(param_1,(AutomatedInput_Record *)local_48,1);
+    CL_Input_AddAutomatedSequence(localClientNum,(AutomatedInput_Record *)local_48,1);
   }
   return;
 }
@@ -68,10 +68,11 @@ void __cdecl ATClient_StateMachineThrowGrenadeEnter(LocalClientNum_t param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl ATClient_StateMachineThrowGrenadeTransition(LocalClientNum_t param_1,uint *param_2)
+bool __cdecl
+ATClient_StateMachineThrowGrenadeTransition(LocalClientNum_t localClientNum,uint *outNewState)
 
 {
-  *param_2 = 0;
+  *outNewState = 0;
   return true;
 }
 

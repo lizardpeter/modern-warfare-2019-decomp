@@ -16,7 +16,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 141FC6790  DynEnt_AnglesToAxis  (dynentity/dynentity_math.cpp:36)
 
-void __cdecl DynEnt_AnglesToAxis(vec3_t *param_1,tmat33_t<dvec3_t> *param_2)
+void __cdecl DynEnt_AnglesToAxis(vec3_t *angles,tmat33_t<dvec3_t> *axis)
 
 {
   double dVar1;
@@ -28,18 +28,18 @@ void __cdecl DynEnt_AnglesToAxis(vec3_t *param_1,tmat33_t<dvec3_t> *param_2)
   double local_50 [8];
   
   dVar1 = 0.017453293005625408;
-  FastSinCosDouble((double)param_1->v[1] * 0.017453293005625408,&local_res18,&local_res10);
-  FastSinCosDouble((double)param_1->v[0] * dVar1,&local_res20,&local_res8);
-  FastSinCosDouble((double)param_1->v[2] * dVar1,&local_58,local_50);
-  *(double *)param_2 = local_res8 * local_res10;
-  (param_2->_s_1).row0._s_0.y = local_res8 * local_res18;
-  (param_2->_s_1).row0._s_0.z = -local_res20;
-  param_2->m[1]._s_0.x = local_58 * local_res20 * local_res10 - local_50[0] * local_res18;
-  (param_2->_s_1).row1._s_0.y = local_58 * local_res20 * local_res18 + local_50[0] * local_res10;
-  (param_2->_s_1).row1._s_0.z = local_58 * local_res8;
-  param_2->m[2]._s_0.x = local_50[0] * local_res20 * local_res10 + local_58 * local_res18;
-  (param_2->_s_1).row2._s_0.y = local_50[0] * local_res20 * local_res18 - local_58 * local_res10;
-  (param_2->_s_1).row2._s_0.z = local_50[0] * local_res8;
+  FastSinCosDouble((double)angles->v[1] * 0.017453293005625408,&local_res18,&local_res10);
+  FastSinCosDouble((double)angles->v[0] * dVar1,&local_res20,&local_res8);
+  FastSinCosDouble((double)angles->v[2] * dVar1,&local_58,local_50);
+  *(double *)axis = local_res8 * local_res10;
+  (axis->_s_1).row0._s_0.y = local_res8 * local_res18;
+  (axis->_s_1).row0._s_0.z = -local_res20;
+  axis->m[1]._s_0.x = local_58 * local_res20 * local_res10 - local_50[0] * local_res18;
+  (axis->_s_1).row1._s_0.y = local_58 * local_res20 * local_res18 + local_50[0] * local_res10;
+  (axis->_s_1).row1._s_0.z = local_58 * local_res8;
+  axis->m[2]._s_0.x = local_50[0] * local_res20 * local_res10 + local_58 * local_res18;
+  (axis->_s_1).row2._s_0.y = local_50[0] * local_res20 * local_res18 - local_58 * local_res10;
+  (axis->_s_1).row2._s_0.z = local_50[0] * local_res8;
   return;
 }
 
@@ -47,78 +47,71 @@ void __cdecl DynEnt_AnglesToAxis(vec3_t *param_1,tmat33_t<dvec3_t> *param_2)
 // 141FC6D60  DynEnt_MatrixMultiply43  (dynentity/dynentity_math.cpp:74)
 
 void __cdecl
-DynEnt_MatrixMultiply43
-          (tmat43_t<dvec3_t> *param_1,tmat43_t<dvec3_t> *param_2,tmat43_t<dvec3_t> *param_3)
+DynEnt_MatrixMultiply43(tmat43_t<dvec3_t> *in1,tmat43_t<dvec3_t> *in2,tmat43_t<dvec3_t> *out)
 
 {
-  if (param_1 == param_3) {
+  if (in1 == out) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_math.cpp",0x4b,
                        ASSERT_TYPE_ASSERT,"(&in1 != &out)","%s");
   }
-  if (param_2 == param_3) {
+  if (in2 == out) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_math.cpp",0x4c,
                        ASSERT_TYPE_ASSERT,"(&in2 != &out)","%s");
   }
-  *(double *)param_3 =
-       *(double *)param_1 * *(double *)param_2 + (param_1->_s_1).row0._s_0.y * param_2->m[1]._s_0.x
-       + (param_1->_s_1).row0._s_0.z * param_2->m[2]._s_0.x;
-  param_3->m[1]._s_0.x =
-       (param_1->_s_1).row1._s_0.y * param_2->m[1]._s_0.x +
-       param_1->m[1]._s_0.x * *(double *)param_2 +
-       (param_1->_s_1).row1._s_0.z * param_2->m[2]._s_0.x;
-  param_3->m[2]._s_0.x =
-       (param_1->_s_1).row2._s_0.y * param_2->m[1]._s_0.x +
-       param_1->m[2]._s_0.x * *(double *)param_2 +
-       (param_1->_s_1).row2._s_0.z * param_2->m[2]._s_0.x;
-  (param_3->_s_1).row0._s_0.y =
-       (param_2->_s_1).row0._s_0.y * *(double *)param_1 +
-       (param_2->_s_1).row1._s_0.y * (param_1->_s_1).row0._s_0.y +
-       (param_2->_s_1).row2._s_0.y * (param_1->_s_1).row0._s_0.z;
-  (param_3->_s_1).row1._s_0.y =
-       (param_1->_s_1).row1._s_0.y * (param_2->_s_1).row1._s_0.y +
-       param_1->m[1]._s_0.x * (param_2->_s_1).row0._s_0.y +
-       (param_2->_s_1).row2._s_0.y * (param_1->_s_1).row1._s_0.z;
-  (param_3->_s_1).row2._s_0.y =
-       (param_1->_s_1).row2._s_0.y * (param_2->_s_1).row1._s_0.y +
-       param_1->m[2]._s_0.x * (param_2->_s_1).row0._s_0.y +
-       (param_1->_s_1).row2._s_0.z * (param_2->_s_1).row2._s_0.y;
-  (param_3->_s_1).row0._s_0.z =
-       *(double *)param_1 * (param_2->_s_1).row0._s_0.z +
-       (param_1->_s_1).row0._s_0.y * (param_2->_s_1).row1._s_0.z +
-       (param_1->_s_1).row0._s_0.z * (param_2->_s_1).row2._s_0.z;
-  (param_3->_s_1).row1._s_0.z =
-       (param_1->_s_1).row1._s_0.y * (param_2->_s_1).row1._s_0.z +
-       param_1->m[1]._s_0.x * (param_2->_s_1).row0._s_0.z +
-       (param_1->_s_1).row1._s_0.z * (param_2->_s_1).row2._s_0.z;
-  (param_3->_s_1).row2._s_0.z =
-       (param_1->_s_1).row2._s_0.y * (param_2->_s_1).row1._s_0.z +
-       param_1->m[2]._s_0.x * (param_2->_s_1).row0._s_0.z +
-       (param_1->_s_1).row2._s_0.z * (param_2->_s_1).row2._s_0.z;
-  param_3->m[3]._s_0.x =
-       (param_1->_s_1).row3._s_0.y * param_2->m[1]._s_0.x +
-       param_1->m[3]._s_0.x * *(double *)param_2 +
-       (param_1->_s_1).row3._s_0.z * param_2->m[2]._s_0.x + param_2->m[3]._s_0.x;
-  (param_3->_s_1).row3._s_0.y =
-       (param_1->_s_1).row3._s_0.y * (param_2->_s_1).row1._s_0.y +
-       param_1->m[3]._s_0.x * (param_2->_s_1).row0._s_0.y +
-       (param_1->_s_1).row3._s_0.z * (param_2->_s_1).row2._s_0.y + (param_2->_s_1).row3._s_0.y;
-  (param_3->_s_1).row3._s_0.z =
-       (param_1->_s_1).row3._s_0.y * (param_2->_s_1).row1._s_0.z +
-       param_1->m[3]._s_0.x * (param_2->_s_1).row0._s_0.z +
-       (param_1->_s_1).row3._s_0.z * (param_2->_s_1).row2._s_0.z + (param_2->_s_1).row3._s_0.z;
+  *(double *)out =
+       *(double *)in1 * *(double *)in2 + (in1->_s_1).row0._s_0.y * in2->m[1]._s_0.x +
+       (in1->_s_1).row0._s_0.z * in2->m[2]._s_0.x;
+  out->m[1]._s_0.x =
+       (in1->_s_1).row1._s_0.y * in2->m[1]._s_0.x + in1->m[1]._s_0.x * *(double *)in2 +
+       (in1->_s_1).row1._s_0.z * in2->m[2]._s_0.x;
+  out->m[2]._s_0.x =
+       (in1->_s_1).row2._s_0.y * in2->m[1]._s_0.x + in1->m[2]._s_0.x * *(double *)in2 +
+       (in1->_s_1).row2._s_0.z * in2->m[2]._s_0.x;
+  (out->_s_1).row0._s_0.y =
+       (in2->_s_1).row0._s_0.y * *(double *)in1 + (in2->_s_1).row1._s_0.y * (in1->_s_1).row0._s_0.y
+       + (in2->_s_1).row2._s_0.y * (in1->_s_1).row0._s_0.z;
+  (out->_s_1).row1._s_0.y =
+       (in1->_s_1).row1._s_0.y * (in2->_s_1).row1._s_0.y +
+       in1->m[1]._s_0.x * (in2->_s_1).row0._s_0.y +
+       (in2->_s_1).row2._s_0.y * (in1->_s_1).row1._s_0.z;
+  (out->_s_1).row2._s_0.y =
+       (in1->_s_1).row2._s_0.y * (in2->_s_1).row1._s_0.y +
+       in1->m[2]._s_0.x * (in2->_s_1).row0._s_0.y +
+       (in1->_s_1).row2._s_0.z * (in2->_s_1).row2._s_0.y;
+  (out->_s_1).row0._s_0.z =
+       *(double *)in1 * (in2->_s_1).row0._s_0.z + (in1->_s_1).row0._s_0.y * (in2->_s_1).row1._s_0.z
+       + (in1->_s_1).row0._s_0.z * (in2->_s_1).row2._s_0.z;
+  (out->_s_1).row1._s_0.z =
+       (in1->_s_1).row1._s_0.y * (in2->_s_1).row1._s_0.z +
+       in1->m[1]._s_0.x * (in2->_s_1).row0._s_0.z +
+       (in1->_s_1).row1._s_0.z * (in2->_s_1).row2._s_0.z;
+  (out->_s_1).row2._s_0.z =
+       (in1->_s_1).row2._s_0.y * (in2->_s_1).row1._s_0.z +
+       in1->m[2]._s_0.x * (in2->_s_1).row0._s_0.z +
+       (in1->_s_1).row2._s_0.z * (in2->_s_1).row2._s_0.z;
+  out->m[3]._s_0.x =
+       (in1->_s_1).row3._s_0.y * in2->m[1]._s_0.x + in1->m[3]._s_0.x * *(double *)in2 +
+       (in1->_s_1).row3._s_0.z * in2->m[2]._s_0.x + in2->m[3]._s_0.x;
+  (out->_s_1).row3._s_0.y =
+       (in1->_s_1).row3._s_0.y * (in2->_s_1).row1._s_0.y +
+       in1->m[3]._s_0.x * (in2->_s_1).row0._s_0.y +
+       (in1->_s_1).row3._s_0.z * (in2->_s_1).row2._s_0.y + (in2->_s_1).row3._s_0.y;
+  (out->_s_1).row3._s_0.z =
+       (in1->_s_1).row3._s_0.y * (in2->_s_1).row1._s_0.z +
+       in1->m[3]._s_0.x * (in2->_s_1).row0._s_0.z +
+       (in1->_s_1).row3._s_0.z * (in2->_s_1).row2._s_0.z + (in2->_s_1).row3._s_0.z;
   return;
 }
 
 
 // 141FC70C0  DynEnt_Vec4LengthSq  (dynentity/dynentity_math.cpp:100)
 
-double __cdecl DynEnt_Vec4LengthSq(dvec4_t *param_1)
+double __cdecl DynEnt_Vec4LengthSq(dvec4_t *v)
 
 {
-  return param_1->v[0] * param_1->v[0] + param_1->v[1] * param_1->v[1] +
-         param_1->v[2] * param_1->v[2] + param_1->v[3] * param_1->v[3];
+  return v->v[0] * v->v[0] + v->v[1] * v->v[1] + v->v[2] * v->v[2] + v->v[3] * v->v[3];
 }
 
 
@@ -127,8 +120,7 @@ double __cdecl DynEnt_Vec4LengthSq(dvec4_t *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl
-DynEnt_AxisComponentsToQuat(dvec3_t *param_1,dvec3_t *param_2,dvec3_t *param_3,vec4_t *param_4)
+void __cdecl DynEnt_AxisComponentsToQuat(dvec3_t *mat0,dvec3_t *mat1,dvec3_t *mat2,vec4_t *out)
 
 {
   double dVar1;
@@ -144,24 +136,24 @@ DynEnt_AxisComponentsToQuat(dvec3_t *param_1,dvec3_t *param_2,dvec3_t *param_3,v
   ulonglong local_c8;
   
   local_c8 = __security_cookie ^ (ulonglong)auStackY_188;
-  local_148[2] = (param_1->_s_0).y - (param_2->_s_0).x;
-  dVar1 = (param_2->_s_0).y;
-  dVar2 = (param_1->_s_0).x;
-  local_148[1] = (param_3->_s_0).x - (param_1->_s_0).z;
-  dVar7 = (param_3->_s_0).z;
+  local_148[2] = (mat0->_s_0).y - (mat1->_s_0).x;
+  dVar1 = (mat1->_s_0).y;
+  dVar2 = (mat0->_s_0).x;
+  local_148[1] = (mat2->_s_0).x - (mat0->_s_0).z;
+  dVar7 = (mat2->_s_0).z;
   local_148[3] = dVar2 + dVar1 + dVar7 + 1.0;
-  local_148[0] = (param_2->_s_0).z - (param_3->_s_0).y;
+  local_148[0] = (mat1->_s_0).z - (mat2->_s_0).y;
   dVar8 = local_148[0] * local_148[0] + local_148[1] * local_148[1] + local_148[2] * local_148[2] +
           local_148[3] * local_148[3];
   if (dVar8 < 1.0) {
-    local_148[4] = (param_3->_s_0).x + (param_1->_s_0).z;
-    local_148[5] = (param_3->_s_0).y + (param_2->_s_0).z;
+    local_148[4] = (mat2->_s_0).x + (mat0->_s_0).z;
+    local_148[5] = (mat2->_s_0).y + (mat1->_s_0).z;
     local_148[6] = ((dVar7 - dVar1) - dVar2) + 1.0;
     local_148[7] = local_148[2];
     dVar8 = local_148[4] * local_148[4] + local_148[5] * local_148[5] + local_148[6] * local_148[6]
             + local_148[2] * local_148[2];
     if (dVar8 < 1.0) {
-      local_148[9] = (param_2->_s_0).x + (param_1->_s_0).y;
+      local_148[9] = (mat1->_s_0).x + (mat0->_s_0).y;
       local_148[8] = ((dVar2 - dVar1) - dVar7) + 1.0;
       local_148[10] = local_148[4];
       dVar8 = local_148[8] * local_148[8] + local_148[9] * local_148[9] +
@@ -212,12 +204,12 @@ DynEnt_AxisComponentsToQuat(dvec3_t *param_1,dvec3_t *param_2,dvec3_t *param_3,v
   }
   dVar7 = 1.0 / SQRT(dVar8);
   dVar1 = *pdVar5;
-  param_4->v[0] = (float)(dVar7 * *pdVar3);
+  out->v[0] = (float)(dVar7 * *pdVar3);
   dVar2 = *pdVar4;
-  param_4->v[1] = (float)(dVar7 * dVar1);
+  out->v[1] = (float)(dVar7 * dVar1);
   dVar1 = *pdVar6;
-  param_4->v[2] = (float)(dVar7 * dVar2);
-  param_4->v[3] = (float)(dVar7 * dVar1);
+  out->v[2] = (float)(dVar7 * dVar2);
+  out->v[3] = (float)(dVar7 * dVar1);
   return;
 }
 

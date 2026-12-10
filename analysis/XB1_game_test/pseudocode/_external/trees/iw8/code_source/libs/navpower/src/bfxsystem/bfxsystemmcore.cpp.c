@@ -12,11 +12,11 @@ void __thiscall bfx::SystemMCore::~SystemMCore(SystemMCore *this)
 
 // 1429FE240  operator==  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsystemmcore.cpp:27)
 
-bool __thiscall bfx::AsyncSimSpec::operator==(AsyncSimSpec *this,AsyncSimSpec *param_1)
+bool __thiscall bfx::AsyncSimSpec::operator==(AsyncSimSpec *this,AsyncSimSpec *rhs)
 
 {
-  if ((this->m_applyThreadPriority == param_1->m_applyThreadPriority) &&
-     (this->m_threadPriority == param_1->m_threadPriority)) {
+  if ((this->m_applyThreadPriority == rhs->m_applyThreadPriority) &&
+     (this->m_threadPriority == rhs->m_threadPriority)) {
     return true;
   }
   return false;
@@ -34,10 +34,10 @@ bool __thiscall bfx::SystemMCoreImpl::IsAsyncEnabled(SystemMCoreImpl *this)
 
 // 1429FE550  DeleteTaskForProxy  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsystemmcore.cpp:50)
 
-void __thiscall bfx::SystemMCoreImpl::DeleteTaskForProxy(SystemMCoreImpl *this,HandleProxy *param_1)
+void __thiscall bfx::SystemMCoreImpl::DeleteTaskForProxy(SystemMCoreImpl *this,HandleProxy *pProxy)
 
 {
-  TaskList::DeleteTaskForProxy(this->m_pTaskList,param_1);
+  TaskList::DeleteTaskForProxy(this->m_pTaskList,pProxy);
   return;
 }
 
@@ -59,28 +59,28 @@ void __cdecl bfx::ProcessAllSystemMCoreTasks(void)
 // 1429FE670  SystemSimulateAsync  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsystemmcore.cpp:70)
 
 void __thiscall
-bfx::SystemMCoreImpl::SystemSimulateAsync(SystemMCoreImpl *this,float param_1,AsyncSimSpec *param_2)
+bfx::SystemMCoreImpl::SystemSimulateAsync(SystemMCoreImpl *this,float simTime,AsyncSimSpec *spec)
 
 {
   char cVar1;
   RemoteFunctionCaller *pRVar2;
-  Task *pTVar3;
+  Task *pTask;
   undefined1 in_register_00001244 [60];
-  float fVar4;
-  undefined1 auVar5 [64];
+  float fVar3;
+  undefined1 auVar4 [64];
   
-  auVar5._4_60_ = in_register_00001244;
-  auVar5._0_4_ = param_1;
-  auVar5 = ZEXT1664(auVar5._0_16_);
+  auVar4._4_60_ = in_register_00001244;
+  auVar4._0_4_ = simTime;
+  auVar4 = ZEXT1664(auVar4._0_16_);
   cVar1 = (**(code **)(this->_padding_ + 0x30))();
-  fVar4 = auVar5._0_4_;
+  fVar3 = auVar4._0_4_;
   if (cVar1 == '\0') {
 LAB_1429fe6ec:
-    SystemSimulate(fVar4);
+    SystemSimulate(fVar3);
     return;
   }
-  if ((param_2->m_applyThreadPriority == (this->m_curAsyncSimSpec).m_applyThreadPriority) &&
-     (param_2->m_threadPriority == (this->m_curAsyncSimSpec).m_threadPriority)) {
+  if ((spec->m_applyThreadPriority == (this->m_curAsyncSimSpec).m_applyThreadPriority) &&
+     (spec->m_threadPriority == (this->m_curAsyncSimSpec).m_threadPriority)) {
     pRVar2 = this->m_pRemoteFunctionCaller;
   }
   else {
@@ -90,21 +90,21 @@ LAB_1429fe6ec:
     }
     pRVar2 = (RemoteFunctionCaller *)0x0;
     this->m_pRemoteFunctionCaller = (RemoteFunctionCaller *)0x0;
-    this->m_curAsyncSimSpec = *param_2;
+    this->m_curAsyncSimSpec = *spec;
   }
-  fVar4 = auVar5._0_4_;
+  fVar3 = auVar4._0_4_;
   if (pRVar2 == (RemoteFunctionCaller *)0x0) {
-    pRVar2 = CreateRemoteFunctionCaller(param_2);
-    fVar4 = auVar5._0_4_;
+    pRVar2 = CreateRemoteFunctionCaller(spec);
+    fVar3 = auVar4._0_4_;
     this->m_pRemoteFunctionCaller = pRVar2;
     if (pRVar2 == (RemoteFunctionCaller *)0x0) {
       InternalWarning("Unable to start asynchronous simulation\n");
-      fVar4 = auVar5._0_4_;
+      fVar3 = auVar4._0_4_;
       goto LAB_1429fe6ec;
     }
   }
-  pTVar3 = CreateSimulateTask(this->m_pInstance,fVar4);
-  TaskList::AddTask(this->m_pTaskList,pTVar3);
+  pTask = CreateSimulateTask(this->m_pInstance,fVar3);
+  TaskList::AddTask(this->m_pTaskList,pTask);
                     /* WARNING: Could not recover jumptable at 0x0001429fe740. Too many branches */
                     /* WARNING: Treating indirect jump as call */
   (**(code **)((longlong)*this->m_pRemoteFunctionCaller + 8))
@@ -125,10 +125,10 @@ void __thiscall bfx::SystemMCoreImpl::ProcessAllTasks(SystemMCoreImpl *this)
 
 // 1429FE3C0  AddTask  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsystemmcore.cpp:128)
 
-void __thiscall bfx::SystemMCoreImpl::AddTask(SystemMCoreImpl *this,Task *param_1)
+void __thiscall bfx::SystemMCoreImpl::AddTask(SystemMCoreImpl *this,Task *pTask)
 
 {
-  TaskList::AddTask(this->m_pTaskList,param_1);
+  TaskList::AddTask(this->m_pTaskList,pTask);
   return;
 }
 
@@ -152,10 +152,11 @@ void __thiscall bfx::SystemMCoreImpl::Stop(SystemMCoreImpl *this)
 // 1429FE620  SetSimDoneCallback  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsystemmcore.cpp:147)
 
 void __thiscall
-bfx::SystemMCoreImpl::SetSimDoneCallback(SystemMCoreImpl *this,_func___cdecl_void *param_1)
+bfx::SystemMCoreImpl::SetSimDoneCallback
+          (SystemMCoreImpl *this,_func___cdecl_void *pCallbackFunction)
 
 {
-  this->m_pSimDoneCallback = param_1;
+  this->m_pSimDoneCallback = pCallbackFunction;
   return;
 }
 
@@ -177,10 +178,10 @@ void __thiscall bfx::SystemMCoreImpl::CallSimDoneCallback(SystemMCoreImpl *this)
 
 // 1429FE560  EnableAsync  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsystemmcore.cpp:161)
 
-void __thiscall bfx::SystemMCoreImpl::EnableAsync(SystemMCoreImpl *this,bool param_1)
+void __thiscall bfx::SystemMCoreImpl::EnableAsync(SystemMCoreImpl *this,bool enable)
 
 {
-  if ((!param_1) && (this->m_asyncEnabled != false)) {
+  if ((!enable) && (this->m_asyncEnabled != false)) {
     TaskList::ProcessAll(this->m_pTaskList);
     this->m_asyncEnabled = false;
   }
@@ -194,13 +195,13 @@ void __thiscall bfx::SystemMCoreImpl::EnableAsync(SystemMCoreImpl *this,bool par
 // ptradd PTRSUB 1564a4080 8 1
 
 SystemMCoreImpl * __thiscall
-bfx::SystemMCoreImpl::SystemMCoreImpl(SystemMCoreImpl *this,SystemInstance *param_1)
+bfx::SystemMCoreImpl::SystemMCoreImpl(SystemMCoreImpl *this,SystemInstance *pInstance)
 
 {
   MemoryManager *this_00;
   TaskList *pTVar1;
   
-  this->m_pInstance = param_1;
+  this->m_pInstance = pInstance;
   this->m_pTaskList = (TaskList *)0x0;
   this->_padding_ = (longlong)vftable;
   this->m_pRemoteFunctionCaller = (RemoteFunctionCaller *)0x0;
@@ -266,7 +267,7 @@ void __thiscall bfx::SystemMCoreImpl::~SystemMCoreImpl(SystemMCoreImpl *this)
 // ptradd PTRSUB 1564a4080 8 1
 // ptradd PTRSUB 1564a4080 8 1
 
-SystemMCore * __cdecl bfx::CreateSystemMCore(SystemInstance *param_1)
+SystemMCore * __cdecl bfx::CreateSystemMCore(SystemInstance *pInstance)
 
 {
   MemoryManager *pMVar1;
@@ -291,7 +292,7 @@ SystemMCore * __cdecl bfx::CreateSystemMCore(SystemInstance *param_1)
     return (SystemMCore *)0x0;
   }
   SVar3 = (SystemMCore)0x0;
-  pSVar2[1] = (SystemMCore)param_1;
+  pSVar2[1] = (SystemMCore)pInstance;
   pSVar2[2] = (SystemMCore)0x0;
   *pSVar2 = (SystemMCore)SystemMCoreImpl::vftable;
   pSVar2[3] = (SystemMCore)0x0;
@@ -324,45 +325,46 @@ SystemMCore * __cdecl bfx::CreateSystemMCore(SystemInstance *param_1)
 
 // 1429FE610  SetAsyncSimulationDoneCallback  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsystemmcore.cpp:230)
 
-void __cdecl bfx::SetAsyncSimulationDoneCallback(Instance *param_1,_func___cdecl_void *param_2)
+void __cdecl
+bfx::SetAsyncSimulationDoneCallback(Instance *pInstance,_func___cdecl_void *pCallbackFunction)
 
 {
                     /* WARNING: Could not recover jumptable at 0x0001429fe617. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)(**(longlong **)(param_1 + 0x70) + 0x18))();
+  (**(code **)(**(longlong **)(pInstance + 0x70) + 0x18))();
   return;
 }
 
 
 // 1429FE590  EnableAsyncSimulation  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsystemmcore.cpp:239)
 
-void __cdecl bfx::EnableAsyncSimulation(Instance *param_1,bool param_2)
+void __cdecl bfx::EnableAsyncSimulation(Instance *pInstance,bool enable)
 
 {
-  LogEnableAsyncSimulation((SystemInstance *)param_1,param_2);
+  LogEnableAsyncSimulation((SystemInstance *)pInstance,enable);
                     /* WARNING: Could not recover jumptable at 0x0001429fe5ba. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)(**(longlong **)(param_1 + 0x70) + 0x28))(*(longlong **)(param_1 + 0x70),param_2);
+  (**(code **)(**(longlong **)(pInstance + 0x70) + 0x28))(*(longlong **)(pInstance + 0x70),enable);
   return;
 }
 
 
 // 1429FE780  SystemSimulateAsync  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsystemmcore.cpp:248)
 
-void __cdecl bfx::SystemSimulateAsync(Instance *param_1,float param_2,AsyncSimSpec *param_3)
+void __cdecl bfx::SystemSimulateAsync(Instance *pInstance,float simTime,AsyncSimSpec *spec)
 
 {
   undefined1 in_register_00001244 [60];
   undefined1 auVar1 [64];
   
   auVar1._4_60_ = in_register_00001244;
-  auVar1._0_4_ = param_2;
+  auVar1._0_4_ = simTime;
   auVar1 = ZEXT1664(auVar1._0_16_);
-  LogSystemSimulateAsync((SystemInstance *)param_1,param_2,param_3);
+  LogSystemSimulateAsync((SystemInstance *)pInstance,simTime,spec);
                     /* WARNING: Could not recover jumptable at 0x0001429fe7bd. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)(**(longlong **)(param_1 + 0x70) + 8))
-            (*(longlong **)(param_1 + 0x70),auVar1._0_8_,param_3);
+  (**(code **)(**(longlong **)(pInstance + 0x70) + 8))
+            (*(longlong **)(pInstance + 0x70),auVar1._0_8_,spec);
   return;
 }
 

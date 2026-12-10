@@ -16,21 +16,21 @@ bool __cdecl BgDynamicLimits::IsValidGameMode(void)
 // 1402A6C00  InitGameModeValues  (bgame/bg_dynamic_limits.cpp:34)
 // global ms_currentGameMode 148a8870c HighGlobal GameModeType (1)
 
-void __cdecl BgDynamicLimits::InitGameModeValues(GameModeType param_1)
+void __cdecl BgDynamicLimits::InitGameModeValues(GameModeType inGameMode)
 
 {
-  if (param_1 == SP) {
+  if (inGameMode == SP) {
     InitDynamicValuesSP();
-    ms_currentGameMode = param_1;
+    ms_currentGameMode = inGameMode;
     return;
   }
-  if ((param_1 != MP) && (param_1 != CP)) {
+  if ((inGameMode != MP) && (inGameMode != CP)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_dynamic_limits.cpp",0x33,
                        ASSERT_TYPE_ASSERT,"","InitGameModeValues called without a valid game mode");
   }
   InitDynamicValuesMP();
-  ms_currentGameMode = param_1;
+  ms_currentGameMode = inGameMode;
   return;
 }
 

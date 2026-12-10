@@ -20,12 +20,10 @@
 
 void __cdecl
 CG_DebugGraphs_DrawAxisX
-          (ScreenPlacement *param_1,float param_2,float param_3,float param_4,float param_5,
-          vec4_t *param_6)
+          (ScreenPlacement *scrPlace,float x,float y,float width,float height,vec4_t *color)
 
 {
-  CG_Draw2DLine(param_1,param_2,param_3 + param_5,param_2 + param_4,param_3 + param_5,1.0,1,1,
-                param_6,cgMedia.whiteMaterial);
+  CG_Draw2DLine(scrPlace,x,y + height,x + width,y + height,1.0,1,1,color,cgMedia.whiteMaterial);
   return;
 }
 
@@ -49,12 +47,10 @@ CG_DebugGraphs_DrawAxisX
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
 void __cdecl
-CG_DebugGraphs_DrawAxisY
-          (ScreenPlacement *param_1,float param_2,float param_3,float param_4,vec4_t *param_5)
+CG_DebugGraphs_DrawAxisY(ScreenPlacement *scrPlace,float x,float y,float height,vec4_t *color)
 
 {
-  CG_Draw2DLine(param_1,param_2,param_3 + param_4,param_2,param_3,1.0,1,1,param_5,
-                cgMedia.whiteMaterial);
+  CG_Draw2DLine(scrPlace,x,y + height,x,y,1.0,1,1,color,cgMedia.whiteMaterial);
   return;
 }
 
@@ -93,18 +89,16 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 void __cdecl
 CG_DebugGraphs_DrawAxes
-          (ScreenPlacement *param_1,float param_2,float param_3,float param_4,float param_5,
-          vec4_t *param_6)
+          (ScreenPlacement *scrPlace,float x,float y,float width,float height,vec4_t *color)
 
 {
-  float fVar1;
-  float fVar2;
+  float lineWidth;
+  float p1y;
   
-  fVar1 = 1.0;
-  fVar2 = param_3 + param_5;
-  CG_Draw2DLine(param_1,param_2,fVar2,param_2 + param_4,fVar2,1.0,1,1,param_6,cgMedia.whiteMaterial)
-  ;
-  CG_Draw2DLine(param_1,param_2,fVar2,param_2,param_3,fVar1,1,1,param_6,cgMedia.whiteMaterial);
+  lineWidth = 1.0;
+  p1y = y + height;
+  CG_Draw2DLine(scrPlace,x,p1y,x + width,p1y,1.0,1,1,color,cgMedia.whiteMaterial);
+  CG_Draw2DLine(scrPlace,x,p1y,x,y,lineWidth,1,1,color,cgMedia.whiteMaterial);
   return;
 }
 
@@ -129,15 +123,14 @@ CG_DebugGraphs_DrawAxes
 
 void __cdecl
 CG_DebugGraphs_DrawBudgetLineX
-          (ScreenPlacement *param_1,float param_2,float param_3,float param_4,float param_5,
-          float param_6,vec4_t *param_7)
+          (ScreenPlacement *scrPlace,float x,float y,float width,float height,float budget,
+          vec4_t *color)
 
 {
-  float fVar1;
+  float p1y;
   
-  fVar1 = (1.0 - param_6) * param_5 + param_3;
-  CG_Draw2DLine(param_1,param_2,fVar1,param_2 + param_4,fVar1,1.0,1,1,param_7,cgMedia.whiteMaterial)
-  ;
+  p1y = (1.0 - budget) * height + y;
+  CG_Draw2DLine(scrPlace,x,p1y,x + width,p1y,1.0,1,1,color,cgMedia.whiteMaterial);
   return;
 }
 
@@ -162,15 +155,14 @@ CG_DebugGraphs_DrawBudgetLineX
 
 void __cdecl
 CG_DebugGraphs_DrawBudgetLineY
-          (ScreenPlacement *param_1,float param_2,float param_3,float param_4,float param_5,
-          float param_6,vec4_t *param_7)
+          (ScreenPlacement *scrPlace,float x,float y,float width,float height,float budget,
+          vec4_t *color)
 
 {
-  float fVar1;
+  float p1x;
   
-  fVar1 = param_4 * param_6 + param_2;
-  CG_Draw2DLine(param_1,fVar1,param_3,fVar1,param_3 + param_5,1.0,1,1,param_7,cgMedia.whiteMaterial)
-  ;
+  p1x = width * budget + x;
+  CG_Draw2DLine(scrPlace,p1x,y,p1x,y + height,1.0,1,1,color,cgMedia.whiteMaterial);
   return;
 }
 
@@ -179,15 +171,15 @@ CG_DebugGraphs_DrawBudgetLineY
 
 void __cdecl
 CG_DebugGraphs_DrawAxisLabelX
-          (ScreenPlacement *param_1,float param_2,float param_3,float param_4,float param_5,
-          float param_6,char *param_7,vec4_t *param_8)
+          (ScreenPlacement *scrPlace,float x,float y,float charHeight,float width,float height,
+          char *label,vec4_t *color)
 
 {
-  float fVar1;
+  float y_00;
   
-  fVar1 = (param_3 + param_6) - param_4;
-  if ((0.0 < fVar1) && (fVar1 < 1080.0)) {
-    CG_DrawStringExt(param_1,param_2 + param_5,fVar1,param_7,param_8,0,1,param_4,0);
+  y_00 = (y + height) - charHeight;
+  if ((0.0 < y_00) && (y_00 < 1080.0)) {
+    CG_DrawStringExt(scrPlace,x + width,y_00,label,color,0,1,charHeight,0);
   }
   return;
 }
@@ -197,15 +189,15 @@ CG_DebugGraphs_DrawAxisLabelX
 
 void __cdecl
 CG_DebugGraphs_DrawAxisLabelY
-          (ScreenPlacement *param_1,float param_2,float param_3,float param_4,float param_5,
-          char *param_6,vec4_t *param_7)
+          (ScreenPlacement *scrPlace,float x,float y,float charHeight,float height,char *label,
+          vec4_t *color)
 
 {
-  float fVar1;
+  float y_00;
   
-  fVar1 = param_3 - param_4;
-  if ((0.0 < fVar1) && (fVar1 < 1080.0)) {
-    CG_DrawStringExt(param_1,param_2,fVar1,param_6,param_7,0,1,param_4,0);
+  y_00 = y - charHeight;
+  if ((0.0 < y_00) && (y_00 < 1080.0)) {
+    CG_DrawStringExt(scrPlace,x,y_00,label,color,0,1,charHeight,0);
   }
   return;
 }
@@ -215,15 +207,15 @@ CG_DebugGraphs_DrawAxisLabelY
 
 void __cdecl
 CG_DebugGraphs_DrawBudgetLabelX
-          (ScreenPlacement *param_1,float param_2,float param_3,float param_4,float param_5,
-          float param_6,float param_7,char *param_8,vec4_t *param_9)
+          (ScreenPlacement *scrPlace,float x,float y,float charHeight,float width,float height,
+          float budget,char *label,vec4_t *color)
 
 {
-  float fVar1;
+  float y_00;
   
-  fVar1 = ((1.0 - param_7) * param_6 + param_3) - param_4;
-  if ((0.0 < fVar1) && (fVar1 < 1080.0)) {
-    CG_DrawStringExt(param_1,param_2 + param_5,fVar1,param_8,param_9,0,1,param_4,0);
+  y_00 = ((1.0 - budget) * height + y) - charHeight;
+  if ((0.0 < y_00) && (y_00 < 1080.0)) {
+    CG_DrawStringExt(scrPlace,x + width,y_00,label,color,0,1,charHeight,0);
   }
   return;
 }
@@ -233,15 +225,15 @@ CG_DebugGraphs_DrawBudgetLabelX
 
 void __cdecl
 CG_DebugGraphs_DrawBudgetLabelY
-          (ScreenPlacement *param_1,float param_2,float param_3,float param_4,float param_5,
-          float param_6,float param_7,char *param_8,vec4_t *param_9)
+          (ScreenPlacement *scrPlace,float x,float y,float charHeight,float width,float height,
+          float budget,char *label,vec4_t *color)
 
 {
-  float fVar1;
+  float y_00;
   
-  fVar1 = param_3 - param_4;
-  if ((0.0 < fVar1) && (fVar1 < 1080.0)) {
-    CG_DrawStringExt(param_1,param_5 * param_7 + param_2,fVar1,param_8,param_9,0,1,param_4,0);
+  y_00 = y - charHeight;
+  if ((0.0 < y_00) && (y_00 < 1080.0)) {
+    CG_DrawStringExt(scrPlace,width * budget + x,y_00,label,color,0,1,charHeight,0);
   }
   return;
 }
@@ -267,8 +259,8 @@ CG_DebugGraphs_DrawBudgetLabelY
 
 void __cdecl
 CG_DebugGraphs_DrawGraphData
-          (ScreenPlacement *param_1,float param_2,float param_3,float param_4,float param_5,
-          float param_6,float param_7,float *param_8,uint param_9,uint param_10,vec4_t *param_11)
+          (ScreenPlacement *scrPlace,float x,float y,float width,float height,float min,float max,
+          float *data,uint numDataEntries,uint dataStartIdx,vec4_t *color)
 
 {
   ulonglong uVar1;
@@ -278,42 +270,42 @@ CG_DebugGraphs_DrawGraphData
   ulonglong uVar5;
   float fVar6;
   undefined1 auVar7 [64];
-  float fVar8;
-  undefined1 auVar9 [64];
-  float fVar10;
+  float lineWidth;
+  undefined1 auVar8 [64];
+  float fVar9;
   
-  uVar5 = (ulonglong)param_9;
+  uVar5 = (ulonglong)numDataEntries;
   uVar4 = 0;
-  if (param_9 != 1) {
-    auVar7 = ZEXT464((uint)param_5);
-    fVar8 = 1.0;
-    fVar10 = 1.0 / (param_7 - param_6);
-    auVar9 = ZEXT1264(ZEXT812(0));
+  if (numDataEntries != 1) {
+    auVar7 = ZEXT464((uint)height);
+    lineWidth = 1.0;
+    fVar9 = 1.0 / (max - min);
+    auVar8 = ZEXT1264(ZEXT812(0));
     do {
-      uVar1 = (ulonglong)(uVar4 + param_10) % uVar5;
+      uVar1 = (ulonglong)(uVar4 + dataStartIdx) % uVar5;
       fVar6 = auVar7._0_4_;
-      if (fVar6 < auVar9._0_4_) {
+      if (fVar6 < auVar8._0_4_) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vector.h",0x2c9,
                            ASSERT_TYPE_SANITY,"( min ) <= ( max )","min <= max\n\t%g, %g");
       }
-      auVar2 = vmaxss_avx(ZEXT416((uint)((fVar8 - (param_8[uVar1] - param_6) * fVar10) * fVar6)),
-                          auVar9._0_16_);
+      auVar2 = vmaxss_avx(ZEXT416((uint)((lineWidth - (data[uVar1] - min) * fVar9) * fVar6)),
+                          auVar8._0_16_);
       auVar2 = vminss_avx(auVar2,auVar7._0_16_);
-      if (fVar6 < auVar9._0_4_) {
+      if (fVar6 < auVar8._0_4_) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vector.h",0x2c9,
                            ASSERT_TYPE_SANITY,"( min ) <= ( max )","min <= max\n\t%g, %g");
       }
-      auVar3 = vmaxss_avx(ZEXT416((uint)((fVar8 - (param_8[(ulonglong)((int)uVar1 + 1) % uVar5] -
-                                                  param_6) * fVar10) * fVar6)),auVar9._0_16_);
+      auVar3 = vmaxss_avx(ZEXT416((uint)((lineWidth -
+                                         (data[(ulonglong)((int)uVar1 + 1) % uVar5] - min) * fVar9)
+                                        * fVar6)),auVar8._0_16_);
       auVar3 = vminss_avx(auVar3,auVar7._0_16_);
-      CG_Draw2DLine(param_1,(float)uVar4 * (1.0 / (float)uVar5) * param_4 + param_2,
-                    auVar2._0_4_ + param_3,
-                    ((float)uVar4 + fVar8) * (1.0 / (float)uVar5) * param_4 + param_2,
-                    auVar3._0_4_ + param_3,fVar8,1,1,param_11,cgMedia.whiteMaterial);
+      CG_Draw2DLine(scrPlace,(float)uVar4 * (1.0 / (float)uVar5) * width + x,auVar2._0_4_ + y,
+                    ((float)uVar4 + lineWidth) * (1.0 / (float)uVar5) * width + x,auVar3._0_4_ + y,
+                    lineWidth,1,1,color,cgMedia.whiteMaterial);
       uVar4 = uVar4 + 1;
-    } while (uVar4 < param_9 - 1);
+    } while (uVar4 < numDataEntries - 1);
   }
   return;
 }
@@ -339,8 +331,8 @@ CG_DebugGraphs_DrawGraphData
 
 void __cdecl
 CG_DebugGraphs_DrawGraphData
-          (ScreenPlacement *param_1,float param_2,float param_3,float param_4,float param_5,
-          float param_6,float param_7,int *param_8,uint param_9,uint param_10,vec4_t *param_11)
+          (ScreenPlacement *scrPlace,float x,float y,float width,float height,float min,float max,
+          int *data,uint numDataEntries,uint dataStartIdx,vec4_t *color)
 
 {
   ulonglong uVar1;
@@ -350,43 +342,42 @@ CG_DebugGraphs_DrawGraphData
   ulonglong uVar5;
   float fVar6;
   undefined1 auVar7 [64];
-  float fVar8;
-  undefined1 auVar9 [64];
-  float fVar10;
+  float lineWidth;
+  undefined1 auVar8 [64];
+  float fVar9;
   
-  uVar5 = (ulonglong)param_9;
+  uVar5 = (ulonglong)numDataEntries;
   uVar4 = 0;
-  if (param_9 != 1) {
-    auVar7 = ZEXT464((uint)param_5);
-    fVar8 = 1.0;
-    fVar10 = 1.0 / (param_7 - param_6);
-    auVar9 = ZEXT1264(ZEXT812(0));
+  if (numDataEntries != 1) {
+    auVar7 = ZEXT464((uint)height);
+    lineWidth = 1.0;
+    fVar9 = 1.0 / (max - min);
+    auVar8 = ZEXT1264(ZEXT812(0));
     do {
-      uVar1 = (ulonglong)(uVar4 + param_10) % uVar5;
+      uVar1 = (ulonglong)(uVar4 + dataStartIdx) % uVar5;
       fVar6 = auVar7._0_4_;
-      if (fVar6 < auVar9._0_4_) {
+      if (fVar6 < auVar8._0_4_) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vector.h",0x2c9,
                            ASSERT_TYPE_SANITY,"( min ) <= ( max )","min <= max\n\t%g, %g");
       }
-      auVar2 = vmaxss_avx(ZEXT416((uint)((fVar8 - ((float)param_8[uVar1] - param_6) * fVar10) *
-                                        fVar6)),auVar9._0_16_);
+      auVar2 = vmaxss_avx(ZEXT416((uint)((lineWidth - ((float)data[uVar1] - min) * fVar9) * fVar6)),
+                          auVar8._0_16_);
       auVar2 = vminss_avx(auVar2,auVar7._0_16_);
-      if (fVar6 < auVar9._0_4_) {
+      if (fVar6 < auVar8._0_4_) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vector.h",0x2c9,
                            ASSERT_TYPE_SANITY,"( min ) <= ( max )","min <= max\n\t%g, %g");
       }
-      auVar3 = vmaxss_avx(ZEXT416((uint)((fVar8 - ((float)param_8[(ulonglong)((int)uVar1 + 1) %
-                                                                  uVar5] - param_6) * fVar10) *
-                                        fVar6)),auVar9._0_16_);
+      auVar3 = vmaxss_avx(ZEXT416((uint)((lineWidth -
+                                         ((float)data[(ulonglong)((int)uVar1 + 1) % uVar5] - min) *
+                                         fVar9) * fVar6)),auVar8._0_16_);
       auVar3 = vminss_avx(auVar3,auVar7._0_16_);
-      CG_Draw2DLine(param_1,(float)uVar4 * (1.0 / (float)uVar5) * param_4 + param_2,
-                    auVar2._0_4_ + param_3,
-                    ((float)uVar4 + fVar8) * (1.0 / (float)uVar5) * param_4 + param_2,
-                    auVar3._0_4_ + param_3,fVar8,1,1,param_11,cgMedia.whiteMaterial);
+      CG_Draw2DLine(scrPlace,(float)uVar4 * (1.0 / (float)uVar5) * width + x,auVar2._0_4_ + y,
+                    ((float)uVar4 + lineWidth) * (1.0 / (float)uVar5) * width + x,auVar3._0_4_ + y,
+                    lineWidth,1,1,color,cgMedia.whiteMaterial);
       uVar4 = uVar4 + 1;
-    } while (uVar4 < param_9 - 1);
+    } while (uVar4 < numDataEntries - 1);
   }
   return;
 }
@@ -412,8 +403,8 @@ CG_DebugGraphs_DrawGraphData
 
 void __cdecl
 CG_DebugGraphs_DrawGraphData
-          (ScreenPlacement *param_1,float param_2,float param_3,float param_4,float param_5,
-          float param_6,float param_7,uint *param_8,uint param_9,uint param_10,vec4_t *param_11)
+          (ScreenPlacement *scrPlace,float x,float y,float width,float height,float min,float max,
+          uint *data,uint numDataEntries,uint dataStartIdx,vec4_t *color)
 
 {
   ulonglong uVar1;
@@ -423,43 +414,42 @@ CG_DebugGraphs_DrawGraphData
   ulonglong uVar5;
   float fVar6;
   undefined1 auVar7 [64];
-  float fVar8;
-  undefined1 auVar9 [64];
-  float fVar10;
+  float lineWidth;
+  undefined1 auVar8 [64];
+  float fVar9;
   
-  uVar5 = (ulonglong)param_9;
+  uVar5 = (ulonglong)numDataEntries;
   uVar4 = 0;
-  if (param_9 != 1) {
-    auVar7 = ZEXT464((uint)param_5);
-    fVar8 = 1.0;
-    fVar10 = 1.0 / (param_7 - param_6);
-    auVar9 = ZEXT1264(ZEXT812(0));
+  if (numDataEntries != 1) {
+    auVar7 = ZEXT464((uint)height);
+    lineWidth = 1.0;
+    fVar9 = 1.0 / (max - min);
+    auVar8 = ZEXT1264(ZEXT812(0));
     do {
-      uVar1 = (ulonglong)(uVar4 + param_10) % uVar5;
+      uVar1 = (ulonglong)(uVar4 + dataStartIdx) % uVar5;
       fVar6 = auVar7._0_4_;
-      if (fVar6 < auVar9._0_4_) {
+      if (fVar6 < auVar8._0_4_) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vector.h",0x2c9,
                            ASSERT_TYPE_SANITY,"( min ) <= ( max )","min <= max\n\t%g, %g");
       }
-      auVar2 = vmaxss_avx(ZEXT416((uint)((fVar8 - ((float)param_8[uVar1] - param_6) * fVar10) *
-                                        fVar6)),auVar9._0_16_);
+      auVar2 = vmaxss_avx(ZEXT416((uint)((lineWidth - ((float)data[uVar1] - min) * fVar9) * fVar6)),
+                          auVar8._0_16_);
       auVar2 = vminss_avx(auVar2,auVar7._0_16_);
-      if (fVar6 < auVar9._0_4_) {
+      if (fVar6 < auVar8._0_4_) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vector.h",0x2c9,
                            ASSERT_TYPE_SANITY,"( min ) <= ( max )","min <= max\n\t%g, %g");
       }
-      auVar3 = vmaxss_avx(ZEXT416((uint)((fVar8 - ((float)param_8[(ulonglong)((int)uVar1 + 1) %
-                                                                  uVar5] - param_6) * fVar10) *
-                                        fVar6)),auVar9._0_16_);
+      auVar3 = vmaxss_avx(ZEXT416((uint)((lineWidth -
+                                         ((float)data[(ulonglong)((int)uVar1 + 1) % uVar5] - min) *
+                                         fVar9) * fVar6)),auVar8._0_16_);
       auVar3 = vminss_avx(auVar3,auVar7._0_16_);
-      CG_Draw2DLine(param_1,(float)uVar4 * (1.0 / (float)uVar5) * param_4 + param_2,
-                    auVar2._0_4_ + param_3,
-                    ((float)uVar4 + fVar8) * (1.0 / (float)uVar5) * param_4 + param_2,
-                    auVar3._0_4_ + param_3,fVar8,1,1,param_11,cgMedia.whiteMaterial);
+      CG_Draw2DLine(scrPlace,(float)uVar4 * (1.0 / (float)uVar5) * width + x,auVar2._0_4_ + y,
+                    ((float)uVar4 + lineWidth) * (1.0 / (float)uVar5) * width + x,auVar3._0_4_ + y,
+                    lineWidth,1,1,color,cgMedia.whiteMaterial);
       uVar4 = uVar4 + 1;
-    } while (uVar4 < param_9 - 1);
+    } while (uVar4 < numDataEntries - 1);
   }
   return;
 }
@@ -485,8 +475,8 @@ CG_DebugGraphs_DrawGraphData
 
 void __cdecl
 CG_DebugGraphs_DrawGraphData
-          (ScreenPlacement *param_1,float param_2,float param_3,float param_4,float param_5,
-          float param_6,float param_7,long *param_8,uint param_9,uint param_10,vec4_t *param_11)
+          (ScreenPlacement *scrPlace,float x,float y,float width,float height,float min,float max,
+          long *data,uint numDataEntries,uint dataStartIdx,vec4_t *color)
 
 {
   ulonglong uVar1;
@@ -496,43 +486,42 @@ CG_DebugGraphs_DrawGraphData
   ulonglong uVar5;
   float fVar6;
   undefined1 auVar7 [64];
-  float fVar8;
-  undefined1 auVar9 [64];
-  float fVar10;
+  float lineWidth;
+  undefined1 auVar8 [64];
+  float fVar9;
   
-  uVar5 = (ulonglong)param_9;
+  uVar5 = (ulonglong)numDataEntries;
   uVar4 = 0;
-  if (param_9 != 1) {
-    auVar7 = ZEXT464((uint)param_5);
-    fVar8 = 1.0;
-    fVar10 = 1.0 / (param_7 - param_6);
-    auVar9 = ZEXT1264(ZEXT812(0));
+  if (numDataEntries != 1) {
+    auVar7 = ZEXT464((uint)height);
+    lineWidth = 1.0;
+    fVar9 = 1.0 / (max - min);
+    auVar8 = ZEXT1264(ZEXT812(0));
     do {
-      uVar1 = (ulonglong)(uVar4 + param_10) % uVar5;
+      uVar1 = (ulonglong)(uVar4 + dataStartIdx) % uVar5;
       fVar6 = auVar7._0_4_;
-      if (fVar6 < auVar9._0_4_) {
+      if (fVar6 < auVar8._0_4_) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vector.h",0x2c9,
                            ASSERT_TYPE_SANITY,"( min ) <= ( max )","min <= max\n\t%g, %g");
       }
-      auVar2 = vmaxss_avx(ZEXT416((uint)((fVar8 - ((float)param_8[uVar1] - param_6) * fVar10) *
-                                        fVar6)),auVar9._0_16_);
+      auVar2 = vmaxss_avx(ZEXT416((uint)((lineWidth - ((float)data[uVar1] - min) * fVar9) * fVar6)),
+                          auVar8._0_16_);
       auVar2 = vminss_avx(auVar2,auVar7._0_16_);
-      if (fVar6 < auVar9._0_4_) {
+      if (fVar6 < auVar8._0_4_) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vector.h",0x2c9,
                            ASSERT_TYPE_SANITY,"( min ) <= ( max )","min <= max\n\t%g, %g");
       }
-      auVar3 = vmaxss_avx(ZEXT416((uint)((fVar8 - ((float)param_8[(ulonglong)((int)uVar1 + 1) %
-                                                                  uVar5] - param_6) * fVar10) *
-                                        fVar6)),auVar9._0_16_);
+      auVar3 = vmaxss_avx(ZEXT416((uint)((lineWidth -
+                                         ((float)data[(ulonglong)((int)uVar1 + 1) % uVar5] - min) *
+                                         fVar9) * fVar6)),auVar8._0_16_);
       auVar3 = vminss_avx(auVar3,auVar7._0_16_);
-      CG_Draw2DLine(param_1,(float)uVar4 * (1.0 / (float)uVar5) * param_4 + param_2,
-                    auVar2._0_4_ + param_3,
-                    ((float)uVar4 + fVar8) * (1.0 / (float)uVar5) * param_4 + param_2,
-                    auVar3._0_4_ + param_3,fVar8,1,1,param_11,cgMedia.whiteMaterial);
+      CG_Draw2DLine(scrPlace,(float)uVar4 * (1.0 / (float)uVar5) * width + x,auVar2._0_4_ + y,
+                    ((float)uVar4 + lineWidth) * (1.0 / (float)uVar5) * width + x,auVar3._0_4_ + y,
+                    lineWidth,1,1,color,cgMedia.whiteMaterial);
       uVar4 = uVar4 + 1;
-    } while (uVar4 < param_9 - 1);
+    } while (uVar4 < numDataEntries - 1);
   }
   return;
 }
@@ -542,111 +531,111 @@ CG_DebugGraphs_DrawGraphData
 
 void __cdecl
 CG_DebugGraphs_DrawGraphDataRangeLabelX
-          (ScreenPlacement *param_1,float param_2,float param_3,float param_4,float param_5,
-          float param_6,float param_7,float param_8,float *param_9,uint param_10,vec4_t *param_11)
+          (ScreenPlacement *scrPlace,float x,float y,float width,float height,float charHeight,
+          float min,float max,float *data,uint numDataEntries,vec4_t *color)
 
 {
   float fVar1;
   float fVar2;
   float fVar3;
   float *pfVar4;
-  char *pcVar5;
-  int iVar6;
-  uint uVar7;
-  ulonglong uVar8;
+  char *string;
+  int iVar5;
+  uint uVar6;
+  ulonglong uVar7;
+  undefined1 auVar8 [16];
   undefined1 auVar9 [16];
   undefined1 auVar10 [16];
   undefined1 auVar11 [16];
-  undefined1 auVar12 [16];
+  undefined1 auVar12 [64];
   undefined1 auVar13 [64];
   undefined1 auVar14 [64];
-  undefined1 auVar15 [64];
-  float fVar16;
+  float fVar15;
   
-  uVar8 = 0;
-  fVar16 = 0.0;
-  auVar13 = ZEXT1264(ZEXT812(0));
-  auVar15 = ZEXT1264(ZEXT812(0));
+  uVar7 = 0;
+  fVar15 = 0.0;
+  auVar12 = ZEXT1264(ZEXT812(0));
   auVar14 = ZEXT1264(ZEXT812(0));
-  if (3 < param_10) {
-    pfVar4 = param_9 + 2;
+  auVar13 = ZEXT1264(ZEXT812(0));
+  if (3 < numDataEntries) {
+    pfVar4 = data + 2;
     do {
-      iVar6 = (int)uVar8;
-      auVar9 = ZEXT416((uint)pfVar4[-2]);
-      auVar10 = auVar9;
-      if (iVar6 != 0) {
-        auVar11 = vminss_avx(auVar9,auVar15._0_16_);
-        auVar10 = vmaxss_avx(auVar9,auVar14._0_16_);
-        auVar9 = auVar11;
+      iVar5 = (int)uVar7;
+      auVar8 = ZEXT416((uint)pfVar4[-2]);
+      auVar9 = auVar8;
+      if (iVar5 != 0) {
+        auVar10 = vminss_avx(auVar8,auVar14._0_16_);
+        auVar9 = vmaxss_avx(auVar8,auVar13._0_16_);
+        auVar8 = auVar10;
       }
       fVar1 = pfVar4[-1];
+      auVar10 = ZEXT416((uint)fVar1);
       auVar11 = ZEXT416((uint)fVar1);
-      auVar12 = ZEXT416((uint)fVar1);
-      if (iVar6 != -1) {
-        auVar9 = vminss_avx(auVar12,auVar9);
-        auVar11 = vmaxss_avx(auVar12,auVar10);
-        auVar12 = auVar9;
+      if (iVar5 != -1) {
+        auVar8 = vminss_avx(auVar11,auVar8);
+        auVar10 = vmaxss_avx(auVar11,auVar9);
+        auVar11 = auVar8;
       }
       fVar2 = *pfVar4;
-      auVar10 = ZEXT416((uint)fVar2);
       auVar9 = ZEXT416((uint)fVar2);
-      if (iVar6 != -2) {
-        auVar12 = vminss_avx(auVar9,auVar12);
-        auVar10 = vmaxss_avx(auVar9,auVar11);
-        auVar9 = auVar12;
+      auVar8 = ZEXT416((uint)fVar2);
+      if (iVar5 != -2) {
+        auVar11 = vminss_avx(auVar8,auVar11);
+        auVar9 = vmaxss_avx(auVar8,auVar10);
+        auVar8 = auVar11;
       }
       fVar3 = pfVar4[1];
-      auVar14 = ZEXT464((uint)fVar3);
-      auVar13 = ZEXT464((uint)(auVar13._0_4_ + pfVar4[-2] + fVar1 + fVar2 + fVar3));
-      auVar12 = ZEXT416((uint)fVar3);
-      auVar11 = auVar12;
-      if (iVar6 != -3) {
-        auVar11 = vminss_avx(auVar12,auVar9);
+      auVar13 = ZEXT464((uint)fVar3);
+      auVar12 = ZEXT464((uint)(auVar12._0_4_ + pfVar4[-2] + fVar1 + fVar2 + fVar3));
+      auVar11 = ZEXT416((uint)fVar3);
+      auVar10 = auVar11;
+      if (iVar5 != -3) {
+        auVar10 = vminss_avx(auVar11,auVar8);
       }
-      auVar15 = ZEXT1664(auVar11);
-      if (iVar6 != -3) {
-        auVar10 = vmaxss_avx(auVar12,auVar10);
-        auVar14 = ZEXT1664(auVar10);
+      auVar14 = ZEXT1664(auVar10);
+      if (iVar5 != -3) {
+        auVar9 = vmaxss_avx(auVar11,auVar9);
+        auVar13 = ZEXT1664(auVar9);
       }
       pfVar4 = pfVar4 + 4;
-      uVar8 = (ulonglong)(iVar6 + 4U);
-    } while (iVar6 + 4U < param_10 - 3);
+      uVar7 = (ulonglong)(iVar5 + 4U);
+    } while (iVar5 + 4U < numDataEntries - 3);
   }
-  auVar10 = auVar13._0_16_;
-  if ((uint)uVar8 < param_10) {
-    pfVar4 = param_9 + uVar8;
+  auVar9 = auVar12._0_16_;
+  if ((uint)uVar7 < numDataEntries) {
+    pfVar4 = data + uVar7;
     do {
-      fVar1 = auVar13._0_4_ + *pfVar4;
-      auVar13 = ZEXT464((uint)fVar1);
-      auVar10 = ZEXT416((uint)fVar1);
-      auVar9 = ZEXT416((uint)*pfVar4);
-      auVar11 = auVar9;
-      if ((int)uVar8 != 0) {
-        auVar11 = vminss_avx(auVar9,auVar15._0_16_);
-        auVar9 = vmaxss_avx(auVar9,auVar14._0_16_);
+      fVar1 = auVar12._0_4_ + *pfVar4;
+      auVar12 = ZEXT464((uint)fVar1);
+      auVar9 = ZEXT416((uint)fVar1);
+      auVar8 = ZEXT416((uint)*pfVar4);
+      auVar10 = auVar8;
+      if ((int)uVar7 != 0) {
+        auVar10 = vminss_avx(auVar8,auVar14._0_16_);
+        auVar8 = vmaxss_avx(auVar8,auVar13._0_16_);
       }
-      auVar15 = ZEXT1664(auVar11);
-      auVar14 = ZEXT1664(auVar9);
+      auVar14 = ZEXT1664(auVar10);
+      auVar13 = ZEXT1664(auVar8);
       pfVar4 = pfVar4 + 1;
-      uVar7 = (int)uVar8 + 1;
-      uVar8 = (ulonglong)uVar7;
-    } while (uVar7 < param_10);
+      uVar6 = (int)uVar7 + 1;
+      uVar7 = (ulonglong)uVar6;
+    } while (uVar6 < numDataEntries);
   }
-  auVar13 = ZEXT464((uint)param_7);
-  auVar14 = ZEXT464((uint)param_8);
-  auVar15 = ZEXT1664(CONCAT124(auVar10._4_12_,auVar10._0_4_ / (float)param_10));
-  if (param_8 < param_7) {
+  auVar12 = ZEXT464((uint)min);
+  auVar13 = ZEXT464((uint)max);
+  auVar14 = ZEXT1664(CONCAT124(auVar9._4_12_,auVar9._0_4_ / (float)numDataEntries));
+  if (max < min) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vector.h",0x2c9,
                        ASSERT_TYPE_SANITY,"( min ) <= ( max )","min <= max\n\t%g, %g");
   }
-  pcVar5 = va("%.2f:%.2f:%.2f");
-  auVar10 = vmaxss_avx(auVar15._0_16_,auVar13._0_16_);
-  auVar10 = vminss_avx(auVar10,auVar14._0_16_);
-  fVar1 = ((1.0 - (auVar10._0_4_ - auVar13._0_4_) / (auVar14._0_4_ - auVar13._0_4_)) * param_5 +
-          param_3) - param_6;
-  if ((fVar16 < fVar1) && (fVar1 < 1080.0)) {
-    CG_DrawStringExt(param_1,param_2 + param_4,fVar1,pcVar5,param_11,0,1,param_6,0);
+  string = va("%.2f:%.2f:%.2f");
+  auVar9 = vmaxss_avx(auVar14._0_16_,auVar12._0_16_);
+  auVar9 = vminss_avx(auVar9,auVar13._0_16_);
+  fVar1 = ((1.0 - (auVar9._0_4_ - auVar12._0_4_) / (auVar13._0_4_ - auVar12._0_4_)) * height + y) -
+          charHeight;
+  if ((fVar15 < fVar1) && (fVar1 < 1080.0)) {
+    CG_DrawStringExt(scrPlace,x + width,fVar1,string,color,0,1,charHeight,0);
   }
   return;
 }
@@ -656,116 +645,116 @@ CG_DebugGraphs_DrawGraphDataRangeLabelX
 
 void __cdecl
 CG_DebugGraphs_DrawGraphDataRangeLabelX
-          (ScreenPlacement *param_1,float param_2,float param_3,float param_4,float param_5,
-          float param_6,float param_7,float param_8,int *param_9,uint param_10,vec4_t *param_11)
+          (ScreenPlacement *scrPlace,float x,float y,float width,float height,float charHeight,
+          float min,float max,int *data,uint numDataEntries,vec4_t *color)
 
 {
   float fVar1;
   int *piVar2;
-  char *pcVar3;
-  int iVar4;
-  uint uVar5;
-  ulonglong uVar6;
+  char *string;
+  int iVar3;
+  uint uVar4;
+  ulonglong uVar5;
+  undefined1 auVar6 [16];
   undefined1 auVar7 [16];
   undefined1 auVar8 [16];
   undefined1 auVar9 [16];
-  undefined1 auVar10 [16];
-  undefined1 auVar11 [64];
-  undefined1 auVar12 [16];
+  undefined1 auVar10 [64];
+  undefined1 auVar11 [16];
+  undefined1 auVar12 [64];
   undefined1 auVar13 [64];
-  undefined1 auVar14 [64];
-  float fVar15;
+  float fVar14;
   
-  uVar6 = 0;
-  fVar15 = 0.0;
-  auVar11 = ZEXT1264(ZEXT812(0));
-  auVar14 = ZEXT1264(ZEXT812(0));
+  uVar5 = 0;
+  fVar14 = 0.0;
+  auVar10 = ZEXT1264(ZEXT812(0));
   auVar13 = ZEXT1264(ZEXT812(0));
-  if (3 < param_10) {
-    piVar2 = param_9 + 2;
+  auVar12 = ZEXT1264(ZEXT812(0));
+  if (3 < numDataEntries) {
+    piVar2 = data + 2;
     do {
-      auVar7._0_4_ = (float)piVar2[-2];
-      auVar7._4_8_ = SUB128(ZEXT812(0),4);
-      auVar7._12_4_ = 0;
-      fVar1 = auVar11._0_4_ + auVar7._0_4_;
-      iVar4 = (int)uVar6;
-      auVar8 = auVar7;
-      if (iVar4 != 0) {
-        auVar10 = vminss_avx(auVar7,auVar14._0_16_);
-        auVar8 = vmaxss_avx(auVar7,auVar13._0_16_);
-        auVar7 = auVar10;
+      auVar6._0_4_ = (float)piVar2[-2];
+      auVar6._4_8_ = SUB128(ZEXT812(0),4);
+      auVar6._12_4_ = 0;
+      fVar1 = auVar10._0_4_ + auVar6._0_4_;
+      iVar3 = (int)uVar5;
+      auVar7 = auVar6;
+      if (iVar3 != 0) {
+        auVar9 = vminss_avx(auVar6,auVar13._0_16_);
+        auVar7 = vmaxss_avx(auVar6,auVar12._0_16_);
+        auVar6 = auVar9;
       }
-      auVar10._0_4_ = (float)piVar2[-1];
-      auVar10._4_8_ = SUB128(ZEXT812(0),4);
-      auVar10._12_4_ = 0;
-      fVar1 = fVar1 + auVar10._0_4_;
-      auVar12 = auVar10;
-      if (iVar4 != -1) {
-        auVar12 = vminss_avx(auVar10,auVar7);
-        auVar10 = vmaxss_avx(auVar10,auVar8);
-      }
-      auVar8._0_4_ = (float)*piVar2;
-      auVar8._4_12_ = SUB1612(ZEXT816(0) << 0x40,4);
-      fVar1 = fVar1 + auVar8._0_4_;
-      auVar7 = auVar8;
-      if (iVar4 != -2) {
-        auVar7 = vminss_avx(auVar8,auVar12);
-        auVar8 = vmaxss_avx(auVar8,auVar10);
-      }
-      auVar12._0_4_ = (float)piVar2[1];
-      auVar12._4_8_ = SUB128(ZEXT812(0),4);
-      auVar12._12_4_ = 0;
-      auVar11 = ZEXT464((uint)(fVar1 + auVar12._0_4_));
-      auVar10 = auVar12;
-      if (iVar4 != -3) {
-        auVar10 = vminss_avx(auVar12,auVar7);
-      }
-      auVar14 = ZEXT1664(auVar10);
-      if (iVar4 != -3) {
-        auVar12 = vmaxss_avx(auVar12,auVar8);
-      }
-      auVar13 = ZEXT1664(auVar12);
-      piVar2 = piVar2 + 4;
-      uVar6 = (ulonglong)(iVar4 + 4U);
-    } while (iVar4 + 4U < param_10 - 3);
-  }
-  auVar8 = auVar11._0_16_;
-  if ((uint)uVar6 < param_10) {
-    piVar2 = param_9 + uVar6;
-    do {
-      auVar9._0_4_ = (float)*piVar2;
+      auVar9._0_4_ = (float)piVar2[-1];
       auVar9._4_8_ = SUB128(ZEXT812(0),4);
       auVar9._12_4_ = 0;
-      fVar1 = auVar11._0_4_ + auVar9._0_4_;
-      auVar11 = ZEXT464((uint)fVar1);
-      auVar8 = ZEXT416((uint)fVar1);
-      auVar7 = auVar9;
-      if ((int)uVar6 != 0) {
-        auVar7 = vminss_avx(auVar9,auVar14._0_16_);
-        auVar9 = vmaxss_avx(auVar9,auVar13._0_16_);
+      fVar1 = fVar1 + auVar9._0_4_;
+      auVar11 = auVar9;
+      if (iVar3 != -1) {
+        auVar11 = vminss_avx(auVar9,auVar6);
+        auVar9 = vmaxss_avx(auVar9,auVar7);
       }
-      auVar14 = ZEXT1664(auVar7);
+      auVar7._0_4_ = (float)*piVar2;
+      auVar7._4_12_ = SUB1612(ZEXT816(0) << 0x40,4);
+      fVar1 = fVar1 + auVar7._0_4_;
+      auVar6 = auVar7;
+      if (iVar3 != -2) {
+        auVar6 = vminss_avx(auVar7,auVar11);
+        auVar7 = vmaxss_avx(auVar7,auVar9);
+      }
+      auVar11._0_4_ = (float)piVar2[1];
+      auVar11._4_8_ = SUB128(ZEXT812(0),4);
+      auVar11._12_4_ = 0;
+      auVar10 = ZEXT464((uint)(fVar1 + auVar11._0_4_));
+      auVar9 = auVar11;
+      if (iVar3 != -3) {
+        auVar9 = vminss_avx(auVar11,auVar6);
+      }
       auVar13 = ZEXT1664(auVar9);
-      piVar2 = piVar2 + 1;
-      uVar5 = (int)uVar6 + 1;
-      uVar6 = (ulonglong)uVar5;
-    } while (uVar5 < param_10);
+      if (iVar3 != -3) {
+        auVar11 = vmaxss_avx(auVar11,auVar7);
+      }
+      auVar12 = ZEXT1664(auVar11);
+      piVar2 = piVar2 + 4;
+      uVar5 = (ulonglong)(iVar3 + 4U);
+    } while (iVar3 + 4U < numDataEntries - 3);
   }
-  auVar11 = ZEXT464((uint)param_7);
-  auVar13 = ZEXT464((uint)param_8);
-  auVar14 = ZEXT1664(CONCAT124(auVar8._4_12_,auVar8._0_4_ / (float)param_10));
-  if (param_8 < param_7) {
+  auVar7 = auVar10._0_16_;
+  if ((uint)uVar5 < numDataEntries) {
+    piVar2 = data + uVar5;
+    do {
+      auVar8._0_4_ = (float)*piVar2;
+      auVar8._4_8_ = SUB128(ZEXT812(0),4);
+      auVar8._12_4_ = 0;
+      fVar1 = auVar10._0_4_ + auVar8._0_4_;
+      auVar10 = ZEXT464((uint)fVar1);
+      auVar7 = ZEXT416((uint)fVar1);
+      auVar6 = auVar8;
+      if ((int)uVar5 != 0) {
+        auVar6 = vminss_avx(auVar8,auVar13._0_16_);
+        auVar8 = vmaxss_avx(auVar8,auVar12._0_16_);
+      }
+      auVar13 = ZEXT1664(auVar6);
+      auVar12 = ZEXT1664(auVar8);
+      piVar2 = piVar2 + 1;
+      uVar4 = (int)uVar5 + 1;
+      uVar5 = (ulonglong)uVar4;
+    } while (uVar4 < numDataEntries);
+  }
+  auVar10 = ZEXT464((uint)min);
+  auVar12 = ZEXT464((uint)max);
+  auVar13 = ZEXT1664(CONCAT124(auVar7._4_12_,auVar7._0_4_ / (float)numDataEntries));
+  if (max < min) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vector.h",0x2c9,
                        ASSERT_TYPE_SANITY,"( min ) <= ( max )","min <= max\n\t%g, %g");
   }
-  pcVar3 = va("%.2f:%.2f:%.2f");
-  auVar8 = vmaxss_avx(auVar14._0_16_,auVar11._0_16_);
-  auVar8 = vminss_avx(auVar8,auVar13._0_16_);
-  fVar1 = ((1.0 - (auVar8._0_4_ - auVar11._0_4_) / (auVar13._0_4_ - auVar11._0_4_)) * param_5 +
-          param_3) - param_6;
-  if ((fVar15 < fVar1) && (fVar1 < 1080.0)) {
-    CG_DrawStringExt(param_1,param_2 + param_4,fVar1,pcVar3,param_11,0,1,param_6,0);
+  string = va("%.2f:%.2f:%.2f");
+  auVar7 = vmaxss_avx(auVar13._0_16_,auVar10._0_16_);
+  auVar7 = vminss_avx(auVar7,auVar12._0_16_);
+  fVar1 = ((1.0 - (auVar7._0_4_ - auVar10._0_4_) / (auVar12._0_4_ - auVar10._0_4_)) * height + y) -
+          charHeight;
+  if ((fVar14 < fVar1) && (fVar1 < 1080.0)) {
+    CG_DrawStringExt(scrPlace,x + width,fVar1,string,color,0,1,charHeight,0);
   }
   return;
 }
@@ -775,116 +764,116 @@ CG_DebugGraphs_DrawGraphDataRangeLabelX
 
 void __cdecl
 CG_DebugGraphs_DrawGraphDataRangeLabelX
-          (ScreenPlacement *param_1,float param_2,float param_3,float param_4,float param_5,
-          float param_6,float param_7,float param_8,uint *param_9,uint param_10,vec4_t *param_11)
+          (ScreenPlacement *scrPlace,float x,float y,float width,float height,float charHeight,
+          float min,float max,uint *data,uint numDataEntries,vec4_t *color)
 
 {
   float fVar1;
-  char *pcVar2;
-  uint *puVar3;
-  int iVar4;
-  uint uVar5;
-  ulonglong uVar6;
+  char *string;
+  uint *puVar2;
+  int iVar3;
+  uint uVar4;
+  ulonglong uVar5;
+  undefined1 auVar6 [16];
   undefined1 auVar7 [16];
   undefined1 auVar8 [16];
   undefined1 auVar9 [16];
-  undefined1 auVar10 [16];
-  undefined1 auVar11 [64];
-  undefined1 auVar12 [16];
+  undefined1 auVar10 [64];
+  undefined1 auVar11 [16];
+  undefined1 auVar12 [64];
   undefined1 auVar13 [64];
-  undefined1 auVar14 [64];
-  float fVar15;
+  float fVar14;
   
-  uVar6 = 0;
-  fVar15 = 0.0;
-  auVar11 = ZEXT1264(ZEXT812(0));
-  auVar14 = ZEXT1264(ZEXT812(0));
+  uVar5 = 0;
+  fVar14 = 0.0;
+  auVar10 = ZEXT1264(ZEXT812(0));
   auVar13 = ZEXT1264(ZEXT812(0));
-  if (3 < param_10) {
-    puVar3 = param_9 + 2;
+  auVar12 = ZEXT1264(ZEXT812(0));
+  if (3 < numDataEntries) {
+    puVar2 = data + 2;
     do {
-      auVar7._0_4_ = (float)puVar3[-2];
-      auVar7._4_8_ = SUB128(ZEXT812(0),4);
-      auVar7._12_4_ = 0;
-      fVar1 = auVar11._0_4_ + auVar7._0_4_;
-      iVar4 = (int)uVar6;
-      auVar8 = auVar7;
-      if (iVar4 != 0) {
-        auVar10 = vminss_avx(auVar7,auVar14._0_16_);
-        auVar8 = vmaxss_avx(auVar7,auVar13._0_16_);
-        auVar7 = auVar10;
+      auVar6._0_4_ = (float)puVar2[-2];
+      auVar6._4_8_ = SUB128(ZEXT812(0),4);
+      auVar6._12_4_ = 0;
+      fVar1 = auVar10._0_4_ + auVar6._0_4_;
+      iVar3 = (int)uVar5;
+      auVar7 = auVar6;
+      if (iVar3 != 0) {
+        auVar9 = vminss_avx(auVar6,auVar13._0_16_);
+        auVar7 = vmaxss_avx(auVar6,auVar12._0_16_);
+        auVar6 = auVar9;
       }
-      auVar10._0_4_ = (float)puVar3[-1];
-      auVar10._4_8_ = SUB128(ZEXT812(0),4);
-      auVar10._12_4_ = 0;
-      fVar1 = fVar1 + auVar10._0_4_;
-      auVar12 = auVar10;
-      if (iVar4 != -1) {
-        auVar12 = vminss_avx(auVar10,auVar7);
-        auVar10 = vmaxss_avx(auVar10,auVar8);
-      }
-      auVar8._0_4_ = (float)*puVar3;
-      auVar8._4_12_ = SUB1612(ZEXT816(0) << 0x40,4);
-      fVar1 = fVar1 + auVar8._0_4_;
-      auVar7 = auVar8;
-      if (iVar4 != -2) {
-        auVar7 = vminss_avx(auVar8,auVar12);
-        auVar8 = vmaxss_avx(auVar8,auVar10);
-      }
-      auVar12._0_4_ = (float)puVar3[1];
-      auVar12._4_8_ = SUB128(ZEXT812(0),4);
-      auVar12._12_4_ = 0;
-      auVar11 = ZEXT464((uint)(fVar1 + auVar12._0_4_));
-      auVar10 = auVar12;
-      if (iVar4 != -3) {
-        auVar10 = vminss_avx(auVar12,auVar7);
-      }
-      auVar14 = ZEXT1664(auVar10);
-      if (iVar4 != -3) {
-        auVar12 = vmaxss_avx(auVar12,auVar8);
-      }
-      auVar13 = ZEXT1664(auVar12);
-      puVar3 = puVar3 + 4;
-      uVar6 = (ulonglong)(iVar4 + 4U);
-    } while (iVar4 + 4U < param_10 - 3);
-  }
-  auVar8 = auVar11._0_16_;
-  if ((uint)uVar6 < param_10) {
-    puVar3 = param_9 + uVar6;
-    do {
-      auVar9._0_4_ = (float)*puVar3;
+      auVar9._0_4_ = (float)puVar2[-1];
       auVar9._4_8_ = SUB128(ZEXT812(0),4);
       auVar9._12_4_ = 0;
-      fVar1 = auVar11._0_4_ + auVar9._0_4_;
-      auVar11 = ZEXT464((uint)fVar1);
-      auVar8 = ZEXT416((uint)fVar1);
-      auVar7 = auVar9;
-      if ((int)uVar6 != 0) {
-        auVar7 = vminss_avx(auVar9,auVar14._0_16_);
-        auVar9 = vmaxss_avx(auVar9,auVar13._0_16_);
+      fVar1 = fVar1 + auVar9._0_4_;
+      auVar11 = auVar9;
+      if (iVar3 != -1) {
+        auVar11 = vminss_avx(auVar9,auVar6);
+        auVar9 = vmaxss_avx(auVar9,auVar7);
       }
-      auVar14 = ZEXT1664(auVar7);
+      auVar7._0_4_ = (float)*puVar2;
+      auVar7._4_12_ = SUB1612(ZEXT816(0) << 0x40,4);
+      fVar1 = fVar1 + auVar7._0_4_;
+      auVar6 = auVar7;
+      if (iVar3 != -2) {
+        auVar6 = vminss_avx(auVar7,auVar11);
+        auVar7 = vmaxss_avx(auVar7,auVar9);
+      }
+      auVar11._0_4_ = (float)puVar2[1];
+      auVar11._4_8_ = SUB128(ZEXT812(0),4);
+      auVar11._12_4_ = 0;
+      auVar10 = ZEXT464((uint)(fVar1 + auVar11._0_4_));
+      auVar9 = auVar11;
+      if (iVar3 != -3) {
+        auVar9 = vminss_avx(auVar11,auVar6);
+      }
       auVar13 = ZEXT1664(auVar9);
-      puVar3 = puVar3 + 1;
-      uVar5 = (int)uVar6 + 1;
-      uVar6 = (ulonglong)uVar5;
-    } while (uVar5 < param_10);
+      if (iVar3 != -3) {
+        auVar11 = vmaxss_avx(auVar11,auVar7);
+      }
+      auVar12 = ZEXT1664(auVar11);
+      puVar2 = puVar2 + 4;
+      uVar5 = (ulonglong)(iVar3 + 4U);
+    } while (iVar3 + 4U < numDataEntries - 3);
   }
-  auVar11 = ZEXT464((uint)param_7);
-  auVar13 = ZEXT464((uint)param_8);
-  auVar14 = ZEXT1664(CONCAT124(auVar8._4_12_,auVar8._0_4_ / (float)param_10));
-  if (param_8 < param_7) {
+  auVar7 = auVar10._0_16_;
+  if ((uint)uVar5 < numDataEntries) {
+    puVar2 = data + uVar5;
+    do {
+      auVar8._0_4_ = (float)*puVar2;
+      auVar8._4_8_ = SUB128(ZEXT812(0),4);
+      auVar8._12_4_ = 0;
+      fVar1 = auVar10._0_4_ + auVar8._0_4_;
+      auVar10 = ZEXT464((uint)fVar1);
+      auVar7 = ZEXT416((uint)fVar1);
+      auVar6 = auVar8;
+      if ((int)uVar5 != 0) {
+        auVar6 = vminss_avx(auVar8,auVar13._0_16_);
+        auVar8 = vmaxss_avx(auVar8,auVar12._0_16_);
+      }
+      auVar13 = ZEXT1664(auVar6);
+      auVar12 = ZEXT1664(auVar8);
+      puVar2 = puVar2 + 1;
+      uVar4 = (int)uVar5 + 1;
+      uVar5 = (ulonglong)uVar4;
+    } while (uVar4 < numDataEntries);
+  }
+  auVar10 = ZEXT464((uint)min);
+  auVar12 = ZEXT464((uint)max);
+  auVar13 = ZEXT1664(CONCAT124(auVar7._4_12_,auVar7._0_4_ / (float)numDataEntries));
+  if (max < min) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vector.h",0x2c9,
                        ASSERT_TYPE_SANITY,"( min ) <= ( max )","min <= max\n\t%g, %g");
   }
-  pcVar2 = va("%.2f:%.2f:%.2f");
-  auVar8 = vmaxss_avx(auVar14._0_16_,auVar11._0_16_);
-  auVar8 = vminss_avx(auVar8,auVar13._0_16_);
-  fVar1 = ((1.0 - (auVar8._0_4_ - auVar11._0_4_) / (auVar13._0_4_ - auVar11._0_4_)) * param_5 +
-          param_3) - param_6;
-  if ((fVar15 < fVar1) && (fVar1 < 1080.0)) {
-    CG_DrawStringExt(param_1,param_2 + param_4,fVar1,pcVar2,param_11,0,1,param_6,0);
+  string = va("%.2f:%.2f:%.2f");
+  auVar7 = vmaxss_avx(auVar13._0_16_,auVar10._0_16_);
+  auVar7 = vminss_avx(auVar7,auVar12._0_16_);
+  fVar1 = ((1.0 - (auVar7._0_4_ - auVar10._0_4_) / (auVar12._0_4_ - auVar10._0_4_)) * height + y) -
+          charHeight;
+  if ((fVar14 < fVar1) && (fVar1 < 1080.0)) {
+    CG_DrawStringExt(scrPlace,x + width,fVar1,string,color,0,1,charHeight,0);
   }
   return;
 }
@@ -894,63 +883,63 @@ CG_DebugGraphs_DrawGraphDataRangeLabelX
 
 void __cdecl
 CG_DebugGraphs_DrawGraphDataRangeLabelX
-          (ScreenPlacement *param_1,float param_2,float param_3,float param_4,float param_5,
-          float param_6,float param_7,float param_8,long *param_9,uint param_10,vec4_t *param_11)
+          (ScreenPlacement *scrPlace,float x,float y,float width,float height,float charHeight,
+          float min,float max,long *data,uint numDataEntries,vec4_t *color)
 
 {
   float fVar1;
   undefined1 auVar2 [16];
-  char *pcVar3;
-  uint uVar4;
+  char *string;
+  uint uVar3;
+  undefined1 auVar4 [16];
   undefined1 auVar5 [16];
-  undefined1 auVar6 [16];
+  undefined1 auVar7 [16];
   undefined1 auVar8 [16];
-  undefined1 auVar9 [16];
-  undefined1 auVar10 [64];
-  float fVar11;
-  undefined1 auVar12 [64];
-  undefined1 auVar7 [64];
+  undefined1 auVar9 [64];
+  float fVar10;
+  undefined1 auVar11 [64];
+  undefined1 auVar6 [64];
   
-  uVar4 = 0;
-  fVar11 = 0.0;
-  auVar6._0_12_ = ZEXT812(0);
-  auVar7 = ZEXT1264(auVar6._0_12_);
-  auVar6._12_4_ = 0;
+  uVar3 = 0;
+  fVar10 = 0.0;
+  auVar5._0_12_ = ZEXT812(0);
+  auVar6 = ZEXT1264(auVar5._0_12_);
+  auVar5._12_4_ = 0;
+  auVar7._0_12_ = ZEXT812(0);
+  auVar7._12_4_ = 0;
   auVar8._0_12_ = ZEXT812(0);
   auVar8._12_4_ = 0;
-  auVar9._0_12_ = ZEXT812(0);
-  auVar9._12_4_ = 0;
-  if (param_10 != 0) {
+  if (numDataEntries != 0) {
     do {
-      auVar5._0_4_ = (float)*param_9;
-      auVar5._4_8_ = SUB128(ZEXT812(0),4);
-      auVar5._12_4_ = 0;
-      fVar1 = auVar7._0_4_ + auVar5._0_4_;
-      auVar7 = ZEXT464((uint)fVar1);
-      auVar6 = ZEXT416((uint)fVar1);
-      auVar2 = auVar5;
-      if (uVar4 != 0) {
-        auVar8 = vminss_avx(auVar5,auVar8);
-        auVar2 = vmaxss_avx(auVar5,auVar9);
-        auVar5 = auVar8;
+      auVar4._0_4_ = (float)*data;
+      auVar4._4_8_ = SUB128(ZEXT812(0),4);
+      auVar4._12_4_ = 0;
+      fVar1 = auVar6._0_4_ + auVar4._0_4_;
+      auVar6 = ZEXT464((uint)fVar1);
+      auVar5 = ZEXT416((uint)fVar1);
+      auVar2 = auVar4;
+      if (uVar3 != 0) {
+        auVar7 = vminss_avx(auVar4,auVar7);
+        auVar2 = vmaxss_avx(auVar4,auVar8);
+        auVar4 = auVar7;
       }
-      uVar4 = uVar4 + 1;
-      param_9 = param_9 + 1;
-      auVar8 = auVar5;
-      auVar9 = auVar2;
-    } while (uVar4 < param_10);
+      uVar3 = uVar3 + 1;
+      data = data + 1;
+      auVar7 = auVar4;
+      auVar8 = auVar2;
+    } while (uVar3 < numDataEntries);
   }
-  auVar7 = ZEXT464((uint)param_7);
-  auVar10 = ZEXT464((uint)param_8);
-  auVar12 = ZEXT1664(CONCAT124(auVar6._4_12_,auVar6._0_4_ / (float)param_10));
-  if (param_7 <= param_8) {
-    pcVar3 = va("%.2f:%.2f:%.2f");
-    auVar8 = vmaxss_avx(auVar12._0_16_,auVar7._0_16_);
-    auVar8 = vminss_avx(auVar8,auVar10._0_16_);
-    fVar1 = ((1.0 - (auVar8._0_4_ - auVar7._0_4_) / (auVar10._0_4_ - auVar7._0_4_)) * param_5 +
-            param_3) - param_6;
-    if ((fVar11 < fVar1) && (fVar1 < 1080.0)) {
-      CG_DrawStringExt(param_1,param_2 + param_4,fVar1,pcVar3,param_11,0,1,param_6,0);
+  auVar6 = ZEXT464((uint)min);
+  auVar9 = ZEXT464((uint)max);
+  auVar11 = ZEXT1664(CONCAT124(auVar5._4_12_,auVar5._0_4_ / (float)numDataEntries));
+  if (min <= max) {
+    string = va("%.2f:%.2f:%.2f");
+    auVar7 = vmaxss_avx(auVar11._0_16_,auVar6._0_16_);
+    auVar7 = vminss_avx(auVar7,auVar9._0_16_);
+    fVar1 = ((1.0 - (auVar7._0_4_ - auVar6._0_4_) / (auVar9._0_4_ - auVar6._0_4_)) * height + y) -
+            charHeight;
+    if ((fVar10 < fVar1) && (fVar1 < 1080.0)) {
+      CG_DrawStringExt(scrPlace,x + width,fVar1,string,color,0,1,charHeight,0);
     }
     return;
   }
@@ -980,15 +969,15 @@ CG_DebugGraphs_DrawGraphDataRangeLabelX
 
 void __cdecl
 CG_DebugGraphs_DrawGraphXAxisDatapoint
-          (ScreenPlacement *param_1,float param_2,float param_3,float param_4,float param_5,
-          float param_6,float param_7,float param_8,vec4_t *param_9)
+          (ScreenPlacement *scrPlace,float x,float y,float width,float height,float dataX,
+          float lineHalfSize,float lineWidth,vec4_t *color)
 
 {
-  float fVar1;
+  float p1x;
   
-  fVar1 = param_4 * param_6 + param_2;
-  CG_Draw2DLine(param_1,fVar1,(param_3 + param_5) - param_7,fVar1,param_3 + param_5 + param_7,
-                param_8,1,1,param_9,cgMedia.whiteMaterial);
+  p1x = width * dataX + x;
+  CG_Draw2DLine(scrPlace,p1x,(y + height) - lineHalfSize,p1x,y + height + lineHalfSize,lineWidth,1,1
+                ,color,cgMedia.whiteMaterial);
   return;
 }
 
@@ -1013,14 +1002,14 @@ CG_DebugGraphs_DrawGraphXAxisDatapoint
 
 void __cdecl
 CG_DebugGraphs_DrawGraphYAxisDatapoint
-          (ScreenPlacement *param_1,float param_2,float param_3,float param_4,float param_5,
-          float param_6,float param_7,float param_8,vec4_t *param_9)
+          (ScreenPlacement *scrPlace,float x,float y,float width,float height,float dataY,
+          float lineHalfSize,float lineWidth,vec4_t *color)
 
 {
-  float fVar1;
+  float p1y;
   
-  fVar1 = (param_3 + param_5) - param_5 * param_6;
-  CG_Draw2DLine(param_1,param_2 - param_7,fVar1,param_2 + param_7,fVar1,param_8,1,1,param_9,
+  p1y = (y + height) - height * dataY;
+  CG_Draw2DLine(scrPlace,x - lineHalfSize,p1y,x + lineHalfSize,p1y,lineWidth,1,1,color,
                 cgMedia.whiteMaterial);
   return;
 }
@@ -1048,26 +1037,24 @@ CG_DebugGraphs_DrawGraphYAxisDatapoint
 
 void __cdecl
 CG_DebugGraphs_DrawGraphDatapoint
-          (ScreenPlacement *param_1,float param_2,float param_3,float param_4,float param_5,
-          float param_6,float param_7,vec4_t *param_8)
+          (ScreenPlacement *scrPlace,float x,float y,float width,float height,float dataX,
+          float dataY,vec4_t *color)
 
 {
   float fVar1;
   float fVar2;
-  float fVar3;
-  float fVar4;
+  float p1x;
+  float p1y;
   
   fVar2 = 6.0;
-  fVar1 = param_3 + param_5;
-  fVar3 = param_4 * param_6 + param_2;
-  fVar4 = fVar1 - param_5 * param_7;
-  CG_Draw2DLine(param_1,fVar3,fVar1 - 6.0,fVar3,fVar1 + 6.0,lineWidth,1,1,param_8,
+  fVar1 = y + height;
+  p1x = width * dataX + x;
+  p1y = fVar1 - height * dataY;
+  CG_Draw2DLine(scrPlace,p1x,fVar1 - 6.0,p1x,fVar1 + 6.0,lineWidth,1,1,color,cgMedia.whiteMaterial);
+  CG_Draw2DLine(scrPlace,x - fVar2,p1y,x + fVar2,p1y,lineWidth,1,1,color,cgMedia.whiteMaterial);
+  CG_Draw2DLine(scrPlace,p1x,p1y - lineHalfSize,p1x,p1y + lineHalfSize,lineWidth,1,1,color,
                 cgMedia.whiteMaterial);
-  CG_Draw2DLine(param_1,param_2 - fVar2,fVar4,param_2 + fVar2,fVar4,lineWidth,1,1,param_8,
-                cgMedia.whiteMaterial);
-  CG_Draw2DLine(param_1,fVar3,fVar4 - lineHalfSize,fVar3,fVar4 + lineHalfSize,lineWidth,1,1,param_8,
-                cgMedia.whiteMaterial);
-  CG_Draw2DLine(param_1,fVar3 - lineHalfSize,fVar4,fVar3 + lineHalfSize,fVar4,lineWidth,1,1,param_8,
+  CG_Draw2DLine(scrPlace,p1x - lineHalfSize,p1y,p1x + lineHalfSize,p1y,lineWidth,1,1,color,
                 cgMedia.whiteMaterial);
   return;
 }
@@ -1098,21 +1085,21 @@ CG_DebugGraphs_DrawGraphDatapoint
 
 void __cdecl
 CG_DebugGraphs_DrawHistogramData
-          (ScreenPlacement *param_1,float param_2,float param_3,float param_4,float param_5,
-          int param_6,int param_7,int param_8,int param_9,int *param_10)
+          (ScreenPlacement *scrPlace,float x,float y,float width,float height,int numColumns,
+          int budgetMin,int budgetMax,int histogramMax,int *histogram)
 
 {
-  float fVar1;
-  undefined1 auVar2 [16];
-  int iVar3;
+  float p1x;
+  undefined1 auVar1 [16];
+  int iVar2;
+  undefined1 auVar3 [16];
   undefined1 auVar4 [16];
-  undefined1 auVar5 [16];
+  float p1y;
+  float fVar5;
   float fVar6;
   float fVar7;
-  float fVar8;
-  float fVar9;
-  undefined1 auVar10 [64];
-  float fVar11;
+  undefined1 auVar8 [64];
+  float lineWidth;
   undefined1 auStackY_148 [32];
   undefined1 local_f8 [8];
   float fStack_f0;
@@ -1120,45 +1107,45 @@ CG_DebugGraphs_DrawHistogramData
   ulonglong local_e8;
   
   local_e8 = __security_cookie ^ (ulonglong)auStackY_148;
-  iVar3 = 0;
-  if (0 < param_6) {
-    fVar9 = 0.5;
-    auVar10 = ZEXT464(0x3f800000);
-    auVar5 = vcvtdq2ps_avx(ZEXT416((uint)param_6));
-    fVar7 = 1.0 / auVar5._0_4_;
-    auVar5 = vcvtdq2ps_avx(ZEXT416((uint)param_9));
-    fVar8 = 1.0 / auVar5._0_4_;
-    fVar11 = param_4 * 2.0 * fVar7;
-    fVar6 = param_3 + param_5;
+  iVar2 = 0;
+  if (0 < numColumns) {
+    fVar7 = 0.5;
+    auVar8 = ZEXT464(0x3f800000);
+    auVar4 = vcvtdq2ps_avx(ZEXT416((uint)numColumns));
+    fVar5 = 1.0 / auVar4._0_4_;
+    auVar4 = vcvtdq2ps_avx(ZEXT416((uint)histogramMax));
+    fVar6 = 1.0 / auVar4._0_4_;
+    lineWidth = width * 2.0 * fVar5;
+    p1y = y + height;
     do {
-      auVar5._0_12_ = ZEXT812(0);
-      auVar5._12_4_ = 0;
-      if (iVar3 < param_7) {
+      auVar4._0_12_ = ZEXT812(0);
+      auVar4._12_4_ = 0;
+      if (iVar2 < budgetMin) {
         _local_f8 = colorBlue;
       }
-      else if (param_8 < iVar3) {
+      else if (budgetMax < iVar2) {
         _local_f8 = colorRed;
       }
       else {
-        auVar2 = vcvtdq2ps_avx(ZEXT416((uint)param_7));
-        auVar4 = vcvtdq2ps_avx(ZEXT416((uint)(param_8 - param_7)));
-        auVar4._0_4_ = ((float)iVar3 - auVar2._0_4_) / auVar4._0_4_;
-        auVar4._4_12_ = SUB6012((undefined1  [60])0x0,0);
-        auVar2 = vsubps_avx((undefined1  [16])colorRed,(undefined1  [16])colorGreen);
-        auVar5 = vmaxss_avx(auVar4,auVar5);
-        auVar5 = vminss_avx(auVar5,auVar10._0_16_);
-        auVar5 = vshufps_avx(auVar5,auVar5,0);
-        local_f8._4_4_ = auVar2._4_4_ * auVar5._4_4_ + colorGreen.v[1];
-        local_f8._0_4_ = auVar2._0_4_ * auVar5._0_4_ + colorGreen.v[0];
-        fStack_f0 = auVar2._8_4_ * auVar5._8_4_ + colorGreen.v[2];
-        fStack_ec = auVar2._12_4_ * auVar5._12_4_ + colorGreen.v[3];
+        auVar1 = vcvtdq2ps_avx(ZEXT416((uint)budgetMin));
+        auVar3 = vcvtdq2ps_avx(ZEXT416((uint)(budgetMax - budgetMin)));
+        auVar3._0_4_ = ((float)iVar2 - auVar1._0_4_) / auVar3._0_4_;
+        auVar3._4_12_ = SUB6012((undefined1  [60])0x0,0);
+        auVar1 = vsubps_avx((undefined1  [16])colorRed,(undefined1  [16])colorGreen);
+        auVar4 = vmaxss_avx(auVar3,auVar4);
+        auVar4 = vminss_avx(auVar4,auVar8._0_16_);
+        auVar4 = vshufps_avx(auVar4,auVar4,0);
+        local_f8._4_4_ = auVar1._4_4_ * auVar4._4_4_ + colorGreen.v[1];
+        local_f8._0_4_ = auVar1._0_4_ * auVar4._0_4_ + colorGreen.v[0];
+        fStack_f0 = auVar1._8_4_ * auVar4._8_4_ + colorGreen.v[2];
+        fStack_ec = auVar1._12_4_ * auVar4._12_4_ + colorGreen.v[3];
       }
-      fVar1 = param_2 + ((float)iVar3 + fVar9) * fVar7 * param_4;
-      CG_Draw2DLine(param_1,fVar1,fVar6,fVar1,fVar6 - (float)*param_10 * fVar8 * param_5,fVar11,1,1,
+      p1x = x + ((float)iVar2 + fVar7) * fVar5 * width;
+      CG_Draw2DLine(scrPlace,p1x,p1y,p1x,p1y - (float)*histogram * fVar6 * height,lineWidth,1,1,
                     (vec4_t *)local_f8,cgMedia.whiteMaterial);
-      iVar3 = iVar3 + 1;
-      param_10 = param_10 + 1;
-    } while (iVar3 < param_6);
+      iVar2 = iVar2 + 1;
+      histogram = histogram + 1;
+    } while (iVar2 < numColumns);
   }
   return;
 }

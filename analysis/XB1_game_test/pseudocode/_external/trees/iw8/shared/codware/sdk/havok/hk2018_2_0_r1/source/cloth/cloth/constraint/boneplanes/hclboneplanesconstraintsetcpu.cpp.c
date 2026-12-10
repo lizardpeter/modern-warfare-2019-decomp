@@ -62,7 +62,8 @@ hclBonePlanesConstraintSet::~hclBonePlanesConstraintSet(hclBonePlanesConstraintS
 
 void __thiscall
 hclBonePlanesConstraintSet::apply
-          (hclBonePlanesConstraintSet *this,hclSimClothInstance *param_1,float param_2,bool param_3)
+          (hclBonePlanesConstraintSet *this,hclSimClothInstance *simClothInstance,
+          float constraintStiffness,bool preserveVelocity)
 
 {
   hkMonitorStream *this_00;
@@ -70,19 +71,20 @@ hclBonePlanesConstraintSet::apply
   undefined1 auVar1 [64];
   
   auVar1._4_60_ = in_register_00001284;
-  auVar1._0_4_ = param_2;
+  auVar1._0_4_ = constraintStiffness;
   auVar1 = ZEXT1664(auVar1._0_16_);
-  if (0.0 < param_2) {
+  if (0.0 < constraintStiffness) {
     this_00 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
     if (this_00 != (hkMonitorStream *)0x0) {
       hkMonitorStream::timerBegin(this_00,"TtBone Plane Constraints");
     }
     hclClothIWProfileStart("Bone Plane Constraints");
-    if (param_3) {
-      applyBonePlanes<hclConstraintSet::PreserveVelocityFunctor>(this,param_1,auVar1._0_4_);
+    if (preserveVelocity) {
+      applyBonePlanes<hclConstraintSet::PreserveVelocityFunctor>(this,simClothInstance,auVar1._0_4_)
+      ;
     }
     else {
-      applyBonePlanes<hclConstraintSet::EmptyFunctor>(this,param_1,auVar1._0_4_);
+      applyBonePlanes<hclConstraintSet::EmptyFunctor>(this,simClothInstance,auVar1._0_4_);
     }
     hclClothIWProfileEnd();
     if (this_00 != (hkMonitorStream *)0x0) {
@@ -98,7 +100,8 @@ hclBonePlanesConstraintSet::apply
 
 void __thiscall
 hclBonePlanesConstraintSet::applyBonePlanes<hclConstraintSet::EmptyFunctor>
-          (hclBonePlanesConstraintSet *this,hclSimClothInstance *param_1,float param_2)
+          (hclBonePlanesConstraintSet *this,hclSimClothInstance *simClothInstance,
+          float constraintStiffness)
 
 {
   float *pfVar1;
@@ -122,9 +125,9 @@ hclBonePlanesConstraintSet::applyBonePlanes<hclConstraintSet::EmptyFunctor>
   undefined1 auVar19 [16];
   
   uVar6 = *(uint *)&(this->m_bonePlanes).field_0x8;
-  lVar7 = *(longlong *)&param_1->m_particlePositions;
+  lVar7 = *(longlong *)&simClothInstance->m_particlePositions;
   lVar8 = *(longlong *)
-           (*(longlong *)&param_1->m_clothInstance->m_transformSets +
+           (*(longlong *)&simClothInstance->m_clothInstance->m_transformSets +
            (longlong)(int)this->m_transformSetIndex * 8);
   if (0 < (int)uVar6) {
     uVar13 = (ulonglong)uVar6;
@@ -178,7 +181,7 @@ hclBonePlanesConstraintSet::applyBonePlanes<hclConstraintSet::EmptyFunctor>
       auVar17._8_4_ = auVar10._8_4_ + auVar15._8_4_;
       auVar17._12_4_ = auVar10._12_4_ + auVar15._12_4_;
       auVar10 = vsubps_avx(auVar19,auVar17);
-      auVar15 = ZEXT416((uint)(param_2 * *(float *)(pauVar12[1] + 4)));
+      auVar15 = ZEXT416((uint)(constraintStiffness * *(float *)(pauVar12[1] + 4)));
       auVar15 = vshufps_avx(auVar15,auVar15,0);
       auVar16._0_4_ = auVar15._0_4_ * auVar10._0_4_ * auVar18._0_4_ + auVar5._0_4_;
       auVar16._4_4_ = auVar15._4_4_ * auVar10._4_4_ * auVar18._4_4_ + auVar5._4_4_;
@@ -200,7 +203,8 @@ hclBonePlanesConstraintSet::applyBonePlanes<hclConstraintSet::EmptyFunctor>
 
 void __thiscall
 hclBonePlanesConstraintSet::applyBonePlanes<hclConstraintSet::PreserveVelocityFunctor>
-          (hclBonePlanesConstraintSet *this,hclSimClothInstance *param_1,float param_2)
+          (hclBonePlanesConstraintSet *this,hclSimClothInstance *simClothInstance,
+          float constraintStiffness)
 
 {
   float *pfVar1;
@@ -228,10 +232,10 @@ hclBonePlanesConstraintSet::applyBonePlanes<hclConstraintSet::PreserveVelocityFu
   undefined1 auVar23 [16];
   
   uVar7 = *(uint *)&(this->m_bonePlanes).field_0x8;
-  lVar8 = *(longlong *)&param_1->m_particlePositions;
-  lVar9 = *(longlong *)&param_1->m_particlePositionsPrevious;
+  lVar8 = *(longlong *)&simClothInstance->m_particlePositions;
+  lVar9 = *(longlong *)&simClothInstance->m_particlePositionsPrevious;
   lVar10 = *(longlong *)
-            (*(longlong *)&param_1->m_clothInstance->m_transformSets +
+            (*(longlong *)&simClothInstance->m_clothInstance->m_transformSets +
             (longlong)(int)this->m_transformSetIndex * 8);
   if (0 < (int)uVar7) {
     uVar17 = (ulonglong)uVar7;
@@ -288,7 +292,7 @@ hclBonePlanesConstraintSet::applyBonePlanes<hclConstraintSet::PreserveVelocityFu
       auVar21._12_4_ = auVar19._12_4_ + auVar5._12_4_;
       auVar12 = vsubps_avx(auVar23,auVar21);
       auVar5 = vcmpps_avx(auVar21,auVar23,1);
-      auVar19 = ZEXT416((uint)(param_2 * *(float *)(pauVar16[1] + 4)));
+      auVar19 = ZEXT416((uint)(constraintStiffness * *(float *)(pauVar16[1] + 4)));
       auVar19 = vshufps_avx(auVar19,auVar19,0);
       auVar20._0_4_ = auVar19._0_4_ * auVar12._0_4_ * auVar22._0_4_ + auVar6._0_4_;
       auVar20._4_4_ = auVar19._4_4_ * auVar12._4_4_ * auVar22._4_4_ + auVar6._4_4_;
@@ -310,7 +314,7 @@ hclBonePlanesConstraintSet::applyBonePlanes<hclConstraintSet::PreserveVelocityFu
 
 void __thiscall
 hclBonePlanesConstraintSet::getTransformSetUsage
-          (hclBonePlanesConstraintSet *this,hclTransformSetUsageTracker *param_1)
+          (hclBonePlanesConstraintSet *this,hclTransformSetUsageTracker *tracker)
 
 {
   uint uVar1;
@@ -323,7 +327,7 @@ hclBonePlanesConstraintSet::getTransformSetUsage
     uVar3 = (ulonglong)uVar1;
     do {
       hclTransformSetUsageTracker::flagTransformRead
-                (param_1,this->m_transformSetIndex,(uint)*puVar2,COMPONENT_INVTRANSPOSE);
+                (tracker,this->m_transformSetIndex,(uint)*puVar2,COMPONENT_INVTRANSPOSE);
       puVar2 = puVar2 + 0x10;
       uVar3 = uVar3 - 1;
     } while (uVar3 != 0);

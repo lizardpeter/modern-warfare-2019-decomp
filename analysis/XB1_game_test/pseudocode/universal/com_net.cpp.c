@@ -18,34 +18,34 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl NetadrToSockadrIn(netadr_t *param_1,sockaddr_in *param_2)
+void __cdecl NetadrToSockadrIn(netadr_t *a,sockaddr_in *s)
 
 {
   ushort uVar1;
   
-  param_2->sin_family = 0;
-  param_2->sin_port = 0;
-  param_2->sin_addr = (<unnamed_type_S_un>)0x0;
-  param_2->sin_zero[0] = '\0';
-  param_2->sin_zero[1] = '\0';
-  param_2->sin_zero[2] = '\0';
-  param_2->sin_zero[3] = '\0';
-  param_2->sin_zero[4] = '\0';
-  param_2->sin_zero[5] = '\0';
-  param_2->sin_zero[6] = '\0';
-  param_2->sin_zero[7] = '\0';
-  if (param_1->type == NA_BROADCAST) {
-    param_2->sin_family = 2;
-    uVar1 = Ordinal_9(param_1->port);
-    param_2->sin_port = uVar1;
-    (param_2->sin_addr).S_un.S_addr = 0xffffffff;
+  s->sin_family = 0;
+  s->sin_port = 0;
+  s->sin_addr = (<unnamed_type_S_un>)0x0;
+  s->sin_zero[0] = '\0';
+  s->sin_zero[1] = '\0';
+  s->sin_zero[2] = '\0';
+  s->sin_zero[3] = '\0';
+  s->sin_zero[4] = '\0';
+  s->sin_zero[5] = '\0';
+  s->sin_zero[6] = '\0';
+  s->sin_zero[7] = '\0';
+  if (a->type == NA_BROADCAST) {
+    s->sin_family = 2;
+    uVar1 = Ordinal_9(a->port);
+    s->sin_port = uVar1;
+    (s->sin_addr).S_un.S_addr = 0xffffffff;
     return;
   }
-  if (param_1->type - NA_IP < 2) {
-    param_2->sin_family = 2;
-    (param_2->sin_addr).S_un = *(<unnamed_type_S_un> *)param_1->ip;
-    uVar1 = Ordinal_9(param_1->port);
-    param_2->sin_port = uVar1;
+  if (a->type - NA_IP < 2) {
+    s->sin_family = 2;
+    (s->sin_addr).S_un = *(<unnamed_type_S_un> *)a->ip;
+    uVar1 = Ordinal_9(a->port);
+    s->sin_port = uVar1;
   }
   return;
 }
@@ -55,48 +55,48 @@ void __cdecl NetadrToSockadrIn(netadr_t *param_1,sockaddr_in *param_2)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl NetadrToSockadr(netadr_t *param_1,sockaddr *param_2)
+void __cdecl NetadrToSockadr(netadr_t *a,sockaddr *s)
 
 {
   undefined2 uVar1;
   
-  if (2 < param_1->type - NA_BROADCAST) {
+  if (2 < a->type - NA_BROADCAST) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_net.cpp",0xa1,
                        ASSERT_TYPE_ASSERT,
                        "((a->type == NA_BROADCAST) || (a->type == NA_IP) || (a->type == NA_RAW))",
                        "%s");
   }
-  param_2->sa_family = 0;
-  param_2->sa_data[0] = '\0';
-  param_2->sa_data[1] = '\0';
-  param_2->sa_data[2] = '\0';
-  param_2->sa_data[3] = '\0';
-  param_2->sa_data[4] = '\0';
-  param_2->sa_data[5] = '\0';
-  param_2->sa_data[6] = '\0';
-  param_2->sa_data[7] = '\0';
-  param_2->sa_data[8] = '\0';
-  param_2->sa_data[9] = '\0';
-  param_2->sa_data[10] = '\0';
-  param_2->sa_data[0xb] = '\0';
-  param_2->sa_data[0xc] = '\0';
-  param_2->sa_data[0xd] = '\0';
-  if (param_1->type == NA_BROADCAST) {
-    param_2->sa_family = 2;
-    uVar1 = Ordinal_9(param_1->port);
-    *(undefined2 *)param_2->sa_data = uVar1;
-    param_2->sa_data[2] = -1;
-    param_2->sa_data[3] = -1;
-    param_2->sa_data[4] = -1;
-    param_2->sa_data[5] = -1;
+  s->sa_family = 0;
+  s->sa_data[0] = '\0';
+  s->sa_data[1] = '\0';
+  s->sa_data[2] = '\0';
+  s->sa_data[3] = '\0';
+  s->sa_data[4] = '\0';
+  s->sa_data[5] = '\0';
+  s->sa_data[6] = '\0';
+  s->sa_data[7] = '\0';
+  s->sa_data[8] = '\0';
+  s->sa_data[9] = '\0';
+  s->sa_data[10] = '\0';
+  s->sa_data[0xb] = '\0';
+  s->sa_data[0xc] = '\0';
+  s->sa_data[0xd] = '\0';
+  if (a->type == NA_BROADCAST) {
+    s->sa_family = 2;
+    uVar1 = Ordinal_9(a->port);
+    *(undefined2 *)s->sa_data = uVar1;
+    s->sa_data[2] = -1;
+    s->sa_data[3] = -1;
+    s->sa_data[4] = -1;
+    s->sa_data[5] = -1;
     return;
   }
-  if (param_1->type - NA_IP < 2) {
-    param_2->sa_family = 2;
-    *(undefined4 *)(param_2->sa_data + 2) = *(undefined4 *)param_1->ip;
-    uVar1 = Ordinal_9(param_1->port);
-    *(undefined2 *)param_2->sa_data = uVar1;
+  if (a->type - NA_IP < 2) {
+    s->sa_family = 2;
+    *(undefined4 *)(s->sa_data + 2) = *(undefined4 *)a->ip;
+    uVar1 = Ordinal_9(a->port);
+    *(undefined2 *)s->sa_data = uVar1;
   }
   return;
 }
@@ -104,7 +104,7 @@ void __cdecl NetadrToSockadr(netadr_t *param_1,sockaddr *param_2)
 
 // 14182BE70  NOWARN_UNUSED_VARIABLE<enum_NetMode>  (universal/com_types.h:171)
 
-void __cdecl NOWARN_UNUSED_VARIABLE<enum_NetMode>(NetMode *param_1)
+void __cdecl NOWARN_UNUSED_VARIABLE<enum_NetMode>(NetMode *__formal)
 
 {
   return;
@@ -115,120 +115,120 @@ void __cdecl NOWARN_UNUSED_VARIABLE<enum_NetMode>(NetMode *param_1)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl SockadrToNetadr(sockaddr *param_1,netadr_t *param_2)
+void __cdecl SockadrToNetadr(sockaddr *s,netadr_t *a)
 
 {
   ushort uVar1;
   
-  if (param_1->sa_family != 2) {
+  if (s->sa_family != 2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_net.cpp",0xaf,
                        ASSERT_TYPE_ASSERT,"(s->sa_family == 2)","%s");
   }
-  param_2->type = NA_IP;
-  *(undefined4 *)param_2->ip = *(undefined4 *)(param_1->sa_data + 2);
-  uVar1 = Ordinal_15(*(undefined2 *)param_1->sa_data);
-  param_2->port = uVar1;
+  a->type = NA_IP;
+  *(undefined4 *)a->ip = *(undefined4 *)(s->sa_data + 2);
+  uVar1 = Ordinal_15(*(undefined2 *)s->sa_data);
+  a->port = uVar1;
   return;
 }
 
 
 // 14182BF80  Int64ToString  (universal/com_net.cpp:203)
 
-void __cdecl Int64ToString(long64 param_1,char *param_2)
+void __cdecl Int64ToString(long64 int64,char *str)
 
 {
-  if (param_2 == (char *)0x0) {
+  if (str == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_net.cpp",0xce,
                        ASSERT_TYPE_ASSERT,"(str)","%s");
   }
-  Com_sprintf(param_2,0x11,"%08x%08x");
+  Com_sprintf(str,0x11,"%08x%08x");
   return;
 }
 
 
 // 14182BE80  Int128ToString  (universal/com_net.cpp:215)
 
-void __cdecl Int128ToString(uchar *param_1,char *param_2)
+void __cdecl Int128ToString(uchar *data,char *str)
 
 {
-  if (param_1 == (uchar *)0x0) {
+  if (data == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_net.cpp",0xd8,
                        ASSERT_TYPE_ASSERT,"(data)","%s");
   }
-  if (param_2 == (char *)0x0) {
+  if (str == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_net.cpp",0xd9,
                        ASSERT_TYPE_ASSERT,"(str)","%s");
   }
-  Com_sprintf(param_2,0x21,"%08x%08x%08x%08x");
+  Com_sprintf(str,0x21,"%08x%08x%08x%08x");
   return;
 }
 
 
 // 14182D460  StringToInt64  (universal/com_net.cpp:225)
 
-long64 __cdecl StringToInt64(char *param_1)
+long64 __cdecl StringToInt64(char *str)
 
 {
   longlong lVar1;
   long64 local_res8;
   
-  if (param_1 == (char *)0x0) {
+  if (str == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_net.cpp",0xe5,
                        ASSERT_TYPE_ASSERT,"(str)","%s");
   }
-  if (*param_1 == '\0') {
+  if (*str == '\0') {
     return 0;
   }
   lVar1 = -1;
   do {
     lVar1 = lVar1 + 1;
-  } while (param_1[lVar1] != '\0');
+  } while (str[lVar1] != '\0');
   if ((int)lVar1 != 0x10) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_net.cpp",0xeb,
                        ASSERT_TYPE_ASSERT,"(I_strlen( str ) == 16)","%s");
   }
-  sscanf(param_1,"%8x%8x");
+  sscanf(str,"%8x%8x");
   return local_res8;
 }
 
 
 // 14182D370  StringToInt128  (universal/com_net.cpp:244)
 
-void __cdecl StringToInt128(char *param_1,uchar *param_2)
+void __cdecl StringToInt128(char *str,uchar *data)
 
 {
-  if (param_2 == (uchar *)0x0) {
+  if (data == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_net.cpp",0xf7,
                        ASSERT_TYPE_ASSERT,"(data)","%s");
   }
-  if (param_1 == (char *)0x0) {
+  if (str == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_net.cpp",0xf8,
                        ASSERT_TYPE_ASSERT,"(str)","%s");
   }
-  sscanf(param_1,"%8x%8x%8x%8x");
+  sscanf(str,"%8x%8x%8x%8x");
   return;
 }
 
 
 // 14182CAB0  NET_InAddrToString  (universal/com_net.cpp:256)
 
-void __cdecl NET_InAddrToString(uint *param_1,char *param_2)
+void __cdecl NET_InAddrToString(uint *addr,char *buf)
 
 {
-  if (param_1 == (uint *)0x0) {
+  if (addr == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_net.cpp",0x102,
                        ASSERT_TYPE_ASSERT,"(addr != 0)","%s");
   }
-  Com_sprintf(param_2,0x10,"%u.%u.%u.%u");
+  Com_sprintf(buf,0x10,"%u.%u.%u.%u");
   return;
 }
 
@@ -238,7 +238,7 @@ void __cdecl NET_InAddrToString(uint *param_1,char *param_2)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl NET_InAddrPrint(uint *param_1)
+void __cdecl NET_InAddrPrint(uint *addr)
 
 {
   undefined1 auStackY_68 [32];
@@ -246,7 +246,7 @@ void __cdecl NET_InAddrPrint(uint *param_1)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_68;
-  if (param_1 == (uint *)0x0) {
+  if (addr == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_net.cpp",0x113,
                        ASSERT_TYPE_ASSERT,"(addr != 0)","%s");
@@ -260,10 +260,10 @@ void __cdecl NET_InAddrPrint(uint *param_1)
 // 14182C800  NET_InAddrIsValid  (universal/com_net.cpp:282)
 // global g_ipadrNone 14f90d938 HighGlobal uchar[4] (4)
 
-int __cdecl NET_InAddrIsValid(uint *param_1)
+int __cdecl NET_InAddrIsValid(uint *addr)
 
 {
-  if ((param_1 != (uint *)0x0) && ((uchar  [4])*param_1 != g_ipadrNone)) {
+  if ((addr != (uint *)0x0) && ((uchar  [4])*addr != g_ipadrNone)) {
     return 1;
   }
   return 0;
@@ -273,30 +273,30 @@ int __cdecl NET_InAddrIsValid(uint *param_1)
 // 14182C740  NET_InAddrIsLoopback  (universal/com_net.cpp:288)
 // global g_ipadrLoopback 147f867b0 HighGlobal uchar[4] (4)
 
-int __cdecl NET_InAddrIsLoopback(uint *param_1)
+int __cdecl NET_InAddrIsLoopback(uint *addr)
 
 {
-  if (param_1 == (uint *)0x0) {
+  if (addr == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_net.cpp",0x121,
                        ASSERT_TYPE_ASSERT,"(addr != 0)","%s");
   }
-  return (int)((uchar  [4])*param_1 == g_ipadrLoopback);
+  return (int)((uchar  [4])*addr == g_ipadrLoopback);
 }
 
 
 // 14182C680  NET_InAddrIsBroadcast  (universal/com_net.cpp:296)
 // global g_ipadrBroadcast 147f867b4 HighGlobal uchar[4] (4)
 
-int __cdecl NET_InAddrIsBroadcast(uint *param_1)
+int __cdecl NET_InAddrIsBroadcast(uint *addr)
 
 {
-  if (param_1 == (uint *)0x0) {
+  if (addr == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_net.cpp",0x129,
                        ASSERT_TYPE_ASSERT,"(addr != 0)","%s");
   }
-  return (int)((uchar  [4])*param_1 == g_ipadrBroadcast);
+  return (int)((uchar  [4])*addr == g_ipadrBroadcast);
 }
 
 
@@ -304,10 +304,10 @@ int __cdecl NET_InAddrIsBroadcast(uint *param_1)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-bool __cdecl NET_IsBotAddr(netadr_t *param_1)
+bool __cdecl NET_IsBotAddr(netadr_t *addr)
 
 {
-  if ((param_1->type == NA_LOOPBACK) && (*(int *)&param_1->localNetID - 4U < 10000)) {
+  if ((addr->type == NA_LOOPBACK) && (*(int *)&addr->localNetID - 4U < 10000)) {
     return true;
   }
   return false;
@@ -317,15 +317,15 @@ bool __cdecl NET_IsBotAddr(netadr_t *param_1)
 // 14182C9C0  NET_InAddrSetLoopback  (universal/com_net.cpp:311)
 // global g_ipadrLoopback 147f867b0 HighGlobal uchar[4] (4)
 
-void __cdecl NET_InAddrSetLoopback(uint *param_1)
+void __cdecl NET_InAddrSetLoopback(uint *addr)
 
 {
-  if (param_1 == (uint *)0x0) {
+  if (addr == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_net.cpp",0x138,
                        ASSERT_TYPE_ASSERT,"(addr != 0)","%s");
   }
-  *param_1 = (uint)g_ipadrLoopback;
+  *addr = (uint)g_ipadrLoopback;
   return;
 }
 
@@ -333,84 +333,84 @@ void __cdecl NET_InAddrSetLoopback(uint *param_1)
 // 14182C950  NET_InAddrSetBroadcast  (universal/com_net.cpp:318)
 // global g_ipadrBroadcast 147f867b4 HighGlobal uchar[4] (4)
 
-void __cdecl NET_InAddrSetBroadcast(uint *param_1)
+void __cdecl NET_InAddrSetBroadcast(uint *addr)
 
 {
-  if (param_1 == (uint *)0x0) {
+  if (addr == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_net.cpp",0x13f,
                        ASSERT_TYPE_ASSERT,"(addr != 0)","%s");
   }
-  *param_1 = (uint)g_ipadrBroadcast;
+  *addr = (uint)g_ipadrBroadcast;
   return;
 }
 
 
 // 14182CA30  NET_InAddrToIpAddr  (universal/com_net.cpp:325)
 
-void __cdecl NET_InAddrToIpAddr(uint *param_1,uchar *param_2)
+void __cdecl NET_InAddrToIpAddr(uint *inaddr,uchar *ipaddr)
 
 {
-  if (param_1 == (uint *)0x0) {
+  if (inaddr == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_net.cpp",0x146,
                        ASSERT_TYPE_ASSERT,"(inaddr != 0)","%s");
   }
-  *(uint *)param_2 = *param_1;
+  *(uint *)ipaddr = *inaddr;
   return;
 }
 
 
 // 14182CCA0  NET_IpAddrToInAddr  (universal/com_net.cpp:332)
 
-void __cdecl NET_IpAddrToInAddr(uchar *param_1,uint *param_2)
+void __cdecl NET_IpAddrToInAddr(uchar *ipaddr,uint *inaddr)
 
 {
-  if (param_2 == (uint *)0x0) {
+  if (inaddr == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_net.cpp",0x14d,
                        ASSERT_TYPE_ASSERT,"(inaddr != 0)","%s");
   }
-  *param_2 = *(uint *)param_1;
+  *inaddr = *(uint *)ipaddr;
   return;
 }
 
 
 // 14182C090  NET_CompareInAddrs  (universal/com_net.cpp:339)
 
-int __cdecl NET_CompareInAddrs(uint *param_1,uint *param_2)
+int __cdecl NET_CompareInAddrs(uint *addr1,uint *addr2)
 
 {
-  if (param_1 == (uint *)0x0) {
+  if (addr1 == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_net.cpp",0x154,
                        ASSERT_TYPE_ASSERT,"(addr1 != 0)","%s");
   }
-  if (param_2 == (uint *)0x0) {
+  if (addr2 == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_net.cpp",0x155,
                        ASSERT_TYPE_ASSERT,"(addr2 != 0)","%s");
   }
-  return (int)(*param_1 == *param_2);
+  return (int)(*addr1 == *addr2);
 }
 
 
 // 14182C160  NET_CompareIpAddrs  (universal/com_net.cpp:346)
 
-int __cdecl NET_CompareIpAddrs(uchar *param_1,uchar *param_2)
+int __cdecl NET_CompareIpAddrs(uchar *addr1,uchar *addr2)
 
 {
-  if (param_1 == (uchar *)0x0) {
+  if (addr1 == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_net.cpp",0x154,
                        ASSERT_TYPE_ASSERT,"(addr1 != 0)","%s");
   }
-  if (param_2 == (uchar *)0x0) {
+  if (addr2 == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_net.cpp",0x155,
                        ASSERT_TYPE_ASSERT,"(addr2 != 0)","%s");
   }
-  return (int)(*(int *)param_1 == *(int *)param_2);
+  return (int)(*(int *)addr1 == *(int *)addr2);
 }
 
 
@@ -418,10 +418,10 @@ int __cdecl NET_CompareIpAddrs(uchar *param_1,uchar *param_2)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-uint __cdecl NET_NetworkOrderAddr(netadr_t *param_1)
+uint __cdecl NET_NetworkOrderAddr(netadr_t *a)
 
 {
-  return CONCAT31(CONCAT21(CONCAT11(param_1->ip[0],param_1->ip[1]),param_1->ip[2]),param_1->ip[3]);
+  return CONCAT31(CONCAT21(CONCAT11(a->ip[0],a->ip[1]),a->ip[2]),a->ip[3]);
 }
 
 
@@ -539,7 +539,7 @@ char * __cdecl NET_ErrorString(void)
 
 // 14182D9A0  Sys_ResolveHostname  (universal/com_net.cpp:478)
 
-int __cdecl Sys_ResolveHostname(char *param_1,addrinfo **param_2)
+int __cdecl Sys_ResolveHostname(char *s,addrinfo **results)
 
 {
   int iVar1;
@@ -560,9 +560,9 @@ int __cdecl Sys_ResolveHostname(char *param_1,addrinfo **param_2)
   uStack_24 = 0;
   uStack_1c = 0;
   uStack_14 = 0;
-  iVar1 = getaddrinfo(0,0,&local_38,param_2);
+  iVar1 = getaddrinfo(0,0,&local_38,results);
   if (iVar1 == 0) {
-    if (param_2 == (addrinfo **)0x0) {
+    if (results == (addrinfo **)0x0) {
       Com_Printf(0x19,"No translation for hostname \'%s\'\n");
     }
     return 1;
@@ -575,7 +575,7 @@ int __cdecl Sys_ResolveHostname(char *param_1,addrinfo **param_2)
 
 // 14182DDB0  Sys_StringToSockaddr  (universal/com_net.cpp:512)
 
-int __cdecl Sys_StringToSockaddr(char *param_1,sockaddr *param_2)
+int __cdecl Sys_StringToSockaddr(char *s,sockaddr *sadr)
 
 {
   longlong *plVar1;
@@ -584,25 +584,25 @@ int __cdecl Sys_StringToSockaddr(char *param_1,sockaddr *param_2)
   longlong lVar4;
   int iVar5;
   
-  param_2->sa_family = 0;
-  param_2->sa_data[0] = '\0';
-  param_2->sa_data[1] = '\0';
-  param_2->sa_data[2] = '\0';
-  param_2->sa_data[3] = '\0';
-  param_2->sa_data[4] = '\0';
-  param_2->sa_data[5] = '\0';
-  param_2->sa_data[6] = '\0';
-  param_2->sa_data[7] = '\0';
-  param_2->sa_data[8] = '\0';
-  param_2->sa_data[9] = '\0';
-  param_2->sa_data[10] = '\0';
-  param_2->sa_data[0xb] = '\0';
-  param_2->sa_data[0xc] = '\0';
-  param_2->sa_data[0xd] = '\0';
-  param_2->sa_family = 2;
-  if ((byte)(*param_1 - 0x30U) < 10) {
+  sadr->sa_family = 0;
+  sadr->sa_data[0] = '\0';
+  sadr->sa_data[1] = '\0';
+  sadr->sa_data[2] = '\0';
+  sadr->sa_data[3] = '\0';
+  sadr->sa_data[4] = '\0';
+  sadr->sa_data[5] = '\0';
+  sadr->sa_data[6] = '\0';
+  sadr->sa_data[7] = '\0';
+  sadr->sa_data[8] = '\0';
+  sadr->sa_data[9] = '\0';
+  sadr->sa_data[10] = '\0';
+  sadr->sa_data[0xb] = '\0';
+  sadr->sa_data[0xc] = '\0';
+  sadr->sa_data[0xd] = '\0';
+  sadr->sa_family = 2;
+  if ((byte)(*s - 0x30U) < 10) {
     uVar3 = Ordinal_11();
-    *(undefined4 *)(param_2->sa_data + 2) = uVar3;
+    *(undefined4 *)(sadr->sa_data + 2) = uVar3;
     return 1;
   }
   lVar4 = Ordinal_52();
@@ -619,7 +619,7 @@ int __cdecl Sys_StringToSockaddr(char *param_1,sockaddr *param_2)
     lVar4 = *plVar1;
   }
   iVar5 = I_irand(0,iVar5);
-  *(undefined4 *)(param_2->sa_data + 2) = *(undefined4 *)plVar2[iVar5];
+  *(undefined4 *)(sadr->sa_data + 2) = *(undefined4 *)plVar2[iVar5];
   return 1;
 }
 
@@ -628,7 +628,7 @@ int __cdecl Sys_StringToSockaddr(char *param_1,sockaddr *param_2)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-int __cdecl Sys_StringToAdr(char *param_1,netadr_t *param_2)
+int __cdecl Sys_StringToAdr(char *s,netadr_t *a)
 
 {
   longlong *plVar1;
@@ -638,7 +638,7 @@ int __cdecl Sys_StringToAdr(char *param_1,netadr_t *param_2)
   longlong lVar5;
   int iVar6;
   
-  if ((byte)(*param_1 - 0x30U) < 10) {
+  if ((byte)(*s - 0x30U) < 10) {
     uVar4 = Ordinal_11();
   }
   else {
@@ -658,10 +658,10 @@ int __cdecl Sys_StringToAdr(char *param_1,netadr_t *param_2)
     iVar6 = I_irand(0,iVar6);
     uVar4 = *(undefined4 *)plVar2[iVar6];
   }
-  param_2->type = NA_IP;
-  *(undefined4 *)param_2->ip = uVar4;
+  a->type = NA_IP;
+  *(undefined4 *)a->ip = uVar4;
   uVar3 = Ordinal_15(0);
-  param_2->port = uVar3;
+  a->port = uVar3;
   return 1;
 }
 
@@ -670,14 +670,15 @@ int __cdecl Sys_StringToAdr(char *param_1,netadr_t *param_2)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-bool __cdecl Sys_ParseSplitscreenPacketForNetID(netadr_t *param_1,msg_t *param_2,int param_3)
+bool __cdecl
+Sys_ParseSplitscreenPacketForNetID(netadr_t *net_from,msg_t *net_message,int net_msg_length)
 
 {
   byte bVar1;
   
-  bVar1 = param_2->data[(longlong)param_3 + 2];
-  *(uint *)&param_2->targetLocalNetID = (uint)(bVar1 >> 4);
-  *(uint *)&param_1->localNetID = bVar1 & 0xf;
+  bVar1 = net_message->data[(longlong)net_msg_length + 2];
+  *(uint *)&net_message->targetLocalNetID = (uint)(bVar1 >> 4);
+  *(uint *)&net_from->localNetID = bVar1 & 0xf;
   return true;
 }
 
@@ -686,18 +687,18 @@ bool __cdecl Sys_ParseSplitscreenPacketForNetID(netadr_t *param_1,msg_t *param_2
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl Sys_AddSplitscreenNetID(netsrc_t param_1,netadr_t *param_2,uchar *param_3,int *param_4)
+void __cdecl Sys_AddSplitscreenNetID(netsrc_t sock,netadr_t *to,uchar *buffer,int *length)
 
 {
-  param_3[*param_4] = param_2->localNetID << 4 | param_1;
-  *param_4 = *param_4 + 1;
+  buffer[*length] = to->localNetID << 4 | sock;
+  *length = *length + 1;
   return;
 }
 
 
 // 14182DE80  Sys_VerifyCheckSum  (universal/com_net.cpp:636)
 
-bool __cdecl Sys_VerifyCheckSum(uchar *param_1,int *param_2)
+bool __cdecl Sys_VerifyCheckSum(uchar *data,int *dataLength)
 
 {
   byte *pbVar1;
@@ -710,16 +711,16 @@ bool __cdecl Sys_VerifyCheckSum(uchar *param_1,int *param_2)
   ulonglong uVar8;
   int iVar9;
   
-  if (*param_2 < 3) {
+  if (*dataLength < 3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_net.cpp",0x27e,
                        ASSERT_TYPE_ASSERT,"(dataLength >= 3)","%s");
   }
-  *param_2 = *param_2 + -3;
+  *dataLength = *dataLength + -3;
   uVar6 = 0;
-  iVar3 = *param_2;
+  iVar3 = *dataLength;
   uVar5 = 0;
-  pbVar7 = param_1;
+  pbVar7 = data;
   iVar9 = iVar3;
   if (1 < iVar3) {
     uVar4 = (iVar3 - 2U >> 1) + 1;
@@ -738,10 +739,10 @@ bool __cdecl Sys_VerifyCheckSum(uchar *param_1,int *param_2)
   }
   for (; uVar5 >> 0x10 != 0; uVar5 = (uVar5 & 0xffff) + (uVar5 >> 0x10)) {
   }
-  if (CONCAT11(param_1[iVar3],param_1[(longlong)iVar3 + 1]) != (ushort)~(ushort)uVar5) {
+  if (CONCAT11(data[iVar3],data[(longlong)iVar3 + 1]) != (ushort)~(ushort)uVar5) {
     Com_Printf(0x19,
                "Packet checksum failure, packet len (including sum) = %d  sum: 0x%x check: 0x%x\n");
-    if (0 < *param_2) {
+    if (0 < *dataLength) {
       do {
         Com_Printf(0x19,"%02x ");
         uVar6 = uVar6 + 1;
@@ -752,7 +753,7 @@ bool __cdecl Sys_VerifyCheckSum(uchar *param_1,int *param_2)
         if (uVar5 == 0) {
           Com_Printf(0x19,"\n");
         }
-      } while ((int)uVar6 < *param_2);
+      } while ((int)uVar6 < *dataLength);
     }
     uVar6 = uVar6 & 0x8000000f;
     if ((int)uVar6 < 0) {
@@ -769,19 +770,19 @@ bool __cdecl Sys_VerifyCheckSum(uchar *param_1,int *param_2)
 
 // 14182D560  Sys_AddCheckSum  (universal/com_net.cpp:681)
 
-void __cdecl Sys_AddCheckSum(uchar *param_1,int *param_2,ushort param_3)
+void __cdecl Sys_AddCheckSum(uchar *buffer,int *length,ushort sum)
 
 {
-  param_1[*param_2] = (uchar)(param_3 >> 8);
-  param_1[(longlong)*param_2 + 1] = (uchar)param_3;
-  *param_2 = *param_2 + 2;
+  buffer[*length] = (uchar)(sum >> 8);
+  buffer[(longlong)*length + 1] = (uchar)sum;
+  *length = *length + 2;
   return;
 }
 
 
 // 14182D5C0  Sys_Checksum  (universal/com_net.cpp:692)
 
-ushort __cdecl Sys_Checksum(uchar *param_1,int param_2)
+ushort __cdecl Sys_Checksum(uchar *src,int len)
 
 {
   byte *pbVar1;
@@ -796,29 +797,29 @@ ushort __cdecl Sys_Checksum(uchar *param_1,int param_2)
   iVar8 = 0;
   iVar5 = 0;
   uVar4 = 0;
-  if (3 < param_2) {
-    uVar6 = (param_2 - 4U >> 2) + 1;
+  if (3 < len) {
+    uVar6 = (len - 4U >> 2) + 1;
     uVar7 = (ulonglong)uVar6;
-    param_2 = param_2 + uVar6 * -4;
+    len = len + uVar6 * -4;
     do {
-      pbVar1 = param_1 + 3;
-      iVar8 = iVar8 + (uint)CONCAT11(*param_1,param_1[1]);
-      pbVar2 = param_1 + 2;
-      param_1 = param_1 + 4;
+      pbVar1 = src + 3;
+      iVar8 = iVar8 + (uint)CONCAT11(*src,src[1]);
+      pbVar2 = src + 2;
+      src = src + 4;
       iVar5 = iVar5 + (uint)CONCAT11(*pbVar2,*pbVar1);
       uVar7 = uVar7 - 1;
     } while (uVar7 != 0);
   }
-  if (1 < param_2) {
-    bVar3 = *param_1;
-    pbVar1 = param_1 + 1;
-    param_1 = param_1 + 2;
+  if (1 < len) {
+    bVar3 = *src;
+    pbVar1 = src + 1;
+    src = src + 2;
     uVar4 = (uint)CONCAT11(bVar3,*pbVar1);
-    param_2 = param_2 + -2;
+    len = len + -2;
   }
   uVar4 = uVar4 + iVar5 + iVar8;
-  if (0 < param_2) {
-    uVar4 = uVar4 + *param_1;
+  if (0 < len) {
+    uVar4 = uVar4 + *src;
   }
   for (; uVar4 >> 0x10 != 0; uVar4 = (uVar4 & 0xffff) + (uVar4 >> 0x10)) {
   }
@@ -828,7 +829,7 @@ ushort __cdecl Sys_Checksum(uchar *param_1,int param_2)
 
 // 14182D6A0  Sys_ChecksumCopy  (universal/com_net.cpp:722)
 
-ushort __cdecl Sys_ChecksumCopy(uchar *param_1,uchar *param_2,int param_3)
+ushort __cdecl Sys_ChecksumCopy(uchar *dest,uchar *src,int len)
 
 {
   byte bVar1;
@@ -838,24 +839,24 @@ ushort __cdecl Sys_ChecksumCopy(uchar *param_1,uchar *param_2,int param_3)
   uint uVar5;
   
   uVar3 = 0;
-  if (1 < param_3) {
-    uVar5 = (param_3 - 2U >> 1) + 1;
+  if (1 < len) {
+    uVar5 = (len - 2U >> 1) + 1;
     uVar4 = (ulonglong)uVar5;
-    param_3 = param_3 + uVar5 * -2;
+    len = len + uVar5 * -2;
     do {
-      bVar1 = *param_2;
-      *param_1 = bVar1;
-      bVar2 = param_2[1];
-      param_2 = param_2 + 2;
-      param_1[1] = bVar2;
+      bVar1 = *src;
+      *dest = bVar1;
+      bVar2 = src[1];
+      src = src + 2;
+      dest[1] = bVar2;
       uVar3 = uVar3 + CONCAT11(bVar1,bVar2);
-      param_1 = param_1 + 2;
+      dest = dest + 2;
       uVar4 = uVar4 - 1;
     } while (uVar4 != 0);
   }
-  if (0 < param_3) {
-    bVar1 = *param_2;
-    *param_1 = bVar1;
+  if (0 < len) {
+    bVar1 = *src;
+    *dest = bVar1;
     uVar3 = uVar3 + bVar1;
   }
   for (; uVar3 >> 0x10 != 0; uVar3 = (uVar3 & 0xffff) + (uVar3 >> 0x10)) {
@@ -866,7 +867,7 @@ ushort __cdecl Sys_ChecksumCopy(uchar *param_1,uchar *param_2,int param_3)
 
 // 14182BCE0  NetworkStarted  (universal/com_net.cpp:762)
 
-void __thiscall ComNetListener::NetworkStarted(ComNetListener *this,bool param_1,NetMode param_2)
+void __thiscall ComNetListener::NetworkStarted(ComNetListener *this,bool success,NetMode mode)
 
 {
   return;
@@ -882,22 +883,22 @@ void __thiscall ComNetListener::NetworkStarted(ComNetListener *this,bool param_1
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 bool __thiscall
-ComNetListener::UpdatePartyXnaddr(ComNetListener *this,PartyData *param_1,XNADDR *param_2)
+ComNetListener::UpdatePartyXnaddr(ComNetListener *this,PartyData *party,XNADDR *xnaddr)
 
 {
   bool bVar1;
   int iVar2;
   XNADDR *this_00;
   
-  if (param_1->inParty != 0) {
-    iVar2 = Party_AreWeHost(param_1);
+  if (party->inParty != 0) {
+    iVar2 = Party_AreWeHost(party);
     if (iVar2 != 0) {
       if ((net_local_addr_update_enabled->current).enabled != false) {
-        bVar1 = PartyHost_UpdateXnaddr(param_1,param_2);
+        bVar1 = PartyHost_UpdateXnaddr(party,xnaddr);
         return bVar1;
       }
-      this_00 = XSESSION_INFO::GetAddress(&(param_1->session->dyn).sessionInfo);
-      XNADDR::operator=(this_00,param_2);
+      this_00 = XSESSION_INFO::GetAddress(&(party->session->dyn).sessionInfo);
+      XNADDR::operator=(this_00,xnaddr);
     }
   }
   return false;
@@ -910,16 +911,16 @@ ComNetListener::UpdatePartyXnaddr(ComNetListener *this,PartyData *param_1,XNADDR
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __thiscall ComNetListener::IsPartyXnaddrUpdating(ComNetListener *this,PartyData *param_1)
+bool __thiscall ComNetListener::IsPartyXnaddrUpdating(ComNetListener *this,PartyData *party)
 
 {
   bool bVar1;
   int iVar2;
   
-  if (param_1->inParty != 0) {
-    iVar2 = Party_AreWeHost(param_1);
+  if (party->inParty != 0) {
+    iVar2 = Party_AreWeHost(party);
     if (iVar2 != 0) {
-      bVar1 = PartyHost_IsXnaddrUpdating(param_1);
+      bVar1 = PartyHost_IsXnaddrUpdating(party);
       return bVar1;
     }
   }
@@ -939,15 +940,15 @@ bool __thiscall ComNetListener::IsLocalAddressUpdating(ComNetListener *this)
 {
   bool bVar1;
   int iVar2;
-  PartyData *pPVar3;
+  PartyData *party;
   
   if (((g_partyData.inParty != 0) && (iVar2 = Party_AreWeHost(&g_partyData), iVar2 != 0)) &&
      (bVar1 = PartyHost_IsXnaddrUpdating(&g_partyData), bVar1)) {
     return true;
   }
-  pPVar3 = Lobby_GetPartyData();
-  if (((pPVar3->inParty != 0) && (iVar2 = Party_AreWeHost(pPVar3), iVar2 != 0)) &&
-     (bVar1 = PartyHost_IsXnaddrUpdating(pPVar3), bVar1)) {
+  party = Lobby_GetPartyData();
+  if (((party->inParty != 0) && (iVar2 = Party_AreWeHost(party), iVar2 != 0)) &&
+     (bVar1 = PartyHost_IsXnaddrUpdating(party), bVar1)) {
     return true;
   }
   return false;
@@ -966,37 +967,37 @@ bool __thiscall ComNetListener::IsLocalAddressUpdating(ComNetListener *this)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 bool __thiscall
-ComNetListener::LocalAddressUpdated(ComNetListener *this,XNADDR *param_1,XNADDR *param_2)
+ComNetListener::LocalAddressUpdated(ComNetListener *this,XNADDR *oldXnaddr,XNADDR *newXnaddr)
 
 {
   bool bVar1;
   bool bVar2;
   int iVar3;
   XNADDR *this_00;
-  PartyData *pPVar4;
+  PartyData *party;
   
   if (g_partyData.inParty != 0) {
     iVar3 = Party_AreWeHost(&g_partyData);
     if (iVar3 != 0) {
       if ((net_local_addr_update_enabled->current).enabled != false) {
-        bVar1 = PartyHost_UpdateXnaddr(&g_partyData,param_2);
+        bVar1 = PartyHost_UpdateXnaddr(&g_partyData,newXnaddr);
         goto LAB_14182bd5c;
       }
       this_00 = XSESSION_INFO::GetAddress(&((g_partyData.session)->dyn).sessionInfo);
-      XNADDR::operator=(this_00,param_2);
+      XNADDR::operator=(this_00,newXnaddr);
     }
   }
   bVar1 = false;
 LAB_14182bd5c:
-  pPVar4 = Lobby_GetPartyData();
-  bVar2 = UpdatePartyXnaddr(this,pPVar4,param_2);
+  party = Lobby_GetPartyData();
+  bVar2 = UpdatePartyXnaddr(this,party,newXnaddr);
   if ((bVar2) || (bVar2 = false, bVar1 != false)) {
     bVar2 = true;
   }
   bVar1 = OnlineMatchmakerOmniscient::IsActive(&OnlineMatchmakerOmniscient::ms_instance);
   if (bVar1) {
     OnlineMatchmakerOmniscient::UpdateLocalPlayerXnaddr
-              (&OnlineMatchmakerOmniscient::ms_instance,param_2);
+              (&OnlineMatchmakerOmniscient::ms_instance,newXnaddr);
   }
   return bVar2;
 }
@@ -1006,7 +1007,7 @@ LAB_14182bd5c:
 // global net_thread_send_signal_force 14f90d918 HighGlobal dvar_t * (8)
 // ptradd PTRSUB 14f90d918 40 1
 
-void __cdecl NET_FenceDependenciesUpdated(int param_1,bool param_2)
+void __cdecl NET_FenceDependenciesUpdated(int controllerIndex,bool value)
 
 {
   bool bVar1;
@@ -1217,21 +1218,21 @@ void __cdecl NET_CloseIP(void)
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
 int __cdecl
-Sys_GetLoopbackPacket(netsrc_t param_1,netadr_t *param_2,msg_t *param_3,NetPingInfo *param_4)
+Sys_GetLoopbackPacket(netsrc_t sock,netadr_t *net_from,msg_t *net_message,NetPingInfo *net_info)
 
 {
   byte bVar1;
   bool bVar2;
   int local_res18 [4];
   
-  local_res18[0] = NET_RecvLoopback(param_1,param_3->data,param_3->maxsize,param_2,param_4);
+  local_res18[0] = NET_RecvLoopback(sock,net_message->data,net_message->maxsize,net_from,net_info);
   if (0 < local_res18[0]) {
-    bVar2 = Sys_VerifyCheckSum(param_3->data,local_res18);
+    bVar2 = Sys_VerifyCheckSum(net_message->data,local_res18);
     if (bVar2) {
-      bVar1 = param_3->data[(longlong)local_res18[0] + 2];
-      *(uint *)&param_3->targetLocalNetID = (uint)(bVar1 >> 4);
-      *(uint *)&param_2->localNetID = bVar1 & 0xf;
-      param_3->cursize = local_res18[0];
+      bVar1 = net_message->data[(longlong)local_res18[0] + 2];
+      *(uint *)&net_message->targetLocalNetID = (uint)(bVar1 >> 4);
+      *(uint *)&net_from->localNetID = bVar1 & 0xf;
+      net_message->cursize = local_res18[0];
       return 1;
     }
   }
@@ -1244,7 +1245,7 @@ Sys_GetLoopbackPacket(netsrc_t param_1,netadr_t *param_2,msg_t *param_3,NetPingI
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-int __cdecl Sys_GetPacket(netadr_t *param_1,msg_t *param_2,NetPingInfo *param_3)
+int __cdecl Sys_GetPacket(netadr_t *net_from,msg_t *net_message,NetPingInfo *net_info)
 
 {
   byte bVar1;
@@ -1252,19 +1253,19 @@ int __cdecl Sys_GetPacket(netadr_t *param_1,msg_t *param_2,NetPingInfo *param_3)
   int local_res20 [2];
   netadr_t local_28;
   
-  param_1->type = NA_BAD;
-  param_1->ip[0] = '\0';
-  param_1->ip[1] = '\0';
-  param_1->ip[2] = '\0';
-  param_1->ip[3] = '\0';
-  param_1->port = 0;
-  param_1->flags = 0;
-  param_1->localNetID = NS_CLIENT1;
-  *(undefined3 *)&param_1->field_0xd = 0;
-  param_1->addrHandleIndex = 0;
+  net_from->type = NA_BAD;
+  net_from->ip[0] = '\0';
+  net_from->ip[1] = '\0';
+  net_from->ip[2] = '\0';
+  net_from->ip[3] = '\0';
+  net_from->port = 0;
+  net_from->flags = 0;
+  net_from->localNetID = NS_CLIENT1;
+  *(undefined3 *)&net_from->field_0xd = 0;
+  net_from->addrHandleIndex = 0;
   if ((s_lan_socket == 0) ||
-     (local_res20[0] = Sys_RecvFrom(s_lan_socket,param_1,param_2), local_res20[0] < 1)) {
-    local_res20[0] = NET_RecvFrom(param_2->data,param_2->maxsize,param_1,param_3);
+     (local_res20[0] = Sys_RecvFrom(s_lan_socket,net_from,net_message), local_res20[0] < 1)) {
+    local_res20[0] = NET_RecvFrom(net_message->data,net_message->maxsize,net_from,net_info);
     if (local_res20[0] == -2) {
       return 0;
     }
@@ -1278,33 +1279,33 @@ int __cdecl Sys_GetPacket(netadr_t *param_1,msg_t *param_2,NetPingInfo *param_3)
     }
   }
   else {
-    param_1->flags = param_1->flags | 1;
-    param_1->type = NA_BROADCAST;
-    param_1->addrHandleIndex = -1;
+    net_from->flags = net_from->flags | 1;
+    net_from->type = NA_BROADCAST;
+    net_from->addrHandleIndex = -1;
   }
-  param_2->readcount = 0;
-  if (local_res20[0] != param_2->maxsize) {
+  net_message->readcount = 0;
+  if (local_res20[0] != net_message->maxsize) {
     if (local_res20[0] == 0) {
-      local_28.type = param_1->type;
-      local_28.ip[0] = param_1->ip[0];
-      local_28.ip[1] = param_1->ip[1];
-      local_28.ip[2] = param_1->ip[2];
-      local_28.ip[3] = param_1->ip[3];
-      local_28.port = param_1->port;
-      local_28.flags = param_1->flags;
-      local_28.localNetID = param_1->localNetID;
-      local_28._13_3_ = *(undefined3 *)&param_1->field_0xd;
-      local_28.addrHandleIndex = param_1->addrHandleIndex;
+      local_28.type = net_from->type;
+      local_28.ip[0] = net_from->ip[0];
+      local_28.ip[1] = net_from->ip[1];
+      local_28.ip[2] = net_from->ip[2];
+      local_28.ip[3] = net_from->ip[3];
+      local_28.port = net_from->port;
+      local_28.flags = net_from->flags;
+      local_28.localNetID = net_from->localNetID;
+      local_28._13_3_ = *(undefined3 *)&net_from->field_0xd;
+      local_28.addrHandleIndex = net_from->addrHandleIndex;
       NET_AdrToString(&local_28);
       Com_Printf(0x19,"Empty or discarded packet from %s\n");
     }
     else {
-      bVar2 = Sys_VerifyCheckSum(param_2->data,local_res20);
+      bVar2 = Sys_VerifyCheckSum(net_message->data,local_res20);
       if (bVar2) {
-        bVar1 = param_2->data[(longlong)local_res20[0] + 2];
-        *(uint *)&param_2->targetLocalNetID = (uint)(bVar1 >> 4);
-        *(uint *)&param_1->localNetID = bVar1 & 0xf;
-        param_2->cursize = local_res20[0];
+        bVar1 = net_message->data[(longlong)local_res20[0] + 2];
+        *(uint *)&net_message->targetLocalNetID = (uint)(bVar1 >> 4);
+        *(uint *)&net_from->localNetID = bVar1 & 0xf;
+        net_message->cursize = local_res20[0];
         return 1;
       }
     }
@@ -1321,8 +1322,7 @@ int __cdecl Sys_GetPacket(netadr_t *param_1,msg_t *param_2,NetPingInfo *param_3)
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
 int __cdecl
-Sys_SendPacket(netsrc_t param_1,int param_2,void *param_3,netadr_t *param_4,uint param_5,
-              NetPingInfo *param_6)
+Sys_SendPacket(netsrc_t sock,int length,void *data,netadr_t *to,uint flags,NetPingInfo *info)
 
 {
   netsrc_t nVar1;
@@ -1339,7 +1339,7 @@ Sys_SendPacket(netsrc_t param_1,int param_2,void *param_3,netadr_t *param_4,uint
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_588;
-  if (0x4e7 < (uint)param_2) {
+  if (0x4e7 < (uint)length) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_net.cpp",0x43a,
                        ASSERT_TYPE_ASSERT,"( length ) <= ( sizeof( buffer ) )",
@@ -1347,15 +1347,15 @@ Sys_SendPacket(netsrc_t param_1,int param_2,void *param_3,netadr_t *param_4,uint
   }
   uVar4 = 0;
   pnVar6 = local_528;
-  iVar8 = param_2;
-  if (1 < param_2) {
-    uVar5 = (param_2 - 2U >> 1) + 1;
+  iVar8 = length;
+  if (1 < length) {
+    uVar5 = (length - 2U >> 1) + 1;
     uVar7 = (ulonglong)uVar5;
-    iVar8 = param_2 + uVar5 * -2;
+    iVar8 = length + uVar5 * -2;
     do {
-      nVar1 = *(netsrc_t *)param_3;
-      nVar2 = *(netsrc_t *)((longlong)param_3 + 1);
-      param_3 = (void *)((longlong)param_3 + 2);
+      nVar1 = *(netsrc_t *)data;
+      nVar2 = *(netsrc_t *)((longlong)data + 1);
+      data = (void *)((longlong)data + 2);
       *pnVar6 = nVar1;
       pnVar6[1] = nVar2;
       uVar4 = uVar4 + CONCAT11(nVar1,nVar2);
@@ -1364,29 +1364,29 @@ Sys_SendPacket(netsrc_t param_1,int param_2,void *param_3,netadr_t *param_4,uint
     } while (uVar7 != 0);
   }
   if (0 < iVar8) {
-    nVar1 = *(netsrc_t *)param_3;
+    nVar1 = *(netsrc_t *)data;
     *pnVar6 = nVar1;
     uVar4 = uVar4 + nVar1;
   }
   for (; uVar4 >> 0x10 != 0; uVar4 = (uVar4 & 0xffff) + (uVar4 >> 0x10)) {
   }
-  local_548.type = param_4->type;
-  local_548.ip[0] = param_4->ip[0];
-  local_548.ip[1] = param_4->ip[1];
-  local_548.ip[2] = param_4->ip[2];
-  local_548.ip[3] = param_4->ip[3];
-  nVar1 = param_4->localNetID;
-  local_548.port = param_4->port;
-  local_548.flags = param_4->flags;
-  local_548.localNetID = param_4->localNetID;
-  local_548._13_3_ = *(undefined3 *)&param_4->field_0xd;
-  nVar3 = param_4->type;
-  local_528[(longlong)param_2 + 1] = (netsrc_t)~(ushort)uVar4;
-  local_548.addrHandleIndex = param_4->addrHandleIndex;
-  local_528[param_2] = (netsrc_t)((ushort)~(ushort)uVar4 >> 8);
-  local_528[param_2 + 2] = nVar1 << 4 | param_1;
+  local_548.type = to->type;
+  local_548.ip[0] = to->ip[0];
+  local_548.ip[1] = to->ip[1];
+  local_548.ip[2] = to->ip[2];
+  local_548.ip[3] = to->ip[3];
+  nVar1 = to->localNetID;
+  local_548.port = to->port;
+  local_548.flags = to->flags;
+  local_548.localNetID = to->localNetID;
+  local_548._13_3_ = *(undefined3 *)&to->field_0xd;
+  nVar3 = to->type;
+  local_528[(longlong)length + 1] = (netsrc_t)~(ushort)uVar4;
+  local_548.addrHandleIndex = to->addrHandleIndex;
+  local_528[length] = (netsrc_t)((ushort)~(ushort)uVar4 >> 8);
+  local_528[length + 2] = nVar1 << 4 | sock;
   if ((nVar3 - NA_LOOPBACK & 0xfffffffd) == 0) {
-    iVar8 = NET_SendTo(local_528,param_2 + 3,param_4,param_5,param_6);
+    iVar8 = NET_SendTo(local_528,length + 3,to,flags,info);
   }
   else {
     if ((nVar3 - NA_BROADCAST & 0xfffffffd) != 0) {
@@ -1398,23 +1398,23 @@ Sys_SendPacket(netsrc_t param_1,int param_2,void *param_3,netadr_t *param_4,uint
       iVar8 = -9;
       goto LAB_14182dc1a;
     }
-    local_548.addrHandleIndex = param_4->addrHandleIndex;
-    iVar8 = Sys_SendTo(s_lan_socket,local_528,param_2 + 3,&local_548);
+    local_548.addrHandleIndex = to->addrHandleIndex;
+    iVar8 = Sys_SendTo(s_lan_socket,local_528,length + 3,&local_548);
   }
   if (-1 < iVar8) {
     return iVar8;
   }
 LAB_14182dc1a:
-  local_548.type = param_4->type;
-  local_548.ip[0] = param_4->ip[0];
-  local_548.ip[1] = param_4->ip[1];
-  local_548.ip[2] = param_4->ip[2];
-  local_548.ip[3] = param_4->ip[3];
-  local_548.port = param_4->port;
-  local_548.flags = param_4->flags;
-  local_548.localNetID = param_4->localNetID;
-  local_548._13_3_ = *(undefined3 *)&param_4->field_0xd;
-  local_548.addrHandleIndex = param_4->addrHandleIndex;
+  local_548.type = to->type;
+  local_548.ip[0] = to->ip[0];
+  local_548.ip[1] = to->ip[1];
+  local_548.ip[2] = to->ip[2];
+  local_548.ip[3] = to->ip[3];
+  local_548.port = to->port;
+  local_548.flags = to->flags;
+  local_548.localNetID = to->localNetID;
+  local_548._13_3_ = *(undefined3 *)&to->field_0xd;
+  local_548.addrHandleIndex = to->addrHandleIndex;
   NET_AdrToString(&local_548);
   Com_PrintError(0x19,"[NET] Sys_SendPacket failed to %s: error=%d, length=%d, type=%d\n");
   return iVar8;

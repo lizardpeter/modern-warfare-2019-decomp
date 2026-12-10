@@ -17,11 +17,10 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 // 141896220  Com_IsVAString  (universal/q_shared.cpp:100)
 // global end 147f8b0c8 HighGlobal char * (8)
 
-bool __cdecl Com_IsVAString(char *param_1)
+bool __cdecl Com_IsVAString(char *str)
 
 {
-  if (((char *)((longlong)&VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4.v + 0xf) < param_1) &&
-     (param_1 < end)) {
+  if (((char *)((longlong)&VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4.v + 0xf) < str) && (str < end)) {
     return true;
   }
   return false;
@@ -30,14 +29,14 @@ bool __cdecl Com_IsVAString(char *param_1)
 
 // 141895260  ColorIndex  (universal/q_shared.cpp:125)
 
-uchar __cdecl ColorIndex(uchar param_1)
+uchar __cdecl ColorIndex(uchar c)
 
 {
   byte bVar1;
   
   bVar1 = 0x10;
-  if ((byte)(param_1 - 0x27) < 0x18) {
-    bVar1 = param_1 - 0x27;
+  if ((byte)(c - 0x27) < 0x18) {
+    bVar1 = c - 0x27;
   }
   return bVar1;
 }
@@ -45,7 +44,7 @@ uchar __cdecl ColorIndex(uchar param_1)
 
 // 141895120  CalcHeatmapColor  (universal/q_shared.cpp:134)
 
-void __cdecl CalcHeatmapColor(float param_1,vec4_t *param_2)
+void __cdecl CalcHeatmapColor(float value,vec4_t *outHeatmapColor)
 
 {
   float fVar1;
@@ -53,21 +52,21 @@ void __cdecl CalcHeatmapColor(float param_1,vec4_t *param_2)
   float fVar3;
   
   fVar3 = 2.0;
-  fVar2 = param_1 * 4.0;
+  fVar2 = value * 4.0;
   fVar1 = I_fclamp(2.0 - ABS(fVar2 - 4.0),0.0,1.0);
-  param_2->v[0] = fVar1;
+  outHeatmapColor->v[0] = fVar1;
   fVar1 = I_fclamp(fVar3 - ABS(fVar2 - fVar3),0.0,1.0);
-  param_2->v[1] = fVar1;
+  outHeatmapColor->v[1] = fVar1;
   fVar2 = I_fclamp(fVar3 - fVar2,0.0,1.0);
-  param_2->v[2] = fVar2;
-  param_2->v[3] = 1.0;
+  outHeatmapColor->v[2] = fVar2;
+  outHeatmapColor->v[3] = 1.0;
   return;
 }
 
 
 // 141895500  Com_CleanName  (universal/q_shared.cpp:150)
 
-void __cdecl Com_CleanName(char *param_1,char *param_2,int param_3)
+void __cdecl Com_CleanName(char *in,char *out,int outSize)
 
 {
   char cVar1;
@@ -77,17 +76,17 @@ void __cdecl Com_CleanName(char *param_1,char *param_2,int param_3)
   int iVar5;
   
   iVar5 = 0;
-  *param_2 = '\0';
+  *out = '\0';
   iVar4 = 0;
-  cVar1 = *param_1;
-  pcVar3 = param_2;
+  cVar1 = *in;
+  pcVar3 = out;
   while (cVar1 != '\0') {
-    pcVar2 = param_1 + 1;
-    if ((*param_2 != '\0') || (cVar1 != ' ')) {
+    pcVar2 = in + 1;
+    if ((*out != '\0') || (cVar1 != ' ')) {
       if (cVar1 == '[') {
         if (*pcVar2 == '{') {
 LAB_141895581:
-          pcVar2 = param_1 + 2;
+          pcVar2 = in + 2;
           goto LAB_141895548;
         }
 LAB_141895533:
@@ -100,7 +99,7 @@ LAB_141895533:
         }
         if (cVar1 == '^') {
           if (((pcVar2 != (char *)0x0) && (*pcVar2 != '^')) && ((byte)(*pcVar2 - 0x27U) < 0x18)) {
-            pcVar2 = param_1 + 2;
+            pcVar2 = in + 2;
           }
           goto LAB_141895548;
         }
@@ -108,27 +107,28 @@ LAB_141895533:
         iVar4 = iVar4 + 1;
         if (3 < iVar4) goto LAB_141895548;
       }
-      if (param_3 + -2 < iVar5) break;
+      if (outSize + -2 < iVar5) break;
       *pcVar3 = cVar1;
       pcVar3 = pcVar3 + 1;
       iVar5 = iVar5 + 1;
     }
 LAB_141895548:
-    param_1 = pcVar2;
+    in = pcVar2;
     cVar1 = *pcVar2;
   }
   *pcVar3 = '\0';
-  if ((*param_2 != '\0') && (iVar5 != 0)) {
+  if ((*out != '\0') && (iVar5 != 0)) {
     return;
   }
-  Core_strcpy(param_2,(longlong)(param_3 + -1),"UnnamedPlayer");
+  Core_strcpy(out,(longlong)(outSize + -1),"UnnamedPlayer");
   return;
 }
 
 
 // 141896600  Com_TruncatePlayerName  (universal/q_shared.cpp:228)
 
-void __cdecl Com_TruncatePlayerName(char *param_1,char *param_2,ulong64 param_3)
+void __cdecl
+Com_TruncatePlayerName(char *playerName,char *outTruncatedPlayerName,ulong64 maxOutLength)
 
 {
   uint uVar1;
@@ -137,12 +137,12 @@ void __cdecl Com_TruncatePlayerName(char *param_1,char *param_2,ulong64 param_3)
   char *pcVar4;
   bool bVar5;
   
-  if (param_1 == (char *)0x0) {
+  if (playerName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\q_shared.cpp",0xe5,
                        ASSERT_TYPE_SANITY,"( playerName )","%s");
   }
-  if (param_2 == (char *)0x0) {
+  if (outTruncatedPlayerName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\q_shared.cpp",0xe6,
                        ASSERT_TYPE_SANITY,"( outTruncatedPlayerName )","%s");
@@ -150,15 +150,15 @@ void __cdecl Com_TruncatePlayerName(char *param_1,char *param_2,ulong64 param_3)
   lVar3 = -1;
   do {
     lVar3 = lVar3 + 1;
-  } while (param_1[lVar3] != '\0');
+  } while (playerName[lVar3] != '\0');
   uVar2 = 0;
   uVar1 = 0;
-  pcVar4 = param_1;
+  pcVar4 = playerName;
   if ((uint)lVar3 != 0) {
     do {
       uVar1 = (uint)uVar2;
       if ((*pcVar4 == '#') || (*pcVar4 == '\0')) break;
-      if (param_3 - 1 <= uVar2) {
+      if (maxOutLength - 1 <= uVar2) {
         lVar3 = (longlong)(int)uVar1;
         bVar5 = true;
         if ((int)uVar1 < 0) goto LAB_1418966f6;
@@ -177,7 +177,7 @@ void __cdecl Com_TruncatePlayerName(char *param_1,char *param_2,ulong64 param_3)
     if (lVar3 < 0) break;
 LAB_1418966e2:
     uVar1 = (uint)uVar2;
-    if ((param_1[lVar3] & 0xc0U) != 0x80) break;
+    if ((playerName[lVar3] & 0xc0U) != 0x80) break;
   }
   bVar5 = (int)uVar1 < 0;
 LAB_1418966f6:
@@ -189,25 +189,25 @@ LAB_1418966f6:
                       );
   }
 LAB_14189673a:
-  Core_strcpy_truncate(param_2,(ulonglong)(uVar1 + 1),param_1);
+  Core_strcpy_truncate(outTruncatedPlayerName,(ulonglong)(uVar1 + 1),playerName);
   return;
 }
 
 
 // 141895F00  Com_ExtractPlayerNameSuffix  (universal/q_shared.cpp:279)
 
-uint __cdecl Com_ExtractPlayerNameSuffix(char *param_1)
+uint __cdecl Com_ExtractPlayerNameSuffix(char *playerName)
 
 {
   uint uVar1;
   char *pcVar2;
   
-  if (param_1 == (char *)0x0) {
+  if (playerName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\q_shared.cpp",0x118,
                        ASSERT_TYPE_SANITY,"( playerName )","%s");
   }
-  pcVar2 = strchr(param_1,0x23);
+  pcVar2 = strchr(playerName,0x23);
   if ((pcVar2 != (char *)0x0) && (pcVar2[1] != '\0')) {
                     /* WARNING: Could not recover jumptable at 0x000141895f68. Too many branches */
                     /* WARNING: Treating indirect jump as call */
@@ -220,21 +220,21 @@ uint __cdecl Com_ExtractPlayerNameSuffix(char *param_1)
 
 // 141896060  Com_GetFilenameSubString  (universal/q_shared.cpp:319)
 
-char * __cdecl Com_GetFilenameSubString(char *param_1)
+char * __cdecl Com_GetFilenameSubString(char *pathname)
 
 {
   char *pcVar1;
   char cVar2;
   char *pcVar3;
   
-  cVar2 = *param_1;
-  pcVar3 = param_1;
+  cVar2 = *pathname;
+  pcVar3 = pathname;
   while (cVar2 != '\0') {
     if ((cVar2 == '/') || (cVar2 == '\\')) {
-      pcVar3 = param_1 + 1;
+      pcVar3 = pathname + 1;
     }
-    pcVar1 = param_1 + 1;
-    param_1 = param_1 + 1;
+    pcVar1 = pathname + 1;
+    pathname = pathname + 1;
     cVar2 = *pcVar1;
   }
   return pcVar3;
@@ -244,7 +244,7 @@ char * __cdecl Com_GetFilenameSubString(char *param_1)
 // 141895280  Com_AssembleFilepath  (universal/q_shared.cpp:337)
 
 void __cdecl
-Com_AssembleFilepath(char *param_1,char *param_2,char *param_3,char *param_4,int param_5)
+Com_AssembleFilepath(char *folder,char *name,char *extension,char *path,int maxCharCount)
 
 {
   longlong lVar1;
@@ -254,27 +254,27 @@ Com_AssembleFilepath(char *param_1,char *param_2,char *param_3,char *param_4,int
   longlong lVar5;
   longlong lVar6;
   
-  if (param_1 == (char *)0x0) {
+  if (folder == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\q_shared.cpp",0x156,
                        ASSERT_TYPE_ASSERT,"(folder)","%s");
   }
-  if (param_2 == (char *)0x0) {
+  if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\q_shared.cpp",0x157,
                        ASSERT_TYPE_ASSERT,"(name)","%s");
   }
-  if (param_3 == (char *)0x0) {
+  if (extension == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\q_shared.cpp",0x158,
                        ASSERT_TYPE_ASSERT,"(extension)","%s");
   }
-  if (param_4 == (char *)0x0) {
+  if (path == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\q_shared.cpp",0x159,
                        ASSERT_TYPE_ASSERT,"(path)","%s");
   }
-  if (param_5 < 1) {
+  if (maxCharCount < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\q_shared.cpp",0x15a,
                        ASSERT_TYPE_ASSERT,"(maxCharCount > 0)","%s");
@@ -283,70 +283,70 @@ Com_AssembleFilepath(char *param_1,char *param_2,char *param_3,char *param_4,int
   lVar4 = -1;
   do {
     lVar4 = lVar4 + 1;
-  } while (param_1[lVar4] != '\0');
+  } while (folder[lVar4] != '\0');
   lVar5 = -1;
   do {
     lVar5 = lVar5 + 1;
-  } while (param_2[lVar5] != '\0');
+  } while (name[lVar5] != '\0');
   do {
     lVar1 = lVar6 + 1;
     lVar6 = lVar6 + 1;
-  } while (param_3[lVar1] != '\0');
+  } while (extension[lVar1] != '\0');
   iVar2 = (int)lVar5;
   iVar3 = (int)lVar4;
-  if (param_5 <= (int)lVar6 + iVar2 + iVar3) {
+  if (maxCharCount <= (int)lVar6 + iVar2 + iVar3) {
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x1441870c8);
   }
-  memcpy(param_4,param_1,(longlong)iVar3);
-  memcpy(param_4 + iVar3,param_2,(longlong)iVar2);
-  memcpy(param_4 + iVar3 + iVar2,param_3,(longlong)((int)lVar6 + 1));
+  memcpy(path,folder,(longlong)iVar3);
+  memcpy(path + iVar3,name,(longlong)iVar2);
+  memcpy(path + iVar3 + iVar2,extension,(longlong)((int)lVar6 + 1));
   return;
 }
 
 
 // 141895FA0  Com_GetExtensionSubString  (universal/q_shared.cpp:372)
 
-char * __cdecl Com_GetExtensionSubString(char *param_1)
+char * __cdecl Com_GetExtensionSubString(char *filename)
 
 {
   char *pcVar1;
   char cVar2;
   char *pcVar3;
   
-  if (param_1 == (char *)0x0) {
+  if (filename == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\q_shared.cpp",0x177,
                        ASSERT_TYPE_ASSERT,"(filename)","%s");
   }
-  cVar2 = *param_1;
+  cVar2 = *filename;
   pcVar1 = (char *)0x0;
   while (cVar2 != '\0') {
-    pcVar3 = param_1;
+    pcVar3 = filename;
     if ((cVar2 != '.') && ((cVar2 == '/' || (pcVar3 = pcVar1, cVar2 == '\\')))) {
       pcVar3 = (char *)0x0;
     }
-    pcVar1 = param_1 + 1;
-    param_1 = param_1 + 1;
+    pcVar1 = filename + 1;
+    filename = filename + 1;
     cVar2 = *pcVar1;
     pcVar1 = pcVar3;
   }
   if (pcVar1 != (char *)0x0) {
-    param_1 = pcVar1;
+    filename = pcVar1;
   }
-  return param_1;
+  return filename;
 }
 
 
 // 141896570  Com_StripExtensionInPlace  (universal/q_shared.cpp:398)
 
-void __cdecl Com_StripExtensionInPlace(char *param_1)
+void __cdecl Com_StripExtensionInPlace(char *path)
 
 {
   char *pcVar1;
   
-  pcVar1 = Com_GetExtensionSubString(param_1);
+  pcVar1 = Com_GetExtensionSubString(path);
   if (pcVar1 != (char *)0x0) {
-    if (pcVar1 < param_1) {
+    if (pcVar1 < path) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\q_shared.cpp",0x193,
                          ASSERT_TYPE_ASSERT,"(extension >= path)","%s");
@@ -359,22 +359,22 @@ void __cdecl Com_StripExtensionInPlace(char *param_1)
 
 // 141895BE0  Com_CopyAndStripExtension  (universal/q_shared.cpp:416)
 
-void __cdecl Com_CopyAndStripExtension(char *param_1,ulong64 param_2,char *param_3)
+void __cdecl Com_CopyAndStripExtension(char *outPath,ulong64 bufSize,char *inPath)
 
 {
   char *pcVar1;
   
-  pcVar1 = Com_GetExtensionSubString(param_3);
+  pcVar1 = Com_GetExtensionSubString(inPath);
   if (pcVar1 == (char *)0x0) {
-    Core_strcpy(param_1,param_2,param_3);
+    Core_strcpy(outPath,bufSize,inPath);
   }
   else {
-    if (pcVar1 < param_3) {
+    if (pcVar1 < inPath) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\q_shared.cpp",0x1a5,
                          ASSERT_TYPE_ASSERT,"(extension >= inPath)","%s");
     }
-    Core_strncpy(param_1,param_2,param_3,(longlong)pcVar1 - (longlong)param_3);
+    Core_strncpy(outPath,bufSize,inPath,(longlong)pcVar1 - (longlong)inPath);
   }
   return;
 }
@@ -382,7 +382,7 @@ void __cdecl Com_CopyAndStripExtension(char *param_1,ulong64 param_2,char *param
 
 // 141895CC0  Com_CopyAndStripFilename  (universal/q_shared.cpp:438)
 
-void __cdecl Com_CopyAndStripFilename(char *param_1,ulong64 param_2,char *param_3)
+void __cdecl Com_CopyAndStripFilename(char *outPath,ulong64 bufSize,char *inPath)
 
 {
   char *pcVar1;
@@ -390,9 +390,9 @@ void __cdecl Com_CopyAndStripFilename(char *param_1,ulong64 param_2,char *param_
   char *pcVar3;
   char *pcVar4;
   
-  cVar2 = *param_3;
-  pcVar4 = param_3;
-  pcVar3 = param_3;
+  cVar2 = *inPath;
+  pcVar4 = inPath;
+  pcVar3 = inPath;
   while (cVar2 != '\0') {
     if ((cVar2 == '/') || (cVar2 == '\\')) {
       pcVar3 = pcVar4 + 1;
@@ -402,15 +402,15 @@ void __cdecl Com_CopyAndStripFilename(char *param_1,ulong64 param_2,char *param_
     cVar2 = *pcVar1;
   }
   if (pcVar3 == (char *)0x0) {
-    Core_strcpy(param_1,param_2,param_3);
+    Core_strcpy(outPath,bufSize,inPath);
   }
   else {
-    if (pcVar3 < param_3) {
+    if (pcVar3 < inPath) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\q_shared.cpp",0x1bb,
                          ASSERT_TYPE_ASSERT,"(filename >= inPath)","%s");
     }
-    Core_strncpy(param_1,param_2,param_3,(longlong)pcVar3 - (longlong)param_3);
+    Core_strncpy(outPath,bufSize,inPath,(longlong)pcVar3 - (longlong)inPath);
   }
   return;
 }
@@ -421,7 +421,7 @@ void __cdecl Com_CopyAndStripFilename(char *param_1,ulong64 param_2,char *param_
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl Com_DefaultExtension(char *param_1,int param_2,char *param_3)
+void __cdecl Com_DefaultExtension(char *path,int maxSize,char *extension)
 
 {
   char cVar1;
@@ -432,7 +432,7 @@ void __cdecl Com_DefaultExtension(char *param_1,int param_2,char *param_3)
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_b8;
-  if (0x40 < param_2) {
+  if (0x40 < maxSize) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\q_shared.cpp",0x1d0,
                        ASSERT_TYPE_ASSERT,"( maxSize ) <= ( ( 64 ) )","%s <= %s\n\t%i, %i");
@@ -440,17 +440,17 @@ void __cdecl Com_DefaultExtension(char *param_1,int param_2,char *param_3)
   uVar2 = 0xffffffffffffffff;
   do {
     uVar2 = uVar2 + 1;
-  } while (param_1[uVar2] != '\0');
-  cVar1 = param_1[(uVar2 & 0xffffffff) - 1];
-  for (pcVar3 = param_1 + ((uVar2 & 0xffffffff) - 1); (cVar1 != '/' && (pcVar3 != param_1));
+  } while (path[uVar2] != '\0');
+  cVar1 = path[(uVar2 & 0xffffffff) - 1];
+  for (pcVar3 = path + ((uVar2 & 0xffffffff) - 1); (cVar1 != '/' && (pcVar3 != path));
       pcVar3 = pcVar3 + -1) {
     if (cVar1 == '.') {
       return;
     }
     cVar1 = pcVar3[-1];
   }
-  Core_strcpy(local_68,0x40,param_1);
-  Com_sprintf(param_1,(longlong)param_2,"%s%s");
+  Core_strcpy(local_68,0x40,path);
+  Com_sprintf(path,(longlong)maxSize,"%s%s");
   return;
 }
 
@@ -458,58 +458,61 @@ void __cdecl Com_DefaultExtension(char *param_1,int param_2,char *param_3)
 // 141896280  Com_ParseNoteTrack  (universal/q_shared.cpp:492)
 
 int __cdecl
-Com_ParseNoteTrack(char *param_1,char *param_2,char *param_3,char *param_4,char **param_5,
-                  char **param_6,char **param_7)
+Com_ParseNoteTrack(char *noteName,char *commandBuf,char *paramBuf,char *targetBuf,char **outCommand,
+                  char **outParam,char **outTarget)
 
 {
   byte bVar1;
   int iVar2;
   
-  if (param_1 == (char *)0x0) {
+  if (noteName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\q_shared.cpp",0x1ed,
                        ASSERT_TYPE_ASSERT,"(noteName)","%s");
   }
-  if (param_2 == (char *)0x0) {
+  if (commandBuf == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\q_shared.cpp",0x1ee,
                        ASSERT_TYPE_ASSERT,"(commandBuf)","%s");
   }
-  if (param_3 == (char *)0x0) {
+  if (paramBuf == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\q_shared.cpp",0x1ef,
                        ASSERT_TYPE_ASSERT,"(paramBuf)","%s");
   }
-  if (param_4 == (char *)0x0) {
+  if (targetBuf == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\q_shared.cpp",0x1f0,
                        ASSERT_TYPE_ASSERT,"(targetBuf)","%s");
   }
-  if (param_5 == (char **)0x0) {
+  if (outCommand == (char **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\q_shared.cpp",0x1f1,
                        ASSERT_TYPE_ASSERT,"(outCommand)","%s");
   }
-  if (param_6 == (char **)0x0) {
+  if (outParam == (char **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\q_shared.cpp",0x1f2,
                        ASSERT_TYPE_ASSERT,"(outParam)","%s");
   }
-  if (param_7 == (char **)0x0) {
+  if (outTarget == (char **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\q_shared.cpp",499,
                        ASSERT_TYPE_ASSERT,"(outTarget)","%s");
   }
-  iVar2 = sscanf(param_1,"%[^\',\'],%[^\',\'],%s");
-  for (; ((bVar1 = *param_2, 8 < bVar1 && (bVar1 < 0x21)) && (bVar1 != 0)); param_2 = param_2 + 1) {
+  iVar2 = sscanf(noteName,"%[^\',\'],%[^\',\'],%s");
+  for (; ((bVar1 = *commandBuf, 8 < bVar1 && (bVar1 < 0x21)) && (bVar1 != 0));
+      commandBuf = commandBuf + 1) {
   }
-  *param_5 = param_2;
-  for (; ((bVar1 = *param_3, 8 < bVar1 && (bVar1 < 0x21)) && (bVar1 != 0)); param_3 = param_3 + 1) {
+  *outCommand = commandBuf;
+  for (; ((bVar1 = *paramBuf, 8 < bVar1 && (bVar1 < 0x21)) && (bVar1 != 0)); paramBuf = paramBuf + 1
+      ) {
   }
-  *param_6 = param_3;
-  for (; ((bVar1 = *param_4, 8 < bVar1 && (bVar1 < 0x21)) && (bVar1 != 0)); param_4 = param_4 + 1) {
+  *outParam = paramBuf;
+  for (; ((bVar1 = *targetBuf, 8 < bVar1 && (bVar1 < 0x21)) && (bVar1 != 0));
+      targetBuf = targetBuf + 1) {
   }
-  *param_7 = param_4;
+  *outTarget = targetBuf;
   return iVar2;
 }
 
@@ -517,14 +520,14 @@ Com_ParseNoteTrack(char *param_1,char *param_2,char *param_3,char *param_4,char 
 // 141895100  BigShort  (universal/q_shared.cpp:534)
 // global _BigShort 14ff4e010 HighGlobal _func___cdecl_short_short * (8)
 
-short __cdecl BigShort(short param_1)
+short __cdecl BigShort(short l)
 
 {
   short sVar1;
   
                     /* WARNING: Could not recover jumptable at 0x000141895100. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  sVar1 = (*_BigShort)(param_1);
+  sVar1 = (*_BigShort)(l);
   return sVar1;
 }
 
@@ -532,14 +535,14 @@ short __cdecl BigShort(short param_1)
 // 141895110  BigUShort  (universal/q_shared.cpp:539)
 // global _BigUShort 14ff4e018 HighGlobal _func___cdecl_ushort_ushort * (8)
 
-ushort __cdecl BigUShort(ushort param_1)
+ushort __cdecl BigUShort(ushort l)
 
 {
   ushort uVar1;
   
                     /* WARNING: Could not recover jumptable at 0x000141895110. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  uVar1 = (*_BigUShort)(param_1);
+  uVar1 = (*_BigUShort)(l);
   return uVar1;
 }
 
@@ -547,14 +550,14 @@ ushort __cdecl BigUShort(ushort param_1)
 // 141895040  BigLong  (universal/q_shared.cpp:545)
 // global _BigLong 14ff4e020 HighGlobal _func___cdecl_int_int * (8)
 
-int __cdecl BigLong(int param_1)
+int __cdecl BigLong(int l)
 
 {
   int iVar1;
   
                     /* WARNING: Could not recover jumptable at 0x000141895040. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  iVar1 = (*_BigLong)(param_1);
+  iVar1 = (*_BigLong)(l);
   return iVar1;
 }
 
@@ -562,21 +565,21 @@ int __cdecl BigLong(int param_1)
 // 141895050  BigLongArray  (universal/q_shared.cpp:551)
 // global _BigLong 14ff4e020 HighGlobal _func___cdecl_int_int * (8)
 
-void __cdecl BigLongArray(int *param_1,int *param_2,uint param_3)
+void __cdecl BigLongArray(int *dst,int *src,uint count)
 
 {
   int iVar1;
   longlong lVar2;
   ulonglong uVar3;
   
-  uVar3 = (ulonglong)param_3;
-  if ((param_1 != (int *)0x0) && (param_2 != (int *)0x0)) {
-    if (param_3 != 0) {
-      lVar2 = (longlong)param_2 - (longlong)param_1;
+  uVar3 = (ulonglong)count;
+  if ((dst != (int *)0x0) && (src != (int *)0x0)) {
+    if (count != 0) {
+      lVar2 = (longlong)src - (longlong)dst;
       do {
-        iVar1 = (*_BigLong)(*(int *)(lVar2 + (longlong)param_1));
-        *param_1 = iVar1;
-        param_1 = param_1 + 1;
+        iVar1 = (*_BigLong)(*(int *)(lVar2 + (longlong)dst));
+        *dst = iVar1;
+        dst = dst + 1;
         uVar3 = uVar3 - 1;
       } while (uVar3 != 0);
     }
@@ -591,14 +594,14 @@ void __cdecl BigLongArray(int *param_1,int *param_2,uint param_3)
 // 141898F40  LittleLong64  (universal/q_shared.cpp:562)
 // global _LittleLong64 14ff4e028 HighGlobal _func___cdecl_ulong64_ulong64 * (8)
 
-ulong64 __cdecl LittleLong64(ulong64 param_1)
+ulong64 __cdecl LittleLong64(ulong64 l)
 
 {
   ulong64 uVar1;
   
                     /* WARNING: Could not recover jumptable at 0x000141898f40. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  uVar1 = (*_LittleLong64)(param_1);
+  uVar1 = (*_LittleLong64)(l);
   return uVar1;
 }
 
@@ -606,14 +609,14 @@ ulong64 __cdecl LittleLong64(ulong64 param_1)
 // 141895030  BigLong64  (universal/q_shared.cpp:568)
 // global _BigLong64 14ff4e030 HighGlobal _func___cdecl_ulong64_ulong64 * (8)
 
-ulong64 __cdecl BigLong64(ulong64 param_1)
+ulong64 __cdecl BigLong64(ulong64 l)
 
 {
   ulong64 uVar1;
   
                     /* WARNING: Could not recover jumptable at 0x000141895030. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  uVar1 = (*_BigLong64)(param_1);
+  uVar1 = (*_BigLong64)(l);
   return uVar1;
 }
 
@@ -621,14 +624,14 @@ ulong64 __cdecl BigLong64(ulong64 param_1)
 // 141898F20  LittleFloatRead_Util  (universal/q_shared.cpp:603)
 // global _LittleFloatRead 14ff4e038 HighGlobal _func___cdecl_float_int * (8)
 
-float __cdecl LittleFloatRead_Util(int param_1)
+float __cdecl LittleFloatRead_Util(int l)
 
 {
   float fVar1;
   
                     /* WARNING: Could not recover jumptable at 0x000141898f20. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  fVar1 = (*_LittleFloatRead)(param_1);
+  fVar1 = (*_LittleFloatRead)(l);
   return fVar1;
 }
 
@@ -636,139 +639,137 @@ float __cdecl LittleFloatRead_Util(int param_1)
 // 141898F30  LittleFloatWrite_Util  (universal/q_shared.cpp:609)
 // global _LittleFloatWrite 14ff4e040 HighGlobal _func___cdecl_int_float * (8)
 
-int __cdecl LittleFloatWrite_Util(float param_1)
+int __cdecl LittleFloatWrite_Util(float l)
 
 {
   int iVar1;
   
                     /* WARNING: Could not recover jumptable at 0x000141898f30. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  iVar1 = (*_LittleFloatWrite)(param_1);
+  iVar1 = (*_LittleFloatWrite)(l);
   return iVar1;
 }
 
 
 // 141899200  ShortSwap  (universal/q_shared.cpp:615)
 
-short __cdecl ShortSwap(short param_1)
+short __cdecl ShortSwap(short l)
 
 {
-  return (param_1 >> 8 & 0xffU) + param_1 * 0x100;
+  return (l >> 8 & 0xffU) + l * 0x100;
 }
 
 
 // 1418991F0  ShortNoSwap  (universal/q_shared.cpp:626)
 
-short __cdecl ShortNoSwap(short param_1)
+short __cdecl ShortNoSwap(short l)
 
 {
-  return param_1;
+  return l;
 }
 
 
 // 141899410  UShortSwap  (universal/q_shared.cpp:631)
 
-ushort __cdecl UShortSwap(ushort param_1)
+ushort __cdecl UShortSwap(ushort l)
 
 {
-  return param_1 * 0x100 + (param_1 >> 8);
+  return l * 0x100 + (l >> 8);
 }
 
 
 // 141899400  UShortNoSwap  (universal/q_shared.cpp:642)
 
-ushort __cdecl UShortNoSwap(ushort param_1)
+ushort __cdecl UShortNoSwap(ushort l)
 
 {
-  return param_1;
+  return l;
 }
 
 
 // 141899010  LongSwap  (universal/q_shared.cpp:648)
 
-int __cdecl LongSwap(int param_1)
+int __cdecl LongSwap(int l)
 
 {
-  return (((param_1 & 0xffU) * 0x100 + (param_1 >> 8 & 0xffU)) * 0x100 + (param_1 >> 0x10 & 0xffU))
-         * 0x100 + (param_1 >> 0x18 & 0xffU);
+  return (((l & 0xffU) * 0x100 + (l >> 8 & 0xffU)) * 0x100 + (l >> 0x10 & 0xffU)) * 0x100 +
+         (l >> 0x18 & 0xffU);
 }
 
 
 // 141899000  LongNoSwap  (universal/q_shared.cpp:661)
 
-int __cdecl LongNoSwap(int param_1)
+int __cdecl LongNoSwap(int l)
 
 {
-  return param_1;
+  return l;
 }
 
 
 // 141898F60  Long64Swap  (universal/q_shared.cpp:667)
 
-ulong64 __cdecl Long64Swap(ulong64 param_1)
+ulong64 __cdecl Long64Swap(ulong64 l)
 
 {
-  return (((param_1 >> 0x28 & 0xff) +
-          (((((param_1 >> 8 & 0xff) + (param_1 & 0xff) * 0x100) * 0x100 + (param_1 >> 0x10 & 0xff))
-            * 0x100 + (param_1 >> 0x18 & 0xff)) * 0x100 + (param_1 >> 0x20 & 0xff)) * 0x100) * 0x100
-         + (param_1 >> 0x30 & 0xff)) * 0x100 + (param_1 >> 0x38);
+  return (((l >> 0x28 & 0xff) +
+          (((((l >> 8 & 0xff) + (l & 0xff) * 0x100) * 0x100 + (l >> 0x10 & 0xff)) * 0x100 +
+           (l >> 0x18 & 0xff)) * 0x100 + (l >> 0x20 & 0xff)) * 0x100) * 0x100 + (l >> 0x30 & 0xff))
+         * 0x100 + (l >> 0x38);
 }
 
 
 // 141898F50  Long64NoSwap  (universal/q_shared.cpp:684)
 
-ulong64 __cdecl Long64NoSwap(ulong64 param_1)
+ulong64 __cdecl Long64NoSwap(ulong64 ll)
 
 {
-  return param_1;
+  return ll;
 }
 
 
 // 1418967D0  FloatReadSwap  (universal/q_shared.cpp:690)
 
-float __cdecl FloatReadSwap(int param_1)
+float __cdecl FloatReadSwap(int n)
 
 {
   undefined4 local_res8;
   
-  local_res8._3_1_ = (undefined1)param_1;
+  local_res8._3_1_ = (undefined1)n;
   local_res8._0_3_ =
-       CONCAT12((char)((uint)param_1 >> 8),
-                CONCAT11((char)((uint)param_1 >> 0x10),(char)((uint)param_1 >> 0x18)));
+       CONCAT12((char)((uint)n >> 8),CONCAT11((char)((uint)n >> 0x10),(char)((uint)n >> 0x18)));
   return local_res8;
 }
 
 
 // 1418967C0  FloatReadNoSwap  (universal/q_shared.cpp:708)
 
-float __cdecl FloatReadNoSwap(int param_1)
+float __cdecl FloatReadNoSwap(int n)
 
 {
-  return (float)param_1;
+  return (float)n;
 }
 
 
 // 141896810  FloatWriteSwap  (universal/q_shared.cpp:714)
 
-int __cdecl FloatWriteSwap(float param_1)
+int __cdecl FloatWriteSwap(float f)
 
 {
   undefined4 local_res8;
   
-  local_res8 = CONCAT13(SUB41(param_1,0),
-                        CONCAT12((char)((uint)param_1 >> 8),
-                                 CONCAT11((char)((uint)param_1 >> 0x10),
-                                          (char)((uint)param_1 >> 0x18))));
+  local_res8 = CONCAT13(SUB41(f,0),
+                        CONCAT12((char)((uint)f >> 8),
+                                 CONCAT11((char)((uint)f >> 0x10),(char)((uint)f >> 0x18))));
   return local_res8;
 }
 
 
 // 141896800  FloatWriteNoSwap  (universal/q_shared.cpp:732)
 
-int __cdecl FloatWriteNoSwap(float param_1)
+int __cdecl FloatWriteNoSwap(float f)
 
 {
-  return (int)param_1;
+  return (int)f;
 }
 
 
@@ -845,7 +846,7 @@ void __cdecl Swap_Init(void)
 
 // 141896A10  I_DrawStrlen  (universal/q_shared.cpp:794)
 
-int __cdecl I_DrawStrlen(char *param_1)
+int __cdecl I_DrawStrlen(char *str)
 
 {
   char cVar1;
@@ -853,9 +854,9 @@ int __cdecl I_DrawStrlen(char *param_1)
   int iVar3;
   
   iVar3 = 0;
-  cVar1 = *param_1;
+  cVar1 = *str;
   while (cVar1 != '\0') {
-    if ((((param_1 == (char *)0x0) || (*param_1 != '^')) || (cVar1 = param_1[1], cVar1 == '\0')) ||
+    if ((((str == (char *)0x0) || (*str != '^')) || (cVar1 = str[1], cVar1 == '\0')) ||
        ((cVar1 == '^' || (0x17 < (byte)(cVar1 - 0x27U))))) {
       iVar3 = iVar3 + 1;
       lVar2 = 1;
@@ -863,8 +864,8 @@ int __cdecl I_DrawStrlen(char *param_1)
     else {
       lVar2 = 2;
     }
-    param_1 = param_1 + lVar2;
-    cVar1 = *param_1;
+    str = str + lVar2;
+    cVar1 = *str;
   }
   return iVar3;
 }
@@ -872,24 +873,24 @@ int __cdecl I_DrawStrlen(char *param_1)
 
 // 141896950  I_CleanStr  (universal/q_shared.cpp:816)
 
-char * __cdecl I_CleanStr(char *param_1)
+char * __cdecl I_CleanStr(char *string)
 
 {
   char *pcVar1;
   char cVar2;
   char *pcVar3;
   
-  if (param_1 == (char *)0x0) {
+  if (string == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\q_shared.cpp",0x335,
                        ASSERT_TYPE_ASSERT,"(string)","%s");
   }
-  cVar2 = *param_1;
-  pcVar1 = param_1;
-  pcVar3 = param_1;
+  cVar2 = *string;
+  pcVar1 = string;
+  pcVar3 = string;
   if (cVar2 == '\0') {
-    *param_1 = '\0';
-    return param_1;
+    *string = '\0';
+    return string;
   }
   do {
     if ((cVar2 == '^') && ((byte)(pcVar1[1] - 0x27U) < 0x18)) {
@@ -903,63 +904,63 @@ char * __cdecl I_CleanStr(char *param_1)
     pcVar1 = pcVar1 + 1;
   } while (cVar2 != '\0');
   *pcVar3 = '\0';
-  return param_1;
+  return string;
 }
 
 
 // 141896930  I_CleanChar  (universal/q_shared.cpp:849)
 
-char __cdecl I_CleanChar(char param_1)
+char __cdecl I_CleanChar(char character)
 
 {
-  if (param_1 == -0x6e) {
-    param_1 = '\'';
+  if (character == -0x6e) {
+    character = '\'';
   }
-  return param_1;
+  return character;
 }
 
 
 // 1418955F0  Com_CleanStringForNetwork  (universal/q_shared.cpp:860)
 
-void __cdecl Com_CleanStringForNetwork(char *param_1,char *param_2,int param_3)
+void __cdecl Com_CleanStringForNetwork(char *inString,char *outString,int outStringSize)
 
 {
   char cVar1;
   longlong lVar2;
   
-  if (param_1 == (char *)0x0) {
+  if (inString == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\q_shared.cpp",0x35d,
                        ASSERT_TYPE_ASSERT,"(inString)","%s");
   }
-  memset(param_2,0,(longlong)param_3);
-  if (0 < param_3 + -1) {
-    lVar2 = -(longlong)param_2;
+  memset(outString,0,(longlong)outStringSize);
+  if (0 < outStringSize + -1) {
+    lVar2 = -(longlong)outString;
     do {
-      cVar1 = param_1[lVar2 + (longlong)param_2];
+      cVar1 = inString[lVar2 + (longlong)outString];
       if (cVar1 == '\0') break;
-      if ((cVar1 == -0x6e) || (*param_2 = cVar1, cVar1 == '\"')) {
-        *param_2 = '\'';
+      if ((cVar1 == -0x6e) || (*outString = cVar1, cVar1 == '\"')) {
+        *outString = '\'';
       }
-      param_2 = param_2 + 1;
-    } while (lVar2 + (longlong)param_2 < (longlong)(param_3 + -1));
+      outString = outString + 1;
+    } while (lVar2 + (longlong)outString < (longlong)(outStringSize + -1));
   }
-  *param_2 = '\0';
+  *outString = '\0';
   return;
 }
 
 
 // 141895200  CanKeepStringPointer  (universal/q_shared.cpp:881)
 
-int __cdecl CanKeepStringPointer(char *param_1)
+int __cdecl CanKeepStringPointer(char *string)
 
 {
   char *pcVar1;
   char local_18 [16];
   
-  if ((param_1 < local_18) || (&stack0x00001fe8 <= param_1)) {
+  if ((string < local_18) || (&stack0x00001fe8 <= string)) {
     pcVar1 = Sys_GetValue(1);
-    if ((param_1 < pcVar1) || (pcVar1 + 0xfff < param_1)) {
+    if ((string < pcVar1) || (pcVar1 + 0xfff < string)) {
       return 1;
     }
   }
@@ -969,13 +970,13 @@ int __cdecl CanKeepStringPointer(char *param_1)
 
 // 141899CC0  va  (universal/q_shared.cpp:918)
 
-char * __cdecl va(char *param_1)
+char * __cdecl va(char *format)
 
 {
   int iVar1;
   void *pvVar2;
   uint uVar3;
-  char *pcVar4;
+  char *dest;
   char local_res10 [24];
   
   pvVar2 = Sys_GetValue(1);
@@ -985,9 +986,9 @@ char * __cdecl va(char *param_1)
     uVar3 = (uVar3 - 1 | 0xfffffffe) + 1;
   }
   *(uint *)((longlong)pvVar2 + 0x1000) = uVar3;
-  pcVar4 = (char *)((longlong)iVar1 * 0x800 + (longlong)pvVar2);
-  Com_vsprintf(pcVar4,0x800,param_1,local_res10);
-  return pcVar4;
+  dest = (char *)((longlong)iVar1 * 0x800 + (longlong)pvVar2);
+  Com_vsprintf(dest,0x800,format,local_res10);
+  return dest;
 }
 
 
@@ -995,18 +996,18 @@ char * __cdecl va(char *param_1)
 
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 
-void __cdecl Com_InitThreadData(ThreadContext param_1)
+void __cdecl Com_InitThreadData(ThreadContext threadContext)
 
 {
-  Sys_SetValue(1,va_info + (int)param_1);
-  Sys_SetValue(2,g_com_error + (int)param_1);
+  Sys_SetValue(1,va_info + (int)threadContext);
+  Sys_SetValue(2,g_com_error + (int)threadContext);
   return;
 }
 
 
 // 141899CA0  vtos  (universal/q_shared.cpp:1002)
 
-char * __cdecl vtos(vec3_t *param_1)
+char * __cdecl vtos(vec3_t *v)
 
 {
   char *pcVar1;
@@ -1022,7 +1023,7 @@ char * __cdecl vtos(vec3_t *param_1)
 /* WARNING: Function: __chkstk replaced with injection: alloca_probe */
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl Info_ValueForKeyReentrant(char *param_1,ulong64 param_2,char *param_3,char *param_4)
+void __cdecl Info_ValueForKeyReentrant(char *outText,ulong64 textBufferSize,char *s,char *key)
 
 {
   byte bVar1;
@@ -1040,15 +1041,15 @@ void __cdecl Info_ValueForKeyReentrant(char *param_1,ulong64 param_2,char *param
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_2068;
-  if (param_2 == 0) {
+  if (textBufferSize == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\q_shared.cpp",0x3fa,
                        ASSERT_TYPE_ASSERT,"(textBufferSize > 0)","%s");
   }
-  if ((param_3 != (char *)0x0) && (param_4 != (char *)0x0)) {
-    pbVar5 = (byte *)(param_3 + 1);
-    if (*param_3 != '\\') {
-      pbVar5 = (byte *)param_3;
+  if ((s != (char *)0x0) && (key != (char *)0x0)) {
+    pbVar5 = (byte *)(s + 1);
+    if (*s != '\\') {
+      pbVar5 = (byte *)s;
     }
     uVar6 = 0;
     do {
@@ -1071,7 +1072,7 @@ void __cdecl Info_ValueForKeyReentrant(char *param_1,ulong64 param_2,char *param
       pbVar7 = local_2038;
       lVar9 = 0x7fffffff;
       while( true ) {
-        bVar1 = pbVar7[(longlong)param_4 - (longlong)local_2038];
+        bVar1 = pbVar7[(longlong)key - (longlong)local_2038];
         uVar4 = (uint)bVar1;
         bVar2 = *pbVar7;
         pbVar7 = pbVar7 + 1;
@@ -1110,15 +1111,15 @@ LAB_141897cff:
     } while( true );
   }
 LAB_141897d69:
-  *param_1 = 0;
+  *outText = 0;
   return;
 joined_r0x000141897d32:
   while ((bVar1 != 0x5c && (bVar1 != 0))) {
-    *param_1 = bVar1;
+    *outText = bVar1;
     pbVar5 = pbVar5 + 1;
-    param_1 = param_1 + 1;
+    outText = outText + 1;
     uVar6 = uVar6 + 1;
-    if (param_2 <= uVar6) {
+    if (textBufferSize <= uVar6) {
       Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x144187388);
     }
     bVar1 = *pbVar5;
@@ -1130,14 +1131,14 @@ joined_r0x000141897d32:
 // 141897A80  Info_ValueForKey  (universal/q_shared.cpp:1093)
 // global valueindex 14ff5660c HighGlobal int (4)
 
-char * __cdecl Info_ValueForKey(char *param_1,char *param_2)
+char * __cdecl Info_ValueForKey(char *s,char *key)
 
 {
   bool bVar1;
   char (*paacVar2) [2] [8192];
   longlong lVar3;
   
-  if ((param_1 != (char *)0x0) && (param_2 != (char *)0x0)) {
+  if ((s != (char *)0x0) && (key != (char *)0x0)) {
     valueindex = valueindex ^ 1;
     bVar1 = Sys_IsMainThread();
     if (bVar1) {
@@ -1159,7 +1160,7 @@ char * __cdecl Info_ValueForKey(char *param_1,char *param_2)
       }
     }
     lVar3 = (longlong)valueindex;
-    Info_ValueForKeyReentrant((*paacVar2)[lVar3],0x2000,param_1,param_2);
+    Info_ValueForKeyReentrant((*paacVar2)[lVar3],0x2000,s,key);
     return (*paacVar2)[lVar3];
   }
   return "";
@@ -1168,45 +1169,45 @@ char * __cdecl Info_ValueForKey(char *param_1,char *param_2)
 
 // 141896D00  Info_NextPair  (universal/q_shared.cpp:1140)
 
-void __cdecl Info_NextPair(char **param_1,char *param_2,char *param_3)
+void __cdecl Info_NextPair(char **head,char *key,char *value)
 
 {
   char cVar1;
   char *pcVar2;
   char *pcVar3;
   
-  pcVar2 = *param_1;
+  pcVar2 = *head;
   cVar1 = *pcVar2;
-  *param_2 = '\0';
+  *key = '\0';
   pcVar3 = pcVar2 + 1;
   if (cVar1 != '\\') {
     pcVar3 = pcVar2;
   }
-  *param_3 = '\0';
+  *value = '\0';
   cVar1 = *pcVar3;
   while( true ) {
     if (cVar1 == '\\') {
       pcVar3 = pcVar3 + 1;
-      *param_2 = '\0';
+      *key = '\0';
       cVar1 = *pcVar3;
       while ((cVar1 != '\\' && (cVar1 != '\0'))) {
         pcVar3 = pcVar3 + 1;
-        *param_3 = cVar1;
-        param_3 = param_3 + 1;
+        *value = cVar1;
+        value = value + 1;
         cVar1 = *pcVar3;
       }
-      *param_3 = '\0';
-      *param_1 = pcVar3;
+      *value = '\0';
+      *head = pcVar3;
       return;
     }
     if (cVar1 == '\0') break;
     pcVar3 = pcVar3 + 1;
-    *param_2 = cVar1;
-    param_2 = param_2 + 1;
+    *key = cVar1;
+    key = key + 1;
     cVar1 = *pcVar3;
   }
-  *param_2 = '\0';
-  *param_1 = pcVar3;
+  *key = '\0';
+  *head = pcVar3;
   return;
 }
 
@@ -1216,7 +1217,7 @@ void __cdecl Info_NextPair(char **param_1,char *param_2,char *param_3)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl Info_RemoveKey(char *param_1,char *param_2)
+void __cdecl Info_RemoveKey(char *s,char *key)
 
 {
   char cVar1;
@@ -1234,18 +1235,18 @@ void __cdecl Info_RemoveKey(char *param_1,char *param_2)
   lVar2 = -1;
   do {
     lVar2 = lVar2 + 1;
-  } while (param_1[lVar2] != '\0');
+  } while (s[lVar2] != '\0');
   if (0x3ff < (uint)lVar2) {
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x1441873c8);
   }
-  pcVar3 = strchr(param_2,0x5c);
+  pcVar3 = strchr(key,0x5c);
   if (pcVar3 == (char *)0x0) {
-    cVar4 = *param_1;
+    cVar4 = *s;
     do {
-      pcVar3 = param_1;
+      pcVar3 = s;
       if (cVar4 == '\\') {
-        cVar4 = param_1[1];
-        pcVar3 = param_1 + 1;
+        cVar4 = s[1];
+        pcVar3 = s + 1;
       }
       pcVar5 = local_818;
       while (cVar4 != '\\') {
@@ -1266,23 +1267,23 @@ void __cdecl Info_RemoveKey(char *param_1,char *param_2)
         pcVar3 = pcVar5;
       }
       *puVar6 = 0;
-      pcVar3 = param_2;
+      pcVar3 = key;
       do {
         cVar4 = *pcVar3;
-        cVar1 = pcVar3[(longlong)(local_818 + -(longlong)param_2)];
+        cVar1 = pcVar3[(longlong)(local_818 + -(longlong)key)];
         if (cVar4 != cVar1) break;
         pcVar3 = pcVar3 + 1;
       } while (cVar1 != '\0');
       if (cVar4 == cVar1) {
-        if (param_1 < pcVar5) {
+        if (s < pcVar5) {
           cVar4 = *pcVar5;
           while (cVar4 != '\0') {
-            *param_1 = cVar4;
+            *s = cVar4;
             pcVar5 = pcVar5 + 1;
-            param_1 = param_1 + 1;
+            s = s + 1;
             cVar4 = *pcVar5;
           }
-          *param_1 = '\0';
+          *s = '\0';
           return;
         }
                     /* WARNING: Subroutine does not return */
@@ -1290,7 +1291,7 @@ void __cdecl Info_RemoveKey(char *param_1,char *param_2)
                            ASSERT_TYPE_ASSERT,"(start < s)","%s");
       }
       cVar4 = *pcVar5;
-      param_1 = pcVar5;
+      s = pcVar5;
     } while (cVar4 != '\0');
   }
   return;
@@ -1303,7 +1304,7 @@ void __cdecl Info_RemoveKey(char *param_1,char *param_2)
 /* WARNING: Function: __chkstk replaced with injection: alloca_probe */
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl Info_RemoveKey_Big(char *param_1,char *param_2)
+void __cdecl Info_RemoveKey_Big(char *s,char *key)
 
 {
   char cVar1;
@@ -1323,18 +1324,18 @@ void __cdecl Info_RemoveKey_Big(char *param_1,char *param_2)
   lVar2 = -1;
   do {
     lVar2 = lVar2 + 1;
-  } while (param_1[lVar2] != '\0');
+  } while (s[lVar2] != '\0');
   if (0x3fff < (uint)lVar2) {
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x144187428);
   }
-  pcVar3 = strchr(param_2,0x5c);
+  pcVar3 = strchr(key,0x5c);
   if (pcVar3 == (char *)0x0) {
-    cVar4 = *param_1;
+    cVar4 = *s;
     do {
-      pcVar3 = param_1;
+      pcVar3 = s;
       if (cVar4 == '\\') {
-        cVar4 = param_1[1];
-        pcVar3 = param_1 + 1;
+        cVar4 = s[1];
+        pcVar3 = s + 1;
       }
       pcVar5 = local_4018;
       while (cVar4 != '\\') {
@@ -1355,23 +1356,23 @@ void __cdecl Info_RemoveKey_Big(char *param_1,char *param_2)
         pcVar3 = pcVar5;
       }
       *puVar6 = 0;
-      pcVar3 = param_2;
+      pcVar3 = key;
       do {
         cVar4 = *pcVar3;
-        cVar1 = pcVar3[(longlong)(local_4018 + -(longlong)param_2)];
+        cVar1 = pcVar3[(longlong)(local_4018 + -(longlong)key)];
         if (cVar4 != cVar1) break;
         pcVar3 = pcVar3 + 1;
       } while (cVar1 != '\0');
       if (cVar4 == cVar1) {
-        if (param_1 < pcVar5) {
+        if (s < pcVar5) {
           cVar4 = *pcVar5;
           while (cVar4 != '\0') {
-            *param_1 = cVar4;
+            *s = cVar4;
             pcVar5 = pcVar5 + 1;
-            param_1 = param_1 + 1;
+            s = s + 1;
             cVar4 = *pcVar5;
           }
-          *param_1 = '\0';
+          *s = '\0';
           return;
         }
                     /* WARNING: Subroutine does not return */
@@ -1379,7 +1380,7 @@ void __cdecl Info_RemoveKey_Big(char *param_1,char *param_2)
                            ASSERT_TYPE_ASSERT,"(start < s)","%s");
       }
       cVar4 = *pcVar5;
-      param_1 = pcVar5;
+      s = pcVar5;
     } while (cVar4 != '\0');
   }
   return;
@@ -1388,14 +1389,14 @@ void __cdecl Info_RemoveKey_Big(char *param_1,char *param_2)
 
 // 141897A30  Info_Validate  (universal/q_shared.cpp:1321)
 
-int __cdecl Info_Validate(char *param_1)
+int __cdecl Info_Validate(char *s)
 
 {
   char *pcVar1;
   
-  pcVar1 = strchr(param_1,0x22);
+  pcVar1 = strchr(s,0x22);
   if (pcVar1 == (char *)0x0) {
-    pcVar1 = strchr(param_1,0x3b);
+    pcVar1 = strchr(s,0x3b);
     if (pcVar1 == (char *)0x0) {
       return 1;
     }
@@ -1409,7 +1410,7 @@ int __cdecl Info_Validate(char *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl Info_SetValueForKey(char *param_1,char *param_2,char *param_3)
+void __cdecl Info_SetValueForKey(char *s,char *key,char *value)
 
 {
   char *pcVar1;
@@ -1428,7 +1429,7 @@ void __cdecl Info_SetValueForKey(char *param_1,char *param_2,char *param_3)
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_888;
-  if (param_3 == (char *)0x0) {
+  if (value == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\q_shared.cpp",0x546,
                        ASSERT_TYPE_ASSERT,"(value)","%s");
@@ -1436,14 +1437,14 @@ void __cdecl Info_SetValueForKey(char *param_1,char *param_2,char *param_3)
   lVar5 = -1;
   do {
     lVar5 = lVar5 + 1;
-  } while (param_1[lVar5] != '\0');
+  } while (s[lVar5] != '\0');
   if ((uint)lVar5 < 0x400) {
     uVar8 = 0;
     uVar9 = uVar8;
     uVar11 = uVar8;
     do {
       iVar4 = (int)uVar11;
-      cVar2 = param_3[uVar9];
+      cVar2 = value[uVar9];
       if (cVar2 == '\0') break;
       if ((0x3a < (byte)(cVar2 - 0x22U)) ||
          ((0x400000002000001U >> ((longlong)(char)(cVar2 - 0x22U) & 0x3fU) & 1) == 0)) {
@@ -1470,22 +1471,22 @@ void __cdecl Info_SetValueForKey(char *param_1,char *param_2,char *param_3)
       __report_rangecheckfailure();
     }
     local_848[iVar4] = '\0';
-    pcVar7 = strchr(param_2,0x5c);
+    pcVar7 = strchr(key,0x5c);
     if (pcVar7 != (char *)0x0) {
       Com_Printf(0x10,"Can\'t use keys with a \\\nkey: \'%s\'\nvalue: \'%s\'");
       return;
     }
-    pcVar7 = strchr(param_2,0x3b);
+    pcVar7 = strchr(key,0x3b);
     if (pcVar7 != (char *)0x0) {
       Com_Printf(0x10,"Can\'t use keys with a semicolon\nkey: \'%s\'\nvalue: \'%s\'");
       return;
     }
-    pcVar7 = strchr(param_2,0x22);
+    pcVar7 = strchr(key,0x22);
     if (pcVar7 != (char *)0x0) {
       Com_Printf(0x10,"Can\'t use keys with a \"\nkey: \'%s\'\nvalue: \'%s\'");
       return;
     }
-    Info_RemoveKey(param_1,param_2);
+    Info_RemoveKey(s,key);
     if (local_848[0] == '\0') {
       return;
     }
@@ -1494,7 +1495,7 @@ void __cdecl Info_SetValueForKey(char *param_1,char *param_2,char *param_3)
       lVar6 = -1;
       do {
         lVar6 = lVar6 + 1;
-      } while (param_1[lVar6] != '\0');
+      } while (s[lVar6] != '\0');
       do {
         lVar10 = lVar5 + 1;
         lVar3 = lVar5 + 0x401;
@@ -1505,7 +1506,7 @@ void __cdecl Info_SetValueForKey(char *param_1,char *param_2,char *param_3)
                    "Info string length exceeded\nkey: \'%s\'\nvalue: \'%s\'\nInfo string:\n%s\n");
         return;
       }
-      pcVar7 = param_1 + -1;
+      pcVar7 = s + -1;
       do {
         pcVar1 = pcVar7 + 1;
         pcVar7 = pcVar7 + 1;
@@ -1534,7 +1535,7 @@ void __cdecl Info_SetValueForKey(char *param_1,char *param_2,char *param_3)
 /* WARNING: Function: __chkstk replaced with injection: alloca_probe */
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl Info_SetValueForKey_Big(char *param_1,char *param_2,char *param_3)
+void __cdecl Info_SetValueForKey_Big(char *s,char *key,char *value)
 
 {
   char *pcVar1;
@@ -1553,7 +1554,7 @@ void __cdecl Info_SetValueForKey_Big(char *param_1,char *param_2,char *param_3)
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_8088;
-  if (param_3 == (char *)0x0) {
+  if (value == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\q_shared.cpp",0x596,
                        ASSERT_TYPE_ASSERT,"(value)","%s");
@@ -1561,14 +1562,14 @@ void __cdecl Info_SetValueForKey_Big(char *param_1,char *param_2,char *param_3)
   lVar5 = -1;
   do {
     lVar5 = lVar5 + 1;
-  } while (param_1[lVar5] != '\0');
+  } while (s[lVar5] != '\0');
   if ((uint)lVar5 < 0x4000) {
     uVar8 = 0;
     uVar9 = uVar8;
     uVar11 = uVar8;
     do {
       iVar4 = (int)uVar11;
-      cVar2 = param_3[uVar9];
+      cVar2 = value[uVar9];
       if (cVar2 == '\0') break;
       if ((0x3a < (byte)(cVar2 - 0x22U)) ||
          ((0x400000002000001U >> ((longlong)(char)(cVar2 - 0x22U) & 0x3fU) & 1) == 0)) {
@@ -1595,22 +1596,22 @@ void __cdecl Info_SetValueForKey_Big(char *param_1,char *param_2,char *param_3)
       __report_rangecheckfailure();
     }
     local_8048[iVar4] = '\0';
-    pcVar7 = strchr(param_2,0x5c);
+    pcVar7 = strchr(key,0x5c);
     if (pcVar7 != (char *)0x0) {
       Com_Printf(0x10,"Can\'t use keys with a \\\nkey: \'%s\'\nvalue: \'%s\'");
       return;
     }
-    pcVar7 = strchr(param_2,0x3b);
+    pcVar7 = strchr(key,0x3b);
     if (pcVar7 != (char *)0x0) {
       Com_Printf(0x10,"Can\'t use keys with a semicolon\nkey: \'%s\'\nvalue: \'%s\'");
       return;
     }
-    pcVar7 = strchr(param_2,0x22);
+    pcVar7 = strchr(key,0x22);
     if (pcVar7 != (char *)0x0) {
       Com_Printf(0x10,"Can\'t use keys with a \"\nkey: \'%s\'\nvalue: \'%s\'");
       return;
     }
-    Info_RemoveKey_Big(param_1,param_2);
+    Info_RemoveKey_Big(s,key);
     if (local_8048[0] == '\0') {
       return;
     }
@@ -1619,7 +1620,7 @@ void __cdecl Info_SetValueForKey_Big(char *param_1,char *param_2,char *param_3)
       lVar6 = -1;
       do {
         lVar6 = lVar6 + 1;
-      } while (param_1[lVar6] != '\0');
+      } while (s[lVar6] != '\0');
       do {
         lVar10 = lVar5 + 1;
         lVar3 = lVar5 + 0x4001;
@@ -1631,7 +1632,7 @@ void __cdecl Info_SetValueForKey_Big(char *param_1,char *param_2,char *param_3)
                   );
         return;
       }
-      pcVar7 = param_1 + -1;
+      pcVar7 = s + -1;
       do {
         pcVar1 = pcVar7 + 1;
         pcVar7 = pcVar7 + 1;
@@ -1660,72 +1661,72 @@ void __cdecl Info_SetValueForKey_Big(char *param_1,char *param_2,char *param_3)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl Info_CopyValues(char *param_1,char *param_2,char **param_3,int param_4)
+void __cdecl Info_CopyValues(char *dest,char *source,char **keys,int keyCount)
 
 {
   char cVar1;
-  char *pcVar2;
-  longlong lVar3;
-  bool bVar4;
-  char (*paacVar5) [2] [8192];
-  char *pcVar6;
-  longlong lVar7;
+  char *key;
+  longlong lVar2;
+  bool bVar3;
+  char (*paacVar4) [2] [8192];
+  char *outText;
+  longlong lVar5;
   undefined1 auStackY_478 [32];
   char local_448 [1024];
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_478;
-  if (param_1 == (char *)0x0) {
+  if (dest == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\q_shared.cpp",0x5e2,
                        ASSERT_TYPE_ASSERT,"(dest)","%s");
   }
-  if (param_2 != (char *)0x0) {
-    if (param_3 == (char **)0x0) {
+  if (source != (char *)0x0) {
+    if (keys == (char **)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\q_shared.cpp",0x5e4,
                          ASSERT_TYPE_ASSERT,"(keys)","%s");
     }
-    if (0 < param_4) {
-      lVar7 = 0;
+    if (0 < keyCount) {
+      lVar5 = 0;
       do {
-        pcVar2 = param_3[lVar7];
-        if ((param_2 == (char *)0x0) || (pcVar2 == (char *)0x0)) {
-          pcVar6 = "";
+        key = keys[lVar5];
+        if ((source == (char *)0x0) || (key == (char *)0x0)) {
+          outText = "";
         }
         else {
           valueindex = valueindex ^ 1;
-          bVar4 = Sys_IsMainThread();
-          if (bVar4) {
-            paacVar5 = value1;
+          bVar3 = Sys_IsMainThread();
+          if (bVar3) {
+            paacVar4 = value1;
           }
           else {
-            bVar4 = Sys_IsServerThread();
-            if (bVar4) {
-              paacVar5 = (char (*) [2] [8192])0x14ff4a010;
+            bVar3 = Sys_IsServerThread();
+            if (bVar3) {
+              paacVar4 = (char (*) [2] [8192])0x14ff4a010;
             }
             else {
-              bVar4 = Sys_IsRenderThread();
-              if (!bVar4) {
+              bVar3 = Sys_IsRenderThread();
+              if (!bVar3) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\q_shared.cpp",
                                    0x462,ASSERT_TYPE_ASSERT,"(Sys_IsRenderThread())","%s");
               }
-              paacVar5 = (char (*) [2] [8192])0x14ff46010;
+              paacVar4 = (char (*) [2] [8192])0x14ff46010;
             }
           }
-          pcVar6 = (*paacVar5)[valueindex];
-          Info_ValueForKeyReentrant(pcVar6,0x2000,param_2,pcVar2);
+          outText = (*paacVar4)[valueindex];
+          Info_ValueForKeyReentrant(outText,0x2000,source,key);
         }
-        lVar3 = -(longlong)pcVar6;
+        lVar2 = -(longlong)outText;
         do {
-          cVar1 = (*(char (*) [8192])pcVar6)[0];
-          (local_448 + lVar3)[(longlong)*(char (*) [8192])pcVar6] = cVar1;
-          pcVar6 = *(char (*) [8192])pcVar6 + 1;
+          cVar1 = (*(char (*) [8192])outText)[0];
+          (local_448 + lVar2)[(longlong)*(char (*) [8192])outText] = cVar1;
+          outText = *(char (*) [8192])outText + 1;
         } while (cVar1 != '\0');
-        Info_SetValueForKey(param_1,param_3[lVar7],local_448);
-        lVar7 = lVar7 + 1;
-      } while (lVar7 < param_4);
+        Info_SetValueForKey(dest,keys[lVar5],local_448);
+        lVar5 = lVar5 + 1;
+      } while (lVar5 < keyCount);
     }
     return;
   }
@@ -1752,13 +1753,13 @@ void __cdecl Info_CopyValues(char *param_1,char *param_2,char **param_3,int para
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Com_ParseEffect(FxCombinedDef *param_1,char *param_2)
+void __cdecl Com_ParseEffect(FxCombinedDef *fxCombinedDef,char *assetName)
 
 {
   ParticleSystemDef *pPVar1;
   
-  pPVar1 = ParticleSystem_Register(param_2);
-  param_1->particleSystemDef = pPVar1;
+  pPVar1 = ParticleSystem_Register(assetName);
+  fxCombinedDef->particleSystemDef = pPVar1;
   return;
 }
 
@@ -1787,8 +1788,8 @@ void __cdecl Com_ParseEffect(FxCombinedDef *param_1,char *param_2)
 
 void __cdecl
 UpdateStandardFieldValue
-          (uchar *param_1,uchar *param_2,gdtField_t *param_3,bool *param_4,
-          _func___cdecl_void_uchar_ptr_char_ptr *param_5)
+          (uchar *pStruct,uchar *gdtData,gdtField_t *pField,bool *error,
+          _func___cdecl_void_uchar_ptr_char_ptr *parseStrcpy)
 
 {
   longlong lVar1;
@@ -1814,105 +1815,105 @@ UpdateStandardFieldValue
   WeaponAttachment *pWVar21;
   FootstepVFX *pFVar22;
   byte bVar23;
-  byte *pbVar24;
-  uchar *puVar25;
-  float fVar26;
+  byte *name;
+  uchar *puVar24;
+  float fVar25;
   undefined1 auStackY_a8 [32];
   char acStack_78 [64];
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_a8;
-  lVar1 = param_3->gdtOffset;
-  pbVar24 = *(byte **)(param_2 + lVar1);
-  iVar3 = (int)pbVar24;
-  switch(param_3->iFieldType) {
+  lVar1 = pField->gdtOffset;
+  name = *(byte **)(gdtData + lVar1);
+  iVar3 = (int)name;
+  switch(pField->iFieldType) {
   case 0:
-    if (pbVar24 != (byte *)0x0) {
-      (*param_5)(param_1 + param_3->iOffset,(char *)pbVar24);
+    if (name != (byte *)0x0) {
+      (*parseStrcpy)(pStruct + pField->iOffset,(char *)name);
     }
     break;
   case 1:
-    if (pbVar24 != (byte *)0x0) {
-      Core_strcpy_and_fill_zero((char *)(param_1 + param_3->iOffset),0x400,(char *)pbVar24);
+    if (name != (byte *)0x0) {
+      Core_strcpy_and_fill_zero((char *)(pStruct + pField->iOffset),0x400,(char *)name);
     }
     break;
   case 2:
-    if (pbVar24 != (byte *)0x0) {
-      Core_strcpy_and_fill_zero((char *)(param_1 + param_3->iOffset),0x40,(char *)pbVar24);
+    if (name != (byte *)0x0) {
+      Core_strcpy_and_fill_zero((char *)(pStruct + pField->iOffset),0x40,(char *)name);
     }
     break;
   case 3:
-    if (pbVar24 != (byte *)0x0) {
-      Core_strcpy_and_fill_zero((char *)(param_1 + param_3->iOffset),0x100,(char *)pbVar24);
+    if (name != (byte *)0x0) {
+      Core_strcpy_and_fill_zero((char *)(pStruct + pField->iOffset),0x100,(char *)name);
     }
     break;
   case 4:
-    *(int *)(param_1 + param_3->iOffset) = iVar3;
+    *(int *)(pStruct + pField->iOffset) = iVar3;
     break;
   case 5:
-    *(uint *)(param_1 + param_3->iOffset) = (uint)((uchar)pbVar24 != '\0');
+    *(uint *)(pStruct + pField->iOffset) = (uint)((uchar)name != '\0');
     break;
   case 6:
-    param_1[param_3->iOffset] = (uchar)pbVar24;
+    pStruct[pField->iOffset] = (uchar)name;
     break;
   case 7:
-    *(int *)(param_1 + param_3->iOffset) = iVar3;
+    *(int *)(pStruct + pField->iOffset) = iVar3;
     break;
   case 8:
-    if (pbVar24 != (byte *)0x0) {
-      puVar25 = param_1 + param_3->iOffset;
-      puVar25[0] = '\0';
-      puVar25[1] = '\0';
-      puVar25[2] = '\0';
-      puVar25[3] = '\0';
-      puVar25[4] = '\0';
-      puVar25[5] = '\0';
-      puVar25[6] = '\0';
-      puVar25[7] = '\0';
-      puVar25[8] = '\0';
-      puVar25[9] = '\0';
-      puVar25[10] = '\0';
-      puVar25[0xb] = '\0';
-      puVar25[0xc] = '\0';
-      puVar25[0xd] = '\0';
-      puVar25[0xe] = '\0';
-      puVar25[0xf] = '\0';
-      iVar3 = sscanf((char *)pbVar24,"%f %f %f %f");
+    if (name != (byte *)0x0) {
+      puVar24 = pStruct + pField->iOffset;
+      puVar24[0] = '\0';
+      puVar24[1] = '\0';
+      puVar24[2] = '\0';
+      puVar24[3] = '\0';
+      puVar24[4] = '\0';
+      puVar24[5] = '\0';
+      puVar24[6] = '\0';
+      puVar24[7] = '\0';
+      puVar24[8] = '\0';
+      puVar24[9] = '\0';
+      puVar24[10] = '\0';
+      puVar24[0xb] = '\0';
+      puVar24[0xc] = '\0';
+      puVar24[0xd] = '\0';
+      puVar24[0xe] = '\0';
+      puVar24[0xf] = '\0';
+      iVar3 = sscanf((char *)name,"%f %f %f %f");
       if (iVar3 != 4) {
         Com_PrintError(1,"Expected 4 floats instead of \'%s\'\n");
       }
     }
     break;
   case 9:
-    *(float *)(param_1 + param_3->iOffset) = *(float *)(param_2 + lVar1) * 17.6;
+    *(float *)(pStruct + pField->iOffset) = *(float *)(gdtData + lVar1) * 17.6;
     break;
   case 10:
-    *(int *)(param_1 + param_3->iOffset) = (int)(*(float *)(param_2 + lVar1) * 1000.0);
+    *(int *)(pStruct + pField->iOffset) = (int)(*(float *)(gdtData + lVar1) * 1000.0);
     break;
   case 0xb:
-    if (pbVar24 != (byte *)0x0) {
-      sVar4 = SL_GetLowercaseString((char *)pbVar24,0);
-      *(scr_string_t *)(param_1 + param_3->iOffset) = sVar4;
+    if (name != (byte *)0x0) {
+      sVar4 = SL_GetLowercaseString((char *)name,0);
+      *(scr_string_t *)(pStruct + pField->iOffset) = sVar4;
     }
     break;
   case 0xc:
-    if (pbVar24 != (byte *)0x0) {
-      lVar1 = param_3->iOffset;
-      pPVar5 = ParticleSystem_Register((char *)pbVar24);
-      *(ParticleSystemDef **)(param_1 + lVar1) = pPVar5;
+    if (name != (byte *)0x0) {
+      lVar1 = pField->iOffset;
+      pPVar5 = ParticleSystem_Register((char *)name);
+      *(ParticleSystemDef **)(pStruct + lVar1) = pPVar5;
     }
     break;
   case 0xd:
-    if (pbVar24 != (byte *)0x0) {
-      pXVar6 = R_RegisterModel((char *)pbVar24);
-      *(XModel **)(param_1 + param_3->iOffset) = pXVar6;
+    if (name != (byte *)0x0) {
+      pXVar6 = R_RegisterModel((char *)name);
+      *(XModel **)(pStruct + pField->iOffset) = pXVar6;
       if (pXVar6 == (XModel *)0x0) {
-        *param_4 = true;
+        *error = true;
       }
     }
     break;
   default:
-    if (param_3->iFieldType < 0) {
+    if (pField->iFieldType < 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\q_shared.cpp",0x6f7,
                          ASSERT_TYPE_ASSERT,"",
@@ -1924,147 +1925,147 @@ UpdateStandardFieldValue
                        "UpdateStandardFieldValue is out of sync with the csParseFieldType_t enum list\n"
                       );
   case 0xf:
-    if (pbVar24 != (byte *)0x0) {
-      pGVar8 = Image_Register((char *)pbVar24,IMAGE_TRACK_MISC);
-      *(GfxImage **)(param_1 + param_3->iOffset) = pGVar8;
+    if (name != (byte *)0x0) {
+      pGVar8 = Image_Register((char *)name,IMAGE_TRACK_MISC);
+      *(GfxImage **)(pStruct + pField->iOffset) = pGVar8;
     }
     break;
   case 0x10:
-    if (pbVar24 != (byte *)0x0) {
-      lVar1 = param_3->iOffset;
-      pMVar7 = Material_RegisterHandle((char *)pbVar24,IMAGE_TRACK_MISC);
-      *(Material **)(param_1 + lVar1) = pMVar7;
+    if (name != (byte *)0x0) {
+      lVar1 = pField->iOffset;
+      pMVar7 = Material_RegisterHandle((char *)name,IMAGE_TRACK_MISC);
+      *(Material **)(pStruct + lVar1) = pMVar7;
     }
     break;
   case 0x11:
-    if (pbVar24 != (byte *)0x0) {
-      param_1[param_3->iOffset] = '\x01';
+    if (name != (byte *)0x0) {
+      pStruct[pField->iOffset] = '\x01';
     }
     break;
   case 0x12:
-    if (pbVar24 != (byte *)0x0) {
-      SVar9 = SND_FindAliasLookup((char *)pbVar24);
-      *(char **)(param_1 + param_3->iOffset) = SVar9.name;
+    if (name != (byte *)0x0) {
+      SVar9 = SND_FindAliasLookup((char *)name);
+      *(char **)(pStruct + pField->iOffset) = SVar9.name;
     }
     break;
   case 0x13:
-    if (pbVar24 != (byte *)0x0) {
-      bVar2 = *pbVar24;
+    if (name != (byte *)0x0) {
+      bVar2 = *name;
       if (bVar2 == 0) {
-        puVar25 = param_1 + param_3->iOffset;
-        puVar25[0] = '\0';
-        puVar25[1] = '\0';
-        puVar25[2] = '\0';
-        puVar25[3] = '\0';
+        puVar24 = pStruct + pField->iOffset;
+        puVar24[0] = '\0';
+        puVar24[1] = '\0';
+        puVar24[2] = '\0';
+        puVar24[3] = '\0';
       }
       else {
         iVar3 = 0x1505;
         do {
-          pbVar24 = pbVar24 + 1;
+          name = name + 1;
           bVar23 = bVar2 | 0x20;
           if (0x19 < (int)(char)bVar2 - 0x41U) {
             bVar23 = bVar2;
           }
           iVar3 = iVar3 * 0x1003f + (int)(char)bVar23;
-          bVar2 = *pbVar24;
+          bVar2 = *name;
         } while (bVar2 != 0);
         if (iVar3 == 0) {
           iVar3 = 1;
         }
-        *(int *)(param_1 + param_3->iOffset) = iVar3;
+        *(int *)(pStruct + pField->iOffset) = iVar3;
       }
     }
     break;
   case 0x14:
-    if (pbVar24 != (byte *)0x0) {
-      pTVar10 = Tracer_Register((char *)pbVar24);
-      *(TracerDef **)(param_1 + param_3->iOffset) = pTVar10;
+    if (name != (byte *)0x0) {
+      pTVar10 = Tracer_Register((char *)name);
+      *(TracerDef **)(pStruct + pField->iOffset) = pTVar10;
     }
     break;
   case 0x15:
-    if (pbVar24 != (byte *)0x0) {
-      pLVar15 = Laser_Register((char *)pbVar24);
-      *(LaserDef **)(param_1 + param_3->iOffset) = pLVar15;
+    if (name != (byte *)0x0) {
+      pLVar15 = Laser_Register((char *)name);
+      *(LaserDef **)(pStruct + pField->iOffset) = pLVar15;
     }
     break;
   case 0x16:
-    if (pbVar24 != (byte *)0x0) {
-      pSVar16 = Suit_Register((char *)pbVar24);
-      *(SuitDef **)(param_1 + param_3->iOffset) = pSVar16;
+    if (name != (byte *)0x0) {
+      pSVar16 = Suit_Register((char *)name);
+      *(SuitDef **)(pStruct + pField->iOffset) = pSVar16;
     }
     break;
   case 0x17:
-    if (pbVar24 != (byte *)0x0) {
-      pGVar17 = Gesture_Register((char *)pbVar24);
-      *(Gesture **)(param_1 + param_3->iOffset) = pGVar17;
+    if (name != (byte *)0x0) {
+      pGVar17 = Gesture_Register((char *)name);
+      *(Gesture **)(pStruct + pField->iOffset) = pGVar17;
     }
     break;
   case 0x18:
-    if (pbVar24 != (byte *)0x0) {
-      pRVar11 = RumbleInfo_Register((char *)pbVar24);
-      *(RumbleInfo **)(param_1 + param_3->iOffset) = pRVar11;
+    if (name != (byte *)0x0) {
+      pRVar11 = RumbleInfo_Register((char *)name);
+      *(RumbleInfo **)(pStruct + pField->iOffset) = pRVar11;
     }
     break;
   case 0x19:
-    if (pbVar24 != (byte *)0x0) {
-      pWVar12 = WeaponAnimPackage_Register((char *)pbVar24);
-      *(WeaponAnimPackage **)(param_1 + param_3->iOffset) = pWVar12;
+    if (name != (byte *)0x0) {
+      pWVar12 = WeaponAnimPackage_Register((char *)name);
+      *(WeaponAnimPackage **)(pStruct + pField->iOffset) = pWVar12;
     }
     break;
   case 0x1a:
-    if (pbVar24 != (byte *)0x0) {
-      pWVar13 = WeaponSFXPackage_Register((char *)pbVar24);
-      *(WeaponSFXPackage **)(param_1 + param_3->iOffset) = pWVar13;
+    if (name != (byte *)0x0) {
+      pWVar13 = WeaponSFXPackage_Register((char *)name);
+      *(WeaponSFXPackage **)(pStruct + pField->iOffset) = pWVar13;
     }
     break;
   case 0x1b:
-    if (pbVar24 != (byte *)0x0) {
-      pWVar14 = WeaponVFXPackage_Register((char *)pbVar24);
-      *(WeaponVFXPackage **)(param_1 + param_3->iOffset) = pWVar14;
+    if (name != (byte *)0x0) {
+      pWVar14 = WeaponVFXPackage_Register((char *)name);
+      *(WeaponVFXPackage **)(pStruct + pField->iOffset) = pWVar14;
     }
     break;
   case 0x1c:
-    fVar26 = powf(10.0,*(float *)(param_2 + lVar1) * 0.05);
-    fVar26 = I_fclamp(fVar26,0.0,256.0);
-    *(float *)(param_1 + param_3->iOffset) = fVar26;
+    fVar25 = powf(10.0,*(float *)(gdtData + lVar1) * 0.05);
+    fVar25 = I_fclamp(fVar25,0.0,256.0);
+    *(float *)(pStruct + pField->iOffset) = fVar25;
     break;
   case 0x1d:
-    *(float *)(param_1 + param_3->iOffset) = (float)iVar3;
+    *(float *)(pStruct + pField->iOffset) = (float)iVar3;
     break;
   case 0x1e:
-    if (pbVar24 != (byte *)0x0) {
-      pCVar18 = CinematicMotion_Register((char *)pbVar24);
-      *(CinematicMotionDef **)(param_1 + param_3->iOffset) = pCVar18;
+    if (name != (byte *)0x0) {
+      pCVar18 = CinematicMotion_Register((char *)name);
+      *(CinematicMotionDef **)(pStruct + pField->iOffset) = pCVar18;
     }
     break;
   case 0x1f:
-    if (pbVar24 != (byte *)0x0) {
-      pXVar19 = XCam_Register((char *)pbVar24);
-      *(XCam **)(param_1 + param_3->iOffset) = pXVar19;
+    if (name != (byte *)0x0) {
+      pXVar19 = XCam_Register((char *)name);
+      *(XCam **)(pStruct + pField->iOffset) = pXVar19;
     }
     break;
   case 0x20:
-    if (pbVar24 != (byte *)0x0) {
+    if (name != (byte *)0x0) {
       Com_sprintf(acStack_78,0x40,"vision/%s.vision");
-      (*param_5)(param_1 + param_3->iOffset,acStack_78);
+      (*parseStrcpy)(pStruct + pField->iOffset,acStack_78);
     }
     break;
   case 0x21:
-    if (pbVar24 != (byte *)0x0) {
-      pCVar20 = Camera_Register((char *)pbVar24);
-      *(CameraDef **)(param_1 + param_3->iOffset) = pCVar20;
+    if (name != (byte *)0x0) {
+      pCVar20 = Camera_Register((char *)name);
+      *(CameraDef **)(pStruct + pField->iOffset) = pCVar20;
     }
     break;
   case 0x22:
-    if (pbVar24 != (byte *)0x0) {
-      pWVar21 = BG_RegisterAttachment((char *)pbVar24);
-      *(WeaponAttachment **)(param_1 + param_3->iOffset) = pWVar21;
+    if (name != (byte *)0x0) {
+      pWVar21 = BG_RegisterAttachment((char *)name);
+      *(WeaponAttachment **)(pStruct + pField->iOffset) = pWVar21;
     }
     break;
   case 0x23:
-    if (pbVar24 != (byte *)0x0) {
-      pFVar22 = FootstepVFX_Register((char *)pbVar24);
-      *(FootstepVFX **)(param_1 + param_3->iOffset) = pFVar22;
+    if (name != (byte *)0x0) {
+      pFVar22 = FootstepVFX_Register((char *)name);
+      *(FootstepVFX **)(pStruct + pField->iOffset) = pFVar22;
     }
   }
   return;
@@ -2074,9 +2075,10 @@ UpdateStandardFieldValue
 // 141899050  ParseGdtBinToStruct  (universal/q_shared.cpp:1791)
 
 int __cdecl
-ParseGdtBinToStruct(uchar *param_1,gdtField_t *param_2,int param_3,void *param_4,int param_5,
-                   _func___cdecl_int_uchar_ptr_uchar_ptr_gdtField_t_ptr *param_6,
-                   _func___cdecl_void_uchar_ptr_char_ptr *param_7)
+ParseGdtBinToStruct(uchar *pStruct,gdtField_t *pFieldList,int iNumFields,void *gdtData,
+                   int iMaxFieldTypes,
+                   _func___cdecl_int_uchar_ptr_uchar_ptr_gdtField_t_ptr *parseSpecialFieldType,
+                   _func___cdecl_void_uchar_ptr_char_ptr *parseStrcpy)
 
 {
   int iVar1;
@@ -2086,26 +2088,26 @@ ParseGdtBinToStruct(uchar *param_1,gdtField_t *param_2,int param_3,void *param_4
   
   iVar2 = 0;
   local_res18[0] = false;
-  if (0 < param_3) {
-    piVar3 = &param_2->iFieldType;
-    if (param_3 < 1) goto LAB_141899167;
+  if (0 < iNumFields) {
+    piVar3 = &pFieldList->iFieldType;
+    if (iNumFields < 1) goto LAB_141899167;
     do {
       if (*piVar3 < 0x24) {
-        UpdateStandardFieldValue(param_1,param_4,param_2 + iVar2,local_res18,param_7);
+        UpdateStandardFieldValue(pStruct,gdtData,pFieldList + iVar2,local_res18,parseStrcpy);
         if (local_res18[0] != false) {
           return 0;
         }
       }
-      else if ((param_5 < 1) || (param_5 <= *piVar3)) {
+      else if ((iMaxFieldTypes < 1) || (iMaxFieldTypes <= *piVar3)) {
         Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x144187800);
       }
       else {
-        if (param_6 == (_func___cdecl_int_uchar_ptr_uchar_ptr_gdtField_t_ptr *)0x0) {
+        if (parseSpecialFieldType == (_func___cdecl_int_uchar_ptr_uchar_ptr_gdtField_t_ptr *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\q_shared.cpp",0x71b,
                              ASSERT_TYPE_ASSERT,"(parseSpecialFieldType != 0)","%s");
         }
-        iVar1 = (*param_6)(param_1,param_4,param_2 + iVar2);
+        iVar1 = (*parseSpecialFieldType)(pStruct,gdtData,pFieldList + iVar2);
         if (iVar1 == 0) {
           return 0;
         }
@@ -2113,7 +2115,7 @@ ParseGdtBinToStruct(uchar *param_1,gdtField_t *param_2,int param_3,void *param_4
 LAB_141899167:
       iVar2 = iVar2 + 1;
       piVar3 = piVar3 + 6;
-    } while (iVar2 < param_3);
+    } while (iVar2 < iNumFields);
   }
   return 1;
 }
@@ -2121,29 +2123,29 @@ LAB_141899167:
 
 // 141896850  GetLeanFraction  (universal/q_shared.cpp:1853)
 
-float __cdecl GetLeanFraction(float param_1)
+float __cdecl GetLeanFraction(float fFrac)
 
 {
-  return (2.0 - ABS(param_1)) * param_1;
+  return (2.0 - ABS(fFrac)) * fFrac;
 }
 
 
 // 141899430  UnGetLeanFraction  (universal/q_shared.cpp:1866)
 
-float __cdecl UnGetLeanFraction(float param_1)
+float __cdecl UnGetLeanFraction(float fFrac)
 
 {
-  if (param_1 < 0.0) {
+  if (fFrac < 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\q_shared.cpp",0x74b,
                        ASSERT_TYPE_ASSERT,"(fFrac >= 0)","%s");
   }
-  if (1.0 < param_1) {
+  if (1.0 < fFrac) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\q_shared.cpp",0x74c,
                        ASSERT_TYPE_ASSERT,"(fFrac <= 1.f)","%s");
   }
-  return 1.0 - SQRT(1.0 - param_1);
+  return 1.0 - SQRT(1.0 - fFrac);
 }
 
 
@@ -2153,8 +2155,8 @@ float __cdecl UnGetLeanFraction(float param_1)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __cdecl
-AddLeanToPosition(vec3_t *param_1,vec3_t *param_2,vec3_t *param_3,float param_4,float param_5,
-                 float param_6)
+AddLeanToPosition(vec3_t *position,vec3_t *forward,vec3_t *right,float fLeanFrac,float fViewRoll,
+                 float fLeanDist)
 
 {
   float fVar1;
@@ -2163,13 +2165,13 @@ AddLeanToPosition(vec3_t *param_1,vec3_t *param_2,vec3_t *param_3,float param_4,
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStack_58;
-  if (param_4 != 0.0) {
-    fVar1 = (2.0 - ABS(param_4)) * param_4;
-    RotatePointAroundVector(&local_38,param_2,param_3,fVar1 * param_5);
-    fVar1 = fVar1 * param_6;
-    param_1->v[0] = fVar1 * local_38.v[0] + param_1->v[0];
-    param_1->v[1] = fVar1 * local_38.v[1] + param_1->v[1];
-    param_1->v[2] = fVar1 * local_38.v[2] + param_1->v[2];
+  if (fLeanFrac != 0.0) {
+    fVar1 = (2.0 - ABS(fLeanFrac)) * fLeanFrac;
+    RotatePointAroundVector(&local_38,forward,right,fVar1 * fViewRoll);
+    fVar1 = fVar1 * fLeanDist;
+    position->v[0] = fVar1 * local_38.v[0] + position->v[0];
+    position->v[1] = fVar1 * local_38.v[1] + position->v[1];
+    position->v[2] = fVar1 * local_38.v[2] + position->v[2];
   }
   return;
 }
@@ -2177,7 +2179,7 @@ AddLeanToPosition(vec3_t *param_1,vec3_t *param_2,vec3_t *param_3,float param_4,
 
 // 141898630  IsParentClassname  (universal/q_shared.cpp:1902)
 
-int __cdecl IsParentClassname(char *param_1,char *param_2)
+int __cdecl IsParentClassname(char *classname,char *parentClassname)
 
 {
   int iVar1;
@@ -2186,9 +2188,9 @@ int __cdecl IsParentClassname(char *param_1,char *param_2)
   lVar2 = -1;
   do {
     lVar2 = lVar2 + 1;
-  } while (param_2[lVar2] != '\0');
-  iVar1 = I_strnicmp(param_1,param_2,(longlong)(int)lVar2);
-  if ((iVar1 == 0) && ((param_1[(int)lVar2] == '\0' || (param_1[(int)lVar2] == '_')))) {
+  } while (parentClassname[lVar2] != '\0');
+  iVar1 = I_strnicmp(classname,parentClassname,(longlong)(int)lVar2);
+  if ((iVar1 == 0) && ((classname[(int)lVar2] == '\0' || (classname[(int)lVar2] == '_')))) {
     return 1;
   }
   return 0;
@@ -2197,7 +2199,7 @@ int __cdecl IsParentClassname(char *param_1,char *param_2)
 
 // 141897E30  IsActorClassname  (universal/q_shared.cpp:1919)
 
-int __cdecl IsActorClassname(char *param_1)
+int __cdecl IsActorClassname(char *classname)
 
 {
   byte bVar1;
@@ -2209,14 +2211,14 @@ int __cdecl IsActorClassname(char *param_1)
   longlong lVar7;
   
   pcVar5 = "actor_";
-  if (param_1 == (char *)0x0) {
+  if (classname == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
   }
   lVar7 = 6;
   while( true ) {
-    bVar1 = pcVar5[(longlong)(param_1 + -0x144187874)];
+    bVar1 = pcVar5[(longlong)(classname + -0x144187874)];
     uVar3 = (uint)bVar1;
     bVar2 = *pcVar5;
     pcVar5 = pcVar5 + 1;
@@ -2249,7 +2251,7 @@ LAB_141897edd:
 
 // 141898E10  IsVehicleClassname  (universal/q_shared.cpp:1924)
 
-int __cdecl IsVehicleClassname(char *param_1)
+int __cdecl IsVehicleClassname(char *classname)
 
 {
   byte bVar1;
@@ -2261,14 +2263,14 @@ int __cdecl IsVehicleClassname(char *param_1)
   longlong lVar7;
   
   pcVar5 = "script_veh";
-  if (param_1 == (char *)0x0) {
+  if (classname == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
   }
   lVar7 = 10;
   while( true ) {
-    bVar1 = pcVar5[(longlong)(param_1 + -0x144187880)];
+    bVar1 = pcVar5[(longlong)(classname + -0x144187880)];
     uVar3 = (uint)bVar1;
     bVar2 = *pcVar5;
     pcVar5 = pcVar5 + 1;
@@ -2301,7 +2303,7 @@ LAB_141898ebd:
 
 // 1418989D0  IsScriptVehicleCollmapClassname  (universal/q_shared.cpp:1929)
 
-int __cdecl IsScriptVehicleCollmapClassname(char *param_1)
+int __cdecl IsScriptVehicleCollmapClassname(char *classname)
 
 {
   byte bVar1;
@@ -2313,14 +2315,14 @@ int __cdecl IsScriptVehicleCollmapClassname(char *param_1)
   longlong lVar7;
   
   pcVar5 = "script_vehicle_collmap";
-  if (param_1 == (char *)0x0) {
+  if (classname == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
   }
   lVar7 = 0x7fffffff;
   while( true ) {
-    bVar1 = pcVar5[(longlong)(param_1 + -0x143ff2880)];
+    bVar1 = pcVar5[(longlong)(classname + -0x143ff2880)];
     uVar3 = (uint)bVar1;
     bVar2 = *pcVar5;
     pcVar5 = pcVar5 + 1;
@@ -2353,7 +2355,7 @@ LAB_141898a7f:
 
 // 141898BF0  IsScriptableCollmapClassname  (universal/q_shared.cpp:1934)
 
-int __cdecl IsScriptableCollmapClassname(char *param_1)
+int __cdecl IsScriptableCollmapClassname(char *classname)
 
 {
   byte bVar1;
@@ -2365,14 +2367,14 @@ int __cdecl IsScriptableCollmapClassname(char *param_1)
   longlong lVar7;
   
   pcVar5 = "collmap_scriptable";
-  if (param_1 == (char *)0x0) {
+  if (classname == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
   }
   lVar7 = 0x7fffffff;
   while( true ) {
-    bVar1 = pcVar5[(longlong)(param_1 + -0x144187890)];
+    bVar1 = pcVar5[(longlong)(classname + -0x144187890)];
     uVar3 = (uint)bVar1;
     bVar2 = *pcVar5;
     pcVar5 = pcVar5 + 1;
@@ -2405,7 +2407,7 @@ LAB_141898c9f:
 
 // 141898D00  IsStaticModelClassname  (universal/q_shared.cpp:1939)
 
-int __cdecl IsStaticModelClassname(char *param_1)
+int __cdecl IsStaticModelClassname(char *classname)
 
 {
   byte bVar1;
@@ -2417,14 +2419,14 @@ int __cdecl IsStaticModelClassname(char *param_1)
   longlong lVar7;
   
   pcVar5 = "misc_model";
-  if (param_1 == (char *)0x0) {
+  if (classname == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
   }
   lVar7 = 0x7fffffff;
   while( true ) {
-    bVar1 = pcVar5[(longlong)(param_1 + -0x1441878a8)];
+    bVar1 = pcVar5[(longlong)(classname + -0x1441878a8)];
     uVar3 = (uint)bVar1;
     bVar2 = *pcVar5;
     pcVar5 = pcVar5 + 1;
@@ -2457,7 +2459,7 @@ LAB_141898daf:
 
 // 1418988C0  IsScriptModelClassname  (universal/q_shared.cpp:1945)
 
-int __cdecl IsScriptModelClassname(char *param_1)
+int __cdecl IsScriptModelClassname(char *classname)
 
 {
   byte bVar1;
@@ -2469,14 +2471,14 @@ int __cdecl IsScriptModelClassname(char *param_1)
   longlong lVar7;
   
   pcVar5 = "script_model";
-  if (param_1 == (char *)0x0) {
+  if (classname == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
   }
   lVar7 = 0x7fffffff;
   while( true ) {
-    bVar1 = pcVar5[(longlong)(param_1 + -0x143d91b98)];
+    bVar1 = pcVar5[(longlong)(classname + -0x143d91b98)];
     uVar3 = (uint)bVar1;
     bVar2 = *pcVar5;
     pcVar5 = pcVar5 + 1;
@@ -2509,7 +2511,7 @@ LAB_14189896f:
 
 // 1418986A0  IsScriptBrushModelClassname  (universal/q_shared.cpp:1951)
 
-int __cdecl IsScriptBrushModelClassname(char *param_1)
+int __cdecl IsScriptBrushModelClassname(char *classname)
 
 {
   byte bVar1;
@@ -2521,14 +2523,14 @@ int __cdecl IsScriptBrushModelClassname(char *param_1)
   longlong lVar7;
   
   pcVar5 = "script_brushmodel";
-  if (param_1 == (char *)0x0) {
+  if (classname == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
   }
   lVar7 = 0x7fffffff;
   while( true ) {
-    bVar1 = pcVar5[(longlong)(param_1 + -0x143e2c850)];
+    bVar1 = pcVar5[(longlong)(classname + -0x143e2c850)];
     uVar3 = (uint)bVar1;
     bVar2 = *pcVar5;
     pcVar5 = pcVar5 + 1;
@@ -2561,7 +2563,7 @@ LAB_14189874f:
 
 // 141898270  IsMayhemClassname  (universal/q_shared.cpp:1957)
 
-int __cdecl IsMayhemClassname(char *param_1)
+int __cdecl IsMayhemClassname(char *classname)
 
 {
   byte bVar1;
@@ -2573,14 +2575,14 @@ int __cdecl IsMayhemClassname(char *param_1)
   longlong lVar7;
   
   pcVar5 = "client_mayhem";
-  if (param_1 == (char *)0x0) {
+  if (classname == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
   }
   lVar7 = 0x7fffffff;
   while( true ) {
-    bVar1 = pcVar5[(longlong)(param_1 + -0x1441878b8)];
+    bVar1 = pcVar5[(longlong)(classname + -0x1441878b8)];
     uVar3 = (uint)bVar1;
     bVar2 = *pcVar5;
     pcVar5 = pcVar5 + 1;
@@ -2613,7 +2615,7 @@ LAB_14189831f:
 
 // 141898160  IsDynModelClassname  (universal/q_shared.cpp:1963)
 
-int __cdecl IsDynModelClassname(char *param_1)
+int __cdecl IsDynModelClassname(char *classname)
 
 {
   byte bVar1;
@@ -2625,14 +2627,14 @@ int __cdecl IsDynModelClassname(char *param_1)
   longlong lVar7;
   
   pcVar5 = "dyn_model";
-  if (param_1 == (char *)0x0) {
+  if (classname == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
   }
   lVar7 = 0x7fffffff;
   while( true ) {
-    bVar1 = pcVar5[(longlong)(param_1 + -0x1441878c8)];
+    bVar1 = pcVar5[(longlong)(classname + -0x1441878c8)];
     uVar3 = (uint)bVar1;
     bVar2 = *pcVar5;
     pcVar5 = pcVar5 + 1;
@@ -2665,7 +2667,7 @@ LAB_14189820f:
 
 // 141897F40  IsDynBrushClassname  (universal/q_shared.cpp:1969)
 
-int __cdecl IsDynBrushClassname(char *param_1)
+int __cdecl IsDynBrushClassname(char *classname)
 
 {
   byte bVar1;
@@ -2677,14 +2679,14 @@ int __cdecl IsDynBrushClassname(char *param_1)
   longlong lVar7;
   
   pcVar5 = "dyn_brushmodel";
-  if (param_1 == (char *)0x0) {
+  if (classname == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
   }
   lVar7 = 0x7fffffff;
   while( true ) {
-    bVar1 = pcVar5[(longlong)(param_1 + -0x1441878d8)];
+    bVar1 = pcVar5[(longlong)(classname + -0x1441878d8)];
     uVar3 = (uint)bVar1;
     bVar2 = *pcVar5;
     pcVar5 = pcVar5 + 1;
@@ -2717,7 +2719,7 @@ LAB_141897fef:
 
 // 141898520  IsNodeClassname  (universal/q_shared.cpp:1975)
 
-int __cdecl IsNodeClassname(char *param_1)
+int __cdecl IsNodeClassname(char *classname)
 
 {
   byte bVar1;
@@ -2729,14 +2731,14 @@ int __cdecl IsNodeClassname(char *param_1)
   longlong lVar7;
   
   pcVar5 = "node_";
-  if (param_1 == (char *)0x0) {
+  if (classname == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
   }
   lVar7 = 5;
   while( true ) {
-    bVar1 = pcVar5[(longlong)(param_1 + -0x1441878ec)];
+    bVar1 = pcVar5[(longlong)(classname + -0x1441878ec)];
     uVar3 = (uint)bVar1;
     bVar2 = *pcVar5;
     pcVar5 = pcVar5 + 1;
@@ -2769,7 +2771,7 @@ LAB_1418985cd:
 
 // 141898050  IsDynClassname  (universal/q_shared.cpp:1981)
 
-int __cdecl IsDynClassname(char *param_1)
+int __cdecl IsDynClassname(char *classname)
 
 {
   byte bVar1;
@@ -2781,14 +2783,14 @@ int __cdecl IsDynClassname(char *param_1)
   longlong lVar7;
   
   pbVar5 = &s_dyn_;
-  if (param_1 == (char *)0x0) {
+  if (classname == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
   }
   lVar7 = 4;
   while( true ) {
-    bVar1 = pbVar5[(longlong)(param_1 + -0x1441878f4)];
+    bVar1 = pbVar5[(longlong)(classname + -0x1441878f4)];
     uVar3 = (uint)bVar1;
     bVar2 = *pbVar5;
     pbVar5 = pbVar5 + 1;
@@ -2821,7 +2823,7 @@ LAB_1418980fd:
 
 // 141898AE0  IsScriptableClassname  (universal/q_shared.cpp:1987)
 
-int __cdecl IsScriptableClassname(char *param_1)
+int __cdecl IsScriptableClassname(char *classname)
 
 {
   byte bVar1;
@@ -2833,14 +2835,14 @@ int __cdecl IsScriptableClassname(char *param_1)
   longlong lVar7;
   
   pcVar5 = "scriptable";
-  if (param_1 == (char *)0x0) {
+  if (classname == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
   }
   lVar7 = 10;
   while( true ) {
-    bVar1 = pcVar5[(longlong)(param_1 + -0x143d39660)];
+    bVar1 = pcVar5[(longlong)(classname + -0x143d39660)];
     uVar3 = (uint)bVar1;
     bVar2 = *pcVar5;
     pcVar5 = pcVar5 + 1;
@@ -2873,7 +2875,7 @@ LAB_141898b8d:
 
 // 1418987B0  IsScriptBundleClassname  (universal/q_shared.cpp:1993)
 
-int __cdecl IsScriptBundleClassname(char *param_1)
+int __cdecl IsScriptBundleClassname(char *classname)
 
 {
   byte bVar1;
@@ -2885,14 +2887,14 @@ int __cdecl IsScriptBundleClassname(char *param_1)
   longlong lVar7;
   
   pcVar5 = "scriptbundle_";
-  if (param_1 == (char *)0x0) {
+  if (classname == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
   }
   lVar7 = 0xd;
   while( true ) {
-    bVar1 = pcVar5[(longlong)(param_1 + -0x144187900)];
+    bVar1 = pcVar5[(longlong)(classname + -0x144187900)];
     uVar3 = (uint)bVar1;
     bVar2 = *pcVar5;
     pcVar5 = pcVar5 + 1;
@@ -2925,7 +2927,7 @@ LAB_14189885d:
 
 // 141898380  IsMpSpawnClassname  (universal/q_shared.cpp:1999)
 
-int __cdecl IsMpSpawnClassname(char *param_1)
+int __cdecl IsMpSpawnClassname(char *classname)
 
 {
   char *pcVar1;
@@ -2935,14 +2937,14 @@ int __cdecl IsMpSpawnClassname(char *param_1)
   longlong lVar5;
   
   pcVar3 = "mp_";
-  if (param_1 == (char *)0x0) {
+  if (classname == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
   }
   lVar5 = 3;
   do {
-    pcVar4 = param_1 + -0x1440c6d10 + (longlong)pcVar3;
+    pcVar4 = classname + -0x1440c6d10 + (longlong)pcVar3;
     cVar2 = *pcVar3;
     pcVar3 = pcVar3 + 1;
     if (lVar5 == 0) break;
@@ -2951,8 +2953,8 @@ int __cdecl IsMpSpawnClassname(char *param_1)
     }
     lVar5 = lVar5 + -1;
   } while (*pcVar4 != '\0');
-  pcVar3 = param_1 + 3;
-  cVar2 = param_1[3];
+  pcVar3 = classname + 3;
+  cVar2 = classname[3];
   while (cVar2 != '_') {
     if (cVar2 == '\0') {
       return 0;
@@ -2987,7 +2989,7 @@ int __cdecl IsMpSpawnClassname(char *param_1)
 
 // 141896880  HitLoc_BuildMask  (universal/q_shared.cpp:2032)
 
-uint __cdecl HitLoc_BuildMask(int param_1)
+uint __cdecl HitLoc_BuildMask(int boneCount)
 
 {
   undefined1 *puVar1;
@@ -2995,14 +2997,14 @@ uint __cdecl HitLoc_BuildMask(int param_1)
   ulonglong uVar3;
   uint local_res10 [6];
   
-  if (param_1 < 1) {
+  if (boneCount < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\q_shared.cpp",0x7f1,
                        ASSERT_TYPE_ASSERT,"(boneCount > 0)","%s");
   }
   uVar2 = 0;
-  if (0 < param_1) {
-    uVar3 = (ulonglong)(uint)param_1;
+  if (0 < boneCount) {
+    uVar3 = (ulonglong)(uint)boneCount;
     puVar1 = (undefined1 *)register0x00000020;
     do {
       uVar2 = uVar2 | 1 << (*(uint *)(puVar1 + 0x10) & 0x1f);
@@ -3018,10 +3020,10 @@ uint __cdecl HitLoc_BuildMask(int param_1)
 
 /* WARNING: Enum "hitLocation_t": Some values do not have unique names */
 
-bool __cdecl HitLoc_MaskContains(uint param_1,hitLocation_t param_2)
+bool __cdecl HitLoc_MaskContains(uint mask,hitLocation_t hitLoc)
 
 {
-  return (param_1 >> (param_2 & (HITLOC_R_FOOT|HITLOC_L_LEG_LWR)) & 1) != 0;
+  return (mask >> (hitLoc & (HITLOC_R_FOOT|HITLOC_L_LEG_LWR)) & 1) != 0;
 }
 
 
@@ -3030,42 +3032,43 @@ bool __cdecl HitLoc_MaskContains(uint param_1,hitLocation_t param_2)
 // ptradd PTRADD 147f8b0d8 -1 1
 // ptradd PTRADD 147f8b0d8 -1 1
 
-void __cdecl Com_ConvertBytesToHex(uchar *param_1,int param_2,int param_3,char *param_4)
+void __cdecl
+Com_ConvertBytesToHex(uchar *readBuffer,int readBufferSize,int writeBufferSize,char *writeBuffer)
 
 {
   byte bVar1;
   char *pcVar2;
   longlong lVar3;
   
-  if (param_1 == (uchar *)0x0) {
+  if (readBuffer == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\q_shared.cpp",0x80c,
                        ASSERT_TYPE_ASSERT,"(readBuffer)","%s");
   }
-  if (param_2 < 1) {
+  if (readBufferSize < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\q_shared.cpp",0x80d,
                        ASSERT_TYPE_ASSERT,"(readBufferSize > 0)","%s");
   }
-  if (param_3 < 3) {
+  if (writeBufferSize < 3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\q_shared.cpp",0x80e,
                        ASSERT_TYPE_ASSERT,"(writeBufferSize >= 3)","%s");
   }
-  if (param_4 != (char *)0x0) {
-    pcVar2 = param_4;
-    if (0 < param_2) {
+  if (writeBuffer != (char *)0x0) {
+    pcVar2 = writeBuffer;
+    if (0 < readBufferSize) {
       lVar3 = 0;
       do {
-        bVar1 = param_1[lVar3];
-        if (param_4 + param_3 <= pcVar2) {
+        bVar1 = readBuffer[lVar3];
+        if (writeBuffer + writeBufferSize <= pcVar2) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\q_shared.cpp",0x81d,
                              ASSERT_TYPE_ASSERT,
                              "(writeBuffer < (writeBufferStart + writeBufferSize))","%s");
         }
         *pcVar2 = HEX_STR_MAP[bVar1 >> 4];
-        if (param_4 + param_3 <= pcVar2 + 1) {
+        if (writeBuffer + writeBufferSize <= pcVar2 + 1) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\q_shared.cpp",0x822,
                              ASSERT_TYPE_ASSERT,
@@ -3074,9 +3077,9 @@ void __cdecl Com_ConvertBytesToHex(uchar *param_1,int param_2,int param_3,char *
         lVar3 = lVar3 + 1;
         pcVar2[1] = HEX_STR_MAP[bVar1 & 0xf];
         pcVar2 = pcVar2 + 2;
-      } while (lVar3 < param_2);
+      } while (lVar3 < readBufferSize);
     }
-    if (pcVar2 < param_4 + param_3) {
+    if (pcVar2 < writeBuffer + writeBufferSize) {
       *pcVar2 = '\0';
       return;
     }
@@ -3093,7 +3096,7 @@ void __cdecl Com_ConvertBytesToHex(uchar *param_1,int param_2,int param_3,char *
 
 // 1418959A0  Com_ConvertHexToBytes  (universal/q_shared.cpp:2094)
 
-void __cdecl Com_ConvertHexToBytes(char *param_1,ulong64 param_2,uchar *param_3)
+void __cdecl Com_ConvertHexToBytes(char *hexString,ulong64 writeBufferSize,uchar *writeBuffer)
 
 {
   bool bVar1;
@@ -3102,22 +3105,22 @@ void __cdecl Com_ConvertHexToBytes(char *param_1,ulong64 param_2,uchar *param_3)
   char cVar4;
   ulonglong uVar5;
   
-  if (param_1 == (char *)0x0) {
+  if (hexString == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\q_shared.cpp",0x82f,
                        ASSERT_TYPE_ASSERT,"(hexString)","%s");
   }
-  if (param_3 == (uchar *)0x0) {
+  if (writeBuffer == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\q_shared.cpp",0x830,
                        ASSERT_TYPE_ASSERT,"(writeBuffer)","%s");
   }
-  if (param_2 == 0) {
+  if (writeBufferSize == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\q_shared.cpp",0x831,
                        ASSERT_TYPE_ASSERT,"(writeBufferSize > 0)","%s");
   }
-  cVar4 = *param_1;
+  cVar4 = *hexString;
   bVar1 = false;
   if (cVar4 != '\0') {
     uVar5 = 0;
@@ -3133,23 +3136,23 @@ void __cdecl Com_ConvertHexToBytes(char *param_1,ulong64 param_2,uchar *param_3)
       if (cVar4 < 'A') {
         cVar2 = '0';
       }
-      if (param_2 <= uVar5) {
+      if (writeBufferSize <= uVar5) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\q_shared.cpp",0x846,
                            ASSERT_TYPE_ASSERT,"(writeBufferSize > byteIndex)","%s");
       }
       if (bVar1) {
-        param_3[uVar5] = param_3[uVar5] | cVar4 - cVar2;
+        writeBuffer[uVar5] = writeBuffer[uVar5] | cVar4 - cVar2;
       }
       else {
-        param_3[uVar5] = (cVar4 - cVar2) * '\x10';
+        writeBuffer[uVar5] = (cVar4 - cVar2) * '\x10';
       }
-      cVar4 = param_1[1];
+      cVar4 = hexString[1];
       uVar3 = uVar5 + 1;
       if (!bVar1) {
         uVar3 = uVar5;
       }
-      param_1 = param_1 + 1;
+      hexString = hexString + 1;
       bVar1 = (bool)(bVar1 ^ 1);
       uVar5 = uVar3;
     } while (cVar4 != '\0');
@@ -3162,18 +3165,18 @@ void __cdecl Com_ConvertHexToBytes(char *param_1,ulong64 param_2,uchar *param_3)
 
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 
-uint __cdecl Com_GetWeaponPrimaryAttachmentSlotSize(AttachmentSlot *param_1)
+uint __cdecl Com_GetWeaponPrimaryAttachmentSlotSize(AttachmentSlot *slot)
 
 {
   uint uVar1;
   
-  if (0xc < (int)*param_1) {
+  if (0xc < (int)*slot) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\q_shared.cpp",0x87d,
                        ASSERT_TYPE_ASSERT,"(slot < ATT_SLOT_PRIMARY_COUNT)","%s");
   }
   uVar1 = 0xff;
-  if (*param_1 == ATT_SLOT_VISUAL) {
+  if (*slot == ATT_SLOT_VISUAL) {
     uVar1 = 0x1fe;
   }
   return uVar1;
@@ -3184,19 +3187,19 @@ uint __cdecl Com_GetWeaponPrimaryAttachmentSlotSize(AttachmentSlot *param_1)
 
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 
-uint __cdecl Com_GetWeaponAttachmentSlotSize(AttachmentSlot *param_1)
+uint __cdecl Com_GetWeaponAttachmentSlotSize(AttachmentSlot *slot)
 
 {
   uint uVar1;
   
-  if (0xd < (int)*param_1) {
+  if (0xd < (int)*slot) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\q_shared.cpp",0x885,
                        ASSERT_TYPE_ASSERT,"(slot < ATT_SLOT_COUNT)","%s");
   }
-  if ((int)*param_1 < 0xd) {
+  if ((int)*slot < 0xd) {
     uVar1 = 0xff;
-    if (*param_1 == ATT_SLOT_VISUAL) {
+    if (*slot == ATT_SLOT_VISUAL) {
       uVar1 = 0x1fe;
     }
     return uVar1;

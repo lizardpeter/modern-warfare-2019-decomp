@@ -3,18 +3,17 @@
 // 141777AD0  PushBack  (universal/com_rslist.h:46)
 
 void __thiscall
-RSList<StreamDefragCommand>::PushBack
-          (RSList<StreamDefragCommand> *this,StreamDefragCommand *param_1)
+RSList<StreamDefragCommand>::PushBack(RSList<StreamDefragCommand> *this,StreamDefragCommand *node)
 
 {
   StreamDefragCommand *pSVar1;
   
-  if (param_1 == (StreamDefragCommand *)0x0) {
+  if (node == (StreamDefragCommand *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_rslist.h",0x2f,
                        ASSERT_TYPE_ASSERT,"(node)","%s");
   }
-  if (param_1->next != 0) {
+  if (node->next != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_rslist.h",0x30,
                        ASSERT_TYPE_ASSERT,"(node->next == 0)","%s");
@@ -25,7 +24,7 @@ RSList<StreamDefragCommand>::PushBack
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_rslist.h",0x3d,
                          ASSERT_TYPE_ASSERT,"(mHead == nullptr)","%s");
     }
-    this->mHead = param_1;
+    this->mHead = node;
   }
   else {
     if (this->mTail->next != 0) {
@@ -41,16 +40,15 @@ RSList<StreamDefragCommand>::PushBack
     pSVar1 = this->mTail;
     pSVar1->next = 0;
     *(uint *)&pSVar1->field_0x34 =
-         *(uint *)&pSVar1->field_0x34 |
-         (uint)(((longlong)param_1 - (longlong)pSVar1) / 0x38) & 0x7ff;
-    if (this->mTail->next != ((longlong)param_1 - (longlong)this->mTail) / 0x38) {
+         *(uint *)&pSVar1->field_0x34 | (uint)(((longlong)node - (longlong)pSVar1) / 0x38) & 0x7ff;
+    if (this->mTail->next != ((longlong)node - (longlong)this->mTail) / 0x38) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_rslist.h",0x38,
                          ASSERT_TYPE_ASSERT,"( mTail->next ) == ( node - mTail )",
                          "%s == %s\n\t%lli, %lli");
     }
   }
-  this->mTail = param_1;
+  this->mTail = node;
   return;
 }
 
@@ -59,87 +57,87 @@ RSList<StreamDefragCommand>::PushBack
 
 void __thiscall
 RSList<StreamDefragCommand>::IterateFrontToBack<<lambda_0fba517b77b28b546883b3ce6830a70c>_>
-          (RSList<StreamDefragCommand> *this,<lambda_0fba517b77b28b546883b3ce6830a70c> *param_1)
+          (RSList<StreamDefragCommand> *this,<lambda_0fba517b77b28b546883b3ce6830a70c> *iterator)
 
 {
   uint uVar1;
   uint uVar2;
   ulong64 uVar3;
   uchar *puVar4;
-  uchar *puVar5;
-  ulong64 uVar6;
-  uchar **ppuVar7;
-  ulonglong uVar8;
-  StreamMemPool SVar9;
-  StreamDefragCommand *pSVar10;
+  uchar *addrEnd;
+  ulong64 uVar5;
+  uchar **ppuVar6;
+  ulonglong uVar7;
+  StreamMemPool pool;
+  StreamDefragCommand *command;
   
-  pSVar10 = this->mHead;
+  command = this->mHead;
   while( true ) {
-    if (pSVar10 == (StreamDefragCommand *)0x0) {
+    if (command == (StreamDefragCommand *)0x0) {
       return;
     }
-    if (pSVar10->node->moveable == 0) break;
-    SVar9 = pSVar10->node->memPool;
-    if (SVar9 == param_1->__this->mPool) {
-      uVar1 = NodeGetMaxVaSize(pSVar10->node);
-      uVar2 = NodeGetVaSizeForParts(pSVar10->node,pSVar10->vaReservedPartCountUnmap);
-      uVar8 = (ulonglong)uVar2;
-      if (pSVar10->vAddrUnmapEndAlignLog2 == 0) {
+    if (command->node->moveable == 0) break;
+    pool = command->node->memPool;
+    if (pool == iterator->__this->mPool) {
+      uVar1 = NodeGetMaxVaSize(command->node);
+      uVar2 = NodeGetVaSizeForParts(command->node,command->vaReservedPartCountUnmap);
+      uVar7 = (ulonglong)uVar2;
+      if (command->vAddrUnmapEndAlignLog2 == 0) {
         uVar3 = 0x10;
       }
       else {
-        uVar3 = BitDecodeAlignment(pSVar10->vAddrUnmapEndAlignLog2);
+        uVar3 = BitDecodeAlignment(command->vAddrUnmapEndAlignLog2);
       }
-      puVar4 = StrmOffsetToAddress(SVar9,(ulonglong)pSVar10->vAddrOffsetUnmap);
-      puVar4 = puVar4 + (uVar1 - uVar8);
-      puVar5 = AlignUp<unsigned_char_const_*>(puVar4 + uVar8,uVar3);
-      StreamDefragRegion<1>::AssertValidAddressRange(param_1->__this,puVar4,puVar5);
-      *param_1->vaSizeAlignWaste =
-           (ulong64)(puVar5 + *param_1->vaSizeAlignWaste + (-(longlong)puVar4 - uVar8));
-      *param_1->vaSizeUsed = (ulong64)(puVar5 + (*param_1->vaSizeUsed - (longlong)puVar4));
-      if ((*param_1->vaSizeAlignWaste & 0xf) != 0) {
+      puVar4 = StrmOffsetToAddress(pool,(ulonglong)command->vAddrOffsetUnmap);
+      puVar4 = puVar4 + (uVar1 - uVar7);
+      addrEnd = AlignUp<unsigned_char_const_*>(puVar4 + uVar7,uVar3);
+      StreamDefragRegion<1>::AssertValidAddressRange(iterator->__this,puVar4,addrEnd);
+      *iterator->vaSizeAlignWaste =
+           (ulong64)(addrEnd + *iterator->vaSizeAlignWaste + (-(longlong)puVar4 - uVar7));
+      *iterator->vaSizeUsed = (ulong64)(addrEnd + (*iterator->vaSizeUsed - (longlong)puVar4));
+      if ((*iterator->vaSizeAlignWaste & 0xf) != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x655,
                            ASSERT_TYPE_ASSERT,"(vaSizeAlignWaste % MIN_DEFRAG_ALIGNMENT == 0)","%s")
         ;
       }
-      if ((*param_1->vaSizeUsed & 0xf) != 0) {
+      if ((*iterator->vaSizeUsed & 0xf) != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x656,
                            ASSERT_TYPE_ASSERT,"(vaSizeUsed % MIN_DEFRAG_ALIGNMENT == 0)","%s");
       }
-      <lambda_ebbaa0612b2f899a5f9f25ea3ab4b595>::operator()(param_1->trackCommittedParts,pSVar10);
-      if (puVar4 == *param_1->addrTail) {
-        if (*param_1->foundTailNode != false) {
+      <lambda_ebbaa0612b2f899a5f9f25ea3ab4b595>::operator()(iterator->trackCommittedParts,command);
+      if (puVar4 == *iterator->addrTail) {
+        if (*iterator->foundTailNode != false) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x65c
                              ,ASSERT_TYPE_ASSERT,"(!foundTailNode)","%s");
         }
-        *param_1->foundTailNode = true;
+        *iterator->foundTailNode = true;
       }
-      if (pSVar10->isForVaResize == 0) {
-        ppuVar7 = param_1->prevAddrUnmapBegin;
-        if (*ppuVar7 != (uchar *)0x0) {
+      if (command->isForVaResize == 0) {
+        ppuVar6 = iterator->prevAddrUnmapBegin;
+        if (*ppuVar6 != (uchar *)0x0) {
           uVar3 = StreamDefragRegion<1>::CircularAddressDistance
-                            (param_1->__this,param_1->__this->mAddrTail,(ulong64)*ppuVar7);
-          uVar6 = StreamDefragRegion<1>::CircularAddressDistance
-                            (param_1->__this,param_1->__this->mAddrTail,(ulong64)puVar4);
-          if (uVar6 <= uVar3) {
+                            (iterator->__this,iterator->__this->mAddrTail,(ulong64)*ppuVar6);
+          uVar5 = StreamDefragRegion<1>::CircularAddressDistance
+                            (iterator->__this,iterator->__this->mAddrTail,(ulong64)puVar4);
+          if (uVar5 <= uVar3) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",
                                0x668,ASSERT_TYPE_ASSERT,
                                "( prevAddrUnmapDist ) < ( curAddrUnmapDist )",
                                "%s < %s\n\t%llx, %llx");
           }
-          ppuVar7 = param_1->prevAddrUnmapBegin;
+          ppuVar6 = iterator->prevAddrUnmapBegin;
         }
-        *ppuVar7 = puVar4;
+        *ppuVar6 = puVar4;
       }
     }
-    if (pSVar10->next == 0) {
+    if (command->next == 0) {
       return;
     }
-    pSVar10 = pSVar10 + pSVar10->next;
+    command = command + command->next;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x640,
@@ -152,24 +150,24 @@ RSList<StreamDefragCommand>::IterateFrontToBack<<lambda_0fba517b77b28b546883b3ce
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-uint __cdecl Image_InclusivePartSize(GfxImage *param_1,uint param_2)
+uint __cdecl Image_InclusivePartSize(GfxImage *image,uint part)
 
 {
   uint uVar1;
   
-  if (param_1 == (GfxImage *)0x0) {
+  if (image == (GfxImage *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_load_common.h",0xbf,
                        ASSERT_TYPE_ASSERT,"(image)","%s");
   }
-  if ((param_1->flags >> 6 & 1) == 0) {
+  if ((image->flags >> 6 & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_load_common.h",0xc0,
                        ASSERT_TYPE_ASSERT,"(R_IsStreamedImage( image ))","%s");
   }
-  uVar1 = Image_GetStreamedPartCount(param_1);
-  if (uVar1 <= param_2) {
-    Image_GetStreamedPartCount(param_1);
+  uVar1 = Image_GetStreamedPartCount(image);
+  if (uVar1 <= part) {
+    Image_GetStreamedPartCount(image);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_load_common.h",0xc1,
                        ASSERT_TYPE_ASSERT,
@@ -177,21 +175,21 @@ uint __cdecl Image_InclusivePartSize(GfxImage *param_1,uint param_2)
                        "part doesn\'t index Image_GetStreamedPartCount( image )\n\t%i not in [0, %i)"
                       );
   }
-  return param_1->streams[param_2].levelCountAndSize >> 4;
+  return image->streams[part].levelCountAndSize >> 4;
 }
 
 
 // 141783E10  compileTimeLog2  (stream/stream_defrag.cpp:225)
 
-ulong64 __cdecl compileTimeLog2(ulong64 param_1)
+ulong64 __cdecl compileTimeLog2(ulong64 n)
 
 {
   ulong64 uVar1;
   
-  if (param_1 < 2) {
+  if (n < 2) {
     return 0;
   }
-  uVar1 = compileTimeLog2(param_1 >> 1);
+  uVar1 = compileTimeLog2(n >> 1);
   return uVar1 + 1;
 }
 
@@ -200,36 +198,37 @@ ulong64 __cdecl compileTimeLog2(ulong64 param_1)
 
 StreamDefragCommand * __thiscall
 RSList<StreamDefragCommand>::RemoveIf<<lambda_71dc78e730b781b2248561fd54876aa7>_>
-          (RSList<StreamDefragCommand> *this,<lambda_71dc78e730b781b2248561fd54876aa7> param_1)
+          (RSList<StreamDefragCommand> *this,<lambda_71dc78e730b781b2248561fd54876aa7> predicateFunc
+          )
 
 {
+  StreamDefragCommand *node;
+  StreamDefragCommand *prevNode;
   StreamDefragCommand *pSVar1;
-  StreamDefragCommand *pSVar2;
-  StreamDefragCommand *pSVar3;
-  int iVar4;
+  int iVar2;
   
-  pSVar3 = this->mHead;
-  pSVar2 = (StreamDefragCommand *)0x0;
+  pSVar1 = this->mHead;
+  prevNode = (StreamDefragCommand *)0x0;
   while( true ) {
-    pSVar1 = pSVar3;
-    if (pSVar1 == (StreamDefragCommand *)0x0) {
+    node = pSVar1;
+    if (node == (StreamDefragCommand *)0x0) {
       return (StreamDefragCommand *)0x0;
     }
-    iVar4 = pSVar1->next;
-    if (pSVar1->node == param_1.node) break;
-    if (iVar4 == 0) {
+    iVar2 = node->next;
+    if (node->node == predicateFunc.node) break;
+    if (iVar2 == 0) {
       return (StreamDefragCommand *)0x0;
     }
-    pSVar3 = pSVar1 + iVar4;
-    pSVar2 = pSVar1;
+    pSVar1 = node + iVar2;
+    prevNode = node;
   }
-  RemoveNode(this,pSVar1,pSVar2);
-  if (pSVar1->next != 0) {
+  RemoveNode(this,node,prevNode);
+  if (node->next != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_rslist.h",0xef,
                        ASSERT_TYPE_ASSERT,"(node->next == 0)","%s");
   }
-  return pSVar1;
+  return node;
 }
 
 
@@ -237,32 +236,32 @@ RSList<StreamDefragCommand>::RemoveIf<<lambda_71dc78e730b781b2248561fd54876aa7>_
 
 int __thiscall
 RSList<StreamDefragCommand>::RemoveNode
-          (RSList<StreamDefragCommand> *this,StreamDefragCommand *param_1,
-          StreamDefragCommand *param_2)
+          (RSList<StreamDefragCommand> *this,StreamDefragCommand *node,StreamDefragCommand *prevNode
+          )
 
 {
   longlong lVar1;
   int iVar2;
   
-  if (param_1 == (StreamDefragCommand *)0x0) {
+  if (node == (StreamDefragCommand *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_rslist.h",0x10d,
                        ASSERT_TYPE_ASSERT,"(node)","%s");
   }
-  if (param_1 == param_2) {
+  if (node == prevNode) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_rslist.h",0x10e,
                        ASSERT_TYPE_ASSERT,"(node != prevNode)","%s");
   }
-  iVar2 = param_1->next;
-  if (param_2 == (StreamDefragCommand *)0x0) {
-    if (param_1 != this->mHead) {
+  iVar2 = node->next;
+  if (prevNode == (StreamDefragCommand *)0x0) {
+    if (node != this->mHead) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_rslist.h",0x124,
                          ASSERT_TYPE_ASSERT,"(node == mHead)","%s");
     }
     if (iVar2 == 0) {
-      if (this->mTail != param_1) {
+      if (this->mTail != node) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_rslist.h",299,
                            ASSERT_TYPE_ASSERT,"(mTail == node)","%s");
@@ -271,11 +270,11 @@ RSList<StreamDefragCommand>::RemoveNode
       this->mHead = (StreamDefragCommand *)0x0;
     }
     else {
-      this->mHead = param_1 + iVar2;
+      this->mHead = node + iVar2;
     }
   }
   else if (iVar2 == 0) {
-    if (this->mTail != param_1) {
+    if (this->mTail != node) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_rslist.h",0x115,
                          ASSERT_TYPE_ASSERT,"(mTail == node)","%s");
@@ -285,77 +284,77 @@ RSList<StreamDefragCommand>::RemoveNode
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_rslist.h",0x116,
                          ASSERT_TYPE_ASSERT,"(mTail != mHead)","%s");
     }
-    param_2->next = 0;
-    this->mTail = param_2;
+    prevNode->next = 0;
+    this->mTail = prevNode;
   }
   else {
-    if (this->mTail == param_1) {
+    if (this->mTail == node) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_rslist.h",0x11c,
                          ASSERT_TYPE_ASSERT,"(mTail != node)","%s");
     }
-    if (this->mHead == param_1) {
+    if (this->mHead == node) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_rslist.h",0x11d,
                          ASSERT_TYPE_ASSERT,"(mHead != node)","%s");
     }
-    lVar1 = (((longlong)iVar2 * 0x38 - (longlong)param_2) + (longlong)param_1) / 0x38;
-    *(uint *)&param_2->field_0x34 =
-         *(uint *)&param_2->field_0x34 ^ (param_2->next ^ (uint)lVar1) & 0x7ff;
-    if (param_2->next != lVar1) {
+    lVar1 = (((longlong)iVar2 * 0x38 - (longlong)prevNode) + (longlong)node) / 0x38;
+    *(uint *)&prevNode->field_0x34 =
+         *(uint *)&prevNode->field_0x34 ^ (prevNode->next ^ (uint)lVar1) & 0x7ff;
+    if (prevNode->next != lVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_rslist.h",0x11f,
                          ASSERT_TYPE_ASSERT,"( prevNode->next ) == ( node + next - prevNode )",
                          "%s == %s\n\t%lli, %lli");
     }
   }
-  param_1->next = 0;
+  node->next = 0;
   return iVar2;
 }
 
 
 // 1417692F0  BitEncodeAlignment  (stream/stream_defrag.cpp:269)
 
-ulong64 __cdecl BitEncodeAlignment(ulong64 param_1)
+ulong64 __cdecl BitEncodeAlignment(ulong64 alignment)
 
 {
   ulong64 uVar1;
   
-  if (param_1 < 0x10) {
+  if (alignment < 0x10) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x10e,
                        ASSERT_TYPE_ASSERT,"(alignment >= MIN_DEFRAG_ALIGNMENT)","%s");
   }
-  if (0x10000 < param_1) {
+  if (0x10000 < alignment) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x10f,
                        ASSERT_TYPE_ASSERT,"(alignment <= MAX_DEFRAG_ALIGNMENT)","%s");
   }
-  if ((param_1 & param_1 - 1) != 0) {
+  if ((alignment & alignment - 1) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x110,
                        ASSERT_TYPE_ASSERT,"(IsPowerOf2( alignment ))","%s");
   }
-  if ((param_1 & ~(1L << ((LZCOUNT(param_1) ^ 0x3fU) & 0x3f))) != 0) {
+  if ((alignment & ~(1L << ((LZCOUNT(alignment) ^ 0x3fU) & 0x3f))) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vector.h",0x23a,
                        ASSERT_TYPE_ASSERT,"( ( v & ~( uint64_t( 1 ) << ret ) ) == 0 )",
                        "iLog2: %llu, 0x%llx is not power of 2");
   }
   uVar1 = compileTimeLog2(8);
-  return (LZCOUNT(param_1) ^ 0x3fU) - uVar1;
+  return (LZCOUNT(alignment) ^ 0x3fU) - uVar1;
 }
 
 
 // 1417691F0  BitDecodeAlignment  (stream/stream_defrag.cpp:277)
 
-ulong64 __cdecl BitDecodeAlignment(ulong64 param_1)
+ulong64 __cdecl BitDecodeAlignment(ulong64 encodedAlignLog2)
 
 {
   ulong64 uVar1;
   longlong lVar2;
   
-  if (param_1 == 0) {
+  if (encodedAlignLog2 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x116,
                        ASSERT_TYPE_ASSERT,"(encodedAlignLog2 > 0)","%s");
@@ -363,7 +362,7 @@ ulong64 __cdecl BitDecodeAlignment(ulong64 param_1)
   uVar1 = compileTimeLog2(0x10);
   lVar2 = 1 - uVar1;
   uVar1 = compileTimeLog2(0x10000);
-  if (lVar2 + uVar1 < param_1) {
+  if (lVar2 + uVar1 < encodedAlignLog2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x117,
                        ASSERT_TYPE_ASSERT,
@@ -371,7 +370,7 @@ ulong64 __cdecl BitDecodeAlignment(ulong64 param_1)
                        ,"%s");
   }
   uVar1 = compileTimeLog2(8);
-  return 1L << ((char)param_1 + (char)uVar1 & 0x3fU);
+  return 1L << ((char)encodedAlignLog2 + (char)uVar1 & 0x3fU);
 }
 
 
@@ -425,22 +424,22 @@ Stream_Logger_MakeItem(Stream_Logger_Item *__return_storage_ptr__,StreamDefragAl
 
 void __thiscall
 RList<StreamDefragAllocNode>::PushBack
-          (RList<StreamDefragAllocNode> *this,StreamDefragAllocNode *param_1)
+          (RList<StreamDefragAllocNode> *this,StreamDefragAllocNode *node)
 
 {
   StreamDefragAllocNode *pSVar1;
   
-  if (param_1 == (StreamDefragAllocNode *)0x0) {
+  if (node == (StreamDefragAllocNode *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_rslist.h",0x15e,
                        ASSERT_TYPE_ASSERT,"(node)","%s");
   }
-  if (param_1->next != 0) {
+  if (node->next != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_rslist.h",0x15f,
                        ASSERT_TYPE_ASSERT,"(node->next == 0)","%s");
   }
-  if (param_1->prev != 0) {
+  if (node->prev != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_rslist.h",0x160,
                        ASSERT_TYPE_ASSERT,"(node->prev == 0)","%s");
@@ -451,7 +450,7 @@ RList<StreamDefragAllocNode>::PushBack
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_rslist.h",0x16f,
                          ASSERT_TYPE_ASSERT,"(mHead == nullptr)","%s");
     }
-    this->mHead = param_1;
+    this->mHead = node;
   }
   else {
     if (this->mTail->next != 0) {
@@ -467,24 +466,24 @@ RList<StreamDefragAllocNode>::PushBack
     pSVar1 = this->mTail;
     *(uint *)pSVar1 =
          *(uint *)pSVar1 ^
-         ((uint)(((longlong)param_1 - (longlong)pSVar1) / 0x14) ^ pSVar1->next) & 0x7ffff;
-    if (this->mTail->next != ((longlong)param_1 - (longlong)this->mTail) / 0x14) {
+         ((uint)(((longlong)node - (longlong)pSVar1) / 0x14) ^ pSVar1->next) & 0x7ffff;
+    if (this->mTail->next != ((longlong)node - (longlong)this->mTail) / 0x14) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_rslist.h",0x168,
                          ASSERT_TYPE_ASSERT,"( mTail->next ) == ( node - mTail )",
                          "%s == %s\n\t%lli, %lli");
     }
-    *(uint *)&param_1->field_0x10 =
-         *(uint *)&param_1->field_0x10 ^
-         ((uint)(((longlong)this->mTail - (longlong)param_1) / 0x14) ^ param_1->prev) & 0x7ffff;
-    if (param_1->prev != ((longlong)this->mTail - (longlong)param_1) / 0x14) {
+    *(uint *)&node->field_0x10 =
+         *(uint *)&node->field_0x10 ^
+         ((uint)(((longlong)this->mTail - (longlong)node) / 0x14) ^ node->prev) & 0x7ffff;
+    if (node->prev != ((longlong)this->mTail - (longlong)node) / 0x14) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_rslist.h",0x16a,
                          ASSERT_TYPE_ASSERT,"( node->prev ) == ( mTail - node )",
                          "%s == %s\n\t%lli, %lli");
     }
   }
-  this->mTail = param_1;
+  this->mTail = node;
   return;
 }
 
@@ -493,24 +492,24 @@ RList<StreamDefragAllocNode>::PushBack
 
 void __thiscall
 RList<StreamNextTailAddress>::PushBack
-          (RList<StreamNextTailAddress> *this,StreamNextTailAddress *param_1)
+          (RList<StreamNextTailAddress> *this,StreamNextTailAddress *node)
 
 {
   uint uVar1;
   int iVar2;
   
-  if (param_1 == (StreamNextTailAddress *)0x0) {
+  if (node == (StreamNextTailAddress *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_rslist.h",0x15e,
                        ASSERT_TYPE_ASSERT,"(node)","%s");
   }
-  if (param_1->next != 0) {
+  if (node->next != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_rslist.h",0x15f,
                        ASSERT_TYPE_ASSERT,"(node->next == 0)","%s");
   }
-  uVar1._0_2_ = param_1->next;
-  uVar1._2_2_ = param_1->prev;
+  uVar1._0_2_ = node->next;
+  uVar1._2_2_ = node->prev;
   if ((uVar1 & 0xffff0000) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_rslist.h",0x160,
@@ -522,7 +521,7 @@ RList<StreamNextTailAddress>::PushBack
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_rslist.h",0x16f,
                          ASSERT_TYPE_ASSERT,"(mHead == nullptr)","%s");
     }
-    this->mHead = param_1;
+    this->mHead = node;
   }
   else {
     if (this->mTail->next != 0) {
@@ -535,40 +534,40 @@ RList<StreamNextTailAddress>::PushBack
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_rslist.h",0x165,
                          ASSERT_TYPE_ASSERT,"(mHead)","%s");
     }
-    this->mTail->next = (short)(((longlong)param_1 - (longlong)this->mTail) / 0x18);
-    if ((longlong)this->mTail->next != ((longlong)param_1 - (longlong)this->mTail) / 0x18) {
+    this->mTail->next = (short)(((longlong)node - (longlong)this->mTail) / 0x18);
+    if ((longlong)this->mTail->next != ((longlong)node - (longlong)this->mTail) / 0x18) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_rslist.h",0x168,
                          ASSERT_TYPE_ASSERT,"( mTail->next ) == ( node - mTail )",
                          "%s == %s\n\t%lli, %lli");
     }
-    param_1->prev = (short)(((longlong)this->mTail - (longlong)param_1) / 0x18);
-    iVar2._0_2_ = param_1->next;
-    iVar2._2_2_ = param_1->prev;
-    if ((longlong)iVar2 >> 0x10 != ((longlong)this->mTail - (longlong)param_1) / 0x18) {
+    node->prev = (short)(((longlong)this->mTail - (longlong)node) / 0x18);
+    iVar2._0_2_ = node->next;
+    iVar2._2_2_ = node->prev;
+    if ((longlong)iVar2 >> 0x10 != ((longlong)this->mTail - (longlong)node) / 0x18) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_rslist.h",0x16a,
                          ASSERT_TYPE_ASSERT,"( node->prev ) == ( mTail - node )",
                          "%s == %s\n\t%lli, %lli");
     }
   }
-  this->mTail = param_1;
+  this->mTail = node;
   return;
 }
 
 
 // 14177EA60  Stream_Defrag_IsPriming  (stream/stream_defrag.cpp:369)
 
-bool __cdecl Stream_Defrag_IsPriming(StreamDefragAllocNode *param_1)
+bool __cdecl Stream_Defrag_IsPriming(StreamDefragAllocNode *node)
 
 {
   undefined1 *puVar1;
   bool bVar2;
   uint uVar3;
   
-  uVar3 = param_1->assetType;
+  uVar3 = node->assetType;
   if (uVar3 == 0) {
-    bVar2 = Stream_Primer_IsPrimingImageIndex(param_1->assetIndex);
+    bVar2 = Stream_Primer_IsPrimingImageIndex(node->assetIndex);
     return bVar2;
   }
   if (uVar3 != 1) {
@@ -577,10 +576,10 @@ bool __cdecl Stream_Defrag_IsPriming(StreamDefragAllocNode *param_1)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x17b,
                          ASSERT_TYPE_ASSERT,"","unreachable code");
     }
-    bVar2 = Stream_Primer_IsPrimingGeneric(param_1->assetIndex);
+    bVar2 = Stream_Primer_IsPrimingGeneric(node->assetIndex);
     return bVar2;
   }
-  bVar2 = Stream_Primer_IsPrimingMesh(param_1->assetIndex);
+  bVar2 = Stream_Primer_IsPrimingMesh(node->assetIndex);
   return bVar2;
 }
 
@@ -589,23 +588,23 @@ bool __cdecl Stream_Defrag_IsPriming(StreamDefragAllocNode *param_1)
 
 void __thiscall
 RList<StreamDefragAllocNode>::PushFront
-          (RList<StreamDefragAllocNode> *this,StreamDefragAllocNode *param_1)
+          (RList<StreamDefragAllocNode> *this,StreamDefragAllocNode *node)
 
 {
   StreamDefragAllocNode *pSVar1;
   longlong lVar2;
   
-  if (param_1 == (StreamDefragAllocNode *)0x0) {
+  if (node == (StreamDefragAllocNode *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_rslist.h",0x176,
                        ASSERT_TYPE_ASSERT,"(node)","%s");
   }
-  if (param_1->next != 0) {
+  if (node->next != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_rslist.h",0x177,
                        ASSERT_TYPE_ASSERT,"(node->next == 0)","%s");
   }
-  if (param_1->prev != 0) {
+  if (node->prev != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_rslist.h",0x178,
                        ASSERT_TYPE_ASSERT,"(node->prev == 0)","%s");
@@ -622,19 +621,19 @@ RList<StreamDefragAllocNode>::PushFront
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_rslist.h",0x17f,
                          ASSERT_TYPE_ASSERT,"(mHead == nullptr)","%s");
     }
-    this->mTail = param_1;
+    this->mTail = node;
   }
-  this->mHead = param_1;
+  this->mHead = node;
   if (pSVar1 != (StreamDefragAllocNode *)0x0) {
-    lVar2 = ((longlong)pSVar1 - (longlong)param_1) / 0x14;
-    *(uint *)param_1 = *(uint *)param_1 ^ (param_1->next ^ (uint)lVar2) & 0x7ffff;
-    if (param_1->next != lVar2) {
+    lVar2 = ((longlong)pSVar1 - (longlong)node) / 0x14;
+    *(uint *)node = *(uint *)node ^ (node->next ^ (uint)lVar2) & 0x7ffff;
+    if (node->next != lVar2) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_rslist.h",0x18a,
                          ASSERT_TYPE_ASSERT,"( node->next ) == ( oldHead - node )",
                          "%s == %s\n\t%lli, %lli");
     }
-    lVar2 = ((longlong)param_1 - (longlong)pSVar1) / 0x14;
+    lVar2 = ((longlong)node - (longlong)pSVar1) / 0x14;
     *(uint *)&pSVar1->field_0x10 =
          *(uint *)&pSVar1->field_0x10 ^ ((uint)lVar2 ^ pSVar1->prev) & 0x7ffff;
     if (pSVar1->prev != lVar2) {
@@ -688,15 +687,15 @@ void __cdecl Stream_Defrag_CheckLocks(void)
 
 // 1417644D0  truncate_cast<__int64,unsigned___int64>  (<external>/workspace/iw8/shared/codware/core/core_assert.h:394)
 
-long64 __cdecl truncate_cast<__int64,unsigned___int64>(ulong64 param_1)
+long64 __cdecl truncate_cast<__int64,unsigned___int64>(ulong64 val)
 
 {
-  if (0x7fffffffffffffff < param_1) {
+  if (0x7fffffffffffffff < val) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                        ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
   }
-  return param_1;
+  return val;
 }
 
 
@@ -704,12 +703,12 @@ long64 __cdecl truncate_cast<__int64,unsigned___int64>(ulong64 param_1)
 // global s_streamAddressManager 14ec40d90 HighGlobal StreamAddressManager * (8)
 // ptradd PTRSUB 14ec40d90 0 1
 
-ulong64 __cdecl StrmAddressToOffset(StreamMemPool param_1,ulong64 param_2)
+ulong64 __cdecl StrmAddressToOffset(StreamMemPool pool,ulong64 address)
 
 {
   ulonglong uVar1;
   
-  if (param_2 == 0) {
+  if (address == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",399,
                        ASSERT_TYPE_ASSERT,"(address)","%s");
@@ -719,13 +718,13 @@ ulong64 __cdecl StrmAddressToOffset(StreamMemPool param_1,ulong64 param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",400,
                        ASSERT_TYPE_ASSERT,"(s_streamAddressManager)","%s");
   }
-  uVar1 = param_2 - s_streamAddressManager->m_addressSpaces[param_1].base;
+  uVar1 = address - s_streamAddressManager->m_addressSpaces[pool].base;
   if ((uVar1 & 0xf) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x194,
                        ASSERT_TYPE_ASSERT,"(IsAligned( byteOffset, MEM_SUB_PAGE_SIZE ))","%s");
   }
-  if (s_streamAddressManager->m_addressSpaces[param_1].size <= uVar1) {
+  if (s_streamAddressManager->m_addressSpaces[pool].size <= uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x195,
                        ASSERT_TYPE_ASSERT,"(byteOffset < addressSpace.size)","%s");
@@ -785,7 +784,7 @@ RList<StreamDefragAllocNode>::PopFront(RList<StreamDefragAllocNode> *this)
 // global s_streamAddressManager 14ec40d90 HighGlobal StreamAddressManager * (8)
 // ptradd PTRSUB 14ec40d90 0 1
 
-uchar * __cdecl StrmOffsetToAddress(StreamMemPool param_1,ulong64 param_2)
+uchar * __cdecl StrmOffsetToAddress(StreamMemPool pool,ulong64 offset)
 
 {
   ulonglong uVar1;
@@ -795,16 +794,16 @@ uchar * __cdecl StrmOffsetToAddress(StreamMemPool param_1,ulong64 param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x19f,
                        ASSERT_TYPE_ASSERT,"(s_streamAddressManager)","%s");
   }
-  if (param_2 == 0) {
+  if (offset == 0) {
     return (uchar *)0x0;
   }
-  uVar1 = param_2 * 0x10 - 0x10;
-  if (s_streamAddressManager->m_addressSpaces[param_1].size <= uVar1) {
+  uVar1 = offset * 0x10 - 0x10;
+  if (s_streamAddressManager->m_addressSpaces[pool].size <= uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x1aa,
                        ASSERT_TYPE_ASSERT,"(byteOffset < addressSpace.size)","%s");
   }
-  return (uchar *)(s_streamAddressManager->m_addressSpaces[param_1].base + uVar1);
+  return (uchar *)(s_streamAddressManager->m_addressSpaces[pool].base + uVar1);
 }
 
 
@@ -812,81 +811,81 @@ uchar * __cdecl StrmOffsetToAddress(StreamMemPool param_1,ulong64 param_2)
 
 void __thiscall
 RList<StreamDefragAllocNode>::IterateFrontToBack<<lambda_205da9b341577aeba83f8c2b5c149fe6>_>
-          (RList<StreamDefragAllocNode> *this,<lambda_205da9b341577aeba83f8c2b5c149fe6> *param_1)
+          (RList<StreamDefragAllocNode> *this,<lambda_205da9b341577aeba83f8c2b5c149fe6> *iterator)
 
 {
-  StreamDefragAllocNode *pSVar1;
-  bool bVar2;
-  uint uVar3;
-  uchar *puVar4;
-  int iVar5;
-  char *pcVar6;
+  StreamDefragAllocNode *node;
+  bool bVar1;
+  uint uVar2;
+  uchar *puVar3;
+  int line;
+  char *expr;
   
-  pSVar1 = this->mHead;
+  node = this->mHead;
   do {
-    if (pSVar1 == (StreamDefragAllocNode *)0x0) {
+    if (node == (StreamDefragAllocNode *)0x0) {
       return;
     }
-    bVar2 = NodeIsValid(pSVar1);
-    if (!bVar2) {
+    bVar1 = NodeIsValid(node);
+    if (!bVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x4fa,
                          ASSERT_TYPE_ASSERT,"(NodeIsValid( node ))","%s");
     }
-    if (pSVar1->memPool != param_1->__this->mPool) {
+    if (node->memPool != iterator->__this->mPool) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x4fb,
                          ASSERT_TYPE_ASSERT,"(static_cast<StreamMemPool>( node->memPool ) == mPool)"
                          ,"%s");
     }
-    if (pSVar1->vAddrOffsetRead != pSVar1->vAddrOffsetWrite) {
+    if (node->vAddrOffsetRead != node->vAddrOffsetWrite) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x4fc,
                          ASSERT_TYPE_ASSERT,"(node->vAddrOffsetRead == node->vAddrOffsetWrite)","%s"
                         );
     }
-    puVar4 = StrmOffsetToAddress(param_1->__this->mPool,(ulonglong)pSVar1->vAddrOffsetWrite);
-    if ((short)puVar4 != 0) {
+    puVar3 = StrmOffsetToAddress(iterator->__this->mPool,(ulonglong)node->vAddrOffsetWrite);
+    if ((short)puVar3 != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x4ff,
                          ASSERT_TYPE_ASSERT,"(IsAligned( curAddr, REGION_DEFAULT_ALIGNMENT ))","%s")
       ;
     }
-    uVar3 = NodeGetMaxVaSize(pSVar1);
-    if (puVar4 + uVar3 == *param_1->addrHead) {
-      if (pSVar1->vAddrEndAlignLog2 != 0) {
-        pcVar6 = "( ( node->vAddrEndAlignLog2 == 0 ) )";
-        iVar5 = 0x503;
+    uVar2 = NodeGetMaxVaSize(node);
+    if (puVar3 + uVar2 == *iterator->addrHead) {
+      if (node->vAddrEndAlignLog2 != 0) {
+        expr = "( ( node->vAddrEndAlignLog2 == 0 ) )";
+        line = 0x503;
 LAB_141763eeb:
                     /* WARNING: Subroutine does not return */
-        CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",iVar5,
-                           ASSERT_TYPE_ASSERT,pcVar6,"( allocIndex ) = %u");
+        CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",line,
+                           ASSERT_TYPE_ASSERT,expr,"( allocIndex ) = %u");
       }
     }
-    else if (pSVar1->vAddrEndAlignLog2 == 0) {
-      pcVar6 = "( ( node->vAddrEndAlignLog2 != 0 ) )";
-      iVar5 = 0x507;
+    else if (node->vAddrEndAlignLog2 == 0) {
+      expr = "( ( node->vAddrEndAlignLog2 != 0 ) )";
+      line = 0x507;
       goto LAB_141763eeb;
     }
-    if ((puVar4 < *param_1->addrTail) || (*param_1->addrHead <= puVar4)) {
+    if ((puVar3 < *iterator->addrTail) || (*iterator->addrHead <= puVar3)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x509,
                          ASSERT_TYPE_ASSERT,"(curAddr >= addrTail && curAddr < addrHead)","%s");
     }
-    if (*param_1->prevAddr + ((ulonglong)(*param_1->prevSize + 0xffff) & 0xffff0000) != puVar4) {
+    if (*iterator->prevAddr + ((ulonglong)(*iterator->prevSize + 0xffff) & 0xffff0000) != puVar3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x50a,
                          ASSERT_TYPE_ASSERT,
                          "(prevAddr + AlignUp( prevSize, REGION_DEFAULT_ALIGNMENT ) == curAddr)",
                          "%s");
     }
-    *param_1->prevAddr = puVar4;
-    *param_1->prevSize = uVar3;
-    *param_1->allocIndex = *param_1->allocIndex + 1;
-    if (pSVar1->next == 0) {
+    *iterator->prevAddr = puVar3;
+    *iterator->prevSize = uVar2;
+    *iterator->allocIndex = *iterator->allocIndex + 1;
+    if (node->next == 0) {
       return;
     }
-    pSVar1 = pSVar1 + pSVar1->next;
+    node = node + node->next;
   } while( true );
 }
 
@@ -895,7 +894,7 @@ LAB_141763eeb:
 
 void __thiscall
 RList<StreamNextTailAddress>::IterateFrontToBack<<lambda_7b0187d96472505d06c2a83b210df050>_>
-          (RList<StreamNextTailAddress> *this,<lambda_7b0187d96472505d06c2a83b210df050> *param_1)
+          (RList<StreamNextTailAddress> *this,<lambda_7b0187d96472505d06c2a83b210df050> *iterator)
 
 {
   StreamNextTailAddress *pSVar1;
@@ -908,13 +907,13 @@ RList<StreamNextTailAddress>::IterateFrontToBack<<lambda_7b0187d96472505d06c2a83
     if (pSVar1 == (StreamNextTailAddress *)0x0) {
       return;
     }
-    if (pSVar1->unmapFrame < *(uint *)(param_1->__this + 0x333620)) {
+    if (pSVar1->unmapFrame < *(uint *)(iterator->__this + 0x333620)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0xf2f,
                          ASSERT_TYPE_ASSERT,"( cur->unmapFrame ) >= ( mDefragFrameIndex )",
                          "%s >= %s\n\t%u, %u");
     }
-    if ((uint)(*(int *)(param_1->__this + 0x333624) + 1 + *(int *)(param_1->__this + 0x333620)) <
+    if ((uint)(*(int *)(iterator->__this + 0x333624) + 1 + *(int *)(iterator->__this + 0x333620)) <
         pSVar1->unmapFrame) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0xf30,
@@ -922,7 +921,7 @@ RList<StreamNextTailAddress>::IterateFrontToBack<<lambda_7b0187d96472505d06c2a83
                          "( cur->unmapFrame ) <= ( mDefragFrameIndex + mDefragUnmapFrameDepth + 1 )"
                          ,"%s <= %s\n\t%u, %u");
     }
-    ppSVar4 = param_1->prev;
+    ppSVar4 = iterator->prev;
     if (*ppSVar4 != (StreamNextTailAddress *)0x0) {
       if (pSVar1->unmapFrame <= (*ppSVar4)->unmapFrame) {
                     /* WARNING: Subroutine does not return */
@@ -930,17 +929,17 @@ RList<StreamNextTailAddress>::IterateFrontToBack<<lambda_7b0187d96472505d06c2a83
                            ASSERT_TYPE_ASSERT,"( prev->unmapFrame ) < ( cur->unmapFrame )",
                            "%s < %s\n\t%u, %u");
       }
-      if ((*param_1->prev)->vAddrNextTail != pSVar1->vAddrCurTail) {
+      if ((*iterator->prev)->vAddrNextTail != pSVar1->vAddrCurTail) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0xf35,
                            ASSERT_TYPE_ASSERT,"( prev->vAddrNextTail ) == ( cur->vAddrCurTail )",
                            "%s == %s\n\t%llx, %llx");
       }
       uVar2 = StreamDefragRegion<1>::CircularAddressDistance
-                        (param_1->moveableRegion,param_1->moveableRegion->mAddrTail,
-                         (*param_1->prev)->vAddrNextTail);
+                        (iterator->moveableRegion,iterator->moveableRegion->mAddrTail,
+                         (*iterator->prev)->vAddrNextTail);
       uVar3 = StreamDefragRegion<1>::CircularAddressDistance
-                        (param_1->moveableRegion,param_1->moveableRegion->mAddrTail,
+                        (iterator->moveableRegion,iterator->moveableRegion->mAddrTail,
                          pSVar1->vAddrNextTail);
       if (uVar3 < uVar2) {
                     /* WARNING: Subroutine does not return */
@@ -948,7 +947,7 @@ RList<StreamNextTailAddress>::IterateFrontToBack<<lambda_7b0187d96472505d06c2a83
                            ASSERT_TYPE_ASSERT,"( prevTailAddrDist ) <= ( curTailAddrDist )",
                            "%s <= %s\n\t%llx, %llx");
       }
-      ppSVar4 = param_1->prev;
+      ppSVar4 = iterator->prev;
     }
     *ppSVar4 = pSVar1;
     if (pSVar1->next == 0) {
@@ -976,7 +975,7 @@ RList<StreamNextTailAddress>::IterateFrontToBack<<lambda_7b0187d96472505d06c2a83
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 /* WARNING: Enum "StreamItemType": Some values do not have unique names */
 
-void __cdecl Node_PtrFixup(GfxBackEndData *param_1,StreamDefragAllocNode *param_2,bool param_3)
+void __cdecl Node_PtrFixup(GfxBackEndData *data,StreamDefragAllocNode *node,bool newAlloc)
 
 {
   undefined1 *puVar1;
@@ -989,39 +988,38 @@ void __cdecl Node_PtrFixup(GfxBackEndData *param_1,StreamDefragAllocNode *param_
   Stream_Logger_Item_u_0 local_18;
   ulonglong uStack_10;
   
-  if (param_1 == (GfxBackEndData *)0x0) {
+  if (data == (GfxBackEndData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x1cf,
                        ASSERT_TYPE_ASSERT,"(data)","%s");
   }
-  uVar7 = param_2->assetType;
+  uVar7 = node->assetType;
   if (uVar7 == 0) {
-    SVar4.m_image = DB_GetGfxImageAtIndex(param_2->assetIndex);
-    ((SVar4.m_image)->pixels).residentData = (uchar *)param_2;
-    if ((!param_3) &&
-       (bVar3 = RB_Texture_HasStreamedFallbackAssigned(param_1,(SVar4.m_image)->textureId), !bVar3))
-    {
-      if (param_2->valid == 0) {
+    SVar4.m_image = DB_GetGfxImageAtIndex(node->assetIndex);
+    ((SVar4.m_image)->pixels).residentData = (uchar *)node;
+    if ((!newAlloc) &&
+       (bVar3 = RB_Texture_HasStreamedFallbackAssigned(data,(SVar4.m_image)->textureId), !bVar3)) {
+      if (node->valid == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x1b2,
                            ASSERT_TYPE_ASSERT,"(node->valid)","%s");
       }
-      if (param_2->assetType != 0) {
+      if (node->assetType != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x1b3,
                            ASSERT_TYPE_ASSERT,"(node->assetType == STREAM_ITEM_IMAGE)","%s");
       }
-      if (param_2->inuseParts == 0) {
+      if (node->inuseParts == 0) {
         uVar7 = 0;
       }
       else {
-        pGVar5 = DB_GetGfxImageAtIndex(param_2->assetIndex);
+        pGVar5 = DB_GetGfxImageAtIndex(node->assetIndex);
         uVar7 = 0;
         if (pGVar5->streamedPartCount != 0) {
           uVar2 = 0;
           do {
             uVar6 = uVar2;
-            if (((byte)(1L << ((byte)uVar6 & 0x3f)) & (byte)((uint)*(undefined4 *)param_2 >> 0x1b) &
+            if (((byte)(1L << ((byte)uVar6 & 0x3f)) & (byte)((uint)*(undefined4 *)node >> 0x1b) &
                 0xf) == 0) break;
             uVar2 = uVar6 + 1;
             uVar7 = uVar6;
@@ -1029,18 +1027,18 @@ void __cdecl Node_PtrFixup(GfxBackEndData *param_1,StreamDefragAllocNode *param_
         }
         uVar7 = (uint)pGVar5->levelCount - (pGVar5->streams[uVar7].levelCountAndSize & 0xf);
       }
-      RB_Texture_FixupStreamedPixelsPtr(param_1,SVar4.m_image,uVar7);
-      Stream_BackendQueue_QueueCopyTextureDesc(param_1,SVar4.m_image);
+      RB_Texture_FixupStreamedPixelsPtr(data,SVar4.m_image,uVar7);
+      Stream_BackendQueue_QueueCopyTextureDesc(data,SVar4.m_image);
       uStack_10 = uStack_10 & 0xffffffffffffff00;
       local_18.m_image = SVar4.m_image;
       Stream_Logger_OnPatchDescriptor
-                ("Node_PtrFixup",param_1,(Stream_Logger_Item *)&local_18,false,uVar7);
+                ("Node_PtrFixup",data,(Stream_Logger_Item *)&local_18,false,uVar7);
     }
   }
   else {
     if (uVar7 == 1) {
-      SVar4.m_xmodelSurfs = DB_GetXModelSurfsAtIndex(param_2->assetIndex);
-      ((SVar4.m_xmodelSurfs)->shared->data).residentData = (uchar *)param_2;
+      SVar4.m_xmodelSurfs = DB_GetXModelSurfsAtIndex(node->assetIndex);
+      ((SVar4.m_xmodelSurfs)->shared->data).residentData = (uchar *)node;
       XSurfaceShared_PtrFixup((SVar4.m_xmodelSurfs)->shared);
       uStack_10 = CONCAT71(uStack_10._1_7_,1);
     }
@@ -1050,9 +1048,9 @@ void __cdecl Node_PtrFixup(GfxBackEndData *param_1,StreamDefragAllocNode *param_
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x204,
                            ASSERT_TYPE_ASSERT,"","unreachable code");
       }
-      SVar4.m_streamKey = DB_GetStreamKeyAtIndex(param_2->assetIndex);
-      *(StreamDefragAllocNode **)&((SVar4.m_xmodelSurfs)->xpakEntry).xpakIndex = param_2;
-      if (param_3) {
+      SVar4.m_streamKey = DB_GetStreamKeyAtIndex(node->assetIndex);
+      *(StreamDefragAllocNode **)&((SVar4.m_xmodelSurfs)->xpakEntry).xpakIndex = node;
+      if (newAlloc) {
         StreamKey_UserPtrFixupNewBackend(SVar4.m_streamKey);
         uStack_10 = CONCAT71(uStack_10._1_7_,2);
       }
@@ -1062,8 +1060,7 @@ void __cdecl Node_PtrFixup(GfxBackEndData *param_1,StreamDefragAllocNode *param_
       }
     }
     local_18 = SVar4;
-    Stream_Logger_OnPatchDescriptor
-              ("Node_PtrFixup",param_1,(Stream_Logger_Item *)&local_18,false,-1);
+    Stream_Logger_OnPatchDescriptor("Node_PtrFixup",data,(Stream_Logger_Item *)&local_18,false,-1);
   }
   return;
 }
@@ -1076,7 +1073,7 @@ void __cdecl Node_PtrFixup(GfxBackEndData *param_1,StreamDefragAllocNode *param_
 
 void __cdecl
 ValidateDataHashAgainstXPakEntry
-          (uchar *param_1,ulong64 param_2,uint param_3,StreamDefragAllocNode *param_4)
+          (uchar *data,ulong64 dataSize,uint partIndex,StreamDefragAllocNode *node)
 
 {
   ulong64 uVar1;
@@ -1084,46 +1081,46 @@ ValidateDataHashAgainstXPakEntry
   XModelSurfs *pXVar3;
   GfxImage *pGVar4;
   uint uVar5;
-  uint uVar6;
-  GfxImageStreamData *pGVar7;
+  uint index;
+  GfxImageStreamData *pGVar6;
   
-  if (param_1 == (uchar *)0x0) {
+  if (data == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x20c,
                        ASSERT_TYPE_ASSERT,"(data)","%s");
   }
-  if (param_2 == 0) {
+  if (dataSize == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x20d,
                        ASSERT_TYPE_ASSERT,"(dataSize > 0)","%s");
   }
-  if (param_4 == (StreamDefragAllocNode *)0x0) {
+  if (node == (StreamDefragAllocNode *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x20e,
                        ASSERT_TYPE_ASSERT,"(node)","%s");
   }
-  uVar1 = CoD_XXH64(param_1,param_2,0);
-  uVar6 = param_4->assetIndex;
-  uVar5 = param_4->assetType;
+  uVar1 = CoD_XXH64(data,dataSize,0);
+  index = node->assetIndex;
+  uVar5 = node->assetType;
   if (uVar5 == 0) {
-    pGVar4 = DB_GetGfxImageAtIndex(uVar6);
-    if (pGVar4->streamedPartCount <= param_3) {
+    pGVar4 = DB_GetGfxImageAtIndex(index);
+    if (pGVar4->streamedPartCount <= partIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x21f,
                          ASSERT_TYPE_ASSERT,
                          "(unsigned)( partIndex ) < (unsigned)( image->streamedPartCount )",
                          "partIndex doesn\'t index image->streamedPartCount\n\t%i not in [0, %i)");
     }
-    pGVar7 = pGVar4->streams + param_3;
+    pGVar6 = pGVar4->streams + partIndex;
   }
   else if (uVar5 == 1) {
-    if (param_3 != 0) {
+    if (partIndex != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x227,
                          ASSERT_TYPE_ASSERT,"(partIndex == 0)","%s");
     }
-    pXVar3 = DB_GetXModelSurfsAtIndex(uVar6);
-    pGVar7 = (GfxImageStreamData *)&pXVar3->xpakEntry;
+    pXVar3 = DB_GetXModelSurfsAtIndex(index);
+    pGVar6 = (GfxImageStreamData *)&pXVar3->xpakEntry;
   }
   else {
     if (uVar5 != 2) {
@@ -1131,24 +1128,24 @@ ValidateDataHashAgainstXPakEntry
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x238,
                          ASSERT_TYPE_ASSERT,"","unreachable code");
     }
-    if (param_3 != 0) {
+    if (partIndex != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x230,
                          ASSERT_TYPE_ASSERT,"(partIndex == 0)","%s");
     }
-    pSVar2 = DB_GetStreamKeyAtIndex(uVar6);
-    pGVar7 = (GfxImageStreamData *)&pSVar2->xpakInfo;
+    pSVar2 = DB_GetStreamKeyAtIndex(index);
+    pGVar6 = (GfxImageStreamData *)&pSVar2->xpakInfo;
   }
-  if (pGVar7 == (GfxImageStreamData *)0x0) {
+  if (pGVar6 == (GfxImageStreamData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x23a,
                        ASSERT_TYPE_ASSERT,"(xpakEntryAsset)","%s");
   }
-  if ((uVar1 & 0x1fffffffffffffff) != ((pGVar7->xpakEntry).key & 0x1fffffffffffffff)) {
+  if ((uVar1 & 0x1fffffffffffffff) != ((pGVar6->xpakEntry).key & 0x1fffffffffffffff)) {
     Com_PrintError(0x23,
                    "Hash mismatch between xpak key and defrag copy data (aka data corruption) for %s \'%s\' part %u!\n\t0x%zx (xpak) != 0x%zx (computed)\n"
                   );
-    Stream_Logger_Dump(param_1);
+    Stream_Logger_Dump(data);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x245,
                        ASSERT_TYPE_ASSERT,"( contentAsset ) == ( contentComputed )",
@@ -1162,23 +1159,23 @@ ValidateDataHashAgainstXPakEntry
 
 void __thiscall
 RList<StreamDefragAllocNode>::Remove
-          (RList<StreamDefragAllocNode> *this,StreamDefragAllocNode *param_1)
+          (RList<StreamDefragAllocNode> *this,StreamDefragAllocNode *nodeToRemove)
 
 {
-  StreamDefragAllocNode *pSVar1;
+  StreamDefragAllocNode *prevNode;
   
-  if (param_1 == (StreamDefragAllocNode *)0x0) {
+  if (nodeToRemove == (StreamDefragAllocNode *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_rslist.h",0x23b,
                        ASSERT_TYPE_ASSERT,"(nodeToRemove)","%s");
   }
-  if (param_1->prev == 0) {
-    pSVar1 = (StreamDefragAllocNode *)0x0;
+  if (nodeToRemove->prev == 0) {
+    prevNode = (StreamDefragAllocNode *)0x0;
   }
   else {
-    pSVar1 = param_1 + param_1->prev;
+    prevNode = nodeToRemove + nodeToRemove->prev;
   }
-  RemoveNode(this,param_1,pSVar1);
+  RemoveNode(this,nodeToRemove,prevNode);
   return;
 }
 
@@ -1187,38 +1184,38 @@ RList<StreamDefragAllocNode>::Remove
 
 int __thiscall
 RList<StreamDefragAllocNode>::RemoveNode
-          (RList<StreamDefragAllocNode> *this,StreamDefragAllocNode *param_1,
-          StreamDefragAllocNode *param_2)
+          (RList<StreamDefragAllocNode> *this,StreamDefragAllocNode *node,
+          StreamDefragAllocNode *prevNode)
 
 {
   longlong lVar1;
   StreamDefragAllocNode *pSVar2;
   int iVar3;
   
-  if (param_1 == (StreamDefragAllocNode *)0x0) {
+  if (node == (StreamDefragAllocNode *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_rslist.h",0x248,
                        ASSERT_TYPE_ASSERT,"(node)","%s");
   }
-  if (param_1 == param_2) {
+  if (node == prevNode) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_rslist.h",0x249,
                        ASSERT_TYPE_ASSERT,"(node != prevNode)","%s");
   }
-  iVar3 = param_1->next;
-  if (param_2 == (StreamDefragAllocNode *)0x0) {
-    if (param_1 != this->mHead) {
+  iVar3 = node->next;
+  if (prevNode == (StreamDefragAllocNode *)0x0) {
+    if (node != this->mHead) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_rslist.h",0x263,
                          ASSERT_TYPE_ASSERT,"(node == mHead)","%s");
     }
-    if (param_1->prev != 0) {
+    if (node->prev != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_rslist.h",0x264,
                          ASSERT_TYPE_ASSERT,"(node->prev == 0)","%s");
     }
     if (iVar3 == 0) {
-      if (this->mTail != param_1) {
+      if (this->mTail != node) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_rslist.h",0x26d,
                            ASSERT_TYPE_ASSERT,"(mTail == node)","%s");
@@ -1227,13 +1224,13 @@ RList<StreamDefragAllocNode>::RemoveNode
       this->mTail = (StreamDefragAllocNode *)0x0;
     }
     else {
-      param_1[iVar3].prev = 0;
-      pSVar2 = param_1 + iVar3;
+      node[iVar3].prev = 0;
+      pSVar2 = node + iVar3;
     }
     this->mHead = pSVar2;
   }
   else if (iVar3 == 0) {
-    if (this->mTail != param_1) {
+    if (this->mTail != node) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_rslist.h",0x250,
                          ASSERT_TYPE_ASSERT,"(mTail == node)","%s");
@@ -1243,30 +1240,30 @@ RList<StreamDefragAllocNode>::RemoveNode
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_rslist.h",0x251,
                          ASSERT_TYPE_ASSERT,"(mTail != mHead)","%s");
     }
-    param_2->next = 0;
-    this->mTail = param_2;
+    prevNode->next = 0;
+    this->mTail = prevNode;
   }
   else {
-    if (this->mTail == param_1) {
+    if (this->mTail == node) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_rslist.h",599,
                          ASSERT_TYPE_ASSERT,"(mTail != node)","%s");
     }
-    if (this->mHead == param_1) {
+    if (this->mHead == node) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_rslist.h",600,
                          ASSERT_TYPE_ASSERT,"(mHead != node)","%s");
     }
-    pSVar2 = param_1 + iVar3;
-    lVar1 = ((longlong)pSVar2 - (longlong)param_2) / 0x14;
-    *(uint *)param_2 = *(uint *)param_2 ^ ((uint)lVar1 ^ param_2->next) & 0x7ffff;
-    if (param_2->next != lVar1) {
+    pSVar2 = node + iVar3;
+    lVar1 = ((longlong)pSVar2 - (longlong)prevNode) / 0x14;
+    *(uint *)prevNode = *(uint *)prevNode ^ ((uint)lVar1 ^ prevNode->next) & 0x7ffff;
+    if (prevNode->next != lVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_rslist.h",0x25c,
                          ASSERT_TYPE_ASSERT,"( prevNode->next ) == ( nextNode - prevNode )",
                          "%s == %s\n\t%lli, %lli");
     }
-    lVar1 = ((longlong)param_2 - (longlong)pSVar2) / 0x14;
+    lVar1 = ((longlong)prevNode - (longlong)pSVar2) / 0x14;
     *(uint *)&pSVar2->field_0x10 =
          *(uint *)&pSVar2->field_0x10 ^ (pSVar2->prev ^ (uint)lVar1) & 0x7ffff;
     if (pSVar2->prev != lVar1) {
@@ -1276,25 +1273,25 @@ RList<StreamDefragAllocNode>::RemoveNode
                          "%s == %s\n\t%lli, %lli");
     }
   }
-  param_1->next = 0;
-  param_1->prev = 0;
+  node->next = 0;
+  node->prev = 0;
   return iVar3;
 }
 
 
 // 141769B60  Command_MaxPageCount  (stream/stream_defrag.cpp:643)
 
-void __cdecl Command_MaxPageCount(StreamDefragCommand *param_1,uint *param_2)
+void __cdecl Command_MaxPageCount(StreamDefragCommand *command,uint *maxPages)
 
 {
   uint uVar1;
   uint *puVar2;
   ulonglong uVar3;
   
-  *param_2 = 0;
-  uVar1 = param_1->node->assetType;
+  *maxPages = 0;
+  uVar1 = command->node->assetType;
   if (uVar1 == 0) {
-    uVar1 = 0x20 - LZCOUNT(param_1->copyParts);
+    uVar1 = 0x20 - LZCOUNT(command->copyParts);
     uVar3 = (ulonglong)uVar1;
     if (4 < uVar1) {
                     /* WARNING: Subroutine does not return */
@@ -1302,7 +1299,7 @@ void __cdecl Command_MaxPageCount(StreamDefragCommand *param_1,uint *param_2)
                          ASSERT_TYPE_ASSERT,"( highestUsedPartCount ) <= ( IMAGE_STREAM_COUNT )",
                          "%s <= %s\n\t%u, %u");
     }
-    if (param_1->node->vaReservedPartCount < uVar1) {
+    if (command->node->vaReservedPartCount < uVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x28c,
                          ASSERT_TYPE_ASSERT,
@@ -1310,10 +1307,10 @@ void __cdecl Command_MaxPageCount(StreamDefragCommand *param_1,uint *param_2)
                          "%s <= %s\n\t%u, %u");
     }
     if (uVar1 != 0) {
-      puVar2 = param_1->partSize;
+      puVar2 = command->partSize;
       do {
         uVar1 = Stream_Alloc_DetermineMaxPages(*puVar2);
-        *param_2 = *param_2 + uVar1;
+        *maxPages = *maxPages + uVar1;
         puVar2 = puVar2 + 1;
         uVar3 = uVar3 - 1;
       } while (uVar3 != 0);
@@ -1325,15 +1322,15 @@ void __cdecl Command_MaxPageCount(StreamDefragCommand *param_1,uint *param_2)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x29f,
                          ASSERT_TYPE_ASSERT,"","invalid asset type %u");
     }
-    if ((param_1->copyParts & 0xe) != 0) {
+    if ((command->copyParts & 0xe) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x298,
                          ASSERT_TYPE_ASSERT,"(command->copyParts == 0 || command->copyParts == 1)",
                          "%s");
     }
-    if (param_1->copyParts == 1) {
-      uVar1 = Stream_Alloc_DetermineMaxPages(param_1->partSize[0]);
-      *param_2 = uVar1;
+    if (command->copyParts == 1) {
+      uVar1 = Stream_Alloc_DetermineMaxPages(command->partSize[0]);
+      *maxPages = uVar1;
       return;
     }
   }
@@ -1343,11 +1340,11 @@ void __cdecl Command_MaxPageCount(StreamDefragCommand *param_1,uint *param_2)
 
 // 141762200  AlignUp<unsigned_char_const_*>  (universal/com_math.h:676)
 
-uchar * __cdecl AlignUp<unsigned_char_const_*>(uchar *param_1,ulong64 param_2)
+uchar * __cdecl AlignUp<unsigned_char_const_*>(uchar *value,ulong64 align)
 
 {
-  if ((param_2 != 0) && ((param_2 & param_2 - 1) == 0)) {
-    return (uchar *)((ulonglong)(param_1 + (param_2 - 1)) & ~(param_2 - 1));
+  if ((align != 0) && ((align & align - 1) == 0)) {
+    return (uchar *)((ulonglong)(value + (align - 1)) & ~(align - 1));
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.h",0x2a7,
@@ -1384,7 +1381,7 @@ uchar * __cdecl AlignUp<unsigned_char_const_*>(uchar *param_1,ulong64 param_2)
 /* WARNING: Enum "StreamImageMip": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl ImagePartInfo(StreamDefragCommand *param_1)
+void __cdecl ImagePartInfo(StreamDefragCommand *command)
 
 {
   int iVar1;
@@ -1393,16 +1390,16 @@ void __cdecl ImagePartInfo(StreamDefragCommand *param_1)
   uint *puVar4;
   dvar_t *pdVar5;
   uint uVar6;
-  GfxImage *pGVar7;
-  ulong64 uVar8;
+  GfxImage *image;
+  ulong64 uVar7;
+  ulonglong uVar8;
   ulonglong uVar9;
-  ulonglong uVar10;
+  uint uVar10;
   uint uVar11;
-  uint uVar12;
   
-  uVar6 = param_1->node->assetIndex;
-  pGVar7 = DB_GetGfxImageAtIndex(uVar6);
-  param_1->copyParts = 0;
+  uVar6 = command->node->assetIndex;
+  image = DB_GetGfxImageAtIndex(uVar6);
+  command->copyParts = 0;
   pdVar5 = DCONST_DVARBOOL_stream_concurrentImagePartLoading;
   iVar1 = uVar6 * 4;
   if (DCONST_DVARBOOL_stream_concurrentImagePartLoading == (dvar_t *)0x0) {
@@ -1412,19 +1409,19 @@ void __cdecl ImagePartInfo(StreamDefragCommand *param_1)
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_stream_concurrentImagePartLoading);
   if ((pdVar5->current).enabled == false) {
+    uVar8 = 0;
     uVar9 = 0;
-    uVar10 = 0;
-    if (pGVar7->streamedPartCount != '\0') {
+    if (image->streamedPartCount != '\0') {
       do {
-        if ((pGVar7->flags >> 6 & 1) == 0) {
+        if ((image->flags >> 6 & 1) == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_load_common.h",
                              0xc9,ASSERT_TYPE_ASSERT,"(R_IsStreamedImage( image ))","%s");
         }
-        uVar6 = Image_GetStreamedPartCount(pGVar7);
-        uVar12 = (uint)uVar9;
-        if (uVar6 <= uVar12) {
-          Image_GetStreamedPartCount(pGVar7);
+        uVar6 = Image_GetStreamedPartCount(image);
+        uVar11 = (uint)uVar8;
+        if (uVar6 <= uVar11) {
+          Image_GetStreamedPartCount(image);
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_load_common.h",
                              0xca,ASSERT_TYPE_ASSERT,
@@ -1433,29 +1430,29 @@ void __cdecl ImagePartInfo(StreamDefragCommand *param_1)
                              "part doesn\'t index Image_GetStreamedPartCount( image )\n\t%i not in [0, %i)"
                             );
         }
-        pGVar2 = &pGVar7->streams[uVar9].levelCountAndSize;
-        if (uVar12 == 0) {
+        pGVar2 = &image->streams[uVar8].levelCountAndSize;
+        if (uVar11 == 0) {
           uVar6 = *pGVar2 >> 4;
         }
         else {
-          uVar6 = (*pGVar2 >> 4) - (pGVar7->streams[uVar12 - 1].levelCountAndSize >> 4);
+          uVar6 = (*pGVar2 >> 4) - (image->streams[uVar11 - 1].levelCountAndSize >> 4);
         }
-        param_1->partSize[uVar9] = uVar6;
-        if ((pGVar7->flags >> 6 & 1) == 0) {
+        command->partSize[uVar8] = uVar6;
+        if ((image->flags >> 6 & 1) == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_load_common.h",
                              0xd4,ASSERT_TYPE_ASSERT,"(R_IsStreamedImage( image ))","%s");
         }
-        uVar6 = Image_InclusivePartSize(pGVar7,uVar12);
-        if (pGVar7->totalSize < uVar6) {
+        uVar6 = Image_InclusivePartSize(image,uVar11);
+        if (image->totalSize < uVar6) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_load_common.h",
                              0xd7,ASSERT_TYPE_ASSERT,"( image->totalSize ) >= ( size )",
                              "%s >= %s\n\t%u, %u");
         }
-        uVar11 = uVar12 + iVar1;
-        param_1->partOffset[uVar9] = pGVar7->totalSize - uVar6;
-        if ((streamFrontendGlob->imageBits).mBitCount <= uVar11) {
+        uVar10 = uVar11 + iVar1;
+        command->partOffset[uVar8] = image->totalSize - uVar6;
+        if ((streamFrontendGlob->imageBits).mBitCount <= uVar10) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0x173,
                              ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( mBitCount )",
@@ -1467,123 +1464,20 @@ void __cdecl ImagePartInfo(StreamDefragCommand *param_1)
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0xc,
                              ASSERT_TYPE_SANITY,"( array )","%s");
         }
-        uVar10 = uVar9;
-        if ((puVar4[(longlong)(int)uVar11 >> 5] >> (uVar11 & 0x1f) & 1) == 0) break;
-        uVar3 = *(undefined4 *)&param_1->field_0x34;
-        uVar10 = (ulonglong)(uVar12 + 1);
-        *(uint *)&param_1->field_0x34 =
-             ((ZPULL(uVar3,0x18,4) | (uint)(1L << (uVar9 & 0x3f))) << 0x18 ^ uVar3) & 0xf000000 ^
+        uVar9 = uVar8;
+        if ((puVar4[(longlong)(int)uVar10 >> 5] >> (uVar10 & 0x1f) & 1) == 0) break;
+        uVar3 = *(undefined4 *)&command->field_0x34;
+        uVar9 = (ulonglong)(uVar11 + 1);
+        *(uint *)&command->field_0x34 =
+             ((ZPULL(uVar3,0x18,4) | (uint)(1L << (uVar8 & 0x3f))) << 0x18 ^ uVar3) & 0xf000000 ^
              uVar3;
-        uVar9 = uVar10;
-      } while (uVar12 + 1 < (uint)pGVar7->streamedPartCount);
+        uVar8 = uVar9;
+      } while (uVar11 + 1 < (uint)image->streamedPartCount);
     }
-    if ((uint)uVar10 < (uint)pGVar7->streamedPartCount) {
+    if ((uint)uVar9 < (uint)image->streamedPartCount) {
       do {
-        uVar6 = (uint)uVar10;
-        uVar12 = uVar6 + iVar1;
-        if ((streamFrontendGlob->imageBits).mBitCount <= uVar12) {
-                    /* WARNING: Subroutine does not return */
-          CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0x173,
-                             ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( mBitCount )",
-                             "index doesn\'t index mBitCount\n\t%i not in [0, %i)");
-        }
-        puVar4 = (streamFrontendGlob->imageBits).mUse;
-        if (puVar4 == (uint *)0x0) {
-                    /* WARNING: Subroutine does not return */
-          CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0xc,
-                             ASSERT_TYPE_SANITY,"( array )","%s");
-        }
-        if ((puVar4[(longlong)(int)uVar12 >> 5] >> (uVar12 & 0x1f) & 1) != 0) {
-                    /* WARNING: Subroutine does not return */
-          CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x2cc
-                             ,ASSERT_TYPE_ASSERT,
-                             "(!streamFrontendGlob->imageBits.CheckInUse( imagePart0 + notUsedPartIndex ))"
-                             ,"%s");
-        }
-        if ((pGVar7->flags >> 6 & 1) == 0) {
-                    /* WARNING: Subroutine does not return */
-          CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_load_common.h",
-                             0xc9,ASSERT_TYPE_ASSERT,"(R_IsStreamedImage( image ))","%s");
-        }
-        uVar12 = Image_GetStreamedPartCount(pGVar7);
-        if (uVar12 <= uVar6) {
-          Image_GetStreamedPartCount(pGVar7);
-                    /* WARNING: Subroutine does not return */
-          CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_load_common.h",
-                             0xca,ASSERT_TYPE_ASSERT,
-                             "(unsigned)( part ) < (unsigned)( Image_GetStreamedPartCount( image ) )"
-                             ,
-                             "part doesn\'t index Image_GetStreamedPartCount( image )\n\t%i not in [0, %i)"
-                            );
-        }
-        pGVar2 = &pGVar7->streams[uVar10].levelCountAndSize;
-        if (uVar6 == 0) {
-          uVar12 = *pGVar2 >> 4;
-        }
-        else {
-          uVar12 = (*pGVar2 >> 4) - (pGVar7->streams[uVar6 - 1].levelCountAndSize >> 4);
-        }
-        param_1->partSize[uVar10] = uVar12;
-        if ((pGVar7->flags >> 6 & 1) == 0) {
-                    /* WARNING: Subroutine does not return */
-          CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_load_common.h",
-                             0xd4,ASSERT_TYPE_ASSERT,"(R_IsStreamedImage( image ))","%s");
-        }
-        uVar12 = Image_InclusivePartSize(pGVar7,uVar6);
-        if (pGVar7->totalSize < uVar12) {
-                    /* WARNING: Subroutine does not return */
-          CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_load_common.h",
-                             0xd7,ASSERT_TYPE_ASSERT,"( image->totalSize ) >= ( size )",
-                             "%s >= %s\n\t%u, %u");
-        }
-        param_1->partOffset[uVar10] = pGVar7->totalSize - uVar12;
-        uVar10 = (ulonglong)(uVar6 + 1);
-      } while (uVar6 + 1 < (uint)pGVar7->streamedPartCount);
-    }
-  }
-  else {
-    uVar9 = 0;
-    if (pGVar7->streamedPartCount != '\0') {
-      do {
-        if ((pGVar7->flags >> 6 & 1) == 0) {
-                    /* WARNING: Subroutine does not return */
-          CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_load_common.h",
-                             0xc9,ASSERT_TYPE_ASSERT,"(R_IsStreamedImage( image ))","%s");
-        }
-        uVar6 = Image_GetStreamedPartCount(pGVar7);
-        uVar12 = (uint)uVar9;
-        if (uVar6 <= uVar12) {
-          Image_GetStreamedPartCount(pGVar7);
-                    /* WARNING: Subroutine does not return */
-          CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_load_common.h",
-                             0xca,ASSERT_TYPE_ASSERT,
-                             "(unsigned)( part ) < (unsigned)( Image_GetStreamedPartCount( image ) )"
-                             ,
-                             "part doesn\'t index Image_GetStreamedPartCount( image )\n\t%i not in [0, %i)"
-                            );
-        }
-        pGVar2 = &pGVar7->streams[uVar9].levelCountAndSize;
-        if (uVar12 == 0) {
-          uVar6 = *pGVar2 >> 4;
-        }
-        else {
-          uVar6 = (*pGVar2 >> 4) - (pGVar7->streams[uVar12 - 1].levelCountAndSize >> 4);
-        }
-        param_1->partSize[uVar9] = uVar6;
-        if ((pGVar7->flags >> 6 & 1) == 0) {
-                    /* WARNING: Subroutine does not return */
-          CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_load_common.h",
-                             0xd4,ASSERT_TYPE_ASSERT,"(R_IsStreamedImage( image ))","%s");
-        }
-        uVar6 = Image_InclusivePartSize(pGVar7,uVar12);
-        if (pGVar7->totalSize < uVar6) {
-                    /* WARNING: Subroutine does not return */
-          CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_load_common.h",
-                             0xd7,ASSERT_TYPE_ASSERT,"( image->totalSize ) >= ( size )",
-                             "%s >= %s\n\t%u, %u");
-        }
-        uVar11 = uVar12 + iVar1;
-        param_1->partOffset[uVar9] = pGVar7->totalSize - uVar6;
+        uVar6 = (uint)uVar9;
+        uVar11 = uVar6 + iVar1;
         if ((streamFrontendGlob->imageBits).mBitCount <= uVar11) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0x173,
@@ -1597,20 +1491,123 @@ void __cdecl ImagePartInfo(StreamDefragCommand *param_1)
                              ASSERT_TYPE_SANITY,"( array )","%s");
         }
         if ((puVar4[(longlong)(int)uVar11 >> 5] >> (uVar11 & 0x1f) & 1) != 0) {
-          uVar3 = *(undefined4 *)&param_1->field_0x34;
-          *(uint *)&param_1->field_0x34 =
-               ((ZPULL(uVar3,0x18,4) | (uint)(1L << (uVar9 & 0x3f))) << 0x18 ^ uVar3) & 0xf000000 ^
-               uVar3;
+                    /* WARNING: Subroutine does not return */
+          CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x2cc
+                             ,ASSERT_TYPE_ASSERT,
+                             "(!streamFrontendGlob->imageBits.CheckInUse( imagePart0 + notUsedPartIndex ))"
+                             ,"%s");
         }
-        uVar9 = (ulonglong)(uVar12 + 1);
-      } while (uVar12 + 1 < (uint)pGVar7->streamedPartCount);
+        if ((image->flags >> 6 & 1) == 0) {
+                    /* WARNING: Subroutine does not return */
+          CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_load_common.h",
+                             0xc9,ASSERT_TYPE_ASSERT,"(R_IsStreamedImage( image ))","%s");
+        }
+        uVar11 = Image_GetStreamedPartCount(image);
+        if (uVar11 <= uVar6) {
+          Image_GetStreamedPartCount(image);
+                    /* WARNING: Subroutine does not return */
+          CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_load_common.h",
+                             0xca,ASSERT_TYPE_ASSERT,
+                             "(unsigned)( part ) < (unsigned)( Image_GetStreamedPartCount( image ) )"
+                             ,
+                             "part doesn\'t index Image_GetStreamedPartCount( image )\n\t%i not in [0, %i)"
+                            );
+        }
+        pGVar2 = &image->streams[uVar9].levelCountAndSize;
+        if (uVar6 == 0) {
+          uVar11 = *pGVar2 >> 4;
+        }
+        else {
+          uVar11 = (*pGVar2 >> 4) - (image->streams[uVar6 - 1].levelCountAndSize >> 4);
+        }
+        command->partSize[uVar9] = uVar11;
+        if ((image->flags >> 6 & 1) == 0) {
+                    /* WARNING: Subroutine does not return */
+          CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_load_common.h",
+                             0xd4,ASSERT_TYPE_ASSERT,"(R_IsStreamedImage( image ))","%s");
+        }
+        uVar11 = Image_InclusivePartSize(image,uVar6);
+        if (image->totalSize < uVar11) {
+                    /* WARNING: Subroutine does not return */
+          CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_load_common.h",
+                             0xd7,ASSERT_TYPE_ASSERT,"( image->totalSize ) >= ( size )",
+                             "%s >= %s\n\t%u, %u");
+        }
+        command->partOffset[uVar9] = image->totalSize - uVar11;
+        uVar9 = (ulonglong)(uVar6 + 1);
+      } while (uVar6 + 1 < (uint)image->streamedPartCount);
     }
   }
-  uVar6 = *(uint *)&param_1->field_0x34;
-  *(uint *)&param_1->field_0x34 = (uVar6 << 4 ^ uVar6) & 0xfffffff ^ uVar6 << 4;
-  param_1->alignLog2 = 0;
-  uVar8 = compileTimeLog2(8);
-  *(uint *)&param_1->field_0x34 = *(uint *)&param_1->field_0x34 | (8U - (int)uVar8 & 0xf) << 0x12;
+  else {
+    uVar8 = 0;
+    if (image->streamedPartCount != '\0') {
+      do {
+        if ((image->flags >> 6 & 1) == 0) {
+                    /* WARNING: Subroutine does not return */
+          CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_load_common.h",
+                             0xc9,ASSERT_TYPE_ASSERT,"(R_IsStreamedImage( image ))","%s");
+        }
+        uVar6 = Image_GetStreamedPartCount(image);
+        uVar11 = (uint)uVar8;
+        if (uVar6 <= uVar11) {
+          Image_GetStreamedPartCount(image);
+                    /* WARNING: Subroutine does not return */
+          CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_load_common.h",
+                             0xca,ASSERT_TYPE_ASSERT,
+                             "(unsigned)( part ) < (unsigned)( Image_GetStreamedPartCount( image ) )"
+                             ,
+                             "part doesn\'t index Image_GetStreamedPartCount( image )\n\t%i not in [0, %i)"
+                            );
+        }
+        pGVar2 = &image->streams[uVar8].levelCountAndSize;
+        if (uVar11 == 0) {
+          uVar6 = *pGVar2 >> 4;
+        }
+        else {
+          uVar6 = (*pGVar2 >> 4) - (image->streams[uVar11 - 1].levelCountAndSize >> 4);
+        }
+        command->partSize[uVar8] = uVar6;
+        if ((image->flags >> 6 & 1) == 0) {
+                    /* WARNING: Subroutine does not return */
+          CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_load_common.h",
+                             0xd4,ASSERT_TYPE_ASSERT,"(R_IsStreamedImage( image ))","%s");
+        }
+        uVar6 = Image_InclusivePartSize(image,uVar11);
+        if (image->totalSize < uVar6) {
+                    /* WARNING: Subroutine does not return */
+          CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_load_common.h",
+                             0xd7,ASSERT_TYPE_ASSERT,"( image->totalSize ) >= ( size )",
+                             "%s >= %s\n\t%u, %u");
+        }
+        uVar10 = uVar11 + iVar1;
+        command->partOffset[uVar8] = image->totalSize - uVar6;
+        if ((streamFrontendGlob->imageBits).mBitCount <= uVar10) {
+                    /* WARNING: Subroutine does not return */
+          CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0x173,
+                             ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( mBitCount )",
+                             "index doesn\'t index mBitCount\n\t%i not in [0, %i)");
+        }
+        puVar4 = (streamFrontendGlob->imageBits).mUse;
+        if (puVar4 == (uint *)0x0) {
+                    /* WARNING: Subroutine does not return */
+          CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0xc,
+                             ASSERT_TYPE_SANITY,"( array )","%s");
+        }
+        if ((puVar4[(longlong)(int)uVar10 >> 5] >> (uVar10 & 0x1f) & 1) != 0) {
+          uVar3 = *(undefined4 *)&command->field_0x34;
+          *(uint *)&command->field_0x34 =
+               ((ZPULL(uVar3,0x18,4) | (uint)(1L << (uVar8 & 0x3f))) << 0x18 ^ uVar3) & 0xf000000 ^
+               uVar3;
+        }
+        uVar8 = (ulonglong)(uVar11 + 1);
+      } while (uVar11 + 1 < (uint)image->streamedPartCount);
+    }
+  }
+  uVar6 = *(uint *)&command->field_0x34;
+  *(uint *)&command->field_0x34 = (uVar6 << 4 ^ uVar6) & 0xfffffff ^ uVar6 << 4;
+  command->alignLog2 = 0;
+  uVar7 = compileTimeLog2(8);
+  *(uint *)&command->field_0x34 = *(uint *)&command->field_0x34 | (8U - (int)uVar7 & 0xf) << 0x12;
   return;
 }
 
@@ -1619,7 +1616,7 @@ void __cdecl ImagePartInfo(StreamDefragCommand *param_1)
 
 void __thiscall
 RStackThreadSafe<StreamDefragCommand>::Push
-          (RStackThreadSafe<StreamDefragCommand> *this,StreamDefragCommand *param_1)
+          (RStackThreadSafe<StreamDefragCommand> *this,StreamDefragCommand *node)
 
 {
   StreamDefragCommand *pSVar1;
@@ -1628,22 +1625,22 @@ RStackThreadSafe<StreamDefragCommand>::Push
   uint uVar4;
   bool bVar5;
   
-  if (param_1 == (StreamDefragCommand *)0x0) {
+  if (node == (StreamDefragCommand *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_rslist.h",0x2ce,
                        ASSERT_TYPE_ASSERT,"(node)","%s");
   }
-  if (param_1->next == 0) {
+  if (node->next == 0) {
     while( true ) {
       pSVar1 = this->mHead;
-      uVar4 = *(uint *)&param_1->field_0x34 & 0xfffff800;
+      uVar4 = *(uint *)&node->field_0x34 & 0xfffff800;
       if (pSVar1 == (StreamDefragCommand *)0x0) {
-        *(uint *)&param_1->field_0x34 = uVar4;
+        *(uint *)&node->field_0x34 = uVar4;
       }
       else {
-        lVar2 = ((longlong)pSVar1 - (longlong)param_1) / 0x38;
+        lVar2 = ((longlong)pSVar1 - (longlong)node) / 0x38;
         uVar3 = (uint)lVar2;
-        *(uint *)&param_1->field_0x34 = uVar3 & 0x7ff | uVar4;
+        *(uint *)&node->field_0x34 = uVar3 & 0x7ff | uVar4;
         if ((longlong)(int)(uVar3 << 0x15) >> 0x15 != lVar2) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_rslist.h",0x2d8,
@@ -1655,7 +1652,7 @@ RStackThreadSafe<StreamDefragCommand>::Push
       LOCK();
       bVar5 = pSVar1 == this->mHead;
       if (bVar5) {
-        this->mHead = param_1;
+        this->mHead = node;
       }
       UNLOCK();
       if (bVar5) {
@@ -1740,46 +1737,46 @@ RStackThreadSafe<StreamDefragCommand>::Pop(RStackThreadSafe<StreamDefragCommand>
 /* WARNING: Enum "StreamImageMip": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CommandSetPartInfo(StreamDefragCommand *param_1)
+void __cdecl CommandSetPartInfo(StreamDefragCommand *command)
 
 {
   undefined1 *puVar1;
   bool bVar2;
   uint uVar3;
-  StreamKey *pSVar4;
-  ulong64 uVar5;
-  XModelSurfs *pXVar6;
-  uint uVar7;
+  StreamKey *streamKey;
+  ulong64 uVar4;
+  XModelSurfs *pXVar5;
+  uint index;
   
-  if (param_1->node == (StreamDefragAllocNode *)0x0) {
+  if (command->node == (StreamDefragAllocNode *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x2fa,
                        ASSERT_TYPE_ASSERT,"(command->node)","%s");
   }
-  uVar3 = param_1->node->assetType;
+  uVar3 = command->node->assetType;
   if (uVar3 == 0) {
-    ImagePartInfo(param_1);
+    ImagePartInfo(command);
     return;
   }
   if (uVar3 == 1) {
-    uVar3 = param_1->node->assetIndex;
-    pXVar6 = DB_GetXModelSurfsAtIndex(uVar3);
-    param_1->partSize[0] = pXVar6->shared->dataSize;
-    param_1->partOffset[0] = 0;
-    param_1->alignLog2 = 0;
-    uVar5 = compileTimeLog2(8);
-    *(uint *)&param_1->field_0x34 = *(uint *)&param_1->field_0x34 | (4U - (int)uVar5 & 0xf) << 0x12;
+    uVar3 = command->node->assetIndex;
+    pXVar5 = DB_GetXModelSurfsAtIndex(uVar3);
+    command->partSize[0] = pXVar5->shared->dataSize;
+    command->partOffset[0] = 0;
+    command->alignLog2 = 0;
+    uVar4 = compileTimeLog2(8);
+    *(uint *)&command->field_0x34 = *(uint *)&command->field_0x34 | (4U - (int)uVar4 & 0xf) << 0x12;
     bVar2 = StreamableBits::CheckInUse(&streamFrontendGlob->meshBits,uVar3);
-    uVar3 = -(uint)bVar2 & 0x10000000 | *(uint *)&param_1->field_0x34 & 0xfffffff;
-    *(uint *)&param_1->field_0x34 = (uVar3 >> 4 ^ uVar3) & 0xf000000 ^ uVar3;
+    uVar3 = -(uint)bVar2 & 0x10000000 | *(uint *)&command->field_0x34 & 0xfffffff;
+    *(uint *)&command->field_0x34 = (uVar3 >> 4 ^ uVar3) & 0xf000000 ^ uVar3;
     return;
   }
   if (uVar3 == 2) {
-    uVar7 = param_1->node->assetIndex;
-    pSVar4 = DB_GetStreamKeyAtIndex(uVar7);
-    param_1->partSize[0] = pSVar4->dataSize;
-    param_1->partOffset[0] = 0;
-    uVar3 = StreamKey_UserAlignment(pSVar4);
+    index = command->node->assetIndex;
+    streamKey = DB_GetStreamKeyAtIndex(index);
+    command->partSize[0] = streamKey->dataSize;
+    command->partOffset[0] = 0;
+    uVar3 = StreamKey_UserAlignment(streamKey);
     if (uVar3 < 0x10) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x2f0,
@@ -1787,12 +1784,12 @@ void __cdecl CommandSetPartInfo(StreamDefragCommand *param_1)
                          "%s >= %s\n\t%u, %u");
     }
     if (uVar3 < 0x10001) {
-      uVar5 = BitEncodeAlignment((ulonglong)uVar3);
-      param_1->alignLog2 = 0;
-      *(uint *)&param_1->field_0x34 = *(uint *)&param_1->field_0x34 | ((uint)uVar5 & 0xf) << 0x12;
-      bVar2 = StreamableBits::CheckInUse(&streamFrontendGlob->genericBits,uVar7);
-      uVar3 = -(uint)bVar2 & 0x10000000 | *(uint *)&param_1->field_0x34 & 0xfffffff;
-      *(uint *)&param_1->field_0x34 = (uVar3 >> 4 ^ uVar3) & 0xf000000 ^ uVar3;
+      uVar4 = BitEncodeAlignment((ulonglong)uVar3);
+      command->alignLog2 = 0;
+      *(uint *)&command->field_0x34 = *(uint *)&command->field_0x34 | ((uint)uVar4 & 0xf) << 0x12;
+      bVar2 = StreamableBits::CheckInUse(&streamFrontendGlob->genericBits,index);
+      uVar3 = -(uint)bVar2 & 0x10000000 | *(uint *)&command->field_0x34 & 0xfffffff;
+      *(uint *)&command->field_0x34 = (uVar3 >> 4 ^ uVar3) & 0xf000000 ^ uVar3;
       return;
     }
                     /* WARNING: Subroutine does not return */
@@ -1811,29 +1808,29 @@ void __cdecl CommandSetPartInfo(StreamDefragCommand *param_1)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-bool __cdecl NodeIsValid(StreamDefragAllocNode *param_1)
+bool __cdecl NodeIsValid(StreamDefragAllocNode *node)
 
 {
   uint uVar1;
   StreamKey *pSVar2;
   XModelSurfs *pXVar3;
   GfxImage *pGVar4;
-  uint uVar5;
-  bool bVar6;
+  uint index;
+  bool bVar5;
   
-  if (param_1->valid != 0) {
-    uVar5 = param_1->assetIndex;
-    uVar1 = param_1->assetType;
+  if (node->valid != 0) {
+    index = node->assetIndex;
+    uVar1 = node->assetType;
     if (uVar1 == 0) {
-      pGVar4 = DB_GetGfxImageAtIndex(uVar5);
-      bVar6 = (StreamDefragAllocNode *)(pGVar4->pixels).residentData == param_1;
+      pGVar4 = DB_GetGfxImageAtIndex(index);
+      bVar5 = (StreamDefragAllocNode *)(pGVar4->pixels).residentData == node;
     }
     else if (uVar1 == 1) {
-      pXVar3 = DB_GetXModelSurfsAtIndex(uVar5);
+      pXVar3 = DB_GetXModelSurfsAtIndex(index);
       if (pXVar3->shared == (XSurfaceShared *)0x0) {
         return false;
       }
-      bVar6 = (StreamDefragAllocNode *)(pXVar3->shared->data).residentData == param_1;
+      bVar5 = (StreamDefragAllocNode *)(pXVar3->shared->data).residentData == node;
     }
     else {
       if (uVar1 != 2) {
@@ -1841,10 +1838,10 @@ bool __cdecl NodeIsValid(StreamDefragAllocNode *param_1)
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x333,
                            ASSERT_TYPE_ASSERT,"","unreachable code");
       }
-      pSVar2 = DB_GetStreamKeyAtIndex(uVar5);
-      bVar6 = (StreamDefragAllocNode *)(pSVar2->data).residentData == param_1;
+      pSVar2 = DB_GetStreamKeyAtIndex(index);
+      bVar5 = (StreamDefragAllocNode *)(pSVar2->data).residentData == node;
     }
-    if (bVar6) {
+    if (bVar5) {
       return true;
     }
   }
@@ -1857,7 +1854,7 @@ bool __cdecl NodeIsValid(StreamDefragAllocNode *param_1)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-uint __cdecl NodeGetMaxVaSize(StreamDefragAllocNode *param_1)
+uint __cdecl NodeGetMaxVaSize(StreamDefragAllocNode *node)
 
 {
   undefined1 *puVar1;
@@ -1867,20 +1864,20 @@ uint __cdecl NodeGetMaxVaSize(StreamDefragAllocNode *param_1)
   XModelSurfs *pXVar5;
   GfxImage *pGVar6;
   
-  if (param_1 == (StreamDefragAllocNode *)0x0) {
+  if (node == (StreamDefragAllocNode *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x33d,
                        ASSERT_TYPE_ASSERT,"(node)","%s");
   }
-  bVar2 = NodeIsValid(param_1);
+  bVar2 = NodeIsValid(node);
   if (!bVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x33e,
                        ASSERT_TYPE_ASSERT,"(NodeIsValid( node ))","%s");
   }
-  uVar3 = param_1->assetType;
+  uVar3 = node->assetType;
   if (uVar3 == 0) {
-    pGVar6 = DB_GetGfxImageAtIndex(param_1->assetIndex);
+    pGVar6 = DB_GetGfxImageAtIndex(node->assetIndex);
     return pGVar6->totalSize;
   }
   if (uVar3 != 1) {
@@ -1889,10 +1886,10 @@ uint __cdecl NodeGetMaxVaSize(StreamDefragAllocNode *param_1)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x353,
                          ASSERT_TYPE_ASSERT,"","unreachable code");
     }
-    pSVar4 = DB_GetStreamKeyAtIndex(param_1->assetIndex);
+    pSVar4 = DB_GetStreamKeyAtIndex(node->assetIndex);
     return pSVar4->dataSize;
   }
-  pXVar5 = DB_GetXModelSurfsAtIndex(param_1->assetIndex);
+  pXVar5 = DB_GetXModelSurfsAtIndex(node->assetIndex);
   if (pXVar5->shared == (XSurfaceShared *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x34a,
@@ -1908,72 +1905,73 @@ uint __cdecl NodeGetMaxVaSize(StreamDefragAllocNode *param_1)
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
 void __cdecl
-NodeGetPartSizeAndOffset(StreamDefragAllocNode *param_1,uint param_2,uint *param_3,uint *param_4)
+NodeGetPartSizeAndOffset
+          (StreamDefragAllocNode *node,uint partIndex,uint *outPartSize,uint *outPartOffset)
 
 {
   bool bVar1;
   uint uVar2;
   StreamKey *pSVar3;
   XModelSurfs *pXVar4;
-  GfxImage *pGVar5;
+  GfxImage *image;
   
-  if (param_1 == (StreamDefragAllocNode *)0x0) {
+  if (node == (StreamDefragAllocNode *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x35c,
                        ASSERT_TYPE_ASSERT,"(node)","%s");
   }
-  bVar1 = NodeIsValid(param_1);
+  bVar1 = NodeIsValid(node);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x35d,
                        ASSERT_TYPE_ASSERT,"(NodeIsValid( node ))","%s");
   }
-  uVar2 = param_1->assetType;
+  uVar2 = node->assetType;
   if (uVar2 == 0) {
-    pGVar5 = DB_GetGfxImageAtIndex(param_1->assetIndex);
-    if (pGVar5->streamedPartCount <= param_2) {
+    image = DB_GetGfxImageAtIndex(node->assetIndex);
+    if (image->streamedPartCount <= partIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x364,
                          ASSERT_TYPE_ASSERT,
                          "(unsigned)( partIndex ) < (unsigned)( image->streamedPartCount )",
                          "partIndex doesn\'t index image->streamedPartCount\n\t%i not in [0, %i)");
     }
-    uVar2 = Image_ExclusivePartSize(pGVar5,param_2);
-    *param_3 = uVar2;
-    uVar2 = Image_PartOffset(pGVar5,param_2);
-    *param_4 = uVar2;
+    uVar2 = Image_ExclusivePartSize(image,partIndex);
+    *outPartSize = uVar2;
+    uVar2 = Image_PartOffset(image,partIndex);
+    *outPartOffset = uVar2;
   }
   else if (uVar2 == 1) {
-    if (param_2 != 0) {
+    if (partIndex != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x36b,
                          ASSERT_TYPE_ASSERT,"( partIndex ) == ( 0 )","%s == %s\n\t%u, %u");
     }
-    pXVar4 = DB_GetXModelSurfsAtIndex(param_1->assetIndex);
+    pXVar4 = DB_GetXModelSurfsAtIndex(node->assetIndex);
     if (pXVar4->shared == (XSurfaceShared *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x36d,
                          ASSERT_TYPE_ASSERT,"(mesh->shared)","%s");
     }
-    *param_3 = pXVar4->shared->dataSize;
-    *param_4 = 0;
+    *outPartSize = pXVar4->shared->dataSize;
+    *outPartOffset = 0;
   }
   else {
     if (uVar2 != 2) {
-      *param_3 = 0;
-      *param_4 = 0;
+      *outPartSize = 0;
+      *outPartOffset = 0;
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x37d,
                          ASSERT_TYPE_ASSERT,"","unreachable code");
     }
-    if (param_2 != 0) {
+    if (partIndex != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x374,
                          ASSERT_TYPE_ASSERT,"( partIndex ) == ( 0 )","%s == %s\n\t%u, %u");
     }
-    pSVar3 = DB_GetStreamKeyAtIndex(param_1->assetIndex);
-    *param_3 = pSVar3->dataSize;
-    *param_4 = 0;
+    pSVar3 = DB_GetStreamKeyAtIndex(node->assetIndex);
+    *outPartSize = pSVar3->dataSize;
+    *outPartOffset = 0;
   }
   return;
 }
@@ -1984,54 +1982,54 @@ NodeGetPartSizeAndOffset(StreamDefragAllocNode *param_1,uint param_2,uint *param
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-uint __cdecl NodeGetVaSizeForParts(StreamDefragAllocNode *param_1,uint param_2)
+uint __cdecl NodeGetVaSizeForParts(StreamDefragAllocNode *node,uint partCount)
 
 {
   bool bVar1;
   uint uVar2;
   StreamKey *pSVar3;
   XModelSurfs *pXVar4;
-  GfxImage *pGVar5;
+  GfxImage *image;
   
-  if (param_1 == (StreamDefragAllocNode *)0x0) {
+  if (node == (StreamDefragAllocNode *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",900,
                        ASSERT_TYPE_ASSERT,"(node)","%s");
   }
-  bVar1 = NodeIsValid(param_1);
+  bVar1 = NodeIsValid(node);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x385,
                        ASSERT_TYPE_ASSERT,"(NodeIsValid( node ))","%s");
   }
-  if (4 < param_2) {
+  if (4 < partCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x386,
                        ASSERT_TYPE_ASSERT,"( partCount ) <= ( MAX_PART_COUNT )","%s <= %s\n\t%u, %u"
                       );
   }
-  if (param_2 == 0) {
+  if (partCount == 0) {
     uVar2 = 0;
   }
   else {
-    uVar2 = param_1->assetType;
+    uVar2 = node->assetType;
     if (uVar2 == 0) {
-      pGVar5 = DB_GetGfxImageAtIndex(param_1->assetIndex);
-      if (pGVar5->streamedPartCount < param_2) {
+      image = DB_GetGfxImageAtIndex(node->assetIndex);
+      if (image->streamedPartCount < partCount) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x392,
                            ASSERT_TYPE_ASSERT,"( partCount ) <= ( image->streamedPartCount )",
                            "%s <= %s\n\t%u, %u");
       }
-      uVar2 = Image_InclusivePartSize(pGVar5,param_2 - 1);
+      uVar2 = Image_InclusivePartSize(image,partCount - 1);
     }
     else if (uVar2 == 1) {
-      if (param_2 != 1) {
+      if (partCount != 1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x397,
                            ASSERT_TYPE_ASSERT,"( partCount ) == ( 1 )","%s == %s\n\t%u, %u");
       }
-      pXVar4 = DB_GetXModelSurfsAtIndex(param_1->assetIndex);
+      pXVar4 = DB_GetXModelSurfsAtIndex(node->assetIndex);
       if (pXVar4->shared == (XSurfaceShared *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x399,
@@ -2045,12 +2043,12 @@ uint __cdecl NodeGetVaSizeForParts(StreamDefragAllocNode *param_1,uint param_2)
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x3a3,
                            ASSERT_TYPE_ASSERT,"","unreachable code");
       }
-      if (param_2 != 1) {
+      if (partCount != 1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x39e,
                            ASSERT_TYPE_ASSERT,"( partCount ) == ( 1 )","%s == %s\n\t%u, %u");
       }
-      pSVar3 = DB_GetStreamKeyAtIndex(param_1->assetIndex);
+      pSVar3 = DB_GetStreamKeyAtIndex(node->assetIndex);
       uVar2 = pSVar3->dataSize;
     }
   }
@@ -2061,88 +2059,88 @@ uint __cdecl NodeGetVaSizeForParts(StreamDefragAllocNode *param_1,uint param_2)
 // 141775080  NodeGetNextTailAddress  (stream/stream_defrag.cpp:939)
 
 ulong64 __cdecl
-NodeGetNextTailAddress(StreamDefragAllocNode *param_1,StreamMemPool param_2,ulong64 param_3)
+NodeGetNextTailAddress(StreamDefragAllocNode *node,StreamMemPool pool,ulong64 nextTailAddr)
 
 {
-  StreamDefragAllocNode *pSVar1;
-  bool bVar2;
+  StreamDefragAllocNode *node_00;
+  bool bVar1;
+  uint uVar2;
   uint uVar3;
   uint uVar4;
   uint uVar5;
-  uint uVar6;
+  uchar *puVar6;
   uchar *puVar7;
-  uchar *puVar8;
-  char *pcVar9;
-  ulong64 uVar10;
-  int iVar11;
-  char *pcVar12;
+  char *fmt;
+  ulong64 uVar8;
+  int line;
+  char *expr;
   
-  if (param_1 == (StreamDefragAllocNode *)0x0) {
+  if (node == (StreamDefragAllocNode *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x3ac,
                        ASSERT_TYPE_ASSERT,"(node)","%s");
   }
-  bVar2 = NodeIsValid(param_1);
-  if (!bVar2) {
+  bVar1 = NodeIsValid(node);
+  if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x3ad,
                        ASSERT_TYPE_ASSERT,"(NodeIsValid( node ))","%s");
   }
-  if (param_1->vAddrOffsetRead != param_1->vAddrOffsetWrite) {
+  if (node->vAddrOffsetRead != node->vAddrOffsetWrite) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x3ae,
                        ASSERT_TYPE_ASSERT,"(node->vAddrOffsetRead == node->vAddrOffsetWrite)","%s");
   }
-  uVar3 = NodeGetMaxVaSize(param_1);
-  uVar4 = NodeGetVaSizeForParts(param_1,param_1->vaReservedPartCount);
-  puVar7 = StrmOffsetToAddress(param_2,(ulonglong)param_1->vAddrOffsetRead);
-  if (param_1->next != 0) {
-    pSVar1 = param_1 + param_1->next;
-    bVar2 = NodeIsValid(pSVar1);
-    if (!bVar2) {
+  uVar2 = NodeGetMaxVaSize(node);
+  uVar3 = NodeGetVaSizeForParts(node,node->vaReservedPartCount);
+  puVar6 = StrmOffsetToAddress(pool,(ulonglong)node->vAddrOffsetRead);
+  if (node->next != 0) {
+    node_00 = node + node->next;
+    bVar1 = NodeIsValid(node_00);
+    if (!bVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x3bb,
                          ASSERT_TYPE_ASSERT,"(NodeIsValid( nextNode ))","%s");
     }
-    if (pSVar1->vAddrOffsetRead == pSVar1->vAddrOffsetWrite) {
-      uVar5 = NodeGetMaxVaSize(pSVar1);
-      uVar6 = NodeGetVaSizeForParts(pSVar1,pSVar1->vaReservedPartCount);
-      puVar8 = StrmOffsetToAddress(param_2,(ulonglong)pSVar1->vAddrOffsetRead);
-      puVar8 = puVar8 + ((ulonglong)uVar5 - (ulonglong)uVar6);
-      if (param_3 == 0) {
-        return (ulong64)puVar8;
+    if (node_00->vAddrOffsetRead == node_00->vAddrOffsetWrite) {
+      uVar4 = NodeGetMaxVaSize(node_00);
+      uVar5 = NodeGetVaSizeForParts(node_00,node_00->vaReservedPartCount);
+      puVar7 = StrmOffsetToAddress(pool,(ulonglong)node_00->vAddrOffsetRead);
+      puVar7 = puVar7 + ((ulonglong)uVar4 - (ulonglong)uVar5);
+      if (nextTailAddr == 0) {
+        return (ulong64)puVar7;
       }
-      if (puVar8 < puVar7 + ((ulonglong)uVar3 - (ulonglong)uVar4)) {
-        if (puVar8 < param_3) {
-          return (ulong64)puVar8;
+      if (puVar7 < puVar6 + ((ulonglong)uVar2 - (ulonglong)uVar3)) {
+        if (puVar7 < nextTailAddr) {
+          return (ulong64)puVar7;
         }
-        pcVar12 = "( addrNextBegin ) < ( nextTailAddr )";
-        iVar11 = 0x3c8;
-        pcVar9 = "%s < %s\n\t%llx, %llx";
+        expr = "( addrNextBegin ) < ( nextTailAddr )";
+        line = 0x3c8;
+        fmt = "%s < %s\n\t%llx, %llx";
       }
       else {
-        if (param_3 <= puVar8) {
-          return (ulong64)puVar8;
+        if (nextTailAddr <= puVar7) {
+          return (ulong64)puVar7;
         }
-        pcVar12 = "( addrNextBegin ) >= ( nextTailAddr )";
-        iVar11 = 0x3cc;
-        pcVar9 = "%s >= %s\n\t%llx, %llx";
+        expr = "( addrNextBegin ) >= ( nextTailAddr )";
+        line = 0x3cc;
+        fmt = "%s >= %s\n\t%llx, %llx";
       }
                     /* WARNING: Subroutine does not return */
-      CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",iVar11,
-                         ASSERT_TYPE_ASSERT,pcVar12,pcVar9);
+      CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",line,
+                         ASSERT_TYPE_ASSERT,expr,fmt);
     }
   }
-  if (param_1->vAddrEndAlignLog2 == 0) {
-    uVar10 = 0x10;
+  if (node->vAddrEndAlignLog2 == 0) {
+    uVar8 = 0x10;
   }
   else {
-    uVar10 = BitDecodeAlignment(param_1->vAddrEndAlignLog2);
+    uVar8 = BitDecodeAlignment(node->vAddrEndAlignLog2);
   }
-  uVar10 = AlignUp<unsigned___int64>
-                     ((ulong64)(puVar7 + ((ulonglong)uVar3 - (ulonglong)uVar4) + uVar4),uVar10);
-  if (param_3 <= uVar10) {
-    return uVar10;
+  uVar8 = AlignUp<unsigned___int64>
+                    ((ulong64)(puVar6 + ((ulonglong)uVar2 - (ulonglong)uVar3) + uVar3),uVar8);
+  if (nextTailAddr <= uVar8) {
+    return uVar8;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x3d9,
@@ -2172,7 +2170,8 @@ NodeGetNextTailAddress(StreamDefragAllocNode *param_1,StreamMemPool param_2,ulon
 /* WARNING: Enum "D3D11X_NUMBER_FORMAT": Some values do not have unique names */
 
 ulong64 __cdecl
-Stream_Defrag_MemCpy(MemCpyType param_1,ComputeCmdBufState *param_2,StreamDefragCommand *param_3)
+Stream_Defrag_MemCpy
+          (MemCpyType memCpyType,ComputeCmdBufState *cmdBufState,StreamDefragCommand *command)
 
 {
   dvar_t *pdVar1;
@@ -2181,20 +2180,20 @@ Stream_Defrag_MemCpy(MemCpyType param_1,ComputeCmdBufState *param_2,StreamDefrag
   Stream_Logger_Item_u_0 *pSVar4;
   int iVar5;
   int iVar6;
-  StreamMemPool SVar7;
-  uint uVar8;
-  ulonglong uVar9;
-  ulong64 uVar10;
-  uint uVar11;
-  ulonglong uVar12;
-  longlong lVar13;
-  longlong lVar14;
-  uint *puVar15;
-  uchar *puVar16;
-  uint uVar17;
-  uchar *_Src;
+  StreamMemPool pool;
+  uint uVar7;
+  ulonglong uVar8;
+  ulong64 uVar9;
+  uint size;
+  ulonglong dataSize;
+  longlong lVar10;
+  longlong lVar11;
+  uint *puVar12;
+  uchar *puVar13;
+  uint uVar14;
+  uchar *src;
   ulong64 local_res18;
-  uchar *puVar18;
+  uchar *puVar15;
   Stream_Logger_Item_u_0 local_b0;
   Stream_Logger_Item_u_0 SStack_a8;
   Stream_Logger_Item_u_0 local_a0;
@@ -2205,17 +2204,17 @@ Stream_Defrag_MemCpy(MemCpyType param_1,ComputeCmdBufState *param_2,StreamDefrag
   Stream_Logger_Item local_70;
   Stream_Logger_Item local_60 [2];
   
-  if (param_3 == (StreamDefragCommand *)0x0) {
+  if (command == (StreamDefragCommand *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x3ea,
                        ASSERT_TYPE_ASSERT,"(command)","%s");
   }
-  if (param_3->node == (StreamDefragAllocNode *)0x0) {
+  if (command->node == (StreamDefragAllocNode *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x3eb,
                        ASSERT_TYPE_ASSERT,"(command->node)","%s");
   }
-  if (param_3->vAddrOffsetWrite != param_3->node->vAddrOffsetWrite) {
+  if (command->vAddrOffsetWrite != command->node->vAddrOffsetWrite) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x3ec,
                        ASSERT_TYPE_ASSERT,
@@ -2223,9 +2222,9 @@ Stream_Defrag_MemCpy(MemCpyType param_1,ComputeCmdBufState *param_2,StreamDefrag
                        "%s == %s\n\t%u, %u");
   }
   local_res18 = 0;
-  SVar7 = param_3->node->memPool;
-  puVar2 = StrmOffsetToAddress(SVar7,(ulonglong)param_3->node->vAddrOffsetRead);
-  puVar3 = StrmOffsetToAddress(SVar7,(ulonglong)param_3->node->vAddrOffsetWrite);
+  pool = command->node->memPool;
+  puVar2 = StrmOffsetToAddress(pool,(ulonglong)command->node->vAddrOffsetRead);
+  puVar3 = StrmOffsetToAddress(pool,(ulonglong)command->node->vAddrOffsetWrite);
   pdVar1 = DCONST_DVARINT_stream_defragValidationMode;
   if (DCONST_DVARINT_stream_defragValidationMode == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -2234,93 +2233,93 @@ Stream_Defrag_MemCpy(MemCpyType param_1,ComputeCmdBufState *param_2,StreamDefrag
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARINT_stream_defragValidationMode);
   if ((pdVar1->current).integer == 2) {
-    puVar15 = param_3->partOffset;
-    uVar17 = 0;
-    uVar9 = 1;
+    puVar12 = command->partOffset;
+    uVar14 = 0;
+    uVar8 = 1;
     do {
-      if (((byte)((uint)*(undefined4 *)&param_3->field_0x34 >> 0x18) & (byte)uVar9 & 0xf) != 0) {
-        uVar8 = *puVar15;
-        puVar16 = puVar2 + uVar8;
-        uVar12 = (ulonglong)puVar15[-4];
-        Mem_Paged_CheckUnaliasedCommittedSubPageMemory(puVar16,puVar16 + uVar12);
-        Mem_Paged_CheckUnaliasedCommittedSubPageMemory(puVar3 + uVar8,puVar3 + uVar8 + uVar12);
-        ValidateDataHashAgainstXPakEntry(puVar16,uVar12,uVar17,param_3->node);
+      if (((byte)((uint)*(undefined4 *)&command->field_0x34 >> 0x18) & (byte)uVar8 & 0xf) != 0) {
+        uVar7 = *puVar12;
+        puVar13 = puVar2 + uVar7;
+        dataSize = (ulonglong)puVar12[-4];
+        Mem_Paged_CheckUnaliasedCommittedSubPageMemory(puVar13,puVar13 + dataSize);
+        Mem_Paged_CheckUnaliasedCommittedSubPageMemory(puVar3 + uVar7,puVar3 + uVar7 + dataSize);
+        ValidateDataHashAgainstXPakEntry(puVar13,dataSize,uVar14,command->node);
       }
-      uVar17 = uVar17 + 1;
-      uVar9 = uVar9 << 1 | (ulonglong)((longlong)uVar9 < 0);
-      puVar15 = puVar15 + 1;
-    } while (uVar17 < 4);
+      uVar14 = uVar14 + 1;
+      uVar8 = uVar8 << 1 | (ulonglong)((longlong)uVar8 < 0);
+      puVar12 = puVar12 + 1;
+    } while (uVar14 < 4);
   }
-  uVar10 = 0;
+  uVar9 = 0;
   iVar6 = 3;
-  lVar14 = 3;
+  lVar11 = 3;
   do {
     iVar5 = iVar6;
-    if (((byte)(1L << ((byte)iVar6 & 0x3f)) & param_3->field_0x37 & 0xf) != 0) {
+    if (((byte)(1L << ((byte)iVar6 & 0x3f)) & command->field_0x37 & 0xf) != 0) {
       do {
-        lVar13 = lVar14;
+        lVar10 = lVar11;
         iVar5 = iVar5 + -1;
-        lVar14 = lVar13 + -1;
+        lVar11 = lVar10 + -1;
         if (iVar5 < 0) break;
-      } while (((byte)(1L << ((byte)iVar5 & 0x3f)) & param_3->field_0x37 & 0xf) != 0);
-      uVar8 = iVar6 - iVar5;
-      uVar17 = param_3->partOffset[iVar6];
-      uVar11 = (param_3->partOffset[lVar13] + param_3->partSize[lVar13]) - uVar17;
-      uVar9 = (ulonglong)uVar11;
-      _Src = puVar2 + uVar17;
-      puVar16 = puVar3 + uVar17;
-      if (param_1 == GPUMemCpyAsync) {
-        if (param_2 == (ComputeCmdBufState *)0x0) {
+      } while (((byte)(1L << ((byte)iVar5 & 0x3f)) & command->field_0x37 & 0xf) != 0);
+      uVar7 = iVar6 - iVar5;
+      uVar14 = command->partOffset[iVar6];
+      size = (command->partOffset[lVar10] + command->partSize[lVar10]) - uVar14;
+      uVar8 = (ulonglong)size;
+      src = puVar2 + uVar14;
+      puVar13 = puVar3 + uVar14;
+      if (memCpyType == GPUMemCpyAsync) {
+        if (cmdBufState == (ComputeCmdBufState *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x429
                              ,ASSERT_TYPE_ASSERT,"(cmdBufState != nullptr)","%s");
         }
-        pSVar4 = &Stream_Logger_MakeItem(local_60,param_3->node)->field0_0x0;
+        pSVar4 = &Stream_Logger_MakeItem(local_60,command->node)->field0_0x0;
         local_90 = *pSVar4;
         SStack_88 = pSVar4[1];
         Stream_Logger_OnMemcpy
-                  ("Stream_Defrag_MemCpy",param_2->data,(Stream_Logger_Item *)&local_90,uVar8,_Src,
-                   puVar16,uVar11);
-        R_MemCpy(param_2,puVar16,_Src,uVar9,false);
+                  ("Stream_Defrag_MemCpy",cmdBufState->data,(Stream_Logger_Item *)&local_90,uVar7,
+                   src,puVar13,size);
+        R_MemCpy(cmdBufState,puVar13,src,uVar8,false);
       }
-      else if (param_1 == CPUMemCpy) {
-        pSVar4 = &Stream_Logger_MakeItem(&local_70,param_3->node)->field0_0x0;
+      else if (memCpyType == CPUMemCpy) {
+        pSVar4 = &Stream_Logger_MakeItem(&local_70,command->node)->field0_0x0;
         local_a0 = *pSVar4;
         SStack_98 = pSVar4[1];
         Stream_Logger_OnMemcpy
                   ("Stream_Defrag_MemCpy",(GfxBackEndData *)0x0,(Stream_Logger_Item *)&local_a0,
-                   uVar8,_Src,puVar16,uVar11);
-        memcpy(puVar16,_Src,uVar9);
+                   uVar7,src,puVar13,size);
+        memcpy(puVar13,src,uVar8);
       }
       else {
-        if (param_1 != DMAMemCpyAsync) {
+        if (memCpyType != DMAMemCpyAsync) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x43c
                              ,ASSERT_TYPE_ASSERT,"","unreachable code");
         }
-        if (param_2 == (ComputeCmdBufState *)0x0) {
+        if (cmdBufState == (ComputeCmdBufState *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x434
                              ,ASSERT_TYPE_ASSERT,"(cmdBufState != nullptr)","%s");
         }
-        pSVar4 = &Stream_Logger_MakeItem(&local_80,param_3->node)->field0_0x0;
+        pSVar4 = &Stream_Logger_MakeItem(&local_80,command->node)->field0_0x0;
         local_b0 = *pSVar4;
         SStack_a8 = pSVar4[1];
-        puVar18 = _Src;
+        puVar15 = src;
         Stream_Logger_OnMemcpy
-                  ("Stream_Defrag_MemCpy",param_2->data,(Stream_Logger_Item *)&local_b0,uVar8,_Src,
-                   puVar16,uVar11);
+                  ("Stream_Defrag_MemCpy",cmdBufState->data,(Stream_Logger_Item *)&local_b0,uVar7,
+                   src,puVar13,size);
         (**(code **)(*(longlong *)g_dx.defragDMACommandList + 0xb0))
-                  (g_dx.defragDMACommandList,puVar16,_Src,uVar9,
-                   (ulonglong)puVar18 & 0xffffffff00000000);
+                  (g_dx.defragDMACommandList,puVar13,src,uVar8,
+                   (ulonglong)puVar15 & 0xffffffff00000000);
       }
-      uVar10 = local_res18 + uVar9;
-      local_res18 = uVar10;
+      uVar9 = local_res18 + uVar8;
+      local_res18 = uVar9;
     }
-    lVar14 = lVar14 + -1;
+    lVar11 = lVar11 + -1;
     iVar6 = iVar5 + -1;
     if (iVar6 < 0) {
-      return uVar10;
+      return uVar9;
     }
   } while( true );
 }
@@ -2329,8 +2328,7 @@ Stream_Defrag_MemCpy(MemCpyType param_1,ComputeCmdBufState *param_2,StreamDefrag
 // 1417696A0  CircularAddressDistance  (stream/stream_defrag.cpp:1141)
 
 ulong64 __thiscall
-StreamDefragRegion<1>::CircularAddressDistance
-          (StreamDefragRegion<1> *this,ulong64 param_1,ulong64 param_2)
+StreamDefragRegion<1>::CircularAddressDistance(StreamDefragRegion<1> *this,ulong64 a,ulong64 b)
 
 {
   long64 lVar1;
@@ -2339,14 +2337,14 @@ StreamDefragRegion<1>::CircularAddressDistance
   ulong64 uVar4;
   ulonglong uVar5;
   
-  if ((param_1 < this->mAddrBase) || (this->mAddrEnd < param_1)) {
+  if ((a < this->mAddrBase) || (this->mAddrEnd < a)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x477,
                        ASSERT_TYPE_ASSERT,"(a >= mAddrBase && a <= mAddrEnd)","%s");
   }
-  if ((this->mAddrBase <= param_2) && (param_2 <= this->mAddrEnd)) {
-    lVar1 = truncate_cast<__int64,unsigned___int64>(param_1 - this->mAddrBase);
-    lVar2 = truncate_cast<__int64,unsigned___int64>(param_2 - this->mAddrBase);
+  if ((this->mAddrBase <= b) && (b <= this->mAddrEnd)) {
+    lVar1 = truncate_cast<__int64,unsigned___int64>(a - this->mAddrBase);
+    lVar2 = truncate_cast<__int64,unsigned___int64>(b - this->mAddrBase);
     uVar5 = this->mAddrEnd - this->mAddrBase;
     uVar3 = lVar2 - lVar1;
     if ((longlong)uVar3 < 0) {
@@ -2382,29 +2380,29 @@ StreamDefragRegion<1>::CircularAddressDistance
 
 void __thiscall
 StreamDefragRegion<0>::DefragAndHarvestFixedRegion<<lambda_09009fe84f0e635445bd8e32c594b83a>_>
-          (StreamDefragRegion<0> *this,GfxBackEndData *param_1,
-          <lambda_09009fe84f0e635445bd8e32c594b83a> param_2)
+          (StreamDefragRegion<0> *this,GfxBackEndData *data,
+          <lambda_09009fe84f0e635445bd8e32c594b83a> onHarvestedFunc)
 
 {
   undefined1 *puVar1;
   undefined4 uVar2;
   StreamDefragAllocNode *pSVar3;
   StreamDefragAllocNode *pSVar4;
-  GfxBackEndData *pGVar5;
+  GfxBackEndData *data_00;
   StreamDefrag *this_00;
-  undefined8 uVar6;
-  undefined8 uVar7;
-  bool bVar8;
-  uint uVar9;
-  uint uVar10;
-  uint uVar11;
-  uchar *puVar12;
-  Stream_Logger_Item_u_0 *pSVar13;
-  ulong64 uVar14;
-  int iVar15;
-  ulonglong uVar16;
-  StreamDefrag *pSVar17;
-  ulonglong uVar18;
+  undefined8 uVar5;
+  undefined8 node;
+  bool bVar6;
+  uint uVar7;
+  uint pageCount;
+  uint uVar8;
+  uchar *puVar9;
+  Stream_Logger_Item_u_0 *pSVar10;
+  ulong64 uVar11;
+  int iVar12;
+  ulonglong uVar13;
+  StreamDefrag *pSVar14;
+  ulonglong uVar15;
   GfxBackEndData *local_res10;
   uint local_res18 [2];
   StreamDefrag *local_res20;
@@ -2418,10 +2416,10 @@ StreamDefragRegion<0>::DefragAndHarvestFixedRegion<<lambda_09009fe84f0e635445bd8
   uint *puStack_60;
   
   local_e0._80_8_ = 0xfffffffffffffffe;
-  local_res10 = param_1;
-  local_f8 = (StreamDefrag *)param_2.__this;
+  local_res10 = data;
+  local_f8 = (StreamDefrag *)onHarvestedFunc.__this;
   Sys_ProfBeginNamedEvent(0xff808080,"StreamDefragRegion<0>::DefragAndHarvestFixedRegion");
-  if (param_1 == (GfxBackEndData *)0x0) {
+  if (data == (GfxBackEndData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x48a,
                        ASSERT_TYPE_ASSERT,"(data)","%s");
@@ -2444,9 +2442,9 @@ StreamDefragRegion<0>::DefragAndHarvestFixedRegion<<lambda_09009fe84f0e635445bd8
   Stream_Defrag_CheckLocks();
   local_e0._0_8_ = (StreamDefragAllocNode *)0x0;
   local_e0._8_8_ = (StreamDefragAllocNode *)0x0;
-  pSVar17 = (StreamDefrag *)this->mAddrBase;
+  pSVar14 = (StreamDefrag *)this->mAddrBase;
   local_res18[0] = local_res18[0] & 0xffffff00;
-  local_res20 = pSVar17;
+  local_res20 = pSVar14;
   while (this_00 = local_f8, pSVar3 = (this->mAllocations).mHead,
         pSVar3 != (StreamDefragAllocNode *)0x0) {
     if (pSVar3->next == 0) {
@@ -2490,22 +2488,22 @@ StreamDefragRegion<0>::DefragAndHarvestFixedRegion<<lambda_09009fe84f0e635445bd8
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x49f,
                          ASSERT_TYPE_ASSERT,"(node->defragRefCount == 0)","%s");
     }
-    uVar9 = pSVar3->assetType;
-    if (uVar9 == 0) {
-      bVar8 = Stream_Primer_IsPrimingImageIndex(pSVar3->assetIndex);
+    uVar7 = pSVar3->assetType;
+    if (uVar7 == 0) {
+      bVar6 = Stream_Primer_IsPrimingImageIndex(pSVar3->assetIndex);
     }
-    else if (uVar9 == 1) {
-      bVar8 = Stream_Primer_IsPrimingMesh(pSVar3->assetIndex);
+    else if (uVar7 == 1) {
+      bVar6 = Stream_Primer_IsPrimingMesh(pSVar3->assetIndex);
     }
     else {
-      if (uVar9 != 2) {
+      if (uVar7 != 2) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x17b,
                            ASSERT_TYPE_ASSERT,"","unreachable code");
       }
-      bVar8 = Stream_Primer_IsPrimingGeneric(pSVar3->assetIndex);
+      bVar6 = Stream_Primer_IsPrimingGeneric(pSVar3->assetIndex);
     }
-    if (bVar8 != false) {
+    if (bVar6 != false) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x4a1,
                          ASSERT_TYPE_ASSERT,"(!Stream_Defrag_IsPriming( node ))","%s");
@@ -2528,38 +2526,38 @@ StreamDefragRegion<0>::DefragAndHarvestFixedRegion<<lambda_09009fe84f0e635445bd8
                          ASSERT_TYPE_ASSERT,"( node->vAddrOffsetWriteLockParts ) == ( 0 )",
                          "%s == %s\n\t%llu, %llu");
     }
-    bVar8 = NodeIsValid(pSVar3);
-    if (!bVar8) {
+    bVar6 = NodeIsValid(pSVar3);
+    if (!bVar6) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x4a6,
                          ASSERT_TYPE_ASSERT,"(NodeIsValid( node ))","%s");
     }
-    uVar9 = NodeGetMaxVaSize(pSVar3);
-    uVar18 = (ulonglong)uVar9;
-    if (uVar9 == 0) {
+    uVar7 = NodeGetMaxVaSize(pSVar3);
+    uVar15 = (ulonglong)uVar7;
+    if (uVar7 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x4a9,
                          ASSERT_TYPE_ASSERT,"(vaSize > 0)","%s");
     }
-    puVar12 = StrmOffsetToAddress(this->mPool,(ulonglong)pSVar3->vAddrOffsetRead);
-    if ((short)puVar12 != 0) {
+    puVar9 = StrmOffsetToAddress(this->mPool,(ulonglong)pSVar3->vAddrOffsetRead);
+    if ((short)puVar9 != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x4ac,
                          ASSERT_TYPE_ASSERT,"(IsAligned( oldAddr, MEM_PHYSICAL_PAGE_SIZE ))","%s");
     }
-    if (uVar9 == 0) {
-      uVar10 = 0;
+    if (uVar7 == 0) {
+      pageCount = 0;
     }
     else {
-      uVar10 = (uint)(uVar18 + 0xffff >> 0x10);
+      pageCount = (uint)(uVar15 + 0xffff >> 0x10);
     }
-    pSVar17 = (StreamDefrag *)
-              ((ulonglong)&(pSVar17->mFreePool).mNodePool[0xccc].field_0x7 & 0xffffffffffff0000);
-    local_res20 = pSVar17;
-    if ((StreamDefrag *)puVar12 == pSVar17) {
-      uVar14 = StrmAddressToOffset(this->mPool,(ulong64)pSVar17);
-      if (pSVar3->vAddrOffsetWrite != uVar14) {
-        StrmAddressToOffset(this->mPool,(ulong64)pSVar17);
+    pSVar14 = (StreamDefrag *)
+              ((ulonglong)&(pSVar14->mFreePool).mNodePool[0xccc].field_0x7 & 0xffffffffffff0000);
+    local_res20 = pSVar14;
+    if ((StreamDefrag *)puVar9 == pSVar14) {
+      uVar11 = StrmAddressToOffset(this->mPool,(ulong64)pSVar14);
+      if (pSVar3->vAddrOffsetWrite != uVar11) {
+        StrmAddressToOffset(this->mPool,(ulong64)pSVar14);
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x4ca,
                            ASSERT_TYPE_ASSERT,
@@ -2568,35 +2566,35 @@ StreamDefragRegion<0>::DefragAndHarvestFixedRegion<<lambda_09009fe84f0e635445bd8
       }
     }
     else {
-      uVar11 = 0;
+      uVar8 = 0;
       if (pSVar3->mappedParts == 0) {
-        Mem_Paged_CheckUnaliasedDecommittedSubPageMemory(puVar12,puVar12 + uVar18);
+        Mem_Paged_CheckUnaliasedDecommittedSubPageMemory(puVar9,puVar9 + uVar15);
       }
       else {
-        uVar11 = Mem_Paged_BatchRemapSubPageMemory(puVar12,(uchar *)pSVar17,uVar10,true);
+        uVar8 = Mem_Paged_BatchRemapSubPageMemory(puVar9,(uchar *)pSVar14,pageCount,true);
       }
-      pSVar13 = &Stream_Logger_MakeItem((Stream_Logger_Item *)local_f0,pSVar3)->field0_0x0;
-      local_e0._16_8_ = *pSVar13;
-      local_e0._24_8_ = pSVar13[1];
-      puVar12 = StrmOffsetToAddress(this->mPool,(ulonglong)pSVar3->vAddrOffsetRead);
-      pSVar17 = local_res20;
-      pGVar5 = local_res10;
+      pSVar10 = &Stream_Logger_MakeItem((Stream_Logger_Item *)local_f0,pSVar3)->field0_0x0;
+      local_e0._16_8_ = *pSVar10;
+      local_e0._24_8_ = pSVar10[1];
+      puVar9 = StrmOffsetToAddress(this->mPool,(ulonglong)pSVar3->vAddrOffsetRead);
+      pSVar14 = local_res20;
+      data_00 = local_res10;
       Stream_Logger_OnRemapFixedNode
                 ("StreamDefragRegion<0>::DefragAndHarvestFixedRegion",local_res10,
-                 (Stream_Logger_Item *)(local_e0 + 0x10),puVar12,(uchar *)local_res20,uVar9);
-      uVar14 = StrmAddressToOffset(this->mPool,(ulong64)pSVar17);
-      pSVar3->vAddrOffsetRead = (uint)uVar14;
-      pSVar3->vAddrOffsetWrite = (uint)uVar14;
+                 (Stream_Logger_Item *)(local_e0 + 0x10),puVar9,(uchar *)local_res20,uVar7);
+      uVar11 = StrmAddressToOffset(this->mPool,(ulong64)pSVar14);
+      pSVar3->vAddrOffsetRead = (uint)uVar11;
+      pSVar3->vAddrOffsetWrite = (uint)uVar11;
       pSVar3->vAddrEndAlignLog2 = 0;
-      uVar14 = compileTimeLog2(8);
+      uVar11 = compileTimeLog2(8);
       *(uint *)&pSVar3->field_0x4 =
-           *(uint *)&pSVar3->field_0x4 | (0x10U - (int)uVar14 & 0xf) << 0x17;
-      Node_PtrFixup(pGVar5,pSVar3,false);
-      local_res18[0] = CONCAT31(local_res18[0]._1_3_,(byte)local_res18[0] & uVar11 != 0);
-      pSVar17 = local_res20;
+           *(uint *)&pSVar3->field_0x4 | (0x10U - (int)uVar11 & 0xf) << 0x17;
+      Node_PtrFixup(data_00,pSVar3,false);
+      local_res18[0] = CONCAT31(local_res18[0]._1_3_,(byte)local_res18[0] & uVar8 != 0);
+      pSVar14 = local_res20;
     }
-    pSVar17 = (StreamDefrag *)((longlong)pSVar17 + uVar18);
-    local_res20 = pSVar17;
+    pSVar14 = (StreamDefrag *)((longlong)pSVar14 + uVar15);
+    local_res20 = pSVar14;
     RList<StreamDefragAllocNode>::PushBack((RList<StreamDefragAllocNode> *)local_e0,pSVar3);
   }
   if ((this->mAllocations).mTail != (StreamDefragAllocNode *)0x0) {
@@ -2604,12 +2602,12 @@ StreamDefragRegion<0>::DefragAndHarvestFixedRegion<<lambda_09009fe84f0e635445bd8
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_rslist.h",0x196,
                        ASSERT_TYPE_ASSERT,"(mTail == nullptr)","%s");
   }
-  if (pSVar17 < (StreamDefrag *)this->mAddrBase) {
+  if (pSVar14 < (StreamDefrag *)this->mAddrBase) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x4d0,
                        ASSERT_TYPE_ASSERT,"(newHead >= mAddrBase)","%s");
   }
-  if ((StreamDefrag *)this->mAddrEnd < pSVar17) {
+  if ((StreamDefrag *)this->mAddrEnd < pSVar14) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x4d1,
                        ASSERT_TYPE_ASSERT,"(newHead <= mAddrEnd)","%s");
@@ -2617,7 +2615,7 @@ StreamDefragRegion<0>::DefragAndHarvestFixedRegion<<lambda_09009fe84f0e635445bd8
   if ((byte)local_res18[0] != '\0') {
     Mem_Paged_BatchFlush();
   }
-  uVar7 = local_e0._8_8_;
+  node = local_e0._8_8_;
   if ((StreamDefragAllocNode *)local_e0._8_8_ != (StreamDefragAllocNode *)0x0) {
     (local_e0._8_8_)->vAddrEndAlignLog2 = 0;
   }
@@ -2626,8 +2624,8 @@ StreamDefragRegion<0>::DefragAndHarvestFixedRegion<<lambda_09009fe84f0e635445bd8
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x861,
                        ASSERT_TYPE_ASSERT,"(mVaSizeUsed % MIN_DEFRAG_ALIGNMENT == 0)","%s");
   }
-  uVar18 = (ulonglong)((longlong)pSVar17 + (0xffff - this->mAddrBase)) & 0xffffffffffff0000;
-  if ((this->mVaSizeUsed + 0xffff & 0xffffffffffff0000) != uVar18) {
+  uVar15 = (ulonglong)((longlong)pSVar14 + (0xffff - this->mAddrBase)) & 0xffffffffffff0000;
+  if ((this->mVaSizeUsed + 0xffff & 0xffffffffffff0000) != uVar15) {
     if ((this->mVaSizeUsed & 0xf) == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x4e9,
@@ -2639,8 +2637,8 @@ StreamDefragRegion<0>::DefragAndHarvestFixedRegion<<lambda_09009fe84f0e635445bd8
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x861,
                        ASSERT_TYPE_ASSERT,"(mVaSizeUsed % MIN_DEFRAG_ALIGNMENT == 0)","%s");
   }
-  uVar6 = local_e0._0_8_;
-  pSVar17 = local_res20;
+  uVar5 = local_e0._0_8_;
+  pSVar14 = local_res20;
   if ((StreamDefragAllocNode *)local_e0._8_8_ != (StreamDefragAllocNode *)0x0) {
     local_f0[0].m_image =
          (GfxImage *)StrmOffsetToAddress(this->mPool,(ulonglong)*(uint *)(local_e0._0_8_ + 8));
@@ -2657,10 +2655,10 @@ StreamDefragRegion<0>::DefragAndHarvestFixedRegion<<lambda_09009fe84f0e635445bd8
                          ASSERT_TYPE_ASSERT,"( addrTail ) < ( reinterpret_cast<byte*>( mAddrEnd ) )"
                          ,"%s < %s\n\t%p, %p");
     }
-    puVar12 = StrmOffsetToAddress(this->mPool,(ulonglong)*(uint *)(uVar7 + 0xc));
-    uVar9 = NodeGetMaxVaSize((StreamDefragAllocNode *)uVar7);
-    pSVar17 = local_res20;
-    local_f8 = (StreamDefrag *)(puVar12 + uVar9);
+    puVar9 = StrmOffsetToAddress(this->mPool,(ulonglong)*(uint *)(node + 0xc));
+    uVar7 = NodeGetMaxVaSize((StreamDefragAllocNode *)node);
+    pSVar14 = local_res20;
+    local_f8 = (StreamDefrag *)(puVar9 + uVar7);
     if (local_f8 != local_res20) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x4f2,
@@ -2691,10 +2689,10 @@ StreamDefragRegion<0>::DefragAndHarvestFixedRegion<<lambda_09009fe84f0e635445bd8
               ((RList<StreamDefragAllocNode> *)local_e0,
                (<lambda_205da9b341577aeba83f8c2b5c149fe6> *)(local_e0 + 0x58));
   }
-  this->mAddrHead = (ulong64)pSVar17;
-  uVar16 = (longlong)pSVar17 - this->mAddrBase;
-  this->mVaSizeUsed = uVar16;
-  if (this->mAddrEnd - this->mAddrBase < uVar16) {
+  this->mAddrHead = (ulong64)pSVar14;
+  uVar13 = (longlong)pSVar14 - this->mAddrBase;
+  this->mVaSizeUsed = uVar13;
+  if (this->mAddrEnd - this->mAddrBase < uVar13) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x516,
                        ASSERT_TYPE_ASSERT,"( mVaSizeUsed ) <= ( GetVASizeTotal() )",
@@ -2706,21 +2704,21 @@ StreamDefragRegion<0>::DefragAndHarvestFixedRegion<<lambda_09009fe84f0e635445bd8
                        ASSERT_TYPE_ASSERT,"(mVaSizeUsed % MIN_DEFRAG_ALIGNMENT == 0)","%s");
   }
   if (this != (StreamDefragRegion<0> *)local_e0) {
-    (this->mAllocations).mHead = (StreamDefragAllocNode *)uVar6;
-    (this->mAllocations).mTail = (StreamDefragAllocNode *)uVar7;
+    (this->mAllocations).mHead = (StreamDefragAllocNode *)uVar5;
+    (this->mAllocations).mTail = (StreamDefragAllocNode *)node;
   }
   if (this->mAddrHead < this->mAddrTail) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x858,
                        ASSERT_TYPE_ASSERT,"(mAddrTail <= mAddrHead)","%s");
   }
-  uVar16 = this->mAddrHead - this->mAddrTail;
-  if ((uVar16 & 0xf) != 0) {
+  uVar13 = this->mAddrHead - this->mAddrTail;
+  if ((uVar13 & 0xf) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x85b,
                        ASSERT_TYPE_ASSERT,"(vaSizeAllocated % MIN_DEFRAG_ALIGNMENT == 0)","%s");
   }
-  if ((uVar16 + 0xffff & 0xffffffffffff0000) != uVar18) {
+  if ((uVar13 + 0xffff & 0xffffffffffff0000) != uVar15) {
     if (this->mAddrHead < this->mAddrTail) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x858,
@@ -2740,10 +2738,10 @@ StreamDefragRegion<0>::DefragAndHarvestFixedRegion<<lambda_09009fe84f0e635445bd8
   Sys_ProfBeginNamedEvent(0xff808080,"StreamDefragRegion<0>::HarvestInvalidNodes");
   Stream_Defrag_CheckLocks();
   for (pSVar3 = (this->mInvalidNodes).mHead; pSVar3 != (StreamDefragAllocNode *)0x0;
-      pSVar3 = pSVar3 + iVar15) {
-    iVar15 = pSVar3->next;
-    bVar8 = NodeIsValid(pSVar3);
-    if (bVar8) {
+      pSVar3 = pSVar3 + iVar12) {
+    iVar12 = pSVar3->next;
+    bVar6 = NodeIsValid(pSVar3);
+    if (bVar6) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x529,
                          ASSERT_TYPE_ASSERT,"(!NodeIsValid( node ))","%s");
@@ -2761,7 +2759,7 @@ StreamDefragRegion<0>::DefragAndHarvestFixedRegion<<lambda_09009fe84f0e635445bd8
                          ASSERT_TYPE_ASSERT,"(node->prev == 0)","%s");
     }
     StreamDefrag::HarvestUnusedNode(this_00,pSVar3);
-    if (iVar15 == 0) break;
+    if (iVar12 == 0) break;
   }
   Validate(this);
   Sys_ProfEndNamedEvent();
@@ -2774,68 +2772,68 @@ StreamDefragRegion<0>::DefragAndHarvestFixedRegion<<lambda_09009fe84f0e635445bd8
 
 void __thiscall
 StreamDefragRegion<1>::AssertValidAddressRange
-          (StreamDefragRegion<1> *this,uchar *param_1,uchar *param_2)
+          (StreamDefragRegion<1> *this,uchar *addrBegin,uchar *addrEnd)
 
 {
   uchar *puVar1;
-  int iVar2;
-  char *pcVar3;
+  int line;
+  char *expr;
   
-  if (((ulonglong)param_1 & 0xf) != 0) {
+  if (((ulonglong)addrBegin & 0xf) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x535,
                        ASSERT_TYPE_ASSERT,"(IsAligned( addrBegin, MIN_DEFRAG_ALIGNMENT ))","%s");
   }
-  if (((ulonglong)param_2 & 0xf) != 0) {
+  if (((ulonglong)addrEnd & 0xf) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x536,
                        ASSERT_TYPE_ASSERT,"(IsAligned( addrEnd, MIN_DEFRAG_ALIGNMENT ))","%s");
   }
-  if (param_2 < param_1) {
+  if (addrEnd < addrBegin) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x537,
                        ASSERT_TYPE_ASSERT,"( addrBegin ) <= ( addrEnd )","%s <= %s\n\t%p, %p");
   }
   puVar1 = (uchar *)this->mAddrTail;
   if (puVar1 < (uchar *)this->mAddrHead) {
-    if (param_1 < puVar1) {
+    if (addrBegin < puVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x53a,
                          ASSERT_TYPE_ASSERT,
                          "( addrBegin ) >= ( reinterpret_cast<const byte *>( mAddrTail ) )",
                          "%s >= %s\n\t%p, %p");
     }
-    if (param_2 <= (uchar *)this->mAddrHead) {
+    if (addrEnd <= (uchar *)this->mAddrHead) {
       return;
     }
-    iVar2 = 0x53b;
+    line = 0x53b;
   }
   else {
-    if (puVar1 <= param_1) {
-      if (param_2 <= (uchar *)this->mAddrEnd) {
+    if (puVar1 <= addrBegin) {
+      if (addrEnd <= (uchar *)this->mAddrEnd) {
         return;
       }
-      pcVar3 = "( addrEnd ) <= ( reinterpret_cast<const byte *>( mAddrEnd ) )";
-      iVar2 = 0x541;
+      expr = "( addrEnd ) <= ( reinterpret_cast<const byte *>( mAddrEnd ) )";
+      line = 0x541;
       goto LAB_141767341;
     }
-    if (param_1 < (uchar *)this->mAddrBase) {
+    if (addrBegin < (uchar *)this->mAddrBase) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x545,
                          ASSERT_TYPE_ASSERT,
                          "( addrBegin ) >= ( reinterpret_cast<const byte *>( mAddrBase ) )",
                          "%s >= %s\n\t%p, %p");
     }
-    if (param_2 <= (uchar *)this->mAddrHead) {
+    if (addrEnd <= (uchar *)this->mAddrHead) {
       return;
     }
-    iVar2 = 0x546;
+    line = 0x546;
   }
-  pcVar3 = "( addrEnd ) <= ( reinterpret_cast<const byte *>( mAddrHead ) )";
+  expr = "( addrEnd ) <= ( reinterpret_cast<const byte *>( mAddrHead ) )";
 LAB_141767341:
                     /* WARNING: Subroutine does not return */
-  CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",iVar2,
-                     ASSERT_TYPE_ASSERT,pcVar3,"%s <= %s\n\t%p, %p");
+  CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",line,
+                     ASSERT_TYPE_ASSERT,expr,"%s <= %s\n\t%p, %p");
 }
 
 
@@ -2843,32 +2841,32 @@ LAB_141767341:
 
 void __thiscall
 StreamDefragRegion<0>::AssertValidAddressRange
-          (StreamDefragRegion<0> *this,uchar *param_1,uchar *param_2)
+          (StreamDefragRegion<0> *this,uchar *addrBegin,uchar *addrEnd)
 
 {
-  if (((ulonglong)param_1 & 0xf) != 0) {
+  if (((ulonglong)addrBegin & 0xf) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x535,
                        ASSERT_TYPE_ASSERT,"(IsAligned( addrBegin, MIN_DEFRAG_ALIGNMENT ))","%s");
   }
-  if (((ulonglong)param_2 & 0xf) != 0) {
+  if (((ulonglong)addrEnd & 0xf) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x536,
                        ASSERT_TYPE_ASSERT,"(IsAligned( addrEnd, MIN_DEFRAG_ALIGNMENT ))","%s");
   }
-  if (param_2 < param_1) {
+  if (addrEnd < addrBegin) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x537,
                        ASSERT_TYPE_ASSERT,"( addrBegin ) <= ( addrEnd )","%s <= %s\n\t%p, %p");
   }
-  if (param_1 < (uchar *)this->mAddrTail) {
+  if (addrBegin < (uchar *)this->mAddrTail) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x53a,
                        ASSERT_TYPE_ASSERT,
                        "( addrBegin ) >= ( reinterpret_cast<const byte *>( mAddrTail ) )",
                        "%s >= %s\n\t%p, %p");
   }
-  if ((uchar *)this->mAddrHead < param_2) {
+  if ((uchar *)this->mAddrHead < addrEnd) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x53b,
                        ASSERT_TYPE_ASSERT,
@@ -3809,60 +3807,60 @@ void __thiscall StreamDefragRegion<0>::Validate(StreamDefragRegion<0> *this)
 // 1417653F0  operator()  (stream/stream_defrag.cpp:1418)
 
 bool __thiscall
-<lambda_5c08103b09a3a3c72d5b0d17833e193f>::operator()(void *this,StreamDefragAllocNode *param_1)
+<lambda_5c08103b09a3a3c72d5b0d17833e193f>::operator()(void *this,StreamDefragAllocNode *node)
 
 {
   ulonglong *puVar1;
   bool bVar2;
   int iVar3;
   uint uVar4;
-  ulong64 uVar5;
+  ulong64 align;
+  uchar *puVar5;
+  uchar *addrEnd;
   uchar *puVar6;
-  uchar *puVar7;
-  uchar *puVar8;
-  uint uVar9;
+  uint uVar7;
+  longlong *plVar8;
+  ulong64 align_00;
+  ulonglong uVar9;
   longlong *plVar10;
-  ulong64 uVar11;
-  ulonglong uVar12;
-  longlong *plVar13;
-  char *pcVar14;
-  ulonglong uVar15;
-  uchar *puVar16;
-  uchar *puVar17;
+  char *expr;
+  ulonglong uVar11;
+  uchar *addrBegin;
+  uchar *addrBegin_00;
   uint local_res8 [2];
   uint local_res10 [2];
   uchar *local_res18;
   uchar *local_res20;
   
-  bVar2 = NodeIsValid(param_1);
+  bVar2 = NodeIsValid(node);
   if (!bVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x58b,
                        ASSERT_TYPE_ASSERT,"(NodeIsValid( node ))","%s");
   }
-  if (param_1->memPool != *(uint *)(*(longlong *)this + 0x68)) {
+  if (node->memPool != *(uint *)(*(longlong *)this + 0x68)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x58c,
                        ASSERT_TYPE_ASSERT,"(static_cast<StreamMemPool>( node->memPool ) == mPool)",
                        "%s");
   }
-  if ((param_1 != *(StreamDefragAllocNode **)(*(longlong *)this + 8)) && (param_1->next == 0)) {
+  if ((node != *(StreamDefragAllocNode **)(*(longlong *)this + 8)) && (node->next == 0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x58d,
                        ASSERT_TYPE_ASSERT,"(node == mAllocations.PeekBack() || node->next != 0)",
                        "%s");
   }
-  if ((param_1 != (StreamDefragAllocNode *)**(longlong **)this) && (param_1->prev == 0)) {
+  if ((node != (StreamDefragAllocNode *)**(longlong **)this) && (node->prev == 0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x58e,
                        ASSERT_TYPE_ASSERT,"(node == mAllocations.PeekFront() || node->prev != 0)",
                        "%s");
   }
-  plVar13 = (longlong *)0x0;
   plVar10 = (longlong *)0x0;
-  uVar4 = param_1->defragRefCount;
+  plVar8 = (longlong *)0x0;
+  uVar4 = node->defragRefCount;
   if (uVar4 == 0) {
-    if (param_1->vAddrOffsetRead != param_1->vAddrOffsetWrite) {
+    if (node->vAddrOffsetRead != node->vAddrOffsetWrite) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x5a2,
                          ASSERT_TYPE_ASSERT,
@@ -3872,18 +3870,18 @@ bool __thiscall
   }
   else {
     **(int **)((longlong)this + 8) = **(int **)((longlong)this + 8) + uVar4;
-    plVar10 = plVar13;
-    if (param_1->vAddrOffsetRead != param_1->vAddrOffsetWrite) {
-      for (plVar10 = (longlong *)**(undefined8 **)((longlong)this + 0x10);
-          plVar10 != (longlong *)0x0; plVar10 = plVar10 + (longlong)iVar3 * 7) {
-        iVar3 = (*(int *)((longlong)plVar10 + 0x34) << 0x15) >> 0x15;
-        if ((StreamDefragAllocNode *)*plVar10 == param_1) goto LAB_141765613;
+    plVar8 = plVar10;
+    if (node->vAddrOffsetRead != node->vAddrOffsetWrite) {
+      for (plVar8 = (longlong *)**(undefined8 **)((longlong)this + 0x10); plVar8 != (longlong *)0x0;
+          plVar8 = plVar8 + (longlong)iVar3 * 7) {
+        iVar3 = (*(int *)((longlong)plVar8 + 0x34) << 0x15) >> 0x15;
+        if ((StreamDefragAllocNode *)*plVar8 == node) goto LAB_141765613;
         if (iVar3 == 0) break;
       }
-      for (plVar10 = (longlong *)(*(undefined8 **)((longlong)this + 0x10))[2];
-          plVar10 != (longlong *)0x0; plVar10 = plVar10 + (longlong)iVar3 * 7) {
-        iVar3 = (*(int *)((longlong)plVar10 + 0x34) << 0x15) >> 0x15;
-        if ((StreamDefragAllocNode *)*plVar10 == param_1) goto LAB_141765613;
+      for (plVar8 = (longlong *)(*(undefined8 **)((longlong)this + 0x10))[2];
+          plVar8 != (longlong *)0x0; plVar8 = plVar8 + (longlong)iVar3 * 7) {
+        iVar3 = (*(int *)((longlong)plVar8 + 0x34) << 0x15) >> 0x15;
+        if ((StreamDefragAllocNode *)*plVar8 == node) goto LAB_141765613;
         if (iVar3 == 0) break;
       }
                     /* WARNING: Subroutine does not return */
@@ -3893,56 +3891,57 @@ bool __thiscall
   }
 LAB_141765613:
   local_res18 = StrmOffsetToAddress(*(StreamMemPool *)(*(longlong *)this + 0x68),
-                                    (ulonglong)param_1->vAddrOffsetRead);
+                                    (ulonglong)node->vAddrOffsetRead);
   local_res20 = StrmOffsetToAddress(*(StreamMemPool *)(*(longlong *)this + 0x68),
-                                    (ulonglong)param_1->vAddrOffsetWrite);
-  uVar4 = NodeGetMaxVaSize(param_1);
-  if (plVar10 == (longlong *)0x0) {
-    uVar9 = *(uint *)&param_1->field_0x4 >> 0x14;
+                                    (ulonglong)node->vAddrOffsetWrite);
+  uVar4 = NodeGetMaxVaSize(node);
+  if (plVar8 == (longlong *)0x0) {
+    uVar7 = *(uint *)&node->field_0x4 >> 0x14;
   }
   else {
-    uVar9 = *(uint *)((longlong)plVar10 + 0x34) >> 0xb;
+    uVar7 = *(uint *)((longlong)plVar8 + 0x34) >> 0xb;
   }
-  local_res8[0] = NodeGetVaSizeForParts(param_1,uVar9 & 7);
-  uVar15 = (ulonglong)local_res8[0];
-  local_res10[0] = NodeGetVaSizeForParts(param_1,param_1->vaReservedPartCount);
-  uVar12 = (ulonglong)local_res10[0];
-  if (plVar10 == (longlong *)0x0) {
-    uVar9 = *(uint *)&param_1->field_0x4 >> 0x17;
-  }
-  else {
-    uVar9 = *(uint *)((longlong)plVar10 + 0x34) >> 0xe;
-  }
-  uVar11 = 0x10;
-  if ((uVar9 & 0xf) == 0) {
-    uVar5 = 0x10;
+  local_res8[0] = NodeGetVaSizeForParts(node,uVar7 & 7);
+  uVar11 = (ulonglong)local_res8[0];
+  local_res10[0] = NodeGetVaSizeForParts(node,node->vaReservedPartCount);
+  uVar9 = (ulonglong)local_res10[0];
+  if (plVar8 == (longlong *)0x0) {
+    uVar7 = *(uint *)&node->field_0x4 >> 0x17;
   }
   else {
-    uVar5 = BitDecodeAlignment((ulonglong)(uVar9 & 0xf));
+    uVar7 = *(uint *)((longlong)plVar8 + 0x34) >> 0xe;
   }
-  if (param_1->vAddrEndAlignLog2 != 0) {
-    uVar11 = BitDecodeAlignment(param_1->vAddrEndAlignLog2);
+  align_00 = 0x10;
+  if ((uVar7 & 0xf) == 0) {
+    align = 0x10;
   }
-  puVar17 = local_res18 + (uVar4 - uVar15);
-  puVar6 = AlignUp<unsigned_char_const_*>(puVar17 + uVar15,uVar5);
-  StreamDefragRegion<0>::AssertValidAddressRange(*(StreamDefragRegion<0> **)this,puVar17,puVar6);
-  puVar16 = local_res20 + (uVar4 - uVar12);
-  puVar7 = AlignUp<unsigned_char_const_*>(puVar16 + uVar12,uVar11);
-  StreamDefragRegion<0>::AssertValidAddressRange(*(StreamDefragRegion<0> **)this,puVar16,puVar7);
-  if (param_1->vAddrOffsetRead != param_1->vAddrOffsetWrite) {
+  else {
+    align = BitDecodeAlignment((ulonglong)(uVar7 & 0xf));
+  }
+  if (node->vAddrEndAlignLog2 != 0) {
+    align_00 = BitDecodeAlignment(node->vAddrEndAlignLog2);
+  }
+  addrBegin_00 = local_res18 + (uVar4 - uVar11);
+  puVar5 = AlignUp<unsigned_char_const_*>(addrBegin_00 + uVar11,align);
+  StreamDefragRegion<0>::AssertValidAddressRange
+            (*(StreamDefragRegion<0> **)this,addrBegin_00,puVar5);
+  addrBegin = local_res20 + (uVar4 - uVar9);
+  addrEnd = AlignUp<unsigned_char_const_*>(addrBegin + uVar9,align_00);
+  StreamDefragRegion<0>::AssertValidAddressRange(*(StreamDefragRegion<0> **)this,addrBegin,addrEnd);
+  if (node->vAddrOffsetRead != node->vAddrOffsetWrite) {
     **(longlong **)((longlong)this + 0x18) =
          (longlong)
-         (puVar6 + **(longlong **)((longlong)this + 0x18) +
-                   (-(longlong)puVar17 - (ulonglong)local_res8[0]));
+         (puVar5 + **(longlong **)((longlong)this + 0x18) +
+                   (-(longlong)addrBegin_00 - (ulonglong)local_res8[0]));
     **(longlong **)((longlong)this + 0x20) =
-         (longlong)(puVar6 + (**(longlong **)((longlong)this + 0x20) - (longlong)puVar17));
+         (longlong)(puVar5 + (**(longlong **)((longlong)this + 0x20) - (longlong)addrBegin_00));
   }
   **(longlong **)((longlong)this + 0x18) =
        (longlong)
-       (puVar7 + **(longlong **)((longlong)this + 0x18) +
-                 (-(longlong)puVar16 - (ulonglong)local_res10[0]));
+       (addrEnd +
+       **(longlong **)((longlong)this + 0x18) + (-(longlong)addrBegin - (ulonglong)local_res10[0]));
   **(longlong **)((longlong)this + 0x20) =
-       (longlong)(puVar7 + (**(longlong **)((longlong)this + 0x20) - (longlong)puVar16));
+       (longlong)(addrEnd + (**(longlong **)((longlong)this + 0x20) - (longlong)addrBegin));
   if ((**(byte **)((longlong)this + 0x18) & 0xf) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x5c2,
@@ -3953,47 +3952,47 @@ LAB_141765613:
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x5c3,
                        ASSERT_TYPE_ASSERT,"(vaSizeUsed % MIN_DEFRAG_ALIGNMENT == 0)","%s");
   }
-  if (param_1->mappedParts == 0) {
+  if (node->mappedParts == 0) {
     **(longlong **)((longlong)this + 0x28) =
          **(longlong **)((longlong)this + 0x28) + (ulonglong)local_res10[0];
   }
   else {
-    uVar12 = 1;
+    uVar9 = 1;
     do {
-      if (((byte)(*(uint *)param_1 >> 0x17) & (byte)uVar12 & 0xf) != 0) {
-        NodeGetPartSizeAndOffset(param_1,(uint)plVar13,local_res8,local_res10);
+      if (((byte)(*(uint *)node >> 0x17) & (byte)uVar9 & 0xf) != 0) {
+        NodeGetPartSizeAndOffset(node,(uint)plVar10,local_res8,local_res10);
         **(longlong **)((longlong)this + 0x30) =
              **(longlong **)((longlong)this + 0x30) + (ulonglong)local_res8[0];
       }
-      uVar4 = (uint)plVar13 + 1;
-      plVar13 = (longlong *)(ulonglong)uVar4;
-      uVar12 = uVar12 << 1 | (ulonglong)((longlong)uVar12 < 0);
+      uVar4 = (uint)plVar10 + 1;
+      plVar10 = (longlong *)(ulonglong)uVar4;
+      uVar9 = uVar9 << 1 | (ulonglong)((longlong)uVar9 < 0);
     } while (uVar4 < 4);
   }
   puVar1 = *(ulonglong **)((longlong)this + 0x38);
-  puVar8 = puVar17;
-  if ((uchar *)*puVar1 < puVar17) {
-    puVar8 = (uchar *)*puVar1;
+  puVar6 = addrBegin_00;
+  if ((uchar *)*puVar1 < addrBegin_00) {
+    puVar6 = (uchar *)*puVar1;
   }
-  *puVar1 = (ulonglong)puVar8;
+  *puVar1 = (ulonglong)puVar6;
   puVar1 = *(ulonglong **)((longlong)this + 0x40);
-  if (puVar6 < (uchar *)*puVar1) {
-    puVar6 = (uchar *)*puVar1;
+  if (puVar5 < (uchar *)*puVar1) {
+    puVar5 = (uchar *)*puVar1;
   }
-  *puVar1 = (ulonglong)puVar6;
+  *puVar1 = (ulonglong)puVar5;
   puVar1 = *(ulonglong **)((longlong)this + 0x48);
-  puVar6 = puVar16;
-  if ((uchar *)*puVar1 < puVar16) {
-    puVar6 = (uchar *)*puVar1;
+  puVar5 = addrBegin;
+  if ((uchar *)*puVar1 < addrBegin) {
+    puVar5 = (uchar *)*puVar1;
   }
-  *puVar1 = (ulonglong)puVar6;
+  *puVar1 = (ulonglong)puVar5;
   puVar1 = *(ulonglong **)((longlong)this + 0x50);
-  puVar6 = puVar7;
-  if (puVar7 < (uchar *)*puVar1) {
-    puVar6 = (uchar *)*puVar1;
+  puVar5 = addrEnd;
+  if (addrEnd < (uchar *)*puVar1) {
+    puVar5 = (uchar *)*puVar1;
   }
-  *puVar1 = (ulonglong)puVar6;
-  if (puVar17 == (uchar *)**(longlong **)((longlong)this + 0x58)) {
+  *puVar1 = (ulonglong)puVar5;
+  if (addrBegin_00 == (uchar *)**(longlong **)((longlong)this + 0x58)) {
     if (**(char **)((longlong)this + 0x60) != '\0') {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x5ea,
@@ -4001,14 +4000,14 @@ LAB_141765613:
     }
     **(undefined1 **)((longlong)this + 0x60) = 1;
     if (((int)(*(longlong **)this)[0xc] == 0) &&
-       (param_1 != (StreamDefragAllocNode *)**(longlong **)this)) {
+       (node != (StreamDefragAllocNode *)**(longlong **)this)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x5ef,
                          ASSERT_TYPE_ASSERT,"(node == mAllocations.PeekFront())","%s");
     }
   }
-  if (puVar7 == (uchar *)**(longlong **)((longlong)this + 0x68)) {
-    if (param_1->next != 0) {
+  if (addrEnd == (uchar *)**(longlong **)((longlong)this + 0x68)) {
+    if (node->next != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x5f6,
                          ASSERT_TYPE_ASSERT,"(node->next == 0)","%s");
@@ -4019,45 +4018,45 @@ LAB_141765613:
                          ASSERT_TYPE_ASSERT,"(!foundHeadNode)","%s");
     }
     **(undefined1 **)((longlong)this + 0x70) = 1;
-    if (param_1->vAddrEndAlignLog2 == 0) {
+    if (node->vAddrEndAlignLog2 == 0) {
 LAB_141765a0c:
-      plVar10 = *(longlong **)((longlong)this + 0x80);
-      if (*plVar10 != 0) {
-        if (param_1->prev == 0) {
+      plVar8 = *(longlong **)((longlong)this + 0x80);
+      if (*plVar8 != 0) {
+        if (node->prev == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x603
                              ,ASSERT_TYPE_ASSERT,"(node->prev != 0)","%s");
         }
-        if (puVar16 <= (uchar *)**(ulonglong **)((longlong)this + 0x80)) {
+        if (addrBegin <= (uchar *)**(ulonglong **)((longlong)this + 0x80)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x606
                              ,ASSERT_TYPE_ASSERT,"( prevAddrWriteBegin ) < ( curAddrWriteBegin )",
                              "%s < %s\n\t%p, %p");
         }
-        plVar10 = *(longlong **)((longlong)this + 0x80);
+        plVar8 = *(longlong **)((longlong)this + 0x80);
       }
-      *plVar10 = (longlong)puVar16;
+      *plVar8 = (longlong)addrBegin;
       **(int **)((longlong)this + 0x78) = **(int **)((longlong)this + 0x78) + 1;
       return true;
     }
-    pcVar14 = "( ( node->vAddrEndAlignLog2 == 0 ) )";
+    expr = "( ( node->vAddrEndAlignLog2 == 0 ) )";
     iVar3 = 0x5fa;
   }
   else {
-    if (param_1->vAddrEndAlignLog2 != 0) goto LAB_141765a0c;
-    pcVar14 = "( ( node->vAddrEndAlignLog2 != 0 ) )";
+    if (node->vAddrEndAlignLog2 != 0) goto LAB_141765a0c;
+    expr = "( ( node->vAddrEndAlignLog2 != 0 ) )";
     iVar3 = 0x5fe;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",iVar3,
-                     ASSERT_TYPE_ASSERT,pcVar14,"( allocIndex ) = %u");
+                     ASSERT_TYPE_ASSERT,expr,"( allocIndex ) = %u");
 }
 
 
 // 141765CA0  operator()  (stream/stream_defrag.cpp:1418)
 
 bool __thiscall
-<lambda_774ae07cf16581913133048ae4824bcb>::operator()(void *this,StreamDefragAllocNode *param_1)
+<lambda_774ae07cf16581913133048ae4824bcb>::operator()(void *this,StreamDefragAllocNode *node)
 
 {
   ulonglong *puVar1;
@@ -4066,52 +4065,52 @@ bool __thiscall
   uint uVar4;
   ulong64 uVar5;
   uchar *puVar6;
+  uchar *addrEnd;
   uchar *puVar7;
-  uchar *puVar8;
-  uint uVar9;
-  longlong *plVar10;
-  ulong64 uVar11;
-  ulonglong uVar12;
-  longlong *plVar13;
-  char *pcVar14;
-  char *pcVar15;
-  ulonglong uVar16;
-  uchar *puVar17;
-  uchar *puVar18;
+  uint uVar8;
+  longlong *plVar9;
+  ulong64 uVar10;
+  ulonglong uVar11;
+  longlong *plVar12;
+  char *pcVar13;
+  char *expr;
+  ulonglong uVar14;
+  uchar *addrBegin;
+  uchar *addrBegin_00;
   uint local_res8 [2];
   uint local_res10 [2];
   uchar *local_res18;
   uchar *local_res20;
   
-  bVar2 = NodeIsValid(param_1);
+  bVar2 = NodeIsValid(node);
   if (!bVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x58b,
                        ASSERT_TYPE_ASSERT,"(NodeIsValid( node ))","%s");
   }
-  if (param_1->memPool != *(uint *)(*(longlong *)this + 0x68)) {
+  if (node->memPool != *(uint *)(*(longlong *)this + 0x68)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x58c,
                        ASSERT_TYPE_ASSERT,"(static_cast<StreamMemPool>( node->memPool ) == mPool)",
                        "%s");
   }
-  if ((param_1 != *(StreamDefragAllocNode **)(*(longlong *)this + 8)) && (param_1->next == 0)) {
+  if ((node != *(StreamDefragAllocNode **)(*(longlong *)this + 8)) && (node->next == 0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x58d,
                        ASSERT_TYPE_ASSERT,"(node == mAllocations.PeekBack() || node->next != 0)",
                        "%s");
   }
-  if ((param_1 != (StreamDefragAllocNode *)**(longlong **)this) && (param_1->prev == 0)) {
+  if ((node != (StreamDefragAllocNode *)**(longlong **)this) && (node->prev == 0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x58e,
                        ASSERT_TYPE_ASSERT,"(node == mAllocations.PeekFront() || node->prev != 0)",
                        "%s");
   }
-  plVar13 = (longlong *)0x0;
-  plVar10 = (longlong *)0x0;
-  uVar4 = param_1->defragRefCount;
+  plVar12 = (longlong *)0x0;
+  plVar9 = (longlong *)0x0;
+  uVar4 = node->defragRefCount;
   if (uVar4 == 0) {
-    if (param_1->vAddrOffsetRead != param_1->vAddrOffsetWrite) {
+    if (node->vAddrOffsetRead != node->vAddrOffsetWrite) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x5a2,
                          ASSERT_TYPE_ASSERT,
@@ -4121,18 +4120,18 @@ bool __thiscall
   }
   else {
     **(int **)((longlong)this + 8) = **(int **)((longlong)this + 8) + uVar4;
-    plVar10 = plVar13;
-    if (param_1->vAddrOffsetRead != param_1->vAddrOffsetWrite) {
-      for (plVar10 = (longlong *)**(undefined8 **)((longlong)this + 0x10);
-          plVar10 != (longlong *)0x0; plVar10 = plVar10 + (longlong)iVar3 * 7) {
-        iVar3 = (*(int *)((longlong)plVar10 + 0x34) << 0x15) >> 0x15;
-        if ((StreamDefragAllocNode *)*plVar10 == param_1) goto LAB_141765ec3;
+    plVar9 = plVar12;
+    if (node->vAddrOffsetRead != node->vAddrOffsetWrite) {
+      for (plVar9 = (longlong *)**(undefined8 **)((longlong)this + 0x10); plVar9 != (longlong *)0x0;
+          plVar9 = plVar9 + (longlong)iVar3 * 7) {
+        iVar3 = (*(int *)((longlong)plVar9 + 0x34) << 0x15) >> 0x15;
+        if ((StreamDefragAllocNode *)*plVar9 == node) goto LAB_141765ec3;
         if (iVar3 == 0) break;
       }
-      for (plVar10 = (longlong *)(*(undefined8 **)((longlong)this + 0x10))[2];
-          plVar10 != (longlong *)0x0; plVar10 = plVar10 + (longlong)iVar3 * 7) {
-        iVar3 = (*(int *)((longlong)plVar10 + 0x34) << 0x15) >> 0x15;
-        if ((StreamDefragAllocNode *)*plVar10 == param_1) goto LAB_141765ec3;
+      for (plVar9 = (longlong *)(*(undefined8 **)((longlong)this + 0x10))[2];
+          plVar9 != (longlong *)0x0; plVar9 = plVar9 + (longlong)iVar3 * 7) {
+        iVar3 = (*(int *)((longlong)plVar9 + 0x34) << 0x15) >> 0x15;
+        if ((StreamDefragAllocNode *)*plVar9 == node) goto LAB_141765ec3;
         if (iVar3 == 0) break;
       }
                     /* WARNING: Subroutine does not return */
@@ -4142,56 +4141,57 @@ bool __thiscall
   }
 LAB_141765ec3:
   local_res18 = StrmOffsetToAddress(*(StreamMemPool *)(*(longlong *)this + 0x68),
-                                    (ulonglong)param_1->vAddrOffsetRead);
+                                    (ulonglong)node->vAddrOffsetRead);
   local_res20 = StrmOffsetToAddress(*(StreamMemPool *)(*(longlong *)this + 0x68),
-                                    (ulonglong)param_1->vAddrOffsetWrite);
-  uVar4 = NodeGetMaxVaSize(param_1);
-  if (plVar10 == (longlong *)0x0) {
-    uVar9 = *(uint *)&param_1->field_0x4 >> 0x14;
+                                    (ulonglong)node->vAddrOffsetWrite);
+  uVar4 = NodeGetMaxVaSize(node);
+  if (plVar9 == (longlong *)0x0) {
+    uVar8 = *(uint *)&node->field_0x4 >> 0x14;
   }
   else {
-    uVar9 = *(uint *)((longlong)plVar10 + 0x34) >> 0xb;
+    uVar8 = *(uint *)((longlong)plVar9 + 0x34) >> 0xb;
   }
-  local_res8[0] = NodeGetVaSizeForParts(param_1,uVar9 & 7);
-  uVar16 = (ulonglong)local_res8[0];
-  local_res10[0] = NodeGetVaSizeForParts(param_1,param_1->vaReservedPartCount);
-  uVar12 = (ulonglong)local_res10[0];
-  if (plVar10 == (longlong *)0x0) {
-    uVar9 = *(uint *)&param_1->field_0x4 >> 0x17;
+  local_res8[0] = NodeGetVaSizeForParts(node,uVar8 & 7);
+  uVar14 = (ulonglong)local_res8[0];
+  local_res10[0] = NodeGetVaSizeForParts(node,node->vaReservedPartCount);
+  uVar11 = (ulonglong)local_res10[0];
+  if (plVar9 == (longlong *)0x0) {
+    uVar8 = *(uint *)&node->field_0x4 >> 0x17;
   }
   else {
-    uVar9 = *(uint *)((longlong)plVar10 + 0x34) >> 0xe;
+    uVar8 = *(uint *)((longlong)plVar9 + 0x34) >> 0xe;
   }
-  uVar11 = 0x10;
-  if ((uVar9 & 0xf) == 0) {
+  uVar10 = 0x10;
+  if ((uVar8 & 0xf) == 0) {
     uVar5 = 0x10;
   }
   else {
-    uVar5 = BitDecodeAlignment((ulonglong)(uVar9 & 0xf));
+    uVar5 = BitDecodeAlignment((ulonglong)(uVar8 & 0xf));
   }
-  if (param_1->vAddrEndAlignLog2 != 0) {
-    uVar11 = BitDecodeAlignment(param_1->vAddrEndAlignLog2);
+  if (node->vAddrEndAlignLog2 != 0) {
+    uVar10 = BitDecodeAlignment(node->vAddrEndAlignLog2);
   }
-  puVar18 = local_res18 + (uVar4 - uVar16);
-  puVar6 = AlignUp<unsigned_char_const_*>(puVar18 + uVar16,uVar5);
-  StreamDefragRegion<1>::AssertValidAddressRange(*(StreamDefragRegion<1> **)this,puVar18,puVar6);
-  puVar17 = local_res20 + (uVar4 - uVar12);
-  puVar7 = AlignUp<unsigned_char_const_*>(puVar17 + uVar12,uVar11);
-  StreamDefragRegion<1>::AssertValidAddressRange(*(StreamDefragRegion<1> **)this,puVar17,puVar7);
-  if (param_1->vAddrOffsetRead != param_1->vAddrOffsetWrite) {
+  addrBegin_00 = local_res18 + (uVar4 - uVar14);
+  puVar6 = AlignUp<unsigned_char_const_*>(addrBegin_00 + uVar14,uVar5);
+  StreamDefragRegion<1>::AssertValidAddressRange
+            (*(StreamDefragRegion<1> **)this,addrBegin_00,puVar6);
+  addrBegin = local_res20 + (uVar4 - uVar11);
+  addrEnd = AlignUp<unsigned_char_const_*>(addrBegin + uVar11,uVar10);
+  StreamDefragRegion<1>::AssertValidAddressRange(*(StreamDefragRegion<1> **)this,addrBegin,addrEnd);
+  if (node->vAddrOffsetRead != node->vAddrOffsetWrite) {
     **(longlong **)((longlong)this + 0x18) =
          (longlong)
          (puVar6 + **(longlong **)((longlong)this + 0x18) +
-                   (-(longlong)puVar18 - (ulonglong)local_res8[0]));
+                   (-(longlong)addrBegin_00 - (ulonglong)local_res8[0]));
     **(longlong **)((longlong)this + 0x20) =
-         (longlong)(puVar6 + (**(longlong **)((longlong)this + 0x20) - (longlong)puVar18));
+         (longlong)(puVar6 + (**(longlong **)((longlong)this + 0x20) - (longlong)addrBegin_00));
   }
   **(longlong **)((longlong)this + 0x18) =
        (longlong)
-       (puVar7 + **(longlong **)((longlong)this + 0x18) +
-                 (-(longlong)puVar17 - (ulonglong)local_res10[0]));
+       (addrEnd +
+       **(longlong **)((longlong)this + 0x18) + (-(longlong)addrBegin - (ulonglong)local_res10[0]));
   **(longlong **)((longlong)this + 0x20) =
-       (longlong)(puVar7 + (**(longlong **)((longlong)this + 0x20) - (longlong)puVar17));
+       (longlong)(addrEnd + (**(longlong **)((longlong)this + 0x20) - (longlong)addrBegin));
   if ((**(byte **)((longlong)this + 0x18) & 0xf) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x5c2,
@@ -4202,47 +4202,47 @@ LAB_141765ec3:
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x5c3,
                        ASSERT_TYPE_ASSERT,"(vaSizeUsed % MIN_DEFRAG_ALIGNMENT == 0)","%s");
   }
-  if (param_1->mappedParts == 0) {
+  if (node->mappedParts == 0) {
     **(longlong **)((longlong)this + 0x28) =
          **(longlong **)((longlong)this + 0x28) + (ulonglong)local_res10[0];
   }
   else {
-    uVar12 = 1;
+    uVar11 = 1;
     do {
-      if (((byte)(*(uint *)param_1 >> 0x17) & (byte)uVar12 & 0xf) != 0) {
-        NodeGetPartSizeAndOffset(param_1,(uint)plVar13,local_res8,local_res10);
+      if (((byte)(*(uint *)node >> 0x17) & (byte)uVar11 & 0xf) != 0) {
+        NodeGetPartSizeAndOffset(node,(uint)plVar12,local_res8,local_res10);
         **(longlong **)((longlong)this + 0x30) =
              **(longlong **)((longlong)this + 0x30) + (ulonglong)local_res8[0];
       }
-      uVar4 = (uint)plVar13 + 1;
-      plVar13 = (longlong *)(ulonglong)uVar4;
-      uVar12 = uVar12 << 1 | (ulonglong)((longlong)uVar12 < 0);
+      uVar4 = (uint)plVar12 + 1;
+      plVar12 = (longlong *)(ulonglong)uVar4;
+      uVar11 = uVar11 << 1 | (ulonglong)((longlong)uVar11 < 0);
     } while (uVar4 < 4);
   }
   puVar1 = *(ulonglong **)((longlong)this + 0x38);
-  puVar8 = puVar18;
-  if ((uchar *)*puVar1 < puVar18) {
-    puVar8 = (uchar *)*puVar1;
+  puVar7 = addrBegin_00;
+  if ((uchar *)*puVar1 < addrBegin_00) {
+    puVar7 = (uchar *)*puVar1;
   }
-  *puVar1 = (ulonglong)puVar8;
+  *puVar1 = (ulonglong)puVar7;
   puVar1 = *(ulonglong **)((longlong)this + 0x40);
   if (puVar6 < (uchar *)*puVar1) {
     puVar6 = (uchar *)*puVar1;
   }
   *puVar1 = (ulonglong)puVar6;
   puVar1 = *(ulonglong **)((longlong)this + 0x48);
-  puVar6 = puVar17;
-  if ((uchar *)*puVar1 < puVar17) {
+  puVar6 = addrBegin;
+  if ((uchar *)*puVar1 < addrBegin) {
     puVar6 = (uchar *)*puVar1;
   }
   *puVar1 = (ulonglong)puVar6;
   puVar1 = *(ulonglong **)((longlong)this + 0x50);
-  puVar6 = puVar7;
-  if (puVar7 < (uchar *)*puVar1) {
+  puVar6 = addrEnd;
+  if (addrEnd < (uchar *)*puVar1) {
     puVar6 = (uchar *)*puVar1;
   }
   *puVar1 = (ulonglong)puVar6;
-  if (puVar18 == (uchar *)**(longlong **)((longlong)this + 0x58)) {
+  if (addrBegin_00 == (uchar *)**(longlong **)((longlong)this + 0x58)) {
     if (**(char **)((longlong)this + 0x60) != '\0') {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x5ea,
@@ -4250,14 +4250,14 @@ LAB_141765ec3:
     }
     **(undefined1 **)((longlong)this + 0x60) = 1;
     if (((int)(*(longlong **)this)[0xc] == 0) &&
-       (param_1 != (StreamDefragAllocNode *)**(longlong **)this)) {
+       (node != (StreamDefragAllocNode *)**(longlong **)this)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x5ef,
                          ASSERT_TYPE_ASSERT,"(node == mAllocations.PeekFront())","%s");
     }
   }
-  if (puVar7 == (uchar *)**(longlong **)((longlong)this + 0x68)) {
-    if (param_1->next != 0) {
+  if (addrEnd == (uchar *)**(longlong **)((longlong)this + 0x68)) {
+    if (node->next != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x5f6,
                          ASSERT_TYPE_ASSERT,"(node->next == 0)","%s");
@@ -4268,54 +4268,54 @@ LAB_141765ec3:
                          ASSERT_TYPE_ASSERT,"(!foundHeadNode)","%s");
     }
     **(undefined1 **)((longlong)this + 0x70) = 1;
-    if (param_1->vAddrEndAlignLog2 != 0) {
-      pcVar14 = "( ( node->vAddrEndAlignLog2 == 0 ) )";
+    if (node->vAddrEndAlignLog2 != 0) {
+      pcVar13 = "( ( node->vAddrEndAlignLog2 == 0 ) )";
       iVar3 = 0x5fa;
 LAB_141766292:
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",iVar3,
-                         ASSERT_TYPE_ASSERT,pcVar14,"( allocIndex ) = %u");
+                         ASSERT_TYPE_ASSERT,pcVar13,"( allocIndex ) = %u");
     }
   }
-  else if (param_1->vAddrEndAlignLog2 == 0) {
-    pcVar14 = "( ( node->vAddrEndAlignLog2 != 0 ) )";
+  else if (node->vAddrEndAlignLog2 == 0) {
+    pcVar13 = "( ( node->vAddrEndAlignLog2 != 0 ) )";
     iVar3 = 0x5fe;
     goto LAB_141766292;
   }
   if (**(longlong **)((longlong)this + 0x80) != 0) {
-    if (param_1->prev == 0) {
+    if (node->prev == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x603,
                          ASSERT_TYPE_ASSERT,"(node->prev != 0)","%s");
     }
     if (**(ulonglong **)((longlong)this + 0x58) < **(ulonglong **)((longlong)this + 0x68)) {
-      if (puVar17 <= (uchar *)**(ulonglong **)((longlong)this + 0x80)) {
-        pcVar15 = "( prevAddrWriteBegin ) < ( curAddrWriteBegin )";
+      if (addrBegin <= (uchar *)**(ulonglong **)((longlong)this + 0x80)) {
+        expr = "( prevAddrWriteBegin ) < ( curAddrWriteBegin )";
         iVar3 = 0x606;
-        pcVar14 = "%s < %s\n\t%p, %p";
+        pcVar13 = "%s < %s\n\t%p, %p";
 LAB_1417663cd:
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",iVar3,
-                           ASSERT_TYPE_ASSERT,pcVar15,pcVar14);
+                           ASSERT_TYPE_ASSERT,expr,pcVar13);
       }
     }
     else {
-      uVar11 = StreamDefragRegion<1>::CircularAddressDistance
+      uVar10 = StreamDefragRegion<1>::CircularAddressDistance
                          (*(StreamDefragRegion<1> **)this,
                           (*(StreamDefragRegion<1> **)this)->mAddrTail,
                           **(ulong64 **)((longlong)this + 0x80));
       uVar5 = StreamDefragRegion<1>::CircularAddressDistance
                         (*(StreamDefragRegion<1> **)this,
-                         (*(StreamDefragRegion<1> **)this)->mAddrTail,(ulong64)puVar17);
-      if (uVar5 <= uVar11) {
-        pcVar15 = "( prevAddrWriteDist ) < ( curAddrWriteDist )";
+                         (*(StreamDefragRegion<1> **)this)->mAddrTail,(ulong64)addrBegin);
+      if (uVar5 <= uVar10) {
+        expr = "( prevAddrWriteDist ) < ( curAddrWriteDist )";
         iVar3 = 0x60c;
-        pcVar14 = "%s < %s\n\t%llx, %llx";
+        pcVar13 = "%s < %s\n\t%llx, %llx";
         goto LAB_1417663cd;
       }
     }
   }
-  **(undefined8 **)((longlong)this + 0x80) = puVar17;
+  **(undefined8 **)((longlong)this + 0x80) = addrBegin;
   **(int **)((longlong)this + 0x78) = **(int **)((longlong)this + 0x78) + 1;
   return true;
 }
@@ -4324,27 +4324,27 @@ LAB_1417663cd:
 // 141766C30  operator()  (stream/stream_defrag.cpp:1560)
 
 void __thiscall
-<lambda_ebbaa0612b2f899a5f9f25ea3ab4b595>::operator()(void *this,StreamDefragCommand *param_1)
+<lambda_ebbaa0612b2f899a5f9f25ea3ab4b595>::operator()(void *this,StreamDefragCommand *command)
 
 {
   ulonglong uVar1;
-  uint uVar2;
+  uint partIndex;
   uint local_res18 [2];
   uint local_res20 [2];
   
-  uVar2 = 0;
+  partIndex = 0;
   uVar1 = 1;
   do {
-    if ((byte)((byte)uVar1 & param_1->unmapParts) != 0) {
-      NodeGetPartSizeAndOffset(param_1->node,uVar2,local_res18,local_res20);
+    if ((byte)((byte)uVar1 & command->unmapParts) != 0) {
+      NodeGetPartSizeAndOffset(command->node,partIndex,local_res18,local_res20);
       StrmOffsetToAddress(*(StreamMemPool *)(*(longlong *)this + 0x68),
-                          (ulonglong)param_1->vAddrOffsetUnmap);
+                          (ulonglong)command->vAddrOffsetUnmap);
       **(longlong **)((longlong)this + 8) =
            **(longlong **)((longlong)this + 8) + (ulonglong)local_res18[0];
     }
-    uVar2 = uVar2 + 1;
+    partIndex = partIndex + 1;
     uVar1 = uVar1 << 1 | (ulonglong)((longlong)uVar1 < 0);
-  } while (uVar2 < 4);
+  } while (partIndex < 4);
   return;
 }
 
@@ -4368,79 +4368,79 @@ void __thiscall
 
 ulong64 __thiscall
 StreamDefragRegion<0>::AssignAndFixup
-          (StreamDefragRegion<0> *this,GfxBackEndData *param_1,StreamDefragAllocNode *param_2,
-          ulong64 param_3,ulong64 param_4)
+          (StreamDefragRegion<0> *this,GfxBackEndData *data,StreamDefragAllocNode *node,
+          ulong64 allocSize,ulong64 alignment)
 
 {
   uint uVar1;
   ulong64 uVar2;
   Stream_Logger_Item_u_0 *pSVar3;
   uchar *puVar4;
-  StreamMemPool SVar5;
+  StreamMemPool pool;
   Stream_Logger_Item_u_0 local_38;
   Stream_Logger_Item_u_0 SStack_30;
   Stream_Logger_Item local_28;
   
   Stream_Defrag_CheckLocks();
-  if (param_2->defragLockCount != 0) {
+  if (node->defragLockCount != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x691,
                        ASSERT_TYPE_ASSERT,"(node->defragLockCount == 0)","%s");
   }
-  if (param_2->isVaResizing != 0) {
+  if (node->isVaResizing != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x693,
                        ASSERT_TYPE_ASSERT,"(!node->isVaResizing)","%s");
   }
-  if (param_2->vAddrEndAlignLog2 != 0) {
+  if (node->vAddrEndAlignLog2 != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x695,
                        ASSERT_TYPE_ASSERT,"(node->vAddrEndAlignLog2 == 0)","%s");
   }
-  uVar2 = Assign(this,param_2,param_3,param_4,(uint *)0x0);
-  SVar5 = param_2->memPool;
-  param_2->vAddrOffsetWrite = (uint)uVar2;
-  param_2->vAddrOffsetRead = (uint)uVar2;
-  if (SVar5 != this->mPool) {
+  uVar2 = Assign(this,node,allocSize,alignment,(uint *)0x0);
+  pool = node->memPool;
+  node->vAddrOffsetWrite = (uint)uVar2;
+  node->vAddrOffsetRead = (uint)uVar2;
+  if (pool != this->mPool) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x69a,
                        ASSERT_TYPE_ASSERT,"(pool == mPool)","%s");
   }
-  pSVar3 = &Stream_Logger_MakeItem(&local_28,param_2)->field0_0x0;
+  pSVar3 = &Stream_Logger_MakeItem(&local_28,node)->field0_0x0;
   local_38 = *pSVar3;
   SStack_30 = pSVar3[1];
-  uVar1 = truncate_cast<unsigned_int,unsigned___int64>(param_3);
-  puVar4 = StrmOffsetToAddress(SVar5,(ulonglong)param_2->vAddrOffsetRead);
+  uVar1 = truncate_cast<unsigned_int,unsigned___int64>(allocSize);
+  puVar4 = StrmOffsetToAddress(pool,(ulonglong)node->vAddrOffsetRead);
   Stream_Logger_OnAddressAssigned
-            ("StreamDefragRegion<0>::AssignAndFixup",param_1,(Stream_Logger_Item *)&local_38,puVar4,
+            ("StreamDefragRegion<0>::AssignAndFixup",data,(Stream_Logger_Item *)&local_38,puVar4,
              uVar1);
-  if (param_2->memPool != this->mPool) {
+  if (node->memPool != this->mPool) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x8c9,
                        ASSERT_TYPE_ASSERT,"(static_cast<StreamMemPool>( node->memPool ) == mPool)",
                        "%s");
   }
-  puVar4 = StrmOffsetToAddress(this->mPool,(ulonglong)param_2->vAddrOffsetWrite);
+  puVar4 = StrmOffsetToAddress(this->mPool,(ulonglong)node->vAddrOffsetWrite);
   if ((puVar4 < (uchar *)this->mAddrBase) || ((uchar *)this->mAddrEnd <= puVar4)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x8cc,
                        ASSERT_TYPE_ASSERT,"(addrWrite >= mAddrBase && addrWrite < mAddrEnd)","%s");
   }
-  uVar1 = NodeGetMaxVaSize(param_2);
+  uVar1 = NodeGetMaxVaSize(node);
   if ((uchar *)this->mAddrHead != puVar4 + uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x8cd,
                        ASSERT_TYPE_ASSERT,"(mAddrHead == addrWrite + NodeGetMaxVaSize( node ))","%s"
                       );
   }
-  if (param_2->vAddrOffsetRead != param_2->vAddrOffsetWrite) {
+  if (node->vAddrOffsetRead != node->vAddrOffsetWrite) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x8d9,
                        ASSERT_TYPE_ASSERT,"(node->vAddrOffsetRead == node->vAddrOffsetWrite)","%s");
   }
-  RList<StreamDefragAllocNode>::PushBack(&this->mAllocations,param_2);
-  Node_PtrFixup(param_1,param_2,true);
-  return (ulonglong)param_2->vAddrOffsetRead;
+  RList<StreamDefragAllocNode>::PushBack(&this->mAllocations,node);
+  Node_PtrFixup(data,node,true);
+  return (ulonglong)node->vAddrOffsetRead;
 }
 
 
@@ -4450,53 +4450,53 @@ StreamDefragRegion<0>::AssignAndFixup
 
 ulong64 __thiscall
 StreamDefragRegion<1>::Assign
-          (StreamDefragRegion<1> *this,StreamDefragAllocNode *param_1,ulong64 param_2,
-          ulong64 param_3,uint *param_4)
+          (StreamDefragRegion<1> *this,StreamDefragAllocNode *node,ulong64 allocSize,
+          ulong64 alignment,uint *startOverlap)
 
 {
   StreamDefragAllocNode *pSVar1;
   uchar *puVar2;
   ulonglong uVar3;
   ulong64 uVar4;
-  uchar *puVar5;
-  uchar *puVar6;
-  longlong lVar7;
+  uchar *end;
+  uchar *address;
+  longlong lVar5;
   uint local_res8;
   
   Stream_Defrag_CheckLocks();
-  if (param_1 == (StreamDefragAllocNode *)0x0) {
+  if (node == (StreamDefragAllocNode *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x6ac,
                        ASSERT_TYPE_ASSERT,"(node)","%s");
   }
-  if (param_2 == 0) {
+  if (allocSize == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x6ad,
                        ASSERT_TYPE_ASSERT,"(allocSize > 0)","%s");
   }
-  if (this->mAddrEnd - this->mAddrBase <= param_2) {
+  if (this->mAddrEnd - this->mAddrBase <= allocSize) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x6ae,
                        ASSERT_TYPE_ASSERT,"(allocSize < GetVASizeTotal())","%s");
   }
-  if ((param_2 & 0xf) != 0) {
+  if ((allocSize & 0xf) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x6af,
                        ASSERT_TYPE_ASSERT,"(allocSize % MEM_SUB_PAGE_SIZE == 0)","%s");
   }
-  if (param_3 < 0x10) {
+  if (alignment < 0x10) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x6b0,
                        ASSERT_TYPE_ASSERT,"( alignment ) >= ( REGION_DEFAULT_ALIGNMENT )",
                        "%s >= %s\n\t%zu, %zu");
   }
-  if (0x10000 < param_3) {
+  if (0x10000 < alignment) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x6b1,
                        ASSERT_TYPE_ASSERT,"( alignment ) <= ( MAX_DEFRAG_ALIGNMENT )",
                        "%s <= %s\n\t%zu, %zu");
   }
-  if ((param_3 - 1 & param_3) != 0) {
+  if ((alignment - 1 & alignment) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x6b2,
                        ASSERT_TYPE_ASSERT,"(IsPowerOf2( alignment ))","%s");
@@ -4521,70 +4521,70 @@ StreamDefragRegion<1>::Assign
                          ASSERT_TYPE_ASSERT,"(mInvalidNodes.Empty())","%s");
     }
     pSVar1 = (this->mAllocations).mTail;
-    if (pSVar1 == param_1) {
+    if (pSVar1 == node) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x6ba,
                          ASSERT_TYPE_ASSERT,"(headNode != node)","%s");
     }
     uVar4 = this->mAddrHead;
     local_res8 = 0;
-    if (param_4 != (uint *)0x0) {
-      local_res8 = *param_4;
+    if (startOverlap != (uint *)0x0) {
+      local_res8 = *startOverlap;
       uVar3 = (ulonglong)local_res8;
-      if (param_2 <= local_res8) {
+      if (allocSize <= local_res8) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x6c2,
                            ASSERT_TYPE_ASSERT,"( allocSize ) > ( overlapToUse )","%s > %s\n\t%u, %u"
                           );
       }
-      if (param_3 == 0) {
+      if (alignment == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.h",0x29e,
                            ASSERT_TYPE_ASSERT,"(align > 0 && IsPowerOf2( align ))","%s");
       }
-      if ((uVar3 & param_3 - 1) != 0) {
+      if ((uVar3 & alignment - 1) != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x6c3,
                            ASSERT_TYPE_ASSERT,"(IsAligned( overlapToUse, alignment ))","%s");
       }
       if (this->mAddrHead - this->mAddrBase < uVar3) {
         local_res8 = 0;
-        *param_4 = 0;
+        *startOverlap = 0;
       }
       else {
         uVar4 = this->mAddrHead - uVar3;
       }
     }
-    if (param_3 == 0) {
+    if (alignment == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.h",0x2a7,
                          ASSERT_TYPE_ASSERT,"(align > 0 && IsPowerOf2( align ))","%s");
     }
-    puVar6 = (uchar *)((param_3 - 1) + uVar4 & ~(param_3 - 1));
-    lVar7 = (longlong)puVar6 - uVar4;
-    puVar5 = puVar6 + param_2;
-    if ((uchar *)this->mAddrEnd < puVar5) {
+    address = (uchar *)((alignment - 1) + uVar4 & ~(alignment - 1));
+    lVar5 = (longlong)address - uVar4;
+    end = address + allocSize;
+    if ((uchar *)this->mAddrEnd < end) {
       if (pSVar1 == (StreamDefragAllocNode *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x6df,
                            ASSERT_TYPE_ASSERT,"(headNode)","%s");
       }
-      if (param_3 == 0) {
+      if (alignment == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.h",0x29e,
                            ASSERT_TYPE_ASSERT,"(align > 0 && IsPowerOf2( align ))","%s");
       }
-      if ((this->mAddrBase & param_3 - 1) != 0) {
+      if ((this->mAddrBase & alignment - 1) != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x6e2,
                            ASSERT_TYPE_ASSERT,"(IsAligned( mAddrBase, alignment ))","%s");
       }
-      puVar6 = (uchar *)this->mAddrBase;
-      lVar7 = 0;
+      address = (uchar *)this->mAddrBase;
+      lVar5 = 0;
       puVar2 = (uchar *)this->mAddrTail;
-      puVar5 = puVar6 + param_2;
+      end = address + allocSize;
       if ((((uchar *)this->mAddrHead < puVar2) && (puVar2 < (uchar *)this->mAddrEnd)) ||
-         ((puVar6 <= puVar2 && (puVar2 < puVar5)))) {
+         ((address <= puVar2 && (puVar2 < end)))) {
         Com_PrintError(0,
                        "Streamer is out of virtual address space in the moveable region (pool: %d, address range [0x%zx, 0x%zx], used: %zu, committed: %zu) trying to alloc %zu bytes; alloc caused head to catch up with tail overwriting existing memory: tail=0x%zx, head=0x%zx, newHead=0x%zx\n"
                       );
@@ -4606,8 +4606,8 @@ StreamDefragRegion<1>::Assign
       *(uint *)&pSVar1->field_0x4 = *(uint *)&pSVar1->field_0x4 | (4U - (int)uVar4 & 0xf) << 0x17;
     }
     else {
-      if (((uchar *)this->mAddrHead < (uchar *)this->mAddrTail) &&
-         ((uchar *)this->mAddrTail < puVar5)) {
+      if (((uchar *)this->mAddrHead < (uchar *)this->mAddrTail) && ((uchar *)this->mAddrTail < end))
+      {
         Com_PrintError(0,
                        "Streamer is out of virtual address space in the moveable region (pool: %d, address range [0x%zx, 0x%zx], used: %zu, committed: %zu) trying to alloc %zu bytes; alloc caused head to catch up with tail overwriting existing memory: tail=0x%zx, head=0x%zx, newHead=0x%zx\n"
                       );
@@ -4625,13 +4625,13 @@ StreamDefragRegion<1>::Assign
                              ,ASSERT_TYPE_ASSERT,"( headNode->vAddrEndAlignLog2 ) == ( 0 )",
                              "%s == %s\n\t%llu, %llu");
         }
-        uVar4 = BitEncodeAlignment(param_3);
+        uVar4 = BitEncodeAlignment(alignment);
         pSVar1->vAddrEndAlignLog2 = 0;
         *(uint *)&pSVar1->field_0x4 = *(uint *)&pSVar1->field_0x4 | ((uint)uVar4 & 0xf) << 0x17;
       }
     }
-    this->mVaSizeAlignWaste = this->mVaSizeAlignWaste + lVar7;
-    this->mVaSizeUsed = this->mVaSizeUsed + (lVar7 - (ulonglong)local_res8) + param_2;
+    this->mVaSizeAlignWaste = this->mVaSizeAlignWaste + lVar5;
+    this->mVaSizeUsed = this->mVaSizeUsed + (lVar5 - (ulonglong)local_res8) + allocSize;
     if ((this->mVaSizeUsed & 0xf) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x70f,
@@ -4643,15 +4643,15 @@ StreamDefragRegion<1>::Assign
                          ASSERT_TYPE_ASSERT,"( mVaSizeUsed ) <= ( GetVASizeTotal() )",
                          "%s <= %s\n\t%zu, %zu");
     }
-    this->mAddrHead = (ulong64)puVar5;
-    if (((uchar *)this->mAddrBase <= puVar5) && (puVar5 <= (uchar *)this->mAddrEnd)) {
+    this->mAddrHead = (ulong64)end;
+    if (((uchar *)this->mAddrBase <= end) && (end <= (uchar *)this->mAddrEnd)) {
       if (this->mAddrHead == this->mAddrTail) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x714,
                            ASSERT_TYPE_ASSERT,"(mAddrHead != mAddrTail)","%s");
       }
-      Mem_Paged_CheckUnaliasedDecommittedSubPageMemory(puVar6 + local_res8,puVar5);
-      uVar4 = StrmAddressToOffset(this->mPool,(ulong64)puVar6);
+      Mem_Paged_CheckUnaliasedDecommittedSubPageMemory(address + local_res8,end);
+      uVar4 = StrmAddressToOffset(this->mPool,(ulong64)address);
       return uVar4;
     }
                     /* WARNING: Subroutine does not return */
@@ -4671,57 +4671,57 @@ StreamDefragRegion<1>::Assign
 
 ulong64 __thiscall
 StreamDefragRegion<0>::Assign
-          (StreamDefragRegion<0> *this,StreamDefragAllocNode *param_1,ulong64 param_2,
-          ulong64 param_3,uint *param_4)
+          (StreamDefragRegion<0> *this,StreamDefragAllocNode *node,ulong64 allocSize,
+          ulong64 alignment,uint *startOverlap)
 
 {
-  uchar *puVar1;
-  uint uVar2;
-  StreamDefragAllocNode *pSVar3;
+  uchar *end;
+  uint uVar1;
+  StreamDefragAllocNode *pSVar2;
+  ulong64 uVar3;
   ulong64 uVar4;
-  ulong64 uVar5;
-  ulonglong uVar6;
-  uchar *puVar7;
+  ulonglong uVar5;
+  uchar *start;
   
   Stream_Defrag_CheckLocks();
-  if (param_1 == (StreamDefragAllocNode *)0x0) {
+  if (node == (StreamDefragAllocNode *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x6ac,
                        ASSERT_TYPE_ASSERT,"(node)","%s");
   }
-  if (param_2 == 0) {
+  if (allocSize == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x6ad,
                        ASSERT_TYPE_ASSERT,"(allocSize > 0)","%s");
   }
-  if (this->mAddrEnd - this->mAddrBase <= param_2) {
+  if (this->mAddrEnd - this->mAddrBase <= allocSize) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x6ae,
                        ASSERT_TYPE_ASSERT,"(allocSize < GetVASizeTotal())","%s");
   }
-  if ((param_2 & 0xf) != 0) {
+  if ((allocSize & 0xf) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x6af,
                        ASSERT_TYPE_ASSERT,"(allocSize % MEM_SUB_PAGE_SIZE == 0)","%s");
   }
-  if (param_3 < 0x10000) {
+  if (alignment < 0x10000) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x6b0,
                        ASSERT_TYPE_ASSERT,"( alignment ) >= ( REGION_DEFAULT_ALIGNMENT )",
                        "%s >= %s\n\t%zu, %zu");
   }
-  if (0x10000 < param_3) {
+  if (0x10000 < alignment) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x6b1,
                        ASSERT_TYPE_ASSERT,"( alignment ) <= ( MAX_DEFRAG_ALIGNMENT )",
                        "%s <= %s\n\t%zu, %zu");
   }
-  if ((param_3 - 1 & param_3) != 0) {
+  if ((alignment - 1 & alignment) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x6b2,
                        ASSERT_TYPE_ASSERT,"(IsPowerOf2( alignment ))","%s");
   }
-  if (param_3 == 0x10000) {
+  if (alignment == 0x10000) {
     if ((this->mAddrHead < this->mAddrBase) || (this->mAddrEnd < this->mAddrHead)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x6b4,
@@ -4746,38 +4746,38 @@ StreamDefragRegion<0>::Assign
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x6b7,
                          ASSERT_TYPE_ASSERT,"(mInvalidNodes.Empty())","%s");
     }
-    pSVar3 = (this->mAllocations).mTail;
-    if (pSVar3 != param_1) {
-      uVar5 = this->mAddrHead;
-      if (param_4 != (uint *)0x0) {
-        uVar2 = *param_4;
-        uVar6 = (ulonglong)uVar2;
-        if (param_2 <= uVar6) {
+    pSVar2 = (this->mAllocations).mTail;
+    if (pSVar2 != node) {
+      uVar4 = this->mAddrHead;
+      if (startOverlap != (uint *)0x0) {
+        uVar1 = *startOverlap;
+        uVar5 = (ulonglong)uVar1;
+        if (allocSize <= uVar5) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x6c2
                              ,ASSERT_TYPE_ASSERT,"( allocSize ) > ( overlapToUse )",
                              "%s > %s\n\t%u, %u");
         }
-        if ((uVar2 & 0xffff) != 0) {
+        if ((uVar1 & 0xffff) != 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x6c3
                              ,ASSERT_TYPE_ASSERT,"(IsAligned( overlapToUse, alignment ))","%s");
         }
-        if (this->mAddrHead - this->mAddrBase < uVar6) {
-          *param_4 = 0;
+        if (this->mAddrHead - this->mAddrBase < uVar5) {
+          *startOverlap = 0;
         }
         else {
-          uVar5 = this->mAddrHead - uVar6;
-          if (uVar2 != 0) {
+          uVar4 = this->mAddrHead - uVar5;
+          if (uVar1 != 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",
                                0x6d4,ASSERT_TYPE_ASSERT,"(LOOPS_BACK || overlapToUse == 0)","%s");
           }
         }
       }
-      puVar7 = (uchar *)(uVar5 + 0xffff & 0xffffffffffff0000);
-      puVar1 = puVar7 + param_2;
-      if ((uchar *)this->mAddrEnd < puVar1) {
+      start = (uchar *)(uVar4 + 0xffff & 0xffffffffffff0000);
+      end = start + allocSize;
+      if ((uchar *)this->mAddrEnd < end) {
         Com_PrintError(0,
                        "Streamer is out of virtual address space in the fixed region (pool: %d, address range [0x%zx, 0x%zx], used: %zu, committed: %zu) trying to allocate %zu bytes: head=0x%zx, newHead=0x%zx\n"
                       );
@@ -4788,19 +4788,19 @@ StreamDefragRegion<0>::Assign
                    "Streamer is out of virtual address space in the fixed region (pool: %d, address range [0x%zx, 0x%zx], used: %zu, committed: %zu) trying to allocate %zu bytes: head=0x%zx, newHead=0x%zx\n"
                   );
       }
-      else if (pSVar3 != (StreamDefragAllocNode *)0x0) {
-        if (pSVar3->vAddrEndAlignLog2 != 0) {
+      else if (pSVar2 != (StreamDefragAllocNode *)0x0) {
+        if (pSVar2->vAddrEndAlignLog2 != 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x708
                              ,ASSERT_TYPE_ASSERT,"( headNode->vAddrEndAlignLog2 ) == ( 0 )",
                              "%s == %s\n\t%llu, %llu");
         }
-        uVar4 = BitEncodeAlignment(0x10000);
-        pSVar3->vAddrEndAlignLog2 = 0;
-        *(uint *)&pSVar3->field_0x4 = *(uint *)&pSVar3->field_0x4 | ((uint)uVar4 & 0xf) << 0x17;
+        uVar3 = BitEncodeAlignment(0x10000);
+        pSVar2->vAddrEndAlignLog2 = 0;
+        *(uint *)&pSVar2->field_0x4 = *(uint *)&pSVar2->field_0x4 | ((uint)uVar3 & 0xf) << 0x17;
       }
-      this->mVaSizeAlignWaste = (ulong64)(puVar7 + (this->mVaSizeAlignWaste - uVar5));
-      this->mVaSizeUsed = (ulong64)(puVar7 + this->mVaSizeUsed + (param_2 - uVar5));
+      this->mVaSizeAlignWaste = (ulong64)(start + (this->mVaSizeAlignWaste - uVar4));
+      this->mVaSizeUsed = (ulong64)(start + this->mVaSizeUsed + (allocSize - uVar4));
       if ((this->mVaSizeUsed & 0xf) == 0) {
         if (this->mAddrEnd - this->mAddrBase < this->mVaSizeUsed) {
                     /* WARNING: Subroutine does not return */
@@ -4808,16 +4808,16 @@ StreamDefragRegion<0>::Assign
                              ,ASSERT_TYPE_ASSERT,"( mVaSizeUsed ) <= ( GetVASizeTotal() )",
                              "%s <= %s\n\t%zu, %zu");
         }
-        this->mAddrHead = (ulong64)puVar1;
-        if (((uchar *)this->mAddrBase <= puVar1) && (puVar1 <= (uchar *)this->mAddrEnd)) {
+        this->mAddrHead = (ulong64)end;
+        if (((uchar *)this->mAddrBase <= end) && (end <= (uchar *)this->mAddrEnd)) {
           if (this->mAddrHead == this->mAddrTail) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",
                                0x714,ASSERT_TYPE_ASSERT,"(mAddrHead != mAddrTail)","%s");
           }
-          Mem_Paged_CheckUnaliasedDecommittedSubPageMemory(puVar7,puVar1);
-          uVar5 = StrmAddressToOffset(this->mPool,(ulong64)puVar7);
-          return uVar5;
+          Mem_Paged_CheckUnaliasedDecommittedSubPageMemory(start,end);
+          uVar4 = StrmAddressToOffset(this->mPool,(ulong64)start);
+          return uVar4;
         }
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x713,
@@ -4843,8 +4843,8 @@ StreamDefragRegion<0>::Assign
 
 void __thiscall
 StreamDefragRegion<1>::DecreaseVASizeUsedInternal
-          (StreamDefragRegion<1> *this,StreamDefragAllocNode *param_1,uint param_2,uint param_3,
-          uint param_4)
+          (StreamDefragRegion<1> *this,StreamDefragAllocNode *node,uint vAddrOffset,uint vaSize,
+          uint vAddrEndAlignLog2)
 
 {
   uint uVar1;
@@ -4852,27 +4852,27 @@ StreamDefragRegion<1>::DecreaseVASizeUsedInternal
   uchar *puVar3;
   ulonglong uVar4;
   
-  if (param_3 == 0) {
+  if (vaSize == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x720,
                        ASSERT_TYPE_ASSERT,"(vaSize > 0)","%s");
   }
-  uVar1 = NodeGetMaxVaSize(param_1);
-  if (uVar1 < param_3) {
+  uVar1 = NodeGetMaxVaSize(node);
+  if (uVar1 < vaSize) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x724,
                        ASSERT_TYPE_ASSERT,"( vaMaxSize ) >= ( vaSize )","%s >= %s\n\t%u, %u");
   }
-  if (param_4 == 0) {
+  if (vAddrEndAlignLog2 == 0) {
     uVar2 = 0x10;
   }
   else {
-    uVar2 = BitDecodeAlignment((ulonglong)param_4);
+    uVar2 = BitDecodeAlignment((ulonglong)vAddrEndAlignLog2);
   }
-  puVar3 = StrmOffsetToAddress(this->mPool,(ulonglong)param_2);
-  puVar3 = puVar3 + ((ulonglong)uVar1 - (ulonglong)param_3);
-  uVar2 = AlignUp<unsigned___int64>((ulong64)(puVar3 + param_3),uVar2);
-  uVar4 = uVar2 - (longlong)(puVar3 + param_3);
+  puVar3 = StrmOffsetToAddress(this->mPool,(ulonglong)vAddrOffset);
+  puVar3 = puVar3 + ((ulonglong)uVar1 - (ulonglong)vaSize);
+  uVar2 = AlignUp<unsigned___int64>((ulong64)(puVar3 + vaSize),uVar2);
+  uVar4 = uVar2 - (longlong)(puVar3 + vaSize);
   if (this->mVaSizeAlignWaste < uVar4) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x730,
@@ -4900,8 +4900,8 @@ StreamDefragRegion<1>::DecreaseVASizeUsedInternal
 
 void __thiscall
 StreamDefragRegion<0>::DecreaseVASizeUsedInternal
-          (StreamDefragRegion<0> *this,StreamDefragAllocNode *param_1,uint param_2,uint param_3,
-          uint param_4)
+          (StreamDefragRegion<0> *this,StreamDefragAllocNode *node,uint vAddrOffset,uint vaSize,
+          uint vAddrEndAlignLog2)
 
 {
   uint uVar1;
@@ -4909,27 +4909,27 @@ StreamDefragRegion<0>::DecreaseVASizeUsedInternal
   uchar *puVar3;
   ulonglong uVar4;
   
-  if (param_3 == 0) {
+  if (vaSize == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x720,
                        ASSERT_TYPE_ASSERT,"(vaSize > 0)","%s");
   }
-  uVar1 = NodeGetMaxVaSize(param_1);
-  if (uVar1 < param_3) {
+  uVar1 = NodeGetMaxVaSize(node);
+  if (uVar1 < vaSize) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x724,
                        ASSERT_TYPE_ASSERT,"( vaMaxSize ) >= ( vaSize )","%s >= %s\n\t%u, %u");
   }
-  if (param_4 == 0) {
+  if (vAddrEndAlignLog2 == 0) {
     uVar2 = 0x10;
   }
   else {
-    uVar2 = BitDecodeAlignment((ulonglong)param_4);
+    uVar2 = BitDecodeAlignment((ulonglong)vAddrEndAlignLog2);
   }
-  puVar3 = StrmOffsetToAddress(this->mPool,(ulonglong)param_2);
-  puVar3 = puVar3 + ((ulonglong)uVar1 - (ulonglong)param_3);
-  uVar2 = AlignUp<unsigned___int64>((ulong64)(puVar3 + param_3),uVar2);
-  uVar4 = uVar2 - (longlong)(puVar3 + param_3);
+  puVar3 = StrmOffsetToAddress(this->mPool,(ulonglong)vAddrOffset);
+  puVar3 = puVar3 + ((ulonglong)uVar1 - (ulonglong)vaSize);
+  uVar2 = AlignUp<unsigned___int64>((ulong64)(puVar3 + vaSize),uVar2);
+  uVar4 = uVar2 - (longlong)(puVar3 + vaSize);
   if (this->mVaSizeAlignWaste < uVar4) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x730,
@@ -4957,19 +4957,18 @@ StreamDefragRegion<0>::DecreaseVASizeUsedInternal
 
 void __thiscall
 StreamDefragRegion<1>::DecreaseVASizeUsedForNodeWriteOffset
-          (StreamDefragRegion<1> *this,StreamDefragAllocNode *param_1)
+          (StreamDefragRegion<1> *this,StreamDefragAllocNode *node)
 
 {
-  uint uVar1;
+  uint vaSize;
   
-  if (param_1 == (StreamDefragAllocNode *)0x0) {
+  if (node == (StreamDefragAllocNode *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x73b,
                        ASSERT_TYPE_ASSERT,"(node)","%s");
   }
-  uVar1 = NodeGetVaSizeForParts(param_1,param_1->vaReservedPartCount);
-  DecreaseVASizeUsedInternal
-            (this,param_1,param_1->vAddrOffsetWrite,uVar1,param_1->vAddrEndAlignLog2);
+  vaSize = NodeGetVaSizeForParts(node,node->vaReservedPartCount);
+  DecreaseVASizeUsedInternal(this,node,node->vAddrOffsetWrite,vaSize,node->vAddrEndAlignLog2);
   return;
 }
 
@@ -4978,7 +4977,7 @@ StreamDefragRegion<1>::DecreaseVASizeUsedForNodeWriteOffset
 
 void __thiscall
 StreamDefragRegion<1>::DecreaseVASizeUsedForUnmapCommand
-          (StreamDefragRegion<1> *this,StreamDefragCommand *param_1)
+          (StreamDefragRegion<1> *this,StreamDefragCommand *unmapCmd)
 
 {
   uint uVar1;
@@ -4994,24 +4993,24 @@ StreamDefragRegion<1>::DecreaseVASizeUsedForUnmapCommand
   uint uVar12;
   ulonglong uVar11;
   
-  if (param_1 == (StreamDefragCommand *)0x0) {
+  if (unmapCmd == (StreamDefragCommand *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x742,
                        ASSERT_TYPE_ASSERT,"(unmapCmd)","%s");
   }
-  if (param_1->node == (StreamDefragAllocNode *)0x0) {
+  if (unmapCmd->node == (StreamDefragAllocNode *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x745,
                        ASSERT_TYPE_ASSERT,"(node)","%s");
   }
   uVar5 = 0;
   uVar10 = 0;
-  uVar12 = param_1->vaReservedPartCountUnmap;
+  uVar12 = unmapCmd->vaReservedPartCountUnmap;
   uVar6 = 0;
   uVar7 = uVar5;
   uVar1 = uVar10;
   if (1 < uVar12) {
-    puVar4 = param_1->partSize + 1;
+    puVar4 = unmapCmd->partSize + 1;
     uVar1 = (uVar12 - 2 >> 1) + 1;
     uVar9 = (ulonglong)uVar1;
     uVar7 = (ulonglong)(uVar1 * 2);
@@ -5026,17 +5025,17 @@ StreamDefragRegion<1>::DecreaseVASizeUsedForUnmapCommand
     } while (uVar9 != 0);
   }
   if ((uint)uVar7 < uVar12) {
-    uVar6 = param_1->partSize[uVar7];
+    uVar6 = unmapCmd->partSize[uVar7];
   }
-  uVar12 = param_1->vAddrOffsetUnmap;
-  uVar8 = param_1->vAddrUnmapEndAlignLog2;
+  uVar12 = unmapCmd->vAddrOffsetUnmap;
+  uVar8 = unmapCmd->vAddrUnmapEndAlignLog2;
   uVar6 = uVar6 + uVar10 + uVar1;
   if (uVar6 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x720,
                        ASSERT_TYPE_ASSERT,"(vaSize > 0)","%s");
   }
-  uVar1 = NodeGetMaxVaSize(param_1->node);
+  uVar1 = NodeGetMaxVaSize(unmapCmd->node);
   if (uVar1 < uVar6) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x724,
@@ -5078,7 +5077,7 @@ StreamDefragRegion<1>::DecreaseVASizeUsedForUnmapCommand
 // 141778EA0  RemoveNode  (stream/stream_defrag.cpp:1873)
 
 void __thiscall
-StreamDefragRegion<1>::RemoveNode(StreamDefragRegion<1> *this,StreamDefragAllocNode *param_1)
+StreamDefragRegion<1>::RemoveNode(StreamDefragRegion<1> *this,StreamDefragAllocNode *node)
 
 {
   StreamDefragAllocNode *pSVar1;
@@ -5089,18 +5088,18 @@ StreamDefragRegion<1>::RemoveNode(StreamDefragRegion<1> *this,StreamDefragAllocN
   uchar *puVar6;
   ulonglong uVar7;
   
-  DecreaseVASizeUsedForNodeWriteOffset(this,param_1);
-  if (param_1 == (this->mAllocations).mTail) {
-    if (param_1->vAddrEndAlignLog2 != 0) {
+  DecreaseVASizeUsedForNodeWriteOffset(this,node);
+  if (node == (this->mAllocations).mTail) {
+    if (node->vAddrEndAlignLog2 != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x758,
                          ASSERT_TYPE_ASSERT,"( node->vAddrEndAlignLog2 ) == ( 0 )",
                          "%s == %s\n\t%u, %u");
     }
-    if (param_1->prev != 0) {
-      lVar4 = param_1->prev;
-      pSVar1 = param_1 + lVar4;
-      uVar5 = BitDecodeAlignment(param_1[lVar4].vAddrEndAlignLog2);
+    if (node->prev != 0) {
+      lVar4 = node->prev;
+      pSVar1 = node + lVar4;
+      uVar5 = BitDecodeAlignment(node[lVar4].vAddrEndAlignLog2);
       puVar6 = StrmOffsetToAddress(this->mPool,(ulonglong)pSVar1->vAddrOffsetWrite);
       uVar2 = NodeGetMaxVaSize(pSVar1);
       puVar6 = puVar6 + uVar2;
@@ -5123,7 +5122,7 @@ StreamDefragRegion<1>::RemoveNode(StreamDefragRegion<1> *this,StreamDefragAllocN
       pSVar1->vAddrEndAlignLog2 = 0;
       this->mAddrHead = (ulong64)puVar6;
     }
-    RList<StreamDefragAllocNode>::Remove(&this->mAllocations,param_1);
+    RList<StreamDefragAllocNode>::Remove(&this->mAllocations,node);
     if ((this->mAllocations).mTail == (StreamDefragAllocNode *)0x0) {
       if (this->mVaSizeUsed != 0) {
                     /* WARNING: Subroutine does not return */
@@ -5139,7 +5138,7 @@ StreamDefragRegion<1>::RemoveNode(StreamDefragRegion<1> *this,StreamDefragAllocN
     }
     return;
   }
-  if (param_1->vAddrEndAlignLog2 == 0) {
+  if (node->vAddrEndAlignLog2 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x776,
                        ASSERT_TYPE_ASSERT,"( node->vAddrEndAlignLog2 ) != ( 0 )",
@@ -5148,8 +5147,8 @@ StreamDefragRegion<1>::RemoveNode(StreamDefragRegion<1> *this,StreamDefragAllocN
   for (pSVar1 = (this->mAllocations).mHead; pSVar1 != (StreamDefragAllocNode *)0x0;
       pSVar1 = pSVar1 + iVar3) {
     iVar3 = pSVar1->next;
-    if (pSVar1 == param_1) {
-      RList<StreamDefragAllocNode>::Remove(&this->mAllocations,param_1);
+    if (pSVar1 == node) {
+      RList<StreamDefragAllocNode>::Remove(&this->mAllocations,node);
       return;
     }
     if (iVar3 == 0) break;
@@ -5163,7 +5162,7 @@ StreamDefragRegion<1>::RemoveNode(StreamDefragRegion<1> *this,StreamDefragAllocN
 // 1417792E0  RemoveNode  (stream/stream_defrag.cpp:1873)
 
 void __thiscall
-StreamDefragRegion<0>::RemoveNode(StreamDefragRegion<0> *this,StreamDefragAllocNode *param_1)
+StreamDefragRegion<0>::RemoveNode(StreamDefragRegion<0> *this,StreamDefragAllocNode *node)
 
 {
   StreamDefragAllocNode *pSVar1;
@@ -5174,25 +5173,24 @@ StreamDefragRegion<0>::RemoveNode(StreamDefragRegion<0> *this,StreamDefragAllocN
   uchar *puVar6;
   ulonglong uVar7;
   
-  if (param_1 == (StreamDefragAllocNode *)0x0) {
+  if (node == (StreamDefragAllocNode *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x73b,
                        ASSERT_TYPE_ASSERT,"(node)","%s");
   }
-  uVar2 = NodeGetVaSizeForParts(param_1,param_1->vaReservedPartCount);
-  DecreaseVASizeUsedInternal
-            (this,param_1,param_1->vAddrOffsetWrite,uVar2,param_1->vAddrEndAlignLog2);
-  if (param_1 == (this->mAllocations).mTail) {
-    if (param_1->vAddrEndAlignLog2 != 0) {
+  uVar2 = NodeGetVaSizeForParts(node,node->vaReservedPartCount);
+  DecreaseVASizeUsedInternal(this,node,node->vAddrOffsetWrite,uVar2,node->vAddrEndAlignLog2);
+  if (node == (this->mAllocations).mTail) {
+    if (node->vAddrEndAlignLog2 != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x758,
                          ASSERT_TYPE_ASSERT,"( node->vAddrEndAlignLog2 ) == ( 0 )",
                          "%s == %s\n\t%u, %u");
     }
-    if (param_1->prev != 0) {
-      lVar4 = param_1->prev;
-      pSVar1 = param_1 + lVar4;
-      uVar5 = BitDecodeAlignment(param_1[lVar4].vAddrEndAlignLog2);
+    if (node->prev != 0) {
+      lVar4 = node->prev;
+      pSVar1 = node + lVar4;
+      uVar5 = BitDecodeAlignment(node[lVar4].vAddrEndAlignLog2);
       puVar6 = StrmOffsetToAddress(this->mPool,(ulonglong)pSVar1->vAddrOffsetWrite);
       uVar2 = NodeGetMaxVaSize(pSVar1);
       puVar6 = puVar6 + uVar2;
@@ -5215,7 +5213,7 @@ StreamDefragRegion<0>::RemoveNode(StreamDefragRegion<0> *this,StreamDefragAllocN
       pSVar1->vAddrEndAlignLog2 = 0;
       this->mAddrHead = (ulong64)puVar6;
     }
-    RList<StreamDefragAllocNode>::Remove(&this->mAllocations,param_1);
+    RList<StreamDefragAllocNode>::Remove(&this->mAllocations,node);
     if ((this->mAllocations).mTail == (StreamDefragAllocNode *)0x0) {
       if (this->mVaSizeUsed != 0) {
                     /* WARNING: Subroutine does not return */
@@ -5231,7 +5229,7 @@ StreamDefragRegion<0>::RemoveNode(StreamDefragRegion<0> *this,StreamDefragAllocN
     }
     return;
   }
-  if (param_1->vAddrEndAlignLog2 == 0) {
+  if (node->vAddrEndAlignLog2 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x776,
                        ASSERT_TYPE_ASSERT,"( node->vAddrEndAlignLog2 ) != ( 0 )",
@@ -5240,8 +5238,8 @@ StreamDefragRegion<0>::RemoveNode(StreamDefragRegion<0> *this,StreamDefragAllocN
   for (pSVar1 = (this->mAllocations).mHead; pSVar1 != (StreamDefragAllocNode *)0x0;
       pSVar1 = pSVar1 + iVar3) {
     iVar3 = pSVar1->next;
-    if (pSVar1 == param_1) {
-      RList<StreamDefragAllocNode>::Remove(&this->mAllocations,param_1);
+    if (pSVar1 == node) {
+      RList<StreamDefragAllocNode>::Remove(&this->mAllocations,node);
       return;
     }
     if (iVar3 == 0) break;
@@ -5258,22 +5256,22 @@ StreamDefragRegion<0>::RemoveNode(StreamDefragRegion<0> *this,StreamDefragAllocN
 
 void __thiscall
 StreamDefragRegion<1>::OnUnmapOldAddress
-          (StreamDefragRegion<1> *this,StreamDefragCommand *param_1,bool param_2)
+          (StreamDefragRegion<1> *this,StreamDefragCommand *command,bool fastForward)
 
 {
   bool bVar1;
   
-  if (param_1 == (StreamDefragCommand *)0x0) {
+  if (command == (StreamDefragCommand *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x780,
                        ASSERT_TYPE_ASSERT,"(command)","%s");
   }
-  if (param_1->vaReservedPartCountUnmap == 0) {
+  if (command->vaReservedPartCountUnmap == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x781,
                        ASSERT_TYPE_ASSERT,"(command->vaReservedPartCountUnmap > 0)","%s");
   }
-  if (param_2) {
+  if (fastForward) {
     bVar1 = Sys_IsMainThread();
     if (!bVar1) {
                     /* WARNING: Subroutine does not return */
@@ -5297,7 +5295,7 @@ StreamDefragRegion<1>::OnUnmapOldAddress
   else {
     Stream_Defrag_CheckLocks();
   }
-  DecreaseVASizeUsedForUnmapCommand(this,param_1);
+  DecreaseVASizeUsedForUnmapCommand(this,command);
   return;
 }
 
@@ -5305,39 +5303,39 @@ StreamDefragRegion<1>::OnUnmapOldAddress
 // 1417782D0  ReleaseVAReserve  (stream/stream_defrag.cpp:1938)
 
 void __thiscall
-StreamDefragRegion<1>::ReleaseVAReserve(StreamDefragRegion<1> *this,StreamDefragAllocNode *param_1)
+StreamDefragRegion<1>::ReleaseVAReserve(StreamDefragRegion<1> *this,StreamDefragAllocNode *node)
 
 {
   uint uVar1;
   
   Stream_Defrag_CheckLocks();
-  if (param_1->vAddrOffsetWriteLockParts != 0) {
+  if (node->vAddrOffsetWriteLockParts != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x796,
                        ASSERT_TYPE_ASSERT,"( node->vAddrOffsetWriteLockParts ) == ( 0 )",
                        "%s == %s\n\t%llu, %llu");
   }
-  if ((this->mAllocations).mHead != param_1) {
+  if ((this->mAllocations).mHead != node) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x798,
                        ASSERT_TYPE_ASSERT,"(mAllocations.PeekFront() == node)","%s");
   }
-  if (param_1->mappedParts != 0) {
+  if (node->mappedParts != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x799,
                        ASSERT_TYPE_ASSERT,"(node->mappedParts == 0)","%s");
   }
-  if (param_1->defragRefCount != 0) {
+  if (node->defragRefCount != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x79a,
                        ASSERT_TYPE_ASSERT,"(node->defragRefCount == 0)","%s");
   }
-  if (param_1->vAddrOffsetRead != param_1->vAddrOffsetWrite) {
+  if (node->vAddrOffsetRead != node->vAddrOffsetWrite) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x79b,
                        ASSERT_TYPE_ASSERT,"(node->vAddrOffsetRead == node->vAddrOffsetWrite)","%s");
   }
-  uVar1 = NodeGetVaSizeForParts(param_1,param_1->vaReservedPartCount);
+  uVar1 = NodeGetVaSizeForParts(node,node->vaReservedPartCount);
   if (this->mVaSizeFullyUnmapped < (ulonglong)uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x7a0,
@@ -5345,8 +5343,8 @@ StreamDefragRegion<1>::ReleaseVAReserve(StreamDefragRegion<1> *this,StreamDefrag
                        "%s >= %s\n\t%zu, %zu");
   }
   this->mVaSizeFullyUnmapped = this->mVaSizeFullyUnmapped - (ulonglong)uVar1;
-  RemoveNode(this,param_1);
-  if (param_1->next != 0) {
+  RemoveNode(this,node);
+  if (node->next != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x7a4,
                        ASSERT_TYPE_ASSERT,"(node->next == 0)","%s");
@@ -5360,7 +5358,7 @@ StreamDefragRegion<1>::ReleaseVAReserve(StreamDefragRegion<1> *this,StreamDefrag
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-StreamDefragRegion<1>::InvalidateNode(StreamDefragRegion<1> *this,StreamDefragAllocNode *param_1)
+StreamDefragRegion<1>::InvalidateNode(StreamDefragRegion<1> *this,StreamDefragAllocNode *node)
 
 {
   StreamDefragAllocNode *pSVar1;
@@ -5387,43 +5385,43 @@ StreamDefragRegion<1>::InvalidateNode(StreamDefragRegion<1> *this,StreamDefragAl
                        ASSERT_TYPE_ASSERT,
                        "(Sys_InCriticalSection( CRITSECT_STREAM_BACKEND_UPDATE ))","%s");
   }
-  if (param_1 == (StreamDefragAllocNode *)0x0) {
+  if (node == (StreamDefragAllocNode *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x7ad,
                        ASSERT_TYPE_ASSERT,"(node)","%s");
   }
-  if (param_1->valid == 0) {
+  if (node->valid == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x7ae,
                        ASSERT_TYPE_ASSERT,"(node->valid)","%s");
   }
-  if (param_1->defragRefCount != 0) {
+  if (node->defragRefCount != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x7af,
                        ASSERT_TYPE_ASSERT,"(node->defragRefCount == 0)","%s");
   }
-  if (param_1->vAddrOffsetRead != param_1->vAddrOffsetWrite) {
+  if (node->vAddrOffsetRead != node->vAddrOffsetWrite) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x7b0,
                        ASSERT_TYPE_ASSERT,"(node->vAddrOffsetRead == node->vAddrOffsetWrite)","%s");
   }
-  if (param_1->vAddrOffsetWrite == 0) {
-    if (param_1->vaReservedPartCount != 0) {
+  if (node->vAddrOffsetWrite == 0) {
+    if (node->vaReservedPartCount != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x7b4,
                          ASSERT_TYPE_ASSERT,"(node->vaReservedPartCount == 0)","%s");
     }
-    if (param_1->vAddrOffsetRead != 0) {
+    if (node->vAddrOffsetRead != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x7b5,
                          ASSERT_TYPE_ASSERT,"(node->vAddrOffsetRead == 0)","%s");
     }
-    if (param_1->vAddrEndAlignLog2 != 0) {
+    if (node->vAddrEndAlignLog2 != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x7b6,
                          ASSERT_TYPE_ASSERT,"(node->vAddrEndAlignLog2 == 0)","%s");
     }
-    if (param_1->mappedParts != 0) {
+    if (node->mappedParts != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x7b7,
                          ASSERT_TYPE_ASSERT,"(node->mappedParts == 0)","%s");
@@ -5431,7 +5429,7 @@ StreamDefragRegion<1>::InvalidateNode(StreamDefragRegion<1> *this,StreamDefragAl
     for (pSVar1 = (this->mAllocations).mHead; pSVar1 != (StreamDefragAllocNode *)0x0;
         pSVar1 = pSVar1 + iVar3) {
       iVar3 = pSVar1->next;
-      if (pSVar1 == param_1) {
+      if (pSVar1 == node) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x7b9,
                            ASSERT_TYPE_ASSERT,"(!mAllocations.Contains( node ))","%s");
@@ -5440,13 +5438,13 @@ StreamDefragRegion<1>::InvalidateNode(StreamDefragRegion<1> *this,StreamDefragAl
     }
   }
   else {
-    if (param_1->vaReservedPartCount == 0) {
+    if (node->vaReservedPartCount == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x7bd,
                          ASSERT_TYPE_ASSERT,"(node->vaReservedPartCount > 0)","%s");
     }
-    if (param_1->mappedParts == 0) {
-      uVar4 = NodeGetVaSizeForParts(param_1,param_1->vaReservedPartCount);
+    if (node->mappedParts == 0) {
+      uVar4 = NodeGetVaSizeForParts(node,node->vaReservedPartCount);
       if (this->mVaSizeFullyUnmapped < (ulonglong)uVar4) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x7c3,
@@ -5455,15 +5453,15 @@ StreamDefragRegion<1>::InvalidateNode(StreamDefragRegion<1> *this,StreamDefragAl
       }
       this->mVaSizeFullyUnmapped = this->mVaSizeFullyUnmapped - (ulonglong)uVar4;
     }
-    RemoveNode(this,param_1);
+    RemoveNode(this,node);
   }
-  if (param_1->next != 0) {
+  if (node->next != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x7ca,
                        ASSERT_TYPE_ASSERT,"(node->next == 0)","%s");
   }
-  RList<StreamDefragAllocNode>::PushFront(&this->mInvalidNodes,param_1);
-  param_1->valid = 0;
+  RList<StreamDefragAllocNode>::PushFront(&this->mInvalidNodes,node);
+  node->valid = 0;
   return;
 }
 
@@ -5473,7 +5471,7 @@ StreamDefragRegion<1>::InvalidateNode(StreamDefragRegion<1> *this,StreamDefragAl
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-StreamDefragRegion<0>::InvalidateNode(StreamDefragRegion<0> *this,StreamDefragAllocNode *param_1)
+StreamDefragRegion<0>::InvalidateNode(StreamDefragRegion<0> *this,StreamDefragAllocNode *node)
 
 {
   StreamDefragAllocNode *pSVar1;
@@ -5500,43 +5498,43 @@ StreamDefragRegion<0>::InvalidateNode(StreamDefragRegion<0> *this,StreamDefragAl
                        ASSERT_TYPE_ASSERT,
                        "(Sys_InCriticalSection( CRITSECT_STREAM_BACKEND_UPDATE ))","%s");
   }
-  if (param_1 == (StreamDefragAllocNode *)0x0) {
+  if (node == (StreamDefragAllocNode *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x7ad,
                        ASSERT_TYPE_ASSERT,"(node)","%s");
   }
-  if (param_1->valid == 0) {
+  if (node->valid == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x7ae,
                        ASSERT_TYPE_ASSERT,"(node->valid)","%s");
   }
-  if (param_1->defragRefCount != 0) {
+  if (node->defragRefCount != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x7af,
                        ASSERT_TYPE_ASSERT,"(node->defragRefCount == 0)","%s");
   }
-  if (param_1->vAddrOffsetRead != param_1->vAddrOffsetWrite) {
+  if (node->vAddrOffsetRead != node->vAddrOffsetWrite) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x7b0,
                        ASSERT_TYPE_ASSERT,"(node->vAddrOffsetRead == node->vAddrOffsetWrite)","%s");
   }
-  if (param_1->vAddrOffsetWrite == 0) {
-    if (param_1->vaReservedPartCount != 0) {
+  if (node->vAddrOffsetWrite == 0) {
+    if (node->vaReservedPartCount != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x7b4,
                          ASSERT_TYPE_ASSERT,"(node->vaReservedPartCount == 0)","%s");
     }
-    if (param_1->vAddrOffsetRead != 0) {
+    if (node->vAddrOffsetRead != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x7b5,
                          ASSERT_TYPE_ASSERT,"(node->vAddrOffsetRead == 0)","%s");
     }
-    if (param_1->vAddrEndAlignLog2 != 0) {
+    if (node->vAddrEndAlignLog2 != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x7b6,
                          ASSERT_TYPE_ASSERT,"(node->vAddrEndAlignLog2 == 0)","%s");
     }
-    if (param_1->mappedParts != 0) {
+    if (node->mappedParts != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x7b7,
                          ASSERT_TYPE_ASSERT,"(node->mappedParts == 0)","%s");
@@ -5544,7 +5542,7 @@ StreamDefragRegion<0>::InvalidateNode(StreamDefragRegion<0> *this,StreamDefragAl
     for (pSVar1 = (this->mAllocations).mHead; pSVar1 != (StreamDefragAllocNode *)0x0;
         pSVar1 = pSVar1 + iVar3) {
       iVar3 = pSVar1->next;
-      if (pSVar1 == param_1) {
+      if (pSVar1 == node) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x7b9,
                            ASSERT_TYPE_ASSERT,"(!mAllocations.Contains( node ))","%s");
@@ -5553,13 +5551,13 @@ StreamDefragRegion<0>::InvalidateNode(StreamDefragRegion<0> *this,StreamDefragAl
     }
   }
   else {
-    if (param_1->vaReservedPartCount == 0) {
+    if (node->vaReservedPartCount == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x7bd,
                          ASSERT_TYPE_ASSERT,"(node->vaReservedPartCount > 0)","%s");
     }
-    if (param_1->mappedParts == 0) {
-      uVar4 = NodeGetVaSizeForParts(param_1,param_1->vaReservedPartCount);
+    if (node->mappedParts == 0) {
+      uVar4 = NodeGetVaSizeForParts(node,node->vaReservedPartCount);
       if (this->mVaSizeFullyUnmapped < (ulonglong)uVar4) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x7c3,
@@ -5568,15 +5566,15 @@ StreamDefragRegion<0>::InvalidateNode(StreamDefragRegion<0> *this,StreamDefragAl
       }
       this->mVaSizeFullyUnmapped = this->mVaSizeFullyUnmapped - (ulonglong)uVar4;
     }
-    RemoveNode(this,param_1);
+    RemoveNode(this,node);
   }
-  if (param_1->next != 0) {
+  if (node->next != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x7ca,
                        ASSERT_TYPE_ASSERT,"(node->next == 0)","%s");
   }
-  RList<StreamDefragAllocNode>::PushFront(&this->mInvalidNodes,param_1);
-  param_1->valid = 0;
+  RList<StreamDefragAllocNode>::PushFront(&this->mInvalidNodes,node);
+  node->valid = 0;
   return;
 }
 
@@ -5614,7 +5612,7 @@ void __thiscall StreamDefragRegion<1>::OnDefragCopyDone(StreamDefragRegion<1> *t
 // 141774290  MoveTailAddressForward  (stream/stream_defrag.cpp:2018)
 
 void __thiscall
-StreamDefragRegion<1>::MoveTailAddressForward(StreamDefragRegion<1> *this,ulong64 param_1)
+StreamDefragRegion<1>::MoveTailAddressForward(StreamDefragRegion<1> *this,ulong64 newTailAddr)
 
 {
   StreamDefragAllocNode *pSVar1;
@@ -5626,24 +5624,24 @@ StreamDefragRegion<1>::MoveTailAddressForward(StreamDefragRegion<1> *this,ulong6
   ulonglong uVar7;
   ulong64 uVar8;
   ulong64 uVar9;
-  char *pcVar10;
-  uchar *puVar11;
-  ulonglong uVar12;
-  undefined8 *puVar13;
-  char *pcVar14;
+  char *fmt;
+  uchar *puVar10;
+  ulonglong uVar11;
+  undefined8 *puVar12;
+  char *expr;
   ulonglong local_res8;
   
-  if (this->mAddrTail == param_1) {
+  if (this->mAddrTail == newTailAddr) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x7e4,
                        ASSERT_TYPE_ASSERT,"( mAddrTail ) != ( newTailAddr )","%s != %s\n\t%u, %u");
   }
-  if (param_1 < this->mAddrBase) {
+  if (newTailAddr < this->mAddrBase) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x7e5,
                        ASSERT_TYPE_ASSERT,"( newTailAddr ) >= ( mAddrBase )","%s >= %s\n\t%u, %u");
   }
-  if (this->mAddrEnd < param_1) {
+  if (this->mAddrEnd < newTailAddr) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x7e6,
                        ASSERT_TYPE_ASSERT,"( newTailAddr ) <= ( mAddrEnd )","%s <= %s\n\t%u, %u");
@@ -5654,67 +5652,67 @@ StreamDefragRegion<1>::MoveTailAddressForward(StreamDefragRegion<1> *this,ulong6
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x477,
                        ASSERT_TYPE_ASSERT,"(a >= mAddrBase && a <= mAddrEnd)","%s");
   }
-  if ((param_1 < this->mAddrBase) || (this->mAddrEnd < param_1)) {
+  if ((newTailAddr < this->mAddrBase) || (this->mAddrEnd < newTailAddr)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x478,
                        ASSERT_TYPE_ASSERT,"(b >= mAddrBase && b <= mAddrEnd)","%s");
   }
   lVar5 = truncate_cast<__int64,unsigned___int64>(uVar7 - this->mAddrBase);
-  lVar6 = truncate_cast<__int64,unsigned___int64>(param_1 - this->mAddrBase);
-  uVar12 = this->mAddrEnd - this->mAddrBase;
+  lVar6 = truncate_cast<__int64,unsigned___int64>(newTailAddr - this->mAddrBase);
+  uVar11 = this->mAddrEnd - this->mAddrBase;
   uVar7 = lVar6 - lVar5;
   if ((longlong)uVar7 < 0) {
-    uVar7 = uVar7 + uVar12;
+    uVar7 = uVar7 + uVar11;
   }
-  uVar8 = truncate_cast<unsigned___int64,__int64>(uVar7 % uVar12);
+  uVar8 = truncate_cast<unsigned___int64,__int64>(uVar7 % uVar11);
   uVar7 = this->mAddrTail;
-  uVar12 = this->mAddrHead;
+  uVar11 = this->mAddrHead;
   if ((uVar7 < this->mAddrBase) || (this->mAddrEnd < uVar7)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x477,
                        ASSERT_TYPE_ASSERT,"(a >= mAddrBase && a <= mAddrEnd)","%s");
   }
-  if ((uVar12 < this->mAddrBase) || (this->mAddrEnd < uVar12)) {
+  if ((uVar11 < this->mAddrBase) || (this->mAddrEnd < uVar11)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x478,
                        ASSERT_TYPE_ASSERT,"(b >= mAddrBase && b <= mAddrEnd)","%s");
   }
   lVar5 = truncate_cast<__int64,unsigned___int64>(uVar7 - this->mAddrBase);
-  lVar6 = truncate_cast<__int64,unsigned___int64>(uVar12 - this->mAddrBase);
-  uVar12 = this->mAddrEnd - this->mAddrBase;
+  lVar6 = truncate_cast<__int64,unsigned___int64>(uVar11 - this->mAddrBase);
+  uVar11 = this->mAddrEnd - this->mAddrBase;
   uVar7 = lVar6 - lVar5;
   if ((longlong)uVar7 < 0) {
-    uVar7 = uVar7 + uVar12;
+    uVar7 = uVar7 + uVar11;
   }
-  uVar9 = truncate_cast<unsigned___int64,__int64>(uVar7 % uVar12);
+  uVar9 = truncate_cast<unsigned___int64,__int64>(uVar7 % uVar11);
   if (uVar9 < uVar8) {
     uVar7 = this->mAddrTail;
-    uVar12 = this->mAddrHead;
+    uVar11 = this->mAddrHead;
     if ((uVar7 < this->mAddrBase) || (this->mAddrEnd < uVar7)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x477,
                          ASSERT_TYPE_ASSERT,"(a >= mAddrBase && a <= mAddrEnd)","%s");
     }
-    if ((this->mAddrBase <= uVar12) && (uVar12 <= this->mAddrEnd)) {
+    if ((this->mAddrBase <= uVar11) && (uVar11 <= this->mAddrEnd)) {
       lVar5 = truncate_cast<__int64,unsigned___int64>(uVar7 - this->mAddrBase);
-      lVar6 = truncate_cast<__int64,unsigned___int64>(uVar12 - this->mAddrBase);
-      uVar12 = this->mAddrEnd - this->mAddrBase;
+      lVar6 = truncate_cast<__int64,unsigned___int64>(uVar11 - this->mAddrBase);
+      uVar11 = this->mAddrEnd - this->mAddrBase;
       uVar7 = lVar6 - lVar5;
       if ((longlong)uVar7 < 0) {
-        uVar7 = uVar7 + uVar12;
+        uVar7 = uVar7 + uVar11;
       }
-      truncate_cast<unsigned___int64,__int64>(uVar7 % uVar12);
+      truncate_cast<unsigned___int64,__int64>(uVar7 % uVar11);
       uVar7 = this->mAddrTail;
       if ((this->mAddrBase <= uVar7) && (uVar7 <= this->mAddrEnd)) {
-        if ((this->mAddrBase <= param_1) && (param_1 <= this->mAddrEnd)) {
+        if ((this->mAddrBase <= newTailAddr) && (newTailAddr <= this->mAddrEnd)) {
           lVar5 = truncate_cast<__int64,unsigned___int64>(uVar7 - this->mAddrBase);
-          lVar6 = truncate_cast<__int64,unsigned___int64>(param_1 - this->mAddrBase);
-          uVar12 = this->mAddrEnd - this->mAddrBase;
+          lVar6 = truncate_cast<__int64,unsigned___int64>(newTailAddr - this->mAddrBase);
+          uVar11 = this->mAddrEnd - this->mAddrBase;
           uVar7 = lVar6 - lVar5;
           if ((longlong)uVar7 < 0) {
-            uVar7 = uVar7 + uVar12;
+            uVar7 = uVar7 + uVar11;
           }
-          truncate_cast<unsigned___int64,__int64>(uVar7 % uVar12);
+          truncate_cast<unsigned___int64,__int64>(uVar7 % uVar11);
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x7e7
                              ,ASSERT_TYPE_ASSERT,
@@ -5735,26 +5733,26 @@ StreamDefragRegion<1>::MoveTailAddressForward(StreamDefragRegion<1> *this,ulong6
   }
   pSVar1 = (this->mAllocations).mTail;
   if (pSVar1 == (StreamDefragAllocNode *)0x0) {
-    if (param_1 != this->mAddrHead) {
-      pcVar14 = "( newTailAddr ) == ( mAddrHead )";
+    if (newTailAddr != this->mAddrHead) {
+      expr = "( newTailAddr ) == ( mAddrHead )";
       iVar4 = 0x7ee;
-      pcVar10 = "%s == %s\n\t%llx, %llx";
+      fmt = "%s == %s\n\t%llx, %llx";
 LAB_141774801:
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",iVar4,
-                         ASSERT_TYPE_ASSERT,pcVar14,pcVar10);
+                         ASSERT_TYPE_ASSERT,expr,fmt);
     }
   }
   else if (pSVar1->prev == 0) {
     uVar2 = NodeGetMaxVaSize(pSVar1);
     uVar3 = NodeGetVaSizeForParts(pSVar1,pSVar1->vaReservedPartCount);
-    puVar11 = StrmOffsetToAddress(this->mPool,(ulonglong)pSVar1->vAddrOffsetWrite);
-    if ((uchar *)param_1 != puVar11 + ((ulonglong)uVar2 - (ulonglong)uVar3)) {
-      if (param_1 != this->mAddrHead) {
-        Stream_Logger_Dump((uchar *)param_1);
+    puVar10 = StrmOffsetToAddress(this->mPool,(ulonglong)pSVar1->vAddrOffsetWrite);
+    if ((uchar *)newTailAddr != puVar10 + ((ulonglong)uVar2 - (ulonglong)uVar3)) {
+      if (newTailAddr != this->mAddrHead) {
+        Stream_Logger_Dump((uchar *)newTailAddr);
       }
-      if (((uchar *)param_1 != puVar11 + ((ulonglong)uVar2 - (ulonglong)uVar3)) &&
-         (param_1 != this->mAddrHead)) {
+      if (((uchar *)newTailAddr != puVar10 + ((ulonglong)uVar2 - (ulonglong)uVar3)) &&
+         (newTailAddr != this->mAddrHead)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x801,
                            ASSERT_TYPE_ASSERT,
@@ -5762,38 +5760,39 @@ LAB_141774801:
       }
     }
   }
-  else if (param_1 == this->mAddrHead) {
-    pcVar14 = "( newTailAddr ) != ( mAddrHead )";
+  else if (newTailAddr == this->mAddrHead) {
+    expr = "( newTailAddr ) != ( mAddrHead )";
     iVar4 = 0x805;
-    pcVar10 = "%s != %s\n\t%llx, %llx";
+    fmt = "%s != %s\n\t%llx, %llx";
     goto LAB_141774801;
   }
   local_res8 = 0;
   do {
-    for (puVar13 = *(undefined8 **)((longlong)&(*this->mDefragSteps)[0].mHead + local_res8);
-        puVar13 != (undefined8 *)0x0; puVar13 = puVar13 + ((longlong)iVar4 >> 0x15) * 7) {
-      pSVar1 = (StreamDefragAllocNode *)*puVar13;
+    for (puVar12 = *(undefined8 **)((longlong)&(*this->mDefragSteps)[0].mHead + local_res8);
+        puVar12 != (undefined8 *)0x0; puVar12 = puVar12 + ((longlong)iVar4 >> 0x15) * 7) {
+      pSVar1 = (StreamDefragAllocNode *)*puVar12;
       if (this->mPool == pSVar1->memPool) {
         uVar2 = NodeGetMaxVaSize(pSVar1);
-        uVar3 = NodeGetVaSizeForParts(pSVar1,*(uint *)((longlong)puVar13 + 0x34) >> 0xb & 7);
-        puVar11 = StrmOffsetToAddress(this->mPool,(ulonglong)*(uint *)((longlong)puVar13 + 0x2c));
+        uVar3 = NodeGetVaSizeForParts(pSVar1,*(uint *)((longlong)puVar12 + 0x34) >> 0xb & 7);
+        puVar10 = StrmOffsetToAddress(this->mPool,(ulonglong)*(uint *)((longlong)puVar12 + 0x2c));
         uVar8 = CircularAddressDistance
-                          (this,param_1,(ulong64)(puVar11 + ((ulonglong)uVar2 - (ulonglong)uVar3)));
-        uVar9 = CircularAddressDistance(this,param_1,this->mAddrHead);
+                          (this,newTailAddr,
+                           (ulong64)(puVar10 + ((ulonglong)uVar2 - (ulonglong)uVar3)));
+        uVar9 = CircularAddressDistance(this,newTailAddr,this->mAddrHead);
         if (uVar9 <= uVar8) {
-          Stream_Logger_Dump(puVar11 + ((ulonglong)uVar2 - (ulonglong)uVar3));
+          Stream_Logger_Dump(puVar10 + ((ulonglong)uVar2 - (ulonglong)uVar3));
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x81e
                              ,ASSERT_TYPE_ASSERT,"( distNewTailToUnmap ) < ( distNewTailToHead )",
                              "%s < %s\n\t%llx, %llx");
         }
       }
-      iVar4 = *(int *)((longlong)puVar13 + 0x34) << 0x15;
+      iVar4 = *(int *)((longlong)puVar12 + 0x34) << 0x15;
       if (iVar4 == 0) break;
     }
     local_res8 = local_res8 + 0x10;
     if (0x2f < local_res8) {
-      this->mAddrTail = param_1;
+      this->mAddrTail = newTailAddr;
       return;
     }
   } while( true );
@@ -5802,14 +5801,13 @@ LAB_141774801:
 
 // 141775FD0  OnCommit  (stream/stream_defrag.cpp:2104)
 
-void __thiscall
-StreamDefragRegion<1>::OnCommit(StreamDefragRegion<1> *this,uchar *param_1,uchar *param_2)
+void __thiscall StreamDefragRegion<1>::OnCommit(StreamDefragRegion<1> *this,uchar *start,uchar *end)
 
 {
   ulong64 uVar1;
   
-  AssertValidAddressRange(this,param_1,param_2);
-  uVar1 = truncate_cast<unsigned___int64,__int64>((longlong)param_2 - (longlong)param_1);
+  AssertValidAddressRange(this,start,end);
+  uVar1 = truncate_cast<unsigned___int64,__int64>((longlong)end - (longlong)start);
   this->mVaSizeCommitted = this->mVaSizeCommitted + uVar1;
   if (this->mVaSizeUsed < this->mVaSizeCommitted) {
                     /* WARNING: Subroutine does not return */
@@ -5824,13 +5822,13 @@ StreamDefragRegion<1>::OnCommit(StreamDefragRegion<1> *this,uchar *param_1,uchar
 // 141776090  OnDecommit  (stream/stream_defrag.cpp:2112)
 
 void __thiscall
-StreamDefragRegion<1>::OnDecommit(StreamDefragRegion<1> *this,uchar *param_1,uchar *param_2)
+StreamDefragRegion<1>::OnDecommit(StreamDefragRegion<1> *this,uchar *start,uchar *end)
 
 {
   ulong64 uVar1;
   
-  AssertValidAddressRange(this,param_1,param_2);
-  uVar1 = truncate_cast<unsigned___int64,__int64>((longlong)param_2 - (longlong)param_1);
+  AssertValidAddressRange(this,start,end);
+  uVar1 = truncate_cast<unsigned___int64,__int64>((longlong)end - (longlong)start);
   if (this->mVaSizeCommitted < uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x843,
@@ -5851,13 +5849,13 @@ StreamDefragRegion<1>::OnDecommit(StreamDefragRegion<1> *this,uchar *param_1,uch
 // 1417761C0  OnDecommit  (stream/stream_defrag.cpp:2112)
 
 void __thiscall
-StreamDefragRegion<0>::OnDecommit(StreamDefragRegion<0> *this,uchar *param_1,uchar *param_2)
+StreamDefragRegion<0>::OnDecommit(StreamDefragRegion<0> *this,uchar *start,uchar *end)
 
 {
   ulong64 uVar1;
   
-  AssertValidAddressRange(this,param_1,param_2);
-  uVar1 = truncate_cast<unsigned___int64,__int64>((longlong)param_2 - (longlong)param_1);
+  AssertValidAddressRange(this,start,end);
+  uVar1 = truncate_cast<unsigned___int64,__int64>((longlong)end - (longlong)start);
   if (this->mVaSizeCommitted < uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x843,
@@ -5983,37 +5981,37 @@ ulong64 __thiscall StreamDefragRegion<1>::GetVASizeFragmentation(StreamDefragReg
 // 141777D70  PushBack  (stream/stream_defrag.cpp:2247)
 
 void __thiscall
-StreamDefragRegion<1>::PushBack(StreamDefragRegion<1> *this,StreamDefragAllocNode *param_1)
+StreamDefragRegion<1>::PushBack(StreamDefragRegion<1> *this,StreamDefragAllocNode *node)
 
 {
   uint uVar1;
   uchar *puVar2;
   
-  if (param_1 == (StreamDefragAllocNode *)0x0) {
+  if (node == (StreamDefragAllocNode *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x8c8,
                        ASSERT_TYPE_ASSERT,"(node)","%s");
   }
-  if (param_1->memPool != this->mPool) {
+  if (node->memPool != this->mPool) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x8c9,
                        ASSERT_TYPE_ASSERT,"(static_cast<StreamMemPool>( node->memPool ) == mPool)",
                        "%s");
   }
-  puVar2 = StrmOffsetToAddress(this->mPool,(ulonglong)param_1->vAddrOffsetWrite);
+  puVar2 = StrmOffsetToAddress(this->mPool,(ulonglong)node->vAddrOffsetWrite);
   if (((uchar *)this->mAddrBase <= puVar2) && (puVar2 < (uchar *)this->mAddrEnd)) {
-    uVar1 = NodeGetMaxVaSize(param_1);
+    uVar1 = NodeGetMaxVaSize(node);
     if ((uchar *)this->mAddrHead != puVar2 + uVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x8cd,
                          ASSERT_TYPE_ASSERT,"(mAddrHead == addrWrite + NodeGetMaxVaSize( node ))",
                          "%s");
     }
-    if (param_1->vAddrOffsetRead != param_1->vAddrOffsetWrite) {
+    if (node->vAddrOffsetRead != node->vAddrOffsetWrite) {
       this->mDefragInFlightNodeCount = this->mDefragInFlightNodeCount + 1;
       this->mDefragInFlightCopyCount = this->mDefragInFlightCopyCount + 1;
     }
-    RList<StreamDefragAllocNode>::PushBack(&this->mAllocations,param_1);
+    RList<StreamDefragAllocNode>::PushBack(&this->mAllocations,node);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -6377,18 +6375,19 @@ void __thiscall StreamDefrag::~StreamDefrag(StreamDefrag *this)
 
 void __thiscall
 StreamDefrag::FlagSkippedNonTailVAResizeMoves
-          (StreamDefrag *this,StreamMemPool param_1,ulong64 param_2,ulong64 param_3,uint param_4)
+          (StreamDefrag *this,StreamMemPool pool,ulong64 currentTailAddress,ulong64 newTailAddress,
+          uint unmapFrame)
 
 {
-  StreamDefragAllocNode *pSVar1;
+  StreamDefragAllocNode *node;
+  uint uVar1;
   uint uVar2;
-  uint uVar3;
-  uchar *puVar4;
+  uchar *puVar3;
+  ulong64 uVar4;
   ulong64 uVar5;
-  ulong64 uVar6;
-  StreamDefragRegion<1> *pSVar7;
-  StreamDefragCommand *pSVar8;
-  RSList<StreamDefragCommand> *pRVar9;
+  StreamDefragRegion<1> *pSVar6;
+  StreamDefragCommand *pSVar7;
+  RSList<StreamDefragCommand> *pRVar8;
   StreamMemPool local_res10 [2];
   ulong64 local_res18;
   ulong64 local_res20;
@@ -6408,24 +6407,24 @@ StreamDefrag::FlagSkippedNonTailVAResizeMoves
   ulong64 *local_48;
   ulong64 *puStack_40;
   
-  local_res18 = param_2;
-  local_res20 = param_3;
-  if (param_4 == 0) {
-    local_res10[0] = param_1;
+  local_res18 = currentTailAddress;
+  local_res20 = newTailAddress;
+  if (unmapFrame == 0) {
+    local_res10[0] = pool;
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0xa02,
                        ASSERT_TYPE_ASSERT,"(unmapFrame > 0)","%s");
   }
-  if (param_1 == GPU) {
-    pSVar7 = &this->mAddressSpaces[1].mMoveableRegion;
-    pRVar9 = this->mDefragSteps;
+  if (pool == GPU) {
+    pSVar6 = &this->mAddressSpaces[1].mMoveableRegion;
+    pRVar8 = this->mDefragSteps;
     local_a8 = 1;
     local_b0 = 3;
     local_res10[0] = GPU;
-    local_a0 = pSVar7;
+    local_a0 = pSVar6;
     do {
       local_98 = &local_a8;
-      puStack_90 = &param_4;
+      puStack_90 = &unmapFrame;
       pSStack_88 = local_res10;
       local_78 = &local_res18;
       puStack_70 = &local_res20;
@@ -6434,34 +6433,34 @@ StreamDefrag::FlagSkippedNonTailVAResizeMoves
       pSStack_58 = pSStack_88;
       local_48 = local_78;
       puStack_40 = puStack_70;
-      pSStack_80 = pSVar7;
-      pSStack_50 = pSVar7;
-      for (pSVar8 = pRVar9->mHead; pSVar8 != (StreamDefragCommand *)0x0;
-          pSVar8 = pSVar8 + pSVar8->next) {
-        if (((local_a8 == pSVar8->node->memPool) && (pSVar8->isForNonTailNodeVaResize != 0)) &&
-           (param_4 == pSVar8->unmapFrame)) {
-          if (pSVar8->isForVaResize == 0) {
+      pSStack_80 = pSVar6;
+      pSStack_50 = pSVar6;
+      for (pSVar7 = pRVar8->mHead; pSVar7 != (StreamDefragCommand *)0x0;
+          pSVar7 = pSVar7 + pSVar7->next) {
+        if (((local_a8 == pSVar7->node->memPool) && (pSVar7->isForNonTailNodeVaResize != 0)) &&
+           (unmapFrame == pSVar7->unmapFrame)) {
+          if (pSVar7->isForVaResize == 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",
                                0xa14,ASSERT_TYPE_ASSERT,"(command->isForVaResize)","%s");
           }
-          pSVar1 = pSVar8->node;
-          uVar2 = NodeGetMaxVaSize(pSVar1);
-          uVar3 = NodeGetVaSizeForParts(pSVar1,pSVar8->vaReservedPartCountUnmap);
-          puVar4 = StrmOffsetToAddress(*pSStack_58,(ulonglong)pSVar8->vAddrOffsetUnmap);
-          uVar5 = StreamDefragRegion<1>::CircularAddressDistance
+          node = pSVar7->node;
+          uVar1 = NodeGetMaxVaSize(node);
+          uVar2 = NodeGetVaSizeForParts(node,pSVar7->vaReservedPartCountUnmap);
+          puVar3 = StrmOffsetToAddress(*pSStack_58,(ulonglong)pSVar7->vAddrOffsetUnmap);
+          uVar4 = StreamDefragRegion<1>::CircularAddressDistance
                             (pSStack_50,local_res18,
-                             (ulong64)(puVar4 + ((ulonglong)uVar2 - (ulonglong)uVar3)));
-          uVar6 = StreamDefragRegion<1>::CircularAddressDistance(pSStack_50,local_res18,local_res20)
+                             (ulong64)(puVar3 + ((ulonglong)uVar1 - (ulonglong)uVar2)));
+          uVar5 = StreamDefragRegion<1>::CircularAddressDistance(pSStack_50,local_res18,local_res20)
           ;
-          if (uVar5 <= uVar6) {
-            pSVar8->isForNonTailNodeVaResize = 0;
+          if (uVar4 <= uVar5) {
+            pSVar7->isForNonTailNodeVaResize = 0;
           }
         }
-        pSVar7 = local_a0;
-        if (pSVar8->next == 0) break;
+        pSVar6 = local_a0;
+        if (pSVar7->next == 0) break;
       }
-      pRVar9 = pRVar9 + 1;
+      pRVar8 = pRVar8 + 1;
       local_b0 = local_b0 + -1;
     } while (local_b0 != 0);
   }
@@ -6474,45 +6473,45 @@ StreamDefrag::FlagSkippedNonTailVAResizeMoves
 /* WARNING: Enum "StreamDefragCopyMode": Some values do not have unique names */
 
 bool __thiscall
-StreamDefrag::UpdateNewTailAddressBeforeMove(StreamDefrag *this,StreamDefragAllocNode *param_1)
+StreamDefrag::UpdateNewTailAddressBeforeMove(StreamDefrag *this,StreamDefragAllocNode *node)
 
 {
   StreamNextTailAddress **ppSVar1;
   StreamNextTailAddress *pSVar2;
-  uchar *puVar3;
-  bool bVar4;
+  uchar *nextTailAddr;
+  bool bVar3;
+  uint uVar4;
   uint uVar5;
-  uint uVar6;
-  char *pcVar7;
-  uchar *puVar8;
-  ulong64 uVar9;
-  int iVar10;
-  StreamMemPool SVar11;
-  char *pcVar12;
+  char *fmt;
+  uchar *puVar6;
+  ulong64 newTailAddress;
+  int line;
+  StreamMemPool pool;
+  char *expr;
   
-  if (param_1 == (StreamDefragAllocNode *)0x0) {
+  if (node == (StreamDefragAllocNode *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0xa33,
                        ASSERT_TYPE_ASSERT,"(node)","%s");
   }
-  if (param_1->moveable == 0) {
+  if (node->moveable == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0xa34,
                        ASSERT_TYPE_ASSERT,"(node->moveable)","%s");
   }
-  bVar4 = NodeIsValid(param_1);
-  if (!bVar4) {
+  bVar3 = NodeIsValid(node);
+  if (!bVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0xa35,
                        ASSERT_TYPE_ASSERT,"(NodeIsValid( node ))","%s");
   }
-  if (param_1->vAddrOffsetRead != param_1->vAddrOffsetWrite) {
+  if (node->vAddrOffsetRead != node->vAddrOffsetWrite) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0xa36,
                        ASSERT_TYPE_ASSERT,"(node->vAddrOffsetRead == node->vAddrOffsetWrite)","%s");
   }
-  SVar11 = param_1->memPool;
-  ppSVar1 = &this->mNextTailAddresses[SVar11].mTail;
+  pool = node->memPool;
+  ppSVar1 = &this->mNextTailAddresses[pool].mTail;
   if (*ppSVar1 == (StreamNextTailAddress *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0xa3c,
@@ -6524,36 +6523,35 @@ StreamDefrag::UpdateNewTailAddressBeforeMove(StreamDefrag *this,StreamDefragAllo
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0xa3e,
                        ASSERT_TYPE_ASSERT,"(nextTailAddress)","%s");
   }
-  uVar5 = this->mDefragUnmapFrameDepth + 1 + this->mDefragFrameIndex;
+  uVar4 = this->mDefragUnmapFrameDepth + 1 + this->mDefragFrameIndex;
   if (this->mFrameOpen == false) {
-    if (pSVar2->unmapFrame <= uVar5) goto LAB_1417805dd;
-    pcVar12 = 
-    "( nextTailAddress->unmapFrame ) <= ( mDefragFrameIndex + mDefragUnmapFrameDepth + 1 )";
-    iVar10 = 0xa45;
-    pcVar7 = "%s <= %s\n\t%u, %u";
+    if (pSVar2->unmapFrame <= uVar4) goto LAB_1417805dd;
+    expr = "( nextTailAddress->unmapFrame ) <= ( mDefragFrameIndex + mDefragUnmapFrameDepth + 1 )";
+    line = 0xa45;
+    fmt = "%s <= %s\n\t%u, %u";
   }
   else {
-    if (pSVar2->unmapFrame == uVar5) {
+    if (pSVar2->unmapFrame == uVar4) {
 LAB_1417805dd:
-      uVar5 = NodeGetMaxVaSize(param_1);
-      uVar6 = NodeGetVaSizeForParts(param_1,param_1->vaReservedPartCount);
-      puVar8 = StrmOffsetToAddress(SVar11,(ulonglong)param_1->vAddrOffsetRead);
-      puVar3 = (uchar *)pSVar2->vAddrNextTail;
-      if (puVar3 == puVar8 + ((ulonglong)uVar5 - (ulonglong)uVar6)) {
-        uVar9 = NodeGetNextTailAddress(param_1,SVar11,(ulong64)puVar3);
-        FlagSkippedNonTailVAResizeMoves(this,SVar11,pSVar2->vAddrNextTail,uVar9,pSVar2->unmapFrame);
-        pSVar2->vAddrNextTail = uVar9;
+      uVar4 = NodeGetMaxVaSize(node);
+      uVar5 = NodeGetVaSizeForParts(node,node->vaReservedPartCount);
+      puVar6 = StrmOffsetToAddress(pool,(ulonglong)node->vAddrOffsetRead);
+      nextTailAddr = (uchar *)pSVar2->vAddrNextTail;
+      if (nextTailAddr == puVar6 + ((ulonglong)uVar4 - (ulonglong)uVar5)) {
+        newTailAddress = NodeGetNextTailAddress(node,pool,(ulong64)nextTailAddr);
+        FlagSkippedNonTailVAResizeMoves
+                  (this,pool,pSVar2->vAddrNextTail,newTailAddress,pSVar2->unmapFrame);
+        pSVar2->vAddrNextTail = newTailAddress;
       }
-      return puVar3 == puVar8 + ((ulonglong)uVar5 - (ulonglong)uVar6);
+      return nextTailAddr == puVar6 + ((ulonglong)uVar4 - (ulonglong)uVar5);
     }
-    pcVar12 = 
-    "( nextTailAddress->unmapFrame ) == ( mDefragFrameIndex + mDefragUnmapFrameDepth + 1 )";
-    iVar10 = 0xa41;
-    pcVar7 = "%s == %s\n\t%u, %u";
+    expr = "( nextTailAddress->unmapFrame ) == ( mDefragFrameIndex + mDefragUnmapFrameDepth + 1 )";
+    line = 0xa41;
+    fmt = "%s == %s\n\t%u, %u";
   }
                     /* WARNING: Subroutine does not return */
-  CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",iVar10,
-                     ASSERT_TYPE_ASSERT,pcVar12,pcVar7);
+  CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",line,
+                     ASSERT_TYPE_ASSERT,expr,fmt);
 }
 
 
@@ -6580,7 +6578,7 @@ LAB_1417805dd:
 /* WARNING: Enum "StreamItemType": Some values do not have unique names */
 
 uchar * __thiscall
-StreamDefrag::ResolveMap(StreamDefrag *this,GfxBackEndData *param_1,StreamMapCmdData *param_2)
+StreamDefrag::ResolveMap(StreamDefrag *this,GfxBackEndData *data,StreamMapCmdData *streamMap)
 
 {
   ulong64 *puVar1;
@@ -6594,24 +6592,24 @@ StreamDefrag::ResolveMap(StreamDefrag *this,GfxBackEndData *param_1,StreamMapCmd
   bool bVar8;
   int iVar9;
   uint uVar10;
+  GfxImage *image;
+  StreamDefragCommand *command;
+  StreamDefragCommand *command_00;
   GfxImage *pGVar11;
-  StreamDefragCommand *pSVar12;
-  StreamDefragCommand *pSVar13;
-  GfxImage *pGVar14;
-  uchar *puVar15;
-  Stream_Logger_Item_u_0 *pSVar16;
-  uchar *puVar17;
-  ulong64 uVar18;
-  uint uVar19;
-  ulonglong uVar20;
-  StreamDefrag *pSVar21;
-  StreamMemPool SVar22;
-  Stream_Logger_Item_u_0 SVar23;
-  ulonglong uVar24;
-  uint uVar25;
-  uint uVar26;
-  longlong lVar27;
-  char *pcVar28;
+  uchar *puVar12;
+  Stream_Logger_Item_u_0 *pSVar13;
+  uchar *puVar14;
+  ulong64 uVar15;
+  uint uVar16;
+  ulonglong uVar17;
+  StreamDefrag *node;
+  StreamMemPool pool;
+  Stream_Logger_Item_u_0 SVar18;
+  ulonglong uVar19;
+  uint uVar20;
+  uint partBits;
+  longlong lVar21;
+  char *fmt;
   undefined1 auStackY_118 [32];
   Stream_Logger_Item_u_0 local_b0;
   Stream_Logger_Item_u_0 SStack_a8;
@@ -6628,92 +6626,92 @@ StreamDefrag::ResolveMap(StreamDefrag *this,GfxBackEndData *param_1,StreamMapCmd
   ulonglong local_40;
   
   local_40 = __security_cookie ^ (ulonglong)auStackY_118;
-  local_90 = param_1;
+  local_90 = data;
   Stream_Defrag_CheckLocks();
-  pSVar21 = (StreamDefrag *)(param_2->baseAddrHandle).data;
-  if ((pSVar21 < this) || (this->mAddressSpaces <= pSVar21)) {
+  node = (StreamDefrag *)(streamMap->baseAddrHandle).data;
+  if ((node < this) || (this->mAddressSpaces <= node)) {
     bVar7 = false;
   }
   else {
     bVar7 = true;
   }
   if (!bVar7) {
-    pSVar21 = (StreamDefrag *)0x0;
+    node = (StreamDefrag *)0x0;
   }
-  if (pSVar21 == (StreamDefrag *)0x0) {
+  if (node == (StreamDefrag *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0xa63,
                        ASSERT_TYPE_ASSERT,"(node)","%s");
   }
-  if (((pSVar21->mFreePool)._padding_ & 0x100000) == 0) {
+  if (((node->mFreePool)._padding_ & 0x100000) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0xa64,
                        ASSERT_TYPE_ASSERT,"(node->valid)","%s");
   }
-  if (((byte)((uint)(pSVar21->mFreePool)._padding_ >> 0x17) &
-       (byte)(1L << ((byte)param_2->partIndex & 0x3f)) & 0xf) != 0) {
+  if (((byte)((uint)(node->mFreePool)._padding_ >> 0x17) &
+       (byte)(1L << ((byte)streamMap->partIndex & 0x3f)) & 0xf) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0xa65,
                        ASSERT_TYPE_ASSERT,
                        "( ( ( node->mappedParts & ( 1ull << streamMap->partIndex ) ) == 0 ) )",
                        "( node->mappedParts ) = %u");
   }
-  if (((byte)((uint)(int)(pSVar21->mFreePool)._padding_ >> 0x1b) &
-       (byte)(1L << ((byte)param_2->partIndex & 0x3f)) & 0xf) != 0) {
+  if (((byte)((uint)(int)(node->mFreePool)._padding_ >> 0x1b) &
+       (byte)(1L << ((byte)streamMap->partIndex & 0x3f)) & 0xf) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0xa66,
                        ASSERT_TYPE_ASSERT,
                        "( ( ( node->inuseParts & ( 1ull << streamMap->partIndex ) ) == 0 ) )",
                        "( node->inuseParts ) = %u");
   }
-  uVar19 = (uint)(pSVar21->mFreePool)._padding_;
-  SVar23._0_4_ = uVar19 >> 0x13 & 1;
-  SVar23._4_4_ = 0;
-  local_50[0] = SVar23;
-  if (*(int *)&(pSVar21->mFreePool).mNodePool[0].field_0x4 == 0) {
-    if ((uVar19 & 0x7800000) != 0) {
+  uVar16 = (uint)(node->mFreePool)._padding_;
+  SVar18._0_4_ = uVar16 >> 0x13 & 1;
+  SVar18._4_4_ = 0;
+  local_50[0] = SVar18;
+  if (*(int *)&(node->mFreePool).mNodePool[0].field_0x4 == 0) {
+    if ((uVar16 & 0x7800000) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0xb38,
                          ASSERT_TYPE_ASSERT,"(node->mappedParts == 0)","%s");
     }
-    if (((pSVar21->mFreePool)._padding_ & 0x7ffff) != 0) {
+    if (((node->mFreePool)._padding_ & 0x7ffff) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0xb39,
                          ASSERT_TYPE_ASSERT,"(node->next == 0)","%s");
     }
-    uVar19 = (uint)(pSVar21->mFreePool)._padding_;
-    *(uint *)&(pSVar21->mFreePool)._padding_ =
-         ((uVar19 >> 0x17 & 0xf | (uint)(1L << ((ulonglong)param_2->partIndex & 0x3f))) << 0x17 ^
-         uVar19) & 0x7800000 ^ uVar19;
-    puVar15 = ResolveNewAddr(this,param_1,(StreamDefragAllocNode *)pSVar21);
+    uVar16 = (uint)(node->mFreePool)._padding_;
+    *(uint *)&(node->mFreePool)._padding_ =
+         ((uVar16 >> 0x17 & 0xf | (uint)(1L << ((ulonglong)streamMap->partIndex & 0x3f))) << 0x17 ^
+         uVar16) & 0x7800000 ^ uVar16;
+    puVar12 = ResolveNewAddr(this,data,(StreamDefragAllocNode *)node);
   }
   else {
-    uVar25 = uVar19 >> 0x17;
-    uVar26 = uVar25 & 0xf;
-    uVar19 = ((uVar19 >> 0x17 & 0xf | (uint)(1L << ((ulonglong)param_2->partIndex & 0x3f))) << 0x17
-             ^ uVar19) & 0x7800000 ^ uVar19;
-    *(uint *)&(pSVar21->mFreePool)._padding_ = uVar19;
-    if (uVar26 == 0) {
-      iVar9 = POPCOUNT(uVar19 >> 0x17 & 0xf);
-      if ((uVar19 >> 0x15 & 1) == 0) {
+    uVar20 = uVar16 >> 0x17;
+    partBits = uVar20 & 0xf;
+    uVar16 = ((uVar16 >> 0x17 & 0xf | (uint)(1L << ((ulonglong)streamMap->partIndex & 0x3f))) <<
+              0x17 ^ uVar16) & 0x7800000 ^ uVar16;
+    *(uint *)&(node->mFreePool)._padding_ = uVar16;
+    if (partBits == 0) {
+      iVar9 = POPCOUNT(uVar16 >> 0x17 & 0xf);
+      if ((uVar16 >> 0x15 & 1) == 0) {
         if (iVar9 != 1) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x82a
                              ,ASSERT_TYPE_ASSERT,"(CountBitsGeneric( node->mappedParts ) == 1)","%s"
                             );
         }
-        uVar19 = NodeGetVaSizeForParts
-                           ((StreamDefragAllocNode *)pSVar21,
-                            *(uint *)((longlong)&(pSVar21->mFreePool)._padding_ + 4) >> 0x14 & 7);
-        if (this->mAddressSpaces[(longlong)SVar23].mFixedRegion.mVaSizeFullyUnmapped <
-            (ulonglong)uVar19) {
+        uVar16 = NodeGetVaSizeForParts
+                           ((StreamDefragAllocNode *)node,
+                            *(uint *)((longlong)&(node->mFreePool)._padding_ + 4) >> 0x14 & 7);
+        if (this->mAddressSpaces[(longlong)SVar18].mFixedRegion.mVaSizeFullyUnmapped <
+            (ulonglong)uVar16) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x82c
                              ,ASSERT_TYPE_ASSERT,"( mVaSizeFullyUnmapped ) >= ( size )",
                              "%s >= %s\n\t%zu, %zu");
         }
-        puVar1 = &this->mAddressSpaces[(longlong)SVar23].mFixedRegion.mVaSizeFullyUnmapped;
-        *puVar1 = *puVar1 - (ulonglong)uVar19;
+        puVar1 = &this->mAddressSpaces[(longlong)SVar18].mFixedRegion.mVaSizeFullyUnmapped;
+        *puVar1 = *puVar1 - (ulonglong)uVar16;
       }
       else {
         if (iVar9 != 1) {
@@ -6722,66 +6720,66 @@ StreamDefrag::ResolveMap(StreamDefrag *this,GfxBackEndData *param_1,StreamMapCmd
                              ,ASSERT_TYPE_ASSERT,"(CountBitsGeneric( node->mappedParts ) == 1)","%s"
                             );
         }
-        uVar19 = NodeGetVaSizeForParts
-                           ((StreamDefragAllocNode *)pSVar21,
-                            *(uint *)((longlong)&(pSVar21->mFreePool)._padding_ + 4) >> 0x14 & 7);
-        if (this->mAddressSpaces[(longlong)SVar23].mMoveableRegion.mVaSizeFullyUnmapped <
-            (ulonglong)uVar19) {
+        uVar16 = NodeGetVaSizeForParts
+                           ((StreamDefragAllocNode *)node,
+                            *(uint *)((longlong)&(node->mFreePool)._padding_ + 4) >> 0x14 & 7);
+        if (this->mAddressSpaces[(longlong)SVar18].mMoveableRegion.mVaSizeFullyUnmapped <
+            (ulonglong)uVar16) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x82c
                              ,ASSERT_TYPE_ASSERT,"( mVaSizeFullyUnmapped ) >= ( size )",
                              "%s >= %s\n\t%zu, %zu");
         }
-        puVar1 = &this->mAddressSpaces[(longlong)SVar23].mMoveableRegion.mVaSizeFullyUnmapped;
-        *puVar1 = *puVar1 - (ulonglong)uVar19;
+        puVar1 = &this->mAddressSpaces[(longlong)SVar18].mMoveableRegion.mVaSizeFullyUnmapped;
+        *puVar1 = *puVar1 - (ulonglong)uVar16;
       }
     }
-    if ((((pSVar21->mFreePool)._padding_ & 0x200000) != 0) &&
-       (bVar7 = NeedsVAResize(this,(StreamDefragAllocNode *)pSVar21), bVar7)) {
-      if (((pSVar21->mFreePool)._padding_ & 0x300000000) != 0) {
+    if ((((node->mFreePool)._padding_ & 0x200000) != 0) &&
+       (bVar7 = NeedsVAResize(this,(StreamDefragAllocNode *)node), bVar7)) {
+      if (((node->mFreePool)._padding_ & 0x300000000) != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0xa82,
                            ASSERT_TYPE_ASSERT,"(node->assetType == STREAM_ITEM_IMAGE)","%s");
       }
-      if (POPCOUNT((uint)(pSVar21->mFreePool)._padding_ >> 0x17 & 0xf) == 0) {
+      if (POPCOUNT((uint)(node->mFreePool)._padding_ >> 0x17 & 0xf) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0xa83,
                            ASSERT_TYPE_ASSERT,"( ( CountBitsGeneric( node->mappedParts ) >= 1 ) )",
                            "( node->mappedParts ) = %u");
       }
-      if (((pSVar21->mFreePool).mNodePool[0].vAddrOffsetRead >> 0x13 & 7) != 0) {
+      if (((node->mFreePool).mNodePool[0].vAddrOffsetRead >> 0x13 & 7) != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0xa84,
                            ASSERT_TYPE_ASSERT,"( ( node->defragLockCount == 0 ) )",
                            "( node->defragLockCount ) = %u");
       }
-      if (((pSVar21->mFreePool)._padding_ & 0x7800000000000000) != 0) {
+      if (((node->mFreePool)._padding_ & 0x7800000000000000) != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0xa85,
                            ASSERT_TYPE_ASSERT,"( node->vAddrOffsetWriteLockParts ) == ( 0 )",
                            "%s == %s\n\t%llu, %llu");
       }
-      if (((pSVar21->mFreePool)._padding_ & 0x400000) != 0) {
+      if (((node->mFreePool)._padding_ & 0x400000) != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0xa86,
                            ASSERT_TYPE_ASSERT,"(node->isVaResizing == 0)","%s");
       }
-      pGVar11 = DB_GetGfxImageAtIndex
-                          (*(uint *)((longlong)&(pSVar21->mFreePool)._padding_ + 4) >> 2 & 0x3ffff);
-      uVar19 = param_2->partIndex;
-      if (pGVar11 == (GfxImage *)0x0) {
+      image = DB_GetGfxImageAtIndex
+                        (*(uint *)((longlong)&(node->mFreePool)._padding_ + 4) >> 2 & 0x3ffff);
+      uVar16 = streamMap->partIndex;
+      if (image == (GfxImage *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_load_common.h",
                            200,ASSERT_TYPE_ASSERT,"(image)","%s");
       }
-      if ((pGVar11->flags >> 6 & 1) == 0) {
+      if ((image->flags >> 6 & 1) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_load_common.h",
                            0xc9,ASSERT_TYPE_ASSERT,"(R_IsStreamedImage( image ))","%s");
       }
-      uVar10 = Image_GetStreamedPartCount(pGVar11);
-      if (uVar10 <= uVar19) {
-        Image_GetStreamedPartCount(pGVar11);
+      uVar10 = Image_GetStreamedPartCount(image);
+      if (uVar10 <= uVar16) {
+        Image_GetStreamedPartCount(image);
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_load_common.h",
                            0xca,ASSERT_TYPE_ASSERT,
@@ -6789,35 +6787,35 @@ StreamDefrag::ResolveMap(StreamDefrag *this,GfxBackEndData *param_1,StreamMapCmd
                            "part doesn\'t index Image_GetStreamedPartCount( image )\n\t%i not in [0, %i)"
                           );
       }
-      pGVar2 = &pGVar11->streams[uVar19].levelCountAndSize;
-      if (uVar19 == 0) {
-        uVar19 = *pGVar2 >> 4;
+      pGVar2 = &image->streams[uVar16].levelCountAndSize;
+      if (uVar16 == 0) {
+        uVar16 = *pGVar2 >> 4;
       }
       else {
-        uVar19 = (*pGVar2 >> 4) - (pGVar11->streams[uVar19 - 1].levelCountAndSize >> 4);
+        uVar16 = (*pGVar2 >> 4) - (image->streams[uVar16 - 1].levelCountAndSize >> 4);
       }
-      if (param_2->mapSize != uVar19) {
-        Image_ExclusivePartSize(pGVar11,param_2->partIndex);
+      if (streamMap->mapSize != uVar16) {
+        Image_ExclusivePartSize(image,streamMap->partIndex);
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0xa8a,
                            ASSERT_TYPE_ASSERT,
                            "( streamMap->mapSize ) == ( Image_ExclusivePartSize( image, streamMap->partIndex ) )"
                            ,"%s == %s\n\t%u, %u");
       }
-      if ((pGVar11->flags >> 6 & 1) == 0) {
+      if ((image->flags >> 6 & 1) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_load_common.h",
                            0xd4,ASSERT_TYPE_ASSERT,"(R_IsStreamedImage( image ))","%s");
       }
-      uVar19 = Image_InclusivePartSize(pGVar11,param_2->partIndex);
-      if (pGVar11->totalSize < uVar19) {
+      uVar16 = Image_InclusivePartSize(image,streamMap->partIndex);
+      if (image->totalSize < uVar16) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_load_common.h",
                            0xd7,ASSERT_TYPE_ASSERT,"( image->totalSize ) >= ( size )",
                            "%s >= %s\n\t%u, %u");
       }
-      if (param_2->mapOffset != pGVar11->totalSize - uVar19) {
-        Image_PartOffset(pGVar11,param_2->partIndex);
+      if (streamMap->mapOffset != image->totalSize - uVar16) {
+        Image_PartOffset(image,streamMap->partIndex);
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0xa8b,
                            ASSERT_TYPE_ASSERT,
@@ -6825,19 +6823,19 @@ StreamDefrag::ResolveMap(StreamDefrag *this,GfxBackEndData *param_1,StreamMapCmd
                            ,"%s == %s\n\t%u, %u");
       }
       bVar7 = false;
-      this_00 = &this->mAddressSpaces[(longlong)SVar23].mMoveableRegion;
-      pSVar12 = BackendFlushProtection(this,(StreamDefragAllocNode *)pSVar21);
-      if (pSVar12 == (StreamDefragCommand *)0x0) {
-        if (*(int *)(pSVar21->mFreePool).mNodePool !=
-            *(int *)&(pSVar21->mFreePool).mNodePool[0].field_0x4) {
+      this_00 = &this->mAddressSpaces[(longlong)SVar18].mMoveableRegion;
+      command = BackendFlushProtection(this,(StreamDefragAllocNode *)node);
+      if (command == (StreamDefragCommand *)0x0) {
+        if (*(int *)(node->mFreePool).mNodePool != *(int *)&(node->mFreePool).mNodePool[0].field_0x4
+           ) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0xab6
                              ,ASSERT_TYPE_ASSERT,"(node->vAddrOffsetRead == node->vAddrOffsetWrite)"
                              ,"%s");
         }
-        pSVar13 = RStackThreadSafe<StreamDefragCommand>::Pop
-                            ((RStackThreadSafe<StreamDefragCommand> *)&this->mDefragPool);
-        if (pSVar13 == (StreamDefragCommand *)0x0) {
+        command_00 = RStackThreadSafe<StreamDefragCommand>::Pop
+                               ((RStackThreadSafe<StreamDefragCommand> *)&this->mDefragPool);
+        if (command_00 == (StreamDefragCommand *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0xab9
                              ,ASSERT_TYPE_ASSERT,"(command)","%s");
@@ -6846,70 +6844,71 @@ StreamDefrag::ResolveMap(StreamDefrag *this,GfxBackEndData *param_1,StreamMapCmd
         uStack_80 = 0;
         uStack_78 = 0;
         uStack_70 = 0;
-        pSVar13->node = (StreamDefragAllocNode *)0x0;
-        pSVar13->partSize[0] = 0;
-        pSVar13->partSize[1] = 0;
-        pSVar13->partSize[2] = 0;
-        pSVar13->partSize[3] = 0;
-        pSVar13->partOffset[0] = 0;
-        pSVar13->partOffset[1] = 0;
+        command_00->node = (StreamDefragAllocNode *)0x0;
+        command_00->partSize[0] = 0;
+        command_00->partSize[1] = 0;
+        command_00->partSize[2] = 0;
+        command_00->partSize[3] = 0;
+        command_00->partOffset[0] = 0;
+        command_00->partOffset[1] = 0;
         local_68 = 0;
         uStack_60 = 0;
-        pSVar13->partOffset[2] = 0;
-        pSVar13->partOffset[3] = 0;
-        pSVar13->unmapFrame = 0;
-        pSVar13->vAddrOffsetUnmap = 0;
+        command_00->partOffset[2] = 0;
+        command_00->partOffset[3] = 0;
+        command_00->unmapFrame = 0;
+        command_00->vAddrOffsetUnmap = 0;
         local_58 = 0;
-        *(undefined8 *)&pSVar13->vAddrOffsetWrite = 0;
-        pSVar13->node = (StreamDefragAllocNode *)pSVar21;
-        *(uint *)&pSVar13->field_0x34 =
-             (((uint)(pSVar21->mFreePool)._padding_ >> 3 ^ *(uint *)&pSVar13->field_0x34) &
-              0xf000000 ^ *(uint *)&pSVar13->field_0x34) & 0xfffffff | uVar25 << 0x1c;
-        uVar18 = compileTimeLog2(8);
-        uVar24 = 0;
-        uVar19 = ((8 - (int)uVar18) * 0x40000 ^ *(uint *)&pSVar13->field_0x34) & 0x3c0000 ^
-                 *(uint *)&pSVar13->field_0x34;
-        *(uint *)&pSVar13->field_0x34 = uVar19;
-        uVar19 = uVar19 ^ (*(uint *)((longlong)&(pSVar21->mFreePool)._padding_ + 4) >> 9 ^ uVar19) &
+        *(undefined8 *)&command_00->vAddrOffsetWrite = 0;
+        command_00->node = (StreamDefragAllocNode *)node;
+        *(uint *)&command_00->field_0x34 =
+             (((uint)(node->mFreePool)._padding_ >> 3 ^ *(uint *)&command_00->field_0x34) &
+              0xf000000 ^ *(uint *)&command_00->field_0x34) & 0xfffffff | uVar20 << 0x1c;
+        uVar15 = compileTimeLog2(8);
+        uVar19 = 0;
+        uVar16 = ((8 - (int)uVar15) * 0x40000 ^ *(uint *)&command_00->field_0x34) & 0x3c0000 ^
+                 *(uint *)&command_00->field_0x34;
+        *(uint *)&command_00->field_0x34 = uVar16;
+        uVar16 = uVar16 ^ (*(uint *)((longlong)&(node->mFreePool)._padding_ + 4) >> 9 ^ uVar16) &
                           0x3800;
-        *(uint *)&pSVar13->field_0x34 = uVar19;
-        pSVar13->vAddrOffsetUnmap = *(uint *)(pSVar21->mFreePool).mNodePool;
-        *(uint *)&pSVar13->field_0x34 =
-             (*(uint *)((longlong)&(pSVar21->mFreePool)._padding_ + 4) >> 9 ^ uVar19) & 0x3c000 ^
-             uVar19;
-        pSVar13->unmapFrame = this->mDefragUnmapFrameDepth + 1 + this->mDefragFrameIndex;
-        if (pGVar11->streamedPartCount != '\0') {
+        *(uint *)&command_00->field_0x34 = uVar16;
+        command_00->vAddrOffsetUnmap = *(uint *)(node->mFreePool).mNodePool;
+        *(uint *)&command_00->field_0x34 =
+             (*(uint *)((longlong)&(node->mFreePool)._padding_ + 4) >> 9 ^ uVar16) & 0x3c000 ^
+             uVar16;
+        command_00->unmapFrame = this->mDefragUnmapFrameDepth + 1 + this->mDefragFrameIndex;
+        if (image->streamedPartCount != '\0') {
           do {
-            uVar25 = (uint)uVar24;
-            uVar19 = Image_ExclusivePartSize(pGVar11,uVar25);
-            pSVar13->partSize[uVar24] = uVar19;
-            uVar19 = Image_PartOffset(pGVar11,uVar25);
-            pSVar13->partOffset[uVar24] = uVar19;
-            uVar24 = (ulonglong)(uVar25 + 1);
-          } while (uVar25 + 1 < (uint)pGVar11->streamedPartCount);
+            uVar20 = (uint)uVar19;
+            uVar16 = Image_ExclusivePartSize(image,uVar20);
+            command_00->partSize[uVar19] = uVar16;
+            uVar16 = Image_PartOffset(image,uVar20);
+            command_00->partOffset[uVar19] = uVar16;
+            uVar19 = (ulonglong)(uVar20 + 1);
+          } while (uVar20 + 1 < (uint)image->streamedPartCount);
         }
         Sys_LockWrite(&this->mDefragLockCriticalSection);
-        bVar7 = ZPULL(*(undefined4 *)&pSVar13->field_0x34,0x18,4) != 0;
+        bVar7 = ZPULL(*(undefined4 *)&command_00->field_0x34,0x18,4) != 0;
         local_a0[0].m_image =
              (GfxImage *)
-             (CONCAT44(local_a0[0]._4_4_,*(undefined4 *)&pSVar13->field_0x34) & 0xffffffff0f000000);
-        bVar8 = UpdateNewTailAddressBeforeMove(this,(StreamDefragAllocNode *)pSVar21);
-        uVar19 = 0;
+             (CONCAT44(local_a0[0]._4_4_,*(undefined4 *)&command_00->field_0x34) &
+             0xffffffff0f000000);
+        bVar8 = UpdateNewTailAddressBeforeMove(this,(StreamDefragAllocNode *)node);
+        uVar16 = 0;
         if (!bVar8) {
-          uVar19 = 0x800000;
+          uVar16 = 0x800000;
         }
-        *(uint *)&pSVar13->field_0x34 =
-             uVar19 | *(uint *)&pSVar13->field_0x34 & 0xff7fffff | 0x400000;
-        SVar23 = local_50[0];
+        *(uint *)&command_00->field_0x34 =
+             uVar16 | *(uint *)&command_00->field_0x34 & 0xff7fffff | 0x400000;
+        SVar18 = local_50[0];
         if (!bVar8) {
-          uVar19 = NodeGetMaxVaSize((StreamDefragAllocNode *)pSVar21);
-          uVar25 = NodeGetVaSizeForParts
-                             ((StreamDefragAllocNode *)pSVar21,
-                              *(uint *)((longlong)&(pSVar21->mFreePool)._padding_ + 4) >> 0x14 & 7);
-          puVar15 = StrmOffsetToAddress(local_50[0]._0_4_,
-                                        (ulonglong)*(uint *)(pSVar21->mFreePool).mNodePool);
-          SVar23 = local_50[0];
-          local_b0.m_image = (GfxImage *)(puVar15 + ((ulonglong)uVar19 - (ulonglong)uVar25));
+          uVar16 = NodeGetMaxVaSize((StreamDefragAllocNode *)node);
+          uVar20 = NodeGetVaSizeForParts
+                             ((StreamDefragAllocNode *)node,
+                              *(uint *)((longlong)&(node->mFreePool)._padding_ + 4) >> 0x14 & 7);
+          puVar12 = StrmOffsetToAddress(local_50[0]._0_4_,
+                                        (ulonglong)*(uint *)(node->mFreePool).mNodePool);
+          SVar18 = local_50[0];
+          local_b0.m_image = (GfxImage *)(puVar12 + ((ulonglong)uVar16 - (ulonglong)uVar20));
           if (local_b0.m_image == (GfxImage *)this_00->mAddrTail) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",
@@ -6919,16 +6918,16 @@ StreamDefrag::ResolveMap(StreamDefrag *this,GfxBackEndData *param_1,StreamMapCmd
           }
           pSVar4 = this->mNextTailAddresses[(longlong)local_50[0]].mTail;
           if (pSVar4 != (StreamNextTailAddress *)0x0) {
-            uVar18 = **(ulong64 **)
+            uVar15 = **(ulong64 **)
                        (&(this->mFreePool).mNodePool[0x4b].vAddrOffsetWrite +
                        (longlong)local_50[0].m_image[0x378].streams * 4);
             local_50[0] = (Stream_Logger_Item_u_0)
                           StreamDefragRegion<1>::CircularAddressDistance
-                                    (this_00,uVar18,pSVar4->vAddrNextTail);
-            pGVar14 = (GfxImage *)
+                                    (this_00,uVar15,pSVar4->vAddrNextTail);
+            pGVar11 = (GfxImage *)
                       StreamDefragRegion<1>::CircularAddressDistance
-                                (this_00,uVar18,local_b0.m_image);
-            if (pGVar14 < local_50[0].m_image) {
+                                (this_00,uVar15,local_b0.m_image);
+            if (pGVar11 < local_50[0].m_image) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",
                                  0xae8,ASSERT_TYPE_ASSERT,
@@ -6939,56 +6938,56 @@ StreamDefrag::ResolveMap(StreamDefrag *this,GfxBackEndData *param_1,StreamMapCmd
         }
         if (local_a0[0]._0_4_ == 0) {
           local_50[0].m_image = (GfxImage *)0x0;
-          TrackDecommitParts(this,pSVar13,(ulonglong)*(uint *)(pSVar21->mFreePool).mNodePool,uVar26)
-          ;
-          DecommitParts(this,pSVar13,(ulonglong)*(uint *)(pSVar21->mFreePool).mNodePool,uVar26,
+          TrackDecommitParts(this,command_00,(ulonglong)*(uint *)(node->mFreePool).mNodePool,
+                             partBits);
+          DecommitParts(this,command_00,(ulonglong)*(uint *)(node->mFreePool).mNodePool,partBits,
                         (StreamerMemPageCounts *)local_50);
           AddPagesToDefragPageSurplus(this,(StreamerMemPageCounts *)local_50);
         }
       }
       else {
-        if ((StreamDefrag *)pSVar12->node != pSVar21) {
+        if ((StreamDefrag *)command->node != node) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0xa94
                              ,ASSERT_TYPE_ASSERT,"(inFlightCopy->node == node)","%s");
         }
-        if (*(int *)(pSVar21->mFreePool).mNodePool ==
-            *(int *)&(pSVar21->mFreePool).mNodePool[0].field_0x4) {
+        if (*(int *)(node->mFreePool).mNodePool == *(int *)&(node->mFreePool).mNodePool[0].field_0x4
+           ) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0xa95
                              ,ASSERT_TYPE_ASSERT,"(node->vAddrOffsetRead != node->vAddrOffsetWrite)"
                              ,"%s");
         }
-        if (pSVar12->vAddrOffsetUnmap != *(uint *)(pSVar21->mFreePool).mNodePool) {
+        if (command->vAddrOffsetUnmap != *(uint *)(node->mFreePool).mNodePool) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0xa96
                              ,ASSERT_TYPE_ASSERT,
                              "(inFlightCopy->vAddrOffsetUnmap == node->vAddrOffsetRead)","%s");
         }
-        if (pSVar12->unmapFrame != this->mDefragUnmapFrameDepth + 1 + this->mDefragFrameIndex) {
+        if (command->unmapFrame != this->mDefragUnmapFrameDepth + 1 + this->mDefragFrameIndex) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0xa97
                              ,ASSERT_TYPE_ASSERT,
                              "( inFlightCopy->unmapFrame ) == ( mDefragFrameIndex + mDefragUnmapFrameDepth + 1 )"
                              ,"%s == %s\n\t%u, %u");
         }
-        if (pSVar12->unmapParts << 0x1c < 0x10000000) {
+        if (command->unmapParts << 0x1c < 0x10000000) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0xa98
                              ,ASSERT_TYPE_ASSERT,"(inFlightCopy->unmapParts != 0)","%s");
         }
-        if (pSVar12->isForVaResize != 0) {
+        if (command->isForVaResize != 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0xa99
                              ,ASSERT_TYPE_ASSERT,"(inFlightCopy->isForVaResize == 0)","%s");
         }
-        if (pSVar12->isForNonTailNodeVaResize != 0) {
+        if (command->isForNonTailNodeVaResize != 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0xa9a
                              ,ASSERT_TYPE_ASSERT,"(inFlightCopy->isForNonTailNodeVaResize == 0)",
                              "%s");
         }
-        if ((uint)POPCOUNT(pSVar12->unmapParts) < (uint)POPCOUNT(pSVar12->copyParts)) {
+        if ((uint)POPCOUNT(command->unmapParts) < (uint)POPCOUNT(command->copyParts)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0xaa3
                              ,ASSERT_TYPE_ASSERT,
@@ -6996,25 +6995,25 @@ StreamDefrag::ResolveMap(StreamDefrag *this,GfxBackEndData *param_1,StreamMapCmd
                              ,"%s <= %s\n\t%u, %u");
         }
         local_50[0].m_image = (GfxImage *)0x0;
-        TrackDecommitParts(this,pSVar12,
-                           (ulonglong)*(uint *)&(pSVar21->mFreePool).mNodePool[0].field_0x4,
-                           pSVar12->copyParts);
-        DecommitParts(this,pSVar12,(ulonglong)*(uint *)&(pSVar21->mFreePool).mNodePool[0].field_0x4,
-                      pSVar12->copyParts,(StreamerMemPageCounts *)local_50);
+        TrackDecommitParts(this,command,
+                           (ulonglong)*(uint *)&(node->mFreePool).mNodePool[0].field_0x4,
+                           command->copyParts);
+        DecommitParts(this,command,(ulonglong)*(uint *)&(node->mFreePool).mNodePool[0].field_0x4,
+                      command->copyParts,(StreamerMemPageCounts *)local_50);
         AddPagesToDefragPageSurplus(this,(StreamerMemPageCounts *)local_50);
-        if (pSVar12->copyParts != ((uint)(pSVar21->mFreePool)._padding_ >> 0x1b & 0xf)) {
+        if (command->copyParts != ((uint)(node->mFreePool)._padding_ >> 0x1b & 0xf)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0xaad
                              ,ASSERT_TYPE_ASSERT,
                              "( inFlightCopy->copyParts ) == ( node->inuseParts )",
                              "%s == %s\n\t%u, %u");
         }
-        pcVar28 = "iLog2: %llu, 0x%llx is not power of 2";
-        lVar27 = 0;
+        fmt = "iLog2: %llu, 0x%llx is not power of 2";
+        lVar21 = 0;
         local_a0[0].m_image = (GfxImage *)0x0;
         local_a0[0] = (Stream_Logger_Item_u_0)compileTimeLog2(8);
-        if (pSVar12->alignLog2 != 8U - (longlong)local_a0[0]) {
-          if (lVar27 == 0) {
+        if (command->alignLog2 != 8U - (longlong)local_a0[0]) {
+          if (lVar21 == 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",
                                0xaae,ASSERT_TYPE_ASSERT,
@@ -7023,53 +7022,52 @@ StreamDefrag::ResolveMap(StreamDefrag *this,GfxBackEndData *param_1,StreamMapCmd
           }
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vector.h",0x23a,
-                             ASSERT_TYPE_ASSERT,"( ( v & ~( uint64_t( 1 ) << ret ) ) == 0 )",pcVar28
-                            );
+                             ASSERT_TYPE_ASSERT,"( ( v & ~( uint64_t( 1 ) << ret ) ) == 0 )",fmt);
         }
-        *(uint *)&pSVar12->field_0x34 = *(uint *)&pSVar12->field_0x34 | uVar25 << 0x1c | 0x400000;
-        pSVar13 = pSVar12;
+        *(uint *)&command->field_0x34 = *(uint *)&command->field_0x34 | uVar20 << 0x1c | 0x400000;
+        command_00 = command;
       }
-      if (pSVar13 == (StreamDefragCommand *)0x0) {
+      if (command_00 == (StreamDefragCommand *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0xafa,
                            ASSERT_TYPE_ASSERT,"(command)","%s");
       }
-      if ((pSVar13->field_0x37 & (byte)uVar26) !=
-          ((byte)((uint)(int)(pSVar21->mFreePool)._padding_ >> 0x1b) & 0xf)) {
+      if ((command_00->field_0x37 & (byte)partBits) !=
+          ((byte)((uint)(int)(node->mFreePool)._padding_ >> 0x1b) & 0xf)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0xafb,
                            ASSERT_TYPE_ASSERT,
                            "(( command->copyParts & prevMappedParts ) == node->inuseParts)","%s");
       }
-      if (pSVar21 == (StreamDefrag *)0x0) {
+      if (node == (StreamDefrag *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x8e2,
                            ASSERT_TYPE_ASSERT,"(node)","%s");
       }
-      if (((uint)(pSVar21->mFreePool)._padding_ >> 0x13 & GPU) != this_00->mPool) {
+      if (((uint)(node->mFreePool)._padding_ >> 0x13 & GPU) != this_00->mPool) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x8e3,
                            ASSERT_TYPE_ASSERT,
                            "(static_cast<StreamMemPool>( node->memPool ) == mPool)","%s");
       }
-      if (pSVar12 != (StreamDefragCommand *)0x0) {
-        if ((StreamDefrag *)pSVar12->node != pSVar21) {
+      if (command != (StreamDefragCommand *)0x0) {
+        if ((StreamDefrag *)command->node != node) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x8ea
                              ,ASSERT_TYPE_ASSERT,"(inFlightCopy->node == node)","%s");
         }
         StreamDefragRegion<1>::DecreaseVASizeUsedForNodeWriteOffset
-                  (this_00,(StreamDefragAllocNode *)pSVar21);
+                  (this_00,(StreamDefragAllocNode *)node);
       }
       local_b0 = (Stream_Logger_Item_u_0)(this_00->mAllocations).mTail;
       for (pSVar5 = (StreamDefrag *)(this_00->mAllocations).mHead; pSVar5 != (StreamDefrag *)0x0;
           pSVar5 = (StreamDefrag *)
                    &(pSVar5->mFreePool).mNodePool[(longlong)iVar9 + -1].vAddrOffsetWrite) {
         iVar9 = ((int)(pSVar5->mFreePool)._padding_ << 0xd) >> 0xd;
-        if (pSVar5 == pSVar21) {
-          RList<StreamDefragAllocNode>::Remove
-                    (&this_00->mAllocations,(StreamDefragAllocNode *)pSVar21);
-          if (((StreamDefrag *)local_b0.m_image == pSVar21) &&
+        if (pSVar5 == node) {
+          RList<StreamDefragAllocNode>::Remove(&this_00->mAllocations,(StreamDefragAllocNode *)node)
+          ;
+          if (((StreamDefrag *)local_b0.m_image == node) &&
              (pSVar6 = (this_00->mAllocations).mTail, pSVar6 != (StreamDefragAllocNode *)0x0)) {
             if (pSVar6->vAddrEndAlignLog2 == 0) {
                     /* WARNING: Subroutine does not return */
@@ -7081,66 +7079,63 @@ StreamDefrag::ResolveMap(StreamDefrag *this,GfxBackEndData *param_1,StreamMapCmd
           }
           local_50[0] = (Stream_Logger_Item_u_0)
                         StreamDefragRegion<1>::Assign
-                                  (this_00,(StreamDefragAllocNode *)pSVar21,
-                                   (ulonglong)pGVar11->totalSize,0x100,(uint *)0x0);
-          SVar22 = SVar23._0_4_;
-          puVar15 = StrmOffsetToAddress(SVar22,(ulong64)local_50[0]);
-          pSVar16 = &Stream_Logger_MakeItem
-                               ((Stream_Logger_Item *)local_a0,(StreamDefragAllocNode *)pSVar21)->
+                                  (this_00,(StreamDefragAllocNode *)node,(ulonglong)image->totalSize
+                                   ,0x100,(uint *)0x0);
+          pool = SVar18._0_4_;
+          puVar12 = StrmOffsetToAddress(pool,(ulong64)local_50[0]);
+          pSVar13 = &Stream_Logger_MakeItem
+                               ((Stream_Logger_Item *)local_a0,(StreamDefragAllocNode *)node)->
                      field0_0x0;
-          local_b0 = *pSVar16;
-          SStack_a8 = pSVar16[1];
+          local_b0 = *pSVar13;
+          SStack_a8 = pSVar13[1];
           Stream_Logger_OnVirtualAddressReserved
-                    ("StreamDefrag::ResolveMap",local_90,(Stream_Logger_Item *)&local_b0,puVar15,
-                     pGVar11->totalSize);
-          TrackCommitParts(this,pSVar13,(ulong64)local_50[0],uVar26);
-          CommitParts(this,pSVar13,(ulong64)local_50[0],uVar26,&param_2->pagesReserved);
-          pSVar16 = &Stream_Logger_MakeItem
-                               ((Stream_Logger_Item *)local_a0,(StreamDefragAllocNode *)pSVar21)->
+                    ("StreamDefrag::ResolveMap",local_90,(Stream_Logger_Item *)&local_b0,puVar12,
+                     image->totalSize);
+          TrackCommitParts(this,command_00,(ulong64)local_50[0],partBits);
+          CommitParts(this,command_00,(ulong64)local_50[0],partBits,&streamMap->pagesReserved);
+          pSVar13 = &Stream_Logger_MakeItem
+                               ((Stream_Logger_Item *)local_a0,(StreamDefragAllocNode *)node)->
                      field0_0x0;
-          local_b0 = *pSVar16;
-          SStack_a8 = pSVar16[1];
-          puVar17 = StrmOffsetToAddress(SVar22,(ulonglong)
-                                               *(uint *)&(pSVar21->mFreePool).mNodePool[0].field_0x4
-                                       );
+          local_b0 = *pSVar13;
+          SStack_a8 = pSVar13[1];
+          puVar14 = StrmOffsetToAddress(pool,(ulonglong)
+                                             *(uint *)&(node->mFreePool).mNodePool[0].field_0x4);
           Stream_Logger_OnVAddrOffsetWriteChanged
-                    ("StreamDefrag::ResolveMap",local_90,(Stream_Logger_Item *)&local_b0,puVar17,
-                     puVar15);
-          uVar19 = *(uint *)((longlong)&(pSVar21->mFreePool)._padding_ + 4);
-          *(int *)&(pSVar21->mFreePool).mNodePool[0].field_0x4 = local_50[0]._0_4_;
-          bVar3 = pGVar11->streamedPartCount;
-          *(uint *)&(pSVar21->mFreePool)._padding_ = (uint)(pSVar21->mFreePool)._padding_ | 0x400000
-          ;
-          *(uint *)((longlong)&(pSVar21->mFreePool)._padding_ + 4) =
-               (bVar3 & 7) << 0x14 | uVar19 & 0xf80fffff;
-          if (pSVar12 == (StreamDefragCommand *)0x0) {
+                    ("StreamDefrag::ResolveMap",local_90,(Stream_Logger_Item *)&local_b0,puVar14,
+                     puVar12);
+          uVar16 = *(uint *)((longlong)&(node->mFreePool)._padding_ + 4);
+          *(int *)&(node->mFreePool).mNodePool[0].field_0x4 = local_50[0]._0_4_;
+          bVar3 = image->streamedPartCount;
+          *(uint *)&(node->mFreePool)._padding_ = (uint)(node->mFreePool)._padding_ | 0x400000;
+          *(uint *)((longlong)&(node->mFreePool)._padding_ + 4) =
+               (bVar3 & 7) << 0x14 | uVar16 & 0xf80fffff;
+          if (command == (StreamDefragCommand *)0x0) {
             if (bVar7) {
-              InsertCommand<0>(this,pSVar13);
+              InsertCommand<0>(this,command_00);
               Sys_UnlockWrite(&this->mDefragLockCriticalSection);
             }
             else {
-              StreamDefragRegion<1>::OnUnmapOldAddress(this_00,pSVar13,false);
-              pSVar16 = &Stream_Logger_MakeItem
-                                   ((Stream_Logger_Item *)local_50,(StreamDefragAllocNode *)pSVar21)
-                         ->field0_0x0;
-              local_b0 = *pSVar16;
-              SStack_a8 = pSVar16[1];
-              puVar17 = StrmOffsetToAddress(SVar22,(ulonglong)
-                                                   *(uint *)(pSVar21->mFreePool).mNodePool);
+              StreamDefragRegion<1>::OnUnmapOldAddress(this_00,command_00,false);
+              pSVar13 = &Stream_Logger_MakeItem
+                                   ((Stream_Logger_Item *)local_50,(StreamDefragAllocNode *)node)->
+                         field0_0x0;
+              local_b0 = *pSVar13;
+              SStack_a8 = pSVar13[1];
+              puVar14 = StrmOffsetToAddress(pool,(ulonglong)*(uint *)(node->mFreePool).mNodePool);
               Stream_Logger_OnVAddrOffsetReadChanged
-                        ("StreamDefrag::ResolveMap",local_90,(Stream_Logger_Item *)&local_b0,puVar17
-                         ,puVar15);
-              *(undefined4 *)(pSVar21->mFreePool).mNodePool =
-                   *(undefined4 *)&(pSVar21->mFreePool).mNodePool[0].field_0x4;
+                        ("StreamDefrag::ResolveMap",local_90,(Stream_Logger_Item *)&local_b0,puVar14
+                         ,puVar12);
+              *(undefined4 *)(node->mFreePool).mNodePool =
+                   *(undefined4 *)&(node->mFreePool).mNodePool[0].field_0x4;
               RStackThreadSafe<StreamDefragCommand>::Push
-                        ((RStackThreadSafe<StreamDefragCommand> *)&this->mDefragPool,pSVar13);
-              *(uint *)&(pSVar21->mFreePool)._padding_ =
-                   (uint)(pSVar21->mFreePool)._padding_ & 0xffbfffff;
+                        ((RStackThreadSafe<StreamDefragCommand> *)&this->mDefragPool,command_00);
+              *(uint *)&(node->mFreePool)._padding_ = (uint)(node->mFreePool)._padding_ & 0xffbfffff
+              ;
               Sys_UnlockWrite(&this->mDefragLockCriticalSection);
             }
           }
           else {
-            if (*(int *)(pSVar21->mFreePool).mNodePool == local_50[0]._0_4_) {
+            if (*(int *)(node->mFreePool).mNodePool == local_50[0]._0_4_) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",
                                  0xb27,ASSERT_TYPE_ASSERT,
@@ -7149,7 +7144,7 @@ StreamDefrag::ResolveMap(StreamDefrag *this,GfxBackEndData *param_1,StreamMapCmd
             StreamDefragRegion<1>::OnDefragMoveDone(this_00);
             StreamDefragRegion<1>::OnDefragCopyDone(this_00);
           }
-          StreamDefragRegion<1>::PushBack(this_00,(StreamDefragAllocNode *)pSVar21);
+          StreamDefragRegion<1>::PushBack(this_00,(StreamDefragAllocNode *)node);
           goto LAB_14177ad7e;
         }
         if (iVar9 == 0) break;
@@ -7159,45 +7154,45 @@ StreamDefrag::ResolveMap(StreamDefrag *this,GfxBackEndData *param_1,StreamMapCmd
                          ASSERT_TYPE_ASSERT,"(mAllocations.Contains( node ))","%s");
     }
 LAB_14177ad7e:
-    if ((*(uint *)((longlong)&(pSVar21->mFreePool)._padding_ + 4) >> 0x14 & 7) <
-        0x20U - LZCOUNT((uint)(pSVar21->mFreePool)._padding_ >> 0x17 & 0xf)) {
+    if ((*(uint *)((longlong)&(node->mFreePool)._padding_ + 4) >> 0x14 & 7) <
+        0x20U - LZCOUNT((uint)(node->mFreePool)._padding_ >> 0x17 & 0xf)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0xb30,
                          ASSERT_TYPE_ASSERT,
                          "( GetHighestSetPartCount( node->mappedParts ) ) <= ( node->vaReservedPartCount )"
                          ,"%s <= %s\n\t%u, %u");
     }
-    puVar15 = StrmOffsetToAddress(SVar23._0_4_,
-                                  (ulonglong)*(uint *)&(pSVar21->mFreePool).mNodePool[0].field_0x4);
+    puVar12 = StrmOffsetToAddress(SVar18._0_4_,
+                                  (ulonglong)*(uint *)&(node->mFreePool).mNodePool[0].field_0x4);
   }
-  if (puVar15 == (uchar *)0x0) {
+  if (puVar12 == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0xb40,
                        ASSERT_TYPE_ASSERT,"(addressWrite != nullptr)","%s");
   }
-  uVar19 = param_2->mapSize;
-  puVar17 = puVar15 + param_2->mapOffset;
-  if (((pSVar21->mFreePool)._padding_ & 0x200000) == 0) {
+  uVar16 = streamMap->mapSize;
+  puVar14 = puVar12 + streamMap->mapOffset;
+  if (((node->mFreePool)._padding_ & 0x200000) == 0) {
     StreamDefragRegion<0>::AssertValidAddressRange
-              (&this->mAddressSpaces[(longlong)SVar23].mFixedRegion,puVar17,puVar17 + uVar19);
-    uVar18 = truncate_cast<unsigned___int64,__int64>((ulonglong)uVar19);
-    uVar20 = this->mAddressSpaces[(longlong)SVar23].mFixedRegion.mVaSizeCommitted + uVar18;
-    uVar24 = this->mAddressSpaces[(longlong)SVar23].mFixedRegion.mVaSizeUsed;
-    this->mAddressSpaces[(longlong)SVar23].mFixedRegion.mVaSizeCommitted = uVar20;
-    if (uVar24 < uVar20) {
+              (&this->mAddressSpaces[(longlong)SVar18].mFixedRegion,puVar14,puVar14 + uVar16);
+    uVar15 = truncate_cast<unsigned___int64,__int64>((ulonglong)uVar16);
+    uVar17 = this->mAddressSpaces[(longlong)SVar18].mFixedRegion.mVaSizeCommitted + uVar15;
+    uVar19 = this->mAddressSpaces[(longlong)SVar18].mFixedRegion.mVaSizeUsed;
+    this->mAddressSpaces[(longlong)SVar18].mFixedRegion.mVaSizeCommitted = uVar17;
+    if (uVar19 < uVar17) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x83c,
                          ASSERT_TYPE_ASSERT,"( mVaSizeCommitted ) <= ( mVaSizeUsed )",
                          "%s <= %s\n\t%zu, %zu");
     }
-    StreamDefragRegion<0>::Validate(&this->mAddressSpaces[(longlong)SVar23].mFixedRegion);
+    StreamDefragRegion<0>::Validate(&this->mAddressSpaces[(longlong)SVar18].mFixedRegion);
   }
   else {
     StreamDefragRegion<1>::OnCommit
-              (&this->mAddressSpaces[(longlong)SVar23].mMoveableRegion,puVar17,puVar17 + uVar19);
-    StreamDefragRegion<1>::Validate(&this->mAddressSpaces[(longlong)SVar23].mMoveableRegion);
+              (&this->mAddressSpaces[(longlong)SVar18].mMoveableRegion,puVar14,puVar14 + uVar16);
+    StreamDefragRegion<1>::Validate(&this->mAddressSpaces[(longlong)SVar18].mMoveableRegion);
   }
-  return puVar15;
+  return puVar12;
 }
 
 
@@ -7205,7 +7200,7 @@ LAB_14177ad7e:
 
 /* WARNING: Enum "StreamDefragCopyMode": Some values do not have unique names */
 
-uchar * __thiscall StreamDefrag::ResolveUnmap(StreamDefrag *this,StreamUnmapCmdData *param_1)
+uchar * __thiscall StreamDefrag::ResolveUnmap(StreamDefrag *this,StreamUnmapCmdData *streamUnmap)
 
 {
   ulong64 *puVar1;
@@ -7218,58 +7213,58 @@ uchar * __thiscall StreamDefrag::ResolveUnmap(StreamDefrag *this,StreamUnmapCmdD
   uchar *puVar8;
   StreamDefragCommand *pSVar9;
   uint uVar10;
-  StreamDefrag *pSVar11;
-  uchar *puVar12;
+  StreamDefrag *node;
+  uchar *start;
   
   Stream_Defrag_CheckLocks();
-  pSVar11 = (StreamDefrag *)(param_1->baseAddrHandle).data;
-  if ((pSVar11 < this) || (this->mAddressSpaces <= pSVar11)) {
+  node = (StreamDefrag *)(streamUnmap->baseAddrHandle).data;
+  if ((node < this) || (this->mAddressSpaces <= node)) {
     bVar4 = false;
   }
   else {
     bVar4 = true;
   }
   if (!bVar4) {
-    pSVar11 = (StreamDefrag *)0x0;
+    node = (StreamDefrag *)0x0;
   }
-  if (pSVar11 == (StreamDefrag *)0x0) {
+  if (node == (StreamDefrag *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0xb58,
                        ASSERT_TYPE_ASSERT,"(node)","%s");
   }
-  if (*(int *)(pSVar11->mFreePool).mNodePool == 0) {
+  if (*(int *)(node->mFreePool).mNodePool == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0xb59,
                        ASSERT_TYPE_ASSERT,"(node->vAddrOffsetRead)","%s");
   }
-  if (((byte)((uint)*(undefined4 *)((longlong)&(pSVar11->mFreePool)._padding_ + 4) >> 0x1b) &
-       (byte)(1L << ((byte)param_1->partIndex & 0x3f)) & 0xf) != 0) {
+  if (((byte)((uint)*(undefined4 *)((longlong)&(node->mFreePool)._padding_ + 4) >> 0x1b) &
+       (byte)(1L << ((byte)streamUnmap->partIndex & 0x3f)) & 0xf) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0xb5a,
                        ASSERT_TYPE_ASSERT,
                        "( ( ( node->vAddrOffsetWriteLockParts & ( 1ull << streamUnmap->partIndex ) ) == 0 ) )"
                        ,"( node->vAddrOffsetWriteLockParts ) = %u");
   }
-  lVar5 = (pSVar11->mFreePool)._padding_;
-  if (((pSVar11->mFreePool)._padding_ & 0x7800000) == 0) {
+  lVar5 = (node->mFreePool)._padding_;
+  if (((node->mFreePool)._padding_ & 0x7800000) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0xb60,
                        ASSERT_TYPE_ASSERT,"(node->mappedParts != 0)","%s");
   }
-  uVar2 = *(uint *)&(pSVar11->mFreePool).mNodePool[0].field_0x4;
-  *(uint *)&(pSVar11->mFreePool)._padding_ =
-       (uint)(pSVar11->mFreePool)._padding_ &
-       (~(1 << ((byte)param_1->partIndex & 0x1f)) << 0x17 | 0xf87fffffU);
+  uVar2 = *(uint *)&(node->mFreePool).mNodePool[0].field_0x4;
+  *(uint *)&(node->mFreePool)._padding_ =
+       (uint)(node->mFreePool)._padding_ &
+       (~(1 << ((byte)streamUnmap->partIndex & 0x1f)) << 0x17 | 0xf87fffffU);
   puVar8 = StrmOffsetToAddress((uint)lVar5 >> 0x13 & GPU,(ulonglong)uVar2);
-  uVar2 = param_1->mapSize;
-  puVar12 = puVar8 + param_1->mapOffset;
-  uVar7 = (uint)(pSVar11->mFreePool)._padding_;
+  uVar2 = streamUnmap->mapSize;
+  start = puVar8 + streamUnmap->mapOffset;
+  uVar7 = (uint)(node->mFreePool)._padding_;
   if ((uVar7 >> 0x15 & 1) != 0) {
     if ((uVar7 >> 0x14 & 1) == 0) {
       for (pSVar9 = this->mDefragSteps[0].mHead; pSVar9 != (StreamDefragCommand *)0x0;
           pSVar9 = pSVar9 + iVar6) {
         iVar6 = pSVar9->next;
-        if ((StreamDefrag *)pSVar9->node == pSVar11) {
+        if ((StreamDefrag *)pSVar9->node == node) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0xb7d
                              ,ASSERT_TYPE_ASSERT,
@@ -7281,7 +7276,7 @@ uchar * __thiscall StreamDefrag::ResolveUnmap(StreamDefrag *this,StreamUnmapCmdD
       for (pSVar9 = this->mDefragSteps[1].mHead; pSVar9 != (StreamDefragCommand *)0x0;
           pSVar9 = pSVar9 + iVar6) {
         iVar6 = pSVar9->next;
-        if ((StreamDefrag *)pSVar9->node == pSVar11) {
+        if ((StreamDefrag *)pSVar9->node == node) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0xb7e
                              ,ASSERT_TYPE_ASSERT,
@@ -7293,7 +7288,7 @@ uchar * __thiscall StreamDefrag::ResolveUnmap(StreamDefrag *this,StreamUnmapCmdD
       for (pSVar9 = this->mDefragSteps[2].mHead; pSVar9 != (StreamDefragCommand *)0x0;
           pSVar9 = pSVar9 + iVar6) {
         iVar6 = pSVar9->next;
-        if ((StreamDefrag *)pSVar9->node == pSVar11) {
+        if ((StreamDefrag *)pSVar9->node == node) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0xb7f
                              ,ASSERT_TYPE_ASSERT,
@@ -7304,48 +7299,48 @@ uchar * __thiscall StreamDefrag::ResolveUnmap(StreamDefrag *this,StreamUnmapCmdD
       }
     }
     else {
-      pSVar9 = BackendFlushProtection(this,(StreamDefragAllocNode *)pSVar11);
+      pSVar9 = BackendFlushProtection(this,(StreamDefragAllocNode *)node);
       if (pSVar9 != (StreamDefragCommand *)0x0) {
-        if ((StreamDefrag *)pSVar9->node != pSVar11) {
+        if ((StreamDefrag *)pSVar9->node != node) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0xb6f
                              ,ASSERT_TYPE_ASSERT,"(inFlightCopy->node == node)","%s");
         }
         uVar3 = *(undefined4 *)&pSVar9->field_0x34;
         *(uint *)&pSVar9->field_0x34 =
-             ((ZPULL(uVar3,0x18,4) & ~(uint)(1L << ((ulonglong)param_1->partIndex & 0x3f))) << 0x18
-             ^ uVar3) & 0xf000000 ^ uVar3;
+             ((ZPULL(uVar3,0x18,4) & ~(uint)(1L << ((ulonglong)streamUnmap->partIndex & 0x3f))) <<
+              0x18 ^ uVar3) & 0xf000000 ^ uVar3;
       }
     }
   }
-  uVar7 = (uint)(pSVar11->mFreePool)._padding_;
+  uVar7 = (uint)(node->mFreePool)._padding_;
   if ((uVar7 >> 0x14 & 1) != 0) {
     uVar10 = uVar7 >> 0x13 & 1;
     if ((uVar7 >> 0x15 & 1) == 0) {
       StreamDefragRegion<0>::OnDecommit
-                (&this->mAddressSpaces[uVar10].mFixedRegion,puVar12,puVar12 + uVar2);
-      uVar2 = (uint)(pSVar11->mFreePool)._padding_;
+                (&this->mAddressSpaces[uVar10].mFixedRegion,start,start + uVar2);
+      uVar2 = (uint)(node->mFreePool)._padding_;
       if ((uVar2 & 0x7800000) == 0) {
         uVar7 = NodeGetVaSizeForParts
-                          ((StreamDefragAllocNode *)pSVar11,
-                           *(uint *)((longlong)&(pSVar11->mFreePool)._padding_ + 4) >> 0x14 & 7);
+                          ((StreamDefragAllocNode *)node,
+                           *(uint *)((longlong)&(node->mFreePool)._padding_ + 4) >> 0x14 & 7);
         puVar1 = &this->mAddressSpaces[uVar2 >> 0x13 & 1].mFixedRegion.mVaSizeFullyUnmapped;
         *puVar1 = *puVar1 + (ulonglong)uVar7;
-        uVar2 = (uint)(pSVar11->mFreePool)._padding_;
+        uVar2 = (uint)(node->mFreePool)._padding_;
       }
       StreamDefragRegion<0>::Validate(&this->mAddressSpaces[uVar2 >> 0x13 & 1].mFixedRegion);
     }
     else {
       StreamDefragRegion<1>::OnDecommit
-                (&this->mAddressSpaces[uVar10].mMoveableRegion,puVar12,puVar12 + uVar2);
-      uVar2 = (uint)(pSVar11->mFreePool)._padding_;
+                (&this->mAddressSpaces[uVar10].mMoveableRegion,start,start + uVar2);
+      uVar2 = (uint)(node->mFreePool)._padding_;
       if ((uVar2 & 0x7800000) == 0) {
         uVar7 = NodeGetVaSizeForParts
-                          ((StreamDefragAllocNode *)pSVar11,
-                           *(uint *)((longlong)&(pSVar11->mFreePool)._padding_ + 4) >> 0x14 & 7);
+                          ((StreamDefragAllocNode *)node,
+                           *(uint *)((longlong)&(node->mFreePool)._padding_ + 4) >> 0x14 & 7);
         puVar1 = &this->mAddressSpaces[uVar2 >> 0x13 & 1].mMoveableRegion.mVaSizeFullyUnmapped;
         *puVar1 = *puVar1 + (ulonglong)uVar7;
-        uVar2 = (uint)(pSVar11->mFreePool)._padding_;
+        uVar2 = (uint)(node->mFreePool)._padding_;
       }
       StreamDefragRegion<1>::Validate(&this->mAddressSpaces[uVar2 >> 0x13 & 1].mMoveableRegion);
     }
@@ -7373,42 +7368,41 @@ uchar * __thiscall StreamDefrag::ResolveUnmap(StreamDefrag *this,StreamUnmapCmdD
 /* WARNING: Enum "StreamItemType": Some values do not have unique names */
 
 uchar * __thiscall
-StreamDefrag::ResolveNewAddr
-          (StreamDefrag *this,GfxBackEndData *param_1,StreamDefragAllocNode *param_2)
+StreamDefrag::ResolveNewAddr(StreamDefrag *this,GfxBackEndData *data,StreamDefragAllocNode *node)
 
 {
   undefined1 *puVar1;
   StreamDefragRegion<1> *this_00;
   bool bVar2;
   uint uVar3;
-  StreamMemPool SVar4;
-  uint uVar5;
-  StreamKey *pSVar6;
-  XModelSurfs *pXVar7;
-  GfxImage *pGVar8;
-  ulong64 uVar9;
-  Stream_Logger_Item_u_0 *pSVar10;
-  uchar *puVar11;
-  int iVar12;
-  StreamMemPool SVar13;
-  ulonglong uVar14;
-  uint uVar15;
+  StreamMemPool pool;
+  uint uVar4;
+  StreamKey *streamKey;
+  XModelSurfs *pXVar5;
+  GfxImage *pGVar6;
+  ulong64 uVar7;
+  Stream_Logger_Item_u_0 *pSVar8;
+  uchar *puVar9;
+  int iVar10;
+  StreamMemPool pool_00;
+  ulonglong allocSize;
+  uint uVar11;
   Stream_Logger_Item_u_0 local_48;
   Stream_Logger_Item_u_0 SStack_40;
   Stream_Logger_Item local_38;
   
   Stream_Defrag_CheckLocks();
-  if (param_2 == (StreamDefragAllocNode *)0x0) {
+  if (node == (StreamDefragAllocNode *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0xba0,
                        ASSERT_TYPE_ASSERT,"(node)","%s");
   }
-  if (param_2->valid == 0) {
+  if (node->valid == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0xba1,
                        ASSERT_TYPE_ASSERT,"(node->valid)","%s");
   }
-  if (POPCOUNT(param_2->mappedParts) != 1) {
+  if (POPCOUNT(node->mappedParts) != 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0xba2,
                        ASSERT_TYPE_ASSERT,"( ( CountBitsGeneric( node->mappedParts ) == 1 ) )",
@@ -7416,33 +7410,33 @@ StreamDefrag::ResolveNewAddr
   }
   bVar2 = false;
   uVar3 = 0x10;
-  uVar15 = param_2->assetType;
-  if (uVar15 == 0) {
-    pGVar8 = DB_GetGfxImageAtIndex(param_2->assetIndex);
+  uVar11 = node->assetType;
+  if (uVar11 == 0) {
+    pGVar6 = DB_GetGfxImageAtIndex(node->assetIndex);
     uVar3 = 0x100;
-    uVar15 = pGVar8->totalSize;
-    *(uint *)&param_2->field_0x4 =
-         *(uint *)&param_2->field_0x4 ^
-         ((uint)pGVar8->streamedPartCount << 0x14 ^ *(uint *)&param_2->field_0x4) & 0x700000;
+    uVar11 = pGVar6->totalSize;
+    *(uint *)&node->field_0x4 =
+         *(uint *)&node->field_0x4 ^
+         ((uint)pGVar6->streamedPartCount << 0x14 ^ *(uint *)&node->field_0x4) & 0x700000;
   }
-  else if (uVar15 == 1) {
-    pXVar7 = DB_GetXModelSurfsAtIndex(param_2->assetIndex);
-    uVar15 = pXVar7->shared->dataSize;
-    *(uint *)&param_2->field_0x4 = *(uint *)&param_2->field_0x4 & 0xff9fffff;
-    *(uint *)&param_2->field_0x4 = *(uint *)&param_2->field_0x4 | 0x100000;
+  else if (uVar11 == 1) {
+    pXVar5 = DB_GetXModelSurfsAtIndex(node->assetIndex);
+    uVar11 = pXVar5->shared->dataSize;
+    *(uint *)&node->field_0x4 = *(uint *)&node->field_0x4 & 0xff9fffff;
+    *(uint *)&node->field_0x4 = *(uint *)&node->field_0x4 | 0x100000;
   }
   else {
-    if (uVar15 != 2) {
+    if (uVar11 != 2) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0xbc4,
                          ASSERT_TYPE_ASSERT,"","unreachable code");
     }
-    pSVar6 = DB_GetStreamKeyAtIndex(param_2->assetIndex);
-    uVar15 = pSVar6->dataSize;
-    uVar3 = StreamKey_UserAlignment(pSVar6);
-    *(uint *)&param_2->field_0x4 = *(uint *)&param_2->field_0x4 & 0xff9fffff;
-    *(uint *)&param_2->field_0x4 = *(uint *)&param_2->field_0x4 | 0x100000;
-    bVar2 = StreamKey_UserForceFixedRegion(pSVar6);
+    streamKey = DB_GetStreamKeyAtIndex(node->assetIndex);
+    uVar11 = streamKey->dataSize;
+    uVar3 = StreamKey_UserAlignment(streamKey);
+    *(uint *)&node->field_0x4 = *(uint *)&node->field_0x4 & 0xff9fffff;
+    *(uint *)&node->field_0x4 = *(uint *)&node->field_0x4 | 0x100000;
+    bVar2 = StreamKey_UserForceFixedRegion(streamKey);
     if (uVar3 < 0x10) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0xbc6,
@@ -7456,81 +7450,81 @@ StreamDefrag::ResolveNewAddr
                          "%s <= %s\n\t%u, %u");
     }
   }
-  SVar4 = Stream_Alloc_GetItemMemPool(param_2->assetType,param_2->assetIndex);
-  if (GPU < SVar4) {
+  pool = Stream_Alloc_GetItemMemPool(node->assetType,node->assetIndex);
+  if (GPU < pool) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0xbca,
                        ASSERT_TYPE_ASSERT,"(unsigned)( pool ) < (unsigned)( StreamMemPool::COUNT )",
                        "pool doesn\'t index StreamMemPool::COUNT\n\t%i not in [0, %i)");
   }
-  this_00 = &this->mAddressSpaces[SVar4].mMoveableRegion;
-  if ((uVar15 < 0x1000001) && (bVar2 == false)) {
-    iVar12 = 1;
+  this_00 = &this->mAddressSpaces[pool].mMoveableRegion;
+  if ((uVar11 < 0x1000001) && (bVar2 == false)) {
+    iVar10 = 1;
   }
   else {
-    iVar12 = 0;
+    iVar10 = 0;
   }
-  uVar5 = (SVar4 << 0x13 ^ *(uint *)param_2) & 0x80000 ^ *(uint *)param_2;
-  *(uint *)param_2 = uVar5;
-  if ((uVar5 >> 0x13 & GPU) != SVar4) {
+  uVar4 = (pool << 0x13 ^ *(uint *)node) & 0x80000 ^ *(uint *)node;
+  *(uint *)node = uVar4;
+  if ((uVar4 >> 0x13 & GPU) != pool) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0xbd0,
                        ASSERT_TYPE_ASSERT,"( node->memPool ) == ( static_cast<uint64_t>( pool ) )",
                        "%s == %s\n\t%llu, %llu");
   }
-  param_2->moveable = 0;
-  *(uint *)param_2 = *(uint *)param_2 | iVar12 << 0x15;
-  uVar14 = (ulonglong)uVar15;
-  if ((char)iVar12 == '\0') {
-    uVar9 = StreamDefragRegion<0>::AssignAndFixup
-                      ((StreamDefragRegion<0> *)(this_00 + 1),param_1,param_2,uVar14,0x10000);
+  node->moveable = 0;
+  *(uint *)node = *(uint *)node | iVar10 << 0x15;
+  allocSize = (ulonglong)uVar11;
+  if ((char)iVar10 == '\0') {
+    uVar7 = StreamDefragRegion<0>::AssignAndFixup
+                      ((StreamDefragRegion<0> *)(this_00 + 1),data,node,allocSize,0x10000);
   }
   else {
     Stream_Defrag_CheckLocks();
-    if (param_2->defragLockCount != 0) {
+    if (node->defragLockCount != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x691,
                          ASSERT_TYPE_ASSERT,"(node->defragLockCount == 0)","%s");
     }
-    if (param_2->isVaResizing != 0) {
+    if (node->isVaResizing != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x693,
                          ASSERT_TYPE_ASSERT,"(!node->isVaResizing)","%s");
     }
-    if (param_2->vAddrEndAlignLog2 != 0) {
+    if (node->vAddrEndAlignLog2 != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x695,
                          ASSERT_TYPE_ASSERT,"(node->vAddrEndAlignLog2 == 0)","%s");
     }
-    uVar9 = StreamDefragRegion<1>::Assign(this_00,param_2,uVar14,(ulonglong)uVar3,(uint *)0x0);
-    SVar13 = param_2->memPool;
-    param_2->vAddrOffsetWrite = (uint)uVar9;
-    param_2->vAddrOffsetRead = (uint)uVar9;
-    if (SVar13 != this_00->mPool) {
+    uVar7 = StreamDefragRegion<1>::Assign(this_00,node,allocSize,(ulonglong)uVar3,(uint *)0x0);
+    pool_00 = node->memPool;
+    node->vAddrOffsetWrite = (uint)uVar7;
+    node->vAddrOffsetRead = (uint)uVar7;
+    if (pool_00 != this_00->mPool) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x69a,
                          ASSERT_TYPE_ASSERT,"(pool == mPool)","%s");
     }
-    pSVar10 = &Stream_Logger_MakeItem(&local_38,param_2)->field0_0x0;
-    local_48 = *pSVar10;
-    SStack_40 = pSVar10[1];
-    uVar3 = truncate_cast<unsigned_int,unsigned___int64>(uVar14);
-    puVar11 = StrmOffsetToAddress(SVar13,(ulonglong)param_2->vAddrOffsetRead);
+    pSVar8 = &Stream_Logger_MakeItem(&local_38,node)->field0_0x0;
+    local_48 = *pSVar8;
+    SStack_40 = pSVar8[1];
+    uVar3 = truncate_cast<unsigned_int,unsigned___int64>(allocSize);
+    puVar9 = StrmOffsetToAddress(pool_00,(ulonglong)node->vAddrOffsetRead);
     Stream_Logger_OnAddressAssigned
-              ("StreamDefragRegion<1>::AssignAndFixup",param_1,(Stream_Logger_Item *)&local_48,
-               puVar11,uVar3);
-    StreamDefragRegion<1>::PushBack(this_00,param_2);
-    Node_PtrFixup(param_1,param_2,true);
-    uVar9 = (ulong64)param_2->vAddrOffsetRead;
+              ("StreamDefragRegion<1>::AssignAndFixup",data,(Stream_Logger_Item *)&local_48,puVar9,
+               uVar3);
+    StreamDefragRegion<1>::PushBack(this_00,node);
+    Node_PtrFixup(data,node,true);
+    uVar7 = (ulong64)node->vAddrOffsetRead;
   }
-  pSVar10 = &Stream_Logger_MakeItem(&local_38,param_2)->field0_0x0;
-  local_48 = *pSVar10;
-  SStack_40 = pSVar10[1];
-  puVar11 = StrmOffsetToAddress(SVar4,uVar9);
+  pSVar8 = &Stream_Logger_MakeItem(&local_38,node)->field0_0x0;
+  local_48 = *pSVar8;
+  SStack_40 = pSVar8[1];
+  puVar9 = StrmOffsetToAddress(pool,uVar7);
   Stream_Logger_OnVirtualAddressReserved
-            ("StreamDefrag::ResolveNewAddr",param_1,(Stream_Logger_Item *)&local_48,puVar11,uVar15);
-  puVar11 = StrmOffsetToAddress(SVar4,uVar9);
-  return puVar11;
+            ("StreamDefrag::ResolveNewAddr",data,(Stream_Logger_Item *)&local_48,puVar9,uVar11);
+  puVar9 = StrmOffsetToAddress(pool,uVar7);
+  return puVar9;
 }
 
 
@@ -7593,13 +7587,13 @@ bool __thiscall StreamDefrag::IsIdle(StreamDefrag *this)
 /* WARNING: Enum "GfxCommandSignatureType": Some values do not have unique names */
 
 void __thiscall
-StreamDefrag::InsertCopyFenceWaitOnGfxDevice(StreamDefrag *this,GfxCmdBufContext *param_1)
+StreamDefrag::InsertCopyFenceWaitOnGfxDevice(StreamDefrag *this,GfxCmdBufContext *gfxContext)
 
 {
   if ((this->mCopyMode != AllDataViaDMA) && (1 < this->mGPUCopyFenceCounter)) {
     R_LockGfxImmediateContext();
     R_GPU_BeginTimer(GPU_TIMER_STREAMER_DEFRAG_WAIT);
-    R_GPULabel_Wait((CmdBufState *)param_1->state,this->mGPUCopyFenceAddr,
+    R_GPULabel_Wait((CmdBufState *)gfxContext->state,this->mGPUCopyFenceAddr,
                     this->mGPUCopyFenceCounter - 2,GFX_LABEL_COMPARE_FUNC_GREATEREQUAL);
     R_GPU_EndTimer();
     R_UnlockGfxImmediateContext();
@@ -7643,19 +7637,19 @@ StreamDefrag::InsertCopyFenceWaitOnGfxDevice(StreamDefrag *this,GfxCmdBufContext
 /* WARNING: Enum "GfxCommandSignatureType": Some values do not have unique names */
 
 void __thiscall
-StreamDefrag::DefragFrameBegin(StreamDefrag *this,GfxCmdBufContext *param_1,GfxBackEndData *param_2)
+StreamDefrag::DefragFrameBegin(StreamDefrag *this,GfxCmdBufContext *gfxContext,GfxBackEndData *data)
 
 {
   InternalStreamerMemLoan *this_00;
-  GfxCmdBufState *pGVar1;
-  dvar_t *pdVar2;
-  bool bVar3;
-  Mem_Pool MVar4;
+  GfxCmdBufState *state;
+  dvar_t *pdVar1;
+  bool bVar2;
+  Mem_Pool MVar3;
+  uint uVar4;
   uint uVar5;
-  uint uVar6;
-  long *plVar7;
-  StreamMemPool SVar8;
-  ulonglong uVar9;
+  long *plVar6;
+  StreamMemPool pool;
+  ulonglong uVar7;
   StreamDefrag *local_res20;
   
   Stream_Defrag_CheckLocks();
@@ -7666,32 +7660,32 @@ StreamDefrag::DefragFrameBegin(StreamDefrag *this,GfxCmdBufContext *param_1,GfxB
                        ASSERT_TYPE_ASSERT,"(!mFrameOpen)","%s");
   }
   this->mFrameOpen = true;
-  Stream_Logger_OnDefragFrame("StreamDefrag::DefragFrameBegin",param_2,true);
+  Stream_Logger_OnDefragFrame("StreamDefrag::DefragFrameBegin",data,true);
   FlushAsyncVA(this,Block,UnmapsOnly,false);
   this_00 = &this->mDefragPages;
-  uVar9 = 0;
-  plVar7 = this->mDefragPageSurplus;
+  uVar7 = 0;
+  plVar6 = this->mDefragPageSurplus;
   while( true ) {
-    if (((ulonglong)plVar7 & 3) != 0) {
+    if (((ulonglong)plVar6 & 3) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h",
                          0x5d,ASSERT_TYPE_ASSERT,
                          "( ( IsAligned( target, sizeof( volatile_int32 ) ) ) )","( target ) = %p");
     }
-    SVar8 = (StreamMemPool)uVar9;
+    pool = (StreamMemPool)uVar7;
     LOCK();
-    uVar5 = *plVar7;
-    *plVar7 = 0;
+    uVar4 = *plVar6;
+    *plVar6 = 0;
     UNLOCK();
-    StreamerMemLoan::GivePages((StreamerMemLoan *)this_00,SVar8,uVar5);
-    MVar4 = Stream_Alloc_GetMemPoolFromStreamMemPool(SVar8);
-    uVar5 = Mem_Paged_GetFreePageCountForCommit(MVar4);
-    uVar6 = StreamerMemLoan::PagesForPool((StreamerMemLoan *)this_00,SVar8);
-    pdVar2 = DCONST_DVARBOOL_stream_defragEnable;
-    if (uVar5 < uVar6) break;
-    uVar9 = uVar9 + 1;
-    plVar7 = plVar7 + 1;
-    if (1 < uVar9) {
+    StreamerMemLoan::GivePages((StreamerMemLoan *)this_00,pool,uVar4);
+    MVar3 = Stream_Alloc_GetMemPoolFromStreamMemPool(pool);
+    uVar4 = Mem_Paged_GetFreePageCountForCommit(MVar3);
+    uVar5 = StreamerMemLoan::PagesForPool((StreamerMemLoan *)this_00,pool);
+    pdVar1 = DCONST_DVARBOOL_stream_defragEnable;
+    if (uVar4 < uVar5) break;
+    uVar7 = uVar7 + 1;
+    plVar6 = plVar6 + 1;
+    if (1 < uVar7) {
       if (DCONST_DVARBOOL_stream_defragEnable == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -7699,13 +7693,13 @@ StreamDefrag::DefragFrameBegin(StreamDefrag *this,GfxCmdBufContext *param_1,GfxB
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_stream_defragEnable);
-      if ((pdVar2->current).enabled != false) {
-        bVar3 = Stream_IsEnabled();
-        if (bVar3) {
-          bVar3 = Stream_BackendQueue_IsInForcedFlush();
-          if (((!bVar3) && ((streamFrontendGlob->levelInit).state == DONE)) &&
+      if ((pdVar1->current).enabled != false) {
+        bVar2 = Stream_IsEnabled();
+        if (bVar2) {
+          bVar2 = Stream_BackendQueue_IsInForcedFlush();
+          if (((!bVar2) && ((streamFrontendGlob->levelInit).state == DONE)) &&
              (this->mDefragSteps[0].mTail == (StreamDefragCommand *)0x0)) {
-            DefragStep0_StartCommandsAndMapNewAddresses(this,param_2);
+            DefragStep0_StartCommandsAndMapNewAddresses(this,data);
             if ((this->mAsyncVAProcess != false) &&
                (((this->mAsyncVAMaps).mHead != (StreamDefragCommand *)0x0 ||
                 ((this->mAsyncVAUnmaps).mHead != (StreamDefragCommand *)0x0)))) {
@@ -7715,21 +7709,21 @@ StreamDefrag::DefragFrameBegin(StreamDefrag *this,GfxCmdBufContext *param_1,GfxB
           }
         }
       }
-      pGVar1 = param_1->state;
+      state = gfxContext->state;
       if ((this->mCopyMode != AllDataViaDMA) && (1 < this->mGPUCopyFenceCounter)) {
         R_LockGfxImmediateContext();
         R_GPU_BeginTimer(GPU_TIMER_STREAMER_DEFRAG_WAIT);
-        R_GPULabel_Wait((CmdBufState *)pGVar1,this->mGPUCopyFenceAddr,this->mGPUCopyFenceCounter - 2
-                        ,GFX_LABEL_COMPARE_FUNC_GREATEREQUAL);
+        R_GPULabel_Wait((CmdBufState *)state,this->mGPUCopyFenceAddr,this->mGPUCopyFenceCounter - 2,
+                        GFX_LABEL_COMPARE_FUNC_GREATEREQUAL);
         R_GPU_EndTimer();
         R_UnlockGfxImmediateContext();
       }
       return;
     }
   }
-  MVar4 = Stream_Alloc_GetMemPoolFromStreamMemPool(SVar8);
-  Mem_Paged_GetFreePageCountForCommit(MVar4);
-  StreamerMemLoan::PagesForPool((StreamerMemLoan *)this_00,SVar8);
+  MVar3 = Stream_Alloc_GetMemPoolFromStreamMemPool(pool);
+  Mem_Paged_GetFreePageCountForCommit(MVar3);
+  StreamerMemLoan::PagesForPool((StreamerMemLoan *)this_00,pool);
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0xc25,
                      ASSERT_TYPE_ASSERT,
@@ -7756,28 +7750,28 @@ StreamDefrag::DefragFrameBegin(StreamDefrag *this,GfxCmdBufContext *param_1,GfxB
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 
 void __thiscall
-StreamDefrag::DefragFrameEnd(StreamDefrag *this,GfxCmdBufContext *param_1,GfxBackEndData *param_2)
+StreamDefrag::DefragFrameEnd(StreamDefrag *this,GfxCmdBufContext *gfxContext,GfxBackEndData *data)
 
 {
   bool bVar1;
   
   Stream_Defrag_CheckLocks();
-  Stream_Logger_OnDefragFrame("StreamDefrag::DefragFrameEnd",param_2,this->mFrameOpen);
+  Stream_Logger_OnDefragFrame("StreamDefrag::DefragFrameEnd",data,this->mFrameOpen);
   ValidateRegions(this);
   if (this->mFrameOpen != false) {
     this->mFrameOpen = false;
-    DefragStep3_UnmapOldAddress(this,param_2);
+    DefragStep3_UnmapOldAddress(this,data);
     ValidateRegions(this);
     bVar1 = Stream_BackendQueue_IsInForcedFlush();
     if (bVar1) {
-      bVar1 = IsAsyncCopyFinished(this,param_2);
+      bVar1 = IsAsyncCopyFinished(this,data);
       if (!bVar1) {
         Com_PrintWarning(0x23,
                          "Stream defrag GPU copy incomplete before pointer fixup! Texture corruption likely!\n"
                         );
       }
     }
-    DefragStep2_PtrFixup(this,param_2);
+    DefragStep2_PtrFixup(this,data);
     ValidateRegions(this);
   }
   return;
@@ -7802,7 +7796,7 @@ StreamDefrag::DefragFrameEnd(StreamDefrag *this,GfxCmdBufContext *param_1,GfxBac
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-void __thiscall StreamDefrag::IssueCopies(StreamDefrag *this,GfxCmdBufContext *param_1)
+void __thiscall StreamDefrag::IssueCopies(StreamDefrag *this,GfxCmdBufContext *gfxContext)
 
 {
   StreamNextTailAddress *pSVar1;
@@ -7817,8 +7811,8 @@ void __thiscall StreamDefrag::IssueCopies(StreamDefrag *this,GfxCmdBufContext *p
   GfxCmdBufContext local_38;
   
   FlushAsyncVA(this,Block,MapsOnly,false);
-  local_38.source = param_1->source;
-  local_38.state = param_1->state;
+  local_38.source = gfxContext->source;
+  local_38.state = gfxContext->state;
   DefragStep1_IssueCopies(this,&local_38);
   if ((this->mAsyncVAProcess != false) &&
      (((this->mAsyncVAMaps).mHead != (StreamDefragCommand *)0x0 ||
@@ -7911,7 +7905,7 @@ void __thiscall StreamDefrag::IssueCopies(StreamDefrag *this,GfxCmdBufContext *p
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 
 void __thiscall
-StreamDefrag::DefragFrameFlush(StreamDefrag *this,GfxCmdBufContext *param_1,GfxBackEndData *param_2)
+StreamDefrag::DefragFrameFlush(StreamDefrag *this,GfxCmdBufContext *gfxContext,GfxBackEndData *data)
 
 {
   int iVar1;
@@ -7919,8 +7913,8 @@ StreamDefrag::DefragFrameFlush(StreamDefrag *this,GfxCmdBufContext *param_1,GfxB
   bool bVar3;
   int iVar4;
   int iVar5;
-  ulong64 uVar6;
-  bool bVar7;
+  ulong64 fenceDoneValue;
+  bool bVar6;
   
   Stream_Defrag_CheckLocks();
   bVar3 = Stream_BackendQueue_IsInForcedFlush();
@@ -7929,7 +7923,7 @@ StreamDefrag::DefragFrameFlush(StreamDefrag *this,GfxCmdBufContext *param_1,GfxB
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0xc96,
                        ASSERT_TYPE_ASSERT,"(Stream_BackendQueue_IsInForcedFlush())","%s");
   }
-  Stream_Logger_OnDefragFrame("StreamDefrag::DefragFrameFlush",param_2,this->mFrameOpen);
+  Stream_Logger_OnDefragFrame("StreamDefrag::DefragFrameFlush",data,this->mFrameOpen);
   bVar3 = Stream_BackendQueue_IsInForcedFlush();
   pdVar2 = DCONST_DVARINT_stream_defragGPUFaultProtectionMS;
   if (!bVar3) {
@@ -7945,7 +7939,7 @@ StreamDefrag::DefragFrameFlush(StreamDefrag *this,GfxCmdBufContext *param_1,GfxB
   Dvar_CheckFrontendServerThread(DCONST_DVARINT_stream_defragGPUFaultProtectionMS);
   iVar1 = (pdVar2->current).integer * 2;
   if (iVar1 != 0) {
-    bVar3 = IsAsyncCopyFinished(this,param_2);
+    bVar3 = IsAsyncCopyFinished(this,data);
     if (!bVar3) {
       iVar4 = Sys_Milliseconds();
       bVar3 = false;
@@ -7953,15 +7947,16 @@ StreamDefrag::DefragFrameFlush(StreamDefrag *this,GfxCmdBufContext *param_1,GfxB
         if (this->mCopyMode == AllDataViaMemcpy) goto LAB_14176b3da;
         if (this->mCopyMode == AllDataViaDMA) {
           iVar5 = R_DefragDMACommandListFencePending(&this->mDMACopyFence);
-          uVar6 = this->mDMACopyFence;
-          bVar7 = iVar5 == 0;
+          fenceDoneValue = this->mDMACopyFence;
+          bVar6 = iVar5 == 0;
         }
         else {
-          uVar6 = (ulong64)this->mGPUCopyFenceCounter;
-          bVar7 = uVar6 <= *this->mGPUCopyFenceAddr;
+          fenceDoneValue = (ulong64)this->mGPUCopyFenceCounter;
+          bVar6 = fenceDoneValue <= *this->mGPUCopyFenceAddr;
         }
-        Stream_Logger_OnCopyFinishedFenceCheck("StreamDefrag::IsAsyncCopyFinished",param_2,uVar6);
-        if (bVar7) goto LAB_14176b3da;
+        Stream_Logger_OnCopyFinishedFenceCheck
+                  ("StreamDefrag::IsAsyncCopyFinished",data,fenceDoneValue);
+        if (bVar6) goto LAB_14176b3da;
         iVar5 = Sys_Milliseconds();
       } while (iVar5 <= iVar4 + iVar1);
       bVar3 = true;
@@ -7978,26 +7973,26 @@ LAB_14176b3da:
     }
   }
   if (this->mFrameOpen == false) {
-    DefragStep2_PtrFixup(this,param_2);
+    DefragStep2_PtrFixup(this,data);
   }
   else {
     Stream_Defrag_CheckLocks();
-    Stream_Logger_OnDefragFrame("StreamDefrag::DefragFrameEnd",param_2,this->mFrameOpen);
+    Stream_Logger_OnDefragFrame("StreamDefrag::DefragFrameEnd",data,this->mFrameOpen);
     ValidateRegions(this);
     if (this->mFrameOpen != false) {
       this->mFrameOpen = false;
-      DefragStep3_UnmapOldAddress(this,param_2);
+      DefragStep3_UnmapOldAddress(this,data);
       ValidateRegions(this);
       bVar3 = Stream_BackendQueue_IsInForcedFlush();
       if (bVar3) {
-        bVar3 = IsAsyncCopyFinished(this,param_2);
+        bVar3 = IsAsyncCopyFinished(this,data);
         if (!bVar3) {
           Com_PrintWarning(0x23,
                            "Stream defrag GPU copy incomplete before pointer fixup! Texture corruption likely!\n"
                           );
         }
       }
-      DefragStep2_PtrFixup(this,param_2);
+      DefragStep2_PtrFixup(this,data);
       ValidateRegions(this);
     }
     Sys_GetCurrentThreadContextName();
@@ -8051,7 +8046,7 @@ void __thiscall StreamDefrag::OnBackendQueueUpdate(StreamDefrag *this)
 
 void __thiscall
 StreamDefrag::OnLoadItem
-          (StreamDefrag *this,StreamItemType param_1,uint param_2,streamer_handle_t param_3)
+          (StreamDefrag *this,StreamItemType itemType,uint itemPartIndex,streamer_handle_t handle)
 
 {
   undefined4 uVar1;
@@ -8060,7 +8055,7 @@ StreamDefrag::OnLoadItem
   StreamDefragAllocNode *pSVar4;
   
   Stream_Defrag_CheckLocks();
-  if ((param_3.data < this) || (this->mAddressSpaces <= param_3.data)) {
+  if ((handle.data < this) || (this->mAddressSpaces <= handle.data)) {
     bVar2 = false;
   }
   else {
@@ -8068,60 +8063,60 @@ StreamDefrag::OnLoadItem
   }
   pSVar4 = (StreamDefragAllocNode *)0x0;
   if (!bVar2) {
-    param_3.data = (ulong64)pSVar4;
+    handle.data = (ulong64)pSVar4;
   }
-  if ((StreamDefragAllocNode *)param_3.data == (StreamDefragAllocNode *)0x0) {
+  if ((StreamDefragAllocNode *)handle.data == (StreamDefragAllocNode *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0xcc8,
                        ASSERT_TYPE_ASSERT,"(node)","%s");
   }
-  bVar2 = NodeIsValid((StreamDefragAllocNode *)param_3.data);
+  bVar2 = NodeIsValid((StreamDefragAllocNode *)handle.data);
   if (!bVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0xcc9,
                        ASSERT_TYPE_ASSERT,"(NodeIsValid( node ))","%s");
   }
-  if ((param_3.data)->assetType != param_1) {
+  if ((handle.data)->assetType != itemType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0xcca,
                        ASSERT_TYPE_ASSERT,"(node->assetType == itemType)","%s");
   }
-  uVar3 = (param_3.data)->assetIndex;
-  if (param_1 == STREAM_ITEM_IMAGE) {
-    if (uVar3 != param_2 >> 2) {
+  uVar3 = (handle.data)->assetIndex;
+  if (itemType == STREAM_ITEM_IMAGE) {
+    if (uVar3 != itemPartIndex >> 2) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0xcd0,
                          ASSERT_TYPE_ASSERT,
                          "(node->assetIndex == itemPartIndex / IMAGE_STREAM_COUNT)","%s");
     }
-    pSVar4 = (StreamDefragAllocNode *)(ulonglong)(param_2 & 3);
-    if (((byte)((uint)*(undefined4 *)param_3.data >> 0x1b) & (byte)(1L << (sbyte)(param_2 & 3)) &
-        0xf) != 0) {
+    pSVar4 = (StreamDefragAllocNode *)(ulonglong)(itemPartIndex & 3);
+    if (((byte)((uint)*(undefined4 *)handle.data >> 0x1b) & (byte)(1L << (sbyte)(itemPartIndex & 3))
+        & 0xf) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0xcd4,
                          ASSERT_TYPE_ASSERT,
                          "( ( ( node->inuseParts & ( 1ull << partIndex ) ) == 0 ) )",
                          "( node->inuseParts ) = %u");
     }
-    uVar1 = *(undefined4 *)param_3.data;
-    uVar3 = ((((undefined4 *)param_3.data)->inuseParts | (uint)(1L << (longlong)pSVar4)) << 0x1b ^
+    uVar1 = *(undefined4 *)handle.data;
+    uVar3 = ((((undefined4 *)handle.data)->inuseParts | (uint)(1L << (longlong)pSVar4)) << 0x1b ^
             uVar1) & 0x78000000 ^ uVar1;
   }
   else {
-    if (uVar3 != param_2) {
+    if (uVar3 != itemPartIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0xcd9,
                          ASSERT_TYPE_ASSERT,"(node->assetIndex == itemPartIndex)","%s");
     }
-    if ((param_3.data)->inuseParts != 0) {
+    if ((handle.data)->inuseParts != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0xcda,
                          ASSERT_TYPE_ASSERT,"( ( node->inuseParts == 0 ) )",
                          "( node->inuseParts ) = %u");
     }
-    uVar3 = *(uint *)param_3.data & 0x8fffffff | 0x8000000;
+    uVar3 = *(uint *)handle.data & 0x8fffffff | 0x8000000;
   }
-  *(uint *)param_3.data = uVar3;
+  *(uint *)handle.data = uVar3;
   if (((byte)(uVar3 >> 0x17) & (byte)(1L << (sbyte)pSVar4) & 0xf) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0xcde,
@@ -8140,7 +8135,7 @@ StreamDefrag::OnLoadItem
 
 void __thiscall
 StreamDefrag::OnUnloadItem
-          (StreamDefrag *this,StreamItemType param_1,uint param_2,streamer_handle_t param_3)
+          (StreamDefrag *this,StreamItemType itemType,uint itemPartIndex,streamer_handle_t handle)
 
 {
   undefined4 uVar1;
@@ -8150,7 +8145,7 @@ StreamDefrag::OnUnloadItem
   StreamDefragAllocNode *pSVar5;
   
   Stream_Defrag_CheckLocks();
-  if ((param_3.data < this) || (this->mAddressSpaces <= param_3.data)) {
+  if ((handle.data < this) || (this->mAddressSpaces <= handle.data)) {
     bVar2 = false;
   }
   else {
@@ -8158,60 +8153,60 @@ StreamDefrag::OnUnloadItem
   }
   pSVar5 = (StreamDefragAllocNode *)0x0;
   if (!bVar2) {
-    param_3.data = (ulong64)pSVar5;
+    handle.data = (ulong64)pSVar5;
   }
-  if ((StreamDefragAllocNode *)param_3.data == (StreamDefragAllocNode *)0x0) {
+  if ((StreamDefragAllocNode *)handle.data == (StreamDefragAllocNode *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0xce7,
                        ASSERT_TYPE_ASSERT,"(node)","%s");
   }
-  bVar2 = NodeIsValid((StreamDefragAllocNode *)param_3.data);
+  bVar2 = NodeIsValid((StreamDefragAllocNode *)handle.data);
   if (!bVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0xce8,
                        ASSERT_TYPE_ASSERT,"(NodeIsValid( node ))","%s");
   }
-  if ((param_3.data)->assetType != param_1) {
+  if ((handle.data)->assetType != itemType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0xce9,
                        ASSERT_TYPE_ASSERT,"(node->assetType == itemType)","%s");
   }
-  uVar4 = (param_3.data)->assetIndex;
-  if (param_1 == STREAM_ITEM_IMAGE) {
-    if (uVar4 != param_2 >> 2) {
+  uVar4 = (handle.data)->assetIndex;
+  if (itemType == STREAM_ITEM_IMAGE) {
+    if (uVar4 != itemPartIndex >> 2) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0xcef,
                          ASSERT_TYPE_ASSERT,
                          "(node->assetIndex == itemPartIndex / IMAGE_STREAM_COUNT)","%s");
     }
-    pSVar5 = (StreamDefragAllocNode *)(ulonglong)(param_2 & 3);
-    if (((byte)((uint)*(undefined4 *)param_3.data >> 0x1b) & (byte)(1L << (sbyte)(param_2 & 3)) &
-        0xf) == 0) {
+    pSVar5 = (StreamDefragAllocNode *)(ulonglong)(itemPartIndex & 3);
+    if (((byte)((uint)*(undefined4 *)handle.data >> 0x1b) & (byte)(1L << (sbyte)(itemPartIndex & 3))
+        & 0xf) == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0xcf3,
                          ASSERT_TYPE_ASSERT,
                          "( ( ( node->inuseParts & ( 1ull << partIndex ) ) != 0 ) )",
                          "( node->inuseParts ) = %u");
     }
-    uVar1 = *(undefined4 *)param_3.data;
-    uVar4 = ((((undefined4 *)param_3.data)->inuseParts & ~(uint)(1L << (longlong)pSVar5)) << 0x1b ^
+    uVar1 = *(undefined4 *)handle.data;
+    uVar4 = ((((undefined4 *)handle.data)->inuseParts & ~(uint)(1L << (longlong)pSVar5)) << 0x1b ^
             uVar1) & 0x78000000 ^ uVar1;
-    *(uint *)param_3.data = uVar4;
+    *(uint *)handle.data = uVar4;
   }
   else {
-    if (uVar4 != param_2) {
+    if (uVar4 != itemPartIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0xcf8,
                          ASSERT_TYPE_ASSERT,"(node->assetIndex == itemPartIndex)","%s");
     }
-    if ((param_3.data)->inuseParts != 1) {
+    if ((handle.data)->inuseParts != 1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0xcf9,
                          ASSERT_TYPE_ASSERT,"( ( node->inuseParts == 1 ) )",
                          "( node->inuseParts ) = %u");
     }
-    (param_3.data)->inuseParts = 0;
-    uVar4 = *(uint *)param_3.data;
+    (handle.data)->inuseParts = 0;
+    uVar4 = *(uint *)handle.data;
   }
   if (((byte)(uVar4 >> 0x17) & (byte)(1L << (sbyte)pSVar5) & 0xf) == 0) {
                     /* WARNING: Subroutine does not return */
@@ -8220,10 +8215,10 @@ StreamDefrag::OnUnloadItem
                        "( ( ( node->mappedParts & ( 1ull << partIndex ) ) != 0 ) )",
                        "( node->mappedParts ) = %u");
   }
-  if ((param_3.data)->moveable != 0) {
-    pSVar3 = BackendFlushProtection(this,(StreamDefragAllocNode *)param_3.data);
+  if ((handle.data)->moveable != 0) {
+    pSVar3 = BackendFlushProtection(this,(StreamDefragAllocNode *)handle.data);
     if (pSVar3 != (StreamDefragCommand *)0x0) {
-      if (pSVar3->node != (StreamDefragAllocNode *)param_3.data) {
+      if (pSVar3->node != (StreamDefragAllocNode *)handle.data) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0xd05,
                            ASSERT_TYPE_ASSERT,"(inFlightCopy->node == node)","%s");
@@ -8242,7 +8237,7 @@ StreamDefrag::OnUnloadItem
 
 /* WARNING: Enum "StreamDefragCopyMode": Some values do not have unique names */
 
-void __thiscall StreamDefrag::GivePages(StreamDefrag *this,StreamerMemPageCounts *param_1)
+void __thiscall StreamDefrag::GivePages(StreamDefrag *this,StreamerMemPageCounts *pageAdjust)
 
 {
   uint uVar1;
@@ -8304,13 +8299,13 @@ void __thiscall StreamDefrag::GivePages(StreamDefrag *this,StreamerMemPageCounts
   uVar4 = StreamerMemLoan::TotalPages((StreamerMemLoan *)this_00);
   uVar4 = 0x108 - uVar4;
   if ((int)uVar4 < 1) {
-    StreamerMemLoan::TakePages((StreamerMemLoan *)this_00,SVar8,-uVar4,param_1);
+    StreamerMemLoan::TakePages((StreamerMemLoan *)this_00,SVar8,-uVar4,pageAdjust);
   }
   else {
     uVar5 = 0;
     lVar7 = 0;
-    puVar6 = param_1->pages;
-    if (param_1 <= param_1 + 1) {
+    puVar6 = pageAdjust->pages;
+    if (pageAdjust <= pageAdjust + 1) {
       do {
         uVar5 = uVar5 + *puVar6;
         puVar6 = puVar6 + 1;
@@ -8318,8 +8313,8 @@ void __thiscall StreamDefrag::GivePages(StreamDefrag *this,StreamerMemPageCounts
       } while (lVar7 != 2);
     }
     if (uVar5 < uVar4) {
-      StreamerMemLoan::GivePages((StreamerMemLoan *)this_00,param_1);
-      *(undefined8 *)param_1->pages = 0;
+      StreamerMemLoan::GivePages((StreamerMemLoan *)this_00,pageAdjust);
+      *(undefined8 *)pageAdjust->pages = 0;
     }
     else {
       if (GPU < SVar9) {
@@ -8329,11 +8324,11 @@ void __thiscall StreamDefrag::GivePages(StreamDefrag *this,StreamerMemPageCounts
                            "(unsigned)( pool ) < (unsigned)( ( sizeof( *array_counter( pages ) ) + 0 ) )"
                            ,"pool doesn\'t index ARRAY_COUNT( pages )\n\t%i not in [0, %i)");
       }
-      uVar5 = param_1->pages[uVar11];
-      if (uVar4 < param_1->pages[uVar11]) {
+      uVar5 = pageAdjust->pages[uVar11];
+      if (uVar4 < pageAdjust->pages[uVar11]) {
         uVar5 = uVar4;
       }
-      StreamerMemPageCounts::RemovePages(param_1,SVar9,uVar5);
+      StreamerMemPageCounts::RemovePages(pageAdjust,SVar9,uVar5);
       StreamerMemLoan::GivePages((StreamerMemLoan *)this_00,SVar9,uVar5);
       if (uVar4 < uVar5) {
                     /* WARNING: Subroutine does not return */
@@ -8355,9 +8350,9 @@ void __thiscall StreamDefrag::GivePages(StreamDefrag *this,StreamerMemPageCounts
                                  "(unsigned)( pool ) < (unsigned)( ( sizeof( *array_counter( pages ) ) + 0 ) )"
                                  ,"pool doesn\'t index ARRAY_COUNT( pages )\n\t%i not in [0, %i)");
             }
-            puVar6 = param_1->pages + (uVar11 & 0xffffffff);
-            uVar5 = param_1->pages[uVar11 & 0xffffffff];
-            if (uVar4 < param_1->pages[uVar11 & 0xffffffff]) {
+            puVar6 = pageAdjust->pages + (uVar11 & 0xffffffff);
+            uVar5 = pageAdjust->pages[uVar11 & 0xffffffff];
+            if (uVar4 < pageAdjust->pages[uVar11 & 0xffffffff]) {
               uVar5 = uVar4;
             }
             if (GPU < SVar8) {
@@ -8417,7 +8412,7 @@ void __thiscall StreamDefrag::GivePages(StreamDefrag *this,StreamerMemPageCounts
 /* WARNING: Enum "StreamItemType": Some values do not have unique names */
 
 streamer_handle_t __thiscall
-StreamDefrag::ReserveHandle(StreamDefrag *this,StreamItemType param_1,int param_2)
+StreamDefrag::ReserveHandle(StreamDefrag *this,StreamItemType type,int assetIndex)
 
 {
   StreamMemPool SVar1;
@@ -8427,7 +8422,7 @@ StreamDefrag::ReserveHandle(StreamDefrag *this,StreamItemType param_1,int param_
   uint in_R9D;
   bool bVar4;
   
-  if (STREAM_ITEM_GENERIC < (StreamItemType)param_2) {
+  if (STREAM_ITEM_GENERIC < (StreamItemType)assetIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0xd6a,
                        ASSERT_TYPE_ASSERT,"(unsigned)( type ) < (unsigned)( MAX_ASSET_TYPE )",
@@ -8468,13 +8463,13 @@ StreamDefrag::ReserveHandle(StreamDefrag *this,StreamItemType param_1,int param_
         puVar2[3] = 0;
         puVar2[4] = 0;
         *puVar2 = *puVar2 | 0x100000;
-        SVar1 = Stream_Alloc_GetItemMemPool((StreamItemType)param_2,in_R9D);
+        SVar1 = Stream_Alloc_GetItemMemPool((StreamItemType)assetIndex,in_R9D);
         *puVar2 = *puVar2 & 0xfff7ffff;
         puVar2[1] = puVar2[1] & 0xfff00000;
         *puVar2 = *puVar2 | (SVar1 & GPU) << 0x13;
-        *(undefined8 *)CONCAT71(in_register_00000011,param_1) = puVar2;
-        puVar2[1] = puVar2[1] | param_2 & 3U | (in_R9D & 0x3ffff) << 2;
-        return (streamer_handle_t)(ulong64)CONCAT71(in_register_00000011,param_1);
+        *(undefined8 *)CONCAT71(in_register_00000011,type) = puVar2;
+        puVar2[1] = puVar2[1] | assetIndex & 3U | (in_R9D & 0x3ffff) << 2;
+        return (streamer_handle_t)(ulong64)CONCAT71(in_register_00000011,type);
       }
       puVar2 = (uint *)(this->mFreePool)._padding_;
     } while (puVar2 != (uint *)0x0);
@@ -8515,7 +8510,7 @@ StreamDefrag::ReserveHandle(StreamDefrag *this,StreamItemType param_1,int param_
 /* WARNING: Enum "StreamModelLod": Some values do not have unique names */
 /* WARNING: Enum "StreamImageMip": Some values do not have unique names */
 
-void __thiscall StreamDefrag::PostLevelUnload(StreamDefrag *this,GfxBackEndData *param_1)
+void __thiscall StreamDefrag::PostLevelUnload(StreamDefrag *this,GfxBackEndData *data)
 
 {
   bool bVar1;
@@ -8544,7 +8539,7 @@ void __thiscall StreamDefrag::PostLevelUnload(StreamDefrag *this,GfxBackEndData 
                        ASSERT_TYPE_ASSERT,"(Stream_BackendQueue_IsInForcedFlush())","%s");
   }
   ValidateRegions(this);
-  HarvestRegions(this,param_1);
+  HarvestRegions(this,data);
   ValidateRegions(this);
   Sys_ProfEndNamedEvent();
   return;
@@ -8571,8 +8566,8 @@ void __thiscall StreamDefrag::PostLevelUnload(StreamDefrag *this,GfxBackEndData 
 
 void __thiscall
 StreamDefrag::FastForwardDefragSteps
-          (StreamDefrag *this,StreamDefragStep param_1,StreamDefragCommand *param_2,
-          StreamDefragAllocNode *param_3,StreamerMemPageCounts *param_4)
+          (StreamDefrag *this,StreamDefragStep step,StreamDefragCommand *removedCmd,
+          StreamDefragAllocNode *node,StreamerMemPageCounts *unmappedPages)
 
 {
   StreamDefragRegion<1> *this_00;
@@ -8582,73 +8577,74 @@ StreamDefrag::FastForwardDefragSteps
   uint uVar4;
   uint uVar5;
   bool bVar6;
-  StreamKey *pSVar7;
-  Stream_Logger_Item_u_0 *pSVar8;
-  uchar *puVar9;
-  uint *puVar10;
-  uint uVar11;
-  longlong lVar12;
+  StreamKey *streamKey;
+  Stream_Logger_Item_u_0 *pSVar7;
+  uchar *address;
+  uint *puVar8;
+  uint uVar9;
+  longlong lVar10;
   Stream_Logger_Item_u_0 local_48;
   Stream_Logger_Item_u_0 SStack_40;
   Stream_Logger_Item local_38;
   
-  if (param_2 == (StreamDefragCommand *)0x0) {
+  if (removedCmd == (StreamDefragCommand *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0xd8b,
                        ASSERT_TYPE_ASSERT,"(removedCmd)","%s");
   }
-  if (param_2->next != 0) {
+  if (removedCmd->next != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0xd8c,
                        ASSERT_TYPE_ASSERT,"(removedCmd->next == 0)","%s");
   }
-  if (param_2->node != param_3) {
+  if (removedCmd->node != node) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0xd8d,
                        ASSERT_TYPE_ASSERT,"(removedCmd->node == node)","%s");
   }
-  if (param_3->moveable == 0) {
+  if (node->moveable == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0xd8e,
                        ASSERT_TYPE_ASSERT,"(node->moveable)","%s");
   }
-  bVar6 = NodeIsValid(param_3);
+  bVar6 = NodeIsValid(node);
   if (!bVar6) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0xd8f,
                        ASSERT_TYPE_ASSERT,"(NodeIsValid( node ))","%s");
   }
-  if (param_3->defragRefCount == 0) {
+  if (node->defragRefCount == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0xd90,
                        ASSERT_TYPE_ASSERT,"(node->defragRefCount > 0)","%s");
   }
-  uVar1 = *(undefined4 *)param_3;
-  this_00 = &this->mAddressSpaces[param_3->memPool].mMoveableRegion;
-  param_3->vAddrOffsetRead = param_3->vAddrOffsetWrite;
-  if (param_1 < UNMAP_OLD_ADDRESS) {
-    *(uint *)param_3 = uVar1 & 0xffbfffff;
+  uVar1 = *(undefined4 *)node;
+  this_00 = &this->mAddressSpaces[node->memPool].mMoveableRegion;
+  node->vAddrOffsetRead = node->vAddrOffsetWrite;
+  if (step < UNMAP_OLD_ADDRESS) {
+    *(uint *)node = uVar1 & 0xffbfffff;
   }
-  if (param_3->defragRefCount == 0) {
+  if (node->defragRefCount == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0xd9d,
                        ASSERT_TYPE_ASSERT,"(node->defragRefCount > 0)","%s");
   }
-  uVar11 = *(uint *)&param_3->field_0x10;
-  *(uint *)&param_3->field_0x10 = (((uVar11 >> 0x16) - 1) * 0x400000 ^ uVar11) & 0xc00000 ^ uVar11;
-  if ((param_1 == UNMAP_OLD_ADDRESS) && (param_3->assetType == 2)) {
-    pSVar7 = DB_GetStreamKeyAtIndex(param_3->assetIndex);
-    StreamKey_UserUnmapOldAddressBackend(pSVar7);
+  uVar9 = *(uint *)&node->field_0x10;
+  *(uint *)&node->field_0x10 = (((uVar9 >> 0x16) - 1) * 0x400000 ^ uVar9) & 0xc00000 ^ uVar9;
+  if ((step == UNMAP_OLD_ADDRESS) && (node->assetType == 2)) {
+    streamKey = DB_GetStreamKeyAtIndex(node->assetIndex);
+    StreamKey_UserUnmapOldAddressBackend(streamKey);
   }
-  TrackDecommitParts(this,param_2,(ulonglong)param_2->vAddrOffsetUnmap,param_2->unmapParts);
-  StreamDefragRegion<1>::OnUnmapOldAddress(this_00,param_2,true);
+  TrackDecommitParts(this,removedCmd,(ulonglong)removedCmd->vAddrOffsetUnmap,removedCmd->unmapParts)
+  ;
+  StreamDefragRegion<1>::OnUnmapOldAddress(this_00,removedCmd,true);
   if (this_00->mDefragInFlightNodeCount == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x7d3,
                        ASSERT_TYPE_ASSERT,"(mDefragInFlightNodeCount > 0)","%s");
   }
   this_00->mDefragInFlightNodeCount = this_00->mDefragInFlightNodeCount - 1;
-  if (param_1 < UNMAP_OLD_ADDRESS) {
+  if (step < UNMAP_OLD_ADDRESS) {
     if (this_00->mDefragInFlightCopyCount == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x7da,
@@ -8656,31 +8652,32 @@ StreamDefrag::FastForwardDefragSteps
     }
     this_00->mDefragInFlightCopyCount = this_00->mDefragInFlightCopyCount - 1;
   }
-  pSVar8 = &Stream_Logger_MakeItem(&local_38,param_3)->field0_0x0;
-  uVar11 = 0;
-  lVar12 = 0;
-  local_48 = *pSVar8;
-  SStack_40 = pSVar8[1];
-  puVar10 = param_4->pages;
-  if (param_4 <= param_4 + 1) {
+  pSVar7 = &Stream_Logger_MakeItem(&local_38,node)->field0_0x0;
+  uVar9 = 0;
+  lVar10 = 0;
+  local_48 = *pSVar7;
+  SStack_40 = pSVar7[1];
+  puVar8 = unmappedPages->pages;
+  if (unmappedPages <= unmappedPages + 1) {
     do {
-      uVar11 = uVar11 + *puVar10;
-      puVar10 = puVar10 + 1;
-      lVar12 = lVar12 + 1;
-    } while (lVar12 != 2);
+      uVar9 = uVar9 + *puVar8;
+      puVar8 = puVar8 + 1;
+      lVar10 = lVar10 + 1;
+    } while (lVar10 != 2);
   }
-  uVar2 = param_2->partSize[3];
-  uVar3 = param_2->partSize[2];
-  uVar4 = param_2->partSize[1];
-  uVar5 = param_2->partSize[0];
-  puVar9 = StrmOffsetToAddress(((undefined4 *)param_3)->memPool,(ulonglong)param_2->vAddrOffsetUnmap
-                              );
+  uVar2 = removedCmd->partSize[3];
+  uVar3 = removedCmd->partSize[2];
+  uVar4 = removedCmd->partSize[1];
+  uVar5 = removedCmd->partSize[0];
+  address = StrmOffsetToAddress(((undefined4 *)node)->memPool,
+                                (ulonglong)removedCmd->vAddrOffsetUnmap);
   Stream_Logger_OnFreeHandleRemoveDefragStep
             ("StreamDefrag::FastForwardDefragSteps",(GfxBackEndData *)0x0,
-             (Stream_Logger_Item *)&local_48,param_1,puVar9,uVar2 + uVar3 + uVar4 + uVar5,uVar11);
-  DecommitParts(this,param_2,(ulonglong)param_2->vAddrOffsetUnmap,param_2->unmapParts,param_4);
+             (Stream_Logger_Item *)&local_48,step,address,uVar2 + uVar3 + uVar4 + uVar5,uVar9);
+  DecommitParts(this,removedCmd,(ulonglong)removedCmd->vAddrOffsetUnmap,removedCmd->unmapParts,
+                unmappedPages);
   RStackThreadSafe<StreamDefragCommand>::Push
-            ((RStackThreadSafe<StreamDefragCommand> *)&this->mDefragPool,param_2);
+            ((RStackThreadSafe<StreamDefragCommand> *)&this->mDefragPool,removedCmd);
   return;
 }
 
@@ -8719,7 +8716,7 @@ StreamDefrag::FastForwardDefragSteps
 /* WARNING: Enum "GfxDrawListType": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-void __thiscall StreamDefrag::FreeHandle(StreamDefrag *this,streamer_handle_t *param_1)
+void __thiscall StreamDefrag::FreeHandle(StreamDefrag *this,streamer_handle_t *handle)
 
 {
   undefined1 *puVar1;
@@ -8730,16 +8727,16 @@ void __thiscall StreamDefrag::FreeHandle(StreamDefrag *this,streamer_handle_t *p
   uchar *puVar6;
   ulong64 uVar7;
   int iVar8;
-  uchar *puVar9;
-  <lambda_71dc78e730b781b2248561fd54876aa7> <Var10;
-  ulonglong uVar11;
-  StreamMemPool SVar12;
-  longlong lVar13;
-  StreamDefragCommand *pSVar14;
+  uchar *addrBegin;
+  <lambda_71dc78e730b781b2248561fd54876aa7> predicateFunc;
+  ulonglong uVar9;
+  StreamMemPool pool;
+  longlong lVar10;
+  StreamDefragCommand *pSVar11;
   StreamDefragRegion<1> *this_00;
-  StreamDefragCommand *pSVar15;
-  ulonglong uVar16;
-  uint uVar17;
+  StreamDefragCommand *pSVar12;
+  ulonglong val;
+  uint uVar13;
   undefined1 auStackY_d8 [32];
   uint local_88;
   uint local_84;
@@ -8753,7 +8750,7 @@ void __thiscall StreamDefrag::FreeHandle(StreamDefrag *this,streamer_handle_t *p
   
   local_78 = 0xfffffffffffffffe;
   local_40 = __security_cookie ^ (ulonglong)auStackY_d8;
-  local_80 = param_1;
+  local_80 = handle;
   bVar3 = Sys_IsMainThread();
   if (!bVar3) {
                     /* WARNING: Subroutine does not return */
@@ -8789,48 +8786,48 @@ void __thiscall StreamDefrag::FreeHandle(StreamDefrag *this,streamer_handle_t *p
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0xdc4,
                        ASSERT_TYPE_ASSERT,"(IsIdle())","%s");
   }
-  <Var10.node = (StreamDefragAllocNode *)param_1->data;
-  if ((<Var10.node < this) || (this->mAddressSpaces <= <Var10.node)) {
+  predicateFunc.node = (StreamDefragAllocNode *)handle->data;
+  if ((predicateFunc.node < this) || (this->mAddressSpaces <= predicateFunc.node)) {
     bVar3 = false;
   }
   else {
     bVar3 = true;
   }
   if (!bVar3) {
-    <Var10.node = (StreamDefragAllocNode *)0x0;
+    predicateFunc.node = (StreamDefragAllocNode *)0x0;
   }
-  if (<Var10.node == (StreamDefragAllocNode *)0x0) {
+  if (predicateFunc.node == (StreamDefragAllocNode *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0xdc8,
                        ASSERT_TYPE_ASSERT,"(node)","%s");
   }
-  bVar3 = NodeIsValid(<Var10.node);
+  bVar3 = NodeIsValid(predicateFunc.node);
   if (!bVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0xdc9,
                        ASSERT_TYPE_ASSERT,"(NodeIsValid( node ))","%s");
   }
-  uVar17 = (<Var10.node)->assetType;
-  if (uVar17 == 0) {
-    bVar3 = Stream_Primer_IsPrimingImageIndex((<Var10.node)->assetIndex);
+  uVar13 = (predicateFunc.node)->assetType;
+  if (uVar13 == 0) {
+    bVar3 = Stream_Primer_IsPrimingImageIndex((predicateFunc.node)->assetIndex);
   }
-  else if (uVar17 == 1) {
-    bVar3 = Stream_Primer_IsPrimingMesh((<Var10.node)->assetIndex);
+  else if (uVar13 == 1) {
+    bVar3 = Stream_Primer_IsPrimingMesh((predicateFunc.node)->assetIndex);
   }
   else {
-    if (uVar17 != 2) {
+    if (uVar13 != 2) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x17b,
                          ASSERT_TYPE_ASSERT,"","unreachable code");
     }
-    bVar3 = Stream_Primer_IsPrimingGeneric((<Var10.node)->assetIndex);
+    bVar3 = Stream_Primer_IsPrimingGeneric((predicateFunc.node)->assetIndex);
   }
   if (bVar3 != false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0xdcb,
                        ASSERT_TYPE_ASSERT,"(!Stream_Defrag_IsPriming( node ))","%s");
   }
-  pSVar4 = &Stream_Logger_MakeItem(&local_60,<Var10.node)->field0_0x0;
+  pSVar4 = &Stream_Logger_MakeItem(&local_60,predicateFunc.node)->field0_0x0;
   local_50 = *pSVar4;
   SStack_48 = pSVar4[1];
   Stream_Logger_OnFreeHandle
@@ -8838,23 +8835,23 @@ void __thiscall StreamDefrag::FreeHandle(StreamDefrag *this,streamer_handle_t *p
   FlushAsyncVA(this,Block,MapsOnly,true);
   FlushAsyncCPUMemCpy(this,Block,true);
   FlushAsyncVA(this,Block,UnmapsOnly,true);
-  if ((<Var10.node)->moveable == 0) {
+  if ((predicateFunc.node)->moveable == 0) {
 LAB_1417703f2:
-    bVar3 = (<Var10.node)->defragRefCount == 0;
+    bVar3 = (predicateFunc.node)->defragRefCount == 0;
   }
   else {
-    bVar3 = (<Var10.node)->defragRefCount == 0;
+    bVar3 = (predicateFunc.node)->defragRefCount == 0;
     if (!bVar3) {
       local_50.m_image = (GfxImage *)0x0;
       pSVar5 = RSList<StreamDefragCommand>::RemoveIf<<lambda_71dc78e730b781b2248561fd54876aa7>_>
-                         (this->mDefragSteps,<Var10);
+                         (this->mDefragSteps,predicateFunc);
       if (pSVar5 != (StreamDefragCommand *)0x0) {
-        pSVar14 = this->mDefragSteps[0].mHead;
-        pSVar15 = (StreamDefragCommand *)0x0;
-        while (pSVar2 = pSVar14, pSVar2 != (StreamDefragCommand *)0x0) {
+        pSVar11 = this->mDefragSteps[0].mHead;
+        pSVar12 = (StreamDefragCommand *)0x0;
+        while (pSVar2 = pSVar11, pSVar2 != (StreamDefragCommand *)0x0) {
           iVar8 = pSVar2->next;
-          if (pSVar2->node == <Var10.node) {
-            RSList<StreamDefragCommand>::RemoveNode(this->mDefragSteps,pSVar2,pSVar15);
+          if (pSVar2->node == predicateFunc.node) {
+            RSList<StreamDefragCommand>::RemoveNode(this->mDefragSteps,pSVar2,pSVar12);
             if (pSVar2->next != 0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_rslist.h",
@@ -8867,44 +8864,45 @@ LAB_1417703f2:
                                ,"%s");
           }
           if (iVar8 == 0) break;
-          pSVar15 = pSVar2;
-          pSVar14 = pSVar2 + iVar8;
+          pSVar12 = pSVar2;
+          pSVar11 = pSVar2 + iVar8;
         }
         if (pSVar5->next != 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0xdea
                              ,ASSERT_TYPE_ASSERT,"(removedCmd->next == 0)","%s");
         }
-        if ((<Var10.node)->vAddrOffsetRead == (<Var10.node)->vAddrOffsetWrite) {
+        if ((predicateFunc.node)->vAddrOffsetRead == (predicateFunc.node)->vAddrOffsetWrite) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0xdee
                              ,ASSERT_TYPE_ASSERT,"(node->vAddrOffsetRead != node->vAddrOffsetWrite)"
                              ,"%s");
         }
-        if (pSVar5->vAddrOffsetUnmap != (<Var10.node)->vAddrOffsetRead) {
+        if (pSVar5->vAddrOffsetUnmap != (predicateFunc.node)->vAddrOffsetRead) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0xdef
                              ,ASSERT_TYPE_ASSERT,
                              "(removedCmd->vAddrOffsetUnmap == node->vAddrOffsetRead)","%s");
         }
-        if ((<Var10.node)->vaReservedPartCount < 0x20U - LZCOUNT(pSVar5->copyParts)) {
+        if ((predicateFunc.node)->vaReservedPartCount < 0x20U - LZCOUNT(pSVar5->copyParts)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0xdf0
                              ,ASSERT_TYPE_ASSERT,
                              "( GetHighestSetPartCount( removedCmd->copyParts ) ) <= ( node->vaReservedPartCount )"
                              ,"%s <= %s\n\t%u, %u");
         }
-        FastForwardDefragSteps(this,COPY,pSVar5,<Var10.node,(StreamerMemPageCounts *)&local_50);
+        FastForwardDefragSteps
+                  (this,COPY,pSVar5,predicateFunc.node,(StreamerMemPageCounts *)&local_50);
       }
       pSVar5 = RSList<StreamDefragCommand>::RemoveIf<<lambda_71dc78e730b781b2248561fd54876aa7>_>
-                         (this->mDefragSteps + 1,<Var10);
+                         (this->mDefragSteps + 1,predicateFunc);
       if (pSVar5 != (StreamDefragCommand *)0x0) {
-        pSVar14 = this->mDefragSteps[1].mHead;
-        pSVar15 = (StreamDefragCommand *)0x0;
-        while (pSVar2 = pSVar14, pSVar2 != (StreamDefragCommand *)0x0) {
+        pSVar11 = this->mDefragSteps[1].mHead;
+        pSVar12 = (StreamDefragCommand *)0x0;
+        while (pSVar2 = pSVar11, pSVar2 != (StreamDefragCommand *)0x0) {
           iVar8 = pSVar2->next;
-          if (pSVar2->node == <Var10.node) {
-            RSList<StreamDefragCommand>::RemoveNode(this->mDefragSteps + 1,pSVar2,pSVar15);
+          if (pSVar2->node == predicateFunc.node) {
+            RSList<StreamDefragCommand>::RemoveNode(this->mDefragSteps + 1,pSVar2,pSVar12);
             if (pSVar2->next != 0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_rslist.h",
@@ -8917,63 +8915,63 @@ LAB_1417703f2:
                                ,"%s");
           }
           if (iVar8 == 0) break;
-          pSVar15 = pSVar2;
-          pSVar14 = pSVar2 + iVar8;
+          pSVar12 = pSVar2;
+          pSVar11 = pSVar2 + iVar8;
         }
         if (pSVar5->next != 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0xdfc
                              ,ASSERT_TYPE_ASSERT,"(removedCmd->next == 0)","%s");
         }
-        if ((<Var10.node)->vAddrOffsetRead == (<Var10.node)->vAddrOffsetWrite) {
+        if ((predicateFunc.node)->vAddrOffsetRead == (predicateFunc.node)->vAddrOffsetWrite) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0xe02
                              ,ASSERT_TYPE_ASSERT,"(node->vAddrOffsetRead != node->vAddrOffsetWrite)"
                              ,"%s");
         }
-        if (pSVar5->vAddrOffsetUnmap != (<Var10.node)->vAddrOffsetRead) {
+        if (pSVar5->vAddrOffsetUnmap != (predicateFunc.node)->vAddrOffsetRead) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0xe03
                              ,ASSERT_TYPE_ASSERT,
                              "(removedCmd->vAddrOffsetUnmap == node->vAddrOffsetRead)","%s");
         }
-        if ((<Var10.node)->vaReservedPartCount < 0x20U - LZCOUNT(pSVar5->copyParts)) {
+        if ((predicateFunc.node)->vaReservedPartCount < 0x20U - LZCOUNT(pSVar5->copyParts)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0xe04
                              ,ASSERT_TYPE_ASSERT,
                              "( GetHighestSetPartCount( removedCmd->copyParts ) ) <= ( node->vaReservedPartCount )"
                              ,"%s <= %s\n\t%u, %u");
         }
-        FastForwardDefragSteps(this,PTR_FIXUP,pSVar5,<Var10.node,(StreamerMemPageCounts *)&local_50)
-        ;
+        FastForwardDefragSteps
+                  (this,PTR_FIXUP,pSVar5,predicateFunc.node,(StreamerMemPageCounts *)&local_50);
       }
-      lVar13 = 2;
+      lVar10 = 2;
 LAB_14177027a:
-      param_1 = local_80;
+      handle = local_80;
       pSVar5 = this->mDefragSteps[2].mHead;
-      pSVar15 = (StreamDefragCommand *)0x0;
+      pSVar12 = (StreamDefragCommand *)0x0;
       do {
-        pSVar14 = pSVar5;
-        if (pSVar14 == (StreamDefragCommand *)0x0) {
+        pSVar11 = pSVar5;
+        if (pSVar11 == (StreamDefragCommand *)0x0) {
 LAB_1417703be:
           iVar8 = 0;
           pSVar4 = &local_50;
           do {
             iVar8 = iVar8 + *(int *)pSVar4;
             pSVar4 = (Stream_Logger_Item_u_0 *)((longlong)pSVar4 + 4);
-            lVar13 = lVar13 + -1;
-          } while (lVar13 != 0);
+            lVar10 = lVar10 + -1;
+          } while (lVar10 != 0);
           if (iVar8 != 0) {
             Mem_Paged_BatchFlush();
           }
           AddPagesToDefragPageSurplus(this,(StreamerMemPageCounts *)&local_50);
           goto LAB_1417703f2;
         }
-        iVar8 = pSVar14->next;
-        if (pSVar14->node == <Var10.node) goto LAB_1417702b1;
+        iVar8 = pSVar11->next;
+        if (pSVar11->node == predicateFunc.node) goto LAB_1417702b1;
         if (iVar8 == 0) goto LAB_1417703be;
-        pSVar5 = pSVar14 + iVar8;
-        pSVar15 = pSVar14;
+        pSVar5 = pSVar11 + iVar8;
+        pSVar12 = pSVar11;
       } while( true );
     }
   }
@@ -8982,27 +8980,27 @@ LAB_1417703be:
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0xe27,
                        ASSERT_TYPE_ASSERT,"(node->defragRefCount == 0)","%s");
   }
-  uVar17 = *(uint *)<Var10.node;
-  SVar12 = ((uint *)<Var10.node)->memPool;
-  if ((<Var10.node)->mappedParts != 0) {
-    puVar6 = StrmOffsetToAddress(SVar12,(ulonglong)(<Var10.node)->vAddrOffsetWrite);
-    uVar11 = 8;
-    uVar17 = 3;
+  uVar13 = *(uint *)predicateFunc.node;
+  pool = ((uint *)predicateFunc.node)->memPool;
+  if ((predicateFunc.node)->mappedParts != 0) {
+    puVar6 = StrmOffsetToAddress(pool,(ulonglong)(predicateFunc.node)->vAddrOffsetWrite);
+    uVar9 = 8;
+    uVar13 = 3;
     do {
-      if (((byte)(*(uint *)<Var10.node >> 0x17) & (byte)uVar11 & 0xf) != 0) {
-        NodeGetPartSizeAndOffset(<Var10.node,uVar17,&local_84,&local_88);
-        puVar9 = puVar6 + local_88;
-        uVar16 = (ulonglong)local_84;
-        if ((<Var10.node)->moveable == 0) {
-          this_00 = (StreamDefragRegion<1> *)&this->mAddressSpaces[SVar12].mFixedRegion;
+      if (((byte)(*(uint *)predicateFunc.node >> 0x17) & (byte)uVar9 & 0xf) != 0) {
+        NodeGetPartSizeAndOffset(predicateFunc.node,uVar13,&local_84,&local_88);
+        addrBegin = puVar6 + local_88;
+        val = (ulonglong)local_84;
+        if ((predicateFunc.node)->moveable == 0) {
+          this_00 = (StreamDefragRegion<1> *)&this->mAddressSpaces[pool].mFixedRegion;
           StreamDefragRegion<0>::AssertValidAddressRange
-                    ((StreamDefragRegion<0> *)this_00,puVar9,puVar9 + uVar16);
+                    ((StreamDefragRegion<0> *)this_00,addrBegin,addrBegin + val);
         }
         else {
-          this_00 = &this->mAddressSpaces[SVar12].mMoveableRegion;
-          StreamDefragRegion<1>::AssertValidAddressRange(this_00,puVar9,puVar9 + uVar16);
+          this_00 = &this->mAddressSpaces[pool].mMoveableRegion;
+          StreamDefragRegion<1>::AssertValidAddressRange(this_00,addrBegin,addrBegin + val);
         }
-        uVar7 = truncate_cast<unsigned___int64,__int64>(uVar16);
+        uVar7 = truncate_cast<unsigned___int64,__int64>(val);
         if (this_00->mVaSizeCommitted < uVar7) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x843
@@ -9017,43 +9015,44 @@ LAB_1417703be:
                              "%s <= %s\n\t%zu, %zu");
         }
       }
-      uVar11 = uVar11 >> 1 | (ulonglong)((uVar11 & 1) != 0) << 0x3f;
-      uVar17 = uVar17 - 1;
-    } while (-1 < (int)uVar17);
-    uVar17 = *(uint *)<Var10.node;
-    param_1 = local_80;
+      uVar9 = uVar9 >> 1 | (ulonglong)((uVar9 & 1) != 0) << 0x3f;
+      uVar13 = uVar13 - 1;
+    } while (-1 < (int)uVar13);
+    uVar13 = *(uint *)predicateFunc.node;
+    handle = local_80;
   }
-  if ((uVar17 >> 0x15 & 1) == 0) {
-    StreamDefragRegion<0>::InvalidateNode(&this->mAddressSpaces[SVar12].mFixedRegion,<Var10.node);
+  if ((uVar13 >> 0x15 & 1) == 0) {
+    StreamDefragRegion<0>::InvalidateNode
+              (&this->mAddressSpaces[pool].mFixedRegion,predicateFunc.node);
   }
   else {
-    UpdateNewTailAddressBeforeMove(this,<Var10.node);
-    StreamDefragRegion<1>::InvalidateNode(&this->mAddressSpaces[SVar12].mMoveableRegion,<Var10.node)
-    ;
+    UpdateNewTailAddressBeforeMove(this,predicateFunc.node);
+    StreamDefragRegion<1>::InvalidateNode
+              (&this->mAddressSpaces[pool].mMoveableRegion,predicateFunc.node);
   }
-  param_1->data = 0;
+  handle->data = 0;
   ScopedCriticalSection::~ScopedCriticalSection(&local_70);
   return;
 LAB_1417702b1:
-  RSList<StreamDefragCommand>::RemoveNode(this->mDefragSteps + 2,pSVar14,pSVar15);
-  if (pSVar14->next != 0) {
+  RSList<StreamDefragCommand>::RemoveNode(this->mDefragSteps + 2,pSVar11,pSVar12);
+  if (pSVar11->next != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_rslist.h",0xef,
                        ASSERT_TYPE_ASSERT,"(node->next == 0)","%s");
   }
-  if ((<Var10.node)->vAddrOffsetWrite != (<Var10.node)->vAddrOffsetRead) {
+  if ((predicateFunc.node)->vAddrOffsetWrite != (predicateFunc.node)->vAddrOffsetRead) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0xe15,
                        ASSERT_TYPE_ASSERT,"(node->vAddrOffsetWrite == node->vAddrOffsetRead)","%s");
   }
-  if (pSVar14->vAddrOffsetUnmap == (<Var10.node)->vAddrOffsetWrite) {
+  if (pSVar11->vAddrOffsetUnmap == (predicateFunc.node)->vAddrOffsetWrite) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0xe16,
                        ASSERT_TYPE_ASSERT,"(removedCmd->vAddrOffsetUnmap != node->vAddrOffsetWrite)"
                        ,"%s");
   }
   FastForwardDefragSteps
-            (this,UNMAP_OLD_ADDRESS,pSVar14,<Var10.node,(StreamerMemPageCounts *)&local_50);
+            (this,UNMAP_OLD_ADDRESS,pSVar11,predicateFunc.node,(StreamerMemPageCounts *)&local_50);
   goto LAB_14177027a;
 }
 
@@ -9076,7 +9075,7 @@ LAB_1417702b1:
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-void __thiscall StreamDefrag::HarvestUnusedNode(StreamDefrag *this,StreamDefragAllocNode *param_1)
+void __thiscall StreamDefrag::HarvestUnusedNode(StreamDefrag *this,StreamDefragAllocNode *node)
 
 {
   longlong lVar1;
@@ -9091,29 +9090,29 @@ void __thiscall StreamDefrag::HarvestUnusedNode(StreamDefrag *this,StreamDefragA
   undefined8 uStack_40;
   undefined4 local_38;
   
-  if (param_1 == (StreamDefragAllocNode *)0x0) {
+  if (node == (StreamDefragAllocNode *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0xe5b,
                        ASSERT_TYPE_ASSERT,"(node)","%s");
   }
-  if (param_1->next != 0) {
+  if (node->next != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0xe5c,
                        ASSERT_TYPE_ASSERT,"(node->next == 0)","%s");
   }
-  if (param_1->defragLockCount != 0) {
+  if (node->defragLockCount != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0xe5d,
                        ASSERT_TYPE_ASSERT,"(node->defragLockCount == 0)","%s");
   }
-  if (param_1->defragRefCount == 0) {
-    bVar3 = NodeIsValid(param_1);
+  if (node->defragRefCount == 0) {
+    bVar3 = NodeIsValid(node);
     if (bVar3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0xe5f,
                          ASSERT_TYPE_ASSERT,"(!NodeIsValid( node ))","%s");
     }
-    pSVar5 = &Stream_Logger_MakeItem(&local_58,param_1)->field0_0x0;
+    pSVar5 = &Stream_Logger_MakeItem(&local_58,node)->field0_0x0;
     local_68 = *pSVar5;
     SStack_60 = pSVar5[1];
     Stream_Logger_OnNodeHarvested
@@ -9121,22 +9120,22 @@ void __thiscall StreamDefrag::HarvestUnusedNode(StreamDefrag *this,StreamDefragA
                (Stream_Logger_Item *)&local_68);
     local_48 = 0;
     uStack_40 = 0;
-    *(undefined8 *)param_1 = 0;
-    param_1->vAddrOffsetRead = 0;
-    param_1->vAddrOffsetWrite = 0;
-    *(undefined4 *)&param_1->field_0x10 = 0;
-    param_1->assetType = 3;
+    *(undefined8 *)node = 0;
+    node->vAddrOffsetRead = 0;
+    node->vAddrOffsetWrite = 0;
+    *(undefined4 *)&node->field_0x10 = 0;
+    node->assetType = 3;
     local_38 = 0;
-    if (param_1->next == 0) {
+    if (node->next == 0) {
       while( true ) {
         lVar1 = (this->mFreePool)._padding_;
         if (lVar1 == 0) {
-          *(uint *)param_1 = *(uint *)param_1 & 0xfff80000;
+          *(uint *)node = *(uint *)node & 0xfff80000;
         }
         else {
-          lVar2 = (lVar1 - (longlong)param_1) / 0x14;
+          lVar2 = (lVar1 - (longlong)node) / 0x14;
           uVar4 = (uint)lVar2;
-          *(uint *)param_1 = uVar4 & 0x7ffff | *(uint *)param_1 & 0xfff80000;
+          *(uint *)node = uVar4 & 0x7ffff | *(uint *)node & 0xfff80000;
           if ((longlong)(int)(uVar4 << 0xd) >> 0xd != lVar2) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_rslist.h",0x2d8
@@ -9148,7 +9147,7 @@ void __thiscall StreamDefrag::HarvestUnusedNode(StreamDefrag *this,StreamDefragA
         LOCK();
         bVar3 = lVar1 == (this->mFreePool)._padding_;
         if (bVar3) {
-          (this->mFreePool)._padding_ = (longlong)param_1;
+          (this->mFreePool)._padding_ = (longlong)node;
         }
         UNLOCK();
         if (bVar3) {
@@ -9200,7 +9199,7 @@ void __thiscall StreamDefrag::HarvestUnusedNode(StreamDefrag *this,StreamDefragA
 /* WARNING: Enum "StreamModelLod": Some values do not have unique names */
 /* WARNING: Enum "StreamImageMip": Some values do not have unique names */
 
-void __thiscall StreamDefrag::HarvestRegions(StreamDefrag *this,GfxBackEndData *param_1)
+void __thiscall StreamDefrag::HarvestRegions(StreamDefrag *this,GfxBackEndData *data)
 
 {
   bool bVar1;
@@ -9221,7 +9220,7 @@ void __thiscall StreamDefrag::HarvestRegions(StreamDefrag *this,GfxBackEndData *
   local_res8 = 2;
   do {
     StreamDefragRegion<0>::DefragAndHarvestFixedRegion<<lambda_09009fe84f0e635445bd8e32c594b83a>_>
-              ((StreamDefragRegion<0> *)(this_00 + 7),param_1,
+              ((StreamDefragRegion<0> *)(this_00 + 7),data,
                (<lambda_09009fe84f0e635445bd8e32c594b83a>)this);
     Sys_ProfBeginNamedEvent(0xff808080,"StreamDefragRegion<1>::HarvestInvalidNodes");
     Stream_Defrag_CheckLocks();
@@ -9353,42 +9352,42 @@ void __thiscall StreamDefrag::ValidateNodes(StreamDefrag *this)
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
 void __thiscall
-<lambda_e364da12fa9e73c6b1c3a10f662161d8>::operator()(void *this,XAssetHeader param_1,void *param_2)
+<lambda_e364da12fa9e73c6b1c3a10f662161d8>::operator()(void *this,XAssetHeader header,void *data)
 
 {
   bool bVar1;
   uint uVar2;
-  TopDownMapData *pTVar3;
+  TopDownMapData *node;
   
-  pTVar3 = (param_1.clipMap)->topDownMapData;
-  if ((pTVar3 < param_2) || ((TopDownMapData *)((longlong)param_2 + 0x325008U) <= pTVar3)) {
+  node = (header.clipMap)->topDownMapData;
+  if ((node < data) || ((TopDownMapData *)((longlong)data + 0x325008U) <= node)) {
     bVar1 = false;
   }
   else {
     bVar1 = true;
   }
   if (!bVar1) {
-    pTVar3 = (TopDownMapData *)0x0;
+    node = (TopDownMapData *)0x0;
   }
-  if (pTVar3 != (TopDownMapData *)0x0) {
-    if (((param_1.mayhem)->numModels >> 6 & 1) == 0) {
+  if (node != (TopDownMapData *)0x0) {
+    if (((header.mayhem)->numModels >> 6 & 1) == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0xe9f,
                          ASSERT_TYPE_ASSERT,"(R_IsStreamedImage( image ))","%s");
     }
-    uVar2 = DB_GetGfxImageIndex(param_1.image);
-    bVar1 = NodeIsValid((StreamDefragAllocNode *)pTVar3);
+    uVar2 = DB_GetGfxImageIndex(header.image);
+    bVar1 = NodeIsValid((StreamDefragAllocNode *)node);
     if (!bVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0xea1,
                          ASSERT_TYPE_ASSERT,"(NodeIsValid( node ))","%s");
     }
-    if (((pTVar3->header).samplesPerAxis & 3) != 0) {
+    if (((node->header).samplesPerAxis & 3) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0xea2,
                          ASSERT_TYPE_ASSERT,"(node->assetType == STREAM_ITEM_IMAGE)","%s");
     }
-    if (((uint)(pTVar3->header).samplesPerAxis >> 2 & 0x3ffff) != uVar2) {
+    if (((uint)(node->header).samplesPerAxis >> 2 & 0x3ffff) != uVar2) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0xea3,
                          ASSERT_TYPE_ASSERT,"(node->assetIndex == imageIndex)","%s");
@@ -9427,11 +9426,10 @@ void __thiscall
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
 void __cdecl
-<lambda_e364da12fa9e73c6b1c3a10f662161d8>::<lambda_invoker_cdecl>
-          (XAssetHeader param_1,void *param_2)
+<lambda_e364da12fa9e73c6b1c3a10f662161d8>::<lambda_invoker_cdecl>(XAssetHeader header,void *data)
 
 {
-  operator()((void *)0x0,param_1,param_2);
+  operator()((void *)0x0,header,data);
   return;
 }
 
@@ -9465,46 +9463,45 @@ void __cdecl
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
 void __thiscall
-<lambda_1d5daba300b73f8cd5a510f5b9676131>::operator()(void *this,XAssetHeader param_1,void *param_2)
+<lambda_1d5daba300b73f8cd5a510f5b9676131>::operator()(void *this,XAssetHeader header,void *data)
 
 {
   XCam *pXVar1;
   bool bVar2;
   uint uVar3;
-  StreamDefragAllocNode *pSVar4;
+  StreamDefragAllocNode *node;
   
-  pXVar1 = (param_1.executionDef)->xcamVictimProne;
+  pXVar1 = (header.executionDef)->xcamVictimProne;
   if (pXVar1 != (XCam *)0x0) {
-    pSVar4 = (StreamDefragAllocNode *)pXVar1->name;
-    if ((pSVar4 < param_2) || ((StreamDefragAllocNode *)((longlong)param_2 + 0x325008U) <= pSVar4))
-    {
+    node = (StreamDefragAllocNode *)pXVar1->name;
+    if ((node < data) || ((StreamDefragAllocNode *)((longlong)data + 0x325008U) <= node)) {
       bVar2 = false;
     }
     else {
       bVar2 = true;
     }
     if (!bVar2) {
-      pSVar4 = (StreamDefragAllocNode *)0x0;
+      node = (StreamDefragAllocNode *)0x0;
     }
-    if (pSVar4 != (StreamDefragAllocNode *)0x0) {
+    if (node != (StreamDefragAllocNode *)0x0) {
       if (((ulonglong)pXVar1->parent_scene & 0x100000000) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0xeb4,
                            ASSERT_TYPE_ASSERT,"(XModelSurfs_IsStreamed( mesh ))","%s");
       }
-      uVar3 = DB_GetXModelSurfsIndex(param_1.modelSurfs);
-      bVar2 = NodeIsValid(pSVar4);
+      uVar3 = DB_GetXModelSurfsIndex(header.modelSurfs);
+      bVar2 = NodeIsValid(node);
       if (!bVar2) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0xeb6,
                            ASSERT_TYPE_ASSERT,"(NodeIsValid( node ))","%s");
       }
-      if (pSVar4->assetType != 1) {
+      if (node->assetType != 1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0xeb7,
                            ASSERT_TYPE_ASSERT,"(node->assetType == STREAM_ITEM_MESH)","%s");
       }
-      if (pSVar4->assetIndex != uVar3) {
+      if (node->assetIndex != uVar3) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0xeb8,
                            ASSERT_TYPE_ASSERT,"(node->assetIndex == meshIndex)","%s");
@@ -9544,11 +9541,10 @@ void __thiscall
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
 void __cdecl
-<lambda_1d5daba300b73f8cd5a510f5b9676131>::<lambda_invoker_cdecl>
-          (XAssetHeader param_1,void *param_2)
+<lambda_1d5daba300b73f8cd5a510f5b9676131>::<lambda_invoker_cdecl>(XAssetHeader header,void *data)
 
 {
-  operator()((void *)0x0,param_1,param_2);
+  operator()((void *)0x0,header,data);
   return;
 }
 
@@ -9582,47 +9578,47 @@ void __cdecl
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
 void __thiscall
-<lambda_fd4d023bbdbab4a325f7c80c81497155>::operator()(void *this,XAssetHeader param_1,void *param_2)
+<lambda_fd4d023bbdbab4a325f7c80c81497155>::operator()(void *this,XAssetHeader header,void *data)
 
 {
   bool bVar1;
   uint uVar2;
-  StreamDefragAllocNode *pSVar3;
+  StreamDefragAllocNode *node;
   
-  pSVar3 = *(StreamDefragAllocNode **)&((param_1.computeShader)->prog).loadDef.programSize;
-  if ((pSVar3 < param_2) || ((StreamDefragAllocNode *)((longlong)param_2 + 0x325008U) <= pSVar3)) {
+  node = *(StreamDefragAllocNode **)&((header.computeShader)->prog).loadDef.programSize;
+  if ((node < data) || ((StreamDefragAllocNode *)((longlong)data + 0x325008U) <= node)) {
     bVar1 = false;
   }
   else {
     bVar1 = true;
   }
   if (!bVar1) {
-    pSVar3 = (StreamDefragAllocNode *)0x0;
+    node = (StreamDefragAllocNode *)0x0;
   }
-  if (pSVar3 != (StreamDefragAllocNode *)0x0) {
-    if (((param_1.streamKey)->flags & 2) != 0) {
+  if (node != (StreamDefragAllocNode *)0x0) {
+    if (((header.streamKey)->flags & 2) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0xec6,
                          ASSERT_TYPE_ASSERT,"(!streamKey->Resident())","%s");
     }
-    if (((param_1.physicsDebugData)->worldMeshDebugData).numGeneralWorldMeshDebugDrawBuffers == 0) {
+    if (((header.physicsDebugData)->worldMeshDebugData).numGeneralWorldMeshDebugDrawBuffers == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0xec7,
                          ASSERT_TYPE_ASSERT,"(streamKey->dataSize > 0)","%s");
     }
-    uVar2 = DB_GetStreamKeyIndex(param_1.streamKey);
-    bVar1 = NodeIsValid(pSVar3);
+    uVar2 = DB_GetStreamKeyIndex(header.streamKey);
+    bVar1 = NodeIsValid(node);
     if (!bVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0xec9,
                          ASSERT_TYPE_ASSERT,"(NodeIsValid( node ))","%s");
     }
-    if (pSVar3->assetType != 2) {
+    if (node->assetType != 2) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0xeca,
                          ASSERT_TYPE_ASSERT,"(node->assetType == STREAM_ITEM_GENERIC)","%s");
     }
-    if (pSVar3->assetIndex != uVar2) {
+    if (node->assetIndex != uVar2) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0xecb,
                          ASSERT_TYPE_ASSERT,"(node->assetIndex == keyIndex)","%s");
@@ -9661,11 +9657,10 @@ void __thiscall
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
 void __cdecl
-<lambda_fd4d023bbdbab4a325f7c80c81497155>::<lambda_invoker_cdecl>
-          (XAssetHeader param_1,void *param_2)
+<lambda_fd4d023bbdbab4a325f7c80c81497155>::<lambda_invoker_cdecl>(XAssetHeader header,void *data)
 
 {
-  operator()((void *)0x0,param_1,param_2);
+  operator()((void *)0x0,header,data);
   return;
 }
 
@@ -9678,17 +9673,17 @@ void __cdecl
 void __thiscall StreamDefrag::ValidateRegions(StreamDefrag *this)
 
 {
+  uchar *start;
   uchar *puVar1;
+  uchar *end;
   uchar *puVar2;
-  uchar *puVar3;
-  uchar *puVar4;
-  dvar_t *pdVar5;
-  bool bVar6;
-  uchar *puVar7;
-  uchar *puVar8;
-  StreamDefragCommand *pSVar9;
-  AddressSpace *pAVar10;
-  ulonglong uVar11;
+  dvar_t *pdVar3;
+  bool bVar4;
+  uchar *start_00;
+  uchar *end_00;
+  StreamDefragCommand *command;
+  AddressSpace *pAVar5;
+  ulonglong uVar6;
   StreamDefragRegion<1> *this_00;
   uint local_res8 [2];
   int local_res10 [2];
@@ -9696,17 +9691,17 @@ void __thiscall StreamDefrag::ValidateRegions(StreamDefrag *this)
   uint *puStack_50;
   int *local_48;
   
-  uVar11 = 0;
+  uVar6 = 0;
   do {
     puStack_50 = local_res8;
-    local_res10[0] = (int)uVar11;
+    local_res10[0] = (int)uVar6;
     local_48 = local_res10;
     local_res8[0] = 0;
     local_58 = this;
-    for (pSVar9 = this->mDefragSteps[local_res10[0]].mHead;
-        ((pSVar9 != (StreamDefragCommand *)0x0 &&
-         (bVar6 = <lambda_815a3987011062f2ed5bf243045eb139>::operator()(&local_58,pSVar9), bVar6))
-        && (pSVar9->next != 0)); pSVar9 = pSVar9 + pSVar9->next) {
+    for (command = this->mDefragSteps[local_res10[0]].mHead;
+        ((command != (StreamDefragCommand *)0x0 &&
+         (bVar4 = <lambda_815a3987011062f2ed5bf243045eb139>::operator()(&local_58,command), bVar4))
+        && (command->next != 0)); command = command + command->next) {
     }
     if (this->mDefragUnmapFrameDepth + 1 + this->mDefragFrameIndex < local_res8[0]) {
                     /* WARNING: Subroutine does not return */
@@ -9715,46 +9710,46 @@ void __thiscall StreamDefrag::ValidateRegions(StreamDefrag *this)
                          "( prevUnmapFrame ) <= ( mDefragFrameIndex + mDefragUnmapFrameDepth + 1 )",
                          "%s <= %s\n\t%u, %u");
     }
-    uVar11 = uVar11 + 1;
-  } while (uVar11 < 3);
-  pAVar10 = this->mAddressSpaces;
-  for (this_00 = &pAVar10->mMoveableRegion;
+    uVar6 = uVar6 + 1;
+  } while (uVar6 < 3);
+  pAVar5 = this->mAddressSpaces;
+  for (this_00 = &pAVar5->mMoveableRegion;
       (RStackPool<StreamNextTailAddress,36> *)this_00 != &this->mNextTailAddressPool;
       this_00 = this_00 + 2) {
     StreamDefragRegion<0>::Validate((StreamDefragRegion<0> *)(this_00 + 1));
     StreamDefragRegion<1>::Validate(this_00);
   }
   ValidateNextTailAddresses(this);
-  pdVar5 = DCONST_DVARBOOL_stream_defragValidateRegionEmptyVAReserve;
+  pdVar3 = DCONST_DVARBOOL_stream_defragValidateRegionEmptyVAReserve;
   if (DCONST_DVARBOOL_stream_defragValidateRegionEmptyVAReserve != (dvar_t *)0x0) {
     Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_stream_defragValidateRegionEmptyVAReserve);
-    if ((pdVar5->current).enabled != false) {
+    if ((pdVar3->current).enabled != false) {
       FlushAsyncVA(this,Block,MapsAndUnmaps,false);
-      pdVar5 = DCONST_DVARBOOL_stream_defragValidateRegionEmptyVAReserve;
-      for (; DCONST_DVARBOOL_stream_defragValidateRegionEmptyVAReserve = pdVar5,
-          (RStackPool<StreamNextTailAddress,36> *)pAVar10 != &this->mNextTailAddressPool;
-          pAVar10 = pAVar10 + 1) {
-        puVar1 = (uchar *)(pAVar10->mMoveableRegion).mAddrBase;
-        puVar2 = (uchar *)(pAVar10->mMoveableRegion).mAddrEnd;
-        puVar3 = (uchar *)(pAVar10->mMoveableRegion).mAddrTail;
-        puVar4 = (uchar *)(pAVar10->mMoveableRegion).mAddrHead;
-        if (pdVar5 == (dvar_t *)0x0) {
+      pdVar3 = DCONST_DVARBOOL_stream_defragValidateRegionEmptyVAReserve;
+      for (; DCONST_DVARBOOL_stream_defragValidateRegionEmptyVAReserve = pdVar3,
+          (RStackPool<StreamNextTailAddress,36> *)pAVar5 != &this->mNextTailAddressPool;
+          pAVar5 = pAVar5 + 1) {
+        start = (uchar *)(pAVar5->mMoveableRegion).mAddrBase;
+        puVar1 = (uchar *)(pAVar5->mMoveableRegion).mAddrEnd;
+        end = (uchar *)(pAVar5->mMoveableRegion).mAddrTail;
+        puVar2 = (uchar *)(pAVar5->mMoveableRegion).mAddrHead;
+        if (pdVar3 == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                              ASSERT_TYPE_ASSERT,"(dvar)",
                              "%s\n\tDvar %s accessed after deregistration");
         }
-        Dvar_CheckFrontendServerThread(pdVar5);
-        if ((pdVar5->current).enabled != false) {
-          puVar7 = puVar1;
-          puVar8 = puVar2;
-          if (((puVar4 != puVar3) && (puVar7 = puVar4, puVar8 = puVar3, puVar3 < puVar4)) &&
-             (puVar8 = puVar2, puVar3 != puVar1)) {
-            Mem_Paged_CheckUnaliasedDecommittedSubPageMemory(puVar1,puVar3);
+        Dvar_CheckFrontendServerThread(pdVar3);
+        if ((pdVar3->current).enabled != false) {
+          start_00 = start;
+          end_00 = puVar1;
+          if (((puVar2 != end) && (start_00 = puVar2, end_00 = end, end < puVar2)) &&
+             (end_00 = puVar1, end != start)) {
+            Mem_Paged_CheckUnaliasedDecommittedSubPageMemory(start,end);
           }
-          Mem_Paged_CheckUnaliasedDecommittedSubPageMemory(puVar7,puVar8);
+          Mem_Paged_CheckUnaliasedDecommittedSubPageMemory(start_00,end_00);
         }
-        pdVar5 = DCONST_DVARBOOL_stream_defragValidateRegionEmptyVAReserve;
+        pdVar3 = DCONST_DVARBOOL_stream_defragValidateRegionEmptyVAReserve;
       }
     }
     return;
@@ -9773,29 +9768,29 @@ void __thiscall StreamDefrag::ValidateDefragSteps(StreamDefrag *this)
 
 {
   bool bVar1;
-  StreamDefragCommand *pSVar2;
-  ulonglong uVar3;
+  StreamDefragCommand *command;
+  ulonglong uVar2;
   uint local_res10 [2];
   int local_res18 [4];
   StreamDefrag *local_48;
   uint *puStack_40;
   int *local_38;
   
-  uVar3 = 0;
+  uVar2 = 0;
   while( true ) {
     puStack_40 = local_res10;
-    local_res18[0] = (int)uVar3;
+    local_res18[0] = (int)uVar2;
     local_38 = local_res18;
     local_res10[0] = 0;
     local_48 = this;
-    for (pSVar2 = this->mDefragSteps[local_res18[0]].mHead;
-        ((pSVar2 != (StreamDefragCommand *)0x0 &&
-         (bVar1 = <lambda_815a3987011062f2ed5bf243045eb139>::operator()(&local_48,pSVar2), bVar1))
-        && (pSVar2->next != 0)); pSVar2 = pSVar2 + pSVar2->next) {
+    for (command = this->mDefragSteps[local_res18[0]].mHead;
+        ((command != (StreamDefragCommand *)0x0 &&
+         (bVar1 = <lambda_815a3987011062f2ed5bf243045eb139>::operator()(&local_48,command), bVar1))
+        && (command->next != 0)); command = command + command->next) {
     }
     if (this->mDefragUnmapFrameDepth + 1 + this->mDefragFrameIndex < local_res10[0]) break;
-    uVar3 = uVar3 + 1;
-    if (2 < uVar3) {
+    uVar2 = uVar2 + 1;
+    if (2 < uVar2) {
       return;
     }
   }
@@ -9810,78 +9805,78 @@ void __thiscall StreamDefrag::ValidateDefragSteps(StreamDefrag *this)
 // 141766600  operator()  (stream/stream_defrag.cpp:3822)
 
 bool __thiscall
-<lambda_815a3987011062f2ed5bf243045eb139>::operator()(void *this,StreamDefragCommand *param_1)
+<lambda_815a3987011062f2ed5bf243045eb139>::operator()(void *this,StreamDefragCommand *command)
 
 {
   StreamDefragRegion<1> *this_00;
   undefined4 uVar1;
-  StreamDefragAllocNode *pSVar2;
+  StreamDefragAllocNode *node;
+  uint uVar2;
   uint uVar3;
-  uint uVar4;
-  char *pcVar5;
+  char *fmt;
+  ulong64 uVar4;
+  uchar *puVar5;
   ulong64 uVar6;
-  uchar *puVar7;
+  ulong64 uVar7;
   ulong64 uVar8;
-  ulong64 uVar9;
-  ulong64 uVar10;
-  int iVar11;
-  ulong64 *puVar12;
-  ulonglong uVar13;
-  char *pcVar14;
+  int line;
+  ulong64 *puVar9;
+  ulonglong uVar10;
+  char *expr;
   
-  pSVar2 = param_1->node;
-  if (param_1->unmapFrame < *(uint *)(*(longlong *)this + 0x333620)) {
+  node = command->node;
+  if (command->unmapFrame < *(uint *)(*(longlong *)this + 0x333620)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0xef2,
                        ASSERT_TYPE_ASSERT,"( command->unmapFrame ) >= ( mDefragFrameIndex )",
                        "%s >= %s\n\t%u, %u");
   }
-  uVar3 = **(uint **)((longlong)this + 8);
-  if ((uVar3 == 0) || (1 < **(uint **)((longlong)this + 0x10))) {
-    if (uVar3 <= param_1->unmapFrame) goto LAB_14176672d;
-    pcVar14 = "( prevUnmapFrame ) <= ( command->unmapFrame )";
-    iVar11 = 0xef9;
-    pcVar5 = "%s <= %s\n\t%u, %u";
+  uVar2 = **(uint **)((longlong)this + 8);
+  if ((uVar2 == 0) || (1 < **(uint **)((longlong)this + 0x10))) {
+    if (uVar2 <= command->unmapFrame) goto LAB_14176672d;
+    expr = "( prevUnmapFrame ) <= ( command->unmapFrame )";
+    line = 0xef9;
+    fmt = "%s <= %s\n\t%u, %u";
   }
   else {
-    if (uVar3 == param_1->unmapFrame) {
+    if (uVar2 == command->unmapFrame) {
 LAB_14176672d:
-      **(uint **)((longlong)this + 8) = param_1->unmapFrame;
-      uVar3 = NodeGetMaxVaSize(pSVar2);
-      uVar4 = NodeGetVaSizeForParts(pSVar2,param_1->vaReservedPartCountUnmap);
-      if (param_1->vAddrUnmapEndAlignLog2 == 0) {
-        uVar6 = 0x10;
+      **(uint **)((longlong)this + 8) = command->unmapFrame;
+      uVar2 = NodeGetMaxVaSize(node);
+      uVar3 = NodeGetVaSizeForParts(node,command->vaReservedPartCountUnmap);
+      if (command->vAddrUnmapEndAlignLog2 == 0) {
+        uVar4 = 0x10;
       }
       else {
-        uVar6 = BitDecodeAlignment(param_1->vAddrUnmapEndAlignLog2);
+        uVar4 = BitDecodeAlignment(command->vAddrUnmapEndAlignLog2);
       }
-      puVar7 = StrmOffsetToAddress(pSVar2->memPool,(ulonglong)param_1->vAddrOffsetUnmap);
-      uVar6 = AlignUp<unsigned___int64>
-                        ((ulong64)(puVar7 + ((ulonglong)uVar3 - (ulonglong)uVar4) + uVar4),uVar6);
-      uVar13 = param_1->node->memPool;
-      puVar12 = *(ulong64 **)(*(longlong *)this + (uVar13 + 0x32557) * 0x10);
-      if (puVar12 != (ulong64 *)0x0) {
+      puVar5 = StrmOffsetToAddress(node->memPool,(ulonglong)command->vAddrOffsetUnmap);
+      uVar4 = AlignUp<unsigned___int64>
+                        ((ulong64)(puVar5 + ((ulonglong)uVar2 - (ulonglong)uVar3) + uVar3),uVar4);
+      uVar10 = command->node->memPool;
+      puVar9 = *(ulong64 **)(*(longlong *)this + (uVar10 + 0x32557) * 0x10);
+      if (puVar9 != (ulong64 *)0x0) {
         do {
-          if (*(uint *)((longlong)puVar12 + 0x14) == param_1->unmapFrame) {
-            if (param_1->isForNonTailNodeVaResize == 0) {
-              this_00 = (StreamDefragRegion<1> *)(uVar13 * 0x100 + 0x325008 + *(longlong *)this);
-              uVar8 = StreamDefragRegion<1>::CircularAddressDistance
-                                (this_00,this_00->mAddrTail,*puVar12);
-              uVar9 = StreamDefragRegion<1>::CircularAddressDistance
-                                (this_00,this_00->mAddrTail,puVar12[1]);
-              uVar10 = StreamDefragRegion<1>::CircularAddressDistance
-                                 (this_00,this_00->mAddrTail,
-                                  (ulong64)(puVar7 + ((ulonglong)uVar3 - (ulonglong)uVar4)));
+          if (*(uint *)((longlong)puVar9 + 0x14) == command->unmapFrame) {
+            if (command->isForNonTailNodeVaResize == 0) {
+              this_00 = (StreamDefragRegion<1> *)(uVar10 * 0x100 + 0x325008 + *(longlong *)this);
               uVar6 = StreamDefragRegion<1>::CircularAddressDistance
-                                (this_00,this_00->mAddrTail,uVar6);
-              if (uVar9 < uVar10) {
+                                (this_00,this_00->mAddrTail,*puVar9);
+              uVar7 = StreamDefragRegion<1>::CircularAddressDistance
+                                (this_00,this_00->mAddrTail,puVar9[1]);
+              uVar8 = StreamDefragRegion<1>::CircularAddressDistance
+                                (this_00,this_00->mAddrTail,
+                                 (ulong64)(puVar5 + ((ulonglong)uVar2 - (ulonglong)uVar3)));
+              uVar4 = StreamDefragRegion<1>::CircularAddressDistance
+                                (this_00,this_00->mAddrTail,uVar4);
+              if (uVar7 < uVar8) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp"
                                    ,0xf17,ASSERT_TYPE_ASSERT,
                                    "( unmapNodeAddrBeginDist ) <= ( nextTailEndDist )",
                                    "%s <= %s\n\t%llx, %llx");
               }
-              if (uVar6 < uVar8) {
+              if (uVar4 < uVar6) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp"
                                    ,0xf18,ASSERT_TYPE_ASSERT,
@@ -9891,8 +9886,8 @@ LAB_14176672d:
             }
             return true;
           }
-        } while (((short)puVar12[2] != 0) &&
-                (puVar12 = puVar12 + (longlong)(short)puVar12[2] * 3, puVar12 != (ulong64 *)0x0));
+        } while (((short)puVar9[2] != 0) &&
+                (puVar9 = puVar9 + (longlong)(short)puVar9[2] * 3, puVar9 != (ulong64 *)0x0));
       }
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0xf08,
@@ -9900,13 +9895,13 @@ LAB_14176672d:
                          "Couldn\'t find a next-tail-address for unmap frame %u. Current defrag frame index %u.\n"
                         );
     }
-    pcVar14 = "( prevUnmapFrame ) == ( command->unmapFrame )";
-    iVar11 = 0xef5;
-    pcVar5 = "%s == %s\n\t%u, %u";
+    expr = "( prevUnmapFrame ) == ( command->unmapFrame )";
+    line = 0xef5;
+    fmt = "%s == %s\n\t%u, %u";
   }
                     /* WARNING: Subroutine does not return */
-  CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",iVar11,
-                     ASSERT_TYPE_ASSERT,pcVar14,pcVar5);
+  CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",line,
+                     ASSERT_TYPE_ASSERT,expr,fmt);
 }
 
 
@@ -9917,34 +9912,34 @@ LAB_14176672d:
 void __thiscall StreamDefrag::ValidateNextTailAddresses(StreamDefrag *this)
 
 {
-  StreamDefragAllocNode *pSVar1;
+  StreamDefragAllocNode *node;
+  uint uVar1;
   uint uVar2;
-  uint uVar3;
-  uchar *puVar4;
+  uchar *puVar3;
   RList<StreamNextTailAddress> *this_00;
-  StreamDefragRegion<1> *pSVar5;
-  ulonglong uVar6;
+  StreamDefragRegion<1> *pSVar4;
+  ulonglong uVar5;
   StreamNextTailAddress *local_res10;
   <lambda_7b0187d96472505d06c2a83b210df050> local_48;
   
   this_00 = this->mNextTailAddresses;
-  uVar6 = 0;
-  pSVar5 = &this->mAddressSpaces[0].mMoveableRegion;
+  uVar5 = 0;
+  pSVar4 = &this->mAddressSpaces[0].mMoveableRegion;
   do {
     if (this_00->mTail != (StreamNextTailAddress *)0x0) {
       local_48.prev = &local_res10;
       local_res10 = (StreamNextTailAddress *)0x0;
       local_48.__this = (StreamDefrag_conflict *)this;
-      local_48.moveableRegion = pSVar5;
+      local_48.moveableRegion = pSVar4;
       RList<StreamNextTailAddress>::IterateFrontToBack<<lambda_7b0187d96472505d06c2a83b210df050>_>
                 (this_00,&local_48);
-      pSVar1 = (((StreamDefragRegion<1> *)&pSVar5->mAllocations)->mAllocations).mHead;
-      if (((pSVar1 != (StreamDefragAllocNode *)0x0) && (pSVar1->valid != 0)) &&
-         (pSVar1->vAddrOffsetRead == pSVar1->vAddrOffsetWrite)) {
-        uVar2 = NodeGetMaxVaSize(pSVar1);
-        uVar3 = NodeGetVaSizeForParts(pSVar1,pSVar1->vaReservedPartCount);
-        puVar4 = StrmOffsetToAddress((StreamMemPool)uVar6,(ulonglong)pSVar1->vAddrOffsetRead);
-        if ((uchar *)local_res10->vAddrNextTail != puVar4 + ((ulonglong)uVar2 - (ulonglong)uVar3)) {
+      node = (((StreamDefragRegion<1> *)&pSVar4->mAllocations)->mAllocations).mHead;
+      if (((node != (StreamDefragAllocNode *)0x0) && (node->valid != 0)) &&
+         (node->vAddrOffsetRead == node->vAddrOffsetWrite)) {
+        uVar1 = NodeGetMaxVaSize(node);
+        uVar2 = NodeGetVaSizeForParts(node,node->vaReservedPartCount);
+        puVar3 = StrmOffsetToAddress((StreamMemPool)uVar5,(ulonglong)node->vAddrOffsetRead);
+        if ((uchar *)local_res10->vAddrNextTail != puVar3 + ((ulonglong)uVar1 - (ulonglong)uVar2)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0xf49
                              ,ASSERT_TYPE_ASSERT,
@@ -9953,10 +9948,10 @@ void __thiscall StreamDefrag::ValidateNextTailAddresses(StreamDefrag *this)
         }
       }
     }
-    uVar6 = uVar6 + 1;
-    pSVar5 = pSVar5 + 2;
+    uVar5 = uVar5 + 1;
+    pSVar4 = pSVar4 + 2;
     this_00 = this_00 + 1;
-  } while (uVar6 < 2);
+  } while (uVar5 < 2);
   return;
 }
 
@@ -9970,33 +9965,33 @@ void __thiscall StreamDefrag::ValidateRegionsEmptyVAReserve(StreamDefrag *this)
 
 {
   undefined8 *puVar1;
+  uchar *start;
   uchar *puVar2;
+  uchar *end;
   uchar *puVar3;
-  uchar *puVar4;
-  uchar *puVar5;
-  dvar_t *pdVar6;
-  uchar *puVar7;
-  uchar *puVar8;
-  ulong64 *puVar9;
+  dvar_t *pdVar4;
+  uchar *start_00;
+  uchar *end_00;
+  ulong64 *puVar5;
   
-  pdVar6 = DCONST_DVARBOOL_stream_defragValidateRegionEmptyVAReserve;
+  pdVar4 = DCONST_DVARBOOL_stream_defragValidateRegionEmptyVAReserve;
   if (DCONST_DVARBOOL_stream_defragValidateRegionEmptyVAReserve == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_stream_defragValidateRegionEmptyVAReserve);
-  if ((pdVar6->current).enabled != false) {
+  if ((pdVar4->current).enabled != false) {
     FlushAsyncVA(this,Block,MapsAndUnmaps,false);
     if ((RStackPool<StreamNextTailAddress,36> *)this->mAddressSpaces != &this->mNextTailAddressPool)
     {
-      puVar9 = &this->mAddressSpaces[0].mMoveableRegion.mAddrEnd;
+      puVar5 = &this->mAddressSpaces[0].mMoveableRegion.mAddrEnd;
       do {
-        pdVar6 = DCONST_DVARBOOL_stream_defragValidateRegionEmptyVAReserve;
-        puVar2 = (uchar *)puVar9[-1];
-        puVar3 = (uchar *)*puVar9;
-        puVar4 = (uchar *)puVar9[1];
-        puVar5 = (uchar *)puVar9[2];
+        pdVar4 = DCONST_DVARBOOL_stream_defragValidateRegionEmptyVAReserve;
+        start = (uchar *)puVar5[-1];
+        puVar2 = (uchar *)*puVar5;
+        end = (uchar *)puVar5[1];
+        puVar3 = (uchar *)puVar5[2];
         if (DCONST_DVARBOOL_stream_defragValidateRegionEmptyVAReserve == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -10004,17 +9999,17 @@ void __thiscall StreamDefrag::ValidateRegionsEmptyVAReserve(StreamDefrag *this)
                              "%s\n\tDvar %s accessed after deregistration");
         }
         Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_stream_defragValidateRegionEmptyVAReserve);
-        if ((pdVar6->current).enabled != false) {
-          puVar7 = puVar2;
-          puVar8 = puVar3;
-          if (((puVar5 != puVar4) && (puVar7 = puVar5, puVar8 = puVar4, puVar4 < puVar5)) &&
-             (puVar8 = puVar3, puVar4 != puVar2)) {
-            Mem_Paged_CheckUnaliasedDecommittedSubPageMemory(puVar2,puVar4);
+        if ((pdVar4->current).enabled != false) {
+          start_00 = start;
+          end_00 = puVar2;
+          if (((puVar3 != end) && (start_00 = puVar3, end_00 = end, end < puVar3)) &&
+             (end_00 = puVar2, end != start)) {
+            Mem_Paged_CheckUnaliasedDecommittedSubPageMemory(start,end);
           }
-          Mem_Paged_CheckUnaliasedDecommittedSubPageMemory(puVar7,puVar8);
+          Mem_Paged_CheckUnaliasedDecommittedSubPageMemory(start_00,end_00);
         }
-        puVar1 = puVar9 + 0x1b;
-        puVar9 = puVar9 + 0x20;
+        puVar1 = puVar5 + 0x1b;
+        puVar5 = puVar5 + 0x20;
       } while ((RStackPool<StreamNextTailAddress,36> *)puVar1 != &this->mNextTailAddressPool);
     }
   }
@@ -10028,8 +10023,8 @@ void __thiscall StreamDefrag::ValidateRegionsEmptyVAReserve(StreamDefrag *this)
 
 void __thiscall
 StreamDefrag::GetRegionStats
-          (StreamDefrag *this,StreamMemPool param_1,StreamDefragRegionStats *param_2,
-          StreamDefragRegionStats *param_3)
+          (StreamDefrag *this,StreamMemPool pool,StreamDefragRegionStats *outFixedRegionStats,
+          StreamDefragRegionStats *outMoveableRegionStats)
 
 {
   ulong64 uVar1;
@@ -10037,49 +10032,49 @@ StreamDefrag::GetRegionStats
   
   local_res10[0] = 0;
   <lambda_4bffae980443db749cd7c9aa8d707210>::operator()<StreamDefragRegion<0>_>
-            (local_res10,&this->mAddressSpaces[param_1].mFixedRegion,param_2);
-  param_3->baseAddress = this->mAddressSpaces[param_1].mMoveableRegion.mAddrBase;
-  param_3->endAddress = this->mAddressSpaces[param_1].mMoveableRegion.mAddrEnd;
-  param_3->tailAddress = this->mAddressSpaces[param_1].mMoveableRegion.mAddrTail;
-  param_3->headAddress = this->mAddressSpaces[param_1].mMoveableRegion.mAddrHead;
-  param_3->reserved =
-       this->mAddressSpaces[param_1].mMoveableRegion.mAddrEnd -
-       this->mAddressSpaces[param_1].mMoveableRegion.mAddrBase;
-  uVar1 = StreamDefragRegion<1>::GetVASizeAllocated(&this->mAddressSpaces[param_1].mMoveableRegion);
-  param_3->allocated = uVar1;
-  if ((this->mAddressSpaces[param_1].mMoveableRegion.mVaSizeUsed & 0xf) != 0) {
+            (local_res10,&this->mAddressSpaces[pool].mFixedRegion,outFixedRegionStats);
+  outMoveableRegionStats->baseAddress = this->mAddressSpaces[pool].mMoveableRegion.mAddrBase;
+  outMoveableRegionStats->endAddress = this->mAddressSpaces[pool].mMoveableRegion.mAddrEnd;
+  outMoveableRegionStats->tailAddress = this->mAddressSpaces[pool].mMoveableRegion.mAddrTail;
+  outMoveableRegionStats->headAddress = this->mAddressSpaces[pool].mMoveableRegion.mAddrHead;
+  outMoveableRegionStats->reserved =
+       this->mAddressSpaces[pool].mMoveableRegion.mAddrEnd -
+       this->mAddressSpaces[pool].mMoveableRegion.mAddrBase;
+  uVar1 = StreamDefragRegion<1>::GetVASizeAllocated(&this->mAddressSpaces[pool].mMoveableRegion);
+  outMoveableRegionStats->allocated = uVar1;
+  if ((this->mAddressSpaces[pool].mMoveableRegion.mVaSizeUsed & 0xf) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x861,
                        ASSERT_TYPE_ASSERT,"(mVaSizeUsed % MIN_DEFRAG_ALIGNMENT == 0)","%s");
   }
-  param_3->used = this->mAddressSpaces[param_1].mMoveableRegion.mVaSizeUsed;
-  if ((this->mAddressSpaces[param_1].mMoveableRegion.mVaSizeCommitted & 0xf) != 0) {
+  outMoveableRegionStats->used = this->mAddressSpaces[pool].mMoveableRegion.mVaSizeUsed;
+  if ((this->mAddressSpaces[pool].mMoveableRegion.mVaSizeCommitted & 0xf) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x871,
                        ASSERT_TYPE_ASSERT,"(mVaSizeCommitted % MIN_DEFRAG_ALIGNMENT == 0)","%s");
   }
-  param_3->committed = this->mAddressSpaces[param_1].mMoveableRegion.mVaSizeCommitted;
-  if ((this->mAddressSpaces[param_1].mMoveableRegion.mVaSizeAlignWaste & 0xf) != 0) {
+  outMoveableRegionStats->committed = this->mAddressSpaces[pool].mMoveableRegion.mVaSizeCommitted;
+  if ((this->mAddressSpaces[pool].mMoveableRegion.mVaSizeAlignWaste & 0xf) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x877,
                        ASSERT_TYPE_ASSERT,"(mVaSizeAlignWaste % MIN_DEFRAG_ALIGNMENT == 0)","%s");
   }
-  param_3->alignWaste = this->mAddressSpaces[param_1].mMoveableRegion.mVaSizeAlignWaste;
-  if ((this->mAddressSpaces[param_1].mMoveableRegion.mVaSizeFullyUnmapped & 0xf) != 0) {
+  outMoveableRegionStats->alignWaste = this->mAddressSpaces[pool].mMoveableRegion.mVaSizeAlignWaste;
+  if ((this->mAddressSpaces[pool].mMoveableRegion.mVaSizeFullyUnmapped & 0xf) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x87d,
                        ASSERT_TYPE_ASSERT,"(mVaSizeFullyUnmapped % MIN_DEFRAG_ALIGNMENT == 0)","%s")
     ;
   }
-  param_3->fullyUnmappedNotYetReleased =
-       this->mAddressSpaces[param_1].mMoveableRegion.mVaSizeFullyUnmapped;
-  uVar1 = StreamDefragRegion<1>::GetVASizeFragmentation
-                    (&this->mAddressSpaces[param_1].mMoveableRegion);
-  param_3->fragmentation = uVar1;
-  param_3->inFlightDefragMoveCount =
-       this->mAddressSpaces[param_1].mMoveableRegion.mDefragInFlightNodeCount;
-  param_3->inFlightDefragCopyCount =
-       this->mAddressSpaces[param_1].mMoveableRegion.mDefragInFlightCopyCount;
+  outMoveableRegionStats->fullyUnmappedNotYetReleased =
+       this->mAddressSpaces[pool].mMoveableRegion.mVaSizeFullyUnmapped;
+  uVar1 = StreamDefragRegion<1>::GetVASizeFragmentation(&this->mAddressSpaces[pool].mMoveableRegion)
+  ;
+  outMoveableRegionStats->fragmentation = uVar1;
+  outMoveableRegionStats->inFlightDefragMoveCount =
+       this->mAddressSpaces[pool].mMoveableRegion.mDefragInFlightNodeCount;
+  outMoveableRegionStats->inFlightDefragCopyCount =
+       this->mAddressSpaces[pool].mMoveableRegion.mDefragInFlightCopyCount;
   return;
 }
 
@@ -10088,56 +10083,56 @@ StreamDefrag::GetRegionStats
 
 void __thiscall
 <lambda_4bffae980443db749cd7c9aa8d707210>::operator()<StreamDefragRegion<0>_>
-          (void *this,StreamDefragRegion<0> *param_1,StreamDefragRegionStats *param_2)
+          (void *this,StreamDefragRegion<0> *region,StreamDefragRegionStats *outStats)
 
 {
   ulong64 uVar1;
   ulonglong uVar2;
   
-  param_2->baseAddress = param_1->mAddrBase;
-  param_2->endAddress = param_1->mAddrEnd;
-  param_2->tailAddress = param_1->mAddrTail;
-  param_2->headAddress = param_1->mAddrHead;
-  param_2->reserved = param_1->mAddrEnd - param_1->mAddrBase;
-  uVar1 = StreamDefragRegion<0>::GetVASizeAllocated(param_1);
-  param_2->allocated = uVar1;
-  if ((param_1->mVaSizeUsed & 0xf) != 0) {
+  outStats->baseAddress = region->mAddrBase;
+  outStats->endAddress = region->mAddrEnd;
+  outStats->tailAddress = region->mAddrTail;
+  outStats->headAddress = region->mAddrHead;
+  outStats->reserved = region->mAddrEnd - region->mAddrBase;
+  uVar1 = StreamDefragRegion<0>::GetVASizeAllocated(region);
+  outStats->allocated = uVar1;
+  if ((region->mVaSizeUsed & 0xf) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x861,
                        ASSERT_TYPE_ASSERT,"(mVaSizeUsed % MIN_DEFRAG_ALIGNMENT == 0)","%s");
   }
-  param_2->used = param_1->mVaSizeUsed;
-  if ((param_1->mVaSizeCommitted & 0xf) != 0) {
+  outStats->used = region->mVaSizeUsed;
+  if ((region->mVaSizeCommitted & 0xf) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x871,
                        ASSERT_TYPE_ASSERT,"(mVaSizeCommitted % MIN_DEFRAG_ALIGNMENT == 0)","%s");
   }
-  param_2->committed = param_1->mVaSizeCommitted;
-  if ((param_1->mVaSizeAlignWaste & 0xf) != 0) {
+  outStats->committed = region->mVaSizeCommitted;
+  if ((region->mVaSizeAlignWaste & 0xf) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x877,
                        ASSERT_TYPE_ASSERT,"(mVaSizeAlignWaste % MIN_DEFRAG_ALIGNMENT == 0)","%s");
   }
-  param_2->alignWaste = param_1->mVaSizeAlignWaste;
-  if ((param_1->mVaSizeFullyUnmapped & 0xf) != 0) {
+  outStats->alignWaste = region->mVaSizeAlignWaste;
+  if ((region->mVaSizeFullyUnmapped & 0xf) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x87d,
                        ASSERT_TYPE_ASSERT,"(mVaSizeFullyUnmapped % MIN_DEFRAG_ALIGNMENT == 0)","%s")
     ;
   }
-  param_2->fullyUnmappedNotYetReleased = param_1->mVaSizeFullyUnmapped;
-  uVar1 = StreamDefragRegion<0>::GetVASizeAllocated(param_1);
-  if ((param_1->mVaSizeCommitted & 0xf) != 0) {
+  outStats->fullyUnmappedNotYetReleased = region->mVaSizeFullyUnmapped;
+  uVar1 = StreamDefragRegion<0>::GetVASizeAllocated(region);
+  if ((region->mVaSizeCommitted & 0xf) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x871,
                        ASSERT_TYPE_ASSERT,"(mVaSizeCommitted % MIN_DEFRAG_ALIGNMENT == 0)","%s");
   }
-  if ((param_1->mVaSizeAlignWaste & 0xf) != 0) {
+  if ((region->mVaSizeAlignWaste & 0xf) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x877,
                        ASSERT_TYPE_ASSERT,"(mVaSizeAlignWaste % MIN_DEFRAG_ALIGNMENT == 0)","%s");
   }
-  uVar2 = param_1->mVaSizeAlignWaste + param_1->mVaSizeCommitted;
+  uVar2 = region->mVaSizeAlignWaste + region->mVaSizeCommitted;
   if (uVar1 < uVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x8a1,
@@ -10151,9 +10146,9 @@ void __thiscall
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x8ae,
                        ASSERT_TYPE_ASSERT,"(fragmentation % MIN_DEFRAG_ALIGNMENT == 0)","%s");
   }
-  param_2->fragmentation = uVar2;
-  param_2->inFlightDefragMoveCount = param_1->mDefragInFlightNodeCount;
-  param_2->inFlightDefragCopyCount = param_1->mDefragInFlightCopyCount;
+  outStats->fragmentation = uVar2;
+  outStats->inFlightDefragMoveCount = region->mDefragInFlightNodeCount;
+  outStats->inFlightDefragCopyCount = region->mDefragInFlightCopyCount;
   return;
 }
 
@@ -10168,7 +10163,7 @@ void __thiscall
 
 void __thiscall
 StreamDefrag::FlushAsyncVA
-          (StreamDefrag *this,FlushAsyncType param_1,FlushAsyncVAOp param_2,bool param_3)
+          (StreamDefrag *this,FlushAsyncType type,FlushAsyncVAOp op,bool fastForward)
 
 {
   RStackPoolThreadSafe<StreamDefragCommand,1024> *pRVar1;
@@ -10194,8 +10189,8 @@ StreamDefrag::FlushAsyncVA
   local_50 = 0xfffffffffffffffe;
   local_38 = __security_cookie ^ (ulonglong)auStackY_d8;
   Sys_ProfBeginNamedEvent(0xff808080,"StreamDefrag::FlushAsyncVA");
-  if (param_1 == Block) {
-    if (param_3) {
+  if (type == Block) {
+    if (fastForward) {
       bVar4 = Sys_IsMainThread();
       if (!bVar4) {
                     /* WARNING: Subroutine does not return */
@@ -10216,19 +10211,19 @@ StreamDefrag::FlushAsyncVA
     this->mAsyncVAProcess = false;
     Sys_WaitWorkerCmdsOnlyOfType(WRKCMD_STREAM_DEFRAG_FLUSH_VA);
   }
-  else if (param_1 != FromWorker) {
+  else if (type != FromWorker) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0xfaf,
                        ASSERT_TYPE_ASSERT,"(type == FlushAsyncType::FromWorker)","%s");
   }
   uVar7 = 0x10;
-  if (param_1 == Block) {
+  if (type == Block) {
     uVar7 = 0xffffffff;
   }
   uVar12 = 0;
   local_80 = 0;
   local_78 = 0;
-  if ((param_2 & ~MapsAndUnmaps) == MapsOnly) {
+  if ((op & ~MapsAndUnmaps) == MapsOnly) {
     Sys_ProfBeginNamedEvent(0xff808080,"Maps");
     while( true ) {
       pRVar10 = &this->mAsyncVAMaps;
@@ -10298,16 +10293,16 @@ StreamDefrag::FlushAsyncVA
         }
         UNLOCK();
       } while (!bVar4);
-      if (((param_1 != Block) && (0x7fffff < local_78)) ||
+      if (((type != Block) && (0x7fffff < local_78)) ||
          (local_80 = local_80 + 1, uVar12 = local_80, uVar7 <= local_80)) break;
     }
 LAB_14176f5dd:
-    pcVar5 = va("bytes mapped: %zu");
+    pcVar5 = ::va("bytes mapped: %zu");
     Sys_ProfSetMarker(0xff44ccff,pcVar5);
     Sys_ProfEndNamedEvent();
   }
   uVar11 = 0;
-  if (param_2 - UnmapsOnly < 2) {
+  if (op - UnmapsOnly < 2) {
     Sys_ProfBeginNamedEvent(0xff808080,"Unmaps");
     local_48[0].pages[0] = 0;
     local_48[0].pages[1] = 0;
@@ -10344,20 +10339,20 @@ LAB_14176f5dd:
         RStackThreadSafe<StreamDefragCommand>::Push
                   ((RStackThreadSafe<StreamDefragCommand> *)&this->mDefragPool,pSVar8);
         uVar11 = uVar11 + uVar6;
-        if (((param_1 != Block) && (0x7fffff < uVar11)) || (uVar12 = uVar12 + 1, uVar7 <= uVar12))
+        if (((type != Block) && (0x7fffff < uVar11)) || (uVar12 = uVar12 + 1, uVar7 <= uVar12))
         break;
       }
     }
 LAB_14176f8ba:
     AddPagesToDefragPageSurplus(this,local_48);
-    pcVar5 = va("bytes unmapped: %zu");
+    pcVar5 = ::va("bytes unmapped: %zu");
     Sys_ProfSetMarker(0xff44ccff,pcVar5);
     Sys_ProfEndNamedEvent();
   }
   if (uVar11 + local_78 != 0) {
     Mem_Paged_BatchFlush();
   }
-  if (param_1 == Block) {
+  if (type == Block) {
     this->mAsyncVAProcess = true;
   }
   else if ((this->mAsyncVAProcess != false) &&
@@ -10391,7 +10386,7 @@ LAB_14176f8ba:
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
 void __thiscall
-StreamDefrag::FlushAsyncCPUMemCpy(StreamDefrag *this,FlushAsyncType param_1,bool param_2)
+StreamDefrag::FlushAsyncCPUMemCpy(StreamDefrag *this,FlushAsyncType type,bool fastForward)
 
 {
   RStackPoolThreadSafe<StreamDefragCommand,1024> *pRVar1;
@@ -10399,18 +10394,18 @@ StreamDefrag::FlushAsyncCPUMemCpy(StreamDefrag *this,FlushAsyncType param_1,bool
   longlong lVar3;
   bool bVar4;
   ulong64 uVar5;
-  char *pcVar6;
-  StreamDefragCommand *pSVar7;
-  StreamDefragCommand *pSVar8;
-  ulonglong uVar9;
-  RStackThreadSafe<StreamDefragCommand> *pRVar10;
+  char *str;
+  StreamDefragCommand *command;
+  StreamDefragCommand *pSVar6;
+  ulonglong uVar7;
+  RStackThreadSafe<StreamDefragCommand> *pRVar8;
   StreamDefrag *local_58;
   undefined8 local_50;
   
   local_50 = 0xfffffffffffffffe;
   Sys_ProfBeginNamedEvent(0xff808080,"StreamDefrag::FlushAsyncCPUMemCpy");
-  if (param_1 == Block) {
-    if ((param_2) && (bVar4 = Sys_IsMainThread(), !bVar4)) {
+  if (type == Block) {
+    if ((fastForward) && (bVar4 = Sys_IsMainThread(), !bVar4)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x100e,
                          ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
@@ -10425,24 +10420,24 @@ StreamDefrag::FlushAsyncCPUMemCpy(StreamDefrag *this,FlushAsyncType param_1,bool
     this->mAsyncCPUMemCpyProcess = false;
     Sys_WaitWorkerCmdsOnlyOfType(WRKCMD_STREAM_DEFRAG_FLUSH_CPU_MEMCPY);
   }
-  else if (param_1 != FromWorker) {
+  else if (type != FromWorker) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x1017,
                        ASSERT_TYPE_ASSERT,"(type == FlushAsyncType::FromWorker)","%s");
   }
-  uVar9 = 0;
+  uVar7 = 0;
   while( true ) {
-    pRVar10 = &this->mAsyncCPUMemCopies;
-    pSVar7 = pRVar10->mHead;
-    if (pSVar7 == (StreamDefragCommand *)0x0) break;
+    pRVar8 = &this->mAsyncCPUMemCopies;
+    command = pRVar8->mHead;
+    if (command == (StreamDefragCommand *)0x0) break;
     while( true ) {
-      if (pSVar7->next == 0) {
-        pSVar8 = (StreamDefragCommand *)0x0;
+      if (command->next == 0) {
+        pSVar6 = (StreamDefragCommand *)0x0;
       }
       else {
-        pSVar8 = pSVar7 + pSVar7->next;
+        pSVar6 = command + command->next;
       }
-      if (((ulonglong)pRVar10 & 7) != 0) {
+      if (((ulonglong)pRVar8 & 7) != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h",
                            0x80,ASSERT_TYPE_ASSERT,
@@ -10450,20 +10445,20 @@ StreamDefrag::FlushAsyncCPUMemCpy(StreamDefrag *this,FlushAsyncType param_1,bool
                           );
       }
       LOCK();
-      bVar4 = pSVar7 == pRVar10->mHead;
+      bVar4 = command == pRVar8->mHead;
       if (bVar4) {
-        pRVar10->mHead = pSVar8;
+        pRVar8->mHead = pSVar6;
       }
       UNLOCK();
       if (bVar4) break;
-      pSVar7 = pRVar10->mHead;
-      if (pSVar7 == (StreamDefragCommand *)0x0) goto LAB_14176f276;
+      command = pRVar8->mHead;
+      if (command == (StreamDefragCommand *)0x0) goto LAB_14176f276;
     }
-    pSVar7->next = 0;
-    uVar5 = Stream_Defrag_MemCpy(CPUMemCpy,(ComputeCmdBufState *)0x0,pSVar7);
-    uVar9 = uVar9 + uVar5;
+    command->next = 0;
+    uVar5 = Stream_Defrag_MemCpy(CPUMemCpy,(ComputeCmdBufState *)0x0,command);
+    uVar7 = uVar7 + uVar5;
     pRVar1 = &this->mDefragPool;
-    if (pSVar7->next != 0) {
+    if (command->next != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_rslist.h",0x2cf,
                          ASSERT_TYPE_ASSERT,"(node->next == 0)","%s");
@@ -10471,13 +10466,13 @@ StreamDefrag::FlushAsyncCPUMemCpy(StreamDefrag *this,FlushAsyncType param_1,bool
     do {
       lVar2 = pRVar1->_padding_;
       if (lVar2 == 0) {
-        pSVar7->next = 0;
+        command->next = 0;
       }
       else {
-        lVar3 = (lVar2 - (longlong)pSVar7) / 0x38;
-        *(uint *)&pSVar7->field_0x34 =
-             *(uint *)&pSVar7->field_0x34 ^ (pSVar7->next ^ (uint)lVar3) & 0x7ff;
-        if (pSVar7->next != lVar3) {
+        lVar3 = (lVar2 - (longlong)command) / 0x38;
+        *(uint *)&command->field_0x34 =
+             *(uint *)&command->field_0x34 ^ (command->next ^ (uint)lVar3) & 0x7ff;
+        if (command->next != lVar3) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_rslist.h",0x2d8,
                              ASSERT_TYPE_ASSERT,"( node->next ) == ( curHead - node )",
@@ -10494,16 +10489,16 @@ StreamDefrag::FlushAsyncCPUMemCpy(StreamDefrag *this,FlushAsyncType param_1,bool
       LOCK();
       bVar4 = lVar2 == pRVar1->_padding_;
       if (bVar4) {
-        pRVar1->_padding_ = (longlong)pSVar7;
+        pRVar1->_padding_ = (longlong)command;
       }
       UNLOCK();
     } while (!bVar4);
-    if ((param_1 != Block) && (0x3fffff < uVar9)) break;
+    if ((type != Block) && (0x3fffff < uVar7)) break;
   }
 LAB_14176f276:
-  pcVar6 = va("bytes copied: %zu");
-  Sys_ProfSetMarker(0xff44ccff,pcVar6);
-  if (param_1 == Block) {
+  str = ::va("bytes copied: %zu");
+  Sys_ProfSetMarker(0xff44ccff,str);
+  if (type == Block) {
     this->mAsyncCPUMemCpyProcess = true;
   }
   else if ((this->mAsyncCPUMemCpyProcess != false) &&
@@ -10535,7 +10530,7 @@ LAB_14176f276:
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-bool __thiscall StreamDefrag::LockDefrag(StreamDefrag *this,streamer_handle_t param_1)
+bool __thiscall StreamDefrag::LockDefrag(StreamDefrag *this,streamer_handle_t handle)
 
 {
   FastCriticalSection *pFVar1;
@@ -10556,20 +10551,20 @@ bool __thiscall StreamDefrag::LockDefrag(StreamDefrag *this,streamer_handle_t pa
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_stream_defragAssetLocking);
   if ((pdVar3->current).enabled != false) {
-    if ((param_1.data < this) || (this->mAddressSpaces <= param_1.data)) {
+    if ((handle.data < this) || (this->mAddressSpaces <= handle.data)) {
       bVar4 = false;
     }
     else {
       bVar4 = true;
     }
     if (!bVar4) {
-      param_1.data = (ulong64)(StreamDefragAllocNode *)0x0;
+      handle.data = (ulong64)(StreamDefragAllocNode *)0x0;
     }
-    if (((((StreamDefragAllocNode *)param_1.data != (StreamDefragAllocNode *)0x0) &&
-         (((StreamDefragAllocNode *)param_1.data)->vAddrOffsetRead != 0)) &&
-        ((param_1.data)->defragRefCount == 0)) &&
-       (((param_1.data)->moveable != 0 &&
-        (bVar4 = NeedsVAResize(this,(StreamDefragAllocNode *)param_1.data), !bVar4)))) {
+    if (((((StreamDefragAllocNode *)handle.data != (StreamDefragAllocNode *)0x0) &&
+         (((StreamDefragAllocNode *)handle.data)->vAddrOffsetRead != 0)) &&
+        ((handle.data)->defragRefCount == 0)) &&
+       (((handle.data)->moveable != 0 &&
+        (bVar4 = NeedsVAResize(this,(StreamDefragAllocNode *)handle.data), !bVar4)))) {
       pFVar1 = &this->mDefragLockCriticalSection;
       tVar5 = Sys_GetCurrentThreadId();
       if ((this->mDefragLockCriticalSection).writeThreadId == tVar5) {
@@ -10592,12 +10587,12 @@ bool __thiscall StreamDefrag::LockDefrag(StreamDefrag *this,streamer_handle_t pa
       UNLOCK();
       if ((this->mDefragLockCriticalSection).writeCount == 0) {
         Sys_LockWrite(&this->mDefragLockCountCriticalSection);
-        uVar2 = *(uint *)&((StreamDefragAllocNode *)param_1.data)->field_0x10;
+        uVar2 = *(uint *)&((StreamDefragAllocNode *)handle.data)->field_0x10;
         bVar4 = (uVar2 & 0x380000) < 0x380000;
         if (bVar4) {
-          *(uint *)&((StreamDefragAllocNode *)param_1.data)->field_0x10 =
+          *(uint *)&((StreamDefragAllocNode *)handle.data)->field_0x10 =
                (uVar2 + 0x80000 ^ uVar2) & 0x380000 ^ uVar2;
-          pSVar6 = &Stream_Logger_MakeItem(&local_28,(StreamDefragAllocNode *)param_1.data)->
+          pSVar6 = &Stream_Logger_MakeItem(&local_28,(StreamDefragAllocNode *)handle.data)->
                     field0_0x0;
           local_38 = *pSVar6;
           SStack_30 = pSVar6[1];
@@ -10658,7 +10653,7 @@ bool __thiscall StreamDefrag::LockDefrag(StreamDefrag *this,streamer_handle_t pa
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-void __thiscall StreamDefrag::UnlockDefrag(StreamDefrag *this,streamer_handle_t param_1)
+void __thiscall StreamDefrag::UnlockDefrag(StreamDefrag *this,streamer_handle_t handle)
 
 {
   uint uVar1;
@@ -10668,26 +10663,26 @@ void __thiscall StreamDefrag::UnlockDefrag(StreamDefrag *this,streamer_handle_t 
   Stream_Logger_Item_u_0 SStack_20;
   Stream_Logger_Item local_18;
   
-  if ((param_1.data < this) || (this->mAddressSpaces <= param_1.data)) {
+  if ((handle.data < this) || (this->mAddressSpaces <= handle.data)) {
     bVar2 = false;
   }
   else {
     bVar2 = true;
   }
   if (!bVar2) {
-    param_1.data = (ulong64)(StreamDefragAllocNode *)0x0;
+    handle.data = (ulong64)(StreamDefragAllocNode *)0x0;
   }
-  if ((StreamDefragAllocNode *)param_1.data != (StreamDefragAllocNode *)0x0) {
+  if ((StreamDefragAllocNode *)handle.data != (StreamDefragAllocNode *)0x0) {
     Sys_LockWrite(&this->mDefragLockCountCriticalSection);
-    if ((param_1.data)->defragLockCount == 0) {
+    if ((handle.data)->defragLockCount == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x107c,
                          ASSERT_TYPE_ASSERT,"(node->defragLockCount > 0)","%s");
     }
-    uVar1 = *(uint *)&((StreamDefragAllocNode *)param_1.data)->field_0x10;
-    *(uint *)&((StreamDefragAllocNode *)param_1.data)->field_0x10 =
+    uVar1 = *(uint *)&((StreamDefragAllocNode *)handle.data)->field_0x10;
+    *(uint *)&((StreamDefragAllocNode *)handle.data)->field_0x10 =
          (((uVar1 >> 0x13) - 1) * 0x80000 ^ uVar1) & 0x380000 ^ uVar1;
-    pSVar3 = &Stream_Logger_MakeItem(&local_18,(StreamDefragAllocNode *)param_1.data)->field0_0x0;
+    pSVar3 = &Stream_Logger_MakeItem(&local_18,(StreamDefragAllocNode *)handle.data)->field0_0x0;
     local_28 = *pSVar3;
     SStack_20 = pSVar3[1];
     Stream_Logger_OnDefragUnlock
@@ -10734,7 +10729,7 @@ void __thiscall StreamDefrag::UnlockDefragCount(StreamDefrag *this)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-bool __thiscall StreamDefrag::NeedsVAResize(StreamDefrag *this,StreamDefragAllocNode *param_1)
+bool __thiscall StreamDefrag::NeedsVAResize(StreamDefrag *this,StreamDefragAllocNode *node)
 
 {
   dvar_t *pdVar1;
@@ -10748,20 +10743,20 @@ bool __thiscall StreamDefrag::NeedsVAResize(StreamDefrag *this,StreamDefragAlloc
   ulonglong local_20;
   
   local_20 = __security_cookie ^ (ulonglong)auStackY_a8;
-  if (param_1 == (StreamDefragAllocNode *)0x0) {
+  if (node == (StreamDefragAllocNode *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x1095,
                        ASSERT_TYPE_ASSERT,"(node)","%s");
   }
-  bVar2 = NodeIsValid(param_1);
+  bVar2 = NodeIsValid(node);
   pdVar1 = DCONST_DVARBOOL_stream_concurrentImagePartLoading;
   if (bVar2) {
-    if (param_1->moveable == 0) {
+    if (node->moveable == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x1097,
                          ASSERT_TYPE_ASSERT,"(node->moveable)","%s");
     }
-    if (param_1->assetType == 0) {
+    if (node->assetType == 0) {
       if (DCONST_DVARBOOL_stream_concurrentImagePartLoading == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -10770,7 +10765,7 @@ bool __thiscall StreamDefrag::NeedsVAResize(StreamDefrag *this,StreamDefragAlloc
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_stream_concurrentImagePartLoading);
       if ((pdVar1->current).enabled == false) {
-        uVar4 = param_1->mappedParts;
+        uVar4 = node->mappedParts;
         uVar5 = 0x20 - LZCOUNT(uVar4);
         if (uVar5 != POPCOUNT(uVar4)) {
                     /* WARNING: Subroutine does not return */
@@ -10779,11 +10774,11 @@ bool __thiscall StreamDefrag::NeedsVAResize(StreamDefrag *this,StreamDefragAlloc
                              "( highestMappedPartCount ) == ( static_cast<uint>( CountBitsGeneric( node->mappedParts ) ) )"
                              ,"%s == %s\n\t%u, %u");
         }
-        bVar2 = param_1->vaReservedPartCount < uVar5;
+        bVar2 = node->vaReservedPartCount < uVar5;
       }
       else {
-        pGVar3 = DB_GetGfxImageAtIndex(param_1->assetIndex);
-        bVar2 = param_1->vaReservedPartCount < (uint)pGVar3->streamedPartCount;
+        pGVar3 = DB_GetGfxImageAtIndex(node->assetIndex);
+        bVar2 = node->vaReservedPartCount < (uint)pGVar3->streamedPartCount;
       }
       pdVar1 = DCONST_DVARBOOL_stream_defragAlwaysVAResizeImages;
       if (bVar2 == false) {
@@ -10794,7 +10789,7 @@ bool __thiscall StreamDefrag::NeedsVAResize(StreamDefrag *this,StreamDefragAlloc
                              "%s\n\tDvar %s accessed after deregistration");
         }
         Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_stream_defragAlwaysVAResizeImages);
-        if (((pdVar1->current).enabled != false) && (param_1->isVaResizing == 0)) {
+        if (((pdVar1->current).enabled != false) && (node->isVaResizing == 0)) {
           local_58._8_4_ = 0;
           local_58._12_4_ = 0;
           local_58._16_4_ = 0;
@@ -10804,10 +10799,10 @@ bool __thiscall StreamDefrag::NeedsVAResize(StreamDefrag *this,StreamDefragAlloc
           local_58._32_4_ = 0;
           local_58._36_4_ = 0;
           stack0xffffffffffffffd0 = (undefined1  [16])0x0;
-          local_58._0_8_ = param_1;
+          local_58._0_8_ = node;
           CommandSetPartInfo((StreamDefragCommand *)local_58);
           uVar4 = uStack_24 >> 0x18 & 0xf;
-          if ((uVar4 == param_1->mappedParts) && (uVar4 == param_1->inuseParts)) {
+          if ((uVar4 == node->mappedParts) && (uVar4 == node->inuseParts)) {
             bVar2 = true;
           }
         }
@@ -10842,7 +10837,7 @@ bool __thiscall StreamDefrag::NeedsVAResize(StreamDefrag *this,StreamDefragAlloc
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-void __thiscall StreamDefrag::InsertCommand<1>(StreamDefrag *this,StreamDefragCommand *param_1)
+void __thiscall StreamDefrag::InsertCommand<1>(StreamDefrag *this,StreamDefragCommand *command)
 
 {
   uint uVar1;
@@ -10851,38 +10846,38 @@ void __thiscall StreamDefrag::InsertCommand<1>(StreamDefrag *this,StreamDefragCo
   uint uVar4;
   int iVar5;
   Stream_Logger_Item_u_0 *pSVar6;
-  uchar *puVar7;
-  StreamDefragCommand *pSVar8;
+  uchar *address;
+  StreamDefragCommand *pSVar7;
   Stream_Logger_Item_u_0 local_28;
   Stream_Logger_Item_u_0 SStack_20;
   Stream_Logger_Item local_18;
   
-  pSVar8 = this->mDefragSteps[1].mHead;
-  if (pSVar8 != (StreamDefragCommand *)0x0) {
+  pSVar7 = this->mDefragSteps[1].mHead;
+  if (pSVar7 != (StreamDefragCommand *)0x0) {
     do {
-      iVar5 = pSVar8->next;
-      if (pSVar8->node == param_1->node) {
+      iVar5 = pSVar7->next;
+      if (pSVar7->node == command->node) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x10dd,
                            ASSERT_TYPE_ASSERT,
                            "(DefragStepCommands( STEP ).FindIf( [command]( const StreamDefragCommand *otherCommand ) { return otherCommand->node == command->node; } ) == nullptr)"
                            ,"%s");
       }
-    } while ((iVar5 != 0) && (pSVar8 = pSVar8 + iVar5, pSVar8 != (StreamDefragCommand *)0x0));
+    } while ((iVar5 != 0) && (pSVar7 = pSVar7 + iVar5, pSVar7 != (StreamDefragCommand *)0x0));
   }
-  if (param_1->node->defragRefCount != 0) {
-    RSList<StreamDefragCommand>::PushBack(this->mDefragSteps + 1,param_1);
-    pSVar6 = &Stream_Logger_MakeItem(&local_18,param_1->node)->field0_0x0;
-    uVar1 = param_1->partSize[3];
-    uVar2 = param_1->partSize[2];
-    uVar3 = param_1->partSize[1];
+  if (command->node->defragRefCount != 0) {
+    RSList<StreamDefragCommand>::PushBack(this->mDefragSteps + 1,command);
+    pSVar6 = &Stream_Logger_MakeItem(&local_18,command->node)->field0_0x0;
+    uVar1 = command->partSize[3];
+    uVar2 = command->partSize[2];
+    uVar3 = command->partSize[1];
     local_28 = *pSVar6;
     SStack_20 = pSVar6[1];
-    uVar4 = param_1->partSize[0];
-    puVar7 = StrmOffsetToAddress(param_1->node->memPool,(ulonglong)param_1->node->vAddrOffsetRead);
+    uVar4 = command->partSize[0];
+    address = StrmOffsetToAddress(command->node->memPool,(ulonglong)command->node->vAddrOffsetRead);
     Stream_Logger_OnInsertDefragCommand
               ("StreamDefrag::InsertCommand",(GfxBackEndData *)0x0,(Stream_Logger_Item *)&local_28,
-               PTR_FIXUP,puVar7,uVar1 + uVar2 + uVar3 + uVar4);
+               PTR_FIXUP,address,uVar1 + uVar2 + uVar3 + uVar4);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -10909,7 +10904,7 @@ void __thiscall StreamDefrag::InsertCommand<1>(StreamDefrag *this,StreamDefragCo
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-void __thiscall StreamDefrag::InsertCommand<2>(StreamDefrag *this,StreamDefragCommand *param_1)
+void __thiscall StreamDefrag::InsertCommand<2>(StreamDefrag *this,StreamDefragCommand *command)
 
 {
   uint uVar1;
@@ -10917,28 +10912,28 @@ void __thiscall StreamDefrag::InsertCommand<2>(StreamDefrag *this,StreamDefragCo
   uint uVar3;
   uint uVar4;
   Stream_Logger_Item_u_0 *pSVar5;
-  uchar *puVar6;
+  uchar *address;
   Stream_Logger_Item_u_0 local_28;
   Stream_Logger_Item_u_0 SStack_20;
   Stream_Logger_Item local_18;
   
-  if (param_1->node->defragRefCount == 0) {
+  if (command->node->defragRefCount == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x10e8,
                        ASSERT_TYPE_ASSERT,"(command->node->defragRefCount > 0)","%s");
   }
-  RSList<StreamDefragCommand>::PushBack(this->mDefragSteps + 2,param_1);
-  pSVar5 = &Stream_Logger_MakeItem(&local_18,param_1->node)->field0_0x0;
-  uVar1 = param_1->partSize[3];
-  uVar2 = param_1->partSize[2];
-  uVar3 = param_1->partSize[1];
+  RSList<StreamDefragCommand>::PushBack(this->mDefragSteps + 2,command);
+  pSVar5 = &Stream_Logger_MakeItem(&local_18,command->node)->field0_0x0;
+  uVar1 = command->partSize[3];
+  uVar2 = command->partSize[2];
+  uVar3 = command->partSize[1];
   local_28 = *pSVar5;
   SStack_20 = pSVar5[1];
-  uVar4 = param_1->partSize[0];
-  puVar6 = StrmOffsetToAddress(param_1->node->memPool,(ulonglong)param_1->vAddrOffsetUnmap);
+  uVar4 = command->partSize[0];
+  address = StrmOffsetToAddress(command->node->memPool,(ulonglong)command->vAddrOffsetUnmap);
   Stream_Logger_OnInsertDefragCommand
             ("StreamDefrag::InsertCommand",(GfxBackEndData *)0x0,(Stream_Logger_Item *)&local_28,
-             UNMAP_OLD_ADDRESS,puVar6,uVar1 + uVar2 + uVar3 + uVar4);
+             UNMAP_OLD_ADDRESS,address,uVar1 + uVar2 + uVar3 + uVar4);
   return;
 }
 
@@ -10961,7 +10956,7 @@ void __thiscall StreamDefrag::InsertCommand<2>(StreamDefrag *this,StreamDefragCo
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-void __thiscall StreamDefrag::InsertCommand<0>(StreamDefrag *this,StreamDefragCommand *param_1)
+void __thiscall StreamDefrag::InsertCommand<0>(StreamDefrag *this,StreamDefragCommand *command)
 
 {
   RSList<StreamDefragCommand> *this_00;
@@ -10971,65 +10966,65 @@ void __thiscall StreamDefrag::InsertCommand<0>(StreamDefrag *this,StreamDefragCo
   uint uVar4;
   int iVar5;
   Stream_Logger_Item_u_0 *pSVar6;
-  uchar *puVar7;
-  StreamDefragCommand *pSVar8;
+  uchar *address;
+  StreamDefragCommand *pSVar7;
   Stream_Logger_Item_u_0 local_28;
   Stream_Logger_Item_u_0 SStack_20;
   Stream_Logger_Item local_18;
   
   this_00 = this->mDefragSteps;
-  pSVar8 = this_00->mHead;
-  if (pSVar8 != (StreamDefragCommand *)0x0) {
+  pSVar7 = this_00->mHead;
+  if (pSVar7 != (StreamDefragCommand *)0x0) {
     do {
-      iVar5 = pSVar8->next;
-      if (pSVar8->node == param_1->node) {
+      iVar5 = pSVar7->next;
+      if (pSVar7->node == command->node) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x10dd,
                            ASSERT_TYPE_ASSERT,
                            "(DefragStepCommands( STEP ).FindIf( [command]( const StreamDefragCommand *otherCommand ) { return otherCommand->node == command->node; } ) == nullptr)"
                            ,"%s");
       }
-    } while ((iVar5 != 0) && (pSVar8 = pSVar8 + iVar5, pSVar8 != (StreamDefragCommand *)0x0));
+    } while ((iVar5 != 0) && (pSVar7 = pSVar7 + iVar5, pSVar7 != (StreamDefragCommand *)0x0));
   }
-  if (param_1->node->defragLockCount != 0) {
+  if (command->node->defragLockCount != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x10e2,
                        ASSERT_TYPE_ASSERT,"(command->node->defragLockCount == 0)","%s");
   }
-  if (0xbfffff < (*(uint *)&param_1->node->field_0x10 & 0xc00000)) {
+  if (0xbfffff < (*(uint *)&command->node->field_0x10 & 0xc00000)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x10e3,
                        ASSERT_TYPE_ASSERT,"(command->node->defragRefCount < MAX_DEFRAG_REFCOUNT)",
                        "%s");
   }
-  pSVar8 = this_00->mHead;
-  if (pSVar8 != (StreamDefragCommand *)0x0) {
+  pSVar7 = this_00->mHead;
+  if (pSVar7 != (StreamDefragCommand *)0x0) {
     do {
-      iVar5 = pSVar8->next;
-      if (pSVar8->node == param_1->node) {
+      iVar5 = pSVar7->next;
+      if (pSVar7->node == command->node) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x10e4,
                            ASSERT_TYPE_ASSERT,
                            "(!DefragStepCommands( StreamDefragStep::COPY ).FindIf( [command]( const StreamDefragCommand *cmd ) { return cmd->node == command->node; } ))"
                            ,"%s");
       }
-    } while ((iVar5 != 0) && (pSVar8 = pSVar8 + iVar5, pSVar8 != (StreamDefragCommand *)0x0));
+    } while ((iVar5 != 0) && (pSVar7 = pSVar7 + iVar5, pSVar7 != (StreamDefragCommand *)0x0));
   }
-  uVar1 = *(uint *)&param_1->node->field_0x10;
-  *(uint *)&param_1->node->field_0x10 = (uVar1 + 0x400000 ^ uVar1) & 0xc00000 ^ uVar1;
-  if (param_1->node->defragRefCount != 0) {
-    RSList<StreamDefragCommand>::PushBack(this_00,param_1);
-    pSVar6 = &Stream_Logger_MakeItem(&local_18,param_1->node)->field0_0x0;
-    uVar1 = param_1->partSize[3];
-    uVar2 = param_1->partSize[2];
-    uVar3 = param_1->partSize[1];
+  uVar1 = *(uint *)&command->node->field_0x10;
+  *(uint *)&command->node->field_0x10 = (uVar1 + 0x400000 ^ uVar1) & 0xc00000 ^ uVar1;
+  if (command->node->defragRefCount != 0) {
+    RSList<StreamDefragCommand>::PushBack(this_00,command);
+    pSVar6 = &Stream_Logger_MakeItem(&local_18,command->node)->field0_0x0;
+    uVar1 = command->partSize[3];
+    uVar2 = command->partSize[2];
+    uVar3 = command->partSize[1];
     local_28 = *pSVar6;
     SStack_20 = pSVar6[1];
-    uVar4 = param_1->partSize[0];
-    puVar7 = StrmOffsetToAddress(param_1->node->memPool,(ulonglong)param_1->node->vAddrOffsetRead);
+    uVar4 = command->partSize[0];
+    address = StrmOffsetToAddress(command->node->memPool,(ulonglong)command->node->vAddrOffsetRead);
     Stream_Logger_OnInsertDefragCommand
               ("StreamDefrag::InsertCommand",(GfxBackEndData *)0x0,(Stream_Logger_Item *)&local_28,
-               COPY,puVar7,uVar1 + uVar2 + uVar3 + uVar4);
+               COPY,address,uVar1 + uVar2 + uVar3 + uVar4);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -11055,27 +11050,27 @@ void __thiscall StreamDefrag::InsertCommand<0>(StreamDefrag *this,StreamDefragCo
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-bool __thiscall StreamDefrag::IsAsyncCopyFinished(StreamDefrag *this,GfxBackEndData *param_1)
+bool __thiscall StreamDefrag::IsAsyncCopyFinished(StreamDefrag *this,GfxBackEndData *data)
 
 {
   int iVar1;
-  ulong64 uVar2;
-  bool bVar3;
+  ulong64 fenceDoneValue;
+  bool bVar2;
   
   if (this->mCopyMode == AllDataViaMemcpy) {
     return true;
   }
   if (this->mCopyMode == AllDataViaDMA) {
     iVar1 = R_DefragDMACommandListFencePending(&this->mDMACopyFence);
-    uVar2 = this->mDMACopyFence;
-    bVar3 = iVar1 == 0;
+    fenceDoneValue = this->mDMACopyFence;
+    bVar2 = iVar1 == 0;
   }
   else {
-    uVar2 = (ulong64)this->mGPUCopyFenceCounter;
-    bVar3 = uVar2 <= *this->mGPUCopyFenceAddr;
+    fenceDoneValue = (ulong64)this->mGPUCopyFenceCounter;
+    bVar2 = fenceDoneValue <= *this->mGPUCopyFenceAddr;
   }
-  Stream_Logger_OnCopyFinishedFenceCheck("StreamDefrag::IsAsyncCopyFinished",param_1,uVar2);
-  return bVar3;
+  Stream_Logger_OnCopyFinishedFenceCheck("StreamDefrag::IsAsyncCopyFinished",data,fenceDoneValue);
+  return bVar2;
 }
 
 
@@ -11097,7 +11092,7 @@ bool __thiscall StreamDefrag::IsAsyncCopyFinished(StreamDefrag *this,GfxBackEndD
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-void __thiscall StreamDefrag::GPUFaultProtection(StreamDefrag *this,GfxBackEndData *param_1)
+void __thiscall StreamDefrag::GPUFaultProtection(StreamDefrag *this,GfxBackEndData *data)
 
 {
   int iVar1;
@@ -11105,8 +11100,8 @@ void __thiscall StreamDefrag::GPUFaultProtection(StreamDefrag *this,GfxBackEndDa
   bool bVar3;
   int iVar4;
   int iVar5;
-  ulong64 uVar6;
-  bool bVar7;
+  ulong64 fenceDoneValue;
+  bool bVar6;
   
   bVar3 = Stream_BackendQueue_IsInForcedFlush();
   pdVar2 = DCONST_DVARINT_stream_defragGPUFaultProtectionMS;
@@ -11123,7 +11118,7 @@ void __thiscall StreamDefrag::GPUFaultProtection(StreamDefrag *this,GfxBackEndDa
   Dvar_CheckFrontendServerThread(DCONST_DVARINT_stream_defragGPUFaultProtectionMS);
   iVar1 = (pdVar2->current).integer * 2;
   if (iVar1 != 0) {
-    bVar3 = IsAsyncCopyFinished(this,param_1);
+    bVar3 = IsAsyncCopyFinished(this,data);
     if (!bVar3) {
       iVar4 = Sys_Milliseconds();
       bVar3 = false;
@@ -11131,15 +11126,16 @@ void __thiscall StreamDefrag::GPUFaultProtection(StreamDefrag *this,GfxBackEndDa
         if (this->mCopyMode == AllDataViaMemcpy) goto LAB_141770a0d;
         if (this->mCopyMode == AllDataViaDMA) {
           iVar5 = R_DefragDMACommandListFencePending(&this->mDMACopyFence);
-          uVar6 = this->mDMACopyFence;
-          bVar7 = iVar5 == 0;
+          fenceDoneValue = this->mDMACopyFence;
+          bVar6 = iVar5 == 0;
         }
         else {
-          uVar6 = (ulong64)this->mGPUCopyFenceCounter;
-          bVar7 = uVar6 <= *this->mGPUCopyFenceAddr;
+          fenceDoneValue = (ulong64)this->mGPUCopyFenceCounter;
+          bVar6 = fenceDoneValue <= *this->mGPUCopyFenceAddr;
         }
-        Stream_Logger_OnCopyFinishedFenceCheck("StreamDefrag::IsAsyncCopyFinished",param_1,uVar6);
-        if (bVar7) goto LAB_141770a0d;
+        Stream_Logger_OnCopyFinishedFenceCheck
+                  ("StreamDefrag::IsAsyncCopyFinished",data,fenceDoneValue);
+        if (bVar6) goto LAB_141770a0d;
         iVar5 = Sys_Milliseconds();
       } while (iVar5 <= iVar4 + iVar1);
       bVar3 = true;
@@ -11164,43 +11160,43 @@ LAB_141770a0d:
 /* WARNING: Enum "StreamDefragCopyMode": Some values do not have unique names */
 
 StreamDefragCommand * __thiscall
-StreamDefrag::BackendFlushProtection(StreamDefrag *this,StreamDefragAllocNode *param_1)
+StreamDefrag::BackendFlushProtection(StreamDefrag *this,StreamDefragAllocNode *node)
 
 {
-  uchar *puVar1;
-  StreamDefragCommand *pSVar2;
+  uchar *addressOfInterest;
+  StreamDefragCommand *pSVar1;
   StreamDefragCommand *local_res10;
   
   Stream_Defrag_CheckLocks();
-  if (param_1->vAddrOffsetRead == param_1->vAddrOffsetWrite) {
+  if (node->vAddrOffsetRead == node->vAddrOffsetWrite) {
     return (StreamDefragCommand *)0x0;
   }
-  if (param_1->defragRefCount == 0) {
+  if (node->defragRefCount == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x1139,
                        ASSERT_TYPE_ASSERT,"(node->defragRefCount > 0)","%s");
   }
-  pSVar2 = this->mDefragSteps[0].mHead;
+  pSVar1 = this->mDefragSteps[0].mHead;
   local_res10 = (StreamDefragCommand *)0x0;
-  if (pSVar2 != (StreamDefragCommand *)0x0) {
+  if (pSVar1 != (StreamDefragCommand *)0x0) {
     do {
-      if (pSVar2->node->defragRefCount == 0) {
+      if (pSVar1->node->defragRefCount == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x1143,
                            ASSERT_TYPE_ASSERT,"(command->node->defragRefCount > 0)","%s");
       }
-      if (pSVar2->node == param_1) {
-        local_res10 = pSVar2;
+      if (pSVar1->node == node) {
+        local_res10 = pSVar1;
       }
-    } while (((local_res10 == (StreamDefragCommand *)0x0) && (pSVar2->next != 0)) &&
-            (pSVar2 = pSVar2 + pSVar2->next, pSVar2 != (StreamDefragCommand *)0x0));
+    } while (((local_res10 == (StreamDefragCommand *)0x0) && (pSVar1->next != 0)) &&
+            (pSVar1 = pSVar1 + pSVar1->next, pSVar1 != (StreamDefragCommand *)0x0));
     if (local_res10 != (StreamDefragCommand *)0x0) {
       FlushAsyncVA(this,Block,MapsOnly,false);
       return local_res10;
     }
   }
-  puVar1 = StrmOffsetToAddress(param_1->memPool,(ulonglong)param_1->vAddrOffsetWrite);
-  Stream_Logger_Dump(puVar1);
+  addressOfInterest = StrmOffsetToAddress(node->memPool,(ulonglong)node->vAddrOffsetWrite);
+  Stream_Logger_Dump(addressOfInterest);
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x1157,
                      ASSERT_TYPE_ASSERT,"","BackendFlushProtection failed to find node!");
@@ -11212,36 +11208,36 @@ StreamDefrag::BackendFlushProtection(StreamDefrag *this,StreamDefragAllocNode *p
 /* WARNING: Enum "StreamDefragCopyMode": Some values do not have unique names */
 
 void __thiscall
-StreamDefrag::AddPagesToDefragPageSurplus(StreamDefrag *this,StreamerMemPageCounts *param_1)
+StreamDefrag::AddPagesToDefragPageSurplus(StreamDefrag *this,StreamerMemPageCounts *pages)
 
 {
   uint uVar1;
   Mem_Pool MVar2;
   uint uVar3;
   uint uVar4;
-  StreamMemPool SVar5;
-  ulonglong uVar6;
-  long *plVar7;
+  StreamMemPool pool;
+  ulonglong uVar5;
+  long *plVar6;
   
-  uVar6 = 0;
-  plVar7 = this->mDefragPageSurplus;
+  uVar5 = 0;
+  plVar6 = this->mDefragPageSurplus;
   do {
-    SVar5 = (StreamMemPool)uVar6;
-    if (GPU < SVar5) {
+    pool = (StreamMemPool)uVar5;
+    if (GPU < pool) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\streamer_mem_loan.h",0x20,
                          ASSERT_TYPE_ASSERT,
                          "(unsigned)( pool ) < (unsigned)( ( sizeof( *array_counter( pages ) ) + 0 ) )"
                          ,"pool doesn\'t index ARRAY_COUNT( pages )\n\t%i not in [0, %i)");
     }
-    uVar1 = param_1->pages[uVar6 & 0xffffffff];
+    uVar1 = pages->pages[uVar5 & 0xffffffff];
     if (uVar1 != 0) {
       if (0x7fffffff < uVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                            ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
       }
-      if (((ulonglong)plVar7 & 3) != 0) {
+      if (((ulonglong)plVar6 & 3) != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h",
                            0x4f,ASSERT_TYPE_ASSERT,
@@ -11249,15 +11245,15 @@ StreamDefrag::AddPagesToDefragPageSurplus(StreamDefrag *this,StreamerMemPageCoun
                           );
       }
       LOCK();
-      *plVar7 = *plVar7 + uVar1;
+      *plVar6 = *plVar6 + uVar1;
       UNLOCK();
-      MVar2 = Stream_Alloc_GetMemPoolFromStreamMemPool(SVar5);
+      MVar2 = Stream_Alloc_GetMemPoolFromStreamMemPool(pool);
       uVar3 = Mem_Paged_GetFreePageCountForCommit(MVar2);
-      uVar4 = StreamerMemLoan::PagesForPool((StreamerMemLoan *)&this->mDefragPages,SVar5);
+      uVar4 = StreamerMemLoan::PagesForPool((StreamerMemLoan *)&this->mDefragPages,pool);
       if (uVar3 < uVar4 + uVar1) {
-        MVar2 = Stream_Alloc_GetMemPoolFromStreamMemPool(SVar5);
+        MVar2 = Stream_Alloc_GetMemPoolFromStreamMemPool(pool);
         Mem_Paged_GetFreePageCountForCommit(MVar2);
-        StreamerMemLoan::PagesForPool((StreamerMemLoan *)&this->mDefragPages,SVar5);
+        StreamerMemLoan::PagesForPool((StreamerMemLoan *)&this->mDefragPages,pool);
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x1165,
                            ASSERT_TYPE_ASSERT,
@@ -11265,9 +11261,9 @@ StreamDefrag::AddPagesToDefragPageSurplus(StreamDefrag *this,StreamerMemPageCoun
                            ,"%s <= %s\n\t%u, %u");
       }
     }
-    uVar6 = uVar6 + 1;
-    plVar7 = plVar7 + 1;
-    if (1 < uVar6) {
+    uVar5 = uVar5 + 1;
+    plVar6 = plVar6 + 1;
+    if (1 < uVar5) {
       return;
     }
   } while( true );
@@ -11296,19 +11292,19 @@ StreamDefrag::AddPagesToDefragPageSurplus(StreamDefrag *this,StreamerMemPageCoun
 
 ulong64 __thiscall
 StreamDefrag::CommitParts
-          (StreamDefrag *this,StreamDefragCommand *param_1,ulong64 param_2,uint param_3,
-          StreamerMemPageCounts *param_4)
+          (StreamDefrag *this,StreamDefragCommand *command,ulong64 addressOffset,uint partBits,
+          StreamerMemPageCounts *reservedPages)
 
 {
-  uchar *puVar1;
-  bool bVar2;
-  uint uVar3;
-  Stream_Logger_Item_u_0 *pSVar4;
-  ulonglong uVar5;
-  uint uVar6;
-  uchar *puVar7;
-  uint *puVar8;
-  ulong64 uVar9;
+  uchar *end;
+  bool bVar1;
+  uint uVar2;
+  Stream_Logger_Item_u_0 *pSVar3;
+  ulonglong uVar4;
+  uint partIndex;
+  uchar *start;
+  uint *puVar5;
+  ulong64 uVar6;
   undefined1 auStackY_f8 [32];
   uint local_a8 [2];
   uchar *local_a0;
@@ -11323,59 +11319,58 @@ StreamDefrag::CommitParts
   
   local_88 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStackY_f8;
-  local_90 = param_4;
-  if (param_1 == (StreamDefragCommand *)0x0) {
+  local_90 = reservedPages;
+  if (command == (StreamDefragCommand *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x116d,
                        ASSERT_TYPE_ASSERT,"(command)","%s");
   }
-  if (param_1->node == (StreamDefragAllocNode *)0x0) {
+  if (command->node == (StreamDefragAllocNode *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x116e,
                        ASSERT_TYPE_ASSERT,"(command->node)","%s");
   }
-  if (param_2 == 0) {
+  if (addressOffset == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x116f,
                        ASSERT_TYPE_ASSERT,"(addressOffset != 0)","%s");
   }
-  local_a0 = StrmOffsetToAddress(param_1->node->memPool,param_2);
+  local_a0 = StrmOffsetToAddress(command->node->memPool,addressOffset);
   local_60.mUpdateID = 0;
   local_60.mPages.pages[0] = 0;
   local_60.mPages.pages[1] = 0;
   local_60.mCookie = 0xc0c0beef;
-  StreamerMemLoan::GivePages(&local_60,param_4);
-  bVar2 = StreamerMemLoan::Ready(&local_60);
-  if (bVar2) {
-    uVar9 = 0;
-    uVar6 = 3;
-    uVar5 = 8;
-    puVar8 = param_1->partSize + 3;
+  StreamerMemLoan::GivePages(&local_60,reservedPages);
+  bVar1 = StreamerMemLoan::Ready(&local_60);
+  if (bVar1) {
+    uVar6 = 0;
+    partIndex = 3;
+    uVar4 = 8;
+    puVar5 = command->partSize + 3;
     do {
-      if ((uVar5 & param_3) != 0) {
-        puVar7 = local_a0 + puVar8[4];
-        puVar1 = puVar7 + *puVar8;
-        local_98 = uVar9 + *puVar8;
-        Mem_Paged_CheckUnaliasedDecommittedSubPageMemory(puVar7,puVar1);
-        pSVar4 = &Stream_Logger_MakeItem(&local_70,param_1->node)->field0_0x0;
-        local_80 = *pSVar4;
-        SStack_78 = pSVar4[1];
+      if ((uVar4 & partBits) != 0) {
+        start = local_a0 + puVar5[4];
+        end = start + *puVar5;
+        local_98 = uVar6 + *puVar5;
+        Mem_Paged_CheckUnaliasedDecommittedSubPageMemory(start,end);
+        pSVar3 = &Stream_Logger_MakeItem(&local_70,command->node)->field0_0x0;
+        local_80 = *pSVar3;
+        SStack_78 = pSVar3[1];
         Stream_Logger_OnMemoryMapped
                   ("StreamDefrag::CommitParts",(GfxBackEndData *)0x0,(Stream_Logger_Item *)&local_80
-                   ,uVar6,puVar7,puVar1);
+                   ,partIndex,start,end);
         local_a8[0] = 0;
-        uVar3 = StreamerMemLoan::TotalPages(&local_60);
-        bVar2 = Mem_Paged_BatchCommitSubPageMemory
-                          (puVar7,puVar1,&local_60,local_a8,"StreamerDefrag");
-        if (!bVar2) {
+        uVar2 = StreamerMemLoan::TotalPages(&local_60);
+        bVar1 = Mem_Paged_BatchCommitSubPageMemory(start,end,&local_60,local_a8,"StreamerDefrag");
+        if (!bVar1) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",
                              0x118d,ASSERT_TYPE_ASSERT,
                              "(Mem_Paged_BatchCommitSubPageMemory( dataStart, dataEnd, &reservedPagesLoan, &commitPageCount , \"StreamerDefrag\" ))"
                              ,"%s");
         }
-        uVar9 = local_98;
-        if (uVar3 < local_a8[0]) {
+        uVar6 = local_98;
+        if (uVar2 < local_a8[0]) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",
                              0x118e,ASSERT_TYPE_ASSERT,
@@ -11383,14 +11378,14 @@ StreamDefrag::CommitParts
                              "%s >= %s\n\t%u, %u");
         }
       }
-      uVar5 = uVar5 >> 1 | (ulonglong)((uVar5 & 1) != 0) << 0x3f;
-      puVar8 = puVar8 + -1;
-      uVar6 = uVar6 - 1;
-      if ((int)uVar6 < 0) {
+      uVar4 = uVar4 >> 1 | (ulonglong)((uVar4 & 1) != 0) << 0x3f;
+      puVar5 = puVar5 + -1;
+      partIndex = partIndex - 1;
+      if ((int)partIndex < 0) {
         *(undefined8 *)local_90->pages = 0;
         StreamerMemLoan::TakeAllPages(&local_60,local_90);
         StreamerMemLoan::~StreamerMemLoan(&local_60);
-        return uVar9;
+        return uVar6;
       }
     } while( true );
   }
@@ -11406,44 +11401,44 @@ StreamDefrag::CommitParts
 
 void __thiscall
 StreamDefrag::TrackCommitParts
-          (StreamDefrag *this,StreamDefragCommand *param_1,ulong64 param_2,uint param_3)
+          (StreamDefrag *this,StreamDefragCommand *command,ulong64 addressOffset,uint partBits)
 
 {
   StreamDefragRegion<1> *this_00;
   uint uVar1;
   uchar *puVar2;
   ulong64 uVar3;
-  StreamMemPool SVar4;
-  uint *puVar5;
-  int iVar6;
-  ulonglong uVar7;
+  StreamMemPool pool;
+  uint *puVar4;
+  int iVar5;
+  ulonglong uVar6;
   
-  if (param_1 == (StreamDefragCommand *)0x0) {
+  if (command == (StreamDefragCommand *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x119c,
                        ASSERT_TYPE_ASSERT,"(command)","%s");
   }
-  if (param_1->node == (StreamDefragAllocNode *)0x0) {
+  if (command->node == (StreamDefragAllocNode *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x119d,
                        ASSERT_TYPE_ASSERT,"(command->node)","%s");
   }
-  if (param_2 == 0) {
+  if (addressOffset == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x119e,
                        ASSERT_TYPE_ASSERT,"(addressOffset != 0)","%s");
   }
-  SVar4 = param_1->node->memPool;
-  this_00 = &this->mAddressSpaces[SVar4].mMoveableRegion;
-  puVar2 = StrmOffsetToAddress(SVar4,param_2);
-  puVar5 = param_1->partSize + 3;
-  iVar6 = 3;
-  uVar7 = 8;
+  pool = command->node->memPool;
+  this_00 = &this->mAddressSpaces[pool].mMoveableRegion;
+  puVar2 = StrmOffsetToAddress(pool,addressOffset);
+  puVar4 = command->partSize + 3;
+  iVar5 = 3;
+  uVar6 = 8;
   do {
-    if ((uVar7 & param_3) != 0) {
-      uVar1 = *puVar5;
+    if ((uVar6 & partBits) != 0) {
+      uVar1 = *puVar4;
       StreamDefragRegion<1>::AssertValidAddressRange
-                (this_00,puVar2 + puVar5[4],puVar2 + puVar5[4] + uVar1);
+                (this_00,puVar2 + puVar4[4],puVar2 + puVar4[4] + uVar1);
       uVar3 = truncate_cast<unsigned___int64,__int64>((ulonglong)uVar1);
       this_00->mVaSizeCommitted = this_00->mVaSizeCommitted + uVar3;
       if (this_00->mVaSizeUsed < this_00->mVaSizeCommitted) {
@@ -11453,10 +11448,10 @@ StreamDefrag::TrackCommitParts
                            "%s <= %s\n\t%zu, %zu");
       }
     }
-    uVar7 = uVar7 >> 1 | (ulonglong)((uVar7 & 1) != 0) << 0x3f;
-    puVar5 = puVar5 + -1;
-    iVar6 = iVar6 + -1;
-  } while (-1 < iVar6);
+    uVar6 = uVar6 >> 1 | (ulonglong)((uVar6 & 1) != 0) << 0x3f;
+    puVar4 = puVar4 + -1;
+    iVar5 = iVar5 + -1;
+  } while (-1 < iVar5);
   return;
 }
 
@@ -11483,20 +11478,20 @@ StreamDefrag::TrackCommitParts
 
 ulong64 __thiscall
 StreamDefrag::DecommitParts
-          (StreamDefrag *this,StreamDefragCommand *param_1,ulong64 param_2,uint param_3,
-          StreamerMemPageCounts *param_4)
+          (StreamDefrag *this,StreamDefragCommand *command,ulong64 addressOffset,uint partBits,
+          StreamerMemPageCounts *unmappedPages)
 
 {
   uint uVar1;
   bool bVar2;
   uchar *puVar3;
   Stream_Logger_Item_u_0 *pSVar4;
-  StreamerMemLoan *pSVar5;
-  ulong64 uVar6;
-  ulonglong uVar7;
-  uint uVar8;
-  uchar *puVar9;
-  uint *puVar10;
+  StreamerMemLoan *other;
+  ulong64 uVar5;
+  ulonglong uVar6;
+  uint partIndex;
+  uchar *start;
+  uint *puVar7;
   undefined1 auStackY_d8 [32];
   Stream_Logger_Item_u_0 local_90;
   Stream_Logger_Item_u_0 SStack_88;
@@ -11506,39 +11501,39 @@ StreamDefrag::DecommitParts
   ulonglong local_40;
   
   local_40 = __security_cookie ^ (ulonglong)auStackY_d8;
-  if (param_1 == (StreamDefragCommand *)0x0) {
+  if (command == (StreamDefragCommand *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x11b5,
                        ASSERT_TYPE_ASSERT,"(command)","%s");
   }
-  if (param_1->node == (StreamDefragAllocNode *)0x0) {
+  if (command->node == (StreamDefragAllocNode *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x11b6,
                        ASSERT_TYPE_ASSERT,"(command->node)","%s");
   }
-  if (param_2 == 0) {
+  if (addressOffset == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x11b7,
                        ASSERT_TYPE_ASSERT,"(addressOffset != 0)","%s");
   }
-  puVar3 = StrmOffsetToAddress(param_1->node->memPool,param_2);
-  uVar6 = 0;
-  uVar8 = 3;
-  uVar7 = 8;
-  puVar10 = param_1->partSize + 3;
+  puVar3 = StrmOffsetToAddress(command->node->memPool,addressOffset);
+  uVar5 = 0;
+  partIndex = 3;
+  uVar6 = 8;
+  puVar7 = command->partSize + 3;
   do {
-    if ((uVar7 & param_3) != 0) {
-      puVar9 = puVar3 + puVar10[4];
-      uVar1 = *puVar10;
-      uVar6 = uVar6 + uVar1;
-      pSVar4 = &Stream_Logger_MakeItem(&local_80,param_1->node)->field0_0x0;
+    if ((uVar6 & partBits) != 0) {
+      start = puVar3 + puVar7[4];
+      uVar1 = *puVar7;
+      uVar5 = uVar5 + uVar1;
+      pSVar4 = &Stream_Logger_MakeItem(&local_80,command->node)->field0_0x0;
       local_90 = *pSVar4;
       SStack_88 = pSVar4[1];
       Stream_Logger_OnMemoryUnmapped
                 ("StreamDefrag::DecommitParts",(GfxBackEndData *)0x0,(Stream_Logger_Item *)&local_90
-                 ,uVar8,puVar9,puVar9 + uVar1);
-      pSVar5 = Mem_Paged_BatchDecommitSubPageMemory(&local_58,puVar9,puVar9 + uVar1);
-      StreamerMemLoan::StreamerMemLoan(&local_70,pSVar5);
+                 ,partIndex,start,start + uVar1);
+      other = Mem_Paged_BatchDecommitSubPageMemory(&local_58,start,start + uVar1);
+      StreamerMemLoan::StreamerMemLoan(&local_70,other);
       StreamerMemLoan::~StreamerMemLoan(&local_58);
       bVar2 = StreamerMemLoan::Ready(&local_70);
       if (!bVar2) {
@@ -11546,14 +11541,14 @@ StreamDefrag::DecommitParts
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x11cd,
                            ASSERT_TYPE_ASSERT,"(loan.Ready())","%s");
       }
-      StreamerMemLoan::TakeAllPages(&local_70,param_4);
+      StreamerMemLoan::TakeAllPages(&local_70,unmappedPages);
       StreamerMemLoan::~StreamerMemLoan(&local_70);
     }
-    uVar7 = uVar7 >> 1 | (ulonglong)((uVar7 & 1) != 0) << 0x3f;
-    puVar10 = puVar10 + -1;
-    uVar8 = uVar8 - 1;
-  } while (-1 < (int)uVar8);
-  return uVar6;
+    uVar6 = uVar6 >> 1 | (ulonglong)((uVar6 & 1) != 0) << 0x3f;
+    puVar7 = puVar7 + -1;
+    partIndex = partIndex - 1;
+  } while (-1 < (int)partIndex);
+  return uVar5;
 }
 
 
@@ -11563,44 +11558,44 @@ StreamDefrag::DecommitParts
 
 void __thiscall
 StreamDefrag::TrackDecommitParts
-          (StreamDefrag *this,StreamDefragCommand *param_1,ulong64 param_2,uint param_3)
+          (StreamDefrag *this,StreamDefragCommand *command,ulong64 addressOffset,uint partBits)
 
 {
   StreamDefragRegion<1> *this_00;
   uint uVar1;
   uchar *puVar2;
   ulong64 uVar3;
-  StreamMemPool SVar4;
-  int iVar5;
-  ulonglong uVar6;
-  uint *puVar7;
+  StreamMemPool pool;
+  int iVar4;
+  ulonglong uVar5;
+  uint *puVar6;
   
-  if (param_1 == (StreamDefragCommand *)0x0) {
+  if (command == (StreamDefragCommand *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x11d9,
                        ASSERT_TYPE_ASSERT,"(command)","%s");
   }
-  if (param_1->node == (StreamDefragAllocNode *)0x0) {
+  if (command->node == (StreamDefragAllocNode *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x11da,
                        ASSERT_TYPE_ASSERT,"(command->node)","%s");
   }
-  if (param_2 == 0) {
+  if (addressOffset == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x11db,
                        ASSERT_TYPE_ASSERT,"(addressOffset != 0)","%s");
   }
-  SVar4 = param_1->node->memPool;
-  this_00 = &this->mAddressSpaces[SVar4].mMoveableRegion;
-  puVar2 = StrmOffsetToAddress(SVar4,param_2);
-  puVar7 = param_1->partSize + 3;
-  iVar5 = 3;
-  uVar6 = 8;
+  pool = command->node->memPool;
+  this_00 = &this->mAddressSpaces[pool].mMoveableRegion;
+  puVar2 = StrmOffsetToAddress(pool,addressOffset);
+  puVar6 = command->partSize + 3;
+  iVar4 = 3;
+  uVar5 = 8;
   do {
-    if ((uVar6 & param_3) != 0) {
-      uVar1 = *puVar7;
+    if ((uVar5 & partBits) != 0) {
+      uVar1 = *puVar6;
       StreamDefragRegion<1>::AssertValidAddressRange
-                (this_00,puVar2 + puVar7[4],puVar2 + puVar7[4] + uVar1);
+                (this_00,puVar2 + puVar6[4],puVar2 + puVar6[4] + uVar1);
       uVar3 = truncate_cast<unsigned___int64,__int64>((ulonglong)uVar1);
       if (this_00->mVaSizeCommitted < uVar3) {
                     /* WARNING: Subroutine does not return */
@@ -11616,10 +11611,10 @@ StreamDefrag::TrackDecommitParts
                            "%s <= %s\n\t%zu, %zu");
       }
     }
-    uVar6 = uVar6 >> 1 | (ulonglong)((uVar6 & 1) != 0) << 0x3f;
-    puVar7 = puVar7 + -1;
-    iVar5 = iVar5 + -1;
-    if (iVar5 < 0) {
+    uVar5 = uVar5 >> 1 | (ulonglong)((uVar5 & 1) != 0) << 0x3f;
+    puVar6 = puVar6 + -1;
+    iVar4 = iVar4 + -1;
+    if (iVar4 < 0) {
       return;
     }
   } while( true );
@@ -11650,7 +11645,7 @@ StreamDefrag::TrackDecommitParts
 /* WARNING: Enum "StreamImageMip": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __thiscall StreamDefrag::MapAsync(StreamDefrag *this,StreamDefragCommand *param_1)
+bool __thiscall StreamDefrag::MapAsync(StreamDefrag *this,StreamDefragCommand *command)
 
 {
   undefined8 uVar1;
@@ -11661,20 +11656,20 @@ bool __thiscall StreamDefrag::MapAsync(StreamDefrag *this,StreamDefragCommand *p
   undefined4 uVar6;
   dvar_t *pdVar7;
   bool bVar8;
-  StreamDefragCommand *pSVar9;
+  StreamDefragCommand *node;
   
-  if (param_1 == (StreamDefragCommand *)0x0) {
+  if (command == (StreamDefragCommand *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x11f3,
                        ASSERT_TYPE_ASSERT,"(command)","%s");
   }
-  if (param_1->node == (StreamDefragAllocNode *)0x0) {
+  if (command->node == (StreamDefragAllocNode *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x11f4,
                        ASSERT_TYPE_ASSERT,"(command->node)","%s");
   }
   Stream_Defrag_CheckLocks();
-  TrackCommitParts(this,param_1,(ulonglong)param_1->node->vAddrOffsetWrite,param_1->copyParts);
+  TrackCommitParts(this,command,(ulonglong)command->node->vAddrOffsetWrite,command->copyParts);
   pdVar7 = DCONST_DVARBOOL_stream_defragAsyncMapping;
   if (DCONST_DVARBOOL_stream_defragAsyncMapping == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -11687,25 +11682,25 @@ bool __thiscall StreamDefrag::MapAsync(StreamDefrag *this,StreamDefragCommand *p
     if (bVar8) {
       bVar8 = Stream_BackendQueue_IsInForcedFlush();
       if ((!bVar8) && ((streamFrontendGlob->levelInit).state == DONE)) {
-        pSVar9 = RStackThreadSafe<StreamDefragCommand>::Pop
-                           ((RStackThreadSafe<StreamDefragCommand> *)&this->mDefragPool);
-        if (pSVar9 != (StreamDefragCommand *)0x0) {
-          uVar1 = *(undefined8 *)param_1->partSize;
-          uVar2 = *(undefined8 *)(param_1->partSize + 2);
-          uVar3 = *(undefined8 *)param_1->partOffset;
-          pSVar9->node = param_1->node;
-          *(undefined8 *)pSVar9->partSize = uVar1;
-          *(undefined8 *)(pSVar9->partSize + 2) = uVar2;
-          *(undefined8 *)pSVar9->partOffset = uVar3;
-          uVar4 = param_1->unmapFrame;
-          uVar5 = param_1->vAddrOffsetUnmap;
-          *(undefined8 *)(pSVar9->partOffset + 2) = *(undefined8 *)(param_1->partOffset + 2);
-          pSVar9->unmapFrame = uVar4;
-          pSVar9->vAddrOffsetUnmap = uVar5;
-          uVar6 = *(undefined4 *)&param_1->field_0x34;
-          pSVar9->vAddrOffsetWrite = param_1->vAddrOffsetWrite;
-          *(undefined4 *)&pSVar9->field_0x34 = uVar6;
-          RStackThreadSafe<StreamDefragCommand>::Push(&this->mAsyncVAMaps,pSVar9);
+        node = RStackThreadSafe<StreamDefragCommand>::Pop
+                         ((RStackThreadSafe<StreamDefragCommand> *)&this->mDefragPool);
+        if (node != (StreamDefragCommand *)0x0) {
+          uVar1 = *(undefined8 *)command->partSize;
+          uVar2 = *(undefined8 *)(command->partSize + 2);
+          uVar3 = *(undefined8 *)command->partOffset;
+          node->node = command->node;
+          *(undefined8 *)node->partSize = uVar1;
+          *(undefined8 *)(node->partSize + 2) = uVar2;
+          *(undefined8 *)node->partOffset = uVar3;
+          uVar4 = command->unmapFrame;
+          uVar5 = command->vAddrOffsetUnmap;
+          *(undefined8 *)(node->partOffset + 2) = *(undefined8 *)(command->partOffset + 2);
+          node->unmapFrame = uVar4;
+          node->vAddrOffsetUnmap = uVar5;
+          uVar6 = *(undefined4 *)&command->field_0x34;
+          node->vAddrOffsetWrite = command->vAddrOffsetWrite;
+          *(undefined4 *)&node->field_0x34 = uVar6;
+          RStackThreadSafe<StreamDefragCommand>::Push(&this->mAsyncVAMaps,node);
           return false;
         }
       }
@@ -11715,7 +11710,7 @@ bool __thiscall StreamDefrag::MapAsync(StreamDefrag *this,StreamDefragCommand *p
      ((this->mAsyncVAUnmaps).mHead != (StreamDefragCommand *)0x0)) {
     FlushAsyncVA(this,Block,MapsAndUnmaps,false);
   }
-  Map(this,param_1);
+  Map(this,command);
   return true;
 }
 
@@ -11746,50 +11741,51 @@ bool __thiscall StreamDefrag::MapAsync(StreamDefrag *this,StreamDefragCommand *p
 
 void __thiscall
 StreamDefrag::UnmapAsync
-          (StreamDefrag *this,StreamDefragCommand **param_1,StreamerMemPageCounts *param_2)
+          (StreamDefrag *this,StreamDefragCommand **command,StreamerMemPageCounts *unmappedPages)
 
 {
-  StreamDefragCommand *pSVar1;
-  dvar_t *pdVar2;
-  bool bVar3;
-  longlong lVar4;
+  StreamDefragCommand *command_00;
+  dvar_t *pdVar1;
+  bool bVar2;
+  longlong lVar3;
   
-  if (*param_1 == (StreamDefragCommand *)0x0) {
+  if (*command == (StreamDefragCommand *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x1212,
                        ASSERT_TYPE_ASSERT,"(command)","%s");
   }
-  if ((*param_1)->node == (StreamDefragAllocNode *)0x0) {
+  if ((*command)->node == (StreamDefragAllocNode *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x1213,
                        ASSERT_TYPE_ASSERT,"(command->node)","%s");
   }
   Stream_Defrag_CheckLocks();
-  pdVar2 = DCONST_DVARBOOL_stream_defragAsyncMapping;
+  pdVar1 = DCONST_DVARBOOL_stream_defragAsyncMapping;
   if (DCONST_DVARBOOL_stream_defragAsyncMapping == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_stream_defragAsyncMapping);
-  if ((pdVar2->current).enabled != false) {
-    bVar3 = Stream_IsEnabled();
-    if (bVar3) {
-      bVar3 = Stream_BackendQueue_IsInForcedFlush();
-      if ((!bVar3) && ((streamFrontendGlob->levelInit).state == DONE)) {
-        lVar4 = 0x3335d0;
+  if ((pdVar1->current).enabled != false) {
+    bVar2 = Stream_IsEnabled();
+    if (bVar2) {
+      bVar2 = Stream_BackendQueue_IsInForcedFlush();
+      if ((!bVar2) && ((streamFrontendGlob->levelInit).state == DONE)) {
+        lVar3 = 0x3335d0;
         goto LAB_141780312;
       }
     }
   }
-  pSVar1 = *param_1;
-  DecommitParts(this,pSVar1,(ulonglong)pSVar1->vAddrOffsetUnmap,pSVar1->unmapParts,param_2);
-  lVar4 = 0x325590;
+  command_00 = *command;
+  DecommitParts(this,command_00,(ulonglong)command_00->vAddrOffsetUnmap,command_00->unmapParts,
+                unmappedPages);
+  lVar3 = 0x325590;
 LAB_141780312:
   RStackThreadSafe<StreamDefragCommand>::Push
             ((RStackThreadSafe<StreamDefragCommand> *)
-             ((longlong)(this->mFreePool).mNodePool + lVar4 + -8),*param_1);
-  *param_1 = (StreamDefragCommand *)0x0;
+             ((longlong)(this->mFreePool).mNodePool + lVar3 + -8),*command);
+  *command = (StreamDefragCommand *)0x0;
   return;
 }
 
@@ -11800,7 +11796,7 @@ LAB_141780312:
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "StreamDefragCopyMode": Some values do not have unique names */
 
-ulong64 __thiscall StreamDefrag::Map(StreamDefrag *this,StreamDefragCommand *param_1)
+ulong64 __thiscall StreamDefrag::Map(StreamDefrag *this,StreamDefragCommand *command)
 
 {
   undefined1 uVar1;
@@ -11812,23 +11808,23 @@ ulong64 __thiscall StreamDefrag::Map(StreamDefrag *this,StreamDefragCommand *par
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_58;
-  if (param_1 == (StreamDefragCommand *)0x0) {
+  if (command == (StreamDefragCommand *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x1225,
                        ASSERT_TYPE_ASSERT,"(command)","%s");
   }
-  if (param_1->node == (StreamDefragAllocNode *)0x0) {
+  if (command->node == (StreamDefragAllocNode *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x1226,
                        ASSERT_TYPE_ASSERT,"(command->node)","%s");
   }
   local_28[0] = 0;
-  Command_MaxPageCount(param_1,local_28);
-  pSVar2 = param_1->node;
+  Command_MaxPageCount(command,local_28);
+  pSVar2 = command->node;
   local_20.pages[0] = 0;
   local_20.pages[1] = 0;
   local_20.pages[pSVar2->memPool] = local_20.pages[pSVar2->memPool] + local_28[0];
-  uVar3 = CommitParts(this,param_1,(ulonglong)pSVar2->vAddrOffsetWrite,param_1->copyParts,&local_20)
+  uVar3 = CommitParts(this,command,(ulonglong)pSVar2->vAddrOffsetWrite,command->copyParts,&local_20)
   ;
   AddPagesToDefragPageSurplus(this,&local_20);
   return uVar3;
@@ -11840,18 +11836,20 @@ ulong64 __thiscall StreamDefrag::Map(StreamDefrag *this,StreamDefragCommand *par
 /* WARNING: Enum "StreamDefragCopyMode": Some values do not have unique names */
 
 ulong64 __thiscall
-StreamDefrag::Unmap(StreamDefrag *this,StreamDefragCommand **param_1,StreamerMemPageCounts *param_2)
+StreamDefrag::Unmap(StreamDefrag *this,StreamDefragCommand **command,
+                   StreamerMemPageCounts *unmappedPages)
 
 {
-  StreamDefragCommand *pSVar1;
-  ulong64 uVar2;
+  StreamDefragCommand *command_00;
+  ulong64 uVar1;
   
-  pSVar1 = *param_1;
-  uVar2 = DecommitParts(this,pSVar1,(ulonglong)pSVar1->vAddrOffsetUnmap,pSVar1->unmapParts,param_2);
+  command_00 = *command;
+  uVar1 = DecommitParts(this,command_00,(ulonglong)command_00->vAddrOffsetUnmap,
+                        command_00->unmapParts,unmappedPages);
   RStackThreadSafe<StreamDefragCommand>::Push
-            ((RStackThreadSafe<StreamDefragCommand> *)&this->mDefragPool,*param_1);
-  *param_1 = (StreamDefragCommand *)0x0;
-  return uVar2;
+            ((RStackThreadSafe<StreamDefragCommand> *)&this->mDefragPool,*command);
+  *command = (StreamDefragCommand *)0x0;
+  return uVar1;
 }
 
 
@@ -11907,7 +11905,7 @@ void __thiscall StreamDefrag::QueueFlushAsyncVA(StreamDefrag *this)
 /* WARNING: Enum "GfxDrawListType": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-bool __thiscall StreamDefrag::CPUMemCpyAsync(StreamDefrag *this,StreamDefragCommand *param_1)
+bool __thiscall StreamDefrag::CPUMemCpyAsync(StreamDefrag *this,StreamDefragCommand *command)
 
 {
   undefined8 uVar1;
@@ -11918,14 +11916,14 @@ bool __thiscall StreamDefrag::CPUMemCpyAsync(StreamDefrag *this,StreamDefragComm
   undefined4 uVar6;
   dvar_t *pdVar7;
   bool bVar8;
-  StreamDefragCommand *pSVar9;
+  StreamDefragCommand *node;
   
-  if (param_1 == (StreamDefragCommand *)0x0) {
+  if (command == (StreamDefragCommand *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x124f,
                        ASSERT_TYPE_ASSERT,"(command)","%s");
   }
-  if (param_1->node == (StreamDefragAllocNode *)0x0) {
+  if (command->node == (StreamDefragAllocNode *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x1250,
                        ASSERT_TYPE_ASSERT,"(command->node)","%s");
@@ -11949,25 +11947,25 @@ bool __thiscall StreamDefrag::CPUMemCpyAsync(StreamDefrag *this,StreamDefragComm
     if (bVar8) {
       bVar8 = Stream_BackendQueue_IsInForcedFlush();
       if ((!bVar8) && ((streamFrontendGlob->levelInit).state == DONE)) {
-        pSVar9 = RStackThreadSafe<StreamDefragCommand>::Pop
-                           ((RStackThreadSafe<StreamDefragCommand> *)&this->mDefragPool);
-        if (pSVar9 != (StreamDefragCommand *)0x0) {
-          uVar1 = *(undefined8 *)param_1->partSize;
-          uVar2 = *(undefined8 *)(param_1->partSize + 2);
-          uVar3 = *(undefined8 *)param_1->partOffset;
-          pSVar9->node = param_1->node;
-          *(undefined8 *)pSVar9->partSize = uVar1;
-          *(undefined8 *)(pSVar9->partSize + 2) = uVar2;
-          *(undefined8 *)pSVar9->partOffset = uVar3;
-          uVar4 = param_1->unmapFrame;
-          uVar5 = param_1->vAddrOffsetUnmap;
-          *(undefined8 *)(pSVar9->partOffset + 2) = *(undefined8 *)(param_1->partOffset + 2);
-          pSVar9->unmapFrame = uVar4;
-          pSVar9->vAddrOffsetUnmap = uVar5;
-          uVar6 = *(undefined4 *)&param_1->field_0x34;
-          pSVar9->vAddrOffsetWrite = param_1->vAddrOffsetWrite;
-          *(undefined4 *)&pSVar9->field_0x34 = uVar6;
-          RStackThreadSafe<StreamDefragCommand>::Push(&this->mAsyncCPUMemCopies,pSVar9);
+        node = RStackThreadSafe<StreamDefragCommand>::Pop
+                         ((RStackThreadSafe<StreamDefragCommand> *)&this->mDefragPool);
+        if (node != (StreamDefragCommand *)0x0) {
+          uVar1 = *(undefined8 *)command->partSize;
+          uVar2 = *(undefined8 *)(command->partSize + 2);
+          uVar3 = *(undefined8 *)command->partOffset;
+          node->node = command->node;
+          *(undefined8 *)node->partSize = uVar1;
+          *(undefined8 *)(node->partSize + 2) = uVar2;
+          *(undefined8 *)node->partOffset = uVar3;
+          uVar4 = command->unmapFrame;
+          uVar5 = command->vAddrOffsetUnmap;
+          *(undefined8 *)(node->partOffset + 2) = *(undefined8 *)(command->partOffset + 2);
+          node->unmapFrame = uVar4;
+          node->vAddrOffsetUnmap = uVar5;
+          uVar6 = *(undefined4 *)&command->field_0x34;
+          node->vAddrOffsetWrite = command->vAddrOffsetWrite;
+          *(undefined4 *)&node->field_0x34 = uVar6;
+          RStackThreadSafe<StreamDefragCommand>::Push(&this->mAsyncCPUMemCopies,node);
           return true;
         }
       }
@@ -11976,7 +11974,7 @@ bool __thiscall StreamDefrag::CPUMemCpyAsync(StreamDefrag *this,StreamDefragComm
   if ((this->mAsyncCPUMemCopies).mHead != (StreamDefragCommand *)0x0) {
     FlushAsyncCPUMemCpy(this,Block,false);
   }
-  Stream_Defrag_MemCpy(CPUMemCpy,(ComputeCmdBufState *)0x0,param_1);
+  Stream_Defrag_MemCpy(CPUMemCpy,(ComputeCmdBufState *)0x0,command);
   return false;
 }
 
@@ -12010,7 +12008,7 @@ void __thiscall StreamDefrag::QueueFlushAsyncCPUMemCpy(StreamDefrag *this)
 /* WARNING: Enum "StreamDefragCopyMode": Some values do not have unique names */
 /* WARNING: Enum "GfxWarningType": Some values do not have unique names */
 
-uint __thiscall StreamDefrag::GetFrameDefragCommandCount(StreamDefrag *this,StreamMemPool param_1)
+uint __thiscall StreamDefrag::GetFrameDefragCommandCount(StreamDefrag *this,StreamMemPool pool)
 
 {
   dvar_t *pdVar1;
@@ -12049,14 +12047,14 @@ uint __thiscall StreamDefrag::GetFrameDefragCommandCount(StreamDefrag *this,Stre
     lVar7 = (longlong)local_58;
     local_54[2] = fVar9;
     uVar3 = StreamDefragRegion<1>::GetVASizeNotAllocated
-                      (&this->mAddressSpaces[param_1].mMoveableRegion);
+                      (&this->mAddressSpaces[pool].mMoveableRegion);
     if (uVar3 < 0xc800001) {
       R_WarnOncePerFrame(R_WARN_STREAM_DEFRAG_CLOSE_TO_OVERWRITE);
       uVar6 = (uint)(longlong)fVar9;
     }
     else {
       uVar3 = StreamDefragRegion<1>::GetVASizeFragmentation
-                        (&this->mAddressSpaces[param_1].mMoveableRegion);
+                        (&this->mAddressSpaces[pool].mMoveableRegion);
       uVar5 = 0;
       lVar8 = 0;
       do {
@@ -12128,42 +12126,41 @@ uint __thiscall StreamDefrag::GetFrameDefragCommandCount(StreamDefrag *this,Stre
 /* WARNING: Enum "StreamImageMip": Some values do not have unique names */
 
 void __thiscall
-StreamDefrag::DefragStep0_StartCommandsAndMapNewAddresses
-          (StreamDefrag *this,GfxBackEndData *param_1)
+StreamDefrag::DefragStep0_StartCommandsAndMapNewAddresses(StreamDefrag *this,GfxBackEndData *data)
 
 {
   undefined1 *puVar1;
-  StreamDefragAllocNode *pSVar2;
-  int iVar3;
+  StreamDefragAllocNode *node;
+  int iVar2;
+  undefined8 uVar3;
   undefined8 uVar4;
   undefined8 uVar5;
-  undefined8 uVar6;
-  bool bVar7;
-  byte bVar8;
-  undefined4 uVar9;
-  dvar_t *pdVar10;
+  bool bVar6;
+  byte bVar7;
+  undefined4 uVar8;
+  dvar_t *pdVar9;
+  bool bVar10;
   bool bVar11;
-  bool bVar12;
+  uint uVar12;
   uint uVar13;
-  uint uVar14;
-  Stream_Logger_Item_u_0 *pSVar15;
-  StreamDefragCommand *pSVar16;
-  StreamDefragAllocNode *pSVar17;
-  GfxImage *pGVar18;
+  Stream_Logger_Item_u_0 *pSVar14;
+  StreamDefragCommand *command;
+  StreamDefragAllocNode *pSVar15;
+  GfxImage *pGVar16;
+  ulonglong uVar17;
+  ulong64 uVar18;
+  uchar *newAddress;
+  uchar *oldAddress;
+  StreamDefragCommand *node_00;
   ulonglong uVar19;
-  ulong64 uVar20;
-  uchar *puVar21;
-  uchar *puVar22;
-  StreamDefragCommand *pSVar23;
-  ulonglong uVar24;
-  int iVar25;
+  int iVar20;
   RStackPoolThreadSafe<StreamDefragCommand,1024> *this_00;
-  uint *puVar26;
-  int iVar27;
-  StreamMemPool SVar28;
-  uint uVar29;
+  uint *puVar21;
+  int iVar22;
+  StreamMemPool SVar23;
+  uint uVar24;
   StreamDefragRegion<1> *this_01;
-  uint uVar30;
+  uint uVar25;
   undefined1 auStackY_168 [32];
   uint local_114;
   uint local_110;
@@ -12193,7 +12190,7 @@ StreamDefrag::DefragStep0_StartCommandsAndMapNewAddresses
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_168;
-  local_100 = param_1;
+  local_100 = data;
   local_d8 = this;
   if (this->mDefragSteps[0].mTail != (StreamDefragCommand *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -12203,90 +12200,89 @@ StreamDefrag::DefragStep0_StartCommandsAndMapNewAddresses
   }
   local_d0 = &this->mDefragLockCriticalSection;
   Sys_LockWrite(local_d0);
-  Stream_Logger_OnDefragOp("StreamDefrag::DefragStep0_StartCommandsAndMapNewAddresses",param_1);
-  bVar12 = false;
-  bVar7 = false;
+  Stream_Logger_OnDefragOp("StreamDefrag::DefragStep0_StartCommandsAndMapNewAddresses",data);
+  bVar11 = false;
+  bVar6 = false;
   local_108 = this->mDefragUnmapFrameDepth + 1 + this->mDefragFrameIndex;
   startPoolIndex = startPoolIndex + 1;
   local_f0 = 0;
   do {
-    SVar28 = (int)startPoolIndex + (int)local_f0 & GPU;
-    uVar19 = (ulonglong)SVar28;
-    this_01 = &this->mAddressSpaces[uVar19].mMoveableRegion;
+    SVar23 = (int)startPoolIndex + (int)local_f0 & GPU;
+    uVar17 = (ulonglong)SVar23;
+    this_01 = &this->mAddressSpaces[uVar17].mMoveableRegion;
     local_f8 = this_01;
-    local_e0 = uVar19;
-    local_110 = GetFrameDefragCommandCount(this,SVar28);
+    local_e0 = uVar17;
+    local_110 = GetFrameDefragCommandCount(this,SVar23);
     if (local_110 != 0) {
-      while (pSVar2 = (this_01->mAllocations).mHead, pSVar2 != (StreamDefragAllocNode *)0x0) {
-        bVar11 = NodeIsValid(pSVar2);
-        if (!bVar11) {
+      while (node = (this_01->mAllocations).mHead, node != (StreamDefragAllocNode *)0x0) {
+        bVar10 = NodeIsValid(node);
+        if (!bVar10) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",
                              0x12be,ASSERT_TYPE_ASSERT,"(NodeIsValid( node ))","%s");
         }
-        if (pSVar2->memPool != uVar19) {
+        if (node->memPool != uVar17) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",
                              0x12bf,ASSERT_TYPE_ASSERT,"(node->memPool == poolIndex)","%s");
         }
-        if (pSVar2->defragRefCount != 0) break;
-        if (pSVar2->vAddrOffsetRead == 0) {
+        if (node->defragRefCount != 0) break;
+        if (node->vAddrOffsetRead == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",
                              0x12c7,ASSERT_TYPE_ASSERT,"(node->vAddrOffsetRead != 0)","%s");
         }
-        if (pSVar2->vAddrOffsetRead != pSVar2->vAddrOffsetWrite) {
+        if (node->vAddrOffsetRead != node->vAddrOffsetWrite) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",
                              0x12c8,ASSERT_TYPE_ASSERT,
                              "(node->vAddrOffsetRead == node->vAddrOffsetWrite)","%s");
         }
-        if (pSVar2->isVaResizing != 0) {
+        if (node->isVaResizing != 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",
                              0x12ca,ASSERT_TYPE_ASSERT,"(node->isVaResizing == 0)","%s");
         }
-        if ((pSVar2->defragLockCount != 0) || (bVar11 = Stream_Defrag_IsPriming(pSVar2), bVar11))
-        break;
-        if (pSVar2->mappedParts != 0) {
+        if ((node->defragLockCount != 0) || (bVar10 = Stream_Defrag_IsPriming(node), bVar10)) break;
+        if (node->mappedParts != 0) {
           this_00 = &this->mDefragPool;
           local_e8 = this_00;
-          pSVar16 = RStackThreadSafe<StreamDefragCommand>::Pop
+          command = RStackThreadSafe<StreamDefragCommand>::Pop
                               ((RStackThreadSafe<StreamDefragCommand> *)this_00);
-          if (pSVar16 != (StreamDefragCommand *)0x0) {
+          if (command != (StreamDefragCommand *)0x0) {
             local_c8 = 0;
             uStack_c0 = 0;
             uStack_b8 = 0;
             uStack_b0 = 0;
-            pSVar16->node = (StreamDefragAllocNode *)0x0;
-            pSVar16->partSize[0] = 0;
-            pSVar16->partSize[1] = 0;
-            pSVar16->partSize[2] = 0;
-            pSVar16->partSize[3] = 0;
-            pSVar16->partOffset[0] = 0;
-            pSVar16->partOffset[1] = 0;
+            command->node = (StreamDefragAllocNode *)0x0;
+            command->partSize[0] = 0;
+            command->partSize[1] = 0;
+            command->partSize[2] = 0;
+            command->partSize[3] = 0;
+            command->partOffset[0] = 0;
+            command->partOffset[1] = 0;
             local_a8 = 0;
             uStack_a0 = 0;
-            pSVar16->partOffset[2] = 0;
-            pSVar16->partOffset[3] = 0;
-            pSVar16->unmapFrame = 0;
-            pSVar16->vAddrOffsetUnmap = 0;
+            command->partOffset[2] = 0;
+            command->partOffset[3] = 0;
+            command->unmapFrame = 0;
+            command->vAddrOffsetUnmap = 0;
             local_98 = 0;
-            *(undefined8 *)&pSVar16->vAddrOffsetWrite = 0;
-            pSVar16->node = pSVar2;
-            CommandSetPartInfo(pSVar16);
-            if ((*(uint *)&pSVar16->field_0x34 & 0xf000000) !=
-                (*(uint *)&pSVar16->field_0x34 >> 4 & 0xf000000)) {
+            *(undefined8 *)&command->vAddrOffsetWrite = 0;
+            command->node = node;
+            CommandSetPartInfo(command);
+            if ((*(uint *)&command->field_0x34 & 0xf000000) !=
+                (*(uint *)&command->field_0x34 >> 4 & 0xf000000)) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",
                                  0x12f6,ASSERT_TYPE_ASSERT,
                                  "(command->copyParts == command->unmapParts)","%s");
             }
-            uVar13 = ZPULL(*(undefined4 *)&pSVar16->field_0x34,0x18,4);
-            if ((uVar13 == pSVar2->mappedParts) &&
-               (uVar29 = ((undefined4 *)pSVar2)->inuseParts, uVar13 == uVar29)) {
-              if (((uint)*(undefined4 *)pSVar2 >> 0x17 &
-                   (uint)*(undefined4 *)&pSVar16->field_0x34 >> 0x18 & 0xf) != uVar29) {
+            uVar12 = ZPULL(*(undefined4 *)&command->field_0x34,0x18,4);
+            if ((uVar12 == node->mappedParts) &&
+               (uVar24 = ((undefined4 *)node)->inuseParts, uVar12 == uVar24)) {
+              if (((uint)*(undefined4 *)node >> 0x17 &
+                   (uint)*(undefined4 *)&command->field_0x34 >> 0x18 & 0xf) != uVar24) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp"
                                    ,0x1300,ASSERT_TYPE_ASSERT,
@@ -12294,130 +12290,130 @@ StreamDefrag::DefragStep0_StartCommandsAndMapNewAddresses
                                    ,"%s == %s\n\t%u, %u");
               }
               local_114 = 0;
-              Command_MaxPageCount(pSVar16,&local_114);
-              uVar13 = StreamerMemLoan::TotalPages((StreamerMemLoan *)&this->mDefragPages);
-              if (local_114 <= uVar13) {
-                if (pSVar2->vAddrOffsetWriteLockParts != 0) {
+              Command_MaxPageCount(command,&local_114);
+              uVar12 = StreamerMemLoan::TotalPages((StreamerMemLoan *)&this->mDefragPages);
+              if (local_114 <= uVar12) {
+                if (node->vAddrOffsetWriteLockParts != 0) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp"
                                      ,0x130d,ASSERT_TYPE_ASSERT,
                                      "( node->vAddrOffsetWriteLockParts ) == ( 0 )",
                                      "%s == %s\n\t%llu, %llu");
                 }
-                bVar12 = UpdateNewTailAddressBeforeMove(this,pSVar2);
-                if (!bVar12) {
+                bVar11 = UpdateNewTailAddressBeforeMove(this,node);
+                if (!bVar11) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp"
                                      ,0x130f,ASSERT_TYPE_ASSERT,
                                      "(UpdateNewTailAddressBeforeMove( node ))","%s");
                 }
-                puVar26 = pSVar16->partSize + 1;
-                *(uint *)&pSVar16->field_0x34 =
-                     *(uint *)&pSVar16->field_0x34 ^
-                     (*(uint *)&pSVar2->field_0x4 >> 9 ^ *(uint *)&pSVar16->field_0x34) & 0x3800;
-                pSVar16->vAddrOffsetUnmap = pSVar2->vAddrOffsetRead;
-                *(uint *)&pSVar16->field_0x34 =
-                     *(uint *)&pSVar16->field_0x34 ^
-                     (*(uint *)&pSVar2->field_0x4 >> 9 ^ *(uint *)&pSVar16->field_0x34) & 0x3c000;
-                pSVar16->unmapFrame = local_108;
-                uVar29 = pSVar16->partSize[3] + pSVar16->partSize[2] + pSVar16->partSize[0] +
-                         *puVar26;
-                uVar13 = NodeGetMaxVaSize(pSVar2);
-                if (uVar29 != uVar13) {
-                  NodeGetMaxVaSize(pSVar2);
+                puVar21 = command->partSize + 1;
+                *(uint *)&command->field_0x34 =
+                     *(uint *)&command->field_0x34 ^
+                     (*(uint *)&node->field_0x4 >> 9 ^ *(uint *)&command->field_0x34) & 0x3800;
+                command->vAddrOffsetUnmap = node->vAddrOffsetRead;
+                *(uint *)&command->field_0x34 =
+                     *(uint *)&command->field_0x34 ^
+                     (*(uint *)&node->field_0x4 >> 9 ^ *(uint *)&command->field_0x34) & 0x3c000;
+                command->unmapFrame = local_108;
+                uVar24 = command->partSize[3] + command->partSize[2] + command->partSize[0] +
+                         *puVar21;
+                uVar12 = NodeGetMaxVaSize(node);
+                if (uVar24 != uVar12) {
+                  NodeGetMaxVaSize(node);
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp"
                                      ,0x131b,ASSERT_TYPE_ASSERT,
                                      "( totalSize ) == ( NodeGetMaxVaSize( node ) )",
                                      "%s == %s\n\t%u, %u");
                 }
-                pSVar17 = RList<StreamDefragAllocNode>::PopFront(&this_01->mAllocations);
-                if (pSVar17 != pSVar2) {
+                pSVar15 = RList<StreamDefragAllocNode>::PopFront(&this_01->mAllocations);
+                if (pSVar15 != node) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp"
                                      ,0x131e,ASSERT_TYPE_ASSERT,
                                      "((moveableRegion.PopFront()) == (node))","%s");
                 }
-                if (pSVar2->assetType == 0) {
-                  pGVar18 = DB_GetGfxImageAtIndex(pSVar2->assetIndex);
-                  iVar3 = -LZCOUNT(pSVar2->mappedParts);
-                  uVar13 = iVar3 + 0x20;
-                  if (pGVar18->streamedPartCount < uVar13) {
+                if (node->assetType == 0) {
+                  pGVar16 = DB_GetGfxImageAtIndex(node->assetIndex);
+                  iVar2 = -LZCOUNT(node->mappedParts);
+                  uVar12 = iVar2 + 0x20;
+                  if (pGVar16->streamedPartCount < uVar12) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp"
                                        ,0x132d,ASSERT_TYPE_ASSERT,
                                        "( minReservedPartCount ) <= ( image->streamedPartCount )",
                                        "%s <= %s\n\t%u, %u");
                   }
-                  iVar25 = 0;
-                  iVar27 = 0;
-                  uVar30 = 0;
-                  uVar19 = 0;
-                  if (1 < uVar13) {
-                    uVar14 = (iVar3 + 0x1eU >> 1) + 1;
-                    uVar24 = (ulonglong)uVar14;
-                    uVar19 = (ulonglong)(uVar14 * 2);
+                  iVar20 = 0;
+                  iVar22 = 0;
+                  uVar25 = 0;
+                  uVar17 = 0;
+                  if (1 < uVar12) {
+                    uVar13 = (iVar2 + 0x1eU >> 1) + 1;
+                    uVar19 = (ulonglong)uVar13;
+                    uVar17 = (ulonglong)(uVar13 * 2);
                     do {
-                      iVar25 = iVar25 + puVar26[-1];
-                      iVar27 = iVar27 + *puVar26;
-                      puVar26 = puVar26 + 2;
-                      uVar24 = uVar24 - 1;
-                    } while (uVar24 != 0);
+                      iVar20 = iVar20 + puVar21[-1];
+                      iVar22 = iVar22 + *puVar21;
+                      puVar21 = puVar21 + 2;
+                      uVar19 = uVar19 - 1;
+                    } while (uVar19 != 0);
                   }
-                  if ((uint)uVar19 < uVar13) {
-                    uVar30 = pSVar16->partSize[uVar19];
+                  if ((uint)uVar17 < uVar12) {
+                    uVar25 = command->partSize[uVar17];
                   }
-                  uVar30 = uVar30 + iVar25 + iVar27;
-                  if (uVar29 < uVar30) {
+                  uVar25 = uVar25 + iVar20 + iVar22;
+                  if (uVar24 < uVar25) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp"
                                        ,0x1334,ASSERT_TYPE_ASSERT,
                                        "( totalSize ) >= ( minReservedSize )","%s >= %s\n\t%u, %u");
                   }
-                  uVar30 = uVar29 - uVar30;
-                  local_10c = uVar30;
-                  uVar20 = BitDecodeAlignment(pSVar16->alignLog2);
-                  uVar20 = StreamDefragRegion<1>::Assign
-                                     (local_f8,pSVar2,(ulonglong)uVar29,uVar20,&local_10c);
-                  if (local_10c != uVar30) {
-                    uVar13 = (uint)pGVar18->streamedPartCount;
+                  uVar25 = uVar24 - uVar25;
+                  local_10c = uVar25;
+                  uVar18 = BitDecodeAlignment(command->alignLog2);
+                  uVar18 = StreamDefragRegion<1>::Assign
+                                     (local_f8,node,(ulonglong)uVar24,uVar18,&local_10c);
+                  if (local_10c != uVar25) {
+                    uVar12 = (uint)pGVar16->streamedPartCount;
                   }
-                  pSVar2->vaReservedPartCount = 0;
-                  *(uint *)&pSVar2->field_0x4 = *(uint *)&pSVar2->field_0x4 | (uVar13 & 7) << 0x14;
+                  node->vaReservedPartCount = 0;
+                  *(uint *)&node->field_0x4 = *(uint *)&node->field_0x4 | (uVar12 & 7) << 0x14;
                   this_00 = local_e8;
                   this_01 = local_f8;
                 }
                 else {
-                  uVar20 = BitDecodeAlignment(pSVar16->alignLog2);
-                  uVar20 = StreamDefragRegion<1>::Assign
-                                     (this_01,pSVar2,(ulonglong)uVar29,uVar20,(uint *)0x0);
+                  uVar18 = BitDecodeAlignment(command->alignLog2);
+                  uVar18 = StreamDefragRegion<1>::Assign
+                                     (this_01,node,(ulonglong)uVar24,uVar18,(uint *)0x0);
                 }
-                pSVar15 = &Stream_Logger_MakeItem(&local_60,pSVar2)->field0_0x0;
-                uVar19 = local_e0;
-                SVar28 = (StreamMemPool)local_e0;
-                local_80 = *pSVar15;
-                SStack_78 = pSVar15[1];
-                puVar21 = StrmOffsetToAddress(SVar28,uVar20);
-                puVar22 = StrmOffsetToAddress(SVar28,(ulonglong)pSVar2->vAddrOffsetWrite);
+                pSVar14 = &Stream_Logger_MakeItem(&local_60,node)->field0_0x0;
+                uVar17 = local_e0;
+                SVar23 = (StreamMemPool)local_e0;
+                local_80 = *pSVar14;
+                SStack_78 = pSVar14[1];
+                newAddress = StrmOffsetToAddress(SVar23,uVar18);
+                oldAddress = StrmOffsetToAddress(SVar23,(ulonglong)node->vAddrOffsetWrite);
                 Stream_Logger_OnVAddrOffsetWriteChanged
                           ("StreamDefrag::DefragStep0_StartCommandsAndMapNewAddresses",local_100,
-                           (Stream_Logger_Item *)&local_80,puVar22,puVar21);
+                           (Stream_Logger_Item *)&local_80,oldAddress,newAddress);
                 this = local_d8;
-                pSVar2->vAddrEndAlignLog2 = 0;
-                pSVar2->vAddrOffsetWrite = (uint)uVar20;
+                node->vAddrEndAlignLog2 = 0;
+                node->vAddrOffsetWrite = (uint)uVar18;
                 local_50.pages[0] = 0;
                 local_50.pages[1] = 0;
                 StreamerMemLoan::TakePages
-                          ((StreamerMemLoan *)&local_d8->mDefragPages,SVar28,local_114,&local_50);
-                if (pSVar16->node == (StreamDefragAllocNode *)0x0) {
+                          ((StreamerMemLoan *)&local_d8->mDefragPages,SVar23,local_114,&local_50);
+                if (command->node == (StreamDefragAllocNode *)0x0) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp"
                                      ,0x11f4,ASSERT_TYPE_ASSERT,"(command->node)","%s");
                 }
                 Stream_Defrag_CheckLocks();
-                TrackCommitParts(this,pSVar16,(ulonglong)pSVar16->node->vAddrOffsetWrite,
-                                 pSVar16->copyParts);
-                pdVar10 = DCONST_DVARBOOL_stream_defragAsyncMapping;
+                TrackCommitParts(this,command,(ulonglong)command->node->vAddrOffsetWrite,
+                                 command->copyParts);
+                pdVar9 = DCONST_DVARBOOL_stream_defragAsyncMapping;
                 if (DCONST_DVARBOOL_stream_defragAsyncMapping == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4
@@ -12425,81 +12421,80 @@ StreamDefrag::DefragStep0_StartCommandsAndMapNewAddresses
                                      "%s\n\tDvar %s accessed after deregistration");
                 }
                 Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_stream_defragAsyncMapping);
-                if (((((pdVar10->current).enabled == false) ||
-                     (bVar12 = Stream_IsEnabled(), !bVar12)) ||
-                    (bVar12 = Stream_BackendQueue_IsInForcedFlush(), bVar12)) ||
+                if (((((pdVar9->current).enabled == false) || (bVar11 = Stream_IsEnabled(), !bVar11)
+                     ) || (bVar11 = Stream_BackendQueue_IsInForcedFlush(), bVar11)) ||
                    (((streamFrontendGlob->levelInit).state != DONE ||
-                    (pSVar23 = RStackThreadSafe<StreamDefragCommand>::Pop
+                    (node_00 = RStackThreadSafe<StreamDefragCommand>::Pop
                                          ((RStackThreadSafe<StreamDefragCommand> *)this_00),
-                    pSVar23 == (StreamDefragCommand *)0x0)))) {
+                    node_00 == (StreamDefragCommand *)0x0)))) {
                   if (((this->mAsyncVAMaps).mHead != (StreamDefragCommand *)0x0) ||
                      ((this->mAsyncVAUnmaps).mHead != (StreamDefragCommand *)0x0)) {
                     FlushAsyncVA(this,Block,MapsAndUnmaps,false);
                   }
-                  Map(this,pSVar16);
-                  bVar8 = 1;
+                  Map(this,command);
+                  bVar7 = 1;
                 }
                 else {
-                  uVar4 = *(undefined8 *)pSVar16->partSize;
-                  uVar5 = *(undefined8 *)(pSVar16->partSize + 2);
-                  uVar6 = *(undefined8 *)pSVar16->partOffset;
-                  pSVar23->node = pSVar16->node;
-                  *(undefined8 *)pSVar23->partSize = uVar4;
-                  *(undefined8 *)(pSVar23->partSize + 2) = uVar5;
-                  *(undefined8 *)pSVar23->partOffset = uVar6;
-                  uVar13 = pSVar16->unmapFrame;
-                  uVar29 = pSVar16->vAddrOffsetUnmap;
-                  *(undefined8 *)(pSVar23->partOffset + 2) =
-                       *(undefined8 *)(pSVar16->partOffset + 2);
-                  pSVar23->unmapFrame = uVar13;
-                  pSVar23->vAddrOffsetUnmap = uVar29;
-                  uVar9 = *(undefined4 *)&pSVar16->field_0x34;
-                  pSVar23->vAddrOffsetWrite = pSVar16->vAddrOffsetWrite;
-                  *(undefined4 *)&pSVar23->field_0x34 = uVar9;
-                  RStackThreadSafe<StreamDefragCommand>::Push(&this->mAsyncVAMaps,pSVar23);
-                  bVar8 = 0;
+                  uVar3 = *(undefined8 *)command->partSize;
+                  uVar4 = *(undefined8 *)(command->partSize + 2);
+                  uVar5 = *(undefined8 *)command->partOffset;
+                  node_00->node = command->node;
+                  *(undefined8 *)node_00->partSize = uVar3;
+                  *(undefined8 *)(node_00->partSize + 2) = uVar4;
+                  *(undefined8 *)node_00->partOffset = uVar5;
+                  uVar12 = command->unmapFrame;
+                  uVar24 = command->vAddrOffsetUnmap;
+                  *(undefined8 *)(node_00->partOffset + 2) =
+                       *(undefined8 *)(command->partOffset + 2);
+                  node_00->unmapFrame = uVar12;
+                  node_00->vAddrOffsetUnmap = uVar24;
+                  uVar8 = *(undefined4 *)&command->field_0x34;
+                  node_00->vAddrOffsetWrite = command->vAddrOffsetWrite;
+                  *(undefined4 *)&node_00->field_0x34 = uVar8;
+                  RStackThreadSafe<StreamDefragCommand>::Push(&this->mAsyncVAMaps,node_00);
+                  bVar7 = 0;
                 }
-                bVar12 = (bool)(bVar7 | bVar8);
-                if (pSVar2->defragRefCount != 0) {
+                bVar11 = (bool)(bVar6 | bVar7);
+                if (node->defragRefCount != 0) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp"
                                      ,0x134d,ASSERT_TYPE_ASSERT,"(node->defragRefCount == 0)","%s");
                 }
-                InsertCommand<0>(this,pSVar16);
-                StreamDefragRegion<1>::PushBack(this_01,pSVar2);
+                InsertCommand<0>(this,command);
+                StreamDefragRegion<1>::PushBack(this_01,node);
                 local_110 = local_110 - 1;
-                param_1 = local_100;
-                bVar7 = bVar12;
+                data = local_100;
+                bVar6 = bVar11;
                 goto LAB_14176bff5;
               }
             }
             RStackThreadSafe<StreamDefragCommand>::Push
-                      ((RStackThreadSafe<StreamDefragCommand> *)this_00,pSVar16);
+                      ((RStackThreadSafe<StreamDefragCommand> *)this_00,command);
           }
           break;
         }
-        UpdateNewTailAddressBeforeMove(this,pSVar2);
-        StreamDefragRegion<1>::ReleaseVAReserve(this_01,pSVar2);
-        pSVar15 = &Stream_Logger_MakeItem(&local_70,pSVar2)->field0_0x0;
-        local_90 = *pSVar15;
-        SStack_88 = pSVar15[1];
+        UpdateNewTailAddressBeforeMove(this,node);
+        StreamDefragRegion<1>::ReleaseVAReserve(this_01,node);
+        pSVar14 = &Stream_Logger_MakeItem(&local_70,node)->field0_0x0;
+        local_90 = *pSVar14;
+        SStack_88 = pSVar14[1];
         Stream_Logger_OnVirtualAddressReleased
-                  ("StreamDefrag::DefragStep0_StartCommandsAndMapNewAddresses",param_1,
+                  ("StreamDefrag::DefragStep0_StartCommandsAndMapNewAddresses",data,
                    (Stream_Logger_Item *)&local_90);
-        pSVar2->vaReservedPartCount = 0;
-        pSVar2->vAddrEndAlignLog2 = 0;
-        pSVar2->vAddrOffsetRead = 0;
-        pSVar2->vAddrOffsetWrite = 0;
+        node->vaReservedPartCount = 0;
+        node->vAddrEndAlignLog2 = 0;
+        node->vAddrOffsetRead = 0;
+        node->vAddrOffsetWrite = 0;
 LAB_14176bff5:
         if (local_110 == 0) break;
       }
     }
     StreamDefragRegion<1>::Validate(this_01);
     local_f0 = local_f0 + 1;
-    param_1 = local_100;
+    data = local_100;
     if (1 < local_f0) {
       Sys_UnlockWrite(local_d0);
-      if (bVar12) {
+      if (bVar11) {
         Mem_Paged_BatchFlush();
       }
       return;
@@ -12532,7 +12527,8 @@ LAB_14176bff5:
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 /* WARNING: Enum "StreamItemType": Some values do not have unique names */
 
-void __thiscall StreamDefrag::DefragStep1_IssueCopies(StreamDefrag *this,GfxCmdBufContext *param_1)
+void __thiscall
+StreamDefrag::DefragStep1_IssueCopies(StreamDefrag *this,GfxCmdBufContext *gfxContext)
 
 {
   StreamDefragCopyMode SVar1;
@@ -12540,19 +12536,19 @@ void __thiscall StreamDefrag::DefragStep1_IssueCopies(StreamDefrag *this,GfxCmdB
   uint uVar3;
   uint uVar4;
   uint uVar5;
-  StreamDefragCommand *pSVar6;
-  dvar_t *pdVar7;
-  StreamDefrag *pSVar8;
-  bool bVar9;
-  int iVar10;
-  Stream_Logger_Item_u_0 *pSVar11;
-  uchar *puVar12;
-  ulong64 uVar13;
-  StreamDefragCommand *pSVar14;
-  GfxCmdBufState *pGVar15;
-  byte bVar16;
-  byte bVar17;
-  byte bVar18;
+  StreamDefragCommand *command;
+  dvar_t *pdVar6;
+  StreamDefrag *pSVar7;
+  bool bVar8;
+  int iVar9;
+  Stream_Logger_Item_u_0 *pSVar10;
+  uchar *address;
+  ulong64 uVar11;
+  StreamDefragCommand *pSVar12;
+  GfxCmdBufState *state;
+  byte bVar13;
+  byte bVar14;
+  byte bVar15;
   undefined1 auStackY_ab8 [32];
   StreamDefrag *local_a68;
   Stream_Logger_Item_u_0 SStack_a60;
@@ -12561,7 +12557,7 @@ void __thiscall StreamDefrag::DefragStep1_IssueCopies(StreamDefrag *this,GfxCmdB
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_ab8;
-  local_a68 = (StreamDefrag *)param_1;
+  local_a68 = (StreamDefrag *)gfxContext;
   Stream_Defrag_CheckLocks();
   if (this->mDefragSteps[1].mTail != (StreamDefragCommand *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -12569,38 +12565,39 @@ void __thiscall StreamDefrag::DefragStep1_IssueCopies(StreamDefrag *this,GfxCmdB
                        ASSERT_TYPE_ASSERT,
                        "(DefragStepCommands( StreamDefragStep::PTR_FIXUP ).Empty())","%s");
   }
-  Stream_Logger_OnDefragOp("StreamDefrag::DefragStep1_IssueCopies",(param_1->source->input).data);
-  pdVar7 = DVARINT_stream_defragCopyMode;
+  Stream_Logger_OnDefragOp("StreamDefrag::DefragStep1_IssueCopies",(gfxContext->source->input).data)
+  ;
+  pdVar6 = DVARINT_stream_defragCopyMode;
   if (this->mDefragSteps[0].mTail == (StreamDefragCommand *)0x0) {
     return;
   }
-  pGVar15 = param_1->state;
+  state = gfxContext->state;
   if (DVARINT_stream_defragCopyMode == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARINT_stream_defragCopyMode);
-  SVar1 = (pdVar7->current).integer;
+  SVar1 = (pdVar6->current).integer;
   this->mCopyMode = SVar1;
   if (SVar1 - AllDataViaAsyncCompute < 2) {
     R_InitComputeCmdBufState
               ((ComputeCmdBufState *)&stack0xfffffffffffff5c8,
-               *(GfxBackEndData **)&pGVar15->field_0x9c8,COMPUTE_CONTEXT_TYPE_ASYNC_BACKEND);
-    pGVar15 = (GfxCmdBufState *)&stack0xfffffffffffff5c8;
+               *(GfxBackEndData **)&state->field_0x9c8,COMPUTE_CONTEXT_TYPE_ASYNC_BACKEND);
+    state = (GfxCmdBufState *)&stack0xfffffffffffff5c8;
   }
   else if (SVar1 - AllDataViaGfxCompute < 2) {
     R_LockGfxImmediateContext();
     R_GPU_BeginTimer(GPU_TIMER_STREAMER_DEFRAG);
   }
-  R_ProfBeginNamedEvent((CmdBufState *)pGVar15,"StreamerDefrag");
-  bVar16 = 0;
-  bVar18 = 0;
-  bVar17 = 0;
-  while (pSVar8 = local_a68, pSVar6 = this->mDefragSteps[0].mHead,
-        pSVar6 != (StreamDefragCommand *)0x0) {
-    if (pSVar6->next == 0) {
-      if (this->mDefragSteps[0].mTail != pSVar6) {
+  R_ProfBeginNamedEvent((CmdBufState *)state,"StreamerDefrag");
+  bVar13 = 0;
+  bVar15 = 0;
+  bVar14 = 0;
+  while (pSVar7 = local_a68, command = this->mDefragSteps[0].mHead,
+        command != (StreamDefragCommand *)0x0) {
+    if (command->next == 0) {
+      if (this->mDefragSteps[0].mTail != command) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_rslist.h",0x67,
                            ASSERT_TYPE_ASSERT,"(mTail == mHead)","%s");
@@ -12609,121 +12606,120 @@ void __thiscall StreamDefrag::DefragStep1_IssueCopies(StreamDefrag *this,GfxCmdB
       this->mDefragSteps[0].mTail = (StreamDefragCommand *)0x0;
     }
     else {
-      this->mDefragSteps[0].mHead = pSVar6 + pSVar6->next;
-      pSVar6->next = 0;
-      pSVar14 = this->mDefragSteps[0].mTail;
-      if ((pSVar14 != (StreamDefragCommand *)0x0) && (pSVar14->next != 0)) {
+      this->mDefragSteps[0].mHead = command + command->next;
+      command->next = 0;
+      pSVar12 = this->mDefragSteps[0].mTail;
+      if ((pSVar12 != (StreamDefragCommand *)0x0) && (pSVar12->next != 0)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_rslist.h",0x71,
                            ASSERT_TYPE_ASSERT,"(mTail == nullptr || mTail->next == 0)","%s");
       }
     }
-    if (pSVar6->node == (StreamDefragAllocNode *)0x0) {
+    if (command->node == (StreamDefragAllocNode *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x138d,
                          ASSERT_TYPE_ASSERT,"(command->node)","%s");
     }
-    if (pSVar6->node->defragRefCount == 0) {
+    if (command->node->defragRefCount == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x138e,
                          ASSERT_TYPE_ASSERT,"(command->node->defragRefCount > 0)","%s");
     }
-    if (pSVar6->unmapFrame != this->mDefragUnmapFrameDepth + 1 + this->mDefragFrameIndex) {
+    if (command->unmapFrame != this->mDefragUnmapFrameDepth + 1 + this->mDefragFrameIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x1393,
                          ASSERT_TYPE_ASSERT,
                          "( command->unmapFrame ) == ( mDefragFrameIndex + mDefragUnmapFrameDepth + 1 )"
                          ,"%s == %s\n\t%u, %u");
     }
-    pSVar6->vAddrOffsetWrite = pSVar6->node->vAddrOffsetWrite;
+    command->vAddrOffsetWrite = command->node->vAddrOffsetWrite;
     switch(this->mCopyMode) {
     case AllDataViaMemcpy:
-      bVar9 = CPUMemCpyAsync(this,pSVar6);
-      bVar16 = bVar16 | bVar9;
+      bVar8 = CPUMemCpyAsync(this,command);
+      bVar13 = bVar13 | bVar8;
       break;
     case AllDataViaAsyncCompute:
     case AllDataViaGfxCompute:
 switchD_14176c64a_caseD_1:
-      uVar13 = Stream_Defrag_MemCpy(GPUMemCpyAsync,(ComputeCmdBufState *)pGVar15,pSVar6);
-      bVar18 = bVar18 | uVar13 != 0;
+      uVar11 = Stream_Defrag_MemCpy(GPUMemCpyAsync,(ComputeCmdBufState *)state,command);
+      bVar15 = bVar15 | uVar11 != 0;
       break;
     case GPUDataViaAsyncCompute_CPUDataViaMemcpy:
     case GPUDataViaGfxCompute_CPUDataViaMemcpy:
-      if (pSVar6->node->memPool != 0) goto switchD_14176c64a_caseD_1;
-      bVar9 = CPUMemCpyAsync(this,pSVar6);
-      bVar16 = bVar16 | bVar9;
+      if (command->node->memPool != 0) goto switchD_14176c64a_caseD_1;
+      bVar8 = CPUMemCpyAsync(this,command);
+      bVar13 = bVar13 | bVar8;
       break;
     case AllDataViaDMA:
-      uVar13 = Stream_Defrag_MemCpy(DMAMemCpyAsync,(ComputeCmdBufState *)pGVar15,pSVar6);
-      bVar17 = bVar17 | uVar13 != 0;
+      uVar11 = Stream_Defrag_MemCpy(DMAMemCpyAsync,(ComputeCmdBufState *)state,command);
+      bVar14 = bVar14 | uVar11 != 0;
       break;
     default:
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x13c0,
                          ASSERT_TYPE_ASSERT,"","unreachable code");
     }
-    pSVar14 = this->mDefragSteps[1].mHead;
-    if (pSVar14 != (StreamDefragCommand *)0x0) {
+    pSVar12 = this->mDefragSteps[1].mHead;
+    if (pSVar12 != (StreamDefragCommand *)0x0) {
       do {
-        iVar10 = pSVar14->next;
-        if (pSVar14->node == pSVar6->node) {
+        iVar9 = pSVar12->next;
+        if (pSVar12->node == command->node) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",
                              0x10dd,ASSERT_TYPE_ASSERT,
                              "(DefragStepCommands( STEP ).FindIf( [command]( const StreamDefragCommand *otherCommand ) { return otherCommand->node == command->node; } ) == nullptr)"
                              ,"%s");
         }
-      } while ((iVar10 != 0) && (pSVar14 = pSVar14 + iVar10, pSVar14 != (StreamDefragCommand *)0x0))
-      ;
+      } while ((iVar9 != 0) && (pSVar12 = pSVar12 + iVar9, pSVar12 != (StreamDefragCommand *)0x0));
     }
-    if (pSVar6->node->defragRefCount == 0) {
+    if (command->node->defragRefCount == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x10e8,
                          ASSERT_TYPE_ASSERT,"(command->node->defragRefCount > 0)","%s");
     }
-    RSList<StreamDefragCommand>::PushBack(this->mDefragSteps + 1,pSVar6);
-    pSVar11 = &Stream_Logger_MakeItem(&SStack_a50,pSVar6->node)->field0_0x0;
-    uVar5 = pSVar6->partSize[3];
-    uVar2 = pSVar6->partSize[2];
-    uVar3 = pSVar6->partSize[1];
-    SStack_a60 = *pSVar11;
-    SStack_a58 = pSVar11[1];
-    uVar4 = pSVar6->partSize[0];
-    puVar12 = StrmOffsetToAddress(pSVar6->node->memPool,(ulonglong)pSVar6->node->vAddrOffsetRead);
+    RSList<StreamDefragCommand>::PushBack(this->mDefragSteps + 1,command);
+    pSVar10 = &Stream_Logger_MakeItem(&SStack_a50,command->node)->field0_0x0;
+    uVar5 = command->partSize[3];
+    uVar2 = command->partSize[2];
+    uVar3 = command->partSize[1];
+    SStack_a60 = *pSVar10;
+    SStack_a58 = pSVar10[1];
+    uVar4 = command->partSize[0];
+    address = StrmOffsetToAddress(command->node->memPool,(ulonglong)command->node->vAddrOffsetRead);
     Stream_Logger_OnInsertDefragCommand
               ("StreamDefrag::InsertCommand",(GfxBackEndData *)0x0,(Stream_Logger_Item *)&SStack_a60
-               ,PTR_FIXUP,puVar12,uVar5 + uVar2 + uVar3 + uVar4);
+               ,PTR_FIXUP,address,uVar5 + uVar2 + uVar3 + uVar4);
   }
   if (this->mDefragSteps[0].mTail != (StreamDefragCommand *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_rslist.h",0x61,
                        ASSERT_TYPE_ASSERT,"(mTail == nullptr)","%s");
   }
-  R_ProfEndNamedEvent((CmdBufState *)pGVar15);
-  if (((bVar16 != 0) && (this->mAsyncCPUMemCpyProcess != false)) &&
+  R_ProfEndNamedEvent((CmdBufState *)state);
+  if (((bVar13 != 0) && (this->mAsyncCPUMemCpyProcess != false)) &&
      ((this->mAsyncCPUMemCopies).mHead != (StreamDefragCommand *)0x0)) {
     local_a68 = this;
     Sys_AddWorkerCmd(WRKCMD_STREAM_DEFRAG_FLUSH_CPU_MEMCPY,&local_a68);
   }
-  if (bVar18 == 0) {
-    if (bVar17 == 0) goto LAB_14176c8b6;
-    uVar13 = R_FlushDefragDMACommandList();
-    this->mDMACopyFence = uVar13;
+  if (bVar15 == 0) {
+    if (bVar14 == 0) goto LAB_14176c8b6;
+    uVar11 = R_FlushDefragDMACommandList();
+    this->mDMACopyFence = uVar11;
   }
   else {
     this->mGPUCopyFenceCounter = this->mGPUCopyFenceCounter + 1;
     uVar5 = this->mGPUCopyFenceCounter;
-    R_GPULabel_Signal((CmdBufState *)pGVar15,this->mGPUCopyFenceAddr,uVar5);
-    R_FlushCompute((ComputeCmdBufState *)pGVar15);
-    uVar13 = (ulong64)uVar5;
+    R_GPULabel_Signal((CmdBufState *)state,this->mGPUCopyFenceAddr,uVar5);
+    R_FlushCompute((ComputeCmdBufState *)state);
+    uVar11 = (ulong64)uVar5;
   }
   Stream_Logger_OnInsertCopyFinishedFence
             ("StreamDefrag::DefragStep1_IssueCopies",
-             *(GfxBackEndData **)((pSVar8->mFreePool)._padding_ + 0x2600),uVar13);
+             *(GfxBackEndData **)((pSVar7->mFreePool)._padding_ + 0x2600),uVar11);
 LAB_14176c8b6:
-  if ((byte)(bVar17 + bVar18) < 2) {
+  if ((byte)(bVar14 + bVar15) < 2) {
     if (this->mCopyMode - AllDataViaAsyncCompute < 2) {
-      R_ShutdownComputeCmdBufState((ComputeCmdBufState *)pGVar15);
+      R_ShutdownComputeCmdBufState((ComputeCmdBufState *)state);
     }
     else if (this->mCopyMode - AllDataViaGfxCompute < 2) {
       R_GPU_EndTimer();
@@ -12756,28 +12752,28 @@ LAB_14176c8b6:
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 /* WARNING: Enum "StreamItemType": Some values do not have unique names */
 
-void __thiscall StreamDefrag::DefragStep2_PtrFixup(StreamDefrag *this,GfxBackEndData *param_1)
+void __thiscall StreamDefrag::DefragStep2_PtrFixup(StreamDefrag *this,GfxBackEndData *data)
 
 {
-  longlong *plVar1;
-  longlong *plVar2;
-  uint *puVar3;
+  longlong *data_00;
+  longlong *data_01;
+  uint *puVar1;
+  uint uVar2;
+  uint uVar3;
   uint uVar4;
-  uint uVar5;
-  uint uVar6;
-  StreamDefragCommand *pSVar7;
-  StreamDefragCommand *pSVar8;
-  dvar_t *pdVar9;
-  bool bVar10;
-  int iVar11;
-  int iVar12;
-  uchar *puVar13;
-  Stream_Logger_Item_u_0 *pSVar14;
-  uchar *puVar15;
-  ulong64 uVar16;
-  uint uVar17;
-  StreamMemPool SVar18;
-  bool bVar19;
+  StreamDefragCommand *node;
+  StreamDefragCommand *pSVar5;
+  dvar_t *pdVar6;
+  bool bVar7;
+  int iVar8;
+  int iVar9;
+  uchar *puVar10;
+  Stream_Logger_Item_u_0 *pSVar11;
+  uchar *oldAddress;
+  ulong64 fenceDoneValue;
+  uint uVar12;
+  StreamMemPool pool;
+  bool bVar13;
   ulonglong local_a0;
   uint *local_98;
   Stream_Logger_Item_u_0 local_90;
@@ -12788,18 +12784,18 @@ void __thiscall StreamDefrag::DefragStep2_PtrFixup(StreamDefrag *this,GfxBackEnd
   Stream_Logger_Item local_60 [2];
   
   Stream_Defrag_CheckLocks();
-  if (param_1 == (GfxBackEndData *)0x0) {
+  if (data == (GfxBackEndData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x13f3,
                        ASSERT_TYPE_ASSERT,"(data)","%s");
   }
-  Stream_Logger_OnDefragOp("StreamDefrag::DefragStep2_PtrFixup",param_1);
+  Stream_Logger_OnDefragOp("StreamDefrag::DefragStep2_PtrFixup",data);
   FlushAsyncCPUMemCpy(this,Block,false);
-  bVar19 = false;
+  bVar13 = false;
   do {
-    uVar17 = 0;
-    pSVar7 = this->mDefragSteps[1].mHead;
-    if (pSVar7 == (StreamDefragCommand *)0x0) {
+    uVar12 = 0;
+    node = this->mDefragSteps[1].mHead;
+    if (node == (StreamDefragCommand *)0x0) {
       if (this->mDefragSteps[1].mTail == (StreamDefragCommand *)0x0) {
         return;
       }
@@ -12807,8 +12803,8 @@ void __thiscall StreamDefrag::DefragStep2_PtrFixup(StreamDefrag *this,GfxBackEnd
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_rslist.h",0x61,
                          ASSERT_TYPE_ASSERT,"(mTail == nullptr)","%s");
     }
-    if (pSVar7->next == 0) {
-      if (this->mDefragSteps[1].mTail != pSVar7) {
+    if (node->next == 0) {
+      if (this->mDefragSteps[1].mTail != node) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_rslist.h",0x67,
                            ASSERT_TYPE_ASSERT,"(mTail == mHead)","%s");
@@ -12817,113 +12813,112 @@ void __thiscall StreamDefrag::DefragStep2_PtrFixup(StreamDefrag *this,GfxBackEnd
       this->mDefragSteps[1].mTail = (StreamDefragCommand *)0x0;
     }
     else {
-      this->mDefragSteps[1].mHead = pSVar7 + pSVar7->next;
-      pSVar7->next = 0;
-      pSVar8 = this->mDefragSteps[1].mTail;
-      if ((pSVar8 != (StreamDefragCommand *)0x0) && (pSVar8->next != 0)) {
+      this->mDefragSteps[1].mHead = node + node->next;
+      node->next = 0;
+      pSVar5 = this->mDefragSteps[1].mTail;
+      if ((pSVar5 != (StreamDefragCommand *)0x0) && (pSVar5->next != 0)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_rslist.h",0x71,
                            ASSERT_TYPE_ASSERT,"(mTail == nullptr || mTail->next == 0)","%s");
       }
     }
-    if (pSVar7->node == (StreamDefragAllocNode *)0x0) {
+    if (node->node == (StreamDefragAllocNode *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x1408,
                          ASSERT_TYPE_ASSERT,"(command->node)","%s");
     }
-    if (pSVar7->node->defragRefCount == 0) {
+    if (node->node->defragRefCount == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x1409,
                          ASSERT_TYPE_ASSERT,"(command->node->defragRefCount > 0)","%s");
     }
-    if (pSVar7->node->moveable == 0) {
+    if (node->node->moveable == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x140a,
                          ASSERT_TYPE_ASSERT,"(command->node->moveable)","%s");
     }
-    SVar18 = pSVar7->node->memPool;
-    if (pSVar7->vAddrOffsetWrite != pSVar7->node->vAddrOffsetWrite) {
+    pool = node->node->memPool;
+    if (node->vAddrOffsetWrite != node->node->vAddrOffsetWrite) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x140f,
                          ASSERT_TYPE_ASSERT,
                          "( command->vAddrOffsetWrite ) == ( command->node->vAddrOffsetWrite )",
                          "%s == %s\n\t%u, %u");
     }
-    if (!bVar19) {
+    if (!bVar13) {
       if ((this->mCopyMode - AllDataViaAsyncCompute & 0xfffffffd) == 0) {
         while (this->mCopyMode != AllDataViaMemcpy) {
           if (this->mCopyMode == AllDataViaDMA) {
-            iVar12 = R_DefragDMACommandListFencePending(&this->mDMACopyFence);
-            uVar16 = this->mDMACopyFence;
-            bVar19 = iVar12 == 0;
+            iVar9 = R_DefragDMACommandListFencePending(&this->mDMACopyFence);
+            fenceDoneValue = this->mDMACopyFence;
+            bVar13 = iVar9 == 0;
           }
           else {
-            uVar16 = (ulong64)this->mGPUCopyFenceCounter;
-            bVar19 = uVar16 <= *this->mGPUCopyFenceAddr;
+            fenceDoneValue = (ulong64)this->mGPUCopyFenceCounter;
+            bVar13 = fenceDoneValue <= *this->mGPUCopyFenceAddr;
           }
-          Stream_Logger_OnCopyFinishedFenceCheck("StreamDefrag::IsAsyncCopyFinished",param_1,uVar16)
-          ;
-          if (bVar19) break;
+          Stream_Logger_OnCopyFinishedFenceCheck
+                    ("StreamDefrag::IsAsyncCopyFinished",data,fenceDoneValue);
+          if (bVar13) break;
           Sys_Sleep(0);
         }
       }
       else if (this->mCopyMode == AllDataViaDMA) {
         R_WaitDefragDMACommandListFence(this->mDMACopyFence);
       }
-      bVar19 = true;
+      bVar13 = true;
     }
-    pdVar9 = DCONST_DVARINT_stream_defragValidationMode;
+    pdVar6 = DCONST_DVARINT_stream_defragValidationMode;
     if (DCONST_DVARINT_stream_defragValidationMode == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARINT_stream_defragValidationMode);
-    iVar12 = (pdVar9->current).integer;
-    if (iVar12 != 0) {
-      local_98 = pSVar7->partSize;
+    iVar9 = (pdVar6->current).integer;
+    if (iVar9 != 0) {
+      local_98 = node->partSize;
       local_a0 = 1;
       do {
-        if (((byte)((uint)*(undefined4 *)&pSVar7->field_0x34 >> 0x18) & (byte)local_a0 & 0xf) != 0)
-        {
-          uVar4 = *local_98;
-          uVar5 = local_98[4];
-          puVar13 = StrmOffsetToAddress(SVar18,(ulonglong)pSVar7->node->vAddrOffsetRead);
-          plVar1 = (longlong *)(puVar13 + uVar5);
-          if (iVar12 == 2) {
-            ValidateDataHashAgainstXPakEntry((uchar *)plVar1,(ulonglong)uVar4,uVar17,pSVar7->node);
+        if (((byte)((uint)*(undefined4 *)&node->field_0x34 >> 0x18) & (byte)local_a0 & 0xf) != 0) {
+          uVar2 = *local_98;
+          uVar3 = local_98[4];
+          puVar10 = StrmOffsetToAddress(pool,(ulonglong)node->node->vAddrOffsetRead);
+          data_00 = (longlong *)(puVar10 + uVar3);
+          if (iVar9 == 2) {
+            ValidateDataHashAgainstXPakEntry((uchar *)data_00,(ulonglong)uVar2,uVar12,node->node);
           }
           if (this->mCopyMode == AllDataViaDMA) {
-            iVar11 = R_DefragDMACommandListFencePending(&this->mDMACopyFence);
+            iVar8 = R_DefragDMACommandListFencePending(&this->mDMACopyFence);
             Stream_Logger_OnCopyFinishedFenceCheck
-                      ("StreamDefrag::IsAsyncCopyFinished",param_1,this->mDMACopyFence);
-            if (iVar11 == 0) {
+                      ("StreamDefrag::IsAsyncCopyFinished",data,this->mDMACopyFence);
+            if (iVar8 == 0) {
 LAB_14176cf64:
-              puVar13 = StrmOffsetToAddress(SVar18,(ulonglong)pSVar7->node->vAddrOffsetWrite);
-              plVar2 = (longlong *)(puVar13 + uVar5);
-              if (iVar12 == 2) {
+              puVar10 = StrmOffsetToAddress(pool,(ulonglong)node->node->vAddrOffsetWrite);
+              data_01 = (longlong *)(puVar10 + uVar3);
+              if (iVar9 == 2) {
                 ValidateDataHashAgainstXPakEntry
-                          ((uchar *)plVar2,(ulonglong)uVar4,uVar17,pSVar7->node);
+                          ((uchar *)data_01,(ulonglong)uVar2,uVar12,node->node);
               }
               else {
-                if (uVar4 < 8) {
+                if (uVar2 < 8) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp"
                                      ,0x144f,ASSERT_TYPE_ASSERT,"(partSize >= sizeof( uint64_t ))",
                                      "%s");
                 }
-                if (iVar12 != 1) {
+                if (iVar9 != 1) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp"
                                      ,0x1450,ASSERT_TYPE_ASSERT,
                                      "(validationMode == StreamDefragValidationMode::QuickValidation)"
                                      ,"%s");
                 }
-                if (*plVar2 != *plVar1) {
+                if (*data_01 != *data_00) {
                   ValidateDataHashAgainstXPakEntry
-                            ((uchar *)plVar1,(ulonglong)uVar4,uVar17,pSVar7->node);
+                            ((uchar *)data_00,(ulonglong)uVar2,uVar12,node->node);
                   ValidateDataHashAgainstXPakEntry
-                            ((uchar *)plVar2,(ulonglong)uVar4,uVar17,pSVar7->node);
+                            ((uchar *)data_01,(ulonglong)uVar2,uVar12,node->node);
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp"
                                      ,0x1457,ASSERT_TYPE_ASSERT,"","Expected %llu but got %llu");
@@ -12931,70 +12926,70 @@ LAB_14176cf64:
               }
             }
           }
-          else if ((SVar18 == CPU) || (bVar10 = IsAsyncCopyFinished(this,param_1), bVar10))
+          else if ((pool == CPU) || (bVar7 = IsAsyncCopyFinished(this,data), bVar7))
           goto LAB_14176cf64;
         }
         local_98 = local_98 + 1;
-        uVar17 = uVar17 + 1;
+        uVar12 = uVar12 + 1;
         local_a0 = local_a0 << 1 | (ulonglong)((longlong)local_a0 < 0);
-      } while (uVar17 < 4);
+      } while (uVar12 < 4);
     }
-    if (pSVar7->vAddrOffsetUnmap != pSVar7->node->vAddrOffsetRead) {
+    if (node->vAddrOffsetUnmap != node->node->vAddrOffsetRead) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x1460,
                          ASSERT_TYPE_ASSERT,
                          "( command->vAddrOffsetUnmap ) == ( command->node->vAddrOffsetRead )",
                          "%s == %s\n\t%u, %u");
     }
-    if (pSVar7->unmapFrame != this->mDefragUnmapFrameDepth + this->mDefragFrameIndex) {
+    if (node->unmapFrame != this->mDefragUnmapFrameDepth + this->mDefragFrameIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x1461,
                          ASSERT_TYPE_ASSERT,
                          "( command->unmapFrame ) == ( mDefragFrameIndex + mDefragUnmapFrameDepth )"
                          ,"%s == %s\n\t%u, %u");
     }
-    pSVar14 = &Stream_Logger_MakeItem(&local_70,pSVar7->node)->field0_0x0;
-    local_90 = *pSVar14;
-    SStack_88 = pSVar14[1];
-    puVar13 = StrmOffsetToAddress(SVar18,(ulonglong)pSVar7->node->vAddrOffsetWrite);
-    puVar15 = StrmOffsetToAddress(SVar18,(ulonglong)pSVar7->node->vAddrOffsetRead);
+    pSVar11 = &Stream_Logger_MakeItem(&local_70,node->node)->field0_0x0;
+    local_90 = *pSVar11;
+    SStack_88 = pSVar11[1];
+    puVar10 = StrmOffsetToAddress(pool,(ulonglong)node->node->vAddrOffsetWrite);
+    oldAddress = StrmOffsetToAddress(pool,(ulonglong)node->node->vAddrOffsetRead);
     Stream_Logger_OnVAddrOffsetReadChanged
-              ("StreamDefrag::DefragStep2_PtrFixup",param_1,(Stream_Logger_Item *)&local_90,puVar15,
-               puVar13);
-    if (this->mAddressSpaces[SVar18].mMoveableRegion.mDefragInFlightCopyCount == 0) {
+              ("StreamDefrag::DefragStep2_PtrFixup",data,(Stream_Logger_Item *)&local_90,oldAddress,
+               puVar10);
+    if (this->mAddressSpaces[pool].mMoveableRegion.mDefragInFlightCopyCount == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x7da,
                          ASSERT_TYPE_ASSERT,"(mDefragInFlightCopyCount > 0)","%s");
     }
-    puVar3 = &this->mAddressSpaces[SVar18].mMoveableRegion.mDefragInFlightCopyCount;
-    *puVar3 = *puVar3 - 1;
-    if (pSVar7->node->vAddrOffsetRead == pSVar7->node->vAddrOffsetWrite) {
+    puVar1 = &this->mAddressSpaces[pool].mMoveableRegion.mDefragInFlightCopyCount;
+    *puVar1 = *puVar1 - 1;
+    if (node->node->vAddrOffsetRead == node->node->vAddrOffsetWrite) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x1469,
                          ASSERT_TYPE_ASSERT,
                          "(command->node->vAddrOffsetRead != command->node->vAddrOffsetWrite)","%s")
       ;
     }
-    pSVar7->node->vAddrOffsetRead = pSVar7->node->vAddrOffsetWrite;
-    pSVar7->node->isVaResizing = 0;
-    Node_PtrFixup(param_1,pSVar7->node,false);
-    if (pSVar7->node->defragRefCount == 0) {
+    node->node->vAddrOffsetRead = node->node->vAddrOffsetWrite;
+    node->node->isVaResizing = 0;
+    Node_PtrFixup(data,node->node,false);
+    if (node->node->defragRefCount == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x10e8,
                          ASSERT_TYPE_ASSERT,"(command->node->defragRefCount > 0)","%s");
     }
-    RSList<StreamDefragCommand>::PushBack(this->mDefragSteps + 2,pSVar7);
-    pSVar14 = &Stream_Logger_MakeItem(local_60,pSVar7->node)->field0_0x0;
-    uVar17 = pSVar7->partSize[3];
-    uVar4 = pSVar7->partSize[2];
-    uVar5 = pSVar7->partSize[1];
-    local_80 = *pSVar14;
-    SStack_78 = pSVar14[1];
-    uVar6 = pSVar7->partSize[0];
-    puVar13 = StrmOffsetToAddress(pSVar7->node->memPool,(ulonglong)pSVar7->vAddrOffsetUnmap);
+    RSList<StreamDefragCommand>::PushBack(this->mDefragSteps + 2,node);
+    pSVar11 = &Stream_Logger_MakeItem(local_60,node->node)->field0_0x0;
+    uVar12 = node->partSize[3];
+    uVar2 = node->partSize[2];
+    uVar3 = node->partSize[1];
+    local_80 = *pSVar11;
+    SStack_78 = pSVar11[1];
+    uVar4 = node->partSize[0];
+    puVar10 = StrmOffsetToAddress(node->node->memPool,(ulonglong)node->vAddrOffsetUnmap);
     Stream_Logger_OnInsertDefragCommand
               ("StreamDefrag::InsertCommand",(GfxBackEndData *)0x0,(Stream_Logger_Item *)&local_80,
-               UNMAP_OLD_ADDRESS,puVar13,uVar17 + uVar4 + uVar5 + uVar6);
+               UNMAP_OLD_ADDRESS,puVar10,uVar12 + uVar2 + uVar3 + uVar4);
   } while( true );
 }
 
@@ -13033,38 +13028,37 @@ LAB_14176cf64:
 /* WARNING: Enum "StreamModelLod": Some values do not have unique names */
 /* WARNING: Enum "StreamImageMip": Some values do not have unique names */
 
-void __thiscall
-StreamDefrag::DefragStep3_UnmapOldAddress(StreamDefrag *this,GfxBackEndData *param_1)
+void __thiscall StreamDefrag::DefragStep3_UnmapOldAddress(StreamDefrag *this,GfxBackEndData *data)
 
 {
   undefined1 *puVar1;
-  StreamDefragCommand *pSVar2;
-  StreamNextTailAddress *pSVar3;
-  StreamDefragCommand *pSVar4;
-  longlong lVar5;
-  dvar_t *pdVar6;
-  bool bVar7;
+  StreamDefragCommand *command;
+  StreamNextTailAddress *pSVar2;
+  StreamDefragCommand *pSVar3;
+  longlong lVar4;
+  dvar_t *pdVar5;
+  bool bVar6;
+  uint uVar7;
   uint uVar8;
-  uint uVar9;
-  Stream_Logger_Item_u_0 *pSVar10;
-  uchar *puVar11;
+  Stream_Logger_Item_u_0 *pSVar9;
+  uchar *puVar10;
+  long64 lVar11;
   long64 lVar12;
-  long64 lVar13;
-  ulonglong uVar14;
+  ulonglong uVar13;
+  ulong64 uVar14;
   ulong64 uVar15;
-  ulong64 uVar16;
-  char *pcVar17;
-  StreamKey *pSVar18;
-  longlong lVar19;
-  uint *puVar20;
-  ulonglong uVar21;
-  short sVar22;
-  int iVar23;
-  ulonglong uVar24;
-  StreamMemPool SVar25;
+  char *pcVar16;
+  StreamKey *streamKey;
+  longlong lVar17;
+  uint *puVar18;
+  ulonglong uVar19;
+  short sVar20;
+  int iVar21;
+  ulonglong uVar22;
+  StreamMemPool pool;
   StreamDefragRegion<1> *this_00;
-  StreamNextTailAddress **ppSVar26;
-  char *pcVar27;
+  StreamNextTailAddress **ppSVar23;
+  char *pcVar24;
   undefined1 auStackY_c8 [32];
   Stream_Logger_Item_u_0 local_70;
   Stream_Logger_Item_u_0 SStack_68;
@@ -13076,15 +13070,15 @@ StreamDefrag::DefragStep3_UnmapOldAddress(StreamDefrag *this,GfxBackEndData *par
   local_40 = __security_cookie ^ (ulonglong)auStackY_c8;
   Stream_Defrag_CheckLocks();
   if (this->mDefragUnmapFrameDepth + 2 <= this->mDefragFrameIndex) {
-    Stream_Logger_OnDefragOp("StreamDefrag::DefragStep3_UnmapOldAddress",param_1);
+    Stream_Logger_OnDefragOp("StreamDefrag::DefragStep3_UnmapOldAddress",data);
     local_50.pages[0] = 0;
     local_50.pages[1] = 0;
     while( true ) {
-      pSVar2 = this->mDefragSteps[2].mHead;
-      uVar14 = 0;
-      if (pSVar2 == (StreamDefragCommand *)0x0) break;
-      if (pSVar2->next == 0) {
-        if (this->mDefragSteps[2].mTail != pSVar2) {
+      command = this->mDefragSteps[2].mHead;
+      uVar13 = 0;
+      if (command == (StreamDefragCommand *)0x0) break;
+      if (command->next == 0) {
+        if (this->mDefragSteps[2].mTail != command) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_rslist.h",0x67,
                              ASSERT_TYPE_ASSERT,"(mTail == mHead)","%s");
@@ -13093,69 +13087,69 @@ StreamDefrag::DefragStep3_UnmapOldAddress(StreamDefrag *this,GfxBackEndData *par
         this->mDefragSteps[2].mTail = (StreamDefragCommand *)0x0;
       }
       else {
-        this->mDefragSteps[2].mHead = pSVar2 + pSVar2->next;
-        pSVar2->next = 0;
-        pSVar4 = this->mDefragSteps[2].mTail;
-        if ((pSVar4 != (StreamDefragCommand *)0x0) && (pSVar4->next != 0)) {
+        this->mDefragSteps[2].mHead = command + command->next;
+        command->next = 0;
+        pSVar3 = this->mDefragSteps[2].mTail;
+        if ((pSVar3 != (StreamDefragCommand *)0x0) && (pSVar3->next != 0)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_rslist.h",0x71,
                              ASSERT_TYPE_ASSERT,"(mTail == nullptr || mTail->next == 0)","%s");
         }
       }
-      if (pSVar2->node == (StreamDefragAllocNode *)0x0) {
+      if (command->node == (StreamDefragAllocNode *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x148e,
                            ASSERT_TYPE_ASSERT,"(command->node)","%s");
       }
-      if (pSVar2->node->defragRefCount == 0) {
+      if (command->node->defragRefCount == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x148f,
                            ASSERT_TYPE_ASSERT,"(command->node->defragRefCount > 0)","%s");
       }
-      if (pSVar2->node->moveable == 0) {
+      if (command->node->moveable == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x1490,
                            ASSERT_TYPE_ASSERT,"(command->node->moveable)","%s");
       }
-      if (pSVar2->unmapFrame == 0) {
+      if (command->unmapFrame == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x1491,
                            ASSERT_TYPE_ASSERT,"( command->unmapFrame ) >= ( 1 )",
                            "%s >= %s\n\t%u, %u");
       }
-      if ((pSVar2->node->isVaResizing != 0) && (pSVar2->node->defragRefCount != 2)) {
+      if ((command->node->isVaResizing != 0) && (command->node->defragRefCount != 2)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x1494,
                            ASSERT_TYPE_ASSERT,
                            "( ( command->node->isVaResizing == 0 || command->node->defragRefCount == 2 ) )"
                            ,"( command->node->defragRefCount ) = %llu");
       }
-      if (this->mDefragFrameIndex < pSVar2->unmapFrame) {
-        if (pSVar2->next != 0) {
+      if (this->mDefragFrameIndex < command->unmapFrame) {
+        if (command->next != 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_rslist.h",0x45,
                              ASSERT_TYPE_ASSERT,"(node->next == 0)","%s");
         }
-        pSVar4 = this->mDefragSteps[2].mTail;
-        if ((pSVar4 != (StreamDefragCommand *)0x0) && (pSVar4->next != 0)) {
+        pSVar3 = this->mDefragSteps[2].mTail;
+        if ((pSVar3 != (StreamDefragCommand *)0x0) && (pSVar3->next != 0)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_rslist.h",0x46,
                              ASSERT_TYPE_ASSERT,"(mTail == nullptr || mTail->next == 0)","%s");
         }
-        pSVar4 = this->mDefragSteps[2].mHead;
+        pSVar3 = this->mDefragSteps[2].mHead;
         if (this->mDefragSteps[2].mTail == (StreamDefragCommand *)0x0) {
-          if (pSVar4 != (StreamDefragCommand *)0x0) {
+          if (pSVar3 != (StreamDefragCommand *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_rslist.h",0x4c,
                                ASSERT_TYPE_ASSERT,"(mHead == nullptr)","%s");
           }
-          this->mDefragSteps[2].mTail = pSVar2;
+          this->mDefragSteps[2].mTail = command;
         }
-        this->mDefragSteps[2].mHead = pSVar2;
-        if ((pSVar4 != (StreamDefragCommand *)0x0) &&
-           (lVar19 = ((longlong)pSVar4 - (longlong)pSVar2) / 0x38,
-           uVar8 = ((uint)lVar19 ^ pSVar2->next) & 0x7ff ^ *(uint *)&pSVar2->field_0x34,
-           *(uint *)&pSVar2->field_0x34 = uVar8, (longlong)(int)(uVar8 << 0x15) >> 0x15 != lVar19))
+        this->mDefragSteps[2].mHead = command;
+        if ((pSVar3 != (StreamDefragCommand *)0x0) &&
+           (lVar17 = ((longlong)pSVar3 - (longlong)command) / 0x38,
+           uVar7 = ((uint)lVar17 ^ command->next) & 0x7ff ^ *(uint *)&command->field_0x34,
+           *(uint *)&command->field_0x34 = uVar7, (longlong)(int)(uVar7 << 0x15) >> 0x15 != lVar17))
         {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_rslist.h",0x57,
@@ -13164,141 +13158,140 @@ StreamDefrag::DefragStep3_UnmapOldAddress(StreamDefrag *this,GfxBackEndData *par
         }
         goto LAB_14176e03c;
       }
-      SVar25 = pSVar2->node->memPool;
-      if (pSVar2->unmapFrame != this->mDefragFrameIndex) {
+      pool = command->node->memPool;
+      if (command->unmapFrame != this->mDefragFrameIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x14a1,
                            ASSERT_TYPE_ASSERT,"( command->unmapFrame ) == ( mDefragFrameIndex )",
                            "%s == %s\n\t%u, %u");
       }
-      pSVar10 = &Stream_Logger_MakeItem(&local_60,pSVar2->node)->field0_0x0;
-      local_70 = *pSVar10;
-      SStack_68 = pSVar10[1];
-      puVar11 = StrmOffsetToAddress(SVar25,(ulonglong)pSVar2->vAddrOffsetUnmap);
+      pSVar9 = &Stream_Logger_MakeItem(&local_60,command->node)->field0_0x0;
+      local_70 = *pSVar9;
+      SStack_68 = pSVar9[1];
+      puVar10 = StrmOffsetToAddress(pool,(ulonglong)command->vAddrOffsetUnmap);
       Stream_Logger_OnDefragUnmapAsync
-                ("StreamDefrag::DefragStep3_UnmapOldAddress",param_1,(Stream_Logger_Item *)&local_70
-                 ,puVar11);
-      pSVar3 = this->mNextTailAddresses[SVar25].mHead;
-      if (pSVar3 == (StreamNextTailAddress *)0x0) {
+                ("StreamDefrag::DefragStep3_UnmapOldAddress",data,(Stream_Logger_Item *)&local_70,
+                 puVar10);
+      pSVar2 = this->mNextTailAddresses[pool].mHead;
+      if (pSVar2 == (StreamNextTailAddress *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x14a7,
                            ASSERT_TYPE_ASSERT,"(nextTailAddress)","%s");
       }
-      if (pSVar3->unmapFrame != this->mDefragFrameIndex) {
+      if (pSVar2->unmapFrame != this->mDefragFrameIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x14a8,
                            ASSERT_TYPE_ASSERT,
                            "( nextTailAddress->unmapFrame ) == ( mDefragFrameIndex )",
                            "%s == %s\n\t%u, %u");
       }
-      if (pSVar3->vAddrCurTail != this->mAddressSpaces[SVar25].mMoveableRegion.mAddrTail) {
+      if (pSVar2->vAddrCurTail != this->mAddressSpaces[pool].mMoveableRegion.mAddrTail) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x14a9,
                            ASSERT_TYPE_ASSERT,
                            "( nextTailAddress->vAddrCurTail ) == ( moveableRegion.GetTail() )",
                            "%s == %s\n\t%llx, %llx");
       }
-      uVar8 = NodeGetMaxVaSize(pSVar2->node);
-      uVar9 = NodeGetVaSizeForParts(pSVar2->node,pSVar2->vaReservedPartCountUnmap);
-      puVar11 = StrmOffsetToAddress(SVar25,(ulonglong)pSVar2->vAddrOffsetUnmap);
-      uVar14 = pSVar3->vAddrCurTail;
-      puVar11 = puVar11 + ((ulonglong)uVar8 - (ulonglong)uVar9);
-      if ((uVar14 < this->mAddressSpaces[SVar25].mMoveableRegion.mAddrBase) ||
-         (this->mAddressSpaces[SVar25].mMoveableRegion.mAddrEnd < uVar14)) {
+      uVar7 = NodeGetMaxVaSize(command->node);
+      uVar8 = NodeGetVaSizeForParts(command->node,command->vaReservedPartCountUnmap);
+      puVar10 = StrmOffsetToAddress(pool,(ulonglong)command->vAddrOffsetUnmap);
+      uVar13 = pSVar2->vAddrCurTail;
+      puVar10 = puVar10 + ((ulonglong)uVar7 - (ulonglong)uVar8);
+      if ((uVar13 < this->mAddressSpaces[pool].mMoveableRegion.mAddrBase) ||
+         (this->mAddressSpaces[pool].mMoveableRegion.mAddrEnd < uVar13)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x477,
                            ASSERT_TYPE_ASSERT,"(a >= mAddrBase && a <= mAddrEnd)","%s");
       }
-      if ((puVar11 < (uchar *)this->mAddressSpaces[SVar25].mMoveableRegion.mAddrBase) ||
-         ((uchar *)this->mAddressSpaces[SVar25].mMoveableRegion.mAddrEnd < puVar11)) {
+      if ((puVar10 < (uchar *)this->mAddressSpaces[pool].mMoveableRegion.mAddrBase) ||
+         ((uchar *)this->mAddressSpaces[pool].mMoveableRegion.mAddrEnd < puVar10)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x478,
                            ASSERT_TYPE_ASSERT,"(b >= mAddrBase && b <= mAddrEnd)","%s");
       }
+      lVar11 = truncate_cast<__int64,unsigned___int64>
+                         (uVar13 - this->mAddressSpaces[pool].mMoveableRegion.mAddrBase);
       lVar12 = truncate_cast<__int64,unsigned___int64>
-                         (uVar14 - this->mAddressSpaces[SVar25].mMoveableRegion.mAddrBase);
-      lVar13 = truncate_cast<__int64,unsigned___int64>
-                         ((longlong)puVar11 - this->mAddressSpaces[SVar25].mMoveableRegion.mAddrBase
-                         );
-      uVar21 = this->mAddressSpaces[SVar25].mMoveableRegion.mAddrEnd -
-               this->mAddressSpaces[SVar25].mMoveableRegion.mAddrBase;
-      uVar14 = lVar13 - lVar12;
-      if ((longlong)uVar14 < 0) {
-        uVar14 = uVar14 + uVar21;
+                         ((longlong)puVar10 - this->mAddressSpaces[pool].mMoveableRegion.mAddrBase);
+      uVar19 = this->mAddressSpaces[pool].mMoveableRegion.mAddrEnd -
+               this->mAddressSpaces[pool].mMoveableRegion.mAddrBase;
+      uVar13 = lVar12 - lVar11;
+      if ((longlong)uVar13 < 0) {
+        uVar13 = uVar13 + uVar19;
       }
-      uVar15 = truncate_cast<unsigned___int64,__int64>(uVar14 % uVar21);
-      uVar14 = pSVar3->vAddrCurTail;
-      uVar21 = pSVar3->vAddrNextTail;
-      if ((uVar14 < this->mAddressSpaces[SVar25].mMoveableRegion.mAddrBase) ||
-         (this->mAddressSpaces[SVar25].mMoveableRegion.mAddrEnd < uVar14)) {
+      uVar14 = truncate_cast<unsigned___int64,__int64>(uVar13 % uVar19);
+      uVar13 = pSVar2->vAddrCurTail;
+      uVar19 = pSVar2->vAddrNextTail;
+      if ((uVar13 < this->mAddressSpaces[pool].mMoveableRegion.mAddrBase) ||
+         (this->mAddressSpaces[pool].mMoveableRegion.mAddrEnd < uVar13)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x477,
                            ASSERT_TYPE_ASSERT,"(a >= mAddrBase && a <= mAddrEnd)","%s");
       }
-      if ((uVar21 < this->mAddressSpaces[SVar25].mMoveableRegion.mAddrBase) ||
-         (this->mAddressSpaces[SVar25].mMoveableRegion.mAddrEnd < uVar21)) {
+      if ((uVar19 < this->mAddressSpaces[pool].mMoveableRegion.mAddrBase) ||
+         (this->mAddressSpaces[pool].mMoveableRegion.mAddrEnd < uVar19)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x478,
                            ASSERT_TYPE_ASSERT,"(b >= mAddrBase && b <= mAddrEnd)","%s");
       }
+      lVar11 = truncate_cast<__int64,unsigned___int64>
+                         (uVar13 - this->mAddressSpaces[pool].mMoveableRegion.mAddrBase);
       lVar12 = truncate_cast<__int64,unsigned___int64>
-                         (uVar14 - this->mAddressSpaces[SVar25].mMoveableRegion.mAddrBase);
-      lVar13 = truncate_cast<__int64,unsigned___int64>
-                         (uVar21 - this->mAddressSpaces[SVar25].mMoveableRegion.mAddrBase);
-      uVar21 = this->mAddressSpaces[SVar25].mMoveableRegion.mAddrEnd -
-               this->mAddressSpaces[SVar25].mMoveableRegion.mAddrBase;
-      uVar14 = lVar13 - lVar12;
-      if ((longlong)uVar14 < 0) {
-        uVar14 = uVar14 + uVar21;
+                         (uVar19 - this->mAddressSpaces[pool].mMoveableRegion.mAddrBase);
+      uVar19 = this->mAddressSpaces[pool].mMoveableRegion.mAddrEnd -
+               this->mAddressSpaces[pool].mMoveableRegion.mAddrBase;
+      uVar13 = lVar12 - lVar11;
+      if ((longlong)uVar13 < 0) {
+        uVar13 = uVar13 + uVar19;
       }
-      uVar16 = truncate_cast<unsigned___int64,__int64>(uVar14 % uVar21);
-      if (pSVar2->isForNonTailNodeVaResize == 0) {
-        if (uVar16 <= uVar15) {
-          pcVar27 = "( distCurTailToUnmap ) < ( distCurTailToNextTail )";
-          iVar23 = 0x14bc;
-          pcVar17 = "%s < %s\n\t%llx, %llx";
+      uVar15 = truncate_cast<unsigned___int64,__int64>(uVar13 % uVar19);
+      if (command->isForNonTailNodeVaResize == 0) {
+        if (uVar15 <= uVar14) {
+          pcVar24 = "( distCurTailToUnmap ) < ( distCurTailToNextTail )";
+          iVar21 = 0x14bc;
+          pcVar16 = "%s < %s\n\t%llx, %llx";
           goto LAB_14176dcb9;
         }
       }
-      else if (uVar15 < uVar16) {
-        pcVar27 = "( distCurTailToUnmap ) >= ( distCurTailToNextTail )";
-        iVar23 = 0x14b7;
-        pcVar17 = "%s >= %s\n\t%llx, %llx";
+      else if (uVar14 < uVar15) {
+        pcVar24 = "( distCurTailToUnmap ) >= ( distCurTailToNextTail )";
+        iVar21 = 0x14b7;
+        pcVar16 = "%s >= %s\n\t%llx, %llx";
 LAB_14176dcb9:
                     /* WARNING: Subroutine does not return */
-        CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",iVar23,
-                           ASSERT_TYPE_ASSERT,pcVar27,pcVar17);
+        CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",iVar21,
+                           ASSERT_TYPE_ASSERT,pcVar24,pcVar16);
       }
-      uVar8 = *(uint *)&pSVar2->node->field_0x10;
-      *(uint *)&pSVar2->node->field_0x10 =
-           (((uVar8 >> 0x16) - 1) * 0x400000 ^ uVar8) & 0xc00000 ^ uVar8;
-      if (pSVar2->node->assetType == 2) {
-        pSVar18 = DB_GetStreamKeyAtIndex(pSVar2->node->assetIndex);
-        StreamKey_UserUnmapOldAddressBackend(pSVar18);
+      uVar7 = *(uint *)&command->node->field_0x10;
+      *(uint *)&command->node->field_0x10 =
+           (((uVar7 >> 0x16) - 1) * 0x400000 ^ uVar7) & 0xc00000 ^ uVar7;
+      if (command->node->assetType == 2) {
+        streamKey = DB_GetStreamKeyAtIndex(command->node->assetIndex);
+        StreamKey_UserUnmapOldAddressBackend(streamKey);
       }
-      TrackDecommitParts(this,pSVar2,(ulonglong)pSVar2->vAddrOffsetUnmap,pSVar2->unmapParts);
-      if (pSVar2->vaReservedPartCountUnmap == 0) {
+      TrackDecommitParts(this,command,(ulonglong)command->vAddrOffsetUnmap,command->unmapParts);
+      if (command->vaReservedPartCountUnmap == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x781,
                            ASSERT_TYPE_ASSERT,"(command->vaReservedPartCountUnmap > 0)","%s");
       }
       Stream_Defrag_CheckLocks();
       StreamDefragRegion<1>::DecreaseVASizeUsedForUnmapCommand
-                (&this->mAddressSpaces[SVar25].mMoveableRegion,pSVar2);
-      if (this->mAddressSpaces[SVar25].mMoveableRegion.mDefragInFlightNodeCount == 0) {
+                (&this->mAddressSpaces[pool].mMoveableRegion,command);
+      if (this->mAddressSpaces[pool].mMoveableRegion.mDefragInFlightNodeCount == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x7d3,
                            ASSERT_TYPE_ASSERT,"(mDefragInFlightNodeCount > 0)","%s");
       }
-      puVar20 = &this->mAddressSpaces[SVar25].mMoveableRegion.mDefragInFlightNodeCount;
-      *puVar20 = *puVar20 - 1;
-      if (pSVar2->node == (StreamDefragAllocNode *)0x0) {
+      puVar18 = &this->mAddressSpaces[pool].mMoveableRegion.mDefragInFlightNodeCount;
+      *puVar18 = *puVar18 - 1;
+      if (command->node == (StreamDefragAllocNode *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x1213,
                            ASSERT_TYPE_ASSERT,"(command->node)","%s");
       }
       Stream_Defrag_CheckLocks();
-      pdVar6 = DCONST_DVARBOOL_stream_defragAsyncMapping;
+      pdVar5 = DCONST_DVARBOOL_stream_defragAsyncMapping;
       if (DCONST_DVARBOOL_stream_defragAsyncMapping == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -13306,18 +13299,19 @@ LAB_14176dcb9:
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_stream_defragAsyncMapping);
-      if (((((pdVar6->current).enabled == false) || (bVar7 = Stream_IsEnabled(), !bVar7)) ||
-          (bVar7 = Stream_BackendQueue_IsInForcedFlush(), bVar7)) ||
+      if (((((pdVar5->current).enabled == false) || (bVar6 = Stream_IsEnabled(), !bVar6)) ||
+          (bVar6 = Stream_BackendQueue_IsInForcedFlush(), bVar6)) ||
          ((streamFrontendGlob->levelInit).state != DONE)) {
-        DecommitParts(this,pSVar2,(ulonglong)pSVar2->vAddrOffsetUnmap,pSVar2->unmapParts,&local_50);
-        lVar19 = 0x325590;
+        DecommitParts(this,command,(ulonglong)command->vAddrOffsetUnmap,command->unmapParts,
+                      &local_50);
+        lVar17 = 0x325590;
       }
       else {
-        lVar19 = 0x3335d0;
+        lVar17 = 0x3335d0;
       }
       RStackThreadSafe<StreamDefragCommand>::Push
                 ((RStackThreadSafe<StreamDefragCommand> *)
-                 ((longlong)(this->mFreePool).mNodePool + lVar19 + -8),pSVar2);
+                 ((longlong)(this->mFreePool).mNodePool + lVar17 + -8),command);
     }
     if (this->mDefragSteps[2].mTail != (StreamDefragCommand *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -13325,114 +13319,114 @@ LAB_14176dcb9:
                          ASSERT_TYPE_ASSERT,"(mTail == nullptr)","%s");
     }
 LAB_14176e03c:
-    lVar19 = 2;
-    puVar20 = local_50.pages;
-    uVar21 = 2;
+    lVar17 = 2;
+    puVar18 = local_50.pages;
+    uVar19 = 2;
     if (&local_48 < &local_50) {
-      uVar21 = uVar14;
+      uVar19 = uVar13;
     }
-    uVar24 = uVar14;
+    uVar22 = uVar13;
     if (&local_50 <= &local_48) {
       do {
-        uVar8 = (int)uVar24 + *puVar20;
-        uVar24 = (ulonglong)uVar8;
-        uVar14 = uVar14 + 1;
-        puVar20 = puVar20 + 1;
-      } while (uVar14 != uVar21);
-      if (uVar8 != 0) {
+        uVar7 = (int)uVar22 + *puVar18;
+        uVar22 = (ulonglong)uVar7;
+        uVar13 = uVar13 + 1;
+        puVar18 = puVar18 + 1;
+      } while (uVar13 != uVar19);
+      if (uVar7 != 0) {
         Mem_Paged_BatchFlush();
         AddPagesToDefragPageSurplus(this,&local_50);
       }
     }
     ValidateNextTailAddresses(this);
     this_00 = &this->mAddressSpaces[0].mMoveableRegion;
-    ppSVar26 = &this->mNextTailAddresses[0].mTail;
+    ppSVar23 = &this->mNextTailAddresses[0].mTail;
     do {
-      pSVar3 = ((RList<StreamNextTailAddress> *)(ppSVar26 + -1))->mHead;
-      if (pSVar3 == (StreamNextTailAddress *)0x0) {
-        if (*ppSVar26 != (StreamNextTailAddress *)0x0) {
+      pSVar2 = ((RList<StreamNextTailAddress> *)(ppSVar23 + -1))->mHead;
+      if (pSVar2 == (StreamNextTailAddress *)0x0) {
+        if (*ppSVar23 != (StreamNextTailAddress *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_rslist.h",0x196,
                              ASSERT_TYPE_ASSERT,"(mTail == nullptr)","%s");
         }
-        pcVar27 = "(nextTailAddress)";
-        pcVar17 = "c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp";
-        iVar23 = 0x14de;
+        pcVar24 = "(nextTailAddress)";
+        pcVar16 = "c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp";
+        iVar21 = 0x14de;
 LAB_14176e1f8:
                     /* WARNING: Subroutine does not return */
-        CoreAssert_Handler(pcVar17,iVar23,ASSERT_TYPE_ASSERT,pcVar27,"%s");
+        CoreAssert_Handler(pcVar16,iVar21,ASSERT_TYPE_ASSERT,pcVar24,"%s");
       }
-      sVar22 = pSVar3->next;
-      if (sVar22 == 0) {
-        if (*ppSVar26 != pSVar3) {
+      sVar20 = pSVar2->next;
+      if (sVar20 == 0) {
+        if (*ppSVar23 != pSVar2) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_rslist.h",0x19c,
                              ASSERT_TYPE_ASSERT,"(mTail == mHead)","%s");
         }
-        uVar8._0_2_ = pSVar3->next;
-        uVar8._2_2_ = pSVar3->prev;
-        if ((uVar8 & 0xffff0000) != 0) {
+        uVar7._0_2_ = pSVar2->next;
+        uVar7._2_2_ = pSVar2->prev;
+        if ((uVar7 & 0xffff0000) != 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_rslist.h",0x19d,
                              ASSERT_TYPE_ASSERT,"(node->prev == 0)","%s");
         }
-        ((RList<StreamNextTailAddress> *)(ppSVar26 + -1))->mHead = (StreamNextTailAddress *)0x0;
-        *ppSVar26 = (StreamNextTailAddress *)0x0;
+        ((RList<StreamNextTailAddress> *)(ppSVar23 + -1))->mHead = (StreamNextTailAddress *)0x0;
+        *ppSVar23 = (StreamNextTailAddress *)0x0;
       }
       else {
-        ((RList<StreamNextTailAddress> *)(ppSVar26 + -1))->mHead = pSVar3 + sVar22;
-        pSVar3[sVar22].prev = 0;
-        pSVar3->next = 0;
-        pSVar3->prev = 0;
-        if ((*ppSVar26 != (StreamNextTailAddress *)0x0) && ((*ppSVar26)->next != 0)) {
-          iVar23 = 0x1a9;
-          pcVar27 = "(mTail == nullptr || mTail->next == 0)";
-          pcVar17 = "c:\\workspace\\iw8\\code_source\\src\\universal\\com_rslist.h";
+        ((RList<StreamNextTailAddress> *)(ppSVar23 + -1))->mHead = pSVar2 + sVar20;
+        pSVar2[sVar20].prev = 0;
+        pSVar2->next = 0;
+        pSVar2->prev = 0;
+        if ((*ppSVar23 != (StreamNextTailAddress *)0x0) && ((*ppSVar23)->next != 0)) {
+          iVar21 = 0x1a9;
+          pcVar24 = "(mTail == nullptr || mTail->next == 0)";
+          pcVar16 = "c:\\workspace\\iw8\\code_source\\src\\universal\\com_rslist.h";
           goto LAB_14176e1f8;
         }
       }
-      if (pSVar3->unmapFrame != this->mDefragFrameIndex) {
+      if (pSVar2->unmapFrame != this->mDefragFrameIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x14df,
                            ASSERT_TYPE_ASSERT,
                            "( nextTailAddress->unmapFrame ) == ( mDefragFrameIndex )",
                            "%s == %s\n\t%u, %u");
       }
-      if (this_00->mAddrTail != pSVar3->vAddrCurTail) {
+      if (this_00->mAddrTail != pSVar2->vAddrCurTail) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x14e0,
                            ASSERT_TYPE_ASSERT,
                            "( moveableRegion.GetTail() ) == ( nextTailAddress->vAddrCurTail )",
                            "%s == %s\n\t%llx, %llx");
       }
-      if (pSVar3->vAddrCurTail != pSVar3->vAddrNextTail) {
-        StreamDefragRegion<1>::MoveTailAddressForward(this_00,pSVar3->vAddrNextTail);
+      if (pSVar2->vAddrCurTail != pSVar2->vAddrNextTail) {
+        StreamDefragRegion<1>::MoveTailAddressForward(this_00,pSVar2->vAddrNextTail);
       }
-      if (pSVar3->next != 0) {
+      if (pSVar2->next != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_rslist.h",0x28c,
                            ASSERT_TYPE_ASSERT,"(node->next == 0)","%s");
       }
-      lVar5 = (this->mNextTailAddressPool)._padding_;
-      if (lVar5 == 0) {
-        pSVar3->next = 0;
+      lVar4 = (this->mNextTailAddressPool)._padding_;
+      if (lVar4 == 0) {
+        pSVar2->next = 0;
       }
       else {
-        lVar5 = (lVar5 - (longlong)pSVar3) / 0x18;
-        sVar22 = (short)lVar5;
-        pSVar3->next = sVar22;
-        if (sVar22 != lVar5) {
+        lVar4 = (lVar4 - (longlong)pSVar2) / 0x18;
+        sVar20 = (short)lVar4;
+        pSVar2->next = sVar20;
+        if (sVar20 != lVar4) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_rslist.h",0x293,
                              ASSERT_TYPE_ASSERT,"( node->next ) == ( curHead - node )",
                              "%s == %s\n\t%lli, %lli");
         }
       }
-      ppSVar26 = ppSVar26 + 2;
-      (this->mNextTailAddressPool)._padding_ = (longlong)pSVar3;
+      ppSVar23 = ppSVar23 + 2;
+      (this->mNextTailAddressPool)._padding_ = (longlong)pSVar2;
       this_00 = this_00 + 2;
-      lVar19 = lVar19 + -1;
-    } while (lVar19 != 0);
+      lVar17 = lVar17 + -1;
+    } while (lVar17 != 0);
   }
   return;
 }
@@ -13537,39 +13531,39 @@ void __cdecl Stream_AddressSpace_Shutdown(void)
 /* WARNING: Enum "StreamDefragCopyMode": Some values do not have unique names */
 /* WARNING: Enum "StreamItemType": Some values do not have unique names */
 
-streamer_handle_t __cdecl Stream_AddressSpace_ImageHandle(GfxImage *param_1)
+streamer_handle_t __cdecl Stream_AddressSpace_ImageHandle(GfxImage *image)
 
 {
   uchar *puVar1;
   streamer_handle_t sVar2;
   
-  if (param_1 == (GfxImage *)0x0) {
+  if (image == (GfxImage *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x152a,
                        ASSERT_TYPE_ASSERT,"(image)","%s");
   }
-  if ((param_1->flags >> 6 & 1) == 0) {
+  if ((image->flags >> 6 & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x152b,
                        ASSERT_TYPE_ASSERT,"(R_IsStreamedImage( image ))","%s");
   }
-  DB_GetGfxImageIndex(param_1);
-  if ((param_1->pixels).residentData == (uchar *)0x0) {
+  DB_GetGfxImageIndex(image);
+  if ((image->pixels).residentData == (uchar *)0x0) {
     sVar2 = StreamDefrag::ReserveHandle((StreamDefrag *)s_streamDefrag,8,0);
     puVar1 = *(uchar **)sVar2.data;
-    (param_1->pixels).residentData = puVar1;
+    (image->pixels).residentData = puVar1;
     if (puVar1 == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x1514,
                          ASSERT_TYPE_ASSERT,"(handle.data != 0)","%s");
     }
-    if ((param_1->pixels).residentData == (uchar *)0x0) {
+    if ((image->pixels).residentData == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x1530,
                          ASSERT_TYPE_ASSERT,"(image->pixels.streamedDataHandle.data != 0)","%s");
     }
   }
-  return (streamer_handle_t)(ulong64)(param_1->pixels).residentData;
+  return (streamer_handle_t)(ulong64)(image->pixels).residentData;
 }
 
 
@@ -13579,7 +13573,7 @@ streamer_handle_t __cdecl Stream_AddressSpace_ImageHandle(GfxImage *param_1)
 /* WARNING: Enum "StreamDefragCopyMode": Some values do not have unique names */
 /* WARNING: Enum "StreamItemType": Some values do not have unique names */
 
-streamer_handle_t __cdecl Stream_AddressSpace_MeshHandle(XModelSurfs *param_1)
+streamer_handle_t __cdecl Stream_AddressSpace_MeshHandle(XModelSurfs *mesh)
 
 {
   XSurfaceShared *pXVar1;
@@ -13587,23 +13581,23 @@ streamer_handle_t __cdecl Stream_AddressSpace_MeshHandle(XModelSurfs *param_1)
   streamer_handle_t sVar3;
   undefined8 in_R8;
   
-  if (param_1 == (XModelSurfs *)0x0) {
+  if (mesh == (XModelSurfs *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x1537,
                        ASSERT_TYPE_ASSERT,"(mesh)","%s");
   }
-  if (param_1->shared == (XSurfaceShared *)0x0) {
+  if (mesh->shared == (XSurfaceShared *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x1538,
                        ASSERT_TYPE_ASSERT,"(mesh->shared)","%s");
   }
-  if ((param_1->shared->flags & STREAMED) == NONE) {
+  if ((mesh->shared->flags & STREAMED) == NONE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x1539,
                        ASSERT_TYPE_ASSERT,"(mesh->shared->IsStreamed())","%s");
   }
-  DB_GetXModelSurfsIndex(param_1);
-  pXVar1 = param_1->shared;
+  DB_GetXModelSurfsIndex(mesh);
+  pXVar1 = mesh->shared;
   if ((pXVar1->data).residentData == (uchar *)0x0) {
     sVar3 = StreamDefrag::ReserveHandle
                       ((StreamDefrag *)s_streamDefrag,8,
@@ -13615,14 +13609,14 @@ streamer_handle_t __cdecl Stream_AddressSpace_MeshHandle(XModelSurfs *param_1)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x1514,
                          ASSERT_TYPE_ASSERT,"(handle.data != 0)","%s");
     }
-    if ((param_1->shared->data).residentData == (uchar *)0x0) {
+    if ((mesh->shared->data).residentData == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x153e,
                          ASSERT_TYPE_ASSERT,"(mesh->shared->data.streamedDataHandle.data != 0)","%s"
                         );
     }
   }
-  return (streamer_handle_t)(ulong64)(param_1->shared->data).residentData;
+  return (streamer_handle_t)(ulong64)(mesh->shared->data).residentData;
 }
 
 
@@ -13632,47 +13626,47 @@ streamer_handle_t __cdecl Stream_AddressSpace_MeshHandle(XModelSurfs *param_1)
 /* WARNING: Enum "StreamDefragCopyMode": Some values do not have unique names */
 /* WARNING: Enum "StreamItemType": Some values do not have unique names */
 
-streamer_handle_t __cdecl Stream_AddressSpace_GenericHandle(StreamKey *param_1)
+streamer_handle_t __cdecl Stream_AddressSpace_GenericHandle(StreamKey *streamKey)
 
 {
   uchar *puVar1;
   streamer_handle_t sVar2;
   undefined8 in_R8;
   
-  if (param_1 == (StreamKey *)0x0) {
+  if (streamKey == (StreamKey *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x1545,
                        ASSERT_TYPE_ASSERT,"(streamKey)","%s");
   }
-  if (param_1->dataSize == 0) {
+  if (streamKey->dataSize == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x1546,
                        ASSERT_TYPE_ASSERT,"(streamKey->dataSize > 0)","%s");
   }
-  if ((param_1->flags & 2) != 0) {
+  if ((streamKey->flags & 2) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x1547,
                        ASSERT_TYPE_ASSERT,"(!streamKey->Resident())","%s");
   }
-  DB_GetStreamKeyIndex(param_1);
-  if ((param_1->data).residentData == (uchar *)0x0) {
+  DB_GetStreamKeyIndex(streamKey);
+  if ((streamKey->data).residentData == (uchar *)0x0) {
     sVar2 = StreamDefrag::ReserveHandle
                       ((StreamDefrag *)s_streamDefrag,8,
                        (int)CONCAT71((int7)((ulonglong)in_R8 >> 8),2));
     puVar1 = *(uchar **)sVar2.data;
-    (param_1->data).residentData = puVar1;
+    (streamKey->data).residentData = puVar1;
     if (puVar1 == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x1514,
                          ASSERT_TYPE_ASSERT,"(handle.data != 0)","%s");
     }
-    if ((param_1->data).residentData == (uchar *)0x0) {
+    if ((streamKey->data).residentData == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x154c,
                          ASSERT_TYPE_ASSERT,"(streamKey->data.dataHandle.data != 0)","%s");
     }
   }
-  return (streamer_handle_t)(ulong64)(param_1->data).residentData;
+  return (streamer_handle_t)(ulong64)(streamKey->data).residentData;
 }
 
 
@@ -13683,7 +13677,7 @@ streamer_handle_t __cdecl Stream_AddressSpace_GenericHandle(StreamKey *param_1)
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "StreamDefragCopyMode": Some values do not have unique names */
 
-void __cdecl Stream_AddressSpace_FreeImageHandle(GfxImage *param_1)
+void __cdecl Stream_AddressSpace_FreeImageHandle(GfxImage *image)
 
 {
   bool bVar1;
@@ -13700,25 +13694,25 @@ void __cdecl Stream_AddressSpace_FreeImageHandle(GfxImage *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x1554,
                        ASSERT_TYPE_ASSERT,"(!Stream_IsEnabled())","%s");
   }
-  if (param_1 == (GfxImage *)0x0) {
+  if (image == (GfxImage *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x1555,
                        ASSERT_TYPE_ASSERT,"(image)","%s");
   }
-  if ((param_1->flags >> 6 & 1) == 0) {
+  if ((image->flags >> 6 & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x1556,
                        ASSERT_TYPE_ASSERT,"(R_IsStreamedImage( image ))","%s");
   }
-  DB_GetGfxImageIndex(param_1);
-  if ((param_1->pixels).residentData != (uchar *)0x0) {
-    StreamDefrag::FreeHandle((StreamDefrag *)s_streamDefrag,&(param_1->pixels).streamedDataHandle);
-    if ((param_1->pixels).residentData != (uchar *)0x0) {
+  DB_GetGfxImageIndex(image);
+  if ((image->pixels).residentData != (uchar *)0x0) {
+    StreamDefrag::FreeHandle((StreamDefrag *)s_streamDefrag,&(image->pixels).streamedDataHandle);
+    if ((image->pixels).residentData != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x1523,
                          ASSERT_TYPE_ASSERT,"(handle.data == 0)","%s");
     }
-    if ((param_1->pixels).residentData != (uchar *)0x0) {
+    if ((image->pixels).residentData != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x155a,
                          ASSERT_TYPE_ASSERT,"(image->pixels.streamedDataHandle.data == 0)","%s");
@@ -13733,49 +13727,49 @@ void __cdecl Stream_AddressSpace_FreeImageHandle(GfxImage *param_1)
 
 /* WARNING: Enum "StreamDefragCopyMode": Some values do not have unique names */
 
-void __cdecl Stream_AddressSpace_FreeMeshHandle(XModelSurfs *param_1)
+void __cdecl Stream_AddressSpace_FreeMeshHandle(XModelSurfs *mesh)
 
 {
-  XSurfaceShared *pXVar1;
-  bool bVar2;
+  XSurfaceShared *handle;
+  bool bVar1;
   
-  bVar2 = Sys_IsMainThread();
-  if (!bVar2) {
+  bVar1 = Sys_IsMainThread();
+  if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x1560,
                        ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
   }
-  bVar2 = Stream_IsEnabled();
-  if (bVar2) {
+  bVar1 = Stream_IsEnabled();
+  if (bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x1561,
                        ASSERT_TYPE_ASSERT,"(!Stream_IsEnabled())","%s");
   }
-  if (param_1 == (XModelSurfs *)0x0) {
+  if (mesh == (XModelSurfs *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x1562,
                        ASSERT_TYPE_ASSERT,"(mesh)","%s");
   }
-  if (param_1->shared == (XSurfaceShared *)0x0) {
+  if (mesh->shared == (XSurfaceShared *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x1563,
                        ASSERT_TYPE_ASSERT,"(mesh->shared)","%s");
   }
-  if ((param_1->shared->flags & STREAMED) == NONE) {
+  if ((mesh->shared->flags & STREAMED) == NONE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x1564,
                        ASSERT_TYPE_ASSERT,"(mesh->shared->IsStreamed())","%s");
   }
-  DB_GetXModelSurfsIndex(param_1);
-  pXVar1 = param_1->shared;
-  if ((pXVar1->data).residentData != (uchar *)0x0) {
-    StreamDefrag::FreeHandle((StreamDefrag *)s_streamDefrag,(streamer_handle_t *)pXVar1);
-    if ((pXVar1->data).residentData != (uchar *)0x0) {
+  DB_GetXModelSurfsIndex(mesh);
+  handle = mesh->shared;
+  if ((handle->data).residentData != (uchar *)0x0) {
+    StreamDefrag::FreeHandle((StreamDefrag *)s_streamDefrag,(streamer_handle_t *)handle);
+    if ((handle->data).residentData != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x1523,
                          ASSERT_TYPE_ASSERT,"(handle.data == 0)","%s");
     }
-    if ((param_1->shared->data).residentData != (uchar *)0x0) {
+    if ((mesh->shared->data).residentData != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x1568,
                          ASSERT_TYPE_ASSERT,"(mesh->shared->data.streamedDataHandle.data == 0)","%s"
@@ -13791,7 +13785,7 @@ void __cdecl Stream_AddressSpace_FreeMeshHandle(XModelSurfs *param_1)
 
 /* WARNING: Enum "StreamDefragCopyMode": Some values do not have unique names */
 
-void __cdecl Stream_AddressSpace_FreeGenericHandle(StreamKey *param_1)
+void __cdecl Stream_AddressSpace_FreeGenericHandle(StreamKey *streamKey)
 
 {
   bool bVar1;
@@ -13808,25 +13802,25 @@ void __cdecl Stream_AddressSpace_FreeGenericHandle(StreamKey *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x156f,
                        ASSERT_TYPE_ASSERT,"(!Stream_IsEnabled())","%s");
   }
-  if (param_1 == (StreamKey *)0x0) {
+  if (streamKey == (StreamKey *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x1570,
                        ASSERT_TYPE_ASSERT,"(streamKey)","%s");
   }
-  if ((param_1->flags & 2) != 0) {
+  if ((streamKey->flags & 2) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x1571,
                        ASSERT_TYPE_ASSERT,"(!streamKey->Resident())","%s");
   }
-  DB_GetStreamKeyIndex(param_1);
-  if ((param_1->data).residentData != (uchar *)0x0) {
-    StreamDefrag::FreeHandle((StreamDefrag *)s_streamDefrag,&(param_1->data).dataHandle);
-    if ((param_1->data).residentData != (uchar *)0x0) {
+  DB_GetStreamKeyIndex(streamKey);
+  if ((streamKey->data).residentData != (uchar *)0x0) {
+    StreamDefrag::FreeHandle((StreamDefrag *)s_streamDefrag,&(streamKey->data).dataHandle);
+    if ((streamKey->data).residentData != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x1523,
                          ASSERT_TYPE_ASSERT,"(handle.data == 0)","%s");
     }
-    if ((param_1->data).residentData != (uchar *)0x0) {
+    if ((streamKey->data).residentData != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x1575,
                          ASSERT_TYPE_ASSERT,"(streamKey->data.dataHandle.data == 0)","%s");
@@ -13854,13 +13848,12 @@ void __cdecl Stream_AddressSpace_FreeGenericHandle(StreamKey *param_1)
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 /* WARNING: Enum "StreamDefragCopyMode": Some values do not have unique names */
 
-uchar * __cdecl
-Stream_AddressSpace_ResolveAddrMap(GfxBackEndData *param_1,StreamMapCmdData *param_2)
+uchar * __cdecl Stream_AddressSpace_ResolveAddrMap(GfxBackEndData *data,StreamMapCmdData *streamMap)
 
 {
   uchar *puVar1;
   
-  puVar1 = StreamDefrag::ResolveMap((StreamDefrag *)s_streamDefrag,param_1,param_2);
+  puVar1 = StreamDefrag::ResolveMap((StreamDefrag *)s_streamDefrag,data,streamMap);
   return puVar1;
 }
 
@@ -13870,12 +13863,12 @@ Stream_AddressSpace_ResolveAddrMap(GfxBackEndData *param_1,StreamMapCmdData *par
 
 /* WARNING: Enum "StreamDefragCopyMode": Some values do not have unique names */
 
-uchar * __cdecl Stream_AddressSpace_ResolveAddrUnmap(StreamUnmapCmdData *param_1)
+uchar * __cdecl Stream_AddressSpace_ResolveAddrUnmap(StreamUnmapCmdData *streamUnmap)
 
 {
   uchar *puVar1;
   
-  puVar1 = StreamDefrag::ResolveUnmap((StreamDefrag *)s_streamDefrag,param_1);
+  puVar1 = StreamDefrag::ResolveUnmap((StreamDefrag *)s_streamDefrag,streamUnmap);
   return puVar1;
 }
 
@@ -13884,14 +13877,14 @@ uchar * __cdecl Stream_AddressSpace_ResolveAddrUnmap(StreamUnmapCmdData *param_1
 // global s_streamDefrag 14ec40d98 HighGlobal StreamDefrag.conflict * (8)
 // ptradd PTRADD 14ec40d98 3297288 1
 
-uchar * __cdecl Stream_AddressSpace_ResolveHandle(streamer_handle_t *param_1)
+uchar * __cdecl Stream_AddressSpace_ResolveHandle(streamer_handle_t *handle)
 
 {
   bool bVar1;
   uchar *puVar2;
   StreamDefrag_conflict *pSVar3;
   
-  pSVar3 = (StreamDefrag_conflict *)param_1->data;
+  pSVar3 = (StreamDefrag_conflict *)handle->data;
   if (pSVar3 == (StreamDefrag_conflict *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x1594,
@@ -13927,33 +13920,33 @@ uchar * __cdecl Stream_AddressSpace_ResolveHandle(streamer_handle_t *param_1)
 // global s_streamDefrag 14ec40d98 HighGlobal StreamDefrag.conflict * (8)
 // ptradd PTRADD 14ec40d98 3297288 1
 
-uchar * __cdecl Stream_AddressSpace_ResolveFrontendAddr(streamer_handle_t param_1)
+uchar * __cdecl Stream_AddressSpace_ResolveFrontendAddr(streamer_handle_t handle)
 
 {
   bool bVar1;
   uchar *puVar2;
   
-  if (param_1.data == 0) {
+  if (handle.data == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x15a7,
                        ASSERT_TYPE_ASSERT,"(handle.data != 0)","%s");
   }
-  if ((param_1.data < s_streamDefrag) || (s_streamDefrag + 0x325008 <= param_1.data)) {
+  if ((handle.data < s_streamDefrag) || (s_streamDefrag + 0x325008 <= handle.data)) {
     bVar1 = false;
   }
   else {
     bVar1 = true;
   }
   if (!bVar1) {
-    param_1.data = (ulong64)(uint *)0x0;
+    handle.data = (ulong64)(uint *)0x0;
   }
-  if ((uint *)param_1.data == (uint *)0x0) {
+  if ((uint *)handle.data == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x15aa,
                        ASSERT_TYPE_ASSERT,"(node)","%s");
   }
-  puVar2 = StrmOffsetToAddress(*(uint *)param_1.data >> 0x13 & GPU,
-                               (ulonglong)*(uint *)(param_1.data + 0xc));
+  puVar2 = StrmOffsetToAddress(*(uint *)handle.data >> 0x13 & GPU,
+                               (ulonglong)*(uint *)(handle.data + 0xc));
   return puVar2;
 }
 
@@ -13979,51 +13972,51 @@ uchar * __cdecl Stream_AddressSpace_ResolveFrontendAddr(streamer_handle_t param_
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-uchar * __cdecl Stream_AddressSpace_LockFrontendAddr(streamer_handle_t param_1,uint param_2)
+uchar * __cdecl Stream_AddressSpace_LockFrontendAddr(streamer_handle_t handle,uint part)
 
 {
   undefined4 uVar1;
   bool bVar2;
-  uchar *puVar3;
-  Stream_Logger_Item_u_0 *pSVar4;
-  streamer_handle_t sVar5;
-  uint uVar6;
+  uchar *address;
+  Stream_Logger_Item_u_0 *pSVar3;
+  streamer_handle_t sVar4;
+  uint uVar5;
   Stream_Logger_Item_u_0 local_38;
   Stream_Logger_Item_u_0 SStack_30;
   ScopedCriticalSection local_28;
   Stream_Logger_Item local_18;
   
-  if (param_1.data == 0) {
+  if (handle.data == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x15b5,
                        ASSERT_TYPE_ASSERT,"(handle.data != 0)","%s");
   }
-  if (3 < param_2) {
+  if (3 < part) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x15b8,
                        ASSERT_TYPE_ASSERT,"(unsigned)( part ) < (unsigned)( MAX_PART_COUNT )",
                        "part doesn\'t index MAX_PART_COUNT\n\t%i not in [0, %i)");
   }
-  if ((param_1.data < s_streamDefrag) || (s_streamDefrag + 0x325008 <= param_1.data)) {
+  if ((handle.data < s_streamDefrag) || (s_streamDefrag + 0x325008 <= handle.data)) {
     bVar2 = false;
   }
   else {
     bVar2 = true;
   }
-  sVar5.data = param_1.data;
+  sVar4.data = handle.data;
   if (!bVar2) {
-    sVar5.data = (ulong64)(StreamDefragAllocNode *)0x0;
+    sVar4.data = (ulong64)(StreamDefragAllocNode *)0x0;
   }
-  if ((StreamDefragAllocNode *)sVar5.data == (StreamDefragAllocNode *)0x0) {
+  if ((StreamDefragAllocNode *)sVar4.data == (StreamDefragAllocNode *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x15bb,
                        ASSERT_TYPE_ASSERT,"(node)","%s");
   }
   ScopedCriticalSection::ScopedCriticalSection
             (&local_28,CRITSECT_STREAM_BACKEND_UPDATE,SCOPED_CRITSECT_NORMAL);
-  if (ZPULL(*(undefined4 *)&((StreamDefragAllocNode *)sVar5.data)->field_0x4,0,2) == 0) {
-    if ((SUB41(*(undefined4 *)&((StreamDefragAllocNode *)sVar5.data)->field_0x4,3) >> 3 &
-         (byte)(1L << ((byte)param_2 & 0x3f)) & 0xf) != 0) {
+  if (ZPULL(*(undefined4 *)&((StreamDefragAllocNode *)sVar4.data)->field_0x4,0,2) == 0) {
+    if ((SUB41(*(undefined4 *)&((StreamDefragAllocNode *)sVar4.data)->field_0x4,3) >> 3 &
+         (byte)(1L << ((byte)part & 0x3f)) & 0xf) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x15c2,
                          ASSERT_TYPE_ASSERT,
@@ -14032,48 +14025,48 @@ uchar * __cdecl Stream_AddressSpace_LockFrontendAddr(streamer_handle_t param_1,u
     }
   }
   else {
-    if (param_2 != 0) {
+    if (part != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x15c6,
                          ASSERT_TYPE_ASSERT,"(part == 0)","%s");
     }
-    if ((sVar5.data)->vAddrOffsetWriteLockParts != 0) {
+    if ((sVar4.data)->vAddrOffsetWriteLockParts != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x15c7,
                          ASSERT_TYPE_ASSERT,"( node->vAddrOffsetWriteLockParts ) == ( 0 )",
                          "%s == %s\n\t%llu, %llu");
     }
   }
-  uVar1 = *(undefined4 *)&((StreamDefragAllocNode *)sVar5.data)->field_0x4;
-  uVar6 = ((ZPULL(uVar1,0x1b,4) | (uint)(1L << ((ulonglong)param_2 & 0x3f))) << 0x1b ^ uVar1) &
+  uVar1 = *(undefined4 *)&((StreamDefragAllocNode *)sVar4.data)->field_0x4;
+  uVar5 = ((ZPULL(uVar1,0x1b,4) | (uint)(1L << ((ulonglong)part & 0x3f))) << 0x1b ^ uVar1) &
           0x78000000 ^ uVar1;
-  *(uint *)&((StreamDefragAllocNode *)sVar5.data)->field_0x4 = uVar6;
-  puVar3 = StrmOffsetToAddress((sVar5.data)->memPool,
-                               (ulonglong)((StreamDefragAllocNode *)sVar5.data)->vAddrOffsetWrite);
-  if ((param_1.data < s_streamDefrag) || (s_streamDefrag + 0x325008 <= param_1.data)) {
+  *(uint *)&((StreamDefragAllocNode *)sVar4.data)->field_0x4 = uVar5;
+  address = StrmOffsetToAddress((sVar4.data)->memPool,
+                                (ulonglong)((StreamDefragAllocNode *)sVar4.data)->vAddrOffsetWrite);
+  if ((handle.data < s_streamDefrag) || (s_streamDefrag + 0x325008 <= handle.data)) {
     bVar2 = false;
   }
   else {
     bVar2 = true;
   }
-  sVar5.data = param_1.data;
+  sVar4.data = handle.data;
   if (!bVar2) {
-    sVar5.data = (ulong64)(StreamDefragAllocNode *)0x0;
+    sVar4.data = (ulong64)(StreamDefragAllocNode *)0x0;
   }
-  if ((StreamDefragAllocNode *)sVar5.data == (StreamDefragAllocNode *)0x0) {
+  if ((StreamDefragAllocNode *)sVar4.data == (StreamDefragAllocNode *)0x0) {
     SStack_30 = (Stream_Logger_Item_u_0)0x3;
   }
   else {
-    pSVar4 = &Stream_Logger_MakeItem(&local_18,(StreamDefragAllocNode *)sVar5.data)->field0_0x0;
-    param_1.data = *(ulong64 *)pSVar4;
-    SStack_30 = pSVar4[1];
+    pSVar3 = &Stream_Logger_MakeItem(&local_18,(StreamDefragAllocNode *)sVar4.data)->field0_0x0;
+    handle.data = *(ulong64 *)pSVar3;
+    SStack_30 = pSVar3[1];
   }
-  local_38 = (Stream_Logger_Item_u_0)param_1.data;
+  local_38 = (Stream_Logger_Item_u_0)handle.data;
   Stream_Logger_OnVAddrOffsetWriteLocked
             ("Stream_AddressSpace_LockFrontendAddr",(GfxBackEndData *)0x0,
-             (Stream_Logger_Item *)&local_38,puVar3,uVar6 >> 0x1b & 0xf);
+             (Stream_Logger_Item *)&local_38,address,uVar5 >> 0x1b & 0xf);
   ScopedCriticalSection::~ScopedCriticalSection(&local_28);
-  return puVar3;
+  return address;
 }
 
 
@@ -14098,52 +14091,52 @@ uchar * __cdecl Stream_AddressSpace_LockFrontendAddr(streamer_handle_t param_1,u
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-void __cdecl Stream_AddressSpace_UnlockFrontendAddr(streamer_handle_t param_1,uint param_2)
+void __cdecl Stream_AddressSpace_UnlockFrontendAddr(streamer_handle_t handle,uint part)
 
 {
   undefined4 uVar1;
   bool bVar2;
   Stream_Logger_Item_u_0 *pSVar3;
-  uchar *puVar4;
-  streamer_handle_t sVar5;
-  uint uVar6;
-  streamer_handle_t sVar7;
+  uchar *address;
+  streamer_handle_t sVar4;
+  uint uVar5;
+  streamer_handle_t sVar6;
   Stream_Logger_Item_u_0 local_38;
   Stream_Logger_Item_u_0 SStack_30;
   ScopedCriticalSection local_28;
   Stream_Logger_Item local_18;
   
-  if (param_1.data == 0) {
+  if (handle.data == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x15dc,
                        ASSERT_TYPE_ASSERT,"(handle.data != 0)","%s");
   }
-  if (3 < param_2) {
+  if (3 < part) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x15df,
                        ASSERT_TYPE_ASSERT,"(unsigned)( part ) < (unsigned)( MAX_PART_COUNT )",
                        "part doesn\'t index MAX_PART_COUNT\n\t%i not in [0, %i)");
   }
-  if ((param_1.data < s_streamDefrag) || (s_streamDefrag + 0x325008 <= param_1.data)) {
+  if ((handle.data < s_streamDefrag) || (s_streamDefrag + 0x325008 <= handle.data)) {
     bVar2 = false;
   }
   else {
     bVar2 = true;
   }
-  sVar7.data = param_1.data;
+  sVar6.data = handle.data;
   if (!bVar2) {
-    sVar7.data = (ulong64)(StreamDefragAllocNode *)0x0;
+    sVar6.data = (ulong64)(StreamDefragAllocNode *)0x0;
   }
-  if ((StreamDefragAllocNode *)sVar7.data == (StreamDefragAllocNode *)0x0) {
+  if ((StreamDefragAllocNode *)sVar6.data == (StreamDefragAllocNode *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x15e2,
                        ASSERT_TYPE_ASSERT,"(node)","%s");
   }
   ScopedCriticalSection::ScopedCriticalSection
             (&local_28,CRITSECT_STREAM_BACKEND_UPDATE,SCOPED_CRITSECT_NORMAL);
-  if (ZPULL(*(undefined4 *)&((StreamDefragAllocNode *)sVar7.data)->field_0x4,0,2) == 0) {
-    if ((SUB41(*(undefined4 *)&((StreamDefragAllocNode *)sVar7.data)->field_0x4,3) >> 3 &
-         (byte)(1L << ((byte)param_2 & 0x3f)) & 0xf) == 0) {
+  if (ZPULL(*(undefined4 *)&((StreamDefragAllocNode *)sVar6.data)->field_0x4,0,2) == 0) {
+    if ((SUB41(*(undefined4 *)&((StreamDefragAllocNode *)sVar6.data)->field_0x4,3) >> 3 &
+         (byte)(1L << ((byte)part & 0x3f)) & 0xf) == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x15e9,
                          ASSERT_TYPE_ASSERT,
@@ -14152,46 +14145,46 @@ void __cdecl Stream_AddressSpace_UnlockFrontendAddr(streamer_handle_t param_1,ui
     }
   }
   else {
-    if (param_2 != 0) {
+    if (part != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x15ed,
                          ASSERT_TYPE_ASSERT,"(part == 0)","%s");
     }
-    if ((sVar7.data)->vAddrOffsetWriteLockParts != 1) {
+    if ((sVar6.data)->vAddrOffsetWriteLockParts != 1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x15ee,
                          ASSERT_TYPE_ASSERT,"( node->vAddrOffsetWriteLockParts ) == ( 1 )",
                          "%s == %s\n\t%llu, %llu");
     }
   }
-  uVar1 = *(undefined4 *)&((StreamDefragAllocNode *)sVar7.data)->field_0x4;
-  uVar6 = ((ZPULL(uVar1,0x1b,4) & ~(uint)(1L << ((ulonglong)param_2 & 0x3f))) << 0x1b ^ uVar1) &
+  uVar1 = *(undefined4 *)&((StreamDefragAllocNode *)sVar6.data)->field_0x4;
+  uVar5 = ((ZPULL(uVar1,0x1b,4) & ~(uint)(1L << ((ulonglong)part & 0x3f))) << 0x1b ^ uVar1) &
           0x78000000 ^ uVar1;
-  *(uint *)&((StreamDefragAllocNode *)sVar7.data)->field_0x4 = uVar6;
-  if ((param_1.data < s_streamDefrag) || (s_streamDefrag + 0x325008 <= param_1.data)) {
+  *(uint *)&((StreamDefragAllocNode *)sVar6.data)->field_0x4 = uVar5;
+  if ((handle.data < s_streamDefrag) || (s_streamDefrag + 0x325008 <= handle.data)) {
     bVar2 = false;
   }
   else {
     bVar2 = true;
   }
-  sVar5.data = param_1.data;
+  sVar4.data = handle.data;
   if (!bVar2) {
-    sVar5.data = (ulong64)(StreamDefragAllocNode *)0x0;
+    sVar4.data = (ulong64)(StreamDefragAllocNode *)0x0;
   }
-  if ((StreamDefragAllocNode *)sVar5.data == (StreamDefragAllocNode *)0x0) {
+  if ((StreamDefragAllocNode *)sVar4.data == (StreamDefragAllocNode *)0x0) {
     SStack_30 = (Stream_Logger_Item_u_0)0x3;
   }
   else {
-    pSVar3 = &Stream_Logger_MakeItem(&local_18,(StreamDefragAllocNode *)sVar5.data)->field0_0x0;
-    param_1.data = *(ulong64 *)pSVar3;
+    pSVar3 = &Stream_Logger_MakeItem(&local_18,(StreamDefragAllocNode *)sVar4.data)->field0_0x0;
+    handle.data = *(ulong64 *)pSVar3;
     SStack_30 = pSVar3[1];
   }
-  local_38 = (Stream_Logger_Item_u_0)param_1.data;
-  puVar4 = StrmOffsetToAddress((sVar7.data)->memPool,
-                               (ulonglong)((StreamDefragAllocNode *)sVar7.data)->vAddrOffsetWrite);
+  local_38 = (Stream_Logger_Item_u_0)handle.data;
+  address = StrmOffsetToAddress((sVar6.data)->memPool,
+                                (ulonglong)((StreamDefragAllocNode *)sVar6.data)->vAddrOffsetWrite);
   Stream_Logger_OnVAddrOffsetWriteUnlocked
             ("Stream_AddressSpace_UnlockFrontendAddr",(GfxBackEndData *)0x0,
-             (Stream_Logger_Item *)&local_38,puVar4,uVar6 >> 0x1b & 0xf);
+             (Stream_Logger_Item *)&local_38,address,uVar5 >> 0x1b & 0xf);
   ScopedCriticalSection::~ScopedCriticalSection(&local_28);
   return;
 }
@@ -14228,7 +14221,7 @@ void __cdecl Stream_AddressSpace_UnlockFrontendAddr(streamer_handle_t param_1,ui
 /* WARNING: Enum "StreamImageMip": Some values do not have unique names */
 /* WARNING: Enum "StreamDefragCopyMode": Some values do not have unique names */
 
-void __cdecl Stream_Defrag_PostLevelUnload(GfxBackEndData *param_1)
+void __cdecl Stream_Defrag_PostLevelUnload(GfxBackEndData *data)
 
 {
   StreamDefrag_conflict *this;
@@ -14259,7 +14252,7 @@ void __cdecl Stream_Defrag_PostLevelUnload(GfxBackEndData *param_1)
                        ASSERT_TYPE_ASSERT,"(Stream_BackendQueue_IsInForcedFlush())","%s");
   }
   StreamDefrag::ValidateRegions((StreamDefrag *)this);
-  StreamDefrag::HarvestRegions((StreamDefrag *)this,param_1);
+  StreamDefrag::HarvestRegions((StreamDefrag *)this,data);
   StreamDefrag::ValidateRegions((StreamDefrag *)this);
   Sys_ProfEndNamedEvent();
   return;
@@ -14274,7 +14267,7 @@ void __cdecl Stream_Defrag_PostLevelUnload(GfxBackEndData *param_1)
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "XAssetType": Some values do not have unique names */
 
-void __cdecl Stream_Defrag_DBPatchImage(GfxImage *param_1,uint param_2)
+void __cdecl Stream_Defrag_DBPatchImage(GfxImage *image,uint newAssetIndex)
 
 {
   bool bVar1;
@@ -14287,18 +14280,18 @@ void __cdecl Stream_Defrag_DBPatchImage(GfxImage *param_1,uint param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x1606,
                        ASSERT_TYPE_ASSERT,"(!Stream_IsEnabled())","%s");
   }
-  if (param_1 == (GfxImage *)0x0) {
+  if (image == (GfxImage *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x1607,
                        ASSERT_TYPE_ASSERT,"(image)","%s");
   }
-  if ((param_1->flags >> 6 & 1) == 0) {
+  if ((image->flags >> 6 & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x1608,
                        ASSERT_TYPE_ASSERT,"(R_IsStreamedImage( image ))","%s");
   }
   uVar2 = DB_GetPoolSize(ASSET_TYPE_IMAGE);
-  if (uVar2 <= param_2) {
+  if (uVar2 <= newAssetIndex) {
     DB_GetPoolSize(ASSET_TYPE_IMAGE);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x1609,
@@ -14308,7 +14301,7 @@ void __cdecl Stream_Defrag_DBPatchImage(GfxImage *param_1,uint param_2)
                        "newAssetIndex doesn\'t index DB_GetPoolSize( ASSET_TYPE_IMAGE )\n\t%i not in [0, %i)"
                       );
   }
-  pSVar3 = (StreamDefrag_conflict *)(param_1->pixels).residentData;
+  pSVar3 = (StreamDefrag_conflict *)(image->pixels).residentData;
   if ((pSVar3 < s_streamDefrag) || (s_streamDefrag + 0x325008 <= pSVar3)) {
     bVar1 = false;
   }
@@ -14324,7 +14317,7 @@ void __cdecl Stream_Defrag_DBPatchImage(GfxImage *param_1,uint param_2)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x160e,
                          ASSERT_TYPE_ASSERT,"(node->assetType == STREAM_ITEM_IMAGE)","%s");
     }
-    uVar2 = DB_GetGfxImageIndex(param_1);
+    uVar2 = DB_GetGfxImageIndex(image);
     if ((*(uint *)(pSVar3 + 4) >> 2 & 0x3ffff) != uVar2) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x160f,
@@ -14332,7 +14325,7 @@ void __cdecl Stream_Defrag_DBPatchImage(GfxImage *param_1,uint param_2)
                          "%s");
     }
     *(uint *)(pSVar3 + 4) = *(uint *)(pSVar3 + 4) & 0xfff00003;
-    *(uint *)(pSVar3 + 4) = *(uint *)(pSVar3 + 4) | (param_2 & 0x3ffff) << 2;
+    *(uint *)(pSVar3 + 4) = *(uint *)(pSVar3 + 4) | (newAssetIndex & 0x3ffff) << 2;
   }
   return;
 }
@@ -14344,7 +14337,7 @@ void __cdecl Stream_Defrag_DBPatchImage(GfxImage *param_1,uint param_2)
 
 /* WARNING: Enum "XAssetType": Some values do not have unique names */
 
-void __cdecl Stream_Defrag_DBPatchMesh(XModelSurfs *param_1,uint param_2)
+void __cdecl Stream_Defrag_DBPatchMesh(XModelSurfs *mesh,uint newAssetIndex)
 
 {
   bool bVar1;
@@ -14357,23 +14350,23 @@ void __cdecl Stream_Defrag_DBPatchMesh(XModelSurfs *param_1,uint param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x1617,
                        ASSERT_TYPE_ASSERT,"(!Stream_IsEnabled())","%s");
   }
-  if (param_1 == (XModelSurfs *)0x0) {
+  if (mesh == (XModelSurfs *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x1618,
                        ASSERT_TYPE_ASSERT,"(mesh)","%s");
   }
-  if (param_1->shared == (XSurfaceShared *)0x0) {
+  if (mesh->shared == (XSurfaceShared *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x1619,
                        ASSERT_TYPE_ASSERT,"(mesh->shared)","%s");
   }
-  if ((param_1->shared->flags & STREAMED) == NONE) {
+  if ((mesh->shared->flags & STREAMED) == NONE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x161a,
                        ASSERT_TYPE_ASSERT,"(mesh->shared->IsStreamed())","%s");
   }
   uVar2 = DB_GetPoolSize(ASSET_TYPE_XMODEL_SURFS);
-  if (uVar2 <= param_2) {
+  if (uVar2 <= newAssetIndex) {
     DB_GetPoolSize(ASSET_TYPE_XMODEL_SURFS);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x161b,
@@ -14383,7 +14376,7 @@ void __cdecl Stream_Defrag_DBPatchMesh(XModelSurfs *param_1,uint param_2)
                        "newAssetIndex doesn\'t index DB_GetPoolSize( ASSET_TYPE_XMODEL_SURFS )\n\t%i not in [0, %i)"
                       );
   }
-  pSVar3 = (StreamDefrag_conflict *)(param_1->shared->data).residentData;
+  pSVar3 = (StreamDefrag_conflict *)(mesh->shared->data).residentData;
   if ((pSVar3 < s_streamDefrag) || (s_streamDefrag + 0x325008 <= pSVar3)) {
     bVar1 = false;
   }
@@ -14399,7 +14392,7 @@ void __cdecl Stream_Defrag_DBPatchMesh(XModelSurfs *param_1,uint param_2)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x1620,
                          ASSERT_TYPE_ASSERT,"(node->assetType == STREAM_ITEM_MESH)","%s");
     }
-    uVar2 = DB_GetXModelSurfsIndex(param_1);
+    uVar2 = DB_GetXModelSurfsIndex(mesh);
     if ((*(uint *)(pSVar3 + 4) >> 2 & 0x3ffff) != uVar2) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x1621,
@@ -14407,7 +14400,7 @@ void __cdecl Stream_Defrag_DBPatchMesh(XModelSurfs *param_1,uint param_2)
                          "%s");
     }
     *(uint *)(pSVar3 + 4) = *(uint *)(pSVar3 + 4) & 0xfff00003;
-    *(uint *)(pSVar3 + 4) = *(uint *)(pSVar3 + 4) | (param_2 & 0x3ffff) << 2;
+    *(uint *)(pSVar3 + 4) = *(uint *)(pSVar3 + 4) | (newAssetIndex & 0x3ffff) << 2;
   }
   return;
 }
@@ -14419,7 +14412,7 @@ void __cdecl Stream_Defrag_DBPatchMesh(XModelSurfs *param_1,uint param_2)
 
 /* WARNING: Enum "XAssetType": Some values do not have unique names */
 
-void __cdecl Stream_Defrag_DBPatchStreamKey(StreamKey *param_1,uint param_2)
+void __cdecl Stream_Defrag_DBPatchStreamKey(StreamKey *streamKey,uint newAssetIndex)
 
 {
   bool bVar1;
@@ -14432,18 +14425,18 @@ void __cdecl Stream_Defrag_DBPatchStreamKey(StreamKey *param_1,uint param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x1629,
                        ASSERT_TYPE_ASSERT,"(!Stream_IsEnabled())","%s");
   }
-  if (param_1 == (StreamKey *)0x0) {
+  if (streamKey == (StreamKey *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x162a,
                        ASSERT_TYPE_ASSERT,"(streamKey)","%s");
   }
-  if ((param_1->flags & 2) != 0) {
+  if ((streamKey->flags & 2) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x162b,
                        ASSERT_TYPE_ASSERT,"(!streamKey->Resident())","%s");
   }
   uVar2 = DB_GetPoolSize(ASSET_TYPE_STREAM_KEY);
-  if (uVar2 <= param_2) {
+  if (uVar2 <= newAssetIndex) {
     DB_GetPoolSize(ASSET_TYPE_STREAM_KEY);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x162c,
@@ -14453,7 +14446,7 @@ void __cdecl Stream_Defrag_DBPatchStreamKey(StreamKey *param_1,uint param_2)
                        "newAssetIndex doesn\'t index DB_GetPoolSize( ASSET_TYPE_STREAM_KEY )\n\t%i not in [0, %i)"
                       );
   }
-  pSVar3 = (StreamDefrag_conflict *)(param_1->data).residentData;
+  pSVar3 = (StreamDefrag_conflict *)(streamKey->data).residentData;
   if ((pSVar3 < s_streamDefrag) || (s_streamDefrag + 0x325008 <= pSVar3)) {
     bVar1 = false;
   }
@@ -14469,7 +14462,7 @@ void __cdecl Stream_Defrag_DBPatchStreamKey(StreamKey *param_1,uint param_2)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x1631,
                          ASSERT_TYPE_ASSERT,"(node->assetType == STREAM_ITEM_GENERIC)","%s");
     }
-    uVar2 = DB_GetStreamKeyIndex(param_1);
+    uVar2 = DB_GetStreamKeyIndex(streamKey);
     if ((*(uint *)(pSVar3 + 4) >> 2 & 0x3ffff) != uVar2) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x1632,
@@ -14477,7 +14470,7 @@ void __cdecl Stream_Defrag_DBPatchStreamKey(StreamKey *param_1,uint param_2)
                          "(node->assetIndex == DB_GetStreamKeyIndex( streamKey ))","%s");
     }
     *(uint *)(pSVar3 + 4) = *(uint *)(pSVar3 + 4) & 0xfff00003;
-    *(uint *)(pSVar3 + 4) = *(uint *)(pSVar3 + 4) | (param_2 & 0x3ffff) << 2;
+    *(uint *)(pSVar3 + 4) = *(uint *)(pSVar3 + 4) | (newAssetIndex & 0x3ffff) << 2;
   }
   return;
 }
@@ -14501,15 +14494,15 @@ void __cdecl Stream_Defrag_DBPatchStreamKey(StreamKey *param_1,uint param_2)
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 /* WARNING: Enum "StreamDefragCopyMode": Some values do not have unique names */
 
-void __cdecl Stream_Defrag_FrameBegin(GfxCmdBufContext *param_1,GfxBackEndData *param_2)
+void __cdecl Stream_Defrag_FrameBegin(GfxCmdBufContext *gfxContext,GfxBackEndData *data)
 
 {
   GfxCmdBufContext local_28 [2];
   
   Sys_ProfBeginNamedEvent(0xff808080,"Stream_Defrag_FrameBegin");
-  local_28[0].source = param_1->source;
-  local_28[0].state = param_1->state;
-  StreamDefrag::DefragFrameBegin((StreamDefrag *)s_streamDefrag,local_28,param_2);
+  local_28[0].source = gfxContext->source;
+  local_28[0].state = gfxContext->state;
+  StreamDefrag::DefragFrameBegin((StreamDefrag *)s_streamDefrag,local_28,data);
   Sys_ProfEndNamedEvent();
   return;
 }
@@ -14533,7 +14526,7 @@ void __cdecl Stream_Defrag_FrameBegin(GfxCmdBufContext *param_1,GfxBackEndData *
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 /* WARNING: Enum "StreamDefragCopyMode": Some values do not have unique names */
 
-void __cdecl Stream_Defrag_FrameEnd(GfxCmdBufContext *param_1,GfxBackEndData *param_2)
+void __cdecl Stream_Defrag_FrameEnd(GfxCmdBufContext *gfxContext,GfxBackEndData *data)
 
 {
   StreamDefrag_conflict *this;
@@ -14542,22 +14535,22 @@ void __cdecl Stream_Defrag_FrameEnd(GfxCmdBufContext *param_1,GfxBackEndData *pa
   Sys_ProfBeginNamedEvent(0xff808080,"Stream_Defrag_FrameEnd");
   this = s_streamDefrag;
   Stream_Defrag_CheckLocks();
-  Stream_Logger_OnDefragFrame("StreamDefrag::DefragFrameEnd",param_2,(bool)this[0x33362a]);
+  Stream_Logger_OnDefragFrame("StreamDefrag::DefragFrameEnd",data,(bool)this[0x33362a]);
   StreamDefrag::ValidateRegions((StreamDefrag *)this);
   if (this[0x33362a] != (StreamDefrag_conflict)0x0) {
     this[0x33362a] = (StreamDefrag_conflict)0x0;
-    StreamDefrag::DefragStep3_UnmapOldAddress((StreamDefrag *)this,param_2);
+    StreamDefrag::DefragStep3_UnmapOldAddress((StreamDefrag *)this,data);
     StreamDefrag::ValidateRegions((StreamDefrag *)this);
     bVar1 = Stream_BackendQueue_IsInForcedFlush();
     if (bVar1) {
-      bVar1 = StreamDefrag::IsAsyncCopyFinished((StreamDefrag *)this,param_2);
+      bVar1 = StreamDefrag::IsAsyncCopyFinished((StreamDefrag *)this,data);
       if (!bVar1) {
         Com_PrintWarning(0x23,
                          "Stream defrag GPU copy incomplete before pointer fixup! Texture corruption likely!\n"
                         );
       }
     }
-    StreamDefrag::DefragStep2_PtrFixup((StreamDefrag *)this,param_2);
+    StreamDefrag::DefragStep2_PtrFixup((StreamDefrag *)this,data);
     StreamDefrag::ValidateRegions((StreamDefrag *)this);
   }
   Sys_ProfEndNamedEvent();
@@ -14583,14 +14576,14 @@ void __cdecl Stream_Defrag_FrameEnd(GfxCmdBufContext *param_1,GfxBackEndData *pa
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 /* WARNING: Enum "StreamDefragCopyMode": Some values do not have unique names */
 
-void __cdecl Stream_Defrag_IssueCopies(GfxCmdBufContext *param_1)
+void __cdecl Stream_Defrag_IssueCopies(GfxCmdBufContext *gfxContext)
 
 {
   GfxCmdBufContext local_28 [2];
   
   Sys_ProfBeginNamedEvent(0xff808080,"Stream_Defrag_IssueCopies");
-  local_28[0].source = param_1->source;
-  local_28[0].state = param_1->state;
+  local_28[0].source = gfxContext->source;
+  local_28[0].state = gfxContext->state;
   StreamDefrag::IssueCopies((StreamDefrag *)s_streamDefrag,local_28);
   Sys_ProfEndNamedEvent();
   return;
@@ -14615,15 +14608,15 @@ void __cdecl Stream_Defrag_IssueCopies(GfxCmdBufContext *param_1)
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 /* WARNING: Enum "StreamDefragCopyMode": Some values do not have unique names */
 
-void __cdecl Stream_Defrag_FrameFlush(GfxCmdBufContext *param_1,GfxBackEndData *param_2)
+void __cdecl Stream_Defrag_FrameFlush(GfxCmdBufContext *gfxContext,GfxBackEndData *data)
 
 {
   GfxCmdBufContext local_28 [2];
   
   Sys_ProfBeginNamedEvent(0xff808080,"Stream_Defrag_FrameFlush");
-  local_28[0].source = param_1->source;
-  local_28[0].state = param_1->state;
-  StreamDefrag::DefragFrameFlush((StreamDefrag *)s_streamDefrag,local_28,param_2);
+  local_28[0].source = gfxContext->source;
+  local_28[0].state = gfxContext->state;
+  StreamDefrag::DefragFrameFlush((StreamDefrag *)s_streamDefrag,local_28,data);
   Sys_ProfEndNamedEvent();
   return;
 }
@@ -14660,10 +14653,11 @@ void __cdecl Stream_Defrag_OnBackendQueueUpdate(void)
 /* WARNING: Enum "StreamItemType": Some values do not have unique names */
 /* WARNING: Enum "StreamDefragCopyMode": Some values do not have unique names */
 
-void __cdecl Stream_Defrag_OnLoadItem(StreamItemType param_1,uint param_2,streamer_handle_t param_3)
+void __cdecl
+Stream_Defrag_OnLoadItem(StreamItemType itemType,uint itemPartIndex,streamer_handle_t handle)
 
 {
-  StreamDefrag::OnLoadItem((StreamDefrag *)s_streamDefrag,param_1,param_2,param_3);
+  StreamDefrag::OnLoadItem((StreamDefrag *)s_streamDefrag,itemType,itemPartIndex,handle);
   return;
 }
 
@@ -14675,10 +14669,10 @@ void __cdecl Stream_Defrag_OnLoadItem(StreamItemType param_1,uint param_2,stream
 /* WARNING: Enum "StreamDefragCopyMode": Some values do not have unique names */
 
 void __cdecl
-Stream_Defrag_OnUnloadItem(StreamItemType param_1,uint param_2,streamer_handle_t param_3)
+Stream_Defrag_OnUnloadItem(StreamItemType itemType,uint itemPartIndex,streamer_handle_t handle)
 
 {
-  StreamDefrag::OnUnloadItem((StreamDefrag *)s_streamDefrag,param_1,param_2,param_3);
+  StreamDefrag::OnUnloadItem((StreamDefrag *)s_streamDefrag,itemType,itemPartIndex,handle);
   return;
 }
 
@@ -14688,10 +14682,10 @@ Stream_Defrag_OnUnloadItem(StreamItemType param_1,uint param_2,streamer_handle_t
 
 /* WARNING: Enum "StreamDefragCopyMode": Some values do not have unique names */
 
-void __cdecl Stream_Defrag_GivePages(StreamerMemPageCounts *param_1)
+void __cdecl Stream_Defrag_GivePages(StreamerMemPageCounts *pageAdjust)
 
 {
-  StreamDefrag::GivePages((StreamDefrag *)s_streamDefrag,param_1);
+  StreamDefrag::GivePages((StreamDefrag *)s_streamDefrag,pageAdjust);
   return;
 }
 
@@ -14701,12 +14695,12 @@ void __cdecl Stream_Defrag_GivePages(StreamerMemPageCounts *param_1)
 
 /* WARNING: Enum "StreamDefragCopyMode": Some values do not have unique names */
 
-bool __cdecl Stream_Defrag_LockHandle(streamer_handle_t param_1)
+bool __cdecl Stream_Defrag_LockHandle(streamer_handle_t handle)
 
 {
   bool bVar1;
   
-  bVar1 = StreamDefrag::LockDefrag((StreamDefrag *)s_streamDefrag,param_1);
+  bVar1 = StreamDefrag::LockDefrag((StreamDefrag *)s_streamDefrag,handle);
   return bVar1;
 }
 
@@ -14731,43 +14725,43 @@ bool __cdecl Stream_Defrag_LockHandle(streamer_handle_t param_1)
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-void __cdecl Stream_Defrag_UnlockHandle(streamer_handle_t param_1)
+void __cdecl Stream_Defrag_UnlockHandle(streamer_handle_t handle)
 
 {
-  FastCriticalSection *pFVar1;
-  uint uVar2;
-  bool bVar3;
-  Stream_Logger_Item_u_0 *pSVar4;
+  FastCriticalSection *critSect;
+  uint uVar1;
+  bool bVar2;
+  Stream_Logger_Item_u_0 *pSVar3;
   Stream_Logger_Item_u_0 local_28;
   Stream_Logger_Item_u_0 SStack_20;
   Stream_Logger_Item local_18;
   
-  if ((param_1.data < s_streamDefrag) || (s_streamDefrag + 0x325008 <= param_1.data)) {
-    bVar3 = false;
+  if ((handle.data < s_streamDefrag) || (s_streamDefrag + 0x325008 <= handle.data)) {
+    bVar2 = false;
   }
   else {
-    bVar3 = true;
+    bVar2 = true;
   }
-  if (!bVar3) {
-    param_1.data = (ulong64)(StreamDefragAllocNode *)0x0;
+  if (!bVar2) {
+    handle.data = (ulong64)(StreamDefragAllocNode *)0x0;
   }
-  if ((StreamDefragAllocNode *)param_1.data != (StreamDefragAllocNode *)0x0) {
-    pFVar1 = (FastCriticalSection *)(s_streamDefrag + 0x333650);
-    Sys_LockWrite(pFVar1);
-    if ((param_1.data)->defragLockCount == 0) {
+  if ((StreamDefragAllocNode *)handle.data != (StreamDefragAllocNode *)0x0) {
+    critSect = (FastCriticalSection *)(s_streamDefrag + 0x333650);
+    Sys_LockWrite(critSect);
+    if ((handle.data)->defragLockCount == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x107c,
                          ASSERT_TYPE_ASSERT,"(node->defragLockCount > 0)","%s");
     }
-    uVar2 = *(uint *)&((StreamDefragAllocNode *)param_1.data)->field_0x10;
-    *(uint *)&((StreamDefragAllocNode *)param_1.data)->field_0x10 =
-         (((uVar2 >> 0x13) - 1) * 0x80000 ^ uVar2) & 0x380000 ^ uVar2;
-    pSVar4 = &Stream_Logger_MakeItem(&local_18,(StreamDefragAllocNode *)param_1.data)->field0_0x0;
-    local_28 = *pSVar4;
-    SStack_20 = pSVar4[1];
+    uVar1 = *(uint *)&((StreamDefragAllocNode *)handle.data)->field_0x10;
+    *(uint *)&((StreamDefragAllocNode *)handle.data)->field_0x10 =
+         (((uVar1 >> 0x13) - 1) * 0x80000 ^ uVar1) & 0x380000 ^ uVar1;
+    pSVar3 = &Stream_Logger_MakeItem(&local_18,(StreamDefragAllocNode *)handle.data)->field0_0x0;
+    local_28 = *pSVar3;
+    SStack_20 = pSVar3[1];
     Stream_Logger_OnDefragUnlock
               ("StreamDefrag::UnlockDefrag",(GfxBackEndData *)0x0,(Stream_Logger_Item *)&local_28);
-    Sys_UnlockWrite(pFVar1);
+    Sys_UnlockWrite(critSect);
   }
   return;
 }
@@ -14839,23 +14833,23 @@ void __cdecl Stream_Defrag_UnlockDefragCount(void)
 void __cdecl Stream_Defrag_Validate(void)
 
 {
-  StreamDefrag_conflict *pSVar1;
-  bool bVar2;
+  StreamDefrag_conflict *inData;
+  bool bVar1;
   
-  pSVar1 = s_streamDefrag;
-  bVar2 = Sys_InCriticalSection(CRITSECT_STREAM_BACKEND_UPDATE);
-  if (bVar2) {
+  inData = s_streamDefrag;
+  bVar1 = Sys_InCriticalSection(CRITSECT_STREAM_BACKEND_UPDATE);
+  if (bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0xe96,
                        ASSERT_TYPE_ASSERT,
                        "(!Sys_InCriticalSection( CRITSECT_STREAM_BACKEND_UPDATE ))","%s");
   }
   DB_EnumXAssets(ASSET_TYPE_IMAGE,<lambda_e364da12fa9e73c6b1c3a10f662161d8>::<lambda_invoker_cdecl>,
-                 pSVar1,true);
+                 inData,true);
   DB_EnumXAssets(ASSET_TYPE_XMODEL_SURFS,
-                 <lambda_1d5daba300b73f8cd5a510f5b9676131>::<lambda_invoker_cdecl>,pSVar1,true);
+                 <lambda_1d5daba300b73f8cd5a510f5b9676131>::<lambda_invoker_cdecl>,inData,true);
   DB_EnumXAssets(ASSET_TYPE_STREAM_KEY,
-                 <lambda_fd4d023bbdbab4a325f7c80c81497155>::<lambda_invoker_cdecl>,pSVar1,true);
+                 <lambda_fd4d023bbdbab4a325f7c80c81497155>::<lambda_invoker_cdecl>,inData,true);
   return;
 }
 
@@ -14866,7 +14860,8 @@ void __cdecl Stream_Defrag_Validate(void)
 
 void __cdecl
 Stream_Defrag_GetRegionStats
-          (StreamMemPool param_1,StreamDefragRegionStats *param_2,StreamDefragRegionStats *param_3)
+          (StreamMemPool pool,StreamDefragRegionStats *outFixedRegionStats,
+          StreamDefragRegionStats *outMoveableRegionStats)
 
 {
   StreamDefrag_conflict *pSVar1;
@@ -14877,49 +14872,51 @@ Stream_Defrag_GetRegionStats
   local_res8[0] = 0;
   <lambda_4bffae980443db749cd7c9aa8d707210>::operator()<StreamDefragRegion<0>_>
             (local_res8,
-             (StreamDefragRegion<0> *)(s_streamDefrag + (ulonglong)param_1 * 0x100 + 0x325088),
-             param_2);
-  param_3->baseAddress = *(ulong64 *)(pSVar1 + (ulonglong)param_1 * 0x100 + 0x325028);
-  param_3->endAddress = *(ulong64 *)(pSVar1 + (ulonglong)param_1 * 0x100 + 0x325030);
-  param_3->tailAddress = *(ulong64 *)(pSVar1 + (ulonglong)param_1 * 0x100 + 0x325038);
-  param_3->headAddress = *(ulong64 *)(pSVar1 + (ulonglong)param_1 * 0x100 + 0x325040);
-  param_3->reserved =
-       *(longlong *)(pSVar1 + (ulonglong)param_1 * 0x100 + 0x325030) -
-       *(longlong *)(pSVar1 + (ulonglong)param_1 * 0x100 + 0x325028);
+             (StreamDefragRegion<0> *)(s_streamDefrag + (ulonglong)pool * 0x100 + 0x325088),
+             outFixedRegionStats);
+  outMoveableRegionStats->baseAddress = *(ulong64 *)(pSVar1 + (ulonglong)pool * 0x100 + 0x325028);
+  outMoveableRegionStats->endAddress = *(ulong64 *)(pSVar1 + (ulonglong)pool * 0x100 + 0x325030);
+  outMoveableRegionStats->tailAddress = *(ulong64 *)(pSVar1 + (ulonglong)pool * 0x100 + 0x325038);
+  outMoveableRegionStats->headAddress = *(ulong64 *)(pSVar1 + (ulonglong)pool * 0x100 + 0x325040);
+  outMoveableRegionStats->reserved =
+       *(longlong *)(pSVar1 + (ulonglong)pool * 0x100 + 0x325030) -
+       *(longlong *)(pSVar1 + (ulonglong)pool * 0x100 + 0x325028);
   uVar2 = StreamDefragRegion<1>::GetVASizeAllocated
-                    ((StreamDefragRegion<1> *)(pSVar1 + (ulonglong)param_1 * 0x100 + 0x325008));
-  param_3->allocated = uVar2;
-  if (((byte)pSVar1[(ulonglong)param_1 * 0x100 + 0x325048] & 0xf) != 0) {
+                    ((StreamDefragRegion<1> *)(pSVar1 + (ulonglong)pool * 0x100 + 0x325008));
+  outMoveableRegionStats->allocated = uVar2;
+  if (((byte)pSVar1[(ulonglong)pool * 0x100 + 0x325048] & 0xf) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x861,
                        ASSERT_TYPE_ASSERT,"(mVaSizeUsed % MIN_DEFRAG_ALIGNMENT == 0)","%s");
   }
-  param_3->used = *(ulong64 *)(pSVar1 + (ulonglong)param_1 * 0x100 + 0x325048);
-  if (((byte)pSVar1[(ulonglong)param_1 * 0x100 + 0x325058] & 0xf) != 0) {
+  outMoveableRegionStats->used = *(ulong64 *)(pSVar1 + (ulonglong)pool * 0x100 + 0x325048);
+  if (((byte)pSVar1[(ulonglong)pool * 0x100 + 0x325058] & 0xf) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x871,
                        ASSERT_TYPE_ASSERT,"(mVaSizeCommitted % MIN_DEFRAG_ALIGNMENT == 0)","%s");
   }
-  param_3->committed = *(ulong64 *)(pSVar1 + (ulonglong)param_1 * 0x100 + 0x325058);
-  if (((byte)pSVar1[(ulonglong)param_1 * 0x100 + 0x325050] & 0xf) != 0) {
+  outMoveableRegionStats->committed = *(ulong64 *)(pSVar1 + (ulonglong)pool * 0x100 + 0x325058);
+  if (((byte)pSVar1[(ulonglong)pool * 0x100 + 0x325050] & 0xf) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x877,
                        ASSERT_TYPE_ASSERT,"(mVaSizeAlignWaste % MIN_DEFRAG_ALIGNMENT == 0)","%s");
   }
-  param_3->alignWaste = *(ulong64 *)(pSVar1 + (ulonglong)param_1 * 0x100 + 0x325050);
-  if (((byte)pSVar1[(ulonglong)param_1 * 0x100 + 0x325060] & 0xf) != 0) {
+  outMoveableRegionStats->alignWaste = *(ulong64 *)(pSVar1 + (ulonglong)pool * 0x100 + 0x325050);
+  if (((byte)pSVar1[(ulonglong)pool * 0x100 + 0x325060] & 0xf) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x87d,
                        ASSERT_TYPE_ASSERT,"(mVaSizeFullyUnmapped % MIN_DEFRAG_ALIGNMENT == 0)","%s")
     ;
   }
-  param_3->fullyUnmappedNotYetReleased =
-       *(ulong64 *)(pSVar1 + (ulonglong)param_1 * 0x100 + 0x325060);
+  outMoveableRegionStats->fullyUnmappedNotYetReleased =
+       *(ulong64 *)(pSVar1 + (ulonglong)pool * 0x100 + 0x325060);
   uVar2 = StreamDefragRegion<1>::GetVASizeFragmentation
-                    ((StreamDefragRegion<1> *)(pSVar1 + (ulonglong)param_1 * 0x100 + 0x325008));
-  param_3->fragmentation = uVar2;
-  param_3->inFlightDefragMoveCount = *(uint *)(pSVar1 + (ulonglong)param_1 * 0x100 + 0x325068);
-  param_3->inFlightDefragCopyCount = *(uint *)(pSVar1 + (ulonglong)param_1 * 0x100 + 0x32506c);
+                    ((StreamDefragRegion<1> *)(pSVar1 + (ulonglong)pool * 0x100 + 0x325008));
+  outMoveableRegionStats->fragmentation = uVar2;
+  outMoveableRegionStats->inFlightDefragMoveCount =
+       *(uint *)(pSVar1 + (ulonglong)pool * 0x100 + 0x325068);
+  outMoveableRegionStats->inFlightDefragCopyCount =
+       *(uint *)(pSVar1 + (ulonglong)pool * 0x100 + 0x32506c);
   return;
 }
 
@@ -14929,7 +14926,7 @@ Stream_Defrag_GetRegionStats
 
 /* WARNING: Enum "StreamDefragCopyMode": Some values do not have unique names */
 
-void __cdecl Stream_Defrag_FlushVA(void *param_1)
+void __cdecl Stream_Defrag_FlushVA(void *data)
 
 {
   StreamDefrag *this;
@@ -14939,12 +14936,12 @@ void __cdecl Stream_Defrag_FlushVA(void *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x1694,
                        ASSERT_TYPE_ASSERT,"(s_streamDefrag)","%s");
   }
-  if (param_1 == (void *)0x0) {
+  if (data == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x1695,
                        ASSERT_TYPE_ASSERT,"(data)","%s");
   }
-  this = *(StreamDefrag **)param_1;
+  this = *(StreamDefrag **)data;
   if (this == (StreamDefrag *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x1698,
@@ -14965,7 +14962,7 @@ void __cdecl Stream_Defrag_FlushVA(void *param_1)
 
 /* WARNING: Enum "StreamDefragCopyMode": Some values do not have unique names */
 
-void __cdecl Stream_Defrag_FlushCPUMemCpy(void *param_1)
+void __cdecl Stream_Defrag_FlushCPUMemCpy(void *data)
 
 {
   StreamDefrag *this;
@@ -14975,12 +14972,12 @@ void __cdecl Stream_Defrag_FlushCPUMemCpy(void *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x16a1,
                        ASSERT_TYPE_ASSERT,"(s_streamDefrag)","%s");
   }
-  if (param_1 == (void *)0x0) {
+  if (data == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x16a2,
                        ASSERT_TYPE_ASSERT,"(data)","%s");
   }
-  this = *(StreamDefrag **)param_1;
+  this = *(StreamDefrag **)data;
   if (this == (StreamDefrag *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_defrag.cpp",0x16a5,

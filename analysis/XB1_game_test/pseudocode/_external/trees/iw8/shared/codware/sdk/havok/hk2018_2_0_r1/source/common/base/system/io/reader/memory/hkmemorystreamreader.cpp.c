@@ -6,31 +6,31 @@
 
 hkMemoryStreamReader * __thiscall
 hkMemoryStreamReader::hkMemoryStreamReader
-          (hkMemoryStreamReader *this,void *param_1,int param_2,MemoryType param_3,long64 param_4)
+          (hkMemoryStreamReader *this,void *mem,int memSize,MemoryType mt,long64 baseOffset)
 
 {
   hkMemoryRouter *phVar1;
-  char *pcVar2;
+  char *dst;
   
   this->_padding_ = 0;
   this->_padding_ = (longlong)vftable;
-  this->m_baseOffset = param_4;
+  this->m_baseOffset = baseOffset;
   *(undefined4 *)&this->_padding_ = 0x1ffff;
   this->m_bufCurrent = 0;
-  this->m_bufSize = param_2;
-  this->m_memType = param_3;
+  this->m_bufSize = memSize;
+  this->m_memType = mt;
   (this->m_hitEof).m_bool = '\0';
-  if (param_3 == MEMORY_COPY) {
+  if (mt == MEMORY_COPY) {
     phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
     if (phVar1 == (hkMemoryRouter *)0x0) {
       phVar1 = hkMemoryRouter::s_fallbackRouter;
     }
-    pcVar2 = hkMemoryRouter::easyAlloc(phVar1->m_heap,param_2);
-    this->m_buf = pcVar2;
-    hkString::memCpy(pcVar2,param_1,param_2);
+    dst = hkMemoryRouter::easyAlloc(phVar1->m_heap,memSize);
+    this->m_buf = dst;
+    hkString::memCpy(dst,mem,memSize);
     return this;
   }
-  this->m_buf = param_1;
+  this->m_buf = mem;
   return this;
 }
 
@@ -42,17 +42,17 @@ hkMemoryStreamReader::hkMemoryStreamReader
 void __thiscall hkMemoryStreamReader::~hkMemoryStreamReader(hkMemoryStreamReader *this)
 
 {
-  char *pcVar1;
-  hkMemoryRouter *phVar2;
+  char *p;
+  hkMemoryRouter *phVar1;
   
   this->_padding_ = (longlong)vftable;
   if (this->m_memType < MEMORY_INPLACE) {
-    pcVar1 = this->m_buf;
-    phVar2 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-    if (phVar2 == (hkMemoryRouter *)0x0) {
-      phVar2 = hkMemoryRouter::s_fallbackRouter;
+    p = this->m_buf;
+    phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+    if (phVar1 == (hkMemoryRouter *)0x0) {
+      phVar1 = hkMemoryRouter::s_fallbackRouter;
     }
-    hkMemoryRouter::easyFree(phVar2->m_heap,pcVar1);
+    hkMemoryRouter::easyFree(phVar1->m_heap,p);
   }
   hkReferencedObject::~hkReferencedObject((hkReferencedObject *)this);
   return;
@@ -70,21 +70,20 @@ long64 __thiscall hkMemoryStreamReader::available(hkMemoryStreamReader *this)
 
 // 142B25730  read  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/io/reader/memory/hkmemorystreamreader.cpp:38)
 
-int __thiscall hkMemoryStreamReader::read(hkMemoryStreamReader *this,void *param_1,int param_2)
+int __thiscall hkMemoryStreamReader::read(hkMemoryStreamReader *this,void *buf,int nbytes)
 
 {
   undefined1 auVar1 [16];
-  int iVar2;
+  int n;
   
-  auVar1 = vpminsd_avx(ZEXT416((uint)(this->m_bufSize - this->m_bufCurrent)),ZEXT416((uint)param_2))
-  ;
-  iVar2 = auVar1._0_4_;
-  hkString::memCpy(param_1,this->m_buf + this->m_bufCurrent,iVar2);
-  this->m_bufCurrent = this->m_bufCurrent + iVar2;
-  if ((iVar2 == 0) && (param_2 != 0)) {
+  auVar1 = vpminsd_avx(ZEXT416((uint)(this->m_bufSize - this->m_bufCurrent)),ZEXT416((uint)nbytes));
+  n = auVar1._0_4_;
+  hkString::memCpy(buf,this->m_buf + this->m_bufCurrent,n);
+  this->m_bufCurrent = this->m_bufCurrent + n;
+  if ((n == 0) && (nbytes != 0)) {
     (this->m_hitEof).m_bool = '\x01';
   }
-  return iVar2;
+  return n;
 }
 
 
@@ -108,17 +107,16 @@ hkInplaceStreamReader * __thiscall hkStreamReader::isInplace(hkStreamReader *thi
 
 // 142B25840  skip  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/io/reader/memory/hkmemorystreamreader.cpp:50)
 
-int __thiscall hkMemoryStreamReader::skip(hkMemoryStreamReader *this,int param_1)
+int __thiscall hkMemoryStreamReader::skip(hkMemoryStreamReader *this,int nbytes)
 
 {
   undefined1 auVar1 [16];
   int iVar2;
   
-  auVar1 = vpminsd_avx(ZEXT416((uint)(this->m_bufSize - this->m_bufCurrent)),ZEXT416((uint)param_1))
-  ;
+  auVar1 = vpminsd_avx(ZEXT416((uint)(this->m_bufSize - this->m_bufCurrent)),ZEXT416((uint)nbytes));
   iVar2 = auVar1._0_4_;
   this->m_bufCurrent = this->m_bufCurrent + iVar2;
-  if ((iVar2 == 0) && (param_1 != 0)) {
+  if ((iVar2 == 0) && (nbytes != 0)) {
     (this->m_hitEof).m_bool = '\x01';
   }
   return iVar2;
@@ -149,14 +147,13 @@ hkBool __thiscall hkMemoryStreamReader::isOk(hkMemoryStreamReader *this)
 
 // 142B25690  peek  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/io/reader/memory/hkmemorystreamreader.cpp:66)
 
-int __thiscall hkMemoryStreamReader::peek(hkMemoryStreamReader *this,void *param_1,int param_2)
+int __thiscall hkMemoryStreamReader::peek(hkMemoryStreamReader *this,void *buf,int nbytes)
 
 {
   undefined1 auVar1 [16];
   
-  auVar1 = vpminsd_avx(ZEXT416((uint)(this->m_bufSize - this->m_bufCurrent)),ZEXT416((uint)param_2))
-  ;
-  hkMemUtil::memCpy(param_1,this->m_buf + this->m_bufCurrent,(longlong)auVar1._0_4_);
+  auVar1 = vpminsd_avx(ZEXT416((uint)(this->m_bufSize - this->m_bufCurrent)),ZEXT416((uint)nbytes));
+  hkMemUtil::memCpy(buf,this->m_buf + this->m_bufCurrent,(longlong)auVar1._0_4_);
   return auVar1._0_4_;
 }
 
@@ -164,7 +161,7 @@ int __thiscall hkMemoryStreamReader::peek(hkMemoryStreamReader *this,void *param
 // 142B257B0  seek  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/io/reader/memory/hkmemorystreamreader.cpp:73)
 
 hkResult __thiscall
-hkMemoryStreamReader::seek(hkMemoryStreamReader *this,int param_1,SeekWhence param_2)
+hkMemoryStreamReader::seek(hkMemoryStreamReader *this,int relOffset,SeekWhence whence)
 
 {
   int iVar1;
@@ -174,29 +171,29 @@ hkMemoryStreamReader::seek(hkMemoryStreamReader *this,int param_1,SeekWhence par
   
   iVar2 = -1;
   if (in_R9D == 0) {
-    iVar2 = param_2 - (int)this->m_baseOffset;
+    iVar2 = whence - (int)this->m_baseOffset;
   }
   else if (in_R9D == 1) {
-    iVar2 = this->m_bufCurrent + param_2;
+    iVar2 = this->m_bufCurrent + whence;
   }
   else if (in_R9D == 2) {
-    iVar2 = this->m_bufSize - param_2;
+    iVar2 = this->m_bufSize - whence;
   }
-  *(undefined4 *)CONCAT44(in_register_00000014,param_1) = 0;
+  *(undefined4 *)CONCAT44(in_register_00000014,relOffset) = 0;
   if (iVar2 < 0) {
-    *(undefined4 *)CONCAT44(in_register_00000014,param_1) = 0x80040200;
+    *(undefined4 *)CONCAT44(in_register_00000014,relOffset) = 0x80040200;
     this->m_bufCurrent = 0;
     (this->m_hitEof).m_bool = '\0';
-    return (hkResult)param_1;
+    return (hkResult)relOffset;
   }
   iVar1 = this->m_bufSize;
   if (iVar1 < iVar2) {
-    *(undefined4 *)CONCAT44(in_register_00000014,param_1) = 0x80040200;
+    *(undefined4 *)CONCAT44(in_register_00000014,relOffset) = 0x80040200;
     iVar2 = iVar1;
   }
   this->m_bufCurrent = iVar2;
   (this->m_hitEof).m_bool = '\0';
-  return (hkResult)param_1;
+  return (hkResult)relOffset;
 }
 
 

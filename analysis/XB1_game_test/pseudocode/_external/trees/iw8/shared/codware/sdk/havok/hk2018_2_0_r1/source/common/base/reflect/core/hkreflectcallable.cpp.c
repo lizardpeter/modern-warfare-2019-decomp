@@ -77,7 +77,7 @@ LAB_142b82d5f:
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-char * __thiscall hkReflect::Callable::getFullName(Callable *this,hkStringBuf *param_1)
+char * __thiscall hkReflect::Callable::getFullName(Callable *this,hkStringBuf *nameBuf)
 
 {
   char *pcVar1;
@@ -90,12 +90,12 @@ char * __thiscall hkReflect::Callable::getFullName(Callable *this,hkStringBuf *p
   
   local_28 = __security_cookie ^ (ulonglong)auStack_d8;
   if (this->m_objectType != (Type *)0x0) {
-    Type::getFullName(this->m_objectType,param_1,(_func___cdecl_void_Type_ptr_hkStringBuf_ptr *)0x0,
+    Type::getFullName(this->m_objectType,nameBuf,(_func___cdecl_void_Type_ptr_hkStringBuf_ptr *)0x0,
                       (_func___cdecl_void_Type_ptr_hkStringBuf_ptr *)0x0);
-    hkStringBuf::append(param_1,"@",-1);
+    hkStringBuf::append(nameBuf,"@",-1);
   }
-  hkStringBuf::append(param_1,this->m_name,-1);
-  hkStringBuf::append(param_1,"(",-1);
+  hkStringBuf::append(nameBuf,this->m_name,-1);
+  hkStringBuf::append(nameBuf,"(",-1);
   pCVar2 = this->m_paramInfo;
   local_b8.m_string._padding_ = (longlong)&local_b8.m_string.m_storage;
   iVar4 = 0;
@@ -108,23 +108,23 @@ char * __thiscall hkReflect::Callable::getFullName(Callable *this,hkStringBuf *p
       pcVar1 = Type::getFullName(*(Type **)(&pCVar2[1].m_numParams + lVar3),&local_b8,
                                  (_func___cdecl_void_Type_ptr_hkStringBuf_ptr *)0x0,
                                  (_func___cdecl_void_Type_ptr_hkStringBuf_ptr *)0x0);
-      hkStringBuf::append(param_1,pcVar1,-1);
+      hkStringBuf::append(nameBuf,pcVar1,-1);
       pcVar1 = ",";
       if (iVar4 == this->m_paramInfo->m_numParams - 1) {
         pcVar1 = ")";
       }
-      hkStringBuf::append(param_1,pcVar1,-1);
+      hkStringBuf::append(nameBuf,pcVar1,-1);
       pCVar2 = this->m_paramInfo;
       lVar3 = lVar3 + 0x10;
       iVar4 = iVar4 + 1;
     } while (iVar4 < (int)(uint)pCVar2->m_numParams);
   }
-  hkStringBuf::append(param_1,"->",-1);
+  hkStringBuf::append(nameBuf,"->",-1);
   pcVar1 = Type::getFullName(this->m_paramInfo->m_returnType,&local_b8,
                              (_func___cdecl_void_Type_ptr_hkStringBuf_ptr *)0x0,
                              (_func___cdecl_void_Type_ptr_hkStringBuf_ptr *)0x0);
-  hkStringBuf::append(param_1,pcVar1,-1);
-  pcVar1 = (char *)(param_1->m_string)._padding_;
+  hkStringBuf::append(nameBuf,pcVar1,-1);
+  pcVar1 = (char *)(nameBuf->m_string)._padding_;
   local_b8.m_string._padding_._0_4_ = 0;
   if (-1 < (int)local_b8.m_string._padding_._4_4_) {
     hkMemoryAllocator::bufFree2
@@ -140,11 +140,11 @@ char * __thiscall hkReflect::Callable::getFullName(Callable *this,hkStringBuf *p
 
 hkResult __thiscall
 hkReflect::Detail::StringOut::StringOutImpl::setValue
-          (StringOutImpl *this,void *param_1,StringType *param_2,StringValue param_3)
+          (StringOutImpl *this,void *addr,StringType *type,StringValue newValue)
 
 {
-  *(undefined4 *)param_1 = 0x80040200;
-  return (hkResult)(int)param_1;
+  *(undefined4 *)addr = 0x80040200;
+  return (hkResult)(int)addr;
 }
 
 
@@ -152,16 +152,16 @@ hkReflect::Detail::StringOut::StringOutImpl::setValue
 
 hkResult __thiscall
 hkReflect::Detail::StringOut::StringOutImpl::getValue
-          (StringOutImpl *this,void *param_1,StringType *param_2,StringValue *param_3)
+          (StringOutImpl *this,void *addr,StringType *type,StringValue *val)
 
 {
   undefined8 uVar1;
   undefined8 *in_stack_00000028;
   
-  uVar1 = *(undefined8 *)(param_2 + 9);
-  *(undefined4 *)param_1 = 0;
+  uVar1 = *(undefined8 *)(type + 9);
+  *(undefined4 *)addr = 0;
   *in_stack_00000028 = uVar1;
-  return (hkResult)(int)param_1;
+  return (hkResult)(int)addr;
 }
 
 

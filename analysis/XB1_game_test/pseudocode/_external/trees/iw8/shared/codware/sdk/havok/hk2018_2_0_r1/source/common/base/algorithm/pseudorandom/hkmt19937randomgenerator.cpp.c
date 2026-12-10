@@ -18,16 +18,16 @@ hkMT19937RandomGenerator::hkMT19937RandomGenerator(hkMT19937RandomGenerator *thi
 void __thiscall hkMT19937RandomGenerator::~hkMT19937RandomGenerator(hkMT19937RandomGenerator *this)
 
 {
-  uint *puVar1;
-  hkMemoryRouter *phVar2;
+  uint *p;
+  hkMemoryRouter *phVar1;
   
-  puVar1 = this->m_state;
-  if (puVar1 != (uint *)0x0) {
-    phVar2 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-    if (phVar2 == (hkMemoryRouter *)0x0) {
-      phVar2 = hkMemoryRouter::s_fallbackRouter;
+  p = this->m_state;
+  if (p != (uint *)0x0) {
+    phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+    if (phVar1 == (hkMemoryRouter *)0x0) {
+      phVar1 = hkMemoryRouter::s_fallbackRouter;
     }
-    hkMemoryAllocator::blockFree2(phVar2->m_heap,puVar1,4,0x270);
+    hkMemoryAllocator::blockFree2(phVar1->m_heap,p,4,0x270);
     this->m_state = (uint *)0x0;
   }
   return;
@@ -38,7 +38,7 @@ void __thiscall hkMT19937RandomGenerator::~hkMT19937RandomGenerator(hkMT19937Ran
 // global s_memoryRouter 1564a5728 HighGlobal hkThreadLocalData<hkMemoryRouter_*> (4)
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
-void __thiscall hkMT19937RandomGenerator::initialize(hkMT19937RandomGenerator *this,uint param_1)
+void __thiscall hkMT19937RandomGenerator::initialize(hkMT19937RandomGenerator *this,uint seed)
 
 {
   uint uVar1;
@@ -57,7 +57,7 @@ void __thiscall hkMT19937RandomGenerator::initialize(hkMT19937RandomGenerator *t
     puVar3 = hkMemoryAllocator::blockAlloc2(phVar2->m_heap,4,0x270);
     this->m_state = puVar3;
   }
-  *puVar3 = param_1;
+  *puVar3 = seed;
   uVar1 = 1;
   lVar5 = 4;
   lVar6 = 0;
@@ -98,8 +98,7 @@ uint __thiscall hkMT19937RandomGenerator::getRand(hkMT19937RandomGenerator *this
 
 // 142C13580  getRandFloat32  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/algorithm/pseudorandom/hkmt19937randomgenerator.cpp:88)
 
-float __thiscall
-hkMT19937RandomGenerator::getRandFloat32(hkMT19937RandomGenerator *this,float param_1)
+float __thiscall hkMT19937RandomGenerator::getRandFloat32(hkMT19937RandomGenerator *this,float max)
 
 {
   uint uVar1;
@@ -108,10 +107,10 @@ hkMT19937RandomGenerator::getRandFloat32(hkMT19937RandomGenerator *this,float pa
   uVar1 = getRand(this);
   fVar2 = 2.3283064e-10;
   while (uVar1 == 0) {
-    param_1 = param_1 * fVar2;
+    max = max * fVar2;
     uVar1 = getRand(this);
   }
-  return param_1 * fVar2 * (float)uVar1;
+  return max * fVar2 * (float)uVar1;
 }
 
 
@@ -149,13 +148,13 @@ void __thiscall hkMT19937RandomGenerator::generateNumbers(hkMT19937RandomGenerat
 // 142C136D0  readState  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/algorithm/pseudorandom/hkmt19937randomgenerator.cpp:121)
 
 void __thiscall
-hkMT19937RandomGenerator::readState(hkMT19937RandomGenerator *this,hkStreamReader *param_1)
+hkMT19937RandomGenerator::readState(hkMT19937RandomGenerator *this,hkStreamReader *reader)
 
 {
-  (**(code **)(*(longlong *)param_1 + 0x20))(param_1,this,2);
+  (**(code **)(*(longlong *)reader + 0x20))(reader,this,2);
                     /* WARNING: Could not recover jumptable at 0x000142c1370c. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)(*(longlong *)param_1 + 0x20))(param_1,this->m_state,0x9c0);
+  (**(code **)(*(longlong *)reader + 0x20))(reader,this->m_state,0x9c0);
   return;
 }
 
@@ -163,13 +162,13 @@ hkMT19937RandomGenerator::readState(hkMT19937RandomGenerator *this,hkStreamReade
 // 142C13720  writeState  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/algorithm/pseudorandom/hkmt19937randomgenerator.cpp:128)
 
 void __thiscall
-hkMT19937RandomGenerator::writeState(hkMT19937RandomGenerator *this,hkStreamWriter *param_1)
+hkMT19937RandomGenerator::writeState(hkMT19937RandomGenerator *this,hkStreamWriter *writer)
 
 {
-  (**(code **)(*(longlong *)param_1 + 0x20))(param_1,this,2);
+  (**(code **)(*(longlong *)writer + 0x20))(writer,this,2);
                     /* WARNING: Could not recover jumptable at 0x000142c1375c. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)(*(longlong *)param_1 + 0x20))(param_1,this->m_state,0x9c0);
+  (**(code **)(*(longlong *)writer + 0x20))(writer,this->m_state,0x9c0);
   return;
 }
 

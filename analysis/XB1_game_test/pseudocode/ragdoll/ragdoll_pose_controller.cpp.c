@@ -11,17 +11,17 @@
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
 void __cdecl
-RagdollPoseController_InitializeBoneStates(RagdollPoseController *param_1,Ragdoll *param_2)
+RagdollPoseController_InitializeBoneStates(RagdollPoseController *controller,Ragdoll *ragdoll)
 
 {
   int iVar1;
-  uint uVar2;
-  Physics_WorldId PVar3;
-  hknpBodyId hVar4;
+  uint bodyIdx;
+  Physics_WorldId worldId;
+  hknpBodyId hVar2;
   undefined4 extraout_var;
-  longlong lVar5;
-  float *pfVar6;
-  float fVar7;
+  longlong lVar3;
+  float *pfVar4;
+  float fVar5;
   undefined1 auStackY_f8 [32];
   undefined1 local_b8 [8];
   RagdollPoseController *local_b0;
@@ -33,24 +33,24 @@ RagdollPoseController_InitializeBoneStates(RagdollPoseController *param_1,Ragdol
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_f8;
-  local_b0 = param_1;
-  if (param_1 == (RagdollPoseController *)0x0) {
+  local_b0 = controller;
+  if (controller == (RagdollPoseController *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_pose_controller.cpp",
                        0xd,ASSERT_TYPE_ASSERT,"(controller)","%s");
   }
-  if (param_2 == (Ragdoll *)0x0) {
+  if (ragdoll == (Ragdoll *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_pose_controller.cpp",
                        0xe,ASSERT_TYPE_ASSERT,"(ragdoll)","%s");
   }
-  iVar1 = (param_2->state).numBones;
-  lVar5 = (longlong)iVar1;
-  PVar3 = Ragdoll_GetPhysicsWorldId(param_2);
-  uVar2 = (param_2->state).physicsInstanceId;
+  iVar1 = (ragdoll->state).numBones;
+  lVar3 = (longlong)iVar1;
+  worldId = Ragdoll_GetPhysicsWorldId(ragdoll);
+  bodyIdx = (ragdoll->state).physicsInstanceId;
   if (0 < iVar1) {
-    pfVar6 = param_1->boneStates[0].prevPosition.v + 2;
-    fVar7 = 32.0;
+    pfVar4 = controller->boneStates[0].prevPosition.v + 2;
+    fVar5 = 32.0;
     do {
       if (g_physicsInitialized == false) {
                     /* WARNING: Subroutine does not return */
@@ -59,7 +59,7 @@ RagdollPoseController_InitializeBoneStates(RagdollPoseController *param_1,Ragdol
                            "%s\n\tPhysics: Trying to Get Rigid Body ID when system is not initialized"
                           );
       }
-      if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < PVar3) {
+      if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                            ,0x6a,ASSERT_TYPE_ASSERT,
@@ -67,14 +67,14 @@ RagdollPoseController_InitializeBoneStates(RagdollPoseController *param_1,Ragdol
                            ,"%s\n\tPhysics: Trying to Get Rigid Body ID with invalid world index %i"
                           );
       }
-      if (uVar2 == 0xffffffff) {
+      if (bodyIdx == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                            ,0x6b,ASSERT_TYPE_ASSERT,"(instanceId != 0xFFFFFFFF)",
                            "%s\n\tPhysics: Trying to Get Rigid Body ID with invalid Instance in world %i"
                           );
       }
-      if ((g_physicsClientWorldsCreated == 0) && (PVar3 - PHYSICS_WORLD_ID_CLIENT0_FIRST < 6)) {
+      if ((g_physicsClientWorldsCreated == 0) && (worldId - PHYSICS_WORLD_ID_CLIENT0_FIRST < 6)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                            ,0x6c,ASSERT_TYPE_ASSERT,
@@ -83,7 +83,7 @@ RagdollPoseController_InitializeBoneStates(RagdollPoseController *param_1,Ragdol
                            "%s\n\tPhysics: Trying to Get Rigid Body ID in client world %i when client worlds have not been set up"
                           );
       }
-      if ((g_physicsServerWorldsCreated == false) && (PVar3 < PHYSICS_WORLD_ID_CLIENT0_FIRST)) {
+      if ((g_physicsServerWorldsCreated == false) && (worldId < PHYSICS_WORLD_ID_CLIENT0_FIRST)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                            ,0x6d,ASSERT_TYPE_ASSERT,
@@ -92,15 +92,15 @@ RagdollPoseController_InitializeBoneStates(RagdollPoseController *param_1,Ragdol
                            "%s\n\tPhysics: Trying to Get Rigid Body ID in server world %i when server worlds have not been set up"
                           );
       }
-      hVar4 = HavokPhysics_GetRigidBodyID((Physics_WorldId)local_b8,PVar3,uVar2);
-      hVar4.m_serialAndIndex = *(uint *)CONCAT44(extraout_var,hVar4.m_serialAndIndex);
-      if ((hVar4.m_serialAndIndex & 0xffffff) == 0xffffff) {
+      hVar2 = HavokPhysics_GetRigidBodyID((Physics_WorldId)local_b8,worldId,bodyIdx);
+      hVar2.m_serialAndIndex = *(uint *)CONCAT44(extraout_var,hVar2.m_serialAndIndex);
+      if ((hVar2.m_serialAndIndex & 0xffffff) == 0xffffff) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_pose_controller.cpp"
                            ,0x18,ASSERT_TYPE_ASSERT,"(Physics_IsRigidBodyIdValid( bodyId ))","%s");
       }
-      Physics_GetRigidBodyCenterOfMass(PVar3,hVar4.m_serialAndIndex,&local_a8);
-      Physics_GetRigidBodyTransform(PVar3,hVar4.m_serialAndIndex,&local_68,&local_98);
+      Physics_GetRigidBodyCenterOfMass(worldId,hVar2.m_serialAndIndex,&local_a8);
+      Physics_GetRigidBodyTransform(worldId,hVar2.m_serialAndIndex,&local_68,&local_98);
       if (g_physicsInitialized == false) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
@@ -108,7 +108,7 @@ RagdollPoseController_InitializeBoneStates(RagdollPoseController *param_1,Ragdol
                            "%s\n\tPhysics: Trying to Get Rigid Body LinAngVel when system is not initialized"
                           );
       }
-      if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < PVar3) {
+      if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                            ,0x138,ASSERT_TYPE_ASSERT,
@@ -117,7 +117,7 @@ RagdollPoseController_InitializeBoneStates(RagdollPoseController *param_1,Ragdol
                            "%s\n\tPhysics: Trying to Get Rigid Body LinAngVel with invalid world index %i"
                           );
       }
-      if ((hVar4.m_serialAndIndex & 0xffffff) == 0xffffff) {
+      if ((hVar2.m_serialAndIndex & 0xffffff) == 0xffffff) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                            ,0x139,ASSERT_TYPE_ASSERT,"(Physics_IsRigidBodyIdValid( bodyId ))",
@@ -125,55 +125,55 @@ RagdollPoseController_InitializeBoneStates(RagdollPoseController *param_1,Ragdol
                           );
       }
       HavokPhysics_GetRigidBodyLinAngVel
-                (PVar3,hVar4,(hkVector4f *)&local_88,(hkVector4f *)&local_78);
-      pfVar6[-1] = local_a8.v[1];
-      pfVar6[-2] = local_a8.v[0];
-      *pfVar6 = local_a8.v[2];
-      *(undefined8 *)(pfVar6 + 1) = local_98._0_8_;
-      *(undefined8 *)(pfVar6 + 3) = local_98._8_8_;
-      pfVar6[5] = fVar7 * local_88.m128_f32[0];
-      pfVar6[6] = fVar7 * local_88.m128_f32[1];
-      pfVar6[7] = fVar7 * local_88.m128_f32[2];
-      pfVar6[8] = local_78.m128_f32[0];
-      pfVar6[10] = local_78.m128_f32[2];
-      pfVar6[9] = local_78.m128_f32[1];
-      pfVar6 = pfVar6 + 0xd;
-      lVar5 = lVar5 + -1;
-      param_1 = local_b0;
-    } while (lVar5 != 0);
+                (worldId,hVar2,(hkVector4f *)&local_88,(hkVector4f *)&local_78);
+      pfVar4[-1] = local_a8.v[1];
+      pfVar4[-2] = local_a8.v[0];
+      *pfVar4 = local_a8.v[2];
+      *(undefined8 *)(pfVar4 + 1) = local_98._0_8_;
+      *(undefined8 *)(pfVar4 + 3) = local_98._8_8_;
+      pfVar4[5] = fVar5 * local_88.m128_f32[0];
+      pfVar4[6] = fVar5 * local_88.m128_f32[1];
+      pfVar4[7] = fVar5 * local_88.m128_f32[2];
+      pfVar4[8] = local_78.m128_f32[0];
+      pfVar4[10] = local_78.m128_f32[2];
+      pfVar4[9] = local_78.m128_f32[1];
+      pfVar4 = pfVar4 + 0xd;
+      lVar3 = lVar3 + -1;
+      controller = local_b0;
+    } while (lVar3 != 0);
   }
-  param_1->initialized = true;
+  controller->initialized = true;
   return;
 }
 
 
 // 1426BF250  RagdollPoseController_Reset  (ragdoll/ragdoll_pose_controller.cpp:46)
 
-void __cdecl RagdollPoseController_Reset(RagdollPoseController *param_1)
+void __cdecl RagdollPoseController_Reset(RagdollPoseController *controller)
 
 {
-  if (param_1 == (RagdollPoseController *)0x0) {
+  if (controller == (RagdollPoseController *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_pose_controller.cpp",
                        0x2f,ASSERT_TYPE_ASSERT,"(controller)","%s");
   }
-  param_1->initialized = false;
-  param_1->weight = 0.0;
-  param_1->rootControlWeight = 0.0;
-  param_1->blendTime = 0.0;
-  param_1->blendTargetWeight = 0.0;
-  param_1->rootControlBlendTime = 0.0;
-  param_1->rootControlTargetWeight = 0.0;
+  controller->initialized = false;
+  controller->weight = 0.0;
+  controller->rootControlWeight = 0.0;
+  controller->blendTime = 0.0;
+  controller->blendTargetWeight = 0.0;
+  controller->rootControlBlendTime = 0.0;
+  controller->rootControlTargetWeight = 0.0;
   return;
 }
 
 
 // 1426BF240  RagdollPoseController_IsActive  (ragdoll/ragdoll_pose_controller.cpp:55)
 
-bool __cdecl RagdollPoseController_IsActive(RagdollPoseController *param_1)
+bool __cdecl RagdollPoseController_IsActive(RagdollPoseController *controller)
 
 {
-  return 0.0 < param_1->weight;
+  return 0.0 < controller->weight;
 }
 
 
@@ -181,10 +181,10 @@ bool __cdecl RagdollPoseController_IsActive(RagdollPoseController *param_1)
 // global ragdoll_poseController_weight 154f19bd8 HighGlobal dvar_t * (8)
 // ptradd PTRSUB 154f19bd8 40 1
 
-float __cdecl RagdollPoseController_GetWeight(RagdollPoseController *param_1)
+float __cdecl RagdollPoseController_GetWeight(RagdollPoseController *controller)
 
 {
-  return (ragdoll_poseController_weight->current).value * param_1->weight;
+  return (ragdoll_poseController_weight->current).value * controller->weight;
 }
 
 
@@ -192,11 +192,11 @@ float __cdecl RagdollPoseController_GetWeight(RagdollPoseController *param_1)
 // global ragdoll_poseController_weight 154f19bd8 HighGlobal dvar_t * (8)
 // ptradd PTRSUB 154f19bd8 40 1
 
-float __cdecl RagdollPoseController_GetPositionControlWeight(RagdollPoseController *param_1)
+float __cdecl RagdollPoseController_GetPositionControlWeight(RagdollPoseController *controller)
 
 {
-  return (ragdoll_poseController_weight->current).value * param_1->weight *
-         param_1->rootControlWeight;
+  return (ragdoll_poseController_weight->current).value * controller->weight *
+         controller->rootControlWeight;
 }
 
 
@@ -205,7 +205,7 @@ float __cdecl RagdollPoseController_GetPositionControlWeight(RagdollPoseControll
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl Ragdoll_EstimateRotationDeltaAxisAngle(vec4_t *param_1,vec4_t *param_2,vec3_t *param_3)
+void __cdecl Ragdoll_EstimateRotationDeltaAxisAngle(vec4_t *from,vec4_t *to,vec3_t *outAxisAngle)
 
 {
   float fVar1;
@@ -223,44 +223,44 @@ void __cdecl Ragdoll_EstimateRotationDeltaAxisAngle(vec4_t *param_1,vec4_t *para
   ulonglong local_b0;
   
   local_b0 = __security_cookie ^ (ulonglong)auStackY_f8;
-  if (param_1 == &local_c0) {
+  if (from == &local_c0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vector.h",0x683,
                        ASSERT_TYPE_ASSERT,"( &v0 != &cross )","%s");
   }
-  if (param_2 == &local_c0) {
+  if (to == &local_c0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vector.h",0x684,
                        ASSERT_TYPE_ASSERT,"( &v1 != &cross )","%s");
   }
-  fVar1 = param_2->v[2];
-  fVar2 = param_1->v[1];
-  fVar3 = param_2->v[1];
-  fVar4 = param_1->v[2];
-  fVar5 = param_2->v[0];
-  fVar6 = param_1->v[3];
-  fVar7 = param_1->v[0];
-  fVar10 = -param_2->v[3];
+  fVar1 = to->v[2];
+  fVar2 = from->v[1];
+  fVar3 = to->v[1];
+  fVar4 = from->v[2];
+  fVar5 = to->v[0];
+  fVar6 = from->v[3];
+  fVar7 = from->v[0];
+  fVar10 = -to->v[3];
   fVar8 = ((fVar2 * fVar1 - fVar4 * fVar3) + fVar5 * fVar6 + fVar7 * fVar10) * 2.0;
   fVar9 = ((fVar5 * fVar4 - fVar7 * fVar1) + fVar3 * fVar6 + fVar2 * fVar10) * 2.0;
   fVar10 = ((fVar7 * fVar3 - fVar5 * fVar2) + fVar1 * fVar6 + fVar4 * fVar10) * 2.0;
-  if (fVar7 * fVar5 + fVar3 * fVar2 + fVar4 * fVar1 + param_2->v[3] * fVar6 < 0.0) {
-    param_3->v[0] = -fVar8;
-    param_3->v[2] = -fVar10;
+  if (fVar7 * fVar5 + fVar3 * fVar2 + fVar4 * fVar1 + to->v[3] * fVar6 < 0.0) {
+    outAxisAngle->v[0] = -fVar8;
+    outAxisAngle->v[2] = -fVar10;
     fVar9 = -fVar9;
   }
   else {
-    param_3->v[0] = fVar8;
-    param_3->v[2] = fVar10;
+    outAxisAngle->v[0] = fVar8;
+    outAxisAngle->v[2] = fVar10;
   }
-  param_3->v[1] = fVar9;
+  outAxisAngle->v[1] = fVar9;
   return;
 }
 
 
 // 1426BF4A0  Ragdoll_ClipSnapVector  (ragdoll/ragdoll_pose_controller.cpp:93)
 
-float __cdecl Ragdoll_ClipSnapVector(float param_1,float param_2,vec3_t *param_3)
+float __cdecl Ragdoll_ClipSnapVector(float snapMaxVelocity,float maxDist,vec3_t *inoutVec)
 
 {
   float fVar1;
@@ -270,24 +270,24 @@ float __cdecl Ragdoll_ClipSnapVector(float param_1,float param_2,vec3_t *param_3
   float fVar5;
   float fVar6;
   
-  fVar1 = param_3->v[1];
-  fVar2 = param_3->v[0];
-  fVar3 = param_3->v[2];
-  fVar4 = param_1 * param_1;
+  fVar1 = inoutVec->v[1];
+  fVar2 = inoutVec->v[0];
+  fVar3 = inoutVec->v[2];
+  fVar4 = snapMaxVelocity * snapMaxVelocity;
   fVar6 = 0.0;
   fVar5 = fVar2 * fVar2 + fVar1 * fVar1 + fVar3 * fVar3;
   if ((fVar4 != 0.0) && (fVar6 = fVar5 / fVar4, fVar4 < fVar5)) {
-    if (param_2 * param_2 <= fVar5) {
-      fVar5 = param_1 * param_2 * (1.0 / fVar5);
-      param_3->v[0] = fVar2 * fVar5;
-      param_3->v[2] = fVar3 * fVar5;
-      param_3->v[1] = fVar1 * fVar5;
+    if (maxDist * maxDist <= fVar5) {
+      fVar5 = snapMaxVelocity * maxDist * (1.0 / fVar5);
+      inoutVec->v[0] = fVar2 * fVar5;
+      inoutVec->v[2] = fVar3 * fVar5;
+      inoutVec->v[1] = fVar1 * fVar5;
     }
     else {
       fVar5 = SQRT((1.0 / fVar5) * fVar4);
-      param_3->v[0] = fVar2 * fVar5;
-      param_3->v[2] = fVar3 * fVar5;
-      param_3->v[1] = fVar1 * fVar5;
+      inoutVec->v[0] = fVar2 * fVar5;
+      inoutVec->v[2] = fVar3 * fVar5;
+      inoutVec->v[1] = fVar1 * fVar5;
     }
   }
   return fVar6;
@@ -322,27 +322,27 @@ float __cdecl Ragdoll_ClipSnapVector(float param_1,float param_2,vec3_t *param_3
 
 void __cdecl
 RagdollPoseController_GetSettings
-          (RagdollPoseController *param_1,RagdollPoseControllerSettings *param_2)
+          (RagdollPoseController *controller,RagdollPoseControllerSettings *outSettings)
 
 {
-  param_2->velocityDamping = (float)(ragdoll_poseController_velocityDamping->current).integer;
-  param_2->accelerationGain = (float)(ragdoll_poseController_accelerationGain->current).integer;
-  param_2->velocityGain = (float)(ragdoll_poseController_velocityGain->current).integer;
-  param_2->positionGain = (float)(ragdoll_poseController_positionGain->current).integer;
-  param_2->maxLinearVelocity =
+  outSettings->velocityDamping = (float)(ragdoll_poseController_velocityDamping->current).integer;
+  outSettings->accelerationGain = (float)(ragdoll_poseController_accelerationGain->current).integer;
+  outSettings->velocityGain = (float)(ragdoll_poseController_velocityGain->current).integer;
+  outSettings->positionGain = (float)(ragdoll_poseController_positionGain->current).integer;
+  outSettings->maxLinearVelocity =
        (float)(ragdoll_poseController_positionMaxLinearVelocity->current).integer;
-  param_2->maxAngularVelocity =
+  outSettings->maxAngularVelocity =
        (float)(ragdoll_poseController_positionMaxAngularVelocity->current).integer;
-  param_2->snapGain = (float)(ragdoll_poseController_snapGain->current).integer;
-  param_2->snapMaxLinearVelocity =
+  outSettings->snapGain = (float)(ragdoll_poseController_snapGain->current).integer;
+  outSettings->snapMaxLinearVelocity =
        (float)(ragdoll_poseController_snapMaxLinearVelocity->current).integer;
-  param_2->snapMaxAngularVelocity =
+  outSettings->snapMaxAngularVelocity =
        (float)(ragdoll_poseController_snapMaxAngularVelocity->current).integer;
-  param_2->snapMaxLinearDistance =
+  outSettings->snapMaxLinearDistance =
        (float)(ragdoll_poseController_snapMaxLinearDistance->current).integer;
-  param_2->snapMaxAngularDistance =
+  outSettings->snapMaxAngularDistance =
        (float)(ragdoll_poseController_snapMaxAngularDistance->current).integer;
-  param_2->hierarchyGain = (float)(ragdoll_poseController_hierarchyGain->current).integer;
+  outSettings->hierarchyGain = (float)(ragdoll_poseController_hierarchyGain->current).integer;
   return;
 }
 
@@ -358,7 +358,7 @@ RagdollPoseController_GetSettings
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-RagdollPoseController_Update(RagdollPoseController *param_1,Ragdoll *param_2,float param_3)
+RagdollPoseController_Update(RagdollPoseController *controller,Ragdoll *ragdoll,float deltaTime)
 
 {
   undefined1 auVar1 [16];
@@ -367,36 +367,37 @@ RagdollPoseController_Update(RagdollPoseController *param_1,Ragdoll *param_2,flo
   undefined1 auVar4 [64];
   
   auVar4 = ZEXT1264(ZEXT812(0));
-  if (param_1->initialized == false) {
-    if ((param_1->weight == 0.0) && (param_1->blendTargetWeight == 0.0)) {
+  if (controller->initialized == false) {
+    if ((controller->weight == 0.0) && (controller->blendTargetWeight == 0.0)) {
       return;
     }
-    RagdollPoseController_InitializeBoneStates(param_1,param_2);
+    RagdollPoseController_InitializeBoneStates(controller,ragdoll);
   }
-  fVar2 = param_1->weight;
-  if (((fVar2 == 1.0) && (auVar4._0_4_ == param_1->blendTime)) &&
-     ((ragdoll_poseController_maxControlDuration->current).value < param_1->activeTime)) {
-    param_1->blendTime = (float)(ragdoll_poseController_defaultBlendDuration->current).integer;
-    param_1->blendTargetWeight = 0.0;
+  fVar2 = controller->weight;
+  if (((fVar2 == 1.0) && (auVar4._0_4_ == controller->blendTime)) &&
+     ((ragdoll_poseController_maxControlDuration->current).value < controller->activeTime)) {
+    controller->blendTime = (float)(ragdoll_poseController_defaultBlendDuration->current).integer;
+    controller->blendTargetWeight = 0.0;
   }
-  if (auVar4._0_4_ < param_1->blendTime) {
-    fVar2 = I_fclamp(param_3 / param_1->blendTime,0.0,1.0);
-    fVar2 = (param_1->blendTargetWeight - param_1->weight) * fVar2 + param_1->weight;
-    auVar1 = vmaxss_avx(ZEXT416((uint)(param_1->blendTime - param_3)),auVar4._0_16_);
-    param_1->blendTime = auVar1._0_4_;
-    param_1->weight = fVar2;
+  if (auVar4._0_4_ < controller->blendTime) {
+    fVar2 = I_fclamp(deltaTime / controller->blendTime,0.0,1.0);
+    fVar2 = (controller->blendTargetWeight - controller->weight) * fVar2 + controller->weight;
+    auVar1 = vmaxss_avx(ZEXT416((uint)(controller->blendTime - deltaTime)),auVar4._0_16_);
+    controller->blendTime = auVar1._0_4_;
+    controller->weight = fVar2;
   }
-  if (auVar4._0_4_ < param_1->rootControlBlendTime) {
-    fVar3 = I_fclamp(param_3 / param_1->rootControlBlendTime,0.0,1.0);
-    fVar2 = param_1->weight;
-    auVar1 = vmaxss_avx(ZEXT416((uint)(param_1->rootControlBlendTime - param_3)),auVar4._0_16_);
-    param_1->rootControlBlendTime = auVar1._0_4_;
-    param_1->rootControlWeight =
-         (param_1->rootControlTargetWeight - param_1->rootControlWeight) * fVar3 +
-         param_1->rootControlWeight;
+  if (auVar4._0_4_ < controller->rootControlBlendTime) {
+    fVar3 = I_fclamp(deltaTime / controller->rootControlBlendTime,0.0,1.0);
+    fVar2 = controller->weight;
+    auVar1 = vmaxss_avx(ZEXT416((uint)(controller->rootControlBlendTime - deltaTime)),auVar4._0_16_)
+    ;
+    controller->rootControlBlendTime = auVar1._0_4_;
+    controller->rootControlWeight =
+         (controller->rootControlTargetWeight - controller->rootControlWeight) * fVar3 +
+         controller->rootControlWeight;
   }
   if (fVar2 * (ragdoll_poseController_weight->current).value == auVar4._0_4_) {
-    param_1->initialized = false;
+    controller->initialized = false;
   }
   return;
 }
@@ -442,7 +443,8 @@ RagdollPoseController_Update(RagdollPoseController *param_1,Ragdoll *param_2,flo
 
 void __cdecl
 RagdollPoseController_DriveToPose
-          (RagdollPoseController *param_1,Ragdoll *param_2,BoneOrientation *param_3,float param_4)
+          (RagdollPoseController *controller,Ragdoll *ragdoll,BoneOrientation *targetPose,
+          float deltaTime)
 
 {
   float fVar1;
@@ -451,44 +453,44 @@ RagdollPoseController_DriveToPose
   float fVar4;
   float fVar5;
   float fVar6;
+  float snapMaxVelocity;
+  float snapMaxVelocity_00;
   float fVar7;
   float fVar8;
   float fVar9;
   float fVar10;
+  uint bodyIdx;
   float fVar11;
   float fVar12;
-  uint uVar13;
+  float fVar13;
   float fVar14;
-  float fVar15;
+  undefined1 auVar15 [16];
   float fVar16;
-  float fVar17;
-  undefined1 auVar18 [16];
-  float fVar19;
-  uint uVar20;
-  Physics_WorldId PVar21;
-  hknpBodyId hVar22;
-  uint uVar23;
+  uint uVar17;
+  Physics_WorldId worldId;
+  hknpBodyId hVar18;
+  uint uVar19;
   undefined4 extraout_var;
-  Bone *pBVar24;
-  float *pfVar25;
-  int iVar26;
-  float *pfVar27;
+  Bone *pBVar20;
+  float *pfVar21;
+  int iVar22;
+  float *pfVar23;
+  float fVar24;
+  float fVar25;
+  float fVar26;
+  float fVar27;
   float fVar28;
   float fVar29;
   float fVar30;
   float fVar31;
   float fVar32;
-  float fVar33;
+  undefined1 auVar33 [64];
   float fVar34;
   float fVar35;
-  float fVar36;
-  undefined1 auVar37 [64];
-  float fVar38;
+  undefined1 auVar36 [64];
+  float fVar37;
+  undefined4 uVar38;
   float fVar39;
-  undefined1 auVar40 [64];
-  float fVar41;
-  undefined4 uVar42;
-  float fVar43;
   undefined1 auStackY_318 [32];
   undefined1 local_278 [8];
   RagdollPoseController *local_270;
@@ -523,59 +525,59 @@ RagdollPoseController_DriveToPose
   
   local_260 = 0xfffffffffffffffe;
   local_e0 = __security_cookie ^ (ulonglong)auStackY_318;
-  local_270 = param_1;
-  local_268 = param_3;
-  if (param_2 == (Ragdoll *)0x0) {
+  local_270 = controller;
+  local_268 = targetPose;
+  if (ragdoll == (Ragdoll *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_pose_controller.cpp",
                        0xbb,ASSERT_TYPE_ASSERT,"(ragdoll)","%s");
   }
   Sys_ProfBeginNamedEvent(0xff808080,"Ragdoll_DriveToPose");
-  fVar34 = param_1->weight * (ragdoll_poseController_weight->current).value;
-  auVar40 = ZEXT1264(ZEXT812(0));
-  if (fVar34 != 0.0) {
-    param_1->activeTime = param_4 + param_1->activeTime;
-    fVar29 = 1.0;
-    if (param_4 == 0.0) {
-      fVar39 = 0.0;
+  fVar30 = controller->weight * (ragdoll_poseController_weight->current).value;
+  auVar36 = ZEXT1264(ZEXT812(0));
+  if (fVar30 != 0.0) {
+    controller->activeTime = deltaTime + controller->activeTime;
+    fVar25 = 1.0;
+    if (deltaTime == 0.0) {
+      fVar35 = 0.0;
     }
     else {
-      fVar39 = 1.0 / param_4;
+      fVar35 = 1.0 / deltaTime;
     }
-    uVar20 = Ragdoll_GetNumBones(param_2);
-    if (param_2 == (Ragdoll *)0x0) {
+    uVar17 = Ragdoll_GetNumBones(ragdoll);
+    if (ragdoll == (Ragdoll *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll.inl",0x5e,
                          ASSERT_TYPE_ASSERT,"(ragdoll)","%s");
     }
-    pBVar24 = (param_2->state).bones;
-    PVar21 = Ragdoll_GetPhysicsWorldId(param_2);
-    uVar13 = (param_2->state).physicsInstanceId;
+    pBVar20 = (ragdoll->state).bones;
+    worldId = Ragdoll_GetPhysicsWorldId(ragdoll);
+    bodyIdx = (ragdoll->state).physicsInstanceId;
     fVar1 = (ragdoll_poseController_accelerationGain->current).value;
     fVar2 = (ragdoll_poseController_velocityGain->current).value;
     fVar3 = (ragdoll_poseController_positionGain->current).value;
     fVar4 = (ragdoll_poseController_positionMaxLinearVelocity->current).value;
     fVar5 = (ragdoll_poseController_positionMaxAngularVelocity->current).value;
     fVar6 = (ragdoll_poseController_snapGain->current).value;
-    fVar7 = (ragdoll_poseController_snapMaxLinearVelocity->current).value;
-    fVar8 = (ragdoll_poseController_snapMaxAngularVelocity->current).value;
-    fVar9 = (ragdoll_poseController_snapMaxLinearDistance->current).value;
-    fVar10 = (ragdoll_poseController_snapMaxAngularDistance->current).value;
-    fVar11 = (ragdoll_poseController_hierarchyGain->current).value;
-    fVar19 = fVar29 - (ragdoll_poseController_velocityDamping->current).value;
-    fVar12 = (ragdoll_poseController_boneWeight->current).value;
-    iVar26 = 0;
-    if (0 < (int)uVar20) {
-      pfVar25 = (param_3->orientation).v + 2;
-      pfVar27 = param_1->boneStates[0].prevLinearVelocity.v + 2;
+    snapMaxVelocity = (ragdoll_poseController_snapMaxLinearVelocity->current).value;
+    snapMaxVelocity_00 = (ragdoll_poseController_snapMaxAngularVelocity->current).value;
+    fVar7 = (ragdoll_poseController_snapMaxLinearDistance->current).value;
+    fVar8 = (ragdoll_poseController_snapMaxAngularDistance->current).value;
+    fVar9 = (ragdoll_poseController_hierarchyGain->current).value;
+    fVar16 = fVar25 - (ragdoll_poseController_velocityDamping->current).value;
+    fVar10 = (ragdoll_poseController_boneWeight->current).value;
+    iVar22 = 0;
+    if (0 < (int)uVar17) {
+      pfVar21 = (targetPose->orientation).v + 2;
+      pfVar23 = controller->boneStates[0].prevLinearVelocity.v + 2;
       do {
-        fVar36 = 32.0;
-        auVar37 = ZEXT464((uint)(fVar12 * fVar34));
-        local_1a8._0_8_ = *(undefined8 *)(pfVar25 + -2);
-        local_1a8._8_8_ = *(undefined8 *)pfVar25;
-        local_238.v[0] = pfVar25[-5];
-        local_238.v[1] = pfVar25[-4];
-        local_238.v[2] = pfVar25[-3];
+        fVar32 = 32.0;
+        auVar33 = ZEXT464((uint)(fVar10 * fVar30));
+        local_1a8._0_8_ = *(undefined8 *)(pfVar21 + -2);
+        local_1a8._8_8_ = *(undefined8 *)pfVar21;
+        local_238.v[0] = pfVar21[-5];
+        local_238.v[1] = pfVar21[-4];
+        local_238.v[2] = pfVar21[-3];
         if (g_physicsInitialized == false) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
@@ -583,7 +585,7 @@ RagdollPoseController_DriveToPose
                              "%s\n\tPhysics: Trying to Get Rigid Body ID when system is not initialized"
                             );
         }
-        if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < PVar21) {
+        if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                              ,0x6a,ASSERT_TYPE_ASSERT,
@@ -592,14 +594,14 @@ RagdollPoseController_DriveToPose
                              "%s\n\tPhysics: Trying to Get Rigid Body ID with invalid world index %i"
                             );
         }
-        if (uVar13 == 0xffffffff) {
+        if (bodyIdx == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                              ,0x6b,ASSERT_TYPE_ASSERT,"(instanceId != 0xFFFFFFFF)",
                              "%s\n\tPhysics: Trying to Get Rigid Body ID with invalid Instance in world %i"
                             );
         }
-        if ((g_physicsClientWorldsCreated == 0) && (PVar21 - PHYSICS_WORLD_ID_CLIENT0_FIRST < 6)) {
+        if ((g_physicsClientWorldsCreated == 0) && (worldId - PHYSICS_WORLD_ID_CLIENT0_FIRST < 6)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                              ,0x6c,ASSERT_TYPE_ASSERT,
@@ -608,7 +610,7 @@ RagdollPoseController_DriveToPose
                              "%s\n\tPhysics: Trying to Get Rigid Body ID in client world %i when client worlds have not been set up"
                             );
         }
-        if ((g_physicsServerWorldsCreated == false) && (PVar21 < PHYSICS_WORLD_ID_CLIENT0_FIRST)) {
+        if ((g_physicsServerWorldsCreated == false) && (worldId < PHYSICS_WORLD_ID_CLIENT0_FIRST)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                              ,0x6d,ASSERT_TYPE_ASSERT,
@@ -617,23 +619,23 @@ RagdollPoseController_DriveToPose
                              "%s\n\tPhysics: Trying to Get Rigid Body ID in server world %i when server worlds have not been set up"
                             );
         }
-        fVar38 = fVar11;
-        fVar32 = fVar19;
-        hVar22 = HavokPhysics_GetRigidBodyID((Physics_WorldId)local_278,PVar21,uVar13);
-        hVar22.m_serialAndIndex = *(uint *)CONCAT44(extraout_var,hVar22.m_serialAndIndex);
-        if ((hVar22.m_serialAndIndex & 0xffffff) == 0xffffff) {
+        fVar34 = fVar9;
+        fVar28 = fVar16;
+        hVar18 = HavokPhysics_GetRigidBodyID((Physics_WorldId)local_278,worldId,bodyIdx);
+        hVar18.m_serialAndIndex = *(uint *)CONCAT44(extraout_var,hVar18.m_serialAndIndex);
+        if ((hVar18.m_serialAndIndex & 0xffffff) == 0xffffff) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_pose_controller.cpp"
                              ,0xeb,ASSERT_TYPE_ASSERT,"(Physics_IsRigidBodyIdValid( bodyId ))","%s")
           ;
         }
-        auVar18 = vpcmpeqd_avx(ZEXT416(pBVar24->penetrationState),ZEXT416(0));
-        auVar18 = vblendvps_avx(auVar40._0_16_,auVar37._0_16_,auVar18);
-        fVar28 = auVar18._0_4_;
-        fVar33 = fVar28 * local_270->rootControlWeight;
-        fVar29 = I_fclamp(fVar29 - fVar33,0.0,fVar29);
-        fVar29 = fVar29 * fVar38;
-        if (fVar29 <= auVar40._0_4_) {
+        auVar15 = vpcmpeqd_avx(ZEXT416(pBVar20->penetrationState),ZEXT416(0));
+        auVar15 = vblendvps_avx(auVar36._0_16_,auVar33._0_16_,auVar15);
+        fVar24 = auVar15._0_4_;
+        fVar29 = fVar24 * local_270->rootControlWeight;
+        fVar25 = I_fclamp(fVar25 - fVar29,0.0,fVar25);
+        fVar25 = fVar25 * fVar34;
+        if (fVar25 <= auVar36._0_4_) {
 LAB_1426be04d:
           local_1b8._0_8_ = local_1a8._0_8_;
           local_1b8._8_8_ = local_1a8._8_8_;
@@ -641,40 +643,40 @@ LAB_1426be04d:
           local_240 = local_238.v[2];
         }
         else {
-          uVar23 = pBVar24->parentBone;
-          if ((int)uVar23 < 0) goto LAB_1426be04d;
-          if (uVar20 <= uVar23) {
+          uVar19 = pBVar20->parentBone;
+          if ((int)uVar19 < 0) goto LAB_1426be04d;
+          if (uVar17 <= uVar19) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_pose_controller.cpp"
                                ,0x109,ASSERT_TYPE_ASSERT,
                                "(unsigned)( parentBone ) < (unsigned)( numBones )",
                                "parentBone doesn\'t index numBones\n\t%i not in [0, %i)");
           }
-          local_198._0_8_ = *(undefined8 *)(pfVar25 + -2);
-          local_198._8_8_ = *(undefined8 *)pfVar25;
-          local_228.v[0] = pfVar25[-5];
-          local_228.v[1] = pfVar25[-4];
-          local_228.v[2] = pfVar25[-3];
-          QuatTrans_Inverse((vec4_t *)(&local_268[(int)uVar23].origin + 1),
-                            &local_268[(int)uVar23].origin,&local_118,&local_128);
+          local_198._0_8_ = *(undefined8 *)(pfVar21 + -2);
+          local_198._8_8_ = *(undefined8 *)pfVar21;
+          local_228.v[0] = pfVar21[-5];
+          local_228.v[1] = pfVar21[-4];
+          local_228.v[2] = pfVar21[-3];
+          QuatTrans_Inverse((vec4_t *)(&local_268[(int)uVar19].origin + 1),
+                            &local_268[(int)uVar19].origin,&local_118,&local_128);
           QuatTrans_MultiplyEquals(&local_198,&local_228,&local_118,&local_128);
-          uVar23 = Physics_GetRigidBodyID(PVar21,uVar13,uVar23);
-          if ((uVar23 & 0xffffff) == 0xffffff) {
+          uVar19 = Physics_GetRigidBodyID(worldId,bodyIdx,uVar19);
+          if ((uVar19 & 0xffffff) == 0xffffff) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll_pose_controller.cpp"
                                ,0x113,ASSERT_TYPE_ASSERT,
                                "(Physics_IsRigidBodyIdValid( parentBodyId ))","%s");
           }
-          Physics_GetRigidBodyTransform(PVar21,uVar23,&local_138,&local_108);
+          Physics_GetRigidBodyTransform(worldId,uVar19,&local_138,&local_108);
           QuatTrans_MultiplyEquals(&local_198,&local_228,&local_108,&local_138);
-          QuatSlerp(&local_1a8,&local_198,fVar29,&local_1b8);
-          fStack_244 = (local_228.v[1] - local_238.v[1]) * fVar29 + local_238.v[1];
-          local_248 = (local_228.v[0] - local_238.v[0]) * fVar29 + local_238.v[0];
-          local_240 = (local_228.v[2] - local_238.v[2]) * fVar29 + local_238.v[2];
+          QuatSlerp(&local_1a8,&local_198,fVar25,&local_1b8);
+          fStack_244 = (local_228.v[1] - local_238.v[1]) * fVar25 + local_238.v[1];
+          local_248 = (local_228.v[0] - local_238.v[0]) * fVar25 + local_238.v[0];
+          local_240 = (local_228.v[2] - local_238.v[2]) * fVar25 + local_238.v[2];
         }
-        Physics_GetRigidBodyCenterOfMassLocal(PVar21,hVar22.m_serialAndIndex,&local_178);
+        Physics_GetRigidBodyCenterOfMassLocal(worldId,hVar18.m_serialAndIndex,&local_178);
         QuatTrans_TransformPoint(&local_1b8,(vec3_t *)&local_248,&local_178,(vec3_t *)&local_248);
-        Physics_GetRigidBodyCenterOfMass(PVar21,hVar22.m_serialAndIndex,&local_218);
+        Physics_GetRigidBodyCenterOfMass(worldId,hVar18.m_serialAndIndex,&local_218);
         if (g_physicsInitialized == false) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
@@ -682,7 +684,7 @@ LAB_1426be04d:
                              "%s\n\tPhysics: Trying to Get Rigid Body LinAngVel when system is not initialized"
                             );
         }
-        if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < PVar21) {
+        if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                              ,0x138,ASSERT_TYPE_ASSERT,
@@ -691,7 +693,7 @@ LAB_1426be04d:
                              "%s\n\tPhysics: Trying to Get Rigid Body LinAngVel with invalid world index %i"
                             );
         }
-        if ((hVar22.m_serialAndIndex & 0xffffff) == 0xffffff) {
+        if ((hVar18.m_serialAndIndex & 0xffffff) == 0xffffff) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                              ,0x139,ASSERT_TYPE_ASSERT,"(Physics_IsRigidBodyIdValid( bodyId ))",
@@ -699,145 +701,145 @@ LAB_1426be04d:
                             );
         }
         HavokPhysics_GetRigidBodyLinAngVel
-                  (PVar21,hVar22,(hkVector4f *)&local_168,(hkVector4f *)&local_158);
-        fVar31 = fVar36 * local_168.m128_f32[0];
-        fVar30 = fVar36 * local_168.m128_f32[1];
-        fVar36 = fVar36 * local_168.m128_f32[2];
-        uVar42 = local_158.m128_f32[0];
-        Physics_GetRigidBodyTransform(PVar21,hVar22.m_serialAndIndex,local_f8,&local_148);
-        fVar29 = pfVar27[-9];
-        fVar38 = pfVar27[-8];
-        fVar35 = pfVar27[-7];
-        pfVar27[-9] = local_248;
-        pfVar27[-8] = fStack_244;
-        pfVar27[-7] = (float)local_240;
-        fVar41 = (local_248 - fVar29) * fVar39;
-        fVar14 = (fStack_244 - fVar38) * fVar39;
-        fVar15 = ((float)local_240 - fVar35) * fVar39;
-        fVar29 = pfVar27[-2];
-        fVar38 = pfVar27[-1];
-        fVar35 = *pfVar27;
-        pfVar27[-2] = fVar41;
-        pfVar27[-1] = fVar14;
-        *pfVar27 = fVar15;
-        fVar16 = fVar1 * fVar33;
-        fVar29 = (fVar41 - fVar29) * fVar16 + fVar31 * fVar32;
-        fVar38 = (fVar14 - fVar38) * fVar16 + fVar30 * fVar32;
-        fVar36 = (fVar15 - fVar35) * fVar16 + fVar36 * fVar32;
-        fVar32 = fVar2 * fVar33;
-        fVar29 = fVar29 + fVar32 * (fVar41 - fVar29);
-        fVar38 = fVar38 + fVar32 * (fVar14 - fVar38);
-        fVar36 = fVar36 + fVar32 * (fVar15 - fVar36);
-        fVar31 = fVar33 * fVar3;
-        fVar32 = fVar31 * ((local_248 - local_218.v[0]) * fVar39 - fVar29);
-        fVar35 = fVar31 * ((fStack_244 - local_218.v[1]) * fVar39 - fVar38);
-        fVar31 = fVar31 * (((float)local_240 - local_218.v[2]) * fVar39 - fVar36);
+                  (worldId,hVar18,(hkVector4f *)&local_168,(hkVector4f *)&local_158);
+        fVar27 = fVar32 * local_168.m128_f32[0];
+        fVar26 = fVar32 * local_168.m128_f32[1];
+        fVar32 = fVar32 * local_168.m128_f32[2];
+        uVar38 = local_158.m128_f32[0];
+        Physics_GetRigidBodyTransform(worldId,hVar18.m_serialAndIndex,local_f8,&local_148);
+        fVar25 = pfVar23[-9];
+        fVar34 = pfVar23[-8];
+        fVar31 = pfVar23[-7];
+        pfVar23[-9] = local_248;
+        pfVar23[-8] = fStack_244;
+        pfVar23[-7] = (float)local_240;
+        fVar37 = (local_248 - fVar25) * fVar35;
+        fVar11 = (fStack_244 - fVar34) * fVar35;
+        fVar12 = ((float)local_240 - fVar31) * fVar35;
+        fVar25 = pfVar23[-2];
+        fVar34 = pfVar23[-1];
+        fVar31 = *pfVar23;
+        pfVar23[-2] = fVar37;
+        pfVar23[-1] = fVar11;
+        *pfVar23 = fVar12;
+        fVar13 = fVar1 * fVar29;
+        fVar25 = (fVar37 - fVar25) * fVar13 + fVar27 * fVar28;
+        fVar34 = (fVar11 - fVar34) * fVar13 + fVar26 * fVar28;
+        fVar32 = (fVar12 - fVar31) * fVar13 + fVar32 * fVar28;
+        fVar28 = fVar2 * fVar29;
+        fVar25 = fVar25 + fVar28 * (fVar37 - fVar25);
+        fVar34 = fVar34 + fVar28 * (fVar11 - fVar34);
+        fVar32 = fVar32 + fVar28 * (fVar12 - fVar32);
+        fVar27 = fVar29 * fVar3;
+        fVar28 = fVar27 * ((local_248 - local_218.v[0]) * fVar35 - fVar25);
+        fVar31 = fVar27 * ((fStack_244 - local_218.v[1]) * fVar35 - fVar34);
+        fVar27 = fVar27 * (((float)local_240 - local_218.v[2]) * fVar35 - fVar32);
         if (fVar4 < 0.0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_vector.h",0x20c,
                              ASSERT_TYPE_ASSERT,"( maxLength ) >= ( 0.0f )","%s >= %s\n\t%g, %g");
         }
-        fVar30 = fVar32 * fVar32 + fVar35 * fVar35 + fVar31 * fVar31;
-        if (fVar4 * fVar4 < fVar30) {
-          fVar30 = fVar4 / SQRT(fVar30);
-          fVar32 = fVar32 * fVar30;
-          fVar35 = fVar35 * fVar30;
-          fVar31 = fVar31 * fVar30;
+        fVar26 = fVar28 * fVar28 + fVar31 * fVar31 + fVar27 * fVar27;
+        if (fVar4 * fVar4 < fVar26) {
+          fVar26 = fVar4 / SQRT(fVar26);
+          fVar28 = fVar28 * fVar26;
+          fVar31 = fVar31 * fVar26;
+          fVar27 = fVar27 * fVar26;
         }
-        fVar29 = fVar29 + fVar32;
-        fVar38 = fVar38 + fVar35;
-        fVar36 = fVar36 + fVar31;
-        fVar33 = fVar33 * fVar6;
-        local_1f8.v[0] = fVar29;
-        local_1f8.v[1] = fVar38;
-        local_1f8.v[2] = fVar36;
-        if (0.0 < fVar33) {
-          fVar32 = fVar39;
+        fVar25 = fVar25 + fVar28;
+        fVar34 = fVar34 + fVar31;
+        fVar32 = fVar32 + fVar27;
+        fVar29 = fVar29 * fVar6;
+        local_1f8.v[0] = fVar25;
+        local_1f8.v[1] = fVar34;
+        local_1f8.v[2] = fVar32;
+        if (0.0 < fVar29) {
+          fVar28 = fVar35;
           QuatTrans_TransformPoint(&local_1a8,&local_238,&local_178,&local_188);
-          local_208.v[0] = fVar33 * ((local_188.v[0] - local_218.v[0]) * fVar32 - fVar29);
-          local_208.v[1] = fVar33 * ((local_188.v[1] - local_218.v[1]) * fVar32 - fVar38);
-          local_208.v[2] = fVar33 * ((local_188.v[2] - local_218.v[2]) * fVar32 - fVar36);
-          Ragdoll_ClipSnapVector(fVar7,fVar33 * fVar9 * fVar32,&local_208);
-          local_1f8.v[0] = fVar29 + local_208.v[0];
-          local_1f8.v[1] = fVar38 + local_208.v[1];
-          local_1f8.v[2] = fVar36 + local_208.v[2];
+          local_208.v[0] = fVar29 * ((local_188.v[0] - local_218.v[0]) * fVar28 - fVar25);
+          local_208.v[1] = fVar29 * ((local_188.v[1] - local_218.v[1]) * fVar28 - fVar34);
+          local_208.v[2] = fVar29 * ((local_188.v[2] - local_218.v[2]) * fVar28 - fVar32);
+          Ragdoll_ClipSnapVector(snapMaxVelocity,fVar29 * fVar7 * fVar28,&local_208);
+          local_1f8.v[0] = fVar25 + local_208.v[0];
+          local_1f8.v[1] = fVar34 + local_208.v[1];
+          local_1f8.v[2] = fVar32 + local_208.v[2];
         }
-        Physics_SetRigidBodyLinVel(PVar21,hVar22.m_serialAndIndex,&local_1f8);
-        fVar32 = (float)uVar42 * fVar19;
-        fVar33 = fVar19 * local_158.m128_f32[1];
-        fVar35 = fVar19 * local_158.m128_f32[2];
+        Physics_SetRigidBodyLinVel(worldId,hVar18.m_serialAndIndex,&local_1f8);
+        fVar28 = (float)uVar38 * fVar16;
+        fVar29 = fVar16 * local_158.m128_f32[1];
+        fVar31 = fVar16 * local_158.m128_f32[2];
         Ragdoll_EstimateRotationDeltaAxisAngle(&local_148,&local_1b8,&local_1d8);
-        fVar31 = fVar39 * local_1d8.v[0];
-        fVar30 = fVar39 * local_1d8.v[1];
-        fVar41 = fVar39 * local_1d8.v[2];
-        fVar43 = fVar39;
-        Ragdoll_EstimateRotationDeltaAxisAngle((vec4_t *)(pfVar27 + -6),&local_1b8,&local_1e8);
-        *(undefined8 *)(pfVar27 + -6) = local_1b8._0_8_;
-        *(undefined8 *)(pfVar27 + -4) = local_1b8._8_8_;
-        fVar14 = fVar43 * local_1e8.v[0];
-        fVar15 = fVar43 * local_1e8.v[1];
-        fVar16 = fVar43 * local_1e8.v[2];
-        fVar29 = pfVar27[1];
-        fVar36 = pfVar27[2];
-        fVar38 = pfVar27[3];
-        pfVar27[1] = fVar14;
-        pfVar27[2] = fVar15;
-        pfVar27[3] = fVar16;
-        fVar17 = fVar1 * fVar28;
-        fVar32 = fVar17 * (fVar14 - fVar29) + fVar32;
-        fVar33 = fVar17 * (fVar15 - fVar36) + fVar33;
-        fVar35 = fVar17 * (fVar16 - fVar38) + fVar35;
-        local_1e8.v[0] = fVar14 - fVar32;
-        local_1e8.v[1] = fVar15 - fVar33;
-        local_1e8.v[2] = fVar16 - fVar35;
-        fVar29 = fVar2 * fVar28;
-        fVar32 = fVar29 * local_1e8.v[0] + fVar32;
-        fVar33 = fVar29 * local_1e8.v[1] + fVar33;
-        fVar35 = fVar29 * local_1e8.v[2] + fVar35;
-        local_1d8.v[0] = fVar31 - fVar32;
-        local_1d8.v[1] = fVar30 - fVar33;
-        local_1d8.v[2] = fVar41 - fVar35;
-        fVar38 = fVar28 * fVar3;
-        fVar29 = fVar38 * local_1d8.v[0];
-        fVar36 = fVar38 * local_1d8.v[1];
-        fVar38 = fVar38 * local_1d8.v[2];
-        auVar40 = ZEXT1264(ZEXT812(0));
+        fVar27 = fVar35 * local_1d8.v[0];
+        fVar26 = fVar35 * local_1d8.v[1];
+        fVar37 = fVar35 * local_1d8.v[2];
+        fVar39 = fVar35;
+        Ragdoll_EstimateRotationDeltaAxisAngle((vec4_t *)(pfVar23 + -6),&local_1b8,&local_1e8);
+        *(undefined8 *)(pfVar23 + -6) = local_1b8._0_8_;
+        *(undefined8 *)(pfVar23 + -4) = local_1b8._8_8_;
+        fVar11 = fVar39 * local_1e8.v[0];
+        fVar12 = fVar39 * local_1e8.v[1];
+        fVar13 = fVar39 * local_1e8.v[2];
+        fVar25 = pfVar23[1];
+        fVar32 = pfVar23[2];
+        fVar34 = pfVar23[3];
+        pfVar23[1] = fVar11;
+        pfVar23[2] = fVar12;
+        pfVar23[3] = fVar13;
+        fVar14 = fVar1 * fVar24;
+        fVar28 = fVar14 * (fVar11 - fVar25) + fVar28;
+        fVar29 = fVar14 * (fVar12 - fVar32) + fVar29;
+        fVar31 = fVar14 * (fVar13 - fVar34) + fVar31;
+        local_1e8.v[0] = fVar11 - fVar28;
+        local_1e8.v[1] = fVar12 - fVar29;
+        local_1e8.v[2] = fVar13 - fVar31;
+        fVar25 = fVar2 * fVar24;
+        fVar28 = fVar25 * local_1e8.v[0] + fVar28;
+        fVar29 = fVar25 * local_1e8.v[1] + fVar29;
+        fVar31 = fVar25 * local_1e8.v[2] + fVar31;
+        local_1d8.v[0] = fVar27 - fVar28;
+        local_1d8.v[1] = fVar26 - fVar29;
+        local_1d8.v[2] = fVar37 - fVar31;
+        fVar34 = fVar24 * fVar3;
+        fVar25 = fVar34 * local_1d8.v[0];
+        fVar32 = fVar34 * local_1d8.v[1];
+        fVar34 = fVar34 * local_1d8.v[2];
+        auVar36 = ZEXT1264(ZEXT812(0));
         if (fVar5 < 0.0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_vector.h",0x20c,
                              ASSERT_TYPE_ASSERT,"( maxLength ) >= ( 0.0f )","%s >= %s\n\t%g, %g");
         }
-        fVar31 = fVar29 * fVar29 + fVar36 * fVar36 + fVar38 * fVar38;
-        if (fVar5 * fVar5 < fVar31) {
-          fVar31 = fVar5 / SQRT(fVar31);
-          fVar29 = fVar29 * fVar31;
-          fVar36 = fVar36 * fVar31;
-          fVar38 = fVar38 * fVar31;
+        fVar27 = fVar25 * fVar25 + fVar32 * fVar32 + fVar34 * fVar34;
+        if (fVar5 * fVar5 < fVar27) {
+          fVar27 = fVar5 / SQRT(fVar27);
+          fVar25 = fVar25 * fVar27;
+          fVar32 = fVar32 * fVar27;
+          fVar34 = fVar34 * fVar27;
         }
-        fVar32 = fVar32 + fVar29;
-        fVar33 = fVar33 + fVar36;
-        fVar35 = fVar35 + fVar38;
-        fVar28 = fVar28 * fVar6;
-        local_1c8.v[0] = fVar32;
-        local_1c8.v[1] = fVar33;
-        local_1c8.v[2] = fVar35;
-        if (0.0 < fVar28) {
+        fVar28 = fVar28 + fVar25;
+        fVar29 = fVar29 + fVar32;
+        fVar31 = fVar31 + fVar34;
+        fVar24 = fVar24 * fVar6;
+        local_1c8.v[0] = fVar28;
+        local_1c8.v[1] = fVar29;
+        local_1c8.v[2] = fVar31;
+        if (0.0 < fVar24) {
           Ragdoll_EstimateRotationDeltaAxisAngle(&local_148,&local_1a8,&local_258);
-          local_258.v[0] = fVar28 * (fVar43 * local_258.v[0] - fVar32);
-          local_258.v[1] = (fVar43 * local_258.v[1] - fVar33) * fVar28;
-          local_258.v[2] = (fVar43 * local_258.v[2] - fVar35) * fVar28;
-          Ragdoll_ClipSnapVector(fVar8,fVar28 * fVar10 * fVar43,&local_258);
-          local_1c8.v[0] = fVar32 + local_258.v[0];
-          local_1c8.v[1] = fVar33 + local_258.v[1];
-          local_1c8.v[2] = fVar35 + local_258.v[2];
+          local_258.v[0] = fVar24 * (fVar39 * local_258.v[0] - fVar28);
+          local_258.v[1] = (fVar39 * local_258.v[1] - fVar29) * fVar24;
+          local_258.v[2] = (fVar39 * local_258.v[2] - fVar31) * fVar24;
+          Ragdoll_ClipSnapVector(snapMaxVelocity_00,fVar24 * fVar8 * fVar39,&local_258);
+          local_1c8.v[0] = fVar28 + local_258.v[0];
+          local_1c8.v[1] = fVar29 + local_258.v[1];
+          local_1c8.v[2] = fVar31 + local_258.v[2];
         }
-        Physics_SetRigidBodyAngVel(PVar21,hVar22.m_serialAndIndex,&local_1c8);
-        iVar26 = iVar26 + 1;
-        pBVar24 = pBVar24 + 1;
-        pfVar25 = pfVar25 + 7;
-        pfVar27 = pfVar27 + 0xd;
-        fVar29 = 1.0;
-      } while (iVar26 < (int)uVar20);
+        Physics_SetRigidBodyAngVel(worldId,hVar18.m_serialAndIndex,&local_1c8);
+        iVar22 = iVar22 + 1;
+        pBVar20 = pBVar20 + 1;
+        pfVar21 = pfVar21 + 7;
+        pfVar23 = pfVar23 + 0xd;
+        fVar25 = 1.0;
+      } while (iVar22 < (int)uVar17);
     }
   }
   Sys_ProfEndNamedEvent();
@@ -847,12 +849,12 @@ LAB_1426be04d:
 
 // 1426BF2F0  RagdollPoseController_SetWeight  (ragdoll/ragdoll_pose_controller.cpp:424)
 
-void __cdecl RagdollPoseController_SetWeight(RagdollPoseController *param_1,float param_2)
+void __cdecl RagdollPoseController_SetWeight(RagdollPoseController *controller,float weight)
 
 {
-  param_1->weight = param_2;
-  param_1->blendTargetWeight = param_2;
-  param_1->blendTime = 0.0;
+  controller->weight = weight;
+  controller->blendTargetWeight = weight;
+  controller->blendTime = 0.0;
   return;
 }
 
@@ -860,12 +862,12 @@ void __cdecl RagdollPoseController_SetWeight(RagdollPoseController *param_1,floa
 // 1426BF2D0  RagdollPoseController_SetRootControlWeight  (ragdoll/ragdoll_pose_controller.cpp:433)
 
 void __cdecl
-RagdollPoseController_SetRootControlWeight(RagdollPoseController *param_1,float param_2)
+RagdollPoseController_SetRootControlWeight(RagdollPoseController *controller,float weight)
 
 {
-  param_1->rootControlWeight = param_2;
-  param_1->rootControlTargetWeight = param_2;
-  param_1->rootControlBlendTime = 0.0;
+  controller->rootControlWeight = weight;
+  controller->rootControlTargetWeight = weight;
+  controller->rootControlBlendTime = 0.0;
   return;
 }
 
@@ -873,11 +875,12 @@ RagdollPoseController_SetRootControlWeight(RagdollPoseController *param_1,float 
 // 1426BD9D0  RagdollPoseController_BlendWeight  (ragdoll/ragdoll_pose_controller.cpp:441)
 
 void __cdecl
-RagdollPoseController_BlendWeight(RagdollPoseController *param_1,float param_2,float param_3)
+RagdollPoseController_BlendWeight
+          (RagdollPoseController *controller,float targetWeight,float duration)
 
 {
-  param_1->blendTime = param_3;
-  param_1->blendTargetWeight = param_2;
+  controller->blendTime = duration;
+  controller->blendTargetWeight = targetWeight;
   return;
 }
 
@@ -886,11 +889,11 @@ RagdollPoseController_BlendWeight(RagdollPoseController *param_1,float param_2,f
 
 void __cdecl
 RagdollPoseController_BlendRootControlWeight
-          (RagdollPoseController *param_1,float param_2,float param_3)
+          (RagdollPoseController *controller,float targetWeight,float duration)
 
 {
-  param_1->rootControlBlendTime = param_3;
-  param_1->rootControlTargetWeight = param_2;
+  controller->rootControlBlendTime = duration;
+  controller->rootControlTargetWeight = targetWeight;
   return;
 }
 

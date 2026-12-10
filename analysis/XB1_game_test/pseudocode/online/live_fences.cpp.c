@@ -16,14 +16,14 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 140DEEE50  Live_OnlineServicesFence_Fail  (online/live_fences.cpp:84)
 
-void __cdecl Live_OnlineServicesFence_Fail(int param_1,OnlinePlayFailureReason param_2)
+void __cdecl Live_OnlineServicesFence_Fail(int controllerIndex,OnlinePlayFailureReason reason)
 
 {
-  s_OnlineServicesFenceData[param_1].state = FAILURE;
-  s_OnlineServicesFenceData[param_1].errorCode = param_2;
-  if (param_2 != OPFR_PLATFORM_PSPLUS_REQUIRED) {
-    DW_DisableLogon(param_1);
-    Live_DemonwareDisconnectCleanup(param_1);
+  s_OnlineServicesFenceData[controllerIndex].state = FAILURE;
+  s_OnlineServicesFenceData[controllerIndex].errorCode = reason;
+  if (reason != OPFR_PLATFORM_PSPLUS_REQUIRED) {
+    DW_DisableLogon(controllerIndex);
+    Live_DemonwareDisconnectCleanup(controllerIndex);
     return;
   }
   return;
@@ -32,17 +32,17 @@ void __cdecl Live_OnlineServicesFence_Fail(int param_1,OnlinePlayFailureReason p
 
 // 140DEEDE0  Live_OnlineServicesFence_Activate  (online/live_fences.cpp:100)
 
-void __cdecl Live_OnlineServicesFence_Activate(int param_1)
+void __cdecl Live_OnlineServicesFence_Activate(int controllerIndex)
 
 {
   int iVar1;
   
-  s_OnlineServicesFenceData[param_1].state = ACTIVE;
+  s_OnlineServicesFenceData[controllerIndex].state = ACTIVE;
   iVar1 = Sys_Milliseconds();
-  s_OnlineServicesFenceData[param_1].startTime = iVar1;
+  s_OnlineServicesFenceData[controllerIndex].startTime = iVar1;
   NET_OnlineTransition();
-  DW_OnlineTransition(param_1);
-  Plat_OnlineServicesFence_Activate(param_1);
+  DW_OnlineTransition(controllerIndex);
+  Plat_OnlineServicesFence_Activate(controllerIndex);
   return;
 }
 
@@ -54,7 +54,7 @@ void __cdecl Live_OnlineServicesFence_Activate(int param_1)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl Live_OnlineServicesFence_Frame(int param_1)
+void __cdecl Live_OnlineServicesFence_Frame(int controllerIndex)
 
 {
   bool bVar1;
@@ -76,35 +76,35 @@ void __cdecl Live_OnlineServicesFence_Frame(int param_1)
   if (!bVar1) {
     return;
   }
-  switch(s_OnlineServicesFenceData[param_1].state) {
+  switch(s_OnlineServicesFenceData[controllerIndex].state) {
   case INACTIVE:
   case FAILURE:
     goto switchD_140deeee8_caseD_0;
   case REQUESTED:
-    Live_OnlineServicesFence_Activate(param_1);
+    Live_OnlineServicesFence_Activate(controllerIndex);
   case REGISTERING:
     pOVar8 = Online_AccountRegistration::GetInstance();
     bVar1 = Online_AccountRegistration::IsRegistering(pOVar8);
     if (!bVar1) {
-      Live_OnlineServicesFence_Activate(param_1);
+      Live_OnlineServicesFence_Activate(controllerIndex);
     }
   case QUEUED:
-    bVar1 = Live_IsInQueue(param_1);
+    bVar1 = Live_IsInQueue(controllerIndex);
     if (!bVar1) {
-      Live_OnlineServicesFence_Activate(param_1);
+      Live_OnlineServicesFence_Activate(controllerIndex);
     }
     break;
   case ACTIVE:
     goto switchD_140deeee8_caseD_2;
   case SUCCESS:
-    bVar1 = Live_CanUserPlayOnline(param_1,aOStackX_10);
+    bVar1 = Live_CanUserPlayOnline(controllerIndex,aOStackX_10);
     if ((!bVar1) && (GVar2 = Com_GameMode_GetActiveGameMode(), GVar2 != SP)) {
       if (aOStackX_10[0] == OPFR_CONNECTING) {
-        s_OnlineServicesFenceData[param_1].state = REQUESTED;
+        s_OnlineServicesFenceData[controllerIndex].state = REQUESTED;
       }
       else {
-        s_OnlineServicesFenceData[param_1].state = FAILURE;
-        s_OnlineServicesFenceData[param_1].errorCode = aOStackX_10[0];
+        s_OnlineServicesFenceData[controllerIndex].state = FAILURE;
+        s_OnlineServicesFenceData[controllerIndex].errorCode = aOStackX_10[0];
         Com_Printf(0x19,
                    "Live_OnlineServicesFence_Frame setting error code %d from state OCDSState::SUCCESS\n"
                   );
@@ -129,14 +129,14 @@ void __cdecl Live_OnlineServicesFence_Frame(int param_1)
     if (!bVar1) {
       return;
     }
-    bVar1 = LiveAntiCheat_FeatureIsBanned(param_1,1);
+    bVar1 = LiveAntiCheat_FeatureIsBanned(controllerIndex,1);
     if (!bVar1) {
       return;
     }
-    s_OnlineServicesFenceData[param_1].state = FAILURE;
-    s_OnlineServicesFenceData[param_1].errorCode = OPFR_ACCOUNT_IS_MP_OR_CP_FEATURE_BANNED;
-    DW_DisableLogon(param_1);
-    Live_DemonwareDisconnectCleanup(param_1);
+    s_OnlineServicesFenceData[controllerIndex].state = FAILURE;
+    s_OnlineServicesFenceData[controllerIndex].errorCode = OPFR_ACCOUNT_IS_MP_OR_CP_FEATURE_BANNED;
+    DW_DisableLogon(controllerIndex);
+    Live_DemonwareDisconnectCleanup(controllerIndex);
     return;
   case QUEUED_RETRY:
     break;
@@ -147,23 +147,23 @@ void __cdecl Live_OnlineServicesFence_Frame(int param_1)
   }
   iVar3 = Sys_Milliseconds();
   if (s_nextQueuedRetry <= iVar3) {
-    DW_EnableLogon(param_1);
-    Live_OnlineServicesFence_Activate(param_1);
+    DW_EnableLogon(controllerIndex);
+    Live_OnlineServicesFence_Activate(controllerIndex);
   }
 switchD_140deeee8_caseD_2:
   pOVar8 = Online_AccountRegistration::GetInstance();
   bVar1 = Online_AccountRegistration::IsRegistering(pOVar8);
   if (bVar1) {
-    s_OnlineServicesFenceData[param_1].state = REGISTERING;
+    s_OnlineServicesFenceData[controllerIndex].state = REGISTERING;
     return;
   }
-  bVar1 = Live_IsInQueue(param_1);
+  bVar1 = Live_IsInQueue(controllerIndex);
   if (bVar1) {
-    s_OnlineServicesFenceData[param_1].state = QUEUED;
+    s_OnlineServicesFenceData[controllerIndex].state = QUEUED;
   }
   else {
     this = DWServicesAccess::GetInstance();
-    this_00 = DWServicesAccess::GetLogin(this,param_1);
+    this_00 = DWServicesAccess::GetLogin(this,controllerIndex);
     bVar1 = DWLogin::failed(this_00);
     if (bVar1) {
       this_01 = DWLogin::getFailure(this_00);
@@ -172,53 +172,53 @@ switchD_140deeee8_caseD_2:
         this_02 = DWLogin::getResult(this_00);
         bVar5 = bdLoginResult::getTaskErrorCode(this_02);
         if (bVar5 == BD_LOGIN_QUEUE_CLOSED_QUEUE) {
-          s_OnlineServicesFenceData[param_1].state = FAILURE;
-          s_OnlineServicesFenceData[param_1].errorCode = OPFR_LOGIN_QUEUE_CLOSED;
-          DW_DisableLogon(param_1);
-          Live_DemonwareDisconnectCleanup(param_1);
+          s_OnlineServicesFenceData[controllerIndex].state = FAILURE;
+          s_OnlineServicesFenceData[controllerIndex].errorCode = OPFR_LOGIN_QUEUE_CLOSED;
+          DW_DisableLogon(controllerIndex);
+          Live_DemonwareDisconnectCleanup(controllerIndex);
         }
         else if (bVar5 - BD_LOGIN_QUEUE_INVALID_QUEUE_ID < 600) {
           iVar3 = Sys_Milliseconds();
           s_nextQueuedRetry =
                iVar3 - (int)((float)(int)(bVar5 - BD_LOGIN_QUEUE_INVALID_QUEUE_ID) * -1000.0);
-          DW_DisableLogon(param_1);
-          s_OnlineServicesFenceData[param_1].state = QUEUED_RETRY;
+          DW_DisableLogon(controllerIndex);
+          s_OnlineServicesFenceData[controllerIndex].state = QUEUED_RETRY;
         }
       }
     }
   }
   bVar1 = Live_HasNetConnection();
   if (bVar1) {
-    bVar1 = FenceManager_IsFenceFailed(param_1,FENCE_SIGNED_IN_TO_LIVE);
+    bVar1 = FenceManager_IsFenceFailed(controllerIndex,FENCE_SIGNED_IN_TO_LIVE);
     if (bVar1) {
-      s_OnlineServicesFenceData[param_1].state = FAILURE;
-      s_OnlineServicesFenceData[param_1].errorCode = OPFR_XBOXLIVE_SIGNEDOUTOFLIVE;
+      s_OnlineServicesFenceData[controllerIndex].state = FAILURE;
+      s_OnlineServicesFenceData[controllerIndex].errorCode = OPFR_XBOXLIVE_SIGNEDOUTOFLIVE;
     }
     else {
-      bVar1 = FenceManager_IsFenceFailed(param_1,FENCE_ONLINE_PERMISSIONS);
+      bVar1 = FenceManager_IsFenceFailed(controllerIndex,FENCE_ONLINE_PERMISSIONS);
       if ((bVar1) &&
-         (OVar6 = FenceManager_GetErrorCode(param_1,FENCE_ONLINE_PERMISSIONS), OVar6 != OPFR_NONE))
-      {
+         (OVar6 = FenceManager_GetErrorCode(controllerIndex,FENCE_ONLINE_PERMISSIONS),
+         OVar6 != OPFR_NONE)) {
         if (OVar6 == OPFR_CONNECTING) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\live_fences.cpp",0xd5,
                              ASSERT_TYPE_ASSERT,"(failureReason != OPFR_CONNECTING)","%s");
         }
-        s_OnlineServicesFenceData[param_1].state = FAILURE;
-        s_OnlineServicesFenceData[param_1].errorCode = OVar6;
+        s_OnlineServicesFenceData[controllerIndex].state = FAILURE;
+        s_OnlineServicesFenceData[controllerIndex].errorCode = OVar6;
         if (OVar6 == OPFR_PLATFORM_PSPLUS_REQUIRED) {
           return;
         }
       }
       else {
-        bVar1 = FenceManager_IsFenceComplete(param_1,FENCE_ONLINE);
+        bVar1 = FenceManager_IsFenceComplete(controllerIndex,FENCE_ONLINE);
         if (!bVar1) {
           return;
         }
-        bVar1 = FenceManager_IsFenceFailed(param_1,FENCE_ONLINE);
+        bVar1 = FenceManager_IsFenceFailed(controllerIndex,FENCE_ONLINE);
         if (bVar1) {
           OVar6 = OPFR_ONLINE_SERVICES_ERROR;
-          BVar7 = dwGetPlayerBannedType(param_1);
+          BVar7 = dwGetPlayerBannedType(controllerIndex);
           if (BVar7 == BanType_TemporaryRepBan) {
             OVar6 = OPFR_ACCOUNT_IS_TEMP_BANNED;
           }
@@ -228,8 +228,8 @@ switchD_140deeee8_caseD_2:
           else if (BVar7 - BanType_PermanentRepBan < 2) {
             OVar6 = OPFR_ACCOUNT_IS_BANNED;
           }
-          s_OnlineServicesFenceData[param_1].state = FAILURE;
-          s_OnlineServicesFenceData[param_1].errorCode = OVar6;
+          s_OnlineServicesFenceData[controllerIndex].state = FAILURE;
+          s_OnlineServicesFenceData[controllerIndex].errorCode = OVar6;
         }
         else {
           bVar1 = Dvar_GetBool_Internal_DebugName
@@ -238,9 +238,9 @@ switchD_140deeee8_caseD_2:
           if (((!bVar1) || (bVar1 = LiveStorage_IsTimeSynced(), !bVar1)) ||
              (bVar1 = Dvar_GetBool_Internal_DebugName(DVARBOOL_onlinegame,"onlinegame"), !bVar1)) {
 LAB_140def1ef:
-            bVar1 = Live_CanUserPlayOnline(param_1,aOStackX_10);
+            bVar1 = Live_CanUserPlayOnline(controllerIndex,aOStackX_10);
             if ((bVar1) || (GVar2 = Com_GameMode_GetActiveGameMode(), GVar2 == SP)) {
-              s_OnlineServicesFenceData[param_1].state = SUCCESS;
+              s_OnlineServicesFenceData[controllerIndex].state = SUCCESS;
               return;
             }
             if (aOStackX_10[0] == OPFR_CONNECTING) {
@@ -249,13 +249,13 @@ LAB_140def1ef:
                                  0x10d,ASSERT_TYPE_ASSERT,"(failureReason != OPFR_CONNECTING)","%s")
               ;
             }
-            s_OnlineServicesFenceData[param_1].state = FAILURE;
-            s_OnlineServicesFenceData[param_1].errorCode = aOStackX_10[0];
+            s_OnlineServicesFenceData[controllerIndex].state = FAILURE;
+            s_OnlineServicesFenceData[controllerIndex].errorCode = aOStackX_10[0];
             if (aOStackX_10[0] != OPFR_PLATFORM_PSPLUS_REQUIRED) {
-              DW_DisableLogon(param_1);
-              Live_DemonwareDisconnectCleanup(param_1);
+              DW_DisableLogon(controllerIndex);
+              Live_DemonwareDisconnectCleanup(controllerIndex);
             }
-            bVar1 = Live_IsUserSignedInToLive(param_1);
+            bVar1 = Live_IsUserSignedInToLive(controllerIndex);
             if (bVar1) {
               return;
             }
@@ -264,20 +264,21 @@ LAB_140def1ef:
           }
           pPVar9 = PublisherVariableManager::GetInstance();
           bVar1 = PublisherVariableManager::HasRetrievedVariables(pPVar9);
-          if ((!bVar1) || (bVar1 = LiveAntiCheat_FeatureIsBanned(param_1,1), !bVar1))
+          if ((!bVar1) || (bVar1 = LiveAntiCheat_FeatureIsBanned(controllerIndex,1), !bVar1))
           goto LAB_140def1ef;
-          s_OnlineServicesFenceData[param_1].state = FAILURE;
-          s_OnlineServicesFenceData[param_1].errorCode = OPFR_ACCOUNT_IS_MP_OR_CP_FEATURE_BANNED;
+          s_OnlineServicesFenceData[controllerIndex].state = FAILURE;
+          s_OnlineServicesFenceData[controllerIndex].errorCode =
+               OPFR_ACCOUNT_IS_MP_OR_CP_FEATURE_BANNED;
         }
       }
     }
   }
   else {
-    s_OnlineServicesFenceData[param_1].state = FAILURE;
-    s_OnlineServicesFenceData[param_1].errorCode = OPFR_NETWORK_CONNECTION;
+    s_OnlineServicesFenceData[controllerIndex].state = FAILURE;
+    s_OnlineServicesFenceData[controllerIndex].errorCode = OPFR_NETWORK_CONNECTION;
   }
-  DW_DisableLogon(param_1);
-  Live_DemonwareDisconnectCleanup(param_1);
+  DW_DisableLogon(controllerIndex);
+  Live_DemonwareDisconnectCleanup(controllerIndex);
 switchD_140deeee8_caseD_0:
   return;
 }
@@ -285,12 +286,12 @@ switchD_140deeee8_caseD_0:
 
 // 140DEF5B0  Live_OnlineServicesFence_Request  (online/live_fences.cpp:332)
 
-void __cdecl Live_OnlineServicesFence_Request(int param_1)
+void __cdecl Live_OnlineServicesFence_Request(int controllerIndex)
 
 {
-  if (s_OnlineServicesFenceData[param_1].state != ACTIVE) {
-    s_OnlineServicesFenceData[param_1].state = REQUESTED;
-    Live_OnlineServicesFence_Frame(param_1);
+  if (s_OnlineServicesFenceData[controllerIndex].state != ACTIVE) {
+    s_OnlineServicesFenceData[controllerIndex].state = REQUESTED;
+    Live_OnlineServicesFence_Frame(controllerIndex);
     return;
   }
   return;
@@ -305,8 +306,8 @@ void __cdecl Live_OnlineServicesFence_Request(int param_1)
 
 bool __cdecl
 DLog_RecordEvent<4096,char_const_*,char_const_*,char_const_*,unsigned_int,char_const_*,unsigned_int>
-          (ulong64 param_1,char *param_2,char *param_3,char *param_4,char *param_5,uint param_6,
-          char *param_7,uint param_8)
+          (ulong64 userId,char *name,char *<args_0>,char *<args_1>,char *<args_2>,uint <args_3>,
+          char *<args_4>,uint <args_5>)
 
 {
   bool bVar1;
@@ -319,13 +320,13 @@ DLog_RecordEvent<4096,char_const_*,char_const_*,char_const_*,unsigned_int,char_c
   uStack_38 = 0x140dee2d3;
   local_48 = __security_cookie ^ (ulonglong)auStack_11c8;
   bVar1 = DLog_IsActive();
-  if (((bVar1) && (bVar1 = DLog_CreateContext(&local_11a8,param_1,local_1048,0x1000), bVar1)) &&
+  if (((bVar1) && (bVar1 = DLog_CreateContext(&local_11a8,userId,local_1048,0x1000), bVar1)) &&
      (bVar1 = DLog_IsActive(), bVar1)) {
-    bVar1 = DLog_BeginEvent(&local_11a8,param_2);
+    bVar1 = DLog_BeginEvent(&local_11a8,name);
     local_11a8.autoEndEvent = true;
-    if (((bVar1) && (bVar1 = DLog_String(&local_11a8,param_3,param_4,false), bVar1)) &&
-       ((bVar1 = DLog_UInt32(&local_11a8,param_5,param_6), bVar1 &&
-        ((bVar1 = DLog_UInt32(&local_11a8,param_7,param_8), bVar1 &&
+    if (((bVar1) && (bVar1 = DLog_String(&local_11a8,<args_0>,<args_1>,false), bVar1)) &&
+       ((bVar1 = DLog_UInt32(&local_11a8,<args_2>,<args_3>), bVar1 &&
+        ((bVar1 = DLog_UInt32(&local_11a8,<args_4>,<args_5>), bVar1 &&
          (bVar1 = DLog_RecordContext(&local_11a8), bVar1)))))) {
       return true;
     }
@@ -336,38 +337,38 @@ DLog_RecordEvent<4096,char_const_*,char_const_*,char_const_*,unsigned_int,char_c
 
 // 140DEF590  Live_OnlineServicesFence_GetState  (online/live_fences.cpp:343)
 
-OCDSState __cdecl Live_OnlineServicesFence_GetState(int param_1)
+OCDSState __cdecl Live_OnlineServicesFence_GetState(int controllerIndex)
 
 {
-  return s_OnlineServicesFenceData[param_1].state;
+  return s_OnlineServicesFenceData[controllerIndex].state;
 }
 
 
 // 140DEF570  Live_OnlineServicesFence_GetStartTime  (online/live_fences.cpp:349)
 
-int __cdecl Live_OnlineServicesFence_GetStartTime(int param_1)
+int __cdecl Live_OnlineServicesFence_GetStartTime(int controllerIndex)
 
 {
-  return s_OnlineServicesFenceData[param_1].startTime;
+  return s_OnlineServicesFenceData[controllerIndex].startTime;
 }
 
 
 // 140DEF5E0  Live_OnlineServicesFence_ResetState  (online/live_fences.cpp:355)
 
-void __cdecl Live_OnlineServicesFence_ResetState(int param_1)
+void __cdecl Live_OnlineServicesFence_ResetState(int controllerIndex)
 
 {
-  s_OnlineServicesFenceData[param_1].state = INACTIVE;
+  s_OnlineServicesFenceData[controllerIndex].state = INACTIVE;
   return;
 }
 
 
 // 140DEF550  Live_OnlineServicesFence_GetErrorCode  (online/live_fences.cpp:361)
 
-OnlinePlayFailureReason __cdecl Live_OnlineServicesFence_GetErrorCode(int param_1)
+OnlinePlayFailureReason __cdecl Live_OnlineServicesFence_GetErrorCode(int controllerIndex)
 
 {
-  return s_OnlineServicesFenceData[param_1].errorCode;
+  return s_OnlineServicesFenceData[controllerIndex].errorCode;
 }
 
 
@@ -379,8 +380,8 @@ OnlinePlayFailureReason __cdecl Live_OnlineServicesFence_GetErrorCode(int param_
 
 bool __cdecl
 DLog_RecordEvent<char_const_*,char_const_*,char_const_*,unsigned_int,char_const_*,unsigned_int>
-          (ulong64 param_1,char *param_2,char *param_3,char *param_4,char *param_5,uint param_6,
-          char *param_7,uint param_8)
+          (ulong64 userId,char *name,char *<args_0>,char *<args_1>,char *<args_2>,uint <args_3>,
+          char *<args_4>,uint <args_5>)
 
 {
   bool bVar1;
@@ -393,13 +394,13 @@ DLog_RecordEvent<char_const_*,char_const_*,char_const_*,unsigned_int,char_const_
   uStack_38 = 0x140dee423;
   local_48 = __security_cookie ^ (ulonglong)auStack_11c8;
   bVar1 = DLog_IsActive();
-  if (((bVar1) && (bVar1 = DLog_CreateContext(&local_11a8,param_1,local_1048,0x1000), bVar1)) &&
+  if (((bVar1) && (bVar1 = DLog_CreateContext(&local_11a8,userId,local_1048,0x1000), bVar1)) &&
      (bVar1 = DLog_IsActive(), bVar1)) {
-    bVar1 = DLog_BeginEvent(&local_11a8,param_2);
+    bVar1 = DLog_BeginEvent(&local_11a8,name);
     local_11a8.autoEndEvent = true;
-    if (((bVar1) && (bVar1 = DLog_String(&local_11a8,param_3,param_4,false), bVar1)) &&
-       ((bVar1 = DLog_UInt32(&local_11a8,param_5,param_6), bVar1 &&
-        ((bVar1 = DLog_UInt32(&local_11a8,param_7,param_8), bVar1 &&
+    if (((bVar1) && (bVar1 = DLog_String(&local_11a8,<args_0>,<args_1>,false), bVar1)) &&
+       ((bVar1 = DLog_UInt32(&local_11a8,<args_2>,<args_3>), bVar1 &&
+        ((bVar1 = DLog_UInt32(&local_11a8,<args_4>,<args_5>), bVar1 &&
          (bVar1 = DLog_RecordContext(&local_11a8), bVar1)))))) {
       return true;
     }
@@ -414,14 +415,14 @@ DLog_RecordEvent<char_const_*,char_const_*,char_const_*,unsigned_int,char_const_
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Live_SyncOnlineDataError(int param_1)
+void __cdecl Live_SyncOnlineDataError(int controllerIndex)
 
 {
-  PartyData *pPVar1;
+  PartyData *party;
   
   PartyAtomic_AbortJoinAttempt(&g_partyJoinInfo,ONLINE_DATA_ERROR);
-  pPVar1 = Lobby_GetPartyData();
-  Party_StopParty(pPVar1);
+  party = Lobby_GetPartyData();
+  Party_StopParty(party);
   Party_StopParty(&g_partyData);
   Com_Printf(0x19,
              "Live_SyncOnlineDataError: Calling Matchmaker::Get().Uninit() due to fence error!\n");
@@ -432,7 +433,7 @@ void __cdecl Live_SyncOnlineDataError(int param_1)
 
 // 140DEEC90  Live_GetRequiredFlags  (online/live_fences.cpp:406)
 
-uint __cdecl Live_GetRequiredFlags(int param_1)
+uint __cdecl Live_GetRequiredFlags(int gameMode)
 
 {
   bool bVar1;
@@ -445,7 +446,7 @@ uint __cdecl Live_GetRequiredFlags(int param_1)
     return 0x71b34;
   }
   uVar3 = 0x71b30;
-  if (3 < (uint)param_1) {
+  if (3 < (uint)gameMode) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\live_fences.cpp",0x1a6,
                        ASSERT_TYPE_ASSERT,
@@ -454,13 +455,13 @@ uint __cdecl Live_GetRequiredFlags(int param_1)
                        "gameMode doesn\'t index static_cast<int>( GameModeType::COUNT )\n\t%i not in [0, %i)"
                       );
   }
-  if ((param_1 != 0) && (param_1 != 1)) {
-    bVar1 = BG_GameInterface_GameModeIsMP((GameModeType)param_1);
+  if ((gameMode != 0) && (gameMode != 1)) {
+    bVar1 = BG_GameInterface_GameModeIsMP((GameModeType)gameMode);
     if (bVar1) {
       return 0x73f74;
     }
     uVar3 = 0x71b30;
-    if (param_1 == 3) {
+    if (gameMode == 3) {
       uVar3 = 0x73f74;
     }
   }
@@ -471,15 +472,15 @@ uint __cdecl Live_GetRequiredFlags(int param_1)
 // 140DF0650  Live_SyncOnlineDataFence_UpdateFenceStatus  (online/live_fences.cpp:447)
 // global DVARBOOL_online_fences_should_show_root_fence_not_passing_in_popups 150a51f08 HighGlobal dvar_t * (8)
 
-void __cdecl Live_SyncOnlineDataFence_UpdateFenceStatus(int param_1,int param_2)
+void __cdecl Live_SyncOnlineDataFence_UpdateFenceStatus(int controllerIndex,int gameMode)
 
 {
   dvar_t *pdVar1;
   int iVar2;
-  FenceType FVar3;
+  FenceType fenceType;
   
   pdVar1 = DVARBOOL_online_fences_should_show_root_fence_not_passing_in_popups;
-  if (s_ODSFData[param_1][param_2].shouldCacheFenceStatus != false) {
+  if (s_ODSFData[controllerIndex][gameMode].shouldCacheFenceStatus != false) {
     if (DVARBOOL_online_fences_should_show_root_fence_not_passing_in_popups == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -488,18 +489,18 @@ void __cdecl Live_SyncOnlineDataFence_UpdateFenceStatus(int param_1,int param_2)
     Dvar_CheckFrontendServerThread
               (DVARBOOL_online_fences_should_show_root_fence_not_passing_in_popups);
     if ((pdVar1->current).enabled != false) {
-      FVar3 = FENCE_MAIN_ONLINE_DATA;
-      if (param_2 == 1) {
-        FVar3 = FENCE_SP_ONLINE_DATA;
+      fenceType = FENCE_MAIN_ONLINE_DATA;
+      if (gameMode == 1) {
+        fenceType = FENCE_SP_ONLINE_DATA;
       }
-      else if (param_2 == 2) {
-        FVar3 = FENCE_MP_ONLINE_DATA;
+      else if (gameMode == 2) {
+        fenceType = FENCE_MP_ONLINE_DATA;
       }
-      else if (param_2 == 3) {
-        FVar3 = FENCE_CP_ONLINE_DATA;
+      else if (gameMode == 3) {
+        fenceType = FENCE_CP_ONLINE_DATA;
       }
-      iVar2 = FenceManager_GetRootFenceNotPassingForFenceType(param_1,FVar3);
-      s_ODSFData[param_1][param_2].indexOfRootFenceNotPassing = iVar2;
+      iVar2 = FenceManager_GetRootFenceNotPassingForFenceType(controllerIndex,fenceType);
+      s_ODSFData[controllerIndex][gameMode].indexOfRootFenceNotPassing = iVar2;
     }
   }
   return;
@@ -509,16 +510,16 @@ void __cdecl Live_SyncOnlineDataFence_UpdateFenceStatus(int param_1,int param_2)
 // 140DF0540  Live_SyncOnlineDataFence_SetState  (online/live_fences.cpp:477)
 // global onlineDataFenceFailed register:00000000 HighGlobal bool (1)
 
-void __cdecl Live_SyncOnlineDataFence_SetState(int param_1,int param_2,ODSFState param_3)
+void __cdecl Live_SyncOnlineDataFence_SetState(int controllerIndex,int gameMode,ODSFState state)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\live_fences.cpp",0x1de,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  if (3 < (uint)param_2) {
+  if (3 < (uint)gameMode) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\live_fences.cpp",0x1df,
                        ASSERT_TYPE_ASSERT,
@@ -527,8 +528,8 @@ void __cdecl Live_SyncOnlineDataFence_SetState(int param_1,int param_2,ODSFState
                        "gameMode doesn\'t index static_cast<int>( GameModeType::COUNT )\n\t%i not in [0, %i)"
                       );
   }
-  s_ODSFData[param_1][param_2].state = param_3;
-  if ((byte)(param_3 - REQUESTED) < 3) {
+  s_ODSFData[controllerIndex][gameMode].state = state;
+  if ((byte)(state - REQUESTED) < 3) {
     onlineDataFenceFailed = false;
   }
   return;
@@ -567,7 +568,7 @@ void __cdecl _dynamic_initializer_for__s_syncFlagTimes__(void)
 
 // 140DEE570  Debug_TimeSyncFlags  (online/live_fences.cpp:506)
 
-void __cdecl Debug_TimeSyncFlags(uint param_1)
+void __cdecl Debug_TimeSyncFlags(uint syncFlags)
 
 {
   uint uVar1;
@@ -579,7 +580,7 @@ void __cdecl Debug_TimeSyncFlags(uint param_1)
   pSVar2 = s_syncFlagTimes;
   lVar3 = 0x20;
   do {
-    if ((param_1 & uVar4) == 0) {
+    if ((syncFlags & uVar4) == 0) {
       if ((pSVar2->startTime != 0) && (pSVar2->endTime == 0)) {
         uVar1 = Sys_Milliseconds();
         pSVar2->endTime = uVar1;
@@ -599,14 +600,14 @@ void __cdecl Debug_TimeSyncFlags(uint param_1)
 
 // 140DEEAF0  GetSyncFlagString  (online/live_fences.cpp:526)
 
-char * __cdecl GetSyncFlagString(uint param_1)
+char * __cdecl GetSyncFlagString(uint value)
 
 {
-  if (param_1 < 0x81) {
-    if (param_1 == 0x80) {
+  if (value < 0x81) {
+    if (value == 0x80) {
       return "ODSF_CHALLENGES";
     }
-    switch(param_1) {
+    switch(value) {
     case 0:
       return "ODSF_NONE";
     case 1:
@@ -623,28 +624,28 @@ char * __cdecl GetSyncFlagString(uint param_1)
       return "ODSF_MOTD";
     }
   }
-  else if (param_1 < 0x1001) {
-    if (param_1 == 0x1000) {
+  else if (value < 0x1001) {
+    if (value == 0x1000) {
       return "ODSF_COD_CONTENT_ENUMERATION";
     }
-    if (param_1 == 0x100) {
+    if (value == 0x100) {
       return "ODSF_PUBLISHER_VARS";
     }
-    if (param_1 == 0x200) {
+    if (value == 0x200) {
       return "ODSF_REGIONINFO";
     }
-    if (param_1 == 0x400) {
+    if (value == 0x400) {
       return "ODSF_MATCH_RULES";
     }
   }
   else {
-    if (param_1 == 0x10000) {
+    if (value == 0x10000) {
       return "ODSF_PS_MANIFEST";
     }
-    if (param_1 == 0x20000) {
+    if (value == 0x20000) {
       return "ODSF_INVENTORY";
     }
-    if (param_1 == 0x40000) {
+    if (value == 0x40000) {
       return "ODSF_PROFILE";
     }
   }
@@ -656,24 +657,24 @@ char * __cdecl GetSyncFlagString(uint param_1)
 
 bool __cdecl
 DLog_Event<char_const_*,char_const_*,char_const_*,unsigned_int,char_const_*,unsigned_int>
-          (DLogContext *param_1,char *param_2,char *param_3,char *param_4,char *param_5,uint param_6
-          ,char *param_7,uint param_8)
+          (DLogContext *context,char *name,char *<args_0>,char *<args_1>,char *<args_2>,
+          uint <args_3>,char *<args_4>,uint <args_5>)
 
 {
   bool bVar1;
   
   bVar1 = DLog_IsActive();
   if (bVar1) {
-    bVar1 = DLog_BeginEvent(param_1,param_2);
-    param_1->autoEndEvent = true;
-    if ((((bVar1) && (bVar1 = DLog_String(param_1,param_3,param_4,false), bVar1)) &&
-        (bVar1 = DLog_UInt32(param_1,param_5,param_6), bVar1)) &&
-       (bVar1 = DLog_UInt32(param_1,param_7,param_8), bVar1)) {
+    bVar1 = DLog_BeginEvent(context,name);
+    context->autoEndEvent = true;
+    if ((((bVar1) && (bVar1 = DLog_String(context,<args_0>,<args_1>,false), bVar1)) &&
+        (bVar1 = DLog_UInt32(context,<args_2>,<args_3>), bVar1)) &&
+       (bVar1 = DLog_UInt32(context,<args_4>,<args_5>), bVar1)) {
       return true;
     }
   }
   else {
-    param_1->error = DLOG_ERROR_NOT_ACTIVE;
+    context->error = DLOG_ERROR_NOT_ACTIVE;
   }
   return false;
 }
@@ -686,18 +687,18 @@ DLog_Event<char_const_*,char_const_*,char_const_*,unsigned_int,char_const_*,unsi
 /* WARNING: Function: __chkstk replaced with injection: alloca_probe */
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl DumpTimeSyncData(uint param_1,uint param_2)
+void __cdecl DumpTimeSyncData(uint startTime,uint endTime)
 
 {
   uint uVar1;
-  uint uVar2;
-  bool bVar3;
-  char *pcVar4;
-  uint *puVar5;
+  uint value;
+  bool bVar2;
+  char *value_00;
+  uint *puVar3;
+  uint uVar4;
+  longlong lVar5;
   uint uVar6;
-  longlong lVar7;
-  uint uVar8;
-  uint uVar9;
+  uint uVar7;
   undefined1 auStack_11d8 [32];
   uint local_11b8;
   uint local_11b4;
@@ -707,107 +708,107 @@ void __cdecl DumpTimeSyncData(uint param_1,uint param_2)
   
   local_48 = __security_cookie ^ (ulonglong)auStack_11d8;
   if (bOnce) {
-    puVar5 = &s_syncFlagTimes[0].endTime;
-    uVar8 = 0;
-    uVar9 = 0xffffffff;
-    uVar6 = 1;
-    lVar7 = 0x20;
-    local_11b8 = param_1;
-    local_11b4 = param_2;
+    puVar3 = &s_syncFlagTimes[0].endTime;
+    uVar6 = 0;
+    uVar7 = 0xffffffff;
+    uVar4 = 1;
+    lVar5 = 0x20;
+    local_11b8 = startTime;
+    local_11b4 = endTime;
     do {
-      uVar1 = ((SyncFlagTimes *)(puVar5 + -1))->startTime;
+      uVar1 = ((SyncFlagTimes *)(puVar3 + -1))->startTime;
       if (uVar1 != 0) {
-        uVar2 = *puVar5;
-        if (uVar6 < 0x81) {
-          if (uVar6 == 0x80) {
-            pcVar4 = "ODSF_CHALLENGES";
+        value = *puVar3;
+        if (uVar4 < 0x81) {
+          if (uVar4 == 0x80) {
+            value_00 = "ODSF_CHALLENGES";
           }
           else {
-            switch(uVar6) {
+            switch(uVar4) {
             case 0:
-              pcVar4 = "ODSF_NONE";
+              value_00 = "ODSF_NONE";
               break;
             case 1:
-              pcVar4 = "ODSF_NOT_SIGNED_IN";
+              value_00 = "ODSF_NOT_SIGNED_IN";
               break;
             case 2:
-              pcVar4 = "ODSF_ONLINESERVICES";
+              value_00 = "ODSF_ONLINESERVICES";
               break;
             default:
 switchD_140dee6cc_caseD_3:
-              pcVar4 = "None";
+              value_00 = "None";
               break;
             case 4:
-              pcVar4 = "ODSF_PLAYLISTS";
+              value_00 = "ODSF_PLAYLISTS";
               break;
             case 0x10:
-              pcVar4 = "ODSF_TIME";
+              value_00 = "ODSF_TIME";
               break;
             case 0x20:
-              pcVar4 = "ODSF_MP_STATS";
+              value_00 = "ODSF_MP_STATS";
               break;
             case 0x40:
-              pcVar4 = "ODSF_MOTD";
+              value_00 = "ODSF_MOTD";
             }
           }
         }
-        else if (uVar6 < 0x1001) {
-          if (uVar6 == 0x1000) {
-            pcVar4 = "ODSF_COD_CONTENT_ENUMERATION";
+        else if (uVar4 < 0x1001) {
+          if (uVar4 == 0x1000) {
+            value_00 = "ODSF_COD_CONTENT_ENUMERATION";
           }
-          else if (uVar6 == 0x100) {
-            pcVar4 = "ODSF_PUBLISHER_VARS";
+          else if (uVar4 == 0x100) {
+            value_00 = "ODSF_PUBLISHER_VARS";
           }
-          else if (uVar6 == 0x200) {
-            pcVar4 = "ODSF_REGIONINFO";
+          else if (uVar4 == 0x200) {
+            value_00 = "ODSF_REGIONINFO";
           }
           else {
-            if (uVar6 != 0x400) goto switchD_140dee6cc_caseD_3;
-            pcVar4 = "ODSF_MATCH_RULES";
+            if (uVar4 != 0x400) goto switchD_140dee6cc_caseD_3;
+            value_00 = "ODSF_MATCH_RULES";
           }
         }
-        else if (uVar6 == 0x10000) {
-          pcVar4 = "ODSF_PS_MANIFEST";
+        else if (uVar4 == 0x10000) {
+          value_00 = "ODSF_PS_MANIFEST";
         }
-        else if (uVar6 == 0x20000) {
-          pcVar4 = "ODSF_INVENTORY";
+        else if (uVar4 == 0x20000) {
+          value_00 = "ODSF_INVENTORY";
         }
         else {
-          if (uVar6 != 0x40000) goto switchD_140dee6cc_caseD_3;
-          pcVar4 = "ODSF_PROFILE";
+          if (uVar4 != 0x40000) goto switchD_140dee6cc_caseD_3;
+          value_00 = "ODSF_PROFILE";
         }
-        bVar3 = DLog_IsActive();
-        if (((bVar3) && (bVar3 = DLog_CreateContext(&local_11a8,0,local_1048,0x1000), bVar3)) &&
-           (bVar3 = DLog_IsActive(), bVar3)) {
-          bVar3 = DLog_BeginEvent(&local_11a8,"online_fence_timing");
+        bVar2 = DLog_IsActive();
+        if (((bVar2) && (bVar2 = DLog_CreateContext(&local_11a8,0,local_1048,0x1000), bVar2)) &&
+           (bVar2 = DLog_IsActive(), bVar2)) {
+          bVar2 = DLog_BeginEvent(&local_11a8,"online_fence_timing");
           local_11a8.autoEndEvent = true;
-          if (((bVar3) && (bVar3 = DLog_String(&local_11a8,"key_value",pcVar4,false), bVar3)) &&
-             ((bVar3 = DLog_UInt32(&local_11a8,"starttime_ms",uVar1), bVar3 &&
-              (bVar3 = DLog_UInt32(&local_11a8,"endtime_ms",uVar2), bVar3)))) {
+          if (((bVar2) && (bVar2 = DLog_String(&local_11a8,"key_value",value_00,false), bVar2)) &&
+             ((bVar2 = DLog_UInt32(&local_11a8,"starttime_ms",uVar1), bVar2 &&
+              (bVar2 = DLog_UInt32(&local_11a8,"endtime_ms",value), bVar2)))) {
             DLog_RecordContext(&local_11a8);
           }
         }
-        uVar1 = ((SyncFlagTimes *)(puVar5 + -1))->startTime;
-        if (uVar9 <= ((SyncFlagTimes *)(puVar5 + -1))->startTime) {
-          uVar1 = uVar9;
+        uVar1 = ((SyncFlagTimes *)(puVar3 + -1))->startTime;
+        if (uVar7 <= ((SyncFlagTimes *)(puVar3 + -1))->startTime) {
+          uVar1 = uVar7;
         }
-        uVar9 = uVar1;
-        if (uVar8 < *puVar5) {
-          uVar8 = *puVar5;
+        uVar7 = uVar1;
+        if (uVar6 < *puVar3) {
+          uVar6 = *puVar3;
         }
       }
-      uVar6 = uVar6 << 1 | (uint)((int)uVar6 < 0);
-      puVar5 = puVar5 + 2;
-      lVar7 = lVar7 + -1;
-    } while (lVar7 != 0);
-    bVar3 = DLog_IsActive();
-    if (((bVar3) && (bVar3 = DLog_CreateContext(&local_11a8,0,local_1048,0x1000), bVar3)) &&
-       (bVar3 = DLog_IsActive(), bVar3)) {
-      bVar3 = DLog_BeginEvent(&local_11a8,"online_fence_timing");
+      uVar4 = uVar4 << 1 | (uint)((int)uVar4 < 0);
+      puVar3 = puVar3 + 2;
+      lVar5 = lVar5 + -1;
+    } while (lVar5 != 0);
+    bVar2 = DLog_IsActive();
+    if (((bVar2) && (bVar2 = DLog_CreateContext(&local_11a8,0,local_1048,0x1000), bVar2)) &&
+       (bVar2 = DLog_IsActive(), bVar2)) {
+      bVar2 = DLog_BeginEvent(&local_11a8,"online_fence_timing");
       local_11a8.autoEndEvent = true;
-      if ((((bVar3) && (bVar3 = DLog_String(&local_11a8,"key_value","overall",false), bVar3)) &&
-          (bVar3 = DLog_UInt32(&local_11a8,"starttime_ms",local_11b8), bVar3)) &&
-         (bVar3 = DLog_UInt32(&local_11a8,"endtime_ms",local_11b4), bVar3)) {
+      if ((((bVar2) && (bVar2 = DLog_String(&local_11a8,"key_value","overall",false), bVar2)) &&
+          (bVar2 = DLog_UInt32(&local_11a8,"starttime_ms",local_11b8), bVar2)) &&
+         (bVar2 = DLog_UInt32(&local_11a8,"endtime_ms",local_11b4), bVar2)) {
         DLog_RecordContext(&local_11a8);
       }
     }
@@ -822,7 +823,7 @@ switchD_140dee6cc_caseD_3:
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl Live_SyncOnlineDataFence_PrintSyncFlags(uint param_1)
+void __cdecl Live_SyncOnlineDataFence_PrintSyncFlags(uint flags)
 
 {
   uint uVar1;
@@ -874,7 +875,7 @@ void __cdecl Live_SyncOnlineDataFence_PrintSyncFlags(uint param_1)
   local_50 = "ODSF_UNUSED";
   local_40 = "ODSF_UNUSED";
   do {
-    if ((param_1 & uVar1) != 0) {
+    if ((flags & uVar1) != 0) {
       Com_Printf(0xe,"\t\t%s\n");
     }
     uVar2 = uVar2 + 1;
@@ -888,7 +889,7 @@ void __cdecl Live_SyncOnlineDataFence_PrintSyncFlags(uint param_1)
 // global onlineDataFenceFailed 14b33e5b4 HighGlobal bool (1)
 // global DVARINT_online_data_fence_timeout_ms 150a51260 HighGlobal dvar_t * (8)
 
-void __cdecl Live_SyncOnlineDataFence_Frame(int param_1,int param_2)
+void __cdecl Live_SyncOnlineDataFence_Frame(int controllerIndex,int gameMode)
 
 {
   ODSFState OVar1;
@@ -905,13 +906,13 @@ void __cdecl Live_SyncOnlineDataFence_Frame(int param_1,int param_2)
   
   bVar3 = Com_FrontEnd_IsInFrontEnd();
   if (bVar3) {
-    if (7 < (uint)param_1) {
+    if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\live_fences.cpp",0x299,
                          ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                          "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
     }
-    if (3 < (uint)param_2) {
+    if (3 < (uint)gameMode) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\live_fences.cpp",0x29a,
                          ASSERT_TYPE_ASSERT,
@@ -920,34 +921,34 @@ void __cdecl Live_SyncOnlineDataFence_Frame(int param_1,int param_2)
                          "gameMode doesn\'t index static_cast<int>( GameModeType::COUNT )\n\t%i not in [0, %i)"
                         );
     }
-    OVar1 = s_ODSFData[param_1][param_2].state;
+    OVar1 = s_ODSFData[controllerIndex][gameMode].state;
     if (OVar1 == REQUESTED) {
-      Live_SyncOnlineDataFence_SetState(param_1,param_2,ACTIVE);
+      Live_SyncOnlineDataFence_SetState(controllerIndex,gameMode,ACTIVE);
       iVar6 = Sys_Milliseconds();
-      s_ODSFData[param_1][param_2].startTime = iVar6;
+      s_ODSFData[controllerIndex][gameMode].startTime = iVar6;
     }
     else if (OVar1 != ACTIVE) {
       if (OVar1 != SUCCESS) {
         return;
       }
       uVar4 = Sys_Milliseconds();
-      DumpTimeSyncData(s_ODSFData[param_1][param_2].startTime,uVar4);
-      uVar4 = Live_GetRequiredFlags(param_2);
-      uVar5 = Live_SyncOnlineDataFlags(param_1);
+      DumpTimeSyncData(s_ODSFData[controllerIndex][gameMode].startTime,uVar4);
+      uVar4 = Live_GetRequiredFlags(gameMode);
+      uVar5 = Live_SyncOnlineDataFlags(controllerIndex);
       if ((uVar5 & uVar4) == 0) {
         return;
       }
-      Live_SyncOnlineDataFence_SetState(param_1,param_2,FAILURE);
-      s_ODSFData[param_1][param_2].errorCode = uVar5;
+      Live_SyncOnlineDataFence_SetState(controllerIndex,gameMode,FAILURE);
+      s_ODSFData[controllerIndex][gameMode].errorCode = uVar5;
       Com_Printf(0xe,"\tMissing required flags:\n");
       Live_SyncOnlineDataFence_PrintSyncFlags(uVar5 & uVar4);
       onlineDataFenceFailed = true;
-      Live_SyncOnlineDataFence_UpdateFenceStatus(param_1,param_2);
-      Live_SyncOnlineDataError(param_1);
+      Live_SyncOnlineDataFence_UpdateFenceStatus(controllerIndex,gameMode);
+      Live_SyncOnlineDataError(controllerIndex);
       return;
     }
-    uVar4 = Live_GetRequiredFlags(param_2);
-    uVar5 = Live_SyncOnlineDataFlags(param_1);
+    uVar4 = Live_GetRequiredFlags(gameMode);
+    uVar5 = Live_SyncOnlineDataFlags(controllerIndex);
     uVar10 = 1;
     pSVar9 = s_syncFlagTimes;
     lVar11 = 0x20;
@@ -968,7 +969,7 @@ void __cdecl Live_SyncOnlineDataFence_Frame(int param_1,int param_2)
     } while (lVar11 != 0);
     iVar8 = Sys_Milliseconds();
     pdVar2 = DVARINT_online_data_fence_timeout_ms;
-    iVar6 = s_ODSFData[param_1][param_2].startTime;
+    iVar6 = s_ODSFData[controllerIndex][gameMode].startTime;
     if (DVARINT_online_data_fence_timeout_ms == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -981,14 +982,14 @@ void __cdecl Live_SyncOnlineDataFence_Frame(int param_1,int param_2)
                       );
       Com_Printf(0xe,"\tMissing required flags:\n");
       Live_SyncOnlineDataFence_PrintSyncFlags(uVar5 & uVar4);
-      Live_SyncOnlineDataFence_SetState(param_1,param_2,FAILURE);
-      s_ODSFData[param_1][param_2].errorCode = uVar5;
-      Live_SyncOnlineDataFence_UpdateFenceStatus(param_1,param_2);
-      s_ODSFData[param_1][param_2].shouldCacheFenceStatus = false;
-      Live_SyncOnlineDataError(param_1);
+      Live_SyncOnlineDataFence_SetState(controllerIndex,gameMode,FAILURE);
+      s_ODSFData[controllerIndex][gameMode].errorCode = uVar5;
+      Live_SyncOnlineDataFence_UpdateFenceStatus(controllerIndex,gameMode);
+      s_ODSFData[controllerIndex][gameMode].shouldCacheFenceStatus = false;
+      Live_SyncOnlineDataError(controllerIndex);
     }
     if ((uVar4 & uVar5) == 0) {
-      Live_SyncOnlineDataFence_SetState(param_1,param_2,SUCCESS);
+      Live_SyncOnlineDataFence_SetState(controllerIndex,gameMode,SUCCESS);
     }
   }
   return;
@@ -997,16 +998,17 @@ void __cdecl Live_SyncOnlineDataFence_Frame(int param_1,int param_2)
 
 // 140DF0170  Live_SyncOnlineDataFence_Request  (online/live_fences.cpp:759)
 
-void __cdecl Live_SyncOnlineDataFence_Request(int param_1,int param_2,bool param_3)
+void __cdecl
+Live_SyncOnlineDataFence_Request(int controllerIndex,int gameMode,bool shouldCacheFenceStatus)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\live_fences.cpp",0x2f8,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  if (3 < (uint)param_2) {
+  if (3 < (uint)gameMode) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\live_fences.cpp",0x2f9,
                        ASSERT_TYPE_ASSERT,
@@ -1015,10 +1017,11 @@ void __cdecl Live_SyncOnlineDataFence_Request(int param_1,int param_2,bool param
                        "gameMode doesn\'t index static_cast<int>( GameModeType::COUNT )\n\t%i not in [0, %i)"
                       );
   }
-  if (s_ODSFData[param_1][param_2].state != ACTIVE) {
-    Live_SyncOnlineDataFence_SetState(param_1,param_2,REQUESTED);
-    Live_SyncOnlineDataFence_Frame(param_1,param_2);
-    *(bool *)(((longlong)param_2 + (longlong)param_1 * 4) * 0x14 + 0x14b33e32c) = param_3;
+  if (s_ODSFData[controllerIndex][gameMode].state != ACTIVE) {
+    Live_SyncOnlineDataFence_SetState(controllerIndex,gameMode,REQUESTED);
+    Live_SyncOnlineDataFence_Frame(controllerIndex,gameMode);
+    *(bool *)(((longlong)gameMode + (longlong)controllerIndex * 4) * 0x14 + 0x14b33e32c) =
+         shouldCacheFenceStatus;
   }
   return;
 }
@@ -1026,16 +1029,16 @@ void __cdecl Live_SyncOnlineDataFence_Request(int param_1,int param_2,bool param
 
 // 140DEFED0  Live_SyncOnlineDataFence_GetState  (online/live_fences.cpp:776)
 
-ODSFState __cdecl Live_SyncOnlineDataFence_GetState(int param_1,int param_2)
+ODSFState __cdecl Live_SyncOnlineDataFence_GetState(int controllerIndex,int gameMode)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\live_fences.cpp",0x309,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  if (3 < (uint)param_2) {
+  if (3 < (uint)gameMode) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\live_fences.cpp",0x30a,
                        ASSERT_TYPE_ASSERT,
@@ -1044,22 +1047,22 @@ ODSFState __cdecl Live_SyncOnlineDataFence_GetState(int param_1,int param_2)
                        "gameMode doesn\'t index static_cast<int>( GameModeType::COUNT )\n\t%i not in [0, %i)"
                       );
   }
-  return s_ODSFData[param_1][param_2].state;
+  return s_ODSFData[controllerIndex][gameMode].state;
 }
 
 
 // 140DF0290  Live_SyncOnlineDataFence_ResetState  (online/live_fences.cpp:785)
 
-void __cdecl Live_SyncOnlineDataFence_ResetState(int param_1,int param_2)
+void __cdecl Live_SyncOnlineDataFence_ResetState(int controllerIndex,int gameMode)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\live_fences.cpp",0x312,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  if (3 < (uint)param_2) {
+  if (3 < (uint)gameMode) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\live_fences.cpp",0x313,
                        ASSERT_TYPE_ASSERT,
@@ -1068,23 +1071,23 @@ void __cdecl Live_SyncOnlineDataFence_ResetState(int param_1,int param_2)
                        "gameMode doesn\'t index static_cast<int>( GameModeType::COUNT )\n\t%i not in [0, %i)"
                       );
   }
-  Live_SyncOnlineDataFence_SetState(param_1,param_2,INACTIVE);
+  Live_SyncOnlineDataFence_SetState(controllerIndex,gameMode,INACTIVE);
   return;
 }
 
 
 // 140DEFCE0  Live_SyncOnlineDataFence_GetErrorCode  (online/live_fences.cpp:794)
 
-int __cdecl Live_SyncOnlineDataFence_GetErrorCode(int param_1,int param_2)
+int __cdecl Live_SyncOnlineDataFence_GetErrorCode(int controllerIndex,int gameMode)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\live_fences.cpp",0x31b,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  if (3 < (uint)param_2) {
+  if (3 < (uint)gameMode) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\live_fences.cpp",0x31c,
                        ASSERT_TYPE_ASSERT,
@@ -1093,24 +1096,24 @@ int __cdecl Live_SyncOnlineDataFence_GetErrorCode(int param_1,int param_2)
                        "gameMode doesn\'t index static_cast<int>( GameModeType::COUNT )\n\t%i not in [0, %i)"
                       );
   }
-  return s_ODSFData[param_1][param_2].errorCode;
+  return s_ODSFData[controllerIndex][gameMode].errorCode;
 }
 
 
 // 140DEFDB0  Live_SyncOnlineDataFence_GetRootFenceNotPassing  (online/live_fences.cpp:803)
 
-int __cdecl Live_SyncOnlineDataFence_GetRootFenceNotPassing(int param_1,int param_2)
+int __cdecl Live_SyncOnlineDataFence_GetRootFenceNotPassing(int controllerIndex,int gameMode)
 
 {
   int iVar1;
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\live_fences.cpp",0x324,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  if (3 < (uint)param_2) {
+  if (3 < (uint)gameMode) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\live_fences.cpp",0x325,
                        ASSERT_TYPE_ASSERT,
@@ -1119,12 +1122,12 @@ int __cdecl Live_SyncOnlineDataFence_GetRootFenceNotPassing(int param_1,int para
                        "gameMode doesn\'t index static_cast<int>(GameModeType::COUNT)\n\t%i not in [0, %i)"
                       );
   }
-  iVar1 = s_ODSFData[param_1][param_2].indexOfRootFenceNotPassing;
+  iVar1 = s_ODSFData[controllerIndex][gameMode].indexOfRootFenceNotPassing;
   if (iVar1 == -1) {
-    Live_SyncOnlineDataFence_UpdateFenceStatus(param_1,param_2);
-    iVar1 = s_ODSFData[param_1][param_2].indexOfRootFenceNotPassing;
+    Live_SyncOnlineDataFence_UpdateFenceStatus(controllerIndex,gameMode);
+    iVar1 = s_ODSFData[controllerIndex][gameMode].indexOfRootFenceNotPassing;
   }
-  s_ODSFData[param_1][param_2].shouldCacheFenceStatus = false;
+  s_ODSFData[controllerIndex][gameMode].shouldCacheFenceStatus = false;
   return iVar1;
 }
 
@@ -1135,21 +1138,21 @@ void __cdecl Live_SyncOnlineDataFence_ResetStateForAllControllers(void)
 
 {
   GameModeType GVar1;
-  uint uVar2;
+  uint controllerIndex;
   
   GVar1 = Com_GameMode_GetActiveGameMode();
-  uVar2 = 0;
+  controllerIndex = 0;
   while( true ) {
-    if (7 < uVar2) {
+    if (7 < controllerIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\live_fences.cpp",0x312,
                          ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                          "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
     }
     if (3 < GVar1) break;
-    Live_SyncOnlineDataFence_SetState(uVar2,(uint)GVar1,INACTIVE);
-    uVar2 = uVar2 + 1;
-    if (7 < (int)uVar2) {
+    Live_SyncOnlineDataFence_SetState(controllerIndex,(uint)GVar1,INACTIVE);
+    controllerIndex = controllerIndex + 1;
+    if (7 < (int)controllerIndex) {
       return;
     }
   }
@@ -1165,23 +1168,23 @@ void __cdecl Live_SyncOnlineDataFence_ResetStateForAllControllers(void)
 
 // 140DF0450  Live_SyncOnlineDataFence_ResetStateForAllGameModes  (online/live_fences.cpp:831)
 
-void __cdecl Live_SyncOnlineDataFence_ResetStateForAllGameModes(int param_1)
+void __cdecl Live_SyncOnlineDataFence_ResetStateForAllGameModes(int controllerIndex)
 
 {
-  uint uVar1;
+  uint gameMode;
   
-  uVar1 = 0;
+  gameMode = 0;
   while( true ) {
-    if (7 < (uint)param_1) {
+    if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\live_fences.cpp",0x312,
                          ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                          "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
     }
-    if (3 < uVar1) break;
-    Live_SyncOnlineDataFence_SetState(param_1,uVar1,INACTIVE);
-    uVar1 = uVar1 + 1;
-    if (3 < (int)uVar1) {
+    if (3 < gameMode) break;
+    Live_SyncOnlineDataFence_SetState(controllerIndex,gameMode,INACTIVE);
+    gameMode = gameMode + 1;
+    if (3 < (int)gameMode) {
       return;
     }
   }
@@ -1205,16 +1208,16 @@ void __cdecl Live_PatchFence_Frame(void)
   int iVar3;
   Online_PatchStreamer *pOVar4;
   PatchFenceData *pPVar5;
-  CCSPatchType CVar6;
+  CCSPatchType patchType;
   
   bVar1 = Com_FrontEnd_IsInFrontEnd();
   if (bVar1) {
     pPVar5 = s_patchFenceData;
-    CVar6 = CCS_PATCH;
+    patchType = CCS_PATCH;
     do {
       if (pPVar5->state < FAILURE) {
         pOVar4 = Online_PatchStreamer::GetInstance();
-        PVar2 = Online_PatchStreamer::GetPatchingStatus(pOVar4,CVar6);
+        PVar2 = Online_PatchStreamer::GetPatchingStatus(pOVar4,patchType);
         if (PVar2 == PS_PATCHING_IN_PROGRESS) {
           if (pPVar5->state != ACTIVE) {
             pPVar5->state = ACTIVE;
@@ -1242,9 +1245,9 @@ void __cdecl Live_PatchFence_Frame(void)
           pPVar5->state = UPDATE_NEEDED;
         }
       }
-      CVar6 = CVar6 + CCS_COMMS;
+      patchType = patchType + CCS_COMMS;
       pPVar5 = pPVar5 + 1;
-    } while (CVar6 < COUNT);
+    } while (patchType < COUNT);
   }
   return;
 }
@@ -1252,16 +1255,16 @@ void __cdecl Live_PatchFence_Frame(void)
 
 // 140DEF740  Live_PatchFence_GetState  (online/live_fences.cpp:903)
 
-PatchFenceState __cdecl Live_PatchFence_GetState(CCSPatchType *param_1)
+PatchFenceState __cdecl Live_PatchFence_GetState(CCSPatchType *patchType)
 
 {
-  return s_patchFenceData[*param_1].state;
+  return s_patchFenceData[*patchType].state;
 }
 
 
 // 140DEF760  Live_PatchFence_ResetState  (online/live_fences.cpp:909)
 
-void __cdecl Live_PatchFence_ResetState(CCSPatchType *param_1)
+void __cdecl Live_PatchFence_ResetState(CCSPatchType *patchType)
 
 {
   bool bVar1;
@@ -1269,21 +1272,21 @@ void __cdecl Live_PatchFence_ResetState(CCSPatchType *param_1)
   int iVar3;
   Online_PatchStreamer *pOVar4;
   PatchFenceData *pPVar5;
-  CCSPatchType CVar6;
+  CCSPatchType patchType_00;
   
   pOVar4 = Online_PatchStreamer::GetInstance();
   Online_PatchStreamer::OnFenceReset(pOVar4);
   pPVar5 = s_patchFenceData;
-  if (s_patchFenceData[(int)*param_1].state != ACTIVE) {
-    s_patchFenceData[(int)*param_1].state = ACTIVE;
+  if (s_patchFenceData[(int)*patchType].state != ACTIVE) {
+    s_patchFenceData[(int)*patchType].state = ACTIVE;
   }
   bVar1 = Com_FrontEnd_IsInFrontEnd();
   if (bVar1) {
-    CVar6 = CCS_PATCH;
+    patchType_00 = CCS_PATCH;
     do {
       if (pPVar5->state < FAILURE) {
         pOVar4 = Online_PatchStreamer::GetInstance();
-        PVar2 = Online_PatchStreamer::GetPatchingStatus(pOVar4,CVar6);
+        PVar2 = Online_PatchStreamer::GetPatchingStatus(pOVar4,patchType_00);
         if (PVar2 == PS_PATCHING_IN_PROGRESS) {
           if (pPVar5->state != ACTIVE) {
             pPVar5->state = ACTIVE;
@@ -1311,9 +1314,9 @@ void __cdecl Live_PatchFence_ResetState(CCSPatchType *param_1)
           pPVar5->state = UPDATE_NEEDED;
         }
       }
-      CVar6 = CVar6 + CCS_COMMS;
+      patchType_00 = patchType_00 + CCS_COMMS;
       pPVar5 = pPVar5 + 1;
-    } while (CVar6 < COUNT);
+    } while (patchType_00 < COUNT);
   }
   return;
 }
@@ -1321,24 +1324,24 @@ void __cdecl Live_PatchFence_ResetState(CCSPatchType *param_1)
 
 // 140DEF710  Live_PatchFence_GetProgress  (online/live_fences.cpp:928)
 
-float __cdecl Live_PatchFence_GetProgress(CCSPatchType *param_1)
+float __cdecl Live_PatchFence_GetProgress(CCSPatchType *patchType)
 
 {
   Online_PatchStreamer *this;
   float fVar1;
   
   this = Online_PatchStreamer::GetInstance();
-  fVar1 = Online_PatchStreamer::GetPatchingProgress(this,*param_1);
+  fVar1 = Online_PatchStreamer::GetPatchingProgress(this,*patchType);
   return fVar1;
 }
 
 
 // 140DEF700  Live_PatchFence_GetErrorCode  (online/live_fences.cpp:934)
 
-int __cdecl Live_PatchFence_GetErrorCode(CCSPatchType *param_1)
+int __cdecl Live_PatchFence_GetErrorCode(CCSPatchType *patchType)
 
 {
-  return s_patchFenceData[*param_1].errorCode;
+  return s_patchFenceData[*patchType].errorCode;
 }
 
 

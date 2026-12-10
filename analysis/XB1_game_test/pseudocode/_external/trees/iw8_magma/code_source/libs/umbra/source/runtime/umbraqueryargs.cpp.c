@@ -106,10 +106,10 @@ void __thiscall Umbra::ImpCameraTransform::update(ImpCameraTransform *this)
 
 variable_if_dynamic<__int64,3> * __thiscall
 Eigen::internal::variable_if_dynamic<__int64,3>::variable_if_dynamic<__int64,3>
-          (variable_if_dynamic<__int64,3> *this,long64 param_1)
+          (variable_if_dynamic<__int64,3> *this,long64 v)
 
 {
-  if (param_1 != 3) {
+  if (v != 3) {
     _wassert(L"v == T(Value)",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\external\\eigen3\\eigen\\src\\core\\util\\xprhelper.h"
              ,0x35);
@@ -124,14 +124,14 @@ float __thiscall
 Eigen::MatrixBase<Eigen::Block<Eigen::Matrix<float,4,1,0,4,1>_const_,3,1,0>_>::
 dot<Eigen::Matrix<float,3,1,0,3,1>_>
           (MatrixBase<Eigen::Block<Eigen::Matrix<float,4,1,0,4,1>_const_,3,1,0>_> *this,
-          MatrixBase<Eigen::Matrix<float,3,1,0,3,1>_> *param_1)
+          MatrixBase<Eigen::Matrix<float,3,1,0,3,1>_> *other)
 
 {
   float *pfVar1;
   
   pfVar1 = *(float **)this;
-  return pfVar1[2] * *(float *)(param_1 + 8) + pfVar1[1] * *(float *)(param_1 + 4) +
-         *(float *)param_1 * *pfVar1;
+  return pfVar1[2] * *(float *)(other + 8) + pfVar1[1] * *(float *)(other + 4) +
+         *(float *)other * *pfVar1;
 }
 
 
@@ -144,7 +144,7 @@ DenseBase<Eigen::CwiseUnaryOp<Eigen::internal::scalar_abs_op<float>,Eigen::Block
 visit<Eigen::internal::max_coeff_visitor<Eigen::CwiseUnaryOp<Eigen::internal::scalar_abs_op<float>,Eigen::Block<Eigen::Matrix<float,4,1,0,4,1>,3,1,0>_const_>_>_>
           (DenseBase<Eigen::CwiseUnaryOp<Eigen::internal::scalar_abs_op<float>,Eigen::Block<Eigen::Matrix<float,4,1,0,4,1>,3,1,0>_const_>_>
            *this,max_coeff_visitor<Eigen::CwiseUnaryOp<Eigen::internal::scalar_abs_op<float>,Eigen::Block<Eigen::Matrix<float,4,1,0,4,1>,3,1,0>_const_>_>
-                 *param_1)
+                 *visitor)
 
 {
   float *pfVar1;
@@ -161,18 +161,18 @@ visit<Eigen::internal::max_coeff_visitor<Eigen::CwiseUnaryOp<Eigen::internal::sc
   }
   pfVar1 = *(float **)(pDVar2 + 8);
   fVar4 = ABS(*pfVar1);
-  *(float *)&param_1->field_0x10 = fVar4;
-  *(undefined8 *)param_1 = 0;
-  *(undefined8 *)&param_1->field_0x8 = 0;
+  *(float *)&visitor->field_0x10 = fVar4;
+  *(undefined8 *)visitor = 0;
+  *(undefined8 *)&visitor->field_0x8 = 0;
   fVar3 = ABS(pfVar1[1]);
   if (fVar4 < fVar3) {
-    *(float *)&param_1->field_0x10 = fVar3;
-    *(undefined8 *)param_1 = 1;
+    *(float *)&visitor->field_0x10 = fVar3;
+    *(undefined8 *)visitor = 1;
     fVar4 = fVar3;
   }
   if (fVar4 < ABS(pfVar1[2])) {
-    *(float *)&param_1->field_0x10 = ABS(pfVar1[2]);
-    *(undefined8 *)param_1 = 2;
+    *(float *)&visitor->field_0x10 = ABS(pfVar1[2]);
+    *(undefined8 *)visitor = 2;
   }
   return;
 }
@@ -182,8 +182,8 @@ visit<Eigen::internal::max_coeff_visitor<Eigen::CwiseUnaryOp<Eigen::internal::sc
 
 VisibilityResult * __thiscall
 Umbra::VisibilityResult::VisibilityResult
-          (VisibilityResult *this,QueryContext *param_1,Visibility *param_2,Transformer *param_3,
-          bool param_4)
+          (VisibilityResult *this,QueryContext *ctx,Visibility *params_,Transformer *transform,
+          bool hasDepth)
 
 {
   uint *_Dst;
@@ -202,7 +202,7 @@ Umbra::VisibilityResult::VisibilityResult
   UserList<int> *this_00;
   
   pIVar11 = (ImpOcclusionBuffer *)0x0;
-  this->m_ctx = param_1;
+  this->m_ctx = ctx;
   (this->m_objectDistances).m_buf = (float *)0x0;
   (this->m_objectDistances).m_capacity = 0;
   (this->m_objectDistances).m_size = 0;
@@ -210,8 +210,8 @@ Umbra::VisibilityResult::VisibilityResult
   (this->m_objectContributions).m_capacity = 0;
   (this->m_objectContributions).m_size = 0;
   pIVar10 = pIVar11;
-  if (param_2 != (Visibility *)0x0) {
-    pIVar10 = (ImpOcclusionBuffer *)((ulonglong)(param_2->m_mem + 7) & 0xfffffffffffffff8);
+  if (params_ != (Visibility *)0x0) {
+    pIVar10 = (ImpOcclusionBuffer *)((ulonglong)(params_->m_mem + 7) & 0xfffffffffffffff8);
   }
   piVar3 = *(int **)(pIVar10->m_transformer).m_worldToClip.m[0];
   pIVar4 = pIVar11;
@@ -234,7 +234,7 @@ Umbra::VisibilityResult::VisibilityResult
   this->m_remoteOcclusionBuffer = 0;
   lVar1 = *(longlong *)(pIVar10->m_transformer).m_worldToClip.m[2];
   if ((lVar1 != 0) && (lVar1 == *(longlong *)(pIVar10->m_transformer).m_worldToClip.m[1])) {
-    param_1->m_error = 3;
+    ctx->m_error = 3;
     return this;
   }
   pIVar8 = *(ImpOcclusionBuffer **)(pIVar10->m_transformer).m_worldToClip.m[3];
@@ -314,10 +314,10 @@ Umbra::VisibilityResult::VisibilityResult
     pIVar8 = (ImpOcclusionBuffer *)(lVar1 + 0xfU & 0xfffffffffffffff0);
     this->m_occlusionBuffer = pIVar8;
     pIVar8->m_isValid = true;
-    Transformer::operator=((Transformer *)pIVar8,param_3);
+    Transformer::operator=((Transformer *)pIVar8,transform);
     pIVar8->m_maxZ = 0.0;
     pIVar4 = pIVar8 + 1;
-    if (!param_4) {
+    if (!hasDepth) {
       pIVar4 = pIVar11;
     }
     pIVar8->m_depthBuffer = pIVar4;
@@ -334,14 +334,14 @@ Umbra::VisibilityResult::VisibilityResult
 
 // 14293E590  getSize  (<external>/trees/iw8_magma/code_source/libs/umbra/source/runtime/umbraqueryargs.hpp:107)
 
-int __thiscall Umbra::UserList<int>::getSize(UserList<int> *this,bool param_1)
+int __thiscall Umbra::UserList<int>::getSize(UserList<int> *this,bool clampToCapacity)
 
 {
   int iVar1;
   int iVar2;
   
   iVar1 = this->m_size;
-  if (param_1) {
+  if (clampToCapacity) {
     iVar2 = this->m_capacity;
     if (iVar1 <= this->m_capacity) {
       iVar2 = iVar1;
@@ -357,38 +357,38 @@ int __thiscall Umbra::UserList<int>::getSize(UserList<int> *this,bool param_1)
 Block<Eigen::Matrix<float,4,1,0,4,1>_const_,3,1,0> * __thiscall
 Eigen::Block<Eigen::Matrix<float,4,1,0,4,1>_const_,3,1,0>::
 Block<Eigen::Matrix<float,4,1,0,4,1>_const_,3,1,0>
-          (Block<Eigen::Matrix<float,4,1,0,4,1>_const_,3,1,0> *this,Matrix<float,4,1,0,4,1> *param_1
-          ,long64 param_2,long64 param_3,long64 param_4,long64 param_5)
+          (Block<Eigen::Matrix<float,4,1,0,4,1>_const_,3,1,0> *this,Matrix<float,4,1,0,4,1> *xpr,
+          long64 a_startRow,long64 a_startCol,long64 blockRows,long64 blockCols)
 
 {
-  *(undefined1 **)this = &param_1[param_3].field_0x0 + param_2 * 4;
-  if (param_4 != 3) {
+  *(undefined1 **)this = &xpr[a_startCol].field_0x0 + a_startRow * 4;
+  if (blockRows != 3) {
     _wassert(L"v == T(Value)",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\external\\eigen3\\eigen\\src\\core\\util\\xprhelper.h"
              ,0x35);
   }
-  if (param_5 != 1) {
+  if (blockCols != 1) {
     _wassert(L"v == T(Value)",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\external\\eigen3\\eigen\\src\\core\\util\\xprhelper.h"
              ,0x35);
   }
-  if ((&param_1[param_3].field_0x0 + param_2 * 4 != (undefined1 *)0x0) &&
-     ((param_4 != 3 || (param_5 != 1)))) {
+  if ((&xpr[a_startCol].field_0x0 + a_startRow * 4 != (undefined1 *)0x0) &&
+     ((blockRows != 3 || (blockCols != 1)))) {
     _wassert(L"(dataPtr == 0) || ( nbRows >= 0 && (RowsAtCompileTime == Dynamic || RowsAtCompileTime == nbRows) && nbCols >= 0 && (ColsAtCompileTime == Dynamic || ColsAtCompileTime == nbCols))"
              ,
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\external\\eigen3\\eigen\\src\\core\\mapbase.h"
              ,0x94);
   }
-  *(Matrix<float,4,1,0,4,1> **)&this->field_0x10 = param_1;
+  *(Matrix<float,4,1,0,4,1> **)&this->field_0x10 = xpr;
   *(undefined8 *)&this->field_0x18 = 4;
-  if ((param_4 != 3) || (param_5 != 1)) {
+  if ((blockRows != 3) || (blockCols != 1)) {
     _wassert(L"(RowsAtCompileTime==Dynamic || RowsAtCompileTime==blockRows) && (ColsAtCompileTime==Dynamic || ColsAtCompileTime==blockCols)"
              ,
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\external\\eigen3\\eigen\\src\\core\\block.h"
              ,0x8c);
   }
-  if ((((param_2 < 0) || (param_4 < 0)) || (4 - param_4 < param_2)) ||
-     (((param_3 < 0 || (param_5 < 0)) || (1 - param_5 < param_3)))) {
+  if ((((a_startRow < 0) || (blockRows < 0)) || (4 - blockRows < a_startRow)) ||
+     (((a_startCol < 0 || (blockCols < 0)) || (1 - blockCols < a_startCol)))) {
     _wassert(L"a_startRow >= 0 && blockRows >= 0 && a_startRow <= xpr.rows() - blockRows && a_startCol >= 0 && blockCols >= 0 && a_startCol <= xpr.cols() - blockCols"
              ,
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\external\\eigen3\\eigen\\src\\core\\block.h"
@@ -414,7 +414,7 @@ float __thiscall
 Eigen::
 DenseBase<Eigen::CwiseUnaryOp<Eigen::internal::scalar_abs_op<float>,Eigen::Block<Eigen::Matrix<float,4,1,0,4,1>,3,1,0>_const_>_>
 ::maxCoeff<int>(DenseBase<Eigen::CwiseUnaryOp<Eigen::internal::scalar_abs_op<float>,Eigen::Block<Eigen::Matrix<float,4,1,0,4,1>,3,1,0>_const_>_>
-                *this,int *param_1)
+                *this,int *index)
 
 {
   undefined1 auVar1 [16];
@@ -437,7 +437,7 @@ DenseBase<Eigen::CwiseUnaryOp<Eigen::internal::scalar_abs_op<float>,Eigen::Block
   if (auVar1._0_4_ < ABS(pfVar3[2])) {
     uVar5 = 2;
   }
-  *param_1 = uVar5;
+  *index = uVar5;
   return auVar2._0_4_;
 }
 
@@ -540,7 +540,7 @@ Umbra::getBoxCorner<float>
 
 bool __thiscall
 Umbra::ImpOcclusionBuffer::isAABBVisible
-          (ImpOcclusionBuffer *this,Vector3 *param_1,Vector3 *param_2,float *param_3)
+          (ImpOcclusionBuffer *this,Vector3 *vmn,Vector3 *vmx,float *contribution)
 
 {
   uint uVar1;
@@ -666,10 +666,10 @@ Umbra::ImpOcclusionBuffer::isAABBVisible
   undefined1 auVar79 [64];
   
   local_b8 = __security_cookie ^ (ulonglong)auStackY_208;
-  auVar62 = vinsertps_avx(ZEXT416((uint)param_1->v[0]),ZEXT416((uint)param_1->v[1]),0x10);
-  auVar14 = vinsertps_avx(ZEXT416((uint)param_2->v[0]),ZEXT416((uint)param_2->v[1]),0x10);
-  auVar15 = vinsertps_avx(auVar62,ZEXT416((uint)param_1->v[2]),0x20);
-  auVar14 = vinsertps_avx(auVar14,ZEXT416((uint)param_2->v[2]),0x20);
+  auVar62 = vinsertps_avx(ZEXT416((uint)vmn->v[0]),ZEXT416((uint)vmn->v[1]),0x10);
+  auVar14 = vinsertps_avx(ZEXT416((uint)vmx->v[0]),ZEXT416((uint)vmx->v[1]),0x10);
+  auVar15 = vinsertps_avx(auVar62,ZEXT416((uint)vmn->v[2]),0x20);
+  auVar14 = vinsertps_avx(auVar14,ZEXT416((uint)vmx->v[2]),0x20);
   auVar62 = *(undefined1 (*) [16])(this->m_transformer).m_predictionSIMD.m128_f32;
   auVar84 = ZEXT464(0x3f800000);
   auVar15 = vinsertps_avx(auVar15,auVar84._0_16_,0x30);
@@ -680,8 +680,8 @@ Umbra::ImpOcclusionBuffer::isAABBVisible
   fStack_1c0 = auVar62._8_4_ + auVar14._8_4_;
   fStack_1bc = auVar62._12_4_ + auVar14._12_4_;
   p_Var9 = &local_1b8;
-  if (param_3 != (float *)0x0) {
-    p_Var9 = (__m128 *)param_3;
+  if (contribution != (float *)0x0) {
+    p_Var9 = (__m128 *)contribution;
   }
   p_Var9->m128_f32[0] = 0.0;
   local_1d8._4_4_ = local_1c8._4_4_;
@@ -1306,12 +1306,12 @@ Umbra::flattenToFace<float>
 
 Matrix<float,3,1,0,3,1> * __thiscall
 Eigen::Matrix<float,3,1,0,3,1>::Matrix<float,3,1,0,3,1>
-          (Matrix<float,3,1,0,3,1> *this,Matrix<float,3,1,0,3,1> *param_1)
+          (Matrix<float,3,1,0,3,1> *this,Matrix<float,3,1,0,3,1> *other)
 
 {
-  *(undefined4 *)this = *(undefined4 *)param_1;
-  *(undefined4 *)&this->field_0x4 = *(undefined4 *)&param_1->field_0x4;
-  *(undefined4 *)&this->field_0x8 = *(undefined4 *)&param_1->field_0x8;
+  *(undefined4 *)this = *(undefined4 *)other;
+  *(undefined4 *)&this->field_0x4 = *(undefined4 *)&other->field_0x4;
+  *(undefined4 *)&this->field_0x8 = *(undefined4 *)&other->field_0x8;
   return this;
 }
 
@@ -1328,20 +1328,20 @@ void __thiscall Umbra::DepthBuffer::~DepthBuffer(DepthBuffer *this)
 
 // 14293B260  deleteArray<unsigned_int>  (<external>/trees/iw8_magma/code_source/libs/umbra/source/common/umbraprivatedefs.hpp:315)
 
-void * __cdecl Umbra::deleteArray<unsigned_int>(uint *param_1)
+void * __cdecl Umbra::deleteArray<unsigned_int>(uint *t)
 
 {
-  if (param_1 == (uint *)0x0) {
+  if (t == (uint *)0x0) {
     _wassert(L"t",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraprivatedefs.hpp"
              ,0x13c);
   }
-  if ((int)param_1[-4] < 0) {
+  if ((int)t[-4] < 0) {
     _wassert(L"n >= 0",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraprivatedefs.hpp"
              ,0x13f);
   }
-  return param_1 + -4;
+  return t + -4;
 }
 
 
@@ -1352,8 +1352,7 @@ void * __cdecl Umbra::deleteArray<unsigned_int>(uint *param_1)
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 
 bool __thiscall
-Umbra::ImpOcclusionBuffer::isAABBFullyVisible
-          (ImpOcclusionBuffer *this,Vector3 *param_1,Vector3 *param_2)
+Umbra::ImpOcclusionBuffer::isAABBFullyVisible(ImpOcclusionBuffer *this,Vector3 *vmn,Vector3 *vmx)
 
 {
   uint uVar1;
@@ -1403,11 +1402,11 @@ Umbra::ImpOcclusionBuffer::isAABBFullyVisible
   undefined1 auVar21 [16];
   undefined1 auVar25 [64];
   
-  auVar24 = vinsertps_avx(ZEXT416((uint)param_1->v[0]),ZEXT416((uint)param_1->v[1]),0x10);
-  auVar11 = vinsertps_avx(auVar24,ZEXT416((uint)param_1->v[2]),0x20);
+  auVar24 = vinsertps_avx(ZEXT416((uint)vmn->v[0]),ZEXT416((uint)vmn->v[1]),0x10);
+  auVar11 = vinsertps_avx(auVar24,ZEXT416((uint)vmn->v[2]),0x20);
   auVar24 = *(undefined1 (*) [16])(this->m_transformer).m_predictionSIMD.m128_f32;
-  auVar12 = vinsertps_avx(ZEXT416((uint)param_2->v[0]),ZEXT416((uint)param_2->v[1]),0x10);
-  auVar12 = vinsertps_avx(auVar12,ZEXT416((uint)param_2->v[2]),0x20);
+  auVar12 = vinsertps_avx(ZEXT416((uint)vmx->v[0]),ZEXT416((uint)vmx->v[1]),0x10);
+  auVar12 = vinsertps_avx(auVar12,ZEXT416((uint)vmx->v[2]),0x20);
   auVar39 = ZEXT464(0x3f800000);
   auVar11 = vinsertps_avx(auVar11,auVar39._0_16_,0x30);
   auVar12 = vinsertps_avx(auVar12,auVar39._0_16_,0x30);
@@ -1670,7 +1669,7 @@ Eigen::
 DenseBase<Eigen::CwiseBinaryOp<Eigen::internal::scalar_conj_product_op<float,float>,Eigen::Block<Eigen::Matrix<float,4,1,0,4,1>_const_,3,1,0>_const_,Eigen::Matrix<float,3,1,0,3,1>_const_>_>
 ::redux<Eigen::internal::scalar_sum_op<float>_>
           (DenseBase<Eigen::CwiseBinaryOp<Eigen::internal::scalar_conj_product_op<float,float>,Eigen::Block<Eigen::Matrix<float,4,1,0,4,1>_const_,3,1,0>_const_,Eigen::Matrix<float,3,1,0,3,1>_const_>_>
-           *this,scalar_sum_op<float> *param_1)
+           *this,scalar_sum_op<float> *func)
 
 {
   float *pfVar1;
@@ -1705,35 +1704,37 @@ DenseBase<Eigen::CwiseBinaryOp<Eigen::internal::scalar_conj_product_op<float,flo
 
 bool __thiscall
 Umbra::ImpOcclusionBuffer::isAARectVisible
-          (ImpOcclusionBuffer *this,Vector2 *param_1,Vector2 *param_2,float param_3)
+          (ImpOcclusionBuffer *this,Vector2 *clipMin,Vector2 *clipMax,float deviceZ)
 
 {
   bool bVar1;
-  Vector2i VVar2;
-  Vector2i VVar3;
+  Vector2i rasterMax;
+  Vector2i rasterMin;
   undefined1 in_register_000012c4 [60];
-  undefined1 auVar4 [64];
+  undefined1 auVar2 [64];
   Vector2 local_res8;
   Vector2 local_28 [4];
   
-  auVar4._4_60_ = in_register_000012c4;
-  auVar4._0_4_ = param_3;
-  auVar4 = ZEXT1664(auVar4._0_16_);
+  auVar2._4_60_ = in_register_000012c4;
+  auVar2._0_4_ = deviceZ;
+  auVar2 = ZEXT1664(auVar2._0_16_);
   if (this->m_depthBuffer == (void *)0x0) {
     bVar1 = true;
   }
   else {
     if ((this->m_transformer).m_depthRange == 1) {
-      auVar4 = ZEXT464((uint)((param_3 + 1.0) * 0.5));
+      auVar2 = ZEXT464((uint)((deviceZ + 1.0) * 0.5));
     }
-    if ((auVar4._0_4_ < 0.0) || (1.0 < auVar4._0_4_)) {
+    if ((auVar2._0_4_ < 0.0) || (1.0 < auVar2._0_4_)) {
       _wassert(L"isDepthInputValid(f)",
                L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraqueryargs.hpp"
                ,0x188);
     }
-    VVar2 = Transformer::transformClipXYToRaster(&this->m_transformer,&local_res8,SUB81(param_2,0));
-    VVar3 = Transformer::transformClipXYToRaster(&this->m_transformer,local_28,SUB81(param_1,0));
-    bVar1 = isPixelAARectVisible<0>(this,(Vector2i *)VVar3,(Vector2i *)VVar2,auVar4._0_4_);
+    rasterMax = Transformer::transformClipXYToRaster
+                          (&this->m_transformer,&local_res8,SUB81(clipMax,0));
+    rasterMin = Transformer::transformClipXYToRaster(&this->m_transformer,local_28,SUB81(clipMin,0))
+    ;
+    bVar1 = isPixelAARectVisible<0>(this,(Vector2i *)rasterMin,(Vector2i *)rasterMax,auVar2._0_4_);
   }
   return bVar1;
 }
@@ -1743,35 +1744,37 @@ Umbra::ImpOcclusionBuffer::isAARectVisible
 
 bool __thiscall
 Umbra::ImpOcclusionBuffer::isAARectFullyVisible
-          (ImpOcclusionBuffer *this,Vector2 *param_1,Vector2 *param_2,float param_3)
+          (ImpOcclusionBuffer *this,Vector2 *clipMin,Vector2 *clipMax,float deviceZ)
 
 {
   bool bVar1;
-  Vector2i VVar2;
-  Vector2i VVar3;
+  Vector2i rasterMax;
+  Vector2i rasterMin;
   undefined1 in_register_000012c4 [60];
-  undefined1 auVar4 [64];
+  undefined1 auVar2 [64];
   Vector2 local_res8;
   Vector2 local_28 [4];
   
-  auVar4._4_60_ = in_register_000012c4;
-  auVar4._0_4_ = param_3;
-  auVar4 = ZEXT1664(auVar4._0_16_);
+  auVar2._4_60_ = in_register_000012c4;
+  auVar2._0_4_ = deviceZ;
+  auVar2 = ZEXT1664(auVar2._0_16_);
   if (this->m_depthBuffer == (void *)0x0) {
     bVar1 = true;
   }
   else {
     if ((this->m_transformer).m_depthRange == 1) {
-      auVar4 = ZEXT464((uint)((param_3 + 1.0) * 0.5));
+      auVar2 = ZEXT464((uint)((deviceZ + 1.0) * 0.5));
     }
-    if ((auVar4._0_4_ < 0.0) || (1.0 < auVar4._0_4_)) {
+    if ((auVar2._0_4_ < 0.0) || (1.0 < auVar2._0_4_)) {
       _wassert(L"isDepthInputValid(f)",
                L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraqueryargs.hpp"
                ,0x188);
     }
-    VVar2 = Transformer::transformClipXYToRaster(&this->m_transformer,&local_res8,SUB81(param_2,0));
-    VVar3 = Transformer::transformClipXYToRaster(&this->m_transformer,local_28,SUB81(param_1,0));
-    bVar1 = isPixelAARectVisible<1>(this,(Vector2i *)VVar3,(Vector2i *)VVar2,auVar4._0_4_);
+    rasterMax = Transformer::transformClipXYToRaster
+                          (&this->m_transformer,&local_res8,SUB81(clipMax,0));
+    rasterMin = Transformer::transformClipXYToRaster(&this->m_transformer,local_28,SUB81(clipMin,0))
+    ;
+    bVar1 = isPixelAARectVisible<1>(this,(Vector2i *)rasterMin,(Vector2i *)rasterMax,auVar2._0_4_);
   }
   return bVar1;
 }
@@ -1787,7 +1790,7 @@ Umbra::ImpOcclusionBuffer::isAARectFullyVisible
 
 bool __thiscall
 Umbra::ImpOcclusionBuffer::isPixelAARectVisible<1>
-          (ImpOcclusionBuffer *this,Vector2i *param_1,Vector2i *param_2,float param_3)
+          (ImpOcclusionBuffer *this,Vector2i *rasterMin,Vector2i *rasterMax,float depth)
 
 {
   uint uVar1;
@@ -1832,7 +1835,7 @@ Umbra::ImpOcclusionBuffer::isPixelAARectVisible<1>
   ulonglong local_d8;
   
   auVar21._4_60_ = in_register_000012c4;
-  auVar21._0_4_ = param_3;
+  auVar21._0_4_ = depth;
   local_130 = 0xfffffffffffffffe;
   local_d8 = __security_cookie ^ (ulonglong)auStackY_168;
   auVar21 = ZEXT1664(auVar21._0_16_);
@@ -1843,26 +1846,26 @@ Umbra::ImpOcclusionBuffer::isPixelAARectVisible<1>
   }
   local_138.i = 0;
   pVVar7 = &local_138;
-  if (0 < param_1->i) {
-    pVVar7 = param_1;
+  if (0 < rasterMin->i) {
+    pVVar7 = rasterMin;
   }
   uVar1 = pVVar7->i;
   local_138.i = 0x40;
   pVVar7 = &local_138;
-  if (param_2->i < 0x40) {
-    pVVar7 = param_2;
+  if (rasterMax->i < 0x40) {
+    pVVar7 = rasterMax;
   }
   uVar2 = pVVar7->i;
   local_138.i = 0;
   pVVar7 = &local_138;
-  if (0 < param_1->j) {
-    pVVar7 = (Vector2i *)&param_1->j;
+  if (0 < rasterMin->j) {
+    pVVar7 = (Vector2i *)&rasterMin->j;
   }
   uVar3 = pVVar7->i;
   local_138.i = 0x40;
   pVVar7 = &local_138;
-  if (param_2->j < 0x40) {
-    pVVar7 = (Vector2i *)&param_2->j;
+  if (rasterMax->j < 0x40) {
+    pVVar7 = (Vector2i *)&rasterMax->j;
   }
   uVar4 = pVVar7->i;
   if (((int)uVar1 < (int)uVar2) && ((int)uVar3 < (int)uVar4)) {
@@ -2019,7 +2022,7 @@ LAB_14293b99f:
 
 bool __thiscall
 Umbra::ImpOcclusionBuffer::isPixelAARectVisible<0>
-          (ImpOcclusionBuffer *this,Vector2i *param_1,Vector2i *param_2,float param_3)
+          (ImpOcclusionBuffer *this,Vector2i *rasterMin,Vector2i *rasterMax,float depth)
 
 {
   uint uVar1;
@@ -2065,7 +2068,7 @@ Umbra::ImpOcclusionBuffer::isPixelAARectVisible<0>
   ulonglong local_d8;
   
   auVar21._4_60_ = in_register_000012c4;
-  auVar21._0_4_ = param_3;
+  auVar21._0_4_ = depth;
   local_138 = 0xfffffffffffffffe;
   local_d8 = __security_cookie ^ (ulonglong)auStackY_188;
   auVar21 = ZEXT1664(auVar21._0_16_);
@@ -2076,26 +2079,26 @@ Umbra::ImpOcclusionBuffer::isPixelAARectVisible<0>
   }
   local_158[0].i = 0;
   pVVar7 = local_158;
-  if (0 < param_1->i) {
-    pVVar7 = param_1;
+  if (0 < rasterMin->i) {
+    pVVar7 = rasterMin;
   }
   uVar1 = pVVar7->i;
   local_158[0].i = 0x40;
   pVVar7 = local_158;
-  if (param_2->i < 0x40) {
-    pVVar7 = param_2;
+  if (rasterMax->i < 0x40) {
+    pVVar7 = rasterMax;
   }
   uVar2 = pVVar7->i;
   local_158[0].i = 0;
   pVVar7 = local_158;
-  if (0 < param_1->j) {
-    pVVar7 = (Vector2i *)&param_1->j;
+  if (0 < rasterMin->j) {
+    pVVar7 = (Vector2i *)&rasterMin->j;
   }
   uVar3 = pVVar7->i;
   local_158[0].i = 0x40;
   pVVar7 = local_158;
-  if (param_2->j < 0x40) {
-    pVVar7 = (Vector2i *)&param_2->j;
+  if (rasterMax->j < 0x40) {
+    pVVar7 = (Vector2i *)&rasterMax->j;
   }
   uVar4 = pVVar7->i;
   if (((int)uVar1 < (int)uVar2) && ((int)uVar3 < (int)uVar4)) {
@@ -2251,7 +2254,7 @@ Eigen::DenseBase<Eigen::Matrix<float,3,1,0,3,1>_>::
 checkTransposeAliasing<Eigen::CwiseUnaryOp<Eigen::internal::scalar_quotient1_op<float>,Eigen::CwiseBinaryOp<Eigen::internal::scalar_sum_op<float>,Eigen::Matrix<float,3,1,0,3,1>_const_,Eigen::Matrix<float,3,1,0,3,1>_const_>_const_>_>
           (DenseBase<Eigen::Matrix<float,3,1,0,3,1>_> *this,
           CwiseUnaryOp<Eigen::internal::scalar_quotient1_op<float>,Eigen::CwiseBinaryOp<Eigen::internal::scalar_sum_op<float>,Eigen::Matrix<float,3,1,0,3,1>_const_,Eigen::Matrix<float,3,1,0,3,1>_const_>_const_>
-          *param_1)
+          *other)
 
 {
   return;
@@ -2263,7 +2266,7 @@ checkTransposeAliasing<Eigen::CwiseUnaryOp<Eigen::internal::scalar_quotient1_op<
 void __thiscall
 Eigen::DenseBase<Eigen::Matrix<float,3,1,0,3,1>_>::
 checkTransposeAliasing<Eigen::Matrix<float,3,1,0,3,1>_>
-          (DenseBase<Eigen::Matrix<float,3,1,0,3,1>_> *this,Matrix<float,3,1,0,3,1> *param_1)
+          (DenseBase<Eigen::Matrix<float,3,1,0,3,1>_> *this,Matrix<float,3,1,0,3,1> *other)
 
 {
   return;
@@ -2275,7 +2278,7 @@ checkTransposeAliasing<Eigen::Matrix<float,3,1,0,3,1>_>
 void __thiscall
 Eigen::DenseBase<Eigen::Matrix<float,4,1,0,4,1>_>::
 checkTransposeAliasing<Eigen::Matrix<float,4,1,0,4,1>_>
-          (DenseBase<Eigen::Matrix<float,4,1,0,4,1>_> *this,Matrix<float,4,1,0,4,1> *param_1)
+          (DenseBase<Eigen::Matrix<float,4,1,0,4,1>_> *this,Matrix<float,4,1,0,4,1> *other)
 
 {
   return;
@@ -2289,7 +2292,7 @@ Eigen::DenseBase<Eigen::Matrix<float,3,1,0,3,1>_>::
 lazyAssign<Eigen::CwiseUnaryOp<Eigen::internal::scalar_quotient1_op<float>,Eigen::CwiseBinaryOp<Eigen::internal::scalar_sum_op<float>,Eigen::Matrix<float,3,1,0,3,1>_const_,Eigen::Matrix<float,3,1,0,3,1>_const_>_const_>_>
           (DenseBase<Eigen::Matrix<float,3,1,0,3,1>_> *this,
           DenseBase<Eigen::CwiseUnaryOp<Eigen::internal::scalar_quotient1_op<float>,Eigen::CwiseBinaryOp<Eigen::internal::scalar_sum_op<float>,Eigen::Matrix<float,3,1,0,3,1>_const_,Eigen::Matrix<float,3,1,0,3,1>_const_>_const_>_>
-          *param_1)
+          *other)
 
 {
   float *pfVar1;
@@ -2306,10 +2309,9 @@ lazyAssign<Eigen::CwiseUnaryOp<Eigen::internal::scalar_quotient1_op<float>,Eigen
   
   pDVar5 = (DenseBase<Eigen::CwiseUnaryOp<Eigen::internal::scalar_quotient1_op<float>,Eigen::CwiseBinaryOp<Eigen::internal::scalar_sum_op<float>,Eigen::Matrix<float,3,1,0,3,1>_const_,Eigen::Matrix<float,3,1,0,3,1>_const_>_const_>_>
             *)0x0;
-  pDVar6 = param_1 + -1;
-  if (param_1 ==
-      (DenseBase<Eigen::CwiseUnaryOp<Eigen::internal::scalar_quotient1_op<float>,Eigen::CwiseBinaryOp<Eigen::internal::scalar_sum_op<float>,Eigen::Matrix<float,3,1,0,3,1>_const_,Eigen::Matrix<float,3,1,0,3,1>_const_>_const_>_>
-       *)0x0) {
+  pDVar6 = other + -1;
+  if (other == (DenseBase<Eigen::CwiseUnaryOp<Eigen::internal::scalar_quotient1_op<float>,Eigen::CwiseBinaryOp<Eigen::internal::scalar_sum_op<float>,Eigen::Matrix<float,3,1,0,3,1>_const_,Eigen::Matrix<float,3,1,0,3,1>_const_>_const_>_>
+                *)0x0) {
     pDVar6 = pDVar5;
   }
   pDVar3 = pDVar6;
@@ -2366,12 +2368,12 @@ lazyAssign<Eigen::CwiseUnaryOp<Eigen::internal::scalar_quotient1_op<float>,Eigen
 Matrix<float,3,1,0,3,1> * __thiscall
 Eigen::DenseBase<Eigen::Matrix<float,3,1,0,3,1>_>::lazyAssign<Eigen::Matrix<float,3,1,0,3,1>_>
           (DenseBase<Eigen::Matrix<float,3,1,0,3,1>_> *this,
-          DenseBase<Eigen::Matrix<float,3,1,0,3,1>_> *param_1)
+          DenseBase<Eigen::Matrix<float,3,1,0,3,1>_> *other)
 
 {
-  *(undefined4 *)this = *(undefined4 *)param_1;
-  *(undefined4 *)(this + 4) = *(undefined4 *)(param_1 + 4);
-  *(undefined4 *)(this + 8) = *(undefined4 *)(param_1 + 8);
+  *(undefined4 *)this = *(undefined4 *)other;
+  *(undefined4 *)(this + 4) = *(undefined4 *)(other + 4);
+  *(undefined4 *)(this + 8) = *(undefined4 *)(other + 8);
   return (Matrix<float,3,1,0,3,1> *)this;
 }
 
@@ -2381,13 +2383,13 @@ Eigen::DenseBase<Eigen::Matrix<float,3,1,0,3,1>_>::lazyAssign<Eigen::Matrix<floa
 Matrix<float,4,1,0,4,1> * __thiscall
 Eigen::DenseBase<Eigen::Matrix<float,4,1,0,4,1>_>::lazyAssign<Eigen::Matrix<float,4,1,0,4,1>_>
           (DenseBase<Eigen::Matrix<float,4,1,0,4,1>_> *this,
-          DenseBase<Eigen::Matrix<float,4,1,0,4,1>_> *param_1)
+          DenseBase<Eigen::Matrix<float,4,1,0,4,1>_> *other)
 
 {
   undefined8 uVar1;
   
-  uVar1 = *(undefined8 *)(param_1 + 8);
-  *(undefined8 *)this = *(undefined8 *)param_1;
+  uVar1 = *(undefined8 *)(other + 8);
+  *(undefined8 *)this = *(undefined8 *)other;
   *(undefined8 *)(this + 8) = uVar1;
   return (Matrix<float,4,1,0,4,1> *)this;
 }
@@ -2396,31 +2398,30 @@ Eigen::DenseBase<Eigen::Matrix<float,4,1,0,4,1>_>::lazyAssign<Eigen::Matrix<floa
 // 14293E3A0  dumpDebugBuffer  (<external>/trees/iw8_magma/code_source/libs/umbra/source/runtime/umbraqueryargs.cpp:508)
 
 ErrorCode __thiscall
-Umbra::ImpOcclusionBuffer::dumpDebugBuffer
-          (ImpOcclusionBuffer *this,void *param_1,BufferDesc *param_2)
+Umbra::ImpOcclusionBuffer::dumpDebugBuffer(ImpOcclusionBuffer *this,void *out,BufferDesc *desc)
 
 {
   Format FVar1;
   ErrorCode EVar2;
   
-  if (param_1 == (void *)0x0) {
+  if (out == (void *)0x0) {
     return ERROR_INVALID_POINTER;
   }
-  if ((param_2->width != 0x40) || (param_2->height != 0x40)) {
+  if ((desc->width != 0x40) || (desc->height != 0x40)) {
     return ERROR_INVALID_DIMENSIONS;
   }
-  FVar1 = param_2->format;
-  if (param_2->stride < (int)((FVar1 & 0xff) * 8)) {
+  FVar1 = desc->format;
+  if (desc->stride < (int)((FVar1 & 0xff) * 8)) {
     return ERROR_INVALID_STRIDE;
   }
   if (FVar1 != FORMAT_HISTOGRAM_8BPP) {
     if (FVar1 != FORMAT_NDC_FLOAT) {
       return ERROR_INVALID_FORMAT;
     }
-    EVar2 = dumpFloat(this,param_1,param_2);
+    EVar2 = dumpFloat(this,out,desc);
     return EVar2;
   }
-  EVar2 = dump8bpp(this,param_1,param_2);
+  EVar2 = dump8bpp(this,out,desc);
   return EVar2;
 }
 
@@ -2428,7 +2429,7 @@ Umbra::ImpOcclusionBuffer::dumpDebugBuffer
 // 14293E410  dumpFloat  (<external>/trees/iw8_magma/code_source/libs/umbra/source/runtime/umbraqueryargs.cpp:538)
 
 ErrorCode __thiscall
-Umbra::ImpOcclusionBuffer::dumpFloat(ImpOcclusionBuffer *this,float *param_1,BufferDesc *param_2)
+Umbra::ImpOcclusionBuffer::dumpFloat(ImpOcclusionBuffer *this,float *out,BufferDesc *desc)
 
 {
   float fVar1;
@@ -2490,8 +2491,8 @@ Umbra::ImpOcclusionBuffer::dumpFloat(ImpOcclusionBuffer *this,float *param_1,Buf
       do {
         lVar21 = 4;
         pfVar17 = pfVar22;
-        pfVar18 = param_1;
-        if (((ulonglong)param_1 & 0xf) == 0) {
+        pfVar18 = out;
+        if (((ulonglong)out & 0xf) == 0) {
           do {
             fVar1 = *pfVar17;
             fVar2 = pfVar17[1];
@@ -2570,7 +2571,7 @@ Umbra::ImpOcclusionBuffer::dumpFloat(ImpOcclusionBuffer *this,float *param_1,Buf
           } while (lVar21 != 0);
         }
         pfVar22 = pfVar22 + 4;
-        param_1 = (float *)((longlong)param_1 + (longlong)param_2->stride);
+        out = (float *)((longlong)out + (longlong)desc->stride);
         lVar23 = lVar23 + -1;
       } while (lVar23 != 0);
       pfVar19 = pfVar19 + 0x100;
@@ -2590,7 +2591,7 @@ Umbra::ImpOcclusionBuffer::dumpFloat(ImpOcclusionBuffer *this,float *param_1,Buf
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 
 ErrorCode __thiscall
-Umbra::ImpOcclusionBuffer::dump8bpp(ImpOcclusionBuffer *this,uchar *param_1,BufferDesc *param_2)
+Umbra::ImpOcclusionBuffer::dump8bpp(ImpOcclusionBuffer *this,uchar *out,BufferDesc *desc)
 
 {
   float fVar1;
@@ -2698,9 +2699,9 @@ Umbra::ImpOcclusionBuffer::dump8bpp(ImpOcclusionBuffer *this,uchar *param_1,Buff
     EVar6 = ERROR_INVALID_POINTER;
   }
   else {
-    local_b38 = param_1;
+    local_b38 = out;
     local_b30 = pauVar17;
-    local_b28 = param_2;
+    local_b28 = desc;
     memset(local_ae8,0,0x800);
     fVar67 = (this->m_transformer).m_frustumPlanes[0].v[1];
     fVar65 = (this->m_transformer).m_frustumPlanes[0].v[0];
@@ -2792,7 +2793,7 @@ Umbra::ImpOcclusionBuffer::dump8bpp(ImpOcclusionBuffer *this,uchar *param_1,Buff
     fVar37 = local_b48._8_4_;
     fVar38 = local_b48._12_4_;
     if ((((fVar39 == fVar67) && (fVar65 == fVar67)) && (fVar37 == fVar67)) && (fVar38 == fVar67)) {
-      memset(param_1,0xff,0x1000);
+      memset(out,0xff,0x1000);
     }
     else {
       local_c8 = unaff_XMM14_Qa;
@@ -3200,8 +3201,7 @@ LAB_14293e04b:
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 
-void __thiscall
-Umbra::ImpOcclusionBuffer::visualizeHull(ImpOcclusionBuffer *this,QueryContext *param_1)
+void __thiscall Umbra::ImpOcclusionBuffer::visualizeHull(ImpOcclusionBuffer *this,QueryContext *ctx)
 
 {
   uint uVar1;
@@ -3260,7 +3260,7 @@ Umbra::ImpOcclusionBuffer::visualizeHull(ImpOcclusionBuffer *this,QueryContext *
     local_178._16_8_ = *(undefined8 *)(this->m_transformer).m_worldToClip.m[1];
     local_178._24_8_ = *(undefined8 *)((this->m_transformer).m_worldToClip.m[1] + 2);
     unique0x0000d700 = *(undefined1 (*) [32])((this->m_transformer).m_worldToClip.m + 2);
-    local_1a0 = param_1;
+    local_1a0 = ctx;
     Matrix4x4::invert((Matrix4x4 *)local_178,(Matrix4x4 *)local_178);
     local_1e8 = 0;
     do {
@@ -3488,7 +3488,7 @@ Umbra::ImpOcclusionBuffer::visualizeHull(ImpOcclusionBuffer *this,QueryContext *
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __thiscall
-Umbra::ImpOcclusionBuffer::combine(ImpOcclusionBuffer *this,ImpOcclusionBuffer *param_1)
+Umbra::ImpOcclusionBuffer::combine(ImpOcclusionBuffer *this,ImpOcclusionBuffer *other)
 
 {
   int iVar1;
@@ -3527,12 +3527,12 @@ Umbra::ImpOcclusionBuffer::combine(ImpOcclusionBuffer *this,ImpOcclusionBuffer *
   
   local_f0 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStackY_158;
-  uVar15 = (param_1->m_transformer).m_scissor.i;
-  uVar3 = (param_1->m_transformer).m_scissor.j;
-  uVar12 = (param_1->m_transformer).m_scissor.k;
-  uVar4 = (param_1->m_transformer).m_scissor.l;
-  if (this->m_maxZ < param_1->m_maxZ) {
-    this->m_maxZ = param_1->m_maxZ;
+  uVar15 = (other->m_transformer).m_scissor.i;
+  uVar3 = (other->m_transformer).m_scissor.j;
+  uVar12 = (other->m_transformer).m_scissor.k;
+  uVar4 = (other->m_transformer).m_scissor.l;
+  if (this->m_maxZ < other->m_maxZ) {
+    this->m_maxZ = other->m_maxZ;
   }
   if ((uVar15 & 3) != 0) {
     _wassert(L"(rect.i & (BlockSize - 1)) == 0",
@@ -3575,7 +3575,7 @@ Umbra::ImpOcclusionBuffer::combine(ImpOcclusionBuffer *this,ImpOcclusionBuffer *
     local_110.l = uVar8;
   }
   Transformer::setScissor(&this->m_transformer,&local_110);
-  if ((this->m_depthBuffer != (void *)0x0) && (param_1->m_depthBuffer != (void *)0x0)) {
+  if ((this->m_depthBuffer != (void *)0x0) && (other->m_depthBuffer != (void *)0x0)) {
     local_98 = (undefined1  [16])0x0;
     uVar19 = 0x3f800000;
     local_88 = 0x3f800000;
@@ -3591,7 +3591,7 @@ Umbra::ImpOcclusionBuffer::combine(ImpOcclusionBuffer *this,ImpOcclusionBuffer *
     local_d0[0] = 0;
     local_98._8_8_ = this + 1;
     local_84 = 0;
-    local_e8._8_8_ = param_1 + 1;
+    local_e8._8_8_ = other + 1;
     local_d4 = 0;
     iVar14 = (int)uVar4 >> 2;
     uVar12 = (int)uVar12 >> 2;

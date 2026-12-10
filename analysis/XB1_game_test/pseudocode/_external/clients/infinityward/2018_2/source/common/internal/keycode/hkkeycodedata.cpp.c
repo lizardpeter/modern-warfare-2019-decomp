@@ -5,14 +5,14 @@
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
 hkResult __cdecl
-hkSingletonUtil::initWith<hkKeycodeDataBase,hkKeycodeData>(hkRefPtr<hkKeycodeDataBase> *param_1)
+hkSingletonUtil::initWith<hkKeycodeDataBase,hkKeycodeData>(hkRefPtr<hkKeycodeDataBase> *ptr)
 
 {
   hkReferencedObject *this;
   hkMemoryRouter *phVar1;
   hkReferencedObject *phVar2;
   
-  if (param_1->m_ptr == (hkKeycodeDataBase *)0x0) {
+  if (ptr->m_ptr == (hkKeycodeDataBase *)0x0) {
     phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
     if (phVar1 == (hkMemoryRouter *)0x0) {
       phVar1 = hkMemoryRouter::s_fallbackRouter;
@@ -28,12 +28,12 @@ hkSingletonUtil::initWith<hkKeycodeDataBase,hkKeycodeData>(hkRefPtr<hkKeycodeDat
       phVar2->_padding_ = (longlong)hkKeycodeData::vftable;
       hkString::memSet(phVar2 + 1,0,0xa0a);
     }
-    this = (hkReferencedObject *)param_1->m_ptr;
+    this = (hkReferencedObject *)ptr->m_ptr;
     if (phVar2 != this) {
       if (this != (hkReferencedObject *)0x0) {
         hkReferencedObject::removeReference(this);
       }
-      param_1->m_ptr = (hkKeycodeDataBase *)phVar2;
+      ptr->m_ptr = (hkKeycodeDataBase *)phVar2;
     }
     return (hkResult)0;
   }
@@ -45,50 +45,50 @@ hkSingletonUtil::initWith<hkKeycodeDataBase,hkKeycodeData>(hkRefPtr<hkKeycodeDat
 // global singleton 1564af7a8 HighGlobal RefPtrNoDtor<hkKeycodeDataBase> (8)
 // global s_linkedProducts register:00000000 HighGlobal uint (4)
 
-uint __cdecl hkVersionUtils::linkProduct(Products param_1)
+uint __cdecl hkVersionUtils::linkProduct(Products product)
 
 {
-  char *pcVar1;
-  hkBool hVar2;
-  int iVar3;
+  char *src;
+  hkBool hVar1;
+  int iVar2;
   undefined7 extraout_var;
-  char *pcVar4;
+  char *pcVar3;
   
-  hVar2 = hkBaseSystem::isInitialized();
-  if (*(char *)CONCAT71(extraout_var,hVar2.m_bool) != '\0') {
-    pcVar1 = (char *)((ulonglong)param_1 * 0x101 + 0x18 + (longlong)hkKeycodeDataBase::singleton);
-    pcVar4 = (char *)0x0;
-    if (pcVar1 != (char *)0x0) {
-      iVar3 = hkString::strLen(pcVar1);
-      pcVar4 = pcVar1 + iVar3;
+  hVar1 = hkBaseSystem::isInitialized();
+  if (*(char *)CONCAT71(extraout_var,hVar1.m_bool) != '\0') {
+    src = (char *)((ulonglong)product * 0x101 + 0x18 + (longlong)hkKeycodeDataBase::singleton);
+    pcVar3 = (char *)0x0;
+    if (src != (char *)0x0) {
+      iVar2 = hkString::strLen(src);
+      pcVar3 = src + iVar2;
     }
-    if (pcVar1 == pcVar4) {
+    if (src == pcVar3) {
       return 0;
     }
   }
-  hkKeycodeData::s_linkedProducts = hkKeycodeData::s_linkedProducts | 1 << (param_1 & 0x1f);
+  hkKeycodeData::s_linkedProducts = hkKeycodeData::s_linkedProducts | 1 << (product & 0x1f);
   return hkKeycodeData::s_linkedProducts;
 }
 
 
 // 142C1D9F0  quit<hkKeycodeDataBase>  (<external>/clients/infinityward/2018_2/source/common/base/object/hksingleton.h:36)
 
-hkResult __cdecl hkSingletonUtil::quit<hkKeycodeDataBase>(hkRefPtr<hkKeycodeDataBase> *param_1)
+hkResult __cdecl hkSingletonUtil::quit<hkKeycodeDataBase>(hkRefPtr<hkKeycodeDataBase> *ptr)
 
 {
   hkReferencedObject *this;
   hkReferencedObject *this_00;
   
-  this = (hkReferencedObject *)param_1->m_ptr;
+  this = (hkReferencedObject *)ptr->m_ptr;
   this_00 = (hkReferencedObject *)0x0;
   if (this != (hkReferencedObject *)0x0) {
     hkReferencedObject::addReference(this);
-    this_00 = (hkReferencedObject *)param_1->m_ptr;
+    this_00 = (hkReferencedObject *)ptr->m_ptr;
   }
   if (this_00 != (hkReferencedObject *)0x0) {
     hkReferencedObject::removeReference(this_00);
   }
-  param_1->m_ptr = (hkKeycodeDataBase *)0x0;
+  ptr->m_ptr = (hkKeycodeDataBase *)0x0;
   if (this != (hkReferencedObject *)0x0) {
     hkReferencedObject::removeReference(this);
   }

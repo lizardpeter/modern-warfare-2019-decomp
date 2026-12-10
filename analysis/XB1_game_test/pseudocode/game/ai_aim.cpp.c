@@ -16,41 +16,41 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 140C90A50  AI_DrawDebugAccuracy  (game/ai_aim.cpp:53)
 
-void __cdecl AI_DrawDebugAccuracy(vec3_t *param_1,float param_2,float param_3)
+void __cdecl AI_DrawDebugAccuracy(vec3_t *pos,float scale,float rowHeight)
 
 {
   char (*pacVar1) [32];
-  char (*pacVar2) [32];
-  vec4_t *pvVar3;
-  longlong lVar4;
+  char (*text) [32];
+  vec4_t *color;
+  longlong lVar2;
   
   pacVar1 = debugAccuracyStrings;
-  pvVar3 = debugAccuracyColors;
-  pacVar2 = debugAccuracyStrings;
-  lVar4 = 0xb;
+  color = debugAccuracyColors;
+  text = debugAccuracyStrings;
+  lVar2 = 0xb;
   do {
     if ((*pacVar1)[0] != '\0') {
-      G_Main_AddDebugString(param_1,pvVar3,param_2,*pacVar2);
+      G_Main_AddDebugString(pos,color,scale,*text);
     }
-    pacVar2 = pacVar2 + 1;
-    pvVar3 = pvVar3 + 1;
+    text = text + 1;
+    color = color + 1;
     pacVar1 = pacVar1 + 1;
-    param_1->v[2] = param_1->v[2] - param_3;
-    lVar4 = lVar4 + -1;
-  } while (lVar4 != 0);
+    pos->v[2] = pos->v[2] - rowHeight;
+    lVar2 = lVar2 + -1;
+  } while (lVar2 != 0);
   return;
 }
 
 
 // 140C90A10  Com_sprintf_truncate<32>  (<external>/workspace/iw8/shared/codware/core/core_string.h:71)
 
-int __cdecl Com_sprintf_truncate<32>(char (*param_1) [32],char *param_2)
+int __cdecl Com_sprintf_truncate<32>(char (*dest) [32],char *fmt)
 
 {
   int iVar1;
   char local_res18 [16];
   
-  iVar1 = Com_vsprintf_truncate(*param_1,0x20,0x20,param_2,local_res18);
+  iVar1 = Com_vsprintf_truncate(*dest,0x20,0x20,fmt,local_res18);
   return iVar1;
 }
 
@@ -88,21 +88,21 @@ int __cdecl Com_sprintf_truncate<32>(char (*param_1) [32],char *param_2)
 
 float __cdecl
 AICommonInterface::GetAccuracyFraction
-          (ai_common_t *param_1,float param_2,Weapon *param_3,WeapAccuracyType param_4)
+          (ai_common_t *self,float dist,Weapon *r_weapon,WeapAccuracyType accuracyType)
 
 {
   ushort uVar1;
   WeaponCompleteDef *pWVar2;
   undefined1 auVar3 [16];
-  char *pcVar4;
-  float fVar5;
-  undefined1 auVar6 [64];
+  char *fmt;
+  float fVar4;
+  undefined1 auVar5 [64];
   undefined1 auStackY_4b8 [32];
   char local_478 [1024];
   ulonglong local_78;
   
   local_78 = __security_cookie ^ (ulonglong)auStackY_4b8;
-  uVar1 = param_3->weaponIdx;
+  uVar1 = r_weapon->weaponIdx;
   if (uVar1 == 0) {
     return 0.0;
   }
@@ -118,55 +118,55 @@ AICommonInterface::GetAccuracyFraction
                        ASSERT_TYPE_ASSERT,"(bg_weaponCompleteDefs[weaponIndex])","%s");
   }
   pWVar2 = bg_weaponCompleteDefs[uVar1];
-  if (WEAP_ACCURACY_AI_VS_PLAYER < param_4) {
+  if (WEAP_ACCURACY_AI_VS_PLAYER < accuracyType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_aim.cpp",0x67,
                        ASSERT_TYPE_ASSERT,
                        "(accuracyType >= WEAP_ACCURACY_AI_VS_AI && accuracyType < WEAP_ACCURACY_COUNT)"
                        ,"%s");
   }
-  if (((pWVar2->accuracyGraphKnots[(int)param_4] != (vec2_t *)0x0) &&
-      (pWVar2->accuracyGraphKnotCount[(int)param_4] != 0)) &&
-     (pWVar2->accuracyGraphKnots[(int)param_4]
-      [(ulonglong)pWVar2->accuracyGraphKnotCount[(int)param_4] - 1].v[0] != 1.0)) {
-    BG_GetWeaponName(param_3,local_478,0x400);
+  if (((pWVar2->accuracyGraphKnots[(int)accuracyType] != (vec2_t *)0x0) &&
+      (pWVar2->accuracyGraphKnotCount[(int)accuracyType] != 0)) &&
+     (pWVar2->accuracyGraphKnots[(int)accuracyType]
+      [(ulonglong)pWVar2->accuracyGraphKnotCount[(int)accuracyType] - 1].v[0] != 1.0)) {
+    BG_GetWeaponName(r_weapon,local_478,0x400);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_aim.cpp",0x68,
                        ASSERT_TYPE_ASSERT,
                        "(weapCompleteDef->accuracyGraphKnots[accuracyType] == 0 || weapCompleteDef->accuracyGraphKnotCount[accuracyType] == 0 || weapCompleteDef->accuracyGraphKnots[accuracyType][weapCompleteDef->accuracyGraphKnotCount[accuracyType] - 1][0] == 1.0f)"
                        ,"%s\n\tweapon \'%s\' has invalid graph...max range %f != 1.0.");
   }
-  auVar3 = vminss_avx(ZEXT416((uint)(param_2 * 0.00025)),SUB6416(ZEXT464(0x3f800000),0));
-  fVar5 = auVar3._0_4_;
-  auVar6 = ZEXT1664(auVar3);
-  if ((pWVar2->accuracyGraphKnots[(int)param_4] != (vec2_t *)0x0) &&
-     (pWVar2->accuracyGraphKnotCount[(int)param_4] != 0)) goto LAB_140c91574;
-  BG_GetWeaponName(param_3,local_478,0x400);
-  fVar5 = auVar6._0_4_;
-  if (param_4 == WEAP_ACCURACY_AI_VS_AI) {
-    if (param_1 != (ai_common_t *)0x0) {
+  auVar3 = vminss_avx(ZEXT416((uint)(dist * 0.00025)),SUB6416(ZEXT464(0x3f800000),0));
+  fVar4 = auVar3._0_4_;
+  auVar5 = ZEXT1664(auVar3);
+  if ((pWVar2->accuracyGraphKnots[(int)accuracyType] != (vec2_t *)0x0) &&
+     (pWVar2->accuracyGraphKnotCount[(int)accuracyType] != 0)) goto LAB_140c91574;
+  BG_GetWeaponName(r_weapon,local_478,0x400);
+  fVar4 = auVar5._0_4_;
+  if (accuracyType == WEAP_ACCURACY_AI_VS_AI) {
+    if (self != (ai_common_t *)0x0) {
       Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143e15b80);
-      fVar5 = auVar6._0_4_;
+      fVar4 = auVar5._0_4_;
       goto LAB_140c91574;
     }
-    pcVar4 = "\x1f(DEV ERROR %u) \x1fNo \'AI vs AI\' accuracy graph for weapon \'%s\'";
+    fmt = "\x1f(DEV ERROR %u) \x1fNo \'AI vs AI\' accuracy graph for weapon \'%s\'";
   }
   else {
-    if (param_4 != WEAP_ACCURACY_AI_VS_PLAYER) goto LAB_140c91574;
-    if (param_1 != (ai_common_t *)0x0) {
+    if (accuracyType != WEAP_ACCURACY_AI_VS_PLAYER) goto LAB_140c91574;
+    if (self != (ai_common_t *)0x0) {
       Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143e15c30);
-      fVar5 = auVar6._0_4_;
+      fVar4 = auVar5._0_4_;
       goto LAB_140c91574;
     }
-    pcVar4 = "\x1f(DEV ERROR %u) \x1fNo \'AI vs Player\' accuracy graph for weapon \'%s\'";
+    fmt = "\x1f(DEV ERROR %u) \x1fNo \'AI vs Player\' accuracy graph for weapon \'%s\'";
   }
-  Com_Error_impl(ERR_DROP,(ObfuscateErrorText)pcVar4);
-  fVar5 = auVar6._0_4_;
+  Com_Error_impl(ERR_DROP,(ObfuscateErrorText)fmt);
+  fVar4 = auVar5._0_4_;
 LAB_140c91574:
-  fVar5 = GraphGetValueFromFraction
-                    ((uint)pWVar2->accuracyGraphKnotCount[(int)param_4],
-                     pWVar2->accuracyGraphKnots[(int)param_4],fVar5);
-  return fVar5;
+  fVar4 = GraphGetValueFromFraction
+                    ((uint)pWVar2->accuracyGraphKnotCount[(int)accuracyType],
+                     pWVar2->accuracyGraphKnots[(int)accuracyType],fVar4);
+  return fVar4;
 }
 
 
@@ -192,7 +192,7 @@ LAB_140c91574:
 
 float __thiscall
 AICommonInterface::GetWeaponAccuracy
-          (AICommonInterface *this,sentient_s *param_1,Weapon *param_2,WeapAccuracyType param_3)
+          (AICommonInterface *this,sentient_s *enemy,Weapon *r_weapon,WeapAccuracyType accuracyType)
 
 {
   dvar_t *pdVar1;
@@ -208,17 +208,17 @@ AICommonInterface::GetWeaponAccuracy
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_aim.cpp",0xa0,
                        ASSERT_TYPE_ASSERT,"(m_pAI)","%s");
   }
-  if (param_1 == (sentient_s *)0x0) {
+  if (enemy == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_aim.cpp",0xa1,
                        ASSERT_TYPE_ASSERT,"(enemy)","%s");
   }
-  if (param_1->ent == (gentity_s *)0x0) {
+  if (enemy->ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_aim.cpp",0xa2,
                        ASSERT_TYPE_ASSERT,"(enemy->ent)","%s");
   }
-  if (WEAP_ACCURACY_AI_VS_PLAYER < param_3) {
+  if (WEAP_ACCURACY_AI_VS_PLAYER < accuracyType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_aim.cpp",0xa3,
                        ASSERT_TYPE_ASSERT,
@@ -226,12 +226,12 @@ AICommonInterface::GetWeaponAccuracy
                        "accuracyType doesn\'t index WEAP_ACCURACY_COUNT\n\t%i not in [0, %i)");
   }
   Sentient_GetOrigin(this->m_pAI->sentient,&local_68);
-  Sentient_GetOrigin(param_1,&local_58);
+  Sentient_GetOrigin(enemy,&local_58);
   pdVar1 = DVARFLT_ai_accuracyDistScale;
   fVar2 = SQRT((local_68.v[1] - local_58.v[1]) * (local_68.v[1] - local_58.v[1]) +
                (local_68.v[0] - local_58.v[0]) * (local_68.v[0] - local_58.v[0]) +
                (local_68.v[2] - local_58.v[2]) * (local_68.v[2] - local_58.v[2]));
-  if (param_3 == WEAP_ACCURACY_AI_VS_PLAYER) {
+  if (accuracyType == WEAP_ACCURACY_AI_VS_PLAYER) {
     if (DVARFLT_ai_accuracyDistScale == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -240,7 +240,7 @@ AICommonInterface::GetWeaponAccuracy
     Dvar_CheckFrontendServerThread(DVARFLT_ai_accuracyDistScale);
     fVar2 = fVar2 * (pdVar1->current).value;
   }
-  fVar2 = GetAccuracyFraction(this->m_pAI,fVar2,param_2,param_3);
+  fVar2 = GetAccuracyFraction(this->m_pAI,fVar2,r_weapon,accuracyType);
   if ((0.0 <= fVar2) && (fVar2 <= 1.0)) {
     return fVar2;
   }
@@ -270,13 +270,13 @@ AICommonInterface::GetWeaponAccuracy
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-float __thiscall AICommonInterface::GetMaxMountCover(AICommonInterface *this,playerState_s *param_1)
+float __thiscall AICommonInterface::GetMaxMountCover(AICommonInterface *this,playerState_s *enemyPs)
 
 {
   undefined1 auVar1 [16];
-  GHandler *pGVar2;
-  undefined1 auVar3 [16];
-  float fVar4;
+  GHandler *handler;
+  undefined1 auVar2 [16];
+  float fVar3;
   undefined1 auStackY_178 [32];
   vec3_t local_148;
   float local_138;
@@ -295,27 +295,27 @@ float __thiscall AICommonInterface::GetMaxMountCover(AICommonInterface *this,pla
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_aim.cpp",0xb9,
                        ASSERT_TYPE_ASSERT,"(m_pAI)","%s");
   }
-  if (param_1 != (playerState_s *)0x0) {
-    if ((param_1->mountState).mountFraction <= 0.0) {
+  if (enemyPs != (playerState_s *)0x0) {
+    if ((enemyPs->mountState).mountFraction <= 0.0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_aim.cpp",0xbb,
                          ASSERT_TYPE_ASSERT,"(0.0f < enemyPs->mountState.mountFraction)","%s");
     }
     (**(code **)(this->_padding_ + 0x88))(this,&local_138);
-    pGVar2 = GHandler::getHandler();
-    MountSurfaceProperties::Initialize(&local_d0,(BgHandler *)pGVar2,&(param_1->mountState).surface)
-    ;
-    BG_ContextMount_CalcMountPoint((BgHandler *)pGVar2,&local_d0,&local_128);
-    if ((param_1->mountState).surface.type == MOUNT_TYPE_TOP) {
-      BG_ContextMount_CalcMountVectors((BgHandler *)pGVar2,&local_d0,&local_148,&local_e0,&local_f0)
-      ;
+    handler = GHandler::getHandler();
+    MountSurfaceProperties::Initialize
+              (&local_d0,(BgHandler *)handler,&(enemyPs->mountState).surface);
+    BG_ContextMount_CalcMountPoint((BgHandler *)handler,&local_d0,&local_128);
+    if ((enemyPs->mountState).surface.type == MOUNT_TYPE_TOP) {
+      BG_ContextMount_CalcMountVectors
+                ((BgHandler *)handler,&local_d0,&local_148,&local_e0,&local_f0);
       local_118._0_4_ = -local_148.v[0];
       local_118._8_4_ = -local_148.v[2];
       local_118._4_4_ = -local_148.v[1];
     }
     else {
-      AnglesToAxis(&param_1->viewangles,&local_118);
-      if (1 < (param_1->mountState).surface.type - MOUNT_TYPE_LEFT) {
+      AnglesToAxis(&enemyPs->viewangles,&local_118);
+      if (1 < (enemyPs->mountState).surface.type - MOUNT_TYPE_LEFT) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_aim.cpp",0xd6,
                            ASSERT_TYPE_ASSERT,
@@ -326,20 +326,20 @@ float __thiscall AICommonInterface::GetMaxMountCover(AICommonInterface *this,pla
     local_138 = local_138 - local_128.v[0];
     local_134 = local_134 - local_128.v[1];
     local_130 = local_130 - local_128.v[2];
-    fVar4 = local_134 * local_134 + local_138 * local_138 + local_130 * local_130;
-    if (1e-06 < fVar4) {
-      auVar3 = ZEXT416((uint)SQRT(fVar4));
-      auVar1 = vcmpss_avx(auVar3,ZEXT416(0x80000000),2);
-      auVar1 = vblendvps_avx(auVar3,SUB6416(ZEXT464(0x3f800000),0),auVar1);
-      fVar4 = 1.0 / auVar1._0_4_;
-      fVar4 = I_fclamp((local_134 * fVar4 * (float)local_118._4_4_ +
-                        local_138 * fVar4 * (float)local_118._0_4_ +
-                       local_130 * fVar4 * (float)local_118._8_4_) * 2.0,0.0,1.0);
+    fVar3 = local_134 * local_134 + local_138 * local_138 + local_130 * local_130;
+    if (1e-06 < fVar3) {
+      auVar2 = ZEXT416((uint)SQRT(fVar3));
+      auVar1 = vcmpss_avx(auVar2,ZEXT416(0x80000000),2);
+      auVar1 = vblendvps_avx(auVar2,SUB6416(ZEXT464(0x3f800000),0),auVar1);
+      fVar3 = 1.0 / auVar1._0_4_;
+      fVar3 = I_fclamp((local_134 * fVar3 * (float)local_118._4_4_ +
+                        local_138 * fVar3 * (float)local_118._0_4_ +
+                       local_130 * fVar3 * (float)local_118._8_4_) * 2.0,0.0,1.0);
     }
     else {
-      fVar4 = 0.0;
+      fVar3 = 0.0;
     }
-    return fVar4;
+    return fVar3;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_aim.cpp",0xba,
@@ -365,7 +365,7 @@ float __thiscall AICommonInterface::GetMaxMountCover(AICommonInterface *this,pla
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
 float __thiscall
-AICommonInterface::GetPlayerStanceAccuracy(AICommonInterface *this,sentient_s *param_1)
+AICommonInterface::GetPlayerStanceAccuracy(AICommonInterface *this,sentient_s *enemy)
 
 {
   float fVar1;
@@ -380,35 +380,35 @@ AICommonInterface::GetPlayerStanceAccuracy(AICommonInterface *this,sentient_s *p
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_aim.cpp",0xf1,
                        ASSERT_TYPE_ASSERT,"(m_pAI)","%s");
   }
-  if (param_1 == (sentient_s *)0x0) {
+  if (enemy == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_aim.cpp",0xf2,
                        ASSERT_TYPE_ASSERT,"(enemy)","%s");
   }
-  if (param_1->ent == (gentity_s *)0x0) {
+  if (enemy->ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_aim.cpp",0xf3,
                        ASSERT_TYPE_ASSERT,"(enemy->ent)","%s");
   }
-  if (param_1->ent->client == (gclient_s *)0x0) {
+  if (enemy->ent->client == (gclient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_aim.cpp",0xf4,
                        ASSERT_TYPE_ASSERT,"(enemy->ent->client)","%s");
   }
   bVar3 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-          TestFlagInternal(&(param_1->ent->client->ps).pm_flags,ACTIVE,0);
+          TestFlagInternal(&(enemy->ent->client->ps).pm_flags,ACTIVE,0);
   auVar6 = ZEXT464(0x3f800000);
   if (bVar3) {
     fVar4 = 0.5;
   }
   else {
     bVar3 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-            TestFlagInternal(&(param_1->ent->client->ps).pm_flags,ACTIVE,1);
+            TestFlagInternal(&(enemy->ent->client->ps).pm_flags,ACTIVE,1);
     auVar2 = vpcmpeqd_avx(ZEXT116(bVar3),ZEXT416(0));
     auVar2 = vblendvps_avx(SUB6416(ZEXT464(0x3f400000),0),auVar6._0_16_,auVar2);
     fVar4 = auVar2._0_4_;
   }
-  fVar1 = (param_1->ent->client->ps).mountState.mountFraction;
+  fVar1 = (enemy->ent->client->ps).mountState.mountFraction;
   fVar5 = auVar6._0_4_;
   if (0.0 < fVar1) {
     if (fVar5 < fVar1) {
@@ -420,7 +420,7 @@ AICommonInterface::GetPlayerStanceAccuracy(AICommonInterface *this,sentient_s *p
                          "enemy->ent->client->ps.mountState.mountFraction not in [0.0f, 1.0f]\n\t%g not in [%g, %g]"
                         );
     }
-    fVar1 = (param_1->ent->client->ps).mountState.mountFraction;
+    fVar1 = (enemy->ent->client->ps).mountState.mountFraction;
     fVar4 = (fVar5 - fVar1) * fVar4 + fVar1;
   }
   if ((0.0 <= fVar4) && (fVar4 <= fVar5)) {
@@ -455,7 +455,7 @@ AICommonInterface::GetPlayerStanceAccuracy(AICommonInterface *this,sentient_s *p
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
 float __thiscall
-AICommonInterface::GetPlayerMovementAccuracy(AICommonInterface *this,sentient_s *param_1)
+AICommonInterface::GetPlayerMovementAccuracy(AICommonInterface *this,sentient_s *enemy)
 
 {
   gclient_s *pgVar1;
@@ -487,23 +487,23 @@ AICommonInterface::GetPlayerMovementAccuracy(AICommonInterface *this,sentient_s 
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_aim.cpp",0x118,
                        ASSERT_TYPE_ASSERT,"(m_pAI)","%s");
   }
-  if (param_1 == (sentient_s *)0x0) {
+  if (enemy == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_aim.cpp",0x119,
                        ASSERT_TYPE_ASSERT,"(enemy)","%s");
   }
-  if (param_1->ent == (gentity_s *)0x0) {
+  if (enemy->ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_aim.cpp",0x11a,
                        ASSERT_TYPE_ASSERT,"(enemy->ent)","%s");
   }
-  if (param_1->ent->client == (gclient_s *)0x0) {
+  if (enemy->ent->client == (gclient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_aim.cpp",0x11b,
                        ASSERT_TYPE_ASSERT,"(enemy->ent->client)","%s");
   }
   Sentient_GetOrigin(this->m_pAI->sentient,&local_d8);
-  Sentient_GetOrigin(param_1,&local_e8);
+  Sentient_GetOrigin(enemy,&local_e8);
   fVar6 = local_e8.v[0] - local_d8.v[0];
   fVar17 = local_e8.v[1] - local_d8.v[1];
   fVar18 = local_e8.v[2] - local_d8.v[2];
@@ -520,7 +520,7 @@ AICommonInterface::GetPlayerMovementAccuracy(AICommonInterface *this,sentient_s 
   pdVar3 = DVARFLT_player_zeroGravSpeed;
   if (cVar5 == '\0') {
     fVar7 = 0.0;
-    pgVar1 = param_1->ent->client;
+    pgVar1 = enemy->ent->client;
     fVar6 = I_fclamp(ABS((fVar17 * (pgVar1->ps).velocity.v[0] - fVar6 * (pgVar1->ps).velocity.v[1])
                          + fVar18 * (pgVar1->ps).velocity.v[2]),0.0,250.0);
     fVar15 = auVar16._0_4_;
@@ -542,7 +542,7 @@ AICommonInterface::GetPlayerMovementAccuracy(AICommonInterface *this,sentient_s 
     }
     Dvar_CheckFrontendServerThread(DVARFLT_player_zeroGravBoostScalar);
     fVar7 = 0.0;
-    pgVar1 = param_1->ent->client;
+    pgVar1 = enemy->ent->client;
     fVar11 = (pgVar1->ps).velocity.v[0];
     fVar13 = (pgVar1->ps).velocity.v[2];
     fVar14 = (pgVar1->ps).velocity.v[1];
@@ -558,8 +558,8 @@ AICommonInterface::GetPlayerMovementAccuracy(AICommonInterface *this,sentient_s 
     fVar6 = fVar15 - fVar9 * (fVar15 - ABS(fVar14 * auVar12._0_4_ * fVar17 + fVar6 * fVar11 +
                                            fVar18 * fVar13));
   }
-  auVar2 = vpcmpeqd_avx(ZEXT416((uint)(int)(param_1->ent->client->ps).groundEntityNum),
-                        ZEXT416(0x7ff));
+  auVar2 = vpcmpeqd_avx(ZEXT416((uint)(int)(enemy->ent->client->ps).groundEntityNum),ZEXT416(0x7ff))
+  ;
   auVar2 = vblendvps_avx(SUB6416(ZEXT464(0x3e99999a),0),SUB6416(ZEXT464(0x3f333333),0),auVar2);
   auVar2 = vmaxss_avx(auVar2,ZEXT416((uint)fVar6));
   fVar6 = auVar2._0_4_;
@@ -593,7 +593,7 @@ AICommonInterface::GetPlayerMovementAccuracy(AICommonInterface *this,sentient_s 
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
 float __thiscall
-AICommonInterface::GetPlayerSightAccuracy(AICommonInterface *this,sentient_s *param_1)
+AICommonInterface::GetPlayerSightAccuracy(AICommonInterface *this,sentient_s *enemy)
 
 {
   gclient_s *pgVar1;
@@ -622,19 +622,19 @@ AICommonInterface::GetPlayerSightAccuracy(AICommonInterface *this,sentient_s *pa
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_aim.cpp",0x15e,
                        ASSERT_TYPE_ASSERT,"(m_pAI)","%s");
   }
-  if (param_1 == (sentient_s *)0x0) {
+  if (enemy == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_aim.cpp",0x15f,
                        ASSERT_TYPE_ASSERT,"(enemy)","%s");
   }
-  if (param_1->ent == (gentity_s *)0x0) {
+  if (enemy->ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_aim.cpp",0x160,
                        ASSERT_TYPE_ASSERT,"(enemy->ent)","%s");
   }
-  if (param_1->ent->client != (gclient_s *)0x0) {
-    Sentient_GetEyePosition(param_1,local_c8);
-    pgVar1 = param_1->ent->client;
+  if (enemy->ent->client != (gclient_s *)0x0) {
+    Sentient_GetEyePosition(enemy,local_c8);
+    pgVar1 = enemy->ent->client;
     fVar8 = (pgVar1->ps).origin.v[0];
     fVar9 = (pgVar1->ps).origin.v[1];
     fVar10 = (pgVar1->ps).origin.v[2];
@@ -642,14 +642,14 @@ AICommonInterface::GetPlayerSightAccuracy(AICommonInterface *this,sentient_s *pa
     fVar12 = (float)local_c8[0]._4_4_ - fVar9;
     fVar13 = (float)local_c8[0]._8_4_ - fVar10;
     auVar14 = ZEXT1264(ZEXT812(0));
-    uVar3 = CanSeeEntityPoint(this,local_c8,param_1->ent);
+    uVar3 = CanSeeEntityPoint(this,local_c8,enemy->ent);
     auVar2 = vpcmpeqd_avx(ZEXT416(uVar3),ZEXT416(0));
     auVar2 = vblendvps_avx(SUB6416(ZEXT464(0x41200000),0),auVar14._0_16_,auVar2);
     fVar5 = auVar2._0_4_;
     local_d8.v[0] = fVar11 * 0.75 + fVar8;
     local_d8.v[1] = fVar12 * 0.75 + fVar9;
     local_d8.v[2] = fVar13 * 0.75 + fVar10;
-    iVar4 = CanSeeEntityPoint(this,&local_d8,param_1->ent);
+    iVar4 = CanSeeEntityPoint(this,&local_d8,enemy->ent);
     fVar7 = 30.0;
     if (iVar4 != 0) {
       fVar5 = fVar5 + 30.0;
@@ -658,14 +658,14 @@ AICommonInterface::GetPlayerSightAccuracy(AICommonInterface *this,sentient_s *pa
     local_d8.v[0] = fVar11 * 0.5 + fVar8;
     local_d8.v[1] = fVar12 * 0.5 + fVar9;
     local_d8.v[2] = fVar13 * 0.5 + fVar10;
-    iVar4 = CanSeeEntityPoint(this,&local_d8,param_1->ent);
+    iVar4 = CanSeeEntityPoint(this,&local_d8,enemy->ent);
     if (iVar4 != 0) {
       fVar5 = fVar5 + fVar7;
     }
     local_d8.v[0] = fVar11 * 0.25 + fVar8;
     local_d8.v[1] = fVar12 * 0.25 + fVar9;
     local_d8.v[2] = fVar13 * 0.25 + fVar10;
-    iVar4 = CanSeeEntityPoint(this,&local_d8,param_1->ent);
+    iVar4 = CanSeeEntityPoint(this,&local_d8,enemy->ent);
     if (iVar4 != 0) {
       fVar5 = fVar5 + fVar7;
     }
@@ -709,7 +709,7 @@ AICommonInterface::GetPlayerSightAccuracy(AICommonInterface *this,sentient_s *pa
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
 float __thiscall
-AIScriptedInterface::GetAttackerCountAccuracy(AIScriptedInterface *this,sentient_s *param_1)
+AIScriptedInterface::GetAttackerCountAccuracy(AIScriptedInterface *this,sentient_s *enemy)
 
 {
   if (this->m_pAI == (ai_scripted_t *)0x0) {
@@ -717,12 +717,12 @@ AIScriptedInterface::GetAttackerCountAccuracy(AIScriptedInterface *this,sentient
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_aim.cpp",0x189,
                        ASSERT_TYPE_ASSERT,"(m_pAI)","%s");
   }
-  if (param_1 == (sentient_s *)0x0) {
+  if (enemy == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_aim.cpp",0x18a,
                        ASSERT_TYPE_ASSERT,"(enemy)","%s");
   }
-  if (param_1->ent->client == (gclient_s *)0x0) {
+  if (enemy->ent->client == (gclient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_aim.cpp",0x18b,
                        ASSERT_TYPE_ASSERT,"(enemy->ent->client)","%s");
@@ -730,7 +730,7 @@ AIScriptedInterface::GetAttackerCountAccuracy(AIScriptedInterface *this,sentient
   if ((this->m_pAI->combat).noAttackerAccuracyMod != false) {
     return 1.0;
   }
-  return param_1->ent->client->attackerAccuracyMultiplier;
+  return enemy->ent->client->attackerAccuracyMultiplier;
 }
 
 
@@ -761,13 +761,13 @@ AIScriptedInterface::GetAttackerCountAccuracy(AIScriptedInterface *this,sentient
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
 float __thiscall
-AIScriptedInterface::GetPlayerMountAccuracy(AIScriptedInterface *this,sentient_s *param_1)
+AIScriptedInterface::GetPlayerMountAccuracy(AIScriptedInterface *this,sentient_s *enemy)
 
 {
   ContextMountType CVar1;
-  gclient_s *pgVar2;
-  dvar_t *pdVar3;
-  float fVar4;
+  gclient_s *enemyPs;
+  dvar_t *dvar;
+  float fVar2;
   undefined1 auStackY_98 [32];
   vec3_t local_58;
   vec3_t local_48;
@@ -779,35 +779,35 @@ AIScriptedInterface::GetPlayerMountAccuracy(AIScriptedInterface *this,sentient_s
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_aim.cpp",0x19a,
                        ASSERT_TYPE_ASSERT,"(m_pAI)","%s");
   }
-  if (param_1 != (sentient_s *)0x0) {
-    if (param_1->ent->client == (gclient_s *)0x0) {
+  if (enemy != (sentient_s *)0x0) {
+    if (enemy->ent->client == (gclient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_aim.cpp",0x19c,
                          ASSERT_TYPE_ASSERT,"(enemy->ent->client)","%s");
     }
-    pgVar2 = param_1->ent->client;
-    if (0.0 < (pgVar2->ps).mountState.mountFraction) {
+    enemyPs = enemy->ent->client;
+    if (0.0 < (enemyPs->ps).mountState.mountFraction) {
       Sentient_GetOrigin((sentient_s *)this->m_pAI->_padding_,&local_58);
-      Sentient_GetOrigin(param_1,&local_48);
+      Sentient_GetOrigin(enemy,&local_48);
       if (62500.0 <=
           (local_58.v[1] - local_48.v[1]) * (local_58.v[1] - local_48.v[1]) +
           (local_58.v[0] - local_48.v[0]) * (local_58.v[0] - local_48.v[0]) +
           (local_58.v[2] - local_48.v[2]) * (local_58.v[2] - local_48.v[2])) {
-        fVar4 = AICommonInterface::GetMaxMountCover((AICommonInterface *)this,&pgVar2->ps);
-        CVar1 = (pgVar2->ps).mountState.surface.type;
-        pdVar3 = DCONST_DVARMPFLT_mount_ai_top_victim_accuracy;
+        fVar2 = AICommonInterface::GetMaxMountCover((AICommonInterface *)this,&enemyPs->ps);
+        CVar1 = (enemyPs->ps).mountState.surface.type;
+        dvar = DCONST_DVARMPFLT_mount_ai_top_victim_accuracy;
         if ((CVar1 != MOUNT_TYPE_TOP) &&
-           (pdVar3 = DCONST_DVARMPFLT_mount_ai_side_victim_accuracy, 1 < CVar1 - MOUNT_TYPE_LEFT)) {
+           (dvar = DCONST_DVARMPFLT_mount_ai_side_victim_accuracy, 1 < CVar1 - MOUNT_TYPE_LEFT)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_aim.cpp",0x1be,
                              ASSERT_TYPE_ASSERT,
                              "(enemyPs->mountState.surface.type == MOUNT_TYPE_LEFT || enemyPs->mountState.surface.type == MOUNT_TYPE_RIGHT)"
                              ,"%s");
         }
-        if (pdVar3 != (dvar_t *)0x0) {
-          Dvar_CheckFrontendServerThread(pdVar3);
-          fVar4 = fVar4 * (pgVar2->ps).mountState.mountFraction;
-          return fVar4 * (pdVar3->current).value + (1.0 - fVar4);
+        if (dvar != (dvar_t *)0x0) {
+          Dvar_CheckFrontendServerThread(dvar);
+          fVar2 = fVar2 * (enemyPs->ps).mountState.mountFraction;
+          return fVar2 * (dvar->current).value + (1.0 - fVar2);
         }
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -863,7 +863,7 @@ AIScriptedInterface::GetPlayerMountAccuracy(AIScriptedInterface *this,sentient_s
 
 float __thiscall
 AIScriptedInterface::GetFinalAccuracy
-          (AIScriptedInterface *this,sentient_s *param_1,BgWeaponParms *param_2,float param_3)
+          (AIScriptedInterface *this,sentient_s *enemy,BgWeaponParms *wp,float accuracyMod)
 
 {
   dvar_t *pdVar1;
@@ -897,12 +897,12 @@ AIScriptedInterface::GetFinalAccuracy
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_aim.cpp",0x1d6,
                        ASSERT_TYPE_ASSERT,"(m_pAI->sentient)","%s");
   }
-  if (param_1 == (sentient_s *)0x0) {
+  if (enemy == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_aim.cpp",0x1d7,
                        ASSERT_TYPE_ASSERT,"(enemy)","%s");
   }
-  if (param_2 == (BgWeaponParms *)0x0) {
+  if (wp == (BgWeaponParms *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_aim.cpp",0x1d8,
                        ASSERT_TYPE_ASSERT,"(wp)","%s");
@@ -914,14 +914,14 @@ AIScriptedInterface::GetFinalAccuracy
                        ASSERT_TYPE_ASSERT,"( ( m_pAI->shoot.accuracy >= 0.0f ) )",
                        "( m_pAI->shoot.accuracy ) = %g");
   }
-  if (param_3 < 0.0) {
+  if (accuracyMod < 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_aim.cpp",0x1db,
                        ASSERT_TYPE_ASSERT,"( ( accuracyMod >= 0.0f ) )","( accuracyMod ) = %g");
   }
-  if (param_1->ent->client == (gclient_s *)0x0) {
+  if (enemy->ent->client == (gclient_s *)0x0) {
     fVar7 = AICommonInterface::GetWeaponAccuracy
-                      ((AICommonInterface *)this,param_1,&param_2->weapon,WEAP_ACCURACY_AI_VS_AI);
+                      ((AICommonInterface *)this,enemy,&wp->weapon,WEAP_ACCURACY_AI_VS_AI);
     auVar12 = ZEXT464(0x3f800000);
     local_res20 = 1.0;
     auVar11 = auVar12._0_16_;
@@ -929,7 +929,7 @@ AIScriptedInterface::GetFinalAccuracy
     auVar18 = ZEXT1664(auVar11);
     auVar15 = ZEXT1664(auVar11);
     auVar16 = ZEXT1664(auVar11);
-    AIWrapper::AIWrapper(local_108,param_1->ent);
+    AIWrapper::AIWrapper(local_108,enemy->ent);
     fVar10 = auVar16._0_4_;
     fVar14 = auVar15._0_4_;
     fVar9 = auVar18._0_4_;
@@ -941,39 +941,38 @@ AIScriptedInterface::GetFinalAccuracy
       fVar9 = auVar18._0_4_;
       fVar8 = auVar17._0_4_;
       if (bVar3) {
-        param_3 = 0.0;
+        accuracyMod = 0.0;
       }
     }
   }
   else {
     fVar7 = AICommonInterface::GetWeaponAccuracy
-                      ((AICommonInterface *)this,param_1,&param_2->weapon,WEAP_ACCURACY_AI_VS_PLAYER
-                      );
-    fVar8 = AICommonInterface::GetPlayerStanceAccuracy((AICommonInterface *)this,param_1);
-    fVar9 = AICommonInterface::GetPlayerMovementAccuracy((AICommonInterface *)this,param_1);
+                      ((AICommonInterface *)this,enemy,&wp->weapon,WEAP_ACCURACY_AI_VS_PLAYER);
+    fVar8 = AICommonInterface::GetPlayerStanceAccuracy((AICommonInterface *)this,enemy);
+    fVar9 = AICommonInterface::GetPlayerMovementAccuracy((AICommonInterface *)this,enemy);
     local_res20 = (this->m_pAI->shoot).playerSightAccuracy;
     if (this->m_pAI == (ai_scripted_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_aim.cpp",0x189,
                          ASSERT_TYPE_ASSERT,"(m_pAI)","%s");
     }
-    if (param_1->ent->client == (gclient_s *)0x0) {
+    if (enemy->ent->client == (gclient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_aim.cpp",0x18b,
                          ASSERT_TYPE_ASSERT,"(enemy->ent->client)","%s");
     }
     auVar12 = ZEXT464(0x3f800000);
     if ((this->m_pAI->combat).noAttackerAccuracyMod == false) {
-      auVar15 = ZEXT464((uint)param_1->ent->client->attackerAccuracyMultiplier);
+      auVar15 = ZEXT464((uint)enemy->ent->client->attackerAccuracyMultiplier);
     }
     else {
       auVar15 = ZEXT1664(auVar12._0_16_);
     }
-    fVar10 = GetPlayerMountAccuracy(this,param_1);
+    fVar10 = GetPlayerMountAccuracy(this,enemy);
     fVar14 = auVar15._0_4_;
   }
   pdVar1 = DVARBOOL_ai_debugAccuracy;
-  fVar10 = (this->m_pAI->shoot).accuracy * param_1->attackerAccuracy * param_3 * fVar7 * fVar8 *
+  fVar10 = (this->m_pAI->shoot).accuracy * enemy->attackerAccuracy * accuracyMod * fVar7 * fVar8 *
            fVar9 * local_res20 * fVar14 * fVar10;
   if (DVARBOOL_ai_debugAccuracy == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1083,8 +1082,7 @@ LAB_140c922c2:
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 
-void __thiscall
-AIScriptedInterface::FillWeaponParms(AIScriptedInterface *this,BgWeaponParms *param_1)
+void __thiscall AIScriptedInterface::FillWeaponParms(AIScriptedInterface *this,BgWeaponParms *wp)
 
 {
   ai_scripted_t *paVar1;
@@ -1095,7 +1093,7 @@ AIScriptedInterface::FillWeaponParms(AIScriptedInterface *this,BgWeaponParms *pa
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_aim.cpp",0x283,
                        ASSERT_TYPE_ASSERT,"(m_pAI)","%s");
   }
-  if (param_1 == (BgWeaponParms *)0x0) {
+  if (wp == (BgWeaponParms *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_aim.cpp",0x284,
                        ASSERT_TYPE_ASSERT,"(wp)","%s");
@@ -1125,30 +1123,30 @@ AIScriptedInterface::FillWeaponParms(AIScriptedInterface *this,BgWeaponParms *pa
                          ,"%s");
     }
     paVar1 = this->m_pAI;
-    (param_1->forward).v[0] = *(float *)((longlong)&paVar1->_padding_ + 4);
-    (param_1->forward).v[1] = *(float *)&paVar1->_padding_;
-    (param_1->forward).v[2] = *(float *)((longlong)&paVar1->_padding_ + 4);
+    (wp->forward).v[0] = *(float *)((longlong)&paVar1->_padding_ + 4);
+    (wp->forward).v[1] = *(float *)&paVar1->_padding_;
+    (wp->forward).v[2] = *(float *)((longlong)&paVar1->_padding_ + 4);
     paVar1 = this->m_pAI;
-    (param_1->right).v[0] = *(float *)&paVar1->_padding_;
-    (param_1->right).v[1] = *(float *)((longlong)&paVar1->_padding_ + 4);
-    (param_1->right).v[2] = *(float *)&paVar1->_padding_;
+    (wp->right).v[0] = *(float *)&paVar1->_padding_;
+    (wp->right).v[1] = *(float *)((longlong)&paVar1->_padding_ + 4);
+    (wp->right).v[2] = *(float *)&paVar1->_padding_;
     paVar1 = this->m_pAI;
-    (param_1->up).v[0] = *(float *)((longlong)&paVar1->_padding_ + 4);
-    (param_1->up).v[1] = *(float *)&paVar1->_padding_;
-    (param_1->up).v[2] = *(float *)((longlong)&paVar1->_padding_ + 4);
-    iVar2 = GetMuzzleInfo(this,&param_1->muzzleTrace,&param_1->gunForward);
+    (wp->up).v[0] = *(float *)((longlong)&paVar1->_padding_ + 4);
+    (wp->up).v[1] = *(float *)&paVar1->_padding_;
+    (wp->up).v[2] = *(float *)((longlong)&paVar1->_padding_ + 4);
+    iVar2 = GetMuzzleInfo(this,&wp->muzzleTrace,&wp->gunForward);
     if (iVar2 == 0) {
-      (**(code **)(this->_padding_ + 0x88))(this,&param_1->muzzleTrace);
-      (param_1->gunForward).v[0] = (param_1->forward).v[0];
-      (param_1->gunForward).v[1] = (param_1->forward).v[1];
-      (param_1->gunForward).v[2] = (param_1->forward).v[2];
+      (**(code **)(this->_padding_ + 0x88))(this,&wp->muzzleTrace);
+      (wp->gunForward).v[0] = (wp->forward).v[0];
+      (wp->gunForward).v[1] = (wp->forward).v[1];
+      (wp->gunForward).v[2] = (wp->forward).v[2];
     }
-    if (((((uint)(param_1->muzzleTrace).v[0] & 0x7f800000) != 0x7f800000) &&
-        (((uint)(param_1->muzzleTrace).v[1] & 0x7f800000) != 0x7f800000)) &&
-       (((uint)(param_1->muzzleTrace).v[2] & 0x7f800000) != 0x7f800000)) {
-      if (((((uint)(param_1->gunForward).v[0] & 0x7f800000) != 0x7f800000) &&
-          (((uint)(param_1->gunForward).v[1] & 0x7f800000) != 0x7f800000)) &&
-         (((uint)(param_1->gunForward).v[2] & 0x7f800000) != 0x7f800000)) {
+    if (((((uint)(wp->muzzleTrace).v[0] & 0x7f800000) != 0x7f800000) &&
+        (((uint)(wp->muzzleTrace).v[1] & 0x7f800000) != 0x7f800000)) &&
+       (((uint)(wp->muzzleTrace).v[2] & 0x7f800000) != 0x7f800000)) {
+      if (((((uint)(wp->gunForward).v[0] & 0x7f800000) != 0x7f800000) &&
+          (((uint)(wp->gunForward).v[1] & 0x7f800000) != 0x7f800000)) &&
+         (((uint)(wp->gunForward).v[2] & 0x7f800000) != 0x7f800000)) {
         return;
       }
                     /* WARNING: Subroutine does not return */
@@ -1188,7 +1186,7 @@ AIScriptedInterface::FillWeaponParms(AIScriptedInterface *this,BgWeaponParms *pa
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl AIScriptedInterface::IsEntZeroG(gentity_s *param_1)
+bool __cdecl AIScriptedInterface::IsEntZeroG(gentity_s *ent)
 
 {
   ai_common_t *paVar1;
@@ -1200,15 +1198,15 @@ bool __cdecl AIScriptedInterface::IsEntZeroG(gentity_s *param_1)
   AICommonInterface local_30;
   AICommonInterface *local_18;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_aim.cpp",0x2a2,
                        ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  if (param_1->client == (gclient_s *)0x0) {
+  if (ent->client == (gclient_s *)0x0) {
 LAB_140c9482e:
-    if ((param_1->sentient != (sentient_s *)0x0) &&
-       (paVar1 = param_1->sentient->ai, paVar1 != (ai_common_t *)0x0)) {
+    if ((ent->sentient != (sentient_s *)0x0) &&
+       (paVar1 = ent->sentient->ai, paVar1 != (ai_common_t *)0x0)) {
       AIActorInterface::AIActorInterface((AIActorInterface *)local_88);
       AIAgentInterface::AIAgentInterface(&local_68);
       local_68._padding_ = (longlong)&AINewAgentInterface::_vftable_;
@@ -1231,7 +1229,7 @@ LAB_140c9482e:
     bVar2 = false;
   }
   else {
-    bVar2 = BG_IsPlayerZeroG(&param_1->client->ps);
+    bVar2 = BG_IsPlayerZeroG(&ent->client->ps);
     if (!bVar2) goto LAB_140c9482e;
 LAB_140c94904:
     bVar2 = true;
@@ -1259,16 +1257,16 @@ LAB_140c94904:
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl AIScriptedInterface::GetEntZeroGAngles(gentity_s *param_1,vec3_t *param_2)
+void __cdecl AIScriptedInterface::GetEntZeroGAngles(gentity_s *ent,vec3_t *entAnglesOut)
 
 {
   short sVar1;
-  gclient_s *pgVar2;
-  bool bVar3;
-  char cVar4;
-  int iVar5;
-  GHandler *pGVar6;
-  char *pcVar7;
+  gclient_s *ps;
+  bool bVar2;
+  char cVar3;
+  int iVar4;
+  GHandler *handler;
+  char *expr;
   undefined1 auStackY_f8 [32];
   undefined1 local_c8 [32];
   AIAgentInterface local_a8;
@@ -1279,52 +1277,51 @@ void __cdecl AIScriptedInterface::GetEntZeroGAngles(gentity_s *param_1,vec3_t *p
   ulonglong local_20;
   
   local_20 = __security_cookie ^ (ulonglong)auStackY_f8;
-  if (param_1 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_aim.cpp",0x2b7,
                        ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  bVar3 = IsEntZeroG(param_1);
-  if (!bVar3) {
+  bVar2 = IsEntZeroG(ent);
+  if (!bVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_aim.cpp",0x2b8,
                        ASSERT_TYPE_ASSERT,"(IsEntZeroG( ent ))","%s");
   }
-  if ((param_1->client != (gclient_s *)0x0) &&
-     (bVar3 = BG_IsPlayerZeroG(&param_1->client->ps), bVar3)) {
-    pGVar6 = GHandler::getHandler();
-    pgVar2 = param_1->client;
-    if (pgVar2 == (gclient_s *)0x0) {
+  if ((ent->client != (gclient_s *)0x0) && (bVar2 = BG_IsPlayerZeroG(&ent->client->ps), bVar2)) {
+    handler = GHandler::getHandler();
+    ps = ent->client;
+    if (ps == (gclient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_public.h",0xa1b,
                          ASSERT_TYPE_ASSERT,"(ps)","%s");
     }
-    bVar3 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-            TestFlagInternal(&(pgVar2->ps).pm_flags,ACTIVE,0x2a);
-    if ((bVar3) && ((sVar1 = (pgVar2->ps).groundRefEnt, sVar1 == 0x7ff || (sVar1 == 0)))) {
-      bVar3 = Com_GameMode_SupportsFeature(PLAYER_ZEROG);
-      if (bVar3) {
-        param_2->v[0] = (pgVar2->ps).viewangles.v[0];
-        param_2->v[1] = (pgVar2->ps).viewangles.v[1];
-        param_2->v[2] = (pgVar2->ps).viewangles.v[2];
-        iVar5 = WorldUpReferenceFrame::HasValidWorldUpInPs(&pgVar2->ps);
-        if (iVar5 == 0) {
+    bVar2 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
+            TestFlagInternal(&(ps->ps).pm_flags,ACTIVE,0x2a);
+    if ((bVar2) && ((sVar1 = (ps->ps).groundRefEnt, sVar1 == 0x7ff || (sVar1 == 0)))) {
+      bVar2 = Com_GameMode_SupportsFeature(PLAYER_ZEROG);
+      if (bVar2) {
+        entAnglesOut->v[0] = (ps->ps).viewangles.v[0];
+        entAnglesOut->v[1] = (ps->ps).viewangles.v[1];
+        entAnglesOut->v[2] = (ps->ps).viewangles.v[2];
+        iVar4 = WorldUpReferenceFrame::HasValidWorldUpInPs(&ps->ps);
+        if (iVar4 == 0) {
           return;
         }
-        WorldUpReferenceFrame::WorldUpReferenceFrame(&local_48,&pgVar2->ps,(BgHandler *)pGVar6);
-        WorldUpReferenceFrame::ApplyReferenceFrameToAngles(&local_48,param_2);
+        WorldUpReferenceFrame::WorldUpReferenceFrame(&local_48,&ps->ps,(BgHandler *)handler);
+        WorldUpReferenceFrame::ApplyReferenceFrameToAngles(&local_48,entAnglesOut);
         return;
       }
-      iVar5 = 0xa0f;
-      pcVar7 = "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::PLAYER_ZEROG ))";
+      iVar4 = 0xa0f;
+      expr = "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::PLAYER_ZEROG ))";
     }
     else {
-      iVar5 = 0xa1c;
-      pcVar7 = "(BG_IsPlayerZeroG( ps ))";
+      iVar4 = 0xa1c;
+      expr = "(BG_IsPlayerZeroG( ps ))";
     }
                     /* WARNING: Subroutine does not return */
-    CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_public.h",iVar5,
-                       ASSERT_TYPE_ASSERT,pcVar7,"%s");
+    CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_public.h",iVar4,
+                       ASSERT_TYPE_ASSERT,expr,"%s");
   }
   AIActorInterface::AIActorInterface((AIActorInterface *)local_c8);
   AIAgentInterface::AIAgentInterface(&local_a8);
@@ -1334,12 +1331,12 @@ void __cdecl AIScriptedInterface::GetEntZeroGAngles(gentity_s *param_1,vec3_t *p
   AICommonInterface::AICommonInterface(&local_70);
   local_58 = (AICommonInterface *)0x0;
   local_70._padding_ = (longlong)&AIBotAgentInterface::_vftable_;
-  AICommonWrapper::Setup((AICommonWrapper *)local_c8,param_1);
-  if (((param_1->sentient != (sentient_s *)0x0) && (local_58 != (AICommonInterface *)0x0)) &&
-     (cVar4 = (**(code **)(local_58->_padding_ + 0x18))(), cVar4 != '\0')) {
-    param_2->v[0] = (param_1->r).currentAngles.v[0];
-    param_2->v[1] = (param_1->r).currentAngles.v[1];
-    param_2->v[2] = (param_1->r).currentAngles.v[2];
+  AICommonWrapper::Setup((AICommonWrapper *)local_c8,ent);
+  if (((ent->sentient != (sentient_s *)0x0) && (local_58 != (AICommonInterface *)0x0)) &&
+     (cVar3 = (**(code **)(local_58->_padding_ + 0x18))(), cVar3 != '\0')) {
+    entAnglesOut->v[0] = (ent->r).currentAngles.v[0];
+    entAnglesOut->v[1] = (ent->r).currentAngles.v[1];
+    entAnglesOut->v[2] = (ent->r).currentAngles.v[2];
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -1386,27 +1383,27 @@ void __cdecl AIScriptedInterface::GetEntZeroGAngles(gentity_s *param_1,vec3_t *p
 
 void __thiscall
 AIScriptedInterface::HitSentient
-          (AIScriptedInterface *this,BgWeaponParms *param_1,sentient_s *param_2,float param_3)
+          (AIScriptedInterface *this,BgWeaponParms *wp,sentient_s *enemy,float accuracy)
 
 {
-  gclient_s *pgVar1;
-  undefined1 auVar2 [16];
-  bool bVar3;
-  gentity_s *pgVar4;
+  gclient_s *enemyPs;
+  undefined1 auVar1 [16];
+  bool bVar2;
+  gentity_s *pgVar3;
+  float fVar4;
   float fVar5;
   float fVar6;
   float fVar7;
-  float fVar8;
-  undefined1 auVar9 [16];
-  float fVar10;
+  undefined1 auVar8 [16];
+  float fVar9;
   undefined1 in_register_000012c4 [60];
-  undefined1 auVar11 [64];
-  float fVar12;
+  undefined1 auVar10 [64];
+  float fVar11;
+  undefined1 auVar12 [64];
   undefined1 auVar13 [64];
   undefined1 auVar14 [64];
-  undefined1 auVar15 [64];
+  float fVar15;
   float fVar16;
-  float fVar17;
   undefined1 auStackY_178 [32];
   AIWrapper local_148;
   vec3_t local_f8;
@@ -1414,135 +1411,135 @@ AIScriptedInterface::HitSentient
   vec3_t local_d8;
   ulonglong local_c8;
   
-  auVar14._4_60_ = in_register_000012c4;
-  auVar14._0_4_ = param_3;
+  auVar13._4_60_ = in_register_000012c4;
+  auVar13._0_4_ = accuracy;
   local_c8 = __security_cookie ^ (ulonglong)auStackY_178;
-  auVar14 = ZEXT1664(auVar14._0_16_);
+  auVar13 = ZEXT1664(auVar13._0_16_);
   if (this->m_pAI == (ai_scripted_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_aim.cpp",0x2de,
                        ASSERT_TYPE_ASSERT,"(m_pAI)","%s");
   }
-  if (param_2 == (sentient_s *)0x0) {
+  if (enemy == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_aim.cpp",0x2df,
                        ASSERT_TYPE_ASSERT,"(enemy)","%s");
   }
-  if (param_2->ent == (gentity_s *)0x0) {
+  if (enemy->ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_aim.cpp",0x2e0,
                        ASSERT_TYPE_ASSERT,"(enemy->ent)","%s");
   }
-  Sentient_GetEyePosition(param_2,&local_f8);
-  fVar5 = Sentient_GetHeadHeight(param_2);
-  fVar10 = local_f8.v[0] - (param_1->muzzleTrace).v[0];
-  fVar16 = local_f8.v[1] - (param_1->muzzleTrace).v[1];
-  fVar17 = local_f8.v[2] - (param_1->muzzleTrace).v[2];
-  auVar13 = ZEXT464(0x3f800000);
-  auVar9 = ZEXT416((uint)SQRT(fVar16 * fVar16 + fVar10 * fVar10 + fVar17 * fVar17));
-  auVar2 = vcmpss_avx(auVar9,ZEXT416(0x80000000),2);
-  auVar2 = vblendvps_avx(auVar9,auVar13._0_16_,auVar2);
-  fVar7 = 1.0 / auVar2._0_4_;
-  fVar10 = fVar10 * fVar7;
-  fVar16 = fVar16 * fVar7;
-  fVar17 = fVar17 * fVar7;
-  bVar3 = IsEntZeroG(param_2->ent);
-  fVar6 = auVar14._0_4_;
-  fVar7 = 0.0;
-  if (!bVar3) {
-    fVar17 = -fVar10;
-    fVar10 = 0.0;
+  Sentient_GetEyePosition(enemy,&local_f8);
+  fVar4 = Sentient_GetHeadHeight(enemy);
+  fVar9 = local_f8.v[0] - (wp->muzzleTrace).v[0];
+  fVar15 = local_f8.v[1] - (wp->muzzleTrace).v[1];
+  fVar16 = local_f8.v[2] - (wp->muzzleTrace).v[2];
+  auVar12 = ZEXT464(0x3f800000);
+  auVar8 = ZEXT416((uint)SQRT(fVar15 * fVar15 + fVar9 * fVar9 + fVar16 * fVar16));
+  auVar1 = vcmpss_avx(auVar8,ZEXT416(0x80000000),2);
+  auVar1 = vblendvps_avx(auVar8,auVar12._0_16_,auVar1);
+  fVar6 = 1.0 / auVar1._0_4_;
+  fVar9 = fVar9 * fVar6;
+  fVar15 = fVar15 * fVar6;
+  fVar16 = fVar16 * fVar6;
+  bVar2 = IsEntZeroG(enemy->ent);
+  fVar5 = auVar13._0_4_;
+  fVar6 = 0.0;
+  if (!bVar2) {
+    fVar16 = -fVar9;
+    fVar9 = 0.0;
     local_e8.v[0] = 0.0;
     local_e8.v[1] = 0.0;
-    local_e8.v[2] = (float)auVar13._0_4_;
+    local_e8.v[2] = (float)auVar12._0_4_;
   }
   else {
-    fVar7 = 0.0;
-    GetEntZeroGAngles(param_2->ent,&local_d8);
-    fVar12 = fVar16;
+    fVar6 = 0.0;
+    GetEntZeroGAngles(enemy->ent,&local_d8);
+    fVar11 = fVar15;
     AngleVectors(&local_d8,(vec3_t *)0x0,(vec3_t *)0x0,&local_e8);
-    fVar6 = auVar14._0_4_;
-    fVar16 = local_e8.v[2] * fVar12 - local_e8.v[1] * fVar17;
-    fVar17 = local_e8.v[0] * fVar17 - local_e8.v[2] * fVar10;
-    fVar10 = local_e8.v[1] * fVar10 - local_e8.v[0] * fVar12;
+    fVar5 = auVar13._0_4_;
+    fVar15 = local_e8.v[2] * fVar11 - local_e8.v[1] * fVar16;
+    fVar16 = local_e8.v[0] * fVar16 - local_e8.v[2] * fVar9;
+    fVar9 = local_e8.v[1] * fVar9 - local_e8.v[0] * fVar11;
   }
-  auVar14 = ZEXT464(0x80000000);
-  pgVar4 = param_2->ent;
-  pgVar1 = pgVar4->client;
-  auVar9 = ZEXT416((uint)SQRT(fVar16 * fVar16 + fVar17 * fVar17 + fVar10 * fVar10));
-  auVar2 = vcmpss_avx(auVar9,auVar14._0_16_,2);
-  auVar2 = vblendvps_avx(auVar9,auVar13._0_16_,auVar2);
-  fVar12 = auVar13._0_4_;
-  fVar8 = fVar12 / auVar2._0_4_;
-  fVar16 = fVar16 * fVar8;
-  fVar17 = fVar17 * fVar8;
-  fVar10 = fVar10 * fVar8;
-  if (pgVar1 == (gclient_s *)0x0) {
-    if ((fVar6 < fVar7) || (fVar12 < fVar6)) {
+  auVar13 = ZEXT464(0x80000000);
+  pgVar3 = enemy->ent;
+  enemyPs = pgVar3->client;
+  auVar8 = ZEXT416((uint)SQRT(fVar15 * fVar15 + fVar16 * fVar16 + fVar9 * fVar9));
+  auVar1 = vcmpss_avx(auVar8,auVar13._0_16_,2);
+  auVar1 = vblendvps_avx(auVar8,auVar12._0_16_,auVar1);
+  fVar11 = auVar12._0_4_;
+  fVar7 = fVar11 / auVar1._0_4_;
+  fVar15 = fVar15 * fVar7;
+  fVar16 = fVar16 * fVar7;
+  fVar9 = fVar9 * fVar7;
+  if (enemyPs == (gclient_s *)0x0) {
+    if ((fVar5 < fVar6) || (fVar11 < fVar5)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_aim.cpp",0x321,
                          ASSERT_TYPE_ASSERT,"( ( accuracy >= 0 && accuracy <= 1.0f ) )",
                          "( accuracy ) = %g");
     }
-    fVar12 = fVar12 - fVar6;
-    auVar15 = ZEXT464((uint)(fVar12 * (param_2->ent->r).box.halfSize.v[0]));
-    AIWrapper::AIWrapper(&local_148,param_2->ent);
+    fVar11 = fVar11 - fVar5;
+    auVar14 = ZEXT464((uint)(fVar11 * (enemy->ent->r).box.halfSize.v[0]));
+    AIWrapper::AIWrapper(&local_148,enemy->ent);
     if (local_148.m_pAI == (AIScriptedInterface *)0x0) {
-      fVar7 = (param_2->ent->r).box.halfSize.v[2];
+      fVar6 = (enemy->ent->r).box.halfSize.v[2];
     }
     else {
-      fVar7 = -44.0;
+      fVar6 = -44.0;
     }
-    auVar11 = ZEXT464((uint)(fVar7 * fVar12));
-    fVar5 = fVar5 * fVar12;
+    auVar10 = ZEXT464((uint)(fVar6 * fVar11));
+    fVar4 = fVar4 * fVar11;
   }
   else {
-    if (!bVar3) {
-      fVar6 = (pgVar1->ps).mountState.mountFraction;
-      fVar12 = (fVar5 + local_f8.v[2]) - (pgVar4->r).currentOrigin.v[2];
-      if ((fVar7 < fVar6) && ((pgVar1->ps).mountState.surface.type == MOUNT_TYPE_TOP)) {
-        fVar7 = Dvar_GetFloat_Internal_DebugName
+    if (!bVar2) {
+      fVar5 = (enemyPs->ps).mountState.mountFraction;
+      fVar11 = (fVar4 + local_f8.v[2]) - (pgVar3->r).currentOrigin.v[2];
+      if ((fVar6 < fVar5) && ((enemyPs->ps).mountState.surface.type == MOUNT_TYPE_TOP)) {
+        fVar6 = Dvar_GetFloat_Internal_DebugName
                           (DCONST_DVARFLT_mount_tuning_ai_top_victim_eye_height,
                            "mount_tuning_ai_top_victim_eye_height");
-        fVar7 = fVar7 + fVar5;
-        fVar8 = AICommonInterface::GetMaxMountCover((AICommonInterface *)this,&pgVar1->ps);
-        pgVar4 = param_2->ent;
-        fVar12 = (auVar13._0_4_ - fVar8 * fVar6) * fVar12 + fVar8 * fVar6 * fVar7;
+        fVar6 = fVar6 + fVar4;
+        fVar7 = AICommonInterface::GetMaxMountCover((AICommonInterface *)this,&enemyPs->ps);
+        pgVar3 = enemy->ent;
+        fVar11 = (auVar12._0_4_ - fVar7 * fVar5) * fVar11 + fVar7 * fVar5 * fVar6;
       }
     }
     else {
-      fVar12 = ((local_e8.v[1] * fVar5 + local_f8.v[1]) - (pgVar4->r).currentOrigin.v[1]) *
+      fVar11 = ((local_e8.v[1] * fVar4 + local_f8.v[1]) - (pgVar3->r).currentOrigin.v[1]) *
                local_e8.v[1] +
-               ((local_e8.v[0] * fVar5 + local_f8.v[0]) - (pgVar4->r).currentOrigin.v[0]) *
+               ((local_e8.v[0] * fVar4 + local_f8.v[0]) - (pgVar3->r).currentOrigin.v[0]) *
                local_e8.v[0] +
-               ((local_e8.v[2] * fVar5 + local_f8.v[2]) - (pgVar4->r).currentOrigin.v[2]) *
+               ((local_e8.v[2] * fVar4 + local_f8.v[2]) - (pgVar3->r).currentOrigin.v[2]) *
                local_e8.v[2];
     }
-    auVar9._0_4_ = -fVar12;
-    auVar9._4_4_ = 0x80000000;
-    auVar9._8_4_ = 0x80000000;
-    auVar9._12_4_ = 0x80000000;
-    auVar2 = vminss_avx(ZEXT416((uint)((pgVar4->r).box.halfSize.v[0] * 0.75)),ZEXT416(0x41000000));
-    auVar15 = ZEXT1664(auVar2);
-    auVar2 = vmaxss_avx(auVar9,ZEXT416(0xc2300000));
-    auVar11 = ZEXT1664(auVar2);
+    auVar8._0_4_ = -fVar11;
+    auVar8._4_4_ = 0x80000000;
+    auVar8._8_4_ = 0x80000000;
+    auVar8._12_4_ = 0x80000000;
+    auVar1 = vminss_avx(ZEXT416((uint)((pgVar3->r).box.halfSize.v[0] * 0.75)),ZEXT416(0x41000000));
+    auVar14 = ZEXT1664(auVar1);
+    auVar1 = vmaxss_avx(auVar8,ZEXT416(0xc2300000));
+    auVar10 = ZEXT1664(auVar1);
   }
-  fVar7 = G_crandom();
-  fVar7 = auVar15._0_4_ * fVar7;
-  fVar6 = G_random();
-  fVar5 = fVar6 * auVar11._0_4_ + fVar5;
-  fVar16 = (fVar16 * fVar7 + local_f8.v[0] + fVar5 * local_e8.v[0]) - (param_1->muzzleTrace).v[0];
-  (param_1->forward).v[0] = fVar16;
-  fVar17 = (fVar17 * fVar7 + local_f8.v[1] + fVar5 * local_e8.v[1]) - (param_1->muzzleTrace).v[1];
-  (param_1->forward).v[1] = fVar17;
-  fVar5 = (fVar10 * fVar7 + local_f8.v[2] + fVar5 * local_e8.v[2]) - (param_1->muzzleTrace).v[2];
-  auVar9 = ZEXT416((uint)SQRT(fVar17 * fVar17 + fVar16 * fVar16 + fVar5 * fVar5));
-  auVar2 = vcmpss_avx(auVar9,auVar14._0_16_,2);
-  auVar2 = vblendvps_avx(auVar9,auVar13._0_16_,auVar2);
-  fVar10 = auVar13._0_4_ / auVar2._0_4_;
-  (param_1->forward).v[0] = fVar16 * fVar10;
-  (param_1->forward).v[2] = fVar10 * fVar5;
-  (param_1->forward).v[1] = fVar17 * fVar10;
+  fVar6 = G_crandom();
+  fVar6 = auVar14._0_4_ * fVar6;
+  fVar5 = G_random();
+  fVar4 = fVar5 * auVar10._0_4_ + fVar4;
+  fVar15 = (fVar15 * fVar6 + local_f8.v[0] + fVar4 * local_e8.v[0]) - (wp->muzzleTrace).v[0];
+  (wp->forward).v[0] = fVar15;
+  fVar16 = (fVar16 * fVar6 + local_f8.v[1] + fVar4 * local_e8.v[1]) - (wp->muzzleTrace).v[1];
+  (wp->forward).v[1] = fVar16;
+  fVar4 = (fVar9 * fVar6 + local_f8.v[2] + fVar4 * local_e8.v[2]) - (wp->muzzleTrace).v[2];
+  auVar8 = ZEXT416((uint)SQRT(fVar16 * fVar16 + fVar15 * fVar15 + fVar4 * fVar4));
+  auVar1 = vcmpss_avx(auVar8,auVar13._0_16_,2);
+  auVar1 = vblendvps_avx(auVar8,auVar12._0_16_,auVar1);
+  fVar9 = auVar12._0_4_ / auVar1._0_4_;
+  (wp->forward).v[0] = fVar15 * fVar9;
+  (wp->forward).v[2] = fVar9 * fVar4;
+  (wp->forward).v[1] = fVar16 * fVar9;
   return;
 }
 
@@ -1566,7 +1563,7 @@ AIScriptedInterface::HitSentient
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 
-void __cdecl AIScriptedInterface::HitTarget(BgWeaponParms *param_1,vec3_t *param_2,vec3_t *param_3)
+void __cdecl AIScriptedInterface::HitTarget(BgWeaponParms *wp,vec3_t *target,vec3_t *outForward)
 
 {
   float fVar1;
@@ -1589,9 +1586,9 @@ void __cdecl AIScriptedInterface::HitTarget(BgWeaponParms *param_1,vec3_t *param
   ulonglong local_b8;
   
   local_b8 = __security_cookie ^ (ulonglong)auStack_f8;
-  fVar7 = param_2->v[0] - (param_1->muzzleTrace).v[0];
-  fVar9 = param_2->v[1] - (param_1->muzzleTrace).v[1];
-  fVar10 = param_2->v[2] - (param_1->muzzleTrace).v[2];
+  fVar7 = target->v[0] - (wp->muzzleTrace).v[0];
+  fVar9 = target->v[1] - (wp->muzzleTrace).v[1];
+  fVar10 = target->v[2] - (wp->muzzleTrace).v[2];
   auVar8 = ZEXT464(0x3f800000);
   auVar5 = ZEXT416((uint)SQRT(fVar9 * fVar9 + fVar7 * fVar7 + fVar10 * fVar10));
   auVar2 = vcmpss_avx(auVar5,ZEXT416(0x80000000),2);
@@ -1600,7 +1597,7 @@ void __cdecl AIScriptedInterface::HitTarget(BgWeaponParms *param_1,vec3_t *param
   local_d8.v[0] = fVar7 * fVar6;
   local_d8.v[2] = fVar10 * fVar6;
   local_d8.v[1] = fVar9 * fVar6;
-  Vec3Cross(&local_d8,&param_1->up,&local_c8);
+  Vec3Cross(&local_d8,&wp->up,&local_c8);
   auVar5 = ZEXT416((uint)SQRT(local_c8.v[0] * local_c8.v[0] + local_c8.v[1] * local_c8.v[1] +
                               local_c8.v[2] * local_c8.v[2]));
   auVar2 = vcmpss_avx(auVar5,ZEXT416(0x80000000),2);
@@ -1611,27 +1608,26 @@ void __cdecl AIScriptedInterface::HitTarget(BgWeaponParms *param_1,vec3_t *param
   uVar14 = local_c8.v[2];
   fVar3 = G_crandom();
   fVar3 = fVar3 * 8.0;
-  fVar7 = param_2->v[0];
-  fVar9 = param_2->v[1];
-  fVar10 = param_2->v[2];
+  fVar7 = target->v[0];
+  fVar9 = target->v[1];
+  fVar10 = target->v[2];
   fVar4 = G_crandom();
   fVar4 = fVar4 * 8.0;
-  fVar6 = (param_1->up).v[1];
-  fVar1 = (param_1->up).v[2];
+  fVar6 = (wp->up).v[1];
+  fVar1 = (wp->up).v[2];
   fVar12 = auVar8._0_4_;
-  fVar7 = ((float)uVar11 * fVar12 * fVar3 + fVar7 + fVar4 * (param_1->up).v[0]) -
-          (param_1->muzzleTrace).v[0];
-  param_3->v[0] = fVar7;
-  fVar9 = ((float)uVar13 * fVar12 * fVar3 + fVar9 + fVar4 * fVar6) - (param_1->muzzleTrace).v[1];
-  param_3->v[1] = fVar9;
-  fVar10 = ((float)uVar14 * fVar12 * fVar3 + fVar10 + fVar4 * fVar1) - (param_1->muzzleTrace).v[2];
+  fVar7 = ((float)uVar11 * fVar12 * fVar3 + fVar7 + fVar4 * (wp->up).v[0]) - (wp->muzzleTrace).v[0];
+  outForward->v[0] = fVar7;
+  fVar9 = ((float)uVar13 * fVar12 * fVar3 + fVar9 + fVar4 * fVar6) - (wp->muzzleTrace).v[1];
+  outForward->v[1] = fVar9;
+  fVar10 = ((float)uVar14 * fVar12 * fVar3 + fVar10 + fVar4 * fVar1) - (wp->muzzleTrace).v[2];
   auVar5 = ZEXT416((uint)SQRT(fVar9 * fVar9 + fVar7 * fVar7 + fVar10 * fVar10));
   auVar2 = vcmpss_avx(auVar5,ZEXT416(0x80000000),2);
   auVar2 = vblendvps_avx(auVar5,SUB6416(ZEXT464(0x3f800000),0),auVar2);
   fVar6 = 1.0 / auVar2._0_4_;
-  param_3->v[0] = fVar7 * fVar6;
-  param_3->v[1] = fVar9 * fVar6;
-  param_3->v[2] = fVar10 * fVar6;
+  outForward->v[0] = fVar7 * fVar6;
+  outForward->v[1] = fVar9 * fVar6;
+  outForward->v[2] = fVar10 * fVar6;
   return;
 }
 
@@ -1671,7 +1667,7 @@ void __cdecl AIScriptedInterface::HitTarget(BgWeaponParms *param_1,vec3_t *param
 
 void __thiscall
 AIScriptedInterface::HitTargetSentient
-          (AIScriptedInterface *this,sentient_s *param_1,BgWeaponParms *param_2,float param_3)
+          (AIScriptedInterface *this,sentient_s *pTargetSentient,BgWeaponParms *wp,float accuracy)
 
 {
   uint *puVar1;
@@ -1684,12 +1680,12 @@ AIScriptedInterface::HitTargetSentient
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_aim.cpp",0x362,
                        ASSERT_TYPE_ASSERT,"(m_pAI->sentient)","%s");
   }
-  if (param_1 == (sentient_s *)0x0) {
+  if (pTargetSentient == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_aim.cpp",0x363,
                        ASSERT_TYPE_ASSERT,"(pTargetSentient)","%s");
   }
-  HitSentient(this,param_2,param_1,param_3);
+  HitSentient(this,wp,pTargetSentient,accuracy);
   return;
 }
 
@@ -1726,8 +1722,7 @@ AIScriptedInterface::HitTargetSentient
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 
-int __cdecl
-AIScriptedInterface::MissSentient(BgWeaponParms *param_1,sentient_s *param_2,float param_3)
+int __cdecl AIScriptedInterface::MissSentient(BgWeaponParms *wp,sentient_s *enemy,float accuracy)
 
 {
   gclient_s *pgVar1;
@@ -1765,20 +1760,20 @@ AIScriptedInterface::MissSentient(BgWeaponParms *param_1,sentient_s *param_2,flo
   ulonglong local_d8;
   
   local_d8 = __security_cookie ^ (ulonglong)auStackY_158;
-  if (param_2 == (sentient_s *)0x0) {
+  if (enemy == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_aim.cpp",899,
                        ASSERT_TYPE_ASSERT,"(enemy)","%s");
   }
-  if (param_2->ent == (gentity_s *)0x0) {
+  if (enemy->ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_aim.cpp",900,
                        ASSERT_TYPE_ASSERT,"(enemy->ent)","%s");
   }
-  Sentient_GetEyePosition(param_2,&local_108);
-  fVar24 = local_108.v[0] - (param_1->muzzleTrace).v[0];
-  fVar17 = local_108.v[1] - (param_1->muzzleTrace).v[1];
-  fVar26 = local_108.v[2] - (param_1->muzzleTrace).v[2];
+  Sentient_GetEyePosition(enemy,&local_108);
+  fVar24 = local_108.v[0] - (wp->muzzleTrace).v[0];
+  fVar17 = local_108.v[1] - (wp->muzzleTrace).v[1];
+  fVar26 = local_108.v[2] - (wp->muzzleTrace).v[2];
   auVar19 = ZEXT464(0x3f800000);
   auVar23 = ZEXT464(0x80000000);
   auVar14 = ZEXT416((uint)SQRT(fVar24 * fVar24 + fVar17 * fVar17 + fVar26 * fVar26));
@@ -1789,11 +1784,11 @@ AIScriptedInterface::MissSentient(BgWeaponParms *param_1,sentient_s *param_2,flo
   fVar24 = fVar24 * fVar11;
   fVar17 = fVar17 * fVar11;
   fVar26 = fVar26 * fVar11;
-  bVar4 = IsEntZeroG(param_2->ent);
+  bVar4 = IsEntZeroG(enemy->ent);
   auVar18 = auVar23._0_16_;
   auVar20 = ZEXT1264(ZEXT812(0));
   if (bVar4) {
-    GetEntZeroGAngles(param_2->ent,&local_e8);
+    GetEntZeroGAngles(enemy->ent,&local_e8);
     fVar25 = fVar17;
     AngleVectors(&local_e8,(vec3_t *)0x0,(vec3_t *)0x0,&local_f8);
     auVar18 = auVar23._0_16_;
@@ -1815,8 +1810,8 @@ AIScriptedInterface::MissSentient(BgWeaponParms *param_1,sentient_s *param_2,flo
   fVar12 = auVar19._0_4_ / auVar18._0_4_;
   fVar11 = fVar11 * fVar12;
   fVar17 = fVar17 * fVar12;
-  uVar7 = (uint)(fVar24 * (param_1->gunForward).v[0] + (param_1->gunForward).v[1] * fVar25 +
-                 fVar26 * (param_1->gunForward).v[2] < 0.984808);
+  uVar7 = (uint)(fVar24 * (wp->gunForward).v[0] + (wp->gunForward).v[1] * fVar25 +
+                 fVar26 * (wp->gunForward).v[2] < 0.984808);
   fVar10 = fVar11;
   if (uVar7 == 0) {
     auVar23._0_4_ = G_random();
@@ -1827,45 +1822,45 @@ AIScriptedInterface::MissSentient(BgWeaponParms *param_1,sentient_s *param_2,flo
   }
   else {
     auVar18 = vcmpss_avx(auVar20._0_16_,
-                         ZEXT416((uint)((param_1->gunForward).v[0] * fVar17 +
-                                        (param_1->gunForward).v[1] * fVar11 +
-                                       (param_1->gunForward).v[2] * fVar16 * fVar12)),1);
+                         ZEXT416((uint)((wp->gunForward).v[0] * fVar17 +
+                                        (wp->gunForward).v[1] * fVar11 +
+                                       (wp->gunForward).v[2] * fVar16 * fVar12)),1);
     auVar18 = vblendvps_avx(SUB6416(ZEXT464(0xbf800000),0),auVar19._0_16_,auVar18);
     fVar13 = auVar18._0_4_;
   }
   local_e8.v[0] = (float)0;
   local_e8.v[1] = (float)0;
-  if (param_1->weapDef == (WeaponDef *)0x0) {
+  if (wp->weapDef == (WeaponDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_aim.cpp",0x3a8,
                        ASSERT_TYPE_ASSERT,"(wp->weapDef)","%s");
   }
-  wVar5 = BG_GetWeaponType(&param_1->weapon,param_1->isAlternate);
+  wVar5 = BG_GetWeaponType(&wp->weapon,wp->isAlternate);
   if (wVar5 == WEAPTYPE_BULLET) {
     bVar4 = BG_WeaponBulletFire_ShouldSpread
-                      ((bitarray<64>)local_e8._0_8_,&param_1->weapon,param_1->isAlternate);
+                      ((bitarray<64>)local_e8._0_8_,&wp->weapon,wp->isAlternate);
     if (bVar4) {
-      fVar8 = BG_ADSSpread(&param_1->weapon,param_1->isAlternate,false,false);
+      fVar8 = BG_ADSSpread(&wp->weapon,wp->isAlternate,false,false);
       fVar8 = tanf(fVar8 * 0.017453292);
-      auVar20 = ZEXT464((uint)(fVar8 * auVar22._0_4_ * (auVar19._0_4_ - param_3)));
+      auVar20 = ZEXT464((uint)(fVar8 * auVar22._0_4_ * (auVar19._0_4_ - accuracy)));
     }
   }
-  if (param_1->weapDef == (WeaponDef *)0x0) {
+  if (wp->weapDef == (WeaponDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_aim.cpp",0x3b4,
                        ASSERT_TYPE_ASSERT,"(wp && wp->weapDef)","%s");
   }
-  pgVar1 = param_2->ent->client;
+  pgVar1 = enemy->ent->client;
   fVar8 = G_random();
   if (pgVar1 == (gclient_s *)0x0) {
-    fVar9 = auVar19._0_4_ - param_3;
+    fVar9 = auVar19._0_4_ - accuracy;
     fVar8 = fVar8 * 10.0 * fVar9 + auVar20._0_4_ + fVar13 * 36.734997;
     fVar11 = G_crandom();
     auVar18 = auVar19._0_16_;
     fVar9 = fVar11 * -22.0 * fVar9;
-    if (param_1->weapDef->weapClass == WEAPCLASS_SNIPER) {
+    if (wp->weapDef->weapClass == WEAPCLASS_SNIPER) {
       fVar8 = fVar13 * 8.0;
-      fVar9 = Sentient_GetHeadHeight(param_2);
+      fVar9 = Sentient_GetHeadHeight(enemy);
       auVar18 = auVar19._0_16_;
     }
     fVar24 = (local_108.v[0] - fVar24 * 16.0) + fVar17 * fVar8;
@@ -1875,14 +1870,14 @@ AIScriptedInterface::MissSentient(BgWeaponParms *param_1,sentient_s *param_2,flo
   else {
     fVar21 = 8.0;
     fVar8 = ((fVar8 + auVar19._0_4_) * 8.0 + auVar20._0_4_) * fVar13;
-    fVar9 = Sentient_GetHeadHeight(param_2);
+    fVar9 = Sentient_GetHeadHeight(enemy);
     fVar10 = G_random();
-    pWVar6 = param_1->weapDef;
+    pWVar6 = wp->weapDef;
     fVar9 = fVar9 - fVar10 * 44.0;
     if (pWVar6->weapClass == WEAPCLASS_SNIPER) {
       fVar9 = G_crandom();
       fVar9 = fVar9 * 3.0;
-      pWVar6 = param_1->weapDef;
+      pWVar6 = wp->weapDef;
       fVar8 = fVar13 * fVar21;
     }
     pdVar3 = DCONST_DVARFLT_ai_shotgunMissMax;
@@ -1914,18 +1909,18 @@ AIScriptedInterface::MissSentient(BgWeaponParms *param_1,sentient_s *param_2,flo
     fVar17 = (local_108.v[1] - fVar25 * 16.0) + fVar8 * fVar11;
     fVar26 = local_108.v[2] - fVar26 * 16.0;
   }
-  fVar24 = (fVar9 * local_f8.v[0] + fVar24) - (param_1->muzzleTrace).v[0];
-  (param_1->forward).v[0] = fVar24;
-  fVar17 = (fVar9 * local_f8.v[1] + fVar17) - (param_1->muzzleTrace).v[1];
-  (param_1->forward).v[1] = fVar17;
-  fVar26 = (fVar9 * local_f8.v[2] + fVar26 + fVar8 * fVar16 * fVar12) - (param_1->muzzleTrace).v[2];
+  fVar24 = (fVar9 * local_f8.v[0] + fVar24) - (wp->muzzleTrace).v[0];
+  (wp->forward).v[0] = fVar24;
+  fVar17 = (fVar9 * local_f8.v[1] + fVar17) - (wp->muzzleTrace).v[1];
+  (wp->forward).v[1] = fVar17;
+  fVar26 = (fVar9 * local_f8.v[2] + fVar26 + fVar8 * fVar16 * fVar12) - (wp->muzzleTrace).v[2];
   auVar15 = ZEXT416((uint)SQRT(fVar17 * fVar17 + fVar24 * fVar24 + fVar26 * fVar26));
   auVar14 = vcmpss_avx(auVar15,ZEXT416(0x80000000),2);
   auVar14 = vblendvps_avx(auVar15,auVar18,auVar14);
   fVar11 = auVar18._0_4_ / auVar14._0_4_;
-  (param_1->forward).v[0] = fVar11 * fVar24;
-  (param_1->forward).v[2] = fVar26 * fVar11;
-  (param_1->forward).v[1] = fVar11 * fVar17;
+  (wp->forward).v[0] = fVar11 * fVar24;
+  (wp->forward).v[2] = fVar26 * fVar11;
+  (wp->forward).v[1] = fVar11 * fVar17;
   return uVar7;
 }
 
@@ -1951,7 +1946,7 @@ AIScriptedInterface::MissSentient(BgWeaponParms *param_1,sentient_s *param_2,flo
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 
-void __cdecl AIScriptedInterface::MissTarget(BgWeaponParms *param_1,vec3_t *param_2,vec3_t *param_3)
+void __cdecl AIScriptedInterface::MissTarget(BgWeaponParms *wp,vec3_t *target,vec3_t *outForward)
 
 {
   float fVar1;
@@ -1979,10 +1974,10 @@ void __cdecl AIScriptedInterface::MissTarget(BgWeaponParms *param_1,vec3_t *para
   auVar2 = vcmpss_avx(ZEXT416((uint)outerRadius),ZEXT416(0x45d9c800),0);
   auVar10 = ZEXT464(0x3f800000);
   auVar2 = vblendvps_avx(ZEXT416((uint)outerRadius),SUB6416(ZEXT464(0x4212f82a),0),auVar2);
-  fVar8 = param_2->v[1] - (param_1->muzzleTrace).v[1];
+  fVar8 = target->v[1] - (wp->muzzleTrace).v[1];
   outerRadius = auVar2._0_4_;
-  fVar15 = param_2->v[0] - (param_1->muzzleTrace).v[0];
-  fVar9 = param_2->v[2] - (param_1->muzzleTrace).v[2];
+  fVar15 = target->v[0] - (wp->muzzleTrace).v[0];
+  fVar9 = target->v[2] - (wp->muzzleTrace).v[2];
   auVar6 = ZEXT416((uint)SQRT(fVar8 * fVar8 + fVar15 * fVar15 + fVar9 * fVar9));
   auVar2 = vcmpss_avx(auVar6,ZEXT416(0x80000000),2);
   auVar2 = vblendvps_avx(auVar6,auVar10._0_16_,auVar2);
@@ -1991,7 +1986,7 @@ void __cdecl AIScriptedInterface::MissTarget(BgWeaponParms *param_1,vec3_t *para
   local_e8.v[2] = fVar9 * fVar5;
   fVar15 = fVar15 * fVar5;
   local_e8.v[0] = fVar15;
-  Vec3Cross(&local_e8,&param_1->up,&local_d8);
+  Vec3Cross(&local_e8,&wp->up,&local_d8);
   auVar6 = ZEXT416((uint)SQRT(local_d8.v[0] * local_d8.v[0] + local_d8.v[1] * local_d8.v[1] +
                               local_d8.v[2] * local_d8.v[2]));
   auVar2 = vcmpss_avx(auVar6,ZEXT416(0x80000000),2);
@@ -2000,32 +1995,32 @@ void __cdecl AIScriptedInterface::MissTarget(BgWeaponParms *param_1,vec3_t *para
   uVar11 = local_d8.v[0];
   auVar4._0_4_ = G_random();
   auVar4._4_60_ = extraout_var;
-  fVar8 = param_2->v[0];
-  fVar9 = param_2->v[1];
-  fVar5 = param_2->v[2];
+  fVar8 = target->v[0];
+  fVar9 = target->v[1];
+  fVar5 = target->v[2];
   auVar2 = vcmpss_avx(SUB6416(ZEXT464(0x3f000000),0),auVar4._0_16_,1);
   auVar2 = vblendvps_avx(SUB6416(ZEXT464(0xbf800000),0),auVar10._0_16_,auVar2);
   fVar12 = auVar2._0_4_ * outerRadius;
   fVar3 = G_crandom();
   fVar3 = fVar3 * 12.0;
-  fVar7 = (param_1->up).v[1];
-  fVar1 = (param_1->up).v[2];
+  fVar7 = (wp->up).v[1];
+  fVar1 = (wp->up).v[2];
   fVar13 = auVar14._0_4_;
-  fVar8 = ((fVar8 - fVar15 * 16.0) + (float)uVar11 * fVar13 * fVar12 + fVar3 * (param_1->up).v[0]) -
-          (param_1->muzzleTrace).v[0];
-  param_3->v[0] = fVar8;
+  fVar8 = ((fVar8 - fVar15 * 16.0) + (float)uVar11 * fVar13 * fVar12 + fVar3 * (wp->up).v[0]) -
+          (wp->muzzleTrace).v[0];
+  outForward->v[0] = fVar8;
   fVar9 = ((fVar9 - local_e8.v[1] * 16.0) + fVar13 * local_d8.v[1] * fVar12 + fVar3 * fVar7) -
-          (param_1->muzzleTrace).v[1];
-  param_3->v[1] = fVar9;
+          (wp->muzzleTrace).v[1];
+  outForward->v[1] = fVar9;
   fVar5 = ((fVar5 - local_e8.v[2] * 16.0) + fVar13 * local_d8.v[2] * fVar12 + fVar3 * fVar1) -
-          (param_1->muzzleTrace).v[2];
+          (wp->muzzleTrace).v[2];
   auVar6 = ZEXT416((uint)SQRT(fVar9 * fVar9 + fVar8 * fVar8 + fVar5 * fVar5));
   auVar2 = vcmpss_avx(auVar6,ZEXT416(0x80000000),2);
   auVar2 = vblendvps_avx(auVar6,SUB6416(ZEXT464(0x3f800000),0),auVar2);
   fVar7 = 1.0 / auVar2._0_4_;
-  param_3->v[0] = fVar8 * fVar7;
-  param_3->v[1] = fVar9 * fVar7;
-  param_3->v[2] = fVar5 * fVar7;
+  outForward->v[0] = fVar8 * fVar7;
+  outForward->v[1] = fVar9 * fVar7;
+  outForward->v[2] = fVar5 * fVar7;
   return;
 }
 
@@ -2065,7 +2060,7 @@ void __cdecl AIScriptedInterface::MissTarget(BgWeaponParms *param_1,vec3_t *para
 
 int __thiscall
 AIScriptedInterface::MissTargetSentient
-          (AIScriptedInterface *this,sentient_s *param_1,BgWeaponParms *param_2,float param_3)
+          (AIScriptedInterface *this,sentient_s *pTargetSentient,BgWeaponParms *wp,float accuracy)
 
 {
   uint *puVar1;
@@ -2078,12 +2073,12 @@ AIScriptedInterface::MissTargetSentient
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_aim.cpp",0x412,
                        ASSERT_TYPE_ASSERT,"(m_pAI->sentient)","%s");
   }
-  if (param_1 == (sentient_s *)0x0) {
+  if (pTargetSentient == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_aim.cpp",0x413,
                        ASSERT_TYPE_ASSERT,"(pTargetSentient)","%s");
   }
-  iVar2 = MissSentient(param_2,param_1,param_3);
+  iVar2 = MissSentient(wp,pTargetSentient,accuracy);
   return iVar2;
 }
 
@@ -2123,19 +2118,19 @@ AIScriptedInterface::MissTargetSentient
 
 int __thiscall
 AIScriptedInterface::ShootSentient
-          (AIScriptedInterface *this,sentient_s *param_1,BgWeaponParms *param_2,float param_3,
-          bool param_4,bool *param_5)
+          (AIScriptedInterface *this,sentient_s *pTargetSentient,BgWeaponParms *wp,float accuracyMod
+          ,bool bDontChangeTargetPosOnHit,bool *bCleanMiss)
 
 {
   uint *puVar1;
   uint uVar2;
   int iVar3;
+  float accuracy;
   float fVar4;
-  float fVar5;
   
-  fVar4 = GetFinalAccuracy(this,param_1,param_2,param_3);
-  fVar5 = G_random();
-  if (fVar4 <= fVar5) {
+  accuracy = GetFinalAccuracy(this,pTargetSentient,wp,accuracyMod);
+  fVar4 = G_random();
+  if (accuracy <= fVar4) {
     puVar1 = &(this->m_pAI->shoot).missCount;
     *puVar1 = *puVar1 + 1;
     if (this->m_pAI->_padding_ == 0) {
@@ -2143,17 +2138,17 @@ AIScriptedInterface::ShootSentient
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_aim.cpp",0x412,
                          ASSERT_TYPE_ASSERT,"(m_pAI->sentient)","%s");
     }
-    if (param_1 == (sentient_s *)0x0) {
+    if (pTargetSentient == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_aim.cpp",0x413,
                          ASSERT_TYPE_ASSERT,"(pTargetSentient)","%s");
     }
-    iVar3 = MissSentient(param_2,param_1,fVar4);
-    *param_5 = iVar3 != 0;
+    iVar3 = MissSentient(wp,pTargetSentient,accuracy);
+    *bCleanMiss = iVar3 != 0;
     uVar2 = (uint)(iVar3 != 0);
   }
   else {
-    if (!param_4) {
+    if (!bDontChangeTargetPosOnHit) {
       (this->m_pAI->shoot).missCount = 0;
       puVar1 = &(this->m_pAI->shoot).hitCount;
       *puVar1 = *puVar1 + 1;
@@ -2162,12 +2157,12 @@ AIScriptedInterface::ShootSentient
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_aim.cpp",0x362,
                            ASSERT_TYPE_ASSERT,"(m_pAI->sentient)","%s");
       }
-      if (param_1 == (sentient_s *)0x0) {
+      if (pTargetSentient == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_aim.cpp",0x363,
                            ASSERT_TYPE_ASSERT,"(pTargetSentient)","%s");
       }
-      HitSentient(this,param_2,param_1,fVar4);
+      HitSentient(this,wp,pTargetSentient,accuracy);
     }
     uVar2 = 1;
   }
@@ -2181,7 +2176,7 @@ AIScriptedInterface::ShootSentient
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __cdecl
-AI_DrawSetAngleCalc(vec3_t *param_1,vec3_t *param_2,vec3_t *param_3,vec3_t *param_4,vec3_t *param_5)
+AI_DrawSetAngleCalc(vec3_t *entPos,vec3_t *entAngles,vec3_t *from,vec3_t *angles,vec3_t *postClamp)
 
 {
   undefined1 auStackY_118 [32];
@@ -2193,22 +2188,22 @@ AI_DrawSetAngleCalc(vec3_t *param_1,vec3_t *param_2,vec3_t *param_3,vec3_t *para
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_118;
-  AnglesToAxis(param_2,&local_c8);
-  G_DebugAxis(&local_c8,param_1,30.0,0,1);
-  AngleVectors(param_4,&local_e8,(vec3_t *)0x0,(vec3_t *)0x0);
+  AnglesToAxis(entAngles,&local_c8);
+  G_DebugAxis(&local_c8,entPos,30.0,0,1);
+  AngleVectors(angles,&local_e8,(vec3_t *)0x0,(vec3_t *)0x0);
   local_a0[0]._0_4_ =
        ((float)local_c8._0_4_ * local_e8.v[0] + (float)local_c8._12_4_ * local_e8.v[1] +
-       local_e8.v[2] * (float)local_c8._24_4_) * 3000.0 + param_3->v[0];
+       local_e8.v[2] * (float)local_c8._24_4_) * 3000.0 + from->v[0];
   local_a0[0]._4_4_ =
        ((float)local_c8._4_4_ * local_e8.v[0] + (float)local_c8._16_4_ * local_e8.v[1] +
-       local_e8.v[2] * (float)local_c8._28_4_) * 3000.0 + param_3->v[1];
+       local_e8.v[2] * (float)local_c8._28_4_) * 3000.0 + from->v[1];
   local_a0[0]._8_4_ =
        ((float)local_c8._8_4_ * local_e8.v[0] + (float)local_c8._20_4_ * local_e8.v[1] +
-       local_e8.v[2] * (float)local_c8._32_4_) * 3000.0 + param_3->v[2];
-  G_DebugLine(param_3,local_a0,&colorPurple,0);
-  local_d8.v[0] = (float)local_c8._12_4_ * 10.0 + param_3->v[0];
-  local_d8.v[1] = (float)local_c8._16_4_ * 10.0 + param_3->v[1];
-  local_d8.v[2] = (float)local_c8._20_4_ * 10.0 + param_3->v[2];
+       local_e8.v[2] * (float)local_c8._32_4_) * 3000.0 + from->v[2];
+  G_DebugLine(from,local_a0,&colorPurple,0);
+  local_d8.v[0] = (float)local_c8._12_4_ * 10.0 + from->v[0];
+  local_d8.v[1] = (float)local_c8._16_4_ * 10.0 + from->v[1];
+  local_d8.v[2] = (float)local_c8._20_4_ * 10.0 + from->v[2];
   Com_sprintf<64>(&local_88,"aim angles [%.2f, %.2f]");
   G_DebugString(&local_d8,&colorGreen,0.5,local_88,1);
   local_d8.v[2] = local_d8.v[2] + -10.0;

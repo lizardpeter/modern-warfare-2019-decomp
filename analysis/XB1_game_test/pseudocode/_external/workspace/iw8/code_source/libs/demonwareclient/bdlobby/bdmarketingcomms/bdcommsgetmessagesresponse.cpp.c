@@ -32,7 +32,7 @@ bdCommsGetMessagesResponse::bdCommsGetMessagesResponse(bdCommsGetMessagesRespons
 
 bool __thiscall
 bdCommsGetMessagesResponse::serialize
-          (bdCommsGetMessagesResponse *this,bdStructBufferSerializer *param_1)
+          (bdCommsGetMessagesResponse *this,bdStructBufferSerializer *serializer)
 
 {
   return false;
@@ -47,7 +47,7 @@ bdCommsGetMessagesResponse::serialize
 
 bool __thiscall
 bdCommsGetMessagesResponse::deserialize
-          (bdCommsGetMessagesResponse *this,bdStructBufferDeserializer *param_1)
+          (bdCommsGetMessagesResponse *this,bdStructBufferDeserializer *deserializer)
 
 {
   uint *puVar1;
@@ -80,10 +80,10 @@ bdCommsGetMessagesResponse::deserialize
     bdCommsMessage::bdCommsMessage((bdCommsMessage *)local_1cd8);
     if (bVar4) {
       bVar4 = bdStructBufferDeserializer::readObject
-                        (param_1,1,(bdStructBufferSerializable *)local_1cd8);
+                        (deserializer,1,(bdStructBufferSerializable *)local_1cd8);
       if (!bVar4) goto LAB_1435d7894;
       bVar4 = true;
-      bVar5 = bdStructBufferDeserializer::getLastReadResult(param_1);
+      bVar5 = bdStructBufferDeserializer::getLastReadResult(deserializer);
       if (bVar5 == BD_READ_SUCCESS_TAG_NOT_FOUND) {
         bVar3 = true;
       }
@@ -150,7 +150,7 @@ void __thiscall bdCommsGetMessagesResponse::reset(bdCommsGetMessagesResponse *th
 
 bool __thiscall
 bdStructBufferDeserializer::readObjectArray<bdCommsMessage>
-          (bdStructBufferDeserializer *this,uint param_1,bdFastArray<bdCommsMessage> *param_2)
+          (bdStructBufferDeserializer *this,uint tag,bdFastArray<bdCommsMessage> *objects)
 
 {
   uint uVar1;
@@ -170,26 +170,25 @@ bdStructBufferDeserializer::readObjectArray<bdCommsMessage>
   local_1cf8 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStack_1d18;
   bVar3 = true;
-  bdMemory::deallocate(param_2->m_data);
-  param_2->m_data = (bdCommsMessage *)0x0;
-  param_2->m_capacity = 0;
-  param_2->m_size = 0;
+  bdMemory::deallocate(objects->m_data);
+  objects->m_data = (bdCommsMessage *)0x0;
+  objects->m_capacity = 0;
+  objects->m_size = 0;
   bVar2 = false;
   do {
     if (bVar2) {
       return bVar3;
     }
     bdCommsMessage::bdCommsMessage((bdCommsMessage *)local_1ce8);
-    if ((bVar3) &&
-       (bVar3 = readObject(this,param_1,(bdStructBufferSerializable *)local_1ce8), bVar3)) {
+    if ((bVar3) && (bVar3 = readObject(this,tag,(bdStructBufferSerializable *)local_1ce8), bVar3)) {
       bVar3 = true;
       bVar4 = getLastReadResult(this);
       if (bVar4 == BD_READ_SUCCESS_TAG_NOT_FOUND) {
         bVar2 = true;
       }
       else {
-        uVar1 = param_2->m_capacity;
-        if (param_2->m_size == uVar1) {
+        uVar1 = objects->m_capacity;
+        if (objects->m_size == uVar1) {
           uVar5 = uVar1;
           if (uVar1 == 0) {
             uVar5 = 1;
@@ -198,19 +197,19 @@ bdStructBufferDeserializer::readObjectArray<bdCommsMessage>
           uVar5 = uVar5 + uVar1;
           if (uVar5 != 0) {
             _Dst = bdMemory::allocate((ulonglong)uVar5 * 0x1ca0);
-            if (param_2->m_size != 0) {
-              memcpy(_Dst,param_2->m_data,(ulonglong)param_2->m_size * 0x1ca0);
+            if (objects->m_size != 0) {
+              memcpy(_Dst,objects->m_data,(ulonglong)objects->m_size * 0x1ca0);
             }
           }
-          bdMemory::deallocate(param_2->m_data);
-          param_2->m_data = _Dst;
-          param_2->m_capacity = uVar5;
+          bdMemory::deallocate(objects->m_data);
+          objects->m_data = _Dst;
+          objects->m_capacity = uVar5;
         }
         else {
-          _Dst = param_2->m_data;
+          _Dst = objects->m_data;
         }
-        memcpy(_Dst + param_2->m_size,local_1ce8,0x1ca0);
-        param_2->m_size = param_2->m_size + 1;
+        memcpy(_Dst + objects->m_size,local_1ce8,0x1ca0);
+        objects->m_size = objects->m_size + 1;
       }
     }
     else {

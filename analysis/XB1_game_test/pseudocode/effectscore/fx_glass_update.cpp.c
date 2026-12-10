@@ -20,19 +20,20 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 // ptradd PTRSUB 15193b7e0 40 1
 // ptradd PTRSUB 15193b7e0 40 1
 
-int __cdecl Glass_Fall_GetLastPassedTraceTime(int param_1,int param_2)
+int __cdecl Glass_Fall_GetLastPassedTraceTime(int time,int traceTimeOffset)
 
 {
   int iVar1;
   
-  iVar1 = ((glass_trace_interval->current).integer - param_2) + param_1;
+  iVar1 = ((glass_trace_interval->current).integer - traceTimeOffset) + time;
   if (iVar1 < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_glass_update.cpp",0x31
                        ,ASSERT_TYPE_ASSERT,"( baseTime ) >= ( 0 )","%s >= %s\n\t%i, %i");
   }
-  return param_2 + ((iVar1 - iVar1 % (glass_trace_interval->current).integer) -
-                   (glass_trace_interval->current).integer);
+  return traceTimeOffset +
+         ((iVar1 - iVar1 % (glass_trace_interval->current).integer) -
+         (glass_trace_interval->current).integer);
 }
 
 
@@ -69,7 +70,7 @@ int __cdecl Glass_Fall_GetLastPassedTraceTime(int param_1,int param_2)
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-void __cdecl Glass_UpdateFall(FxGlassSystem *param_1,uint param_2)
+void __cdecl Glass_UpdateFall(FxGlassSystem *glassSys,uint pieceIndex)
 
 {
   int iVar1;
@@ -79,19 +80,19 @@ void __cdecl Glass_UpdateFall(FxGlassSystem *param_1,uint param_2)
   float fVar5;
   int iVar6;
   int iVar7;
-  uint uVar8;
-  ulonglong uVar9;
-  FxGlassPieceState *pFVar10;
-  FxGlassPiecePlace *pFVar11;
-  int iVar12;
-  undefined1 auVar13 [16];
+  uint traceTimeOffset;
+  ulonglong uVar8;
+  FxGlassPieceState *pFVar9;
+  FxGlassPiecePlace *pFVar10;
+  int iVar11;
+  undefined1 auVar12 [16];
+  float fVar13;
   float fVar14;
   float fVar15;
   float fVar16;
-  float fVar17;
-  undefined1 auVar18 [64];
+  undefined1 auVar17 [64];
+  float fVar18;
   float fVar19;
-  float fVar20;
   undefined1 auStackY_218 [32];
   float local_1ac;
   longlong local_1a8;
@@ -107,77 +108,77 @@ void __cdecl Glass_UpdateFall(FxGlassSystem *param_1,uint param_2)
   ulonglong local_e8;
   
   local_e8 = __security_cookie ^ (ulonglong)auStackY_218;
-  iVar7 = param_1->time;
-  pFVar3 = param_1->pieceDynamics;
-  iVar1 = param_1->prevTime;
-  fVar17 = 0.001;
-  uVar9 = (ulonglong)param_2;
-  local_1a8 = uVar9 * 0x20;
-  pFVar11 = param_1->piecePlaces + uVar9;
-  local_1a0 = fxWorld.glassGlob.defs + param_1->pieceStates[uVar9].defIndex;
-  fVar15 = (float)(iVar7 - iVar1) * 0.001;
-  fVar19 = fVar15 * pFVar3[param_2].vel.v[0] + (pFVar11->_s_0).frame.origin.v[0];
-  fVar20 = fVar15 * pFVar3[param_2].vel.v[1] + (pFVar11->_s_0).frame.origin.v[1];
-  fVar14 = (pFVar3[param_2].vel.v[2] -
-           (float)((iVar1 + iVar7) / 2 - pFVar3[param_2].fallTime) * 0.001 *
-           (glass_fall_gravity->current).value) * fVar15;
-  fVar16 = (pFVar11->_s_0).frame.origin.v[2];
-  uVar8 = (param_2 * 0x11) % (glass_trace_interval->current).unsignedInt;
-  if (iVar7 < pFVar3[param_2].fallTime) {
+  iVar7 = glassSys->time;
+  pFVar3 = glassSys->pieceDynamics;
+  iVar1 = glassSys->prevTime;
+  fVar16 = 0.001;
+  uVar8 = (ulonglong)pieceIndex;
+  local_1a8 = uVar8 * 0x20;
+  pFVar10 = glassSys->piecePlaces + uVar8;
+  local_1a0 = fxWorld.glassGlob.defs + glassSys->pieceStates[uVar8].defIndex;
+  fVar14 = (float)(iVar7 - iVar1) * 0.001;
+  fVar18 = fVar14 * pFVar3[pieceIndex].vel.v[0] + (pFVar10->_s_0).frame.origin.v[0];
+  fVar19 = fVar14 * pFVar3[pieceIndex].vel.v[1] + (pFVar10->_s_0).frame.origin.v[1];
+  fVar13 = (pFVar3[pieceIndex].vel.v[2] -
+           (float)((iVar1 + iVar7) / 2 - pFVar3[pieceIndex].fallTime) * 0.001 *
+           (glass_fall_gravity->current).value) * fVar14;
+  fVar15 = (pFVar10->_s_0).frame.origin.v[2];
+  traceTimeOffset = (pieceIndex * 0x11) % (glass_trace_interval->current).unsignedInt;
+  if (iVar7 < pFVar3[pieceIndex].fallTime) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_glass_update.cpp",0x5a
                        ,ASSERT_TYPE_ASSERT,"( glassSys->time ) >= ( pieceDynamics->fallTime )",
                        "%s >= %s\n\t%i, %i");
   }
-  iVar6 = pFVar3[param_2].fallTime;
-  if (pFVar3[param_2].fallTime <= iVar1) {
+  iVar6 = pFVar3[pieceIndex].fallTime;
+  if (pFVar3[pieceIndex].fallTime <= iVar1) {
     iVar6 = iVar1;
   }
-  iVar6 = Glass_Fall_GetLastPassedTraceTime(iVar6,uVar8);
-  iVar7 = Glass_Fall_GetLastPassedTraceTime(iVar7,uVar8);
-  auVar18 = ZEXT464(0x3f800000);
-  auVar13 = auVar18._0_16_;
+  iVar6 = Glass_Fall_GetLastPassedTraceTime(iVar6,traceTimeOffset);
+  iVar7 = Glass_Fall_GetLastPassedTraceTime(iVar7,traceTimeOffset);
+  auVar17 = ZEXT464(0x3f800000);
+  auVar12 = auVar17._0_16_;
   if (iVar7 <= iVar6) {
 LAB_142003d47:
-    (pFVar11->_s_0).frame.origin.v[2] = fVar14 + fVar16;
-    (pFVar11->_s_0).frame.origin.v[0] = fVar19;
-    (pFVar11->_s_0).frame.origin.v[1] = fVar20;
-    fVar16 = pFVar3[param_2].avel.v[1];
-    fVar19 = pFVar3[param_2].avel.v[0];
-    fVar20 = pFVar3[param_2].avel.v[2];
-    fVar14 = SQRT(fVar19 * fVar19 + fVar16 * fVar16 + fVar20 * fVar20);
-    auVar4 = vcmpss_avx(ZEXT416((uint)fVar14),ZEXT416(0x80000000),2);
-    auVar4 = vblendvps_avx(ZEXT416((uint)fVar14),auVar13,auVar4);
-    auVar18 = ZEXT1664(CONCAT124(auVar13._4_12_,auVar13._0_4_ / auVar4._0_4_));
-    FastSinCos(fVar14 * fVar15 * 0.5,&local_1ac,&local_18c);
-    fVar15 = auVar18._0_4_;
-    local_198 = fVar19 * fVar15 * local_1ac;
-    local_194 = fVar16 * fVar15 * local_1ac;
-    local_190 = fVar20 * fVar15 * local_1ac;
-    if (pFVar11 != (FxGlassPiecePlace *)local_168) {
-      fVar16 = *(float *)pFVar11;
-      fVar19 = (pFVar11->_s_0).frame.quat.v[3];
-      fVar20 = (pFVar11->_s_0).frame.quat.v[2];
-      fVar15 = (pFVar11->_s_0).frame.quat.v[1];
-      *(float *)pFVar11 =
-           (fVar19 * local_198 + fVar16 * local_18c + fVar20 * local_194) - fVar15 * local_190;
-      (pFVar11->_s_0).frame.quat.v[1] =
-           (fVar15 * local_18c - fVar20 * local_198) + fVar19 * local_194 + fVar16 * local_190;
-      (pFVar11->_s_0).frame.quat.v[2] =
-           ((fVar15 * local_198 + fVar20 * local_18c) - fVar16 * local_194) + fVar19 * local_190;
-      (pFVar11->_s_0).frame.quat.v[3] =
-           ((fVar19 * local_18c - fVar16 * local_198) - fVar15 * local_194) - fVar20 * local_190;
-      Glass_LinkPiece_Dynamic(param_1,param_2);
+    (pFVar10->_s_0).frame.origin.v[2] = fVar13 + fVar15;
+    (pFVar10->_s_0).frame.origin.v[0] = fVar18;
+    (pFVar10->_s_0).frame.origin.v[1] = fVar19;
+    fVar15 = pFVar3[pieceIndex].avel.v[1];
+    fVar18 = pFVar3[pieceIndex].avel.v[0];
+    fVar19 = pFVar3[pieceIndex].avel.v[2];
+    fVar13 = SQRT(fVar18 * fVar18 + fVar15 * fVar15 + fVar19 * fVar19);
+    auVar4 = vcmpss_avx(ZEXT416((uint)fVar13),ZEXT416(0x80000000),2);
+    auVar4 = vblendvps_avx(ZEXT416((uint)fVar13),auVar12,auVar4);
+    auVar17 = ZEXT1664(CONCAT124(auVar12._4_12_,auVar12._0_4_ / auVar4._0_4_));
+    FastSinCos(fVar13 * fVar14 * 0.5,&local_1ac,&local_18c);
+    fVar14 = auVar17._0_4_;
+    local_198 = fVar18 * fVar14 * local_1ac;
+    local_194 = fVar15 * fVar14 * local_1ac;
+    local_190 = fVar19 * fVar14 * local_1ac;
+    if (pFVar10 != (FxGlassPiecePlace *)local_168) {
+      fVar15 = *(float *)pFVar10;
+      fVar18 = (pFVar10->_s_0).frame.quat.v[3];
+      fVar19 = (pFVar10->_s_0).frame.quat.v[2];
+      fVar14 = (pFVar10->_s_0).frame.quat.v[1];
+      *(float *)pFVar10 =
+           (fVar18 * local_198 + fVar15 * local_18c + fVar19 * local_194) - fVar14 * local_190;
+      (pFVar10->_s_0).frame.quat.v[1] =
+           (fVar14 * local_18c - fVar19 * local_198) + fVar18 * local_194 + fVar15 * local_190;
+      (pFVar10->_s_0).frame.quat.v[2] =
+           ((fVar14 * local_198 + fVar19 * local_18c) - fVar15 * local_194) + fVar18 * local_190;
+      (pFVar10->_s_0).frame.quat.v[3] =
+           ((fVar18 * local_18c - fVar15 * local_198) - fVar14 * local_194) - fVar19 * local_190;
+      Glass_LinkPiece_Dynamic(glassSys,pieceIndex);
       return;
     }
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_math.h",0x2d2,
                        ASSERT_TYPE_SANITY,"( &in1 != &out )","%s");
   }
-  iVar2 = pFVar3[param_2].fallTime;
-  iVar12 = iVar2;
+  iVar2 = pFVar3[pieceIndex].fallTime;
+  iVar11 = iVar2;
   if (iVar2 < iVar6) {
-    iVar12 = iVar6 + (glass_trace_interval->current).integer / 2;
+    iVar11 = iVar6 + (glass_trace_interval->current).integer / 2;
   }
   if (iVar7 < iVar2) {
                     /* WARNING: Subroutine does not return */
@@ -186,44 +187,44 @@ LAB_142003d47:
                        "%s >= %s\n\t%i, %i");
   }
   iVar7 = iVar7 + (glass_trace_interval->current).integer / 2;
-  fVar5 = (float)(iVar12 - iVar1) * fVar17;
-  local_188.v[0] = fVar5 * pFVar3[param_2].vel.v[0] + (pFVar11->_s_0).frame.origin.v[0];
-  local_188.v[1] = fVar5 * pFVar3[param_2].vel.v[1] + (pFVar11->_s_0).frame.origin.v[1];
+  fVar5 = (float)(iVar11 - iVar1) * fVar16;
+  local_188.v[0] = fVar5 * pFVar3[pieceIndex].vel.v[0] + (pFVar10->_s_0).frame.origin.v[0];
+  local_188.v[1] = fVar5 * pFVar3[pieceIndex].vel.v[1] + (pFVar10->_s_0).frame.origin.v[1];
   local_188.v[2] =
-       (pFVar3[param_2].vel.v[2] -
-       (float)((iVar1 + iVar12) / 2 - pFVar3[param_2].fallTime) * fVar17 *
-       (glass_fall_gravity->current).value) * fVar5 + (pFVar11->_s_0).frame.origin.v[2];
-  fVar5 = (float)(iVar7 - iVar1) * fVar17;
-  local_168._0_4_ = fVar5 * pFVar3[param_2].vel.v[0] + (pFVar11->_s_0).frame.origin.v[0];
-  local_168._4_4_ = fVar5 * pFVar3[param_2].vel.v[1] + (pFVar11->_s_0).frame.origin.v[1];
+       (pFVar3[pieceIndex].vel.v[2] -
+       (float)((iVar1 + iVar11) / 2 - pFVar3[pieceIndex].fallTime) * fVar16 *
+       (glass_fall_gravity->current).value) * fVar5 + (pFVar10->_s_0).frame.origin.v[2];
+  fVar5 = (float)(iVar7 - iVar1) * fVar16;
+  local_168._0_4_ = fVar5 * pFVar3[pieceIndex].vel.v[0] + (pFVar10->_s_0).frame.origin.v[0];
+  local_168._4_4_ = fVar5 * pFVar3[pieceIndex].vel.v[1] + (pFVar10->_s_0).frame.origin.v[1];
   local_168._8_4_ =
-       (pFVar3[param_2].vel.v[2] -
-       (float)((iVar1 + iVar7) / 2 - pFVar3[param_2].fallTime) * fVar17 *
-       (glass_fall_gravity->current).value) * fVar5 + (pFVar11->_s_0).frame.origin.v[2];
+       (pFVar3[pieceIndex].vel.v[2] -
+       (float)((iVar1 + iVar7) / 2 - pFVar3[pieceIndex].fallTime) * fVar16 *
+       (glass_fall_gravity->current).value) * fVar5 + (pFVar10->_s_0).frame.origin.v[2];
   PhysicsQuery_LegacyTrace
             (PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE,&local_148,&local_188,(vec3_t *)local_168,
              &bounds_origin,0x7ff,0,0x2806191,0,(uchar *)0x0,All);
-  auVar13 = auVar18._0_16_;
-  fVar17 = auVar18._0_4_;
-  if (fVar17 <= local_148.fraction) goto LAB_142003d47;
-  iVar7 = param_1->time - pFVar3[param_2].fallTime;
+  auVar12 = auVar17._0_16_;
+  fVar16 = auVar17._0_4_;
+  if (fVar16 <= local_148.fraction) goto LAB_142003d47;
+  iVar7 = glassSys->time - pFVar3[pieceIndex].fallTime;
   if (local_148.allsolid == false) {
     if (iVar7 < 0xc9) goto LAB_142003f6b;
-    pFVar10 = param_1->pieceStates;
+    pFVar9 = glassSys->pieceStates;
   }
   else {
     if (iVar7 < 0xc9) goto LAB_142003d47;
 LAB_142003f6b:
-    pFVar10 = param_1->pieceStates;
-    if ((pFVar10->pad[local_1a8 + 5] & 0x10) == 0) goto LAB_142004070;
+    pFVar9 = glassSys->pieceStates;
+    if ((pFVar9->pad[local_1a8 + 5] & 0x10) == 0) goto LAB_142004070;
   }
-  fVar16 = (glass_fx_chance->current).value + param_1->effectChanceAccum;
-  param_1->effectChanceAccum = fVar16;
-  if ((fVar17 <= fVar16) || ((pFVar10->pad[local_1a8 + 5] & 0x10) != 0)) {
-    auVar13._0_12_ = ZEXT812(0);
-    auVar13._12_4_ = 0;
-    auVar13 = vroundss_avx(auVar13,ZEXT416((uint)fVar16),1);
-    param_1->effectChanceAccum = fVar16 - auVar13._0_4_;
+  fVar15 = (glass_fx_chance->current).value + glassSys->effectChanceAccum;
+  glassSys->effectChanceAccum = fVar15;
+  if ((fVar16 <= fVar15) || ((pFVar9->pad[local_1a8 + 5] & 0x10) != 0)) {
+    auVar12._0_12_ = ZEXT812(0);
+    auVar12._12_4_ = 0;
+    auVar12 = vroundss_avx(auVar12,ZEXT416((uint)fVar15),1);
+    glassSys->effectChanceAccum = fVar15 - auVar12._0_4_;
     local_168._16_4_ =
          ((float)local_168._0_4_ - local_188.v[0]) * local_148.fraction + local_188.v[0];
     local_168._20_4_ =
@@ -235,7 +236,7 @@ LAB_142003f6b:
         local_148.normal.v[2] * local_148.normal.v[2] <= 0.0) {
       local_178.v[0] = 0.0;
       local_178.v[1] = 0.0;
-      local_178.v[2] = fVar17;
+      local_178.v[2] = fVar16;
     }
     else {
       local_178.v[0] = local_148.normal.v[0];
@@ -245,7 +246,7 @@ LAB_142003f6b:
     Glass_PlayEffect(&local_1a0->pieceBreakEffect,(vec3_t *)(local_168 + 0x10),&local_178);
   }
 LAB_142004070:
-  Glass_FreePiece(param_1,param_2);
+  Glass_FreePiece(glassSys,pieceIndex);
   return;
 }
 
@@ -258,7 +259,7 @@ LAB_142004070:
 /* WARNING: Removing unreachable block (ram,0x00014200446c) */
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-void __cdecl Glass_UpdatePhysics(FxGlassSystem *param_1,uint param_2)
+void __cdecl Glass_UpdatePhysics(FxGlassSystem *glassSys,uint pieceIndex)
 
 {
   ushort *puVar1;
@@ -271,12 +272,12 @@ void __cdecl Glass_UpdatePhysics(FxGlassSystem *param_1,uint param_2)
   longlong lVar7;
   undefined1 local_res10 [8];
   
-  pFVar3 = param_1->piecePlaces;
-  pFVar4 = param_1->pieceDynamics;
-  puVar1 = &param_1->pieceStates[param_2].flags;
+  pFVar3 = glassSys->piecePlaces;
+  pFVar4 = glassSys->pieceDynamics;
+  puVar1 = &glassSys->pieceStates[pieceIndex].flags;
   *puVar1 = *puVar1 | 8;
-  pFVar2 = pFVar4 + param_2;
-  if (pFVar4[param_2].physicsInstance == 0xffffffff) {
+  pFVar2 = pFVar4 + pieceIndex;
+  if (pFVar4[pieceIndex].physicsInstance == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_glass_update.cpp",0xaf
                        ,ASSERT_TYPE_ASSERT,"(pieceDynamics->physicsInstance != 0xFFFFFFFF)","%s");
@@ -310,8 +311,8 @@ void __cdecl Glass_UpdatePhysics(FxGlassSystem *param_1,uint param_2)
       Physics_GetRigidBodyTransform
                 (PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE,
                  *(uint *)CONCAT44(extraout_var,hVar6.m_serialAndIndex),
-                 &pFVar3[param_2]._s_0.frame.origin,(vec4_t *)(pFVar3 + param_2));
-      if ((pFVar2->fallTime <= param_1->time) &&
+                 &pFVar3[pieceIndex]._s_0.frame.origin,(vec4_t *)(pFVar3 + pieceIndex));
+      if ((pFVar2->fallTime <= glassSys->time) &&
          (uVar5 = Physics_GetNumConstraints
                             (PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE,pFVar2->physicsInstance),
          uVar5 != 0)) {
@@ -333,9 +334,9 @@ void __cdecl Glass_UpdatePhysics(FxGlassSystem *param_1,uint param_2)
              g_particleDeferredPhysicsGlassDestroyListCount[0] + 1;
         g_particleDeferredPhysicsGlassDestroyList[0][lVar7].physicsInstance =
              pFVar2->physicsInstance;
-        Glass_StartDelayedFall(param_1,param_2);
+        Glass_StartDelayedFall(glassSys,pieceIndex);
       }
-      Glass_LinkPiece_Dynamic(param_1,param_2);
+      Glass_LinkPiece_Dynamic(glassSys,pieceIndex);
       return;
     }
                     /* WARNING: Subroutine does not return */
@@ -353,35 +354,35 @@ void __cdecl Glass_UpdatePhysics(FxGlassSystem *param_1,uint param_2)
 // 1420045E0  Glass_UpdatePiece  (effectscore/fx_glass_update.cpp:193)
 // global DCONST_DVARMPINT_glass_simple_duration 15193b5c8 HighGlobal dvar_t * (8)
 
-void __cdecl Glass_UpdatePiece(FxGlassSystem *param_1,uint param_2,uint param_3)
+void __cdecl Glass_UpdatePiece(FxGlassSystem *glassSys,uint unused,uint pieceIndex)
 
 {
-  FxGlassPieceDynamics *pFVar1;
-  dvar_t *pdVar2;
+  FxGlassPieceDynamics *pieceDynamics;
+  dvar_t *pdVar1;
   
-  pdVar2 = DCONST_DVARMPINT_glass_simple_duration;
-  pFVar1 = param_1->pieceDynamics + param_3;
-  if (param_1->pieceDynamics[param_3].physicsInstance != 0xffffffff) {
-    Glass_UpdatePhysics(param_1,param_3);
+  pdVar1 = DCONST_DVARMPINT_glass_simple_duration;
+  pieceDynamics = glassSys->pieceDynamics + pieceIndex;
+  if (glassSys->pieceDynamics[pieceIndex].physicsInstance != 0xffffffff) {
+    Glass_UpdatePhysics(glassSys,pieceIndex);
     return;
   }
-  if (pFVar1->fallTime < param_1->time) {
+  if (pieceDynamics->fallTime < glassSys->time) {
     if (DCONST_DVARMPINT_glass_simple_duration == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARMPINT_glass_simple_duration);
-    if (pFVar1->fallTime < param_1->time - (pdVar2->current).integer) {
-      Glass_FreePiece(param_1,param_3);
+    if (pieceDynamics->fallTime < glassSys->time - (pdVar1->current).integer) {
+      Glass_FreePiece(glassSys,pieceIndex);
       return;
     }
-    if (pFVar1->physicsInstance != 0xffffffff) {
-      Glass_FreePiecePhysicsObject(pFVar1);
-      Glass_StartDelayedFall(param_1,param_3);
+    if (pieceDynamics->physicsInstance != 0xffffffff) {
+      Glass_FreePiecePhysicsObject(pieceDynamics);
+      Glass_StartDelayedFall(glassSys,pieceIndex);
       return;
     }
-    Glass_UpdateFall(param_1,param_3);
+    Glass_UpdateFall(glassSys,pieceIndex);
   }
   return;
 }
@@ -409,45 +410,45 @@ void __cdecl Glass_UpdatePiece(FxGlassSystem *param_1,uint param_2,uint param_3)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Glass_Update(void *param_1)
+void __cdecl Glass_Update(void *cmd)
 
 {
-  int iVar1;
-  uint uVar2;
-  FxSystem *pFVar3;
+  int clientIndex;
+  uint uVar1;
+  FxSystem *pFVar2;
+  uint uVar3;
   uint uVar4;
   uint uVar5;
-  uint uVar6;
-  longlong lVar7;
+  longlong lVar6;
   
-  iVar1 = *(int *)param_1;
+  clientIndex = *(int *)cmd;
   Sys_ProfBeginNamedEvent(0xffffffff,"Glass_Update");
   Glass_InitPendingZones();
-  pFVar3 = FX_GetSystem(iVar1);
-  uVar2 = fxWorld.glassSys.pieceWordCount;
-  uVar5 = 0;
+  pFVar2 = FX_GetSystem(clientIndex);
+  uVar1 = fxWorld.glassSys.pieceWordCount;
+  uVar4 = 0;
   fxWorld.glassSys.prevTime = fxWorld.glassSys.time;
-  fxWorld.glassSys.time = pFVar3->msecNow;
+  fxWorld.glassSys.time = pFVar2->msecNow;
   if (fxWorld.glassSys.pieceWordCount != 0) {
-    lVar7 = 0;
+    lVar6 = 0;
     do {
-      uVar6 = *(uint *)(lVar7 + (longlong)fxWorld.glassSys.isInUse);
-      if (uVar6 != 0) {
+      uVar5 = *(uint *)(lVar6 + (longlong)fxWorld.glassSys.isInUse);
+      if (uVar5 != 0) {
         do {
-          uVar4 = LZCOUNT(uVar6);
-          if (0x1f < uVar4) {
+          uVar3 = LZCOUNT(uVar5);
+          if (0x1f < uVar3) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_bitops.h",0x68,
                                ASSERT_TYPE_ASSERT,"(unsigned)( count ) < (unsigned)( 32 )",
                                "count doesn\'t index 32\n\t%i not in [0, %i)");
           }
-          uVar6 = uVar6 & ~(0x80000000U >> ((byte)uVar4 & 0x1f));
-          Glass_UpdatePiece(&fxWorld.glassSys,0,uVar5 << 5 | uVar4);
-        } while (uVar6 != 0);
+          uVar5 = uVar5 & ~(0x80000000U >> ((byte)uVar3 & 0x1f));
+          Glass_UpdatePiece(&fxWorld.glassSys,0,uVar4 << 5 | uVar3);
+        } while (uVar5 != 0);
       }
-      uVar5 = uVar5 + 1;
-      lVar7 = lVar7 + 4;
-    } while (uVar5 < uVar2);
+      uVar4 = uVar4 + 1;
+      lVar6 = lVar6 + 4;
+    } while (uVar4 < uVar1);
   }
   Sys_ProfEndNamedEvent();
   return;

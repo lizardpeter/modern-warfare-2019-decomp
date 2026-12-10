@@ -2,63 +2,63 @@
 
 // 142C047C0  pow  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/functions/hkmathfuncs.cpp:40)
 
-float __cdecl hkMath::pow(float param_1,float param_2)
+float __cdecl hkMath::pow(float r,float s)
 
 {
   float fVar1;
   
                     /* WARNING: Could not recover jumptable at 0x0001438b3bfc. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  fVar1 = powf(param_1,param_2);
+  fVar1 = powf(r,s);
   return fVar1;
 }
 
 
 // 142C047D0  pow  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/functions/hkmathfuncs.cpp:46)
 
-double __cdecl hkMath::pow(double param_1,double param_2)
+double __cdecl hkMath::pow(double r,double s)
 
 {
   double dVar1;
   
                     /* WARNING: Could not recover jumptable at 0x0001438b3ec0. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  dVar1 = ::pow(param_1,param_2);
+  dVar1 = ::pow(r,s);
   return dVar1;
 }
 
 
 // 142C04870  sin  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/functions/hkmathfuncs.cpp:72)
 
-double __cdecl hkMath::sin(double param_1)
+double __cdecl hkMath::sin(double r)
 
 {
   double dVar1;
   
                     /* WARNING: Could not recover jumptable at 0x0001438b3dd0. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  dVar1 = ::sin(param_1);
+  dVar1 = ::sin(r);
   return dVar1;
 }
 
 
 // 142C04600  cos  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/functions/hkmathfuncs.cpp:85)
 
-double __cdecl hkMath::cos(double param_1)
+double __cdecl hkMath::cos(double r)
 
 {
   double dVar1;
   
                     /* WARNING: Could not recover jumptable at 0x0001438b3d7c. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  dVar1 = ::cos(param_1);
+  dVar1 = ::cos(r);
   return dVar1;
 }
 
 
 // 142C04530  acos  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/functions/hkmathfuncs.cpp:105)
 
-double __cdecl hkMath::acos(double param_1)
+double __cdecl hkMath::acos(double r)
 
 {
   double dVar1;
@@ -67,9 +67,9 @@ double __cdecl hkMath::acos(double param_1)
   undefined1 auVar3 [16];
   
   auVar2._8_56_ = in_register_00001208;
-  auVar2._0_8_ = param_1;
+  auVar2._0_8_ = r;
   auVar3._8_8_ = 0;
-  auVar3._0_8_ = param_1;
+  auVar3._0_8_ = r;
   auVar3 = vpsllq_avx(auVar3,1);
   auVar3 = vpsrlq_avx(auVar3,1);
   if (1.0 <= auVar3._0_8_) {
@@ -77,14 +77,14 @@ double __cdecl hkMath::acos(double param_1)
     auVar3 = vblendvpd_avx(ZEXT816(0x400921fb54442d18),ZEXT816(0) << 0x40,auVar3);
     return auVar3._0_8_;
   }
-  dVar1 = ::acos(param_1);
+  dVar1 = ::acos(r);
   return dVar1;
 }
 
 
 // 142C04580  asin  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/functions/hkmathfuncs.cpp:132)
 
-double __cdecl hkMath::asin(double param_1)
+double __cdecl hkMath::asin(double r)
 
 {
   double dVar1;
@@ -93,9 +93,9 @@ double __cdecl hkMath::asin(double param_1)
   undefined1 auVar3 [16];
   
   auVar2._8_56_ = in_register_00001208;
-  auVar2._0_8_ = param_1;
+  auVar2._0_8_ = r;
   auVar3._8_8_ = 0;
-  auVar3._0_8_ = param_1;
+  auVar3._0_8_ = r;
   auVar3 = vpsllq_avx(auVar3,1);
   auVar3 = vpsrlq_avx(auVar3,1);
   if (1.0 <= auVar3._0_8_) {
@@ -103,132 +103,132 @@ double __cdecl hkMath::asin(double param_1)
     auVar3 = vblendvpd_avx(ZEXT816(0xbff921fb54442d18),ZEXT816(0x3ff921fb54442d18),auVar3);
     return auVar3._0_8_;
   }
-  dVar1 = ::asin(param_1);
+  dVar1 = ::asin(r);
   return dVar1;
 }
 
 
 // 142C047A0  log  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/functions/hkmathfuncs.cpp:146)
 
-float __cdecl hkMath::log(float param_1)
+float __cdecl hkMath::log(float r)
 
 {
   float fVar1;
   
                     /* WARNING: Could not recover jumptable at 0x0001438b3c20. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  fVar1 = logf(param_1);
+  fVar1 = logf(r);
   return fVar1;
 }
 
 
 // 142C047B0  log  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/functions/hkmathfuncs.cpp:152)
 
-double __cdecl hkMath::log(double param_1)
+double __cdecl hkMath::log(double r)
 
 {
   double dVar1;
   
                     /* WARNING: Could not recover jumptable at 0x0001438b3eba. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  dVar1 = ::log(param_1);
+  dVar1 = ::log(r);
   return dVar1;
 }
 
 
 // 142C045E0  atan2  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/functions/hkmathfuncs.cpp:159)
 
-float __cdecl hkMath::atan2(float param_1,float param_2)
+float __cdecl hkMath::atan2(float y,float x)
 
 {
   float fVar1;
   
                     /* WARNING: Could not recover jumptable at 0x0001438b3ba2. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  fVar1 = atan2f(param_1,param_2);
+  fVar1 = atan2f(y,x);
   return fVar1;
 }
 
 
 // 142C045F0  atan2  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/functions/hkmathfuncs.cpp:165)
 
-double __cdecl hkMath::atan2(double param_1,double param_2)
+double __cdecl hkMath::atan2(double y,double x)
 
 {
   double dVar1;
   
                     /* WARNING: Could not recover jumptable at 0x0001438b3eb4. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  dVar1 = ::atan2(param_1,param_2);
+  dVar1 = ::atan2(y,x);
   return dVar1;
 }
 
 
 // 142C04880  tan  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/functions/hkmathfuncs.cpp:171)
 
-float __cdecl hkMath::tan(float param_1)
+float __cdecl hkMath::tan(float r)
 
 {
   float fVar1;
   
                     /* WARNING: Could not recover jumptable at 0x0001438b3c08. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  fVar1 = tanf(param_1);
+  fVar1 = tanf(r);
   return fVar1;
 }
 
 
 // 142C04890  tan  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/functions/hkmathfuncs.cpp:177)
 
-double __cdecl hkMath::tan(double param_1)
+double __cdecl hkMath::tan(double r)
 
 {
   double dVar1;
   
                     /* WARNING: Could not recover jumptable at 0x0001438b3dd6. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  dVar1 = ::tan(param_1);
+  dVar1 = ::tan(r);
   return dVar1;
 }
 
 
 // 142C047E0  round  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/functions/hkmathfuncs.cpp:195)
 
-float __cdecl hkMath::round(float param_1)
+float __cdecl hkMath::round(float r)
 
 {
   undefined1 auVar1 [16];
   undefined1 auVar2 [16];
   
-  if (0.0 < param_1) {
+  if (0.0 < r) {
     auVar1._0_12_ = ZEXT412(0);
     auVar1._12_4_ = 0;
-    auVar2 = vroundss_avx(auVar1,ZEXT416((uint)(param_1 + 0.5)),1);
+    auVar2 = vroundss_avx(auVar1,ZEXT416((uint)(r + 0.5)),1);
     return auVar2._0_4_;
   }
   auVar2._0_12_ = ZEXT412(0);
   auVar2._12_4_ = 0;
-  auVar2 = vroundss_avx(auVar2,ZEXT416((uint)(param_1 - 0.5)),2);
+  auVar2 = vroundss_avx(auVar2,ZEXT416((uint)(r - 0.5)),2);
   return auVar2._0_4_;
 }
 
 
 // 142C04820  round  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/functions/hkmathfuncs.cpp:201)
 
-double __cdecl hkMath::round(double param_1)
+double __cdecl hkMath::round(double r)
 
 {
   undefined1 auVar1 [16];
   undefined1 auVar2 [16];
   
-  if (0.0 < param_1) {
+  if (0.0 < r) {
     auVar1._8_8_ = 0;
-    auVar1._0_8_ = param_1 + 0.5;
+    auVar1._0_8_ = r + 0.5;
     auVar2 = vroundpd_avx(auVar1,1);
     return auVar2._0_8_;
   }
   auVar2._8_8_ = 0;
-  auVar2._0_8_ = param_1 - 0.5;
+  auVar2._0_8_ = r - 0.5;
   auVar2 = vroundsd_avx(ZEXT816(0),auVar2,2);
   return auVar2._0_8_;
 }
@@ -236,7 +236,7 @@ double __cdecl hkMath::round(double param_1)
 
 // 142C04610  doubleToFloat  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/functions/hkmathfuncs.cpp:220)
 
-int __cdecl hkMath::doubleToFloat(long64 param_1)
+int __cdecl hkMath::doubleToFloat(long64 dHex)
 
 {
   uint uVar1;
@@ -245,9 +245,9 @@ int __cdecl hkMath::doubleToFloat(long64 param_1)
   ulonglong uVar4;
   longlong lVar5;
   
-  lVar5 = param_1 >> 0x3f;
-  uVar1 = (uint)(param_1 >> 0x34) & 0x7ff;
-  uVar4 = param_1 & 0xfffffffffffff;
+  lVar5 = dHex >> 0x3f;
+  uVar1 = (uint)(dHex >> 0x34) & 0x7ff;
+  uVar4 = dHex & 0xfffffffffffff;
   if (uVar1 == 0x7ff) {
     uVar1 = 0;
     if (uVar4 != 0) {

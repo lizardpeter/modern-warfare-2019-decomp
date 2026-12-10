@@ -41,21 +41,22 @@ GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone
 /* WARNING: Enum "GfxConstantBufferBinding": Some values do not have unique names */
 
 void __cdecl
-R_DrawSuperTerrainSurf_Internal<48>(GfxStDrawSurfIter *param_1,GfxCmdBufContext *param_2)
+R_DrawSuperTerrainSurf_Internal<48>
+          (GfxStDrawSurfIter *superTerrainSurfIter,GfxCmdBufContext *context)
 
 {
   int iVar1;
   GfxViewStatsTarget GVar2;
   GfxCmdBufState *pGVar3;
-  vec4_t *pvVar4;
-  bool bVar5;
-  int iVar6;
-  GfxConstantBufferDesc *pGVar7;
-  GfxCmdBufSourceState *pGVar8;
-  int *piVar9;
-  StGfxSurfaceInfo *pSVar10;
-  float fVar11;
-  float fVar12;
+  vec4_t *orientation;
+  bool bVar4;
+  int iVar5;
+  GfxConstantBufferDesc *pGVar6;
+  GfxCmdBufSourceState *instanceData;
+  int *piVar7;
+  StGfxSurfaceInfo *pSVar8;
+  float fVar9;
+  float scale;
   undefined1 auStackY_f8 [32];
   undefined1 local_a8 [16];
   GfxConstantBufferDesc local_98;
@@ -64,30 +65,30 @@ R_DrawSuperTerrainSurf_Internal<48>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
   ulonglong local_60;
   
   local_60 = __security_cookie ^ (ulonglong)auStackY_f8;
-  pGVar3 = param_2->state;
-  param_2->source->objectPlacement = (GfxPlacement *)0x3;
+  pGVar3 = context->state;
+  context->source->objectPlacement = (GfxPlacement *)0x3;
   if (pGVar3->vertDeclType != VERTDECL_TERRAIN) {
     pGVar3->pipelineStateDirty = true;
   }
-  local_a8._0_8_ = param_2->source;
-  local_a8._8_8_ = param_2->state;
+  local_a8._0_8_ = context->source;
+  local_a8._8_8_ = context->state;
   pGVar3->vertDeclType = VERTDECL_TERRAIN;
   R_SetupPassStableArgsInternal
             ((GfxCmdBufContext *)local_a8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(109)");
-  local_a8._0_8_ = param_2->source;
-  local_a8._8_8_ = param_2->state;
+  local_a8._0_8_ = context->source;
+  local_a8._8_8_ = context->state;
   R_SetupPassPerObjectArgsInternal
             ((GfxCmdBufContext *)local_a8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(110)");
-  piVar9 = *(int **)param_1;
-  iVar1 = *piVar9;
-  iVar6 = R_CheckReserveBuffers(pGVar3);
-  if (iVar6 != 0) {
-    fVar11 = 4096.0;
-    fVar12 = 1.0;
+  piVar7 = *(int **)superTerrainSurfIter;
+  iVar1 = *piVar7;
+  iVar5 = R_CheckReserveBuffers(pGVar3);
+  if (iVar5 != 0) {
+    fVar9 = 4096.0;
+    scale = 1.0;
     do {
-      if ((s_stGlob.terrain)->surfaceCount <= (uint)*(byte *)(piVar9 + 10)) {
+      if ((s_stGlob.terrain)->surfaceCount <= (uint)*(byte *)(piVar7 + 10)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x84,ASSERT_TYPE_ASSERT,
@@ -96,33 +97,34 @@ R_DrawSuperTerrainSurf_Internal<48>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
                            "stDrawSurf->surfaceIndex doesn\'t index s_stGlob.terrain->surfaceCount\n\t%i not in [0, %i)"
                           );
       }
-      pSVar10 = s_stGlob.surfaceInfos + *(byte *)(piVar9 + 10);
-      if (*(longlong *)(piVar9 + 2) == 0) {
+      pSVar8 = s_stGlob.surfaceInfos + *(byte *)(piVar7 + 10);
+      if (*(longlong *)(piVar7 + 2) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x87,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->indexBuffer)) == 0 ))","%s");
       }
-      pGVar3 = param_2->state;
-      R_SetIndicesWithType(pGVar3,*(ID3D12Resource **)(piVar9 + 2),DXGI_FORMAT_R16_UINT);
+      pGVar3 = context->state;
+      R_SetIndicesWithType(pGVar3,*(ID3D12Resource **)(piVar7 + 2),DXGI_FORMAT_R16_UINT);
       R_SetVertexTextureInternal
-                (pGVar3,5,pSVar10->heightMap,(char *)0x0,
+                (pGVar3,5,pSVar8->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(140)");
       R_SetPixelTextureInternal
-                (pGVar3,5,pSVar10->heightMap,(char *)0x0,
+                (pGVar3,5,pSVar8->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(147)");
-      pGVar7 = R_AllocateConstantBufferBegin(&local_98,(CmdBufState *)pGVar3,CBUFFER_GENERIC,0x40);
-      pvVar4 = &pSVar10->placement->quat;
-      local_a8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar7->bufferSize >> 0x20);
+      pGVar6 = R_AllocateConstantBufferBegin(&local_98,(CmdBufState *)pGVar3,CBUFFER_GENERIC,0x40);
+      orientation = &pSVar8->placement->quat;
+      local_a8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar6->bufferSize >> 0x20);
       local_a8._8_4_ = 0x30;
-      pGVar8 = (GfxCmdBufSourceState *)((longlong)pGVar7->bufferData + 0xfU & 0xfffffffffffffff0);
-      local_70.v[0] = (int)(fVar11 * pvVar4[1].v[0]);
-      local_70.v[1] = (int)(fVar11 * *(float *)((longlong)pvVar4 + 0x14));
-      local_70.v[2] = (int)(fVar11 * *(float *)((longlong)pvVar4 + 0x18));
-      local_a8._0_8_ = pGVar8;
+      instanceData = (GfxCmdBufSourceState *)
+                     ((longlong)pGVar6->bufferData + 0xfU & 0xfffffffffffffff0);
+      local_70.v[0] = (int)(fVar9 * orientation[1].v[0]);
+      local_70.v[1] = (int)(fVar9 * *(float *)((longlong)orientation + 0x14));
+      local_70.v[2] = (int)(fVar9 * *(float *)((longlong)orientation + 0x18));
+      local_a8._0_8_ = instanceData;
       R_SetPreciseWorldMatrixInstanceDataFromPrecise
-                ((GfxBaseInstanceData *)pGVar8,&local_70,pvVar4,fVar12);
-      *(uint *)((longlong)&(pGVar8->matrices).matrix[0].m + 0x20) =
-           (uint)*(ushort *)((longlong)piVar9 + 0x26);
+                ((GfxBaseInstanceData *)instanceData,&local_70,orientation,scale);
+      *(uint *)((longlong)&(instanceData->matrices).matrix[0].m + 0x20) =
+           (uint)*(ushort *)((longlong)piVar7 + 0x26);
       R_AllocateConstantBufferEnd((CmdBufState *)pGVar3,(GfxConstantBufferDesc *)local_a8);
       *(undefined8 *)&pGVar3->field_0x10 = local_a8._0_8_;
       *(undefined4 *)&pGVar3->field_0x18 = local_a8._8_4_;
@@ -130,7 +132,7 @@ R_DrawSuperTerrainSurf_Internal<48>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
       *(undefined8 *)&pGVar3->field_0x160 = local_a8._0_8_;
       *(undefined4 *)&pGVar3->field_0x168 = local_a8._8_4_;
       *(uint *)&pGVar3->field_0x4 = *(uint *)&pGVar3->field_0x4 | 1;
-      if (*(longlong *)(piVar9 + 4) == 0) {
+      if (*(longlong *)(piVar7 + 4) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0xbf,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->vertexBuffer)) == 0 ))","%s");
@@ -140,19 +142,19 @@ R_DrawSuperTerrainSurf_Internal<48>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x712,
                            ASSERT_TYPE_ASSERT,"(state)","%s");
       }
-      if (((pGVar3->streams[0].buffer != *(ID3D12Resource **)(piVar9 + 4)) ||
+      if (((pGVar3->streams[0].buffer != *(ID3D12Resource **)(piVar7 + 4)) ||
           (pGVar3->streams[0].offset != 0)) || (pGVar3->streams[0].stride != 8)) {
-        pGVar3->streams[0].buffer = *(ID3D12Resource **)(piVar9 + 4);
+        pGVar3->streams[0].buffer = *(ID3D12Resource **)(piVar7 + 4);
         pGVar3->streams[0].offset = 0;
         pGVar3->streams[0].stride = 8;
         pGVar3->streamVersions[0] = pGVar3->streamVersions[0] + 1;
       }
-      R_FlushStreamSources(pGVar3,(uint)*(ushort *)((longlong)piVar9 + 0x22));
-      GVar2 = param_2->source->viewStatsTarget;
-      local_88.trackFrameIndex = ((param_2->source->input).data)->endSwapFrame;
-      local_88.vertexCount = (int)*(ushort *)((longlong)piVar9 + 0x22);
-      local_88.primCount = (int)*(ushort *)(piVar9 + 9);
-      local_88.baseIndex = (int)*(ushort *)(piVar9 + 8);
+      R_FlushStreamSources(pGVar3,(uint)*(ushort *)((longlong)piVar7 + 0x22));
+      GVar2 = context->source->viewStatsTarget;
+      local_88.trackFrameIndex = ((context->source->input).data)->endSwapFrame;
+      local_88.vertexCount = (int)*(ushort *)((longlong)piVar7 + 0x22);
+      local_88.primCount = (int)*(ushort *)(piVar7 + 9);
+      local_88.baseIndex = (int)*(ushort *)(piVar7 + 8);
       local_88.vertIndexBase = 0;
       if (((int)GVar2 < -0x80) || (0x7f < (int)GVar2)) {
                     /* WARNING: Subroutine does not return */
@@ -163,11 +165,11 @@ R_DrawSuperTerrainSurf_Internal<48>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
       local_88.triSource = '\0';
       local_88.viewStatsTarget = (char)GVar2;
       R_DrawIndexedPrimitive(pGVar3,&local_88);
-      piVar9 = (int *)(*(longlong *)param_1 + 0x30);
-      *(int **)param_1 = piVar9;
-      bVar5 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone
-                        ((GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)param_1);
-    } while (((!bVar5) && (iVar1 == *piVar9)) && (iVar6 = R_CheckReserveBuffers(pGVar3), iVar6 != 0)
+      piVar7 = (int *)(*(longlong *)superTerrainSurfIter + 0x30);
+      *(int **)superTerrainSurfIter = piVar7;
+      bVar4 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone
+                        ((GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)superTerrainSurfIter);
+    } while (((!bVar4) && (iVar1 == *piVar7)) && (iVar5 = R_CheckReserveBuffers(pGVar3), iVar5 != 0)
             );
   }
   return;
@@ -199,21 +201,22 @@ R_DrawSuperTerrainSurf_Internal<48>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
 /* WARNING: Enum "GfxConstantBufferBinding": Some values do not have unique names */
 
 void __cdecl
-R_DrawSuperTerrainSurf_Internal<49>(GfxStDrawSurfIter *param_1,GfxCmdBufContext *param_2)
+R_DrawSuperTerrainSurf_Internal<49>
+          (GfxStDrawSurfIter *superTerrainSurfIter,GfxCmdBufContext *context)
 
 {
   int iVar1;
   GfxViewStatsTarget GVar2;
   GfxCmdBufState *pGVar3;
-  vec4_t *pvVar4;
-  bool bVar5;
-  int iVar6;
-  GfxConstantBufferDesc *pGVar7;
-  GfxCmdBufSourceState *pGVar8;
-  int *piVar9;
-  StGfxSurfaceInfo *pSVar10;
-  float fVar11;
-  float fVar12;
+  vec4_t *orientation;
+  bool bVar4;
+  int iVar5;
+  GfxConstantBufferDesc *pGVar6;
+  GfxCmdBufSourceState *instanceData;
+  int *piVar7;
+  StGfxSurfaceInfo *pSVar8;
+  float fVar9;
+  float scale;
   undefined1 auStackY_f8 [32];
   undefined1 local_a8 [16];
   GfxConstantBufferDesc local_98;
@@ -222,30 +225,30 @@ R_DrawSuperTerrainSurf_Internal<49>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
   ulonglong local_60;
   
   local_60 = __security_cookie ^ (ulonglong)auStackY_f8;
-  pGVar3 = param_2->state;
-  param_2->source->objectPlacement = (GfxPlacement *)0x3;
+  pGVar3 = context->state;
+  context->source->objectPlacement = (GfxPlacement *)0x3;
   if (pGVar3->vertDeclType != VERTDECL_TERRAIN) {
     pGVar3->pipelineStateDirty = true;
   }
-  local_a8._0_8_ = param_2->source;
-  local_a8._8_8_ = param_2->state;
+  local_a8._0_8_ = context->source;
+  local_a8._8_8_ = context->state;
   pGVar3->vertDeclType = VERTDECL_TERRAIN;
   R_SetupPassStableArgsInternal
             ((GfxCmdBufContext *)local_a8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(109)");
-  local_a8._0_8_ = param_2->source;
-  local_a8._8_8_ = param_2->state;
+  local_a8._0_8_ = context->source;
+  local_a8._8_8_ = context->state;
   R_SetupPassPerObjectArgsInternal
             ((GfxCmdBufContext *)local_a8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(110)");
-  piVar9 = *(int **)param_1;
-  iVar1 = *piVar9;
-  iVar6 = R_CheckReserveBuffers(pGVar3);
-  if (iVar6 != 0) {
-    fVar11 = 4096.0;
-    fVar12 = 1.0;
+  piVar7 = *(int **)superTerrainSurfIter;
+  iVar1 = *piVar7;
+  iVar5 = R_CheckReserveBuffers(pGVar3);
+  if (iVar5 != 0) {
+    fVar9 = 4096.0;
+    scale = 1.0;
     do {
-      if ((s_stGlob.terrain)->surfaceCount <= (uint)*(byte *)(piVar9 + 10)) {
+      if ((s_stGlob.terrain)->surfaceCount <= (uint)*(byte *)(piVar7 + 10)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x84,ASSERT_TYPE_ASSERT,
@@ -254,36 +257,37 @@ R_DrawSuperTerrainSurf_Internal<49>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
                            "stDrawSurf->surfaceIndex doesn\'t index s_stGlob.terrain->surfaceCount\n\t%i not in [0, %i)"
                           );
       }
-      pSVar10 = s_stGlob.surfaceInfos + *(byte *)(piVar9 + 10);
-      if (*(longlong *)(piVar9 + 2) == 0) {
+      pSVar8 = s_stGlob.surfaceInfos + *(byte *)(piVar7 + 10);
+      if (*(longlong *)(piVar7 + 2) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x87,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->indexBuffer)) == 0 ))","%s");
       }
-      pGVar3 = param_2->state;
-      R_SetIndicesWithType(pGVar3,*(ID3D12Resource **)(piVar9 + 2),DXGI_FORMAT_R16_UINT);
+      pGVar3 = context->state;
+      R_SetIndicesWithType(pGVar3,*(ID3D12Resource **)(piVar7 + 2),DXGI_FORMAT_R16_UINT);
       R_SetVertexTextureInternal
-                (pGVar3,5,pSVar10->heightMap,(char *)0x0,
+                (pGVar3,5,pSVar8->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(140)");
       R_SetPixelTextureInternal
-                (pGVar3,5,pSVar10->heightMap,(char *)0x0,
+                (pGVar3,5,pSVar8->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(147)");
       R_SetPixelTextureInternal
-                (pGVar3,6,pSVar10->cutoutMap,(char *)0x0,
+                (pGVar3,6,pSVar8->cutoutMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(152)");
-      pGVar7 = R_AllocateConstantBufferBegin(&local_98,(CmdBufState *)pGVar3,CBUFFER_GENERIC,0x40);
-      pvVar4 = &pSVar10->placement->quat;
-      local_a8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar7->bufferSize >> 0x20);
+      pGVar6 = R_AllocateConstantBufferBegin(&local_98,(CmdBufState *)pGVar3,CBUFFER_GENERIC,0x40);
+      orientation = &pSVar8->placement->quat;
+      local_a8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar6->bufferSize >> 0x20);
       local_a8._8_4_ = 0x30;
-      pGVar8 = (GfxCmdBufSourceState *)((longlong)pGVar7->bufferData + 0xfU & 0xfffffffffffffff0);
-      local_70.v[0] = (int)(fVar11 * pvVar4[1].v[0]);
-      local_70.v[1] = (int)(fVar11 * *(float *)((longlong)pvVar4 + 0x14));
-      local_70.v[2] = (int)(fVar11 * *(float *)((longlong)pvVar4 + 0x18));
-      local_a8._0_8_ = pGVar8;
+      instanceData = (GfxCmdBufSourceState *)
+                     ((longlong)pGVar6->bufferData + 0xfU & 0xfffffffffffffff0);
+      local_70.v[0] = (int)(fVar9 * orientation[1].v[0]);
+      local_70.v[1] = (int)(fVar9 * *(float *)((longlong)orientation + 0x14));
+      local_70.v[2] = (int)(fVar9 * *(float *)((longlong)orientation + 0x18));
+      local_a8._0_8_ = instanceData;
       R_SetPreciseWorldMatrixInstanceDataFromPrecise
-                ((GfxBaseInstanceData *)pGVar8,&local_70,pvVar4,fVar12);
-      *(uint *)((longlong)&(pGVar8->matrices).matrix[0].m + 0x20) =
-           (uint)*(ushort *)((longlong)piVar9 + 0x26);
+                ((GfxBaseInstanceData *)instanceData,&local_70,orientation,scale);
+      *(uint *)((longlong)&(instanceData->matrices).matrix[0].m + 0x20) =
+           (uint)*(ushort *)((longlong)piVar7 + 0x26);
       R_AllocateConstantBufferEnd((CmdBufState *)pGVar3,(GfxConstantBufferDesc *)local_a8);
       *(undefined8 *)&pGVar3->field_0x10 = local_a8._0_8_;
       *(undefined4 *)&pGVar3->field_0x18 = local_a8._8_4_;
@@ -291,7 +295,7 @@ R_DrawSuperTerrainSurf_Internal<49>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
       *(undefined8 *)&pGVar3->field_0x160 = local_a8._0_8_;
       *(undefined4 *)&pGVar3->field_0x168 = local_a8._8_4_;
       *(uint *)&pGVar3->field_0x4 = *(uint *)&pGVar3->field_0x4 | 1;
-      if (*(longlong *)(piVar9 + 4) == 0) {
+      if (*(longlong *)(piVar7 + 4) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0xbf,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->vertexBuffer)) == 0 ))","%s");
@@ -301,19 +305,19 @@ R_DrawSuperTerrainSurf_Internal<49>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x712,
                            ASSERT_TYPE_ASSERT,"(state)","%s");
       }
-      if (((pGVar3->streams[0].buffer != *(ID3D12Resource **)(piVar9 + 4)) ||
+      if (((pGVar3->streams[0].buffer != *(ID3D12Resource **)(piVar7 + 4)) ||
           (pGVar3->streams[0].offset != 0)) || (pGVar3->streams[0].stride != 8)) {
-        pGVar3->streams[0].buffer = *(ID3D12Resource **)(piVar9 + 4);
+        pGVar3->streams[0].buffer = *(ID3D12Resource **)(piVar7 + 4);
         pGVar3->streams[0].offset = 0;
         pGVar3->streams[0].stride = 8;
         pGVar3->streamVersions[0] = pGVar3->streamVersions[0] + 1;
       }
-      R_FlushStreamSources(pGVar3,(uint)*(ushort *)((longlong)piVar9 + 0x22));
-      GVar2 = param_2->source->viewStatsTarget;
-      local_88.trackFrameIndex = ((param_2->source->input).data)->endSwapFrame;
-      local_88.vertexCount = (int)*(ushort *)((longlong)piVar9 + 0x22);
-      local_88.primCount = (int)*(ushort *)(piVar9 + 9);
-      local_88.baseIndex = (int)*(ushort *)(piVar9 + 8);
+      R_FlushStreamSources(pGVar3,(uint)*(ushort *)((longlong)piVar7 + 0x22));
+      GVar2 = context->source->viewStatsTarget;
+      local_88.trackFrameIndex = ((context->source->input).data)->endSwapFrame;
+      local_88.vertexCount = (int)*(ushort *)((longlong)piVar7 + 0x22);
+      local_88.primCount = (int)*(ushort *)(piVar7 + 9);
+      local_88.baseIndex = (int)*(ushort *)(piVar7 + 8);
       local_88.vertIndexBase = 0;
       if (((int)GVar2 < -0x80) || (0x7f < (int)GVar2)) {
                     /* WARNING: Subroutine does not return */
@@ -324,11 +328,11 @@ R_DrawSuperTerrainSurf_Internal<49>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
       local_88.triSource = '\0';
       local_88.viewStatsTarget = (char)GVar2;
       R_DrawIndexedPrimitive(pGVar3,&local_88);
-      piVar9 = (int *)(*(longlong *)param_1 + 0x30);
-      *(int **)param_1 = piVar9;
-      bVar5 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone
-                        ((GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)param_1);
-    } while (((!bVar5) && (iVar1 == *piVar9)) && (iVar6 = R_CheckReserveBuffers(pGVar3), iVar6 != 0)
+      piVar7 = (int *)(*(longlong *)superTerrainSurfIter + 0x30);
+      *(int **)superTerrainSurfIter = piVar7;
+      bVar4 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone
+                        ((GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)superTerrainSurfIter);
+    } while (((!bVar4) && (iVar1 == *piVar7)) && (iVar5 = R_CheckReserveBuffers(pGVar3), iVar5 != 0)
             );
   }
   return;
@@ -360,21 +364,22 @@ R_DrawSuperTerrainSurf_Internal<49>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
 /* WARNING: Enum "GfxConstantBufferBinding": Some values do not have unique names */
 
 void __cdecl
-R_DrawSuperTerrainSurf_Internal<50>(GfxStDrawSurfIter *param_1,GfxCmdBufContext *param_2)
+R_DrawSuperTerrainSurf_Internal<50>
+          (GfxStDrawSurfIter *superTerrainSurfIter,GfxCmdBufContext *context)
 
 {
   int iVar1;
   GfxViewStatsTarget GVar2;
   GfxCmdBufState *pGVar3;
-  vec4_t *pvVar4;
-  bool bVar5;
-  int iVar6;
-  GfxConstantBufferDesc *pGVar7;
-  GfxCmdBufSourceState *pGVar8;
-  int *piVar9;
-  StGfxSurfaceInfo *pSVar10;
-  float fVar11;
-  float fVar12;
+  vec4_t *orientation;
+  bool bVar4;
+  int iVar5;
+  GfxConstantBufferDesc *pGVar6;
+  GfxCmdBufSourceState *instanceData;
+  int *piVar7;
+  StGfxSurfaceInfo *pSVar8;
+  float fVar9;
+  float scale;
   undefined1 auStackY_f8 [32];
   undefined1 local_a8 [16];
   GfxConstantBufferDesc local_98;
@@ -383,30 +388,30 @@ R_DrawSuperTerrainSurf_Internal<50>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
   ulonglong local_60;
   
   local_60 = __security_cookie ^ (ulonglong)auStackY_f8;
-  pGVar3 = param_2->state;
-  param_2->source->objectPlacement = (GfxPlacement *)0x3;
+  pGVar3 = context->state;
+  context->source->objectPlacement = (GfxPlacement *)0x3;
   if (pGVar3->vertDeclType != VERTDECL_TERRAIN) {
     pGVar3->pipelineStateDirty = true;
   }
-  local_a8._0_8_ = param_2->source;
-  local_a8._8_8_ = param_2->state;
+  local_a8._0_8_ = context->source;
+  local_a8._8_8_ = context->state;
   pGVar3->vertDeclType = VERTDECL_TERRAIN;
   R_SetupPassStableArgsInternal
             ((GfxCmdBufContext *)local_a8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(109)");
-  local_a8._0_8_ = param_2->source;
-  local_a8._8_8_ = param_2->state;
+  local_a8._0_8_ = context->source;
+  local_a8._8_8_ = context->state;
   R_SetupPassPerObjectArgsInternal
             ((GfxCmdBufContext *)local_a8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(110)");
-  piVar9 = *(int **)param_1;
-  iVar1 = *piVar9;
-  iVar6 = R_CheckReserveBuffers(pGVar3);
-  if (iVar6 != 0) {
-    fVar11 = 4096.0;
-    fVar12 = 1.0;
+  piVar7 = *(int **)superTerrainSurfIter;
+  iVar1 = *piVar7;
+  iVar5 = R_CheckReserveBuffers(pGVar3);
+  if (iVar5 != 0) {
+    fVar9 = 4096.0;
+    scale = 1.0;
     do {
-      if ((s_stGlob.terrain)->surfaceCount <= (uint)*(byte *)(piVar9 + 10)) {
+      if ((s_stGlob.terrain)->surfaceCount <= (uint)*(byte *)(piVar7 + 10)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x84,ASSERT_TYPE_ASSERT,
@@ -415,39 +420,40 @@ R_DrawSuperTerrainSurf_Internal<50>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
                            "stDrawSurf->surfaceIndex doesn\'t index s_stGlob.terrain->surfaceCount\n\t%i not in [0, %i)"
                           );
       }
-      pSVar10 = s_stGlob.surfaceInfos + *(byte *)(piVar9 + 10);
-      if (*(longlong *)(piVar9 + 2) == 0) {
+      pSVar8 = s_stGlob.surfaceInfos + *(byte *)(piVar7 + 10);
+      if (*(longlong *)(piVar7 + 2) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x87,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->indexBuffer)) == 0 ))","%s");
       }
-      pGVar3 = param_2->state;
-      R_SetIndicesWithType(pGVar3,*(ID3D12Resource **)(piVar9 + 2),DXGI_FORMAT_R16_UINT);
+      pGVar3 = context->state;
+      R_SetIndicesWithType(pGVar3,*(ID3D12Resource **)(piVar7 + 2),DXGI_FORMAT_R16_UINT);
       R_SetVertexTextureInternal
-                (pGVar3,5,pSVar10->heightMap,(char *)0x0,
+                (pGVar3,5,pSVar8->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(140)");
       R_SetPixelTextureInternal
-                (pGVar3,5,pSVar10->heightMap,(char *)0x0,
+                (pGVar3,5,pSVar8->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(147)");
       R_SetPixelTextureInternal
-                (pGVar3,7,pSVar10->combinedAlbedo,(char *)0x0,
+                (pGVar3,7,pSVar8->combinedAlbedo,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(157)");
       R_SetPixelTextureInternal
-                (pGVar3,8,pSVar10->combinedNog,(char *)0x0,
+                (pGVar3,8,pSVar8->combinedNog,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(158)");
-      pGVar7 = R_AllocateConstantBufferBegin(&local_98,(CmdBufState *)pGVar3,CBUFFER_GENERIC,0x40);
-      pvVar4 = &pSVar10->placement->quat;
-      local_a8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar7->bufferSize >> 0x20);
+      pGVar6 = R_AllocateConstantBufferBegin(&local_98,(CmdBufState *)pGVar3,CBUFFER_GENERIC,0x40);
+      orientation = &pSVar8->placement->quat;
+      local_a8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar6->bufferSize >> 0x20);
       local_a8._8_4_ = 0x30;
-      pGVar8 = (GfxCmdBufSourceState *)((longlong)pGVar7->bufferData + 0xfU & 0xfffffffffffffff0);
-      local_70.v[0] = (int)(fVar11 * pvVar4[1].v[0]);
-      local_70.v[1] = (int)(fVar11 * *(float *)((longlong)pvVar4 + 0x14));
-      local_70.v[2] = (int)(fVar11 * *(float *)((longlong)pvVar4 + 0x18));
-      local_a8._0_8_ = pGVar8;
+      instanceData = (GfxCmdBufSourceState *)
+                     ((longlong)pGVar6->bufferData + 0xfU & 0xfffffffffffffff0);
+      local_70.v[0] = (int)(fVar9 * orientation[1].v[0]);
+      local_70.v[1] = (int)(fVar9 * *(float *)((longlong)orientation + 0x14));
+      local_70.v[2] = (int)(fVar9 * *(float *)((longlong)orientation + 0x18));
+      local_a8._0_8_ = instanceData;
       R_SetPreciseWorldMatrixInstanceDataFromPrecise
-                ((GfxBaseInstanceData *)pGVar8,&local_70,pvVar4,fVar12);
-      *(uint *)((longlong)&(pGVar8->matrices).matrix[0].m + 0x20) =
-           (uint)*(ushort *)((longlong)piVar9 + 0x26);
+                ((GfxBaseInstanceData *)instanceData,&local_70,orientation,scale);
+      *(uint *)((longlong)&(instanceData->matrices).matrix[0].m + 0x20) =
+           (uint)*(ushort *)((longlong)piVar7 + 0x26);
       R_AllocateConstantBufferEnd((CmdBufState *)pGVar3,(GfxConstantBufferDesc *)local_a8);
       *(undefined8 *)&pGVar3->field_0x10 = local_a8._0_8_;
       *(undefined4 *)&pGVar3->field_0x18 = local_a8._8_4_;
@@ -455,7 +461,7 @@ R_DrawSuperTerrainSurf_Internal<50>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
       *(undefined8 *)&pGVar3->field_0x160 = local_a8._0_8_;
       *(undefined4 *)&pGVar3->field_0x168 = local_a8._8_4_;
       *(uint *)&pGVar3->field_0x4 = *(uint *)&pGVar3->field_0x4 | 1;
-      if (*(longlong *)(piVar9 + 4) == 0) {
+      if (*(longlong *)(piVar7 + 4) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0xbf,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->vertexBuffer)) == 0 ))","%s");
@@ -465,19 +471,19 @@ R_DrawSuperTerrainSurf_Internal<50>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x712,
                            ASSERT_TYPE_ASSERT,"(state)","%s");
       }
-      if (((pGVar3->streams[0].buffer != *(ID3D12Resource **)(piVar9 + 4)) ||
+      if (((pGVar3->streams[0].buffer != *(ID3D12Resource **)(piVar7 + 4)) ||
           (pGVar3->streams[0].offset != 0)) || (pGVar3->streams[0].stride != 8)) {
-        pGVar3->streams[0].buffer = *(ID3D12Resource **)(piVar9 + 4);
+        pGVar3->streams[0].buffer = *(ID3D12Resource **)(piVar7 + 4);
         pGVar3->streams[0].offset = 0;
         pGVar3->streams[0].stride = 8;
         pGVar3->streamVersions[0] = pGVar3->streamVersions[0] + 1;
       }
-      R_FlushStreamSources(pGVar3,(uint)*(ushort *)((longlong)piVar9 + 0x22));
-      GVar2 = param_2->source->viewStatsTarget;
-      local_88.trackFrameIndex = ((param_2->source->input).data)->endSwapFrame;
-      local_88.vertexCount = (int)*(ushort *)((longlong)piVar9 + 0x22);
-      local_88.primCount = (int)*(ushort *)(piVar9 + 9);
-      local_88.baseIndex = (int)*(ushort *)(piVar9 + 8);
+      R_FlushStreamSources(pGVar3,(uint)*(ushort *)((longlong)piVar7 + 0x22));
+      GVar2 = context->source->viewStatsTarget;
+      local_88.trackFrameIndex = ((context->source->input).data)->endSwapFrame;
+      local_88.vertexCount = (int)*(ushort *)((longlong)piVar7 + 0x22);
+      local_88.primCount = (int)*(ushort *)(piVar7 + 9);
+      local_88.baseIndex = (int)*(ushort *)(piVar7 + 8);
       local_88.vertIndexBase = 0;
       if (((int)GVar2 < -0x80) || (0x7f < (int)GVar2)) {
                     /* WARNING: Subroutine does not return */
@@ -488,11 +494,11 @@ R_DrawSuperTerrainSurf_Internal<50>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
       local_88.triSource = '\0';
       local_88.viewStatsTarget = (char)GVar2;
       R_DrawIndexedPrimitive(pGVar3,&local_88);
-      piVar9 = (int *)(*(longlong *)param_1 + 0x30);
-      *(int **)param_1 = piVar9;
-      bVar5 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone
-                        ((GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)param_1);
-    } while (((!bVar5) && (iVar1 == *piVar9)) && (iVar6 = R_CheckReserveBuffers(pGVar3), iVar6 != 0)
+      piVar7 = (int *)(*(longlong *)superTerrainSurfIter + 0x30);
+      *(int **)superTerrainSurfIter = piVar7;
+      bVar4 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone
+                        ((GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)superTerrainSurfIter);
+    } while (((!bVar4) && (iVar1 == *piVar7)) && (iVar5 = R_CheckReserveBuffers(pGVar3), iVar5 != 0)
             );
   }
   return;
@@ -524,21 +530,22 @@ R_DrawSuperTerrainSurf_Internal<50>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
 /* WARNING: Enum "GfxConstantBufferBinding": Some values do not have unique names */
 
 void __cdecl
-R_DrawSuperTerrainSurf_Internal<51>(GfxStDrawSurfIter *param_1,GfxCmdBufContext *param_2)
+R_DrawSuperTerrainSurf_Internal<51>
+          (GfxStDrawSurfIter *superTerrainSurfIter,GfxCmdBufContext *context)
 
 {
   int iVar1;
   GfxViewStatsTarget GVar2;
   GfxCmdBufState *pGVar3;
-  vec4_t *pvVar4;
-  bool bVar5;
-  int iVar6;
-  GfxConstantBufferDesc *pGVar7;
-  GfxCmdBufSourceState *pGVar8;
-  int *piVar9;
-  StGfxSurfaceInfo *pSVar10;
-  float fVar11;
-  float fVar12;
+  vec4_t *orientation;
+  bool bVar4;
+  int iVar5;
+  GfxConstantBufferDesc *pGVar6;
+  GfxCmdBufSourceState *instanceData;
+  int *piVar7;
+  StGfxSurfaceInfo *pSVar8;
+  float fVar9;
+  float scale;
   undefined1 auStackY_f8 [32];
   undefined1 local_a8 [16];
   GfxConstantBufferDesc local_98;
@@ -547,30 +554,30 @@ R_DrawSuperTerrainSurf_Internal<51>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
   ulonglong local_60;
   
   local_60 = __security_cookie ^ (ulonglong)auStackY_f8;
-  pGVar3 = param_2->state;
-  param_2->source->objectPlacement = (GfxPlacement *)0x3;
+  pGVar3 = context->state;
+  context->source->objectPlacement = (GfxPlacement *)0x3;
   if (pGVar3->vertDeclType != VERTDECL_TERRAIN) {
     pGVar3->pipelineStateDirty = true;
   }
-  local_a8._0_8_ = param_2->source;
-  local_a8._8_8_ = param_2->state;
+  local_a8._0_8_ = context->source;
+  local_a8._8_8_ = context->state;
   pGVar3->vertDeclType = VERTDECL_TERRAIN;
   R_SetupPassStableArgsInternal
             ((GfxCmdBufContext *)local_a8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(109)");
-  local_a8._0_8_ = param_2->source;
-  local_a8._8_8_ = param_2->state;
+  local_a8._0_8_ = context->source;
+  local_a8._8_8_ = context->state;
   R_SetupPassPerObjectArgsInternal
             ((GfxCmdBufContext *)local_a8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(110)");
-  piVar9 = *(int **)param_1;
-  iVar1 = *piVar9;
-  iVar6 = R_CheckReserveBuffers(pGVar3);
-  if (iVar6 != 0) {
-    fVar11 = 4096.0;
-    fVar12 = 1.0;
+  piVar7 = *(int **)superTerrainSurfIter;
+  iVar1 = *piVar7;
+  iVar5 = R_CheckReserveBuffers(pGVar3);
+  if (iVar5 != 0) {
+    fVar9 = 4096.0;
+    scale = 1.0;
     do {
-      if ((s_stGlob.terrain)->surfaceCount <= (uint)*(byte *)(piVar9 + 10)) {
+      if ((s_stGlob.terrain)->surfaceCount <= (uint)*(byte *)(piVar7 + 10)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x84,ASSERT_TYPE_ASSERT,
@@ -579,42 +586,43 @@ R_DrawSuperTerrainSurf_Internal<51>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
                            "stDrawSurf->surfaceIndex doesn\'t index s_stGlob.terrain->surfaceCount\n\t%i not in [0, %i)"
                           );
       }
-      pSVar10 = s_stGlob.surfaceInfos + *(byte *)(piVar9 + 10);
-      if (*(longlong *)(piVar9 + 2) == 0) {
+      pSVar8 = s_stGlob.surfaceInfos + *(byte *)(piVar7 + 10);
+      if (*(longlong *)(piVar7 + 2) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x87,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->indexBuffer)) == 0 ))","%s");
       }
-      pGVar3 = param_2->state;
-      R_SetIndicesWithType(pGVar3,*(ID3D12Resource **)(piVar9 + 2),DXGI_FORMAT_R16_UINT);
+      pGVar3 = context->state;
+      R_SetIndicesWithType(pGVar3,*(ID3D12Resource **)(piVar7 + 2),DXGI_FORMAT_R16_UINT);
       R_SetVertexTextureInternal
-                (pGVar3,5,pSVar10->heightMap,(char *)0x0,
+                (pGVar3,5,pSVar8->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(140)");
       R_SetPixelTextureInternal
-                (pGVar3,5,pSVar10->heightMap,(char *)0x0,
+                (pGVar3,5,pSVar8->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(147)");
       R_SetPixelTextureInternal
-                (pGVar3,6,pSVar10->cutoutMap,(char *)0x0,
+                (pGVar3,6,pSVar8->cutoutMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(152)");
       R_SetPixelTextureInternal
-                (pGVar3,7,pSVar10->combinedAlbedo,(char *)0x0,
+                (pGVar3,7,pSVar8->combinedAlbedo,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(157)");
       R_SetPixelTextureInternal
-                (pGVar3,8,pSVar10->combinedNog,(char *)0x0,
+                (pGVar3,8,pSVar8->combinedNog,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(158)");
-      pGVar7 = R_AllocateConstantBufferBegin(&local_98,(CmdBufState *)pGVar3,CBUFFER_GENERIC,0x40);
-      pvVar4 = &pSVar10->placement->quat;
-      local_a8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar7->bufferSize >> 0x20);
+      pGVar6 = R_AllocateConstantBufferBegin(&local_98,(CmdBufState *)pGVar3,CBUFFER_GENERIC,0x40);
+      orientation = &pSVar8->placement->quat;
+      local_a8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar6->bufferSize >> 0x20);
       local_a8._8_4_ = 0x30;
-      pGVar8 = (GfxCmdBufSourceState *)((longlong)pGVar7->bufferData + 0xfU & 0xfffffffffffffff0);
-      local_70.v[0] = (int)(fVar11 * pvVar4[1].v[0]);
-      local_70.v[1] = (int)(fVar11 * *(float *)((longlong)pvVar4 + 0x14));
-      local_70.v[2] = (int)(fVar11 * *(float *)((longlong)pvVar4 + 0x18));
-      local_a8._0_8_ = pGVar8;
+      instanceData = (GfxCmdBufSourceState *)
+                     ((longlong)pGVar6->bufferData + 0xfU & 0xfffffffffffffff0);
+      local_70.v[0] = (int)(fVar9 * orientation[1].v[0]);
+      local_70.v[1] = (int)(fVar9 * *(float *)((longlong)orientation + 0x14));
+      local_70.v[2] = (int)(fVar9 * *(float *)((longlong)orientation + 0x18));
+      local_a8._0_8_ = instanceData;
       R_SetPreciseWorldMatrixInstanceDataFromPrecise
-                ((GfxBaseInstanceData *)pGVar8,&local_70,pvVar4,fVar12);
-      *(uint *)((longlong)&(pGVar8->matrices).matrix[0].m + 0x20) =
-           (uint)*(ushort *)((longlong)piVar9 + 0x26);
+                ((GfxBaseInstanceData *)instanceData,&local_70,orientation,scale);
+      *(uint *)((longlong)&(instanceData->matrices).matrix[0].m + 0x20) =
+           (uint)*(ushort *)((longlong)piVar7 + 0x26);
       R_AllocateConstantBufferEnd((CmdBufState *)pGVar3,(GfxConstantBufferDesc *)local_a8);
       *(undefined8 *)&pGVar3->field_0x10 = local_a8._0_8_;
       *(undefined4 *)&pGVar3->field_0x18 = local_a8._8_4_;
@@ -622,7 +630,7 @@ R_DrawSuperTerrainSurf_Internal<51>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
       *(undefined8 *)&pGVar3->field_0x160 = local_a8._0_8_;
       *(undefined4 *)&pGVar3->field_0x168 = local_a8._8_4_;
       *(uint *)&pGVar3->field_0x4 = *(uint *)&pGVar3->field_0x4 | 1;
-      if (*(longlong *)(piVar9 + 4) == 0) {
+      if (*(longlong *)(piVar7 + 4) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0xbf,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->vertexBuffer)) == 0 ))","%s");
@@ -632,19 +640,19 @@ R_DrawSuperTerrainSurf_Internal<51>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x712,
                            ASSERT_TYPE_ASSERT,"(state)","%s");
       }
-      if (((pGVar3->streams[0].buffer != *(ID3D12Resource **)(piVar9 + 4)) ||
+      if (((pGVar3->streams[0].buffer != *(ID3D12Resource **)(piVar7 + 4)) ||
           (pGVar3->streams[0].offset != 0)) || (pGVar3->streams[0].stride != 8)) {
-        pGVar3->streams[0].buffer = *(ID3D12Resource **)(piVar9 + 4);
+        pGVar3->streams[0].buffer = *(ID3D12Resource **)(piVar7 + 4);
         pGVar3->streams[0].offset = 0;
         pGVar3->streams[0].stride = 8;
         pGVar3->streamVersions[0] = pGVar3->streamVersions[0] + 1;
       }
-      R_FlushStreamSources(pGVar3,(uint)*(ushort *)((longlong)piVar9 + 0x22));
-      GVar2 = param_2->source->viewStatsTarget;
-      local_88.trackFrameIndex = ((param_2->source->input).data)->endSwapFrame;
-      local_88.vertexCount = (int)*(ushort *)((longlong)piVar9 + 0x22);
-      local_88.primCount = (int)*(ushort *)(piVar9 + 9);
-      local_88.baseIndex = (int)*(ushort *)(piVar9 + 8);
+      R_FlushStreamSources(pGVar3,(uint)*(ushort *)((longlong)piVar7 + 0x22));
+      GVar2 = context->source->viewStatsTarget;
+      local_88.trackFrameIndex = ((context->source->input).data)->endSwapFrame;
+      local_88.vertexCount = (int)*(ushort *)((longlong)piVar7 + 0x22);
+      local_88.primCount = (int)*(ushort *)(piVar7 + 9);
+      local_88.baseIndex = (int)*(ushort *)(piVar7 + 8);
       local_88.vertIndexBase = 0;
       if (((int)GVar2 < -0x80) || (0x7f < (int)GVar2)) {
                     /* WARNING: Subroutine does not return */
@@ -655,11 +663,11 @@ R_DrawSuperTerrainSurf_Internal<51>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
       local_88.triSource = '\0';
       local_88.viewStatsTarget = (char)GVar2;
       R_DrawIndexedPrimitive(pGVar3,&local_88);
-      piVar9 = (int *)(*(longlong *)param_1 + 0x30);
-      *(int **)param_1 = piVar9;
-      bVar5 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone
-                        ((GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)param_1);
-    } while (((!bVar5) && (iVar1 == *piVar9)) && (iVar6 = R_CheckReserveBuffers(pGVar3), iVar6 != 0)
+      piVar7 = (int *)(*(longlong *)superTerrainSurfIter + 0x30);
+      *(int **)superTerrainSurfIter = piVar7;
+      bVar4 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone
+                        ((GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)superTerrainSurfIter);
+    } while (((!bVar4) && (iVar1 == *piVar7)) && (iVar5 = R_CheckReserveBuffers(pGVar3), iVar5 != 0)
             );
   }
   return;
@@ -691,21 +699,22 @@ R_DrawSuperTerrainSurf_Internal<51>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
 /* WARNING: Enum "GfxConstantBufferBinding": Some values do not have unique names */
 
 void __cdecl
-R_DrawSuperTerrainSurf_Internal<52>(GfxStDrawSurfIter *param_1,GfxCmdBufContext *param_2)
+R_DrawSuperTerrainSurf_Internal<52>
+          (GfxStDrawSurfIter *superTerrainSurfIter,GfxCmdBufContext *context)
 
 {
   int iVar1;
   GfxViewStatsTarget GVar2;
   GfxCmdBufState *pGVar3;
-  vec4_t *pvVar4;
-  bool bVar5;
-  int iVar6;
-  GfxConstantBufferDesc *pGVar7;
-  GfxCmdBufSourceState *pGVar8;
-  int *piVar9;
-  StGfxSurfaceInfo *pSVar10;
-  float fVar11;
-  float fVar12;
+  vec4_t *orientation;
+  bool bVar4;
+  int iVar5;
+  GfxConstantBufferDesc *pGVar6;
+  GfxCmdBufSourceState *instanceData;
+  int *piVar7;
+  StGfxSurfaceInfo *pSVar8;
+  float fVar9;
+  float scale;
   undefined1 auStackY_f8 [32];
   undefined1 local_a8 [16];
   GfxConstantBufferDesc local_98;
@@ -714,30 +723,30 @@ R_DrawSuperTerrainSurf_Internal<52>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
   ulonglong local_60;
   
   local_60 = __security_cookie ^ (ulonglong)auStackY_f8;
-  pGVar3 = param_2->state;
-  param_2->source->objectPlacement = (GfxPlacement *)0x3;
+  pGVar3 = context->state;
+  context->source->objectPlacement = (GfxPlacement *)0x3;
   if (pGVar3->vertDeclType != VERTDECL_TERRAIN_GPU_GEN_STREAM) {
     pGVar3->pipelineStateDirty = true;
   }
-  local_a8._0_8_ = param_2->source;
-  local_a8._8_8_ = param_2->state;
+  local_a8._0_8_ = context->source;
+  local_a8._8_8_ = context->state;
   pGVar3->vertDeclType = VERTDECL_TERRAIN_GPU_GEN_STREAM;
   R_SetupPassStableArgsInternal
             ((GfxCmdBufContext *)local_a8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(109)");
-  local_a8._0_8_ = param_2->source;
-  local_a8._8_8_ = param_2->state;
+  local_a8._0_8_ = context->source;
+  local_a8._8_8_ = context->state;
   R_SetupPassPerObjectArgsInternal
             ((GfxCmdBufContext *)local_a8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(110)");
-  piVar9 = *(int **)param_1;
-  iVar1 = *piVar9;
-  iVar6 = R_CheckReserveBuffers(pGVar3);
-  if (iVar6 != 0) {
-    fVar11 = 4096.0;
-    fVar12 = 1.0;
+  piVar7 = *(int **)superTerrainSurfIter;
+  iVar1 = *piVar7;
+  iVar5 = R_CheckReserveBuffers(pGVar3);
+  if (iVar5 != 0) {
+    fVar9 = 4096.0;
+    scale = 1.0;
     do {
-      if ((s_stGlob.terrain)->surfaceCount <= (uint)*(byte *)(piVar9 + 10)) {
+      if ((s_stGlob.terrain)->surfaceCount <= (uint)*(byte *)(piVar7 + 10)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x84,ASSERT_TYPE_ASSERT,
@@ -746,33 +755,34 @@ R_DrawSuperTerrainSurf_Internal<52>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
                            "stDrawSurf->surfaceIndex doesn\'t index s_stGlob.terrain->surfaceCount\n\t%i not in [0, %i)"
                           );
       }
-      pSVar10 = s_stGlob.surfaceInfos + *(byte *)(piVar9 + 10);
-      if (*(longlong *)(piVar9 + 2) == 0) {
+      pSVar8 = s_stGlob.surfaceInfos + *(byte *)(piVar7 + 10);
+      if (*(longlong *)(piVar7 + 2) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x87,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->indexBuffer)) == 0 ))","%s");
       }
-      pGVar3 = param_2->state;
-      R_SetIndicesWithType(pGVar3,*(ID3D12Resource **)(piVar9 + 2),DXGI_FORMAT_R16_UINT);
+      pGVar3 = context->state;
+      R_SetIndicesWithType(pGVar3,*(ID3D12Resource **)(piVar7 + 2),DXGI_FORMAT_R16_UINT);
       R_SetVertexTextureInternal
-                (pGVar3,5,pSVar10->heightMap,(char *)0x0,
+                (pGVar3,5,pSVar8->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(140)");
       R_SetPixelTextureInternal
-                (pGVar3,5,pSVar10->heightMap,(char *)0x0,
+                (pGVar3,5,pSVar8->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(147)");
-      pGVar7 = R_AllocateConstantBufferBegin(&local_98,(CmdBufState *)pGVar3,CBUFFER_GENERIC,0x40);
-      pvVar4 = &pSVar10->placement->quat;
-      local_a8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar7->bufferSize >> 0x20);
+      pGVar6 = R_AllocateConstantBufferBegin(&local_98,(CmdBufState *)pGVar3,CBUFFER_GENERIC,0x40);
+      orientation = &pSVar8->placement->quat;
+      local_a8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar6->bufferSize >> 0x20);
       local_a8._8_4_ = 0x30;
-      pGVar8 = (GfxCmdBufSourceState *)((longlong)pGVar7->bufferData + 0xfU & 0xfffffffffffffff0);
-      local_70.v[0] = (int)(fVar11 * pvVar4[1].v[0]);
-      local_70.v[1] = (int)(fVar11 * *(float *)((longlong)pvVar4 + 0x14));
-      local_70.v[2] = (int)(fVar11 * *(float *)((longlong)pvVar4 + 0x18));
-      local_a8._0_8_ = pGVar8;
+      instanceData = (GfxCmdBufSourceState *)
+                     ((longlong)pGVar6->bufferData + 0xfU & 0xfffffffffffffff0);
+      local_70.v[0] = (int)(fVar9 * orientation[1].v[0]);
+      local_70.v[1] = (int)(fVar9 * *(float *)((longlong)orientation + 0x14));
+      local_70.v[2] = (int)(fVar9 * *(float *)((longlong)orientation + 0x18));
+      local_a8._0_8_ = instanceData;
       R_SetPreciseWorldMatrixInstanceDataFromPrecise
-                ((GfxBaseInstanceData *)pGVar8,&local_70,pvVar4,fVar12);
-      *(uint *)((longlong)&(pGVar8->matrices).matrix[0].m + 0x20) =
-           (uint)*(ushort *)((longlong)piVar9 + 0x26);
+                ((GfxBaseInstanceData *)instanceData,&local_70,orientation,scale);
+      *(uint *)((longlong)&(instanceData->matrices).matrix[0].m + 0x20) =
+           (uint)*(ushort *)((longlong)piVar7 + 0x26);
       R_AllocateConstantBufferEnd((CmdBufState *)pGVar3,(GfxConstantBufferDesc *)local_a8);
       *(undefined8 *)&pGVar3->field_0x10 = local_a8._0_8_;
       *(undefined4 *)&pGVar3->field_0x18 = local_a8._8_4_;
@@ -780,7 +790,7 @@ R_DrawSuperTerrainSurf_Internal<52>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
       *(undefined8 *)&pGVar3->field_0x160 = local_a8._0_8_;
       *(undefined4 *)&pGVar3->field_0x168 = local_a8._8_4_;
       *(uint *)&pGVar3->field_0x4 = *(uint *)&pGVar3->field_0x4 | 1;
-      if (*(longlong *)(piVar9 + 4) == 0) {
+      if (*(longlong *)(piVar7 + 4) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0xbf,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->vertexBuffer)) == 0 ))","%s");
@@ -790,19 +800,19 @@ R_DrawSuperTerrainSurf_Internal<52>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x712,
                            ASSERT_TYPE_ASSERT,"(state)","%s");
       }
-      if (((pGVar3->streams[0].buffer != *(ID3D12Resource **)(piVar9 + 4)) ||
+      if (((pGVar3->streams[0].buffer != *(ID3D12Resource **)(piVar7 + 4)) ||
           (pGVar3->streams[0].offset != 0)) || (pGVar3->streams[0].stride != 4)) {
-        pGVar3->streams[0].buffer = *(ID3D12Resource **)(piVar9 + 4);
+        pGVar3->streams[0].buffer = *(ID3D12Resource **)(piVar7 + 4);
         pGVar3->streams[0].offset = 0;
         pGVar3->streams[0].stride = 4;
         pGVar3->streamVersions[0] = pGVar3->streamVersions[0] + 1;
       }
-      R_FlushStreamSources(pGVar3,(uint)*(ushort *)((longlong)piVar9 + 0x22));
-      GVar2 = param_2->source->viewStatsTarget;
-      local_88.trackFrameIndex = ((param_2->source->input).data)->endSwapFrame;
-      local_88.vertexCount = (int)*(ushort *)((longlong)piVar9 + 0x22);
-      local_88.primCount = (int)*(ushort *)(piVar9 + 9);
-      local_88.baseIndex = (int)*(ushort *)(piVar9 + 8);
+      R_FlushStreamSources(pGVar3,(uint)*(ushort *)((longlong)piVar7 + 0x22));
+      GVar2 = context->source->viewStatsTarget;
+      local_88.trackFrameIndex = ((context->source->input).data)->endSwapFrame;
+      local_88.vertexCount = (int)*(ushort *)((longlong)piVar7 + 0x22);
+      local_88.primCount = (int)*(ushort *)(piVar7 + 9);
+      local_88.baseIndex = (int)*(ushort *)(piVar7 + 8);
       local_88.vertIndexBase = 0;
       if (((int)GVar2 < -0x80) || (0x7f < (int)GVar2)) {
                     /* WARNING: Subroutine does not return */
@@ -813,11 +823,11 @@ R_DrawSuperTerrainSurf_Internal<52>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
       local_88.triSource = '\0';
       local_88.viewStatsTarget = (char)GVar2;
       R_DrawIndexedPrimitive(pGVar3,&local_88);
-      piVar9 = (int *)(*(longlong *)param_1 + 0x30);
-      *(int **)param_1 = piVar9;
-      bVar5 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone
-                        ((GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)param_1);
-    } while (((!bVar5) && (iVar1 == *piVar9)) && (iVar6 = R_CheckReserveBuffers(pGVar3), iVar6 != 0)
+      piVar7 = (int *)(*(longlong *)superTerrainSurfIter + 0x30);
+      *(int **)superTerrainSurfIter = piVar7;
+      bVar4 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone
+                        ((GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)superTerrainSurfIter);
+    } while (((!bVar4) && (iVar1 == *piVar7)) && (iVar5 = R_CheckReserveBuffers(pGVar3), iVar5 != 0)
             );
   }
   return;
@@ -849,21 +859,22 @@ R_DrawSuperTerrainSurf_Internal<52>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
 /* WARNING: Enum "GfxConstantBufferBinding": Some values do not have unique names */
 
 void __cdecl
-R_DrawSuperTerrainSurf_Internal<53>(GfxStDrawSurfIter *param_1,GfxCmdBufContext *param_2)
+R_DrawSuperTerrainSurf_Internal<53>
+          (GfxStDrawSurfIter *superTerrainSurfIter,GfxCmdBufContext *context)
 
 {
   int iVar1;
   GfxViewStatsTarget GVar2;
   GfxCmdBufState *pGVar3;
-  vec4_t *pvVar4;
-  bool bVar5;
-  int iVar6;
-  GfxConstantBufferDesc *pGVar7;
-  GfxCmdBufSourceState *pGVar8;
-  int *piVar9;
-  StGfxSurfaceInfo *pSVar10;
-  float fVar11;
-  float fVar12;
+  vec4_t *orientation;
+  bool bVar4;
+  int iVar5;
+  GfxConstantBufferDesc *pGVar6;
+  GfxCmdBufSourceState *instanceData;
+  int *piVar7;
+  StGfxSurfaceInfo *pSVar8;
+  float fVar9;
+  float scale;
   undefined1 auStackY_f8 [32];
   undefined1 local_a8 [16];
   GfxConstantBufferDesc local_98;
@@ -872,30 +883,30 @@ R_DrawSuperTerrainSurf_Internal<53>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
   ulonglong local_60;
   
   local_60 = __security_cookie ^ (ulonglong)auStackY_f8;
-  pGVar3 = param_2->state;
-  param_2->source->objectPlacement = (GfxPlacement *)0x3;
+  pGVar3 = context->state;
+  context->source->objectPlacement = (GfxPlacement *)0x3;
   if (pGVar3->vertDeclType != VERTDECL_TERRAIN_GPU_GEN_STREAM) {
     pGVar3->pipelineStateDirty = true;
   }
-  local_a8._0_8_ = param_2->source;
-  local_a8._8_8_ = param_2->state;
+  local_a8._0_8_ = context->source;
+  local_a8._8_8_ = context->state;
   pGVar3->vertDeclType = VERTDECL_TERRAIN_GPU_GEN_STREAM;
   R_SetupPassStableArgsInternal
             ((GfxCmdBufContext *)local_a8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(109)");
-  local_a8._0_8_ = param_2->source;
-  local_a8._8_8_ = param_2->state;
+  local_a8._0_8_ = context->source;
+  local_a8._8_8_ = context->state;
   R_SetupPassPerObjectArgsInternal
             ((GfxCmdBufContext *)local_a8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(110)");
-  piVar9 = *(int **)param_1;
-  iVar1 = *piVar9;
-  iVar6 = R_CheckReserveBuffers(pGVar3);
-  if (iVar6 != 0) {
-    fVar11 = 4096.0;
-    fVar12 = 1.0;
+  piVar7 = *(int **)superTerrainSurfIter;
+  iVar1 = *piVar7;
+  iVar5 = R_CheckReserveBuffers(pGVar3);
+  if (iVar5 != 0) {
+    fVar9 = 4096.0;
+    scale = 1.0;
     do {
-      if ((s_stGlob.terrain)->surfaceCount <= (uint)*(byte *)(piVar9 + 10)) {
+      if ((s_stGlob.terrain)->surfaceCount <= (uint)*(byte *)(piVar7 + 10)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x84,ASSERT_TYPE_ASSERT,
@@ -904,36 +915,37 @@ R_DrawSuperTerrainSurf_Internal<53>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
                            "stDrawSurf->surfaceIndex doesn\'t index s_stGlob.terrain->surfaceCount\n\t%i not in [0, %i)"
                           );
       }
-      pSVar10 = s_stGlob.surfaceInfos + *(byte *)(piVar9 + 10);
-      if (*(longlong *)(piVar9 + 2) == 0) {
+      pSVar8 = s_stGlob.surfaceInfos + *(byte *)(piVar7 + 10);
+      if (*(longlong *)(piVar7 + 2) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x87,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->indexBuffer)) == 0 ))","%s");
       }
-      pGVar3 = param_2->state;
-      R_SetIndicesWithType(pGVar3,*(ID3D12Resource **)(piVar9 + 2),DXGI_FORMAT_R16_UINT);
+      pGVar3 = context->state;
+      R_SetIndicesWithType(pGVar3,*(ID3D12Resource **)(piVar7 + 2),DXGI_FORMAT_R16_UINT);
       R_SetVertexTextureInternal
-                (pGVar3,5,pSVar10->heightMap,(char *)0x0,
+                (pGVar3,5,pSVar8->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(140)");
       R_SetPixelTextureInternal
-                (pGVar3,5,pSVar10->heightMap,(char *)0x0,
+                (pGVar3,5,pSVar8->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(147)");
       R_SetPixelTextureInternal
-                (pGVar3,6,pSVar10->cutoutMap,(char *)0x0,
+                (pGVar3,6,pSVar8->cutoutMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(152)");
-      pGVar7 = R_AllocateConstantBufferBegin(&local_98,(CmdBufState *)pGVar3,CBUFFER_GENERIC,0x40);
-      pvVar4 = &pSVar10->placement->quat;
-      local_a8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar7->bufferSize >> 0x20);
+      pGVar6 = R_AllocateConstantBufferBegin(&local_98,(CmdBufState *)pGVar3,CBUFFER_GENERIC,0x40);
+      orientation = &pSVar8->placement->quat;
+      local_a8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar6->bufferSize >> 0x20);
       local_a8._8_4_ = 0x30;
-      pGVar8 = (GfxCmdBufSourceState *)((longlong)pGVar7->bufferData + 0xfU & 0xfffffffffffffff0);
-      local_70.v[0] = (int)(fVar11 * pvVar4[1].v[0]);
-      local_70.v[1] = (int)(fVar11 * *(float *)((longlong)pvVar4 + 0x14));
-      local_70.v[2] = (int)(fVar11 * *(float *)((longlong)pvVar4 + 0x18));
-      local_a8._0_8_ = pGVar8;
+      instanceData = (GfxCmdBufSourceState *)
+                     ((longlong)pGVar6->bufferData + 0xfU & 0xfffffffffffffff0);
+      local_70.v[0] = (int)(fVar9 * orientation[1].v[0]);
+      local_70.v[1] = (int)(fVar9 * *(float *)((longlong)orientation + 0x14));
+      local_70.v[2] = (int)(fVar9 * *(float *)((longlong)orientation + 0x18));
+      local_a8._0_8_ = instanceData;
       R_SetPreciseWorldMatrixInstanceDataFromPrecise
-                ((GfxBaseInstanceData *)pGVar8,&local_70,pvVar4,fVar12);
-      *(uint *)((longlong)&(pGVar8->matrices).matrix[0].m + 0x20) =
-           (uint)*(ushort *)((longlong)piVar9 + 0x26);
+                ((GfxBaseInstanceData *)instanceData,&local_70,orientation,scale);
+      *(uint *)((longlong)&(instanceData->matrices).matrix[0].m + 0x20) =
+           (uint)*(ushort *)((longlong)piVar7 + 0x26);
       R_AllocateConstantBufferEnd((CmdBufState *)pGVar3,(GfxConstantBufferDesc *)local_a8);
       *(undefined8 *)&pGVar3->field_0x10 = local_a8._0_8_;
       *(undefined4 *)&pGVar3->field_0x18 = local_a8._8_4_;
@@ -941,7 +953,7 @@ R_DrawSuperTerrainSurf_Internal<53>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
       *(undefined8 *)&pGVar3->field_0x160 = local_a8._0_8_;
       *(undefined4 *)&pGVar3->field_0x168 = local_a8._8_4_;
       *(uint *)&pGVar3->field_0x4 = *(uint *)&pGVar3->field_0x4 | 1;
-      if (*(longlong *)(piVar9 + 4) == 0) {
+      if (*(longlong *)(piVar7 + 4) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0xbf,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->vertexBuffer)) == 0 ))","%s");
@@ -951,19 +963,19 @@ R_DrawSuperTerrainSurf_Internal<53>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x712,
                            ASSERT_TYPE_ASSERT,"(state)","%s");
       }
-      if (((pGVar3->streams[0].buffer != *(ID3D12Resource **)(piVar9 + 4)) ||
+      if (((pGVar3->streams[0].buffer != *(ID3D12Resource **)(piVar7 + 4)) ||
           (pGVar3->streams[0].offset != 0)) || (pGVar3->streams[0].stride != 4)) {
-        pGVar3->streams[0].buffer = *(ID3D12Resource **)(piVar9 + 4);
+        pGVar3->streams[0].buffer = *(ID3D12Resource **)(piVar7 + 4);
         pGVar3->streams[0].offset = 0;
         pGVar3->streams[0].stride = 4;
         pGVar3->streamVersions[0] = pGVar3->streamVersions[0] + 1;
       }
-      R_FlushStreamSources(pGVar3,(uint)*(ushort *)((longlong)piVar9 + 0x22));
-      GVar2 = param_2->source->viewStatsTarget;
-      local_88.trackFrameIndex = ((param_2->source->input).data)->endSwapFrame;
-      local_88.vertexCount = (int)*(ushort *)((longlong)piVar9 + 0x22);
-      local_88.primCount = (int)*(ushort *)(piVar9 + 9);
-      local_88.baseIndex = (int)*(ushort *)(piVar9 + 8);
+      R_FlushStreamSources(pGVar3,(uint)*(ushort *)((longlong)piVar7 + 0x22));
+      GVar2 = context->source->viewStatsTarget;
+      local_88.trackFrameIndex = ((context->source->input).data)->endSwapFrame;
+      local_88.vertexCount = (int)*(ushort *)((longlong)piVar7 + 0x22);
+      local_88.primCount = (int)*(ushort *)(piVar7 + 9);
+      local_88.baseIndex = (int)*(ushort *)(piVar7 + 8);
       local_88.vertIndexBase = 0;
       if (((int)GVar2 < -0x80) || (0x7f < (int)GVar2)) {
                     /* WARNING: Subroutine does not return */
@@ -974,11 +986,11 @@ R_DrawSuperTerrainSurf_Internal<53>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
       local_88.triSource = '\0';
       local_88.viewStatsTarget = (char)GVar2;
       R_DrawIndexedPrimitive(pGVar3,&local_88);
-      piVar9 = (int *)(*(longlong *)param_1 + 0x30);
-      *(int **)param_1 = piVar9;
-      bVar5 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone
-                        ((GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)param_1);
-    } while (((!bVar5) && (iVar1 == *piVar9)) && (iVar6 = R_CheckReserveBuffers(pGVar3), iVar6 != 0)
+      piVar7 = (int *)(*(longlong *)superTerrainSurfIter + 0x30);
+      *(int **)superTerrainSurfIter = piVar7;
+      bVar4 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone
+                        ((GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)superTerrainSurfIter);
+    } while (((!bVar4) && (iVar1 == *piVar7)) && (iVar5 = R_CheckReserveBuffers(pGVar3), iVar5 != 0)
             );
   }
   return;
@@ -1010,21 +1022,22 @@ R_DrawSuperTerrainSurf_Internal<53>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
 /* WARNING: Enum "GfxConstantBufferBinding": Some values do not have unique names */
 
 void __cdecl
-R_DrawSuperTerrainSurf_Internal<54>(GfxStDrawSurfIter *param_1,GfxCmdBufContext *param_2)
+R_DrawSuperTerrainSurf_Internal<54>
+          (GfxStDrawSurfIter *superTerrainSurfIter,GfxCmdBufContext *context)
 
 {
   int iVar1;
   GfxViewStatsTarget GVar2;
   GfxCmdBufState *pGVar3;
-  vec4_t *pvVar4;
-  bool bVar5;
-  int iVar6;
-  GfxConstantBufferDesc *pGVar7;
-  GfxCmdBufSourceState *pGVar8;
-  int *piVar9;
-  StGfxSurfaceInfo *pSVar10;
-  float fVar11;
-  float fVar12;
+  vec4_t *orientation;
+  bool bVar4;
+  int iVar5;
+  GfxConstantBufferDesc *pGVar6;
+  GfxCmdBufSourceState *instanceData;
+  int *piVar7;
+  StGfxSurfaceInfo *pSVar8;
+  float fVar9;
+  float scale;
   undefined1 auStackY_f8 [32];
   undefined1 local_a8 [16];
   GfxConstantBufferDesc local_98;
@@ -1033,30 +1046,30 @@ R_DrawSuperTerrainSurf_Internal<54>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
   ulonglong local_60;
   
   local_60 = __security_cookie ^ (ulonglong)auStackY_f8;
-  pGVar3 = param_2->state;
-  param_2->source->objectPlacement = (GfxPlacement *)0x3;
+  pGVar3 = context->state;
+  context->source->objectPlacement = (GfxPlacement *)0x3;
   if (pGVar3->vertDeclType != VERTDECL_TERRAIN_GPU_GEN_STREAM) {
     pGVar3->pipelineStateDirty = true;
   }
-  local_a8._0_8_ = param_2->source;
-  local_a8._8_8_ = param_2->state;
+  local_a8._0_8_ = context->source;
+  local_a8._8_8_ = context->state;
   pGVar3->vertDeclType = VERTDECL_TERRAIN_GPU_GEN_STREAM;
   R_SetupPassStableArgsInternal
             ((GfxCmdBufContext *)local_a8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(109)");
-  local_a8._0_8_ = param_2->source;
-  local_a8._8_8_ = param_2->state;
+  local_a8._0_8_ = context->source;
+  local_a8._8_8_ = context->state;
   R_SetupPassPerObjectArgsInternal
             ((GfxCmdBufContext *)local_a8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(110)");
-  piVar9 = *(int **)param_1;
-  iVar1 = *piVar9;
-  iVar6 = R_CheckReserveBuffers(pGVar3);
-  if (iVar6 != 0) {
-    fVar11 = 4096.0;
-    fVar12 = 1.0;
+  piVar7 = *(int **)superTerrainSurfIter;
+  iVar1 = *piVar7;
+  iVar5 = R_CheckReserveBuffers(pGVar3);
+  if (iVar5 != 0) {
+    fVar9 = 4096.0;
+    scale = 1.0;
     do {
-      if ((s_stGlob.terrain)->surfaceCount <= (uint)*(byte *)(piVar9 + 10)) {
+      if ((s_stGlob.terrain)->surfaceCount <= (uint)*(byte *)(piVar7 + 10)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x84,ASSERT_TYPE_ASSERT,
@@ -1065,39 +1078,40 @@ R_DrawSuperTerrainSurf_Internal<54>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
                            "stDrawSurf->surfaceIndex doesn\'t index s_stGlob.terrain->surfaceCount\n\t%i not in [0, %i)"
                           );
       }
-      pSVar10 = s_stGlob.surfaceInfos + *(byte *)(piVar9 + 10);
-      if (*(longlong *)(piVar9 + 2) == 0) {
+      pSVar8 = s_stGlob.surfaceInfos + *(byte *)(piVar7 + 10);
+      if (*(longlong *)(piVar7 + 2) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x87,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->indexBuffer)) == 0 ))","%s");
       }
-      pGVar3 = param_2->state;
-      R_SetIndicesWithType(pGVar3,*(ID3D12Resource **)(piVar9 + 2),DXGI_FORMAT_R16_UINT);
+      pGVar3 = context->state;
+      R_SetIndicesWithType(pGVar3,*(ID3D12Resource **)(piVar7 + 2),DXGI_FORMAT_R16_UINT);
       R_SetVertexTextureInternal
-                (pGVar3,5,pSVar10->heightMap,(char *)0x0,
+                (pGVar3,5,pSVar8->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(140)");
       R_SetPixelTextureInternal
-                (pGVar3,5,pSVar10->heightMap,(char *)0x0,
+                (pGVar3,5,pSVar8->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(147)");
       R_SetPixelTextureInternal
-                (pGVar3,7,pSVar10->combinedAlbedo,(char *)0x0,
+                (pGVar3,7,pSVar8->combinedAlbedo,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(157)");
       R_SetPixelTextureInternal
-                (pGVar3,8,pSVar10->combinedNog,(char *)0x0,
+                (pGVar3,8,pSVar8->combinedNog,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(158)");
-      pGVar7 = R_AllocateConstantBufferBegin(&local_98,(CmdBufState *)pGVar3,CBUFFER_GENERIC,0x40);
-      pvVar4 = &pSVar10->placement->quat;
-      local_a8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar7->bufferSize >> 0x20);
+      pGVar6 = R_AllocateConstantBufferBegin(&local_98,(CmdBufState *)pGVar3,CBUFFER_GENERIC,0x40);
+      orientation = &pSVar8->placement->quat;
+      local_a8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar6->bufferSize >> 0x20);
       local_a8._8_4_ = 0x30;
-      pGVar8 = (GfxCmdBufSourceState *)((longlong)pGVar7->bufferData + 0xfU & 0xfffffffffffffff0);
-      local_70.v[0] = (int)(fVar11 * pvVar4[1].v[0]);
-      local_70.v[1] = (int)(fVar11 * *(float *)((longlong)pvVar4 + 0x14));
-      local_70.v[2] = (int)(fVar11 * *(float *)((longlong)pvVar4 + 0x18));
-      local_a8._0_8_ = pGVar8;
+      instanceData = (GfxCmdBufSourceState *)
+                     ((longlong)pGVar6->bufferData + 0xfU & 0xfffffffffffffff0);
+      local_70.v[0] = (int)(fVar9 * orientation[1].v[0]);
+      local_70.v[1] = (int)(fVar9 * *(float *)((longlong)orientation + 0x14));
+      local_70.v[2] = (int)(fVar9 * *(float *)((longlong)orientation + 0x18));
+      local_a8._0_8_ = instanceData;
       R_SetPreciseWorldMatrixInstanceDataFromPrecise
-                ((GfxBaseInstanceData *)pGVar8,&local_70,pvVar4,fVar12);
-      *(uint *)((longlong)&(pGVar8->matrices).matrix[0].m + 0x20) =
-           (uint)*(ushort *)((longlong)piVar9 + 0x26);
+                ((GfxBaseInstanceData *)instanceData,&local_70,orientation,scale);
+      *(uint *)((longlong)&(instanceData->matrices).matrix[0].m + 0x20) =
+           (uint)*(ushort *)((longlong)piVar7 + 0x26);
       R_AllocateConstantBufferEnd((CmdBufState *)pGVar3,(GfxConstantBufferDesc *)local_a8);
       *(undefined8 *)&pGVar3->field_0x10 = local_a8._0_8_;
       *(undefined4 *)&pGVar3->field_0x18 = local_a8._8_4_;
@@ -1105,7 +1119,7 @@ R_DrawSuperTerrainSurf_Internal<54>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
       *(undefined8 *)&pGVar3->field_0x160 = local_a8._0_8_;
       *(undefined4 *)&pGVar3->field_0x168 = local_a8._8_4_;
       *(uint *)&pGVar3->field_0x4 = *(uint *)&pGVar3->field_0x4 | 1;
-      if (*(longlong *)(piVar9 + 4) == 0) {
+      if (*(longlong *)(piVar7 + 4) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0xbf,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->vertexBuffer)) == 0 ))","%s");
@@ -1115,19 +1129,19 @@ R_DrawSuperTerrainSurf_Internal<54>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x712,
                            ASSERT_TYPE_ASSERT,"(state)","%s");
       }
-      if (((pGVar3->streams[0].buffer != *(ID3D12Resource **)(piVar9 + 4)) ||
+      if (((pGVar3->streams[0].buffer != *(ID3D12Resource **)(piVar7 + 4)) ||
           (pGVar3->streams[0].offset != 0)) || (pGVar3->streams[0].stride != 4)) {
-        pGVar3->streams[0].buffer = *(ID3D12Resource **)(piVar9 + 4);
+        pGVar3->streams[0].buffer = *(ID3D12Resource **)(piVar7 + 4);
         pGVar3->streams[0].offset = 0;
         pGVar3->streams[0].stride = 4;
         pGVar3->streamVersions[0] = pGVar3->streamVersions[0] + 1;
       }
-      R_FlushStreamSources(pGVar3,(uint)*(ushort *)((longlong)piVar9 + 0x22));
-      GVar2 = param_2->source->viewStatsTarget;
-      local_88.trackFrameIndex = ((param_2->source->input).data)->endSwapFrame;
-      local_88.vertexCount = (int)*(ushort *)((longlong)piVar9 + 0x22);
-      local_88.primCount = (int)*(ushort *)(piVar9 + 9);
-      local_88.baseIndex = (int)*(ushort *)(piVar9 + 8);
+      R_FlushStreamSources(pGVar3,(uint)*(ushort *)((longlong)piVar7 + 0x22));
+      GVar2 = context->source->viewStatsTarget;
+      local_88.trackFrameIndex = ((context->source->input).data)->endSwapFrame;
+      local_88.vertexCount = (int)*(ushort *)((longlong)piVar7 + 0x22);
+      local_88.primCount = (int)*(ushort *)(piVar7 + 9);
+      local_88.baseIndex = (int)*(ushort *)(piVar7 + 8);
       local_88.vertIndexBase = 0;
       if (((int)GVar2 < -0x80) || (0x7f < (int)GVar2)) {
                     /* WARNING: Subroutine does not return */
@@ -1138,11 +1152,11 @@ R_DrawSuperTerrainSurf_Internal<54>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
       local_88.triSource = '\0';
       local_88.viewStatsTarget = (char)GVar2;
       R_DrawIndexedPrimitive(pGVar3,&local_88);
-      piVar9 = (int *)(*(longlong *)param_1 + 0x30);
-      *(int **)param_1 = piVar9;
-      bVar5 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone
-                        ((GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)param_1);
-    } while (((!bVar5) && (iVar1 == *piVar9)) && (iVar6 = R_CheckReserveBuffers(pGVar3), iVar6 != 0)
+      piVar7 = (int *)(*(longlong *)superTerrainSurfIter + 0x30);
+      *(int **)superTerrainSurfIter = piVar7;
+      bVar4 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone
+                        ((GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)superTerrainSurfIter);
+    } while (((!bVar4) && (iVar1 == *piVar7)) && (iVar5 = R_CheckReserveBuffers(pGVar3), iVar5 != 0)
             );
   }
   return;
@@ -1174,21 +1188,22 @@ R_DrawSuperTerrainSurf_Internal<54>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
 /* WARNING: Enum "GfxConstantBufferBinding": Some values do not have unique names */
 
 void __cdecl
-R_DrawSuperTerrainSurf_Internal<55>(GfxStDrawSurfIter *param_1,GfxCmdBufContext *param_2)
+R_DrawSuperTerrainSurf_Internal<55>
+          (GfxStDrawSurfIter *superTerrainSurfIter,GfxCmdBufContext *context)
 
 {
   int iVar1;
   GfxViewStatsTarget GVar2;
   GfxCmdBufState *pGVar3;
-  vec4_t *pvVar4;
-  bool bVar5;
-  int iVar6;
-  GfxConstantBufferDesc *pGVar7;
-  GfxCmdBufSourceState *pGVar8;
-  int *piVar9;
-  StGfxSurfaceInfo *pSVar10;
-  float fVar11;
-  float fVar12;
+  vec4_t *orientation;
+  bool bVar4;
+  int iVar5;
+  GfxConstantBufferDesc *pGVar6;
+  GfxCmdBufSourceState *instanceData;
+  int *piVar7;
+  StGfxSurfaceInfo *pSVar8;
+  float fVar9;
+  float scale;
   undefined1 auStackY_f8 [32];
   undefined1 local_a8 [16];
   GfxConstantBufferDesc local_98;
@@ -1197,30 +1212,30 @@ R_DrawSuperTerrainSurf_Internal<55>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
   ulonglong local_60;
   
   local_60 = __security_cookie ^ (ulonglong)auStackY_f8;
-  pGVar3 = param_2->state;
-  param_2->source->objectPlacement = (GfxPlacement *)0x3;
+  pGVar3 = context->state;
+  context->source->objectPlacement = (GfxPlacement *)0x3;
   if (pGVar3->vertDeclType != VERTDECL_TERRAIN_GPU_GEN_STREAM) {
     pGVar3->pipelineStateDirty = true;
   }
-  local_a8._0_8_ = param_2->source;
-  local_a8._8_8_ = param_2->state;
+  local_a8._0_8_ = context->source;
+  local_a8._8_8_ = context->state;
   pGVar3->vertDeclType = VERTDECL_TERRAIN_GPU_GEN_STREAM;
   R_SetupPassStableArgsInternal
             ((GfxCmdBufContext *)local_a8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(109)");
-  local_a8._0_8_ = param_2->source;
-  local_a8._8_8_ = param_2->state;
+  local_a8._0_8_ = context->source;
+  local_a8._8_8_ = context->state;
   R_SetupPassPerObjectArgsInternal
             ((GfxCmdBufContext *)local_a8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(110)");
-  piVar9 = *(int **)param_1;
-  iVar1 = *piVar9;
-  iVar6 = R_CheckReserveBuffers(pGVar3);
-  if (iVar6 != 0) {
-    fVar11 = 4096.0;
-    fVar12 = 1.0;
+  piVar7 = *(int **)superTerrainSurfIter;
+  iVar1 = *piVar7;
+  iVar5 = R_CheckReserveBuffers(pGVar3);
+  if (iVar5 != 0) {
+    fVar9 = 4096.0;
+    scale = 1.0;
     do {
-      if ((s_stGlob.terrain)->surfaceCount <= (uint)*(byte *)(piVar9 + 10)) {
+      if ((s_stGlob.terrain)->surfaceCount <= (uint)*(byte *)(piVar7 + 10)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x84,ASSERT_TYPE_ASSERT,
@@ -1229,42 +1244,43 @@ R_DrawSuperTerrainSurf_Internal<55>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
                            "stDrawSurf->surfaceIndex doesn\'t index s_stGlob.terrain->surfaceCount\n\t%i not in [0, %i)"
                           );
       }
-      pSVar10 = s_stGlob.surfaceInfos + *(byte *)(piVar9 + 10);
-      if (*(longlong *)(piVar9 + 2) == 0) {
+      pSVar8 = s_stGlob.surfaceInfos + *(byte *)(piVar7 + 10);
+      if (*(longlong *)(piVar7 + 2) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x87,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->indexBuffer)) == 0 ))","%s");
       }
-      pGVar3 = param_2->state;
-      R_SetIndicesWithType(pGVar3,*(ID3D12Resource **)(piVar9 + 2),DXGI_FORMAT_R16_UINT);
+      pGVar3 = context->state;
+      R_SetIndicesWithType(pGVar3,*(ID3D12Resource **)(piVar7 + 2),DXGI_FORMAT_R16_UINT);
       R_SetVertexTextureInternal
-                (pGVar3,5,pSVar10->heightMap,(char *)0x0,
+                (pGVar3,5,pSVar8->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(140)");
       R_SetPixelTextureInternal
-                (pGVar3,5,pSVar10->heightMap,(char *)0x0,
+                (pGVar3,5,pSVar8->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(147)");
       R_SetPixelTextureInternal
-                (pGVar3,6,pSVar10->cutoutMap,(char *)0x0,
+                (pGVar3,6,pSVar8->cutoutMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(152)");
       R_SetPixelTextureInternal
-                (pGVar3,7,pSVar10->combinedAlbedo,(char *)0x0,
+                (pGVar3,7,pSVar8->combinedAlbedo,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(157)");
       R_SetPixelTextureInternal
-                (pGVar3,8,pSVar10->combinedNog,(char *)0x0,
+                (pGVar3,8,pSVar8->combinedNog,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(158)");
-      pGVar7 = R_AllocateConstantBufferBegin(&local_98,(CmdBufState *)pGVar3,CBUFFER_GENERIC,0x40);
-      pvVar4 = &pSVar10->placement->quat;
-      local_a8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar7->bufferSize >> 0x20);
+      pGVar6 = R_AllocateConstantBufferBegin(&local_98,(CmdBufState *)pGVar3,CBUFFER_GENERIC,0x40);
+      orientation = &pSVar8->placement->quat;
+      local_a8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar6->bufferSize >> 0x20);
       local_a8._8_4_ = 0x30;
-      pGVar8 = (GfxCmdBufSourceState *)((longlong)pGVar7->bufferData + 0xfU & 0xfffffffffffffff0);
-      local_70.v[0] = (int)(fVar11 * pvVar4[1].v[0]);
-      local_70.v[1] = (int)(fVar11 * *(float *)((longlong)pvVar4 + 0x14));
-      local_70.v[2] = (int)(fVar11 * *(float *)((longlong)pvVar4 + 0x18));
-      local_a8._0_8_ = pGVar8;
+      instanceData = (GfxCmdBufSourceState *)
+                     ((longlong)pGVar6->bufferData + 0xfU & 0xfffffffffffffff0);
+      local_70.v[0] = (int)(fVar9 * orientation[1].v[0]);
+      local_70.v[1] = (int)(fVar9 * *(float *)((longlong)orientation + 0x14));
+      local_70.v[2] = (int)(fVar9 * *(float *)((longlong)orientation + 0x18));
+      local_a8._0_8_ = instanceData;
       R_SetPreciseWorldMatrixInstanceDataFromPrecise
-                ((GfxBaseInstanceData *)pGVar8,&local_70,pvVar4,fVar12);
-      *(uint *)((longlong)&(pGVar8->matrices).matrix[0].m + 0x20) =
-           (uint)*(ushort *)((longlong)piVar9 + 0x26);
+                ((GfxBaseInstanceData *)instanceData,&local_70,orientation,scale);
+      *(uint *)((longlong)&(instanceData->matrices).matrix[0].m + 0x20) =
+           (uint)*(ushort *)((longlong)piVar7 + 0x26);
       R_AllocateConstantBufferEnd((CmdBufState *)pGVar3,(GfxConstantBufferDesc *)local_a8);
       *(undefined8 *)&pGVar3->field_0x10 = local_a8._0_8_;
       *(undefined4 *)&pGVar3->field_0x18 = local_a8._8_4_;
@@ -1272,7 +1288,7 @@ R_DrawSuperTerrainSurf_Internal<55>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
       *(undefined8 *)&pGVar3->field_0x160 = local_a8._0_8_;
       *(undefined4 *)&pGVar3->field_0x168 = local_a8._8_4_;
       *(uint *)&pGVar3->field_0x4 = *(uint *)&pGVar3->field_0x4 | 1;
-      if (*(longlong *)(piVar9 + 4) == 0) {
+      if (*(longlong *)(piVar7 + 4) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0xbf,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->vertexBuffer)) == 0 ))","%s");
@@ -1282,19 +1298,19 @@ R_DrawSuperTerrainSurf_Internal<55>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x712,
                            ASSERT_TYPE_ASSERT,"(state)","%s");
       }
-      if (((pGVar3->streams[0].buffer != *(ID3D12Resource **)(piVar9 + 4)) ||
+      if (((pGVar3->streams[0].buffer != *(ID3D12Resource **)(piVar7 + 4)) ||
           (pGVar3->streams[0].offset != 0)) || (pGVar3->streams[0].stride != 4)) {
-        pGVar3->streams[0].buffer = *(ID3D12Resource **)(piVar9 + 4);
+        pGVar3->streams[0].buffer = *(ID3D12Resource **)(piVar7 + 4);
         pGVar3->streams[0].offset = 0;
         pGVar3->streams[0].stride = 4;
         pGVar3->streamVersions[0] = pGVar3->streamVersions[0] + 1;
       }
-      R_FlushStreamSources(pGVar3,(uint)*(ushort *)((longlong)piVar9 + 0x22));
-      GVar2 = param_2->source->viewStatsTarget;
-      local_88.trackFrameIndex = ((param_2->source->input).data)->endSwapFrame;
-      local_88.vertexCount = (int)*(ushort *)((longlong)piVar9 + 0x22);
-      local_88.primCount = (int)*(ushort *)(piVar9 + 9);
-      local_88.baseIndex = (int)*(ushort *)(piVar9 + 8);
+      R_FlushStreamSources(pGVar3,(uint)*(ushort *)((longlong)piVar7 + 0x22));
+      GVar2 = context->source->viewStatsTarget;
+      local_88.trackFrameIndex = ((context->source->input).data)->endSwapFrame;
+      local_88.vertexCount = (int)*(ushort *)((longlong)piVar7 + 0x22);
+      local_88.primCount = (int)*(ushort *)(piVar7 + 9);
+      local_88.baseIndex = (int)*(ushort *)(piVar7 + 8);
       local_88.vertIndexBase = 0;
       if (((int)GVar2 < -0x80) || (0x7f < (int)GVar2)) {
                     /* WARNING: Subroutine does not return */
@@ -1305,11 +1321,11 @@ R_DrawSuperTerrainSurf_Internal<55>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
       local_88.triSource = '\0';
       local_88.viewStatsTarget = (char)GVar2;
       R_DrawIndexedPrimitive(pGVar3,&local_88);
-      piVar9 = (int *)(*(longlong *)param_1 + 0x30);
-      *(int **)param_1 = piVar9;
-      bVar5 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone
-                        ((GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)param_1);
-    } while (((!bVar5) && (iVar1 == *piVar9)) && (iVar6 = R_CheckReserveBuffers(pGVar3), iVar6 != 0)
+      piVar7 = (int *)(*(longlong *)superTerrainSurfIter + 0x30);
+      *(int **)superTerrainSurfIter = piVar7;
+      bVar4 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone
+                        ((GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)superTerrainSurfIter);
+    } while (((!bVar4) && (iVar1 == *piVar7)) && (iVar5 = R_CheckReserveBuffers(pGVar3), iVar5 != 0)
             );
   }
   return;
@@ -1341,23 +1357,24 @@ R_DrawSuperTerrainSurf_Internal<55>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
 /* WARNING: Enum "GfxConstantBufferBinding": Some values do not have unique names */
 
 void __cdecl
-R_DrawSuperTerrainSurf_Internal<56>(GfxStDrawSurfIter *param_1,GfxCmdBufContext *param_2)
+R_DrawSuperTerrainSurf_Internal<56>
+          (GfxStDrawSurfIter *superTerrainSurfIter,GfxCmdBufContext *context)
 
 {
   int iVar1;
   GfxViewStatsTarget GVar2;
+  GfxCmdBufState *state;
+  vec4_t *orientation;
   GfxCmdBufState *pGVar3;
-  vec4_t *pvVar4;
-  GfxCmdBufState *pGVar5;
-  bool bVar6;
-  int iVar7;
-  GfxConstantBufferDesc *pGVar8;
-  GfxCmdBufState *pGVar9;
-  GfxCmdBufSourceState *pGVar10;
-  int *piVar11;
-  StGfxSurfaceInfo *pSVar12;
-  float fVar13;
-  float fVar14;
+  bool bVar4;
+  int iVar5;
+  GfxConstantBufferDesc *pGVar6;
+  GfxCmdBufState *state_00;
+  GfxCmdBufSourceState *instanceData;
+  int *piVar7;
+  StGfxSurfaceInfo *pSVar8;
+  float fVar9;
+  float scale;
   undefined1 auStackY_f8 [32];
   undefined1 local_a8 [16];
   GfxConstantBufferDesc local_98;
@@ -1366,31 +1383,31 @@ R_DrawSuperTerrainSurf_Internal<56>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
   ulonglong local_60;
   
   local_60 = __security_cookie ^ (ulonglong)auStackY_f8;
-  pGVar9 = param_2->state;
-  param_2->source->objectPlacement = (GfxPlacement *)0x3;
-  R_SetPrimType(pGVar9,0x23);
-  if (pGVar9->vertDeclType != VERTDECL_TERRAIN) {
-    pGVar9->pipelineStateDirty = true;
+  state_00 = context->state;
+  context->source->objectPlacement = (GfxPlacement *)0x3;
+  R_SetPrimType(state_00,0x23);
+  if (state_00->vertDeclType != VERTDECL_TERRAIN) {
+    state_00->pipelineStateDirty = true;
   }
-  local_a8._0_8_ = param_2->source;
-  local_a8._8_8_ = param_2->state;
-  pGVar9->vertDeclType = VERTDECL_TERRAIN;
+  local_a8._0_8_ = context->source;
+  local_a8._8_8_ = context->state;
+  state_00->vertDeclType = VERTDECL_TERRAIN;
   R_SetupPassStableArgsInternal
             ((GfxCmdBufContext *)local_a8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(109)");
-  local_a8._0_8_ = param_2->source;
-  local_a8._8_8_ = param_2->state;
+  local_a8._0_8_ = context->source;
+  local_a8._8_8_ = context->state;
   R_SetupPassPerObjectArgsInternal
             ((GfxCmdBufContext *)local_a8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(110)");
-  piVar11 = *(int **)param_1;
-  iVar1 = *piVar11;
-  iVar7 = R_CheckReserveBuffers(pGVar9);
-  if (iVar7 != 0) {
-    fVar13 = 4096.0;
-    fVar14 = 1.0;
+  piVar7 = *(int **)superTerrainSurfIter;
+  iVar1 = *piVar7;
+  iVar5 = R_CheckReserveBuffers(state_00);
+  if (iVar5 != 0) {
+    fVar9 = 4096.0;
+    scale = 1.0;
     do {
-      if ((s_stGlob.terrain)->surfaceCount <= (uint)*(byte *)(piVar11 + 10)) {
+      if ((s_stGlob.terrain)->surfaceCount <= (uint)*(byte *)(piVar7 + 10)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x84,ASSERT_TYPE_ASSERT,
@@ -1399,92 +1416,93 @@ R_DrawSuperTerrainSurf_Internal<56>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
                            "stDrawSurf->surfaceIndex doesn\'t index s_stGlob.terrain->surfaceCount\n\t%i not in [0, %i)"
                           );
       }
-      pSVar12 = s_stGlob.surfaceInfos + *(byte *)(piVar11 + 10);
-      if (*(longlong *)(piVar11 + 2) == 0) {
+      pSVar8 = s_stGlob.surfaceInfos + *(byte *)(piVar7 + 10);
+      if (*(longlong *)(piVar7 + 2) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x87,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->indexBuffer)) == 0 ))","%s");
       }
-      pGVar3 = param_2->state;
-      R_SetIndicesWithType(pGVar3,*(ID3D12Resource **)(piVar11 + 2),DXGI_FORMAT_R16_UINT);
+      state = context->state;
+      R_SetIndicesWithType(state,*(ID3D12Resource **)(piVar7 + 2),DXGI_FORMAT_R16_UINT);
       R_SetVertexTextureInternal
-                (pGVar3,5,pSVar12->heightMap,(char *)0x0,
+                (state,5,pSVar8->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(140)");
       R_SetDomainTextureInternal
-                (pGVar3,5,pSVar12->heightMap,(char *)0x0,
+                (state,5,pSVar8->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(144)");
       R_SetPixelTextureInternal
-                (pGVar3,5,pSVar12->heightMap,(char *)0x0,
+                (state,5,pSVar8->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(147)");
-      pGVar8 = R_AllocateConstantBufferBegin(&local_98,(CmdBufState *)pGVar3,CBUFFER_GENERIC,0x40);
-      pvVar4 = &pSVar12->placement->quat;
-      local_a8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar8->bufferSize >> 0x20);
+      pGVar6 = R_AllocateConstantBufferBegin(&local_98,(CmdBufState *)state,CBUFFER_GENERIC,0x40);
+      orientation = &pSVar8->placement->quat;
+      local_a8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar6->bufferSize >> 0x20);
       local_a8._8_4_ = 0x30;
-      pGVar10 = (GfxCmdBufSourceState *)((longlong)pGVar8->bufferData + 0xfU & 0xfffffffffffffff0);
-      local_70.v[0] = (int)(fVar13 * pvVar4[1].v[0]);
-      local_70.v[1] = (int)(fVar13 * *(float *)((longlong)pvVar4 + 0x14));
-      local_70.v[2] = (int)(fVar13 * *(float *)((longlong)pvVar4 + 0x18));
-      local_a8._0_8_ = pGVar10;
+      instanceData = (GfxCmdBufSourceState *)
+                     ((longlong)pGVar6->bufferData + 0xfU & 0xfffffffffffffff0);
+      local_70.v[0] = (int)(fVar9 * orientation[1].v[0]);
+      local_70.v[1] = (int)(fVar9 * *(float *)((longlong)orientation + 0x14));
+      local_70.v[2] = (int)(fVar9 * *(float *)((longlong)orientation + 0x18));
+      local_a8._0_8_ = instanceData;
       R_SetPreciseWorldMatrixInstanceDataFromPrecise
-                ((GfxBaseInstanceData *)pGVar10,&local_70,pvVar4,fVar14);
-      *(uint *)((longlong)&(pGVar10->matrices).matrix[0].m + 0x20) =
-           (uint)*(ushort *)((longlong)piVar11 + 0x26);
-      R_AllocateConstantBufferEnd((CmdBufState *)pGVar3,(GfxConstantBufferDesc *)local_a8);
-      *(undefined8 *)&pGVar3->field_0x10 = local_a8._0_8_;
-      *(undefined4 *)&pGVar3->field_0x18 = local_a8._8_4_;
-      *(uint *)pGVar3 = *(uint *)pGVar3 | 1;
-      *(undefined8 *)&pGVar3->field_0x160 = local_a8._0_8_;
-      *(undefined4 *)&pGVar3->field_0x168 = local_a8._8_4_;
-      *(uint *)&pGVar3->field_0x4 = *(uint *)&pGVar3->field_0x4 | 1;
-      *(undefined8 *)&pGVar3->field_0x2b0 = local_a8._0_8_;
-      *(undefined4 *)&pGVar3->field_0x2b8 = local_a8._8_4_;
-      *(uint *)&pGVar3->field_0x8 = *(uint *)&pGVar3->field_0x8 | 1;
-      *(undefined8 *)&pGVar3->field_0x400 = local_a8._0_8_;
-      *(undefined4 *)&pGVar3->field_0x408 = local_a8._8_4_;
-      *(uint *)&pGVar3->field_0xc = *(uint *)&pGVar3->field_0xc | 1;
-      if (*(longlong *)(piVar11 + 4) == 0) {
+                ((GfxBaseInstanceData *)instanceData,&local_70,orientation,scale);
+      *(uint *)((longlong)&(instanceData->matrices).matrix[0].m + 0x20) =
+           (uint)*(ushort *)((longlong)piVar7 + 0x26);
+      R_AllocateConstantBufferEnd((CmdBufState *)state,(GfxConstantBufferDesc *)local_a8);
+      *(undefined8 *)&state->field_0x10 = local_a8._0_8_;
+      *(undefined4 *)&state->field_0x18 = local_a8._8_4_;
+      *(uint *)state = *(uint *)state | 1;
+      *(undefined8 *)&state->field_0x160 = local_a8._0_8_;
+      *(undefined4 *)&state->field_0x168 = local_a8._8_4_;
+      *(uint *)&state->field_0x4 = *(uint *)&state->field_0x4 | 1;
+      *(undefined8 *)&state->field_0x2b0 = local_a8._0_8_;
+      *(undefined4 *)&state->field_0x2b8 = local_a8._8_4_;
+      *(uint *)&state->field_0x8 = *(uint *)&state->field_0x8 | 1;
+      *(undefined8 *)&state->field_0x400 = local_a8._0_8_;
+      *(undefined4 *)&state->field_0x408 = local_a8._8_4_;
+      *(uint *)&state->field_0xc = *(uint *)&state->field_0xc | 1;
+      if (*(longlong *)(piVar7 + 4) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0xbf,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->vertexBuffer)) == 0 ))","%s");
       }
-      if (pGVar3 == (GfxCmdBufState *)0x0) {
+      if (state == (GfxCmdBufState *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x712,
                            ASSERT_TYPE_ASSERT,"(state)","%s");
       }
-      if (((pGVar3->streams[0].buffer != *(ID3D12Resource **)(piVar11 + 4)) ||
-          (pGVar3->streams[0].offset != 0)) || (pGVar3->streams[0].stride != 8)) {
-        pGVar3->streams[0].buffer = *(ID3D12Resource **)(piVar11 + 4);
-        pGVar3->streams[0].offset = 0;
-        pGVar3->streams[0].stride = 8;
-        pGVar3->streamVersions[0] = pGVar3->streamVersions[0] + 1;
+      if (((state->streams[0].buffer != *(ID3D12Resource **)(piVar7 + 4)) ||
+          (state->streams[0].offset != 0)) || (state->streams[0].stride != 8)) {
+        state->streams[0].buffer = *(ID3D12Resource **)(piVar7 + 4);
+        state->streams[0].offset = 0;
+        state->streams[0].stride = 8;
+        state->streamVersions[0] = state->streamVersions[0] + 1;
       }
-      R_FlushStreamSources(pGVar3,(uint)*(ushort *)((longlong)piVar11 + 0x22));
-      GVar2 = param_2->source->viewStatsTarget;
-      local_88.trackFrameIndex = ((param_2->source->input).data)->endSwapFrame;
-      local_88.vertexCount = (int)*(ushort *)((longlong)piVar11 + 0x22);
-      local_88.primCount = (int)*(ushort *)(piVar11 + 9);
-      local_88.baseIndex = (int)*(ushort *)(piVar11 + 8);
+      R_FlushStreamSources(state,(uint)*(ushort *)((longlong)piVar7 + 0x22));
+      GVar2 = context->source->viewStatsTarget;
+      local_88.trackFrameIndex = ((context->source->input).data)->endSwapFrame;
+      local_88.vertexCount = (int)*(ushort *)((longlong)piVar7 + 0x22);
+      local_88.primCount = (int)*(ushort *)(piVar7 + 9);
+      local_88.baseIndex = (int)*(ushort *)(piVar7 + 8);
       local_88.vertIndexBase = 0;
       if (((int)GVar2 < -0x80) || (0x7f < (int)GVar2)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                            ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
       }
-      pGVar5 = param_2->state;
+      pGVar3 = context->state;
       local_88.primStatsTarget = '\x05';
       local_88.triSource = '\0';
       local_88.viewStatsTarget = (char)GVar2;
-      R_DrawIndexedPrimitive(pGVar3,&local_88);
-      piVar11 = (int *)(*(longlong *)param_1 + 0x30);
-      *(int **)param_1 = piVar11;
-      bVar6 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone
-                        ((GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)param_1);
-      pGVar9 = pGVar3;
-    } while (((!bVar6) && (pGVar9 = pGVar5, iVar1 == *piVar11)) &&
-            (iVar7 = R_CheckReserveBuffers(pGVar3), iVar7 != 0));
+      R_DrawIndexedPrimitive(state,&local_88);
+      piVar7 = (int *)(*(longlong *)superTerrainSurfIter + 0x30);
+      *(int **)superTerrainSurfIter = piVar7;
+      bVar4 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone
+                        ((GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)superTerrainSurfIter);
+      state_00 = state;
+    } while (((!bVar4) && (state_00 = pGVar3, iVar1 == *piVar7)) &&
+            (iVar5 = R_CheckReserveBuffers(state), iVar5 != 0));
   }
-  R_SetPrimType(pGVar9,4);
+  R_SetPrimType(state_00,4);
   return;
 }
 
@@ -1514,23 +1532,24 @@ R_DrawSuperTerrainSurf_Internal<56>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
 /* WARNING: Enum "GfxConstantBufferBinding": Some values do not have unique names */
 
 void __cdecl
-R_DrawSuperTerrainSurf_Internal<57>(GfxStDrawSurfIter *param_1,GfxCmdBufContext *param_2)
+R_DrawSuperTerrainSurf_Internal<57>
+          (GfxStDrawSurfIter *superTerrainSurfIter,GfxCmdBufContext *context)
 
 {
   int iVar1;
   GfxViewStatsTarget GVar2;
+  GfxCmdBufState *state;
+  vec4_t *orientation;
   GfxCmdBufState *pGVar3;
-  vec4_t *pvVar4;
-  GfxCmdBufState *pGVar5;
-  bool bVar6;
-  int iVar7;
-  GfxConstantBufferDesc *pGVar8;
-  GfxCmdBufState *pGVar9;
-  GfxCmdBufSourceState *pGVar10;
-  int *piVar11;
-  StGfxSurfaceInfo *pSVar12;
-  float fVar13;
-  float fVar14;
+  bool bVar4;
+  int iVar5;
+  GfxConstantBufferDesc *pGVar6;
+  GfxCmdBufState *state_00;
+  GfxCmdBufSourceState *instanceData;
+  int *piVar7;
+  StGfxSurfaceInfo *pSVar8;
+  float fVar9;
+  float scale;
   undefined1 auStackY_f8 [32];
   undefined1 local_a8 [16];
   GfxConstantBufferDesc local_98;
@@ -1539,31 +1558,31 @@ R_DrawSuperTerrainSurf_Internal<57>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
   ulonglong local_60;
   
   local_60 = __security_cookie ^ (ulonglong)auStackY_f8;
-  pGVar9 = param_2->state;
-  param_2->source->objectPlacement = (GfxPlacement *)0x3;
-  R_SetPrimType(pGVar9,0x23);
-  if (pGVar9->vertDeclType != VERTDECL_TERRAIN) {
-    pGVar9->pipelineStateDirty = true;
+  state_00 = context->state;
+  context->source->objectPlacement = (GfxPlacement *)0x3;
+  R_SetPrimType(state_00,0x23);
+  if (state_00->vertDeclType != VERTDECL_TERRAIN) {
+    state_00->pipelineStateDirty = true;
   }
-  local_a8._0_8_ = param_2->source;
-  local_a8._8_8_ = param_2->state;
-  pGVar9->vertDeclType = VERTDECL_TERRAIN;
+  local_a8._0_8_ = context->source;
+  local_a8._8_8_ = context->state;
+  state_00->vertDeclType = VERTDECL_TERRAIN;
   R_SetupPassStableArgsInternal
             ((GfxCmdBufContext *)local_a8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(109)");
-  local_a8._0_8_ = param_2->source;
-  local_a8._8_8_ = param_2->state;
+  local_a8._0_8_ = context->source;
+  local_a8._8_8_ = context->state;
   R_SetupPassPerObjectArgsInternal
             ((GfxCmdBufContext *)local_a8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(110)");
-  piVar11 = *(int **)param_1;
-  iVar1 = *piVar11;
-  iVar7 = R_CheckReserveBuffers(pGVar9);
-  if (iVar7 != 0) {
-    fVar13 = 4096.0;
-    fVar14 = 1.0;
+  piVar7 = *(int **)superTerrainSurfIter;
+  iVar1 = *piVar7;
+  iVar5 = R_CheckReserveBuffers(state_00);
+  if (iVar5 != 0) {
+    fVar9 = 4096.0;
+    scale = 1.0;
     do {
-      if ((s_stGlob.terrain)->surfaceCount <= (uint)*(byte *)(piVar11 + 10)) {
+      if ((s_stGlob.terrain)->surfaceCount <= (uint)*(byte *)(piVar7 + 10)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x84,ASSERT_TYPE_ASSERT,
@@ -1572,95 +1591,96 @@ R_DrawSuperTerrainSurf_Internal<57>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
                            "stDrawSurf->surfaceIndex doesn\'t index s_stGlob.terrain->surfaceCount\n\t%i not in [0, %i)"
                           );
       }
-      pSVar12 = s_stGlob.surfaceInfos + *(byte *)(piVar11 + 10);
-      if (*(longlong *)(piVar11 + 2) == 0) {
+      pSVar8 = s_stGlob.surfaceInfos + *(byte *)(piVar7 + 10);
+      if (*(longlong *)(piVar7 + 2) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x87,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->indexBuffer)) == 0 ))","%s");
       }
-      pGVar3 = param_2->state;
-      R_SetIndicesWithType(pGVar3,*(ID3D12Resource **)(piVar11 + 2),DXGI_FORMAT_R16_UINT);
+      state = context->state;
+      R_SetIndicesWithType(state,*(ID3D12Resource **)(piVar7 + 2),DXGI_FORMAT_R16_UINT);
       R_SetVertexTextureInternal
-                (pGVar3,5,pSVar12->heightMap,(char *)0x0,
+                (state,5,pSVar8->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(140)");
       R_SetDomainTextureInternal
-                (pGVar3,5,pSVar12->heightMap,(char *)0x0,
+                (state,5,pSVar8->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(144)");
       R_SetPixelTextureInternal
-                (pGVar3,5,pSVar12->heightMap,(char *)0x0,
+                (state,5,pSVar8->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(147)");
       R_SetPixelTextureInternal
-                (pGVar3,6,pSVar12->cutoutMap,(char *)0x0,
+                (state,6,pSVar8->cutoutMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(152)");
-      pGVar8 = R_AllocateConstantBufferBegin(&local_98,(CmdBufState *)pGVar3,CBUFFER_GENERIC,0x40);
-      pvVar4 = &pSVar12->placement->quat;
-      local_a8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar8->bufferSize >> 0x20);
+      pGVar6 = R_AllocateConstantBufferBegin(&local_98,(CmdBufState *)state,CBUFFER_GENERIC,0x40);
+      orientation = &pSVar8->placement->quat;
+      local_a8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar6->bufferSize >> 0x20);
       local_a8._8_4_ = 0x30;
-      pGVar10 = (GfxCmdBufSourceState *)((longlong)pGVar8->bufferData + 0xfU & 0xfffffffffffffff0);
-      local_70.v[0] = (int)(fVar13 * pvVar4[1].v[0]);
-      local_70.v[1] = (int)(fVar13 * *(float *)((longlong)pvVar4 + 0x14));
-      local_70.v[2] = (int)(fVar13 * *(float *)((longlong)pvVar4 + 0x18));
-      local_a8._0_8_ = pGVar10;
+      instanceData = (GfxCmdBufSourceState *)
+                     ((longlong)pGVar6->bufferData + 0xfU & 0xfffffffffffffff0);
+      local_70.v[0] = (int)(fVar9 * orientation[1].v[0]);
+      local_70.v[1] = (int)(fVar9 * *(float *)((longlong)orientation + 0x14));
+      local_70.v[2] = (int)(fVar9 * *(float *)((longlong)orientation + 0x18));
+      local_a8._0_8_ = instanceData;
       R_SetPreciseWorldMatrixInstanceDataFromPrecise
-                ((GfxBaseInstanceData *)pGVar10,&local_70,pvVar4,fVar14);
-      *(uint *)((longlong)&(pGVar10->matrices).matrix[0].m + 0x20) =
-           (uint)*(ushort *)((longlong)piVar11 + 0x26);
-      R_AllocateConstantBufferEnd((CmdBufState *)pGVar3,(GfxConstantBufferDesc *)local_a8);
-      *(undefined8 *)&pGVar3->field_0x10 = local_a8._0_8_;
-      *(undefined4 *)&pGVar3->field_0x18 = local_a8._8_4_;
-      *(uint *)pGVar3 = *(uint *)pGVar3 | 1;
-      *(undefined8 *)&pGVar3->field_0x160 = local_a8._0_8_;
-      *(undefined4 *)&pGVar3->field_0x168 = local_a8._8_4_;
-      *(uint *)&pGVar3->field_0x4 = *(uint *)&pGVar3->field_0x4 | 1;
-      *(undefined8 *)&pGVar3->field_0x2b0 = local_a8._0_8_;
-      *(undefined4 *)&pGVar3->field_0x2b8 = local_a8._8_4_;
-      *(uint *)&pGVar3->field_0x8 = *(uint *)&pGVar3->field_0x8 | 1;
-      *(undefined8 *)&pGVar3->field_0x400 = local_a8._0_8_;
-      *(undefined4 *)&pGVar3->field_0x408 = local_a8._8_4_;
-      *(uint *)&pGVar3->field_0xc = *(uint *)&pGVar3->field_0xc | 1;
-      if (*(longlong *)(piVar11 + 4) == 0) {
+                ((GfxBaseInstanceData *)instanceData,&local_70,orientation,scale);
+      *(uint *)((longlong)&(instanceData->matrices).matrix[0].m + 0x20) =
+           (uint)*(ushort *)((longlong)piVar7 + 0x26);
+      R_AllocateConstantBufferEnd((CmdBufState *)state,(GfxConstantBufferDesc *)local_a8);
+      *(undefined8 *)&state->field_0x10 = local_a8._0_8_;
+      *(undefined4 *)&state->field_0x18 = local_a8._8_4_;
+      *(uint *)state = *(uint *)state | 1;
+      *(undefined8 *)&state->field_0x160 = local_a8._0_8_;
+      *(undefined4 *)&state->field_0x168 = local_a8._8_4_;
+      *(uint *)&state->field_0x4 = *(uint *)&state->field_0x4 | 1;
+      *(undefined8 *)&state->field_0x2b0 = local_a8._0_8_;
+      *(undefined4 *)&state->field_0x2b8 = local_a8._8_4_;
+      *(uint *)&state->field_0x8 = *(uint *)&state->field_0x8 | 1;
+      *(undefined8 *)&state->field_0x400 = local_a8._0_8_;
+      *(undefined4 *)&state->field_0x408 = local_a8._8_4_;
+      *(uint *)&state->field_0xc = *(uint *)&state->field_0xc | 1;
+      if (*(longlong *)(piVar7 + 4) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0xbf,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->vertexBuffer)) == 0 ))","%s");
       }
-      if (pGVar3 == (GfxCmdBufState *)0x0) {
+      if (state == (GfxCmdBufState *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x712,
                            ASSERT_TYPE_ASSERT,"(state)","%s");
       }
-      if (((pGVar3->streams[0].buffer != *(ID3D12Resource **)(piVar11 + 4)) ||
-          (pGVar3->streams[0].offset != 0)) || (pGVar3->streams[0].stride != 8)) {
-        pGVar3->streams[0].buffer = *(ID3D12Resource **)(piVar11 + 4);
-        pGVar3->streams[0].offset = 0;
-        pGVar3->streams[0].stride = 8;
-        pGVar3->streamVersions[0] = pGVar3->streamVersions[0] + 1;
+      if (((state->streams[0].buffer != *(ID3D12Resource **)(piVar7 + 4)) ||
+          (state->streams[0].offset != 0)) || (state->streams[0].stride != 8)) {
+        state->streams[0].buffer = *(ID3D12Resource **)(piVar7 + 4);
+        state->streams[0].offset = 0;
+        state->streams[0].stride = 8;
+        state->streamVersions[0] = state->streamVersions[0] + 1;
       }
-      R_FlushStreamSources(pGVar3,(uint)*(ushort *)((longlong)piVar11 + 0x22));
-      GVar2 = param_2->source->viewStatsTarget;
-      local_88.trackFrameIndex = ((param_2->source->input).data)->endSwapFrame;
-      local_88.vertexCount = (int)*(ushort *)((longlong)piVar11 + 0x22);
-      local_88.primCount = (int)*(ushort *)(piVar11 + 9);
-      local_88.baseIndex = (int)*(ushort *)(piVar11 + 8);
+      R_FlushStreamSources(state,(uint)*(ushort *)((longlong)piVar7 + 0x22));
+      GVar2 = context->source->viewStatsTarget;
+      local_88.trackFrameIndex = ((context->source->input).data)->endSwapFrame;
+      local_88.vertexCount = (int)*(ushort *)((longlong)piVar7 + 0x22);
+      local_88.primCount = (int)*(ushort *)(piVar7 + 9);
+      local_88.baseIndex = (int)*(ushort *)(piVar7 + 8);
       local_88.vertIndexBase = 0;
       if (((int)GVar2 < -0x80) || (0x7f < (int)GVar2)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                            ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
       }
-      pGVar5 = param_2->state;
+      pGVar3 = context->state;
       local_88.primStatsTarget = '\x05';
       local_88.triSource = '\0';
       local_88.viewStatsTarget = (char)GVar2;
-      R_DrawIndexedPrimitive(pGVar3,&local_88);
-      piVar11 = (int *)(*(longlong *)param_1 + 0x30);
-      *(int **)param_1 = piVar11;
-      bVar6 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone
-                        ((GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)param_1);
-      pGVar9 = pGVar3;
-    } while (((!bVar6) && (pGVar9 = pGVar5, iVar1 == *piVar11)) &&
-            (iVar7 = R_CheckReserveBuffers(pGVar3), iVar7 != 0));
+      R_DrawIndexedPrimitive(state,&local_88);
+      piVar7 = (int *)(*(longlong *)superTerrainSurfIter + 0x30);
+      *(int **)superTerrainSurfIter = piVar7;
+      bVar4 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone
+                        ((GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)superTerrainSurfIter);
+      state_00 = state;
+    } while (((!bVar4) && (state_00 = pGVar3, iVar1 == *piVar7)) &&
+            (iVar5 = R_CheckReserveBuffers(state), iVar5 != 0));
   }
-  R_SetPrimType(pGVar9,4);
+  R_SetPrimType(state_00,4);
   return;
 }
 
@@ -1690,23 +1710,24 @@ R_DrawSuperTerrainSurf_Internal<57>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
 /* WARNING: Enum "GfxConstantBufferBinding": Some values do not have unique names */
 
 void __cdecl
-R_DrawSuperTerrainSurf_Internal<58>(GfxStDrawSurfIter *param_1,GfxCmdBufContext *param_2)
+R_DrawSuperTerrainSurf_Internal<58>
+          (GfxStDrawSurfIter *superTerrainSurfIter,GfxCmdBufContext *context)
 
 {
   int iVar1;
   GfxViewStatsTarget GVar2;
+  GfxCmdBufState *state;
+  vec4_t *orientation;
   GfxCmdBufState *pGVar3;
-  vec4_t *pvVar4;
-  GfxCmdBufState *pGVar5;
-  bool bVar6;
-  int iVar7;
-  GfxConstantBufferDesc *pGVar8;
-  GfxCmdBufState *pGVar9;
-  GfxCmdBufSourceState *pGVar10;
-  int *piVar11;
-  StGfxSurfaceInfo *pSVar12;
-  float fVar13;
-  float fVar14;
+  bool bVar4;
+  int iVar5;
+  GfxConstantBufferDesc *pGVar6;
+  GfxCmdBufState *state_00;
+  GfxCmdBufSourceState *instanceData;
+  int *piVar7;
+  StGfxSurfaceInfo *pSVar8;
+  float fVar9;
+  float scale;
   undefined1 auStackY_f8 [32];
   undefined1 local_a8 [16];
   GfxConstantBufferDesc local_98;
@@ -1715,31 +1736,31 @@ R_DrawSuperTerrainSurf_Internal<58>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
   ulonglong local_60;
   
   local_60 = __security_cookie ^ (ulonglong)auStackY_f8;
-  pGVar9 = param_2->state;
-  param_2->source->objectPlacement = (GfxPlacement *)0x3;
-  R_SetPrimType(pGVar9,0x23);
-  if (pGVar9->vertDeclType != VERTDECL_TERRAIN) {
-    pGVar9->pipelineStateDirty = true;
+  state_00 = context->state;
+  context->source->objectPlacement = (GfxPlacement *)0x3;
+  R_SetPrimType(state_00,0x23);
+  if (state_00->vertDeclType != VERTDECL_TERRAIN) {
+    state_00->pipelineStateDirty = true;
   }
-  local_a8._0_8_ = param_2->source;
-  local_a8._8_8_ = param_2->state;
-  pGVar9->vertDeclType = VERTDECL_TERRAIN;
+  local_a8._0_8_ = context->source;
+  local_a8._8_8_ = context->state;
+  state_00->vertDeclType = VERTDECL_TERRAIN;
   R_SetupPassStableArgsInternal
             ((GfxCmdBufContext *)local_a8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(109)");
-  local_a8._0_8_ = param_2->source;
-  local_a8._8_8_ = param_2->state;
+  local_a8._0_8_ = context->source;
+  local_a8._8_8_ = context->state;
   R_SetupPassPerObjectArgsInternal
             ((GfxCmdBufContext *)local_a8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(110)");
-  piVar11 = *(int **)param_1;
-  iVar1 = *piVar11;
-  iVar7 = R_CheckReserveBuffers(pGVar9);
-  if (iVar7 != 0) {
-    fVar13 = 4096.0;
-    fVar14 = 1.0;
+  piVar7 = *(int **)superTerrainSurfIter;
+  iVar1 = *piVar7;
+  iVar5 = R_CheckReserveBuffers(state_00);
+  if (iVar5 != 0) {
+    fVar9 = 4096.0;
+    scale = 1.0;
     do {
-      if ((s_stGlob.terrain)->surfaceCount <= (uint)*(byte *)(piVar11 + 10)) {
+      if ((s_stGlob.terrain)->surfaceCount <= (uint)*(byte *)(piVar7 + 10)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x84,ASSERT_TYPE_ASSERT,
@@ -1748,98 +1769,99 @@ R_DrawSuperTerrainSurf_Internal<58>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
                            "stDrawSurf->surfaceIndex doesn\'t index s_stGlob.terrain->surfaceCount\n\t%i not in [0, %i)"
                           );
       }
-      pSVar12 = s_stGlob.surfaceInfos + *(byte *)(piVar11 + 10);
-      if (*(longlong *)(piVar11 + 2) == 0) {
+      pSVar8 = s_stGlob.surfaceInfos + *(byte *)(piVar7 + 10);
+      if (*(longlong *)(piVar7 + 2) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x87,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->indexBuffer)) == 0 ))","%s");
       }
-      pGVar3 = param_2->state;
-      R_SetIndicesWithType(pGVar3,*(ID3D12Resource **)(piVar11 + 2),DXGI_FORMAT_R16_UINT);
+      state = context->state;
+      R_SetIndicesWithType(state,*(ID3D12Resource **)(piVar7 + 2),DXGI_FORMAT_R16_UINT);
       R_SetVertexTextureInternal
-                (pGVar3,5,pSVar12->heightMap,(char *)0x0,
+                (state,5,pSVar8->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(140)");
       R_SetDomainTextureInternal
-                (pGVar3,5,pSVar12->heightMap,(char *)0x0,
+                (state,5,pSVar8->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(144)");
       R_SetPixelTextureInternal
-                (pGVar3,5,pSVar12->heightMap,(char *)0x0,
+                (state,5,pSVar8->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(147)");
       R_SetPixelTextureInternal
-                (pGVar3,7,pSVar12->combinedAlbedo,(char *)0x0,
+                (state,7,pSVar8->combinedAlbedo,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(157)");
       R_SetPixelTextureInternal
-                (pGVar3,8,pSVar12->combinedNog,(char *)0x0,
+                (state,8,pSVar8->combinedNog,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(158)");
-      pGVar8 = R_AllocateConstantBufferBegin(&local_98,(CmdBufState *)pGVar3,CBUFFER_GENERIC,0x40);
-      pvVar4 = &pSVar12->placement->quat;
-      local_a8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar8->bufferSize >> 0x20);
+      pGVar6 = R_AllocateConstantBufferBegin(&local_98,(CmdBufState *)state,CBUFFER_GENERIC,0x40);
+      orientation = &pSVar8->placement->quat;
+      local_a8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar6->bufferSize >> 0x20);
       local_a8._8_4_ = 0x30;
-      pGVar10 = (GfxCmdBufSourceState *)((longlong)pGVar8->bufferData + 0xfU & 0xfffffffffffffff0);
-      local_70.v[0] = (int)(fVar13 * pvVar4[1].v[0]);
-      local_70.v[1] = (int)(fVar13 * *(float *)((longlong)pvVar4 + 0x14));
-      local_70.v[2] = (int)(fVar13 * *(float *)((longlong)pvVar4 + 0x18));
-      local_a8._0_8_ = pGVar10;
+      instanceData = (GfxCmdBufSourceState *)
+                     ((longlong)pGVar6->bufferData + 0xfU & 0xfffffffffffffff0);
+      local_70.v[0] = (int)(fVar9 * orientation[1].v[0]);
+      local_70.v[1] = (int)(fVar9 * *(float *)((longlong)orientation + 0x14));
+      local_70.v[2] = (int)(fVar9 * *(float *)((longlong)orientation + 0x18));
+      local_a8._0_8_ = instanceData;
       R_SetPreciseWorldMatrixInstanceDataFromPrecise
-                ((GfxBaseInstanceData *)pGVar10,&local_70,pvVar4,fVar14);
-      *(uint *)((longlong)&(pGVar10->matrices).matrix[0].m + 0x20) =
-           (uint)*(ushort *)((longlong)piVar11 + 0x26);
-      R_AllocateConstantBufferEnd((CmdBufState *)pGVar3,(GfxConstantBufferDesc *)local_a8);
-      *(undefined8 *)&pGVar3->field_0x10 = local_a8._0_8_;
-      *(undefined4 *)&pGVar3->field_0x18 = local_a8._8_4_;
-      *(uint *)pGVar3 = *(uint *)pGVar3 | 1;
-      *(undefined8 *)&pGVar3->field_0x160 = local_a8._0_8_;
-      *(undefined4 *)&pGVar3->field_0x168 = local_a8._8_4_;
-      *(uint *)&pGVar3->field_0x4 = *(uint *)&pGVar3->field_0x4 | 1;
-      *(undefined8 *)&pGVar3->field_0x2b0 = local_a8._0_8_;
-      *(undefined4 *)&pGVar3->field_0x2b8 = local_a8._8_4_;
-      *(uint *)&pGVar3->field_0x8 = *(uint *)&pGVar3->field_0x8 | 1;
-      *(undefined8 *)&pGVar3->field_0x400 = local_a8._0_8_;
-      *(undefined4 *)&pGVar3->field_0x408 = local_a8._8_4_;
-      *(uint *)&pGVar3->field_0xc = *(uint *)&pGVar3->field_0xc | 1;
-      if (*(longlong *)(piVar11 + 4) == 0) {
+                ((GfxBaseInstanceData *)instanceData,&local_70,orientation,scale);
+      *(uint *)((longlong)&(instanceData->matrices).matrix[0].m + 0x20) =
+           (uint)*(ushort *)((longlong)piVar7 + 0x26);
+      R_AllocateConstantBufferEnd((CmdBufState *)state,(GfxConstantBufferDesc *)local_a8);
+      *(undefined8 *)&state->field_0x10 = local_a8._0_8_;
+      *(undefined4 *)&state->field_0x18 = local_a8._8_4_;
+      *(uint *)state = *(uint *)state | 1;
+      *(undefined8 *)&state->field_0x160 = local_a8._0_8_;
+      *(undefined4 *)&state->field_0x168 = local_a8._8_4_;
+      *(uint *)&state->field_0x4 = *(uint *)&state->field_0x4 | 1;
+      *(undefined8 *)&state->field_0x2b0 = local_a8._0_8_;
+      *(undefined4 *)&state->field_0x2b8 = local_a8._8_4_;
+      *(uint *)&state->field_0x8 = *(uint *)&state->field_0x8 | 1;
+      *(undefined8 *)&state->field_0x400 = local_a8._0_8_;
+      *(undefined4 *)&state->field_0x408 = local_a8._8_4_;
+      *(uint *)&state->field_0xc = *(uint *)&state->field_0xc | 1;
+      if (*(longlong *)(piVar7 + 4) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0xbf,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->vertexBuffer)) == 0 ))","%s");
       }
-      if (pGVar3 == (GfxCmdBufState *)0x0) {
+      if (state == (GfxCmdBufState *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x712,
                            ASSERT_TYPE_ASSERT,"(state)","%s");
       }
-      if (((pGVar3->streams[0].buffer != *(ID3D12Resource **)(piVar11 + 4)) ||
-          (pGVar3->streams[0].offset != 0)) || (pGVar3->streams[0].stride != 8)) {
-        pGVar3->streams[0].buffer = *(ID3D12Resource **)(piVar11 + 4);
-        pGVar3->streams[0].offset = 0;
-        pGVar3->streams[0].stride = 8;
-        pGVar3->streamVersions[0] = pGVar3->streamVersions[0] + 1;
+      if (((state->streams[0].buffer != *(ID3D12Resource **)(piVar7 + 4)) ||
+          (state->streams[0].offset != 0)) || (state->streams[0].stride != 8)) {
+        state->streams[0].buffer = *(ID3D12Resource **)(piVar7 + 4);
+        state->streams[0].offset = 0;
+        state->streams[0].stride = 8;
+        state->streamVersions[0] = state->streamVersions[0] + 1;
       }
-      R_FlushStreamSources(pGVar3,(uint)*(ushort *)((longlong)piVar11 + 0x22));
-      GVar2 = param_2->source->viewStatsTarget;
-      local_88.trackFrameIndex = ((param_2->source->input).data)->endSwapFrame;
-      local_88.vertexCount = (int)*(ushort *)((longlong)piVar11 + 0x22);
-      local_88.primCount = (int)*(ushort *)(piVar11 + 9);
-      local_88.baseIndex = (int)*(ushort *)(piVar11 + 8);
+      R_FlushStreamSources(state,(uint)*(ushort *)((longlong)piVar7 + 0x22));
+      GVar2 = context->source->viewStatsTarget;
+      local_88.trackFrameIndex = ((context->source->input).data)->endSwapFrame;
+      local_88.vertexCount = (int)*(ushort *)((longlong)piVar7 + 0x22);
+      local_88.primCount = (int)*(ushort *)(piVar7 + 9);
+      local_88.baseIndex = (int)*(ushort *)(piVar7 + 8);
       local_88.vertIndexBase = 0;
       if (((int)GVar2 < -0x80) || (0x7f < (int)GVar2)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                            ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
       }
-      pGVar5 = param_2->state;
+      pGVar3 = context->state;
       local_88.primStatsTarget = '\x05';
       local_88.triSource = '\0';
       local_88.viewStatsTarget = (char)GVar2;
-      R_DrawIndexedPrimitive(pGVar3,&local_88);
-      piVar11 = (int *)(*(longlong *)param_1 + 0x30);
-      *(int **)param_1 = piVar11;
-      bVar6 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone
-                        ((GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)param_1);
-      pGVar9 = pGVar3;
-    } while (((!bVar6) && (pGVar9 = pGVar5, iVar1 == *piVar11)) &&
-            (iVar7 = R_CheckReserveBuffers(pGVar3), iVar7 != 0));
+      R_DrawIndexedPrimitive(state,&local_88);
+      piVar7 = (int *)(*(longlong *)superTerrainSurfIter + 0x30);
+      *(int **)superTerrainSurfIter = piVar7;
+      bVar4 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone
+                        ((GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)superTerrainSurfIter);
+      state_00 = state;
+    } while (((!bVar4) && (state_00 = pGVar3, iVar1 == *piVar7)) &&
+            (iVar5 = R_CheckReserveBuffers(state), iVar5 != 0));
   }
-  R_SetPrimType(pGVar9,4);
+  R_SetPrimType(state_00,4);
   return;
 }
 
@@ -1869,23 +1891,24 @@ R_DrawSuperTerrainSurf_Internal<58>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
 /* WARNING: Enum "GfxConstantBufferBinding": Some values do not have unique names */
 
 void __cdecl
-R_DrawSuperTerrainSurf_Internal<59>(GfxStDrawSurfIter *param_1,GfxCmdBufContext *param_2)
+R_DrawSuperTerrainSurf_Internal<59>
+          (GfxStDrawSurfIter *superTerrainSurfIter,GfxCmdBufContext *context)
 
 {
   int iVar1;
   GfxViewStatsTarget GVar2;
+  GfxCmdBufState *state;
+  vec4_t *orientation;
   GfxCmdBufState *pGVar3;
-  vec4_t *pvVar4;
-  GfxCmdBufState *pGVar5;
-  bool bVar6;
-  int iVar7;
-  GfxConstantBufferDesc *pGVar8;
-  GfxCmdBufState *pGVar9;
-  GfxCmdBufSourceState *pGVar10;
-  int *piVar11;
-  StGfxSurfaceInfo *pSVar12;
-  float fVar13;
-  float fVar14;
+  bool bVar4;
+  int iVar5;
+  GfxConstantBufferDesc *pGVar6;
+  GfxCmdBufState *state_00;
+  GfxCmdBufSourceState *instanceData;
+  int *piVar7;
+  StGfxSurfaceInfo *pSVar8;
+  float fVar9;
+  float scale;
   undefined1 auStackY_f8 [32];
   undefined1 local_a8 [16];
   GfxConstantBufferDesc local_98;
@@ -1894,31 +1917,31 @@ R_DrawSuperTerrainSurf_Internal<59>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
   ulonglong local_60;
   
   local_60 = __security_cookie ^ (ulonglong)auStackY_f8;
-  pGVar9 = param_2->state;
-  param_2->source->objectPlacement = (GfxPlacement *)0x3;
-  R_SetPrimType(pGVar9,0x23);
-  if (pGVar9->vertDeclType != VERTDECL_TERRAIN) {
-    pGVar9->pipelineStateDirty = true;
+  state_00 = context->state;
+  context->source->objectPlacement = (GfxPlacement *)0x3;
+  R_SetPrimType(state_00,0x23);
+  if (state_00->vertDeclType != VERTDECL_TERRAIN) {
+    state_00->pipelineStateDirty = true;
   }
-  local_a8._0_8_ = param_2->source;
-  local_a8._8_8_ = param_2->state;
-  pGVar9->vertDeclType = VERTDECL_TERRAIN;
+  local_a8._0_8_ = context->source;
+  local_a8._8_8_ = context->state;
+  state_00->vertDeclType = VERTDECL_TERRAIN;
   R_SetupPassStableArgsInternal
             ((GfxCmdBufContext *)local_a8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(109)");
-  local_a8._0_8_ = param_2->source;
-  local_a8._8_8_ = param_2->state;
+  local_a8._0_8_ = context->source;
+  local_a8._8_8_ = context->state;
   R_SetupPassPerObjectArgsInternal
             ((GfxCmdBufContext *)local_a8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(110)");
-  piVar11 = *(int **)param_1;
-  iVar1 = *piVar11;
-  iVar7 = R_CheckReserveBuffers(pGVar9);
-  if (iVar7 != 0) {
-    fVar13 = 4096.0;
-    fVar14 = 1.0;
+  piVar7 = *(int **)superTerrainSurfIter;
+  iVar1 = *piVar7;
+  iVar5 = R_CheckReserveBuffers(state_00);
+  if (iVar5 != 0) {
+    fVar9 = 4096.0;
+    scale = 1.0;
     do {
-      if ((s_stGlob.terrain)->surfaceCount <= (uint)*(byte *)(piVar11 + 10)) {
+      if ((s_stGlob.terrain)->surfaceCount <= (uint)*(byte *)(piVar7 + 10)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x84,ASSERT_TYPE_ASSERT,
@@ -1927,101 +1950,102 @@ R_DrawSuperTerrainSurf_Internal<59>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
                            "stDrawSurf->surfaceIndex doesn\'t index s_stGlob.terrain->surfaceCount\n\t%i not in [0, %i)"
                           );
       }
-      pSVar12 = s_stGlob.surfaceInfos + *(byte *)(piVar11 + 10);
-      if (*(longlong *)(piVar11 + 2) == 0) {
+      pSVar8 = s_stGlob.surfaceInfos + *(byte *)(piVar7 + 10);
+      if (*(longlong *)(piVar7 + 2) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x87,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->indexBuffer)) == 0 ))","%s");
       }
-      pGVar3 = param_2->state;
-      R_SetIndicesWithType(pGVar3,*(ID3D12Resource **)(piVar11 + 2),DXGI_FORMAT_R16_UINT);
+      state = context->state;
+      R_SetIndicesWithType(state,*(ID3D12Resource **)(piVar7 + 2),DXGI_FORMAT_R16_UINT);
       R_SetVertexTextureInternal
-                (pGVar3,5,pSVar12->heightMap,(char *)0x0,
+                (state,5,pSVar8->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(140)");
       R_SetDomainTextureInternal
-                (pGVar3,5,pSVar12->heightMap,(char *)0x0,
+                (state,5,pSVar8->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(144)");
       R_SetPixelTextureInternal
-                (pGVar3,5,pSVar12->heightMap,(char *)0x0,
+                (state,5,pSVar8->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(147)");
       R_SetPixelTextureInternal
-                (pGVar3,6,pSVar12->cutoutMap,(char *)0x0,
+                (state,6,pSVar8->cutoutMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(152)");
       R_SetPixelTextureInternal
-                (pGVar3,7,pSVar12->combinedAlbedo,(char *)0x0,
+                (state,7,pSVar8->combinedAlbedo,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(157)");
       R_SetPixelTextureInternal
-                (pGVar3,8,pSVar12->combinedNog,(char *)0x0,
+                (state,8,pSVar8->combinedNog,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(158)");
-      pGVar8 = R_AllocateConstantBufferBegin(&local_98,(CmdBufState *)pGVar3,CBUFFER_GENERIC,0x40);
-      pvVar4 = &pSVar12->placement->quat;
-      local_a8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar8->bufferSize >> 0x20);
+      pGVar6 = R_AllocateConstantBufferBegin(&local_98,(CmdBufState *)state,CBUFFER_GENERIC,0x40);
+      orientation = &pSVar8->placement->quat;
+      local_a8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar6->bufferSize >> 0x20);
       local_a8._8_4_ = 0x30;
-      pGVar10 = (GfxCmdBufSourceState *)((longlong)pGVar8->bufferData + 0xfU & 0xfffffffffffffff0);
-      local_70.v[0] = (int)(fVar13 * pvVar4[1].v[0]);
-      local_70.v[1] = (int)(fVar13 * *(float *)((longlong)pvVar4 + 0x14));
-      local_70.v[2] = (int)(fVar13 * *(float *)((longlong)pvVar4 + 0x18));
-      local_a8._0_8_ = pGVar10;
+      instanceData = (GfxCmdBufSourceState *)
+                     ((longlong)pGVar6->bufferData + 0xfU & 0xfffffffffffffff0);
+      local_70.v[0] = (int)(fVar9 * orientation[1].v[0]);
+      local_70.v[1] = (int)(fVar9 * *(float *)((longlong)orientation + 0x14));
+      local_70.v[2] = (int)(fVar9 * *(float *)((longlong)orientation + 0x18));
+      local_a8._0_8_ = instanceData;
       R_SetPreciseWorldMatrixInstanceDataFromPrecise
-                ((GfxBaseInstanceData *)pGVar10,&local_70,pvVar4,fVar14);
-      *(uint *)((longlong)&(pGVar10->matrices).matrix[0].m + 0x20) =
-           (uint)*(ushort *)((longlong)piVar11 + 0x26);
-      R_AllocateConstantBufferEnd((CmdBufState *)pGVar3,(GfxConstantBufferDesc *)local_a8);
-      *(undefined8 *)&pGVar3->field_0x10 = local_a8._0_8_;
-      *(undefined4 *)&pGVar3->field_0x18 = local_a8._8_4_;
-      *(uint *)pGVar3 = *(uint *)pGVar3 | 1;
-      *(undefined8 *)&pGVar3->field_0x160 = local_a8._0_8_;
-      *(undefined4 *)&pGVar3->field_0x168 = local_a8._8_4_;
-      *(uint *)&pGVar3->field_0x4 = *(uint *)&pGVar3->field_0x4 | 1;
-      *(undefined8 *)&pGVar3->field_0x2b0 = local_a8._0_8_;
-      *(undefined4 *)&pGVar3->field_0x2b8 = local_a8._8_4_;
-      *(uint *)&pGVar3->field_0x8 = *(uint *)&pGVar3->field_0x8 | 1;
-      *(undefined8 *)&pGVar3->field_0x400 = local_a8._0_8_;
-      *(undefined4 *)&pGVar3->field_0x408 = local_a8._8_4_;
-      *(uint *)&pGVar3->field_0xc = *(uint *)&pGVar3->field_0xc | 1;
-      if (*(longlong *)(piVar11 + 4) == 0) {
+                ((GfxBaseInstanceData *)instanceData,&local_70,orientation,scale);
+      *(uint *)((longlong)&(instanceData->matrices).matrix[0].m + 0x20) =
+           (uint)*(ushort *)((longlong)piVar7 + 0x26);
+      R_AllocateConstantBufferEnd((CmdBufState *)state,(GfxConstantBufferDesc *)local_a8);
+      *(undefined8 *)&state->field_0x10 = local_a8._0_8_;
+      *(undefined4 *)&state->field_0x18 = local_a8._8_4_;
+      *(uint *)state = *(uint *)state | 1;
+      *(undefined8 *)&state->field_0x160 = local_a8._0_8_;
+      *(undefined4 *)&state->field_0x168 = local_a8._8_4_;
+      *(uint *)&state->field_0x4 = *(uint *)&state->field_0x4 | 1;
+      *(undefined8 *)&state->field_0x2b0 = local_a8._0_8_;
+      *(undefined4 *)&state->field_0x2b8 = local_a8._8_4_;
+      *(uint *)&state->field_0x8 = *(uint *)&state->field_0x8 | 1;
+      *(undefined8 *)&state->field_0x400 = local_a8._0_8_;
+      *(undefined4 *)&state->field_0x408 = local_a8._8_4_;
+      *(uint *)&state->field_0xc = *(uint *)&state->field_0xc | 1;
+      if (*(longlong *)(piVar7 + 4) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0xbf,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->vertexBuffer)) == 0 ))","%s");
       }
-      if (pGVar3 == (GfxCmdBufState *)0x0) {
+      if (state == (GfxCmdBufState *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x712,
                            ASSERT_TYPE_ASSERT,"(state)","%s");
       }
-      if (((pGVar3->streams[0].buffer != *(ID3D12Resource **)(piVar11 + 4)) ||
-          (pGVar3->streams[0].offset != 0)) || (pGVar3->streams[0].stride != 8)) {
-        pGVar3->streams[0].buffer = *(ID3D12Resource **)(piVar11 + 4);
-        pGVar3->streams[0].offset = 0;
-        pGVar3->streams[0].stride = 8;
-        pGVar3->streamVersions[0] = pGVar3->streamVersions[0] + 1;
+      if (((state->streams[0].buffer != *(ID3D12Resource **)(piVar7 + 4)) ||
+          (state->streams[0].offset != 0)) || (state->streams[0].stride != 8)) {
+        state->streams[0].buffer = *(ID3D12Resource **)(piVar7 + 4);
+        state->streams[0].offset = 0;
+        state->streams[0].stride = 8;
+        state->streamVersions[0] = state->streamVersions[0] + 1;
       }
-      R_FlushStreamSources(pGVar3,(uint)*(ushort *)((longlong)piVar11 + 0x22));
-      GVar2 = param_2->source->viewStatsTarget;
-      local_88.trackFrameIndex = ((param_2->source->input).data)->endSwapFrame;
-      local_88.vertexCount = (int)*(ushort *)((longlong)piVar11 + 0x22);
-      local_88.primCount = (int)*(ushort *)(piVar11 + 9);
-      local_88.baseIndex = (int)*(ushort *)(piVar11 + 8);
+      R_FlushStreamSources(state,(uint)*(ushort *)((longlong)piVar7 + 0x22));
+      GVar2 = context->source->viewStatsTarget;
+      local_88.trackFrameIndex = ((context->source->input).data)->endSwapFrame;
+      local_88.vertexCount = (int)*(ushort *)((longlong)piVar7 + 0x22);
+      local_88.primCount = (int)*(ushort *)(piVar7 + 9);
+      local_88.baseIndex = (int)*(ushort *)(piVar7 + 8);
       local_88.vertIndexBase = 0;
       if (((int)GVar2 < -0x80) || (0x7f < (int)GVar2)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                            ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
       }
-      pGVar5 = param_2->state;
+      pGVar3 = context->state;
       local_88.primStatsTarget = '\x05';
       local_88.triSource = '\0';
       local_88.viewStatsTarget = (char)GVar2;
-      R_DrawIndexedPrimitive(pGVar3,&local_88);
-      piVar11 = (int *)(*(longlong *)param_1 + 0x30);
-      *(int **)param_1 = piVar11;
-      bVar6 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone
-                        ((GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)param_1);
-      pGVar9 = pGVar3;
-    } while (((!bVar6) && (pGVar9 = pGVar5, iVar1 == *piVar11)) &&
-            (iVar7 = R_CheckReserveBuffers(pGVar3), iVar7 != 0));
+      R_DrawIndexedPrimitive(state,&local_88);
+      piVar7 = (int *)(*(longlong *)superTerrainSurfIter + 0x30);
+      *(int **)superTerrainSurfIter = piVar7;
+      bVar4 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone
+                        ((GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)superTerrainSurfIter);
+      state_00 = state;
+    } while (((!bVar4) && (state_00 = pGVar3, iVar1 == *piVar7)) &&
+            (iVar5 = R_CheckReserveBuffers(state), iVar5 != 0));
   }
-  R_SetPrimType(pGVar9,4);
+  R_SetPrimType(state_00,4);
   return;
 }
 
@@ -2051,23 +2075,24 @@ R_DrawSuperTerrainSurf_Internal<59>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
 /* WARNING: Enum "GfxConstantBufferBinding": Some values do not have unique names */
 
 void __cdecl
-R_DrawSuperTerrainSurf_Internal<60>(GfxStDrawSurfIter *param_1,GfxCmdBufContext *param_2)
+R_DrawSuperTerrainSurf_Internal<60>
+          (GfxStDrawSurfIter *superTerrainSurfIter,GfxCmdBufContext *context)
 
 {
   int iVar1;
   GfxViewStatsTarget GVar2;
+  GfxCmdBufState *state;
+  vec4_t *orientation;
   GfxCmdBufState *pGVar3;
-  vec4_t *pvVar4;
-  GfxCmdBufState *pGVar5;
-  bool bVar6;
-  int iVar7;
-  GfxConstantBufferDesc *pGVar8;
-  GfxCmdBufState *pGVar9;
-  GfxCmdBufSourceState *pGVar10;
-  StGfxSurfaceInfo *pSVar11;
-  int *piVar12;
-  float fVar13;
-  float fVar14;
+  bool bVar4;
+  int iVar5;
+  GfxConstantBufferDesc *pGVar6;
+  GfxCmdBufState *state_00;
+  GfxCmdBufSourceState *instanceData;
+  StGfxSurfaceInfo *pSVar7;
+  int *piVar8;
+  float fVar9;
+  float scale;
   undefined1 auStackY_f8 [32];
   undefined1 local_a8 [16];
   GfxConstantBufferDesc local_98;
@@ -2076,31 +2101,31 @@ R_DrawSuperTerrainSurf_Internal<60>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
   ulonglong local_60;
   
   local_60 = __security_cookie ^ (ulonglong)auStackY_f8;
-  pGVar9 = param_2->state;
-  param_2->source->objectPlacement = (GfxPlacement *)0x3;
-  R_SetPrimType(pGVar9,0x23);
-  if (pGVar9->vertDeclType != VERTDECL_TERRAIN_GPU_GEN_STREAM) {
-    pGVar9->pipelineStateDirty = true;
+  state_00 = context->state;
+  context->source->objectPlacement = (GfxPlacement *)0x3;
+  R_SetPrimType(state_00,0x23);
+  if (state_00->vertDeclType != VERTDECL_TERRAIN_GPU_GEN_STREAM) {
+    state_00->pipelineStateDirty = true;
   }
-  local_a8._0_8_ = param_2->source;
-  local_a8._8_8_ = param_2->state;
-  pGVar9->vertDeclType = VERTDECL_TERRAIN_GPU_GEN_STREAM;
+  local_a8._0_8_ = context->source;
+  local_a8._8_8_ = context->state;
+  state_00->vertDeclType = VERTDECL_TERRAIN_GPU_GEN_STREAM;
   R_SetupPassStableArgsInternal
             ((GfxCmdBufContext *)local_a8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(109)");
-  local_a8._0_8_ = param_2->source;
-  local_a8._8_8_ = param_2->state;
+  local_a8._0_8_ = context->source;
+  local_a8._8_8_ = context->state;
   R_SetupPassPerObjectArgsInternal
             ((GfxCmdBufContext *)local_a8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(110)");
-  piVar12 = *(int **)param_1;
-  iVar1 = *piVar12;
-  iVar7 = R_CheckReserveBuffers(pGVar9);
-  if (iVar7 != 0) {
-    fVar13 = 4096.0;
-    fVar14 = 1.0;
+  piVar8 = *(int **)superTerrainSurfIter;
+  iVar1 = *piVar8;
+  iVar5 = R_CheckReserveBuffers(state_00);
+  if (iVar5 != 0) {
+    fVar9 = 4096.0;
+    scale = 1.0;
     do {
-      if ((s_stGlob.terrain)->surfaceCount <= (uint)*(byte *)(piVar12 + 10)) {
+      if ((s_stGlob.terrain)->surfaceCount <= (uint)*(byte *)(piVar8 + 10)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x84,ASSERT_TYPE_ASSERT,
@@ -2109,92 +2134,93 @@ R_DrawSuperTerrainSurf_Internal<60>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
                            "stDrawSurf->surfaceIndex doesn\'t index s_stGlob.terrain->surfaceCount\n\t%i not in [0, %i)"
                           );
       }
-      pSVar11 = s_stGlob.surfaceInfos + *(byte *)(piVar12 + 10);
-      if (*(longlong *)(piVar12 + 2) == 0) {
+      pSVar7 = s_stGlob.surfaceInfos + *(byte *)(piVar8 + 10);
+      if (*(longlong *)(piVar8 + 2) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x87,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->indexBuffer)) == 0 ))","%s");
       }
-      pGVar3 = param_2->state;
-      R_SetIndicesWithType(pGVar3,*(ID3D12Resource **)(piVar12 + 2),DXGI_FORMAT_R16_UINT);
+      state = context->state;
+      R_SetIndicesWithType(state,*(ID3D12Resource **)(piVar8 + 2),DXGI_FORMAT_R16_UINT);
       R_SetVertexTextureInternal
-                (pGVar3,5,pSVar11->heightMap,(char *)0x0,
+                (state,5,pSVar7->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(140)");
       R_SetDomainTextureInternal
-                (pGVar3,5,pSVar11->heightMap,(char *)0x0,
+                (state,5,pSVar7->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(144)");
       R_SetPixelTextureInternal
-                (pGVar3,5,pSVar11->heightMap,(char *)0x0,
+                (state,5,pSVar7->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(147)");
-      pGVar8 = R_AllocateConstantBufferBegin(&local_98,(CmdBufState *)pGVar3,CBUFFER_GENERIC,0x40);
-      pvVar4 = &pSVar11->placement->quat;
-      local_a8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar8->bufferSize >> 0x20);
+      pGVar6 = R_AllocateConstantBufferBegin(&local_98,(CmdBufState *)state,CBUFFER_GENERIC,0x40);
+      orientation = &pSVar7->placement->quat;
+      local_a8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar6->bufferSize >> 0x20);
       local_a8._8_4_ = 0x30;
-      pGVar10 = (GfxCmdBufSourceState *)((longlong)pGVar8->bufferData + 0xfU & 0xfffffffffffffff0);
-      local_70.v[0] = (int)(fVar13 * pvVar4[1].v[0]);
-      local_70.v[1] = (int)(fVar13 * *(float *)((longlong)pvVar4 + 0x14));
-      local_70.v[2] = (int)(fVar13 * *(float *)((longlong)pvVar4 + 0x18));
-      local_a8._0_8_ = pGVar10;
+      instanceData = (GfxCmdBufSourceState *)
+                     ((longlong)pGVar6->bufferData + 0xfU & 0xfffffffffffffff0);
+      local_70.v[0] = (int)(fVar9 * orientation[1].v[0]);
+      local_70.v[1] = (int)(fVar9 * *(float *)((longlong)orientation + 0x14));
+      local_70.v[2] = (int)(fVar9 * *(float *)((longlong)orientation + 0x18));
+      local_a8._0_8_ = instanceData;
       R_SetPreciseWorldMatrixInstanceDataFromPrecise
-                ((GfxBaseInstanceData *)pGVar10,&local_70,pvVar4,fVar14);
-      *(uint *)((longlong)&(pGVar10->matrices).matrix[0].m + 0x20) =
-           (uint)*(ushort *)((longlong)piVar12 + 0x26);
-      R_AllocateConstantBufferEnd((CmdBufState *)pGVar3,(GfxConstantBufferDesc *)local_a8);
-      *(undefined8 *)&pGVar3->field_0x10 = local_a8._0_8_;
-      *(undefined4 *)&pGVar3->field_0x18 = local_a8._8_4_;
-      *(uint *)pGVar3 = *(uint *)pGVar3 | 1;
-      *(undefined8 *)&pGVar3->field_0x160 = local_a8._0_8_;
-      *(undefined4 *)&pGVar3->field_0x168 = local_a8._8_4_;
-      *(uint *)&pGVar3->field_0x4 = *(uint *)&pGVar3->field_0x4 | 1;
-      *(undefined8 *)&pGVar3->field_0x2b0 = local_a8._0_8_;
-      *(undefined4 *)&pGVar3->field_0x2b8 = local_a8._8_4_;
-      *(uint *)&pGVar3->field_0x8 = *(uint *)&pGVar3->field_0x8 | 1;
-      *(undefined8 *)&pGVar3->field_0x400 = local_a8._0_8_;
-      *(undefined4 *)&pGVar3->field_0x408 = local_a8._8_4_;
-      *(uint *)&pGVar3->field_0xc = *(uint *)&pGVar3->field_0xc | 1;
-      if (*(longlong *)(piVar12 + 4) == 0) {
+                ((GfxBaseInstanceData *)instanceData,&local_70,orientation,scale);
+      *(uint *)((longlong)&(instanceData->matrices).matrix[0].m + 0x20) =
+           (uint)*(ushort *)((longlong)piVar8 + 0x26);
+      R_AllocateConstantBufferEnd((CmdBufState *)state,(GfxConstantBufferDesc *)local_a8);
+      *(undefined8 *)&state->field_0x10 = local_a8._0_8_;
+      *(undefined4 *)&state->field_0x18 = local_a8._8_4_;
+      *(uint *)state = *(uint *)state | 1;
+      *(undefined8 *)&state->field_0x160 = local_a8._0_8_;
+      *(undefined4 *)&state->field_0x168 = local_a8._8_4_;
+      *(uint *)&state->field_0x4 = *(uint *)&state->field_0x4 | 1;
+      *(undefined8 *)&state->field_0x2b0 = local_a8._0_8_;
+      *(undefined4 *)&state->field_0x2b8 = local_a8._8_4_;
+      *(uint *)&state->field_0x8 = *(uint *)&state->field_0x8 | 1;
+      *(undefined8 *)&state->field_0x400 = local_a8._0_8_;
+      *(undefined4 *)&state->field_0x408 = local_a8._8_4_;
+      *(uint *)&state->field_0xc = *(uint *)&state->field_0xc | 1;
+      if (*(longlong *)(piVar8 + 4) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0xbf,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->vertexBuffer)) == 0 ))","%s");
       }
-      if (pGVar3 == (GfxCmdBufState *)0x0) {
+      if (state == (GfxCmdBufState *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x712,
                            ASSERT_TYPE_ASSERT,"(state)","%s");
       }
-      if (((pGVar3->streams[0].buffer != *(ID3D12Resource **)(piVar12 + 4)) ||
-          (pGVar3->streams[0].offset != 0)) || (pGVar3->streams[0].stride != 4)) {
-        pGVar3->streams[0].buffer = *(ID3D12Resource **)(piVar12 + 4);
-        pGVar3->streams[0].offset = 0;
-        pGVar3->streams[0].stride = 4;
-        pGVar3->streamVersions[0] = pGVar3->streamVersions[0] + 1;
+      if (((state->streams[0].buffer != *(ID3D12Resource **)(piVar8 + 4)) ||
+          (state->streams[0].offset != 0)) || (state->streams[0].stride != 4)) {
+        state->streams[0].buffer = *(ID3D12Resource **)(piVar8 + 4);
+        state->streams[0].offset = 0;
+        state->streams[0].stride = 4;
+        state->streamVersions[0] = state->streamVersions[0] + 1;
       }
-      R_FlushStreamSources(pGVar3,(uint)*(ushort *)((longlong)piVar12 + 0x22));
-      GVar2 = param_2->source->viewStatsTarget;
-      local_88.trackFrameIndex = ((param_2->source->input).data)->endSwapFrame;
-      local_88.vertexCount = (int)*(ushort *)((longlong)piVar12 + 0x22);
-      local_88.primCount = (int)*(ushort *)(piVar12 + 9);
-      local_88.baseIndex = (int)*(ushort *)(piVar12 + 8);
+      R_FlushStreamSources(state,(uint)*(ushort *)((longlong)piVar8 + 0x22));
+      GVar2 = context->source->viewStatsTarget;
+      local_88.trackFrameIndex = ((context->source->input).data)->endSwapFrame;
+      local_88.vertexCount = (int)*(ushort *)((longlong)piVar8 + 0x22);
+      local_88.primCount = (int)*(ushort *)(piVar8 + 9);
+      local_88.baseIndex = (int)*(ushort *)(piVar8 + 8);
       local_88.vertIndexBase = 0;
       if (((int)GVar2 < -0x80) || (0x7f < (int)GVar2)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                            ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
       }
-      pGVar5 = param_2->state;
+      pGVar3 = context->state;
       local_88.primStatsTarget = '\x05';
       local_88.triSource = '\0';
       local_88.viewStatsTarget = (char)GVar2;
-      R_DrawIndexedPrimitive(pGVar3,&local_88);
-      piVar12 = (int *)(*(longlong *)param_1 + 0x30);
-      *(int **)param_1 = piVar12;
-      bVar6 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone
-                        ((GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)param_1);
-      pGVar9 = pGVar3;
-    } while (((!bVar6) && (pGVar9 = pGVar5, iVar1 == *piVar12)) &&
-            (iVar7 = R_CheckReserveBuffers(pGVar3), iVar7 != 0));
+      R_DrawIndexedPrimitive(state,&local_88);
+      piVar8 = (int *)(*(longlong *)superTerrainSurfIter + 0x30);
+      *(int **)superTerrainSurfIter = piVar8;
+      bVar4 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone
+                        ((GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)superTerrainSurfIter);
+      state_00 = state;
+    } while (((!bVar4) && (state_00 = pGVar3, iVar1 == *piVar8)) &&
+            (iVar5 = R_CheckReserveBuffers(state), iVar5 != 0));
   }
-  R_SetPrimType(pGVar9,4);
+  R_SetPrimType(state_00,4);
   return;
 }
 
@@ -2224,23 +2250,24 @@ R_DrawSuperTerrainSurf_Internal<60>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
 /* WARNING: Enum "GfxConstantBufferBinding": Some values do not have unique names */
 
 void __cdecl
-R_DrawSuperTerrainSurf_Internal<61>(GfxStDrawSurfIter *param_1,GfxCmdBufContext *param_2)
+R_DrawSuperTerrainSurf_Internal<61>
+          (GfxStDrawSurfIter *superTerrainSurfIter,GfxCmdBufContext *context)
 
 {
   int iVar1;
   GfxViewStatsTarget GVar2;
+  GfxCmdBufState *state;
+  vec4_t *orientation;
   GfxCmdBufState *pGVar3;
-  vec4_t *pvVar4;
-  GfxCmdBufState *pGVar5;
-  bool bVar6;
-  int iVar7;
-  GfxConstantBufferDesc *pGVar8;
-  GfxCmdBufState *pGVar9;
-  GfxCmdBufSourceState *pGVar10;
-  StGfxSurfaceInfo *pSVar11;
-  int *piVar12;
-  float fVar13;
-  float fVar14;
+  bool bVar4;
+  int iVar5;
+  GfxConstantBufferDesc *pGVar6;
+  GfxCmdBufState *state_00;
+  GfxCmdBufSourceState *instanceData;
+  StGfxSurfaceInfo *pSVar7;
+  int *piVar8;
+  float fVar9;
+  float scale;
   undefined1 auStackY_f8 [32];
   undefined1 local_a8 [16];
   GfxConstantBufferDesc local_98;
@@ -2249,31 +2276,31 @@ R_DrawSuperTerrainSurf_Internal<61>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
   ulonglong local_60;
   
   local_60 = __security_cookie ^ (ulonglong)auStackY_f8;
-  pGVar9 = param_2->state;
-  param_2->source->objectPlacement = (GfxPlacement *)0x3;
-  R_SetPrimType(pGVar9,0x23);
-  if (pGVar9->vertDeclType != VERTDECL_TERRAIN_GPU_GEN_STREAM) {
-    pGVar9->pipelineStateDirty = true;
+  state_00 = context->state;
+  context->source->objectPlacement = (GfxPlacement *)0x3;
+  R_SetPrimType(state_00,0x23);
+  if (state_00->vertDeclType != VERTDECL_TERRAIN_GPU_GEN_STREAM) {
+    state_00->pipelineStateDirty = true;
   }
-  local_a8._0_8_ = param_2->source;
-  local_a8._8_8_ = param_2->state;
-  pGVar9->vertDeclType = VERTDECL_TERRAIN_GPU_GEN_STREAM;
+  local_a8._0_8_ = context->source;
+  local_a8._8_8_ = context->state;
+  state_00->vertDeclType = VERTDECL_TERRAIN_GPU_GEN_STREAM;
   R_SetupPassStableArgsInternal
             ((GfxCmdBufContext *)local_a8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(109)");
-  local_a8._0_8_ = param_2->source;
-  local_a8._8_8_ = param_2->state;
+  local_a8._0_8_ = context->source;
+  local_a8._8_8_ = context->state;
   R_SetupPassPerObjectArgsInternal
             ((GfxCmdBufContext *)local_a8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(110)");
-  piVar12 = *(int **)param_1;
-  iVar1 = *piVar12;
-  iVar7 = R_CheckReserveBuffers(pGVar9);
-  if (iVar7 != 0) {
-    fVar13 = 4096.0;
-    fVar14 = 1.0;
+  piVar8 = *(int **)superTerrainSurfIter;
+  iVar1 = *piVar8;
+  iVar5 = R_CheckReserveBuffers(state_00);
+  if (iVar5 != 0) {
+    fVar9 = 4096.0;
+    scale = 1.0;
     do {
-      if ((s_stGlob.terrain)->surfaceCount <= (uint)*(byte *)(piVar12 + 10)) {
+      if ((s_stGlob.terrain)->surfaceCount <= (uint)*(byte *)(piVar8 + 10)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x84,ASSERT_TYPE_ASSERT,
@@ -2282,95 +2309,96 @@ R_DrawSuperTerrainSurf_Internal<61>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
                            "stDrawSurf->surfaceIndex doesn\'t index s_stGlob.terrain->surfaceCount\n\t%i not in [0, %i)"
                           );
       }
-      pSVar11 = s_stGlob.surfaceInfos + *(byte *)(piVar12 + 10);
-      if (*(longlong *)(piVar12 + 2) == 0) {
+      pSVar7 = s_stGlob.surfaceInfos + *(byte *)(piVar8 + 10);
+      if (*(longlong *)(piVar8 + 2) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x87,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->indexBuffer)) == 0 ))","%s");
       }
-      pGVar3 = param_2->state;
-      R_SetIndicesWithType(pGVar3,*(ID3D12Resource **)(piVar12 + 2),DXGI_FORMAT_R16_UINT);
+      state = context->state;
+      R_SetIndicesWithType(state,*(ID3D12Resource **)(piVar8 + 2),DXGI_FORMAT_R16_UINT);
       R_SetVertexTextureInternal
-                (pGVar3,5,pSVar11->heightMap,(char *)0x0,
+                (state,5,pSVar7->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(140)");
       R_SetDomainTextureInternal
-                (pGVar3,5,pSVar11->heightMap,(char *)0x0,
+                (state,5,pSVar7->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(144)");
       R_SetPixelTextureInternal
-                (pGVar3,5,pSVar11->heightMap,(char *)0x0,
+                (state,5,pSVar7->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(147)");
       R_SetPixelTextureInternal
-                (pGVar3,6,pSVar11->cutoutMap,(char *)0x0,
+                (state,6,pSVar7->cutoutMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(152)");
-      pGVar8 = R_AllocateConstantBufferBegin(&local_98,(CmdBufState *)pGVar3,CBUFFER_GENERIC,0x40);
-      pvVar4 = &pSVar11->placement->quat;
-      local_a8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar8->bufferSize >> 0x20);
+      pGVar6 = R_AllocateConstantBufferBegin(&local_98,(CmdBufState *)state,CBUFFER_GENERIC,0x40);
+      orientation = &pSVar7->placement->quat;
+      local_a8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar6->bufferSize >> 0x20);
       local_a8._8_4_ = 0x30;
-      pGVar10 = (GfxCmdBufSourceState *)((longlong)pGVar8->bufferData + 0xfU & 0xfffffffffffffff0);
-      local_70.v[0] = (int)(fVar13 * pvVar4[1].v[0]);
-      local_70.v[1] = (int)(fVar13 * *(float *)((longlong)pvVar4 + 0x14));
-      local_70.v[2] = (int)(fVar13 * *(float *)((longlong)pvVar4 + 0x18));
-      local_a8._0_8_ = pGVar10;
+      instanceData = (GfxCmdBufSourceState *)
+                     ((longlong)pGVar6->bufferData + 0xfU & 0xfffffffffffffff0);
+      local_70.v[0] = (int)(fVar9 * orientation[1].v[0]);
+      local_70.v[1] = (int)(fVar9 * *(float *)((longlong)orientation + 0x14));
+      local_70.v[2] = (int)(fVar9 * *(float *)((longlong)orientation + 0x18));
+      local_a8._0_8_ = instanceData;
       R_SetPreciseWorldMatrixInstanceDataFromPrecise
-                ((GfxBaseInstanceData *)pGVar10,&local_70,pvVar4,fVar14);
-      *(uint *)((longlong)&(pGVar10->matrices).matrix[0].m + 0x20) =
-           (uint)*(ushort *)((longlong)piVar12 + 0x26);
-      R_AllocateConstantBufferEnd((CmdBufState *)pGVar3,(GfxConstantBufferDesc *)local_a8);
-      *(undefined8 *)&pGVar3->field_0x10 = local_a8._0_8_;
-      *(undefined4 *)&pGVar3->field_0x18 = local_a8._8_4_;
-      *(uint *)pGVar3 = *(uint *)pGVar3 | 1;
-      *(undefined8 *)&pGVar3->field_0x160 = local_a8._0_8_;
-      *(undefined4 *)&pGVar3->field_0x168 = local_a8._8_4_;
-      *(uint *)&pGVar3->field_0x4 = *(uint *)&pGVar3->field_0x4 | 1;
-      *(undefined8 *)&pGVar3->field_0x2b0 = local_a8._0_8_;
-      *(undefined4 *)&pGVar3->field_0x2b8 = local_a8._8_4_;
-      *(uint *)&pGVar3->field_0x8 = *(uint *)&pGVar3->field_0x8 | 1;
-      *(undefined8 *)&pGVar3->field_0x400 = local_a8._0_8_;
-      *(undefined4 *)&pGVar3->field_0x408 = local_a8._8_4_;
-      *(uint *)&pGVar3->field_0xc = *(uint *)&pGVar3->field_0xc | 1;
-      if (*(longlong *)(piVar12 + 4) == 0) {
+                ((GfxBaseInstanceData *)instanceData,&local_70,orientation,scale);
+      *(uint *)((longlong)&(instanceData->matrices).matrix[0].m + 0x20) =
+           (uint)*(ushort *)((longlong)piVar8 + 0x26);
+      R_AllocateConstantBufferEnd((CmdBufState *)state,(GfxConstantBufferDesc *)local_a8);
+      *(undefined8 *)&state->field_0x10 = local_a8._0_8_;
+      *(undefined4 *)&state->field_0x18 = local_a8._8_4_;
+      *(uint *)state = *(uint *)state | 1;
+      *(undefined8 *)&state->field_0x160 = local_a8._0_8_;
+      *(undefined4 *)&state->field_0x168 = local_a8._8_4_;
+      *(uint *)&state->field_0x4 = *(uint *)&state->field_0x4 | 1;
+      *(undefined8 *)&state->field_0x2b0 = local_a8._0_8_;
+      *(undefined4 *)&state->field_0x2b8 = local_a8._8_4_;
+      *(uint *)&state->field_0x8 = *(uint *)&state->field_0x8 | 1;
+      *(undefined8 *)&state->field_0x400 = local_a8._0_8_;
+      *(undefined4 *)&state->field_0x408 = local_a8._8_4_;
+      *(uint *)&state->field_0xc = *(uint *)&state->field_0xc | 1;
+      if (*(longlong *)(piVar8 + 4) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0xbf,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->vertexBuffer)) == 0 ))","%s");
       }
-      if (pGVar3 == (GfxCmdBufState *)0x0) {
+      if (state == (GfxCmdBufState *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x712,
                            ASSERT_TYPE_ASSERT,"(state)","%s");
       }
-      if (((pGVar3->streams[0].buffer != *(ID3D12Resource **)(piVar12 + 4)) ||
-          (pGVar3->streams[0].offset != 0)) || (pGVar3->streams[0].stride != 4)) {
-        pGVar3->streams[0].buffer = *(ID3D12Resource **)(piVar12 + 4);
-        pGVar3->streams[0].offset = 0;
-        pGVar3->streams[0].stride = 4;
-        pGVar3->streamVersions[0] = pGVar3->streamVersions[0] + 1;
+      if (((state->streams[0].buffer != *(ID3D12Resource **)(piVar8 + 4)) ||
+          (state->streams[0].offset != 0)) || (state->streams[0].stride != 4)) {
+        state->streams[0].buffer = *(ID3D12Resource **)(piVar8 + 4);
+        state->streams[0].offset = 0;
+        state->streams[0].stride = 4;
+        state->streamVersions[0] = state->streamVersions[0] + 1;
       }
-      R_FlushStreamSources(pGVar3,(uint)*(ushort *)((longlong)piVar12 + 0x22));
-      GVar2 = param_2->source->viewStatsTarget;
-      local_88.trackFrameIndex = ((param_2->source->input).data)->endSwapFrame;
-      local_88.vertexCount = (int)*(ushort *)((longlong)piVar12 + 0x22);
-      local_88.primCount = (int)*(ushort *)(piVar12 + 9);
-      local_88.baseIndex = (int)*(ushort *)(piVar12 + 8);
+      R_FlushStreamSources(state,(uint)*(ushort *)((longlong)piVar8 + 0x22));
+      GVar2 = context->source->viewStatsTarget;
+      local_88.trackFrameIndex = ((context->source->input).data)->endSwapFrame;
+      local_88.vertexCount = (int)*(ushort *)((longlong)piVar8 + 0x22);
+      local_88.primCount = (int)*(ushort *)(piVar8 + 9);
+      local_88.baseIndex = (int)*(ushort *)(piVar8 + 8);
       local_88.vertIndexBase = 0;
       if (((int)GVar2 < -0x80) || (0x7f < (int)GVar2)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                            ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
       }
-      pGVar5 = param_2->state;
+      pGVar3 = context->state;
       local_88.primStatsTarget = '\x05';
       local_88.triSource = '\0';
       local_88.viewStatsTarget = (char)GVar2;
-      R_DrawIndexedPrimitive(pGVar3,&local_88);
-      piVar12 = (int *)(*(longlong *)param_1 + 0x30);
-      *(int **)param_1 = piVar12;
-      bVar6 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone
-                        ((GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)param_1);
-      pGVar9 = pGVar3;
-    } while (((!bVar6) && (pGVar9 = pGVar5, iVar1 == *piVar12)) &&
-            (iVar7 = R_CheckReserveBuffers(pGVar3), iVar7 != 0));
+      R_DrawIndexedPrimitive(state,&local_88);
+      piVar8 = (int *)(*(longlong *)superTerrainSurfIter + 0x30);
+      *(int **)superTerrainSurfIter = piVar8;
+      bVar4 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone
+                        ((GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)superTerrainSurfIter);
+      state_00 = state;
+    } while (((!bVar4) && (state_00 = pGVar3, iVar1 == *piVar8)) &&
+            (iVar5 = R_CheckReserveBuffers(state), iVar5 != 0));
   }
-  R_SetPrimType(pGVar9,4);
+  R_SetPrimType(state_00,4);
   return;
 }
 
@@ -2400,23 +2428,24 @@ R_DrawSuperTerrainSurf_Internal<61>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
 /* WARNING: Enum "GfxConstantBufferBinding": Some values do not have unique names */
 
 void __cdecl
-R_DrawSuperTerrainSurf_Internal<62>(GfxStDrawSurfIter *param_1,GfxCmdBufContext *param_2)
+R_DrawSuperTerrainSurf_Internal<62>
+          (GfxStDrawSurfIter *superTerrainSurfIter,GfxCmdBufContext *context)
 
 {
   int iVar1;
   GfxViewStatsTarget GVar2;
+  GfxCmdBufState *state;
+  vec4_t *orientation;
   GfxCmdBufState *pGVar3;
-  vec4_t *pvVar4;
-  GfxCmdBufState *pGVar5;
-  bool bVar6;
-  int iVar7;
-  GfxConstantBufferDesc *pGVar8;
-  GfxCmdBufState *pGVar9;
-  GfxCmdBufSourceState *pGVar10;
-  StGfxSurfaceInfo *pSVar11;
-  int *piVar12;
-  float fVar13;
-  float fVar14;
+  bool bVar4;
+  int iVar5;
+  GfxConstantBufferDesc *pGVar6;
+  GfxCmdBufState *state_00;
+  GfxCmdBufSourceState *instanceData;
+  StGfxSurfaceInfo *pSVar7;
+  int *piVar8;
+  float fVar9;
+  float scale;
   undefined1 auStackY_f8 [32];
   undefined1 local_a8 [16];
   GfxConstantBufferDesc local_98;
@@ -2425,31 +2454,31 @@ R_DrawSuperTerrainSurf_Internal<62>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
   ulonglong local_60;
   
   local_60 = __security_cookie ^ (ulonglong)auStackY_f8;
-  pGVar9 = param_2->state;
-  param_2->source->objectPlacement = (GfxPlacement *)0x3;
-  R_SetPrimType(pGVar9,0x23);
-  if (pGVar9->vertDeclType != VERTDECL_TERRAIN_GPU_GEN_STREAM) {
-    pGVar9->pipelineStateDirty = true;
+  state_00 = context->state;
+  context->source->objectPlacement = (GfxPlacement *)0x3;
+  R_SetPrimType(state_00,0x23);
+  if (state_00->vertDeclType != VERTDECL_TERRAIN_GPU_GEN_STREAM) {
+    state_00->pipelineStateDirty = true;
   }
-  local_a8._0_8_ = param_2->source;
-  local_a8._8_8_ = param_2->state;
-  pGVar9->vertDeclType = VERTDECL_TERRAIN_GPU_GEN_STREAM;
+  local_a8._0_8_ = context->source;
+  local_a8._8_8_ = context->state;
+  state_00->vertDeclType = VERTDECL_TERRAIN_GPU_GEN_STREAM;
   R_SetupPassStableArgsInternal
             ((GfxCmdBufContext *)local_a8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(109)");
-  local_a8._0_8_ = param_2->source;
-  local_a8._8_8_ = param_2->state;
+  local_a8._0_8_ = context->source;
+  local_a8._8_8_ = context->state;
   R_SetupPassPerObjectArgsInternal
             ((GfxCmdBufContext *)local_a8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(110)");
-  piVar12 = *(int **)param_1;
-  iVar1 = *piVar12;
-  iVar7 = R_CheckReserveBuffers(pGVar9);
-  if (iVar7 != 0) {
-    fVar13 = 4096.0;
-    fVar14 = 1.0;
+  piVar8 = *(int **)superTerrainSurfIter;
+  iVar1 = *piVar8;
+  iVar5 = R_CheckReserveBuffers(state_00);
+  if (iVar5 != 0) {
+    fVar9 = 4096.0;
+    scale = 1.0;
     do {
-      if ((s_stGlob.terrain)->surfaceCount <= (uint)*(byte *)(piVar12 + 10)) {
+      if ((s_stGlob.terrain)->surfaceCount <= (uint)*(byte *)(piVar8 + 10)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x84,ASSERT_TYPE_ASSERT,
@@ -2458,98 +2487,99 @@ R_DrawSuperTerrainSurf_Internal<62>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
                            "stDrawSurf->surfaceIndex doesn\'t index s_stGlob.terrain->surfaceCount\n\t%i not in [0, %i)"
                           );
       }
-      pSVar11 = s_stGlob.surfaceInfos + *(byte *)(piVar12 + 10);
-      if (*(longlong *)(piVar12 + 2) == 0) {
+      pSVar7 = s_stGlob.surfaceInfos + *(byte *)(piVar8 + 10);
+      if (*(longlong *)(piVar8 + 2) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x87,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->indexBuffer)) == 0 ))","%s");
       }
-      pGVar3 = param_2->state;
-      R_SetIndicesWithType(pGVar3,*(ID3D12Resource **)(piVar12 + 2),DXGI_FORMAT_R16_UINT);
+      state = context->state;
+      R_SetIndicesWithType(state,*(ID3D12Resource **)(piVar8 + 2),DXGI_FORMAT_R16_UINT);
       R_SetVertexTextureInternal
-                (pGVar3,5,pSVar11->heightMap,(char *)0x0,
+                (state,5,pSVar7->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(140)");
       R_SetDomainTextureInternal
-                (pGVar3,5,pSVar11->heightMap,(char *)0x0,
+                (state,5,pSVar7->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(144)");
       R_SetPixelTextureInternal
-                (pGVar3,5,pSVar11->heightMap,(char *)0x0,
+                (state,5,pSVar7->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(147)");
       R_SetPixelTextureInternal
-                (pGVar3,7,pSVar11->combinedAlbedo,(char *)0x0,
+                (state,7,pSVar7->combinedAlbedo,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(157)");
       R_SetPixelTextureInternal
-                (pGVar3,8,pSVar11->combinedNog,(char *)0x0,
+                (state,8,pSVar7->combinedNog,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(158)");
-      pGVar8 = R_AllocateConstantBufferBegin(&local_98,(CmdBufState *)pGVar3,CBUFFER_GENERIC,0x40);
-      pvVar4 = &pSVar11->placement->quat;
-      local_a8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar8->bufferSize >> 0x20);
+      pGVar6 = R_AllocateConstantBufferBegin(&local_98,(CmdBufState *)state,CBUFFER_GENERIC,0x40);
+      orientation = &pSVar7->placement->quat;
+      local_a8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar6->bufferSize >> 0x20);
       local_a8._8_4_ = 0x30;
-      pGVar10 = (GfxCmdBufSourceState *)((longlong)pGVar8->bufferData + 0xfU & 0xfffffffffffffff0);
-      local_70.v[0] = (int)(fVar13 * pvVar4[1].v[0]);
-      local_70.v[1] = (int)(fVar13 * *(float *)((longlong)pvVar4 + 0x14));
-      local_70.v[2] = (int)(fVar13 * *(float *)((longlong)pvVar4 + 0x18));
-      local_a8._0_8_ = pGVar10;
+      instanceData = (GfxCmdBufSourceState *)
+                     ((longlong)pGVar6->bufferData + 0xfU & 0xfffffffffffffff0);
+      local_70.v[0] = (int)(fVar9 * orientation[1].v[0]);
+      local_70.v[1] = (int)(fVar9 * *(float *)((longlong)orientation + 0x14));
+      local_70.v[2] = (int)(fVar9 * *(float *)((longlong)orientation + 0x18));
+      local_a8._0_8_ = instanceData;
       R_SetPreciseWorldMatrixInstanceDataFromPrecise
-                ((GfxBaseInstanceData *)pGVar10,&local_70,pvVar4,fVar14);
-      *(uint *)((longlong)&(pGVar10->matrices).matrix[0].m + 0x20) =
-           (uint)*(ushort *)((longlong)piVar12 + 0x26);
-      R_AllocateConstantBufferEnd((CmdBufState *)pGVar3,(GfxConstantBufferDesc *)local_a8);
-      *(undefined8 *)&pGVar3->field_0x10 = local_a8._0_8_;
-      *(undefined4 *)&pGVar3->field_0x18 = local_a8._8_4_;
-      *(uint *)pGVar3 = *(uint *)pGVar3 | 1;
-      *(undefined8 *)&pGVar3->field_0x160 = local_a8._0_8_;
-      *(undefined4 *)&pGVar3->field_0x168 = local_a8._8_4_;
-      *(uint *)&pGVar3->field_0x4 = *(uint *)&pGVar3->field_0x4 | 1;
-      *(undefined8 *)&pGVar3->field_0x2b0 = local_a8._0_8_;
-      *(undefined4 *)&pGVar3->field_0x2b8 = local_a8._8_4_;
-      *(uint *)&pGVar3->field_0x8 = *(uint *)&pGVar3->field_0x8 | 1;
-      *(undefined8 *)&pGVar3->field_0x400 = local_a8._0_8_;
-      *(undefined4 *)&pGVar3->field_0x408 = local_a8._8_4_;
-      *(uint *)&pGVar3->field_0xc = *(uint *)&pGVar3->field_0xc | 1;
-      if (*(longlong *)(piVar12 + 4) == 0) {
+                ((GfxBaseInstanceData *)instanceData,&local_70,orientation,scale);
+      *(uint *)((longlong)&(instanceData->matrices).matrix[0].m + 0x20) =
+           (uint)*(ushort *)((longlong)piVar8 + 0x26);
+      R_AllocateConstantBufferEnd((CmdBufState *)state,(GfxConstantBufferDesc *)local_a8);
+      *(undefined8 *)&state->field_0x10 = local_a8._0_8_;
+      *(undefined4 *)&state->field_0x18 = local_a8._8_4_;
+      *(uint *)state = *(uint *)state | 1;
+      *(undefined8 *)&state->field_0x160 = local_a8._0_8_;
+      *(undefined4 *)&state->field_0x168 = local_a8._8_4_;
+      *(uint *)&state->field_0x4 = *(uint *)&state->field_0x4 | 1;
+      *(undefined8 *)&state->field_0x2b0 = local_a8._0_8_;
+      *(undefined4 *)&state->field_0x2b8 = local_a8._8_4_;
+      *(uint *)&state->field_0x8 = *(uint *)&state->field_0x8 | 1;
+      *(undefined8 *)&state->field_0x400 = local_a8._0_8_;
+      *(undefined4 *)&state->field_0x408 = local_a8._8_4_;
+      *(uint *)&state->field_0xc = *(uint *)&state->field_0xc | 1;
+      if (*(longlong *)(piVar8 + 4) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0xbf,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->vertexBuffer)) == 0 ))","%s");
       }
-      if (pGVar3 == (GfxCmdBufState *)0x0) {
+      if (state == (GfxCmdBufState *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x712,
                            ASSERT_TYPE_ASSERT,"(state)","%s");
       }
-      if (((pGVar3->streams[0].buffer != *(ID3D12Resource **)(piVar12 + 4)) ||
-          (pGVar3->streams[0].offset != 0)) || (pGVar3->streams[0].stride != 4)) {
-        pGVar3->streams[0].buffer = *(ID3D12Resource **)(piVar12 + 4);
-        pGVar3->streams[0].offset = 0;
-        pGVar3->streams[0].stride = 4;
-        pGVar3->streamVersions[0] = pGVar3->streamVersions[0] + 1;
+      if (((state->streams[0].buffer != *(ID3D12Resource **)(piVar8 + 4)) ||
+          (state->streams[0].offset != 0)) || (state->streams[0].stride != 4)) {
+        state->streams[0].buffer = *(ID3D12Resource **)(piVar8 + 4);
+        state->streams[0].offset = 0;
+        state->streams[0].stride = 4;
+        state->streamVersions[0] = state->streamVersions[0] + 1;
       }
-      R_FlushStreamSources(pGVar3,(uint)*(ushort *)((longlong)piVar12 + 0x22));
-      GVar2 = param_2->source->viewStatsTarget;
-      local_88.trackFrameIndex = ((param_2->source->input).data)->endSwapFrame;
-      local_88.vertexCount = (int)*(ushort *)((longlong)piVar12 + 0x22);
-      local_88.primCount = (int)*(ushort *)(piVar12 + 9);
-      local_88.baseIndex = (int)*(ushort *)(piVar12 + 8);
+      R_FlushStreamSources(state,(uint)*(ushort *)((longlong)piVar8 + 0x22));
+      GVar2 = context->source->viewStatsTarget;
+      local_88.trackFrameIndex = ((context->source->input).data)->endSwapFrame;
+      local_88.vertexCount = (int)*(ushort *)((longlong)piVar8 + 0x22);
+      local_88.primCount = (int)*(ushort *)(piVar8 + 9);
+      local_88.baseIndex = (int)*(ushort *)(piVar8 + 8);
       local_88.vertIndexBase = 0;
       if (((int)GVar2 < -0x80) || (0x7f < (int)GVar2)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                            ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
       }
-      pGVar5 = param_2->state;
+      pGVar3 = context->state;
       local_88.primStatsTarget = '\x05';
       local_88.triSource = '\0';
       local_88.viewStatsTarget = (char)GVar2;
-      R_DrawIndexedPrimitive(pGVar3,&local_88);
-      piVar12 = (int *)(*(longlong *)param_1 + 0x30);
-      *(int **)param_1 = piVar12;
-      bVar6 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone
-                        ((GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)param_1);
-      pGVar9 = pGVar3;
-    } while (((!bVar6) && (pGVar9 = pGVar5, iVar1 == *piVar12)) &&
-            (iVar7 = R_CheckReserveBuffers(pGVar3), iVar7 != 0));
+      R_DrawIndexedPrimitive(state,&local_88);
+      piVar8 = (int *)(*(longlong *)superTerrainSurfIter + 0x30);
+      *(int **)superTerrainSurfIter = piVar8;
+      bVar4 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone
+                        ((GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)superTerrainSurfIter);
+      state_00 = state;
+    } while (((!bVar4) && (state_00 = pGVar3, iVar1 == *piVar8)) &&
+            (iVar5 = R_CheckReserveBuffers(state), iVar5 != 0));
   }
-  R_SetPrimType(pGVar9,4);
+  R_SetPrimType(state_00,4);
   return;
 }
 
@@ -2579,23 +2609,24 @@ R_DrawSuperTerrainSurf_Internal<62>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
 /* WARNING: Enum "GfxConstantBufferBinding": Some values do not have unique names */
 
 void __cdecl
-R_DrawSuperTerrainSurf_Internal<63>(GfxStDrawSurfIter *param_1,GfxCmdBufContext *param_2)
+R_DrawSuperTerrainSurf_Internal<63>
+          (GfxStDrawSurfIter *superTerrainSurfIter,GfxCmdBufContext *context)
 
 {
   int iVar1;
   GfxViewStatsTarget GVar2;
+  GfxCmdBufState *state;
+  vec4_t *orientation;
   GfxCmdBufState *pGVar3;
-  vec4_t *pvVar4;
-  GfxCmdBufState *pGVar5;
-  bool bVar6;
-  int iVar7;
-  GfxConstantBufferDesc *pGVar8;
-  GfxCmdBufState *pGVar9;
-  GfxCmdBufSourceState *pGVar10;
-  StGfxSurfaceInfo *pSVar11;
-  int *piVar12;
-  float fVar13;
-  float fVar14;
+  bool bVar4;
+  int iVar5;
+  GfxConstantBufferDesc *pGVar6;
+  GfxCmdBufState *state_00;
+  GfxCmdBufSourceState *instanceData;
+  StGfxSurfaceInfo *pSVar7;
+  int *piVar8;
+  float fVar9;
+  float scale;
   undefined1 auStackY_f8 [32];
   undefined1 local_a8 [16];
   GfxConstantBufferDesc local_98;
@@ -2604,31 +2635,31 @@ R_DrawSuperTerrainSurf_Internal<63>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
   ulonglong local_60;
   
   local_60 = __security_cookie ^ (ulonglong)auStackY_f8;
-  pGVar9 = param_2->state;
-  param_2->source->objectPlacement = (GfxPlacement *)0x3;
-  R_SetPrimType(pGVar9,0x23);
-  if (pGVar9->vertDeclType != VERTDECL_TERRAIN_GPU_GEN_STREAM) {
-    pGVar9->pipelineStateDirty = true;
+  state_00 = context->state;
+  context->source->objectPlacement = (GfxPlacement *)0x3;
+  R_SetPrimType(state_00,0x23);
+  if (state_00->vertDeclType != VERTDECL_TERRAIN_GPU_GEN_STREAM) {
+    state_00->pipelineStateDirty = true;
   }
-  local_a8._0_8_ = param_2->source;
-  local_a8._8_8_ = param_2->state;
-  pGVar9->vertDeclType = VERTDECL_TERRAIN_GPU_GEN_STREAM;
+  local_a8._0_8_ = context->source;
+  local_a8._8_8_ = context->state;
+  state_00->vertDeclType = VERTDECL_TERRAIN_GPU_GEN_STREAM;
   R_SetupPassStableArgsInternal
             ((GfxCmdBufContext *)local_a8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(109)");
-  local_a8._0_8_ = param_2->source;
-  local_a8._8_8_ = param_2->state;
+  local_a8._0_8_ = context->source;
+  local_a8._8_8_ = context->state;
   R_SetupPassPerObjectArgsInternal
             ((GfxCmdBufContext *)local_a8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(110)");
-  piVar12 = *(int **)param_1;
-  iVar1 = *piVar12;
-  iVar7 = R_CheckReserveBuffers(pGVar9);
-  if (iVar7 != 0) {
-    fVar13 = 4096.0;
-    fVar14 = 1.0;
+  piVar8 = *(int **)superTerrainSurfIter;
+  iVar1 = *piVar8;
+  iVar5 = R_CheckReserveBuffers(state_00);
+  if (iVar5 != 0) {
+    fVar9 = 4096.0;
+    scale = 1.0;
     do {
-      if ((s_stGlob.terrain)->surfaceCount <= (uint)*(byte *)(piVar12 + 10)) {
+      if ((s_stGlob.terrain)->surfaceCount <= (uint)*(byte *)(piVar8 + 10)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x84,ASSERT_TYPE_ASSERT,
@@ -2637,101 +2668,102 @@ R_DrawSuperTerrainSurf_Internal<63>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
                            "stDrawSurf->surfaceIndex doesn\'t index s_stGlob.terrain->surfaceCount\n\t%i not in [0, %i)"
                           );
       }
-      pSVar11 = s_stGlob.surfaceInfos + *(byte *)(piVar12 + 10);
-      if (*(longlong *)(piVar12 + 2) == 0) {
+      pSVar7 = s_stGlob.surfaceInfos + *(byte *)(piVar8 + 10);
+      if (*(longlong *)(piVar8 + 2) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x87,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->indexBuffer)) == 0 ))","%s");
       }
-      pGVar3 = param_2->state;
-      R_SetIndicesWithType(pGVar3,*(ID3D12Resource **)(piVar12 + 2),DXGI_FORMAT_R16_UINT);
+      state = context->state;
+      R_SetIndicesWithType(state,*(ID3D12Resource **)(piVar8 + 2),DXGI_FORMAT_R16_UINT);
       R_SetVertexTextureInternal
-                (pGVar3,5,pSVar11->heightMap,(char *)0x0,
+                (state,5,pSVar7->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(140)");
       R_SetDomainTextureInternal
-                (pGVar3,5,pSVar11->heightMap,(char *)0x0,
+                (state,5,pSVar7->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(144)");
       R_SetPixelTextureInternal
-                (pGVar3,5,pSVar11->heightMap,(char *)0x0,
+                (state,5,pSVar7->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(147)");
       R_SetPixelTextureInternal
-                (pGVar3,6,pSVar11->cutoutMap,(char *)0x0,
+                (state,6,pSVar7->cutoutMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(152)");
       R_SetPixelTextureInternal
-                (pGVar3,7,pSVar11->combinedAlbedo,(char *)0x0,
+                (state,7,pSVar7->combinedAlbedo,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(157)");
       R_SetPixelTextureInternal
-                (pGVar3,8,pSVar11->combinedNog,(char *)0x0,
+                (state,8,pSVar7->combinedNog,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(158)");
-      pGVar8 = R_AllocateConstantBufferBegin(&local_98,(CmdBufState *)pGVar3,CBUFFER_GENERIC,0x40);
-      pvVar4 = &pSVar11->placement->quat;
-      local_a8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar8->bufferSize >> 0x20);
+      pGVar6 = R_AllocateConstantBufferBegin(&local_98,(CmdBufState *)state,CBUFFER_GENERIC,0x40);
+      orientation = &pSVar7->placement->quat;
+      local_a8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar6->bufferSize >> 0x20);
       local_a8._8_4_ = 0x30;
-      pGVar10 = (GfxCmdBufSourceState *)((longlong)pGVar8->bufferData + 0xfU & 0xfffffffffffffff0);
-      local_70.v[0] = (int)(fVar13 * pvVar4[1].v[0]);
-      local_70.v[1] = (int)(fVar13 * *(float *)((longlong)pvVar4 + 0x14));
-      local_70.v[2] = (int)(fVar13 * *(float *)((longlong)pvVar4 + 0x18));
-      local_a8._0_8_ = pGVar10;
+      instanceData = (GfxCmdBufSourceState *)
+                     ((longlong)pGVar6->bufferData + 0xfU & 0xfffffffffffffff0);
+      local_70.v[0] = (int)(fVar9 * orientation[1].v[0]);
+      local_70.v[1] = (int)(fVar9 * *(float *)((longlong)orientation + 0x14));
+      local_70.v[2] = (int)(fVar9 * *(float *)((longlong)orientation + 0x18));
+      local_a8._0_8_ = instanceData;
       R_SetPreciseWorldMatrixInstanceDataFromPrecise
-                ((GfxBaseInstanceData *)pGVar10,&local_70,pvVar4,fVar14);
-      *(uint *)((longlong)&(pGVar10->matrices).matrix[0].m + 0x20) =
-           (uint)*(ushort *)((longlong)piVar12 + 0x26);
-      R_AllocateConstantBufferEnd((CmdBufState *)pGVar3,(GfxConstantBufferDesc *)local_a8);
-      *(undefined8 *)&pGVar3->field_0x10 = local_a8._0_8_;
-      *(undefined4 *)&pGVar3->field_0x18 = local_a8._8_4_;
-      *(uint *)pGVar3 = *(uint *)pGVar3 | 1;
-      *(undefined8 *)&pGVar3->field_0x160 = local_a8._0_8_;
-      *(undefined4 *)&pGVar3->field_0x168 = local_a8._8_4_;
-      *(uint *)&pGVar3->field_0x4 = *(uint *)&pGVar3->field_0x4 | 1;
-      *(undefined8 *)&pGVar3->field_0x2b0 = local_a8._0_8_;
-      *(undefined4 *)&pGVar3->field_0x2b8 = local_a8._8_4_;
-      *(uint *)&pGVar3->field_0x8 = *(uint *)&pGVar3->field_0x8 | 1;
-      *(undefined8 *)&pGVar3->field_0x400 = local_a8._0_8_;
-      *(undefined4 *)&pGVar3->field_0x408 = local_a8._8_4_;
-      *(uint *)&pGVar3->field_0xc = *(uint *)&pGVar3->field_0xc | 1;
-      if (*(longlong *)(piVar12 + 4) == 0) {
+                ((GfxBaseInstanceData *)instanceData,&local_70,orientation,scale);
+      *(uint *)((longlong)&(instanceData->matrices).matrix[0].m + 0x20) =
+           (uint)*(ushort *)((longlong)piVar8 + 0x26);
+      R_AllocateConstantBufferEnd((CmdBufState *)state,(GfxConstantBufferDesc *)local_a8);
+      *(undefined8 *)&state->field_0x10 = local_a8._0_8_;
+      *(undefined4 *)&state->field_0x18 = local_a8._8_4_;
+      *(uint *)state = *(uint *)state | 1;
+      *(undefined8 *)&state->field_0x160 = local_a8._0_8_;
+      *(undefined4 *)&state->field_0x168 = local_a8._8_4_;
+      *(uint *)&state->field_0x4 = *(uint *)&state->field_0x4 | 1;
+      *(undefined8 *)&state->field_0x2b0 = local_a8._0_8_;
+      *(undefined4 *)&state->field_0x2b8 = local_a8._8_4_;
+      *(uint *)&state->field_0x8 = *(uint *)&state->field_0x8 | 1;
+      *(undefined8 *)&state->field_0x400 = local_a8._0_8_;
+      *(undefined4 *)&state->field_0x408 = local_a8._8_4_;
+      *(uint *)&state->field_0xc = *(uint *)&state->field_0xc | 1;
+      if (*(longlong *)(piVar8 + 4) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0xbf,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->vertexBuffer)) == 0 ))","%s");
       }
-      if (pGVar3 == (GfxCmdBufState *)0x0) {
+      if (state == (GfxCmdBufState *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x712,
                            ASSERT_TYPE_ASSERT,"(state)","%s");
       }
-      if (((pGVar3->streams[0].buffer != *(ID3D12Resource **)(piVar12 + 4)) ||
-          (pGVar3->streams[0].offset != 0)) || (pGVar3->streams[0].stride != 4)) {
-        pGVar3->streams[0].buffer = *(ID3D12Resource **)(piVar12 + 4);
-        pGVar3->streams[0].offset = 0;
-        pGVar3->streams[0].stride = 4;
-        pGVar3->streamVersions[0] = pGVar3->streamVersions[0] + 1;
+      if (((state->streams[0].buffer != *(ID3D12Resource **)(piVar8 + 4)) ||
+          (state->streams[0].offset != 0)) || (state->streams[0].stride != 4)) {
+        state->streams[0].buffer = *(ID3D12Resource **)(piVar8 + 4);
+        state->streams[0].offset = 0;
+        state->streams[0].stride = 4;
+        state->streamVersions[0] = state->streamVersions[0] + 1;
       }
-      R_FlushStreamSources(pGVar3,(uint)*(ushort *)((longlong)piVar12 + 0x22));
-      GVar2 = param_2->source->viewStatsTarget;
-      local_88.trackFrameIndex = ((param_2->source->input).data)->endSwapFrame;
-      local_88.vertexCount = (int)*(ushort *)((longlong)piVar12 + 0x22);
-      local_88.primCount = (int)*(ushort *)(piVar12 + 9);
-      local_88.baseIndex = (int)*(ushort *)(piVar12 + 8);
+      R_FlushStreamSources(state,(uint)*(ushort *)((longlong)piVar8 + 0x22));
+      GVar2 = context->source->viewStatsTarget;
+      local_88.trackFrameIndex = ((context->source->input).data)->endSwapFrame;
+      local_88.vertexCount = (int)*(ushort *)((longlong)piVar8 + 0x22);
+      local_88.primCount = (int)*(ushort *)(piVar8 + 9);
+      local_88.baseIndex = (int)*(ushort *)(piVar8 + 8);
       local_88.vertIndexBase = 0;
       if (((int)GVar2 < -0x80) || (0x7f < (int)GVar2)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                            ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
       }
-      pGVar5 = param_2->state;
+      pGVar3 = context->state;
       local_88.primStatsTarget = '\x05';
       local_88.triSource = '\0';
       local_88.viewStatsTarget = (char)GVar2;
-      R_DrawIndexedPrimitive(pGVar3,&local_88);
-      piVar12 = (int *)(*(longlong *)param_1 + 0x30);
-      *(int **)param_1 = piVar12;
-      bVar6 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone
-                        ((GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)param_1);
-      pGVar9 = pGVar3;
-    } while (((!bVar6) && (pGVar9 = pGVar5, iVar1 == *piVar12)) &&
-            (iVar7 = R_CheckReserveBuffers(pGVar3), iVar7 != 0));
+      R_DrawIndexedPrimitive(state,&local_88);
+      piVar8 = (int *)(*(longlong *)superTerrainSurfIter + 0x30);
+      *(int **)superTerrainSurfIter = piVar8;
+      bVar4 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone
+                        ((GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)superTerrainSurfIter);
+      state_00 = state;
+    } while (((!bVar4) && (state_00 = pGVar3, iVar1 == *piVar8)) &&
+            (iVar5 = R_CheckReserveBuffers(state), iVar5 != 0));
   }
-  R_SetPrimType(pGVar9,4);
+  R_SetPrimType(state_00,4);
   return;
 }
 
@@ -2761,23 +2793,24 @@ R_DrawSuperTerrainSurf_Internal<63>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
 /* WARNING: Enum "GfxConstantBufferBinding": Some values do not have unique names */
 
 void __cdecl
-R_DrawSuperTerrainSurf_Internal<64>(GfxStDrawSurfIter *param_1,GfxCmdBufContext *param_2)
+R_DrawSuperTerrainSurf_Internal<64>
+          (GfxStDrawSurfIter *superTerrainSurfIter,GfxCmdBufContext *context)
 
 {
   uint uVar1;
   GfxViewStatsTarget GVar2;
   GfxCmdBufState *pGVar3;
   StLightmap *pSVar4;
-  vec4_t *pvVar5;
-  bool bVar6;
-  int iVar7;
-  GfxConstantBufferDesc *pGVar8;
-  GfxCmdBufSourceState *pGVar9;
-  StLightmap *pSVar10;
-  GfxStDrawSurf *pGVar11;
-  StGfxSurfaceInfo *pSVar12;
-  float fVar13;
-  float fVar14;
+  vec4_t *orientation;
+  bool bVar5;
+  int iVar6;
+  GfxConstantBufferDesc *pGVar7;
+  GfxCmdBufSourceState *instanceData;
+  StLightmap *pSVar8;
+  GfxStDrawSurf *pGVar9;
+  StGfxSurfaceInfo *pSVar10;
+  float fVar11;
+  float scale;
   undefined1 auStackY_108 [32];
   undefined1 local_b8 [16];
   GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *local_a8;
@@ -2787,32 +2820,32 @@ R_DrawSuperTerrainSurf_Internal<64>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_108;
-  pGVar3 = param_2->state;
-  param_2->source->objectPlacement = (GfxPlacement *)0x3;
+  pGVar3 = context->state;
+  context->source->objectPlacement = (GfxPlacement *)0x3;
   if (pGVar3->vertDeclType != VERTDECL_TERRAIN) {
     pGVar3->pipelineStateDirty = true;
   }
-  local_b8._0_8_ = param_2->source;
-  local_b8._8_8_ = param_2->state;
+  local_b8._0_8_ = context->source;
+  local_b8._8_8_ = context->state;
   pGVar3->vertDeclType = VERTDECL_TERRAIN;
-  local_a8 = (GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)param_1;
+  local_a8 = (GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)superTerrainSurfIter;
   R_SetupPassStableArgsInternal
             ((GfxCmdBufContext *)local_b8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(109)");
-  local_b8._0_8_ = param_2->source;
-  local_b8._8_8_ = param_2->state;
+  local_b8._0_8_ = context->source;
+  local_b8._8_8_ = context->state;
   R_SetupPassPerObjectArgsInternal
             ((GfxCmdBufContext *)local_b8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(110)");
-  pGVar11 = *(GfxStDrawSurf **)param_1;
-  pSVar10 = (StLightmap *)0x0;
-  uVar1 = (pGVar11->drawGroup).packed;
-  iVar7 = R_CheckReserveBuffers(pGVar3);
-  if (iVar7 != 0) {
-    fVar13 = 4096.0;
-    fVar14 = 1.0;
+  pGVar9 = *(GfxStDrawSurf **)superTerrainSurfIter;
+  pSVar8 = (StLightmap *)0x0;
+  uVar1 = (pGVar9->drawGroup).packed;
+  iVar6 = R_CheckReserveBuffers(pGVar3);
+  if (iVar6 != 0) {
+    fVar11 = 4096.0;
+    scale = 1.0;
     do {
-      if ((s_stGlob.terrain)->surfaceCount <= (uint)pGVar11->surfaceIndex) {
+      if ((s_stGlob.terrain)->surfaceCount <= (uint)pGVar9->surfaceIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x84,ASSERT_TYPE_ASSERT,
@@ -2821,27 +2854,27 @@ R_DrawSuperTerrainSurf_Internal<64>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
                            "stDrawSurf->surfaceIndex doesn\'t index s_stGlob.terrain->surfaceCount\n\t%i not in [0, %i)"
                           );
       }
-      pSVar12 = s_stGlob.surfaceInfos + pGVar11->surfaceIndex;
-      if (pGVar11->indexBuffer == (ID3D12Resource *)0x0) {
+      pSVar10 = s_stGlob.surfaceInfos + pGVar9->surfaceIndex;
+      if (pGVar9->indexBuffer == (ID3D12Resource *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x87,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->indexBuffer)) == 0 ))","%s");
       }
-      pGVar3 = param_2->state;
-      R_SetIndicesWithType(pGVar3,pGVar11->indexBuffer,DXGI_FORMAT_R16_UINT);
+      pGVar3 = context->state;
+      R_SetIndicesWithType(pGVar3,pGVar9->indexBuffer,DXGI_FORMAT_R16_UINT);
       R_SetVertexTextureInternal
-                (pGVar3,5,pSVar12->heightMap,(char *)0x0,
+                (pGVar3,5,pSVar10->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(140)");
       R_SetPixelTextureInternal
-                (pGVar3,5,pSVar12->heightMap,(char *)0x0,
+                (pGVar3,5,pSVar10->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(147)");
-      if (pSVar12->lightmaps == (StLightmap *)0x0) {
+      if (pSVar10->lightmaps == (StLightmap *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0xa4,ASSERT_TYPE_ASSERT,"(surfaceInfo.lightmaps)","%s");
       }
-      pSVar4 = pSVar12->lightmaps;
-      if (pSVar4 != pSVar10) {
+      pSVar4 = pSVar10->lightmaps;
+      if (pSVar4 != pSVar8) {
         if (((byte)pGVar3->technique->customSamplerFlags & 7) != 7) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp"
@@ -2858,20 +2891,22 @@ R_DrawSuperTerrainSurf_Internal<64>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
         R_SetPixelTextureInternal
                   (pGVar3,4,pSVar4->images[2],(char *)0x0,
                    "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(174)");
-        pSVar10 = pSVar4;
+        pSVar8 = pSVar4;
       }
-      pGVar8 = R_AllocateConstantBufferBegin(&local_a0,(CmdBufState *)pGVar3,CBUFFER_GENERIC,0x40);
-      pvVar5 = &pSVar12->placement->quat;
-      local_b8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar8->bufferSize >> 0x20);
+      pGVar7 = R_AllocateConstantBufferBegin(&local_a0,(CmdBufState *)pGVar3,CBUFFER_GENERIC,0x40);
+      orientation = &pSVar10->placement->quat;
+      local_b8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar7->bufferSize >> 0x20);
       local_b8._8_4_ = 0x30;
-      pGVar9 = (GfxCmdBufSourceState *)((longlong)pGVar8->bufferData + 0xfU & 0xfffffffffffffff0);
-      local_78.v[0] = (int)(fVar13 * pvVar5[1].v[0]);
-      local_78.v[1] = (int)(fVar13 * *(float *)((longlong)pvVar5 + 0x14));
-      local_78.v[2] = (int)(fVar13 * *(float *)((longlong)pvVar5 + 0x18));
-      local_b8._0_8_ = pGVar9;
+      instanceData = (GfxCmdBufSourceState *)
+                     ((longlong)pGVar7->bufferData + 0xfU & 0xfffffffffffffff0);
+      local_78.v[0] = (int)(fVar11 * orientation[1].v[0]);
+      local_78.v[1] = (int)(fVar11 * *(float *)((longlong)orientation + 0x14));
+      local_78.v[2] = (int)(fVar11 * *(float *)((longlong)orientation + 0x18));
+      local_b8._0_8_ = instanceData;
       R_SetPreciseWorldMatrixInstanceDataFromPrecise
-                ((GfxBaseInstanceData *)pGVar9,&local_78,pvVar5,fVar14);
-      *(uint *)((longlong)&(pGVar9->matrices).matrix[0].m + 0x20) = (uint)pGVar11->tileDataIndex;
+                ((GfxBaseInstanceData *)instanceData,&local_78,orientation,scale);
+      *(uint *)((longlong)&(instanceData->matrices).matrix[0].m + 0x20) =
+           (uint)pGVar9->tileDataIndex;
       R_AllocateConstantBufferEnd((CmdBufState *)pGVar3,(GfxConstantBufferDesc *)local_b8);
       *(undefined8 *)&pGVar3->field_0x10 = local_b8._0_8_;
       *(undefined4 *)&pGVar3->field_0x18 = local_b8._8_4_;
@@ -2879,7 +2914,7 @@ R_DrawSuperTerrainSurf_Internal<64>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
       *(undefined8 *)&pGVar3->field_0x160 = local_b8._0_8_;
       *(undefined4 *)&pGVar3->field_0x168 = local_b8._8_4_;
       *(uint *)&pGVar3->field_0x4 = *(uint *)&pGVar3->field_0x4 | 1;
-      if (pGVar11->vertexBuffer == (ID3D12Resource *)0x0) {
+      if (pGVar9->vertexBuffer == (ID3D12Resource *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0xbf,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->vertexBuffer)) == 0 ))","%s");
@@ -2889,19 +2924,19 @@ R_DrawSuperTerrainSurf_Internal<64>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x712,
                            ASSERT_TYPE_ASSERT,"(state)","%s");
       }
-      if (((pGVar3->streams[0].buffer != pGVar11->vertexBuffer) || (pGVar3->streams[0].offset != 0))
+      if (((pGVar3->streams[0].buffer != pGVar9->vertexBuffer) || (pGVar3->streams[0].offset != 0))
          || (pGVar3->streams[0].stride != 8)) {
-        pGVar3->streams[0].buffer = pGVar11->vertexBuffer;
+        pGVar3->streams[0].buffer = pGVar9->vertexBuffer;
         pGVar3->streams[0].offset = 0;
         pGVar3->streams[0].stride = 8;
         pGVar3->streamVersions[0] = pGVar3->streamVersions[0] + 1;
       }
-      R_FlushStreamSources(pGVar3,(uint)pGVar11->vertexCount);
-      GVar2 = param_2->source->viewStatsTarget;
-      local_90.trackFrameIndex = ((param_2->source->input).data)->endSwapFrame;
-      local_90.vertexCount = (int)pGVar11->vertexCount;
-      local_90.primCount = (int)pGVar11->triCount;
-      local_90.baseIndex = (int)pGVar11->baseIndex;
+      R_FlushStreamSources(pGVar3,(uint)pGVar9->vertexCount);
+      GVar2 = context->source->viewStatsTarget;
+      local_90.trackFrameIndex = ((context->source->input).data)->endSwapFrame;
+      local_90.vertexCount = (int)pGVar9->vertexCount;
+      local_90.primCount = (int)pGVar9->triCount;
+      local_90.baseIndex = (int)pGVar9->baseIndex;
       local_90.vertIndexBase = 0;
       if (((int)GVar2 < -0x80) || (0x7f < (int)GVar2)) {
                     /* WARNING: Subroutine does not return */
@@ -2912,11 +2947,11 @@ R_DrawSuperTerrainSurf_Internal<64>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
       local_90.triSource = '\0';
       local_90.viewStatsTarget = (char)GVar2;
       R_DrawIndexedPrimitive(pGVar3,&local_90);
-      pGVar11 = local_a8->current + 1;
-      local_a8->current = pGVar11;
-      bVar6 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone(local_a8);
-    } while (((!bVar6) && (uVar1 == (pGVar11->drawGroup).packed)) &&
-            (iVar7 = R_CheckReserveBuffers(pGVar3), iVar7 != 0));
+      pGVar9 = local_a8->current + 1;
+      local_a8->current = pGVar9;
+      bVar5 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone(local_a8);
+    } while (((!bVar5) && (uVar1 == (pGVar9->drawGroup).packed)) &&
+            (iVar6 = R_CheckReserveBuffers(pGVar3), iVar6 != 0));
   }
   return;
 }
@@ -2947,23 +2982,24 @@ R_DrawSuperTerrainSurf_Internal<64>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
 /* WARNING: Enum "GfxConstantBufferBinding": Some values do not have unique names */
 
 void __cdecl
-R_DrawSuperTerrainSurf_Internal<65>(GfxStDrawSurfIter *param_1,GfxCmdBufContext *param_2)
+R_DrawSuperTerrainSurf_Internal<65>
+          (GfxStDrawSurfIter *superTerrainSurfIter,GfxCmdBufContext *context)
 
 {
   uint uVar1;
   GfxViewStatsTarget GVar2;
   GfxCmdBufState *pGVar3;
   StLightmap *pSVar4;
-  vec4_t *pvVar5;
-  bool bVar6;
-  int iVar7;
-  GfxConstantBufferDesc *pGVar8;
-  GfxCmdBufSourceState *pGVar9;
-  StLightmap *pSVar10;
-  GfxStDrawSurf *pGVar11;
-  StGfxSurfaceInfo *pSVar12;
-  float fVar13;
-  float fVar14;
+  vec4_t *orientation;
+  bool bVar5;
+  int iVar6;
+  GfxConstantBufferDesc *pGVar7;
+  GfxCmdBufSourceState *instanceData;
+  StLightmap *pSVar8;
+  GfxStDrawSurf *pGVar9;
+  StGfxSurfaceInfo *pSVar10;
+  float fVar11;
+  float scale;
   undefined1 auStackY_108 [32];
   undefined1 local_b8 [16];
   GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *local_a8;
@@ -2973,32 +3009,32 @@ R_DrawSuperTerrainSurf_Internal<65>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_108;
-  pGVar3 = param_2->state;
-  param_2->source->objectPlacement = (GfxPlacement *)0x3;
+  pGVar3 = context->state;
+  context->source->objectPlacement = (GfxPlacement *)0x3;
   if (pGVar3->vertDeclType != VERTDECL_TERRAIN) {
     pGVar3->pipelineStateDirty = true;
   }
-  local_b8._0_8_ = param_2->source;
-  local_b8._8_8_ = param_2->state;
+  local_b8._0_8_ = context->source;
+  local_b8._8_8_ = context->state;
   pGVar3->vertDeclType = VERTDECL_TERRAIN;
-  local_a8 = (GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)param_1;
+  local_a8 = (GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)superTerrainSurfIter;
   R_SetupPassStableArgsInternal
             ((GfxCmdBufContext *)local_b8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(109)");
-  local_b8._0_8_ = param_2->source;
-  local_b8._8_8_ = param_2->state;
+  local_b8._0_8_ = context->source;
+  local_b8._8_8_ = context->state;
   R_SetupPassPerObjectArgsInternal
             ((GfxCmdBufContext *)local_b8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(110)");
-  pGVar11 = *(GfxStDrawSurf **)param_1;
-  pSVar10 = (StLightmap *)0x0;
-  uVar1 = (pGVar11->drawGroup).packed;
-  iVar7 = R_CheckReserveBuffers(pGVar3);
-  if (iVar7 != 0) {
-    fVar13 = 4096.0;
-    fVar14 = 1.0;
+  pGVar9 = *(GfxStDrawSurf **)superTerrainSurfIter;
+  pSVar8 = (StLightmap *)0x0;
+  uVar1 = (pGVar9->drawGroup).packed;
+  iVar6 = R_CheckReserveBuffers(pGVar3);
+  if (iVar6 != 0) {
+    fVar11 = 4096.0;
+    scale = 1.0;
     do {
-      if ((s_stGlob.terrain)->surfaceCount <= (uint)pGVar11->surfaceIndex) {
+      if ((s_stGlob.terrain)->surfaceCount <= (uint)pGVar9->surfaceIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x84,ASSERT_TYPE_ASSERT,
@@ -3007,30 +3043,30 @@ R_DrawSuperTerrainSurf_Internal<65>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
                            "stDrawSurf->surfaceIndex doesn\'t index s_stGlob.terrain->surfaceCount\n\t%i not in [0, %i)"
                           );
       }
-      pSVar12 = s_stGlob.surfaceInfos + pGVar11->surfaceIndex;
-      if (pGVar11->indexBuffer == (ID3D12Resource *)0x0) {
+      pSVar10 = s_stGlob.surfaceInfos + pGVar9->surfaceIndex;
+      if (pGVar9->indexBuffer == (ID3D12Resource *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x87,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->indexBuffer)) == 0 ))","%s");
       }
-      pGVar3 = param_2->state;
-      R_SetIndicesWithType(pGVar3,pGVar11->indexBuffer,DXGI_FORMAT_R16_UINT);
+      pGVar3 = context->state;
+      R_SetIndicesWithType(pGVar3,pGVar9->indexBuffer,DXGI_FORMAT_R16_UINT);
       R_SetVertexTextureInternal
-                (pGVar3,5,pSVar12->heightMap,(char *)0x0,
+                (pGVar3,5,pSVar10->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(140)");
       R_SetPixelTextureInternal
-                (pGVar3,5,pSVar12->heightMap,(char *)0x0,
+                (pGVar3,5,pSVar10->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(147)");
       R_SetPixelTextureInternal
-                (pGVar3,6,pSVar12->cutoutMap,(char *)0x0,
+                (pGVar3,6,pSVar10->cutoutMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(152)");
-      if (pSVar12->lightmaps == (StLightmap *)0x0) {
+      if (pSVar10->lightmaps == (StLightmap *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0xa4,ASSERT_TYPE_ASSERT,"(surfaceInfo.lightmaps)","%s");
       }
-      pSVar4 = pSVar12->lightmaps;
-      if (pSVar4 != pSVar10) {
+      pSVar4 = pSVar10->lightmaps;
+      if (pSVar4 != pSVar8) {
         if (((byte)pGVar3->technique->customSamplerFlags & 7) != 7) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp"
@@ -3047,20 +3083,22 @@ R_DrawSuperTerrainSurf_Internal<65>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
         R_SetPixelTextureInternal
                   (pGVar3,4,pSVar4->images[2],(char *)0x0,
                    "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(174)");
-        pSVar10 = pSVar4;
+        pSVar8 = pSVar4;
       }
-      pGVar8 = R_AllocateConstantBufferBegin(&local_a0,(CmdBufState *)pGVar3,CBUFFER_GENERIC,0x40);
-      pvVar5 = &pSVar12->placement->quat;
-      local_b8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar8->bufferSize >> 0x20);
+      pGVar7 = R_AllocateConstantBufferBegin(&local_a0,(CmdBufState *)pGVar3,CBUFFER_GENERIC,0x40);
+      orientation = &pSVar10->placement->quat;
+      local_b8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar7->bufferSize >> 0x20);
       local_b8._8_4_ = 0x30;
-      pGVar9 = (GfxCmdBufSourceState *)((longlong)pGVar8->bufferData + 0xfU & 0xfffffffffffffff0);
-      local_78.v[0] = (int)(fVar13 * pvVar5[1].v[0]);
-      local_78.v[1] = (int)(fVar13 * *(float *)((longlong)pvVar5 + 0x14));
-      local_78.v[2] = (int)(fVar13 * *(float *)((longlong)pvVar5 + 0x18));
-      local_b8._0_8_ = pGVar9;
+      instanceData = (GfxCmdBufSourceState *)
+                     ((longlong)pGVar7->bufferData + 0xfU & 0xfffffffffffffff0);
+      local_78.v[0] = (int)(fVar11 * orientation[1].v[0]);
+      local_78.v[1] = (int)(fVar11 * *(float *)((longlong)orientation + 0x14));
+      local_78.v[2] = (int)(fVar11 * *(float *)((longlong)orientation + 0x18));
+      local_b8._0_8_ = instanceData;
       R_SetPreciseWorldMatrixInstanceDataFromPrecise
-                ((GfxBaseInstanceData *)pGVar9,&local_78,pvVar5,fVar14);
-      *(uint *)((longlong)&(pGVar9->matrices).matrix[0].m + 0x20) = (uint)pGVar11->tileDataIndex;
+                ((GfxBaseInstanceData *)instanceData,&local_78,orientation,scale);
+      *(uint *)((longlong)&(instanceData->matrices).matrix[0].m + 0x20) =
+           (uint)pGVar9->tileDataIndex;
       R_AllocateConstantBufferEnd((CmdBufState *)pGVar3,(GfxConstantBufferDesc *)local_b8);
       *(undefined8 *)&pGVar3->field_0x10 = local_b8._0_8_;
       *(undefined4 *)&pGVar3->field_0x18 = local_b8._8_4_;
@@ -3068,7 +3106,7 @@ R_DrawSuperTerrainSurf_Internal<65>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
       *(undefined8 *)&pGVar3->field_0x160 = local_b8._0_8_;
       *(undefined4 *)&pGVar3->field_0x168 = local_b8._8_4_;
       *(uint *)&pGVar3->field_0x4 = *(uint *)&pGVar3->field_0x4 | 1;
-      if (pGVar11->vertexBuffer == (ID3D12Resource *)0x0) {
+      if (pGVar9->vertexBuffer == (ID3D12Resource *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0xbf,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->vertexBuffer)) == 0 ))","%s");
@@ -3078,19 +3116,19 @@ R_DrawSuperTerrainSurf_Internal<65>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x712,
                            ASSERT_TYPE_ASSERT,"(state)","%s");
       }
-      if (((pGVar3->streams[0].buffer != pGVar11->vertexBuffer) || (pGVar3->streams[0].offset != 0))
+      if (((pGVar3->streams[0].buffer != pGVar9->vertexBuffer) || (pGVar3->streams[0].offset != 0))
          || (pGVar3->streams[0].stride != 8)) {
-        pGVar3->streams[0].buffer = pGVar11->vertexBuffer;
+        pGVar3->streams[0].buffer = pGVar9->vertexBuffer;
         pGVar3->streams[0].offset = 0;
         pGVar3->streams[0].stride = 8;
         pGVar3->streamVersions[0] = pGVar3->streamVersions[0] + 1;
       }
-      R_FlushStreamSources(pGVar3,(uint)pGVar11->vertexCount);
-      GVar2 = param_2->source->viewStatsTarget;
-      local_90.trackFrameIndex = ((param_2->source->input).data)->endSwapFrame;
-      local_90.vertexCount = (int)pGVar11->vertexCount;
-      local_90.primCount = (int)pGVar11->triCount;
-      local_90.baseIndex = (int)pGVar11->baseIndex;
+      R_FlushStreamSources(pGVar3,(uint)pGVar9->vertexCount);
+      GVar2 = context->source->viewStatsTarget;
+      local_90.trackFrameIndex = ((context->source->input).data)->endSwapFrame;
+      local_90.vertexCount = (int)pGVar9->vertexCount;
+      local_90.primCount = (int)pGVar9->triCount;
+      local_90.baseIndex = (int)pGVar9->baseIndex;
       local_90.vertIndexBase = 0;
       if (((int)GVar2 < -0x80) || (0x7f < (int)GVar2)) {
                     /* WARNING: Subroutine does not return */
@@ -3101,11 +3139,11 @@ R_DrawSuperTerrainSurf_Internal<65>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
       local_90.triSource = '\0';
       local_90.viewStatsTarget = (char)GVar2;
       R_DrawIndexedPrimitive(pGVar3,&local_90);
-      pGVar11 = local_a8->current + 1;
-      local_a8->current = pGVar11;
-      bVar6 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone(local_a8);
-    } while (((!bVar6) && (uVar1 == (pGVar11->drawGroup).packed)) &&
-            (iVar7 = R_CheckReserveBuffers(pGVar3), iVar7 != 0));
+      pGVar9 = local_a8->current + 1;
+      local_a8->current = pGVar9;
+      bVar5 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone(local_a8);
+    } while (((!bVar5) && (uVar1 == (pGVar9->drawGroup).packed)) &&
+            (iVar6 = R_CheckReserveBuffers(pGVar3), iVar6 != 0));
   }
   return;
 }
@@ -3136,23 +3174,24 @@ R_DrawSuperTerrainSurf_Internal<65>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
 /* WARNING: Enum "GfxConstantBufferBinding": Some values do not have unique names */
 
 void __cdecl
-R_DrawSuperTerrainSurf_Internal<66>(GfxStDrawSurfIter *param_1,GfxCmdBufContext *param_2)
+R_DrawSuperTerrainSurf_Internal<66>
+          (GfxStDrawSurfIter *superTerrainSurfIter,GfxCmdBufContext *context)
 
 {
   uint uVar1;
   GfxViewStatsTarget GVar2;
   GfxCmdBufState *pGVar3;
   StLightmap *pSVar4;
-  vec4_t *pvVar5;
-  bool bVar6;
-  int iVar7;
-  GfxConstantBufferDesc *pGVar8;
-  GfxCmdBufSourceState *pGVar9;
-  StLightmap *pSVar10;
-  GfxStDrawSurf *pGVar11;
-  StGfxSurfaceInfo *pSVar12;
-  float fVar13;
-  float fVar14;
+  vec4_t *orientation;
+  bool bVar5;
+  int iVar6;
+  GfxConstantBufferDesc *pGVar7;
+  GfxCmdBufSourceState *instanceData;
+  StLightmap *pSVar8;
+  GfxStDrawSurf *pGVar9;
+  StGfxSurfaceInfo *pSVar10;
+  float fVar11;
+  float scale;
   undefined1 auStackY_108 [32];
   undefined1 local_b8 [16];
   GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *local_a8;
@@ -3162,32 +3201,32 @@ R_DrawSuperTerrainSurf_Internal<66>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_108;
-  pGVar3 = param_2->state;
-  param_2->source->objectPlacement = (GfxPlacement *)0x3;
+  pGVar3 = context->state;
+  context->source->objectPlacement = (GfxPlacement *)0x3;
   if (pGVar3->vertDeclType != VERTDECL_TERRAIN) {
     pGVar3->pipelineStateDirty = true;
   }
-  local_b8._0_8_ = param_2->source;
-  local_b8._8_8_ = param_2->state;
+  local_b8._0_8_ = context->source;
+  local_b8._8_8_ = context->state;
   pGVar3->vertDeclType = VERTDECL_TERRAIN;
-  local_a8 = (GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)param_1;
+  local_a8 = (GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)superTerrainSurfIter;
   R_SetupPassStableArgsInternal
             ((GfxCmdBufContext *)local_b8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(109)");
-  local_b8._0_8_ = param_2->source;
-  local_b8._8_8_ = param_2->state;
+  local_b8._0_8_ = context->source;
+  local_b8._8_8_ = context->state;
   R_SetupPassPerObjectArgsInternal
             ((GfxCmdBufContext *)local_b8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(110)");
-  pGVar11 = *(GfxStDrawSurf **)param_1;
-  pSVar10 = (StLightmap *)0x0;
-  uVar1 = (pGVar11->drawGroup).packed;
-  iVar7 = R_CheckReserveBuffers(pGVar3);
-  if (iVar7 != 0) {
-    fVar13 = 4096.0;
-    fVar14 = 1.0;
+  pGVar9 = *(GfxStDrawSurf **)superTerrainSurfIter;
+  pSVar8 = (StLightmap *)0x0;
+  uVar1 = (pGVar9->drawGroup).packed;
+  iVar6 = R_CheckReserveBuffers(pGVar3);
+  if (iVar6 != 0) {
+    fVar11 = 4096.0;
+    scale = 1.0;
     do {
-      if ((s_stGlob.terrain)->surfaceCount <= (uint)pGVar11->surfaceIndex) {
+      if ((s_stGlob.terrain)->surfaceCount <= (uint)pGVar9->surfaceIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x84,ASSERT_TYPE_ASSERT,
@@ -3196,33 +3235,33 @@ R_DrawSuperTerrainSurf_Internal<66>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
                            "stDrawSurf->surfaceIndex doesn\'t index s_stGlob.terrain->surfaceCount\n\t%i not in [0, %i)"
                           );
       }
-      pSVar12 = s_stGlob.surfaceInfos + pGVar11->surfaceIndex;
-      if (pGVar11->indexBuffer == (ID3D12Resource *)0x0) {
+      pSVar10 = s_stGlob.surfaceInfos + pGVar9->surfaceIndex;
+      if (pGVar9->indexBuffer == (ID3D12Resource *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x87,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->indexBuffer)) == 0 ))","%s");
       }
-      pGVar3 = param_2->state;
-      R_SetIndicesWithType(pGVar3,pGVar11->indexBuffer,DXGI_FORMAT_R16_UINT);
+      pGVar3 = context->state;
+      R_SetIndicesWithType(pGVar3,pGVar9->indexBuffer,DXGI_FORMAT_R16_UINT);
       R_SetVertexTextureInternal
-                (pGVar3,5,pSVar12->heightMap,(char *)0x0,
+                (pGVar3,5,pSVar10->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(140)");
       R_SetPixelTextureInternal
-                (pGVar3,5,pSVar12->heightMap,(char *)0x0,
+                (pGVar3,5,pSVar10->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(147)");
       R_SetPixelTextureInternal
-                (pGVar3,7,pSVar12->combinedAlbedo,(char *)0x0,
+                (pGVar3,7,pSVar10->combinedAlbedo,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(157)");
       R_SetPixelTextureInternal
-                (pGVar3,8,pSVar12->combinedNog,(char *)0x0,
+                (pGVar3,8,pSVar10->combinedNog,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(158)");
-      if (pSVar12->lightmaps == (StLightmap *)0x0) {
+      if (pSVar10->lightmaps == (StLightmap *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0xa4,ASSERT_TYPE_ASSERT,"(surfaceInfo.lightmaps)","%s");
       }
-      pSVar4 = pSVar12->lightmaps;
-      if (pSVar4 != pSVar10) {
+      pSVar4 = pSVar10->lightmaps;
+      if (pSVar4 != pSVar8) {
         if (((byte)pGVar3->technique->customSamplerFlags & 7) != 7) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp"
@@ -3239,20 +3278,22 @@ R_DrawSuperTerrainSurf_Internal<66>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
         R_SetPixelTextureInternal
                   (pGVar3,4,pSVar4->images[2],(char *)0x0,
                    "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(174)");
-        pSVar10 = pSVar4;
+        pSVar8 = pSVar4;
       }
-      pGVar8 = R_AllocateConstantBufferBegin(&local_a0,(CmdBufState *)pGVar3,CBUFFER_GENERIC,0x40);
-      pvVar5 = &pSVar12->placement->quat;
-      local_b8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar8->bufferSize >> 0x20);
+      pGVar7 = R_AllocateConstantBufferBegin(&local_a0,(CmdBufState *)pGVar3,CBUFFER_GENERIC,0x40);
+      orientation = &pSVar10->placement->quat;
+      local_b8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar7->bufferSize >> 0x20);
       local_b8._8_4_ = 0x30;
-      pGVar9 = (GfxCmdBufSourceState *)((longlong)pGVar8->bufferData + 0xfU & 0xfffffffffffffff0);
-      local_78.v[0] = (int)(fVar13 * pvVar5[1].v[0]);
-      local_78.v[1] = (int)(fVar13 * *(float *)((longlong)pvVar5 + 0x14));
-      local_78.v[2] = (int)(fVar13 * *(float *)((longlong)pvVar5 + 0x18));
-      local_b8._0_8_ = pGVar9;
+      instanceData = (GfxCmdBufSourceState *)
+                     ((longlong)pGVar7->bufferData + 0xfU & 0xfffffffffffffff0);
+      local_78.v[0] = (int)(fVar11 * orientation[1].v[0]);
+      local_78.v[1] = (int)(fVar11 * *(float *)((longlong)orientation + 0x14));
+      local_78.v[2] = (int)(fVar11 * *(float *)((longlong)orientation + 0x18));
+      local_b8._0_8_ = instanceData;
       R_SetPreciseWorldMatrixInstanceDataFromPrecise
-                ((GfxBaseInstanceData *)pGVar9,&local_78,pvVar5,fVar14);
-      *(uint *)((longlong)&(pGVar9->matrices).matrix[0].m + 0x20) = (uint)pGVar11->tileDataIndex;
+                ((GfxBaseInstanceData *)instanceData,&local_78,orientation,scale);
+      *(uint *)((longlong)&(instanceData->matrices).matrix[0].m + 0x20) =
+           (uint)pGVar9->tileDataIndex;
       R_AllocateConstantBufferEnd((CmdBufState *)pGVar3,(GfxConstantBufferDesc *)local_b8);
       *(undefined8 *)&pGVar3->field_0x10 = local_b8._0_8_;
       *(undefined4 *)&pGVar3->field_0x18 = local_b8._8_4_;
@@ -3260,7 +3301,7 @@ R_DrawSuperTerrainSurf_Internal<66>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
       *(undefined8 *)&pGVar3->field_0x160 = local_b8._0_8_;
       *(undefined4 *)&pGVar3->field_0x168 = local_b8._8_4_;
       *(uint *)&pGVar3->field_0x4 = *(uint *)&pGVar3->field_0x4 | 1;
-      if (pGVar11->vertexBuffer == (ID3D12Resource *)0x0) {
+      if (pGVar9->vertexBuffer == (ID3D12Resource *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0xbf,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->vertexBuffer)) == 0 ))","%s");
@@ -3270,19 +3311,19 @@ R_DrawSuperTerrainSurf_Internal<66>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x712,
                            ASSERT_TYPE_ASSERT,"(state)","%s");
       }
-      if (((pGVar3->streams[0].buffer != pGVar11->vertexBuffer) || (pGVar3->streams[0].offset != 0))
+      if (((pGVar3->streams[0].buffer != pGVar9->vertexBuffer) || (pGVar3->streams[0].offset != 0))
          || (pGVar3->streams[0].stride != 8)) {
-        pGVar3->streams[0].buffer = pGVar11->vertexBuffer;
+        pGVar3->streams[0].buffer = pGVar9->vertexBuffer;
         pGVar3->streams[0].offset = 0;
         pGVar3->streams[0].stride = 8;
         pGVar3->streamVersions[0] = pGVar3->streamVersions[0] + 1;
       }
-      R_FlushStreamSources(pGVar3,(uint)pGVar11->vertexCount);
-      GVar2 = param_2->source->viewStatsTarget;
-      local_90.trackFrameIndex = ((param_2->source->input).data)->endSwapFrame;
-      local_90.vertexCount = (int)pGVar11->vertexCount;
-      local_90.primCount = (int)pGVar11->triCount;
-      local_90.baseIndex = (int)pGVar11->baseIndex;
+      R_FlushStreamSources(pGVar3,(uint)pGVar9->vertexCount);
+      GVar2 = context->source->viewStatsTarget;
+      local_90.trackFrameIndex = ((context->source->input).data)->endSwapFrame;
+      local_90.vertexCount = (int)pGVar9->vertexCount;
+      local_90.primCount = (int)pGVar9->triCount;
+      local_90.baseIndex = (int)pGVar9->baseIndex;
       local_90.vertIndexBase = 0;
       if (((int)GVar2 < -0x80) || (0x7f < (int)GVar2)) {
                     /* WARNING: Subroutine does not return */
@@ -3293,11 +3334,11 @@ R_DrawSuperTerrainSurf_Internal<66>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
       local_90.triSource = '\0';
       local_90.viewStatsTarget = (char)GVar2;
       R_DrawIndexedPrimitive(pGVar3,&local_90);
-      pGVar11 = local_a8->current + 1;
-      local_a8->current = pGVar11;
-      bVar6 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone(local_a8);
-    } while (((!bVar6) && (uVar1 == (pGVar11->drawGroup).packed)) &&
-            (iVar7 = R_CheckReserveBuffers(pGVar3), iVar7 != 0));
+      pGVar9 = local_a8->current + 1;
+      local_a8->current = pGVar9;
+      bVar5 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone(local_a8);
+    } while (((!bVar5) && (uVar1 == (pGVar9->drawGroup).packed)) &&
+            (iVar6 = R_CheckReserveBuffers(pGVar3), iVar6 != 0));
   }
   return;
 }
@@ -3328,23 +3369,24 @@ R_DrawSuperTerrainSurf_Internal<66>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
 /* WARNING: Enum "GfxConstantBufferBinding": Some values do not have unique names */
 
 void __cdecl
-R_DrawSuperTerrainSurf_Internal<67>(GfxStDrawSurfIter *param_1,GfxCmdBufContext *param_2)
+R_DrawSuperTerrainSurf_Internal<67>
+          (GfxStDrawSurfIter *superTerrainSurfIter,GfxCmdBufContext *context)
 
 {
   uint uVar1;
   GfxViewStatsTarget GVar2;
   GfxCmdBufState *pGVar3;
   StLightmap *pSVar4;
-  vec4_t *pvVar5;
-  bool bVar6;
-  int iVar7;
-  GfxConstantBufferDesc *pGVar8;
-  GfxCmdBufSourceState *pGVar9;
-  StLightmap *pSVar10;
-  GfxStDrawSurf *pGVar11;
-  StGfxSurfaceInfo *pSVar12;
-  float fVar13;
-  float fVar14;
+  vec4_t *orientation;
+  bool bVar5;
+  int iVar6;
+  GfxConstantBufferDesc *pGVar7;
+  GfxCmdBufSourceState *instanceData;
+  StLightmap *pSVar8;
+  GfxStDrawSurf *pGVar9;
+  StGfxSurfaceInfo *pSVar10;
+  float fVar11;
+  float scale;
   undefined1 auStackY_108 [32];
   undefined1 local_b8 [16];
   GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *local_a8;
@@ -3354,32 +3396,32 @@ R_DrawSuperTerrainSurf_Internal<67>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_108;
-  pGVar3 = param_2->state;
-  param_2->source->objectPlacement = (GfxPlacement *)0x3;
+  pGVar3 = context->state;
+  context->source->objectPlacement = (GfxPlacement *)0x3;
   if (pGVar3->vertDeclType != VERTDECL_TERRAIN) {
     pGVar3->pipelineStateDirty = true;
   }
-  local_b8._0_8_ = param_2->source;
-  local_b8._8_8_ = param_2->state;
+  local_b8._0_8_ = context->source;
+  local_b8._8_8_ = context->state;
   pGVar3->vertDeclType = VERTDECL_TERRAIN;
-  local_a8 = (GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)param_1;
+  local_a8 = (GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)superTerrainSurfIter;
   R_SetupPassStableArgsInternal
             ((GfxCmdBufContext *)local_b8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(109)");
-  local_b8._0_8_ = param_2->source;
-  local_b8._8_8_ = param_2->state;
+  local_b8._0_8_ = context->source;
+  local_b8._8_8_ = context->state;
   R_SetupPassPerObjectArgsInternal
             ((GfxCmdBufContext *)local_b8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(110)");
-  pGVar11 = *(GfxStDrawSurf **)param_1;
-  pSVar10 = (StLightmap *)0x0;
-  uVar1 = (pGVar11->drawGroup).packed;
-  iVar7 = R_CheckReserveBuffers(pGVar3);
-  if (iVar7 != 0) {
-    fVar13 = 4096.0;
-    fVar14 = 1.0;
+  pGVar9 = *(GfxStDrawSurf **)superTerrainSurfIter;
+  pSVar8 = (StLightmap *)0x0;
+  uVar1 = (pGVar9->drawGroup).packed;
+  iVar6 = R_CheckReserveBuffers(pGVar3);
+  if (iVar6 != 0) {
+    fVar11 = 4096.0;
+    scale = 1.0;
     do {
-      if ((s_stGlob.terrain)->surfaceCount <= (uint)pGVar11->surfaceIndex) {
+      if ((s_stGlob.terrain)->surfaceCount <= (uint)pGVar9->surfaceIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x84,ASSERT_TYPE_ASSERT,
@@ -3388,36 +3430,36 @@ R_DrawSuperTerrainSurf_Internal<67>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
                            "stDrawSurf->surfaceIndex doesn\'t index s_stGlob.terrain->surfaceCount\n\t%i not in [0, %i)"
                           );
       }
-      pSVar12 = s_stGlob.surfaceInfos + pGVar11->surfaceIndex;
-      if (pGVar11->indexBuffer == (ID3D12Resource *)0x0) {
+      pSVar10 = s_stGlob.surfaceInfos + pGVar9->surfaceIndex;
+      if (pGVar9->indexBuffer == (ID3D12Resource *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x87,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->indexBuffer)) == 0 ))","%s");
       }
-      pGVar3 = param_2->state;
-      R_SetIndicesWithType(pGVar3,pGVar11->indexBuffer,DXGI_FORMAT_R16_UINT);
+      pGVar3 = context->state;
+      R_SetIndicesWithType(pGVar3,pGVar9->indexBuffer,DXGI_FORMAT_R16_UINT);
       R_SetVertexTextureInternal
-                (pGVar3,5,pSVar12->heightMap,(char *)0x0,
+                (pGVar3,5,pSVar10->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(140)");
       R_SetPixelTextureInternal
-                (pGVar3,5,pSVar12->heightMap,(char *)0x0,
+                (pGVar3,5,pSVar10->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(147)");
       R_SetPixelTextureInternal
-                (pGVar3,6,pSVar12->cutoutMap,(char *)0x0,
+                (pGVar3,6,pSVar10->cutoutMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(152)");
       R_SetPixelTextureInternal
-                (pGVar3,7,pSVar12->combinedAlbedo,(char *)0x0,
+                (pGVar3,7,pSVar10->combinedAlbedo,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(157)");
       R_SetPixelTextureInternal
-                (pGVar3,8,pSVar12->combinedNog,(char *)0x0,
+                (pGVar3,8,pSVar10->combinedNog,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(158)");
-      if (pSVar12->lightmaps == (StLightmap *)0x0) {
+      if (pSVar10->lightmaps == (StLightmap *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0xa4,ASSERT_TYPE_ASSERT,"(surfaceInfo.lightmaps)","%s");
       }
-      pSVar4 = pSVar12->lightmaps;
-      if (pSVar4 != pSVar10) {
+      pSVar4 = pSVar10->lightmaps;
+      if (pSVar4 != pSVar8) {
         if (((byte)pGVar3->technique->customSamplerFlags & 7) != 7) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp"
@@ -3434,20 +3476,22 @@ R_DrawSuperTerrainSurf_Internal<67>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
         R_SetPixelTextureInternal
                   (pGVar3,4,pSVar4->images[2],(char *)0x0,
                    "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(174)");
-        pSVar10 = pSVar4;
+        pSVar8 = pSVar4;
       }
-      pGVar8 = R_AllocateConstantBufferBegin(&local_a0,(CmdBufState *)pGVar3,CBUFFER_GENERIC,0x40);
-      pvVar5 = &pSVar12->placement->quat;
-      local_b8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar8->bufferSize >> 0x20);
+      pGVar7 = R_AllocateConstantBufferBegin(&local_a0,(CmdBufState *)pGVar3,CBUFFER_GENERIC,0x40);
+      orientation = &pSVar10->placement->quat;
+      local_b8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar7->bufferSize >> 0x20);
       local_b8._8_4_ = 0x30;
-      pGVar9 = (GfxCmdBufSourceState *)((longlong)pGVar8->bufferData + 0xfU & 0xfffffffffffffff0);
-      local_78.v[0] = (int)(fVar13 * pvVar5[1].v[0]);
-      local_78.v[1] = (int)(fVar13 * *(float *)((longlong)pvVar5 + 0x14));
-      local_78.v[2] = (int)(fVar13 * *(float *)((longlong)pvVar5 + 0x18));
-      local_b8._0_8_ = pGVar9;
+      instanceData = (GfxCmdBufSourceState *)
+                     ((longlong)pGVar7->bufferData + 0xfU & 0xfffffffffffffff0);
+      local_78.v[0] = (int)(fVar11 * orientation[1].v[0]);
+      local_78.v[1] = (int)(fVar11 * *(float *)((longlong)orientation + 0x14));
+      local_78.v[2] = (int)(fVar11 * *(float *)((longlong)orientation + 0x18));
+      local_b8._0_8_ = instanceData;
       R_SetPreciseWorldMatrixInstanceDataFromPrecise
-                ((GfxBaseInstanceData *)pGVar9,&local_78,pvVar5,fVar14);
-      *(uint *)((longlong)&(pGVar9->matrices).matrix[0].m + 0x20) = (uint)pGVar11->tileDataIndex;
+                ((GfxBaseInstanceData *)instanceData,&local_78,orientation,scale);
+      *(uint *)((longlong)&(instanceData->matrices).matrix[0].m + 0x20) =
+           (uint)pGVar9->tileDataIndex;
       R_AllocateConstantBufferEnd((CmdBufState *)pGVar3,(GfxConstantBufferDesc *)local_b8);
       *(undefined8 *)&pGVar3->field_0x10 = local_b8._0_8_;
       *(undefined4 *)&pGVar3->field_0x18 = local_b8._8_4_;
@@ -3455,7 +3499,7 @@ R_DrawSuperTerrainSurf_Internal<67>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
       *(undefined8 *)&pGVar3->field_0x160 = local_b8._0_8_;
       *(undefined4 *)&pGVar3->field_0x168 = local_b8._8_4_;
       *(uint *)&pGVar3->field_0x4 = *(uint *)&pGVar3->field_0x4 | 1;
-      if (pGVar11->vertexBuffer == (ID3D12Resource *)0x0) {
+      if (pGVar9->vertexBuffer == (ID3D12Resource *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0xbf,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->vertexBuffer)) == 0 ))","%s");
@@ -3465,19 +3509,19 @@ R_DrawSuperTerrainSurf_Internal<67>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x712,
                            ASSERT_TYPE_ASSERT,"(state)","%s");
       }
-      if (((pGVar3->streams[0].buffer != pGVar11->vertexBuffer) || (pGVar3->streams[0].offset != 0))
+      if (((pGVar3->streams[0].buffer != pGVar9->vertexBuffer) || (pGVar3->streams[0].offset != 0))
          || (pGVar3->streams[0].stride != 8)) {
-        pGVar3->streams[0].buffer = pGVar11->vertexBuffer;
+        pGVar3->streams[0].buffer = pGVar9->vertexBuffer;
         pGVar3->streams[0].offset = 0;
         pGVar3->streams[0].stride = 8;
         pGVar3->streamVersions[0] = pGVar3->streamVersions[0] + 1;
       }
-      R_FlushStreamSources(pGVar3,(uint)pGVar11->vertexCount);
-      GVar2 = param_2->source->viewStatsTarget;
-      local_90.trackFrameIndex = ((param_2->source->input).data)->endSwapFrame;
-      local_90.vertexCount = (int)pGVar11->vertexCount;
-      local_90.primCount = (int)pGVar11->triCount;
-      local_90.baseIndex = (int)pGVar11->baseIndex;
+      R_FlushStreamSources(pGVar3,(uint)pGVar9->vertexCount);
+      GVar2 = context->source->viewStatsTarget;
+      local_90.trackFrameIndex = ((context->source->input).data)->endSwapFrame;
+      local_90.vertexCount = (int)pGVar9->vertexCount;
+      local_90.primCount = (int)pGVar9->triCount;
+      local_90.baseIndex = (int)pGVar9->baseIndex;
       local_90.vertIndexBase = 0;
       if (((int)GVar2 < -0x80) || (0x7f < (int)GVar2)) {
                     /* WARNING: Subroutine does not return */
@@ -3488,11 +3532,11 @@ R_DrawSuperTerrainSurf_Internal<67>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
       local_90.triSource = '\0';
       local_90.viewStatsTarget = (char)GVar2;
       R_DrawIndexedPrimitive(pGVar3,&local_90);
-      pGVar11 = local_a8->current + 1;
-      local_a8->current = pGVar11;
-      bVar6 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone(local_a8);
-    } while (((!bVar6) && (uVar1 == (pGVar11->drawGroup).packed)) &&
-            (iVar7 = R_CheckReserveBuffers(pGVar3), iVar7 != 0));
+      pGVar9 = local_a8->current + 1;
+      local_a8->current = pGVar9;
+      bVar5 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone(local_a8);
+    } while (((!bVar5) && (uVar1 == (pGVar9->drawGroup).packed)) &&
+            (iVar6 = R_CheckReserveBuffers(pGVar3), iVar6 != 0));
   }
   return;
 }
@@ -3523,23 +3567,24 @@ R_DrawSuperTerrainSurf_Internal<67>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
 /* WARNING: Enum "GfxConstantBufferBinding": Some values do not have unique names */
 
 void __cdecl
-R_DrawSuperTerrainSurf_Internal<68>(GfxStDrawSurfIter *param_1,GfxCmdBufContext *param_2)
+R_DrawSuperTerrainSurf_Internal<68>
+          (GfxStDrawSurfIter *superTerrainSurfIter,GfxCmdBufContext *context)
 
 {
   uint uVar1;
   GfxViewStatsTarget GVar2;
   GfxCmdBufState *pGVar3;
   StLightmap *pSVar4;
-  vec4_t *pvVar5;
-  bool bVar6;
-  int iVar7;
-  GfxConstantBufferDesc *pGVar8;
-  GfxCmdBufSourceState *pGVar9;
-  StLightmap *pSVar10;
-  GfxStDrawSurf *pGVar11;
-  StGfxSurfaceInfo *pSVar12;
-  float fVar13;
-  float fVar14;
+  vec4_t *orientation;
+  bool bVar5;
+  int iVar6;
+  GfxConstantBufferDesc *pGVar7;
+  GfxCmdBufSourceState *instanceData;
+  StLightmap *pSVar8;
+  GfxStDrawSurf *pGVar9;
+  StGfxSurfaceInfo *pSVar10;
+  float fVar11;
+  float scale;
   undefined1 auStackY_108 [32];
   undefined1 local_b8 [16];
   GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *local_a8;
@@ -3549,32 +3594,32 @@ R_DrawSuperTerrainSurf_Internal<68>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_108;
-  pGVar3 = param_2->state;
-  param_2->source->objectPlacement = (GfxPlacement *)0x3;
+  pGVar3 = context->state;
+  context->source->objectPlacement = (GfxPlacement *)0x3;
   if (pGVar3->vertDeclType != VERTDECL_TERRAIN_GPU_GEN_STREAM) {
     pGVar3->pipelineStateDirty = true;
   }
-  local_b8._0_8_ = param_2->source;
-  local_b8._8_8_ = param_2->state;
+  local_b8._0_8_ = context->source;
+  local_b8._8_8_ = context->state;
   pGVar3->vertDeclType = VERTDECL_TERRAIN_GPU_GEN_STREAM;
-  local_a8 = (GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)param_1;
+  local_a8 = (GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)superTerrainSurfIter;
   R_SetupPassStableArgsInternal
             ((GfxCmdBufContext *)local_b8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(109)");
-  local_b8._0_8_ = param_2->source;
-  local_b8._8_8_ = param_2->state;
+  local_b8._0_8_ = context->source;
+  local_b8._8_8_ = context->state;
   R_SetupPassPerObjectArgsInternal
             ((GfxCmdBufContext *)local_b8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(110)");
-  pGVar11 = *(GfxStDrawSurf **)param_1;
-  pSVar10 = (StLightmap *)0x0;
-  uVar1 = (pGVar11->drawGroup).packed;
-  iVar7 = R_CheckReserveBuffers(pGVar3);
-  if (iVar7 != 0) {
-    fVar13 = 4096.0;
-    fVar14 = 1.0;
+  pGVar9 = *(GfxStDrawSurf **)superTerrainSurfIter;
+  pSVar8 = (StLightmap *)0x0;
+  uVar1 = (pGVar9->drawGroup).packed;
+  iVar6 = R_CheckReserveBuffers(pGVar3);
+  if (iVar6 != 0) {
+    fVar11 = 4096.0;
+    scale = 1.0;
     do {
-      if ((s_stGlob.terrain)->surfaceCount <= (uint)pGVar11->surfaceIndex) {
+      if ((s_stGlob.terrain)->surfaceCount <= (uint)pGVar9->surfaceIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x84,ASSERT_TYPE_ASSERT,
@@ -3583,27 +3628,27 @@ R_DrawSuperTerrainSurf_Internal<68>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
                            "stDrawSurf->surfaceIndex doesn\'t index s_stGlob.terrain->surfaceCount\n\t%i not in [0, %i)"
                           );
       }
-      pSVar12 = s_stGlob.surfaceInfos + pGVar11->surfaceIndex;
-      if (pGVar11->indexBuffer == (ID3D12Resource *)0x0) {
+      pSVar10 = s_stGlob.surfaceInfos + pGVar9->surfaceIndex;
+      if (pGVar9->indexBuffer == (ID3D12Resource *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x87,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->indexBuffer)) == 0 ))","%s");
       }
-      pGVar3 = param_2->state;
-      R_SetIndicesWithType(pGVar3,pGVar11->indexBuffer,DXGI_FORMAT_R16_UINT);
+      pGVar3 = context->state;
+      R_SetIndicesWithType(pGVar3,pGVar9->indexBuffer,DXGI_FORMAT_R16_UINT);
       R_SetVertexTextureInternal
-                (pGVar3,5,pSVar12->heightMap,(char *)0x0,
+                (pGVar3,5,pSVar10->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(140)");
       R_SetPixelTextureInternal
-                (pGVar3,5,pSVar12->heightMap,(char *)0x0,
+                (pGVar3,5,pSVar10->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(147)");
-      if (pSVar12->lightmaps == (StLightmap *)0x0) {
+      if (pSVar10->lightmaps == (StLightmap *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0xa4,ASSERT_TYPE_ASSERT,"(surfaceInfo.lightmaps)","%s");
       }
-      pSVar4 = pSVar12->lightmaps;
-      if (pSVar4 != pSVar10) {
+      pSVar4 = pSVar10->lightmaps;
+      if (pSVar4 != pSVar8) {
         if (((byte)pGVar3->technique->customSamplerFlags & 7) != 7) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp"
@@ -3620,20 +3665,22 @@ R_DrawSuperTerrainSurf_Internal<68>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
         R_SetPixelTextureInternal
                   (pGVar3,4,pSVar4->images[2],(char *)0x0,
                    "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(174)");
-        pSVar10 = pSVar4;
+        pSVar8 = pSVar4;
       }
-      pGVar8 = R_AllocateConstantBufferBegin(&local_a0,(CmdBufState *)pGVar3,CBUFFER_GENERIC,0x40);
-      pvVar5 = &pSVar12->placement->quat;
-      local_b8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar8->bufferSize >> 0x20);
+      pGVar7 = R_AllocateConstantBufferBegin(&local_a0,(CmdBufState *)pGVar3,CBUFFER_GENERIC,0x40);
+      orientation = &pSVar10->placement->quat;
+      local_b8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar7->bufferSize >> 0x20);
       local_b8._8_4_ = 0x30;
-      pGVar9 = (GfxCmdBufSourceState *)((longlong)pGVar8->bufferData + 0xfU & 0xfffffffffffffff0);
-      local_78.v[0] = (int)(fVar13 * pvVar5[1].v[0]);
-      local_78.v[1] = (int)(fVar13 * *(float *)((longlong)pvVar5 + 0x14));
-      local_78.v[2] = (int)(fVar13 * *(float *)((longlong)pvVar5 + 0x18));
-      local_b8._0_8_ = pGVar9;
+      instanceData = (GfxCmdBufSourceState *)
+                     ((longlong)pGVar7->bufferData + 0xfU & 0xfffffffffffffff0);
+      local_78.v[0] = (int)(fVar11 * orientation[1].v[0]);
+      local_78.v[1] = (int)(fVar11 * *(float *)((longlong)orientation + 0x14));
+      local_78.v[2] = (int)(fVar11 * *(float *)((longlong)orientation + 0x18));
+      local_b8._0_8_ = instanceData;
       R_SetPreciseWorldMatrixInstanceDataFromPrecise
-                ((GfxBaseInstanceData *)pGVar9,&local_78,pvVar5,fVar14);
-      *(uint *)((longlong)&(pGVar9->matrices).matrix[0].m + 0x20) = (uint)pGVar11->tileDataIndex;
+                ((GfxBaseInstanceData *)instanceData,&local_78,orientation,scale);
+      *(uint *)((longlong)&(instanceData->matrices).matrix[0].m + 0x20) =
+           (uint)pGVar9->tileDataIndex;
       R_AllocateConstantBufferEnd((CmdBufState *)pGVar3,(GfxConstantBufferDesc *)local_b8);
       *(undefined8 *)&pGVar3->field_0x10 = local_b8._0_8_;
       *(undefined4 *)&pGVar3->field_0x18 = local_b8._8_4_;
@@ -3641,7 +3688,7 @@ R_DrawSuperTerrainSurf_Internal<68>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
       *(undefined8 *)&pGVar3->field_0x160 = local_b8._0_8_;
       *(undefined4 *)&pGVar3->field_0x168 = local_b8._8_4_;
       *(uint *)&pGVar3->field_0x4 = *(uint *)&pGVar3->field_0x4 | 1;
-      if (pGVar11->vertexBuffer == (ID3D12Resource *)0x0) {
+      if (pGVar9->vertexBuffer == (ID3D12Resource *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0xbf,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->vertexBuffer)) == 0 ))","%s");
@@ -3651,19 +3698,19 @@ R_DrawSuperTerrainSurf_Internal<68>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x712,
                            ASSERT_TYPE_ASSERT,"(state)","%s");
       }
-      if (((pGVar3->streams[0].buffer != pGVar11->vertexBuffer) || (pGVar3->streams[0].offset != 0))
+      if (((pGVar3->streams[0].buffer != pGVar9->vertexBuffer) || (pGVar3->streams[0].offset != 0))
          || (pGVar3->streams[0].stride != 4)) {
-        pGVar3->streams[0].buffer = pGVar11->vertexBuffer;
+        pGVar3->streams[0].buffer = pGVar9->vertexBuffer;
         pGVar3->streams[0].offset = 0;
         pGVar3->streams[0].stride = 4;
         pGVar3->streamVersions[0] = pGVar3->streamVersions[0] + 1;
       }
-      R_FlushStreamSources(pGVar3,(uint)pGVar11->vertexCount);
-      GVar2 = param_2->source->viewStatsTarget;
-      local_90.trackFrameIndex = ((param_2->source->input).data)->endSwapFrame;
-      local_90.vertexCount = (int)pGVar11->vertexCount;
-      local_90.primCount = (int)pGVar11->triCount;
-      local_90.baseIndex = (int)pGVar11->baseIndex;
+      R_FlushStreamSources(pGVar3,(uint)pGVar9->vertexCount);
+      GVar2 = context->source->viewStatsTarget;
+      local_90.trackFrameIndex = ((context->source->input).data)->endSwapFrame;
+      local_90.vertexCount = (int)pGVar9->vertexCount;
+      local_90.primCount = (int)pGVar9->triCount;
+      local_90.baseIndex = (int)pGVar9->baseIndex;
       local_90.vertIndexBase = 0;
       if (((int)GVar2 < -0x80) || (0x7f < (int)GVar2)) {
                     /* WARNING: Subroutine does not return */
@@ -3674,11 +3721,11 @@ R_DrawSuperTerrainSurf_Internal<68>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
       local_90.triSource = '\0';
       local_90.viewStatsTarget = (char)GVar2;
       R_DrawIndexedPrimitive(pGVar3,&local_90);
-      pGVar11 = local_a8->current + 1;
-      local_a8->current = pGVar11;
-      bVar6 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone(local_a8);
-    } while (((!bVar6) && (uVar1 == (pGVar11->drawGroup).packed)) &&
-            (iVar7 = R_CheckReserveBuffers(pGVar3), iVar7 != 0));
+      pGVar9 = local_a8->current + 1;
+      local_a8->current = pGVar9;
+      bVar5 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone(local_a8);
+    } while (((!bVar5) && (uVar1 == (pGVar9->drawGroup).packed)) &&
+            (iVar6 = R_CheckReserveBuffers(pGVar3), iVar6 != 0));
   }
   return;
 }
@@ -3709,23 +3756,24 @@ R_DrawSuperTerrainSurf_Internal<68>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
 /* WARNING: Enum "GfxConstantBufferBinding": Some values do not have unique names */
 
 void __cdecl
-R_DrawSuperTerrainSurf_Internal<69>(GfxStDrawSurfIter *param_1,GfxCmdBufContext *param_2)
+R_DrawSuperTerrainSurf_Internal<69>
+          (GfxStDrawSurfIter *superTerrainSurfIter,GfxCmdBufContext *context)
 
 {
   uint uVar1;
   GfxViewStatsTarget GVar2;
   GfxCmdBufState *pGVar3;
   StLightmap *pSVar4;
-  vec4_t *pvVar5;
-  bool bVar6;
-  int iVar7;
-  GfxConstantBufferDesc *pGVar8;
-  GfxCmdBufSourceState *pGVar9;
-  StLightmap *pSVar10;
-  GfxStDrawSurf *pGVar11;
-  StGfxSurfaceInfo *pSVar12;
-  float fVar13;
-  float fVar14;
+  vec4_t *orientation;
+  bool bVar5;
+  int iVar6;
+  GfxConstantBufferDesc *pGVar7;
+  GfxCmdBufSourceState *instanceData;
+  StLightmap *pSVar8;
+  GfxStDrawSurf *pGVar9;
+  StGfxSurfaceInfo *pSVar10;
+  float fVar11;
+  float scale;
   undefined1 auStackY_108 [32];
   undefined1 local_b8 [16];
   GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *local_a8;
@@ -3735,32 +3783,32 @@ R_DrawSuperTerrainSurf_Internal<69>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_108;
-  pGVar3 = param_2->state;
-  param_2->source->objectPlacement = (GfxPlacement *)0x3;
+  pGVar3 = context->state;
+  context->source->objectPlacement = (GfxPlacement *)0x3;
   if (pGVar3->vertDeclType != VERTDECL_TERRAIN_GPU_GEN_STREAM) {
     pGVar3->pipelineStateDirty = true;
   }
-  local_b8._0_8_ = param_2->source;
-  local_b8._8_8_ = param_2->state;
+  local_b8._0_8_ = context->source;
+  local_b8._8_8_ = context->state;
   pGVar3->vertDeclType = VERTDECL_TERRAIN_GPU_GEN_STREAM;
-  local_a8 = (GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)param_1;
+  local_a8 = (GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)superTerrainSurfIter;
   R_SetupPassStableArgsInternal
             ((GfxCmdBufContext *)local_b8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(109)");
-  local_b8._0_8_ = param_2->source;
-  local_b8._8_8_ = param_2->state;
+  local_b8._0_8_ = context->source;
+  local_b8._8_8_ = context->state;
   R_SetupPassPerObjectArgsInternal
             ((GfxCmdBufContext *)local_b8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(110)");
-  pGVar11 = *(GfxStDrawSurf **)param_1;
-  pSVar10 = (StLightmap *)0x0;
-  uVar1 = (pGVar11->drawGroup).packed;
-  iVar7 = R_CheckReserveBuffers(pGVar3);
-  if (iVar7 != 0) {
-    fVar13 = 4096.0;
-    fVar14 = 1.0;
+  pGVar9 = *(GfxStDrawSurf **)superTerrainSurfIter;
+  pSVar8 = (StLightmap *)0x0;
+  uVar1 = (pGVar9->drawGroup).packed;
+  iVar6 = R_CheckReserveBuffers(pGVar3);
+  if (iVar6 != 0) {
+    fVar11 = 4096.0;
+    scale = 1.0;
     do {
-      if ((s_stGlob.terrain)->surfaceCount <= (uint)pGVar11->surfaceIndex) {
+      if ((s_stGlob.terrain)->surfaceCount <= (uint)pGVar9->surfaceIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x84,ASSERT_TYPE_ASSERT,
@@ -3769,30 +3817,30 @@ R_DrawSuperTerrainSurf_Internal<69>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
                            "stDrawSurf->surfaceIndex doesn\'t index s_stGlob.terrain->surfaceCount\n\t%i not in [0, %i)"
                           );
       }
-      pSVar12 = s_stGlob.surfaceInfos + pGVar11->surfaceIndex;
-      if (pGVar11->indexBuffer == (ID3D12Resource *)0x0) {
+      pSVar10 = s_stGlob.surfaceInfos + pGVar9->surfaceIndex;
+      if (pGVar9->indexBuffer == (ID3D12Resource *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x87,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->indexBuffer)) == 0 ))","%s");
       }
-      pGVar3 = param_2->state;
-      R_SetIndicesWithType(pGVar3,pGVar11->indexBuffer,DXGI_FORMAT_R16_UINT);
+      pGVar3 = context->state;
+      R_SetIndicesWithType(pGVar3,pGVar9->indexBuffer,DXGI_FORMAT_R16_UINT);
       R_SetVertexTextureInternal
-                (pGVar3,5,pSVar12->heightMap,(char *)0x0,
+                (pGVar3,5,pSVar10->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(140)");
       R_SetPixelTextureInternal
-                (pGVar3,5,pSVar12->heightMap,(char *)0x0,
+                (pGVar3,5,pSVar10->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(147)");
       R_SetPixelTextureInternal
-                (pGVar3,6,pSVar12->cutoutMap,(char *)0x0,
+                (pGVar3,6,pSVar10->cutoutMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(152)");
-      if (pSVar12->lightmaps == (StLightmap *)0x0) {
+      if (pSVar10->lightmaps == (StLightmap *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0xa4,ASSERT_TYPE_ASSERT,"(surfaceInfo.lightmaps)","%s");
       }
-      pSVar4 = pSVar12->lightmaps;
-      if (pSVar4 != pSVar10) {
+      pSVar4 = pSVar10->lightmaps;
+      if (pSVar4 != pSVar8) {
         if (((byte)pGVar3->technique->customSamplerFlags & 7) != 7) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp"
@@ -3809,20 +3857,22 @@ R_DrawSuperTerrainSurf_Internal<69>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
         R_SetPixelTextureInternal
                   (pGVar3,4,pSVar4->images[2],(char *)0x0,
                    "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(174)");
-        pSVar10 = pSVar4;
+        pSVar8 = pSVar4;
       }
-      pGVar8 = R_AllocateConstantBufferBegin(&local_a0,(CmdBufState *)pGVar3,CBUFFER_GENERIC,0x40);
-      pvVar5 = &pSVar12->placement->quat;
-      local_b8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar8->bufferSize >> 0x20);
+      pGVar7 = R_AllocateConstantBufferBegin(&local_a0,(CmdBufState *)pGVar3,CBUFFER_GENERIC,0x40);
+      orientation = &pSVar10->placement->quat;
+      local_b8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar7->bufferSize >> 0x20);
       local_b8._8_4_ = 0x30;
-      pGVar9 = (GfxCmdBufSourceState *)((longlong)pGVar8->bufferData + 0xfU & 0xfffffffffffffff0);
-      local_78.v[0] = (int)(fVar13 * pvVar5[1].v[0]);
-      local_78.v[1] = (int)(fVar13 * *(float *)((longlong)pvVar5 + 0x14));
-      local_78.v[2] = (int)(fVar13 * *(float *)((longlong)pvVar5 + 0x18));
-      local_b8._0_8_ = pGVar9;
+      instanceData = (GfxCmdBufSourceState *)
+                     ((longlong)pGVar7->bufferData + 0xfU & 0xfffffffffffffff0);
+      local_78.v[0] = (int)(fVar11 * orientation[1].v[0]);
+      local_78.v[1] = (int)(fVar11 * *(float *)((longlong)orientation + 0x14));
+      local_78.v[2] = (int)(fVar11 * *(float *)((longlong)orientation + 0x18));
+      local_b8._0_8_ = instanceData;
       R_SetPreciseWorldMatrixInstanceDataFromPrecise
-                ((GfxBaseInstanceData *)pGVar9,&local_78,pvVar5,fVar14);
-      *(uint *)((longlong)&(pGVar9->matrices).matrix[0].m + 0x20) = (uint)pGVar11->tileDataIndex;
+                ((GfxBaseInstanceData *)instanceData,&local_78,orientation,scale);
+      *(uint *)((longlong)&(instanceData->matrices).matrix[0].m + 0x20) =
+           (uint)pGVar9->tileDataIndex;
       R_AllocateConstantBufferEnd((CmdBufState *)pGVar3,(GfxConstantBufferDesc *)local_b8);
       *(undefined8 *)&pGVar3->field_0x10 = local_b8._0_8_;
       *(undefined4 *)&pGVar3->field_0x18 = local_b8._8_4_;
@@ -3830,7 +3880,7 @@ R_DrawSuperTerrainSurf_Internal<69>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
       *(undefined8 *)&pGVar3->field_0x160 = local_b8._0_8_;
       *(undefined4 *)&pGVar3->field_0x168 = local_b8._8_4_;
       *(uint *)&pGVar3->field_0x4 = *(uint *)&pGVar3->field_0x4 | 1;
-      if (pGVar11->vertexBuffer == (ID3D12Resource *)0x0) {
+      if (pGVar9->vertexBuffer == (ID3D12Resource *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0xbf,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->vertexBuffer)) == 0 ))","%s");
@@ -3840,19 +3890,19 @@ R_DrawSuperTerrainSurf_Internal<69>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x712,
                            ASSERT_TYPE_ASSERT,"(state)","%s");
       }
-      if (((pGVar3->streams[0].buffer != pGVar11->vertexBuffer) || (pGVar3->streams[0].offset != 0))
+      if (((pGVar3->streams[0].buffer != pGVar9->vertexBuffer) || (pGVar3->streams[0].offset != 0))
          || (pGVar3->streams[0].stride != 4)) {
-        pGVar3->streams[0].buffer = pGVar11->vertexBuffer;
+        pGVar3->streams[0].buffer = pGVar9->vertexBuffer;
         pGVar3->streams[0].offset = 0;
         pGVar3->streams[0].stride = 4;
         pGVar3->streamVersions[0] = pGVar3->streamVersions[0] + 1;
       }
-      R_FlushStreamSources(pGVar3,(uint)pGVar11->vertexCount);
-      GVar2 = param_2->source->viewStatsTarget;
-      local_90.trackFrameIndex = ((param_2->source->input).data)->endSwapFrame;
-      local_90.vertexCount = (int)pGVar11->vertexCount;
-      local_90.primCount = (int)pGVar11->triCount;
-      local_90.baseIndex = (int)pGVar11->baseIndex;
+      R_FlushStreamSources(pGVar3,(uint)pGVar9->vertexCount);
+      GVar2 = context->source->viewStatsTarget;
+      local_90.trackFrameIndex = ((context->source->input).data)->endSwapFrame;
+      local_90.vertexCount = (int)pGVar9->vertexCount;
+      local_90.primCount = (int)pGVar9->triCount;
+      local_90.baseIndex = (int)pGVar9->baseIndex;
       local_90.vertIndexBase = 0;
       if (((int)GVar2 < -0x80) || (0x7f < (int)GVar2)) {
                     /* WARNING: Subroutine does not return */
@@ -3863,11 +3913,11 @@ R_DrawSuperTerrainSurf_Internal<69>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
       local_90.triSource = '\0';
       local_90.viewStatsTarget = (char)GVar2;
       R_DrawIndexedPrimitive(pGVar3,&local_90);
-      pGVar11 = local_a8->current + 1;
-      local_a8->current = pGVar11;
-      bVar6 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone(local_a8);
-    } while (((!bVar6) && (uVar1 == (pGVar11->drawGroup).packed)) &&
-            (iVar7 = R_CheckReserveBuffers(pGVar3), iVar7 != 0));
+      pGVar9 = local_a8->current + 1;
+      local_a8->current = pGVar9;
+      bVar5 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone(local_a8);
+    } while (((!bVar5) && (uVar1 == (pGVar9->drawGroup).packed)) &&
+            (iVar6 = R_CheckReserveBuffers(pGVar3), iVar6 != 0));
   }
   return;
 }
@@ -3898,23 +3948,24 @@ R_DrawSuperTerrainSurf_Internal<69>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
 /* WARNING: Enum "GfxConstantBufferBinding": Some values do not have unique names */
 
 void __cdecl
-R_DrawSuperTerrainSurf_Internal<70>(GfxStDrawSurfIter *param_1,GfxCmdBufContext *param_2)
+R_DrawSuperTerrainSurf_Internal<70>
+          (GfxStDrawSurfIter *superTerrainSurfIter,GfxCmdBufContext *context)
 
 {
   uint uVar1;
   GfxViewStatsTarget GVar2;
   GfxCmdBufState *pGVar3;
   StLightmap *pSVar4;
-  vec4_t *pvVar5;
-  bool bVar6;
-  int iVar7;
-  GfxConstantBufferDesc *pGVar8;
-  GfxCmdBufSourceState *pGVar9;
-  StLightmap *pSVar10;
-  GfxStDrawSurf *pGVar11;
-  StGfxSurfaceInfo *pSVar12;
-  float fVar13;
-  float fVar14;
+  vec4_t *orientation;
+  bool bVar5;
+  int iVar6;
+  GfxConstantBufferDesc *pGVar7;
+  GfxCmdBufSourceState *instanceData;
+  StLightmap *pSVar8;
+  GfxStDrawSurf *pGVar9;
+  StGfxSurfaceInfo *pSVar10;
+  float fVar11;
+  float scale;
   undefined1 auStackY_108 [32];
   undefined1 local_b8 [16];
   GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *local_a8;
@@ -3924,32 +3975,32 @@ R_DrawSuperTerrainSurf_Internal<70>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_108;
-  pGVar3 = param_2->state;
-  param_2->source->objectPlacement = (GfxPlacement *)0x3;
+  pGVar3 = context->state;
+  context->source->objectPlacement = (GfxPlacement *)0x3;
   if (pGVar3->vertDeclType != VERTDECL_TERRAIN_GPU_GEN_STREAM) {
     pGVar3->pipelineStateDirty = true;
   }
-  local_b8._0_8_ = param_2->source;
-  local_b8._8_8_ = param_2->state;
+  local_b8._0_8_ = context->source;
+  local_b8._8_8_ = context->state;
   pGVar3->vertDeclType = VERTDECL_TERRAIN_GPU_GEN_STREAM;
-  local_a8 = (GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)param_1;
+  local_a8 = (GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)superTerrainSurfIter;
   R_SetupPassStableArgsInternal
             ((GfxCmdBufContext *)local_b8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(109)");
-  local_b8._0_8_ = param_2->source;
-  local_b8._8_8_ = param_2->state;
+  local_b8._0_8_ = context->source;
+  local_b8._8_8_ = context->state;
   R_SetupPassPerObjectArgsInternal
             ((GfxCmdBufContext *)local_b8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(110)");
-  pGVar11 = *(GfxStDrawSurf **)param_1;
-  pSVar10 = (StLightmap *)0x0;
-  uVar1 = (pGVar11->drawGroup).packed;
-  iVar7 = R_CheckReserveBuffers(pGVar3);
-  if (iVar7 != 0) {
-    fVar13 = 4096.0;
-    fVar14 = 1.0;
+  pGVar9 = *(GfxStDrawSurf **)superTerrainSurfIter;
+  pSVar8 = (StLightmap *)0x0;
+  uVar1 = (pGVar9->drawGroup).packed;
+  iVar6 = R_CheckReserveBuffers(pGVar3);
+  if (iVar6 != 0) {
+    fVar11 = 4096.0;
+    scale = 1.0;
     do {
-      if ((s_stGlob.terrain)->surfaceCount <= (uint)pGVar11->surfaceIndex) {
+      if ((s_stGlob.terrain)->surfaceCount <= (uint)pGVar9->surfaceIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x84,ASSERT_TYPE_ASSERT,
@@ -3958,33 +4009,33 @@ R_DrawSuperTerrainSurf_Internal<70>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
                            "stDrawSurf->surfaceIndex doesn\'t index s_stGlob.terrain->surfaceCount\n\t%i not in [0, %i)"
                           );
       }
-      pSVar12 = s_stGlob.surfaceInfos + pGVar11->surfaceIndex;
-      if (pGVar11->indexBuffer == (ID3D12Resource *)0x0) {
+      pSVar10 = s_stGlob.surfaceInfos + pGVar9->surfaceIndex;
+      if (pGVar9->indexBuffer == (ID3D12Resource *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x87,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->indexBuffer)) == 0 ))","%s");
       }
-      pGVar3 = param_2->state;
-      R_SetIndicesWithType(pGVar3,pGVar11->indexBuffer,DXGI_FORMAT_R16_UINT);
+      pGVar3 = context->state;
+      R_SetIndicesWithType(pGVar3,pGVar9->indexBuffer,DXGI_FORMAT_R16_UINT);
       R_SetVertexTextureInternal
-                (pGVar3,5,pSVar12->heightMap,(char *)0x0,
+                (pGVar3,5,pSVar10->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(140)");
       R_SetPixelTextureInternal
-                (pGVar3,5,pSVar12->heightMap,(char *)0x0,
+                (pGVar3,5,pSVar10->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(147)");
       R_SetPixelTextureInternal
-                (pGVar3,7,pSVar12->combinedAlbedo,(char *)0x0,
+                (pGVar3,7,pSVar10->combinedAlbedo,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(157)");
       R_SetPixelTextureInternal
-                (pGVar3,8,pSVar12->combinedNog,(char *)0x0,
+                (pGVar3,8,pSVar10->combinedNog,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(158)");
-      if (pSVar12->lightmaps == (StLightmap *)0x0) {
+      if (pSVar10->lightmaps == (StLightmap *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0xa4,ASSERT_TYPE_ASSERT,"(surfaceInfo.lightmaps)","%s");
       }
-      pSVar4 = pSVar12->lightmaps;
-      if (pSVar4 != pSVar10) {
+      pSVar4 = pSVar10->lightmaps;
+      if (pSVar4 != pSVar8) {
         if (((byte)pGVar3->technique->customSamplerFlags & 7) != 7) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp"
@@ -4001,20 +4052,22 @@ R_DrawSuperTerrainSurf_Internal<70>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
         R_SetPixelTextureInternal
                   (pGVar3,4,pSVar4->images[2],(char *)0x0,
                    "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(174)");
-        pSVar10 = pSVar4;
+        pSVar8 = pSVar4;
       }
-      pGVar8 = R_AllocateConstantBufferBegin(&local_a0,(CmdBufState *)pGVar3,CBUFFER_GENERIC,0x40);
-      pvVar5 = &pSVar12->placement->quat;
-      local_b8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar8->bufferSize >> 0x20);
+      pGVar7 = R_AllocateConstantBufferBegin(&local_a0,(CmdBufState *)pGVar3,CBUFFER_GENERIC,0x40);
+      orientation = &pSVar10->placement->quat;
+      local_b8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar7->bufferSize >> 0x20);
       local_b8._8_4_ = 0x30;
-      pGVar9 = (GfxCmdBufSourceState *)((longlong)pGVar8->bufferData + 0xfU & 0xfffffffffffffff0);
-      local_78.v[0] = (int)(fVar13 * pvVar5[1].v[0]);
-      local_78.v[1] = (int)(fVar13 * *(float *)((longlong)pvVar5 + 0x14));
-      local_78.v[2] = (int)(fVar13 * *(float *)((longlong)pvVar5 + 0x18));
-      local_b8._0_8_ = pGVar9;
+      instanceData = (GfxCmdBufSourceState *)
+                     ((longlong)pGVar7->bufferData + 0xfU & 0xfffffffffffffff0);
+      local_78.v[0] = (int)(fVar11 * orientation[1].v[0]);
+      local_78.v[1] = (int)(fVar11 * *(float *)((longlong)orientation + 0x14));
+      local_78.v[2] = (int)(fVar11 * *(float *)((longlong)orientation + 0x18));
+      local_b8._0_8_ = instanceData;
       R_SetPreciseWorldMatrixInstanceDataFromPrecise
-                ((GfxBaseInstanceData *)pGVar9,&local_78,pvVar5,fVar14);
-      *(uint *)((longlong)&(pGVar9->matrices).matrix[0].m + 0x20) = (uint)pGVar11->tileDataIndex;
+                ((GfxBaseInstanceData *)instanceData,&local_78,orientation,scale);
+      *(uint *)((longlong)&(instanceData->matrices).matrix[0].m + 0x20) =
+           (uint)pGVar9->tileDataIndex;
       R_AllocateConstantBufferEnd((CmdBufState *)pGVar3,(GfxConstantBufferDesc *)local_b8);
       *(undefined8 *)&pGVar3->field_0x10 = local_b8._0_8_;
       *(undefined4 *)&pGVar3->field_0x18 = local_b8._8_4_;
@@ -4022,7 +4075,7 @@ R_DrawSuperTerrainSurf_Internal<70>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
       *(undefined8 *)&pGVar3->field_0x160 = local_b8._0_8_;
       *(undefined4 *)&pGVar3->field_0x168 = local_b8._8_4_;
       *(uint *)&pGVar3->field_0x4 = *(uint *)&pGVar3->field_0x4 | 1;
-      if (pGVar11->vertexBuffer == (ID3D12Resource *)0x0) {
+      if (pGVar9->vertexBuffer == (ID3D12Resource *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0xbf,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->vertexBuffer)) == 0 ))","%s");
@@ -4032,19 +4085,19 @@ R_DrawSuperTerrainSurf_Internal<70>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x712,
                            ASSERT_TYPE_ASSERT,"(state)","%s");
       }
-      if (((pGVar3->streams[0].buffer != pGVar11->vertexBuffer) || (pGVar3->streams[0].offset != 0))
+      if (((pGVar3->streams[0].buffer != pGVar9->vertexBuffer) || (pGVar3->streams[0].offset != 0))
          || (pGVar3->streams[0].stride != 4)) {
-        pGVar3->streams[0].buffer = pGVar11->vertexBuffer;
+        pGVar3->streams[0].buffer = pGVar9->vertexBuffer;
         pGVar3->streams[0].offset = 0;
         pGVar3->streams[0].stride = 4;
         pGVar3->streamVersions[0] = pGVar3->streamVersions[0] + 1;
       }
-      R_FlushStreamSources(pGVar3,(uint)pGVar11->vertexCount);
-      GVar2 = param_2->source->viewStatsTarget;
-      local_90.trackFrameIndex = ((param_2->source->input).data)->endSwapFrame;
-      local_90.vertexCount = (int)pGVar11->vertexCount;
-      local_90.primCount = (int)pGVar11->triCount;
-      local_90.baseIndex = (int)pGVar11->baseIndex;
+      R_FlushStreamSources(pGVar3,(uint)pGVar9->vertexCount);
+      GVar2 = context->source->viewStatsTarget;
+      local_90.trackFrameIndex = ((context->source->input).data)->endSwapFrame;
+      local_90.vertexCount = (int)pGVar9->vertexCount;
+      local_90.primCount = (int)pGVar9->triCount;
+      local_90.baseIndex = (int)pGVar9->baseIndex;
       local_90.vertIndexBase = 0;
       if (((int)GVar2 < -0x80) || (0x7f < (int)GVar2)) {
                     /* WARNING: Subroutine does not return */
@@ -4055,11 +4108,11 @@ R_DrawSuperTerrainSurf_Internal<70>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
       local_90.triSource = '\0';
       local_90.viewStatsTarget = (char)GVar2;
       R_DrawIndexedPrimitive(pGVar3,&local_90);
-      pGVar11 = local_a8->current + 1;
-      local_a8->current = pGVar11;
-      bVar6 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone(local_a8);
-    } while (((!bVar6) && (uVar1 == (pGVar11->drawGroup).packed)) &&
-            (iVar7 = R_CheckReserveBuffers(pGVar3), iVar7 != 0));
+      pGVar9 = local_a8->current + 1;
+      local_a8->current = pGVar9;
+      bVar5 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone(local_a8);
+    } while (((!bVar5) && (uVar1 == (pGVar9->drawGroup).packed)) &&
+            (iVar6 = R_CheckReserveBuffers(pGVar3), iVar6 != 0));
   }
   return;
 }
@@ -4090,23 +4143,24 @@ R_DrawSuperTerrainSurf_Internal<70>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
 /* WARNING: Enum "GfxConstantBufferBinding": Some values do not have unique names */
 
 void __cdecl
-R_DrawSuperTerrainSurf_Internal<71>(GfxStDrawSurfIter *param_1,GfxCmdBufContext *param_2)
+R_DrawSuperTerrainSurf_Internal<71>
+          (GfxStDrawSurfIter *superTerrainSurfIter,GfxCmdBufContext *context)
 
 {
   uint uVar1;
   GfxViewStatsTarget GVar2;
   GfxCmdBufState *pGVar3;
   StLightmap *pSVar4;
-  vec4_t *pvVar5;
-  bool bVar6;
-  int iVar7;
-  GfxConstantBufferDesc *pGVar8;
-  GfxCmdBufSourceState *pGVar9;
-  StLightmap *pSVar10;
-  GfxStDrawSurf *pGVar11;
-  StGfxSurfaceInfo *pSVar12;
-  float fVar13;
-  float fVar14;
+  vec4_t *orientation;
+  bool bVar5;
+  int iVar6;
+  GfxConstantBufferDesc *pGVar7;
+  GfxCmdBufSourceState *instanceData;
+  StLightmap *pSVar8;
+  GfxStDrawSurf *pGVar9;
+  StGfxSurfaceInfo *pSVar10;
+  float fVar11;
+  float scale;
   undefined1 auStackY_108 [32];
   undefined1 local_b8 [16];
   GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *local_a8;
@@ -4116,32 +4170,32 @@ R_DrawSuperTerrainSurf_Internal<71>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_108;
-  pGVar3 = param_2->state;
-  param_2->source->objectPlacement = (GfxPlacement *)0x3;
+  pGVar3 = context->state;
+  context->source->objectPlacement = (GfxPlacement *)0x3;
   if (pGVar3->vertDeclType != VERTDECL_TERRAIN_GPU_GEN_STREAM) {
     pGVar3->pipelineStateDirty = true;
   }
-  local_b8._0_8_ = param_2->source;
-  local_b8._8_8_ = param_2->state;
+  local_b8._0_8_ = context->source;
+  local_b8._8_8_ = context->state;
   pGVar3->vertDeclType = VERTDECL_TERRAIN_GPU_GEN_STREAM;
-  local_a8 = (GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)param_1;
+  local_a8 = (GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)superTerrainSurfIter;
   R_SetupPassStableArgsInternal
             ((GfxCmdBufContext *)local_b8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(109)");
-  local_b8._0_8_ = param_2->source;
-  local_b8._8_8_ = param_2->state;
+  local_b8._0_8_ = context->source;
+  local_b8._8_8_ = context->state;
   R_SetupPassPerObjectArgsInternal
             ((GfxCmdBufContext *)local_b8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(110)");
-  pGVar11 = *(GfxStDrawSurf **)param_1;
-  pSVar10 = (StLightmap *)0x0;
-  uVar1 = (pGVar11->drawGroup).packed;
-  iVar7 = R_CheckReserveBuffers(pGVar3);
-  if (iVar7 != 0) {
-    fVar13 = 4096.0;
-    fVar14 = 1.0;
+  pGVar9 = *(GfxStDrawSurf **)superTerrainSurfIter;
+  pSVar8 = (StLightmap *)0x0;
+  uVar1 = (pGVar9->drawGroup).packed;
+  iVar6 = R_CheckReserveBuffers(pGVar3);
+  if (iVar6 != 0) {
+    fVar11 = 4096.0;
+    scale = 1.0;
     do {
-      if ((s_stGlob.terrain)->surfaceCount <= (uint)pGVar11->surfaceIndex) {
+      if ((s_stGlob.terrain)->surfaceCount <= (uint)pGVar9->surfaceIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x84,ASSERT_TYPE_ASSERT,
@@ -4150,36 +4204,36 @@ R_DrawSuperTerrainSurf_Internal<71>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
                            "stDrawSurf->surfaceIndex doesn\'t index s_stGlob.terrain->surfaceCount\n\t%i not in [0, %i)"
                           );
       }
-      pSVar12 = s_stGlob.surfaceInfos + pGVar11->surfaceIndex;
-      if (pGVar11->indexBuffer == (ID3D12Resource *)0x0) {
+      pSVar10 = s_stGlob.surfaceInfos + pGVar9->surfaceIndex;
+      if (pGVar9->indexBuffer == (ID3D12Resource *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x87,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->indexBuffer)) == 0 ))","%s");
       }
-      pGVar3 = param_2->state;
-      R_SetIndicesWithType(pGVar3,pGVar11->indexBuffer,DXGI_FORMAT_R16_UINT);
+      pGVar3 = context->state;
+      R_SetIndicesWithType(pGVar3,pGVar9->indexBuffer,DXGI_FORMAT_R16_UINT);
       R_SetVertexTextureInternal
-                (pGVar3,5,pSVar12->heightMap,(char *)0x0,
+                (pGVar3,5,pSVar10->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(140)");
       R_SetPixelTextureInternal
-                (pGVar3,5,pSVar12->heightMap,(char *)0x0,
+                (pGVar3,5,pSVar10->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(147)");
       R_SetPixelTextureInternal
-                (pGVar3,6,pSVar12->cutoutMap,(char *)0x0,
+                (pGVar3,6,pSVar10->cutoutMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(152)");
       R_SetPixelTextureInternal
-                (pGVar3,7,pSVar12->combinedAlbedo,(char *)0x0,
+                (pGVar3,7,pSVar10->combinedAlbedo,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(157)");
       R_SetPixelTextureInternal
-                (pGVar3,8,pSVar12->combinedNog,(char *)0x0,
+                (pGVar3,8,pSVar10->combinedNog,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(158)");
-      if (pSVar12->lightmaps == (StLightmap *)0x0) {
+      if (pSVar10->lightmaps == (StLightmap *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0xa4,ASSERT_TYPE_ASSERT,"(surfaceInfo.lightmaps)","%s");
       }
-      pSVar4 = pSVar12->lightmaps;
-      if (pSVar4 != pSVar10) {
+      pSVar4 = pSVar10->lightmaps;
+      if (pSVar4 != pSVar8) {
         if (((byte)pGVar3->technique->customSamplerFlags & 7) != 7) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp"
@@ -4196,20 +4250,22 @@ R_DrawSuperTerrainSurf_Internal<71>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
         R_SetPixelTextureInternal
                   (pGVar3,4,pSVar4->images[2],(char *)0x0,
                    "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(174)");
-        pSVar10 = pSVar4;
+        pSVar8 = pSVar4;
       }
-      pGVar8 = R_AllocateConstantBufferBegin(&local_a0,(CmdBufState *)pGVar3,CBUFFER_GENERIC,0x40);
-      pvVar5 = &pSVar12->placement->quat;
-      local_b8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar8->bufferSize >> 0x20);
+      pGVar7 = R_AllocateConstantBufferBegin(&local_a0,(CmdBufState *)pGVar3,CBUFFER_GENERIC,0x40);
+      orientation = &pSVar10->placement->quat;
+      local_b8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar7->bufferSize >> 0x20);
       local_b8._8_4_ = 0x30;
-      pGVar9 = (GfxCmdBufSourceState *)((longlong)pGVar8->bufferData + 0xfU & 0xfffffffffffffff0);
-      local_78.v[0] = (int)(fVar13 * pvVar5[1].v[0]);
-      local_78.v[1] = (int)(fVar13 * *(float *)((longlong)pvVar5 + 0x14));
-      local_78.v[2] = (int)(fVar13 * *(float *)((longlong)pvVar5 + 0x18));
-      local_b8._0_8_ = pGVar9;
+      instanceData = (GfxCmdBufSourceState *)
+                     ((longlong)pGVar7->bufferData + 0xfU & 0xfffffffffffffff0);
+      local_78.v[0] = (int)(fVar11 * orientation[1].v[0]);
+      local_78.v[1] = (int)(fVar11 * *(float *)((longlong)orientation + 0x14));
+      local_78.v[2] = (int)(fVar11 * *(float *)((longlong)orientation + 0x18));
+      local_b8._0_8_ = instanceData;
       R_SetPreciseWorldMatrixInstanceDataFromPrecise
-                ((GfxBaseInstanceData *)pGVar9,&local_78,pvVar5,fVar14);
-      *(uint *)((longlong)&(pGVar9->matrices).matrix[0].m + 0x20) = (uint)pGVar11->tileDataIndex;
+                ((GfxBaseInstanceData *)instanceData,&local_78,orientation,scale);
+      *(uint *)((longlong)&(instanceData->matrices).matrix[0].m + 0x20) =
+           (uint)pGVar9->tileDataIndex;
       R_AllocateConstantBufferEnd((CmdBufState *)pGVar3,(GfxConstantBufferDesc *)local_b8);
       *(undefined8 *)&pGVar3->field_0x10 = local_b8._0_8_;
       *(undefined4 *)&pGVar3->field_0x18 = local_b8._8_4_;
@@ -4217,7 +4273,7 @@ R_DrawSuperTerrainSurf_Internal<71>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
       *(undefined8 *)&pGVar3->field_0x160 = local_b8._0_8_;
       *(undefined4 *)&pGVar3->field_0x168 = local_b8._8_4_;
       *(uint *)&pGVar3->field_0x4 = *(uint *)&pGVar3->field_0x4 | 1;
-      if (pGVar11->vertexBuffer == (ID3D12Resource *)0x0) {
+      if (pGVar9->vertexBuffer == (ID3D12Resource *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0xbf,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->vertexBuffer)) == 0 ))","%s");
@@ -4227,19 +4283,19 @@ R_DrawSuperTerrainSurf_Internal<71>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x712,
                            ASSERT_TYPE_ASSERT,"(state)","%s");
       }
-      if (((pGVar3->streams[0].buffer != pGVar11->vertexBuffer) || (pGVar3->streams[0].offset != 0))
+      if (((pGVar3->streams[0].buffer != pGVar9->vertexBuffer) || (pGVar3->streams[0].offset != 0))
          || (pGVar3->streams[0].stride != 4)) {
-        pGVar3->streams[0].buffer = pGVar11->vertexBuffer;
+        pGVar3->streams[0].buffer = pGVar9->vertexBuffer;
         pGVar3->streams[0].offset = 0;
         pGVar3->streams[0].stride = 4;
         pGVar3->streamVersions[0] = pGVar3->streamVersions[0] + 1;
       }
-      R_FlushStreamSources(pGVar3,(uint)pGVar11->vertexCount);
-      GVar2 = param_2->source->viewStatsTarget;
-      local_90.trackFrameIndex = ((param_2->source->input).data)->endSwapFrame;
-      local_90.vertexCount = (int)pGVar11->vertexCount;
-      local_90.primCount = (int)pGVar11->triCount;
-      local_90.baseIndex = (int)pGVar11->baseIndex;
+      R_FlushStreamSources(pGVar3,(uint)pGVar9->vertexCount);
+      GVar2 = context->source->viewStatsTarget;
+      local_90.trackFrameIndex = ((context->source->input).data)->endSwapFrame;
+      local_90.vertexCount = (int)pGVar9->vertexCount;
+      local_90.primCount = (int)pGVar9->triCount;
+      local_90.baseIndex = (int)pGVar9->baseIndex;
       local_90.vertIndexBase = 0;
       if (((int)GVar2 < -0x80) || (0x7f < (int)GVar2)) {
                     /* WARNING: Subroutine does not return */
@@ -4250,11 +4306,11 @@ R_DrawSuperTerrainSurf_Internal<71>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
       local_90.triSource = '\0';
       local_90.viewStatsTarget = (char)GVar2;
       R_DrawIndexedPrimitive(pGVar3,&local_90);
-      pGVar11 = local_a8->current + 1;
-      local_a8->current = pGVar11;
-      bVar6 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone(local_a8);
-    } while (((!bVar6) && (uVar1 == (pGVar11->drawGroup).packed)) &&
-            (iVar7 = R_CheckReserveBuffers(pGVar3), iVar7 != 0));
+      pGVar9 = local_a8->current + 1;
+      local_a8->current = pGVar9;
+      bVar5 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone(local_a8);
+    } while (((!bVar5) && (uVar1 == (pGVar9->drawGroup).packed)) &&
+            (iVar6 = R_CheckReserveBuffers(pGVar3), iVar6 != 0));
   }
   return;
 }
@@ -4285,25 +4341,26 @@ R_DrawSuperTerrainSurf_Internal<71>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
 /* WARNING: Enum "GfxConstantBufferBinding": Some values do not have unique names */
 
 void __cdecl
-R_DrawSuperTerrainSurf_Internal<72>(GfxStDrawSurfIter *param_1,GfxCmdBufContext *param_2)
+R_DrawSuperTerrainSurf_Internal<72>
+          (GfxStDrawSurfIter *superTerrainSurfIter,GfxCmdBufContext *context)
 
 {
   uint uVar1;
   GfxViewStatsTarget GVar2;
-  GfxCmdBufState *pGVar3;
-  StLightmap *pSVar4;
-  vec4_t *pvVar5;
-  GfxCmdBufState *pGVar6;
-  bool bVar7;
-  int iVar8;
-  GfxConstantBufferDesc *pGVar9;
-  GfxCmdBufState *pGVar10;
-  GfxCmdBufSourceState *pGVar11;
-  StLightmap *pSVar12;
-  GfxStDrawSurf *pGVar13;
-  StGfxSurfaceInfo *pSVar14;
-  float fVar15;
-  float fVar16;
+  GfxCmdBufState *state;
+  StLightmap *pSVar3;
+  vec4_t *orientation;
+  GfxCmdBufState *pGVar4;
+  bool bVar5;
+  int iVar6;
+  GfxConstantBufferDesc *pGVar7;
+  GfxCmdBufState *state_00;
+  GfxCmdBufSourceState *instanceData;
+  StLightmap *pSVar8;
+  GfxStDrawSurf *pGVar9;
+  StGfxSurfaceInfo *pSVar10;
+  float fVar11;
+  float scale;
   undefined1 auStackY_108 [32];
   undefined1 local_b8 [16];
   GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *local_a8;
@@ -4313,33 +4370,33 @@ R_DrawSuperTerrainSurf_Internal<72>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_108;
-  pGVar10 = param_2->state;
-  param_2->source->objectPlacement = (GfxPlacement *)0x3;
-  local_a8 = (GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)param_1;
-  R_SetPrimType(pGVar10,0x23);
-  if (pGVar10->vertDeclType != VERTDECL_TERRAIN) {
-    pGVar10->pipelineStateDirty = true;
+  state_00 = context->state;
+  context->source->objectPlacement = (GfxPlacement *)0x3;
+  local_a8 = (GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)superTerrainSurfIter;
+  R_SetPrimType(state_00,0x23);
+  if (state_00->vertDeclType != VERTDECL_TERRAIN) {
+    state_00->pipelineStateDirty = true;
   }
-  local_b8._0_8_ = param_2->source;
-  local_b8._8_8_ = param_2->state;
-  pGVar10->vertDeclType = VERTDECL_TERRAIN;
+  local_b8._0_8_ = context->source;
+  local_b8._8_8_ = context->state;
+  state_00->vertDeclType = VERTDECL_TERRAIN;
   R_SetupPassStableArgsInternal
             ((GfxCmdBufContext *)local_b8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(109)");
-  local_b8._0_8_ = param_2->source;
-  local_b8._8_8_ = param_2->state;
+  local_b8._0_8_ = context->source;
+  local_b8._8_8_ = context->state;
   R_SetupPassPerObjectArgsInternal
             ((GfxCmdBufContext *)local_b8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(110)");
-  pGVar13 = *(GfxStDrawSurf **)param_1;
-  pSVar12 = (StLightmap *)0x0;
-  uVar1 = (pGVar13->drawGroup).packed;
-  iVar8 = R_CheckReserveBuffers(pGVar10);
-  if (iVar8 != 0) {
-    fVar15 = 4096.0;
-    fVar16 = 1.0;
+  pGVar9 = *(GfxStDrawSurf **)superTerrainSurfIter;
+  pSVar8 = (StLightmap *)0x0;
+  uVar1 = (pGVar9->drawGroup).packed;
+  iVar6 = R_CheckReserveBuffers(state_00);
+  if (iVar6 != 0) {
+    fVar11 = 4096.0;
+    scale = 1.0;
     do {
-      if ((s_stGlob.terrain)->surfaceCount <= (uint)pGVar13->surfaceIndex) {
+      if ((s_stGlob.terrain)->surfaceCount <= (uint)pGVar9->surfaceIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x84,ASSERT_TYPE_ASSERT,
@@ -4348,31 +4405,31 @@ R_DrawSuperTerrainSurf_Internal<72>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
                            "stDrawSurf->surfaceIndex doesn\'t index s_stGlob.terrain->surfaceCount\n\t%i not in [0, %i)"
                           );
       }
-      pSVar14 = s_stGlob.surfaceInfos + pGVar13->surfaceIndex;
-      if (pGVar13->indexBuffer == (ID3D12Resource *)0x0) {
+      pSVar10 = s_stGlob.surfaceInfos + pGVar9->surfaceIndex;
+      if (pGVar9->indexBuffer == (ID3D12Resource *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x87,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->indexBuffer)) == 0 ))","%s");
       }
-      pGVar3 = param_2->state;
-      R_SetIndicesWithType(pGVar3,pGVar13->indexBuffer,DXGI_FORMAT_R16_UINT);
+      state = context->state;
+      R_SetIndicesWithType(state,pGVar9->indexBuffer,DXGI_FORMAT_R16_UINT);
       R_SetVertexTextureInternal
-                (pGVar3,5,pSVar14->heightMap,(char *)0x0,
+                (state,5,pSVar10->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(140)");
       R_SetDomainTextureInternal
-                (pGVar3,5,pSVar14->heightMap,(char *)0x0,
+                (state,5,pSVar10->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(144)");
       R_SetPixelTextureInternal
-                (pGVar3,5,pSVar14->heightMap,(char *)0x0,
+                (state,5,pSVar10->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(147)");
-      if (pSVar14->lightmaps == (StLightmap *)0x0) {
+      if (pSVar10->lightmaps == (StLightmap *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0xa4,ASSERT_TYPE_ASSERT,"(surfaceInfo.lightmaps)","%s");
       }
-      pSVar4 = pSVar14->lightmaps;
-      if (pSVar4 != pSVar12) {
-        if (((byte)pGVar3->technique->customSamplerFlags & 7) != 7) {
+      pSVar3 = pSVar10->lightmaps;
+      if (pSVar3 != pSVar8) {
+        if (((byte)state->technique->customSamplerFlags & 7) != 7) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp"
                              ,0xa8,ASSERT_TYPE_ASSERT,
@@ -4380,83 +4437,85 @@ R_DrawSuperTerrainSurf_Internal<72>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
                              ,"%s");
         }
         R_SetPixelTextureInternal
-                  (pGVar3,2,pSVar4->images[0],(char *)0x0,
+                  (state,2,pSVar3->images[0],(char *)0x0,
                    "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(172)");
         R_SetPixelTextureInternal
-                  (pGVar3,3,pSVar4->images[1],(char *)0x0,
+                  (state,3,pSVar3->images[1],(char *)0x0,
                    "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(173)");
         R_SetPixelTextureInternal
-                  (pGVar3,4,pSVar4->images[2],(char *)0x0,
+                  (state,4,pSVar3->images[2],(char *)0x0,
                    "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(174)");
-        pSVar12 = pSVar4;
+        pSVar8 = pSVar3;
       }
-      pGVar9 = R_AllocateConstantBufferBegin(&local_a0,(CmdBufState *)pGVar3,CBUFFER_GENERIC,0x40);
-      pvVar5 = &pSVar14->placement->quat;
-      local_b8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar9->bufferSize >> 0x20);
+      pGVar7 = R_AllocateConstantBufferBegin(&local_a0,(CmdBufState *)state,CBUFFER_GENERIC,0x40);
+      orientation = &pSVar10->placement->quat;
+      local_b8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar7->bufferSize >> 0x20);
       local_b8._8_4_ = 0x30;
-      pGVar11 = (GfxCmdBufSourceState *)((longlong)pGVar9->bufferData + 0xfU & 0xfffffffffffffff0);
-      local_78.v[0] = (int)(fVar15 * pvVar5[1].v[0]);
-      local_78.v[1] = (int)(fVar15 * *(float *)((longlong)pvVar5 + 0x14));
-      local_78.v[2] = (int)(fVar15 * *(float *)((longlong)pvVar5 + 0x18));
-      local_b8._0_8_ = pGVar11;
+      instanceData = (GfxCmdBufSourceState *)
+                     ((longlong)pGVar7->bufferData + 0xfU & 0xfffffffffffffff0);
+      local_78.v[0] = (int)(fVar11 * orientation[1].v[0]);
+      local_78.v[1] = (int)(fVar11 * *(float *)((longlong)orientation + 0x14));
+      local_78.v[2] = (int)(fVar11 * *(float *)((longlong)orientation + 0x18));
+      local_b8._0_8_ = instanceData;
       R_SetPreciseWorldMatrixInstanceDataFromPrecise
-                ((GfxBaseInstanceData *)pGVar11,&local_78,pvVar5,fVar16);
-      *(uint *)((longlong)&(pGVar11->matrices).matrix[0].m + 0x20) = (uint)pGVar13->tileDataIndex;
-      R_AllocateConstantBufferEnd((CmdBufState *)pGVar3,(GfxConstantBufferDesc *)local_b8);
-      *(undefined8 *)&pGVar3->field_0x10 = local_b8._0_8_;
-      *(undefined4 *)&pGVar3->field_0x18 = local_b8._8_4_;
-      *(uint *)pGVar3 = *(uint *)pGVar3 | 1;
-      *(undefined8 *)&pGVar3->field_0x160 = local_b8._0_8_;
-      *(undefined4 *)&pGVar3->field_0x168 = local_b8._8_4_;
-      *(uint *)&pGVar3->field_0x4 = *(uint *)&pGVar3->field_0x4 | 1;
-      *(undefined8 *)&pGVar3->field_0x2b0 = local_b8._0_8_;
-      *(undefined4 *)&pGVar3->field_0x2b8 = local_b8._8_4_;
-      *(uint *)&pGVar3->field_0x8 = *(uint *)&pGVar3->field_0x8 | 1;
-      *(undefined8 *)&pGVar3->field_0x400 = local_b8._0_8_;
-      *(undefined4 *)&pGVar3->field_0x408 = local_b8._8_4_;
-      *(uint *)&pGVar3->field_0xc = *(uint *)&pGVar3->field_0xc | 1;
-      if (pGVar13->vertexBuffer == (ID3D12Resource *)0x0) {
+                ((GfxBaseInstanceData *)instanceData,&local_78,orientation,scale);
+      *(uint *)((longlong)&(instanceData->matrices).matrix[0].m + 0x20) =
+           (uint)pGVar9->tileDataIndex;
+      R_AllocateConstantBufferEnd((CmdBufState *)state,(GfxConstantBufferDesc *)local_b8);
+      *(undefined8 *)&state->field_0x10 = local_b8._0_8_;
+      *(undefined4 *)&state->field_0x18 = local_b8._8_4_;
+      *(uint *)state = *(uint *)state | 1;
+      *(undefined8 *)&state->field_0x160 = local_b8._0_8_;
+      *(undefined4 *)&state->field_0x168 = local_b8._8_4_;
+      *(uint *)&state->field_0x4 = *(uint *)&state->field_0x4 | 1;
+      *(undefined8 *)&state->field_0x2b0 = local_b8._0_8_;
+      *(undefined4 *)&state->field_0x2b8 = local_b8._8_4_;
+      *(uint *)&state->field_0x8 = *(uint *)&state->field_0x8 | 1;
+      *(undefined8 *)&state->field_0x400 = local_b8._0_8_;
+      *(undefined4 *)&state->field_0x408 = local_b8._8_4_;
+      *(uint *)&state->field_0xc = *(uint *)&state->field_0xc | 1;
+      if (pGVar9->vertexBuffer == (ID3D12Resource *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0xbf,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->vertexBuffer)) == 0 ))","%s");
       }
-      if (pGVar3 == (GfxCmdBufState *)0x0) {
+      if (state == (GfxCmdBufState *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x712,
                            ASSERT_TYPE_ASSERT,"(state)","%s");
       }
-      if (((pGVar3->streams[0].buffer != pGVar13->vertexBuffer) || (pGVar3->streams[0].offset != 0))
-         || (pGVar3->streams[0].stride != 8)) {
-        pGVar3->streams[0].buffer = pGVar13->vertexBuffer;
-        pGVar3->streams[0].offset = 0;
-        pGVar3->streams[0].stride = 8;
-        pGVar3->streamVersions[0] = pGVar3->streamVersions[0] + 1;
+      if (((state->streams[0].buffer != pGVar9->vertexBuffer) || (state->streams[0].offset != 0)) ||
+         (state->streams[0].stride != 8)) {
+        state->streams[0].buffer = pGVar9->vertexBuffer;
+        state->streams[0].offset = 0;
+        state->streams[0].stride = 8;
+        state->streamVersions[0] = state->streamVersions[0] + 1;
       }
-      R_FlushStreamSources(pGVar3,(uint)pGVar13->vertexCount);
-      GVar2 = param_2->source->viewStatsTarget;
-      local_90.trackFrameIndex = ((param_2->source->input).data)->endSwapFrame;
-      local_90.vertexCount = (int)pGVar13->vertexCount;
-      local_90.primCount = (int)pGVar13->triCount;
-      local_90.baseIndex = (int)pGVar13->baseIndex;
+      R_FlushStreamSources(state,(uint)pGVar9->vertexCount);
+      GVar2 = context->source->viewStatsTarget;
+      local_90.trackFrameIndex = ((context->source->input).data)->endSwapFrame;
+      local_90.vertexCount = (int)pGVar9->vertexCount;
+      local_90.primCount = (int)pGVar9->triCount;
+      local_90.baseIndex = (int)pGVar9->baseIndex;
       local_90.vertIndexBase = 0;
       if (((int)GVar2 < -0x80) || (0x7f < (int)GVar2)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                            ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
       }
-      pGVar6 = param_2->state;
+      pGVar4 = context->state;
       local_90.primStatsTarget = '\x05';
       local_90.triSource = '\0';
       local_90.viewStatsTarget = (char)GVar2;
-      R_DrawIndexedPrimitive(pGVar3,&local_90);
-      pGVar13 = local_a8->current + 1;
-      local_a8->current = pGVar13;
-      bVar7 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone(local_a8);
-      pGVar10 = pGVar3;
-    } while (((!bVar7) && (pGVar10 = pGVar6, uVar1 == (pGVar13->drawGroup).packed)) &&
-            (iVar8 = R_CheckReserveBuffers(pGVar3), iVar8 != 0));
+      R_DrawIndexedPrimitive(state,&local_90);
+      pGVar9 = local_a8->current + 1;
+      local_a8->current = pGVar9;
+      bVar5 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone(local_a8);
+      state_00 = state;
+    } while (((!bVar5) && (state_00 = pGVar4, uVar1 == (pGVar9->drawGroup).packed)) &&
+            (iVar6 = R_CheckReserveBuffers(state), iVar6 != 0));
   }
-  R_SetPrimType(pGVar10,4);
+  R_SetPrimType(state_00,4);
   return;
 }
 
@@ -4486,25 +4545,26 @@ R_DrawSuperTerrainSurf_Internal<72>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
 /* WARNING: Enum "GfxConstantBufferBinding": Some values do not have unique names */
 
 void __cdecl
-R_DrawSuperTerrainSurf_Internal<73>(GfxStDrawSurfIter *param_1,GfxCmdBufContext *param_2)
+R_DrawSuperTerrainSurf_Internal<73>
+          (GfxStDrawSurfIter *superTerrainSurfIter,GfxCmdBufContext *context)
 
 {
   uint uVar1;
   GfxViewStatsTarget GVar2;
-  GfxCmdBufState *pGVar3;
-  StLightmap *pSVar4;
-  vec4_t *pvVar5;
-  GfxCmdBufState *pGVar6;
-  bool bVar7;
-  int iVar8;
-  GfxConstantBufferDesc *pGVar9;
-  GfxCmdBufState *pGVar10;
-  GfxCmdBufSourceState *pGVar11;
-  StLightmap *pSVar12;
-  GfxStDrawSurf *pGVar13;
-  StGfxSurfaceInfo *pSVar14;
-  float fVar15;
-  float fVar16;
+  GfxCmdBufState *state;
+  StLightmap *pSVar3;
+  vec4_t *orientation;
+  GfxCmdBufState *pGVar4;
+  bool bVar5;
+  int iVar6;
+  GfxConstantBufferDesc *pGVar7;
+  GfxCmdBufState *state_00;
+  GfxCmdBufSourceState *instanceData;
+  StLightmap *pSVar8;
+  GfxStDrawSurf *pGVar9;
+  StGfxSurfaceInfo *pSVar10;
+  float fVar11;
+  float scale;
   undefined1 auStackY_108 [32];
   undefined1 local_b8 [16];
   GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *local_a8;
@@ -4514,33 +4574,33 @@ R_DrawSuperTerrainSurf_Internal<73>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_108;
-  pGVar10 = param_2->state;
-  param_2->source->objectPlacement = (GfxPlacement *)0x3;
-  local_a8 = (GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)param_1;
-  R_SetPrimType(pGVar10,0x23);
-  if (pGVar10->vertDeclType != VERTDECL_TERRAIN) {
-    pGVar10->pipelineStateDirty = true;
+  state_00 = context->state;
+  context->source->objectPlacement = (GfxPlacement *)0x3;
+  local_a8 = (GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)superTerrainSurfIter;
+  R_SetPrimType(state_00,0x23);
+  if (state_00->vertDeclType != VERTDECL_TERRAIN) {
+    state_00->pipelineStateDirty = true;
   }
-  local_b8._0_8_ = param_2->source;
-  local_b8._8_8_ = param_2->state;
-  pGVar10->vertDeclType = VERTDECL_TERRAIN;
+  local_b8._0_8_ = context->source;
+  local_b8._8_8_ = context->state;
+  state_00->vertDeclType = VERTDECL_TERRAIN;
   R_SetupPassStableArgsInternal
             ((GfxCmdBufContext *)local_b8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(109)");
-  local_b8._0_8_ = param_2->source;
-  local_b8._8_8_ = param_2->state;
+  local_b8._0_8_ = context->source;
+  local_b8._8_8_ = context->state;
   R_SetupPassPerObjectArgsInternal
             ((GfxCmdBufContext *)local_b8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(110)");
-  pGVar13 = *(GfxStDrawSurf **)param_1;
-  pSVar12 = (StLightmap *)0x0;
-  uVar1 = (pGVar13->drawGroup).packed;
-  iVar8 = R_CheckReserveBuffers(pGVar10);
-  if (iVar8 != 0) {
-    fVar15 = 4096.0;
-    fVar16 = 1.0;
+  pGVar9 = *(GfxStDrawSurf **)superTerrainSurfIter;
+  pSVar8 = (StLightmap *)0x0;
+  uVar1 = (pGVar9->drawGroup).packed;
+  iVar6 = R_CheckReserveBuffers(state_00);
+  if (iVar6 != 0) {
+    fVar11 = 4096.0;
+    scale = 1.0;
     do {
-      if ((s_stGlob.terrain)->surfaceCount <= (uint)pGVar13->surfaceIndex) {
+      if ((s_stGlob.terrain)->surfaceCount <= (uint)pGVar9->surfaceIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x84,ASSERT_TYPE_ASSERT,
@@ -4549,34 +4609,34 @@ R_DrawSuperTerrainSurf_Internal<73>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
                            "stDrawSurf->surfaceIndex doesn\'t index s_stGlob.terrain->surfaceCount\n\t%i not in [0, %i)"
                           );
       }
-      pSVar14 = s_stGlob.surfaceInfos + pGVar13->surfaceIndex;
-      if (pGVar13->indexBuffer == (ID3D12Resource *)0x0) {
+      pSVar10 = s_stGlob.surfaceInfos + pGVar9->surfaceIndex;
+      if (pGVar9->indexBuffer == (ID3D12Resource *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x87,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->indexBuffer)) == 0 ))","%s");
       }
-      pGVar3 = param_2->state;
-      R_SetIndicesWithType(pGVar3,pGVar13->indexBuffer,DXGI_FORMAT_R16_UINT);
+      state = context->state;
+      R_SetIndicesWithType(state,pGVar9->indexBuffer,DXGI_FORMAT_R16_UINT);
       R_SetVertexTextureInternal
-                (pGVar3,5,pSVar14->heightMap,(char *)0x0,
+                (state,5,pSVar10->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(140)");
       R_SetDomainTextureInternal
-                (pGVar3,5,pSVar14->heightMap,(char *)0x0,
+                (state,5,pSVar10->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(144)");
       R_SetPixelTextureInternal
-                (pGVar3,5,pSVar14->heightMap,(char *)0x0,
+                (state,5,pSVar10->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(147)");
       R_SetPixelTextureInternal
-                (pGVar3,6,pSVar14->cutoutMap,(char *)0x0,
+                (state,6,pSVar10->cutoutMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(152)");
-      if (pSVar14->lightmaps == (StLightmap *)0x0) {
+      if (pSVar10->lightmaps == (StLightmap *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0xa4,ASSERT_TYPE_ASSERT,"(surfaceInfo.lightmaps)","%s");
       }
-      pSVar4 = pSVar14->lightmaps;
-      if (pSVar4 != pSVar12) {
-        if (((byte)pGVar3->technique->customSamplerFlags & 7) != 7) {
+      pSVar3 = pSVar10->lightmaps;
+      if (pSVar3 != pSVar8) {
+        if (((byte)state->technique->customSamplerFlags & 7) != 7) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp"
                              ,0xa8,ASSERT_TYPE_ASSERT,
@@ -4584,83 +4644,85 @@ R_DrawSuperTerrainSurf_Internal<73>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
                              ,"%s");
         }
         R_SetPixelTextureInternal
-                  (pGVar3,2,pSVar4->images[0],(char *)0x0,
+                  (state,2,pSVar3->images[0],(char *)0x0,
                    "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(172)");
         R_SetPixelTextureInternal
-                  (pGVar3,3,pSVar4->images[1],(char *)0x0,
+                  (state,3,pSVar3->images[1],(char *)0x0,
                    "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(173)");
         R_SetPixelTextureInternal
-                  (pGVar3,4,pSVar4->images[2],(char *)0x0,
+                  (state,4,pSVar3->images[2],(char *)0x0,
                    "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(174)");
-        pSVar12 = pSVar4;
+        pSVar8 = pSVar3;
       }
-      pGVar9 = R_AllocateConstantBufferBegin(&local_a0,(CmdBufState *)pGVar3,CBUFFER_GENERIC,0x40);
-      pvVar5 = &pSVar14->placement->quat;
-      local_b8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar9->bufferSize >> 0x20);
+      pGVar7 = R_AllocateConstantBufferBegin(&local_a0,(CmdBufState *)state,CBUFFER_GENERIC,0x40);
+      orientation = &pSVar10->placement->quat;
+      local_b8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar7->bufferSize >> 0x20);
       local_b8._8_4_ = 0x30;
-      pGVar11 = (GfxCmdBufSourceState *)((longlong)pGVar9->bufferData + 0xfU & 0xfffffffffffffff0);
-      local_78.v[0] = (int)(fVar15 * pvVar5[1].v[0]);
-      local_78.v[1] = (int)(fVar15 * *(float *)((longlong)pvVar5 + 0x14));
-      local_78.v[2] = (int)(fVar15 * *(float *)((longlong)pvVar5 + 0x18));
-      local_b8._0_8_ = pGVar11;
+      instanceData = (GfxCmdBufSourceState *)
+                     ((longlong)pGVar7->bufferData + 0xfU & 0xfffffffffffffff0);
+      local_78.v[0] = (int)(fVar11 * orientation[1].v[0]);
+      local_78.v[1] = (int)(fVar11 * *(float *)((longlong)orientation + 0x14));
+      local_78.v[2] = (int)(fVar11 * *(float *)((longlong)orientation + 0x18));
+      local_b8._0_8_ = instanceData;
       R_SetPreciseWorldMatrixInstanceDataFromPrecise
-                ((GfxBaseInstanceData *)pGVar11,&local_78,pvVar5,fVar16);
-      *(uint *)((longlong)&(pGVar11->matrices).matrix[0].m + 0x20) = (uint)pGVar13->tileDataIndex;
-      R_AllocateConstantBufferEnd((CmdBufState *)pGVar3,(GfxConstantBufferDesc *)local_b8);
-      *(undefined8 *)&pGVar3->field_0x10 = local_b8._0_8_;
-      *(undefined4 *)&pGVar3->field_0x18 = local_b8._8_4_;
-      *(uint *)pGVar3 = *(uint *)pGVar3 | 1;
-      *(undefined8 *)&pGVar3->field_0x160 = local_b8._0_8_;
-      *(undefined4 *)&pGVar3->field_0x168 = local_b8._8_4_;
-      *(uint *)&pGVar3->field_0x4 = *(uint *)&pGVar3->field_0x4 | 1;
-      *(undefined8 *)&pGVar3->field_0x2b0 = local_b8._0_8_;
-      *(undefined4 *)&pGVar3->field_0x2b8 = local_b8._8_4_;
-      *(uint *)&pGVar3->field_0x8 = *(uint *)&pGVar3->field_0x8 | 1;
-      *(undefined8 *)&pGVar3->field_0x400 = local_b8._0_8_;
-      *(undefined4 *)&pGVar3->field_0x408 = local_b8._8_4_;
-      *(uint *)&pGVar3->field_0xc = *(uint *)&pGVar3->field_0xc | 1;
-      if (pGVar13->vertexBuffer == (ID3D12Resource *)0x0) {
+                ((GfxBaseInstanceData *)instanceData,&local_78,orientation,scale);
+      *(uint *)((longlong)&(instanceData->matrices).matrix[0].m + 0x20) =
+           (uint)pGVar9->tileDataIndex;
+      R_AllocateConstantBufferEnd((CmdBufState *)state,(GfxConstantBufferDesc *)local_b8);
+      *(undefined8 *)&state->field_0x10 = local_b8._0_8_;
+      *(undefined4 *)&state->field_0x18 = local_b8._8_4_;
+      *(uint *)state = *(uint *)state | 1;
+      *(undefined8 *)&state->field_0x160 = local_b8._0_8_;
+      *(undefined4 *)&state->field_0x168 = local_b8._8_4_;
+      *(uint *)&state->field_0x4 = *(uint *)&state->field_0x4 | 1;
+      *(undefined8 *)&state->field_0x2b0 = local_b8._0_8_;
+      *(undefined4 *)&state->field_0x2b8 = local_b8._8_4_;
+      *(uint *)&state->field_0x8 = *(uint *)&state->field_0x8 | 1;
+      *(undefined8 *)&state->field_0x400 = local_b8._0_8_;
+      *(undefined4 *)&state->field_0x408 = local_b8._8_4_;
+      *(uint *)&state->field_0xc = *(uint *)&state->field_0xc | 1;
+      if (pGVar9->vertexBuffer == (ID3D12Resource *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0xbf,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->vertexBuffer)) == 0 ))","%s");
       }
-      if (pGVar3 == (GfxCmdBufState *)0x0) {
+      if (state == (GfxCmdBufState *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x712,
                            ASSERT_TYPE_ASSERT,"(state)","%s");
       }
-      if (((pGVar3->streams[0].buffer != pGVar13->vertexBuffer) || (pGVar3->streams[0].offset != 0))
-         || (pGVar3->streams[0].stride != 8)) {
-        pGVar3->streams[0].buffer = pGVar13->vertexBuffer;
-        pGVar3->streams[0].offset = 0;
-        pGVar3->streams[0].stride = 8;
-        pGVar3->streamVersions[0] = pGVar3->streamVersions[0] + 1;
+      if (((state->streams[0].buffer != pGVar9->vertexBuffer) || (state->streams[0].offset != 0)) ||
+         (state->streams[0].stride != 8)) {
+        state->streams[0].buffer = pGVar9->vertexBuffer;
+        state->streams[0].offset = 0;
+        state->streams[0].stride = 8;
+        state->streamVersions[0] = state->streamVersions[0] + 1;
       }
-      R_FlushStreamSources(pGVar3,(uint)pGVar13->vertexCount);
-      GVar2 = param_2->source->viewStatsTarget;
-      local_90.trackFrameIndex = ((param_2->source->input).data)->endSwapFrame;
-      local_90.vertexCount = (int)pGVar13->vertexCount;
-      local_90.primCount = (int)pGVar13->triCount;
-      local_90.baseIndex = (int)pGVar13->baseIndex;
+      R_FlushStreamSources(state,(uint)pGVar9->vertexCount);
+      GVar2 = context->source->viewStatsTarget;
+      local_90.trackFrameIndex = ((context->source->input).data)->endSwapFrame;
+      local_90.vertexCount = (int)pGVar9->vertexCount;
+      local_90.primCount = (int)pGVar9->triCount;
+      local_90.baseIndex = (int)pGVar9->baseIndex;
       local_90.vertIndexBase = 0;
       if (((int)GVar2 < -0x80) || (0x7f < (int)GVar2)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                            ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
       }
-      pGVar6 = param_2->state;
+      pGVar4 = context->state;
       local_90.primStatsTarget = '\x05';
       local_90.triSource = '\0';
       local_90.viewStatsTarget = (char)GVar2;
-      R_DrawIndexedPrimitive(pGVar3,&local_90);
-      pGVar13 = local_a8->current + 1;
-      local_a8->current = pGVar13;
-      bVar7 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone(local_a8);
-      pGVar10 = pGVar3;
-    } while (((!bVar7) && (pGVar10 = pGVar6, uVar1 == (pGVar13->drawGroup).packed)) &&
-            (iVar8 = R_CheckReserveBuffers(pGVar3), iVar8 != 0));
+      R_DrawIndexedPrimitive(state,&local_90);
+      pGVar9 = local_a8->current + 1;
+      local_a8->current = pGVar9;
+      bVar5 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone(local_a8);
+      state_00 = state;
+    } while (((!bVar5) && (state_00 = pGVar4, uVar1 == (pGVar9->drawGroup).packed)) &&
+            (iVar6 = R_CheckReserveBuffers(state), iVar6 != 0));
   }
-  R_SetPrimType(pGVar10,4);
+  R_SetPrimType(state_00,4);
   return;
 }
 
@@ -4690,25 +4752,26 @@ R_DrawSuperTerrainSurf_Internal<73>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
 /* WARNING: Enum "GfxConstantBufferBinding": Some values do not have unique names */
 
 void __cdecl
-R_DrawSuperTerrainSurf_Internal<74>(GfxStDrawSurfIter *param_1,GfxCmdBufContext *param_2)
+R_DrawSuperTerrainSurf_Internal<74>
+          (GfxStDrawSurfIter *superTerrainSurfIter,GfxCmdBufContext *context)
 
 {
   uint uVar1;
   GfxViewStatsTarget GVar2;
-  GfxCmdBufState *pGVar3;
-  StLightmap *pSVar4;
-  vec4_t *pvVar5;
-  GfxCmdBufState *pGVar6;
-  bool bVar7;
-  int iVar8;
-  GfxConstantBufferDesc *pGVar9;
-  GfxCmdBufState *pGVar10;
-  GfxCmdBufSourceState *pGVar11;
-  StLightmap *pSVar12;
-  GfxStDrawSurf *pGVar13;
-  StGfxSurfaceInfo *pSVar14;
-  float fVar15;
-  float fVar16;
+  GfxCmdBufState *state;
+  StLightmap *pSVar3;
+  vec4_t *orientation;
+  GfxCmdBufState *pGVar4;
+  bool bVar5;
+  int iVar6;
+  GfxConstantBufferDesc *pGVar7;
+  GfxCmdBufState *state_00;
+  GfxCmdBufSourceState *instanceData;
+  StLightmap *pSVar8;
+  GfxStDrawSurf *pGVar9;
+  StGfxSurfaceInfo *pSVar10;
+  float fVar11;
+  float scale;
   undefined1 auStackY_108 [32];
   undefined1 local_b8 [16];
   GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *local_a8;
@@ -4718,33 +4781,33 @@ R_DrawSuperTerrainSurf_Internal<74>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_108;
-  pGVar10 = param_2->state;
-  param_2->source->objectPlacement = (GfxPlacement *)0x3;
-  local_a8 = (GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)param_1;
-  R_SetPrimType(pGVar10,0x23);
-  if (pGVar10->vertDeclType != VERTDECL_TERRAIN) {
-    pGVar10->pipelineStateDirty = true;
+  state_00 = context->state;
+  context->source->objectPlacement = (GfxPlacement *)0x3;
+  local_a8 = (GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)superTerrainSurfIter;
+  R_SetPrimType(state_00,0x23);
+  if (state_00->vertDeclType != VERTDECL_TERRAIN) {
+    state_00->pipelineStateDirty = true;
   }
-  local_b8._0_8_ = param_2->source;
-  local_b8._8_8_ = param_2->state;
-  pGVar10->vertDeclType = VERTDECL_TERRAIN;
+  local_b8._0_8_ = context->source;
+  local_b8._8_8_ = context->state;
+  state_00->vertDeclType = VERTDECL_TERRAIN;
   R_SetupPassStableArgsInternal
             ((GfxCmdBufContext *)local_b8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(109)");
-  local_b8._0_8_ = param_2->source;
-  local_b8._8_8_ = param_2->state;
+  local_b8._0_8_ = context->source;
+  local_b8._8_8_ = context->state;
   R_SetupPassPerObjectArgsInternal
             ((GfxCmdBufContext *)local_b8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(110)");
-  pGVar13 = *(GfxStDrawSurf **)param_1;
-  pSVar12 = (StLightmap *)0x0;
-  uVar1 = (pGVar13->drawGroup).packed;
-  iVar8 = R_CheckReserveBuffers(pGVar10);
-  if (iVar8 != 0) {
-    fVar15 = 4096.0;
-    fVar16 = 1.0;
+  pGVar9 = *(GfxStDrawSurf **)superTerrainSurfIter;
+  pSVar8 = (StLightmap *)0x0;
+  uVar1 = (pGVar9->drawGroup).packed;
+  iVar6 = R_CheckReserveBuffers(state_00);
+  if (iVar6 != 0) {
+    fVar11 = 4096.0;
+    scale = 1.0;
     do {
-      if ((s_stGlob.terrain)->surfaceCount <= (uint)pGVar13->surfaceIndex) {
+      if ((s_stGlob.terrain)->surfaceCount <= (uint)pGVar9->surfaceIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x84,ASSERT_TYPE_ASSERT,
@@ -4753,37 +4816,37 @@ R_DrawSuperTerrainSurf_Internal<74>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
                            "stDrawSurf->surfaceIndex doesn\'t index s_stGlob.terrain->surfaceCount\n\t%i not in [0, %i)"
                           );
       }
-      pSVar14 = s_stGlob.surfaceInfos + pGVar13->surfaceIndex;
-      if (pGVar13->indexBuffer == (ID3D12Resource *)0x0) {
+      pSVar10 = s_stGlob.surfaceInfos + pGVar9->surfaceIndex;
+      if (pGVar9->indexBuffer == (ID3D12Resource *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x87,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->indexBuffer)) == 0 ))","%s");
       }
-      pGVar3 = param_2->state;
-      R_SetIndicesWithType(pGVar3,pGVar13->indexBuffer,DXGI_FORMAT_R16_UINT);
+      state = context->state;
+      R_SetIndicesWithType(state,pGVar9->indexBuffer,DXGI_FORMAT_R16_UINT);
       R_SetVertexTextureInternal
-                (pGVar3,5,pSVar14->heightMap,(char *)0x0,
+                (state,5,pSVar10->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(140)");
       R_SetDomainTextureInternal
-                (pGVar3,5,pSVar14->heightMap,(char *)0x0,
+                (state,5,pSVar10->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(144)");
       R_SetPixelTextureInternal
-                (pGVar3,5,pSVar14->heightMap,(char *)0x0,
+                (state,5,pSVar10->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(147)");
       R_SetPixelTextureInternal
-                (pGVar3,7,pSVar14->combinedAlbedo,(char *)0x0,
+                (state,7,pSVar10->combinedAlbedo,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(157)");
       R_SetPixelTextureInternal
-                (pGVar3,8,pSVar14->combinedNog,(char *)0x0,
+                (state,8,pSVar10->combinedNog,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(158)");
-      if (pSVar14->lightmaps == (StLightmap *)0x0) {
+      if (pSVar10->lightmaps == (StLightmap *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0xa4,ASSERT_TYPE_ASSERT,"(surfaceInfo.lightmaps)","%s");
       }
-      pSVar4 = pSVar14->lightmaps;
-      if (pSVar4 != pSVar12) {
-        if (((byte)pGVar3->technique->customSamplerFlags & 7) != 7) {
+      pSVar3 = pSVar10->lightmaps;
+      if (pSVar3 != pSVar8) {
+        if (((byte)state->technique->customSamplerFlags & 7) != 7) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp"
                              ,0xa8,ASSERT_TYPE_ASSERT,
@@ -4791,83 +4854,85 @@ R_DrawSuperTerrainSurf_Internal<74>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
                              ,"%s");
         }
         R_SetPixelTextureInternal
-                  (pGVar3,2,pSVar4->images[0],(char *)0x0,
+                  (state,2,pSVar3->images[0],(char *)0x0,
                    "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(172)");
         R_SetPixelTextureInternal
-                  (pGVar3,3,pSVar4->images[1],(char *)0x0,
+                  (state,3,pSVar3->images[1],(char *)0x0,
                    "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(173)");
         R_SetPixelTextureInternal
-                  (pGVar3,4,pSVar4->images[2],(char *)0x0,
+                  (state,4,pSVar3->images[2],(char *)0x0,
                    "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(174)");
-        pSVar12 = pSVar4;
+        pSVar8 = pSVar3;
       }
-      pGVar9 = R_AllocateConstantBufferBegin(&local_a0,(CmdBufState *)pGVar3,CBUFFER_GENERIC,0x40);
-      pvVar5 = &pSVar14->placement->quat;
-      local_b8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar9->bufferSize >> 0x20);
+      pGVar7 = R_AllocateConstantBufferBegin(&local_a0,(CmdBufState *)state,CBUFFER_GENERIC,0x40);
+      orientation = &pSVar10->placement->quat;
+      local_b8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar7->bufferSize >> 0x20);
       local_b8._8_4_ = 0x30;
-      pGVar11 = (GfxCmdBufSourceState *)((longlong)pGVar9->bufferData + 0xfU & 0xfffffffffffffff0);
-      local_78.v[0] = (int)(fVar15 * pvVar5[1].v[0]);
-      local_78.v[1] = (int)(fVar15 * *(float *)((longlong)pvVar5 + 0x14));
-      local_78.v[2] = (int)(fVar15 * *(float *)((longlong)pvVar5 + 0x18));
-      local_b8._0_8_ = pGVar11;
+      instanceData = (GfxCmdBufSourceState *)
+                     ((longlong)pGVar7->bufferData + 0xfU & 0xfffffffffffffff0);
+      local_78.v[0] = (int)(fVar11 * orientation[1].v[0]);
+      local_78.v[1] = (int)(fVar11 * *(float *)((longlong)orientation + 0x14));
+      local_78.v[2] = (int)(fVar11 * *(float *)((longlong)orientation + 0x18));
+      local_b8._0_8_ = instanceData;
       R_SetPreciseWorldMatrixInstanceDataFromPrecise
-                ((GfxBaseInstanceData *)pGVar11,&local_78,pvVar5,fVar16);
-      *(uint *)((longlong)&(pGVar11->matrices).matrix[0].m + 0x20) = (uint)pGVar13->tileDataIndex;
-      R_AllocateConstantBufferEnd((CmdBufState *)pGVar3,(GfxConstantBufferDesc *)local_b8);
-      *(undefined8 *)&pGVar3->field_0x10 = local_b8._0_8_;
-      *(undefined4 *)&pGVar3->field_0x18 = local_b8._8_4_;
-      *(uint *)pGVar3 = *(uint *)pGVar3 | 1;
-      *(undefined8 *)&pGVar3->field_0x160 = local_b8._0_8_;
-      *(undefined4 *)&pGVar3->field_0x168 = local_b8._8_4_;
-      *(uint *)&pGVar3->field_0x4 = *(uint *)&pGVar3->field_0x4 | 1;
-      *(undefined8 *)&pGVar3->field_0x2b0 = local_b8._0_8_;
-      *(undefined4 *)&pGVar3->field_0x2b8 = local_b8._8_4_;
-      *(uint *)&pGVar3->field_0x8 = *(uint *)&pGVar3->field_0x8 | 1;
-      *(undefined8 *)&pGVar3->field_0x400 = local_b8._0_8_;
-      *(undefined4 *)&pGVar3->field_0x408 = local_b8._8_4_;
-      *(uint *)&pGVar3->field_0xc = *(uint *)&pGVar3->field_0xc | 1;
-      if (pGVar13->vertexBuffer == (ID3D12Resource *)0x0) {
+                ((GfxBaseInstanceData *)instanceData,&local_78,orientation,scale);
+      *(uint *)((longlong)&(instanceData->matrices).matrix[0].m + 0x20) =
+           (uint)pGVar9->tileDataIndex;
+      R_AllocateConstantBufferEnd((CmdBufState *)state,(GfxConstantBufferDesc *)local_b8);
+      *(undefined8 *)&state->field_0x10 = local_b8._0_8_;
+      *(undefined4 *)&state->field_0x18 = local_b8._8_4_;
+      *(uint *)state = *(uint *)state | 1;
+      *(undefined8 *)&state->field_0x160 = local_b8._0_8_;
+      *(undefined4 *)&state->field_0x168 = local_b8._8_4_;
+      *(uint *)&state->field_0x4 = *(uint *)&state->field_0x4 | 1;
+      *(undefined8 *)&state->field_0x2b0 = local_b8._0_8_;
+      *(undefined4 *)&state->field_0x2b8 = local_b8._8_4_;
+      *(uint *)&state->field_0x8 = *(uint *)&state->field_0x8 | 1;
+      *(undefined8 *)&state->field_0x400 = local_b8._0_8_;
+      *(undefined4 *)&state->field_0x408 = local_b8._8_4_;
+      *(uint *)&state->field_0xc = *(uint *)&state->field_0xc | 1;
+      if (pGVar9->vertexBuffer == (ID3D12Resource *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0xbf,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->vertexBuffer)) == 0 ))","%s");
       }
-      if (pGVar3 == (GfxCmdBufState *)0x0) {
+      if (state == (GfxCmdBufState *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x712,
                            ASSERT_TYPE_ASSERT,"(state)","%s");
       }
-      if (((pGVar3->streams[0].buffer != pGVar13->vertexBuffer) || (pGVar3->streams[0].offset != 0))
-         || (pGVar3->streams[0].stride != 8)) {
-        pGVar3->streams[0].buffer = pGVar13->vertexBuffer;
-        pGVar3->streams[0].offset = 0;
-        pGVar3->streams[0].stride = 8;
-        pGVar3->streamVersions[0] = pGVar3->streamVersions[0] + 1;
+      if (((state->streams[0].buffer != pGVar9->vertexBuffer) || (state->streams[0].offset != 0)) ||
+         (state->streams[0].stride != 8)) {
+        state->streams[0].buffer = pGVar9->vertexBuffer;
+        state->streams[0].offset = 0;
+        state->streams[0].stride = 8;
+        state->streamVersions[0] = state->streamVersions[0] + 1;
       }
-      R_FlushStreamSources(pGVar3,(uint)pGVar13->vertexCount);
-      GVar2 = param_2->source->viewStatsTarget;
-      local_90.trackFrameIndex = ((param_2->source->input).data)->endSwapFrame;
-      local_90.vertexCount = (int)pGVar13->vertexCount;
-      local_90.primCount = (int)pGVar13->triCount;
-      local_90.baseIndex = (int)pGVar13->baseIndex;
+      R_FlushStreamSources(state,(uint)pGVar9->vertexCount);
+      GVar2 = context->source->viewStatsTarget;
+      local_90.trackFrameIndex = ((context->source->input).data)->endSwapFrame;
+      local_90.vertexCount = (int)pGVar9->vertexCount;
+      local_90.primCount = (int)pGVar9->triCount;
+      local_90.baseIndex = (int)pGVar9->baseIndex;
       local_90.vertIndexBase = 0;
       if (((int)GVar2 < -0x80) || (0x7f < (int)GVar2)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                            ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
       }
-      pGVar6 = param_2->state;
+      pGVar4 = context->state;
       local_90.primStatsTarget = '\x05';
       local_90.triSource = '\0';
       local_90.viewStatsTarget = (char)GVar2;
-      R_DrawIndexedPrimitive(pGVar3,&local_90);
-      pGVar13 = local_a8->current + 1;
-      local_a8->current = pGVar13;
-      bVar7 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone(local_a8);
-      pGVar10 = pGVar3;
-    } while (((!bVar7) && (pGVar10 = pGVar6, uVar1 == (pGVar13->drawGroup).packed)) &&
-            (iVar8 = R_CheckReserveBuffers(pGVar3), iVar8 != 0));
+      R_DrawIndexedPrimitive(state,&local_90);
+      pGVar9 = local_a8->current + 1;
+      local_a8->current = pGVar9;
+      bVar5 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone(local_a8);
+      state_00 = state;
+    } while (((!bVar5) && (state_00 = pGVar4, uVar1 == (pGVar9->drawGroup).packed)) &&
+            (iVar6 = R_CheckReserveBuffers(state), iVar6 != 0));
   }
-  R_SetPrimType(pGVar10,4);
+  R_SetPrimType(state_00,4);
   return;
 }
 
@@ -4897,25 +4962,26 @@ R_DrawSuperTerrainSurf_Internal<74>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
 /* WARNING: Enum "GfxConstantBufferBinding": Some values do not have unique names */
 
 void __cdecl
-R_DrawSuperTerrainSurf_Internal<75>(GfxStDrawSurfIter *param_1,GfxCmdBufContext *param_2)
+R_DrawSuperTerrainSurf_Internal<75>
+          (GfxStDrawSurfIter *superTerrainSurfIter,GfxCmdBufContext *context)
 
 {
   uint uVar1;
   GfxViewStatsTarget GVar2;
-  GfxCmdBufState *pGVar3;
-  StLightmap *pSVar4;
-  vec4_t *pvVar5;
-  GfxCmdBufState *pGVar6;
-  bool bVar7;
-  int iVar8;
-  GfxConstantBufferDesc *pGVar9;
-  GfxCmdBufState *pGVar10;
-  GfxCmdBufSourceState *pGVar11;
-  StLightmap *pSVar12;
-  GfxStDrawSurf *pGVar13;
-  StGfxSurfaceInfo *pSVar14;
-  float fVar15;
-  float fVar16;
+  GfxCmdBufState *state;
+  StLightmap *pSVar3;
+  vec4_t *orientation;
+  GfxCmdBufState *pGVar4;
+  bool bVar5;
+  int iVar6;
+  GfxConstantBufferDesc *pGVar7;
+  GfxCmdBufState *state_00;
+  GfxCmdBufSourceState *instanceData;
+  StLightmap *pSVar8;
+  GfxStDrawSurf *pGVar9;
+  StGfxSurfaceInfo *pSVar10;
+  float fVar11;
+  float scale;
   undefined1 auStackY_108 [32];
   undefined1 local_b8 [16];
   GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *local_a8;
@@ -4925,33 +4991,33 @@ R_DrawSuperTerrainSurf_Internal<75>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_108;
-  pGVar10 = param_2->state;
-  param_2->source->objectPlacement = (GfxPlacement *)0x3;
-  local_a8 = (GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)param_1;
-  R_SetPrimType(pGVar10,0x23);
-  if (pGVar10->vertDeclType != VERTDECL_TERRAIN) {
-    pGVar10->pipelineStateDirty = true;
+  state_00 = context->state;
+  context->source->objectPlacement = (GfxPlacement *)0x3;
+  local_a8 = (GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)superTerrainSurfIter;
+  R_SetPrimType(state_00,0x23);
+  if (state_00->vertDeclType != VERTDECL_TERRAIN) {
+    state_00->pipelineStateDirty = true;
   }
-  local_b8._0_8_ = param_2->source;
-  local_b8._8_8_ = param_2->state;
-  pGVar10->vertDeclType = VERTDECL_TERRAIN;
+  local_b8._0_8_ = context->source;
+  local_b8._8_8_ = context->state;
+  state_00->vertDeclType = VERTDECL_TERRAIN;
   R_SetupPassStableArgsInternal
             ((GfxCmdBufContext *)local_b8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(109)");
-  local_b8._0_8_ = param_2->source;
-  local_b8._8_8_ = param_2->state;
+  local_b8._0_8_ = context->source;
+  local_b8._8_8_ = context->state;
   R_SetupPassPerObjectArgsInternal
             ((GfxCmdBufContext *)local_b8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(110)");
-  pGVar13 = *(GfxStDrawSurf **)param_1;
-  pSVar12 = (StLightmap *)0x0;
-  uVar1 = (pGVar13->drawGroup).packed;
-  iVar8 = R_CheckReserveBuffers(pGVar10);
-  if (iVar8 != 0) {
-    fVar15 = 4096.0;
-    fVar16 = 1.0;
+  pGVar9 = *(GfxStDrawSurf **)superTerrainSurfIter;
+  pSVar8 = (StLightmap *)0x0;
+  uVar1 = (pGVar9->drawGroup).packed;
+  iVar6 = R_CheckReserveBuffers(state_00);
+  if (iVar6 != 0) {
+    fVar11 = 4096.0;
+    scale = 1.0;
     do {
-      if ((s_stGlob.terrain)->surfaceCount <= (uint)pGVar13->surfaceIndex) {
+      if ((s_stGlob.terrain)->surfaceCount <= (uint)pGVar9->surfaceIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x84,ASSERT_TYPE_ASSERT,
@@ -4960,40 +5026,40 @@ R_DrawSuperTerrainSurf_Internal<75>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
                            "stDrawSurf->surfaceIndex doesn\'t index s_stGlob.terrain->surfaceCount\n\t%i not in [0, %i)"
                           );
       }
-      pSVar14 = s_stGlob.surfaceInfos + pGVar13->surfaceIndex;
-      if (pGVar13->indexBuffer == (ID3D12Resource *)0x0) {
+      pSVar10 = s_stGlob.surfaceInfos + pGVar9->surfaceIndex;
+      if (pGVar9->indexBuffer == (ID3D12Resource *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x87,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->indexBuffer)) == 0 ))","%s");
       }
-      pGVar3 = param_2->state;
-      R_SetIndicesWithType(pGVar3,pGVar13->indexBuffer,DXGI_FORMAT_R16_UINT);
+      state = context->state;
+      R_SetIndicesWithType(state,pGVar9->indexBuffer,DXGI_FORMAT_R16_UINT);
       R_SetVertexTextureInternal
-                (pGVar3,5,pSVar14->heightMap,(char *)0x0,
+                (state,5,pSVar10->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(140)");
       R_SetDomainTextureInternal
-                (pGVar3,5,pSVar14->heightMap,(char *)0x0,
+                (state,5,pSVar10->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(144)");
       R_SetPixelTextureInternal
-                (pGVar3,5,pSVar14->heightMap,(char *)0x0,
+                (state,5,pSVar10->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(147)");
       R_SetPixelTextureInternal
-                (pGVar3,6,pSVar14->cutoutMap,(char *)0x0,
+                (state,6,pSVar10->cutoutMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(152)");
       R_SetPixelTextureInternal
-                (pGVar3,7,pSVar14->combinedAlbedo,(char *)0x0,
+                (state,7,pSVar10->combinedAlbedo,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(157)");
       R_SetPixelTextureInternal
-                (pGVar3,8,pSVar14->combinedNog,(char *)0x0,
+                (state,8,pSVar10->combinedNog,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(158)");
-      if (pSVar14->lightmaps == (StLightmap *)0x0) {
+      if (pSVar10->lightmaps == (StLightmap *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0xa4,ASSERT_TYPE_ASSERT,"(surfaceInfo.lightmaps)","%s");
       }
-      pSVar4 = pSVar14->lightmaps;
-      if (pSVar4 != pSVar12) {
-        if (((byte)pGVar3->technique->customSamplerFlags & 7) != 7) {
+      pSVar3 = pSVar10->lightmaps;
+      if (pSVar3 != pSVar8) {
+        if (((byte)state->technique->customSamplerFlags & 7) != 7) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp"
                              ,0xa8,ASSERT_TYPE_ASSERT,
@@ -5001,83 +5067,85 @@ R_DrawSuperTerrainSurf_Internal<75>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
                              ,"%s");
         }
         R_SetPixelTextureInternal
-                  (pGVar3,2,pSVar4->images[0],(char *)0x0,
+                  (state,2,pSVar3->images[0],(char *)0x0,
                    "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(172)");
         R_SetPixelTextureInternal
-                  (pGVar3,3,pSVar4->images[1],(char *)0x0,
+                  (state,3,pSVar3->images[1],(char *)0x0,
                    "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(173)");
         R_SetPixelTextureInternal
-                  (pGVar3,4,pSVar4->images[2],(char *)0x0,
+                  (state,4,pSVar3->images[2],(char *)0x0,
                    "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(174)");
-        pSVar12 = pSVar4;
+        pSVar8 = pSVar3;
       }
-      pGVar9 = R_AllocateConstantBufferBegin(&local_a0,(CmdBufState *)pGVar3,CBUFFER_GENERIC,0x40);
-      pvVar5 = &pSVar14->placement->quat;
-      local_b8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar9->bufferSize >> 0x20);
+      pGVar7 = R_AllocateConstantBufferBegin(&local_a0,(CmdBufState *)state,CBUFFER_GENERIC,0x40);
+      orientation = &pSVar10->placement->quat;
+      local_b8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar7->bufferSize >> 0x20);
       local_b8._8_4_ = 0x30;
-      pGVar11 = (GfxCmdBufSourceState *)((longlong)pGVar9->bufferData + 0xfU & 0xfffffffffffffff0);
-      local_78.v[0] = (int)(fVar15 * pvVar5[1].v[0]);
-      local_78.v[1] = (int)(fVar15 * *(float *)((longlong)pvVar5 + 0x14));
-      local_78.v[2] = (int)(fVar15 * *(float *)((longlong)pvVar5 + 0x18));
-      local_b8._0_8_ = pGVar11;
+      instanceData = (GfxCmdBufSourceState *)
+                     ((longlong)pGVar7->bufferData + 0xfU & 0xfffffffffffffff0);
+      local_78.v[0] = (int)(fVar11 * orientation[1].v[0]);
+      local_78.v[1] = (int)(fVar11 * *(float *)((longlong)orientation + 0x14));
+      local_78.v[2] = (int)(fVar11 * *(float *)((longlong)orientation + 0x18));
+      local_b8._0_8_ = instanceData;
       R_SetPreciseWorldMatrixInstanceDataFromPrecise
-                ((GfxBaseInstanceData *)pGVar11,&local_78,pvVar5,fVar16);
-      *(uint *)((longlong)&(pGVar11->matrices).matrix[0].m + 0x20) = (uint)pGVar13->tileDataIndex;
-      R_AllocateConstantBufferEnd((CmdBufState *)pGVar3,(GfxConstantBufferDesc *)local_b8);
-      *(undefined8 *)&pGVar3->field_0x10 = local_b8._0_8_;
-      *(undefined4 *)&pGVar3->field_0x18 = local_b8._8_4_;
-      *(uint *)pGVar3 = *(uint *)pGVar3 | 1;
-      *(undefined8 *)&pGVar3->field_0x160 = local_b8._0_8_;
-      *(undefined4 *)&pGVar3->field_0x168 = local_b8._8_4_;
-      *(uint *)&pGVar3->field_0x4 = *(uint *)&pGVar3->field_0x4 | 1;
-      *(undefined8 *)&pGVar3->field_0x2b0 = local_b8._0_8_;
-      *(undefined4 *)&pGVar3->field_0x2b8 = local_b8._8_4_;
-      *(uint *)&pGVar3->field_0x8 = *(uint *)&pGVar3->field_0x8 | 1;
-      *(undefined8 *)&pGVar3->field_0x400 = local_b8._0_8_;
-      *(undefined4 *)&pGVar3->field_0x408 = local_b8._8_4_;
-      *(uint *)&pGVar3->field_0xc = *(uint *)&pGVar3->field_0xc | 1;
-      if (pGVar13->vertexBuffer == (ID3D12Resource *)0x0) {
+                ((GfxBaseInstanceData *)instanceData,&local_78,orientation,scale);
+      *(uint *)((longlong)&(instanceData->matrices).matrix[0].m + 0x20) =
+           (uint)pGVar9->tileDataIndex;
+      R_AllocateConstantBufferEnd((CmdBufState *)state,(GfxConstantBufferDesc *)local_b8);
+      *(undefined8 *)&state->field_0x10 = local_b8._0_8_;
+      *(undefined4 *)&state->field_0x18 = local_b8._8_4_;
+      *(uint *)state = *(uint *)state | 1;
+      *(undefined8 *)&state->field_0x160 = local_b8._0_8_;
+      *(undefined4 *)&state->field_0x168 = local_b8._8_4_;
+      *(uint *)&state->field_0x4 = *(uint *)&state->field_0x4 | 1;
+      *(undefined8 *)&state->field_0x2b0 = local_b8._0_8_;
+      *(undefined4 *)&state->field_0x2b8 = local_b8._8_4_;
+      *(uint *)&state->field_0x8 = *(uint *)&state->field_0x8 | 1;
+      *(undefined8 *)&state->field_0x400 = local_b8._0_8_;
+      *(undefined4 *)&state->field_0x408 = local_b8._8_4_;
+      *(uint *)&state->field_0xc = *(uint *)&state->field_0xc | 1;
+      if (pGVar9->vertexBuffer == (ID3D12Resource *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0xbf,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->vertexBuffer)) == 0 ))","%s");
       }
-      if (pGVar3 == (GfxCmdBufState *)0x0) {
+      if (state == (GfxCmdBufState *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x712,
                            ASSERT_TYPE_ASSERT,"(state)","%s");
       }
-      if (((pGVar3->streams[0].buffer != pGVar13->vertexBuffer) || (pGVar3->streams[0].offset != 0))
-         || (pGVar3->streams[0].stride != 8)) {
-        pGVar3->streams[0].buffer = pGVar13->vertexBuffer;
-        pGVar3->streams[0].offset = 0;
-        pGVar3->streams[0].stride = 8;
-        pGVar3->streamVersions[0] = pGVar3->streamVersions[0] + 1;
+      if (((state->streams[0].buffer != pGVar9->vertexBuffer) || (state->streams[0].offset != 0)) ||
+         (state->streams[0].stride != 8)) {
+        state->streams[0].buffer = pGVar9->vertexBuffer;
+        state->streams[0].offset = 0;
+        state->streams[0].stride = 8;
+        state->streamVersions[0] = state->streamVersions[0] + 1;
       }
-      R_FlushStreamSources(pGVar3,(uint)pGVar13->vertexCount);
-      GVar2 = param_2->source->viewStatsTarget;
-      local_90.trackFrameIndex = ((param_2->source->input).data)->endSwapFrame;
-      local_90.vertexCount = (int)pGVar13->vertexCount;
-      local_90.primCount = (int)pGVar13->triCount;
-      local_90.baseIndex = (int)pGVar13->baseIndex;
+      R_FlushStreamSources(state,(uint)pGVar9->vertexCount);
+      GVar2 = context->source->viewStatsTarget;
+      local_90.trackFrameIndex = ((context->source->input).data)->endSwapFrame;
+      local_90.vertexCount = (int)pGVar9->vertexCount;
+      local_90.primCount = (int)pGVar9->triCount;
+      local_90.baseIndex = (int)pGVar9->baseIndex;
       local_90.vertIndexBase = 0;
       if (((int)GVar2 < -0x80) || (0x7f < (int)GVar2)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                            ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
       }
-      pGVar6 = param_2->state;
+      pGVar4 = context->state;
       local_90.primStatsTarget = '\x05';
       local_90.triSource = '\0';
       local_90.viewStatsTarget = (char)GVar2;
-      R_DrawIndexedPrimitive(pGVar3,&local_90);
-      pGVar13 = local_a8->current + 1;
-      local_a8->current = pGVar13;
-      bVar7 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone(local_a8);
-      pGVar10 = pGVar3;
-    } while (((!bVar7) && (pGVar10 = pGVar6, uVar1 == (pGVar13->drawGroup).packed)) &&
-            (iVar8 = R_CheckReserveBuffers(pGVar3), iVar8 != 0));
+      R_DrawIndexedPrimitive(state,&local_90);
+      pGVar9 = local_a8->current + 1;
+      local_a8->current = pGVar9;
+      bVar5 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone(local_a8);
+      state_00 = state;
+    } while (((!bVar5) && (state_00 = pGVar4, uVar1 == (pGVar9->drawGroup).packed)) &&
+            (iVar6 = R_CheckReserveBuffers(state), iVar6 != 0));
   }
-  R_SetPrimType(pGVar10,4);
+  R_SetPrimType(state_00,4);
   return;
 }
 
@@ -5107,25 +5175,26 @@ R_DrawSuperTerrainSurf_Internal<75>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
 /* WARNING: Enum "GfxConstantBufferBinding": Some values do not have unique names */
 
 void __cdecl
-R_DrawSuperTerrainSurf_Internal<76>(GfxStDrawSurfIter *param_1,GfxCmdBufContext *param_2)
+R_DrawSuperTerrainSurf_Internal<76>
+          (GfxStDrawSurfIter *superTerrainSurfIter,GfxCmdBufContext *context)
 
 {
   uint uVar1;
   GfxViewStatsTarget GVar2;
-  GfxCmdBufState *pGVar3;
-  StLightmap *pSVar4;
-  vec4_t *pvVar5;
-  GfxCmdBufState *pGVar6;
-  bool bVar7;
-  int iVar8;
-  GfxConstantBufferDesc *pGVar9;
-  GfxCmdBufState *pGVar10;
-  GfxCmdBufSourceState *pGVar11;
-  StLightmap *pSVar12;
-  GfxStDrawSurf *pGVar13;
-  StGfxSurfaceInfo *pSVar14;
-  float fVar15;
-  float fVar16;
+  GfxCmdBufState *state;
+  StLightmap *pSVar3;
+  vec4_t *orientation;
+  GfxCmdBufState *pGVar4;
+  bool bVar5;
+  int iVar6;
+  GfxConstantBufferDesc *pGVar7;
+  GfxCmdBufState *state_00;
+  GfxCmdBufSourceState *instanceData;
+  StLightmap *pSVar8;
+  GfxStDrawSurf *pGVar9;
+  StGfxSurfaceInfo *pSVar10;
+  float fVar11;
+  float scale;
   undefined1 auStackY_108 [32];
   undefined1 local_b8 [16];
   GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *local_a8;
@@ -5135,33 +5204,33 @@ R_DrawSuperTerrainSurf_Internal<76>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_108;
-  pGVar10 = param_2->state;
-  param_2->source->objectPlacement = (GfxPlacement *)0x3;
-  local_a8 = (GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)param_1;
-  R_SetPrimType(pGVar10,0x23);
-  if (pGVar10->vertDeclType != VERTDECL_TERRAIN_GPU_GEN_STREAM) {
-    pGVar10->pipelineStateDirty = true;
+  state_00 = context->state;
+  context->source->objectPlacement = (GfxPlacement *)0x3;
+  local_a8 = (GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)superTerrainSurfIter;
+  R_SetPrimType(state_00,0x23);
+  if (state_00->vertDeclType != VERTDECL_TERRAIN_GPU_GEN_STREAM) {
+    state_00->pipelineStateDirty = true;
   }
-  local_b8._0_8_ = param_2->source;
-  local_b8._8_8_ = param_2->state;
-  pGVar10->vertDeclType = VERTDECL_TERRAIN_GPU_GEN_STREAM;
+  local_b8._0_8_ = context->source;
+  local_b8._8_8_ = context->state;
+  state_00->vertDeclType = VERTDECL_TERRAIN_GPU_GEN_STREAM;
   R_SetupPassStableArgsInternal
             ((GfxCmdBufContext *)local_b8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(109)");
-  local_b8._0_8_ = param_2->source;
-  local_b8._8_8_ = param_2->state;
+  local_b8._0_8_ = context->source;
+  local_b8._8_8_ = context->state;
   R_SetupPassPerObjectArgsInternal
             ((GfxCmdBufContext *)local_b8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(110)");
-  pGVar13 = *(GfxStDrawSurf **)param_1;
-  pSVar12 = (StLightmap *)0x0;
-  uVar1 = (pGVar13->drawGroup).packed;
-  iVar8 = R_CheckReserveBuffers(pGVar10);
-  if (iVar8 != 0) {
-    fVar15 = 4096.0;
-    fVar16 = 1.0;
+  pGVar9 = *(GfxStDrawSurf **)superTerrainSurfIter;
+  pSVar8 = (StLightmap *)0x0;
+  uVar1 = (pGVar9->drawGroup).packed;
+  iVar6 = R_CheckReserveBuffers(state_00);
+  if (iVar6 != 0) {
+    fVar11 = 4096.0;
+    scale = 1.0;
     do {
-      if ((s_stGlob.terrain)->surfaceCount <= (uint)pGVar13->surfaceIndex) {
+      if ((s_stGlob.terrain)->surfaceCount <= (uint)pGVar9->surfaceIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x84,ASSERT_TYPE_ASSERT,
@@ -5170,31 +5239,31 @@ R_DrawSuperTerrainSurf_Internal<76>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
                            "stDrawSurf->surfaceIndex doesn\'t index s_stGlob.terrain->surfaceCount\n\t%i not in [0, %i)"
                           );
       }
-      pSVar14 = s_stGlob.surfaceInfos + pGVar13->surfaceIndex;
-      if (pGVar13->indexBuffer == (ID3D12Resource *)0x0) {
+      pSVar10 = s_stGlob.surfaceInfos + pGVar9->surfaceIndex;
+      if (pGVar9->indexBuffer == (ID3D12Resource *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x87,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->indexBuffer)) == 0 ))","%s");
       }
-      pGVar3 = param_2->state;
-      R_SetIndicesWithType(pGVar3,pGVar13->indexBuffer,DXGI_FORMAT_R16_UINT);
+      state = context->state;
+      R_SetIndicesWithType(state,pGVar9->indexBuffer,DXGI_FORMAT_R16_UINT);
       R_SetVertexTextureInternal
-                (pGVar3,5,pSVar14->heightMap,(char *)0x0,
+                (state,5,pSVar10->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(140)");
       R_SetDomainTextureInternal
-                (pGVar3,5,pSVar14->heightMap,(char *)0x0,
+                (state,5,pSVar10->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(144)");
       R_SetPixelTextureInternal
-                (pGVar3,5,pSVar14->heightMap,(char *)0x0,
+                (state,5,pSVar10->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(147)");
-      if (pSVar14->lightmaps == (StLightmap *)0x0) {
+      if (pSVar10->lightmaps == (StLightmap *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0xa4,ASSERT_TYPE_ASSERT,"(surfaceInfo.lightmaps)","%s");
       }
-      pSVar4 = pSVar14->lightmaps;
-      if (pSVar4 != pSVar12) {
-        if (((byte)pGVar3->technique->customSamplerFlags & 7) != 7) {
+      pSVar3 = pSVar10->lightmaps;
+      if (pSVar3 != pSVar8) {
+        if (((byte)state->technique->customSamplerFlags & 7) != 7) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp"
                              ,0xa8,ASSERT_TYPE_ASSERT,
@@ -5202,83 +5271,85 @@ R_DrawSuperTerrainSurf_Internal<76>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
                              ,"%s");
         }
         R_SetPixelTextureInternal
-                  (pGVar3,2,pSVar4->images[0],(char *)0x0,
+                  (state,2,pSVar3->images[0],(char *)0x0,
                    "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(172)");
         R_SetPixelTextureInternal
-                  (pGVar3,3,pSVar4->images[1],(char *)0x0,
+                  (state,3,pSVar3->images[1],(char *)0x0,
                    "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(173)");
         R_SetPixelTextureInternal
-                  (pGVar3,4,pSVar4->images[2],(char *)0x0,
+                  (state,4,pSVar3->images[2],(char *)0x0,
                    "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(174)");
-        pSVar12 = pSVar4;
+        pSVar8 = pSVar3;
       }
-      pGVar9 = R_AllocateConstantBufferBegin(&local_a0,(CmdBufState *)pGVar3,CBUFFER_GENERIC,0x40);
-      pvVar5 = &pSVar14->placement->quat;
-      local_b8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar9->bufferSize >> 0x20);
+      pGVar7 = R_AllocateConstantBufferBegin(&local_a0,(CmdBufState *)state,CBUFFER_GENERIC,0x40);
+      orientation = &pSVar10->placement->quat;
+      local_b8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar7->bufferSize >> 0x20);
       local_b8._8_4_ = 0x30;
-      pGVar11 = (GfxCmdBufSourceState *)((longlong)pGVar9->bufferData + 0xfU & 0xfffffffffffffff0);
-      local_78.v[0] = (int)(fVar15 * pvVar5[1].v[0]);
-      local_78.v[1] = (int)(fVar15 * *(float *)((longlong)pvVar5 + 0x14));
-      local_78.v[2] = (int)(fVar15 * *(float *)((longlong)pvVar5 + 0x18));
-      local_b8._0_8_ = pGVar11;
+      instanceData = (GfxCmdBufSourceState *)
+                     ((longlong)pGVar7->bufferData + 0xfU & 0xfffffffffffffff0);
+      local_78.v[0] = (int)(fVar11 * orientation[1].v[0]);
+      local_78.v[1] = (int)(fVar11 * *(float *)((longlong)orientation + 0x14));
+      local_78.v[2] = (int)(fVar11 * *(float *)((longlong)orientation + 0x18));
+      local_b8._0_8_ = instanceData;
       R_SetPreciseWorldMatrixInstanceDataFromPrecise
-                ((GfxBaseInstanceData *)pGVar11,&local_78,pvVar5,fVar16);
-      *(uint *)((longlong)&(pGVar11->matrices).matrix[0].m + 0x20) = (uint)pGVar13->tileDataIndex;
-      R_AllocateConstantBufferEnd((CmdBufState *)pGVar3,(GfxConstantBufferDesc *)local_b8);
-      *(undefined8 *)&pGVar3->field_0x10 = local_b8._0_8_;
-      *(undefined4 *)&pGVar3->field_0x18 = local_b8._8_4_;
-      *(uint *)pGVar3 = *(uint *)pGVar3 | 1;
-      *(undefined8 *)&pGVar3->field_0x160 = local_b8._0_8_;
-      *(undefined4 *)&pGVar3->field_0x168 = local_b8._8_4_;
-      *(uint *)&pGVar3->field_0x4 = *(uint *)&pGVar3->field_0x4 | 1;
-      *(undefined8 *)&pGVar3->field_0x2b0 = local_b8._0_8_;
-      *(undefined4 *)&pGVar3->field_0x2b8 = local_b8._8_4_;
-      *(uint *)&pGVar3->field_0x8 = *(uint *)&pGVar3->field_0x8 | 1;
-      *(undefined8 *)&pGVar3->field_0x400 = local_b8._0_8_;
-      *(undefined4 *)&pGVar3->field_0x408 = local_b8._8_4_;
-      *(uint *)&pGVar3->field_0xc = *(uint *)&pGVar3->field_0xc | 1;
-      if (pGVar13->vertexBuffer == (ID3D12Resource *)0x0) {
+                ((GfxBaseInstanceData *)instanceData,&local_78,orientation,scale);
+      *(uint *)((longlong)&(instanceData->matrices).matrix[0].m + 0x20) =
+           (uint)pGVar9->tileDataIndex;
+      R_AllocateConstantBufferEnd((CmdBufState *)state,(GfxConstantBufferDesc *)local_b8);
+      *(undefined8 *)&state->field_0x10 = local_b8._0_8_;
+      *(undefined4 *)&state->field_0x18 = local_b8._8_4_;
+      *(uint *)state = *(uint *)state | 1;
+      *(undefined8 *)&state->field_0x160 = local_b8._0_8_;
+      *(undefined4 *)&state->field_0x168 = local_b8._8_4_;
+      *(uint *)&state->field_0x4 = *(uint *)&state->field_0x4 | 1;
+      *(undefined8 *)&state->field_0x2b0 = local_b8._0_8_;
+      *(undefined4 *)&state->field_0x2b8 = local_b8._8_4_;
+      *(uint *)&state->field_0x8 = *(uint *)&state->field_0x8 | 1;
+      *(undefined8 *)&state->field_0x400 = local_b8._0_8_;
+      *(undefined4 *)&state->field_0x408 = local_b8._8_4_;
+      *(uint *)&state->field_0xc = *(uint *)&state->field_0xc | 1;
+      if (pGVar9->vertexBuffer == (ID3D12Resource *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0xbf,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->vertexBuffer)) == 0 ))","%s");
       }
-      if (pGVar3 == (GfxCmdBufState *)0x0) {
+      if (state == (GfxCmdBufState *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x712,
                            ASSERT_TYPE_ASSERT,"(state)","%s");
       }
-      if (((pGVar3->streams[0].buffer != pGVar13->vertexBuffer) || (pGVar3->streams[0].offset != 0))
-         || (pGVar3->streams[0].stride != 4)) {
-        pGVar3->streams[0].buffer = pGVar13->vertexBuffer;
-        pGVar3->streams[0].offset = 0;
-        pGVar3->streams[0].stride = 4;
-        pGVar3->streamVersions[0] = pGVar3->streamVersions[0] + 1;
+      if (((state->streams[0].buffer != pGVar9->vertexBuffer) || (state->streams[0].offset != 0)) ||
+         (state->streams[0].stride != 4)) {
+        state->streams[0].buffer = pGVar9->vertexBuffer;
+        state->streams[0].offset = 0;
+        state->streams[0].stride = 4;
+        state->streamVersions[0] = state->streamVersions[0] + 1;
       }
-      R_FlushStreamSources(pGVar3,(uint)pGVar13->vertexCount);
-      GVar2 = param_2->source->viewStatsTarget;
-      local_90.trackFrameIndex = ((param_2->source->input).data)->endSwapFrame;
-      local_90.vertexCount = (int)pGVar13->vertexCount;
-      local_90.primCount = (int)pGVar13->triCount;
-      local_90.baseIndex = (int)pGVar13->baseIndex;
+      R_FlushStreamSources(state,(uint)pGVar9->vertexCount);
+      GVar2 = context->source->viewStatsTarget;
+      local_90.trackFrameIndex = ((context->source->input).data)->endSwapFrame;
+      local_90.vertexCount = (int)pGVar9->vertexCount;
+      local_90.primCount = (int)pGVar9->triCount;
+      local_90.baseIndex = (int)pGVar9->baseIndex;
       local_90.vertIndexBase = 0;
       if (((int)GVar2 < -0x80) || (0x7f < (int)GVar2)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                            ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
       }
-      pGVar6 = param_2->state;
+      pGVar4 = context->state;
       local_90.primStatsTarget = '\x05';
       local_90.triSource = '\0';
       local_90.viewStatsTarget = (char)GVar2;
-      R_DrawIndexedPrimitive(pGVar3,&local_90);
-      pGVar13 = local_a8->current + 1;
-      local_a8->current = pGVar13;
-      bVar7 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone(local_a8);
-      pGVar10 = pGVar3;
-    } while (((!bVar7) && (pGVar10 = pGVar6, uVar1 == (pGVar13->drawGroup).packed)) &&
-            (iVar8 = R_CheckReserveBuffers(pGVar3), iVar8 != 0));
+      R_DrawIndexedPrimitive(state,&local_90);
+      pGVar9 = local_a8->current + 1;
+      local_a8->current = pGVar9;
+      bVar5 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone(local_a8);
+      state_00 = state;
+    } while (((!bVar5) && (state_00 = pGVar4, uVar1 == (pGVar9->drawGroup).packed)) &&
+            (iVar6 = R_CheckReserveBuffers(state), iVar6 != 0));
   }
-  R_SetPrimType(pGVar10,4);
+  R_SetPrimType(state_00,4);
   return;
 }
 
@@ -5308,25 +5379,26 @@ R_DrawSuperTerrainSurf_Internal<76>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
 /* WARNING: Enum "GfxConstantBufferBinding": Some values do not have unique names */
 
 void __cdecl
-R_DrawSuperTerrainSurf_Internal<77>(GfxStDrawSurfIter *param_1,GfxCmdBufContext *param_2)
+R_DrawSuperTerrainSurf_Internal<77>
+          (GfxStDrawSurfIter *superTerrainSurfIter,GfxCmdBufContext *context)
 
 {
   uint uVar1;
   GfxViewStatsTarget GVar2;
-  GfxCmdBufState *pGVar3;
-  StLightmap *pSVar4;
-  vec4_t *pvVar5;
-  GfxCmdBufState *pGVar6;
-  bool bVar7;
-  int iVar8;
-  GfxConstantBufferDesc *pGVar9;
-  GfxCmdBufState *pGVar10;
-  GfxCmdBufSourceState *pGVar11;
-  StLightmap *pSVar12;
-  GfxStDrawSurf *pGVar13;
-  StGfxSurfaceInfo *pSVar14;
-  float fVar15;
-  float fVar16;
+  GfxCmdBufState *state;
+  StLightmap *pSVar3;
+  vec4_t *orientation;
+  GfxCmdBufState *pGVar4;
+  bool bVar5;
+  int iVar6;
+  GfxConstantBufferDesc *pGVar7;
+  GfxCmdBufState *state_00;
+  GfxCmdBufSourceState *instanceData;
+  StLightmap *pSVar8;
+  GfxStDrawSurf *pGVar9;
+  StGfxSurfaceInfo *pSVar10;
+  float fVar11;
+  float scale;
   undefined1 auStackY_108 [32];
   undefined1 local_b8 [16];
   GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *local_a8;
@@ -5336,33 +5408,33 @@ R_DrawSuperTerrainSurf_Internal<77>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_108;
-  pGVar10 = param_2->state;
-  param_2->source->objectPlacement = (GfxPlacement *)0x3;
-  local_a8 = (GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)param_1;
-  R_SetPrimType(pGVar10,0x23);
-  if (pGVar10->vertDeclType != VERTDECL_TERRAIN_GPU_GEN_STREAM) {
-    pGVar10->pipelineStateDirty = true;
+  state_00 = context->state;
+  context->source->objectPlacement = (GfxPlacement *)0x3;
+  local_a8 = (GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)superTerrainSurfIter;
+  R_SetPrimType(state_00,0x23);
+  if (state_00->vertDeclType != VERTDECL_TERRAIN_GPU_GEN_STREAM) {
+    state_00->pipelineStateDirty = true;
   }
-  local_b8._0_8_ = param_2->source;
-  local_b8._8_8_ = param_2->state;
-  pGVar10->vertDeclType = VERTDECL_TERRAIN_GPU_GEN_STREAM;
+  local_b8._0_8_ = context->source;
+  local_b8._8_8_ = context->state;
+  state_00->vertDeclType = VERTDECL_TERRAIN_GPU_GEN_STREAM;
   R_SetupPassStableArgsInternal
             ((GfxCmdBufContext *)local_b8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(109)");
-  local_b8._0_8_ = param_2->source;
-  local_b8._8_8_ = param_2->state;
+  local_b8._0_8_ = context->source;
+  local_b8._8_8_ = context->state;
   R_SetupPassPerObjectArgsInternal
             ((GfxCmdBufContext *)local_b8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(110)");
-  pGVar13 = *(GfxStDrawSurf **)param_1;
-  pSVar12 = (StLightmap *)0x0;
-  uVar1 = (pGVar13->drawGroup).packed;
-  iVar8 = R_CheckReserveBuffers(pGVar10);
-  if (iVar8 != 0) {
-    fVar15 = 4096.0;
-    fVar16 = 1.0;
+  pGVar9 = *(GfxStDrawSurf **)superTerrainSurfIter;
+  pSVar8 = (StLightmap *)0x0;
+  uVar1 = (pGVar9->drawGroup).packed;
+  iVar6 = R_CheckReserveBuffers(state_00);
+  if (iVar6 != 0) {
+    fVar11 = 4096.0;
+    scale = 1.0;
     do {
-      if ((s_stGlob.terrain)->surfaceCount <= (uint)pGVar13->surfaceIndex) {
+      if ((s_stGlob.terrain)->surfaceCount <= (uint)pGVar9->surfaceIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x84,ASSERT_TYPE_ASSERT,
@@ -5371,34 +5443,34 @@ R_DrawSuperTerrainSurf_Internal<77>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
                            "stDrawSurf->surfaceIndex doesn\'t index s_stGlob.terrain->surfaceCount\n\t%i not in [0, %i)"
                           );
       }
-      pSVar14 = s_stGlob.surfaceInfos + pGVar13->surfaceIndex;
-      if (pGVar13->indexBuffer == (ID3D12Resource *)0x0) {
+      pSVar10 = s_stGlob.surfaceInfos + pGVar9->surfaceIndex;
+      if (pGVar9->indexBuffer == (ID3D12Resource *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x87,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->indexBuffer)) == 0 ))","%s");
       }
-      pGVar3 = param_2->state;
-      R_SetIndicesWithType(pGVar3,pGVar13->indexBuffer,DXGI_FORMAT_R16_UINT);
+      state = context->state;
+      R_SetIndicesWithType(state,pGVar9->indexBuffer,DXGI_FORMAT_R16_UINT);
       R_SetVertexTextureInternal
-                (pGVar3,5,pSVar14->heightMap,(char *)0x0,
+                (state,5,pSVar10->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(140)");
       R_SetDomainTextureInternal
-                (pGVar3,5,pSVar14->heightMap,(char *)0x0,
+                (state,5,pSVar10->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(144)");
       R_SetPixelTextureInternal
-                (pGVar3,5,pSVar14->heightMap,(char *)0x0,
+                (state,5,pSVar10->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(147)");
       R_SetPixelTextureInternal
-                (pGVar3,6,pSVar14->cutoutMap,(char *)0x0,
+                (state,6,pSVar10->cutoutMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(152)");
-      if (pSVar14->lightmaps == (StLightmap *)0x0) {
+      if (pSVar10->lightmaps == (StLightmap *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0xa4,ASSERT_TYPE_ASSERT,"(surfaceInfo.lightmaps)","%s");
       }
-      pSVar4 = pSVar14->lightmaps;
-      if (pSVar4 != pSVar12) {
-        if (((byte)pGVar3->technique->customSamplerFlags & 7) != 7) {
+      pSVar3 = pSVar10->lightmaps;
+      if (pSVar3 != pSVar8) {
+        if (((byte)state->technique->customSamplerFlags & 7) != 7) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp"
                              ,0xa8,ASSERT_TYPE_ASSERT,
@@ -5406,83 +5478,85 @@ R_DrawSuperTerrainSurf_Internal<77>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
                              ,"%s");
         }
         R_SetPixelTextureInternal
-                  (pGVar3,2,pSVar4->images[0],(char *)0x0,
+                  (state,2,pSVar3->images[0],(char *)0x0,
                    "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(172)");
         R_SetPixelTextureInternal
-                  (pGVar3,3,pSVar4->images[1],(char *)0x0,
+                  (state,3,pSVar3->images[1],(char *)0x0,
                    "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(173)");
         R_SetPixelTextureInternal
-                  (pGVar3,4,pSVar4->images[2],(char *)0x0,
+                  (state,4,pSVar3->images[2],(char *)0x0,
                    "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(174)");
-        pSVar12 = pSVar4;
+        pSVar8 = pSVar3;
       }
-      pGVar9 = R_AllocateConstantBufferBegin(&local_a0,(CmdBufState *)pGVar3,CBUFFER_GENERIC,0x40);
-      pvVar5 = &pSVar14->placement->quat;
-      local_b8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar9->bufferSize >> 0x20);
+      pGVar7 = R_AllocateConstantBufferBegin(&local_a0,(CmdBufState *)state,CBUFFER_GENERIC,0x40);
+      orientation = &pSVar10->placement->quat;
+      local_b8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar7->bufferSize >> 0x20);
       local_b8._8_4_ = 0x30;
-      pGVar11 = (GfxCmdBufSourceState *)((longlong)pGVar9->bufferData + 0xfU & 0xfffffffffffffff0);
-      local_78.v[0] = (int)(fVar15 * pvVar5[1].v[0]);
-      local_78.v[1] = (int)(fVar15 * *(float *)((longlong)pvVar5 + 0x14));
-      local_78.v[2] = (int)(fVar15 * *(float *)((longlong)pvVar5 + 0x18));
-      local_b8._0_8_ = pGVar11;
+      instanceData = (GfxCmdBufSourceState *)
+                     ((longlong)pGVar7->bufferData + 0xfU & 0xfffffffffffffff0);
+      local_78.v[0] = (int)(fVar11 * orientation[1].v[0]);
+      local_78.v[1] = (int)(fVar11 * *(float *)((longlong)orientation + 0x14));
+      local_78.v[2] = (int)(fVar11 * *(float *)((longlong)orientation + 0x18));
+      local_b8._0_8_ = instanceData;
       R_SetPreciseWorldMatrixInstanceDataFromPrecise
-                ((GfxBaseInstanceData *)pGVar11,&local_78,pvVar5,fVar16);
-      *(uint *)((longlong)&(pGVar11->matrices).matrix[0].m + 0x20) = (uint)pGVar13->tileDataIndex;
-      R_AllocateConstantBufferEnd((CmdBufState *)pGVar3,(GfxConstantBufferDesc *)local_b8);
-      *(undefined8 *)&pGVar3->field_0x10 = local_b8._0_8_;
-      *(undefined4 *)&pGVar3->field_0x18 = local_b8._8_4_;
-      *(uint *)pGVar3 = *(uint *)pGVar3 | 1;
-      *(undefined8 *)&pGVar3->field_0x160 = local_b8._0_8_;
-      *(undefined4 *)&pGVar3->field_0x168 = local_b8._8_4_;
-      *(uint *)&pGVar3->field_0x4 = *(uint *)&pGVar3->field_0x4 | 1;
-      *(undefined8 *)&pGVar3->field_0x2b0 = local_b8._0_8_;
-      *(undefined4 *)&pGVar3->field_0x2b8 = local_b8._8_4_;
-      *(uint *)&pGVar3->field_0x8 = *(uint *)&pGVar3->field_0x8 | 1;
-      *(undefined8 *)&pGVar3->field_0x400 = local_b8._0_8_;
-      *(undefined4 *)&pGVar3->field_0x408 = local_b8._8_4_;
-      *(uint *)&pGVar3->field_0xc = *(uint *)&pGVar3->field_0xc | 1;
-      if (pGVar13->vertexBuffer == (ID3D12Resource *)0x0) {
+                ((GfxBaseInstanceData *)instanceData,&local_78,orientation,scale);
+      *(uint *)((longlong)&(instanceData->matrices).matrix[0].m + 0x20) =
+           (uint)pGVar9->tileDataIndex;
+      R_AllocateConstantBufferEnd((CmdBufState *)state,(GfxConstantBufferDesc *)local_b8);
+      *(undefined8 *)&state->field_0x10 = local_b8._0_8_;
+      *(undefined4 *)&state->field_0x18 = local_b8._8_4_;
+      *(uint *)state = *(uint *)state | 1;
+      *(undefined8 *)&state->field_0x160 = local_b8._0_8_;
+      *(undefined4 *)&state->field_0x168 = local_b8._8_4_;
+      *(uint *)&state->field_0x4 = *(uint *)&state->field_0x4 | 1;
+      *(undefined8 *)&state->field_0x2b0 = local_b8._0_8_;
+      *(undefined4 *)&state->field_0x2b8 = local_b8._8_4_;
+      *(uint *)&state->field_0x8 = *(uint *)&state->field_0x8 | 1;
+      *(undefined8 *)&state->field_0x400 = local_b8._0_8_;
+      *(undefined4 *)&state->field_0x408 = local_b8._8_4_;
+      *(uint *)&state->field_0xc = *(uint *)&state->field_0xc | 1;
+      if (pGVar9->vertexBuffer == (ID3D12Resource *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0xbf,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->vertexBuffer)) == 0 ))","%s");
       }
-      if (pGVar3 == (GfxCmdBufState *)0x0) {
+      if (state == (GfxCmdBufState *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x712,
                            ASSERT_TYPE_ASSERT,"(state)","%s");
       }
-      if (((pGVar3->streams[0].buffer != pGVar13->vertexBuffer) || (pGVar3->streams[0].offset != 0))
-         || (pGVar3->streams[0].stride != 4)) {
-        pGVar3->streams[0].buffer = pGVar13->vertexBuffer;
-        pGVar3->streams[0].offset = 0;
-        pGVar3->streams[0].stride = 4;
-        pGVar3->streamVersions[0] = pGVar3->streamVersions[0] + 1;
+      if (((state->streams[0].buffer != pGVar9->vertexBuffer) || (state->streams[0].offset != 0)) ||
+         (state->streams[0].stride != 4)) {
+        state->streams[0].buffer = pGVar9->vertexBuffer;
+        state->streams[0].offset = 0;
+        state->streams[0].stride = 4;
+        state->streamVersions[0] = state->streamVersions[0] + 1;
       }
-      R_FlushStreamSources(pGVar3,(uint)pGVar13->vertexCount);
-      GVar2 = param_2->source->viewStatsTarget;
-      local_90.trackFrameIndex = ((param_2->source->input).data)->endSwapFrame;
-      local_90.vertexCount = (int)pGVar13->vertexCount;
-      local_90.primCount = (int)pGVar13->triCount;
-      local_90.baseIndex = (int)pGVar13->baseIndex;
+      R_FlushStreamSources(state,(uint)pGVar9->vertexCount);
+      GVar2 = context->source->viewStatsTarget;
+      local_90.trackFrameIndex = ((context->source->input).data)->endSwapFrame;
+      local_90.vertexCount = (int)pGVar9->vertexCount;
+      local_90.primCount = (int)pGVar9->triCount;
+      local_90.baseIndex = (int)pGVar9->baseIndex;
       local_90.vertIndexBase = 0;
       if (((int)GVar2 < -0x80) || (0x7f < (int)GVar2)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                            ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
       }
-      pGVar6 = param_2->state;
+      pGVar4 = context->state;
       local_90.primStatsTarget = '\x05';
       local_90.triSource = '\0';
       local_90.viewStatsTarget = (char)GVar2;
-      R_DrawIndexedPrimitive(pGVar3,&local_90);
-      pGVar13 = local_a8->current + 1;
-      local_a8->current = pGVar13;
-      bVar7 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone(local_a8);
-      pGVar10 = pGVar3;
-    } while (((!bVar7) && (pGVar10 = pGVar6, uVar1 == (pGVar13->drawGroup).packed)) &&
-            (iVar8 = R_CheckReserveBuffers(pGVar3), iVar8 != 0));
+      R_DrawIndexedPrimitive(state,&local_90);
+      pGVar9 = local_a8->current + 1;
+      local_a8->current = pGVar9;
+      bVar5 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone(local_a8);
+      state_00 = state;
+    } while (((!bVar5) && (state_00 = pGVar4, uVar1 == (pGVar9->drawGroup).packed)) &&
+            (iVar6 = R_CheckReserveBuffers(state), iVar6 != 0));
   }
-  R_SetPrimType(pGVar10,4);
+  R_SetPrimType(state_00,4);
   return;
 }
 
@@ -5512,25 +5586,26 @@ R_DrawSuperTerrainSurf_Internal<77>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
 /* WARNING: Enum "GfxConstantBufferBinding": Some values do not have unique names */
 
 void __cdecl
-R_DrawSuperTerrainSurf_Internal<78>(GfxStDrawSurfIter *param_1,GfxCmdBufContext *param_2)
+R_DrawSuperTerrainSurf_Internal<78>
+          (GfxStDrawSurfIter *superTerrainSurfIter,GfxCmdBufContext *context)
 
 {
   uint uVar1;
   GfxViewStatsTarget GVar2;
-  GfxCmdBufState *pGVar3;
-  StLightmap *pSVar4;
-  vec4_t *pvVar5;
-  GfxCmdBufState *pGVar6;
-  bool bVar7;
-  int iVar8;
-  GfxConstantBufferDesc *pGVar9;
-  GfxCmdBufState *pGVar10;
-  GfxCmdBufSourceState *pGVar11;
-  StLightmap *pSVar12;
-  GfxStDrawSurf *pGVar13;
-  StGfxSurfaceInfo *pSVar14;
-  float fVar15;
-  float fVar16;
+  GfxCmdBufState *state;
+  StLightmap *pSVar3;
+  vec4_t *orientation;
+  GfxCmdBufState *pGVar4;
+  bool bVar5;
+  int iVar6;
+  GfxConstantBufferDesc *pGVar7;
+  GfxCmdBufState *state_00;
+  GfxCmdBufSourceState *instanceData;
+  StLightmap *pSVar8;
+  GfxStDrawSurf *pGVar9;
+  StGfxSurfaceInfo *pSVar10;
+  float fVar11;
+  float scale;
   undefined1 auStackY_108 [32];
   undefined1 local_b8 [16];
   GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *local_a8;
@@ -5540,33 +5615,33 @@ R_DrawSuperTerrainSurf_Internal<78>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_108;
-  pGVar10 = param_2->state;
-  param_2->source->objectPlacement = (GfxPlacement *)0x3;
-  local_a8 = (GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)param_1;
-  R_SetPrimType(pGVar10,0x23);
-  if (pGVar10->vertDeclType != VERTDECL_TERRAIN_GPU_GEN_STREAM) {
-    pGVar10->pipelineStateDirty = true;
+  state_00 = context->state;
+  context->source->objectPlacement = (GfxPlacement *)0x3;
+  local_a8 = (GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)superTerrainSurfIter;
+  R_SetPrimType(state_00,0x23);
+  if (state_00->vertDeclType != VERTDECL_TERRAIN_GPU_GEN_STREAM) {
+    state_00->pipelineStateDirty = true;
   }
-  local_b8._0_8_ = param_2->source;
-  local_b8._8_8_ = param_2->state;
-  pGVar10->vertDeclType = VERTDECL_TERRAIN_GPU_GEN_STREAM;
+  local_b8._0_8_ = context->source;
+  local_b8._8_8_ = context->state;
+  state_00->vertDeclType = VERTDECL_TERRAIN_GPU_GEN_STREAM;
   R_SetupPassStableArgsInternal
             ((GfxCmdBufContext *)local_b8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(109)");
-  local_b8._0_8_ = param_2->source;
-  local_b8._8_8_ = param_2->state;
+  local_b8._0_8_ = context->source;
+  local_b8._8_8_ = context->state;
   R_SetupPassPerObjectArgsInternal
             ((GfxCmdBufContext *)local_b8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(110)");
-  pGVar13 = *(GfxStDrawSurf **)param_1;
-  pSVar12 = (StLightmap *)0x0;
-  uVar1 = (pGVar13->drawGroup).packed;
-  iVar8 = R_CheckReserveBuffers(pGVar10);
-  if (iVar8 != 0) {
-    fVar15 = 4096.0;
-    fVar16 = 1.0;
+  pGVar9 = *(GfxStDrawSurf **)superTerrainSurfIter;
+  pSVar8 = (StLightmap *)0x0;
+  uVar1 = (pGVar9->drawGroup).packed;
+  iVar6 = R_CheckReserveBuffers(state_00);
+  if (iVar6 != 0) {
+    fVar11 = 4096.0;
+    scale = 1.0;
     do {
-      if ((s_stGlob.terrain)->surfaceCount <= (uint)pGVar13->surfaceIndex) {
+      if ((s_stGlob.terrain)->surfaceCount <= (uint)pGVar9->surfaceIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x84,ASSERT_TYPE_ASSERT,
@@ -5575,37 +5650,37 @@ R_DrawSuperTerrainSurf_Internal<78>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
                            "stDrawSurf->surfaceIndex doesn\'t index s_stGlob.terrain->surfaceCount\n\t%i not in [0, %i)"
                           );
       }
-      pSVar14 = s_stGlob.surfaceInfos + pGVar13->surfaceIndex;
-      if (pGVar13->indexBuffer == (ID3D12Resource *)0x0) {
+      pSVar10 = s_stGlob.surfaceInfos + pGVar9->surfaceIndex;
+      if (pGVar9->indexBuffer == (ID3D12Resource *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x87,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->indexBuffer)) == 0 ))","%s");
       }
-      pGVar3 = param_2->state;
-      R_SetIndicesWithType(pGVar3,pGVar13->indexBuffer,DXGI_FORMAT_R16_UINT);
+      state = context->state;
+      R_SetIndicesWithType(state,pGVar9->indexBuffer,DXGI_FORMAT_R16_UINT);
       R_SetVertexTextureInternal
-                (pGVar3,5,pSVar14->heightMap,(char *)0x0,
+                (state,5,pSVar10->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(140)");
       R_SetDomainTextureInternal
-                (pGVar3,5,pSVar14->heightMap,(char *)0x0,
+                (state,5,pSVar10->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(144)");
       R_SetPixelTextureInternal
-                (pGVar3,5,pSVar14->heightMap,(char *)0x0,
+                (state,5,pSVar10->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(147)");
       R_SetPixelTextureInternal
-                (pGVar3,7,pSVar14->combinedAlbedo,(char *)0x0,
+                (state,7,pSVar10->combinedAlbedo,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(157)");
       R_SetPixelTextureInternal
-                (pGVar3,8,pSVar14->combinedNog,(char *)0x0,
+                (state,8,pSVar10->combinedNog,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(158)");
-      if (pSVar14->lightmaps == (StLightmap *)0x0) {
+      if (pSVar10->lightmaps == (StLightmap *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0xa4,ASSERT_TYPE_ASSERT,"(surfaceInfo.lightmaps)","%s");
       }
-      pSVar4 = pSVar14->lightmaps;
-      if (pSVar4 != pSVar12) {
-        if (((byte)pGVar3->technique->customSamplerFlags & 7) != 7) {
+      pSVar3 = pSVar10->lightmaps;
+      if (pSVar3 != pSVar8) {
+        if (((byte)state->technique->customSamplerFlags & 7) != 7) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp"
                              ,0xa8,ASSERT_TYPE_ASSERT,
@@ -5613,83 +5688,85 @@ R_DrawSuperTerrainSurf_Internal<78>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
                              ,"%s");
         }
         R_SetPixelTextureInternal
-                  (pGVar3,2,pSVar4->images[0],(char *)0x0,
+                  (state,2,pSVar3->images[0],(char *)0x0,
                    "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(172)");
         R_SetPixelTextureInternal
-                  (pGVar3,3,pSVar4->images[1],(char *)0x0,
+                  (state,3,pSVar3->images[1],(char *)0x0,
                    "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(173)");
         R_SetPixelTextureInternal
-                  (pGVar3,4,pSVar4->images[2],(char *)0x0,
+                  (state,4,pSVar3->images[2],(char *)0x0,
                    "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(174)");
-        pSVar12 = pSVar4;
+        pSVar8 = pSVar3;
       }
-      pGVar9 = R_AllocateConstantBufferBegin(&local_a0,(CmdBufState *)pGVar3,CBUFFER_GENERIC,0x40);
-      pvVar5 = &pSVar14->placement->quat;
-      local_b8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar9->bufferSize >> 0x20);
+      pGVar7 = R_AllocateConstantBufferBegin(&local_a0,(CmdBufState *)state,CBUFFER_GENERIC,0x40);
+      orientation = &pSVar10->placement->quat;
+      local_b8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar7->bufferSize >> 0x20);
       local_b8._8_4_ = 0x30;
-      pGVar11 = (GfxCmdBufSourceState *)((longlong)pGVar9->bufferData + 0xfU & 0xfffffffffffffff0);
-      local_78.v[0] = (int)(fVar15 * pvVar5[1].v[0]);
-      local_78.v[1] = (int)(fVar15 * *(float *)((longlong)pvVar5 + 0x14));
-      local_78.v[2] = (int)(fVar15 * *(float *)((longlong)pvVar5 + 0x18));
-      local_b8._0_8_ = pGVar11;
+      instanceData = (GfxCmdBufSourceState *)
+                     ((longlong)pGVar7->bufferData + 0xfU & 0xfffffffffffffff0);
+      local_78.v[0] = (int)(fVar11 * orientation[1].v[0]);
+      local_78.v[1] = (int)(fVar11 * *(float *)((longlong)orientation + 0x14));
+      local_78.v[2] = (int)(fVar11 * *(float *)((longlong)orientation + 0x18));
+      local_b8._0_8_ = instanceData;
       R_SetPreciseWorldMatrixInstanceDataFromPrecise
-                ((GfxBaseInstanceData *)pGVar11,&local_78,pvVar5,fVar16);
-      *(uint *)((longlong)&(pGVar11->matrices).matrix[0].m + 0x20) = (uint)pGVar13->tileDataIndex;
-      R_AllocateConstantBufferEnd((CmdBufState *)pGVar3,(GfxConstantBufferDesc *)local_b8);
-      *(undefined8 *)&pGVar3->field_0x10 = local_b8._0_8_;
-      *(undefined4 *)&pGVar3->field_0x18 = local_b8._8_4_;
-      *(uint *)pGVar3 = *(uint *)pGVar3 | 1;
-      *(undefined8 *)&pGVar3->field_0x160 = local_b8._0_8_;
-      *(undefined4 *)&pGVar3->field_0x168 = local_b8._8_4_;
-      *(uint *)&pGVar3->field_0x4 = *(uint *)&pGVar3->field_0x4 | 1;
-      *(undefined8 *)&pGVar3->field_0x2b0 = local_b8._0_8_;
-      *(undefined4 *)&pGVar3->field_0x2b8 = local_b8._8_4_;
-      *(uint *)&pGVar3->field_0x8 = *(uint *)&pGVar3->field_0x8 | 1;
-      *(undefined8 *)&pGVar3->field_0x400 = local_b8._0_8_;
-      *(undefined4 *)&pGVar3->field_0x408 = local_b8._8_4_;
-      *(uint *)&pGVar3->field_0xc = *(uint *)&pGVar3->field_0xc | 1;
-      if (pGVar13->vertexBuffer == (ID3D12Resource *)0x0) {
+                ((GfxBaseInstanceData *)instanceData,&local_78,orientation,scale);
+      *(uint *)((longlong)&(instanceData->matrices).matrix[0].m + 0x20) =
+           (uint)pGVar9->tileDataIndex;
+      R_AllocateConstantBufferEnd((CmdBufState *)state,(GfxConstantBufferDesc *)local_b8);
+      *(undefined8 *)&state->field_0x10 = local_b8._0_8_;
+      *(undefined4 *)&state->field_0x18 = local_b8._8_4_;
+      *(uint *)state = *(uint *)state | 1;
+      *(undefined8 *)&state->field_0x160 = local_b8._0_8_;
+      *(undefined4 *)&state->field_0x168 = local_b8._8_4_;
+      *(uint *)&state->field_0x4 = *(uint *)&state->field_0x4 | 1;
+      *(undefined8 *)&state->field_0x2b0 = local_b8._0_8_;
+      *(undefined4 *)&state->field_0x2b8 = local_b8._8_4_;
+      *(uint *)&state->field_0x8 = *(uint *)&state->field_0x8 | 1;
+      *(undefined8 *)&state->field_0x400 = local_b8._0_8_;
+      *(undefined4 *)&state->field_0x408 = local_b8._8_4_;
+      *(uint *)&state->field_0xc = *(uint *)&state->field_0xc | 1;
+      if (pGVar9->vertexBuffer == (ID3D12Resource *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0xbf,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->vertexBuffer)) == 0 ))","%s");
       }
-      if (pGVar3 == (GfxCmdBufState *)0x0) {
+      if (state == (GfxCmdBufState *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x712,
                            ASSERT_TYPE_ASSERT,"(state)","%s");
       }
-      if (((pGVar3->streams[0].buffer != pGVar13->vertexBuffer) || (pGVar3->streams[0].offset != 0))
-         || (pGVar3->streams[0].stride != 4)) {
-        pGVar3->streams[0].buffer = pGVar13->vertexBuffer;
-        pGVar3->streams[0].offset = 0;
-        pGVar3->streams[0].stride = 4;
-        pGVar3->streamVersions[0] = pGVar3->streamVersions[0] + 1;
+      if (((state->streams[0].buffer != pGVar9->vertexBuffer) || (state->streams[0].offset != 0)) ||
+         (state->streams[0].stride != 4)) {
+        state->streams[0].buffer = pGVar9->vertexBuffer;
+        state->streams[0].offset = 0;
+        state->streams[0].stride = 4;
+        state->streamVersions[0] = state->streamVersions[0] + 1;
       }
-      R_FlushStreamSources(pGVar3,(uint)pGVar13->vertexCount);
-      GVar2 = param_2->source->viewStatsTarget;
-      local_90.trackFrameIndex = ((param_2->source->input).data)->endSwapFrame;
-      local_90.vertexCount = (int)pGVar13->vertexCount;
-      local_90.primCount = (int)pGVar13->triCount;
-      local_90.baseIndex = (int)pGVar13->baseIndex;
+      R_FlushStreamSources(state,(uint)pGVar9->vertexCount);
+      GVar2 = context->source->viewStatsTarget;
+      local_90.trackFrameIndex = ((context->source->input).data)->endSwapFrame;
+      local_90.vertexCount = (int)pGVar9->vertexCount;
+      local_90.primCount = (int)pGVar9->triCount;
+      local_90.baseIndex = (int)pGVar9->baseIndex;
       local_90.vertIndexBase = 0;
       if (((int)GVar2 < -0x80) || (0x7f < (int)GVar2)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                            ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
       }
-      pGVar6 = param_2->state;
+      pGVar4 = context->state;
       local_90.primStatsTarget = '\x05';
       local_90.triSource = '\0';
       local_90.viewStatsTarget = (char)GVar2;
-      R_DrawIndexedPrimitive(pGVar3,&local_90);
-      pGVar13 = local_a8->current + 1;
-      local_a8->current = pGVar13;
-      bVar7 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone(local_a8);
-      pGVar10 = pGVar3;
-    } while (((!bVar7) && (pGVar10 = pGVar6, uVar1 == (pGVar13->drawGroup).packed)) &&
-            (iVar8 = R_CheckReserveBuffers(pGVar3), iVar8 != 0));
+      R_DrawIndexedPrimitive(state,&local_90);
+      pGVar9 = local_a8->current + 1;
+      local_a8->current = pGVar9;
+      bVar5 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone(local_a8);
+      state_00 = state;
+    } while (((!bVar5) && (state_00 = pGVar4, uVar1 == (pGVar9->drawGroup).packed)) &&
+            (iVar6 = R_CheckReserveBuffers(state), iVar6 != 0));
   }
-  R_SetPrimType(pGVar10,4);
+  R_SetPrimType(state_00,4);
   return;
 }
 
@@ -5719,25 +5796,26 @@ R_DrawSuperTerrainSurf_Internal<78>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
 /* WARNING: Enum "GfxConstantBufferBinding": Some values do not have unique names */
 
 void __cdecl
-R_DrawSuperTerrainSurf_Internal<79>(GfxStDrawSurfIter *param_1,GfxCmdBufContext *param_2)
+R_DrawSuperTerrainSurf_Internal<79>
+          (GfxStDrawSurfIter *superTerrainSurfIter,GfxCmdBufContext *context)
 
 {
   uint uVar1;
   GfxViewStatsTarget GVar2;
-  GfxCmdBufState *pGVar3;
-  StLightmap *pSVar4;
-  vec4_t *pvVar5;
-  GfxCmdBufState *pGVar6;
-  bool bVar7;
-  int iVar8;
-  GfxConstantBufferDesc *pGVar9;
-  GfxCmdBufState *pGVar10;
-  GfxCmdBufSourceState *pGVar11;
-  StLightmap *pSVar12;
-  GfxStDrawSurf *pGVar13;
-  StGfxSurfaceInfo *pSVar14;
-  float fVar15;
-  float fVar16;
+  GfxCmdBufState *state;
+  StLightmap *pSVar3;
+  vec4_t *orientation;
+  GfxCmdBufState *pGVar4;
+  bool bVar5;
+  int iVar6;
+  GfxConstantBufferDesc *pGVar7;
+  GfxCmdBufState *state_00;
+  GfxCmdBufSourceState *instanceData;
+  StLightmap *pSVar8;
+  GfxStDrawSurf *pGVar9;
+  StGfxSurfaceInfo *pSVar10;
+  float fVar11;
+  float scale;
   undefined1 auStackY_108 [32];
   undefined1 local_b8 [16];
   GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *local_a8;
@@ -5747,33 +5825,33 @@ R_DrawSuperTerrainSurf_Internal<79>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_108;
-  pGVar10 = param_2->state;
-  param_2->source->objectPlacement = (GfxPlacement *)0x3;
-  local_a8 = (GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)param_1;
-  R_SetPrimType(pGVar10,0x23);
-  if (pGVar10->vertDeclType != VERTDECL_TERRAIN_GPU_GEN_STREAM) {
-    pGVar10->pipelineStateDirty = true;
+  state_00 = context->state;
+  context->source->objectPlacement = (GfxPlacement *)0x3;
+  local_a8 = (GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)superTerrainSurfIter;
+  R_SetPrimType(state_00,0x23);
+  if (state_00->vertDeclType != VERTDECL_TERRAIN_GPU_GEN_STREAM) {
+    state_00->pipelineStateDirty = true;
   }
-  local_b8._0_8_ = param_2->source;
-  local_b8._8_8_ = param_2->state;
-  pGVar10->vertDeclType = VERTDECL_TERRAIN_GPU_GEN_STREAM;
+  local_b8._0_8_ = context->source;
+  local_b8._8_8_ = context->state;
+  state_00->vertDeclType = VERTDECL_TERRAIN_GPU_GEN_STREAM;
   R_SetupPassStableArgsInternal
             ((GfxCmdBufContext *)local_b8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(109)");
-  local_b8._0_8_ = param_2->source;
-  local_b8._8_8_ = param_2->state;
+  local_b8._0_8_ = context->source;
+  local_b8._8_8_ = context->state;
   R_SetupPassPerObjectArgsInternal
             ((GfxCmdBufContext *)local_b8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(110)");
-  pGVar13 = *(GfxStDrawSurf **)param_1;
-  pSVar12 = (StLightmap *)0x0;
-  uVar1 = (pGVar13->drawGroup).packed;
-  iVar8 = R_CheckReserveBuffers(pGVar10);
-  if (iVar8 != 0) {
-    fVar15 = 4096.0;
-    fVar16 = 1.0;
+  pGVar9 = *(GfxStDrawSurf **)superTerrainSurfIter;
+  pSVar8 = (StLightmap *)0x0;
+  uVar1 = (pGVar9->drawGroup).packed;
+  iVar6 = R_CheckReserveBuffers(state_00);
+  if (iVar6 != 0) {
+    fVar11 = 4096.0;
+    scale = 1.0;
     do {
-      if ((s_stGlob.terrain)->surfaceCount <= (uint)pGVar13->surfaceIndex) {
+      if ((s_stGlob.terrain)->surfaceCount <= (uint)pGVar9->surfaceIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x84,ASSERT_TYPE_ASSERT,
@@ -5782,40 +5860,40 @@ R_DrawSuperTerrainSurf_Internal<79>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
                            "stDrawSurf->surfaceIndex doesn\'t index s_stGlob.terrain->surfaceCount\n\t%i not in [0, %i)"
                           );
       }
-      pSVar14 = s_stGlob.surfaceInfos + pGVar13->surfaceIndex;
-      if (pGVar13->indexBuffer == (ID3D12Resource *)0x0) {
+      pSVar10 = s_stGlob.surfaceInfos + pGVar9->surfaceIndex;
+      if (pGVar9->indexBuffer == (ID3D12Resource *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x87,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->indexBuffer)) == 0 ))","%s");
       }
-      pGVar3 = param_2->state;
-      R_SetIndicesWithType(pGVar3,pGVar13->indexBuffer,DXGI_FORMAT_R16_UINT);
+      state = context->state;
+      R_SetIndicesWithType(state,pGVar9->indexBuffer,DXGI_FORMAT_R16_UINT);
       R_SetVertexTextureInternal
-                (pGVar3,5,pSVar14->heightMap,(char *)0x0,
+                (state,5,pSVar10->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(140)");
       R_SetDomainTextureInternal
-                (pGVar3,5,pSVar14->heightMap,(char *)0x0,
+                (state,5,pSVar10->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(144)");
       R_SetPixelTextureInternal
-                (pGVar3,5,pSVar14->heightMap,(char *)0x0,
+                (state,5,pSVar10->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(147)");
       R_SetPixelTextureInternal
-                (pGVar3,6,pSVar14->cutoutMap,(char *)0x0,
+                (state,6,pSVar10->cutoutMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(152)");
       R_SetPixelTextureInternal
-                (pGVar3,7,pSVar14->combinedAlbedo,(char *)0x0,
+                (state,7,pSVar10->combinedAlbedo,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(157)");
       R_SetPixelTextureInternal
-                (pGVar3,8,pSVar14->combinedNog,(char *)0x0,
+                (state,8,pSVar10->combinedNog,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(158)");
-      if (pSVar14->lightmaps == (StLightmap *)0x0) {
+      if (pSVar10->lightmaps == (StLightmap *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0xa4,ASSERT_TYPE_ASSERT,"(surfaceInfo.lightmaps)","%s");
       }
-      pSVar4 = pSVar14->lightmaps;
-      if (pSVar4 != pSVar12) {
-        if (((byte)pGVar3->technique->customSamplerFlags & 7) != 7) {
+      pSVar3 = pSVar10->lightmaps;
+      if (pSVar3 != pSVar8) {
+        if (((byte)state->technique->customSamplerFlags & 7) != 7) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp"
                              ,0xa8,ASSERT_TYPE_ASSERT,
@@ -5823,83 +5901,85 @@ R_DrawSuperTerrainSurf_Internal<79>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
                              ,"%s");
         }
         R_SetPixelTextureInternal
-                  (pGVar3,2,pSVar4->images[0],(char *)0x0,
+                  (state,2,pSVar3->images[0],(char *)0x0,
                    "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(172)");
         R_SetPixelTextureInternal
-                  (pGVar3,3,pSVar4->images[1],(char *)0x0,
+                  (state,3,pSVar3->images[1],(char *)0x0,
                    "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(173)");
         R_SetPixelTextureInternal
-                  (pGVar3,4,pSVar4->images[2],(char *)0x0,
+                  (state,4,pSVar3->images[2],(char *)0x0,
                    "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(174)");
-        pSVar12 = pSVar4;
+        pSVar8 = pSVar3;
       }
-      pGVar9 = R_AllocateConstantBufferBegin(&local_a0,(CmdBufState *)pGVar3,CBUFFER_GENERIC,0x40);
-      pvVar5 = &pSVar14->placement->quat;
-      local_b8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar9->bufferSize >> 0x20);
+      pGVar7 = R_AllocateConstantBufferBegin(&local_a0,(CmdBufState *)state,CBUFFER_GENERIC,0x40);
+      orientation = &pSVar10->placement->quat;
+      local_b8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar7->bufferSize >> 0x20);
       local_b8._8_4_ = 0x30;
-      pGVar11 = (GfxCmdBufSourceState *)((longlong)pGVar9->bufferData + 0xfU & 0xfffffffffffffff0);
-      local_78.v[0] = (int)(fVar15 * pvVar5[1].v[0]);
-      local_78.v[1] = (int)(fVar15 * *(float *)((longlong)pvVar5 + 0x14));
-      local_78.v[2] = (int)(fVar15 * *(float *)((longlong)pvVar5 + 0x18));
-      local_b8._0_8_ = pGVar11;
+      instanceData = (GfxCmdBufSourceState *)
+                     ((longlong)pGVar7->bufferData + 0xfU & 0xfffffffffffffff0);
+      local_78.v[0] = (int)(fVar11 * orientation[1].v[0]);
+      local_78.v[1] = (int)(fVar11 * *(float *)((longlong)orientation + 0x14));
+      local_78.v[2] = (int)(fVar11 * *(float *)((longlong)orientation + 0x18));
+      local_b8._0_8_ = instanceData;
       R_SetPreciseWorldMatrixInstanceDataFromPrecise
-                ((GfxBaseInstanceData *)pGVar11,&local_78,pvVar5,fVar16);
-      *(uint *)((longlong)&(pGVar11->matrices).matrix[0].m + 0x20) = (uint)pGVar13->tileDataIndex;
-      R_AllocateConstantBufferEnd((CmdBufState *)pGVar3,(GfxConstantBufferDesc *)local_b8);
-      *(undefined8 *)&pGVar3->field_0x10 = local_b8._0_8_;
-      *(undefined4 *)&pGVar3->field_0x18 = local_b8._8_4_;
-      *(uint *)pGVar3 = *(uint *)pGVar3 | 1;
-      *(undefined8 *)&pGVar3->field_0x160 = local_b8._0_8_;
-      *(undefined4 *)&pGVar3->field_0x168 = local_b8._8_4_;
-      *(uint *)&pGVar3->field_0x4 = *(uint *)&pGVar3->field_0x4 | 1;
-      *(undefined8 *)&pGVar3->field_0x2b0 = local_b8._0_8_;
-      *(undefined4 *)&pGVar3->field_0x2b8 = local_b8._8_4_;
-      *(uint *)&pGVar3->field_0x8 = *(uint *)&pGVar3->field_0x8 | 1;
-      *(undefined8 *)&pGVar3->field_0x400 = local_b8._0_8_;
-      *(undefined4 *)&pGVar3->field_0x408 = local_b8._8_4_;
-      *(uint *)&pGVar3->field_0xc = *(uint *)&pGVar3->field_0xc | 1;
-      if (pGVar13->vertexBuffer == (ID3D12Resource *)0x0) {
+                ((GfxBaseInstanceData *)instanceData,&local_78,orientation,scale);
+      *(uint *)((longlong)&(instanceData->matrices).matrix[0].m + 0x20) =
+           (uint)pGVar9->tileDataIndex;
+      R_AllocateConstantBufferEnd((CmdBufState *)state,(GfxConstantBufferDesc *)local_b8);
+      *(undefined8 *)&state->field_0x10 = local_b8._0_8_;
+      *(undefined4 *)&state->field_0x18 = local_b8._8_4_;
+      *(uint *)state = *(uint *)state | 1;
+      *(undefined8 *)&state->field_0x160 = local_b8._0_8_;
+      *(undefined4 *)&state->field_0x168 = local_b8._8_4_;
+      *(uint *)&state->field_0x4 = *(uint *)&state->field_0x4 | 1;
+      *(undefined8 *)&state->field_0x2b0 = local_b8._0_8_;
+      *(undefined4 *)&state->field_0x2b8 = local_b8._8_4_;
+      *(uint *)&state->field_0x8 = *(uint *)&state->field_0x8 | 1;
+      *(undefined8 *)&state->field_0x400 = local_b8._0_8_;
+      *(undefined4 *)&state->field_0x408 = local_b8._8_4_;
+      *(uint *)&state->field_0xc = *(uint *)&state->field_0xc | 1;
+      if (pGVar9->vertexBuffer == (ID3D12Resource *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0xbf,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->vertexBuffer)) == 0 ))","%s");
       }
-      if (pGVar3 == (GfxCmdBufState *)0x0) {
+      if (state == (GfxCmdBufState *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x712,
                            ASSERT_TYPE_ASSERT,"(state)","%s");
       }
-      if (((pGVar3->streams[0].buffer != pGVar13->vertexBuffer) || (pGVar3->streams[0].offset != 0))
-         || (pGVar3->streams[0].stride != 4)) {
-        pGVar3->streams[0].buffer = pGVar13->vertexBuffer;
-        pGVar3->streams[0].offset = 0;
-        pGVar3->streams[0].stride = 4;
-        pGVar3->streamVersions[0] = pGVar3->streamVersions[0] + 1;
+      if (((state->streams[0].buffer != pGVar9->vertexBuffer) || (state->streams[0].offset != 0)) ||
+         (state->streams[0].stride != 4)) {
+        state->streams[0].buffer = pGVar9->vertexBuffer;
+        state->streams[0].offset = 0;
+        state->streams[0].stride = 4;
+        state->streamVersions[0] = state->streamVersions[0] + 1;
       }
-      R_FlushStreamSources(pGVar3,(uint)pGVar13->vertexCount);
-      GVar2 = param_2->source->viewStatsTarget;
-      local_90.trackFrameIndex = ((param_2->source->input).data)->endSwapFrame;
-      local_90.vertexCount = (int)pGVar13->vertexCount;
-      local_90.primCount = (int)pGVar13->triCount;
-      local_90.baseIndex = (int)pGVar13->baseIndex;
+      R_FlushStreamSources(state,(uint)pGVar9->vertexCount);
+      GVar2 = context->source->viewStatsTarget;
+      local_90.trackFrameIndex = ((context->source->input).data)->endSwapFrame;
+      local_90.vertexCount = (int)pGVar9->vertexCount;
+      local_90.primCount = (int)pGVar9->triCount;
+      local_90.baseIndex = (int)pGVar9->baseIndex;
       local_90.vertIndexBase = 0;
       if (((int)GVar2 < -0x80) || (0x7f < (int)GVar2)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                            ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
       }
-      pGVar6 = param_2->state;
+      pGVar4 = context->state;
       local_90.primStatsTarget = '\x05';
       local_90.triSource = '\0';
       local_90.viewStatsTarget = (char)GVar2;
-      R_DrawIndexedPrimitive(pGVar3,&local_90);
-      pGVar13 = local_a8->current + 1;
-      local_a8->current = pGVar13;
-      bVar7 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone(local_a8);
-      pGVar10 = pGVar3;
-    } while (((!bVar7) && (pGVar10 = pGVar6, uVar1 == (pGVar13->drawGroup).packed)) &&
-            (iVar8 = R_CheckReserveBuffers(pGVar3), iVar8 != 0));
+      R_DrawIndexedPrimitive(state,&local_90);
+      pGVar9 = local_a8->current + 1;
+      local_a8->current = pGVar9;
+      bVar5 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone(local_a8);
+      state_00 = state;
+    } while (((!bVar5) && (state_00 = pGVar4, uVar1 == (pGVar9->drawGroup).packed)) &&
+            (iVar6 = R_CheckReserveBuffers(state), iVar6 != 0));
   }
-  R_SetPrimType(pGVar10,4);
+  R_SetPrimType(state_00,4);
   return;
 }
 
@@ -5929,23 +6009,24 @@ R_DrawSuperTerrainSurf_Internal<79>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
 /* WARNING: Enum "GfxConstantBufferBinding": Some values do not have unique names */
 
 void __cdecl
-R_DrawSuperTerrainSurf_Internal<80>(GfxStDrawSurfIter *param_1,GfxCmdBufContext *param_2)
+R_DrawSuperTerrainSurf_Internal<80>
+          (GfxStDrawSurfIter *superTerrainSurfIter,GfxCmdBufContext *context)
 
 {
   uint uVar1;
   GfxViewStatsTarget GVar2;
   GfxCmdBufState *pGVar3;
   StLightmap *pSVar4;
-  vec4_t *pvVar5;
-  bool bVar6;
-  int iVar7;
-  GfxConstantBufferDesc *pGVar8;
-  GfxCmdBufSourceState *pGVar9;
-  StLightmap *pSVar10;
-  GfxStDrawSurf *pGVar11;
-  StGfxSurfaceInfo *pSVar12;
-  float fVar13;
-  float fVar14;
+  vec4_t *orientation;
+  bool bVar5;
+  int iVar6;
+  GfxConstantBufferDesc *pGVar7;
+  GfxCmdBufSourceState *instanceData;
+  StLightmap *pSVar8;
+  GfxStDrawSurf *pGVar9;
+  StGfxSurfaceInfo *pSVar10;
+  float fVar11;
+  float scale;
   undefined1 auStackY_108 [32];
   undefined1 local_b8 [16];
   GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *local_a8;
@@ -5955,32 +6036,32 @@ R_DrawSuperTerrainSurf_Internal<80>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_108;
-  pGVar3 = param_2->state;
-  param_2->source->objectPlacement = (GfxPlacement *)0x3;
+  pGVar3 = context->state;
+  context->source->objectPlacement = (GfxPlacement *)0x3;
   if (pGVar3->vertDeclType != VERTDECL_TERRAIN_3D_VERT_POS) {
     pGVar3->pipelineStateDirty = true;
   }
-  local_b8._0_8_ = param_2->source;
-  local_b8._8_8_ = param_2->state;
+  local_b8._0_8_ = context->source;
+  local_b8._8_8_ = context->state;
   pGVar3->vertDeclType = VERTDECL_TERRAIN_3D_VERT_POS;
-  local_a8 = (GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)param_1;
+  local_a8 = (GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)superTerrainSurfIter;
   R_SetupPassStableArgsInternal
             ((GfxCmdBufContext *)local_b8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(109)");
-  local_b8._0_8_ = param_2->source;
-  local_b8._8_8_ = param_2->state;
+  local_b8._0_8_ = context->source;
+  local_b8._8_8_ = context->state;
   R_SetupPassPerObjectArgsInternal
             ((GfxCmdBufContext *)local_b8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(110)");
-  pGVar11 = *(GfxStDrawSurf **)param_1;
-  pSVar10 = (StLightmap *)0x0;
-  uVar1 = (pGVar11->drawGroup).packed;
-  iVar7 = R_CheckReserveBuffers(pGVar3);
-  if (iVar7 != 0) {
-    fVar13 = 4096.0;
-    fVar14 = 1.0;
+  pGVar9 = *(GfxStDrawSurf **)superTerrainSurfIter;
+  pSVar8 = (StLightmap *)0x0;
+  uVar1 = (pGVar9->drawGroup).packed;
+  iVar6 = R_CheckReserveBuffers(pGVar3);
+  if (iVar6 != 0) {
+    fVar11 = 4096.0;
+    scale = 1.0;
     do {
-      if ((s_stGlob.terrain)->surfaceCount <= (uint)pGVar11->surfaceIndex) {
+      if ((s_stGlob.terrain)->surfaceCount <= (uint)pGVar9->surfaceIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x84,ASSERT_TYPE_ASSERT,
@@ -5989,27 +6070,27 @@ R_DrawSuperTerrainSurf_Internal<80>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
                            "stDrawSurf->surfaceIndex doesn\'t index s_stGlob.terrain->surfaceCount\n\t%i not in [0, %i)"
                           );
       }
-      pSVar12 = s_stGlob.surfaceInfos + pGVar11->surfaceIndex;
-      if (pGVar11->indexBuffer == (ID3D12Resource *)0x0) {
+      pSVar10 = s_stGlob.surfaceInfos + pGVar9->surfaceIndex;
+      if (pGVar9->indexBuffer == (ID3D12Resource *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x87,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->indexBuffer)) == 0 ))","%s");
       }
-      pGVar3 = param_2->state;
-      R_SetIndicesWithType(pGVar3,pGVar11->indexBuffer,DXGI_FORMAT_R16_UINT);
+      pGVar3 = context->state;
+      R_SetIndicesWithType(pGVar3,pGVar9->indexBuffer,DXGI_FORMAT_R16_UINT);
       R_SetPixelTextureInternal
-                (pGVar3,7,pSVar12->combinedAlbedo,(char *)0x0,
+                (pGVar3,7,pSVar10->combinedAlbedo,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(157)");
       R_SetPixelTextureInternal
-                (pGVar3,8,pSVar12->combinedNog,(char *)0x0,
+                (pGVar3,8,pSVar10->combinedNog,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(158)");
-      if (pSVar12->lightmaps == (StLightmap *)0x0) {
+      if (pSVar10->lightmaps == (StLightmap *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0xa4,ASSERT_TYPE_ASSERT,"(surfaceInfo.lightmaps)","%s");
       }
-      pSVar4 = pSVar12->lightmaps;
-      if (pSVar4 != pSVar10) {
+      pSVar4 = pSVar10->lightmaps;
+      if (pSVar4 != pSVar8) {
         if (((byte)pGVar3->technique->customSamplerFlags & 7) != 7) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp"
@@ -6026,20 +6107,22 @@ R_DrawSuperTerrainSurf_Internal<80>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
         R_SetPixelTextureInternal
                   (pGVar3,4,pSVar4->images[2],(char *)0x0,
                    "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(174)");
-        pSVar10 = pSVar4;
+        pSVar8 = pSVar4;
       }
-      pGVar8 = R_AllocateConstantBufferBegin(&local_a0,(CmdBufState *)pGVar3,CBUFFER_GENERIC,0x40);
-      pvVar5 = &pSVar12->placement->quat;
-      local_b8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar8->bufferSize >> 0x20);
+      pGVar7 = R_AllocateConstantBufferBegin(&local_a0,(CmdBufState *)pGVar3,CBUFFER_GENERIC,0x40);
+      orientation = &pSVar10->placement->quat;
+      local_b8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar7->bufferSize >> 0x20);
       local_b8._8_4_ = 0x30;
-      pGVar9 = (GfxCmdBufSourceState *)((longlong)pGVar8->bufferData + 0xfU & 0xfffffffffffffff0);
-      local_78.v[0] = (int)(fVar13 * pvVar5[1].v[0]);
-      local_78.v[1] = (int)(fVar13 * *(float *)((longlong)pvVar5 + 0x14));
-      local_78.v[2] = (int)(fVar13 * *(float *)((longlong)pvVar5 + 0x18));
-      local_b8._0_8_ = pGVar9;
+      instanceData = (GfxCmdBufSourceState *)
+                     ((longlong)pGVar7->bufferData + 0xfU & 0xfffffffffffffff0);
+      local_78.v[0] = (int)(fVar11 * orientation[1].v[0]);
+      local_78.v[1] = (int)(fVar11 * *(float *)((longlong)orientation + 0x14));
+      local_78.v[2] = (int)(fVar11 * *(float *)((longlong)orientation + 0x18));
+      local_b8._0_8_ = instanceData;
       R_SetPreciseWorldMatrixInstanceDataFromPrecise
-                ((GfxBaseInstanceData *)pGVar9,&local_78,pvVar5,fVar14);
-      *(uint *)((longlong)&(pGVar9->matrices).matrix[0].m + 0x20) = (uint)pGVar11->tileDataIndex;
+                ((GfxBaseInstanceData *)instanceData,&local_78,orientation,scale);
+      *(uint *)((longlong)&(instanceData->matrices).matrix[0].m + 0x20) =
+           (uint)pGVar9->tileDataIndex;
       R_AllocateConstantBufferEnd((CmdBufState *)pGVar3,(GfxConstantBufferDesc *)local_b8);
       *(undefined8 *)&pGVar3->field_0x10 = local_b8._0_8_;
       *(undefined4 *)&pGVar3->field_0x18 = local_b8._8_4_;
@@ -6047,7 +6130,7 @@ R_DrawSuperTerrainSurf_Internal<80>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
       *(undefined8 *)&pGVar3->field_0x160 = local_b8._0_8_;
       *(undefined4 *)&pGVar3->field_0x168 = local_b8._8_4_;
       *(uint *)&pGVar3->field_0x4 = *(uint *)&pGVar3->field_0x4 | 1;
-      if (pGVar11->vertexBuffer == (ID3D12Resource *)0x0) {
+      if (pGVar9->vertexBuffer == (ID3D12Resource *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0xbf,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->vertexBuffer)) == 0 ))","%s");
@@ -6057,19 +6140,19 @@ R_DrawSuperTerrainSurf_Internal<80>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x712,
                            ASSERT_TYPE_ASSERT,"(state)","%s");
       }
-      if (((pGVar3->streams[0].buffer != pGVar11->vertexBuffer) || (pGVar3->streams[0].offset != 0))
+      if (((pGVar3->streams[0].buffer != pGVar9->vertexBuffer) || (pGVar3->streams[0].offset != 0))
          || (pGVar3->streams[0].stride != 8)) {
-        pGVar3->streams[0].buffer = pGVar11->vertexBuffer;
+        pGVar3->streams[0].buffer = pGVar9->vertexBuffer;
         pGVar3->streams[0].offset = 0;
         pGVar3->streams[0].stride = 8;
         pGVar3->streamVersions[0] = pGVar3->streamVersions[0] + 1;
       }
-      R_FlushStreamSources(pGVar3,(uint)pGVar11->vertexCount);
-      GVar2 = param_2->source->viewStatsTarget;
-      local_90.trackFrameIndex = ((param_2->source->input).data)->endSwapFrame;
-      local_90.vertexCount = (int)pGVar11->vertexCount;
-      local_90.primCount = (int)pGVar11->triCount;
-      local_90.baseIndex = (int)pGVar11->baseIndex;
+      R_FlushStreamSources(pGVar3,(uint)pGVar9->vertexCount);
+      GVar2 = context->source->viewStatsTarget;
+      local_90.trackFrameIndex = ((context->source->input).data)->endSwapFrame;
+      local_90.vertexCount = (int)pGVar9->vertexCount;
+      local_90.primCount = (int)pGVar9->triCount;
+      local_90.baseIndex = (int)pGVar9->baseIndex;
       local_90.vertIndexBase = 0;
       if (((int)GVar2 < -0x80) || (0x7f < (int)GVar2)) {
                     /* WARNING: Subroutine does not return */
@@ -6080,11 +6163,11 @@ R_DrawSuperTerrainSurf_Internal<80>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
       local_90.triSource = '\0';
       local_90.viewStatsTarget = (char)GVar2;
       R_DrawIndexedPrimitive(pGVar3,&local_90);
-      pGVar11 = local_a8->current + 1;
-      local_a8->current = pGVar11;
-      bVar6 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone(local_a8);
-    } while (((!bVar6) && (uVar1 == (pGVar11->drawGroup).packed)) &&
-            (iVar7 = R_CheckReserveBuffers(pGVar3), iVar7 != 0));
+      pGVar9 = local_a8->current + 1;
+      local_a8->current = pGVar9;
+      bVar5 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone(local_a8);
+    } while (((!bVar5) && (uVar1 == (pGVar9->drawGroup).packed)) &&
+            (iVar6 = R_CheckReserveBuffers(pGVar3), iVar6 != 0));
   }
   return;
 }
@@ -6115,23 +6198,24 @@ R_DrawSuperTerrainSurf_Internal<80>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
 /* WARNING: Enum "GfxConstantBufferBinding": Some values do not have unique names */
 
 void __cdecl
-R_DrawSuperTerrainSurf_Internal<81>(GfxStDrawSurfIter *param_1,GfxCmdBufContext *param_2)
+R_DrawSuperTerrainSurf_Internal<81>
+          (GfxStDrawSurfIter *superTerrainSurfIter,GfxCmdBufContext *context)
 
 {
   uint uVar1;
   GfxViewStatsTarget GVar2;
   GfxCmdBufState *pGVar3;
   StLightmap *pSVar4;
-  vec4_t *pvVar5;
-  bool bVar6;
-  int iVar7;
-  GfxConstantBufferDesc *pGVar8;
-  GfxCmdBufSourceState *pGVar9;
-  StLightmap *pSVar10;
-  GfxStDrawSurf *pGVar11;
-  StGfxSurfaceInfo *pSVar12;
-  float fVar13;
-  float fVar14;
+  vec4_t *orientation;
+  bool bVar5;
+  int iVar6;
+  GfxConstantBufferDesc *pGVar7;
+  GfxCmdBufSourceState *instanceData;
+  StLightmap *pSVar8;
+  GfxStDrawSurf *pGVar9;
+  StGfxSurfaceInfo *pSVar10;
+  float fVar11;
+  float scale;
   undefined1 auStackY_108 [32];
   undefined1 local_b8 [16];
   GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *local_a8;
@@ -6141,32 +6225,32 @@ R_DrawSuperTerrainSurf_Internal<81>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_108;
-  pGVar3 = param_2->state;
-  param_2->source->objectPlacement = (GfxPlacement *)0x3;
+  pGVar3 = context->state;
+  context->source->objectPlacement = (GfxPlacement *)0x3;
   if (pGVar3->vertDeclType != VERTDECL_TERRAIN_3D_VERT_POS) {
     pGVar3->pipelineStateDirty = true;
   }
-  local_b8._0_8_ = param_2->source;
-  local_b8._8_8_ = param_2->state;
+  local_b8._0_8_ = context->source;
+  local_b8._8_8_ = context->state;
   pGVar3->vertDeclType = VERTDECL_TERRAIN_3D_VERT_POS;
-  local_a8 = (GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)param_1;
+  local_a8 = (GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)superTerrainSurfIter;
   R_SetupPassStableArgsInternal
             ((GfxCmdBufContext *)local_b8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(109)");
-  local_b8._0_8_ = param_2->source;
-  local_b8._8_8_ = param_2->state;
+  local_b8._0_8_ = context->source;
+  local_b8._8_8_ = context->state;
   R_SetupPassPerObjectArgsInternal
             ((GfxCmdBufContext *)local_b8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(110)");
-  pGVar11 = *(GfxStDrawSurf **)param_1;
-  pSVar10 = (StLightmap *)0x0;
-  uVar1 = (pGVar11->drawGroup).packed;
-  iVar7 = R_CheckReserveBuffers(pGVar3);
-  if (iVar7 != 0) {
-    fVar13 = 4096.0;
-    fVar14 = 1.0;
+  pGVar9 = *(GfxStDrawSurf **)superTerrainSurfIter;
+  pSVar8 = (StLightmap *)0x0;
+  uVar1 = (pGVar9->drawGroup).packed;
+  iVar6 = R_CheckReserveBuffers(pGVar3);
+  if (iVar6 != 0) {
+    fVar11 = 4096.0;
+    scale = 1.0;
     do {
-      if ((s_stGlob.terrain)->surfaceCount <= (uint)pGVar11->surfaceIndex) {
+      if ((s_stGlob.terrain)->surfaceCount <= (uint)pGVar9->surfaceIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x84,ASSERT_TYPE_ASSERT,
@@ -6175,30 +6259,30 @@ R_DrawSuperTerrainSurf_Internal<81>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
                            "stDrawSurf->surfaceIndex doesn\'t index s_stGlob.terrain->surfaceCount\n\t%i not in [0, %i)"
                           );
       }
-      pSVar12 = s_stGlob.surfaceInfos + pGVar11->surfaceIndex;
-      if (pGVar11->indexBuffer == (ID3D12Resource *)0x0) {
+      pSVar10 = s_stGlob.surfaceInfos + pGVar9->surfaceIndex;
+      if (pGVar9->indexBuffer == (ID3D12Resource *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x87,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->indexBuffer)) == 0 ))","%s");
       }
-      pGVar3 = param_2->state;
-      R_SetIndicesWithType(pGVar3,pGVar11->indexBuffer,DXGI_FORMAT_R16_UINT);
+      pGVar3 = context->state;
+      R_SetIndicesWithType(pGVar3,pGVar9->indexBuffer,DXGI_FORMAT_R16_UINT);
       R_SetPixelTextureInternal
-                (pGVar3,6,pSVar12->cutoutMap,(char *)0x0,
+                (pGVar3,6,pSVar10->cutoutMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(152)");
       R_SetPixelTextureInternal
-                (pGVar3,7,pSVar12->combinedAlbedo,(char *)0x0,
+                (pGVar3,7,pSVar10->combinedAlbedo,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(157)");
       R_SetPixelTextureInternal
-                (pGVar3,8,pSVar12->combinedNog,(char *)0x0,
+                (pGVar3,8,pSVar10->combinedNog,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(158)");
-      if (pSVar12->lightmaps == (StLightmap *)0x0) {
+      if (pSVar10->lightmaps == (StLightmap *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0xa4,ASSERT_TYPE_ASSERT,"(surfaceInfo.lightmaps)","%s");
       }
-      pSVar4 = pSVar12->lightmaps;
-      if (pSVar4 != pSVar10) {
+      pSVar4 = pSVar10->lightmaps;
+      if (pSVar4 != pSVar8) {
         if (((byte)pGVar3->technique->customSamplerFlags & 7) != 7) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp"
@@ -6215,20 +6299,22 @@ R_DrawSuperTerrainSurf_Internal<81>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
         R_SetPixelTextureInternal
                   (pGVar3,4,pSVar4->images[2],(char *)0x0,
                    "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(174)");
-        pSVar10 = pSVar4;
+        pSVar8 = pSVar4;
       }
-      pGVar8 = R_AllocateConstantBufferBegin(&local_a0,(CmdBufState *)pGVar3,CBUFFER_GENERIC,0x40);
-      pvVar5 = &pSVar12->placement->quat;
-      local_b8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar8->bufferSize >> 0x20);
+      pGVar7 = R_AllocateConstantBufferBegin(&local_a0,(CmdBufState *)pGVar3,CBUFFER_GENERIC,0x40);
+      orientation = &pSVar10->placement->quat;
+      local_b8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar7->bufferSize >> 0x20);
       local_b8._8_4_ = 0x30;
-      pGVar9 = (GfxCmdBufSourceState *)((longlong)pGVar8->bufferData + 0xfU & 0xfffffffffffffff0);
-      local_78.v[0] = (int)(fVar13 * pvVar5[1].v[0]);
-      local_78.v[1] = (int)(fVar13 * *(float *)((longlong)pvVar5 + 0x14));
-      local_78.v[2] = (int)(fVar13 * *(float *)((longlong)pvVar5 + 0x18));
-      local_b8._0_8_ = pGVar9;
+      instanceData = (GfxCmdBufSourceState *)
+                     ((longlong)pGVar7->bufferData + 0xfU & 0xfffffffffffffff0);
+      local_78.v[0] = (int)(fVar11 * orientation[1].v[0]);
+      local_78.v[1] = (int)(fVar11 * *(float *)((longlong)orientation + 0x14));
+      local_78.v[2] = (int)(fVar11 * *(float *)((longlong)orientation + 0x18));
+      local_b8._0_8_ = instanceData;
       R_SetPreciseWorldMatrixInstanceDataFromPrecise
-                ((GfxBaseInstanceData *)pGVar9,&local_78,pvVar5,fVar14);
-      *(uint *)((longlong)&(pGVar9->matrices).matrix[0].m + 0x20) = (uint)pGVar11->tileDataIndex;
+                ((GfxBaseInstanceData *)instanceData,&local_78,orientation,scale);
+      *(uint *)((longlong)&(instanceData->matrices).matrix[0].m + 0x20) =
+           (uint)pGVar9->tileDataIndex;
       R_AllocateConstantBufferEnd((CmdBufState *)pGVar3,(GfxConstantBufferDesc *)local_b8);
       *(undefined8 *)&pGVar3->field_0x10 = local_b8._0_8_;
       *(undefined4 *)&pGVar3->field_0x18 = local_b8._8_4_;
@@ -6236,7 +6322,7 @@ R_DrawSuperTerrainSurf_Internal<81>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
       *(undefined8 *)&pGVar3->field_0x160 = local_b8._0_8_;
       *(undefined4 *)&pGVar3->field_0x168 = local_b8._8_4_;
       *(uint *)&pGVar3->field_0x4 = *(uint *)&pGVar3->field_0x4 | 1;
-      if (pGVar11->vertexBuffer == (ID3D12Resource *)0x0) {
+      if (pGVar9->vertexBuffer == (ID3D12Resource *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0xbf,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->vertexBuffer)) == 0 ))","%s");
@@ -6246,19 +6332,19 @@ R_DrawSuperTerrainSurf_Internal<81>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x712,
                            ASSERT_TYPE_ASSERT,"(state)","%s");
       }
-      if (((pGVar3->streams[0].buffer != pGVar11->vertexBuffer) || (pGVar3->streams[0].offset != 0))
+      if (((pGVar3->streams[0].buffer != pGVar9->vertexBuffer) || (pGVar3->streams[0].offset != 0))
          || (pGVar3->streams[0].stride != 8)) {
-        pGVar3->streams[0].buffer = pGVar11->vertexBuffer;
+        pGVar3->streams[0].buffer = pGVar9->vertexBuffer;
         pGVar3->streams[0].offset = 0;
         pGVar3->streams[0].stride = 8;
         pGVar3->streamVersions[0] = pGVar3->streamVersions[0] + 1;
       }
-      R_FlushStreamSources(pGVar3,(uint)pGVar11->vertexCount);
-      GVar2 = param_2->source->viewStatsTarget;
-      local_90.trackFrameIndex = ((param_2->source->input).data)->endSwapFrame;
-      local_90.vertexCount = (int)pGVar11->vertexCount;
-      local_90.primCount = (int)pGVar11->triCount;
-      local_90.baseIndex = (int)pGVar11->baseIndex;
+      R_FlushStreamSources(pGVar3,(uint)pGVar9->vertexCount);
+      GVar2 = context->source->viewStatsTarget;
+      local_90.trackFrameIndex = ((context->source->input).data)->endSwapFrame;
+      local_90.vertexCount = (int)pGVar9->vertexCount;
+      local_90.primCount = (int)pGVar9->triCount;
+      local_90.baseIndex = (int)pGVar9->baseIndex;
       local_90.vertIndexBase = 0;
       if (((int)GVar2 < -0x80) || (0x7f < (int)GVar2)) {
                     /* WARNING: Subroutine does not return */
@@ -6269,11 +6355,11 @@ R_DrawSuperTerrainSurf_Internal<81>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
       local_90.triSource = '\0';
       local_90.viewStatsTarget = (char)GVar2;
       R_DrawIndexedPrimitive(pGVar3,&local_90);
-      pGVar11 = local_a8->current + 1;
-      local_a8->current = pGVar11;
-      bVar6 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone(local_a8);
-    } while (((!bVar6) && (uVar1 == (pGVar11->drawGroup).packed)) &&
-            (iVar7 = R_CheckReserveBuffers(pGVar3), iVar7 != 0));
+      pGVar9 = local_a8->current + 1;
+      local_a8->current = pGVar9;
+      bVar5 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone(local_a8);
+    } while (((!bVar5) && (uVar1 == (pGVar9->drawGroup).packed)) &&
+            (iVar6 = R_CheckReserveBuffers(pGVar3), iVar6 != 0));
   }
   return;
 }
@@ -6304,21 +6390,22 @@ R_DrawSuperTerrainSurf_Internal<81>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
 /* WARNING: Enum "GfxConstantBufferBinding": Some values do not have unique names */
 
 void __cdecl
-R_DrawSuperTerrainSurf_Internal<82>(GfxStDrawSurfIter *param_1,GfxCmdBufContext *param_2)
+R_DrawSuperTerrainSurf_Internal<82>
+          (GfxStDrawSurfIter *superTerrainSurfIter,GfxCmdBufContext *context)
 
 {
   int iVar1;
   GfxViewStatsTarget GVar2;
   GfxCmdBufState *pGVar3;
-  vec4_t *pvVar4;
-  bool bVar5;
-  int iVar6;
-  GfxConstantBufferDesc *pGVar7;
-  GfxCmdBufSourceState *pGVar8;
-  int *piVar9;
-  StGfxSurfaceInfo *pSVar10;
-  float fVar11;
-  float fVar12;
+  vec4_t *orientation;
+  bool bVar4;
+  int iVar5;
+  GfxConstantBufferDesc *pGVar6;
+  GfxCmdBufSourceState *instanceData;
+  int *piVar7;
+  StGfxSurfaceInfo *pSVar8;
+  float fVar9;
+  float scale;
   undefined1 auStackY_f8 [32];
   undefined1 local_a8 [16];
   GfxConstantBufferDesc local_98;
@@ -6327,30 +6414,30 @@ R_DrawSuperTerrainSurf_Internal<82>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
   ulonglong local_60;
   
   local_60 = __security_cookie ^ (ulonglong)auStackY_f8;
-  pGVar3 = param_2->state;
-  param_2->source->objectPlacement = (GfxPlacement *)0x3;
+  pGVar3 = context->state;
+  context->source->objectPlacement = (GfxPlacement *)0x3;
   if (pGVar3->vertDeclType != VERTDECL_TERRAIN_3D_VERT_POS) {
     pGVar3->pipelineStateDirty = true;
   }
-  local_a8._0_8_ = param_2->source;
-  local_a8._8_8_ = param_2->state;
+  local_a8._0_8_ = context->source;
+  local_a8._8_8_ = context->state;
   pGVar3->vertDeclType = VERTDECL_TERRAIN_3D_VERT_POS;
   R_SetupPassStableArgsInternal
             ((GfxCmdBufContext *)local_a8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(109)");
-  local_a8._0_8_ = param_2->source;
-  local_a8._8_8_ = param_2->state;
+  local_a8._0_8_ = context->source;
+  local_a8._8_8_ = context->state;
   R_SetupPassPerObjectArgsInternal
             ((GfxCmdBufContext *)local_a8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(110)");
-  piVar9 = *(int **)param_1;
-  iVar1 = *piVar9;
-  iVar6 = R_CheckReserveBuffers(pGVar3);
-  if (iVar6 != 0) {
-    fVar11 = 4096.0;
-    fVar12 = 1.0;
+  piVar7 = *(int **)superTerrainSurfIter;
+  iVar1 = *piVar7;
+  iVar5 = R_CheckReserveBuffers(pGVar3);
+  if (iVar5 != 0) {
+    fVar9 = 4096.0;
+    scale = 1.0;
     do {
-      if ((s_stGlob.terrain)->surfaceCount <= (uint)*(byte *)(piVar9 + 10)) {
+      if ((s_stGlob.terrain)->surfaceCount <= (uint)*(byte *)(piVar7 + 10)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x84,ASSERT_TYPE_ASSERT,
@@ -6359,33 +6446,34 @@ R_DrawSuperTerrainSurf_Internal<82>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
                            "stDrawSurf->surfaceIndex doesn\'t index s_stGlob.terrain->surfaceCount\n\t%i not in [0, %i)"
                           );
       }
-      pSVar10 = s_stGlob.surfaceInfos + *(byte *)(piVar9 + 10);
-      if (*(longlong *)(piVar9 + 2) == 0) {
+      pSVar8 = s_stGlob.surfaceInfos + *(byte *)(piVar7 + 10);
+      if (*(longlong *)(piVar7 + 2) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x87,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->indexBuffer)) == 0 ))","%s");
       }
-      pGVar3 = param_2->state;
-      R_SetIndicesWithType(pGVar3,*(ID3D12Resource **)(piVar9 + 2),DXGI_FORMAT_R16_UINT);
+      pGVar3 = context->state;
+      R_SetIndicesWithType(pGVar3,*(ID3D12Resource **)(piVar7 + 2),DXGI_FORMAT_R16_UINT);
       R_SetPixelTextureInternal
-                (pGVar3,7,pSVar10->combinedAlbedo,(char *)0x0,
+                (pGVar3,7,pSVar8->combinedAlbedo,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(157)");
       R_SetPixelTextureInternal
-                (pGVar3,8,pSVar10->combinedNog,(char *)0x0,
+                (pGVar3,8,pSVar8->combinedNog,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(158)");
-      pGVar7 = R_AllocateConstantBufferBegin(&local_98,(CmdBufState *)pGVar3,CBUFFER_GENERIC,0x40);
-      pvVar4 = &pSVar10->placement->quat;
-      local_a8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar7->bufferSize >> 0x20);
+      pGVar6 = R_AllocateConstantBufferBegin(&local_98,(CmdBufState *)pGVar3,CBUFFER_GENERIC,0x40);
+      orientation = &pSVar8->placement->quat;
+      local_a8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar6->bufferSize >> 0x20);
       local_a8._8_4_ = 0x30;
-      pGVar8 = (GfxCmdBufSourceState *)((longlong)pGVar7->bufferData + 0xfU & 0xfffffffffffffff0);
-      local_70.v[0] = (int)(fVar11 * pvVar4[1].v[0]);
-      local_70.v[1] = (int)(fVar11 * *(float *)((longlong)pvVar4 + 0x14));
-      local_70.v[2] = (int)(fVar11 * *(float *)((longlong)pvVar4 + 0x18));
-      local_a8._0_8_ = pGVar8;
+      instanceData = (GfxCmdBufSourceState *)
+                     ((longlong)pGVar6->bufferData + 0xfU & 0xfffffffffffffff0);
+      local_70.v[0] = (int)(fVar9 * orientation[1].v[0]);
+      local_70.v[1] = (int)(fVar9 * *(float *)((longlong)orientation + 0x14));
+      local_70.v[2] = (int)(fVar9 * *(float *)((longlong)orientation + 0x18));
+      local_a8._0_8_ = instanceData;
       R_SetPreciseWorldMatrixInstanceDataFromPrecise
-                ((GfxBaseInstanceData *)pGVar8,&local_70,pvVar4,fVar12);
-      *(uint *)((longlong)&(pGVar8->matrices).matrix[0].m + 0x20) =
-           (uint)*(ushort *)((longlong)piVar9 + 0x26);
+                ((GfxBaseInstanceData *)instanceData,&local_70,orientation,scale);
+      *(uint *)((longlong)&(instanceData->matrices).matrix[0].m + 0x20) =
+           (uint)*(ushort *)((longlong)piVar7 + 0x26);
       R_AllocateConstantBufferEnd((CmdBufState *)pGVar3,(GfxConstantBufferDesc *)local_a8);
       *(undefined8 *)&pGVar3->field_0x10 = local_a8._0_8_;
       *(undefined4 *)&pGVar3->field_0x18 = local_a8._8_4_;
@@ -6393,7 +6481,7 @@ R_DrawSuperTerrainSurf_Internal<82>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
       *(undefined8 *)&pGVar3->field_0x160 = local_a8._0_8_;
       *(undefined4 *)&pGVar3->field_0x168 = local_a8._8_4_;
       *(uint *)&pGVar3->field_0x4 = *(uint *)&pGVar3->field_0x4 | 1;
-      if (*(longlong *)(piVar9 + 4) == 0) {
+      if (*(longlong *)(piVar7 + 4) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0xbf,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->vertexBuffer)) == 0 ))","%s");
@@ -6403,19 +6491,19 @@ R_DrawSuperTerrainSurf_Internal<82>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x712,
                            ASSERT_TYPE_ASSERT,"(state)","%s");
       }
-      if (((pGVar3->streams[0].buffer != *(ID3D12Resource **)(piVar9 + 4)) ||
+      if (((pGVar3->streams[0].buffer != *(ID3D12Resource **)(piVar7 + 4)) ||
           (pGVar3->streams[0].offset != 0)) || (pGVar3->streams[0].stride != 8)) {
-        pGVar3->streams[0].buffer = *(ID3D12Resource **)(piVar9 + 4);
+        pGVar3->streams[0].buffer = *(ID3D12Resource **)(piVar7 + 4);
         pGVar3->streams[0].offset = 0;
         pGVar3->streams[0].stride = 8;
         pGVar3->streamVersions[0] = pGVar3->streamVersions[0] + 1;
       }
-      R_FlushStreamSources(pGVar3,(uint)*(ushort *)((longlong)piVar9 + 0x22));
-      GVar2 = param_2->source->viewStatsTarget;
-      local_88.trackFrameIndex = ((param_2->source->input).data)->endSwapFrame;
-      local_88.vertexCount = (int)*(ushort *)((longlong)piVar9 + 0x22);
-      local_88.primCount = (int)*(ushort *)(piVar9 + 9);
-      local_88.baseIndex = (int)*(ushort *)(piVar9 + 8);
+      R_FlushStreamSources(pGVar3,(uint)*(ushort *)((longlong)piVar7 + 0x22));
+      GVar2 = context->source->viewStatsTarget;
+      local_88.trackFrameIndex = ((context->source->input).data)->endSwapFrame;
+      local_88.vertexCount = (int)*(ushort *)((longlong)piVar7 + 0x22);
+      local_88.primCount = (int)*(ushort *)(piVar7 + 9);
+      local_88.baseIndex = (int)*(ushort *)(piVar7 + 8);
       local_88.vertIndexBase = 0;
       if (((int)GVar2 < -0x80) || (0x7f < (int)GVar2)) {
                     /* WARNING: Subroutine does not return */
@@ -6426,11 +6514,11 @@ R_DrawSuperTerrainSurf_Internal<82>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
       local_88.triSource = '\0';
       local_88.viewStatsTarget = (char)GVar2;
       R_DrawIndexedPrimitive(pGVar3,&local_88);
-      piVar9 = (int *)(*(longlong *)param_1 + 0x30);
-      *(int **)param_1 = piVar9;
-      bVar5 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone
-                        ((GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)param_1);
-    } while (((!bVar5) && (iVar1 == *piVar9)) && (iVar6 = R_CheckReserveBuffers(pGVar3), iVar6 != 0)
+      piVar7 = (int *)(*(longlong *)superTerrainSurfIter + 0x30);
+      *(int **)superTerrainSurfIter = piVar7;
+      bVar4 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone
+                        ((GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)superTerrainSurfIter);
+    } while (((!bVar4) && (iVar1 == *piVar7)) && (iVar5 = R_CheckReserveBuffers(pGVar3), iVar5 != 0)
             );
   }
   return;
@@ -6462,21 +6550,22 @@ R_DrawSuperTerrainSurf_Internal<82>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
 /* WARNING: Enum "GfxConstantBufferBinding": Some values do not have unique names */
 
 void __cdecl
-R_DrawSuperTerrainSurf_Internal<83>(GfxStDrawSurfIter *param_1,GfxCmdBufContext *param_2)
+R_DrawSuperTerrainSurf_Internal<83>
+          (GfxStDrawSurfIter *superTerrainSurfIter,GfxCmdBufContext *context)
 
 {
   int iVar1;
   GfxViewStatsTarget GVar2;
   GfxCmdBufState *pGVar3;
-  vec4_t *pvVar4;
-  bool bVar5;
-  int iVar6;
-  GfxConstantBufferDesc *pGVar7;
-  GfxCmdBufSourceState *pGVar8;
-  int *piVar9;
-  StGfxSurfaceInfo *pSVar10;
-  float fVar11;
-  float fVar12;
+  vec4_t *orientation;
+  bool bVar4;
+  int iVar5;
+  GfxConstantBufferDesc *pGVar6;
+  GfxCmdBufSourceState *instanceData;
+  int *piVar7;
+  StGfxSurfaceInfo *pSVar8;
+  float fVar9;
+  float scale;
   undefined1 auStackY_f8 [32];
   undefined1 local_a8 [16];
   GfxConstantBufferDesc local_98;
@@ -6485,30 +6574,30 @@ R_DrawSuperTerrainSurf_Internal<83>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
   ulonglong local_60;
   
   local_60 = __security_cookie ^ (ulonglong)auStackY_f8;
-  pGVar3 = param_2->state;
-  param_2->source->objectPlacement = (GfxPlacement *)0x3;
+  pGVar3 = context->state;
+  context->source->objectPlacement = (GfxPlacement *)0x3;
   if (pGVar3->vertDeclType != VERTDECL_TERRAIN_3D_VERT_POS) {
     pGVar3->pipelineStateDirty = true;
   }
-  local_a8._0_8_ = param_2->source;
-  local_a8._8_8_ = param_2->state;
+  local_a8._0_8_ = context->source;
+  local_a8._8_8_ = context->state;
   pGVar3->vertDeclType = VERTDECL_TERRAIN_3D_VERT_POS;
   R_SetupPassStableArgsInternal
             ((GfxCmdBufContext *)local_a8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(109)");
-  local_a8._0_8_ = param_2->source;
-  local_a8._8_8_ = param_2->state;
+  local_a8._0_8_ = context->source;
+  local_a8._8_8_ = context->state;
   R_SetupPassPerObjectArgsInternal
             ((GfxCmdBufContext *)local_a8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(110)");
-  piVar9 = *(int **)param_1;
-  iVar1 = *piVar9;
-  iVar6 = R_CheckReserveBuffers(pGVar3);
-  if (iVar6 != 0) {
-    fVar11 = 4096.0;
-    fVar12 = 1.0;
+  piVar7 = *(int **)superTerrainSurfIter;
+  iVar1 = *piVar7;
+  iVar5 = R_CheckReserveBuffers(pGVar3);
+  if (iVar5 != 0) {
+    fVar9 = 4096.0;
+    scale = 1.0;
     do {
-      if ((s_stGlob.terrain)->surfaceCount <= (uint)*(byte *)(piVar9 + 10)) {
+      if ((s_stGlob.terrain)->surfaceCount <= (uint)*(byte *)(piVar7 + 10)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x84,ASSERT_TYPE_ASSERT,
@@ -6517,36 +6606,37 @@ R_DrawSuperTerrainSurf_Internal<83>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
                            "stDrawSurf->surfaceIndex doesn\'t index s_stGlob.terrain->surfaceCount\n\t%i not in [0, %i)"
                           );
       }
-      pSVar10 = s_stGlob.surfaceInfos + *(byte *)(piVar9 + 10);
-      if (*(longlong *)(piVar9 + 2) == 0) {
+      pSVar8 = s_stGlob.surfaceInfos + *(byte *)(piVar7 + 10);
+      if (*(longlong *)(piVar7 + 2) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x87,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->indexBuffer)) == 0 ))","%s");
       }
-      pGVar3 = param_2->state;
-      R_SetIndicesWithType(pGVar3,*(ID3D12Resource **)(piVar9 + 2),DXGI_FORMAT_R16_UINT);
+      pGVar3 = context->state;
+      R_SetIndicesWithType(pGVar3,*(ID3D12Resource **)(piVar7 + 2),DXGI_FORMAT_R16_UINT);
       R_SetPixelTextureInternal
-                (pGVar3,6,pSVar10->cutoutMap,(char *)0x0,
+                (pGVar3,6,pSVar8->cutoutMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(152)");
       R_SetPixelTextureInternal
-                (pGVar3,7,pSVar10->combinedAlbedo,(char *)0x0,
+                (pGVar3,7,pSVar8->combinedAlbedo,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(157)");
       R_SetPixelTextureInternal
-                (pGVar3,8,pSVar10->combinedNog,(char *)0x0,
+                (pGVar3,8,pSVar8->combinedNog,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(158)");
-      pGVar7 = R_AllocateConstantBufferBegin(&local_98,(CmdBufState *)pGVar3,CBUFFER_GENERIC,0x40);
-      pvVar4 = &pSVar10->placement->quat;
-      local_a8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar7->bufferSize >> 0x20);
+      pGVar6 = R_AllocateConstantBufferBegin(&local_98,(CmdBufState *)pGVar3,CBUFFER_GENERIC,0x40);
+      orientation = &pSVar8->placement->quat;
+      local_a8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar6->bufferSize >> 0x20);
       local_a8._8_4_ = 0x30;
-      pGVar8 = (GfxCmdBufSourceState *)((longlong)pGVar7->bufferData + 0xfU & 0xfffffffffffffff0);
-      local_70.v[0] = (int)(fVar11 * pvVar4[1].v[0]);
-      local_70.v[1] = (int)(fVar11 * *(float *)((longlong)pvVar4 + 0x14));
-      local_70.v[2] = (int)(fVar11 * *(float *)((longlong)pvVar4 + 0x18));
-      local_a8._0_8_ = pGVar8;
+      instanceData = (GfxCmdBufSourceState *)
+                     ((longlong)pGVar6->bufferData + 0xfU & 0xfffffffffffffff0);
+      local_70.v[0] = (int)(fVar9 * orientation[1].v[0]);
+      local_70.v[1] = (int)(fVar9 * *(float *)((longlong)orientation + 0x14));
+      local_70.v[2] = (int)(fVar9 * *(float *)((longlong)orientation + 0x18));
+      local_a8._0_8_ = instanceData;
       R_SetPreciseWorldMatrixInstanceDataFromPrecise
-                ((GfxBaseInstanceData *)pGVar8,&local_70,pvVar4,fVar12);
-      *(uint *)((longlong)&(pGVar8->matrices).matrix[0].m + 0x20) =
-           (uint)*(ushort *)((longlong)piVar9 + 0x26);
+                ((GfxBaseInstanceData *)instanceData,&local_70,orientation,scale);
+      *(uint *)((longlong)&(instanceData->matrices).matrix[0].m + 0x20) =
+           (uint)*(ushort *)((longlong)piVar7 + 0x26);
       R_AllocateConstantBufferEnd((CmdBufState *)pGVar3,(GfxConstantBufferDesc *)local_a8);
       *(undefined8 *)&pGVar3->field_0x10 = local_a8._0_8_;
       *(undefined4 *)&pGVar3->field_0x18 = local_a8._8_4_;
@@ -6554,7 +6644,7 @@ R_DrawSuperTerrainSurf_Internal<83>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
       *(undefined8 *)&pGVar3->field_0x160 = local_a8._0_8_;
       *(undefined4 *)&pGVar3->field_0x168 = local_a8._8_4_;
       *(uint *)&pGVar3->field_0x4 = *(uint *)&pGVar3->field_0x4 | 1;
-      if (*(longlong *)(piVar9 + 4) == 0) {
+      if (*(longlong *)(piVar7 + 4) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0xbf,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->vertexBuffer)) == 0 ))","%s");
@@ -6564,19 +6654,19 @@ R_DrawSuperTerrainSurf_Internal<83>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x712,
                            ASSERT_TYPE_ASSERT,"(state)","%s");
       }
-      if (((pGVar3->streams[0].buffer != *(ID3D12Resource **)(piVar9 + 4)) ||
+      if (((pGVar3->streams[0].buffer != *(ID3D12Resource **)(piVar7 + 4)) ||
           (pGVar3->streams[0].offset != 0)) || (pGVar3->streams[0].stride != 8)) {
-        pGVar3->streams[0].buffer = *(ID3D12Resource **)(piVar9 + 4);
+        pGVar3->streams[0].buffer = *(ID3D12Resource **)(piVar7 + 4);
         pGVar3->streams[0].offset = 0;
         pGVar3->streams[0].stride = 8;
         pGVar3->streamVersions[0] = pGVar3->streamVersions[0] + 1;
       }
-      R_FlushStreamSources(pGVar3,(uint)*(ushort *)((longlong)piVar9 + 0x22));
-      GVar2 = param_2->source->viewStatsTarget;
-      local_88.trackFrameIndex = ((param_2->source->input).data)->endSwapFrame;
-      local_88.vertexCount = (int)*(ushort *)((longlong)piVar9 + 0x22);
-      local_88.primCount = (int)*(ushort *)(piVar9 + 9);
-      local_88.baseIndex = (int)*(ushort *)(piVar9 + 8);
+      R_FlushStreamSources(pGVar3,(uint)*(ushort *)((longlong)piVar7 + 0x22));
+      GVar2 = context->source->viewStatsTarget;
+      local_88.trackFrameIndex = ((context->source->input).data)->endSwapFrame;
+      local_88.vertexCount = (int)*(ushort *)((longlong)piVar7 + 0x22);
+      local_88.primCount = (int)*(ushort *)(piVar7 + 9);
+      local_88.baseIndex = (int)*(ushort *)(piVar7 + 8);
       local_88.vertIndexBase = 0;
       if (((int)GVar2 < -0x80) || (0x7f < (int)GVar2)) {
                     /* WARNING: Subroutine does not return */
@@ -6587,11 +6677,11 @@ R_DrawSuperTerrainSurf_Internal<83>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
       local_88.triSource = '\0';
       local_88.viewStatsTarget = (char)GVar2;
       R_DrawIndexedPrimitive(pGVar3,&local_88);
-      piVar9 = (int *)(*(longlong *)param_1 + 0x30);
-      *(int **)param_1 = piVar9;
-      bVar5 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone
-                        ((GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)param_1);
-    } while (((!bVar5) && (iVar1 == *piVar9)) && (iVar6 = R_CheckReserveBuffers(pGVar3), iVar6 != 0)
+      piVar7 = (int *)(*(longlong *)superTerrainSurfIter + 0x30);
+      *(int **)superTerrainSurfIter = piVar7;
+      bVar4 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone
+                        ((GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)superTerrainSurfIter);
+    } while (((!bVar4) && (iVar1 == *piVar7)) && (iVar5 = R_CheckReserveBuffers(pGVar3), iVar5 != 0)
             );
   }
   return;
@@ -6623,21 +6713,22 @@ R_DrawSuperTerrainSurf_Internal<83>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
 /* WARNING: Enum "GfxConstantBufferBinding": Some values do not have unique names */
 
 void __cdecl
-R_DrawSuperTerrainSurf_Internal<84>(GfxStDrawSurfIter *param_1,GfxCmdBufContext *param_2)
+R_DrawSuperTerrainSurf_Internal<84>
+          (GfxStDrawSurfIter *superTerrainSurfIter,GfxCmdBufContext *context)
 
 {
   int iVar1;
   GfxViewStatsTarget GVar2;
   GfxCmdBufState *pGVar3;
-  vec4_t *pvVar4;
-  bool bVar5;
-  int iVar6;
-  GfxConstantBufferDesc *pGVar7;
-  GfxCmdBufSourceState *pGVar8;
-  int *piVar9;
-  StGfxSurfaceInfo *pSVar10;
-  float fVar11;
-  float fVar12;
+  vec4_t *orientation;
+  bool bVar4;
+  int iVar5;
+  GfxConstantBufferDesc *pGVar6;
+  GfxCmdBufSourceState *instanceData;
+  int *piVar7;
+  StGfxSurfaceInfo *pSVar8;
+  float fVar9;
+  float scale;
   undefined1 auStackY_f8 [32];
   undefined1 local_a8 [16];
   GfxConstantBufferDesc local_98;
@@ -6646,30 +6737,30 @@ R_DrawSuperTerrainSurf_Internal<84>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
   ulonglong local_60;
   
   local_60 = __security_cookie ^ (ulonglong)auStackY_f8;
-  pGVar3 = param_2->state;
-  param_2->source->objectPlacement = (GfxPlacement *)0x3;
+  pGVar3 = context->state;
+  context->source->objectPlacement = (GfxPlacement *)0x3;
   if (pGVar3->vertDeclType != VERTDECL_TERRAIN_3D_VERT_POS) {
     pGVar3->pipelineStateDirty = true;
   }
-  local_a8._0_8_ = param_2->source;
-  local_a8._8_8_ = param_2->state;
+  local_a8._0_8_ = context->source;
+  local_a8._8_8_ = context->state;
   pGVar3->vertDeclType = VERTDECL_TERRAIN_3D_VERT_POS;
   R_SetupPassStableArgsInternal
             ((GfxCmdBufContext *)local_a8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(109)");
-  local_a8._0_8_ = param_2->source;
-  local_a8._8_8_ = param_2->state;
+  local_a8._0_8_ = context->source;
+  local_a8._8_8_ = context->state;
   R_SetupPassPerObjectArgsInternal
             ((GfxCmdBufContext *)local_a8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(110)");
-  piVar9 = *(int **)param_1;
-  iVar1 = *piVar9;
-  iVar6 = R_CheckReserveBuffers(pGVar3);
-  if (iVar6 != 0) {
-    fVar11 = 4096.0;
-    fVar12 = 1.0;
+  piVar7 = *(int **)superTerrainSurfIter;
+  iVar1 = *piVar7;
+  iVar5 = R_CheckReserveBuffers(pGVar3);
+  if (iVar5 != 0) {
+    fVar9 = 4096.0;
+    scale = 1.0;
     do {
-      if ((s_stGlob.terrain)->surfaceCount <= (uint)*(byte *)(piVar9 + 10)) {
+      if ((s_stGlob.terrain)->surfaceCount <= (uint)*(byte *)(piVar7 + 10)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x84,ASSERT_TYPE_ASSERT,
@@ -6678,33 +6769,34 @@ R_DrawSuperTerrainSurf_Internal<84>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
                            "stDrawSurf->surfaceIndex doesn\'t index s_stGlob.terrain->surfaceCount\n\t%i not in [0, %i)"
                           );
       }
-      pSVar10 = s_stGlob.surfaceInfos + *(byte *)(piVar9 + 10);
-      if (*(longlong *)(piVar9 + 2) == 0) {
+      pSVar8 = s_stGlob.surfaceInfos + *(byte *)(piVar7 + 10);
+      if (*(longlong *)(piVar7 + 2) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x87,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->indexBuffer)) == 0 ))","%s");
       }
-      pGVar3 = param_2->state;
-      R_SetIndicesWithType(pGVar3,*(ID3D12Resource **)(piVar9 + 2),DXGI_FORMAT_R16_UINT);
+      pGVar3 = context->state;
+      R_SetIndicesWithType(pGVar3,*(ID3D12Resource **)(piVar7 + 2),DXGI_FORMAT_R16_UINT);
       R_SetPixelTextureInternal
-                (pGVar3,7,pSVar10->combinedAlbedo,(char *)0x0,
+                (pGVar3,7,pSVar8->combinedAlbedo,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(157)");
       R_SetPixelTextureInternal
-                (pGVar3,8,pSVar10->combinedNog,(char *)0x0,
+                (pGVar3,8,pSVar8->combinedNog,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(158)");
-      pGVar7 = R_AllocateConstantBufferBegin(&local_98,(CmdBufState *)pGVar3,CBUFFER_GENERIC,0x40);
-      pvVar4 = &pSVar10->placement->quat;
-      local_a8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar7->bufferSize >> 0x20);
+      pGVar6 = R_AllocateConstantBufferBegin(&local_98,(CmdBufState *)pGVar3,CBUFFER_GENERIC,0x40);
+      orientation = &pSVar8->placement->quat;
+      local_a8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar6->bufferSize >> 0x20);
       local_a8._8_4_ = 0x30;
-      pGVar8 = (GfxCmdBufSourceState *)((longlong)pGVar7->bufferData + 0xfU & 0xfffffffffffffff0);
-      local_70.v[0] = (int)(fVar11 * pvVar4[1].v[0]);
-      local_70.v[1] = (int)(fVar11 * *(float *)((longlong)pvVar4 + 0x14));
-      local_70.v[2] = (int)(fVar11 * *(float *)((longlong)pvVar4 + 0x18));
-      local_a8._0_8_ = pGVar8;
+      instanceData = (GfxCmdBufSourceState *)
+                     ((longlong)pGVar6->bufferData + 0xfU & 0xfffffffffffffff0);
+      local_70.v[0] = (int)(fVar9 * orientation[1].v[0]);
+      local_70.v[1] = (int)(fVar9 * *(float *)((longlong)orientation + 0x14));
+      local_70.v[2] = (int)(fVar9 * *(float *)((longlong)orientation + 0x18));
+      local_a8._0_8_ = instanceData;
       R_SetPreciseWorldMatrixInstanceDataFromPrecise
-                ((GfxBaseInstanceData *)pGVar8,&local_70,pvVar4,fVar12);
-      *(uint *)((longlong)&(pGVar8->matrices).matrix[0].m + 0x20) =
-           (uint)*(ushort *)((longlong)piVar9 + 0x26);
+                ((GfxBaseInstanceData *)instanceData,&local_70,orientation,scale);
+      *(uint *)((longlong)&(instanceData->matrices).matrix[0].m + 0x20) =
+           (uint)*(ushort *)((longlong)piVar7 + 0x26);
       R_AllocateConstantBufferEnd((CmdBufState *)pGVar3,(GfxConstantBufferDesc *)local_a8);
       *(undefined8 *)&pGVar3->field_0x10 = local_a8._0_8_;
       *(undefined4 *)&pGVar3->field_0x18 = local_a8._8_4_;
@@ -6712,7 +6804,7 @@ R_DrawSuperTerrainSurf_Internal<84>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
       *(undefined8 *)&pGVar3->field_0x160 = local_a8._0_8_;
       *(undefined4 *)&pGVar3->field_0x168 = local_a8._8_4_;
       *(uint *)&pGVar3->field_0x4 = *(uint *)&pGVar3->field_0x4 | 1;
-      if (*(longlong *)(piVar9 + 4) == 0) {
+      if (*(longlong *)(piVar7 + 4) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0xbf,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->vertexBuffer)) == 0 ))","%s");
@@ -6722,19 +6814,19 @@ R_DrawSuperTerrainSurf_Internal<84>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x712,
                            ASSERT_TYPE_ASSERT,"(state)","%s");
       }
-      if (((pGVar3->streams[0].buffer != *(ID3D12Resource **)(piVar9 + 4)) ||
+      if (((pGVar3->streams[0].buffer != *(ID3D12Resource **)(piVar7 + 4)) ||
           (pGVar3->streams[0].offset != 0)) || (pGVar3->streams[0].stride != 8)) {
-        pGVar3->streams[0].buffer = *(ID3D12Resource **)(piVar9 + 4);
+        pGVar3->streams[0].buffer = *(ID3D12Resource **)(piVar7 + 4);
         pGVar3->streams[0].offset = 0;
         pGVar3->streams[0].stride = 8;
         pGVar3->streamVersions[0] = pGVar3->streamVersions[0] + 1;
       }
-      R_FlushStreamSources(pGVar3,(uint)*(ushort *)((longlong)piVar9 + 0x22));
-      GVar2 = param_2->source->viewStatsTarget;
-      local_88.trackFrameIndex = ((param_2->source->input).data)->endSwapFrame;
-      local_88.vertexCount = (int)*(ushort *)((longlong)piVar9 + 0x22);
-      local_88.primCount = (int)*(ushort *)(piVar9 + 9);
-      local_88.baseIndex = (int)*(ushort *)(piVar9 + 8);
+      R_FlushStreamSources(pGVar3,(uint)*(ushort *)((longlong)piVar7 + 0x22));
+      GVar2 = context->source->viewStatsTarget;
+      local_88.trackFrameIndex = ((context->source->input).data)->endSwapFrame;
+      local_88.vertexCount = (int)*(ushort *)((longlong)piVar7 + 0x22);
+      local_88.primCount = (int)*(ushort *)(piVar7 + 9);
+      local_88.baseIndex = (int)*(ushort *)(piVar7 + 8);
       local_88.vertIndexBase = 0;
       if (((int)GVar2 < -0x80) || (0x7f < (int)GVar2)) {
                     /* WARNING: Subroutine does not return */
@@ -6745,11 +6837,11 @@ R_DrawSuperTerrainSurf_Internal<84>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
       local_88.triSource = '\0';
       local_88.viewStatsTarget = (char)GVar2;
       R_DrawIndexedPrimitive(pGVar3,&local_88);
-      piVar9 = (int *)(*(longlong *)param_1 + 0x30);
-      *(int **)param_1 = piVar9;
-      bVar5 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone
-                        ((GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)param_1);
-    } while (((!bVar5) && (iVar1 == *piVar9)) && (iVar6 = R_CheckReserveBuffers(pGVar3), iVar6 != 0)
+      piVar7 = (int *)(*(longlong *)superTerrainSurfIter + 0x30);
+      *(int **)superTerrainSurfIter = piVar7;
+      bVar4 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone
+                        ((GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)superTerrainSurfIter);
+    } while (((!bVar4) && (iVar1 == *piVar7)) && (iVar5 = R_CheckReserveBuffers(pGVar3), iVar5 != 0)
             );
   }
   return;
@@ -6781,21 +6873,22 @@ R_DrawSuperTerrainSurf_Internal<84>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
 /* WARNING: Enum "GfxConstantBufferBinding": Some values do not have unique names */
 
 void __cdecl
-R_DrawSuperTerrainSurf_Internal<85>(GfxStDrawSurfIter *param_1,GfxCmdBufContext *param_2)
+R_DrawSuperTerrainSurf_Internal<85>
+          (GfxStDrawSurfIter *superTerrainSurfIter,GfxCmdBufContext *context)
 
 {
   int iVar1;
   GfxViewStatsTarget GVar2;
   GfxCmdBufState *pGVar3;
-  vec4_t *pvVar4;
-  bool bVar5;
-  int iVar6;
-  GfxConstantBufferDesc *pGVar7;
-  GfxCmdBufSourceState *pGVar8;
-  int *piVar9;
-  StGfxSurfaceInfo *pSVar10;
-  float fVar11;
-  float fVar12;
+  vec4_t *orientation;
+  bool bVar4;
+  int iVar5;
+  GfxConstantBufferDesc *pGVar6;
+  GfxCmdBufSourceState *instanceData;
+  int *piVar7;
+  StGfxSurfaceInfo *pSVar8;
+  float fVar9;
+  float scale;
   undefined1 auStackY_f8 [32];
   undefined1 local_a8 [16];
   GfxConstantBufferDesc local_98;
@@ -6804,30 +6897,30 @@ R_DrawSuperTerrainSurf_Internal<85>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
   ulonglong local_60;
   
   local_60 = __security_cookie ^ (ulonglong)auStackY_f8;
-  pGVar3 = param_2->state;
-  param_2->source->objectPlacement = (GfxPlacement *)0x3;
+  pGVar3 = context->state;
+  context->source->objectPlacement = (GfxPlacement *)0x3;
   if (pGVar3->vertDeclType != VERTDECL_TERRAIN_3D_VERT_POS) {
     pGVar3->pipelineStateDirty = true;
   }
-  local_a8._0_8_ = param_2->source;
-  local_a8._8_8_ = param_2->state;
+  local_a8._0_8_ = context->source;
+  local_a8._8_8_ = context->state;
   pGVar3->vertDeclType = VERTDECL_TERRAIN_3D_VERT_POS;
   R_SetupPassStableArgsInternal
             ((GfxCmdBufContext *)local_a8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(109)");
-  local_a8._0_8_ = param_2->source;
-  local_a8._8_8_ = param_2->state;
+  local_a8._0_8_ = context->source;
+  local_a8._8_8_ = context->state;
   R_SetupPassPerObjectArgsInternal
             ((GfxCmdBufContext *)local_a8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(110)");
-  piVar9 = *(int **)param_1;
-  iVar1 = *piVar9;
-  iVar6 = R_CheckReserveBuffers(pGVar3);
-  if (iVar6 != 0) {
-    fVar11 = 4096.0;
-    fVar12 = 1.0;
+  piVar7 = *(int **)superTerrainSurfIter;
+  iVar1 = *piVar7;
+  iVar5 = R_CheckReserveBuffers(pGVar3);
+  if (iVar5 != 0) {
+    fVar9 = 4096.0;
+    scale = 1.0;
     do {
-      if ((s_stGlob.terrain)->surfaceCount <= (uint)*(byte *)(piVar9 + 10)) {
+      if ((s_stGlob.terrain)->surfaceCount <= (uint)*(byte *)(piVar7 + 10)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x84,ASSERT_TYPE_ASSERT,
@@ -6836,36 +6929,37 @@ R_DrawSuperTerrainSurf_Internal<85>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
                            "stDrawSurf->surfaceIndex doesn\'t index s_stGlob.terrain->surfaceCount\n\t%i not in [0, %i)"
                           );
       }
-      pSVar10 = s_stGlob.surfaceInfos + *(byte *)(piVar9 + 10);
-      if (*(longlong *)(piVar9 + 2) == 0) {
+      pSVar8 = s_stGlob.surfaceInfos + *(byte *)(piVar7 + 10);
+      if (*(longlong *)(piVar7 + 2) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x87,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->indexBuffer)) == 0 ))","%s");
       }
-      pGVar3 = param_2->state;
-      R_SetIndicesWithType(pGVar3,*(ID3D12Resource **)(piVar9 + 2),DXGI_FORMAT_R16_UINT);
+      pGVar3 = context->state;
+      R_SetIndicesWithType(pGVar3,*(ID3D12Resource **)(piVar7 + 2),DXGI_FORMAT_R16_UINT);
       R_SetPixelTextureInternal
-                (pGVar3,6,pSVar10->cutoutMap,(char *)0x0,
+                (pGVar3,6,pSVar8->cutoutMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(152)");
       R_SetPixelTextureInternal
-                (pGVar3,7,pSVar10->combinedAlbedo,(char *)0x0,
+                (pGVar3,7,pSVar8->combinedAlbedo,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(157)");
       R_SetPixelTextureInternal
-                (pGVar3,8,pSVar10->combinedNog,(char *)0x0,
+                (pGVar3,8,pSVar8->combinedNog,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(158)");
-      pGVar7 = R_AllocateConstantBufferBegin(&local_98,(CmdBufState *)pGVar3,CBUFFER_GENERIC,0x40);
-      pvVar4 = &pSVar10->placement->quat;
-      local_a8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar7->bufferSize >> 0x20);
+      pGVar6 = R_AllocateConstantBufferBegin(&local_98,(CmdBufState *)pGVar3,CBUFFER_GENERIC,0x40);
+      orientation = &pSVar8->placement->quat;
+      local_a8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar6->bufferSize >> 0x20);
       local_a8._8_4_ = 0x30;
-      pGVar8 = (GfxCmdBufSourceState *)((longlong)pGVar7->bufferData + 0xfU & 0xfffffffffffffff0);
-      local_70.v[0] = (int)(fVar11 * pvVar4[1].v[0]);
-      local_70.v[1] = (int)(fVar11 * *(float *)((longlong)pvVar4 + 0x14));
-      local_70.v[2] = (int)(fVar11 * *(float *)((longlong)pvVar4 + 0x18));
-      local_a8._0_8_ = pGVar8;
+      instanceData = (GfxCmdBufSourceState *)
+                     ((longlong)pGVar6->bufferData + 0xfU & 0xfffffffffffffff0);
+      local_70.v[0] = (int)(fVar9 * orientation[1].v[0]);
+      local_70.v[1] = (int)(fVar9 * *(float *)((longlong)orientation + 0x14));
+      local_70.v[2] = (int)(fVar9 * *(float *)((longlong)orientation + 0x18));
+      local_a8._0_8_ = instanceData;
       R_SetPreciseWorldMatrixInstanceDataFromPrecise
-                ((GfxBaseInstanceData *)pGVar8,&local_70,pvVar4,fVar12);
-      *(uint *)((longlong)&(pGVar8->matrices).matrix[0].m + 0x20) =
-           (uint)*(ushort *)((longlong)piVar9 + 0x26);
+                ((GfxBaseInstanceData *)instanceData,&local_70,orientation,scale);
+      *(uint *)((longlong)&(instanceData->matrices).matrix[0].m + 0x20) =
+           (uint)*(ushort *)((longlong)piVar7 + 0x26);
       R_AllocateConstantBufferEnd((CmdBufState *)pGVar3,(GfxConstantBufferDesc *)local_a8);
       *(undefined8 *)&pGVar3->field_0x10 = local_a8._0_8_;
       *(undefined4 *)&pGVar3->field_0x18 = local_a8._8_4_;
@@ -6873,7 +6967,7 @@ R_DrawSuperTerrainSurf_Internal<85>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
       *(undefined8 *)&pGVar3->field_0x160 = local_a8._0_8_;
       *(undefined4 *)&pGVar3->field_0x168 = local_a8._8_4_;
       *(uint *)&pGVar3->field_0x4 = *(uint *)&pGVar3->field_0x4 | 1;
-      if (*(longlong *)(piVar9 + 4) == 0) {
+      if (*(longlong *)(piVar7 + 4) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0xbf,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->vertexBuffer)) == 0 ))","%s");
@@ -6883,19 +6977,19 @@ R_DrawSuperTerrainSurf_Internal<85>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x712,
                            ASSERT_TYPE_ASSERT,"(state)","%s");
       }
-      if (((pGVar3->streams[0].buffer != *(ID3D12Resource **)(piVar9 + 4)) ||
+      if (((pGVar3->streams[0].buffer != *(ID3D12Resource **)(piVar7 + 4)) ||
           (pGVar3->streams[0].offset != 0)) || (pGVar3->streams[0].stride != 8)) {
-        pGVar3->streams[0].buffer = *(ID3D12Resource **)(piVar9 + 4);
+        pGVar3->streams[0].buffer = *(ID3D12Resource **)(piVar7 + 4);
         pGVar3->streams[0].offset = 0;
         pGVar3->streams[0].stride = 8;
         pGVar3->streamVersions[0] = pGVar3->streamVersions[0] + 1;
       }
-      R_FlushStreamSources(pGVar3,(uint)*(ushort *)((longlong)piVar9 + 0x22));
-      GVar2 = param_2->source->viewStatsTarget;
-      local_88.trackFrameIndex = ((param_2->source->input).data)->endSwapFrame;
-      local_88.vertexCount = (int)*(ushort *)((longlong)piVar9 + 0x22);
-      local_88.primCount = (int)*(ushort *)(piVar9 + 9);
-      local_88.baseIndex = (int)*(ushort *)(piVar9 + 8);
+      R_FlushStreamSources(pGVar3,(uint)*(ushort *)((longlong)piVar7 + 0x22));
+      GVar2 = context->source->viewStatsTarget;
+      local_88.trackFrameIndex = ((context->source->input).data)->endSwapFrame;
+      local_88.vertexCount = (int)*(ushort *)((longlong)piVar7 + 0x22);
+      local_88.primCount = (int)*(ushort *)(piVar7 + 9);
+      local_88.baseIndex = (int)*(ushort *)(piVar7 + 8);
       local_88.vertIndexBase = 0;
       if (((int)GVar2 < -0x80) || (0x7f < (int)GVar2)) {
                     /* WARNING: Subroutine does not return */
@@ -6906,11 +7000,11 @@ R_DrawSuperTerrainSurf_Internal<85>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
       local_88.triSource = '\0';
       local_88.viewStatsTarget = (char)GVar2;
       R_DrawIndexedPrimitive(pGVar3,&local_88);
-      piVar9 = (int *)(*(longlong *)param_1 + 0x30);
-      *(int **)param_1 = piVar9;
-      bVar5 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone
-                        ((GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)param_1);
-    } while (((!bVar5) && (iVar1 == *piVar9)) && (iVar6 = R_CheckReserveBuffers(pGVar3), iVar6 != 0)
+      piVar7 = (int *)(*(longlong *)superTerrainSurfIter + 0x30);
+      *(int **)superTerrainSurfIter = piVar7;
+      bVar4 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone
+                        ((GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)superTerrainSurfIter);
+    } while (((!bVar4) && (iVar1 == *piVar7)) && (iVar5 = R_CheckReserveBuffers(pGVar3), iVar5 != 0)
             );
   }
   return;
@@ -6942,22 +7036,23 @@ R_DrawSuperTerrainSurf_Internal<85>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
 /* WARNING: Enum "GfxConstantBufferBinding": Some values do not have unique names */
 
 void __cdecl
-R_DrawSuperTerrainSurf_Internal<86>(GfxStDrawSurfIter *param_1,GfxCmdBufContext *param_2)
+R_DrawSuperTerrainSurf_Internal<86>
+          (GfxStDrawSurfIter *superTerrainSurfIter,GfxCmdBufContext *context)
 
 {
   int iVar1;
   GfxViewStatsTarget GVar2;
   GfxCmdBufState *pGVar3;
-  vec4_t *pvVar4;
-  ID3D12Resource *pIVar5;
-  bool bVar6;
-  int iVar7;
-  GfxConstantBufferDesc *pGVar8;
-  GfxCmdBufSourceState *pGVar9;
-  int *piVar10;
-  StGfxSurfaceInfo *pSVar11;
-  float fVar12;
-  float fVar13;
+  vec4_t *orientation;
+  ID3D12Resource *pIVar4;
+  bool bVar5;
+  int iVar6;
+  GfxConstantBufferDesc *pGVar7;
+  GfxCmdBufSourceState *instanceData;
+  int *piVar8;
+  StGfxSurfaceInfo *pSVar9;
+  float fVar10;
+  float scale;
   undefined1 auStackY_f8 [32];
   undefined1 local_a8 [16];
   GfxConstantBufferDesc local_98;
@@ -6966,30 +7061,30 @@ R_DrawSuperTerrainSurf_Internal<86>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
   ulonglong local_60;
   
   local_60 = __security_cookie ^ (ulonglong)auStackY_f8;
-  pGVar3 = param_2->state;
-  param_2->source->objectPlacement = (GfxPlacement *)0x3;
+  pGVar3 = context->state;
+  context->source->objectPlacement = (GfxPlacement *)0x3;
   if (pGVar3->vertDeclType != VERTDECL_TERRAIN_LAYER_MASK) {
     pGVar3->pipelineStateDirty = true;
   }
-  local_a8._0_8_ = param_2->source;
-  local_a8._8_8_ = param_2->state;
+  local_a8._0_8_ = context->source;
+  local_a8._8_8_ = context->state;
   pGVar3->vertDeclType = VERTDECL_TERRAIN_LAYER_MASK;
   R_SetupPassStableArgsInternal
             ((GfxCmdBufContext *)local_a8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(109)");
-  local_a8._0_8_ = param_2->source;
-  local_a8._8_8_ = param_2->state;
+  local_a8._0_8_ = context->source;
+  local_a8._8_8_ = context->state;
   R_SetupPassPerObjectArgsInternal
             ((GfxCmdBufContext *)local_a8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(110)");
-  piVar10 = *(int **)param_1;
-  iVar1 = *piVar10;
-  iVar7 = R_CheckReserveBuffers(pGVar3);
-  if (iVar7 != 0) {
-    fVar12 = 4096.0;
-    fVar13 = 1.0;
+  piVar8 = *(int **)superTerrainSurfIter;
+  iVar1 = *piVar8;
+  iVar6 = R_CheckReserveBuffers(pGVar3);
+  if (iVar6 != 0) {
+    fVar10 = 4096.0;
+    scale = 1.0;
     do {
-      if ((s_stGlob.terrain)->surfaceCount <= (uint)*(byte *)(piVar10 + 10)) {
+      if ((s_stGlob.terrain)->surfaceCount <= (uint)*(byte *)(piVar8 + 10)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x84,ASSERT_TYPE_ASSERT,
@@ -6998,33 +7093,34 @@ R_DrawSuperTerrainSurf_Internal<86>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
                            "stDrawSurf->surfaceIndex doesn\'t index s_stGlob.terrain->surfaceCount\n\t%i not in [0, %i)"
                           );
       }
-      pSVar11 = s_stGlob.surfaceInfos + *(byte *)(piVar10 + 10);
-      if (*(longlong *)(piVar10 + 2) == 0) {
+      pSVar9 = s_stGlob.surfaceInfos + *(byte *)(piVar8 + 10);
+      if (*(longlong *)(piVar8 + 2) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x87,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->indexBuffer)) == 0 ))","%s");
       }
-      pGVar3 = param_2->state;
-      R_SetIndicesWithType(pGVar3,*(ID3D12Resource **)(piVar10 + 2),DXGI_FORMAT_R16_UINT);
+      pGVar3 = context->state;
+      R_SetIndicesWithType(pGVar3,*(ID3D12Resource **)(piVar8 + 2),DXGI_FORMAT_R16_UINT);
       R_SetVertexTextureInternal
-                (pGVar3,5,pSVar11->heightMap,(char *)0x0,
+                (pGVar3,5,pSVar9->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(140)");
       R_SetPixelTextureInternal
-                (pGVar3,5,pSVar11->heightMap,(char *)0x0,
+                (pGVar3,5,pSVar9->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(147)");
-      pGVar8 = R_AllocateConstantBufferBegin(&local_98,(CmdBufState *)pGVar3,CBUFFER_GENERIC,0x40);
-      pvVar4 = &pSVar11->placement->quat;
-      local_a8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar8->bufferSize >> 0x20);
+      pGVar7 = R_AllocateConstantBufferBegin(&local_98,(CmdBufState *)pGVar3,CBUFFER_GENERIC,0x40);
+      orientation = &pSVar9->placement->quat;
+      local_a8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar7->bufferSize >> 0x20);
       local_a8._8_4_ = 0x30;
-      pGVar9 = (GfxCmdBufSourceState *)((longlong)pGVar8->bufferData + 0xfU & 0xfffffffffffffff0);
-      local_70.v[0] = (int)(fVar12 * pvVar4[1].v[0]);
-      local_70.v[1] = (int)(fVar12 * *(float *)((longlong)pvVar4 + 0x14));
-      local_70.v[2] = (int)(fVar12 * *(float *)((longlong)pvVar4 + 0x18));
-      local_a8._0_8_ = pGVar9;
+      instanceData = (GfxCmdBufSourceState *)
+                     ((longlong)pGVar7->bufferData + 0xfU & 0xfffffffffffffff0);
+      local_70.v[0] = (int)(fVar10 * orientation[1].v[0]);
+      local_70.v[1] = (int)(fVar10 * *(float *)((longlong)orientation + 0x14));
+      local_70.v[2] = (int)(fVar10 * *(float *)((longlong)orientation + 0x18));
+      local_a8._0_8_ = instanceData;
       R_SetPreciseWorldMatrixInstanceDataFromPrecise
-                ((GfxBaseInstanceData *)pGVar9,&local_70,pvVar4,fVar13);
-      *(uint *)((longlong)&(pGVar9->matrices).matrix[0].m + 0x20) =
-           (uint)*(ushort *)((longlong)piVar10 + 0x26);
+                ((GfxBaseInstanceData *)instanceData,&local_70,orientation,scale);
+      *(uint *)((longlong)&(instanceData->matrices).matrix[0].m + 0x20) =
+           (uint)*(ushort *)((longlong)piVar8 + 0x26);
       R_AllocateConstantBufferEnd((CmdBufState *)pGVar3,(GfxConstantBufferDesc *)local_a8);
       *(undefined8 *)&pGVar3->field_0x10 = local_a8._0_8_;
       *(undefined4 *)&pGVar3->field_0x18 = local_a8._8_4_;
@@ -7032,7 +7128,7 @@ R_DrawSuperTerrainSurf_Internal<86>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
       *(undefined8 *)&pGVar3->field_0x160 = local_a8._0_8_;
       *(undefined4 *)&pGVar3->field_0x168 = local_a8._8_4_;
       *(uint *)&pGVar3->field_0x4 = *(uint *)&pGVar3->field_0x4 | 1;
-      if (*(longlong *)(piVar10 + 4) == 0) {
+      if (*(longlong *)(piVar8 + 4) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0xbf,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->vertexBuffer)) == 0 ))","%s");
@@ -7042,34 +7138,34 @@ R_DrawSuperTerrainSurf_Internal<86>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x712,
                            ASSERT_TYPE_ASSERT,"(state)","%s");
       }
-      if (((pGVar3->streams[0].buffer != *(ID3D12Resource **)(piVar10 + 4)) ||
+      if (((pGVar3->streams[0].buffer != *(ID3D12Resource **)(piVar8 + 4)) ||
           (pGVar3->streams[0].offset != 0)) || (pGVar3->streams[0].stride != 8)) {
-        pGVar3->streams[0].buffer = *(ID3D12Resource **)(piVar10 + 4);
+        pGVar3->streams[0].buffer = *(ID3D12Resource **)(piVar8 + 4);
         pGVar3->streams[0].offset = 0;
         pGVar3->streams[0].stride = 8;
         pGVar3->streamVersions[0] = pGVar3->streamVersions[0] + 1;
       }
-      pIVar5 = *(ID3D12Resource **)(piVar10 + 6);
-      if (pIVar5 != (ID3D12Resource *)0x0) {
+      pIVar4 = *(ID3D12Resource **)(piVar8 + 6);
+      if (pIVar4 != (ID3D12Resource *)0x0) {
         if (pGVar3 == (GfxCmdBufState *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x712,
                              ASSERT_TYPE_ASSERT,"(state)","%s");
         }
-        if (((pGVar3->streams[1].buffer != pIVar5) || (pGVar3->streams[1].offset != 0)) ||
+        if (((pGVar3->streams[1].buffer != pIVar4) || (pGVar3->streams[1].offset != 0)) ||
            (pGVar3->streams[1].stride != 4)) {
-          pGVar3->streams[1].buffer = pIVar5;
+          pGVar3->streams[1].buffer = pIVar4;
           pGVar3->streams[1].offset = 0;
           pGVar3->streams[1].stride = 4;
           pGVar3->streamVersions[1] = pGVar3->streamVersions[1] + 1;
         }
       }
-      R_FlushStreamSources(pGVar3,(uint)*(ushort *)((longlong)piVar10 + 0x22));
-      GVar2 = param_2->source->viewStatsTarget;
-      local_88.trackFrameIndex = ((param_2->source->input).data)->endSwapFrame;
-      local_88.vertexCount = (int)*(ushort *)((longlong)piVar10 + 0x22);
-      local_88.primCount = (int)*(ushort *)(piVar10 + 9);
-      local_88.baseIndex = (int)*(ushort *)(piVar10 + 8);
+      R_FlushStreamSources(pGVar3,(uint)*(ushort *)((longlong)piVar8 + 0x22));
+      GVar2 = context->source->viewStatsTarget;
+      local_88.trackFrameIndex = ((context->source->input).data)->endSwapFrame;
+      local_88.vertexCount = (int)*(ushort *)((longlong)piVar8 + 0x22);
+      local_88.primCount = (int)*(ushort *)(piVar8 + 9);
+      local_88.baseIndex = (int)*(ushort *)(piVar8 + 8);
       local_88.vertIndexBase = 0;
       if (((int)GVar2 < -0x80) || (0x7f < (int)GVar2)) {
                     /* WARNING: Subroutine does not return */
@@ -7080,12 +7176,12 @@ R_DrawSuperTerrainSurf_Internal<86>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
       local_88.triSource = '\0';
       local_88.viewStatsTarget = (char)GVar2;
       R_DrawIndexedPrimitive(pGVar3,&local_88);
-      piVar10 = (int *)(*(longlong *)param_1 + 0x30);
-      *(int **)param_1 = piVar10;
-      bVar6 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone
-                        ((GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)param_1);
-    } while (((!bVar6) && (iVar1 == *piVar10)) &&
-            (iVar7 = R_CheckReserveBuffers(pGVar3), iVar7 != 0));
+      piVar8 = (int *)(*(longlong *)superTerrainSurfIter + 0x30);
+      *(int **)superTerrainSurfIter = piVar8;
+      bVar5 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone
+                        ((GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)superTerrainSurfIter);
+    } while (((!bVar5) && (iVar1 == *piVar8)) && (iVar6 = R_CheckReserveBuffers(pGVar3), iVar6 != 0)
+            );
   }
   return;
 }
@@ -7116,22 +7212,23 @@ R_DrawSuperTerrainSurf_Internal<86>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
 /* WARNING: Enum "GfxConstantBufferBinding": Some values do not have unique names */
 
 void __cdecl
-R_DrawSuperTerrainSurf_Internal<87>(GfxStDrawSurfIter *param_1,GfxCmdBufContext *param_2)
+R_DrawSuperTerrainSurf_Internal<87>
+          (GfxStDrawSurfIter *superTerrainSurfIter,GfxCmdBufContext *context)
 
 {
   int iVar1;
   GfxViewStatsTarget GVar2;
   GfxCmdBufState *pGVar3;
-  vec4_t *pvVar4;
-  ID3D12Resource *pIVar5;
-  bool bVar6;
-  int iVar7;
-  GfxConstantBufferDesc *pGVar8;
-  GfxCmdBufSourceState *pGVar9;
-  int *piVar10;
-  StGfxSurfaceInfo *pSVar11;
-  float fVar12;
-  float fVar13;
+  vec4_t *orientation;
+  ID3D12Resource *pIVar4;
+  bool bVar5;
+  int iVar6;
+  GfxConstantBufferDesc *pGVar7;
+  GfxCmdBufSourceState *instanceData;
+  int *piVar8;
+  StGfxSurfaceInfo *pSVar9;
+  float fVar10;
+  float scale;
   undefined1 auStackY_f8 [32];
   undefined1 local_a8 [16];
   GfxConstantBufferDesc local_98;
@@ -7140,30 +7237,30 @@ R_DrawSuperTerrainSurf_Internal<87>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
   ulonglong local_60;
   
   local_60 = __security_cookie ^ (ulonglong)auStackY_f8;
-  pGVar3 = param_2->state;
-  param_2->source->objectPlacement = (GfxPlacement *)0x3;
+  pGVar3 = context->state;
+  context->source->objectPlacement = (GfxPlacement *)0x3;
   if (pGVar3->vertDeclType != VERTDECL_TERRAIN_LAYER_MASK) {
     pGVar3->pipelineStateDirty = true;
   }
-  local_a8._0_8_ = param_2->source;
-  local_a8._8_8_ = param_2->state;
+  local_a8._0_8_ = context->source;
+  local_a8._8_8_ = context->state;
   pGVar3->vertDeclType = VERTDECL_TERRAIN_LAYER_MASK;
   R_SetupPassStableArgsInternal
             ((GfxCmdBufContext *)local_a8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(109)");
-  local_a8._0_8_ = param_2->source;
-  local_a8._8_8_ = param_2->state;
+  local_a8._0_8_ = context->source;
+  local_a8._8_8_ = context->state;
   R_SetupPassPerObjectArgsInternal
             ((GfxCmdBufContext *)local_a8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(110)");
-  piVar10 = *(int **)param_1;
-  iVar1 = *piVar10;
-  iVar7 = R_CheckReserveBuffers(pGVar3);
-  if (iVar7 != 0) {
-    fVar12 = 4096.0;
-    fVar13 = 1.0;
+  piVar8 = *(int **)superTerrainSurfIter;
+  iVar1 = *piVar8;
+  iVar6 = R_CheckReserveBuffers(pGVar3);
+  if (iVar6 != 0) {
+    fVar10 = 4096.0;
+    scale = 1.0;
     do {
-      if ((s_stGlob.terrain)->surfaceCount <= (uint)*(byte *)(piVar10 + 10)) {
+      if ((s_stGlob.terrain)->surfaceCount <= (uint)*(byte *)(piVar8 + 10)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x84,ASSERT_TYPE_ASSERT,
@@ -7172,36 +7269,37 @@ R_DrawSuperTerrainSurf_Internal<87>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
                            "stDrawSurf->surfaceIndex doesn\'t index s_stGlob.terrain->surfaceCount\n\t%i not in [0, %i)"
                           );
       }
-      pSVar11 = s_stGlob.surfaceInfos + *(byte *)(piVar10 + 10);
-      if (*(longlong *)(piVar10 + 2) == 0) {
+      pSVar9 = s_stGlob.surfaceInfos + *(byte *)(piVar8 + 10);
+      if (*(longlong *)(piVar8 + 2) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x87,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->indexBuffer)) == 0 ))","%s");
       }
-      pGVar3 = param_2->state;
-      R_SetIndicesWithType(pGVar3,*(ID3D12Resource **)(piVar10 + 2),DXGI_FORMAT_R16_UINT);
+      pGVar3 = context->state;
+      R_SetIndicesWithType(pGVar3,*(ID3D12Resource **)(piVar8 + 2),DXGI_FORMAT_R16_UINT);
       R_SetVertexTextureInternal
-                (pGVar3,5,pSVar11->heightMap,(char *)0x0,
+                (pGVar3,5,pSVar9->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(140)");
       R_SetPixelTextureInternal
-                (pGVar3,5,pSVar11->heightMap,(char *)0x0,
+                (pGVar3,5,pSVar9->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(147)");
       R_SetPixelTextureInternal
-                (pGVar3,6,pSVar11->cutoutMap,(char *)0x0,
+                (pGVar3,6,pSVar9->cutoutMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(152)");
-      pGVar8 = R_AllocateConstantBufferBegin(&local_98,(CmdBufState *)pGVar3,CBUFFER_GENERIC,0x40);
-      pvVar4 = &pSVar11->placement->quat;
-      local_a8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar8->bufferSize >> 0x20);
+      pGVar7 = R_AllocateConstantBufferBegin(&local_98,(CmdBufState *)pGVar3,CBUFFER_GENERIC,0x40);
+      orientation = &pSVar9->placement->quat;
+      local_a8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar7->bufferSize >> 0x20);
       local_a8._8_4_ = 0x30;
-      pGVar9 = (GfxCmdBufSourceState *)((longlong)pGVar8->bufferData + 0xfU & 0xfffffffffffffff0);
-      local_70.v[0] = (int)(fVar12 * pvVar4[1].v[0]);
-      local_70.v[1] = (int)(fVar12 * *(float *)((longlong)pvVar4 + 0x14));
-      local_70.v[2] = (int)(fVar12 * *(float *)((longlong)pvVar4 + 0x18));
-      local_a8._0_8_ = pGVar9;
+      instanceData = (GfxCmdBufSourceState *)
+                     ((longlong)pGVar7->bufferData + 0xfU & 0xfffffffffffffff0);
+      local_70.v[0] = (int)(fVar10 * orientation[1].v[0]);
+      local_70.v[1] = (int)(fVar10 * *(float *)((longlong)orientation + 0x14));
+      local_70.v[2] = (int)(fVar10 * *(float *)((longlong)orientation + 0x18));
+      local_a8._0_8_ = instanceData;
       R_SetPreciseWorldMatrixInstanceDataFromPrecise
-                ((GfxBaseInstanceData *)pGVar9,&local_70,pvVar4,fVar13);
-      *(uint *)((longlong)&(pGVar9->matrices).matrix[0].m + 0x20) =
-           (uint)*(ushort *)((longlong)piVar10 + 0x26);
+                ((GfxBaseInstanceData *)instanceData,&local_70,orientation,scale);
+      *(uint *)((longlong)&(instanceData->matrices).matrix[0].m + 0x20) =
+           (uint)*(ushort *)((longlong)piVar8 + 0x26);
       R_AllocateConstantBufferEnd((CmdBufState *)pGVar3,(GfxConstantBufferDesc *)local_a8);
       *(undefined8 *)&pGVar3->field_0x10 = local_a8._0_8_;
       *(undefined4 *)&pGVar3->field_0x18 = local_a8._8_4_;
@@ -7209,7 +7307,7 @@ R_DrawSuperTerrainSurf_Internal<87>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
       *(undefined8 *)&pGVar3->field_0x160 = local_a8._0_8_;
       *(undefined4 *)&pGVar3->field_0x168 = local_a8._8_4_;
       *(uint *)&pGVar3->field_0x4 = *(uint *)&pGVar3->field_0x4 | 1;
-      if (*(longlong *)(piVar10 + 4) == 0) {
+      if (*(longlong *)(piVar8 + 4) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0xbf,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->vertexBuffer)) == 0 ))","%s");
@@ -7219,34 +7317,34 @@ R_DrawSuperTerrainSurf_Internal<87>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x712,
                            ASSERT_TYPE_ASSERT,"(state)","%s");
       }
-      if (((pGVar3->streams[0].buffer != *(ID3D12Resource **)(piVar10 + 4)) ||
+      if (((pGVar3->streams[0].buffer != *(ID3D12Resource **)(piVar8 + 4)) ||
           (pGVar3->streams[0].offset != 0)) || (pGVar3->streams[0].stride != 8)) {
-        pGVar3->streams[0].buffer = *(ID3D12Resource **)(piVar10 + 4);
+        pGVar3->streams[0].buffer = *(ID3D12Resource **)(piVar8 + 4);
         pGVar3->streams[0].offset = 0;
         pGVar3->streams[0].stride = 8;
         pGVar3->streamVersions[0] = pGVar3->streamVersions[0] + 1;
       }
-      pIVar5 = *(ID3D12Resource **)(piVar10 + 6);
-      if (pIVar5 != (ID3D12Resource *)0x0) {
+      pIVar4 = *(ID3D12Resource **)(piVar8 + 6);
+      if (pIVar4 != (ID3D12Resource *)0x0) {
         if (pGVar3 == (GfxCmdBufState *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x712,
                              ASSERT_TYPE_ASSERT,"(state)","%s");
         }
-        if (((pGVar3->streams[1].buffer != pIVar5) || (pGVar3->streams[1].offset != 0)) ||
+        if (((pGVar3->streams[1].buffer != pIVar4) || (pGVar3->streams[1].offset != 0)) ||
            (pGVar3->streams[1].stride != 4)) {
-          pGVar3->streams[1].buffer = pIVar5;
+          pGVar3->streams[1].buffer = pIVar4;
           pGVar3->streams[1].offset = 0;
           pGVar3->streams[1].stride = 4;
           pGVar3->streamVersions[1] = pGVar3->streamVersions[1] + 1;
         }
       }
-      R_FlushStreamSources(pGVar3,(uint)*(ushort *)((longlong)piVar10 + 0x22));
-      GVar2 = param_2->source->viewStatsTarget;
-      local_88.trackFrameIndex = ((param_2->source->input).data)->endSwapFrame;
-      local_88.vertexCount = (int)*(ushort *)((longlong)piVar10 + 0x22);
-      local_88.primCount = (int)*(ushort *)(piVar10 + 9);
-      local_88.baseIndex = (int)*(ushort *)(piVar10 + 8);
+      R_FlushStreamSources(pGVar3,(uint)*(ushort *)((longlong)piVar8 + 0x22));
+      GVar2 = context->source->viewStatsTarget;
+      local_88.trackFrameIndex = ((context->source->input).data)->endSwapFrame;
+      local_88.vertexCount = (int)*(ushort *)((longlong)piVar8 + 0x22);
+      local_88.primCount = (int)*(ushort *)(piVar8 + 9);
+      local_88.baseIndex = (int)*(ushort *)(piVar8 + 8);
       local_88.vertIndexBase = 0;
       if (((int)GVar2 < -0x80) || (0x7f < (int)GVar2)) {
                     /* WARNING: Subroutine does not return */
@@ -7257,12 +7355,12 @@ R_DrawSuperTerrainSurf_Internal<87>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
       local_88.triSource = '\0';
       local_88.viewStatsTarget = (char)GVar2;
       R_DrawIndexedPrimitive(pGVar3,&local_88);
-      piVar10 = (int *)(*(longlong *)param_1 + 0x30);
-      *(int **)param_1 = piVar10;
-      bVar6 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone
-                        ((GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)param_1);
-    } while (((!bVar6) && (iVar1 == *piVar10)) &&
-            (iVar7 = R_CheckReserveBuffers(pGVar3), iVar7 != 0));
+      piVar8 = (int *)(*(longlong *)superTerrainSurfIter + 0x30);
+      *(int **)superTerrainSurfIter = piVar8;
+      bVar5 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone
+                        ((GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)superTerrainSurfIter);
+    } while (((!bVar5) && (iVar1 == *piVar8)) && (iVar6 = R_CheckReserveBuffers(pGVar3), iVar6 != 0)
+            );
   }
   return;
 }
@@ -7293,22 +7391,23 @@ R_DrawSuperTerrainSurf_Internal<87>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
 /* WARNING: Enum "GfxConstantBufferBinding": Some values do not have unique names */
 
 void __cdecl
-R_DrawSuperTerrainSurf_Internal<88>(GfxStDrawSurfIter *param_1,GfxCmdBufContext *param_2)
+R_DrawSuperTerrainSurf_Internal<88>
+          (GfxStDrawSurfIter *superTerrainSurfIter,GfxCmdBufContext *context)
 
 {
   int iVar1;
   GfxViewStatsTarget GVar2;
   GfxCmdBufState *pGVar3;
-  vec4_t *pvVar4;
-  ID3D12Resource *pIVar5;
-  bool bVar6;
-  int iVar7;
-  GfxConstantBufferDesc *pGVar8;
-  GfxCmdBufSourceState *pGVar9;
-  int *piVar10;
-  StGfxSurfaceInfo *pSVar11;
-  float fVar12;
-  float fVar13;
+  vec4_t *orientation;
+  ID3D12Resource *pIVar4;
+  bool bVar5;
+  int iVar6;
+  GfxConstantBufferDesc *pGVar7;
+  GfxCmdBufSourceState *instanceData;
+  int *piVar8;
+  StGfxSurfaceInfo *pSVar9;
+  float fVar10;
+  float scale;
   undefined1 auStackY_f8 [32];
   undefined1 local_a8 [16];
   GfxConstantBufferDesc local_98;
@@ -7317,30 +7416,30 @@ R_DrawSuperTerrainSurf_Internal<88>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
   ulonglong local_60;
   
   local_60 = __security_cookie ^ (ulonglong)auStackY_f8;
-  pGVar3 = param_2->state;
-  param_2->source->objectPlacement = (GfxPlacement *)0x3;
+  pGVar3 = context->state;
+  context->source->objectPlacement = (GfxPlacement *)0x3;
   if (pGVar3->vertDeclType != VERTDECL_TERRAIN_LAYER_MASK) {
     pGVar3->pipelineStateDirty = true;
   }
-  local_a8._0_8_ = param_2->source;
-  local_a8._8_8_ = param_2->state;
+  local_a8._0_8_ = context->source;
+  local_a8._8_8_ = context->state;
   pGVar3->vertDeclType = VERTDECL_TERRAIN_LAYER_MASK;
   R_SetupPassStableArgsInternal
             ((GfxCmdBufContext *)local_a8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(109)");
-  local_a8._0_8_ = param_2->source;
-  local_a8._8_8_ = param_2->state;
+  local_a8._0_8_ = context->source;
+  local_a8._8_8_ = context->state;
   R_SetupPassPerObjectArgsInternal
             ((GfxCmdBufContext *)local_a8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(110)");
-  piVar10 = *(int **)param_1;
-  iVar1 = *piVar10;
-  iVar7 = R_CheckReserveBuffers(pGVar3);
-  if (iVar7 != 0) {
-    fVar12 = 4096.0;
-    fVar13 = 1.0;
+  piVar8 = *(int **)superTerrainSurfIter;
+  iVar1 = *piVar8;
+  iVar6 = R_CheckReserveBuffers(pGVar3);
+  if (iVar6 != 0) {
+    fVar10 = 4096.0;
+    scale = 1.0;
     do {
-      if ((s_stGlob.terrain)->surfaceCount <= (uint)*(byte *)(piVar10 + 10)) {
+      if ((s_stGlob.terrain)->surfaceCount <= (uint)*(byte *)(piVar8 + 10)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x84,ASSERT_TYPE_ASSERT,
@@ -7349,39 +7448,40 @@ R_DrawSuperTerrainSurf_Internal<88>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
                            "stDrawSurf->surfaceIndex doesn\'t index s_stGlob.terrain->surfaceCount\n\t%i not in [0, %i)"
                           );
       }
-      pSVar11 = s_stGlob.surfaceInfos + *(byte *)(piVar10 + 10);
-      if (*(longlong *)(piVar10 + 2) == 0) {
+      pSVar9 = s_stGlob.surfaceInfos + *(byte *)(piVar8 + 10);
+      if (*(longlong *)(piVar8 + 2) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x87,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->indexBuffer)) == 0 ))","%s");
       }
-      pGVar3 = param_2->state;
-      R_SetIndicesWithType(pGVar3,*(ID3D12Resource **)(piVar10 + 2),DXGI_FORMAT_R16_UINT);
+      pGVar3 = context->state;
+      R_SetIndicesWithType(pGVar3,*(ID3D12Resource **)(piVar8 + 2),DXGI_FORMAT_R16_UINT);
       R_SetVertexTextureInternal
-                (pGVar3,5,pSVar11->heightMap,(char *)0x0,
+                (pGVar3,5,pSVar9->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(140)");
       R_SetPixelTextureInternal
-                (pGVar3,5,pSVar11->heightMap,(char *)0x0,
+                (pGVar3,5,pSVar9->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(147)");
       R_SetPixelTextureInternal
-                (pGVar3,7,pSVar11->combinedAlbedo,(char *)0x0,
+                (pGVar3,7,pSVar9->combinedAlbedo,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(157)");
       R_SetPixelTextureInternal
-                (pGVar3,8,pSVar11->combinedNog,(char *)0x0,
+                (pGVar3,8,pSVar9->combinedNog,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(158)");
-      pGVar8 = R_AllocateConstantBufferBegin(&local_98,(CmdBufState *)pGVar3,CBUFFER_GENERIC,0x40);
-      pvVar4 = &pSVar11->placement->quat;
-      local_a8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar8->bufferSize >> 0x20);
+      pGVar7 = R_AllocateConstantBufferBegin(&local_98,(CmdBufState *)pGVar3,CBUFFER_GENERIC,0x40);
+      orientation = &pSVar9->placement->quat;
+      local_a8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar7->bufferSize >> 0x20);
       local_a8._8_4_ = 0x30;
-      pGVar9 = (GfxCmdBufSourceState *)((longlong)pGVar8->bufferData + 0xfU & 0xfffffffffffffff0);
-      local_70.v[0] = (int)(fVar12 * pvVar4[1].v[0]);
-      local_70.v[1] = (int)(fVar12 * *(float *)((longlong)pvVar4 + 0x14));
-      local_70.v[2] = (int)(fVar12 * *(float *)((longlong)pvVar4 + 0x18));
-      local_a8._0_8_ = pGVar9;
+      instanceData = (GfxCmdBufSourceState *)
+                     ((longlong)pGVar7->bufferData + 0xfU & 0xfffffffffffffff0);
+      local_70.v[0] = (int)(fVar10 * orientation[1].v[0]);
+      local_70.v[1] = (int)(fVar10 * *(float *)((longlong)orientation + 0x14));
+      local_70.v[2] = (int)(fVar10 * *(float *)((longlong)orientation + 0x18));
+      local_a8._0_8_ = instanceData;
       R_SetPreciseWorldMatrixInstanceDataFromPrecise
-                ((GfxBaseInstanceData *)pGVar9,&local_70,pvVar4,fVar13);
-      *(uint *)((longlong)&(pGVar9->matrices).matrix[0].m + 0x20) =
-           (uint)*(ushort *)((longlong)piVar10 + 0x26);
+                ((GfxBaseInstanceData *)instanceData,&local_70,orientation,scale);
+      *(uint *)((longlong)&(instanceData->matrices).matrix[0].m + 0x20) =
+           (uint)*(ushort *)((longlong)piVar8 + 0x26);
       R_AllocateConstantBufferEnd((CmdBufState *)pGVar3,(GfxConstantBufferDesc *)local_a8);
       *(undefined8 *)&pGVar3->field_0x10 = local_a8._0_8_;
       *(undefined4 *)&pGVar3->field_0x18 = local_a8._8_4_;
@@ -7389,7 +7489,7 @@ R_DrawSuperTerrainSurf_Internal<88>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
       *(undefined8 *)&pGVar3->field_0x160 = local_a8._0_8_;
       *(undefined4 *)&pGVar3->field_0x168 = local_a8._8_4_;
       *(uint *)&pGVar3->field_0x4 = *(uint *)&pGVar3->field_0x4 | 1;
-      if (*(longlong *)(piVar10 + 4) == 0) {
+      if (*(longlong *)(piVar8 + 4) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0xbf,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->vertexBuffer)) == 0 ))","%s");
@@ -7399,34 +7499,34 @@ R_DrawSuperTerrainSurf_Internal<88>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x712,
                            ASSERT_TYPE_ASSERT,"(state)","%s");
       }
-      if (((pGVar3->streams[0].buffer != *(ID3D12Resource **)(piVar10 + 4)) ||
+      if (((pGVar3->streams[0].buffer != *(ID3D12Resource **)(piVar8 + 4)) ||
           (pGVar3->streams[0].offset != 0)) || (pGVar3->streams[0].stride != 8)) {
-        pGVar3->streams[0].buffer = *(ID3D12Resource **)(piVar10 + 4);
+        pGVar3->streams[0].buffer = *(ID3D12Resource **)(piVar8 + 4);
         pGVar3->streams[0].offset = 0;
         pGVar3->streams[0].stride = 8;
         pGVar3->streamVersions[0] = pGVar3->streamVersions[0] + 1;
       }
-      pIVar5 = *(ID3D12Resource **)(piVar10 + 6);
-      if (pIVar5 != (ID3D12Resource *)0x0) {
+      pIVar4 = *(ID3D12Resource **)(piVar8 + 6);
+      if (pIVar4 != (ID3D12Resource *)0x0) {
         if (pGVar3 == (GfxCmdBufState *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x712,
                              ASSERT_TYPE_ASSERT,"(state)","%s");
         }
-        if (((pGVar3->streams[1].buffer != pIVar5) || (pGVar3->streams[1].offset != 0)) ||
+        if (((pGVar3->streams[1].buffer != pIVar4) || (pGVar3->streams[1].offset != 0)) ||
            (pGVar3->streams[1].stride != 4)) {
-          pGVar3->streams[1].buffer = pIVar5;
+          pGVar3->streams[1].buffer = pIVar4;
           pGVar3->streams[1].offset = 0;
           pGVar3->streams[1].stride = 4;
           pGVar3->streamVersions[1] = pGVar3->streamVersions[1] + 1;
         }
       }
-      R_FlushStreamSources(pGVar3,(uint)*(ushort *)((longlong)piVar10 + 0x22));
-      GVar2 = param_2->source->viewStatsTarget;
-      local_88.trackFrameIndex = ((param_2->source->input).data)->endSwapFrame;
-      local_88.vertexCount = (int)*(ushort *)((longlong)piVar10 + 0x22);
-      local_88.primCount = (int)*(ushort *)(piVar10 + 9);
-      local_88.baseIndex = (int)*(ushort *)(piVar10 + 8);
+      R_FlushStreamSources(pGVar3,(uint)*(ushort *)((longlong)piVar8 + 0x22));
+      GVar2 = context->source->viewStatsTarget;
+      local_88.trackFrameIndex = ((context->source->input).data)->endSwapFrame;
+      local_88.vertexCount = (int)*(ushort *)((longlong)piVar8 + 0x22);
+      local_88.primCount = (int)*(ushort *)(piVar8 + 9);
+      local_88.baseIndex = (int)*(ushort *)(piVar8 + 8);
       local_88.vertIndexBase = 0;
       if (((int)GVar2 < -0x80) || (0x7f < (int)GVar2)) {
                     /* WARNING: Subroutine does not return */
@@ -7437,12 +7537,12 @@ R_DrawSuperTerrainSurf_Internal<88>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
       local_88.triSource = '\0';
       local_88.viewStatsTarget = (char)GVar2;
       R_DrawIndexedPrimitive(pGVar3,&local_88);
-      piVar10 = (int *)(*(longlong *)param_1 + 0x30);
-      *(int **)param_1 = piVar10;
-      bVar6 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone
-                        ((GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)param_1);
-    } while (((!bVar6) && (iVar1 == *piVar10)) &&
-            (iVar7 = R_CheckReserveBuffers(pGVar3), iVar7 != 0));
+      piVar8 = (int *)(*(longlong *)superTerrainSurfIter + 0x30);
+      *(int **)superTerrainSurfIter = piVar8;
+      bVar5 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone
+                        ((GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)superTerrainSurfIter);
+    } while (((!bVar5) && (iVar1 == *piVar8)) && (iVar6 = R_CheckReserveBuffers(pGVar3), iVar6 != 0)
+            );
   }
   return;
 }
@@ -7473,22 +7573,23 @@ R_DrawSuperTerrainSurf_Internal<88>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
 /* WARNING: Enum "GfxConstantBufferBinding": Some values do not have unique names */
 
 void __cdecl
-R_DrawSuperTerrainSurf_Internal<89>(GfxStDrawSurfIter *param_1,GfxCmdBufContext *param_2)
+R_DrawSuperTerrainSurf_Internal<89>
+          (GfxStDrawSurfIter *superTerrainSurfIter,GfxCmdBufContext *context)
 
 {
   int iVar1;
   GfxViewStatsTarget GVar2;
   GfxCmdBufState *pGVar3;
-  vec4_t *pvVar4;
-  ID3D12Resource *pIVar5;
-  bool bVar6;
-  int iVar7;
-  GfxConstantBufferDesc *pGVar8;
-  GfxCmdBufSourceState *pGVar9;
-  int *piVar10;
-  StGfxSurfaceInfo *pSVar11;
-  float fVar12;
-  float fVar13;
+  vec4_t *orientation;
+  ID3D12Resource *pIVar4;
+  bool bVar5;
+  int iVar6;
+  GfxConstantBufferDesc *pGVar7;
+  GfxCmdBufSourceState *instanceData;
+  int *piVar8;
+  StGfxSurfaceInfo *pSVar9;
+  float fVar10;
+  float scale;
   undefined1 auStackY_f8 [32];
   undefined1 local_a8 [16];
   GfxConstantBufferDesc local_98;
@@ -7497,30 +7598,30 @@ R_DrawSuperTerrainSurf_Internal<89>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
   ulonglong local_60;
   
   local_60 = __security_cookie ^ (ulonglong)auStackY_f8;
-  pGVar3 = param_2->state;
-  param_2->source->objectPlacement = (GfxPlacement *)0x3;
+  pGVar3 = context->state;
+  context->source->objectPlacement = (GfxPlacement *)0x3;
   if (pGVar3->vertDeclType != VERTDECL_TERRAIN_LAYER_MASK) {
     pGVar3->pipelineStateDirty = true;
   }
-  local_a8._0_8_ = param_2->source;
-  local_a8._8_8_ = param_2->state;
+  local_a8._0_8_ = context->source;
+  local_a8._8_8_ = context->state;
   pGVar3->vertDeclType = VERTDECL_TERRAIN_LAYER_MASK;
   R_SetupPassStableArgsInternal
             ((GfxCmdBufContext *)local_a8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(109)");
-  local_a8._0_8_ = param_2->source;
-  local_a8._8_8_ = param_2->state;
+  local_a8._0_8_ = context->source;
+  local_a8._8_8_ = context->state;
   R_SetupPassPerObjectArgsInternal
             ((GfxCmdBufContext *)local_a8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(110)");
-  piVar10 = *(int **)param_1;
-  iVar1 = *piVar10;
-  iVar7 = R_CheckReserveBuffers(pGVar3);
-  if (iVar7 != 0) {
-    fVar12 = 4096.0;
-    fVar13 = 1.0;
+  piVar8 = *(int **)superTerrainSurfIter;
+  iVar1 = *piVar8;
+  iVar6 = R_CheckReserveBuffers(pGVar3);
+  if (iVar6 != 0) {
+    fVar10 = 4096.0;
+    scale = 1.0;
     do {
-      if ((s_stGlob.terrain)->surfaceCount <= (uint)*(byte *)(piVar10 + 10)) {
+      if ((s_stGlob.terrain)->surfaceCount <= (uint)*(byte *)(piVar8 + 10)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x84,ASSERT_TYPE_ASSERT,
@@ -7529,42 +7630,43 @@ R_DrawSuperTerrainSurf_Internal<89>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
                            "stDrawSurf->surfaceIndex doesn\'t index s_stGlob.terrain->surfaceCount\n\t%i not in [0, %i)"
                           );
       }
-      pSVar11 = s_stGlob.surfaceInfos + *(byte *)(piVar10 + 10);
-      if (*(longlong *)(piVar10 + 2) == 0) {
+      pSVar9 = s_stGlob.surfaceInfos + *(byte *)(piVar8 + 10);
+      if (*(longlong *)(piVar8 + 2) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x87,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->indexBuffer)) == 0 ))","%s");
       }
-      pGVar3 = param_2->state;
-      R_SetIndicesWithType(pGVar3,*(ID3D12Resource **)(piVar10 + 2),DXGI_FORMAT_R16_UINT);
+      pGVar3 = context->state;
+      R_SetIndicesWithType(pGVar3,*(ID3D12Resource **)(piVar8 + 2),DXGI_FORMAT_R16_UINT);
       R_SetVertexTextureInternal
-                (pGVar3,5,pSVar11->heightMap,(char *)0x0,
+                (pGVar3,5,pSVar9->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(140)");
       R_SetPixelTextureInternal
-                (pGVar3,5,pSVar11->heightMap,(char *)0x0,
+                (pGVar3,5,pSVar9->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(147)");
       R_SetPixelTextureInternal
-                (pGVar3,6,pSVar11->cutoutMap,(char *)0x0,
+                (pGVar3,6,pSVar9->cutoutMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(152)");
       R_SetPixelTextureInternal
-                (pGVar3,7,pSVar11->combinedAlbedo,(char *)0x0,
+                (pGVar3,7,pSVar9->combinedAlbedo,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(157)");
       R_SetPixelTextureInternal
-                (pGVar3,8,pSVar11->combinedNog,(char *)0x0,
+                (pGVar3,8,pSVar9->combinedNog,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(158)");
-      pGVar8 = R_AllocateConstantBufferBegin(&local_98,(CmdBufState *)pGVar3,CBUFFER_GENERIC,0x40);
-      pvVar4 = &pSVar11->placement->quat;
-      local_a8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar8->bufferSize >> 0x20);
+      pGVar7 = R_AllocateConstantBufferBegin(&local_98,(CmdBufState *)pGVar3,CBUFFER_GENERIC,0x40);
+      orientation = &pSVar9->placement->quat;
+      local_a8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar7->bufferSize >> 0x20);
       local_a8._8_4_ = 0x30;
-      pGVar9 = (GfxCmdBufSourceState *)((longlong)pGVar8->bufferData + 0xfU & 0xfffffffffffffff0);
-      local_70.v[0] = (int)(fVar12 * pvVar4[1].v[0]);
-      local_70.v[1] = (int)(fVar12 * *(float *)((longlong)pvVar4 + 0x14));
-      local_70.v[2] = (int)(fVar12 * *(float *)((longlong)pvVar4 + 0x18));
-      local_a8._0_8_ = pGVar9;
+      instanceData = (GfxCmdBufSourceState *)
+                     ((longlong)pGVar7->bufferData + 0xfU & 0xfffffffffffffff0);
+      local_70.v[0] = (int)(fVar10 * orientation[1].v[0]);
+      local_70.v[1] = (int)(fVar10 * *(float *)((longlong)orientation + 0x14));
+      local_70.v[2] = (int)(fVar10 * *(float *)((longlong)orientation + 0x18));
+      local_a8._0_8_ = instanceData;
       R_SetPreciseWorldMatrixInstanceDataFromPrecise
-                ((GfxBaseInstanceData *)pGVar9,&local_70,pvVar4,fVar13);
-      *(uint *)((longlong)&(pGVar9->matrices).matrix[0].m + 0x20) =
-           (uint)*(ushort *)((longlong)piVar10 + 0x26);
+                ((GfxBaseInstanceData *)instanceData,&local_70,orientation,scale);
+      *(uint *)((longlong)&(instanceData->matrices).matrix[0].m + 0x20) =
+           (uint)*(ushort *)((longlong)piVar8 + 0x26);
       R_AllocateConstantBufferEnd((CmdBufState *)pGVar3,(GfxConstantBufferDesc *)local_a8);
       *(undefined8 *)&pGVar3->field_0x10 = local_a8._0_8_;
       *(undefined4 *)&pGVar3->field_0x18 = local_a8._8_4_;
@@ -7572,7 +7674,7 @@ R_DrawSuperTerrainSurf_Internal<89>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
       *(undefined8 *)&pGVar3->field_0x160 = local_a8._0_8_;
       *(undefined4 *)&pGVar3->field_0x168 = local_a8._8_4_;
       *(uint *)&pGVar3->field_0x4 = *(uint *)&pGVar3->field_0x4 | 1;
-      if (*(longlong *)(piVar10 + 4) == 0) {
+      if (*(longlong *)(piVar8 + 4) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0xbf,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->vertexBuffer)) == 0 ))","%s");
@@ -7582,34 +7684,34 @@ R_DrawSuperTerrainSurf_Internal<89>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x712,
                            ASSERT_TYPE_ASSERT,"(state)","%s");
       }
-      if (((pGVar3->streams[0].buffer != *(ID3D12Resource **)(piVar10 + 4)) ||
+      if (((pGVar3->streams[0].buffer != *(ID3D12Resource **)(piVar8 + 4)) ||
           (pGVar3->streams[0].offset != 0)) || (pGVar3->streams[0].stride != 8)) {
-        pGVar3->streams[0].buffer = *(ID3D12Resource **)(piVar10 + 4);
+        pGVar3->streams[0].buffer = *(ID3D12Resource **)(piVar8 + 4);
         pGVar3->streams[0].offset = 0;
         pGVar3->streams[0].stride = 8;
         pGVar3->streamVersions[0] = pGVar3->streamVersions[0] + 1;
       }
-      pIVar5 = *(ID3D12Resource **)(piVar10 + 6);
-      if (pIVar5 != (ID3D12Resource *)0x0) {
+      pIVar4 = *(ID3D12Resource **)(piVar8 + 6);
+      if (pIVar4 != (ID3D12Resource *)0x0) {
         if (pGVar3 == (GfxCmdBufState *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x712,
                              ASSERT_TYPE_ASSERT,"(state)","%s");
         }
-        if (((pGVar3->streams[1].buffer != pIVar5) || (pGVar3->streams[1].offset != 0)) ||
+        if (((pGVar3->streams[1].buffer != pIVar4) || (pGVar3->streams[1].offset != 0)) ||
            (pGVar3->streams[1].stride != 4)) {
-          pGVar3->streams[1].buffer = pIVar5;
+          pGVar3->streams[1].buffer = pIVar4;
           pGVar3->streams[1].offset = 0;
           pGVar3->streams[1].stride = 4;
           pGVar3->streamVersions[1] = pGVar3->streamVersions[1] + 1;
         }
       }
-      R_FlushStreamSources(pGVar3,(uint)*(ushort *)((longlong)piVar10 + 0x22));
-      GVar2 = param_2->source->viewStatsTarget;
-      local_88.trackFrameIndex = ((param_2->source->input).data)->endSwapFrame;
-      local_88.vertexCount = (int)*(ushort *)((longlong)piVar10 + 0x22);
-      local_88.primCount = (int)*(ushort *)(piVar10 + 9);
-      local_88.baseIndex = (int)*(ushort *)(piVar10 + 8);
+      R_FlushStreamSources(pGVar3,(uint)*(ushort *)((longlong)piVar8 + 0x22));
+      GVar2 = context->source->viewStatsTarget;
+      local_88.trackFrameIndex = ((context->source->input).data)->endSwapFrame;
+      local_88.vertexCount = (int)*(ushort *)((longlong)piVar8 + 0x22);
+      local_88.primCount = (int)*(ushort *)(piVar8 + 9);
+      local_88.baseIndex = (int)*(ushort *)(piVar8 + 8);
       local_88.vertIndexBase = 0;
       if (((int)GVar2 < -0x80) || (0x7f < (int)GVar2)) {
                     /* WARNING: Subroutine does not return */
@@ -7620,12 +7722,12 @@ R_DrawSuperTerrainSurf_Internal<89>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
       local_88.triSource = '\0';
       local_88.viewStatsTarget = (char)GVar2;
       R_DrawIndexedPrimitive(pGVar3,&local_88);
-      piVar10 = (int *)(*(longlong *)param_1 + 0x30);
-      *(int **)param_1 = piVar10;
-      bVar6 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone
-                        ((GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)param_1);
-    } while (((!bVar6) && (iVar1 == *piVar10)) &&
-            (iVar7 = R_CheckReserveBuffers(pGVar3), iVar7 != 0));
+      piVar8 = (int *)(*(longlong *)superTerrainSurfIter + 0x30);
+      *(int **)superTerrainSurfIter = piVar8;
+      bVar5 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone
+                        ((GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)superTerrainSurfIter);
+    } while (((!bVar5) && (iVar1 == *piVar8)) && (iVar6 = R_CheckReserveBuffers(pGVar3), iVar6 != 0)
+            );
   }
   return;
 }
@@ -7656,22 +7758,23 @@ R_DrawSuperTerrainSurf_Internal<89>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
 /* WARNING: Enum "GfxConstantBufferBinding": Some values do not have unique names */
 
 void __cdecl
-R_DrawSuperTerrainSurf_Internal<90>(GfxStDrawSurfIter *param_1,GfxCmdBufContext *param_2)
+R_DrawSuperTerrainSurf_Internal<90>
+          (GfxStDrawSurfIter *superTerrainSurfIter,GfxCmdBufContext *context)
 
 {
   int iVar1;
   GfxViewStatsTarget GVar2;
   GfxCmdBufState *pGVar3;
-  vec4_t *pvVar4;
-  ID3D12Resource *pIVar5;
-  bool bVar6;
-  int iVar7;
-  GfxConstantBufferDesc *pGVar8;
-  GfxCmdBufSourceState *pGVar9;
-  int *piVar10;
-  StGfxSurfaceInfo *pSVar11;
-  float fVar12;
-  float fVar13;
+  vec4_t *orientation;
+  ID3D12Resource *pIVar4;
+  bool bVar5;
+  int iVar6;
+  GfxConstantBufferDesc *pGVar7;
+  GfxCmdBufSourceState *instanceData;
+  int *piVar8;
+  StGfxSurfaceInfo *pSVar9;
+  float fVar10;
+  float scale;
   undefined1 auStackY_f8 [32];
   undefined1 local_a8 [16];
   GfxConstantBufferDesc local_98;
@@ -7680,30 +7783,30 @@ R_DrawSuperTerrainSurf_Internal<90>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
   ulonglong local_60;
   
   local_60 = __security_cookie ^ (ulonglong)auStackY_f8;
-  pGVar3 = param_2->state;
-  param_2->source->objectPlacement = (GfxPlacement *)0x3;
+  pGVar3 = context->state;
+  context->source->objectPlacement = (GfxPlacement *)0x3;
   if (pGVar3->vertDeclType != VERTDECL_TERRAIN_GPU_GEN_LAYER_MASK_STREAM) {
     pGVar3->pipelineStateDirty = true;
   }
-  local_a8._0_8_ = param_2->source;
-  local_a8._8_8_ = param_2->state;
+  local_a8._0_8_ = context->source;
+  local_a8._8_8_ = context->state;
   pGVar3->vertDeclType = VERTDECL_TERRAIN_GPU_GEN_LAYER_MASK_STREAM;
   R_SetupPassStableArgsInternal
             ((GfxCmdBufContext *)local_a8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(109)");
-  local_a8._0_8_ = param_2->source;
-  local_a8._8_8_ = param_2->state;
+  local_a8._0_8_ = context->source;
+  local_a8._8_8_ = context->state;
   R_SetupPassPerObjectArgsInternal
             ((GfxCmdBufContext *)local_a8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(110)");
-  piVar10 = *(int **)param_1;
-  iVar1 = *piVar10;
-  iVar7 = R_CheckReserveBuffers(pGVar3);
-  if (iVar7 != 0) {
-    fVar12 = 4096.0;
-    fVar13 = 1.0;
+  piVar8 = *(int **)superTerrainSurfIter;
+  iVar1 = *piVar8;
+  iVar6 = R_CheckReserveBuffers(pGVar3);
+  if (iVar6 != 0) {
+    fVar10 = 4096.0;
+    scale = 1.0;
     do {
-      if ((s_stGlob.terrain)->surfaceCount <= (uint)*(byte *)(piVar10 + 10)) {
+      if ((s_stGlob.terrain)->surfaceCount <= (uint)*(byte *)(piVar8 + 10)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x84,ASSERT_TYPE_ASSERT,
@@ -7712,33 +7815,34 @@ R_DrawSuperTerrainSurf_Internal<90>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
                            "stDrawSurf->surfaceIndex doesn\'t index s_stGlob.terrain->surfaceCount\n\t%i not in [0, %i)"
                           );
       }
-      pSVar11 = s_stGlob.surfaceInfos + *(byte *)(piVar10 + 10);
-      if (*(longlong *)(piVar10 + 2) == 0) {
+      pSVar9 = s_stGlob.surfaceInfos + *(byte *)(piVar8 + 10);
+      if (*(longlong *)(piVar8 + 2) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x87,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->indexBuffer)) == 0 ))","%s");
       }
-      pGVar3 = param_2->state;
-      R_SetIndicesWithType(pGVar3,*(ID3D12Resource **)(piVar10 + 2),DXGI_FORMAT_R16_UINT);
+      pGVar3 = context->state;
+      R_SetIndicesWithType(pGVar3,*(ID3D12Resource **)(piVar8 + 2),DXGI_FORMAT_R16_UINT);
       R_SetVertexTextureInternal
-                (pGVar3,5,pSVar11->heightMap,(char *)0x0,
+                (pGVar3,5,pSVar9->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(140)");
       R_SetPixelTextureInternal
-                (pGVar3,5,pSVar11->heightMap,(char *)0x0,
+                (pGVar3,5,pSVar9->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(147)");
-      pGVar8 = R_AllocateConstantBufferBegin(&local_98,(CmdBufState *)pGVar3,CBUFFER_GENERIC,0x40);
-      pvVar4 = &pSVar11->placement->quat;
-      local_a8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar8->bufferSize >> 0x20);
+      pGVar7 = R_AllocateConstantBufferBegin(&local_98,(CmdBufState *)pGVar3,CBUFFER_GENERIC,0x40);
+      orientation = &pSVar9->placement->quat;
+      local_a8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar7->bufferSize >> 0x20);
       local_a8._8_4_ = 0x30;
-      pGVar9 = (GfxCmdBufSourceState *)((longlong)pGVar8->bufferData + 0xfU & 0xfffffffffffffff0);
-      local_70.v[0] = (int)(fVar12 * pvVar4[1].v[0]);
-      local_70.v[1] = (int)(fVar12 * *(float *)((longlong)pvVar4 + 0x14));
-      local_70.v[2] = (int)(fVar12 * *(float *)((longlong)pvVar4 + 0x18));
-      local_a8._0_8_ = pGVar9;
+      instanceData = (GfxCmdBufSourceState *)
+                     ((longlong)pGVar7->bufferData + 0xfU & 0xfffffffffffffff0);
+      local_70.v[0] = (int)(fVar10 * orientation[1].v[0]);
+      local_70.v[1] = (int)(fVar10 * *(float *)((longlong)orientation + 0x14));
+      local_70.v[2] = (int)(fVar10 * *(float *)((longlong)orientation + 0x18));
+      local_a8._0_8_ = instanceData;
       R_SetPreciseWorldMatrixInstanceDataFromPrecise
-                ((GfxBaseInstanceData *)pGVar9,&local_70,pvVar4,fVar13);
-      *(uint *)((longlong)&(pGVar9->matrices).matrix[0].m + 0x20) =
-           (uint)*(ushort *)((longlong)piVar10 + 0x26);
+                ((GfxBaseInstanceData *)instanceData,&local_70,orientation,scale);
+      *(uint *)((longlong)&(instanceData->matrices).matrix[0].m + 0x20) =
+           (uint)*(ushort *)((longlong)piVar8 + 0x26);
       R_AllocateConstantBufferEnd((CmdBufState *)pGVar3,(GfxConstantBufferDesc *)local_a8);
       *(undefined8 *)&pGVar3->field_0x10 = local_a8._0_8_;
       *(undefined4 *)&pGVar3->field_0x18 = local_a8._8_4_;
@@ -7746,7 +7850,7 @@ R_DrawSuperTerrainSurf_Internal<90>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
       *(undefined8 *)&pGVar3->field_0x160 = local_a8._0_8_;
       *(undefined4 *)&pGVar3->field_0x168 = local_a8._8_4_;
       *(uint *)&pGVar3->field_0x4 = *(uint *)&pGVar3->field_0x4 | 1;
-      if (*(longlong *)(piVar10 + 4) == 0) {
+      if (*(longlong *)(piVar8 + 4) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0xbf,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->vertexBuffer)) == 0 ))","%s");
@@ -7756,34 +7860,34 @@ R_DrawSuperTerrainSurf_Internal<90>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x712,
                            ASSERT_TYPE_ASSERT,"(state)","%s");
       }
-      if (((pGVar3->streams[0].buffer != *(ID3D12Resource **)(piVar10 + 4)) ||
+      if (((pGVar3->streams[0].buffer != *(ID3D12Resource **)(piVar8 + 4)) ||
           (pGVar3->streams[0].offset != 0)) || (pGVar3->streams[0].stride != 4)) {
-        pGVar3->streams[0].buffer = *(ID3D12Resource **)(piVar10 + 4);
+        pGVar3->streams[0].buffer = *(ID3D12Resource **)(piVar8 + 4);
         pGVar3->streams[0].offset = 0;
         pGVar3->streams[0].stride = 4;
         pGVar3->streamVersions[0] = pGVar3->streamVersions[0] + 1;
       }
-      pIVar5 = *(ID3D12Resource **)(piVar10 + 6);
-      if (pIVar5 != (ID3D12Resource *)0x0) {
+      pIVar4 = *(ID3D12Resource **)(piVar8 + 6);
+      if (pIVar4 != (ID3D12Resource *)0x0) {
         if (pGVar3 == (GfxCmdBufState *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x712,
                              ASSERT_TYPE_ASSERT,"(state)","%s");
         }
-        if (((pGVar3->streams[1].buffer != pIVar5) || (pGVar3->streams[1].offset != 0)) ||
+        if (((pGVar3->streams[1].buffer != pIVar4) || (pGVar3->streams[1].offset != 0)) ||
            (pGVar3->streams[1].stride != 4)) {
-          pGVar3->streams[1].buffer = pIVar5;
+          pGVar3->streams[1].buffer = pIVar4;
           pGVar3->streams[1].offset = 0;
           pGVar3->streams[1].stride = 4;
           pGVar3->streamVersions[1] = pGVar3->streamVersions[1] + 1;
         }
       }
-      R_FlushStreamSources(pGVar3,(uint)*(ushort *)((longlong)piVar10 + 0x22));
-      GVar2 = param_2->source->viewStatsTarget;
-      local_88.trackFrameIndex = ((param_2->source->input).data)->endSwapFrame;
-      local_88.vertexCount = (int)*(ushort *)((longlong)piVar10 + 0x22);
-      local_88.primCount = (int)*(ushort *)(piVar10 + 9);
-      local_88.baseIndex = (int)*(ushort *)(piVar10 + 8);
+      R_FlushStreamSources(pGVar3,(uint)*(ushort *)((longlong)piVar8 + 0x22));
+      GVar2 = context->source->viewStatsTarget;
+      local_88.trackFrameIndex = ((context->source->input).data)->endSwapFrame;
+      local_88.vertexCount = (int)*(ushort *)((longlong)piVar8 + 0x22);
+      local_88.primCount = (int)*(ushort *)(piVar8 + 9);
+      local_88.baseIndex = (int)*(ushort *)(piVar8 + 8);
       local_88.vertIndexBase = 0;
       if (((int)GVar2 < -0x80) || (0x7f < (int)GVar2)) {
                     /* WARNING: Subroutine does not return */
@@ -7794,12 +7898,12 @@ R_DrawSuperTerrainSurf_Internal<90>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
       local_88.triSource = '\0';
       local_88.viewStatsTarget = (char)GVar2;
       R_DrawIndexedPrimitive(pGVar3,&local_88);
-      piVar10 = (int *)(*(longlong *)param_1 + 0x30);
-      *(int **)param_1 = piVar10;
-      bVar6 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone
-                        ((GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)param_1);
-    } while (((!bVar6) && (iVar1 == *piVar10)) &&
-            (iVar7 = R_CheckReserveBuffers(pGVar3), iVar7 != 0));
+      piVar8 = (int *)(*(longlong *)superTerrainSurfIter + 0x30);
+      *(int **)superTerrainSurfIter = piVar8;
+      bVar5 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone
+                        ((GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)superTerrainSurfIter);
+    } while (((!bVar5) && (iVar1 == *piVar8)) && (iVar6 = R_CheckReserveBuffers(pGVar3), iVar6 != 0)
+            );
   }
   return;
 }
@@ -7830,22 +7934,23 @@ R_DrawSuperTerrainSurf_Internal<90>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
 /* WARNING: Enum "GfxConstantBufferBinding": Some values do not have unique names */
 
 void __cdecl
-R_DrawSuperTerrainSurf_Internal<91>(GfxStDrawSurfIter *param_1,GfxCmdBufContext *param_2)
+R_DrawSuperTerrainSurf_Internal<91>
+          (GfxStDrawSurfIter *superTerrainSurfIter,GfxCmdBufContext *context)
 
 {
   int iVar1;
   GfxViewStatsTarget GVar2;
   GfxCmdBufState *pGVar3;
-  vec4_t *pvVar4;
-  ID3D12Resource *pIVar5;
-  bool bVar6;
-  int iVar7;
-  GfxConstantBufferDesc *pGVar8;
-  GfxCmdBufSourceState *pGVar9;
-  int *piVar10;
-  StGfxSurfaceInfo *pSVar11;
-  float fVar12;
-  float fVar13;
+  vec4_t *orientation;
+  ID3D12Resource *pIVar4;
+  bool bVar5;
+  int iVar6;
+  GfxConstantBufferDesc *pGVar7;
+  GfxCmdBufSourceState *instanceData;
+  int *piVar8;
+  StGfxSurfaceInfo *pSVar9;
+  float fVar10;
+  float scale;
   undefined1 auStackY_f8 [32];
   undefined1 local_a8 [16];
   GfxConstantBufferDesc local_98;
@@ -7854,30 +7959,30 @@ R_DrawSuperTerrainSurf_Internal<91>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
   ulonglong local_60;
   
   local_60 = __security_cookie ^ (ulonglong)auStackY_f8;
-  pGVar3 = param_2->state;
-  param_2->source->objectPlacement = (GfxPlacement *)0x3;
+  pGVar3 = context->state;
+  context->source->objectPlacement = (GfxPlacement *)0x3;
   if (pGVar3->vertDeclType != VERTDECL_TERRAIN_GPU_GEN_LAYER_MASK_STREAM) {
     pGVar3->pipelineStateDirty = true;
   }
-  local_a8._0_8_ = param_2->source;
-  local_a8._8_8_ = param_2->state;
+  local_a8._0_8_ = context->source;
+  local_a8._8_8_ = context->state;
   pGVar3->vertDeclType = VERTDECL_TERRAIN_GPU_GEN_LAYER_MASK_STREAM;
   R_SetupPassStableArgsInternal
             ((GfxCmdBufContext *)local_a8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(109)");
-  local_a8._0_8_ = param_2->source;
-  local_a8._8_8_ = param_2->state;
+  local_a8._0_8_ = context->source;
+  local_a8._8_8_ = context->state;
   R_SetupPassPerObjectArgsInternal
             ((GfxCmdBufContext *)local_a8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(110)");
-  piVar10 = *(int **)param_1;
-  iVar1 = *piVar10;
-  iVar7 = R_CheckReserveBuffers(pGVar3);
-  if (iVar7 != 0) {
-    fVar12 = 4096.0;
-    fVar13 = 1.0;
+  piVar8 = *(int **)superTerrainSurfIter;
+  iVar1 = *piVar8;
+  iVar6 = R_CheckReserveBuffers(pGVar3);
+  if (iVar6 != 0) {
+    fVar10 = 4096.0;
+    scale = 1.0;
     do {
-      if ((s_stGlob.terrain)->surfaceCount <= (uint)*(byte *)(piVar10 + 10)) {
+      if ((s_stGlob.terrain)->surfaceCount <= (uint)*(byte *)(piVar8 + 10)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x84,ASSERT_TYPE_ASSERT,
@@ -7886,36 +7991,37 @@ R_DrawSuperTerrainSurf_Internal<91>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
                            "stDrawSurf->surfaceIndex doesn\'t index s_stGlob.terrain->surfaceCount\n\t%i not in [0, %i)"
                           );
       }
-      pSVar11 = s_stGlob.surfaceInfos + *(byte *)(piVar10 + 10);
-      if (*(longlong *)(piVar10 + 2) == 0) {
+      pSVar9 = s_stGlob.surfaceInfos + *(byte *)(piVar8 + 10);
+      if (*(longlong *)(piVar8 + 2) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x87,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->indexBuffer)) == 0 ))","%s");
       }
-      pGVar3 = param_2->state;
-      R_SetIndicesWithType(pGVar3,*(ID3D12Resource **)(piVar10 + 2),DXGI_FORMAT_R16_UINT);
+      pGVar3 = context->state;
+      R_SetIndicesWithType(pGVar3,*(ID3D12Resource **)(piVar8 + 2),DXGI_FORMAT_R16_UINT);
       R_SetVertexTextureInternal
-                (pGVar3,5,pSVar11->heightMap,(char *)0x0,
+                (pGVar3,5,pSVar9->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(140)");
       R_SetPixelTextureInternal
-                (pGVar3,5,pSVar11->heightMap,(char *)0x0,
+                (pGVar3,5,pSVar9->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(147)");
       R_SetPixelTextureInternal
-                (pGVar3,6,pSVar11->cutoutMap,(char *)0x0,
+                (pGVar3,6,pSVar9->cutoutMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(152)");
-      pGVar8 = R_AllocateConstantBufferBegin(&local_98,(CmdBufState *)pGVar3,CBUFFER_GENERIC,0x40);
-      pvVar4 = &pSVar11->placement->quat;
-      local_a8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar8->bufferSize >> 0x20);
+      pGVar7 = R_AllocateConstantBufferBegin(&local_98,(CmdBufState *)pGVar3,CBUFFER_GENERIC,0x40);
+      orientation = &pSVar9->placement->quat;
+      local_a8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar7->bufferSize >> 0x20);
       local_a8._8_4_ = 0x30;
-      pGVar9 = (GfxCmdBufSourceState *)((longlong)pGVar8->bufferData + 0xfU & 0xfffffffffffffff0);
-      local_70.v[0] = (int)(fVar12 * pvVar4[1].v[0]);
-      local_70.v[1] = (int)(fVar12 * *(float *)((longlong)pvVar4 + 0x14));
-      local_70.v[2] = (int)(fVar12 * *(float *)((longlong)pvVar4 + 0x18));
-      local_a8._0_8_ = pGVar9;
+      instanceData = (GfxCmdBufSourceState *)
+                     ((longlong)pGVar7->bufferData + 0xfU & 0xfffffffffffffff0);
+      local_70.v[0] = (int)(fVar10 * orientation[1].v[0]);
+      local_70.v[1] = (int)(fVar10 * *(float *)((longlong)orientation + 0x14));
+      local_70.v[2] = (int)(fVar10 * *(float *)((longlong)orientation + 0x18));
+      local_a8._0_8_ = instanceData;
       R_SetPreciseWorldMatrixInstanceDataFromPrecise
-                ((GfxBaseInstanceData *)pGVar9,&local_70,pvVar4,fVar13);
-      *(uint *)((longlong)&(pGVar9->matrices).matrix[0].m + 0x20) =
-           (uint)*(ushort *)((longlong)piVar10 + 0x26);
+                ((GfxBaseInstanceData *)instanceData,&local_70,orientation,scale);
+      *(uint *)((longlong)&(instanceData->matrices).matrix[0].m + 0x20) =
+           (uint)*(ushort *)((longlong)piVar8 + 0x26);
       R_AllocateConstantBufferEnd((CmdBufState *)pGVar3,(GfxConstantBufferDesc *)local_a8);
       *(undefined8 *)&pGVar3->field_0x10 = local_a8._0_8_;
       *(undefined4 *)&pGVar3->field_0x18 = local_a8._8_4_;
@@ -7923,7 +8029,7 @@ R_DrawSuperTerrainSurf_Internal<91>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
       *(undefined8 *)&pGVar3->field_0x160 = local_a8._0_8_;
       *(undefined4 *)&pGVar3->field_0x168 = local_a8._8_4_;
       *(uint *)&pGVar3->field_0x4 = *(uint *)&pGVar3->field_0x4 | 1;
-      if (*(longlong *)(piVar10 + 4) == 0) {
+      if (*(longlong *)(piVar8 + 4) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0xbf,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->vertexBuffer)) == 0 ))","%s");
@@ -7933,34 +8039,34 @@ R_DrawSuperTerrainSurf_Internal<91>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x712,
                            ASSERT_TYPE_ASSERT,"(state)","%s");
       }
-      if (((pGVar3->streams[0].buffer != *(ID3D12Resource **)(piVar10 + 4)) ||
+      if (((pGVar3->streams[0].buffer != *(ID3D12Resource **)(piVar8 + 4)) ||
           (pGVar3->streams[0].offset != 0)) || (pGVar3->streams[0].stride != 4)) {
-        pGVar3->streams[0].buffer = *(ID3D12Resource **)(piVar10 + 4);
+        pGVar3->streams[0].buffer = *(ID3D12Resource **)(piVar8 + 4);
         pGVar3->streams[0].offset = 0;
         pGVar3->streams[0].stride = 4;
         pGVar3->streamVersions[0] = pGVar3->streamVersions[0] + 1;
       }
-      pIVar5 = *(ID3D12Resource **)(piVar10 + 6);
-      if (pIVar5 != (ID3D12Resource *)0x0) {
+      pIVar4 = *(ID3D12Resource **)(piVar8 + 6);
+      if (pIVar4 != (ID3D12Resource *)0x0) {
         if (pGVar3 == (GfxCmdBufState *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x712,
                              ASSERT_TYPE_ASSERT,"(state)","%s");
         }
-        if (((pGVar3->streams[1].buffer != pIVar5) || (pGVar3->streams[1].offset != 0)) ||
+        if (((pGVar3->streams[1].buffer != pIVar4) || (pGVar3->streams[1].offset != 0)) ||
            (pGVar3->streams[1].stride != 4)) {
-          pGVar3->streams[1].buffer = pIVar5;
+          pGVar3->streams[1].buffer = pIVar4;
           pGVar3->streams[1].offset = 0;
           pGVar3->streams[1].stride = 4;
           pGVar3->streamVersions[1] = pGVar3->streamVersions[1] + 1;
         }
       }
-      R_FlushStreamSources(pGVar3,(uint)*(ushort *)((longlong)piVar10 + 0x22));
-      GVar2 = param_2->source->viewStatsTarget;
-      local_88.trackFrameIndex = ((param_2->source->input).data)->endSwapFrame;
-      local_88.vertexCount = (int)*(ushort *)((longlong)piVar10 + 0x22);
-      local_88.primCount = (int)*(ushort *)(piVar10 + 9);
-      local_88.baseIndex = (int)*(ushort *)(piVar10 + 8);
+      R_FlushStreamSources(pGVar3,(uint)*(ushort *)((longlong)piVar8 + 0x22));
+      GVar2 = context->source->viewStatsTarget;
+      local_88.trackFrameIndex = ((context->source->input).data)->endSwapFrame;
+      local_88.vertexCount = (int)*(ushort *)((longlong)piVar8 + 0x22);
+      local_88.primCount = (int)*(ushort *)(piVar8 + 9);
+      local_88.baseIndex = (int)*(ushort *)(piVar8 + 8);
       local_88.vertIndexBase = 0;
       if (((int)GVar2 < -0x80) || (0x7f < (int)GVar2)) {
                     /* WARNING: Subroutine does not return */
@@ -7971,12 +8077,12 @@ R_DrawSuperTerrainSurf_Internal<91>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
       local_88.triSource = '\0';
       local_88.viewStatsTarget = (char)GVar2;
       R_DrawIndexedPrimitive(pGVar3,&local_88);
-      piVar10 = (int *)(*(longlong *)param_1 + 0x30);
-      *(int **)param_1 = piVar10;
-      bVar6 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone
-                        ((GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)param_1);
-    } while (((!bVar6) && (iVar1 == *piVar10)) &&
-            (iVar7 = R_CheckReserveBuffers(pGVar3), iVar7 != 0));
+      piVar8 = (int *)(*(longlong *)superTerrainSurfIter + 0x30);
+      *(int **)superTerrainSurfIter = piVar8;
+      bVar5 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone
+                        ((GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)superTerrainSurfIter);
+    } while (((!bVar5) && (iVar1 == *piVar8)) && (iVar6 = R_CheckReserveBuffers(pGVar3), iVar6 != 0)
+            );
   }
   return;
 }
@@ -8007,22 +8113,23 @@ R_DrawSuperTerrainSurf_Internal<91>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
 /* WARNING: Enum "GfxConstantBufferBinding": Some values do not have unique names */
 
 void __cdecl
-R_DrawSuperTerrainSurf_Internal<92>(GfxStDrawSurfIter *param_1,GfxCmdBufContext *param_2)
+R_DrawSuperTerrainSurf_Internal<92>
+          (GfxStDrawSurfIter *superTerrainSurfIter,GfxCmdBufContext *context)
 
 {
   int iVar1;
   GfxViewStatsTarget GVar2;
   GfxCmdBufState *pGVar3;
-  vec4_t *pvVar4;
-  ID3D12Resource *pIVar5;
-  bool bVar6;
-  int iVar7;
-  GfxConstantBufferDesc *pGVar8;
-  GfxCmdBufSourceState *pGVar9;
-  int *piVar10;
-  StGfxSurfaceInfo *pSVar11;
-  float fVar12;
-  float fVar13;
+  vec4_t *orientation;
+  ID3D12Resource *pIVar4;
+  bool bVar5;
+  int iVar6;
+  GfxConstantBufferDesc *pGVar7;
+  GfxCmdBufSourceState *instanceData;
+  int *piVar8;
+  StGfxSurfaceInfo *pSVar9;
+  float fVar10;
+  float scale;
   undefined1 auStackY_f8 [32];
   undefined1 local_a8 [16];
   GfxConstantBufferDesc local_98;
@@ -8031,30 +8138,30 @@ R_DrawSuperTerrainSurf_Internal<92>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
   ulonglong local_60;
   
   local_60 = __security_cookie ^ (ulonglong)auStackY_f8;
-  pGVar3 = param_2->state;
-  param_2->source->objectPlacement = (GfxPlacement *)0x3;
+  pGVar3 = context->state;
+  context->source->objectPlacement = (GfxPlacement *)0x3;
   if (pGVar3->vertDeclType != VERTDECL_TERRAIN_GPU_GEN_LAYER_MASK_STREAM) {
     pGVar3->pipelineStateDirty = true;
   }
-  local_a8._0_8_ = param_2->source;
-  local_a8._8_8_ = param_2->state;
+  local_a8._0_8_ = context->source;
+  local_a8._8_8_ = context->state;
   pGVar3->vertDeclType = VERTDECL_TERRAIN_GPU_GEN_LAYER_MASK_STREAM;
   R_SetupPassStableArgsInternal
             ((GfxCmdBufContext *)local_a8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(109)");
-  local_a8._0_8_ = param_2->source;
-  local_a8._8_8_ = param_2->state;
+  local_a8._0_8_ = context->source;
+  local_a8._8_8_ = context->state;
   R_SetupPassPerObjectArgsInternal
             ((GfxCmdBufContext *)local_a8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(110)");
-  piVar10 = *(int **)param_1;
-  iVar1 = *piVar10;
-  iVar7 = R_CheckReserveBuffers(pGVar3);
-  if (iVar7 != 0) {
-    fVar12 = 4096.0;
-    fVar13 = 1.0;
+  piVar8 = *(int **)superTerrainSurfIter;
+  iVar1 = *piVar8;
+  iVar6 = R_CheckReserveBuffers(pGVar3);
+  if (iVar6 != 0) {
+    fVar10 = 4096.0;
+    scale = 1.0;
     do {
-      if ((s_stGlob.terrain)->surfaceCount <= (uint)*(byte *)(piVar10 + 10)) {
+      if ((s_stGlob.terrain)->surfaceCount <= (uint)*(byte *)(piVar8 + 10)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x84,ASSERT_TYPE_ASSERT,
@@ -8063,39 +8170,40 @@ R_DrawSuperTerrainSurf_Internal<92>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
                            "stDrawSurf->surfaceIndex doesn\'t index s_stGlob.terrain->surfaceCount\n\t%i not in [0, %i)"
                           );
       }
-      pSVar11 = s_stGlob.surfaceInfos + *(byte *)(piVar10 + 10);
-      if (*(longlong *)(piVar10 + 2) == 0) {
+      pSVar9 = s_stGlob.surfaceInfos + *(byte *)(piVar8 + 10);
+      if (*(longlong *)(piVar8 + 2) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x87,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->indexBuffer)) == 0 ))","%s");
       }
-      pGVar3 = param_2->state;
-      R_SetIndicesWithType(pGVar3,*(ID3D12Resource **)(piVar10 + 2),DXGI_FORMAT_R16_UINT);
+      pGVar3 = context->state;
+      R_SetIndicesWithType(pGVar3,*(ID3D12Resource **)(piVar8 + 2),DXGI_FORMAT_R16_UINT);
       R_SetVertexTextureInternal
-                (pGVar3,5,pSVar11->heightMap,(char *)0x0,
+                (pGVar3,5,pSVar9->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(140)");
       R_SetPixelTextureInternal
-                (pGVar3,5,pSVar11->heightMap,(char *)0x0,
+                (pGVar3,5,pSVar9->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(147)");
       R_SetPixelTextureInternal
-                (pGVar3,7,pSVar11->combinedAlbedo,(char *)0x0,
+                (pGVar3,7,pSVar9->combinedAlbedo,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(157)");
       R_SetPixelTextureInternal
-                (pGVar3,8,pSVar11->combinedNog,(char *)0x0,
+                (pGVar3,8,pSVar9->combinedNog,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(158)");
-      pGVar8 = R_AllocateConstantBufferBegin(&local_98,(CmdBufState *)pGVar3,CBUFFER_GENERIC,0x40);
-      pvVar4 = &pSVar11->placement->quat;
-      local_a8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar8->bufferSize >> 0x20);
+      pGVar7 = R_AllocateConstantBufferBegin(&local_98,(CmdBufState *)pGVar3,CBUFFER_GENERIC,0x40);
+      orientation = &pSVar9->placement->quat;
+      local_a8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar7->bufferSize >> 0x20);
       local_a8._8_4_ = 0x30;
-      pGVar9 = (GfxCmdBufSourceState *)((longlong)pGVar8->bufferData + 0xfU & 0xfffffffffffffff0);
-      local_70.v[0] = (int)(fVar12 * pvVar4[1].v[0]);
-      local_70.v[1] = (int)(fVar12 * *(float *)((longlong)pvVar4 + 0x14));
-      local_70.v[2] = (int)(fVar12 * *(float *)((longlong)pvVar4 + 0x18));
-      local_a8._0_8_ = pGVar9;
+      instanceData = (GfxCmdBufSourceState *)
+                     ((longlong)pGVar7->bufferData + 0xfU & 0xfffffffffffffff0);
+      local_70.v[0] = (int)(fVar10 * orientation[1].v[0]);
+      local_70.v[1] = (int)(fVar10 * *(float *)((longlong)orientation + 0x14));
+      local_70.v[2] = (int)(fVar10 * *(float *)((longlong)orientation + 0x18));
+      local_a8._0_8_ = instanceData;
       R_SetPreciseWorldMatrixInstanceDataFromPrecise
-                ((GfxBaseInstanceData *)pGVar9,&local_70,pvVar4,fVar13);
-      *(uint *)((longlong)&(pGVar9->matrices).matrix[0].m + 0x20) =
-           (uint)*(ushort *)((longlong)piVar10 + 0x26);
+                ((GfxBaseInstanceData *)instanceData,&local_70,orientation,scale);
+      *(uint *)((longlong)&(instanceData->matrices).matrix[0].m + 0x20) =
+           (uint)*(ushort *)((longlong)piVar8 + 0x26);
       R_AllocateConstantBufferEnd((CmdBufState *)pGVar3,(GfxConstantBufferDesc *)local_a8);
       *(undefined8 *)&pGVar3->field_0x10 = local_a8._0_8_;
       *(undefined4 *)&pGVar3->field_0x18 = local_a8._8_4_;
@@ -8103,7 +8211,7 @@ R_DrawSuperTerrainSurf_Internal<92>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
       *(undefined8 *)&pGVar3->field_0x160 = local_a8._0_8_;
       *(undefined4 *)&pGVar3->field_0x168 = local_a8._8_4_;
       *(uint *)&pGVar3->field_0x4 = *(uint *)&pGVar3->field_0x4 | 1;
-      if (*(longlong *)(piVar10 + 4) == 0) {
+      if (*(longlong *)(piVar8 + 4) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0xbf,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->vertexBuffer)) == 0 ))","%s");
@@ -8113,34 +8221,34 @@ R_DrawSuperTerrainSurf_Internal<92>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x712,
                            ASSERT_TYPE_ASSERT,"(state)","%s");
       }
-      if (((pGVar3->streams[0].buffer != *(ID3D12Resource **)(piVar10 + 4)) ||
+      if (((pGVar3->streams[0].buffer != *(ID3D12Resource **)(piVar8 + 4)) ||
           (pGVar3->streams[0].offset != 0)) || (pGVar3->streams[0].stride != 4)) {
-        pGVar3->streams[0].buffer = *(ID3D12Resource **)(piVar10 + 4);
+        pGVar3->streams[0].buffer = *(ID3D12Resource **)(piVar8 + 4);
         pGVar3->streams[0].offset = 0;
         pGVar3->streams[0].stride = 4;
         pGVar3->streamVersions[0] = pGVar3->streamVersions[0] + 1;
       }
-      pIVar5 = *(ID3D12Resource **)(piVar10 + 6);
-      if (pIVar5 != (ID3D12Resource *)0x0) {
+      pIVar4 = *(ID3D12Resource **)(piVar8 + 6);
+      if (pIVar4 != (ID3D12Resource *)0x0) {
         if (pGVar3 == (GfxCmdBufState *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x712,
                              ASSERT_TYPE_ASSERT,"(state)","%s");
         }
-        if (((pGVar3->streams[1].buffer != pIVar5) || (pGVar3->streams[1].offset != 0)) ||
+        if (((pGVar3->streams[1].buffer != pIVar4) || (pGVar3->streams[1].offset != 0)) ||
            (pGVar3->streams[1].stride != 4)) {
-          pGVar3->streams[1].buffer = pIVar5;
+          pGVar3->streams[1].buffer = pIVar4;
           pGVar3->streams[1].offset = 0;
           pGVar3->streams[1].stride = 4;
           pGVar3->streamVersions[1] = pGVar3->streamVersions[1] + 1;
         }
       }
-      R_FlushStreamSources(pGVar3,(uint)*(ushort *)((longlong)piVar10 + 0x22));
-      GVar2 = param_2->source->viewStatsTarget;
-      local_88.trackFrameIndex = ((param_2->source->input).data)->endSwapFrame;
-      local_88.vertexCount = (int)*(ushort *)((longlong)piVar10 + 0x22);
-      local_88.primCount = (int)*(ushort *)(piVar10 + 9);
-      local_88.baseIndex = (int)*(ushort *)(piVar10 + 8);
+      R_FlushStreamSources(pGVar3,(uint)*(ushort *)((longlong)piVar8 + 0x22));
+      GVar2 = context->source->viewStatsTarget;
+      local_88.trackFrameIndex = ((context->source->input).data)->endSwapFrame;
+      local_88.vertexCount = (int)*(ushort *)((longlong)piVar8 + 0x22);
+      local_88.primCount = (int)*(ushort *)(piVar8 + 9);
+      local_88.baseIndex = (int)*(ushort *)(piVar8 + 8);
       local_88.vertIndexBase = 0;
       if (((int)GVar2 < -0x80) || (0x7f < (int)GVar2)) {
                     /* WARNING: Subroutine does not return */
@@ -8151,12 +8259,12 @@ R_DrawSuperTerrainSurf_Internal<92>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
       local_88.triSource = '\0';
       local_88.viewStatsTarget = (char)GVar2;
       R_DrawIndexedPrimitive(pGVar3,&local_88);
-      piVar10 = (int *)(*(longlong *)param_1 + 0x30);
-      *(int **)param_1 = piVar10;
-      bVar6 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone
-                        ((GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)param_1);
-    } while (((!bVar6) && (iVar1 == *piVar10)) &&
-            (iVar7 = R_CheckReserveBuffers(pGVar3), iVar7 != 0));
+      piVar8 = (int *)(*(longlong *)superTerrainSurfIter + 0x30);
+      *(int **)superTerrainSurfIter = piVar8;
+      bVar5 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone
+                        ((GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)superTerrainSurfIter);
+    } while (((!bVar5) && (iVar1 == *piVar8)) && (iVar6 = R_CheckReserveBuffers(pGVar3), iVar6 != 0)
+            );
   }
   return;
 }
@@ -8187,22 +8295,23 @@ R_DrawSuperTerrainSurf_Internal<92>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
 /* WARNING: Enum "GfxConstantBufferBinding": Some values do not have unique names */
 
 void __cdecl
-R_DrawSuperTerrainSurf_Internal<93>(GfxStDrawSurfIter *param_1,GfxCmdBufContext *param_2)
+R_DrawSuperTerrainSurf_Internal<93>
+          (GfxStDrawSurfIter *superTerrainSurfIter,GfxCmdBufContext *context)
 
 {
   int iVar1;
   GfxViewStatsTarget GVar2;
   GfxCmdBufState *pGVar3;
-  vec4_t *pvVar4;
-  ID3D12Resource *pIVar5;
-  bool bVar6;
-  int iVar7;
-  GfxConstantBufferDesc *pGVar8;
-  GfxCmdBufSourceState *pGVar9;
-  int *piVar10;
-  StGfxSurfaceInfo *pSVar11;
-  float fVar12;
-  float fVar13;
+  vec4_t *orientation;
+  ID3D12Resource *pIVar4;
+  bool bVar5;
+  int iVar6;
+  GfxConstantBufferDesc *pGVar7;
+  GfxCmdBufSourceState *instanceData;
+  int *piVar8;
+  StGfxSurfaceInfo *pSVar9;
+  float fVar10;
+  float scale;
   undefined1 auStackY_f8 [32];
   undefined1 local_a8 [16];
   GfxConstantBufferDesc local_98;
@@ -8211,30 +8320,30 @@ R_DrawSuperTerrainSurf_Internal<93>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
   ulonglong local_60;
   
   local_60 = __security_cookie ^ (ulonglong)auStackY_f8;
-  pGVar3 = param_2->state;
-  param_2->source->objectPlacement = (GfxPlacement *)0x3;
+  pGVar3 = context->state;
+  context->source->objectPlacement = (GfxPlacement *)0x3;
   if (pGVar3->vertDeclType != VERTDECL_TERRAIN_GPU_GEN_LAYER_MASK_STREAM) {
     pGVar3->pipelineStateDirty = true;
   }
-  local_a8._0_8_ = param_2->source;
-  local_a8._8_8_ = param_2->state;
+  local_a8._0_8_ = context->source;
+  local_a8._8_8_ = context->state;
   pGVar3->vertDeclType = VERTDECL_TERRAIN_GPU_GEN_LAYER_MASK_STREAM;
   R_SetupPassStableArgsInternal
             ((GfxCmdBufContext *)local_a8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(109)");
-  local_a8._0_8_ = param_2->source;
-  local_a8._8_8_ = param_2->state;
+  local_a8._0_8_ = context->source;
+  local_a8._8_8_ = context->state;
   R_SetupPassPerObjectArgsInternal
             ((GfxCmdBufContext *)local_a8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(110)");
-  piVar10 = *(int **)param_1;
-  iVar1 = *piVar10;
-  iVar7 = R_CheckReserveBuffers(pGVar3);
-  if (iVar7 != 0) {
-    fVar12 = 4096.0;
-    fVar13 = 1.0;
+  piVar8 = *(int **)superTerrainSurfIter;
+  iVar1 = *piVar8;
+  iVar6 = R_CheckReserveBuffers(pGVar3);
+  if (iVar6 != 0) {
+    fVar10 = 4096.0;
+    scale = 1.0;
     do {
-      if ((s_stGlob.terrain)->surfaceCount <= (uint)*(byte *)(piVar10 + 10)) {
+      if ((s_stGlob.terrain)->surfaceCount <= (uint)*(byte *)(piVar8 + 10)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x84,ASSERT_TYPE_ASSERT,
@@ -8243,42 +8352,43 @@ R_DrawSuperTerrainSurf_Internal<93>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
                            "stDrawSurf->surfaceIndex doesn\'t index s_stGlob.terrain->surfaceCount\n\t%i not in [0, %i)"
                           );
       }
-      pSVar11 = s_stGlob.surfaceInfos + *(byte *)(piVar10 + 10);
-      if (*(longlong *)(piVar10 + 2) == 0) {
+      pSVar9 = s_stGlob.surfaceInfos + *(byte *)(piVar8 + 10);
+      if (*(longlong *)(piVar8 + 2) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x87,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->indexBuffer)) == 0 ))","%s");
       }
-      pGVar3 = param_2->state;
-      R_SetIndicesWithType(pGVar3,*(ID3D12Resource **)(piVar10 + 2),DXGI_FORMAT_R16_UINT);
+      pGVar3 = context->state;
+      R_SetIndicesWithType(pGVar3,*(ID3D12Resource **)(piVar8 + 2),DXGI_FORMAT_R16_UINT);
       R_SetVertexTextureInternal
-                (pGVar3,5,pSVar11->heightMap,(char *)0x0,
+                (pGVar3,5,pSVar9->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(140)");
       R_SetPixelTextureInternal
-                (pGVar3,5,pSVar11->heightMap,(char *)0x0,
+                (pGVar3,5,pSVar9->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(147)");
       R_SetPixelTextureInternal
-                (pGVar3,6,pSVar11->cutoutMap,(char *)0x0,
+                (pGVar3,6,pSVar9->cutoutMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(152)");
       R_SetPixelTextureInternal
-                (pGVar3,7,pSVar11->combinedAlbedo,(char *)0x0,
+                (pGVar3,7,pSVar9->combinedAlbedo,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(157)");
       R_SetPixelTextureInternal
-                (pGVar3,8,pSVar11->combinedNog,(char *)0x0,
+                (pGVar3,8,pSVar9->combinedNog,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(158)");
-      pGVar8 = R_AllocateConstantBufferBegin(&local_98,(CmdBufState *)pGVar3,CBUFFER_GENERIC,0x40);
-      pvVar4 = &pSVar11->placement->quat;
-      local_a8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar8->bufferSize >> 0x20);
+      pGVar7 = R_AllocateConstantBufferBegin(&local_98,(CmdBufState *)pGVar3,CBUFFER_GENERIC,0x40);
+      orientation = &pSVar9->placement->quat;
+      local_a8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar7->bufferSize >> 0x20);
       local_a8._8_4_ = 0x30;
-      pGVar9 = (GfxCmdBufSourceState *)((longlong)pGVar8->bufferData + 0xfU & 0xfffffffffffffff0);
-      local_70.v[0] = (int)(fVar12 * pvVar4[1].v[0]);
-      local_70.v[1] = (int)(fVar12 * *(float *)((longlong)pvVar4 + 0x14));
-      local_70.v[2] = (int)(fVar12 * *(float *)((longlong)pvVar4 + 0x18));
-      local_a8._0_8_ = pGVar9;
+      instanceData = (GfxCmdBufSourceState *)
+                     ((longlong)pGVar7->bufferData + 0xfU & 0xfffffffffffffff0);
+      local_70.v[0] = (int)(fVar10 * orientation[1].v[0]);
+      local_70.v[1] = (int)(fVar10 * *(float *)((longlong)orientation + 0x14));
+      local_70.v[2] = (int)(fVar10 * *(float *)((longlong)orientation + 0x18));
+      local_a8._0_8_ = instanceData;
       R_SetPreciseWorldMatrixInstanceDataFromPrecise
-                ((GfxBaseInstanceData *)pGVar9,&local_70,pvVar4,fVar13);
-      *(uint *)((longlong)&(pGVar9->matrices).matrix[0].m + 0x20) =
-           (uint)*(ushort *)((longlong)piVar10 + 0x26);
+                ((GfxBaseInstanceData *)instanceData,&local_70,orientation,scale);
+      *(uint *)((longlong)&(instanceData->matrices).matrix[0].m + 0x20) =
+           (uint)*(ushort *)((longlong)piVar8 + 0x26);
       R_AllocateConstantBufferEnd((CmdBufState *)pGVar3,(GfxConstantBufferDesc *)local_a8);
       *(undefined8 *)&pGVar3->field_0x10 = local_a8._0_8_;
       *(undefined4 *)&pGVar3->field_0x18 = local_a8._8_4_;
@@ -8286,7 +8396,7 @@ R_DrawSuperTerrainSurf_Internal<93>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
       *(undefined8 *)&pGVar3->field_0x160 = local_a8._0_8_;
       *(undefined4 *)&pGVar3->field_0x168 = local_a8._8_4_;
       *(uint *)&pGVar3->field_0x4 = *(uint *)&pGVar3->field_0x4 | 1;
-      if (*(longlong *)(piVar10 + 4) == 0) {
+      if (*(longlong *)(piVar8 + 4) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0xbf,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->vertexBuffer)) == 0 ))","%s");
@@ -8296,34 +8406,34 @@ R_DrawSuperTerrainSurf_Internal<93>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x712,
                            ASSERT_TYPE_ASSERT,"(state)","%s");
       }
-      if (((pGVar3->streams[0].buffer != *(ID3D12Resource **)(piVar10 + 4)) ||
+      if (((pGVar3->streams[0].buffer != *(ID3D12Resource **)(piVar8 + 4)) ||
           (pGVar3->streams[0].offset != 0)) || (pGVar3->streams[0].stride != 4)) {
-        pGVar3->streams[0].buffer = *(ID3D12Resource **)(piVar10 + 4);
+        pGVar3->streams[0].buffer = *(ID3D12Resource **)(piVar8 + 4);
         pGVar3->streams[0].offset = 0;
         pGVar3->streams[0].stride = 4;
         pGVar3->streamVersions[0] = pGVar3->streamVersions[0] + 1;
       }
-      pIVar5 = *(ID3D12Resource **)(piVar10 + 6);
-      if (pIVar5 != (ID3D12Resource *)0x0) {
+      pIVar4 = *(ID3D12Resource **)(piVar8 + 6);
+      if (pIVar4 != (ID3D12Resource *)0x0) {
         if (pGVar3 == (GfxCmdBufState *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x712,
                              ASSERT_TYPE_ASSERT,"(state)","%s");
         }
-        if (((pGVar3->streams[1].buffer != pIVar5) || (pGVar3->streams[1].offset != 0)) ||
+        if (((pGVar3->streams[1].buffer != pIVar4) || (pGVar3->streams[1].offset != 0)) ||
            (pGVar3->streams[1].stride != 4)) {
-          pGVar3->streams[1].buffer = pIVar5;
+          pGVar3->streams[1].buffer = pIVar4;
           pGVar3->streams[1].offset = 0;
           pGVar3->streams[1].stride = 4;
           pGVar3->streamVersions[1] = pGVar3->streamVersions[1] + 1;
         }
       }
-      R_FlushStreamSources(pGVar3,(uint)*(ushort *)((longlong)piVar10 + 0x22));
-      GVar2 = param_2->source->viewStatsTarget;
-      local_88.trackFrameIndex = ((param_2->source->input).data)->endSwapFrame;
-      local_88.vertexCount = (int)*(ushort *)((longlong)piVar10 + 0x22);
-      local_88.primCount = (int)*(ushort *)(piVar10 + 9);
-      local_88.baseIndex = (int)*(ushort *)(piVar10 + 8);
+      R_FlushStreamSources(pGVar3,(uint)*(ushort *)((longlong)piVar8 + 0x22));
+      GVar2 = context->source->viewStatsTarget;
+      local_88.trackFrameIndex = ((context->source->input).data)->endSwapFrame;
+      local_88.vertexCount = (int)*(ushort *)((longlong)piVar8 + 0x22);
+      local_88.primCount = (int)*(ushort *)(piVar8 + 9);
+      local_88.baseIndex = (int)*(ushort *)(piVar8 + 8);
       local_88.vertIndexBase = 0;
       if (((int)GVar2 < -0x80) || (0x7f < (int)GVar2)) {
                     /* WARNING: Subroutine does not return */
@@ -8334,12 +8444,12 @@ R_DrawSuperTerrainSurf_Internal<93>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
       local_88.triSource = '\0';
       local_88.viewStatsTarget = (char)GVar2;
       R_DrawIndexedPrimitive(pGVar3,&local_88);
-      piVar10 = (int *)(*(longlong *)param_1 + 0x30);
-      *(int **)param_1 = piVar10;
-      bVar6 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone
-                        ((GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)param_1);
-    } while (((!bVar6) && (iVar1 == *piVar10)) &&
-            (iVar7 = R_CheckReserveBuffers(pGVar3), iVar7 != 0));
+      piVar8 = (int *)(*(longlong *)superTerrainSurfIter + 0x30);
+      *(int **)superTerrainSurfIter = piVar8;
+      bVar5 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone
+                        ((GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)superTerrainSurfIter);
+    } while (((!bVar5) && (iVar1 == *piVar8)) && (iVar6 = R_CheckReserveBuffers(pGVar3), iVar6 != 0)
+            );
   }
   return;
 }
@@ -8370,24 +8480,25 @@ R_DrawSuperTerrainSurf_Internal<93>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
 /* WARNING: Enum "GfxConstantBufferBinding": Some values do not have unique names */
 
 void __cdecl
-R_DrawSuperTerrainSurf_Internal<94>(GfxStDrawSurfIter *param_1,GfxCmdBufContext *param_2)
+R_DrawSuperTerrainSurf_Internal<94>
+          (GfxStDrawSurfIter *superTerrainSurfIter,GfxCmdBufContext *context)
 
 {
   int iVar1;
   GfxViewStatsTarget GVar2;
-  GfxCmdBufState *pGVar3;
-  vec4_t *pvVar4;
-  ID3D12Resource *pIVar5;
-  GfxCmdBufState *pGVar6;
-  bool bVar7;
-  int iVar8;
-  GfxConstantBufferDesc *pGVar9;
-  GfxCmdBufState *pGVar10;
-  GfxCmdBufSourceState *pGVar11;
-  StGfxSurfaceInfo *pSVar12;
-  int *piVar13;
-  float fVar14;
-  float fVar15;
+  GfxCmdBufState *state;
+  vec4_t *orientation;
+  ID3D12Resource *pIVar3;
+  GfxCmdBufState *pGVar4;
+  bool bVar5;
+  int iVar6;
+  GfxConstantBufferDesc *pGVar7;
+  GfxCmdBufState *state_00;
+  GfxCmdBufSourceState *instanceData;
+  StGfxSurfaceInfo *pSVar8;
+  int *piVar9;
+  float fVar10;
+  float scale;
   undefined1 auStackY_f8 [32];
   undefined1 local_a8 [16];
   GfxConstantBufferDesc local_98;
@@ -8396,31 +8507,31 @@ R_DrawSuperTerrainSurf_Internal<94>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
   ulonglong local_60;
   
   local_60 = __security_cookie ^ (ulonglong)auStackY_f8;
-  pGVar10 = param_2->state;
-  param_2->source->objectPlacement = (GfxPlacement *)0x3;
-  R_SetPrimType(pGVar10,0x23);
-  if (pGVar10->vertDeclType != VERTDECL_TERRAIN_LAYER_MASK) {
-    pGVar10->pipelineStateDirty = true;
+  state_00 = context->state;
+  context->source->objectPlacement = (GfxPlacement *)0x3;
+  R_SetPrimType(state_00,0x23);
+  if (state_00->vertDeclType != VERTDECL_TERRAIN_LAYER_MASK) {
+    state_00->pipelineStateDirty = true;
   }
-  local_a8._0_8_ = param_2->source;
-  local_a8._8_8_ = param_2->state;
-  pGVar10->vertDeclType = VERTDECL_TERRAIN_LAYER_MASK;
+  local_a8._0_8_ = context->source;
+  local_a8._8_8_ = context->state;
+  state_00->vertDeclType = VERTDECL_TERRAIN_LAYER_MASK;
   R_SetupPassStableArgsInternal
             ((GfxCmdBufContext *)local_a8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(109)");
-  local_a8._0_8_ = param_2->source;
-  local_a8._8_8_ = param_2->state;
+  local_a8._0_8_ = context->source;
+  local_a8._8_8_ = context->state;
   R_SetupPassPerObjectArgsInternal
             ((GfxCmdBufContext *)local_a8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(110)");
-  piVar13 = *(int **)param_1;
-  iVar1 = *piVar13;
-  iVar8 = R_CheckReserveBuffers(pGVar10);
-  if (iVar8 != 0) {
-    fVar14 = 4096.0;
-    fVar15 = 1.0;
+  piVar9 = *(int **)superTerrainSurfIter;
+  iVar1 = *piVar9;
+  iVar6 = R_CheckReserveBuffers(state_00);
+  if (iVar6 != 0) {
+    fVar10 = 4096.0;
+    scale = 1.0;
     do {
-      if ((s_stGlob.terrain)->surfaceCount <= (uint)*(byte *)(piVar13 + 10)) {
+      if ((s_stGlob.terrain)->surfaceCount <= (uint)*(byte *)(piVar9 + 10)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x84,ASSERT_TYPE_ASSERT,
@@ -8429,107 +8540,108 @@ R_DrawSuperTerrainSurf_Internal<94>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
                            "stDrawSurf->surfaceIndex doesn\'t index s_stGlob.terrain->surfaceCount\n\t%i not in [0, %i)"
                           );
       }
-      pSVar12 = s_stGlob.surfaceInfos + *(byte *)(piVar13 + 10);
-      if (*(longlong *)(piVar13 + 2) == 0) {
+      pSVar8 = s_stGlob.surfaceInfos + *(byte *)(piVar9 + 10);
+      if (*(longlong *)(piVar9 + 2) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x87,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->indexBuffer)) == 0 ))","%s");
       }
-      pGVar3 = param_2->state;
-      R_SetIndicesWithType(pGVar3,*(ID3D12Resource **)(piVar13 + 2),DXGI_FORMAT_R16_UINT);
+      state = context->state;
+      R_SetIndicesWithType(state,*(ID3D12Resource **)(piVar9 + 2),DXGI_FORMAT_R16_UINT);
       R_SetVertexTextureInternal
-                (pGVar3,5,pSVar12->heightMap,(char *)0x0,
+                (state,5,pSVar8->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(140)");
       R_SetDomainTextureInternal
-                (pGVar3,5,pSVar12->heightMap,(char *)0x0,
+                (state,5,pSVar8->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(144)");
       R_SetPixelTextureInternal
-                (pGVar3,5,pSVar12->heightMap,(char *)0x0,
+                (state,5,pSVar8->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(147)");
-      pGVar9 = R_AllocateConstantBufferBegin(&local_98,(CmdBufState *)pGVar3,CBUFFER_GENERIC,0x40);
-      pvVar4 = &pSVar12->placement->quat;
-      local_a8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar9->bufferSize >> 0x20);
+      pGVar7 = R_AllocateConstantBufferBegin(&local_98,(CmdBufState *)state,CBUFFER_GENERIC,0x40);
+      orientation = &pSVar8->placement->quat;
+      local_a8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar7->bufferSize >> 0x20);
       local_a8._8_4_ = 0x30;
-      pGVar11 = (GfxCmdBufSourceState *)((longlong)pGVar9->bufferData + 0xfU & 0xfffffffffffffff0);
-      local_70.v[0] = (int)(fVar14 * pvVar4[1].v[0]);
-      local_70.v[1] = (int)(fVar14 * *(float *)((longlong)pvVar4 + 0x14));
-      local_70.v[2] = (int)(fVar14 * *(float *)((longlong)pvVar4 + 0x18));
-      local_a8._0_8_ = pGVar11;
+      instanceData = (GfxCmdBufSourceState *)
+                     ((longlong)pGVar7->bufferData + 0xfU & 0xfffffffffffffff0);
+      local_70.v[0] = (int)(fVar10 * orientation[1].v[0]);
+      local_70.v[1] = (int)(fVar10 * *(float *)((longlong)orientation + 0x14));
+      local_70.v[2] = (int)(fVar10 * *(float *)((longlong)orientation + 0x18));
+      local_a8._0_8_ = instanceData;
       R_SetPreciseWorldMatrixInstanceDataFromPrecise
-                ((GfxBaseInstanceData *)pGVar11,&local_70,pvVar4,fVar15);
-      *(uint *)((longlong)&(pGVar11->matrices).matrix[0].m + 0x20) =
-           (uint)*(ushort *)((longlong)piVar13 + 0x26);
-      R_AllocateConstantBufferEnd((CmdBufState *)pGVar3,(GfxConstantBufferDesc *)local_a8);
-      *(undefined8 *)&pGVar3->field_0x10 = local_a8._0_8_;
-      *(undefined4 *)&pGVar3->field_0x18 = local_a8._8_4_;
-      *(uint *)pGVar3 = *(uint *)pGVar3 | 1;
-      *(undefined8 *)&pGVar3->field_0x160 = local_a8._0_8_;
-      *(undefined4 *)&pGVar3->field_0x168 = local_a8._8_4_;
-      *(uint *)&pGVar3->field_0x4 = *(uint *)&pGVar3->field_0x4 | 1;
-      *(undefined8 *)&pGVar3->field_0x2b0 = local_a8._0_8_;
-      *(undefined4 *)&pGVar3->field_0x2b8 = local_a8._8_4_;
-      *(uint *)&pGVar3->field_0x8 = *(uint *)&pGVar3->field_0x8 | 1;
-      *(undefined8 *)&pGVar3->field_0x400 = local_a8._0_8_;
-      *(undefined4 *)&pGVar3->field_0x408 = local_a8._8_4_;
-      *(uint *)&pGVar3->field_0xc = *(uint *)&pGVar3->field_0xc | 1;
-      if (*(longlong *)(piVar13 + 4) == 0) {
+                ((GfxBaseInstanceData *)instanceData,&local_70,orientation,scale);
+      *(uint *)((longlong)&(instanceData->matrices).matrix[0].m + 0x20) =
+           (uint)*(ushort *)((longlong)piVar9 + 0x26);
+      R_AllocateConstantBufferEnd((CmdBufState *)state,(GfxConstantBufferDesc *)local_a8);
+      *(undefined8 *)&state->field_0x10 = local_a8._0_8_;
+      *(undefined4 *)&state->field_0x18 = local_a8._8_4_;
+      *(uint *)state = *(uint *)state | 1;
+      *(undefined8 *)&state->field_0x160 = local_a8._0_8_;
+      *(undefined4 *)&state->field_0x168 = local_a8._8_4_;
+      *(uint *)&state->field_0x4 = *(uint *)&state->field_0x4 | 1;
+      *(undefined8 *)&state->field_0x2b0 = local_a8._0_8_;
+      *(undefined4 *)&state->field_0x2b8 = local_a8._8_4_;
+      *(uint *)&state->field_0x8 = *(uint *)&state->field_0x8 | 1;
+      *(undefined8 *)&state->field_0x400 = local_a8._0_8_;
+      *(undefined4 *)&state->field_0x408 = local_a8._8_4_;
+      *(uint *)&state->field_0xc = *(uint *)&state->field_0xc | 1;
+      if (*(longlong *)(piVar9 + 4) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0xbf,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->vertexBuffer)) == 0 ))","%s");
       }
-      if (pGVar3 == (GfxCmdBufState *)0x0) {
+      if (state == (GfxCmdBufState *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x712,
                            ASSERT_TYPE_ASSERT,"(state)","%s");
       }
-      if (((pGVar3->streams[0].buffer != *(ID3D12Resource **)(piVar13 + 4)) ||
-          (pGVar3->streams[0].offset != 0)) || (pGVar3->streams[0].stride != 8)) {
-        pGVar3->streams[0].buffer = *(ID3D12Resource **)(piVar13 + 4);
-        pGVar3->streams[0].offset = 0;
-        pGVar3->streams[0].stride = 8;
-        pGVar3->streamVersions[0] = pGVar3->streamVersions[0] + 1;
+      if (((state->streams[0].buffer != *(ID3D12Resource **)(piVar9 + 4)) ||
+          (state->streams[0].offset != 0)) || (state->streams[0].stride != 8)) {
+        state->streams[0].buffer = *(ID3D12Resource **)(piVar9 + 4);
+        state->streams[0].offset = 0;
+        state->streams[0].stride = 8;
+        state->streamVersions[0] = state->streamVersions[0] + 1;
       }
-      pIVar5 = *(ID3D12Resource **)(piVar13 + 6);
-      if (pIVar5 != (ID3D12Resource *)0x0) {
-        if (pGVar3 == (GfxCmdBufState *)0x0) {
+      pIVar3 = *(ID3D12Resource **)(piVar9 + 6);
+      if (pIVar3 != (ID3D12Resource *)0x0) {
+        if (state == (GfxCmdBufState *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x712,
                              ASSERT_TYPE_ASSERT,"(state)","%s");
         }
-        if (((pGVar3->streams[1].buffer != pIVar5) || (pGVar3->streams[1].offset != 0)) ||
-           (pGVar3->streams[1].stride != 4)) {
-          pGVar3->streams[1].buffer = pIVar5;
-          pGVar3->streams[1].offset = 0;
-          pGVar3->streams[1].stride = 4;
-          pGVar3->streamVersions[1] = pGVar3->streamVersions[1] + 1;
+        if (((state->streams[1].buffer != pIVar3) || (state->streams[1].offset != 0)) ||
+           (state->streams[1].stride != 4)) {
+          state->streams[1].buffer = pIVar3;
+          state->streams[1].offset = 0;
+          state->streams[1].stride = 4;
+          state->streamVersions[1] = state->streamVersions[1] + 1;
         }
       }
-      R_FlushStreamSources(pGVar3,(uint)*(ushort *)((longlong)piVar13 + 0x22));
-      GVar2 = param_2->source->viewStatsTarget;
-      local_88.trackFrameIndex = ((param_2->source->input).data)->endSwapFrame;
-      local_88.vertexCount = (int)*(ushort *)((longlong)piVar13 + 0x22);
-      local_88.primCount = (int)*(ushort *)(piVar13 + 9);
-      local_88.baseIndex = (int)*(ushort *)(piVar13 + 8);
+      R_FlushStreamSources(state,(uint)*(ushort *)((longlong)piVar9 + 0x22));
+      GVar2 = context->source->viewStatsTarget;
+      local_88.trackFrameIndex = ((context->source->input).data)->endSwapFrame;
+      local_88.vertexCount = (int)*(ushort *)((longlong)piVar9 + 0x22);
+      local_88.primCount = (int)*(ushort *)(piVar9 + 9);
+      local_88.baseIndex = (int)*(ushort *)(piVar9 + 8);
       local_88.vertIndexBase = 0;
       if (((int)GVar2 < -0x80) || (0x7f < (int)GVar2)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                            ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
       }
-      pGVar6 = param_2->state;
+      pGVar4 = context->state;
       local_88.primStatsTarget = '\x05';
       local_88.triSource = '\0';
       local_88.viewStatsTarget = (char)GVar2;
-      R_DrawIndexedPrimitive(pGVar3,&local_88);
-      piVar13 = (int *)(*(longlong *)param_1 + 0x30);
-      *(int **)param_1 = piVar13;
-      bVar7 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone
-                        ((GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)param_1);
-      pGVar10 = pGVar3;
-    } while (((!bVar7) && (pGVar10 = pGVar6, iVar1 == *piVar13)) &&
-            (iVar8 = R_CheckReserveBuffers(pGVar3), iVar8 != 0));
+      R_DrawIndexedPrimitive(state,&local_88);
+      piVar9 = (int *)(*(longlong *)superTerrainSurfIter + 0x30);
+      *(int **)superTerrainSurfIter = piVar9;
+      bVar5 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone
+                        ((GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)superTerrainSurfIter);
+      state_00 = state;
+    } while (((!bVar5) && (state_00 = pGVar4, iVar1 == *piVar9)) &&
+            (iVar6 = R_CheckReserveBuffers(state), iVar6 != 0));
   }
-  R_SetPrimType(pGVar10,4);
+  R_SetPrimType(state_00,4);
   return;
 }
 
@@ -8559,24 +8671,25 @@ R_DrawSuperTerrainSurf_Internal<94>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
 /* WARNING: Enum "GfxConstantBufferBinding": Some values do not have unique names */
 
 void __cdecl
-R_DrawSuperTerrainSurf_Internal<95>(GfxStDrawSurfIter *param_1,GfxCmdBufContext *param_2)
+R_DrawSuperTerrainSurf_Internal<95>
+          (GfxStDrawSurfIter *superTerrainSurfIter,GfxCmdBufContext *context)
 
 {
   int iVar1;
   GfxViewStatsTarget GVar2;
-  GfxCmdBufState *pGVar3;
-  vec4_t *pvVar4;
-  ID3D12Resource *pIVar5;
-  GfxCmdBufState *pGVar6;
-  bool bVar7;
-  int iVar8;
-  GfxConstantBufferDesc *pGVar9;
-  GfxCmdBufState *pGVar10;
-  GfxCmdBufSourceState *pGVar11;
-  StGfxSurfaceInfo *pSVar12;
-  int *piVar13;
-  float fVar14;
-  float fVar15;
+  GfxCmdBufState *state;
+  vec4_t *orientation;
+  ID3D12Resource *pIVar3;
+  GfxCmdBufState *pGVar4;
+  bool bVar5;
+  int iVar6;
+  GfxConstantBufferDesc *pGVar7;
+  GfxCmdBufState *state_00;
+  GfxCmdBufSourceState *instanceData;
+  StGfxSurfaceInfo *pSVar8;
+  int *piVar9;
+  float fVar10;
+  float scale;
   undefined1 auStackY_f8 [32];
   undefined1 local_a8 [16];
   GfxConstantBufferDesc local_98;
@@ -8585,31 +8698,31 @@ R_DrawSuperTerrainSurf_Internal<95>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
   ulonglong local_60;
   
   local_60 = __security_cookie ^ (ulonglong)auStackY_f8;
-  pGVar10 = param_2->state;
-  param_2->source->objectPlacement = (GfxPlacement *)0x3;
-  R_SetPrimType(pGVar10,0x23);
-  if (pGVar10->vertDeclType != VERTDECL_TERRAIN_LAYER_MASK) {
-    pGVar10->pipelineStateDirty = true;
+  state_00 = context->state;
+  context->source->objectPlacement = (GfxPlacement *)0x3;
+  R_SetPrimType(state_00,0x23);
+  if (state_00->vertDeclType != VERTDECL_TERRAIN_LAYER_MASK) {
+    state_00->pipelineStateDirty = true;
   }
-  local_a8._0_8_ = param_2->source;
-  local_a8._8_8_ = param_2->state;
-  pGVar10->vertDeclType = VERTDECL_TERRAIN_LAYER_MASK;
+  local_a8._0_8_ = context->source;
+  local_a8._8_8_ = context->state;
+  state_00->vertDeclType = VERTDECL_TERRAIN_LAYER_MASK;
   R_SetupPassStableArgsInternal
             ((GfxCmdBufContext *)local_a8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(109)");
-  local_a8._0_8_ = param_2->source;
-  local_a8._8_8_ = param_2->state;
+  local_a8._0_8_ = context->source;
+  local_a8._8_8_ = context->state;
   R_SetupPassPerObjectArgsInternal
             ((GfxCmdBufContext *)local_a8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(110)");
-  piVar13 = *(int **)param_1;
-  iVar1 = *piVar13;
-  iVar8 = R_CheckReserveBuffers(pGVar10);
-  if (iVar8 != 0) {
-    fVar14 = 4096.0;
-    fVar15 = 1.0;
+  piVar9 = *(int **)superTerrainSurfIter;
+  iVar1 = *piVar9;
+  iVar6 = R_CheckReserveBuffers(state_00);
+  if (iVar6 != 0) {
+    fVar10 = 4096.0;
+    scale = 1.0;
     do {
-      if ((s_stGlob.terrain)->surfaceCount <= (uint)*(byte *)(piVar13 + 10)) {
+      if ((s_stGlob.terrain)->surfaceCount <= (uint)*(byte *)(piVar9 + 10)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x84,ASSERT_TYPE_ASSERT,
@@ -8618,110 +8731,111 @@ R_DrawSuperTerrainSurf_Internal<95>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
                            "stDrawSurf->surfaceIndex doesn\'t index s_stGlob.terrain->surfaceCount\n\t%i not in [0, %i)"
                           );
       }
-      pSVar12 = s_stGlob.surfaceInfos + *(byte *)(piVar13 + 10);
-      if (*(longlong *)(piVar13 + 2) == 0) {
+      pSVar8 = s_stGlob.surfaceInfos + *(byte *)(piVar9 + 10);
+      if (*(longlong *)(piVar9 + 2) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x87,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->indexBuffer)) == 0 ))","%s");
       }
-      pGVar3 = param_2->state;
-      R_SetIndicesWithType(pGVar3,*(ID3D12Resource **)(piVar13 + 2),DXGI_FORMAT_R16_UINT);
+      state = context->state;
+      R_SetIndicesWithType(state,*(ID3D12Resource **)(piVar9 + 2),DXGI_FORMAT_R16_UINT);
       R_SetVertexTextureInternal
-                (pGVar3,5,pSVar12->heightMap,(char *)0x0,
+                (state,5,pSVar8->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(140)");
       R_SetDomainTextureInternal
-                (pGVar3,5,pSVar12->heightMap,(char *)0x0,
+                (state,5,pSVar8->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(144)");
       R_SetPixelTextureInternal
-                (pGVar3,5,pSVar12->heightMap,(char *)0x0,
+                (state,5,pSVar8->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(147)");
       R_SetPixelTextureInternal
-                (pGVar3,6,pSVar12->cutoutMap,(char *)0x0,
+                (state,6,pSVar8->cutoutMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(152)");
-      pGVar9 = R_AllocateConstantBufferBegin(&local_98,(CmdBufState *)pGVar3,CBUFFER_GENERIC,0x40);
-      pvVar4 = &pSVar12->placement->quat;
-      local_a8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar9->bufferSize >> 0x20);
+      pGVar7 = R_AllocateConstantBufferBegin(&local_98,(CmdBufState *)state,CBUFFER_GENERIC,0x40);
+      orientation = &pSVar8->placement->quat;
+      local_a8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar7->bufferSize >> 0x20);
       local_a8._8_4_ = 0x30;
-      pGVar11 = (GfxCmdBufSourceState *)((longlong)pGVar9->bufferData + 0xfU & 0xfffffffffffffff0);
-      local_70.v[0] = (int)(fVar14 * pvVar4[1].v[0]);
-      local_70.v[1] = (int)(fVar14 * *(float *)((longlong)pvVar4 + 0x14));
-      local_70.v[2] = (int)(fVar14 * *(float *)((longlong)pvVar4 + 0x18));
-      local_a8._0_8_ = pGVar11;
+      instanceData = (GfxCmdBufSourceState *)
+                     ((longlong)pGVar7->bufferData + 0xfU & 0xfffffffffffffff0);
+      local_70.v[0] = (int)(fVar10 * orientation[1].v[0]);
+      local_70.v[1] = (int)(fVar10 * *(float *)((longlong)orientation + 0x14));
+      local_70.v[2] = (int)(fVar10 * *(float *)((longlong)orientation + 0x18));
+      local_a8._0_8_ = instanceData;
       R_SetPreciseWorldMatrixInstanceDataFromPrecise
-                ((GfxBaseInstanceData *)pGVar11,&local_70,pvVar4,fVar15);
-      *(uint *)((longlong)&(pGVar11->matrices).matrix[0].m + 0x20) =
-           (uint)*(ushort *)((longlong)piVar13 + 0x26);
-      R_AllocateConstantBufferEnd((CmdBufState *)pGVar3,(GfxConstantBufferDesc *)local_a8);
-      *(undefined8 *)&pGVar3->field_0x10 = local_a8._0_8_;
-      *(undefined4 *)&pGVar3->field_0x18 = local_a8._8_4_;
-      *(uint *)pGVar3 = *(uint *)pGVar3 | 1;
-      *(undefined8 *)&pGVar3->field_0x160 = local_a8._0_8_;
-      *(undefined4 *)&pGVar3->field_0x168 = local_a8._8_4_;
-      *(uint *)&pGVar3->field_0x4 = *(uint *)&pGVar3->field_0x4 | 1;
-      *(undefined8 *)&pGVar3->field_0x2b0 = local_a8._0_8_;
-      *(undefined4 *)&pGVar3->field_0x2b8 = local_a8._8_4_;
-      *(uint *)&pGVar3->field_0x8 = *(uint *)&pGVar3->field_0x8 | 1;
-      *(undefined8 *)&pGVar3->field_0x400 = local_a8._0_8_;
-      *(undefined4 *)&pGVar3->field_0x408 = local_a8._8_4_;
-      *(uint *)&pGVar3->field_0xc = *(uint *)&pGVar3->field_0xc | 1;
-      if (*(longlong *)(piVar13 + 4) == 0) {
+                ((GfxBaseInstanceData *)instanceData,&local_70,orientation,scale);
+      *(uint *)((longlong)&(instanceData->matrices).matrix[0].m + 0x20) =
+           (uint)*(ushort *)((longlong)piVar9 + 0x26);
+      R_AllocateConstantBufferEnd((CmdBufState *)state,(GfxConstantBufferDesc *)local_a8);
+      *(undefined8 *)&state->field_0x10 = local_a8._0_8_;
+      *(undefined4 *)&state->field_0x18 = local_a8._8_4_;
+      *(uint *)state = *(uint *)state | 1;
+      *(undefined8 *)&state->field_0x160 = local_a8._0_8_;
+      *(undefined4 *)&state->field_0x168 = local_a8._8_4_;
+      *(uint *)&state->field_0x4 = *(uint *)&state->field_0x4 | 1;
+      *(undefined8 *)&state->field_0x2b0 = local_a8._0_8_;
+      *(undefined4 *)&state->field_0x2b8 = local_a8._8_4_;
+      *(uint *)&state->field_0x8 = *(uint *)&state->field_0x8 | 1;
+      *(undefined8 *)&state->field_0x400 = local_a8._0_8_;
+      *(undefined4 *)&state->field_0x408 = local_a8._8_4_;
+      *(uint *)&state->field_0xc = *(uint *)&state->field_0xc | 1;
+      if (*(longlong *)(piVar9 + 4) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0xbf,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->vertexBuffer)) == 0 ))","%s");
       }
-      if (pGVar3 == (GfxCmdBufState *)0x0) {
+      if (state == (GfxCmdBufState *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x712,
                            ASSERT_TYPE_ASSERT,"(state)","%s");
       }
-      if (((pGVar3->streams[0].buffer != *(ID3D12Resource **)(piVar13 + 4)) ||
-          (pGVar3->streams[0].offset != 0)) || (pGVar3->streams[0].stride != 8)) {
-        pGVar3->streams[0].buffer = *(ID3D12Resource **)(piVar13 + 4);
-        pGVar3->streams[0].offset = 0;
-        pGVar3->streams[0].stride = 8;
-        pGVar3->streamVersions[0] = pGVar3->streamVersions[0] + 1;
+      if (((state->streams[0].buffer != *(ID3D12Resource **)(piVar9 + 4)) ||
+          (state->streams[0].offset != 0)) || (state->streams[0].stride != 8)) {
+        state->streams[0].buffer = *(ID3D12Resource **)(piVar9 + 4);
+        state->streams[0].offset = 0;
+        state->streams[0].stride = 8;
+        state->streamVersions[0] = state->streamVersions[0] + 1;
       }
-      pIVar5 = *(ID3D12Resource **)(piVar13 + 6);
-      if (pIVar5 != (ID3D12Resource *)0x0) {
-        if (pGVar3 == (GfxCmdBufState *)0x0) {
+      pIVar3 = *(ID3D12Resource **)(piVar9 + 6);
+      if (pIVar3 != (ID3D12Resource *)0x0) {
+        if (state == (GfxCmdBufState *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x712,
                              ASSERT_TYPE_ASSERT,"(state)","%s");
         }
-        if (((pGVar3->streams[1].buffer != pIVar5) || (pGVar3->streams[1].offset != 0)) ||
-           (pGVar3->streams[1].stride != 4)) {
-          pGVar3->streams[1].buffer = pIVar5;
-          pGVar3->streams[1].offset = 0;
-          pGVar3->streams[1].stride = 4;
-          pGVar3->streamVersions[1] = pGVar3->streamVersions[1] + 1;
+        if (((state->streams[1].buffer != pIVar3) || (state->streams[1].offset != 0)) ||
+           (state->streams[1].stride != 4)) {
+          state->streams[1].buffer = pIVar3;
+          state->streams[1].offset = 0;
+          state->streams[1].stride = 4;
+          state->streamVersions[1] = state->streamVersions[1] + 1;
         }
       }
-      R_FlushStreamSources(pGVar3,(uint)*(ushort *)((longlong)piVar13 + 0x22));
-      GVar2 = param_2->source->viewStatsTarget;
-      local_88.trackFrameIndex = ((param_2->source->input).data)->endSwapFrame;
-      local_88.vertexCount = (int)*(ushort *)((longlong)piVar13 + 0x22);
-      local_88.primCount = (int)*(ushort *)(piVar13 + 9);
-      local_88.baseIndex = (int)*(ushort *)(piVar13 + 8);
+      R_FlushStreamSources(state,(uint)*(ushort *)((longlong)piVar9 + 0x22));
+      GVar2 = context->source->viewStatsTarget;
+      local_88.trackFrameIndex = ((context->source->input).data)->endSwapFrame;
+      local_88.vertexCount = (int)*(ushort *)((longlong)piVar9 + 0x22);
+      local_88.primCount = (int)*(ushort *)(piVar9 + 9);
+      local_88.baseIndex = (int)*(ushort *)(piVar9 + 8);
       local_88.vertIndexBase = 0;
       if (((int)GVar2 < -0x80) || (0x7f < (int)GVar2)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                            ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
       }
-      pGVar6 = param_2->state;
+      pGVar4 = context->state;
       local_88.primStatsTarget = '\x05';
       local_88.triSource = '\0';
       local_88.viewStatsTarget = (char)GVar2;
-      R_DrawIndexedPrimitive(pGVar3,&local_88);
-      piVar13 = (int *)(*(longlong *)param_1 + 0x30);
-      *(int **)param_1 = piVar13;
-      bVar7 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone
-                        ((GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)param_1);
-      pGVar10 = pGVar3;
-    } while (((!bVar7) && (pGVar10 = pGVar6, iVar1 == *piVar13)) &&
-            (iVar8 = R_CheckReserveBuffers(pGVar3), iVar8 != 0));
+      R_DrawIndexedPrimitive(state,&local_88);
+      piVar9 = (int *)(*(longlong *)superTerrainSurfIter + 0x30);
+      *(int **)superTerrainSurfIter = piVar9;
+      bVar5 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone
+                        ((GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)superTerrainSurfIter);
+      state_00 = state;
+    } while (((!bVar5) && (state_00 = pGVar4, iVar1 == *piVar9)) &&
+            (iVar6 = R_CheckReserveBuffers(state), iVar6 != 0));
   }
-  R_SetPrimType(pGVar10,4);
+  R_SetPrimType(state_00,4);
   return;
 }
 
@@ -8751,24 +8865,25 @@ R_DrawSuperTerrainSurf_Internal<95>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
 /* WARNING: Enum "GfxConstantBufferBinding": Some values do not have unique names */
 
 void __cdecl
-R_DrawSuperTerrainSurf_Internal<96>(GfxStDrawSurfIter *param_1,GfxCmdBufContext *param_2)
+R_DrawSuperTerrainSurf_Internal<96>
+          (GfxStDrawSurfIter *superTerrainSurfIter,GfxCmdBufContext *context)
 
 {
   int iVar1;
   GfxViewStatsTarget GVar2;
-  GfxCmdBufState *pGVar3;
-  vec4_t *pvVar4;
-  ID3D12Resource *pIVar5;
-  GfxCmdBufState *pGVar6;
-  bool bVar7;
-  int iVar8;
-  GfxConstantBufferDesc *pGVar9;
-  GfxCmdBufState *pGVar10;
-  GfxCmdBufSourceState *pGVar11;
-  StGfxSurfaceInfo *pSVar12;
-  int *piVar13;
-  float fVar14;
-  float fVar15;
+  GfxCmdBufState *state;
+  vec4_t *orientation;
+  ID3D12Resource *pIVar3;
+  GfxCmdBufState *pGVar4;
+  bool bVar5;
+  int iVar6;
+  GfxConstantBufferDesc *pGVar7;
+  GfxCmdBufState *state_00;
+  GfxCmdBufSourceState *instanceData;
+  StGfxSurfaceInfo *pSVar8;
+  int *piVar9;
+  float fVar10;
+  float scale;
   undefined1 auStackY_f8 [32];
   undefined1 local_a8 [16];
   GfxConstantBufferDesc local_98;
@@ -8777,31 +8892,31 @@ R_DrawSuperTerrainSurf_Internal<96>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
   ulonglong local_60;
   
   local_60 = __security_cookie ^ (ulonglong)auStackY_f8;
-  pGVar10 = param_2->state;
-  param_2->source->objectPlacement = (GfxPlacement *)0x3;
-  R_SetPrimType(pGVar10,0x23);
-  if (pGVar10->vertDeclType != VERTDECL_TERRAIN_LAYER_MASK) {
-    pGVar10->pipelineStateDirty = true;
+  state_00 = context->state;
+  context->source->objectPlacement = (GfxPlacement *)0x3;
+  R_SetPrimType(state_00,0x23);
+  if (state_00->vertDeclType != VERTDECL_TERRAIN_LAYER_MASK) {
+    state_00->pipelineStateDirty = true;
   }
-  local_a8._0_8_ = param_2->source;
-  local_a8._8_8_ = param_2->state;
-  pGVar10->vertDeclType = VERTDECL_TERRAIN_LAYER_MASK;
+  local_a8._0_8_ = context->source;
+  local_a8._8_8_ = context->state;
+  state_00->vertDeclType = VERTDECL_TERRAIN_LAYER_MASK;
   R_SetupPassStableArgsInternal
             ((GfxCmdBufContext *)local_a8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(109)");
-  local_a8._0_8_ = param_2->source;
-  local_a8._8_8_ = param_2->state;
+  local_a8._0_8_ = context->source;
+  local_a8._8_8_ = context->state;
   R_SetupPassPerObjectArgsInternal
             ((GfxCmdBufContext *)local_a8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(110)");
-  piVar13 = *(int **)param_1;
-  iVar1 = *piVar13;
-  iVar8 = R_CheckReserveBuffers(pGVar10);
-  if (iVar8 != 0) {
-    fVar14 = 4096.0;
-    fVar15 = 1.0;
+  piVar9 = *(int **)superTerrainSurfIter;
+  iVar1 = *piVar9;
+  iVar6 = R_CheckReserveBuffers(state_00);
+  if (iVar6 != 0) {
+    fVar10 = 4096.0;
+    scale = 1.0;
     do {
-      if ((s_stGlob.terrain)->surfaceCount <= (uint)*(byte *)(piVar13 + 10)) {
+      if ((s_stGlob.terrain)->surfaceCount <= (uint)*(byte *)(piVar9 + 10)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x84,ASSERT_TYPE_ASSERT,
@@ -8810,113 +8925,114 @@ R_DrawSuperTerrainSurf_Internal<96>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
                            "stDrawSurf->surfaceIndex doesn\'t index s_stGlob.terrain->surfaceCount\n\t%i not in [0, %i)"
                           );
       }
-      pSVar12 = s_stGlob.surfaceInfos + *(byte *)(piVar13 + 10);
-      if (*(longlong *)(piVar13 + 2) == 0) {
+      pSVar8 = s_stGlob.surfaceInfos + *(byte *)(piVar9 + 10);
+      if (*(longlong *)(piVar9 + 2) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x87,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->indexBuffer)) == 0 ))","%s");
       }
-      pGVar3 = param_2->state;
-      R_SetIndicesWithType(pGVar3,*(ID3D12Resource **)(piVar13 + 2),DXGI_FORMAT_R16_UINT);
+      state = context->state;
+      R_SetIndicesWithType(state,*(ID3D12Resource **)(piVar9 + 2),DXGI_FORMAT_R16_UINT);
       R_SetVertexTextureInternal
-                (pGVar3,5,pSVar12->heightMap,(char *)0x0,
+                (state,5,pSVar8->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(140)");
       R_SetDomainTextureInternal
-                (pGVar3,5,pSVar12->heightMap,(char *)0x0,
+                (state,5,pSVar8->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(144)");
       R_SetPixelTextureInternal
-                (pGVar3,5,pSVar12->heightMap,(char *)0x0,
+                (state,5,pSVar8->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(147)");
       R_SetPixelTextureInternal
-                (pGVar3,7,pSVar12->combinedAlbedo,(char *)0x0,
+                (state,7,pSVar8->combinedAlbedo,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(157)");
       R_SetPixelTextureInternal
-                (pGVar3,8,pSVar12->combinedNog,(char *)0x0,
+                (state,8,pSVar8->combinedNog,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(158)");
-      pGVar9 = R_AllocateConstantBufferBegin(&local_98,(CmdBufState *)pGVar3,CBUFFER_GENERIC,0x40);
-      pvVar4 = &pSVar12->placement->quat;
-      local_a8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar9->bufferSize >> 0x20);
+      pGVar7 = R_AllocateConstantBufferBegin(&local_98,(CmdBufState *)state,CBUFFER_GENERIC,0x40);
+      orientation = &pSVar8->placement->quat;
+      local_a8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar7->bufferSize >> 0x20);
       local_a8._8_4_ = 0x30;
-      pGVar11 = (GfxCmdBufSourceState *)((longlong)pGVar9->bufferData + 0xfU & 0xfffffffffffffff0);
-      local_70.v[0] = (int)(fVar14 * pvVar4[1].v[0]);
-      local_70.v[1] = (int)(fVar14 * *(float *)((longlong)pvVar4 + 0x14));
-      local_70.v[2] = (int)(fVar14 * *(float *)((longlong)pvVar4 + 0x18));
-      local_a8._0_8_ = pGVar11;
+      instanceData = (GfxCmdBufSourceState *)
+                     ((longlong)pGVar7->bufferData + 0xfU & 0xfffffffffffffff0);
+      local_70.v[0] = (int)(fVar10 * orientation[1].v[0]);
+      local_70.v[1] = (int)(fVar10 * *(float *)((longlong)orientation + 0x14));
+      local_70.v[2] = (int)(fVar10 * *(float *)((longlong)orientation + 0x18));
+      local_a8._0_8_ = instanceData;
       R_SetPreciseWorldMatrixInstanceDataFromPrecise
-                ((GfxBaseInstanceData *)pGVar11,&local_70,pvVar4,fVar15);
-      *(uint *)((longlong)&(pGVar11->matrices).matrix[0].m + 0x20) =
-           (uint)*(ushort *)((longlong)piVar13 + 0x26);
-      R_AllocateConstantBufferEnd((CmdBufState *)pGVar3,(GfxConstantBufferDesc *)local_a8);
-      *(undefined8 *)&pGVar3->field_0x10 = local_a8._0_8_;
-      *(undefined4 *)&pGVar3->field_0x18 = local_a8._8_4_;
-      *(uint *)pGVar3 = *(uint *)pGVar3 | 1;
-      *(undefined8 *)&pGVar3->field_0x160 = local_a8._0_8_;
-      *(undefined4 *)&pGVar3->field_0x168 = local_a8._8_4_;
-      *(uint *)&pGVar3->field_0x4 = *(uint *)&pGVar3->field_0x4 | 1;
-      *(undefined8 *)&pGVar3->field_0x2b0 = local_a8._0_8_;
-      *(undefined4 *)&pGVar3->field_0x2b8 = local_a8._8_4_;
-      *(uint *)&pGVar3->field_0x8 = *(uint *)&pGVar3->field_0x8 | 1;
-      *(undefined8 *)&pGVar3->field_0x400 = local_a8._0_8_;
-      *(undefined4 *)&pGVar3->field_0x408 = local_a8._8_4_;
-      *(uint *)&pGVar3->field_0xc = *(uint *)&pGVar3->field_0xc | 1;
-      if (*(longlong *)(piVar13 + 4) == 0) {
+                ((GfxBaseInstanceData *)instanceData,&local_70,orientation,scale);
+      *(uint *)((longlong)&(instanceData->matrices).matrix[0].m + 0x20) =
+           (uint)*(ushort *)((longlong)piVar9 + 0x26);
+      R_AllocateConstantBufferEnd((CmdBufState *)state,(GfxConstantBufferDesc *)local_a8);
+      *(undefined8 *)&state->field_0x10 = local_a8._0_8_;
+      *(undefined4 *)&state->field_0x18 = local_a8._8_4_;
+      *(uint *)state = *(uint *)state | 1;
+      *(undefined8 *)&state->field_0x160 = local_a8._0_8_;
+      *(undefined4 *)&state->field_0x168 = local_a8._8_4_;
+      *(uint *)&state->field_0x4 = *(uint *)&state->field_0x4 | 1;
+      *(undefined8 *)&state->field_0x2b0 = local_a8._0_8_;
+      *(undefined4 *)&state->field_0x2b8 = local_a8._8_4_;
+      *(uint *)&state->field_0x8 = *(uint *)&state->field_0x8 | 1;
+      *(undefined8 *)&state->field_0x400 = local_a8._0_8_;
+      *(undefined4 *)&state->field_0x408 = local_a8._8_4_;
+      *(uint *)&state->field_0xc = *(uint *)&state->field_0xc | 1;
+      if (*(longlong *)(piVar9 + 4) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0xbf,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->vertexBuffer)) == 0 ))","%s");
       }
-      if (pGVar3 == (GfxCmdBufState *)0x0) {
+      if (state == (GfxCmdBufState *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x712,
                            ASSERT_TYPE_ASSERT,"(state)","%s");
       }
-      if (((pGVar3->streams[0].buffer != *(ID3D12Resource **)(piVar13 + 4)) ||
-          (pGVar3->streams[0].offset != 0)) || (pGVar3->streams[0].stride != 8)) {
-        pGVar3->streams[0].buffer = *(ID3D12Resource **)(piVar13 + 4);
-        pGVar3->streams[0].offset = 0;
-        pGVar3->streams[0].stride = 8;
-        pGVar3->streamVersions[0] = pGVar3->streamVersions[0] + 1;
+      if (((state->streams[0].buffer != *(ID3D12Resource **)(piVar9 + 4)) ||
+          (state->streams[0].offset != 0)) || (state->streams[0].stride != 8)) {
+        state->streams[0].buffer = *(ID3D12Resource **)(piVar9 + 4);
+        state->streams[0].offset = 0;
+        state->streams[0].stride = 8;
+        state->streamVersions[0] = state->streamVersions[0] + 1;
       }
-      pIVar5 = *(ID3D12Resource **)(piVar13 + 6);
-      if (pIVar5 != (ID3D12Resource *)0x0) {
-        if (pGVar3 == (GfxCmdBufState *)0x0) {
+      pIVar3 = *(ID3D12Resource **)(piVar9 + 6);
+      if (pIVar3 != (ID3D12Resource *)0x0) {
+        if (state == (GfxCmdBufState *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x712,
                              ASSERT_TYPE_ASSERT,"(state)","%s");
         }
-        if (((pGVar3->streams[1].buffer != pIVar5) || (pGVar3->streams[1].offset != 0)) ||
-           (pGVar3->streams[1].stride != 4)) {
-          pGVar3->streams[1].buffer = pIVar5;
-          pGVar3->streams[1].offset = 0;
-          pGVar3->streams[1].stride = 4;
-          pGVar3->streamVersions[1] = pGVar3->streamVersions[1] + 1;
+        if (((state->streams[1].buffer != pIVar3) || (state->streams[1].offset != 0)) ||
+           (state->streams[1].stride != 4)) {
+          state->streams[1].buffer = pIVar3;
+          state->streams[1].offset = 0;
+          state->streams[1].stride = 4;
+          state->streamVersions[1] = state->streamVersions[1] + 1;
         }
       }
-      R_FlushStreamSources(pGVar3,(uint)*(ushort *)((longlong)piVar13 + 0x22));
-      GVar2 = param_2->source->viewStatsTarget;
-      local_88.trackFrameIndex = ((param_2->source->input).data)->endSwapFrame;
-      local_88.vertexCount = (int)*(ushort *)((longlong)piVar13 + 0x22);
-      local_88.primCount = (int)*(ushort *)(piVar13 + 9);
-      local_88.baseIndex = (int)*(ushort *)(piVar13 + 8);
+      R_FlushStreamSources(state,(uint)*(ushort *)((longlong)piVar9 + 0x22));
+      GVar2 = context->source->viewStatsTarget;
+      local_88.trackFrameIndex = ((context->source->input).data)->endSwapFrame;
+      local_88.vertexCount = (int)*(ushort *)((longlong)piVar9 + 0x22);
+      local_88.primCount = (int)*(ushort *)(piVar9 + 9);
+      local_88.baseIndex = (int)*(ushort *)(piVar9 + 8);
       local_88.vertIndexBase = 0;
       if (((int)GVar2 < -0x80) || (0x7f < (int)GVar2)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                            ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
       }
-      pGVar6 = param_2->state;
+      pGVar4 = context->state;
       local_88.primStatsTarget = '\x05';
       local_88.triSource = '\0';
       local_88.viewStatsTarget = (char)GVar2;
-      R_DrawIndexedPrimitive(pGVar3,&local_88);
-      piVar13 = (int *)(*(longlong *)param_1 + 0x30);
-      *(int **)param_1 = piVar13;
-      bVar7 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone
-                        ((GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)param_1);
-      pGVar10 = pGVar3;
-    } while (((!bVar7) && (pGVar10 = pGVar6, iVar1 == *piVar13)) &&
-            (iVar8 = R_CheckReserveBuffers(pGVar3), iVar8 != 0));
+      R_DrawIndexedPrimitive(state,&local_88);
+      piVar9 = (int *)(*(longlong *)superTerrainSurfIter + 0x30);
+      *(int **)superTerrainSurfIter = piVar9;
+      bVar5 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone
+                        ((GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)superTerrainSurfIter);
+      state_00 = state;
+    } while (((!bVar5) && (state_00 = pGVar4, iVar1 == *piVar9)) &&
+            (iVar6 = R_CheckReserveBuffers(state), iVar6 != 0));
   }
-  R_SetPrimType(pGVar10,4);
+  R_SetPrimType(state_00,4);
   return;
 }
 
@@ -8946,24 +9062,25 @@ R_DrawSuperTerrainSurf_Internal<96>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
 /* WARNING: Enum "GfxConstantBufferBinding": Some values do not have unique names */
 
 void __cdecl
-R_DrawSuperTerrainSurf_Internal<97>(GfxStDrawSurfIter *param_1,GfxCmdBufContext *param_2)
+R_DrawSuperTerrainSurf_Internal<97>
+          (GfxStDrawSurfIter *superTerrainSurfIter,GfxCmdBufContext *context)
 
 {
   int iVar1;
   GfxViewStatsTarget GVar2;
-  GfxCmdBufState *pGVar3;
-  vec4_t *pvVar4;
-  ID3D12Resource *pIVar5;
-  GfxCmdBufState *pGVar6;
-  bool bVar7;
-  int iVar8;
-  GfxConstantBufferDesc *pGVar9;
-  GfxCmdBufState *pGVar10;
-  GfxCmdBufSourceState *pGVar11;
-  StGfxSurfaceInfo *pSVar12;
-  int *piVar13;
-  float fVar14;
-  float fVar15;
+  GfxCmdBufState *state;
+  vec4_t *orientation;
+  ID3D12Resource *pIVar3;
+  GfxCmdBufState *pGVar4;
+  bool bVar5;
+  int iVar6;
+  GfxConstantBufferDesc *pGVar7;
+  GfxCmdBufState *state_00;
+  GfxCmdBufSourceState *instanceData;
+  StGfxSurfaceInfo *pSVar8;
+  int *piVar9;
+  float fVar10;
+  float scale;
   undefined1 auStackY_f8 [32];
   undefined1 local_a8 [16];
   GfxConstantBufferDesc local_98;
@@ -8972,31 +9089,31 @@ R_DrawSuperTerrainSurf_Internal<97>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
   ulonglong local_60;
   
   local_60 = __security_cookie ^ (ulonglong)auStackY_f8;
-  pGVar10 = param_2->state;
-  param_2->source->objectPlacement = (GfxPlacement *)0x3;
-  R_SetPrimType(pGVar10,0x23);
-  if (pGVar10->vertDeclType != VERTDECL_TERRAIN_LAYER_MASK) {
-    pGVar10->pipelineStateDirty = true;
+  state_00 = context->state;
+  context->source->objectPlacement = (GfxPlacement *)0x3;
+  R_SetPrimType(state_00,0x23);
+  if (state_00->vertDeclType != VERTDECL_TERRAIN_LAYER_MASK) {
+    state_00->pipelineStateDirty = true;
   }
-  local_a8._0_8_ = param_2->source;
-  local_a8._8_8_ = param_2->state;
-  pGVar10->vertDeclType = VERTDECL_TERRAIN_LAYER_MASK;
+  local_a8._0_8_ = context->source;
+  local_a8._8_8_ = context->state;
+  state_00->vertDeclType = VERTDECL_TERRAIN_LAYER_MASK;
   R_SetupPassStableArgsInternal
             ((GfxCmdBufContext *)local_a8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(109)");
-  local_a8._0_8_ = param_2->source;
-  local_a8._8_8_ = param_2->state;
+  local_a8._0_8_ = context->source;
+  local_a8._8_8_ = context->state;
   R_SetupPassPerObjectArgsInternal
             ((GfxCmdBufContext *)local_a8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(110)");
-  piVar13 = *(int **)param_1;
-  iVar1 = *piVar13;
-  iVar8 = R_CheckReserveBuffers(pGVar10);
-  if (iVar8 != 0) {
-    fVar14 = 4096.0;
-    fVar15 = 1.0;
+  piVar9 = *(int **)superTerrainSurfIter;
+  iVar1 = *piVar9;
+  iVar6 = R_CheckReserveBuffers(state_00);
+  if (iVar6 != 0) {
+    fVar10 = 4096.0;
+    scale = 1.0;
     do {
-      if ((s_stGlob.terrain)->surfaceCount <= (uint)*(byte *)(piVar13 + 10)) {
+      if ((s_stGlob.terrain)->surfaceCount <= (uint)*(byte *)(piVar9 + 10)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x84,ASSERT_TYPE_ASSERT,
@@ -9005,116 +9122,117 @@ R_DrawSuperTerrainSurf_Internal<97>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
                            "stDrawSurf->surfaceIndex doesn\'t index s_stGlob.terrain->surfaceCount\n\t%i not in [0, %i)"
                           );
       }
-      pSVar12 = s_stGlob.surfaceInfos + *(byte *)(piVar13 + 10);
-      if (*(longlong *)(piVar13 + 2) == 0) {
+      pSVar8 = s_stGlob.surfaceInfos + *(byte *)(piVar9 + 10);
+      if (*(longlong *)(piVar9 + 2) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x87,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->indexBuffer)) == 0 ))","%s");
       }
-      pGVar3 = param_2->state;
-      R_SetIndicesWithType(pGVar3,*(ID3D12Resource **)(piVar13 + 2),DXGI_FORMAT_R16_UINT);
+      state = context->state;
+      R_SetIndicesWithType(state,*(ID3D12Resource **)(piVar9 + 2),DXGI_FORMAT_R16_UINT);
       R_SetVertexTextureInternal
-                (pGVar3,5,pSVar12->heightMap,(char *)0x0,
+                (state,5,pSVar8->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(140)");
       R_SetDomainTextureInternal
-                (pGVar3,5,pSVar12->heightMap,(char *)0x0,
+                (state,5,pSVar8->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(144)");
       R_SetPixelTextureInternal
-                (pGVar3,5,pSVar12->heightMap,(char *)0x0,
+                (state,5,pSVar8->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(147)");
       R_SetPixelTextureInternal
-                (pGVar3,6,pSVar12->cutoutMap,(char *)0x0,
+                (state,6,pSVar8->cutoutMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(152)");
       R_SetPixelTextureInternal
-                (pGVar3,7,pSVar12->combinedAlbedo,(char *)0x0,
+                (state,7,pSVar8->combinedAlbedo,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(157)");
       R_SetPixelTextureInternal
-                (pGVar3,8,pSVar12->combinedNog,(char *)0x0,
+                (state,8,pSVar8->combinedNog,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(158)");
-      pGVar9 = R_AllocateConstantBufferBegin(&local_98,(CmdBufState *)pGVar3,CBUFFER_GENERIC,0x40);
-      pvVar4 = &pSVar12->placement->quat;
-      local_a8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar9->bufferSize >> 0x20);
+      pGVar7 = R_AllocateConstantBufferBegin(&local_98,(CmdBufState *)state,CBUFFER_GENERIC,0x40);
+      orientation = &pSVar8->placement->quat;
+      local_a8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar7->bufferSize >> 0x20);
       local_a8._8_4_ = 0x30;
-      pGVar11 = (GfxCmdBufSourceState *)((longlong)pGVar9->bufferData + 0xfU & 0xfffffffffffffff0);
-      local_70.v[0] = (int)(fVar14 * pvVar4[1].v[0]);
-      local_70.v[1] = (int)(fVar14 * *(float *)((longlong)pvVar4 + 0x14));
-      local_70.v[2] = (int)(fVar14 * *(float *)((longlong)pvVar4 + 0x18));
-      local_a8._0_8_ = pGVar11;
+      instanceData = (GfxCmdBufSourceState *)
+                     ((longlong)pGVar7->bufferData + 0xfU & 0xfffffffffffffff0);
+      local_70.v[0] = (int)(fVar10 * orientation[1].v[0]);
+      local_70.v[1] = (int)(fVar10 * *(float *)((longlong)orientation + 0x14));
+      local_70.v[2] = (int)(fVar10 * *(float *)((longlong)orientation + 0x18));
+      local_a8._0_8_ = instanceData;
       R_SetPreciseWorldMatrixInstanceDataFromPrecise
-                ((GfxBaseInstanceData *)pGVar11,&local_70,pvVar4,fVar15);
-      *(uint *)((longlong)&(pGVar11->matrices).matrix[0].m + 0x20) =
-           (uint)*(ushort *)((longlong)piVar13 + 0x26);
-      R_AllocateConstantBufferEnd((CmdBufState *)pGVar3,(GfxConstantBufferDesc *)local_a8);
-      *(undefined8 *)&pGVar3->field_0x10 = local_a8._0_8_;
-      *(undefined4 *)&pGVar3->field_0x18 = local_a8._8_4_;
-      *(uint *)pGVar3 = *(uint *)pGVar3 | 1;
-      *(undefined8 *)&pGVar3->field_0x160 = local_a8._0_8_;
-      *(undefined4 *)&pGVar3->field_0x168 = local_a8._8_4_;
-      *(uint *)&pGVar3->field_0x4 = *(uint *)&pGVar3->field_0x4 | 1;
-      *(undefined8 *)&pGVar3->field_0x2b0 = local_a8._0_8_;
-      *(undefined4 *)&pGVar3->field_0x2b8 = local_a8._8_4_;
-      *(uint *)&pGVar3->field_0x8 = *(uint *)&pGVar3->field_0x8 | 1;
-      *(undefined8 *)&pGVar3->field_0x400 = local_a8._0_8_;
-      *(undefined4 *)&pGVar3->field_0x408 = local_a8._8_4_;
-      *(uint *)&pGVar3->field_0xc = *(uint *)&pGVar3->field_0xc | 1;
-      if (*(longlong *)(piVar13 + 4) == 0) {
+                ((GfxBaseInstanceData *)instanceData,&local_70,orientation,scale);
+      *(uint *)((longlong)&(instanceData->matrices).matrix[0].m + 0x20) =
+           (uint)*(ushort *)((longlong)piVar9 + 0x26);
+      R_AllocateConstantBufferEnd((CmdBufState *)state,(GfxConstantBufferDesc *)local_a8);
+      *(undefined8 *)&state->field_0x10 = local_a8._0_8_;
+      *(undefined4 *)&state->field_0x18 = local_a8._8_4_;
+      *(uint *)state = *(uint *)state | 1;
+      *(undefined8 *)&state->field_0x160 = local_a8._0_8_;
+      *(undefined4 *)&state->field_0x168 = local_a8._8_4_;
+      *(uint *)&state->field_0x4 = *(uint *)&state->field_0x4 | 1;
+      *(undefined8 *)&state->field_0x2b0 = local_a8._0_8_;
+      *(undefined4 *)&state->field_0x2b8 = local_a8._8_4_;
+      *(uint *)&state->field_0x8 = *(uint *)&state->field_0x8 | 1;
+      *(undefined8 *)&state->field_0x400 = local_a8._0_8_;
+      *(undefined4 *)&state->field_0x408 = local_a8._8_4_;
+      *(uint *)&state->field_0xc = *(uint *)&state->field_0xc | 1;
+      if (*(longlong *)(piVar9 + 4) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0xbf,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->vertexBuffer)) == 0 ))","%s");
       }
-      if (pGVar3 == (GfxCmdBufState *)0x0) {
+      if (state == (GfxCmdBufState *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x712,
                            ASSERT_TYPE_ASSERT,"(state)","%s");
       }
-      if (((pGVar3->streams[0].buffer != *(ID3D12Resource **)(piVar13 + 4)) ||
-          (pGVar3->streams[0].offset != 0)) || (pGVar3->streams[0].stride != 8)) {
-        pGVar3->streams[0].buffer = *(ID3D12Resource **)(piVar13 + 4);
-        pGVar3->streams[0].offset = 0;
-        pGVar3->streams[0].stride = 8;
-        pGVar3->streamVersions[0] = pGVar3->streamVersions[0] + 1;
+      if (((state->streams[0].buffer != *(ID3D12Resource **)(piVar9 + 4)) ||
+          (state->streams[0].offset != 0)) || (state->streams[0].stride != 8)) {
+        state->streams[0].buffer = *(ID3D12Resource **)(piVar9 + 4);
+        state->streams[0].offset = 0;
+        state->streams[0].stride = 8;
+        state->streamVersions[0] = state->streamVersions[0] + 1;
       }
-      pIVar5 = *(ID3D12Resource **)(piVar13 + 6);
-      if (pIVar5 != (ID3D12Resource *)0x0) {
-        if (pGVar3 == (GfxCmdBufState *)0x0) {
+      pIVar3 = *(ID3D12Resource **)(piVar9 + 6);
+      if (pIVar3 != (ID3D12Resource *)0x0) {
+        if (state == (GfxCmdBufState *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x712,
                              ASSERT_TYPE_ASSERT,"(state)","%s");
         }
-        if (((pGVar3->streams[1].buffer != pIVar5) || (pGVar3->streams[1].offset != 0)) ||
-           (pGVar3->streams[1].stride != 4)) {
-          pGVar3->streams[1].buffer = pIVar5;
-          pGVar3->streams[1].offset = 0;
-          pGVar3->streams[1].stride = 4;
-          pGVar3->streamVersions[1] = pGVar3->streamVersions[1] + 1;
+        if (((state->streams[1].buffer != pIVar3) || (state->streams[1].offset != 0)) ||
+           (state->streams[1].stride != 4)) {
+          state->streams[1].buffer = pIVar3;
+          state->streams[1].offset = 0;
+          state->streams[1].stride = 4;
+          state->streamVersions[1] = state->streamVersions[1] + 1;
         }
       }
-      R_FlushStreamSources(pGVar3,(uint)*(ushort *)((longlong)piVar13 + 0x22));
-      GVar2 = param_2->source->viewStatsTarget;
-      local_88.trackFrameIndex = ((param_2->source->input).data)->endSwapFrame;
-      local_88.vertexCount = (int)*(ushort *)((longlong)piVar13 + 0x22);
-      local_88.primCount = (int)*(ushort *)(piVar13 + 9);
-      local_88.baseIndex = (int)*(ushort *)(piVar13 + 8);
+      R_FlushStreamSources(state,(uint)*(ushort *)((longlong)piVar9 + 0x22));
+      GVar2 = context->source->viewStatsTarget;
+      local_88.trackFrameIndex = ((context->source->input).data)->endSwapFrame;
+      local_88.vertexCount = (int)*(ushort *)((longlong)piVar9 + 0x22);
+      local_88.primCount = (int)*(ushort *)(piVar9 + 9);
+      local_88.baseIndex = (int)*(ushort *)(piVar9 + 8);
       local_88.vertIndexBase = 0;
       if (((int)GVar2 < -0x80) || (0x7f < (int)GVar2)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                            ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
       }
-      pGVar6 = param_2->state;
+      pGVar4 = context->state;
       local_88.primStatsTarget = '\x05';
       local_88.triSource = '\0';
       local_88.viewStatsTarget = (char)GVar2;
-      R_DrawIndexedPrimitive(pGVar3,&local_88);
-      piVar13 = (int *)(*(longlong *)param_1 + 0x30);
-      *(int **)param_1 = piVar13;
-      bVar7 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone
-                        ((GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)param_1);
-      pGVar10 = pGVar3;
-    } while (((!bVar7) && (pGVar10 = pGVar6, iVar1 == *piVar13)) &&
-            (iVar8 = R_CheckReserveBuffers(pGVar3), iVar8 != 0));
+      R_DrawIndexedPrimitive(state,&local_88);
+      piVar9 = (int *)(*(longlong *)superTerrainSurfIter + 0x30);
+      *(int **)superTerrainSurfIter = piVar9;
+      bVar5 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone
+                        ((GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)superTerrainSurfIter);
+      state_00 = state;
+    } while (((!bVar5) && (state_00 = pGVar4, iVar1 == *piVar9)) &&
+            (iVar6 = R_CheckReserveBuffers(state), iVar6 != 0));
   }
-  R_SetPrimType(pGVar10,4);
+  R_SetPrimType(state_00,4);
   return;
 }
 
@@ -9144,24 +9262,25 @@ R_DrawSuperTerrainSurf_Internal<97>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
 /* WARNING: Enum "GfxConstantBufferBinding": Some values do not have unique names */
 
 void __cdecl
-R_DrawSuperTerrainSurf_Internal<98>(GfxStDrawSurfIter *param_1,GfxCmdBufContext *param_2)
+R_DrawSuperTerrainSurf_Internal<98>
+          (GfxStDrawSurfIter *superTerrainSurfIter,GfxCmdBufContext *context)
 
 {
   int iVar1;
   GfxViewStatsTarget GVar2;
-  GfxCmdBufState *pGVar3;
-  vec4_t *pvVar4;
-  ID3D12Resource *pIVar5;
-  GfxCmdBufState *pGVar6;
-  bool bVar7;
-  int iVar8;
-  GfxConstantBufferDesc *pGVar9;
-  GfxCmdBufState *pGVar10;
-  GfxCmdBufSourceState *pGVar11;
-  StGfxSurfaceInfo *pSVar12;
-  int *piVar13;
-  float fVar14;
-  float fVar15;
+  GfxCmdBufState *state;
+  vec4_t *orientation;
+  ID3D12Resource *pIVar3;
+  GfxCmdBufState *pGVar4;
+  bool bVar5;
+  int iVar6;
+  GfxConstantBufferDesc *pGVar7;
+  GfxCmdBufState *state_00;
+  GfxCmdBufSourceState *instanceData;
+  StGfxSurfaceInfo *pSVar8;
+  int *piVar9;
+  float fVar10;
+  float scale;
   undefined1 auStackY_f8 [32];
   undefined1 local_a8 [16];
   GfxConstantBufferDesc local_98;
@@ -9170,31 +9289,31 @@ R_DrawSuperTerrainSurf_Internal<98>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
   ulonglong local_60;
   
   local_60 = __security_cookie ^ (ulonglong)auStackY_f8;
-  pGVar10 = param_2->state;
-  param_2->source->objectPlacement = (GfxPlacement *)0x3;
-  R_SetPrimType(pGVar10,0x23);
-  if (pGVar10->vertDeclType != VERTDECL_TERRAIN_GPU_GEN_LAYER_MASK_STREAM) {
-    pGVar10->pipelineStateDirty = true;
+  state_00 = context->state;
+  context->source->objectPlacement = (GfxPlacement *)0x3;
+  R_SetPrimType(state_00,0x23);
+  if (state_00->vertDeclType != VERTDECL_TERRAIN_GPU_GEN_LAYER_MASK_STREAM) {
+    state_00->pipelineStateDirty = true;
   }
-  local_a8._0_8_ = param_2->source;
-  local_a8._8_8_ = param_2->state;
-  pGVar10->vertDeclType = VERTDECL_TERRAIN_GPU_GEN_LAYER_MASK_STREAM;
+  local_a8._0_8_ = context->source;
+  local_a8._8_8_ = context->state;
+  state_00->vertDeclType = VERTDECL_TERRAIN_GPU_GEN_LAYER_MASK_STREAM;
   R_SetupPassStableArgsInternal
             ((GfxCmdBufContext *)local_a8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(109)");
-  local_a8._0_8_ = param_2->source;
-  local_a8._8_8_ = param_2->state;
+  local_a8._0_8_ = context->source;
+  local_a8._8_8_ = context->state;
   R_SetupPassPerObjectArgsInternal
             ((GfxCmdBufContext *)local_a8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(110)");
-  piVar13 = *(int **)param_1;
-  iVar1 = *piVar13;
-  iVar8 = R_CheckReserveBuffers(pGVar10);
-  if (iVar8 != 0) {
-    fVar14 = 4096.0;
-    fVar15 = 1.0;
+  piVar9 = *(int **)superTerrainSurfIter;
+  iVar1 = *piVar9;
+  iVar6 = R_CheckReserveBuffers(state_00);
+  if (iVar6 != 0) {
+    fVar10 = 4096.0;
+    scale = 1.0;
     do {
-      if ((s_stGlob.terrain)->surfaceCount <= (uint)*(byte *)(piVar13 + 10)) {
+      if ((s_stGlob.terrain)->surfaceCount <= (uint)*(byte *)(piVar9 + 10)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x84,ASSERT_TYPE_ASSERT,
@@ -9203,107 +9322,108 @@ R_DrawSuperTerrainSurf_Internal<98>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
                            "stDrawSurf->surfaceIndex doesn\'t index s_stGlob.terrain->surfaceCount\n\t%i not in [0, %i)"
                           );
       }
-      pSVar12 = s_stGlob.surfaceInfos + *(byte *)(piVar13 + 10);
-      if (*(longlong *)(piVar13 + 2) == 0) {
+      pSVar8 = s_stGlob.surfaceInfos + *(byte *)(piVar9 + 10);
+      if (*(longlong *)(piVar9 + 2) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x87,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->indexBuffer)) == 0 ))","%s");
       }
-      pGVar3 = param_2->state;
-      R_SetIndicesWithType(pGVar3,*(ID3D12Resource **)(piVar13 + 2),DXGI_FORMAT_R16_UINT);
+      state = context->state;
+      R_SetIndicesWithType(state,*(ID3D12Resource **)(piVar9 + 2),DXGI_FORMAT_R16_UINT);
       R_SetVertexTextureInternal
-                (pGVar3,5,pSVar12->heightMap,(char *)0x0,
+                (state,5,pSVar8->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(140)");
       R_SetDomainTextureInternal
-                (pGVar3,5,pSVar12->heightMap,(char *)0x0,
+                (state,5,pSVar8->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(144)");
       R_SetPixelTextureInternal
-                (pGVar3,5,pSVar12->heightMap,(char *)0x0,
+                (state,5,pSVar8->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(147)");
-      pGVar9 = R_AllocateConstantBufferBegin(&local_98,(CmdBufState *)pGVar3,CBUFFER_GENERIC,0x40);
-      pvVar4 = &pSVar12->placement->quat;
-      local_a8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar9->bufferSize >> 0x20);
+      pGVar7 = R_AllocateConstantBufferBegin(&local_98,(CmdBufState *)state,CBUFFER_GENERIC,0x40);
+      orientation = &pSVar8->placement->quat;
+      local_a8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar7->bufferSize >> 0x20);
       local_a8._8_4_ = 0x30;
-      pGVar11 = (GfxCmdBufSourceState *)((longlong)pGVar9->bufferData + 0xfU & 0xfffffffffffffff0);
-      local_70.v[0] = (int)(fVar14 * pvVar4[1].v[0]);
-      local_70.v[1] = (int)(fVar14 * *(float *)((longlong)pvVar4 + 0x14));
-      local_70.v[2] = (int)(fVar14 * *(float *)((longlong)pvVar4 + 0x18));
-      local_a8._0_8_ = pGVar11;
+      instanceData = (GfxCmdBufSourceState *)
+                     ((longlong)pGVar7->bufferData + 0xfU & 0xfffffffffffffff0);
+      local_70.v[0] = (int)(fVar10 * orientation[1].v[0]);
+      local_70.v[1] = (int)(fVar10 * *(float *)((longlong)orientation + 0x14));
+      local_70.v[2] = (int)(fVar10 * *(float *)((longlong)orientation + 0x18));
+      local_a8._0_8_ = instanceData;
       R_SetPreciseWorldMatrixInstanceDataFromPrecise
-                ((GfxBaseInstanceData *)pGVar11,&local_70,pvVar4,fVar15);
-      *(uint *)((longlong)&(pGVar11->matrices).matrix[0].m + 0x20) =
-           (uint)*(ushort *)((longlong)piVar13 + 0x26);
-      R_AllocateConstantBufferEnd((CmdBufState *)pGVar3,(GfxConstantBufferDesc *)local_a8);
-      *(undefined8 *)&pGVar3->field_0x10 = local_a8._0_8_;
-      *(undefined4 *)&pGVar3->field_0x18 = local_a8._8_4_;
-      *(uint *)pGVar3 = *(uint *)pGVar3 | 1;
-      *(undefined8 *)&pGVar3->field_0x160 = local_a8._0_8_;
-      *(undefined4 *)&pGVar3->field_0x168 = local_a8._8_4_;
-      *(uint *)&pGVar3->field_0x4 = *(uint *)&pGVar3->field_0x4 | 1;
-      *(undefined8 *)&pGVar3->field_0x2b0 = local_a8._0_8_;
-      *(undefined4 *)&pGVar3->field_0x2b8 = local_a8._8_4_;
-      *(uint *)&pGVar3->field_0x8 = *(uint *)&pGVar3->field_0x8 | 1;
-      *(undefined8 *)&pGVar3->field_0x400 = local_a8._0_8_;
-      *(undefined4 *)&pGVar3->field_0x408 = local_a8._8_4_;
-      *(uint *)&pGVar3->field_0xc = *(uint *)&pGVar3->field_0xc | 1;
-      if (*(longlong *)(piVar13 + 4) == 0) {
+                ((GfxBaseInstanceData *)instanceData,&local_70,orientation,scale);
+      *(uint *)((longlong)&(instanceData->matrices).matrix[0].m + 0x20) =
+           (uint)*(ushort *)((longlong)piVar9 + 0x26);
+      R_AllocateConstantBufferEnd((CmdBufState *)state,(GfxConstantBufferDesc *)local_a8);
+      *(undefined8 *)&state->field_0x10 = local_a8._0_8_;
+      *(undefined4 *)&state->field_0x18 = local_a8._8_4_;
+      *(uint *)state = *(uint *)state | 1;
+      *(undefined8 *)&state->field_0x160 = local_a8._0_8_;
+      *(undefined4 *)&state->field_0x168 = local_a8._8_4_;
+      *(uint *)&state->field_0x4 = *(uint *)&state->field_0x4 | 1;
+      *(undefined8 *)&state->field_0x2b0 = local_a8._0_8_;
+      *(undefined4 *)&state->field_0x2b8 = local_a8._8_4_;
+      *(uint *)&state->field_0x8 = *(uint *)&state->field_0x8 | 1;
+      *(undefined8 *)&state->field_0x400 = local_a8._0_8_;
+      *(undefined4 *)&state->field_0x408 = local_a8._8_4_;
+      *(uint *)&state->field_0xc = *(uint *)&state->field_0xc | 1;
+      if (*(longlong *)(piVar9 + 4) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0xbf,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->vertexBuffer)) == 0 ))","%s");
       }
-      if (pGVar3 == (GfxCmdBufState *)0x0) {
+      if (state == (GfxCmdBufState *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x712,
                            ASSERT_TYPE_ASSERT,"(state)","%s");
       }
-      if (((pGVar3->streams[0].buffer != *(ID3D12Resource **)(piVar13 + 4)) ||
-          (pGVar3->streams[0].offset != 0)) || (pGVar3->streams[0].stride != 4)) {
-        pGVar3->streams[0].buffer = *(ID3D12Resource **)(piVar13 + 4);
-        pGVar3->streams[0].offset = 0;
-        pGVar3->streams[0].stride = 4;
-        pGVar3->streamVersions[0] = pGVar3->streamVersions[0] + 1;
+      if (((state->streams[0].buffer != *(ID3D12Resource **)(piVar9 + 4)) ||
+          (state->streams[0].offset != 0)) || (state->streams[0].stride != 4)) {
+        state->streams[0].buffer = *(ID3D12Resource **)(piVar9 + 4);
+        state->streams[0].offset = 0;
+        state->streams[0].stride = 4;
+        state->streamVersions[0] = state->streamVersions[0] + 1;
       }
-      pIVar5 = *(ID3D12Resource **)(piVar13 + 6);
-      if (pIVar5 != (ID3D12Resource *)0x0) {
-        if (pGVar3 == (GfxCmdBufState *)0x0) {
+      pIVar3 = *(ID3D12Resource **)(piVar9 + 6);
+      if (pIVar3 != (ID3D12Resource *)0x0) {
+        if (state == (GfxCmdBufState *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x712,
                              ASSERT_TYPE_ASSERT,"(state)","%s");
         }
-        if (((pGVar3->streams[1].buffer != pIVar5) || (pGVar3->streams[1].offset != 0)) ||
-           (pGVar3->streams[1].stride != 4)) {
-          pGVar3->streams[1].buffer = pIVar5;
-          pGVar3->streams[1].offset = 0;
-          pGVar3->streams[1].stride = 4;
-          pGVar3->streamVersions[1] = pGVar3->streamVersions[1] + 1;
+        if (((state->streams[1].buffer != pIVar3) || (state->streams[1].offset != 0)) ||
+           (state->streams[1].stride != 4)) {
+          state->streams[1].buffer = pIVar3;
+          state->streams[1].offset = 0;
+          state->streams[1].stride = 4;
+          state->streamVersions[1] = state->streamVersions[1] + 1;
         }
       }
-      R_FlushStreamSources(pGVar3,(uint)*(ushort *)((longlong)piVar13 + 0x22));
-      GVar2 = param_2->source->viewStatsTarget;
-      local_88.trackFrameIndex = ((param_2->source->input).data)->endSwapFrame;
-      local_88.vertexCount = (int)*(ushort *)((longlong)piVar13 + 0x22);
-      local_88.primCount = (int)*(ushort *)(piVar13 + 9);
-      local_88.baseIndex = (int)*(ushort *)(piVar13 + 8);
+      R_FlushStreamSources(state,(uint)*(ushort *)((longlong)piVar9 + 0x22));
+      GVar2 = context->source->viewStatsTarget;
+      local_88.trackFrameIndex = ((context->source->input).data)->endSwapFrame;
+      local_88.vertexCount = (int)*(ushort *)((longlong)piVar9 + 0x22);
+      local_88.primCount = (int)*(ushort *)(piVar9 + 9);
+      local_88.baseIndex = (int)*(ushort *)(piVar9 + 8);
       local_88.vertIndexBase = 0;
       if (((int)GVar2 < -0x80) || (0x7f < (int)GVar2)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                            ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
       }
-      pGVar6 = param_2->state;
+      pGVar4 = context->state;
       local_88.primStatsTarget = '\x05';
       local_88.triSource = '\0';
       local_88.viewStatsTarget = (char)GVar2;
-      R_DrawIndexedPrimitive(pGVar3,&local_88);
-      piVar13 = (int *)(*(longlong *)param_1 + 0x30);
-      *(int **)param_1 = piVar13;
-      bVar7 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone
-                        ((GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)param_1);
-      pGVar10 = pGVar3;
-    } while (((!bVar7) && (pGVar10 = pGVar6, iVar1 == *piVar13)) &&
-            (iVar8 = R_CheckReserveBuffers(pGVar3), iVar8 != 0));
+      R_DrawIndexedPrimitive(state,&local_88);
+      piVar9 = (int *)(*(longlong *)superTerrainSurfIter + 0x30);
+      *(int **)superTerrainSurfIter = piVar9;
+      bVar5 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone
+                        ((GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)superTerrainSurfIter);
+      state_00 = state;
+    } while (((!bVar5) && (state_00 = pGVar4, iVar1 == *piVar9)) &&
+            (iVar6 = R_CheckReserveBuffers(state), iVar6 != 0));
   }
-  R_SetPrimType(pGVar10,4);
+  R_SetPrimType(state_00,4);
   return;
 }
 
@@ -9333,24 +9453,25 @@ R_DrawSuperTerrainSurf_Internal<98>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
 /* WARNING: Enum "GfxConstantBufferBinding": Some values do not have unique names */
 
 void __cdecl
-R_DrawSuperTerrainSurf_Internal<99>(GfxStDrawSurfIter *param_1,GfxCmdBufContext *param_2)
+R_DrawSuperTerrainSurf_Internal<99>
+          (GfxStDrawSurfIter *superTerrainSurfIter,GfxCmdBufContext *context)
 
 {
   int iVar1;
   GfxViewStatsTarget GVar2;
-  GfxCmdBufState *pGVar3;
-  vec4_t *pvVar4;
-  ID3D12Resource *pIVar5;
-  GfxCmdBufState *pGVar6;
-  bool bVar7;
-  int iVar8;
-  GfxConstantBufferDesc *pGVar9;
-  GfxCmdBufState *pGVar10;
-  GfxCmdBufSourceState *pGVar11;
-  StGfxSurfaceInfo *pSVar12;
-  int *piVar13;
-  float fVar14;
-  float fVar15;
+  GfxCmdBufState *state;
+  vec4_t *orientation;
+  ID3D12Resource *pIVar3;
+  GfxCmdBufState *pGVar4;
+  bool bVar5;
+  int iVar6;
+  GfxConstantBufferDesc *pGVar7;
+  GfxCmdBufState *state_00;
+  GfxCmdBufSourceState *instanceData;
+  StGfxSurfaceInfo *pSVar8;
+  int *piVar9;
+  float fVar10;
+  float scale;
   undefined1 auStackY_f8 [32];
   undefined1 local_a8 [16];
   GfxConstantBufferDesc local_98;
@@ -9359,31 +9480,31 @@ R_DrawSuperTerrainSurf_Internal<99>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
   ulonglong local_60;
   
   local_60 = __security_cookie ^ (ulonglong)auStackY_f8;
-  pGVar10 = param_2->state;
-  param_2->source->objectPlacement = (GfxPlacement *)0x3;
-  R_SetPrimType(pGVar10,0x23);
-  if (pGVar10->vertDeclType != VERTDECL_TERRAIN_GPU_GEN_LAYER_MASK_STREAM) {
-    pGVar10->pipelineStateDirty = true;
+  state_00 = context->state;
+  context->source->objectPlacement = (GfxPlacement *)0x3;
+  R_SetPrimType(state_00,0x23);
+  if (state_00->vertDeclType != VERTDECL_TERRAIN_GPU_GEN_LAYER_MASK_STREAM) {
+    state_00->pipelineStateDirty = true;
   }
-  local_a8._0_8_ = param_2->source;
-  local_a8._8_8_ = param_2->state;
-  pGVar10->vertDeclType = VERTDECL_TERRAIN_GPU_GEN_LAYER_MASK_STREAM;
+  local_a8._0_8_ = context->source;
+  local_a8._8_8_ = context->state;
+  state_00->vertDeclType = VERTDECL_TERRAIN_GPU_GEN_LAYER_MASK_STREAM;
   R_SetupPassStableArgsInternal
             ((GfxCmdBufContext *)local_a8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(109)");
-  local_a8._0_8_ = param_2->source;
-  local_a8._8_8_ = param_2->state;
+  local_a8._0_8_ = context->source;
+  local_a8._8_8_ = context->state;
   R_SetupPassPerObjectArgsInternal
             ((GfxCmdBufContext *)local_a8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(110)");
-  piVar13 = *(int **)param_1;
-  iVar1 = *piVar13;
-  iVar8 = R_CheckReserveBuffers(pGVar10);
-  if (iVar8 != 0) {
-    fVar14 = 4096.0;
-    fVar15 = 1.0;
+  piVar9 = *(int **)superTerrainSurfIter;
+  iVar1 = *piVar9;
+  iVar6 = R_CheckReserveBuffers(state_00);
+  if (iVar6 != 0) {
+    fVar10 = 4096.0;
+    scale = 1.0;
     do {
-      if ((s_stGlob.terrain)->surfaceCount <= (uint)*(byte *)(piVar13 + 10)) {
+      if ((s_stGlob.terrain)->surfaceCount <= (uint)*(byte *)(piVar9 + 10)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x84,ASSERT_TYPE_ASSERT,
@@ -9392,110 +9513,111 @@ R_DrawSuperTerrainSurf_Internal<99>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
                            "stDrawSurf->surfaceIndex doesn\'t index s_stGlob.terrain->surfaceCount\n\t%i not in [0, %i)"
                           );
       }
-      pSVar12 = s_stGlob.surfaceInfos + *(byte *)(piVar13 + 10);
-      if (*(longlong *)(piVar13 + 2) == 0) {
+      pSVar8 = s_stGlob.surfaceInfos + *(byte *)(piVar9 + 10);
+      if (*(longlong *)(piVar9 + 2) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x87,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->indexBuffer)) == 0 ))","%s");
       }
-      pGVar3 = param_2->state;
-      R_SetIndicesWithType(pGVar3,*(ID3D12Resource **)(piVar13 + 2),DXGI_FORMAT_R16_UINT);
+      state = context->state;
+      R_SetIndicesWithType(state,*(ID3D12Resource **)(piVar9 + 2),DXGI_FORMAT_R16_UINT);
       R_SetVertexTextureInternal
-                (pGVar3,5,pSVar12->heightMap,(char *)0x0,
+                (state,5,pSVar8->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(140)");
       R_SetDomainTextureInternal
-                (pGVar3,5,pSVar12->heightMap,(char *)0x0,
+                (state,5,pSVar8->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(144)");
       R_SetPixelTextureInternal
-                (pGVar3,5,pSVar12->heightMap,(char *)0x0,
+                (state,5,pSVar8->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(147)");
       R_SetPixelTextureInternal
-                (pGVar3,6,pSVar12->cutoutMap,(char *)0x0,
+                (state,6,pSVar8->cutoutMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(152)");
-      pGVar9 = R_AllocateConstantBufferBegin(&local_98,(CmdBufState *)pGVar3,CBUFFER_GENERIC,0x40);
-      pvVar4 = &pSVar12->placement->quat;
-      local_a8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar9->bufferSize >> 0x20);
+      pGVar7 = R_AllocateConstantBufferBegin(&local_98,(CmdBufState *)state,CBUFFER_GENERIC,0x40);
+      orientation = &pSVar8->placement->quat;
+      local_a8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar7->bufferSize >> 0x20);
       local_a8._8_4_ = 0x30;
-      pGVar11 = (GfxCmdBufSourceState *)((longlong)pGVar9->bufferData + 0xfU & 0xfffffffffffffff0);
-      local_70.v[0] = (int)(fVar14 * pvVar4[1].v[0]);
-      local_70.v[1] = (int)(fVar14 * *(float *)((longlong)pvVar4 + 0x14));
-      local_70.v[2] = (int)(fVar14 * *(float *)((longlong)pvVar4 + 0x18));
-      local_a8._0_8_ = pGVar11;
+      instanceData = (GfxCmdBufSourceState *)
+                     ((longlong)pGVar7->bufferData + 0xfU & 0xfffffffffffffff0);
+      local_70.v[0] = (int)(fVar10 * orientation[1].v[0]);
+      local_70.v[1] = (int)(fVar10 * *(float *)((longlong)orientation + 0x14));
+      local_70.v[2] = (int)(fVar10 * *(float *)((longlong)orientation + 0x18));
+      local_a8._0_8_ = instanceData;
       R_SetPreciseWorldMatrixInstanceDataFromPrecise
-                ((GfxBaseInstanceData *)pGVar11,&local_70,pvVar4,fVar15);
-      *(uint *)((longlong)&(pGVar11->matrices).matrix[0].m + 0x20) =
-           (uint)*(ushort *)((longlong)piVar13 + 0x26);
-      R_AllocateConstantBufferEnd((CmdBufState *)pGVar3,(GfxConstantBufferDesc *)local_a8);
-      *(undefined8 *)&pGVar3->field_0x10 = local_a8._0_8_;
-      *(undefined4 *)&pGVar3->field_0x18 = local_a8._8_4_;
-      *(uint *)pGVar3 = *(uint *)pGVar3 | 1;
-      *(undefined8 *)&pGVar3->field_0x160 = local_a8._0_8_;
-      *(undefined4 *)&pGVar3->field_0x168 = local_a8._8_4_;
-      *(uint *)&pGVar3->field_0x4 = *(uint *)&pGVar3->field_0x4 | 1;
-      *(undefined8 *)&pGVar3->field_0x2b0 = local_a8._0_8_;
-      *(undefined4 *)&pGVar3->field_0x2b8 = local_a8._8_4_;
-      *(uint *)&pGVar3->field_0x8 = *(uint *)&pGVar3->field_0x8 | 1;
-      *(undefined8 *)&pGVar3->field_0x400 = local_a8._0_8_;
-      *(undefined4 *)&pGVar3->field_0x408 = local_a8._8_4_;
-      *(uint *)&pGVar3->field_0xc = *(uint *)&pGVar3->field_0xc | 1;
-      if (*(longlong *)(piVar13 + 4) == 0) {
+                ((GfxBaseInstanceData *)instanceData,&local_70,orientation,scale);
+      *(uint *)((longlong)&(instanceData->matrices).matrix[0].m + 0x20) =
+           (uint)*(ushort *)((longlong)piVar9 + 0x26);
+      R_AllocateConstantBufferEnd((CmdBufState *)state,(GfxConstantBufferDesc *)local_a8);
+      *(undefined8 *)&state->field_0x10 = local_a8._0_8_;
+      *(undefined4 *)&state->field_0x18 = local_a8._8_4_;
+      *(uint *)state = *(uint *)state | 1;
+      *(undefined8 *)&state->field_0x160 = local_a8._0_8_;
+      *(undefined4 *)&state->field_0x168 = local_a8._8_4_;
+      *(uint *)&state->field_0x4 = *(uint *)&state->field_0x4 | 1;
+      *(undefined8 *)&state->field_0x2b0 = local_a8._0_8_;
+      *(undefined4 *)&state->field_0x2b8 = local_a8._8_4_;
+      *(uint *)&state->field_0x8 = *(uint *)&state->field_0x8 | 1;
+      *(undefined8 *)&state->field_0x400 = local_a8._0_8_;
+      *(undefined4 *)&state->field_0x408 = local_a8._8_4_;
+      *(uint *)&state->field_0xc = *(uint *)&state->field_0xc | 1;
+      if (*(longlong *)(piVar9 + 4) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0xbf,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->vertexBuffer)) == 0 ))","%s");
       }
-      if (pGVar3 == (GfxCmdBufState *)0x0) {
+      if (state == (GfxCmdBufState *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x712,
                            ASSERT_TYPE_ASSERT,"(state)","%s");
       }
-      if (((pGVar3->streams[0].buffer != *(ID3D12Resource **)(piVar13 + 4)) ||
-          (pGVar3->streams[0].offset != 0)) || (pGVar3->streams[0].stride != 4)) {
-        pGVar3->streams[0].buffer = *(ID3D12Resource **)(piVar13 + 4);
-        pGVar3->streams[0].offset = 0;
-        pGVar3->streams[0].stride = 4;
-        pGVar3->streamVersions[0] = pGVar3->streamVersions[0] + 1;
+      if (((state->streams[0].buffer != *(ID3D12Resource **)(piVar9 + 4)) ||
+          (state->streams[0].offset != 0)) || (state->streams[0].stride != 4)) {
+        state->streams[0].buffer = *(ID3D12Resource **)(piVar9 + 4);
+        state->streams[0].offset = 0;
+        state->streams[0].stride = 4;
+        state->streamVersions[0] = state->streamVersions[0] + 1;
       }
-      pIVar5 = *(ID3D12Resource **)(piVar13 + 6);
-      if (pIVar5 != (ID3D12Resource *)0x0) {
-        if (pGVar3 == (GfxCmdBufState *)0x0) {
+      pIVar3 = *(ID3D12Resource **)(piVar9 + 6);
+      if (pIVar3 != (ID3D12Resource *)0x0) {
+        if (state == (GfxCmdBufState *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x712,
                              ASSERT_TYPE_ASSERT,"(state)","%s");
         }
-        if (((pGVar3->streams[1].buffer != pIVar5) || (pGVar3->streams[1].offset != 0)) ||
-           (pGVar3->streams[1].stride != 4)) {
-          pGVar3->streams[1].buffer = pIVar5;
-          pGVar3->streams[1].offset = 0;
-          pGVar3->streams[1].stride = 4;
-          pGVar3->streamVersions[1] = pGVar3->streamVersions[1] + 1;
+        if (((state->streams[1].buffer != pIVar3) || (state->streams[1].offset != 0)) ||
+           (state->streams[1].stride != 4)) {
+          state->streams[1].buffer = pIVar3;
+          state->streams[1].offset = 0;
+          state->streams[1].stride = 4;
+          state->streamVersions[1] = state->streamVersions[1] + 1;
         }
       }
-      R_FlushStreamSources(pGVar3,(uint)*(ushort *)((longlong)piVar13 + 0x22));
-      GVar2 = param_2->source->viewStatsTarget;
-      local_88.trackFrameIndex = ((param_2->source->input).data)->endSwapFrame;
-      local_88.vertexCount = (int)*(ushort *)((longlong)piVar13 + 0x22);
-      local_88.primCount = (int)*(ushort *)(piVar13 + 9);
-      local_88.baseIndex = (int)*(ushort *)(piVar13 + 8);
+      R_FlushStreamSources(state,(uint)*(ushort *)((longlong)piVar9 + 0x22));
+      GVar2 = context->source->viewStatsTarget;
+      local_88.trackFrameIndex = ((context->source->input).data)->endSwapFrame;
+      local_88.vertexCount = (int)*(ushort *)((longlong)piVar9 + 0x22);
+      local_88.primCount = (int)*(ushort *)(piVar9 + 9);
+      local_88.baseIndex = (int)*(ushort *)(piVar9 + 8);
       local_88.vertIndexBase = 0;
       if (((int)GVar2 < -0x80) || (0x7f < (int)GVar2)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                            ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
       }
-      pGVar6 = param_2->state;
+      pGVar4 = context->state;
       local_88.primStatsTarget = '\x05';
       local_88.triSource = '\0';
       local_88.viewStatsTarget = (char)GVar2;
-      R_DrawIndexedPrimitive(pGVar3,&local_88);
-      piVar13 = (int *)(*(longlong *)param_1 + 0x30);
-      *(int **)param_1 = piVar13;
-      bVar7 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone
-                        ((GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)param_1);
-      pGVar10 = pGVar3;
-    } while (((!bVar7) && (pGVar10 = pGVar6, iVar1 == *piVar13)) &&
-            (iVar8 = R_CheckReserveBuffers(pGVar3), iVar8 != 0));
+      R_DrawIndexedPrimitive(state,&local_88);
+      piVar9 = (int *)(*(longlong *)superTerrainSurfIter + 0x30);
+      *(int **)superTerrainSurfIter = piVar9;
+      bVar5 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone
+                        ((GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)superTerrainSurfIter);
+      state_00 = state;
+    } while (((!bVar5) && (state_00 = pGVar4, iVar1 == *piVar9)) &&
+            (iVar6 = R_CheckReserveBuffers(state), iVar6 != 0));
   }
-  R_SetPrimType(pGVar10,4);
+  R_SetPrimType(state_00,4);
   return;
 }
 
@@ -9525,24 +9647,25 @@ R_DrawSuperTerrainSurf_Internal<99>(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
 /* WARNING: Enum "GfxConstantBufferBinding": Some values do not have unique names */
 
 void __cdecl
-R_DrawSuperTerrainSurf_Internal<100>(GfxStDrawSurfIter *param_1,GfxCmdBufContext *param_2)
+R_DrawSuperTerrainSurf_Internal<100>
+          (GfxStDrawSurfIter *superTerrainSurfIter,GfxCmdBufContext *context)
 
 {
   int iVar1;
   GfxViewStatsTarget GVar2;
-  GfxCmdBufState *pGVar3;
-  vec4_t *pvVar4;
-  ID3D12Resource *pIVar5;
-  GfxCmdBufState *pGVar6;
-  bool bVar7;
-  int iVar8;
-  GfxConstantBufferDesc *pGVar9;
-  GfxCmdBufState *pGVar10;
-  GfxCmdBufSourceState *pGVar11;
-  StGfxSurfaceInfo *pSVar12;
-  int *piVar13;
-  float fVar14;
-  float fVar15;
+  GfxCmdBufState *state;
+  vec4_t *orientation;
+  ID3D12Resource *pIVar3;
+  GfxCmdBufState *pGVar4;
+  bool bVar5;
+  int iVar6;
+  GfxConstantBufferDesc *pGVar7;
+  GfxCmdBufState *state_00;
+  GfxCmdBufSourceState *instanceData;
+  StGfxSurfaceInfo *pSVar8;
+  int *piVar9;
+  float fVar10;
+  float scale;
   undefined1 auStackY_f8 [32];
   undefined1 local_a8 [16];
   GfxConstantBufferDesc local_98;
@@ -9551,31 +9674,31 @@ R_DrawSuperTerrainSurf_Internal<100>(GfxStDrawSurfIter *param_1,GfxCmdBufContext
   ulonglong local_60;
   
   local_60 = __security_cookie ^ (ulonglong)auStackY_f8;
-  pGVar10 = param_2->state;
-  param_2->source->objectPlacement = (GfxPlacement *)0x3;
-  R_SetPrimType(pGVar10,0x23);
-  if (pGVar10->vertDeclType != VERTDECL_TERRAIN_GPU_GEN_LAYER_MASK_STREAM) {
-    pGVar10->pipelineStateDirty = true;
+  state_00 = context->state;
+  context->source->objectPlacement = (GfxPlacement *)0x3;
+  R_SetPrimType(state_00,0x23);
+  if (state_00->vertDeclType != VERTDECL_TERRAIN_GPU_GEN_LAYER_MASK_STREAM) {
+    state_00->pipelineStateDirty = true;
   }
-  local_a8._0_8_ = param_2->source;
-  local_a8._8_8_ = param_2->state;
-  pGVar10->vertDeclType = VERTDECL_TERRAIN_GPU_GEN_LAYER_MASK_STREAM;
+  local_a8._0_8_ = context->source;
+  local_a8._8_8_ = context->state;
+  state_00->vertDeclType = VERTDECL_TERRAIN_GPU_GEN_LAYER_MASK_STREAM;
   R_SetupPassStableArgsInternal
             ((GfxCmdBufContext *)local_a8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(109)");
-  local_a8._0_8_ = param_2->source;
-  local_a8._8_8_ = param_2->state;
+  local_a8._0_8_ = context->source;
+  local_a8._8_8_ = context->state;
   R_SetupPassPerObjectArgsInternal
             ((GfxCmdBufContext *)local_a8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(110)");
-  piVar13 = *(int **)param_1;
-  iVar1 = *piVar13;
-  iVar8 = R_CheckReserveBuffers(pGVar10);
-  if (iVar8 != 0) {
-    fVar14 = 4096.0;
-    fVar15 = 1.0;
+  piVar9 = *(int **)superTerrainSurfIter;
+  iVar1 = *piVar9;
+  iVar6 = R_CheckReserveBuffers(state_00);
+  if (iVar6 != 0) {
+    fVar10 = 4096.0;
+    scale = 1.0;
     do {
-      if ((s_stGlob.terrain)->surfaceCount <= (uint)*(byte *)(piVar13 + 10)) {
+      if ((s_stGlob.terrain)->surfaceCount <= (uint)*(byte *)(piVar9 + 10)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x84,ASSERT_TYPE_ASSERT,
@@ -9584,113 +9707,114 @@ R_DrawSuperTerrainSurf_Internal<100>(GfxStDrawSurfIter *param_1,GfxCmdBufContext
                            "stDrawSurf->surfaceIndex doesn\'t index s_stGlob.terrain->surfaceCount\n\t%i not in [0, %i)"
                           );
       }
-      pSVar12 = s_stGlob.surfaceInfos + *(byte *)(piVar13 + 10);
-      if (*(longlong *)(piVar13 + 2) == 0) {
+      pSVar8 = s_stGlob.surfaceInfos + *(byte *)(piVar9 + 10);
+      if (*(longlong *)(piVar9 + 2) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x87,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->indexBuffer)) == 0 ))","%s");
       }
-      pGVar3 = param_2->state;
-      R_SetIndicesWithType(pGVar3,*(ID3D12Resource **)(piVar13 + 2),DXGI_FORMAT_R16_UINT);
+      state = context->state;
+      R_SetIndicesWithType(state,*(ID3D12Resource **)(piVar9 + 2),DXGI_FORMAT_R16_UINT);
       R_SetVertexTextureInternal
-                (pGVar3,5,pSVar12->heightMap,(char *)0x0,
+                (state,5,pSVar8->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(140)");
       R_SetDomainTextureInternal
-                (pGVar3,5,pSVar12->heightMap,(char *)0x0,
+                (state,5,pSVar8->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(144)");
       R_SetPixelTextureInternal
-                (pGVar3,5,pSVar12->heightMap,(char *)0x0,
+                (state,5,pSVar8->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(147)");
       R_SetPixelTextureInternal
-                (pGVar3,7,pSVar12->combinedAlbedo,(char *)0x0,
+                (state,7,pSVar8->combinedAlbedo,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(157)");
       R_SetPixelTextureInternal
-                (pGVar3,8,pSVar12->combinedNog,(char *)0x0,
+                (state,8,pSVar8->combinedNog,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(158)");
-      pGVar9 = R_AllocateConstantBufferBegin(&local_98,(CmdBufState *)pGVar3,CBUFFER_GENERIC,0x40);
-      pvVar4 = &pSVar12->placement->quat;
-      local_a8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar9->bufferSize >> 0x20);
+      pGVar7 = R_AllocateConstantBufferBegin(&local_98,(CmdBufState *)state,CBUFFER_GENERIC,0x40);
+      orientation = &pSVar8->placement->quat;
+      local_a8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar7->bufferSize >> 0x20);
       local_a8._8_4_ = 0x30;
-      pGVar11 = (GfxCmdBufSourceState *)((longlong)pGVar9->bufferData + 0xfU & 0xfffffffffffffff0);
-      local_70.v[0] = (int)(fVar14 * pvVar4[1].v[0]);
-      local_70.v[1] = (int)(fVar14 * *(float *)((longlong)pvVar4 + 0x14));
-      local_70.v[2] = (int)(fVar14 * *(float *)((longlong)pvVar4 + 0x18));
-      local_a8._0_8_ = pGVar11;
+      instanceData = (GfxCmdBufSourceState *)
+                     ((longlong)pGVar7->bufferData + 0xfU & 0xfffffffffffffff0);
+      local_70.v[0] = (int)(fVar10 * orientation[1].v[0]);
+      local_70.v[1] = (int)(fVar10 * *(float *)((longlong)orientation + 0x14));
+      local_70.v[2] = (int)(fVar10 * *(float *)((longlong)orientation + 0x18));
+      local_a8._0_8_ = instanceData;
       R_SetPreciseWorldMatrixInstanceDataFromPrecise
-                ((GfxBaseInstanceData *)pGVar11,&local_70,pvVar4,fVar15);
-      *(uint *)((longlong)&(pGVar11->matrices).matrix[0].m + 0x20) =
-           (uint)*(ushort *)((longlong)piVar13 + 0x26);
-      R_AllocateConstantBufferEnd((CmdBufState *)pGVar3,(GfxConstantBufferDesc *)local_a8);
-      *(undefined8 *)&pGVar3->field_0x10 = local_a8._0_8_;
-      *(undefined4 *)&pGVar3->field_0x18 = local_a8._8_4_;
-      *(uint *)pGVar3 = *(uint *)pGVar3 | 1;
-      *(undefined8 *)&pGVar3->field_0x160 = local_a8._0_8_;
-      *(undefined4 *)&pGVar3->field_0x168 = local_a8._8_4_;
-      *(uint *)&pGVar3->field_0x4 = *(uint *)&pGVar3->field_0x4 | 1;
-      *(undefined8 *)&pGVar3->field_0x2b0 = local_a8._0_8_;
-      *(undefined4 *)&pGVar3->field_0x2b8 = local_a8._8_4_;
-      *(uint *)&pGVar3->field_0x8 = *(uint *)&pGVar3->field_0x8 | 1;
-      *(undefined8 *)&pGVar3->field_0x400 = local_a8._0_8_;
-      *(undefined4 *)&pGVar3->field_0x408 = local_a8._8_4_;
-      *(uint *)&pGVar3->field_0xc = *(uint *)&pGVar3->field_0xc | 1;
-      if (*(longlong *)(piVar13 + 4) == 0) {
+                ((GfxBaseInstanceData *)instanceData,&local_70,orientation,scale);
+      *(uint *)((longlong)&(instanceData->matrices).matrix[0].m + 0x20) =
+           (uint)*(ushort *)((longlong)piVar9 + 0x26);
+      R_AllocateConstantBufferEnd((CmdBufState *)state,(GfxConstantBufferDesc *)local_a8);
+      *(undefined8 *)&state->field_0x10 = local_a8._0_8_;
+      *(undefined4 *)&state->field_0x18 = local_a8._8_4_;
+      *(uint *)state = *(uint *)state | 1;
+      *(undefined8 *)&state->field_0x160 = local_a8._0_8_;
+      *(undefined4 *)&state->field_0x168 = local_a8._8_4_;
+      *(uint *)&state->field_0x4 = *(uint *)&state->field_0x4 | 1;
+      *(undefined8 *)&state->field_0x2b0 = local_a8._0_8_;
+      *(undefined4 *)&state->field_0x2b8 = local_a8._8_4_;
+      *(uint *)&state->field_0x8 = *(uint *)&state->field_0x8 | 1;
+      *(undefined8 *)&state->field_0x400 = local_a8._0_8_;
+      *(undefined4 *)&state->field_0x408 = local_a8._8_4_;
+      *(uint *)&state->field_0xc = *(uint *)&state->field_0xc | 1;
+      if (*(longlong *)(piVar9 + 4) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0xbf,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->vertexBuffer)) == 0 ))","%s");
       }
-      if (pGVar3 == (GfxCmdBufState *)0x0) {
+      if (state == (GfxCmdBufState *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x712,
                            ASSERT_TYPE_ASSERT,"(state)","%s");
       }
-      if (((pGVar3->streams[0].buffer != *(ID3D12Resource **)(piVar13 + 4)) ||
-          (pGVar3->streams[0].offset != 0)) || (pGVar3->streams[0].stride != 4)) {
-        pGVar3->streams[0].buffer = *(ID3D12Resource **)(piVar13 + 4);
-        pGVar3->streams[0].offset = 0;
-        pGVar3->streams[0].stride = 4;
-        pGVar3->streamVersions[0] = pGVar3->streamVersions[0] + 1;
+      if (((state->streams[0].buffer != *(ID3D12Resource **)(piVar9 + 4)) ||
+          (state->streams[0].offset != 0)) || (state->streams[0].stride != 4)) {
+        state->streams[0].buffer = *(ID3D12Resource **)(piVar9 + 4);
+        state->streams[0].offset = 0;
+        state->streams[0].stride = 4;
+        state->streamVersions[0] = state->streamVersions[0] + 1;
       }
-      pIVar5 = *(ID3D12Resource **)(piVar13 + 6);
-      if (pIVar5 != (ID3D12Resource *)0x0) {
-        if (pGVar3 == (GfxCmdBufState *)0x0) {
+      pIVar3 = *(ID3D12Resource **)(piVar9 + 6);
+      if (pIVar3 != (ID3D12Resource *)0x0) {
+        if (state == (GfxCmdBufState *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x712,
                              ASSERT_TYPE_ASSERT,"(state)","%s");
         }
-        if (((pGVar3->streams[1].buffer != pIVar5) || (pGVar3->streams[1].offset != 0)) ||
-           (pGVar3->streams[1].stride != 4)) {
-          pGVar3->streams[1].buffer = pIVar5;
-          pGVar3->streams[1].offset = 0;
-          pGVar3->streams[1].stride = 4;
-          pGVar3->streamVersions[1] = pGVar3->streamVersions[1] + 1;
+        if (((state->streams[1].buffer != pIVar3) || (state->streams[1].offset != 0)) ||
+           (state->streams[1].stride != 4)) {
+          state->streams[1].buffer = pIVar3;
+          state->streams[1].offset = 0;
+          state->streams[1].stride = 4;
+          state->streamVersions[1] = state->streamVersions[1] + 1;
         }
       }
-      R_FlushStreamSources(pGVar3,(uint)*(ushort *)((longlong)piVar13 + 0x22));
-      GVar2 = param_2->source->viewStatsTarget;
-      local_88.trackFrameIndex = ((param_2->source->input).data)->endSwapFrame;
-      local_88.vertexCount = (int)*(ushort *)((longlong)piVar13 + 0x22);
-      local_88.primCount = (int)*(ushort *)(piVar13 + 9);
-      local_88.baseIndex = (int)*(ushort *)(piVar13 + 8);
+      R_FlushStreamSources(state,(uint)*(ushort *)((longlong)piVar9 + 0x22));
+      GVar2 = context->source->viewStatsTarget;
+      local_88.trackFrameIndex = ((context->source->input).data)->endSwapFrame;
+      local_88.vertexCount = (int)*(ushort *)((longlong)piVar9 + 0x22);
+      local_88.primCount = (int)*(ushort *)(piVar9 + 9);
+      local_88.baseIndex = (int)*(ushort *)(piVar9 + 8);
       local_88.vertIndexBase = 0;
       if (((int)GVar2 < -0x80) || (0x7f < (int)GVar2)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                            ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
       }
-      pGVar6 = param_2->state;
+      pGVar4 = context->state;
       local_88.primStatsTarget = '\x05';
       local_88.triSource = '\0';
       local_88.viewStatsTarget = (char)GVar2;
-      R_DrawIndexedPrimitive(pGVar3,&local_88);
-      piVar13 = (int *)(*(longlong *)param_1 + 0x30);
-      *(int **)param_1 = piVar13;
-      bVar7 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone
-                        ((GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)param_1);
-      pGVar10 = pGVar3;
-    } while (((!bVar7) && (pGVar10 = pGVar6, iVar1 == *piVar13)) &&
-            (iVar8 = R_CheckReserveBuffers(pGVar3), iVar8 != 0));
+      R_DrawIndexedPrimitive(state,&local_88);
+      piVar9 = (int *)(*(longlong *)superTerrainSurfIter + 0x30);
+      *(int **)superTerrainSurfIter = piVar9;
+      bVar5 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone
+                        ((GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)superTerrainSurfIter);
+      state_00 = state;
+    } while (((!bVar5) && (state_00 = pGVar4, iVar1 == *piVar9)) &&
+            (iVar6 = R_CheckReserveBuffers(state), iVar6 != 0));
   }
-  R_SetPrimType(pGVar10,4);
+  R_SetPrimType(state_00,4);
   return;
 }
 
@@ -9720,24 +9844,25 @@ R_DrawSuperTerrainSurf_Internal<100>(GfxStDrawSurfIter *param_1,GfxCmdBufContext
 /* WARNING: Enum "GfxConstantBufferBinding": Some values do not have unique names */
 
 void __cdecl
-R_DrawSuperTerrainSurf_Internal<101>(GfxStDrawSurfIter *param_1,GfxCmdBufContext *param_2)
+R_DrawSuperTerrainSurf_Internal<101>
+          (GfxStDrawSurfIter *superTerrainSurfIter,GfxCmdBufContext *context)
 
 {
   int iVar1;
   GfxViewStatsTarget GVar2;
-  GfxCmdBufState *pGVar3;
-  vec4_t *pvVar4;
-  ID3D12Resource *pIVar5;
-  GfxCmdBufState *pGVar6;
-  bool bVar7;
-  int iVar8;
-  GfxConstantBufferDesc *pGVar9;
-  GfxCmdBufState *pGVar10;
-  GfxCmdBufSourceState *pGVar11;
-  StGfxSurfaceInfo *pSVar12;
-  int *piVar13;
-  float fVar14;
-  float fVar15;
+  GfxCmdBufState *state;
+  vec4_t *orientation;
+  ID3D12Resource *pIVar3;
+  GfxCmdBufState *pGVar4;
+  bool bVar5;
+  int iVar6;
+  GfxConstantBufferDesc *pGVar7;
+  GfxCmdBufState *state_00;
+  GfxCmdBufSourceState *instanceData;
+  StGfxSurfaceInfo *pSVar8;
+  int *piVar9;
+  float fVar10;
+  float scale;
   undefined1 auStackY_f8 [32];
   undefined1 local_a8 [16];
   GfxConstantBufferDesc local_98;
@@ -9746,31 +9871,31 @@ R_DrawSuperTerrainSurf_Internal<101>(GfxStDrawSurfIter *param_1,GfxCmdBufContext
   ulonglong local_60;
   
   local_60 = __security_cookie ^ (ulonglong)auStackY_f8;
-  pGVar10 = param_2->state;
-  param_2->source->objectPlacement = (GfxPlacement *)0x3;
-  R_SetPrimType(pGVar10,0x23);
-  if (pGVar10->vertDeclType != VERTDECL_TERRAIN_GPU_GEN_LAYER_MASK_STREAM) {
-    pGVar10->pipelineStateDirty = true;
+  state_00 = context->state;
+  context->source->objectPlacement = (GfxPlacement *)0x3;
+  R_SetPrimType(state_00,0x23);
+  if (state_00->vertDeclType != VERTDECL_TERRAIN_GPU_GEN_LAYER_MASK_STREAM) {
+    state_00->pipelineStateDirty = true;
   }
-  local_a8._0_8_ = param_2->source;
-  local_a8._8_8_ = param_2->state;
-  pGVar10->vertDeclType = VERTDECL_TERRAIN_GPU_GEN_LAYER_MASK_STREAM;
+  local_a8._0_8_ = context->source;
+  local_a8._8_8_ = context->state;
+  state_00->vertDeclType = VERTDECL_TERRAIN_GPU_GEN_LAYER_MASK_STREAM;
   R_SetupPassStableArgsInternal
             ((GfxCmdBufContext *)local_a8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(109)");
-  local_a8._0_8_ = param_2->source;
-  local_a8._8_8_ = param_2->state;
+  local_a8._0_8_ = context->source;
+  local_a8._8_8_ = context->state;
   R_SetupPassPerObjectArgsInternal
             ((GfxCmdBufContext *)local_a8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(110)");
-  piVar13 = *(int **)param_1;
-  iVar1 = *piVar13;
-  iVar8 = R_CheckReserveBuffers(pGVar10);
-  if (iVar8 != 0) {
-    fVar14 = 4096.0;
-    fVar15 = 1.0;
+  piVar9 = *(int **)superTerrainSurfIter;
+  iVar1 = *piVar9;
+  iVar6 = R_CheckReserveBuffers(state_00);
+  if (iVar6 != 0) {
+    fVar10 = 4096.0;
+    scale = 1.0;
     do {
-      if ((s_stGlob.terrain)->surfaceCount <= (uint)*(byte *)(piVar13 + 10)) {
+      if ((s_stGlob.terrain)->surfaceCount <= (uint)*(byte *)(piVar9 + 10)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x84,ASSERT_TYPE_ASSERT,
@@ -9779,116 +9904,117 @@ R_DrawSuperTerrainSurf_Internal<101>(GfxStDrawSurfIter *param_1,GfxCmdBufContext
                            "stDrawSurf->surfaceIndex doesn\'t index s_stGlob.terrain->surfaceCount\n\t%i not in [0, %i)"
                           );
       }
-      pSVar12 = s_stGlob.surfaceInfos + *(byte *)(piVar13 + 10);
-      if (*(longlong *)(piVar13 + 2) == 0) {
+      pSVar8 = s_stGlob.surfaceInfos + *(byte *)(piVar9 + 10);
+      if (*(longlong *)(piVar9 + 2) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x87,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->indexBuffer)) == 0 ))","%s");
       }
-      pGVar3 = param_2->state;
-      R_SetIndicesWithType(pGVar3,*(ID3D12Resource **)(piVar13 + 2),DXGI_FORMAT_R16_UINT);
+      state = context->state;
+      R_SetIndicesWithType(state,*(ID3D12Resource **)(piVar9 + 2),DXGI_FORMAT_R16_UINT);
       R_SetVertexTextureInternal
-                (pGVar3,5,pSVar12->heightMap,(char *)0x0,
+                (state,5,pSVar8->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(140)");
       R_SetDomainTextureInternal
-                (pGVar3,5,pSVar12->heightMap,(char *)0x0,
+                (state,5,pSVar8->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(144)");
       R_SetPixelTextureInternal
-                (pGVar3,5,pSVar12->heightMap,(char *)0x0,
+                (state,5,pSVar8->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(147)");
       R_SetPixelTextureInternal
-                (pGVar3,6,pSVar12->cutoutMap,(char *)0x0,
+                (state,6,pSVar8->cutoutMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(152)");
       R_SetPixelTextureInternal
-                (pGVar3,7,pSVar12->combinedAlbedo,(char *)0x0,
+                (state,7,pSVar8->combinedAlbedo,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(157)");
       R_SetPixelTextureInternal
-                (pGVar3,8,pSVar12->combinedNog,(char *)0x0,
+                (state,8,pSVar8->combinedNog,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(158)");
-      pGVar9 = R_AllocateConstantBufferBegin(&local_98,(CmdBufState *)pGVar3,CBUFFER_GENERIC,0x40);
-      pvVar4 = &pSVar12->placement->quat;
-      local_a8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar9->bufferSize >> 0x20);
+      pGVar7 = R_AllocateConstantBufferBegin(&local_98,(CmdBufState *)state,CBUFFER_GENERIC,0x40);
+      orientation = &pSVar8->placement->quat;
+      local_a8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar7->bufferSize >> 0x20);
       local_a8._8_4_ = 0x30;
-      pGVar11 = (GfxCmdBufSourceState *)((longlong)pGVar9->bufferData + 0xfU & 0xfffffffffffffff0);
-      local_70.v[0] = (int)(fVar14 * pvVar4[1].v[0]);
-      local_70.v[1] = (int)(fVar14 * *(float *)((longlong)pvVar4 + 0x14));
-      local_70.v[2] = (int)(fVar14 * *(float *)((longlong)pvVar4 + 0x18));
-      local_a8._0_8_ = pGVar11;
+      instanceData = (GfxCmdBufSourceState *)
+                     ((longlong)pGVar7->bufferData + 0xfU & 0xfffffffffffffff0);
+      local_70.v[0] = (int)(fVar10 * orientation[1].v[0]);
+      local_70.v[1] = (int)(fVar10 * *(float *)((longlong)orientation + 0x14));
+      local_70.v[2] = (int)(fVar10 * *(float *)((longlong)orientation + 0x18));
+      local_a8._0_8_ = instanceData;
       R_SetPreciseWorldMatrixInstanceDataFromPrecise
-                ((GfxBaseInstanceData *)pGVar11,&local_70,pvVar4,fVar15);
-      *(uint *)((longlong)&(pGVar11->matrices).matrix[0].m + 0x20) =
-           (uint)*(ushort *)((longlong)piVar13 + 0x26);
-      R_AllocateConstantBufferEnd((CmdBufState *)pGVar3,(GfxConstantBufferDesc *)local_a8);
-      *(undefined8 *)&pGVar3->field_0x10 = local_a8._0_8_;
-      *(undefined4 *)&pGVar3->field_0x18 = local_a8._8_4_;
-      *(uint *)pGVar3 = *(uint *)pGVar3 | 1;
-      *(undefined8 *)&pGVar3->field_0x160 = local_a8._0_8_;
-      *(undefined4 *)&pGVar3->field_0x168 = local_a8._8_4_;
-      *(uint *)&pGVar3->field_0x4 = *(uint *)&pGVar3->field_0x4 | 1;
-      *(undefined8 *)&pGVar3->field_0x2b0 = local_a8._0_8_;
-      *(undefined4 *)&pGVar3->field_0x2b8 = local_a8._8_4_;
-      *(uint *)&pGVar3->field_0x8 = *(uint *)&pGVar3->field_0x8 | 1;
-      *(undefined8 *)&pGVar3->field_0x400 = local_a8._0_8_;
-      *(undefined4 *)&pGVar3->field_0x408 = local_a8._8_4_;
-      *(uint *)&pGVar3->field_0xc = *(uint *)&pGVar3->field_0xc | 1;
-      if (*(longlong *)(piVar13 + 4) == 0) {
+                ((GfxBaseInstanceData *)instanceData,&local_70,orientation,scale);
+      *(uint *)((longlong)&(instanceData->matrices).matrix[0].m + 0x20) =
+           (uint)*(ushort *)((longlong)piVar9 + 0x26);
+      R_AllocateConstantBufferEnd((CmdBufState *)state,(GfxConstantBufferDesc *)local_a8);
+      *(undefined8 *)&state->field_0x10 = local_a8._0_8_;
+      *(undefined4 *)&state->field_0x18 = local_a8._8_4_;
+      *(uint *)state = *(uint *)state | 1;
+      *(undefined8 *)&state->field_0x160 = local_a8._0_8_;
+      *(undefined4 *)&state->field_0x168 = local_a8._8_4_;
+      *(uint *)&state->field_0x4 = *(uint *)&state->field_0x4 | 1;
+      *(undefined8 *)&state->field_0x2b0 = local_a8._0_8_;
+      *(undefined4 *)&state->field_0x2b8 = local_a8._8_4_;
+      *(uint *)&state->field_0x8 = *(uint *)&state->field_0x8 | 1;
+      *(undefined8 *)&state->field_0x400 = local_a8._0_8_;
+      *(undefined4 *)&state->field_0x408 = local_a8._8_4_;
+      *(uint *)&state->field_0xc = *(uint *)&state->field_0xc | 1;
+      if (*(longlong *)(piVar9 + 4) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0xbf,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->vertexBuffer)) == 0 ))","%s");
       }
-      if (pGVar3 == (GfxCmdBufState *)0x0) {
+      if (state == (GfxCmdBufState *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x712,
                            ASSERT_TYPE_ASSERT,"(state)","%s");
       }
-      if (((pGVar3->streams[0].buffer != *(ID3D12Resource **)(piVar13 + 4)) ||
-          (pGVar3->streams[0].offset != 0)) || (pGVar3->streams[0].stride != 4)) {
-        pGVar3->streams[0].buffer = *(ID3D12Resource **)(piVar13 + 4);
-        pGVar3->streams[0].offset = 0;
-        pGVar3->streams[0].stride = 4;
-        pGVar3->streamVersions[0] = pGVar3->streamVersions[0] + 1;
+      if (((state->streams[0].buffer != *(ID3D12Resource **)(piVar9 + 4)) ||
+          (state->streams[0].offset != 0)) || (state->streams[0].stride != 4)) {
+        state->streams[0].buffer = *(ID3D12Resource **)(piVar9 + 4);
+        state->streams[0].offset = 0;
+        state->streams[0].stride = 4;
+        state->streamVersions[0] = state->streamVersions[0] + 1;
       }
-      pIVar5 = *(ID3D12Resource **)(piVar13 + 6);
-      if (pIVar5 != (ID3D12Resource *)0x0) {
-        if (pGVar3 == (GfxCmdBufState *)0x0) {
+      pIVar3 = *(ID3D12Resource **)(piVar9 + 6);
+      if (pIVar3 != (ID3D12Resource *)0x0) {
+        if (state == (GfxCmdBufState *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x712,
                              ASSERT_TYPE_ASSERT,"(state)","%s");
         }
-        if (((pGVar3->streams[1].buffer != pIVar5) || (pGVar3->streams[1].offset != 0)) ||
-           (pGVar3->streams[1].stride != 4)) {
-          pGVar3->streams[1].buffer = pIVar5;
-          pGVar3->streams[1].offset = 0;
-          pGVar3->streams[1].stride = 4;
-          pGVar3->streamVersions[1] = pGVar3->streamVersions[1] + 1;
+        if (((state->streams[1].buffer != pIVar3) || (state->streams[1].offset != 0)) ||
+           (state->streams[1].stride != 4)) {
+          state->streams[1].buffer = pIVar3;
+          state->streams[1].offset = 0;
+          state->streams[1].stride = 4;
+          state->streamVersions[1] = state->streamVersions[1] + 1;
         }
       }
-      R_FlushStreamSources(pGVar3,(uint)*(ushort *)((longlong)piVar13 + 0x22));
-      GVar2 = param_2->source->viewStatsTarget;
-      local_88.trackFrameIndex = ((param_2->source->input).data)->endSwapFrame;
-      local_88.vertexCount = (int)*(ushort *)((longlong)piVar13 + 0x22);
-      local_88.primCount = (int)*(ushort *)(piVar13 + 9);
-      local_88.baseIndex = (int)*(ushort *)(piVar13 + 8);
+      R_FlushStreamSources(state,(uint)*(ushort *)((longlong)piVar9 + 0x22));
+      GVar2 = context->source->viewStatsTarget;
+      local_88.trackFrameIndex = ((context->source->input).data)->endSwapFrame;
+      local_88.vertexCount = (int)*(ushort *)((longlong)piVar9 + 0x22);
+      local_88.primCount = (int)*(ushort *)(piVar9 + 9);
+      local_88.baseIndex = (int)*(ushort *)(piVar9 + 8);
       local_88.vertIndexBase = 0;
       if (((int)GVar2 < -0x80) || (0x7f < (int)GVar2)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                            ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
       }
-      pGVar6 = param_2->state;
+      pGVar4 = context->state;
       local_88.primStatsTarget = '\x05';
       local_88.triSource = '\0';
       local_88.viewStatsTarget = (char)GVar2;
-      R_DrawIndexedPrimitive(pGVar3,&local_88);
-      piVar13 = (int *)(*(longlong *)param_1 + 0x30);
-      *(int **)param_1 = piVar13;
-      bVar7 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone
-                        ((GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)param_1);
-      pGVar10 = pGVar3;
-    } while (((!bVar7) && (pGVar10 = pGVar6, iVar1 == *piVar13)) &&
-            (iVar8 = R_CheckReserveBuffers(pGVar3), iVar8 != 0));
+      R_DrawIndexedPrimitive(state,&local_88);
+      piVar9 = (int *)(*(longlong *)superTerrainSurfIter + 0x30);
+      *(int **)superTerrainSurfIter = piVar9;
+      bVar5 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone
+                        ((GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)superTerrainSurfIter);
+      state_00 = state;
+    } while (((!bVar5) && (state_00 = pGVar4, iVar1 == *piVar9)) &&
+            (iVar6 = R_CheckReserveBuffers(state), iVar6 != 0));
   }
-  R_SetPrimType(pGVar10,4);
+  R_SetPrimType(state_00,4);
   return;
 }
 
@@ -9918,24 +10044,25 @@ R_DrawSuperTerrainSurf_Internal<101>(GfxStDrawSurfIter *param_1,GfxCmdBufContext
 /* WARNING: Enum "GfxConstantBufferBinding": Some values do not have unique names */
 
 void __cdecl
-R_DrawSuperTerrainSurf_Internal<102>(GfxStDrawSurfIter *param_1,GfxCmdBufContext *param_2)
+R_DrawSuperTerrainSurf_Internal<102>
+          (GfxStDrawSurfIter *superTerrainSurfIter,GfxCmdBufContext *context)
 
 {
   uint uVar1;
   GfxViewStatsTarget GVar2;
   GfxCmdBufState *pGVar3;
   StLightmap *pSVar4;
-  vec4_t *pvVar5;
-  ID3D12Resource *pIVar6;
-  bool bVar7;
-  int iVar8;
-  GfxConstantBufferDesc *pGVar9;
-  GfxCmdBufSourceState *pGVar10;
-  StLightmap *pSVar11;
-  GfxStDrawSurf *pGVar12;
-  StGfxSurfaceInfo *pSVar13;
-  float fVar14;
-  float fVar15;
+  vec4_t *orientation;
+  ID3D12Resource *pIVar5;
+  bool bVar6;
+  int iVar7;
+  GfxConstantBufferDesc *pGVar8;
+  GfxCmdBufSourceState *instanceData;
+  StLightmap *pSVar9;
+  GfxStDrawSurf *pGVar10;
+  StGfxSurfaceInfo *pSVar11;
+  float fVar12;
+  float scale;
   undefined1 auStackY_108 [32];
   undefined1 local_b8 [16];
   GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *local_a8;
@@ -9945,32 +10072,32 @@ R_DrawSuperTerrainSurf_Internal<102>(GfxStDrawSurfIter *param_1,GfxCmdBufContext
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_108;
-  pGVar3 = param_2->state;
-  param_2->source->objectPlacement = (GfxPlacement *)0x3;
+  pGVar3 = context->state;
+  context->source->objectPlacement = (GfxPlacement *)0x3;
   if (pGVar3->vertDeclType != VERTDECL_TERRAIN_LAYER_MASK) {
     pGVar3->pipelineStateDirty = true;
   }
-  local_b8._0_8_ = param_2->source;
-  local_b8._8_8_ = param_2->state;
+  local_b8._0_8_ = context->source;
+  local_b8._8_8_ = context->state;
   pGVar3->vertDeclType = VERTDECL_TERRAIN_LAYER_MASK;
-  local_a8 = (GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)param_1;
+  local_a8 = (GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)superTerrainSurfIter;
   R_SetupPassStableArgsInternal
             ((GfxCmdBufContext *)local_b8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(109)");
-  local_b8._0_8_ = param_2->source;
-  local_b8._8_8_ = param_2->state;
+  local_b8._0_8_ = context->source;
+  local_b8._8_8_ = context->state;
   R_SetupPassPerObjectArgsInternal
             ((GfxCmdBufContext *)local_b8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(110)");
-  pGVar12 = *(GfxStDrawSurf **)param_1;
-  pSVar11 = (StLightmap *)0x0;
-  uVar1 = (pGVar12->drawGroup).packed;
-  iVar8 = R_CheckReserveBuffers(pGVar3);
-  if (iVar8 != 0) {
-    fVar14 = 4096.0;
-    fVar15 = 1.0;
+  pGVar10 = *(GfxStDrawSurf **)superTerrainSurfIter;
+  pSVar9 = (StLightmap *)0x0;
+  uVar1 = (pGVar10->drawGroup).packed;
+  iVar7 = R_CheckReserveBuffers(pGVar3);
+  if (iVar7 != 0) {
+    fVar12 = 4096.0;
+    scale = 1.0;
     do {
-      if ((s_stGlob.terrain)->surfaceCount <= (uint)pGVar12->surfaceIndex) {
+      if ((s_stGlob.terrain)->surfaceCount <= (uint)pGVar10->surfaceIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x84,ASSERT_TYPE_ASSERT,
@@ -9979,27 +10106,27 @@ R_DrawSuperTerrainSurf_Internal<102>(GfxStDrawSurfIter *param_1,GfxCmdBufContext
                            "stDrawSurf->surfaceIndex doesn\'t index s_stGlob.terrain->surfaceCount\n\t%i not in [0, %i)"
                           );
       }
-      pSVar13 = s_stGlob.surfaceInfos + pGVar12->surfaceIndex;
-      if (pGVar12->indexBuffer == (ID3D12Resource *)0x0) {
+      pSVar11 = s_stGlob.surfaceInfos + pGVar10->surfaceIndex;
+      if (pGVar10->indexBuffer == (ID3D12Resource *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x87,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->indexBuffer)) == 0 ))","%s");
       }
-      pGVar3 = param_2->state;
-      R_SetIndicesWithType(pGVar3,pGVar12->indexBuffer,DXGI_FORMAT_R16_UINT);
+      pGVar3 = context->state;
+      R_SetIndicesWithType(pGVar3,pGVar10->indexBuffer,DXGI_FORMAT_R16_UINT);
       R_SetVertexTextureInternal
-                (pGVar3,5,pSVar13->heightMap,(char *)0x0,
+                (pGVar3,5,pSVar11->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(140)");
       R_SetPixelTextureInternal
-                (pGVar3,5,pSVar13->heightMap,(char *)0x0,
+                (pGVar3,5,pSVar11->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(147)");
-      if (pSVar13->lightmaps == (StLightmap *)0x0) {
+      if (pSVar11->lightmaps == (StLightmap *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0xa4,ASSERT_TYPE_ASSERT,"(surfaceInfo.lightmaps)","%s");
       }
-      pSVar4 = pSVar13->lightmaps;
-      if (pSVar4 != pSVar11) {
+      pSVar4 = pSVar11->lightmaps;
+      if (pSVar4 != pSVar9) {
         if (((byte)pGVar3->technique->customSamplerFlags & 7) != 7) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp"
@@ -10016,20 +10143,22 @@ R_DrawSuperTerrainSurf_Internal<102>(GfxStDrawSurfIter *param_1,GfxCmdBufContext
         R_SetPixelTextureInternal
                   (pGVar3,4,pSVar4->images[2],(char *)0x0,
                    "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(174)");
-        pSVar11 = pSVar4;
+        pSVar9 = pSVar4;
       }
-      pGVar9 = R_AllocateConstantBufferBegin(&local_a0,(CmdBufState *)pGVar3,CBUFFER_GENERIC,0x40);
-      pvVar5 = &pSVar13->placement->quat;
-      local_b8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar9->bufferSize >> 0x20);
+      pGVar8 = R_AllocateConstantBufferBegin(&local_a0,(CmdBufState *)pGVar3,CBUFFER_GENERIC,0x40);
+      orientation = &pSVar11->placement->quat;
+      local_b8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar8->bufferSize >> 0x20);
       local_b8._8_4_ = 0x30;
-      pGVar10 = (GfxCmdBufSourceState *)((longlong)pGVar9->bufferData + 0xfU & 0xfffffffffffffff0);
-      local_78.v[0] = (int)(fVar14 * pvVar5[1].v[0]);
-      local_78.v[1] = (int)(fVar14 * *(float *)((longlong)pvVar5 + 0x14));
-      local_78.v[2] = (int)(fVar14 * *(float *)((longlong)pvVar5 + 0x18));
-      local_b8._0_8_ = pGVar10;
+      instanceData = (GfxCmdBufSourceState *)
+                     ((longlong)pGVar8->bufferData + 0xfU & 0xfffffffffffffff0);
+      local_78.v[0] = (int)(fVar12 * orientation[1].v[0]);
+      local_78.v[1] = (int)(fVar12 * *(float *)((longlong)orientation + 0x14));
+      local_78.v[2] = (int)(fVar12 * *(float *)((longlong)orientation + 0x18));
+      local_b8._0_8_ = instanceData;
       R_SetPreciseWorldMatrixInstanceDataFromPrecise
-                ((GfxBaseInstanceData *)pGVar10,&local_78,pvVar5,fVar15);
-      *(uint *)((longlong)&(pGVar10->matrices).matrix[0].m + 0x20) = (uint)pGVar12->tileDataIndex;
+                ((GfxBaseInstanceData *)instanceData,&local_78,orientation,scale);
+      *(uint *)((longlong)&(instanceData->matrices).matrix[0].m + 0x20) =
+           (uint)pGVar10->tileDataIndex;
       R_AllocateConstantBufferEnd((CmdBufState *)pGVar3,(GfxConstantBufferDesc *)local_b8);
       *(undefined8 *)&pGVar3->field_0x10 = local_b8._0_8_;
       *(undefined4 *)&pGVar3->field_0x18 = local_b8._8_4_;
@@ -10037,7 +10166,7 @@ R_DrawSuperTerrainSurf_Internal<102>(GfxStDrawSurfIter *param_1,GfxCmdBufContext
       *(undefined8 *)&pGVar3->field_0x160 = local_b8._0_8_;
       *(undefined4 *)&pGVar3->field_0x168 = local_b8._8_4_;
       *(uint *)&pGVar3->field_0x4 = *(uint *)&pGVar3->field_0x4 | 1;
-      if (pGVar12->vertexBuffer == (ID3D12Resource *)0x0) {
+      if (pGVar10->vertexBuffer == (ID3D12Resource *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0xbf,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->vertexBuffer)) == 0 ))","%s");
@@ -10047,34 +10176,34 @@ R_DrawSuperTerrainSurf_Internal<102>(GfxStDrawSurfIter *param_1,GfxCmdBufContext
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x712,
                            ASSERT_TYPE_ASSERT,"(state)","%s");
       }
-      if (((pGVar3->streams[0].buffer != pGVar12->vertexBuffer) || (pGVar3->streams[0].offset != 0))
+      if (((pGVar3->streams[0].buffer != pGVar10->vertexBuffer) || (pGVar3->streams[0].offset != 0))
          || (pGVar3->streams[0].stride != 8)) {
-        pGVar3->streams[0].buffer = pGVar12->vertexBuffer;
+        pGVar3->streams[0].buffer = pGVar10->vertexBuffer;
         pGVar3->streams[0].offset = 0;
         pGVar3->streams[0].stride = 8;
         pGVar3->streamVersions[0] = pGVar3->streamVersions[0] + 1;
       }
-      pIVar6 = pGVar12->layerMaskBuffer;
-      if (pIVar6 != (ID3D12Resource *)0x0) {
+      pIVar5 = pGVar10->layerMaskBuffer;
+      if (pIVar5 != (ID3D12Resource *)0x0) {
         if (pGVar3 == (GfxCmdBufState *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x712,
                              ASSERT_TYPE_ASSERT,"(state)","%s");
         }
-        if (((pGVar3->streams[1].buffer != pIVar6) || (pGVar3->streams[1].offset != 0)) ||
+        if (((pGVar3->streams[1].buffer != pIVar5) || (pGVar3->streams[1].offset != 0)) ||
            (pGVar3->streams[1].stride != 4)) {
-          pGVar3->streams[1].buffer = pIVar6;
+          pGVar3->streams[1].buffer = pIVar5;
           pGVar3->streams[1].offset = 0;
           pGVar3->streams[1].stride = 4;
           pGVar3->streamVersions[1] = pGVar3->streamVersions[1] + 1;
         }
       }
-      R_FlushStreamSources(pGVar3,(uint)pGVar12->vertexCount);
-      GVar2 = param_2->source->viewStatsTarget;
-      local_90.trackFrameIndex = ((param_2->source->input).data)->endSwapFrame;
-      local_90.vertexCount = (int)pGVar12->vertexCount;
-      local_90.primCount = (int)pGVar12->triCount;
-      local_90.baseIndex = (int)pGVar12->baseIndex;
+      R_FlushStreamSources(pGVar3,(uint)pGVar10->vertexCount);
+      GVar2 = context->source->viewStatsTarget;
+      local_90.trackFrameIndex = ((context->source->input).data)->endSwapFrame;
+      local_90.vertexCount = (int)pGVar10->vertexCount;
+      local_90.primCount = (int)pGVar10->triCount;
+      local_90.baseIndex = (int)pGVar10->baseIndex;
       local_90.vertIndexBase = 0;
       if (((int)GVar2 < -0x80) || (0x7f < (int)GVar2)) {
                     /* WARNING: Subroutine does not return */
@@ -10085,11 +10214,11 @@ R_DrawSuperTerrainSurf_Internal<102>(GfxStDrawSurfIter *param_1,GfxCmdBufContext
       local_90.triSource = '\0';
       local_90.viewStatsTarget = (char)GVar2;
       R_DrawIndexedPrimitive(pGVar3,&local_90);
-      pGVar12 = local_a8->current + 1;
-      local_a8->current = pGVar12;
-      bVar7 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone(local_a8);
-    } while (((!bVar7) && (uVar1 == (pGVar12->drawGroup).packed)) &&
-            (iVar8 = R_CheckReserveBuffers(pGVar3), iVar8 != 0));
+      pGVar10 = local_a8->current + 1;
+      local_a8->current = pGVar10;
+      bVar6 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone(local_a8);
+    } while (((!bVar6) && (uVar1 == (pGVar10->drawGroup).packed)) &&
+            (iVar7 = R_CheckReserveBuffers(pGVar3), iVar7 != 0));
   }
   return;
 }
@@ -10120,24 +10249,25 @@ R_DrawSuperTerrainSurf_Internal<102>(GfxStDrawSurfIter *param_1,GfxCmdBufContext
 /* WARNING: Enum "GfxConstantBufferBinding": Some values do not have unique names */
 
 void __cdecl
-R_DrawSuperTerrainSurf_Internal<103>(GfxStDrawSurfIter *param_1,GfxCmdBufContext *param_2)
+R_DrawSuperTerrainSurf_Internal<103>
+          (GfxStDrawSurfIter *superTerrainSurfIter,GfxCmdBufContext *context)
 
 {
   uint uVar1;
   GfxViewStatsTarget GVar2;
   GfxCmdBufState *pGVar3;
   StLightmap *pSVar4;
-  vec4_t *pvVar5;
-  ID3D12Resource *pIVar6;
-  bool bVar7;
-  int iVar8;
-  GfxConstantBufferDesc *pGVar9;
-  GfxCmdBufSourceState *pGVar10;
-  StLightmap *pSVar11;
-  GfxStDrawSurf *pGVar12;
-  StGfxSurfaceInfo *pSVar13;
-  float fVar14;
-  float fVar15;
+  vec4_t *orientation;
+  ID3D12Resource *pIVar5;
+  bool bVar6;
+  int iVar7;
+  GfxConstantBufferDesc *pGVar8;
+  GfxCmdBufSourceState *instanceData;
+  StLightmap *pSVar9;
+  GfxStDrawSurf *pGVar10;
+  StGfxSurfaceInfo *pSVar11;
+  float fVar12;
+  float scale;
   undefined1 auStackY_108 [32];
   undefined1 local_b8 [16];
   GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *local_a8;
@@ -10147,32 +10277,32 @@ R_DrawSuperTerrainSurf_Internal<103>(GfxStDrawSurfIter *param_1,GfxCmdBufContext
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_108;
-  pGVar3 = param_2->state;
-  param_2->source->objectPlacement = (GfxPlacement *)0x3;
+  pGVar3 = context->state;
+  context->source->objectPlacement = (GfxPlacement *)0x3;
   if (pGVar3->vertDeclType != VERTDECL_TERRAIN_LAYER_MASK) {
     pGVar3->pipelineStateDirty = true;
   }
-  local_b8._0_8_ = param_2->source;
-  local_b8._8_8_ = param_2->state;
+  local_b8._0_8_ = context->source;
+  local_b8._8_8_ = context->state;
   pGVar3->vertDeclType = VERTDECL_TERRAIN_LAYER_MASK;
-  local_a8 = (GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)param_1;
+  local_a8 = (GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)superTerrainSurfIter;
   R_SetupPassStableArgsInternal
             ((GfxCmdBufContext *)local_b8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(109)");
-  local_b8._0_8_ = param_2->source;
-  local_b8._8_8_ = param_2->state;
+  local_b8._0_8_ = context->source;
+  local_b8._8_8_ = context->state;
   R_SetupPassPerObjectArgsInternal
             ((GfxCmdBufContext *)local_b8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(110)");
-  pGVar12 = *(GfxStDrawSurf **)param_1;
-  pSVar11 = (StLightmap *)0x0;
-  uVar1 = (pGVar12->drawGroup).packed;
-  iVar8 = R_CheckReserveBuffers(pGVar3);
-  if (iVar8 != 0) {
-    fVar14 = 4096.0;
-    fVar15 = 1.0;
+  pGVar10 = *(GfxStDrawSurf **)superTerrainSurfIter;
+  pSVar9 = (StLightmap *)0x0;
+  uVar1 = (pGVar10->drawGroup).packed;
+  iVar7 = R_CheckReserveBuffers(pGVar3);
+  if (iVar7 != 0) {
+    fVar12 = 4096.0;
+    scale = 1.0;
     do {
-      if ((s_stGlob.terrain)->surfaceCount <= (uint)pGVar12->surfaceIndex) {
+      if ((s_stGlob.terrain)->surfaceCount <= (uint)pGVar10->surfaceIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x84,ASSERT_TYPE_ASSERT,
@@ -10181,30 +10311,30 @@ R_DrawSuperTerrainSurf_Internal<103>(GfxStDrawSurfIter *param_1,GfxCmdBufContext
                            "stDrawSurf->surfaceIndex doesn\'t index s_stGlob.terrain->surfaceCount\n\t%i not in [0, %i)"
                           );
       }
-      pSVar13 = s_stGlob.surfaceInfos + pGVar12->surfaceIndex;
-      if (pGVar12->indexBuffer == (ID3D12Resource *)0x0) {
+      pSVar11 = s_stGlob.surfaceInfos + pGVar10->surfaceIndex;
+      if (pGVar10->indexBuffer == (ID3D12Resource *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x87,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->indexBuffer)) == 0 ))","%s");
       }
-      pGVar3 = param_2->state;
-      R_SetIndicesWithType(pGVar3,pGVar12->indexBuffer,DXGI_FORMAT_R16_UINT);
+      pGVar3 = context->state;
+      R_SetIndicesWithType(pGVar3,pGVar10->indexBuffer,DXGI_FORMAT_R16_UINT);
       R_SetVertexTextureInternal
-                (pGVar3,5,pSVar13->heightMap,(char *)0x0,
+                (pGVar3,5,pSVar11->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(140)");
       R_SetPixelTextureInternal
-                (pGVar3,5,pSVar13->heightMap,(char *)0x0,
+                (pGVar3,5,pSVar11->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(147)");
       R_SetPixelTextureInternal
-                (pGVar3,6,pSVar13->cutoutMap,(char *)0x0,
+                (pGVar3,6,pSVar11->cutoutMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(152)");
-      if (pSVar13->lightmaps == (StLightmap *)0x0) {
+      if (pSVar11->lightmaps == (StLightmap *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0xa4,ASSERT_TYPE_ASSERT,"(surfaceInfo.lightmaps)","%s");
       }
-      pSVar4 = pSVar13->lightmaps;
-      if (pSVar4 != pSVar11) {
+      pSVar4 = pSVar11->lightmaps;
+      if (pSVar4 != pSVar9) {
         if (((byte)pGVar3->technique->customSamplerFlags & 7) != 7) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp"
@@ -10221,20 +10351,22 @@ R_DrawSuperTerrainSurf_Internal<103>(GfxStDrawSurfIter *param_1,GfxCmdBufContext
         R_SetPixelTextureInternal
                   (pGVar3,4,pSVar4->images[2],(char *)0x0,
                    "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(174)");
-        pSVar11 = pSVar4;
+        pSVar9 = pSVar4;
       }
-      pGVar9 = R_AllocateConstantBufferBegin(&local_a0,(CmdBufState *)pGVar3,CBUFFER_GENERIC,0x40);
-      pvVar5 = &pSVar13->placement->quat;
-      local_b8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar9->bufferSize >> 0x20);
+      pGVar8 = R_AllocateConstantBufferBegin(&local_a0,(CmdBufState *)pGVar3,CBUFFER_GENERIC,0x40);
+      orientation = &pSVar11->placement->quat;
+      local_b8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar8->bufferSize >> 0x20);
       local_b8._8_4_ = 0x30;
-      pGVar10 = (GfxCmdBufSourceState *)((longlong)pGVar9->bufferData + 0xfU & 0xfffffffffffffff0);
-      local_78.v[0] = (int)(fVar14 * pvVar5[1].v[0]);
-      local_78.v[1] = (int)(fVar14 * *(float *)((longlong)pvVar5 + 0x14));
-      local_78.v[2] = (int)(fVar14 * *(float *)((longlong)pvVar5 + 0x18));
-      local_b8._0_8_ = pGVar10;
+      instanceData = (GfxCmdBufSourceState *)
+                     ((longlong)pGVar8->bufferData + 0xfU & 0xfffffffffffffff0);
+      local_78.v[0] = (int)(fVar12 * orientation[1].v[0]);
+      local_78.v[1] = (int)(fVar12 * *(float *)((longlong)orientation + 0x14));
+      local_78.v[2] = (int)(fVar12 * *(float *)((longlong)orientation + 0x18));
+      local_b8._0_8_ = instanceData;
       R_SetPreciseWorldMatrixInstanceDataFromPrecise
-                ((GfxBaseInstanceData *)pGVar10,&local_78,pvVar5,fVar15);
-      *(uint *)((longlong)&(pGVar10->matrices).matrix[0].m + 0x20) = (uint)pGVar12->tileDataIndex;
+                ((GfxBaseInstanceData *)instanceData,&local_78,orientation,scale);
+      *(uint *)((longlong)&(instanceData->matrices).matrix[0].m + 0x20) =
+           (uint)pGVar10->tileDataIndex;
       R_AllocateConstantBufferEnd((CmdBufState *)pGVar3,(GfxConstantBufferDesc *)local_b8);
       *(undefined8 *)&pGVar3->field_0x10 = local_b8._0_8_;
       *(undefined4 *)&pGVar3->field_0x18 = local_b8._8_4_;
@@ -10242,7 +10374,7 @@ R_DrawSuperTerrainSurf_Internal<103>(GfxStDrawSurfIter *param_1,GfxCmdBufContext
       *(undefined8 *)&pGVar3->field_0x160 = local_b8._0_8_;
       *(undefined4 *)&pGVar3->field_0x168 = local_b8._8_4_;
       *(uint *)&pGVar3->field_0x4 = *(uint *)&pGVar3->field_0x4 | 1;
-      if (pGVar12->vertexBuffer == (ID3D12Resource *)0x0) {
+      if (pGVar10->vertexBuffer == (ID3D12Resource *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0xbf,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->vertexBuffer)) == 0 ))","%s");
@@ -10252,34 +10384,34 @@ R_DrawSuperTerrainSurf_Internal<103>(GfxStDrawSurfIter *param_1,GfxCmdBufContext
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x712,
                            ASSERT_TYPE_ASSERT,"(state)","%s");
       }
-      if (((pGVar3->streams[0].buffer != pGVar12->vertexBuffer) || (pGVar3->streams[0].offset != 0))
+      if (((pGVar3->streams[0].buffer != pGVar10->vertexBuffer) || (pGVar3->streams[0].offset != 0))
          || (pGVar3->streams[0].stride != 8)) {
-        pGVar3->streams[0].buffer = pGVar12->vertexBuffer;
+        pGVar3->streams[0].buffer = pGVar10->vertexBuffer;
         pGVar3->streams[0].offset = 0;
         pGVar3->streams[0].stride = 8;
         pGVar3->streamVersions[0] = pGVar3->streamVersions[0] + 1;
       }
-      pIVar6 = pGVar12->layerMaskBuffer;
-      if (pIVar6 != (ID3D12Resource *)0x0) {
+      pIVar5 = pGVar10->layerMaskBuffer;
+      if (pIVar5 != (ID3D12Resource *)0x0) {
         if (pGVar3 == (GfxCmdBufState *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x712,
                              ASSERT_TYPE_ASSERT,"(state)","%s");
         }
-        if (((pGVar3->streams[1].buffer != pIVar6) || (pGVar3->streams[1].offset != 0)) ||
+        if (((pGVar3->streams[1].buffer != pIVar5) || (pGVar3->streams[1].offset != 0)) ||
            (pGVar3->streams[1].stride != 4)) {
-          pGVar3->streams[1].buffer = pIVar6;
+          pGVar3->streams[1].buffer = pIVar5;
           pGVar3->streams[1].offset = 0;
           pGVar3->streams[1].stride = 4;
           pGVar3->streamVersions[1] = pGVar3->streamVersions[1] + 1;
         }
       }
-      R_FlushStreamSources(pGVar3,(uint)pGVar12->vertexCount);
-      GVar2 = param_2->source->viewStatsTarget;
-      local_90.trackFrameIndex = ((param_2->source->input).data)->endSwapFrame;
-      local_90.vertexCount = (int)pGVar12->vertexCount;
-      local_90.primCount = (int)pGVar12->triCount;
-      local_90.baseIndex = (int)pGVar12->baseIndex;
+      R_FlushStreamSources(pGVar3,(uint)pGVar10->vertexCount);
+      GVar2 = context->source->viewStatsTarget;
+      local_90.trackFrameIndex = ((context->source->input).data)->endSwapFrame;
+      local_90.vertexCount = (int)pGVar10->vertexCount;
+      local_90.primCount = (int)pGVar10->triCount;
+      local_90.baseIndex = (int)pGVar10->baseIndex;
       local_90.vertIndexBase = 0;
       if (((int)GVar2 < -0x80) || (0x7f < (int)GVar2)) {
                     /* WARNING: Subroutine does not return */
@@ -10290,11 +10422,11 @@ R_DrawSuperTerrainSurf_Internal<103>(GfxStDrawSurfIter *param_1,GfxCmdBufContext
       local_90.triSource = '\0';
       local_90.viewStatsTarget = (char)GVar2;
       R_DrawIndexedPrimitive(pGVar3,&local_90);
-      pGVar12 = local_a8->current + 1;
-      local_a8->current = pGVar12;
-      bVar7 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone(local_a8);
-    } while (((!bVar7) && (uVar1 == (pGVar12->drawGroup).packed)) &&
-            (iVar8 = R_CheckReserveBuffers(pGVar3), iVar8 != 0));
+      pGVar10 = local_a8->current + 1;
+      local_a8->current = pGVar10;
+      bVar6 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone(local_a8);
+    } while (((!bVar6) && (uVar1 == (pGVar10->drawGroup).packed)) &&
+            (iVar7 = R_CheckReserveBuffers(pGVar3), iVar7 != 0));
   }
   return;
 }
@@ -10325,24 +10457,25 @@ R_DrawSuperTerrainSurf_Internal<103>(GfxStDrawSurfIter *param_1,GfxCmdBufContext
 /* WARNING: Enum "GfxConstantBufferBinding": Some values do not have unique names */
 
 void __cdecl
-R_DrawSuperTerrainSurf_Internal<104>(GfxStDrawSurfIter *param_1,GfxCmdBufContext *param_2)
+R_DrawSuperTerrainSurf_Internal<104>
+          (GfxStDrawSurfIter *superTerrainSurfIter,GfxCmdBufContext *context)
 
 {
   uint uVar1;
   GfxViewStatsTarget GVar2;
   GfxCmdBufState *pGVar3;
   StLightmap *pSVar4;
-  vec4_t *pvVar5;
-  ID3D12Resource *pIVar6;
-  bool bVar7;
-  int iVar8;
-  GfxConstantBufferDesc *pGVar9;
-  GfxCmdBufSourceState *pGVar10;
-  StLightmap *pSVar11;
-  GfxStDrawSurf *pGVar12;
-  StGfxSurfaceInfo *pSVar13;
-  float fVar14;
-  float fVar15;
+  vec4_t *orientation;
+  ID3D12Resource *pIVar5;
+  bool bVar6;
+  int iVar7;
+  GfxConstantBufferDesc *pGVar8;
+  GfxCmdBufSourceState *instanceData;
+  StLightmap *pSVar9;
+  GfxStDrawSurf *pGVar10;
+  StGfxSurfaceInfo *pSVar11;
+  float fVar12;
+  float scale;
   undefined1 auStackY_108 [32];
   undefined1 local_b8 [16];
   GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *local_a8;
@@ -10352,32 +10485,32 @@ R_DrawSuperTerrainSurf_Internal<104>(GfxStDrawSurfIter *param_1,GfxCmdBufContext
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_108;
-  pGVar3 = param_2->state;
-  param_2->source->objectPlacement = (GfxPlacement *)0x3;
+  pGVar3 = context->state;
+  context->source->objectPlacement = (GfxPlacement *)0x3;
   if (pGVar3->vertDeclType != VERTDECL_TERRAIN_LAYER_MASK) {
     pGVar3->pipelineStateDirty = true;
   }
-  local_b8._0_8_ = param_2->source;
-  local_b8._8_8_ = param_2->state;
+  local_b8._0_8_ = context->source;
+  local_b8._8_8_ = context->state;
   pGVar3->vertDeclType = VERTDECL_TERRAIN_LAYER_MASK;
-  local_a8 = (GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)param_1;
+  local_a8 = (GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)superTerrainSurfIter;
   R_SetupPassStableArgsInternal
             ((GfxCmdBufContext *)local_b8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(109)");
-  local_b8._0_8_ = param_2->source;
-  local_b8._8_8_ = param_2->state;
+  local_b8._0_8_ = context->source;
+  local_b8._8_8_ = context->state;
   R_SetupPassPerObjectArgsInternal
             ((GfxCmdBufContext *)local_b8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(110)");
-  pGVar12 = *(GfxStDrawSurf **)param_1;
-  pSVar11 = (StLightmap *)0x0;
-  uVar1 = (pGVar12->drawGroup).packed;
-  iVar8 = R_CheckReserveBuffers(pGVar3);
-  if (iVar8 != 0) {
-    fVar14 = 4096.0;
-    fVar15 = 1.0;
+  pGVar10 = *(GfxStDrawSurf **)superTerrainSurfIter;
+  pSVar9 = (StLightmap *)0x0;
+  uVar1 = (pGVar10->drawGroup).packed;
+  iVar7 = R_CheckReserveBuffers(pGVar3);
+  if (iVar7 != 0) {
+    fVar12 = 4096.0;
+    scale = 1.0;
     do {
-      if ((s_stGlob.terrain)->surfaceCount <= (uint)pGVar12->surfaceIndex) {
+      if ((s_stGlob.terrain)->surfaceCount <= (uint)pGVar10->surfaceIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x84,ASSERT_TYPE_ASSERT,
@@ -10386,33 +10519,33 @@ R_DrawSuperTerrainSurf_Internal<104>(GfxStDrawSurfIter *param_1,GfxCmdBufContext
                            "stDrawSurf->surfaceIndex doesn\'t index s_stGlob.terrain->surfaceCount\n\t%i not in [0, %i)"
                           );
       }
-      pSVar13 = s_stGlob.surfaceInfos + pGVar12->surfaceIndex;
-      if (pGVar12->indexBuffer == (ID3D12Resource *)0x0) {
+      pSVar11 = s_stGlob.surfaceInfos + pGVar10->surfaceIndex;
+      if (pGVar10->indexBuffer == (ID3D12Resource *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x87,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->indexBuffer)) == 0 ))","%s");
       }
-      pGVar3 = param_2->state;
-      R_SetIndicesWithType(pGVar3,pGVar12->indexBuffer,DXGI_FORMAT_R16_UINT);
+      pGVar3 = context->state;
+      R_SetIndicesWithType(pGVar3,pGVar10->indexBuffer,DXGI_FORMAT_R16_UINT);
       R_SetVertexTextureInternal
-                (pGVar3,5,pSVar13->heightMap,(char *)0x0,
+                (pGVar3,5,pSVar11->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(140)");
       R_SetPixelTextureInternal
-                (pGVar3,5,pSVar13->heightMap,(char *)0x0,
+                (pGVar3,5,pSVar11->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(147)");
       R_SetPixelTextureInternal
-                (pGVar3,7,pSVar13->combinedAlbedo,(char *)0x0,
+                (pGVar3,7,pSVar11->combinedAlbedo,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(157)");
       R_SetPixelTextureInternal
-                (pGVar3,8,pSVar13->combinedNog,(char *)0x0,
+                (pGVar3,8,pSVar11->combinedNog,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(158)");
-      if (pSVar13->lightmaps == (StLightmap *)0x0) {
+      if (pSVar11->lightmaps == (StLightmap *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0xa4,ASSERT_TYPE_ASSERT,"(surfaceInfo.lightmaps)","%s");
       }
-      pSVar4 = pSVar13->lightmaps;
-      if (pSVar4 != pSVar11) {
+      pSVar4 = pSVar11->lightmaps;
+      if (pSVar4 != pSVar9) {
         if (((byte)pGVar3->technique->customSamplerFlags & 7) != 7) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp"
@@ -10429,20 +10562,22 @@ R_DrawSuperTerrainSurf_Internal<104>(GfxStDrawSurfIter *param_1,GfxCmdBufContext
         R_SetPixelTextureInternal
                   (pGVar3,4,pSVar4->images[2],(char *)0x0,
                    "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(174)");
-        pSVar11 = pSVar4;
+        pSVar9 = pSVar4;
       }
-      pGVar9 = R_AllocateConstantBufferBegin(&local_a0,(CmdBufState *)pGVar3,CBUFFER_GENERIC,0x40);
-      pvVar5 = &pSVar13->placement->quat;
-      local_b8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar9->bufferSize >> 0x20);
+      pGVar8 = R_AllocateConstantBufferBegin(&local_a0,(CmdBufState *)pGVar3,CBUFFER_GENERIC,0x40);
+      orientation = &pSVar11->placement->quat;
+      local_b8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar8->bufferSize >> 0x20);
       local_b8._8_4_ = 0x30;
-      pGVar10 = (GfxCmdBufSourceState *)((longlong)pGVar9->bufferData + 0xfU & 0xfffffffffffffff0);
-      local_78.v[0] = (int)(fVar14 * pvVar5[1].v[0]);
-      local_78.v[1] = (int)(fVar14 * *(float *)((longlong)pvVar5 + 0x14));
-      local_78.v[2] = (int)(fVar14 * *(float *)((longlong)pvVar5 + 0x18));
-      local_b8._0_8_ = pGVar10;
+      instanceData = (GfxCmdBufSourceState *)
+                     ((longlong)pGVar8->bufferData + 0xfU & 0xfffffffffffffff0);
+      local_78.v[0] = (int)(fVar12 * orientation[1].v[0]);
+      local_78.v[1] = (int)(fVar12 * *(float *)((longlong)orientation + 0x14));
+      local_78.v[2] = (int)(fVar12 * *(float *)((longlong)orientation + 0x18));
+      local_b8._0_8_ = instanceData;
       R_SetPreciseWorldMatrixInstanceDataFromPrecise
-                ((GfxBaseInstanceData *)pGVar10,&local_78,pvVar5,fVar15);
-      *(uint *)((longlong)&(pGVar10->matrices).matrix[0].m + 0x20) = (uint)pGVar12->tileDataIndex;
+                ((GfxBaseInstanceData *)instanceData,&local_78,orientation,scale);
+      *(uint *)((longlong)&(instanceData->matrices).matrix[0].m + 0x20) =
+           (uint)pGVar10->tileDataIndex;
       R_AllocateConstantBufferEnd((CmdBufState *)pGVar3,(GfxConstantBufferDesc *)local_b8);
       *(undefined8 *)&pGVar3->field_0x10 = local_b8._0_8_;
       *(undefined4 *)&pGVar3->field_0x18 = local_b8._8_4_;
@@ -10450,7 +10585,7 @@ R_DrawSuperTerrainSurf_Internal<104>(GfxStDrawSurfIter *param_1,GfxCmdBufContext
       *(undefined8 *)&pGVar3->field_0x160 = local_b8._0_8_;
       *(undefined4 *)&pGVar3->field_0x168 = local_b8._8_4_;
       *(uint *)&pGVar3->field_0x4 = *(uint *)&pGVar3->field_0x4 | 1;
-      if (pGVar12->vertexBuffer == (ID3D12Resource *)0x0) {
+      if (pGVar10->vertexBuffer == (ID3D12Resource *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0xbf,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->vertexBuffer)) == 0 ))","%s");
@@ -10460,34 +10595,34 @@ R_DrawSuperTerrainSurf_Internal<104>(GfxStDrawSurfIter *param_1,GfxCmdBufContext
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x712,
                            ASSERT_TYPE_ASSERT,"(state)","%s");
       }
-      if (((pGVar3->streams[0].buffer != pGVar12->vertexBuffer) || (pGVar3->streams[0].offset != 0))
+      if (((pGVar3->streams[0].buffer != pGVar10->vertexBuffer) || (pGVar3->streams[0].offset != 0))
          || (pGVar3->streams[0].stride != 8)) {
-        pGVar3->streams[0].buffer = pGVar12->vertexBuffer;
+        pGVar3->streams[0].buffer = pGVar10->vertexBuffer;
         pGVar3->streams[0].offset = 0;
         pGVar3->streams[0].stride = 8;
         pGVar3->streamVersions[0] = pGVar3->streamVersions[0] + 1;
       }
-      pIVar6 = pGVar12->layerMaskBuffer;
-      if (pIVar6 != (ID3D12Resource *)0x0) {
+      pIVar5 = pGVar10->layerMaskBuffer;
+      if (pIVar5 != (ID3D12Resource *)0x0) {
         if (pGVar3 == (GfxCmdBufState *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x712,
                              ASSERT_TYPE_ASSERT,"(state)","%s");
         }
-        if (((pGVar3->streams[1].buffer != pIVar6) || (pGVar3->streams[1].offset != 0)) ||
+        if (((pGVar3->streams[1].buffer != pIVar5) || (pGVar3->streams[1].offset != 0)) ||
            (pGVar3->streams[1].stride != 4)) {
-          pGVar3->streams[1].buffer = pIVar6;
+          pGVar3->streams[1].buffer = pIVar5;
           pGVar3->streams[1].offset = 0;
           pGVar3->streams[1].stride = 4;
           pGVar3->streamVersions[1] = pGVar3->streamVersions[1] + 1;
         }
       }
-      R_FlushStreamSources(pGVar3,(uint)pGVar12->vertexCount);
-      GVar2 = param_2->source->viewStatsTarget;
-      local_90.trackFrameIndex = ((param_2->source->input).data)->endSwapFrame;
-      local_90.vertexCount = (int)pGVar12->vertexCount;
-      local_90.primCount = (int)pGVar12->triCount;
-      local_90.baseIndex = (int)pGVar12->baseIndex;
+      R_FlushStreamSources(pGVar3,(uint)pGVar10->vertexCount);
+      GVar2 = context->source->viewStatsTarget;
+      local_90.trackFrameIndex = ((context->source->input).data)->endSwapFrame;
+      local_90.vertexCount = (int)pGVar10->vertexCount;
+      local_90.primCount = (int)pGVar10->triCount;
+      local_90.baseIndex = (int)pGVar10->baseIndex;
       local_90.vertIndexBase = 0;
       if (((int)GVar2 < -0x80) || (0x7f < (int)GVar2)) {
                     /* WARNING: Subroutine does not return */
@@ -10498,11 +10633,11 @@ R_DrawSuperTerrainSurf_Internal<104>(GfxStDrawSurfIter *param_1,GfxCmdBufContext
       local_90.triSource = '\0';
       local_90.viewStatsTarget = (char)GVar2;
       R_DrawIndexedPrimitive(pGVar3,&local_90);
-      pGVar12 = local_a8->current + 1;
-      local_a8->current = pGVar12;
-      bVar7 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone(local_a8);
-    } while (((!bVar7) && (uVar1 == (pGVar12->drawGroup).packed)) &&
-            (iVar8 = R_CheckReserveBuffers(pGVar3), iVar8 != 0));
+      pGVar10 = local_a8->current + 1;
+      local_a8->current = pGVar10;
+      bVar6 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone(local_a8);
+    } while (((!bVar6) && (uVar1 == (pGVar10->drawGroup).packed)) &&
+            (iVar7 = R_CheckReserveBuffers(pGVar3), iVar7 != 0));
   }
   return;
 }
@@ -10533,24 +10668,25 @@ R_DrawSuperTerrainSurf_Internal<104>(GfxStDrawSurfIter *param_1,GfxCmdBufContext
 /* WARNING: Enum "GfxConstantBufferBinding": Some values do not have unique names */
 
 void __cdecl
-R_DrawSuperTerrainSurf_Internal<105>(GfxStDrawSurfIter *param_1,GfxCmdBufContext *param_2)
+R_DrawSuperTerrainSurf_Internal<105>
+          (GfxStDrawSurfIter *superTerrainSurfIter,GfxCmdBufContext *context)
 
 {
   uint uVar1;
   GfxViewStatsTarget GVar2;
   GfxCmdBufState *pGVar3;
   StLightmap *pSVar4;
-  vec4_t *pvVar5;
-  ID3D12Resource *pIVar6;
-  bool bVar7;
-  int iVar8;
-  GfxConstantBufferDesc *pGVar9;
-  GfxCmdBufSourceState *pGVar10;
-  StLightmap *pSVar11;
-  GfxStDrawSurf *pGVar12;
-  StGfxSurfaceInfo *pSVar13;
-  float fVar14;
-  float fVar15;
+  vec4_t *orientation;
+  ID3D12Resource *pIVar5;
+  bool bVar6;
+  int iVar7;
+  GfxConstantBufferDesc *pGVar8;
+  GfxCmdBufSourceState *instanceData;
+  StLightmap *pSVar9;
+  GfxStDrawSurf *pGVar10;
+  StGfxSurfaceInfo *pSVar11;
+  float fVar12;
+  float scale;
   undefined1 auStackY_108 [32];
   undefined1 local_b8 [16];
   GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *local_a8;
@@ -10560,32 +10696,32 @@ R_DrawSuperTerrainSurf_Internal<105>(GfxStDrawSurfIter *param_1,GfxCmdBufContext
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_108;
-  pGVar3 = param_2->state;
-  param_2->source->objectPlacement = (GfxPlacement *)0x3;
+  pGVar3 = context->state;
+  context->source->objectPlacement = (GfxPlacement *)0x3;
   if (pGVar3->vertDeclType != VERTDECL_TERRAIN_LAYER_MASK) {
     pGVar3->pipelineStateDirty = true;
   }
-  local_b8._0_8_ = param_2->source;
-  local_b8._8_8_ = param_2->state;
+  local_b8._0_8_ = context->source;
+  local_b8._8_8_ = context->state;
   pGVar3->vertDeclType = VERTDECL_TERRAIN_LAYER_MASK;
-  local_a8 = (GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)param_1;
+  local_a8 = (GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)superTerrainSurfIter;
   R_SetupPassStableArgsInternal
             ((GfxCmdBufContext *)local_b8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(109)");
-  local_b8._0_8_ = param_2->source;
-  local_b8._8_8_ = param_2->state;
+  local_b8._0_8_ = context->source;
+  local_b8._8_8_ = context->state;
   R_SetupPassPerObjectArgsInternal
             ((GfxCmdBufContext *)local_b8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(110)");
-  pGVar12 = *(GfxStDrawSurf **)param_1;
-  pSVar11 = (StLightmap *)0x0;
-  uVar1 = (pGVar12->drawGroup).packed;
-  iVar8 = R_CheckReserveBuffers(pGVar3);
-  if (iVar8 != 0) {
-    fVar14 = 4096.0;
-    fVar15 = 1.0;
+  pGVar10 = *(GfxStDrawSurf **)superTerrainSurfIter;
+  pSVar9 = (StLightmap *)0x0;
+  uVar1 = (pGVar10->drawGroup).packed;
+  iVar7 = R_CheckReserveBuffers(pGVar3);
+  if (iVar7 != 0) {
+    fVar12 = 4096.0;
+    scale = 1.0;
     do {
-      if ((s_stGlob.terrain)->surfaceCount <= (uint)pGVar12->surfaceIndex) {
+      if ((s_stGlob.terrain)->surfaceCount <= (uint)pGVar10->surfaceIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x84,ASSERT_TYPE_ASSERT,
@@ -10594,36 +10730,36 @@ R_DrawSuperTerrainSurf_Internal<105>(GfxStDrawSurfIter *param_1,GfxCmdBufContext
                            "stDrawSurf->surfaceIndex doesn\'t index s_stGlob.terrain->surfaceCount\n\t%i not in [0, %i)"
                           );
       }
-      pSVar13 = s_stGlob.surfaceInfos + pGVar12->surfaceIndex;
-      if (pGVar12->indexBuffer == (ID3D12Resource *)0x0) {
+      pSVar11 = s_stGlob.surfaceInfos + pGVar10->surfaceIndex;
+      if (pGVar10->indexBuffer == (ID3D12Resource *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x87,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->indexBuffer)) == 0 ))","%s");
       }
-      pGVar3 = param_2->state;
-      R_SetIndicesWithType(pGVar3,pGVar12->indexBuffer,DXGI_FORMAT_R16_UINT);
+      pGVar3 = context->state;
+      R_SetIndicesWithType(pGVar3,pGVar10->indexBuffer,DXGI_FORMAT_R16_UINT);
       R_SetVertexTextureInternal
-                (pGVar3,5,pSVar13->heightMap,(char *)0x0,
+                (pGVar3,5,pSVar11->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(140)");
       R_SetPixelTextureInternal
-                (pGVar3,5,pSVar13->heightMap,(char *)0x0,
+                (pGVar3,5,pSVar11->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(147)");
       R_SetPixelTextureInternal
-                (pGVar3,6,pSVar13->cutoutMap,(char *)0x0,
+                (pGVar3,6,pSVar11->cutoutMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(152)");
       R_SetPixelTextureInternal
-                (pGVar3,7,pSVar13->combinedAlbedo,(char *)0x0,
+                (pGVar3,7,pSVar11->combinedAlbedo,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(157)");
       R_SetPixelTextureInternal
-                (pGVar3,8,pSVar13->combinedNog,(char *)0x0,
+                (pGVar3,8,pSVar11->combinedNog,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(158)");
-      if (pSVar13->lightmaps == (StLightmap *)0x0) {
+      if (pSVar11->lightmaps == (StLightmap *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0xa4,ASSERT_TYPE_ASSERT,"(surfaceInfo.lightmaps)","%s");
       }
-      pSVar4 = pSVar13->lightmaps;
-      if (pSVar4 != pSVar11) {
+      pSVar4 = pSVar11->lightmaps;
+      if (pSVar4 != pSVar9) {
         if (((byte)pGVar3->technique->customSamplerFlags & 7) != 7) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp"
@@ -10640,20 +10776,22 @@ R_DrawSuperTerrainSurf_Internal<105>(GfxStDrawSurfIter *param_1,GfxCmdBufContext
         R_SetPixelTextureInternal
                   (pGVar3,4,pSVar4->images[2],(char *)0x0,
                    "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(174)");
-        pSVar11 = pSVar4;
+        pSVar9 = pSVar4;
       }
-      pGVar9 = R_AllocateConstantBufferBegin(&local_a0,(CmdBufState *)pGVar3,CBUFFER_GENERIC,0x40);
-      pvVar5 = &pSVar13->placement->quat;
-      local_b8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar9->bufferSize >> 0x20);
+      pGVar8 = R_AllocateConstantBufferBegin(&local_a0,(CmdBufState *)pGVar3,CBUFFER_GENERIC,0x40);
+      orientation = &pSVar11->placement->quat;
+      local_b8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar8->bufferSize >> 0x20);
       local_b8._8_4_ = 0x30;
-      pGVar10 = (GfxCmdBufSourceState *)((longlong)pGVar9->bufferData + 0xfU & 0xfffffffffffffff0);
-      local_78.v[0] = (int)(fVar14 * pvVar5[1].v[0]);
-      local_78.v[1] = (int)(fVar14 * *(float *)((longlong)pvVar5 + 0x14));
-      local_78.v[2] = (int)(fVar14 * *(float *)((longlong)pvVar5 + 0x18));
-      local_b8._0_8_ = pGVar10;
+      instanceData = (GfxCmdBufSourceState *)
+                     ((longlong)pGVar8->bufferData + 0xfU & 0xfffffffffffffff0);
+      local_78.v[0] = (int)(fVar12 * orientation[1].v[0]);
+      local_78.v[1] = (int)(fVar12 * *(float *)((longlong)orientation + 0x14));
+      local_78.v[2] = (int)(fVar12 * *(float *)((longlong)orientation + 0x18));
+      local_b8._0_8_ = instanceData;
       R_SetPreciseWorldMatrixInstanceDataFromPrecise
-                ((GfxBaseInstanceData *)pGVar10,&local_78,pvVar5,fVar15);
-      *(uint *)((longlong)&(pGVar10->matrices).matrix[0].m + 0x20) = (uint)pGVar12->tileDataIndex;
+                ((GfxBaseInstanceData *)instanceData,&local_78,orientation,scale);
+      *(uint *)((longlong)&(instanceData->matrices).matrix[0].m + 0x20) =
+           (uint)pGVar10->tileDataIndex;
       R_AllocateConstantBufferEnd((CmdBufState *)pGVar3,(GfxConstantBufferDesc *)local_b8);
       *(undefined8 *)&pGVar3->field_0x10 = local_b8._0_8_;
       *(undefined4 *)&pGVar3->field_0x18 = local_b8._8_4_;
@@ -10661,7 +10799,7 @@ R_DrawSuperTerrainSurf_Internal<105>(GfxStDrawSurfIter *param_1,GfxCmdBufContext
       *(undefined8 *)&pGVar3->field_0x160 = local_b8._0_8_;
       *(undefined4 *)&pGVar3->field_0x168 = local_b8._8_4_;
       *(uint *)&pGVar3->field_0x4 = *(uint *)&pGVar3->field_0x4 | 1;
-      if (pGVar12->vertexBuffer == (ID3D12Resource *)0x0) {
+      if (pGVar10->vertexBuffer == (ID3D12Resource *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0xbf,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->vertexBuffer)) == 0 ))","%s");
@@ -10671,34 +10809,34 @@ R_DrawSuperTerrainSurf_Internal<105>(GfxStDrawSurfIter *param_1,GfxCmdBufContext
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x712,
                            ASSERT_TYPE_ASSERT,"(state)","%s");
       }
-      if (((pGVar3->streams[0].buffer != pGVar12->vertexBuffer) || (pGVar3->streams[0].offset != 0))
+      if (((pGVar3->streams[0].buffer != pGVar10->vertexBuffer) || (pGVar3->streams[0].offset != 0))
          || (pGVar3->streams[0].stride != 8)) {
-        pGVar3->streams[0].buffer = pGVar12->vertexBuffer;
+        pGVar3->streams[0].buffer = pGVar10->vertexBuffer;
         pGVar3->streams[0].offset = 0;
         pGVar3->streams[0].stride = 8;
         pGVar3->streamVersions[0] = pGVar3->streamVersions[0] + 1;
       }
-      pIVar6 = pGVar12->layerMaskBuffer;
-      if (pIVar6 != (ID3D12Resource *)0x0) {
+      pIVar5 = pGVar10->layerMaskBuffer;
+      if (pIVar5 != (ID3D12Resource *)0x0) {
         if (pGVar3 == (GfxCmdBufState *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x712,
                              ASSERT_TYPE_ASSERT,"(state)","%s");
         }
-        if (((pGVar3->streams[1].buffer != pIVar6) || (pGVar3->streams[1].offset != 0)) ||
+        if (((pGVar3->streams[1].buffer != pIVar5) || (pGVar3->streams[1].offset != 0)) ||
            (pGVar3->streams[1].stride != 4)) {
-          pGVar3->streams[1].buffer = pIVar6;
+          pGVar3->streams[1].buffer = pIVar5;
           pGVar3->streams[1].offset = 0;
           pGVar3->streams[1].stride = 4;
           pGVar3->streamVersions[1] = pGVar3->streamVersions[1] + 1;
         }
       }
-      R_FlushStreamSources(pGVar3,(uint)pGVar12->vertexCount);
-      GVar2 = param_2->source->viewStatsTarget;
-      local_90.trackFrameIndex = ((param_2->source->input).data)->endSwapFrame;
-      local_90.vertexCount = (int)pGVar12->vertexCount;
-      local_90.primCount = (int)pGVar12->triCount;
-      local_90.baseIndex = (int)pGVar12->baseIndex;
+      R_FlushStreamSources(pGVar3,(uint)pGVar10->vertexCount);
+      GVar2 = context->source->viewStatsTarget;
+      local_90.trackFrameIndex = ((context->source->input).data)->endSwapFrame;
+      local_90.vertexCount = (int)pGVar10->vertexCount;
+      local_90.primCount = (int)pGVar10->triCount;
+      local_90.baseIndex = (int)pGVar10->baseIndex;
       local_90.vertIndexBase = 0;
       if (((int)GVar2 < -0x80) || (0x7f < (int)GVar2)) {
                     /* WARNING: Subroutine does not return */
@@ -10709,11 +10847,11 @@ R_DrawSuperTerrainSurf_Internal<105>(GfxStDrawSurfIter *param_1,GfxCmdBufContext
       local_90.triSource = '\0';
       local_90.viewStatsTarget = (char)GVar2;
       R_DrawIndexedPrimitive(pGVar3,&local_90);
-      pGVar12 = local_a8->current + 1;
-      local_a8->current = pGVar12;
-      bVar7 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone(local_a8);
-    } while (((!bVar7) && (uVar1 == (pGVar12->drawGroup).packed)) &&
-            (iVar8 = R_CheckReserveBuffers(pGVar3), iVar8 != 0));
+      pGVar10 = local_a8->current + 1;
+      local_a8->current = pGVar10;
+      bVar6 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone(local_a8);
+    } while (((!bVar6) && (uVar1 == (pGVar10->drawGroup).packed)) &&
+            (iVar7 = R_CheckReserveBuffers(pGVar3), iVar7 != 0));
   }
   return;
 }
@@ -10744,24 +10882,25 @@ R_DrawSuperTerrainSurf_Internal<105>(GfxStDrawSurfIter *param_1,GfxCmdBufContext
 /* WARNING: Enum "GfxConstantBufferBinding": Some values do not have unique names */
 
 void __cdecl
-R_DrawSuperTerrainSurf_Internal<106>(GfxStDrawSurfIter *param_1,GfxCmdBufContext *param_2)
+R_DrawSuperTerrainSurf_Internal<106>
+          (GfxStDrawSurfIter *superTerrainSurfIter,GfxCmdBufContext *context)
 
 {
   uint uVar1;
   GfxViewStatsTarget GVar2;
   GfxCmdBufState *pGVar3;
   StLightmap *pSVar4;
-  vec4_t *pvVar5;
-  ID3D12Resource *pIVar6;
-  bool bVar7;
-  int iVar8;
-  GfxConstantBufferDesc *pGVar9;
-  GfxCmdBufSourceState *pGVar10;
-  StLightmap *pSVar11;
-  GfxStDrawSurf *pGVar12;
-  StGfxSurfaceInfo *pSVar13;
-  float fVar14;
-  float fVar15;
+  vec4_t *orientation;
+  ID3D12Resource *pIVar5;
+  bool bVar6;
+  int iVar7;
+  GfxConstantBufferDesc *pGVar8;
+  GfxCmdBufSourceState *instanceData;
+  StLightmap *pSVar9;
+  GfxStDrawSurf *pGVar10;
+  StGfxSurfaceInfo *pSVar11;
+  float fVar12;
+  float scale;
   undefined1 auStackY_108 [32];
   undefined1 local_b8 [16];
   GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *local_a8;
@@ -10771,32 +10910,32 @@ R_DrawSuperTerrainSurf_Internal<106>(GfxStDrawSurfIter *param_1,GfxCmdBufContext
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_108;
-  pGVar3 = param_2->state;
-  param_2->source->objectPlacement = (GfxPlacement *)0x3;
+  pGVar3 = context->state;
+  context->source->objectPlacement = (GfxPlacement *)0x3;
   if (pGVar3->vertDeclType != VERTDECL_TERRAIN_GPU_GEN_LAYER_MASK_STREAM) {
     pGVar3->pipelineStateDirty = true;
   }
-  local_b8._0_8_ = param_2->source;
-  local_b8._8_8_ = param_2->state;
+  local_b8._0_8_ = context->source;
+  local_b8._8_8_ = context->state;
   pGVar3->vertDeclType = VERTDECL_TERRAIN_GPU_GEN_LAYER_MASK_STREAM;
-  local_a8 = (GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)param_1;
+  local_a8 = (GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)superTerrainSurfIter;
   R_SetupPassStableArgsInternal
             ((GfxCmdBufContext *)local_b8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(109)");
-  local_b8._0_8_ = param_2->source;
-  local_b8._8_8_ = param_2->state;
+  local_b8._0_8_ = context->source;
+  local_b8._8_8_ = context->state;
   R_SetupPassPerObjectArgsInternal
             ((GfxCmdBufContext *)local_b8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(110)");
-  pGVar12 = *(GfxStDrawSurf **)param_1;
-  pSVar11 = (StLightmap *)0x0;
-  uVar1 = (pGVar12->drawGroup).packed;
-  iVar8 = R_CheckReserveBuffers(pGVar3);
-  if (iVar8 != 0) {
-    fVar14 = 4096.0;
-    fVar15 = 1.0;
+  pGVar10 = *(GfxStDrawSurf **)superTerrainSurfIter;
+  pSVar9 = (StLightmap *)0x0;
+  uVar1 = (pGVar10->drawGroup).packed;
+  iVar7 = R_CheckReserveBuffers(pGVar3);
+  if (iVar7 != 0) {
+    fVar12 = 4096.0;
+    scale = 1.0;
     do {
-      if ((s_stGlob.terrain)->surfaceCount <= (uint)pGVar12->surfaceIndex) {
+      if ((s_stGlob.terrain)->surfaceCount <= (uint)pGVar10->surfaceIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x84,ASSERT_TYPE_ASSERT,
@@ -10805,27 +10944,27 @@ R_DrawSuperTerrainSurf_Internal<106>(GfxStDrawSurfIter *param_1,GfxCmdBufContext
                            "stDrawSurf->surfaceIndex doesn\'t index s_stGlob.terrain->surfaceCount\n\t%i not in [0, %i)"
                           );
       }
-      pSVar13 = s_stGlob.surfaceInfos + pGVar12->surfaceIndex;
-      if (pGVar12->indexBuffer == (ID3D12Resource *)0x0) {
+      pSVar11 = s_stGlob.surfaceInfos + pGVar10->surfaceIndex;
+      if (pGVar10->indexBuffer == (ID3D12Resource *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x87,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->indexBuffer)) == 0 ))","%s");
       }
-      pGVar3 = param_2->state;
-      R_SetIndicesWithType(pGVar3,pGVar12->indexBuffer,DXGI_FORMAT_R16_UINT);
+      pGVar3 = context->state;
+      R_SetIndicesWithType(pGVar3,pGVar10->indexBuffer,DXGI_FORMAT_R16_UINT);
       R_SetVertexTextureInternal
-                (pGVar3,5,pSVar13->heightMap,(char *)0x0,
+                (pGVar3,5,pSVar11->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(140)");
       R_SetPixelTextureInternal
-                (pGVar3,5,pSVar13->heightMap,(char *)0x0,
+                (pGVar3,5,pSVar11->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(147)");
-      if (pSVar13->lightmaps == (StLightmap *)0x0) {
+      if (pSVar11->lightmaps == (StLightmap *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0xa4,ASSERT_TYPE_ASSERT,"(surfaceInfo.lightmaps)","%s");
       }
-      pSVar4 = pSVar13->lightmaps;
-      if (pSVar4 != pSVar11) {
+      pSVar4 = pSVar11->lightmaps;
+      if (pSVar4 != pSVar9) {
         if (((byte)pGVar3->technique->customSamplerFlags & 7) != 7) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp"
@@ -10842,20 +10981,22 @@ R_DrawSuperTerrainSurf_Internal<106>(GfxStDrawSurfIter *param_1,GfxCmdBufContext
         R_SetPixelTextureInternal
                   (pGVar3,4,pSVar4->images[2],(char *)0x0,
                    "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(174)");
-        pSVar11 = pSVar4;
+        pSVar9 = pSVar4;
       }
-      pGVar9 = R_AllocateConstantBufferBegin(&local_a0,(CmdBufState *)pGVar3,CBUFFER_GENERIC,0x40);
-      pvVar5 = &pSVar13->placement->quat;
-      local_b8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar9->bufferSize >> 0x20);
+      pGVar8 = R_AllocateConstantBufferBegin(&local_a0,(CmdBufState *)pGVar3,CBUFFER_GENERIC,0x40);
+      orientation = &pSVar11->placement->quat;
+      local_b8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar8->bufferSize >> 0x20);
       local_b8._8_4_ = 0x30;
-      pGVar10 = (GfxCmdBufSourceState *)((longlong)pGVar9->bufferData + 0xfU & 0xfffffffffffffff0);
-      local_78.v[0] = (int)(fVar14 * pvVar5[1].v[0]);
-      local_78.v[1] = (int)(fVar14 * *(float *)((longlong)pvVar5 + 0x14));
-      local_78.v[2] = (int)(fVar14 * *(float *)((longlong)pvVar5 + 0x18));
-      local_b8._0_8_ = pGVar10;
+      instanceData = (GfxCmdBufSourceState *)
+                     ((longlong)pGVar8->bufferData + 0xfU & 0xfffffffffffffff0);
+      local_78.v[0] = (int)(fVar12 * orientation[1].v[0]);
+      local_78.v[1] = (int)(fVar12 * *(float *)((longlong)orientation + 0x14));
+      local_78.v[2] = (int)(fVar12 * *(float *)((longlong)orientation + 0x18));
+      local_b8._0_8_ = instanceData;
       R_SetPreciseWorldMatrixInstanceDataFromPrecise
-                ((GfxBaseInstanceData *)pGVar10,&local_78,pvVar5,fVar15);
-      *(uint *)((longlong)&(pGVar10->matrices).matrix[0].m + 0x20) = (uint)pGVar12->tileDataIndex;
+                ((GfxBaseInstanceData *)instanceData,&local_78,orientation,scale);
+      *(uint *)((longlong)&(instanceData->matrices).matrix[0].m + 0x20) =
+           (uint)pGVar10->tileDataIndex;
       R_AllocateConstantBufferEnd((CmdBufState *)pGVar3,(GfxConstantBufferDesc *)local_b8);
       *(undefined8 *)&pGVar3->field_0x10 = local_b8._0_8_;
       *(undefined4 *)&pGVar3->field_0x18 = local_b8._8_4_;
@@ -10863,7 +11004,7 @@ R_DrawSuperTerrainSurf_Internal<106>(GfxStDrawSurfIter *param_1,GfxCmdBufContext
       *(undefined8 *)&pGVar3->field_0x160 = local_b8._0_8_;
       *(undefined4 *)&pGVar3->field_0x168 = local_b8._8_4_;
       *(uint *)&pGVar3->field_0x4 = *(uint *)&pGVar3->field_0x4 | 1;
-      if (pGVar12->vertexBuffer == (ID3D12Resource *)0x0) {
+      if (pGVar10->vertexBuffer == (ID3D12Resource *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0xbf,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->vertexBuffer)) == 0 ))","%s");
@@ -10873,34 +11014,34 @@ R_DrawSuperTerrainSurf_Internal<106>(GfxStDrawSurfIter *param_1,GfxCmdBufContext
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x712,
                            ASSERT_TYPE_ASSERT,"(state)","%s");
       }
-      if (((pGVar3->streams[0].buffer != pGVar12->vertexBuffer) || (pGVar3->streams[0].offset != 0))
+      if (((pGVar3->streams[0].buffer != pGVar10->vertexBuffer) || (pGVar3->streams[0].offset != 0))
          || (pGVar3->streams[0].stride != 4)) {
-        pGVar3->streams[0].buffer = pGVar12->vertexBuffer;
+        pGVar3->streams[0].buffer = pGVar10->vertexBuffer;
         pGVar3->streams[0].offset = 0;
         pGVar3->streams[0].stride = 4;
         pGVar3->streamVersions[0] = pGVar3->streamVersions[0] + 1;
       }
-      pIVar6 = pGVar12->layerMaskBuffer;
-      if (pIVar6 != (ID3D12Resource *)0x0) {
+      pIVar5 = pGVar10->layerMaskBuffer;
+      if (pIVar5 != (ID3D12Resource *)0x0) {
         if (pGVar3 == (GfxCmdBufState *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x712,
                              ASSERT_TYPE_ASSERT,"(state)","%s");
         }
-        if (((pGVar3->streams[1].buffer != pIVar6) || (pGVar3->streams[1].offset != 0)) ||
+        if (((pGVar3->streams[1].buffer != pIVar5) || (pGVar3->streams[1].offset != 0)) ||
            (pGVar3->streams[1].stride != 4)) {
-          pGVar3->streams[1].buffer = pIVar6;
+          pGVar3->streams[1].buffer = pIVar5;
           pGVar3->streams[1].offset = 0;
           pGVar3->streams[1].stride = 4;
           pGVar3->streamVersions[1] = pGVar3->streamVersions[1] + 1;
         }
       }
-      R_FlushStreamSources(pGVar3,(uint)pGVar12->vertexCount);
-      GVar2 = param_2->source->viewStatsTarget;
-      local_90.trackFrameIndex = ((param_2->source->input).data)->endSwapFrame;
-      local_90.vertexCount = (int)pGVar12->vertexCount;
-      local_90.primCount = (int)pGVar12->triCount;
-      local_90.baseIndex = (int)pGVar12->baseIndex;
+      R_FlushStreamSources(pGVar3,(uint)pGVar10->vertexCount);
+      GVar2 = context->source->viewStatsTarget;
+      local_90.trackFrameIndex = ((context->source->input).data)->endSwapFrame;
+      local_90.vertexCount = (int)pGVar10->vertexCount;
+      local_90.primCount = (int)pGVar10->triCount;
+      local_90.baseIndex = (int)pGVar10->baseIndex;
       local_90.vertIndexBase = 0;
       if (((int)GVar2 < -0x80) || (0x7f < (int)GVar2)) {
                     /* WARNING: Subroutine does not return */
@@ -10911,11 +11052,11 @@ R_DrawSuperTerrainSurf_Internal<106>(GfxStDrawSurfIter *param_1,GfxCmdBufContext
       local_90.triSource = '\0';
       local_90.viewStatsTarget = (char)GVar2;
       R_DrawIndexedPrimitive(pGVar3,&local_90);
-      pGVar12 = local_a8->current + 1;
-      local_a8->current = pGVar12;
-      bVar7 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone(local_a8);
-    } while (((!bVar7) && (uVar1 == (pGVar12->drawGroup).packed)) &&
-            (iVar8 = R_CheckReserveBuffers(pGVar3), iVar8 != 0));
+      pGVar10 = local_a8->current + 1;
+      local_a8->current = pGVar10;
+      bVar6 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone(local_a8);
+    } while (((!bVar6) && (uVar1 == (pGVar10->drawGroup).packed)) &&
+            (iVar7 = R_CheckReserveBuffers(pGVar3), iVar7 != 0));
   }
   return;
 }
@@ -10946,24 +11087,25 @@ R_DrawSuperTerrainSurf_Internal<106>(GfxStDrawSurfIter *param_1,GfxCmdBufContext
 /* WARNING: Enum "GfxConstantBufferBinding": Some values do not have unique names */
 
 void __cdecl
-R_DrawSuperTerrainSurf_Internal<107>(GfxStDrawSurfIter *param_1,GfxCmdBufContext *param_2)
+R_DrawSuperTerrainSurf_Internal<107>
+          (GfxStDrawSurfIter *superTerrainSurfIter,GfxCmdBufContext *context)
 
 {
   uint uVar1;
   GfxViewStatsTarget GVar2;
   GfxCmdBufState *pGVar3;
   StLightmap *pSVar4;
-  vec4_t *pvVar5;
-  ID3D12Resource *pIVar6;
-  bool bVar7;
-  int iVar8;
-  GfxConstantBufferDesc *pGVar9;
-  GfxCmdBufSourceState *pGVar10;
-  StLightmap *pSVar11;
-  GfxStDrawSurf *pGVar12;
-  StGfxSurfaceInfo *pSVar13;
-  float fVar14;
-  float fVar15;
+  vec4_t *orientation;
+  ID3D12Resource *pIVar5;
+  bool bVar6;
+  int iVar7;
+  GfxConstantBufferDesc *pGVar8;
+  GfxCmdBufSourceState *instanceData;
+  StLightmap *pSVar9;
+  GfxStDrawSurf *pGVar10;
+  StGfxSurfaceInfo *pSVar11;
+  float fVar12;
+  float scale;
   undefined1 auStackY_108 [32];
   undefined1 local_b8 [16];
   GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *local_a8;
@@ -10973,32 +11115,32 @@ R_DrawSuperTerrainSurf_Internal<107>(GfxStDrawSurfIter *param_1,GfxCmdBufContext
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_108;
-  pGVar3 = param_2->state;
-  param_2->source->objectPlacement = (GfxPlacement *)0x3;
+  pGVar3 = context->state;
+  context->source->objectPlacement = (GfxPlacement *)0x3;
   if (pGVar3->vertDeclType != VERTDECL_TERRAIN_GPU_GEN_LAYER_MASK_STREAM) {
     pGVar3->pipelineStateDirty = true;
   }
-  local_b8._0_8_ = param_2->source;
-  local_b8._8_8_ = param_2->state;
+  local_b8._0_8_ = context->source;
+  local_b8._8_8_ = context->state;
   pGVar3->vertDeclType = VERTDECL_TERRAIN_GPU_GEN_LAYER_MASK_STREAM;
-  local_a8 = (GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)param_1;
+  local_a8 = (GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)superTerrainSurfIter;
   R_SetupPassStableArgsInternal
             ((GfxCmdBufContext *)local_b8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(109)");
-  local_b8._0_8_ = param_2->source;
-  local_b8._8_8_ = param_2->state;
+  local_b8._0_8_ = context->source;
+  local_b8._8_8_ = context->state;
   R_SetupPassPerObjectArgsInternal
             ((GfxCmdBufContext *)local_b8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(110)");
-  pGVar12 = *(GfxStDrawSurf **)param_1;
-  pSVar11 = (StLightmap *)0x0;
-  uVar1 = (pGVar12->drawGroup).packed;
-  iVar8 = R_CheckReserveBuffers(pGVar3);
-  if (iVar8 != 0) {
-    fVar14 = 4096.0;
-    fVar15 = 1.0;
+  pGVar10 = *(GfxStDrawSurf **)superTerrainSurfIter;
+  pSVar9 = (StLightmap *)0x0;
+  uVar1 = (pGVar10->drawGroup).packed;
+  iVar7 = R_CheckReserveBuffers(pGVar3);
+  if (iVar7 != 0) {
+    fVar12 = 4096.0;
+    scale = 1.0;
     do {
-      if ((s_stGlob.terrain)->surfaceCount <= (uint)pGVar12->surfaceIndex) {
+      if ((s_stGlob.terrain)->surfaceCount <= (uint)pGVar10->surfaceIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x84,ASSERT_TYPE_ASSERT,
@@ -11007,30 +11149,30 @@ R_DrawSuperTerrainSurf_Internal<107>(GfxStDrawSurfIter *param_1,GfxCmdBufContext
                            "stDrawSurf->surfaceIndex doesn\'t index s_stGlob.terrain->surfaceCount\n\t%i not in [0, %i)"
                           );
       }
-      pSVar13 = s_stGlob.surfaceInfos + pGVar12->surfaceIndex;
-      if (pGVar12->indexBuffer == (ID3D12Resource *)0x0) {
+      pSVar11 = s_stGlob.surfaceInfos + pGVar10->surfaceIndex;
+      if (pGVar10->indexBuffer == (ID3D12Resource *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x87,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->indexBuffer)) == 0 ))","%s");
       }
-      pGVar3 = param_2->state;
-      R_SetIndicesWithType(pGVar3,pGVar12->indexBuffer,DXGI_FORMAT_R16_UINT);
+      pGVar3 = context->state;
+      R_SetIndicesWithType(pGVar3,pGVar10->indexBuffer,DXGI_FORMAT_R16_UINT);
       R_SetVertexTextureInternal
-                (pGVar3,5,pSVar13->heightMap,(char *)0x0,
+                (pGVar3,5,pSVar11->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(140)");
       R_SetPixelTextureInternal
-                (pGVar3,5,pSVar13->heightMap,(char *)0x0,
+                (pGVar3,5,pSVar11->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(147)");
       R_SetPixelTextureInternal
-                (pGVar3,6,pSVar13->cutoutMap,(char *)0x0,
+                (pGVar3,6,pSVar11->cutoutMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(152)");
-      if (pSVar13->lightmaps == (StLightmap *)0x0) {
+      if (pSVar11->lightmaps == (StLightmap *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0xa4,ASSERT_TYPE_ASSERT,"(surfaceInfo.lightmaps)","%s");
       }
-      pSVar4 = pSVar13->lightmaps;
-      if (pSVar4 != pSVar11) {
+      pSVar4 = pSVar11->lightmaps;
+      if (pSVar4 != pSVar9) {
         if (((byte)pGVar3->technique->customSamplerFlags & 7) != 7) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp"
@@ -11047,20 +11189,22 @@ R_DrawSuperTerrainSurf_Internal<107>(GfxStDrawSurfIter *param_1,GfxCmdBufContext
         R_SetPixelTextureInternal
                   (pGVar3,4,pSVar4->images[2],(char *)0x0,
                    "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(174)");
-        pSVar11 = pSVar4;
+        pSVar9 = pSVar4;
       }
-      pGVar9 = R_AllocateConstantBufferBegin(&local_a0,(CmdBufState *)pGVar3,CBUFFER_GENERIC,0x40);
-      pvVar5 = &pSVar13->placement->quat;
-      local_b8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar9->bufferSize >> 0x20);
+      pGVar8 = R_AllocateConstantBufferBegin(&local_a0,(CmdBufState *)pGVar3,CBUFFER_GENERIC,0x40);
+      orientation = &pSVar11->placement->quat;
+      local_b8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar8->bufferSize >> 0x20);
       local_b8._8_4_ = 0x30;
-      pGVar10 = (GfxCmdBufSourceState *)((longlong)pGVar9->bufferData + 0xfU & 0xfffffffffffffff0);
-      local_78.v[0] = (int)(fVar14 * pvVar5[1].v[0]);
-      local_78.v[1] = (int)(fVar14 * *(float *)((longlong)pvVar5 + 0x14));
-      local_78.v[2] = (int)(fVar14 * *(float *)((longlong)pvVar5 + 0x18));
-      local_b8._0_8_ = pGVar10;
+      instanceData = (GfxCmdBufSourceState *)
+                     ((longlong)pGVar8->bufferData + 0xfU & 0xfffffffffffffff0);
+      local_78.v[0] = (int)(fVar12 * orientation[1].v[0]);
+      local_78.v[1] = (int)(fVar12 * *(float *)((longlong)orientation + 0x14));
+      local_78.v[2] = (int)(fVar12 * *(float *)((longlong)orientation + 0x18));
+      local_b8._0_8_ = instanceData;
       R_SetPreciseWorldMatrixInstanceDataFromPrecise
-                ((GfxBaseInstanceData *)pGVar10,&local_78,pvVar5,fVar15);
-      *(uint *)((longlong)&(pGVar10->matrices).matrix[0].m + 0x20) = (uint)pGVar12->tileDataIndex;
+                ((GfxBaseInstanceData *)instanceData,&local_78,orientation,scale);
+      *(uint *)((longlong)&(instanceData->matrices).matrix[0].m + 0x20) =
+           (uint)pGVar10->tileDataIndex;
       R_AllocateConstantBufferEnd((CmdBufState *)pGVar3,(GfxConstantBufferDesc *)local_b8);
       *(undefined8 *)&pGVar3->field_0x10 = local_b8._0_8_;
       *(undefined4 *)&pGVar3->field_0x18 = local_b8._8_4_;
@@ -11068,7 +11212,7 @@ R_DrawSuperTerrainSurf_Internal<107>(GfxStDrawSurfIter *param_1,GfxCmdBufContext
       *(undefined8 *)&pGVar3->field_0x160 = local_b8._0_8_;
       *(undefined4 *)&pGVar3->field_0x168 = local_b8._8_4_;
       *(uint *)&pGVar3->field_0x4 = *(uint *)&pGVar3->field_0x4 | 1;
-      if (pGVar12->vertexBuffer == (ID3D12Resource *)0x0) {
+      if (pGVar10->vertexBuffer == (ID3D12Resource *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0xbf,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->vertexBuffer)) == 0 ))","%s");
@@ -11078,34 +11222,34 @@ R_DrawSuperTerrainSurf_Internal<107>(GfxStDrawSurfIter *param_1,GfxCmdBufContext
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x712,
                            ASSERT_TYPE_ASSERT,"(state)","%s");
       }
-      if (((pGVar3->streams[0].buffer != pGVar12->vertexBuffer) || (pGVar3->streams[0].offset != 0))
+      if (((pGVar3->streams[0].buffer != pGVar10->vertexBuffer) || (pGVar3->streams[0].offset != 0))
          || (pGVar3->streams[0].stride != 4)) {
-        pGVar3->streams[0].buffer = pGVar12->vertexBuffer;
+        pGVar3->streams[0].buffer = pGVar10->vertexBuffer;
         pGVar3->streams[0].offset = 0;
         pGVar3->streams[0].stride = 4;
         pGVar3->streamVersions[0] = pGVar3->streamVersions[0] + 1;
       }
-      pIVar6 = pGVar12->layerMaskBuffer;
-      if (pIVar6 != (ID3D12Resource *)0x0) {
+      pIVar5 = pGVar10->layerMaskBuffer;
+      if (pIVar5 != (ID3D12Resource *)0x0) {
         if (pGVar3 == (GfxCmdBufState *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x712,
                              ASSERT_TYPE_ASSERT,"(state)","%s");
         }
-        if (((pGVar3->streams[1].buffer != pIVar6) || (pGVar3->streams[1].offset != 0)) ||
+        if (((pGVar3->streams[1].buffer != pIVar5) || (pGVar3->streams[1].offset != 0)) ||
            (pGVar3->streams[1].stride != 4)) {
-          pGVar3->streams[1].buffer = pIVar6;
+          pGVar3->streams[1].buffer = pIVar5;
           pGVar3->streams[1].offset = 0;
           pGVar3->streams[1].stride = 4;
           pGVar3->streamVersions[1] = pGVar3->streamVersions[1] + 1;
         }
       }
-      R_FlushStreamSources(pGVar3,(uint)pGVar12->vertexCount);
-      GVar2 = param_2->source->viewStatsTarget;
-      local_90.trackFrameIndex = ((param_2->source->input).data)->endSwapFrame;
-      local_90.vertexCount = (int)pGVar12->vertexCount;
-      local_90.primCount = (int)pGVar12->triCount;
-      local_90.baseIndex = (int)pGVar12->baseIndex;
+      R_FlushStreamSources(pGVar3,(uint)pGVar10->vertexCount);
+      GVar2 = context->source->viewStatsTarget;
+      local_90.trackFrameIndex = ((context->source->input).data)->endSwapFrame;
+      local_90.vertexCount = (int)pGVar10->vertexCount;
+      local_90.primCount = (int)pGVar10->triCount;
+      local_90.baseIndex = (int)pGVar10->baseIndex;
       local_90.vertIndexBase = 0;
       if (((int)GVar2 < -0x80) || (0x7f < (int)GVar2)) {
                     /* WARNING: Subroutine does not return */
@@ -11116,11 +11260,11 @@ R_DrawSuperTerrainSurf_Internal<107>(GfxStDrawSurfIter *param_1,GfxCmdBufContext
       local_90.triSource = '\0';
       local_90.viewStatsTarget = (char)GVar2;
       R_DrawIndexedPrimitive(pGVar3,&local_90);
-      pGVar12 = local_a8->current + 1;
-      local_a8->current = pGVar12;
-      bVar7 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone(local_a8);
-    } while (((!bVar7) && (uVar1 == (pGVar12->drawGroup).packed)) &&
-            (iVar8 = R_CheckReserveBuffers(pGVar3), iVar8 != 0));
+      pGVar10 = local_a8->current + 1;
+      local_a8->current = pGVar10;
+      bVar6 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone(local_a8);
+    } while (((!bVar6) && (uVar1 == (pGVar10->drawGroup).packed)) &&
+            (iVar7 = R_CheckReserveBuffers(pGVar3), iVar7 != 0));
   }
   return;
 }
@@ -11151,24 +11295,25 @@ R_DrawSuperTerrainSurf_Internal<107>(GfxStDrawSurfIter *param_1,GfxCmdBufContext
 /* WARNING: Enum "GfxConstantBufferBinding": Some values do not have unique names */
 
 void __cdecl
-R_DrawSuperTerrainSurf_Internal<108>(GfxStDrawSurfIter *param_1,GfxCmdBufContext *param_2)
+R_DrawSuperTerrainSurf_Internal<108>
+          (GfxStDrawSurfIter *superTerrainSurfIter,GfxCmdBufContext *context)
 
 {
   uint uVar1;
   GfxViewStatsTarget GVar2;
   GfxCmdBufState *pGVar3;
   StLightmap *pSVar4;
-  vec4_t *pvVar5;
-  ID3D12Resource *pIVar6;
-  bool bVar7;
-  int iVar8;
-  GfxConstantBufferDesc *pGVar9;
-  GfxCmdBufSourceState *pGVar10;
-  StLightmap *pSVar11;
-  GfxStDrawSurf *pGVar12;
-  StGfxSurfaceInfo *pSVar13;
-  float fVar14;
-  float fVar15;
+  vec4_t *orientation;
+  ID3D12Resource *pIVar5;
+  bool bVar6;
+  int iVar7;
+  GfxConstantBufferDesc *pGVar8;
+  GfxCmdBufSourceState *instanceData;
+  StLightmap *pSVar9;
+  GfxStDrawSurf *pGVar10;
+  StGfxSurfaceInfo *pSVar11;
+  float fVar12;
+  float scale;
   undefined1 auStackY_108 [32];
   undefined1 local_b8 [16];
   GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *local_a8;
@@ -11178,32 +11323,32 @@ R_DrawSuperTerrainSurf_Internal<108>(GfxStDrawSurfIter *param_1,GfxCmdBufContext
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_108;
-  pGVar3 = param_2->state;
-  param_2->source->objectPlacement = (GfxPlacement *)0x3;
+  pGVar3 = context->state;
+  context->source->objectPlacement = (GfxPlacement *)0x3;
   if (pGVar3->vertDeclType != VERTDECL_TERRAIN_GPU_GEN_LAYER_MASK_STREAM) {
     pGVar3->pipelineStateDirty = true;
   }
-  local_b8._0_8_ = param_2->source;
-  local_b8._8_8_ = param_2->state;
+  local_b8._0_8_ = context->source;
+  local_b8._8_8_ = context->state;
   pGVar3->vertDeclType = VERTDECL_TERRAIN_GPU_GEN_LAYER_MASK_STREAM;
-  local_a8 = (GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)param_1;
+  local_a8 = (GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)superTerrainSurfIter;
   R_SetupPassStableArgsInternal
             ((GfxCmdBufContext *)local_b8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(109)");
-  local_b8._0_8_ = param_2->source;
-  local_b8._8_8_ = param_2->state;
+  local_b8._0_8_ = context->source;
+  local_b8._8_8_ = context->state;
   R_SetupPassPerObjectArgsInternal
             ((GfxCmdBufContext *)local_b8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(110)");
-  pGVar12 = *(GfxStDrawSurf **)param_1;
-  pSVar11 = (StLightmap *)0x0;
-  uVar1 = (pGVar12->drawGroup).packed;
-  iVar8 = R_CheckReserveBuffers(pGVar3);
-  if (iVar8 != 0) {
-    fVar14 = 4096.0;
-    fVar15 = 1.0;
+  pGVar10 = *(GfxStDrawSurf **)superTerrainSurfIter;
+  pSVar9 = (StLightmap *)0x0;
+  uVar1 = (pGVar10->drawGroup).packed;
+  iVar7 = R_CheckReserveBuffers(pGVar3);
+  if (iVar7 != 0) {
+    fVar12 = 4096.0;
+    scale = 1.0;
     do {
-      if ((s_stGlob.terrain)->surfaceCount <= (uint)pGVar12->surfaceIndex) {
+      if ((s_stGlob.terrain)->surfaceCount <= (uint)pGVar10->surfaceIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x84,ASSERT_TYPE_ASSERT,
@@ -11212,33 +11357,33 @@ R_DrawSuperTerrainSurf_Internal<108>(GfxStDrawSurfIter *param_1,GfxCmdBufContext
                            "stDrawSurf->surfaceIndex doesn\'t index s_stGlob.terrain->surfaceCount\n\t%i not in [0, %i)"
                           );
       }
-      pSVar13 = s_stGlob.surfaceInfos + pGVar12->surfaceIndex;
-      if (pGVar12->indexBuffer == (ID3D12Resource *)0x0) {
+      pSVar11 = s_stGlob.surfaceInfos + pGVar10->surfaceIndex;
+      if (pGVar10->indexBuffer == (ID3D12Resource *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x87,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->indexBuffer)) == 0 ))","%s");
       }
-      pGVar3 = param_2->state;
-      R_SetIndicesWithType(pGVar3,pGVar12->indexBuffer,DXGI_FORMAT_R16_UINT);
+      pGVar3 = context->state;
+      R_SetIndicesWithType(pGVar3,pGVar10->indexBuffer,DXGI_FORMAT_R16_UINT);
       R_SetVertexTextureInternal
-                (pGVar3,5,pSVar13->heightMap,(char *)0x0,
+                (pGVar3,5,pSVar11->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(140)");
       R_SetPixelTextureInternal
-                (pGVar3,5,pSVar13->heightMap,(char *)0x0,
+                (pGVar3,5,pSVar11->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(147)");
       R_SetPixelTextureInternal
-                (pGVar3,7,pSVar13->combinedAlbedo,(char *)0x0,
+                (pGVar3,7,pSVar11->combinedAlbedo,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(157)");
       R_SetPixelTextureInternal
-                (pGVar3,8,pSVar13->combinedNog,(char *)0x0,
+                (pGVar3,8,pSVar11->combinedNog,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(158)");
-      if (pSVar13->lightmaps == (StLightmap *)0x0) {
+      if (pSVar11->lightmaps == (StLightmap *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0xa4,ASSERT_TYPE_ASSERT,"(surfaceInfo.lightmaps)","%s");
       }
-      pSVar4 = pSVar13->lightmaps;
-      if (pSVar4 != pSVar11) {
+      pSVar4 = pSVar11->lightmaps;
+      if (pSVar4 != pSVar9) {
         if (((byte)pGVar3->technique->customSamplerFlags & 7) != 7) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp"
@@ -11255,20 +11400,22 @@ R_DrawSuperTerrainSurf_Internal<108>(GfxStDrawSurfIter *param_1,GfxCmdBufContext
         R_SetPixelTextureInternal
                   (pGVar3,4,pSVar4->images[2],(char *)0x0,
                    "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(174)");
-        pSVar11 = pSVar4;
+        pSVar9 = pSVar4;
       }
-      pGVar9 = R_AllocateConstantBufferBegin(&local_a0,(CmdBufState *)pGVar3,CBUFFER_GENERIC,0x40);
-      pvVar5 = &pSVar13->placement->quat;
-      local_b8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar9->bufferSize >> 0x20);
+      pGVar8 = R_AllocateConstantBufferBegin(&local_a0,(CmdBufState *)pGVar3,CBUFFER_GENERIC,0x40);
+      orientation = &pSVar11->placement->quat;
+      local_b8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar8->bufferSize >> 0x20);
       local_b8._8_4_ = 0x30;
-      pGVar10 = (GfxCmdBufSourceState *)((longlong)pGVar9->bufferData + 0xfU & 0xfffffffffffffff0);
-      local_78.v[0] = (int)(fVar14 * pvVar5[1].v[0]);
-      local_78.v[1] = (int)(fVar14 * *(float *)((longlong)pvVar5 + 0x14));
-      local_78.v[2] = (int)(fVar14 * *(float *)((longlong)pvVar5 + 0x18));
-      local_b8._0_8_ = pGVar10;
+      instanceData = (GfxCmdBufSourceState *)
+                     ((longlong)pGVar8->bufferData + 0xfU & 0xfffffffffffffff0);
+      local_78.v[0] = (int)(fVar12 * orientation[1].v[0]);
+      local_78.v[1] = (int)(fVar12 * *(float *)((longlong)orientation + 0x14));
+      local_78.v[2] = (int)(fVar12 * *(float *)((longlong)orientation + 0x18));
+      local_b8._0_8_ = instanceData;
       R_SetPreciseWorldMatrixInstanceDataFromPrecise
-                ((GfxBaseInstanceData *)pGVar10,&local_78,pvVar5,fVar15);
-      *(uint *)((longlong)&(pGVar10->matrices).matrix[0].m + 0x20) = (uint)pGVar12->tileDataIndex;
+                ((GfxBaseInstanceData *)instanceData,&local_78,orientation,scale);
+      *(uint *)((longlong)&(instanceData->matrices).matrix[0].m + 0x20) =
+           (uint)pGVar10->tileDataIndex;
       R_AllocateConstantBufferEnd((CmdBufState *)pGVar3,(GfxConstantBufferDesc *)local_b8);
       *(undefined8 *)&pGVar3->field_0x10 = local_b8._0_8_;
       *(undefined4 *)&pGVar3->field_0x18 = local_b8._8_4_;
@@ -11276,7 +11423,7 @@ R_DrawSuperTerrainSurf_Internal<108>(GfxStDrawSurfIter *param_1,GfxCmdBufContext
       *(undefined8 *)&pGVar3->field_0x160 = local_b8._0_8_;
       *(undefined4 *)&pGVar3->field_0x168 = local_b8._8_4_;
       *(uint *)&pGVar3->field_0x4 = *(uint *)&pGVar3->field_0x4 | 1;
-      if (pGVar12->vertexBuffer == (ID3D12Resource *)0x0) {
+      if (pGVar10->vertexBuffer == (ID3D12Resource *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0xbf,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->vertexBuffer)) == 0 ))","%s");
@@ -11286,34 +11433,34 @@ R_DrawSuperTerrainSurf_Internal<108>(GfxStDrawSurfIter *param_1,GfxCmdBufContext
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x712,
                            ASSERT_TYPE_ASSERT,"(state)","%s");
       }
-      if (((pGVar3->streams[0].buffer != pGVar12->vertexBuffer) || (pGVar3->streams[0].offset != 0))
+      if (((pGVar3->streams[0].buffer != pGVar10->vertexBuffer) || (pGVar3->streams[0].offset != 0))
          || (pGVar3->streams[0].stride != 4)) {
-        pGVar3->streams[0].buffer = pGVar12->vertexBuffer;
+        pGVar3->streams[0].buffer = pGVar10->vertexBuffer;
         pGVar3->streams[0].offset = 0;
         pGVar3->streams[0].stride = 4;
         pGVar3->streamVersions[0] = pGVar3->streamVersions[0] + 1;
       }
-      pIVar6 = pGVar12->layerMaskBuffer;
-      if (pIVar6 != (ID3D12Resource *)0x0) {
+      pIVar5 = pGVar10->layerMaskBuffer;
+      if (pIVar5 != (ID3D12Resource *)0x0) {
         if (pGVar3 == (GfxCmdBufState *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x712,
                              ASSERT_TYPE_ASSERT,"(state)","%s");
         }
-        if (((pGVar3->streams[1].buffer != pIVar6) || (pGVar3->streams[1].offset != 0)) ||
+        if (((pGVar3->streams[1].buffer != pIVar5) || (pGVar3->streams[1].offset != 0)) ||
            (pGVar3->streams[1].stride != 4)) {
-          pGVar3->streams[1].buffer = pIVar6;
+          pGVar3->streams[1].buffer = pIVar5;
           pGVar3->streams[1].offset = 0;
           pGVar3->streams[1].stride = 4;
           pGVar3->streamVersions[1] = pGVar3->streamVersions[1] + 1;
         }
       }
-      R_FlushStreamSources(pGVar3,(uint)pGVar12->vertexCount);
-      GVar2 = param_2->source->viewStatsTarget;
-      local_90.trackFrameIndex = ((param_2->source->input).data)->endSwapFrame;
-      local_90.vertexCount = (int)pGVar12->vertexCount;
-      local_90.primCount = (int)pGVar12->triCount;
-      local_90.baseIndex = (int)pGVar12->baseIndex;
+      R_FlushStreamSources(pGVar3,(uint)pGVar10->vertexCount);
+      GVar2 = context->source->viewStatsTarget;
+      local_90.trackFrameIndex = ((context->source->input).data)->endSwapFrame;
+      local_90.vertexCount = (int)pGVar10->vertexCount;
+      local_90.primCount = (int)pGVar10->triCount;
+      local_90.baseIndex = (int)pGVar10->baseIndex;
       local_90.vertIndexBase = 0;
       if (((int)GVar2 < -0x80) || (0x7f < (int)GVar2)) {
                     /* WARNING: Subroutine does not return */
@@ -11324,11 +11471,11 @@ R_DrawSuperTerrainSurf_Internal<108>(GfxStDrawSurfIter *param_1,GfxCmdBufContext
       local_90.triSource = '\0';
       local_90.viewStatsTarget = (char)GVar2;
       R_DrawIndexedPrimitive(pGVar3,&local_90);
-      pGVar12 = local_a8->current + 1;
-      local_a8->current = pGVar12;
-      bVar7 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone(local_a8);
-    } while (((!bVar7) && (uVar1 == (pGVar12->drawGroup).packed)) &&
-            (iVar8 = R_CheckReserveBuffers(pGVar3), iVar8 != 0));
+      pGVar10 = local_a8->current + 1;
+      local_a8->current = pGVar10;
+      bVar6 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone(local_a8);
+    } while (((!bVar6) && (uVar1 == (pGVar10->drawGroup).packed)) &&
+            (iVar7 = R_CheckReserveBuffers(pGVar3), iVar7 != 0));
   }
   return;
 }
@@ -11359,24 +11506,25 @@ R_DrawSuperTerrainSurf_Internal<108>(GfxStDrawSurfIter *param_1,GfxCmdBufContext
 /* WARNING: Enum "GfxConstantBufferBinding": Some values do not have unique names */
 
 void __cdecl
-R_DrawSuperTerrainSurf_Internal<109>(GfxStDrawSurfIter *param_1,GfxCmdBufContext *param_2)
+R_DrawSuperTerrainSurf_Internal<109>
+          (GfxStDrawSurfIter *superTerrainSurfIter,GfxCmdBufContext *context)
 
 {
   uint uVar1;
   GfxViewStatsTarget GVar2;
   GfxCmdBufState *pGVar3;
   StLightmap *pSVar4;
-  vec4_t *pvVar5;
-  ID3D12Resource *pIVar6;
-  bool bVar7;
-  int iVar8;
-  GfxConstantBufferDesc *pGVar9;
-  GfxCmdBufSourceState *pGVar10;
-  StLightmap *pSVar11;
-  GfxStDrawSurf *pGVar12;
-  StGfxSurfaceInfo *pSVar13;
-  float fVar14;
-  float fVar15;
+  vec4_t *orientation;
+  ID3D12Resource *pIVar5;
+  bool bVar6;
+  int iVar7;
+  GfxConstantBufferDesc *pGVar8;
+  GfxCmdBufSourceState *instanceData;
+  StLightmap *pSVar9;
+  GfxStDrawSurf *pGVar10;
+  StGfxSurfaceInfo *pSVar11;
+  float fVar12;
+  float scale;
   undefined1 auStackY_108 [32];
   undefined1 local_b8 [16];
   GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *local_a8;
@@ -11386,32 +11534,32 @@ R_DrawSuperTerrainSurf_Internal<109>(GfxStDrawSurfIter *param_1,GfxCmdBufContext
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_108;
-  pGVar3 = param_2->state;
-  param_2->source->objectPlacement = (GfxPlacement *)0x3;
+  pGVar3 = context->state;
+  context->source->objectPlacement = (GfxPlacement *)0x3;
   if (pGVar3->vertDeclType != VERTDECL_TERRAIN_GPU_GEN_LAYER_MASK_STREAM) {
     pGVar3->pipelineStateDirty = true;
   }
-  local_b8._0_8_ = param_2->source;
-  local_b8._8_8_ = param_2->state;
+  local_b8._0_8_ = context->source;
+  local_b8._8_8_ = context->state;
   pGVar3->vertDeclType = VERTDECL_TERRAIN_GPU_GEN_LAYER_MASK_STREAM;
-  local_a8 = (GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)param_1;
+  local_a8 = (GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)superTerrainSurfIter;
   R_SetupPassStableArgsInternal
             ((GfxCmdBufContext *)local_b8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(109)");
-  local_b8._0_8_ = param_2->source;
-  local_b8._8_8_ = param_2->state;
+  local_b8._0_8_ = context->source;
+  local_b8._8_8_ = context->state;
   R_SetupPassPerObjectArgsInternal
             ((GfxCmdBufContext *)local_b8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(110)");
-  pGVar12 = *(GfxStDrawSurf **)param_1;
-  pSVar11 = (StLightmap *)0x0;
-  uVar1 = (pGVar12->drawGroup).packed;
-  iVar8 = R_CheckReserveBuffers(pGVar3);
-  if (iVar8 != 0) {
-    fVar14 = 4096.0;
-    fVar15 = 1.0;
+  pGVar10 = *(GfxStDrawSurf **)superTerrainSurfIter;
+  pSVar9 = (StLightmap *)0x0;
+  uVar1 = (pGVar10->drawGroup).packed;
+  iVar7 = R_CheckReserveBuffers(pGVar3);
+  if (iVar7 != 0) {
+    fVar12 = 4096.0;
+    scale = 1.0;
     do {
-      if ((s_stGlob.terrain)->surfaceCount <= (uint)pGVar12->surfaceIndex) {
+      if ((s_stGlob.terrain)->surfaceCount <= (uint)pGVar10->surfaceIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x84,ASSERT_TYPE_ASSERT,
@@ -11420,36 +11568,36 @@ R_DrawSuperTerrainSurf_Internal<109>(GfxStDrawSurfIter *param_1,GfxCmdBufContext
                            "stDrawSurf->surfaceIndex doesn\'t index s_stGlob.terrain->surfaceCount\n\t%i not in [0, %i)"
                           );
       }
-      pSVar13 = s_stGlob.surfaceInfos + pGVar12->surfaceIndex;
-      if (pGVar12->indexBuffer == (ID3D12Resource *)0x0) {
+      pSVar11 = s_stGlob.surfaceInfos + pGVar10->surfaceIndex;
+      if (pGVar10->indexBuffer == (ID3D12Resource *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x87,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->indexBuffer)) == 0 ))","%s");
       }
-      pGVar3 = param_2->state;
-      R_SetIndicesWithType(pGVar3,pGVar12->indexBuffer,DXGI_FORMAT_R16_UINT);
+      pGVar3 = context->state;
+      R_SetIndicesWithType(pGVar3,pGVar10->indexBuffer,DXGI_FORMAT_R16_UINT);
       R_SetVertexTextureInternal
-                (pGVar3,5,pSVar13->heightMap,(char *)0x0,
+                (pGVar3,5,pSVar11->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(140)");
       R_SetPixelTextureInternal
-                (pGVar3,5,pSVar13->heightMap,(char *)0x0,
+                (pGVar3,5,pSVar11->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(147)");
       R_SetPixelTextureInternal
-                (pGVar3,6,pSVar13->cutoutMap,(char *)0x0,
+                (pGVar3,6,pSVar11->cutoutMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(152)");
       R_SetPixelTextureInternal
-                (pGVar3,7,pSVar13->combinedAlbedo,(char *)0x0,
+                (pGVar3,7,pSVar11->combinedAlbedo,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(157)");
       R_SetPixelTextureInternal
-                (pGVar3,8,pSVar13->combinedNog,(char *)0x0,
+                (pGVar3,8,pSVar11->combinedNog,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(158)");
-      if (pSVar13->lightmaps == (StLightmap *)0x0) {
+      if (pSVar11->lightmaps == (StLightmap *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0xa4,ASSERT_TYPE_ASSERT,"(surfaceInfo.lightmaps)","%s");
       }
-      pSVar4 = pSVar13->lightmaps;
-      if (pSVar4 != pSVar11) {
+      pSVar4 = pSVar11->lightmaps;
+      if (pSVar4 != pSVar9) {
         if (((byte)pGVar3->technique->customSamplerFlags & 7) != 7) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp"
@@ -11466,20 +11614,22 @@ R_DrawSuperTerrainSurf_Internal<109>(GfxStDrawSurfIter *param_1,GfxCmdBufContext
         R_SetPixelTextureInternal
                   (pGVar3,4,pSVar4->images[2],(char *)0x0,
                    "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(174)");
-        pSVar11 = pSVar4;
+        pSVar9 = pSVar4;
       }
-      pGVar9 = R_AllocateConstantBufferBegin(&local_a0,(CmdBufState *)pGVar3,CBUFFER_GENERIC,0x40);
-      pvVar5 = &pSVar13->placement->quat;
-      local_b8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar9->bufferSize >> 0x20);
+      pGVar8 = R_AllocateConstantBufferBegin(&local_a0,(CmdBufState *)pGVar3,CBUFFER_GENERIC,0x40);
+      orientation = &pSVar11->placement->quat;
+      local_b8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar8->bufferSize >> 0x20);
       local_b8._8_4_ = 0x30;
-      pGVar10 = (GfxCmdBufSourceState *)((longlong)pGVar9->bufferData + 0xfU & 0xfffffffffffffff0);
-      local_78.v[0] = (int)(fVar14 * pvVar5[1].v[0]);
-      local_78.v[1] = (int)(fVar14 * *(float *)((longlong)pvVar5 + 0x14));
-      local_78.v[2] = (int)(fVar14 * *(float *)((longlong)pvVar5 + 0x18));
-      local_b8._0_8_ = pGVar10;
+      instanceData = (GfxCmdBufSourceState *)
+                     ((longlong)pGVar8->bufferData + 0xfU & 0xfffffffffffffff0);
+      local_78.v[0] = (int)(fVar12 * orientation[1].v[0]);
+      local_78.v[1] = (int)(fVar12 * *(float *)((longlong)orientation + 0x14));
+      local_78.v[2] = (int)(fVar12 * *(float *)((longlong)orientation + 0x18));
+      local_b8._0_8_ = instanceData;
       R_SetPreciseWorldMatrixInstanceDataFromPrecise
-                ((GfxBaseInstanceData *)pGVar10,&local_78,pvVar5,fVar15);
-      *(uint *)((longlong)&(pGVar10->matrices).matrix[0].m + 0x20) = (uint)pGVar12->tileDataIndex;
+                ((GfxBaseInstanceData *)instanceData,&local_78,orientation,scale);
+      *(uint *)((longlong)&(instanceData->matrices).matrix[0].m + 0x20) =
+           (uint)pGVar10->tileDataIndex;
       R_AllocateConstantBufferEnd((CmdBufState *)pGVar3,(GfxConstantBufferDesc *)local_b8);
       *(undefined8 *)&pGVar3->field_0x10 = local_b8._0_8_;
       *(undefined4 *)&pGVar3->field_0x18 = local_b8._8_4_;
@@ -11487,7 +11637,7 @@ R_DrawSuperTerrainSurf_Internal<109>(GfxStDrawSurfIter *param_1,GfxCmdBufContext
       *(undefined8 *)&pGVar3->field_0x160 = local_b8._0_8_;
       *(undefined4 *)&pGVar3->field_0x168 = local_b8._8_4_;
       *(uint *)&pGVar3->field_0x4 = *(uint *)&pGVar3->field_0x4 | 1;
-      if (pGVar12->vertexBuffer == (ID3D12Resource *)0x0) {
+      if (pGVar10->vertexBuffer == (ID3D12Resource *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0xbf,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->vertexBuffer)) == 0 ))","%s");
@@ -11497,34 +11647,34 @@ R_DrawSuperTerrainSurf_Internal<109>(GfxStDrawSurfIter *param_1,GfxCmdBufContext
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x712,
                            ASSERT_TYPE_ASSERT,"(state)","%s");
       }
-      if (((pGVar3->streams[0].buffer != pGVar12->vertexBuffer) || (pGVar3->streams[0].offset != 0))
+      if (((pGVar3->streams[0].buffer != pGVar10->vertexBuffer) || (pGVar3->streams[0].offset != 0))
          || (pGVar3->streams[0].stride != 4)) {
-        pGVar3->streams[0].buffer = pGVar12->vertexBuffer;
+        pGVar3->streams[0].buffer = pGVar10->vertexBuffer;
         pGVar3->streams[0].offset = 0;
         pGVar3->streams[0].stride = 4;
         pGVar3->streamVersions[0] = pGVar3->streamVersions[0] + 1;
       }
-      pIVar6 = pGVar12->layerMaskBuffer;
-      if (pIVar6 != (ID3D12Resource *)0x0) {
+      pIVar5 = pGVar10->layerMaskBuffer;
+      if (pIVar5 != (ID3D12Resource *)0x0) {
         if (pGVar3 == (GfxCmdBufState *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x712,
                              ASSERT_TYPE_ASSERT,"(state)","%s");
         }
-        if (((pGVar3->streams[1].buffer != pIVar6) || (pGVar3->streams[1].offset != 0)) ||
+        if (((pGVar3->streams[1].buffer != pIVar5) || (pGVar3->streams[1].offset != 0)) ||
            (pGVar3->streams[1].stride != 4)) {
-          pGVar3->streams[1].buffer = pIVar6;
+          pGVar3->streams[1].buffer = pIVar5;
           pGVar3->streams[1].offset = 0;
           pGVar3->streams[1].stride = 4;
           pGVar3->streamVersions[1] = pGVar3->streamVersions[1] + 1;
         }
       }
-      R_FlushStreamSources(pGVar3,(uint)pGVar12->vertexCount);
-      GVar2 = param_2->source->viewStatsTarget;
-      local_90.trackFrameIndex = ((param_2->source->input).data)->endSwapFrame;
-      local_90.vertexCount = (int)pGVar12->vertexCount;
-      local_90.primCount = (int)pGVar12->triCount;
-      local_90.baseIndex = (int)pGVar12->baseIndex;
+      R_FlushStreamSources(pGVar3,(uint)pGVar10->vertexCount);
+      GVar2 = context->source->viewStatsTarget;
+      local_90.trackFrameIndex = ((context->source->input).data)->endSwapFrame;
+      local_90.vertexCount = (int)pGVar10->vertexCount;
+      local_90.primCount = (int)pGVar10->triCount;
+      local_90.baseIndex = (int)pGVar10->baseIndex;
       local_90.vertIndexBase = 0;
       if (((int)GVar2 < -0x80) || (0x7f < (int)GVar2)) {
                     /* WARNING: Subroutine does not return */
@@ -11535,11 +11685,11 @@ R_DrawSuperTerrainSurf_Internal<109>(GfxStDrawSurfIter *param_1,GfxCmdBufContext
       local_90.triSource = '\0';
       local_90.viewStatsTarget = (char)GVar2;
       R_DrawIndexedPrimitive(pGVar3,&local_90);
-      pGVar12 = local_a8->current + 1;
-      local_a8->current = pGVar12;
-      bVar7 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone(local_a8);
-    } while (((!bVar7) && (uVar1 == (pGVar12->drawGroup).packed)) &&
-            (iVar8 = R_CheckReserveBuffers(pGVar3), iVar8 != 0));
+      pGVar10 = local_a8->current + 1;
+      local_a8->current = pGVar10;
+      bVar6 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone(local_a8);
+    } while (((!bVar6) && (uVar1 == (pGVar10->drawGroup).packed)) &&
+            (iVar7 = R_CheckReserveBuffers(pGVar3), iVar7 != 0));
   }
   return;
 }
@@ -11570,26 +11720,27 @@ R_DrawSuperTerrainSurf_Internal<109>(GfxStDrawSurfIter *param_1,GfxCmdBufContext
 /* WARNING: Enum "GfxConstantBufferBinding": Some values do not have unique names */
 
 void __cdecl
-R_DrawSuperTerrainSurf_Internal<110>(GfxStDrawSurfIter *param_1,GfxCmdBufContext *param_2)
+R_DrawSuperTerrainSurf_Internal<110>
+          (GfxStDrawSurfIter *superTerrainSurfIter,GfxCmdBufContext *context)
 
 {
   uint uVar1;
   GfxViewStatsTarget GVar2;
-  GfxCmdBufState *pGVar3;
-  StLightmap *pSVar4;
-  vec4_t *pvVar5;
-  ID3D12Resource *pIVar6;
-  GfxCmdBufState *pGVar7;
-  bool bVar8;
-  int iVar9;
-  GfxConstantBufferDesc *pGVar10;
-  GfxCmdBufState *pGVar11;
-  GfxCmdBufSourceState *pGVar12;
-  StLightmap *pSVar13;
-  GfxStDrawSurf *pGVar14;
-  StGfxSurfaceInfo *pSVar15;
-  float fVar16;
-  float fVar17;
+  GfxCmdBufState *state;
+  StLightmap *pSVar3;
+  vec4_t *orientation;
+  ID3D12Resource *pIVar4;
+  GfxCmdBufState *pGVar5;
+  bool bVar6;
+  int iVar7;
+  GfxConstantBufferDesc *pGVar8;
+  GfxCmdBufState *state_00;
+  GfxCmdBufSourceState *instanceData;
+  StLightmap *pSVar9;
+  GfxStDrawSurf *pGVar10;
+  StGfxSurfaceInfo *pSVar11;
+  float fVar12;
+  float scale;
   undefined1 auStackY_108 [32];
   undefined1 local_b8 [16];
   GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *local_a8;
@@ -11599,33 +11750,33 @@ R_DrawSuperTerrainSurf_Internal<110>(GfxStDrawSurfIter *param_1,GfxCmdBufContext
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_108;
-  pGVar11 = param_2->state;
-  param_2->source->objectPlacement = (GfxPlacement *)0x3;
-  local_a8 = (GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)param_1;
-  R_SetPrimType(pGVar11,0x23);
-  if (pGVar11->vertDeclType != VERTDECL_TERRAIN_LAYER_MASK) {
-    pGVar11->pipelineStateDirty = true;
+  state_00 = context->state;
+  context->source->objectPlacement = (GfxPlacement *)0x3;
+  local_a8 = (GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)superTerrainSurfIter;
+  R_SetPrimType(state_00,0x23);
+  if (state_00->vertDeclType != VERTDECL_TERRAIN_LAYER_MASK) {
+    state_00->pipelineStateDirty = true;
   }
-  local_b8._0_8_ = param_2->source;
-  local_b8._8_8_ = param_2->state;
-  pGVar11->vertDeclType = VERTDECL_TERRAIN_LAYER_MASK;
+  local_b8._0_8_ = context->source;
+  local_b8._8_8_ = context->state;
+  state_00->vertDeclType = VERTDECL_TERRAIN_LAYER_MASK;
   R_SetupPassStableArgsInternal
             ((GfxCmdBufContext *)local_b8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(109)");
-  local_b8._0_8_ = param_2->source;
-  local_b8._8_8_ = param_2->state;
+  local_b8._0_8_ = context->source;
+  local_b8._8_8_ = context->state;
   R_SetupPassPerObjectArgsInternal
             ((GfxCmdBufContext *)local_b8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(110)");
-  pGVar14 = *(GfxStDrawSurf **)param_1;
-  pSVar13 = (StLightmap *)0x0;
-  uVar1 = (pGVar14->drawGroup).packed;
-  iVar9 = R_CheckReserveBuffers(pGVar11);
-  if (iVar9 != 0) {
-    fVar16 = 4096.0;
-    fVar17 = 1.0;
+  pGVar10 = *(GfxStDrawSurf **)superTerrainSurfIter;
+  pSVar9 = (StLightmap *)0x0;
+  uVar1 = (pGVar10->drawGroup).packed;
+  iVar7 = R_CheckReserveBuffers(state_00);
+  if (iVar7 != 0) {
+    fVar12 = 4096.0;
+    scale = 1.0;
     do {
-      if ((s_stGlob.terrain)->surfaceCount <= (uint)pGVar14->surfaceIndex) {
+      if ((s_stGlob.terrain)->surfaceCount <= (uint)pGVar10->surfaceIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x84,ASSERT_TYPE_ASSERT,
@@ -11634,31 +11785,31 @@ R_DrawSuperTerrainSurf_Internal<110>(GfxStDrawSurfIter *param_1,GfxCmdBufContext
                            "stDrawSurf->surfaceIndex doesn\'t index s_stGlob.terrain->surfaceCount\n\t%i not in [0, %i)"
                           );
       }
-      pSVar15 = s_stGlob.surfaceInfos + pGVar14->surfaceIndex;
-      if (pGVar14->indexBuffer == (ID3D12Resource *)0x0) {
+      pSVar11 = s_stGlob.surfaceInfos + pGVar10->surfaceIndex;
+      if (pGVar10->indexBuffer == (ID3D12Resource *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x87,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->indexBuffer)) == 0 ))","%s");
       }
-      pGVar3 = param_2->state;
-      R_SetIndicesWithType(pGVar3,pGVar14->indexBuffer,DXGI_FORMAT_R16_UINT);
+      state = context->state;
+      R_SetIndicesWithType(state,pGVar10->indexBuffer,DXGI_FORMAT_R16_UINT);
       R_SetVertexTextureInternal
-                (pGVar3,5,pSVar15->heightMap,(char *)0x0,
+                (state,5,pSVar11->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(140)");
       R_SetDomainTextureInternal
-                (pGVar3,5,pSVar15->heightMap,(char *)0x0,
+                (state,5,pSVar11->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(144)");
       R_SetPixelTextureInternal
-                (pGVar3,5,pSVar15->heightMap,(char *)0x0,
+                (state,5,pSVar11->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(147)");
-      if (pSVar15->lightmaps == (StLightmap *)0x0) {
+      if (pSVar11->lightmaps == (StLightmap *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0xa4,ASSERT_TYPE_ASSERT,"(surfaceInfo.lightmaps)","%s");
       }
-      pSVar4 = pSVar15->lightmaps;
-      if (pSVar4 != pSVar13) {
-        if (((byte)pGVar3->technique->customSamplerFlags & 7) != 7) {
+      pSVar3 = pSVar11->lightmaps;
+      if (pSVar3 != pSVar9) {
+        if (((byte)state->technique->customSamplerFlags & 7) != 7) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp"
                              ,0xa8,ASSERT_TYPE_ASSERT,
@@ -11666,98 +11817,100 @@ R_DrawSuperTerrainSurf_Internal<110>(GfxStDrawSurfIter *param_1,GfxCmdBufContext
                              ,"%s");
         }
         R_SetPixelTextureInternal
-                  (pGVar3,2,pSVar4->images[0],(char *)0x0,
+                  (state,2,pSVar3->images[0],(char *)0x0,
                    "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(172)");
         R_SetPixelTextureInternal
-                  (pGVar3,3,pSVar4->images[1],(char *)0x0,
+                  (state,3,pSVar3->images[1],(char *)0x0,
                    "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(173)");
         R_SetPixelTextureInternal
-                  (pGVar3,4,pSVar4->images[2],(char *)0x0,
+                  (state,4,pSVar3->images[2],(char *)0x0,
                    "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(174)");
-        pSVar13 = pSVar4;
+        pSVar9 = pSVar3;
       }
-      pGVar10 = R_AllocateConstantBufferBegin(&local_a0,(CmdBufState *)pGVar3,CBUFFER_GENERIC,0x40);
-      pvVar5 = &pSVar15->placement->quat;
-      local_b8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar10->bufferSize >> 0x20);
+      pGVar8 = R_AllocateConstantBufferBegin(&local_a0,(CmdBufState *)state,CBUFFER_GENERIC,0x40);
+      orientation = &pSVar11->placement->quat;
+      local_b8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar8->bufferSize >> 0x20);
       local_b8._8_4_ = 0x30;
-      pGVar12 = (GfxCmdBufSourceState *)((longlong)pGVar10->bufferData + 0xfU & 0xfffffffffffffff0);
-      local_78.v[0] = (int)(fVar16 * pvVar5[1].v[0]);
-      local_78.v[1] = (int)(fVar16 * *(float *)((longlong)pvVar5 + 0x14));
-      local_78.v[2] = (int)(fVar16 * *(float *)((longlong)pvVar5 + 0x18));
-      local_b8._0_8_ = pGVar12;
+      instanceData = (GfxCmdBufSourceState *)
+                     ((longlong)pGVar8->bufferData + 0xfU & 0xfffffffffffffff0);
+      local_78.v[0] = (int)(fVar12 * orientation[1].v[0]);
+      local_78.v[1] = (int)(fVar12 * *(float *)((longlong)orientation + 0x14));
+      local_78.v[2] = (int)(fVar12 * *(float *)((longlong)orientation + 0x18));
+      local_b8._0_8_ = instanceData;
       R_SetPreciseWorldMatrixInstanceDataFromPrecise
-                ((GfxBaseInstanceData *)pGVar12,&local_78,pvVar5,fVar17);
-      *(uint *)((longlong)&(pGVar12->matrices).matrix[0].m + 0x20) = (uint)pGVar14->tileDataIndex;
-      R_AllocateConstantBufferEnd((CmdBufState *)pGVar3,(GfxConstantBufferDesc *)local_b8);
-      *(undefined8 *)&pGVar3->field_0x10 = local_b8._0_8_;
-      *(undefined4 *)&pGVar3->field_0x18 = local_b8._8_4_;
-      *(uint *)pGVar3 = *(uint *)pGVar3 | 1;
-      *(undefined8 *)&pGVar3->field_0x160 = local_b8._0_8_;
-      *(undefined4 *)&pGVar3->field_0x168 = local_b8._8_4_;
-      *(uint *)&pGVar3->field_0x4 = *(uint *)&pGVar3->field_0x4 | 1;
-      *(undefined8 *)&pGVar3->field_0x2b0 = local_b8._0_8_;
-      *(undefined4 *)&pGVar3->field_0x2b8 = local_b8._8_4_;
-      *(uint *)&pGVar3->field_0x8 = *(uint *)&pGVar3->field_0x8 | 1;
-      *(undefined8 *)&pGVar3->field_0x400 = local_b8._0_8_;
-      *(undefined4 *)&pGVar3->field_0x408 = local_b8._8_4_;
-      *(uint *)&pGVar3->field_0xc = *(uint *)&pGVar3->field_0xc | 1;
-      if (pGVar14->vertexBuffer == (ID3D12Resource *)0x0) {
+                ((GfxBaseInstanceData *)instanceData,&local_78,orientation,scale);
+      *(uint *)((longlong)&(instanceData->matrices).matrix[0].m + 0x20) =
+           (uint)pGVar10->tileDataIndex;
+      R_AllocateConstantBufferEnd((CmdBufState *)state,(GfxConstantBufferDesc *)local_b8);
+      *(undefined8 *)&state->field_0x10 = local_b8._0_8_;
+      *(undefined4 *)&state->field_0x18 = local_b8._8_4_;
+      *(uint *)state = *(uint *)state | 1;
+      *(undefined8 *)&state->field_0x160 = local_b8._0_8_;
+      *(undefined4 *)&state->field_0x168 = local_b8._8_4_;
+      *(uint *)&state->field_0x4 = *(uint *)&state->field_0x4 | 1;
+      *(undefined8 *)&state->field_0x2b0 = local_b8._0_8_;
+      *(undefined4 *)&state->field_0x2b8 = local_b8._8_4_;
+      *(uint *)&state->field_0x8 = *(uint *)&state->field_0x8 | 1;
+      *(undefined8 *)&state->field_0x400 = local_b8._0_8_;
+      *(undefined4 *)&state->field_0x408 = local_b8._8_4_;
+      *(uint *)&state->field_0xc = *(uint *)&state->field_0xc | 1;
+      if (pGVar10->vertexBuffer == (ID3D12Resource *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0xbf,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->vertexBuffer)) == 0 ))","%s");
       }
-      if (pGVar3 == (GfxCmdBufState *)0x0) {
+      if (state == (GfxCmdBufState *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x712,
                            ASSERT_TYPE_ASSERT,"(state)","%s");
       }
-      if (((pGVar3->streams[0].buffer != pGVar14->vertexBuffer) || (pGVar3->streams[0].offset != 0))
-         || (pGVar3->streams[0].stride != 8)) {
-        pGVar3->streams[0].buffer = pGVar14->vertexBuffer;
-        pGVar3->streams[0].offset = 0;
-        pGVar3->streams[0].stride = 8;
-        pGVar3->streamVersions[0] = pGVar3->streamVersions[0] + 1;
+      if (((state->streams[0].buffer != pGVar10->vertexBuffer) || (state->streams[0].offset != 0))
+         || (state->streams[0].stride != 8)) {
+        state->streams[0].buffer = pGVar10->vertexBuffer;
+        state->streams[0].offset = 0;
+        state->streams[0].stride = 8;
+        state->streamVersions[0] = state->streamVersions[0] + 1;
       }
-      pIVar6 = pGVar14->layerMaskBuffer;
-      if (pIVar6 != (ID3D12Resource *)0x0) {
-        if (pGVar3 == (GfxCmdBufState *)0x0) {
+      pIVar4 = pGVar10->layerMaskBuffer;
+      if (pIVar4 != (ID3D12Resource *)0x0) {
+        if (state == (GfxCmdBufState *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x712,
                              ASSERT_TYPE_ASSERT,"(state)","%s");
         }
-        if (((pGVar3->streams[1].buffer != pIVar6) || (pGVar3->streams[1].offset != 0)) ||
-           (pGVar3->streams[1].stride != 4)) {
-          pGVar3->streams[1].buffer = pIVar6;
-          pGVar3->streams[1].offset = 0;
-          pGVar3->streams[1].stride = 4;
-          pGVar3->streamVersions[1] = pGVar3->streamVersions[1] + 1;
+        if (((state->streams[1].buffer != pIVar4) || (state->streams[1].offset != 0)) ||
+           (state->streams[1].stride != 4)) {
+          state->streams[1].buffer = pIVar4;
+          state->streams[1].offset = 0;
+          state->streams[1].stride = 4;
+          state->streamVersions[1] = state->streamVersions[1] + 1;
         }
       }
-      R_FlushStreamSources(pGVar3,(uint)pGVar14->vertexCount);
-      GVar2 = param_2->source->viewStatsTarget;
-      local_90.trackFrameIndex = ((param_2->source->input).data)->endSwapFrame;
-      local_90.vertexCount = (int)pGVar14->vertexCount;
-      local_90.primCount = (int)pGVar14->triCount;
-      local_90.baseIndex = (int)pGVar14->baseIndex;
+      R_FlushStreamSources(state,(uint)pGVar10->vertexCount);
+      GVar2 = context->source->viewStatsTarget;
+      local_90.trackFrameIndex = ((context->source->input).data)->endSwapFrame;
+      local_90.vertexCount = (int)pGVar10->vertexCount;
+      local_90.primCount = (int)pGVar10->triCount;
+      local_90.baseIndex = (int)pGVar10->baseIndex;
       local_90.vertIndexBase = 0;
       if (((int)GVar2 < -0x80) || (0x7f < (int)GVar2)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                            ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
       }
-      pGVar7 = param_2->state;
+      pGVar5 = context->state;
       local_90.primStatsTarget = '\x05';
       local_90.triSource = '\0';
       local_90.viewStatsTarget = (char)GVar2;
-      R_DrawIndexedPrimitive(pGVar3,&local_90);
-      pGVar14 = local_a8->current + 1;
-      local_a8->current = pGVar14;
-      bVar8 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone(local_a8);
-      pGVar11 = pGVar3;
-    } while (((!bVar8) && (pGVar11 = pGVar7, uVar1 == (pGVar14->drawGroup).packed)) &&
-            (iVar9 = R_CheckReserveBuffers(pGVar3), iVar9 != 0));
+      R_DrawIndexedPrimitive(state,&local_90);
+      pGVar10 = local_a8->current + 1;
+      local_a8->current = pGVar10;
+      bVar6 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone(local_a8);
+      state_00 = state;
+    } while (((!bVar6) && (state_00 = pGVar5, uVar1 == (pGVar10->drawGroup).packed)) &&
+            (iVar7 = R_CheckReserveBuffers(state), iVar7 != 0));
   }
-  R_SetPrimType(pGVar11,4);
+  R_SetPrimType(state_00,4);
   return;
 }
 
@@ -11787,26 +11940,27 @@ R_DrawSuperTerrainSurf_Internal<110>(GfxStDrawSurfIter *param_1,GfxCmdBufContext
 /* WARNING: Enum "GfxConstantBufferBinding": Some values do not have unique names */
 
 void __cdecl
-R_DrawSuperTerrainSurf_Internal<111>(GfxStDrawSurfIter *param_1,GfxCmdBufContext *param_2)
+R_DrawSuperTerrainSurf_Internal<111>
+          (GfxStDrawSurfIter *superTerrainSurfIter,GfxCmdBufContext *context)
 
 {
   uint uVar1;
   GfxViewStatsTarget GVar2;
-  GfxCmdBufState *pGVar3;
-  StLightmap *pSVar4;
-  vec4_t *pvVar5;
-  ID3D12Resource *pIVar6;
-  GfxCmdBufState *pGVar7;
-  bool bVar8;
-  int iVar9;
-  GfxConstantBufferDesc *pGVar10;
-  GfxCmdBufState *pGVar11;
-  GfxCmdBufSourceState *pGVar12;
-  StLightmap *pSVar13;
-  GfxStDrawSurf *pGVar14;
-  StGfxSurfaceInfo *pSVar15;
-  float fVar16;
-  float fVar17;
+  GfxCmdBufState *state;
+  StLightmap *pSVar3;
+  vec4_t *orientation;
+  ID3D12Resource *pIVar4;
+  GfxCmdBufState *pGVar5;
+  bool bVar6;
+  int iVar7;
+  GfxConstantBufferDesc *pGVar8;
+  GfxCmdBufState *state_00;
+  GfxCmdBufSourceState *instanceData;
+  StLightmap *pSVar9;
+  GfxStDrawSurf *pGVar10;
+  StGfxSurfaceInfo *pSVar11;
+  float fVar12;
+  float scale;
   undefined1 auStackY_108 [32];
   undefined1 local_b8 [16];
   GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *local_a8;
@@ -11816,33 +11970,33 @@ R_DrawSuperTerrainSurf_Internal<111>(GfxStDrawSurfIter *param_1,GfxCmdBufContext
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_108;
-  pGVar11 = param_2->state;
-  param_2->source->objectPlacement = (GfxPlacement *)0x3;
-  local_a8 = (GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)param_1;
-  R_SetPrimType(pGVar11,0x23);
-  if (pGVar11->vertDeclType != VERTDECL_TERRAIN_LAYER_MASK) {
-    pGVar11->pipelineStateDirty = true;
+  state_00 = context->state;
+  context->source->objectPlacement = (GfxPlacement *)0x3;
+  local_a8 = (GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)superTerrainSurfIter;
+  R_SetPrimType(state_00,0x23);
+  if (state_00->vertDeclType != VERTDECL_TERRAIN_LAYER_MASK) {
+    state_00->pipelineStateDirty = true;
   }
-  local_b8._0_8_ = param_2->source;
-  local_b8._8_8_ = param_2->state;
-  pGVar11->vertDeclType = VERTDECL_TERRAIN_LAYER_MASK;
+  local_b8._0_8_ = context->source;
+  local_b8._8_8_ = context->state;
+  state_00->vertDeclType = VERTDECL_TERRAIN_LAYER_MASK;
   R_SetupPassStableArgsInternal
             ((GfxCmdBufContext *)local_b8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(109)");
-  local_b8._0_8_ = param_2->source;
-  local_b8._8_8_ = param_2->state;
+  local_b8._0_8_ = context->source;
+  local_b8._8_8_ = context->state;
   R_SetupPassPerObjectArgsInternal
             ((GfxCmdBufContext *)local_b8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(110)");
-  pGVar14 = *(GfxStDrawSurf **)param_1;
-  pSVar13 = (StLightmap *)0x0;
-  uVar1 = (pGVar14->drawGroup).packed;
-  iVar9 = R_CheckReserveBuffers(pGVar11);
-  if (iVar9 != 0) {
-    fVar16 = 4096.0;
-    fVar17 = 1.0;
+  pGVar10 = *(GfxStDrawSurf **)superTerrainSurfIter;
+  pSVar9 = (StLightmap *)0x0;
+  uVar1 = (pGVar10->drawGroup).packed;
+  iVar7 = R_CheckReserveBuffers(state_00);
+  if (iVar7 != 0) {
+    fVar12 = 4096.0;
+    scale = 1.0;
     do {
-      if ((s_stGlob.terrain)->surfaceCount <= (uint)pGVar14->surfaceIndex) {
+      if ((s_stGlob.terrain)->surfaceCount <= (uint)pGVar10->surfaceIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x84,ASSERT_TYPE_ASSERT,
@@ -11851,34 +12005,34 @@ R_DrawSuperTerrainSurf_Internal<111>(GfxStDrawSurfIter *param_1,GfxCmdBufContext
                            "stDrawSurf->surfaceIndex doesn\'t index s_stGlob.terrain->surfaceCount\n\t%i not in [0, %i)"
                           );
       }
-      pSVar15 = s_stGlob.surfaceInfos + pGVar14->surfaceIndex;
-      if (pGVar14->indexBuffer == (ID3D12Resource *)0x0) {
+      pSVar11 = s_stGlob.surfaceInfos + pGVar10->surfaceIndex;
+      if (pGVar10->indexBuffer == (ID3D12Resource *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x87,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->indexBuffer)) == 0 ))","%s");
       }
-      pGVar3 = param_2->state;
-      R_SetIndicesWithType(pGVar3,pGVar14->indexBuffer,DXGI_FORMAT_R16_UINT);
+      state = context->state;
+      R_SetIndicesWithType(state,pGVar10->indexBuffer,DXGI_FORMAT_R16_UINT);
       R_SetVertexTextureInternal
-                (pGVar3,5,pSVar15->heightMap,(char *)0x0,
+                (state,5,pSVar11->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(140)");
       R_SetDomainTextureInternal
-                (pGVar3,5,pSVar15->heightMap,(char *)0x0,
+                (state,5,pSVar11->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(144)");
       R_SetPixelTextureInternal
-                (pGVar3,5,pSVar15->heightMap,(char *)0x0,
+                (state,5,pSVar11->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(147)");
       R_SetPixelTextureInternal
-                (pGVar3,6,pSVar15->cutoutMap,(char *)0x0,
+                (state,6,pSVar11->cutoutMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(152)");
-      if (pSVar15->lightmaps == (StLightmap *)0x0) {
+      if (pSVar11->lightmaps == (StLightmap *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0xa4,ASSERT_TYPE_ASSERT,"(surfaceInfo.lightmaps)","%s");
       }
-      pSVar4 = pSVar15->lightmaps;
-      if (pSVar4 != pSVar13) {
-        if (((byte)pGVar3->technique->customSamplerFlags & 7) != 7) {
+      pSVar3 = pSVar11->lightmaps;
+      if (pSVar3 != pSVar9) {
+        if (((byte)state->technique->customSamplerFlags & 7) != 7) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp"
                              ,0xa8,ASSERT_TYPE_ASSERT,
@@ -11886,98 +12040,100 @@ R_DrawSuperTerrainSurf_Internal<111>(GfxStDrawSurfIter *param_1,GfxCmdBufContext
                              ,"%s");
         }
         R_SetPixelTextureInternal
-                  (pGVar3,2,pSVar4->images[0],(char *)0x0,
+                  (state,2,pSVar3->images[0],(char *)0x0,
                    "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(172)");
         R_SetPixelTextureInternal
-                  (pGVar3,3,pSVar4->images[1],(char *)0x0,
+                  (state,3,pSVar3->images[1],(char *)0x0,
                    "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(173)");
         R_SetPixelTextureInternal
-                  (pGVar3,4,pSVar4->images[2],(char *)0x0,
+                  (state,4,pSVar3->images[2],(char *)0x0,
                    "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(174)");
-        pSVar13 = pSVar4;
+        pSVar9 = pSVar3;
       }
-      pGVar10 = R_AllocateConstantBufferBegin(&local_a0,(CmdBufState *)pGVar3,CBUFFER_GENERIC,0x40);
-      pvVar5 = &pSVar15->placement->quat;
-      local_b8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar10->bufferSize >> 0x20);
+      pGVar8 = R_AllocateConstantBufferBegin(&local_a0,(CmdBufState *)state,CBUFFER_GENERIC,0x40);
+      orientation = &pSVar11->placement->quat;
+      local_b8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar8->bufferSize >> 0x20);
       local_b8._8_4_ = 0x30;
-      pGVar12 = (GfxCmdBufSourceState *)((longlong)pGVar10->bufferData + 0xfU & 0xfffffffffffffff0);
-      local_78.v[0] = (int)(fVar16 * pvVar5[1].v[0]);
-      local_78.v[1] = (int)(fVar16 * *(float *)((longlong)pvVar5 + 0x14));
-      local_78.v[2] = (int)(fVar16 * *(float *)((longlong)pvVar5 + 0x18));
-      local_b8._0_8_ = pGVar12;
+      instanceData = (GfxCmdBufSourceState *)
+                     ((longlong)pGVar8->bufferData + 0xfU & 0xfffffffffffffff0);
+      local_78.v[0] = (int)(fVar12 * orientation[1].v[0]);
+      local_78.v[1] = (int)(fVar12 * *(float *)((longlong)orientation + 0x14));
+      local_78.v[2] = (int)(fVar12 * *(float *)((longlong)orientation + 0x18));
+      local_b8._0_8_ = instanceData;
       R_SetPreciseWorldMatrixInstanceDataFromPrecise
-                ((GfxBaseInstanceData *)pGVar12,&local_78,pvVar5,fVar17);
-      *(uint *)((longlong)&(pGVar12->matrices).matrix[0].m + 0x20) = (uint)pGVar14->tileDataIndex;
-      R_AllocateConstantBufferEnd((CmdBufState *)pGVar3,(GfxConstantBufferDesc *)local_b8);
-      *(undefined8 *)&pGVar3->field_0x10 = local_b8._0_8_;
-      *(undefined4 *)&pGVar3->field_0x18 = local_b8._8_4_;
-      *(uint *)pGVar3 = *(uint *)pGVar3 | 1;
-      *(undefined8 *)&pGVar3->field_0x160 = local_b8._0_8_;
-      *(undefined4 *)&pGVar3->field_0x168 = local_b8._8_4_;
-      *(uint *)&pGVar3->field_0x4 = *(uint *)&pGVar3->field_0x4 | 1;
-      *(undefined8 *)&pGVar3->field_0x2b0 = local_b8._0_8_;
-      *(undefined4 *)&pGVar3->field_0x2b8 = local_b8._8_4_;
-      *(uint *)&pGVar3->field_0x8 = *(uint *)&pGVar3->field_0x8 | 1;
-      *(undefined8 *)&pGVar3->field_0x400 = local_b8._0_8_;
-      *(undefined4 *)&pGVar3->field_0x408 = local_b8._8_4_;
-      *(uint *)&pGVar3->field_0xc = *(uint *)&pGVar3->field_0xc | 1;
-      if (pGVar14->vertexBuffer == (ID3D12Resource *)0x0) {
+                ((GfxBaseInstanceData *)instanceData,&local_78,orientation,scale);
+      *(uint *)((longlong)&(instanceData->matrices).matrix[0].m + 0x20) =
+           (uint)pGVar10->tileDataIndex;
+      R_AllocateConstantBufferEnd((CmdBufState *)state,(GfxConstantBufferDesc *)local_b8);
+      *(undefined8 *)&state->field_0x10 = local_b8._0_8_;
+      *(undefined4 *)&state->field_0x18 = local_b8._8_4_;
+      *(uint *)state = *(uint *)state | 1;
+      *(undefined8 *)&state->field_0x160 = local_b8._0_8_;
+      *(undefined4 *)&state->field_0x168 = local_b8._8_4_;
+      *(uint *)&state->field_0x4 = *(uint *)&state->field_0x4 | 1;
+      *(undefined8 *)&state->field_0x2b0 = local_b8._0_8_;
+      *(undefined4 *)&state->field_0x2b8 = local_b8._8_4_;
+      *(uint *)&state->field_0x8 = *(uint *)&state->field_0x8 | 1;
+      *(undefined8 *)&state->field_0x400 = local_b8._0_8_;
+      *(undefined4 *)&state->field_0x408 = local_b8._8_4_;
+      *(uint *)&state->field_0xc = *(uint *)&state->field_0xc | 1;
+      if (pGVar10->vertexBuffer == (ID3D12Resource *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0xbf,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->vertexBuffer)) == 0 ))","%s");
       }
-      if (pGVar3 == (GfxCmdBufState *)0x0) {
+      if (state == (GfxCmdBufState *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x712,
                            ASSERT_TYPE_ASSERT,"(state)","%s");
       }
-      if (((pGVar3->streams[0].buffer != pGVar14->vertexBuffer) || (pGVar3->streams[0].offset != 0))
-         || (pGVar3->streams[0].stride != 8)) {
-        pGVar3->streams[0].buffer = pGVar14->vertexBuffer;
-        pGVar3->streams[0].offset = 0;
-        pGVar3->streams[0].stride = 8;
-        pGVar3->streamVersions[0] = pGVar3->streamVersions[0] + 1;
+      if (((state->streams[0].buffer != pGVar10->vertexBuffer) || (state->streams[0].offset != 0))
+         || (state->streams[0].stride != 8)) {
+        state->streams[0].buffer = pGVar10->vertexBuffer;
+        state->streams[0].offset = 0;
+        state->streams[0].stride = 8;
+        state->streamVersions[0] = state->streamVersions[0] + 1;
       }
-      pIVar6 = pGVar14->layerMaskBuffer;
-      if (pIVar6 != (ID3D12Resource *)0x0) {
-        if (pGVar3 == (GfxCmdBufState *)0x0) {
+      pIVar4 = pGVar10->layerMaskBuffer;
+      if (pIVar4 != (ID3D12Resource *)0x0) {
+        if (state == (GfxCmdBufState *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x712,
                              ASSERT_TYPE_ASSERT,"(state)","%s");
         }
-        if (((pGVar3->streams[1].buffer != pIVar6) || (pGVar3->streams[1].offset != 0)) ||
-           (pGVar3->streams[1].stride != 4)) {
-          pGVar3->streams[1].buffer = pIVar6;
-          pGVar3->streams[1].offset = 0;
-          pGVar3->streams[1].stride = 4;
-          pGVar3->streamVersions[1] = pGVar3->streamVersions[1] + 1;
+        if (((state->streams[1].buffer != pIVar4) || (state->streams[1].offset != 0)) ||
+           (state->streams[1].stride != 4)) {
+          state->streams[1].buffer = pIVar4;
+          state->streams[1].offset = 0;
+          state->streams[1].stride = 4;
+          state->streamVersions[1] = state->streamVersions[1] + 1;
         }
       }
-      R_FlushStreamSources(pGVar3,(uint)pGVar14->vertexCount);
-      GVar2 = param_2->source->viewStatsTarget;
-      local_90.trackFrameIndex = ((param_2->source->input).data)->endSwapFrame;
-      local_90.vertexCount = (int)pGVar14->vertexCount;
-      local_90.primCount = (int)pGVar14->triCount;
-      local_90.baseIndex = (int)pGVar14->baseIndex;
+      R_FlushStreamSources(state,(uint)pGVar10->vertexCount);
+      GVar2 = context->source->viewStatsTarget;
+      local_90.trackFrameIndex = ((context->source->input).data)->endSwapFrame;
+      local_90.vertexCount = (int)pGVar10->vertexCount;
+      local_90.primCount = (int)pGVar10->triCount;
+      local_90.baseIndex = (int)pGVar10->baseIndex;
       local_90.vertIndexBase = 0;
       if (((int)GVar2 < -0x80) || (0x7f < (int)GVar2)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                            ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
       }
-      pGVar7 = param_2->state;
+      pGVar5 = context->state;
       local_90.primStatsTarget = '\x05';
       local_90.triSource = '\0';
       local_90.viewStatsTarget = (char)GVar2;
-      R_DrawIndexedPrimitive(pGVar3,&local_90);
-      pGVar14 = local_a8->current + 1;
-      local_a8->current = pGVar14;
-      bVar8 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone(local_a8);
-      pGVar11 = pGVar3;
-    } while (((!bVar8) && (pGVar11 = pGVar7, uVar1 == (pGVar14->drawGroup).packed)) &&
-            (iVar9 = R_CheckReserveBuffers(pGVar3), iVar9 != 0));
+      R_DrawIndexedPrimitive(state,&local_90);
+      pGVar10 = local_a8->current + 1;
+      local_a8->current = pGVar10;
+      bVar6 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone(local_a8);
+      state_00 = state;
+    } while (((!bVar6) && (state_00 = pGVar5, uVar1 == (pGVar10->drawGroup).packed)) &&
+            (iVar7 = R_CheckReserveBuffers(state), iVar7 != 0));
   }
-  R_SetPrimType(pGVar11,4);
+  R_SetPrimType(state_00,4);
   return;
 }
 
@@ -12007,26 +12163,27 @@ R_DrawSuperTerrainSurf_Internal<111>(GfxStDrawSurfIter *param_1,GfxCmdBufContext
 /* WARNING: Enum "GfxConstantBufferBinding": Some values do not have unique names */
 
 void __cdecl
-R_DrawSuperTerrainSurf_Internal<112>(GfxStDrawSurfIter *param_1,GfxCmdBufContext *param_2)
+R_DrawSuperTerrainSurf_Internal<112>
+          (GfxStDrawSurfIter *superTerrainSurfIter,GfxCmdBufContext *context)
 
 {
   uint uVar1;
   GfxViewStatsTarget GVar2;
-  GfxCmdBufState *pGVar3;
-  StLightmap *pSVar4;
-  vec4_t *pvVar5;
-  ID3D12Resource *pIVar6;
-  GfxCmdBufState *pGVar7;
-  bool bVar8;
-  int iVar9;
-  GfxConstantBufferDesc *pGVar10;
-  GfxCmdBufState *pGVar11;
-  GfxCmdBufSourceState *pGVar12;
-  StLightmap *pSVar13;
-  GfxStDrawSurf *pGVar14;
-  StGfxSurfaceInfo *pSVar15;
-  float fVar16;
-  float fVar17;
+  GfxCmdBufState *state;
+  StLightmap *pSVar3;
+  vec4_t *orientation;
+  ID3D12Resource *pIVar4;
+  GfxCmdBufState *pGVar5;
+  bool bVar6;
+  int iVar7;
+  GfxConstantBufferDesc *pGVar8;
+  GfxCmdBufState *state_00;
+  GfxCmdBufSourceState *instanceData;
+  StLightmap *pSVar9;
+  GfxStDrawSurf *pGVar10;
+  StGfxSurfaceInfo *pSVar11;
+  float fVar12;
+  float scale;
   undefined1 auStackY_108 [32];
   undefined1 local_b8 [16];
   GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *local_a8;
@@ -12036,33 +12193,33 @@ R_DrawSuperTerrainSurf_Internal<112>(GfxStDrawSurfIter *param_1,GfxCmdBufContext
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_108;
-  pGVar11 = param_2->state;
-  param_2->source->objectPlacement = (GfxPlacement *)0x3;
-  local_a8 = (GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)param_1;
-  R_SetPrimType(pGVar11,0x23);
-  if (pGVar11->vertDeclType != VERTDECL_TERRAIN_LAYER_MASK) {
-    pGVar11->pipelineStateDirty = true;
+  state_00 = context->state;
+  context->source->objectPlacement = (GfxPlacement *)0x3;
+  local_a8 = (GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)superTerrainSurfIter;
+  R_SetPrimType(state_00,0x23);
+  if (state_00->vertDeclType != VERTDECL_TERRAIN_LAYER_MASK) {
+    state_00->pipelineStateDirty = true;
   }
-  local_b8._0_8_ = param_2->source;
-  local_b8._8_8_ = param_2->state;
-  pGVar11->vertDeclType = VERTDECL_TERRAIN_LAYER_MASK;
+  local_b8._0_8_ = context->source;
+  local_b8._8_8_ = context->state;
+  state_00->vertDeclType = VERTDECL_TERRAIN_LAYER_MASK;
   R_SetupPassStableArgsInternal
             ((GfxCmdBufContext *)local_b8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(109)");
-  local_b8._0_8_ = param_2->source;
-  local_b8._8_8_ = param_2->state;
+  local_b8._0_8_ = context->source;
+  local_b8._8_8_ = context->state;
   R_SetupPassPerObjectArgsInternal
             ((GfxCmdBufContext *)local_b8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(110)");
-  pGVar14 = *(GfxStDrawSurf **)param_1;
-  pSVar13 = (StLightmap *)0x0;
-  uVar1 = (pGVar14->drawGroup).packed;
-  iVar9 = R_CheckReserveBuffers(pGVar11);
-  if (iVar9 != 0) {
-    fVar16 = 4096.0;
-    fVar17 = 1.0;
+  pGVar10 = *(GfxStDrawSurf **)superTerrainSurfIter;
+  pSVar9 = (StLightmap *)0x0;
+  uVar1 = (pGVar10->drawGroup).packed;
+  iVar7 = R_CheckReserveBuffers(state_00);
+  if (iVar7 != 0) {
+    fVar12 = 4096.0;
+    scale = 1.0;
     do {
-      if ((s_stGlob.terrain)->surfaceCount <= (uint)pGVar14->surfaceIndex) {
+      if ((s_stGlob.terrain)->surfaceCount <= (uint)pGVar10->surfaceIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x84,ASSERT_TYPE_ASSERT,
@@ -12071,37 +12228,37 @@ R_DrawSuperTerrainSurf_Internal<112>(GfxStDrawSurfIter *param_1,GfxCmdBufContext
                            "stDrawSurf->surfaceIndex doesn\'t index s_stGlob.terrain->surfaceCount\n\t%i not in [0, %i)"
                           );
       }
-      pSVar15 = s_stGlob.surfaceInfos + pGVar14->surfaceIndex;
-      if (pGVar14->indexBuffer == (ID3D12Resource *)0x0) {
+      pSVar11 = s_stGlob.surfaceInfos + pGVar10->surfaceIndex;
+      if (pGVar10->indexBuffer == (ID3D12Resource *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x87,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->indexBuffer)) == 0 ))","%s");
       }
-      pGVar3 = param_2->state;
-      R_SetIndicesWithType(pGVar3,pGVar14->indexBuffer,DXGI_FORMAT_R16_UINT);
+      state = context->state;
+      R_SetIndicesWithType(state,pGVar10->indexBuffer,DXGI_FORMAT_R16_UINT);
       R_SetVertexTextureInternal
-                (pGVar3,5,pSVar15->heightMap,(char *)0x0,
+                (state,5,pSVar11->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(140)");
       R_SetDomainTextureInternal
-                (pGVar3,5,pSVar15->heightMap,(char *)0x0,
+                (state,5,pSVar11->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(144)");
       R_SetPixelTextureInternal
-                (pGVar3,5,pSVar15->heightMap,(char *)0x0,
+                (state,5,pSVar11->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(147)");
       R_SetPixelTextureInternal
-                (pGVar3,7,pSVar15->combinedAlbedo,(char *)0x0,
+                (state,7,pSVar11->combinedAlbedo,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(157)");
       R_SetPixelTextureInternal
-                (pGVar3,8,pSVar15->combinedNog,(char *)0x0,
+                (state,8,pSVar11->combinedNog,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(158)");
-      if (pSVar15->lightmaps == (StLightmap *)0x0) {
+      if (pSVar11->lightmaps == (StLightmap *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0xa4,ASSERT_TYPE_ASSERT,"(surfaceInfo.lightmaps)","%s");
       }
-      pSVar4 = pSVar15->lightmaps;
-      if (pSVar4 != pSVar13) {
-        if (((byte)pGVar3->technique->customSamplerFlags & 7) != 7) {
+      pSVar3 = pSVar11->lightmaps;
+      if (pSVar3 != pSVar9) {
+        if (((byte)state->technique->customSamplerFlags & 7) != 7) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp"
                              ,0xa8,ASSERT_TYPE_ASSERT,
@@ -12109,98 +12266,100 @@ R_DrawSuperTerrainSurf_Internal<112>(GfxStDrawSurfIter *param_1,GfxCmdBufContext
                              ,"%s");
         }
         R_SetPixelTextureInternal
-                  (pGVar3,2,pSVar4->images[0],(char *)0x0,
+                  (state,2,pSVar3->images[0],(char *)0x0,
                    "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(172)");
         R_SetPixelTextureInternal
-                  (pGVar3,3,pSVar4->images[1],(char *)0x0,
+                  (state,3,pSVar3->images[1],(char *)0x0,
                    "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(173)");
         R_SetPixelTextureInternal
-                  (pGVar3,4,pSVar4->images[2],(char *)0x0,
+                  (state,4,pSVar3->images[2],(char *)0x0,
                    "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(174)");
-        pSVar13 = pSVar4;
+        pSVar9 = pSVar3;
       }
-      pGVar10 = R_AllocateConstantBufferBegin(&local_a0,(CmdBufState *)pGVar3,CBUFFER_GENERIC,0x40);
-      pvVar5 = &pSVar15->placement->quat;
-      local_b8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar10->bufferSize >> 0x20);
+      pGVar8 = R_AllocateConstantBufferBegin(&local_a0,(CmdBufState *)state,CBUFFER_GENERIC,0x40);
+      orientation = &pSVar11->placement->quat;
+      local_b8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar8->bufferSize >> 0x20);
       local_b8._8_4_ = 0x30;
-      pGVar12 = (GfxCmdBufSourceState *)((longlong)pGVar10->bufferData + 0xfU & 0xfffffffffffffff0);
-      local_78.v[0] = (int)(fVar16 * pvVar5[1].v[0]);
-      local_78.v[1] = (int)(fVar16 * *(float *)((longlong)pvVar5 + 0x14));
-      local_78.v[2] = (int)(fVar16 * *(float *)((longlong)pvVar5 + 0x18));
-      local_b8._0_8_ = pGVar12;
+      instanceData = (GfxCmdBufSourceState *)
+                     ((longlong)pGVar8->bufferData + 0xfU & 0xfffffffffffffff0);
+      local_78.v[0] = (int)(fVar12 * orientation[1].v[0]);
+      local_78.v[1] = (int)(fVar12 * *(float *)((longlong)orientation + 0x14));
+      local_78.v[2] = (int)(fVar12 * *(float *)((longlong)orientation + 0x18));
+      local_b8._0_8_ = instanceData;
       R_SetPreciseWorldMatrixInstanceDataFromPrecise
-                ((GfxBaseInstanceData *)pGVar12,&local_78,pvVar5,fVar17);
-      *(uint *)((longlong)&(pGVar12->matrices).matrix[0].m + 0x20) = (uint)pGVar14->tileDataIndex;
-      R_AllocateConstantBufferEnd((CmdBufState *)pGVar3,(GfxConstantBufferDesc *)local_b8);
-      *(undefined8 *)&pGVar3->field_0x10 = local_b8._0_8_;
-      *(undefined4 *)&pGVar3->field_0x18 = local_b8._8_4_;
-      *(uint *)pGVar3 = *(uint *)pGVar3 | 1;
-      *(undefined8 *)&pGVar3->field_0x160 = local_b8._0_8_;
-      *(undefined4 *)&pGVar3->field_0x168 = local_b8._8_4_;
-      *(uint *)&pGVar3->field_0x4 = *(uint *)&pGVar3->field_0x4 | 1;
-      *(undefined8 *)&pGVar3->field_0x2b0 = local_b8._0_8_;
-      *(undefined4 *)&pGVar3->field_0x2b8 = local_b8._8_4_;
-      *(uint *)&pGVar3->field_0x8 = *(uint *)&pGVar3->field_0x8 | 1;
-      *(undefined8 *)&pGVar3->field_0x400 = local_b8._0_8_;
-      *(undefined4 *)&pGVar3->field_0x408 = local_b8._8_4_;
-      *(uint *)&pGVar3->field_0xc = *(uint *)&pGVar3->field_0xc | 1;
-      if (pGVar14->vertexBuffer == (ID3D12Resource *)0x0) {
+                ((GfxBaseInstanceData *)instanceData,&local_78,orientation,scale);
+      *(uint *)((longlong)&(instanceData->matrices).matrix[0].m + 0x20) =
+           (uint)pGVar10->tileDataIndex;
+      R_AllocateConstantBufferEnd((CmdBufState *)state,(GfxConstantBufferDesc *)local_b8);
+      *(undefined8 *)&state->field_0x10 = local_b8._0_8_;
+      *(undefined4 *)&state->field_0x18 = local_b8._8_4_;
+      *(uint *)state = *(uint *)state | 1;
+      *(undefined8 *)&state->field_0x160 = local_b8._0_8_;
+      *(undefined4 *)&state->field_0x168 = local_b8._8_4_;
+      *(uint *)&state->field_0x4 = *(uint *)&state->field_0x4 | 1;
+      *(undefined8 *)&state->field_0x2b0 = local_b8._0_8_;
+      *(undefined4 *)&state->field_0x2b8 = local_b8._8_4_;
+      *(uint *)&state->field_0x8 = *(uint *)&state->field_0x8 | 1;
+      *(undefined8 *)&state->field_0x400 = local_b8._0_8_;
+      *(undefined4 *)&state->field_0x408 = local_b8._8_4_;
+      *(uint *)&state->field_0xc = *(uint *)&state->field_0xc | 1;
+      if (pGVar10->vertexBuffer == (ID3D12Resource *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0xbf,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->vertexBuffer)) == 0 ))","%s");
       }
-      if (pGVar3 == (GfxCmdBufState *)0x0) {
+      if (state == (GfxCmdBufState *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x712,
                            ASSERT_TYPE_ASSERT,"(state)","%s");
       }
-      if (((pGVar3->streams[0].buffer != pGVar14->vertexBuffer) || (pGVar3->streams[0].offset != 0))
-         || (pGVar3->streams[0].stride != 8)) {
-        pGVar3->streams[0].buffer = pGVar14->vertexBuffer;
-        pGVar3->streams[0].offset = 0;
-        pGVar3->streams[0].stride = 8;
-        pGVar3->streamVersions[0] = pGVar3->streamVersions[0] + 1;
+      if (((state->streams[0].buffer != pGVar10->vertexBuffer) || (state->streams[0].offset != 0))
+         || (state->streams[0].stride != 8)) {
+        state->streams[0].buffer = pGVar10->vertexBuffer;
+        state->streams[0].offset = 0;
+        state->streams[0].stride = 8;
+        state->streamVersions[0] = state->streamVersions[0] + 1;
       }
-      pIVar6 = pGVar14->layerMaskBuffer;
-      if (pIVar6 != (ID3D12Resource *)0x0) {
-        if (pGVar3 == (GfxCmdBufState *)0x0) {
+      pIVar4 = pGVar10->layerMaskBuffer;
+      if (pIVar4 != (ID3D12Resource *)0x0) {
+        if (state == (GfxCmdBufState *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x712,
                              ASSERT_TYPE_ASSERT,"(state)","%s");
         }
-        if (((pGVar3->streams[1].buffer != pIVar6) || (pGVar3->streams[1].offset != 0)) ||
-           (pGVar3->streams[1].stride != 4)) {
-          pGVar3->streams[1].buffer = pIVar6;
-          pGVar3->streams[1].offset = 0;
-          pGVar3->streams[1].stride = 4;
-          pGVar3->streamVersions[1] = pGVar3->streamVersions[1] + 1;
+        if (((state->streams[1].buffer != pIVar4) || (state->streams[1].offset != 0)) ||
+           (state->streams[1].stride != 4)) {
+          state->streams[1].buffer = pIVar4;
+          state->streams[1].offset = 0;
+          state->streams[1].stride = 4;
+          state->streamVersions[1] = state->streamVersions[1] + 1;
         }
       }
-      R_FlushStreamSources(pGVar3,(uint)pGVar14->vertexCount);
-      GVar2 = param_2->source->viewStatsTarget;
-      local_90.trackFrameIndex = ((param_2->source->input).data)->endSwapFrame;
-      local_90.vertexCount = (int)pGVar14->vertexCount;
-      local_90.primCount = (int)pGVar14->triCount;
-      local_90.baseIndex = (int)pGVar14->baseIndex;
+      R_FlushStreamSources(state,(uint)pGVar10->vertexCount);
+      GVar2 = context->source->viewStatsTarget;
+      local_90.trackFrameIndex = ((context->source->input).data)->endSwapFrame;
+      local_90.vertexCount = (int)pGVar10->vertexCount;
+      local_90.primCount = (int)pGVar10->triCount;
+      local_90.baseIndex = (int)pGVar10->baseIndex;
       local_90.vertIndexBase = 0;
       if (((int)GVar2 < -0x80) || (0x7f < (int)GVar2)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                            ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
       }
-      pGVar7 = param_2->state;
+      pGVar5 = context->state;
       local_90.primStatsTarget = '\x05';
       local_90.triSource = '\0';
       local_90.viewStatsTarget = (char)GVar2;
-      R_DrawIndexedPrimitive(pGVar3,&local_90);
-      pGVar14 = local_a8->current + 1;
-      local_a8->current = pGVar14;
-      bVar8 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone(local_a8);
-      pGVar11 = pGVar3;
-    } while (((!bVar8) && (pGVar11 = pGVar7, uVar1 == (pGVar14->drawGroup).packed)) &&
-            (iVar9 = R_CheckReserveBuffers(pGVar3), iVar9 != 0));
+      R_DrawIndexedPrimitive(state,&local_90);
+      pGVar10 = local_a8->current + 1;
+      local_a8->current = pGVar10;
+      bVar6 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone(local_a8);
+      state_00 = state;
+    } while (((!bVar6) && (state_00 = pGVar5, uVar1 == (pGVar10->drawGroup).packed)) &&
+            (iVar7 = R_CheckReserveBuffers(state), iVar7 != 0));
   }
-  R_SetPrimType(pGVar11,4);
+  R_SetPrimType(state_00,4);
   return;
 }
 
@@ -12230,26 +12389,27 @@ R_DrawSuperTerrainSurf_Internal<112>(GfxStDrawSurfIter *param_1,GfxCmdBufContext
 /* WARNING: Enum "GfxConstantBufferBinding": Some values do not have unique names */
 
 void __cdecl
-R_DrawSuperTerrainSurf_Internal<113>(GfxStDrawSurfIter *param_1,GfxCmdBufContext *param_2)
+R_DrawSuperTerrainSurf_Internal<113>
+          (GfxStDrawSurfIter *superTerrainSurfIter,GfxCmdBufContext *context)
 
 {
   uint uVar1;
   GfxViewStatsTarget GVar2;
-  GfxCmdBufState *pGVar3;
-  StLightmap *pSVar4;
-  vec4_t *pvVar5;
-  ID3D12Resource *pIVar6;
-  GfxCmdBufState *pGVar7;
-  bool bVar8;
-  int iVar9;
-  GfxConstantBufferDesc *pGVar10;
-  GfxCmdBufState *pGVar11;
-  GfxCmdBufSourceState *pGVar12;
-  StLightmap *pSVar13;
-  GfxStDrawSurf *pGVar14;
-  StGfxSurfaceInfo *pSVar15;
-  float fVar16;
-  float fVar17;
+  GfxCmdBufState *state;
+  StLightmap *pSVar3;
+  vec4_t *orientation;
+  ID3D12Resource *pIVar4;
+  GfxCmdBufState *pGVar5;
+  bool bVar6;
+  int iVar7;
+  GfxConstantBufferDesc *pGVar8;
+  GfxCmdBufState *state_00;
+  GfxCmdBufSourceState *instanceData;
+  StLightmap *pSVar9;
+  GfxStDrawSurf *pGVar10;
+  StGfxSurfaceInfo *pSVar11;
+  float fVar12;
+  float scale;
   undefined1 auStackY_108 [32];
   undefined1 local_b8 [16];
   GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *local_a8;
@@ -12259,33 +12419,33 @@ R_DrawSuperTerrainSurf_Internal<113>(GfxStDrawSurfIter *param_1,GfxCmdBufContext
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_108;
-  pGVar11 = param_2->state;
-  param_2->source->objectPlacement = (GfxPlacement *)0x3;
-  local_a8 = (GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)param_1;
-  R_SetPrimType(pGVar11,0x23);
-  if (pGVar11->vertDeclType != VERTDECL_TERRAIN_LAYER_MASK) {
-    pGVar11->pipelineStateDirty = true;
+  state_00 = context->state;
+  context->source->objectPlacement = (GfxPlacement *)0x3;
+  local_a8 = (GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)superTerrainSurfIter;
+  R_SetPrimType(state_00,0x23);
+  if (state_00->vertDeclType != VERTDECL_TERRAIN_LAYER_MASK) {
+    state_00->pipelineStateDirty = true;
   }
-  local_b8._0_8_ = param_2->source;
-  local_b8._8_8_ = param_2->state;
-  pGVar11->vertDeclType = VERTDECL_TERRAIN_LAYER_MASK;
+  local_b8._0_8_ = context->source;
+  local_b8._8_8_ = context->state;
+  state_00->vertDeclType = VERTDECL_TERRAIN_LAYER_MASK;
   R_SetupPassStableArgsInternal
             ((GfxCmdBufContext *)local_b8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(109)");
-  local_b8._0_8_ = param_2->source;
-  local_b8._8_8_ = param_2->state;
+  local_b8._0_8_ = context->source;
+  local_b8._8_8_ = context->state;
   R_SetupPassPerObjectArgsInternal
             ((GfxCmdBufContext *)local_b8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(110)");
-  pGVar14 = *(GfxStDrawSurf **)param_1;
-  pSVar13 = (StLightmap *)0x0;
-  uVar1 = (pGVar14->drawGroup).packed;
-  iVar9 = R_CheckReserveBuffers(pGVar11);
-  if (iVar9 != 0) {
-    fVar16 = 4096.0;
-    fVar17 = 1.0;
+  pGVar10 = *(GfxStDrawSurf **)superTerrainSurfIter;
+  pSVar9 = (StLightmap *)0x0;
+  uVar1 = (pGVar10->drawGroup).packed;
+  iVar7 = R_CheckReserveBuffers(state_00);
+  if (iVar7 != 0) {
+    fVar12 = 4096.0;
+    scale = 1.0;
     do {
-      if ((s_stGlob.terrain)->surfaceCount <= (uint)pGVar14->surfaceIndex) {
+      if ((s_stGlob.terrain)->surfaceCount <= (uint)pGVar10->surfaceIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x84,ASSERT_TYPE_ASSERT,
@@ -12294,40 +12454,40 @@ R_DrawSuperTerrainSurf_Internal<113>(GfxStDrawSurfIter *param_1,GfxCmdBufContext
                            "stDrawSurf->surfaceIndex doesn\'t index s_stGlob.terrain->surfaceCount\n\t%i not in [0, %i)"
                           );
       }
-      pSVar15 = s_stGlob.surfaceInfos + pGVar14->surfaceIndex;
-      if (pGVar14->indexBuffer == (ID3D12Resource *)0x0) {
+      pSVar11 = s_stGlob.surfaceInfos + pGVar10->surfaceIndex;
+      if (pGVar10->indexBuffer == (ID3D12Resource *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x87,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->indexBuffer)) == 0 ))","%s");
       }
-      pGVar3 = param_2->state;
-      R_SetIndicesWithType(pGVar3,pGVar14->indexBuffer,DXGI_FORMAT_R16_UINT);
+      state = context->state;
+      R_SetIndicesWithType(state,pGVar10->indexBuffer,DXGI_FORMAT_R16_UINT);
       R_SetVertexTextureInternal
-                (pGVar3,5,pSVar15->heightMap,(char *)0x0,
+                (state,5,pSVar11->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(140)");
       R_SetDomainTextureInternal
-                (pGVar3,5,pSVar15->heightMap,(char *)0x0,
+                (state,5,pSVar11->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(144)");
       R_SetPixelTextureInternal
-                (pGVar3,5,pSVar15->heightMap,(char *)0x0,
+                (state,5,pSVar11->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(147)");
       R_SetPixelTextureInternal
-                (pGVar3,6,pSVar15->cutoutMap,(char *)0x0,
+                (state,6,pSVar11->cutoutMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(152)");
       R_SetPixelTextureInternal
-                (pGVar3,7,pSVar15->combinedAlbedo,(char *)0x0,
+                (state,7,pSVar11->combinedAlbedo,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(157)");
       R_SetPixelTextureInternal
-                (pGVar3,8,pSVar15->combinedNog,(char *)0x0,
+                (state,8,pSVar11->combinedNog,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(158)");
-      if (pSVar15->lightmaps == (StLightmap *)0x0) {
+      if (pSVar11->lightmaps == (StLightmap *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0xa4,ASSERT_TYPE_ASSERT,"(surfaceInfo.lightmaps)","%s");
       }
-      pSVar4 = pSVar15->lightmaps;
-      if (pSVar4 != pSVar13) {
-        if (((byte)pGVar3->technique->customSamplerFlags & 7) != 7) {
+      pSVar3 = pSVar11->lightmaps;
+      if (pSVar3 != pSVar9) {
+        if (((byte)state->technique->customSamplerFlags & 7) != 7) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp"
                              ,0xa8,ASSERT_TYPE_ASSERT,
@@ -12335,98 +12495,100 @@ R_DrawSuperTerrainSurf_Internal<113>(GfxStDrawSurfIter *param_1,GfxCmdBufContext
                              ,"%s");
         }
         R_SetPixelTextureInternal
-                  (pGVar3,2,pSVar4->images[0],(char *)0x0,
+                  (state,2,pSVar3->images[0],(char *)0x0,
                    "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(172)");
         R_SetPixelTextureInternal
-                  (pGVar3,3,pSVar4->images[1],(char *)0x0,
+                  (state,3,pSVar3->images[1],(char *)0x0,
                    "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(173)");
         R_SetPixelTextureInternal
-                  (pGVar3,4,pSVar4->images[2],(char *)0x0,
+                  (state,4,pSVar3->images[2],(char *)0x0,
                    "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(174)");
-        pSVar13 = pSVar4;
+        pSVar9 = pSVar3;
       }
-      pGVar10 = R_AllocateConstantBufferBegin(&local_a0,(CmdBufState *)pGVar3,CBUFFER_GENERIC,0x40);
-      pvVar5 = &pSVar15->placement->quat;
-      local_b8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar10->bufferSize >> 0x20);
+      pGVar8 = R_AllocateConstantBufferBegin(&local_a0,(CmdBufState *)state,CBUFFER_GENERIC,0x40);
+      orientation = &pSVar11->placement->quat;
+      local_b8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar8->bufferSize >> 0x20);
       local_b8._8_4_ = 0x30;
-      pGVar12 = (GfxCmdBufSourceState *)((longlong)pGVar10->bufferData + 0xfU & 0xfffffffffffffff0);
-      local_78.v[0] = (int)(fVar16 * pvVar5[1].v[0]);
-      local_78.v[1] = (int)(fVar16 * *(float *)((longlong)pvVar5 + 0x14));
-      local_78.v[2] = (int)(fVar16 * *(float *)((longlong)pvVar5 + 0x18));
-      local_b8._0_8_ = pGVar12;
+      instanceData = (GfxCmdBufSourceState *)
+                     ((longlong)pGVar8->bufferData + 0xfU & 0xfffffffffffffff0);
+      local_78.v[0] = (int)(fVar12 * orientation[1].v[0]);
+      local_78.v[1] = (int)(fVar12 * *(float *)((longlong)orientation + 0x14));
+      local_78.v[2] = (int)(fVar12 * *(float *)((longlong)orientation + 0x18));
+      local_b8._0_8_ = instanceData;
       R_SetPreciseWorldMatrixInstanceDataFromPrecise
-                ((GfxBaseInstanceData *)pGVar12,&local_78,pvVar5,fVar17);
-      *(uint *)((longlong)&(pGVar12->matrices).matrix[0].m + 0x20) = (uint)pGVar14->tileDataIndex;
-      R_AllocateConstantBufferEnd((CmdBufState *)pGVar3,(GfxConstantBufferDesc *)local_b8);
-      *(undefined8 *)&pGVar3->field_0x10 = local_b8._0_8_;
-      *(undefined4 *)&pGVar3->field_0x18 = local_b8._8_4_;
-      *(uint *)pGVar3 = *(uint *)pGVar3 | 1;
-      *(undefined8 *)&pGVar3->field_0x160 = local_b8._0_8_;
-      *(undefined4 *)&pGVar3->field_0x168 = local_b8._8_4_;
-      *(uint *)&pGVar3->field_0x4 = *(uint *)&pGVar3->field_0x4 | 1;
-      *(undefined8 *)&pGVar3->field_0x2b0 = local_b8._0_8_;
-      *(undefined4 *)&pGVar3->field_0x2b8 = local_b8._8_4_;
-      *(uint *)&pGVar3->field_0x8 = *(uint *)&pGVar3->field_0x8 | 1;
-      *(undefined8 *)&pGVar3->field_0x400 = local_b8._0_8_;
-      *(undefined4 *)&pGVar3->field_0x408 = local_b8._8_4_;
-      *(uint *)&pGVar3->field_0xc = *(uint *)&pGVar3->field_0xc | 1;
-      if (pGVar14->vertexBuffer == (ID3D12Resource *)0x0) {
+                ((GfxBaseInstanceData *)instanceData,&local_78,orientation,scale);
+      *(uint *)((longlong)&(instanceData->matrices).matrix[0].m + 0x20) =
+           (uint)pGVar10->tileDataIndex;
+      R_AllocateConstantBufferEnd((CmdBufState *)state,(GfxConstantBufferDesc *)local_b8);
+      *(undefined8 *)&state->field_0x10 = local_b8._0_8_;
+      *(undefined4 *)&state->field_0x18 = local_b8._8_4_;
+      *(uint *)state = *(uint *)state | 1;
+      *(undefined8 *)&state->field_0x160 = local_b8._0_8_;
+      *(undefined4 *)&state->field_0x168 = local_b8._8_4_;
+      *(uint *)&state->field_0x4 = *(uint *)&state->field_0x4 | 1;
+      *(undefined8 *)&state->field_0x2b0 = local_b8._0_8_;
+      *(undefined4 *)&state->field_0x2b8 = local_b8._8_4_;
+      *(uint *)&state->field_0x8 = *(uint *)&state->field_0x8 | 1;
+      *(undefined8 *)&state->field_0x400 = local_b8._0_8_;
+      *(undefined4 *)&state->field_0x408 = local_b8._8_4_;
+      *(uint *)&state->field_0xc = *(uint *)&state->field_0xc | 1;
+      if (pGVar10->vertexBuffer == (ID3D12Resource *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0xbf,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->vertexBuffer)) == 0 ))","%s");
       }
-      if (pGVar3 == (GfxCmdBufState *)0x0) {
+      if (state == (GfxCmdBufState *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x712,
                            ASSERT_TYPE_ASSERT,"(state)","%s");
       }
-      if (((pGVar3->streams[0].buffer != pGVar14->vertexBuffer) || (pGVar3->streams[0].offset != 0))
-         || (pGVar3->streams[0].stride != 8)) {
-        pGVar3->streams[0].buffer = pGVar14->vertexBuffer;
-        pGVar3->streams[0].offset = 0;
-        pGVar3->streams[0].stride = 8;
-        pGVar3->streamVersions[0] = pGVar3->streamVersions[0] + 1;
+      if (((state->streams[0].buffer != pGVar10->vertexBuffer) || (state->streams[0].offset != 0))
+         || (state->streams[0].stride != 8)) {
+        state->streams[0].buffer = pGVar10->vertexBuffer;
+        state->streams[0].offset = 0;
+        state->streams[0].stride = 8;
+        state->streamVersions[0] = state->streamVersions[0] + 1;
       }
-      pIVar6 = pGVar14->layerMaskBuffer;
-      if (pIVar6 != (ID3D12Resource *)0x0) {
-        if (pGVar3 == (GfxCmdBufState *)0x0) {
+      pIVar4 = pGVar10->layerMaskBuffer;
+      if (pIVar4 != (ID3D12Resource *)0x0) {
+        if (state == (GfxCmdBufState *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x712,
                              ASSERT_TYPE_ASSERT,"(state)","%s");
         }
-        if (((pGVar3->streams[1].buffer != pIVar6) || (pGVar3->streams[1].offset != 0)) ||
-           (pGVar3->streams[1].stride != 4)) {
-          pGVar3->streams[1].buffer = pIVar6;
-          pGVar3->streams[1].offset = 0;
-          pGVar3->streams[1].stride = 4;
-          pGVar3->streamVersions[1] = pGVar3->streamVersions[1] + 1;
+        if (((state->streams[1].buffer != pIVar4) || (state->streams[1].offset != 0)) ||
+           (state->streams[1].stride != 4)) {
+          state->streams[1].buffer = pIVar4;
+          state->streams[1].offset = 0;
+          state->streams[1].stride = 4;
+          state->streamVersions[1] = state->streamVersions[1] + 1;
         }
       }
-      R_FlushStreamSources(pGVar3,(uint)pGVar14->vertexCount);
-      GVar2 = param_2->source->viewStatsTarget;
-      local_90.trackFrameIndex = ((param_2->source->input).data)->endSwapFrame;
-      local_90.vertexCount = (int)pGVar14->vertexCount;
-      local_90.primCount = (int)pGVar14->triCount;
-      local_90.baseIndex = (int)pGVar14->baseIndex;
+      R_FlushStreamSources(state,(uint)pGVar10->vertexCount);
+      GVar2 = context->source->viewStatsTarget;
+      local_90.trackFrameIndex = ((context->source->input).data)->endSwapFrame;
+      local_90.vertexCount = (int)pGVar10->vertexCount;
+      local_90.primCount = (int)pGVar10->triCount;
+      local_90.baseIndex = (int)pGVar10->baseIndex;
       local_90.vertIndexBase = 0;
       if (((int)GVar2 < -0x80) || (0x7f < (int)GVar2)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                            ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
       }
-      pGVar7 = param_2->state;
+      pGVar5 = context->state;
       local_90.primStatsTarget = '\x05';
       local_90.triSource = '\0';
       local_90.viewStatsTarget = (char)GVar2;
-      R_DrawIndexedPrimitive(pGVar3,&local_90);
-      pGVar14 = local_a8->current + 1;
-      local_a8->current = pGVar14;
-      bVar8 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone(local_a8);
-      pGVar11 = pGVar3;
-    } while (((!bVar8) && (pGVar11 = pGVar7, uVar1 == (pGVar14->drawGroup).packed)) &&
-            (iVar9 = R_CheckReserveBuffers(pGVar3), iVar9 != 0));
+      R_DrawIndexedPrimitive(state,&local_90);
+      pGVar10 = local_a8->current + 1;
+      local_a8->current = pGVar10;
+      bVar6 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone(local_a8);
+      state_00 = state;
+    } while (((!bVar6) && (state_00 = pGVar5, uVar1 == (pGVar10->drawGroup).packed)) &&
+            (iVar7 = R_CheckReserveBuffers(state), iVar7 != 0));
   }
-  R_SetPrimType(pGVar11,4);
+  R_SetPrimType(state_00,4);
   return;
 }
 
@@ -12456,26 +12618,27 @@ R_DrawSuperTerrainSurf_Internal<113>(GfxStDrawSurfIter *param_1,GfxCmdBufContext
 /* WARNING: Enum "GfxConstantBufferBinding": Some values do not have unique names */
 
 void __cdecl
-R_DrawSuperTerrainSurf_Internal<114>(GfxStDrawSurfIter *param_1,GfxCmdBufContext *param_2)
+R_DrawSuperTerrainSurf_Internal<114>
+          (GfxStDrawSurfIter *superTerrainSurfIter,GfxCmdBufContext *context)
 
 {
   uint uVar1;
   GfxViewStatsTarget GVar2;
-  GfxCmdBufState *pGVar3;
-  StLightmap *pSVar4;
-  vec4_t *pvVar5;
-  ID3D12Resource *pIVar6;
-  GfxCmdBufState *pGVar7;
-  bool bVar8;
-  int iVar9;
-  GfxConstantBufferDesc *pGVar10;
-  GfxCmdBufState *pGVar11;
-  GfxCmdBufSourceState *pGVar12;
-  StLightmap *pSVar13;
-  GfxStDrawSurf *pGVar14;
-  StGfxSurfaceInfo *pSVar15;
-  float fVar16;
-  float fVar17;
+  GfxCmdBufState *state;
+  StLightmap *pSVar3;
+  vec4_t *orientation;
+  ID3D12Resource *pIVar4;
+  GfxCmdBufState *pGVar5;
+  bool bVar6;
+  int iVar7;
+  GfxConstantBufferDesc *pGVar8;
+  GfxCmdBufState *state_00;
+  GfxCmdBufSourceState *instanceData;
+  StLightmap *pSVar9;
+  GfxStDrawSurf *pGVar10;
+  StGfxSurfaceInfo *pSVar11;
+  float fVar12;
+  float scale;
   undefined1 auStackY_108 [32];
   undefined1 local_b8 [16];
   GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *local_a8;
@@ -12485,33 +12648,33 @@ R_DrawSuperTerrainSurf_Internal<114>(GfxStDrawSurfIter *param_1,GfxCmdBufContext
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_108;
-  pGVar11 = param_2->state;
-  param_2->source->objectPlacement = (GfxPlacement *)0x3;
-  local_a8 = (GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)param_1;
-  R_SetPrimType(pGVar11,0x23);
-  if (pGVar11->vertDeclType != VERTDECL_TERRAIN_GPU_GEN_LAYER_MASK_STREAM) {
-    pGVar11->pipelineStateDirty = true;
+  state_00 = context->state;
+  context->source->objectPlacement = (GfxPlacement *)0x3;
+  local_a8 = (GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)superTerrainSurfIter;
+  R_SetPrimType(state_00,0x23);
+  if (state_00->vertDeclType != VERTDECL_TERRAIN_GPU_GEN_LAYER_MASK_STREAM) {
+    state_00->pipelineStateDirty = true;
   }
-  local_b8._0_8_ = param_2->source;
-  local_b8._8_8_ = param_2->state;
-  pGVar11->vertDeclType = VERTDECL_TERRAIN_GPU_GEN_LAYER_MASK_STREAM;
+  local_b8._0_8_ = context->source;
+  local_b8._8_8_ = context->state;
+  state_00->vertDeclType = VERTDECL_TERRAIN_GPU_GEN_LAYER_MASK_STREAM;
   R_SetupPassStableArgsInternal
             ((GfxCmdBufContext *)local_b8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(109)");
-  local_b8._0_8_ = param_2->source;
-  local_b8._8_8_ = param_2->state;
+  local_b8._0_8_ = context->source;
+  local_b8._8_8_ = context->state;
   R_SetupPassPerObjectArgsInternal
             ((GfxCmdBufContext *)local_b8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(110)");
-  pGVar14 = *(GfxStDrawSurf **)param_1;
-  pSVar13 = (StLightmap *)0x0;
-  uVar1 = (pGVar14->drawGroup).packed;
-  iVar9 = R_CheckReserveBuffers(pGVar11);
-  if (iVar9 != 0) {
-    fVar16 = 4096.0;
-    fVar17 = 1.0;
+  pGVar10 = *(GfxStDrawSurf **)superTerrainSurfIter;
+  pSVar9 = (StLightmap *)0x0;
+  uVar1 = (pGVar10->drawGroup).packed;
+  iVar7 = R_CheckReserveBuffers(state_00);
+  if (iVar7 != 0) {
+    fVar12 = 4096.0;
+    scale = 1.0;
     do {
-      if ((s_stGlob.terrain)->surfaceCount <= (uint)pGVar14->surfaceIndex) {
+      if ((s_stGlob.terrain)->surfaceCount <= (uint)pGVar10->surfaceIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x84,ASSERT_TYPE_ASSERT,
@@ -12520,31 +12683,31 @@ R_DrawSuperTerrainSurf_Internal<114>(GfxStDrawSurfIter *param_1,GfxCmdBufContext
                            "stDrawSurf->surfaceIndex doesn\'t index s_stGlob.terrain->surfaceCount\n\t%i not in [0, %i)"
                           );
       }
-      pSVar15 = s_stGlob.surfaceInfos + pGVar14->surfaceIndex;
-      if (pGVar14->indexBuffer == (ID3D12Resource *)0x0) {
+      pSVar11 = s_stGlob.surfaceInfos + pGVar10->surfaceIndex;
+      if (pGVar10->indexBuffer == (ID3D12Resource *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x87,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->indexBuffer)) == 0 ))","%s");
       }
-      pGVar3 = param_2->state;
-      R_SetIndicesWithType(pGVar3,pGVar14->indexBuffer,DXGI_FORMAT_R16_UINT);
+      state = context->state;
+      R_SetIndicesWithType(state,pGVar10->indexBuffer,DXGI_FORMAT_R16_UINT);
       R_SetVertexTextureInternal
-                (pGVar3,5,pSVar15->heightMap,(char *)0x0,
+                (state,5,pSVar11->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(140)");
       R_SetDomainTextureInternal
-                (pGVar3,5,pSVar15->heightMap,(char *)0x0,
+                (state,5,pSVar11->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(144)");
       R_SetPixelTextureInternal
-                (pGVar3,5,pSVar15->heightMap,(char *)0x0,
+                (state,5,pSVar11->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(147)");
-      if (pSVar15->lightmaps == (StLightmap *)0x0) {
+      if (pSVar11->lightmaps == (StLightmap *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0xa4,ASSERT_TYPE_ASSERT,"(surfaceInfo.lightmaps)","%s");
       }
-      pSVar4 = pSVar15->lightmaps;
-      if (pSVar4 != pSVar13) {
-        if (((byte)pGVar3->technique->customSamplerFlags & 7) != 7) {
+      pSVar3 = pSVar11->lightmaps;
+      if (pSVar3 != pSVar9) {
+        if (((byte)state->technique->customSamplerFlags & 7) != 7) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp"
                              ,0xa8,ASSERT_TYPE_ASSERT,
@@ -12552,98 +12715,100 @@ R_DrawSuperTerrainSurf_Internal<114>(GfxStDrawSurfIter *param_1,GfxCmdBufContext
                              ,"%s");
         }
         R_SetPixelTextureInternal
-                  (pGVar3,2,pSVar4->images[0],(char *)0x0,
+                  (state,2,pSVar3->images[0],(char *)0x0,
                    "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(172)");
         R_SetPixelTextureInternal
-                  (pGVar3,3,pSVar4->images[1],(char *)0x0,
+                  (state,3,pSVar3->images[1],(char *)0x0,
                    "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(173)");
         R_SetPixelTextureInternal
-                  (pGVar3,4,pSVar4->images[2],(char *)0x0,
+                  (state,4,pSVar3->images[2],(char *)0x0,
                    "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(174)");
-        pSVar13 = pSVar4;
+        pSVar9 = pSVar3;
       }
-      pGVar10 = R_AllocateConstantBufferBegin(&local_a0,(CmdBufState *)pGVar3,CBUFFER_GENERIC,0x40);
-      pvVar5 = &pSVar15->placement->quat;
-      local_b8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar10->bufferSize >> 0x20);
+      pGVar8 = R_AllocateConstantBufferBegin(&local_a0,(CmdBufState *)state,CBUFFER_GENERIC,0x40);
+      orientation = &pSVar11->placement->quat;
+      local_b8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar8->bufferSize >> 0x20);
       local_b8._8_4_ = 0x30;
-      pGVar12 = (GfxCmdBufSourceState *)((longlong)pGVar10->bufferData + 0xfU & 0xfffffffffffffff0);
-      local_78.v[0] = (int)(fVar16 * pvVar5[1].v[0]);
-      local_78.v[1] = (int)(fVar16 * *(float *)((longlong)pvVar5 + 0x14));
-      local_78.v[2] = (int)(fVar16 * *(float *)((longlong)pvVar5 + 0x18));
-      local_b8._0_8_ = pGVar12;
+      instanceData = (GfxCmdBufSourceState *)
+                     ((longlong)pGVar8->bufferData + 0xfU & 0xfffffffffffffff0);
+      local_78.v[0] = (int)(fVar12 * orientation[1].v[0]);
+      local_78.v[1] = (int)(fVar12 * *(float *)((longlong)orientation + 0x14));
+      local_78.v[2] = (int)(fVar12 * *(float *)((longlong)orientation + 0x18));
+      local_b8._0_8_ = instanceData;
       R_SetPreciseWorldMatrixInstanceDataFromPrecise
-                ((GfxBaseInstanceData *)pGVar12,&local_78,pvVar5,fVar17);
-      *(uint *)((longlong)&(pGVar12->matrices).matrix[0].m + 0x20) = (uint)pGVar14->tileDataIndex;
-      R_AllocateConstantBufferEnd((CmdBufState *)pGVar3,(GfxConstantBufferDesc *)local_b8);
-      *(undefined8 *)&pGVar3->field_0x10 = local_b8._0_8_;
-      *(undefined4 *)&pGVar3->field_0x18 = local_b8._8_4_;
-      *(uint *)pGVar3 = *(uint *)pGVar3 | 1;
-      *(undefined8 *)&pGVar3->field_0x160 = local_b8._0_8_;
-      *(undefined4 *)&pGVar3->field_0x168 = local_b8._8_4_;
-      *(uint *)&pGVar3->field_0x4 = *(uint *)&pGVar3->field_0x4 | 1;
-      *(undefined8 *)&pGVar3->field_0x2b0 = local_b8._0_8_;
-      *(undefined4 *)&pGVar3->field_0x2b8 = local_b8._8_4_;
-      *(uint *)&pGVar3->field_0x8 = *(uint *)&pGVar3->field_0x8 | 1;
-      *(undefined8 *)&pGVar3->field_0x400 = local_b8._0_8_;
-      *(undefined4 *)&pGVar3->field_0x408 = local_b8._8_4_;
-      *(uint *)&pGVar3->field_0xc = *(uint *)&pGVar3->field_0xc | 1;
-      if (pGVar14->vertexBuffer == (ID3D12Resource *)0x0) {
+                ((GfxBaseInstanceData *)instanceData,&local_78,orientation,scale);
+      *(uint *)((longlong)&(instanceData->matrices).matrix[0].m + 0x20) =
+           (uint)pGVar10->tileDataIndex;
+      R_AllocateConstantBufferEnd((CmdBufState *)state,(GfxConstantBufferDesc *)local_b8);
+      *(undefined8 *)&state->field_0x10 = local_b8._0_8_;
+      *(undefined4 *)&state->field_0x18 = local_b8._8_4_;
+      *(uint *)state = *(uint *)state | 1;
+      *(undefined8 *)&state->field_0x160 = local_b8._0_8_;
+      *(undefined4 *)&state->field_0x168 = local_b8._8_4_;
+      *(uint *)&state->field_0x4 = *(uint *)&state->field_0x4 | 1;
+      *(undefined8 *)&state->field_0x2b0 = local_b8._0_8_;
+      *(undefined4 *)&state->field_0x2b8 = local_b8._8_4_;
+      *(uint *)&state->field_0x8 = *(uint *)&state->field_0x8 | 1;
+      *(undefined8 *)&state->field_0x400 = local_b8._0_8_;
+      *(undefined4 *)&state->field_0x408 = local_b8._8_4_;
+      *(uint *)&state->field_0xc = *(uint *)&state->field_0xc | 1;
+      if (pGVar10->vertexBuffer == (ID3D12Resource *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0xbf,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->vertexBuffer)) == 0 ))","%s");
       }
-      if (pGVar3 == (GfxCmdBufState *)0x0) {
+      if (state == (GfxCmdBufState *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x712,
                            ASSERT_TYPE_ASSERT,"(state)","%s");
       }
-      if (((pGVar3->streams[0].buffer != pGVar14->vertexBuffer) || (pGVar3->streams[0].offset != 0))
-         || (pGVar3->streams[0].stride != 4)) {
-        pGVar3->streams[0].buffer = pGVar14->vertexBuffer;
-        pGVar3->streams[0].offset = 0;
-        pGVar3->streams[0].stride = 4;
-        pGVar3->streamVersions[0] = pGVar3->streamVersions[0] + 1;
+      if (((state->streams[0].buffer != pGVar10->vertexBuffer) || (state->streams[0].offset != 0))
+         || (state->streams[0].stride != 4)) {
+        state->streams[0].buffer = pGVar10->vertexBuffer;
+        state->streams[0].offset = 0;
+        state->streams[0].stride = 4;
+        state->streamVersions[0] = state->streamVersions[0] + 1;
       }
-      pIVar6 = pGVar14->layerMaskBuffer;
-      if (pIVar6 != (ID3D12Resource *)0x0) {
-        if (pGVar3 == (GfxCmdBufState *)0x0) {
+      pIVar4 = pGVar10->layerMaskBuffer;
+      if (pIVar4 != (ID3D12Resource *)0x0) {
+        if (state == (GfxCmdBufState *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x712,
                              ASSERT_TYPE_ASSERT,"(state)","%s");
         }
-        if (((pGVar3->streams[1].buffer != pIVar6) || (pGVar3->streams[1].offset != 0)) ||
-           (pGVar3->streams[1].stride != 4)) {
-          pGVar3->streams[1].buffer = pIVar6;
-          pGVar3->streams[1].offset = 0;
-          pGVar3->streams[1].stride = 4;
-          pGVar3->streamVersions[1] = pGVar3->streamVersions[1] + 1;
+        if (((state->streams[1].buffer != pIVar4) || (state->streams[1].offset != 0)) ||
+           (state->streams[1].stride != 4)) {
+          state->streams[1].buffer = pIVar4;
+          state->streams[1].offset = 0;
+          state->streams[1].stride = 4;
+          state->streamVersions[1] = state->streamVersions[1] + 1;
         }
       }
-      R_FlushStreamSources(pGVar3,(uint)pGVar14->vertexCount);
-      GVar2 = param_2->source->viewStatsTarget;
-      local_90.trackFrameIndex = ((param_2->source->input).data)->endSwapFrame;
-      local_90.vertexCount = (int)pGVar14->vertexCount;
-      local_90.primCount = (int)pGVar14->triCount;
-      local_90.baseIndex = (int)pGVar14->baseIndex;
+      R_FlushStreamSources(state,(uint)pGVar10->vertexCount);
+      GVar2 = context->source->viewStatsTarget;
+      local_90.trackFrameIndex = ((context->source->input).data)->endSwapFrame;
+      local_90.vertexCount = (int)pGVar10->vertexCount;
+      local_90.primCount = (int)pGVar10->triCount;
+      local_90.baseIndex = (int)pGVar10->baseIndex;
       local_90.vertIndexBase = 0;
       if (((int)GVar2 < -0x80) || (0x7f < (int)GVar2)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                            ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
       }
-      pGVar7 = param_2->state;
+      pGVar5 = context->state;
       local_90.primStatsTarget = '\x05';
       local_90.triSource = '\0';
       local_90.viewStatsTarget = (char)GVar2;
-      R_DrawIndexedPrimitive(pGVar3,&local_90);
-      pGVar14 = local_a8->current + 1;
-      local_a8->current = pGVar14;
-      bVar8 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone(local_a8);
-      pGVar11 = pGVar3;
-    } while (((!bVar8) && (pGVar11 = pGVar7, uVar1 == (pGVar14->drawGroup).packed)) &&
-            (iVar9 = R_CheckReserveBuffers(pGVar3), iVar9 != 0));
+      R_DrawIndexedPrimitive(state,&local_90);
+      pGVar10 = local_a8->current + 1;
+      local_a8->current = pGVar10;
+      bVar6 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone(local_a8);
+      state_00 = state;
+    } while (((!bVar6) && (state_00 = pGVar5, uVar1 == (pGVar10->drawGroup).packed)) &&
+            (iVar7 = R_CheckReserveBuffers(state), iVar7 != 0));
   }
-  R_SetPrimType(pGVar11,4);
+  R_SetPrimType(state_00,4);
   return;
 }
 
@@ -12673,26 +12838,27 @@ R_DrawSuperTerrainSurf_Internal<114>(GfxStDrawSurfIter *param_1,GfxCmdBufContext
 /* WARNING: Enum "GfxConstantBufferBinding": Some values do not have unique names */
 
 void __cdecl
-R_DrawSuperTerrainSurf_Internal<115>(GfxStDrawSurfIter *param_1,GfxCmdBufContext *param_2)
+R_DrawSuperTerrainSurf_Internal<115>
+          (GfxStDrawSurfIter *superTerrainSurfIter,GfxCmdBufContext *context)
 
 {
   uint uVar1;
   GfxViewStatsTarget GVar2;
-  GfxCmdBufState *pGVar3;
-  StLightmap *pSVar4;
-  vec4_t *pvVar5;
-  ID3D12Resource *pIVar6;
-  GfxCmdBufState *pGVar7;
-  bool bVar8;
-  int iVar9;
-  GfxConstantBufferDesc *pGVar10;
-  GfxCmdBufState *pGVar11;
-  GfxCmdBufSourceState *pGVar12;
-  StLightmap *pSVar13;
-  GfxStDrawSurf *pGVar14;
-  StGfxSurfaceInfo *pSVar15;
-  float fVar16;
-  float fVar17;
+  GfxCmdBufState *state;
+  StLightmap *pSVar3;
+  vec4_t *orientation;
+  ID3D12Resource *pIVar4;
+  GfxCmdBufState *pGVar5;
+  bool bVar6;
+  int iVar7;
+  GfxConstantBufferDesc *pGVar8;
+  GfxCmdBufState *state_00;
+  GfxCmdBufSourceState *instanceData;
+  StLightmap *pSVar9;
+  GfxStDrawSurf *pGVar10;
+  StGfxSurfaceInfo *pSVar11;
+  float fVar12;
+  float scale;
   undefined1 auStackY_108 [32];
   undefined1 local_b8 [16];
   GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *local_a8;
@@ -12702,33 +12868,33 @@ R_DrawSuperTerrainSurf_Internal<115>(GfxStDrawSurfIter *param_1,GfxCmdBufContext
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_108;
-  pGVar11 = param_2->state;
-  param_2->source->objectPlacement = (GfxPlacement *)0x3;
-  local_a8 = (GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)param_1;
-  R_SetPrimType(pGVar11,0x23);
-  if (pGVar11->vertDeclType != VERTDECL_TERRAIN_GPU_GEN_LAYER_MASK_STREAM) {
-    pGVar11->pipelineStateDirty = true;
+  state_00 = context->state;
+  context->source->objectPlacement = (GfxPlacement *)0x3;
+  local_a8 = (GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)superTerrainSurfIter;
+  R_SetPrimType(state_00,0x23);
+  if (state_00->vertDeclType != VERTDECL_TERRAIN_GPU_GEN_LAYER_MASK_STREAM) {
+    state_00->pipelineStateDirty = true;
   }
-  local_b8._0_8_ = param_2->source;
-  local_b8._8_8_ = param_2->state;
-  pGVar11->vertDeclType = VERTDECL_TERRAIN_GPU_GEN_LAYER_MASK_STREAM;
+  local_b8._0_8_ = context->source;
+  local_b8._8_8_ = context->state;
+  state_00->vertDeclType = VERTDECL_TERRAIN_GPU_GEN_LAYER_MASK_STREAM;
   R_SetupPassStableArgsInternal
             ((GfxCmdBufContext *)local_b8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(109)");
-  local_b8._0_8_ = param_2->source;
-  local_b8._8_8_ = param_2->state;
+  local_b8._0_8_ = context->source;
+  local_b8._8_8_ = context->state;
   R_SetupPassPerObjectArgsInternal
             ((GfxCmdBufContext *)local_b8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(110)");
-  pGVar14 = *(GfxStDrawSurf **)param_1;
-  pSVar13 = (StLightmap *)0x0;
-  uVar1 = (pGVar14->drawGroup).packed;
-  iVar9 = R_CheckReserveBuffers(pGVar11);
-  if (iVar9 != 0) {
-    fVar16 = 4096.0;
-    fVar17 = 1.0;
+  pGVar10 = *(GfxStDrawSurf **)superTerrainSurfIter;
+  pSVar9 = (StLightmap *)0x0;
+  uVar1 = (pGVar10->drawGroup).packed;
+  iVar7 = R_CheckReserveBuffers(state_00);
+  if (iVar7 != 0) {
+    fVar12 = 4096.0;
+    scale = 1.0;
     do {
-      if ((s_stGlob.terrain)->surfaceCount <= (uint)pGVar14->surfaceIndex) {
+      if ((s_stGlob.terrain)->surfaceCount <= (uint)pGVar10->surfaceIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x84,ASSERT_TYPE_ASSERT,
@@ -12737,34 +12903,34 @@ R_DrawSuperTerrainSurf_Internal<115>(GfxStDrawSurfIter *param_1,GfxCmdBufContext
                            "stDrawSurf->surfaceIndex doesn\'t index s_stGlob.terrain->surfaceCount\n\t%i not in [0, %i)"
                           );
       }
-      pSVar15 = s_stGlob.surfaceInfos + pGVar14->surfaceIndex;
-      if (pGVar14->indexBuffer == (ID3D12Resource *)0x0) {
+      pSVar11 = s_stGlob.surfaceInfos + pGVar10->surfaceIndex;
+      if (pGVar10->indexBuffer == (ID3D12Resource *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x87,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->indexBuffer)) == 0 ))","%s");
       }
-      pGVar3 = param_2->state;
-      R_SetIndicesWithType(pGVar3,pGVar14->indexBuffer,DXGI_FORMAT_R16_UINT);
+      state = context->state;
+      R_SetIndicesWithType(state,pGVar10->indexBuffer,DXGI_FORMAT_R16_UINT);
       R_SetVertexTextureInternal
-                (pGVar3,5,pSVar15->heightMap,(char *)0x0,
+                (state,5,pSVar11->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(140)");
       R_SetDomainTextureInternal
-                (pGVar3,5,pSVar15->heightMap,(char *)0x0,
+                (state,5,pSVar11->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(144)");
       R_SetPixelTextureInternal
-                (pGVar3,5,pSVar15->heightMap,(char *)0x0,
+                (state,5,pSVar11->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(147)");
       R_SetPixelTextureInternal
-                (pGVar3,6,pSVar15->cutoutMap,(char *)0x0,
+                (state,6,pSVar11->cutoutMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(152)");
-      if (pSVar15->lightmaps == (StLightmap *)0x0) {
+      if (pSVar11->lightmaps == (StLightmap *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0xa4,ASSERT_TYPE_ASSERT,"(surfaceInfo.lightmaps)","%s");
       }
-      pSVar4 = pSVar15->lightmaps;
-      if (pSVar4 != pSVar13) {
-        if (((byte)pGVar3->technique->customSamplerFlags & 7) != 7) {
+      pSVar3 = pSVar11->lightmaps;
+      if (pSVar3 != pSVar9) {
+        if (((byte)state->technique->customSamplerFlags & 7) != 7) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp"
                              ,0xa8,ASSERT_TYPE_ASSERT,
@@ -12772,98 +12938,100 @@ R_DrawSuperTerrainSurf_Internal<115>(GfxStDrawSurfIter *param_1,GfxCmdBufContext
                              ,"%s");
         }
         R_SetPixelTextureInternal
-                  (pGVar3,2,pSVar4->images[0],(char *)0x0,
+                  (state,2,pSVar3->images[0],(char *)0x0,
                    "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(172)");
         R_SetPixelTextureInternal
-                  (pGVar3,3,pSVar4->images[1],(char *)0x0,
+                  (state,3,pSVar3->images[1],(char *)0x0,
                    "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(173)");
         R_SetPixelTextureInternal
-                  (pGVar3,4,pSVar4->images[2],(char *)0x0,
+                  (state,4,pSVar3->images[2],(char *)0x0,
                    "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(174)");
-        pSVar13 = pSVar4;
+        pSVar9 = pSVar3;
       }
-      pGVar10 = R_AllocateConstantBufferBegin(&local_a0,(CmdBufState *)pGVar3,CBUFFER_GENERIC,0x40);
-      pvVar5 = &pSVar15->placement->quat;
-      local_b8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar10->bufferSize >> 0x20);
+      pGVar8 = R_AllocateConstantBufferBegin(&local_a0,(CmdBufState *)state,CBUFFER_GENERIC,0x40);
+      orientation = &pSVar11->placement->quat;
+      local_b8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar8->bufferSize >> 0x20);
       local_b8._8_4_ = 0x30;
-      pGVar12 = (GfxCmdBufSourceState *)((longlong)pGVar10->bufferData + 0xfU & 0xfffffffffffffff0);
-      local_78.v[0] = (int)(fVar16 * pvVar5[1].v[0]);
-      local_78.v[1] = (int)(fVar16 * *(float *)((longlong)pvVar5 + 0x14));
-      local_78.v[2] = (int)(fVar16 * *(float *)((longlong)pvVar5 + 0x18));
-      local_b8._0_8_ = pGVar12;
+      instanceData = (GfxCmdBufSourceState *)
+                     ((longlong)pGVar8->bufferData + 0xfU & 0xfffffffffffffff0);
+      local_78.v[0] = (int)(fVar12 * orientation[1].v[0]);
+      local_78.v[1] = (int)(fVar12 * *(float *)((longlong)orientation + 0x14));
+      local_78.v[2] = (int)(fVar12 * *(float *)((longlong)orientation + 0x18));
+      local_b8._0_8_ = instanceData;
       R_SetPreciseWorldMatrixInstanceDataFromPrecise
-                ((GfxBaseInstanceData *)pGVar12,&local_78,pvVar5,fVar17);
-      *(uint *)((longlong)&(pGVar12->matrices).matrix[0].m + 0x20) = (uint)pGVar14->tileDataIndex;
-      R_AllocateConstantBufferEnd((CmdBufState *)pGVar3,(GfxConstantBufferDesc *)local_b8);
-      *(undefined8 *)&pGVar3->field_0x10 = local_b8._0_8_;
-      *(undefined4 *)&pGVar3->field_0x18 = local_b8._8_4_;
-      *(uint *)pGVar3 = *(uint *)pGVar3 | 1;
-      *(undefined8 *)&pGVar3->field_0x160 = local_b8._0_8_;
-      *(undefined4 *)&pGVar3->field_0x168 = local_b8._8_4_;
-      *(uint *)&pGVar3->field_0x4 = *(uint *)&pGVar3->field_0x4 | 1;
-      *(undefined8 *)&pGVar3->field_0x2b0 = local_b8._0_8_;
-      *(undefined4 *)&pGVar3->field_0x2b8 = local_b8._8_4_;
-      *(uint *)&pGVar3->field_0x8 = *(uint *)&pGVar3->field_0x8 | 1;
-      *(undefined8 *)&pGVar3->field_0x400 = local_b8._0_8_;
-      *(undefined4 *)&pGVar3->field_0x408 = local_b8._8_4_;
-      *(uint *)&pGVar3->field_0xc = *(uint *)&pGVar3->field_0xc | 1;
-      if (pGVar14->vertexBuffer == (ID3D12Resource *)0x0) {
+                ((GfxBaseInstanceData *)instanceData,&local_78,orientation,scale);
+      *(uint *)((longlong)&(instanceData->matrices).matrix[0].m + 0x20) =
+           (uint)pGVar10->tileDataIndex;
+      R_AllocateConstantBufferEnd((CmdBufState *)state,(GfxConstantBufferDesc *)local_b8);
+      *(undefined8 *)&state->field_0x10 = local_b8._0_8_;
+      *(undefined4 *)&state->field_0x18 = local_b8._8_4_;
+      *(uint *)state = *(uint *)state | 1;
+      *(undefined8 *)&state->field_0x160 = local_b8._0_8_;
+      *(undefined4 *)&state->field_0x168 = local_b8._8_4_;
+      *(uint *)&state->field_0x4 = *(uint *)&state->field_0x4 | 1;
+      *(undefined8 *)&state->field_0x2b0 = local_b8._0_8_;
+      *(undefined4 *)&state->field_0x2b8 = local_b8._8_4_;
+      *(uint *)&state->field_0x8 = *(uint *)&state->field_0x8 | 1;
+      *(undefined8 *)&state->field_0x400 = local_b8._0_8_;
+      *(undefined4 *)&state->field_0x408 = local_b8._8_4_;
+      *(uint *)&state->field_0xc = *(uint *)&state->field_0xc | 1;
+      if (pGVar10->vertexBuffer == (ID3D12Resource *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0xbf,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->vertexBuffer)) == 0 ))","%s");
       }
-      if (pGVar3 == (GfxCmdBufState *)0x0) {
+      if (state == (GfxCmdBufState *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x712,
                            ASSERT_TYPE_ASSERT,"(state)","%s");
       }
-      if (((pGVar3->streams[0].buffer != pGVar14->vertexBuffer) || (pGVar3->streams[0].offset != 0))
-         || (pGVar3->streams[0].stride != 4)) {
-        pGVar3->streams[0].buffer = pGVar14->vertexBuffer;
-        pGVar3->streams[0].offset = 0;
-        pGVar3->streams[0].stride = 4;
-        pGVar3->streamVersions[0] = pGVar3->streamVersions[0] + 1;
+      if (((state->streams[0].buffer != pGVar10->vertexBuffer) || (state->streams[0].offset != 0))
+         || (state->streams[0].stride != 4)) {
+        state->streams[0].buffer = pGVar10->vertexBuffer;
+        state->streams[0].offset = 0;
+        state->streams[0].stride = 4;
+        state->streamVersions[0] = state->streamVersions[0] + 1;
       }
-      pIVar6 = pGVar14->layerMaskBuffer;
-      if (pIVar6 != (ID3D12Resource *)0x0) {
-        if (pGVar3 == (GfxCmdBufState *)0x0) {
+      pIVar4 = pGVar10->layerMaskBuffer;
+      if (pIVar4 != (ID3D12Resource *)0x0) {
+        if (state == (GfxCmdBufState *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x712,
                              ASSERT_TYPE_ASSERT,"(state)","%s");
         }
-        if (((pGVar3->streams[1].buffer != pIVar6) || (pGVar3->streams[1].offset != 0)) ||
-           (pGVar3->streams[1].stride != 4)) {
-          pGVar3->streams[1].buffer = pIVar6;
-          pGVar3->streams[1].offset = 0;
-          pGVar3->streams[1].stride = 4;
-          pGVar3->streamVersions[1] = pGVar3->streamVersions[1] + 1;
+        if (((state->streams[1].buffer != pIVar4) || (state->streams[1].offset != 0)) ||
+           (state->streams[1].stride != 4)) {
+          state->streams[1].buffer = pIVar4;
+          state->streams[1].offset = 0;
+          state->streams[1].stride = 4;
+          state->streamVersions[1] = state->streamVersions[1] + 1;
         }
       }
-      R_FlushStreamSources(pGVar3,(uint)pGVar14->vertexCount);
-      GVar2 = param_2->source->viewStatsTarget;
-      local_90.trackFrameIndex = ((param_2->source->input).data)->endSwapFrame;
-      local_90.vertexCount = (int)pGVar14->vertexCount;
-      local_90.primCount = (int)pGVar14->triCount;
-      local_90.baseIndex = (int)pGVar14->baseIndex;
+      R_FlushStreamSources(state,(uint)pGVar10->vertexCount);
+      GVar2 = context->source->viewStatsTarget;
+      local_90.trackFrameIndex = ((context->source->input).data)->endSwapFrame;
+      local_90.vertexCount = (int)pGVar10->vertexCount;
+      local_90.primCount = (int)pGVar10->triCount;
+      local_90.baseIndex = (int)pGVar10->baseIndex;
       local_90.vertIndexBase = 0;
       if (((int)GVar2 < -0x80) || (0x7f < (int)GVar2)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                            ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
       }
-      pGVar7 = param_2->state;
+      pGVar5 = context->state;
       local_90.primStatsTarget = '\x05';
       local_90.triSource = '\0';
       local_90.viewStatsTarget = (char)GVar2;
-      R_DrawIndexedPrimitive(pGVar3,&local_90);
-      pGVar14 = local_a8->current + 1;
-      local_a8->current = pGVar14;
-      bVar8 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone(local_a8);
-      pGVar11 = pGVar3;
-    } while (((!bVar8) && (pGVar11 = pGVar7, uVar1 == (pGVar14->drawGroup).packed)) &&
-            (iVar9 = R_CheckReserveBuffers(pGVar3), iVar9 != 0));
+      R_DrawIndexedPrimitive(state,&local_90);
+      pGVar10 = local_a8->current + 1;
+      local_a8->current = pGVar10;
+      bVar6 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone(local_a8);
+      state_00 = state;
+    } while (((!bVar6) && (state_00 = pGVar5, uVar1 == (pGVar10->drawGroup).packed)) &&
+            (iVar7 = R_CheckReserveBuffers(state), iVar7 != 0));
   }
-  R_SetPrimType(pGVar11,4);
+  R_SetPrimType(state_00,4);
   return;
 }
 
@@ -12893,26 +13061,27 @@ R_DrawSuperTerrainSurf_Internal<115>(GfxStDrawSurfIter *param_1,GfxCmdBufContext
 /* WARNING: Enum "GfxConstantBufferBinding": Some values do not have unique names */
 
 void __cdecl
-R_DrawSuperTerrainSurf_Internal<116>(GfxStDrawSurfIter *param_1,GfxCmdBufContext *param_2)
+R_DrawSuperTerrainSurf_Internal<116>
+          (GfxStDrawSurfIter *superTerrainSurfIter,GfxCmdBufContext *context)
 
 {
   uint uVar1;
   GfxViewStatsTarget GVar2;
-  GfxCmdBufState *pGVar3;
-  StLightmap *pSVar4;
-  vec4_t *pvVar5;
-  ID3D12Resource *pIVar6;
-  GfxCmdBufState *pGVar7;
-  bool bVar8;
-  int iVar9;
-  GfxConstantBufferDesc *pGVar10;
-  GfxCmdBufState *pGVar11;
-  GfxCmdBufSourceState *pGVar12;
-  StLightmap *pSVar13;
-  GfxStDrawSurf *pGVar14;
-  StGfxSurfaceInfo *pSVar15;
-  float fVar16;
-  float fVar17;
+  GfxCmdBufState *state;
+  StLightmap *pSVar3;
+  vec4_t *orientation;
+  ID3D12Resource *pIVar4;
+  GfxCmdBufState *pGVar5;
+  bool bVar6;
+  int iVar7;
+  GfxConstantBufferDesc *pGVar8;
+  GfxCmdBufState *state_00;
+  GfxCmdBufSourceState *instanceData;
+  StLightmap *pSVar9;
+  GfxStDrawSurf *pGVar10;
+  StGfxSurfaceInfo *pSVar11;
+  float fVar12;
+  float scale;
   undefined1 auStackY_108 [32];
   undefined1 local_b8 [16];
   GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *local_a8;
@@ -12922,33 +13091,33 @@ R_DrawSuperTerrainSurf_Internal<116>(GfxStDrawSurfIter *param_1,GfxCmdBufContext
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_108;
-  pGVar11 = param_2->state;
-  param_2->source->objectPlacement = (GfxPlacement *)0x3;
-  local_a8 = (GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)param_1;
-  R_SetPrimType(pGVar11,0x23);
-  if (pGVar11->vertDeclType != VERTDECL_TERRAIN_GPU_GEN_LAYER_MASK_STREAM) {
-    pGVar11->pipelineStateDirty = true;
+  state_00 = context->state;
+  context->source->objectPlacement = (GfxPlacement *)0x3;
+  local_a8 = (GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)superTerrainSurfIter;
+  R_SetPrimType(state_00,0x23);
+  if (state_00->vertDeclType != VERTDECL_TERRAIN_GPU_GEN_LAYER_MASK_STREAM) {
+    state_00->pipelineStateDirty = true;
   }
-  local_b8._0_8_ = param_2->source;
-  local_b8._8_8_ = param_2->state;
-  pGVar11->vertDeclType = VERTDECL_TERRAIN_GPU_GEN_LAYER_MASK_STREAM;
+  local_b8._0_8_ = context->source;
+  local_b8._8_8_ = context->state;
+  state_00->vertDeclType = VERTDECL_TERRAIN_GPU_GEN_LAYER_MASK_STREAM;
   R_SetupPassStableArgsInternal
             ((GfxCmdBufContext *)local_b8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(109)");
-  local_b8._0_8_ = param_2->source;
-  local_b8._8_8_ = param_2->state;
+  local_b8._0_8_ = context->source;
+  local_b8._8_8_ = context->state;
   R_SetupPassPerObjectArgsInternal
             ((GfxCmdBufContext *)local_b8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(110)");
-  pGVar14 = *(GfxStDrawSurf **)param_1;
-  pSVar13 = (StLightmap *)0x0;
-  uVar1 = (pGVar14->drawGroup).packed;
-  iVar9 = R_CheckReserveBuffers(pGVar11);
-  if (iVar9 != 0) {
-    fVar16 = 4096.0;
-    fVar17 = 1.0;
+  pGVar10 = *(GfxStDrawSurf **)superTerrainSurfIter;
+  pSVar9 = (StLightmap *)0x0;
+  uVar1 = (pGVar10->drawGroup).packed;
+  iVar7 = R_CheckReserveBuffers(state_00);
+  if (iVar7 != 0) {
+    fVar12 = 4096.0;
+    scale = 1.0;
     do {
-      if ((s_stGlob.terrain)->surfaceCount <= (uint)pGVar14->surfaceIndex) {
+      if ((s_stGlob.terrain)->surfaceCount <= (uint)pGVar10->surfaceIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x84,ASSERT_TYPE_ASSERT,
@@ -12957,37 +13126,37 @@ R_DrawSuperTerrainSurf_Internal<116>(GfxStDrawSurfIter *param_1,GfxCmdBufContext
                            "stDrawSurf->surfaceIndex doesn\'t index s_stGlob.terrain->surfaceCount\n\t%i not in [0, %i)"
                           );
       }
-      pSVar15 = s_stGlob.surfaceInfos + pGVar14->surfaceIndex;
-      if (pGVar14->indexBuffer == (ID3D12Resource *)0x0) {
+      pSVar11 = s_stGlob.surfaceInfos + pGVar10->surfaceIndex;
+      if (pGVar10->indexBuffer == (ID3D12Resource *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x87,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->indexBuffer)) == 0 ))","%s");
       }
-      pGVar3 = param_2->state;
-      R_SetIndicesWithType(pGVar3,pGVar14->indexBuffer,DXGI_FORMAT_R16_UINT);
+      state = context->state;
+      R_SetIndicesWithType(state,pGVar10->indexBuffer,DXGI_FORMAT_R16_UINT);
       R_SetVertexTextureInternal
-                (pGVar3,5,pSVar15->heightMap,(char *)0x0,
+                (state,5,pSVar11->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(140)");
       R_SetDomainTextureInternal
-                (pGVar3,5,pSVar15->heightMap,(char *)0x0,
+                (state,5,pSVar11->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(144)");
       R_SetPixelTextureInternal
-                (pGVar3,5,pSVar15->heightMap,(char *)0x0,
+                (state,5,pSVar11->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(147)");
       R_SetPixelTextureInternal
-                (pGVar3,7,pSVar15->combinedAlbedo,(char *)0x0,
+                (state,7,pSVar11->combinedAlbedo,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(157)");
       R_SetPixelTextureInternal
-                (pGVar3,8,pSVar15->combinedNog,(char *)0x0,
+                (state,8,pSVar11->combinedNog,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(158)");
-      if (pSVar15->lightmaps == (StLightmap *)0x0) {
+      if (pSVar11->lightmaps == (StLightmap *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0xa4,ASSERT_TYPE_ASSERT,"(surfaceInfo.lightmaps)","%s");
       }
-      pSVar4 = pSVar15->lightmaps;
-      if (pSVar4 != pSVar13) {
-        if (((byte)pGVar3->technique->customSamplerFlags & 7) != 7) {
+      pSVar3 = pSVar11->lightmaps;
+      if (pSVar3 != pSVar9) {
+        if (((byte)state->technique->customSamplerFlags & 7) != 7) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp"
                              ,0xa8,ASSERT_TYPE_ASSERT,
@@ -12995,98 +13164,100 @@ R_DrawSuperTerrainSurf_Internal<116>(GfxStDrawSurfIter *param_1,GfxCmdBufContext
                              ,"%s");
         }
         R_SetPixelTextureInternal
-                  (pGVar3,2,pSVar4->images[0],(char *)0x0,
+                  (state,2,pSVar3->images[0],(char *)0x0,
                    "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(172)");
         R_SetPixelTextureInternal
-                  (pGVar3,3,pSVar4->images[1],(char *)0x0,
+                  (state,3,pSVar3->images[1],(char *)0x0,
                    "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(173)");
         R_SetPixelTextureInternal
-                  (pGVar3,4,pSVar4->images[2],(char *)0x0,
+                  (state,4,pSVar3->images[2],(char *)0x0,
                    "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(174)");
-        pSVar13 = pSVar4;
+        pSVar9 = pSVar3;
       }
-      pGVar10 = R_AllocateConstantBufferBegin(&local_a0,(CmdBufState *)pGVar3,CBUFFER_GENERIC,0x40);
-      pvVar5 = &pSVar15->placement->quat;
-      local_b8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar10->bufferSize >> 0x20);
+      pGVar8 = R_AllocateConstantBufferBegin(&local_a0,(CmdBufState *)state,CBUFFER_GENERIC,0x40);
+      orientation = &pSVar11->placement->quat;
+      local_b8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar8->bufferSize >> 0x20);
       local_b8._8_4_ = 0x30;
-      pGVar12 = (GfxCmdBufSourceState *)((longlong)pGVar10->bufferData + 0xfU & 0xfffffffffffffff0);
-      local_78.v[0] = (int)(fVar16 * pvVar5[1].v[0]);
-      local_78.v[1] = (int)(fVar16 * *(float *)((longlong)pvVar5 + 0x14));
-      local_78.v[2] = (int)(fVar16 * *(float *)((longlong)pvVar5 + 0x18));
-      local_b8._0_8_ = pGVar12;
+      instanceData = (GfxCmdBufSourceState *)
+                     ((longlong)pGVar8->bufferData + 0xfU & 0xfffffffffffffff0);
+      local_78.v[0] = (int)(fVar12 * orientation[1].v[0]);
+      local_78.v[1] = (int)(fVar12 * *(float *)((longlong)orientation + 0x14));
+      local_78.v[2] = (int)(fVar12 * *(float *)((longlong)orientation + 0x18));
+      local_b8._0_8_ = instanceData;
       R_SetPreciseWorldMatrixInstanceDataFromPrecise
-                ((GfxBaseInstanceData *)pGVar12,&local_78,pvVar5,fVar17);
-      *(uint *)((longlong)&(pGVar12->matrices).matrix[0].m + 0x20) = (uint)pGVar14->tileDataIndex;
-      R_AllocateConstantBufferEnd((CmdBufState *)pGVar3,(GfxConstantBufferDesc *)local_b8);
-      *(undefined8 *)&pGVar3->field_0x10 = local_b8._0_8_;
-      *(undefined4 *)&pGVar3->field_0x18 = local_b8._8_4_;
-      *(uint *)pGVar3 = *(uint *)pGVar3 | 1;
-      *(undefined8 *)&pGVar3->field_0x160 = local_b8._0_8_;
-      *(undefined4 *)&pGVar3->field_0x168 = local_b8._8_4_;
-      *(uint *)&pGVar3->field_0x4 = *(uint *)&pGVar3->field_0x4 | 1;
-      *(undefined8 *)&pGVar3->field_0x2b0 = local_b8._0_8_;
-      *(undefined4 *)&pGVar3->field_0x2b8 = local_b8._8_4_;
-      *(uint *)&pGVar3->field_0x8 = *(uint *)&pGVar3->field_0x8 | 1;
-      *(undefined8 *)&pGVar3->field_0x400 = local_b8._0_8_;
-      *(undefined4 *)&pGVar3->field_0x408 = local_b8._8_4_;
-      *(uint *)&pGVar3->field_0xc = *(uint *)&pGVar3->field_0xc | 1;
-      if (pGVar14->vertexBuffer == (ID3D12Resource *)0x0) {
+                ((GfxBaseInstanceData *)instanceData,&local_78,orientation,scale);
+      *(uint *)((longlong)&(instanceData->matrices).matrix[0].m + 0x20) =
+           (uint)pGVar10->tileDataIndex;
+      R_AllocateConstantBufferEnd((CmdBufState *)state,(GfxConstantBufferDesc *)local_b8);
+      *(undefined8 *)&state->field_0x10 = local_b8._0_8_;
+      *(undefined4 *)&state->field_0x18 = local_b8._8_4_;
+      *(uint *)state = *(uint *)state | 1;
+      *(undefined8 *)&state->field_0x160 = local_b8._0_8_;
+      *(undefined4 *)&state->field_0x168 = local_b8._8_4_;
+      *(uint *)&state->field_0x4 = *(uint *)&state->field_0x4 | 1;
+      *(undefined8 *)&state->field_0x2b0 = local_b8._0_8_;
+      *(undefined4 *)&state->field_0x2b8 = local_b8._8_4_;
+      *(uint *)&state->field_0x8 = *(uint *)&state->field_0x8 | 1;
+      *(undefined8 *)&state->field_0x400 = local_b8._0_8_;
+      *(undefined4 *)&state->field_0x408 = local_b8._8_4_;
+      *(uint *)&state->field_0xc = *(uint *)&state->field_0xc | 1;
+      if (pGVar10->vertexBuffer == (ID3D12Resource *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0xbf,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->vertexBuffer)) == 0 ))","%s");
       }
-      if (pGVar3 == (GfxCmdBufState *)0x0) {
+      if (state == (GfxCmdBufState *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x712,
                            ASSERT_TYPE_ASSERT,"(state)","%s");
       }
-      if (((pGVar3->streams[0].buffer != pGVar14->vertexBuffer) || (pGVar3->streams[0].offset != 0))
-         || (pGVar3->streams[0].stride != 4)) {
-        pGVar3->streams[0].buffer = pGVar14->vertexBuffer;
-        pGVar3->streams[0].offset = 0;
-        pGVar3->streams[0].stride = 4;
-        pGVar3->streamVersions[0] = pGVar3->streamVersions[0] + 1;
+      if (((state->streams[0].buffer != pGVar10->vertexBuffer) || (state->streams[0].offset != 0))
+         || (state->streams[0].stride != 4)) {
+        state->streams[0].buffer = pGVar10->vertexBuffer;
+        state->streams[0].offset = 0;
+        state->streams[0].stride = 4;
+        state->streamVersions[0] = state->streamVersions[0] + 1;
       }
-      pIVar6 = pGVar14->layerMaskBuffer;
-      if (pIVar6 != (ID3D12Resource *)0x0) {
-        if (pGVar3 == (GfxCmdBufState *)0x0) {
+      pIVar4 = pGVar10->layerMaskBuffer;
+      if (pIVar4 != (ID3D12Resource *)0x0) {
+        if (state == (GfxCmdBufState *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x712,
                              ASSERT_TYPE_ASSERT,"(state)","%s");
         }
-        if (((pGVar3->streams[1].buffer != pIVar6) || (pGVar3->streams[1].offset != 0)) ||
-           (pGVar3->streams[1].stride != 4)) {
-          pGVar3->streams[1].buffer = pIVar6;
-          pGVar3->streams[1].offset = 0;
-          pGVar3->streams[1].stride = 4;
-          pGVar3->streamVersions[1] = pGVar3->streamVersions[1] + 1;
+        if (((state->streams[1].buffer != pIVar4) || (state->streams[1].offset != 0)) ||
+           (state->streams[1].stride != 4)) {
+          state->streams[1].buffer = pIVar4;
+          state->streams[1].offset = 0;
+          state->streams[1].stride = 4;
+          state->streamVersions[1] = state->streamVersions[1] + 1;
         }
       }
-      R_FlushStreamSources(pGVar3,(uint)pGVar14->vertexCount);
-      GVar2 = param_2->source->viewStatsTarget;
-      local_90.trackFrameIndex = ((param_2->source->input).data)->endSwapFrame;
-      local_90.vertexCount = (int)pGVar14->vertexCount;
-      local_90.primCount = (int)pGVar14->triCount;
-      local_90.baseIndex = (int)pGVar14->baseIndex;
+      R_FlushStreamSources(state,(uint)pGVar10->vertexCount);
+      GVar2 = context->source->viewStatsTarget;
+      local_90.trackFrameIndex = ((context->source->input).data)->endSwapFrame;
+      local_90.vertexCount = (int)pGVar10->vertexCount;
+      local_90.primCount = (int)pGVar10->triCount;
+      local_90.baseIndex = (int)pGVar10->baseIndex;
       local_90.vertIndexBase = 0;
       if (((int)GVar2 < -0x80) || (0x7f < (int)GVar2)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                            ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
       }
-      pGVar7 = param_2->state;
+      pGVar5 = context->state;
       local_90.primStatsTarget = '\x05';
       local_90.triSource = '\0';
       local_90.viewStatsTarget = (char)GVar2;
-      R_DrawIndexedPrimitive(pGVar3,&local_90);
-      pGVar14 = local_a8->current + 1;
-      local_a8->current = pGVar14;
-      bVar8 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone(local_a8);
-      pGVar11 = pGVar3;
-    } while (((!bVar8) && (pGVar11 = pGVar7, uVar1 == (pGVar14->drawGroup).packed)) &&
-            (iVar9 = R_CheckReserveBuffers(pGVar3), iVar9 != 0));
+      R_DrawIndexedPrimitive(state,&local_90);
+      pGVar10 = local_a8->current + 1;
+      local_a8->current = pGVar10;
+      bVar6 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone(local_a8);
+      state_00 = state;
+    } while (((!bVar6) && (state_00 = pGVar5, uVar1 == (pGVar10->drawGroup).packed)) &&
+            (iVar7 = R_CheckReserveBuffers(state), iVar7 != 0));
   }
-  R_SetPrimType(pGVar11,4);
+  R_SetPrimType(state_00,4);
   return;
 }
 
@@ -13116,26 +13287,27 @@ R_DrawSuperTerrainSurf_Internal<116>(GfxStDrawSurfIter *param_1,GfxCmdBufContext
 /* WARNING: Enum "GfxConstantBufferBinding": Some values do not have unique names */
 
 void __cdecl
-R_DrawSuperTerrainSurf_Internal<117>(GfxStDrawSurfIter *param_1,GfxCmdBufContext *param_2)
+R_DrawSuperTerrainSurf_Internal<117>
+          (GfxStDrawSurfIter *superTerrainSurfIter,GfxCmdBufContext *context)
 
 {
   uint uVar1;
   GfxViewStatsTarget GVar2;
-  GfxCmdBufState *pGVar3;
-  StLightmap *pSVar4;
-  vec4_t *pvVar5;
-  ID3D12Resource *pIVar6;
-  GfxCmdBufState *pGVar7;
-  bool bVar8;
-  int iVar9;
-  GfxConstantBufferDesc *pGVar10;
-  GfxCmdBufState *pGVar11;
-  GfxCmdBufSourceState *pGVar12;
-  StLightmap *pSVar13;
-  GfxStDrawSurf *pGVar14;
-  StGfxSurfaceInfo *pSVar15;
-  float fVar16;
-  float fVar17;
+  GfxCmdBufState *state;
+  StLightmap *pSVar3;
+  vec4_t *orientation;
+  ID3D12Resource *pIVar4;
+  GfxCmdBufState *pGVar5;
+  bool bVar6;
+  int iVar7;
+  GfxConstantBufferDesc *pGVar8;
+  GfxCmdBufState *state_00;
+  GfxCmdBufSourceState *instanceData;
+  StLightmap *pSVar9;
+  GfxStDrawSurf *pGVar10;
+  StGfxSurfaceInfo *pSVar11;
+  float fVar12;
+  float scale;
   undefined1 auStackY_108 [32];
   undefined1 local_b8 [16];
   GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *local_a8;
@@ -13145,33 +13317,33 @@ R_DrawSuperTerrainSurf_Internal<117>(GfxStDrawSurfIter *param_1,GfxCmdBufContext
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_108;
-  pGVar11 = param_2->state;
-  param_2->source->objectPlacement = (GfxPlacement *)0x3;
-  local_a8 = (GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)param_1;
-  R_SetPrimType(pGVar11,0x23);
-  if (pGVar11->vertDeclType != VERTDECL_TERRAIN_GPU_GEN_LAYER_MASK_STREAM) {
-    pGVar11->pipelineStateDirty = true;
+  state_00 = context->state;
+  context->source->objectPlacement = (GfxPlacement *)0x3;
+  local_a8 = (GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)superTerrainSurfIter;
+  R_SetPrimType(state_00,0x23);
+  if (state_00->vertDeclType != VERTDECL_TERRAIN_GPU_GEN_LAYER_MASK_STREAM) {
+    state_00->pipelineStateDirty = true;
   }
-  local_b8._0_8_ = param_2->source;
-  local_b8._8_8_ = param_2->state;
-  pGVar11->vertDeclType = VERTDECL_TERRAIN_GPU_GEN_LAYER_MASK_STREAM;
+  local_b8._0_8_ = context->source;
+  local_b8._8_8_ = context->state;
+  state_00->vertDeclType = VERTDECL_TERRAIN_GPU_GEN_LAYER_MASK_STREAM;
   R_SetupPassStableArgsInternal
             ((GfxCmdBufContext *)local_b8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(109)");
-  local_b8._0_8_ = param_2->source;
-  local_b8._8_8_ = param_2->state;
+  local_b8._0_8_ = context->source;
+  local_b8._8_8_ = context->state;
   R_SetupPassPerObjectArgsInternal
             ((GfxCmdBufContext *)local_b8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(110)");
-  pGVar14 = *(GfxStDrawSurf **)param_1;
-  pSVar13 = (StLightmap *)0x0;
-  uVar1 = (pGVar14->drawGroup).packed;
-  iVar9 = R_CheckReserveBuffers(pGVar11);
-  if (iVar9 != 0) {
-    fVar16 = 4096.0;
-    fVar17 = 1.0;
+  pGVar10 = *(GfxStDrawSurf **)superTerrainSurfIter;
+  pSVar9 = (StLightmap *)0x0;
+  uVar1 = (pGVar10->drawGroup).packed;
+  iVar7 = R_CheckReserveBuffers(state_00);
+  if (iVar7 != 0) {
+    fVar12 = 4096.0;
+    scale = 1.0;
     do {
-      if ((s_stGlob.terrain)->surfaceCount <= (uint)pGVar14->surfaceIndex) {
+      if ((s_stGlob.terrain)->surfaceCount <= (uint)pGVar10->surfaceIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x84,ASSERT_TYPE_ASSERT,
@@ -13180,40 +13352,40 @@ R_DrawSuperTerrainSurf_Internal<117>(GfxStDrawSurfIter *param_1,GfxCmdBufContext
                            "stDrawSurf->surfaceIndex doesn\'t index s_stGlob.terrain->surfaceCount\n\t%i not in [0, %i)"
                           );
       }
-      pSVar15 = s_stGlob.surfaceInfos + pGVar14->surfaceIndex;
-      if (pGVar14->indexBuffer == (ID3D12Resource *)0x0) {
+      pSVar11 = s_stGlob.surfaceInfos + pGVar10->surfaceIndex;
+      if (pGVar10->indexBuffer == (ID3D12Resource *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0x87,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->indexBuffer)) == 0 ))","%s");
       }
-      pGVar3 = param_2->state;
-      R_SetIndicesWithType(pGVar3,pGVar14->indexBuffer,DXGI_FORMAT_R16_UINT);
+      state = context->state;
+      R_SetIndicesWithType(state,pGVar10->indexBuffer,DXGI_FORMAT_R16_UINT);
       R_SetVertexTextureInternal
-                (pGVar3,5,pSVar15->heightMap,(char *)0x0,
+                (state,5,pSVar11->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(140)");
       R_SetDomainTextureInternal
-                (pGVar3,5,pSVar15->heightMap,(char *)0x0,
+                (state,5,pSVar11->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(144)");
       R_SetPixelTextureInternal
-                (pGVar3,5,pSVar15->heightMap,(char *)0x0,
+                (state,5,pSVar11->heightMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(147)");
       R_SetPixelTextureInternal
-                (pGVar3,6,pSVar15->cutoutMap,(char *)0x0,
+                (state,6,pSVar11->cutoutMap,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(152)");
       R_SetPixelTextureInternal
-                (pGVar3,7,pSVar15->combinedAlbedo,(char *)0x0,
+                (state,7,pSVar11->combinedAlbedo,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(157)");
       R_SetPixelTextureInternal
-                (pGVar3,8,pSVar15->combinedNog,(char *)0x0,
+                (state,8,pSVar11->combinedNog,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(158)");
-      if (pSVar15->lightmaps == (StLightmap *)0x0) {
+      if (pSVar11->lightmaps == (StLightmap *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0xa4,ASSERT_TYPE_ASSERT,"(surfaceInfo.lightmaps)","%s");
       }
-      pSVar4 = pSVar15->lightmaps;
-      if (pSVar4 != pSVar13) {
-        if (((byte)pGVar3->technique->customSamplerFlags & 7) != 7) {
+      pSVar3 = pSVar11->lightmaps;
+      if (pSVar3 != pSVar9) {
+        if (((byte)state->technique->customSamplerFlags & 7) != 7) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp"
                              ,0xa8,ASSERT_TYPE_ASSERT,
@@ -13221,98 +13393,100 @@ R_DrawSuperTerrainSurf_Internal<117>(GfxStDrawSurfIter *param_1,GfxCmdBufContext
                              ,"%s");
         }
         R_SetPixelTextureInternal
-                  (pGVar3,2,pSVar4->images[0],(char *)0x0,
+                  (state,2,pSVar3->images[0],(char *)0x0,
                    "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(172)");
         R_SetPixelTextureInternal
-                  (pGVar3,3,pSVar4->images[1],(char *)0x0,
+                  (state,3,pSVar3->images[1],(char *)0x0,
                    "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(173)");
         R_SetPixelTextureInternal
-                  (pGVar3,4,pSVar4->images[2],(char *)0x0,
+                  (state,4,pSVar3->images[2],(char *)0x0,
                    "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp(174)");
-        pSVar13 = pSVar4;
+        pSVar9 = pSVar3;
       }
-      pGVar10 = R_AllocateConstantBufferBegin(&local_a0,(CmdBufState *)pGVar3,CBUFFER_GENERIC,0x40);
-      pvVar5 = &pSVar15->placement->quat;
-      local_b8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar10->bufferSize >> 0x20);
+      pGVar8 = R_AllocateConstantBufferBegin(&local_a0,(CmdBufState *)state,CBUFFER_GENERIC,0x40);
+      orientation = &pSVar11->placement->quat;
+      local_b8._12_4_ = (undefined4)((ulonglong)*(undefined8 *)&pGVar8->bufferSize >> 0x20);
       local_b8._8_4_ = 0x30;
-      pGVar12 = (GfxCmdBufSourceState *)((longlong)pGVar10->bufferData + 0xfU & 0xfffffffffffffff0);
-      local_78.v[0] = (int)(fVar16 * pvVar5[1].v[0]);
-      local_78.v[1] = (int)(fVar16 * *(float *)((longlong)pvVar5 + 0x14));
-      local_78.v[2] = (int)(fVar16 * *(float *)((longlong)pvVar5 + 0x18));
-      local_b8._0_8_ = pGVar12;
+      instanceData = (GfxCmdBufSourceState *)
+                     ((longlong)pGVar8->bufferData + 0xfU & 0xfffffffffffffff0);
+      local_78.v[0] = (int)(fVar12 * orientation[1].v[0]);
+      local_78.v[1] = (int)(fVar12 * *(float *)((longlong)orientation + 0x14));
+      local_78.v[2] = (int)(fVar12 * *(float *)((longlong)orientation + 0x18));
+      local_b8._0_8_ = instanceData;
       R_SetPreciseWorldMatrixInstanceDataFromPrecise
-                ((GfxBaseInstanceData *)pGVar12,&local_78,pvVar5,fVar17);
-      *(uint *)((longlong)&(pGVar12->matrices).matrix[0].m + 0x20) = (uint)pGVar14->tileDataIndex;
-      R_AllocateConstantBufferEnd((CmdBufState *)pGVar3,(GfxConstantBufferDesc *)local_b8);
-      *(undefined8 *)&pGVar3->field_0x10 = local_b8._0_8_;
-      *(undefined4 *)&pGVar3->field_0x18 = local_b8._8_4_;
-      *(uint *)pGVar3 = *(uint *)pGVar3 | 1;
-      *(undefined8 *)&pGVar3->field_0x160 = local_b8._0_8_;
-      *(undefined4 *)&pGVar3->field_0x168 = local_b8._8_4_;
-      *(uint *)&pGVar3->field_0x4 = *(uint *)&pGVar3->field_0x4 | 1;
-      *(undefined8 *)&pGVar3->field_0x2b0 = local_b8._0_8_;
-      *(undefined4 *)&pGVar3->field_0x2b8 = local_b8._8_4_;
-      *(uint *)&pGVar3->field_0x8 = *(uint *)&pGVar3->field_0x8 | 1;
-      *(undefined8 *)&pGVar3->field_0x400 = local_b8._0_8_;
-      *(undefined4 *)&pGVar3->field_0x408 = local_b8._8_4_;
-      *(uint *)&pGVar3->field_0xc = *(uint *)&pGVar3->field_0xc | 1;
-      if (pGVar14->vertexBuffer == (ID3D12Resource *)0x0) {
+                ((GfxBaseInstanceData *)instanceData,&local_78,orientation,scale);
+      *(uint *)((longlong)&(instanceData->matrices).matrix[0].m + 0x20) =
+           (uint)pGVar10->tileDataIndex;
+      R_AllocateConstantBufferEnd((CmdBufState *)state,(GfxConstantBufferDesc *)local_b8);
+      *(undefined8 *)&state->field_0x10 = local_b8._0_8_;
+      *(undefined4 *)&state->field_0x18 = local_b8._8_4_;
+      *(uint *)state = *(uint *)state | 1;
+      *(undefined8 *)&state->field_0x160 = local_b8._0_8_;
+      *(undefined4 *)&state->field_0x168 = local_b8._8_4_;
+      *(uint *)&state->field_0x4 = *(uint *)&state->field_0x4 | 1;
+      *(undefined8 *)&state->field_0x2b0 = local_b8._0_8_;
+      *(undefined4 *)&state->field_0x2b8 = local_b8._8_4_;
+      *(uint *)&state->field_0x8 = *(uint *)&state->field_0x8 | 1;
+      *(undefined8 *)&state->field_0x400 = local_b8._0_8_;
+      *(undefined4 *)&state->field_0x408 = local_b8._8_4_;
+      *(uint *)&state->field_0xc = *(uint *)&state->field_0xc | 1;
+      if (pGVar10->vertexBuffer == (ID3D12Resource *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",
                            0xbf,ASSERT_TYPE_ASSERT,"(!( ((stDrawSurf->vertexBuffer)) == 0 ))","%s");
       }
-      if (pGVar3 == (GfxCmdBufState *)0x0) {
+      if (state == (GfxCmdBufState *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x712,
                            ASSERT_TYPE_ASSERT,"(state)","%s");
       }
-      if (((pGVar3->streams[0].buffer != pGVar14->vertexBuffer) || (pGVar3->streams[0].offset != 0))
-         || (pGVar3->streams[0].stride != 4)) {
-        pGVar3->streams[0].buffer = pGVar14->vertexBuffer;
-        pGVar3->streams[0].offset = 0;
-        pGVar3->streams[0].stride = 4;
-        pGVar3->streamVersions[0] = pGVar3->streamVersions[0] + 1;
+      if (((state->streams[0].buffer != pGVar10->vertexBuffer) || (state->streams[0].offset != 0))
+         || (state->streams[0].stride != 4)) {
+        state->streams[0].buffer = pGVar10->vertexBuffer;
+        state->streams[0].offset = 0;
+        state->streams[0].stride = 4;
+        state->streamVersions[0] = state->streamVersions[0] + 1;
       }
-      pIVar6 = pGVar14->layerMaskBuffer;
-      if (pIVar6 != (ID3D12Resource *)0x0) {
-        if (pGVar3 == (GfxCmdBufState *)0x0) {
+      pIVar4 = pGVar10->layerMaskBuffer;
+      if (pIVar4 != (ID3D12Resource *)0x0) {
+        if (state == (GfxCmdBufState *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x712,
                              ASSERT_TYPE_ASSERT,"(state)","%s");
         }
-        if (((pGVar3->streams[1].buffer != pIVar6) || (pGVar3->streams[1].offset != 0)) ||
-           (pGVar3->streams[1].stride != 4)) {
-          pGVar3->streams[1].buffer = pIVar6;
-          pGVar3->streams[1].offset = 0;
-          pGVar3->streams[1].stride = 4;
-          pGVar3->streamVersions[1] = pGVar3->streamVersions[1] + 1;
+        if (((state->streams[1].buffer != pIVar4) || (state->streams[1].offset != 0)) ||
+           (state->streams[1].stride != 4)) {
+          state->streams[1].buffer = pIVar4;
+          state->streams[1].offset = 0;
+          state->streams[1].stride = 4;
+          state->streamVersions[1] = state->streamVersions[1] + 1;
         }
       }
-      R_FlushStreamSources(pGVar3,(uint)pGVar14->vertexCount);
-      GVar2 = param_2->source->viewStatsTarget;
-      local_90.trackFrameIndex = ((param_2->source->input).data)->endSwapFrame;
-      local_90.vertexCount = (int)pGVar14->vertexCount;
-      local_90.primCount = (int)pGVar14->triCount;
-      local_90.baseIndex = (int)pGVar14->baseIndex;
+      R_FlushStreamSources(state,(uint)pGVar10->vertexCount);
+      GVar2 = context->source->viewStatsTarget;
+      local_90.trackFrameIndex = ((context->source->input).data)->endSwapFrame;
+      local_90.vertexCount = (int)pGVar10->vertexCount;
+      local_90.primCount = (int)pGVar10->triCount;
+      local_90.baseIndex = (int)pGVar10->baseIndex;
       local_90.vertIndexBase = 0;
       if (((int)GVar2 < -0x80) || (0x7f < (int)GVar2)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                            ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
       }
-      pGVar7 = param_2->state;
+      pGVar5 = context->state;
       local_90.primStatsTarget = '\x05';
       local_90.triSource = '\0';
       local_90.viewStatsTarget = (char)GVar2;
-      R_DrawIndexedPrimitive(pGVar3,&local_90);
-      pGVar14 = local_a8->current + 1;
-      local_a8->current = pGVar14;
-      bVar8 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone(local_a8);
-      pGVar11 = pGVar3;
-    } while (((!bVar8) && (pGVar11 = pGVar7, uVar1 == (pGVar14->drawGroup).packed)) &&
-            (iVar9 = R_CheckReserveBuffers(pGVar3), iVar9 != 0));
+      R_DrawIndexedPrimitive(state,&local_90);
+      pGVar10 = local_a8->current + 1;
+      local_a8->current = pGVar10;
+      bVar6 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone(local_a8);
+      state_00 = state;
+    } while (((!bVar6) && (state_00 = pGVar5, uVar1 == (pGVar10->drawGroup).packed)) &&
+            (iVar7 = R_CheckReserveBuffers(state), iVar7 != 0));
   }
-  R_SetPrimType(pGVar11,4);
+  R_SetPrimType(state_00,4);
   return;
 }
 
@@ -13335,23 +13509,24 @@ R_DrawSuperTerrainSurf_Internal<117>(GfxStDrawSurfIter *param_1,GfxCmdBufContext
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "GfxWarningType": Some values do not have unique names */
 
-void __cdecl R_DrawSuperTerrainSurf(GfxStDrawSurfIter *param_1,GfxCmdBufContext *param_2)
+void __cdecl
+R_DrawSuperTerrainSurf(GfxStDrawSurfIter *superTerrainSurfIter,GfxCmdBufContext *context)
 
 {
   uint *puVar1;
   ulonglong *puVar2;
-  MaterialConstantLayout MVar3;
-  uint uVar4;
-  int iVar5;
-  GfxCmdBufState *pGVar6;
-  undefined8 uVar7;
-  bool bVar8;
-  ThreadContext TVar9;
-  void *pvVar10;
+  MaterialConstantLayout precompiledIndex;
+  uint uVar3;
+  int iVar4;
+  GfxCmdBufState *state;
+  undefined8 uVar5;
+  bool bVar6;
+  ThreadContext threadContext;
+  void *pvVar7;
   GfxCmdBufContext aGStack_38 [2];
   
-  pvVar10 = Sys_GetValue(0);
-  puVar1 = (uint *)((longlong)pvVar10 + 0x1528);
+  pvVar7 = Sys_GetValue(0);
+  puVar1 = (uint *)((longlong)pvVar7 + 0x1528);
   if (2 < *puVar1 + 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",0x5f,
@@ -13361,9 +13536,9 @@ void __cdecl R_DrawSuperTerrainSurf(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
                        "p->write.nesting + 1 doesn\'t index ARRAY_COUNT( p->write.start )\n\t%i not in [0, %i)"
                       );
   }
-  uVar4 = *puVar1;
-  *puVar1 = uVar4 + 1;
-  if (2 < uVar4 + 1) {
+  uVar3 = *puVar1;
+  *puVar1 = uVar3 + 1;
+  if (2 < uVar3 + 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",0x61,
                        ASSERT_TYPE_ASSERT,
@@ -13372,8 +13547,8 @@ void __cdecl R_DrawSuperTerrainSurf(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
                        "p->write.nesting doesn\'t index ARRAY_COUNT( p->write.start )\n\t%i not in [0, %i)"
                       );
   }
-  puVar2 = (ulonglong *)((longlong)pvVar10 + 0x828);
-  if (*puVar2 < (longlong)pvVar10 + 0x28U) {
+  puVar2 = (ulonglong *)((longlong)pvVar7 + 0x828);
+  if (*puVar2 < (longlong)pvVar7 + 0x28U) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",99,
                        ASSERT_TYPE_ASSERT,"( prof_stack->prof_ppStack >= prof_stack->prof_pStack )",
@@ -13387,412 +13562,412 @@ void __cdecl R_DrawSuperTerrainSurf(GfxStDrawSurfIter *param_1,GfxCmdBufContext 
                        "( prof_stack->prof_ppStack < prof_stack->prof_pStack + 256 )","%s");
   }
   *(uint **)*puVar2 = puVar1;
-  if (*puVar2 <= (longlong)pvVar10 + 0x28U) {
+  if (*puVar2 <= (longlong)pvVar7 + 0x28U) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",0x67,
                        ASSERT_TYPE_ASSERT,"( prof_stack->prof_ppStack > prof_stack->prof_pStack )",
                        "%s");
   }
-  uVar7 = rdtsc();
-  *(int *)((longlong)pvVar10 + (longlong)(int)*puVar1 * 4 + 0x1530) = (int)uVar7;
-  bVar8 = Sys_HasValidCurrentThreadContext();
-  if (bVar8) {
-    TVar9 = Sys_GetCurrentThreadContext();
+  uVar5 = rdtsc();
+  *(int *)((longlong)pvVar7 + (longlong)(int)*puVar1 * 4 + 0x1530) = (int)uVar5;
+  bVar6 = Sys_HasValidCurrentThreadContext();
+  if (bVar6) {
+    threadContext = Sys_GetCurrentThreadContext();
   }
   else {
-    TVar9 = THREAD_CONTEXT_COUNT;
+    threadContext = THREAD_CONTEXT_COUNT;
   }
-  CPUTimelineProfiler::BeginSample(&g_cpuProfiler,TVar9,0x53,(char *)0x0,0);
-  if (param_1 == (GfxStDrawSurfIter *)0x0) {
+  CPUTimelineProfiler::BeginSample(&g_cpuProfiler,threadContext,0x53,(char *)0x0,0);
+  if (superTerrainSurfIter == (GfxStDrawSurfIter *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",0xf4
                        ,ASSERT_TYPE_ASSERT,"(superTerrainSurfIter)","%s");
   }
-  if (param_2->state == (GfxCmdBufState *)0x0) {
+  if (context->state == (GfxCmdBufState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",0xf5
                        ,ASSERT_TYPE_ASSERT,"(context.state)","%s");
   }
-  if (param_2->source == (GfxCmdBufSourceState *)0x0) {
+  if (context->source == (GfxCmdBufSourceState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_superterrain.cpp",0xf6
                        ,ASSERT_TYPE_ASSERT,"(context.source)","%s");
   }
-  pGVar6 = param_2->state;
-  R_ST_SetBindlessDescriptorTable(pGVar6,(param_2->source->input).data);
-  MVar3 = pGVar6->technique->precompiledIndex;
-  switch(MVar3) {
+  state = context->state;
+  R_ST_SetBindlessDescriptorTable(state,(context->source->input).data);
+  precompiledIndex = state->technique->precompiledIndex;
+  switch(precompiledIndex) {
   case MTL_CONSTANT_LAYOUT_SUPERTERRAIN:
-    aGStack_38[0].source = param_2->source;
-    aGStack_38[0].state = param_2->state;
-    R_DrawSuperTerrainSurf_Internal<48>(param_1,aGStack_38);
+    aGStack_38[0].source = context->source;
+    aGStack_38[0].state = context->state;
+    R_DrawSuperTerrainSurf_Internal<48>(superTerrainSurfIter,aGStack_38);
     break;
   case MTL_CONSTANT_LAYOUT_SUPERTERRAIN_CUTOUT:
-    aGStack_38[0].source = param_2->source;
-    aGStack_38[0].state = param_2->state;
-    R_DrawSuperTerrainSurf_Internal<49>(param_1,aGStack_38);
+    aGStack_38[0].source = context->source;
+    aGStack_38[0].state = context->state;
+    R_DrawSuperTerrainSurf_Internal<49>(superTerrainSurfIter,aGStack_38);
     break;
   case MTL_CONSTANT_LAYOUT_SUPERTERRAIN_COMBINED:
-    aGStack_38[0].source = param_2->source;
-    aGStack_38[0].state = param_2->state;
-    R_DrawSuperTerrainSurf_Internal<50>(param_1,aGStack_38);
+    aGStack_38[0].source = context->source;
+    aGStack_38[0].state = context->state;
+    R_DrawSuperTerrainSurf_Internal<50>(superTerrainSurfIter,aGStack_38);
     break;
   case MTL_CONSTANT_LAYOUT_SUPERTERRAIN_COMBINED_CUTOUT:
-    aGStack_38[0].source = param_2->source;
-    aGStack_38[0].state = param_2->state;
-    R_DrawSuperTerrainSurf_Internal<51>(param_1,aGStack_38);
+    aGStack_38[0].source = context->source;
+    aGStack_38[0].state = context->state;
+    R_DrawSuperTerrainSurf_Internal<51>(superTerrainSurfIter,aGStack_38);
     break;
   case MTL_CONSTANT_LAYOUT_SUPERTERRAIN_GPUGEN:
-    aGStack_38[0].source = param_2->source;
-    aGStack_38[0].state = param_2->state;
-    R_DrawSuperTerrainSurf_Internal<52>(param_1,aGStack_38);
+    aGStack_38[0].source = context->source;
+    aGStack_38[0].state = context->state;
+    R_DrawSuperTerrainSurf_Internal<52>(superTerrainSurfIter,aGStack_38);
     break;
   case MTL_CONSTANT_LAYOUT_SUPERTERRAIN_GPUGEN_CUTOUT:
-    aGStack_38[0].source = param_2->source;
-    aGStack_38[0].state = param_2->state;
-    R_DrawSuperTerrainSurf_Internal<53>(param_1,aGStack_38);
+    aGStack_38[0].source = context->source;
+    aGStack_38[0].state = context->state;
+    R_DrawSuperTerrainSurf_Internal<53>(superTerrainSurfIter,aGStack_38);
     break;
   case MTL_CONSTANT_LAYOUT_SUPERTERRAIN_GPUGEN_COMBINED:
-    aGStack_38[0].source = param_2->source;
-    aGStack_38[0].state = param_2->state;
-    R_DrawSuperTerrainSurf_Internal<54>(param_1,aGStack_38);
+    aGStack_38[0].source = context->source;
+    aGStack_38[0].state = context->state;
+    R_DrawSuperTerrainSurf_Internal<54>(superTerrainSurfIter,aGStack_38);
     break;
   case MTL_CONSTANT_LAYOUT_SUPERTERRAIN_GPUGEN_COMBINED_CUTOUT:
-    aGStack_38[0].source = param_2->source;
-    aGStack_38[0].state = param_2->state;
-    R_DrawSuperTerrainSurf_Internal<55>(param_1,aGStack_38);
+    aGStack_38[0].source = context->source;
+    aGStack_38[0].state = context->state;
+    R_DrawSuperTerrainSurf_Internal<55>(superTerrainSurfIter,aGStack_38);
     break;
   case MTL_CONSTANT_LAYOUT_SUPERTERRAIN_TESS:
-    aGStack_38[0].source = param_2->source;
-    aGStack_38[0].state = param_2->state;
-    R_DrawSuperTerrainSurf_Internal<56>(param_1,aGStack_38);
+    aGStack_38[0].source = context->source;
+    aGStack_38[0].state = context->state;
+    R_DrawSuperTerrainSurf_Internal<56>(superTerrainSurfIter,aGStack_38);
     break;
   case MTL_CONSTANT_LAYOUT_SUPERTERRAIN_CUTOUT_TESS:
-    aGStack_38[0].source = param_2->source;
-    aGStack_38[0].state = param_2->state;
-    R_DrawSuperTerrainSurf_Internal<57>(param_1,aGStack_38);
+    aGStack_38[0].source = context->source;
+    aGStack_38[0].state = context->state;
+    R_DrawSuperTerrainSurf_Internal<57>(superTerrainSurfIter,aGStack_38);
     break;
   case MTL_CONSTANT_LAYOUT_SUPERTERRAIN_COMBINED_TESS:
-    aGStack_38[0].source = param_2->source;
-    aGStack_38[0].state = param_2->state;
-    R_DrawSuperTerrainSurf_Internal<58>(param_1,aGStack_38);
+    aGStack_38[0].source = context->source;
+    aGStack_38[0].state = context->state;
+    R_DrawSuperTerrainSurf_Internal<58>(superTerrainSurfIter,aGStack_38);
     break;
   case MTL_CONSTANT_LAYOUT_SUPERTERRAIN_COMBINED_CUTOUT_TESS:
-    aGStack_38[0].source = param_2->source;
-    aGStack_38[0].state = param_2->state;
-    R_DrawSuperTerrainSurf_Internal<59>(param_1,aGStack_38);
+    aGStack_38[0].source = context->source;
+    aGStack_38[0].state = context->state;
+    R_DrawSuperTerrainSurf_Internal<59>(superTerrainSurfIter,aGStack_38);
     break;
   case MTL_CONSTANT_LAYOUT_SUPERTERRAIN_GPUGEN_TESS:
-    aGStack_38[0].source = param_2->source;
-    aGStack_38[0].state = param_2->state;
-    R_DrawSuperTerrainSurf_Internal<60>(param_1,aGStack_38);
+    aGStack_38[0].source = context->source;
+    aGStack_38[0].state = context->state;
+    R_DrawSuperTerrainSurf_Internal<60>(superTerrainSurfIter,aGStack_38);
     break;
   case MTL_CONSTANT_LAYOUT_SUPERTERRAIN_GPUGEN_CUTOUT_TESS:
-    aGStack_38[0].source = param_2->source;
-    aGStack_38[0].state = param_2->state;
-    R_DrawSuperTerrainSurf_Internal<61>(param_1,aGStack_38);
+    aGStack_38[0].source = context->source;
+    aGStack_38[0].state = context->state;
+    R_DrawSuperTerrainSurf_Internal<61>(superTerrainSurfIter,aGStack_38);
     break;
   case MTL_CONSTANT_LAYOUT_SUPERTERRAIN_GPUGEN_COMBINED_TESS:
-    aGStack_38[0].source = param_2->source;
-    aGStack_38[0].state = param_2->state;
-    R_DrawSuperTerrainSurf_Internal<62>(param_1,aGStack_38);
+    aGStack_38[0].source = context->source;
+    aGStack_38[0].state = context->state;
+    R_DrawSuperTerrainSurf_Internal<62>(superTerrainSurfIter,aGStack_38);
     break;
   case MTL_CONSTANT_LAYOUT_SUPERTERRAIN_GPUGEN_COMBINED_CUTOUT_TESS:
-    aGStack_38[0].source = param_2->source;
-    aGStack_38[0].state = param_2->state;
-    R_DrawSuperTerrainSurf_Internal<63>(param_1,aGStack_38);
+    aGStack_38[0].source = context->source;
+    aGStack_38[0].state = context->state;
+    R_DrawSuperTerrainSurf_Internal<63>(superTerrainSurfIter,aGStack_38);
     break;
   case MTL_CONSTANT_LAYOUT_SUPERTERRAIN_LMAP:
-    aGStack_38[0].source = param_2->source;
-    aGStack_38[0].state = param_2->state;
-    R_DrawSuperTerrainSurf_Internal<64>(param_1,aGStack_38);
+    aGStack_38[0].source = context->source;
+    aGStack_38[0].state = context->state;
+    R_DrawSuperTerrainSurf_Internal<64>(superTerrainSurfIter,aGStack_38);
     break;
   case MTL_CONSTANT_LAYOUT_SUPERTERRAIN_CUTOUT_LMAP:
-    aGStack_38[0].source = param_2->source;
-    aGStack_38[0].state = param_2->state;
-    R_DrawSuperTerrainSurf_Internal<65>(param_1,aGStack_38);
+    aGStack_38[0].source = context->source;
+    aGStack_38[0].state = context->state;
+    R_DrawSuperTerrainSurf_Internal<65>(superTerrainSurfIter,aGStack_38);
     break;
   case MTL_CONSTANT_LAYOUT_SUPERTERRAIN_COMBINED_LMAP:
-    aGStack_38[0].source = param_2->source;
-    aGStack_38[0].state = param_2->state;
-    R_DrawSuperTerrainSurf_Internal<66>(param_1,aGStack_38);
+    aGStack_38[0].source = context->source;
+    aGStack_38[0].state = context->state;
+    R_DrawSuperTerrainSurf_Internal<66>(superTerrainSurfIter,aGStack_38);
     break;
   case MTL_CONSTANT_LAYOUT_SUPERTERRAIN_COMBINED_CUTOUT_LMAP:
-    aGStack_38[0].source = param_2->source;
-    aGStack_38[0].state = param_2->state;
-    R_DrawSuperTerrainSurf_Internal<67>(param_1,aGStack_38);
+    aGStack_38[0].source = context->source;
+    aGStack_38[0].state = context->state;
+    R_DrawSuperTerrainSurf_Internal<67>(superTerrainSurfIter,aGStack_38);
     break;
   case MTL_CONSTANT_LAYOUT_SUPERTERRAIN_GPUGEN_LMAP:
-    aGStack_38[0].source = param_2->source;
-    aGStack_38[0].state = param_2->state;
-    R_DrawSuperTerrainSurf_Internal<68>(param_1,aGStack_38);
+    aGStack_38[0].source = context->source;
+    aGStack_38[0].state = context->state;
+    R_DrawSuperTerrainSurf_Internal<68>(superTerrainSurfIter,aGStack_38);
     break;
   case MTL_CONSTANT_LAYOUT_SUPERTERRAIN_GPUGEN_CUTOUT_LMAP:
-    aGStack_38[0].source = param_2->source;
-    aGStack_38[0].state = param_2->state;
-    R_DrawSuperTerrainSurf_Internal<69>(param_1,aGStack_38);
+    aGStack_38[0].source = context->source;
+    aGStack_38[0].state = context->state;
+    R_DrawSuperTerrainSurf_Internal<69>(superTerrainSurfIter,aGStack_38);
     break;
   case MTL_CONSTANT_LAYOUT_SUPERTERRAIN_GPUGEN_COMBINED_LMAP:
-    aGStack_38[0].source = param_2->source;
-    aGStack_38[0].state = param_2->state;
-    R_DrawSuperTerrainSurf_Internal<70>(param_1,aGStack_38);
+    aGStack_38[0].source = context->source;
+    aGStack_38[0].state = context->state;
+    R_DrawSuperTerrainSurf_Internal<70>(superTerrainSurfIter,aGStack_38);
     break;
   case MTL_CONSTANT_LAYOUT_SUPERTERRAIN_GPUGEN_COMBINED_CUTOUT_LMAP:
-    aGStack_38[0].source = param_2->source;
-    aGStack_38[0].state = param_2->state;
-    R_DrawSuperTerrainSurf_Internal<71>(param_1,aGStack_38);
+    aGStack_38[0].source = context->source;
+    aGStack_38[0].state = context->state;
+    R_DrawSuperTerrainSurf_Internal<71>(superTerrainSurfIter,aGStack_38);
     break;
   case MTL_CONSTANT_LAYOUT_SUPERTERRAIN_LMAP_TESS:
-    aGStack_38[0].source = param_2->source;
-    aGStack_38[0].state = param_2->state;
-    R_DrawSuperTerrainSurf_Internal<72>(param_1,aGStack_38);
+    aGStack_38[0].source = context->source;
+    aGStack_38[0].state = context->state;
+    R_DrawSuperTerrainSurf_Internal<72>(superTerrainSurfIter,aGStack_38);
     break;
   case MTL_CONSTANT_LAYOUT_SUPERTERRAIN_CUTOUT_LMAP_TESS:
-    aGStack_38[0].source = param_2->source;
-    aGStack_38[0].state = param_2->state;
-    R_DrawSuperTerrainSurf_Internal<73>(param_1,aGStack_38);
+    aGStack_38[0].source = context->source;
+    aGStack_38[0].state = context->state;
+    R_DrawSuperTerrainSurf_Internal<73>(superTerrainSurfIter,aGStack_38);
     break;
   case MTL_CONSTANT_LAYOUT_SUPERTERRAIN_COMBINED_LMAP_TESS:
-    aGStack_38[0].source = param_2->source;
-    aGStack_38[0].state = param_2->state;
-    R_DrawSuperTerrainSurf_Internal<74>(param_1,aGStack_38);
+    aGStack_38[0].source = context->source;
+    aGStack_38[0].state = context->state;
+    R_DrawSuperTerrainSurf_Internal<74>(superTerrainSurfIter,aGStack_38);
     break;
   case MTL_CONSTANT_LAYOUT_SUPERTERRAIN_COMBINED_CUTOUT_LMAP_TESS:
-    aGStack_38[0].source = param_2->source;
-    aGStack_38[0].state = param_2->state;
-    R_DrawSuperTerrainSurf_Internal<75>(param_1,aGStack_38);
+    aGStack_38[0].source = context->source;
+    aGStack_38[0].state = context->state;
+    R_DrawSuperTerrainSurf_Internal<75>(superTerrainSurfIter,aGStack_38);
     break;
   case MTL_CONSTANT_LAYOUT_SUPERTERRAIN_GPUGEN_LMAP_TESS:
-    aGStack_38[0].source = param_2->source;
-    aGStack_38[0].state = param_2->state;
-    R_DrawSuperTerrainSurf_Internal<76>(param_1,aGStack_38);
+    aGStack_38[0].source = context->source;
+    aGStack_38[0].state = context->state;
+    R_DrawSuperTerrainSurf_Internal<76>(superTerrainSurfIter,aGStack_38);
     break;
   case MTL_CONSTANT_LAYOUT_SUPERTERRAIN_GPUGEN_CUTOUT_LMAP_TESS:
-    aGStack_38[0].source = param_2->source;
-    aGStack_38[0].state = param_2->state;
-    R_DrawSuperTerrainSurf_Internal<77>(param_1,aGStack_38);
+    aGStack_38[0].source = context->source;
+    aGStack_38[0].state = context->state;
+    R_DrawSuperTerrainSurf_Internal<77>(superTerrainSurfIter,aGStack_38);
     break;
   case MTL_CONSTANT_LAYOUT_SUPERTERRAIN_GPUGEN_COMBINED_LMAP_TESS:
-    aGStack_38[0].source = param_2->source;
-    aGStack_38[0].state = param_2->state;
-    R_DrawSuperTerrainSurf_Internal<78>(param_1,aGStack_38);
+    aGStack_38[0].source = context->source;
+    aGStack_38[0].state = context->state;
+    R_DrawSuperTerrainSurf_Internal<78>(superTerrainSurfIter,aGStack_38);
     break;
   case MTL_CONSTANT_LAYOUT_SUPERTERRAIN_GPUGEN_COMBINED_CUTOUT_LMAP_TESS:
-    aGStack_38[0].source = param_2->source;
-    aGStack_38[0].state = param_2->state;
-    R_DrawSuperTerrainSurf_Internal<79>(param_1,aGStack_38);
+    aGStack_38[0].source = context->source;
+    aGStack_38[0].state = context->state;
+    R_DrawSuperTerrainSurf_Internal<79>(superTerrainSurfIter,aGStack_38);
     break;
   case MTL_CONSTANT_LAYOUT_SUPERTERRAIN_COMBINED_LMAP_3D_VERT_POS:
-    aGStack_38[0].source = param_2->source;
-    aGStack_38[0].state = param_2->state;
-    R_DrawSuperTerrainSurf_Internal<80>(param_1,aGStack_38);
+    aGStack_38[0].source = context->source;
+    aGStack_38[0].state = context->state;
+    R_DrawSuperTerrainSurf_Internal<80>(superTerrainSurfIter,aGStack_38);
     break;
   case MTL_CONSTANT_LAYOUT_SUPERTERRAIN_COMBINED_CUTOUT_LMAP_3D_VERT_POS:
-    aGStack_38[0].source = param_2->source;
-    aGStack_38[0].state = param_2->state;
-    R_DrawSuperTerrainSurf_Internal<81>(param_1,aGStack_38);
+    aGStack_38[0].source = context->source;
+    aGStack_38[0].state = context->state;
+    R_DrawSuperTerrainSurf_Internal<81>(superTerrainSurfIter,aGStack_38);
     break;
   case MTL_CONSTANT_LAYOUT_SUPERTERRAIN_COMBINED_3D_VERT_POS:
-    aGStack_38[0].source = param_2->source;
-    aGStack_38[0].state = param_2->state;
-    R_DrawSuperTerrainSurf_Internal<82>(param_1,aGStack_38);
+    aGStack_38[0].source = context->source;
+    aGStack_38[0].state = context->state;
+    R_DrawSuperTerrainSurf_Internal<82>(superTerrainSurfIter,aGStack_38);
     break;
   case MTL_CONSTANT_LAYOUT_SUPERTERRAIN_COMBINED_CUTOUT_3D_VERT_POS:
-    aGStack_38[0].source = param_2->source;
-    aGStack_38[0].state = param_2->state;
-    R_DrawSuperTerrainSurf_Internal<83>(param_1,aGStack_38);
+    aGStack_38[0].source = context->source;
+    aGStack_38[0].state = context->state;
+    R_DrawSuperTerrainSurf_Internal<83>(superTerrainSurfIter,aGStack_38);
     break;
   case MTL_CONSTANT_LAYOUT_SUPERTERRAIN_3D_VERT_POS:
-    aGStack_38[0].source = param_2->source;
-    aGStack_38[0].state = param_2->state;
-    R_DrawSuperTerrainSurf_Internal<84>(param_1,aGStack_38);
+    aGStack_38[0].source = context->source;
+    aGStack_38[0].state = context->state;
+    R_DrawSuperTerrainSurf_Internal<84>(superTerrainSurfIter,aGStack_38);
     break;
   case MTL_CONSTANT_LAYOUT_SUPERTERRAIN_CUTOUT_3D_VERT_POS:
-    aGStack_38[0].source = param_2->source;
-    aGStack_38[0].state = param_2->state;
-    R_DrawSuperTerrainSurf_Internal<85>(param_1,aGStack_38);
+    aGStack_38[0].source = context->source;
+    aGStack_38[0].state = context->state;
+    R_DrawSuperTerrainSurf_Internal<85>(superTerrainSurfIter,aGStack_38);
     break;
   case MTL_CONSTANT_LAYOUT_SUPERTERRAIN_VERT_LAYER_MASK:
-    aGStack_38[0].source = param_2->source;
-    aGStack_38[0].state = param_2->state;
-    R_DrawSuperTerrainSurf_Internal<86>(param_1,aGStack_38);
+    aGStack_38[0].source = context->source;
+    aGStack_38[0].state = context->state;
+    R_DrawSuperTerrainSurf_Internal<86>(superTerrainSurfIter,aGStack_38);
     break;
   case MTL_CONSTANT_LAYOUT_SUPERTERRAIN_CUTOUT_VERT_LAYER_MASK:
-    aGStack_38[0].source = param_2->source;
-    aGStack_38[0].state = param_2->state;
-    R_DrawSuperTerrainSurf_Internal<87>(param_1,aGStack_38);
+    aGStack_38[0].source = context->source;
+    aGStack_38[0].state = context->state;
+    R_DrawSuperTerrainSurf_Internal<87>(superTerrainSurfIter,aGStack_38);
     break;
   case MTL_CONSTANT_LAYOUT_SUPERTERRAIN_COMBINED_VERT_LAYER_MASK:
-    aGStack_38[0].source = param_2->source;
-    aGStack_38[0].state = param_2->state;
-    R_DrawSuperTerrainSurf_Internal<88>(param_1,aGStack_38);
+    aGStack_38[0].source = context->source;
+    aGStack_38[0].state = context->state;
+    R_DrawSuperTerrainSurf_Internal<88>(superTerrainSurfIter,aGStack_38);
     break;
   case MTL_CONSTANT_LAYOUT_SUPERTERRAIN_COMBINED_CUTOUT_VERT_LAYER_MASK:
-    aGStack_38[0].source = param_2->source;
-    aGStack_38[0].state = param_2->state;
-    R_DrawSuperTerrainSurf_Internal<89>(param_1,aGStack_38);
+    aGStack_38[0].source = context->source;
+    aGStack_38[0].state = context->state;
+    R_DrawSuperTerrainSurf_Internal<89>(superTerrainSurfIter,aGStack_38);
     break;
   case MTL_CONSTANT_LAYOUT_SUPERTERRAIN_GPUGEN_VERT_LAYER_MASK:
-    aGStack_38[0].source = param_2->source;
-    aGStack_38[0].state = param_2->state;
-    R_DrawSuperTerrainSurf_Internal<90>(param_1,aGStack_38);
+    aGStack_38[0].source = context->source;
+    aGStack_38[0].state = context->state;
+    R_DrawSuperTerrainSurf_Internal<90>(superTerrainSurfIter,aGStack_38);
     break;
   case MTL_CONSTANT_LAYOUT_SUPERTERRAIN_GPUGEN_CUTOUT_VERT_LAYER_MASK:
-    aGStack_38[0].source = param_2->source;
-    aGStack_38[0].state = param_2->state;
-    R_DrawSuperTerrainSurf_Internal<91>(param_1,aGStack_38);
+    aGStack_38[0].source = context->source;
+    aGStack_38[0].state = context->state;
+    R_DrawSuperTerrainSurf_Internal<91>(superTerrainSurfIter,aGStack_38);
     break;
   case MTL_CONSTANT_LAYOUT_SUPERTERRAIN_GPUGEN_COMBINED_VERT_LAYER_MASK:
-    aGStack_38[0].source = param_2->source;
-    aGStack_38[0].state = param_2->state;
-    R_DrawSuperTerrainSurf_Internal<92>(param_1,aGStack_38);
+    aGStack_38[0].source = context->source;
+    aGStack_38[0].state = context->state;
+    R_DrawSuperTerrainSurf_Internal<92>(superTerrainSurfIter,aGStack_38);
     break;
   case MTL_CONSTANT_LAYOUT_SUPERTERRAIN_GPUGEN_COMBINED_CUTOUT_VERT_LAYER_MASK:
-    aGStack_38[0].source = param_2->source;
-    aGStack_38[0].state = param_2->state;
-    R_DrawSuperTerrainSurf_Internal<93>(param_1,aGStack_38);
+    aGStack_38[0].source = context->source;
+    aGStack_38[0].state = context->state;
+    R_DrawSuperTerrainSurf_Internal<93>(superTerrainSurfIter,aGStack_38);
     break;
   case MTL_CONSTANT_LAYOUT_SUPERTERRAIN_TESS_VERT_LAYER_MASK:
-    aGStack_38[0].source = param_2->source;
-    aGStack_38[0].state = param_2->state;
-    R_DrawSuperTerrainSurf_Internal<94>(param_1,aGStack_38);
+    aGStack_38[0].source = context->source;
+    aGStack_38[0].state = context->state;
+    R_DrawSuperTerrainSurf_Internal<94>(superTerrainSurfIter,aGStack_38);
     break;
   case MTL_CONSTANT_LAYOUT_SUPERTERRAIN_CUTOUT_TESS_VERT_LAYER_MASK:
-    aGStack_38[0].source = param_2->source;
-    aGStack_38[0].state = param_2->state;
-    R_DrawSuperTerrainSurf_Internal<95>(param_1,aGStack_38);
+    aGStack_38[0].source = context->source;
+    aGStack_38[0].state = context->state;
+    R_DrawSuperTerrainSurf_Internal<95>(superTerrainSurfIter,aGStack_38);
     break;
   case MTL_CONSTANT_LAYOUT_SUPERTERRAIN_COMBINED_TESS_VERT_LAYER_MASK:
-    aGStack_38[0].source = param_2->source;
-    aGStack_38[0].state = param_2->state;
-    R_DrawSuperTerrainSurf_Internal<96>(param_1,aGStack_38);
+    aGStack_38[0].source = context->source;
+    aGStack_38[0].state = context->state;
+    R_DrawSuperTerrainSurf_Internal<96>(superTerrainSurfIter,aGStack_38);
     break;
   case MTL_CONSTANT_LAYOUT_SUPERTERRAIN_COMBINED_CUTOUT_TESS_VERT_LAYER_MASK:
-    aGStack_38[0].source = param_2->source;
-    aGStack_38[0].state = param_2->state;
-    R_DrawSuperTerrainSurf_Internal<97>(param_1,aGStack_38);
+    aGStack_38[0].source = context->source;
+    aGStack_38[0].state = context->state;
+    R_DrawSuperTerrainSurf_Internal<97>(superTerrainSurfIter,aGStack_38);
     break;
   case MTL_CONSTANT_LAYOUT_SUPERTERRAIN_GPUGEN_TESS_VERT_LAYER_MASK:
-    aGStack_38[0].source = param_2->source;
-    aGStack_38[0].state = param_2->state;
-    R_DrawSuperTerrainSurf_Internal<98>(param_1,aGStack_38);
+    aGStack_38[0].source = context->source;
+    aGStack_38[0].state = context->state;
+    R_DrawSuperTerrainSurf_Internal<98>(superTerrainSurfIter,aGStack_38);
     break;
   case MTL_CONSTANT_LAYOUT_SUPERTERRAIN_GPUGEN_CUTOUT_TESS_VERT_LAYER_MASK:
-    aGStack_38[0].source = param_2->source;
-    aGStack_38[0].state = param_2->state;
-    R_DrawSuperTerrainSurf_Internal<99>(param_1,aGStack_38);
+    aGStack_38[0].source = context->source;
+    aGStack_38[0].state = context->state;
+    R_DrawSuperTerrainSurf_Internal<99>(superTerrainSurfIter,aGStack_38);
     break;
   case MTL_CONSTANT_LAYOUT_SUPERTERRAIN_GPUGEN_COMBINED_TESS_VERT_LAYER_MASK:
-    aGStack_38[0].source = param_2->source;
-    aGStack_38[0].state = param_2->state;
-    R_DrawSuperTerrainSurf_Internal<100>(param_1,aGStack_38);
+    aGStack_38[0].source = context->source;
+    aGStack_38[0].state = context->state;
+    R_DrawSuperTerrainSurf_Internal<100>(superTerrainSurfIter,aGStack_38);
     break;
   case MTL_CONSTANT_LAYOUT_SUPERTERRAIN_GPUGEN_COMBINED_CUTOUT_TESS_VERT_LAYER_MASK:
-    aGStack_38[0].source = param_2->source;
-    aGStack_38[0].state = param_2->state;
-    R_DrawSuperTerrainSurf_Internal<101>(param_1,aGStack_38);
+    aGStack_38[0].source = context->source;
+    aGStack_38[0].state = context->state;
+    R_DrawSuperTerrainSurf_Internal<101>(superTerrainSurfIter,aGStack_38);
     break;
   case MTL_CONSTANT_LAYOUT_SUPERTERRAIN_LMAP_VERT_LAYER_MASK:
-    aGStack_38[0].source = param_2->source;
-    aGStack_38[0].state = param_2->state;
-    R_DrawSuperTerrainSurf_Internal<102>(param_1,aGStack_38);
+    aGStack_38[0].source = context->source;
+    aGStack_38[0].state = context->state;
+    R_DrawSuperTerrainSurf_Internal<102>(superTerrainSurfIter,aGStack_38);
     break;
   case MTL_CONSTANT_LAYOUT_SUPERTERRAIN_CUTOUT_LMAP_VERT_LAYER_MASK:
-    aGStack_38[0].source = param_2->source;
-    aGStack_38[0].state = param_2->state;
-    R_DrawSuperTerrainSurf_Internal<103>(param_1,aGStack_38);
+    aGStack_38[0].source = context->source;
+    aGStack_38[0].state = context->state;
+    R_DrawSuperTerrainSurf_Internal<103>(superTerrainSurfIter,aGStack_38);
     break;
   case MTL_CONSTANT_LAYOUT_SUPERTERRAIN_COMBINED_LMAP_VERT_LAYER_MASK:
-    aGStack_38[0].source = param_2->source;
-    aGStack_38[0].state = param_2->state;
-    R_DrawSuperTerrainSurf_Internal<104>(param_1,aGStack_38);
+    aGStack_38[0].source = context->source;
+    aGStack_38[0].state = context->state;
+    R_DrawSuperTerrainSurf_Internal<104>(superTerrainSurfIter,aGStack_38);
     break;
   case MTL_CONSTANT_LAYOUT_SUPERTERRAIN_COMBINED_CUTOUT_LMAP_VERT_LAYER_MASK:
-    aGStack_38[0].source = param_2->source;
-    aGStack_38[0].state = param_2->state;
-    R_DrawSuperTerrainSurf_Internal<105>(param_1,aGStack_38);
+    aGStack_38[0].source = context->source;
+    aGStack_38[0].state = context->state;
+    R_DrawSuperTerrainSurf_Internal<105>(superTerrainSurfIter,aGStack_38);
     break;
   case MTL_CONSTANT_LAYOUT_SUPERTERRAIN_GPUGEN_LMAP_VERT_LAYER_MASK:
-    aGStack_38[0].source = param_2->source;
-    aGStack_38[0].state = param_2->state;
-    R_DrawSuperTerrainSurf_Internal<106>(param_1,aGStack_38);
+    aGStack_38[0].source = context->source;
+    aGStack_38[0].state = context->state;
+    R_DrawSuperTerrainSurf_Internal<106>(superTerrainSurfIter,aGStack_38);
     break;
   case MTL_CONSTANT_LAYOUT_SUPERTERRAIN_GPUGEN_CUTOUT_LMAP_VERT_LAYER_MASK:
-    aGStack_38[0].source = param_2->source;
-    aGStack_38[0].state = param_2->state;
-    R_DrawSuperTerrainSurf_Internal<107>(param_1,aGStack_38);
+    aGStack_38[0].source = context->source;
+    aGStack_38[0].state = context->state;
+    R_DrawSuperTerrainSurf_Internal<107>(superTerrainSurfIter,aGStack_38);
     break;
   case MTL_CONSTANT_LAYOUT_SUPERTERRAIN_GPUGEN_COMBINED_LMAP_VERT_LAYER_MASK:
-    aGStack_38[0].source = param_2->source;
-    aGStack_38[0].state = param_2->state;
-    R_DrawSuperTerrainSurf_Internal<108>(param_1,aGStack_38);
+    aGStack_38[0].source = context->source;
+    aGStack_38[0].state = context->state;
+    R_DrawSuperTerrainSurf_Internal<108>(superTerrainSurfIter,aGStack_38);
     break;
   case MTL_CONSTANT_LAYOUT_SUPERTERRAIN_GPUGEN_COMBINED_CUTOUT_LMAP_VERT_LAYER_MASK:
-    aGStack_38[0].source = param_2->source;
-    aGStack_38[0].state = param_2->state;
-    R_DrawSuperTerrainSurf_Internal<109>(param_1,aGStack_38);
+    aGStack_38[0].source = context->source;
+    aGStack_38[0].state = context->state;
+    R_DrawSuperTerrainSurf_Internal<109>(superTerrainSurfIter,aGStack_38);
     break;
   case MTL_CONSTANT_LAYOUT_SUPERTERRAIN_LMAP_TESS_VERT_LAYER_MASK:
-    aGStack_38[0].source = param_2->source;
-    aGStack_38[0].state = param_2->state;
-    R_DrawSuperTerrainSurf_Internal<110>(param_1,aGStack_38);
+    aGStack_38[0].source = context->source;
+    aGStack_38[0].state = context->state;
+    R_DrawSuperTerrainSurf_Internal<110>(superTerrainSurfIter,aGStack_38);
     break;
   case MTL_CONSTANT_LAYOUT_SUPERTERRAIN_CUTOUT_LMAP_TESS_VERT_LAYER_MASK:
-    aGStack_38[0].source = param_2->source;
-    aGStack_38[0].state = param_2->state;
-    R_DrawSuperTerrainSurf_Internal<111>(param_1,aGStack_38);
+    aGStack_38[0].source = context->source;
+    aGStack_38[0].state = context->state;
+    R_DrawSuperTerrainSurf_Internal<111>(superTerrainSurfIter,aGStack_38);
     break;
   case MTL_CONSTANT_LAYOUT_SUPERTERRAIN_COMBINED_LMAP_TESS_VERT_LAYER_MASK:
-    aGStack_38[0].source = param_2->source;
-    aGStack_38[0].state = param_2->state;
-    R_DrawSuperTerrainSurf_Internal<112>(param_1,aGStack_38);
+    aGStack_38[0].source = context->source;
+    aGStack_38[0].state = context->state;
+    R_DrawSuperTerrainSurf_Internal<112>(superTerrainSurfIter,aGStack_38);
     break;
   case MTL_CONSTANT_LAYOUT_SUPERTERRAIN_COMBINED_CUTOUT_LMAP_TESS_VERT_LAYER_MASK:
-    aGStack_38[0].source = param_2->source;
-    aGStack_38[0].state = param_2->state;
-    R_DrawSuperTerrainSurf_Internal<113>(param_1,aGStack_38);
+    aGStack_38[0].source = context->source;
+    aGStack_38[0].state = context->state;
+    R_DrawSuperTerrainSurf_Internal<113>(superTerrainSurfIter,aGStack_38);
     break;
   case MTL_CONSTANT_LAYOUT_SUPERTERRAIN_GPUGEN_LMAP_TESS_VERT_LAYER_MASK:
-    aGStack_38[0].source = param_2->source;
-    aGStack_38[0].state = param_2->state;
-    R_DrawSuperTerrainSurf_Internal<114>(param_1,aGStack_38);
+    aGStack_38[0].source = context->source;
+    aGStack_38[0].state = context->state;
+    R_DrawSuperTerrainSurf_Internal<114>(superTerrainSurfIter,aGStack_38);
     break;
   case MTL_CONSTANT_LAYOUT_SUPERTERRAIN_GPUGEN_CUTOUT_LMAP_TESS_VERT_LAYER_MASK:
-    aGStack_38[0].source = param_2->source;
-    aGStack_38[0].state = param_2->state;
-    R_DrawSuperTerrainSurf_Internal<115>(param_1,aGStack_38);
+    aGStack_38[0].source = context->source;
+    aGStack_38[0].state = context->state;
+    R_DrawSuperTerrainSurf_Internal<115>(superTerrainSurfIter,aGStack_38);
     break;
   case MTL_CONSTANT_LAYOUT_SUPERTERRAIN_GPUGEN_COMBINED_LMAP_TESS_VERT_LAYER_MASK:
-    aGStack_38[0].source = param_2->source;
-    aGStack_38[0].state = param_2->state;
-    R_DrawSuperTerrainSurf_Internal<116>(param_1,aGStack_38);
+    aGStack_38[0].source = context->source;
+    aGStack_38[0].state = context->state;
+    R_DrawSuperTerrainSurf_Internal<116>(superTerrainSurfIter,aGStack_38);
     break;
   case MTL_CONSTANT_LAYOUT_SUPERTERRAIN_GPUGEN_COMBINED_CUTOUT_LMAP_TESS_VERT_LAYER_MASK:
-    aGStack_38[0].source = param_2->source;
-    aGStack_38[0].state = param_2->state;
-    R_DrawSuperTerrainSurf_Internal<117>(param_1,aGStack_38);
+    aGStack_38[0].source = context->source;
+    aGStack_38[0].state = context->state;
+    R_DrawSuperTerrainSurf_Internal<117>(superTerrainSurfIter,aGStack_38);
     break;
   default:
-    R_GetConstantLayoutName(MVar3);
+    R_GetConstantLayoutName(precompiledIndex);
     R_WarnOncePerFrame(R_WARN_INVALID_MTL_CONSTANT_LAYOUT);
-    if (*(ulonglong *)&param_1->field_0x8 < *(ulonglong *)param_1) {
+    if (*(ulonglong *)&superTerrainSurfIter->field_0x8 < *(ulonglong *)superTerrainSurfIter) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_surfiter.h",0x30,
                          ASSERT_TYPE_ASSERT,"( current ) <= ( end )","%s <= %s\n\t%p, %p");
     }
-    if (*(longlong *)param_1 == *(longlong *)&param_1->field_0x8) {
+    if (*(longlong *)superTerrainSurfIter == *(longlong *)&superTerrainSurfIter->field_0x8) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_st_drawsurfiter.h",0x33,
                          ASSERT_TYPE_ASSERT,"(!IsDone())","%s");
     }
-    iVar5 = **(int **)param_1;
-    *(int **)param_1 = *(int **)param_1 + 0xc;
-    bVar8 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone
-                      ((GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)param_1);
-    while ((!bVar8 && (**(int **)param_1 == iVar5))) {
-      *(int **)param_1 = *(int **)param_1 + 0xc;
-      bVar8 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone
-                        ((GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)param_1);
+    iVar4 = **(int **)superTerrainSurfIter;
+    *(int **)superTerrainSurfIter = *(int **)superTerrainSurfIter + 0xc;
+    bVar6 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone
+                      ((GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)superTerrainSurfIter);
+    while ((!bVar6 && (**(int **)superTerrainSurfIter == iVar4))) {
+      *(int **)superTerrainSurfIter = *(int **)superTerrainSurfIter + 0xc;
+      bVar6 = GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList>::IsDone
+                        ((GfxSurfIter<GfxStDrawSurf,GfxStDrawSurfList> *)superTerrainSurfIter);
     }
   }
   Profile_EndInternal((double *)0x0);

@@ -3,10 +3,10 @@
 // 142140940  R_TG_SetViewCount  (gfx_d3d/r_taskgraph_setup.cpp:39)
 // global g_R_TG_taskGraphViewCount 147ffb1d4 HighGlobal uint (4)
 
-void __cdecl R_TG_SetViewCount(uint param_1)
+void __cdecl R_TG_SetViewCount(uint viewCount)
 
 {
-  g_R_TG_taskGraphViewCount = param_1;
+  g_R_TG_taskGraphViewCount = viewCount;
   return;
 }
 
@@ -44,8 +44,8 @@ void __cdecl R_TG_SetViewCount(uint param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 uint __cdecl
-R_TG_SetScript(uint param_1,uint param_2,uint param_3,uint param_4,uint param_5,
-              GfxViewportFeatures *param_6,R_TG_CompileOptions *param_7)
+R_TG_SetScript(uint scriptIndex,uint sceneWidth,uint sceneHeight,uint displayWidth,
+              uint displayHeight,GfxViewportFeatures *features,R_TG_CompileOptions *options)
 
 {
   undefined1 auVar1 [16];
@@ -59,7 +59,7 @@ R_TG_SetScript(uint param_1,uint param_2,uint param_3,uint param_4,uint param_5,
   R_TG_ScriptOptions RStack_320b0;
   R_TG_Script RStack_32098;
   
-  uVar5 = (param_7->field0_0x0).raw;
+  uVar5 = (options->field0_0x0).raw;
   uVar2 = 0;
   if (1 < g_R_TG_taskGraphViewCount) {
     uVar2 = 4;
@@ -69,17 +69,17 @@ R_TG_SetScript(uint param_1,uint param_2,uint param_3,uint param_4,uint param_5,
   RStack_320b0.dwords[1] = 0;
   RStack_320b0.dwords[2] = 0;
   RStack_320b0.dwords[3] = 0;
-  uStack_320c0 = param_4;
-  if ((param_1 < 5) &&
-     (g_R_TG_scriptFuncs[param_1].pOptions !=
+  uStack_320c0 = displayWidth;
+  if ((scriptIndex < 5) &&
+     (g_R_TG_scriptFuncs[scriptIndex].pOptions !=
       (_func___cdecl_void_GfxViewportFeatures_ptr_R_TG_ScriptSystemOptions_ptr_R_TG_ScriptOptions_ptr
        *)0x0)) {
-    (*g_R_TG_scriptFuncs[param_1].pOptions)
-              (param_6,(R_TG_ScriptSystemOptions *)&RStack_320c4._s_0,&RStack_320b0);
-    uVar5 = (param_7->field0_0x0).raw;
+    (*g_R_TG_scriptFuncs[scriptIndex].pOptions)
+              (features,(R_TG_ScriptSystemOptions *)&RStack_320c4._s_0,&RStack_320b0);
+    uVar5 = (options->field0_0x0).raw;
   }
-  g_R_TG_seenScript0 = (bool)(param_1 == 0 | g_R_TG_seenScript0);
-  if ((param_1 != 0) && (g_R_TG_scriptIndex != 0)) {
+  g_R_TG_seenScript0 = (bool)(scriptIndex == 0 | g_R_TG_seenScript0);
+  if ((scriptIndex != 0) && (g_R_TG_scriptIndex != 0)) {
     if (((RStack_320b0.dwords[2] != g_R_TG_scriptOptions.dwords[2] ||
          (RStack_320b0.dwords[1] != g_R_TG_scriptOptions.dwords[1] ||
          RStack_320b0.dwords[0] != g_R_TG_scriptOptions.dwords[0])) ||
@@ -88,10 +88,10 @@ R_TG_SetScript(uint param_1,uint param_2,uint param_3,uint param_4,uint param_5,
       g_R_TG_scriptIndex = 0;
     }
   }
-  if (param_1 == g_R_TG_scriptIndex) {
+  if (scriptIndex == g_R_TG_scriptIndex) {
     return 0;
   }
-  if (4 < param_1) {
+  if (4 < scriptIndex) {
     return 0;
   }
   if ((g_R_TG_seenScript0 == false) && (g_R_TG_taskGraph.taskCount == 0)) {
@@ -111,7 +111,7 @@ LAB_1421406a9:
   }
 LAB_1421406d9:
   R_RT_ResetCommitSizeMax();
-  if (param_1 != 0) {
+  if (scriptIndex != 0) {
     if (g_R_TG_taskGraph.resourceCount != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_setup.cpp",
@@ -119,29 +119,29 @@ LAB_1421406d9:
     }
     uStack_320b8 = R_TG_TimerStart();
     uVar2 = uStack_320c0;
-    R_TG_Script::Init(&RStack_32098,g_R_TG_scriptNames[param_1],param_2,param_3,uStack_320c0,param_5
-                      ,g_R_TG_taskGraphViewCount);
+    R_TG_Script::Init(&RStack_32098,g_R_TG_scriptNames[scriptIndex],sceneWidth,sceneHeight,
+                      uStack_320c0,displayHeight,g_R_TG_taskGraphViewCount);
     g_R_TG_scriptOptions.dwords[1] = RStack_320b0.dwords[1];
     g_R_TG_scriptOptions.dwords[0] = RStack_320b0.dwords[0];
     g_R_TG_scriptOptions.dwords[2] = RStack_320b0.dwords[2];
     g_R_TG_scriptOptions.dwords[3] = RStack_320b0.dwords[3];
     g_R_TG_displayWidth = uVar2;
-    g_R_TG_displayHeight = param_5;
+    g_R_TG_displayHeight = displayHeight;
     g_R_TG_compileSettings = uVar5;
-    g_R_TG_sceneWidth = param_2;
-    g_R_TG_sceneHeight = param_3;
-    (*g_R_TG_scriptFuncs[param_1].pScript)(&RStack_32098,&RStack_320b0);
+    g_R_TG_sceneWidth = sceneWidth;
+    g_R_TG_sceneHeight = sceneHeight;
+    (*g_R_TG_scriptFuncs[scriptIndex].pScript)(&RStack_32098,&RStack_320b0);
     memset(g_R_TG_taskGraphViewInfo,0,400);
     g_R_TG_taskGraphViewInfo[0].permutationMask = 0xffffffff;
     g_R_TG_taskGraphViewInfo[1].permutationMask = 0xffffffff;
-    g_R_TG_valid = R_TG_Create(&RStack_32098,param_7,&g_R_TG_taskGraph);
+    g_R_TG_valid = R_TG_Create(&RStack_32098,options,&g_R_TG_taskGraph);
     uVar3 = R_TG_TimerAdd("TaskGraph",&uStack_320b8);
     auVar1._8_8_ = 0;
     auVar1._0_8_ = uVar3;
     lVar4 = SUB168(ZEXT816(0x624dd2f1a9fbe77) * auVar1,8);
     g_R_TG_taskGraph.compileTimeMs = (uint)((uVar3 - lVar4 >> 1) + lVar4 >> 9);
   }
-  g_R_TG_scriptIndex = param_1;
+  g_R_TG_scriptIndex = scriptIndex;
   return 0;
 }
 
@@ -310,11 +310,13 @@ void __cdecl R_TG_Invalidate(void)
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl R_TG_InvalidateIfResolutionChanged(uint param_1,uint param_2,uint param_3,uint param_4)
+void __cdecl
+R_TG_InvalidateIfResolutionChanged
+          (uint newDisplayWidth,uint newDisplayHeight,uint newSceneWidth,uint newSceneHeight)
 
 {
-  if ((((g_R_TG_displayWidth != param_1) || (g_R_TG_displayHeight != param_2)) ||
-      (g_R_TG_sceneWidth != param_3)) || (g_R_TG_sceneHeight != param_4)) {
+  if ((((g_R_TG_displayWidth != newDisplayWidth) || (g_R_TG_displayHeight != newDisplayHeight)) ||
+      (g_R_TG_sceneWidth != newSceneWidth)) || (g_R_TG_sceneHeight != newSceneHeight)) {
     R_TG_Destroy(&g_R_TG_taskGraph);
     memset(&g_R_TG_taskGraph,0,0x1d2ed0);
     g_R_TG_scriptIndex = 0;

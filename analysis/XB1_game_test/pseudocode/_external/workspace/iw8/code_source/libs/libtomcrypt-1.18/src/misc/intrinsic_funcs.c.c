@@ -2,10 +2,10 @@
 
 // 1437AD410  sse2_aligned  (<external>/workspace/iw8/code_source/libs/libtomcrypt-1.18/src/misc/intrinsic_funcs.c:30)
 
-int __cdecl sse2_aligned(void *param_1)
+int __cdecl sse2_aligned(void *p)
 
 {
-  return (int)(((ulonglong)param_1 & 0xf) == 0);
+  return (int)(((ulonglong)p & 0xf) == 0);
 }
 
 
@@ -16,7 +16,7 @@ int __cdecl sse2_aligned(void *param_1)
 /* WARNING: Removing unreachable block (ram,0x0001437ad389) */
 /* WARNING: Removing unreachable block (ram,0x0001437ad36f) */
 
-int __cdecl cpu_feature_supported(int param_1,int param_2)
+int __cdecl cpu_feature_supported(int regnum,int flag)
 
 {
   int *piVar1;
@@ -34,7 +34,7 @@ int __cdecl cpu_feature_supported(int param_1,int param_2)
     local_28[1] = puVar2[1];
     local_28[2] = puVar2[3];
     local_28[3] = puVar2[2];
-    uVar3 = (uint)((local_28[param_1] & param_2) == 0);
+    uVar3 = (uint)((local_28[regnum] & flag) == 0);
   }
   return uVar3;
 }

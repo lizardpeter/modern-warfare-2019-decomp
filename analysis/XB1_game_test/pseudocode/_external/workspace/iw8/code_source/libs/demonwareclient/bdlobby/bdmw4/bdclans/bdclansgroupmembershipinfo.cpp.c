@@ -75,7 +75,7 @@ bool __thiscall bdClansGroupMembershipInfo::isActiveGroup(bdClansGroupMembership
 
 bool __thiscall
 bdClansGroupMembershipInfo::serialize
-          (bdClansGroupMembershipInfo *this,bdStructBufferSerializer *param_1)
+          (bdClansGroupMembershipInfo *this,bdStructBufferSerializer *__formal)
 
 {
   bdHandleAssert(false,"false",
@@ -89,17 +89,17 @@ bdClansGroupMembershipInfo::serialize
 
 bool __thiscall
 bdClansGroupMembershipInfo::deserialize
-          (bdClansGroupMembershipInfo *this,bdStructBufferDeserializer *param_1)
+          (bdClansGroupMembershipInfo *this,bdStructBufferDeserializer *deserializer)
 
 {
   bool bVar1;
   
-  bVar1 = bdStructBufferDeserializer::readUInt16(param_1,1,&this->m_role);
+  bVar1 = bdStructBufferDeserializer::readUInt16(deserializer,1,&this->m_role);
   if (bVar1) {
     bVar1 = bdStructBufferDeserializer::readObject
-                      (param_1,2,(bdStructBufferSerializable *)&this->m_group);
+                      (deserializer,2,(bdStructBufferSerializable *)&this->m_group);
     if (bVar1) {
-      bVar1 = bdStructBufferDeserializer::readBool(param_1,3,&this->m_isActiveGroup);
+      bVar1 = bdStructBufferDeserializer::readBool(deserializer,3,&this->m_isActiveGroup);
       if (bVar1) {
         return true;
       }

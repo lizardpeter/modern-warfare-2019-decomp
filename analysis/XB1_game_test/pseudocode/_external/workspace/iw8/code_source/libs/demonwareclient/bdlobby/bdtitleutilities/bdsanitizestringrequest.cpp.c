@@ -24,7 +24,7 @@ bdSanitizeStringRequest::bdSanitizeStringRequest(bdSanitizeStringRequest *this)
 // 143680170  bdSanitizeStringRequest  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdtitleutilities/bdsanitizestringrequest.cpp:18)
 
 bdSanitizeStringRequest * __thiscall
-bdSanitizeStringRequest::bdSanitizeStringRequest(bdSanitizeStringRequest *this,char *param_1)
+bdSanitizeStringRequest::bdSanitizeStringRequest(bdSanitizeStringRequest *this,char *string)
 
 {
   int in_R8D;
@@ -34,7 +34,7 @@ bdSanitizeStringRequest::bdSanitizeStringRequest(bdSanitizeStringRequest *this,c
     *(undefined ***)&this->field_0x410 = &bdReferencable::_vftable_;
     *(undefined4 *)&this->field_0x418 = 0;
   }
-  bdSanitizeStringBase::bdSanitizeStringBase((bdSanitizeStringBase *)this,param_1);
+  bdSanitizeStringBase::bdSanitizeStringBase((bdSanitizeStringBase *)this,string);
   *(undefined ***)this = &_vftable__for__bdStructBufferSerializable__;
   *(undefined ***)(&this->field_0x8 + *(int *)(*(longlong *)&this->field_0x8 + 4)) =
        &_vftable__for__bdReferencable__;

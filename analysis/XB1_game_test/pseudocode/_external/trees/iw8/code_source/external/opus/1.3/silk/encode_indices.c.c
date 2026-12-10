@@ -6,7 +6,8 @@
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __cdecl
-silk_encode_indices(silk_encoder_state *param_1,ec_ctx *param_2,int param_3,int param_4,int param_5)
+silk_encode_indices(silk_encoder_state *psEncC,ec_ctx *psRangeEnc,int FrameIndex,int encode_LBRR,
+                   int condCoding)
 
 {
   char cVar1;
@@ -15,131 +16,131 @@ silk_encode_indices(silk_encoder_state *param_1,ec_ctx *param_2,int param_3,int 
   SideInfoIndices *pSVar4;
   silk_NLSF_CB_struct *psVar5;
   uint uVar6;
-  int iVar7;
+  int _s;
+  char *pcVar7;
   char *pcVar8;
-  char *pcVar9;
-  SideInfoIndices *pSVar10;
-  int iVar11;
-  short *psVar12;
-  uchar *puVar13;
-  int iVar14;
+  SideInfoIndices *pSVar9;
+  int iVar10;
+  short *psVar11;
+  uchar *puVar12;
+  int iVar13;
   undefined1 auStack_98 [32];
   uchar local_78 [16];
   short local_68 [16];
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStack_98;
-  if (param_4 == 0) {
-    pSVar10 = &param_1->indices;
+  if (encode_LBRR == 0) {
+    pSVar9 = &psEncC->indices;
   }
   else {
-    pSVar10 = param_1->indices_LBRR + param_3;
+    pSVar9 = psEncC->indices_LBRR + FrameIndex;
   }
-  iVar11 = (int)pSVar10->quantOffsetType + pSVar10->signalType * 2;
-  if ((param_4 == 0) && (iVar11 < 2)) {
-    puVar13 = silk_type_offset_no_VAD_iCDF;
-  }
-  else {
-    iVar11 = iVar11 + -2;
-    puVar13 = silk_type_offset_VAD_iCDF;
-  }
-  ec_enc_icdf(param_2,iVar11,puVar13,8);
-  uVar6 = (uint)pSVar10->GainsIndices[0];
-  if (param_5 == 2) {
-    puVar13 = silk_delta_gain_iCDF;
+  iVar10 = (int)pSVar9->quantOffsetType + pSVar9->signalType * 2;
+  if ((encode_LBRR == 0) && (iVar10 < 2)) {
+    puVar12 = silk_type_offset_no_VAD_iCDF;
   }
   else {
-    ec_enc_icdf(param_2,(int)uVar6 >> 3,silk_gain_iCDF[pSVar10->signalType],8);
-    puVar13 = silk_uniform8_iCDF;
-    uVar6 = (int)pSVar10->GainsIndices[0] & 7;
+    iVar10 = iVar10 + -2;
+    puVar12 = silk_type_offset_VAD_iCDF;
   }
-  ec_enc_icdf(param_2,uVar6,puVar13,8);
-  iVar11 = 1;
-  pSVar4 = pSVar10;
-  if (1 < param_1->nb_subfr) {
+  ec_enc_icdf(psRangeEnc,iVar10,puVar12,8);
+  uVar6 = (uint)pSVar9->GainsIndices[0];
+  if (condCoding == 2) {
+    puVar12 = silk_delta_gain_iCDF;
+  }
+  else {
+    ec_enc_icdf(psRangeEnc,(int)uVar6 >> 3,silk_gain_iCDF[pSVar9->signalType],8);
+    puVar12 = silk_uniform8_iCDF;
+    uVar6 = (int)pSVar9->GainsIndices[0] & 7;
+  }
+  ec_enc_icdf(psRangeEnc,uVar6,puVar12,8);
+  iVar10 = 1;
+  pSVar4 = pSVar9;
+  if (1 < psEncC->nb_subfr) {
     do {
-      ec_enc_icdf(param_2,(int)((SideInfoIndices *)(pSVar4->GainsIndices + 1))->GainsIndices[0],
+      ec_enc_icdf(psRangeEnc,(int)((SideInfoIndices *)(pSVar4->GainsIndices + 1))->GainsIndices[0],
                   silk_delta_gain_iCDF,8);
-      iVar11 = iVar11 + 1;
+      iVar10 = iVar10 + 1;
       pSVar4 = (SideInfoIndices *)(pSVar4->GainsIndices + 1);
-    } while (iVar11 < param_1->nb_subfr);
+    } while (iVar10 < psEncC->nb_subfr);
   }
-  pcVar9 = pSVar10->NLSFIndices;
-  ec_enc_icdf(param_2,(int)*pcVar9,
-              param_1->psNLSF_CB->CB1_iCDF +
-              ((int)pSVar10->signalType >> 1) * (int)param_1->psNLSF_CB->nVectors,8);
-  silk_NLSF_unpack(local_68,local_78,param_1->psNLSF_CB,(int)*pcVar9);
-  psVar5 = param_1->psNLSF_CB;
-  iVar11 = 0;
-  iVar14 = 0;
+  pcVar8 = pSVar9->NLSFIndices;
+  ec_enc_icdf(psRangeEnc,(int)*pcVar8,
+              psEncC->psNLSF_CB->CB1_iCDF +
+              ((int)pSVar9->signalType >> 1) * (int)psEncC->psNLSF_CB->nVectors,8);
+  silk_NLSF_unpack(local_68,local_78,psEncC->psNLSF_CB,(int)*pcVar8);
+  psVar5 = psEncC->psNLSF_CB;
+  iVar10 = 0;
+  iVar13 = 0;
   if (0 < psVar5->order) {
-    pcVar8 = pSVar10->NLSFIndices;
-    psVar12 = local_68;
+    pcVar7 = pSVar9->NLSFIndices;
+    psVar11 = local_68;
     do {
-      pcVar8 = pcVar8 + 1;
-      cVar1 = pcVar8[(longlong)pSVar10 + (8 - (longlong)pcVar9)];
-      puVar13 = psVar5->ec_iCDF + *psVar12;
+      pcVar7 = pcVar7 + 1;
+      cVar1 = pcVar7[(longlong)pSVar9 + (8 - (longlong)pcVar8)];
+      puVar12 = psVar5->ec_iCDF + *psVar11;
       if (cVar1 < '\x04') {
         if (cVar1 < -3) {
-          ec_enc_icdf(param_2,0,puVar13,8);
-          puVar13 = "d(\x10\a\x03\x01";
-          iVar7 = -4 - *pcVar8;
+          ec_enc_icdf(psRangeEnc,0,puVar12,8);
+          puVar12 = "d(\x10\a\x03\x01";
+          _s = -4 - *pcVar7;
         }
         else {
-          iVar7 = cVar1 + 4;
+          _s = cVar1 + 4;
         }
       }
       else {
-        ec_enc_icdf(param_2,8,puVar13,8);
-        puVar13 = "d(\x10\a\x03\x01";
-        iVar7 = *pcVar8 + -4;
+        ec_enc_icdf(psRangeEnc,8,puVar12,8);
+        puVar12 = "d(\x10\a\x03\x01";
+        _s = *pcVar7 + -4;
       }
-      ec_enc_icdf(param_2,iVar7,puVar13,8);
-      psVar5 = param_1->psNLSF_CB;
-      iVar14 = iVar14 + 1;
-      psVar12 = psVar12 + 1;
-    } while (iVar14 < psVar5->order);
+      ec_enc_icdf(psRangeEnc,_s,puVar12,8);
+      psVar5 = psEncC->psNLSF_CB;
+      iVar13 = iVar13 + 1;
+      psVar11 = psVar11 + 1;
+    } while (iVar13 < psVar5->order);
   }
-  if (param_1->nb_subfr == 4) {
-    ec_enc_icdf(param_2,(int)pSVar10->NLSFInterpCoef_Q2,silk_NLSF_interpolation_factor_iCDF,8);
+  if (psEncC->nb_subfr == 4) {
+    ec_enc_icdf(psRangeEnc,(int)pSVar9->NLSFInterpCoef_Q2,silk_NLSF_interpolation_factor_iCDF,8);
   }
-  if (pSVar10->signalType != '\x02') goto LAB_143517bde;
-  if ((param_5 == 2) && (param_1->ec_prevSignalType == 2)) {
-    iVar14 = (int)pSVar10->lagIndex - (int)param_1->ec_prevLagIndex;
-    uVar6 = iVar14 + 8;
-    iVar14 = iVar14 + 9;
+  if (pSVar9->signalType != '\x02') goto LAB_143517bde;
+  if ((condCoding == 2) && (psEncC->ec_prevSignalType == 2)) {
+    iVar13 = (int)pSVar9->lagIndex - (int)psEncC->ec_prevLagIndex;
+    uVar6 = iVar13 + 8;
+    iVar13 = iVar13 + 9;
     if (0x13 < uVar6) {
-      iVar14 = 0;
+      iVar13 = 0;
     }
-    ec_enc_icdf(param_2,iVar14,silk_pitch_delta_iCDF,8);
+    ec_enc_icdf(psRangeEnc,iVar13,silk_pitch_delta_iCDF,8);
     if (0x13 < uVar6) goto LAB_143517af5;
   }
   else {
 LAB_143517af5:
-    sVar2 = pSVar10->lagIndex;
-    iVar14 = param_1->fs_kHz >> 1;
-    lVar3 = (longlong)(int)sVar2 / (longlong)iVar14;
-    ec_enc_icdf(param_2,(int)lVar3,silk_pitch_lag_iCDF,8);
-    ec_enc_icdf(param_2,(int)sVar2 - (int)(short)iVar14 * (int)(short)lVar3,
-                param_1->pitch_lag_low_bits_iCDF,8);
+    sVar2 = pSVar9->lagIndex;
+    iVar13 = psEncC->fs_kHz >> 1;
+    lVar3 = (longlong)(int)sVar2 / (longlong)iVar13;
+    ec_enc_icdf(psRangeEnc,(int)lVar3,silk_pitch_lag_iCDF,8);
+    ec_enc_icdf(psRangeEnc,(int)sVar2 - (int)(short)iVar13 * (int)(short)lVar3,
+                psEncC->pitch_lag_low_bits_iCDF,8);
   }
-  param_1->ec_prevLagIndex = pSVar10->lagIndex;
-  ec_enc_icdf(param_2,(int)pSVar10->contourIndex,param_1->pitch_contour_iCDF,8);
-  ec_enc_icdf(param_2,(int)pSVar10->PERIndex,silk_LTP_per_index_iCDF,8);
-  if (0 < param_1->nb_subfr) {
-    pcVar9 = pSVar10->LTPIndex;
+  psEncC->ec_prevLagIndex = pSVar9->lagIndex;
+  ec_enc_icdf(psRangeEnc,(int)pSVar9->contourIndex,psEncC->pitch_contour_iCDF,8);
+  ec_enc_icdf(psRangeEnc,(int)pSVar9->PERIndex,silk_LTP_per_index_iCDF,8);
+  if (0 < psEncC->nb_subfr) {
+    pcVar8 = pSVar9->LTPIndex;
     do {
-      ec_enc_icdf(param_2,(int)*pcVar9,silk_LTP_gain_iCDF_ptrs[pSVar10->PERIndex],8);
-      iVar11 = iVar11 + 1;
-      pcVar9 = pcVar9 + 1;
-    } while (iVar11 < param_1->nb_subfr);
+      ec_enc_icdf(psRangeEnc,(int)*pcVar8,silk_LTP_gain_iCDF_ptrs[pSVar9->PERIndex],8);
+      iVar10 = iVar10 + 1;
+      pcVar8 = pcVar8 + 1;
+    } while (iVar10 < psEncC->nb_subfr);
   }
-  if (param_5 == 0) {
-    ec_enc_icdf(param_2,(int)pSVar10->LTP_scaleIndex,silk_LTPscale_iCDF,8);
+  if (condCoding == 0) {
+    ec_enc_icdf(psRangeEnc,(int)pSVar9->LTP_scaleIndex,silk_LTPscale_iCDF,8);
   }
 LAB_143517bde:
-  param_1->ec_prevSignalType = (int)pSVar10->signalType;
-  ec_enc_icdf(param_2,(int)pSVar10->Seed,silk_uniform4_iCDF,8);
+  psEncC->ec_prevSignalType = (int)pSVar9->signalType;
+  ec_enc_icdf(psRangeEnc,(int)pSVar9->Seed,silk_uniform4_iCDF,8);
   return;
 }
 

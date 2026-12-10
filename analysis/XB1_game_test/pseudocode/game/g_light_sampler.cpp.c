@@ -41,9 +41,9 @@ void __cdecl G_LightSampler_ProcessResults(void)
 {
   bool bVar1;
   SvClient *pSVar2;
-  uint uVar3;
+  uint clientNum;
+  longlong lVar3;
   longlong lVar4;
-  longlong lVar5;
   
   bVar1 = BG_LightSampler_ActiveGameModeSupportsLightSampling();
   if (bVar1) {
@@ -101,12 +101,12 @@ void __cdecl G_LightSampler_ProcessResults(void)
       s_LightingSamples[0x17].value = '\0';
       return;
     }
-    uVar3 = 0;
+    clientNum = 0;
     if (0 < level.maxclients) {
+      lVar3 = 0;
       lVar4 = 0;
-      lVar5 = 0;
       do {
-        if (0x7ff < uVar3) {
+        if (0x7ff < clientNum) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xcf,
                              ASSERT_TYPE_ASSERT,"(unsigned)( entityIndex ) < (unsigned)( ( 2048 ) )"
@@ -117,33 +117,33 @@ void __cdecl G_LightSampler_ProcessResults(void)
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd0,
                              ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
         }
-        if ((&((entityShared_t *)(&g_entities->s + 1))->isInUse)[lVar4] != g_entityIsInUse[lVar5]) {
+        if ((&((entityShared_t *)(&g_entities->s + 1))->isInUse)[lVar3] != g_entityIsInUse[lVar4]) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd1,
                              ASSERT_TYPE_ASSERT,
                              "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )"
                              ,"%s");
         }
-        if (g_entityIsInUse[lVar5] != '\0') {
-          if (0x17 < uVar3) {
+        if (g_entityIsInUse[lVar4] != '\0') {
+          if (0x17 < clientNum) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_light_sampler.cpp",
                                0x23,ASSERT_TYPE_ASSERT,"(unsigned)( clientNum ) < (unsigned)( 24 )",
                                "clientNum doesn\'t index LIGHT_SAMPLE_MAX_CLIENTS\n\t%i not in [0, %i)"
                               );
           }
-          pSVar2 = SvClient::GetCommonClient(uVar3);
+          pSVar2 = SvClient::GetCommonClient(clientNum);
           if ((pSVar2->lastUsercmd).lightSample.bValid == false) {
-            s_LightingSamples[lVar5].bValid = false;
+            s_LightingSamples[lVar4].bValid = false;
           }
           else {
-            s_LightingSamples[(int)uVar3] = (pSVar2->lastUsercmd).lightSample;
+            s_LightingSamples[(int)clientNum] = (pSVar2->lastUsercmd).lightSample;
           }
         }
-        uVar3 = uVar3 + 1;
-        lVar5 = lVar5 + 1;
-        lVar4 = lVar4 + 0x5b0;
-      } while ((int)uVar3 < level.maxclients);
+        clientNum = clientNum + 1;
+        lVar4 = lVar4 + 1;
+        lVar3 = lVar3 + 0x5b0;
+      } while ((int)clientNum < level.maxclients);
     }
   }
   return;
@@ -166,16 +166,16 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 140A437A0  G_LightSampler_GetNormalized  (game/g_light_sampler.cpp:50)
 
-float __cdecl G_LightSampler_GetNormalized(int param_1)
+float __cdecl G_LightSampler_GetNormalized(int clientNum)
 
 {
-  if (0x17 < (uint)param_1) {
+  if (0x17 < (uint)clientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_light_sampler.cpp",0x34,
                        ASSERT_TYPE_ASSERT,"(unsigned)( clientNum ) < (unsigned)( 24 )",
                        "clientNum doesn\'t index LIGHT_SAMPLE_MAX_CLIENTS\n\t%i not in [0, %i)");
   }
-  return (float)s_LightingSamples[param_1].value * 0.14285715;
+  return (float)s_LightingSamples[clientNum].value * 0.14285715;
 }
 
 
@@ -240,7 +240,7 @@ void __cdecl G_LightSampler_Init(void)
 
 // 140A43B40  G_LightSampler_Read  (game/g_light_sampler.cpp:72)
 
-void __cdecl G_LightSampler_Read(MemoryFile *param_1)
+void __cdecl G_LightSampler_Read(MemoryFile *memFile)
 
 {
   uchar *puVar1;
@@ -251,10 +251,10 @@ void __cdecl G_LightSampler_Read(MemoryFile *param_1)
   puVar1 = &s_LightingSamples[0].value;
   lVar2 = 0x18;
   do {
-    MemFile_ReadData(param_1,1,local_res10);
+    MemFile_ReadData(memFile,1,local_res10);
     ((LightSample *)(puVar1 + -1))->bValid = local_res10[0];
     if (local_res10[0] != false) {
-      MemFile_ReadData(param_1,1,local_res18);
+      MemFile_ReadData(memFile,1,local_res18);
       *puVar1 = local_res18[0];
     }
     puVar1 = puVar1 + 2;
@@ -266,7 +266,7 @@ void __cdecl G_LightSampler_Read(MemoryFile *param_1)
 
 // 140A43BD0  G_LightSampler_Write  (game/g_light_sampler.cpp:84)
 
-void __cdecl G_LightSampler_Write(MemoryFile *param_1)
+void __cdecl G_LightSampler_Write(MemoryFile *memFile)
 
 {
   LightSample *pLVar1;
@@ -275,10 +275,10 @@ void __cdecl G_LightSampler_Write(MemoryFile *param_1)
   pLVar1 = s_LightingSamples;
   do {
     local_res10[0] = pLVar1->bValid;
-    MemFile_WriteData(param_1,1,local_res10);
+    MemFile_WriteData(memFile,1,local_res10);
     if (pLVar1->bValid != false) {
       local_res10[0] = pLVar1->value;
-      MemFile_WriteData(param_1,1,local_res10);
+      MemFile_WriteData(memFile,1,local_res10);
     }
     pLVar1 = pLVar1 + 1;
   } while ((longlong)pLVar1 < 0x1491b6170);
@@ -305,7 +305,7 @@ void __cdecl G_LightSampler_Write(MemoryFile *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-SvClient * __cdecl SvClient::GetCommonClient(uint param_1)
+SvClient * __cdecl SvClient::GetCommonClient(uint clientNum)
 
 {
   if (ms_allocatedType == NONE) {
@@ -313,12 +313,12 @@ SvClient * __cdecl SvClient::GetCommonClient(uint param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server\\sv_client.h",99,
                        ASSERT_TYPE_ASSERT,"( ms_allocatedType != GameModeType::NONE )","%s");
   }
-  if (ms_clientCount <= param_1) {
+  if (ms_clientCount <= clientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server\\sv_client.h",100,
                        ASSERT_TYPE_ASSERT,"(unsigned)( clientNum ) < (unsigned)( ms_clientCount )",
                        "clientNum doesn\'t index ms_clientCount\n\t%i not in [0, %i)");
   }
-  return ms_clients[param_1];
+  return ms_clients[clientNum];
 }
 

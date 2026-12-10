@@ -2,29 +2,30 @@
 
 // 143864B60  jdiv_round_up  (<external>/workspace/iw8/code_source/libs/libjpeg/jutils.c:75)
 
-long __cdecl jdiv_round_up(long param_1,long param_2)
+long __cdecl jdiv_round_up(long a,long b)
 
 {
-  return (param_1 + -1 + param_2) / param_2;
+  return (a + -1 + b) / b;
 }
 
 
 // 143864B70  jround_up  (<external>/workspace/iw8/code_source/libs/libjpeg/jutils.c:84)
 
-long __cdecl jround_up(long param_1,long param_2)
+long __cdecl jround_up(long a,long b)
 
 {
   int iVar1;
   
-  iVar1 = param_1 + -1 + param_2;
-  return iVar1 - iVar1 % param_2;
+  iVar1 = a + -1 + b;
+  return iVar1 - iVar1 % b;
 }
 
 
 // 143864AE0  jcopy_sample_rows  (<external>/workspace/iw8/code_source/libs/libjpeg/jutils.c:119)
 
 void __cdecl
-jcopy_sample_rows(uchar **param_1,int param_2,uchar **param_3,int param_4,int param_5,uint param_6)
+jcopy_sample_rows(uchar **input_array,int source_row,uchar **output_array,int dest_row,int num_rows,
+                 uint num_cols)
 
 {
   uchar *_Src;
@@ -32,14 +33,14 @@ jcopy_sample_rows(uchar **param_1,int param_2,uchar **param_3,int param_4,int pa
   uchar **ppuVar1;
   uchar **ppuVar2;
   
-  ppuVar1 = param_1 + param_2;
-  ppuVar2 = param_3 + param_4;
-  for (; 0 < param_5; param_5 = param_5 + -1) {
+  ppuVar1 = input_array + source_row;
+  ppuVar2 = output_array + dest_row;
+  for (; 0 < num_rows; num_rows = num_rows + -1) {
     _Src = *ppuVar1;
     ppuVar1 = ppuVar1 + 1;
     _Dst = *ppuVar2;
     ppuVar2 = ppuVar2 + 1;
-    memcpy(_Dst,_Src,(ulonglong)param_6);
+    memcpy(_Dst,_Src,(ulonglong)num_cols);
   }
   return;
 }
@@ -47,20 +48,20 @@ jcopy_sample_rows(uchar **param_1,int param_2,uchar **param_3,int param_4,int pa
 
 // 143864AC0  jcopy_block_row  (<external>/workspace/iw8/code_source/libs/libjpeg/jutils.c:148)
 
-void __cdecl jcopy_block_row(short (*param_1) [64],short (*param_2) [64],uint param_3)
+void __cdecl jcopy_block_row(short (*input_row) [64],short (*output_row) [64],uint num_blocks)
 
 {
-  memcpy(param_2,param_1,(ulonglong)param_3 << 7);
+  memcpy(output_row,input_row,(ulonglong)num_blocks << 7);
   return;
 }
 
 
 // 143864B90  jzero_far  (<external>/workspace/iw8/code_source/libs/libjpeg/jutils.c:168)
 
-void __cdecl jzero_far(void *param_1,ulong64 param_2)
+void __cdecl jzero_far(void *target,ulong64 bytestozero)
 
 {
-  memset(param_1,0,param_2);
+  memset(target,0,bytestozero);
   return;
 }
 

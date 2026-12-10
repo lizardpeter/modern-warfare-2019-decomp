@@ -2,7 +2,7 @@
 
 // 1437B7940  mp_div  (<external>/workspace/iw8/code_source/libs/libtommath-1.0.1/bn_mp_div.c:104)
 
-int __cdecl mp_div(mp_int *param_1,mp_int *param_2,mp_int *param_3,mp_int *param_4)
+int __cdecl mp_div(mp_int *a,mp_int *b,mp_int *c,mp_int *d)
 
 {
   int iVar1;
@@ -24,36 +24,36 @@ int __cdecl mp_div(mp_int *param_1,mp_int *param_2,mp_int *param_3,mp_int *param
   longlong local_68;
   mp_int local_60;
   
-  if (param_2->used == 0) {
+  if (b->used == 0) {
     return -3;
   }
-  iVar1 = mp_cmp_mag(param_1,param_2);
+  iVar1 = mp_cmp_mag(a,b);
   if (iVar1 == -1) {
     iVar1 = 0;
-    if (param_4 != (mp_int *)0x0) {
-      iVar1 = mp_copy(param_1,param_4);
+    if (d != (mp_int *)0x0) {
+      iVar1 = mp_copy(a,d);
     }
-    if (param_3 != (mp_int *)0x0) {
-      mp_zero(param_3);
+    if (c != (mp_int *)0x0) {
+      mp_zero(c);
     }
     return iVar1;
   }
-  iVar1 = mp_init_size(&local_88,param_1->used + 2);
+  iVar1 = mp_init_size(&local_88,a->used + 2);
   if (iVar1 != 0) {
     return iVar1;
   }
-  local_88.used = param_1->used + 2;
+  local_88.used = a->used + 2;
   iVar1 = mp_init(&local_a0);
   if (iVar1 != 0) goto LAB_1437b7e49;
   iVar1 = mp_init(&local_60);
   if (iVar1 == 0) {
-    iVar1 = mp_init_copy(&local_d8,param_1);
+    iVar1 = mp_init_copy(&local_d8,a);
     if (iVar1 == 0) {
-      iVar1 = mp_init_copy(&local_b8,param_2);
+      iVar1 = mp_init_copy(&local_b8,b);
       if (iVar1 == 0) {
         local_b8.sign = 0;
         local_d8.sign = 0;
-        local_70 = (uint)(param_1->sign != param_2->sign);
+        local_70 = (uint)(a->sign != b->sign);
         iVar1 = mp_count_bits(&local_b8);
         if (iVar1 % 0x1c < 0x1b) {
           iVar7 = 0x1b - iVar1 % 0x1c;
@@ -150,17 +150,17 @@ LAB_1437b7ab6:
               local_d8.sign = 0;
             }
             else {
-              local_d8.sign = param_1->sign;
+              local_d8.sign = a->sign;
             }
-            if (param_3 != (mp_int *)0x0) {
+            if (c != (mp_int *)0x0) {
               mp_clamp(&local_88);
-              mp_exch(&local_88,param_3);
-              param_3->sign = local_70;
+              mp_exch(&local_88,c);
+              c->sign = local_70;
             }
-            if (param_4 != (mp_int *)0x0) {
+            if (d != (mp_int *)0x0) {
               iVar1 = mp_div_2d(&local_d8,local_c0,&local_d8,(mp_int *)0x0);
               if (iVar1 != 0) goto LAB_1437b7e25;
-              mp_exch(&local_d8,param_4);
+              mp_exch(&local_d8,d);
             }
             iVar1 = 0;
           }

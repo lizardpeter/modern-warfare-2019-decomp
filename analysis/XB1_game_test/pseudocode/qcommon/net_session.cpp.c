@@ -34,10 +34,10 @@ NetSession * __thiscall NetSession::NetSession(NetSession *this)
 
 // 1413EEDF0  Init  (qcommon/net_session.cpp:17)
 
-void __thiscall NetSession::Init(NetSession *this,XSECURITY_INFO *param_1)
+void __thiscall NetSession::Init(NetSession *this,XSECURITY_INFO *info)
 
 {
-  XSECURITY_INFO::operator=(&this->m_info,param_1);
+  XSECURITY_INFO::operator=(&this->m_info,info);
   this->m_referenceCount = 0;
   XSECURITY_INFO::GetString(&this->m_info);
   Com_Printf(0x19,"[NET] Registering session %s\n");
@@ -73,13 +73,13 @@ int __thiscall NetSession::AddReference(NetSession *this)
 
 // 1413EEE60  RemoveReference  (qcommon/net_session.cpp:36)
 
-int __thiscall NetSession::RemoveReference(NetSession *this,bool param_1)
+int __thiscall NetSession::RemoveReference(NetSession *this,bool keepOpen)
 
 {
   long *plVar1;
   int iVar2;
-  bdSecurityID *pbVar3;
-  int iVar4;
+  bdSecurityID *id;
+  int iVar3;
   
   plVar1 = &this->m_referenceCount;
   if (((ulonglong)plVar1 & 3) != 0) {
@@ -92,17 +92,17 @@ int __thiscall NetSession::RemoveReference(NetSession *this,bool param_1)
   iVar2 = *plVar1;
   *plVar1 = *plVar1 + -1;
   UNLOCK();
-  iVar4 = iVar2 + -1;
-  if ((iVar4 == 0) && (!param_1)) {
+  iVar3 = iVar2 + -1;
+  if ((iVar3 == 0) && (!keepOpen)) {
     XSECURITY_INFO::GetString(&this->m_info);
     Com_Printf(iVar2 + 0x18,"[NET] Unregistering session %s\n");
     NET_EnterCriticalSection();
-    pbVar3 = XSECURITY_INFO::GetId(&this->m_info);
-    dwUnregisterSession(pbVar3);
+    id = XSECURITY_INFO::GetId(&this->m_info);
+    dwUnregisterSession(id);
     NET_ExitCriticalSection();
     XSECURITY_INFO::Clear(&this->m_info);
   }
-  return iVar4;
+  return iVar3;
 }
 
 
@@ -157,7 +157,7 @@ char * __thiscall NetSession::GetString(NetSession *this)
   
   uStack_10 = __security_cookie ^ (ulonglong)auStack_48;
   bdSecurityInfo::toString((bdSecurityID *)this,acStack_28,0x12);
-  pcVar1 = va("%s");
+  pcVar1 = ::va("%s");
   return pcVar1;
 }
 

@@ -228,7 +228,7 @@ void __thiscall hknpWorldCinfo::~hknpWorldCinfo(hknpWorldCinfo *this)
 
 // 142EDE510  operator=  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/dynamics/world/hknpworldcinfo.cpp:84)
 
-void __thiscall hknpWorldCinfo::operator=(hknpWorldCinfo *this,hknpWorldCinfo *param_1)
+void __thiscall hknpWorldCinfo::operator=(hknpWorldCinfo *this,hknpWorldCinfo *other)
 
 {
   hknpMaterialLibrary *phVar1;
@@ -258,7 +258,7 @@ void __thiscall hknpWorldCinfo::operator=(hknpWorldCinfo *this,hknpWorldCinfo *p
   float fVar25;
   int iVar26;
   
-  phVar1 = (param_1->m_materialLibrary).m_ptr;
+  phVar1 = (other->m_materialLibrary).m_ptr;
   if (phVar1 != (hknpMaterialLibrary *)0x0) {
     hkReferencedObject::addReference((hkReferencedObject *)phVar1);
   }
@@ -266,8 +266,8 @@ void __thiscall hknpWorldCinfo::operator=(hknpWorldCinfo *this,hknpWorldCinfo *p
   if (phVar1 != (hknpMaterialLibrary *)0x0) {
     hkReferencedObject::removeReference((hkReferencedObject *)phVar1);
   }
-  (this->m_materialLibrary).m_ptr = (param_1->m_materialLibrary).m_ptr;
-  phVar2 = (param_1->m_motionPropertiesLibrary).m_ptr;
+  (this->m_materialLibrary).m_ptr = (other->m_materialLibrary).m_ptr;
+  phVar2 = (other->m_motionPropertiesLibrary).m_ptr;
   if (phVar2 != (hknpMotionPropertiesLibrary *)0x0) {
     hkReferencedObject::addReference((hkReferencedObject *)phVar2);
   }
@@ -275,8 +275,8 @@ void __thiscall hknpWorldCinfo::operator=(hknpWorldCinfo *this,hknpWorldCinfo *p
   if (phVar2 != (hknpMotionPropertiesLibrary *)0x0) {
     hkReferencedObject::removeReference((hkReferencedObject *)phVar2);
   }
-  (this->m_motionPropertiesLibrary).m_ptr = (param_1->m_motionPropertiesLibrary).m_ptr;
-  phVar3 = (param_1->m_qualityLibrary).m_ptr;
+  (this->m_motionPropertiesLibrary).m_ptr = (other->m_motionPropertiesLibrary).m_ptr;
+  phVar3 = (other->m_qualityLibrary).m_ptr;
   if (phVar3 != (hknpBodyQualityLibrary *)0x0) {
     hkReferencedObject::addReference((hkReferencedObject *)phVar3);
   }
@@ -284,8 +284,8 @@ void __thiscall hknpWorldCinfo::operator=(hknpWorldCinfo *this,hknpWorldCinfo *p
   if (phVar3 != (hknpBodyQualityLibrary *)0x0) {
     hkReferencedObject::removeReference((hkReferencedObject *)phVar3);
   }
-  (this->m_qualityLibrary).m_ptr = (param_1->m_qualityLibrary).m_ptr;
-  phVar4 = (hkReferencedObject *)(param_1->m_broadPhaseConfig).m_ptr;
+  (this->m_qualityLibrary).m_ptr = (other->m_qualityLibrary).m_ptr;
+  phVar4 = (hkReferencedObject *)(other->m_broadPhaseConfig).m_ptr;
   if (phVar4 != (hkReferencedObject *)0x0) {
     hkReferencedObject::addReference(phVar4);
   }
@@ -293,8 +293,8 @@ void __thiscall hknpWorldCinfo::operator=(hknpWorldCinfo *this,hknpWorldCinfo *p
   if (phVar4 != (hkReferencedObject *)0x0) {
     hkReferencedObject::removeReference(phVar4);
   }
-  (this->m_broadPhaseConfig).m_ptr = (param_1->m_broadPhaseConfig).m_ptr;
-  phVar5 = (param_1->m_collisionFilter).m_ptr;
+  (this->m_broadPhaseConfig).m_ptr = (other->m_broadPhaseConfig).m_ptr;
+  phVar5 = (other->m_collisionFilter).m_ptr;
   if (phVar5 != (hknpCollisionFilter *)0x0) {
     hkReferencedObject::addReference((hkReferencedObject *)phVar5);
   }
@@ -302,8 +302,8 @@ void __thiscall hknpWorldCinfo::operator=(hknpWorldCinfo *this,hknpWorldCinfo *p
   if (phVar5 != (hknpCollisionFilter *)0x0) {
     hkReferencedObject::removeReference((hkReferencedObject *)phVar5);
   }
-  (this->m_collisionFilter).m_ptr = (param_1->m_collisionFilter).m_ptr;
-  phVar6 = (param_1->m_shapeTagCodec).m_ptr;
+  (this->m_collisionFilter).m_ptr = (other->m_collisionFilter).m_ptr;
+  phVar6 = (other->m_shapeTagCodec).m_ptr;
   if (phVar6 != (hknpShapeTagCodec *)0x0) {
     hkReferencedObject::addReference((hkReferencedObject *)phVar6);
   }
@@ -311,83 +311,83 @@ void __thiscall hknpWorldCinfo::operator=(hknpWorldCinfo *this,hknpWorldCinfo *p
   if (phVar6 != (hknpShapeTagCodec *)0x0) {
     hkReferencedObject::removeReference((hkReferencedObject *)phVar6);
   }
-  (this->m_shapeTagCodec).m_ptr = (param_1->m_shapeTagCodec).m_ptr;
-  iVar10 = param_1->m_bodyBufferCapacity;
-  uVar11 = *(undefined4 *)&param_1->field_0xc;
-  this->m_blockStreamAllocator = param_1->m_blockStreamAllocator;
+  (this->m_shapeTagCodec).m_ptr = (other->m_shapeTagCodec).m_ptr;
+  iVar10 = other->m_bodyBufferCapacity;
+  uVar11 = *(undefined4 *)&other->field_0xc;
+  this->m_blockStreamAllocator = other->m_blockStreamAllocator;
   this->m_bodyBufferCapacity = iVar10;
   *(undefined4 *)&this->field_0xc = uVar11;
-  iVar10 = param_1->m_motionBufferCapacity;
-  uVar11 = *(undefined4 *)&param_1->field_0x1c;
-  this->m_userBodyBuffer = param_1->m_userBodyBuffer;
+  iVar10 = other->m_motionBufferCapacity;
+  uVar11 = *(undefined4 *)&other->field_0x1c;
+  this->m_userBodyBuffer = other->m_userBodyBuffer;
   this->m_motionBufferCapacity = iVar10;
   *(undefined4 *)&this->field_0x1c = uVar11;
-  iVar10 = param_1->m_constraintBufferCapacity;
-  uVar11 = *(undefined4 *)&param_1->field_0x2c;
-  this->m_userMotionBuffer = param_1->m_userMotionBuffer;
+  iVar10 = other->m_constraintBufferCapacity;
+  uVar11 = *(undefined4 *)&other->field_0x2c;
+  this->m_userMotionBuffer = other->m_userMotionBuffer;
   this->m_constraintBufferCapacity = iVar10;
   *(undefined4 *)&this->field_0x2c = uVar11;
-  iVar10 = param_1->m_constraintGroupBufferCapacity;
-  uVar11 = *(undefined4 *)&param_1->field_0x3c;
-  this->m_userConstraintBuffer = param_1->m_userConstraintBuffer;
+  iVar10 = other->m_constraintGroupBufferCapacity;
+  uVar11 = *(undefined4 *)&other->field_0x3c;
+  this->m_userConstraintBuffer = other->m_userConstraintBuffer;
   this->m_constraintGroupBufferCapacity = iVar10;
   *(undefined4 *)&this->field_0x3c = uVar11;
-  hVar12.m_bool = (param_1->m_useBodyBacklinkBuffer).m_bool;
-  uVar13 = *(undefined3 *)&param_1->field_0x49;
-  iVar10 = param_1->m_particlesColliderBufferCapacity;
-  this->m_userConstraintGroupBuffer = param_1->m_userConstraintGroupBuffer;
+  hVar12.m_bool = (other->m_useBodyBacklinkBuffer).m_bool;
+  uVar13 = *(undefined3 *)&other->field_0x49;
+  iVar10 = other->m_particlesColliderBufferCapacity;
+  this->m_userConstraintGroupBuffer = other->m_userConstraintGroupBuffer;
   this->m_useBodyBacklinkBuffer = (hkBool)hVar12.m_bool;
   *(undefined3 *)&this->field_0x49 = uVar13;
   this->m_particlesColliderBufferCapacity = iVar10;
-  phVar2 = (param_1->m_motionPropertiesLibrary).m_ptr;
-  (this->m_materialLibrary).m_ptr = (param_1->m_materialLibrary).m_ptr;
+  phVar2 = (other->m_motionPropertiesLibrary).m_ptr;
+  (this->m_materialLibrary).m_ptr = (other->m_materialLibrary).m_ptr;
   (this->m_motionPropertiesLibrary).m_ptr = phVar2;
-  hVar14.m_storage = (param_1->m_simulationType).m_storage;
-  uVar13 = *(undefined3 *)&param_1->field_0x69;
-  iVar10 = param_1->m_numSplitterCells;
-  (this->m_qualityLibrary).m_ptr = (param_1->m_qualityLibrary).m_ptr;
+  hVar14.m_storage = (other->m_simulationType).m_storage;
+  uVar13 = *(undefined3 *)&other->field_0x69;
+  iVar10 = other->m_numSplitterCells;
+  (this->m_qualityLibrary).m_ptr = (other->m_qualityLibrary).m_ptr;
   this->m_simulationType = (hkEnum<hknpSimulationType::Enum,unsigned_char>)hVar14.m_storage;
   *(undefined3 *)&this->field_0x69 = uVar13;
   this->m_numSplitterCells = iVar10;
-  uVar7 = (param_1->m_gravity).m_quad.m128_u64[1];
-  (this->m_gravity).m_quad.m128_u64[0] = (param_1->m_gravity).m_quad.m128_u64[0];
+  uVar7 = (other->m_gravity).m_quad.m128_u64[1];
+  (this->m_gravity).m_quad.m128_u64[0] = (other->m_gravity).m_quad.m128_u64[0];
   (this->m_gravity).m_quad.m128_u64[1] = uVar7;
-  hVar12.m_bool = (param_1->m_enableContactCaching).m_bool;
-  hVar15.m_bool = (param_1->m_mergeEventsBeforeDispatch).m_bool;
-  hVar16.m_storage = (param_1->m_broadPhaseType).m_storage;
-  uVar17 = param_1->field_0x87;
-  lVar8 = param_1->_padding_;
-  this->m_airDensity = param_1->m_airDensity;
+  hVar12.m_bool = (other->m_enableContactCaching).m_bool;
+  hVar15.m_bool = (other->m_mergeEventsBeforeDispatch).m_bool;
+  hVar16.m_storage = (other->m_broadPhaseType).m_storage;
+  uVar17 = other->field_0x87;
+  lVar8 = other->_padding_;
+  this->m_airDensity = other->m_airDensity;
   this->m_enableContactCaching = (hkBool)hVar12.m_bool;
   this->m_mergeEventsBeforeDispatch = (hkBool)hVar15.m_bool;
   this->m_broadPhaseType = (hkEnum<hknpBroadPhaseType::Enum,unsigned_char>)hVar16.m_storage;
   this->field_0x87 = uVar17;
   this->_padding_ = lVar8;
-  uVar7 = (param_1->m_broadPhaseAabb).m_min.m_quad.m128_u64[1];
+  uVar7 = (other->m_broadPhaseAabb).m_min.m_quad.m128_u64[1];
   (this->m_broadPhaseAabb).m_min.m_quad.m128_u64[0] =
-       (param_1->m_broadPhaseAabb).m_min.m_quad.m128_u64[0];
+       (other->m_broadPhaseAabb).m_min.m_quad.m128_u64[0];
   (this->m_broadPhaseAabb).m_min.m_quad.m128_u64[1] = uVar7;
-  uVar7 = (param_1->m_broadPhaseAabb).m_max.m_quad.m128_u64[1];
+  uVar7 = (other->m_broadPhaseAabb).m_max.m_quad.m128_u64[1];
   (this->m_broadPhaseAabb).m_max.m_quad.m128_u64[0] =
-       (param_1->m_broadPhaseAabb).m_max.m_quad.m128_u64[0];
+       (other->m_broadPhaseAabb).m_max.m_quad.m128_u64[0];
   (this->m_broadPhaseAabb).m_max.m_quad.m128_u64[1] = uVar7;
-  phVar5 = (param_1->m_collisionFilter).m_ptr;
-  (this->m_broadPhaseConfig).m_ptr = (param_1->m_broadPhaseConfig).m_ptr;
+  phVar5 = (other->m_collisionFilter).m_ptr;
+  (this->m_broadPhaseConfig).m_ptr = (other->m_broadPhaseConfig).m_ptr;
   (this->m_collisionFilter).m_ptr = phVar5;
-  fVar18 = param_1->m_collisionTolerance;
-  fVar19 = param_1->m_relativeCollisionAccuracy;
-  (this->m_shapeTagCodec).m_ptr = (param_1->m_shapeTagCodec).m_ptr;
+  fVar18 = other->m_collisionTolerance;
+  fVar19 = other->m_relativeCollisionAccuracy;
+  (this->m_shapeTagCodec).m_ptr = (other->m_shapeTagCodec).m_ptr;
   this->m_collisionTolerance = fVar18;
   this->m_relativeCollisionAccuracy = fVar19;
-  hVar12.m_bool = (param_1->m_enableWeldingForDefaultObjects).m_bool;
-  hVar15.m_bool = (param_1->m_enableWeldingForCriticalObjects).m_bool;
-  uVar20 = *(undefined2 *)&param_1->field_0xd6;
-  hVar21.m_relativeGhostPlaneThreshold = (param_1->m_weldingConfig).m_relativeGhostPlaneThreshold;
-  hVar22.m_bool = (param_1->m_lodManagerCinfo).m_registerDefaultConfig.m_bool;
-  hVar23.m_bool = (param_1->m_lodManagerCinfo).m_autoBuildLodOnDynamicBodyAdded.m_bool;
-  hVar24.m_bool = (param_1->m_lodManagerCinfo).m_autoBuildLodOnMeshBodyAdded.m_bool;
-  uVar17 = (param_1->m_lodManagerCinfo).field_0x3;
-  this->m_aabbMargin = param_1->m_aabbMargin;
+  hVar12.m_bool = (other->m_enableWeldingForDefaultObjects).m_bool;
+  hVar15.m_bool = (other->m_enableWeldingForCriticalObjects).m_bool;
+  uVar20 = *(undefined2 *)&other->field_0xd6;
+  hVar21.m_relativeGhostPlaneThreshold = (other->m_weldingConfig).m_relativeGhostPlaneThreshold;
+  hVar22.m_bool = (other->m_lodManagerCinfo).m_registerDefaultConfig.m_bool;
+  hVar23.m_bool = (other->m_lodManagerCinfo).m_autoBuildLodOnDynamicBodyAdded.m_bool;
+  hVar24.m_bool = (other->m_lodManagerCinfo).m_autoBuildLodOnMeshBodyAdded.m_bool;
+  uVar17 = (other->m_lodManagerCinfo).field_0x3;
+  this->m_aabbMargin = other->m_aabbMargin;
   this->m_enableWeldingForDefaultObjects = (hkBool)hVar12.m_bool;
   this->m_enableWeldingForCriticalObjects = (hkBool)hVar15.m_bool;
   *(undefined2 *)&this->field_0xd6 = uVar20;
@@ -396,41 +396,41 @@ void __thiscall hknpWorldCinfo::operator=(hknpWorldCinfo *this,hknpWorldCinfo *p
   (this->m_lodManagerCinfo).m_autoBuildLodOnDynamicBodyAdded = (hkBool)hVar23.m_bool;
   (this->m_lodManagerCinfo).m_autoBuildLodOnMeshBodyAdded = (hkBool)hVar24.m_bool;
   (this->m_lodManagerCinfo).field_0x3 = uVar17;
-  fVar18 = (param_1->m_lodManagerCinfo).m_slowToFastThreshold;
-  fVar19 = (param_1->m_lodManagerCinfo).m_fastToSlowThreshold;
-  fVar25 = (param_1->m_lodManagerCinfo).m_bodyIsBigThreshold;
-  (this->m_lodManagerCinfo).m_lodAccuray = (param_1->m_lodManagerCinfo).m_lodAccuray;
+  fVar18 = (other->m_lodManagerCinfo).m_slowToFastThreshold;
+  fVar19 = (other->m_lodManagerCinfo).m_fastToSlowThreshold;
+  fVar25 = (other->m_lodManagerCinfo).m_bodyIsBigThreshold;
+  (this->m_lodManagerCinfo).m_lodAccuray = (other->m_lodManagerCinfo).m_lodAccuray;
   (this->m_lodManagerCinfo).m_slowToFastThreshold = fVar18;
   (this->m_lodManagerCinfo).m_fastToSlowThreshold = fVar19;
   (this->m_lodManagerCinfo).m_bodyIsBigThreshold = fVar25;
-  iVar10 = param_1->m_particlesLandscapeQuadCacheSize;
-  fVar18 = param_1->m_solverTau;
+  iVar10 = other->m_particlesLandscapeQuadCacheSize;
+  fVar18 = other->m_solverTau;
   *(undefined8 *)&(this->m_lodManagerCinfo).m_avgVelocityGain =
-       *(undefined8 *)&(param_1->m_lodManagerCinfo).m_avgVelocityGain;
+       *(undefined8 *)&(other->m_lodManagerCinfo).m_avgVelocityGain;
   this->m_particlesLandscapeQuadCacheSize = iVar10;
   this->m_solverTau = fVar18;
-  iVar10 = param_1->m_solverIterations;
-  iVar26 = param_1->m_solverMicrosteps;
-  hVar12.m_bool = (param_1->m_enableDeactivation).m_bool;
-  hVar15.m_bool = (param_1->m_enablePenetrationRecovery).m_bool;
-  uVar20 = *(undefined2 *)&param_1->field_0x10e;
-  this->m_solverDamp = param_1->m_solverDamp;
+  iVar10 = other->m_solverIterations;
+  iVar26 = other->m_solverMicrosteps;
+  hVar12.m_bool = (other->m_enableDeactivation).m_bool;
+  hVar15.m_bool = (other->m_enablePenetrationRecovery).m_bool;
+  uVar20 = *(undefined2 *)&other->field_0x10e;
+  this->m_solverDamp = other->m_solverDamp;
   this->m_solverIterations = iVar10;
   this->m_solverMicrosteps = iVar26;
   this->m_enableDeactivation = (hkBool)hVar12.m_bool;
   this->m_enablePenetrationRecovery = (hkBool)hVar15.m_bool;
   *(undefined2 *)&this->field_0x10e = uVar20;
-  uVar11 = *(undefined4 *)&param_1->field_0x114;
-  phVar9 = (param_1->m_bodyIntegrator).m_ptr;
-  this->m_maxApproachSpeedForHighQualitySolver = param_1->m_maxApproachSpeedForHighQualitySolver;
+  uVar11 = *(undefined4 *)&other->field_0x114;
+  phVar9 = (other->m_bodyIntegrator).m_ptr;
+  this->m_maxApproachSpeedForHighQualitySolver = other->m_maxApproachSpeedForHighQualitySolver;
   *(undefined4 *)&this->field_0x114 = uVar11;
   (this->m_bodyIntegrator).m_ptr = phVar9;
-  uVar13 = *(undefined3 *)&param_1->field_0x121;
-  fVar18 = param_1->m_expectedDeltaTime;
-  iVar10 = param_1->m_minSolverIterations;
-  iVar26 = param_1->m_maxSolverIterations;
+  uVar13 = *(undefined3 *)&other->field_0x121;
+  fVar18 = other->m_expectedDeltaTime;
+  iVar10 = other->m_minSolverIterations;
+  iVar26 = other->m_maxSolverIterations;
   this->m_adjustSolverSettingsBasedOnTimestep =
-       (hkBool)(param_1->m_adjustSolverSettingsBasedOnTimestep).m_bool;
+       (hkBool)(other->m_adjustSolverSettingsBasedOnTimestep).m_bool;
   *(undefined3 *)&this->field_0x121 = uVar13;
   this->m_expectedDeltaTime = fVar18;
   this->m_minSolverIterations = iVar10;
@@ -442,7 +442,7 @@ void __thiscall hknpWorldCinfo::operator=(hknpWorldCinfo *this,hknpWorldCinfo *p
 // 142EDE0B0  hknpWorldCinfo  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/dynamics/world/hknpworldcinfo.cpp:98)
 
 hknpWorldCinfo * __thiscall
-hknpWorldCinfo::hknpWorldCinfo(hknpWorldCinfo *this,hknpWorldCinfo *param_1)
+hknpWorldCinfo::hknpWorldCinfo(hknpWorldCinfo *this,hknpWorldCinfo *other)
 
 {
   (this->m_weldingConfig).m_relativeGhostPlaneThreshold = 0.7;
@@ -455,25 +455,24 @@ hknpWorldCinfo::hknpWorldCinfo(hknpWorldCinfo *this,hknpWorldCinfo *param_1)
   hknpLodManagerCinfo::hknpLodManagerCinfo(&this->m_lodManagerCinfo);
   (this->m_bodyIntegrator).m_ptr = (hknpBodyIntegrator *)0x0;
   hknpWorldCinfo(this);
-  operator=(this,param_1);
+  operator=(this,other);
   return this;
 }
 
 
 // 142EDE7B0  setBroadPhaseSize  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/dynamics/world/hknpworldcinfo.cpp:104)
 
-void __thiscall hknpWorldCinfo::setBroadPhaseSize(hknpWorldCinfo *this,float param_1)
+void __thiscall hknpWorldCinfo::setBroadPhaseSize(hknpWorldCinfo *this,float side)
 
 {
-  setBroadPhaseSize(this,param_1,param_1,param_1);
+  setBroadPhaseSize(this,side,side,side);
   return;
 }
 
 
 // 142EDE7C0  setBroadPhaseSize  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/dynamics/world/hknpworldcinfo.cpp:109)
 
-void __thiscall
-hknpWorldCinfo::setBroadPhaseSize(hknpWorldCinfo *this,float param_1,float param_2,float param_3)
+void __thiscall hknpWorldCinfo::setBroadPhaseSize(hknpWorldCinfo *this,float x,float y,float z)
 
 {
   undefined1 auVar1 [16];
@@ -481,9 +480,9 @@ hknpWorldCinfo::setBroadPhaseSize(hknpWorldCinfo *this,float param_1,float param
   
   auVar2._0_12_ = ZEXT812(0);
   auVar2._12_4_ = 0;
-  auVar2 = vinsertps_avx(auVar2,ZEXT416((uint)(param_1 * 0.5)),0);
-  auVar2 = vinsertps_avx(auVar2,ZEXT416((uint)(param_2 * 0.5)),0x10);
-  auVar2 = vinsertps_avx(auVar2,ZEXT416((uint)(param_3 * 0.5)),0x20);
+  auVar2 = vinsertps_avx(auVar2,ZEXT416((uint)(x * 0.5)),0);
+  auVar2 = vinsertps_avx(auVar2,ZEXT416((uint)(y * 0.5)),0x10);
+  auVar2 = vinsertps_avx(auVar2,ZEXT416((uint)(z * 0.5)),0x20);
   auVar1 = vpinsrw_avx((undefined1  [16])0x0,0x8000,1);
   auVar1 = vpshufd_avx(auVar1,0);
   (this->m_broadPhaseAabb).m_min.m_quad.m128_u32[0] = auVar1._0_4_ ^ auVar2._0_4_;
@@ -497,10 +496,10 @@ hknpWorldCinfo::setBroadPhaseSize(hknpWorldCinfo *this,float param_1,float param
 
 // 142EDE830  setSolverType  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/dynamics/world/hknpworldcinfo.cpp:116)
 
-void __thiscall hknpWorldCinfo::setSolverType(hknpWorldCinfo *this,SolverType param_1)
+void __thiscall hknpWorldCinfo::setSolverType(hknpWorldCinfo *this,SolverType st)
 
 {
-  switch(param_1) {
+  switch(st) {
   case SOLVER_TYPE_2ITERS_SOFT:
     this->m_solverTau = 0.3;
     this->m_solverDamp = 0.9;

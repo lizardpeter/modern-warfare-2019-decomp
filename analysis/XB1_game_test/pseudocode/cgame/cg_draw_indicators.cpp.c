@@ -44,7 +44,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_DrawFlashDamage(cg_t *param_1)
+void __cdecl CG_DrawFlashDamage(cg_t *cgameGlob)
 
 {
   dvar_t *pdVar1;
@@ -60,7 +60,7 @@ void __cdecl CG_DrawFlashDamage(cg_t *param_1)
   
   pdVar1 = DCONST_DVARMPBOOL_cg_drawDamageFlash;
   local_48 = __security_cookie ^ (ulonglong)auStackY_98;
-  if (param_1->nextSnap == (snapshot_t *)0x0) {
+  if (cgameGlob->nextSnap == (snapshot_t *)0x0) {
     return;
   }
   auVar6._0_12_ = ZEXT812(0);
@@ -70,7 +70,7 @@ void __cdecl CG_DrawFlashDamage(cg_t *param_1)
   auVar4._0_12_ = ZEXT812(0);
   auVar4._12_4_ = 0;
   auVar5 = ZEXT1664(auVar4);
-  if (param_1->time < param_1->v_dmg_time) {
+  if (cgameGlob->time < cgameGlob->v_dmg_time) {
     if (DCONST_DVARMPBOOL_cg_drawDamageFlash == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -81,13 +81,13 @@ void __cdecl CG_DrawFlashDamage(cg_t *param_1)
     auVar6 = auVar7._0_16_;
     auVar4 = auVar5._0_16_;
     if ((pdVar1->current).enabled != false) {
-      auVar4 = ZEXT416((uint)ABS((float)(param_1->v_dmg_time - param_1->time) * param_1->v_dmg_pitch
-                                 * 0.002));
+      auVar4 = ZEXT416((uint)ABS((float)(cgameGlob->v_dmg_time - cgameGlob->time) *
+                                 cgameGlob->v_dmg_pitch * 0.002));
     }
   }
-  if (param_1->time < param_1->v_dmg_stun_time) {
-    auVar6 = ZEXT416((uint)ABS((float)(param_1->v_dmg_stun_time - param_1->time) *
-                               param_1->v_dmg_pitch * 0.002));
+  if (cgameGlob->time < cgameGlob->v_dmg_stun_time) {
+    auVar6 = ZEXT416((uint)ABS((float)(cgameGlob->v_dmg_stun_time - cgameGlob->time) *
+                               cgameGlob->v_dmg_pitch * 0.002));
   }
   if (auVar4._0_4_ == fVar3) {
     if (auVar6._0_4_ == fVar3) {
@@ -106,7 +106,7 @@ LAB_141c80611:
   auVar4 = vminss_avx(auVar4,ZEXT416(0x40a00000));
   local_58.v[3] = auVar4._0_4_ * 0.14;
   local_58.v[1] = local_58.v[2];
-  pSVar2 = ScrPlace_GetActivePlacement(param_1->localClientNum);
+  pSVar2 = ScrPlace_GetActivePlacement(cgameGlob->localClientNum);
   UI_FillRectPhysical((pSVar2->realViewportPosition).v[0],(pSVar2->realViewportPosition).v[1],
                       (pSVar2->realViewportSize).v[0],(pSVar2->realViewportSize).v[1],&local_58);
   return;
@@ -141,17 +141,17 @@ LAB_141c80611:
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl CG_ShouldDrawDamageDirectionIndicators(LocalClientNum_t param_1,cg_t *param_2)
+bool __cdecl CG_ShouldDrawDamageDirectionIndicators(LocalClientNum_t localClientNum,cg_t *cgameGlob)
 
 {
   bool bVar1;
   int iVar2;
   int local_res10 [6];
   
-  if (((param_2->nextSnap != (snapshot_t *)0x0) &&
-      (iVar2 = CG_GetFlashbangedRemainingTime(param_1), iVar2 == 0)) &&
-     (((param_2->predictedPlayerState).linkFlags.m_flags[0] >> 2 & 1) == 0)) {
-    bVar1 = CG_GetWeapReticleZoom(param_2,(float *)0x0);
+  if (((cgameGlob->nextSnap != (snapshot_t *)0x0) &&
+      (iVar2 = CG_GetFlashbangedRemainingTime(localClientNum), iVar2 == 0)) &&
+     (((cgameGlob->predictedPlayerState).linkFlags.m_flags[0] >> 2 & 1) == 0)) {
+    bVar1 = CG_GetWeapReticleZoom(cgameGlob,(float *)0x0);
     if ((bVar1) &&
        (bVar1 = Dvar_GetBool_Internal_DebugName
                           (DCONST_DVARBOOL_cg_hudDamageIconInScope,"cg_hudDamageIconInScope"),
@@ -159,7 +159,8 @@ bool __cdecl CG_ShouldDrawDamageDirectionIndicators(LocalClientNum_t param_1,cg_
       return false;
     }
     iVar2 = CG_GetOmnvar_IntegerByName
-                      (param_1,"post_game_state",local_res10,(OmnvarDef **)0x0,(OmnvarData **)0x0);
+                      (localClientNum,"post_game_state",local_res10,(OmnvarDef **)0x0,
+                       (OmnvarData **)0x0);
     if (((iVar2 == 0) || (local_res10[0] == 0)) || (local_res10[0] - 3U < 2)) {
       return true;
     }
@@ -212,7 +213,7 @@ bool __cdecl CG_ShouldDrawDamageDirectionIndicators(LocalClientNum_t param_1,cg_
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_DrawDamageDirectionIndicators(LocalClientNum_t param_1)
+void __cdecl CG_DrawDamageDirectionIndicators(LocalClientNum_t localClientNum)
 
 {
   int iVar1;
@@ -224,23 +225,23 @@ void __cdecl CG_DrawDamageDirectionIndicators(LocalClientNum_t param_1)
   VehicleType VVar7;
   bool bVar8;
   int iVar9;
+  cg_t *cgameGlob;
   cg_t *pcVar10;
-  cg_t *pcVar11;
-  ScreenPlacement *pSVar12;
-  Material *pMVar13;
-  viewDamage_t *pvVar14;
-  vec2_t *pvVar15;
+  ScreenPlacement *scrPlace;
+  Material *material;
+  viewDamage_t *pvVar11;
+  vec2_t *verts;
+  float fVar12;
+  float fVar13;
+  float fVar14;
+  float fVar15;
   float fVar16;
   float fVar17;
   float fVar18;
-  float fVar19;
-  float fVar20;
-  float fVar21;
+  uint uVar19;
+  undefined1 auVar20 [64];
+  uint uVar21;
   float fVar22;
-  uint uVar23;
-  undefined1 auVar24 [64];
-  uint uVar25;
-  float fVar26;
   undefined1 auStackY_198 [32];
   float local_154;
   float local_150 [2];
@@ -270,28 +271,29 @@ void __cdecl CG_DrawDamageDirectionIndicators(LocalClientNum_t param_1)
   ulonglong local_d0;
   
   local_d0 = __security_cookie ^ (ulonglong)auStackY_198;
-  pcVar10 = CG_GetLocalClientGlobals(param_1);
-  if ((((pcVar10->nextSnap != (snapshot_t *)0x0) &&
-       (iVar9 = CG_GetFlashbangedRemainingTime(param_1), iVar9 == 0)) &&
-      (((pcVar10->predictedPlayerState).linkFlags.m_flags[0] >> 2 & 1) == 0)) &&
-     (((bVar6 = CG_GetWeapReticleZoom(pcVar10,(float *)0x0), !bVar6 ||
+  cgameGlob = CG_GetLocalClientGlobals(localClientNum);
+  if ((((cgameGlob->nextSnap != (snapshot_t *)0x0) &&
+       (iVar9 = CG_GetFlashbangedRemainingTime(localClientNum), iVar9 == 0)) &&
+      (((cgameGlob->predictedPlayerState).linkFlags.m_flags[0] >> 2 & 1) == 0)) &&
+     (((bVar6 = CG_GetWeapReticleZoom(cgameGlob,(float *)0x0), !bVar6 ||
        (bVar6 = Dvar_GetBool_Internal_DebugName
                           (DCONST_DVARBOOL_cg_hudDamageIconInScope,"cg_hudDamageIconInScope"), bVar6
        )) && ((iVar9 = CG_GetOmnvar_IntegerByName
-                                 (param_1,"post_game_state",(int *)&local_148,(OmnvarDef **)0x0,
-                                  (OmnvarData **)0x0), iVar9 == 0 ||
+                                 (localClientNum,"post_game_state",(int *)&local_148,
+                                  (OmnvarDef **)0x0,(OmnvarData **)0x0), iVar9 == 0 ||
               (((int)local_148 == 0 || ((int)local_148 - 3U < 2)))))))) {
-    pcVar11 = CG_GetLocalClientGlobals(param_1);
-    iVar9 = (pcVar11->predictedPlayerState).vehicleState.entity;
+    pcVar10 = CG_GetLocalClientGlobals(localClientNum);
+    iVar9 = (pcVar10->predictedPlayerState).vehicleState.entity;
     if ((iVar9 == 0) || (iVar9 == 0x7ff)) {
-      VVar7 = CG_Vehicle_RemoteControlledVehicleType(param_1,(VehiclePhysicsGameProfile *)0x0);
+      VVar7 = CG_Vehicle_RemoteControlledVehicleType
+                        (localClientNum,(VehiclePhysicsGameProfile *)0x0);
       bVar6 = VVar7 != VEH_TYPE_COUNT;
     }
     else {
       bVar6 = true;
     }
-    pSVar12 = ScrPlace_GetActivePlacement(param_1);
-    bVar8 = CG_GetWeapReticleZoom(pcVar10,(float *)0x0);
+    scrPlace = ScrPlace_GetActivePlacement(localClientNum);
+    bVar8 = CG_GetWeapReticleZoom(cgameGlob,(float *)0x0);
     pdVar4 = DCONST_DVARBOOL_cg_hudDamageIconInScope;
     if (bVar8) {
       if (DCONST_DVARBOOL_cg_hudDamageIconInScope == (dvar_t *)0x0) {
@@ -308,14 +310,14 @@ void __cdecl CG_DrawDamageDirectionIndicators(LocalClientNum_t param_1)
                            "(Dvar_GetBool_Internal_DebugName( DCONST_DVARBOOL_cg_hudDamageIconInScope, \"cg_hudDamageIconInScope\" ))"
                            ,"%s");
       }
-      CG_CalcCrosshairPosition(pcVar10,640.0,480.0,&local_154,local_150);
-      local_154 = ScrPlace_ApplyX(pSVar12,local_154,2);
+      CG_CalcCrosshairPosition(cgameGlob,640.0,480.0,&local_154,local_150);
+      local_154 = ScrPlace_ApplyX(scrPlace,local_154,2);
     }
     else {
-      local_154 = ScrPlace_ApplyX(pSVar12,0.0,2);
+      local_154 = ScrPlace_ApplyX(scrPlace,0.0,2);
       local_150[0] = 0.0;
     }
-    local_150[0] = ScrPlace_ApplyY(pSVar12,local_150[0],2);
+    local_150[0] = ScrPlace_ApplyY(scrPlace,local_150[0],2);
     pdVar4 = DCONST_DVARFLT_cg_hudDamageIconWidth;
     if (DCONST_DVARFLT_cg_hudDamageIconWidth == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -324,7 +326,7 @@ void __cdecl CG_DrawDamageDirectionIndicators(LocalClientNum_t param_1)
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_cg_hudDamageIconWidth);
     pdVar5 = DCONST_DVARFLT_cg_hudDamageIconHeight;
-    fVar16 = (pdVar4->current).value;
+    fVar12 = (pdVar4->current).value;
     if (DCONST_DVARFLT_cg_hudDamageIconHeight == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -332,35 +334,36 @@ void __cdecl CG_DrawDamageDirectionIndicators(LocalClientNum_t param_1)
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_cg_hudDamageIconHeight);
     pdVar4 = DCONST_DVARFLT_cg_hudDamageIconOffset;
-    fVar17 = (pdVar5->current).value;
+    fVar13 = (pdVar5->current).value;
     if (DCONST_DVARFLT_cg_hudDamageIconOffset == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_cg_hudDamageIconOffset);
-    fVar22 = 0.5;
-    uVar23 = 0x80000000;
-    uVar25 = 0x7fffffff;
-    fVar21 = 2.0;
-    auVar24 = ZEXT464(0x3f800000);
-    fVar26 = 0.017453292;
-    local_dc = cg_hudSplitscreenScale * (pdVar4->current).value * (pSVar12->scaleVirtualToReal).v[1]
+    fVar18 = 0.5;
+    uVar19 = 0x80000000;
+    uVar21 = 0x7fffffff;
+    fVar17 = 2.0;
+    auVar20 = ZEXT464(0x3f800000);
+    fVar22 = 0.017453292;
+    local_dc = cg_hudSplitscreenScale * (pdVar4->current).value *
+               (scrPlace->scaleVirtualToReal).v[1];
+    local_f0.v[0] = cg_hudSplitscreenScale * fVar12 * (scrPlace->scaleVirtualToReal).v[0] * 0.5;
+    local_f0.v[1] = cg_hudSplitscreenScale * fVar13 * (scrPlace->scaleVirtualToReal).v[1] + local_dc
     ;
-    local_f0.v[0] = cg_hudSplitscreenScale * fVar16 * (pSVar12->scaleVirtualToReal).v[0] * 0.5;
-    local_f0.v[1] = cg_hudSplitscreenScale * fVar17 * (pSVar12->scaleVirtualToReal).v[1] + local_dc;
     local_e8 = -local_f0.v[0];
     local_140 = (undefined1  [16])colorWhite;
-    pvVar14 = pcVar10->viewDamage;
+    pvVar11 = cgameGlob->viewDamage;
     local_148 = 0xc;
     local_e4 = local_f0.v[1];
     local_e0 = local_e8;
     local_d8 = local_f0.v[0];
     local_d4 = local_dc;
     do {
-      if ((((bVar6 == pvVar14->inVehicle) && (iVar9 = pcVar10->time - pvVar14->time, 0 < iVar9)) &&
-          (iVar1 = pvVar14->duration, iVar9 < iVar1)) &&
-         (DVar2 = pvVar14->type, DVar2 != NO_INDICATOR)) {
+      if ((((bVar6 == pvVar11->inVehicle) && (iVar9 = cgameGlob->time - pvVar11->time, 0 < iVar9))
+          && (iVar1 = pvVar11->duration, iVar9 < iVar1)) &&
+         (DVar2 = pvVar11->type, DVar2 != NO_INDICATOR)) {
         if (CLEAR_INDICATORS < DVar2) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_draw_indicators.cpp",
@@ -376,74 +379,74 @@ void __cdecl CG_DrawDamageDirectionIndicators(LocalClientNum_t param_1)
                              0x30,ASSERT_TYPE_ASSERT,
                              "(damageFeedbackType != DamageFeedbackType::NO_INDICATOR)","%s");
         }
-        pMVar13 = cgMedia.damageMaterialWhizby;
-        if (((DVar2 != WHIZBY) && (pMVar13 = cgMedia.damageMaterialStun, DVar2 != STUN)) &&
-           ((pMVar13 = cgMedia.damageMaterialRicochet, DVar2 != RICOCHET &&
-            (pMVar13 = cgMedia.damageMaterial, DVar2 == ARMOR)))) {
-          pMVar13 = cgMedia.damageMaterialArmor;
+        material = cgMedia.damageMaterialWhizby;
+        if (((DVar2 != WHIZBY) && (material = cgMedia.damageMaterialStun, DVar2 != STUN)) &&
+           ((material = cgMedia.damageMaterialRicochet, DVar2 != RICOCHET &&
+            (material = cgMedia.damageMaterial, DVar2 == ARMOR)))) {
+          material = cgMedia.damageMaterialArmor;
         }
-        fVar16 = vectoyaw((vec2_t *)&(pcVar10->refdef).view.axis);
-        fVar16 = fVar16 - pvVar14->yaw;
-        auVar3 = vminss_avx(ZEXT416((uint)(fVar21 - ((float)iVar9 * fVar21) / (float)iVar1)),
-                            auVar24._0_16_);
+        fVar12 = vectoyaw((vec2_t *)&(cgameGlob->refdef).view.axis);
+        fVar12 = fVar12 - pvVar11->yaw;
+        auVar3 = vminss_avx(ZEXT416((uint)(fVar17 - ((float)iVar9 * fVar17) / (float)iVar1)),
+                            auVar20._0_16_);
         local_140._12_4_ = auVar3._0_4_;
-        if (pvVar14->type == WHIZBY) {
-          fVar16 = pvVar14->yaw;
-          fVar17 = Dvar_GetFloat_Internal_DebugName(DCONST_DVARFLT_hudWhizbyWidth,"hudWhizbyWidth");
-          fVar17 = fVar17 * cg_hudSplitscreenScale * (pSVar12->scaleVirtualToReal).v[0] * fVar22;
-          fVar18 = Dvar_GetFloat_Internal_DebugName
+        if (pvVar11->type == WHIZBY) {
+          fVar12 = pvVar11->yaw;
+          fVar13 = Dvar_GetFloat_Internal_DebugName(DCONST_DVARFLT_hudWhizbyWidth,"hudWhizbyWidth");
+          fVar13 = fVar13 * cg_hudSplitscreenScale * (scrPlace->scaleVirtualToReal).v[0] * fVar18;
+          fVar14 = Dvar_GetFloat_Internal_DebugName
                              (DCONST_DVARFLT_hudWhizbyHeight,"hudWhizbyHeight");
-          fVar18 = fVar18 * cg_hudSplitscreenScale * (pSVar12->scaleVirtualToReal).v[1];
-          fVar19 = sinf(fVar26 * fVar16);
-          fVar19 = (float)((uint)fVar19 & uVar25);
-          fVar20 = Dvar_GetFloat_Internal_DebugName
+          fVar14 = fVar14 * cg_hudSplitscreenScale * (scrPlace->scaleVirtualToReal).v[1];
+          fVar15 = sinf(fVar22 * fVar12);
+          fVar15 = (float)((uint)fVar15 & uVar21);
+          fVar16 = Dvar_GetFloat_Internal_DebugName
                              (DCONST_DVARFLT_hudWhizbyAddOffset,"hudWhizbyAddOffset");
-          fVar19 = fVar19 * fVar20;
-          fVar20 = Dvar_GetFloat_Internal_DebugName
+          fVar15 = fVar15 * fVar16;
+          fVar16 = Dvar_GetFloat_Internal_DebugName
                              (DCONST_DVARFLT_hudWhizbyOffset,"hudWhizbyOffset");
-          local_11c = (fVar20 + fVar19) * cg_hudSplitscreenScale *
-                      (pSVar12->scaleVirtualToReal).v[0];
-          local_130.v[1] = local_11c + fVar18;
-          local_128 = (uint)fVar17 ^ uVar23;
-          local_130.v[0] = fVar17;
+          local_11c = (fVar16 + fVar15) * cg_hudSplitscreenScale *
+                      (scrPlace->scaleVirtualToReal).v[0];
+          local_130.v[1] = local_11c + fVar14;
+          local_128 = (uint)fVar13 ^ uVar19;
+          local_130.v[0] = fVar13;
           local_124 = local_130.v[1];
           local_120 = local_128;
-          local_118 = fVar17;
+          local_118 = fVar13;
           local_114 = local_11c;
-          fVar17 = Dvar_GetFloat_Internal_DebugName
+          fVar13 = Dvar_GetFloat_Internal_DebugName
                              (DCONST_DVARFLT_hudWhizbyAlphaMult,"hudWhizbyAlphaMult");
-          pvVar15 = &local_130;
-          local_140._12_4_ = fVar17 * (float)local_140._12_4_;
+          verts = &local_130;
+          local_140._12_4_ = fVar13 * (float)local_140._12_4_;
         }
-        else if (pvVar14->type == RICOCHET) {
-          fVar17 = Dvar_GetFloat_Internal_DebugName
+        else if (pvVar11->type == RICOCHET) {
+          fVar13 = Dvar_GetFloat_Internal_DebugName
                              (DCONST_DVARFLT_cg_hudRicochetDamageIconWidth,
                               "cg_hudRicochetDamageIconWidth");
-          fVar17 = fVar17 * cg_hudSplitscreenScale * (pSVar12->scaleVirtualToReal).v[0] * fVar22;
-          fVar18 = Dvar_GetFloat_Internal_DebugName
+          fVar13 = fVar13 * cg_hudSplitscreenScale * (scrPlace->scaleVirtualToReal).v[0] * fVar18;
+          fVar14 = Dvar_GetFloat_Internal_DebugName
                              (DCONST_DVARFLT_cg_hudRicochetDamageIconHeight,
                               "cg_hudRicochetDamageIconHeight");
-          fVar18 = fVar18 * cg_hudSplitscreenScale * (pSVar12->scaleVirtualToReal).v[1];
-          fVar19 = Dvar_GetFloat_Internal_DebugName
+          fVar14 = fVar14 * cg_hudSplitscreenScale * (scrPlace->scaleVirtualToReal).v[1];
+          fVar15 = Dvar_GetFloat_Internal_DebugName
                              (DCONST_DVARFLT_cg_hudRicochetDamageIconOffset,
                               "cg_hudRicochetDamageIconOffset");
-          local_fc = fVar19 * cg_hudSplitscreenScale * (pSVar12->scaleVirtualToReal).v[1];
-          local_110.v[1] = local_fc + fVar18;
-          local_108 = (uint)fVar17 ^ uVar23;
-          pvVar15 = &local_110;
-          local_110.v[0] = fVar17;
+          local_fc = fVar15 * cg_hudSplitscreenScale * (scrPlace->scaleVirtualToReal).v[1];
+          local_110.v[1] = local_fc + fVar14;
+          local_108 = (uint)fVar13 ^ uVar19;
+          verts = &local_110;
+          local_110.v[0] = fVar13;
           local_104 = local_110.v[1];
           local_100 = local_108;
-          local_f8 = fVar17;
+          local_f8 = fVar13;
           local_f4 = local_fc;
         }
         else {
-          pvVar15 = &local_f0;
+          verts = &local_f0;
         }
         CG_DrawRotatedQuadPic
-                  (pSVar12,local_154,local_150[0],pvVar15,fVar16,(vec4_t *)local_140,pMVar13);
+                  (scrPlace,local_154,local_150[0],verts,fVar12,(vec4_t *)local_140,material);
       }
-      pvVar14 = pvVar14 + 1;
+      pvVar11 = pvVar11 + 1;
       local_148 = local_148 + -1;
     } while (local_148 != 0);
   }
@@ -492,25 +495,25 @@ void __cdecl CG_DrawDamageDirectionIndicators(LocalClientNum_t param_1)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 void __cdecl
-DrawGrenadePointer(LocalClientNum_t param_1,float param_2,float param_3,vec3_t *param_4,
-                  vec4_t *param_5)
+DrawGrenadePointer(LocalClientNum_t localClientNum,float centerX,float centerY,vec3_t *grenadeOffset
+                  ,vec4_t *color)
 
 {
   dvar_t *pdVar1;
   dvar_t *pdVar2;
   bool bVar3;
-  cg_t *pcVar4;
-  ScreenPlacement *pSVar5;
-  CgHandler *pCVar6;
+  cg_t *cgameGlob;
+  ScreenPlacement *scrPlace;
+  CgHandler *handler;
+  float fVar4;
+  float fVar5;
+  float fVar6;
   float fVar7;
-  float fVar8;
-  float fVar9;
+  undefined4 uVar8;
+  uint uVar9;
   float fVar10;
-  undefined4 uVar11;
-  uint uVar12;
-  float fVar13;
-  float fVar14;
-  float fVar15;
+  float fVar11;
+  float fVar12;
   undefined1 auStackY_178 [32];
   float local_138;
   float local_134;
@@ -534,8 +537,8 @@ DrawGrenadePointer(LocalClientNum_t param_1,float param_2,float param_3,vec3_t *
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_lui_footage_capture_enabled);
   if ((pdVar1->current).enabled == false) {
-    pcVar4 = CG_GetLocalClientGlobals(param_1);
-    pSVar5 = ScrPlace_GetActivePlacement(param_1);
+    cgameGlob = CG_GetLocalClientGlobals(localClientNum);
+    scrPlace = ScrPlace_GetActivePlacement(localClientNum);
     bVar3 = CL_IsRenderingSplitScreen();
     pdVar2 = DCONST_DVARFLT_cg_hudGrenadePointerWidthSplitscreen;
     pdVar1 = DCONST_DVARFLT_cg_hudGrenadePointerWidth;
@@ -548,7 +551,7 @@ DrawGrenadePointer(LocalClientNum_t param_1,float param_2,float param_3,vec3_t *
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARFLT_cg_hudGrenadePointerWidthSplitscreen);
       pdVar1 = DCONST_DVARFLT_cg_hudGrenadePointerHeightSplitscreen;
-      fVar14 = (float)(pdVar2->current).integer;
+      fVar11 = (float)(pdVar2->current).integer;
       if (DCONST_DVARFLT_cg_hudGrenadePointerHeightSplitscreen == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -557,7 +560,7 @@ DrawGrenadePointer(LocalClientNum_t param_1,float param_2,float param_3,vec3_t *
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARFLT_cg_hudGrenadePointerHeightSplitscreen);
       pdVar2 = DCONST_DVARFLT_cg_hudGrenadeIconOffsetSplitscreen;
-      fVar15 = (float)(pdVar1->current).integer;
+      fVar12 = (float)(pdVar1->current).integer;
       if (DCONST_DVARFLT_cg_hudGrenadeIconOffsetSplitscreen == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -565,7 +568,7 @@ DrawGrenadePointer(LocalClientNum_t param_1,float param_2,float param_3,vec3_t *
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARFLT_cg_hudGrenadeIconOffsetSplitscreen);
-      fVar13 = (float)(pdVar2->current).integer;
+      fVar10 = (float)(pdVar2->current).integer;
       pdVar1 = DCONST_DVARVEC2_cg_hudGrenadePointerPivotSplitscreen;
     }
     else {
@@ -577,7 +580,7 @@ DrawGrenadePointer(LocalClientNum_t param_1,float param_2,float param_3,vec3_t *
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARFLT_cg_hudGrenadePointerWidth);
       pdVar2 = DCONST_DVARFLT_cg_hudGrenadePointerHeight;
-      fVar14 = (float)(pdVar1->current).integer;
+      fVar11 = (float)(pdVar1->current).integer;
       if (DCONST_DVARFLT_cg_hudGrenadePointerHeight == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -586,7 +589,7 @@ DrawGrenadePointer(LocalClientNum_t param_1,float param_2,float param_3,vec3_t *
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARFLT_cg_hudGrenadePointerHeight);
       pdVar1 = DCONST_DVARFLT_cg_hudGrenadeIconOffset;
-      fVar15 = (float)(pdVar2->current).integer;
+      fVar12 = (float)(pdVar2->current).integer;
       if (DCONST_DVARFLT_cg_hudGrenadeIconOffset == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -594,7 +597,7 @@ DrawGrenadePointer(LocalClientNum_t param_1,float param_2,float param_3,vec3_t *
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARFLT_cg_hudGrenadeIconOffset);
-      fVar13 = (float)(pdVar1->current).integer;
+      fVar10 = (float)(pdVar1->current).integer;
       pdVar1 = DCONST_DVARVEC2_cg_hudGrenadePointerPivot;
     }
     if (pdVar1 == (dvar_t *)0x0) {
@@ -603,44 +606,44 @@ DrawGrenadePointer(LocalClientNum_t param_1,float param_2,float param_3,vec3_t *
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(pdVar1);
-    fVar10 = *(float *)((longlong)&pdVar1->current + 4);
-    fVar9 = (float)(pdVar1->current).integer;
-    bVar3 = BG_IsPlayerZeroG(&pcVar4->predictedPlayerState);
+    fVar7 = *(float *)((longlong)&pdVar1->current + 4);
+    fVar6 = (float)(pdVar1->current).integer;
+    bVar3 = BG_IsPlayerZeroG(&cgameGlob->predictedPlayerState);
     if (bVar3) {
-      pCVar6 = CgHandler::getHandler(param_1);
+      handler = CgHandler::getHandler(localClientNum);
       WorldUpReferenceFrame::WorldUpReferenceFrame
-                (&local_120,&pcVar4->predictedPlayerState,(BgHandler *)pCVar6);
+                (&local_120,&cgameGlob->predictedPlayerState,(BgHandler *)handler);
       local_130.v[0] = 0.0;
       local_130.v[1] = 0.0;
       local_130.v[2] = 0.0;
-      BG_CalcLinkedViewValues(&pcVar4->predictedPlayerState,&local_130);
+      BG_CalcLinkedViewValues(&cgameGlob->predictedPlayerState,&local_130);
       WorldUpReferenceFrame::ApplyReferenceFrameToAngles(&local_120,&local_130);
-      uVar11 = local_130.v[1];
+      uVar8 = local_130.v[1];
     }
     else {
-      uVar11 = (pcVar4->predictedPlayerState).viewangles.v[1];
+      uVar8 = (cgameGlob->predictedPlayerState).viewangles.v[1];
     }
-    fVar7 = vectoyaw((vec2_t *)param_4);
-    fVar8 = AngleNormalize360(fVar7 - (float)uVar11);
-    FastSinCos(fVar8 * 0.017453292,&local_138,&local_134);
-    uVar12 = 0x80000000;
-    fVar7 = param_2 - fVar13 * local_138 * cg_hudSplitscreenScale *
-                      (pSVar5->scaleVirtualToReal).v[0];
-    local_f8.v[0] = -fVar9 * cg_hudSplitscreenScale * (pSVar5->scaleVirtualToReal).v[0];
-    local_f0 = (fVar14 - fVar9) * cg_hudSplitscreenScale * (pSVar5->scaleVirtualToReal).v[0];
-    local_f8.v[1] = -fVar10 * cg_hudSplitscreenScale * (pSVar5->scaleVirtualToReal).v[1];
-    local_e4 = (fVar15 - fVar10) * cg_hudSplitscreenScale * (pSVar5->scaleVirtualToReal).v[1];
-    fVar14 = param_3 - fVar13 * local_134 * cg_hudSplitscreenScale *
-                       (pSVar5->scaleVirtualToReal).v[1];
+    fVar4 = vectoyaw((vec2_t *)grenadeOffset);
+    fVar5 = AngleNormalize360(fVar4 - (float)uVar8);
+    FastSinCos(fVar5 * 0.017453292,&local_138,&local_134);
+    uVar9 = 0x80000000;
+    fVar4 = centerX - fVar10 * local_138 * cg_hudSplitscreenScale *
+                      (scrPlace->scaleVirtualToReal).v[0];
+    local_f8.v[0] = -fVar6 * cg_hudSplitscreenScale * (scrPlace->scaleVirtualToReal).v[0];
+    local_f0 = (fVar11 - fVar6) * cg_hudSplitscreenScale * (scrPlace->scaleVirtualToReal).v[0];
+    local_f8.v[1] = -fVar7 * cg_hudSplitscreenScale * (scrPlace->scaleVirtualToReal).v[1];
+    local_e4 = (fVar12 - fVar7) * cg_hudSplitscreenScale * (scrPlace->scaleVirtualToReal).v[1];
+    fVar11 = centerY - fVar10 * local_134 * cg_hudSplitscreenScale *
+                       (scrPlace->scaleVirtualToReal).v[1];
     local_ec = local_f8.v[1];
     local_e8 = local_f0;
     local_e0 = local_f8.v[0];
     local_dc = local_e4;
-    CG_Draw_UpdateScramblerState(pcVar4,param_1);
-    bVar3 = CG_Draw_IsScramblingActive(param_1);
+    CG_Draw_UpdateScramblerState(cgameGlob,localClientNum);
+    bVar3 = CG_Draw_IsScramblingActive(localClientNum);
     if (!bVar3) {
       CG_DrawRotatedQuadPic
-                (pSVar5,fVar7,fVar14,&local_f8,(float)((uint)fVar8 ^ uVar12),param_5,
+                (scrPlace,fVar4,fVar11,&local_f8,(float)((uint)fVar5 ^ uVar9),color,
                  cgMedia.grenadePointer);
     }
   }
@@ -690,22 +693,23 @@ DrawGrenadePointer(LocalClientNum_t param_1,float param_2,float param_3,vec3_t *
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 void __cdecl
-DrawGrenadeIcon(LocalClientNum_t param_1,float param_2,float param_3,bool param_4,vec3_t *param_5,
-               float param_6,vec4_t *param_7,Material *param_8)
+DrawGrenadeIcon(LocalClientNum_t localClientNum,float centerX,float centerY,
+               bool isStuckToLocalPlayer,vec3_t *grenadeOffset,float sizeLerpValue,vec4_t *color,
+               Material *material)
 
 {
   dvar_t *pdVar1;
   dvar_t *pdVar2;
   bool bVar3;
-  cg_t *pcVar4;
-  ScreenPlacement *pSVar5;
-  CgHandler *pCVar6;
-  float fVar7;
+  cg_t *cgameGlob;
+  ScreenPlacement *pSVar4;
+  CgHandler *handler;
+  float fVar5;
+  float fVar6;
+  undefined4 uVar7;
   float fVar8;
-  undefined4 uVar9;
+  float fVar9;
   float fVar10;
-  float fVar11;
-  float fVar12;
   undefined1 auStackY_148 [32];
   float local_108;
   float local_104;
@@ -729,8 +733,8 @@ DrawGrenadeIcon(LocalClientNum_t param_1,float param_2,float param_3,bool param_
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_lui_footage_capture_enabled);
   if ((pdVar1->current).enabled == false) {
-    pcVar4 = CG_GetLocalClientGlobals(param_1);
-    pSVar5 = ScrPlace_GetActivePlacement(param_1);
+    cgameGlob = CG_GetLocalClientGlobals(localClientNum);
+    pSVar4 = ScrPlace_GetActivePlacement(localClientNum);
     bVar3 = CL_IsRenderingSplitScreen();
     pdVar2 = DCONST_DVARFLT_cg_hudGrenadeIconWidthMinSplitscreen;
     pdVar1 = DCONST_DVARFLT_cg_hudGrenadeIconWidthMin;
@@ -743,7 +747,7 @@ DrawGrenadeIcon(LocalClientNum_t param_1,float param_2,float param_3,bool param_
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARFLT_cg_hudGrenadeIconWidthMinSplitscreen);
       pdVar1 = DCONST_DVARFLT_cg_hudGrenadeIconHeightMinSplitscreen;
-      fVar12 = (float)(pdVar2->current).integer;
+      fVar10 = (float)(pdVar2->current).integer;
       if (DCONST_DVARFLT_cg_hudGrenadeIconHeightMinSplitscreen == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -752,7 +756,7 @@ DrawGrenadeIcon(LocalClientNum_t param_1,float param_2,float param_3,bool param_
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARFLT_cg_hudGrenadeIconHeightMinSplitscreen);
       pdVar2 = DCONST_DVARFLT_cg_hudGrenadeIconWidthSplitscreen;
-      fVar11 = (pdVar1->current).value;
+      fVar9 = (pdVar1->current).value;
       if (DCONST_DVARFLT_cg_hudGrenadeIconWidthSplitscreen == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -761,7 +765,7 @@ DrawGrenadeIcon(LocalClientNum_t param_1,float param_2,float param_3,bool param_
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARFLT_cg_hudGrenadeIconWidthSplitscreen);
       pdVar1 = DCONST_DVARFLT_cg_hudGrenadeIconHeightSplitscreen;
-      fVar7 = (pdVar2->current).value;
+      fVar5 = (pdVar2->current).value;
       if (DCONST_DVARFLT_cg_hudGrenadeIconHeightSplitscreen == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -769,7 +773,7 @@ DrawGrenadeIcon(LocalClientNum_t param_1,float param_2,float param_3,bool param_
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARFLT_cg_hudGrenadeIconHeightSplitscreen);
-      fVar8 = (pdVar1->current).value;
+      fVar6 = (pdVar1->current).value;
       pdVar1 = DCONST_DVARFLT_cg_hudGrenadeIconOffsetSplitscreen;
     }
     else {
@@ -781,7 +785,7 @@ DrawGrenadeIcon(LocalClientNum_t param_1,float param_2,float param_3,bool param_
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARFLT_cg_hudGrenadeIconWidthMin);
       pdVar2 = DCONST_DVARFLT_cg_hudGrenadeIconHeightMin;
-      fVar12 = (float)(pdVar1->current).integer;
+      fVar10 = (float)(pdVar1->current).integer;
       if (DCONST_DVARFLT_cg_hudGrenadeIconHeightMin == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -790,7 +794,7 @@ DrawGrenadeIcon(LocalClientNum_t param_1,float param_2,float param_3,bool param_
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARFLT_cg_hudGrenadeIconHeightMin);
       pdVar1 = DCONST_DVARFLT_cg_hudGrenadeIconWidth;
-      fVar11 = (pdVar2->current).value;
+      fVar9 = (pdVar2->current).value;
       if (DCONST_DVARFLT_cg_hudGrenadeIconWidth == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -799,7 +803,7 @@ DrawGrenadeIcon(LocalClientNum_t param_1,float param_2,float param_3,bool param_
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARFLT_cg_hudGrenadeIconWidth);
       pdVar2 = DCONST_DVARFLT_cg_hudGrenadeIconHeight;
-      fVar7 = (pdVar1->current).value;
+      fVar5 = (pdVar1->current).value;
       if (DCONST_DVARFLT_cg_hudGrenadeIconHeight == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -807,7 +811,7 @@ DrawGrenadeIcon(LocalClientNum_t param_1,float param_2,float param_3,bool param_
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARFLT_cg_hudGrenadeIconHeight);
-      fVar8 = (pdVar2->current).value;
+      fVar6 = (pdVar2->current).value;
       pdVar1 = DCONST_DVARFLT_cg_hudGrenadeIconOffset;
     }
     if (pdVar1 == (dvar_t *)0x0) {
@@ -816,48 +820,48 @@ DrawGrenadeIcon(LocalClientNum_t param_1,float param_2,float param_3,bool param_
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(pdVar1);
-    fVar10 = (pdVar1->current).value;
-    fVar12 = (1.0 - param_6) * fVar12 + fVar7 * param_6;
-    fVar11 = (1.0 - param_6) * fVar11 + fVar8 * param_6;
-    bVar3 = BG_IsPlayerZeroG(&pcVar4->predictedPlayerState);
-    fVar7 = 0.0;
+    fVar8 = (pdVar1->current).value;
+    fVar10 = (1.0 - sizeLerpValue) * fVar10 + fVar5 * sizeLerpValue;
+    fVar9 = (1.0 - sizeLerpValue) * fVar9 + fVar6 * sizeLerpValue;
+    bVar3 = BG_IsPlayerZeroG(&cgameGlob->predictedPlayerState);
+    fVar5 = 0.0;
     if (bVar3) {
-      pCVar6 = CgHandler::getHandler(param_1);
+      handler = CgHandler::getHandler(localClientNum);
       WorldUpReferenceFrame::WorldUpReferenceFrame
-                (&local_f0,&pcVar4->predictedPlayerState,(BgHandler *)pCVar6);
-      local_100.v[0] = fVar7;
-      local_100.v[1] = fVar7;
-      local_100.v[2] = fVar7;
-      BG_CalcLinkedViewValues(&pcVar4->predictedPlayerState,&local_100);
+                (&local_f0,&cgameGlob->predictedPlayerState,(BgHandler *)handler);
+      local_100.v[0] = fVar5;
+      local_100.v[1] = fVar5;
+      local_100.v[2] = fVar5;
+      BG_CalcLinkedViewValues(&cgameGlob->predictedPlayerState,&local_100);
       WorldUpReferenceFrame::ApplyReferenceFrameToAngles(&local_f0,&local_100);
-      uVar9 = local_100.v[1];
+      uVar7 = local_100.v[1];
     }
     else {
-      uVar9 = (pcVar4->predictedPlayerState).viewangles.v[1];
+      uVar7 = (cgameGlob->predictedPlayerState).viewangles.v[1];
     }
-    if (!param_4) {
-      fVar7 = vectoyaw((vec2_t *)param_5);
-      fVar7 = AngleNormalize360(fVar7 - (float)uVar9);
+    if (!isStuckToLocalPlayer) {
+      fVar5 = vectoyaw((vec2_t *)grenadeOffset);
+      fVar5 = AngleNormalize360(fVar5 - (float)uVar7);
     }
-    FastSinCos(fVar7 * 0.017453292,&local_108,&local_104);
+    FastSinCos(fVar5 * 0.017453292,&local_108,&local_104);
     local_c8.v[0] =
-         (-(fVar12 * 0.5) - fVar10 * local_108) * cg_hudSplitscreenScale *
-         (pSVar5->scaleVirtualToReal).v[0] + param_2;
-    local_c0 = (fVar12 * 0.5 - fVar10 * local_108) * cg_hudSplitscreenScale *
-               (pSVar5->scaleVirtualToReal).v[0] + param_2;
+         (-(fVar10 * 0.5) - fVar8 * local_108) * cg_hudSplitscreenScale *
+         (pSVar4->scaleVirtualToReal).v[0] + centerX;
+    local_c0 = (fVar10 * 0.5 - fVar8 * local_108) * cg_hudSplitscreenScale *
+               (pSVar4->scaleVirtualToReal).v[0] + centerX;
     local_c8.v[1] =
-         (-(fVar11 * 0.5) - fVar10 * local_104) * cg_hudSplitscreenScale *
-         (pSVar5->scaleVirtualToReal).v[1] + param_3;
-    local_b4 = (fVar11 * 0.5 - fVar10 * local_104) * cg_hudSplitscreenScale *
-               (pSVar5->scaleVirtualToReal).v[1] + param_3;
+         (-(fVar9 * 0.5) - fVar8 * local_104) * cg_hudSplitscreenScale *
+         (pSVar4->scaleVirtualToReal).v[1] + centerY;
+    local_b4 = (fVar9 * 0.5 - fVar8 * local_104) * cg_hudSplitscreenScale *
+               (pSVar4->scaleVirtualToReal).v[1] + centerY;
     local_bc = local_c8.v[1];
     local_b8 = local_c0;
     local_b0 = local_c8.v[0];
     local_ac = local_b4;
-    CG_Draw_UpdateScramblerState(pcVar4,param_1);
-    bVar3 = CG_Draw_IsScramblingActive(param_1);
+    CG_Draw_UpdateScramblerState(cgameGlob,localClientNum);
+    bVar3 = CG_Draw_IsScramblingActive(localClientNum);
     if (!bVar3) {
-      R_AddCmdDrawQuadPic(&local_c8,param_7,param_8);
+      R_AddCmdDrawQuadPic(&local_c8,color,material);
     }
   }
   return;
@@ -891,12 +895,12 @@ DrawGrenadeIcon(LocalClientNum_t param_1,float param_2,float param_3,bool param_
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_ClearHudGrenades(cg_t *param_1)
+void __cdecl CG_ClearHudGrenades(cg_t *cgameGlob)
 
 {
-  param_1->hudGrenadeCount = 0;
-  param_1->hudGrenadeMaxHeightIsDirty = true;
-  param_1->hudGrenadeMaxHeight = 3.4028235e+38;
+  cgameGlob->hudGrenadeCount = 0;
+  cgameGlob->hudGrenadeMaxHeightIsDirty = true;
+  cgameGlob->hudGrenadeMaxHeight = 3.4028235e+38;
   return;
 }
 
@@ -933,7 +937,7 @@ void __cdecl CG_ClearHudGrenades(cg_t *param_1)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-void __cdecl CG_AddHudGrenade_UpdateHudGrenadeMaxHeight(cg_t *param_1)
+void __cdecl CG_AddHudGrenade_UpdateHudGrenadeMaxHeight(cg_t *cgameGlob)
 
 {
   LocalClientNum_t LVar1;
@@ -957,27 +961,27 @@ void __cdecl CG_AddHudGrenade_UpdateHudGrenadeMaxHeight(cg_t *param_1)
   
   local_88 = 0xfffffffffffffffe;
   local_38 = __security_cookie ^ (ulonglong)auStackY_138;
-  if (param_1 == (cg_t *)0x0) {
+  if (cgameGlob == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_draw_indicators.cpp",0x1d1,
                        ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
   }
   Sys_EnterCriticalSection(CRITSECT_ENTITY_WORKER_GRENADE_HUD);
   pdVar3 = DCONST_DVARFLT_cg_hudGrenadeIconMaxHeight;
-  if (param_1->hudGrenadeMaxHeightIsDirty != false) {
+  if (cgameGlob->hudGrenadeMaxHeightIsDirty != false) {
     if (DCONST_DVARFLT_cg_hudGrenadeIconMaxHeight == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_cg_hudGrenadeIconMaxHeight);
-    fVar5 = (pdVar3->current).value + (param_1->predictedPlayerState).viewHeightCurrent;
-    param_1->hudGrenadeMaxHeight = fVar5;
-    param_1->hudGrenadeMaxHeightIsDirty = false;
-    local_80.v[0] = (param_1->predictedPlayerState).origin.v[0];
-    local_80.v[1] = (param_1->predictedPlayerState).origin.v[1];
-    local_80.v[2] = fVar5 + (param_1->predictedPlayerState).origin.v[2];
-    LVar1 = param_1->localClientNum;
+    fVar5 = (pdVar3->current).value + (cgameGlob->predictedPlayerState).viewHeightCurrent;
+    cgameGlob->hudGrenadeMaxHeight = fVar5;
+    cgameGlob->hudGrenadeMaxHeightIsDirty = false;
+    local_80.v[0] = (cgameGlob->predictedPlayerState).origin.v[0];
+    local_80.v[1] = (cgameGlob->predictedPlayerState).origin.v[1];
+    local_80.v[2] = fVar5 + (cgameGlob->predictedPlayerState).origin.v[2];
+    LVar1 = cgameGlob->localClientNum;
     local_e8.ignoreBodies = (HavokPhysics_IgnoreBodies *)0x0;
     local_e8.characterProxyType = PHYSICS_CHARACTERPROXY_TYPE_COLLISION;
     local_e8.collisionBuffer = 0.0;
@@ -989,17 +993,17 @@ void __cdecl CG_AddHudGrenade_UpdateHudGrenadeMaxHeight(cg_t *param_1)
     HavokPhysics_IgnoreBodies::HavokPhysics_IgnoreBodies((HavokPhysics_IgnoreBodies *)local_c0,1,0);
     HavokPhysics_IgnoreBodies::Reset((HavokPhysics_IgnoreBodies *)local_c0);
     PhysicsQuery_AddEntityChainToIgnoreList
-              ((param_1->predictedPlayerState).clientNum,(HavokPhysics_IgnoreBodies *)local_c0,true,
-               true,false,true,true);
+              ((cgameGlob->predictedPlayerState).clientNum,(HavokPhysics_IgnoreBodies *)local_c0,
+               true,true,false,true,true);
     local_8f = true;
     CG_EntityWorkers_AcquireReadLock_Physics(BASE);
     PhysicsQuery_ImmediateRaycastClosest
-              (LVar1 * 3 + PHYSICS_WORLD_ID_CLIENT0_FIRST,&(param_1->predictedPlayerState).origin,
+              (LVar1 * 3 + PHYSICS_WORLD_ID_CLIENT0_FIRST,&(cgameGlob->predictedPlayerState).origin,
                &local_80,&local_e8,&local_70);
     CG_EntityWorkers_ReleaseReadLock_Physics(BASE);
     if ((local_70.isValid != false) && (local_70.fraction < 1.0)) {
-      fVar2 = local_70.position.v[2] - (param_1->predictedPlayerState).origin.v[2];
-      param_1->hudGrenadeMaxHeight = fVar2;
+      fVar2 = local_70.position.v[2] - (cgameGlob->predictedPlayerState).origin.v[2];
+      cgameGlob->hudGrenadeMaxHeight = fVar2;
       if (fVar5 < fVar2) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_draw_indicators.cpp",
@@ -1062,7 +1066,8 @@ void __cdecl CG_AddHudGrenade_UpdateHudGrenadeMaxHeight(cg_t *param_1)
 
 bool __cdecl
 CG_AddHudGrenade_PositionCheck
-          (cg_t *param_1,centity_t *param_2,Weapon *param_3,bool param_4,float *param_5)
+          (cg_t *cgameGlob,centity_t *grenadeEnt,Weapon *weapon,bool isAlternate,float *outMaxOffset
+          )
 
 {
   dvar_t *pdVar1;
@@ -1080,27 +1085,27 @@ CG_AddHudGrenade_PositionCheck
   undefined8 local_98;
   
   local_98 = 0xfffffffffffffffe;
-  if (param_2 == (centity_t *)0x0) {
+  if (grenadeEnt == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_draw_indicators.cpp",0x212,
                        ASSERT_TYPE_ASSERT,"(grenadeEnt)","%s");
   }
-  CG_GetPoseOrigin(&param_2->pose,&local_a8);
-  fVar10 = local_a8.v[0] - (param_1->predictedPlayerState).origin.v[0];
-  fVar11 = local_a8.v[1] - (param_1->predictedPlayerState).origin.v[1];
-  fVar8 = local_a8.v[2] - (param_1->predictedPlayerState).origin.v[2];
-  if (bg_lastParsedWeaponIndex < param_3->weaponIdx) {
+  CG_GetPoseOrigin(&grenadeEnt->pose,&local_a8);
+  fVar10 = local_a8.v[0] - (cgameGlob->predictedPlayerState).origin.v[0];
+  fVar11 = local_a8.v[1] - (cgameGlob->predictedPlayerState).origin.v[1];
+  fVar8 = local_a8.v[2] - (cgameGlob->predictedPlayerState).origin.v[2];
+  if (bg_lastParsedWeaponIndex < weapon->weaponIdx) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_util.h",0x4b3,
                        ASSERT_TYPE_ASSERT,"( weaponIdx ) <= ( bg_lastParsedWeaponIndex )",
                        "weaponIdx not in [0, bg_lastParsedWeaponIndex]\n\t%u not in [0, %u]");
   }
-  if (bg_weaponDefs[param_3->weaponIdx] == (WeaponDef *)0x0) {
+  if (bg_weaponDefs[weapon->weaponIdx] == (WeaponDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_util.h",0x4b4,
                        ASSERT_TYPE_ASSERT,"(bg_weaponDefs[weaponIdx])","%s");
   }
-  wVar4 = BG_ProjExplosionType(param_3,param_4);
+  wVar4 = BG_ProjExplosionType(weapon,isAlternate);
   pdVar2 = DCONST_DVARMPFLT_cg_hudGrenadeIconMaxRangeFrag;
   pdVar1 = DCONST_DVARFLT_cg_hudGrenadeIconMaxRangeFlash;
   fVar9 = 0.0;
@@ -1124,7 +1129,7 @@ CG_AddHudGrenade_PositionCheck
     else {
       fVar7 = 0.0;
     }
-    fVar7 = BG_GetGrenadeDangerIconDistance(param_3,param_4,fVar7);
+    fVar7 = BG_GetGrenadeDangerIconDistance(weapon,isAlternate,fVar7);
     if (fVar9 < fVar7) {
       fVar7 = fVar7 + 23.0;
     }
@@ -1141,10 +1146,10 @@ CG_AddHudGrenade_PositionCheck
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_cg_hudGrenadeIconMaxRangeFlash);
-    fVar7 = BG_GetGrenadeDangerIconDistance(param_3,param_4,(pdVar1->current).value);
+    fVar7 = BG_GetGrenadeDangerIconDistance(weapon,isAlternate,(pdVar1->current).value);
   }
-  if (param_5 != (float *)0x0) {
-    *param_5 = fVar7;
+  if (outMaxOffset != (float *)0x0) {
+    *outMaxOffset = fVar7;
   }
   pdVar1 = DCONST_DVARFLT_cg_hudGrenadeIconMaxHeight;
   if (fVar7 * fVar7 < fVar10 * fVar10 + fVar11 * fVar11 + fVar8 * fVar8) {
@@ -1153,16 +1158,16 @@ LAB_141c7f51b:
   }
   else {
     if (fVar9 <= fVar8) {
-      bVar3 = BG_WeaponSticksToWalls(param_3,param_4);
+      bVar3 = BG_WeaponSticksToWalls(weapon,isAlternate);
       if (!bVar3) {
-        CG_AddHudGrenade_UpdateHudGrenadeMaxHeight(param_1);
-        if (param_1->hudGrenadeMaxHeightIsDirty != false) {
+        CG_AddHudGrenade_UpdateHudGrenadeMaxHeight(cgameGlob);
+        if (cgameGlob->hudGrenadeMaxHeightIsDirty != false) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_draw_indicators.cpp",
                              0x248,ASSERT_TYPE_ASSERT,"(!cgameGlob->hudGrenadeMaxHeightIsDirty)",
                              "%s");
         }
-        if (param_1->hudGrenadeMaxHeight < fVar8) goto LAB_141c7f51b;
+        if (cgameGlob->hudGrenadeMaxHeight < fVar8) goto LAB_141c7f51b;
       }
     }
     else {
@@ -1219,7 +1224,7 @@ LAB_141c7f51b:
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_AddHudGrenade(cg_t *param_1,centity_t *param_2)
+void __cdecl CG_AddHudGrenade(cg_t *cgameGlob,centity_t *grenadeEnt)
 
 {
   float fVar1;
@@ -1231,33 +1236,33 @@ void __cdecl CG_AddHudGrenade(cg_t *param_1,centity_t *param_2)
   weapType_t wVar7;
   int iVar8;
   uint uVar9;
-  Weapon *pWVar10;
-  Material *pMVar11;
-  centity_t *pcVar12;
-  longlong lVar13;
-  ulonglong uVar14;
-  Material *pMVar15;
-  vec3_t *pvVar16;
+  Weapon *r_weapon;
+  Material *pMVar10;
+  centity_t *cent;
+  longlong lVar11;
+  ulonglong uVar12;
+  Material *pMVar13;
+  vec3_t *pvVar14;
+  float fVar15;
+  float fVar16;
   float fVar17;
   float fVar18;
-  float fVar19;
-  float fVar20;
   float local_88 [2];
   vec3_t local_80;
   undefined8 local_70;
   
   local_70 = 0xfffffffffffffffe;
-  if ((param_2->nextState).eType != ET_MISSILE) {
+  if ((grenadeEnt->nextState).eType != ET_MISSILE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_draw_indicators.cpp",0x264,
                        ASSERT_TYPE_ASSERT,"( ( state->eType == ET_MISSILE ) )",
                        "( state->eType ) = %i");
   }
-  local_88[0] = (param_2->nextState).lerp.pos.trDelta.v[0];
+  local_88[0] = (grenadeEnt->nextState).lerp.pos.trDelta.v[0];
   if (((((uint)local_88[0] & 0x7f800000) == 0x7f800000) ||
-      (local_88[0] = (param_2->nextState).lerp.pos.trDelta.v[1],
+      (local_88[0] = (grenadeEnt->nextState).lerp.pos.trDelta.v[1],
       ((uint)local_88[0] & 0x7f800000) == 0x7f800000)) ||
-     (local_88[0] = (param_2->nextState).lerp.pos.trDelta.v[2],
+     (local_88[0] = (grenadeEnt->nextState).lerp.pos.trDelta.v[2],
      ((uint)local_88[0] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_draw_indicators.cpp",0x266,
@@ -1265,38 +1270,39 @@ void __cdecl CG_AddHudGrenade(cg_t *param_1,centity_t *param_2)
                        "( !IS_NAN( ( state->lerp.pos.trDelta )[0] ) && !IS_NAN( ( state->lerp.pos.trDelta )[1] ) && !IS_NAN( ( state->lerp.pos.trDelta )[2] ) )"
                        ,"%s");
   }
-  if ((*(byte *)((longlong)&(param_2->nextState).lerp.u + 0x10) & 0x10) != 0) {
+  if ((*(byte *)((longlong)&(grenadeEnt->nextState).lerp.u + 0x10) & 0x10) != 0) {
     return;
   }
-  if (CgWeaponMap::ms_instance[(int)param_1->localClientNum] == (CgWeaponMap *)0x0) {
+  if (CgWeaponMap::ms_instance[(int)cgameGlob->localClientNum] == (CgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapon_map.h",0x3c,
                        ASSERT_TYPE_ASSERT,"(ms_instance[localClientNum])","%s");
   }
-  if ((BgWeaponMap *)CgWeaponMap::ms_instance[(int)param_1->localClientNum] == (BgWeaponMap *)0x0) {
+  if ((BgWeaponMap *)CgWeaponMap::ms_instance[(int)cgameGlob->localClientNum] == (BgWeaponMap *)0x0)
+  {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x1b6,
                        ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
   }
-  pWVar10 = BgWeaponMap::GetWeapon
-                      ((BgWeaponMap *)CgWeaponMap::ms_instance[(int)param_1->localClientNum],
-                       (BgWeaponHandle)(param_2->nextState).weaponHandle.m_mapEntryId);
-  bVar5 = (param_2->nextState).inAltWeaponMode;
-  bVar4 = BG_HideWarningIcons(pWVar10,bVar5);
+  r_weapon = BgWeaponMap::GetWeapon
+                       ((BgWeaponMap *)CgWeaponMap::ms_instance[(int)cgameGlob->localClientNum],
+                        (BgWeaponHandle)(grenadeEnt->nextState).weaponHandle.m_mapEntryId);
+  bVar5 = (grenadeEnt->nextState).inAltWeaponMode;
+  bVar4 = BG_HideWarningIcons(r_weapon,bVar5);
   if (bVar4) {
     return;
   }
-  if (6 < (param_1->predictedPlayerState).pm_type) {
+  if (6 < (cgameGlob->predictedPlayerState).pm_type) {
     return;
   }
-  if ((((int)(param_2->nextState).otherEntityNum == (param_1->predictedPlayerState).clientNum) &&
-      (fVar17 = BG_WarningIconsDelay(pWVar10,bVar5), 0.0 < fVar17)) &&
-     ((param_1->time - (param_1->predictedPlayerState).deltaTime) -
-      (param_2->nextState).lerp.u.anonymous.data[2] <= (int)(fVar17 * 1000.0))) {
+  if ((((int)(grenadeEnt->nextState).otherEntityNum == (cgameGlob->predictedPlayerState).clientNum)
+      && (fVar15 = BG_WarningIconsDelay(r_weapon,bVar5), 0.0 < fVar15)) &&
+     ((cgameGlob->time - (cgameGlob->predictedPlayerState).deltaTime) -
+      (grenadeEnt->nextState).lerp.u.anonymous.data[2] <= (int)(fVar15 * 1000.0))) {
     return;
   }
-  wVar6 = BG_ProjExplosionType(pWVar10,bVar5);
-  wVar7 = BG_GetWeaponType(pWVar10,bVar5);
+  wVar6 = BG_ProjExplosionType(r_weapon,bVar5);
+  wVar7 = BG_GetWeaponType(r_weapon,bVar5);
   if (wVar7 == WEAPTYPE_GRENADE) {
     if (WEAPPROJEXP_HEAVY < wVar6) {
       return;
@@ -1308,11 +1314,11 @@ void __cdecl CG_AddHudGrenade(cg_t *param_1,centity_t *param_2)
   else if (wVar6 != WEAPPROJEXP_GRENADE) {
     return;
   }
-  bVar4 = BG_TimedDetonation(pWVar10,bVar5);
+  bVar4 = BG_TimedDetonation(r_weapon,bVar5);
   if (!bVar4) {
     return;
   }
-  LVar3 = param_1->localClientNum;
+  LVar3 = cgameGlob->localClientNum;
   if (CgWeaponSystem::ms_allocatedType == WEAPONS_TYPE_NONE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapons.h",0x212,
@@ -1334,47 +1340,48 @@ void __cdecl CG_AddHudGrenade(cg_t *param_1,centity_t *param_2)
                        "%s\n\tTrying to access unallocated weapon system for localClientNum %d\n");
   }
   iVar8 = (**(code **)(CgWeaponSystem::ms_weaponSystemArray[(int)LVar3]->_padding_ + 0x28))
-                    (CgWeaponSystem::ms_weaponSystemArray[(int)LVar3],param_2);
+                    (CgWeaponSystem::ms_weaponSystemArray[(int)LVar3],grenadeEnt);
   if (iVar8 == 0) {
     return;
   }
-  fVar17 = 1.0;
+  fVar15 = 1.0;
   if ((wVar6 == WEAPPROJEXP_GRENADE) || (wVar6 == WEAPPROJEXP_HEAVY)) {
-    fVar20 = Dvar_GetFloat_Internal_DebugName
-                       (DCONST_DVARFLT_bg_maxGrenadeIndicatorSpeed,"bg_maxGrenadeIndicatorSpeed");
     fVar18 = Dvar_GetFloat_Internal_DebugName
                        (DCONST_DVARFLT_bg_maxGrenadeIndicatorSpeed,"bg_maxGrenadeIndicatorSpeed");
-    fVar20 = fVar20 * fVar18;
+    fVar16 = Dvar_GetFloat_Internal_DebugName
+                       (DCONST_DVARFLT_bg_maxGrenadeIndicatorSpeed,"bg_maxGrenadeIndicatorSpeed");
+    fVar18 = fVar18 * fVar16;
   }
   else {
-    fVar20 = 1.0;
+    fVar18 = 1.0;
   }
-  fVar18 = (param_2->nextState).lerp.pos.trDelta.v[1];
-  fVar19 = (param_2->nextState).lerp.pos.trDelta.v[0];
-  fVar1 = (param_2->nextState).lerp.pos.trDelta.v[2];
-  if (fVar20 < fVar19 * fVar19 + fVar18 * fVar18 + fVar1 * fVar1) {
+  fVar16 = (grenadeEnt->nextState).lerp.pos.trDelta.v[1];
+  fVar17 = (grenadeEnt->nextState).lerp.pos.trDelta.v[0];
+  fVar1 = (grenadeEnt->nextState).lerp.pos.trDelta.v[2];
+  if (fVar18 < fVar17 * fVar17 + fVar16 * fVar16 + fVar1 * fVar1) {
     return;
   }
-  bVar4 = CG_AddHudGrenade_PositionCheck(param_1,param_2,pWVar10,bVar5,local_88);
+  bVar4 = CG_AddHudGrenade_PositionCheck(cgameGlob,grenadeEnt,r_weapon,bVar5,local_88);
   if (!bVar4) {
     return;
   }
-  pMVar11 = BG_DangerIcon(pWVar10,bVar5);
+  pMVar10 = BG_DangerIcon(r_weapon,bVar5);
   bVar4 = false;
   if ((wVar6 == WEAPPROJEXP_GRENADE) || (wVar6 == WEAPPROJEXP_HEAVY)) {
-    pMVar15 = cgMedia.grenadeIconFrag;
-    if (((param_1->predictedPlayerState).cursorHint == HINT_WEAPON) &&
-       (((param_1->predictedPlayerState).cursorHintClass == USE_CLASS_GENTITY &&
-        ((param_1->predictedPlayerState).cursorHintEntIndex == (int)(param_2->nextState).number))))
-    {
-      pMVar11 = BG_ThrowBackIcon(pWVar10,bVar5);
-      pMVar15 = cgMedia.grenadeIconThrowBack;
-      if (pMVar11 != (Material *)0x0) {
-        pMVar15 = pMVar11;
+    pMVar13 = cgMedia.grenadeIconFrag;
+    if (((cgameGlob->predictedPlayerState).cursorHint == HINT_WEAPON) &&
+       (((cgameGlob->predictedPlayerState).cursorHintClass == USE_CLASS_GENTITY &&
+        ((cgameGlob->predictedPlayerState).cursorHintEntIndex == (int)(grenadeEnt->nextState).number
+        )))) {
+      pMVar10 = BG_ThrowBackIcon(r_weapon,bVar5);
+      pMVar13 = cgMedia.grenadeIconThrowBack;
+      if (pMVar10 != (Material *)0x0) {
+        pMVar13 = pMVar10;
       }
       bVar4 = true;
       bVar5 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
-              ::TestFlagInternal(&(param_1->predictedPlayerState).weapCommon.weapFlags,ACTIVE,0x33);
+              ::TestFlagInternal(&(cgameGlob->predictedPlayerState).weapCommon.weapFlags,ACTIVE,0x33
+                                );
       if (bVar5) {
         return;
       }
@@ -1391,18 +1398,18 @@ void __cdecl CG_AddHudGrenade(cg_t *param_1,centity_t *param_2)
     bVar5 = Dvar_GetBool_Internal_DebugName
                       (DCONST_DVARBOOL_cg_hudGrenadeIconEnabledFlash,"cg_hudGrenadeIconEnabledFlash"
                       );
-    pMVar15 = cgMedia.grenadeIconFlash;
+    pMVar13 = cgMedia.grenadeIconFlash;
     if (!bVar5) {
       return;
     }
   }
-  if (pMVar11 != (Material *)0x0) {
-    pMVar15 = pMVar11;
+  if (pMVar10 != (Material *)0x0) {
+    pMVar13 = pMVar10;
   }
 LAB_141c7ecff:
-  uVar9 = Sys_InterlockedExchangeAdd((long *)&param_1->hudGrenadeCount,1);
-  uVar14 = (ulonglong)(int)uVar9;
-  if (uVar14 < 0x20) {
+  uVar9 = Sys_InterlockedExchangeAdd((long *)&cgameGlob->hudGrenadeCount,1);
+  uVar12 = (ulonglong)(int)uVar9;
+  if (uVar12 < 0x20) {
     if (0x1f < uVar9) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_draw_indicators.cpp",0x2f3
@@ -1412,69 +1419,69 @@ LAB_141c7ecff:
                          "hudGrenadeIndex doesn\'t index cgameGlob->hudGrenades\n\t%i not in [0, %i)"
                         );
     }
-    CG_GetPoseOrigin(&param_2->pose,&local_80);
+    CG_GetPoseOrigin(&grenadeEnt->pose,&local_80);
     bVar5 = Com_GameMode_SupportsFeature(GRENADE_DISTANCE_INDICATOR);
     if (bVar5) {
-      param_1->hudGrenades[uVar14].lerpDistanceAmount = 1.0;
-      fVar20 = local_80.v[0] - (param_1->predictedPlayerState).origin.v[0];
-      fVar18 = local_80.v[1] - (param_1->predictedPlayerState).origin.v[1];
-      fVar19 = local_80.v[2] - (param_1->predictedPlayerState).origin.v[2];
-      fVar20 = SQRT(fVar18 * fVar18 + fVar20 * fVar20 + fVar19 * fVar19);
-      if (local_88[0] < fVar20) {
+      cgameGlob->hudGrenades[uVar12].lerpDistanceAmount = 1.0;
+      fVar18 = local_80.v[0] - (cgameGlob->predictedPlayerState).origin.v[0];
+      fVar16 = local_80.v[1] - (cgameGlob->predictedPlayerState).origin.v[1];
+      fVar17 = local_80.v[2] - (cgameGlob->predictedPlayerState).origin.v[2];
+      fVar18 = SQRT(fVar16 * fVar16 + fVar18 * fVar18 + fVar17 * fVar17);
+      if (local_88[0] < fVar18) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_draw_indicators.cpp",
                            0x300,ASSERT_TYPE_ASSERT,"( maxOffset ) >= ( grenadeOffsetLength )",
                            "%s >= %s\n\t%g, %g");
       }
-      fVar18 = local_88[0];
-      fVar19 = Dvar_GetFloat_Internal_DebugName
+      fVar16 = local_88[0];
+      fVar17 = Dvar_GetFloat_Internal_DebugName
                          (DCONST_DVARFLT_cg_hudGrenadeDangerCloseDistance,
                           "cg_hudGrenadeDangerCloseDistance");
-      if (fVar19 < fVar20) {
-        fVar19 = Dvar_GetFloat_Internal_DebugName
+      if (fVar17 < fVar18) {
+        fVar17 = Dvar_GetFloat_Internal_DebugName
                            (DCONST_DVARFLT_cg_hudGrenadeDangerCloseDistance,
                             "cg_hudGrenadeDangerCloseDistance");
-        fVar20 = fVar20 - fVar19;
-        fVar19 = Dvar_GetFloat_Internal_DebugName
+        fVar18 = fVar18 - fVar17;
+        fVar17 = Dvar_GetFloat_Internal_DebugName
                            (DCONST_DVARFLT_cg_hudGrenadeDangerCloseDistance,
                             "cg_hudGrenadeDangerCloseDistance");
-        param_1->hudGrenades[uVar14].lerpDistanceAmount = fVar17 - fVar20 / (fVar18 - fVar19);
+        cgameGlob->hudGrenades[uVar12].lerpDistanceAmount = fVar15 - fVar18 / (fVar16 - fVar17);
       }
     }
     else {
-      param_1->hudGrenades[uVar14].lerpDistanceAmount = 0.0;
+      cgameGlob->hudGrenades[uVar12].lerpDistanceAmount = 0.0;
     }
-    param_1->hudGrenades[uVar14].origin.v[0] = local_80.v[0];
-    param_1->hudGrenades[uVar14].origin.v[1] = local_80.v[1];
-    param_1->hudGrenades[uVar14].origin.v[2] = local_80.v[2];
-    param_1->hudGrenades[uVar14].material = pMVar15;
-    param_1->hudGrenades[uVar14].isThrowback = bVar4;
-    param_1->hudGrenades[uVar14].stuckToCharacterNum = 0x7ff;
+    cgameGlob->hudGrenades[uVar12].origin.v[0] = local_80.v[0];
+    cgameGlob->hudGrenades[uVar12].origin.v[1] = local_80.v[1];
+    cgameGlob->hudGrenades[uVar12].origin.v[2] = local_80.v[2];
+    cgameGlob->hudGrenades[uVar12].material = pMVar13;
+    cgameGlob->hudGrenades[uVar12].isThrowback = bVar4;
+    cgameGlob->hudGrenades[uVar12].stuckToCharacterNum = 0x7ff;
     bVar5 = Com_GameMode_SupportsFeature(GRENADE_SELF_STUCK_INDICATOR);
     if (bVar5) {
-      pcVar12 = CG_Entity_GetLinkToParent(param_1->localClientNum,param_2);
+      cent = CG_Entity_GetLinkToParent(cgameGlob->localClientNum,grenadeEnt);
       while( true ) {
-        if ((pcVar12 == (centity_t *)0x0) || ((pcVar12->flags & 1) == 0)) goto LAB_141c7ef93;
-        if (&pcVar12->nextState == (entityState_t *)0x0) {
+        if ((cent == (centity_t *)0x0) || ((cent->flags & 1) == 0)) goto LAB_141c7ef93;
+        if (&cent->nextState == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_public.h",0x781,
                              ASSERT_TYPE_ASSERT,"(es)","%s");
         }
-        eVar2 = (pcVar12->nextState).eType;
+        eVar2 = (cent->nextState).eType;
         if (((eVar2 - ET_PLAYER & 0xffed) == 0) && (eVar2 != ET_ITEM)) break;
-        pcVar12 = CG_Entity_GetLinkToParent(param_1->localClientNum,pcVar12);
+        cent = CG_Entity_GetLinkToParent(cgameGlob->localClientNum,cent);
       }
-      param_1->hudGrenades[uVar14].stuckToCharacterNum = (int)(pcVar12->nextState).number;
+      cgameGlob->hudGrenades[uVar12].stuckToCharacterNum = (int)(cent->nextState).number;
     }
 LAB_141c7ef93:
-    pvVar16 = &local_80;
-    for (lVar13 = 0xc; lVar13 != 0; lVar13 = lVar13 + -1) {
-      *(undefined1 *)pvVar16 = 0;
-      pvVar16 = (vec3_t *)((longlong)&(pvVar16->_s_1).x + 1);
+    pvVar14 = &local_80;
+    for (lVar11 = 0xc; lVar11 != 0; lVar11 = lVar11 + -1) {
+      *(undefined1 *)pvVar14 = 0;
+      pvVar14 = (vec3_t *)((longlong)&(pvVar14->_s_1).x + 1);
     }
   }
   else {
-    Sys_InterlockedDecrement((long *)&param_1->hudGrenadeCount);
+    Sys_InterlockedDecrement((long *)&cgameGlob->hudGrenadeCount);
   }
   return;
 }
@@ -1518,7 +1525,7 @@ LAB_141c7ef93:
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_DrawGrenadeIndicators(LocalClientNum_t param_1)
+void __cdecl CG_DrawGrenadeIndicators(LocalClientNum_t localClientNum)
 
 {
   undefined1 auVar1 [16];
@@ -1529,18 +1536,18 @@ void __cdecl CG_DrawGrenadeIndicators(LocalClientNum_t param_1)
   bool bVar6;
   VehicleType VVar7;
   bool bVar8;
-  cg_t *pcVar9;
-  ScreenPlacement *pSVar10;
-  uint uVar11;
-  ulonglong uVar12;
+  cg_t *cgameGlob;
+  ScreenPlacement *scrPlace;
+  uint uVar9;
+  ulonglong uVar10;
+  float fVar11;
+  float fVar12;
   float fVar13;
-  float fVar14;
-  float fVar15;
+  undefined1 auVar14 [64];
+  undefined1 auVar15 [64];
   undefined1 auVar16 [64];
-  undefined1 auVar17 [64];
-  undefined1 auVar18 [64];
-  float fVar19;
-  float fVar20;
+  float fVar17;
+  float fVar18;
   undefined1 auStackY_128 [32];
   bool local_e8 [4];
   float local_e4;
@@ -1555,68 +1562,72 @@ void __cdecl CG_DrawGrenadeIndicators(LocalClientNum_t param_1)
   ulonglong local_98;
   
   local_98 = __security_cookie ^ (ulonglong)auStackY_128;
-  pcVar9 = CG_GetLocalClientGlobals(param_1);
-  if ((((pcVar9->nextSnap != (snapshot_t *)0x0) && (pcVar9->hudGrenadeCount != 0)) &&
+  cgameGlob = CG_GetLocalClientGlobals(localClientNum);
+  if ((((cgameGlob->nextSnap != (snapshot_t *)0x0) && (cgameGlob->hudGrenadeCount != 0)) &&
       (bVar6 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>
-               ::TestFlagInternal(&(pcVar9->predictedPlayerState).otherFlags,ACTIVE,1), !bVar6)) &&
-     ((((pcVar9->predictedPlayerState).linkFlags.m_flags[0] >> 2 & 1) == 0 &&
-      ((pcVar9->predictedPlayerState).pm_type != 5)))) {
-    if (pcVar9 == (cg_t *)0xfffffffffffffff8) {
+               ::TestFlagInternal(&(cgameGlob->predictedPlayerState).otherFlags,ACTIVE,1), !bVar6))
+     && ((((cgameGlob->predictedPlayerState).linkFlags.m_flags[0] >> 2 & 1) == 0 &&
+         ((cgameGlob->predictedPlayerState).pm_type != 5)))) {
+    if (cgameGlob == (cg_t *)0xfffffffffffffff8) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_public.h",0x8e3,
                          ASSERT_TYPE_ASSERT,"(ps)","%s");
     }
     bVar6 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
-            TestFlagInternal(&(pcVar9->predictedPlayerState).otherFlags,
+            TestFlagInternal(&(cgameGlob->predictedPlayerState).otherFlags,
                              GameModeFlagValues::ms_mpValue,0x21);
     if (((!bVar6) &&
-        (VVar7 = CG_Vehicle_RemoteControlledVehicleType(param_1,(VehiclePhysicsGameProfile *)0x0),
-        VVar7 != VEH_PLANE)) && (VVar7 != VEH_HELICOPTER)) {
-      pSVar10 = ScrPlace_GetActivePlacement(param_1);
-      bVar6 = CG_GetWeapReticleZoom(pcVar9,(float *)0x0);
+        (VVar7 = CG_Vehicle_RemoteControlledVehicleType
+                           (localClientNum,(VehiclePhysicsGameProfile *)0x0), VVar7 != VEH_PLANE))
+       && (VVar7 != VEH_HELICOPTER)) {
+      scrPlace = ScrPlace_GetActivePlacement(localClientNum);
+      bVar6 = CG_GetWeapReticleZoom(cgameGlob,(float *)0x0);
       if (bVar6) {
         bVar6 = Dvar_GetBool_Internal_DebugName
                           (DVARBOOL_cg_hudGrenadeIconInScope,"cg_hudGrenadeIconInScope");
         if (!bVar6) {
           return;
         }
-        CG_CalcCrosshairPosition(pcVar9,640.0,480.0,&local_e4,local_e0);
-        local_e4 = ScrPlace_ApplyX(pSVar10,local_e4,2);
+        CG_CalcCrosshairPosition(cgameGlob,640.0,480.0,&local_e4,local_e0);
+        local_e4 = ScrPlace_ApplyX(scrPlace,local_e4,2);
       }
       else {
-        local_e4 = ScrPlace_ApplyX(pSVar10,0.0,2);
+        local_e4 = ScrPlace_ApplyX(scrPlace,0.0,2);
         local_e0[0] = 0.0;
       }
-      local_e0[0] = ScrPlace_ApplyY(pSVar10,local_e0[0],2);
-      uVar12 = 0;
+      local_e0[0] = ScrPlace_ApplyY(scrPlace,local_e0[0],2);
+      uVar10 = 0;
       CG_GetOmnvar_BooleanByName
-                (param_1,"ui_realism_hud",local_e8,(OmnvarDef **)0x0,(OmnvarData **)0x0);
-      if (pcVar9->hudGrenadeCount != 0) {
-        auVar18 = ZEXT464(0x3f800000);
-        fVar19 = 0.5;
-        fVar20 = 0.0062831854;
+                (localClientNum,"ui_realism_hud",local_e8,(OmnvarDef **)0x0,(OmnvarData **)0x0);
+      if (cgameGlob->hudGrenadeCount != 0) {
+        auVar16 = ZEXT464(0x3f800000);
+        fVar17 = 0.5;
+        fVar18 = 0.0062831854;
         do {
           bVar6 = Com_GameMode_SupportsFeature(GRENADE_SELF_STUCK_INDICATOR);
           pdVar4 = DCONST_DVARVEC4_cg_hudGrenadeColorThrowback;
           if ((bVar6) &&
-             (pcVar9->hudGrenades[uVar12].stuckToCharacterNum ==
-              (pcVar9->predictedPlayerState).clientNum)) {
+             (cgameGlob->hudGrenades[uVar10].stuckToCharacterNum ==
+              (cgameGlob->predictedPlayerState).clientNum)) {
             bVar6 = true;
-            auVar17 = ZEXT1664(auVar18._0_16_);
+            auVar15 = ZEXT1664(auVar16._0_16_);
           }
           else {
             bVar6 = false;
-            auVar17 = ZEXT464((uint)pcVar9->hudGrenades[uVar12].lerpDistanceAmount);
+            auVar15 = ZEXT464((uint)cgameGlob->hudGrenades[uVar10].lerpDistanceAmount);
           }
-          auVar1 = vshufps_avx(auVar17._0_16_,auVar17._0_16_,0);
-          auVar16 = ZEXT1664(auVar1);
+          auVar1 = vshufps_avx(auVar15._0_16_,auVar15._0_16_,0);
+          auVar14 = ZEXT1664(auVar1);
           local_c8.v[0] =
-               pcVar9->hudGrenades[uVar12].origin.v[0] - (pcVar9->predictedPlayerState).origin.v[0];
+               cgameGlob->hudGrenades[uVar10].origin.v[0] -
+               (cgameGlob->predictedPlayerState).origin.v[0];
           local_c8.v[1] =
-               pcVar9->hudGrenades[uVar12].origin.v[1] - (pcVar9->predictedPlayerState).origin.v[1];
+               cgameGlob->hudGrenades[uVar10].origin.v[1] -
+               (cgameGlob->predictedPlayerState).origin.v[1];
           local_c8.v[2] =
-               pcVar9->hudGrenades[uVar12].origin.v[2] - (pcVar9->predictedPlayerState).origin.v[2];
-          if (pcVar9->hudGrenades[uVar12].isThrowback == false) {
+               cgameGlob->hudGrenades[uVar10].origin.v[2] -
+               (cgameGlob->predictedPlayerState).origin.v[2];
+          if (cgameGlob->hudGrenades[uVar10].isThrowback == false) {
             bVar8 = Com_GameMode_SupportsFeature(GRENADE_DISTANCE_INDICATOR);
             pdVar4 = DCONST_DVARVEC4_cg_hudGrenadeColorInProximity;
             if (bVar8) {
@@ -1647,10 +1658,10 @@ void __cdecl CG_DrawGrenadeIndicators(LocalClientNum_t param_1)
               auVar1._8_4_ = fStack_b0;
               auVar1._12_4_ = fStack_ac;
               auVar1 = vsubps_avx((undefined1  [16])local_a8,auVar1);
-              local_d8._0_4_ = auVar1._0_4_ * auVar16._0_4_ + local_b8;
-              local_d8._4_4_ = auVar1._4_4_ * auVar16._4_4_ + fStack_b4;
-              local_d8._8_4_ = auVar1._8_4_ * auVar16._8_4_ + fStack_b0;
-              local_d8._12_4_ = auVar1._12_4_ * auVar16._12_4_ + fStack_ac;
+              local_d8._0_4_ = auVar1._0_4_ * auVar14._0_4_ + local_b8;
+              local_d8._4_4_ = auVar1._4_4_ * auVar14._4_4_ + fStack_b4;
+              local_d8._8_4_ = auVar1._8_4_ * auVar14._8_4_ + fStack_b0;
+              local_d8._12_4_ = auVar1._12_4_ * auVar14._12_4_ + fStack_ac;
             }
             else {
               local_d8 = (undefined1  [16])colorWhite;
@@ -1666,37 +1677,37 @@ void __cdecl CG_DrawGrenadeIndicators(LocalClientNum_t param_1)
             Dvar_CheckFrontendServerThread(DCONST_DVARVEC4_cg_hudGrenadeColorThrowback);
             local_d8 = *(undefined1 (*) [16])&pdVar4->current;
           }
-          fVar13 = Dvar_GetFloat_Internal_DebugName
+          fVar11 = Dvar_GetFloat_Internal_DebugName
                              (DCONST_DVARFLT_cg_hudGrenadePointerPulseMax,
                               "cg_hudGrenadePointerPulseMax");
-          fVar14 = Dvar_GetFloat_Internal_DebugName
+          fVar12 = Dvar_GetFloat_Internal_DebugName
                              (DCONST_DVARFLT_cg_hudGrenadePointerPulseMin,
                               "cg_hudGrenadePointerPulseMin");
-          fVar14 = (fVar13 - fVar14) * fVar19;
+          fVar12 = (fVar11 - fVar12) * fVar17;
+          fVar11 = Dvar_GetFloat_Internal_DebugName
+                             (DCONST_DVARFLT_cg_hudGrenadePointerPulseMin,
+                              "cg_hudGrenadePointerPulseMin");
+          fVar11 = fVar11 + fVar12;
           fVar13 = Dvar_GetFloat_Internal_DebugName
-                             (DCONST_DVARFLT_cg_hudGrenadePointerPulseMin,
-                              "cg_hudGrenadePointerPulseMin");
-          fVar13 = fVar13 + fVar14;
-          fVar15 = Dvar_GetFloat_Internal_DebugName
                              (DCONST_DVARFLT_cg_hudGrenadePointerPulseFreq,
                               "cg_hudGrenadePointerPulseFreq");
-          fVar15 = sinf(fVar15 * (float)pcVar9->time * fVar20);
-          fVar13 = fVar15 * fVar14 + fVar13;
-          local_d8._12_4_ = fVar13;
-          fVar13 = I_fclamp(fVar13,0.0,auVar18._0_4_);
-          fVar14 = auVar17._0_4_;
-          local_d8._12_4_ = fVar13;
+          fVar13 = sinf(fVar13 * (float)cgameGlob->time * fVar18);
+          fVar11 = fVar13 * fVar12 + fVar11;
+          local_d8._12_4_ = fVar11;
+          fVar11 = I_fclamp(fVar11,0.0,auVar16._0_4_);
+          fVar12 = auVar15._0_4_;
+          local_d8._12_4_ = fVar11;
           if (local_e8[0] == false) {
             if (bVar6 == false) {
-              DrawGrenadePointer(param_1,local_e4,local_e0[0],&local_c8,(vec4_t *)local_d8);
-              fVar14 = auVar17._0_4_;
+              DrawGrenadePointer(localClientNum,local_e4,local_e0[0],&local_c8,(vec4_t *)local_d8);
+              fVar12 = auVar15._0_4_;
             }
-            DrawGrenadeIcon(param_1,local_e4,local_e0[0],bVar6,&local_c8,fVar14,(vec4_t *)local_d8,
-                            pcVar9->hudGrenades[uVar12].material);
+            DrawGrenadeIcon(localClientNum,local_e4,local_e0[0],bVar6,&local_c8,fVar12,
+                            (vec4_t *)local_d8,cgameGlob->hudGrenades[uVar10].material);
           }
-          uVar11 = (int)uVar12 + 1;
-          uVar12 = (ulonglong)uVar11;
-        } while (uVar11 < pcVar9->hudGrenadeCount);
+          uVar9 = (int)uVar10 + 1;
+          uVar10 = (ulonglong)uVar9;
+        } while (uVar9 < cgameGlob->hudGrenadeCount);
       }
     }
   }

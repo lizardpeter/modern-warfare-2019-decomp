@@ -7,16 +7,16 @@
 void __thiscall
 hclObjectSpaceMeshMeshDeformOperator::
 _executeCpu<hclObjectSpaceDeformer::LocalBlockPNTB,hclNSObjectSpaceDeformer::PackedBlockData,hclNSObjectSpaceDeformer::FloatComponent,hclNSObjectSpaceDeformer::FloatComponent,hclNSObjectSpaceDeformer::FloatComponent,hclNSObjectSpaceDeformer::FloatComponent>
-          (hclObjectSpaceMeshMeshDeformOperator *this,LocalBlockPNTB *param_1,hclBuffer *param_2,
-          hclBuffer *param_3)
+          (hclObjectSpaceMeshMeshDeformOperator *this,LocalBlockPNTB *currentBlendValues,
+          hclBuffer *inputMesh,hclBuffer *outputMesh)
 
 {
-  hkMatrix4Impl<float> *phVar1;
-  hkMemoryRouter *phVar2;
+  hkMatrix4Impl<float> *p;
+  hkMemoryRouter *phVar1;
   hkMemoryAllocator *this_00;
+  uint uVar2;
   uint uVar3;
-  uint uVar4;
-  char *pcVar5;
+  char *pcVar4;
   hkMatrix4Impl<float> *local_38;
   uint local_30;
   uint local_2c;
@@ -24,58 +24,58 @@ _executeCpu<hclObjectSpaceDeformer::LocalBlockPNTB,hclNSObjectSpaceDeformer::Pac
   uint local_20;
   
   if ((this->m_customSkinDeform).m_bool == '\0') {
-    uVar3 = (param_2->m_triangles).m_numElements;
-    uVar4 = *(uint *)&(this->m_inputTrianglesSubset).field_0x8;
-    if (uVar4 == 0) {
-      uVar4 = uVar3;
+    uVar2 = (inputMesh->m_triangles).m_numElements;
+    uVar3 = *(uint *)&(this->m_inputTrianglesSubset).field_0x8;
+    if (uVar3 == 0) {
+      uVar3 = uVar2;
     }
-    if (uVar3 != 0) {
+    if (uVar2 != 0) {
       local_38 = (hkMatrix4Impl<float> *)0x0;
-      local_20 = uVar4;
-      if (uVar4 == 0) {
+      local_20 = uVar3;
+      if (uVar3 == 0) {
         local_28 = (hkMatrix4Impl<float> *)0x0;
       }
       else {
-        phVar2 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-        if (phVar2 == (hkMemoryRouter *)0x0) {
-          phVar2 = hkMemoryRouter::s_fallbackRouter;
+        phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+        if (phVar1 == (hkMemoryRouter *)0x0) {
+          phVar1 = hkMemoryRouter::s_fallbackRouter;
         }
-        uVar3 = uVar4 * 0x40 + 0x7f & 0xffffff80;
-        local_28 = (phVar2->m_stack).m_cur;
-        pcVar5 = (local_28->m_col0).m_quad.m128_i8 + (int)uVar3;
-        if (((phVar2->m_stack).m_slabSize < (int)uVar3) || ((phVar2->m_stack).m_end < pcVar5)) {
-          local_28 = hkLifoAllocator::allocateFromNewSlab(&phVar2->m_stack,uVar3);
+        uVar2 = uVar3 * 0x40 + 0x7f & 0xffffff80;
+        local_28 = (phVar1->m_stack).m_cur;
+        pcVar4 = (local_28->m_col0).m_quad.m128_i8 + (int)uVar2;
+        if (((phVar1->m_stack).m_slabSize < (int)uVar2) || ((phVar1->m_stack).m_end < pcVar4)) {
+          local_28 = hkLifoAllocator::allocateFromNewSlab(&phVar1->m_stack,uVar2);
         }
         else {
-          (phVar2->m_stack).m_cur = pcVar5;
+          (phVar1->m_stack).m_cur = pcVar4;
         }
       }
-      local_2c = uVar4 | 0x80000000;
+      local_2c = uVar3 | 0x80000000;
       local_38 = local_28;
-      local_30 = uVar4;
+      local_30 = uVar3;
       buildTriangleTransforms
-                (this,param_2,&param_3->m_meshFromWorld,
+                (this,inputMesh,&outputMesh->m_meshFromWorld,
                  (hkArray<hkMatrix4Impl<float>,hkContainerHeapAllocator> *)&local_38);
       hclObjectSpaceDeformer::
       _objectSpaceDeformCpu<hclObjectSpaceDeformer::LocalBlockPNTB,hclNSObjectSpaceDeformer::PackedBlockData,hclNSObjectSpaceDeformer::FloatComponent,hclNSObjectSpaceDeformer::FloatComponent,hclNSObjectSpaceDeformer::FloatComponent,hclNSObjectSpaceDeformer::FloatComponent>
-                (&this->m_objectSpaceDeformer,param_1,local_38,param_3);
-      uVar3 = local_20;
-      phVar1 = local_28;
+                (&this->m_objectSpaceDeformer,currentBlendValues,local_38,outputMesh);
+      uVar2 = local_20;
+      p = local_28;
       if (local_28 == local_38) {
         local_30 = 0;
       }
-      phVar2 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-      if (phVar2 == (hkMemoryRouter *)0x0) {
-        phVar2 = hkMemoryRouter::s_fallbackRouter;
+      phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+      if (phVar1 == (hkMemoryRouter *)0x0) {
+        phVar1 = hkMemoryRouter::s_fallbackRouter;
       }
-      uVar3 = uVar3 * 0x40 + 0x7f & 0xffffff80;
-      if ((((phVar2->m_stack).m_slabSize < (int)uVar3) ||
-          ((phVar1->m_col0).m_quad.m128_i8 + (int)uVar3 != (phVar2->m_stack).m_cur)) ||
-         ((phVar2->m_stack).m_firstNonLifoEnd == phVar1)) {
-        hkLifoAllocator::slowBlockFree(&phVar2->m_stack,phVar1,uVar3);
+      uVar2 = uVar2 * 0x40 + 0x7f & 0xffffff80;
+      if ((((phVar1->m_stack).m_slabSize < (int)uVar2) ||
+          ((p->m_col0).m_quad.m128_i8 + (int)uVar2 != (phVar1->m_stack).m_cur)) ||
+         ((phVar1->m_stack).m_firstNonLifoEnd == p)) {
+        hkLifoAllocator::slowBlockFree(&phVar1->m_stack,p,uVar2);
       }
       else {
-        (phVar2->m_stack).m_cur = phVar1;
+        (phVar1->m_stack).m_cur = p;
       }
       this_00 = hkMemHeapAllocator();
       local_30 = 0;
@@ -95,16 +95,16 @@ _executeCpu<hclObjectSpaceDeformer::LocalBlockPNTB,hclNSObjectSpaceDeformer::Pac
 void __thiscall
 hclObjectSpaceMeshMeshDeformOperator::
 _executeCpu<hclObjectSpaceDeformer::LocalBlockPNTB,hclNSObjectSpaceDeformer::PackedBlockData,hclNSObjectSpaceDeformer::SIMDComponent,hclNSObjectSpaceDeformer::SIMDComponent,hclNSObjectSpaceDeformer::SIMDComponent,hclNSObjectSpaceDeformer::SIMDComponent>
-          (hclObjectSpaceMeshMeshDeformOperator *this,LocalBlockPNTB *param_1,hclBuffer *param_2,
-          hclBuffer *param_3)
+          (hclObjectSpaceMeshMeshDeformOperator *this,LocalBlockPNTB *currentBlendValues,
+          hclBuffer *inputMesh,hclBuffer *outputMesh)
 
 {
-  hkMatrix4Impl<float> *phVar1;
-  hkMemoryRouter *phVar2;
+  hkMatrix4Impl<float> *p;
+  hkMemoryRouter *phVar1;
   hkMemoryAllocator *this_00;
+  uint uVar2;
   uint uVar3;
-  uint uVar4;
-  char *pcVar5;
+  char *pcVar4;
   hkMatrix4Impl<float> *local_38;
   uint local_30;
   uint local_2c;
@@ -112,58 +112,58 @@ _executeCpu<hclObjectSpaceDeformer::LocalBlockPNTB,hclNSObjectSpaceDeformer::Pac
   uint local_20;
   
   if ((this->m_customSkinDeform).m_bool == '\0') {
-    uVar3 = (param_2->m_triangles).m_numElements;
-    uVar4 = *(uint *)&(this->m_inputTrianglesSubset).field_0x8;
-    if (uVar4 == 0) {
-      uVar4 = uVar3;
+    uVar2 = (inputMesh->m_triangles).m_numElements;
+    uVar3 = *(uint *)&(this->m_inputTrianglesSubset).field_0x8;
+    if (uVar3 == 0) {
+      uVar3 = uVar2;
     }
-    if (uVar3 != 0) {
+    if (uVar2 != 0) {
       local_38 = (hkMatrix4Impl<float> *)0x0;
-      local_20 = uVar4;
-      if (uVar4 == 0) {
+      local_20 = uVar3;
+      if (uVar3 == 0) {
         local_28 = (hkMatrix4Impl<float> *)0x0;
       }
       else {
-        phVar2 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-        if (phVar2 == (hkMemoryRouter *)0x0) {
-          phVar2 = hkMemoryRouter::s_fallbackRouter;
+        phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+        if (phVar1 == (hkMemoryRouter *)0x0) {
+          phVar1 = hkMemoryRouter::s_fallbackRouter;
         }
-        uVar3 = uVar4 * 0x40 + 0x7f & 0xffffff80;
-        local_28 = (phVar2->m_stack).m_cur;
-        pcVar5 = (local_28->m_col0).m_quad.m128_i8 + (int)uVar3;
-        if (((phVar2->m_stack).m_slabSize < (int)uVar3) || ((phVar2->m_stack).m_end < pcVar5)) {
-          local_28 = hkLifoAllocator::allocateFromNewSlab(&phVar2->m_stack,uVar3);
+        uVar2 = uVar3 * 0x40 + 0x7f & 0xffffff80;
+        local_28 = (phVar1->m_stack).m_cur;
+        pcVar4 = (local_28->m_col0).m_quad.m128_i8 + (int)uVar2;
+        if (((phVar1->m_stack).m_slabSize < (int)uVar2) || ((phVar1->m_stack).m_end < pcVar4)) {
+          local_28 = hkLifoAllocator::allocateFromNewSlab(&phVar1->m_stack,uVar2);
         }
         else {
-          (phVar2->m_stack).m_cur = pcVar5;
+          (phVar1->m_stack).m_cur = pcVar4;
         }
       }
-      local_2c = uVar4 | 0x80000000;
+      local_2c = uVar3 | 0x80000000;
       local_38 = local_28;
-      local_30 = uVar4;
+      local_30 = uVar3;
       buildTriangleTransforms
-                (this,param_2,&param_3->m_meshFromWorld,
+                (this,inputMesh,&outputMesh->m_meshFromWorld,
                  (hkArray<hkMatrix4Impl<float>,hkContainerHeapAllocator> *)&local_38);
       hclObjectSpaceDeformer::
       _objectSpaceDeformCpu<hclObjectSpaceDeformer::LocalBlockPNTB,hclNSObjectSpaceDeformer::PackedBlockData,hclNSObjectSpaceDeformer::SIMDComponent,hclNSObjectSpaceDeformer::SIMDComponent,hclNSObjectSpaceDeformer::SIMDComponent,hclNSObjectSpaceDeformer::SIMDComponent>
-                (&this->m_objectSpaceDeformer,param_1,local_38,param_3);
-      uVar3 = local_20;
-      phVar1 = local_28;
+                (&this->m_objectSpaceDeformer,currentBlendValues,local_38,outputMesh);
+      uVar2 = local_20;
+      p = local_28;
       if (local_28 == local_38) {
         local_30 = 0;
       }
-      phVar2 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-      if (phVar2 == (hkMemoryRouter *)0x0) {
-        phVar2 = hkMemoryRouter::s_fallbackRouter;
+      phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+      if (phVar1 == (hkMemoryRouter *)0x0) {
+        phVar1 = hkMemoryRouter::s_fallbackRouter;
       }
-      uVar3 = uVar3 * 0x40 + 0x7f & 0xffffff80;
-      if ((((phVar2->m_stack).m_slabSize < (int)uVar3) ||
-          ((phVar1->m_col0).m_quad.m128_i8 + (int)uVar3 != (phVar2->m_stack).m_cur)) ||
-         ((phVar2->m_stack).m_firstNonLifoEnd == phVar1)) {
-        hkLifoAllocator::slowBlockFree(&phVar2->m_stack,phVar1,uVar3);
+      uVar2 = uVar2 * 0x40 + 0x7f & 0xffffff80;
+      if ((((phVar1->m_stack).m_slabSize < (int)uVar2) ||
+          ((p->m_col0).m_quad.m128_i8 + (int)uVar2 != (phVar1->m_stack).m_cur)) ||
+         ((phVar1->m_stack).m_firstNonLifoEnd == p)) {
+        hkLifoAllocator::slowBlockFree(&phVar1->m_stack,p,uVar2);
       }
       else {
-        (phVar2->m_stack).m_cur = phVar1;
+        (phVar1->m_stack).m_cur = p;
       }
       this_00 = hkMemHeapAllocator();
       local_30 = 0;
@@ -183,16 +183,16 @@ _executeCpu<hclObjectSpaceDeformer::LocalBlockPNTB,hclNSObjectSpaceDeformer::Pac
 void __thiscall
 hclObjectSpaceMeshMeshDeformOperator::
 _executeCpu<hclObjectSpaceDeformer::LocalBlockPNTB,hclNSObjectSpaceDeformer::PackedBlockData,hclNSObjectSpaceDeformer::SIMDComponent,hclNSObjectSpaceDeformer::SIMDComponent,hclNSObjectSpaceDeformer::SIMDComponent,hclNSObjectSpaceDeformer::FloatComponent>
-          (hclObjectSpaceMeshMeshDeformOperator *this,LocalBlockPNTB *param_1,hclBuffer *param_2,
-          hclBuffer *param_3)
+          (hclObjectSpaceMeshMeshDeformOperator *this,LocalBlockPNTB *currentBlendValues,
+          hclBuffer *inputMesh,hclBuffer *outputMesh)
 
 {
-  hkMatrix4Impl<float> *phVar1;
-  hkMemoryRouter *phVar2;
+  hkMatrix4Impl<float> *p;
+  hkMemoryRouter *phVar1;
   hkMemoryAllocator *this_00;
+  uint uVar2;
   uint uVar3;
-  uint uVar4;
-  char *pcVar5;
+  char *pcVar4;
   hkMatrix4Impl<float> *local_38;
   uint local_30;
   uint local_2c;
@@ -200,58 +200,58 @@ _executeCpu<hclObjectSpaceDeformer::LocalBlockPNTB,hclNSObjectSpaceDeformer::Pac
   uint local_20;
   
   if ((this->m_customSkinDeform).m_bool == '\0') {
-    uVar3 = (param_2->m_triangles).m_numElements;
-    uVar4 = *(uint *)&(this->m_inputTrianglesSubset).field_0x8;
-    if (uVar4 == 0) {
-      uVar4 = uVar3;
+    uVar2 = (inputMesh->m_triangles).m_numElements;
+    uVar3 = *(uint *)&(this->m_inputTrianglesSubset).field_0x8;
+    if (uVar3 == 0) {
+      uVar3 = uVar2;
     }
-    if (uVar3 != 0) {
+    if (uVar2 != 0) {
       local_38 = (hkMatrix4Impl<float> *)0x0;
-      local_20 = uVar4;
-      if (uVar4 == 0) {
+      local_20 = uVar3;
+      if (uVar3 == 0) {
         local_28 = (hkMatrix4Impl<float> *)0x0;
       }
       else {
-        phVar2 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-        if (phVar2 == (hkMemoryRouter *)0x0) {
-          phVar2 = hkMemoryRouter::s_fallbackRouter;
+        phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+        if (phVar1 == (hkMemoryRouter *)0x0) {
+          phVar1 = hkMemoryRouter::s_fallbackRouter;
         }
-        uVar3 = uVar4 * 0x40 + 0x7f & 0xffffff80;
-        local_28 = (phVar2->m_stack).m_cur;
-        pcVar5 = (local_28->m_col0).m_quad.m128_i8 + (int)uVar3;
-        if (((phVar2->m_stack).m_slabSize < (int)uVar3) || ((phVar2->m_stack).m_end < pcVar5)) {
-          local_28 = hkLifoAllocator::allocateFromNewSlab(&phVar2->m_stack,uVar3);
+        uVar2 = uVar3 * 0x40 + 0x7f & 0xffffff80;
+        local_28 = (phVar1->m_stack).m_cur;
+        pcVar4 = (local_28->m_col0).m_quad.m128_i8 + (int)uVar2;
+        if (((phVar1->m_stack).m_slabSize < (int)uVar2) || ((phVar1->m_stack).m_end < pcVar4)) {
+          local_28 = hkLifoAllocator::allocateFromNewSlab(&phVar1->m_stack,uVar2);
         }
         else {
-          (phVar2->m_stack).m_cur = pcVar5;
+          (phVar1->m_stack).m_cur = pcVar4;
         }
       }
-      local_2c = uVar4 | 0x80000000;
+      local_2c = uVar3 | 0x80000000;
       local_38 = local_28;
-      local_30 = uVar4;
+      local_30 = uVar3;
       buildTriangleTransforms
-                (this,param_2,&param_3->m_meshFromWorld,
+                (this,inputMesh,&outputMesh->m_meshFromWorld,
                  (hkArray<hkMatrix4Impl<float>,hkContainerHeapAllocator> *)&local_38);
       hclObjectSpaceDeformer::
       _objectSpaceDeformCpu<hclObjectSpaceDeformer::LocalBlockPNTB,hclNSObjectSpaceDeformer::PackedBlockData,hclNSObjectSpaceDeformer::SIMDComponent,hclNSObjectSpaceDeformer::SIMDComponent,hclNSObjectSpaceDeformer::SIMDComponent,hclNSObjectSpaceDeformer::FloatComponent>
-                (&this->m_objectSpaceDeformer,param_1,local_38,param_3);
-      uVar3 = local_20;
-      phVar1 = local_28;
+                (&this->m_objectSpaceDeformer,currentBlendValues,local_38,outputMesh);
+      uVar2 = local_20;
+      p = local_28;
       if (local_28 == local_38) {
         local_30 = 0;
       }
-      phVar2 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-      if (phVar2 == (hkMemoryRouter *)0x0) {
-        phVar2 = hkMemoryRouter::s_fallbackRouter;
+      phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+      if (phVar1 == (hkMemoryRouter *)0x0) {
+        phVar1 = hkMemoryRouter::s_fallbackRouter;
       }
-      uVar3 = uVar3 * 0x40 + 0x7f & 0xffffff80;
-      if ((((phVar2->m_stack).m_slabSize < (int)uVar3) ||
-          ((phVar1->m_col0).m_quad.m128_i8 + (int)uVar3 != (phVar2->m_stack).m_cur)) ||
-         ((phVar2->m_stack).m_firstNonLifoEnd == phVar1)) {
-        hkLifoAllocator::slowBlockFree(&phVar2->m_stack,phVar1,uVar3);
+      uVar2 = uVar2 * 0x40 + 0x7f & 0xffffff80;
+      if ((((phVar1->m_stack).m_slabSize < (int)uVar2) ||
+          ((p->m_col0).m_quad.m128_i8 + (int)uVar2 != (phVar1->m_stack).m_cur)) ||
+         ((phVar1->m_stack).m_firstNonLifoEnd == p)) {
+        hkLifoAllocator::slowBlockFree(&phVar1->m_stack,p,uVar2);
       }
       else {
-        (phVar2->m_stack).m_cur = phVar1;
+        (phVar1->m_stack).m_cur = p;
       }
       this_00 = hkMemHeapAllocator();
       local_30 = 0;
@@ -271,16 +271,16 @@ _executeCpu<hclObjectSpaceDeformer::LocalBlockPNTB,hclNSObjectSpaceDeformer::Pac
 void __thiscall
 hclObjectSpaceMeshMeshDeformOperator::
 _executeCpu<hclObjectSpaceDeformer::LocalBlockPNTB,hclNSObjectSpaceDeformer::PackedBlockData,hclNSObjectSpaceDeformer::SIMDComponent,hclNSObjectSpaceDeformer::SIMDComponent,hclNSObjectSpaceDeformer::FloatComponent,hclNSObjectSpaceDeformer::FloatComponent>
-          (hclObjectSpaceMeshMeshDeformOperator *this,LocalBlockPNTB *param_1,hclBuffer *param_2,
-          hclBuffer *param_3)
+          (hclObjectSpaceMeshMeshDeformOperator *this,LocalBlockPNTB *currentBlendValues,
+          hclBuffer *inputMesh,hclBuffer *outputMesh)
 
 {
-  hkMatrix4Impl<float> *phVar1;
-  hkMemoryRouter *phVar2;
+  hkMatrix4Impl<float> *p;
+  hkMemoryRouter *phVar1;
   hkMemoryAllocator *this_00;
+  uint uVar2;
   uint uVar3;
-  uint uVar4;
-  char *pcVar5;
+  char *pcVar4;
   hkMatrix4Impl<float> *local_38;
   uint local_30;
   uint local_2c;
@@ -288,58 +288,58 @@ _executeCpu<hclObjectSpaceDeformer::LocalBlockPNTB,hclNSObjectSpaceDeformer::Pac
   uint local_20;
   
   if ((this->m_customSkinDeform).m_bool == '\0') {
-    uVar3 = (param_2->m_triangles).m_numElements;
-    uVar4 = *(uint *)&(this->m_inputTrianglesSubset).field_0x8;
-    if (uVar4 == 0) {
-      uVar4 = uVar3;
+    uVar2 = (inputMesh->m_triangles).m_numElements;
+    uVar3 = *(uint *)&(this->m_inputTrianglesSubset).field_0x8;
+    if (uVar3 == 0) {
+      uVar3 = uVar2;
     }
-    if (uVar3 != 0) {
+    if (uVar2 != 0) {
       local_38 = (hkMatrix4Impl<float> *)0x0;
-      local_20 = uVar4;
-      if (uVar4 == 0) {
+      local_20 = uVar3;
+      if (uVar3 == 0) {
         local_28 = (hkMatrix4Impl<float> *)0x0;
       }
       else {
-        phVar2 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-        if (phVar2 == (hkMemoryRouter *)0x0) {
-          phVar2 = hkMemoryRouter::s_fallbackRouter;
+        phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+        if (phVar1 == (hkMemoryRouter *)0x0) {
+          phVar1 = hkMemoryRouter::s_fallbackRouter;
         }
-        uVar3 = uVar4 * 0x40 + 0x7f & 0xffffff80;
-        local_28 = (phVar2->m_stack).m_cur;
-        pcVar5 = (local_28->m_col0).m_quad.m128_i8 + (int)uVar3;
-        if (((phVar2->m_stack).m_slabSize < (int)uVar3) || ((phVar2->m_stack).m_end < pcVar5)) {
-          local_28 = hkLifoAllocator::allocateFromNewSlab(&phVar2->m_stack,uVar3);
+        uVar2 = uVar3 * 0x40 + 0x7f & 0xffffff80;
+        local_28 = (phVar1->m_stack).m_cur;
+        pcVar4 = (local_28->m_col0).m_quad.m128_i8 + (int)uVar2;
+        if (((phVar1->m_stack).m_slabSize < (int)uVar2) || ((phVar1->m_stack).m_end < pcVar4)) {
+          local_28 = hkLifoAllocator::allocateFromNewSlab(&phVar1->m_stack,uVar2);
         }
         else {
-          (phVar2->m_stack).m_cur = pcVar5;
+          (phVar1->m_stack).m_cur = pcVar4;
         }
       }
-      local_2c = uVar4 | 0x80000000;
+      local_2c = uVar3 | 0x80000000;
       local_38 = local_28;
-      local_30 = uVar4;
+      local_30 = uVar3;
       buildTriangleTransforms
-                (this,param_2,&param_3->m_meshFromWorld,
+                (this,inputMesh,&outputMesh->m_meshFromWorld,
                  (hkArray<hkMatrix4Impl<float>,hkContainerHeapAllocator> *)&local_38);
       hclObjectSpaceDeformer::
       _objectSpaceDeformCpu<hclObjectSpaceDeformer::LocalBlockPNTB,hclNSObjectSpaceDeformer::PackedBlockData,hclNSObjectSpaceDeformer::SIMDComponent,hclNSObjectSpaceDeformer::SIMDComponent,hclNSObjectSpaceDeformer::FloatComponent,hclNSObjectSpaceDeformer::FloatComponent>
-                (&this->m_objectSpaceDeformer,param_1,local_38,param_3);
-      uVar3 = local_20;
-      phVar1 = local_28;
+                (&this->m_objectSpaceDeformer,currentBlendValues,local_38,outputMesh);
+      uVar2 = local_20;
+      p = local_28;
       if (local_28 == local_38) {
         local_30 = 0;
       }
-      phVar2 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-      if (phVar2 == (hkMemoryRouter *)0x0) {
-        phVar2 = hkMemoryRouter::s_fallbackRouter;
+      phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+      if (phVar1 == (hkMemoryRouter *)0x0) {
+        phVar1 = hkMemoryRouter::s_fallbackRouter;
       }
-      uVar3 = uVar3 * 0x40 + 0x7f & 0xffffff80;
-      if ((((phVar2->m_stack).m_slabSize < (int)uVar3) ||
-          ((phVar1->m_col0).m_quad.m128_i8 + (int)uVar3 != (phVar2->m_stack).m_cur)) ||
-         ((phVar2->m_stack).m_firstNonLifoEnd == phVar1)) {
-        hkLifoAllocator::slowBlockFree(&phVar2->m_stack,phVar1,uVar3);
+      uVar2 = uVar2 * 0x40 + 0x7f & 0xffffff80;
+      if ((((phVar1->m_stack).m_slabSize < (int)uVar2) ||
+          ((p->m_col0).m_quad.m128_i8 + (int)uVar2 != (phVar1->m_stack).m_cur)) ||
+         ((phVar1->m_stack).m_firstNonLifoEnd == p)) {
+        hkLifoAllocator::slowBlockFree(&phVar1->m_stack,p,uVar2);
       }
       else {
-        (phVar2->m_stack).m_cur = phVar1;
+        (phVar1->m_stack).m_cur = p;
       }
       this_00 = hkMemHeapAllocator();
       local_30 = 0;
@@ -359,16 +359,16 @@ _executeCpu<hclObjectSpaceDeformer::LocalBlockPNTB,hclNSObjectSpaceDeformer::Pac
 void __thiscall
 hclObjectSpaceMeshMeshDeformOperator::
 _executeCpu<hclObjectSpaceDeformer::LocalBlockPNTB,hclNSObjectSpaceDeformer::PackedBlockData,hclNSObjectSpaceDeformer::SIMDComponent,hclNSObjectSpaceDeformer::FloatComponent,hclNSObjectSpaceDeformer::FloatComponent,hclNSObjectSpaceDeformer::FloatComponent>
-          (hclObjectSpaceMeshMeshDeformOperator *this,LocalBlockPNTB *param_1,hclBuffer *param_2,
-          hclBuffer *param_3)
+          (hclObjectSpaceMeshMeshDeformOperator *this,LocalBlockPNTB *currentBlendValues,
+          hclBuffer *inputMesh,hclBuffer *outputMesh)
 
 {
-  hkMatrix4Impl<float> *phVar1;
-  hkMemoryRouter *phVar2;
+  hkMatrix4Impl<float> *p;
+  hkMemoryRouter *phVar1;
   hkMemoryAllocator *this_00;
+  uint uVar2;
   uint uVar3;
-  uint uVar4;
-  char *pcVar5;
+  char *pcVar4;
   hkMatrix4Impl<float> *local_38;
   uint local_30;
   uint local_2c;
@@ -376,58 +376,58 @@ _executeCpu<hclObjectSpaceDeformer::LocalBlockPNTB,hclNSObjectSpaceDeformer::Pac
   uint local_20;
   
   if ((this->m_customSkinDeform).m_bool == '\0') {
-    uVar3 = (param_2->m_triangles).m_numElements;
-    uVar4 = *(uint *)&(this->m_inputTrianglesSubset).field_0x8;
-    if (uVar4 == 0) {
-      uVar4 = uVar3;
+    uVar2 = (inputMesh->m_triangles).m_numElements;
+    uVar3 = *(uint *)&(this->m_inputTrianglesSubset).field_0x8;
+    if (uVar3 == 0) {
+      uVar3 = uVar2;
     }
-    if (uVar3 != 0) {
+    if (uVar2 != 0) {
       local_38 = (hkMatrix4Impl<float> *)0x0;
-      local_20 = uVar4;
-      if (uVar4 == 0) {
+      local_20 = uVar3;
+      if (uVar3 == 0) {
         local_28 = (hkMatrix4Impl<float> *)0x0;
       }
       else {
-        phVar2 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-        if (phVar2 == (hkMemoryRouter *)0x0) {
-          phVar2 = hkMemoryRouter::s_fallbackRouter;
+        phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+        if (phVar1 == (hkMemoryRouter *)0x0) {
+          phVar1 = hkMemoryRouter::s_fallbackRouter;
         }
-        uVar3 = uVar4 * 0x40 + 0x7f & 0xffffff80;
-        local_28 = (phVar2->m_stack).m_cur;
-        pcVar5 = (local_28->m_col0).m_quad.m128_i8 + (int)uVar3;
-        if (((phVar2->m_stack).m_slabSize < (int)uVar3) || ((phVar2->m_stack).m_end < pcVar5)) {
-          local_28 = hkLifoAllocator::allocateFromNewSlab(&phVar2->m_stack,uVar3);
+        uVar2 = uVar3 * 0x40 + 0x7f & 0xffffff80;
+        local_28 = (phVar1->m_stack).m_cur;
+        pcVar4 = (local_28->m_col0).m_quad.m128_i8 + (int)uVar2;
+        if (((phVar1->m_stack).m_slabSize < (int)uVar2) || ((phVar1->m_stack).m_end < pcVar4)) {
+          local_28 = hkLifoAllocator::allocateFromNewSlab(&phVar1->m_stack,uVar2);
         }
         else {
-          (phVar2->m_stack).m_cur = pcVar5;
+          (phVar1->m_stack).m_cur = pcVar4;
         }
       }
-      local_2c = uVar4 | 0x80000000;
+      local_2c = uVar3 | 0x80000000;
       local_38 = local_28;
-      local_30 = uVar4;
+      local_30 = uVar3;
       buildTriangleTransforms
-                (this,param_2,&param_3->m_meshFromWorld,
+                (this,inputMesh,&outputMesh->m_meshFromWorld,
                  (hkArray<hkMatrix4Impl<float>,hkContainerHeapAllocator> *)&local_38);
       hclObjectSpaceDeformer::
       _objectSpaceDeformCpu<hclObjectSpaceDeformer::LocalBlockPNTB,hclNSObjectSpaceDeformer::PackedBlockData,hclNSObjectSpaceDeformer::SIMDComponent,hclNSObjectSpaceDeformer::FloatComponent,hclNSObjectSpaceDeformer::FloatComponent,hclNSObjectSpaceDeformer::FloatComponent>
-                (&this->m_objectSpaceDeformer,param_1,local_38,param_3);
-      uVar3 = local_20;
-      phVar1 = local_28;
+                (&this->m_objectSpaceDeformer,currentBlendValues,local_38,outputMesh);
+      uVar2 = local_20;
+      p = local_28;
       if (local_28 == local_38) {
         local_30 = 0;
       }
-      phVar2 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-      if (phVar2 == (hkMemoryRouter *)0x0) {
-        phVar2 = hkMemoryRouter::s_fallbackRouter;
+      phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+      if (phVar1 == (hkMemoryRouter *)0x0) {
+        phVar1 = hkMemoryRouter::s_fallbackRouter;
       }
-      uVar3 = uVar3 * 0x40 + 0x7f & 0xffffff80;
-      if ((((phVar2->m_stack).m_slabSize < (int)uVar3) ||
-          ((phVar1->m_col0).m_quad.m128_i8 + (int)uVar3 != (phVar2->m_stack).m_cur)) ||
-         ((phVar2->m_stack).m_firstNonLifoEnd == phVar1)) {
-        hkLifoAllocator::slowBlockFree(&phVar2->m_stack,phVar1,uVar3);
+      uVar2 = uVar2 * 0x40 + 0x7f & 0xffffff80;
+      if ((((phVar1->m_stack).m_slabSize < (int)uVar2) ||
+          ((p->m_col0).m_quad.m128_i8 + (int)uVar2 != (phVar1->m_stack).m_cur)) ||
+         ((phVar1->m_stack).m_firstNonLifoEnd == p)) {
+        hkLifoAllocator::slowBlockFree(&phVar1->m_stack,p,uVar2);
       }
       else {
-        (phVar2->m_stack).m_cur = phVar1;
+        (phVar1->m_stack).m_cur = p;
       }
       this_00 = hkMemHeapAllocator();
       local_30 = 0;
@@ -447,16 +447,16 @@ _executeCpu<hclObjectSpaceDeformer::LocalBlockPNTB,hclNSObjectSpaceDeformer::Pac
 void __thiscall
 hclObjectSpaceMeshMeshDeformOperator::
 _executeCpu<hclObjectSpaceDeformer::LocalBlockUnpackedPNTB,hclNSObjectSpaceDeformer::UnpackedBlockData,hclNSObjectSpaceDeformer::FloatComponent,hclNSObjectSpaceDeformer::FloatComponent,hclNSObjectSpaceDeformer::FloatComponent,hclNSObjectSpaceDeformer::FloatComponent>
-          (hclObjectSpaceMeshMeshDeformOperator *this,LocalBlockUnpackedPNTB *param_1,
-          hclBuffer *param_2,hclBuffer *param_3)
+          (hclObjectSpaceMeshMeshDeformOperator *this,LocalBlockUnpackedPNTB *currentBlendValues,
+          hclBuffer *inputMesh,hclBuffer *outputMesh)
 
 {
-  hkMatrix4Impl<float> *phVar1;
-  hkMemoryRouter *phVar2;
+  hkMatrix4Impl<float> *p;
+  hkMemoryRouter *phVar1;
   hkMemoryAllocator *this_00;
+  uint uVar2;
   uint uVar3;
-  uint uVar4;
-  char *pcVar5;
+  char *pcVar4;
   hkMatrix4Impl<float> *local_38;
   uint local_30;
   uint local_2c;
@@ -464,58 +464,58 @@ _executeCpu<hclObjectSpaceDeformer::LocalBlockUnpackedPNTB,hclNSObjectSpaceDefor
   uint local_20;
   
   if ((this->m_customSkinDeform).m_bool == '\0') {
-    uVar3 = (param_2->m_triangles).m_numElements;
-    uVar4 = *(uint *)&(this->m_inputTrianglesSubset).field_0x8;
-    if (uVar4 == 0) {
-      uVar4 = uVar3;
+    uVar2 = (inputMesh->m_triangles).m_numElements;
+    uVar3 = *(uint *)&(this->m_inputTrianglesSubset).field_0x8;
+    if (uVar3 == 0) {
+      uVar3 = uVar2;
     }
-    if (uVar3 != 0) {
+    if (uVar2 != 0) {
       local_38 = (hkMatrix4Impl<float> *)0x0;
-      local_20 = uVar4;
-      if (uVar4 == 0) {
+      local_20 = uVar3;
+      if (uVar3 == 0) {
         local_28 = (hkMatrix4Impl<float> *)0x0;
       }
       else {
-        phVar2 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-        if (phVar2 == (hkMemoryRouter *)0x0) {
-          phVar2 = hkMemoryRouter::s_fallbackRouter;
+        phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+        if (phVar1 == (hkMemoryRouter *)0x0) {
+          phVar1 = hkMemoryRouter::s_fallbackRouter;
         }
-        uVar3 = uVar4 * 0x40 + 0x7f & 0xffffff80;
-        local_28 = (phVar2->m_stack).m_cur;
-        pcVar5 = (local_28->m_col0).m_quad.m128_i8 + (int)uVar3;
-        if (((phVar2->m_stack).m_slabSize < (int)uVar3) || ((phVar2->m_stack).m_end < pcVar5)) {
-          local_28 = hkLifoAllocator::allocateFromNewSlab(&phVar2->m_stack,uVar3);
+        uVar2 = uVar3 * 0x40 + 0x7f & 0xffffff80;
+        local_28 = (phVar1->m_stack).m_cur;
+        pcVar4 = (local_28->m_col0).m_quad.m128_i8 + (int)uVar2;
+        if (((phVar1->m_stack).m_slabSize < (int)uVar2) || ((phVar1->m_stack).m_end < pcVar4)) {
+          local_28 = hkLifoAllocator::allocateFromNewSlab(&phVar1->m_stack,uVar2);
         }
         else {
-          (phVar2->m_stack).m_cur = pcVar5;
+          (phVar1->m_stack).m_cur = pcVar4;
         }
       }
-      local_2c = uVar4 | 0x80000000;
+      local_2c = uVar3 | 0x80000000;
       local_38 = local_28;
-      local_30 = uVar4;
+      local_30 = uVar3;
       buildTriangleTransforms
-                (this,param_2,&param_3->m_meshFromWorld,
+                (this,inputMesh,&outputMesh->m_meshFromWorld,
                  (hkArray<hkMatrix4Impl<float>,hkContainerHeapAllocator> *)&local_38);
       hclObjectSpaceDeformer::
       _objectSpaceDeformCpu<hclObjectSpaceDeformer::LocalBlockUnpackedPNTB,hclNSObjectSpaceDeformer::UnpackedBlockData,hclNSObjectSpaceDeformer::FloatComponent,hclNSObjectSpaceDeformer::FloatComponent,hclNSObjectSpaceDeformer::FloatComponent,hclNSObjectSpaceDeformer::FloatComponent>
-                (&this->m_objectSpaceDeformer,param_1,local_38,param_3);
-      uVar3 = local_20;
-      phVar1 = local_28;
+                (&this->m_objectSpaceDeformer,currentBlendValues,local_38,outputMesh);
+      uVar2 = local_20;
+      p = local_28;
       if (local_28 == local_38) {
         local_30 = 0;
       }
-      phVar2 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-      if (phVar2 == (hkMemoryRouter *)0x0) {
-        phVar2 = hkMemoryRouter::s_fallbackRouter;
+      phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+      if (phVar1 == (hkMemoryRouter *)0x0) {
+        phVar1 = hkMemoryRouter::s_fallbackRouter;
       }
-      uVar3 = uVar3 * 0x40 + 0x7f & 0xffffff80;
-      if ((((phVar2->m_stack).m_slabSize < (int)uVar3) ||
-          ((phVar1->m_col0).m_quad.m128_i8 + (int)uVar3 != (phVar2->m_stack).m_cur)) ||
-         ((phVar2->m_stack).m_firstNonLifoEnd == phVar1)) {
-        hkLifoAllocator::slowBlockFree(&phVar2->m_stack,phVar1,uVar3);
+      uVar2 = uVar2 * 0x40 + 0x7f & 0xffffff80;
+      if ((((phVar1->m_stack).m_slabSize < (int)uVar2) ||
+          ((p->m_col0).m_quad.m128_i8 + (int)uVar2 != (phVar1->m_stack).m_cur)) ||
+         ((phVar1->m_stack).m_firstNonLifoEnd == p)) {
+        hkLifoAllocator::slowBlockFree(&phVar1->m_stack,p,uVar2);
       }
       else {
-        (phVar2->m_stack).m_cur = phVar1;
+        (phVar1->m_stack).m_cur = p;
       }
       this_00 = hkMemHeapAllocator();
       local_30 = 0;
@@ -535,16 +535,16 @@ _executeCpu<hclObjectSpaceDeformer::LocalBlockUnpackedPNTB,hclNSObjectSpaceDefor
 void __thiscall
 hclObjectSpaceMeshMeshDeformOperator::
 _executeCpu<hclObjectSpaceDeformer::LocalBlockUnpackedPNTB,hclNSObjectSpaceDeformer::UnpackedBlockData,hclNSObjectSpaceDeformer::SIMDComponent,hclNSObjectSpaceDeformer::SIMDComponent,hclNSObjectSpaceDeformer::SIMDComponent,hclNSObjectSpaceDeformer::SIMDComponent>
-          (hclObjectSpaceMeshMeshDeformOperator *this,LocalBlockUnpackedPNTB *param_1,
-          hclBuffer *param_2,hclBuffer *param_3)
+          (hclObjectSpaceMeshMeshDeformOperator *this,LocalBlockUnpackedPNTB *currentBlendValues,
+          hclBuffer *inputMesh,hclBuffer *outputMesh)
 
 {
-  hkMatrix4Impl<float> *phVar1;
-  hkMemoryRouter *phVar2;
+  hkMatrix4Impl<float> *p;
+  hkMemoryRouter *phVar1;
   hkMemoryAllocator *this_00;
+  uint uVar2;
   uint uVar3;
-  uint uVar4;
-  char *pcVar5;
+  char *pcVar4;
   hkMatrix4Impl<float> *local_38;
   uint local_30;
   uint local_2c;
@@ -552,58 +552,58 @@ _executeCpu<hclObjectSpaceDeformer::LocalBlockUnpackedPNTB,hclNSObjectSpaceDefor
   uint local_20;
   
   if ((this->m_customSkinDeform).m_bool == '\0') {
-    uVar3 = (param_2->m_triangles).m_numElements;
-    uVar4 = *(uint *)&(this->m_inputTrianglesSubset).field_0x8;
-    if (uVar4 == 0) {
-      uVar4 = uVar3;
+    uVar2 = (inputMesh->m_triangles).m_numElements;
+    uVar3 = *(uint *)&(this->m_inputTrianglesSubset).field_0x8;
+    if (uVar3 == 0) {
+      uVar3 = uVar2;
     }
-    if (uVar3 != 0) {
+    if (uVar2 != 0) {
       local_38 = (hkMatrix4Impl<float> *)0x0;
-      local_20 = uVar4;
-      if (uVar4 == 0) {
+      local_20 = uVar3;
+      if (uVar3 == 0) {
         local_28 = (hkMatrix4Impl<float> *)0x0;
       }
       else {
-        phVar2 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-        if (phVar2 == (hkMemoryRouter *)0x0) {
-          phVar2 = hkMemoryRouter::s_fallbackRouter;
+        phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+        if (phVar1 == (hkMemoryRouter *)0x0) {
+          phVar1 = hkMemoryRouter::s_fallbackRouter;
         }
-        uVar3 = uVar4 * 0x40 + 0x7f & 0xffffff80;
-        local_28 = (phVar2->m_stack).m_cur;
-        pcVar5 = (local_28->m_col0).m_quad.m128_i8 + (int)uVar3;
-        if (((phVar2->m_stack).m_slabSize < (int)uVar3) || ((phVar2->m_stack).m_end < pcVar5)) {
-          local_28 = hkLifoAllocator::allocateFromNewSlab(&phVar2->m_stack,uVar3);
+        uVar2 = uVar3 * 0x40 + 0x7f & 0xffffff80;
+        local_28 = (phVar1->m_stack).m_cur;
+        pcVar4 = (local_28->m_col0).m_quad.m128_i8 + (int)uVar2;
+        if (((phVar1->m_stack).m_slabSize < (int)uVar2) || ((phVar1->m_stack).m_end < pcVar4)) {
+          local_28 = hkLifoAllocator::allocateFromNewSlab(&phVar1->m_stack,uVar2);
         }
         else {
-          (phVar2->m_stack).m_cur = pcVar5;
+          (phVar1->m_stack).m_cur = pcVar4;
         }
       }
-      local_2c = uVar4 | 0x80000000;
+      local_2c = uVar3 | 0x80000000;
       local_38 = local_28;
-      local_30 = uVar4;
+      local_30 = uVar3;
       buildTriangleTransforms
-                (this,param_2,&param_3->m_meshFromWorld,
+                (this,inputMesh,&outputMesh->m_meshFromWorld,
                  (hkArray<hkMatrix4Impl<float>,hkContainerHeapAllocator> *)&local_38);
       hclObjectSpaceDeformer::
       _objectSpaceDeformCpu<hclObjectSpaceDeformer::LocalBlockUnpackedPNTB,hclNSObjectSpaceDeformer::UnpackedBlockData,hclNSObjectSpaceDeformer::SIMDComponent,hclNSObjectSpaceDeformer::SIMDComponent,hclNSObjectSpaceDeformer::SIMDComponent,hclNSObjectSpaceDeformer::SIMDComponent>
-                (&this->m_objectSpaceDeformer,param_1,local_38,param_3);
-      uVar3 = local_20;
-      phVar1 = local_28;
+                (&this->m_objectSpaceDeformer,currentBlendValues,local_38,outputMesh);
+      uVar2 = local_20;
+      p = local_28;
       if (local_28 == local_38) {
         local_30 = 0;
       }
-      phVar2 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-      if (phVar2 == (hkMemoryRouter *)0x0) {
-        phVar2 = hkMemoryRouter::s_fallbackRouter;
+      phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+      if (phVar1 == (hkMemoryRouter *)0x0) {
+        phVar1 = hkMemoryRouter::s_fallbackRouter;
       }
-      uVar3 = uVar3 * 0x40 + 0x7f & 0xffffff80;
-      if ((((phVar2->m_stack).m_slabSize < (int)uVar3) ||
-          ((phVar1->m_col0).m_quad.m128_i8 + (int)uVar3 != (phVar2->m_stack).m_cur)) ||
-         ((phVar2->m_stack).m_firstNonLifoEnd == phVar1)) {
-        hkLifoAllocator::slowBlockFree(&phVar2->m_stack,phVar1,uVar3);
+      uVar2 = uVar2 * 0x40 + 0x7f & 0xffffff80;
+      if ((((phVar1->m_stack).m_slabSize < (int)uVar2) ||
+          ((p->m_col0).m_quad.m128_i8 + (int)uVar2 != (phVar1->m_stack).m_cur)) ||
+         ((phVar1->m_stack).m_firstNonLifoEnd == p)) {
+        hkLifoAllocator::slowBlockFree(&phVar1->m_stack,p,uVar2);
       }
       else {
-        (phVar2->m_stack).m_cur = phVar1;
+        (phVar1->m_stack).m_cur = p;
       }
       this_00 = hkMemHeapAllocator();
       local_30 = 0;
@@ -623,16 +623,16 @@ _executeCpu<hclObjectSpaceDeformer::LocalBlockUnpackedPNTB,hclNSObjectSpaceDefor
 void __thiscall
 hclObjectSpaceMeshMeshDeformOperator::
 _executeCpu<hclObjectSpaceDeformer::LocalBlockUnpackedPNTB,hclNSObjectSpaceDeformer::UnpackedBlockData,hclNSObjectSpaceDeformer::SIMDComponent,hclNSObjectSpaceDeformer::SIMDComponent,hclNSObjectSpaceDeformer::SIMDComponent,hclNSObjectSpaceDeformer::FloatComponent>
-          (hclObjectSpaceMeshMeshDeformOperator *this,LocalBlockUnpackedPNTB *param_1,
-          hclBuffer *param_2,hclBuffer *param_3)
+          (hclObjectSpaceMeshMeshDeformOperator *this,LocalBlockUnpackedPNTB *currentBlendValues,
+          hclBuffer *inputMesh,hclBuffer *outputMesh)
 
 {
-  hkMatrix4Impl<float> *phVar1;
-  hkMemoryRouter *phVar2;
+  hkMatrix4Impl<float> *p;
+  hkMemoryRouter *phVar1;
   hkMemoryAllocator *this_00;
+  uint uVar2;
   uint uVar3;
-  uint uVar4;
-  char *pcVar5;
+  char *pcVar4;
   hkMatrix4Impl<float> *local_38;
   uint local_30;
   uint local_2c;
@@ -640,58 +640,58 @@ _executeCpu<hclObjectSpaceDeformer::LocalBlockUnpackedPNTB,hclNSObjectSpaceDefor
   uint local_20;
   
   if ((this->m_customSkinDeform).m_bool == '\0') {
-    uVar3 = (param_2->m_triangles).m_numElements;
-    uVar4 = *(uint *)&(this->m_inputTrianglesSubset).field_0x8;
-    if (uVar4 == 0) {
-      uVar4 = uVar3;
+    uVar2 = (inputMesh->m_triangles).m_numElements;
+    uVar3 = *(uint *)&(this->m_inputTrianglesSubset).field_0x8;
+    if (uVar3 == 0) {
+      uVar3 = uVar2;
     }
-    if (uVar3 != 0) {
+    if (uVar2 != 0) {
       local_38 = (hkMatrix4Impl<float> *)0x0;
-      local_20 = uVar4;
-      if (uVar4 == 0) {
+      local_20 = uVar3;
+      if (uVar3 == 0) {
         local_28 = (hkMatrix4Impl<float> *)0x0;
       }
       else {
-        phVar2 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-        if (phVar2 == (hkMemoryRouter *)0x0) {
-          phVar2 = hkMemoryRouter::s_fallbackRouter;
+        phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+        if (phVar1 == (hkMemoryRouter *)0x0) {
+          phVar1 = hkMemoryRouter::s_fallbackRouter;
         }
-        uVar3 = uVar4 * 0x40 + 0x7f & 0xffffff80;
-        local_28 = (phVar2->m_stack).m_cur;
-        pcVar5 = (local_28->m_col0).m_quad.m128_i8 + (int)uVar3;
-        if (((phVar2->m_stack).m_slabSize < (int)uVar3) || ((phVar2->m_stack).m_end < pcVar5)) {
-          local_28 = hkLifoAllocator::allocateFromNewSlab(&phVar2->m_stack,uVar3);
+        uVar2 = uVar3 * 0x40 + 0x7f & 0xffffff80;
+        local_28 = (phVar1->m_stack).m_cur;
+        pcVar4 = (local_28->m_col0).m_quad.m128_i8 + (int)uVar2;
+        if (((phVar1->m_stack).m_slabSize < (int)uVar2) || ((phVar1->m_stack).m_end < pcVar4)) {
+          local_28 = hkLifoAllocator::allocateFromNewSlab(&phVar1->m_stack,uVar2);
         }
         else {
-          (phVar2->m_stack).m_cur = pcVar5;
+          (phVar1->m_stack).m_cur = pcVar4;
         }
       }
-      local_2c = uVar4 | 0x80000000;
+      local_2c = uVar3 | 0x80000000;
       local_38 = local_28;
-      local_30 = uVar4;
+      local_30 = uVar3;
       buildTriangleTransforms
-                (this,param_2,&param_3->m_meshFromWorld,
+                (this,inputMesh,&outputMesh->m_meshFromWorld,
                  (hkArray<hkMatrix4Impl<float>,hkContainerHeapAllocator> *)&local_38);
       hclObjectSpaceDeformer::
       _objectSpaceDeformCpu<hclObjectSpaceDeformer::LocalBlockUnpackedPNTB,hclNSObjectSpaceDeformer::UnpackedBlockData,hclNSObjectSpaceDeformer::SIMDComponent,hclNSObjectSpaceDeformer::SIMDComponent,hclNSObjectSpaceDeformer::SIMDComponent,hclNSObjectSpaceDeformer::FloatComponent>
-                (&this->m_objectSpaceDeformer,param_1,local_38,param_3);
-      uVar3 = local_20;
-      phVar1 = local_28;
+                (&this->m_objectSpaceDeformer,currentBlendValues,local_38,outputMesh);
+      uVar2 = local_20;
+      p = local_28;
       if (local_28 == local_38) {
         local_30 = 0;
       }
-      phVar2 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-      if (phVar2 == (hkMemoryRouter *)0x0) {
-        phVar2 = hkMemoryRouter::s_fallbackRouter;
+      phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+      if (phVar1 == (hkMemoryRouter *)0x0) {
+        phVar1 = hkMemoryRouter::s_fallbackRouter;
       }
-      uVar3 = uVar3 * 0x40 + 0x7f & 0xffffff80;
-      if ((((phVar2->m_stack).m_slabSize < (int)uVar3) ||
-          ((phVar1->m_col0).m_quad.m128_i8 + (int)uVar3 != (phVar2->m_stack).m_cur)) ||
-         ((phVar2->m_stack).m_firstNonLifoEnd == phVar1)) {
-        hkLifoAllocator::slowBlockFree(&phVar2->m_stack,phVar1,uVar3);
+      uVar2 = uVar2 * 0x40 + 0x7f & 0xffffff80;
+      if ((((phVar1->m_stack).m_slabSize < (int)uVar2) ||
+          ((p->m_col0).m_quad.m128_i8 + (int)uVar2 != (phVar1->m_stack).m_cur)) ||
+         ((phVar1->m_stack).m_firstNonLifoEnd == p)) {
+        hkLifoAllocator::slowBlockFree(&phVar1->m_stack,p,uVar2);
       }
       else {
-        (phVar2->m_stack).m_cur = phVar1;
+        (phVar1->m_stack).m_cur = p;
       }
       this_00 = hkMemHeapAllocator();
       local_30 = 0;
@@ -711,16 +711,16 @@ _executeCpu<hclObjectSpaceDeformer::LocalBlockUnpackedPNTB,hclNSObjectSpaceDefor
 void __thiscall
 hclObjectSpaceMeshMeshDeformOperator::
 _executeCpu<hclObjectSpaceDeformer::LocalBlockUnpackedPNTB,hclNSObjectSpaceDeformer::UnpackedBlockData,hclNSObjectSpaceDeformer::SIMDComponent,hclNSObjectSpaceDeformer::SIMDComponent,hclNSObjectSpaceDeformer::FloatComponent,hclNSObjectSpaceDeformer::FloatComponent>
-          (hclObjectSpaceMeshMeshDeformOperator *this,LocalBlockUnpackedPNTB *param_1,
-          hclBuffer *param_2,hclBuffer *param_3)
+          (hclObjectSpaceMeshMeshDeformOperator *this,LocalBlockUnpackedPNTB *currentBlendValues,
+          hclBuffer *inputMesh,hclBuffer *outputMesh)
 
 {
-  hkMatrix4Impl<float> *phVar1;
-  hkMemoryRouter *phVar2;
+  hkMatrix4Impl<float> *p;
+  hkMemoryRouter *phVar1;
   hkMemoryAllocator *this_00;
+  uint uVar2;
   uint uVar3;
-  uint uVar4;
-  char *pcVar5;
+  char *pcVar4;
   hkMatrix4Impl<float> *local_38;
   uint local_30;
   uint local_2c;
@@ -728,58 +728,58 @@ _executeCpu<hclObjectSpaceDeformer::LocalBlockUnpackedPNTB,hclNSObjectSpaceDefor
   uint local_20;
   
   if ((this->m_customSkinDeform).m_bool == '\0') {
-    uVar3 = (param_2->m_triangles).m_numElements;
-    uVar4 = *(uint *)&(this->m_inputTrianglesSubset).field_0x8;
-    if (uVar4 == 0) {
-      uVar4 = uVar3;
+    uVar2 = (inputMesh->m_triangles).m_numElements;
+    uVar3 = *(uint *)&(this->m_inputTrianglesSubset).field_0x8;
+    if (uVar3 == 0) {
+      uVar3 = uVar2;
     }
-    if (uVar3 != 0) {
+    if (uVar2 != 0) {
       local_38 = (hkMatrix4Impl<float> *)0x0;
-      local_20 = uVar4;
-      if (uVar4 == 0) {
+      local_20 = uVar3;
+      if (uVar3 == 0) {
         local_28 = (hkMatrix4Impl<float> *)0x0;
       }
       else {
-        phVar2 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-        if (phVar2 == (hkMemoryRouter *)0x0) {
-          phVar2 = hkMemoryRouter::s_fallbackRouter;
+        phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+        if (phVar1 == (hkMemoryRouter *)0x0) {
+          phVar1 = hkMemoryRouter::s_fallbackRouter;
         }
-        uVar3 = uVar4 * 0x40 + 0x7f & 0xffffff80;
-        local_28 = (phVar2->m_stack).m_cur;
-        pcVar5 = (local_28->m_col0).m_quad.m128_i8 + (int)uVar3;
-        if (((phVar2->m_stack).m_slabSize < (int)uVar3) || ((phVar2->m_stack).m_end < pcVar5)) {
-          local_28 = hkLifoAllocator::allocateFromNewSlab(&phVar2->m_stack,uVar3);
+        uVar2 = uVar3 * 0x40 + 0x7f & 0xffffff80;
+        local_28 = (phVar1->m_stack).m_cur;
+        pcVar4 = (local_28->m_col0).m_quad.m128_i8 + (int)uVar2;
+        if (((phVar1->m_stack).m_slabSize < (int)uVar2) || ((phVar1->m_stack).m_end < pcVar4)) {
+          local_28 = hkLifoAllocator::allocateFromNewSlab(&phVar1->m_stack,uVar2);
         }
         else {
-          (phVar2->m_stack).m_cur = pcVar5;
+          (phVar1->m_stack).m_cur = pcVar4;
         }
       }
-      local_2c = uVar4 | 0x80000000;
+      local_2c = uVar3 | 0x80000000;
       local_38 = local_28;
-      local_30 = uVar4;
+      local_30 = uVar3;
       buildTriangleTransforms
-                (this,param_2,&param_3->m_meshFromWorld,
+                (this,inputMesh,&outputMesh->m_meshFromWorld,
                  (hkArray<hkMatrix4Impl<float>,hkContainerHeapAllocator> *)&local_38);
       hclObjectSpaceDeformer::
       _objectSpaceDeformCpu<hclObjectSpaceDeformer::LocalBlockUnpackedPNTB,hclNSObjectSpaceDeformer::UnpackedBlockData,hclNSObjectSpaceDeformer::SIMDComponent,hclNSObjectSpaceDeformer::SIMDComponent,hclNSObjectSpaceDeformer::FloatComponent,hclNSObjectSpaceDeformer::FloatComponent>
-                (&this->m_objectSpaceDeformer,param_1,local_38,param_3);
-      uVar3 = local_20;
-      phVar1 = local_28;
+                (&this->m_objectSpaceDeformer,currentBlendValues,local_38,outputMesh);
+      uVar2 = local_20;
+      p = local_28;
       if (local_28 == local_38) {
         local_30 = 0;
       }
-      phVar2 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-      if (phVar2 == (hkMemoryRouter *)0x0) {
-        phVar2 = hkMemoryRouter::s_fallbackRouter;
+      phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+      if (phVar1 == (hkMemoryRouter *)0x0) {
+        phVar1 = hkMemoryRouter::s_fallbackRouter;
       }
-      uVar3 = uVar3 * 0x40 + 0x7f & 0xffffff80;
-      if ((((phVar2->m_stack).m_slabSize < (int)uVar3) ||
-          ((phVar1->m_col0).m_quad.m128_i8 + (int)uVar3 != (phVar2->m_stack).m_cur)) ||
-         ((phVar2->m_stack).m_firstNonLifoEnd == phVar1)) {
-        hkLifoAllocator::slowBlockFree(&phVar2->m_stack,phVar1,uVar3);
+      uVar2 = uVar2 * 0x40 + 0x7f & 0xffffff80;
+      if ((((phVar1->m_stack).m_slabSize < (int)uVar2) ||
+          ((p->m_col0).m_quad.m128_i8 + (int)uVar2 != (phVar1->m_stack).m_cur)) ||
+         ((phVar1->m_stack).m_firstNonLifoEnd == p)) {
+        hkLifoAllocator::slowBlockFree(&phVar1->m_stack,p,uVar2);
       }
       else {
-        (phVar2->m_stack).m_cur = phVar1;
+        (phVar1->m_stack).m_cur = p;
       }
       this_00 = hkMemHeapAllocator();
       local_30 = 0;
@@ -799,16 +799,16 @@ _executeCpu<hclObjectSpaceDeformer::LocalBlockUnpackedPNTB,hclNSObjectSpaceDefor
 void __thiscall
 hclObjectSpaceMeshMeshDeformOperator::
 _executeCpu<hclObjectSpaceDeformer::LocalBlockUnpackedPNTB,hclNSObjectSpaceDeformer::UnpackedBlockData,hclNSObjectSpaceDeformer::SIMDComponent,hclNSObjectSpaceDeformer::FloatComponent,hclNSObjectSpaceDeformer::FloatComponent,hclNSObjectSpaceDeformer::FloatComponent>
-          (hclObjectSpaceMeshMeshDeformOperator *this,LocalBlockUnpackedPNTB *param_1,
-          hclBuffer *param_2,hclBuffer *param_3)
+          (hclObjectSpaceMeshMeshDeformOperator *this,LocalBlockUnpackedPNTB *currentBlendValues,
+          hclBuffer *inputMesh,hclBuffer *outputMesh)
 
 {
-  hkMatrix4Impl<float> *phVar1;
-  hkMemoryRouter *phVar2;
+  hkMatrix4Impl<float> *p;
+  hkMemoryRouter *phVar1;
   hkMemoryAllocator *this_00;
+  uint uVar2;
   uint uVar3;
-  uint uVar4;
-  char *pcVar5;
+  char *pcVar4;
   hkMatrix4Impl<float> *local_38;
   uint local_30;
   uint local_2c;
@@ -816,58 +816,58 @@ _executeCpu<hclObjectSpaceDeformer::LocalBlockUnpackedPNTB,hclNSObjectSpaceDefor
   uint local_20;
   
   if ((this->m_customSkinDeform).m_bool == '\0') {
-    uVar3 = (param_2->m_triangles).m_numElements;
-    uVar4 = *(uint *)&(this->m_inputTrianglesSubset).field_0x8;
-    if (uVar4 == 0) {
-      uVar4 = uVar3;
+    uVar2 = (inputMesh->m_triangles).m_numElements;
+    uVar3 = *(uint *)&(this->m_inputTrianglesSubset).field_0x8;
+    if (uVar3 == 0) {
+      uVar3 = uVar2;
     }
-    if (uVar3 != 0) {
+    if (uVar2 != 0) {
       local_38 = (hkMatrix4Impl<float> *)0x0;
-      local_20 = uVar4;
-      if (uVar4 == 0) {
+      local_20 = uVar3;
+      if (uVar3 == 0) {
         local_28 = (hkMatrix4Impl<float> *)0x0;
       }
       else {
-        phVar2 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-        if (phVar2 == (hkMemoryRouter *)0x0) {
-          phVar2 = hkMemoryRouter::s_fallbackRouter;
+        phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+        if (phVar1 == (hkMemoryRouter *)0x0) {
+          phVar1 = hkMemoryRouter::s_fallbackRouter;
         }
-        uVar3 = uVar4 * 0x40 + 0x7f & 0xffffff80;
-        local_28 = (phVar2->m_stack).m_cur;
-        pcVar5 = (local_28->m_col0).m_quad.m128_i8 + (int)uVar3;
-        if (((phVar2->m_stack).m_slabSize < (int)uVar3) || ((phVar2->m_stack).m_end < pcVar5)) {
-          local_28 = hkLifoAllocator::allocateFromNewSlab(&phVar2->m_stack,uVar3);
+        uVar2 = uVar3 * 0x40 + 0x7f & 0xffffff80;
+        local_28 = (phVar1->m_stack).m_cur;
+        pcVar4 = (local_28->m_col0).m_quad.m128_i8 + (int)uVar2;
+        if (((phVar1->m_stack).m_slabSize < (int)uVar2) || ((phVar1->m_stack).m_end < pcVar4)) {
+          local_28 = hkLifoAllocator::allocateFromNewSlab(&phVar1->m_stack,uVar2);
         }
         else {
-          (phVar2->m_stack).m_cur = pcVar5;
+          (phVar1->m_stack).m_cur = pcVar4;
         }
       }
-      local_2c = uVar4 | 0x80000000;
+      local_2c = uVar3 | 0x80000000;
       local_38 = local_28;
-      local_30 = uVar4;
+      local_30 = uVar3;
       buildTriangleTransforms
-                (this,param_2,&param_3->m_meshFromWorld,
+                (this,inputMesh,&outputMesh->m_meshFromWorld,
                  (hkArray<hkMatrix4Impl<float>,hkContainerHeapAllocator> *)&local_38);
       hclObjectSpaceDeformer::
       _objectSpaceDeformCpu<hclObjectSpaceDeformer::LocalBlockUnpackedPNTB,hclNSObjectSpaceDeformer::UnpackedBlockData,hclNSObjectSpaceDeformer::SIMDComponent,hclNSObjectSpaceDeformer::FloatComponent,hclNSObjectSpaceDeformer::FloatComponent,hclNSObjectSpaceDeformer::FloatComponent>
-                (&this->m_objectSpaceDeformer,param_1,local_38,param_3);
-      uVar3 = local_20;
-      phVar1 = local_28;
+                (&this->m_objectSpaceDeformer,currentBlendValues,local_38,outputMesh);
+      uVar2 = local_20;
+      p = local_28;
       if (local_28 == local_38) {
         local_30 = 0;
       }
-      phVar2 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-      if (phVar2 == (hkMemoryRouter *)0x0) {
-        phVar2 = hkMemoryRouter::s_fallbackRouter;
+      phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+      if (phVar1 == (hkMemoryRouter *)0x0) {
+        phVar1 = hkMemoryRouter::s_fallbackRouter;
       }
-      uVar3 = uVar3 * 0x40 + 0x7f & 0xffffff80;
-      if ((((phVar2->m_stack).m_slabSize < (int)uVar3) ||
-          ((phVar1->m_col0).m_quad.m128_i8 + (int)uVar3 != (phVar2->m_stack).m_cur)) ||
-         ((phVar2->m_stack).m_firstNonLifoEnd == phVar1)) {
-        hkLifoAllocator::slowBlockFree(&phVar2->m_stack,phVar1,uVar3);
+      uVar2 = uVar2 * 0x40 + 0x7f & 0xffffff80;
+      if ((((phVar1->m_stack).m_slabSize < (int)uVar2) ||
+          ((p->m_col0).m_quad.m128_i8 + (int)uVar2 != (phVar1->m_stack).m_cur)) ||
+         ((phVar1->m_stack).m_firstNonLifoEnd == p)) {
+        hkLifoAllocator::slowBlockFree(&phVar1->m_stack,p,uVar2);
       }
       else {
-        (phVar2->m_stack).m_cur = phVar1;
+        (phVar1->m_stack).m_cur = p;
       }
       this_00 = hkMemHeapAllocator();
       local_30 = 0;
@@ -941,12 +941,12 @@ hclObjectSpaceMeshMeshDeformPNTBOperator::~hclObjectSpaceMeshMeshDeformPNTBOpera
 
 void __thiscall
 hclObjectSpaceMeshMeshDeformPNTBOperator::execute
-          (hclObjectSpaceMeshMeshDeformPNTBOperator *this,hclOperatorExecutionData *param_1)
+          (hclObjectSpaceMeshMeshDeformPNTBOperator *this,hclOperatorExecutionData *data)
 
 {
   longlong lVar1;
   
-  lVar1 = *(longlong *)&param_1->m_clothInstance->m_buffers;
+  lVar1 = *(longlong *)&data->m_clothInstance->m_buffers;
   executeCpu(this,*(hclBuffer **)
                    (lVar1 + (longlong)
                             *(int *)(*(longlong *)(lVar1 + (longlong)(int)this->_padding_ * 8) +
@@ -965,76 +965,86 @@ hclObjectSpaceMeshMeshDeformPNTBOperator::execute
 
 void __thiscall
 hclObjectSpaceMeshMeshDeformPNTBOperator::executeCpu
-          (hclObjectSpaceMeshMeshDeformPNTBOperator *this,hclBuffer *param_1,hclBuffer *param_2)
+          (hclObjectSpaceMeshMeshDeformPNTBOperator *this,hclBuffer *inputMesh,hclBuffer *bufferOut)
 
 {
-  LocalBlockPNTB *pLVar1;
-  LocalBlockUnpackedPNTB *pLVar2;
+  LocalBlockPNTB *currentBlendValues;
+  LocalBlockUnpackedPNTB *currentBlendValues_00;
   hkMonitorStream *this_00;
-  int iVar3;
+  int iVar1;
   
   this_00 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
   if (this_00 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerBegin(this_00,"TtObject-Space Mesh Mesh Deform (PNTB)");
   }
-  iVar3 = ((int)(char)(param_2->m_tangents).m_flags & 1U) * 0x10 +
-          ((int)(char)(param_2->m_normals).m_flags & 1U) * 0x100 +
-          ((int)(char)(param_2->m_positions).m_flags & 1U) * 0x1000 +
-          ((int)(char)(param_2->m_biTangents).m_flags & 1U);
+  iVar1 = ((int)(char)(bufferOut->m_tangents).m_flags & 1U) * 0x10 +
+          ((int)(char)(bufferOut->m_normals).m_flags & 1U) * 0x100 +
+          ((int)(char)(bufferOut->m_positions).m_flags & 1U) * 0x1000 +
+          ((int)(char)(bufferOut->m_biTangents).m_flags & 1U);
   if (*(int *)&(this->m_localPNTBs).field_0x8 < 1) {
-    pLVar2 = *(LocalBlockUnpackedPNTB **)&this->m_localUnpackedPNTBs;
-    if (iVar3 == 0x1000) {
+    currentBlendValues_00 = *(LocalBlockUnpackedPNTB **)&this->m_localUnpackedPNTBs;
+    if (iVar1 == 0x1000) {
       hclObjectSpaceMeshMeshDeformOperator::
       _executeCpu<hclObjectSpaceDeformer::LocalBlockUnpackedPNTB,hclNSObjectSpaceDeformer::UnpackedBlockData,hclNSObjectSpaceDeformer::SIMDComponent,hclNSObjectSpaceDeformer::FloatComponent,hclNSObjectSpaceDeformer::FloatComponent,hclNSObjectSpaceDeformer::FloatComponent>
-                ((hclObjectSpaceMeshMeshDeformOperator *)this,pLVar2,param_1,param_2);
+                ((hclObjectSpaceMeshMeshDeformOperator *)this,currentBlendValues_00,inputMesh,
+                 bufferOut);
     }
-    else if (iVar3 == 0x1100) {
+    else if (iVar1 == 0x1100) {
       hclObjectSpaceMeshMeshDeformOperator::
       _executeCpu<hclObjectSpaceDeformer::LocalBlockUnpackedPNTB,hclNSObjectSpaceDeformer::UnpackedBlockData,hclNSObjectSpaceDeformer::SIMDComponent,hclNSObjectSpaceDeformer::SIMDComponent,hclNSObjectSpaceDeformer::FloatComponent,hclNSObjectSpaceDeformer::FloatComponent>
-                ((hclObjectSpaceMeshMeshDeformOperator *)this,pLVar2,param_1,param_2);
+                ((hclObjectSpaceMeshMeshDeformOperator *)this,currentBlendValues_00,inputMesh,
+                 bufferOut);
     }
-    else if (iVar3 == 0x1110) {
+    else if (iVar1 == 0x1110) {
       hclObjectSpaceMeshMeshDeformOperator::
       _executeCpu<hclObjectSpaceDeformer::LocalBlockUnpackedPNTB,hclNSObjectSpaceDeformer::UnpackedBlockData,hclNSObjectSpaceDeformer::SIMDComponent,hclNSObjectSpaceDeformer::SIMDComponent,hclNSObjectSpaceDeformer::SIMDComponent,hclNSObjectSpaceDeformer::FloatComponent>
-                ((hclObjectSpaceMeshMeshDeformOperator *)this,pLVar2,param_1,param_2);
+                ((hclObjectSpaceMeshMeshDeformOperator *)this,currentBlendValues_00,inputMesh,
+                 bufferOut);
     }
-    else if (iVar3 == 0x1111) {
+    else if (iVar1 == 0x1111) {
       hclObjectSpaceMeshMeshDeformOperator::
       _executeCpu<hclObjectSpaceDeformer::LocalBlockUnpackedPNTB,hclNSObjectSpaceDeformer::UnpackedBlockData,hclNSObjectSpaceDeformer::SIMDComponent,hclNSObjectSpaceDeformer::SIMDComponent,hclNSObjectSpaceDeformer::SIMDComponent,hclNSObjectSpaceDeformer::SIMDComponent>
-                ((hclObjectSpaceMeshMeshDeformOperator *)this,pLVar2,param_1,param_2);
+                ((hclObjectSpaceMeshMeshDeformOperator *)this,currentBlendValues_00,inputMesh,
+                 bufferOut);
     }
     else {
       hclObjectSpaceMeshMeshDeformOperator::
       _executeCpu<hclObjectSpaceDeformer::LocalBlockUnpackedPNTB,hclNSObjectSpaceDeformer::UnpackedBlockData,hclNSObjectSpaceDeformer::FloatComponent,hclNSObjectSpaceDeformer::FloatComponent,hclNSObjectSpaceDeformer::FloatComponent,hclNSObjectSpaceDeformer::FloatComponent>
-                ((hclObjectSpaceMeshMeshDeformOperator *)this,pLVar2,param_1,param_2);
+                ((hclObjectSpaceMeshMeshDeformOperator *)this,currentBlendValues_00,inputMesh,
+                 bufferOut);
     }
   }
   else {
-    pLVar1 = *(LocalBlockPNTB **)&this->m_localPNTBs;
-    if (iVar3 == 0x1000) {
+    currentBlendValues = *(LocalBlockPNTB **)&this->m_localPNTBs;
+    if (iVar1 == 0x1000) {
       hclObjectSpaceMeshMeshDeformOperator::
       _executeCpu<hclObjectSpaceDeformer::LocalBlockPNTB,hclNSObjectSpaceDeformer::PackedBlockData,hclNSObjectSpaceDeformer::SIMDComponent,hclNSObjectSpaceDeformer::FloatComponent,hclNSObjectSpaceDeformer::FloatComponent,hclNSObjectSpaceDeformer::FloatComponent>
-                ((hclObjectSpaceMeshMeshDeformOperator *)this,pLVar1,param_1,param_2);
+                ((hclObjectSpaceMeshMeshDeformOperator *)this,currentBlendValues,inputMesh,bufferOut
+                );
     }
-    else if (iVar3 == 0x1100) {
+    else if (iVar1 == 0x1100) {
       hclObjectSpaceMeshMeshDeformOperator::
       _executeCpu<hclObjectSpaceDeformer::LocalBlockPNTB,hclNSObjectSpaceDeformer::PackedBlockData,hclNSObjectSpaceDeformer::SIMDComponent,hclNSObjectSpaceDeformer::SIMDComponent,hclNSObjectSpaceDeformer::FloatComponent,hclNSObjectSpaceDeformer::FloatComponent>
-                ((hclObjectSpaceMeshMeshDeformOperator *)this,pLVar1,param_1,param_2);
+                ((hclObjectSpaceMeshMeshDeformOperator *)this,currentBlendValues,inputMesh,bufferOut
+                );
     }
-    else if (iVar3 == 0x1110) {
+    else if (iVar1 == 0x1110) {
       hclObjectSpaceMeshMeshDeformOperator::
       _executeCpu<hclObjectSpaceDeformer::LocalBlockPNTB,hclNSObjectSpaceDeformer::PackedBlockData,hclNSObjectSpaceDeformer::SIMDComponent,hclNSObjectSpaceDeformer::SIMDComponent,hclNSObjectSpaceDeformer::SIMDComponent,hclNSObjectSpaceDeformer::FloatComponent>
-                ((hclObjectSpaceMeshMeshDeformOperator *)this,pLVar1,param_1,param_2);
+                ((hclObjectSpaceMeshMeshDeformOperator *)this,currentBlendValues,inputMesh,bufferOut
+                );
     }
-    else if (iVar3 == 0x1111) {
+    else if (iVar1 == 0x1111) {
       hclObjectSpaceMeshMeshDeformOperator::
       _executeCpu<hclObjectSpaceDeformer::LocalBlockPNTB,hclNSObjectSpaceDeformer::PackedBlockData,hclNSObjectSpaceDeformer::SIMDComponent,hclNSObjectSpaceDeformer::SIMDComponent,hclNSObjectSpaceDeformer::SIMDComponent,hclNSObjectSpaceDeformer::SIMDComponent>
-                ((hclObjectSpaceMeshMeshDeformOperator *)this,pLVar1,param_1,param_2);
+                ((hclObjectSpaceMeshMeshDeformOperator *)this,currentBlendValues,inputMesh,bufferOut
+                );
     }
     else {
       hclObjectSpaceMeshMeshDeformOperator::
       _executeCpu<hclObjectSpaceDeformer::LocalBlockPNTB,hclNSObjectSpaceDeformer::PackedBlockData,hclNSObjectSpaceDeformer::FloatComponent,hclNSObjectSpaceDeformer::FloatComponent,hclNSObjectSpaceDeformer::FloatComponent,hclNSObjectSpaceDeformer::FloatComponent>
-                ((hclObjectSpaceMeshMeshDeformOperator *)this,pLVar1,param_1,param_2);
+                ((hclObjectSpaceMeshMeshDeformOperator *)this,currentBlendValues,inputMesh,bufferOut
+                );
     }
   }
   if (this_00 != (hkMonitorStream *)0x0) {
@@ -1048,22 +1058,22 @@ hclObjectSpaceMeshMeshDeformPNTBOperator::executeCpu
 
 void __thiscall
 hclObjectSpaceMeshMeshDeformPNTBOperator::getBufferUsage
-          (hclObjectSpaceMeshMeshDeformPNTBOperator *this,hclBufferUsageTracker *param_1)
+          (hclObjectSpaceMeshMeshDeformPNTBOperator *this,hclBufferUsageTracker *tracker)
 
 {
-  hclBufferUsageTracker::flagTrianglesRead(param_1,(uint)this->_padding_);
-  hclBufferUsageTracker::flagAllVerticesRead(param_1,(uint)this->_padding_,COMPONENT_POSITION);
+  hclBufferUsageTracker::flagTrianglesRead(tracker,(uint)this->_padding_);
+  hclBufferUsageTracker::flagAllVerticesRead(tracker,(uint)this->_padding_,COMPONENT_POSITION);
   hclObjectSpaceDeformer::flagVerticesWritten
-            ((hclObjectSpaceDeformer *)&this->_padding_,param_1,
+            ((hclObjectSpaceDeformer *)&this->_padding_,tracker,
              *(uint *)((longlong)&this->_padding_ + 4),COMPONENT_POSITION);
   hclObjectSpaceDeformer::flagVerticesWritten
-            ((hclObjectSpaceDeformer *)&this->_padding_,param_1,
+            ((hclObjectSpaceDeformer *)&this->_padding_,tracker,
              *(uint *)((longlong)&this->_padding_ + 4),COMPONENT_NORMAL);
   hclObjectSpaceDeformer::flagVerticesWritten
-            ((hclObjectSpaceDeformer *)&this->_padding_,param_1,
+            ((hclObjectSpaceDeformer *)&this->_padding_,tracker,
              *(uint *)((longlong)&this->_padding_ + 4),COMPONENT_TANGENT);
   hclObjectSpaceDeformer::flagVerticesWritten
-            ((hclObjectSpaceDeformer *)&this->_padding_,param_1,
+            ((hclObjectSpaceDeformer *)&this->_padding_,tracker,
              *(uint *)((longlong)&this->_padding_ + 4),COMPONENT_BITANGENT);
   return;
 }

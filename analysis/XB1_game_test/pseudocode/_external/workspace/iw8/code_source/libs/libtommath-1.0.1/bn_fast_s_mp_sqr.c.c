@@ -7,32 +7,32 @@
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 
-int __cdecl fast_s_mp_sqr(mp_int *param_1,mp_int *param_2)
+int __cdecl fast_s_mp_sqr(mp_int *a,mp_int *b)
 
 {
   undefined1 auVar1 [16];
   int iVar2;
   uint *puVar3;
   undefined1 auVar4 [16];
-  uint uVar5;
-  undefined1 auVar6 [16];
-  int iVar7;
-  uint uVar8;
-  int iVar9;
-  longlong lVar10;
-  uint uVar11;
+  uint size;
+  undefined1 auVar5 [16];
+  int iVar6;
+  uint uVar7;
+  int iVar8;
+  longlong lVar9;
+  uint uVar10;
+  ulonglong uVar11;
   ulonglong uVar12;
-  ulonglong uVar13;
-  int iVar14;
-  uint uVar15;
-  ulonglong uVar16;
-  uint *puVar17;
-  undefined1 (*pauVar18) [16];
-  uint *puVar19;
+  int iVar13;
+  uint uVar14;
+  ulonglong uVar15;
+  uint *puVar16;
+  undefined1 (*pauVar17) [16];
+  uint *puVar18;
+  ulonglong uVar19;
   ulonglong uVar20;
-  ulonglong uVar21;
-  int iVar22;
-  ulonglong uVar23;
+  int iVar21;
+  ulonglong uVar22;
   undefined1 auStack_888 [32];
   uint local_868;
   mp_int *local_860;
@@ -44,108 +44,108 @@ int __cdecl fast_s_mp_sqr(mp_int *param_1,mp_int *param_2)
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStack_888;
-  uVar5 = param_1->used * 2;
-  local_868 = uVar5;
-  local_860 = param_1;
-  local_858 = param_2;
-  if (((int)uVar5 <= param_2->alloc) || (iVar7 = mp_grow(param_2,uVar5), iVar7 == 0)) {
-    uVar13 = 0;
-    uVar11 = uVar5;
-    if (0 < (int)uVar5) {
+  size = a->used * 2;
+  local_868 = size;
+  local_860 = a;
+  local_858 = b;
+  if (((int)size <= b->alloc) || (iVar6 = mp_grow(b,size), iVar6 == 0)) {
+    uVar12 = 0;
+    uVar10 = size;
+    if (0 < (int)size) {
       iVar2 = local_860->used;
       puVar3 = local_860->dp;
-      iVar7 = iVar2 + -1;
-      uVar16 = uVar13;
-      uVar21 = uVar13;
-      uVar23 = uVar13;
+      iVar6 = iVar2 + -1;
+      uVar15 = uVar12;
+      uVar20 = uVar12;
+      uVar22 = uVar12;
       do {
-        iVar22 = (int)uVar23;
-        iVar14 = iVar7;
-        if (iVar22 <= iVar7) {
-          iVar14 = iVar22;
+        iVar21 = (int)uVar22;
+        iVar13 = iVar6;
+        if (iVar21 <= iVar6) {
+          iVar13 = iVar21;
         }
-        iVar9 = iVar22 - iVar14;
-        uVar11 = iVar2 - iVar9;
-        puVar17 = puVar3 + iVar9;
-        puVar19 = puVar3 + iVar14;
-        if ((int)(iVar14 + 1U) <= (int)uVar11) {
-          uVar11 = iVar14 + 1U;
+        iVar8 = iVar21 - iVar13;
+        uVar10 = iVar2 - iVar8;
+        puVar16 = puVar3 + iVar8;
+        puVar18 = puVar3 + iVar13;
+        if ((int)(iVar13 + 1U) <= (int)uVar10) {
+          uVar10 = iVar13 + 1U;
         }
-        uVar15 = (iVar14 - iVar9) + 1 >> 1;
-        if ((int)uVar11 < (int)uVar15) {
-          uVar15 = uVar11;
+        uVar14 = (iVar13 - iVar8) + 1 >> 1;
+        if ((int)uVar10 < (int)uVar14) {
+          uVar14 = uVar10;
         }
-        uVar20 = uVar13;
-        if (0 < (int)uVar15) {
-          uVar12 = (ulonglong)uVar15;
+        uVar19 = uVar12;
+        if (0 < (int)uVar14) {
+          uVar11 = (ulonglong)uVar14;
           do {
-            uVar11 = *puVar19;
-            puVar19 = puVar19 + -1;
-            uVar15 = *puVar17;
-            puVar17 = puVar17 + 1;
-            uVar20 = uVar20 + (ulonglong)uVar11 * (ulonglong)uVar15;
-            uVar12 = uVar12 - 1;
-          } while (uVar12 != 0);
+            uVar10 = *puVar18;
+            puVar18 = puVar18 + -1;
+            uVar14 = *puVar16;
+            puVar16 = puVar16 + 1;
+            uVar19 = uVar19 + (ulonglong)uVar10 * (ulonglong)uVar14;
+            uVar11 = uVar11 - 1;
+          } while (uVar11 != 0);
         }
-        uVar20 = uVar21 + uVar20 * 2;
-        if ((uVar23 & 1) == 0) {
-          uVar20 = uVar20 + (ulonglong)puVar3[(longlong)iVar22 >> 1] *
-                            (ulonglong)puVar3[(longlong)iVar22 >> 1];
+        uVar19 = uVar20 + uVar19 * 2;
+        if ((uVar22 & 1) == 0) {
+          uVar19 = uVar19 + (ulonglong)puVar3[(longlong)iVar21 >> 1] *
+                            (ulonglong)puVar3[(longlong)iVar21 >> 1];
         }
-        uVar23 = (ulonglong)(iVar22 + 1);
-        uVar21 = uVar20 >> 0x1c;
-        local_848[uVar16] = (uint)uVar20 & 0xfffffff;
-        uVar16 = uVar16 + 1;
-        param_2 = local_858;
-        uVar11 = local_868;
-      } while ((longlong)uVar16 < (longlong)(int)uVar5);
+        uVar22 = (ulonglong)(iVar21 + 1);
+        uVar20 = uVar19 >> 0x1c;
+        local_848[uVar15] = (uint)uVar19 & 0xfffffff;
+        uVar15 = uVar15 + 1;
+        b = local_858;
+        uVar10 = local_868;
+      } while ((longlong)uVar15 < (longlong)(int)size);
     }
-    iVar7 = param_2->used;
-    pauVar18 = (undefined1 (*) [16])param_2->dp;
-    param_2->used = local_860->used * 2;
-    auVar6 = ___xmm_0fffffff0fffffff0fffffff0fffffff;
-    uVar15 = 0;
-    if (((0 < (int)uVar11) && (uVar15 = 0, 0xf < uVar11)) &&
-       (((undefined1 (*) [16])(local_848 + (int)(uVar11 - 1)) < pauVar18 ||
-        (*pauVar18 + (longlong)(int)(uVar11 - 1) * 4 < local_848)))) {
-      uVar8 = uVar11 & 0x8000000f;
-      if ((int)uVar8 < 0) {
-        uVar8 = (uVar8 - 1 | 0xfffffff0) + 1;
+    iVar6 = b->used;
+    pauVar17 = (undefined1 (*) [16])b->dp;
+    b->used = local_860->used * 2;
+    auVar5 = ___xmm_0fffffff0fffffff0fffffff0fffffff;
+    uVar14 = 0;
+    if (((0 < (int)uVar10) && (uVar14 = 0, 0xf < uVar10)) &&
+       (((undefined1 (*) [16])(local_848 + (int)(uVar10 - 1)) < pauVar17 ||
+        (*pauVar17 + (longlong)(int)(uVar10 - 1) * 4 < local_848)))) {
+      uVar7 = uVar10 & 0x8000000f;
+      if ((int)uVar7 < 0) {
+        uVar7 = (uVar7 - 1 | 0xfffffff0) + 1;
       }
-      uVar16 = uVar13;
+      uVar15 = uVar12;
       do {
-        auVar4 = vpand_avx(*(undefined1 (*) [16])(local_848 + uVar16),auVar6);
-        auVar1 = *(undefined1 (*) [16])(auStack_838 + uVar16 * 4);
-        *pauVar18 = auVar4;
-        auVar4 = vpand_avx(auVar1,auVar6);
-        auVar1 = *(undefined1 (*) [16])(auStack_828 + uVar16 * 4);
-        pauVar18[1] = auVar4;
-        auVar4 = vpand_avx(auVar1,auVar6);
-        auVar1 = *(undefined1 (*) [16])(auStack_818 + uVar16 * 4);
-        pauVar18[2] = auVar4;
-        auVar1 = vpand_avx(auVar1,auVar6);
-        pauVar18[3] = auVar1;
-        pauVar18 = pauVar18 + 4;
-        uVar15 = (int)uVar13 + 0x10;
-        uVar13 = (ulonglong)uVar15;
-        uVar16 = uVar16 + 0x10;
-      } while ((longlong)uVar16 < (longlong)(int)(uVar11 - uVar8));
+        auVar4 = vpand_avx(*(undefined1 (*) [16])(local_848 + uVar15),auVar5);
+        auVar1 = *(undefined1 (*) [16])(auStack_838 + uVar15 * 4);
+        *pauVar17 = auVar4;
+        auVar4 = vpand_avx(auVar1,auVar5);
+        auVar1 = *(undefined1 (*) [16])(auStack_828 + uVar15 * 4);
+        pauVar17[1] = auVar4;
+        auVar4 = vpand_avx(auVar1,auVar5);
+        auVar1 = *(undefined1 (*) [16])(auStack_818 + uVar15 * 4);
+        pauVar17[2] = auVar4;
+        auVar1 = vpand_avx(auVar1,auVar5);
+        pauVar17[3] = auVar1;
+        pauVar17 = pauVar17 + 4;
+        uVar14 = (int)uVar12 + 0x10;
+        uVar12 = (ulonglong)uVar14;
+        uVar15 = uVar15 + 0x10;
+      } while ((longlong)uVar15 < (longlong)(int)(uVar10 - uVar7));
     }
-    lVar10 = (longlong)(int)uVar15;
-    for (; lVar10 < (int)uVar5; lVar10 = lVar10 + 1) {
-      *(uint *)*pauVar18 = local_848[lVar10] & 0xfffffff;
-      pauVar18 = (undefined1 (*) [16])(*pauVar18 + 4);
-      uVar15 = uVar5;
+    lVar9 = (longlong)(int)uVar14;
+    for (; lVar9 < (int)size; lVar9 = lVar9 + 1) {
+      *(uint *)*pauVar17 = local_848[lVar9] & 0xfffffff;
+      pauVar17 = (undefined1 (*) [16])(*pauVar17 + 4);
+      uVar14 = size;
     }
-    if ((int)uVar15 < iVar7) {
-      for (lVar10 = (longlong)(int)(iVar7 - uVar15); lVar10 != 0; lVar10 = lVar10 + -1) {
-        *(undefined4 *)*pauVar18 = 0;
-        pauVar18 = (undefined1 (*) [16])(*pauVar18 + 4);
+    if ((int)uVar14 < iVar6) {
+      for (lVar9 = (longlong)(int)(iVar6 - uVar14); lVar9 != 0; lVar9 = lVar9 + -1) {
+        *(undefined4 *)*pauVar17 = 0;
+        pauVar17 = (undefined1 (*) [16])(*pauVar17 + 4);
       }
     }
-    mp_clamp(param_2);
-    iVar7 = 0;
+    mp_clamp(b);
+    iVar6 = 0;
   }
-  return iVar7;
+  return iVar6;
 }
 

@@ -94,7 +94,7 @@ void __thiscall ComGameModeAppMP::ShutdownGameMode(ComGameModeAppMP *this)
 
 // 141425090  RunFrameHeadless  (qcommon_mp/com_gamemode_app_mp.cpp:171)
 
-void __thiscall ComGameModeAppMP::RunFrameHeadless(ComGameModeAppMP *this,int param_1)
+void __thiscall ComGameModeAppMP::RunFrameHeadless(ComGameModeAppMP *this,int msec)
 
 {
   return;
@@ -104,7 +104,7 @@ void __thiscall ComGameModeAppMP::RunFrameHeadless(ComGameModeAppMP *this,int pa
 // 141424F80  EquipWeaponRiotShield  (qcommon_mp/com_gamemode_app_mp.cpp:179)
 
 void __thiscall
-ComGameModeAppMP::EquipWeaponRiotShield(ComGameModeAppMP *this,Weapon *param_1,int param_2)
+ComGameModeAppMP::EquipWeaponRiotShield(ComGameModeAppMP *this,Weapon *weapon,int clientNum)
 
 {
   return;
@@ -113,7 +113,7 @@ ComGameModeAppMP::EquipWeaponRiotShield(ComGameModeAppMP *this,Weapon *param_1,i
 
 // 1414250A0  SetupWeaponDefDevGui  (qcommon_mp/com_gamemode_app_mp.cpp:186)
 
-void __thiscall ComGameModeAppMP::SetupWeaponDefDevGui(ComGameModeAppMP *this,Weapon *param_1)
+void __thiscall ComGameModeAppMP::SetupWeaponDefDevGui(ComGameModeAppMP *this,Weapon *weapon)
 
 {
   return;

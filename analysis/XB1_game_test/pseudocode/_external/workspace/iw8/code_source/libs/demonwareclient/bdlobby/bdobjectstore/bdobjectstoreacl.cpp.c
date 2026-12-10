@@ -3,14 +3,14 @@
 // 1435D0B70  bdObjectStoreACL  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdobjectstore/bdobjectstoreacl.cpp:15)
 
 bdObjectStoreACL * __thiscall
-bdObjectStoreACL::bdObjectStoreACL(bdObjectStoreACL *this,bdObjectStoreACLType param_1)
+bdObjectStoreACL::bdObjectStoreACL(bdObjectStoreACL *this,bdObjectStoreACLType aclType)
 
 {
   undefined3 in_register_00000011;
   bdObjectStoreACL bVar1;
   
   bVar1._1_3_ = in_register_00000011;
-  bVar1.m_aclType = param_1;
+  bVar1.m_aclType = aclType;
   *this = bVar1;
   return this;
 }
@@ -21,17 +21,17 @@ bdObjectStoreACL::bdObjectStoreACL(bdObjectStoreACL *this,bdObjectStoreACLType p
 // global publicACLString 14873adc8 HighGlobal char * (8)
 
 bdObjectStoreACL * __thiscall
-bdObjectStoreACL::bdObjectStoreACL(bdObjectStoreACL *this,char *param_1)
+bdObjectStoreACL::bdObjectStoreACL(bdObjectStoreACL *this,char *aclString)
 
 {
   int iVar1;
   
-  iVar1 = strncmp(privateACLString,param_1,100);
+  iVar1 = strncmp(privateACLString,aclString,100);
   if (iVar1 == 0) {
     *this = (bdObjectStoreACL)0x1;
     return this;
   }
-  iVar1 = strncmp(publicACLString,param_1,100);
+  iVar1 = strncmp(publicACLString,aclString,100);
   if (iVar1 == 0) {
     *this = (bdObjectStoreACL)0x0;
     return this;
@@ -77,14 +77,14 @@ void __thiscall bdObjectStoreACL::reset(bdObjectStoreACL *this)
 // global privateACLString 14873adc0 HighGlobal char * (8)
 // global publicACLString 14873adc8 HighGlobal char * (8)
 
-bool __cdecl bdObjectStoreACL::validateString(char *param_1)
+bool __cdecl bdObjectStoreACL::validateString(char *aclBuffer)
 
 {
   int iVar1;
   
-  iVar1 = strncmp(privateACLString,param_1,100);
+  iVar1 = strncmp(privateACLString,aclBuffer,100);
   if (iVar1 != 0) {
-    iVar1 = strncmp(publicACLString,param_1,100);
+    iVar1 = strncmp(publicACLString,aclBuffer,100);
     if (iVar1 != 0) {
       return false;
     }

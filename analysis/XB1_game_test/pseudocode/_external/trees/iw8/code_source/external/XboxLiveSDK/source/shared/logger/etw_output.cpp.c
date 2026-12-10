@@ -32,7 +32,7 @@ void __thiscall xbox::services::etw_output::~etw_output(etw_output *this)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __thiscall xbox::services::etw_output::add_log(etw_output *this,log_entry *param_1)
+void __thiscall xbox::services::etw_output::add_log(etw_output *this,log_entry *entry)
 
 {
   log_level lVar1;
@@ -40,10 +40,10 @@ void __thiscall xbox::services::etw_output::add_log(etw_output *this,log_entry *
   bool bVar3;
   bool bVar4;
   basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar5;
-  void *pvVar6;
-  ulonglong uVar7;
-  bool bVar8;
-  basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar9;
+  void *ptr;
+  ulonglong size;
+  bool bVar6;
+  basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar7;
   undefined1 auStack_58 [32];
   undefined4 local_38;
   void *local_30 [3];
@@ -51,8 +51,8 @@ void __thiscall xbox::services::etw_output::add_log(etw_output *this,log_entry *
   ulonglong local_10;
   
   local_10 = __security_cookie ^ (ulonglong)auStack_58;
-  lVar1 = param_1->m_logLevel;
-  bVar8 = false;
+  lVar1 = entry->m_logLevel;
+  bVar6 = false;
   bVar4 = false;
   bVar3 = false;
   bVar2 = false;
@@ -60,31 +60,31 @@ void __thiscall xbox::services::etw_output::add_log(etw_output *this,log_entry *
   if (lVar1 == error) {
     if (((byte)Microsoft_Xbox_Services_TracingEnableBits[0] & 8) != 0) {
       pbVar5 = std::basic_stringstream<char,std::char_traits<char>,std::allocator<char>_>::str
-                         (&param_1->m_message,
+                         (&entry->m_message,
                           (basic_string<char,std::char_traits<char>,std::allocator<char>_> *)
                           local_30);
-      bVar8 = true;
+      bVar6 = true;
       if (0xf < *(ulonglong *)&pbVar5->field_0x18) {
         pbVar5 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)pbVar5;
       }
-      pbVar9 = &param_1->m_category;
-      if (0xf < *(ulonglong *)&(param_1->m_category).field_0x18) {
-        pbVar9 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)pbVar9;
+      pbVar7 = &entry->m_category;
+      if (0xf < *(ulonglong *)&(entry->m_category).field_0x18) {
+        pbVar7 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)pbVar7;
       }
-      Template_ss(Microsoft_Xbox_Services_TracingHandle,&XSAPI_Error,(char *)pbVar9,(char *)pbVar5);
+      Template_ss(Microsoft_Xbox_Services_TracingHandle,&XSAPI_Error,(char *)pbVar7,(char *)pbVar5);
     }
-    if (!bVar8) {
+    if (!bVar6) {
       return;
     }
     if (local_18 < 0x10) {
       return;
     }
-    uVar7 = local_18 + 1;
-    pvVar6 = local_30[0];
-    if (0xfff < uVar7) {
-      pvVar6 = *(void **)((longlong)local_30[0] + -8);
-      uVar7 = local_18 + 0x28;
-      if (0x1f < (ulonglong)((longlong)local_30[0] + (-8 - (longlong)pvVar6))) {
+    size = local_18 + 1;
+    ptr = local_30[0];
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)local_30[0] + -8);
+      size = local_18 + 0x28;
+      if (0x1f < (ulonglong)((longlong)local_30[0] + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
@@ -93,18 +93,18 @@ void __thiscall xbox::services::etw_output::add_log(etw_output *this,log_entry *
   else if (lVar1 == warn) {
     if (((byte)Microsoft_Xbox_Services_TracingEnableBits[0] & 4) != 0) {
       pbVar5 = std::basic_stringstream<char,std::char_traits<char>,std::allocator<char>_>::str
-                         (&param_1->m_message,
+                         (&entry->m_message,
                           (basic_string<char,std::char_traits<char>,std::allocator<char>_> *)
                           local_30);
       bVar4 = true;
       if (0xf < *(ulonglong *)&pbVar5->field_0x18) {
         pbVar5 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)pbVar5;
       }
-      pbVar9 = &param_1->m_category;
-      if (0xf < *(ulonglong *)&(param_1->m_category).field_0x18) {
-        pbVar9 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)pbVar9;
+      pbVar7 = &entry->m_category;
+      if (0xf < *(ulonglong *)&(entry->m_category).field_0x18) {
+        pbVar7 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)pbVar7;
       }
-      Template_ss(Microsoft_Xbox_Services_TracingHandle,&XSAPI_Warn,(char *)pbVar9,(char *)pbVar5);
+      Template_ss(Microsoft_Xbox_Services_TracingHandle,&XSAPI_Warn,(char *)pbVar7,(char *)pbVar5);
     }
     if (!bVar4) {
       return;
@@ -112,11 +112,11 @@ void __thiscall xbox::services::etw_output::add_log(etw_output *this,log_entry *
     if (local_18 < 0x10) {
       return;
     }
-    uVar7 = local_18 + 1;
-    pvVar6 = local_30[0];
-    if (0xfff < uVar7) {
-      uVar7 = local_18 + 0x28;
-      pvVar6 = *(void **)((longlong)local_30[0] + -8);
+    size = local_18 + 1;
+    ptr = local_30[0];
+    if (0xfff < size) {
+      size = local_18 + 0x28;
+      ptr = *(void **)((longlong)local_30[0] + -8);
       if (0x1f < (ulonglong)
                  ((longlong)local_30[0] + (-8 - (longlong)*(void **)((longlong)local_30[0] + -8))))
       {
@@ -128,18 +128,18 @@ void __thiscall xbox::services::etw_output::add_log(etw_output *this,log_entry *
   else if (lVar1 == info) {
     if (((byte)Microsoft_Xbox_Services_TracingEnableBits[0] & 2) != 0) {
       pbVar5 = std::basic_stringstream<char,std::char_traits<char>,std::allocator<char>_>::str
-                         (&param_1->m_message,
+                         (&entry->m_message,
                           (basic_string<char,std::char_traits<char>,std::allocator<char>_> *)
                           local_30);
       bVar3 = true;
       if (0xf < *(ulonglong *)&pbVar5->field_0x18) {
         pbVar5 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)pbVar5;
       }
-      pbVar9 = &param_1->m_category;
-      if (0xf < *(ulonglong *)&(param_1->m_category).field_0x18) {
-        pbVar9 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)pbVar9;
+      pbVar7 = &entry->m_category;
+      if (0xf < *(ulonglong *)&(entry->m_category).field_0x18) {
+        pbVar7 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)pbVar7;
       }
-      Template_ss(Microsoft_Xbox_Services_TracingHandle,&XSAPI_Info,(char *)pbVar9,(char *)pbVar5);
+      Template_ss(Microsoft_Xbox_Services_TracingHandle,&XSAPI_Info,(char *)pbVar7,(char *)pbVar5);
     }
     if (!bVar3) {
       return;
@@ -147,11 +147,11 @@ void __thiscall xbox::services::etw_output::add_log(etw_output *this,log_entry *
     if (local_18 < 0x10) {
       return;
     }
-    uVar7 = local_18 + 1;
-    pvVar6 = local_30[0];
-    if (0xfff < uVar7) {
-      uVar7 = local_18 + 0x28;
-      pvVar6 = *(void **)((longlong)local_30[0] + -8);
+    size = local_18 + 1;
+    ptr = local_30[0];
+    if (0xfff < size) {
+      size = local_18 + 0x28;
+      ptr = *(void **)((longlong)local_30[0] + -8);
       if (0x1f < (ulonglong)
                  ((longlong)local_30[0] + (-8 - (longlong)*(void **)((longlong)local_30[0] + -8))))
       {
@@ -166,18 +166,18 @@ void __thiscall xbox::services::etw_output::add_log(etw_output *this,log_entry *
     }
     if (((byte)Microsoft_Xbox_Services_TracingEnableBits[0] & 1) != 0) {
       pbVar5 = std::basic_stringstream<char,std::char_traits<char>,std::allocator<char>_>::str
-                         (&param_1->m_message,
+                         (&entry->m_message,
                           (basic_string<char,std::char_traits<char>,std::allocator<char>_> *)
                           local_30);
       bVar2 = true;
       if (0xf < *(ulonglong *)&pbVar5->field_0x18) {
         pbVar5 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)pbVar5;
       }
-      pbVar9 = &param_1->m_category;
-      if (0xf < *(ulonglong *)&(param_1->m_category).field_0x18) {
-        pbVar9 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)pbVar9;
+      pbVar7 = &entry->m_category;
+      if (0xf < *(ulonglong *)&(entry->m_category).field_0x18) {
+        pbVar7 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)pbVar7;
       }
-      Template_ss(Microsoft_Xbox_Services_TracingHandle,&XSAPI_Verbose,(char *)pbVar9,(char *)pbVar5
+      Template_ss(Microsoft_Xbox_Services_TracingHandle,&XSAPI_Verbose,(char *)pbVar7,(char *)pbVar5
                  );
     }
     if (!bVar2) {
@@ -186,11 +186,11 @@ void __thiscall xbox::services::etw_output::add_log(etw_output *this,log_entry *
     if (local_18 < 0x10) {
       return;
     }
-    uVar7 = local_18 + 1;
-    pvVar6 = local_30[0];
-    if (0xfff < uVar7) {
-      uVar7 = local_18 + 0x28;
-      pvVar6 = *(void **)((longlong)local_30[0] + -8);
+    size = local_18 + 1;
+    ptr = local_30[0];
+    if (0xfff < size) {
+      size = local_18 + 0x28;
+      ptr = *(void **)((longlong)local_30[0] + -8);
       if (0x1f < (ulonglong)
                  ((longlong)local_30[0] + (-8 - (longlong)*(void **)((longlong)local_30[0] + -8))))
       {
@@ -199,7 +199,7 @@ void __thiscall xbox::services::etw_output::add_log(etw_output *this,log_entry *
       }
     }
   }
-  ::operator_delete(pvVar6,uVar7);
+  ::operator_delete(ptr,size);
   return;
 }
 
@@ -209,7 +209,7 @@ void __thiscall xbox::services::etw_output::add_log(etw_output *this,log_entry *
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-ulong __cdecl Template_ss(ulong64 param_1,_EVENT_DESCRIPTOR *param_2,char *param_3,char *param_4)
+ulong __cdecl Template_ss(ulong64 RegHandle,_EVENT_DESCRIPTOR *Descriptor,char *_Arg0,char *_Arg1)
 
 {
   ULONG UVar1;
@@ -224,36 +224,36 @@ ulong __cdecl Template_ss(ulong64 param_1,_EVENT_DESCRIPTOR *param_2,char *param
   
   local_18 = __security_cookie ^ (ulonglong)auStack_58;
   lVar2 = -1;
-  if (param_3 == (char *)0x0) {
+  if (_Arg0 == (char *)0x0) {
     local_38.Size = 5;
   }
   else {
     lVar3 = -1;
     do {
       lVar3 = lVar3 + 1;
-    } while (param_3[lVar3] != '\0');
+    } while (_Arg0[lVar3] != '\0');
     local_38.Size = (int)lVar3 + 1;
   }
   local_38.Ptr = (ULONGLONG)"NULL";
-  if (param_3 != (char *)0x0) {
-    local_38.Ptr = (ULONGLONG)param_3;
+  if (_Arg0 != (char *)0x0) {
+    local_38.Ptr = (ULONGLONG)_Arg0;
   }
   local_38.Reserved = 0;
-  if (param_4 == (char *)0x0) {
+  if (_Arg1 == (char *)0x0) {
     local_20 = 5;
   }
   else {
     do {
       lVar2 = lVar2 + 1;
-    } while (param_4[lVar2] != '\0');
+    } while (_Arg1[lVar2] != '\0');
     local_20 = (int)lVar2 + 1;
   }
   local_1c = 0;
   local_28 = "NULL";
-  if (param_4 != (char *)0x0) {
-    local_28 = param_4;
+  if (_Arg1 != (char *)0x0) {
+    local_28 = _Arg1;
   }
-  UVar1 = EventWrite(param_1,(PCEVENT_DESCRIPTOR)param_2,2,&local_38);
+  UVar1 = EventWrite(RegHandle,(PCEVENT_DESCRIPTOR)Descriptor,2,&local_38);
   return UVar1;
 }
 

@@ -20,7 +20,7 @@ ClConfigStrings * __cdecl ClConfigStrings::GetClConfigStrings(void)
 // global ms_clConfigStrings 150a97d38 HighGlobal ClConfigStrings * (8)
 // global ms_allocatedType 150a97d30 HighGlobal GameModeType (1)
 
-void __cdecl ClConfigStrings::AllocateMemory<ClConfigStringsMP>(HunkUser *param_1)
+void __cdecl ClConfigStrings::AllocateMemory<ClConfigStringsMP>(HunkUser *hunkUser)
 
 {
   ClConfigStringsMP *this;
@@ -37,7 +37,7 @@ void __cdecl ClConfigStrings::AllocateMemory<ClConfigStringsMP>(HunkUser *param_
                        ASSERT_TYPE_ASSERT,"(ms_allocatedType == GameModeType::NONE)",
                        "%s\n\tCreating ClConfigStrings when still marked as allocated");
   }
-  this = Mem_HunkUser_AllocInternal(param_1,0x24fe0,8,"ClConfigStrings::AllocateMemory");
+  this = Mem_HunkUser_AllocInternal(hunkUser,0x24fe0,8,"ClConfigStrings::AllocateMemory");
   ms_clConfigStrings = (ClConfigStrings *)ClConfigStringsMP::ClConfigStringsMP(this);
   ms_allocatedType = MP;
   return;
@@ -48,7 +48,7 @@ void __cdecl ClConfigStrings::AllocateMemory<ClConfigStringsMP>(HunkUser *param_
 // global ms_clConfigStrings 150a97d38 HighGlobal ClConfigStrings * (8)
 // global ms_allocatedType 150a97d30 HighGlobal GameModeType (1)
 
-void __cdecl ClConfigStrings::AllocateMemory<ClConfigStringsSP>(HunkUser *param_1)
+void __cdecl ClConfigStrings::AllocateMemory<ClConfigStringsSP>(HunkUser *hunkUser)
 
 {
   ClConfigStringsSP *this;
@@ -65,7 +65,7 @@ void __cdecl ClConfigStrings::AllocateMemory<ClConfigStringsSP>(HunkUser *param_
                        ASSERT_TYPE_ASSERT,"(ms_allocatedType == GameModeType::NONE)",
                        "%s\n\tCreating ClConfigStrings when still marked as allocated");
   }
-  this = Mem_HunkUser_AllocInternal(param_1,0x6068,8,"ClConfigStrings::AllocateMemory");
+  this = Mem_HunkUser_AllocInternal(hunkUser,0x6068,8,"ClConfigStrings::AllocateMemory");
   ms_clConfigStrings = (ClConfigStrings *)ClConfigStringsSP::ClConfigStringsSP(this);
   ms_allocatedType = SP;
   return;
@@ -193,7 +193,7 @@ void __thiscall ClConfigStrings::~ClConfigStrings(ClConfigStrings *this)
 
 // 141A01410  GetConfigString  (client/cl_configstrings.cpp:89)
 
-char * __thiscall ClConfigStrings::GetConfigString(ClConfigStrings *this,int param_1)
+char * __thiscall ClConfigStrings::GetConfigString(ClConfigStrings *this,int configStringIndex)
 
 {
   char *pcVar1;
@@ -208,7 +208,7 @@ char * __thiscall ClConfigStrings::GetConfigString(ClConfigStrings *this,int par
 // 141A01320  CL_GetConfigString  (client/cl_configstrings.cpp:96)
 // global ms_clConfigStrings 150a97d38 HighGlobal ClConfigStrings * (8)
 
-char * __cdecl CL_GetConfigString(int param_1)
+char * __cdecl CL_GetConfigString(int configStringIndex)
 
 {
   char *pcVar1;
@@ -222,7 +222,7 @@ char * __cdecl CL_GetConfigString(int param_1)
                     /* WARNING: Could not recover jumptable at 0x000141a0137a. Too many branches */
                     /* WARNING: Treating indirect jump as call */
   pcVar1 = (char *)(**(code **)((longlong)*ClConfigStrings::ms_clConfigStrings + 0x50))
-                             (ClConfigStrings::ms_clConfigStrings,param_1);
+                             (ClConfigStrings::ms_clConfigStrings,configStringIndex);
   return pcVar1;
 }
 

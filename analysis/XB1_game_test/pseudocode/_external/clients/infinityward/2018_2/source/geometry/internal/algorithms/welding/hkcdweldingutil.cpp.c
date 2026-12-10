@@ -6,8 +6,8 @@
 
 void __cdecl
 hkcdWeldingUtil::applyModifiedNormal
-          (hkVector4f *param_1,bool param_2,hkSimdFloat32 *param_3,hkSimdFloat32 *param_4,
-          hkcdManifold4 *param_5)
+          (hkVector4f *newNormalAndDistance,bool offsetDistance,hkSimdFloat32 *radiusA,
+          hkSimdFloat32 *radiusB,hkcdManifold4 *manifoldBInOut)
 
 {
   float *pfVar1;
@@ -35,20 +35,20 @@ hkcdWeldingUtil::applyModifiedNormal
   undefined1 auVar23 [16];
   
   _Var10 = g_vectorfConstants[0x29];
-  auVar3 = *(undefined1 (*) [16])(param_1->m_quad).m128_f32;
-  _Var4 = (param_5->m_normal).m_quad;
+  auVar3 = *(undefined1 (*) [16])(newNormalAndDistance->m_quad).m128_f32;
+  _Var4 = (manifoldBInOut->m_normal).m_quad;
   auVar5 = vcmpps_avx(auVar3,(undefined1  [16])_Var4,0);
   auVar5 = vpand_avx(hkVector4fComparison_maskToComparison32._112_16_,auVar5);
   if ((hkVector4fComparison_maskToComparison32._112_16_ & ~auVar5) != (undefined1  [16])0x0) {
-    auVar5 = *(undefined1 (*) [16])(param_3->m_real).m128_f32;
+    auVar5 = *(undefined1 (*) [16])(radiusA->m_real).m128_f32;
     auVar6 = vdpps_avx((undefined1  [16])_Var4,auVar3,0x7f);
-    auVar22._0_4_ = (param_4->m_real).m128_f32[0] + auVar5._0_4_;
-    auVar22._4_4_ = (param_4->m_real).m128_f32[1] + auVar5._4_4_;
-    auVar22._8_4_ = (param_4->m_real).m128_f32[2] + auVar5._8_4_;
-    auVar22._12_4_ = (param_4->m_real).m128_f32[3] + auVar5._12_4_;
+    auVar22._0_4_ = (radiusB->m_real).m128_f32[0] + auVar5._0_4_;
+    auVar22._4_4_ = (radiusB->m_real).m128_f32[1] + auVar5._4_4_;
+    auVar22._8_4_ = (radiusB->m_real).m128_f32[2] + auVar5._8_4_;
+    auVar22._12_4_ = (radiusB->m_real).m128_f32[3] + auVar5._12_4_;
     _Var4 = g_vectorfConstants[5];
-    if (param_2) {
-      fVar2 = param_5->m_minimumDistance;
+    if (offsetDistance) {
+      fVar2 = manifoldBInOut->m_minimumDistance;
       auVar15._0_4_ = (fVar2 + auVar22._0_4_) * ABS(auVar6._0_4_);
       auVar15._4_4_ = (fVar2 + auVar22._4_4_) * ABS(auVar6._4_4_);
       auVar15._8_4_ = (fVar2 + auVar22._8_4_) * ABS(auVar6._8_4_);
@@ -58,36 +58,37 @@ hkcdWeldingUtil::applyModifiedNormal
       _Var4 = (__m128)vsubps_avx(auVar23,auVar15);
     }
     iVar11 = 4;
-    if (param_5->m_numPoints < 4) {
-      iVar11 = param_5->m_numPoints;
+    if (manifoldBInOut->m_numPoints < 4) {
+      iVar11 = manifoldBInOut->m_numPoints;
     }
     _Var21 = g_vectorfConstants[0x24];
     if (0 < iVar11) {
       lVar13 = ((longlong)iVar11 - 1U >> 2) + 1;
-      auVar23._0_4_ = (param_4->m_real).m128_f32[0] + _Var4.m128_f32[0];
-      auVar23._4_4_ = (param_4->m_real).m128_f32[1] + _Var4.m128_f32[1];
-      auVar23._8_4_ = (param_4->m_real).m128_f32[2] + _Var4.m128_f32[2];
-      auVar23._12_4_ = (param_4->m_real).m128_f32[3] + _Var4.m128_f32[3];
-      p_Var12 = &param_5->m_positions[2].m_quad;
+      auVar23._0_4_ = (radiusB->m_real).m128_f32[0] + _Var4.m128_f32[0];
+      auVar23._4_4_ = (radiusB->m_real).m128_f32[1] + _Var4.m128_f32[1];
+      auVar23._8_4_ = (radiusB->m_real).m128_f32[2] + _Var4.m128_f32[2];
+      auVar23._12_4_ = (radiusB->m_real).m128_f32[3] + _Var4.m128_f32[3];
+      p_Var12 = &manifoldBInOut->m_positions[2].m_quad;
       iVar11 = 0;
       do {
-        pfVar1 = param_5->m_distances + iVar11;
+        pfVar1 = manifoldBInOut->m_distances + iVar11;
         auVar16._0_4_ = auVar5._0_4_ + *pfVar1;
         auVar16._4_4_ = auVar5._4_4_ + pfVar1[1];
         auVar16._8_4_ = auVar5._8_4_ + pfVar1[2];
         auVar16._12_4_ = auVar5._12_4_ + pfVar1[3];
-        pfVar1 = param_5->m_distances + iVar11;
+        pfVar1 = manifoldBInOut->m_distances + iVar11;
         auVar14._0_4_ = (auVar22._0_4_ + *pfVar1) * ABS(auVar6._0_4_);
         auVar14._4_4_ = (auVar22._4_4_ + pfVar1[1]) * ABS(auVar6._4_4_);
         auVar14._8_4_ = (auVar22._8_4_ + pfVar1[2]) * ABS(auVar6._8_4_);
         auVar14._12_4_ = (auVar22._12_4_ + pfVar1[3]) * ABS(auVar6._12_4_);
         auVar14 = vsubps_avx(auVar14,auVar23);
         auVar15 = vshufps_avx(auVar16,auVar16,0);
-        fVar2 = (param_5->m_normal).m_quad.m128_f32[1];
-        fVar7 = (param_5->m_normal).m_quad.m128_f32[2];
-        fVar8 = (param_5->m_normal).m_quad.m128_f32[3];
+        fVar2 = (manifoldBInOut->m_normal).m_quad.m128_f32[1];
+        fVar7 = (manifoldBInOut->m_normal).m_quad.m128_f32[2];
+        fVar8 = (manifoldBInOut->m_normal).m_quad.m128_f32[3];
         p_Var12[-2].m128_f32[0] =
-             auVar15._0_4_ * (param_5->m_normal).m_quad.m128_f32[0] + p_Var12[-2].m128_f32[0];
+             auVar15._0_4_ * (manifoldBInOut->m_normal).m_quad.m128_f32[0] + p_Var12[-2].m128_f32[0]
+        ;
         *(float *)((longlong)p_Var12 + -0x1c) =
              auVar15._4_4_ * fVar2 + *(float *)((longlong)p_Var12 + -0x1c);
         *(float *)((longlong)p_Var12 + -0x18) =
@@ -95,11 +96,12 @@ hkcdWeldingUtil::applyModifiedNormal
         *(float *)((longlong)p_Var12 + -0x14) =
              auVar15._12_4_ * fVar8 + *(float *)((longlong)p_Var12 + -0x14);
         auVar15 = vshufps_avx(auVar16,auVar16,0x55);
-        fVar2 = (param_5->m_normal).m_quad.m128_f32[1];
-        fVar7 = (param_5->m_normal).m_quad.m128_f32[2];
-        fVar8 = (param_5->m_normal).m_quad.m128_f32[3];
+        fVar2 = (manifoldBInOut->m_normal).m_quad.m128_f32[1];
+        fVar7 = (manifoldBInOut->m_normal).m_quad.m128_f32[2];
+        fVar8 = (manifoldBInOut->m_normal).m_quad.m128_f32[3];
         p_Var12[-1].m128_f32[0] =
-             auVar15._0_4_ * (param_5->m_normal).m_quad.m128_f32[0] + p_Var12[-1].m128_f32[0];
+             auVar15._0_4_ * (manifoldBInOut->m_normal).m_quad.m128_f32[0] + p_Var12[-1].m128_f32[0]
+        ;
         *(float *)((longlong)p_Var12 + -0xc) =
              auVar15._4_4_ * fVar2 + *(float *)((longlong)p_Var12 + -0xc);
         *(float *)((longlong)p_Var12 + -8) =
@@ -107,20 +109,20 @@ hkcdWeldingUtil::applyModifiedNormal
         *(float *)((longlong)p_Var12 + -4) =
              auVar15._12_4_ * fVar8 + *(float *)((longlong)p_Var12 + -4);
         auVar15 = vshufps_avx(auVar16,auVar16,0xaa);
-        fVar2 = (param_5->m_normal).m_quad.m128_f32[1];
-        fVar7 = (param_5->m_normal).m_quad.m128_f32[2];
-        fVar8 = (param_5->m_normal).m_quad.m128_f32[3];
+        fVar2 = (manifoldBInOut->m_normal).m_quad.m128_f32[1];
+        fVar7 = (manifoldBInOut->m_normal).m_quad.m128_f32[2];
+        fVar8 = (manifoldBInOut->m_normal).m_quad.m128_f32[3];
         p_Var12->m128_f32[0] =
-             auVar15._0_4_ * (param_5->m_normal).m_quad.m128_f32[0] + p_Var12->m128_f32[0];
+             auVar15._0_4_ * (manifoldBInOut->m_normal).m_quad.m128_f32[0] + p_Var12->m128_f32[0];
         p_Var12->m128_f32[1] = auVar15._4_4_ * fVar2 + p_Var12->m128_f32[1];
         p_Var12->m128_f32[2] = auVar15._8_4_ * fVar7 + p_Var12->m128_f32[2];
         p_Var12->m128_f32[3] = auVar15._12_4_ * fVar8 + p_Var12->m128_f32[3];
         auVar15 = vshufps_avx(auVar16,auVar16,0xff);
-        fVar2 = (param_5->m_normal).m_quad.m128_f32[1];
-        fVar7 = (param_5->m_normal).m_quad.m128_f32[2];
-        fVar8 = (param_5->m_normal).m_quad.m128_f32[3];
+        fVar2 = (manifoldBInOut->m_normal).m_quad.m128_f32[1];
+        fVar7 = (manifoldBInOut->m_normal).m_quad.m128_f32[2];
+        fVar8 = (manifoldBInOut->m_normal).m_quad.m128_f32[3];
         p_Var12[1].m128_f32[0] =
-             auVar15._0_4_ * (param_5->m_normal).m_quad.m128_f32[0] + p_Var12[1].m128_f32[0];
+             auVar15._0_4_ * (manifoldBInOut->m_normal).m_quad.m128_f32[0] + p_Var12[1].m128_f32[0];
         *(float *)((longlong)p_Var12 + 0x14) =
              auVar15._4_4_ * fVar2 + *(float *)((longlong)p_Var12 + 0x14);
         *(float *)((longlong)p_Var12 + 0x18) =
@@ -162,7 +164,7 @@ hkcdWeldingUtil::applyModifiedNormal
         auVar15 = vsubps_avx(auVar14,auVar5);
         auVar15 = vmaxps_avx(auVar15,(undefined1  [16])_Var10);
         _Var21.m128_f32 = (float  [4])vminps_avx(_Var21.m128_f32,auVar15);
-        *(undefined1 (*) [16])(param_5->m_distances + iVar11) = auVar15;
+        *(undefined1 (*) [16])(manifoldBInOut->m_distances + iVar11) = auVar15;
         lVar13 = lVar13 + -1;
         p_Var12 = p_Var12 + 4;
         iVar11 = iVar11 + 4;
@@ -172,8 +174,8 @@ hkcdWeldingUtil::applyModifiedNormal
     auVar5 = vminps_avx(auVar5,(undefined1  [16])_Var21);
     auVar6 = vshufps_avx(auVar5,auVar5,0xb1);
     auVar5 = vminps_avx(auVar5,auVar6);
-    param_5->m_minimumDistance = auVar5._0_4_;
-    *(undefined1 (*) [16])(param_5->m_normal).m_quad.m128_f32 = auVar3;
+    manifoldBInOut->m_minimumDistance = auVar5._0_4_;
+    *(undefined1 (*) [16])(manifoldBInOut->m_normal).m_quad.m128_f32 = auVar3;
   }
   return;
 }
@@ -190,9 +192,9 @@ hkcdWeldingUtil::applyModifiedNormal
 hkResult __cdecl
 hkcdWeldingUtil::motionWeldCvxVsCvx
           (_func___cdecl_GetClosestPointStatus_void_ptr_void_ptr_GetClosestPointInput_ptr_Cache_ptr_GetClosestPointOutput_ptr
-           *param_1,
-          _func___cdecl_void_void_ptr_hkVector4f_ptr_void_ptr_hkTransformf_ptr_GetSupportingVertexOut_ptr
-          *param_2,MotionWeldConfig *param_3,Cache *param_4,hkVector4f *param_5)
+           *func,_func___cdecl_void_void_ptr_hkVector4f_ptr_void_ptr_hkTransformf_ptr_GetSupportingVertexOut_ptr
+                 *supportFunc,MotionWeldConfig *config,Cache *gskCacheBlueprint,
+          hkVector4f *weldedNormalInOut)
 
 {
   __m128 _Var1;
@@ -238,34 +240,34 @@ hkcdWeldingUtil::motionWeldCvxVsCvx
   
   local_b8 = __security_cookie ^ (ulonglong)auStackY_1c8;
   iVar9 = 0;
-  _Var1 = (param_3->m_velocityDirection).m_quad;
-  auVar22 = ZEXT1664((undefined1  [16])param_5->m_quad);
+  _Var1 = (config->m_velocityDirection).m_quad;
+  auVar22 = ZEXT1664((undefined1  [16])weldedNormalInOut->m_quad);
   local_c4 = 1.4;
-  local_118._0_8_ = *(undefined8 *)&(param_3->m_bTa).m_rotation;
-  local_118._8_8_ = *(undefined8 *)&(param_3->m_bTa).m_rotation.field_0x8;
-  local_118._16_8_ = *(undefined8 *)&(param_3->m_bTa).m_rotation.field_0x10;
-  local_118._24_8_ = *(undefined8 *)&(param_3->m_bTa).m_rotation.field_0x18;
-  local_118._32_8_ = *(undefined8 *)&(param_3->m_bTa).m_rotation.field_0x20;
-  local_118._40_8_ = *(undefined8 *)&(param_3->m_bTa).m_rotation.field_0x28;
-  auStack_e8 = (undefined1  [8])(param_3->m_bTa).m_translation.m_quad.m128_u64[0];
-  _fStack_e0 = (param_3->m_bTa).m_translation.m_quad.m128_u64[1];
-  _Var2 = (param_3->m_gskDistance).m_real;
+  local_118._0_8_ = *(undefined8 *)&(config->m_bTa).m_rotation;
+  local_118._8_8_ = *(undefined8 *)&(config->m_bTa).m_rotation.field_0x8;
+  local_118._16_8_ = *(undefined8 *)&(config->m_bTa).m_rotation.field_0x10;
+  local_118._24_8_ = *(undefined8 *)&(config->m_bTa).m_rotation.field_0x18;
+  local_118._32_8_ = *(undefined8 *)&(config->m_bTa).m_rotation.field_0x20;
+  local_118._40_8_ = *(undefined8 *)&(config->m_bTa).m_rotation.field_0x28;
+  auStack_e8 = (undefined1  [8])(config->m_bTa).m_translation.m_quad.m128_u64[0];
+  _fStack_e0 = (config->m_bTa).m_translation.m_quad.m128_u64[1];
+  _Var2 = (config->m_gskDistance).m_real;
   auVar15 = vsubps_avx((undefined1  [16])_Var2,
-                       (undefined1  [16])(param_3->m_extraConvexRadius).m_real);
-  auVar7 = vsubps_avx((undefined1  [16])_Var2,(undefined1  [16])(param_3->m_convexRadius).m_real);
-  _local_188 = (float  [4])vblendps_avx(param_5->m_quad,auVar7,8);
+                       (undefined1  [16])(config->m_extraConvexRadius).m_real);
+  auVar7 = vsubps_avx((undefined1  [16])_Var2,(undefined1  [16])(config->m_convexRadius).m_real);
+  _local_188 = (float  [4])vblendps_avx(weldedNormalInOut->m_quad,auVar7,8);
   local_c8.m_storage = 0;
   local_d8 = g_vectorfConstants[0x24];
   auVar21 = ZEXT1264(ZEXT812(0));
   auVar19 = ZEXT1264(ZEXT812(0));
   while( true ) {
     auVar20 = ZEXT1664(auVar15);
-    local_198[0].m_vertexIds = *&param_4->m_vertexIds;
+    local_198[0].m_vertexIds = *&gskCacheBlueprint->m_vertexIds;
     auVar7 = vdpps_avx((undefined1  [16])_Var1,(undefined1  [16])_local_188,0x7f);
     auVar7 = vsubps_avx(auVar21._0_16_,auVar7);
-    local_198[0].m_dimAb = param_4->m_dimAb;
-    if (auVar7._0_4_ * (param_3->m_relLinearVelocity).m_real.m128_f32[0] <
-        (param_3->m_allowedApproachingVelocity).m_real.m128_f32[0]) break;
+    local_198[0].m_dimAb = gskCacheBlueprint->m_dimAb;
+    if (auVar7._0_4_ * (config->m_relLinearVelocity).m_real.m128_f32[0] <
+        (config->m_allowedApproachingVelocity).m_real.m128_f32[0]) break;
     auVar13 = vrcpps_avx(auVar7);
     auVar11._0_4_ = auVar13._0_4_ * auVar7._0_4_;
     auVar11._4_4_ = auVar13._4_4_ * auVar7._4_4_;
@@ -275,56 +277,56 @@ hkcdWeldingUtil::motionWeldCvxVsCvx
     auVar15 = vmaxps_avx(auVar15,(undefined1  [16])g_vectorfConstants[5]);
     auVar10._0_4_ =
          auVar15._0_4_ * auVar7._0_4_ * auVar13._0_4_ +
-         auVar19._0_4_ + (param_3->m_allowedPenetration).m_real.m128_f32[0];
+         auVar19._0_4_ + (config->m_allowedPenetration).m_real.m128_f32[0];
     auVar10._4_4_ =
          auVar15._4_4_ * auVar7._4_4_ * auVar13._4_4_ +
-         auVar19._4_4_ + (param_3->m_allowedPenetration).m_real.m128_f32[1];
+         auVar19._4_4_ + (config->m_allowedPenetration).m_real.m128_f32[1];
     auVar10._8_4_ =
          auVar15._8_4_ * auVar7._8_4_ * auVar13._8_4_ +
-         auVar19._8_4_ + (param_3->m_allowedPenetration).m_real.m128_f32[2];
+         auVar19._8_4_ + (config->m_allowedPenetration).m_real.m128_f32[2];
     auVar10._12_4_ =
          auVar15._12_4_ * auVar7._12_4_ * auVar13._12_4_ +
-         auVar19._12_4_ + (param_3->m_allowedPenetration).m_real.m128_f32[3];
-    auVar15 = vminps_avx(auVar10,(undefined1  [16])(param_3->m_maxAllowedTotalCastDistance).m_real);
+         auVar19._12_4_ + (config->m_allowedPenetration).m_real.m128_f32[3];
+    auVar15 = vminps_avx(auVar10,(undefined1  [16])(config->m_maxAllowedTotalCastDistance).m_real);
     auVar19 = ZEXT1664(auVar15);
     auStack_e8._4_4_ =
-         auVar15._4_4_ * (param_3->m_velocityDirectionB).m_quad.m128_f32[1] +
-         (param_3->m_bTa).m_translation.m_quad.m128_f32[1];
+         auVar15._4_4_ * (config->m_velocityDirectionB).m_quad.m128_f32[1] +
+         (config->m_bTa).m_translation.m_quad.m128_f32[1];
     auStack_e8._0_4_ =
-         auVar15._0_4_ * (param_3->m_velocityDirectionB).m_quad.m128_f32[0] +
-         (param_3->m_bTa).m_translation.m_quad.m128_f32[0];
-    fStack_dc = auVar15._12_4_ * (param_3->m_velocityDirectionB).m_quad.m128_f32[3] +
-                (param_3->m_bTa).m_translation.m_quad.m128_f32[3];
-    fStack_e0 = auVar15._8_4_ * (param_3->m_velocityDirectionB).m_quad.m128_f32[2] +
-                (param_3->m_bTa).m_translation.m_quad.m128_f32[2];
-    GVar8 = (*param_1)(param_3->m_shapeA,param_3->m_shapeB,(GetClosestPointInput *)local_118,
-                       local_198,(GetClosestPointOutput *)&local_148);
+         auVar15._0_4_ * (config->m_velocityDirectionB).m_quad.m128_f32[0] +
+         (config->m_bTa).m_translation.m_quad.m128_f32[0];
+    fStack_dc = auVar15._12_4_ * (config->m_velocityDirectionB).m_quad.m128_f32[3] +
+                (config->m_bTa).m_translation.m_quad.m128_f32[3];
+    fStack_e0 = auVar15._8_4_ * (config->m_velocityDirectionB).m_quad.m128_f32[2] +
+                (config->m_bTa).m_translation.m_quad.m128_f32[2];
+    GVar8 = (*func)(config->m_shapeA,config->m_shapeB,(GetClosestPointInput *)local_118,local_198,
+                    (GetClosestPointOutput *)&local_148);
     if (4 < (int)GVar8) break;
-    _Var1 = (param_3->m_velocityDirection).m_quad;
+    _Var1 = (config->m_velocityDirection).m_quad;
     auVar22 = ZEXT1664((undefined1  [16])_local_188);
     auVar15 = vshufps_avx((undefined1  [16])local_138[0],(undefined1  [16])local_138[0],0x55);
     auVar7 = vshufps_avx((undefined1  [16])local_138[0],(undefined1  [16])local_138[0],0);
     auVar13 = vshufps_avx((undefined1  [16])local_138[0],(undefined1  [16])local_138[0],0xaa);
     auVar18._0_4_ =
-         auVar15._0_4_ * *(float *)&(param_3->m_transformA).m_rotation.field_0x10 +
-         auVar7._0_4_ * *(float *)&(param_3->m_transformA).m_rotation +
-         auVar13._0_4_ * *(float *)&(param_3->m_transformA).m_rotation.field_0x20;
+         auVar15._0_4_ * *(float *)&(config->m_transformA).m_rotation.field_0x10 +
+         auVar7._0_4_ * *(float *)&(config->m_transformA).m_rotation +
+         auVar13._0_4_ * *(float *)&(config->m_transformA).m_rotation.field_0x20;
     auVar18._4_4_ =
-         auVar15._4_4_ * *(float *)&(param_3->m_transformA).m_rotation.field_0x14 +
-         auVar7._4_4_ * *(float *)&(param_3->m_transformA).m_rotation.field_0x4 +
-         auVar13._4_4_ * *(float *)&(param_3->m_transformA).m_rotation.field_0x24;
+         auVar15._4_4_ * *(float *)&(config->m_transformA).m_rotation.field_0x14 +
+         auVar7._4_4_ * *(float *)&(config->m_transformA).m_rotation.field_0x4 +
+         auVar13._4_4_ * *(float *)&(config->m_transformA).m_rotation.field_0x24;
     auVar18._8_4_ =
-         auVar15._8_4_ * *(float *)&(param_3->m_transformA).m_rotation.field_0x18 +
-         auVar7._8_4_ * *(float *)&(param_3->m_transformA).m_rotation.field_0x8 +
-         auVar13._8_4_ * *(float *)&(param_3->m_transformA).m_rotation.field_0x28;
+         auVar15._8_4_ * *(float *)&(config->m_transformA).m_rotation.field_0x18 +
+         auVar7._8_4_ * *(float *)&(config->m_transformA).m_rotation.field_0x8 +
+         auVar13._8_4_ * *(float *)&(config->m_transformA).m_rotation.field_0x28;
     auVar18._12_4_ =
-         auVar15._12_4_ * *(float *)&(param_3->m_transformA).m_rotation.field_0x1c +
-         auVar7._12_4_ * *(float *)&(param_3->m_transformA).m_rotation.field_0xc +
-         auVar13._12_4_ * *(float *)&(param_3->m_transformA).m_rotation.field_0x2c;
+         auVar15._12_4_ * *(float *)&(config->m_transformA).m_rotation.field_0x1c +
+         auVar7._12_4_ * *(float *)&(config->m_transformA).m_rotation.field_0xc +
+         auVar13._12_4_ * *(float *)&(config->m_transformA).m_rotation.field_0x2c;
     auVar13 = vsubps_avx((undefined1  [16])local_148,
-                         (undefined1  [16])(param_3->m_convexRadius).m_real);
+                         (undefined1  [16])(config->m_convexRadius).m_real);
     auVar15 = vsubps_avx((undefined1  [16])local_148,
-                         (undefined1  [16])(param_3->m_extraConvexRadius).m_real);
+                         (undefined1  [16])(config->m_extraConvexRadius).m_real);
     auVar7 = vdpps_avx((undefined1  [16])_Var1,auVar18,0x7f);
     auVar12._0_4_ = auVar7._0_4_ * auVar19._0_4_;
     auVar12._4_4_ = auVar7._4_4_ * auVar19._4_4_;
@@ -335,14 +337,14 @@ hkcdWeldingUtil::motionWeldCvxVsCvx
     auVar13 = vsubps_avx(auVar20._0_16_,(undefined1  [16])g_vectorfConstants[5]);
     _local_188 = (__m128)vblendps_avx(auVar18,auVar7,8);
     if ((((auVar13._0_4_ <= auVar15._0_4_) || (auVar15._0_4_ <= g_vectorfConstants[5].m128_f32[0]))
-        || ((param_3->m_maxAllowedTotalCastDistance).m_real.m128_f32[0] <= auVar19._0_4_)) ||
+        || ((config->m_maxAllowedTotalCastDistance).m_real.m128_f32[0] <= auVar19._0_4_)) ||
        (5 < iVar9)) break;
   }
   if (iVar9 < 1) {
     iVar9 = -0x7ffbfe00;
   }
   else {
-    auVar15 = *(undefined1 (*) [16])(param_3->m_velocityDirection).m_quad.m128_f32;
+    auVar15 = *(undefined1 (*) [16])(config->m_velocityDirection).m_quad.m128_f32;
     auVar7 = vdpps_avx((undefined1  [16])_local_188,auVar15,0x7f);
     if (auVar21._0_4_ < auVar7._0_4_) {
       auVar7 = vshufps_avx((undefined1  [16])_local_188,(undefined1  [16])_local_188,0xc9);
@@ -387,21 +389,21 @@ hkcdWeldingUtil::motionWeldCvxVsCvx
       fStack_180 = auVar15._8_4_ * fVar5 * (float)0x3f000000 * auVar13._8_4_;
       fStack_17c = auVar15._12_4_ * fVar6 * (float)0x3f000000 * auVar13._12_4_;
       hkVector4f::setRotatedInverseDir
-                ((hkVector4f *)&local_178,(hkMatrix3Impl<float> *)param_3,(hkVector4f *)local_188);
+                ((hkVector4f *)&local_178,(hkMatrix3Impl<float> *)config,(hkVector4f *)local_188);
       local_168.m128_f32 = (float  [4])vsubps_avx(g_vectorfConstants[5].m128_f32,local_178.m128_f32)
       ;
-      (*param_2)(param_3->m_shapeA,(hkVector4f *)&local_168,param_3->m_shapeB,&param_3->m_bTa,
-                 (GetSupportingVertexOut *)&local_148);
+      (*supportFunc)(config->m_shapeA,(hkVector4f *)&local_168,config->m_shapeB,&config->m_bTa,
+                     (GetSupportingVertexOut *)&local_148);
       hkVector4f::setTransformedInversePos
-                ((hkVector4f *)&local_158,&param_3->m_bTa,(hkVector4f *)local_138);
+                ((hkVector4f *)&local_158,&config->m_bTa,(hkVector4f *)local_138);
       auVar15 = vsubps_avx((undefined1  [16])local_148,(undefined1  [16])local_158);
       auVar15 = vdpps_avx(auVar15,(undefined1  [16])local_178,0x7f);
-      auVar15 = vsubps_avx(auVar15,(undefined1  [16])(param_3->m_convexRadius).m_real);
+      auVar15 = vsubps_avx(auVar15,(undefined1  [16])(config->m_convexRadius).m_real);
       auVar15 = vblendps_avx((undefined1  [16])_local_188,auVar15,8);
       _local_188 = (__m128)vblendvps_avx(auVar15,auVar22._0_16_,auVar19._0_16_);
     }
                     /* WARNING: Store size is inaccurate */
-    *(__m128 *)(param_5->m_quad).m128_f32 = _local_188;
+    *(__m128 *)(weldedNormalInOut->m_quad).m128_f32 = _local_188;
     iVar9 = 0;
   }
   return (hkResult)iVar9;

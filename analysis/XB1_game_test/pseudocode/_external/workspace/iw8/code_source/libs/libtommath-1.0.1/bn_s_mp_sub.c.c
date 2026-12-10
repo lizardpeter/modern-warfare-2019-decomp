@@ -2,66 +2,66 @@
 
 // 1437B9A20  s_mp_sub  (<external>/workspace/iw8/code_source/libs/libtommath-1.0.1/bn_s_mp_sub.c:21)
 
-int __cdecl s_mp_sub(mp_int *param_1,mp_int *param_2,mp_int *param_3)
+int __cdecl s_mp_sub(mp_int *a,mp_int *b,mp_int *c)
 
 {
-  int iVar1;
+  int size;
+  uint uVar1;
   uint uVar2;
-  uint uVar3;
-  int iVar4;
-  uint uVar5;
-  uint *puVar6;
-  longlong lVar7;
+  int iVar3;
+  uint uVar4;
+  uint *puVar5;
+  longlong lVar6;
+  uint *puVar7;
   uint *puVar8;
-  uint *puVar9;
-  ulonglong uVar10;
-  uint uVar11;
+  ulonglong uVar9;
+  uint uVar10;
   
-  iVar1 = param_1->used;
-  uVar2 = param_2->used;
-  uVar10 = (ulonglong)uVar2;
-  if ((iVar1 <= param_3->alloc) || (iVar4 = mp_grow(param_3,iVar1), iVar4 == 0)) {
-    iVar4 = param_3->used;
-    uVar5 = 0;
-    param_3->used = iVar1;
-    puVar9 = param_2->dp;
-    puVar8 = param_3->dp;
-    puVar6 = param_1->dp;
-    uVar11 = 0;
-    if (0 < (int)uVar2) {
+  size = a->used;
+  uVar1 = b->used;
+  uVar9 = (ulonglong)uVar1;
+  if ((size <= c->alloc) || (iVar3 = mp_grow(c,size), iVar3 == 0)) {
+    iVar3 = c->used;
+    uVar4 = 0;
+    c->used = size;
+    puVar8 = b->dp;
+    puVar7 = c->dp;
+    puVar5 = a->dp;
+    uVar10 = 0;
+    if (0 < (int)uVar1) {
       do {
-        uVar11 = *puVar6;
-        puVar6 = puVar6 + 1;
-        uVar3 = *puVar9;
-        puVar9 = puVar9 + 1;
-        uVar5 = (uVar11 - uVar3) - uVar5;
-        *puVar8 = uVar5 & 0xfffffff;
+        uVar10 = *puVar5;
+        puVar5 = puVar5 + 1;
+        uVar2 = *puVar8;
         puVar8 = puVar8 + 1;
-        uVar5 = uVar5 >> 0x1f;
-        uVar10 = uVar10 - 1;
-        uVar11 = uVar2;
-      } while (uVar10 != 0);
+        uVar4 = (uVar10 - uVar2) - uVar4;
+        *puVar7 = uVar4 & 0xfffffff;
+        puVar7 = puVar7 + 1;
+        uVar4 = uVar4 >> 0x1f;
+        uVar9 = uVar9 - 1;
+        uVar10 = uVar1;
+      } while (uVar9 != 0);
     }
-    if ((int)uVar11 < iVar1) {
-      lVar7 = (longlong)puVar6 - (longlong)puVar8;
-      uVar10 = (ulonglong)(iVar1 - uVar11);
+    if ((int)uVar10 < size) {
+      lVar6 = (longlong)puVar5 - (longlong)puVar7;
+      uVar9 = (ulonglong)(size - uVar10);
       do {
-        uVar5 = *(int *)(lVar7 + (longlong)puVar8) - uVar5;
-        *puVar8 = uVar5 & 0xfffffff;
-        puVar8 = puVar8 + 1;
-        uVar5 = uVar5 >> 0x1f;
-        uVar10 = uVar10 - 1;
-      } while (uVar10 != 0);
+        uVar4 = *(int *)(lVar6 + (longlong)puVar7) - uVar4;
+        *puVar7 = uVar4 & 0xfffffff;
+        puVar7 = puVar7 + 1;
+        uVar4 = uVar4 >> 0x1f;
+        uVar9 = uVar9 - 1;
+      } while (uVar9 != 0);
     }
-    if (param_3->used < iVar4) {
-      for (uVar10 = (ulonglong)(uint)(iVar4 - param_3->used); uVar10 != 0; uVar10 = uVar10 - 1) {
-        *puVar8 = 0;
-        puVar8 = puVar8 + 1;
+    if (c->used < iVar3) {
+      for (uVar9 = (ulonglong)(uint)(iVar3 - c->used); uVar9 != 0; uVar9 = uVar9 - 1) {
+        *puVar7 = 0;
+        puVar7 = puVar7 + 1;
       }
     }
-    mp_clamp(param_3);
-    iVar4 = 0;
+    mp_clamp(c);
+    iVar3 = 0;
   }
-  return iVar4;
+  return iVar3;
 }
 

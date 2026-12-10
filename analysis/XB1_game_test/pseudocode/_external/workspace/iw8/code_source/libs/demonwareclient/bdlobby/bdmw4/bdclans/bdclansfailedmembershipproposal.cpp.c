@@ -32,13 +32,13 @@ bdClansFailedMembershipProposal::getUser
           (bdClansFailedMembershipProposal *this,bdUserAccountID *__return_storage_ptr__)
 
 {
-  char *pcVar1;
+  char *accountType;
   bdUserAccountID *local_res10;
   
   local_res10 = __return_storage_ptr__;
-  pcVar1 = bdUserDetails::getAccountType((bdUserDetails *)&this->m_user);
+  accountType = bdUserDetails::getAccountType((bdUserDetails *)&this->m_user);
   local_res10 = (bdUserAccountID *)bdUserDetails::getUserID((bdUserDetails *)&this->m_user);
-  bdUserAccountID::bdUserAccountID(__return_storage_ptr__,(ulong64 *)&local_res10,pcVar1);
+  bdUserAccountID::bdUserAccountID(__return_storage_ptr__,(ulong64 *)&local_res10,accountType);
   return __return_storage_ptr__;
 }
 
@@ -97,7 +97,7 @@ uint __thiscall bdClansFailedMembershipProposal::getReason(bdClansFailedMembersh
 
 bool __thiscall
 bdClansFailedMembershipProposal::serialize
-          (bdClansFailedMembershipProposal *this,bdStructBufferSerializer *param_1)
+          (bdClansFailedMembershipProposal *this,bdStructBufferSerializer *__formal)
 
 {
   bdHandleAssert(false,"false",
@@ -111,18 +111,18 @@ bdClansFailedMembershipProposal::serialize
 
 bool __thiscall
 bdClansFailedMembershipProposal::deserialize
-          (bdClansFailedMembershipProposal *this,bdStructBufferDeserializer *param_1)
+          (bdClansFailedMembershipProposal *this,bdStructBufferDeserializer *deserializer)
 
 {
   bool bVar1;
   
   bVar1 = bdStructBufferDeserializer::readObject
-                    (param_1,1,(bdStructBufferSerializable *)&(this->m_user).field_0x80);
+                    (deserializer,1,(bdStructBufferSerializable *)&(this->m_user).field_0x80);
   if (bVar1) {
     bVar1 = bdStructBufferDeserializer::readObject
-                      (param_1,2,(bdStructBufferSerializable *)&this->m_group);
+                      (deserializer,2,(bdStructBufferSerializable *)&this->m_group);
     if (bVar1) {
-      bVar1 = bdStructBufferDeserializer::readUInt32(param_1,3,&this->m_reason);
+      bVar1 = bdStructBufferDeserializer::readUInt32(deserializer,3,&this->m_reason);
       if (bVar1) {
         return true;
       }

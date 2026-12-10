@@ -2,21 +2,21 @@
 
 // 140295120  GetState  (bgame/asm/common_asm_util.cpp:15)
 
-ASM_State * __cdecl Common_Asm::Utils::GetState(ASM *param_1,int param_2)
+ASM_State * __cdecl Common_Asm::Utils::GetState(ASM *pASM,int stateID)
 
 {
-  if (param_1 == (ASM *)0x0) {
+  if (pASM == (ASM *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\common_asm_util.cpp",0x10,
                        ASSERT_TYPE_ASSERT,"(pASM)","%s");
   }
-  if ((uint)param_1->m_NumStates <= (uint)param_2) {
+  if ((uint)pASM->m_NumStates <= (uint)stateID) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\common_asm_util.cpp",0x11,
                        ASSERT_TYPE_ASSERT,"(unsigned)( stateID ) < (unsigned)( pASM->m_NumStates )",
                        "stateID doesn\'t index pASM->m_NumStates\n\t%i not in [0, %i)");
   }
-  return param_1->m_States + param_2;
+  return pASM->m_States + stateID;
 }
 
 
@@ -31,32 +31,32 @@ ASM_State * __cdecl Common_Asm::Utils::GetState(ASM *param_1,int param_2)
 
 int __cdecl
 Common_Asm::Utils::AddEventData_Internal
-          (scrContext_t *param_1,uint param_2,int param_3,VariableValue *param_4)
+          (scrContext_t *scrContext,uint eventTableID,int paramIndex,VariableValue *pData)
 
 {
-  uint uVar1;
-  ScriptCodePos SVar2;
+  uint id;
+  ScriptCodePos varUsageScriptPos;
   
-  if (param_2 == 0) {
+  if (eventTableID == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\common_asm_util.cpp",0x19,
                        ASSERT_TYPE_ASSERT,"(eventTableID)","%s");
   }
-  if (param_4 == (VariableValue *)0x0) {
+  if (pData == (VariableValue *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\common_asm_util.cpp",0x1a,
                        ASSERT_TYPE_ASSERT,"(pData)","%s");
   }
-  if (param_3 == -1) {
-    param_3 = GetArraySize(param_1,param_2);
+  if (paramIndex == -1) {
+    paramIndex = GetArraySize(scrContext,eventTableID);
   }
-  SVar2 = ScriptContext_GetVarUsageScriptCodePos(param_1);
-  ScriptContext_SetVarUsagePos(param_1,"<asm variable>");
-  uVar1 = GetNewArrayVariable(param_1,param_2,param_3);
-  ScriptContext_SetVarUsageScriptCodePos(param_1,SVar2);
-  SetNewVariableValue(param_1,uVar1,param_4);
-  AddRefToValue(param_1,(uint)param_4->type,param_4->u);
-  return param_3;
+  varUsageScriptPos = ScriptContext_GetVarUsageScriptCodePos(scrContext);
+  ScriptContext_SetVarUsagePos(scrContext,"<asm variable>");
+  id = GetNewArrayVariable(scrContext,eventTableID,paramIndex);
+  ScriptContext_SetVarUsageScriptCodePos(scrContext,varUsageScriptPos);
+  SetNewVariableValue(scrContext,id,pData);
+  AddRefToValue(scrContext,(uint)pData->type,pData->u);
+  return paramIndex;
 }
 
 
@@ -76,48 +76,49 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 140295050  GetLogicGroup  (bgame/asm/common_asm_util.cpp:49)
 
-ASM_LogicGroup * __cdecl Common_Asm::Utils::GetLogicGroup(ASM *param_1,int param_2)
+ASM_LogicGroup * __cdecl Common_Asm::Utils::GetLogicGroup(ASM *pASM,int logicID)
 
 {
-  if (param_1 == (ASM *)0x0) {
+  if (pASM == (ASM *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\common_asm_util.cpp",0x32,
                        ASSERT_TYPE_ASSERT,"(pASM)","%s");
   }
-  if ((uint)param_1->m_NumLogicGroups <= (uint)param_2) {
+  if ((uint)pASM->m_NumLogicGroups <= (uint)logicID) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\common_asm_util.cpp",0x33,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( logicID ) < (unsigned)( pASM->m_NumLogicGroups )",
                        "logicID doesn\'t index pASM->m_NumLogicGroups\n\t%i not in [0, %i)");
   }
-  return param_1->m_LogicGroups + param_2;
+  return pASM->m_LogicGroups + logicID;
 }
 
 
 // 140295360  LogicGroup_IsAncestorOf  (bgame/asm/common_asm_util.cpp:58)
 
-bool __cdecl Common_Asm::Utils::LogicGroup_IsAncestorOf(ASM *param_1,int param_2,int param_3)
+bool __cdecl
+Common_Asm::Utils::LogicGroup_IsAncestorOf(ASM *pASM,int possibleAncestorGroupID,int groupID)
 
 {
-  if (param_2 != -1) {
-    for (; param_3 != 0xffffffff; param_3 = param_1->m_LogicGroups[param_3].m_ParentID) {
-      if (param_3 == param_2) {
+  if (possibleAncestorGroupID != -1) {
+    for (; groupID != 0xffffffff; groupID = pASM->m_LogicGroups[groupID].m_ParentID) {
+      if (groupID == possibleAncestorGroupID) {
         return true;
       }
-      if (param_1 == (ASM *)0x0) {
+      if (pASM == (ASM *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\common_asm_util.cpp",
                            0x32,ASSERT_TYPE_ASSERT,"(pASM)","%s");
       }
-      if ((uint)param_1->m_NumLogicGroups <= (uint)param_3) {
+      if ((uint)pASM->m_NumLogicGroups <= (uint)groupID) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\common_asm_util.cpp",
                            0x33,ASSERT_TYPE_ASSERT,
                            "(unsigned)( logicID ) < (unsigned)( pASM->m_NumLogicGroups )",
                            "logicID doesn\'t index pASM->m_NumLogicGroups\n\t%i not in [0, %i)");
       }
-      if (param_1->m_LogicGroups + param_3 == (ASM_LogicGroup *)0x0) {
+      if (pASM->m_LogicGroups + groupID == (ASM_LogicGroup *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\common_asm_util.cpp",
                            0x45,ASSERT_TYPE_ASSERT,"(pGroup)","%s");
@@ -137,33 +138,33 @@ bool __cdecl Common_Asm::Utils::LogicGroup_IsAncestorOf(ASM *param_1,int param_2
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-ASM_Instance * __cdecl Common_Asm::Utils::GetSubtree(ASM_Instance *param_1,scr_string_t param_2)
+ASM_Instance * __cdecl Common_Asm::Utils::GetSubtree(ASM_Instance *pInst,scr_string_t subtreeName)
 
 {
   ASM_Instance *pAVar1;
   int iVar2;
   ASM_Instance **ppAVar3;
   
-  if (param_1 == (ASM_Instance *)0x0) {
+  if (pInst == (ASM_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\common_asm_util.cpp",0x4f,
                        ASSERT_TYPE_ASSERT,"(pInst)","%s");
   }
   iVar2 = 0;
-  if (0 < param_1->m_NumSubtrees) {
-    ppAVar3 = param_1->m_Subtrees;
+  if (0 < pInst->m_NumSubtrees) {
+    ppAVar3 = pInst->m_Subtrees;
     do {
       pAVar1 = *ppAVar3;
-      if (pAVar1->m_pASM->m_Name == param_2) {
+      if (pAVar1->m_pASM->m_Name == subtreeName) {
         return pAVar1;
       }
-      pAVar1 = GetSubtree(pAVar1,param_2);
+      pAVar1 = GetSubtree(pAVar1,subtreeName);
       if (pAVar1 != (ASM_Instance *)0x0) {
         return pAVar1;
       }
       iVar2 = iVar2 + 1;
       ppAVar3 = ppAVar3 + 1;
-    } while (iVar2 < param_1->m_NumSubtrees);
+    } while (iVar2 < pInst->m_NumSubtrees);
   }
   return (ASM_Instance *)0x0;
 }
@@ -178,7 +179,7 @@ ASM_Instance * __cdecl Common_Asm::Utils::GetSubtree(ASM_Instance *param_1,scr_s
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-bool __cdecl Common_Asm::Utils::CurrentStateHasFlag(ASM_Instance *param_1,scr_string_t param_2)
+bool __cdecl Common_Asm::Utils::CurrentStateHasFlag(ASM_Instance *pInst,scr_string_t flagName)
 
 {
   scr_string_t sVar1;
@@ -189,7 +190,7 @@ bool __cdecl Common_Asm::Utils::CurrentStateHasFlag(ASM_Instance *param_1,scr_st
   uint local_res8 [2];
   char **local_res18 [2];
   
-  ASM_GetStateFlagDefs(param_1->m_pASM->m_Mode,local_res18,local_res8);
+  ASM_GetStateFlagDefs(pInst->m_pASM->m_Mode,local_res18,local_res8);
   if (local_res18[0] == (char **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\common_asm_util.cpp",0x65,
@@ -200,19 +201,19 @@ bool __cdecl Common_Asm::Utils::CurrentStateHasFlag(ASM_Instance *param_1,scr_st
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\common_asm_util.cpp",0x66,
                        ASSERT_TYPE_ASSERT,"(numFlags)","%s");
   }
-  pAVar2 = GetState(param_1->m_pASM,param_1->m_CurState);
+  pAVar2 = GetState(pInst->m_pASM,pInst->m_CurState);
   if (pAVar2 == (ASM_State *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\common_asm_util.cpp",0x69,
                        ASSERT_TYPE_ASSERT,"(pState)","%s");
   }
-  if (param_1->m_pASM->m_Mode == ASM_MODE_AI) {
+  if (pInst->m_pASM->m_Mode == ASM_MODE_AI) {
     uVar5 = 0;
     uVar3 = local_res8[0];
     if (local_res8[0] != 0) {
       do {
         if ((((uint)pAVar2->m_Flags >> ((uint)uVar5 & 0x1f) & 1) != 0) &&
-           (sVar1 = SL_FindString(local_res18[0][uVar5]), uVar3 = local_res8[0], sVar1 == param_2))
+           (sVar1 = SL_FindString(local_res18[0][uVar5]), uVar3 = local_res8[0], sVar1 == flagName))
         {
           return true;
         }
@@ -238,44 +239,44 @@ bool __cdecl Common_Asm::Utils::CurrentStateHasFlag(ASM_Instance *param_1,scr_st
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 bool __cdecl
-Common_Asm::Utils::CurrentStateHasAnyAnimFlags(ASM_Instance *param_1,AnimScriptFlags param_2)
+Common_Asm::Utils::CurrentStateHasAnyAnimFlags(ASM_Instance *pInst,AnimScriptFlags flags)
 
 {
   ASM_State *pAVar1;
   
-  pAVar1 = GetState(param_1->m_pASM,param_1->m_CurState);
+  pAVar1 = GetState(pInst->m_pASM,pInst->m_CurState);
   if (pAVar1 == (ASM_State *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\common_asm_util.cpp",0x7b,
                        ASSERT_TYPE_ASSERT,"(pState)","%s");
   }
-  if (param_1->m_pASM->m_Mode != ASM_MODE_PLAYER) {
+  if (pInst->m_pASM->m_Mode != ASM_MODE_PLAYER) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\common_asm_util.cpp",0x7c,
                        ASSERT_TYPE_ASSERT,"(pInst->m_pASM->m_Mode == ASM_MODE_PLAYER)","%s");
   }
-  return (pAVar1->m_Flags & param_2) != 0;
+  return (pAVar1->m_Flags & flags) != 0;
 }
 
 
 // 1402954E0  StateHasSubtree  (bgame/asm/common_asm_util.cpp:130)
 
-bool __cdecl Common_Asm::Utils::StateHasSubtree(ASM_State *param_1,scr_string_t param_2)
+bool __cdecl Common_Asm::Utils::StateHasSubtree(ASM_State *pState,scr_string_t subtreeName)
 
 {
   scr_string_t *psVar1;
   longlong lVar2;
   
-  if (0 < param_1->m_NumSubtrees) {
+  if (0 < pState->m_NumSubtrees) {
     lVar2 = 0;
-    psVar1 = param_1->m_Subtrees;
+    psVar1 = pState->m_Subtrees;
     do {
-      if (*psVar1 == param_2) {
+      if (*psVar1 == subtreeName) {
         return true;
       }
       lVar2 = lVar2 + 1;
       psVar1 = psVar1 + 1;
-    } while (lVar2 < param_1->m_NumSubtrees);
+    } while (lVar2 < pState->m_NumSubtrees);
   }
   return false;
 }
@@ -283,7 +284,7 @@ bool __cdecl Common_Asm::Utils::StateHasSubtree(ASM_State *param_1,scr_string_t 
 
 // 140294E10  FindEventFor  (bgame/asm/common_asm_util.cpp:142)
 
-ASM_Event * __cdecl Common_Asm::Utils::FindEventFor(ASM_Event *param_1,scr_string_t param_2)
+ASM_Event * __cdecl Common_Asm::Utils::FindEventFor(ASM_Event *eventTable,scr_string_t eventName)
 
 {
   scr_string_t sVar1;
@@ -297,7 +298,7 @@ ASM_Event * __cdecl Common_Asm::Utils::FindEventFor(ASM_Event *param_1,scr_strin
   pAVar4 = (ASM_Event *)0x0;
   iVar7 = 0x7fffffff;
   iVar2 = -1;
-  pAVar5 = param_1;
+  pAVar5 = eventTable;
   pAVar6 = pAVar4;
   do {
     sVar1 = pAVar5->m_Name;
@@ -307,10 +308,10 @@ ASM_Event * __cdecl Common_Asm::Utils::FindEventFor(ASM_Event *param_1,scr_strin
       iVar7 = pAVar5->m_Time;
     }
     if ((pAVar6 == (ASM_Event *)0x0) && (sVar1 == 0)) {
-      pAVar6 = param_1 + iVar3;
+      pAVar6 = eventTable + iVar3;
     }
-    else if ((param_2 != 0) && (sVar1 == param_2)) {
-      pAVar6 = param_1 + iVar3;
+    else if ((eventName != 0) && (sVar1 == eventName)) {
+      pAVar6 = eventTable + iVar3;
       goto LAB_140294e7e;
     }
     pAVar4 = (ASM_Event *)(ulonglong)(iVar3 + 1U);
@@ -318,7 +319,7 @@ ASM_Event * __cdecl Common_Asm::Utils::FindEventFor(ASM_Event *param_1,scr_strin
     if (7 < (int)(iVar3 + 1U)) {
 LAB_140294e7e:
       if ((pAVar6 == (ASM_Event *)0x0) && (-1 < iVar2)) {
-        return param_1 + iVar2;
+        return eventTable + iVar2;
       }
       return pAVar6;
     }
@@ -335,16 +336,16 @@ LAB_140294e7e:
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-bool __cdecl Common_Asm::Utils::EventFired(ASM_Instance *param_1,scr_string_t param_2)
+bool __cdecl Common_Asm::Utils::EventFired(ASM_Instance *pInst,scr_string_t eventName)
 
 {
   ASM_Event *pAVar1;
   longlong lVar2;
   
   lVar2 = 0;
-  pAVar1 = param_1->m_EventTable;
+  pAVar1 = pInst->m_EventTable;
   do {
-    if (pAVar1->m_Name == param_2) {
+    if (pAVar1->m_Name == eventName) {
       return true;
     }
     lVar2 = lVar2 + 1;
@@ -363,27 +364,27 @@ bool __cdecl Common_Asm::Utils::EventFired(ASM_Instance *param_1,scr_string_t pa
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-bool __cdecl Common_Asm::Utils::EventFired(ASM_Instance *param_1,int param_2,scr_string_t param_3)
+bool __cdecl Common_Asm::Utils::EventFired(ASM_Instance *pInst,int numEvents,scr_string_t eventName)
 
 {
   ASM_Event *pAVar1;
   longlong lVar2;
   
-  if (8 < param_2) {
+  if (8 < numEvents) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\common_asm_util.cpp",0xbc,
                        ASSERT_TYPE_ASSERT,"(numEvents <= MAX_ASM_EVENTS_PER_TABLE)","%s");
   }
-  if (0 < param_2) {
+  if (0 < numEvents) {
     lVar2 = 0;
-    pAVar1 = param_1->m_EventTable;
+    pAVar1 = pInst->m_EventTable;
     do {
-      if (pAVar1->m_Name == param_3) {
+      if (pAVar1->m_Name == eventName) {
         return true;
       }
       lVar2 = lVar2 + 1;
       pAVar1 = pAVar1 + 1;
-    } while (lVar2 < param_2);
+    } while (lVar2 < numEvents);
   }
   return false;
 }
@@ -391,7 +392,7 @@ bool __cdecl Common_Asm::Utils::EventFired(ASM_Instance *param_1,int param_2,scr
 
 // 140295340  HasState  (bgame/asm/common_asm_util.cpp:203)
 
-bool __thiscall Common_Asm::HasState(Common_Asm *this,ASM *param_1,scr_string_t param_2)
+bool __thiscall Common_Asm::HasState(Common_Asm *this,ASM *pASM,scr_string_t stateName)
 
 {
   longlong lVar1;
@@ -411,23 +412,23 @@ bool __thiscall Common_Asm::HasState(Common_Asm *this,ASM *param_1,scr_string_t 
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 ASM_State * __cdecl
-Common_Asm::Utils::GetCurrentStateByAssetName(ASM_Instance *param_1,scr_string_t param_2)
+Common_Asm::Utils::GetCurrentStateByAssetName(ASM_Instance *pInst,scr_string_t asmName)
 
 {
   ASM_State *pAVar1;
   
-  if (param_1 == (ASM_Instance *)0x0) {
+  if (pInst == (ASM_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\common_asm_util.cpp",0xd2,
                        ASSERT_TYPE_ASSERT,"(pInst)","%s");
   }
-  if (param_1->m_pASM->m_Name != param_2) {
-    param_1 = GetSubtree(param_1,param_2);
-    if (param_1 == (ASM_Instance *)0x0) {
+  if (pInst->m_pASM->m_Name != asmName) {
+    pInst = GetSubtree(pInst,asmName);
+    if (pInst == (ASM_Instance *)0x0) {
       return (ASM_State *)0x0;
     }
   }
-  pAVar1 = GetState(param_1->m_pASM,param_1->m_CurState);
+  pAVar1 = GetState(pInst->m_pASM,pInst->m_CurState);
   return pAVar1;
 }
 
@@ -441,20 +442,20 @@ Common_Asm::Utils::GetCurrentStateByAssetName(ASM_Instance *param_1,scr_string_t
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-ASM_State * __cdecl Common_Asm::Utils::GetStateTransitioningFrom(ASM_Instance *param_1)
+ASM_State * __cdecl Common_Asm::Utils::GetStateTransitioningFrom(ASM_Instance *pInst)
 
 {
   ASM_State *pAVar1;
   
-  if (param_1 == (ASM_Instance *)0x0) {
+  if (pInst == (ASM_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\common_asm_util.cpp",0xe3,
                        ASSERT_TYPE_ASSERT,"(pInst)","%s");
   }
-  if (param_1->m_PrevState == -1) {
+  if (pInst->m_PrevState == -1) {
     return (ASM_State *)0x0;
   }
-  pAVar1 = GetState(param_1->m_pASM,param_1->m_PrevState);
+  pAVar1 = GetState(pInst->m_pASM,pInst->m_PrevState);
   return pAVar1;
 }
 
@@ -468,21 +469,21 @@ ASM_State * __cdecl Common_Asm::Utils::GetStateTransitioningFrom(ASM_Instance *p
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-int __cdecl Common_Asm::Utils::GetEventTime(ASM_Instance *param_1,scr_string_t param_2)
+int __cdecl Common_Asm::Utils::GetEventTime(ASM_Instance *pInst,scr_string_t eventName)
 
 {
   ASM_Event *pAVar1;
   longlong lVar2;
   
-  if (param_1 == (ASM_Instance *)0x0) {
+  if (pInst == (ASM_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\common_asm_util.cpp",0xef,
                        ASSERT_TYPE_ASSERT,"(pInst)","%s");
   }
-  pAVar1 = param_1->m_EventTable;
+  pAVar1 = pInst->m_EventTable;
   lVar2 = 0;
   do {
-    if (pAVar1->m_Name == param_2) {
+    if (pAVar1->m_Name == eventName) {
       return pAVar1->m_Time;
     }
     lVar2 = lVar2 + 1;
@@ -505,23 +506,24 @@ int __cdecl Common_Asm::Utils::GetEventTime(ASM_Instance *param_1,scr_string_t p
 
 void __cdecl
 Common_Asm::Utils::DebugRender_States3D
-          (ASM_Instance *param_1,bool param_2,vec3_t *param_3,bool param_4,int param_5)
+          (ASM_Instance *pInst,bool bShouldDrawHistory,vec3_t *drawPos,bool bFromServer,int duration
+          )
 
 {
-  ASM *pAVar1;
-  uint uVar2;
-  uint uVar3;
-  ASM_State *pAVar4;
+  ASM *pASM;
+  uint index;
+  uint uVar1;
+  ASM_State *pAVar2;
   ASM_History *this;
-  vec4_t *pvVar5;
-  int iVar6;
-  uint uVar7;
-  ASM_Instance **ppAVar8;
-  ulonglong uVar9;
-  uint uVar10;
-  vec4_t *pvVar11;
-  float fVar12;
-  float fVar13;
+  vec4_t *pvVar3;
+  int iVar4;
+  uint uVar5;
+  ASM_Instance **ppAVar6;
+  ulonglong uVar7;
+  uint uVar8;
+  vec4_t *pvVar9;
+  float scale;
+  float fVar10;
   undefined1 auStackY_518 [32];
   vec4_t local_4d0;
   vec4_t local_4c0;
@@ -533,81 +535,81 @@ Common_Asm::Utils::DebugRender_States3D
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_518;
-  pAVar1 = param_1->m_pASM;
-  pvVar11 = &colorRed;
-  iVar6 = param_1->m_CurState;
-  param_3->v[2] = param_3->v[2] + 80.0;
-  if (param_4) {
-    pvVar11 = &colorOrange;
+  pASM = pInst->m_pASM;
+  pvVar9 = &colorRed;
+  iVar4 = pInst->m_CurState;
+  drawPos->v[2] = drawPos->v[2] + 80.0;
+  if (bFromServer) {
+    pvVar9 = &colorOrange;
   }
-  pAVar4 = GetState(pAVar1,iVar6);
-  SL_ConvertToString(pAVar4->m_Name);
+  pAVar2 = GetState(pASM,iVar4);
+  SL_ConvertToString(pAVar2->m_Name);
   Com_sprintf(local_468,0x400,"%d %s | %s");
-  fVar12 = 0.5;
-  CL_AddDebugString(param_3,pvVar11,0.5,local_468,(uint)param_4,param_5);
-  fVar13 = 8.0;
-  iVar6 = 0;
-  param_3->v[2] = param_3->v[2] - 8.0;
-  if (0 < param_1->m_NumSubtrees) {
-    ppAVar8 = param_1->m_Subtrees;
+  scale = 0.5;
+  CL_AddDebugString(drawPos,pvVar9,0.5,local_468,(uint)bFromServer,duration);
+  fVar10 = 8.0;
+  iVar4 = 0;
+  drawPos->v[2] = drawPos->v[2] - 8.0;
+  if (0 < pInst->m_NumSubtrees) {
+    ppAVar6 = pInst->m_Subtrees;
     do {
-      pAVar4 = GetState((*ppAVar8)->m_pASM,(*ppAVar8)->m_CurState);
-      SL_ConvertToString(pAVar4->m_Name);
+      pAVar2 = GetState((*ppAVar6)->m_pASM,(*ppAVar6)->m_CurState);
+      SL_ConvertToString(pAVar2->m_Name);
       Com_sprintf(local_468,0x400," %s | %s");
-      CL_AddDebugString(param_3,pvVar11,fVar12,local_468,(uint)param_4,param_5);
-      iVar6 = iVar6 + 1;
-      ppAVar8 = ppAVar8 + 1;
-      param_3->v[2] = param_3->v[2] - fVar13;
-    } while (iVar6 < param_1->m_NumSubtrees);
+      CL_AddDebugString(drawPos,pvVar9,scale,local_468,(uint)bFromServer,duration);
+      iVar4 = iVar4 + 1;
+      ppAVar6 = ppAVar6 + 1;
+      drawPos->v[2] = drawPos->v[2] - fVar10;
+    } while (iVar4 < pInst->m_NumSubtrees);
   }
-  if ((param_2) &&
-     (this = ASM_GetHistoryObject((short)param_1->m_EntNum), this != (ASM_History *)0x0)) {
-    uVar2 = ASM_History::BeginIndex(this);
-    uVar3 = ASM_History::Size(this);
-    uVar10 = 0;
-    if (uVar3 != 0) {
+  if ((bShouldDrawHistory) &&
+     (this = ASM_GetHistoryObject((short)pInst->m_EntNum), this != (ASM_History *)0x0)) {
+    index = ASM_History::BeginIndex(this);
+    uVar1 = ASM_History::Size(this);
+    uVar8 = 0;
+    if (uVar1 != 0) {
       do {
-        if (this->m_events[uVar2].m_time < 0) {
+        if (this->m_events[index].m_time < 0) {
           return;
         }
-        iVar6 = this->m_events[uVar2].m_fromState;
-        if (iVar6 < 0) {
+        iVar4 = this->m_events[index].m_fromState;
+        if (iVar4 < 0) {
           Com_sprintf(local_468,0x400,"t:%d start");
-          pvVar5 = ASM_History::GetColor(&local_4d0,uVar2);
-          pvVar11 = &local_4a0;
-          local_4a0._0_8_ = *(undefined8 *)pvVar5;
-          local_4a0._8_8_ = *(undefined8 *)(pvVar5->v + 2);
+          pvVar3 = ASM_History::GetColor(&local_4d0,index);
+          pvVar9 = &local_4a0;
+          local_4a0._0_8_ = *(undefined8 *)pvVar3;
+          local_4a0._8_8_ = *(undefined8 *)(pvVar3->v + 2);
         }
         else {
-          pAVar4 = GetState(pAVar1,iVar6);
-          SL_ConvertToString(pAVar4->m_Name);
+          pAVar2 = GetState(pASM,iVar4);
+          SL_ConvertToString(pAVar2->m_Name);
           Com_sprintf(local_468,0x400,"t:%d %s");
-          pvVar5 = ASM_History::GetColor(&local_4c0,uVar2);
-          pvVar11 = &local_490;
-          local_490._0_8_ = *(undefined8 *)pvVar5;
-          local_490._8_8_ = *(undefined8 *)(pvVar5->v + 2);
+          pvVar3 = ASM_History::GetColor(&local_4c0,index);
+          pvVar9 = &local_490;
+          local_490._0_8_ = *(undefined8 *)pvVar3;
+          local_490._8_8_ = *(undefined8 *)(pvVar3->v + 2);
         }
-        CL_AddDebugString(param_3,pvVar11,fVar12,local_468,(uint)param_4,param_5);
-        param_3->v[2] = param_3->v[2] - fVar13;
-        if (this->m_events[uVar2].m_transitionList.m_transitionListCount != 0) {
-          uVar9 = 0;
+        CL_AddDebugString(drawPos,pvVar9,scale,local_468,(uint)bFromServer,duration);
+        drawPos->v[2] = drawPos->v[2] - fVar10;
+        if (this->m_events[index].m_transitionList.m_transitionListCount != 0) {
+          uVar7 = 0;
           do {
-            pAVar4 = GetState(pAVar1,this->m_events[uVar2].m_transitionList.m_transitionList[uVar9]
-                                     ->m_ToStateID);
-            SL_ConvertToString(pAVar4->m_Name);
+            pAVar2 = GetState(pASM,this->m_events[index].m_transitionList.m_transitionList[uVar7]->
+                                   m_ToStateID);
+            SL_ConvertToString(pAVar2->m_Name);
             Com_sprintf(local_468,0x400,"|_> %s");
-            pvVar11 = ASM_History::GetColor(&local_4b0,uVar2);
-            local_480._0_8_ = *(undefined8 *)pvVar11;
-            local_480._8_8_ = *(undefined8 *)(pvVar11->v + 2);
-            CL_AddDebugString(param_3,&local_480,fVar12,local_468,(uint)param_4,param_5);
-            uVar7 = (int)uVar9 + 1;
-            uVar9 = (ulonglong)uVar7;
-            param_3->v[2] = param_3->v[2] - fVar13;
-          } while (uVar7 < this->m_events[uVar2].m_transitionList.m_transitionListCount);
+            pvVar9 = ASM_History::GetColor(&local_4b0,index);
+            local_480._0_8_ = *(undefined8 *)pvVar9;
+            local_480._8_8_ = *(undefined8 *)(pvVar9->v + 2);
+            CL_AddDebugString(drawPos,&local_480,scale,local_468,(uint)bFromServer,duration);
+            uVar5 = (int)uVar7 + 1;
+            uVar7 = (ulonglong)uVar5;
+            drawPos->v[2] = drawPos->v[2] - fVar10;
+          } while (uVar5 < this->m_events[index].m_transitionList.m_transitionListCount);
         }
-        uVar2 = ASM_History::NextIndex(this,uVar2);
-        uVar10 = uVar10 + 1;
-      } while (uVar10 < uVar3);
+        index = ASM_History::NextIndex(this,index);
+        uVar8 = uVar8 + 1;
+      } while (uVar8 < uVar1);
     }
   }
   return;
@@ -627,8 +629,8 @@ Common_Asm::Utils::DebugRender_States3D
 
 void __cdecl
 Common_Asm::Utils::DebugRender_Events
-          (ASM_Instance *param_1,ASM_EphemeralEvent *param_2,float param_3,float param_4,
-          bool param_5,int param_6)
+          (ASM_Instance *pInst,ASM_EphemeralEvent *pEphemeralEventTable,float topLeftX,
+          float topLeftY,bool bFromServer,int duration)
 
 {
   ASM_Instance *pAVar1;
@@ -636,87 +638,88 @@ Common_Asm::Utils::DebugRender_Events
   longlong lVar3;
   int *piVar4;
   ASM_Instance **ppAVar5;
-  uint uVar6;
+  uint fromServer;
   undefined1 in_register_00001284 [12];
   undefined1 in_register_000012c4 [60];
-  float fVar7;
-  undefined1 auVar8 [64];
-  float fVar9;
+  float fVar6;
+  undefined1 auVar7 [64];
+  float fVar8;
+  undefined1 auVar9 [64];
   undefined1 auVar10 [64];
-  undefined1 auVar11 [64];
   undefined1 auStackY_1e8 [32];
   char local_198 [256];
   ulonglong local_98;
   
-  auVar8._4_60_ = in_register_000012c4;
-  auVar8._0_4_ = param_4;
+  auVar7._4_60_ = in_register_000012c4;
+  auVar7._0_4_ = topLeftY;
   local_98 = __security_cookie ^ (ulonglong)auStackY_1e8;
-  auVar8 = ZEXT1664(auVar8._0_16_);
-  auVar10 = ZEXT1664(CONCAT124(in_register_00001284,param_3));
+  auVar7 = ZEXT1664(auVar7._0_16_);
+  auVar9 = ZEXT1664(CONCAT124(in_register_00001284,topLeftX));
   Com_sprintf(local_198,0x100,"Events: %s");
-  auVar11 = ZEXT464(0x3f800000);
-  CL_AddDebugString2D(auVar10._0_4_,auVar8._0_4_,&colorYellow,1.0,local_198,(uint)param_5,param_6);
-  fVar9 = 13.0;
-  auVar8 = ZEXT464((uint)(auVar8._0_4_ + 13.0));
-  piVar4 = &param_1->m_EventTable[0].m_Time;
+  auVar10 = ZEXT464(0x3f800000);
+  CL_AddDebugString2D(auVar9._0_4_,auVar7._0_4_,&colorYellow,1.0,local_198,(uint)bFromServer,
+                      duration);
+  fVar8 = 13.0;
+  auVar7 = ZEXT464((uint)(auVar7._0_4_ + 13.0));
+  piVar4 = &pInst->m_EventTable[0].m_Time;
   lVar3 = 8;
   do {
     if (((ASM_Event *)(piVar4 + -2))->m_Name != 0) {
       SL_ConvertToString(((ASM_Event *)(piVar4 + -2))->m_Name);
       Com_sprintf(local_198,0x100,"%d  %s  %d");
-      CL_AddDebugString2D(auVar10._0_4_,auVar8._0_4_,&colorYellow,auVar11._0_4_,local_198,
-                          (uint)param_5,param_6);
-      auVar8 = ZEXT464((uint)(auVar8._0_4_ + fVar9));
+      CL_AddDebugString2D(auVar9._0_4_,auVar7._0_4_,&colorYellow,auVar10._0_4_,local_198,
+                          (uint)bFromServer,duration);
+      auVar7 = ZEXT464((uint)(auVar7._0_4_ + fVar8));
     }
-    fVar7 = auVar8._0_4_;
+    fVar6 = auVar7._0_4_;
     piVar4 = piVar4 + 3;
     lVar3 = lVar3 + -1;
   } while (lVar3 != 0);
   iVar2 = 0;
-  uVar6 = (uint)param_5;
-  if (0 < param_1->m_NumSubtrees) {
-    ppAVar5 = param_1->m_Subtrees;
+  fromServer = (uint)bFromServer;
+  if (0 < pInst->m_NumSubtrees) {
+    ppAVar5 = pInst->m_Subtrees;
     do {
       pAVar1 = *ppAVar5;
       if (pAVar1->m_EventTable[0].m_Name != 0) {
         Com_sprintf(local_198,0x100," Events: %s");
-        CL_AddDebugString2D(auVar10._0_4_,auVar8._0_4_,&colorYellow,auVar11._0_4_,local_198,uVar6,
-                            param_6);
+        CL_AddDebugString2D(auVar9._0_4_,auVar7._0_4_,&colorYellow,auVar10._0_4_,local_198,
+                            fromServer,duration);
         piVar4 = &pAVar1->m_EventTable[0].m_Time;
         lVar3 = 8;
-        auVar8 = ZEXT464((uint)(auVar8._0_4_ + fVar9));
+        auVar7 = ZEXT464((uint)(auVar7._0_4_ + fVar8));
         do {
           if (((ASM_Event *)(piVar4 + -2))->m_Name != 0) {
             SL_ConvertToString(((ASM_Event *)(piVar4 + -2))->m_Name);
             Com_sprintf(local_198,0x100," %d  %s  %d");
-            CL_AddDebugString2D(auVar10._0_4_,auVar8._0_4_,&colorYellow,auVar11._0_4_,local_198,
-                                uVar6,param_6);
-            auVar8 = ZEXT464((uint)(auVar8._0_4_ + fVar9));
+            CL_AddDebugString2D(auVar9._0_4_,auVar7._0_4_,&colorYellow,auVar10._0_4_,local_198,
+                                fromServer,duration);
+            auVar7 = ZEXT464((uint)(auVar7._0_4_ + fVar8));
           }
           piVar4 = piVar4 + 3;
           lVar3 = lVar3 + -1;
         } while (lVar3 != 0);
       }
-      fVar7 = auVar8._0_4_;
+      fVar6 = auVar7._0_4_;
       iVar2 = iVar2 + 1;
       ppAVar5 = ppAVar5 + 1;
-    } while (iVar2 < param_1->m_NumSubtrees);
+    } while (iVar2 < pInst->m_NumSubtrees);
   }
-  fVar7 = fVar7 + fVar9;
-  if (param_2 != (ASM_EphemeralEvent *)0x0) {
-    CL_AddDebugString2D(auVar10._0_4_,fVar7,&colorYellow,auVar11._0_4_,"Ephemeral Events:",uVar6,
-                        param_6);
-    auVar8 = ZEXT464((uint)(fVar7 + fVar9));
-    piVar4 = &param_2->m_ParamID;
+  fVar6 = fVar6 + fVar8;
+  if (pEphemeralEventTable != (ASM_EphemeralEvent *)0x0) {
+    CL_AddDebugString2D(auVar9._0_4_,fVar6,&colorYellow,auVar10._0_4_,"Ephemeral Events:",fromServer
+                        ,duration);
+    auVar7 = ZEXT464((uint)(fVar6 + fVar8));
+    piVar4 = &pEphemeralEventTable->m_ParamID;
     lVar3 = 6;
     do {
       if (piVar4[-1] != 0) {
         SL_ConvertToString(piVar4[-1]);
         SL_ConvertToString(((ASM_EphemeralEvent *)(piVar4 + -2))->m_Tag);
         Com_sprintf(local_198,0x100,"%d  %s %s  %d");
-        CL_AddDebugString2D(auVar10._0_4_,auVar8._0_4_,&colorYellow,auVar11._0_4_,local_198,uVar6,
-                            param_6);
-        auVar8 = ZEXT464((uint)(auVar8._0_4_ + fVar9));
+        CL_AddDebugString2D(auVar9._0_4_,auVar7._0_4_,&colorYellow,auVar10._0_4_,local_198,
+                            fromServer,duration);
+        auVar7 = ZEXT464((uint)(auVar7._0_4_ + fVar8));
       }
       piVar4 = piVar4 + 4;
       lVar3 = lVar3 + -1;
@@ -739,45 +742,46 @@ Common_Asm::Utils::DebugRender_Events
 
 void __cdecl
 Common_Asm::Utils::DebugRender_EntDetails
-          (ASM_Instance *param_1,ASM_EphemeralEvent *param_2,bool param_3,int param_4)
+          (ASM_Instance *pInst,ASM_EphemeralEvent *pEphemeralEventTable,bool bFromServer,
+          int duration)
 
 {
   ASM_State *pAVar1;
   int iVar2;
   ASM_Instance **ppAVar3;
+  float y;
+  float x;
   float fVar4;
-  float fVar5;
-  float fVar6;
-  float fVar7;
+  float scale;
   undefined1 auStackY_4d8 [32];
   char local_498 [1024];
   ulonglong local_98;
   
   local_98 = __security_cookie ^ (ulonglong)auStackY_4d8;
   Com_sprintf(local_498,0x400,"Ent: %d");
-  fVar7 = 1.0;
-  fVar5 = 100.0;
-  CL_AddDebugString2D(100.0,200.0,&colorYellow,1.0,local_498,(uint)param_3,param_4);
-  pAVar1 = GetState(param_1->m_pASM,param_1->m_CurState);
+  scale = 1.0;
+  x = 100.0;
+  CL_AddDebugString2D(100.0,200.0,&colorYellow,1.0,local_498,(uint)bFromServer,duration);
+  pAVar1 = GetState(pInst->m_pASM,pInst->m_CurState);
   SL_ConvertToString(pAVar1->m_Name);
   Com_sprintf(local_498,0x400,"%s | %s");
-  CL_AddDebugString2D(fVar5,212.0,&colorYellow,fVar7,local_498,(uint)param_3,param_4);
-  fVar4 = 224.0;
+  CL_AddDebugString2D(x,212.0,&colorYellow,scale,local_498,(uint)bFromServer,duration);
+  y = 224.0;
   iVar2 = 0;
-  if (0 < param_1->m_NumSubtrees) {
-    ppAVar3 = param_1->m_Subtrees;
-    fVar6 = 12.0;
+  if (0 < pInst->m_NumSubtrees) {
+    ppAVar3 = pInst->m_Subtrees;
+    fVar4 = 12.0;
     do {
       pAVar1 = GetState((*ppAVar3)->m_pASM,(*ppAVar3)->m_CurState);
       SL_ConvertToString(pAVar1->m_Name);
       Com_sprintf(local_498,0x400," %s | %s");
-      CL_AddDebugString2D(fVar5,fVar4,&colorYellow,fVar7,local_498,(uint)param_3,param_4);
+      CL_AddDebugString2D(x,y,&colorYellow,scale,local_498,(uint)bFromServer,duration);
       iVar2 = iVar2 + 1;
       ppAVar3 = ppAVar3 + 1;
-      fVar4 = fVar4 + fVar6;
-    } while (iVar2 < param_1->m_NumSubtrees);
+      y = y + fVar4;
+    } while (iVar2 < pInst->m_NumSubtrees);
   }
-  DebugRender_Events(param_1,param_2,fVar5,400.0,param_3,param_4);
+  DebugRender_Events(pInst,pEphemeralEventTable,x,400.0,bFromServer,duration);
   return;
 }
 

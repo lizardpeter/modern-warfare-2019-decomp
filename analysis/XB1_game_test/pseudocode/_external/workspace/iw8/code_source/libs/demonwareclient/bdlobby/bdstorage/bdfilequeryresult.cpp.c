@@ -29,7 +29,7 @@ bdFileQueryResult * __thiscall bdFileQueryResult::bdFileQueryResult(bdFileQueryR
 // 14369D080  bdFileQueryResult  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdstorage/bdfilequeryresult.cpp:25)
 
 bdFileQueryResult * __thiscall
-bdFileQueryResult::bdFileQueryResult(bdFileQueryResult *this,void *param_1,uint param_2)
+bdFileQueryResult::bdFileQueryResult(bdFileQueryResult *this,void *fileData,uint fileSize)
 
 {
   int in_R9D;
@@ -45,8 +45,8 @@ bdFileQueryResult::bdFileQueryResult(bdFileQueryResult *this,void *param_1,uint 
    ((this->m_ownerID).m_accountType + (longlong)*(int *)(*(longlong *)&this->field_0x8 + 4) + -0x28)
        = &_vftable__for__bdReferencable__;
   bdUserAccountID::bdUserAccountID(&this->m_ownerID);
-  this->m_fileData = param_1;
-  this->m_fileSize = param_2;
+  this->m_fileData = fileData;
+  this->m_fileSize = fileSize;
   this->m_errorCode = 0;
   memset(this->m_fileName,0,0x80);
   return this;
@@ -72,7 +72,7 @@ void __thiscall bdFileQueryResult::~bdFileQueryResult(bdFileQueryResult *this)
 // 14369D3F0  deserialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdstorage/bdfilequeryresult.cpp:34)
 
 bool __thiscall
-bdFileQueryResult::deserialize(bdFileQueryResult *this,bdReference<bdByteBuffer> param_1)
+bdFileQueryResult::deserialize(bdFileQueryResult *this,bdReference<bdByteBuffer> buffer)
 
 {
   int *piVar1;
@@ -84,7 +84,7 @@ bdFileQueryResult::deserialize(bdFileQueryResult *this,bdReference<bdByteBuffer>
   undefined8 uVar5;
   
   uVar5 = 0xfffffffffffffffe;
-  local_res18[0] = (param_1.m_ptr)->_padding_;
+  local_res18[0] = (buffer.m_ptr)->_padding_;
   if (local_res18[0] != 0) {
     LOCK();
     *(int *)(local_res18[0] + 8) = *(int *)(local_res18[0] + 8) + 1;
@@ -93,13 +93,13 @@ bdFileQueryResult::deserialize(bdFileQueryResult *this,bdReference<bdByteBuffer>
   bVar4 = ContextSerialization::readUserID((bdByteBuffer *)local_res18,&this->m_ownerID);
   if (bVar4) {
     bVar4 = bdByteBuffer::readString
-                      ((bdByteBuffer *)(param_1.m_ptr)->_padding_,this->m_fileName,0x80);
+                      ((bdByteBuffer *)(buffer.m_ptr)->_padding_,this->m_fileName,0x80);
     if (bVar4) {
-      bVar4 = bdByteBuffer::readUInt32
-                        ((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->m_errorCode);
+      bVar4 = bdByteBuffer::readUInt32((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_errorCode)
+      ;
       if (bVar4) {
         bVar4 = bdByteBuffer::readBlob
-                          ((bdByteBuffer *)(param_1.m_ptr)->_padding_,this->m_fileData,
+                          ((bdByteBuffer *)(buffer.m_ptr)->_padding_,this->m_fileData,
                            &this->m_fileSize);
         if (bVar4) {
           bVar4 = true;
@@ -110,18 +110,18 @@ bdFileQueryResult::deserialize(bdFileQueryResult *this,bdReference<bdByteBuffer>
   }
   bVar4 = false;
 LAB_14369d482:
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((buffer.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((buffer.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(buffer.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1,(undefined8 *)*puVar3,in_R9,uVar5);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (buffer.m_ptr)->_padding_ = 0;
     }
   }
   return bVar4;

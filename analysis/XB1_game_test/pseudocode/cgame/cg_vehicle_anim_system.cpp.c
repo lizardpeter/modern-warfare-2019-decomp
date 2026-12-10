@@ -17,7 +17,7 @@
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *param_3,int *param_4)
+int __cdecl DObjGetBoneIndexInternal(DObj *obj,scr_string_t name,uchar *inOutIndex,int *modelIndex)
 
 {
   byte bVar1;
@@ -30,42 +30,42 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
   ulonglong uVar8;
   ulonglong uVar9;
   
-  if (param_1 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x13,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  if (param_3 == (uchar *)0x0) {
+  if (inOutIndex == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x14,
                        ASSERT_TYPE_ASSERT,"(inOutIndex)","%s");
   }
-  if (param_4 == (int *)0x0) {
+  if (modelIndex == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x15,
                        ASSERT_TYPE_ASSERT,"(modelIndex)","%s");
   }
-  if (param_2 == 0) {
+  if (name == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x16,
                        ASSERT_TYPE_ASSERT,"(name != ( static_cast< scr_string_t >( 0 ) ))","%s");
   }
-  iVar4 = SL_IsLowercaseString(param_2);
+  iVar4 = SL_IsLowercaseString(name);
   if (iVar4 == 0) {
-    DObjDumpInfo(param_1);
-    SL_ConvertToString(param_2);
+    DObjDumpInfo(obj);
+    SL_ConvertToString(name);
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143c7ca80);
   }
-  bVar1 = *param_3;
+  bVar1 = *inOutIndex;
   uVar6 = (ulonglong)bVar1;
   if (bVar1 == 0xff) {
     return 0;
   }
-  ppXVar2 = param_1->models;
+  ppXVar2 = obj->models;
   if (ppXVar2 != (XModel **)0x0) {
-    uVar9 = (ulonglong)param_1->numModels;
+    uVar9 = (ulonglong)obj->numModels;
     uVar5 = 0;
-    if ((bVar1 < param_1->numBones) && (uVar7 = uVar5, uVar8 = uVar5, uVar9 != 0)) {
+    if ((bVar1 < obj->numBones) && (uVar7 = uVar5, uVar8 = uVar5, uVar9 != 0)) {
       do {
         pXVar3 = ppXVar2[uVar7];
         if (pXVar3 == (XModel *)0x0) {
@@ -74,8 +74,8 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
                              ASSERT_TYPE_ASSERT,"(model)","%s");
         }
         if ((uint)uVar6 < (uint)pXVar3->numBones) {
-          if (param_2 == pXVar3->boneNames[uVar6]) {
-            *param_4 = (int)uVar8;
+          if (name == pXVar3->boneNames[uVar6]) {
+            *modelIndex = (int)uVar8;
             return 1;
           }
           break;
@@ -91,9 +91,9 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
     if (uVar9 != 0) {
       do {
         pXVar3 = ppXVar2[uVar5];
-        iVar4 = XModelGetBoneIndex(pXVar3,param_2,(uint)uVar6,param_3);
+        iVar4 = XModelGetBoneIndex(pXVar3,name,(uint)uVar6,inOutIndex);
         if (iVar4 != 0) {
-          *param_4 = (int)uVar7;
+          *modelIndex = (int)uVar7;
           return 1;
         }
         if (pXVar3 == (XModel *)0x0) {
@@ -107,7 +107,7 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
       } while ((longlong)uVar5 < (longlong)uVar9);
     }
   }
-  *param_3 = 0xff;
+  *inOutIndex = 0xff;
   return 0;
 }
 
@@ -155,37 +155,37 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 void __thiscall
 CgVehicleAnimSystem::ClearBoneControllers
-          (CgVehicleAnimSystem *this,VehicleClient *param_1,centity_t *param_2)
+          (CgVehicleAnimSystem *this,VehicleClient *vehClient,centity_t *cent)
 
 {
-  param_1->doorAnimInfo[0].doorAnimEnabled = '\0';
-  param_1->doorAnimInfo[0].doorBoneIndex = 0xfe;
-  param_1->doorAnimInfo[0].t = 0.0;
-  param_1->doorAnimInfo[0].playerEntNum = 0x7ff;
-  param_1->doorAnimInfo[0].doorAngle = 0.0;
-  param_1->doorAnimInfo[0].doorCurveAsset = CURVE_ASSET_END;
-  param_1->doorAnimInfo[0].signFactor = 1.0;
-  param_1->doorAnimInfo[1].doorAnimEnabled = '\0';
-  param_1->doorAnimInfo[1].doorBoneIndex = 0xfe;
-  param_1->doorAnimInfo[1].playerEntNum = 0x7ff;
-  param_1->doorAnimInfo[1].doorAngle = 0.0;
-  param_1->doorAnimInfo[1].doorCurveAsset = CURVE_ASSET_END;
-  param_1->doorAnimInfo[1].t = 0.0;
-  param_1->doorAnimInfo[1].signFactor = 1.0;
-  param_1->doorAnimInfo[2].doorAnimEnabled = '\0';
-  param_1->doorAnimInfo[2].doorBoneIndex = 0xfe;
-  param_1->doorAnimInfo[2].playerEntNum = 0x7ff;
-  param_1->doorAnimInfo[2].doorAngle = 0.0;
-  param_1->doorAnimInfo[2].doorCurveAsset = CURVE_ASSET_END;
-  param_1->doorAnimInfo[2].t = 0.0;
-  param_1->doorAnimInfo[2].signFactor = 1.0;
-  param_1->doorAnimInfo[3].doorAnimEnabled = '\0';
-  param_1->doorAnimInfo[3].doorBoneIndex = 0xfe;
-  param_1->doorAnimInfo[3].playerEntNum = 0x7ff;
-  param_1->doorAnimInfo[3].doorAngle = 0.0;
-  param_1->doorAnimInfo[3].doorCurveAsset = CURVE_ASSET_END;
-  param_1->doorAnimInfo[3].t = 0.0;
-  param_1->doorAnimInfo[3].signFactor = 1.0;
+  vehClient->doorAnimInfo[0].doorAnimEnabled = '\0';
+  vehClient->doorAnimInfo[0].doorBoneIndex = 0xfe;
+  vehClient->doorAnimInfo[0].t = 0.0;
+  vehClient->doorAnimInfo[0].playerEntNum = 0x7ff;
+  vehClient->doorAnimInfo[0].doorAngle = 0.0;
+  vehClient->doorAnimInfo[0].doorCurveAsset = CURVE_ASSET_END;
+  vehClient->doorAnimInfo[0].signFactor = 1.0;
+  vehClient->doorAnimInfo[1].doorAnimEnabled = '\0';
+  vehClient->doorAnimInfo[1].doorBoneIndex = 0xfe;
+  vehClient->doorAnimInfo[1].playerEntNum = 0x7ff;
+  vehClient->doorAnimInfo[1].doorAngle = 0.0;
+  vehClient->doorAnimInfo[1].doorCurveAsset = CURVE_ASSET_END;
+  vehClient->doorAnimInfo[1].t = 0.0;
+  vehClient->doorAnimInfo[1].signFactor = 1.0;
+  vehClient->doorAnimInfo[2].doorAnimEnabled = '\0';
+  vehClient->doorAnimInfo[2].doorBoneIndex = 0xfe;
+  vehClient->doorAnimInfo[2].playerEntNum = 0x7ff;
+  vehClient->doorAnimInfo[2].doorAngle = 0.0;
+  vehClient->doorAnimInfo[2].doorCurveAsset = CURVE_ASSET_END;
+  vehClient->doorAnimInfo[2].t = 0.0;
+  vehClient->doorAnimInfo[2].signFactor = 1.0;
+  vehClient->doorAnimInfo[3].doorAnimEnabled = '\0';
+  vehClient->doorAnimInfo[3].doorBoneIndex = 0xfe;
+  vehClient->doorAnimInfo[3].playerEntNum = 0x7ff;
+  vehClient->doorAnimInfo[3].doorAngle = 0.0;
+  vehClient->doorAnimInfo[3].doorCurveAsset = CURVE_ASSET_END;
+  vehClient->doorAnimInfo[3].t = 0.0;
+  vehClient->doorAnimInfo[3].signFactor = 1.0;
   return;
 }
 
@@ -211,7 +211,7 @@ CgVehicleAnimSystem::ClearBoneControllers
 
 VehicleDoorAnimInfo * __thiscall
 CgVehicleAnimSystem::StartAnimateDoorInternal
-          (CgVehicleAnimSystem *this,VehicleClient *param_1,uint param_2)
+          (CgVehicleAnimSystem *this,VehicleClient *vehClient,uint doorIndex)
 
 {
   CgVehicleSystem *pCVar1;
@@ -225,7 +225,7 @@ CgVehicleAnimSystem::StartAnimateDoorInternal
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_anim_system.cpp",
                        0x36,ASSERT_TYPE_ASSERT,"(vehSystem)","%s");
   }
-  pVVar2 = CgVehicleSystem::GetClientDef(param_1);
+  pVVar2 = CgVehicleSystem::GetClientDef(vehClient);
   if (pVVar2 == (VehicleDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_anim_system.cpp",
@@ -235,8 +235,8 @@ CgVehicleAnimSystem::StartAnimateDoorInternal
   if (pVVar2->numDoors < 4) {
     uVar4 = pVVar2->numDoors;
   }
-  if (param_2 < uVar4) {
-    pVVar3 = param_1->doorAnimInfo + param_2;
+  if (doorIndex < uVar4) {
+    pVVar3 = vehClient->doorAnimInfo + doorIndex;
     pVVar3->doorAnimEnabled = '\0';
     pVVar3->doorBoneIndex = 0xfe;
     pVVar3->playerEntNum = 0x7ff;
@@ -273,8 +273,8 @@ CgVehicleAnimSystem::StartAnimateDoorInternal
 
 void __thiscall
 CgVehicleAnimSystem::AnimateDoorWithCurve
-          (CgVehicleAnimSystem *this,VehicleClient *param_1,uint param_2,char *param_3,int param_4,
-          bool param_5)
+          (CgVehicleAnimSystem *this,VehicleClient *vehClient,uint doorIndex,char *curveAssetName,
+          int playerEntNum,bool flipped)
 
 {
   undefined1 auVar1 [16];
@@ -283,7 +283,7 @@ CgVehicleAnimSystem::AnimateDoorWithCurve
   VehicleDef *pVVar4;
   uint uVar5;
   
-  if (param_3 == (char *)0x0) {
+  if (curveAssetName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_anim_system.cpp",
                        0x4a,ASSERT_TYPE_ASSERT,"(curveAssetName)","%s");
@@ -294,7 +294,7 @@ CgVehicleAnimSystem::AnimateDoorWithCurve
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_anim_system.cpp",
                        0x36,ASSERT_TYPE_ASSERT,"(vehSystem)","%s");
   }
-  pVVar4 = CgVehicleSystem::GetClientDef(param_1);
+  pVVar4 = CgVehicleSystem::GetClientDef(vehClient);
   if (pVVar4 == (VehicleDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_anim_system.cpp",
@@ -304,25 +304,25 @@ CgVehicleAnimSystem::AnimateDoorWithCurve
   if (pVVar4->numDoors < 4) {
     uVar5 = pVVar4->numDoors;
   }
-  if (param_2 < uVar5) {
-    param_1->doorAnimInfo[param_2].doorAnimEnabled = '\0';
-    param_1->doorAnimInfo[param_2].doorBoneIndex = 0xfe;
-    param_1->doorAnimInfo[param_2].t = 0.0;
-    param_1->doorAnimInfo[param_2].playerEntNum = 0x7ff;
-    param_1->doorAnimInfo[param_2].doorAngle = 0.0;
-    param_1->doorAnimInfo[param_2].doorCurveAsset = CURVE_ASSET_END;
-    param_1->doorAnimInfo[param_2].signFactor = 1.0;
-    XVar2 = XAnimCurve_GetIDFromAssetName(param_3);
-    param_1->doorAnimInfo[param_2].doorCurveAsset = XVar2;
-    auVar1 = vpcmpeqd_avx(ZEXT116(param_5),ZEXT416(0));
+  if (doorIndex < uVar5) {
+    vehClient->doorAnimInfo[doorIndex].doorAnimEnabled = '\0';
+    vehClient->doorAnimInfo[doorIndex].doorBoneIndex = 0xfe;
+    vehClient->doorAnimInfo[doorIndex].t = 0.0;
+    vehClient->doorAnimInfo[doorIndex].playerEntNum = 0x7ff;
+    vehClient->doorAnimInfo[doorIndex].doorAngle = 0.0;
+    vehClient->doorAnimInfo[doorIndex].doorCurveAsset = CURVE_ASSET_END;
+    vehClient->doorAnimInfo[doorIndex].signFactor = 1.0;
+    XVar2 = XAnimCurve_GetIDFromAssetName(curveAssetName);
+    vehClient->doorAnimInfo[doorIndex].doorCurveAsset = XVar2;
+    auVar1 = vpcmpeqd_avx(ZEXT116(flipped),ZEXT416(0));
     auVar1 = vblendvps_avx(SUB6416(ZEXT464(0xbf800000),0),SUB6416(ZEXT464(0x3f800000),0),auVar1);
-    param_1->doorAnimInfo[param_2].signFactor = auVar1._0_4_;
+    vehClient->doorAnimInfo[doorIndex].signFactor = auVar1._0_4_;
     if (XVar2 == CURVE_ASSET_END) {
       Com_PrintWarning(0x13,"XAnim Curve asset \'%s\' not found.");
     }
     else {
-      param_1->doorAnimInfo[param_2].playerEntNum = param_4;
-      param_1->doorAnimInfo[param_2].doorAnimEnabled = '\x01';
+      vehClient->doorAnimInfo[doorIndex].playerEntNum = playerEntNum;
+      vehClient->doorAnimInfo[doorIndex].doorAnimEnabled = '\x01';
     }
   }
   return;
@@ -361,29 +361,29 @@ CgVehicleAnimSystem::AnimateDoorWithCurve
 
 bool __thiscall
 CgVehicleAnimSystem::GetPlayerAndVehicleEntities
-          (CgVehicleAnimSystem *this,int param_1,centity_t **param_2,centity_t **param_3,
-          animScriptVehicleSeat_t *param_4)
+          (CgVehicleAnimSystem *this,int playerEntNum,centity_t **outPlayerEnt,centity_t **outVehEnt
+          ,animScriptVehicleSeat_t *outVehSeat)
 
 {
   char cVar1;
-  int iVar2;
+  int entityIndex;
   CgGlobalsSP *this_00;
-  characterInfo_t *pcVar3;
-  centity_t *pcVar4;
-  CgHandler *pCVar5;
+  characterInfo_t *ci;
+  centity_t *pcVar2;
+  CgHandler *handler;
   animScriptVehicleType_t local_res10 [2];
   
-  if (param_1 != 0x7ff) {
+  if (playerEntNum != 0x7ff) {
     this_00 = (CgGlobalsSP *)CG_GetLocalClientGlobals(this->m_localClientNum);
-    cVar1 = (**(code **)(*(longlong *)this_00 + 0x48))(this_00,param_1);
+    cVar1 = (**(code **)(*(longlong *)this_00 + 0x48))(this_00,playerEntNum);
     if (cVar1 != '\0') {
       cVar1 = (**(code **)(*(longlong *)this_00 + 0x50))(this_00);
       if (cVar1 == '\0') {
-        pcVar3 = CgGlobalsSP::GetCharacterInfo(this_00,param_1);
+        ci = CgGlobalsSP::GetCharacterInfo(this_00,playerEntNum);
       }
       else {
         if (*(uint *)(this_00->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0x1c) <=
-            (uint)param_1) {
+            (uint)playerEntNum) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_globals_mp_inline.h"
                              ,0x13,ASSERT_TYPE_ASSERT,
@@ -392,22 +392,22 @@ CgVehicleAnimSystem::GetPlayerAndVehicleEntities
                              "characterIndex doesn\'t index static_cast<int>( m_characterInfoCount )\n\t%i not in [0, %i)"
                             );
         }
-        pcVar3 = (characterInfo_t *)
-                 ((longlong)param_1 * 0x39c8 +
-                 *(longlong *)
-                  (this_00->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0xc));
+        ci = (characterInfo_t *)
+             ((longlong)playerEntNum * 0x39c8 +
+             *(longlong *)(this_00->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0xc));
       }
-      if (pcVar3 != (characterInfo_t *)0x0) {
-        pcVar4 = CG_GetEntity(this->m_localClientNum,param_1);
-        *param_2 = pcVar4;
-        if (pcVar4 != (centity_t *)0x0) {
-          pCVar5 = CgHandler::getHandler(this->m_localClientNum);
-          iVar2 = BG_VehicleOccupancy_GetLinkedVehicle
-                            ((BgHandler *)pCVar5,&pcVar4->nextState,pcVar3,local_res10,param_4);
-          if (iVar2 != 0x7ff) {
-            pcVar4 = CG_GetEntity(this->m_localClientNum,iVar2);
-            *param_3 = pcVar4;
-            return pcVar4 != (centity_t *)0x0;
+      if (ci != (characterInfo_t *)0x0) {
+        pcVar2 = CG_GetEntity(this->m_localClientNum,playerEntNum);
+        *outPlayerEnt = pcVar2;
+        if (pcVar2 != (centity_t *)0x0) {
+          handler = CgHandler::getHandler(this->m_localClientNum);
+          entityIndex = BG_VehicleOccupancy_GetLinkedVehicle
+                                  ((BgHandler *)handler,&pcVar2->nextState,ci,local_res10,outVehSeat
+                                  );
+          if (entityIndex != 0x7ff) {
+            pcVar2 = CG_GetEntity(this->m_localClientNum,entityIndex);
+            *outVehEnt = pcVar2;
+            return pcVar2 != (centity_t *)0x0;
           }
         }
       }
@@ -432,22 +432,22 @@ CgVehicleAnimSystem::GetPlayerAndVehicleEntities
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
 void __thiscall
-CgVehicleAnimSystem::AnimateAngularImpulse(CgVehicleAnimSystem *this,int param_1,float param_2)
+CgVehicleAnimSystem::AnimateAngularImpulse(CgVehicleAnimSystem *this,int playerEntNum,float impK)
 
 {
   undefined1 auVar1 [16];
   undefined1 auVar2 [16];
   undefined1 auVar3 [16];
   dvar_t *pdVar4;
-  undefined8 uVar5;
-  undefined8 uVar6;
-  bool bVar7;
+  undefined8 pose;
+  undefined8 cent;
+  bool bVar5;
   CgVehicleSystem *this_00;
-  VehicleClient *pVVar8;
+  VehicleClient *pVVar6;
   BgVehiclePhysicsManager *this_01;
   BgVehiclePhysics *this_02;
-  _func___cdecl_void_vec4_t_ptr_vec3_t_ptr *p_Var9;
-  float fVar10;
+  _func___cdecl_void_vec4_t_ptr_vec3_t_ptr *p_Var7;
+  float fVar8;
   undefined1 auStackY_a8 [32];
   animScriptVehicleSeat_t local_68 [2];
   undefined1 local_60 [16];
@@ -455,18 +455,18 @@ CgVehicleAnimSystem::AnimateAngularImpulse(CgVehicleAnimSystem *this,int param_1
   ulonglong local_40;
   
   local_40 = __security_cookie ^ (ulonglong)auStackY_a8;
-  if (param_1 == 0x7ff) {
+  if (playerEntNum == 0x7ff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_anim_system.cpp",
                        0x87,ASSERT_TYPE_ASSERT,"(playerEntNum != ENTITYNUM_NONE)","%s");
   }
   local_50._0_8_ = (centity_t *)0x0;
   local_60._0_8_ = (centity_t *)0x0;
-  bVar7 = GetPlayerAndVehicleEntities
-                    (this,param_1,(centity_t **)local_60,(centity_t **)local_50,local_68);
-  uVar6 = local_50._0_8_;
-  uVar5 = local_60._0_8_;
-  if (bVar7) {
+  bVar5 = GetPlayerAndVehicleEntities
+                    (this,playerEntNum,(centity_t **)local_60,(centity_t **)local_50,local_68);
+  cent = local_50._0_8_;
+  pose = local_60._0_8_;
+  if (bVar5) {
     if ((centity_t *)local_50._0_8_ == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_anim_system.cpp",
@@ -483,23 +483,23 @@ CgVehicleAnimSystem::AnimateAngularImpulse(CgVehicleAnimSystem *this,int param_1
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_anim_system.cpp",
                          0x94,ASSERT_TYPE_ASSERT,"(vehSystem)","%s");
     }
-    pVVar8 = CgVehicleSystem::GetClient(this_00,(centity_t *)uVar6);
-    if (pVVar8 == (VehicleClient *)0x0) {
+    pVVar6 = CgVehicleSystem::GetClient(this_00,(centity_t *)cent);
+    if (pVVar6 == (VehicleClient *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_anim_system.cpp",
                          0x97,ASSERT_TYPE_ASSERT,"(vehClient)","%s");
     }
-    bVar7 = BGVehicles::PhysicsIsValid(pVVar8->physicsId);
-    if (bVar7) {
+    bVar5 = BGVehicles::PhysicsIsValid(pVVar6->physicsId);
+    if (bVar5) {
       this_01 = (BgVehiclePhysicsManager *)(**(code **)(this_00->_padding_ + 0x170))(this_00);
-      this_02 = BgVehiclePhysicsManager::GetObjectById(this_01,pVVar8->physicsId);
+      this_02 = BgVehiclePhysicsManager::GetObjectById(this_01,pVVar6->physicsId);
       pdVar4 = DCONST_DVARFLT_bg_vehicleImpKNotetrack;
       if (this_02 == (BgVehiclePhysics *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_anim_system.cpp"
                            ,0x9c,ASSERT_TYPE_ASSERT,"(vehObj)","%s");
       }
-      fVar10 = this_02->m_mass;
+      fVar8 = this_02->m_mass;
       if (DCONST_DVARFLT_bg_vehicleImpKNotetrack == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -507,26 +507,26 @@ CgVehicleAnimSystem::AnimateAngularImpulse(CgVehicleAnimSystem *this,int param_1
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARFLT_bg_vehicleImpKNotetrack);
-      fVar10 = -(fVar10 * param_2 * (pdVar4->current).value);
-      local_50._8_4_ = fVar10 * 1.0;
-      local_50._4_4_ = fVar10 * 0.0;
-      local_50._0_4_ = fVar10 * 0.0;
-      if ((centity_t *)uVar5 == (centity_t *)0x0) {
+      fVar8 = -(fVar8 * impK * (pdVar4->current).value);
+      local_50._8_4_ = fVar8 * 1.0;
+      local_50._4_4_ = fVar8 * 0.0;
+      local_50._0_4_ = fVar8 * 0.0;
+      if ((centity_t *)pose == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_pose.h",0x17b,
                            ASSERT_TYPE_ASSERT,"(pose)","%s");
       }
-      if (*(_func___cdecl_void_vec4_t_ptr_vec3_t_ptr **)(uVar5 + 0x30) ==
+      if (*(_func___cdecl_void_vec4_t_ptr_vec3_t_ptr **)(pose + 0x30) ==
           (_func___cdecl_void_vec4_t_ptr_vec3_t_ptr *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_pose.h",0x17c,
                            ASSERT_TYPE_ASSERT,"(pose->origin.Get_origin)","%s");
       }
-      p_Var9 = ObfuscateGetFunctionPointer_origin
-                         (*(_func___cdecl_void_vec4_t_ptr_vec3_t_ptr **)(uVar5 + 0x30),
-                          (cpose_t *)uVar5);
-      (*p_Var9)((vec4_t *)(uVar5 + 0x38),(vec3_t *)local_60);
-      if (*(uchar *)(uVar5 + 2) != '\0') {
+      p_Var7 = ObfuscateGetFunctionPointer_origin
+                         (*(_func___cdecl_void_vec4_t_ptr_vec3_t_ptr **)(pose + 0x30),
+                          (cpose_t *)pose);
+      (*p_Var7)((vec4_t *)(pose + 0x38),(vec3_t *)local_60);
+      if (*(uchar *)(pose + 2) != '\0') {
         auVar1 = vcvtdq2pd_avx(ZEXT416((uint)local_60._0_4_));
         auVar2 = vcvtdq2pd_avx(ZEXT416((uint)local_60._4_4_));
         auVar3 = vcvtdq2pd_avx(ZEXT416((uint)local_60._8_4_));
@@ -565,32 +565,32 @@ CgVehicleAnimSystem::AnimateAngularImpulse(CgVehicleAnimSystem *this,int param_1
 
 void __thiscall
 CgVehicleAnimSystem::AnimateDoorNotetrack
-          (CgVehicleAnimSystem *this,int param_1,char *param_2,bool param_3)
+          (CgVehicleAnimSystem *this,int playerEntNum,char *noteTrackParam,bool flipped)
 
 {
   undefined1 auVar1 [16];
   bool bVar2;
   XAnimCurveID XVar3;
   CgVehicleSystem *pCVar4;
-  VehicleClient *pVVar5;
-  VehicleDef *pVVar6;
+  VehicleClient *veh;
+  VehicleDef *pVVar5;
+  uint uVar6;
   uint uVar7;
-  uint uVar8;
   animScriptVehicleSeat_t local_res10 [2];
   centity_t *local_res18 [2];
   centity_t *local_48 [2];
   
-  if (param_2 == (char *)0x0) {
+  if (noteTrackParam == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_anim_system.cpp",
                        0xac,ASSERT_TYPE_ASSERT,"(noteTrackParam)","%s");
   }
-  if (param_1 == 0x7ff) {
+  if (playerEntNum == 0x7ff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_anim_system.cpp",
                        0xad,ASSERT_TYPE_ASSERT,"(playerEntNum != ENTITYNUM_NONE)","%s");
   }
-  bVar2 = GetPlayerAndVehicleEntities(this,param_1,local_48,local_res18,local_res10);
+  bVar2 = GetPlayerAndVehicleEntities(this,playerEntNum,local_48,local_res18,local_res10);
   if (bVar2) {
     pCVar4 = CgVehicleSystem::GetVehicleSystem(this->m_localClientNum);
     if (pCVar4 == (CgVehicleSystem *)0x0) {
@@ -598,14 +598,14 @@ CgVehicleAnimSystem::AnimateDoorNotetrack
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_anim_system.cpp",
                          0xb8,ASSERT_TYPE_ASSERT,"(vehSystem)","%s");
     }
-    pVVar5 = CgVehicleSystem::GetClient(pCVar4,local_res18[0]);
-    if (pVVar5 == (VehicleClient *)0x0) {
+    veh = CgVehicleSystem::GetClient(pCVar4,local_res18[0]);
+    if (veh == (VehicleClient *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_anim_system.cpp",
                          0xbb,ASSERT_TYPE_ASSERT,"(vehClient)","%s");
     }
-    uVar8 = local_res10[0] - VEHICLE_SEAT_0;
-    if (param_2 == (char *)0x0) {
+    uVar7 = local_res10[0] - VEHICLE_SEAT_0;
+    if (noteTrackParam == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_anim_system.cpp",
                          0x4a,ASSERT_TYPE_ASSERT,"(curveAssetName)","%s");
@@ -616,35 +616,35 @@ CgVehicleAnimSystem::AnimateDoorNotetrack
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_anim_system.cpp",
                          0x36,ASSERT_TYPE_ASSERT,"(vehSystem)","%s");
     }
-    pVVar6 = CgVehicleSystem::GetClientDef(pVVar5);
-    if (pVVar6 == (VehicleDef *)0x0) {
+    pVVar5 = CgVehicleSystem::GetClientDef(veh);
+    if (pVVar5 == (VehicleDef *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_anim_system.cpp",
                          0x39,ASSERT_TYPE_ASSERT,"(vehDef)","%s");
     }
-    uVar7 = 4;
-    if (pVVar6->numDoors < 4) {
-      uVar7 = pVVar6->numDoors;
+    uVar6 = 4;
+    if (pVVar5->numDoors < 4) {
+      uVar6 = pVVar5->numDoors;
     }
-    if (uVar8 < uVar7) {
-      pVVar5->doorAnimInfo[uVar8].doorAnimEnabled = '\0';
-      pVVar5->doorAnimInfo[uVar8].doorBoneIndex = 0xfe;
-      pVVar5->doorAnimInfo[uVar8].t = 0.0;
-      pVVar5->doorAnimInfo[uVar8].playerEntNum = 0x7ff;
-      pVVar5->doorAnimInfo[uVar8].doorAngle = 0.0;
-      pVVar5->doorAnimInfo[uVar8].doorCurveAsset = CURVE_ASSET_END;
-      pVVar5->doorAnimInfo[uVar8].signFactor = 1.0;
-      XVar3 = XAnimCurve_GetIDFromAssetName(param_2);
-      pVVar5->doorAnimInfo[uVar8].doorCurveAsset = XVar3;
-      auVar1 = vpcmpeqd_avx(ZEXT116(param_3),ZEXT416(0));
+    if (uVar7 < uVar6) {
+      veh->doorAnimInfo[uVar7].doorAnimEnabled = '\0';
+      veh->doorAnimInfo[uVar7].doorBoneIndex = 0xfe;
+      veh->doorAnimInfo[uVar7].t = 0.0;
+      veh->doorAnimInfo[uVar7].playerEntNum = 0x7ff;
+      veh->doorAnimInfo[uVar7].doorAngle = 0.0;
+      veh->doorAnimInfo[uVar7].doorCurveAsset = CURVE_ASSET_END;
+      veh->doorAnimInfo[uVar7].signFactor = 1.0;
+      XVar3 = XAnimCurve_GetIDFromAssetName(noteTrackParam);
+      veh->doorAnimInfo[uVar7].doorCurveAsset = XVar3;
+      auVar1 = vpcmpeqd_avx(ZEXT116(flipped),ZEXT416(0));
       auVar1 = vblendvps_avx(SUB6416(ZEXT464(0xbf800000),0),SUB6416(ZEXT464(0x3f800000),0),auVar1);
-      pVVar5->doorAnimInfo[uVar8].signFactor = auVar1._0_4_;
+      veh->doorAnimInfo[uVar7].signFactor = auVar1._0_4_;
       if (XVar3 == CURVE_ASSET_END) {
         Com_PrintWarning(0x13,"XAnim Curve asset \'%s\' not found.");
       }
       else {
-        pVVar5->doorAnimInfo[uVar8].doorAnimEnabled = '\x01';
-        pVVar5->doorAnimInfo[uVar8].playerEntNum = param_1;
+        veh->doorAnimInfo[uVar7].doorAnimEnabled = '\x01';
+        veh->doorAnimInfo[uVar7].playerEntNum = playerEntNum;
       }
     }
   }
@@ -682,63 +682,64 @@ CgVehicleAnimSystem::AnimateDoorNotetrack
 
 void __thiscall
 CgVehicleAnimSystem::UpdateBoneController
-          (CgVehicleAnimSystem *this,VehicleClient *param_1,DObj *param_2,centity_t *param_3)
+          (CgVehicleAnimSystem *this,VehicleClient *vehClient,DObj *obj,centity_t *cent)
 
 {
-  uchar *puVar1;
-  XAnimCurveID XVar2;
-  cg_t *pcVar3;
-  CgVehicleSystem *pCVar4;
-  VehicleDef *pVVar5;
-  XAnimCurve *pXVar6;
+  uchar *inOutIndex;
+  XAnimCurveID curveID;
+  cg_t *pcVar1;
+  CgVehicleSystem *pCVar2;
+  VehicleDef *pVVar3;
+  XAnimCurve *curve;
+  uint uVar4;
+  float fVar5;
+  float fVar6;
   uint uVar7;
   float fVar8;
   float fVar9;
-  uint uVar10;
-  float fVar11;
-  float fVar12;
   int local_res8 [2];
   
-  pcVar3 = CG_GetLocalClientGlobals(this->m_localClientNum);
-  pCVar4 = CgVehicleSystem::GetVehicleSystem(this->m_localClientNum);
-  if (pCVar4 != (CgVehicleSystem *)0x0) {
-    pVVar5 = CgVehicleSystem::GetClientDef(param_1);
-    uVar7 = 0;
-    if (pVVar5->numDoors != 0) {
-      uVar10 = 0x80000000;
-      fVar11 = -180.0;
-      fVar12 = 0.001;
+  pcVar1 = CG_GetLocalClientGlobals(this->m_localClientNum);
+  pCVar2 = CgVehicleSystem::GetVehicleSystem(this->m_localClientNum);
+  if (pCVar2 != (CgVehicleSystem *)0x0) {
+    pVVar3 = CgVehicleSystem::GetClientDef(vehClient);
+    uVar4 = 0;
+    if (pVVar3->numDoors != 0) {
+      uVar7 = 0x80000000;
+      fVar8 = -180.0;
+      fVar9 = 0.001;
       do {
-        if (param_1->doorAnimInfo[uVar7].doorAnimEnabled != '\0') {
-          if ((pVVar5->doorBones[uVar7] != 0) &&
-             (puVar1 = &param_1->doorAnimInfo[uVar7].doorBoneIndex,
-             0xfd < param_1->doorAnimInfo[uVar7].doorBoneIndex)) {
-            *puVar1 = 0xfe;
-            ::DObjGetBoneIndexInternal(param_2,pVVar5->doorBones[uVar7],puVar1,local_res8);
+        if (vehClient->doorAnimInfo[uVar4].doorAnimEnabled != '\0') {
+          if ((pVVar3->doorBones[uVar4] != 0) &&
+             (inOutIndex = &vehClient->doorAnimInfo[uVar4].doorBoneIndex,
+             0xfd < vehClient->doorAnimInfo[uVar4].doorBoneIndex)) {
+            *inOutIndex = 0xfe;
+            ::DObjGetBoneIndexInternal(obj,pVVar3->doorBones[uVar4],inOutIndex,local_res8);
           }
-          if ((param_1->doorAnimInfo[uVar7].doorBoneIndex < 0xfe) &&
-             (XVar2 = param_1->doorAnimInfo[uVar7].doorCurveAsset, XVar2 != CURVE_ASSET_END)) {
-            pXVar6 = XAnimCurve_GetAssetFromID(XVar2);
-            fVar8 = XAnimCurve_GetValue(pXVar6,param_1->doorAnimInfo[uVar7].t);
-            fVar8 = fVar8 * fVar11;
-            param_1->doorAnimInfo[uVar7].doorAngle = fVar8;
-            fVar9 = (float)pcVar3->frametime * fVar12 + param_1->doorAnimInfo[uVar7].t;
-            param_1->doorAnimInfo[uVar7].t = fVar9;
-            if (pXVar6->duration <= fVar9) {
-              param_1->doorAnimInfo[uVar7].doorAngle = 0.0;
-              param_1->doorAnimInfo[uVar7].doorAnimEnabled = '\0';
-              fVar8 = 0.0;
+          if ((vehClient->doorAnimInfo[uVar4].doorBoneIndex < 0xfe) &&
+             (curveID = vehClient->doorAnimInfo[uVar4].doorCurveAsset, curveID != CURVE_ASSET_END))
+          {
+            curve = XAnimCurve_GetAssetFromID(curveID);
+            fVar5 = XAnimCurve_GetValue(curve,vehClient->doorAnimInfo[uVar4].t);
+            fVar5 = fVar5 * fVar8;
+            vehClient->doorAnimInfo[uVar4].doorAngle = fVar5;
+            fVar6 = (float)pcVar1->frametime * fVar9 + vehClient->doorAnimInfo[uVar4].t;
+            vehClient->doorAnimInfo[uVar4].t = fVar6;
+            if (curve->duration <= fVar6) {
+              vehClient->doorAnimInfo[uVar4].doorAngle = 0.0;
+              vehClient->doorAnimInfo[uVar4].doorAnimEnabled = '\0';
+              fVar5 = 0.0;
             }
-            fVar9 = I_fclamp(fVar8,(float)((uint)pVVar5->maxDoorAngle ^ uVar10),pVVar5->maxDoorAngle
-                            );
-            param_1->doorAnimInfo[uVar7].doorAngle = fVar9;
+            fVar6 = I_fclamp(fVar5,(float)((uint)pVVar3->maxDoorAngle ^ uVar7),pVVar3->maxDoorAngle)
+            ;
+            vehClient->doorAnimInfo[uVar4].doorAngle = fVar6;
           }
           else {
-            param_1->doorAnimInfo[uVar7].doorAnimEnabled = '\0';
+            vehClient->doorAnimInfo[uVar4].doorAnimEnabled = '\0';
           }
         }
-        uVar7 = uVar7 + 1;
-      } while (uVar7 < (uint)pVVar5->numDoors);
+        uVar4 = uVar4 + 1;
+      } while (uVar4 < (uint)pVVar3->numDoors);
     }
     return;
   }
@@ -773,48 +774,47 @@ CgVehicleAnimSystem::UpdateBoneController
 
 void __thiscall
 CgVehicleAnimSystem::DoPose
-          (CgVehicleAnimSystem *this,DObj *param_1,cpose_t *param_2,DObjPartBits *param_3)
+          (CgVehicleAnimSystem *this,DObj *obj,cpose_t *pose,DObjPartBits *partBits)
 
 {
   byte bVar1;
-  centity_t *pcVar2;
+  centity_t *cent;
   CgVehicleSystem *this_00;
-  VehicleClient *pVVar3;
-  VehicleDef *pVVar4;
-  uint uVar5;
-  uint uVar6;
+  VehicleClient *veh;
+  VehicleDef *pVVar2;
+  uint uVar3;
+  uint uVar4;
   undefined1 auStackY_88 [32];
   vec3_t local_58;
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_88;
-  if ((param_2->physicsId != 0) &&
-     (pcVar2 = CG_GetEntity(this->m_localClientNum,param_2->physicsId + -1),
-     pcVar2 != (centity_t *)0x0)) {
+  if ((pose->physicsId != 0) &&
+     (cent = CG_GetEntity(this->m_localClientNum,pose->physicsId + -1), cent != (centity_t *)0x0)) {
     this_00 = CgVehicleSystem::GetVehicleSystem(this->m_localClientNum);
     if (this_00 == (CgVehicleSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_anim_system.cpp",
                          0xd7,ASSERT_TYPE_ASSERT,"(vehSystem)","%s");
     }
-    pVVar3 = CgVehicleSystem::GetClientSafeConst(this_00,pcVar2);
-    if ((pVVar3 != (VehicleClient *)0x0) &&
-       (pVVar4 = CgVehicleSystem::GetClientDef(pVVar3), pVVar4 != (VehicleDef *)0x0)) {
-      uVar5 = 0;
+    veh = CgVehicleSystem::GetClientSafeConst(this_00,cent);
+    if ((veh != (VehicleClient *)0x0) &&
+       (pVVar2 = CgVehicleSystem::GetClientDef(veh), pVVar2 != (VehicleDef *)0x0)) {
+      uVar3 = 0;
       local_58.v[0] = 0.0;
       local_58.v[2] = 0.0;
-      if (pVVar4->numDoors != 0) {
-        uVar6 = 0x80000000;
+      if (pVVar2->numDoors != 0) {
+        uVar4 = 0x80000000;
         do {
-          if ((pVVar3->doorAnimInfo[uVar5].doorAnimEnabled != '\0') &&
-             (bVar1 = pVVar3->doorAnimInfo[uVar5].doorBoneIndex, bVar1 < 0xfe)) {
+          if ((veh->doorAnimInfo[uVar3].doorAnimEnabled != '\0') &&
+             (bVar1 = veh->doorAnimInfo[uVar3].doorBoneIndex, bVar1 < 0xfe)) {
             local_58.v[1] =
-                 (float)((uint)(pVVar3->doorAnimInfo[uVar5].signFactor *
-                               pVVar3->doorAnimInfo[uVar5].doorAngle) ^ uVar6);
-            DObjSetLocalTag(param_1,param_3,(uint)bVar1,&vec3_origin,&local_58);
+                 (float)((uint)(veh->doorAnimInfo[uVar3].signFactor *
+                               veh->doorAnimInfo[uVar3].doorAngle) ^ uVar4);
+            DObjSetLocalTag(obj,partBits,(uint)bVar1,&vec3_origin,&local_58);
           }
-          uVar5 = uVar5 + 1;
-        } while (uVar5 < (uint)pVVar4->numDoors);
+          uVar3 = uVar3 + 1;
+        } while (uVar3 < (uint)pVVar2->numDoors);
       }
     }
   }
@@ -852,63 +852,64 @@ CgVehicleAnimSystem::DoPose
 
 void __thiscall
 CgVehicleAnimSystem::UpdateDoors
-          (CgVehicleAnimSystem *this,VehicleClient *param_1,DObj *param_2,centity_t *param_3)
+          (CgVehicleAnimSystem *this,VehicleClient *vehClient,DObj *obj,centity_t *cent)
 
 {
-  uchar *puVar1;
-  XAnimCurveID XVar2;
-  cg_t *pcVar3;
-  CgVehicleSystem *pCVar4;
-  VehicleDef *pVVar5;
-  XAnimCurve *pXVar6;
+  uchar *inOutIndex;
+  XAnimCurveID curveID;
+  cg_t *pcVar1;
+  CgVehicleSystem *pCVar2;
+  VehicleDef *pVVar3;
+  XAnimCurve *curve;
+  uint uVar4;
+  float fVar5;
+  float fVar6;
   uint uVar7;
   float fVar8;
   float fVar9;
-  uint uVar10;
-  float fVar11;
-  float fVar12;
   int local_res8 [2];
   
-  pcVar3 = CG_GetLocalClientGlobals(this->m_localClientNum);
-  pCVar4 = CgVehicleSystem::GetVehicleSystem(this->m_localClientNum);
-  if (pCVar4 != (CgVehicleSystem *)0x0) {
-    pVVar5 = CgVehicleSystem::GetClientDef(param_1);
-    uVar7 = 0;
-    if (pVVar5->numDoors != 0) {
-      uVar10 = 0x80000000;
-      fVar11 = -180.0;
-      fVar12 = 0.001;
+  pcVar1 = CG_GetLocalClientGlobals(this->m_localClientNum);
+  pCVar2 = CgVehicleSystem::GetVehicleSystem(this->m_localClientNum);
+  if (pCVar2 != (CgVehicleSystem *)0x0) {
+    pVVar3 = CgVehicleSystem::GetClientDef(vehClient);
+    uVar4 = 0;
+    if (pVVar3->numDoors != 0) {
+      uVar7 = 0x80000000;
+      fVar8 = -180.0;
+      fVar9 = 0.001;
       do {
-        if (param_1->doorAnimInfo[uVar7].doorAnimEnabled != '\0') {
-          if ((pVVar5->doorBones[uVar7] != 0) &&
-             (puVar1 = &param_1->doorAnimInfo[uVar7].doorBoneIndex,
-             0xfd < param_1->doorAnimInfo[uVar7].doorBoneIndex)) {
-            *puVar1 = 0xfe;
-            ::DObjGetBoneIndexInternal(param_2,pVVar5->doorBones[uVar7],puVar1,local_res8);
+        if (vehClient->doorAnimInfo[uVar4].doorAnimEnabled != '\0') {
+          if ((pVVar3->doorBones[uVar4] != 0) &&
+             (inOutIndex = &vehClient->doorAnimInfo[uVar4].doorBoneIndex,
+             0xfd < vehClient->doorAnimInfo[uVar4].doorBoneIndex)) {
+            *inOutIndex = 0xfe;
+            ::DObjGetBoneIndexInternal(obj,pVVar3->doorBones[uVar4],inOutIndex,local_res8);
           }
-          if ((param_1->doorAnimInfo[uVar7].doorBoneIndex < 0xfe) &&
-             (XVar2 = param_1->doorAnimInfo[uVar7].doorCurveAsset, XVar2 != CURVE_ASSET_END)) {
-            pXVar6 = XAnimCurve_GetAssetFromID(XVar2);
-            fVar8 = XAnimCurve_GetValue(pXVar6,param_1->doorAnimInfo[uVar7].t);
-            fVar8 = fVar8 * fVar11;
-            param_1->doorAnimInfo[uVar7].doorAngle = fVar8;
-            fVar9 = (float)pcVar3->frametime * fVar12 + param_1->doorAnimInfo[uVar7].t;
-            param_1->doorAnimInfo[uVar7].t = fVar9;
-            if (pXVar6->duration <= fVar9) {
-              param_1->doorAnimInfo[uVar7].doorAngle = 0.0;
-              param_1->doorAnimInfo[uVar7].doorAnimEnabled = '\0';
-              fVar8 = 0.0;
+          if ((vehClient->doorAnimInfo[uVar4].doorBoneIndex < 0xfe) &&
+             (curveID = vehClient->doorAnimInfo[uVar4].doorCurveAsset, curveID != CURVE_ASSET_END))
+          {
+            curve = XAnimCurve_GetAssetFromID(curveID);
+            fVar5 = XAnimCurve_GetValue(curve,vehClient->doorAnimInfo[uVar4].t);
+            fVar5 = fVar5 * fVar8;
+            vehClient->doorAnimInfo[uVar4].doorAngle = fVar5;
+            fVar6 = (float)pcVar1->frametime * fVar9 + vehClient->doorAnimInfo[uVar4].t;
+            vehClient->doorAnimInfo[uVar4].t = fVar6;
+            if (curve->duration <= fVar6) {
+              vehClient->doorAnimInfo[uVar4].doorAngle = 0.0;
+              vehClient->doorAnimInfo[uVar4].doorAnimEnabled = '\0';
+              fVar5 = 0.0;
             }
-            fVar9 = I_fclamp(fVar8,(float)((uint)pVVar5->maxDoorAngle ^ uVar10),pVVar5->maxDoorAngle
-                            );
-            param_1->doorAnimInfo[uVar7].doorAngle = fVar9;
+            fVar6 = I_fclamp(fVar5,(float)((uint)pVVar3->maxDoorAngle ^ uVar7),pVVar3->maxDoorAngle)
+            ;
+            vehClient->doorAnimInfo[uVar4].doorAngle = fVar6;
           }
           else {
-            param_1->doorAnimInfo[uVar7].doorAnimEnabled = '\0';
+            vehClient->doorAnimInfo[uVar4].doorAnimEnabled = '\0';
           }
         }
-        uVar7 = uVar7 + 1;
-      } while (uVar7 < (uint)pVVar5->numDoors);
+        uVar4 = uVar4 + 1;
+      } while (uVar4 < (uint)pVVar3->numDoors);
     }
     return;
   }
@@ -941,8 +942,8 @@ CgVehicleAnimSystem::UpdateDoors
 
 void __thiscall
 CgVehicleAnimSystem::DoPoseDoors
-          (CgVehicleAnimSystem *this,VehicleClient *param_1,VehicleDef *param_2,DObj *param_3,
-          cpose_t *param_4,DObjPartBits *param_5)
+          (CgVehicleAnimSystem *this,VehicleClient *vehClient,VehicleDef *vehDef,DObj *obj,
+          cpose_t *pose,DObjPartBits *partBits)
 
 {
   byte bVar1;
@@ -956,18 +957,18 @@ CgVehicleAnimSystem::DoPoseDoors
   uVar2 = 0;
   local_48.v[0] = 0.0;
   local_48.v[2] = 0.0;
-  if (param_2->numDoors != 0) {
+  if (vehDef->numDoors != 0) {
     uVar3 = 0x80000000;
     do {
-      if ((param_1->doorAnimInfo[uVar2].doorAnimEnabled != '\0') &&
-         (bVar1 = param_1->doorAnimInfo[uVar2].doorBoneIndex, bVar1 < 0xfe)) {
+      if ((vehClient->doorAnimInfo[uVar2].doorAnimEnabled != '\0') &&
+         (bVar1 = vehClient->doorAnimInfo[uVar2].doorBoneIndex, bVar1 < 0xfe)) {
         local_48.v[1] =
-             (float)((uint)(param_1->doorAnimInfo[uVar2].signFactor *
-                           param_1->doorAnimInfo[uVar2].doorAngle) ^ uVar3);
-        DObjSetLocalTag(param_3,param_5,(uint)bVar1,&vec3_origin,&local_48);
+             (float)((uint)(vehClient->doorAnimInfo[uVar2].signFactor *
+                           vehClient->doorAnimInfo[uVar2].doorAngle) ^ uVar3);
+        DObjSetLocalTag(obj,partBits,(uint)bVar1,&vec3_origin,&local_48);
       }
       uVar2 = uVar2 + 1;
-    } while (uVar2 < (uint)param_2->numDoors);
+    } while (uVar2 < (uint)vehDef->numDoors);
   }
   return;
 }

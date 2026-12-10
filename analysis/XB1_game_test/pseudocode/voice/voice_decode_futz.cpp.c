@@ -6,7 +6,7 @@
 /* WARNING: Removing unreachable block (ram,0x000142819e3c) */
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-bool __cdecl VoiceDecode_FutzCreate(int param_1)
+bool __cdecl VoiceDecode_FutzCreate(int voiceBusIndex)
 
 {
   sd_source *psVar1;
@@ -17,14 +17,14 @@ bool __cdecl VoiceDecode_FutzCreate(int param_1)
   uint uVar6;
   bool bVar7;
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)voiceBusIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\voice\\voice_decode_futz.cpp",0x75,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( voiceBusIndex ) < (unsigned)( SND_VOICE_BUS_COUNT )",
                        "voiceBusIndex doesn\'t index SND_VOICE_BUS_COUNT\n\t%i not in [0, %i)");
   }
-  if (s_voiceFutz[param_1] == (VoiceFutz *)0x0) {
+  if (s_voiceFutz[voiceBusIndex] == (VoiceFutz *)0x0) {
     uVar6 = 0;
     do {
       uVar5 = 0;
@@ -39,12 +39,12 @@ bool __cdecl VoiceDecode_FutzCreate(int param_1)
           }
           UNLOCK();
           if (bVar7) {
-            s_voiceFutzPool[uVar5].voiceBusIndex = param_1;
+            s_voiceFutzPool[uVar5].voiceBusIndex = voiceBusIndex;
             s_voiceFutzPool[uVar5].playbackState = PLAY_DONE;
             s_voiceFutzPool[uVar5].curInAlias = 0;
             s_voiceFutzPool[uVar5].curLoopAlias = 0;
             s_voiceFutzPool[uVar5].curOutAlias = 0;
-            g_sd.futzSource[uVar5].voiceBusIndex = param_1;
+            g_sd.futzSource[uVar5].voiceBusIndex = voiceBusIndex;
             s_voiceFutzPool[uVar5].decInSource = &g_sd.futzSource[uVar5].in;
             memset(&g_sd.futzSource[uVar5].in,0,0x58);
             psVar1 = &g_sd.futzSource[uVar5].loop;
@@ -53,7 +53,7 @@ bool __cdecl VoiceDecode_FutzCreate(int param_1)
             psVar1 = &g_sd.futzSource[uVar5].out;
             s_voiceFutzPool[uVar5].decOutSource = psVar1;
             memset(psVar1,0,0x58);
-            s_voiceFutz[param_1] = pVVar2;
+            s_voiceFutz[voiceBusIndex] = pVVar2;
             s_voiceFutzPool[uVar5].futzDSPState.bpf.y[0] = 0.0;
             s_voiceFutzPool[uVar5].futzDSPState.bpf.y[1] = 0.0;
             s_voiceFutzPool[uVar5].futzDSPState.bpf.y[2] = 0.0;
@@ -95,16 +95,16 @@ bool __cdecl VoiceDecode_FutzCreate(int param_1)
 
 // 14281A050  VoiceDecode_FutzDelete  (voice/voice_decode_futz.cpp:139)
 
-bool __cdecl VoiceDecode_FutzDelete(int param_1)
+bool __cdecl VoiceDecode_FutzDelete(int voiceBusIndex)
 
 {
   VoiceFutz *pVVar1;
   
-  pVVar1 = s_voiceFutz[param_1];
+  pVVar1 = s_voiceFutz[voiceBusIndex];
   if (pVVar1 == (VoiceFutz *)0x0) {
     return false;
   }
-  s_voiceFutz[param_1] = (VoiceFutz *)0x0;
+  s_voiceFutz[voiceBusIndex] = (VoiceFutz *)0x0;
   if (((ulonglong)pVVar1 & 3) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h",0x5d,
@@ -120,30 +120,30 @@ bool __cdecl VoiceDecode_FutzDelete(int param_1)
 
 // 142819C90  VoiceDecode_FutzAssignParams  (voice/voice_decode_futz.cpp:154)
 
-void __cdecl VoiceDecode_FutzAssignParams(SndFutz *param_1,VoiceDecodeFutzParams *param_2)
+void __cdecl VoiceDecode_FutzAssignParams(SndFutz *futzDef,VoiceDecodeFutzParams *outfutzParams)
 
 {
-  if (param_1 == (SndFutz *)0x0) {
+  if (futzDef == (SndFutz *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\voice\\voice_decode_futz.cpp",0x9b,
                        ASSERT_TYPE_ASSERT,"(futzDef)","%s");
   }
-  (param_2->futzDspParams).blend = param_1->blend;
-  (param_2->futzDspParams).bpfF = param_1->bpfF;
-  (param_2->futzDspParams).bpfQ = param_1->bpfQ;
-  (param_2->futzDspParams).distortion = param_1->dist;
-  (param_2->futzDspParams).lsF = param_1->lsF;
-  (param_2->futzDspParams).lsG = param_1->lsG;
-  (param_2->futzDspParams).lsQ = param_1->lsQ;
-  (param_2->futzDspParams).postclip = param_1->clippost;
-  (param_2->futzDspParams).postgain = param_1->postG;
-  (param_2->futzDspParams).preclip = param_1->clippre;
-  (param_2->futzDspParams).pregain = param_1->preG;
-  (param_2->futzDspParams).squelch.tg = param_1->tg;
-  (param_2->futzDspParams).squelch.th = param_1->th;
-  param_2->startAliasId = param_1->startAliasId;
-  param_2->loopAliasId = param_1->loopAliasId;
-  param_2->stopAliasId = param_1->stopAliasId;
+  (outfutzParams->futzDspParams).blend = futzDef->blend;
+  (outfutzParams->futzDspParams).bpfF = futzDef->bpfF;
+  (outfutzParams->futzDspParams).bpfQ = futzDef->bpfQ;
+  (outfutzParams->futzDspParams).distortion = futzDef->dist;
+  (outfutzParams->futzDspParams).lsF = futzDef->lsF;
+  (outfutzParams->futzDspParams).lsG = futzDef->lsG;
+  (outfutzParams->futzDspParams).lsQ = futzDef->lsQ;
+  (outfutzParams->futzDspParams).postclip = futzDef->clippost;
+  (outfutzParams->futzDspParams).postgain = futzDef->postG;
+  (outfutzParams->futzDspParams).preclip = futzDef->clippre;
+  (outfutzParams->futzDspParams).pregain = futzDef->preG;
+  (outfutzParams->futzDspParams).squelch.tg = futzDef->tg;
+  (outfutzParams->futzDspParams).squelch.th = futzDef->th;
+  outfutzParams->startAliasId = futzDef->startAliasId;
+  outfutzParams->loopAliasId = futzDef->loopAliasId;
+  outfutzParams->stopAliasId = futzDef->stopAliasId;
   return;
 }
 
@@ -153,26 +153,26 @@ void __cdecl VoiceDecode_FutzAssignParams(SndFutz *param_1,VoiceDecodeFutzParams
 // global s_futzParamsPending 15642ef94 HighGlobal float (4)
 // global s_futzParamsPending 15642efc8 HighGlobal uint (4)
 
-bool __cdecl VoiceDecode_FutzUpdateParam(SndFutz *param_1)
+bool __cdecl VoiceDecode_FutzUpdateParam(SndFutz *futzDef)
 
 {
-  if ((param_1 != (SndFutz *)0x0) && (!s_futzParamsPending.isNew)) {
-    s_futzParamsPending.futzDspParams.blend = param_1->blend;
-    s_futzParamsPending.futzDspParams.bpfF = param_1->bpfF;
-    s_futzParamsPending.futzDspParams.bpfQ = param_1->bpfQ;
-    s_futzParamsPending.futzDspParams.distortion = param_1->dist;
-    s_futzParamsPending.futzDspParams.lsF = param_1->lsF;
-    s_futzParamsPending.futzDspParams.lsG = param_1->lsG;
-    s_futzParamsPending.futzDspParams.lsQ = param_1->lsQ;
-    s_futzParamsPending.futzDspParams.postclip = param_1->clippost;
-    s_futzParamsPending.futzDspParams.postgain = param_1->postG;
-    s_futzParamsPending.futzDspParams.preclip = param_1->clippre;
-    s_futzParamsPending.futzDspParams.pregain = param_1->preG;
-    s_futzParamsPending.futzDspParams.squelch.tg = param_1->tg;
-    s_futzParamsPending.futzDspParams.squelch.th = param_1->th;
-    s_futzParamsPending.startAliasId = param_1->startAliasId;
-    s_futzParamsPending.loopAliasId = param_1->loopAliasId;
-    s_futzParamsPending.stopAliasId = param_1->stopAliasId;
+  if ((futzDef != (SndFutz *)0x0) && (!s_futzParamsPending.isNew)) {
+    s_futzParamsPending.futzDspParams.blend = futzDef->blend;
+    s_futzParamsPending.futzDspParams.bpfF = futzDef->bpfF;
+    s_futzParamsPending.futzDspParams.bpfQ = futzDef->bpfQ;
+    s_futzParamsPending.futzDspParams.distortion = futzDef->dist;
+    s_futzParamsPending.futzDspParams.lsF = futzDef->lsF;
+    s_futzParamsPending.futzDspParams.lsG = futzDef->lsG;
+    s_futzParamsPending.futzDspParams.lsQ = futzDef->lsQ;
+    s_futzParamsPending.futzDspParams.postclip = futzDef->clippost;
+    s_futzParamsPending.futzDspParams.postgain = futzDef->postG;
+    s_futzParamsPending.futzDspParams.preclip = futzDef->clippre;
+    s_futzParamsPending.futzDspParams.pregain = futzDef->preG;
+    s_futzParamsPending.futzDspParams.squelch.tg = futzDef->tg;
+    s_futzParamsPending.futzDspParams.squelch.th = futzDef->th;
+    s_futzParamsPending.startAliasId = futzDef->startAliasId;
+    s_futzParamsPending.loopAliasId = futzDef->loopAliasId;
+    s_futzParamsPending.stopAliasId = futzDef->stopAliasId;
     LOCK();
     UNLOCK();
     s_futzParamsPending.isNew = true;
@@ -184,7 +184,7 @@ bool __cdecl VoiceDecode_FutzUpdateParam(SndFutz *param_1)
 
 // 142819AB0  VoiceDecode_FutzAllocateSource  (voice/voice_decode_futz.cpp:194)
 
-bool __cdecl VoiceDecode_FutzAllocateSource(SndAliasList *param_1,sd_source *param_2)
+bool __cdecl VoiceDecode_FutzAllocateSource(SndAliasList *aliasList,sd_source *outSource)
 
 {
   uint uVar1;
@@ -193,22 +193,22 @@ bool __cdecl VoiceDecode_FutzAllocateSource(SndAliasList *param_1,sd_source *par
   SndAssetBankEntry *local_res10;
   uchar *local_res18 [2];
   
-  if (param_1 == (SndAliasList *)0x0) {
+  if (aliasList == (SndAliasList *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\voice\\voice_decode_futz.cpp",0xc3,
                        ASSERT_TYPE_ASSERT,"(aliasList)","%s");
   }
-  if (param_2 == (sd_source *)0x0) {
+  if (outSource == (sd_source *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\voice\\voice_decode_futz.cpp",0xc4,
                        ASSERT_TYPE_ASSERT,"(outSource)","%s");
   }
-  uVar1 = param_1->head->flags;
+  uVar1 = aliasList->head->flags;
   if (((uVar1 & 0x380) != 0) && ((uVar1 & 0x380) != 0x100)) {
     Com_PrintError(9,"Loaded sound asset %s for alias %s is not loaded or hybrid PCM\n");
     return false;
   }
-  bVar2 = SND_AssetBankFindLoaded(param_1->head->assetId,&local_res10,local_res18,local_res8);
+  bVar2 = SND_AssetBankFindLoaded(aliasList->head->assetId,&local_res10,local_res18,local_res8);
   if (!bVar2) {
     Com_PrintError(9,"Loaded sound asset %s for alias %s not found for voice system\n");
     return false;
@@ -217,23 +217,24 @@ bool __cdecl VoiceDecode_FutzAllocateSource(SndAliasList *param_1,sd_source *par
     Com_PrintError(9,"Loaded sound asset %s for alias %s is not mono\n");
     return false;
   }
-  param_2->alias = param_1->head;
-  param_2->entry = local_res10;
-  (param_2->loaded).dataSize = local_res10->size;
+  outSource->alias = aliasList->head;
+  outSource->entry = local_res10;
+  (outSource->loaded).dataSize = local_res10->size;
   uVar1 = local_res10->seekTableSize;
-  (param_2->loaded).seekTable = local_res18[0];
-  (param_2->loaded).data = local_res18[0] + uVar1;
-  (param_2->loaded).seekTableSize = local_res10->seekTableSize;
-  (param_2->loaded).pcmData =
+  (outSource->loaded).seekTable = local_res18[0];
+  (outSource->loaded).data = local_res18[0] + uVar1;
+  (outSource->loaded).seekTableSize = local_res10->seekTableSize;
+  (outSource->loaded).pcmData =
        local_res18[0] + (ulonglong)local_res10->size + (ulonglong)local_res10->seekTableSize;
-  (param_2->loaded).pcmDataSize = local_res10->hybridPcmSize;
+  (outSource->loaded).pcmDataSize = local_res10->hybridPcmSize;
   return true;
 }
 
 
 // 14281A0E0  VoiceDecode_FutzInitAssets  (voice/voice_decode_futz.cpp:251)
 
-void __cdecl VoiceDecode_FutzInitAssets(VoiceFutz *param_1,uint param_2,uint param_3,uint param_4)
+void __cdecl
+VoiceDecode_FutzInitAssets(VoiceFutz *futz,uint startAliasId,uint loopAliasId,uint stopAliasId)
 
 {
   SndAlias *pSVar1;
@@ -244,98 +245,98 @@ void __cdecl VoiceDecode_FutzInitAssets(VoiceFutz *param_1,uint param_2,uint par
   float fVar6;
   float fVar7;
   
-  if ((param_1->curInAlias != param_2) && (param_1->playbackState == PLAY_DONE)) {
-    if (param_1->inDec != (sd_decoder *)0x0) {
-      SD_DecoderFree(param_1->inDec);
-      param_1->inDec = (sd_decoder *)0x0;
+  if ((futz->curInAlias != startAliasId) && (futz->playbackState == PLAY_DONE)) {
+    if (futz->inDec != (sd_decoder *)0x0) {
+      SD_DecoderFree(futz->inDec);
+      futz->inDec = (sd_decoder *)0x0;
     }
-    SD_SourceShutdown(param_1->decInSource);
-    if (param_2 != 0) {
-      pSVar4 = SND_FindAliasFromId(param_2);
+    SD_SourceShutdown(futz->decInSource);
+    if (startAliasId != 0) {
+      pSVar4 = SND_FindAliasFromId(startAliasId);
       if (pSVar4 != (SndAliasList *)0x0) {
-        bVar3 = VoiceDecode_FutzAllocateSource(pSVar4,param_1->decInSource);
+        bVar3 = VoiceDecode_FutzAllocateSource(pSVar4,futz->decInSource);
         if (bVar3) {
           pSVar1 = pSVar4->head;
           fVar7 = pSVar1->volMin;
           fVar6 = I_random();
           fVar7 = I_fclamp(fVar6 * (pSVar1->volMax - fVar7) + fVar7,0.0,4.0);
-          param_1->inDecVolume = fVar7;
+          futz->inDecVolume = fVar7;
         }
       }
     }
-    param_1->curInAlias = param_2;
+    futz->curInAlias = startAliasId;
   }
-  if ((param_1->curLoopAlias != param_3) && (param_1->playbackState == PLAY_DONE)) {
-    if (param_1->loopDec != (sd_decoder *)0x0) {
-      SD_DecoderFree(param_1->loopDec);
-      param_1->loopDec = (sd_decoder *)0x0;
+  if ((futz->curLoopAlias != loopAliasId) && (futz->playbackState == PLAY_DONE)) {
+    if (futz->loopDec != (sd_decoder *)0x0) {
+      SD_DecoderFree(futz->loopDec);
+      futz->loopDec = (sd_decoder *)0x0;
     }
-    SD_SourceShutdown(param_1->decLoopSource);
-    if (param_3 != 0) {
-      pSVar4 = SND_FindAliasFromId(param_3);
+    SD_SourceShutdown(futz->decLoopSource);
+    if (loopAliasId != 0) {
+      pSVar4 = SND_FindAliasFromId(loopAliasId);
       if (pSVar4 != (SndAliasList *)0x0) {
-        bVar3 = VoiceDecode_FutzAllocateSource(pSVar4,param_1->decLoopSource);
+        bVar3 = VoiceDecode_FutzAllocateSource(pSVar4,futz->decLoopSource);
         if (bVar3) {
           pSVar1 = pSVar4->head;
           fVar7 = pSVar1->volMin;
           fVar6 = I_random();
           fVar7 = I_fclamp(fVar6 * (pSVar1->volMax - fVar7) + fVar7,0.0,4.0);
-          param_1->loopDecVolume = fVar7;
+          futz->loopDecVolume = fVar7;
         }
       }
     }
-    param_1->curLoopAlias = param_3;
+    futz->curLoopAlias = loopAliasId;
   }
-  if ((param_1->curOutAlias != param_4) && (param_1->playbackState == PLAY_DONE)) {
-    if (param_1->outDec != (sd_decoder *)0x0) {
-      SD_DecoderFree(param_1->outDec);
-      param_1->outDec = (sd_decoder *)0x0;
+  if ((futz->curOutAlias != stopAliasId) && (futz->playbackState == PLAY_DONE)) {
+    if (futz->outDec != (sd_decoder *)0x0) {
+      SD_DecoderFree(futz->outDec);
+      futz->outDec = (sd_decoder *)0x0;
     }
-    SD_SourceShutdown(param_1->decOutSource);
-    if (param_4 != 0) {
-      pSVar4 = SND_FindAliasFromId(param_4);
+    SD_SourceShutdown(futz->decOutSource);
+    if (stopAliasId != 0) {
+      pSVar4 = SND_FindAliasFromId(stopAliasId);
       if (pSVar4 != (SndAliasList *)0x0) {
-        bVar3 = VoiceDecode_FutzAllocateSource(pSVar4,param_1->decOutSource);
+        bVar3 = VoiceDecode_FutzAllocateSource(pSVar4,futz->decOutSource);
         if (bVar3) {
           pSVar1 = pSVar4->head;
           fVar7 = pSVar1->volMin;
           fVar6 = I_random();
           fVar7 = I_fclamp(fVar6 * (pSVar1->volMax - fVar7) + fVar7,0.0,4.0);
-          param_1->outDecVolume = fVar7;
+          futz->outDecVolume = fVar7;
         }
       }
     }
-    param_1->curOutAlias = param_4;
+    futz->curOutAlias = stopAliasId;
   }
-  if ((param_1->inDec == (sd_decoder *)0x0) &&
-     (psVar2 = param_1->decInSource, psVar2->entry != (SndAssetBankEntry *)0x0)) {
+  if ((futz->inDec == (sd_decoder *)0x0) &&
+     (psVar2 = futz->decInSource, psVar2->entry != (SndAssetBankEntry *)0x0)) {
     psVar2->stream = (sd_stream *)0x0;
     psVar2->primed = true;
     psVar2->error = false;
     psVar2->eos = false;
     psVar2->startFrame = 0;
     psVar5 = SD_DecoderAllocate(psVar2);
-    param_1->inDec = psVar5;
+    futz->inDec = psVar5;
   }
-  if ((param_1->loopDec == (sd_decoder *)0x0) &&
-     (psVar2 = param_1->decLoopSource, psVar2->entry != (SndAssetBankEntry *)0x0)) {
+  if ((futz->loopDec == (sd_decoder *)0x0) &&
+     (psVar2 = futz->decLoopSource, psVar2->entry != (SndAssetBankEntry *)0x0)) {
     psVar2->stream = (sd_stream *)0x0;
     psVar2->primed = true;
     psVar2->error = false;
     psVar2->eos = false;
     psVar2->startFrame = 0;
     psVar5 = SD_DecoderAllocate(psVar2);
-    param_1->loopDec = psVar5;
+    futz->loopDec = psVar5;
   }
-  if ((param_1->outDec == (sd_decoder *)0x0) &&
-     (psVar2 = param_1->decOutSource, psVar2->entry != (SndAssetBankEntry *)0x0)) {
+  if ((futz->outDec == (sd_decoder *)0x0) &&
+     (psVar2 = futz->decOutSource, psVar2->entry != (SndAssetBankEntry *)0x0)) {
     psVar2->stream = (sd_stream *)0x0;
     psVar2->primed = true;
     psVar2->error = false;
     psVar2->eos = false;
     psVar2->startFrame = 0;
     psVar5 = SD_DecoderAllocate(psVar2);
-    param_1->outDec = psVar5;
+    futz->outDec = psVar5;
   }
   return;
 }
@@ -353,7 +354,7 @@ void __cdecl VoiceDecode_FutzInitAssets(VoiceFutz *param_1,uint param_2,uint par
 
 void __cdecl
 VoiceDecode_FutzProcess
-          (VoiceFutz *param_1,float *param_2,int param_3,int param_4,SndDspFutzParam *param_5)
+          (VoiceFutz *futz,float *inPlace,int count,int maxCount,SndDspFutzParam *futzParams)
 
 {
   float *pfVar1;
@@ -365,14 +366,14 @@ VoiceDecode_FutzProcess
   sd_decoder *psVar7;
   longlong lVar8;
   undefined1 (*pauVar9) [32];
-  int iVar10;
-  uint uVar11;
-  ulonglong uVar12;
-  float fVar13;
+  int destCount;
+  uint uVar10;
+  ulonglong uVar11;
+  float pitchRatio;
+  undefined1 auVar12 [32];
+  undefined1 auVar13 [32];
   undefined1 auVar14 [32];
-  undefined1 auVar15 [32];
-  undefined1 auVar16 [32];
-  undefined1 auVar17 [64];
+  undefined1 auVar15 [64];
   undefined1 auStackY_8f8 [32];
   float local_880 [256];
   float local_480 [256];
@@ -380,195 +381,193 @@ VoiceDecode_FutzProcess
   
   local_80 = __security_cookie ^ (ulonglong)auStackY_8f8;
   Sys_ProfBeginNamedEvent(0xffff00,"VoiceDecode_FutzProcess");
-  if (0 < param_3) {
-    SND_DspFutzMono(param_5,&param_1->futzDSPState,48000.0,param_3,param_2,local_880,local_480);
+  if (0 < count) {
+    SND_DspFutzMono(futzParams,&futz->futzDSPState,48000.0,count,inPlace,local_880,local_480);
   }
-  if (0 < param_4) {
-    auVar17 = ZEXT464(0x3f800000);
-    iVar10 = param_4;
+  if (0 < maxCount) {
+    auVar15 = ZEXT464(0x3f800000);
+    destCount = maxCount;
     do {
-      EVar5 = param_1->playbackState;
+      EVar5 = futz->playbackState;
       if (EVar5 == PLAY_START) {
         EVar5 = PLAY_LOOP;
-        if (param_1->inDec != (sd_decoder *)0x0) {
+        if (futz->inDec != (sd_decoder *)0x0) {
           EVar5 = PLAY_IN;
         }
-        param_1->playbackState = EVar5;
+        futz->playbackState = EVar5;
       }
       else {
-        fVar13 = auVar17._0_4_;
+        pitchRatio = auVar15._0_4_;
         if (EVar5 == PLAY_IN) {
           pfVar6 = local_880;
           for (lVar8 = 0x100; lVar8 != 0; lVar8 = lVar8 + -1) {
             *pfVar6 = 0.0;
             pfVar6 = pfVar6 + 1;
           }
-          iVar4 = VoiceDecode_DecoderRead(param_1->inDec,fVar13,local_880,iVar10);
-          if (((ulonglong)param_2 & 0x1f) != 0) {
+          iVar4 = VoiceDecode_DecoderRead(futz->inDec,pitchRatio,local_880,destCount);
+          if (((ulonglong)inPlace & 0x1f) != 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_dsp.h",0x255,
                                ASSERT_TYPE_ASSERT,"( ( ( ( ( uintptr_t )( out ) ) & 31 ) == 0 ) )",
                                "( ( ( uintptr_t )out ) ) = 0x%llx");
           }
-          uVar11 = iVar4 + 7U >> 3;
-          auVar3 = vshufps_avx(ZEXT416((uint)param_1->inDecVolume),
-                               ZEXT416((uint)param_1->inDecVolume),0);
-          if (uVar11 != 0) {
-            uVar12 = (ulonglong)uVar11;
-            pfVar6 = param_2;
-            pauVar9 = (undefined1 (*) [32])param_2;
+          uVar10 = iVar4 + 7U >> 3;
+          auVar3 = vshufps_avx(ZEXT416((uint)futz->inDecVolume),ZEXT416((uint)futz->inDecVolume),0);
+          if (uVar10 != 0) {
+            uVar11 = (ulonglong)uVar10;
+            pfVar6 = inPlace;
+            pauVar9 = (undefined1 (*) [32])inPlace;
             do {
-              pfVar1 = (float *)(((longlong)local_880 - (longlong)param_2) + (longlong)pfVar6);
-              auVar16._0_4_ = auVar3._0_4_ * *pfVar1 + *pfVar6;
-              auVar16._4_4_ = auVar3._4_4_ * pfVar1[1] + pfVar6[1];
-              auVar16._8_4_ = auVar3._8_4_ * pfVar1[2] + pfVar6[2];
-              auVar16._12_4_ = auVar3._12_4_ * pfVar1[3] + pfVar6[3];
-              auVar16._16_4_ = auVar3._0_4_ * pfVar1[4] + pfVar6[4];
-              auVar16._20_4_ = auVar3._4_4_ * pfVar1[5] + pfVar6[5];
-              auVar16._24_4_ = auVar3._8_4_ * pfVar1[6] + pfVar6[6];
-              auVar16._28_4_ = auVar3._12_4_ * pfVar1[7] + pfVar6[7];
+              pfVar1 = (float *)(((longlong)local_880 - (longlong)inPlace) + (longlong)pfVar6);
+              auVar14._0_4_ = auVar3._0_4_ * *pfVar1 + *pfVar6;
+              auVar14._4_4_ = auVar3._4_4_ * pfVar1[1] + pfVar6[1];
+              auVar14._8_4_ = auVar3._8_4_ * pfVar1[2] + pfVar6[2];
+              auVar14._12_4_ = auVar3._12_4_ * pfVar1[3] + pfVar6[3];
+              auVar14._16_4_ = auVar3._0_4_ * pfVar1[4] + pfVar6[4];
+              auVar14._20_4_ = auVar3._4_4_ * pfVar1[5] + pfVar6[5];
+              auVar14._24_4_ = auVar3._8_4_ * pfVar1[6] + pfVar6[6];
+              auVar14._28_4_ = auVar3._12_4_ * pfVar1[7] + pfVar6[7];
               pfVar6 = pfVar6 + 8;
-              *pauVar9 = auVar16;
-              uVar12 = uVar12 - 1;
+              *pauVar9 = auVar14;
+              uVar11 = uVar11 - 1;
               pauVar9 = pauVar9 + 1;
-            } while (uVar12 != 0);
+            } while (uVar11 != 0);
           }
-          iVar10 = iVar10 - iVar4;
-          if ((param_1->inDec->output).count == 0) {
-            SD_DecoderFree(param_1->inDec);
-            psVar2 = param_1->decInSource;
+          destCount = destCount - iVar4;
+          if ((futz->inDec->output).count == 0) {
+            SD_DecoderFree(futz->inDec);
+            psVar2 = futz->decInSource;
             psVar2->stream = (sd_stream *)0x0;
             psVar2->primed = true;
             psVar2->error = false;
             psVar2->eos = false;
             psVar2->startFrame = 0;
             psVar7 = SD_DecoderAllocate(psVar2);
-            param_1->inDec = psVar7;
-            param_1->playbackState = PLAY_LOOP;
+            futz->inDec = psVar7;
+            futz->playbackState = PLAY_LOOP;
           }
         }
         else if (EVar5 == PLAY_OUT) {
-          if (param_1->outDec == (sd_decoder *)0x0) {
-            param_1->playbackState = PLAY_DONE;
+          if (futz->outDec == (sd_decoder *)0x0) {
+            futz->playbackState = PLAY_DONE;
             break;
           }
-          iVar4 = VoiceDecode_DecoderRead(param_1->outDec,fVar13,local_880,iVar10);
-          memcpy(local_480,param_2 + (param_4 - iVar10),(longlong)iVar4 << 2);
-          uVar11 = iVar4 + 7U >> 3;
-          uVar12 = (ulonglong)uVar11;
-          auVar3 = vshufps_avx(ZEXT416((uint)param_1->inDecVolume),
-                               ZEXT416((uint)param_1->inDecVolume),0);
-          if (uVar11 != 0) {
+          iVar4 = VoiceDecode_DecoderRead(futz->outDec,pitchRatio,local_880,destCount);
+          memcpy(local_480,inPlace + (maxCount - destCount),(longlong)iVar4 << 2);
+          uVar10 = iVar4 + 7U >> 3;
+          uVar11 = (ulonglong)uVar10;
+          auVar3 = vshufps_avx(ZEXT416((uint)futz->inDecVolume),ZEXT416((uint)futz->inDecVolume),0);
+          if (uVar10 != 0) {
             lVar8 = 0;
             pauVar9 = (undefined1 (*) [32])local_480;
             do {
-              auVar15._0_4_ =
+              auVar13._0_4_ =
                    auVar3._0_4_ * *(float *)((longlong)local_880 + lVar8) +
                    *(float *)((longlong)local_480 + lVar8);
-              auVar15._4_4_ =
+              auVar13._4_4_ =
                    auVar3._4_4_ * *(float *)((longlong)local_880 + lVar8 + 4) +
                    *(float *)((longlong)local_480 + lVar8 + 4);
-              auVar15._8_4_ =
+              auVar13._8_4_ =
                    auVar3._8_4_ * *(float *)((longlong)local_880 + lVar8 + 8) +
                    *(float *)((longlong)local_480 + lVar8 + 8);
-              auVar15._12_4_ =
+              auVar13._12_4_ =
                    auVar3._12_4_ * *(float *)((longlong)local_880 + lVar8 + 0xc) +
                    *(float *)((longlong)local_480 + lVar8 + 0xc);
-              auVar15._16_4_ =
+              auVar13._16_4_ =
                    auVar3._0_4_ * *(float *)((longlong)local_880 + lVar8 + 0x10) +
                    *(float *)((longlong)local_480 + lVar8 + 0x10);
-              auVar15._20_4_ =
+              auVar13._20_4_ =
                    auVar3._4_4_ * *(float *)((longlong)local_880 + lVar8 + 0x14) +
                    *(float *)((longlong)local_480 + lVar8 + 0x14);
-              auVar15._24_4_ =
+              auVar13._24_4_ =
                    auVar3._8_4_ * *(float *)((longlong)local_880 + lVar8 + 0x18) +
                    *(float *)((longlong)local_480 + lVar8 + 0x18);
-              auVar15._28_4_ =
+              auVar13._28_4_ =
                    auVar3._12_4_ * *(float *)((longlong)local_880 + lVar8 + 0x1c) +
                    *(float *)((longlong)local_480 + lVar8 + 0x1c);
               lVar8 = lVar8 + 0x20;
-              *pauVar9 = auVar15;
-              uVar12 = uVar12 - 1;
+              *pauVar9 = auVar13;
+              uVar11 = uVar11 - 1;
               pauVar9 = pauVar9 + 1;
-            } while (uVar12 != 0);
+            } while (uVar11 != 0);
           }
-          memcpy(param_2 + (param_4 - iVar10),local_480,(longlong)iVar4 << 2);
-          iVar10 = iVar10 - iVar4;
-          if ((param_1->outDec->output).count == 0) {
-            SD_DecoderFree(param_1->outDec);
-            psVar2 = param_1->decOutSource;
+          memcpy(inPlace + (maxCount - destCount),local_480,(longlong)iVar4 << 2);
+          destCount = destCount - iVar4;
+          if ((futz->outDec->output).count == 0) {
+            SD_DecoderFree(futz->outDec);
+            psVar2 = futz->decOutSource;
             psVar2->stream = (sd_stream *)0x0;
             psVar2->primed = true;
             psVar2->error = false;
             psVar2->eos = false;
             psVar2->startFrame = 0;
             psVar7 = SD_DecoderAllocate(psVar2);
-            param_1->outDec = psVar7;
-            param_1->playbackState = PLAY_DONE;
+            futz->outDec = psVar7;
+            futz->playbackState = PLAY_DONE;
             break;
           }
         }
         else if (EVar5 == PLAY_LOOP) {
-          if (param_1->loopDec == (sd_decoder *)0x0) {
+          if (futz->loopDec == (sd_decoder *)0x0) {
 LAB_14281a889:
-            iVar10 = 0;
+            destCount = 0;
           }
           else {
-            iVar4 = VoiceDecode_DecoderRead(param_1->loopDec,fVar13,local_880,iVar10);
+            iVar4 = VoiceDecode_DecoderRead(futz->loopDec,pitchRatio,local_880,destCount);
             if (iVar4 < 1) goto LAB_14281a889;
-            memcpy(local_480,param_2 + (param_4 - iVar10),(longlong)iVar4 << 2);
-            uVar11 = iVar4 + 7U >> 3;
-            uVar12 = (ulonglong)uVar11;
-            auVar3 = vshufps_avx(ZEXT416((uint)param_1->loopDecVolume),
-                                 ZEXT416((uint)param_1->loopDecVolume),0);
-            if (uVar11 != 0) {
+            memcpy(local_480,inPlace + (maxCount - destCount),(longlong)iVar4 << 2);
+            uVar10 = iVar4 + 7U >> 3;
+            uVar11 = (ulonglong)uVar10;
+            auVar3 = vshufps_avx(ZEXT416((uint)futz->loopDecVolume),
+                                 ZEXT416((uint)futz->loopDecVolume),0);
+            if (uVar10 != 0) {
               lVar8 = 0;
               pauVar9 = (undefined1 (*) [32])local_480;
               do {
-                auVar14._0_4_ =
+                auVar12._0_4_ =
                      auVar3._0_4_ * *(float *)((longlong)local_880 + lVar8) +
                      *(float *)((longlong)local_480 + lVar8);
-                auVar14._4_4_ =
+                auVar12._4_4_ =
                      auVar3._4_4_ * *(float *)((longlong)local_880 + lVar8 + 4) +
                      *(float *)((longlong)local_480 + lVar8 + 4);
-                auVar14._8_4_ =
+                auVar12._8_4_ =
                      auVar3._8_4_ * *(float *)((longlong)local_880 + lVar8 + 8) +
                      *(float *)((longlong)local_480 + lVar8 + 8);
-                auVar14._12_4_ =
+                auVar12._12_4_ =
                      auVar3._12_4_ * *(float *)((longlong)local_880 + lVar8 + 0xc) +
                      *(float *)((longlong)local_480 + lVar8 + 0xc);
-                auVar14._16_4_ =
+                auVar12._16_4_ =
                      auVar3._0_4_ * *(float *)((longlong)local_880 + lVar8 + 0x10) +
                      *(float *)((longlong)local_480 + lVar8 + 0x10);
-                auVar14._20_4_ =
+                auVar12._20_4_ =
                      auVar3._4_4_ * *(float *)((longlong)local_880 + lVar8 + 0x14) +
                      *(float *)((longlong)local_480 + lVar8 + 0x14);
-                auVar14._24_4_ =
+                auVar12._24_4_ =
                      auVar3._8_4_ * *(float *)((longlong)local_880 + lVar8 + 0x18) +
                      *(float *)((longlong)local_480 + lVar8 + 0x18);
-                auVar14._28_4_ =
+                auVar12._28_4_ =
                      auVar3._12_4_ * *(float *)((longlong)local_880 + lVar8 + 0x1c) +
                      *(float *)((longlong)local_480 + lVar8 + 0x1c);
                 lVar8 = lVar8 + 0x20;
-                *pauVar9 = auVar14;
-                uVar12 = uVar12 - 1;
+                *pauVar9 = auVar12;
+                uVar11 = uVar11 - 1;
                 pauVar9 = pauVar9 + 1;
-              } while (uVar12 != 0);
+              } while (uVar11 != 0);
             }
-            memcpy(param_2 + (param_4 - iVar10),local_480,(longlong)iVar4 << 2);
-            iVar10 = iVar10 - iVar4;
+            memcpy(inPlace + (maxCount - destCount),local_480,(longlong)iVar4 << 2);
+            destCount = destCount - iVar4;
           }
-          if (param_3 < param_4) {
-            param_1->playbackState = PLAY_OUT;
-            iVar10 = param_4 - param_3;
+          if (count < maxCount) {
+            futz->playbackState = PLAY_OUT;
+            destCount = maxCount - count;
           }
         }
         else {
-          if (param_3 == 0) break;
-          param_1->playbackState = PLAY_START;
+          if (count == 0) break;
+          futz->playbackState = PLAY_START;
         }
       }
-    } while (0 < iVar10);
+    } while (0 < destCount);
   }
   Sys_ProfEndNamedEvent();
   return;
@@ -590,13 +589,13 @@ LAB_14281a889:
 /* WARNING: Removing unreachable block (ram,0x00014281a580) */
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void __cdecl VoiceDecode_FutzMix(uint *param_1)
+void __cdecl VoiceDecode_FutzMix(uint *maxSamplesDecoded)
 
 {
-  VoiceFutz *pVVar1;
-  uint uVar2;
-  sd_decoder **ppsVar3;
-  uint uVar4;
+  VoiceFutz *futz;
+  uint uVar1;
+  sd_decoder **ppsVar2;
+  uint uVar3;
   
   if (s_futzParamsPending.isNew) {
     s_futzParamsCurrent._1_7_ = s_futzParamsPending._1_7_;
@@ -611,47 +610,47 @@ void __cdecl VoiceDecode_FutzMix(uint *param_1)
     s_futzParamsCurrent.stopAliasId = s_futzParamsPending.stopAliasId;
     s_futzParamsPending.isNew = false;
   }
-  uVar4 = 0;
-  ppsVar3 = &s_voiceFutzPool[0].inDec;
+  uVar3 = 0;
+  ppsVar2 = &s_voiceFutzPool[0].inDec;
   do {
-    pVVar1 = (VoiceFutz *)(ppsVar3 + -0xd);
-    if (((VoiceFutz *)(ppsVar3 + -0xd))->state == 2) {
-      uVar2 = *(int *)((longlong)ppsVar3 + -100);
+    futz = (VoiceFutz *)(ppsVar2 + -0xd);
+    if (((VoiceFutz *)(ppsVar2 + -0xd))->state == 2) {
+      uVar1 = *(int *)((longlong)ppsVar2 + -100);
       VoiceDecode_FutzInitAssets
-                (pVVar1,s_futzParamsCurrent.startAliasId,s_futzParamsCurrent.loopAliasId,
+                (futz,s_futzParamsCurrent.startAliasId,s_futzParamsCurrent.loopAliasId,
                  s_futzParamsCurrent.stopAliasId);
-      if (7 < uVar2) {
+      if (7 < uVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd.h",0x268,
                            ASSERT_TYPE_ASSERT,"(i<SND_VOICE_BUS_COUNT)","%s");
       }
       VoiceDecode_FutzProcess
-                (pVVar1,g_sd.voiceBusBuffers + (uVar2 << 8),param_1[(int)uVar2],0x100,
+                (futz,g_sd.voiceBusBuffers + (uVar1 << 8),maxSamplesDecoded[(int)uVar1],0x100,
                  &s_futzParamsCurrent.futzDspParams);
     }
-    else if (pVVar1->state == 3) {
-      if (*ppsVar3 != (sd_decoder *)0x0) {
-        SD_DecoderFree(*ppsVar3);
-        *ppsVar3 = (sd_decoder *)0x0;
+    else if (futz->state == 3) {
+      if (*ppsVar2 != (sd_decoder *)0x0) {
+        SD_DecoderFree(*ppsVar2);
+        *ppsVar2 = (sd_decoder *)0x0;
       }
-      SD_SourceShutdown((sd_source *)ppsVar3[-1]);
-      if (ppsVar3[3] != (sd_decoder *)0x0) {
-        SD_DecoderFree(ppsVar3[3]);
-        ppsVar3[3] = (sd_decoder *)0x0;
+      SD_SourceShutdown((sd_source *)ppsVar2[-1]);
+      if (ppsVar2[3] != (sd_decoder *)0x0) {
+        SD_DecoderFree(ppsVar2[3]);
+        ppsVar2[3] = (sd_decoder *)0x0;
       }
-      SD_SourceShutdown((sd_source *)ppsVar3[2]);
-      if (ppsVar3[6] != (sd_decoder *)0x0) {
-        SD_DecoderFree(ppsVar3[6]);
-        ppsVar3[6] = (sd_decoder *)0x0;
+      SD_SourceShutdown((sd_source *)ppsVar2[2]);
+      if (ppsVar2[6] != (sd_decoder *)0x0) {
+        SD_DecoderFree(ppsVar2[6]);
+        ppsVar2[6] = (sd_decoder *)0x0;
       }
-      SD_SourceShutdown((sd_source *)ppsVar3[5]);
+      SD_SourceShutdown((sd_source *)ppsVar2[5]);
       LOCK();
-      pVVar1->state = 0;
+      futz->state = 0;
       UNLOCK();
     }
-    uVar4 = uVar4 + 1;
-    ppsVar3 = ppsVar3 + 0x15;
-  } while (uVar4 < 8);
+    uVar3 = uVar3 + 1;
+    ppsVar2 = ppsVar2 + 0x15;
+  } while (uVar3 < 8);
   return;
 }
 

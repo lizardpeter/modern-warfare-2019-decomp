@@ -4,31 +4,31 @@
 
 bdObjectStoreObjectID * __thiscall
 bdObjectStoreObjectID::bdObjectStoreObjectID
-          (bdObjectStoreObjectID *this,char *param_1,char *param_2,
-          bdObjectStoreObjectIDOwnerType param_3)
+          (bdObjectStoreObjectID *this,char *owner,char *objectName,
+          bdObjectStoreObjectIDOwnerType ownerType)
 
 {
-  bool bVar1;
-  void *pvVar2;
-  ulonglong uVar3;
+  bool expr;
+  void *pvVar1;
+  ulonglong uVar2;
   
-  bVar1 = setOwner(this,param_1,param_3);
-  bdHandleAssert(bVar1,"ok",
+  expr = setOwner(this,owner,ownerType);
+  bdHandleAssert(expr,"ok",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdobjectstore\\bdobjectstoreobjectid.cpp"
                  ,"bdObjectStoreObjectID::bdObjectStoreObjectID",0x17,"Invalid owner string.");
-  pvVar2 = memchr(param_2,0,0x41);
-  uVar3 = 0x41;
-  if (pvVar2 != (void *)0x0) {
-    uVar3 = (longlong)pvVar2 - (longlong)param_2;
+  pvVar1 = memchr(objectName,0,0x41);
+  uVar2 = 0x41;
+  if (pvVar1 != (void *)0x0) {
+    uVar2 = (longlong)pvVar1 - (longlong)objectName;
   }
-  bdHandleAssert(uVar3 < 0x41,
+  bdHandleAssert(uVar2 < 0x41,
                  "(bdStrnlen(objectName, BD_OBJECTSTORE_MAX_OBJECT_NAME_LENGTH) < BD_OBJECTSTORE_MAX_OBJECT_NAME_LENGTH)"
                  ,
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdobjectstore\\bdobjectstoreobjectid.cpp"
                  ,"bdObjectStoreObjectID::bdObjectStoreObjectID",0x19,
                  "Object Name is too long. Max length is %d");
-  if (bVar1) {
-    bdStrlcpy(this->m_objectName,param_2,0x41);
+  if (expr) {
+    bdStrlcpy(this->m_objectName,objectName,0x41);
   }
   this->m_ID = 0;
   return this;
@@ -43,8 +43,8 @@ bdObjectStoreObjectID::bdObjectStoreObjectID
 
 bdObjectStoreObjectID * __thiscall
 bdObjectStoreObjectID::bdObjectStoreObjectID
-          (bdObjectStoreObjectID *this,bdUserAccountID *param_1,char *param_2,
-          bdObjectStoreObjectIDOwnerType param_3)
+          (bdObjectStoreObjectID *this,bdUserAccountID *owner,char *objectName,
+          bdObjectStoreObjectIDOwnerType ownerType)
 
 {
   char *_Str1;
@@ -55,19 +55,19 @@ bdObjectStoreObjectID::bdObjectStoreObjectID
   undefined1 *puVar5;
   void *pvVar6;
   ulonglong uVar7;
-  bool bVar8;
+  bool expr;
   undefined7 in_register_00000089;
-  undefined4 uVar9;
+  undefined4 uVar8;
   undefined1 auStackY_e8 [32];
   undefined1 local_98 [80];
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_e8;
   pbVar4 = bdUserAccountID::bdUserAccountID((bdUserAccountID *)local_98);
-  bVar1 = bdUserAccountID::operator!=(param_1,pbVar4);
+  bVar1 = bdUserAccountID::operator!=(owner,pbVar4);
   bdUserAccountID::~bdUserAccountID((bdUserAccountID *)(local_98 + 0x38));
   bdReferencable::~bdReferencable((bdReferencable *)(local_98 + 0x38));
-  _Str1 = param_1->m_accountType;
+  _Str1 = owner->m_accountType;
   if (bVar1) {
     iVar2 = strncmp(_Str1,"",10);
     bdHandleAssert(iVar2 != 0,"hasAccountType(owner)",
@@ -75,9 +75,9 @@ bdObjectStoreObjectID::bdObjectStoreObjectID
                    ,"bdObjectStoreObjectID::bdObjectStoreObjectID",0x27,
                    "User ID has no account type, can\'t create Object ID");
   }
-  bVar8 = true;
+  expr = true;
   pbVar4 = bdUserAccountID::bdUserAccountID((bdUserAccountID *)local_98);
-  bVar1 = bdUserAccountID::operator==(param_1,pbVar4);
+  bVar1 = bdUserAccountID::operator==(owner,pbVar4);
   bdUserAccountID::~bdUserAccountID((bdUserAccountID *)(local_98 + 0x38));
   bdReferencable::~bdReferencable((bdReferencable *)(local_98 + 0x38));
   if (bVar1) {
@@ -99,14 +99,14 @@ bdObjectStoreObjectID::bdObjectStoreObjectID
                    ,"bdObjectStoreObjectID::setOwnerStringFromUserAccountID",0x15d,
                    "Instance has not got an account type set");
     }
-    bVar8 = false;
+    expr = false;
   }
 LAB_1436839ea:
-  bdHandleAssert(bVar8,"ok",
+  bdHandleAssert(expr,"ok",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdobjectstore\\bdobjectstoreobjectid.cpp"
                  ,"bdObjectStoreObjectID::bdObjectStoreObjectID",0x2a,
                  "Invalid user accountID provided, failed to convert to string");
-  if (bVar8 == false) {
+  if (expr == false) {
 LAB_143683a34:
     bVar1 = false;
   }
@@ -124,7 +124,7 @@ LAB_143683b1d:
     bVar1 = false;
   }
   else {
-    pvVar6 = memchr(param_2,0,0x41);
+    pvVar6 = memchr(objectName,0,0x41);
     if (pvVar6 == (void *)0x0) {
       uVar7 = 0x41;
 LAB_143683aa7:
@@ -199,9 +199,9 @@ LAB_143683aa7:
       this->m_objectName[0x40] = '\0';
     }
     else {
-      uVar7 = (longlong)pvVar6 - (longlong)param_2;
+      uVar7 = (longlong)pvVar6 - (longlong)objectName;
       if (0x40 < uVar7) goto LAB_143683aa7;
-      bdStrlcpy(this->m_objectName,param_2,0x41);
+      bdStrlcpy(this->m_objectName,objectName,0x41);
     }
     if (0x40 < uVar7) goto LAB_143683b1d;
     bVar1 = true;
@@ -210,11 +210,11 @@ LAB_143683aa7:
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdobjectstore\\bdobjectstoreobjectid.cpp"
                  ,"bdObjectStoreObjectID::bdObjectStoreObjectID",0x2f,"Invalid ObjectName.");
   if (bVar1 != false) {
-    uVar9 = (undefined4)CONCAT71(in_register_00000089,param_3);
-    if ((CONCAT71(in_register_00000089,param_3) & 0xfffffffd) == 0) {
-      this->m_ownerType = (char)uVar9;
-      this->field_0x1 = (char)((uint)uVar9 >> 8);
-      this->_padding_ = (short)((uint)uVar9 >> 0x10);
+    uVar8 = (undefined4)CONCAT71(in_register_00000089,ownerType);
+    if ((CONCAT71(in_register_00000089,ownerType) & 0xfffffffd) == 0) {
+      this->m_ownerType = (char)uVar8;
+      this->field_0x1 = (char)((uint)uVar8 >> 8);
+      this->_padding_ = (short)((uint)uVar8 >> 0x10);
       bVar1 = true;
       goto LAB_143683ba4;
     }
@@ -459,12 +459,12 @@ void __thiscall bdObjectStoreObjectID::reset(bdObjectStoreObjectID *this)
 // 1436842E0  hasAccountType  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdobjectstore/bdobjectstoreobjectid.cpp:70)
 
 bool __thiscall
-bdObjectStoreObjectID::hasAccountType(bdObjectStoreObjectID *this,bdUserAccountID *param_1)
+bdObjectStoreObjectID::hasAccountType(bdObjectStoreObjectID *this,bdUserAccountID *owner)
 
 {
   int iVar1;
   
-  iVar1 = strncmp(param_1->m_accountType,"",10);
+  iVar1 = strncmp(owner->m_accountType,"",10);
   return iVar1 != 0;
 }
 
@@ -473,14 +473,14 @@ bdObjectStoreObjectID::hasAccountType(bdObjectStoreObjectID *this,bdUserAccountI
 
 bool __thiscall
 bdObjectStoreObjectID::setOwnerType
-          (bdObjectStoreObjectID *this,bdObjectStoreObjectIDOwnerType param_1)
+          (bdObjectStoreObjectID *this,bdObjectStoreObjectIDOwnerType ownerType)
 
 {
   undefined4 uVar1;
   undefined7 in_register_00000011;
   
-  uVar1 = (undefined4)CONCAT71(in_register_00000011,param_1);
-  if ((CONCAT71(in_register_00000011,param_1) & 0xfffffffd) != 0) {
+  uVar1 = (undefined4)CONCAT71(in_register_00000011,ownerType);
+  if ((CONCAT71(in_register_00000011,ownerType) & 0xfffffffd) != 0) {
     bdLogMessage(BD_LOG_ERROR,"err/","bdObjectStore/bdObjectStoreObjectID",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdobjectstore\\bdobjectstoreobjectid.cpp"
                  ,"bdObjectStoreObjectID::setOwnerType",0x50,
@@ -499,16 +499,16 @@ bdObjectStoreObjectID::setOwnerType
 
 // 143684570  setObjectName  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdobjectstore/bdobjectstoreobjectid.cpp:92)
 
-bool __thiscall bdObjectStoreObjectID::setObjectName(bdObjectStoreObjectID *this,char *param_1)
+bool __thiscall bdObjectStoreObjectID::setObjectName(bdObjectStoreObjectID *this,char *objectName)
 
 {
   void *pvVar1;
   ulonglong uVar2;
   
-  pvVar1 = memchr(param_1,0,0x41);
+  pvVar1 = memchr(objectName,0,0x41);
   uVar2 = 0x41;
   if (pvVar1 != (void *)0x0) {
-    uVar2 = (longlong)pvVar1 - (longlong)param_1;
+    uVar2 = (longlong)pvVar1 - (longlong)objectName;
   }
   if (0x40 < uVar2) {
     bdLogMessage(BD_LOG_ERROR,"err/","bdObjectStore/bdObjectStoreObjectID",
@@ -582,7 +582,7 @@ bool __thiscall bdObjectStoreObjectID::setObjectName(bdObjectStoreObjectID *this
     this->m_objectName[0x40] = '\0';
     return false;
   }
-  bdStrlcpy(this->m_objectName,param_1,0x41);
+  bdStrlcpy(this->m_objectName,objectName,0x41);
   return true;
 }
 
@@ -591,14 +591,14 @@ bool __thiscall bdObjectStoreObjectID::setObjectName(bdObjectStoreObjectID *this
 
 bool __thiscall
 bdObjectStoreObjectID::setOwner
-          (bdObjectStoreObjectID *this,char *param_1,bdObjectStoreObjectIDOwnerType param_2)
+          (bdObjectStoreObjectID *this,char *owner,bdObjectStoreObjectIDOwnerType ownerType)
 
 {
   bool bVar1;
   int iVar2;
   undefined7 in_register_00000081;
   
-  iVar2 = (int)CONCAT71(in_register_00000081,param_2);
+  iVar2 = (int)CONCAT71(in_register_00000081,ownerType);
   this->m_ownerType = (char)iVar2;
   this->field_0x1 = (char)((uint)iVar2 >> 8);
   this->_padding_ = (short)((uint)iVar2 >> 0x10);
@@ -607,7 +607,7 @@ bdObjectStoreObjectID::setOwner
       this->m_ownerType = PUBLISHER_OWNER_TYPE;
       this->field_0x1 = 0;
       this->_padding_ = 0;
-      bVar1 = validateOwnerString(this,param_1);
+      bVar1 = validateOwnerString(this,owner);
       if (!bVar1) {
         bdLogMessage(BD_LOG_ERROR,"err/","bdObjectStore/bdObjectStoreObjectID",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdobjectstore\\bdobjectstoreobjectid.cpp"
@@ -623,7 +623,7 @@ bdObjectStoreObjectID::setOwner
       this->m_ownerType = USER_SUMMARY_OWNER_TYPE;
       this->field_0x1 = 0;
       this->_padding_ = 0;
-      bVar1 = validateUserIDOwnerString(this,param_1);
+      bVar1 = validateUserIDOwnerString(this,owner);
       if (!bVar1) {
         bdLogMessage(BD_LOG_ERROR,"err/","bdObjectStore/bdObjectStoreObjectID",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdobjectstore\\bdobjectstoreobjectid.cpp"
@@ -633,12 +633,12 @@ bdObjectStoreObjectID::setOwner
       }
     }
 LAB_1436847d4:
-    bdStrlcpy(this->m_owner,param_1,0x1e);
+    bdStrlcpy(this->m_owner,owner,0x1e);
     return bVar1;
   }
-  bVar1 = validateOwnerString(this,param_1);
+  bVar1 = validateOwnerString(this,owner);
   if (bVar1) {
-    bVar1 = validateUserIDOwnerString(this,param_1);
+    bVar1 = validateUserIDOwnerString(this,owner);
     if (bVar1) {
       bVar1 = true;
       goto LAB_1436847d4;
@@ -750,7 +750,7 @@ LAB_1436847d4:
 // 1436848C0  setOwnerStringForPublisher  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdobjectstore/bdobjectstoreobjectid.cpp:135)
 
 bool __thiscall
-bdObjectStoreObjectID::setOwnerStringForPublisher(bdObjectStoreObjectID *this,char *param_1)
+bdObjectStoreObjectID::setOwnerStringForPublisher(bdObjectStoreObjectID *this,char *owner)
 
 {
   bool bVar1;
@@ -758,7 +758,7 @@ bdObjectStoreObjectID::setOwnerStringForPublisher(bdObjectStoreObjectID *this,ch
   this->m_ownerType = PUBLISHER_OWNER_TYPE;
   this->field_0x1 = 0;
   this->_padding_ = 0;
-  bVar1 = validateOwnerString(this,param_1);
+  bVar1 = validateOwnerString(this,owner);
   if (!bVar1) {
     bdLogMessage(BD_LOG_ERROR,"err/","bdObjectStore/bdObjectStoreObjectID",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdobjectstore\\bdobjectstoreobjectid.cpp"
@@ -766,7 +766,7 @@ bdObjectStoreObjectID::setOwnerStringForPublisher(bdObjectStoreObjectID *this,ch
                  "owner string is too long for publisher owner_type. Max length is %d");
     return false;
   }
-  bdStrlcpy(this->m_owner,param_1,0x1e);
+  bdStrlcpy(this->m_owner,owner,0x1e);
   return true;
 }
 
@@ -774,7 +774,7 @@ bdObjectStoreObjectID::setOwnerStringForPublisher(bdObjectStoreObjectID *this,ch
 // 143684990  setOwnerStringForUserSummary  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdobjectstore/bdobjectstoreobjectid.cpp:150)
 
 bool __thiscall
-bdObjectStoreObjectID::setOwnerStringForUserSummary(bdObjectStoreObjectID *this,char *param_1)
+bdObjectStoreObjectID::setOwnerStringForUserSummary(bdObjectStoreObjectID *this,char *owner)
 
 {
   bool bVar1;
@@ -782,7 +782,7 @@ bdObjectStoreObjectID::setOwnerStringForUserSummary(bdObjectStoreObjectID *this,
   this->m_ownerType = USER_SUMMARY_OWNER_TYPE;
   this->field_0x1 = 0;
   this->_padding_ = 0;
-  bVar1 = validateUserIDOwnerString(this,param_1);
+  bVar1 = validateUserIDOwnerString(this,owner);
   if (!bVar1) {
     bdLogMessage(BD_LOG_ERROR,"err/","bdObjectStore/bdObjectStoreObjectID",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdobjectstore\\bdobjectstoreobjectid.cpp"
@@ -790,29 +790,28 @@ bdObjectStoreObjectID::setOwnerStringForUserSummary(bdObjectStoreObjectID *this,
                  "owner string is invalid for summary owner type.");
     return false;
   }
-  bdStrlcpy(this->m_owner,param_1,0x1e);
+  bdStrlcpy(this->m_owner,owner,0x1e);
   return true;
 }
 
 
 // 143684DB0  validateOwnerString  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdobjectstore/bdobjectstoreobjectid.cpp:167)
 
-bool __thiscall
-bdObjectStoreObjectID::validateOwnerString(bdObjectStoreObjectID *this,char *param_1)
+bool __thiscall bdObjectStoreObjectID::validateOwnerString(bdObjectStoreObjectID *this,char *owner)
 
 {
   void *pvVar1;
   
-  if (param_1 != (char *)0x0) {
-    pvVar1 = memchr(param_1,0,0x1e);
-    if ((pvVar1 == (void *)0x0) || (0x1d < (ulonglong)((longlong)pvVar1 - (longlong)param_1))) {
+  if (owner != (char *)0x0) {
+    pvVar1 = memchr(owner,0,0x1e);
+    if ((pvVar1 == (void *)0x0) || (0x1d < (ulonglong)((longlong)pvVar1 - (longlong)owner))) {
       bdLogMessage(BD_LOG_ERROR,"err/","bdObjectStore/bdObjectStoreObjectID",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdobjectstore\\bdobjectstoreobjectid.cpp"
                    ,"bdObjectStoreObjectID::validateOwnerString",0xad,"Owner string is too long.");
       return false;
     }
   }
-  return param_1 != (char *)0x0;
+  return owner != (char *)0x0;
 }
 
 
@@ -820,26 +819,26 @@ bdObjectStoreObjectID::validateOwnerString(bdObjectStoreObjectID *this,char *par
 // global BD_OBJECTSTORE_ME_OWNER_STRING 14873c958 HighGlobal char * (8)
 
 bool __thiscall
-bdObjectStoreObjectID::validateUserIDOwnerString(bdObjectStoreObjectID *this,char *param_1)
+bdObjectStoreObjectID::validateUserIDOwnerString(bdObjectStoreObjectID *this,char *owner)
 
 {
   int iVar1;
   char *pcVar2;
   ulonglong uVar3;
   char *local_res18 [2];
-  uint uVar4;
+  uint line;
   
-  iVar1 = strncmp(param_1,BD_OBJECTSTORE_ME_OWNER_STRING,0x1e);
+  iVar1 = strncmp(owner,BD_OBJECTSTORE_ME_OWNER_STRING,0x1e);
   if (iVar1 == 0) {
     return true;
   }
-  pcVar2 = strchr(param_1,0x2d);
+  pcVar2 = strchr(owner,0x2d);
   if (pcVar2 == (char *)0x0) {
     pcVar2 = "Couldn\'t find a \'-\' character. Owner unparseable.";
-    uVar4 = 0xc1;
+    line = 0xc1;
   }
   else {
-    if (9 < (int)pcVar2 - (int)param_1) {
+    if (9 < (int)pcVar2 - (int)owner) {
       bdLogMessage(BD_LOG_ERROR,"err/","bdObjectStore/bdObjectStoreObjectID",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdobjectstore\\bdobjectstoreobjectid.cpp"
                    ,"bdObjectStoreObjectID::validateUserIDOwnerString",0xc9,
@@ -848,7 +847,7 @@ bdObjectStoreObjectID::validateUserIDOwnerString(bdObjectStoreObjectID *this,cha
     }
     if (pcVar2[1] == '-') {
       pcVar2 = "Negative Number is not allowed. Owner unparseable.";
-      uVar4 = 0xd3;
+      line = 0xd3;
     }
     else {
       local_res18[0] = (char *)0x0;
@@ -857,12 +856,12 @@ bdObjectStoreObjectID::validateUserIDOwnerString(bdObjectStoreObjectID *this,cha
         return true;
       }
       pcVar2 = "Owner does not have valid userID.";
-      uVar4 = 0xdd;
+      line = 0xdd;
     }
   }
   bdLogMessage(BD_LOG_ERROR,"err/","bdObjectStore/bdObjectStoreObjectID",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdobjectstore\\bdobjectstoreobjectid.cpp"
-               ,"bdObjectStoreObjectID::validateUserIDOwnerString",uVar4,pcVar2);
+               ,"bdObjectStoreObjectID::validateUserIDOwnerString",line,pcVar2);
   return false;
 }
 
@@ -870,7 +869,7 @@ bdObjectStoreObjectID::validateUserIDOwnerString(bdObjectStoreObjectID *this,cha
 // 143684C00  setOwnerStringFromUserString  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdobjectstore/bdobjectstoreobjectid.cpp:233)
 
 bool __thiscall
-bdObjectStoreObjectID::setOwnerStringFromUserString(bdObjectStoreObjectID *this,char *param_1)
+bdObjectStoreObjectID::setOwnerStringFromUserString(bdObjectStoreObjectID *this,char *owner)
 
 {
   int iVar1;
@@ -886,11 +885,11 @@ bdObjectStoreObjectID::setOwnerStringFromUserString(bdObjectStoreObjectID *this,
                  "Cannot call setOwnerStringFromUserString on a publisher owner type.");
   }
   else {
-    bVar2 = validateOwnerString(this,param_1);
+    bVar2 = validateOwnerString(this,owner);
     if (bVar2) {
-      bVar2 = validateUserIDOwnerString(this,param_1);
+      bVar2 = validateUserIDOwnerString(this,owner);
       if (bVar2) {
-        bdStrlcpy(this->m_owner,param_1,0x1e);
+        bdStrlcpy(this->m_owner,owner,0x1e);
         return true;
       }
     }
@@ -1043,18 +1042,19 @@ char * __thiscall bdObjectStoreObjectID::getOwner(bdObjectStoreObjectID *this)
 // global BD_OBJECTSTORE_PUBLISHERS_OWNER_TYPE_STRING 14873c968 HighGlobal char * (8)
 // global BD_OBJECTSTORE_USERS_SUMMARY_OWNER_TYPE_STRING 14873c970 HighGlobal char * (8)
 
-bdObjectStoreObjectIDOwnerType __cdecl bdObjectStoreObjectID::convertOwnerTypeString(char *param_1)
+bdObjectStoreObjectIDOwnerType __cdecl
+bdObjectStoreObjectID::convertOwnerTypeString(char *ownerTypeString)
 
 {
   int iVar1;
   
-  iVar1 = strncmp(BD_OBJECTSTORE_USERS_OWNER_TYPE_STRING,param_1,0x18);
+  iVar1 = strncmp(BD_OBJECTSTORE_USERS_OWNER_TYPE_STRING,ownerTypeString,0x18);
   if (iVar1 != 0) {
-    iVar1 = strncmp(BD_OBJECTSTORE_PUBLISHERS_OWNER_TYPE_STRING,param_1,0x18);
+    iVar1 = strncmp(BD_OBJECTSTORE_PUBLISHERS_OWNER_TYPE_STRING,ownerTypeString,0x18);
     if (iVar1 == 0) {
       return PUBLISHER_OWNER_TYPE;
     }
-    iVar1 = strncmp(BD_OBJECTSTORE_USERS_SUMMARY_OWNER_TYPE_STRING,param_1,0x18);
+    iVar1 = strncmp(BD_OBJECTSTORE_USERS_SUMMARY_OWNER_TYPE_STRING,ownerTypeString,0x18);
     if (iVar1 == 0) {
       return USER_SUMMARY_OWNER_TYPE;
     }
@@ -1073,23 +1073,24 @@ bdObjectStoreObjectIDOwnerType __cdecl bdObjectStoreObjectID::convertOwnerTypeSt
 // global BD_OBJECTSTORE_USERS_SUMMARY_OWNER_TYPE_STRING 14873c970 HighGlobal char * (8)
 
 bool __thiscall
-bdObjectStoreObjectID::getOwnerTypeString(bdObjectStoreObjectID *this,char *param_1,uint param_2)
+bdObjectStoreObjectID::getOwnerTypeString
+          (bdObjectStoreObjectID *this,char *ownerType,uint ownerTypeSize)
 
 {
   int iVar1;
   ulong64 uVar2;
-  char *pcVar3;
+  char *src;
   
   iVar1._0_1_ = this->m_ownerType;
   iVar1._1_1_ = this->field_0x1;
   iVar1._2_2_ = this->_padding_;
   uVar2 = 0;
-  pcVar3 = BD_OBJECTSTORE_USERS_OWNER_TYPE_STRING;
-  if (((iVar1 == 0) || (pcVar3 = BD_OBJECTSTORE_PUBLISHERS_OWNER_TYPE_STRING, iVar1 == 1)) ||
-     (pcVar3 = BD_OBJECTSTORE_USERS_SUMMARY_OWNER_TYPE_STRING, iVar1 == 2)) {
-    uVar2 = bdStrlcpy(param_1,pcVar3,(ulonglong)param_2);
+  src = BD_OBJECTSTORE_USERS_OWNER_TYPE_STRING;
+  if (((iVar1 == 0) || (src = BD_OBJECTSTORE_PUBLISHERS_OWNER_TYPE_STRING, iVar1 == 1)) ||
+     (src = BD_OBJECTSTORE_USERS_SUMMARY_OWNER_TYPE_STRING, iVar1 == 2)) {
+    uVar2 = bdStrlcpy(ownerType,src,(ulonglong)ownerTypeSize);
   }
-  if (uVar2 <= param_2) {
+  if (uVar2 <= ownerTypeSize) {
     return true;
   }
   bdLogMessage(BD_LOG_ERROR,"err/","bdObjectStore/bdObjectStoreObjectID",
@@ -1103,13 +1104,13 @@ bdObjectStoreObjectID::getOwnerTypeString(bdObjectStoreObjectID *this,char *para
 // 143684160  getOwnerString  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdobjectstore/bdobjectstoreobjectid.cpp:329)
 
 bool __thiscall
-bdObjectStoreObjectID::getOwnerString(bdObjectStoreObjectID *this,char *param_1,uint param_2)
+bdObjectStoreObjectID::getOwnerString(bdObjectStoreObjectID *this,char *owner,uint ownerSize)
 
 {
   ulong64 uVar1;
   
-  uVar1 = bdStrlcpy(param_1,this->m_owner,(ulonglong)param_2);
-  if (param_2 < uVar1) {
+  uVar1 = bdStrlcpy(owner,this->m_owner,(ulonglong)ownerSize);
+  if (ownerSize < uVar1) {
     bdLogMessage(BD_LOG_ERROR,"err/","bdObjectStore/bdObjectStoreObjectID",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdobjectstore\\bdobjectstoreobjectid.cpp"
                  ,"bdObjectStoreObjectID::getOwnerString",0x14d,
@@ -1128,21 +1129,21 @@ bdObjectStoreObjectID::getOwnerString(bdObjectStoreObjectID *this,char *param_1,
 
 bool __thiscall
 bdObjectStoreObjectID::setOwnerStringFromUserAccountID
-          (bdObjectStoreObjectID *this,bdUserAccountID *param_1)
+          (bdObjectStoreObjectID *this,bdUserAccountID *owner)
 
 {
   bool bVar1;
-  bdUserAccountID *pbVar2;
-  undefined1 *puVar3;
+  bdUserAccountID *other;
+  undefined1 *puVar2;
   undefined1 auStackY_b8 [32];
-  uint uVar4;
-  char *pcVar5;
+  uint uVar3;
+  char *format;
   undefined1 local_68 [56];
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_b8;
-  pbVar2 = bdUserAccountID::bdUserAccountID((bdUserAccountID *)local_68);
-  bVar1 = bdUserAccountID::operator==(param_1,pbVar2);
+  other = bdUserAccountID::bdUserAccountID((bdUserAccountID *)local_68);
+  bVar1 = bdUserAccountID::operator==(owner,other);
   bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&stack0xffffffffffffffd0);
   bdReferencable::~bdReferencable((bdReferencable *)&stack0xffffffffffffffd0);
   if (bVar1) {
@@ -1151,20 +1152,20 @@ LAB_143684ae4:
     bVar1 = true;
   }
   else {
-    puVar3 = memchr(param_1->m_accountType,0,10);
-    if ((puVar3 == (undefined1 *)0x0) || (puVar3 != param_1->m_accountType)) {
-      uVar4 = bdSnprintf(this->m_owner,0x1e,"%s-%llu");
-      if (uVar4 < 0x1e) goto LAB_143684ae4;
-      pcVar5 = "Getting Owner String failed.";
-      uVar4 = 0x166;
+    puVar2 = memchr(owner->m_accountType,0,10);
+    if ((puVar2 == (undefined1 *)0x0) || (puVar2 != owner->m_accountType)) {
+      uVar3 = bdSnprintf(this->m_owner,0x1e,"%s-%llu");
+      if (uVar3 < 0x1e) goto LAB_143684ae4;
+      format = "Getting Owner String failed.";
+      uVar3 = 0x166;
     }
     else {
-      pcVar5 = "Instance has not got an account type set";
-      uVar4 = 0x15d;
+      format = "Instance has not got an account type set";
+      uVar3 = 0x15d;
     }
     bdLogMessage(BD_LOG_ERROR,"err/","bdObjectStore/bdObjectStoreObjectID",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdobjectstore\\bdobjectstoreobjectid.cpp"
-                 ,"bdObjectStoreObjectID::setOwnerStringFromUserAccountID",uVar4,pcVar5);
+                 ,"bdObjectStoreObjectID::setOwnerStringFromUserAccountID",uVar3,format);
     bVar1 = false;
   }
   return bVar1;
@@ -1186,7 +1187,7 @@ ulong64 __thiscall bdObjectStoreObjectID::getID(bdObjectStoreObjectID *this)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 bool __thiscall
-bdObjectStoreObjectID::serializeToJSON(bdObjectStoreObjectID *this,bdJSONSerializer *param_1)
+bdObjectStoreObjectID::serializeToJSON(bdObjectStoreObjectID *this,bdJSONSerializer *json)
 
 {
   bool bVar1;
@@ -1198,9 +1199,8 @@ bdObjectStoreObjectID::serializeToJSON(bdObjectStoreObjectID *this,bdJSONSeriali
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_88;
-  bVar1 = bdJSONSerializer::writeBeginObject(param_1);
-  if ((bVar1) && (bVar1 = bdJSONSerializer::writeString(param_1,"name",this->m_objectName), bVar1))
-  {
+  bVar1 = bdJSONSerializer::writeBeginObject(json);
+  if ((bVar1) && (bVar1 = bdJSONSerializer::writeString(json,"name",this->m_objectName), bVar1)) {
     _Src = this->m_owner;
     bdHandleAssert(_Src != (char *)0x0,"s != BD_NULL",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
@@ -1216,8 +1216,8 @@ bdObjectStoreObjectID::serializeToJSON(bdObjectStoreObjectID *this,bdJSONSeriali
     memcpy(local_48,_Src,_Size);
     local_48[_Size] = '\0';
     if (uVar2 < 0x1f) {
-      bVar1 = bdJSONSerializer::writeString(param_1,"owner",local_48);
-      if ((bVar1) && (bVar1 = bdJSONSerializer::writeEndObject(param_1), bVar1)) {
+      bVar1 = bdJSONSerializer::writeString(json,"owner",local_48);
+      if ((bVar1) && (bVar1 = bdJSONSerializer::writeEndObject(json), bVar1)) {
         return true;
       }
     }
@@ -1243,8 +1243,8 @@ bdObjectStoreObjectID::serializeToJSON(bdObjectStoreObjectID *this,bdJSONSeriali
 
 bool __thiscall
 bdObjectStoreObjectID::deserializeFromMetadataJSON
-          (bdObjectStoreObjectID *this,bdJSONDeserializer *param_1,
-          bdObjectStoreObjectIDOwnerType param_2)
+          (bdObjectStoreObjectID *this,bdJSONDeserializer *json,
+          bdObjectStoreObjectIDOwnerType ownerType)
 
 {
   bool bVar1;
@@ -1254,23 +1254,23 @@ bdObjectStoreObjectID::deserializeFromMetadataJSON
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_88;
-  bdHandleAssert(param_1 != (bdJSONDeserializer *)0x0,"json != BD_NULL",
+  bdHandleAssert(json != (bdJSONDeserializer *)0x0,"json != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdobjectstore\\bdobjectstoreobjectid.cpp"
                  ,"bdObjectStoreObjectID::deserializeFromMetadataJSON",0x187,
                  "bdJSONDeserializer is NULL.");
-  if ((((param_1->m_type == BD_JSON_OBJECT) &&
-       (bVar1 = bdJSONDeserializer::getString(param_1,"name",this->m_objectName,0x41), bVar1)) &&
-      (bVar1 = bdJSONDeserializer::getString(param_1,"owner",local_48,0x1e), bVar1)) &&
-     (bVar1 = setOwner(this,local_48,param_2), bVar1)) {
+  if ((((json->m_type == BD_JSON_OBJECT) &&
+       (bVar1 = bdJSONDeserializer::getString(json,"name",this->m_objectName,0x41), bVar1)) &&
+      (bVar1 = bdJSONDeserializer::getString(json,"owner",local_48,0x1e), bVar1)) &&
+     (bVar1 = setOwner(this,local_48,ownerType), bVar1)) {
     bVar1 = true;
   }
   else {
     bVar1 = false;
   }
-  bVar2 = bdJSONDeserializer::hasKey(param_1,"objectID");
+  bVar2 = bdJSONDeserializer::hasKey(json,"objectID");
   if (bVar2) {
     if ((bVar1 != false) &&
-       (bVar1 = bdJSONDeserializer::getUInt64(param_1,"objectID",&this->m_ID), bVar1)) {
+       (bVar1 = bdJSONDeserializer::getUInt64(json,"objectID",&this->m_ID), bVar1)) {
       return true;
     }
   }

@@ -66,10 +66,10 @@ FlaggedEdge * __thiscall FlaggedEdge::FlaggedEdge(FlaggedEdge *this)
 
 // 141C88110  operator<  (cgame/cg_edge.cpp:141)
 
-bool __thiscall FlaggedEdge::operator<(FlaggedEdge *this,FlaggedEdge *param_1)
+bool __thiscall FlaggedEdge::operator<(FlaggedEdge *this,FlaggedEdge *rhs)
 
 {
-  return (ulonglong)this->id < (ulonglong)param_1->id;
+  return (ulonglong)this->id < (ulonglong)rhs->id;
 }
 
 
@@ -82,13 +82,13 @@ bool __thiscall FlaggedEdge::operator<(FlaggedEdge *this,FlaggedEdge *param_1)
 
 void __cdecl
 CG_Edge_DrawDebugEdge
-          (BgHandler *param_1,EdgeId param_2,float param_3,bool param_4,bool param_5,bool param_6,
-          vec4_t *param_7,vec4_t *param_8)
+          (BgHandler *handler,EdgeId edgeId,float edgeFraction,bool showOrientation,bool depthTest,
+          bool showClosestPoint,vec4_t *debugDrawColor,vec4_t *debugDrawColorDark)
 
 {
   undefined1 in_register_00001284 [60];
-  float fVar1;
-  undefined1 auVar2 [64];
+  float fraction;
+  undefined1 auVar1 [64];
   undefined1 auStackY_f8 [32];
   vec3_t local_c8;
   vec3_t local_b8;
@@ -99,31 +99,31 @@ CG_Edge_DrawDebugEdge
   vec3_t local_74;
   ulonglong local_68;
   
-  auVar2._4_60_ = in_register_00001284;
-  auVar2._0_4_ = param_3;
+  auVar1._4_60_ = in_register_00001284;
+  auVar1._0_4_ = edgeFraction;
   local_68 = __security_cookie ^ (ulonglong)auStackY_f8;
-  auVar2 = ZEXT1664(auVar2._0_16_);
-  Edge_GetLineSegment(param_1,param_2,(vec3_t (*) [2])&local_98);
-  CG_DebugLine(&local_98,&local_8c,param_7,(uint)param_5,1);
-  fVar1 = auVar2._0_4_;
-  if (param_4) {
+  auVar1 = ZEXT1664(auVar1._0_16_);
+  Edge_GetLineSegment(handler,edgeId,(vec3_t (*) [2])&local_98);
+  CG_DebugLine(&local_98,&local_8c,debugDrawColor,(uint)depthTest,1);
+  fraction = auVar1._0_4_;
+  if (showOrientation) {
     local_c8.v[0] = (local_8c.v[0] - local_98.v[0]) * 0.5 + local_98.v[0];
     local_c8.v[1] = (local_8c.v[1] - local_98.v[1]) * 0.5 + local_98.v[1];
     local_c8.v[2] = (local_8c.v[2] - local_98.v[2]) * 0.5 + local_98.v[2];
-    Edge_CalculateNormals(param_1,param_2,&local_a8,&local_b8);
+    Edge_CalculateNormals(handler,edgeId,&local_a8,&local_b8);
     local_80.v[0] = orientationLineLength * local_a8.v[0] + local_c8.v[0];
     local_80.v[1] = orientationLineLength * local_a8.v[1] + local_c8.v[1];
     local_80.v[2] = orientationLineLength * local_a8.v[2] + local_c8.v[2];
     local_74.v[0] = orientationLineLength * local_b8.v[0] + local_c8.v[0];
     local_74.v[1] = orientationLineLength * local_b8.v[1] + local_c8.v[1];
     local_74.v[2] = orientationLineLength * local_b8.v[2] + local_c8.v[2];
-    CG_DebugLine(&local_c8,&local_80,param_8,(uint)param_5,1);
-    CG_DebugLine(&local_c8,&local_74,param_8,(uint)param_5,1);
-    fVar1 = auVar2._0_4_;
+    CG_DebugLine(&local_c8,&local_80,debugDrawColorDark,(uint)depthTest,1);
+    CG_DebugLine(&local_c8,&local_74,debugDrawColorDark,(uint)depthTest,1);
+    fraction = auVar1._0_4_;
   }
-  if (param_6) {
-    Edge_CalculatePoint(param_1,param_2,fVar1,&local_b8);
-    CG_DebugSphere(&local_b8,radius,param_7,(uint)param_5,1);
+  if (showClosestPoint) {
+    Edge_CalculatePoint(handler,edgeId,fraction,&local_b8);
+    CG_DebugSphere(&local_b8,radius,debugDrawColor,(uint)depthTest,1);
   }
   return;
 }
@@ -140,27 +140,27 @@ CG_Edge_DrawDebugEdge
 
 void __cdecl
 CG_Edge_DrawQueryResults
-          (BgHandler *param_1,ulong64 param_2,EdgeId *param_3,float *param_4,float *param_5,
-          float param_6,int param_7)
+          (BgHandler *handler,ulong64 edgeCount,EdgeId *edgeIdPool,float *edgeFractionPool,
+          float *edgeDistPool,float maxQueryDistance,int edgeFlagIndex)
 
 {
   bool bVar1;
-  bool bVar2;
-  bool bVar3;
-  bool bVar4;
-  dvar_t *pdVar5;
-  dvar_t *pdVar6;
-  longlong lVar7;
-  float fVar8;
-  float fVar9;
+  bool showOrientation;
+  bool depthTest;
+  bool showClosestPoint;
+  dvar_t *pdVar2;
+  dvar_t *pdVar3;
+  longlong lVar4;
+  float fVar5;
+  float fVar6;
   undefined1 auStackY_e8 [32];
   vec4_t local_90;
   vec4_t local_80;
   ulonglong local_70;
   
-  pdVar5 = DCONST_DVARBOOL_edge_debugDrawDistanceColor;
+  pdVar2 = DCONST_DVARBOOL_edge_debugDrawDistanceColor;
   local_70 = __security_cookie ^ (ulonglong)auStackY_e8;
-  if (param_6 <= 0.0) {
+  if (maxQueryDistance <= 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_edge.cpp",0xbb,
                        ASSERT_TYPE_ASSERT,"( 0.0f ) < ( maxQueryDistance )","%s < %s\n\t%g, %g");
@@ -171,48 +171,51 @@ CG_Edge_DrawQueryResults
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_edge_debugDrawDistanceColor);
-  pdVar6 = DCONST_DVARBOOL_edge_debugDrawOrientation;
-  bVar1 = (pdVar5->current).enabled;
+  pdVar3 = DCONST_DVARBOOL_edge_debugDrawOrientation;
+  bVar1 = (pdVar2->current).enabled;
   if (DCONST_DVARBOOL_edge_debugDrawOrientation == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_edge_debugDrawOrientation);
-  pdVar5 = DCONST_DVARBOOL_edge_debugDrawDepthTest;
-  bVar2 = (pdVar6->current).enabled;
+  pdVar2 = DCONST_DVARBOOL_edge_debugDrawDepthTest;
+  showOrientation = (pdVar3->current).enabled;
   if (DCONST_DVARBOOL_edge_debugDrawDepthTest != (dvar_t *)0x0) {
     Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_edge_debugDrawDepthTest);
-    pdVar6 = DCONST_DVARBOOL_edge_debugDrawQueryShowPoints;
-    bVar3 = (pdVar5->current).enabled;
+    pdVar3 = DCONST_DVARBOOL_edge_debugDrawQueryShowPoints;
+    depthTest = (pdVar2->current).enabled;
     if (DCONST_DVARBOOL_edge_debugDrawQueryShowPoints != (dvar_t *)0x0) {
       Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_edge_debugDrawQueryShowPoints);
-      bVar4 = (pdVar6->current).enabled;
-      fVar8 = 0.66;
-      lVar7 = (longlong)param_7 * 0x10;
-      local_90.v[0] = bg_edgeDebugColors[param_7].v[0];
-      local_90.v[1] = *(float *)((longlong)bg_edgeDebugColors + lVar7 + 4);
-      local_90.v[2] = *(float *)((longlong)bg_edgeDebugColors + lVar7 + 8);
-      local_90.v[3] = *(float *)((longlong)bg_edgeDebugColors + lVar7 + 0xc);
+      showClosestPoint = (pdVar3->current).enabled;
+      fVar5 = 0.66;
+      lVar4 = (longlong)edgeFlagIndex * 0x10;
+      local_90.v[0] = bg_edgeDebugColors[edgeFlagIndex].v[0];
+      local_90.v[1] = *(float *)((longlong)bg_edgeDebugColors + lVar4 + 4);
+      local_90.v[2] = *(float *)((longlong)bg_edgeDebugColors + lVar4 + 8);
+      local_90.v[3] = *(float *)((longlong)bg_edgeDebugColors + lVar4 + 0xc);
       local_80.v[0] = local_90.v[0] * 0.66;
       local_80.v[2] = local_90.v[2] * 0.66;
       local_80.v[1] = local_90.v[1] * 0.66;
-      if (param_2 != 0) {
-        lVar7 = (longlong)param_5 - (longlong)param_4;
-        fVar9 = 1.0;
+      if (edgeCount != 0) {
+        lVar4 = (longlong)edgeDistPool - (longlong)edgeFractionPool;
+        fVar6 = 1.0;
         local_80.v[3] = local_90.v[3];
         do {
           if (bVar1 != false) {
-            CalcHeatmapColor(fVar9 - *(float *)((longlong)param_4 + lVar7) / param_6,&local_90);
-            local_80.v[0] = fVar8 * local_90.v[0];
-            local_80.v[1] = fVar8 * local_90.v[1];
-            local_80.v[2] = fVar8 * local_90.v[2];
+            CalcHeatmapColor(fVar6 - *(float *)((longlong)edgeFractionPool + lVar4) /
+                                     maxQueryDistance,&local_90);
+            local_80.v[0] = fVar5 * local_90.v[0];
+            local_80.v[1] = fVar5 * local_90.v[1];
+            local_80.v[2] = fVar5 * local_90.v[2];
           }
-          CG_Edge_DrawDebugEdge(param_1,*param_3,*param_4,bVar2,bVar3,bVar4,&local_90,&local_80);
-          param_4 = param_4 + 1;
-          param_3 = param_3 + 1;
-          param_2 = param_2 - 1;
-        } while (param_2 != 0);
+          CG_Edge_DrawDebugEdge
+                    (handler,*edgeIdPool,*edgeFractionPool,showOrientation,depthTest,
+                     showClosestPoint,&local_90,&local_80);
+          edgeFractionPool = edgeFractionPool + 1;
+          edgeIdPool = edgeIdPool + 1;
+          edgeCount = edgeCount - 1;
+        } while (edgeCount != 0);
       }
       return;
     }
@@ -237,30 +240,29 @@ CG_Edge_DrawQueryResults
 
 void __cdecl
 CG_Edge_DrawQueryResults
-          (BgHandler *param_1,
-          fixed_set<FlaggedEdge,512,ntl::less<FlaggedEdge,FlaggedEdge>_> *param_2,float param_3,
-          int param_4)
+          (BgHandler *handler,fixed_set<FlaggedEdge,512,ntl::less<FlaggedEdge,FlaggedEdge>_> *edges,
+          float maxQueryDistance,int edgeFlagIndex)
 
 {
   bool bVar1;
-  bool bVar2;
-  bool bVar3;
-  bool bVar4;
-  EdgeId EVar5;
-  dvar_t *pdVar6;
-  dvar_t *pdVar7;
-  longlong lVar8;
+  bool showOrientation;
+  bool depthTest;
+  bool showClosestPoint;
+  EdgeId edgeId;
+  dvar_t *pdVar2;
+  dvar_t *pdVar3;
+  longlong lVar4;
   red_black_tree_node_base *this;
-  float fVar9;
-  float fVar10;
+  float fVar5;
+  float fVar6;
   undefined1 auStackY_e8 [32];
   vec4_t local_98;
   vec4_t local_88;
   ulonglong local_78;
   
-  pdVar6 = DCONST_DVARBOOL_edge_debugDrawDistanceColor;
+  pdVar2 = DCONST_DVARBOOL_edge_debugDrawDistanceColor;
   local_78 = __security_cookie ^ (ulonglong)auStackY_e8;
-  if (param_3 <= 0.0) {
+  if (maxQueryDistance <= 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_edge.cpp",0xd8,
                        ASSERT_TYPE_ASSERT,"( 0.0f ) < ( maxQueryDistance )","%s < %s\n\t%g, %g");
@@ -271,39 +273,39 @@ CG_Edge_DrawQueryResults
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_edge_debugDrawDistanceColor);
-  pdVar7 = DCONST_DVARBOOL_edge_debugDrawOrientation;
-  bVar1 = (pdVar6->current).enabled;
+  pdVar3 = DCONST_DVARBOOL_edge_debugDrawOrientation;
+  bVar1 = (pdVar2->current).enabled;
   if (DCONST_DVARBOOL_edge_debugDrawOrientation == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_edge_debugDrawOrientation);
-  pdVar6 = DCONST_DVARBOOL_edge_debugDrawDepthTest;
-  bVar2 = (pdVar7->current).enabled;
+  pdVar2 = DCONST_DVARBOOL_edge_debugDrawDepthTest;
+  showOrientation = (pdVar3->current).enabled;
   if (DCONST_DVARBOOL_edge_debugDrawDepthTest != (dvar_t *)0x0) {
     Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_edge_debugDrawDepthTest);
-    pdVar7 = DCONST_DVARBOOL_edge_debugDrawQueryShowPoints;
-    bVar3 = (pdVar6->current).enabled;
+    pdVar3 = DCONST_DVARBOOL_edge_debugDrawQueryShowPoints;
+    depthTest = (pdVar2->current).enabled;
     if (DCONST_DVARBOOL_edge_debugDrawQueryShowPoints == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_edge_debugDrawQueryShowPoints);
-    bVar4 = (pdVar7->current).enabled;
-    fVar9 = 0.66;
-    this = *(red_black_tree_node_base **)&param_2->field_0x6018;
-    lVar8 = (longlong)param_4 * 0x10;
-    local_98.v[0] = bg_edgeDebugColors[param_4].v[0];
-    local_98.v[1] = *(float *)((longlong)bg_edgeDebugColors + lVar8 + 4);
-    local_98.v[2] = *(float *)((longlong)bg_edgeDebugColors + lVar8 + 8);
-    local_98.v[3] = *(float *)((longlong)bg_edgeDebugColors + lVar8 + 0xc);
+    showClosestPoint = (pdVar3->current).enabled;
+    fVar5 = 0.66;
+    this = *(red_black_tree_node_base **)&edges->field_0x6018;
+    lVar4 = (longlong)edgeFlagIndex * 0x10;
+    local_98.v[0] = bg_edgeDebugColors[edgeFlagIndex].v[0];
+    local_98.v[1] = *(float *)((longlong)bg_edgeDebugColors + lVar4 + 4);
+    local_98.v[2] = *(float *)((longlong)bg_edgeDebugColors + lVar4 + 8);
+    local_98.v[3] = *(float *)((longlong)bg_edgeDebugColors + lVar4 + 0xc);
     local_88.v[0] = local_98.v[0] * 0.66;
     local_88.v[2] = local_98.v[2] * 0.66;
     local_88.v[1] = local_98.v[1] * 0.66;
-    if (this != (red_black_tree_node_base *)&param_2->field_0x6008) {
-      fVar10 = 1.0;
+    if (this != (red_black_tree_node_base *)&edges->field_0x6008) {
+      fVar6 = 1.0;
       local_88.v[3] = local_98.v[3];
       do {
         if (bVar1 != false) {
@@ -312,24 +314,24 @@ CG_Edge_DrawQueryResults
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h",
                                0x57,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
           }
-          CalcHeatmapColor(fVar10 - *(float *)((longlong)&this[1].mp_parent + 4) / param_3,&local_98
-                          );
-          local_88.v[0] = fVar9 * local_98.v[0];
-          local_88.v[1] = fVar9 * local_98.v[1];
-          local_88.v[2] = fVar9 * local_98.v[2];
+          CalcHeatmapColor(fVar6 - *(float *)((longlong)&this[1].mp_parent + 4) / maxQueryDistance,
+                           &local_98);
+          local_88.v[0] = fVar5 * local_98.v[0];
+          local_88.v[1] = fVar5 * local_98.v[1];
+          local_88.v[2] = fVar5 * local_98.v[2];
         }
         if (this == (red_black_tree_node_base *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h",0x57
                              ,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
         }
-        EVar5.m_edgeIndex = this[1].m_color;
-        EVar5.m_entityIndex = *(uint *)&this[1].field_0x4;
+        edgeId.m_edgeIndex = this[1].m_color;
+        edgeId.m_entityIndex = *(uint *)&this[1].field_0x4;
         CG_Edge_DrawDebugEdge
-                  (param_1,EVar5,*(float *)&this[1].mp_parent,bVar2,bVar3,bVar4,&local_98,&local_88)
-        ;
+                  (handler,edgeId,*(float *)&this[1].mp_parent,showOrientation,depthTest,
+                   showClosestPoint,&local_98,&local_88);
         this = ntl::red_black_tree_node_base::get_next(this);
-      } while (this != (red_black_tree_node_base *)&param_2->field_0x6008);
+      } while (this != (red_black_tree_node_base *)&edges->field_0x6008);
     }
     return;
   }
@@ -382,35 +384,35 @@ CG_Edge_DrawQueryResults
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_Edge_DrawDebugEdges(LocalClientNum_t param_1)
+void __cdecl CG_Edge_DrawDebugEdges(LocalClientNum_t localClientNum)
 
 {
-  bool bVar1;
-  bool bVar2;
-  edgeQueryBucket_t eVar3;
-  MapEdgeList *pMVar4;
-  EdgeId EVar5;
-  dvar_t *pdVar6;
-  dvar_t *pdVar7;
-  undefined4 uVar8;
-  uint uVar9;
-  cg_t *pcVar10;
-  FlaggedEdgeMetadata *pFVar11;
-  ENodeColor EVar12;
-  EdgeId EVar13;
-  red_black_tree_node_base *prVar14;
-  uint uVar15;
-  ulonglong uVar16;
-  EdgeId EVar17;
+  bool depthTest;
+  bool showClosestPoint;
+  edgeQueryBucket_t eVar1;
+  MapEdgeList *pMVar2;
+  EdgeId EVar3;
+  dvar_t *pdVar4;
+  dvar_t *pdVar5;
+  undefined4 uVar6;
+  uint uVar7;
+  cg_t *pcVar8;
+  FlaggedEdgeMetadata *pFVar9;
+  ENodeColor EVar10;
+  EdgeId EVar11;
+  red_black_tree_node_base *prVar12;
+  uint uVar13;
+  ulonglong uVar14;
+  EdgeId EVar15;
+  EdgeId EVar16;
+  undefined1 *puVar17;
   EdgeId EVar18;
-  undefined1 *puVar19;
-  EdgeId EVar20;
-  longlong lVar21;
-  longlong lVar22;
-  bool bVar23;
-  undefined4 uVar24;
-  undefined1 auVar25 [64];
-  float fVar26;
+  longlong lVar19;
+  longlong lVar20;
+  bool bVar21;
+  undefined4 uVar22;
+  undefined1 auVar23 [64];
+  float maxQueryDistance;
   undefined1 auStackY_8348 [32];
   EdgeId local_82f0;
   undefined1 local_82e8 [40];
@@ -428,7 +430,7 @@ void __cdecl CG_Edge_DrawDebugEdges(LocalClientNum_t param_1)
   EdgeId local_1058 [512];
   ulonglong local_58;
   
-  pdVar7 = DCONST_DVARINT_edge_debugDraw;
+  pdVar5 = DCONST_DVARINT_edge_debugDraw;
   local_82c0 = 0xfffffffffffffffe;
   local_58 = __security_cookie ^ (ulonglong)auStackY_8348;
   if (DCONST_DVARINT_edge_debugDraw == (dvar_t *)0x0) {
@@ -437,93 +439,93 @@ void __cdecl CG_Edge_DrawDebugEdges(LocalClientNum_t param_1)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARINT_edge_debugDraw);
-  pdVar6 = DCONST_DVARINT_edge_debugDrawFlag;
-  uVar15 = (pdVar7->current).integer;
+  pdVar4 = DCONST_DVARINT_edge_debugDrawFlag;
+  uVar13 = (pdVar5->current).integer;
   if (DCONST_DVARINT_edge_debugDrawFlag == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARINT_edge_debugDrawFlag);
-  pdVar7 = DCONST_DVARBOOL_edge_debugDrawOrientation;
-  uVar9 = (pdVar6->current).unsignedInt;
-  lVar21 = (longlong)(int)uVar9;
-  local_82e8._16_4_ = uVar9;
+  pdVar5 = DCONST_DVARBOOL_edge_debugDrawOrientation;
+  uVar7 = (pdVar4->current).unsignedInt;
+  lVar19 = (longlong)(int)uVar7;
+  local_82e8._16_4_ = uVar7;
   if (DCONST_DVARBOOL_edge_debugDrawOrientation == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_edge_debugDrawOrientation);
-  pdVar6 = DCONST_DVARBOOL_edge_debugDrawDepthTest;
-  bVar23 = (pdVar7->current).enabled;
+  pdVar4 = DCONST_DVARBOOL_edge_debugDrawDepthTest;
+  bVar21 = (pdVar5->current).enabled;
   if (DCONST_DVARBOOL_edge_debugDrawDepthTest == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_edge_debugDrawDepthTest);
-  pdVar7 = DCONST_DVARBOOL_edge_debugDrawQueryShowPoints;
-  bVar1 = (pdVar6->current).enabled;
+  pdVar5 = DCONST_DVARBOOL_edge_debugDrawQueryShowPoints;
+  depthTest = (pdVar4->current).enabled;
   if (DCONST_DVARBOOL_edge_debugDrawQueryShowPoints == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_edge_debugDrawQueryShowPoints);
-  bVar2 = (pdVar7->current).enabled;
-  local_82e8._8_8_ = CgHandler::getHandler(param_1);
-  pdVar7 = DCONST_DVARFLT_edge_debugDrawQueryDistance;
-  if (4 < uVar9) {
+  showClosestPoint = (pdVar5->current).enabled;
+  local_82e8._8_8_ = CgHandler::getHandler(localClientNum);
+  pdVar5 = DCONST_DVARFLT_edge_debugDrawQueryDistance;
+  if (4 < uVar7) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_edge.cpp",0x100,
                        ASSERT_TYPE_ASSERT,"(unsigned)( edgeFlagIndex ) < (unsigned)( 5 )",
                        "edgeFlagIndex doesn\'t index EDGE_FLAG_COUNT\n\t%i not in [0, %i)");
   }
-  local_82e8._0_4_ = ZEXT14((byte)('\x01' << ((byte)uVar9 & 0x1f)));
+  local_82e8._0_4_ = ZEXT14((byte)('\x01' << ((byte)uVar7 & 0x1f)));
   if (cm.mapEnts == (MapEnts *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_edge.cpp",0x103,
                        ASSERT_TYPE_ASSERT,"(cm.mapEnts)","%s");
   }
-  if (uVar15 == 3) {
-    lVar22 = lVar21 * 0x10;
-    local_82b0._4_4_ = *(float *)((longlong)bg_edgeDebugColors + lVar22 + 4) * 0.66;
-    local_82b0._0_4_ = bg_edgeDebugColors[lVar21].v[0] * 0.66;
-    fStack_82a4 = (float)*(undefined4 *)((longlong)bg_edgeDebugColors + lVar22 + 0xc);
-    local_82a8 = *(float *)((longlong)bg_edgeDebugColors + lVar22 + 8) * 0.66;
-    uVar15 = 0;
+  if (uVar13 == 3) {
+    lVar20 = lVar19 * 0x10;
+    local_82b0._4_4_ = *(float *)((longlong)bg_edgeDebugColors + lVar20 + 4) * 0.66;
+    local_82b0._0_4_ = bg_edgeDebugColors[lVar19].v[0] * 0.66;
+    fStack_82a4 = (float)*(undefined4 *)((longlong)bg_edgeDebugColors + lVar20 + 0xc);
+    local_82a8 = *(float *)((longlong)bg_edgeDebugColors + lVar20 + 8) * 0.66;
+    uVar13 = 0;
     if ((cm.mapEnts)->numEdgeLists != 0) {
-      auVar25 = ZEXT464(0x3f000000);
+      auVar23 = ZEXT464(0x3f000000);
       do {
-        pMVar4 = (cm.mapEnts)->edgeLists[uVar15];
-        if ((pMVar4 != (MapEdgeList *)0x0) && (pMVar4->valid != false)) {
-          if (pMVar4->numStaticEdges + pMVar4->numDynamicEdges != pMVar4->numEdges) {
+        pMVar2 = (cm.mapEnts)->edgeLists[uVar13];
+        if ((pMVar2 != (MapEdgeList *)0x0) && (pMVar2->valid != false)) {
+          if (pMVar2->numStaticEdges + pMVar2->numDynamicEdges != pMVar2->numEdges) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_edge.cpp",0x114,
                                ASSERT_TYPE_ASSERT,
                                "( edgeList->numDynamicEdges + edgeList->numStaticEdges ) == ( edgeList->numEdges )"
                                ,"%s == %s\n\t%u, %u");
           }
-          uVar16 = 0;
-          EVar12 = local_82e8._0_4_;
-          if (pMVar4->numEdges != 0) {
+          uVar14 = 0;
+          EVar10 = local_82e8._0_4_;
+          if (pMVar2->numEdges != 0) {
             do {
-              if ((pMVar4->edgeMetadata[uVar16].flags & (edgeFlags_t)EVar12) != NONE) {
-                uVar9 = MapEdgeList_MakeEdgeIndex(uVar15,(uint)uVar16);
-                EdgeId::Set(&local_82f0,uVar9);
+              if ((pMVar2->edgeMetadata[uVar14].flags & (edgeFlags_t)EVar10) != NONE) {
+                uVar7 = MapEdgeList_MakeEdgeIndex(uVar13,(uint)uVar14);
+                EdgeId::Set(&local_82f0,uVar7);
                 CG_Edge_DrawDebugEdge
-                          ((BgHandler *)local_82e8._8_8_,local_82f0,auVar25._0_4_,bVar23,bVar1,bVar2
-                           ,bg_edgeDebugColors + lVar21,(vec4_t *)local_82b0);
-                EVar12 = local_82e8._0_4_;
+                          ((BgHandler *)local_82e8._8_8_,local_82f0,auVar23._0_4_,bVar21,depthTest,
+                           showClosestPoint,bg_edgeDebugColors + lVar19,(vec4_t *)local_82b0);
+                EVar10 = local_82e8._0_4_;
               }
-              uVar9 = (uint)uVar16 + 1;
-              uVar16 = (ulonglong)uVar9;
-            } while (uVar9 < pMVar4->numEdges);
+              uVar7 = (uint)uVar14 + 1;
+              uVar14 = (ulonglong)uVar7;
+            } while (uVar7 < pMVar2->numEdges);
           }
         }
-        uVar15 = uVar15 + 1;
-      } while (uVar15 < (cm.mapEnts)->numEdgeLists);
+        uVar13 = uVar13 + 1;
+      } while (uVar13 < (cm.mapEnts)->numEdgeLists);
     }
   }
   else {
@@ -533,15 +535,15 @@ void __cdecl CG_Edge_DrawDebugEdges(LocalClientNum_t param_1)
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_edge_debugDrawQueryDistance);
-    auVar25 = ZEXT464((pdVar7->current).unsignedInt);
-    pcVar10 = CG_GetLocalClientGlobals(param_1);
-    EVar20 = (EdgeId)&local_8098._padding_;
-    EVar13 = (EdgeId)&local_8098._padding_;
+    auVar23 = ZEXT464((pdVar5->current).unsignedInt);
+    pcVar8 = CG_GetLocalClientGlobals(localClientNum);
+    EVar18 = (EdgeId)&local_8098._padding_;
+    EVar11 = (EdgeId)&local_8098._padding_;
     do {
-      local_8098._padding_ = (longlong)EVar20;
-      *(EdgeId *)local_8098._padding_ = EVar13;
-      EVar20 = (EdgeId)(local_8098._padding_ + -0x30);
-      EVar13 = (EdgeId)local_8098._padding_;
+      local_8098._padding_ = (longlong)EVar18;
+      *(EdgeId *)local_8098._padding_ = EVar11;
+      EVar18 = (EdgeId)(local_8098._padding_ + -0x30);
+      EVar11 = (EdgeId)local_8098._padding_;
     } while (&local_8098 < (ulonglong)local_8098._padding_);
     if ((EdgeId)local_8098._padding_ == (EdgeId)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -549,15 +551,15 @@ void __cdecl CG_Edge_DrawDebugEdges(LocalClientNum_t param_1)
                          ,0x70,ASSERT_TYPE_ASSERT,"( m_head.mp_next != 0 )",
                          "This container was memset to zero");
     }
-    EVar20.m_edgeIndex = 0;
-    EVar20.m_entityIndex = 0;
+    EVar18.m_edgeIndex = 0;
+    EVar18.m_entityIndex = 0;
     local_8098.m_size = 0;
     local_8098.m_endNodeBase.m_color = RB_NODE_COLOR_RED;
     local_8098.m_endNodeBase.mp_parent = (red_black_tree_node_base *)0x0;
     local_8098.m_endNodeBase.mp_left = &local_8098.m_endNodeBase;
     local_8098.m_endNodeBase.mp_right = &local_8098.m_endNodeBase;
-    RefdefView_GetOrg(&(pcVar10->refdef).view,(vec3_t *)(local_82e8 + 0x18));
-    if (4 < uVar9) {
+    RefdefView_GetOrg(&(pcVar8->refdef).view,(vec3_t *)(local_82e8 + 0x18));
+    if (4 < uVar7) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_edge.cpp",0x13a,
                          ASSERT_TYPE_ASSERT,
@@ -566,142 +568,142 @@ void __cdecl CG_Edge_DrawDebugEdges(LocalClientNum_t param_1)
                          "edgeFlagIndex doesn\'t index ARRAY_COUNT( cg_FlagToBucket )\n\t%i not in [0, %i)"
                         );
     }
-    eVar3 = cg_FlagToBucket[lVar21];
+    eVar1 = cg_FlagToBucket[lVar19];
     local_82f0.m_edgeIndex = 0;
     local_82f0.m_entityIndex = 0;
-    if (uVar15 == 1) {
+    if (uVar13 == 1) {
       EdgeOctreeQueryFrustum::EdgeOctreeQueryFrustum
-                (&local_8298,(vec3_t *)(local_82e8 + 0x18),&(pcVar10->refdef).view.axis,0.7853982,
-                 0.44178647,(pcVar10->refdef).view.zNear + 1.0,auVar25._0_4_);
-      prVar14 = (red_black_tree_node_base *)local_82e8._8_8_;
+                (&local_8298,(vec3_t *)(local_82e8 + 0x18),&(pcVar8->refdef).view.axis,0.7853982,
+                 0.44178647,(pcVar8->refdef).view.zNear + 1.0,auVar23._0_4_);
+      prVar12 = (red_black_tree_node_base *)local_82e8._8_8_;
       local_82b0._4_4_ = 0xfffff8;
-      local_82b0[0] = eVar3;
+      local_82b0[0] = eVar1;
       _local_82a8 = &local_8298;
-      local_82a0 = uVar15;
+      local_82a0 = uVar13;
       EdgeOctreeQuery<EdgeOctreeQueryFrustum>::Execute
                 ((EdgeOctreeQuery<EdgeOctreeQueryFrustum> *)local_82b0,(BgHandler *)local_82e8._8_8_
                  ,local_1058,local_2058,local_1858,0x200,(ulong64 *)&local_82f0,(uint *)0x0);
     }
     else {
       EdgeOctreeQuerySphere::EdgeOctreeQuerySphere
-                ((EdgeOctreeQuerySphere *)&local_8298,(vec3_t *)(local_82e8 + 0x18),auVar25._0_4_);
-      prVar14 = (red_black_tree_node_base *)local_82e8._8_8_;
+                ((EdgeOctreeQuerySphere *)&local_8298,(vec3_t *)(local_82e8 + 0x18),auVar23._0_4_);
+      prVar12 = (red_black_tree_node_base *)local_82e8._8_8_;
       local_82b0._4_4_ = 0xfffff8;
       local_82a0 = 1;
-      local_82b0[0] = eVar3;
+      local_82b0[0] = eVar1;
       _local_82a8 = &local_8298;
       EdgeOctreeQuery<EdgeOctreeQuerySphere>::Execute
                 ((EdgeOctreeQuery<EdgeOctreeQuerySphere> *)local_82b0,(BgHandler *)local_82e8._8_8_,
                  local_1058,local_2058,local_1858,0x200,(ulong64 *)&local_82f0,(uint *)0x0);
     }
-    uVar8 = local_82e8._0_4_;
-    EVar13 = local_82f0;
-    fVar26 = auVar25._0_4_;
+    uVar6 = local_82e8._0_4_;
+    EVar11 = local_82f0;
+    maxQueryDistance = auVar23._0_4_;
     if (local_82f0 != (EdgeId)0x0) {
-      uVar24 = 0;
+      uVar22 = 0;
       do {
-        local_82f0 = local_1058[(longlong)EVar20];
-        uVar15 = EdgeId::GetEdgeIndex(&local_82f0);
-        pFVar11 = MapEdgeList_LookupMetadata(uVar15);
-        if ((pFVar11->flags & (edgeFlags_t)uVar8) != NONE) {
-          fStack_82a4 = (float)uVar24;
-          local_82a8 = (float)uVar24;
+        local_82f0 = local_1058[(longlong)EVar18];
+        uVar13 = EdgeId::GetEdgeIndex(&local_82f0);
+        pFVar9 = MapEdgeList_LookupMetadata(uVar13);
+        if ((pFVar9->flags & (edgeFlags_t)uVar6) != NONE) {
+          fStack_82a4 = (float)uVar22;
+          local_82a8 = (float)uVar22;
           EdgeId::Clear((EdgeId *)local_82b0);
           local_82b0._0_4_ = local_82f0.m_edgeIndex;
           local_82b0._4_4_ = local_82f0.m_entityIndex;
-          fStack_82a4 = local_1858[(longlong)EVar20];
-          local_82a8 = local_2058[(longlong)EVar20];
-          bVar23 = true;
-          EVar5 = (EdgeId)&local_8098.m_endNodeBase;
-          EVar18 = (EdgeId)local_8098.m_endNodeBase.mp_parent;
-          while (EVar18 != (EdgeId)0x0) {
-            bVar23 = (ulonglong)local_82f0 < (ulonglong)*(EdgeId *)((longlong)EVar18 + 0x20);
-            EVar5 = EVar18;
-            if (bVar23) {
-              EVar18 = *(EdgeId *)((longlong)EVar18 + 0x10);
+          fStack_82a4 = local_1858[(longlong)EVar18];
+          local_82a8 = local_2058[(longlong)EVar18];
+          bVar21 = true;
+          EVar3 = (EdgeId)&local_8098.m_endNodeBase;
+          EVar16 = (EdgeId)local_8098.m_endNodeBase.mp_parent;
+          while (EVar16 != (EdgeId)0x0) {
+            bVar21 = (ulonglong)local_82f0 < (ulonglong)*(EdgeId *)((longlong)EVar16 + 0x20);
+            EVar3 = EVar16;
+            if (bVar21) {
+              EVar16 = *(EdgeId *)((longlong)EVar16 + 0x10);
             }
             else {
-              EVar18 = *(EdgeId *)((longlong)EVar18 + 0x18);
+              EVar16 = *(EdgeId *)((longlong)EVar16 + 0x18);
             }
           }
-          EVar18 = EVar5;
-          if (bVar23) {
-            if (EVar5 != (EdgeId)local_8098.m_endNodeBase.mp_left) {
-              if (EVar5 == (EdgeId)0x0) {
+          EVar16 = EVar3;
+          if (bVar21) {
+            if (EVar3 != (EdgeId)local_8098.m_endNodeBase.mp_left) {
+              if (EVar3 == (EdgeId)0x0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h"
                                    ,0x6c,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
               }
-              if ((*(int *)EVar5 == 0) &&
-                 ((EdgeId)*(FlaggedEdge **)(*(longlong *)((longlong)EVar5 + 8) + 8) == EVar5)) {
-                EVar18 = *(EdgeId *)((longlong)EVar5 + 0x18);
+              if ((*(int *)EVar3 == 0) &&
+                 ((EdgeId)*(FlaggedEdge **)(*(longlong *)((longlong)EVar3 + 8) + 8) == EVar3)) {
+                EVar16 = *(EdgeId *)((longlong)EVar3 + 0x18);
               }
               else {
-                EVar18 = ((FlaggedEdge *)((longlong)EVar5 + 0x10))->id;
-                if (EVar18 == (EdgeId)0x0) {
-                  EVar18 = *(EdgeId *)((longlong)EVar5 + 8);
-                  EVar17 = EVar18;
-                  if (EVar5 == *(EdgeId *)((longlong)EVar18 + 0x10)) {
+                EVar16 = ((FlaggedEdge *)((longlong)EVar3 + 0x10))->id;
+                if (EVar16 == (EdgeId)0x0) {
+                  EVar16 = *(EdgeId *)((longlong)EVar3 + 8);
+                  EVar15 = EVar16;
+                  if (EVar3 == *(EdgeId *)((longlong)EVar16 + 0x10)) {
                     do {
-                      EVar18 = *(EdgeId *)((longlong)EVar17 + 8);
-                      bVar23 = EVar17 == *(EdgeId *)((longlong)EVar18 + 0x10);
-                      EVar17 = EVar18;
-                    } while (bVar23);
+                      EVar16 = *(EdgeId *)((longlong)EVar15 + 8);
+                      bVar21 = EVar15 == *(EdgeId *)((longlong)EVar16 + 0x10);
+                      EVar15 = EVar16;
+                    } while (bVar21);
                   }
                 }
                 else {
-                  for (EVar17 = *(EdgeId *)((longlong)EVar18 + 0x18); EVar17 != (EdgeId)0x0;
-                      EVar17 = *(EdgeId *)((longlong)EVar17 + 0x18)) {
-                    EVar18 = EVar17;
+                  for (EVar15 = *(EdgeId *)((longlong)EVar16 + 0x18); EVar15 != (EdgeId)0x0;
+                      EVar15 = *(EdgeId *)((longlong)EVar15 + 0x18)) {
+                    EVar16 = EVar15;
                   }
                 }
               }
               goto LAB_141c8a1ad;
             }
-            bVar23 = true;
-            prVar14 = (red_black_tree_node_base *)local_82e8;
+            bVar21 = true;
+            prVar12 = (red_black_tree_node_base *)local_82e8;
           }
           else {
 LAB_141c8a1ad:
-            if (EVar18 == (EdgeId)0x0) {
+            if (EVar16 == (EdgeId)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h",
                                  0x51,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
             }
-            if ((ulonglong)local_82f0 <= (ulonglong)*(EdgeId *)((longlong)EVar18 + 0x20))
+            if ((ulonglong)local_82f0 <= (ulonglong)*(EdgeId *)((longlong)EVar16 + 0x20))
             goto LAB_141c8a21a;
-            bVar23 = false;
-            prVar14 = (red_black_tree_node_base *)local_82b8;
+            bVar21 = false;
+            prVar12 = (red_black_tree_node_base *)local_82b8;
           }
           ntl::
           red_black_tree<FlaggedEdge,FlaggedEdge,ntl::fixed_pool_allocator<ntl::red_black_tree_node<FlaggedEdge>,512,8>,ntl::return_input<FlaggedEdge>,ntl::less<FlaggedEdge,FlaggedEdge>_>
-          ::insert_node(&local_8098,prVar14,(FlaggedEdge *)EVar5,SUB81(local_82b0,0),bVar23);
+          ::insert_node(&local_8098,prVar12,(FlaggedEdge *)EVar3,SUB81(local_82b0,0),bVar21);
         }
 LAB_141c8a21a:
-        fVar26 = auVar25._0_4_;
-        EVar20 = (EdgeId)((longlong)EVar20 + 1);
-        prVar14 = (red_black_tree_node_base *)local_82e8._8_8_;
-        uVar9 = local_82e8._16_4_;
-      } while ((ulonglong)EVar20 < (ulonglong)EVar13);
+        maxQueryDistance = auVar23._0_4_;
+        EVar18 = (EdgeId)((longlong)EVar18 + 1);
+        prVar12 = (red_black_tree_node_base *)local_82e8._8_8_;
+        uVar7 = local_82e8._16_4_;
+      } while ((ulonglong)EVar18 < (ulonglong)EVar11);
     }
     CG_Edge_DrawQueryResults
-              ((BgHandler *)prVar14,
-               (fixed_set<FlaggedEdge,512,ntl::less<FlaggedEdge,FlaggedEdge>_> *)&local_8098,fVar26,
-               uVar9);
-    puVar19 = local_82e8 + 0x18;
-    for (lVar21 = 0xc; lVar21 != 0; lVar21 = lVar21 + -1) {
-      *puVar19 = 0;
-      puVar19 = puVar19 + 1;
+              ((BgHandler *)prVar12,
+               (fixed_set<FlaggedEdge,512,ntl::less<FlaggedEdge,FlaggedEdge>_> *)&local_8098,
+               maxQueryDistance,uVar7);
+    puVar17 = local_82e8 + 0x18;
+    for (lVar19 = 0xc; lVar19 != 0; lVar19 = lVar19 + -1) {
+      *puVar17 = 0;
+      puVar17 = puVar17 + 1;
     }
-    EVar20 = (EdgeId)local_8098.m_endNodeBase.mp_parent;
+    EVar18 = (EdgeId)local_8098.m_endNodeBase.mp_parent;
     if (local_8098.m_size != 0) {
-      while (EVar20 != (EdgeId)0x0) {
+      while (EVar18 != (EdgeId)0x0) {
         ntl::
         red_black_tree<FlaggedEdge,FlaggedEdge,ntl::fixed_pool_allocator<ntl::red_black_tree_node<FlaggedEdge>,512,8>,ntl::return_input<FlaggedEdge>,ntl::less<FlaggedEdge,FlaggedEdge>_>
-        ::erase_tree(&local_8098,*(red_black_tree_node<FlaggedEdge> **)((longlong)EVar20 + 0x18));
-        *(longlong *)EVar20 = local_8098._padding_;
-        local_8098._padding_ = (longlong)EVar20;
-        EVar20 = *(EdgeId *)((longlong)EVar20 + 0x10);
+        ::erase_tree(&local_8098,*(red_black_tree_node<FlaggedEdge> **)((longlong)EVar18 + 0x18));
+        *(longlong *)EVar18 = local_8098._padding_;
+        local_8098._padding_ = (longlong)EVar18;
+        EVar18 = *(EdgeId *)((longlong)EVar18 + 0x10);
       }
     }
   }
@@ -713,7 +715,7 @@ LAB_141c8a21a:
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl CG_Edge_StandardizeWinding(vec3_t *param_1)
+void __cdecl CG_Edge_StandardizeWinding(vec3_t *verts)
 
 {
   float fVar1;
@@ -734,19 +736,19 @@ void __cdecl CG_Edge_StandardizeWinding(vec3_t *param_1)
   undefined1 auVar16 [16];
   undefined1 local_b8 [16];
   
-  fVar1 = param_1[3].v[0];
-  uVar2 = *(uint *)((longlong)param_1 + 0x28);
-  uVar3 = *(uint *)((longlong)param_1 + 0x2c);
+  fVar1 = verts[3].v[0];
+  uVar2 = *(uint *)((longlong)verts + 0x28);
+  uVar3 = *(uint *)((longlong)verts + 0x2c);
   auVar10._4_8_ = local_b8._4_8_;
-  auVar10._0_4_ = param_1->v[0];
+  auVar10._0_4_ = verts->v[0];
   auVar10._12_4_ = 0;
-  auVar4 = vinsertps_avx(auVar10,ZEXT416((uint)param_1->v[1]),0x10);
-  auVar5 = vinsertps_avx(auVar4,ZEXT416((uint)param_1->v[2]),0x20);
+  auVar4 = vinsertps_avx(auVar10,ZEXT416((uint)verts->v[1]),0x10);
+  auVar5 = vinsertps_avx(auVar4,ZEXT416((uint)verts->v[2]),0x20);
   auVar16._4_8_ = auVar5._4_8_;
-  auVar16._0_4_ = param_1[1].v[0];
+  auVar16._0_4_ = verts[1].v[0];
   auVar16._12_4_ = 0;
-  auVar4 = vinsertps_avx(auVar16,ZEXT416(*(uint *)((longlong)param_1 + 0x10)),0x10);
-  auVar7 = vinsertps_avx(auVar4,ZEXT416(*(uint *)((longlong)param_1 + 0x14)),0x20);
+  auVar4 = vinsertps_avx(auVar16,ZEXT416(*(uint *)((longlong)verts + 0x10)),0x10);
+  auVar7 = vinsertps_avx(auVar4,ZEXT416(*(uint *)((longlong)verts + 0x14)),0x20);
   auVar6 = vsubps_avx(auVar7,auVar5);
   auVar4._0_4_ = auVar6._0_4_ * auVar6._0_4_;
   auVar4._4_4_ = auVar6._4_4_ * auVar6._4_4_;
@@ -758,10 +760,10 @@ void __cdecl CG_Edge_StandardizeWinding(vec3_t *param_1)
   auVar4 = vsqrtps_avx(auVar4);
   auVar4 = vdivps_avx(auVar6,auVar4);
   auVar15._4_8_ = auVar7._4_8_;
-  auVar15._0_4_ = param_1[2].v[0];
+  auVar15._0_4_ = verts[2].v[0];
   auVar15._12_4_ = 0;
-  auVar6 = vinsertps_avx(auVar15,ZEXT416(*(uint *)((longlong)param_1 + 0x1c)),0x10);
-  auVar8 = vinsertps_avx(auVar6,ZEXT416(*(uint *)((longlong)param_1 + 0x20)),0x20);
+  auVar6 = vinsertps_avx(auVar15,ZEXT416(*(uint *)((longlong)verts + 0x1c)),0x10);
+  auVar8 = vinsertps_avx(auVar6,ZEXT416(*(uint *)((longlong)verts + 0x20)),0x20);
   auVar14._4_8_ = auVar8._4_8_;
   auVar14._0_4_ = fVar1;
   auVar14._12_4_ = 0;
@@ -831,12 +833,12 @@ void __cdecl CG_Edge_StandardizeWinding(vec3_t *param_1)
   auVar4 = vhaddps_avx(auVar4,auVar4);
   auVar4 = vhaddps_avx(auVar4,auVar4);
   if (auVar4._0_4_ < 0.0) {
-    param_1[3].v[0] = param_1[2].v[0];
-    *(undefined4 *)((longlong)param_1 + 0x28) = *(undefined4 *)((longlong)param_1 + 0x1c);
-    *(undefined4 *)((longlong)param_1 + 0x2c) = *(undefined4 *)((longlong)param_1 + 0x20);
-    param_1[2].v[0] = fVar1;
-    *(uint *)((longlong)param_1 + 0x1c) = uVar2;
-    *(uint *)((longlong)param_1 + 0x20) = uVar3;
+    verts[3].v[0] = verts[2].v[0];
+    *(undefined4 *)((longlong)verts + 0x28) = *(undefined4 *)((longlong)verts + 0x1c);
+    *(undefined4 *)((longlong)verts + 0x2c) = *(undefined4 *)((longlong)verts + 0x20);
+    verts[2].v[0] = fVar1;
+    *(uint *)((longlong)verts + 0x1c) = uVar2;
+    *(uint *)((longlong)verts + 0x20) = uVar3;
   }
   return;
 }
@@ -846,7 +848,7 @@ void __cdecl CG_Edge_StandardizeWinding(vec3_t *param_1)
 
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl CG_Edge_FlushDebugPolys(DebugGlobals *param_1)
+void __cdecl CG_Edge_FlushDebugPolys(DebugGlobals *debugGlobals)
 
 {
   longlong lVar1;
@@ -860,7 +862,7 @@ void __cdecl CG_Edge_FlushDebugPolys(DebugGlobals *param_1)
       lVar1 = uVar3 + 0x150f50c3d;
       uVar2 = 0;
       do {
-        R_AddDebugPolygon(param_1,(vec4_t *)(lVar1 + -0x19),*(uint *)(lVar1 + -5),
+        R_AddDebugPolygon(debugGlobals,(vec4_t *)(lVar1 + -0x19),*(uint *)(lVar1 + -5),
                           (vec3_t *)
                           ((longlong)g_edgeDebugPolys[0].verts +
                           uVar3 + (ulonglong)*(uint *)(lVar1 + -9) * 0xc),*(bool *)(lVar1 + -1),
@@ -883,7 +885,7 @@ void __cdecl CG_Edge_FlushDebugPolys(DebugGlobals *param_1)
 
 bool __thiscall
 AdjacentEdgeInfoCompare::operator()
-          (AdjacentEdgeInfoCompare *this,AdjacentEdgeInfo *param_1,AdjacentEdgeInfo *param_2)
+          (AdjacentEdgeInfoCompare *this,AdjacentEdgeInfo *lhs,AdjacentEdgeInfo *rhs)
 
 {
   EdgeId EVar1;
@@ -892,9 +894,9 @@ AdjacentEdgeInfoCompare::operator()
   EdgeId EVar4;
   EdgeId EVar5;
   
-  EVar3 = param_1->id;
-  EVar1 = param_1->otherId;
-  EVar5 = param_2->id;
+  EVar3 = lhs->id;
+  EVar1 = lhs->otherId;
+  EVar5 = rhs->id;
   EVar2 = EVar3;
   if ((ulonglong)EVar1 <= (ulonglong)EVar3) {
     EVar2 = EVar1;
@@ -902,7 +904,7 @@ AdjacentEdgeInfoCompare::operator()
   if ((ulonglong)EVar3 <= (ulonglong)EVar1) {
     EVar3 = EVar1;
   }
-  EVar1 = param_2->otherId;
+  EVar1 = rhs->otherId;
   EVar4 = EVar5;
   if ((ulonglong)EVar1 <= (ulonglong)EVar5) {
     EVar4 = EVar1;
@@ -953,37 +955,37 @@ AdjacentEdgeInfoCompare::operator()
 /* WARNING: Enum "edgeQueryBucket_t": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl CG_Edge_DrawDebugAdjacency(LocalClientNum_t param_1)
+void __cdecl CG_Edge_DrawDebugAdjacency(LocalClientNum_t localClientNum)
 
 {
   undefined4 *puVar1;
   int iVar2;
   undefined1 auVar3 [32];
   dvar_t *pdVar4;
-  uint uVar5;
-  cg_t *pcVar6;
-  CgHandler *pCVar7;
-  FlaggedEdgeMetadata *pFVar8;
-  ulong64 uVar9;
-  EdgeId EVar10;
-  EdgeId EVar11;
-  red_black_tree_node_base *prVar12;
-  AdjacentEdgeInfo *pAVar13;
-  EdgeId EVar14;
-  red_black_tree_node_base *prVar15;
-  EdgeDebugPolys *pEVar16;
-  EdgeId EVar17;
-  longlong lVar18;
-  red_black_tree_node_base *prVar19;
-  vec3_t *pvVar20;
-  EdgeId EVar21;
-  EdgeId EVar22;
-  edgeFlags_t eVar23;
-  bool bVar25;
-  undefined4 uVar26;
+  uint edgeIndex;
+  cg_t *pcVar5;
+  CgHandler *handler;
+  FlaggedEdgeMetadata *pFVar6;
+  ulong64 uVar7;
+  EdgeId EVar8;
+  EdgeId EVar9;
+  red_black_tree_node_base *prVar10;
+  AdjacentEdgeInfo *pAVar11;
+  EdgeId EVar12;
+  red_black_tree_node_base *prVar13;
+  EdgeDebugPolys *pEVar14;
+  EdgeId EVar15;
+  longlong lVar16;
+  red_black_tree_node_base *prVar17;
+  vec3_t *pvVar18;
+  EdgeId EVar19;
+  EdgeId EVar20;
+  edgeFlags_t eVar21;
+  bool bVar23;
+  undefined4 uVar24;
+  float fVar25;
+  float fVar26;
   float fVar27;
-  float fVar28;
-  float fVar29;
   undefined1 auStackY_2a3c8 [32];
   EdgeId EStack_2a388;
   red_black_tree_node_base *prStack_2a380;
@@ -1012,12 +1014,12 @@ void __cdecl CG_Edge_DrawDebugAdjacency(LocalClientNum_t param_1)
   float local_1878 [512];
   EdgeId local_1078 [512];
   ulonglong local_78;
-  uint uVar24;
+  uint uVar22;
   
   uStack_2a338 = 0xfffffffffffffffe;
   local_78 = __security_cookie ^ (ulonglong)auStackY_2a3c8;
-  LStack_2a364 = param_1;
-  pcVar6 = CG_GetLocalClientGlobals(param_1);
+  LStack_2a364 = localClientNum;
+  pcVar5 = CG_GetLocalClientGlobals(localClientNum);
   pdVar4 = DCONST_DVARINT_edge_debugDrawFlag;
   if (DCONST_DVARINT_edge_debugDrawFlag == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1025,35 +1027,35 @@ void __cdecl CG_Edge_DrawDebugAdjacency(LocalClientNum_t param_1)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARINT_edge_debugDrawFlag);
-  uVar24 = (pdVar4->current).unsignedInt;
-  lVar18 = (longlong)(int)uVar24;
-  if (4 < uVar24) {
+  uVar22 = (pdVar4->current).unsignedInt;
+  lVar16 = (longlong)(int)uVar22;
+  if (4 < uVar22) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_edge.cpp",0x1f2,
                        ASSERT_TYPE_ASSERT,"(unsigned)( edgeFlagIndex ) < (unsigned)( 5 )",
                        "edgeFlagIndex doesn\'t index EDGE_FLAG_COUNT\n\t%i not in [0, %i)");
   }
-  eVar23 = '\x01' << ((byte)uVar24 & 0x1f);
-  uVar24 = (uint)eVar23;
-  uStack_2a368 = (uint)eVar23;
-  fVar27 = bg_edgeDebugColors[lVar18].v[0];
-  fVar28 = *(float *)((longlong)bg_edgeDebugColors + lVar18 * 0x10 + 4);
-  fVar29 = *(float *)((longlong)bg_edgeDebugColors + lVar18 * 0x10 + 8);
-  RefdefView_GetOrg(&(pcVar6->refdef).view,&vStack_2a348);
+  eVar21 = '\x01' << ((byte)uVar22 & 0x1f);
+  uVar22 = (uint)eVar21;
+  uStack_2a368 = (uint)eVar21;
+  fVar25 = bg_edgeDebugColors[lVar16].v[0];
+  fVar26 = *(float *)((longlong)bg_edgeDebugColors + lVar16 * 0x10 + 4);
+  fVar27 = *(float *)((longlong)bg_edgeDebugColors + lVar16 * 0x10 + 8);
+  RefdefView_GetOrg(&(pcVar5->refdef).view,&vStack_2a348);
   EdgeOctreeQueryFrustum::EdgeOctreeQueryFrustum
-            (&EStack_2a328,&vStack_2a348,&(pcVar6->refdef).view.axis,0.7853982,0.44178647,
-             (pcVar6->refdef).view.zNear + 1.0,1024.0);
+            (&EStack_2a328,&vStack_2a348,&(pcVar5->refdef).view.axis,0.7853982,0.44178647,
+             (pcVar5->refdef).view.zNear + 1.0,1024.0);
   EdgeOctreeQueryFrustum::SetDistanceCenterBias(&EStack_2a328,centerBias);
-  pCVar7 = CgHandler::getHandler(param_1);
-  prVar12 = (red_black_tree_node_base *)(auStack_1a0f0 + 0x17fd0);
-  prVar15 = (red_black_tree_node_base *)&local_20f0;
+  handler = CgHandler::getHandler(localClientNum);
+  prVar10 = (red_black_tree_node_base *)(auStack_1a0f0 + 0x17fd0);
+  prVar13 = (red_black_tree_node_base *)&local_20f0;
   do {
-    local_20f0 = prVar12;
-    *(red_black_tree_node_base **)local_20f0 = prVar15;
-    prVar12 = (red_black_tree_node_base *)&local_20f0[-2].mp_left;
-    prVar15 = local_20f0;
+    local_20f0 = prVar10;
+    *(red_black_tree_node_base **)local_20f0 = prVar13;
+    prVar10 = (red_black_tree_node_base *)&local_20f0[-2].mp_left;
+    prVar13 = local_20f0;
   } while ((red_black_tree_node_base *)auStack_1a0f0 < local_20f0);
-  pCStack_2a360 = pCVar7;
+  pCStack_2a360 = handler;
   if (local_20f0 == (red_black_tree_node_base *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
@@ -1066,11 +1068,11 @@ void __cdecl CG_Edge_DrawDebugAdjacency(LocalClientNum_t param_1)
   local_20e8.mp_left = &local_20e8;
   local_20e8.mp_right = &local_20e8;
   prStack_2a380 = (red_black_tree_node_base *)0x0;
-  uVar26 = 0;
+  uVar24 = 0;
   do {
-    prVar12 = prStack_2a380;
-    EVar17.m_edgeIndex = 0;
-    EVar17.m_entityIndex = 0;
+    prVar10 = prStack_2a380;
+    EVar15.m_edgeIndex = 0;
+    EVar15.m_entityIndex = 0;
     EStack_2a388.m_edgeIndex = 0;
     EStack_2a388.m_entityIndex = 0;
     local_20b8._4_4_ = 2.3509876e-38;
@@ -1078,107 +1080,107 @@ void __cdecl CG_Edge_DrawDebugAdjacency(LocalClientNum_t param_1)
     local_20b8[0] = bg_buckets[(longlong)prStack_2a380];
     unique0x00008e00 = (float  [2])&EStack_2a328;
     EdgeOctreeQuery<EdgeOctreeQueryFrustum>::Execute
-              ((EdgeOctreeQuery<EdgeOctreeQueryFrustum> *)local_20b8,(BgHandler *)pCVar7,local_1078,
-               local_2078,local_1878,0x200,(ulong64 *)&EStack_2a388,(uint *)0x0);
-    EVar14 = EStack_2a388;
+              ((EdgeOctreeQuery<EdgeOctreeQueryFrustum> *)local_20b8,(BgHandler *)handler,local_1078
+               ,local_2078,local_1878,0x200,(ulong64 *)&EStack_2a388,(uint *)0x0);
+    EVar12 = EStack_2a388;
     if (EStack_2a388 != (EdgeId)0x0) {
       do {
-        EStack_2a388 = local_1078[(longlong)EVar17];
-        uVar5 = EdgeId::GetEdgeIndex(&EStack_2a388);
-        pFVar8 = MapEdgeList_LookupMetadata(uVar5);
-        if ((pFVar8->flags & eVar23) != NONE) {
-          fStack_2a370 = (float)uVar26;
-          fStack_2a36c = (float)uVar26;
+        EStack_2a388 = local_1078[(longlong)EVar15];
+        edgeIndex = EdgeId::GetEdgeIndex(&EStack_2a388);
+        pFVar6 = MapEdgeList_LookupMetadata(edgeIndex);
+        if ((pFVar6->flags & eVar21) != NONE) {
+          fStack_2a370 = (float)uVar24;
+          fStack_2a36c = (float)uVar24;
           EdgeId::Clear(&EStack_2a378);
           EStack_2a378 = EStack_2a388;
-          fStack_2a370 = local_2078[(longlong)EVar17];
-          fStack_2a36c = local_1878[(longlong)EVar17];
-          bVar25 = true;
-          prVar12 = &local_20e8;
-          prVar15 = local_20e8.mp_parent;
-          while (prVar15 != (red_black_tree_node_base *)0x0) {
-            EVar10.m_edgeIndex = prVar15[1].m_color;
-            EVar10.m_entityIndex = *(uint *)&prVar15[1].field_0x4;
-            bVar25 = (ulonglong)EStack_2a388 < (ulonglong)EVar10;
-            prVar12 = prVar15;
-            if (bVar25) {
-              prVar15 = prVar15->mp_left;
+          fStack_2a370 = local_2078[(longlong)EVar15];
+          fStack_2a36c = local_1878[(longlong)EVar15];
+          bVar23 = true;
+          prVar10 = &local_20e8;
+          prVar13 = local_20e8.mp_parent;
+          while (prVar13 != (red_black_tree_node_base *)0x0) {
+            EVar8.m_edgeIndex = prVar13[1].m_color;
+            EVar8.m_entityIndex = *(uint *)&prVar13[1].field_0x4;
+            bVar23 = (ulonglong)EStack_2a388 < (ulonglong)EVar8;
+            prVar10 = prVar13;
+            if (bVar23) {
+              prVar13 = prVar13->mp_left;
             }
             else {
-              prVar15 = prVar15->mp_right;
+              prVar13 = prVar13->mp_right;
             }
           }
-          prVar15 = prVar12;
-          if (bVar25) {
-            if (prVar12 != local_20e8.mp_left) {
-              if (prVar12 == (red_black_tree_node_base *)0x0) {
+          prVar13 = prVar10;
+          if (bVar23) {
+            if (prVar10 != local_20e8.mp_left) {
+              if (prVar10 == (red_black_tree_node_base *)0x0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h"
                                    ,0x6c,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
               }
-              if ((((EdgeId *)&prVar12->m_color)->m_edgeIndex == 0) &&
-                 (prVar12->mp_parent->mp_parent == prVar12)) {
-                prVar15 = prVar12->mp_right;
+              if ((((EdgeId *)&prVar10->m_color)->m_edgeIndex == 0) &&
+                 (prVar10->mp_parent->mp_parent == prVar10)) {
+                prVar13 = prVar10->mp_right;
               }
               else {
-                prVar15 = prVar12->mp_left;
-                if (prVar15 == (red_black_tree_node_base *)0x0) {
-                  prVar15 = prVar12->mp_parent;
-                  prVar19 = prVar15;
-                  if (prVar12 == prVar15->mp_left) {
+                prVar13 = prVar10->mp_left;
+                if (prVar13 == (red_black_tree_node_base *)0x0) {
+                  prVar13 = prVar10->mp_parent;
+                  prVar17 = prVar13;
+                  if (prVar10 == prVar13->mp_left) {
                     do {
-                      prVar15 = prVar19->mp_parent;
-                      bVar25 = prVar19 == prVar15->mp_left;
-                      prVar19 = prVar15;
-                    } while (bVar25);
+                      prVar13 = prVar17->mp_parent;
+                      bVar23 = prVar17 == prVar13->mp_left;
+                      prVar17 = prVar13;
+                    } while (bVar23);
                   }
                 }
                 else {
-                  for (prVar19 = prVar15->mp_right; prVar19 != (red_black_tree_node_base *)0x0;
-                      prVar19 = prVar19->mp_right) {
-                    prVar15 = prVar19;
+                  for (prVar17 = prVar13->mp_right; prVar17 != (red_black_tree_node_base *)0x0;
+                      prVar17 = prVar17->mp_right) {
+                    prVar13 = prVar17;
                   }
                 }
               }
               goto LAB_141c88d74;
             }
-            bVar25 = true;
-            prVar15 = (red_black_tree_node_base *)auStack_2a358;
+            bVar23 = true;
+            prVar13 = (red_black_tree_node_base *)auStack_2a358;
           }
           else {
 LAB_141c88d74:
-            if (prVar15 == (red_black_tree_node_base *)0x0) {
+            if (prVar13 == (red_black_tree_node_base *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h",
                                  0x51,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
             }
-            EVar21.m_edgeIndex = prVar15[1].m_color;
-            EVar21.m_entityIndex = *(uint *)&prVar15[1].field_0x4;
-            if ((ulonglong)EStack_2a388 <= (ulonglong)EVar21) goto LAB_141c88de5;
-            bVar25 = false;
-            prVar15 = (red_black_tree_node_base *)(auStack_2a358 + 8);
+            EVar19.m_edgeIndex = prVar13[1].m_color;
+            EVar19.m_entityIndex = *(uint *)&prVar13[1].field_0x4;
+            if ((ulonglong)EStack_2a388 <= (ulonglong)EVar19) goto LAB_141c88de5;
+            bVar23 = false;
+            prVar13 = (red_black_tree_node_base *)(auStack_2a358 + 8);
           }
           ntl::
           red_black_tree<FlaggedEdge,FlaggedEdge,ntl::fixed_pool_allocator<ntl::red_black_tree_node<FlaggedEdge>,2048,8>,ntl::return_input<FlaggedEdge>,ntl::less<FlaggedEdge,FlaggedEdge>_>
           ::insert_node((red_black_tree<FlaggedEdge,FlaggedEdge,ntl::fixed_pool_allocator<ntl::red_black_tree_node<FlaggedEdge>,2048,8>,ntl::return_input<FlaggedEdge>,ntl::less<FlaggedEdge,FlaggedEdge>_>
-                         *)auStack_1a0f0,prVar15,(FlaggedEdge *)prVar12,SUB81(&EStack_2a378,0),
-                        bVar25);
+                         *)auStack_1a0f0,prVar13,(FlaggedEdge *)prVar10,SUB81(&EStack_2a378,0),
+                        bVar23);
         }
 LAB_141c88de5:
-        EVar17 = (EdgeId)((longlong)EVar17 + 1);
-        pCVar7 = pCStack_2a360;
-        prVar12 = prStack_2a380;
-      } while ((ulonglong)EVar17 < (ulonglong)EVar14);
+        EVar15 = (EdgeId)((longlong)EVar15 + 1);
+        handler = pCStack_2a360;
+        prVar10 = prStack_2a380;
+      } while ((ulonglong)EVar15 < (ulonglong)EVar12);
     }
-    prStack_2a380 = (red_black_tree_node_base *)((longlong)prVar12 + 1);
+    prStack_2a380 = (red_black_tree_node_base *)((longlong)prVar10 + 1);
   } while (prStack_2a380 < 4);
-  EVar14 = (EdgeId)((longlong)&rStack_2a128 + 0x10000);
-  EVar17 = (EdgeId)((longlong)&rStack_2a128 + 0xffc0);
+  EVar12 = (EdgeId)((longlong)&rStack_2a128 + 0x10000);
+  EVar15 = (EdgeId)((longlong)&rStack_2a128 + 0xffc0);
   do {
-    rStack_2a128._padding_ = (longlong)EVar17;
-    *(EdgeId *)rStack_2a128._padding_ = EVar14;
-    EVar14 = (EdgeId)rStack_2a128._padding_;
-    EVar17 = (EdgeId)(rStack_2a128._padding_ + 0xffffffffffffffc0);
+    rStack_2a128._padding_ = (longlong)EVar15;
+    *(EdgeId *)rStack_2a128._padding_ = EVar12;
+    EVar12 = (EdgeId)rStack_2a128._padding_;
+    EVar15 = (EdgeId)(rStack_2a128._padding_ + 0xffffffffffffffc0);
   } while (&rStack_2a128 < (ulonglong)rStack_2a128._padding_);
   if ((EdgeId)rStack_2a128._padding_ == (EdgeId)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1194,198 +1196,198 @@ LAB_141c88de5:
   rStack_2a128.m_endNodeBase.mp_right =
        (red_black_tree_node_base *)((longlong)&rStack_2a128 + 0x10008);
   prStack_2a380 = local_20e8.mp_left;
-  prVar12 = local_20e8.mp_left;
+  prVar10 = local_20e8.mp_left;
   if (local_20e8.mp_left != &local_20e8) {
     do {
-      prStack_2a380 = prVar12;
-      if (prVar12 == (red_black_tree_node_base *)0x0) {
+      prStack_2a380 = prVar10;
+      if (prVar10 == (red_black_tree_node_base *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h",0x57,
                            ASSERT_TYPE_ASSERT,"( mp_node )","%s");
       }
-      EVar14.m_edgeIndex = prVar12[1].m_color;
-      EVar14.m_entityIndex = *(uint *)&prVar12[1].field_0x4;
-      uVar9 = Edge_GetAdjacentEdges(EVar14,(edgeFlags_t)uVar24,(AdjacentEdgeInfo *)local_20b8);
-      if (uVar9 != 0) {
-        pAVar13 = (AdjacentEdgeInfo *)local_20b8;
+      EVar12.m_edgeIndex = prVar10[1].m_color;
+      EVar12.m_entityIndex = *(uint *)&prVar10[1].field_0x4;
+      uVar7 = Edge_GetAdjacentEdges(EVar12,(edgeFlags_t)uVar22,(AdjacentEdgeInfo *)local_20b8);
+      if (uVar7 != 0) {
+        pAVar11 = (AdjacentEdgeInfo *)local_20b8;
         do {
-          EVar14 = (EdgeId)((longlong)&rStack_2a128 + 0x10008);
-          bVar25 = true;
+          EVar12 = (EdgeId)((longlong)&rStack_2a128 + 0x10008);
+          bVar23 = true;
           if ((EdgeId)rStack_2a128.m_endNodeBase.mp_parent != (EdgeId)0x0) {
-            EVar14 = pAVar13->otherId;
-            EVar17 = pAVar13->id;
-            EVar10 = EVar17;
-            if ((ulonglong)EVar14 <= (ulonglong)EVar17) {
-              EVar10 = EVar14;
+            EVar12 = pAVar11->otherId;
+            EVar15 = pAVar11->id;
+            EVar8 = EVar15;
+            if ((ulonglong)EVar12 <= (ulonglong)EVar15) {
+              EVar8 = EVar12;
             }
-            EVar21 = (EdgeId)rStack_2a128.m_endNodeBase.mp_parent;
-            if ((ulonglong)EVar17 <= (ulonglong)EVar14) {
-              EVar17 = EVar14;
+            EVar19 = (EdgeId)rStack_2a128.m_endNodeBase.mp_parent;
+            if ((ulonglong)EVar15 <= (ulonglong)EVar12) {
+              EVar15 = EVar12;
             }
             do {
-              EVar14 = EVar21;
-              EVar21 = *(EdgeId *)((longlong)EVar14 + 0x30);
-              EVar22 = *(EdgeId *)((longlong)EVar14 + 0x20);
-              EVar11 = EVar22;
-              if ((ulonglong)EVar21 <= (ulonglong)EVar22) {
-                EVar11 = EVar21;
+              EVar12 = EVar19;
+              EVar19 = *(EdgeId *)((longlong)EVar12 + 0x30);
+              EVar20 = *(EdgeId *)((longlong)EVar12 + 0x20);
+              EVar9 = EVar20;
+              if ((ulonglong)EVar19 <= (ulonglong)EVar20) {
+                EVar9 = EVar19;
               }
-              if ((ulonglong)EVar22 <= (ulonglong)EVar21) {
-                EVar22 = EVar21;
+              if ((ulonglong)EVar20 <= (ulonglong)EVar19) {
+                EVar20 = EVar19;
               }
-              if (((ulonglong)EVar10 < (ulonglong)EVar11) ||
-                 ((EVar10 == EVar11 && ((ulonglong)EVar17 < (ulonglong)EVar22)))) {
-                EVar21 = *(EdgeId *)((longlong)EVar14 + 0x10);
-                bVar25 = true;
+              if (((ulonglong)EVar8 < (ulonglong)EVar9) ||
+                 ((EVar8 == EVar9 && ((ulonglong)EVar15 < (ulonglong)EVar20)))) {
+                EVar19 = *(EdgeId *)((longlong)EVar12 + 0x10);
+                bVar23 = true;
               }
               else {
-                bVar25 = false;
-                EVar21 = *(EdgeId *)((longlong)EVar14 + 0x18);
+                bVar23 = false;
+                EVar19 = *(EdgeId *)((longlong)EVar12 + 0x18);
               }
-            } while (EVar21 != (EdgeId)0x0);
+            } while (EVar19 != (EdgeId)0x0);
           }
-          EVar17 = EVar14;
-          if (bVar25) {
-            if (EVar14 != (EdgeId)rStack_2a128.m_endNodeBase.mp_left) {
-              if (EVar14 == (EdgeId)0x0) {
+          EVar15 = EVar12;
+          if (bVar23) {
+            if (EVar12 != (EdgeId)rStack_2a128.m_endNodeBase.mp_left) {
+              if (EVar12 == (EdgeId)0x0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h"
                                    ,0x6c,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
               }
-              if ((*(int *)EVar14 == 0) &&
-                 ((EdgeId)*(AdjacentEdgeInfo **)(*(longlong *)((longlong)EVar14 + 8) + 8) == EVar14)
+              if ((*(int *)EVar12 == 0) &&
+                 ((EdgeId)*(AdjacentEdgeInfo **)(*(longlong *)((longlong)EVar12 + 8) + 8) == EVar12)
                  ) {
-                EVar17 = *(EdgeId *)((longlong)EVar14 + 0x18);
+                EVar15 = *(EdgeId *)((longlong)EVar12 + 0x18);
               }
               else {
-                EVar17 = *(EdgeId *)((longlong)EVar14 + 0x10);
-                if (EVar17 == (EdgeId)0x0) {
-                  EVar17 = *(EdgeId *)((longlong)EVar14 + 8);
-                  EVar10 = EVar17;
-                  if (EVar14 == *(EdgeId *)((longlong)EVar17 + 0x10)) {
+                EVar15 = *(EdgeId *)((longlong)EVar12 + 0x10);
+                if (EVar15 == (EdgeId)0x0) {
+                  EVar15 = *(EdgeId *)((longlong)EVar12 + 8);
+                  EVar8 = EVar15;
+                  if (EVar12 == *(EdgeId *)((longlong)EVar15 + 0x10)) {
                     do {
-                      EVar17 = *(EdgeId *)((longlong)EVar10 + 8);
-                      bVar25 = EVar10 == *(EdgeId *)((longlong)EVar17 + 0x10);
-                      EVar10 = EVar17;
-                    } while (bVar25);
+                      EVar15 = *(EdgeId *)((longlong)EVar8 + 8);
+                      bVar23 = EVar8 == *(EdgeId *)((longlong)EVar15 + 0x10);
+                      EVar8 = EVar15;
+                    } while (bVar23);
                   }
                 }
                 else {
-                  EVar22.m_edgeIndex = (uint)((float *)((longlong)EVar17 + 0x18))[0];
-                  EVar22.m_entityIndex = (uint)((float *)((longlong)EVar17 + 0x18))[1];
-                  while (EVar22 != (EdgeId)0x0) {
-                    EVar11.m_edgeIndex = (uint)((float *)((longlong)EVar22 + 0x18))[0];
-                    EVar11.m_entityIndex = (uint)((float *)((longlong)EVar22 + 0x18))[1];
-                    EVar17 = EVar22;
-                    EVar22 = EVar11;
+                  EVar20.m_edgeIndex = (uint)((float *)((longlong)EVar15 + 0x18))[0];
+                  EVar20.m_entityIndex = (uint)((float *)((longlong)EVar15 + 0x18))[1];
+                  while (EVar20 != (EdgeId)0x0) {
+                    EVar9.m_edgeIndex = (uint)((float *)((longlong)EVar20 + 0x18))[0];
+                    EVar9.m_entityIndex = (uint)((float *)((longlong)EVar20 + 0x18))[1];
+                    EVar15 = EVar20;
+                    EVar20 = EVar9;
                   }
                 }
               }
               goto LAB_141c890b4;
             }
-            bVar25 = true;
-            prVar12 = (red_black_tree_node_base *)(auStack_2a358 + 8);
+            bVar23 = true;
+            prVar10 = (red_black_tree_node_base *)(auStack_2a358 + 8);
 LAB_141c8910e:
             ntl::
             red_black_tree<AdjacentEdgeInfo,AdjacentEdgeInfo,ntl::fixed_pool_allocator<ntl::red_black_tree_node<AdjacentEdgeInfo>,1024,8>,ntl::return_input<AdjacentEdgeInfo>,AdjacentEdgeInfoCompare>
-            ::insert_node(&rStack_2a128,prVar12,(AdjacentEdgeInfo *)EVar14,SUB81(pAVar13,0),bVar25);
+            ::insert_node(&rStack_2a128,prVar10,(AdjacentEdgeInfo *)EVar12,SUB81(pAVar11,0),bVar23);
           }
           else {
 LAB_141c890b4:
-            if (EVar17 == (EdgeId)0x0) {
+            if (EVar15 == (EdgeId)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h",
                                  0x51,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
             }
-            bVar25 = AdjacentEdgeInfoCompare::operator()
+            bVar23 = AdjacentEdgeInfoCompare::operator()
                                ((AdjacentEdgeInfoCompare *)((longlong)&rStack_2a128 + 0x10031),
-                                (AdjacentEdgeInfo *)((longlong)EVar17 + 0x20),pAVar13);
-            if (bVar25) {
-              bVar25 = false;
-              prVar12 = (red_black_tree_node_base *)auStack_2a358;
+                                (AdjacentEdgeInfo *)((longlong)EVar15 + 0x20),pAVar11);
+            if (bVar23) {
+              bVar23 = false;
+              prVar10 = (red_black_tree_node_base *)auStack_2a358;
               goto LAB_141c8910e;
             }
           }
-          pAVar13 = pAVar13 + 1;
-          uVar9 = uVar9 - 1;
-          prVar12 = prStack_2a380;
-          uVar24 = uStack_2a368;
-        } while (uVar9 != 0);
+          pAVar11 = pAVar11 + 1;
+          uVar7 = uVar7 - 1;
+          prVar10 = prStack_2a380;
+          uVar22 = uStack_2a368;
+        } while (uVar7 != 0);
       }
-      prVar12 = ntl::red_black_tree_node_base::get_next(prVar12);
-      pCVar7 = pCStack_2a360;
-      prStack_2a380 = prVar12;
-    } while (prVar12 != &local_20e8);
+      prVar10 = ntl::red_black_tree_node_base::get_next(prVar10);
+      handler = pCStack_2a360;
+      prStack_2a380 = prVar10;
+    } while (prVar10 != &local_20e8);
   }
   if (rStack_2a128.m_endNodeBase.mp_left !=
       (red_black_tree_node_base *)((longlong)&rStack_2a128 + 0x10008)) {
-    lVar18 = (longlong)(int)LStack_2a364;
-    pEVar16 = g_edgeDebugPolys + lVar18;
-    pAVar13 = (AdjacentEdgeInfo *)rStack_2a128.m_endNodeBase.mp_left;
+    lVar16 = (longlong)(int)LStack_2a364;
+    pEVar14 = g_edgeDebugPolys + lVar16;
+    pAVar11 = (AdjacentEdgeInfo *)rStack_2a128.m_endNodeBase.mp_left;
     do {
-      if (pAVar13 == (AdjacentEdgeInfo *)0x0) {
+      if (pAVar11 == (AdjacentEdgeInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h",0x51,
                            ASSERT_TYPE_ASSERT,"( mp_node )","%s");
       }
-      Edge_CalculatePoint((BgHandler *)pCVar7,pAVar13[1].id,*(float *)((longlong)(pAVar13 + 1) + 8),
-                          (vec3_t *)local_20b8);
-      Edge_CalculatePoint((BgHandler *)pCVar7,pAVar13[1].id,
-                          *(float *)((longlong)(pAVar13 + 1) + 0xc),(vec3_t *)auStack_20ac);
-      Edge_CalculatePoint((BgHandler *)pCVar7,*(EdgeId *)((longlong)(pAVar13 + 1) + 0x10),
-                          *(float *)((longlong)(pAVar13 + 1) + 0x18),(vec3_t *)(auStack_20a4 + 4));
-      Edge_CalculatePoint((BgHandler *)pCVar7,*(EdgeId *)((longlong)(pAVar13 + 1) + 0x10),
-                          *(float *)((longlong)(pAVar13 + 1) + 0x1c),avStack_2094);
+      Edge_CalculatePoint((BgHandler *)handler,pAVar11[1].id,*(float *)((longlong)(pAVar11 + 1) + 8)
+                          ,(vec3_t *)local_20b8);
+      Edge_CalculatePoint((BgHandler *)handler,pAVar11[1].id,
+                          *(float *)((longlong)(pAVar11 + 1) + 0xc),(vec3_t *)auStack_20ac);
+      Edge_CalculatePoint((BgHandler *)handler,*(EdgeId *)((longlong)(pAVar11 + 1) + 0x10),
+                          *(float *)((longlong)(pAVar11 + 1) + 0x18),(vec3_t *)(auStack_20a4 + 4));
+      Edge_CalculatePoint((BgHandler *)handler,*(EdgeId *)((longlong)(pAVar11 + 1) + 0x10),
+                          *(float *)((longlong)(pAVar11 + 1) + 0x1c),avStack_2094);
       CG_Edge_StandardizeWinding((vec3_t *)local_20b8);
       Sys_EnterCriticalSection(CRITSECT_DEBUG_EDGE_POLYS);
-      if (((int)(g_edgeDebugPolys[lVar18].vertCount + 4U) < 0x801) &&
-         (pEVar16->polyCount + 1 < 0x201)) {
-        pEVar16->polys[pEVar16->polyCount].firstVert = g_edgeDebugPolys[lVar18].vertCount;
-        pEVar16->polys[pEVar16->polyCount].vertCount = 4;
-        pEVar16->polys[pEVar16->polyCount].outline = true;
-        pEVar16->polys[pEVar16->polyCount].drawBackFace = true;
-        pEVar16->polys[pEVar16->polyCount].drawDepthTest = false;
-        iVar2 = pEVar16->polyCount;
-        pEVar16->polys[iVar2].color.v[0] = fVar27;
-        pEVar16->polys[iVar2].color.v[1] = fVar28;
-        pEVar16->polys[iVar2].color.v[2] = fVar29;
-        pEVar16->polys[iVar2].color.v[3] = 0.666;
-        pEVar16->polyCount = pEVar16->polyCount + 1;
-        iVar2 = g_edgeDebugPolys[lVar18].vertCount;
+      if (((int)(g_edgeDebugPolys[lVar16].vertCount + 4U) < 0x801) &&
+         (pEVar14->polyCount + 1 < 0x201)) {
+        pEVar14->polys[pEVar14->polyCount].firstVert = g_edgeDebugPolys[lVar16].vertCount;
+        pEVar14->polys[pEVar14->polyCount].vertCount = 4;
+        pEVar14->polys[pEVar14->polyCount].outline = true;
+        pEVar14->polys[pEVar14->polyCount].drawBackFace = true;
+        pEVar14->polys[pEVar14->polyCount].drawDepthTest = false;
+        iVar2 = pEVar14->polyCount;
+        pEVar14->polys[iVar2].color.v[0] = fVar25;
+        pEVar14->polys[iVar2].color.v[1] = fVar26;
+        pEVar14->polys[iVar2].color.v[2] = fVar27;
+        pEVar14->polys[iVar2].color.v[3] = 0.666;
+        pEVar14->polyCount = pEVar14->polyCount + 1;
+        iVar2 = g_edgeDebugPolys[lVar16].vertCount;
         auVar3._4_4_ = local_20b8._4_4_;
         auVar3._0_4_ = local_20b8._0_4_;
         auVar3._8_4_ = local_20b8._8_4_;
         auVar3._12_4_ = auStack_20ac._0_4_;
         auVar3._16_4_ = auStack_20ac._4_4_;
         auVar3._20_12_ = auStack_20a4;
-        *(undefined1 (*) [32])(lVar18 * 0x9808 + 0x150f54428 + (longlong)iVar2 * 0xc) = auVar3;
-        puVar1 = (undefined4 *)(lVar18 * 0x9808 + 0x150f54448 + (longlong)iVar2 * 0xc);
+        *(undefined1 (*) [32])(lVar16 * 0x9808 + 0x150f54428 + (longlong)iVar2 * 0xc) = auVar3;
+        puVar1 = (undefined4 *)(lVar16 * 0x9808 + 0x150f54448 + (longlong)iVar2 * 0xc);
         *puVar1 = local_2098;
         puVar1[1] = avStack_2094[0].v[0];
         puVar1[2] = avStack_2094[0].v[1];
         puVar1[3] = avStack_2094[0].v[2];
-        g_edgeDebugPolys[lVar18].vertCount = g_edgeDebugPolys[lVar18].vertCount + 4;
+        g_edgeDebugPolys[lVar16].vertCount = g_edgeDebugPolys[lVar16].vertCount + 4;
       }
       Sys_LeaveCriticalSection(CRITSECT_DEBUG_EDGE_POLYS);
-      if (pAVar13 == (AdjacentEdgeInfo *)0x0) {
+      if (pAVar11 == (AdjacentEdgeInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h",0x5d,
                            ASSERT_TYPE_ASSERT,"( mp_node )","%s");
       }
-      pAVar13 = (AdjacentEdgeInfo *)
-                ntl::red_black_tree_node_base::get_next((red_black_tree_node_base *)pAVar13);
-    } while (pAVar13 != (AdjacentEdgeInfo *)((longlong)&rStack_2a128 + 0x10008));
+      pAVar11 = (AdjacentEdgeInfo *)
+                ntl::red_black_tree_node_base::get_next((red_black_tree_node_base *)pAVar11);
+    } while (pAVar11 != (AdjacentEdgeInfo *)((longlong)&rStack_2a128 + 0x10008));
   }
-  EVar14 = (EdgeId)rStack_2a128.m_endNodeBase.mp_parent;
+  EVar12 = (EdgeId)rStack_2a128.m_endNodeBase.mp_parent;
   if (rStack_2a128.m_size != 0) {
-    while (EVar14 != (EdgeId)0x0) {
+    while (EVar12 != (EdgeId)0x0) {
       ntl::
       red_black_tree<AdjacentEdgeInfo,AdjacentEdgeInfo,ntl::fixed_pool_allocator<ntl::red_black_tree_node<AdjacentEdgeInfo>,1024,8>,ntl::return_input<AdjacentEdgeInfo>,AdjacentEdgeInfoCompare>
       ::erase_tree(&rStack_2a128,
-                   *(red_black_tree_node<AdjacentEdgeInfo> **)((longlong)EVar14 + 0x18));
-      *(longlong *)EVar14 = rStack_2a128._padding_;
-      rStack_2a128._padding_ = (longlong)EVar14;
-      EVar14 = *(EdgeId *)((longlong)EVar14 + 0x10);
+                   *(red_black_tree_node<AdjacentEdgeInfo> **)((longlong)EVar12 + 0x18));
+      *(longlong *)EVar12 = rStack_2a128._padding_;
+      rStack_2a128._padding_ = (longlong)EVar12;
+      EVar12 = *(EdgeId *)((longlong)EVar12 + 0x10);
     }
     rStack_2a128.m_endNodeBase.mp_parent = (red_black_tree_node_base *)0x0;
     rStack_2a128.m_endNodeBase.mp_left =
@@ -1394,22 +1396,22 @@ LAB_141c890b4:
          (red_black_tree_node_base *)((longlong)&rStack_2a128 + 0x10008);
     rStack_2a128.m_size = 0;
   }
-  prVar12 = local_20e8.mp_parent;
+  prVar10 = local_20e8.mp_parent;
   if (local_20c8 != 0) {
-    while (prVar12 != (red_black_tree_node_base *)0x0) {
+    while (prVar10 != (red_black_tree_node_base *)0x0) {
       ntl::
       red_black_tree<FlaggedEdge,FlaggedEdge,ntl::fixed_pool_allocator<ntl::red_black_tree_node<FlaggedEdge>,2048,8>,ntl::return_input<FlaggedEdge>,ntl::less<FlaggedEdge,FlaggedEdge>_>
       ::erase_tree((red_black_tree<FlaggedEdge,FlaggedEdge,ntl::fixed_pool_allocator<ntl::red_black_tree_node<FlaggedEdge>,2048,8>,ntl::return_input<FlaggedEdge>,ntl::less<FlaggedEdge,FlaggedEdge>_>
-                    *)auStack_1a0f0,(red_black_tree_node<FlaggedEdge> *)prVar12->mp_right);
-      *(red_black_tree_node_base **)prVar12 = local_20f0;
-      local_20f0 = prVar12;
-      prVar12 = prVar12->mp_left;
+                    *)auStack_1a0f0,(red_black_tree_node<FlaggedEdge> *)prVar10->mp_right);
+      *(red_black_tree_node_base **)prVar10 = local_20f0;
+      local_20f0 = prVar10;
+      prVar10 = prVar10->mp_left;
     }
   }
-  pvVar20 = &vStack_2a348;
-  for (lVar18 = 0xc; lVar18 != 0; lVar18 = lVar18 + -1) {
-    *(undefined1 *)pvVar20 = 0;
-    pvVar20 = (vec3_t *)((longlong)pvVar20 + 1);
+  pvVar18 = &vStack_2a348;
+  for (lVar16 = 0xc; lVar16 != 0; lVar16 = lVar16 + -1) {
+    *(undefined1 *)pvVar18 = 0;
+    pvVar18 = (vec3_t *)((longlong)pvVar18 + 1);
   }
   return;
 }
@@ -1443,8 +1445,8 @@ LAB_141c890b4:
 
 void __cdecl
 CG_Edge_DrawDebugOctree
-          (MapEdgeList *param_1,PMROctreeMetadata *param_2,float4 *param_3,PMROctreeNode *param_4,
-          vec4_t *param_5)
+          (MapEdgeList *edgeList,PMROctreeMetadata *octreeMetadata,float4 *minExtent,
+          PMROctreeNode *node,vec4_t *color)
 
 {
   float4 *pfVar1;
@@ -1452,19 +1454,19 @@ CG_Edge_DrawDebugOctree
   dvar_t *pdVar3;
   dvar_t *pdVar4;
   undefined8 uVar5;
-  char *pcVar6;
-  uint uVar7;
-  PMROctreeNode *pPVar8;
-  longlong lVar9;
-  longlong lVar10;
-  uint uVar11;
-  uint uVar12;
+  char *text;
+  uint uVar6;
+  PMROctreeNode *node_00;
+  longlong lVar7;
+  longlong lVar8;
+  uint uVar9;
+  uint depthTest;
+  undefined1 auVar10 [16];
+  undefined1 auVar11 [16];
+  undefined1 auVar12 [16];
   undefined1 auVar13 [16];
   undefined1 auVar14 [16];
-  undefined1 auVar15 [16];
-  undefined1 auVar16 [16];
-  undefined1 auVar17 [16];
-  float fVar18;
+  float fVar15;
   undefined8 unaff_XMM6_Qa;
   undefined8 unaff_XMM6_Qb;
   undefined1 auStackY_118 [32];
@@ -1482,12 +1484,12 @@ CG_Edge_DrawDebugOctree
   
   pdVar4 = DCONST_DVARBOOL_edge_debugDrawDepthTest_octree;
   local_60 = __security_cookie ^ (ulonglong)auStackY_118;
-  if (param_2 == (PMROctreeMetadata *)0x0) {
+  if (octreeMetadata == (PMROctreeMetadata *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_edge.cpp",0x24b,
                        ASSERT_TYPE_ASSERT,"(octreeMetadata)","%s");
   }
-  if (param_4 == (PMROctreeNode *)0x0) {
+  if (node == (PMROctreeNode *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_edge.cpp",0x24c,
                        ASSERT_TYPE_ASSERT,"(node)","%s");
@@ -1497,36 +1499,36 @@ CG_Edge_DrawDebugOctree
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_edge.cpp",0x24d,
                        ASSERT_TYPE_ASSERT,"(cm.mapEnts)","%s");
   }
-  auVar15._0_12_ = ZEXT812(0);
-  auVar15._12_4_ = 0;
-  pfVar1 = param_2->nodeHalfWidth + param_4->depth;
-  auVar16._0_4_ = (float)param_4->uniformGridIndex[2];
-  auVar16._4_8_ = SUB128(ZEXT812(0),4);
-  auVar16._12_4_ = 0;
-  auVar14._0_4_ = (float)param_4->uniformGridIndex[1];
-  auVar14._4_8_ = SUB128(ZEXT812(0),4);
-  auVar14._12_4_ = 0;
-  auVar13._0_4_ = (float)param_4->uniformGridIndex[0];
+  auVar12._0_12_ = ZEXT812(0);
+  auVar12._12_4_ = 0;
+  pfVar1 = octreeMetadata->nodeHalfWidth + node->depth;
+  auVar13._0_4_ = (float)node->uniformGridIndex[2];
   auVar13._4_8_ = SUB128(ZEXT812(0),4);
   auVar13._12_4_ = 0;
-  auVar13 = vinsertps_avx(auVar15,auVar13,0);
-  auVar13 = vinsertps_avx(auVar13,auVar14,0x10);
-  auVar13 = vinsertps_avx(auVar13,auVar16,0x20);
-  auVar17._0_4_ =
-       (auVar13._0_4_ * g_two.v._0_4_ + g_one.v._0_4_) * (pfVar1->v).m128_f32[0] +
-       (param_3->v).m128_f32[0];
-  auVar17._4_4_ =
-       (auVar13._4_4_ * g_two.v._4_4_ + g_one.v._4_4_) * (pfVar1->v).m128_f32[1] +
-       (param_3->v).m128_f32[1];
-  auVar17._8_4_ =
-       (auVar13._8_4_ * g_two.v._8_4_ + g_one.v._8_4_) * (pfVar1->v).m128_f32[2] +
-       (param_3->v).m128_f32[2];
-  auVar17._12_4_ =
-       (auVar13._12_4_ * g_two.v._12_4_ + g_one.v._12_4_) * (pfVar1->v).m128_f32[3] +
-       (param_3->v).m128_f32[3];
-  local_b8.v[1] = (float)vextractps_avx(auVar17,1);
-  local_b8.v[2] = (float)vextractps_avx(auVar17,2);
-  local_b8.v[0] = auVar17._0_4_;
+  auVar11._0_4_ = (float)node->uniformGridIndex[1];
+  auVar11._4_8_ = SUB128(ZEXT812(0),4);
+  auVar11._12_4_ = 0;
+  auVar10._0_4_ = (float)node->uniformGridIndex[0];
+  auVar10._4_8_ = SUB128(ZEXT812(0),4);
+  auVar10._12_4_ = 0;
+  auVar10 = vinsertps_avx(auVar12,auVar10,0);
+  auVar10 = vinsertps_avx(auVar10,auVar11,0x10);
+  auVar10 = vinsertps_avx(auVar10,auVar13,0x20);
+  auVar14._0_4_ =
+       (auVar10._0_4_ * g_two.v._0_4_ + g_one.v._0_4_) * (pfVar1->v).m128_f32[0] +
+       (minExtent->v).m128_f32[0];
+  auVar14._4_4_ =
+       (auVar10._4_4_ * g_two.v._4_4_ + g_one.v._4_4_) * (pfVar1->v).m128_f32[1] +
+       (minExtent->v).m128_f32[1];
+  auVar14._8_4_ =
+       (auVar10._8_4_ * g_two.v._8_4_ + g_one.v._8_4_) * (pfVar1->v).m128_f32[2] +
+       (minExtent->v).m128_f32[2];
+  auVar14._12_4_ =
+       (auVar10._12_4_ * g_two.v._12_4_ + g_one.v._12_4_) * (pfVar1->v).m128_f32[3] +
+       (minExtent->v).m128_f32[3];
+  local_b8.v[1] = (float)vextractps_avx(auVar14,1);
+  local_b8.v[2] = (float)vextractps_avx(auVar14,2);
+  local_b8.v[0] = auVar14._0_4_;
   if (DCONST_DVARBOOL_edge_debugDrawDepthTest_octree == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -1534,28 +1536,28 @@ CG_Edge_DrawDebugOctree
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_edge_debugDrawDepthTest_octree);
   pdVar3 = DCONST_DVARBOOL_edge_debugDrawIndex_octree;
-  if ((param_4->flags & LEAF_NODE) == 0) {
-    uVar12 = (uint)(pdVar4->current).color[0];
+  if ((node->flags & LEAF_NODE) == 0) {
+    depthTest = (uint)(pdVar4->current).color[0];
     local_58 = unaff_XMM6_Qa;
     uStack_50 = unaff_XMM6_Qb;
-    if ((param_4->flags & ROOT_NODE) != 0) {
+    if ((node->flags & ROOT_NODE) != 0) {
       local_78.v[1] = local_b8.v[1];
       local_78.v[0] = local_b8.v[0];
       local_78.v[2] = local_b8.v[2];
                     /* WARNING: Load size is inaccurate */
-      fVar2.v = *(__m128 *)param_2->nodeHalfWidth[param_4->depth].v.m128_f32;
+      fVar2.v = *(__m128 *)octreeMetadata->nodeHalfWidth[node->depth].v.m128_f32;
       local_6c = fVar2.v._0_4_;
       local_68 = vextractps_avx((undefined1  [16])fVar2.v,1);
       local_64 = vextractps_avx((undefined1  [16])fVar2.v,2);
-      CG_DebugBox(&vec3_origin,(Bounds *)&local_78._s_1,0.0,param_5,uVar12,1);
+      CG_DebugBox(&vec3_origin,(Bounds *)&local_78._s_1,0.0,color,depthTest,1);
     }
-    uVar11 = 0;
-    lVar9 = 0;
-    fVar18 = param_2->nodeHalfWidth[param_4->depth].v.m128_f32[0];
+    uVar9 = 0;
+    lVar7 = 0;
+    fVar15 = octreeMetadata->nodeHalfWidth[node->depth].v.m128_f32[0];
     do {
       local_88.v[2] = local_b8.v[2];
       local_88._0_8_ = CONCAT44(local_b8.v[1],local_b8.v[0]);
-      if (2 < uVar11) {
+      if (2 < uVar9) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x35,
                            ASSERT_TYPE_SANITY,
@@ -1563,27 +1565,27 @@ CG_Edge_DrawDebugOctree
                            ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
       }
       local_78.v[2] = local_b8.v[2];
-      *(float *)((longlong)&local_88 + lVar9 * 4) =
-           *(float *)((longlong)&local_88 + lVar9 * 4) - fVar18;
+      *(float *)((longlong)&local_88 + lVar7 * 4) =
+           *(float *)((longlong)&local_88 + lVar7 * 4) - fVar15;
       local_78._0_8_ = CONCAT44(local_b8.v[1],local_b8.v[0]);
-      if (2 < uVar11) {
+      if (2 < uVar9) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x35,
                            ASSERT_TYPE_SANITY,
                            "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                            ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
       }
-      *(float *)((longlong)&local_78 + lVar9 * 4) =
-           fVar18 + *(float *)((longlong)&local_78 + lVar9 * 4);
-      CG_DebugLine(&local_88,&local_78,param_5,uVar12,1);
-      uVar7 = 0;
-      lVar10 = 0;
+      *(float *)((longlong)&local_78 + lVar7 * 4) =
+           fVar15 + *(float *)((longlong)&local_78 + lVar7 * 4);
+      CG_DebugLine(&local_88,&local_78,color,depthTest,1);
+      uVar6 = 0;
+      lVar8 = 0;
       do {
         uVar5 = local_78._0_8_;
-        if (lVar9 != lVar10) {
+        if (lVar7 != lVar8) {
           local_98.v[2] = local_88.v[2];
           local_98._0_8_ = local_88._0_8_;
-          if (2 < uVar7) {
+          if (2 < uVar6) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x35,
                                ASSERT_TYPE_SANITY,
@@ -1591,23 +1593,23 @@ CG_Edge_DrawDebugOctree
                                ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
           }
           local_a8.v[2] = local_78.v[2];
-          *(float *)((longlong)&local_98 + lVar10 * 4) =
-               *(float *)((longlong)&local_98 + lVar10 * 4) - fVar18;
+          *(float *)((longlong)&local_98 + lVar8 * 4) =
+               *(float *)((longlong)&local_98 + lVar8 * 4) - fVar15;
           local_a8._0_8_ = uVar5;
-          if (2 < uVar7) {
+          if (2 < uVar6) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x35,
                                ASSERT_TYPE_SANITY,
                                "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                                ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
           }
-          *(float *)((longlong)&local_a8 + lVar10 * 4) =
-               *(float *)((longlong)&local_a8 + lVar10 * 4) - fVar18;
-          CG_DebugLine(&local_98,&local_a8,param_5,uVar12,1);
+          *(float *)((longlong)&local_a8 + lVar8 * 4) =
+               *(float *)((longlong)&local_a8 + lVar8 * 4) - fVar15;
+          CG_DebugLine(&local_98,&local_a8,color,depthTest,1);
           uVar5 = local_78._0_8_;
           local_98.v[2] = local_88.v[2];
           local_98._0_8_ = local_88._0_8_;
-          if (2 < uVar7) {
+          if (2 < uVar6) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x35,
                                ASSERT_TYPE_SANITY,
@@ -1615,27 +1617,27 @@ CG_Edge_DrawDebugOctree
                                ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
           }
           local_a8.v[2] = local_78.v[2];
-          *(float *)((longlong)&local_98 + lVar10 * 4) =
-               fVar18 + *(float *)((longlong)&local_98 + lVar10 * 4);
+          *(float *)((longlong)&local_98 + lVar8 * 4) =
+               fVar15 + *(float *)((longlong)&local_98 + lVar8 * 4);
           local_a8._0_8_ = uVar5;
-          if (2 < uVar7) {
+          if (2 < uVar6) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x35,
                                ASSERT_TYPE_SANITY,
                                "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                                ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
           }
-          *(float *)((longlong)&local_a8 + lVar10 * 4) =
-               fVar18 + *(float *)((longlong)&local_a8 + lVar10 * 4);
-          CG_DebugLine(&local_98,&local_a8,param_5,uVar12,1);
+          *(float *)((longlong)&local_a8 + lVar8 * 4) =
+               fVar15 + *(float *)((longlong)&local_a8 + lVar8 * 4);
+          CG_DebugLine(&local_98,&local_a8,color,depthTest,1);
         }
-        uVar7 = uVar7 + 1;
-        lVar10 = lVar10 + 1;
-      } while ((int)uVar7 < 3);
-      uVar11 = uVar11 + 1;
-      lVar9 = lVar9 + 1;
-    } while ((int)uVar11 < 3);
-    if (param_1->numEdgeOctreeNodeSet <= (param_4->field4_0xc).childNodeSetIndex) {
+        uVar6 = uVar6 + 1;
+        lVar8 = lVar8 + 1;
+      } while ((int)uVar6 < 3);
+      uVar9 = uVar9 + 1;
+      lVar7 = lVar7 + 1;
+    } while ((int)uVar9 < 3);
+    if (edgeList->numEdgeOctreeNodeSet <= (node->field4_0xc).childNodeSetIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_edge.cpp",0x2a2,
                          ASSERT_TYPE_ASSERT,
@@ -1644,13 +1646,13 @@ CG_Edge_DrawDebugOctree
                          "node->childNodeSetIndex doesn\'t index edgeList->numEdgeOctreeNodeSet\n\t%i not in [0, %i)"
                         );
     }
-    lVar9 = 8;
-    pPVar8 = param_1->edgeOctreeNodeSets[(param_4->field4_0xc).childNodeSetIndex].node;
+    lVar7 = 8;
+    node_00 = edgeList->edgeOctreeNodeSets[(node->field4_0xc).childNodeSetIndex].node;
     do {
-      CG_Edge_DrawDebugOctree(param_1,param_2,param_3,pPVar8,param_5);
-      pPVar8 = pPVar8 + 1;
-      lVar9 = lVar9 + -1;
-    } while (lVar9 != 0);
+      CG_Edge_DrawDebugOctree(edgeList,octreeMetadata,minExtent,node_00,color);
+      node_00 = node_00 + 1;
+      lVar7 = lVar7 + -1;
+    } while (lVar7 != 0);
   }
   else {
     if (DCONST_DVARBOOL_edge_debugDrawIndex_octree == (dvar_t *)0x0) {
@@ -1660,21 +1662,20 @@ CG_Edge_DrawDebugOctree
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_edge_debugDrawIndex_octree);
     if ((pdVar3->current).enabled != false) {
-      if ((param_4->flags & ROOT_NODE) == 0) {
-        if (param_4 !=
-            (PMROctreeNode *)
-            (((longlong)((longlong)param_4 - ((ulonglong)param_4 & 0xffffffffffffff80)) >> 4) * 0x10
-            + ((ulonglong)param_4 & 0xffffffffffffff80))) {
+      if ((node->flags & ROOT_NODE) == 0) {
+        if (node != (PMROctreeNode *)
+                    (((longlong)((longlong)node - ((ulonglong)node & 0xffffffffffffff80)) >> 4) *
+                     0x10 + ((ulonglong)node & 0xffffffffffffff80))) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_edge.cpp",0x26b,
                              ASSERT_TYPE_ASSERT,"(node == &(nodeSet->node[nodeIndex]))","%s");
         }
-        pcVar6 = va("(%zu,%zu) %u");
+        text = va("(%zu,%zu) %u");
       }
       else {
-        pcVar6 = va("(ROOT_NODE) %u");
+        text = va("(ROOT_NODE) %u");
       }
-      CG_DebugString(&local_b8,param_5,textSize,pcVar6,0,1);
+      CG_DebugString(&local_b8,color,textSize,text,0,1);
     }
   }
   return;
@@ -1688,25 +1689,25 @@ red_black_tree_iterator<AdjacentEdgeInfo,ntl::red_black_tree_node<AdjacentEdgeIn
 ntl::
 red_black_tree<AdjacentEdgeInfo,AdjacentEdgeInfo,ntl::fixed_pool_allocator<ntl::red_black_tree_node<AdjacentEdgeInfo>,1024,8>,ntl::return_input<AdjacentEdgeInfo>,AdjacentEdgeInfoCompare>
 ::insert_node(red_black_tree<AdjacentEdgeInfo,AdjacentEdgeInfo,ntl::fixed_pool_allocator<ntl::red_black_tree_node<AdjacentEdgeInfo>,1024,8>,ntl::return_input<AdjacentEdgeInfo>,AdjacentEdgeInfoCompare>
-              *this,red_black_tree_node_base *param_1,AdjacentEdgeInfo *param_2,bool param_3,
-             bool param_4)
+              *this,red_black_tree_node_base *p_insert,AdjacentEdgeInfo *r_element,
+             bool hintElementLessInsert,bool hintInsertLessElement)
 
 {
   longlong *plVar1;
-  EdgeId EVar2;
-  red_black_tree_node_base *prVar3;
-  EdgeId EVar4;
-  red_black_tree_node_base *prVar5;
+  EdgeId p_node;
+  red_black_tree_node_base *prVar2;
+  EdgeId EVar3;
+  red_black_tree_node_base *prVar4;
+  uint uVar5;
   uint uVar6;
-  uint uVar7;
-  bool bVar8;
+  bool bVar7;
   undefined7 in_register_00000089;
-  AdjacentEdgeInfo *pAVar9;
+  AdjacentEdgeInfo *lhs;
   char in_stack_00000030;
   uint uStack_54;
   
-  pAVar9 = (AdjacentEdgeInfo *)CONCAT71(in_register_00000089,param_3);
-  if (param_2 == (AdjacentEdgeInfo *)0x0) {
+  lhs = (AdjacentEdgeInfo *)CONCAT71(in_register_00000089,hintElementLessInsert);
+  if (r_element == (AdjacentEdgeInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h",0x2b6,
                        ASSERT_TYPE_ASSERT,"( p_insert != 0 )","%s");
@@ -1724,52 +1725,52 @@ red_black_tree<AdjacentEdgeInfo,AdjacentEdgeInfo,ntl::fixed_pool_allocator<ntl::
                        ,0x12a,ASSERT_TYPE_ASSERT,"( !empty() )",
                        "Pool out of elements to allocate (Elem size=%zu, Num elems=%zu)");
   }
-  EVar2 = (EdgeId)*plVar1;
-  *plVar1 = *(longlong *)EVar2;
-  uVar6 = (pAVar9->id).m_edgeIndex;
-  uVar7 = (pAVar9->id).m_entityIndex;
-  prVar3 = *(red_black_tree_node_base **)pAVar9->fractions;
-  EVar4 = pAVar9->otherId;
-  prVar5 = *(red_black_tree_node_base **)pAVar9->otherFractions;
-  *(ulonglong *)EVar2 = (ulonglong)uStack_54 << 0x20;
-  *(AdjacentEdgeInfo **)((longlong)EVar2 + 8) = param_2;
-  *(red_black_tree_node_base **)((longlong)EVar2 + 0x10) = (red_black_tree_node_base *)0x0;
-  *(red_black_tree_node_base **)((longlong)EVar2 + 0x18) = (red_black_tree_node_base *)0x0;
-  ((red_black_tree_node_base *)((longlong)EVar2 + 0x20))->m_color = uVar6;
-  *(uint *)&((red_black_tree_node_base *)((longlong)EVar2 + 0x20))->field_0x4 = uVar7;
-  *(red_black_tree_node_base **)((longlong)EVar2 + 0x28) = prVar3;
-  *(EdgeId *)((longlong)EVar2 + 0x30) = EVar4;
-  *(red_black_tree_node_base **)((longlong)EVar2 + 0x38) = prVar5;
-  if (param_2 == (AdjacentEdgeInfo *)&this->m_endNodeBase) {
-    (this->m_endNodeBase).mp_left = (red_black_tree_node_base *)EVar2;
-    (this->m_endNodeBase).mp_parent = (red_black_tree_node_base *)EVar2;
+  p_node = (EdgeId)*plVar1;
+  *plVar1 = *(longlong *)p_node;
+  uVar5 = (lhs->id).m_edgeIndex;
+  uVar6 = (lhs->id).m_entityIndex;
+  prVar2 = *(red_black_tree_node_base **)lhs->fractions;
+  EVar3 = lhs->otherId;
+  prVar4 = *(red_black_tree_node_base **)lhs->otherFractions;
+  *(ulonglong *)p_node = (ulonglong)uStack_54 << 0x20;
+  *(AdjacentEdgeInfo **)((longlong)p_node + 8) = r_element;
+  *(red_black_tree_node_base **)((longlong)p_node + 0x10) = (red_black_tree_node_base *)0x0;
+  *(red_black_tree_node_base **)((longlong)p_node + 0x18) = (red_black_tree_node_base *)0x0;
+  ((red_black_tree_node_base *)((longlong)p_node + 0x20))->m_color = uVar5;
+  *(uint *)&((red_black_tree_node_base *)((longlong)p_node + 0x20))->field_0x4 = uVar6;
+  *(red_black_tree_node_base **)((longlong)p_node + 0x28) = prVar2;
+  *(EdgeId *)((longlong)p_node + 0x30) = EVar3;
+  *(red_black_tree_node_base **)((longlong)p_node + 0x38) = prVar4;
+  if (r_element == (AdjacentEdgeInfo *)&this->m_endNodeBase) {
+    (this->m_endNodeBase).mp_left = (red_black_tree_node_base *)p_node;
+    (this->m_endNodeBase).mp_parent = (red_black_tree_node_base *)p_node;
   }
   else {
     if (in_stack_00000030 == '\0') {
-      if (!param_4) {
-        bVar8 = AdjacentEdgeInfoCompare::operator()(&this->m_keyCompare,pAVar9,param_2 + 1);
-        if (!bVar8) goto LAB_141c8c727;
+      if (!hintInsertLessElement) {
+        bVar7 = AdjacentEdgeInfoCompare::operator()(&this->m_keyCompare,lhs,r_element + 1);
+        if (!bVar7) goto LAB_141c8c727;
       }
-      param_2->otherId = EVar2;
-      if (param_2 == (AdjacentEdgeInfo *)(this->m_endNodeBase).mp_left) {
-        (this->m_endNodeBase).mp_left = (red_black_tree_node_base *)EVar2;
+      r_element->otherId = p_node;
+      if (r_element == (AdjacentEdgeInfo *)(this->m_endNodeBase).mp_left) {
+        (this->m_endNodeBase).mp_left = (red_black_tree_node_base *)p_node;
       }
       goto LAB_141c8c73b;
     }
 LAB_141c8c727:
-    param_2->otherFractions[0] = (float)EVar2.m_edgeIndex;
-    param_2->otherFractions[1] = (float)EVar2.m_entityIndex;
-    if (param_2 != (AdjacentEdgeInfo *)(this->m_endNodeBase).mp_right) goto LAB_141c8c73b;
+    r_element->otherFractions[0] = (float)p_node.m_edgeIndex;
+    r_element->otherFractions[1] = (float)p_node.m_entityIndex;
+    if (r_element != (AdjacentEdgeInfo *)(this->m_endNodeBase).mp_right) goto LAB_141c8c73b;
   }
-  (this->m_endNodeBase).mp_right = (red_black_tree_node_base *)EVar2;
+  (this->m_endNodeBase).mp_right = (red_black_tree_node_base *)p_node;
 LAB_141c8c73b:
   red_black_tree_node_base::rebalance
-            ((red_black_tree_node_base *)EVar2,&(this->m_endNodeBase).mp_parent);
+            ((red_black_tree_node_base *)p_node,&(this->m_endNodeBase).mp_parent);
   this->m_size = this->m_size + 1;
-  param_1->m_color = EVar2.m_edgeIndex;
-  *(uint *)&param_1->field_0x4 = EVar2.m_entityIndex;
+  p_insert->m_color = p_node.m_edgeIndex;
+  *(uint *)&p_insert->field_0x4 = p_node.m_entityIndex;
   return (red_black_tree_iterator<AdjacentEdgeInfo,ntl::red_black_tree_node<AdjacentEdgeInfo>,AdjacentEdgeInfo_*,AdjacentEdgeInfo_&>
-          )(red_black_tree_node<AdjacentEdgeInfo> *)param_1;
+          )(red_black_tree_node<AdjacentEdgeInfo> *)p_insert;
 }
 
 
@@ -1780,22 +1781,22 @@ red_black_tree_iterator<FlaggedEdge,ntl::red_black_tree_node<FlaggedEdge>,Flagge
 ntl::
 red_black_tree<FlaggedEdge,FlaggedEdge,ntl::fixed_pool_allocator<ntl::red_black_tree_node<FlaggedEdge>,512,8>,ntl::return_input<FlaggedEdge>,ntl::less<FlaggedEdge,FlaggedEdge>_>
 ::insert_node(red_black_tree<FlaggedEdge,FlaggedEdge,ntl::fixed_pool_allocator<ntl::red_black_tree_node<FlaggedEdge>,512,8>,ntl::return_input<FlaggedEdge>,ntl::less<FlaggedEdge,FlaggedEdge>_>
-              *this,red_black_tree_node_base *param_1,FlaggedEdge *param_2,bool param_3,bool param_4
-             )
+              *this,red_black_tree_node_base *p_insert,FlaggedEdge *r_element,
+             bool hintElementLessInsert,bool hintInsertLessElement)
 
 {
   longlong *plVar1;
+  EdgeId p_node;
   EdgeId EVar2;
-  EdgeId EVar3;
+  uint uVar3;
   uint uVar4;
-  uint uVar5;
   undefined7 in_register_00000089;
-  EdgeId *pEVar6;
+  EdgeId *pEVar5;
   char in_stack_00000030;
   uint uStack_44;
   
-  pEVar6 = (EdgeId *)CONCAT71(in_register_00000089,param_3);
-  if (param_2 == (FlaggedEdge *)0x0) {
+  pEVar5 = (EdgeId *)CONCAT71(in_register_00000089,hintElementLessInsert);
+  if (r_element == (FlaggedEdge *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h",0x2b6,
                        ASSERT_TYPE_ASSERT,"( p_insert != 0 )","%s");
@@ -1813,45 +1814,45 @@ red_black_tree<FlaggedEdge,FlaggedEdge,ntl::fixed_pool_allocator<ntl::red_black_
                        ,0x12a,ASSERT_TYPE_ASSERT,"( !empty() )",
                        "Pool out of elements to allocate (Elem size=%zu, Num elems=%zu)");
   }
-  EVar2 = (EdgeId)*plVar1;
-  *plVar1 = *(longlong *)EVar2;
-  uVar4 = pEVar6->m_edgeIndex;
-  uVar5 = pEVar6->m_entityIndex;
-  EVar3 = pEVar6[1];
-  *(ulonglong *)EVar2 = (ulonglong)uStack_44 << 0x20;
-  *(FlaggedEdge **)((longlong)EVar2 + 8) = param_2;
-  *(red_black_tree_node_base **)((longlong)EVar2 + 0x10) = (red_black_tree_node_base *)0x0;
-  *(red_black_tree_node_base **)((longlong)EVar2 + 0x18) = (red_black_tree_node_base *)0x0;
-  ((red_black_tree_node_base *)((longlong)EVar2 + 0x20))->m_color = uVar4;
-  *(uint *)&((red_black_tree_node_base *)((longlong)EVar2 + 0x20))->field_0x4 = uVar5;
-  ((red_black_tree_node_base *)((longlong)EVar2 + 0x20))->mp_parent =
-       (red_black_tree_node_base *)EVar3;
-  if ((red_black_tree_node_base *)param_2 == &this->m_endNodeBase) {
-    (this->m_endNodeBase).mp_left = (red_black_tree_node_base *)EVar2;
-    (this->m_endNodeBase).mp_parent = (red_black_tree_node_base *)EVar2;
+  p_node = (EdgeId)*plVar1;
+  *plVar1 = *(longlong *)p_node;
+  uVar3 = pEVar5->m_edgeIndex;
+  uVar4 = pEVar5->m_entityIndex;
+  EVar2 = pEVar5[1];
+  *(ulonglong *)p_node = (ulonglong)uStack_44 << 0x20;
+  *(FlaggedEdge **)((longlong)p_node + 8) = r_element;
+  *(red_black_tree_node_base **)((longlong)p_node + 0x10) = (red_black_tree_node_base *)0x0;
+  *(red_black_tree_node_base **)((longlong)p_node + 0x18) = (red_black_tree_node_base *)0x0;
+  ((red_black_tree_node_base *)((longlong)p_node + 0x20))->m_color = uVar3;
+  *(uint *)&((red_black_tree_node_base *)((longlong)p_node + 0x20))->field_0x4 = uVar4;
+  ((red_black_tree_node_base *)((longlong)p_node + 0x20))->mp_parent =
+       (red_black_tree_node_base *)EVar2;
+  if ((red_black_tree_node_base *)r_element == &this->m_endNodeBase) {
+    (this->m_endNodeBase).mp_left = (red_black_tree_node_base *)p_node;
+    (this->m_endNodeBase).mp_parent = (red_black_tree_node_base *)p_node;
   }
   else {
     if ((in_stack_00000030 == '\0') &&
-       ((param_4 || ((ulonglong)*pEVar6 < (ulonglong)param_2[2].id)))) {
-      param_2[1].id = EVar2;
-      if ((red_black_tree_node_base *)param_2 == (this->m_endNodeBase).mp_left) {
-        (this->m_endNodeBase).mp_left = (red_black_tree_node_base *)EVar2;
+       ((hintInsertLessElement || ((ulonglong)*pEVar5 < (ulonglong)r_element[2].id)))) {
+      r_element[1].id = p_node;
+      if ((red_black_tree_node_base *)r_element == (this->m_endNodeBase).mp_left) {
+        (this->m_endNodeBase).mp_left = (red_black_tree_node_base *)p_node;
       }
       goto LAB_141c8c9a0;
     }
-    param_2[1].fraction = (float)EVar2.m_edgeIndex;
-    param_2[1].score = (float)EVar2.m_entityIndex;
-    if ((red_black_tree_node_base *)param_2 != (this->m_endNodeBase).mp_right) goto LAB_141c8c9a0;
+    r_element[1].fraction = (float)p_node.m_edgeIndex;
+    r_element[1].score = (float)p_node.m_entityIndex;
+    if ((red_black_tree_node_base *)r_element != (this->m_endNodeBase).mp_right) goto LAB_141c8c9a0;
   }
-  (this->m_endNodeBase).mp_right = (red_black_tree_node_base *)EVar2;
+  (this->m_endNodeBase).mp_right = (red_black_tree_node_base *)p_node;
 LAB_141c8c9a0:
   red_black_tree_node_base::rebalance
-            ((red_black_tree_node_base *)EVar2,&(this->m_endNodeBase).mp_parent);
+            ((red_black_tree_node_base *)p_node,&(this->m_endNodeBase).mp_parent);
   this->m_size = this->m_size + 1;
-  param_1->m_color = EVar2.m_edgeIndex;
-  *(uint *)&param_1->field_0x4 = EVar2.m_entityIndex;
+  p_insert->m_color = p_node.m_edgeIndex;
+  *(uint *)&p_insert->field_0x4 = p_node.m_entityIndex;
   return (red_black_tree_iterator<FlaggedEdge,ntl::red_black_tree_node<FlaggedEdge>,FlaggedEdge_*,FlaggedEdge_&>
-          )(red_black_tree_node<FlaggedEdge> *)param_1;
+          )(red_black_tree_node<FlaggedEdge> *)p_insert;
 }
 
 
@@ -1862,22 +1863,22 @@ red_black_tree_iterator<FlaggedEdge,ntl::red_black_tree_node<FlaggedEdge>,Flagge
 ntl::
 red_black_tree<FlaggedEdge,FlaggedEdge,ntl::fixed_pool_allocator<ntl::red_black_tree_node<FlaggedEdge>,2048,8>,ntl::return_input<FlaggedEdge>,ntl::less<FlaggedEdge,FlaggedEdge>_>
 ::insert_node(red_black_tree<FlaggedEdge,FlaggedEdge,ntl::fixed_pool_allocator<ntl::red_black_tree_node<FlaggedEdge>,2048,8>,ntl::return_input<FlaggedEdge>,ntl::less<FlaggedEdge,FlaggedEdge>_>
-              *this,red_black_tree_node_base *param_1,FlaggedEdge *param_2,bool param_3,bool param_4
-             )
+              *this,red_black_tree_node_base *p_insert,FlaggedEdge *r_element,
+             bool hintElementLessInsert,bool hintInsertLessElement)
 
 {
   longlong *plVar1;
+  EdgeId p_node;
   EdgeId EVar2;
-  EdgeId EVar3;
+  uint uVar3;
   uint uVar4;
-  uint uVar5;
   undefined7 in_register_00000089;
-  EdgeId *pEVar6;
+  EdgeId *pEVar5;
   char in_stack_00000030;
   uint uStack_44;
   
-  pEVar6 = (EdgeId *)CONCAT71(in_register_00000089,param_3);
-  if (param_2 == (FlaggedEdge *)0x0) {
+  pEVar5 = (EdgeId *)CONCAT71(in_register_00000089,hintElementLessInsert);
+  if (r_element == (FlaggedEdge *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h",0x2b6,
                        ASSERT_TYPE_ASSERT,"( p_insert != 0 )","%s");
@@ -1895,45 +1896,45 @@ red_black_tree<FlaggedEdge,FlaggedEdge,ntl::fixed_pool_allocator<ntl::red_black_
                        ,0x12a,ASSERT_TYPE_ASSERT,"( !empty() )",
                        "Pool out of elements to allocate (Elem size=%zu, Num elems=%zu)");
   }
-  EVar2 = (EdgeId)*plVar1;
-  *plVar1 = *(longlong *)EVar2;
-  uVar4 = pEVar6->m_edgeIndex;
-  uVar5 = pEVar6->m_entityIndex;
-  EVar3 = pEVar6[1];
-  *(ulonglong *)EVar2 = (ulonglong)uStack_44 << 0x20;
-  *(FlaggedEdge **)((longlong)EVar2 + 8) = param_2;
-  *(red_black_tree_node_base **)((longlong)EVar2 + 0x10) = (red_black_tree_node_base *)0x0;
-  *(red_black_tree_node_base **)((longlong)EVar2 + 0x18) = (red_black_tree_node_base *)0x0;
-  ((red_black_tree_node_base *)((longlong)EVar2 + 0x20))->m_color = uVar4;
-  *(uint *)&((red_black_tree_node_base *)((longlong)EVar2 + 0x20))->field_0x4 = uVar5;
-  ((red_black_tree_node_base *)((longlong)EVar2 + 0x20))->mp_parent =
-       (red_black_tree_node_base *)EVar3;
-  if ((red_black_tree_node_base *)param_2 == &this->m_endNodeBase) {
-    (this->m_endNodeBase).mp_left = (red_black_tree_node_base *)EVar2;
-    (this->m_endNodeBase).mp_parent = (red_black_tree_node_base *)EVar2;
+  p_node = (EdgeId)*plVar1;
+  *plVar1 = *(longlong *)p_node;
+  uVar3 = pEVar5->m_edgeIndex;
+  uVar4 = pEVar5->m_entityIndex;
+  EVar2 = pEVar5[1];
+  *(ulonglong *)p_node = (ulonglong)uStack_44 << 0x20;
+  *(FlaggedEdge **)((longlong)p_node + 8) = r_element;
+  *(red_black_tree_node_base **)((longlong)p_node + 0x10) = (red_black_tree_node_base *)0x0;
+  *(red_black_tree_node_base **)((longlong)p_node + 0x18) = (red_black_tree_node_base *)0x0;
+  ((red_black_tree_node_base *)((longlong)p_node + 0x20))->m_color = uVar3;
+  *(uint *)&((red_black_tree_node_base *)((longlong)p_node + 0x20))->field_0x4 = uVar4;
+  ((red_black_tree_node_base *)((longlong)p_node + 0x20))->mp_parent =
+       (red_black_tree_node_base *)EVar2;
+  if ((red_black_tree_node_base *)r_element == &this->m_endNodeBase) {
+    (this->m_endNodeBase).mp_left = (red_black_tree_node_base *)p_node;
+    (this->m_endNodeBase).mp_parent = (red_black_tree_node_base *)p_node;
   }
   else {
     if ((in_stack_00000030 == '\0') &&
-       ((param_4 || ((ulonglong)*pEVar6 < (ulonglong)param_2[2].id)))) {
-      param_2[1].id = EVar2;
-      if ((red_black_tree_node_base *)param_2 == (this->m_endNodeBase).mp_left) {
-        (this->m_endNodeBase).mp_left = (red_black_tree_node_base *)EVar2;
+       ((hintInsertLessElement || ((ulonglong)*pEVar5 < (ulonglong)r_element[2].id)))) {
+      r_element[1].id = p_node;
+      if ((red_black_tree_node_base *)r_element == (this->m_endNodeBase).mp_left) {
+        (this->m_endNodeBase).mp_left = (red_black_tree_node_base *)p_node;
       }
       goto LAB_141c8cc00;
     }
-    param_2[1].fraction = (float)EVar2.m_edgeIndex;
-    param_2[1].score = (float)EVar2.m_entityIndex;
-    if ((red_black_tree_node_base *)param_2 != (this->m_endNodeBase).mp_right) goto LAB_141c8cc00;
+    r_element[1].fraction = (float)p_node.m_edgeIndex;
+    r_element[1].score = (float)p_node.m_entityIndex;
+    if ((red_black_tree_node_base *)r_element != (this->m_endNodeBase).mp_right) goto LAB_141c8cc00;
   }
-  (this->m_endNodeBase).mp_right = (red_black_tree_node_base *)EVar2;
+  (this->m_endNodeBase).mp_right = (red_black_tree_node_base *)p_node;
 LAB_141c8cc00:
   red_black_tree_node_base::rebalance
-            ((red_black_tree_node_base *)EVar2,&(this->m_endNodeBase).mp_parent);
+            ((red_black_tree_node_base *)p_node,&(this->m_endNodeBase).mp_parent);
   this->m_size = this->m_size + 1;
-  param_1->m_color = EVar2.m_edgeIndex;
-  *(uint *)&param_1->field_0x4 = EVar2.m_entityIndex;
+  p_insert->m_color = p_node.m_edgeIndex;
+  *(uint *)&p_insert->field_0x4 = p_node.m_entityIndex;
   return (red_black_tree_iterator<FlaggedEdge,ntl::red_black_tree_node<FlaggedEdge>,FlaggedEdge_*,FlaggedEdge_&>
-          )(red_black_tree_node<FlaggedEdge> *)param_1;
+          )(red_black_tree_node<FlaggedEdge> *)p_insert;
 }
 
 
@@ -2016,79 +2017,79 @@ bool __cdecl CG_Edge_DrawDebugEnabled(void)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_Edge_DrawEdgeListInfo(LocalClientNum_t param_1)
+void __cdecl CG_Edge_DrawEdgeListInfo(LocalClientNum_t localClientNum)
 
 {
   undefined8 uVar1;
   MapEdgeList *pMVar2;
   longlong lVar3;
   int iVar4;
-  GfxFont *pGVar5;
-  cg_t *pcVar6;
-  MapEnts *pMVar7;
-  uint uVar8;
-  ulonglong uVar9;
-  ScreenPlacement *pSVar10;
-  longlong lVar11;
-  float fVar13;
-  float fVar14;
-  float fVar15;
-  float fVar16;
+  GfxFont *font;
+  cg_t *pcVar5;
+  MapEnts *pMVar6;
+  uint uVar7;
+  ulonglong uVar8;
+  ScreenPlacement *scrPlace;
+  longlong lVar9;
+  float fVar11;
+  float y;
+  float scale;
+  float x;
   undefined1 auStackY_4f8 [32];
-  char *pcVar17;
+  char *fmt;
   float local_498;
   float fStack_494;
   char local_488 [512];
   char local_288 [512];
   ulonglong local_88;
-  longlong lVar12;
+  longlong lVar10;
   
   local_88 = __security_cookie ^ (ulonglong)auStackY_4f8;
   if (cm.mapEnts != (MapEnts *)0x0) {
     if (activeScreenPlacementMode == SCRMODE_FULL) {
-      pSVar10 = &scrPlaceFull;
+      scrPlace = &scrPlaceFull;
     }
     else {
       if (activeScreenPlacementMode != SCRMODE_DISPLAY) {
         if (activeScreenPlacementMode == SCRMODE_INVALID) {
           iVar4 = 0x7f;
-          pcVar17 = "ScrPlace_GetActivePlacement() called when outside of a valid render loop.";
+          fmt = "ScrPlace_GetActivePlacement() called when outside of a valid render loop.";
         }
         else {
           iVar4 = 0x82;
-          pcVar17 = "Unsupported activeScreenPlacementMode";
+          fmt = "Unsupported activeScreenPlacementMode";
         }
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\screen_placement.h",iVar4,
-                           ASSERT_TYPE_ASSERT,"",pcVar17);
+                           ASSERT_TYPE_ASSERT,"",fmt);
       }
-      pSVar10 = scrPlaceViewDisplay + (int)param_1;
+      scrPlace = scrPlaceViewDisplay + (int)localClientNum;
     }
-    fVar15 = 0.2;
-    fVar14 = 10.0;
-    fVar16 = fVar14;
-    pGVar5 = UI_GetFontHandle(pSVar10,5,0.2);
-    if (pGVar5 == (GfxFont *)0x0) {
+    scale = 0.2;
+    y = 10.0;
+    x = y;
+    font = UI_GetFontHandle(scrPlace,5,0.2);
+    if (font == (GfxFont *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_edge.cpp",0x2ee,
                          ASSERT_TYPE_ASSERT,"(font)","%s");
     }
-    iVar4 = UI_TextHeight(pGVar5,fVar15);
-    pcVar6 = CG_GetLocalClientGlobals(param_1);
-    if (pcVar6 == (cg_t *)0x0) {
+    iVar4 = UI_TextHeight(font,scale);
+    pcVar5 = CG_GetLocalClientGlobals(localClientNum);
+    if (pcVar5 == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_edge.cpp",0x2f3,
                          ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
     }
-    uVar9 = 0;
-    uVar1 = *(undefined8 *)&(pcVar6->refdef).viewOffset;
-    fVar13 = (pcVar6->refdef).viewOffset.v[2];
+    uVar8 = 0;
+    uVar1 = *(undefined8 *)&(pcVar5->refdef).viewOffset;
+    fVar11 = (pcVar5->refdef).viewOffset.v[2];
     if ((cm.mapEnts)->numEdgeLists != 0) {
       fStack_494 = (float)((ulonglong)uVar1 >> 0x20);
       local_498 = (float)uVar1;
-      pMVar7 = cm.mapEnts;
+      pMVar6 = cm.mapEnts;
       do {
-        pMVar2 = pMVar7->edgeLists[uVar9];
+        pMVar2 = pMVar6->edgeLists[uVar8];
         if ((pMVar2 != (MapEdgeList *)0x0) && (pMVar2->valid != false)) {
           Com_sprintf<512>(&local_488,"EdgeList %u at (%.0f, %.0f, %.0f)(%.0f, %.0f, %.0f): ");
           if (pMVar2->valid == false) {
@@ -2103,23 +2104,23 @@ void __cdecl CG_Edge_DrawEdgeListInfo(LocalClientNum_t param_1)
           I_strcat(local_488,0x200,local_288);
           if (((((pMVar2->mins).v[0] <= local_498) && (local_498 <= (pMVar2->maxs).v[0])) &&
               ((pMVar2->mins).v[1] <= fStack_494)) &&
-             (((fStack_494 <= (pMVar2->maxs).v[1] && ((pMVar2->mins).v[2] <= fVar13)) &&
-              (fVar13 <= (pMVar2->maxs).v[2])))) {
+             (((fStack_494 <= (pMVar2->maxs).v[1] && ((pMVar2->mins).v[2] <= fVar11)) &&
+              (fVar11 <= (pMVar2->maxs).v[2])))) {
             I_strcat(local_488,0x200," - inside");
           }
-          lVar12 = -1;
+          lVar10 = -1;
           do {
-            lVar11 = lVar12 + 1;
-            lVar3 = lVar12 + 1;
-            lVar12 = lVar11;
+            lVar9 = lVar10 + 1;
+            lVar3 = lVar10 + 1;
+            lVar10 = lVar9;
           } while (local_488[lVar3] != '\0');
-          UI_DrawText(pSVar10,local_488,(int)lVar11,pGVar5,fVar16,fVar14,1,1,fVar15,&colorWhite,3);
-          fVar14 = fVar14 + (float)(iVar4 + 1);
-          pMVar7 = cm.mapEnts;
+          UI_DrawText(scrPlace,local_488,(int)lVar9,font,x,y,1,1,scale,&colorWhite,3);
+          y = y + (float)(iVar4 + 1);
+          pMVar6 = cm.mapEnts;
         }
-        uVar8 = (int)uVar9 + 1;
-        uVar9 = (ulonglong)uVar8;
-      } while (uVar8 < pMVar7->numEdgeLists);
+        uVar7 = (int)uVar8 + 1;
+        uVar8 = (ulonglong)uVar7;
+      } while (uVar7 < pMVar6->numEdgeLists);
     }
   }
   return;
@@ -2132,17 +2133,17 @@ void __thiscall
 ntl::
 red_black_tree<AdjacentEdgeInfo,AdjacentEdgeInfo,ntl::fixed_pool_allocator<ntl::red_black_tree_node<AdjacentEdgeInfo>,1024,8>,ntl::return_input<AdjacentEdgeInfo>,AdjacentEdgeInfoCompare>
 ::erase_tree(red_black_tree<AdjacentEdgeInfo,AdjacentEdgeInfo,ntl::fixed_pool_allocator<ntl::red_black_tree_node<AdjacentEdgeInfo>,1024,8>,ntl::return_input<AdjacentEdgeInfo>,AdjacentEdgeInfoCompare>
-             *this,red_black_tree_node<AdjacentEdgeInfo> *param_1)
+             *this,red_black_tree_node<AdjacentEdgeInfo> *p_node)
 
 {
   red_black_tree_node<AdjacentEdgeInfo> *prVar1;
   
-  while (param_1 != (red_black_tree_node<AdjacentEdgeInfo> *)0x0) {
-    erase_tree(this,(red_black_tree_node<AdjacentEdgeInfo> *)param_1->_padding_);
-    prVar1 = (red_black_tree_node<AdjacentEdgeInfo> *)param_1->_padding_;
-    param_1->_padding_ = this->_padding_;
-    this->_padding_ = (longlong)param_1;
-    param_1 = prVar1;
+  while (p_node != (red_black_tree_node<AdjacentEdgeInfo> *)0x0) {
+    erase_tree(this,(red_black_tree_node<AdjacentEdgeInfo> *)p_node->_padding_);
+    prVar1 = (red_black_tree_node<AdjacentEdgeInfo> *)p_node->_padding_;
+    p_node->_padding_ = this->_padding_;
+    this->_padding_ = (longlong)p_node;
+    p_node = prVar1;
   }
   return;
 }
@@ -2154,17 +2155,17 @@ void __thiscall
 ntl::
 red_black_tree<FlaggedEdge,FlaggedEdge,ntl::fixed_pool_allocator<ntl::red_black_tree_node<FlaggedEdge>,512,8>,ntl::return_input<FlaggedEdge>,ntl::less<FlaggedEdge,FlaggedEdge>_>
 ::erase_tree(red_black_tree<FlaggedEdge,FlaggedEdge,ntl::fixed_pool_allocator<ntl::red_black_tree_node<FlaggedEdge>,512,8>,ntl::return_input<FlaggedEdge>,ntl::less<FlaggedEdge,FlaggedEdge>_>
-             *this,red_black_tree_node<FlaggedEdge> *param_1)
+             *this,red_black_tree_node<FlaggedEdge> *p_node)
 
 {
   red_black_tree_node<FlaggedEdge> *prVar1;
   
-  while (param_1 != (red_black_tree_node<FlaggedEdge> *)0x0) {
-    erase_tree(this,(red_black_tree_node<FlaggedEdge> *)param_1->_padding_);
-    prVar1 = (red_black_tree_node<FlaggedEdge> *)param_1->_padding_;
-    param_1->_padding_ = this->_padding_;
-    this->_padding_ = (longlong)param_1;
-    param_1 = prVar1;
+  while (p_node != (red_black_tree_node<FlaggedEdge> *)0x0) {
+    erase_tree(this,(red_black_tree_node<FlaggedEdge> *)p_node->_padding_);
+    prVar1 = (red_black_tree_node<FlaggedEdge> *)p_node->_padding_;
+    p_node->_padding_ = this->_padding_;
+    this->_padding_ = (longlong)p_node;
+    p_node = prVar1;
   }
   return;
 }
@@ -2176,17 +2177,17 @@ void __thiscall
 ntl::
 red_black_tree<FlaggedEdge,FlaggedEdge,ntl::fixed_pool_allocator<ntl::red_black_tree_node<FlaggedEdge>,2048,8>,ntl::return_input<FlaggedEdge>,ntl::less<FlaggedEdge,FlaggedEdge>_>
 ::erase_tree(red_black_tree<FlaggedEdge,FlaggedEdge,ntl::fixed_pool_allocator<ntl::red_black_tree_node<FlaggedEdge>,2048,8>,ntl::return_input<FlaggedEdge>,ntl::less<FlaggedEdge,FlaggedEdge>_>
-             *this,red_black_tree_node<FlaggedEdge> *param_1)
+             *this,red_black_tree_node<FlaggedEdge> *p_node)
 
 {
   red_black_tree_node<FlaggedEdge> *prVar1;
   
-  while (param_1 != (red_black_tree_node<FlaggedEdge> *)0x0) {
-    erase_tree(this,(red_black_tree_node<FlaggedEdge> *)param_1->_padding_);
-    prVar1 = (red_black_tree_node<FlaggedEdge> *)param_1->_padding_;
-    param_1->_padding_ = this->_padding_;
-    this->_padding_ = (longlong)param_1;
-    param_1 = prVar1;
+  while (p_node != (red_black_tree_node<FlaggedEdge> *)0x0) {
+    erase_tree(this,(red_black_tree_node<FlaggedEdge> *)p_node->_padding_);
+    prVar1 = (red_black_tree_node<FlaggedEdge> *)p_node->_padding_;
+    p_node->_padding_ = this->_padding_;
+    this->_padding_ = (longlong)p_node;
+    p_node = prVar1;
   }
   return;
 }
@@ -2217,14 +2218,14 @@ red_black_tree<FlaggedEdge,FlaggedEdge,ntl::fixed_pool_allocator<ntl::red_black_
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-void __cdecl CG_Edge_DrawEdgeListWorld(LocalClientNum_t param_1)
+void __cdecl CG_Edge_DrawEdgeListWorld(LocalClientNum_t __formal)
 
 {
   MapEdgeList *pMVar1;
   MapEnts *pMVar2;
   uint uVar3;
   float fVar4;
-  float fVar5;
+  float yaw;
   undefined1 auStackY_e8 [32];
   vec3_t local_98;
   vec3_t local_88;
@@ -2238,7 +2239,7 @@ void __cdecl CG_Edge_DrawEdgeListWorld(LocalClientNum_t param_1)
   uVar3 = 0;
   if ((cm.mapEnts)->numEdgeLists != 0) {
     fVar4 = 0.5;
-    fVar5 = 0.0;
+    yaw = 0.0;
     pMVar2 = cm.mapEnts;
     do {
       pMVar1 = pMVar2->edgeLists[uVar3];
@@ -2266,10 +2267,10 @@ void __cdecl CG_Edge_DrawEdgeListWorld(LocalClientNum_t param_1)
         local_74 = ((pMVar1->maxs).v[2] - (pMVar1->mins).v[2]) * fVar4;
         local_70._0_8_ = 0x3f8000003f800000;
         local_70._8_8_ = 0x3f80000000000000;
-        local_98.v[0] = fVar5;
-        local_98.v[1] = fVar5;
-        local_98.v[2] = fVar5;
-        CG_DebugBox(&local_98,(Bounds *)&local_88._s_1,fVar5,&local_70,0,0);
+        local_98.v[0] = yaw;
+        local_98.v[1] = yaw;
+        local_98.v[2] = yaw;
+        CG_DebugBox(&local_98,(Bounds *)&local_88._s_1,yaw,&local_70,0,0);
         pMVar2 = cm.mapEnts;
       }
       uVar3 = uVar3 + 1;
@@ -2311,24 +2312,24 @@ void __cdecl CG_Edge_DrawEdgeListWorld(LocalClientNum_t param_1)
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-void __cdecl CG_Edge_DrawDebug(LocalClientNum_t param_1)
+void __cdecl CG_Edge_DrawDebug(LocalClientNum_t localClientNum)
 
 {
   uint uVar1;
-  MapEdgeList *pMVar2;
+  MapEdgeList *edgeList;
+  dvar_t *pdVar2;
   dvar_t *pdVar3;
-  dvar_t *pdVar4;
-  ulonglong uVar5;
-  longlong lVar6;
-  PMROctreeMetadata *pPVar7;
-  uint uVar8;
-  MapEnts *pMVar9;
-  float fVar10;
+  ulonglong uVar4;
+  longlong lVar5;
+  PMROctreeMetadata *octreeMetadata;
+  uint uVar6;
+  MapEnts *pMVar7;
+  float fVar8;
   undefined1 auStackY_98 [32];
   vec4_t local_58;
   ulonglong local_48;
   
-  pdVar3 = DCONST_DVARBOOL_edge_debugEdgeListInfo;
+  pdVar2 = DCONST_DVARBOOL_edge_debugEdgeListInfo;
   local_48 = __security_cookie ^ (ulonglong)auStackY_98;
   if (DCONST_DVARBOOL_edge_debugEdgeListInfo == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -2336,20 +2337,20 @@ void __cdecl CG_Edge_DrawDebug(LocalClientNum_t param_1)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_edge_debugEdgeListInfo);
-  if ((pdVar3->current).enabled != false) {
-    CG_Edge_DrawEdgeListInfo(param_1);
+  if ((pdVar2->current).enabled != false) {
+    CG_Edge_DrawEdgeListInfo(localClientNum);
   }
-  pdVar3 = DCONST_DVARBOOL_edge_debugEdgeListWorld;
+  pdVar2 = DCONST_DVARBOOL_edge_debugEdgeListWorld;
   if (DCONST_DVARBOOL_edge_debugEdgeListWorld == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_edge_debugEdgeListWorld);
-  if ((pdVar3->current).enabled != false) {
-    CG_Edge_DrawEdgeListWorld(param_1);
+  if ((pdVar2->current).enabled != false) {
+    CG_Edge_DrawEdgeListWorld(localClientNum);
   }
-  pdVar3 = DCONST_DVARINT_edge_debugDraw;
+  pdVar2 = DCONST_DVARINT_edge_debugDraw;
   if ((cm.isInUse != 0) && (cm.mapEnts != (MapEnts *)0x0)) {
     if (DCONST_DVARINT_edge_debugDraw == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -2357,8 +2358,8 @@ void __cdecl CG_Edge_DrawDebug(LocalClientNum_t param_1)
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARINT_edge_debugDraw);
-    pdVar4 = DCONST_DVARBOOL_edge_debugDraw_adjacency;
-    if ((pdVar3->current).integer == 0) {
+    pdVar3 = DCONST_DVARBOOL_edge_debugDraw_adjacency;
+    if ((pdVar2->current).integer == 0) {
       if (DCONST_DVARBOOL_edge_debugDraw_adjacency == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -2366,8 +2367,8 @@ void __cdecl CG_Edge_DrawDebug(LocalClientNum_t param_1)
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_edge_debugDraw_adjacency);
-      pdVar3 = DCONST_DVARBOOL_edge_debugDraw_octree;
-      if ((pdVar4->current).enabled == false) {
+      pdVar2 = DCONST_DVARBOOL_edge_debugDraw_octree;
+      if ((pdVar3->current).enabled == false) {
         if (DCONST_DVARBOOL_edge_debugDraw_octree == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -2375,40 +2376,40 @@ void __cdecl CG_Edge_DrawDebug(LocalClientNum_t param_1)
                              "%s\n\tDvar %s accessed after deregistration");
         }
         Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_edge_debugDraw_octree);
-        if ((pdVar3->current).enabled == false) {
+        if ((pdVar2->current).enabled == false) {
           return;
         }
       }
     }
-    pdVar3 = DCONST_DVARINT_edge_debugDraw;
+    pdVar2 = DCONST_DVARINT_edge_debugDraw;
     if (DCONST_DVARINT_edge_debugDraw == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARINT_edge_debugDraw);
-    if ((pdVar3->current).integer != 0) {
-      CG_Edge_DrawDebugEdges(param_1);
+    if ((pdVar2->current).integer != 0) {
+      CG_Edge_DrawDebugEdges(localClientNum);
     }
-    pdVar3 = DCONST_DVARBOOL_edge_debugDraw_adjacency;
+    pdVar2 = DCONST_DVARBOOL_edge_debugDraw_adjacency;
     if (DCONST_DVARBOOL_edge_debugDraw_adjacency == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_edge_debugDraw_adjacency);
-    if ((pdVar3->current).enabled != false) {
-      CG_Edge_DrawDebugAdjacency(param_1);
+    if ((pdVar2->current).enabled != false) {
+      CG_Edge_DrawDebugAdjacency(localClientNum);
     }
-    pdVar3 = DCONST_DVARBOOL_edge_debugDraw_octree;
+    pdVar2 = DCONST_DVARBOOL_edge_debugDraw_octree;
     if (DCONST_DVARBOOL_edge_debugDraw_octree == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_edge_debugDraw_octree);
-    pdVar4 = DCONST_DVARINT_edge_debugDrawBucket_octree;
-    if ((pdVar3->current).enabled != false) {
+    pdVar3 = DCONST_DVARINT_edge_debugDrawBucket_octree;
+    if ((pdVar2->current).enabled != false) {
       if (DCONST_DVARINT_edge_debugDrawBucket_octree == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -2416,47 +2417,49 @@ void __cdecl CG_Edge_DrawDebug(LocalClientNum_t param_1)
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARINT_edge_debugDrawBucket_octree);
-      uVar1 = (pdVar4->current).unsignedInt;
+      uVar1 = (pdVar3->current).unsignedInt;
       if (cm.mapEnts == (MapEnts *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_edge.cpp",0x2b0,
                            ASSERT_TYPE_ASSERT,"(cm.mapEnts)","%s");
       }
-      uVar8 = 0;
+      uVar6 = 0;
       if ((cm.mapEnts)->numEdgeLists != 0) {
-        fVar10 = 0.66;
-        pMVar9 = cm.mapEnts;
+        fVar8 = 0.66;
+        pMVar7 = cm.mapEnts;
         do {
-          pMVar2 = pMVar9->edgeLists[uVar8];
-          if ((pMVar2 != (MapEdgeList *)0x0) &&
-             ((pMVar2->staticQueryTypes >> ((ulonglong)uVar1 & 0x3f) & 1) != 0)) {
-            uVar5 = 0;
-            if ((ulonglong)pMVar2->numEdgeOctrees != 0) {
-              pPVar7 = pMVar2->edgeOctrees;
+          edgeList = pMVar7->edgeLists[uVar6];
+          if ((edgeList != (MapEdgeList *)0x0) &&
+             ((edgeList->staticQueryTypes >> ((ulonglong)uVar1 & 0x3f) & 1) != 0)) {
+            uVar4 = 0;
+            if ((ulonglong)edgeList->numEdgeOctrees != 0) {
+              octreeMetadata = edgeList->edgeOctrees;
               do {
-                if (pPVar7->edgeBucket == (edgeQueryBucket_t)('\x01' << ((byte)uVar1 & 0x1f))) {
-                  if ((pPVar7 != (PMROctreeMetadata *)0x0) &&
-                     ((pPVar7->flags & STATIC_EDGES) != NONE)) {
-                    lVar6 = (longlong)(int)uVar1 * 0x10;
+                if (octreeMetadata->edgeBucket ==
+                    (edgeQueryBucket_t)('\x01' << ((byte)uVar1 & 0x1f))) {
+                  if ((octreeMetadata != (PMROctreeMetadata *)0x0) &&
+                     ((octreeMetadata->flags & STATIC_EDGES) != NONE)) {
+                    lVar5 = (longlong)(int)uVar1 * 0x10;
                     local_58.v[1] =
-                         fVar10 * *(float *)((longlong)bg_edgeDebugBucketColors + lVar6 + 4);
-                    local_58.v[0] = fVar10 * bg_edgeDebugBucketColors[(int)uVar1].v[0];
+                         fVar8 * *(float *)((longlong)bg_edgeDebugBucketColors + lVar5 + 4);
+                    local_58.v[0] = fVar8 * bg_edgeDebugBucketColors[(int)uVar1].v[0];
                     local_58.v[2] =
-                         fVar10 * *(float *)((longlong)bg_edgeDebugBucketColors + lVar6 + 8);
-                    local_58.v[3] = *(float *)((longlong)bg_edgeDebugBucketColors + lVar6 + 0xc);
+                         fVar8 * *(float *)((longlong)bg_edgeDebugBucketColors + lVar5 + 8);
+                    local_58.v[3] = *(float *)((longlong)bg_edgeDebugBucketColors + lVar5 + 0xc);
                     CG_Edge_DrawDebugOctree
-                              (pMVar2,pPVar7,&pPVar7->minExtent,&pPVar7->rootNode,&local_58);
-                    pMVar9 = cm.mapEnts;
+                              (edgeList,octreeMetadata,&octreeMetadata->minExtent,
+                               &octreeMetadata->rootNode,&local_58);
+                    pMVar7 = cm.mapEnts;
                   }
                   break;
                 }
-                uVar5 = uVar5 + 1;
-                pPVar7 = pPVar7 + 1;
-              } while (uVar5 < pMVar2->numEdgeOctrees);
+                uVar4 = uVar4 + 1;
+                octreeMetadata = octreeMetadata + 1;
+              } while (uVar4 < edgeList->numEdgeOctrees);
             }
           }
-          uVar8 = uVar8 + 1;
-        } while (uVar8 < pMVar9->numEdgeLists);
+          uVar6 = uVar6 + 1;
+        } while (uVar6 < pMVar7->numEdgeLists);
       }
     }
   }
@@ -2469,7 +2472,7 @@ void __cdecl CG_Edge_DrawDebug(LocalClientNum_t param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl CG_Edge_CreateDevGui(LocalClientNum_t param_1)
+void __cdecl CG_Edge_CreateDevGui(LocalClientNum_t localClientNum)
 
 {
   int iVar1;
@@ -2479,23 +2482,24 @@ void __cdecl CG_Edge_CreateDevGui(LocalClientNum_t param_1)
   Sys_EnterCriticalSection(CRITSECT_CBUF);
   iVar2 = truncate_cast<int,unsigned___int64>(0x12);
   iVar1 = iVar2 + 1;
-  if (s_cmd_superUser_textArray[(int)param_1].maxsize <
-      s_cmd_superUser_textArray[(int)param_1].cmdsize + iVar1) {
+  if (s_cmd_superUser_textArray[(int)localClientNum].maxsize <
+      s_cmd_superUser_textArray[(int)localClientNum].cmdsize + iVar1) {
     Com_PrintError(1,"Cbuf_InsertText overflowed\n");
   }
   else {
-    lVar3 = (longlong)(s_cmd_superUser_textArray[(int)param_1].cmdsize + -1);
+    lVar3 = (longlong)(s_cmd_superUser_textArray[(int)localClientNum].cmdsize + -1);
     if (-1 < lVar3) {
       do {
-        s_cmd_superUser_textArray[(int)param_1].data[lVar3 + iVar1] =
-             s_cmd_superUser_textArray[(int)param_1].data[lVar3];
+        s_cmd_superUser_textArray[(int)localClientNum].data[lVar3 + iVar1] =
+             s_cmd_superUser_textArray[(int)localClientNum].data[lVar3];
         lVar3 = lVar3 + -1;
       } while (-1 < lVar3);
     }
-    memcpy(s_cmd_superUser_textArray[(int)param_1].data,"exec devgui_edges\n",(longlong)iVar2);
-    s_cmd_superUser_textArray[(int)param_1].data[(longlong)iVar1 + -1] = '\n';
-    s_cmd_superUser_textArray[(int)param_1].cmdsize =
-         s_cmd_superUser_textArray[(int)param_1].cmdsize + iVar1;
+    memcpy(s_cmd_superUser_textArray[(int)localClientNum].data,"exec devgui_edges\n",(longlong)iVar2
+          );
+    s_cmd_superUser_textArray[(int)localClientNum].data[(longlong)iVar1 + -1] = '\n';
+    s_cmd_superUser_textArray[(int)localClientNum].cmdsize =
+         s_cmd_superUser_textArray[(int)localClientNum].cmdsize + iVar1;
   }
   Sys_LeaveCriticalSection(CRITSECT_CBUF);
   return;

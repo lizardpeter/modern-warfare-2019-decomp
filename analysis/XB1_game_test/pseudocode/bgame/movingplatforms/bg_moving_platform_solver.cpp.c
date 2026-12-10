@@ -24,48 +24,48 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 BGMovingPlatformSolver * __thiscall
 BGMovingPlatformSolver::BGMovingPlatformSolver
-          (BGMovingPlatformSolver *this,playerState_s *param_1,BGMovingPlatformClient *param_2,
-          vec3_t *param_3,vec3_t *param_4,vec3_t *param_5,vec3_t *param_6,vec3_t *param_7,
-          int param_8,int param_9,BgHandler *param_10,LocalClientNum_t param_11,Bounds *param_12,
-          float param_13,int param_14,int param_15)
+          (BGMovingPlatformSolver *this,playerState_s *ps,BGMovingPlatformClient *movingPlatforms,
+          vec3_t *origin,vec3_t *angles,vec3_t *oldOrigin,vec3_t *oldAngles,vec3_t *currentOrigin,
+          int platformId,int platformBrushId,BgHandler *handler,LocalClientNum_t localClientNum,
+          Bounds *bounds,float deltaTime,int clipMask,int flags)
 
 {
   bool bVar1;
   
-  this->m_movingPlatforms = param_2;
-  this->m_ps = param_1;
-  WorldUpReferenceFrame::WorldUpReferenceFrame(&this->m_refFrame,param_1,param_10);
-  this->m_bound = param_12;
-  this->m_platformId = param_8;
-  this->m_platformBrushId = param_9;
-  this->m_localClientNum = param_11;
-  this->m_bgHandler = param_10;
-  this->m_clipMask = param_14;
-  this->m_flags = param_15;
-  this->m_deltaTime = param_13;
+  this->m_movingPlatforms = movingPlatforms;
+  this->m_ps = ps;
+  WorldUpReferenceFrame::WorldUpReferenceFrame(&this->m_refFrame,ps,handler);
+  this->m_bound = bounds;
+  this->m_platformId = platformId;
+  this->m_platformBrushId = platformBrushId;
+  this->m_localClientNum = localClientNum;
+  this->m_bgHandler = handler;
+  this->m_clipMask = clipMask;
+  this->m_flags = flags;
+  this->m_deltaTime = deltaTime;
   this->m_actorResolve = 0;
   this->m_failedTraceHitId = 0;
-  (this->m_platformOrigin).v[0] = param_3->v[0];
-  (this->m_platformOrigin).v[1] = param_3->v[1];
-  (this->m_platformOrigin).v[2] = param_3->v[2];
-  (this->m_platformAngles).v[0] = param_4->v[0];
-  (this->m_platformAngles).v[1] = param_4->v[1];
-  (this->m_platformAngles).v[2] = param_4->v[2];
-  (this->m_platformOldOrigin).v[0] = param_5->v[0];
-  (this->m_platformOldOrigin).v[1] = param_5->v[1];
-  (this->m_platformOldOrigin).v[2] = param_5->v[2];
-  (this->m_platformOldAngles).v[0] = param_6->v[0];
-  (this->m_platformOldAngles).v[1] = param_6->v[1];
-  (this->m_platformOldAngles).v[2] = param_6->v[2];
-  (this->m_playerCurrentOrigin).v[0] = param_7->v[0];
-  (this->m_playerCurrentOrigin).v[1] = param_7->v[1];
-  (this->m_playerCurrentOrigin).v[2] = param_7->v[2];
+  (this->m_platformOrigin).v[0] = origin->v[0];
+  (this->m_platformOrigin).v[1] = origin->v[1];
+  (this->m_platformOrigin).v[2] = origin->v[2];
+  (this->m_platformAngles).v[0] = angles->v[0];
+  (this->m_platformAngles).v[1] = angles->v[1];
+  (this->m_platformAngles).v[2] = angles->v[2];
+  (this->m_platformOldOrigin).v[0] = oldOrigin->v[0];
+  (this->m_platformOldOrigin).v[1] = oldOrigin->v[1];
+  (this->m_platformOldOrigin).v[2] = oldOrigin->v[2];
+  (this->m_platformOldAngles).v[0] = oldAngles->v[0];
+  (this->m_platformOldAngles).v[1] = oldAngles->v[1];
+  (this->m_platformOldAngles).v[2] = oldAngles->v[2];
+  (this->m_playerCurrentOrigin).v[0] = currentOrigin->v[0];
+  (this->m_playerCurrentOrigin).v[1] = currentOrigin->v[1];
+  (this->m_playerCurrentOrigin).v[2] = currentOrigin->v[2];
   *(undefined8 *)&this->m_transformedOrigin = 0;
   (this->m_transformedOrigin).v[2] = 0.0;
   bVar1 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
-          TestFlagInternal(&param_1->otherFlags,ACTIVE,0xd);
+          TestFlagInternal(&ps->otherFlags,ACTIVE,0xd);
   this->m_push = (uint)bVar1;
-  this->m_jumping = (uint)(param_1->groundEntityNum == 0x7ff);
+  this->m_jumping = (uint)(ps->groundEntityNum == 0x7ff);
   return this;
 }
 
@@ -85,16 +85,16 @@ BGMovingPlatformSolver::BGMovingPlatformSolver
 
 void __thiscall
 BGMovingPlatformSolver::TraceBrushEntityHandlerShared
-          (BGMovingPlatformSolver *this,trace_t *param_1,vec3_t *param_2,vec3_t *param_3,
-          vec3_t *param_4,vec3_t *param_5,vec3_t *param_6,int param_7)
+          (BGMovingPlatformSolver *this,trace_t *results,vec3_t *outNormal,vec3_t *start,vec3_t *end
+          ,vec3_t *brushOrigin,vec3_t *brushAngles,int penetration)
 
 {
-  uint uVar1;
-  int iVar2;
-  BgHandler *pBVar3;
-  Physics_WorldId PVar4;
+  uint instanceId;
+  int iVar1;
+  BgHandler *pBVar2;
+  Physics_WorldId worldId;
   hkMonitorStream *this_00;
-  longlong lVar5;
+  longlong lVar3;
   undefined1 auStackY_108 [32];
   vec3_t local_78;
   vec4_t local_68;
@@ -103,11 +103,11 @@ BGMovingPlatformSolver::TraceBrushEntityHandlerShared
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_108;
   this_00 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
-  if (param_7 == 0) {
+  if (penetration == 0) {
     if (this_00 != (hkMonitorStream *)0x0) {
       hkMonitorStream::timerBegin(this_00,"TtPM_TraceBrushEntityHandler");
     }
-    if (param_1 == (trace_t *)0x0) {
+    if (results == (trace_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\movingplatforms\\bg_moving_platform_solver.cpp"
                          ,0x4a,ASSERT_TYPE_ASSERT,"(results)","%s");
@@ -120,7 +120,7 @@ BGMovingPlatformSolver::TraceBrushEntityHandlerShared
     if (this_00 != (hkMonitorStream *)0x0) {
       hkMonitorStream::timerBegin(this_00,"TtPM_PenetrationTraceBrushEntityHandler");
     }
-    if (param_2 == (vec3_t *)0x0) {
+    if (outNormal == (vec3_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\movingplatforms\\bg_moving_platform_solver.cpp"
                          ,0x45,ASSERT_TYPE_ASSERT,"(outNormal)","%s");
@@ -129,33 +129,33 @@ BGMovingPlatformSolver::TraceBrushEntityHandlerShared
       hkMonitorStream::timerEnd(this_00,"Et");
     }
   }
-  PVar4 = (**(code **)((longlong)*this->m_bgHandler + 0xf8))();
-  lVar5 = (**(code **)*this->m_bgHandler)
+  worldId = (**(code **)((longlong)*this->m_bgHandler + 0xf8))();
+  lVar3 = (**(code **)*this->m_bgHandler)
                     (this->m_bgHandler,this->m_platformId,this->m_localClientNum);
-  uVar1 = *(uint *)(lVar5 + 4 + (longlong)(int)PVar4 * 4);
-  iVar2 = this->m_platformId;
-  pBVar3 = this->m_bgHandler;
-  (**(code **)((longlong)*pBVar3 + 0x1b8))(pBVar3);
-  (**(code **)((longlong)*pBVar3 + 8))(pBVar3,iVar2,&local_78);
+  instanceId = *(uint *)(lVar3 + 4 + (longlong)(int)worldId * 4);
+  iVar1 = this->m_platformId;
+  pBVar2 = this->m_bgHandler;
+  (**(code **)((longlong)*pBVar2 + 0x1b8))(pBVar2);
+  (**(code **)((longlong)*pBVar2 + 8))(pBVar2,iVar1,&local_78);
   (**(code **)((longlong)*this->m_bgHandler + 0x10))(this->m_bgHandler,this->m_platformId,&local_58)
   ;
-  if (uVar1 != 0xffffffff) {
-    AnglesToQuat(param_6,&local_68);
-    Physics_WarpInstanceTo(PVar4,uVar1,param_5,&local_68,true);
+  if (instanceId != 0xffffffff) {
+    AnglesToQuat(brushAngles,&local_68);
+    Physics_WarpInstanceTo(worldId,instanceId,brushOrigin,&local_68,true);
   }
-  if (param_7 == 0) {
+  if (penetration == 0) {
     PhysicsQuery_LegacyCapsuleBrushEntityTrace
-              (PVar4,param_1,param_3,param_4,this->m_bound,this->m_clipMask,uVar1,
-               this->m_platformBrushId,param_5,param_6,this->m_ps);
+              (worldId,results,start,end,this->m_bound,this->m_clipMask,instanceId,
+               this->m_platformBrushId,brushOrigin,brushAngles,this->m_ps);
   }
   else {
     PhysicsQuery_LegacyPenetrationBrushEntityTrace
-              (PVar4,param_2,param_3,param_4,this->m_bound,this->m_clipMask,uVar1,this->m_ps,
-               this->m_platformBrushId,param_5,param_6);
+              (worldId,outNormal,start,end,this->m_bound,this->m_clipMask,instanceId,this->m_ps,
+               this->m_platformBrushId,brushOrigin,brushAngles);
   }
-  if (uVar1 != 0xffffffff) {
+  if (instanceId != 0xffffffff) {
     AnglesToQuat(&local_58,&local_68);
-    Physics_WarpInstanceTo(PVar4,uVar1,&local_78,&local_68,true);
+    Physics_WarpInstanceTo(worldId,instanceId,&local_78,&local_68,true);
   }
   return;
 }
@@ -172,11 +172,11 @@ BGMovingPlatformSolver::TraceBrushEntityHandlerShared
 
 void __thiscall
 BGMovingPlatformSolver::PenetrationTraceBrushEntityHandler
-          (BGMovingPlatformSolver *this,vec3_t *param_1,vec3_t *param_2,vec3_t *param_3,
-          vec3_t *param_4,vec3_t *param_5)
+          (BGMovingPlatformSolver *this,vec3_t *start,vec3_t *end,vec3_t *brushOrigin,
+          vec3_t *brushAngles,vec3_t *outNormal)
 
 {
-  TraceBrushEntityHandlerShared(this,(trace_t *)0x0,param_5,param_1,param_2,param_3,param_4,1);
+  TraceBrushEntityHandlerShared(this,(trace_t *)0x0,outNormal,start,end,brushOrigin,brushAngles,1);
   return;
 }
 
@@ -192,11 +192,11 @@ BGMovingPlatformSolver::PenetrationTraceBrushEntityHandler
 
 void __thiscall
 BGMovingPlatformSolver::TraceBrushEntityHandler
-          (BGMovingPlatformSolver *this,trace_t *param_1,vec3_t *param_2,vec3_t *param_3,
-          vec3_t *param_4,vec3_t *param_5)
+          (BGMovingPlatformSolver *this,trace_t *results,vec3_t *start,vec3_t *end,
+          vec3_t *brushOrigin,vec3_t *brushAngles)
 
 {
-  TraceBrushEntityHandlerShared(this,param_1,(vec3_t *)0x0,param_2,param_3,param_4,param_5,0);
+  TraceBrushEntityHandlerShared(this,results,(vec3_t *)0x0,start,end,brushOrigin,brushAngles,0);
   return;
 }
 
@@ -210,12 +210,12 @@ BGMovingPlatformSolver::TraceBrushEntityHandler
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __thiscall
-BGMovingPlatformSolver::GetLinearPlatformVelcity(BGMovingPlatformSolver *this,vec3_t *param_1)
+BGMovingPlatformSolver::GetLinearPlatformVelcity(BGMovingPlatformSolver *this,vec3_t *outVel)
 
 {
-  param_1->v[0] = (this->m_platformOrigin).v[0] - (this->m_platformOldOrigin).v[0];
-  param_1->v[1] = (this->m_platformOrigin).v[1] - (this->m_platformOldOrigin).v[1];
-  param_1->v[2] = (this->m_platformOrigin).v[2] - (this->m_platformOldOrigin).v[2];
+  outVel->v[0] = (this->m_platformOrigin).v[0] - (this->m_platformOldOrigin).v[0];
+  outVel->v[1] = (this->m_platformOrigin).v[1] - (this->m_platformOldOrigin).v[1];
+  outVel->v[2] = (this->m_platformOrigin).v[2] - (this->m_platformOldOrigin).v[2];
   return;
 }
 
@@ -236,24 +236,25 @@ BGMovingPlatformSolver::GetLinearPlatformVelcity(BGMovingPlatformSolver *this,ve
 
 int __thiscall
 BGMovingPlatformSolver::GenerateProposedHeight
-          (BGMovingPlatformSolver *this,vec3_t *param_1,vec3_t *param_2,int param_3,vec3_t *param_4)
+          (BGMovingPlatformSolver *this,vec3_t *pos,vec3_t *outNewPos,int ignorecollisionid,
+          vec3_t *worldUp)
 
 {
   float fVar1;
   char cVar2;
   int iVar3;
-  Physics_WorldId PVar4;
-  Physics_WorldId PVar5;
+  Physics_WorldId worldId;
+  Physics_WorldId worldId_00;
+  uint uVar4;
+  BgPlayerTraceInfo *pBVar5;
   uint uVar6;
-  BgPlayerTraceInfo *pBVar7;
-  uint uVar8;
+  float fVar7;
+  float fVar8;
   float fVar9;
   float fVar10;
   float fVar11;
   float fVar12;
   float fVar13;
-  float fVar14;
-  float fVar15;
   undefined1 auStackY_1f8 [32];
   BgTrace local_1a0;
   vec3_t local_180;
@@ -263,104 +264,104 @@ BGMovingPlatformSolver::GenerateProposedHeight
   ulonglong local_e8;
   
   local_e8 = __security_cookie ^ (ulonglong)auStackY_1f8;
-  if (param_4 == (vec3_t *)0x0) {
+  if (worldUp == (vec3_t *)0x0) {
     BGMovingPlatformClient::ResolvePlatformUp(this->m_movingPlatforms,this->m_ps,local_160);
   }
   else {
-    local_160[0]._0_4_ = param_4->v[0];
-    local_160[0]._4_4_ = param_4->v[1];
-    local_160[0]._8_4_ = param_4->v[2];
+    local_160[0]._0_4_ = worldUp->v[0];
+    local_160[0]._4_4_ = worldUp->v[1];
+    local_160[0]._8_4_ = worldUp->v[2];
   }
-  param_2->v[0] = param_1->v[0];
-  param_2->v[1] = param_1->v[1];
-  param_2->v[2] = param_1->v[2];
+  outNewPos->v[0] = pos->v[0];
+  outNewPos->v[1] = pos->v[1];
+  outNewPos->v[2] = pos->v[2];
   if ((this->m_jumping != 0) &&
-     (iVar3 = PositionTrace(this,param_1,param_3,(trace_t *)0x0), iVar3 == 0x7ff)) {
+     (iVar3 = PositionTrace(this,pos,ignorecollisionid,(trace_t *)0x0), iVar3 == 0x7ff)) {
     return 1;
   }
   cVar2 = (**(code **)((longlong)*this->m_bgHandler + 0x1c0))();
-  fVar9 = this->m_deltaTime;
+  fVar7 = this->m_deltaTime;
   if (cVar2 == '\0') {
-    fVar9 = -fVar9;
+    fVar7 = -fVar7;
   }
-  fVar9 = fVar9 * 100.0;
-  fVar15 = fVar9 * (float)local_160[0]._0_4_;
-  fVar1 = (float)local_160[0]._4_4_ * fVar9;
-  local_180.v[0] = param_1->v[0];
-  local_180.v[2] = param_1->v[2];
-  fVar9 = (float)local_160[0]._8_4_ * fVar9;
-  local_180.v[1] = param_1->v[1];
-  fVar11 = fVar1;
-  fVar12 = fVar9;
-  PVar4 = (**(code **)((longlong)*this->m_bgHandler + 0xf8))();
-  fVar13 = 10.0;
-  fVar14 = 0.3;
-  uVar8 = 0;
+  fVar7 = fVar7 * 100.0;
+  fVar13 = fVar7 * (float)local_160[0]._0_4_;
+  fVar1 = (float)local_160[0]._4_4_ * fVar7;
+  local_180.v[0] = pos->v[0];
+  local_180.v[2] = pos->v[2];
+  fVar7 = (float)local_160[0]._8_4_ * fVar7;
+  local_180.v[1] = pos->v[1];
+  fVar9 = fVar1;
+  fVar10 = fVar7;
+  worldId = (**(code **)((longlong)*this->m_bgHandler + 0xf8))();
+  fVar11 = 10.0;
+  fVar12 = 0.3;
+  uVar6 = 0;
   do {
-    pBVar7 = (BgPlayerTraceInfo *)
+    pBVar5 = (BgPlayerTraceInfo *)
              (**(code **)((longlong)*this->m_bgHandler + 0x20))
                        (this->m_bgHandler,this->m_ps->clientNum);
-    BgTrace::BgTrace(&local_1a0,pBVar7);
-    PVar5 = (**(code **)((longlong)*this->m_bgHandler + 0xf8))();
+    BgTrace::BgTrace(&local_1a0,pBVar5);
+    worldId_00 = (**(code **)((longlong)*this->m_bgHandler + 0xf8))();
     local_1a0._padding_._4_4_ = local_1a0._padding_._4_4_ | 0x40;
     BgTrace::LegacyTraceHandler
-              (&local_1a0,PVar5,&local_148,&local_180,&local_180,this->m_bound,param_3,
-               this->m_clipMask,this->m_ps);
-    uVar6 = 0x7ff;
+              (&local_1a0,worldId_00,&local_148,&local_180,&local_180,this->m_bound,
+               ignorecollisionid,this->m_clipMask,this->m_ps);
+    uVar4 = 0x7ff;
     if (local_148.startsolid != false) {
-      uVar6 = local_148.hitId;
+      uVar4 = local_148.hitId;
     }
-    if (uVar6 == 0x7ff) {
-      local_170.v[0] = param_1->v[0] - fVar13 * (float)local_160[0]._0_4_;
-      local_170.v[1] = param_1->v[1] - fVar13 * (float)local_160[0]._4_4_;
-      local_170.v[2] = param_1->v[2] - fVar13 * (float)local_160[0]._8_4_;
-      pBVar7 = (BgPlayerTraceInfo *)
+    if (uVar4 == 0x7ff) {
+      local_170.v[0] = pos->v[0] - fVar11 * (float)local_160[0]._0_4_;
+      local_170.v[1] = pos->v[1] - fVar11 * (float)local_160[0]._4_4_;
+      local_170.v[2] = pos->v[2] - fVar11 * (float)local_160[0]._8_4_;
+      pBVar5 = (BgPlayerTraceInfo *)
                (**(code **)((longlong)*this->m_bgHandler + 0x20))
                          (this->m_bgHandler,this->m_ps->clientNum);
-      BgTrace::BgTrace(&local_1a0,pBVar7);
+      BgTrace::BgTrace(&local_1a0,pBVar5);
       local_1a0._padding_._4_4_ = local_1a0._padding_._4_4_ | 0x40;
       BgTrace::LegacyTraceHandler
-                (&local_1a0,PVar4,&local_148,&local_180,&local_170,this->m_bound,param_3,
-                 this->m_clipMask,this->m_ps);
+                (&local_1a0,worldId,&local_148,&local_180,&local_170,this->m_bound,ignorecollisionid
+                 ,this->m_clipMask,this->m_ps);
       local_1a0._padding_._4_4_ = local_1a0._padding_._4_4_ & 0xffffffbf;
       if (local_148.startsolid == false) {
-        fVar10 = WorldUpReferenceFrame::GetUpContribution(&this->m_refFrame,&local_148.normal);
-        if (fVar10 < fVar14) {
+        fVar8 = WorldUpReferenceFrame::GetUpContribution(&this->m_refFrame,&local_148.normal);
+        if (fVar8 < fVar12) {
           local_1a0._padding_._4_4_ = local_1a0._padding_._4_4_ | 0x40;
           local_180.v[0] = (local_170.v[0] - local_180.v[0]) * local_148.fraction + local_180.v[0];
           local_180.v[1] = (local_170.v[1] - local_180.v[1]) * local_148.fraction + local_180.v[1];
           local_180.v[2] = (local_170.v[2] - local_180.v[2]) * local_148.fraction + local_180.v[2];
-          fVar11 = -((local_170.v[1] - local_180.v[1]) * local_148.normal.v[1] +
-                     (local_170.v[0] - local_180.v[0]) * local_148.normal.v[0] +
-                    (local_170.v[2] - local_180.v[2]) * local_148.normal.v[2]);
+          fVar9 = -((local_170.v[1] - local_180.v[1]) * local_148.normal.v[1] +
+                    (local_170.v[0] - local_180.v[0]) * local_148.normal.v[0] +
+                   (local_170.v[2] - local_180.v[2]) * local_148.normal.v[2]);
           local_170.v[0] =
-               fVar11 * local_148.normal.v[0] + (local_170.v[0] - local_180.v[0]) + local_180.v[0];
+               fVar9 * local_148.normal.v[0] + (local_170.v[0] - local_180.v[0]) + local_180.v[0];
           local_170.v[1] =
-               fVar11 * local_148.normal.v[1] + (local_170.v[1] - local_180.v[1]) + local_180.v[1];
+               fVar9 * local_148.normal.v[1] + (local_170.v[1] - local_180.v[1]) + local_180.v[1];
           local_170.v[2] =
-               fVar11 * local_148.normal.v[2] + (local_170.v[2] - local_180.v[2]) + local_180.v[2];
+               fVar9 * local_148.normal.v[2] + (local_170.v[2] - local_180.v[2]) + local_180.v[2];
           BgTrace::LegacyTraceHandler
-                    (&local_1a0,PVar4,&local_148,&local_180,&local_170,this->m_bound,param_3,
-                     this->m_clipMask,this->m_ps);
-          fVar11 = fVar1;
-          fVar12 = fVar9;
+                    (&local_1a0,worldId,&local_148,&local_180,&local_170,this->m_bound,
+                     ignorecollisionid,this->m_clipMask,this->m_ps);
+          fVar9 = fVar1;
+          fVar10 = fVar7;
         }
         if (local_148.startsolid == false) {
           if (1.0 <= local_148.fraction) {
             return 1;
           }
-          param_2->v[0] = (local_170.v[0] - local_180.v[0]) * local_148.fraction + local_180.v[0];
-          param_2->v[1] = (local_170.v[1] - local_180.v[1]) * local_148.fraction + local_180.v[1];
-          param_2->v[2] = (local_170.v[2] - local_180.v[2]) * local_148.fraction + local_180.v[2];
+          outNewPos->v[0] = (local_170.v[0] - local_180.v[0]) * local_148.fraction + local_180.v[0];
+          outNewPos->v[1] = (local_170.v[1] - local_180.v[1]) * local_148.fraction + local_180.v[1];
+          outNewPos->v[2] = (local_170.v[2] - local_180.v[2]) * local_148.fraction + local_180.v[2];
           return 1;
         }
       }
     }
-    local_180.v[0] = fVar15 + local_180.v[0];
-    local_180.v[1] = fVar11 + local_180.v[1];
-    local_180.v[2] = fVar12 + local_180.v[2];
-    uVar8 = uVar8 + 1;
-    if (3 < uVar8) {
+    local_180.v[0] = fVar13 + local_180.v[0];
+    local_180.v[1] = fVar9 + local_180.v[1];
+    local_180.v[2] = fVar10 + local_180.v[2];
+    uVar6 = uVar6 + 1;
+    if (3 < uVar6) {
       return 0;
     }
   } while( true );
@@ -381,7 +382,7 @@ BGMovingPlatformSolver::GenerateProposedHeight
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 
-int __thiscall BGMovingPlatformSolver::FixPosition(BGMovingPlatformSolver *this,vec3_t *param_1)
+int __thiscall BGMovingPlatformSolver::FixPosition(BGMovingPlatformSolver *this,vec3_t *fixed)
 
 {
   float *pfVar1;
@@ -643,9 +644,9 @@ int __thiscall BGMovingPlatformSolver::FixPosition(BGMovingPlatformSolver *this,
                this->m_clipMask,this->m_ps);
     if ((local_198.startsolid == false) || (local_198.hitId == 0x7ff)) {
 LAB_14039ee84:
-      param_1->v[0] = local_1d8.v[0];
-      param_1->v[2] = local_1d8.v[2];
-      param_1->v[1] = local_1d8.v[1];
+      fixed->v[0] = local_1d8.v[0];
+      fixed->v[2] = local_1d8.v[2];
+      fixed->v[1] = local_1d8.v[1];
       return 1;
     }
     iVar8 = BGMovingPlatformClient::GetPlatformPenetration
@@ -698,20 +699,20 @@ LAB_14039ee84:
 void __thiscall BGMovingPlatformSolver::FixPositionZeroG(BGMovingPlatformSolver *this)
 
 {
-  vec3_t *pvVar1;
-  int iVar2;
+  vec3_t *pos;
+  int iVar1;
   undefined1 auStackY_88 [32];
   vec3_t local_28;
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_88;
-  pvVar1 = &this->m_transformedOrigin;
-  iVar2 = BGMovingPlatformClient::PenetrationEntityHandler
-                    (this->m_movingPlatforms,this->m_ps,pvVar1,this->m_bound,this->m_platformId,
+  pos = &this->m_transformedOrigin;
+  iVar1 = BGMovingPlatformClient::PenetrationEntityHandler
+                    (this->m_movingPlatforms,this->m_ps,pos,this->m_bound,this->m_platformId,
                      this->m_platformBrushId,&this->m_platformOrigin,&this->m_platformAngles,
                      this->m_clipMask,&local_28,true);
-  if (iVar2 != 0) {
-    pvVar1->v[0] = local_28.v[0] + pvVar1->v[0];
+  if (iVar1 != 0) {
+    pos->v[0] = local_28.v[0] + pos->v[0];
     (this->m_transformedOrigin).v[1] = local_28.v[1] + (this->m_transformedOrigin).v[1];
     (this->m_transformedOrigin).v[2] = local_28.v[2] + (this->m_transformedOrigin).v[2];
   }
@@ -730,8 +731,8 @@ void __thiscall BGMovingPlatformSolver::FixPositionZeroG(BGMovingPlatformSolver 
 
 void __thiscall
 BGMovingPlatformSolver::GetPushNormal
-          (BGMovingPlatformSolver *this,vec3_t *param_1,vec3_t *param_2,vec3_t *param_3,
-          vec3_t *param_4,vec3_t *param_5)
+          (BGMovingPlatformSolver *this,vec3_t *playerOrigin,vec3_t *origin,vec3_t *angles,
+          vec3_t *vel,vec3_t *outNormal)
 
 {
   float fVar1;
@@ -739,19 +740,19 @@ BGMovingPlatformSolver::GetPushNormal
   float fVar3;
   undefined1 auVar4 [16];
   
-  param_5->v[0] = param_4->v[0];
-  param_5->v[1] = param_4->v[1];
-  param_5->v[2] = param_4->v[2];
-  TraceBrushEntityHandlerShared(this,(trace_t *)0x0,param_5,param_1,param_2,param_2,param_3,1);
-  fVar1 = param_5->v[0];
-  auVar4 = ZEXT416((uint)SQRT(fVar1 * fVar1 + param_5->v[1] * param_5->v[1] +
-                              param_5->v[2] * param_5->v[2]));
+  outNormal->v[0] = vel->v[0];
+  outNormal->v[1] = vel->v[1];
+  outNormal->v[2] = vel->v[2];
+  TraceBrushEntityHandlerShared(this,(trace_t *)0x0,outNormal,playerOrigin,origin,origin,angles,1);
+  fVar1 = outNormal->v[0];
+  auVar4 = ZEXT416((uint)SQRT(fVar1 * fVar1 + outNormal->v[1] * outNormal->v[1] +
+                              outNormal->v[2] * outNormal->v[2]));
   auVar2 = vcmpss_avx(auVar4,ZEXT416(0x80000000),2);
   auVar2 = vblendvps_avx(auVar4,SUB6416(ZEXT464(0x3f800000),0),auVar2);
   fVar3 = 1.0 / auVar2._0_4_;
-  param_5->v[0] = fVar1 * fVar3;
-  param_5->v[1] = fVar3 * param_5->v[1];
-  param_5->v[2] = fVar3 * param_5->v[2];
+  outNormal->v[0] = fVar1 * fVar3;
+  outNormal->v[1] = fVar3 * outNormal->v[1];
+  outNormal->v[2] = fVar3 * outNormal->v[2];
   return;
 }
 
@@ -765,12 +766,12 @@ BGMovingPlatformSolver::GetPushNormal
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __thiscall
-BGMovingPlatformSolver::GetTransformedOrigin(BGMovingPlatformSolver *this,vec3_t *param_1)
+BGMovingPlatformSolver::GetTransformedOrigin(BGMovingPlatformSolver *this,vec3_t *outOrigin)
 
 {
-  param_1->v[0] = (this->m_transformedOrigin).v[0];
-  param_1->v[1] = (this->m_transformedOrigin).v[1];
-  param_1->v[2] = (this->m_transformedOrigin).v[2];
+  outOrigin->v[0] = (this->m_transformedOrigin).v[0];
+  outOrigin->v[1] = (this->m_transformedOrigin).v[1];
+  outOrigin->v[2] = (this->m_transformedOrigin).v[2];
   return;
 }
 
@@ -811,15 +812,15 @@ bool __thiscall BGMovingPlatformSolver::TransformOriginForPushNew(BGMovingPlatfo
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 
 bool __thiscall
-BGMovingPlatformSolver::GenericPenetrationSolver(BGMovingPlatformSolver *this,vec3_t *param_1)
+BGMovingPlatformSolver::GenericPenetrationSolver(BGMovingPlatformSolver *this,vec3_t *basePosition)
 
 {
   float fVar1;
-  playerState_s *ppVar2;
-  bool bVar3;
-  Physics_WorldId PVar4;
-  int iVar5;
-  BgPlayerTraceInfo *pBVar6;
+  playerState_s *ps;
+  bool bVar2;
+  Physics_WorldId worldId;
+  int iVar3;
+  BgPlayerTraceInfo *playerInfo;
   undefined1 auStackY_118 [32];
   BgTrace local_c8;
   vec3_t local_a8;
@@ -828,35 +829,35 @@ BGMovingPlatformSolver::GenericPenetrationSolver(BGMovingPlatformSolver *this,ve
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_118;
-  (this->m_transformedOrigin).v[0] = param_1->v[0];
-  (this->m_transformedOrigin).v[1] = param_1->v[1];
-  (this->m_transformedOrigin).v[2] = param_1->v[2];
-  PVar4 = (**(code **)((longlong)*this->m_bgHandler + 0xf8))();
-  pBVar6 = (BgPlayerTraceInfo *)
-           (**(code **)((longlong)*this->m_bgHandler + 0x20))
-                     (this->m_bgHandler,this->m_ps->clientNum);
-  BgTrace::BgTrace(&local_c8,pBVar6);
+  (this->m_transformedOrigin).v[0] = basePosition->v[0];
+  (this->m_transformedOrigin).v[1] = basePosition->v[1];
+  (this->m_transformedOrigin).v[2] = basePosition->v[2];
+  worldId = (**(code **)((longlong)*this->m_bgHandler + 0xf8))();
+  playerInfo = (BgPlayerTraceInfo *)
+               (**(code **)((longlong)*this->m_bgHandler + 0x20))
+                         (this->m_bgHandler,this->m_ps->clientNum);
+  BgTrace::BgTrace(&local_c8,playerInfo);
   BgTrace::LegacyTraceHandler
-            (&local_c8,PVar4,&local_88,param_1,param_1,this->m_bound,this->m_ps->clientNum,
-             this->m_clipMask,this->m_ps);
+            (&local_c8,worldId,&local_88,basePosition,basePosition,this->m_bound,
+             this->m_ps->clientNum,this->m_clipMask,this->m_ps);
   if ((local_88.startsolid == false) && (local_88.allsolid == false)) {
 LAB_1403a0083:
-    bVar3 = true;
+    bVar2 = true;
   }
   else {
     local_88.closestPointsPenetration = local_88.closestPointsPenetration + 0.125;
     local_98.v[0] = local_88.closestPointsPenetration * local_88.normal.v[0];
     local_98.v[2] = local_88.closestPointsPenetration * local_88.normal.v[2];
-    local_a8.v[0] = local_98.v[0] + param_1->v[0];
+    local_a8.v[0] = local_98.v[0] + basePosition->v[0];
     local_98.v[1] = local_88.closestPointsPenetration * local_88.normal.v[1];
-    local_a8.v[2] = local_98.v[2] + param_1->v[2];
-    local_a8.v[1] = local_98.v[1] + param_1->v[1];
-    iVar5 = BGMovingPlatforms::DoesPenetractionExceedBounds(this->m_bound,&local_98);
-    ppVar2 = this->m_ps;
-    if (iVar5 == 0) {
+    local_a8.v[2] = local_98.v[2] + basePosition->v[2];
+    local_a8.v[1] = local_98.v[1] + basePosition->v[1];
+    iVar3 = BGMovingPlatforms::DoesPenetractionExceedBounds(this->m_bound,&local_98);
+    ps = this->m_ps;
+    if (iVar3 == 0) {
       BgTrace::LegacyTraceHandler
-                (&local_c8,PVar4,&local_88,&local_a8,&local_a8,this->m_bound,ppVar2->clientNum,
-                 this->m_clipMask,ppVar2);
+                (&local_c8,worldId,&local_88,&local_a8,&local_a8,this->m_bound,ps->clientNum,
+                 this->m_clipMask,ps);
       if ((local_88.allsolid == false) && (local_88.startsolid == false)) {
         (this->m_transformedOrigin).v[0] = local_a8.v[0];
         (this->m_transformedOrigin).v[2] = local_a8.v[2];
@@ -866,22 +867,22 @@ LAB_1403a0083:
     }
     else {
       BgTrace::LegacyTraceHandler
-                (&local_c8,PVar4,&local_88,param_1,&local_a8,this->m_bound,this->m_platformId,
-                 this->m_clipMask & 0xfdffbfff,ppVar2);
+                (&local_c8,worldId,&local_88,basePosition,&local_a8,this->m_bound,this->m_platformId
+                 ,this->m_clipMask & 0xfdffbfff,ps);
       if ((local_88.allsolid == false) && (local_88.startsolid == false)) {
         (this->m_transformedOrigin).v[0] =
-             (local_a8.v[0] - param_1->v[0]) * local_88.fraction + param_1->v[0];
-        fVar1 = param_1->v[2];
+             (local_a8.v[0] - basePosition->v[0]) * local_88.fraction + basePosition->v[0];
+        fVar1 = basePosition->v[2];
         (this->m_transformedOrigin).v[1] =
-             (local_a8.v[1] - param_1->v[1]) * local_88.fraction + param_1->v[1];
+             (local_a8.v[1] - basePosition->v[1]) * local_88.fraction + basePosition->v[1];
         (this->m_transformedOrigin).v[2] =
-             (local_a8.v[2] - fVar1) * local_88.fraction + param_1->v[2];
+             (local_a8.v[2] - fVar1) * local_88.fraction + basePosition->v[2];
         goto LAB_1403a0083;
       }
     }
-    bVar3 = false;
+    bVar2 = false;
   }
-  return bVar3;
+  return bVar2;
 }
 
 
@@ -909,13 +910,13 @@ int __thiscall BGMovingPlatformSolver::TransformOriginForPush(BGMovingPlatformSo
   char cVar7;
   int iVar8;
   uint uVar9;
-  vec3_t *pvVar10;
-  float fVar11;
-  undefined1 auVar12 [16];
+  vec3_t *start;
+  float fVar10;
+  undefined1 auVar11 [16];
+  undefined1 auVar12 [64];
   undefined1 auVar13 [64];
-  undefined1 auVar14 [64];
   undefined1 auStackY_208 [32];
-  vec3_t *pvVar15;
+  vec3_t *brushAngles;
   float local_1c0;
   float fStack_1bc;
   undefined4 local_1b8;
@@ -938,14 +939,14 @@ int __thiscall BGMovingPlatformSolver::TransformOriginForPush(BGMovingPlatformSo
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARMPBOOL_movingPlatformUseNewPenetrationSolver);
   if ((pdVar5->current).enabled == false) {
-    pvVar15 = &this->m_platformAngles;
-    fVar11 = (this->m_platformOldAngles).v[0] - pvVar15->v[0];
+    brushAngles = &this->m_platformAngles;
+    fVar10 = (this->m_platformOldAngles).v[0] - brushAngles->v[0];
     fVar3 = (this->m_platformOldAngles).v[1] - (this->m_platformAngles).v[1];
     fVar4 = (this->m_platformOldAngles).v[2] - (this->m_platformAngles).v[2];
-    auVar13 = ZEXT464(0x3f800000);
+    auVar12 = ZEXT464(0x3f800000);
     local_1b0.v[0] = (this->m_playerCurrentOrigin).v[0];
-    auVar14 = ZEXT464(0x80000000);
-    if (fVar3 * fVar3 + fVar11 * fVar11 + fVar4 * fVar4 <= 1.0000001e-06) {
+    auVar13 = ZEXT464(0x80000000);
+    if (fVar3 * fVar3 + fVar10 * fVar10 + fVar4 * fVar4 <= 1.0000001e-06) {
       local_1b0.v[1] = (this->m_playerCurrentOrigin).v[1];
       local_1b0.v[2] = (this->m_playerCurrentOrigin).v[2];
       if (((((uint)local_1b0.v[0] & 0x7f800000) == 0x7f800000) ||
@@ -976,14 +977,14 @@ int __thiscall BGMovingPlatformSolver::TransformOriginForPush(BGMovingPlatformSo
       local_190.v[1] = fStack_1bc + (this->m_playerCurrentOrigin).v[1];
       local_190.v[0] = local_1c0 + (this->m_playerCurrentOrigin).v[0];
       local_190.v[2] = (float)local_1b8 + (this->m_playerCurrentOrigin).v[2];
-      auVar12 = ZEXT416((uint)SQRT(fStack_1bc * fStack_1bc + local_1c0 * local_1c0 +
+      auVar11 = ZEXT416((uint)SQRT(fStack_1bc * fStack_1bc + local_1c0 * local_1c0 +
                                    (float)local_1b8 * (float)local_1b8));
-      auVar2 = vcmpss_avx(auVar12,auVar14._0_16_,2);
-      auVar2 = vblendvps_avx(auVar12,auVar13._0_16_,auVar2);
-      fVar11 = auVar13._0_4_ / auVar2._0_4_;
-      local_1c0 = local_1c0 * fVar11;
-      fStack_1bc = fStack_1bc * fVar11;
-      local_1b8 = (float)local_1b8 * fVar11;
+      auVar2 = vcmpss_avx(auVar11,auVar13._0_16_,2);
+      auVar2 = vblendvps_avx(auVar11,auVar12._0_16_,auVar2);
+      fVar10 = auVar12._0_4_ / auVar2._0_4_;
+      local_1c0 = local_1c0 * fVar10;
+      fStack_1bc = fStack_1bc * fVar10;
+      local_1b8 = (float)local_1b8 * fVar10;
       if (((((uint)local_1c0 & 0x7f800000) == 0x7f800000) ||
           (((uint)fStack_1bc & 0x7f800000) == 0x7f800000)) ||
          ((local_1b8 & 0x7f800000) == 0x7f800000)) {
@@ -996,21 +997,21 @@ int __thiscall BGMovingPlatformSolver::TransformOriginForPush(BGMovingPlatformSo
       local_180[0]._0_4_ = (this->m_playerCurrentOrigin).v[0] - local_1c0 * 20.0;
       local_180[0]._4_4_ = (this->m_playerCurrentOrigin).v[1] - fStack_1bc * 20.0;
       local_180[0]._8_4_ = (this->m_playerCurrentOrigin).v[2] - (float)local_1b8 * 20.0;
-      fVar11 = WorldUpReferenceFrame::GetUpContribution
+      fVar10 = WorldUpReferenceFrame::GetUpContribution
                          (&this->m_refFrame,&this->m_playerCurrentOrigin);
-      WorldUpReferenceFrame::SetUpContribution(&this->m_refFrame,fVar11,&local_190);
-      fVar11 = WorldUpReferenceFrame::GetUpContribution(&this->m_refFrame,&local_190);
-      WorldUpReferenceFrame::SetUpContribution(&this->m_refFrame,fVar11,local_180);
+      WorldUpReferenceFrame::SetUpContribution(&this->m_refFrame,fVar10,&local_190);
+      fVar10 = WorldUpReferenceFrame::GetUpContribution(&this->m_refFrame,&local_190);
+      WorldUpReferenceFrame::SetUpContribution(&this->m_refFrame,fVar10,local_180);
       TraceBrushEntityHandlerShared
-                (this,&local_f8,(vec3_t *)0x0,&local_190,local_180,pvVar1,pvVar15,0);
-      if ((local_f8.allsolid != false) || (auVar13._0_4_ <= local_f8.fraction)) {
+                (this,&local_f8,(vec3_t *)0x0,&local_190,local_180,pvVar1,brushAngles,0);
+      if ((local_f8.allsolid != false) || (auVar12._0_4_ <= local_f8.fraction)) {
         AnglesToAxis(&this->m_platformOldAngles,(tmat33_t<vec3_t> *)&local_158);
         local_158._36_4_ = pvVar1->v[0];
         local_158._40_4_ = (this->m_platformOldOrigin).v[1];
         local_158._44_4_ = (this->m_platformOldOrigin).v[2];
         MatrixInverseOrthogonal43(&local_158,&local_128);
         MatrixTransformVector43(&this->m_playerCurrentOrigin,&local_128,&local_168);
-        AnglesToAxis(pvVar15,(tmat33_t<vec3_t> *)&local_158);
+        AnglesToAxis(brushAngles,(tmat33_t<vec3_t> *)&local_158);
         local_1b0.v[0] =
              local_168.v[0] * (float)local_158._0_4_ + local_168.v[1] * (float)local_158._12_4_ +
              local_168.v[2] * (float)local_158._24_4_;
@@ -1069,22 +1070,22 @@ int __thiscall BGMovingPlatformSolver::TransformOriginForPush(BGMovingPlatformSo
     fStack_1bc = local_1a0.v[1];
     local_1b8 = local_1a0.v[2];
     if (cVar7 == '\0') {
-      pvVar10 = &local_1b0;
+      start = &local_1b0;
     }
     else {
-      pvVar10 = &this->m_playerCurrentOrigin;
-      pvVar15 = &this->m_platformOldAngles;
+      start = &this->m_playerCurrentOrigin;
+      brushAngles = &this->m_platformOldAngles;
     }
     TraceBrushEntityHandlerShared
-              (this,(trace_t *)0x0,(vec3_t *)&local_1c0,pvVar10,pvVar1,pvVar1,pvVar15,1);
-    auVar12 = ZEXT416((uint)SQRT(fStack_1bc * fStack_1bc + local_1c0 * local_1c0 +
+              (this,(trace_t *)0x0,(vec3_t *)&local_1c0,start,pvVar1,pvVar1,brushAngles,1);
+    auVar11 = ZEXT416((uint)SQRT(fStack_1bc * fStack_1bc + local_1c0 * local_1c0 +
                                  (float)local_1b8 * (float)local_1b8));
-    auVar2 = vcmpss_avx(auVar12,auVar14._0_16_,2);
-    auVar2 = vblendvps_avx(auVar12,auVar13._0_16_,auVar2);
-    fVar11 = auVar13._0_4_ / auVar2._0_4_;
-    local_1c0 = local_1c0 * fVar11;
-    local_1b8 = (float)local_1b8 * fVar11;
-    fStack_1bc = fStack_1bc * fVar11;
+    auVar2 = vcmpss_avx(auVar11,auVar13._0_16_,2);
+    auVar2 = vblendvps_avx(auVar11,auVar12._0_16_,auVar2);
+    fVar10 = auVar12._0_4_ / auVar2._0_4_;
+    local_1c0 = local_1c0 * fVar10;
+    local_1b8 = (float)local_1b8 * fVar10;
+    fStack_1bc = fStack_1bc * fVar10;
     if (((((uint)local_1c0 & 0x7f800000) == 0x7f800000) ||
         (((uint)fStack_1bc & 0x7f800000) == 0x7f800000)) || ((local_1b8 & 0x7f800000) == 0x7f800000)
        ) {
@@ -1104,22 +1105,22 @@ int __thiscall BGMovingPlatformSolver::TransformOriginForPush(BGMovingPlatformSo
                          "( !IS_NAN( ( normal )[0] ) && !IS_NAN( ( normal )[1] ) && !IS_NAN( ( normal )[2] ) )"
                          ,"%s");
     }
-    auVar12 = ZEXT416((uint)SQRT(fStack_1bc * fStack_1bc + local_1c0 * local_1c0 +
+    auVar11 = ZEXT416((uint)SQRT(fStack_1bc * fStack_1bc + local_1c0 * local_1c0 +
                                  (float)local_1b8 * (float)local_1b8));
-    auVar2 = vcmpss_avx(auVar12,auVar14._0_16_,2);
-    auVar2 = vblendvps_avx(auVar12,auVar13._0_16_,auVar2);
-    fVar11 = auVar13._0_4_ / auVar2._0_4_;
-    local_1c0 = local_1c0 * fVar11;
-    local_1b8 = (float)local_1b8 * fVar11;
-    fStack_1bc = fStack_1bc * fVar11;
+    auVar2 = vcmpss_avx(auVar11,auVar13._0_16_,2);
+    auVar2 = vblendvps_avx(auVar11,auVar12._0_16_,auVar2);
+    fVar10 = auVar12._0_4_ / auVar2._0_4_;
+    local_1c0 = local_1c0 * fVar10;
+    local_1b8 = (float)local_1b8 * fVar10;
+    fStack_1bc = fStack_1bc * fVar10;
     WorldUpReferenceFrame::SetUpContribution(&this->m_refFrame,0.0,&local_1a0);
-    fVar11 = fStack_1bc * local_1a0.v[1] + local_1c0 * local_1a0.v[0] +
+    fVar10 = fStack_1bc * local_1a0.v[1] + local_1c0 * local_1a0.v[0] +
              (float)local_1b8 * local_1a0.v[2];
-    (this->m_transformedOrigin).v[0] = local_1c0 * fVar11 + local_1b0.v[0];
-    (this->m_transformedOrigin).v[2] = (float)local_1b8 * fVar11 + local_1b0.v[2];
-    (this->m_transformedOrigin).v[1] = fStack_1bc * fVar11 + local_1b0.v[1];
-    fVar11 = WorldUpReferenceFrame::GetUpContribution(&this->m_refFrame,&local_1b0);
-    WorldUpReferenceFrame::SetUpContribution(&this->m_refFrame,fVar11,&this->m_transformedOrigin);
+    (this->m_transformedOrigin).v[0] = local_1c0 * fVar10 + local_1b0.v[0];
+    (this->m_transformedOrigin).v[2] = (float)local_1b8 * fVar10 + local_1b0.v[2];
+    (this->m_transformedOrigin).v[1] = fStack_1bc * fVar10 + local_1b0.v[1];
+    fVar10 = WorldUpReferenceFrame::GetUpContribution(&this->m_refFrame,&local_1b0);
+    WorldUpReferenceFrame::SetUpContribution(&this->m_refFrame,fVar10,&this->m_transformedOrigin);
     if (((((uint)(this->m_transformedOrigin).v[0] & 0x7f800000) == 0x7f800000) ||
         (((uint)(this->m_transformedOrigin).v[1] & 0x7f800000) == 0x7f800000)) ||
        (((uint)(this->m_transformedOrigin).v[2] & 0x7f800000) == 0x7f800000)) {
@@ -1163,13 +1164,13 @@ int __thiscall BGMovingPlatformSolver::TransformOriginForPush(BGMovingPlatformSo
 int __thiscall BGMovingPlatformSolver::TransformOriginZeroG(BGMovingPlatformSolver *this)
 
 {
-  vec3_t *pvVar1;
+  vec3_t *angles;
+  float fVar1;
   float fVar2;
-  float fVar3;
-  int iVar4;
+  int iVar3;
+  float fVar4;
   float fVar5;
   float fVar6;
-  float fVar7;
   undefined1 auStackY_128 [32];
   vec3_t local_c8;
   tmat43_t<vec3_t> local_b8;
@@ -1177,14 +1178,14 @@ int __thiscall BGMovingPlatformSolver::TransformOriginZeroG(BGMovingPlatformSolv
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_128;
-  pvVar1 = &this->m_platformAngles;
-  fVar6 = (this->m_platformOldAngles).v[0] - pvVar1->v[0];
-  fVar7 = (this->m_platformOldAngles).v[1] - (this->m_platformAngles).v[1];
-  fVar5 = (this->m_platformOldAngles).v[2] - (this->m_platformAngles).v[2];
-  if (fVar7 * fVar7 + fVar6 * fVar6 + fVar5 * fVar5 <= 1.0000001e-06) {
-    fVar6 = (this->m_playerCurrentOrigin).v[0];
-    fVar7 = (this->m_playerCurrentOrigin).v[1];
-    fVar5 = (this->m_playerCurrentOrigin).v[2];
+  angles = &this->m_platformAngles;
+  fVar5 = (this->m_platformOldAngles).v[0] - angles->v[0];
+  fVar6 = (this->m_platformOldAngles).v[1] - (this->m_platformAngles).v[1];
+  fVar4 = (this->m_platformOldAngles).v[2] - (this->m_platformAngles).v[2];
+  if (fVar6 * fVar6 + fVar5 * fVar5 + fVar4 * fVar4 <= 1.0000001e-06) {
+    fVar5 = (this->m_playerCurrentOrigin).v[0];
+    fVar6 = (this->m_playerCurrentOrigin).v[1];
+    fVar4 = (this->m_playerCurrentOrigin).v[2];
   }
   else {
     AnglesToAxis(&this->m_platformOldAngles,(tmat33_t<vec3_t> *)&local_b8);
@@ -1193,25 +1194,25 @@ int __thiscall BGMovingPlatformSolver::TransformOriginZeroG(BGMovingPlatformSolv
     local_b8._44_4_ = (this->m_platformOldOrigin).v[2];
     MatrixInverseOrthogonal43(&local_b8,&local_88);
     MatrixTransformVector43(&this->m_playerCurrentOrigin,&local_88,&local_c8);
-    AnglesToAxis(pvVar1,(tmat33_t<vec3_t> *)&local_b8);
-    fVar6 = local_c8.v[0] * (float)local_b8._0_4_ + local_c8.v[1] * (float)local_b8._12_4_ +
+    AnglesToAxis(angles,(tmat33_t<vec3_t> *)&local_b8);
+    fVar5 = local_c8.v[0] * (float)local_b8._0_4_ + local_c8.v[1] * (float)local_b8._12_4_ +
             local_c8.v[2] * (float)local_b8._24_4_ + (this->m_platformOldOrigin).v[0];
-    fVar7 = local_c8.v[0] * (float)local_b8._4_4_ + local_c8.v[1] * (float)local_b8._16_4_ +
+    fVar6 = local_c8.v[0] * (float)local_b8._4_4_ + local_c8.v[1] * (float)local_b8._16_4_ +
             local_c8.v[2] * (float)local_b8._28_4_ + (this->m_platformOldOrigin).v[1];
-    fVar5 = local_c8.v[0] * (float)local_b8._8_4_ + local_c8.v[1] * (float)local_b8._20_4_ +
+    fVar4 = local_c8.v[0] * (float)local_b8._8_4_ + local_c8.v[1] * (float)local_b8._20_4_ +
             local_c8.v[2] * (float)local_b8._32_4_ + (this->m_platformOldOrigin).v[2];
   }
-  fVar2 = (this->m_platformOrigin).v[1];
-  fVar3 = (this->m_platformOrigin).v[2];
+  fVar1 = (this->m_platformOrigin).v[1];
+  fVar2 = (this->m_platformOrigin).v[2];
   (this->m_transformedOrigin).v[0] =
-       ((this->m_platformOrigin).v[0] - (this->m_platformOldOrigin).v[0]) + fVar6;
-  (this->m_transformedOrigin).v[1] = (fVar2 - (this->m_platformOldOrigin).v[1]) + fVar7;
-  (this->m_transformedOrigin).v[2] = (fVar3 - (this->m_platformOldOrigin).v[2]) + fVar5;
-  iVar4 = BGMovingPlatformClient::PenetrationEntityHandler
+       ((this->m_platformOrigin).v[0] - (this->m_platformOldOrigin).v[0]) + fVar5;
+  (this->m_transformedOrigin).v[1] = (fVar1 - (this->m_platformOldOrigin).v[1]) + fVar6;
+  (this->m_transformedOrigin).v[2] = (fVar2 - (this->m_platformOldOrigin).v[2]) + fVar4;
+  iVar3 = BGMovingPlatformClient::PenetrationEntityHandler
                     (this->m_movingPlatforms,this->m_ps,&this->m_transformedOrigin,this->m_bound,
-                     this->m_platformId,this->m_platformBrushId,&this->m_platformOrigin,pvVar1,
+                     this->m_platformId,this->m_platformBrushId,&this->m_platformOrigin,angles,
                      this->m_clipMask,&local_c8,true);
-  if (iVar4 != 0) {
+  if (iVar3 != 0) {
     (this->m_transformedOrigin).v[0] = local_c8.v[0] + (this->m_transformedOrigin).v[0];
     (this->m_transformedOrigin).v[1] = local_c8.v[1] + (this->m_transformedOrigin).v[1];
     (this->m_transformedOrigin).v[2] = local_c8.v[2] + (this->m_transformedOrigin).v[2];
@@ -1240,14 +1241,14 @@ int __thiscall BGMovingPlatformSolver::JitterPoint(BGMovingPlatformSolver *this)
 {
   char cVar1;
   int iVar2;
-  Physics_WorldId PVar3;
-  Physics_WorldId PVar4;
-  BgPlayerTraceInfo *pBVar5;
-  uint uVar6;
-  ulonglong uVar7;
+  Physics_WorldId worldId;
+  Physics_WorldId worldId_00;
+  BgPlayerTraceInfo *pBVar3;
+  uint uVar4;
+  ulonglong uVar5;
+  float fVar6;
+  float fVar7;
   float fVar8;
-  float fVar9;
-  float fVar10;
   undefined1 auStackY_198 [32];
   BgTrace local_148;
   vec3_t local_128;
@@ -1266,43 +1267,43 @@ int __thiscall BGMovingPlatformSolver::JitterPoint(BGMovingPlatformSolver *this)
   if ((iVar2 != 1) && (iVar2 != 8)) {
     cVar1 = (**(code **)((longlong)*this->m_bgHandler + 0x1b8))();
     if (cVar1 == '\0') {
-      PVar3 = (**(code **)((longlong)*this->m_bgHandler + 0xf8))();
+      worldId = (**(code **)((longlong)*this->m_bgHandler + 0xf8))();
       memset(&local_108,0,0x58);
-      uVar7 = 0;
+      uVar5 = 0;
       local_108.hitId = 0x7ff;
       if (g_correctAllSolidDeltasCount != 0) {
-        fVar9 = 1.0;
-        fVar10 = 0.25;
+        fVar7 = 1.0;
+        fVar8 = 0.25;
         do {
           local_128.v[0] =
-               (this->m_transformedOrigin).v[0] + *(float *)(&CorrectSolidDeltas + uVar7 * 0xc);
-          local_128.v[1] = (float)(&DAT_143cc7534)[uVar7 * 3] + (this->m_transformedOrigin).v[1];
-          local_128.v[2] = (float)(&DAT_143cc7538)[uVar7 * 3] + (this->m_transformedOrigin).v[2];
+               (this->m_transformedOrigin).v[0] + *(float *)(&CorrectSolidDeltas + uVar5 * 0xc);
+          local_128.v[1] = (float)(&DAT_143cc7534)[uVar5 * 3] + (this->m_transformedOrigin).v[1];
+          local_128.v[2] = (float)(&DAT_143cc7538)[uVar5 * 3] + (this->m_transformedOrigin).v[2];
           iVar2 = this->m_ps->clientNum;
-          pBVar5 = (BgPlayerTraceInfo *)
+          pBVar3 = (BgPlayerTraceInfo *)
                    (**(code **)((longlong)*this->m_bgHandler + 0x20))(this->m_bgHandler,iVar2);
-          BgTrace::BgTrace(&local_148,pBVar5);
-          PVar4 = (**(code **)((longlong)*this->m_bgHandler + 0xf8))();
+          BgTrace::BgTrace(&local_148,pBVar3);
+          worldId_00 = (**(code **)((longlong)*this->m_bgHandler + 0xf8))();
           local_148._padding_._4_4_ = local_148._padding_._4_4_ | 0x40;
           BgTrace::LegacyTraceHandler
-                    (&local_148,PVar4,&local_a8,&local_128,&local_128,this->m_bound,iVar2,
+                    (&local_148,worldId_00,&local_a8,&local_128,&local_128,this->m_bound,iVar2,
                      this->m_clipMask,this->m_ps);
-          uVar6 = 0x7ff;
+          uVar4 = 0x7ff;
           if (local_a8.startsolid != false) {
-            uVar6 = local_a8.hitId;
+            uVar4 = local_a8.hitId;
           }
-          if (uVar6 == 0x7ff) {
+          if (uVar4 == 0x7ff) {
             local_118._0_8_ = CONCAT44(local_128.v[1],local_128.v[0]);
             local_118.v[2] = local_128.v[2];
-            fVar8 = WorldUpReferenceFrame::GetUpContribution(&this->m_refFrame,&local_118);
+            fVar6 = WorldUpReferenceFrame::GetUpContribution(&this->m_refFrame,&local_118);
             WorldUpReferenceFrame::SetUpContribution
-                      (&this->m_refFrame,(fVar8 - fVar9) - fVar10,&local_128);
-            pBVar5 = (BgPlayerTraceInfo *)
+                      (&this->m_refFrame,(fVar6 - fVar7) - fVar8,&local_128);
+            pBVar3 = (BgPlayerTraceInfo *)
                      (**(code **)((longlong)*this->m_bgHandler + 0x20))
                                (this->m_bgHandler,this->m_ps->clientNum);
-            BgTrace::BgTrace(&local_148,pBVar5);
+            BgTrace::BgTrace(&local_148,pBVar3);
             BgTrace::LegacyTraceHandler
-                      (&local_148,PVar3,&local_108,&local_118,&local_128,this->m_bound,
+                      (&local_148,worldId,&local_108,&local_118,&local_128,this->m_bound,
                        this->m_ps->clientNum,this->m_clipMask,this->m_ps);
             if (local_108.startsolid == false) {
               (this->m_transformedOrigin).v[0] =
@@ -1314,9 +1315,9 @@ int __thiscall BGMovingPlatformSolver::JitterPoint(BGMovingPlatformSolver *this)
               return 1;
             }
           }
-          uVar6 = (int)uVar7 + 1;
-          uVar7 = (ulonglong)uVar6;
-        } while (uVar6 < g_correctAllSolidDeltasCount);
+          uVar4 = (int)uVar5 + 1;
+          uVar5 = (ulonglong)uVar4;
+        } while (uVar4 < g_correctAllSolidDeltasCount);
       }
       iVar2 = PositionTrace(this,&this->m_transformedOrigin,this->m_ps->clientNum,(trace_t *)0x0);
       this->m_failedTraceHitId = iVar2;
@@ -1348,39 +1349,39 @@ int __thiscall BGMovingPlatformSolver::JitterPoint(BGMovingPlatformSolver *this)
 
 int __thiscall
 BGMovingPlatformSolver::PositionTrace
-          (BGMovingPlatformSolver *this,vec3_t *param_1,int param_2,trace_t *param_3)
+          (BGMovingPlatformSolver *this,vec3_t *pos,int ignorecollisionid,trace_t *trace)
 
 {
-  Physics_WorldId PVar1;
-  uint uVar2;
-  BgPlayerTraceInfo *pBVar3;
-  trace_t *ptVar4;
+  Physics_WorldId worldId;
+  uint uVar1;
+  BgPlayerTraceInfo *playerInfo;
+  trace_t *results;
   undefined1 auStackY_108 [32];
   BgTrace local_b8;
   trace_t local_98;
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_108;
-  ptVar4 = &local_98;
-  if (param_3 != (trace_t *)0x0) {
-    ptVar4 = param_3;
+  results = &local_98;
+  if (trace != (trace_t *)0x0) {
+    results = trace;
   }
-  pBVar3 = (BgPlayerTraceInfo *)
-           (**(code **)((longlong)*this->m_bgHandler + 0x20))
-                     (this->m_bgHandler,this->m_ps->clientNum);
-  BgTrace::BgTrace(&local_b8,pBVar3);
-  PVar1 = (**(code **)((longlong)*this->m_bgHandler + 0xf8))();
+  playerInfo = (BgPlayerTraceInfo *)
+               (**(code **)((longlong)*this->m_bgHandler + 0x20))
+                         (this->m_bgHandler,this->m_ps->clientNum);
+  BgTrace::BgTrace(&local_b8,playerInfo);
+  worldId = (**(code **)((longlong)*this->m_bgHandler + 0xf8))();
   local_b8._padding_._4_4_ = local_b8._padding_._4_4_ | 0x40;
   BgTrace::LegacyTraceHandler
-            (&local_b8,PVar1,ptVar4,param_1,param_1,this->m_bound,param_2,this->m_clipMask,
+            (&local_b8,worldId,results,pos,pos,this->m_bound,ignorecollisionid,this->m_clipMask,
              this->m_ps);
-  if (ptVar4->startsolid == false) {
-    uVar2 = 0x7ff;
+  if (results->startsolid == false) {
+    uVar1 = 0x7ff;
   }
   else {
-    uVar2 = ptVar4->hitId;
+    uVar1 = results->hitId;
   }
-  return uVar2;
+  return uVar1;
 }
 
 
@@ -1476,43 +1477,43 @@ int __thiscall BGMovingPlatformSolver::TransformOriginDefault(BGMovingPlatformSo
 
 bool __thiscall
 BGMovingPlatformSolver::ValidateFinalPositionVsStaticWorld
-          (BGMovingPlatformSolver *this,bool param_1)
+          (BGMovingPlatformSolver *this,bool forceTest)
 
 {
-  vec3_t *pvVar1;
-  dvar_t *pdVar2;
-  bool bVar3;
-  Physics_WorldId PVar4;
-  BgPlayerTraceInfo *pBVar5;
+  vec3_t *end;
+  dvar_t *pdVar1;
+  bool bVar2;
+  Physics_WorldId worldId;
+  BgPlayerTraceInfo *playerInfo;
   undefined1 auStackY_f8 [32];
   BgTrace local_a8;
   trace_t local_88;
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_f8;
-  bVar3 = BGMovingPlatformPS::UseRockingMoverWallFix2();
-  pdVar2 = DVARBOOL_playerCharacterCollisionVehicleJumpWallFix;
-  if (!bVar3) {
-    param_1 = false;
+  bVar2 = BGMovingPlatformPS::UseRockingMoverWallFix2();
+  pdVar1 = DVARBOOL_playerCharacterCollisionVehicleJumpWallFix;
+  if (!bVar2) {
+    forceTest = false;
   }
   if (DVARBOOL_playerCharacterCollisionVehicleJumpWallFix != (dvar_t *)0x0) {
     Dvar_CheckFrontendServerThread(DVARBOOL_playerCharacterCollisionVehicleJumpWallFix);
-    if ((((pdVar2->current).enabled != false) &&
-        (bVar3 = Com_GameMode_SupportsFeature(POST_LAUNCH_MP_ONLY_COLLISION_FIXES), bVar3)) &&
-       ((pvVar1 = &this->m_transformedOrigin, pvVar1->v[0] != (this->m_playerCurrentOrigin).v[0] ||
+    if ((((pdVar1->current).enabled != false) &&
+        (bVar2 = Com_GameMode_SupportsFeature(POST_LAUNCH_MP_ONLY_COLLISION_FIXES), bVar2)) &&
+       ((end = &this->m_transformedOrigin, end->v[0] != (this->m_playerCurrentOrigin).v[0] ||
         ((((this->m_transformedOrigin).v[1] != (this->m_playerCurrentOrigin).v[1] ||
           ((this->m_transformedOrigin).v[2] != (this->m_playerCurrentOrigin).v[2])) ||
-         (param_1 != false)))))) {
-      PVar4 = (**(code **)((longlong)*this->m_bgHandler + 0xf8))();
-      pBVar5 = (BgPlayerTraceInfo *)
-               (**(code **)((longlong)*this->m_bgHandler + 0x20))
-                         (this->m_bgHandler,this->m_ps->clientNum);
-      BgTrace::BgTrace(&local_a8,pBVar5);
+         (forceTest != false)))))) {
+      worldId = (**(code **)((longlong)*this->m_bgHandler + 0xf8))();
+      playerInfo = (BgPlayerTraceInfo *)
+                   (**(code **)((longlong)*this->m_bgHandler + 0x20))
+                             (this->m_bgHandler,this->m_ps->clientNum);
+      BgTrace::BgTrace(&local_a8,playerInfo);
       BgTrace::LegacyTraceHandler
-                (&local_a8,PVar4,&local_88,&this->m_playerCurrentOrigin,pvVar1,this->m_bound,
+                (&local_a8,worldId,&local_88,&this->m_playerCurrentOrigin,end,this->m_bound,
                  this->m_platformId,this->m_clipMask & 0xfdffbfff,this->m_ps);
       if ((local_88.fraction != 1.0) && (local_88.hitId == 0x7fe)) {
-        pvVar1->v[0] = (this->m_playerCurrentOrigin).v[0];
+        end->v[0] = (this->m_playerCurrentOrigin).v[0];
         (this->m_transformedOrigin).v[1] = (this->m_playerCurrentOrigin).v[1];
         (this->m_transformedOrigin).v[2] = (this->m_playerCurrentOrigin).v[2];
         return false;
@@ -1541,60 +1542,60 @@ int __thiscall BGMovingPlatformSolver::SolveSystem(BGMovingPlatformSolver *this)
 
 {
   uint uVar1;
-  playerState_s *ppVar2;
-  dvar_t *pdVar3;
-  bool bVar4;
-  char cVar5;
-  bool bVar6;
-  int iVar7;
+  playerState_s *ps;
+  dvar_t *pdVar2;
+  bool bVar3;
+  char cVar4;
+  bool bVar5;
+  int iVar6;
   vec3_t local_28;
   
-  pdVar3 = DCONST_DVARBOOL_playerCharacterCollisionUseNew;
+  pdVar2 = DCONST_DVARBOOL_playerCharacterCollisionUseNew;
   if (DCONST_DVARBOOL_playerCharacterCollisionUseNew == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_playerCharacterCollisionUseNew);
-  if ((pdVar3->current).enabled != false) {
+  if ((pdVar2->current).enabled != false) {
     this->m_clipMask = this->m_clipMask & 0xfdffbfff;
   }
-  pdVar3 = DVARBOOL_movingPlatformFixClientPushJitter;
+  pdVar2 = DVARBOOL_movingPlatformFixClientPushJitter;
   if (DVARBOOL_movingPlatformFixClientPushJitter == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_movingPlatformFixClientPushJitter);
-  if ((((pdVar3->current).enabled == false) ||
-      (bVar4 = Com_GameMode_SupportsFeature(POST_LAUNCH_MP_ONLY_COLLISION_FIXES), !bVar4)) ||
-     (cVar5 = (**(code **)((longlong)*this->m_bgHandler + 0x1b8))(), cVar5 == '\0')) {
-    bVar4 = true;
+  if ((((pdVar2->current).enabled == false) ||
+      (bVar3 = Com_GameMode_SupportsFeature(POST_LAUNCH_MP_ONLY_COLLISION_FIXES), !bVar3)) ||
+     (cVar4 = (**(code **)((longlong)*this->m_bgHandler + 0x1b8))(), cVar4 == '\0')) {
+    bVar3 = true;
   }
   else {
-    bVar4 = false;
+    bVar3 = false;
   }
   if (this->m_push != 0) {
-    ppVar2 = this->m_ps;
-    if (ppVar2 == (playerState_s *)0x0) {
+    ps = this->m_ps;
+    if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_public.h",0xa2d,
                          ASSERT_TYPE_ASSERT,"(ps)","%s");
     }
-    bVar6 = BG_IsPlayerZeroG(ppVar2);
-    if ((!bVar6) ||
-       (bVar6 = BG_IsPlayerZeroGWalking(ppVar2), pdVar3 = DCONST_DVARMPBOOL_antilagZeroG, bVar6)) {
-      if ((this->m_push != 0) && (bVar4)) {
+    bVar5 = BG_IsPlayerZeroG(ps);
+    if ((!bVar5) ||
+       (bVar5 = BG_IsPlayerZeroGWalking(ps), pdVar2 = DCONST_DVARMPBOOL_antilagZeroG, bVar5)) {
+      if ((this->m_push != 0) && (bVar3)) {
         uVar1 = this->m_flags;
-        iVar7 = TransformOriginForPush(this);
+        iVar6 = TransformOriginForPush(this);
         if ((uVar1 & 1) != 0) {
-          return iVar7;
+          return iVar6;
         }
-        if (iVar7 != 0) {
+        if (iVar6 != 0) {
           return 1;
         }
-        iVar7 = JitterPoint(this);
-        return iVar7;
+        iVar6 = JitterPoint(this);
+        return iVar6;
       }
     }
     else {
@@ -1610,36 +1611,36 @@ int __thiscall BGMovingPlatformSolver::SolveSystem(BGMovingPlatformSolver *this)
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARMPBOOL_antilagZeroG);
-      if ((pdVar3->current).enabled != false) {
+      if ((pdVar2->current).enabled != false) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\movingplatforms\\bg_moving_platform_solver.cpp"
                            ,0x2f4,ASSERT_TYPE_ASSERT,"",
                            "Zero G. should never enter moving platform solver with a push.");
       }
-      iVar7 = TransformOriginZeroG(this);
-      if (iVar7 == 0) goto LAB_1403a0b0b;
+      iVar6 = TransformOriginZeroG(this);
+      if (iVar6 == 0) goto LAB_1403a0b0b;
     }
   }
   uVar1 = this->m_flags;
-  iVar7 = TransformOriginDefault(this);
+  iVar6 = TransformOriginDefault(this);
   if ((uVar1 & 1) != 0) {
-    return iVar7;
+    return iVar6;
   }
-  if (iVar7 != 0) {
+  if (iVar6 != 0) {
     return 1;
   }
-  bVar4 = BGMovingPlatformPS::UseRockingMoverWallFix2();
-  if (bVar4) {
+  bVar3 = BGMovingPlatformPS::UseRockingMoverWallFix2();
+  if (bVar3) {
     local_28._0_8_ = *(undefined8 *)&this->m_transformedOrigin;
     local_28.v[2] = (this->m_transformedOrigin).v[2];
-    bVar4 = GenericPenetrationSolver(this,&local_28);
-    if (bVar4) {
+    bVar3 = GenericPenetrationSolver(this,&local_28);
+    if (bVar3) {
       return 1;
     }
   }
 LAB_1403a0b0b:
-  iVar7 = JitterPoint(this);
-  return iVar7;
+  iVar6 = JitterPoint(this);
+  return iVar6;
 }
 
 

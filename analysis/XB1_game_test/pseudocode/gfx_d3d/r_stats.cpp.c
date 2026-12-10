@@ -3,10 +3,10 @@
 // 14239A900  R_Stats_DumpBspInfo  (gfx_d3d/r_stats.cpp:12)
 // global g_frontEndStats 154105858 HighGlobal GfxFrontEndStats (8)
 
-void __cdecl R_Stats_DumpBspInfo(char *param_1)
+void __cdecl R_Stats_DumpBspInfo(char *fileSuffix)
 
 {
-  g_frontEndStats.dumpBspSurfsFileSuffix = param_1;
+  g_frontEndStats.dumpBspSurfsFileSuffix = fileSuffix;
   return;
 }
 

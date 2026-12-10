@@ -27,20 +27,20 @@ void __cdecl R_ModelIndirectionData_InitWorld(void)
 {
   bool *pbVar1;
   longlong lVar2;
-  GfxWrappedRWBuffer *pGVar3;
+  GfxWrappedRWBuffer *buffer;
   
   if (rgp.world != (GfxWorld *)0x0) {
     PMem_BeginAlloc("ModelIndirection",PMEM_STACK_GAME);
     if (((rgp.world)->smodels).instanceCount != 0) {
       pbVar1 = &modelDataGlob.gfxBuffers[0].reactiveClutterDataIsValidAndPersists;
       lVar2 = 2;
-      pGVar3 = &modelDataGlob.gfxBuffers[0].modelIndirectionBufferRW;
+      buffer = &modelDataGlob.gfxBuffers[0].modelIndirectionBufferRW;
       do {
         R_CreateGfxWrappedBuffer
-                  (pGVar3,GfxWrappedBuffer_Structured,4,((rgp.world)->smodels).instanceCount,
+                  (buffer,GfxWrappedBuffer_Structured,4,((rgp.world)->smodels).instanceCount,
                    GFX_DATA_FORMAT_R32_UINT,9,D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,
                    (uchar **)0x0,(void *)0x0,"Model indirection data");
-        pGVar3 = (GfxWrappedRWBuffer *)&pGVar3[1]._padding_;
+        buffer = (GfxWrappedRWBuffer *)&buffer[1]._padding_;
         *pbVar1 = false;
         pbVar1 = pbVar1 + 0x40;
         lVar2 = lVar2 + -1;
@@ -75,25 +75,25 @@ void __cdecl R_ModelIndirectionData_InitWorld(void)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl R_ModelIndirectionData_ShutdownWorld(GfxWorld *param_1)
+void __cdecl R_ModelIndirectionData_ShutdownWorld(GfxWorld *world)
 
 {
-  GfxWrappedRWBuffer *pGVar1;
-  longlong lVar2;
+  GfxWrappedRWBuffer *buffer;
+  longlong lVar1;
   undefined1 auStackY_58 [32];
   StreamerMemLoan local_28;
   ulonglong local_10;
   
   local_10 = __security_cookie ^ (ulonglong)auStackY_58;
-  if (param_1 != (GfxWorld *)0x0) {
-    if ((param_1->smodels).instanceCount != 0) {
-      pGVar1 = &modelDataGlob.gfxBuffers[0].modelIndirectionBufferRW;
-      lVar2 = 2;
+  if (world != (GfxWorld *)0x0) {
+    if ((world->smodels).instanceCount != 0) {
+      buffer = &modelDataGlob.gfxBuffers[0].modelIndirectionBufferRW;
+      lVar1 = 2;
       do {
-        R_ShutdownGfxWrappedBuffer(pGVar1);
-        pGVar1 = (GfxWrappedRWBuffer *)&pGVar1[1]._padding_;
-        lVar2 = lVar2 + -1;
-      } while (lVar2 != 0);
+        R_ShutdownGfxWrappedBuffer(buffer);
+        buffer = (GfxWrappedRWBuffer *)&buffer[1]._padding_;
+        lVar1 = lVar1 + -1;
+      } while (lVar1 != 0);
     }
     PMem_Free(&local_28,"ModelIndirection",PMEM_STACK_GAME);
     StreamerMemLoan::~StreamerMemLoan(&local_28);
@@ -108,40 +108,40 @@ void __cdecl R_ModelIndirectionData_ShutdownWorld(GfxWorld *param_1)
 // 1422EEE10  R_GetWrappedBufferData<GfxBaseSModelSurfData>  (gfx_d3d/r_buffers.h:203)
 
 GfxBaseSModelSurfData * __cdecl
-R_GetWrappedBufferData<GfxBaseSModelSurfData>(GfxWrappedBuffer *param_1)
+R_GetWrappedBufferData<GfxBaseSModelSurfData>(GfxWrappedBuffer *buffer)
 
 {
-  return param_1->data;
+  return buffer->data;
 }
 
 
 // 1422EEE20  R_GetWrappedBufferData<GfxSModelSurfMatIndirection>  (gfx_d3d/r_buffers.h:203)
 
 GfxSModelSurfMatIndirection * __cdecl
-R_GetWrappedBufferData<GfxSModelSurfMatIndirection>(GfxWrappedBuffer *param_1)
+R_GetWrappedBufferData<GfxSModelSurfMatIndirection>(GfxWrappedBuffer *buffer)
 
 {
-  return param_1->data;
+  return buffer->data;
 }
 
 
 // 1422EEE30  R_GetWrappedBufferData<GfxStaticModelCollection>  (gfx_d3d/r_buffers.h:203)
 
 GfxStaticModelCollection * __cdecl
-R_GetWrappedBufferData<GfxStaticModelCollection>(GfxWrappedBuffer *param_1)
+R_GetWrappedBufferData<GfxStaticModelCollection>(GfxWrappedBuffer *buffer)
 
 {
-  return param_1->data;
+  return buffer->data;
 }
 
 
 // 1422EEE40  R_GetWrappedBufferData<GfxStaticModelExpansion>  (gfx_d3d/r_buffers.h:203)
 
 GfxStaticModelExpansion * __cdecl
-R_GetWrappedBufferData<GfxStaticModelExpansion>(GfxWrappedBuffer *param_1)
+R_GetWrappedBufferData<GfxStaticModelExpansion>(GfxWrappedBuffer *buffer)
 
 {
-  return param_1->data;
+  return buffer->data;
 }
 
 
@@ -181,7 +181,7 @@ R_GetWrappedBufferData<GfxStaticModelExpansion>(GfxWrappedBuffer *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl RB_ModelIndirectionData_Upload(ComputeCmdBufState *param_1,GfxBackEndData *param_2)
+void __cdecl RB_ModelIndirectionData_Upload(ComputeCmdBufState *state,GfxBackEndData *data)
 
 {
   uint uVar1;
@@ -195,8 +195,8 @@ void __cdecl RB_ModelIndirectionData_Upload(ComputeCmdBufState *param_1,GfxBackE
   ushort *local_res20;
   
   Sys_ProfBeginNamedEvent(0xff800000,"RB_ModelIndirectionData_Upload");
-  uVar1 = param_2->smpFrame;
-  RB_Reactive_GetSModelIndirectionBuffer(param_2,&local_res20,local_res10,local_res18);
+  uVar1 = data->smpFrame;
+  RB_Reactive_GetSModelIndirectionBuffer(data,&local_res20,local_res10,local_res18);
   if (((local_res10[0] <= local_res18[0]) && (((rgp.world)->smodels).instanceCount != 0)) ||
      (((rgp.world)->smodels).clutterInstancePool.size != 0)) {
     pvVar3 = R_BeginWrappedBufferDataWrite((GfxWrappedBuffer *)(modelDataGlob.gfxBuffers + uVar1));
@@ -257,40 +257,40 @@ void __cdecl RB_ModelIndirectionData_Upload(ComputeCmdBufState *param_1,GfxBackE
 // 1422EEDD0  R_BeginWrappedBufferDataWrite<GfxBaseSModelSurfData>  (gfx_d3d/r_buffers.h:212)
 
 GfxBaseSModelSurfData * __cdecl
-R_BeginWrappedBufferDataWrite<GfxBaseSModelSurfData>(GfxWrappedBuffer *param_1)
+R_BeginWrappedBufferDataWrite<GfxBaseSModelSurfData>(GfxWrappedBuffer *buffer)
 
 {
-  return param_1->data;
+  return buffer->data;
 }
 
 
 // 1422EEDE0  R_BeginWrappedBufferDataWrite<GfxSModelSurfMatIndirection>  (gfx_d3d/r_buffers.h:212)
 
 GfxSModelSurfMatIndirection * __cdecl
-R_BeginWrappedBufferDataWrite<GfxSModelSurfMatIndirection>(GfxWrappedBuffer *param_1)
+R_BeginWrappedBufferDataWrite<GfxSModelSurfMatIndirection>(GfxWrappedBuffer *buffer)
 
 {
-  return param_1->data;
+  return buffer->data;
 }
 
 
 // 1422EEDF0  R_BeginWrappedBufferDataWrite<GfxStaticModelExpansion>  (gfx_d3d/r_buffers.h:212)
 
 GfxStaticModelExpansion * __cdecl
-R_BeginWrappedBufferDataWrite<GfxStaticModelExpansion>(GfxWrappedBuffer *param_1)
+R_BeginWrappedBufferDataWrite<GfxStaticModelExpansion>(GfxWrappedBuffer *buffer)
 
 {
-  return param_1->data;
+  return buffer->data;
 }
 
 
 // 1422EEE00  R_BeginWrappedBufferDataWrite<ModelIndirectionData>  (gfx_d3d/r_buffers.h:212)
 
 ModelIndirectionData * __cdecl
-R_BeginWrappedBufferDataWrite<ModelIndirectionData>(GfxWrappedBuffer *param_1)
+R_BeginWrappedBufferDataWrite<ModelIndirectionData>(GfxWrappedBuffer *buffer)
 
 {
-  return param_1->data;
+  return buffer->data;
 }
 
 
@@ -302,16 +302,16 @@ R_BeginWrappedBufferDataWrite<ModelIndirectionData>(GfxWrappedBuffer *param_1)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-bool __cdecl R_StaticModelData_Material_Compare(Material *param_1,Material *param_2)
+bool __cdecl R_StaticModelData_Material_Compare(Material *lhs,Material *rhs)
 
 {
   uint uVar1;
   uint uVar2;
   Material *pMVar3;
   
-  pMVar3 = Material_FromHandle(param_1);
+  pMVar3 = Material_FromHandle(lhs);
   uVar1 = Material_GetSortedIndex(pMVar3);
-  pMVar3 = Material_FromHandle(param_2);
+  pMVar3 = Material_FromHandle(rhs);
   uVar2 = Material_GetSortedIndex(pMVar3);
   return uVar1 < uVar2;
 }
@@ -339,23 +339,23 @@ bool __cdecl R_StaticModelData_Material_Compare(Material *param_1,Material *para
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-uint __cdecl R_StaticModelData_GetSModelMaterials(Material **param_1)
+uint __cdecl R_StaticModelData_GetSModelMaterials(Material **outSModelMaterials)
 
 {
   ushort uVar1;
-  XModel *pXVar2;
-  XModelLodInfo *pXVar3;
-  Material **ppMVar4;
+  XModel *model;
+  XModelLodInfo *pXVar2;
+  Material **ppMVar3;
+  uint uVar4;
   uint uVar5;
-  uint uVar6;
-  ulonglong uVar7;
-  ulonglong uVar8;
-  Material **ppMVar9;
-  uint uVar10;
+  ulonglong _Ideal;
+  ulonglong uVar6;
+  Material **ppMVar7;
+  uint lod;
   uint local_res8;
   
-  uVar7 = 0;
-  if (param_1 == (Material **)0x0) {
+  _Ideal = 0;
+  if (outSModelMaterials == (Material **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_model_data.cpp",0x131,
                        ASSERT_TYPE_ASSERT,"(outSModelMaterials)","%s");
@@ -363,32 +363,32 @@ uint __cdecl R_StaticModelData_GetSModelMaterials(Material **param_1)
   local_res8 = 0;
   if (((rgp.world)->smodels).modelCount != 0) {
     do {
-      pXVar2 = ((rgp.world)->smodels).models[local_res8].model;
-      if (pXVar2 == (XModel *)0x0) {
+      model = ((rgp.world)->smodels).models[local_res8].model;
+      if (model == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_model_data.cpp",0x138,
                            ASSERT_TYPE_ASSERT,"(xmodel)","%s");
       }
-      if (6 < pXVar2->numLods) {
+      if (6 < model->numLods) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_model_data.cpp",0x13a,
                            ASSERT_TYPE_ASSERT,"( xmodel->numLods ) <= ( NUM_LODS )",
                            "%s <= %s\n\t%i, %i");
       }
-      uVar10 = 0;
-      if (pXVar2->numLods != '\0') {
+      lod = 0;
+      if (model->numLods != '\0') {
         do {
-          pXVar3 = XModelGetLodInfo(pXVar2,uVar10);
-          uVar1 = pXVar3->numsurfs;
-          uVar8 = (ulonglong)uVar1;
+          pXVar2 = XModelGetLodInfo(model,lod);
+          uVar1 = pXVar2->numsurfs;
+          uVar6 = (ulonglong)uVar1;
           if (0x10 < uVar1) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_model_data.cpp",
                                0x13e,ASSERT_TYPE_ASSERT,"( lodSurfCount ) <= ( 16 )",
                                "%s <= %s\n\t%i, %i");
           }
-          pXVar3 = XModelGetLodInfo(pXVar2,uVar10);
-          if (pXVar2->numsurfs <= pXVar3->surfIndex) {
+          pXVar2 = XModelGetLodInfo(model,lod);
+          if (model->numsurfs <= pXVar2->surfIndex) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xmodel_utils.h",0x105,
                                ASSERT_TYPE_ASSERT,
@@ -396,20 +396,20 @@ uint __cdecl R_StaticModelData_GetSModelMaterials(Material **param_1)
                                "lodInfo->surfIndex doesn\'t index model->numsurfs\n\t%i not in [0, %i)"
                               );
           }
-          ppMVar9 = pXVar2->materialHandles + pXVar3->surfIndex;
+          ppMVar7 = model->materialHandles + pXVar2->surfIndex;
           if (uVar1 != 0) {
             do {
-              uVar5 = 0;
-              uVar6 = (uint)uVar7;
-              ppMVar4 = param_1;
-              if (uVar6 != 0) {
+              uVar4 = 0;
+              uVar5 = (uint)_Ideal;
+              ppMVar3 = outSModelMaterials;
+              if (uVar5 != 0) {
                 do {
-                  if (*ppMVar4 == *ppMVar9) goto LAB_1422effff;
-                  uVar5 = uVar5 + 1;
-                  ppMVar4 = ppMVar4 + 1;
-                } while (uVar5 < uVar6);
+                  if (*ppMVar3 == *ppMVar7) goto LAB_1422effff;
+                  uVar4 = uVar4 + 1;
+                  ppMVar3 = ppMVar3 + 1;
+                } while (uVar4 < uVar5);
               }
-              if (0x3fff < uVar6) {
+              if (0x3fff < uVar5) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_model_data.cpp"
                                    ,0x153,ASSERT_TYPE_ASSERT,
@@ -417,22 +417,23 @@ uint __cdecl R_StaticModelData_GetSModelMaterials(Material **param_1)
                                    "materialCount doesn\'t index MAX_STATICMODEL_MATERIALS\n\t%i not in [0, %i)"
                                   );
               }
-              param_1[uVar7] = *ppMVar9;
-              uVar7 = (ulonglong)(uVar6 + 1);
+              outSModelMaterials[_Ideal] = *ppMVar7;
+              _Ideal = (ulonglong)(uVar5 + 1);
 LAB_1422effff:
-              ppMVar9 = ppMVar9 + 1;
-              uVar8 = uVar8 - 1;
-            } while (uVar8 != 0);
+              ppMVar7 = ppMVar7 + 1;
+              uVar6 = uVar6 - 1;
+            } while (uVar6 != 0);
           }
-          uVar10 = uVar10 + 1;
-        } while (uVar10 < pXVar2->numLods);
+          lod = lod + 1;
+        } while (lod < model->numLods);
       }
       local_res8 = local_res8 + 1;
     } while (local_res8 < ((rgp.world)->smodels).modelCount);
   }
   std::_Sort_unchecked<Material_*_*,bool_(__cdecl*)(Material_*,Material_*)>
-            (param_1,param_1 + uVar7,uVar7,R_StaticModelData_Material_Compare);
-  return (uint)uVar7;
+            (outSModelMaterials,outSModelMaterials + _Ideal,_Ideal,
+             R_StaticModelData_Material_Compare);
+  return (uint)_Ideal;
 }
 
 
@@ -503,31 +504,31 @@ void __cdecl R_StaticModelData_ResetWorld(void)
   ushort uVar4;
   ushort uVar5;
   GfxStaticModel *pGVar6;
-  XModel *pXVar7;
-  Material **ppMVar8;
-  Material *pMVar9;
-  byte bVar10;
-  bool bVar11;
-  uint uVar12;
+  XModel *model;
+  Material **ppMVar7;
+  Material *pMVar8;
+  byte bVar9;
+  bool bVar10;
+  uint uVar11;
   void *_Dst;
   void *_Dst_00;
   void *_Dst_01;
-  XModelLodInfo *pXVar13;
-  byte bVar14;
-  uint uVar15;
-  ulonglong uVar16;
-  XSurface *pXVar17;
+  XModelLodInfo *pXVar12;
+  byte bVar13;
+  uint uVar14;
+  ulonglong uVar15;
+  XSurface *pXVar16;
+  ulonglong uVar17;
   ulonglong uVar18;
   ulonglong uVar19;
   ulonglong uVar20;
   ulonglong uVar21;
+  uint lod;
   ulonglong uVar22;
-  uint uVar23;
-  ulonglong uVar24;
-  undefined8 uVar25;
-  undefined8 uVar26;
-  longlong lVar27;
-  longlong lVar28;
+  undefined8 uVar23;
+  undefined8 uVar24;
+  longlong lVar25;
+  longlong lVar26;
   undefined1 auStackY_e8 [32];
   uint local_98;
   uint local_94;
@@ -551,53 +552,53 @@ void __cdecl R_StaticModelData_ResetWorld(void)
     memset(_Dst_00,0,0x40000);
     memset(modelDataGlob.smodelSurfMatIndirectionCPU,0,0x40000);
     memset(modelDataGlob.smodelExpansionData,0,0xc0000);
-    uVar12 = R_StaticModelData_GetSModelMaterials(modelDataGlob.smodelMaterials);
-    memcpy(((rgp.world)->smodels).materials,modelDataGlob.smodelMaterials,(ulonglong)uVar12 << 3);
-    uVar15 = 0;
-    uVar20 = 0;
+    uVar11 = R_StaticModelData_GetSModelMaterials(modelDataGlob.smodelMaterials);
+    memcpy(((rgp.world)->smodels).materials,modelDataGlob.smodelMaterials,(ulonglong)uVar11 << 3);
+    uVar14 = 0;
+    uVar19 = 0;
     local_98 = 0;
-    ((rgp.world)->smodels).materialCount = uVar12;
+    ((rgp.world)->smodels).materialCount = uVar11;
     local_94 = 0;
     if (((rgp.world)->smodels).modelCount != 0) {
       do {
-        uVar21 = (ulonglong)local_94;
-        uVar18 = (ulonglong)local_94;
+        uVar20 = (ulonglong)local_94;
+        uVar17 = (ulonglong)local_94;
         pGVar6 = ((rgp.world)->smodels).models;
-        pXVar7 = pGVar6[uVar21].model;
-        if (pXVar7 == (XModel *)0x0) {
+        model = pGVar6[uVar20].model;
+        if (model == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_model_data.cpp",0x194
                              ,ASSERT_TYPE_ASSERT,"(xmodel)","%s");
         }
-        if (6 < pXVar7->numLods) {
+        if (6 < model->numLods) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_model_data.cpp",0x196
                              ,ASSERT_TYPE_ASSERT,"( xmodel->numLods ) <= ( NUM_LODS )",
                              "%s <= %s\n\t%i, %i");
         }
-        modelDataGlob.smodelExpansionData[uVar18].firstStaticModelSurfaceIndex =
-             pGVar6[uVar21].firstStaticModelSurfaceIndex;
-        modelDataGlob.smodelExpansionData[uVar18].numLods = pXVar7->numLods;
-        if (0xff < pXVar7->numsurfs) {
+        modelDataGlob.smodelExpansionData[uVar17].firstStaticModelSurfaceIndex =
+             pGVar6[uVar20].firstStaticModelSurfaceIndex;
+        modelDataGlob.smodelExpansionData[uVar17].numLods = model->numLods;
+        if (0xff < model->numsurfs) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                              ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
         }
-        modelDataGlob.smodelExpansionData[uVar18].numSurfs = (uchar)pXVar7->numsurfs;
-        uVar25 = *(undefined8 *)((longlong)&(pXVar7->bounds).midPoint + 8);
-        *(undefined8 *)&modelDataGlob.smodelExpansionData[uVar18].modelBounds.midPoint =
-             *(undefined8 *)&(pXVar7->bounds).midPoint;
+        modelDataGlob.smodelExpansionData[uVar17].numSurfs = (uchar)model->numsurfs;
+        uVar23 = *(undefined8 *)((longlong)&(model->bounds).midPoint + 8);
+        *(undefined8 *)&modelDataGlob.smodelExpansionData[uVar17].modelBounds.midPoint =
+             *(undefined8 *)&(model->bounds).midPoint;
         *(undefined8 *)
-         ((longlong)&modelDataGlob.smodelExpansionData[uVar18].modelBounds.midPoint + 8) = uVar25;
+         ((longlong)&modelDataGlob.smodelExpansionData[uVar17].modelBounds.midPoint + 8) = uVar23;
         *(undefined8 *)
-         ((longlong)&modelDataGlob.smodelExpansionData[uVar18].modelBounds.halfSize + 4) =
-             *(undefined8 *)((longlong)&(pXVar7->bounds).halfSize + 4);
-        uVar24 = 0;
-        if (pXVar7->numLods != '\0') {
+         ((longlong)&modelDataGlob.smodelExpansionData[uVar17].modelBounds.halfSize + 4) =
+             *(undefined8 *)((longlong)&(model->bounds).halfSize + 4);
+        uVar22 = 0;
+        if (model->numLods != '\0') {
           do {
-            uVar23 = (uint)uVar24;
-            pXVar13 = XModelGetLodInfo(pXVar7,uVar23);
-            if (pXVar7->numsurfs <= pXVar13->surfIndex) {
+            lod = (uint)uVar22;
+            pXVar12 = XModelGetLodInfo(model,lod);
+            if (model->numsurfs <= pXVar12->surfIndex) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xmodel_utils.h",0x105
                                  ,ASSERT_TYPE_ASSERT,
@@ -605,42 +606,41 @@ void __cdecl R_StaticModelData_ResetWorld(void)
                                  "lodInfo->surfIndex doesn\'t index model->numsurfs\n\t%i not in [0, %i)"
                                 );
             }
-            uVar4 = pXVar13->surfIndex;
-            ppMVar8 = pXVar7->materialHandles;
-            if (pXVar7->numLods <= uVar23) {
+            uVar4 = pXVar12->surfIndex;
+            ppMVar7 = model->materialHandles;
+            if (model->numLods <= lod) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xmodel_utils.h",0xd1,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( lod ) < (unsigned)( model->numLods )",
                                  "lod doesn\'t index model->numLods\n\t%i not in [0, %i)");
             }
-            uVar5 = pXVar7->lodInfo[uVar24].surfIndex;
+            uVar5 = model->lodInfo[uVar22].surfIndex;
             if (0xff < uVar5) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                                  ASSERT_TYPE_ASSERT,"",
                                  "%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
             }
-            modelDataGlob.smodelExpansionData[uVar18].lodInfo[uVar24].surfOffset = (uchar)uVar5;
-            uVar5 = pXVar7->lodInfo[uVar24].numsurfs;
+            modelDataGlob.smodelExpansionData[uVar17].lodInfo[uVar22].surfOffset = (uchar)uVar5;
+            uVar5 = model->lodInfo[uVar22].numsurfs;
             if (0xff < uVar5) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                                  ASSERT_TYPE_ASSERT,"",
                                  "%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
             }
-            modelDataGlob.smodelExpansionData[uVar18].lodInfo[uVar24].surfCount = (uchar)uVar5;
-            modelDataGlob.smodelExpansionData[uVar21].lodDist[uVar24] = pXVar7->lodInfo[uVar24].dist
-            ;
-            pXVar13 = XModelGetLodInfo(pXVar7,uVar23);
-            uVar5 = pXVar13->numsurfs;
+            modelDataGlob.smodelExpansionData[uVar17].lodInfo[uVar22].surfCount = (uchar)uVar5;
+            modelDataGlob.smodelExpansionData[uVar20].lodDist[uVar22] = model->lodInfo[uVar22].dist;
+            pXVar12 = XModelGetLodInfo(model,lod);
+            uVar5 = pXVar12->numsurfs;
             if (0x10 < uVar5) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_model_data.cpp",
                                  0x1a8,ASSERT_TYPE_ASSERT,"( lodSurfCount ) <= ( 16 )",
                                  "%s <= %s\n\t%i, %i");
             }
-            uVar19 = 0;
+            uVar18 = 0;
             if (uVar5 != 0) {
               do {
                 if (0xffff < local_98) {
@@ -649,181 +649,181 @@ void __cdecl R_StaticModelData_ResetWorld(void)
                                      ,0x1ab,ASSERT_TYPE_ASSERT,"( smodelSurfaceCount ) < ( 65536 )",
                                      "%s < %s\n\t%i, %i");
                 }
-                uVar16 = 0;
-                uVar22 = (ulonglong)local_98;
-                modelDataGlob.smodelSurfaces[uVar22].smodelIndex = (ushort)local_94;
-                modelDataGlob.smodelSurfaces[uVar22].lodIndex = (uchar)uVar24;
-                modelDataGlob.smodelSurfaces[uVar22].surfIndex = (uchar)uVar19;
-                pMVar9 = ppMVar8[uVar4 + uVar19];
-                if (uVar12 != 0) {
+                uVar15 = 0;
+                uVar21 = (ulonglong)local_98;
+                modelDataGlob.smodelSurfaces[uVar21].smodelIndex = (ushort)local_94;
+                modelDataGlob.smodelSurfaces[uVar21].lodIndex = (uchar)uVar22;
+                modelDataGlob.smodelSurfaces[uVar21].surfIndex = (uchar)uVar18;
+                pMVar8 = ppMVar7[uVar4 + uVar18];
+                if (uVar11 != 0) {
                   do {
-                    if (modelDataGlob.smodelMaterials[uVar16] == pMVar9) break;
-                    uVar15 = (int)uVar16 + 1;
-                    uVar16 = (ulonglong)uVar15;
-                  } while (uVar15 < uVar12);
+                    if (modelDataGlob.smodelMaterials[uVar15] == pMVar8) break;
+                    uVar14 = (int)uVar15 + 1;
+                    uVar15 = (ulonglong)uVar14;
+                  } while (uVar14 < uVar11);
                 }
-                if ((uint)uVar16 == uVar12) {
+                if ((uint)uVar15 == uVar11) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_model_data.cpp"
                                      ,0x1bb,ASSERT_TYPE_ASSERT,"(matIndex != materialCount)","%s");
                 }
-                if (0xffff < (uint)uVar16) {
+                if (0xffff < (uint)uVar15) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",
                                      0x181,ASSERT_TYPE_ASSERT,"",
                                      "%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
                 }
-                modelDataGlob.smodelSurfMatIndirectionCPU[uVar22].smodelMaterialIndex =
-                     (ushort)uVar16;
-                if (pMVar9 == (Material *)0x0) {
+                modelDataGlob.smodelSurfMatIndirectionCPU[uVar21].smodelMaterialIndex =
+                     (ushort)uVar15;
+                if (pMVar8 == (Material *)0x0) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material_inline.h"
                                      ,0x1c7,ASSERT_TYPE_ASSERT,"(handle)","%s");
                 }
-                if (pMVar9->name == (char *)0x0) {
+                if (pMVar8->name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material_inline.h"
                                      ,0x1c8,ASSERT_TYPE_ASSERT,"(handle->name)","%s");
                 }
-                if (*pMVar9->name == '\0') {
+                if (*pMVar8->name == '\0') {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material_inline.h"
                                      ,0x1c9,ASSERT_TYPE_ASSERT,"(handle->name[0])","%s");
                 }
-                if (pMVar9->techniqueSet == (MaterialTechniqueSet *)0x0) {
+                if (pMVar8->techniqueSet == (MaterialTechniqueSet *)0x0) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material_inline.h"
                                      ,0x297,ASSERT_TYPE_ASSERT,"(material->techniqueSet)","%s");
                 }
-                bVar14 = 0x5f;
-                if ((pMVar9->techniqueSet->flags & 0xe006) == 0) {
-                  bVar14 = 0x7f;
+                bVar13 = 0x5f;
+                if ((pMVar8->techniqueSet->flags & 0xe006) == 0) {
+                  bVar13 = 0x7f;
                 }
-                if (pMVar9->techniqueSet == (MaterialTechniqueSet *)0x0) {
+                if (pMVar8->techniqueSet == (MaterialTechniqueSet *)0x0) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material_inline.h"
                                      ,0x2cf,ASSERT_TYPE_ASSERT,"(material->techniqueSet)","%s");
                 }
-                bVar10 = bVar14 & 0xfe;
-                if ((pMVar9->techniqueSet->flags & 1) == 0) {
-                  bVar10 = bVar14;
+                bVar9 = bVar13 & 0xfe;
+                if ((pMVar8->techniqueSet->flags & 1) == 0) {
+                  bVar9 = bVar13;
                 }
-                if (pMVar9->techniqueSet == (MaterialTechniqueSet *)0x0) {
+                if (pMVar8->techniqueSet == (MaterialTechniqueSet *)0x0) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material_inline.h"
                                      ,0x2c2,ASSERT_TYPE_ASSERT,"(material->techniqueSet)","%s");
                 }
-                bVar14 = bVar10 & 0xb0;
-                if ((pMVar9->techniqueSet->flags & 0x8000) == 0) {
-                  bVar14 = bVar10;
+                bVar13 = bVar9 & 0xb0;
+                if ((pMVar8->techniqueSet->flags & 0x8000) == 0) {
+                  bVar13 = bVar9;
                 }
-                if (pMVar9->techniqueSet == (MaterialTechniqueSet *)0x0) {
+                if (pMVar8->techniqueSet == (MaterialTechniqueSet *)0x0) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material_inline.h"
                                      ,0x2f5,ASSERT_TYPE_ASSERT,"(material->techniqueSet)","%s");
                 }
-                bVar10 = bVar14 & 0xf7;
-                if ((pMVar9->techniqueSet->flags >> 0x24 & 1) != 0) {
-                  bVar10 = bVar14;
+                bVar9 = bVar13 & 0xf7;
+                if ((pMVar8->techniqueSet->flags >> 0x24 & 1) != 0) {
+                  bVar9 = bVar13;
                 }
-                if (pMVar9->techniqueSet == (MaterialTechniqueSet *)0x0) {
+                if (pMVar8->techniqueSet == (MaterialTechniqueSet *)0x0) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material_inline.h"
                                      ,0x2d7,ASSERT_TYPE_ASSERT,"(material->techniqueSet)","%s");
                 }
-                bVar14 = bVar10 & 0xef;
-                if ((pMVar9->techniqueSet->flags & 0x10000) != 0) {
-                  bVar14 = bVar10;
+                bVar13 = bVar9 & 0xef;
+                if ((pMVar8->techniqueSet->flags & 0x10000) != 0) {
+                  bVar13 = bVar9;
                 }
-                bVar10 = bVar14 & 0xbf;
-                if ((pMVar9->materialType & MTL_TYPE_SPLINED_MODEL) != MTL_TYPE_SPLINED_MODEL) {
-                  bVar10 = bVar14;
+                bVar9 = bVar13 & 0xbf;
+                if ((pMVar8->materialType & MTL_TYPE_SPLINED_MODEL) != MTL_TYPE_SPLINED_MODEL) {
+                  bVar9 = bVar13;
                 }
-                modelDataGlob.smodelSurfMatIndirectionCPU[uVar22].cullType = bVar10;
-                if (pMVar9->name == (char *)0x0) {
+                modelDataGlob.smodelSurfMatIndirectionCPU[uVar21].cullType = bVar9;
+                if (pMVar8->name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material_inline.h"
                                      ,0x1c8,ASSERT_TYPE_ASSERT,"(handle->name)","%s");
                 }
-                if (*pMVar9->name == '\0') {
+                if (*pMVar8->name == '\0') {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material_inline.h"
                                      ,0x1c9,ASSERT_TYPE_ASSERT,"(handle->name[0])","%s");
                 }
-                if (pMVar9->techniqueSet == (MaterialTechniqueSet *)0x0) {
+                if (pMVar8->techniqueSet == (MaterialTechniqueSet *)0x0) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material_inline.h"
                                      ,0x37c,ASSERT_TYPE_ASSERT,"(material->techniqueSet)","%s");
                 }
-                bVar10 = ~(byte)(pMVar9->surfaceFlags >> 7) & 1;
-                bVar14 = bVar10 | 0xc;
-                if ((pMVar9->surfaceFlags & 0x40000) == 0) {
-                  bVar14 = bVar10 | 0xe;
+                bVar9 = ~(byte)(pMVar8->surfaceFlags >> 7) & 1;
+                bVar13 = bVar9 | 0xc;
+                if ((pMVar8->surfaceFlags & 0x40000) == 0) {
+                  bVar13 = bVar9 | 0xe;
                 }
-                if (pMVar9->techniqueSet == (MaterialTechniqueSet *)0x0) {
+                if (pMVar8->techniqueSet == (MaterialTechniqueSet *)0x0) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material_inline.h"
                                      ,0x28f,ASSERT_TYPE_ASSERT,"(material->techniqueSet)","%s");
                 }
-                bVar10 = bVar14 & 0xfb;
-                if ((pMVar9->techniqueSet->flags >> 0x23 & 1) == 0) {
-                  bVar10 = bVar14;
+                bVar9 = bVar13 & 0xfb;
+                if ((pMVar8->techniqueSet->flags >> 0x23 & 1) == 0) {
+                  bVar9 = bVar13;
                 }
-                bVar14 = bVar10 & 0xf7;
-                if ((pMVar9->materialType & MTL_TYPE_MODEL_SUBDIV) != MTL_TYPE_MODEL_SUBDIV) {
-                  bVar14 = bVar10;
+                bVar13 = bVar9 & 0xf7;
+                if ((pMVar8->materialType & MTL_TYPE_MODEL_SUBDIV) != MTL_TYPE_MODEL_SUBDIV) {
+                  bVar13 = bVar9;
                 }
-                modelDataGlob.smodelSurfMatIndirectionCPU[uVar22].emitType = bVar14;
-                *(GfxSModelSurfMatIndirection *)((longlong)_Dst_00 + uVar22 * 4) =
-                     modelDataGlob.smodelSurfMatIndirectionCPU[uVar22];
-                while (((modelDataGlob.ffsmodelSurfaces[uVar20].smodelIndex < local_94 ||
-                        (modelDataGlob.ffsmodelSurfaces[uVar20].lodIndex < uVar23)) ||
-                       (uVar15 = (uint)uVar19,
-                       modelDataGlob.ffsmodelSurfaces[uVar20].surfIndex < uVar15))) {
-                  uVar20 = (ulonglong)((int)uVar20 + 1);
+                modelDataGlob.smodelSurfMatIndirectionCPU[uVar21].emitType = bVar13;
+                *(GfxSModelSurfMatIndirection *)((longlong)_Dst_00 + uVar21 * 4) =
+                     modelDataGlob.smodelSurfMatIndirectionCPU[uVar21];
+                while (((modelDataGlob.ffsmodelSurfaces[uVar19].smodelIndex < local_94 ||
+                        (modelDataGlob.ffsmodelSurfaces[uVar19].lodIndex < lod)) ||
+                       (uVar14 = (uint)uVar18,
+                       modelDataGlob.ffsmodelSurfaces[uVar19].surfIndex < uVar14))) {
+                  uVar19 = (ulonglong)((int)uVar19 + 1);
                 }
-                pXVar13 = XModelGetLodInfo(pXVar7,uVar23);
-                if ((pXVar13->surfs == (XSurface *)0x0) ||
-                   (bVar11 = Stream_MeshIsSafeToUse(pXVar13->modelSurfsStaging), !bVar11)) {
-                  bVar11 = false;
+                pXVar12 = XModelGetLodInfo(model,lod);
+                if ((pXVar12->surfs == (XSurface *)0x0) ||
+                   (bVar10 = Stream_MeshIsSafeToUse(pXVar12->modelSurfsStaging), !bVar10)) {
+                  bVar10 = false;
                 }
                 else {
-                  bVar11 = true;
+                  bVar10 = true;
                 }
-                if (bVar11) {
-                  pXVar13 = XModelGetLodInfo(pXVar7,uVar23);
-                  if (pXVar13 == (XModelLodInfo *)0x0) {
+                if (bVar10) {
+                  pXVar12 = XModelGetLodInfo(model,lod);
+                  if (pXVar12 == (XModelLodInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xmodel_utils.h"
                                        ,0x11e,ASSERT_TYPE_ASSERT,"(lodInfo)","%s");
                   }
-                  if (pXVar13->modelSurfsStaging == (XModelSurfs *)0x0) {
+                  if (pXVar12->modelSurfsStaging == (XModelSurfs *)0x0) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xmodel_utils.h"
                                        ,0x11f,ASSERT_TYPE_ASSERT,"(lodInfo->modelSurfsStaging)","%s"
                                       );
                   }
-                  if (pXVar13->modelSurfsStaging->surfs != pXVar13->surfs) {
+                  if (pXVar12->modelSurfsStaging->surfs != pXVar12->surfs) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xmodel_utils.h"
                                        ,0x120,ASSERT_TYPE_ASSERT,
                                        "(lodInfo->modelSurfsStaging->surfs == lodInfo->surfs)","%s")
                     ;
                   }
-                  if (pXVar13->modelSurfsStaging->numsurfs != pXVar13->numsurfs) {
+                  if (pXVar12->modelSurfsStaging->numsurfs != pXVar12->numsurfs) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xmodel_utils.h"
                                        ,0x121,ASSERT_TYPE_ASSERT,
                                        "(lodInfo->modelSurfsStaging->numsurfs == lodInfo->numsurfs)"
                                        ,"%s");
                   }
-                  pXVar13 = XModelGetLodInfo(pXVar7,uVar23);
-                  if (pXVar13 == (XModelLodInfo *)0x0) {
+                  pXVar12 = XModelGetLodInfo(model,lod);
+                  if (pXVar12 == (XModelLodInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xmodel_utils.h"
                                        ,0x14b,ASSERT_TYPE_ASSERT,"(lodInfo)","%s");
                   }
-                  if (pXVar13->numsurfs <= uVar15) {
+                  if (pXVar12->numsurfs <= uVar14) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xmodel_utils.h"
                                        ,0x14c,ASSERT_TYPE_ASSERT,
@@ -831,7 +831,7 @@ void __cdecl R_StaticModelData_ResetWorld(void)
                                        "surfIndex doesn\'t index lodInfo->numsurfs\n\t%i not in [0, %i)"
                                       );
                   }
-                  if ((uint)pXVar7->numsurfs <= pXVar13->surfIndex + uVar15) {
+                  if ((uint)model->numsurfs <= pXVar12->surfIndex + uVar14) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xmodel_utils.h"
                                        ,0x14d,ASSERT_TYPE_ASSERT,
@@ -840,59 +840,59 @@ void __cdecl R_StaticModelData_ResetWorld(void)
                                        "lodInfo->surfIndex + surfIndex doesn\'t index model->numsurfs\n\t%i not in [0, %i)"
                                       );
                   }
-                  if (pXVar13->surfs == (XSurface *)0x0) {
+                  if (pXVar12->surfs == (XSurface *)0x0) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xmodel_utils.h"
                                        ,0x154,ASSERT_TYPE_ASSERT,"(lodInfo->surfs)",
                                        "%s\n\tModel missing surfs : %s,%u. Perhaps you need to check XModelIsLodUsable()?"
                                       );
                   }
-                  if (pXVar13->modelSurfsStaging == (XModelSurfs *)0x0) {
+                  if (pXVar12->modelSurfsStaging == (XModelSurfs *)0x0) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xmodel_utils.h"
                                        ,0x155,ASSERT_TYPE_ASSERT,"(lodInfo->modelSurfsStaging)","%s"
                                       );
                   }
-                  pXVar17 = pXVar13->surfs + (int)uVar15;
-                  if (pXVar17 == (XSurface *)0x0) {
+                  pXVar16 = pXVar12->surfs + (int)uVar14;
+                  if (pXVar16 == (XSurface *)0x0) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_model_data.cpp"
                                        ,0x1d3,ASSERT_TYPE_ASSERT,"(surf)","%s");
                   }
-                  R_SetBoundingBoxData(&pXVar17->surfBounds,&local_58);
-                  pvVar1 = &(pXVar17->surfBounds).halfSize;
+                  R_SetBoundingBoxData(&pXVar16->surfBounds,&local_58);
+                  pvVar1 = &(pXVar16->surfBounds).halfSize;
                   fStack_48 = pvVar1->v[0];
-                  fStack_44 = (pXVar17->surfBounds).halfSize.v[1];
-                  lVar27 = *(longlong *)pvVar1;
-                  fStack_40 = (pXVar17->surfBounds).halfSize.v[2];
-                  lVar28 = CONCAT44(uStack_3c,fStack_40);
-                  uVar25 = local_58._0_8_;
-                  uVar26 = local_58._8_8_;
+                  fStack_44 = (pXVar16->surfBounds).halfSize.v[1];
+                  lVar25 = *(longlong *)pvVar1;
+                  fStack_40 = (pXVar16->surfBounds).halfSize.v[2];
+                  lVar26 = CONCAT44(uStack_3c,fStack_40);
+                  uVar23 = local_58._0_8_;
+                  uVar24 = local_58._8_8_;
                 }
                 else {
-                  pGVar2 = modelDataGlob.ffsmodelSurfData + uVar20;
-                  uVar25 = pGVar2->_padding_;
-                  uVar26 = pGVar2->_padding_;
-                  lVar27 = *(longlong *)&pGVar2->boundingBoxHalfSize;
-                  lVar28 = *(longlong *)((longlong)&pGVar2->boundingBoxHalfSize + 8);
+                  pGVar2 = modelDataGlob.ffsmodelSurfData + uVar19;
+                  uVar23 = pGVar2->_padding_;
+                  uVar24 = pGVar2->_padding_;
+                  lVar25 = *(longlong *)&pGVar2->boundingBoxHalfSize;
+                  lVar26 = *(longlong *)((longlong)&pGVar2->boundingBoxHalfSize + 8);
                 }
-                uVar19 = (ulonglong)(uVar15 + 1);
+                uVar18 = (ulonglong)(uVar14 + 1);
                 local_98 = local_98 + 1;
-                plVar3 = (longlong *)(uVar22 * 0x20 + (longlong)_Dst);
-                *plVar3 = uVar25;
-                plVar3[1] = uVar26;
-                plVar3[2] = lVar27;
-                plVar3[3] = lVar28;
-              } while (uVar15 + 1 < (uint)uVar5);
+                plVar3 = (longlong *)(uVar21 * 0x20 + (longlong)_Dst);
+                *plVar3 = uVar23;
+                plVar3[1] = uVar24;
+                plVar3[2] = lVar25;
+                plVar3[3] = lVar26;
+              } while (uVar14 + 1 < (uint)uVar5);
             }
-            uVar24 = (ulonglong)(uVar23 + 1);
-            uVar15 = local_98;
-          } while (uVar23 + 1 < (uint)pXVar7->numLods);
+            uVar22 = (ulonglong)(lod + 1);
+            uVar14 = local_98;
+          } while (lod + 1 < (uint)model->numLods);
         }
         local_94 = local_94 + 1;
       } while (local_94 < ((rgp.world)->smodels).modelCount);
     }
-    ((rgp.world)->smodels).surfaceCount = uVar15;
+    ((rgp.world)->smodels).surfaceCount = uVar14;
     if (modelDataGlob.smodelCollectionOrderChanged != false) {
       if (((rgp.world)->smodels).collections != modelDataGlob.smodelCollectionsCPU) {
                     /* WARNING: Subroutine does not return */
@@ -1080,7 +1080,7 @@ void __cdecl R_StaticModelData_InitWorld(void)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl R_StaticModelData_ShutdownWorld(GfxWorld *param_1)
+void __cdecl R_StaticModelData_ShutdownWorld(GfxWorld *world)
 
 {
   undefined1 auStackY_58 [32];
@@ -1088,7 +1088,7 @@ void __cdecl R_StaticModelData_ShutdownWorld(GfxWorld *param_1)
   ulonglong local_10;
   
   local_10 = __security_cookie ^ (ulonglong)auStackY_58;
-  if (param_1 == (GfxWorld *)0x0) {
+  if (world == (GfxWorld *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_model_data.cpp",0x263,
                        ASSERT_TYPE_ASSERT,"(world)","%s");
@@ -1097,10 +1097,10 @@ void __cdecl R_StaticModelData_ShutdownWorld(GfxWorld *param_1)
   R_ShutdownGfxWrappedBuffer(&modelDataGlob.smodelSurfMatIndirectionBuffer);
   R_ShutdownGfxWrappedBuffer(&modelDataGlob.smodelCollectionsDataBuffer);
   R_ShutdownGfxWrappedBuffer(&modelDataGlob.smodelExpansionDataBuffer);
-  (param_1->smodels).smodelSurfData = modelDataGlob.ffsmodelSurfData;
-  (param_1->smodels).surfaces = modelDataGlob.ffsmodelSurfaces;
-  (param_1->smodels).collections = modelDataGlob.ffsmodelCollections;
-  (param_1->smodels).surfaceCount = modelDataGlob.ffsmodelSurfaceCount;
+  (world->smodels).smodelSurfData = modelDataGlob.ffsmodelSurfData;
+  (world->smodels).surfaces = modelDataGlob.ffsmodelSurfaces;
+  (world->smodels).collections = modelDataGlob.ffsmodelCollections;
+  (world->smodels).surfaceCount = modelDataGlob.ffsmodelSurfaceCount;
   PMem_Free(&local_28,"StaticModelData",PMEM_STACK_GAME);
   StreamerMemLoan::~StreamerMemLoan(&local_28);
   return;
@@ -1125,48 +1125,48 @@ void __cdecl R_StaticModelData_ShutdownWorld(GfxWorld *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl R_StaticModelData_ShutdownWorldBuffers(GfxWorld *param_1)
+void __cdecl R_StaticModelData_ShutdownWorldBuffers(GfxWorld *world)
 
 {
-  if (param_1 == (GfxWorld *)0x0) {
+  if (world == (GfxWorld *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_model_data.cpp",0x284,
                        ASSERT_TYPE_ASSERT,"(world)","%s");
   }
-  if ((param_1->smodels).surfaceCount != 0) {
-    R_ShutdownGfxWrappedBuffer(&(param_1->smodels).smodelSurfDataBuffer);
-    R_ShutdownGfxWrappedBuffer(&(param_1->smodels).smodelSurfMatIndirectionBuffer);
-    R_ShutdownGfxWrappedBuffer(&(param_1->smodels).smodelSurfUGBIndirectionBuffer);
+  if ((world->smodels).surfaceCount != 0) {
+    R_ShutdownGfxWrappedBuffer(&(world->smodels).smodelSurfDataBuffer);
+    R_ShutdownGfxWrappedBuffer(&(world->smodels).smodelSurfMatIndirectionBuffer);
+    R_ShutdownGfxWrappedBuffer(&(world->smodels).smodelSurfUGBIndirectionBuffer);
   }
-  if ((param_1->smodels).modelCount != 0) {
-    R_ShutdownGfxWrappedBuffer(&(param_1->smodels).smodelExpansionDataBuffer);
+  if ((world->smodels).modelCount != 0) {
+    R_ShutdownGfxWrappedBuffer(&(world->smodels).smodelExpansionDataBuffer);
   }
-  if ((param_1->smodels).collectionCount != 0) {
-    R_ShutdownGfxWrappedBuffer(&(param_1->smodels).smodelCollectionsDataBuffer);
+  if ((world->smodels).collectionCount != 0) {
+    R_ShutdownGfxWrappedBuffer(&(world->smodels).smodelCollectionsDataBuffer);
   }
-  if ((param_1->smodels).clutterCollectionCount != 0) {
-    R_ShutdownGfxWrappedBuffer(&(param_1->smodels).clutterCollectionsDataBuffer);
-    R_ShutdownGfxWrappedBuffer(&(param_1->smodels).clutterCollectionGPUDataBuffer);
+  if ((world->smodels).clutterCollectionCount != 0) {
+    R_ShutdownGfxWrappedBuffer(&(world->smodels).clutterCollectionsDataBuffer);
+    R_ShutdownGfxWrappedBuffer(&(world->smodels).clutterCollectionGPUDataBuffer);
   }
-  if ((param_1->smodels).clutterTintCount != 0) {
-    R_ShutdownGfxWrappedBuffer(&(param_1->smodels).clutterTintDataBuffer);
+  if ((world->smodels).clutterTintCount != 0) {
+    R_ShutdownGfxWrappedBuffer(&(world->smodels).clutterTintDataBuffer);
   }
-  if ((param_1->smodels).instanceCount != 0) {
-    R_ShutdownGfxWrappedBuffer(&(param_1->smodels).modelStaticIndirectionBuffer);
-    R_ShutdownGfxWrappedBuffer(&(param_1->smodels).smodelInstanceDataBuffer);
+  if ((world->smodels).instanceCount != 0) {
+    R_ShutdownGfxWrappedBuffer(&(world->smodels).modelStaticIndirectionBuffer);
+    R_ShutdownGfxWrappedBuffer(&(world->smodels).smodelInstanceDataBuffer);
   }
-  if ((param_1->smodels).lmapTransformsCount != 0) {
-    R_ShutdownGfxWrappedBuffer(&(param_1->smodels).lmapTransformsBuffer);
+  if ((world->smodels).lmapTransformsCount != 0) {
+    R_ShutdownGfxWrappedBuffer(&(world->smodels).lmapTransformsBuffer);
   }
-  if ((param_1->smodels).splinedModelInstanceCount != 0) {
-    R_ShutdownGfxWrappedBuffer(&(param_1->smodels).splinedModelInstanceBuffer);
-    if (((param_1->smodels).splinedModelInstanceBoundsBuffer.data != (void *)0x0) &&
-       (1 < (uint)(param_1->smodels).splinedModelInstanceBoundsBuffer._padding_)) {
-      R_ShutdownGfxWrappedBuffer(&(param_1->smodels).splinedModelInstanceBoundsBuffer);
+  if ((world->smodels).splinedModelInstanceCount != 0) {
+    R_ShutdownGfxWrappedBuffer(&(world->smodels).splinedModelInstanceBuffer);
+    if (((world->smodels).splinedModelInstanceBoundsBuffer.data != (void *)0x0) &&
+       (1 < (uint)(world->smodels).splinedModelInstanceBoundsBuffer._padding_)) {
+      R_ShutdownGfxWrappedBuffer(&(world->smodels).splinedModelInstanceBoundsBuffer);
     }
   }
-  if ((param_1->smodels).splineSegmentCount != 0) {
-    R_ShutdownGfxWrappedBuffer(&(param_1->smodels).splineSegmentBuffer);
+  if ((world->smodels).splineSegmentCount != 0) {
+    R_ShutdownGfxWrappedBuffer(&(world->smodels).splineSegmentBuffer);
     return;
   }
   return;
@@ -1181,10 +1181,10 @@ void __cdecl R_StaticModelData_ShutdownWorldBuffers(GfxWorld *param_1)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-GfxWrappedRWBuffer * __cdecl R_ModelData_GetModelDynamicIndirectionBuffer(uint param_1)
+GfxWrappedRWBuffer * __cdecl R_ModelData_GetModelDynamicIndirectionBuffer(uint smpFrameIndex)
 
 {
-  return &modelDataGlob.gfxBuffers[param_1].modelIndirectionBufferRW;
+  return &modelDataGlob.gfxBuffers[smpFrameIndex].modelIndirectionBufferRW;
 }
 
 
@@ -1276,14 +1276,14 @@ GfxWrappedBuffer * __cdecl R_ModelData_GetSModelExpansionDataBuffer(void)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl RB_ModelData_SetSModelInstanceData(ComputeCmdBufState *param_1,uint param_2)
+void __cdecl RB_ModelData_SetSModelInstanceData(ComputeCmdBufState *state,uint instanceDataSlot)
 
 {
   GfxShaderBufferView *local_res18 [2];
   
   local_res18[0] = (GfxShaderBufferView *)&((rgp.world)->smodels).smodelInstanceDataBuffer._padding_
   ;
-  R_SetComputeViews(param_1,param_2,1,local_res18);
+  R_SetComputeViews(state,instanceDataSlot,1,local_res18);
   return;
 }
 
@@ -1304,13 +1304,15 @@ void __cdecl RB_ModelData_SetSModelInstanceData(ComputeCmdBufState *param_1,uint
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-void __cdecl RB_ModelData_SetSModelSurfMatIndirection(ComputeCmdBufState *param_1,uint param_2)
+void __cdecl
+RB_ModelData_SetSModelSurfMatIndirection
+          (ComputeCmdBufState *state,uint smodelSurfMatIndirectionSlot)
 
 {
   GfxShaderBufferView *local_res18 [2];
   
   local_res18[0] = (GfxShaderBufferView *)&modelDataGlob.smodelSurfMatIndirectionBuffer._padding_;
-  R_SetComputeViews(param_1,param_2,1,local_res18);
+  R_SetComputeViews(state,smodelSurfMatIndirectionSlot,1,local_res18);
   return;
 }
 
@@ -1331,13 +1333,13 @@ void __cdecl RB_ModelData_SetSModelSurfMatIndirection(ComputeCmdBufState *param_
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-void __cdecl RB_ModelData_SetSModelCollectionsData(ComputeCmdBufState *param_1,uint param_2)
+void __cdecl RB_ModelData_SetSModelCollectionsData(ComputeCmdBufState *state,uint instanceDataSlot)
 
 {
   GfxShaderBufferView *local_res18 [2];
   
   local_res18[0] = (GfxShaderBufferView *)&modelDataGlob.smodelCollectionsDataBuffer._padding_;
-  R_SetComputeViews(param_1,param_2,1,local_res18);
+  R_SetComputeViews(state,instanceDataSlot,1,local_res18);
   return;
 }
 
@@ -1358,13 +1360,13 @@ void __cdecl RB_ModelData_SetSModelCollectionsData(ComputeCmdBufState *param_1,u
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-void __cdecl RB_ModelData_SetSModelExpansionData(ComputeCmdBufState *param_1,uint param_2)
+void __cdecl RB_ModelData_SetSModelExpansionData(ComputeCmdBufState *state,uint instanceDataSlot)
 
 {
   GfxShaderBufferView *local_res18 [2];
   
   local_res18[0] = (GfxShaderBufferView *)&modelDataGlob.smodelExpansionDataBuffer._padding_;
-  R_SetComputeViews(param_1,param_2,1,local_res18);
+  R_SetComputeViews(state,instanceDataSlot,1,local_res18);
   return;
 }
 
@@ -1397,15 +1399,16 @@ void __cdecl RB_ModelData_SetSModelExpansionData(ComputeCmdBufState *param_1,uin
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl RB_ModelData_SetComputeResources(ComputeCmdBufState *param_1,uint param_2,uint param_3)
+void __cdecl
+RB_ModelData_SetComputeResources(ComputeCmdBufState *state,uint surfDataSlot,uint instanceDataSlot)
 
 {
   GfxShaderBufferView *local_res20;
   
   local_res20 = (GfxShaderBufferView *)&modelDataGlob.smodelSurfDataBuffer._padding_;
-  R_SetComputeViews(param_1,param_2,1,&local_res20);
+  R_SetComputeViews(state,surfDataSlot,1,&local_res20);
   local_res20 = (GfxShaderBufferView *)&((rgp.world)->smodels).smodelInstanceDataBuffer._padding_;
-  R_SetComputeViews(param_1,param_3,1,&local_res20);
+  R_SetComputeViews(state,instanceDataSlot,1,&local_res20);
   return;
 }
 
@@ -1420,8 +1423,8 @@ void __cdecl RB_ModelData_SetComputeResources(ComputeCmdBufState *param_1,uint p
 
 void __cdecl
 std::_Pop_heap_hole_by_index<Material_*_*,Material_*,bool_(__cdecl*)(Material_*,Material_*)>
-          (Material **param_1,long64 param_2,long64 param_3,Material **param_4,
-          _func___cdecl_bool_Material_ptr_Material_ptr *param_5)
+          (Material **_First,long64 _Hole,long64 _Bottom,Material **_Val,
+          _func___cdecl_bool_Material_ptr_Material_ptr *_Pred)
 
 {
   longlong lVar1;
@@ -1430,35 +1433,35 @@ std::_Pop_heap_hole_by_index<Material_*_*,Material_*,bool_(__cdecl*)(Material_*,
   longlong lVar4;
   longlong lVar5;
   
-  lVar4 = param_3 + -1 >> 1;
-  lVar3 = param_2;
+  lVar4 = _Bottom + -1 >> 1;
+  lVar3 = _Hole;
   while (lVar3 < lVar4) {
     lVar1 = lVar3 * 2;
     lVar5 = lVar1 + 2;
-    bVar2 = (*param_5)(param_1[lVar5],param_1[lVar1 + 1]);
+    bVar2 = (*_Pred)(_First[lVar5],_First[lVar1 + 1]);
     if (bVar2) {
       lVar5 = lVar1 + 1;
     }
-    param_1[lVar3] = param_1[lVar5];
+    _First[lVar3] = _First[lVar5];
     lVar3 = lVar5;
   }
-  if ((lVar3 == lVar4) && ((param_3 & 1U) == 0)) {
-    param_1[lVar3] = param_1[param_3 + -1];
-    lVar3 = param_3 + -1;
+  if ((lVar3 == lVar4) && ((_Bottom & 1U) == 0)) {
+    _First[lVar3] = _First[_Bottom + -1];
+    lVar3 = _Bottom + -1;
   }
-  if (param_2 < lVar3) {
+  if (_Hole < lVar3) {
     do {
       lVar4 = lVar3 + -1 >> 1;
-      bVar2 = (*param_5)(param_1[lVar4],*param_4);
+      bVar2 = (*_Pred)(_First[lVar4],*_Val);
       if (!bVar2) goto LAB_1422ef278;
-      param_1[lVar3] = param_1[lVar4];
+      _First[lVar3] = _First[lVar4];
       lVar3 = lVar4;
-    } while (param_2 < lVar4);
-    param_1[lVar4] = *param_4;
+    } while (_Hole < lVar4);
+    _First[lVar4] = *_Val;
   }
   else {
 LAB_1422ef278:
-    param_1[lVar3] = *param_4;
+    _First[lVar3] = *_Val;
   }
   return;
 }
@@ -1474,29 +1477,29 @@ LAB_1422ef278:
 
 void __cdecl
 std::_Med3_unchecked<Material_*_*,bool_(__cdecl*)(Material_*,Material_*)>
-          (Material **param_1,Material **param_2,Material **param_3,
-          _func___cdecl_bool_Material_ptr_Material_ptr *param_4)
+          (Material **_First,Material **_Mid,Material **_Last,
+          _func___cdecl_bool_Material_ptr_Material_ptr *_Pred)
 
 {
   Material *pMVar1;
   bool bVar2;
   
-  bVar2 = (*param_4)(*param_2,*param_1);
+  bVar2 = (*_Pred)(*_Mid,*_First);
   if (bVar2) {
-    pMVar1 = *param_2;
-    *param_2 = *param_1;
-    *param_1 = pMVar1;
+    pMVar1 = *_Mid;
+    *_Mid = *_First;
+    *_First = pMVar1;
   }
-  bVar2 = (*param_4)(*param_3,*param_2);
+  bVar2 = (*_Pred)(*_Last,*_Mid);
   if (bVar2) {
-    pMVar1 = *param_3;
-    *param_3 = *param_2;
-    *param_2 = pMVar1;
-    bVar2 = (*param_4)(pMVar1,*param_1);
+    pMVar1 = *_Last;
+    *_Last = *_Mid;
+    *_Mid = pMVar1;
+    bVar2 = (*_Pred)(pMVar1,*_First);
     if (bVar2) {
-      pMVar1 = *param_2;
-      *param_2 = *param_1;
-      *param_1 = pMVar1;
+      pMVar1 = *_Mid;
+      *_Mid = *_First;
+      *_First = pMVar1;
     }
   }
   return;
@@ -1521,15 +1524,15 @@ std::_Partition_by_median_guess_unchecked<Material_*_*,bool_(__cdecl*)(Material_
   bool bVar2;
   longlong lVar3;
   Material **ppMVar4;
+  Material **_Mid;
   Material **ppMVar5;
   Material **ppMVar6;
   Material **ppMVar7;
-  Material **ppMVar8;
   
-  ppMVar5 = param_1 + ((longlong)param_2 - (longlong)param_1 >> 4);
+  _Mid = param_1 + ((longlong)param_2 - (longlong)param_1 >> 4);
   lVar3 = (longlong)param_2 + (-8 - (longlong)param_1) >> 3;
   if (lVar3 < 0x29) {
-    ppMVar8 = param_2 + -1;
+    ppMVar7 = param_2 + -1;
     ppMVar4 = param_1;
   }
   else {
@@ -1537,98 +1540,98 @@ std::_Partition_by_median_guess_unchecked<Material_*_*,bool_(__cdecl*)(Material_
     _Med3_unchecked<Material_*_*,bool_(__cdecl*)(Material_*,Material_*)>
               (param_1,param_1 + lVar3,param_1 + lVar3 * 2,param_3);
     _Med3_unchecked<Material_*_*,bool_(__cdecl*)(Material_*,Material_*)>
-              (ppMVar5 + -lVar3,ppMVar5,ppMVar5 + lVar3,param_3);
-    ppMVar8 = param_2 + (-1 - lVar3);
+              (_Mid + -lVar3,_Mid,_Mid + lVar3,param_3);
+    ppMVar7 = param_2 + (-1 - lVar3);
     _Med3_unchecked<Material_*_*,bool_(__cdecl*)(Material_*,Material_*)>
-              (param_2 + lVar3 * -2 + -1,ppMVar8,param_2 + -1,param_3);
+              (param_2 + lVar3 * -2 + -1,ppMVar7,param_2 + -1,param_3);
     ppMVar4 = param_1 + lVar3;
   }
-  _Med3_unchecked<Material_*_*,bool_(__cdecl*)(Material_*,Material_*)>
-            (ppMVar4,ppMVar5,ppMVar8,param_3);
-  ppMVar8 = ppMVar5;
-  while (((param_1 < ppMVar8 && (bVar2 = (*param_3)(ppMVar8[-1],*ppMVar8), !bVar2)) &&
-         (bVar2 = (*param_3)(*ppMVar8,ppMVar8[-1]), !bVar2))) {
-    ppMVar8 = ppMVar8 + -1;
+  _Med3_unchecked<Material_*_*,bool_(__cdecl*)(Material_*,Material_*)>(ppMVar4,_Mid,ppMVar7,param_3)
+  ;
+  ppMVar7 = _Mid;
+  while (((param_1 < ppMVar7 && (bVar2 = (*param_3)(ppMVar7[-1],*ppMVar7), !bVar2)) &&
+         (bVar2 = (*param_3)(*ppMVar7,ppMVar7[-1]), !bVar2))) {
+    ppMVar7 = ppMVar7 + -1;
   }
   do {
-    ppMVar5 = ppMVar5 + 1;
-    ppMVar4 = ppMVar5;
-    ppMVar6 = ppMVar8;
-    if ((param_2 <= ppMVar5) || (bVar2 = (*param_3)(*ppMVar5,*ppMVar8), bVar2)) break;
-    bVar2 = (*param_3)(*ppMVar8,*ppMVar5);
+    _Mid = _Mid + 1;
+    ppMVar4 = _Mid;
+    ppMVar5 = ppMVar7;
+    if ((param_2 <= _Mid) || (bVar2 = (*param_3)(*_Mid,*ppMVar7), bVar2)) break;
+    bVar2 = (*param_3)(*ppMVar7,*_Mid);
   } while (!bVar2);
 joined_r0x0001422ef00b:
   do {
-    ppMVar7 = ppMVar8;
-    if (param_2 <= ppMVar5) {
+    ppMVar6 = ppMVar7;
+    if (param_2 <= _Mid) {
 joined_r0x0001422ef046:
-      for (; param_1 < ppMVar8; ppMVar8 = ppMVar8 + -1) {
-        ppMVar7 = ppMVar7 + -1;
-        bVar2 = (*param_3)(*ppMVar7,*ppMVar6);
+      for (; param_1 < ppMVar7; ppMVar7 = ppMVar7 + -1) {
+        ppMVar6 = ppMVar6 + -1;
+        bVar2 = (*param_3)(*ppMVar6,*ppMVar5);
         if (!bVar2) {
-          bVar2 = (*param_3)(*ppMVar6,*ppMVar7);
+          bVar2 = (*param_3)(*ppMVar5,*ppMVar6);
           if (bVar2) break;
-          ppMVar6 = ppMVar6 + -1;
-          if (ppMVar6 != ppMVar7) {
-            pMVar1 = *ppMVar6;
-            *ppMVar6 = *ppMVar7;
-            *ppMVar7 = pMVar1;
+          ppMVar5 = ppMVar5 + -1;
+          if (ppMVar5 != ppMVar6) {
+            pMVar1 = *ppMVar5;
+            *ppMVar5 = *ppMVar6;
+            *ppMVar6 = pMVar1;
           }
         }
       }
-      if (ppMVar8 == param_1) {
-        if (ppMVar5 == param_2) {
-          __return_storage_ptr__->first = ppMVar6;
+      if (ppMVar7 == param_1) {
+        if (_Mid == param_2) {
+          __return_storage_ptr__->first = ppMVar5;
           __return_storage_ptr__->second = ppMVar4;
           return __return_storage_ptr__;
         }
-        if (ppMVar4 != ppMVar5) {
-          pMVar1 = *ppMVar6;
-          *ppMVar6 = *ppMVar4;
+        if (ppMVar4 != _Mid) {
+          pMVar1 = *ppMVar5;
+          *ppMVar5 = *ppMVar4;
           *ppMVar4 = pMVar1;
         }
-        pMVar1 = *ppMVar6;
-        *ppMVar6 = *ppMVar5;
-        *ppMVar5 = pMVar1;
-        ppMVar5 = ppMVar5 + 1;
+        pMVar1 = *ppMVar5;
+        *ppMVar5 = *_Mid;
+        *_Mid = pMVar1;
+        _Mid = _Mid + 1;
         ppMVar4 = ppMVar4 + 1;
-        ppMVar6 = ppMVar6 + 1;
+        ppMVar5 = ppMVar5 + 1;
       }
       else {
-        ppMVar8 = ppMVar8 + -1;
-        if (ppMVar5 == param_2) {
-          ppMVar6 = ppMVar6 + -1;
-          if (ppMVar8 != ppMVar6) {
-            pMVar1 = *ppMVar8;
-            *ppMVar8 = *ppMVar6;
-            *ppMVar6 = pMVar1;
+        ppMVar7 = ppMVar7 + -1;
+        if (_Mid == param_2) {
+          ppMVar5 = ppMVar5 + -1;
+          if (ppMVar7 != ppMVar5) {
+            pMVar1 = *ppMVar7;
+            *ppMVar7 = *ppMVar5;
+            *ppMVar5 = pMVar1;
           }
-          pMVar1 = *ppMVar6;
-          *ppMVar6 = ppMVar4[-1];
+          pMVar1 = *ppMVar5;
+          *ppMVar5 = ppMVar4[-1];
           ppMVar4[-1] = pMVar1;
           ppMVar4 = ppMVar4 + -1;
         }
         else {
-          pMVar1 = *ppMVar5;
-          *ppMVar5 = *ppMVar8;
-          ppMVar5 = ppMVar5 + 1;
-          *ppMVar8 = pMVar1;
+          pMVar1 = *_Mid;
+          *_Mid = *ppMVar7;
+          _Mid = _Mid + 1;
+          *ppMVar7 = pMVar1;
         }
       }
       goto joined_r0x0001422ef00b;
     }
-    bVar2 = (*param_3)(*ppMVar6,*ppMVar5);
+    bVar2 = (*param_3)(*ppMVar5,*_Mid);
     if (!bVar2) {
-      bVar2 = (*param_3)(*ppMVar5,*ppMVar6);
+      bVar2 = (*param_3)(*_Mid,*ppMVar5);
       if (bVar2) goto joined_r0x0001422ef046;
-      if (ppMVar4 != ppMVar5) {
+      if (ppMVar4 != _Mid) {
         pMVar1 = *ppMVar4;
-        *ppMVar4 = *ppMVar5;
-        *ppMVar5 = pMVar1;
+        *ppMVar4 = *_Mid;
+        *_Mid = pMVar1;
       }
       ppMVar4 = ppMVar4 + 1;
     }
-    ppMVar5 = ppMVar5 + 1;
+    _Mid = _Mid + 1;
   } while( true );
 }
 
@@ -1644,8 +1647,8 @@ joined_r0x0001422ef046:
 
 void __cdecl
 std::_Sort_unchecked<Material_*_*,bool_(__cdecl*)(Material_*,Material_*)>
-          (Material **param_1,Material **param_2,long64 param_3,
-          _func___cdecl_bool_Material_ptr_Material_ptr *param_4)
+          (Material **_First,Material **_Last,long64 _Ideal,
+          _func___cdecl_bool_Material_ptr_Material_ptr *_Pred)
 
 {
   Material *pMVar1;
@@ -1662,33 +1665,32 @@ std::_Sort_unchecked<Material_*_*,bool_(__cdecl*)(Material_*,Material_*)>
   Material *local_res10;
   pair<Material_*_*,Material_*_*> local_48;
   
-  lVar5 = (longlong)param_2 - (longlong)param_1;
-  pMVar9 = (Material *)param_2;
+  lVar5 = (longlong)_Last - (longlong)_First;
+  pMVar9 = (Material *)_Last;
   do {
     lVar5 = lVar5 >> 3;
-    local_res10 = (Material *)param_2;
+    local_res10 = (Material *)_Last;
     if (lVar5 < 0x21) {
 LAB_1422ef39f:
-      if ((1 < lVar5) && (pMVar6 = (Material *)param_1, (Material *)param_1 != pMVar9)) {
+      if ((1 < lVar5) && (pMVar6 = (Material *)_First, (Material *)_First != pMVar9)) {
         while (puVar2 = &pMVar6->contents, (Material *)puVar2 != pMVar9) {
           pMVar1 = *(Material **)puVar2;
-          bVar4 = (*param_4)(pMVar1,(Material *)((Material *)param_1)->name);
+          bVar4 = (*_Pred)(pMVar1,(Material *)((Material *)_First)->name);
           if (bVar4) {
-            memmove((void *)((longlong)puVar2 + (8 - ((longlong)puVar2 - (longlong)param_1))),
-                    param_1,(longlong)puVar2 - (longlong)param_1);
-            ((Material *)param_1)->name = (char *)pMVar1;
+            memmove((void *)((longlong)puVar2 + (8 - ((longlong)puVar2 - (longlong)_First))),_First,
+                    (longlong)puVar2 - (longlong)_First);
+            ((Material *)_First)->name = (char *)pMVar1;
             pMVar6 = (Material *)puVar2;
           }
           else {
-            bVar4 = (*param_4)(pMVar1,(Material *)pMVar6->name);
+            bVar4 = (*_Pred)(pMVar1,(Material *)pMVar6->name);
             pMVar6 = (Material *)puVar2;
             pMVar11 = (Material *)puVar2;
             if (bVar4) {
               do {
                 pMVar11 = (Material *)&pMVar6[0xffffffffffffffff].subMaterials;
                 pMVar6->name = pMVar11->name;
-                bVar4 = (*param_4)(pMVar1,(Material *)pMVar6[0xffffffffffffffff].constantBufferTable
-                                  );
+                bVar4 = (*_Pred)(pMVar1,(Material *)pMVar6[0xffffffffffffffff].constantBufferTable);
                 pMVar6 = pMVar11;
               } while (bVar4);
             }
@@ -1699,48 +1701,47 @@ LAB_1422ef39f:
       }
       return;
     }
-    if (param_3 < 1) {
+    if (_Ideal < 1) {
       if (0x20 < lVar5) {
-        uVar10 = (longlong)pMVar9 - (longlong)param_1 >> 3;
-        pMVar6 = (Material *)((longlong)pMVar9 - (longlong)param_1 >> 4);
+        uVar10 = (longlong)pMVar9 - (longlong)_First >> 3;
+        pMVar6 = (Material *)((longlong)pMVar9 - (longlong)_First >> 4);
         local_res10 = pMVar9;
         if (0 < (longlong)pMVar6) {
           pMVar9 = (Material *)((longlong)(uVar10 - 1) >> 1);
-          local_res10 = (Material *)param_2;
+          local_res10 = (Material *)_Last;
           local_48.first = (Material **)pMVar9;
           do {
-            pMVar11 = *(Material **)((longlong)param_1 + (longlong)pMVar6 * 8 + -8);
+            pMVar11 = *(Material **)((longlong)_First + (longlong)pMVar6 * 8 + -8);
             pMVar6 = (Material *)((longlong)&pMVar6[-1].subMaterials + 7);
             pMVar1 = pMVar6;
             while ((longlong)pMVar1 < (longlong)pMVar9) {
               pMVar7 = (Material *)((longlong)pMVar1 * 2 + 2);
-              bVar4 = (*param_4)(*(Material **)
-                                  (&((Material *)param_1)->maxDisplacement + (longlong)pMVar1 * 4),
-                                 *(Material **)
-                                  (&((Material *)param_1)->contents + (longlong)pMVar1 * 4));
+              bVar4 = (*_Pred)(*(Material **)
+                                (&((Material *)_First)->maxDisplacement + (longlong)pMVar1 * 4),
+                               *(Material **)
+                                (&((Material *)_First)->contents + (longlong)pMVar1 * 4));
               if (bVar4) {
                 pMVar7 = (Material *)((longlong)pMVar1 * 2 + 1);
               }
-              (&((Material *)param_1)->name)[(longlong)pMVar1] =
-                   (char *)(&((Material *)param_1)->name)[(longlong)pMVar7];
+              (&((Material *)_First)->name)[(longlong)pMVar1] =
+                   (char *)(&((Material *)_First)->name)[(longlong)pMVar7];
               pMVar1 = pMVar7;
             }
             if ((pMVar1 == pMVar9) && ((uVar10 & 1) == 0)) {
-              (&((Material *)param_1)->name)[(longlong)pMVar1] =
-                   (char *)*(Material **)((longlong)param_1 + uVar10 * 8 + -8);
+              (&((Material *)_First)->name)[(longlong)pMVar1] =
+                   (char *)*(Material **)((longlong)_First + uVar10 * 8 + -8);
               pMVar1 = (Material *)(uVar10 - 1);
             }
             while ((longlong)pMVar6 < (longlong)pMVar1) {
               pMVar7 = (Material *)((longlong)((longlong)&pMVar1[-1].subMaterials + 7) >> 1);
-              bVar4 = (*param_4)((Material *)(&((Material *)param_1)->name)[(longlong)pMVar7],
-                                 pMVar11);
+              bVar4 = (*_Pred)((Material *)(&((Material *)_First)->name)[(longlong)pMVar7],pMVar11);
               pMVar9 = (Material *)local_48.first;
               if (!bVar4) break;
-              (&((Material *)param_1)->name)[(longlong)pMVar1] =
-                   (char *)(&((Material *)param_1)->name)[(longlong)pMVar7];
+              (&((Material *)_First)->name)[(longlong)pMVar1] =
+                   (char *)(&((Material *)_First)->name)[(longlong)pMVar7];
               pMVar1 = pMVar7;
             }
-            (&((Material *)param_1)->name)[(longlong)pMVar1] = (char *)pMVar11;
+            (&((Material *)_First)->name)[(longlong)pMVar1] = (char *)pMVar11;
           } while (0 < (longlong)pMVar6);
         }
         if ((longlong)uVar10 < 2) {
@@ -1750,37 +1751,37 @@ LAB_1422ef39f:
         do {
           if (1 < (longlong)uVar10) {
             local_res10 = (Material *)*ppMVar8;
-            *ppMVar8 = (MaterialConstantBufferDef *)((Material *)param_1)->name;
+            *ppMVar8 = (MaterialConstantBufferDef *)((Material *)_First)->name;
             _Pop_heap_hole_by_index<Material_*_*,Material_*,bool_(__cdecl*)(Material_*,Material_*)>
-                      (param_1,0,(longlong)ppMVar8 - (longlong)param_1 >> 3,&local_res10,param_4);
+                      (_First,0,(longlong)ppMVar8 - (longlong)_First >> 3,&local_res10,_Pred);
           }
           ppMVar8 = ppMVar8 + -1;
-          uVar10 = (8 - (longlong)param_1) + (longlong)ppMVar8 >> 3;
+          uVar10 = (8 - (longlong)_First) + (longlong)ppMVar8 >> 3;
         } while (1 < (longlong)uVar10);
         return;
       }
       goto LAB_1422ef39f;
     }
     _Partition_by_median_guess_unchecked<Material_*_*,bool_(__cdecl*)(Material_*,Material_*)>
-              (&local_48,param_1,(Material **)pMVar9,param_4);
+              (&local_48,_First,(Material **)pMVar9,_Pred);
     ppMVar3 = local_48.second;
     pMVar6 = (Material *)local_48.first;
-    param_3 = (param_3 >> 1) + (param_3 >> 2);
-    if ((longlong)((longlong)local_48.first - (longlong)param_1 & 0xfffffffffffffff8U) <
+    _Ideal = (_Ideal >> 1) + (_Ideal >> 2);
+    if ((longlong)((longlong)local_48.first - (longlong)_First & 0xfffffffffffffff8U) <
         (longlong)((longlong)pMVar9 - (longlong)local_48.second & 0xfffffffffffffff8U)) {
       _Sort_unchecked<Material_*_*,bool_(__cdecl*)(Material_*,Material_*)>
-                (param_1,local_48.first,param_3,param_4);
-      param_1 = ppMVar3;
+                (_First,local_48.first,_Ideal,_Pred);
+      _First = ppMVar3;
       pMVar6 = pMVar9;
     }
     else {
       _Sort_unchecked<Material_*_*,bool_(__cdecl*)(Material_*,Material_*)>
-                (local_48.second,(Material **)pMVar9,param_3,param_4);
+                (local_48.second,(Material **)pMVar9,_Ideal,_Pred);
       local_res10 = pMVar6;
     }
-    lVar5 = (longlong)pMVar6 - (longlong)param_1;
+    lVar5 = (longlong)pMVar6 - (longlong)_First;
     pMVar9 = pMVar6;
-    param_2 = (Material **)local_res10;
+    _Last = (Material **)local_res10;
   } while( true );
 }
 

@@ -24,25 +24,25 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
 RadialSensorData * __cdecl
-LUIElement_RadialSensorSweep_GetData(LUIElement *param_1,lua_State *param_2)
+LUIElement_RadialSensorSweep_GetData(LUIElement *element,lua_State *luaVM)
 
 {
-  if (param_1 == (LUIElement *)0x0) {
+  if (element == (LUIElement *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_radialsensor.cpp"
                        ,0x25,ASSERT_TYPE_ASSERT,"(element)","%s");
   }
-  if (param_2 == (lua_State *)0x0) {
+  if (luaVM == (lua_State *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_radialsensor.cpp"
                        ,0x26,ASSERT_TYPE_ASSERT,"(luaVM)","%s");
   }
-  if (param_1->customElementData == (void *)0x0) {
+  if (element->customElementData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x57,
                        ASSERT_TYPE_ASSERT,"(element->customElementData != 0)","%s");
   }
-  return param_1->customElementData;
+  return element->customElementData;
 }
 
 
@@ -56,28 +56,28 @@ LUIElement_RadialSensorSweep_GetData(LUIElement *param_1,lua_State *param_2)
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
 RadialSensorData * __cdecl
-LUI_LUIElement_AllocateCustomElementData<RadialSensorData>(LUIElement *param_1,lua_State *param_2)
+LUI_LUIElement_AllocateCustomElementData<RadialSensorData>(LUIElement *element,lua_State *luaVM)
 
 {
   bool bVar1;
   RadialSensorData *pRVar2;
   
-  bVar1 = LUI_ElementHasWeakTableEntry(param_1,param_2);
+  bVar1 = LUI_ElementHasWeakTableEntry(element,luaVM);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x30,
                        ASSERT_TYPE_ASSERT,"(LUI_ElementHasWeakTableEntry( element, luaVM ))","%s");
   }
-  LUI_PutElementOnTopOfStack(param_1,param_2);
-  pRVar2 = lua_newuserdata(param_2,0x20);
-  lua_setfield(param_2,-2,"_customElementData");
-  lua_settop(param_2,-2);
-  if (param_1->customElementData != (void *)0x0) {
+  LUI_PutElementOnTopOfStack(element,luaVM);
+  pRVar2 = lua_newuserdata(luaVM,0x20);
+  lua_setfield(luaVM,-2,"_customElementData");
+  lua_settop(luaVM,-2);
+  if (element->customElementData != (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x36,
                        ASSERT_TYPE_ASSERT,"(element->customElementData == 0)","%s");
   }
-  param_1->customElementData = pRVar2;
+  element->customElementData = pRVar2;
   pRVar2->pingImage = (GfxImage *)0x0;
   pRVar2->startTime = 0;
   pRVar2->endTime = 0;
@@ -122,8 +122,8 @@ LUI_LUIElement_AllocateCustomElementData<RadialSensorData>(LUIElement *param_1,l
 
 void __cdecl
 LUIElement_RadialSensorSweep
-          (LocalClientNum_t param_1,rectDef_s *param_2,rectDef_s *param_3,vec2_t *param_4,
-          LUIElement *param_5,lua_State *param_6)
+          (LocalClientNum_t localClientNum,rectDef_s *parentRect,rectDef_s *rect,vec2_t *pos,
+          LUIElement *element,lua_State *luaVM)
 
 {
   byte bVar1;
@@ -133,18 +133,18 @@ LUIElement_RadialSensorSweep
   dvar_t *pdVar5;
   vec2_t *pvVar6;
   RadialSensorData *pRVar7;
-  ScreenPlacement *pSVar8;
-  float fVar9;
-  float fVar10;
-  float fVar11;
+  ScreenPlacement *scrPlace;
+  float uMax;
+  float fVar8;
+  float alpha;
   float local_res8 [4];
   vec2_t local_res18;
   vec2_t *local_res20;
   float local_78 [16];
   
-  local_res18 = (vec2_t)param_3;
-  local_res20 = param_4;
-  if ((uint)cg_t::ms_allocatedCount <= param_1) {
+  local_res18 = (vec2_t)rect;
+  local_res20 = pos;
+  if ((uint)cg_t::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_globals_mp.h",0xd9,
                        ASSERT_TYPE_ASSERT,
@@ -158,8 +158,8 @@ LUIElement_RadialSensorSweep
                        "%s\n\tCgGlobalsMP::GetLocalClientGlobals: Trying to get multiplayer globals but the globals were not allocated as multiplayer. Allocated type is:%d\n"
                       );
   }
-  pcVar3 = cg_t::ms_cgArray[(int)param_1];
-  pRVar7 = LUIElement_RadialSensorSweep_GetData(param_5,param_6);
+  pcVar3 = cg_t::ms_cgArray[(int)localClientNum];
+  pRVar7 = LUIElement_RadialSensorSweep_GetData(element,luaVM);
   pdVar5 = DCONST_DVARINT_radialSensorNextPingTime;
   if (pRVar7->startTime < 0) {
     pRVar7->startTime = pcVar3->time;
@@ -191,30 +191,30 @@ LUIElement_RadialSensorSweep
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARINT_radialSensorSweepDuration);
   pdVar4 = DCONST_DVARFLT_radialSensorSweepRadius;
-  fVar9 = 1.0;
-  fVar10 = (float)(pcVar3->time - pRVar7->startTime) / (float)(pdVar5->current).integer;
-  fVar11 = 1.0 - fVar10;
+  uMax = 1.0;
+  fVar8 = (float)(pcVar3->time - pRVar7->startTime) / (float)(pdVar5->current).integer;
+  alpha = 1.0 - fVar8;
   if (DCONST_DVARFLT_radialSensorSweepRadius == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_radialSensorSweepRadius);
-  fVar10 = fVar10 * (pdVar4->current).value;
-  local_res8[0] = fVar10 * 2.0;
-  pRVar7->currentRadius = fVar10;
+  fVar8 = fVar8 * (pdVar4->current).value;
+  local_res8[0] = fVar8 * 2.0;
+  pRVar7->currentRadius = fVar8;
   bVar1 = *(uchar *)((longlong)local_res18 + 0x11);
   bVar2 = *(uchar *)((longlong)local_res18 + 0x10);
   local_78[0] = local_res8[0];
-  pSVar8 = ScrPlace_GetActivePlacement(param_1);
+  scrPlace = ScrPlace_GetActivePlacement(localClientNum);
   pvVar6 = local_res20;
-  ScrPlace_ApplyRect(pSVar8,local_res20->v,local_res20->v + 1,local_78,local_res8,(uint)bVar2,
+  ScrPlace_ApplyRect(scrPlace,local_res20->v,local_res20->v + 1,local_78,local_res8,(uint)bVar2,
                      (uint)bVar1);
   local_res18.v = *(float (*) [2])pvVar6;
   (pRVar7->sweepCenterPosition)._s_1 = (vec2_t_s_1)local_res18;
   LUI_Render_DrawQuadRotated
-            (param_1,param_5,pvVar6->v[0],pvVar6->v[1],local_78[0],local_res8[0],0.0,0.0,fVar9,fVar9
-             ,0.0,fVar9,fVar9,fVar9,fVar11,cgMedia.compassping_portable_radar_sweep,param_6);
+            (localClientNum,element,pvVar6->v[0],pvVar6->v[1],local_78[0],local_res8[0],0.0,0.0,uMax
+             ,uMax,0.0,uMax,uMax,uMax,alpha,cgMedia.compassping_portable_radar_sweep,luaVM);
   return;
 }
 
@@ -229,15 +229,15 @@ LUIElement_RadialSensorSweep
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
 RadialSensorData * __cdecl
-LUI_LUIElement_RetrieveCustomElementData<RadialSensorData>(LUIElement *param_1,lua_State *param_2)
+LUI_LUIElement_RetrieveCustomElementData<RadialSensorData>(LUIElement *element,lua_State *luaVM)
 
 {
-  if (param_1->customElementData == (void *)0x0) {
+  if (element->customElementData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x57,
                        ASSERT_TYPE_ASSERT,"(element->customElementData != 0)","%s");
   }
-  return param_1->customElementData;
+  return element->customElementData;
 }
 
 
@@ -280,43 +280,43 @@ LUI_LUIElement_RetrieveCustomElementData<RadialSensorData>(LUIElement *param_1,l
 
 void __cdecl
 LUIElement_RadialSensorRender
-          (LocalClientNum_t param_1,LUIElement *param_2,LUIElement *param_3,float param_4,
-          float param_5,float param_6,float param_7,lua_State *param_8)
+          (LocalClientNum_t localClientNum,LUIElement *element,LUIElement *root,float alpha,
+          float red,float green,float blue,lua_State *luaVM)
 
 {
   RefdefView *pRVar1;
-  cpose_t *pcVar2;
-  uint uVar3;
-  cg_t *pcVar4;
+  cpose_t *pose;
+  uint uVar2;
+  cg_t *cgameGlob;
   CgCompassSystem *this;
-  undefined1 auVar5 [16];
-  dvar_t *pdVar6;
-  lua_State *plVar7;
-  RadialSensorData *pRVar8;
-  uchar uVar9;
-  uchar uVar10;
-  uint uVar11;
-  ScreenPlacement *pSVar12;
-  _func___cdecl_void_vec4_t_ptr_vec3_t_ptr *p_Var13;
-  RadialSensorData *pRVar14;
-  longlong lVar15;
-  RefdefViewOrg *pRVar16;
-  vec3_t *pvVar17;
-  vec2_t *pvVar18;
-  int iVar19;
-  entityState_t *peVar20;
-  float fVar21;
-  float fVar22;
+  undefined1 auVar3 [16];
+  dvar_t *pdVar4;
+  lua_State *luaVM_00;
+  RadialSensorData *pRVar5;
+  uchar uVar6;
+  uchar uVar7;
+  uint uVar8;
+  ScreenPlacement *pSVar9;
+  _func___cdecl_void_vec4_t_ptr_vec3_t_ptr *p_Var10;
+  RadialSensorData *pRVar11;
+  longlong lVar12;
+  RefdefViewOrg *pRVar13;
+  vec3_t *pvVar14;
+  vec2_t *pvVar15;
+  int iVar16;
+  entityState_t *peVar17;
+  float alpha_00;
+  float fVar18;
+  float fVar19;
+  undefined1 auVar20 [64];
+  float uMin;
+  undefined1 auVar21 [64];
+  double dVar22;
+  float red_00;
+  float green_00;
+  float blue_00;
   float fVar23;
-  undefined1 auVar24 [64];
-  float fVar25;
-  undefined1 auVar26 [64];
-  double dVar27;
-  float fVar28;
-  float fVar29;
-  float fVar30;
-  float fVar31;
-  float fVar32;
+  float fVar24;
   undefined1 auStackY_258 [32];
   float local_1c8;
   float local_1c4;
@@ -348,9 +348,9 @@ LUIElement_RadialSensorRender
   
   local_148 = 0xfffffffffffffffe;
   local_e0 = __security_cookie ^ (ulonglong)auStackY_258;
-  local_188 = param_8;
-  local_190 = param_2;
-  if ((uint)cg_t::ms_allocatedCount <= param_1) {
+  local_188 = luaVM;
+  local_190 = element;
+  if ((uint)cg_t::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_globals.h",0x48e,
                        ASSERT_TYPE_ASSERT,
@@ -358,7 +358,7 @@ LUIElement_RadialSensorRender
                        "localClientNum doesn\'t index cg_t::ms_allocatedCount\n\t%i not in [0, %i)")
     ;
   }
-  if (cg_t::ms_cgArray[(int)param_1] == (cg_t *)0x0) {
+  if (cg_t::ms_cgArray[(int)localClientNum] == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_globals.h",0x48f,
                        ASSERT_TYPE_ASSERT,"(cg_t::ms_cgArray[localClientNum])",
@@ -372,27 +372,27 @@ LUIElement_RadialSensorRender
                        "%s\n\tTrying to access client globals for localClientNum %d but the client global type is not known\n"
                       );
   }
-  pcVar4 = cg_t::ms_cgArray[(int)param_1];
-  if (pcVar4->nextSnap != (snapshot_t *)0x0) {
+  cgameGlob = cg_t::ms_cgArray[(int)localClientNum];
+  if (cgameGlob->nextSnap != (snapshot_t *)0x0) {
     local_f8._0_12_ = ZEXT812(0);
     local_f8._12_4_ = 0;
     local_e8._0_1_ = '\x05';
     local_e8._1_1_ = '\x05';
-    local_138.x = param_2->left;
-    local_138.y = param_2->top;
-    local_138.w = param_2->right - local_138.x;
-    local_138.h = param_2->bottom - local_138.y;
-    pSVar12 = ScrPlace_GetActivePlacement(param_1);
-    ScrPlace_ApplyRect(pSVar12,&local_138.x,&local_138.y,&local_138.w,&local_138.h,5,5);
+    local_138.x = element->left;
+    local_138.y = element->top;
+    local_138.w = element->right - local_138.x;
+    local_138.h = element->bottom - local_138.y;
+    pSVar9 = ScrPlace_GetActivePlacement(localClientNum);
+    ScrPlace_ApplyRect(pSVar9,&local_138.x,&local_138.y,&local_138.w,&local_138.h,5,5);
     local_138.horzAlign = '\x05';
     local_138.vertAlign = '\x05';
     CG_CompassCalcDimensions
-              (COMPASS_TYPE_PARTIAL,pcVar4,(rectDef_s *)local_f8,&local_138,&local_120.x,
+              (COMPASS_TYPE_PARTIAL,cgameGlob,(rectDef_s *)local_f8,&local_138,&local_120.x,
                &local_120.y,&local_120.w,&local_120.h);
-    fVar22 = local_120.w * 0.5 + local_120.x;
-    fVar23 = local_120.h * 0.5 + local_120.y;
-    local_1a0 = fVar22;
-    local_19c = fVar23;
+    fVar18 = local_120.w * 0.5 + local_120.x;
+    fVar19 = local_120.h * 0.5 + local_120.y;
+    local_1a0 = fVar18;
+    local_19c = fVar19;
     if (CgCompassSystem::ms_allocatedType != MP) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_compass.h",0x24a,
@@ -400,72 +400,73 @@ LUIElement_RadialSensorRender
                          "%s\n\tTrying to access the compass system for localClientNum %d but the compass system type does not match-> System Type:%d  Allocated Type:%d\n"
                         );
     }
-    if ((uint)CgCompassSystem::ms_allocatedCount <= param_1) {
+    if ((uint)CgCompassSystem::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_compass.h",0x24b,
                          ASSERT_TYPE_ASSERT,
                          "(unsigned)( localClientNum ) < (unsigned)( ms_allocatedCount )",
                          "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)");
     }
-    if (CgCompassSystem::ms_compassSystemArray[(int)param_1] == (CgCompassSystem *)0x0) {
+    if (CgCompassSystem::ms_compassSystemArray[(int)localClientNum] == (CgCompassSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_compass.h",0x24c,
                          ASSERT_TYPE_ASSERT,"(ms_compassSystemArray[localClientNum])",
                          "%s\n\tTrying to access unallocated compass system for localClientNum %d\n"
                         );
     }
-    this = CgCompassSystem::ms_compassSystemArray[(int)param_1];
+    this = CgCompassSystem::ms_compassSystemArray[(int)localClientNum];
     local_168 = this;
-    CgCompassSystem::GetCompassYaw(this,COMPASS_TYPE_PARTIAL,false,pcVar4,local_198,&local_100);
+    CgCompassSystem::GetCompassYaw(this,COMPASS_TYPE_PARTIAL,false,cgameGlob,local_198,&local_100);
     CgCompassSystem::SetCurrentCompassDisplayType(this,COMPASS_DISPLAY_RADIALSENSOR);
-    local_158 = ScrPlace_GetActivePlacement(param_1);
-    local_170 = CG_SnapshotMP_GetNextSnap(param_1);
-    pdVar6 = DCONST_DVARFLT_radialSensorIconSize;
+    local_158 = ScrPlace_GetActivePlacement(localClientNum);
+    local_170 = CG_SnapshotMP_GetNextSnap(localClientNum);
+    pdVar4 = DCONST_DVARFLT_radialSensorIconSize;
     if (DCONST_DVARFLT_radialSensorIconSize == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_radialSensorIconSize);
-    fVar32 = (float)(pdVar6->current).integer;
-    local_150 = LUIElement_RadialSensorSweep_GetData(param_2,param_8);
-    pdVar6 = DCONST_DVARVEC4_radialSensorIconColor;
-    pRVar1 = &(pcVar4->refdef).view;
+    fVar24 = (float)(pdVar4->current).integer;
+    local_150 = LUIElement_RadialSensorSweep_GetData(element,luaVM);
+    pdVar4 = DCONST_DVARVEC4_radialSensorIconColor;
+    pRVar1 = &(cgameGlob->refdef).view;
     if (pRVar1 == (RefdefView *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\renderer\\tr_types.h",0x524,
                          ASSERT_TYPE_ASSERT,"(refdefView)","%s");
     }
-    uVar3 = (pcVar4->refdef).view.refdefViewOrg_aab;
-    pRVar16 = &(pcVar4->refdef).view.org;
-    if (pRVar16 == (RefdefViewOrg *)0x0) {
+    uVar2 = (cgameGlob->refdef).view.refdefViewOrg_aab;
+    pRVar13 = &(cgameGlob->refdef).view.org;
+    if (pRVar13 == (RefdefViewOrg *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\renderer\\tr_types.h",0x504,
                          ASSERT_TYPE_ASSERT,"(viewOrg)","%s");
     }
-    uVar11 = (uint)pRVar16 ^ uVar3;
-    local_180.v[0] = (float)((uVar11 + 2) * uVar11 ^ (uint)(pRVar16->org).v[0]);
-    iVar19 = (int)pRVar1;
-    uVar11 = iVar19 + 0xcU ^ uVar3;
-    local_180.v[1] = (float)((uVar11 + 2) * uVar11 ^ (uint)(pcVar4->refdef).view.org.org.v[1]);
-    local_1c0 = (float)(iVar19 + 0x10U ^ uVar3);
-    local_178 = (uint)(pcVar4->refdef).view.org.org.v[2] ^ ((int)local_1c0 + 2U) * (int)local_1c0;
+    uVar8 = (uint)pRVar13 ^ uVar2;
+    local_180.v[0] = (float)((uVar8 + 2) * uVar8 ^ (uint)(pRVar13->org).v[0]);
+    iVar16 = (int)pRVar1;
+    uVar8 = iVar16 + 0xcU ^ uVar2;
+    local_180.v[1] = (float)((uVar8 + 2) * uVar8 ^ (uint)(cgameGlob->refdef).view.org.org.v[1]);
+    local_1c0 = (float)(iVar16 + 0x10U ^ uVar2);
+    local_178 = (uint)(cgameGlob->refdef).view.org.org.v[2] ^ ((int)local_1c0 + 2U) * (int)local_1c0
+    ;
     if (DCONST_DVARVEC4_radialSensorIconColor == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2e5,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARVEC4_radialSensorIconColor);
-    fVar28 = (float)(pdVar6->current).integer;
-    fVar29 = *(float *)((longlong)&pdVar6->current + 4);
-    fVar30 = *(float *)((longlong)&pdVar6->current + 8);
-    iVar19 = 0;
-    auVar26 = ZEXT1264(ZEXT812(0));
-    auVar24 = ZEXT464(0x3f800000);
+    red_00 = (float)(pdVar4->current).integer;
+    green_00 = *(float *)((longlong)&pdVar4->current + 4);
+    blue_00 = *(float *)((longlong)&pdVar4->current + 8);
+    iVar16 = 0;
+    auVar21 = ZEXT1264(ZEXT812(0));
+    auVar20 = ZEXT464(0x3f800000);
     if (0 < local_170->numEntities) {
-      peVar20 = local_170->entities;
-      dVar27 = 0.000244140625;
-      fVar31 = 1.25;
+      peVar17 = local_170->entities;
+      dVar22 = 0.000244140625;
+      fVar23 = 1.25;
       do {
         if (CgEntitySystem::ms_allocatedType == NONE) {
                     /* WARNING: Subroutine does not return */
@@ -474,7 +475,7 @@ LUIElement_RadialSensorRender
                              "%s\n\tTrying to access the entity system for localClientNum %d but the entity system type is not known\n"
                             );
         }
-        if ((uint)CgEntitySystem::ms_allocatedCount <= param_1) {
+        if ((uint)CgEntitySystem::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x121,
                              ASSERT_TYPE_ASSERT,
@@ -482,55 +483,55 @@ LUIElement_RadialSensorRender
                              "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)")
           ;
         }
-        if (CgEntitySystem::ms_entitySystemArray[(int)param_1] == (CgEntitySystem *)0x0) {
+        if (CgEntitySystem::ms_entitySystemArray[(int)localClientNum] == (CgEntitySystem *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x122,
                              ASSERT_TYPE_ASSERT,"(ms_entitySystemArray[localClientNum])",
                              "%s\n\tTrying to access unallocated entity system for localClientNum %d\n"
                             );
         }
-        if (0x7ff < (ushort)peVar20->number) {
+        if (0x7ff < (ushort)peVar17->number) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x206,
                              ASSERT_TYPE_ASSERT,
                              "(unsigned)( entityIndex ) < (unsigned)( (( 2048 ) + 0) )",
                              "entityIndex doesn\'t index MAX_LOCAL_CENTITIES\n\t%i not in [0, %i)");
         }
-        pcVar2 = &CgEntitySystem::ms_entitySystemArray[(int)param_1]->m_entities[peVar20->number].
-                  pose;
-        if ((*(byte *)&pcVar2[2].angles & 1) == 0) {
+        pose = &CgEntitySystem::ms_entitySystemArray[(int)localClientNum]->m_entities
+                [peVar17->number].pose;
+        if ((*(byte *)&pose[2].angles & 1) == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_radialsensor.cpp"
                              ,0x83,ASSERT_TYPE_ASSERT,"(CENextValid( cent ))","%s");
         }
-        if ((*(byte *)((longlong)&pcVar2[1].field20_0xa0 + 0x4c) & 8) != 0) {
-          if ((pcVar2->origin).Get_origin == (_func___cdecl_void_vec4_t_ptr_vec3_t_ptr *)0x0) {
+        if ((*(byte *)((longlong)&pose[1].field20_0xa0 + 0x4c) & 8) != 0) {
+          if ((pose->origin).Get_origin == (_func___cdecl_void_vec4_t_ptr_vec3_t_ptr *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_pose.h",0x17c,
                                ASSERT_TYPE_ASSERT,"(pose->origin.Get_origin)","%s");
           }
-          p_Var13 = ObfuscateGetFunctionPointer_origin((pcVar2->origin).Get_origin,pcVar2);
-          (*p_Var13)(&(pcVar2->origin).origin.origin,&local_1b0);
-          if (pcVar2->isPosePrecise != '\0') {
-            auVar5 = vcvtdq2pd_avx(ZEXT416((uint)local_1b0.v[0]));
-            local_1b0.v[0] = (float)(auVar5._0_8_ * dVar27);
-            auVar5 = vcvtdq2pd_avx(ZEXT416((uint)local_1b0.v[1]));
-            local_1b0.v[1] = (float)(auVar5._0_8_ * dVar27);
-            auVar5 = vcvtdq2pd_avx(ZEXT416((uint)local_1b0.v[2]));
-            local_1b0.v[2] = (float)(auVar5._0_8_ * dVar27);
+          p_Var10 = ObfuscateGetFunctionPointer_origin((pose->origin).Get_origin,pose);
+          (*p_Var10)(&(pose->origin).origin.origin,&local_1b0);
+          if (pose->isPosePrecise != '\0') {
+            auVar3 = vcvtdq2pd_avx(ZEXT416((uint)local_1b0.v[0]));
+            local_1b0.v[0] = (float)(auVar3._0_8_ * dVar22);
+            auVar3 = vcvtdq2pd_avx(ZEXT416((uint)local_1b0.v[1]));
+            local_1b0.v[1] = (float)(auVar3._0_8_ * dVar22);
+            auVar3 = vcvtdq2pd_avx(ZEXT416((uint)local_1b0.v[2]));
+            local_1b0.v[2] = (float)(auVar3._0_8_ * dVar22);
           }
           CgCompassSystem::WorldPosToCompass
-                    (local_168,COMPASS_TYPE_PARTIAL,false,&local_120,auVar26._0_4_,&local_100,
+                    (local_168,COMPASS_TYPE_PARTIAL,false,&local_120,auVar21._0_4_,&local_100,
                      &local_180,(vec2_t *)&local_1b0,(vec2_t *)0x0,&local_108);
-          local_1c4 = fVar22 + local_108.v[0];
-          local_1c8 = fVar23 + local_108.v[1];
-          local_1c0 = fVar32;
-          local_1bc = fVar32;
+          local_1c4 = fVar18 + local_108.v[0];
+          local_1c8 = fVar19 + local_108.v[1];
+          local_1c0 = fVar24;
+          local_1bc = fVar24;
           ScrPlace_ApplyRect(local_158,&local_1c4,&local_1c8,&local_1c0,&local_1bc,
                              (uint)local_138.horzAlign,(uint)local_138.vertAlign);
-          pRVar8 = local_150;
-          pdVar6 = DCONST_DVARINT_radialSensorNextPingTime;
-          if (local_150->endTime < pcVar4->time) {
+          pRVar5 = local_150;
+          pdVar4 = DCONST_DVARINT_radialSensorNextPingTime;
+          if (local_150->endTime < cgameGlob->time) {
             if (DCONST_DVARINT_radialSensorNextPingTime == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -538,66 +539,68 @@ LUIElement_RadialSensorRender
                                  "%s\n\tDvar %s accessed after deregistration");
             }
             Dvar_CheckFrontendServerThread(DCONST_DVARINT_radialSensorNextPingTime);
-            fVar21 = auVar24._0_4_ -
-                     (float)(pcVar4->time - pRVar8->endTime) *
-                     (fVar31 / (float)(pdVar6->current).integer);
+            alpha_00 = auVar20._0_4_ -
+                       (float)(cgameGlob->time - pRVar5->endTime) *
+                       (fVar23 / (float)(pdVar4->current).integer);
           }
           else {
-            fVar22 = local_1c4;
-            fVar23 = local_1c8;
-            pRVar14 = LUIElement_RadialSensorSweep_GetData(local_190,local_188);
-            fVar22 = fVar22 - (pRVar14->sweepCenterPosition).v[0];
-            fVar23 = fVar23 - (pRVar14->sweepCenterPosition).v[1];
-            auVar5 = vcmpss_avx(ZEXT416((uint)(fVar23 * fVar23 + fVar22 * fVar22)),
-                                ZEXT416((uint)(pRVar14->currentRadius * pRVar14->currentRadius)),2);
-            auVar5 = vblendvps_avx(auVar26._0_16_,auVar24._0_16_,auVar5);
-            fVar21 = auVar5._0_4_;
-            fVar22 = local_1a0;
-            fVar23 = local_19c;
+            fVar18 = local_1c4;
+            fVar19 = local_1c8;
+            pRVar11 = LUIElement_RadialSensorSweep_GetData(local_190,local_188);
+            fVar18 = fVar18 - (pRVar11->sweepCenterPosition).v[0];
+            fVar19 = fVar19 - (pRVar11->sweepCenterPosition).v[1];
+            auVar3 = vcmpss_avx(ZEXT416((uint)(fVar19 * fVar19 + fVar18 * fVar18)),
+                                ZEXT416((uint)(pRVar11->currentRadius * pRVar11->currentRadius)),2);
+            auVar3 = vblendvps_avx(auVar21._0_16_,auVar20._0_16_,auVar3);
+            alpha_00 = auVar3._0_4_;
+            fVar18 = local_1a0;
+            fVar19 = local_19c;
           }
-          fVar25 = auVar26._0_4_;
+          uMin = auVar21._0_4_;
           LUI_Render_DrawQuadRotated
-                    (param_1,local_190,local_1c4,local_1c8,local_1c0,local_1bc,fVar25,fVar25,
-                     auVar24._0_4_,auVar24._0_4_,fVar25,fVar28,fVar29,fVar30,fVar21,
-                     pRVar8->pingImage,local_188);
-          pvVar17 = &local_1b0;
-          for (lVar15 = 0xc; lVar15 != 0; lVar15 = lVar15 + -1) {
-            *(undefined1 *)pvVar17 = 0;
-            pvVar17 = (vec3_t *)((longlong)&(pvVar17->_s_1).x + 1);
+                    (localClientNum,local_190,local_1c4,local_1c8,local_1c0,local_1bc,uMin,uMin,
+                     auVar20._0_4_,auVar20._0_4_,uMin,red_00,green_00,blue_00,alpha_00,
+                     pRVar5->pingImage,local_188);
+          pvVar14 = &local_1b0;
+          for (lVar12 = 0xc; lVar12 != 0; lVar12 = lVar12 + -1) {
+            *(undefined1 *)pvVar14 = 0;
+            pvVar14 = (vec3_t *)((longlong)&(pvVar14->_s_1).x + 1);
           }
         }
-        iVar19 = iVar19 + 1;
-        peVar20 = peVar20 + 1;
-        param_2 = local_190;
-      } while (iVar19 < local_170->numEntities);
+        iVar16 = iVar16 + 1;
+        peVar17 = peVar17 + 1;
+        element = local_190;
+      } while (iVar16 < local_170->numEntities);
     }
     CgCompassSystem::WorldPosToCompass
-              (local_168,COMPASS_TYPE_PARTIAL,false,&local_120,auVar26._0_4_,&local_100,&local_180,
-               (vec2_t *)&(pcVar4->predictedPlayerState).origin,(vec2_t *)0x0,(vec2_t *)&local_140);
-    local_140._0_4_ = fVar22 + (float)(undefined4)local_140;
-    local_140._4_4_ = fVar23 + (float)local_140._4_4_;
-    fVar22 = (local_198[0] - (pcVar4->predictedPlayerEntity->pose).angles.v[1]) * 0.0027777778;
-    auVar5 = vroundss_avx(ZEXT816(0),ZEXT416((uint)(fVar22 + 0.5)),1);
-    fVar22 = (fVar22 - auVar5._0_4_) * 360.0;
-    uVar10 = local_138.vertAlign;
-    uVar9 = local_138.horzAlign;
-    local_1b8 = fVar32;
-    local_1b4 = fVar32;
-    pSVar12 = ScrPlace_GetActivePlacement(param_1);
-    ScrPlace_ApplyRect(pSVar12,(float *)&local_140,(float *)((longlong)&local_140 + 4),&local_1b4,
-                       &local_1b8,(uint)uVar9,(uint)uVar10);
-    plVar7 = local_188;
-    fVar23 = auVar24._0_4_;
+              (local_168,COMPASS_TYPE_PARTIAL,false,&local_120,auVar21._0_4_,&local_100,&local_180,
+               (vec2_t *)&(cgameGlob->predictedPlayerState).origin,(vec2_t *)0x0,
+               (vec2_t *)&local_140);
+    local_140._0_4_ = fVar18 + (float)(undefined4)local_140;
+    local_140._4_4_ = fVar19 + (float)local_140._4_4_;
+    fVar18 = (local_198[0] - (cgameGlob->predictedPlayerEntity->pose).angles.v[1]) * 0.0027777778;
+    auVar3 = vroundss_avx(ZEXT816(0),ZEXT416((uint)(fVar18 + 0.5)),1);
+    fVar18 = (fVar18 - auVar3._0_4_) * 360.0;
+    uVar7 = local_138.vertAlign;
+    uVar6 = local_138.horzAlign;
+    local_1b8 = fVar24;
+    local_1b4 = fVar24;
+    pSVar9 = ScrPlace_GetActivePlacement(localClientNum);
+    ScrPlace_ApplyRect(pSVar9,(float *)&local_140,(float *)((longlong)&local_140 + 4),&local_1b4,
+                       &local_1b8,(uint)uVar6,(uint)uVar7);
+    luaVM_00 = local_188;
+    fVar19 = auVar20._0_4_;
     LUI_Render_DrawQuadRotated
-              (param_1,param_2,(float)(undefined4)local_140,(float)local_140._4_4_,local_1b4,
-               local_1b8,auVar26._0_4_,auVar26._0_4_,fVar23,fVar23,fVar22,fVar23,fVar23,0.2,fVar23,
+              (localClientNum,element,(float)(undefined4)local_140,(float)local_140._4_4_,local_1b4,
+               local_1b8,auVar21._0_4_,auVar21._0_4_,fVar19,fVar19,fVar18,fVar19,fVar19,0.2,fVar19,
                cgMedia.compass.self_arrow,local_188);
     LUIElement_RadialSensorSweep
-              (param_1,(rectDef_s *)local_f8,&local_138,(vec2_t *)&local_140,param_2,plVar7);
-    pvVar18 = &local_180;
-    for (lVar15 = 0xc; lVar15 != 0; lVar15 = lVar15 + -1) {
-      *(undefined1 *)pvVar18 = 0;
-      pvVar18 = (vec2_t *)((longlong)&(pvVar18->_s_1).x + 1);
+              (localClientNum,(rectDef_s *)local_f8,&local_138,(vec2_t *)&local_140,element,luaVM_00
+              );
+    pvVar15 = &local_180;
+    for (lVar12 = 0xc; lVar12 != 0; lVar12 = lVar12 + -1) {
+      *(undefined1 *)pvVar15 = 0;
+      pvVar15 = (vec2_t *)((longlong)&(pvVar15->_s_1).x + 1);
     }
   }
   return;
@@ -627,62 +630,62 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUIElement_SetupRadialSensor__(vo
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_LUIElement_SetupRadialSensor(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIElement_SetupRadialSensor(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
-  LUIElement *pLVar3;
-  undefined8 *puVar4;
-  char *pcVar5;
-  GfxImage *pGVar6;
+  LUIElement *element;
+  undefined8 *puVar3;
+  char *imageName;
+  GfxImage *pGVar4;
   
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 != 2) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  iVar2 = lua_isuserdata(param_1,1);
+  iVar2 = lua_isuserdata(luaVM,1);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  pLVar3 = LUI_ToElement(param_1,1);
-  pLVar3->usageFlags = pLVar3->usageFlags | DISABLE_QUADCACHE;
-  pLVar3->renderFunction = LUIElement_RadialSensorRender;
-  bVar1 = LUI_ElementHasWeakTableEntry(pLVar3,param_1);
+  element = LUI_ToElement(luaVM,1);
+  element->usageFlags = element->usageFlags | DISABLE_QUADCACHE;
+  element->renderFunction = LUIElement_RadialSensorRender;
+  bVar1 = LUI_ElementHasWeakTableEntry(element,luaVM);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x30,
                        ASSERT_TYPE_ASSERT,"(LUI_ElementHasWeakTableEntry( element, luaVM ))","%s");
   }
-  LUI_PutElementOnTopOfStack(pLVar3,param_1);
-  puVar4 = lua_newuserdata(param_1,0x20);
-  lua_setfield(param_1,-2,"_customElementData");
-  lua_settop(param_1,-2);
-  if (pLVar3->customElementData == (void *)0x0) {
-    pLVar3->customElementData = puVar4;
-    *puVar4 = 0;
-    puVar4[1] = 0;
-    puVar4[2] = 0;
-    puVar4[3] = 0;
-    lua_getfield(param_1,2,"pingIcon");
-    iVar2 = lua_isstring(param_1,-1);
-    pGVar6 = LUI_DefaultMaterial;
+  LUI_PutElementOnTopOfStack(element,luaVM);
+  puVar3 = lua_newuserdata(luaVM,0x20);
+  lua_setfield(luaVM,-2,"_customElementData");
+  lua_settop(luaVM,-2);
+  if (element->customElementData == (void *)0x0) {
+    element->customElementData = puVar3;
+    *puVar3 = 0;
+    puVar3[1] = 0;
+    puVar3[2] = 0;
+    puVar3[3] = 0;
+    lua_getfield(luaVM,2,"pingIcon");
+    iVar2 = lua_isstring(luaVM,-1);
+    pGVar4 = LUI_DefaultMaterial;
     if (iVar2 != 0) {
-      pcVar5 = lua_tolstring(param_1,-1,(ulong64 *)0x0);
-      pGVar6 = Image_Register(pcVar5,IMAGE_TRACK_HUD);
+      imageName = lua_tolstring(luaVM,-1,(ulong64 *)0x0);
+      pGVar4 = Image_Register(imageName,IMAGE_TRACK_HUD);
     }
-    *puVar4 = pGVar6;
-    lua_settop(param_1,-2);
-    *(undefined4 *)(puVar4 + 1) = 0xffffffff;
-    iVar2 = lua_gettop(param_1);
+    *puVar3 = pGVar4;
+    lua_settop(luaVM,-2);
+    *(undefined4 *)(puVar3 + 1) = 0xffffffff;
+    iVar2 = lua_gettop(luaVM);
     if (-1 < iVar2) {
       return 0;
     }
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }

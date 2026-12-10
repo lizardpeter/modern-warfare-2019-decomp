@@ -153,19 +153,19 @@ void __cdecl AINavigator2D::VerifyShutdown(void)
 
 // 140CA8EC0  Nav_PrintPath  (game/ai_navigator_2d.cpp:72)
 
-void __cdecl Nav_PrintPath(char *param_1,pathpoint_t *param_2,int param_3)
+void __cdecl Nav_PrintPath(char *header,pathpoint_t *pPathPoints,int numPoints)
 
 {
   ulonglong uVar1;
   
-  uVar1 = (ulonglong)(uint)param_3;
-  if (param_2 != (pathpoint_t *)0x0) {
+  uVar1 = (ulonglong)(uint)numPoints;
+  if (pPathPoints != (pathpoint_t *)0x0) {
     Com_PrintWarning(0x12,"  %s\n");
-    if (0 < param_3) {
+    if (0 < numPoints) {
       do {
-        vtos(&param_2->m_LocalPos);
+        vtos(&pPathPoints->m_LocalPos);
         Com_PrintWarning(0x12,"    %s flags: %d link: %d\n");
-        param_2 = (pathpoint_t *)((longlong)param_2 + 0x30);
+        pPathPoints = (pathpoint_t *)((longlong)pPathPoints + 0x30);
         uVar1 = uVar1 - 1;
       } while (uVar1 != 0);
     }
@@ -259,7 +259,7 @@ AINavigator2D * __thiscall AINavigator2D::AINavigator2D(AINavigator2D *this)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 AINavigator2D * __thiscall
-AINavigator2D::AINavigator2D(AINavigator2D *this,gentity_s *param_1,AINavLayer param_2)
+AINavigator2D::AINavigator2D(AINavigator2D *this,gentity_s *pEnt,AINavLayer layer)
 
 {
   AreaHandle *this_00;
@@ -269,7 +269,7 @@ AINavigator2D::AINavigator2D(AINavigator2D *this,gentity_s *param_1,AINavLayer p
   ulonglong local_40;
   
   local_40 = __security_cookie ^ (ulonglong)auStackY_b8;
-  AINavigator::AINavigator((AINavigator *)this,param_1,param_2);
+  AINavigator::AINavigator((AINavigator *)this,pEnt,layer);
   *(undefined ***)this = &_vftable_;
   _eh_vector_constructor_iterator_
             (&this->m_Path,0x30,0x14,nav_path_t::pathpoint_t::pathpoint_t,
@@ -308,7 +308,7 @@ AINavigator2D::AINavigator2D(AINavigator2D *this,gentity_s *param_1,AINavLayer p
   (this->m_BasePathSpec).m_obstacleBlockageFlags = 0xffffe07f;
   (this->m_BasePathSpec).m_areaUsageFlags = 0xffffffff;
   Nav_GetClosestVerticalPos
-            (&(param_1->r).currentOrigin,&local_60,param_2,*(SpaceHandle **)&this->field_0x10,
+            (&(pEnt->r).currentOrigin,&local_60,layer,*(SpaceHandle **)&this->field_0x10,
              &this->m_BasePathSpec,&local_50,this_00);
   AINavigator::LocalizePosToSpace((AINavigator *)this,&local_50,(vec3_t *)&this->field_0x54);
   AINavigator::WorldifyPosFromSpace
@@ -521,7 +521,7 @@ AINavigator2D * __thiscall AINavigator2D::Get2DNavigator(AINavigator2D *this)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-AINavigator * __cdecl Nav_Create2DNavigator(gentity_s *param_1,AINavLayer param_2,int param_3)
+AINavigator * __cdecl Nav_Create2DNavigator(gentity_s *pEnt,AINavLayer planLayer,int index)
 
 {
   uint uVar1;
@@ -531,7 +531,7 @@ AINavigator * __cdecl Nav_Create2DNavigator(gentity_s *param_1,AINavLayer param_
   int iVar5;
   
   uVar1 = level.maxSentients;
-  if (param_3 < 0) {
+  if (index < 0) {
     if (0x110 < level.maxSentients) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_navigator_2d.cpp",0x93,
@@ -573,7 +573,7 @@ AINavigator * __cdecl Nav_Create2DNavigator(gentity_s *param_1,AINavLayer param_
                          "( level.maxSentients ) <= ( ( sizeof( *array_counter( s_Navigators2D ) ) + 0 ) )"
                          ,"level.maxSentients <= ARRAY_COUNT( s_Navigators2D )\n\t%i, %i");
     }
-    if (level.maxSentients <= (uint)param_3) {
+    if (level.maxSentients <= (uint)index) {
       if (level.maxSentients < 0x111) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_navigator_2d.cpp",0xa9,
@@ -587,12 +587,12 @@ AINavigator * __cdecl Nav_Create2DNavigator(gentity_s *param_1,AINavLayer param_
                          "( level.maxSentients ) <= ( ( sizeof( *array_counter( s_Navigators2D ) ) + 0 ) )"
                          ,"level.maxSentients <= ARRAY_COUNT( s_Navigators2D )\n\t%i, %i");
     }
-    if (s_Navigators2D[param_3].field_0xac == '\0') {
-      pAVar3 = s_Navigators2D + param_3;
-      s_Navigators2D[param_3].field_0xac = 1;
+    if (s_Navigators2D[index].field_0xac == '\0') {
+      pAVar3 = s_Navigators2D + index;
+      s_Navigators2D[index].field_0xac = 1;
       if (pAVar3 != (AINavigator2D *)0x0) {
 LAB_140ca8d0f:
-        pAVar3 = AINavigator2D::AINavigator2D(pAVar3,param_1,param_2);
+        pAVar3 = AINavigator2D::AINavigator2D(pAVar3,pEnt,planLayer);
         pAVar3->field_0xc4 = 0;
         return (AINavigator *)pAVar3;
       }
@@ -623,12 +623,12 @@ LAB_140ca8d0f:
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-AINavigator * __cdecl Nav_Create2DNavigator(gentity_s *param_1,AINavLayer param_2)
+AINavigator * __cdecl Nav_Create2DNavigator(gentity_s *pEnt,AINavLayer planLayer)
 
 {
   AINavigator *pAVar1;
   
-  pAVar1 = Nav_Create2DNavigator(param_1,param_2,-1);
+  pAVar1 = Nav_Create2DNavigator(pEnt,planLayer,-1);
   return pAVar1;
 }
 
@@ -765,7 +765,7 @@ PathSpec * __thiscall AINavigator2D::GetPathSpec(AINavigator2D *this)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __thiscall AINavigator2D::GetUsableCurPos(AINavigator2D *this,vec3_t *param_1)
+void __thiscall AINavigator2D::GetUsableCurPos(AINavigator2D *this,vec3_t *closestUsablePos)
 
 {
   undefined1 auStackY_68 [32];
@@ -776,8 +776,8 @@ void __thiscall AINavigator2D::GetUsableCurPos(AINavigator2D *this,vec3_t *param
   AINavigator::GetUpVector((AINavigator *)this,&local_28);
   Nav_GetClosestVerticalPosWithHint
             ((vec3_t *)&this->field_0x30,&local_28,*(uint *)&this->field_0x70,
-             *(SpaceHandle **)&this->field_0x10,&this->m_BasePathSpec,param_1,&this->m_hCurArea,
-             (AreaHandle *)0x0);
+             *(SpaceHandle **)&this->field_0x10,&this->m_BasePathSpec,closestUsablePos,
+             &this->m_hCurArea,(AreaHandle *)0x0);
   return;
 }
 
@@ -813,7 +813,7 @@ void __thiscall AINavigator2D::GetUsableCurPos(AINavigator2D *this,vec3_t *param
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __thiscall AINavigator2D::SetCurPos(AINavigator2D *this,vec3_t *param_1)
+void __thiscall AINavigator2D::SetCurPos(AINavigator2D *this,vec3_t *curPos)
 
 {
   undefined8 *puVar1;
@@ -824,17 +824,17 @@ void __thiscall AINavigator2D::SetCurPos(AINavigator2D *this,vec3_t *param_1)
   float fVar6;
   float fVar7;
   float fVar8;
-  int iVar9;
-  bool bVar10;
-  char cVar11;
-  ai_stance_e aVar12;
-  int iVar13;
-  longlong lVar14;
-  uint *puVar15;
+  int iPointToPathTo;
+  bool bVar9;
+  char cVar10;
+  ai_stance_e aVar11;
+  int iVar12;
+  longlong lVar13;
+  uint *puVar14;
+  ulonglong uVar15;
   ulonglong uVar16;
-  ulonglong uVar17;
+  float fVar17;
   float fVar18;
-  float fVar19;
   undefined1 auStackY_1c8 [32];
   LinkHandle local_188;
   AreaHandle local_178;
@@ -858,8 +858,8 @@ void __thiscall AINavigator2D::SetCurPos(AINavigator2D *this,vec3_t *param_1)
   }
   AINavigator::GetUpVector((AINavigator *)this,&local_108);
   bfx::AreaHandle::AreaHandle(&local_178);
-  bVar10 = bfx::LinkHandle::IsValid((LinkHandle *)&this->field_0xb0);
-  if ((bVar10) && (0 < (this->m_Path).m_NumPoints)) {
+  bVar9 = bfx::LinkHandle::IsValid((LinkHandle *)&this->field_0xb0);
+  if ((bVar9) && (0 < (this->m_Path).m_NumPoints)) {
     bfx::LinkHandle::LinkHandle(&local_188);
     if ((uint)(this->m_Path).m_NumPoints <= (uint)this->m_CurPathPoint) {
                     /* WARNING: Subroutine does not return */
@@ -867,9 +867,9 @@ void __thiscall AINavigator2D::SetCurPos(AINavigator2D *this,vec3_t *param_1)
                          ASSERT_TYPE_ASSERT,"(unsigned)( iPoint ) < (unsigned)( m_NumPoints )",
                          "iPoint doesn\'t index m_NumPoints\n\t%i not in [0, %i)");
     }
-    bVar10 = Nav_GetLinkByID((this->m_Path).m_Points[this->m_CurPathPoint].m_LinkID,&local_188);
-    if ((bVar10) &&
-       (bVar10 = bfx::LinkHandle::operator==(&local_188,(LinkHandle *)&this->field_0xb0), bVar10)) {
+    bVar9 = Nav_GetLinkByID((this->m_Path).m_Points[this->m_CurPathPoint].m_LinkID,&local_188);
+    if ((bVar9) &&
+       (bVar9 = bfx::LinkHandle::operator==(&local_188,(LinkHandle *)&this->field_0xb0), bVar9)) {
       iVar3 = this->m_CurPathPoint;
       uVar4 = (this->m_Path).m_Points[iVar3].m_Flags;
       if ((uVar4 & 2) == 0) {
@@ -900,14 +900,14 @@ void __thiscall AINavigator2D::SetCurPos(AINavigator2D *this,vec3_t *param_1)
         fVar6 = local_148.v[0] - local_128.v[0];
         fVar7 = local_148.v[1] - local_128.v[1];
         fVar8 = local_148.v[2] - local_128.v[2];
-        fVar19 = SQRT(fVar7 * fVar7 + fVar6 * fVar6 + fVar8 * fVar8);
-        auVar5 = vcmpss_avx(ZEXT416((uint)fVar19),ZEXT416(0x80000000),2);
-        auVar5 = vblendvps_avx(ZEXT416((uint)fVar19),SUB6416(ZEXT464(0x3f800000),0),auVar5);
-        fVar18 = 1.0 / auVar5._0_4_;
-        if (fVar19 * 0.5 <
-            fVar7 * fVar18 * (param_1->v[1] - local_128.v[1]) +
-            fVar6 * fVar18 * (param_1->v[0] - local_128.v[0]) +
-            fVar8 * fVar18 * (param_1->v[2] - local_128.v[2])) {
+        fVar18 = SQRT(fVar7 * fVar7 + fVar6 * fVar6 + fVar8 * fVar8);
+        auVar5 = vcmpss_avx(ZEXT416((uint)fVar18),ZEXT416(0x80000000),2);
+        auVar5 = vblendvps_avx(ZEXT416((uint)fVar18),SUB6416(ZEXT464(0x3f800000),0),auVar5);
+        fVar17 = 1.0 / auVar5._0_4_;
+        if (fVar18 * 0.5 <
+            fVar7 * fVar17 * (curPos->v[1] - local_128.v[1]) +
+            fVar6 * fVar17 * (curPos->v[0] - local_128.v[0]) +
+            fVar8 * fVar17 * (curPos->v[2] - local_128.v[2])) {
           bfx::AreaHandle::operator=
                     (&this->m_hCurArea,&(this->m_Path).m_Points[(longlong)iVar3 + 1].m_hArea);
           *(float *)&this->field_0x30 = local_148.v[0];
@@ -928,40 +928,40 @@ void __thiscall AINavigator2D::SetCurPos(AINavigator2D *this,vec3_t *param_1)
     bfx::LinkHandle::~LinkHandle(&local_188);
   }
   bfx::AreaHandle::AreaHandle(&local_160);
-  bVar10 = bfx::LinkHandle::IsValid((LinkHandle *)&this->field_0xb0);
-  if (!bVar10) {
+  bVar9 = bfx::LinkHandle::IsValid((LinkHandle *)&this->field_0xb0);
+  if (!bVar9) {
     bfx::AreaHandle::operator=(&local_160,&this->m_hCurArea);
   }
-  lVar14 = 0x4f4;
+  lVar13 = 0x4f4;
   if (this->field_0xab == '\0') {
-    lVar14 = 0x4a4;
+    lVar13 = 0x4a4;
   }
-  puVar1 = (undefined8 *)(&this->field_0x0 + lVar14);
+  puVar1 = (undefined8 *)(&this->field_0x0 + lVar13);
   local_e8._8_8_ = puVar1[1];
   local_e8._16_8_ = puVar1[2];
   local_e8._24_8_ = puVar1[3];
-  puVar2 = (undefined8 *)(&this->field_0x20 + lVar14);
+  puVar2 = (undefined8 *)(&this->field_0x20 + lVar13);
   local_e8._32_8_ = *puVar2;
   local_e8.m_penaltyTable.m_perFlagPenalties._0_8_ = puVar2[1];
   local_e8.m_penaltyTable.m_perFlagPenalties._8_8_ = puVar2[2];
   local_e8.m_penaltyTable.m_perFlagPenalties._16_8_ = puVar2[3];
-  local_e8.m_penaltyTable.m_perFlagPenalties._24_8_ = *(undefined8 *)(&this->field_0x40 + lVar14);
-  local_e8._72_8_ = *(undefined8 *)(&this->field_0x40 + lVar14 + 8);
+  local_e8.m_penaltyTable.m_perFlagPenalties._24_8_ = *(undefined8 *)(&this->field_0x40 + lVar13);
+  local_e8._72_8_ = *(undefined8 *)(&this->field_0x40 + lVar13 + 8);
   local_e8.m_obstacleMode = (BlockageMode)*puVar1;
   local_e8.m_obstacleBlockageFlags = 1;
   Nav_GetClosestVerticalPosWithHint
-            (param_1,&local_108,*(uint *)&this->field_0x70,*(SpaceHandle **)&this->field_0x10,
+            (curPos,&local_108,*(uint *)&this->field_0x70,*(SpaceHandle **)&this->field_0x10,
              &local_e8,&local_138,&local_160,&local_178);
   AINavigator::LocalizePosToSpace((AINavigator *)this,&local_138,&local_118);
-  bVar10 = false;
+  bVar9 = false;
   FixUpGoalAreaIfNecessary(this);
   if (this->field_0xab != '\0') {
     if ((this->m_Path).m_NumPoints < 1) {
-      bVar10 = true;
+      bVar9 = true;
     }
     else {
-      bVar10 = UpdateCurSegment(this,&local_138,&local_178);
-      bVar10 = !bVar10;
+      bVar9 = UpdateCurSegment(this,&local_138,&local_178);
+      bVar9 = !bVar9;
     }
   }
   (**(code **)(*(longlong *)this + 0x30))(this,&local_f8);
@@ -972,52 +972,52 @@ void __thiscall AINavigator2D::SetCurPos(AINavigator2D *this,vec3_t *param_1)
   *(float *)&this->field_0x34 = local_138.v[1];
   *(float *)&this->field_0x38 = local_138.v[2];
   bfx::AreaHandle::operator=(&this->m_hCurArea,&local_178);
-  aVar12 = GetAllowedStances(this,&this->m_hCurArea);
-  this->m_AllowedStances = aVar12;
-  if (bVar10) {
+  aVar11 = GetAllowedStances(this,&this->m_hCurArea);
+  this->m_AllowedStances = aVar11;
+  if (bVar9) {
     if ((this->field_0xaa == '\0') ||
-       (cVar11 = (**(code **)(*(longlong *)this + 0x90))(this), cVar11 == '\0')) {
+       (cVar10 = (**(code **)(*(longlong *)this + 0x90))(this), cVar10 == '\0')) {
       iVar3 = (this->m_Path).m_NumPoints;
       if (iVar3 < 1) {
 LAB_140caba72:
-        cVar11 = (**(code **)(*(longlong *)this + 0x1e0))(this);
+        cVar10 = (**(code **)(*(longlong *)this + 0x1e0))(this);
       }
       else {
-        uVar17 = (ulonglong)this->m_CurPathPoint;
-        if ((longlong)uVar17 < (longlong)iVar3) {
-          puVar15 = &(this->m_Path).m_Points[uVar17].m_Flags;
-          uVar16 = uVar17;
+        uVar16 = (ulonglong)this->m_CurPathPoint;
+        if ((longlong)uVar16 < (longlong)iVar3) {
+          puVar14 = &(this->m_Path).m_Points[uVar16].m_Flags;
+          uVar15 = uVar16;
           do {
-            if ((*puVar15 & 2) != 0) {
-              if (-1 < (int)uVar16) goto LAB_140caba72;
+            if ((*puVar14 & 2) != 0) {
+              if (-1 < (int)uVar15) goto LAB_140caba72;
               break;
             }
-            uVar16 = (ulonglong)((int)uVar16 + 1);
-            uVar17 = uVar17 + 1;
-            puVar15 = puVar15 + 0xc;
-          } while ((longlong)uVar17 < (longlong)iVar3);
+            uVar15 = (ulonglong)((int)uVar15 + 1);
+            uVar16 = uVar16 + 1;
+            puVar14 = puVar14 + 0xc;
+          } while ((longlong)uVar16 < (longlong)iVar3);
         }
-        iVar13 = this->m_CurPathPoint + 3;
-        iVar9 = iVar3 + -1;
-        if (iVar13 < iVar3 + -1) {
-          iVar9 = iVar13;
+        iVar12 = this->m_CurPathPoint + 3;
+        iPointToPathTo = iVar3 + -1;
+        if (iVar12 < iVar3 + -1) {
+          iPointToPathTo = iVar12;
         }
-        cVar11 = ReFindPathToPoint(this,iVar9);
+        cVar10 = ReFindPathToPoint(this,iPointToPathTo);
       }
     }
     else {
-      cVar11 = ReFindMultiGoalPath(this,true);
+      cVar10 = ReFindMultiGoalPath(this,true);
     }
-    if (cVar11 == '\0') {
+    if (cVar10 == '\0') {
       AINavigator::BadPathNotify((AINavigator *)this,&local_f8);
-      *(int *)&this->field_0x78 = level.time;
+      *(int *)&this->field_0x78 = ::level.time;
     }
   }
   else {
     (**(code **)(*(longlong *)this + 0x208))(this);
   }
   if (((this->m_bPathReevalRequested != false) &&
-      (bVar10 = bfx::LinkHandle::IsValid((LinkHandle *)&this->field_0xb0), !bVar10)) &&
+      (bVar9 = bfx::LinkHandle::IsValid((LinkHandle *)&this->field_0xb0), !bVar9)) &&
      (this->field_0x80 != '\x01')) {
     AIScheduler::AddReevalPathTask((AITask *)&this->field_0x80);
     this->m_bPathReevalRequested = false;
@@ -1058,7 +1058,7 @@ LAB_140cabae1:
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-bool __thiscall AINavigator2D::SetGoalPos(AINavigator2D *this,vec3_t *param_1)
+bool __thiscall AINavigator2D::SetGoalPos(AINavigator2D *this,vec3_t *goalPos)
 
 {
   char cVar1;
@@ -1071,12 +1071,12 @@ bool __thiscall AINavigator2D::SetGoalPos(AINavigator2D *this,vec3_t *param_1)
   }
   cVar1 = (**(code **)(*(longlong *)this + 0x90))(this);
   if (cVar1 != '\0') {
-    bVar2 = VecNCompareCustomEpsilon(param_1->v,(float *)&this->field_0x18,0.001,3);
+    bVar2 = VecNCompareCustomEpsilon(goalPos->v,(float *)&this->field_0x18,0.001,3);
     if (bVar2) {
       return true;
     }
   }
-  AINavigator::LocalizePosToSpace((AINavigator *)this,param_1,(vec3_t *)&this->field_0x3c);
+  AINavigator::LocalizePosToSpace((AINavigator *)this,goalPos,(vec3_t *)&this->field_0x3c);
   AINavigator::WorldifyPosFromSpace
             ((AINavigator *)this,(vec3_t *)&this->field_0x3c,(vec3_t *)&this->field_0x18);
   FixUpStartAreaIfNecessary(this);
@@ -1088,8 +1088,8 @@ bool __thiscall AINavigator2D::SetGoalPos(AINavigator2D *this,vec3_t *param_1)
   else {
     cVar1 = (**(code **)(*(longlong *)this + 0x1e0))(this);
     if (cVar1 == '\0') {
-      AINavigator::BadPathNotify((AINavigator *)this,param_1);
-      *(int *)&this->field_0x78 = level.time;
+      AINavigator::BadPathNotify((AINavigator *)this,goalPos);
+      *(int *)&this->field_0x78 = ::level.time;
     }
     this->field_0xab = cVar1;
   }
@@ -1116,7 +1116,7 @@ bool __thiscall AINavigator2D::SetGoalPos(AINavigator2D *this,vec3_t *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __thiscall AINavigator2D::SetLayer(AINavigator2D *this,AINavLayer param_1)
+void __thiscall AINavigator2D::SetLayer(AINavigator2D *this,AINavLayer layer)
 
 {
   undefined1 auStackY_88 [32];
@@ -1126,15 +1126,15 @@ void __thiscall AINavigator2D::SetLayer(AINavigator2D *this,AINavLayer param_1)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_88;
-  AINavigator::SetLayer((AINavigator *)this,param_1);
+  AINavigator::SetLayer((AINavigator *)this,layer);
   AINavigator::GetUpVector((AINavigator *)this,&local_28);
   (**(code **)(*(longlong *)this + 0x10))(this,&local_48);
   (**(code **)(*(longlong *)this + 0x28))(this,&local_38);
   Nav_GetClosestVerticalPos
-            (&local_48,&local_28,param_1,*(SpaceHandle **)&this->field_0x10,&this->m_BasePathSpec,
+            (&local_48,&local_28,layer,*(SpaceHandle **)&this->field_0x10,&this->m_BasePathSpec,
              &local_48,&this->m_hCurArea);
   Nav_GetClosestVerticalPos
-            (&local_38,&local_28,param_1,*(SpaceHandle **)&this->field_0x10,&this->m_BasePathSpec,
+            (&local_38,&local_28,layer,*(SpaceHandle **)&this->field_0x10,&this->m_BasePathSpec,
              &local_38,&this->m_hGoalArea);
   AINavigator::LocalizePosToSpace((AINavigator *)this,&local_48,(vec3_t *)&this->field_0x54);
   AINavigator::LocalizePosToSpace((AINavigator *)this,&local_38,(vec3_t *)&this->field_0x48);
@@ -1153,7 +1153,7 @@ uint __thiscall AINavigator2D::GetLinkUsageFlags(AINavigator2D *this)
 
 // 140CABFA0  SetLinkUsageFlags  (game/ai_navigator_2d.cpp:458)
 
-void __thiscall AINavigator2D::SetLinkUsageFlags(AINavigator2D *this,uint param_1)
+void __thiscall AINavigator2D::SetLinkUsageFlags(AINavigator2D *this,uint flags)
 
 {
   int iVar1;
@@ -1174,7 +1174,7 @@ void __thiscall AINavigator2D::SetLinkUsageFlags(AINavigator2D *this,uint param_
   LinkHandle local_60;
   LinkDat local_50;
   
-  (this->m_BasePathSpec).m_linkUsageFlags = param_1;
+  (this->m_BasePathSpec).m_linkUsageFlags = flags;
   iVar1 = (this->m_Path).m_NumPoints;
   if ((0 < iVar1) && (uVar14 = (ulonglong)this->m_CurPathPoint, this->m_CurPathPoint < iVar1)) {
     puVar15 = &(this->m_Path).m_Points[uVar14].m_Flags;
@@ -1195,7 +1195,7 @@ void __thiscall AINavigator2D::SetLinkUsageFlags(AINavigator2D *this,uint param_
           if ((*puVar15 & 8) != 0) {
             uVar13 = local_50.m_backwardLinkUsageFlags;
           }
-          if ((param_1 & uVar13) == 0) {
+          if ((flags & uVar13) == 0) {
             Nav_ClearLinkWeightsForEnt((int)**(short **)&this->field_0x8);
             nav_path_t::Reset(&this->m_Path);
             uVar13 = (this->m_BasePathSpec).m_obstacleBlockageFlags;
@@ -1258,20 +1258,20 @@ uint __thiscall AINavigator2D::GetObstacleBlockageFlags(AINavigator2D *this)
 
 // 140CAC190  SetObstacleBlockageFlags  (game/ai_navigator_2d.cpp:496)
 
-void __thiscall AINavigator2D::SetObstacleBlockageFlags(AINavigator2D *this,uint param_1)
+void __thiscall AINavigator2D::SetObstacleBlockageFlags(AINavigator2D *this,uint flags)
 
 {
-  (this->m_BasePathSpec).m_obstacleBlockageFlags = param_1;
+  (this->m_BasePathSpec).m_obstacleBlockageFlags = flags;
   return;
 }
 
 
 // 140CAC4A0  SetPenaltyTableMode  (game/ai_navigator_2d.cpp:502)
 
-void __thiscall AINavigator2D::SetPenaltyTableMode(AINavigator2D *this,PenaltyTableMode param_1)
+void __thiscall AINavigator2D::SetPenaltyTableMode(AINavigator2D *this,PenaltyTableMode mode)
 
 {
-  (this->m_BasePathSpec).m_penaltyTable.m_mode = param_1;
+  (this->m_BasePathSpec).m_penaltyTable.m_mode = mode;
   return;
 }
 
@@ -1328,10 +1328,10 @@ void __thiscall AINavigator2D::ClearPenaltyTable(AINavigator2D *this)
 
 // 140CAC4B0  SetPenaltyTableValue  (game/ai_navigator_2d.cpp:513)
 
-void __thiscall AINavigator2D::SetPenaltyTableValue(AINavigator2D *this,uint param_1,char param_2)
+void __thiscall AINavigator2D::SetPenaltyTableValue(AINavigator2D *this,uint index,char value)
 
 {
-  if (0x1f < param_1) {
+  if (0x1f < index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_navigator_2d.cpp",0x202,
                        ASSERT_TYPE_ASSERT,
@@ -1340,7 +1340,7 @@ void __thiscall AINavigator2D::SetPenaltyTableValue(AINavigator2D *this,uint par
                        "index doesn\'t index ARRAY_COUNT( m_BasePathSpec.m_penaltyTable.m_perFlagPenalties )\n\t%i not in [0, %i)"
                       );
   }
-  (this->m_BasePathSpec).m_penaltyTable.m_perFlagPenalties[param_1] = param_2;
+  (this->m_BasePathSpec).m_penaltyTable.m_perFlagPenalties[index] = value;
   return;
 }
 
@@ -1587,7 +1587,7 @@ float __thiscall AINavigator2D::GetPathDistToGoalOrLink(AINavigator2D *this)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-bool __thiscall AINavigator2D::IsPathDistToGoalAtLeast(AINavigator2D *this,float param_1)
+bool __thiscall AINavigator2D::IsPathDistToGoalAtLeast(AINavigator2D *this,float dist)
 
 {
   float *pfVar1;
@@ -1605,14 +1605,14 @@ bool __thiscall AINavigator2D::IsPathDistToGoalAtLeast(AINavigator2D *this,float
     if (bVar4) {
       fVar9 = *(float *)&this->field_0x1c - *(float *)(*(longlong *)&this->field_0x8 + 0x134);
       fVar8 = *(float *)&this->field_0x18 - *(float *)(*(longlong *)&this->field_0x8 + 0x130);
-      return param_1 <= SQRT(fVar9 * fVar9 + fVar8 * fVar8);
+      return dist <= SQRT(fVar9 * fVar9 + fVar8 * fVar8);
     }
     iVar2 = this->m_CurPathPoint;
     fVar9 = (this->m_Path).m_Points[iVar2].m_LocalPos.v[0] - *(float *)&this->field_0x54;
     fVar8 = (this->m_Path).m_Points[iVar2].m_LocalPos.v[1] - *(float *)&this->field_0x58;
     fVar3 = (this->m_Path).m_Points[iVar2].m_LocalPos.v[2] - *(float *)&this->field_0x5c;
     fVar9 = SQRT(fVar8 * fVar8 + fVar9 * fVar9 + fVar3 * fVar3);
-    if (param_1 <= fVar9) {
+    if (dist <= fVar9) {
       return true;
     }
     lVar7 = (longlong)(this->m_Path).m_NumPoints;
@@ -1625,7 +1625,7 @@ bool __thiscall AINavigator2D::IsPathDistToGoalAtLeast(AINavigator2D *this,float
         fVar8 = *pfVar1 - fVar8;
         fVar9 = fVar9 + SQRT(fVar8 * fVar8 + (pfVar5[0xb] - pfVar5[-1]) * (pfVar5[0xb] - pfVar5[-1])
                              + (pfVar5[0xd] - pfVar5[1]) * (pfVar5[0xd] - pfVar5[1]));
-        if (param_1 <= fVar9) {
+        if (dist <= fVar9) {
           return true;
         }
         lVar6 = lVar6 + 1;
@@ -1655,7 +1655,7 @@ bool __thiscall AINavigator2D::IsPathDistToGoalAtLeast(AINavigator2D *this,float
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-bool __thiscall AINavigator2D::IsPathDistToGoalOrLinkAtLeast(AINavigator2D *this,float param_1)
+bool __thiscall AINavigator2D::IsPathDistToGoalOrLinkAtLeast(AINavigator2D *this,float dist)
 
 {
   int iVar1;
@@ -1672,14 +1672,14 @@ bool __thiscall AINavigator2D::IsPathDistToGoalOrLinkAtLeast(AINavigator2D *this
     if (bVar4) {
       fVar8 = *(float *)&this->field_0x1c - *(float *)(*(longlong *)&this->field_0x8 + 0x134);
       fVar2 = *(float *)&this->field_0x18 - *(float *)(*(longlong *)&this->field_0x8 + 0x130);
-      return param_1 <= SQRT(fVar8 * fVar8 + fVar2 * fVar2);
+      return dist <= SQRT(fVar8 * fVar8 + fVar2 * fVar2);
     }
     iVar1 = this->m_CurPathPoint;
     fVar8 = (this->m_Path).m_Points[iVar1].m_LocalPos.v[0] - *(float *)&this->field_0x54;
     fVar2 = (this->m_Path).m_Points[iVar1].m_LocalPos.v[1] - *(float *)&this->field_0x58;
     fVar3 = (this->m_Path).m_Points[iVar1].m_LocalPos.v[2] - *(float *)&this->field_0x5c;
     fVar8 = SQRT(fVar2 * fVar2 + fVar8 * fVar8 + fVar3 * fVar3);
-    if (param_1 <= fVar8) {
+    if (dist <= fVar8) {
       return true;
     }
     lVar7 = (longlong)(this->m_Path).m_NumPoints;
@@ -1693,7 +1693,7 @@ bool __thiscall AINavigator2D::IsPathDistToGoalOrLinkAtLeast(AINavigator2D *this
         fVar8 = fVar8 + SQRT((pfVar5[0xc] - *pfVar5) * (pfVar5[0xc] - *pfVar5) +
                              (pfVar5[0xb] - pfVar5[-1]) * (pfVar5[0xb] - pfVar5[-1]) +
                              (pfVar5[0xd] - pfVar5[1]) * (pfVar5[0xd] - pfVar5[1]));
-        if (param_1 <= fVar8) {
+        if (dist <= fVar8) {
           return true;
         }
         lVar6 = lVar6 + 1;
@@ -1850,7 +1850,7 @@ float __thiscall AINavigator2D::GetPathLength(AINavigator2D *this)
 
 // 140CA7E40  IsPathLengthAtLeast  (game/ai_navigator_2d.cpp:637)
 
-bool __thiscall AINavigator2D::IsPathLengthAtLeast(AINavigator2D *this,float param_1)
+bool __thiscall AINavigator2D::IsPathLengthAtLeast(AINavigator2D *this,float dist)
 
 {
   int iVar1;
@@ -1868,7 +1868,7 @@ bool __thiscall AINavigator2D::IsPathLengthAtLeast(AINavigator2D *this,float par
     fVar5 = (this->m_Path).m_Points[0].m_LocalPos.v[1] - *(float *)&this->field_0x64;
     fVar6 = (this->m_Path).m_Points[0].m_LocalPos.v[2] - *(float *)&this->field_0x68;
     fVar8 = SQRT(fVar5 * fVar5 + fVar8 * fVar8 + fVar6 * fVar6);
-    if (param_1 <= fVar8) {
+    if (dist <= fVar8) {
       return true;
     }
     iVar3 = 1;
@@ -1888,7 +1888,7 @@ bool __thiscall AINavigator2D::IsPathLengthAtLeast(AINavigator2D *this,float par
         }
         fVar8 = SQRT((fVar6 - pfVar2[-1]) * (fVar6 - pfVar2[-1]) + fVar7 * fVar7 +
                      (fVar5 - *pfVar2) * (fVar5 - *pfVar2)) + fVar8;
-        if (param_1 <= fVar8) {
+        if (dist <= fVar8) {
           return true;
         }
         iVar3 = iVar3 + 1;
@@ -1903,7 +1903,7 @@ bool __thiscall AINavigator2D::IsPathLengthAtLeast(AINavigator2D *this,float par
 
 // 140CA1EA0  GetGoalOrLink  (game/ai_navigator_2d.cpp:664)
 
-void __thiscall AINavigator2D::GetGoalOrLink(AINavigator2D *this,vec3_t *param_1)
+void __thiscall AINavigator2D::GetGoalOrLink(AINavigator2D *this,vec3_t *outPos)
 
 {
   int iVar1;
@@ -1942,15 +1942,15 @@ void __thiscall AINavigator2D::GetGoalOrLink(AINavigator2D *this,vec3_t *param_1
         pnVar2 = (this->m_Path).m_pSpace;
         pnVar3 = Nav_GetDefaultSpace();
         if (pnVar3 == pnVar2) {
-          param_1->v[0] = (this->m_Path).m_Points[(int)uVar5].m_LocalPos.v[0];
-          param_1->v[1] = (this->m_Path).m_Points[(int)uVar5].m_LocalPos.v[1];
-          param_1->v[2] = (this->m_Path).m_Points[(int)uVar5].m_LocalPos.v[2];
+          outPos->v[0] = (this->m_Path).m_Points[(int)uVar5].m_LocalPos.v[0];
+          outPos->v[1] = (this->m_Path).m_Points[(int)uVar5].m_LocalPos.v[1];
+          outPos->v[2] = (this->m_Path).m_Points[(int)uVar5].m_LocalPos.v[2];
           return;
         }
         if ((uint)pnVar2->parentEntNum < 0x800) {
           Nav_SpaceConvertLocalToWorld
-                    ((this->m_Path).m_pSpace,&(this->m_Path).m_Points[(int)uVar5].m_LocalPos,param_1
-                    );
+                    ((this->m_Path).m_pSpace,&(this->m_Path).m_Points[(int)uVar5].m_LocalPos,outPos)
+          ;
           return;
         }
                     /* WARNING: Subroutine does not return */
@@ -1988,7 +1988,7 @@ void __thiscall AINavigator2D::GetGoalOrLink(AINavigator2D *this,vec3_t *param_1
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-bool __thiscall AINavigator2D::IsGoalPosWithin(AINavigator2D *this,float param_1)
+bool __thiscall AINavigator2D::IsGoalPosWithin(AINavigator2D *this,float radius)
 
 {
   float fVar1;
@@ -2011,7 +2011,7 @@ bool __thiscall AINavigator2D::IsGoalPosWithin(AINavigator2D *this,float param_1
     fVar1 = local_78.v[0] * fVar5 + fVar1;
     fVar3 = local_78.v[1] * fVar5 + fVar3;
     fVar2 = local_78.v[2] * fVar5 + fVar2;
-    bVar4 = fVar3 * fVar3 + fVar1 * fVar1 + fVar2 * fVar2 <= param_1 * param_1;
+    bVar4 = fVar3 * fVar3 + fVar1 * fVar1 + fVar2 * fVar2 <= radius * radius;
   }
   else {
     bVar4 = false;
@@ -2060,13 +2060,13 @@ bool __thiscall AINavigator2D::IsStraightLineToGoalOrLink(AINavigator2D *this)
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
 bool __thiscall
-AINavigator2D::IsStraightLineReachable(AINavigator2D *this,vec3_t *param_1,vec3_t *param_2)
+AINavigator2D::IsStraightLineReachable(AINavigator2D *this,vec3_t *startPos,vec3_t *endPos)
 
 {
   bool bVar1;
   
   bVar1 = Nav_IsStraightLineReachable
-                    (*(nav_space_s **)&this->field_0x10,param_1,param_2,
+                    (*(nav_space_s **)&this->field_0x10,startPos,endPos,
                      *(AINavLayer *)&this->field_0x70,&this->m_BasePathSpec);
   return bVar1;
 }
@@ -2077,31 +2077,31 @@ AINavigator2D::IsStraightLineReachable(AINavigator2D *this,vec3_t *param_1,vec3_
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __thiscall AINavigator2D::IsNodeReachable(AINavigator2D *this,pathnode_t *param_1)
+bool __thiscall AINavigator2D::IsNodeReachable(AINavigator2D *this,pathnode_t *node)
 
 {
   undefined1 uVar1;
-  tacpoint_t *ptVar2;
-  AreaHandle *pAVar3;
+  tacpoint_t *pPoint;
+  AreaHandle *areaB;
   undefined1 auStackY_58 [32];
   vec3_t local_28;
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_58;
-  if (param_1 == (pathnode_t *)0x0) {
+  if (node == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_navigator_2d.cpp",0x2d5,
                        ASSERT_TYPE_ASSERT,"(node)","%s");
   }
   Sys_ProfBeginNamedEvent(0xffffffff,"IsNodeReachable");
-  pathnode_t::GetPos(param_1,&local_28);
-  ptVar2 = TacGraph_GetPointForPathnode(param_1);
-  if (ptVar2 == (tacpoint_t *)0x0) {
+  pathnode_t::GetPos(node,&local_28);
+  pPoint = TacGraph_GetPointForPathnode(node);
+  if (pPoint == (tacpoint_t *)0x0) {
     uVar1 = (**(code **)(*(longlong *)this + 0x130))(this,&local_28);
   }
   else {
-    pAVar3 = TacGraph_GetAreaForPoint(ptVar2);
-    uVar1 = bfx::IsAreaReachableFromArea(&this->m_hCurArea,pAVar3,&this->m_BasePathSpec);
+    areaB = TacGraph_GetAreaForPoint(pPoint);
+    uVar1 = bfx::IsAreaReachableFromArea(&this->m_hCurArea,areaB,&this->m_BasePathSpec);
   }
   Sys_ProfEndNamedEvent();
   return (bool)uVar1;
@@ -2127,7 +2127,7 @@ bool __thiscall AINavigator2D::IsNodeReachable(AINavigator2D *this,pathnode_t *p
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-bool __thiscall AINavigator2D::IsPosReachable(AINavigator2D *this,vec3_t *param_1)
+bool __thiscall AINavigator2D::IsPosReachable(AINavigator2D *this,vec3_t *goalPos)
 
 {
   bool bVar1;
@@ -2143,10 +2143,10 @@ bool __thiscall AINavigator2D::IsPosReachable(AINavigator2D *this,vec3_t *param_
   bfx::AreaHandle::AreaHandle(&local_48);
   AINavigator::GetUpVector((AINavigator *)this,&local_30);
   bVar1 = Nav_GetClosestVerticalPos
-                    (param_1,&local_30,*(uint *)&this->field_0x70,*(SpaceHandle **)&this->field_0x10
+                    (goalPos,&local_30,*(uint *)&this->field_0x70,*(SpaceHandle **)&this->field_0x10
                      ,&this->m_BasePathSpec,&local_20,&local_48);
   if (bVar1) {
-    bVar1 = Nav_PointWithinCylinderWithUp(&local_20,param_1,&local_30,12.0,72.0);
+    bVar1 = Nav_PointWithinCylinderWithUp(&local_20,goalPos,&local_30,12.0,72.0);
     if (bVar1) {
       bVar1 = bfx::IsAreaReachableFromArea(&this->m_hCurArea,&local_48,&this->m_BasePathSpec);
       goto LAB_140ca84e7;
@@ -2161,12 +2161,12 @@ LAB_140ca84e7:
 
 // 140CA7150  IsAreaReachable  (game/ai_navigator_2d.cpp:768)
 
-bool __thiscall AINavigator2D::IsAreaReachable(AINavigator2D *this,AreaHandle *param_1)
+bool __thiscall AINavigator2D::IsAreaReachable(AINavigator2D *this,AreaHandle *hArea)
 
 {
   bool bVar1;
   
-  bVar1 = bfx::IsAreaReachableFromArea(&this->m_hCurArea,param_1,&this->m_BasePathSpec);
+  bVar1 = bfx::IsAreaReachableFromArea(&this->m_hCurArea,hArea,&this->m_BasePathSpec);
   return bVar1;
 }
 
@@ -2174,7 +2174,7 @@ bool __thiscall AINavigator2D::IsAreaReachable(AINavigator2D *this,AreaHandle *p
 // 140CA1850  GetClosestReachablePoint  (game/ai_navigator_2d.cpp:773)
 
 void __thiscall
-AINavigator2D::GetClosestReachablePoint(AINavigator2D *this,vec3_t *param_1,vec3_t *param_2)
+AINavigator2D::GetClosestReachablePoint(AINavigator2D *this,vec3_t *pos,vec3_t *closestPos)
 
 {
   Vector3 local_48;
@@ -2183,14 +2183,14 @@ AINavigator2D::GetClosestReachablePoint(AINavigator2D *this,vec3_t *param_1,vec3
   undefined8 local_18;
   
   local_18 = 0xfffffffffffffffe;
-  local_48.m_x = param_1->v[0];
-  local_48.m_y = param_1->v[1];
-  local_48.m_z = param_1->v[2];
+  local_48.m_x = pos->v[0];
+  local_48.m_y = pos->v[1];
+  local_48.m_z = pos->v[2];
   bfx::GetClosestReachableArea(&local_28,&local_48,&this->m_hCurArea,&this->m_BasePathSpec);
   bfx::AreaHandle::GetClosestPosInArea(&local_28,&local_38,&local_48,(ClosestPosData *)0x0);
-  param_2->v[0] = local_38.m_x;
-  param_2->v[1] = local_38.m_y;
-  param_2->v[2] = local_38.m_z;
+  closestPos->v[0] = local_38.m_x;
+  closestPos->v[1] = local_38.m_y;
+  closestPos->v[2] = local_38.m_z;
   bfx::AreaHandle::~AreaHandle(&local_28);
   return;
 }
@@ -2217,25 +2217,25 @@ AINavigator2D::GetClosestReachablePoint(AINavigator2D *this,vec3_t *param_1,vec3
 
 void __thiscall
 AINavigator2D::GetPosAlongPath
-          (AINavigator2D *this,float param_1,bool param_2,nav_posAlongPathResults_t *param_3,
-          bool param_4)
+          (AINavigator2D *this,float dist,bool bStopAtLink,nav_posAlongPathResults_t *pOutResults,
+          bool bCalcArea)
 
 {
   undefined1 auVar1 [16];
   bool bVar2;
-  AreaHandle *pAVar3;
-  float *pfVar4;
-  int iVar5;
-  int iVar6;
-  ulonglong uVar7;
-  float fVar8;
-  float fVar9;
+  AreaHandle *rhs;
+  float *pfVar3;
+  int iVar4;
+  int iPoint;
+  ulonglong uVar5;
+  float fVar6;
+  float fVar7;
   undefined1 in_register_00001244 [60];
+  float fVar8;
+  undefined1 auVar9 [16];
   float fVar10;
-  undefined1 auVar11 [16];
-  float fVar12;
-  float fVar13;
-  undefined1 auVar14 [64];
+  float fVar11;
+  undefined1 auVar12 [64];
   undefined1 auStackY_108 [32];
   AreaHandle local_c8;
   vec3_t local_b8;
@@ -2243,139 +2243,142 @@ AINavigator2D::GetPosAlongPath
   vec3_t local_98;
   ulonglong local_88;
   
-  auVar14._4_60_ = in_register_00001244;
-  auVar14._0_4_ = param_1;
+  auVar12._4_60_ = in_register_00001244;
+  auVar12._0_4_ = dist;
   local_88 = __security_cookie ^ (ulonglong)auStackY_108;
-  auVar14 = ZEXT1664(auVar14._0_16_);
-  if (param_3 == (nav_posAlongPathResults_t *)0x0) {
+  auVar12 = ZEXT1664(auVar12._0_16_);
+  if (pOutResults == (nav_posAlongPathResults_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_navigator_2d.cpp",0x312,
                        ASSERT_TYPE_ASSERT,"( pOutResults )","%s");
   }
-  param_3->m_PathDistToPos = 0.0;
-  if ((param_1 == 0.0) || ((this->m_Path).m_NumPoints < 1)) {
+  pOutResults->m_PathDistToPos = 0.0;
+  if ((dist == 0.0) || ((this->m_Path).m_NumPoints < 1)) {
     (**(code **)(*(longlong *)this + 0x10))(this,&local_a8);
-    (param_3->m_Pos).v[0] = local_a8.m_x;
-    (param_3->m_Pos).v[1] = local_a8.m_y;
-    (param_3->m_Pos).v[2] = local_a8.m_z;
-    bfx::AreaHandle::operator=(&param_3->m_hArea,&this->m_hCurArea);
-    bfx::LinkHandle::Release(&param_3->m_hLink);
-    param_3->m_numPointsAlongPath = 0;
+    (pOutResults->m_Pos).v[0] = local_a8.m_x;
+    (pOutResults->m_Pos).v[1] = local_a8.m_y;
+    (pOutResults->m_Pos).v[2] = local_a8.m_z;
+    bfx::AreaHandle::operator=(&pOutResults->m_hArea,&this->m_hCurArea);
+    bfx::LinkHandle::Release(&pOutResults->m_hLink);
+    pOutResults->m_numPointsAlongPath = 0;
 LAB_140ca53d3:
-    param_3->m_PosType = POS_ON_SURFACE;
+    pOutResults->m_PosType = POS_ON_SURFACE;
   }
   else {
     bVar2 = AINavigator::ShouldPathOutOfBounds((AINavigator *)this);
-    fVar13 = auVar14._0_4_;
+    fVar11 = auVar12._0_4_;
     if (bVar2) {
       Nav_SpaceConvertWorldToLocal
                 (*(nav_space_s **)&this->field_0x10,
                  (vec3_t *)(*(longlong *)&this->field_0x8 + 0x130),&local_b8);
-      fVar13 = auVar14._0_4_;
+      fVar11 = auVar12._0_4_;
     }
     else {
       local_b8.v[0] = (float)*(undefined4 *)&this->field_0x54;
       local_b8.v[1] = (float)*(undefined4 *)&this->field_0x58;
     }
     local_b8.v[2] = (float)*(undefined4 *)&this->field_0x5c;
-    uVar7 = (ulonglong)this->m_CurPathPoint;
-    iVar5 = (this->m_Path).m_NumPoints;
-    if (this->m_CurPathPoint < iVar5) {
-      pfVar4 = (this->m_Path).m_Points[uVar7].m_LocalPos.v + 2;
-      fVar9 = param_3->m_PathDistToPos;
+    uVar5 = (ulonglong)this->m_CurPathPoint;
+    iVar4 = (this->m_Path).m_NumPoints;
+    if (this->m_CurPathPoint < iVar4) {
+      pfVar3 = (this->m_Path).m_Points[uVar5].m_LocalPos.v + 2;
+      fVar7 = pOutResults->m_PathDistToPos;
       do {
-        iVar6 = (int)uVar7;
-        if ((bVar2) && (iVar6 == iVar5 + -1)) {
-          fVar12 = *(float *)&this->field_0x3c;
-          fVar8 = *(float *)&this->field_0x40;
-          fVar10 = *(float *)&this->field_0x44;
+        iPoint = (int)uVar5;
+        if ((bVar2) && (iPoint == iVar4 + -1)) {
+          fVar10 = *(float *)&this->field_0x3c;
+          fVar6 = *(float *)&this->field_0x40;
+          fVar8 = *(float *)&this->field_0x44;
         }
         else {
-          fVar12 = pfVar4[-2];
-          fVar8 = pfVar4[-1];
-          fVar10 = *pfVar4;
+          fVar10 = pfVar3[-2];
+          fVar6 = pfVar3[-1];
+          fVar8 = *pfVar3;
         }
-        fVar8 = fVar9 + SQRT((fVar8 - local_b8.v[1]) * (fVar8 - local_b8.v[1]) +
-                             (fVar12 - local_b8.v[0]) * (fVar12 - local_b8.v[0]) +
-                             (fVar10 - local_b8.v[2]) * (fVar10 - local_b8.v[2]));
-        if (fVar13 < fVar8) {
-          fVar13 = fVar13 - fVar9;
-          param_3->m_PathDistToPos = fVar9 + fVar13;
-          param_3->m_numPointsAlongPath = iVar6 - this->m_CurPathPoint;
-          if ((bVar2) && (iVar6 == (this->m_Path).m_NumPoints + -1)) {
-            fVar12 = *(float *)&this->field_0x3c;
-            fVar9 = *(float *)&this->field_0x40;
-            fVar8 = *(float *)&this->field_0x44;
+        fVar6 = fVar7 + SQRT((fVar6 - local_b8.v[1]) * (fVar6 - local_b8.v[1]) +
+                             (fVar10 - local_b8.v[0]) * (fVar10 - local_b8.v[0]) +
+                             (fVar8 - local_b8.v[2]) * (fVar8 - local_b8.v[2]));
+        if (fVar11 < fVar6) {
+          fVar11 = fVar11 - fVar7;
+          pOutResults->m_PathDistToPos = fVar7 + fVar11;
+          pOutResults->m_numPointsAlongPath = iPoint - this->m_CurPathPoint;
+          if ((bVar2) && (iPoint == (this->m_Path).m_NumPoints + -1)) {
+            fVar10 = *(float *)&this->field_0x3c;
+            fVar7 = *(float *)&this->field_0x40;
+            fVar6 = *(float *)&this->field_0x44;
           }
           else {
-            fVar12 = (this->m_Path).m_Points[iVar6].m_LocalPos.v[0];
-            fVar9 = (this->m_Path).m_Points[iVar6].m_LocalPos.v[1];
-            fVar8 = (this->m_Path).m_Points[iVar6].m_LocalPos.v[2];
+            fVar10 = (this->m_Path).m_Points[iPoint].m_LocalPos.v[0];
+            fVar7 = (this->m_Path).m_Points[iPoint].m_LocalPos.v[1];
+            fVar6 = (this->m_Path).m_Points[iPoint].m_LocalPos.v[2];
           }
-          fVar12 = fVar12 - local_b8.v[0];
-          fVar8 = fVar8 - local_b8.v[2];
-          fVar9 = fVar9 - local_b8.v[1];
-          auVar11 = ZEXT416((uint)SQRT(fVar9 * fVar9 + fVar12 * fVar12 + fVar8 * fVar8));
-          auVar1 = vcmpss_avx(auVar11,ZEXT416(0x80000000),2);
-          auVar1 = vblendvps_avx(auVar11,SUB6416(ZEXT464(0x3f800000),0),auVar1);
-          fVar10 = 1.0 / auVar1._0_4_;
-          local_98.v[0] = fVar12 * fVar10 * fVar13 + local_b8.v[0];
-          local_98.v[1] = fVar9 * fVar10 * fVar13 + local_b8.v[1];
-          local_98.v[2] = fVar8 * fVar10 * fVar13 + local_b8.v[2];
-          Nav_SpaceConvertLocalToWorld((this->m_Path).m_pSpace,&local_98,&param_3->m_Pos);
-          if (((this->m_Path).m_Points[iVar6].m_Flags & 4) == 0) {
-            local_a8.m_x = (param_3->m_Pos).v[0];
-            local_a8.m_y = (param_3->m_Pos).v[1];
-            local_a8.m_z = (param_3->m_Pos).v[2];
-            if (param_4) {
-              pAVar3 = bfx::GetClosestArea(&local_c8,*(SpaceHandle **)&this->field_0x10,&local_a8,
-                                           *(uint *)&this->field_0x70,&this->m_PathSpecOfCurPath);
-              bfx::AreaHandle::operator=(&param_3->m_hArea,pAVar3);
+          fVar10 = fVar10 - local_b8.v[0];
+          fVar6 = fVar6 - local_b8.v[2];
+          fVar7 = fVar7 - local_b8.v[1];
+          auVar9 = ZEXT416((uint)SQRT(fVar7 * fVar7 + fVar10 * fVar10 + fVar6 * fVar6));
+          auVar1 = vcmpss_avx(auVar9,ZEXT416(0x80000000),2);
+          auVar1 = vblendvps_avx(auVar9,SUB6416(ZEXT464(0x3f800000),0),auVar1);
+          fVar8 = 1.0 / auVar1._0_4_;
+          local_98.v[0] = fVar10 * fVar8 * fVar11 + local_b8.v[0];
+          local_98.v[1] = fVar7 * fVar8 * fVar11 + local_b8.v[1];
+          local_98.v[2] = fVar6 * fVar8 * fVar11 + local_b8.v[2];
+          Nav_SpaceConvertLocalToWorld((this->m_Path).m_pSpace,&local_98,&pOutResults->m_Pos);
+          if (((this->m_Path).m_Points[iPoint].m_Flags & 4) == 0) {
+            local_a8.m_x = (pOutResults->m_Pos).v[0];
+            local_a8.m_y = (pOutResults->m_Pos).v[1];
+            local_a8.m_z = (pOutResults->m_Pos).v[2];
+            if (bCalcArea) {
+              rhs = bfx::GetClosestArea(&local_c8,*(SpaceHandle **)&this->field_0x10,&local_a8,
+                                        *(uint *)&this->field_0x70,&this->m_PathSpecOfCurPath);
+              bfx::AreaHandle::operator=(&pOutResults->m_hArea,rhs);
               bfx::AreaHandle::~AreaHandle(&local_c8);
-              bfx::LinkHandle::Release(&param_3->m_hLink);
+              bfx::LinkHandle::Release(&pOutResults->m_hLink);
               goto LAB_140ca53d3;
             }
-            bfx::AreaHandle::Release(&param_3->m_hArea);
+            bfx::AreaHandle::Release(&pOutResults->m_hArea);
           }
           else {
-            bfx::AreaHandle::operator=(&param_3->m_hArea,&(this->m_Path).m_Points[iVar6].m_hArea);
-            param_3->m_bBackwardsLink =
-                 (bool)((byte)((this->m_Path).m_Points[iVar6].m_Flags >> 3) & 1);
-            if (!param_2) {
-              nav_path_t::GetLinkForPathPoint(&this->m_Path,iVar6,&param_3->m_hLink);
-              param_3->m_PosType = POS_ON_LINK;
+            bfx::AreaHandle::operator=
+                      (&pOutResults->m_hArea,&(this->m_Path).m_Points[iPoint].m_hArea);
+            pOutResults->m_bBackwardsLink =
+                 (bool)((byte)((this->m_Path).m_Points[iPoint].m_Flags >> 3) & 1);
+            if (!bStopAtLink) {
+              nav_path_t::GetLinkForPathPoint(&this->m_Path,iPoint,&pOutResults->m_hLink);
+              pOutResults->m_PosType = POS_ON_LINK;
               return;
             }
           }
-          bfx::LinkHandle::Release(&param_3->m_hLink);
+          bfx::LinkHandle::Release(&pOutResults->m_hLink);
           goto LAB_140ca53d3;
         }
-        param_3->m_PathDistToPos = fVar8;
-        param_3->m_numPointsAlongPath = iVar6 - this->m_CurPathPoint;
-        local_b8.v[0] = pfVar4[-2];
-        local_b8.v[1] = pfVar4[-1];
-        local_b8.v[2] = *pfVar4;
-        iVar5 = (this->m_Path).m_NumPoints;
-        if (iVar6 == iVar5 + -1) {
-          nav_path_t::GetPathPoint(&this->m_Path,iVar6,&param_3->m_Pos);
-          bfx::AreaHandle::operator=(&param_3->m_hArea,&(this->m_Path).m_Points[iVar6].m_hArea);
-          bfx::LinkHandle::Release(&param_3->m_hLink);
-          param_3->m_PosType = POS_AT_GOAL;
+        pOutResults->m_PathDistToPos = fVar6;
+        pOutResults->m_numPointsAlongPath = iPoint - this->m_CurPathPoint;
+        local_b8.v[0] = pfVar3[-2];
+        local_b8.v[1] = pfVar3[-1];
+        local_b8.v[2] = *pfVar3;
+        iVar4 = (this->m_Path).m_NumPoints;
+        if (iPoint == iVar4 + -1) {
+          nav_path_t::GetPathPoint(&this->m_Path,iPoint,&pOutResults->m_Pos);
+          bfx::AreaHandle::operator=(&pOutResults->m_hArea,&(this->m_Path).m_Points[iPoint].m_hArea)
+          ;
+          bfx::LinkHandle::Release(&pOutResults->m_hLink);
+          pOutResults->m_PosType = POS_AT_GOAL;
           return;
         }
-        if ((param_2) && (((uint)pfVar4[1] & 2) != 0)) {
-          nav_path_t::GetPathPoint(&this->m_Path,iVar6,&param_3->m_Pos);
-          bfx::AreaHandle::operator=(&param_3->m_hArea,&(this->m_Path).m_Points[iVar6].m_hArea);
-          nav_path_t::GetLinkForPathPoint(&this->m_Path,iVar6,&param_3->m_hLink);
-          param_3->m_bBackwardsLink =
-               (bool)((byte)((this->m_Path).m_Points[iVar6].m_Flags >> 3) & 1);
-          param_3->m_PosType = POS_ON_LINK;
+        if ((bStopAtLink) && (((uint)pfVar3[1] & 2) != 0)) {
+          nav_path_t::GetPathPoint(&this->m_Path,iPoint,&pOutResults->m_Pos);
+          bfx::AreaHandle::operator=(&pOutResults->m_hArea,&(this->m_Path).m_Points[iPoint].m_hArea)
+          ;
+          nav_path_t::GetLinkForPathPoint(&this->m_Path,iPoint,&pOutResults->m_hLink);
+          pOutResults->m_bBackwardsLink =
+               (bool)((byte)((this->m_Path).m_Points[iPoint].m_Flags >> 3) & 1);
+          pOutResults->m_PosType = POS_ON_LINK;
           return;
         }
-        uVar7 = (ulonglong)(iVar6 + 1U);
-        pfVar4 = pfVar4 + 0xc;
-        fVar9 = fVar8;
-      } while ((int)(iVar6 + 1U) < iVar5);
+        uVar5 = (ulonglong)(iPoint + 1U);
+        pfVar3 = pfVar3 + 0xc;
+        fVar7 = fVar6;
+      } while ((int)(iPoint + 1U) < iVar4);
     }
   }
   return;
@@ -2398,7 +2401,7 @@ bool __thiscall AINavigator2D::IsNextCornerGoal(AINavigator2D *this)
 
 // 140CA38A0  GetNextCorner  (game/ai_navigator_2d.cpp:922)
 
-void __thiscall AINavigator2D::GetNextCorner(AINavigator2D *this,vec3_t *param_1)
+void __thiscall AINavigator2D::GetNextCorner(AINavigator2D *this,vec3_t *corner)
 
 {
   if ((this->m_Path).m_NumPoints < 1) {
@@ -2406,7 +2409,7 @@ void __thiscall AINavigator2D::GetNextCorner(AINavigator2D *this,vec3_t *param_1
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_navigator_2d.cpp",0x39b,
                        ASSERT_TYPE_ASSERT,"( m_Path.Exists() )","%s");
   }
-  nav_path_t::GetPathPoint(&this->m_Path,this->m_CurPathPoint,param_1);
+  nav_path_t::GetPathPoint(&this->m_Path,this->m_CurPathPoint,corner);
   return;
 }
 
@@ -2442,7 +2445,7 @@ AreaHandle * __thiscall AINavigator2D::GetNextCornerArea(AINavigator2D *this)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __thiscall AINavigator2D::GetPrevCorner(AINavigator2D *this,vec3_t *param_1)
+void __thiscall AINavigator2D::GetPrevCorner(AINavigator2D *this,vec3_t *corner)
 
 {
   if ((this->m_Path).m_NumPoints < 1) {
@@ -2451,10 +2454,10 @@ void __thiscall AINavigator2D::GetPrevCorner(AINavigator2D *this,vec3_t *param_1
                        ASSERT_TYPE_ASSERT,"( m_Path.Exists() )","%s");
   }
   if (0 < this->m_CurPathPoint) {
-    nav_path_t::GetPathPoint(&this->m_Path,this->m_CurPathPoint + -1,param_1);
+    nav_path_t::GetPathPoint(&this->m_Path,this->m_CurPathPoint + -1,corner);
     return;
   }
-  AINavigator::WorldifyPosFromSpace((AINavigator *)this,&(this->m_Path).m_LocalStartPoint,param_1);
+  AINavigator::WorldifyPosFromSpace((AINavigator *)this,&(this->m_Path).m_LocalStartPoint,corner);
   return;
 }
 
@@ -2478,49 +2481,48 @@ void __thiscall AINavigator2D::GetPrevCorner(AINavigator2D *this,vec3_t *param_1
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __thiscall AINavigator2D::GetPrevCornerPassed(AINavigator2D *this,vec3_t *param_1)
+void __thiscall AINavigator2D::GetPrevCornerPassed(AINavigator2D *this,vec3_t *corner)
 
 {
-  int iVar1;
-  uint *puVar2;
+  int iPoint;
+  uint *puVar1;
+  float fVar2;
   float fVar3;
   float fVar4;
   float fVar5;
-  float fVar6;
   undefined1 auStackY_a8 [32];
   vec3_t local_78;
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_a8;
   if (this->m_CurPathPoint == 0) {
-    AINavigator::WorldifyPosFromSpace((AINavigator *)this,&(this->m_Path).m_LocalStartPoint,param_1)
-    ;
+    AINavigator::WorldifyPosFromSpace((AINavigator *)this,&(this->m_Path).m_LocalStartPoint,corner);
   }
   else {
-    iVar1 = this->m_CurPathPoint + -1;
-    if (-1 < iVar1) {
-      fVar6 = 0.0;
-      puVar2 = &(this->m_Path).m_Points[iVar1].m_Flags;
+    iPoint = this->m_CurPathPoint + -1;
+    if (-1 < iPoint) {
+      fVar5 = 0.0;
+      puVar1 = &(this->m_Path).m_Points[iPoint].m_Flags;
       do {
-        nav_path_t::GetPathPoint(&this->m_Path,iVar1,param_1);
-        fVar3 = param_1->v[0] - *(float *)&this->field_0x30;
-        fVar5 = param_1->v[2] - *(float *)&this->field_0x38;
-        fVar4 = param_1->v[1] - *(float *)&this->field_0x34;
-        nav_path_t::GetDir(&this->m_Path,iVar1,&local_78);
-        if ((*puVar2 & 2) != 0) {
+        nav_path_t::GetPathPoint(&this->m_Path,iPoint,corner);
+        fVar2 = corner->v[0] - *(float *)&this->field_0x30;
+        fVar4 = corner->v[2] - *(float *)&this->field_0x38;
+        fVar3 = corner->v[1] - *(float *)&this->field_0x34;
+        nav_path_t::GetDir(&this->m_Path,iPoint,&local_78);
+        if ((*puVar1 & 2) != 0) {
           return;
         }
-        if ((*puVar2 & 0xc10) != 0) {
+        if ((*puVar1 & 0xc10) != 0) {
           return;
         }
-        if (fVar4 * local_78.v[1] + fVar3 * local_78.v[0] + fVar5 * local_78.v[2] < fVar6) {
+        if (fVar3 * local_78.v[1] + fVar2 * local_78.v[0] + fVar4 * local_78.v[2] < fVar5) {
           return;
         }
-        puVar2 = puVar2 + -0xc;
-        iVar1 = iVar1 + -1;
-      } while (-1 < iVar1);
+        puVar1 = puVar1 + -0xc;
+        iPoint = iPoint + -1;
+      } while (-1 < iPoint);
     }
-    if (iVar1 != -1) {
+    if (iPoint != -1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_navigator_2d.cpp",0x3cd,
                          ASSERT_TYPE_ASSERT,"(prevCornerIndex == -1)","%s");
@@ -2532,7 +2534,7 @@ void __thiscall AINavigator2D::GetPrevCornerPassed(AINavigator2D *this,vec3_t *p
 
 // 140CA3940  GetNextCornerAfterLink  (game/ai_navigator_2d.cpp:978)
 
-bool __thiscall AINavigator2D::GetNextCornerAfterLink(AINavigator2D *this,vec3_t *param_1)
+bool __thiscall AINavigator2D::GetNextCornerAfterLink(AINavigator2D *this,vec3_t *corner)
 
 {
   int iVar1;
@@ -2578,9 +2580,9 @@ bool __thiscall AINavigator2D::GetNextCornerAfterLink(AINavigator2D *this,vec3_t
           pnVar2 = (this->m_Path).m_pSpace;
           pnVar5 = Nav_GetDefaultSpace();
           if (pnVar5 == pnVar2) {
-            param_1->v[0] = (this->m_Path).m_Points[(int)uVar8].m_LocalPos.v[0];
-            param_1->v[1] = (this->m_Path).m_Points[(int)uVar8].m_LocalPos.v[1];
-            param_1->v[2] = (this->m_Path).m_Points[(int)uVar8].m_LocalPos.v[2];
+            corner->v[0] = (this->m_Path).m_Points[(int)uVar8].m_LocalPos.v[0];
+            corner->v[1] = (this->m_Path).m_Points[(int)uVar8].m_LocalPos.v[1];
+            corner->v[2] = (this->m_Path).m_Points[(int)uVar8].m_LocalPos.v[2];
             return true;
           }
           if (0x7ff < (uint)pnVar2->parentEntNum) {
@@ -2592,8 +2594,8 @@ bool __thiscall AINavigator2D::GetNextCornerAfterLink(AINavigator2D *this,vec3_t
                               );
           }
           Nav_SpaceConvertLocalToWorld
-                    ((this->m_Path).m_pSpace,&(this->m_Path).m_Points[(int)uVar8].m_LocalPos,param_1
-                    );
+                    ((this->m_Path).m_pSpace,&(this->m_Path).m_Points[(int)uVar8].m_LocalPos,corner)
+          ;
           return true;
         }
                     /* WARNING: Subroutine does not return */
@@ -2614,95 +2616,97 @@ bool __thiscall AINavigator2D::GetNextCornerAfterLink(AINavigator2D *this,vec3_t
 
 int __thiscall
 AINavigator2D::GetNextNCorners
-          (AINavigator2D *this,nav_cornerdata_t *param_1,int param_2,float param_3,bool param_4)
+          (AINavigator2D *this,nav_cornerdata_t *pOutCorners,int maxCorners,float pathDistThreshold,
+          bool bGetCornerAfterThreshold)
 
 {
   uint uVar1;
   bool bVar2;
   float fVar3;
-  int iVar4;
-  ulonglong uVar5;
-  uint *puVar6;
-  int iVar7;
-  CornerLinkType *pCVar8;
-  float fVar9;
+  int iPoint;
+  ulonglong uVar4;
+  uint *puVar5;
+  int iVar6;
+  CornerLinkType *pCVar7;
+  float fVar8;
   undefined1 in_register_000012c4 [60];
-  undefined1 auVar10 [64];
+  undefined1 auVar9 [64];
+  float fVar10;
   float fVar11;
   float fVar12;
-  float fVar13;
-  undefined1 auVar14 [16];
-  undefined1 auVar15 [64];
+  undefined1 auVar13 [16];
+  undefined1 auVar14 [64];
   
-  auVar10._4_60_ = in_register_000012c4;
-  auVar10._0_4_ = param_3;
+  auVar9._4_60_ = in_register_000012c4;
+  auVar9._0_4_ = pathDistThreshold;
   if ((this->m_Path).m_NumPoints < 1) {
     return 0;
   }
-  if (0 < param_2) {
-    if (param_1 == (nav_cornerdata_t *)0x0) {
+  if (0 < maxCorners) {
+    if (pOutCorners == (nav_cornerdata_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_navigator_2d.cpp",0x3f5,
                          ASSERT_TYPE_ASSERT,"( pOutCorners )","%s");
     }
-    uVar5 = (ulonglong)this->m_CurPathPoint;
-    iVar7 = 0;
-    fVar11 = *(float *)&this->field_0x54;
-    fVar13 = *(float *)&this->field_0x5c;
-    auVar14._0_12_ = ZEXT812(0);
-    auVar14._12_4_ = 0;
-    auVar15 = ZEXT1664(auVar14);
-    auVar14 = vcmpss_avx(auVar10._0_16_,auVar14,2);
-    auVar14 = vblendvps_avx(auVar10._0_16_,SUB6416(ZEXT464(0x7f7fffff),0),auVar14);
-    fVar12 = *(float *)&this->field_0x58;
-    fVar9 = auVar14._0_4_;
+    uVar4 = (ulonglong)this->m_CurPathPoint;
+    iVar6 = 0;
+    fVar10 = *(float *)&this->field_0x54;
+    fVar12 = *(float *)&this->field_0x5c;
+    auVar13._0_12_ = ZEXT812(0);
+    auVar13._12_4_ = 0;
+    auVar14 = ZEXT1664(auVar13);
+    auVar13 = vcmpss_avx(auVar9._0_16_,auVar13,2);
+    auVar13 = vblendvps_avx(auVar9._0_16_,SUB6416(ZEXT464(0x7f7fffff),0),auVar13);
+    fVar11 = *(float *)&this->field_0x58;
+    fVar8 = auVar13._0_4_;
     if (this->m_CurPathPoint < (this->m_Path).m_NumPoints) {
-      pCVar8 = &param_1->m_LinkType;
-      puVar6 = &(this->m_Path).m_Points[uVar5].m_Flags;
+      pCVar7 = &pOutCorners->m_LinkType;
+      puVar5 = &(this->m_Path).m_Points[uVar4].m_Flags;
       do {
-        fVar3 = (((pathpoint_t *)(puVar6 + -3))->m_LocalPos).v[0] - fVar11;
-        fVar3 = auVar15._0_4_ +
-                SQRT(((float)puVar6[-2] - fVar12) * ((float)puVar6[-2] - fVar12) + fVar3 * fVar3 +
-                     ((float)puVar6[-1] - fVar13) * ((float)puVar6[-1] - fVar13));
-        auVar15 = ZEXT464((uint)fVar3);
-        bVar2 = fVar9 <= fVar3;
-        iVar4 = (int)uVar5;
-        if ((!bVar2) || (param_4)) {
-          nav_path_t::GetPathPoint(&this->m_Path,iVar4,&param_1[iVar7].m_Pos);
+        fVar3 = (((pathpoint_t *)(puVar5 + -3))->m_LocalPos).v[0] - fVar10;
+        fVar3 = auVar14._0_4_ +
+                SQRT(((float)puVar5[-2] - fVar11) * ((float)puVar5[-2] - fVar11) + fVar3 * fVar3 +
+                     ((float)puVar5[-1] - fVar12) * ((float)puVar5[-1] - fVar12));
+        auVar14 = ZEXT464((uint)fVar3);
+        bVar2 = fVar8 <= fVar3;
+        iPoint = (int)uVar4;
+        if ((!bVar2) || (bGetCornerAfterThreshold)) {
+          nav_path_t::GetPathPoint(&this->m_Path,iPoint,&pOutCorners[iVar6].m_Pos);
           nav_path_t::GetLinkForPathPoint
-                    (&this->m_Path,iVar4,(LinkHandle *)((longlong)&param_1[iVar7].m_Pos + 0x10));
-          if (puVar6[1] == 0xffffffff) {
-            *pCVar8 = CORNER_NOT_A_LINK;
+                    (&this->m_Path,iPoint,(LinkHandle *)((longlong)&pOutCorners[iVar6].m_Pos + 0x10)
+                    );
+          if (puVar5[1] == 0xffffffff) {
+            *pCVar7 = CORNER_NOT_A_LINK;
           }
-          else if ((*puVar6 & 2) == 0) {
-            if ((*puVar6 & 4) != 0) {
-              *pCVar8 = CORNER_LINK_END;
+          else if ((*puVar5 & 2) == 0) {
+            if ((*puVar5 & 4) != 0) {
+              *pCVar7 = CORNER_LINK_END;
             }
           }
           else {
-            *pCVar8 = CORNER_LINK_START;
+            *pCVar7 = CORNER_LINK_START;
           }
-          iVar7 = iVar7 + 1;
-          *(byte *)(pCVar8 + 5) = (byte)*puVar6 & 1;
-          uVar1 = *puVar6;
-          pCVar8[6] = iVar4;
-          *(byte *)((longlong)pCVar8 + 0x15) = (byte)(uVar1 >> 3) & 1;
-          pCVar8 = pCVar8 + 10;
-          fVar11 = (((pathpoint_t *)(puVar6 + -3))->m_LocalPos).v[0];
-          fVar12 = (float)puVar6[-2];
-          fVar13 = (float)puVar6[-1];
-          if (param_2 <= iVar7) {
-            return iVar7;
+          iVar6 = iVar6 + 1;
+          *(byte *)(pCVar7 + 5) = (byte)*puVar5 & 1;
+          uVar1 = *puVar5;
+          pCVar7[6] = iPoint;
+          *(byte *)((longlong)pCVar7 + 0x15) = (byte)(uVar1 >> 3) & 1;
+          pCVar7 = pCVar7 + 10;
+          fVar10 = (((pathpoint_t *)(puVar5 + -3))->m_LocalPos).v[0];
+          fVar11 = (float)puVar5[-2];
+          fVar12 = (float)puVar5[-1];
+          if (maxCorners <= iVar6) {
+            return iVar6;
           }
           if (bVar2) {
-            return iVar7;
+            return iVar6;
           }
         }
-        uVar5 = (ulonglong)(iVar4 + 1U);
-        puVar6 = puVar6 + 0xc;
-      } while ((int)(iVar4 + 1U) < (this->m_Path).m_NumPoints);
+        uVar4 = (ulonglong)(iPoint + 1U);
+        puVar5 = puVar5 + 0xc;
+      } while ((int)(iPoint + 1U) < (this->m_Path).m_NumPoints);
     }
-    return iVar7;
+    return iVar6;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_navigator_2d.cpp",0x3f4,
@@ -2712,7 +2716,7 @@ AINavigator2D::GetNextNCorners
 
 // 140CA6A20  HasTraversalWithin  (game/ai_navigator_2d.cpp:1056)
 
-bool __thiscall AINavigator2D::HasTraversalWithin(AINavigator2D *this,float param_1)
+bool __thiscall AINavigator2D::HasTraversalWithin(AINavigator2D *this,float checkDist)
 
 {
   float *pfVar1;
@@ -2744,9 +2748,9 @@ bool __thiscall AINavigator2D::HasTraversalWithin(AINavigator2D *this,float para
         fVar9 = fVar9 - fVar3;
         fVar10 = fVar10 + SQRT(fVar8 * fVar8 + fVar7 * fVar7 + fVar9 * fVar9);
         if (((uint)pfVar5[1] & 2) != 0) {
-          return fVar10 <= param_1;
+          return fVar10 <= checkDist;
         }
-        if (param_1 < fVar10) {
+        if (checkDist < fVar10) {
           return false;
         }
         lVar6 = lVar6 + 1;
@@ -2769,11 +2773,11 @@ bool __thiscall AINavigator2D::ClaimNextTraversal(AINavigator2D *this)
   int iVar1;
   char cVar2;
   bool bVar3;
-  LinkReservationRCPtr LVar4;
-  uint *puVar5;
-  uint uVar6;
+  LinkReservationRCPtr rhs;
+  uint *puVar4;
+  uint uVar5;
+  ulonglong uVar6;
   ulonglong uVar7;
-  ulonglong uVar8;
   LinkReservationRCPtr local_res8;
   LinkHandle local_20;
   
@@ -2784,32 +2788,32 @@ bool __thiscall AINavigator2D::ClaimNextTraversal(AINavigator2D *this)
                        ASSERT_TYPE_ASSERT,"( HasTraversalWithin( 3.402823466e+38F ) )","%s");
   }
   iVar1 = (this->m_Path).m_NumPoints;
-  if ((0 < iVar1) && (uVar7 = (ulonglong)this->m_CurPathPoint, (longlong)uVar7 < (longlong)iVar1)) {
-    puVar5 = &(this->m_Path).m_Points[uVar7].m_Flags;
-    uVar8 = uVar7;
+  if ((0 < iVar1) && (uVar6 = (ulonglong)this->m_CurPathPoint, (longlong)uVar6 < (longlong)iVar1)) {
+    puVar4 = &(this->m_Path).m_Points[uVar6].m_Flags;
+    uVar7 = uVar6;
     do {
-      uVar6 = (uint)uVar8;
-      if ((*puVar5 & 2) != 0) {
+      uVar5 = (uint)uVar7;
+      if ((*puVar4 & 2) != 0) {
         bfx::LinkHandle::LinkHandle(&local_20);
-        if ((uint)(this->m_Path).m_NumPoints <= uVar6) {
+        if ((uint)(this->m_Path).m_NumPoints <= uVar5) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_navigator_2d.cpp",
                              0x107d,ASSERT_TYPE_ASSERT,
                              "(unsigned)( iPoint ) < (unsigned)( m_NumPoints )",
                              "iPoint doesn\'t index m_NumPoints\n\t%i not in [0, %i)");
         }
-        Nav_GetLinkByID((this->m_Path).m_Points[(int)uVar6].m_LinkID,&local_20);
-        LVar4 = bfx::ReserveLink((LinkHandle *)&local_res8);
-        bfx::LinkReservationRCPtr::operator=(&this->m_LinkReservation,LVar4.m_pProxy);
+        Nav_GetLinkByID((this->m_Path).m_Points[(int)uVar5].m_LinkID,&local_20);
+        rhs = bfx::ReserveLink((LinkHandle *)&local_res8);
+        bfx::LinkReservationRCPtr::operator=(&this->m_LinkReservation,rhs.m_pProxy);
         bfx::LinkReservationRCPtr::~LinkReservationRCPtr(&local_res8);
         bVar3 = bfx::LinkReservationRCPtr::IsValid(&this->m_LinkReservation);
         bfx::LinkHandle::~LinkHandle(&local_20);
         return bVar3;
       }
-      uVar8 = (ulonglong)(uVar6 + 1);
-      uVar7 = uVar7 + 1;
-      puVar5 = puVar5 + 0xc;
-    } while ((longlong)uVar7 < (longlong)iVar1);
+      uVar7 = (ulonglong)(uVar5 + 1);
+      uVar6 = uVar6 + 1;
+      puVar4 = puVar4 + 0xc;
+    } while ((longlong)uVar6 < (longlong)iVar1);
   }
   return false;
 }
@@ -2852,22 +2856,22 @@ void __thiscall AINavigator2D::FreeClaimedTraversal(AINavigator2D *this)
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
 PolylinePathRCPtr __thiscall
-AINavigator2D::FindPath(AINavigator2D *this,nav_pathfind_input_t *param_1)
+AINavigator2D::FindPath(AINavigator2D *this,nav_pathfind_input_t *pInput)
 
 {
   uint *puVar1;
   ulonglong *puVar2;
   float *pfVar3;
-  vec3_t *pvVar4;
-  undefined8 uVar5;
-  bool bVar6;
-  ThreadContext TVar7;
-  int iVar8;
-  int iVar9;
-  void *pvVar10;
-  AreaHandle *pAVar11;
-  PolylinePathRCPtr PVar12;
-  PathSpec *pPVar13;
+  vec3_t *v;
+  undefined8 uVar4;
+  bool bVar5;
+  ThreadContext threadContext;
+  int iVar6;
+  int iVar7;
+  void *pvVar8;
+  AreaHandle *rhs;
+  PolylinePathRCPtr rhs_00;
+  PathSpec *pPathSpec;
   longlong *in_R8;
   undefined1 auStackY_108 [32];
   AreaHandle local_c0;
@@ -2882,7 +2886,7 @@ AINavigator2D::FindPath(AINavigator2D *this,nav_pathfind_input_t *param_1)
   local_a0[0x14] = true;
   local_a0._21_3_ = 0xffffff;
   local_50 = __security_cookie ^ (ulonglong)auStackY_108;
-  local_a0._24_8_ = param_1;
+  local_a0._24_8_ = pInput;
   if (in_R8 == (longlong *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_navigator_2d.cpp",0x457,
@@ -2898,8 +2902,8 @@ AINavigator2D::FindPath(AINavigator2D *this,nav_pathfind_input_t *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_navigator_2d.cpp",0x459,
                        ASSERT_TYPE_ASSERT,"( pInput->m_pGoalPos )","%s");
   }
-  pvVar10 = Sys_GetValue(0);
-  puVar1 = (uint *)((longlong)pvVar10 + 0x3170);
+  pvVar8 = Sys_GetValue(0);
+  puVar1 = (uint *)((longlong)pvVar8 + 0x3170);
   if (2 < *puVar1 + 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",0x5f,
@@ -2919,8 +2923,8 @@ AINavigator2D::FindPath(AINavigator2D *this,nav_pathfind_input_t *param_1)
                        "p->write.nesting doesn\'t index ARRAY_COUNT( p->write.start )\n\t%i not in [0, %i)"
                       );
   }
-  puVar2 = (ulonglong *)((longlong)pvVar10 + 0x828);
-  if (*puVar2 < (longlong)pvVar10 + 0x28U) {
+  puVar2 = (ulonglong *)((longlong)pvVar8 + 0x828);
+  if (*puVar2 < (longlong)pvVar8 + 0x28U) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",99,
                        ASSERT_TYPE_ASSERT,"( prof_stack->prof_ppStack >= prof_stack->prof_pStack )",
@@ -2934,96 +2938,95 @@ AINavigator2D::FindPath(AINavigator2D *this,nav_pathfind_input_t *param_1)
                        "( prof_stack->prof_ppStack < prof_stack->prof_pStack + 256 )","%s");
   }
   *(uint **)*puVar2 = puVar1;
-  if (*puVar2 <= (longlong)pvVar10 + 0x28U) {
+  if (*puVar2 <= (longlong)pvVar8 + 0x28U) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",0x67,
                        ASSERT_TYPE_ASSERT,"( prof_stack->prof_ppStack > prof_stack->prof_pStack )",
                        "%s");
   }
-  uVar5 = rdtsc();
-  *(int *)((longlong)pvVar10 + (longlong)(int)*puVar1 * 4 + 0x3178) = (int)uVar5;
-  bVar6 = Sys_HasValidCurrentThreadContext();
-  if (bVar6) {
-    TVar7 = Sys_GetCurrentThreadContext();
+  uVar4 = rdtsc();
+  *(int *)((longlong)pvVar8 + (longlong)(int)*puVar1 * 4 + 0x3178) = (int)uVar4;
+  bVar5 = Sys_HasValidCurrentThreadContext();
+  if (bVar5) {
+    threadContext = Sys_GetCurrentThreadContext();
   }
   else {
-    TVar7 = THREAD_CONTEXT_COUNT;
+    threadContext = THREAD_CONTEXT_COUNT;
   }
-  CPUTimelineProfiler::BeginSample(&g_cpuProfiler,TVar7,0x108,(char *)0x0,0);
+  CPUTimelineProfiler::BeginSample(&g_cpuProfiler,threadContext,0x108,(char *)0x0,0);
   bfx::AreaHandle::AreaHandle(&local_c0);
   AINavigator::GetUpVector((AINavigator *)this,&local_70);
   pfVar3 = (float *)*in_R8;
   local_b0.m_x = *pfVar3;
   local_b0.m_y = pfVar3[1];
   local_b0.m_z = pfVar3[2];
-  pvVar4 = (vec3_t *)in_R8[1];
-  local_a0._0_4_ = pvVar4->v[0];
-  local_a0._4_4_ = pvVar4->v[1];
-  local_a0._8_4_ = pvVar4->v[2];
-  pPVar13 = (PathSpec *)in_R8[6];
-  if (pPVar13 == (PathSpec *)0x0) {
-    pPVar13 = &this->m_BasePathSpec;
+  v = (vec3_t *)in_R8[1];
+  local_a0._0_4_ = v->v[0];
+  local_a0._4_4_ = v->v[1];
+  local_a0._8_4_ = v->v[2];
+  pPathSpec = (PathSpec *)in_R8[6];
+  if (pPathSpec == (PathSpec *)0x0) {
+    pPathSpec = &this->m_BasePathSpec;
   }
   if (6.25e+06 <
-      (pvVar4->v[1] - pfVar3[1]) * (pvVar4->v[1] - pfVar3[1]) +
-      (pvVar4->v[0] - *pfVar3) * (pvVar4->v[0] - *pfVar3)) {
-    vtos(pvVar4);
+      (v->v[1] - pfVar3[1]) * (v->v[1] - pfVar3[1]) + (v->v[0] - *pfVar3) * (v->v[0] - *pfVar3)) {
+    vtos(v);
     vtos((vec3_t *)*in_R8);
     Com_PrintWarning(0x12,"AI %d requested very long path (%i units) from %s to %s.\n");
   }
   if ((char)in_R8[7] != '\0') {
     Nav_GetClosestVerticalPosWithHint
               ((vec3_t *)*in_R8,&local_70,*(uint *)&this->field_0x70,
-               *(SpaceHandle **)&this->field_0x10,pPVar13,&local_60,&this->m_hCurArea,&local_c0);
+               *(SpaceHandle **)&this->field_0x10,pPathSpec,&local_60,&this->m_hCurArea,&local_c0);
   }
-  bVar6 = bfx::AreaHandle::IsValid((AreaHandle *)(in_R8 + 2));
-  if (bVar6) {
+  bVar5 = bfx::AreaHandle::IsValid((AreaHandle *)(in_R8 + 2));
+  if (bVar5) {
     bfx::AreaHandle::operator=(&local_c0,(AreaHandle *)(in_R8 + 2));
   }
   else {
-    bVar6 = bfx::AreaHandle::IsValid(&local_c0);
-    if (!bVar6) {
-      pAVar11 = bfx::GetClosestArea((AreaHandle *)&local_80._s_1,*(SpaceHandle **)&this->field_0x10,
-                                    &local_b0,*(uint *)&this->field_0x70,pPVar13);
-      bfx::AreaHandle::operator=(&local_c0,pAVar11);
+    bVar5 = bfx::AreaHandle::IsValid(&local_c0);
+    if (!bVar5) {
+      rhs = bfx::GetClosestArea((AreaHandle *)&local_80._s_1,*(SpaceHandle **)&this->field_0x10,
+                                &local_b0,*(uint *)&this->field_0x70,pPathSpec);
+      bfx::AreaHandle::operator=(&local_c0,rhs);
       bfx::AreaHandle::~AreaHandle((AreaHandle *)&local_80._s_1);
     }
   }
-  bVar6 = bfx::AreaHandle::IsValid((AreaHandle *)(in_R8 + 2));
-  if (!bVar6) {
+  bVar5 = bfx::AreaHandle::IsValid((AreaHandle *)(in_R8 + 2));
+  if (!bVar5) {
     bfx::AreaHandle::operator=((AreaHandle *)(in_R8 + 2),&local_c0);
   }
-  bfx::PolylinePathRCPtr::PolylinePathRCPtr((PolylinePathRCPtr *)param_1);
+  bfx::PolylinePathRCPtr::PolylinePathRCPtr((PolylinePathRCPtr *)pInput);
   Nav_UpdateLinkWeights();
-  bVar6 = bfx::AreaHandle::IsValid((AreaHandle *)(in_R8 + 2));
-  if (bVar6) {
-    iVar8 = Sys_Milliseconds();
-    PVar12 = bfx::CreatePolylinePath
+  bVar5 = bfx::AreaHandle::IsValid((AreaHandle *)(in_R8 + 2));
+  if (bVar5) {
+    iVar6 = Sys_Milliseconds();
+    rhs_00 = bfx::CreatePolylinePath
                        ((AreaHandle *)&local_80._s_1,(Vector3 *)&local_c0,&local_b0,
-                        (PathSpec *)local_a0,(PathCreationOptions *)pPVar13);
-    bfx::PolylinePathRCPtr::operator=((PolylinePathRCPtr *)param_1,PVar12.m_pProxy);
+                        (PathSpec *)local_a0,(PathCreationOptions *)pPathSpec);
+    bfx::PolylinePathRCPtr::operator=((PolylinePathRCPtr *)pInput,rhs_00.m_pProxy);
     bfx::PolylinePathRCPtr::~PolylinePathRCPtr((PolylinePathRCPtr *)&local_80._s_1);
-    iVar9 = Sys_Milliseconds();
-    if (5 < iVar9 - iVar8) {
-      bfx::PolylinePathRCPtr::IsValid((PolylinePathRCPtr *)param_1);
+    iVar7 = Sys_Milliseconds();
+    if (5 < iVar7 - iVar6) {
+      bfx::PolylinePathRCPtr::IsValid((PolylinePathRCPtr *)pInput);
       vtos((vec3_t *)in_R8[1]);
       vtos((vec3_t *)*in_R8);
       Com_PrintWarning(0x12,"AI %d: Long path find (%d ms): from %s to %s. (%s)\n");
     }
   }
   if ((*(char *)((longlong)in_R8 + 0x39) != '\0') &&
-     (bVar6 = bfx::PolylinePathRCPtr::IsValid((PolylinePathRCPtr *)param_1), bVar6)) {
-    GetFinalPathPoint(this,(PolylinePathRCPtr *)param_1,&local_80);
+     (bVar5 = bfx::PolylinePathRCPtr::IsValid((PolylinePathRCPtr *)pInput), bVar5)) {
+    GetFinalPathPoint(this,(PolylinePathRCPtr *)pInput,&local_80);
     pfVar3 = (float *)in_R8[1];
     if (1.0 < (pfVar3[1] - local_80.v[1]) * (pfVar3[1] - local_80.v[1]) +
               (*pfVar3 - local_80.v[0]) * (*pfVar3 - local_80.v[0]) +
               (pfVar3[2] - local_80.v[2]) * (pfVar3[2] - local_80.v[2])) {
-      bfx::PolylinePathRCPtr::Release((PolylinePathRCPtr *)param_1);
+      bfx::PolylinePathRCPtr::Release((PolylinePathRCPtr *)pInput);
     }
   }
   Profile_EndInternal((double *)0x0);
   bfx::AreaHandle::~AreaHandle(&local_c0);
-  return (PolylinePathRCPtr)param_1;
+  return (PolylinePathRCPtr)pInput;
 }
 
 
@@ -3034,8 +3037,8 @@ AINavigator2D::FindPath(AINavigator2D *this,nav_pathfind_input_t *param_1)
 
 int __thiscall
 AINavigator2D::ExtractCornersFromRawPath
-          (AINavigator2D *this,PolylinePathRCPtr *param_1,nav_path_t *param_2,int param_3,
-          PathSpec *param_4,bool *param_5)
+          (AINavigator2D *this,PolylinePathRCPtr *rawPath,nav_path_t *pPath2D,int maxCorners,
+          PathSpec *pathSpec,bool *pbOutHasDoors)
 
 {
   uint *puVar1;
@@ -3058,19 +3061,19 @@ AINavigator2D::ExtractCornersFromRawPath
   int iVar17;
   vec3_t *pvVar18;
   uint unaff_R14D;
-  int iVar19;
+  int i;
+  float fVar19;
   float fVar20;
   float fVar21;
-  float fVar22;
-  undefined1 auVar23 [16];
-  float fVar24;
+  undefined1 auVar22 [16];
+  float fVar23;
   undefined1 in_ZMM7 [64];
-  undefined1 auVar25 [64];
-  float fVar26;
+  undefined1 auVar24 [64];
+  float fVar25;
+  undefined1 auVar26 [64];
   undefined1 auVar27 [64];
-  undefined1 auVar28 [64];
-  float fVar29;
-  undefined1 auVar30 [64];
+  float fVar28;
+  undefined1 auVar29 [64];
   undefined1 auStackY_2c8 [32];
   float local_298;
   AreaHandle local_280;
@@ -3101,51 +3104,51 @@ AINavigator2D::ExtractCornersFromRawPath
   local_200 = 0xfffffffffffffffe;
   local_58 = in_ZMM7._0_16_;
   local_e8 = __security_cookie ^ (ulonglong)auStackY_2c8;
-  local_248 = param_4;
-  local_230 = param_1;
-  local_228 = param_2;
-  nav_path_t::Reset(param_2);
-  if (param_5 != (bool *)0x0) {
-    *param_5 = false;
+  local_248 = pathSpec;
+  local_230 = rawPath;
+  local_228 = pPath2D;
+  nav_path_t::Reset(pPath2D);
+  if (pbOutHasDoors != (bool *)0x0) {
+    *pbOutHasDoors = false;
   }
-  bVar5 = bfx::PolylinePathRCPtr::IsValid(param_1);
+  bVar5 = bfx::PolylinePathRCPtr::IsValid(rawPath);
   if (bVar5) {
-    local_138.m_obstacleMode = param_4->m_obstacleMode;
-    local_138.m_areaUsageFlags = param_4->m_areaUsageFlags;
-    local_138.m_areaPenaltyFlags = param_4->m_areaPenaltyFlags;
-    local_138.m_linkUsageFlags = param_4->m_linkUsageFlags;
-    local_138.m_usePathSharingPenalty = param_4->m_usePathSharingPenalty;
-    local_138._21_3_ = *(undefined3 *)&param_4->field_0x15;
-    local_138.m_pathSharingPenalty = param_4->m_pathSharingPenalty;
-    local_138.m_maxPathSharingPenalty = param_4->m_maxPathSharingPenalty;
-    local_138.m_maxSearchDist = param_4->m_maxSearchDist;
-    local_138.m_penaltyTable.m_mode = (param_4->m_penaltyTable).m_mode;
+    local_138.m_obstacleMode = pathSpec->m_obstacleMode;
+    local_138.m_areaUsageFlags = pathSpec->m_areaUsageFlags;
+    local_138.m_areaPenaltyFlags = pathSpec->m_areaPenaltyFlags;
+    local_138.m_linkUsageFlags = pathSpec->m_linkUsageFlags;
+    local_138.m_usePathSharingPenalty = pathSpec->m_usePathSharingPenalty;
+    local_138._21_3_ = *(undefined3 *)&pathSpec->field_0x15;
+    local_138.m_pathSharingPenalty = pathSpec->m_pathSharingPenalty;
+    local_138.m_maxPathSharingPenalty = pathSpec->m_maxPathSharingPenalty;
+    local_138.m_maxSearchDist = pathSpec->m_maxSearchDist;
+    local_138.m_penaltyTable.m_mode = (pathSpec->m_penaltyTable).m_mode;
     local_138.m_penaltyTable.m_perFlagPenalties._0_8_ =
-         *(undefined8 *)(param_4->m_penaltyTable).m_perFlagPenalties;
+         *(undefined8 *)(pathSpec->m_penaltyTable).m_perFlagPenalties;
     local_138.m_penaltyTable.m_perFlagPenalties._8_8_ =
-         *(undefined8 *)((param_4->m_penaltyTable).m_perFlagPenalties + 8);
+         *(undefined8 *)((pathSpec->m_penaltyTable).m_perFlagPenalties + 8);
     local_138.m_penaltyTable.m_perFlagPenalties._16_8_ =
-         *(undefined8 *)((param_4->m_penaltyTable).m_perFlagPenalties + 0x10);
+         *(undefined8 *)((pathSpec->m_penaltyTable).m_perFlagPenalties + 0x10);
     local_138.m_penaltyTable.m_perFlagPenalties._24_8_ =
-         *(undefined8 *)((param_4->m_penaltyTable).m_perFlagPenalties + 0x18);
-    local_138._72_8_ = *(undefined8 *)&(param_4->m_penaltyTable).m_fixedPointDenominator;
-    local_138.m_obstacleBlockageFlags = param_4->m_obstacleBlockageFlags | 0x2000;
-    if (param_3 < 1) {
+         *(undefined8 *)((pathSpec->m_penaltyTable).m_perFlagPenalties + 0x18);
+    local_138._72_8_ = *(undefined8 *)&(pathSpec->m_penaltyTable).m_fixedPointDenominator;
+    local_138.m_obstacleBlockageFlags = pathSpec->m_obstacleBlockageFlags | 0x2000;
+    if (maxCorners < 1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_navigator_2d.cpp",0x4cb,
                          ASSERT_TYPE_ASSERT,"( maxCorners > 0 )","%s");
     }
-    iVar7 = bfx::PolylinePathRCPtr::GetNumSegments(param_1);
+    iVar7 = bfx::PolylinePathRCPtr::GetNumSegments(rawPath);
     if (iVar7 < 1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_navigator_2d.cpp",0x4ce,
                          ASSERT_TYPE_ASSERT,"( numSegments > 0 )","%s");
     }
     bfx::AreaHandle::AreaHandle(&local_280);
-    fVar20 = (float)(unaff_R14D & 0xffffff00);
-    SVar8 = bfx::PolylinePathRCPtr::GetSegmentType(param_1,0);
+    fVar19 = (float)(unaff_R14D & 0xffffff00);
+    SVar8 = bfx::PolylinePathRCPtr::GetSegmentType(rawPath,0);
     if (SVar8 == SURFACE_SEGMENT) {
-      pSVar13 = bfx::PolylinePathRCPtr::GetSurfaceSegment(param_1,0);
+      pSVar13 = bfx::PolylinePathRCPtr::GetSurfaceSegment(rawPath,0);
       if (pSVar13 == (SurfaceSegment *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_navigator_2d.cpp",0x4dd,
@@ -3164,7 +3167,7 @@ AINavigator2D::ExtractCornersFromRawPath
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_navigator_2d.cpp",0x4e4,
                            ASSERT_TYPE_ASSERT,"( segType == bfx::LINK_SEGMENT )","%s");
       }
-      pLVar16 = bfx::PolylinePathRCPtr::GetLinkSegment(param_1,0);
+      pLVar16 = bfx::PolylinePathRCPtr::GetLinkSegment(rawPath,0);
       if (pLVar16 == (LinkSegment *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_navigator_2d.cpp",0x4e6,
@@ -3177,27 +3180,27 @@ AINavigator2D::ExtractCornersFromRawPath
       local_148._0_8_ = local_158._0_8_;
       local_148.v[2] = local_158.v[2];
       pAVar15 = bfx::GetClosestArea(&local_258,*(SpaceHandle **)&this->field_0x10,
-                                    (Vector3 *)&local_148._s_1,*(uint *)&this->field_0x70,param_4);
+                                    (Vector3 *)&local_148._s_1,*(uint *)&this->field_0x70,pathSpec);
       bfx::AreaHandle::operator=(&local_280,pAVar15);
     }
     bfx::AreaHandle::~AreaHandle(&local_258);
     Nav_SpaceConvertWorldToLocal
-              (*(nav_space_s **)&this->field_0x10,&local_158,&param_2->m_LocalStartPoint);
+              (*(nav_space_s **)&this->field_0x10,&local_158,&pPath2D->m_LocalStartPoint);
     uVar12 = 0;
-    auVar28 = ZEXT1264(ZEXT812(0));
-    auVar25 = ZEXT1264(ZEXT812(0));
+    auVar27 = ZEXT1264(ZEXT812(0));
+    auVar24 = ZEXT1264(ZEXT812(0));
     bfx::AreaHandle::AreaHandle(&local_268,&local_280);
-    iVar19 = 0;
+    i = 0;
     if (0 < iVar7) {
-      auVar30 = ZEXT464(0x80000000);
-      auVar27 = ZEXT464(0x3f800000);
-      fVar29 = fVar20;
-      local_298 = fVar20;
+      auVar29 = ZEXT464(0x80000000);
+      auVar26 = ZEXT464(0x3f800000);
+      fVar28 = fVar19;
+      local_298 = fVar19;
       do {
         this_00 = local_230;
-        SVar8 = bfx::PolylinePathRCPtr::GetSegmentType(local_230,iVar19);
+        SVar8 = bfx::PolylinePathRCPtr::GetSegmentType(local_230,i);
         if (SVar8 == SURFACE_SEGMENT) {
-          pSVar13 = bfx::PolylinePathRCPtr::GetSurfaceSegment(this_00,iVar19);
+          pSVar13 = bfx::PolylinePathRCPtr::GetSurfaceSegment(this_00,i);
           if (pSVar13 == (SurfaceSegment *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_navigator_2d.cpp",
@@ -3212,19 +3215,19 @@ AINavigator2D::ExtractCornersFromRawPath
           local_178.v[0] = pVVar14->m_x;
           local_178.v[1] = pVVar14->m_y;
           bVar5 = true;
-          if (auVar25._0_4_ == auVar28._0_4_) {
-            fVar29 = pVVar14->m_x - local_158.v[0];
+          if (auVar24._0_4_ == auVar27._0_4_) {
+            fVar28 = pVVar14->m_x - local_158.v[0];
             fVar3 = pVVar14->m_y - local_158.v[1];
-            fVar22 = fVar3 * fVar3 + fVar29 * fVar29;
-            auVar23 = ZEXT416((uint)SQRT(fVar22));
-            auVar2 = vcmpss_avx(auVar23,auVar30._0_16_,2);
-            auVar2 = vblendvps_avx(auVar23,auVar27._0_16_,auVar2);
-            fVar20 = auVar27._0_4_ / auVar2._0_4_;
-            fVar29 = fVar20 * fVar29;
-            fVar20 = fVar20 * fVar3;
-            fVar22 = (local_178.v[2] - local_158.v[2]) * (local_178.v[2] - local_158.v[2]) + fVar22;
+            fVar21 = fVar3 * fVar3 + fVar28 * fVar28;
+            auVar22 = ZEXT416((uint)SQRT(fVar21));
+            auVar2 = vcmpss_avx(auVar22,auVar29._0_16_,2);
+            auVar2 = vblendvps_avx(auVar22,auVar26._0_16_,auVar2);
+            fVar19 = auVar26._0_4_ / auVar2._0_4_;
+            fVar28 = fVar19 * fVar28;
+            fVar19 = fVar19 * fVar3;
+            fVar21 = (local_178.v[2] - local_158.v[2]) * (local_178.v[2] - local_158.v[2]) + fVar21;
 LAB_140c9f871:
-            local_298 = (float)(uint)(auVar27._0_4_ <= fVar22);
+            local_298 = (float)(uint)(auVar26._0_4_ <= fVar21);
           }
           else {
             bVar6 = bfx::AreaHandle::IsValid(&local_280);
@@ -3235,17 +3238,17 @@ LAB_140c9f871:
             }
             fVar3 = local_178.v[0] - local_168.v[0];
             fVar4 = local_178.v[1] - local_168.v[1];
-            fVar22 = fVar4 * fVar4 + fVar3 * fVar3;
-            fVar24 = SQRT(fVar22);
-            auVar2 = vcmpss_avx(ZEXT416((uint)fVar24),auVar30._0_16_,2);
-            auVar2 = vblendvps_avx(ZEXT416((uint)fVar24),auVar27._0_16_,auVar2);
-            fVar26 = auVar27._0_4_;
-            fVar21 = fVar26 / auVar2._0_4_;
-            fVar22 = (local_178.v[2] - local_168.v[2]) * (local_178.v[2] - local_168.v[2]) + fVar22;
+            fVar21 = fVar4 * fVar4 + fVar3 * fVar3;
+            fVar23 = SQRT(fVar21);
+            auVar2 = vcmpss_avx(ZEXT416((uint)fVar23),auVar29._0_16_,2);
+            auVar2 = vblendvps_avx(ZEXT416((uint)fVar23),auVar26._0_16_,auVar2);
+            fVar25 = auVar26._0_4_;
+            fVar20 = fVar25 / auVar2._0_4_;
+            fVar21 = (local_178.v[2] - local_168.v[2]) * (local_178.v[2] - local_168.v[2]) + fVar21;
             if ((((SUB41(local_298,0) == '\0') ||
-                 (0.99 <= fVar29 * fVar21 * fVar3 + fVar20 * fVar21 * fVar4)) || (fVar22 < fVar26))
-               || ((fVar24 <= fVar26 || (iVar19 < 2)))) {
-              if ((iVar19 != 0) && (fVar24 != auVar28._0_4_)) {
+                 (0.99 <= fVar28 * fVar20 * fVar3 + fVar19 * fVar20 * fVar4)) || (fVar21 < fVar25))
+               || ((fVar23 <= fVar25 || (i < 2)))) {
+              if ((i != 0) && (fVar23 != auVar27._0_4_)) {
                 pAVar15 = bfx::SurfaceSegment::GetArea(pSVar13,&local_1f8);
                 bVar5 = Nav_IsStraightLineReachable
                                   (&local_158,&local_280,&local_178,pAVar15,&local_138);
@@ -3256,40 +3259,40 @@ LAB_140c9f871:
               bVar5 = false;
             }
             if ((SUB41(local_298,0) == '\0') &&
-               (local_298 = (float)((uint)local_298 & 0xff), auVar27._0_4_ <= fVar22)) {
+               (local_298 = (float)((uint)local_298 & 0xff), auVar26._0_4_ <= fVar21)) {
               local_298 = 1.4013e-45;
             }
             if ((bVar5 == false) &&
                ((local_168.v[0] != local_158.v[0] || (local_168.v[1] != local_158.v[1])))) {
-              pvVar18 = &param_2->m_Points[param_2->m_NumPoints].m_LocalPos;
+              pvVar18 = &pPath2D->m_Points[pPath2D->m_NumPoints].m_LocalPos;
               Nav_SpaceConvertWorldToLocal(*(nav_space_s **)&this->field_0x10,&local_168,pvVar18);
               bfx::AreaHandle::operator=((AreaHandle *)((longlong)pvVar18 + 0x20),&local_268);
               *(undefined4 *)((longlong)pvVar18 + 0x10) = 0xffffffff;
-              *(int *)((longlong)pvVar18 + 0x14) = auVar25._0_4_;
+              *(int *)((longlong)pvVar18 + 0x14) = auVar24._0_4_;
               *(uint *)(pvVar18 + 1) = uVar12;
               pvVar18[2].v[0] = -1.0;
-              *(int *)((longlong)pvVar18 + 0x1c) = auVar25._0_4_;
-              param_2->m_NumPoints = param_2->m_NumPoints + 1;
-              iVar10 = param_2->m_NumPoints;
-              if (iVar10 < param_3) {
+              *(int *)((longlong)pvVar18 + 0x1c) = auVar24._0_4_;
+              pPath2D->m_NumPoints = pPath2D->m_NumPoints + 1;
+              iVar10 = pPath2D->m_NumPoints;
+              if (iVar10 < maxCorners) {
                 uVar12 = 0;
-                auVar25 = ZEXT1664(auVar28._0_16_);
+                auVar24 = ZEXT1664(auVar27._0_16_);
                 local_158._0_8_ = CONCAT44(local_168.v[1],local_168.v[0]);
                 local_158.v[2] = local_168.v[2];
                 pAVar15 = bfx::SurfaceSegment::GetArea(pSVar13,&local_1e8);
                 bfx::AreaHandle::operator=(&local_280,pAVar15);
                 bfx::AreaHandle::~AreaHandle(&local_1e8);
-                fVar29 = local_178.v[0] - local_168.v[0];
+                fVar28 = local_178.v[0] - local_168.v[0];
                 fVar3 = local_178.v[1] - local_168.v[1];
-                fVar22 = fVar3 * fVar3 + fVar29 * fVar29;
-                auVar23 = ZEXT416((uint)SQRT(fVar22));
-                auVar2 = vcmpss_avx(auVar23,auVar30._0_16_,2);
-                auVar2 = vblendvps_avx(auVar23,auVar27._0_16_,auVar2);
-                fVar20 = auVar27._0_4_ / auVar2._0_4_;
-                fVar29 = fVar20 * fVar29;
-                fVar20 = fVar20 * fVar3;
-                fVar22 = (local_178.v[2] - local_168.v[2]) * (local_178.v[2] - local_168.v[2]) +
-                         fVar22;
+                fVar21 = fVar3 * fVar3 + fVar28 * fVar28;
+                auVar22 = ZEXT416((uint)SQRT(fVar21));
+                auVar2 = vcmpss_avx(auVar22,auVar29._0_16_,2);
+                auVar2 = vblendvps_avx(auVar22,auVar26._0_16_,auVar2);
+                fVar19 = auVar26._0_4_ / auVar2._0_4_;
+                fVar28 = fVar19 * fVar28;
+                fVar19 = fVar19 * fVar3;
+                fVar21 = (local_178.v[2] - local_168.v[2]) * (local_178.v[2] - local_168.v[2]) +
+                         fVar21;
                 goto LAB_140c9f871;
               }
               goto LAB_140c9fd38;
@@ -3304,7 +3307,7 @@ LAB_140c9f871:
           pAVar15 = bfx::SurfaceSegment::GetArea(pSVar13,&local_1d8);
           bfx::AreaHandle::operator=(&local_268,pAVar15);
           bfx::AreaHandle::~AreaHandle(&local_1d8);
-          auVar25 = ZEXT464((uint)(auVar25._0_4_ +
+          auVar24 = ZEXT464((uint)(auVar24._0_4_ +
                                   SQRT((local_178.v[1] - local_168.v[1]) *
                                        (local_178.v[1] - local_168.v[1]) +
                                        (local_178.v[0] - local_168.v[0]) *
@@ -3325,38 +3328,38 @@ LAB_140c9f871:
                   uVar11 = 0x10;
                 }
                 uVar12 = uVar11 | uVar12;
-                if (((local_198.m_userData >> 0x1c & 1) != 0) && (param_5 != (bool *)0x0)) {
-                  *param_5 = true;
+                if (((local_198.m_userData >> 0x1c & 1) != 0) && (pbOutHasDoors != (bool *)0x0)) {
+                  *pbOutHasDoors = true;
                 }
               }
               bfx::ObstacleHandle::~ObstacleHandle((ObstacleHandle *)&local_258);
               iVar17 = iVar17 + 1;
-              param_2 = local_228;
+              pPath2D = local_228;
             } while (iVar17 < iVar10);
           }
-          if (iVar19 == iVar7 + -1) {
-            iVar10 = param_2->m_NumPoints;
+          if (i == iVar7 + -1) {
+            iVar10 = pPath2D->m_NumPoints;
             if ((iVar10 < 1) ||
-               ((auVar25._0_4_ != auVar28._0_4_ &&
+               ((auVar24._0_4_ != auVar27._0_4_ &&
                 ((local_168.v[0] != local_178.v[0] || (local_168.v[1] != local_178.v[1])))))) {
-              pvVar18 = &param_2->m_Points[iVar10].m_LocalPos;
+              pvVar18 = &pPath2D->m_Points[iVar10].m_LocalPos;
               Nav_SpaceConvertWorldToLocal(*(nav_space_s **)&this->field_0x10,&local_178,pvVar18);
               pAVar15 = bfx::SurfaceSegment::GetArea(pSVar13,&local_1c8);
               bfx::AreaHandle::operator=((AreaHandle *)((longlong)pvVar18 + 0x20),pAVar15);
               bfx::AreaHandle::~AreaHandle(&local_1c8);
               *(undefined4 *)((longlong)pvVar18 + 0x10) = 0xffffffff;
-              *(int *)((longlong)pvVar18 + 0x14) = auVar25._0_4_;
+              *(int *)((longlong)pvVar18 + 0x14) = auVar24._0_4_;
               pvVar18[1].v[0] = (float)(uVar12 | 1);
               pvVar18[2].v[0] = -1.0;
-              *(int *)((longlong)pvVar18 + 0x1c) = auVar25._0_4_;
-              param_2->m_NumPoints = param_2->m_NumPoints + 1;
+              *(int *)((longlong)pvVar18 + 0x1c) = auVar24._0_4_;
+              pPath2D->m_NumPoints = pPath2D->m_NumPoints + 1;
             }
             else {
-              puVar1 = &param_2->m_Points[(longlong)iVar10 + -1].m_Flags;
+              puVar1 = &pPath2D->m_Points[(longlong)iVar10 + -1].m_Flags;
               *puVar1 = *puVar1 | 1;
             }
-            iVar10 = param_2->m_NumPoints;
-            if (param_3 <= iVar10) goto LAB_140c9fd38;
+            iVar10 = pPath2D->m_NumPoints;
+            if (maxCorners <= iVar10) goto LAB_140c9fd38;
           }
         }
         else {
@@ -3365,13 +3368,13 @@ LAB_140c9f871:
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_navigator_2d.cpp",
                                0x57d,ASSERT_TYPE_ASSERT,"( segType == bfx::LINK_SEGMENT )","%s");
           }
-          pLVar16 = bfx::PolylinePathRCPtr::GetLinkSegment(this_00,iVar19);
+          pLVar16 = bfx::PolylinePathRCPtr::GetLinkSegment(this_00,i);
           if (pLVar16 == (LinkSegment *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_navigator_2d.cpp",
                                0x57f,ASSERT_TYPE_ASSERT,"( pSegment )","%s");
           }
-          pvVar18 = &param_2->m_Points[param_2->m_NumPoints].m_LocalPos;
+          pvVar18 = &pPath2D->m_Points[pPath2D->m_NumPoints].m_LocalPos;
           bVar5 = bfx::LinkSegment::GetForward(pLVar16);
           if (bVar5) {
             pVVar14 = bfx::LinkSegment::GetStartPos(pLVar16);
@@ -3392,22 +3395,22 @@ LAB_140c9f871:
           bfx::AreaHandle::~AreaHandle(&local_1b8);
           iVar10 = Nav_GetLinkID(&local_240);
           *(int *)((longlong)pvVar18 + 0x10) = iVar10;
-          *(int *)((longlong)pvVar18 + 0x14) = auVar25._0_4_;
+          *(int *)((longlong)pvVar18 + 0x14) = auVar24._0_4_;
           pvVar18[2].v[0] = -1.0;
-          *(int *)((longlong)pvVar18 + 0x1c) = auVar25._0_4_;
+          *(int *)((longlong)pvVar18 + 0x1c) = auVar24._0_4_;
           pvVar18[1].v[0] = 2.8026e-45;
           if (!bVar5) {
             pvVar18[1].v[0] = 1.4013e-44;
           }
-          iVar17 = param_2->m_NumPoints;
+          iVar17 = pPath2D->m_NumPoints;
           iVar10 = iVar17 + 1;
-          param_2->m_NumPoints = iVar10;
-          if (param_3 <= iVar10) {
+          pPath2D->m_NumPoints = iVar10;
+          if (maxCorners <= iVar10) {
 LAB_140c9fd27:
             bfx::LinkHandle::~LinkHandle(&local_240);
             goto LAB_140c9fd38;
           }
-          pvVar18 = &param_2->m_Points[(longlong)iVar17 + 1].m_LocalPos;
+          pvVar18 = &pPath2D->m_Points[(longlong)iVar17 + 1].m_LocalPos;
           if (bVar5) {
             pVVar14 = bfx::LinkSegment::GetEndPos(pLVar16);
           }
@@ -3426,36 +3429,36 @@ LAB_140c9fd27:
           bfx::AreaHandle::~AreaHandle(&local_1a8);
           iVar10 = Nav_GetLinkID(&local_240);
           *(int *)((longlong)pvVar18 + 0x10) = iVar10;
-          fVar22 = SQRT((local_178.v[1] - local_148.v[1]) * (local_178.v[1] - local_148.v[1]) +
+          fVar21 = SQRT((local_178.v[1] - local_148.v[1]) * (local_178.v[1] - local_148.v[1]) +
                         (local_178.v[0] - local_148.v[0]) * (local_178.v[0] - local_148.v[0]) +
                         (local_178.v[2] - local_148.v[2]) * (local_178.v[2] - local_148.v[2]));
-          *(float *)((longlong)pvVar18 + 0x14) = fVar22;
+          *(float *)((longlong)pvVar18 + 0x14) = fVar21;
           pvVar18[2].v[0] = -1.0;
-          *(float *)((longlong)pvVar18 + 0x1c) = fVar22;
+          *(float *)((longlong)pvVar18 + 0x1c) = fVar21;
           pvVar18[1].v[0] = 5.60519e-45;
           uVar12 = 4;
           if (!bVar5) {
             pvVar18[1].v[0] = 1.68156e-44;
             uVar12 = 0xc;
           }
-          if (iVar19 == iVar7 + -1) {
+          if (i == iVar7 + -1) {
             pvVar18[1].v[0] = (float)(uVar12 | 1);
           }
           local_158._0_8_ = local_178._0_8_;
           local_158.v[2] = local_178.v[2];
           bfx::AreaHandle::operator=(&local_280,(AreaHandle *)((longlong)pvVar18 + 0x20));
-          param_2->m_NumPoints = param_2->m_NumPoints + 1;
+          pPath2D->m_NumPoints = pPath2D->m_NumPoints + 1;
           uVar12 = 0;
-          auVar25 = ZEXT1664(auVar28._0_16_);
+          auVar24 = ZEXT1664(auVar27._0_16_);
           bfx::AreaHandle::operator=(&local_268,&local_280);
-          iVar10 = param_2->m_NumPoints;
-          if (param_3 <= iVar10) goto LAB_140c9fd27;
+          iVar10 = pPath2D->m_NumPoints;
+          if (maxCorners <= iVar10) goto LAB_140c9fd27;
           bfx::LinkHandle::~LinkHandle(&local_240);
         }
-        iVar19 = iVar19 + 1;
-      } while (iVar19 < iVar7);
+        i = i + 1;
+      } while (i < iVar7);
     }
-    iVar10 = param_2->m_NumPoints;
+    iVar10 = pPath2D->m_NumPoints;
 LAB_140c9fd38:
     bfx::AreaHandle::~AreaHandle(&local_268);
     bfx::AreaHandle::~AreaHandle(&local_280);
@@ -3471,27 +3474,27 @@ LAB_140c9fd38:
 
 void __thiscall
 AINavigator2D::GeneratePath
-          (AINavigator2D *this,PolylinePathRCPtr *param_1,nav_path_t *param_2,PathSpec *param_3,
-          bool *param_4)
+          (AINavigator2D *this,PolylinePathRCPtr *path,nav_path_t *pPath2D,PathSpec *pathSpec,
+          bool *pbOutHasDoors)
 
 {
   int iVar1;
   nav_path_t *pnVar2;
   longlong lVar3;
   
-  param_2->m_pSpace = *(nav_space_s **)&this->field_0x10;
+  pPath2D->m_pSpace = *(nav_space_s **)&this->field_0x10;
   Sys_ProfBeginNamedEvent(0xffffffff,"GeneratePath");
-  ExtractCornersFromRawPath(this,param_1,param_2,0x14,param_3,param_4);
+  ExtractCornersFromRawPath(this,path,pPath2D,0x14,pathSpec,pbOutHasDoors);
   Sys_ProfEndNamedEvent();
-  iVar1 = param_2->m_NumPoints + -1;
+  iVar1 = pPath2D->m_NumPoints + -1;
   if (0 < iVar1) {
     lVar3 = 0;
-    pnVar2 = param_2;
+    pnVar2 = pPath2D;
     do {
       if ((((nav_path_t *)(pnVar2->m_Points + 1))->m_Points[0].m_LocalPos.v[0] ==
            pnVar2->m_Points[0].m_LocalPos.v[0]) &&
          (pnVar2->m_Points[1].m_LocalPos.v[1] == pnVar2->m_Points[0].m_LocalPos.v[1])) {
-        Nav_PrintPath("Path Points:",param_2->m_Points,param_2->m_NumPoints);
+        Nav_PrintPath("Path Points:",pPath2D->m_Points,pPath2D->m_NumPoints);
         return;
       }
       lVar3 = lVar3 + 1;
@@ -3534,7 +3537,7 @@ AINavigator2D::GeneratePath
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
 void __thiscall
-AINavigator2D::SetPath(AINavigator2D *this,PolylinePathRCPtr *param_1,nav_pathfind_input_t *param_2)
+AINavigator2D::SetPath(AINavigator2D *this,PolylinePathRCPtr *path,nav_pathfind_input_t *pInput)
 
 {
   PathSpec *pPVar1;
@@ -3555,13 +3558,13 @@ AINavigator2D::SetPath(AINavigator2D *this,PolylinePathRCPtr *param_1,nav_pathfi
   bool local_res8 [8];
   Color local_28;
   
-  bVar15 = bfx::PolylinePathRCPtr::IsValid(param_1);
+  bVar15 = bfx::PolylinePathRCPtr::IsValid(path);
   if (!bVar15) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_navigator_2d.cpp",0x5d2,
                        ASSERT_TYPE_ASSERT,"( path.IsValid() )","%s");
   }
-  if (param_2 == (nav_pathfind_input_t *)0x0) {
+  if (pInput == (nav_pathfind_input_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_navigator_2d.cpp",0x5d3,
                        ASSERT_TYPE_ASSERT,"( pInput )","%s");
@@ -3569,7 +3572,7 @@ AINavigator2D::SetPath(AINavigator2D *this,PolylinePathRCPtr *param_1,nav_pathfi
   if (this->field_0x80 == '\x01') {
     AIScheduler::RemoveReevalPathTask((AITask *)&this->field_0x80);
   }
-  pPVar1 = param_2->m_pPathSpec;
+  pPVar1 = pInput->m_pPathSpec;
   uVar6 = pPVar1->m_obstacleBlockageFlags;
   uVar7 = pPVar1->m_areaUsageFlags;
   uVar8 = pPVar1->m_areaPenaltyFlags;
@@ -3600,12 +3603,12 @@ AINavigator2D::SetPath(AINavigator2D *this,PolylinePathRCPtr *param_1,nav_pathfi
   *(undefined8 *)((this->m_PathSpecOfCurPath).m_penaltyTable.m_perFlagPenalties + 0x18) =
        *(undefined8 *)((pPVar1->m_penaltyTable).m_perFlagPenalties + 0x18);
   *(undefined8 *)&(this->m_PathSpecOfCurPath).m_penaltyTable.m_fixedPointDenominator = uVar3;
-  *(int *)&this->field_0x74 = level.time;
-  bVar15 = bfx::AreaHandle::IsValid(&param_2->m_hStartArea);
+  *(int *)&this->field_0x74 = ::level.time;
+  bVar15 = bfx::AreaHandle::IsValid(&pInput->m_hStartArea);
   if (bVar15) {
     bVar15 = bfx::AreaHandle::IsValid(&this->m_hCurArea);
     if (!bVar15) {
-      bfx::AreaHandle::operator=(&this->m_hCurArea,&param_2->m_hStartArea);
+      bfx::AreaHandle::operator=(&this->m_hCurArea,&pInput->m_hStartArea);
     }
   }
   pdVar14 = DCONST_DVARBOOL_ai_showBfxPath;
@@ -3620,15 +3623,15 @@ AINavigator2D::SetPath(AINavigator2D *this,PolylinePathRCPtr *param_1,nav_pathfi
     local_28.m_g = 1.0;
     local_28.m_b = 0.0;
     local_28.m_a = 1.0;
-    bfx::PolylinePathRCPtr::Draw(param_1,&local_28);
+    bfx::PolylinePathRCPtr::Draw(path,&local_28);
   }
-  GeneratePath(this,param_1,&this->m_Path,&this->m_PathSpecOfCurPath,local_res8);
+  GeneratePath(this,path,&this->m_Path,&this->m_PathSpecOfCurPath,local_res8);
   this->m_CurPathPoint = 0;
   AINavigator::LocalizePosToSpace
-            ((AINavigator *)this,param_2->m_pStartPos,(vec3_t *)&this->field_0x60);
+            ((AINavigator *)this,pInput->m_pStartPos,(vec3_t *)&this->field_0x60);
   AINavigator::LocalizePosToSpace
-            ((AINavigator *)this,param_2->m_pGoalPos,(vec3_t *)&this->field_0x48);
-  pvVar2 = param_2->m_pGoalPos;
+            ((AINavigator *)this,pInput->m_pGoalPos,(vec3_t *)&this->field_0x48);
+  pvVar2 = pInput->m_pGoalPos;
   *(float *)&this->field_0x24 = pvVar2->v[0];
   *(float *)&this->field_0x28 = pvVar2->v[1];
   *(float *)&this->field_0x2c = pvVar2->v[2];
@@ -3636,7 +3639,7 @@ AINavigator2D::SetPath(AINavigator2D *this,PolylinePathRCPtr *param_1,nav_pathfi
             (&this->m_hGoalArea,&(this->m_Path).m_Points[(this->m_Path).m_NumPoints + -1].m_hArea);
   this->field_0xab = 1;
   *(undefined2 *)&this->field_0xa8 = 0;
-  if (param_2->m_bModifyLinkWeights != false) {
+  if (pInput->m_bModifyLinkWeights != false) {
     IncreaseLinkWeightsForPath(this);
   }
   if (local_res8[0] != false) {
@@ -3654,14 +3657,14 @@ AINavigator2D::SetPath(AINavigator2D *this,PolylinePathRCPtr *param_1,nav_pathfi
 void __thiscall AINavigator2D::IncreaseLinkWeightsForPath(AINavigator2D *this)
 
 {
-  int iVar1;
+  int timeMs;
+  dvar_t *pdVar1;
   dvar_t *pdVar2;
-  dvar_t *pdVar3;
-  bool bVar4;
-  longlong lVar5;
-  uint uVar6;
-  float fVar7;
-  undefined1 auVar8 [64];
+  bool bVar3;
+  longlong lVar4;
+  uint uVar5;
+  float weight;
+  undefined1 auVar6 [64];
   LinkHandle local_50 [2];
   
   if ((this->m_Path).m_NumPoints < 1) {
@@ -3674,23 +3677,23 @@ void __thiscall AINavigator2D::IncreaseLinkWeightsForPath(AINavigator2D *this)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_navigator_2d.cpp",0x602,
                        ASSERT_TYPE_ASSERT,"(m_pEnt)","%s");
   }
-  uVar6 = 0;
+  uVar5 = 0;
   if (0 < (this->m_Path).m_NumPoints) {
-    lVar5 = 0;
+    lVar4 = 0;
     do {
-      if ((*(byte *)((longlong)&(this->m_Path).m_Points[0].m_Flags + lVar5) & 2) != 0) {
+      if ((*(byte *)((longlong)&(this->m_Path).m_Points[0].m_Flags + lVar4) & 2) != 0) {
         bfx::LinkHandle::LinkHandle(local_50);
-        if ((uint)(this->m_Path).m_NumPoints <= uVar6) {
+        if ((uint)(this->m_Path).m_NumPoints <= uVar5) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_navigator_2d.cpp",
                              0x107d,ASSERT_TYPE_ASSERT,
                              "(unsigned)( iPoint ) < (unsigned)( m_NumPoints )",
                              "iPoint doesn\'t index m_NumPoints\n\t%i not in [0, %i)");
         }
-        bVar4 = Nav_GetLinkByID(*(int *)((longlong)&(this->m_Path).m_Points[0].m_LinkID + lVar5),
+        bVar3 = Nav_GetLinkByID(*(int *)((longlong)&(this->m_Path).m_Points[0].m_LinkID + lVar4),
                                 local_50);
-        pdVar2 = DVARINT_ai_linkWeightTime;
-        if (bVar4) {
+        pdVar1 = DVARINT_ai_linkWeightTime;
+        if (bVar3) {
           if (DVARINT_ai_linkWeightTime == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -3698,8 +3701,8 @@ void __thiscall AINavigator2D::IncreaseLinkWeightsForPath(AINavigator2D *this)
                                "%s\n\tDvar %s accessed after deregistration");
           }
           Dvar_CheckFrontendServerThread(DVARINT_ai_linkWeightTime);
-          pdVar3 = DVARFLT_ai_linkWeightPerUserMax;
-          iVar1 = (pdVar2->current).integer;
+          pdVar2 = DVARFLT_ai_linkWeightPerUserMax;
+          timeMs = (pdVar1->current).integer;
           if (DVARFLT_ai_linkWeightPerUserMax == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -3707,8 +3710,8 @@ void __thiscall AINavigator2D::IncreaseLinkWeightsForPath(AINavigator2D *this)
                                "%s\n\tDvar %s accessed after deregistration");
           }
           Dvar_CheckFrontendServerThread(DVARFLT_ai_linkWeightPerUserMax);
-          pdVar2 = DVARFLT_ai_linkWeightPerUserMin;
-          auVar8 = ZEXT464((pdVar3->current).unsignedInt);
+          pdVar1 = DVARFLT_ai_linkWeightPerUserMin;
+          auVar6 = ZEXT464((pdVar2->current).unsignedInt);
           if (DVARFLT_ai_linkWeightPerUserMin == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -3716,14 +3719,14 @@ void __thiscall AINavigator2D::IncreaseLinkWeightsForPath(AINavigator2D *this)
                                "%s\n\tDvar %s accessed after deregistration");
           }
           Dvar_CheckFrontendServerThread(DVARFLT_ai_linkWeightPerUserMin);
-          fVar7 = G_flrand((pdVar2->current).value,auVar8._0_4_);
-          Nav_ModifyLinkWeightForTime((int)**(short **)&this->field_0x8,local_50,fVar7,iVar1);
+          weight = G_flrand((pdVar1->current).value,auVar6._0_4_);
+          Nav_ModifyLinkWeightForTime((int)**(short **)&this->field_0x8,local_50,weight,timeMs);
         }
         bfx::LinkHandle::~LinkHandle(local_50);
       }
-      uVar6 = uVar6 + 1;
-      lVar5 = lVar5 + 0x30;
-    } while ((int)uVar6 < (this->m_Path).m_NumPoints);
+      uVar5 = uVar5 + 1;
+      lVar4 = lVar4 + 0x30;
+    } while ((int)uVar5 < (this->m_Path).m_NumPoints);
   }
   return;
 }
@@ -3763,21 +3766,21 @@ void __thiscall AINavigator2D::IncreaseLinkWeightsForPath(AINavigator2D *this)
 bool __thiscall AINavigator2D::DoPathFind(AINavigator2D *this)
 
 {
+  PathSpec *pPathSpec;
   PathSpec *pPVar1;
-  PathSpec *pPVar2;
+  undefined8 uVar2;
   undefined8 uVar3;
   undefined8 uVar4;
-  undefined8 uVar5;
+  uint uVar5;
   uint uVar6;
   uint uVar7;
   uint uVar8;
-  uint uVar9;
-  undefined3 uVar10;
+  undefined3 uVar9;
+  float fVar10;
   float fVar11;
-  float fVar12;
-  PenaltyTableMode PVar13;
-  char cVar14;
-  bool bVar15;
+  PenaltyTableMode PVar12;
+  char cVar13;
+  bool bVar14;
   undefined1 auStackY_f8 [32];
   undefined1 local_b8 [24];
   vec3_t *local_a0;
@@ -3796,48 +3799,48 @@ bool __thiscall AINavigator2D::DoPathFind(AINavigator2D *this)
   
   local_68 = 0xfffffffffffffffe;
   local_10 = __security_cookie ^ (ulonglong)auStackY_f8;
-  pPVar1 = &this->m_BasePathSpec;
-  pPVar2 = &this->m_PathSpecOfCurPath;
+  pPathSpec = &this->m_BasePathSpec;
+  pPVar1 = &this->m_PathSpecOfCurPath;
   if (this->field_0xab == '\0') {
-    uVar6 = pPVar1->m_obstacleBlockageFlags;
-    uVar7 = (this->m_BasePathSpec).m_areaUsageFlags;
-    uVar8 = (this->m_BasePathSpec).m_areaPenaltyFlags;
-    uVar9 = (this->m_BasePathSpec).m_linkUsageFlags;
-    bVar15 = (this->m_BasePathSpec).m_usePathSharingPenalty;
-    uVar10 = *(undefined3 *)&(this->m_BasePathSpec).field_0x15;
-    fVar11 = (this->m_BasePathSpec).m_pathSharingPenalty;
-    fVar12 = (this->m_BasePathSpec).m_maxPathSharingPenalty;
-    pPVar2->m_obstacleMode = pPVar1->m_obstacleMode;
-    pPVar2->m_obstacleBlockageFlags = uVar6;
-    (this->m_PathSpecOfCurPath).m_areaUsageFlags = uVar7;
-    (this->m_PathSpecOfCurPath).m_areaPenaltyFlags = uVar8;
-    (this->m_PathSpecOfCurPath).m_linkUsageFlags = uVar9;
-    (this->m_PathSpecOfCurPath).m_usePathSharingPenalty = bVar15;
-    *(undefined3 *)&(this->m_PathSpecOfCurPath).field_0x15 = uVar10;
-    (this->m_PathSpecOfCurPath).m_pathSharingPenalty = fVar11;
-    (this->m_PathSpecOfCurPath).m_maxPathSharingPenalty = fVar12;
-    PVar13 = (this->m_BasePathSpec).m_penaltyTable.m_mode;
-    uVar3 = *(undefined8 *)(this->m_BasePathSpec).m_penaltyTable.m_perFlagPenalties;
-    uVar4 = *(undefined8 *)((this->m_BasePathSpec).m_penaltyTable.m_perFlagPenalties + 8);
-    uVar5 = *(undefined8 *)((this->m_BasePathSpec).m_penaltyTable.m_perFlagPenalties + 0x10);
+    uVar5 = pPathSpec->m_obstacleBlockageFlags;
+    uVar6 = (this->m_BasePathSpec).m_areaUsageFlags;
+    uVar7 = (this->m_BasePathSpec).m_areaPenaltyFlags;
+    uVar8 = (this->m_BasePathSpec).m_linkUsageFlags;
+    bVar14 = (this->m_BasePathSpec).m_usePathSharingPenalty;
+    uVar9 = *(undefined3 *)&(this->m_BasePathSpec).field_0x15;
+    fVar10 = (this->m_BasePathSpec).m_pathSharingPenalty;
+    fVar11 = (this->m_BasePathSpec).m_maxPathSharingPenalty;
+    pPVar1->m_obstacleMode = pPathSpec->m_obstacleMode;
+    pPVar1->m_obstacleBlockageFlags = uVar5;
+    (this->m_PathSpecOfCurPath).m_areaUsageFlags = uVar6;
+    (this->m_PathSpecOfCurPath).m_areaPenaltyFlags = uVar7;
+    (this->m_PathSpecOfCurPath).m_linkUsageFlags = uVar8;
+    (this->m_PathSpecOfCurPath).m_usePathSharingPenalty = bVar14;
+    *(undefined3 *)&(this->m_PathSpecOfCurPath).field_0x15 = uVar9;
+    (this->m_PathSpecOfCurPath).m_pathSharingPenalty = fVar10;
+    (this->m_PathSpecOfCurPath).m_maxPathSharingPenalty = fVar11;
+    PVar12 = (this->m_BasePathSpec).m_penaltyTable.m_mode;
+    uVar2 = *(undefined8 *)(this->m_BasePathSpec).m_penaltyTable.m_perFlagPenalties;
+    uVar3 = *(undefined8 *)((this->m_BasePathSpec).m_penaltyTable.m_perFlagPenalties + 8);
+    uVar4 = *(undefined8 *)((this->m_BasePathSpec).m_penaltyTable.m_perFlagPenalties + 0x10);
     (this->m_PathSpecOfCurPath).m_maxSearchDist = (this->m_BasePathSpec).m_maxSearchDist;
-    (this->m_PathSpecOfCurPath).m_penaltyTable.m_mode = PVar13;
-    *(undefined8 *)(this->m_PathSpecOfCurPath).m_penaltyTable.m_perFlagPenalties = uVar3;
-    *(undefined8 *)((this->m_PathSpecOfCurPath).m_penaltyTable.m_perFlagPenalties + 8) = uVar4;
-    *(undefined8 *)((this->m_PathSpecOfCurPath).m_penaltyTable.m_perFlagPenalties + 0x10) = uVar5;
-    uVar3 = *(undefined8 *)&(this->m_BasePathSpec).m_penaltyTable.m_fixedPointDenominator;
+    (this->m_PathSpecOfCurPath).m_penaltyTable.m_mode = PVar12;
+    *(undefined8 *)(this->m_PathSpecOfCurPath).m_penaltyTable.m_perFlagPenalties = uVar2;
+    *(undefined8 *)((this->m_PathSpecOfCurPath).m_penaltyTable.m_perFlagPenalties + 8) = uVar3;
+    *(undefined8 *)((this->m_PathSpecOfCurPath).m_penaltyTable.m_perFlagPenalties + 0x10) = uVar4;
+    uVar2 = *(undefined8 *)&(this->m_BasePathSpec).m_penaltyTable.m_fixedPointDenominator;
     *(undefined8 *)((this->m_PathSpecOfCurPath).m_penaltyTable.m_perFlagPenalties + 0x18) =
          *(undefined8 *)((this->m_BasePathSpec).m_penaltyTable.m_perFlagPenalties + 0x18);
-    *(undefined8 *)&(this->m_PathSpecOfCurPath).m_penaltyTable.m_fixedPointDenominator = uVar3;
+    *(undefined8 *)&(this->m_PathSpecOfCurPath).m_penaltyTable.m_fixedPointDenominator = uVar2;
   }
-  cVar14 = (**(code **)(*(longlong *)this + 0x230))();
-  if (cVar14 != '\0') {
+  cVar13 = (**(code **)(*(longlong *)this + 0x230))();
+  if (cVar13 != '\0') {
     (this->m_PathSpecOfCurPath).m_obstacleBlockageFlags = 1;
   }
   FixUpStartAreaIfNecessary(this);
   FixUpGoalAreaIfNecessary(this);
-  if ((*(int *)&this->field_0x7c != 0) && ((uint)(level.time - *(int *)&this->field_0x7c) < 0x5dc))
-  {
+  if ((*(int *)&this->field_0x7c != 0) && ((uint)(::level.time - *(int *)&this->field_0x7c) < 0x5dc)
+     ) {
     return true;
   }
   (**(code **)(*(longlong *)this + 0x10))(this,&local_20);
@@ -3845,9 +3848,9 @@ bool __thiscall AINavigator2D::DoPathFind(AINavigator2D *this)
   AINavigator::GetUpVector((AINavigator *)this,&local_40);
   Nav_GetClosestVerticalPos
             (&local_30,&local_40,*(uint *)&this->field_0x70,*(SpaceHandle **)&this->field_0x10,
-             pPVar1,&local_60,(AreaHandle *)0x0);
-  bVar15 = Nav_PointWithinCylinderWithUp(&local_60,&local_30,&local_40,12.0,72.0);
-  if (bVar15) {
+             pPathSpec,&local_60,(AreaHandle *)0x0);
+  bVar14 = Nav_PointWithinCylinderWithUp(&local_60,&local_30,&local_40,12.0,72.0);
+  if (bVar14) {
     bfx::SpaceHandle::GetPos(*(SpaceHandle **)&this->field_0x10,(Vector3 *)&local_50._s_1);
     bfx::LinkHandle::Release((LinkHandle *)&this->field_0xb0);
     this->m_bPathReevalRequested = false;
@@ -3860,26 +3863,26 @@ bool __thiscall AINavigator2D::DoPathFind(AINavigator2D *this)
     local_a0 = &local_60;
     bfx::AreaHandle::operator=(&local_98,&this->m_hCurArea);
     local_70 = 0x100;
-    local_78 = pPVar2;
+    local_78 = pPVar1;
     FindPath(this,(nav_pathfind_input_t *)local_b8);
-    bVar15 = bfx::PolylinePathRCPtr::IsValid((PolylinePathRCPtr *)local_b8);
-    if ((!bVar15) ||
+    bVar14 = bfx::PolylinePathRCPtr::IsValid((PolylinePathRCPtr *)local_b8);
+    if ((!bVar14) ||
        (GetFinalPathPoint(this,(PolylinePathRCPtr *)local_b8,&local_50),
        4.0 < (local_60.v[1] - local_50.v[1]) * (local_60.v[1] - local_50.v[1]) +
              (local_60.v[0] - local_50.v[0]) * (local_60.v[0] - local_50.v[0]) +
              (local_60.v[2] - local_50.v[2]) * (local_60.v[2] - local_50.v[2]))) {
       bfx::PolylinePathRCPtr::Release((PolylinePathRCPtr *)local_b8);
       (**(code **)(*(longlong *)this + 0x1f0))(this);
-      bVar15 = false;
+      bVar14 = false;
     }
     else {
       SetPath(this,(PolylinePathRCPtr *)local_b8,(nav_pathfind_input_t *)(local_b8 + 0x10));
-      bVar15 = true;
+      bVar14 = true;
     }
     bfx::PolylinePathRCPtr::~PolylinePathRCPtr((PolylinePathRCPtr *)local_b8);
     bfx::AreaHandle::~AreaHandle(&local_88);
     bfx::AreaHandle::~AreaHandle(&local_98);
-    return bVar15;
+    return bVar14;
   }
   (**(code **)(*(longlong *)this + 0x1f0))(this);
   return false;
@@ -3974,7 +3977,7 @@ void __thiscall AINavigator2D::ClearGoal(AINavigator2D *this)
 
 bool __thiscall
 AINavigator2D::GetLastPathPointWithinRadius
-          (AINavigator2D *this,vec3_t *param_1,float param_2,vec3_t *param_3)
+          (AINavigator2D *this,vec3_t *origin,float radius,vec3_t *outPoint)
 
 {
   int iVar1;
@@ -4008,8 +4011,8 @@ LAB_140ca2439:
     bVar11 = false;
   }
   else {
-    fVar16 = param_2 * param_2;
-    Nav_SpaceConvertWorldToLocal((this->m_Path).m_pSpace,param_1,&local_d8);
+    fVar16 = radius * radius;
+    Nav_SpaceConvertWorldToLocal((this->m_Path).m_pSpace,origin,&local_d8);
     iVar1 = this->m_CurPathPoint;
     uVar15 = (ulonglong)iVar1;
     iVar2 = (this->m_Path).m_NumPoints;
@@ -4039,13 +4042,13 @@ LAB_140ca2439:
           fVar5 = (this->m_Path).m_Points[iVar13].m_LocalPos.v[0] - fVar18;
           fVar6 = (this->m_Path).m_Points[iVar13].m_LocalPos.v[1] - fVar19;
           fVar7 = (this->m_Path).m_Points[iVar13].m_LocalPos.v[2] - fVar20;
-          fVar8 = fVar19 - param_1->v[1];
+          fVar8 = fVar19 - origin->v[1];
           fVar21 = SQRT(fVar6 * fVar6 + fVar5 * fVar5 + fVar7 * fVar7);
           auVar4 = vcmpss_avx(ZEXT416((uint)fVar21),ZEXT416(0x80000000),2);
           auVar4 = vblendvps_avx(ZEXT416((uint)fVar21),SUB6416(ZEXT464(0x3f800000),0),auVar4);
           fVar17 = 1.0 / auVar4._0_4_;
-          fVar9 = fVar18 - param_1->v[0];
-          fVar10 = fVar20 - param_1->v[2];
+          fVar9 = fVar18 - origin->v[0];
+          fVar10 = fVar20 - origin->v[2];
           fVar3 = fVar6 * fVar17 * fVar8 + fVar5 * fVar17 * fVar9 + fVar7 * fVar17 * fVar10;
           fVar16 = fVar3 * fVar3 - ((fVar8 * fVar8 + fVar9 * fVar9 + fVar10 * fVar10) - fVar16);
           if (fVar16 < 0.0) {
@@ -4062,9 +4065,9 @@ LAB_140ca2439:
                                0x6b9,ASSERT_TYPE_ASSERT,"(d >= 0.f && d <= distStartToEnd)",
                                "%s\n\t%f %f");
           }
-          param_3->v[0] = fVar5 * fVar17 * fVar8 + fVar18;
-          param_3->v[2] = fVar7 * fVar17 * fVar8 + fVar20;
-          param_3->v[1] = fVar6 * fVar17 * fVar8 + fVar19;
+          outPoint->v[0] = fVar5 * fVar17 * fVar8 + fVar18;
+          outPoint->v[2] = fVar7 * fVar17 * fVar8 + fVar20;
+          outPoint->v[1] = fVar6 * fVar17 * fVar8 + fVar19;
           return true;
         }
         uVar15 = (ulonglong)(iVar13 + 1);
@@ -4072,7 +4075,7 @@ LAB_140ca2439:
         pfVar12 = pfVar12 + 0xc;
       } while ((longlong)uVar14 < (longlong)iVar2);
     }
-    nav_path_t::GetPathPoint(&this->m_Path,iVar2 + -1,param_3);
+    nav_path_t::GetPathPoint(&this->m_Path,iVar2 + -1,outPoint);
     bVar11 = true;
   }
   return bVar11;
@@ -4099,7 +4102,7 @@ LAB_140ca2439:
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
 bool __thiscall
-AINavigator2D::UpdateCurSegment(AINavigator2D *this,vec3_t *param_1,AreaHandle *param_2)
+AINavigator2D::UpdateCurSegment(AINavigator2D *this,vec3_t *newPos,AreaHandle *hNewArea)
 
 {
   uint uVar1;
@@ -4164,13 +4167,13 @@ LAB_140cad26f:
     nav_path_t::GetPathPoint(&this->m_Path,this->m_CurPathPoint,local_110);
     if ((this->m_Path).m_NumPoints <= iVar2) goto LAB_140cad489;
     nav_path_t::GetDir(&this->m_Path,this->m_CurPathPoint,&local_120);
-    fVar3 = (float)local_110[0]._0_4_ - param_1->v[0];
-    fVar4 = (float)local_110[0]._4_4_ - param_1->v[1];
-    fVar5 = (float)local_110[0]._8_4_ - param_1->v[2];
+    fVar3 = (float)local_110[0]._0_4_ - newPos->v[0];
+    fVar4 = (float)local_110[0]._4_4_ - newPos->v[1];
+    fVar5 = (float)local_110[0]._8_4_ - newPos->v[2];
     fVar9 = fVar4 * local_120.v[1] + fVar3 * local_120.v[0] + fVar5 * local_120.v[2];
     if (fVar9 <= 0.0) {
       this->m_CurPathPoint = this->m_CurPathPoint + 1;
-      bVar6 = UpdateCurSegment(this,param_1,param_2);
+      bVar6 = UpdateCurSegment(this,newPos,hNewArea);
       goto LAB_140cad5bf;
     }
     if (((18.0 <= fVar9) || (this->m_CurPathPoint < 1)) ||
@@ -4180,15 +4183,15 @@ LAB_140cad26f:
       if (bVar6 != false) {
         if ((this->field_0xa9 == '\0') || ((uVar1 >> 10 & 1) == 0)) {
           if ((uVar1 & 0xc10) != 0) {
-            fVar9 = param_1->v[0] - (float)local_110[0]._0_4_;
-            fVar3 = param_1->v[1] - (float)local_110[0]._4_4_;
+            fVar9 = newPos->v[0] - (float)local_110[0]._0_4_;
+            fVar3 = newPos->v[1] - (float)local_110[0]._4_4_;
             bVar6 = fVar9 * fVar9 + fVar3 * fVar3 < 144.0;
           }
           if (bVar6 == false) goto LAB_140cad489;
         }
         nav_path_t::GetPathPoint(&this->m_Path,iVar2,&local_120);
         bVar6 = Nav_IsStraightLineReachable
-                          (param_1,param_2,&local_120,&(this->m_Path).m_Points[iVar2].m_hArea,
+                          (newPos,hNewArea,&local_120,&(this->m_Path).m_Points[iVar2].m_hArea,
                            &local_f8);
         if (bVar6) {
           this->m_CurPathPoint = this->m_CurPathPoint + 1;
@@ -4197,7 +4200,7 @@ LAB_140cad26f:
       }
 LAB_140cad489:
       bVar6 = Nav_IsStraightLineReachable
-                        (param_1,param_2,local_110,
+                        (newPos,hNewArea,local_110,
                          &(this->m_Path).m_Points[this->m_CurPathPoint].m_hArea,
                          &this->m_PathSpecOfCurPath);
       if (bVar6) {
@@ -4244,7 +4247,7 @@ LAB_140cad5bf:
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __thiscall AINavigator2D::ExtendPath(AINavigator2D *this,vec3_t *param_1)
+bool __thiscall AINavigator2D::ExtendPath(AINavigator2D *this,vec3_t *newGoal)
 
 {
   bool bVar1;
@@ -4260,7 +4263,7 @@ bool __thiscall AINavigator2D::ExtendPath(AINavigator2D *this,vec3_t *param_1)
   }
   nav_path_t::GetPathPoint(&this->m_Path,(this->m_Path).m_NumPoints + -1,&local_28);
   bVar1 = ExtendPath(this,&local_28,
-                     &(this->m_Path).m_Points[(this->m_Path).m_NumPoints + -1].m_hArea,param_1);
+                     &(this->m_Path).m_Points[(this->m_Path).m_NumPoints + -1].m_hArea,newGoal);
   return bVar1;
 }
 
@@ -4286,19 +4289,20 @@ bool __thiscall AINavigator2D::ExtendPath(AINavigator2D *this,vec3_t *param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 bool __thiscall
-AINavigator2D::ExtendPath(AINavigator2D *this,vec3_t *param_1,AreaHandle *param_2,vec3_t *param_3)
+AINavigator2D::ExtendPath
+          (AINavigator2D *this,vec3_t *startPos,AreaHandle *hStartArea,vec3_t *newGoal)
 
 {
-  PathSpec *pPVar1;
-  uint *puVar2;
-  int iVar3;
-  int iVar4;
-  bool bVar5;
-  float *pfVar6;
-  pathpoint_t *ppVar7;
-  undefined4 *puVar8;
-  uint uVar9;
-  ulonglong uVar11;
+  PathSpec *pathSpec;
+  uint *puVar1;
+  int iVar2;
+  int numPoints;
+  bool bVar3;
+  float *pfVar4;
+  pathpoint_t *ppVar5;
+  undefined4 *puVar6;
+  uint uVar7;
+  ulonglong uVar9;
   undefined1 auStackY_4d8 [32];
   bool local_4a8 [8];
   undefined1 local_4a0 [56];
@@ -4311,94 +4315,94 @@ AINavigator2D::ExtendPath(AINavigator2D *this,vec3_t *param_1,AreaHandle *param_
   int local_78;
   nav_space_s *local_68;
   ulonglong local_58;
-  ulonglong uVar10;
+  ulonglong uVar8;
   
   local_458 = 0xfffffffffffffffe;
   local_58 = __security_cookie ^ (ulonglong)auStackY_4d8;
   bfx::AreaHandle::AreaHandle((AreaHandle *)(local_4a0 + 0x18));
   bfx::AreaHandle::AreaHandle((AreaHandle *)(local_4a0 + 0x28));
-  uVar11 = 0;
+  uVar9 = 0;
   local_468._0_1_ = false;
   local_468._1_1_ = false;
   local_468._2_1_ = false;
   local_468._3_5_ = 0;
   local_460 = 0x101;
   local_45e = 1;
-  local_4a0._8_8_ = param_1;
-  local_4a0._16_8_ = param_3;
-  bfx::AreaHandle::operator=((AreaHandle *)(local_4a0 + 0x18),param_2);
-  pPVar1 = &this->m_PathSpecOfCurPath;
+  local_4a0._8_8_ = startPos;
+  local_4a0._16_8_ = newGoal;
+  bfx::AreaHandle::operator=((AreaHandle *)(local_4a0 + 0x18),hStartArea);
+  pathSpec = &this->m_PathSpecOfCurPath;
   local_460 = local_460 & 0xff00;
-  local_468 = pPVar1;
+  local_468 = pathSpec;
   FindPath(this,(nav_pathfind_input_t *)local_4a0);
-  bVar5 = bfx::PolylinePathRCPtr::IsValid((PolylinePathRCPtr *)local_4a0);
-  if (bVar5) {
+  bVar3 = bfx::PolylinePathRCPtr::IsValid((PolylinePathRCPtr *)local_4a0);
+  if (bVar3) {
     GetFinalPathPoint(this,(PolylinePathRCPtr *)local_4a0,local_450);
-    if ((param_3->v[1] - (float)local_450[0]._4_4_) * (param_3->v[1] - (float)local_450[0]._4_4_) +
-        (param_3->v[0] - (float)local_450[0]._0_4_) * (param_3->v[0] - (float)local_450[0]._0_4_) +
-        (param_3->v[2] - (float)local_450[0]._8_4_) * (param_3->v[2] - (float)local_450[0]._8_4_) <=
+    if ((newGoal->v[1] - (float)local_450[0]._4_4_) * (newGoal->v[1] - (float)local_450[0]._4_4_) +
+        (newGoal->v[0] - (float)local_450[0]._0_4_) * (newGoal->v[0] - (float)local_450[0]._0_4_) +
+        (newGoal->v[2] - (float)local_450[0]._8_4_) * (newGoal->v[2] - (float)local_450[0]._8_4_) <=
         4.0) {
-      iVar3 = (this->m_Path).m_NumPoints;
-      if (iVar3 < 1) {
+      iVar2 = (this->m_Path).m_NumPoints;
+      if (iVar2 < 1) {
         (this->m_Path).m_pSpace = *(nav_space_s **)&this->field_0x10;
         Sys_ProfBeginNamedEvent(0xffffffff,"GeneratePath");
         ExtractCornersFromRawPath
-                  (this,(PolylinePathRCPtr *)local_4a0,&this->m_Path,0x14,pPVar1,local_4a8);
+                  (this,(PolylinePathRCPtr *)local_4a0,&this->m_Path,0x14,pathSpec,local_4a8);
         Sys_ProfEndNamedEvent();
-        iVar4 = (this->m_Path).m_NumPoints;
-        iVar3 = iVar4 + -1;
-        if (0 < iVar3) {
-          ppVar7 = (this->m_Path).m_Points;
+        numPoints = (this->m_Path).m_NumPoints;
+        iVar2 = numPoints + -1;
+        if (0 < iVar2) {
+          ppVar5 = (this->m_Path).m_Points;
           do {
-            ppVar7 = ppVar7 + 1;
-            if (((ppVar7->m_LocalPos).v[0] ==
-                 ((nav_path_t *)(ppVar7 + -1))->m_Points[0].m_LocalPos.v[0]) &&
-               ((ppVar7->m_LocalPos).v[1] ==
-                ((nav_path_t *)(ppVar7 + -1))->m_Points[0].m_LocalPos.v[1])) {
-              Nav_PrintPath("Path Points:",(this->m_Path).m_Points,iVar4);
+            ppVar5 = ppVar5 + 1;
+            if (((ppVar5->m_LocalPos).v[0] ==
+                 ((nav_path_t *)(ppVar5 + -1))->m_Points[0].m_LocalPos.v[0]) &&
+               ((ppVar5->m_LocalPos).v[1] ==
+                ((nav_path_t *)(ppVar5 + -1))->m_Points[0].m_LocalPos.v[1])) {
+              Nav_PrintPath("Path Points:",(this->m_Path).m_Points,numPoints);
               break;
             }
-            uVar11 = uVar11 + 1;
-          } while ((longlong)uVar11 < (longlong)iVar3);
+            uVar9 = uVar9 + 1;
+          } while ((longlong)uVar9 < (longlong)iVar2);
         }
-        AINavigator::LocalizePosToSpace((AINavigator *)this,param_1,(vec3_t *)&this->field_0x60);
+        AINavigator::LocalizePosToSpace((AINavigator *)this,startPos,(vec3_t *)&this->field_0x60);
       }
       else {
-        puVar2 = &(this->m_Path).m_Points[(longlong)iVar3 + -1].m_Flags;
-        *puVar2 = *puVar2 & 0xfffffffe;
+        puVar1 = &(this->m_Path).m_Points[(longlong)iVar2 + -1].m_Flags;
+        *puVar1 = *puVar1 & 0xfffffffe;
         _eh_vector_constructor_iterator_
                   (local_438,0x30,0x14,nav_path_t::pathpoint_t::pathpoint_t,
                    nav_path_t::pathpoint_t::~pathpoint_t);
         local_78 = 0x14;
         local_68 = (nav_space_s *)0x0;
-        puVar8 = (undefined4 *)(local_438 + 0xc);
-        uVar10 = uVar11;
+        puVar6 = (undefined4 *)(local_438 + 0xc);
+        uVar8 = uVar9;
         do {
-          bfx::AreaHandle::Release((AreaHandle *)(local_438 + (longlong)(int)uVar10 * 0x30 + 0x20));
-          puVar8[1] = 0xffffffff;
-          *puVar8 = 0;
-          puVar8[3] = 0xbf800000;
-          uVar9 = (int)uVar10 + 1;
-          uVar10 = (ulonglong)uVar9;
-          puVar8 = puVar8 + 0xc;
-        } while ((int)uVar9 < local_78);
+          bfx::AreaHandle::Release((AreaHandle *)(local_438 + (longlong)(int)uVar8 * 0x30 + 0x20));
+          puVar6[1] = 0xffffffff;
+          *puVar6 = 0;
+          puVar6[3] = 0xbf800000;
+          uVar7 = (int)uVar8 + 1;
+          uVar8 = (ulonglong)uVar7;
+          puVar6 = puVar6 + 0xc;
+        } while ((int)uVar7 < local_78);
         local_78 = 0;
         local_68 = *(nav_space_s **)&this->field_0x10;
         Sys_ProfBeginNamedEvent(0xffffffff,"GeneratePath");
         ExtractCornersFromRawPath
-                  (this,(PolylinePathRCPtr *)local_4a0,(nav_path_t *)local_438,0x14,pPVar1,local_4a8
-                  );
+                  (this,(PolylinePathRCPtr *)local_4a0,(nav_path_t *)local_438,0x14,pathSpec,
+                   local_4a8);
         Sys_ProfEndNamedEvent();
         if (0 < local_78 + -1) {
-          pfVar6 = (float *)(local_438 + 0x34);
+          pfVar4 = (float *)(local_438 + 0x34);
           do {
-            if ((pfVar6[-1] == pfVar6[-0xd]) && (*pfVar6 == pfVar6[-0xc])) {
+            if ((pfVar4[-1] == pfVar4[-0xd]) && (*pfVar4 == pfVar4[-0xc])) {
               Nav_PrintPath("Path Points:",(pathpoint_t *)local_438,local_78);
               break;
             }
-            uVar11 = uVar11 + 1;
-            pfVar6 = pfVar6 + 0xc;
-          } while ((longlong)uVar11 < (longlong)(local_78 + -1));
+            uVar9 = uVar9 + 1;
+            pfVar4 = pfVar4 + 0xc;
+          } while ((longlong)uVar9 < (longlong)(local_78 + -1));
         }
         nav_path_t::AppendPathPoints(&this->m_Path,(pathpoint_t *)local_438,local_78);
         nav_path_t::Reset((nav_path_t *)local_438);
@@ -4410,22 +4414,22 @@ AINavigator2D::ExtendPath(AINavigator2D *this,vec3_t *param_1,AreaHandle *param_
       }
     }
     else {
-      bVar5 = false;
+      bVar3 = false;
     }
   }
   bfx::PolylinePathRCPtr::~PolylinePathRCPtr((PolylinePathRCPtr *)local_4a0);
   bfx::AreaHandle::~AreaHandle((AreaHandle *)(local_4a0 + 0x28));
   bfx::AreaHandle::~AreaHandle((AreaHandle *)(local_4a0 + 0x18));
-  return bVar5;
+  return bVar3;
 }
 
 
 // 140C9EC50  EnableTeamWalking  (game/ai_navigator_2d.cpp:1895)
 
-void __thiscall AINavigator2D::EnableTeamWalking(AINavigator2D *this,bool param_1)
+void __thiscall AINavigator2D::EnableTeamWalking(AINavigator2D *this,bool bEnable)
 
 {
-  this->m_bTeamWalkEnabled = param_1;
+  this->m_bTeamWalkEnabled = bEnable;
   return;
 }
 
@@ -4556,28 +4560,28 @@ void __thiscall AINavigator2D::AdjustCornersForTeamWalking(AINavigator2D *this)
 
 bool __thiscall
 AINavigator2D::AdjustCornerForTeamWalking
-          (AINavigator2D *this,int param_1,vec3_t *param_2,AreaHandle *param_3)
+          (AINavigator2D *this,int iCorner,vec3_t *prevLocalCorner,AreaHandle *hPrevArea)
 
 {
-  PathSpec *pPVar1;
-  vec3_t *pvVar2;
-  uint *puVar3;
+  PathSpec *pPathSpec;
+  vec3_t *outLocalPos;
+  uint *puVar1;
+  float fVar2;
+  float fVar3;
   float fVar4;
-  float fVar5;
+  undefined1 auVar5 [16];
   float fVar6;
-  undefined1 auVar7 [16];
+  float fVar7;
   float fVar8;
   float fVar9;
   float fVar10;
-  float fVar11;
+  bool bVar11;
   float fVar12;
-  bool bVar13;
-  float fVar14;
+  float fVar13;
+  undefined1 auVar14 [16];
   float fVar15;
   undefined1 auVar16 [16];
-  float fVar17;
-  undefined1 auVar18 [16];
-  undefined1 auVar19 [16];
+  undefined1 auVar17 [16];
   undefined1 auStackY_1a8 [32];
   AreaHandle local_160;
   AreaHandle *local_150;
@@ -4591,82 +4595,82 @@ AINavigator2D::AdjustCornerForTeamWalking
   
   local_148 = 0xfffffffffffffffe;
   local_f0 = __security_cookie ^ (ulonglong)auStackY_1a8;
-  local_150 = param_3;
-  if ((uint)(this->m_Path).m_NumPoints <= param_1 + 1U) {
+  local_150 = hPrevArea;
+  if ((uint)(this->m_Path).m_NumPoints <= iCorner + 1U) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_navigator_2d.cpp",0x7ba,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( iNextCorner ) < (unsigned)( m_Path.m_NumPoints )",
                        "iNextCorner doesn\'t index m_Path.m_NumPoints\n\t%i not in [0, %i)");
   }
-  pvVar2 = &(this->m_Path).m_Points[param_1].m_LocalPos;
+  outLocalPos = &(this->m_Path).m_Points[iCorner].m_LocalPos;
   Nav_GetSpaceUp(*(nav_space_s **)&this->field_0x10,&local_130);
-  fVar4 = pvVar2->v[0];
-  fVar8 = fVar4 - param_2->v[0];
-  fVar5 = pvVar2->v[1];
-  fVar9 = fVar5 - param_2->v[1];
-  fVar6 = pvVar2->v[2];
-  fVar10 = fVar6 - param_2->v[2];
-  fVar15 = fVar4 - (this->m_Path).m_Points[(longlong)param_1 + 1].m_LocalPos.v[0];
-  fVar11 = fVar5 - (this->m_Path).m_Points[(longlong)param_1 + 1].m_LocalPos.v[1];
-  fVar12 = fVar6 - (this->m_Path).m_Points[(longlong)param_1 + 1].m_LocalPos.v[2];
-  auVar16 = ZEXT416((uint)SQRT(fVar9 * fVar9 + fVar8 * fVar8 + fVar10 * fVar10));
-  auVar18 = SUB6416(ZEXT464(0x80000000),0);
-  auVar7 = vcmpss_avx(auVar16,auVar18,2);
-  auVar19 = SUB6416(ZEXT464(0x3f800000),0);
-  auVar7 = vblendvps_avx(auVar16,auVar19,auVar7);
-  fVar17 = 1.0 / auVar7._0_4_;
-  auVar16 = ZEXT416((uint)SQRT(fVar11 * fVar11 + fVar15 * fVar15 + fVar12 * fVar12));
-  auVar7 = vcmpss_avx(auVar16,auVar18,2);
-  auVar7 = vblendvps_avx(auVar16,auVar19,auVar7);
-  fVar14 = 1.0 / auVar7._0_4_;
-  fVar8 = (fVar15 * fVar14 + fVar8 * fVar17) * 0.5;
-  fVar9 = (fVar11 * fVar14 + fVar9 * fVar17) * 0.5;
-  fVar10 = (fVar12 * fVar14 + fVar10 * fVar17) * 0.5;
-  fVar15 = -(fVar8 * local_130.v[0] + fVar9 * local_130.v[1] + fVar10 * local_130.v[2]);
-  fVar8 = fVar15 * local_130.v[0] + fVar8;
-  fVar9 = fVar15 * local_130.v[1] + fVar9;
-  fVar10 = fVar15 * local_130.v[2] + fVar10;
-  auVar16 = ZEXT416((uint)SQRT(fVar9 * fVar9 + fVar8 * fVar8 + fVar10 * fVar10));
-  auVar7 = vcmpss_avx(auVar16,auVar18,2);
-  auVar7 = vblendvps_avx(auVar16,auVar19,auVar7);
-  fVar15 = 1.0 / auVar7._0_4_;
-  local_120.v[0] = fVar8 * fVar15 * 16.0 + fVar4;
-  local_120.v[1] = fVar9 * fVar15 * 16.0 + fVar5;
-  local_120.v[2] = fVar10 * fVar15 * 16.0 + fVar6;
+  fVar2 = outLocalPos->v[0];
+  fVar6 = fVar2 - prevLocalCorner->v[0];
+  fVar3 = outLocalPos->v[1];
+  fVar7 = fVar3 - prevLocalCorner->v[1];
+  fVar4 = outLocalPos->v[2];
+  fVar8 = fVar4 - prevLocalCorner->v[2];
+  fVar13 = fVar2 - (this->m_Path).m_Points[(longlong)iCorner + 1].m_LocalPos.v[0];
+  fVar9 = fVar3 - (this->m_Path).m_Points[(longlong)iCorner + 1].m_LocalPos.v[1];
+  fVar10 = fVar4 - (this->m_Path).m_Points[(longlong)iCorner + 1].m_LocalPos.v[2];
+  auVar14 = ZEXT416((uint)SQRT(fVar7 * fVar7 + fVar6 * fVar6 + fVar8 * fVar8));
+  auVar16 = SUB6416(ZEXT464(0x80000000),0);
+  auVar5 = vcmpss_avx(auVar14,auVar16,2);
+  auVar17 = SUB6416(ZEXT464(0x3f800000),0);
+  auVar5 = vblendvps_avx(auVar14,auVar17,auVar5);
+  fVar15 = 1.0 / auVar5._0_4_;
+  auVar14 = ZEXT416((uint)SQRT(fVar9 * fVar9 + fVar13 * fVar13 + fVar10 * fVar10));
+  auVar5 = vcmpss_avx(auVar14,auVar16,2);
+  auVar5 = vblendvps_avx(auVar14,auVar17,auVar5);
+  fVar12 = 1.0 / auVar5._0_4_;
+  fVar6 = (fVar13 * fVar12 + fVar6 * fVar15) * 0.5;
+  fVar7 = (fVar9 * fVar12 + fVar7 * fVar15) * 0.5;
+  fVar8 = (fVar10 * fVar12 + fVar8 * fVar15) * 0.5;
+  fVar13 = -(fVar6 * local_130.v[0] + fVar7 * local_130.v[1] + fVar8 * local_130.v[2]);
+  fVar6 = fVar13 * local_130.v[0] + fVar6;
+  fVar7 = fVar13 * local_130.v[1] + fVar7;
+  fVar8 = fVar13 * local_130.v[2] + fVar8;
+  auVar14 = ZEXT416((uint)SQRT(fVar7 * fVar7 + fVar6 * fVar6 + fVar8 * fVar8));
+  auVar5 = vcmpss_avx(auVar14,auVar16,2);
+  auVar5 = vblendvps_avx(auVar14,auVar17,auVar5);
+  fVar13 = 1.0 / auVar5._0_4_;
+  local_120.v[0] = fVar6 * fVar13 * 16.0 + fVar2;
+  local_120.v[1] = fVar7 * fVar13 * 16.0 + fVar3;
+  local_120.v[2] = fVar8 * fVar13 * 16.0 + fVar4;
   Nav_SpaceConvertLocalToWorld(*(nav_space_s **)&this->field_0x10,&local_120,&local_140);
   bfx::AreaHandle::AreaHandle(&local_160);
-  pPVar1 = &this->m_PathSpecOfCurPath;
+  pPathSpec = &this->m_PathSpecOfCurPath;
   Nav_GetClosestVerticalPosWithHint
             (&local_140,&local_130,*(uint *)&this->field_0x70,*(SpaceHandle **)&this->field_0x10,
-             pPVar1,&local_140,&(this->m_Path).m_Points[param_1].m_hArea,&local_160);
-  Nav_SpaceConvertLocalToWorld(*(nav_space_s **)&this->field_0x10,param_2,&local_110);
-  nav_path_t::GetPathPoint(&this->m_Path,param_1 + 1U,&local_100);
-  bVar13 = Nav_IsStraightLineReachable(&local_110,local_150,&local_140,&local_160,pPVar1);
-  if (bVar13) {
-    bVar13 = Nav_IsStraightLineReachable
+             pPathSpec,&local_140,&(this->m_Path).m_Points[iCorner].m_hArea,&local_160);
+  Nav_SpaceConvertLocalToWorld(*(nav_space_s **)&this->field_0x10,prevLocalCorner,&local_110);
+  nav_path_t::GetPathPoint(&this->m_Path,iCorner + 1U,&local_100);
+  bVar11 = Nav_IsStraightLineReachable(&local_110,local_150,&local_140,&local_160,pPathSpec);
+  if (bVar11) {
+    bVar11 = Nav_IsStraightLineReachable
                        (&local_140,&local_160,&local_100,
-                        &(this->m_Path).m_Points[(longlong)param_1 + 1].m_hArea,pPVar1);
-    if (bVar13) {
-      Nav_SpaceConvertWorldToLocal(*(nav_space_s **)&this->field_0x10,&local_140,pvVar2);
-      puVar3 = &(this->m_Path).m_Points[param_1].m_Flags;
-      *puVar3 = *puVar3 | 0x20;
-      bfx::AreaHandle::operator=(&(this->m_Path).m_Points[param_1].m_hArea,&local_160);
-      bVar13 = true;
+                        &(this->m_Path).m_Points[(longlong)iCorner + 1].m_hArea,pPathSpec);
+    if (bVar11) {
+      Nav_SpaceConvertWorldToLocal(*(nav_space_s **)&this->field_0x10,&local_140,outLocalPos);
+      puVar1 = &(this->m_Path).m_Points[iCorner].m_Flags;
+      *puVar1 = *puVar1 | 0x20;
+      bfx::AreaHandle::operator=(&(this->m_Path).m_Points[iCorner].m_hArea,&local_160);
+      bVar11 = true;
       goto LAB_140c9c959;
     }
   }
-  bVar13 = false;
+  bVar11 = false;
 LAB_140c9c959:
   bfx::AreaHandle::~AreaHandle(&local_160);
-  return bVar13;
+  return bVar11;
 }
 
 
 // 140CA1CB0  GetFinalPathPoint  (game/ai_navigator_2d.cpp:2028)
 
 void __thiscall
-AINavigator2D::GetFinalPathPoint(AINavigator2D *this,PolylinePathRCPtr *param_1,vec3_t *param_2)
+AINavigator2D::GetFinalPathPoint(AINavigator2D *this,PolylinePathRCPtr *path,vec3_t *outPoint)
 
 {
   float fVar1;
@@ -4678,17 +4682,17 @@ AINavigator2D::GetFinalPathPoint(AINavigator2D *this,PolylinePathRCPtr *param_1,
   Vector3 *pVVar6;
   LinkSegment *this_01;
   
-  bVar3 = bfx::PolylinePathRCPtr::IsValid(param_1);
+  bVar3 = bfx::PolylinePathRCPtr::IsValid(path);
   if (!bVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_navigator_2d.cpp",0x7ed,
                        ASSERT_TYPE_ASSERT,"( path.IsValid() )","%s");
   }
-  iVar4 = bfx::PolylinePathRCPtr::GetNumSegments(param_1);
+  iVar4 = bfx::PolylinePathRCPtr::GetNumSegments(path);
   iVar4 = iVar4 + -1;
-  SVar5 = bfx::PolylinePathRCPtr::GetSegmentType(param_1,iVar4);
+  SVar5 = bfx::PolylinePathRCPtr::GetSegmentType(path,iVar4);
   if (SVar5 == SURFACE_SEGMENT) {
-    this_00 = bfx::PolylinePathRCPtr::GetSurfaceSegment(param_1,iVar4);
+    this_00 = bfx::PolylinePathRCPtr::GetSurfaceSegment(path,iVar4);
     if (this_00 == (SurfaceSegment *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_navigator_2d.cpp",0x7f5,
@@ -4702,7 +4706,7 @@ AINavigator2D::GetFinalPathPoint(AINavigator2D *this,PolylinePathRCPtr *param_1,
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_navigator_2d.cpp",0x7fa,
                          ASSERT_TYPE_ASSERT,"( segType == bfx::LINK_SEGMENT )","%s");
     }
-    this_01 = bfx::PolylinePathRCPtr::GetLinkSegment(param_1,iVar4);
+    this_01 = bfx::PolylinePathRCPtr::GetLinkSegment(path,iVar4);
     if (this_01 == (LinkSegment *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_navigator_2d.cpp",0x7fc,
@@ -4712,16 +4716,16 @@ AINavigator2D::GetFinalPathPoint(AINavigator2D *this,PolylinePathRCPtr *param_1,
   }
   fVar1 = pVVar6->m_y;
   fVar2 = pVVar6->m_z;
-  param_2->v[0] = pVVar6->m_x;
-  param_2->v[1] = fVar1;
-  param_2->v[2] = fVar2;
+  outPoint->v[0] = pVVar6->m_x;
+  outPoint->v[1] = fVar1;
+  outPoint->v[2] = fVar2;
   return;
 }
 
 
 // 140CA1C20  GetFinalPathPoint  (game/ai_navigator_2d.cpp:2051)
 
-void __thiscall AINavigator2D::GetFinalPathPoint(AINavigator2D *this,vec3_t *param_1)
+void __thiscall AINavigator2D::GetFinalPathPoint(AINavigator2D *this,vec3_t *outPoint)
 
 {
   if ((this->m_Path).m_NumPoints < 1) {
@@ -4729,7 +4733,7 @@ void __thiscall AINavigator2D::GetFinalPathPoint(AINavigator2D *this,vec3_t *par
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_navigator_2d.cpp",0x804,
                        ASSERT_TYPE_ASSERT,"( m_Path.Exists() )","%s");
   }
-  nav_path_t::GetPathPoint(&this->m_Path,(this->m_Path).m_NumPoints + -1,param_1);
+  nav_path_t::GetPathPoint(&this->m_Path,(this->m_Path).m_NumPoints + -1,outPoint);
   return;
 }
 
@@ -4783,7 +4787,7 @@ bool __thiscall AINavigator2D::CanAddMultiGoalPathGoal(AINavigator2D *this)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-bool __thiscall AINavigator2D::AddMultiGoalPathGoal(AINavigator2D *this,vec3_t *param_1)
+bool __thiscall AINavigator2D::AddMultiGoalPathGoal(AINavigator2D *this,vec3_t *goalPos)
 
 {
   uint *puVar1;
@@ -4827,8 +4831,8 @@ bool __thiscall AINavigator2D::AddMultiGoalPathGoal(AINavigator2D *this,vec3_t *
   }
   bfx::AreaHandle::AreaHandle(&local_98);
   if ((this->m_Path).m_NumPoints < 1) {
-    if ((*(int *)&this->field_0x7c == 0) || (0x5db < (uint)(level.time - *(int *)&this->field_0x7c))
-       ) {
+    if ((*(int *)&this->field_0x7c == 0) ||
+       (0x5db < (uint)(::level.time - *(int *)&this->field_0x7c))) {
       uVar6 = (this->m_BasePathSpec).m_obstacleBlockageFlags;
       uVar7 = (this->m_BasePathSpec).m_areaUsageFlags;
       uVar8 = (this->m_BasePathSpec).m_areaPenaltyFlags;
@@ -4878,9 +4882,9 @@ LAB_140c9c31d:
     iVar2 = (this->m_Path).m_NumPoints;
     AINavigator::GetUpVector((AINavigator *)this,&local_60);
     Nav_GetClosestVerticalPos
-              (param_1,&local_60,*(uint *)&this->field_0x70,*(SpaceHandle **)&this->field_0x10,
+              (goalPos,&local_60,*(uint *)&this->field_0x70,*(SpaceHandle **)&this->field_0x10,
                &this->m_PathSpecOfCurPath,&local_80,(AreaHandle *)0x0);
-    bVar16 = Nav_PointWithinCylinderWithUp(&local_80,param_1,&local_60,12.0,72.0);
+    bVar16 = Nav_PointWithinCylinderWithUp(&local_80,goalPos,&local_60,12.0,72.0);
     if ((bVar16) && (bVar16 = ExtendPath(this,&local_50,&local_98,&local_80), bVar16)) {
       if ((this->m_Path).m_NumPoints < 1) {
                     /* WARNING: Subroutine does not return */
@@ -4897,9 +4901,9 @@ LAB_140c9c31d:
       *(float *)&this->field_0x24 = local_80.v[0];
       *(float *)&this->field_0x28 = local_80.v[1];
       *(float *)&this->field_0x2c = local_80.v[2];
-      *(float *)&this->field_0x18 = param_1->v[0];
-      *(float *)&this->field_0x1c = param_1->v[1];
-      *(float *)&this->field_0x20 = param_1->v[2];
+      *(float *)&this->field_0x18 = goalPos->v[0];
+      *(float *)&this->field_0x1c = goalPos->v[1];
+      *(float *)&this->field_0x20 = goalPos->v[2];
       AINavigator::LocalizePosToSpace
                 ((AINavigator *)this,(vec3_t *)&this->field_0x18,(vec3_t *)&this->field_0x3c);
       AINavigator::LocalizePosToSpace
@@ -4907,12 +4911,12 @@ LAB_140c9c31d:
       *(undefined2 *)&this->field_0xaa = 0x101;
       this->field_0xa8 = 0;
       if (iVar2 < 1) {
-        *(int *)&this->field_0x74 = level.time;
+        *(int *)&this->field_0x74 = ::level.time;
       }
       bVar16 = true;
       goto LAB_140c9c4ce;
     }
-    AINavigator::BadPathNotify((AINavigator *)this,param_1);
+    AINavigator::BadPathNotify((AINavigator *)this,goalPos);
   }
   bVar16 = false;
 LAB_140c9c4ce:
@@ -4941,7 +4945,7 @@ LAB_140c9c4ce:
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __thiscall AINavigator2D::ReFindPathToPoint(AINavigator2D *this,int param_1)
+bool __thiscall AINavigator2D::ReFindPathToPoint(AINavigator2D *this,int iPointToPathTo)
 
 {
   bool bVar1;
@@ -4978,16 +4982,16 @@ bool __thiscall AINavigator2D::ReFindPathToPoint(AINavigator2D *this,int param_1
   local_448 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStackY_4e8;
   Sys_ProfBeginNamedEvent(0xffffffff,"RefindPathToPoint");
-  if ((uint)(this->m_Path).m_NumPoints <= (uint)param_1) {
+  if ((uint)(this->m_Path).m_NumPoints <= (uint)iPointToPathTo) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_navigator_2d.cpp",0x863,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( iPointToPathTo ) < (unsigned)( m_Path.m_NumPoints )",
                        "iPointToPathTo doesn\'t index m_Path.m_NumPoints\n\t%i not in [0, %i)");
   }
-  if ((((this->m_Path).m_Points[param_1].m_Flags & 2) == 0) ||
-     (param_1 = param_1 + 1, param_1 < (this->m_Path).m_NumPoints)) {
-    nav_path_t::GetPathPoint(&this->m_Path,param_1,&local_58);
+  if ((((this->m_Path).m_Points[iPointToPathTo].m_Flags & 2) == 0) ||
+     (iPointToPathTo = iPointToPathTo + 1, iPointToPathTo < (this->m_Path).m_NumPoints)) {
+    nav_path_t::GetPathPoint(&this->m_Path,iPointToPathTo,&local_58);
     bfx::AreaHandle::AreaHandle((AreaHandle *)(local_4a0 + 0x28));
     bfx::AreaHandle::AreaHandle((AreaHandle *)(local_4a0 + 0x38));
     uVar6 = 0;
@@ -5036,19 +5040,19 @@ bool __thiscall AINavigator2D::ReFindPathToPoint(AINavigator2D *this,int param_1
           pfVar2 = pfVar2 + 0xc;
         } while ((longlong)uVar3 < (longlong)(local_78 + -1));
       }
-      if (param_1 < (this->m_Path).m_NumPoints + -1) {
+      if (iPointToPathTo < (this->m_Path).m_NumPoints + -1) {
         local_42c[(longlong)(local_78 + -1) * 0xc] =
              local_42c[(longlong)(local_78 + -1) * 0xc] & 0xfffffffe;
       }
-      local_4a0._8_8_ = SEXT48(param_1);
+      local_4a0._8_8_ = SEXT48(iPointToPathTo);
       local_42c[(longlong)(local_78 + -1) * 0xc] =
            local_42c[(longlong)(local_78 + -1) * 0xc] |
            (this->m_Path).m_Points[local_4a0._8_8_].m_Flags & 0x402;
       (this->m_Path).m_LocalStartPoint.v[0] = local_74;
       (this->m_Path).m_LocalStartPoint.v[1] = local_70;
       (this->m_Path).m_LocalStartPoint.v[2] = local_6c;
-      if (param_1 < local_78 + -1) {
-        local_4a4 = (local_78 - param_1) + -1;
+      if (iPointToPathTo < local_78 + -1) {
+        local_4a4 = (local_78 - iPointToPathTo) + -1;
         if (local_4a4 < 1) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_navigator_2d.cpp",0x8a7
@@ -5135,7 +5139,7 @@ bool __thiscall AINavigator2D::ReFindPathToPoint(AINavigator2D *this,int param_1
             uVar6 = (ulonglong)(iVar8 + 1U);
           } while ((int)(iVar8 + 1U) < local_78);
         }
-        iVar8 = param_1 + 1;
+        iVar8 = iPointToPathTo + 1;
         if (local_78 < iVar8) {
           iVar9 = (this->m_Path).m_NumPoints;
           iVar5 = local_78;
@@ -5235,7 +5239,7 @@ LAB_140ca9c1e:
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __thiscall AINavigator2D::ReFindMultiGoalPath(AINavigator2D *this,bool param_1)
+bool __thiscall AINavigator2D::ReFindMultiGoalPath(AINavigator2D *this,bool bFirstGoalOnly)
 
 {
   char cVar1;
@@ -5264,7 +5268,7 @@ bool __thiscall AINavigator2D::ReFindMultiGoalPath(AINavigator2D *this,bool para
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_navigator_2d.cpp",0x8da,
                        ASSERT_TYPE_ASSERT,"( HasMultiGoalPath() )","%s");
   }
-  if (param_1) {
+  if (bFirstGoalOnly) {
     bVar2 = (**(code **)(*(longlong *)this + 0x218))
                       (this,CONCAT71(in_register_00000011,0xff),local_130,local_138);
     if (bVar2 == 0xff) {
@@ -5343,7 +5347,7 @@ bool __thiscall AINavigator2D::ReFindMultiGoalPath(AINavigator2D *this,bool para
 
 uchar __thiscall
 AINavigator2D::GetNextMultiGoalPathGoal
-          (AINavigator2D *this,uchar param_1,vec3_t *param_2,bool *param_3)
+          (AINavigator2D *this,uchar prevPoint,vec3_t *outPoint,bool *pbOutIsPathPoint)
 
 {
   nav_space_s *pnVar1;
@@ -5351,17 +5355,17 @@ AINavigator2D::GetNextMultiGoalPathGoal
   uint uVar3;
   
   if (this->field_0xaa != '\0') {
-    if (param_1 == 0xff) {
-      param_1 = (uchar)this->m_CurPathPoint;
+    if (prevPoint == 0xff) {
+      prevPoint = (uchar)this->m_CurPathPoint;
     }
-    for (; param_1 < (byte)(this->m_Path).m_NumPoints; param_1 = param_1 + 1) {
-      if (((this->m_Path).m_Points[param_1].m_Flags & 0x400) != 0) {
+    for (; prevPoint < (byte)(this->m_Path).m_NumPoints; prevPoint = prevPoint + 1) {
+      if (((this->m_Path).m_Points[prevPoint].m_Flags & 0x400) != 0) {
         if ((this->m_Path).m_pSpace == (nav_space_s *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_navigator_2d.cpp",
                              0x106d,ASSERT_TYPE_ASSERT,"(m_pSpace)","%s");
         }
-        uVar3 = (uint)param_1;
+        uVar3 = (uint)prevPoint;
         if ((uint)(this->m_Path).m_NumPoints <= uVar3) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_navigator_2d.cpp",
@@ -5372,9 +5376,9 @@ AINavigator2D::GetNextMultiGoalPathGoal
         pnVar1 = (this->m_Path).m_pSpace;
         pnVar2 = Nav_GetDefaultSpace();
         if (pnVar2 == pnVar1) {
-          param_2->v[0] = (this->m_Path).m_Points[(int)uVar3].m_LocalPos.v[0];
-          param_2->v[1] = (this->m_Path).m_Points[(int)uVar3].m_LocalPos.v[1];
-          param_2->v[2] = (this->m_Path).m_Points[(int)uVar3].m_LocalPos.v[2];
+          outPoint->v[0] = (this->m_Path).m_Points[(int)uVar3].m_LocalPos.v[0];
+          outPoint->v[1] = (this->m_Path).m_Points[(int)uVar3].m_LocalPos.v[1];
+          outPoint->v[2] = (this->m_Path).m_Points[(int)uVar3].m_LocalPos.v[2];
         }
         else {
           if (0x7ff < (uint)pnVar1->parentEntNum) {
@@ -5386,19 +5390,20 @@ AINavigator2D::GetNextMultiGoalPathGoal
                               );
           }
           Nav_SpaceConvertLocalToWorld
-                    ((this->m_Path).m_pSpace,&(this->m_Path).m_Points[param_1].m_LocalPos,param_2);
+                    ((this->m_Path).m_pSpace,&(this->m_Path).m_Points[prevPoint].m_LocalPos,outPoint
+                    );
         }
-        if (param_3 != (bool *)0x0) {
-          *param_3 = true;
+        if (pbOutIsPathPoint != (bool *)0x0) {
+          *pbOutIsPathPoint = true;
         }
-        return param_1;
+        return prevPoint;
       }
     }
-    if (param_3 != (bool *)0x0) {
-      param_2->v[0] = *(float *)&this->field_0x24;
-      param_2->v[1] = *(float *)&this->field_0x28;
-      param_2->v[2] = *(float *)&this->field_0x2c;
-      *param_3 = false;
+    if (pbOutIsPathPoint != (bool *)0x0) {
+      outPoint->v[0] = *(float *)&this->field_0x24;
+      outPoint->v[1] = *(float *)&this->field_0x28;
+      outPoint->v[2] = *(float *)&this->field_0x2c;
+      *pbOutIsPathPoint = false;
     }
   }
   return 0xff;
@@ -5441,23 +5446,23 @@ bool __thiscall AINavigator2D::IsNextCornerMultiGoalPathGoal(AINavigator2D *this
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __thiscall AINavigator2D::Teleport(AINavigator2D *this,vec3_t *param_1)
+void __thiscall AINavigator2D::Teleport(AINavigator2D *this,vec3_t *curPos)
 
 {
-  AreaHandle *pAVar1;
-  ai_stance_e aVar2;
+  AreaHandle *hHintArea;
+  ai_stance_e aVar1;
   undefined1 auStackY_88 [32];
   vec3_t local_48;
   vec3_t local_38;
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_88;
-  AINavigator::Teleport((AINavigator *)this,param_1);
+  AINavigator::Teleport((AINavigator *)this,curPos);
   AINavigator::GetUpVector((AINavigator *)this,&local_48);
-  pAVar1 = &this->m_hCurArea;
+  hHintArea = &this->m_hCurArea;
   Nav_GetClosestVerticalPosWithHint
-            (param_1,&local_48,*(uint *)&this->field_0x70,*(SpaceHandle **)&this->field_0x10,
-             &this->m_BasePathSpec,&local_38,pAVar1,pAVar1);
+            (curPos,&local_48,*(uint *)&this->field_0x70,*(SpaceHandle **)&this->field_0x10,
+             &this->m_BasePathSpec,&local_38,hHintArea,hHintArea);
   AINavigator::LocalizePosToSpace((AINavigator *)this,&local_38,(vec3_t *)&this->field_0x54);
   AINavigator::WorldifyPosFromSpace
             ((AINavigator *)this,(vec3_t *)&this->field_0x54,(vec3_t *)&this->field_0x30);
@@ -5467,9 +5472,9 @@ void __thiscall AINavigator2D::Teleport(AINavigator2D *this,vec3_t *param_1)
   *(undefined4 *)&this->field_0x24 = *(undefined4 *)&this->field_0x30;
   *(undefined4 *)&this->field_0x28 = *(undefined4 *)&this->field_0x34;
   *(undefined4 *)&this->field_0x2c = *(undefined4 *)&this->field_0x38;
-  bfx::AreaHandle::operator=(&this->m_hGoalArea,pAVar1);
-  aVar2 = GetAllowedStances(this,pAVar1);
-  this->m_AllowedStances = aVar2;
+  bfx::AreaHandle::operator=(&this->m_hGoalArea,hHintArea);
+  aVar1 = GetAllowedStances(this,hHintArea);
+  this->m_AllowedStances = aVar1;
   return;
 }
 
@@ -5493,49 +5498,49 @@ void __thiscall AINavigator2D::Teleport(AINavigator2D *this,vec3_t *param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __thiscall AINavigator2D::SetSpace(AINavigator2D *this,nav_space_s *param_1)
+void __thiscall AINavigator2D::SetSpace(AINavigator2D *this,nav_space_s *pSpace)
 
 {
-  undefined1 *puVar1;
-  undefined1 *puVar2;
-  ai_stance_e aVar3;
+  undefined1 *targetPos;
+  undefined1 *targetPos_00;
+  ai_stance_e aVar1;
   undefined1 auStackY_78 [32];
   vec3_t local_38;
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_78;
-  if (param_1 == (nav_space_s *)0x0) {
+  if (pSpace == (nav_space_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_navigator_2d.cpp",0x954,
                        ASSERT_TYPE_ASSERT,"( pSpace )","%s");
   }
-  if (param_1 != *(nav_space_s **)&this->field_0x10) {
+  if (pSpace != *(nav_space_s **)&this->field_0x10) {
     AINavigator::GetUpVector((AINavigator *)this,&local_38);
     (**(code **)(*(longlong *)this + 0x1f0))(this);
-    puVar1 = &this->field_0x30;
-    *(nav_space_s **)&this->field_0x10 = param_1;
+    targetPos = &this->field_0x30;
+    *(nav_space_s **)&this->field_0x10 = pSpace;
     Nav_GetClosestVerticalPos
-              ((vec3_t *)puVar1,&local_38,*(uint *)&this->field_0x70,&param_1->hSpace,
-               &this->m_BasePathSpec,(vec3_t *)puVar1,&this->m_hCurArea);
-    puVar2 = &this->field_0x24;
+              ((vec3_t *)targetPos,&local_38,*(uint *)&this->field_0x70,&pSpace->hSpace,
+               &this->m_BasePathSpec,(vec3_t *)targetPos,&this->m_hCurArea);
+    targetPos_00 = &this->field_0x24;
     Nav_GetClosestVerticalPos
-              ((vec3_t *)puVar2,&local_38,*(uint *)&this->field_0x70,
-               *(SpaceHandle **)&this->field_0x10,&this->m_BasePathSpec,(vec3_t *)puVar2,
+              ((vec3_t *)targetPos_00,&local_38,*(uint *)&this->field_0x70,
+               *(SpaceHandle **)&this->field_0x10,&this->m_BasePathSpec,(vec3_t *)targetPos_00,
                &this->m_hGoalArea);
     AINavigator::LocalizePosToSpace
-              ((AINavigator *)this,(vec3_t *)puVar1,(vec3_t *)&this->field_0x54);
+              ((AINavigator *)this,(vec3_t *)targetPos,(vec3_t *)&this->field_0x54);
     AINavigator::WorldifyPosFromSpace
-              ((AINavigator *)this,(vec3_t *)&this->field_0x54,(vec3_t *)puVar1);
+              ((AINavigator *)this,(vec3_t *)&this->field_0x54,(vec3_t *)targetPos);
     AINavigator::LocalizePosToSpace
-              ((AINavigator *)this,(vec3_t *)puVar2,(vec3_t *)&this->field_0x48);
+              ((AINavigator *)this,(vec3_t *)targetPos_00,(vec3_t *)&this->field_0x48);
     AINavigator::WorldifyPosFromSpace
-              ((AINavigator *)this,(vec3_t *)&this->field_0x48,(vec3_t *)puVar2);
+              ((AINavigator *)this,(vec3_t *)&this->field_0x48,(vec3_t *)targetPos_00);
     AINavigator::LocalizePosToSpace
               ((AINavigator *)this,(vec3_t *)&this->field_0x18,(vec3_t *)&this->field_0x3c);
     AINavigator::WorldifyPosFromSpace
               ((AINavigator *)this,(vec3_t *)&this->field_0x3c,(vec3_t *)&this->field_0x18);
-    aVar3 = GetAllowedStances(this,&this->m_hCurArea);
-    this->m_AllowedStances = aVar3;
+    aVar1 = GetAllowedStances(this,&this->m_hCurArea);
+    this->m_AllowedStances = aVar1;
   }
   return;
 }
@@ -5547,7 +5552,7 @@ void __thiscall AINavigator2D::SetSpace(AINavigator2D *this,nav_space_s *param_1
 
 nav_space_s * __thiscall
 AINavigator2D::GetClosestVerticalPosInMostLikelySpace
-          (AINavigator2D *this,vec3_t *param_1,vec3_t *param_2,AreaHandle *param_3)
+          (AINavigator2D *this,vec3_t *pos,vec3_t *outClosestPos,AreaHandle *pOutArea)
 
 {
   longlong lVar1;
@@ -5559,8 +5564,8 @@ AINavigator2D::GetClosestVerticalPosInMostLikelySpace
   fVar2 = ABS(*(float *)(lVar1 + 0x100)) + *(float *)(lVar1 + 0x10c);
   fVar3 = ABS(*(float *)(lVar1 + 0x104)) + *(float *)(lVar1 + 0x110);
   pnVar4 = Nav_GetClosestVerticalPosInMostLikelySpace
-                     (param_1,*(AINavLayer *)&this->field_0x70,SQRT(fVar3 * fVar3 + fVar2 * fVar2),
-                      &this->m_BasePathSpec,param_2,param_3);
+                     (pos,*(AINavLayer *)&this->field_0x70,SQRT(fVar3 * fVar3 + fVar2 * fVar2),
+                      &this->m_BasePathSpec,outClosestPos,pOutArea);
   return pnVar4;
 }
 
@@ -5571,7 +5576,7 @@ AINavigator2D::GetClosestVerticalPosInMostLikelySpace
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-bool __thiscall AINavigator2D::Trace(AINavigator2D *this,vec3_t *param_1,vec3_t *param_2)
+bool __thiscall AINavigator2D::Trace(AINavigator2D *this,vec3_t *startPos,vec3_t *endPos)
 
 {
   bool bVar1;
@@ -5581,7 +5586,7 @@ bool __thiscall AINavigator2D::Trace(AINavigator2D *this,vec3_t *param_1,vec3_t 
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_b8;
   bfx::AreaHandle::AreaHandle(&local_78.m_hEndArea);
-  bVar1 = Nav_Trace(*(nav_space_s **)&this->field_0x10,param_1,param_2,
+  bVar1 = Nav_Trace(*(nav_space_s **)&this->field_0x10,startPos,endPos,
                     *(AINavLayer *)&this->field_0x70,&this->m_BasePathSpec,&local_78);
   bfx::AreaHandle::~AreaHandle(&local_78.m_hEndArea);
   return bVar1;
@@ -5595,7 +5600,7 @@ bool __thiscall AINavigator2D::Trace(AINavigator2D *this,vec3_t *param_1,vec3_t 
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
 bool __thiscall
-AINavigator2D::Trace(AINavigator2D *this,vec3_t *param_1,vec3_t *param_2,vec3_t *param_3)
+AINavigator2D::Trace(AINavigator2D *this,vec3_t *startPos,vec3_t *endPos,vec3_t *outHitPos)
 
 {
   undefined1 auVar1 [16];
@@ -5611,18 +5616,18 @@ AINavigator2D::Trace(AINavigator2D *this,vec3_t *param_1,vec3_t *param_2,vec3_t 
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_e8;
   bfx::AreaHandle::AreaHandle(&local_a8.m_hEndArea);
-  bVar5 = Nav_Trace(*(nav_space_s **)&this->field_0x10,param_1,param_2,
+  bVar5 = Nav_Trace(*(nav_space_s **)&this->field_0x10,startPos,endPos,
                     *(AINavLayer *)&this->field_0x70,&this->m_BasePathSpec,&local_a8);
-  fVar2 = param_2->v[0] - param_1->v[0];
-  fVar3 = param_2->v[1] - param_1->v[1];
-  fVar4 = param_2->v[2] - param_1->v[2];
+  fVar2 = endPos->v[0] - startPos->v[0];
+  fVar3 = endPos->v[1] - startPos->v[1];
+  fVar4 = endPos->v[2] - startPos->v[2];
   auVar6 = ZEXT416((uint)SQRT(fVar3 * fVar3 + fVar2 * fVar2 + fVar4 * fVar4));
   auVar1 = vcmpss_avx(auVar6,ZEXT416(0x80000000),2);
   auVar1 = vblendvps_avx(auVar6,SUB6416(ZEXT464(0x3f800000),0),auVar1);
   fVar7 = 1.0 / auVar1._0_4_;
-  param_3->v[0] = fVar2 * fVar7 * local_a8.m_DistTraveled + param_1->v[0];
-  param_3->v[1] = fVar3 * fVar7 * local_a8.m_DistTraveled + param_1->v[1];
-  param_3->v[2] = fVar4 * fVar7 * local_a8.m_DistTraveled + param_1->v[2];
+  outHitPos->v[0] = fVar2 * fVar7 * local_a8.m_DistTraveled + startPos->v[0];
+  outHitPos->v[1] = fVar3 * fVar7 * local_a8.m_DistTraveled + startPos->v[1];
+  outHitPos->v[2] = fVar4 * fVar7 * local_a8.m_DistTraveled + startPos->v[2];
   bfx::AreaHandle::~AreaHandle(&local_a8.m_hEndArea);
   return bVar5;
 }
@@ -5630,28 +5635,28 @@ AINavigator2D::Trace(AINavigator2D *this,vec3_t *param_1,vec3_t *param_2,vec3_t 
 
 // 140CACE00  TraceFromCurPos  (game/ai_navigator_2d.cpp:2441)
 
-bool __thiscall AINavigator2D::TraceFromCurPos(AINavigator2D *this,vec3_t *param_1)
+bool __thiscall AINavigator2D::TraceFromCurPos(AINavigator2D *this,vec3_t *endPos)
 
 {
   undefined1 uVar1;
   
                     /* WARNING: Could not recover jumptable at 0x000140cace0a. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  uVar1 = (**(code **)(*(longlong *)this + 0xb0))(this,&this->field_0x30,param_1);
+  uVar1 = (**(code **)(*(longlong *)this + 0xb0))(this,&this->field_0x30,endPos);
   return (bool)uVar1;
 }
 
 
 // 140CACE20  TraceFromCurPos  (game/ai_navigator_2d.cpp:2447)
 
-bool __thiscall AINavigator2D::TraceFromCurPos(AINavigator2D *this,vec3_t *param_1,vec3_t *param_2)
+bool __thiscall AINavigator2D::TraceFromCurPos(AINavigator2D *this,vec3_t *endPos,vec3_t *outHitPos)
 
 {
   undefined1 uVar1;
   
                     /* WARNING: Could not recover jumptable at 0x000140cace30. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  uVar1 = (**(code **)(*(longlong *)this + 0xa8))(this,&this->field_0x30,param_1,param_2);
+  uVar1 = (**(code **)(*(longlong *)this + 0xa8))(this,&this->field_0x30,endPos,outHitPos);
   return (bool)uVar1;
 }
 
@@ -5661,7 +5666,7 @@ bool __thiscall AINavigator2D::TraceFromCurPos(AINavigator2D *this,vec3_t *param
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-uint __thiscall AINavigator2D::GetSuppressionObstacleMask(AINavigator2D *this,int param_1)
+uint __thiscall AINavigator2D::GetSuppressionObstacleMask(AINavigator2D *this,int idx)
 
 {
   undefined1 auStackY_68 [32];
@@ -5673,20 +5678,20 @@ uint __thiscall AINavigator2D::GetSuppressionObstacleMask(AINavigator2D *this,in
   local_28[1] = 0x200;
   local_28[2] = 0x400;
   local_28[3] = 0x800;
-  if (3 < (uint)param_1) {
+  if (3 < (uint)idx) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_navigator_2d.cpp",0x99e,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( obstacleMasks ) ) + 0 ) )"
                        ,"idx doesn\'t index ARRAY_COUNT( obstacleMasks )\n\t%i not in [0, %i)");
   }
-  return local_28[param_1];
+  return local_28[idx];
 }
 
 
 // 140CAC760  SetSuppressionObstacleIdx  (game/ai_navigator_2d.cpp:2467)
 
-void __thiscall AINavigator2D::SetSuppressionObstacleIdx(AINavigator2D *this,int param_1)
+void __thiscall AINavigator2D::SetSuppressionObstacleIdx(AINavigator2D *this,int idx)
 
 {
   uint *puVar1;
@@ -5694,7 +5699,7 @@ void __thiscall AINavigator2D::SetSuppressionObstacleIdx(AINavigator2D *this,int
   
   puVar1 = &(this->m_BasePathSpec).m_obstacleBlockageFlags;
   *puVar1 = *puVar1 & 0xfffff0ff;
-  uVar2 = GetSuppressionObstacleMask(this,param_1);
+  uVar2 = GetSuppressionObstacleMask(this,idx);
   puVar1 = &(this->m_BasePathSpec).m_obstacleBlockageFlags;
   *puVar1 = *puVar1 | uVar2;
   return;
@@ -5791,22 +5796,22 @@ int __thiscall AINavigator2D::ReserveSuppression(AINavigator2D *this)
   longlong lVar6;
   uint *puVar7;
   uint uVar8;
-  uint uVar9;
-  int *piVar10;
-  uint uVar11;
-  uint uVar12;
+  uint idx;
+  int *piVar9;
+  uint uVar10;
+  uint idx_00;
   
-  uVar9 = 0xffffffff;
-  piVar10 = s_SuppressionObstacleReservations;
+  idx = 0xffffffff;
+  piVar9 = s_SuppressionObstacleReservations;
   uVar8 = 0;
   uVar3 = 0xffffffff;
-  uVar11 = 0xffffffff;
+  uVar10 = 0xffffffff;
   do {
-    uVar2 = *piVar10;
+    uVar2 = *piVar9;
     if (uVar2 == (int)**(short **)&this->field_0x8) {
       return uVar8;
     }
-    uVar12 = uVar8;
+    idx_00 = uVar8;
     if (uVar2 != 0x7ff) {
       if (0x7ff < uVar2) {
                     /* WARNING: Subroutine does not return */
@@ -5827,7 +5832,7 @@ int __thiscall AINavigator2D::ReserveSuppression(AINavigator2D *this)
                            "%s");
       }
       if ((g_entityIsInUse[(int)uVar2] != '\0') &&
-         (pAVar4 = Nav_GetNavigator(g_entities + (int)uVar2), uVar12 = uVar11,
+         (pAVar4 = Nav_GetNavigator(g_entities + (int)uVar2), idx_00 = uVar10,
          pAVar4 != (AINavigator *)0x0)) {
         lVar5 = (**(code **)(pAVar4->_padding_ + 0x250))(pAVar4);
         if (lVar5 == 0) {
@@ -5837,17 +5842,17 @@ int __thiscall AINavigator2D::ReserveSuppression(AINavigator2D *this)
         }
         if (*(uint *)(lVar5 + 0x5a8) < uVar3) {
           uVar3 = *(uint *)(lVar5 + 0x5a8);
-          uVar9 = uVar8;
+          idx = uVar8;
         }
       }
     }
     uVar8 = uVar8 + 1;
-    piVar10 = piVar10 + 1;
-    uVar11 = uVar12;
+    piVar9 = piVar9 + 1;
+    uVar10 = idx_00;
   } while ((int)uVar8 < 4);
-  if ((int)uVar12 < 0) {
+  if ((int)idx_00 < 0) {
     lVar5 = 4;
-    if (3 < uVar9) {
+    if (3 < idx) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_navigator_2d.cpp",0x9dd,
                          ASSERT_TYPE_ASSERT,
@@ -5855,7 +5860,7 @@ int __thiscall AINavigator2D::ReserveSuppression(AINavigator2D *this)
                          "oldestIdx doesn\'t index cMaxSuppressionReservations\n\t%i not in [0, %i)"
                         );
     }
-    uVar3 = s_SuppressionObstacleReservations[(int)uVar9];
+    uVar3 = s_SuppressionObstacleReservations[(int)idx];
     if (uVar3 == 0x7ff) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_navigator_2d.cpp",0x9df,
@@ -5910,8 +5915,8 @@ int __thiscall AINavigator2D::ReserveSuppression(AINavigator2D *this)
     sVar1 = **(short **)&this->field_0x8;
     puVar7 = &(this->m_BasePathSpec).m_obstacleBlockageFlags;
     *puVar7 = *puVar7 & 0xfffff0ff;
-    s_SuppressionObstacleReservations[(int)uVar9] = (int)sVar1;
-    uVar3 = GetSuppressionObstacleMask(this,uVar9);
+    s_SuppressionObstacleReservations[(int)idx] = (int)sVar1;
+    uVar3 = GetSuppressionObstacleMask(this,idx);
     puVar7 = &(this->m_BasePathSpec).m_obstacleBlockageFlags;
     *puVar7 = *puVar7 | uVar3;
   }
@@ -5919,13 +5924,13 @@ int __thiscall AINavigator2D::ReserveSuppression(AINavigator2D *this)
     sVar1 = **(short **)&this->field_0x8;
     puVar7 = &(this->m_BasePathSpec).m_obstacleBlockageFlags;
     *puVar7 = *puVar7 & 0xfffff0ff;
-    s_SuppressionObstacleReservations[(int)uVar12] = (int)sVar1;
-    uVar3 = GetSuppressionObstacleMask(this,uVar12);
+    s_SuppressionObstacleReservations[(int)idx_00] = (int)sVar1;
+    uVar3 = GetSuppressionObstacleMask(this,idx_00);
     puVar7 = &(this->m_BasePathSpec).m_obstacleBlockageFlags;
     *puVar7 = *puVar7 | uVar3;
-    uVar9 = uVar12;
+    idx = idx_00;
   }
-  return uVar9;
+  return idx;
 }
 
 
@@ -5953,7 +5958,7 @@ void __thiscall AINavigator2D::ClearSuppressionReservation(AINavigator2D *this)
 
 // 140CAC790  SetSuppressionPlanes  (game/ai_navigator_2d.cpp:2555)
 
-void __thiscall AINavigator2D::SetSuppressionPlanes(AINavigator2D *this,PathBlockPlanes *param_1)
+void __thiscall AINavigator2D::SetSuppressionPlanes(AINavigator2D *this,PathBlockPlanes *pPlanes)
 
 {
   undefined8 uVar1;
@@ -5961,27 +5966,27 @@ void __thiscall AINavigator2D::SetSuppressionPlanes(AINavigator2D *this,PathBloc
   vec2_t vVar3;
   vec2_t vVar4;
   
-  if (param_1 == (PathBlockPlanes *)0x0) {
+  if (pPlanes == (PathBlockPlanes *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_navigator_2d.cpp",0x9fc,
                        ASSERT_TYPE_ASSERT,"( pPlanes )","%s");
   }
-  if (4 < param_1->iPlaneCount) {
+  if (4 < pPlanes->iPlaneCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_navigator_2d.cpp",0x9fd,
                        ASSERT_TYPE_ASSERT,"( pPlanes->iPlaneCount <= 4 )","%s");
   }
-  vVar2 = param_1->vNormal[1];
-  vVar3 = param_1->vNormal[2];
-  vVar4 = param_1->vNormal[3];
-  (this->m_BlockPlanes).vNormal[0] = param_1->vNormal[0];
+  vVar2 = pPlanes->vNormal[1];
+  vVar3 = pPlanes->vNormal[2];
+  vVar4 = pPlanes->vNormal[3];
+  (this->m_BlockPlanes).vNormal[0] = pPlanes->vNormal[0];
   (this->m_BlockPlanes).vNormal[1] = vVar2;
   (this->m_BlockPlanes).vNormal[2] = vVar3;
   (this->m_BlockPlanes).vNormal[3] = vVar4;
-  uVar1 = *(undefined8 *)(param_1->fDist + 2);
-  *(undefined8 *)(this->m_BlockPlanes).fDist = *(undefined8 *)param_1->fDist;
+  uVar1 = *(undefined8 *)(pPlanes->fDist + 2);
+  *(undefined8 *)(this->m_BlockPlanes).fDist = *(undefined8 *)pPlanes->fDist;
   *(undefined8 *)((this->m_BlockPlanes).fDist + 2) = uVar1;
-  (this->m_BlockPlanes).iPlaneCount = param_1->iPlaneCount;
+  (this->m_BlockPlanes).iPlaneCount = pPlanes->iPlaneCount;
   return;
 }
 
@@ -6088,24 +6093,24 @@ void __thiscall AINavigator2D::ApplySuppressionPlanes(AINavigator2D *this)
 
 {
   int iVar1;
+  uint blockageFlags;
   uint uVar2;
-  uint uVar3;
-  uint *puVar4;
-  nav_obstacle_s *pnVar5;
-  ulonglong uVar6;
-  uint *puVar7;
-  vec2_t *pvVar8;
-  float *pfVar9;
-  longlong lVar10;
-  ulonglong uVar11;
-  int iVar12;
-  ulonglong uVar13;
-  float fVar14;
-  uint uVar15;
+  uint *puVar3;
+  nav_obstacle_s *pnVar4;
+  ulonglong uVar5;
+  uint *puVar6;
+  vec2_t *pvVar7;
+  float *pfVar8;
+  longlong lVar9;
+  ulonglong uVar10;
+  int iVar11;
+  ulonglong uVar12;
+  float fVar13;
+  uint uVar14;
+  undefined4 uVar15;
   undefined4 uVar16;
   undefined4 uVar17;
-  undefined4 uVar18;
-  float fVar19;
+  float fVar18;
   undefined1 auStackY_118 [32];
   vec3_t local_e8;
   vec3_t local_d8;
@@ -6119,102 +6124,103 @@ void __thiscall AINavigator2D::ApplySuppressionPlanes(AINavigator2D *this)
   
   local_90 = __security_cookie ^ (ulonglong)auStackY_118;
   iVar1 = (this->m_BlockPlanes).iPlaneCount;
-  uVar11 = 0;
+  uVar10 = 0;
   if (iVar1 == 0) {
-    puVar4 = this->m_SuppressionIDs;
-    uVar6 = uVar11;
+    puVar3 = this->m_SuppressionIDs;
+    uVar5 = uVar10;
     do {
-      if (*puVar4 != 0xffffffff) goto LAB_140c9d4cb;
-      uVar6 = uVar6 + 1;
-      puVar4 = puVar4 + 1;
-    } while ((longlong)uVar6 < 4);
+      if (*puVar3 != 0xffffffff) goto LAB_140c9d4cb;
+      uVar5 = uVar5 + 1;
+      puVar3 = puVar3 + 1;
+    } while ((longlong)uVar5 < 4);
   }
   else if ((this->m_BlockPlanes).fDist[(longlong)iVar1 + 4] == -NAN) {
 LAB_140c9d4cb:
-    puVar4 = this->m_SuppressionIDs;
-    lVar10 = 4;
-    puVar7 = puVar4;
+    puVar3 = this->m_SuppressionIDs;
+    lVar9 = 4;
+    puVar6 = puVar3;
     do {
-      if (*puVar7 != 0xffffffff) {
-        Nav_DestroyObstacleByID(*puVar7);
-        *puVar7 = 0xffffffff;
+      if (*puVar6 != 0xffffffff) {
+        Nav_DestroyObstacleByID(*puVar6);
+        *puVar6 = 0xffffffff;
       }
-      puVar7 = puVar7 + 1;
-      lVar10 = lVar10 + -1;
-    } while (lVar10 != 0);
+      puVar6 = puVar6 + 1;
+      lVar9 = lVar9 + -1;
+    } while (lVar9 != 0);
     if (0 < (this->m_BlockPlanes).iPlaneCount) {
       iVar1 = ReserveSuppression(this);
-      uVar2 = GetSuppressionObstacleMask(this,iVar1);
+      blockageFlags = GetSuppressionObstacleMask(this,iVar1);
       if (0 < (this->m_BlockPlanes).iPlaneCount) {
-        uVar15 = 0x80000000;
-        pvVar8 = (this->m_BlockPlanes).vNormal;
-        uVar16 = 0x43800000;
-        uVar17 = 0x40c00000;
-        uVar18 = 0x42100000;
-        fVar19 = 13.0;
-        fVar14 = 0.0;
+        uVar14 = 0x80000000;
+        pvVar7 = (this->m_BlockPlanes).vNormal;
+        uVar15 = 0x43800000;
+        uVar16 = 0x40c00000;
+        uVar17 = 0x42100000;
+        fVar18 = 13.0;
+        fVar13 = 0.0;
         do {
-          local_e8.v[0] = pvVar8->v[1];
-          local_d8.v[0] = pvVar8->v[0] * (float)puVar4[-5];
-          local_d8.v[1] = local_e8.v[0] * (float)puVar4[-5];
+          local_e8.v[0] = pvVar7->v[1];
+          local_d8.v[0] = pvVar7->v[0] * (float)puVar3[-5];
+          local_d8.v[1] = local_e8.v[0] * (float)puVar3[-5];
           local_d8.v[2] = (float)*(undefined4 *)&this->field_0x38;
-          local_e8.v[1] = (float)((uint)pvVar8->v[0] ^ uVar15);
-          local_e8.v[2] = fVar14;
+          local_e8.v[1] = (float)((uint)pvVar7->v[0] ^ uVar14);
+          local_e8.v[2] = fVar13;
           PointOnLineClosestToPoint((vec3_t *)&this->field_0x30,&local_d8,&local_e8,&local_c8);
           local_b8.v[0] = local_c8.v[0];
           local_b8.v[2] = local_c8.v[2];
           local_b8.v[1] = local_c8.v[1];
-          local_ac = uVar16;
-          local_a8 = uVar17;
-          local_a4 = uVar18;
+          local_ac = uVar15;
+          local_a8 = uVar16;
+          local_a4 = uVar17;
           vectoangles(&local_e8,&local_a0);
-          uVar3 = Nav_CreateObstacleByBounds
+          uVar2 = Nav_CreateObstacleByBounds
                             (*(nav_space_s **)&this->field_0x10,(Bounds *)&local_b8._s_1,&local_a0,
-                             fVar19,1 << ((byte)*(undefined4 *)&this->field_0x70 & 0x1f),uVar2);
-          *puVar4 = uVar3;
-          puVar4 = puVar4 + 1;
-          uVar3 = (int)uVar11 + 1;
-          uVar11 = (ulonglong)uVar3;
-          pvVar8 = pvVar8 + 1;
-        } while ((int)uVar3 < (this->m_BlockPlanes).iPlaneCount);
+                             fVar18,1 << ((byte)*(undefined4 *)&this->field_0x70 & 0x1f),
+                             blockageFlags);
+          *puVar3 = uVar2;
+          puVar3 = puVar3 + 1;
+          uVar2 = (int)uVar10 + 1;
+          uVar10 = (ulonglong)uVar2;
+          pvVar7 = pvVar7 + 1;
+        } while ((int)uVar2 < (this->m_BlockPlanes).iPlaneCount);
       }
-      this->m_SuppressionTimestamp = level.time;
+      this->m_SuppressionTimestamp = ::level.time;
     }
   }
   else {
-    fVar14 = 1.0000001e-06;
-    pfVar9 = (this->m_BlockPlanes).fDist;
-    pvVar8 = (this->m_BlockPlanes).vNormal;
-    uVar6 = uVar11;
-    uVar13 = uVar11;
+    fVar13 = 1.0000001e-06;
+    pfVar8 = (this->m_BlockPlanes).fDist;
+    pvVar7 = (this->m_BlockPlanes).vNormal;
+    uVar5 = uVar10;
+    uVar12 = uVar10;
     do {
       iVar1 = (this->m_BlockPlanes).iPlaneCount;
-      iVar12 = (int)uVar6;
-      if (pfVar9[5] == -NAN) {
-        if (iVar1 <= iVar12) {
+      iVar11 = (int)uVar5;
+      if (pfVar8[5] == -NAN) {
+        if (iVar1 <= iVar11) {
           return;
         }
         goto LAB_140c9d4cb;
       }
-      if (iVar1 <= iVar12) goto LAB_140c9d4cb;
-      pnVar5 = Nav_GetObstacleByID((uint)pfVar9[5]);
-      if (pnVar5 == (nav_obstacle_s *)0x0) {
+      if (iVar1 <= iVar11) goto LAB_140c9d4cb;
+      pnVar4 = Nav_GetObstacleByID((uint)pfVar8[5]);
+      if (pnVar4 == (nav_obstacle_s *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_navigator_2d.cpp",0xa1d,
                            ASSERT_TYPE_ASSERT,"( pObstacle )","%s");
       }
-      if (pnVar5->m_bUsesExtents == false) {
+      if (pnVar4->m_bUsesExtents == false) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_navigator_2d.cpp",0xa1e,
                            ASSERT_TYPE_ASSERT,"( pObstacle->m_bUsesExtents )","%s");
       }
-      fVar19 = (pvVar8->v[1] * (pnVar5->pos).v[1] + (pnVar5->pos).v[0] * pvVar8->v[0]) - *pfVar9;
-      if (fVar14 < fVar19 * fVar19) goto LAB_140c9d4cb;
-      uVar6 = (ulonglong)(iVar12 + 1);
-      uVar13 = uVar13 + 1;
-      pfVar9 = pfVar9 + 1;
-      pvVar8 = pvVar8 + 1;
-    } while ((longlong)uVar13 < 4);
+      fVar18 = (pvVar7->v[1] * (pnVar4->pos).v[1] + (pnVar4->pos).v[0] * pvVar7->v[0]) - *pfVar8;
+      if (fVar13 < fVar18 * fVar18) goto LAB_140c9d4cb;
+      uVar5 = (ulonglong)(iVar11 + 1);
+      uVar12 = uVar12 + 1;
+      pfVar8 = pfVar8 + 1;
+      pvVar7 = pvVar7 + 1;
+    } while ((longlong)uVar12 < 4);
   }
   return;
 }
@@ -6222,7 +6228,7 @@ LAB_140c9d4cb:
 
 // 140C9E180  ClearSuppressionPlanes  (game/ai_navigator_2d.cpp:2640)
 
-void __thiscall AINavigator2D::ClearSuppressionPlanes(AINavigator2D *this,bool param_1)
+void __thiscall AINavigator2D::ClearSuppressionPlanes(AINavigator2D *this,bool bClearBlockPlanes)
 
 {
   uint *puVar1;
@@ -6238,7 +6244,7 @@ void __thiscall AINavigator2D::ClearSuppressionPlanes(AINavigator2D *this,bool p
     puVar1 = puVar1 + 1;
     lVar2 = lVar2 + -1;
   } while (lVar2 != 0);
-  if (param_1) {
+  if (bClearBlockPlanes) {
     (this->m_BlockPlanes).iPlaneCount = 0;
   }
   return;
@@ -6382,7 +6388,7 @@ bool __thiscall AINavigator2D::IsOnStairs(AINavigator2D *this)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 AI_STAIRS_STATE __thiscall
-AINavigator2D::GetStairsStateAtDist(AINavigator2D *this,float param_1,vec3_t *param_2)
+AINavigator2D::GetStairsStateAtDist(AINavigator2D *this,float checkDist,vec3_t *outPosAtDist)
 
 {
   undefined1 auVar1 [16];
@@ -6391,21 +6397,21 @@ AINavigator2D::GetStairsStateAtDist(AINavigator2D *this,float param_1,vec3_t *pa
   AI_STAIRS_STATE AVar4;
   uint uVar5;
   AI_STAIRS_STATE AVar6;
-  int iVar7;
-  ulonglong uVar8;
-  float *pfVar9;
-  float fVar10;
-  undefined1 auVar11 [16];
-  undefined4 uVar12;
-  undefined1 auVar13 [64];
-  float fVar14;
-  undefined4 uVar15;
+  int iPoint;
+  ulonglong uVar7;
+  float *pfVar8;
+  float fVar9;
+  undefined1 auVar10 [16];
+  undefined4 uVar11;
+  undefined1 auVar12 [64];
+  float fVar13;
+  undefined4 uVar14;
+  float fVar15;
   float fVar16;
-  float fVar17;
+  undefined4 uVar17;
   undefined4 uVar18;
-  undefined4 uVar19;
+  float fVar19;
   float fVar20;
-  float fVar21;
   undefined1 auStackY_1c8 [32];
   ProbeSpec local_180 [2];
   Vector3 local_178;
@@ -6421,67 +6427,67 @@ AINavigator2D::GetStairsStateAtDist(AINavigator2D *this,float param_1,vec3_t *pa
   local_e8 = __security_cookie ^ (ulonglong)auStackY_1c8;
   AVar6 = AI_STAIRS_NONE;
   AVar4 = AI_STAIRS_NONE;
-  *(undefined8 *)param_2 = 0;
-  param_2->v[2] = 0.0;
+  *(undefined8 *)outPosAtDist = 0;
+  outPosAtDist->v[2] = 0.0;
   if ((this->m_Path).m_NumPoints < 1) {
     AVar4 = AI_STAIRS_NONE;
   }
   else {
     local_180[0].m_probeType = NAVPROBE_TYPE_HORIZONTAL;
-    fVar17 = 0.0;
+    fVar16 = 0.0;
     bfx::AreaHandle::AreaHandle(&local_158);
-    uVar12 = *(undefined4 *)&this->field_0x30;
-    uVar18 = *(undefined4 *)&this->field_0x34;
-    uVar19 = *(undefined4 *)&this->field_0x38;
+    uVar11 = *(undefined4 *)&this->field_0x30;
+    uVar17 = *(undefined4 *)&this->field_0x34;
+    uVar18 = *(undefined4 *)&this->field_0x38;
     bfx::AreaHandle::operator=(&local_158,&this->m_hCurArea);
-    uVar8 = (ulonglong)this->m_CurPathPoint;
+    uVar7 = (ulonglong)this->m_CurPathPoint;
     if (this->m_CurPathPoint < (this->m_Path).m_NumPoints) {
-      pfVar9 = &(this->m_Path).m_Points[uVar8].m_Length;
-      uVar15 = uVar18;
+      pfVar8 = &(this->m_Path).m_Points[uVar7].m_Length;
+      uVar14 = uVar17;
       do {
-        iVar7 = (int)uVar8;
-        fVar14 = (float)uVar12;
-        fVar16 = (float)uVar19;
-        nav_path_t::GetPathPoint(&this->m_Path,iVar7,&local_108);
-        fVar20 = local_108.v[0] - (float)uVar12;
-        fVar21 = local_108.v[1] - (float)uVar18;
-        fVar2 = local_108.v[2] - (float)uVar19;
-        auVar11 = ZEXT416((uint)SQRT(fVar21 * fVar21 + fVar20 * fVar20 + fVar2 * fVar2));
-        auVar1 = vcmpss_avx(auVar11,ZEXT416(0x80000000),2);
-        auVar1 = vblendvps_avx(auVar11,SUB6416(ZEXT464(0x3f800000),0),auVar1);
-        fVar10 = 1.0 / auVar1._0_4_;
-        fVar20 = fVar20 * fVar10;
-        fVar21 = fVar21 * fVar10;
-        if (param_1 <= fVar17 + *pfVar9) {
-          if (((this->m_Path).m_Points[iVar7].m_Flags & 0x10) != 0) {
-            auVar1 = vminss_avx(ZEXT416((uint)(this->m_Path).m_Points[iVar7].m_Length),
-                                ZEXT416((uint)(param_1 - fVar17)));
+        iPoint = (int)uVar7;
+        fVar13 = (float)uVar11;
+        fVar15 = (float)uVar18;
+        nav_path_t::GetPathPoint(&this->m_Path,iPoint,&local_108);
+        fVar19 = local_108.v[0] - (float)uVar11;
+        fVar20 = local_108.v[1] - (float)uVar17;
+        fVar2 = local_108.v[2] - (float)uVar18;
+        auVar10 = ZEXT416((uint)SQRT(fVar20 * fVar20 + fVar19 * fVar19 + fVar2 * fVar2));
+        auVar1 = vcmpss_avx(auVar10,ZEXT416(0x80000000),2);
+        auVar1 = vblendvps_avx(auVar10,SUB6416(ZEXT464(0x3f800000),0),auVar1);
+        fVar9 = 1.0 / auVar1._0_4_;
+        fVar19 = fVar19 * fVar9;
+        fVar20 = fVar20 * fVar9;
+        if (checkDist <= fVar16 + *pfVar8) {
+          if (((this->m_Path).m_Points[iPoint].m_Flags & 0x10) != 0) {
+            auVar1 = vminss_avx(ZEXT416((uint)(this->m_Path).m_Points[iPoint].m_Length),
+                                ZEXT416((uint)(checkDist - fVar16)));
             auVar1 = vmaxss_avx(auVar1,ZEXT416(0x3dcccccd));
-            auVar13 = ZEXT1664(auVar1);
-            local_178.m_x = fVar20;
-            local_178.m_y = fVar21;
-            local_178.m_z = fVar2 * fVar10;
-            local_168.m_x = fVar14;
-            local_168.m_y = (float)uVar15;
-            local_168.m_z = fVar16;
+            auVar12 = ZEXT1664(auVar1);
+            local_178.m_x = fVar19;
+            local_178.m_y = fVar20;
+            local_178.m_z = fVar2 * fVar9;
+            local_168.m_x = fVar13;
+            local_168.m_y = (float)uVar14;
+            local_168.m_z = fVar15;
             bfx::AreaHandle::AreaHandle(&local_148.m_endArea);
             local_148.m_collided = false;
             local_148.m_collideEdgeIndex = -1;
             local_148.m_generatePath = false;
             bfx::PolylinePathRCPtr::PolylinePathRCPtr(&local_148.m_path);
-            bfx::NavProbe(&local_158,&local_168,&local_178,auVar13._0_4_,&this->m_PathSpecOfCurPath,
+            bfx::NavProbe(&local_158,&local_168,&local_178,auVar12._0_4_,&this->m_PathSpecOfCurPath,
                           local_180,&local_148);
             bVar3 = bfx::AreaHandle::IsValid(&local_148.m_endArea);
             AVar4 = AVar6;
             if ((bVar3) &&
                (uVar5 = bfx::AreaHandle::GetAreaUsageFlags(&local_148.m_endArea), (int)uVar5 < 0)) {
-              param_2->v[0] = local_148.m_endPos.m_x;
-              param_2->v[1] = local_148.m_endPos.m_y;
-              param_2->v[2] = local_148.m_endPos.m_z;
+              outPosAtDist->v[0] = local_148.m_endPos.m_x;
+              outPosAtDist->v[1] = local_148.m_endPos.m_y;
+              outPosAtDist->v[2] = local_148.m_endPos.m_z;
               Nav_GetSpaceUp(*(nav_space_s **)&this->field_0x10,&local_f8);
-              fVar17 = fVar20 * local_f8.v[0] + fVar21 * local_f8.v[1] +
-                       fVar2 * fVar10 * local_f8.v[2];
-              if ((0.001 <= ABS(fVar17)) && (AVar4 = AI_STAIRS_UP, fVar17 <= 0.0)) {
+              fVar16 = fVar19 * local_f8.v[0] + fVar20 * local_f8.v[1] +
+                       fVar2 * fVar9 * local_f8.v[2];
+              if ((0.001 <= ABS(fVar16)) && (AVar4 = AI_STAIRS_UP, fVar16 <= 0.0)) {
                 AVar4 = AI_STAIRS_DOWN;
               }
             }
@@ -6490,15 +6496,15 @@ AINavigator2D::GetStairsStateAtDist(AINavigator2D *this,float param_1,vec3_t *pa
           }
           break;
         }
-        uVar12 = local_108.v[0];
-        fVar17 = fVar17 + *pfVar9;
-        uVar18 = local_108.v[1];
-        uVar15 = local_108.v[1];
-        uVar19 = local_108.v[2];
-        bfx::AreaHandle::operator=(&local_158,&(this->m_Path).m_Points[iVar7].m_hArea);
-        uVar8 = (ulonglong)(iVar7 + 1U);
-        pfVar9 = pfVar9 + 0xc;
-      } while ((int)(iVar7 + 1U) < (this->m_Path).m_NumPoints);
+        uVar11 = local_108.v[0];
+        fVar16 = fVar16 + *pfVar8;
+        uVar17 = local_108.v[1];
+        uVar14 = local_108.v[1];
+        uVar18 = local_108.v[2];
+        bfx::AreaHandle::operator=(&local_158,&(this->m_Path).m_Points[iPoint].m_hArea);
+        uVar7 = (ulonglong)(iPoint + 1U);
+        pfVar8 = pfVar8 + 0xc;
+      } while ((int)(iPoint + 1U) < (this->m_Path).m_NumPoints);
     }
     bfx::AreaHandle::~AreaHandle(&local_158);
   }
@@ -6511,7 +6517,7 @@ AINavigator2D::GetStairsStateAtDist(AINavigator2D *this,float param_1,vec3_t *pa
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __thiscall AINavigator2D::GetStairsWithinDist_OLD(AINavigator2D *this,float param_1)
+bool __thiscall AINavigator2D::GetStairsWithinDist_OLD(AINavigator2D *this,float checkDist)
 
 {
   undefined1 auVar1 [16];
@@ -6521,18 +6527,18 @@ bool __thiscall AINavigator2D::GetStairsWithinDist_OLD(AINavigator2D *this,float
   bool bVar5;
   uint uVar6;
   uint *puVar7;
-  int iVar8;
-  ulonglong uVar9;
+  int iPoint;
+  ulonglong uVar8;
+  float fVar9;
   float fVar10;
-  float fVar11;
-  undefined4 uVar12;
-  float fVar13;
-  undefined1 auVar14 [16];
+  undefined4 uVar11;
+  float fVar12;
+  undefined1 auVar13 [16];
+  undefined4 uVar15;
   undefined4 uVar16;
   undefined4 uVar17;
-  undefined4 uVar18;
-  float fVar19;
-  undefined4 uVar20;
+  float fVar18;
+  undefined4 uVar19;
   undefined1 auStackY_1e8 [32];
   ProbeSpec local_1a8 [2];
   Vector3 local_1a0;
@@ -6544,7 +6550,7 @@ bool __thiscall AINavigator2D::GetStairsWithinDist_OLD(AINavigator2D *this,float
   vec3_t local_120 [2];
   PathSpec local_108;
   ulonglong local_b8;
-  undefined1 auVar15 [64];
+  undefined1 auVar14 [64];
   
   local_128 = 0xfffffffffffffffe;
   local_b8 = __security_cookie ^ (ulonglong)auStackY_1e8;
@@ -6557,34 +6563,34 @@ bool __thiscall AINavigator2D::GetStairsWithinDist_OLD(AINavigator2D *this,float
     {
       return true;
     }
-    fVar11 = 0.0;
+    fVar10 = 0.0;
     bfx::AreaHandle::AreaHandle(&local_138,&this->m_hCurArea);
-    uVar12 = *(undefined4 *)&this->field_0x30;
-    uVar16 = *(undefined4 *)&this->field_0x34;
-    uVar20 = *(undefined4 *)&this->field_0x38;
-    uVar9 = (ulonglong)this->m_CurPathPoint;
+    uVar11 = *(undefined4 *)&this->field_0x30;
+    uVar15 = *(undefined4 *)&this->field_0x34;
+    uVar19 = *(undefined4 *)&this->field_0x38;
+    uVar8 = (ulonglong)this->m_CurPathPoint;
     if (this->m_CurPathPoint < (this->m_Path).m_NumPoints) {
-      puVar7 = &(this->m_Path).m_Points[uVar9].m_Flags;
-      uVar17 = uVar12;
-      uVar18 = uVar16;
+      puVar7 = &(this->m_Path).m_Points[uVar8].m_Flags;
+      uVar16 = uVar11;
+      uVar17 = uVar15;
       do {
-        if (param_1 < fVar11) break;
-        iVar8 = (int)uVar9;
-        fVar19 = (float)uVar20;
-        nav_path_t::GetPathPoint(&this->m_Path,iVar8,local_120);
-        fVar2 = (float)local_120[0]._0_4_ - (float)uVar12;
-        fVar3 = (float)local_120[0]._4_4_ - (float)uVar16;
-        fVar4 = (float)local_120[0]._8_4_ - (float)uVar20;
-        auVar14 = ZEXT416((uint)SQRT(fVar3 * fVar3 + fVar2 * fVar2 + fVar4 * fVar4));
-        auVar15 = ZEXT1664(auVar14);
-        auVar1 = vcmpss_avx(auVar14,ZEXT416(0x80000000),2);
-        auVar1 = vblendvps_avx(auVar14,SUB6416(ZEXT464(0x3f800000),0),auVar1);
+        if (checkDist < fVar10) break;
+        iPoint = (int)uVar8;
+        fVar18 = (float)uVar19;
+        nav_path_t::GetPathPoint(&this->m_Path,iPoint,local_120);
+        fVar2 = (float)local_120[0]._0_4_ - (float)uVar11;
+        fVar3 = (float)local_120[0]._4_4_ - (float)uVar15;
+        fVar4 = (float)local_120[0]._8_4_ - (float)uVar19;
+        auVar13 = ZEXT416((uint)SQRT(fVar3 * fVar3 + fVar2 * fVar2 + fVar4 * fVar4));
+        auVar14 = ZEXT1664(auVar13);
+        auVar1 = vcmpss_avx(auVar13,ZEXT416(0x80000000),2);
+        auVar1 = vblendvps_avx(auVar13,SUB6416(ZEXT464(0x3f800000),0),auVar1);
         local_1a8[0].m_probeType = auVar1._0_4_;
-        fVar10 = 1.0 / (float)local_1a8[0].m_probeType;
-        if (iVar8 != this->m_CurPathPoint) {
-          auVar15 = ZEXT464(puVar7[2]);
+        fVar9 = 1.0 / (float)local_1a8[0].m_probeType;
+        if (iPoint != this->m_CurPathPoint) {
+          auVar14 = ZEXT464(puVar7[2]);
         }
-        fVar13 = auVar15._0_4_;
+        fVar12 = auVar14._0_4_;
         if ((*puVar7 & 0x10) != 0) {
           local_1a8[0].m_probeType = NAVPROBE_TYPE_HORIZONTAL;
           local_108.m_obstacleMode = (this->m_PathSpecOfCurPath).m_obstacleMode;
@@ -6610,20 +6616,20 @@ bool __thiscall AINavigator2D::GetStairsWithinDist_OLD(AINavigator2D *this,float
           local_108._72_8_ =
                *(undefined8 *)&(this->m_PathSpecOfCurPath).m_penaltyTable.m_fixedPointDenominator;
           local_108.m_areaUsageFlags = (this->m_PathSpecOfCurPath).m_areaUsageFlags & 0x7fffffff;
-          local_1a0.m_x = fVar10 * fVar2;
-          local_1a0.m_y = fVar10 * fVar3;
-          local_1a0.m_z = fVar10 * fVar4;
-          local_190.m_x = (float)uVar17;
-          local_190.m_y = (float)uVar18;
-          local_190.m_z = fVar19;
+          local_1a0.m_x = fVar9 * fVar2;
+          local_1a0.m_y = fVar9 * fVar3;
+          local_1a0.m_z = fVar9 * fVar4;
+          local_190.m_x = (float)uVar16;
+          local_190.m_y = (float)uVar17;
+          local_190.m_z = fVar18;
           bfx::AreaHandle::AreaHandle(&local_170.m_endArea);
           local_170.m_collided = false;
           local_170.m_collideEdgeIndex = -1;
           local_170.m_generatePath = false;
           bfx::PolylinePathRCPtr::PolylinePathRCPtr(&local_170.m_path);
-          bfx::NavProbe(&local_138,&local_190,&local_1a0,auVar15._0_4_,&local_108,local_1a8,
+          bfx::NavProbe(&local_138,&local_190,&local_1a0,auVar14._0_4_,&local_108,local_1a8,
                         &local_170);
-          if (param_1 <= fVar11 + local_170.m_distTravelled) {
+          if (checkDist <= fVar10 + local_170.m_distTravelled) {
             bVar5 = false;
 LAB_140ca67a9:
             bfx::PolylinePathRCPtr::~PolylinePathRCPtr(&local_170.m_path);
@@ -6652,18 +6658,18 @@ LAB_140ca67a9:
           }
           bfx::PolylinePathRCPtr::~PolylinePathRCPtr(&local_170.m_path);
           bfx::AreaHandle::~AreaHandle(&local_170.m_endArea);
-          fVar13 = auVar15._0_4_;
+          fVar12 = auVar14._0_4_;
         }
-        fVar11 = fVar11 + fVar13;
-        uVar12 = local_120[0].v[0];
-        uVar16 = local_120[0].v[1];
-        uVar17 = local_120[0].v[0];
-        uVar18 = local_120[0].v[1];
-        uVar20 = local_120[0].v[2];
-        bfx::AreaHandle::operator=(&local_138,&(this->m_Path).m_Points[iVar8].m_hArea);
-        uVar9 = (ulonglong)(iVar8 + 1U);
+        fVar10 = fVar10 + fVar12;
+        uVar11 = local_120[0].v[0];
+        uVar15 = local_120[0].v[1];
+        uVar16 = local_120[0].v[0];
+        uVar17 = local_120[0].v[1];
+        uVar19 = local_120[0].v[2];
+        bfx::AreaHandle::operator=(&local_138,&(this->m_Path).m_Points[iPoint].m_hArea);
+        uVar8 = (ulonglong)(iPoint + 1U);
         puVar7 = puVar7 + 0xc;
-      } while ((int)(iVar8 + 1U) < (this->m_Path).m_NumPoints);
+      } while ((int)(iPoint + 1U) < (this->m_Path).m_NumPoints);
     }
     bVar5 = false;
 LAB_140ca6722:
@@ -6675,12 +6681,12 @@ LAB_140ca6722:
 
 // 140CA63D0  GetStairsWithinDist  (game/ai_navigator_2d.cpp:2857)
 
-bool __thiscall AINavigator2D::GetStairsWithinDist(AINavigator2D *this,float param_1)
+bool __thiscall AINavigator2D::GetStairsWithinDist(AINavigator2D *this,float checkDist)
 
 {
   int iVar1;
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x160))(this,param_1,0);
+  iVar1 = (**(code **)(*(longlong *)this + 0x160))(this,checkDist,0);
   return iVar1 != 0;
 }
 
@@ -6691,7 +6697,7 @@ bool __thiscall AINavigator2D::GetStairsWithinDist(AINavigator2D *this,float par
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 AI_STAIRS_STATE __thiscall
-AINavigator2D::GetStairsStateWithinDist(AINavigator2D *this,float param_1,bool param_2)
+AINavigator2D::GetStairsStateWithinDist(AINavigator2D *this,float checkDist,bool bCurrentlyOnStairs)
 
 {
   undefined1 auVar1 [16];
@@ -6699,26 +6705,26 @@ AINavigator2D::GetStairsStateWithinDist(AINavigator2D *this,float param_1,bool p
   uint uVar3;
   uint uVar4;
   AI_STAIRS_STATE AVar5;
-  int iVar6;
-  ulonglong uVar7;
-  uint *puVar8;
-  int iVar9;
-  int iVar10;
-  ulonglong uVar11;
+  int iPoint;
+  ulonglong uVar6;
+  uint *puVar7;
+  int iPoint_00;
+  int iVar8;
+  ulonglong uVar9;
+  float fVar10;
+  float fVar11;
   float fVar12;
   float fVar13;
-  float fVar14;
-  float fVar15;
-  undefined4 uVar16;
-  undefined1 auVar17 [16];
-  undefined4 uVar19;
-  float fVar20;
-  float fVar21;
-  undefined4 uVar22;
-  undefined4 uVar23;
-  float fVar24;
-  float fVar25;
-  undefined1 auVar26 [64];
+  undefined4 uVar14;
+  undefined1 auVar15 [16];
+  undefined4 uVar17;
+  float fVar18;
+  float fVar19;
+  undefined4 uVar20;
+  undefined4 uVar21;
+  float fVar22;
+  float fVar23;
+  undefined1 auVar24 [64];
   undefined1 auStackY_218 [32];
   ProbeSpec local_1d0;
   float local_1cc;
@@ -6733,7 +6739,7 @@ AINavigator2D::GetStairsStateWithinDist(AINavigator2D *this,float param_1,bool p
   vec3_t local_140 [2];
   PathSpec local_128;
   ulonglong local_d8;
-  undefined1 auVar18 [64];
+  undefined1 auVar16 [64];
   
   local_158 = 0xfffffffffffffffe;
   local_d8 = __security_cookie ^ (ulonglong)auStackY_218;
@@ -6741,10 +6747,10 @@ AINavigator2D::GetStairsStateWithinDist(AINavigator2D *this,float param_1,bool p
     AVar5 = AI_STAIRS_NONE;
   }
   else {
-    auVar1 = vpcmpeqd_avx(ZEXT116(param_2),ZEXT416(0));
+    auVar1 = vpcmpeqd_avx(ZEXT116(bCurrentlyOnStairs),ZEXT416(0));
     auVar1 = vblendvps_avx(SUB6416(ZEXT464(0x3e322d0e),0),SUB6416(ZEXT464(0x3e849ba6),0),auVar1);
     local_1c8 = auVar1._0_4_;
-    auVar1 = vpcmpeqd_avx(ZEXT116(param_2),SUB6416(ZEXT464(0),0));
+    auVar1 = vpcmpeqd_avx(ZEXT116(bCurrentlyOnStairs),SUB6416(ZEXT464(0),0));
     auVar1 = vblendvps_avx(SUB6416(ZEXT464(0x41a00000),0),SUB6416(ZEXT464(0x42200000),0),auVar1);
     local_1c4 = auVar1._0_4_;
     local_1d0.m_probeType = NAVPROBE_TYPE_HORIZONTAL;
@@ -6769,81 +6775,81 @@ AINavigator2D::GetStairsStateWithinDist(AINavigator2D *this,float param_1,bool p
     local_128._72_8_ =
          *(undefined8 *)&(this->m_PathSpecOfCurPath).m_penaltyTable.m_fixedPointDenominator;
     local_128.m_areaUsageFlags = (this->m_PathSpecOfCurPath).m_areaUsageFlags & 0x7fffffff;
-    fVar25 = 0.0;
-    fVar21 = param_1;
+    fVar23 = 0.0;
+    fVar19 = checkDist;
     bfx::AreaHandle::AreaHandle(&local_1c0,&this->m_hCurArea);
-    uVar16 = *(undefined4 *)&this->field_0x30;
-    uVar19 = *(undefined4 *)&this->field_0x34;
-    uVar23 = *(undefined4 *)&this->field_0x38;
-    iVar9 = this->m_CurPathPoint;
-    uVar7 = (ulonglong)iVar9;
-    if (iVar9 < (this->m_Path).m_NumPoints) {
-      puVar8 = &(this->m_Path).m_Points[uVar7].m_Flags;
-      auVar26 = ZEXT464(0x3f800000);
-      uVar11 = uVar7;
-      uVar22 = uVar19;
+    uVar14 = *(undefined4 *)&this->field_0x30;
+    uVar17 = *(undefined4 *)&this->field_0x34;
+    uVar21 = *(undefined4 *)&this->field_0x38;
+    iPoint_00 = this->m_CurPathPoint;
+    uVar6 = (ulonglong)iPoint_00;
+    if (iPoint_00 < (this->m_Path).m_NumPoints) {
+      puVar7 = &(this->m_Path).m_Points[uVar6].m_Flags;
+      auVar24 = ZEXT464(0x3f800000);
+      uVar9 = uVar6;
+      uVar20 = uVar17;
       do {
-        iVar9 = iVar9 + 1;
-        if (fVar21 < fVar25) break;
-        iVar6 = (int)uVar7;
-        fVar15 = (float)uVar16;
-        fVar20 = (float)uVar23;
-        nav_path_t::GetPathPoint(&this->m_Path,iVar6,&local_150);
-        local_1cc = local_150.v[0] - (float)uVar16;
-        fVar21 = local_150.v[1] - (float)uVar22;
-        fVar24 = local_150.v[2] - (float)uVar23;
-        auVar17 = ZEXT416((uint)SQRT(fVar21 * fVar21 + local_1cc * local_1cc + fVar24 * fVar24));
-        auVar18 = ZEXT1664(auVar17);
-        auVar1 = vcmpss_avx(auVar17,ZEXT416(0x80000000),2);
-        auVar1 = vblendvps_avx(auVar17,auVar26._0_16_,auVar1);
-        fVar12 = auVar26._0_4_ / auVar1._0_4_;
-        local_1cc = local_1cc * fVar12;
-        fVar21 = fVar21 * fVar12;
-        fVar24 = fVar24 * fVar12;
-        if (iVar6 != this->m_CurPathPoint) {
-          auVar18 = ZEXT464(puVar8[2]);
+        iPoint_00 = iPoint_00 + 1;
+        if (fVar19 < fVar23) break;
+        iPoint = (int)uVar6;
+        fVar13 = (float)uVar14;
+        fVar18 = (float)uVar21;
+        nav_path_t::GetPathPoint(&this->m_Path,iPoint,&local_150);
+        local_1cc = local_150.v[0] - (float)uVar14;
+        fVar19 = local_150.v[1] - (float)uVar20;
+        fVar22 = local_150.v[2] - (float)uVar21;
+        auVar15 = ZEXT416((uint)SQRT(fVar19 * fVar19 + local_1cc * local_1cc + fVar22 * fVar22));
+        auVar16 = ZEXT1664(auVar15);
+        auVar1 = vcmpss_avx(auVar15,ZEXT416(0x80000000),2);
+        auVar1 = vblendvps_avx(auVar15,auVar24._0_16_,auVar1);
+        fVar10 = auVar24._0_4_ / auVar1._0_4_;
+        local_1cc = local_1cc * fVar10;
+        fVar19 = fVar19 * fVar10;
+        fVar22 = fVar22 * fVar10;
+        if (iPoint != this->m_CurPathPoint) {
+          auVar16 = ZEXT464(puVar7[2]);
         }
-        fVar12 = auVar18._0_4_;
-        if ((*puVar8 & 0x10) != 0) {
+        fVar10 = auVar16._0_4_;
+        if ((*puVar7 & 0x10) != 0) {
           local_1b0.m_x = local_1cc;
-          local_1b0.m_y = fVar21;
-          local_1b0.m_z = fVar24;
-          local_1a0.m_x = fVar15;
-          local_1a0.m_y = (float)uVar19;
-          local_1a0.m_z = fVar20;
+          local_1b0.m_y = fVar19;
+          local_1b0.m_z = fVar22;
+          local_1a0.m_x = fVar13;
+          local_1a0.m_y = (float)uVar17;
+          local_1a0.m_z = fVar18;
           bfx::AreaHandle::AreaHandle(&local_190.m_endArea);
           local_190.m_collided = false;
           local_190.m_collideEdgeIndex = -1;
           local_190.m_generatePath = false;
           bfx::PolylinePathRCPtr::PolylinePathRCPtr(&local_190.m_path);
-          bfx::NavProbe(&local_1c0,&local_1a0,&local_1b0,auVar18._0_4_,&local_128,&local_1d0,
+          bfx::NavProbe(&local_1c0,&local_1a0,&local_1b0,auVar16._0_4_,&local_128,&local_1d0,
                         &local_190);
           bVar2 = bfx::AreaHandle::IsValid(&local_190.m_endArea);
           if (bVar2) {
-            fVar15 = local_190.m_endPos.m_x;
-            fVar20 = local_190.m_endPos.m_y;
-            fVar12 = local_190.m_endPos.m_z;
+            fVar13 = local_190.m_endPos.m_x;
+            fVar18 = local_190.m_endPos.m_y;
+            fVar10 = local_190.m_endPos.m_z;
             uVar3 = bfx::AreaHandle::GetAreaUsageFlags(&local_1c0);
-            fVar14 = auVar18._0_4_;
-            uVar7 = uVar11;
-            fVar13 = local_1cc;
-            iVar10 = iVar6;
+            fVar12 = auVar16._0_4_;
+            uVar6 = uVar9;
+            fVar11 = local_1cc;
+            iVar8 = iPoint;
             if ((int)uVar3 < 0) {
 LAB_140ca60a0:
               uVar3 = 0x7fffffff;
-              if (((ABS(fVar24) <= local_1c8) ||
-                  ((fVar14 < local_1c4 &&
-                   ((iVar10 == (this->m_Path).m_NumPoints + -1 ||
-                    (((this->m_Path).m_Points[uVar7 + 1].m_Flags & 0x10) == 0)))))) ||
+              if (((ABS(fVar22) <= local_1c8) ||
+                  ((fVar12 < local_1c4 &&
+                   ((iVar8 == (this->m_Path).m_NumPoints + -1 ||
+                    (((this->m_Path).m_Points[uVar6 + 1].m_Flags & 0x10) == 0)))))) ||
                  ((uVar4 = bfx::AreaHandle::GetAreaUsageFlags(&local_190.m_endArea), -1 < (int)uVar4
                   && ((local_190.m_collideEdgeIndex < 0 &&
                       (uVar4 = bfx::AreaHandle::GetAreaUsageFlags(&local_1c0), -1 < (int)uVar4))))))
               goto LAB_140ca6104;
               Nav_GetSpaceUp(*(nav_space_s **)&this->field_0x10,local_140);
-              fVar25 = fVar13 * (float)local_140[0]._0_4_ + fVar21 * (float)local_140[0]._4_4_ +
-                       fVar24 * (float)local_140[0]._8_4_;
-              if ((float)((uint)fVar25 & uVar3) < 0.001) goto LAB_140ca61cc;
-              if (0.0 < fVar25) {
+              fVar23 = fVar11 * (float)local_140[0]._0_4_ + fVar19 * (float)local_140[0]._4_4_ +
+                       fVar22 * (float)local_140[0]._8_4_;
+              if ((float)((uint)fVar23 & uVar3) < 0.001) goto LAB_140ca61cc;
+              if (0.0 < fVar23) {
                 AVar5 = AI_STAIRS_UP;
               }
               else {
@@ -6851,34 +6857,34 @@ LAB_140ca60a0:
               }
             }
             else {
-              if (local_190.m_distTravelled + fVar25 < param_1) {
-                if (fVar14 - auVar26._0_4_ <= local_190.m_distTravelled) {
-                  if ((this->m_Path).m_NumPoints + -1 <= iVar6) goto LAB_140ca61cc;
-                  nav_path_t::GetPathPoint(&this->m_Path,iVar9,local_140);
-                  fVar15 = (float)local_140[0]._0_4_ - fVar15;
-                  fVar20 = (float)local_140[0]._4_4_ - fVar20;
-                  fVar12 = (float)local_140[0]._8_4_ - fVar12;
-                  fVar14 = SQRT(fVar20 * fVar20 + fVar15 * fVar15 + fVar12 * fVar12);
-                  auVar1 = vcmpss_avx(ZEXT416((uint)fVar14),ZEXT416(0x80000000),2);
-                  auVar1 = vblendvps_avx(ZEXT416((uint)fVar14),auVar26._0_16_,auVar1);
-                  fVar13 = auVar26._0_4_ / auVar1._0_4_;
-                  fVar21 = fVar13 * fVar20;
-                  fVar24 = fVar13 * fVar12;
-                  uVar7 = uVar11 + 1;
-                  fVar13 = fVar13 * fVar15;
-                  iVar10 = iVar9;
+              if (local_190.m_distTravelled + fVar23 < checkDist) {
+                if (fVar12 - auVar24._0_4_ <= local_190.m_distTravelled) {
+                  if ((this->m_Path).m_NumPoints + -1 <= iPoint) goto LAB_140ca61cc;
+                  nav_path_t::GetPathPoint(&this->m_Path,iPoint_00,local_140);
+                  fVar13 = (float)local_140[0]._0_4_ - fVar13;
+                  fVar18 = (float)local_140[0]._4_4_ - fVar18;
+                  fVar10 = (float)local_140[0]._8_4_ - fVar10;
+                  fVar12 = SQRT(fVar18 * fVar18 + fVar13 * fVar13 + fVar10 * fVar10);
+                  auVar1 = vcmpss_avx(ZEXT416((uint)fVar12),ZEXT416(0x80000000),2);
+                  auVar1 = vblendvps_avx(ZEXT416((uint)fVar12),auVar24._0_16_,auVar1);
+                  fVar11 = auVar24._0_4_ / auVar1._0_4_;
+                  fVar19 = fVar11 * fVar18;
+                  fVar22 = fVar11 * fVar10;
+                  uVar6 = uVar9 + 1;
+                  fVar11 = fVar11 * fVar13;
+                  iVar8 = iPoint_00;
                 }
                 else {
-                  fVar15 = local_150.v[0] - fVar15;
-                  fVar20 = local_150.v[1] - fVar20;
-                  fVar12 = local_150.v[2] - fVar12;
-                  fVar14 = SQRT(fVar20 * fVar20 + fVar15 * fVar15 + fVar12 * fVar12);
-                  auVar1 = vcmpss_avx(ZEXT416((uint)fVar14),ZEXT416(0x80000000),2);
-                  auVar1 = vblendvps_avx(ZEXT416((uint)fVar14),auVar26._0_16_,auVar1);
-                  fVar13 = auVar26._0_4_ / auVar1._0_4_;
-                  fVar21 = fVar13 * fVar20;
-                  fVar24 = fVar13 * fVar12;
-                  fVar13 = fVar13 * fVar15;
+                  fVar13 = local_150.v[0] - fVar13;
+                  fVar18 = local_150.v[1] - fVar18;
+                  fVar10 = local_150.v[2] - fVar10;
+                  fVar12 = SQRT(fVar18 * fVar18 + fVar13 * fVar13 + fVar10 * fVar10);
+                  auVar1 = vcmpss_avx(ZEXT416((uint)fVar12),ZEXT416(0x80000000),2);
+                  auVar1 = vblendvps_avx(ZEXT416((uint)fVar12),auVar24._0_16_,auVar1);
+                  fVar11 = auVar24._0_4_ / auVar1._0_4_;
+                  fVar19 = fVar11 * fVar18;
+                  fVar22 = fVar11 * fVar10;
+                  fVar11 = fVar11 * fVar13;
                 }
                 goto LAB_140ca60a0;
               }
@@ -6892,19 +6898,19 @@ LAB_140ca61cc:
 LAB_140ca6104:
           bfx::PolylinePathRCPtr::~PolylinePathRCPtr(&local_190.m_path);
           bfx::AreaHandle::~AreaHandle(&local_190.m_endArea);
-          fVar12 = auVar18._0_4_;
+          fVar10 = auVar16._0_4_;
         }
-        fVar25 = fVar25 + fVar12;
-        uVar16 = local_150.v[0];
-        uVar19 = local_150.v[1];
-        uVar22 = local_150.v[1];
-        uVar23 = local_150.v[2];
-        bfx::AreaHandle::operator=(&local_1c0,&(this->m_Path).m_Points[iVar6].m_hArea);
-        uVar7 = (ulonglong)(iVar6 + 1U);
-        uVar11 = uVar11 + 1;
-        puVar8 = puVar8 + 0xc;
-        fVar21 = param_1;
-      } while ((int)(iVar6 + 1U) < (this->m_Path).m_NumPoints);
+        fVar23 = fVar23 + fVar10;
+        uVar14 = local_150.v[0];
+        uVar17 = local_150.v[1];
+        uVar20 = local_150.v[1];
+        uVar21 = local_150.v[2];
+        bfx::AreaHandle::operator=(&local_1c0,&(this->m_Path).m_Points[iPoint].m_hArea);
+        uVar6 = (ulonglong)(iPoint + 1U);
+        uVar9 = uVar9 + 1;
+        puVar7 = puVar7 + 0xc;
+        fVar19 = checkDist;
+      } while ((int)(iPoint + 1U) < (this->m_Path).m_NumPoints);
     }
     AVar5 = AI_STAIRS_NONE;
 LAB_140ca61e8:
@@ -6919,7 +6925,7 @@ LAB_140ca61e8:
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __thiscall AINavigator2D::UpdateTightQuarters(AINavigator2D *this,float param_1)
+void __thiscall AINavigator2D::UpdateTightQuarters(AINavigator2D *this,float updateDistance)
 
 {
   float fVar1;
@@ -6938,8 +6944,8 @@ void __thiscall AINavigator2D::UpdateTightQuarters(AINavigator2D *this,float par
   float fVar13;
   float fVar14;
   undefined1 auVar15 [16];
+  float maxDistance;
   float fVar17;
-  float fVar18;
   undefined1 auStackY_108 [32];
   bool local_d8 [4];
   float local_d4 [3];
@@ -6948,7 +6954,7 @@ void __thiscall AINavigator2D::UpdateTightQuarters(AINavigator2D *this,float par
   undefined1 auVar16 [64];
   
   auVar10._4_60_ = in_register_00001244;
-  auVar10._0_4_ = param_1;
+  auVar10._0_4_ = updateDistance;
   local_d4[1] = -NAN;
   local_d4[2] = -NAN;
   local_b0 = __security_cookie ^ (ulonglong)auStackY_108;
@@ -6973,8 +6979,8 @@ void __thiscall AINavigator2D::UpdateTightQuarters(AINavigator2D *this,float par
     local_c8[0]._8_4_ = fVar3;
     if (this->m_CurPathPoint < iVar4) {
       puVar6 = &(this->m_Path).m_Points[uVar8].m_Flags;
-      fVar18 = 50.0;
-      fVar17 = 100.0;
+      fVar17 = 50.0;
+      maxDistance = 100.0;
       do {
         uVar7 = *puVar6;
         fVar11 = fVar2;
@@ -6988,12 +6994,12 @@ void __thiscall AINavigator2D::UpdateTightQuarters(AINavigator2D *this,float par
             (fVar2 = (((pathpoint_t *)(puVar6 + -3))->m_LocalPos).v[0] - *(float *)&this->field_0x54
             , fVar3 = (float)puVar6[-2] - *(float *)&this->field_0x58,
             fVar1 = (float)puVar6[-1] - *(float *)&this->field_0x5c,
-            SQRT(fVar3 * fVar3 + fVar2 * fVar2 + fVar1 * fVar1) - (float)puVar6[4] <= fVar18)))) {
+            SQRT(fVar3 * fVar3 + fVar2 * fVar2 + fVar1 * fVar1) - (float)puVar6[4] <= fVar17)))) {
           local_d8[0] = false;
           local_d4[0] = auVar16._0_4_;
           *puVar6 = uVar7 & 0xfffffcff;
-          bVar5 = IsTightPathSegment(this,local_c8,(vec3_t *)(puVar6 + -3),fVar17,local_d8,local_d4)
-          ;
+          bVar5 = IsTightPathSegment(this,local_c8,(vec3_t *)(puVar6 + -3),maxDistance,local_d8,
+                                     local_d4);
           if (bVar5) {
             uVar7 = 0x100;
             if (local_d8[0] != false) {
@@ -7038,25 +7044,25 @@ void __thiscall AINavigator2D::UpdateTightQuarters(AINavigator2D *this,float par
 
 bool __thiscall
 AINavigator2D::IsTightPathSegment
-          (AINavigator2D *this,vec3_t *param_1,vec3_t *param_2,float param_3,bool *param_4,
-          float *param_5)
+          (AINavigator2D *this,vec3_t *startPoint,vec3_t *endPoint,float maxDistance,
+          bool *outFullyProcessed,float *outRemainingLength)
 
 {
   undefined8 *puVar1;
-  AINavLayer AVar2;
-  SpaceHandle *pSVar3;
-  float fVar4;
-  float fVar5;
-  bool bVar6;
-  bool bVar7;
-  longlong lVar8;
-  undefined1 auVar9 [16];
-  float fVar10;
+  AINavLayer layer;
+  SpaceHandle *spaceHandle;
+  float fVar2;
+  float fVar3;
+  bool bVar4;
+  bool bVar5;
+  longlong lVar6;
+  undefined1 auVar7 [16];
+  float fVar8;
   undefined1 in_register_000012c4 [60];
-  float fVar11;
-  undefined1 auVar12 [64];
-  undefined1 auVar13 [16];
-  undefined1 auVar15 [64];
+  float fVar9;
+  undefined1 auVar10 [64];
+  undefined1 auVar11 [16];
+  undefined1 auVar13 [64];
   undefined1 auStackY_168 [32];
   vec3_t local_128;
   vec3_t local_118;
@@ -7065,75 +7071,77 @@ AINavigator2D::IsTightPathSegment
   vec3_t local_e8;
   PathSpec local_d8;
   ulonglong local_88;
-  undefined1 auVar14 [64];
+  undefined1 auVar12 [64];
   
-  auVar12._4_60_ = in_register_000012c4;
-  auVar12._0_4_ = param_3;
+  auVar10._4_60_ = in_register_000012c4;
+  auVar10._0_4_ = maxDistance;
   local_88 = __security_cookie ^ (ulonglong)auStackY_168;
-  fVar11 = param_2->v[0] - param_1->v[0];
-  fVar4 = param_2->v[1] - param_1->v[1];
-  fVar5 = param_2->v[2] - param_1->v[2];
-  pSVar3 = *(SpaceHandle **)&this->field_0x10;
-  AVar2 = *(AINavLayer *)&this->field_0x70;
-  auVar15 = ZEXT1664(auVar12._0_16_);
-  auVar13 = ZEXT416((uint)SQRT(fVar4 * fVar4 + fVar11 * fVar11 + fVar5 * fVar5));
-  auVar14 = ZEXT1664(auVar13);
-  auVar9 = vcmpss_avx(auVar13,ZEXT416(0x80000000),2);
-  auVar9 = vblendvps_avx(auVar13,SUB6416(ZEXT464(0x3f800000),0),auVar9);
-  fVar10 = 1.0 / auVar9._0_4_;
-  local_128.v[0] = fVar11 * fVar10;
-  local_128.v[1] = fVar4 * fVar10;
-  local_128.v[2] = fVar5 * fVar10;
-  auVar9 = vminss_avx(auVar12._0_16_,auVar13);
-  auVar12 = ZEXT1664(auVar9);
-  fVar5 = auVar9._0_4_ * 0.5;
-  fVar11 = local_128.v[1] * fVar5 + param_1->v[1];
-  fVar4 = local_128.v[0] * fVar5 + param_1->v[0];
-  local_118.v[2] = local_128.v[2] * fVar5 + param_1->v[2];
-  local_108.v[1] = fVar11 + local_128.v[0] * -25.0;
-  local_108.v[0] = local_128.v[1] * 25.0 + fVar4;
-  local_118.v[1] = fVar11 - local_128.v[0] * -25.0;
-  local_118.v[0] = fVar4 - local_128.v[1] * 25.0;
-  lVar8 = 0x4f4;
+  fVar9 = endPoint->v[0] - startPoint->v[0];
+  fVar2 = endPoint->v[1] - startPoint->v[1];
+  fVar3 = endPoint->v[2] - startPoint->v[2];
+  spaceHandle = *(SpaceHandle **)&this->field_0x10;
+  layer = *(AINavLayer *)&this->field_0x70;
+  auVar13 = ZEXT1664(auVar10._0_16_);
+  auVar11 = ZEXT416((uint)SQRT(fVar2 * fVar2 + fVar9 * fVar9 + fVar3 * fVar3));
+  auVar12 = ZEXT1664(auVar11);
+  auVar7 = vcmpss_avx(auVar11,ZEXT416(0x80000000),2);
+  auVar7 = vblendvps_avx(auVar11,SUB6416(ZEXT464(0x3f800000),0),auVar7);
+  fVar8 = 1.0 / auVar7._0_4_;
+  local_128.v[0] = fVar9 * fVar8;
+  local_128.v[1] = fVar2 * fVar8;
+  local_128.v[2] = fVar3 * fVar8;
+  auVar7 = vminss_avx(auVar10._0_16_,auVar11);
+  auVar10 = ZEXT1664(auVar7);
+  fVar3 = auVar7._0_4_ * 0.5;
+  fVar9 = local_128.v[1] * fVar3 + startPoint->v[1];
+  fVar2 = local_128.v[0] * fVar3 + startPoint->v[0];
+  local_118.v[2] = local_128.v[2] * fVar3 + startPoint->v[2];
+  local_108.v[1] = fVar9 + local_128.v[0] * -25.0;
+  local_108.v[0] = local_128.v[1] * 25.0 + fVar2;
+  local_118.v[1] = fVar9 - local_128.v[0] * -25.0;
+  local_118.v[0] = fVar2 - local_128.v[1] * 25.0;
+  lVar6 = 0x4f4;
   if (this->field_0xab == '\0') {
-    lVar8 = 0x4a4;
+    lVar6 = 0x4a4;
   }
-  puVar1 = (undefined8 *)(&this->field_0x0 + lVar8);
+  puVar1 = (undefined8 *)(&this->field_0x0 + lVar6);
   local_d8._0_8_ = *puVar1;
   local_d8._8_8_ = puVar1[1];
   local_d8._16_8_ = puVar1[2];
   local_d8._24_8_ = puVar1[3];
-  puVar1 = (undefined8 *)(&this->field_0x20 + lVar8);
+  puVar1 = (undefined8 *)(&this->field_0x20 + lVar6);
   local_d8._32_8_ = *puVar1;
   local_d8.m_penaltyTable.m_perFlagPenalties._0_8_ = puVar1[1];
   local_d8.m_penaltyTable.m_perFlagPenalties._8_8_ = puVar1[2];
   local_d8.m_penaltyTable.m_perFlagPenalties._16_8_ = puVar1[3];
-  local_d8.m_penaltyTable.m_perFlagPenalties._24_8_ = *(undefined8 *)(&this->field_0x40 + lVar8);
-  local_d8._72_8_ = *(undefined8 *)(&this->field_0x40 + lVar8 + 8);
+  local_d8.m_penaltyTable.m_perFlagPenalties._24_8_ = *(undefined8 *)(&this->field_0x40 + lVar6);
+  local_d8._72_8_ = *(undefined8 *)(&this->field_0x40 + lVar6 + 8);
   local_108.v[2] = local_118.v[2];
   vectoangles(&local_128,&local_e8);
   AnglesToQuat(&local_e8,&local_f8);
-  fVar11 = 100.0;
-  bVar6 = Nav_CheckBoxFit(&local_118,&local_f8,auVar12._0_4_,30.0,100.0,AVar2,&local_d8,pSVar3);
-  bVar7 = Nav_CheckBoxFit(&local_108,&local_f8,auVar12._0_4_,30.0,fVar11,AVar2,&local_d8,pSVar3);
-  *param_4 = auVar14._0_4_ <= auVar15._0_4_;
-  auVar9._0_12_ = ZEXT812(0);
-  auVar9._12_4_ = 0;
-  auVar9 = vmaxss_avx(ZEXT416((uint)(auVar14._0_4_ - auVar15._0_4_)),auVar9);
-  *param_5 = auVar9._0_4_;
-  if ((bVar6) || (bVar7)) {
-    bVar6 = false;
+  fVar9 = 100.0;
+  bVar4 = Nav_CheckBoxFit(&local_118,&local_f8,auVar10._0_4_,30.0,100.0,layer,&local_d8,spaceHandle)
+  ;
+  bVar5 = Nav_CheckBoxFit(&local_108,&local_f8,auVar10._0_4_,30.0,fVar9,layer,&local_d8,spaceHandle)
+  ;
+  *outFullyProcessed = auVar12._0_4_ <= auVar13._0_4_;
+  auVar7._0_12_ = ZEXT812(0);
+  auVar7._12_4_ = 0;
+  auVar7 = vmaxss_avx(ZEXT416((uint)(auVar12._0_4_ - auVar13._0_4_)),auVar7);
+  *outRemainingLength = auVar7._0_4_;
+  if ((bVar4) || (bVar5)) {
+    bVar4 = false;
   }
   else {
-    bVar6 = true;
+    bVar4 = true;
   }
-  return bVar6;
+  return bVar4;
 }
 
 
 // 140CA6E90  IsApproachingPlayerObstacle  (game/ai_navigator_2d.cpp:3120)
 
-bool __thiscall AINavigator2D::IsApproachingPlayerObstacle(AINavigator2D *this,float param_1)
+bool __thiscall AINavigator2D::IsApproachingPlayerObstacle(AINavigator2D *this,float maxDistance)
 
 {
   float *pfVar1;
@@ -7166,7 +7174,7 @@ bool __thiscall AINavigator2D::IsApproachingPlayerObstacle(AINavigator2D *this,f
       fVar9 = *pfVar2 - fVar9;
       fVar4 = fVar3 - fVar4;
       fVar10 = fVar10 + SQRT(fVar9 * fVar9 + fVar8 * fVar8 + fVar4 * fVar4);
-      if (param_1 < fVar10) {
+      if (maxDistance < fVar10) {
         return false;
       }
       lVar6 = lVar6 + 1;
@@ -7194,7 +7202,7 @@ bool __thiscall AINavigator2D::IsInTightQuarters(AINavigator2D *this)
 
 // 140CA6FA0  IsApproachingTightQuarters  (game/ai_navigator_2d.cpp:3155)
 
-bool __thiscall AINavigator2D::IsApproachingTightQuarters(AINavigator2D *this,float param_1)
+bool __thiscall AINavigator2D::IsApproachingTightQuarters(AINavigator2D *this,float maxDistance)
 
 {
   float *pfVar1;
@@ -7214,7 +7222,7 @@ bool __thiscall AINavigator2D::IsApproachingTightQuarters(AINavigator2D *this,fl
   float fVar14;
   
   auVar13._4_60_ = in_register_00001244;
-  auVar13._0_4_ = param_1;
+  auVar13._0_4_ = maxDistance;
   iVar6 = (this->m_Path).m_NumPoints;
   if (0 < iVar6) {
     iVar7 = this->m_CurPathPoint;
@@ -7261,7 +7269,7 @@ bool __thiscall AINavigator2D::IsApproachingTightQuarters(AINavigator2D *this,fl
 
 /* WARNING: Type propagation algorithm not settling */
 
-bool __thiscall AINavigator2D::IsInOrApproachingTightQuarters(AINavigator2D *this,float param_1)
+bool __thiscall AINavigator2D::IsInOrApproachingTightQuarters(AINavigator2D *this,float maxDistance)
 
 {
   float *pfVar1;
@@ -7281,7 +7289,7 @@ bool __thiscall AINavigator2D::IsInOrApproachingTightQuarters(AINavigator2D *thi
   float fVar14;
   
   auVar13._4_60_ = in_register_00001244;
-  auVar13._0_4_ = param_1;
+  auVar13._0_4_ = maxDistance;
   iVar6 = (this->m_Path).m_NumPoints;
   if (0 < iVar6) {
     if (((this->m_Path).m_Points[this->m_CurPathPoint].m_Flags & 0x140) != 0) {
@@ -7337,7 +7345,7 @@ bool __thiscall AINavigator2D::IsInOrApproachingTightQuarters(AINavigator2D *thi
 
 bool __thiscall
 AINavigator2D::GetModifierLocationOnEntPath
-          (AINavigator2D *this,uint param_1,float param_2,vec3_t *param_3,vec3_t *param_4)
+          (AINavigator2D *this,uint flags,float checkDist,vec3_t *outStartPoint,vec3_t *outEndPoint)
 
 {
   bool bVar1;
@@ -7347,7 +7355,8 @@ AINavigator2D::GetModifierLocationOnEntPath
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_78;
-  bVar1 = GetModifierApproachDir(this,param_1,param_2,0.0,param_3,param_4,&local_28,&local_38);
+  bVar1 = GetModifierApproachDir
+                    (this,flags,checkDist,0.0,outStartPoint,outEndPoint,&local_28,&local_38);
   return bVar1;
 }
 
@@ -7359,8 +7368,8 @@ AINavigator2D::GetModifierLocationOnEntPath
 
 bool __thiscall
 AINavigator2D::GetModifierApproachDir
-          (AINavigator2D *this,uint param_1,float param_2,float param_3,vec3_t *param_4,
-          vec3_t *param_5,vec3_t *param_6,vec3_t *param_7)
+          (AINavigator2D *this,uint flags,float checkDist,float approachDist,vec3_t *outStartPoint,
+          vec3_t *outEndPoint,vec3_t *outApproachDir,vec3_t *outModifierDir)
 
 {
   float fVar1;
@@ -7453,17 +7462,17 @@ AINavigator2D::GetModifierApproachDir
   
   local_170 = 0xfffffffffffffffe;
   local_e0 = __security_cookie ^ (ulonglong)auStackY_2d8;
-  local_190 = param_4;
-  local_188 = param_5;
-  local_1c8 = param_6;
-  local_120._0_8_ = param_7;
+  local_190 = outStartPoint;
+  local_188 = outEndPoint;
+  local_1c8 = outApproachDir;
+  local_120._0_8_ = outModifierDir;
   if ((this->m_Path).m_NumPoints < 1) {
     bVar12 = false;
   }
   else {
     local_208 = this;
-    local_1ec = param_1;
-    local_1e8 = param_3;
+    local_1ec = flags;
+    local_1e8 = approachDist;
     bfx::AreaHandle::AreaHandle(&local_200);
     local_294 = *(float *)&this->field_0x30;
     local_290 = *(float *)&this->field_0x34;
@@ -7479,7 +7488,7 @@ AINavigator2D::GetModifierApproachDir
     if ((int)local_284 < (this->m_Path).m_NumPoints) {
       pfVar21 = &(this->m_Path).m_Points[uVar26].m_Length;
       auVar43 = ZEXT464(0x80000000);
-      fVar36 = param_2;
+      fVar36 = checkDist;
       do {
         iVar20 = 0;
         fVar33 = (float)uVar37;
@@ -7518,7 +7527,7 @@ AINavigator2D::GetModifierApproachDir
           fVar30 = 0.0;
           fVar27 = 0.0;
           local_258 = 0.0;
-          auVar38 = vminss_avx(ZEXT416((uint)param_2),ZEXT416((uint)*pfVar21));
+          auVar38 = vminss_avx(ZEXT416((uint)checkDist),ZEXT416((uint)*pfVar21));
           auVar43 = ZEXT1664(auVar38);
           local_25c = auVar38._0_4_;
           if (0.0 < *pfVar21) {
@@ -7571,7 +7580,7 @@ AINavigator2D::GetModifierApproachDir
                                         local_28c * local_28c);
                           auVar38 = ZEXT416((uint)fVar36);
                           auVar43 = ZEXT1664(auVar38);
-                          if (param_2 < fVar36 + local_254) {
+                          if (checkDist < fVar36 + local_254) {
                             bVar12 = false;
                             goto LAB_140ca33f5;
                           }
@@ -7820,7 +7829,7 @@ LAB_140ca2d74:
           auVar43 = ZEXT464(0x80000000);
           uVar25 = local_284;
           fVar27 = local_254;
-          fVar36 = param_2;
+          fVar36 = checkDist;
         }
         fVar27 = fVar27 + SQRT((local_100.v[1] - fVar32) * (local_100.v[1] - fVar32) +
                                (local_100.v[0] - fVar33) * (local_100.v[0] - fVar33) +
@@ -7962,7 +7971,7 @@ LAB_140ca741a:
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __thiscall AINavigator2D::IsPosUsable(AINavigator2D *this,vec3_t *param_1)
+bool __thiscall AINavigator2D::IsPosUsable(AINavigator2D *this,vec3_t *pos)
 
 {
   bool bVar1;
@@ -7991,8 +8000,8 @@ bool __thiscall AINavigator2D::IsPosUsable(AINavigator2D *this,vec3_t *param_1)
   Nav_GetSpaceUp(*(nav_space_s **)&this->field_0x10,local_90);
   local_78._4_8_ = local_78._4_8_ & 0xffffffff00000000;
   Nav_GetClosestVerticalPos
-            (param_1,local_90,*(uint *)&this->field_0x70,*(SpaceHandle **)&this->field_0x10,
-             &local_78,&local_28,&local_a8);
+            (pos,local_90,*(uint *)&this->field_0x70,*(SpaceHandle **)&this->field_0x10,&local_78,
+             &local_28,&local_a8);
   bVar1 = bfx::AreaHandle::IsValid(&local_a8);
   if (bVar1) {
     bVar1 = bfx::AreaHandle::IsUsable(&local_a8,&this->m_BasePathSpec);
@@ -8013,13 +8022,13 @@ LAB_140ca866b:
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __thiscall AINavigator2D::IsNodeUsable(AINavigator2D *this,pathnode_t *param_1)
+bool __thiscall AINavigator2D::IsNodeUsable(AINavigator2D *this,pathnode_t *pNode)
 
 {
   undefined1 uVar1;
   bool bVar2;
-  tacpoint_t *ptVar3;
-  AreaHandle *pAVar4;
+  tacpoint_t *pPoint;
+  AreaHandle *rhs;
   undefined1 auStackY_68 [32];
   AreaHandle local_38;
   undefined8 local_28;
@@ -8028,15 +8037,15 @@ bool __thiscall AINavigator2D::IsNodeUsable(AINavigator2D *this,pathnode_t *para
   
   local_28 = 0xfffffffffffffffe;
   local_10 = __security_cookie ^ (ulonglong)auStackY_68;
-  if (param_1 == (pathnode_t *)0x0) {
+  if (pNode == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_navigator_2d.cpp",0xdc5,
                        ASSERT_TYPE_ASSERT,"( pNode )","%s");
   }
-  ptVar3 = TacGraph_GetPointForPathnode(param_1);
-  if (ptVar3 != (tacpoint_t *)0x0) {
-    pAVar4 = TacGraph_GetAreaForPoint(ptVar3);
-    bfx::AreaHandle::AreaHandle(&local_38,pAVar4);
+  pPoint = TacGraph_GetPointForPathnode(pNode);
+  if (pPoint != (tacpoint_t *)0x0) {
+    rhs = TacGraph_GetAreaForPoint(pPoint);
+    bfx::AreaHandle::AreaHandle(&local_38,rhs);
     bVar2 = bfx::AreaHandle::IsValid(&local_38);
     if ((bVar2) && (bVar2 = bfx::AreaHandle::IsUsable(&local_38,&this->m_BasePathSpec), bVar2)) {
       bVar2 = true;
@@ -8047,7 +8056,7 @@ bool __thiscall AINavigator2D::IsNodeUsable(AINavigator2D *this,pathnode_t *para
     bfx::AreaHandle::~AreaHandle(&local_38);
     return bVar2;
   }
-  pathnode_t::GetPos(param_1,&local_20);
+  pathnode_t::GetPos(pNode,&local_20);
   uVar1 = (**(code **)(*(longlong *)this + 0x238))(this,&local_20);
   return (bool)uVar1;
 }
@@ -8064,7 +8073,7 @@ ai_stance_e __thiscall AINavigator2D::GetAllowedStances(AINavigator2D *this)
 
 // 140CA16E0  GetAllowedStances  (game/ai_navigator_2d.cpp:3545)
 
-ai_stance_e __thiscall AINavigator2D::GetAllowedStances(AINavigator2D *this,AreaHandle *param_1)
+ai_stance_e __thiscall AINavigator2D::GetAllowedStances(AINavigator2D *this,AreaHandle *phArea)
 
 {
   bool bVar1;
@@ -8075,19 +8084,19 @@ ai_stance_e __thiscall AINavigator2D::GetAllowedStances(AINavigator2D *this,Area
   ObstacleHandle local_40;
   ObstacleDat local_30;
   
-  if (param_1 == (AreaHandle *)0x0) {
+  if (phArea == (AreaHandle *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_navigator_2d.cpp",0xdda,
                        ASSERT_TYPE_ASSERT,"( phArea )","%s");
   }
-  bVar1 = bfx::AreaHandle::IsValid(param_1);
+  bVar1 = bfx::AreaHandle::IsValid(phArea);
   if (bVar1) {
     uVar4 = 1;
-    iVar2 = bfx::AreaHandle::GetNumObstacles(param_1);
+    iVar2 = bfx::AreaHandle::GetNumObstacles(phArea);
     iVar5 = 0;
     if (0 < iVar2) {
       do {
-        bfx::AreaHandle::GetObstacle(param_1,&local_40,iVar5);
+        bfx::AreaHandle::GetObstacle(phArea,&local_40,iVar5);
         pOVar3 = bfx::ObstacleHandle::GetObstacleDat(&local_40,&local_30);
         if (((pOVar3->m_userData >> 0x1d & 1) == 0) || (1 < uVar4)) {
           if (((pOVar3->m_userData >> 0x1e & 1) != 0) && (uVar4 < 4)) {
@@ -8121,22 +8130,23 @@ ai_stance_e __thiscall AINavigator2D::GetAllowedStances(AINavigator2D *this,Area
 
 tacpoint_t * __thiscall
 AINavigator2D::FindLastTacPointOnPathWithVis
-          (AINavigator2D *this,vec3_t *param_1,tacpoint_t *param_2,vec3_t *param_3,vec3_t *param_4)
+          (AINavigator2D *this,vec3_t *startPos,tacpoint_t *pTacPoint,vec3_t *goalPos,
+          vec3_t *outCornerPos)
 
 {
-  AINavLayer AVar1;
-  dvar_t *pdVar2;
-  bool bVar3;
-  int iVar4;
-  AreaHandle *pAVar5;
-  AreaHandle *pAVar6;
-  vec3_t *pvVar7;
-  vec3_t *pvVar8;
-  vec4_t *pvVar9;
-  float *pfVar10;
-  int iVar11;
-  longlong lVar12;
-  float fVar13;
+  AINavLayer layer;
+  dvar_t *pdVar1;
+  bool bVar2;
+  int iVar3;
+  AreaHandle *hGoalArea;
+  AreaHandle *hStartArea;
+  vec3_t *end;
+  vec3_t *start;
+  vec4_t *color;
+  float *pfVar4;
+  int iVar5;
+  longlong lVar6;
+  float fVar7;
   undefined1 auStackY_178 [32];
   AreaHandle local_120;
   AreaHandle local_110;
@@ -8158,39 +8168,39 @@ AINavigator2D::FindLastTacPointOnPathWithVis
   bfx::AreaHandle::AreaHandle(&local_120);
   Nav_GetSpaceUp(*(nav_space_s **)&this->field_0x10,&local_b0);
   Nav_GetClosestVerticalPosWithHint
-            (param_1,&local_b0,*(uint *)&this->field_0x70,*(SpaceHandle **)&this->field_0x10,
+            (startPos,&local_b0,*(uint *)&this->field_0x70,*(SpaceHandle **)&this->field_0x10,
              &this->m_BasePathSpec,&local_c0,&this->m_hCurArea,&local_120);
-  AVar1 = *(AINavLayer *)&this->field_0x70;
+  layer = *(AINavLayer *)&this->field_0x70;
   local_f8 = &local_f0;
-  pAVar5 = bfx::AreaHandle::AreaHandle(&local_f0,&local_110);
-  pAVar6 = bfx::AreaHandle::AreaHandle(&local_e0,&local_120);
-  iVar4 = Nav_FindFirstNCornersOnPath
-                    (*(nav_space_s **)&this->field_0x10,&local_c0,pAVar6,param_3,pAVar5,AVar1,
-                     &this->m_BasePathSpec,5,(vec3_t *)local_a0);
-  pdVar2 = DVARBOOL_ai_debugLikelyEnemyAngles;
-  if (0 < iVar4) {
+  hGoalArea = bfx::AreaHandle::AreaHandle(&local_f0,&local_110);
+  hStartArea = bfx::AreaHandle::AreaHandle(&local_e0,&local_120);
+  iVar3 = Nav_FindFirstNCornersOnPath
+                    (*(nav_space_s **)&this->field_0x10,&local_c0,hStartArea,goalPos,hGoalArea,layer
+                     ,&this->m_BasePathSpec,5,(vec3_t *)local_a0);
+  pdVar1 = DVARBOOL_ai_debugLikelyEnemyAngles;
+  if (0 < iVar3) {
     if (DVARBOOL_ai_debugLikelyEnemyAngles == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARBOOL_ai_debugLikelyEnemyAngles);
-    if ((pdVar2->current).enabled != false) {
-      G_DebugLineWithDuration(&local_c0,&param_2->m_Pos,&colorLtOrange,0,0x28);
-      TacGraph_DebugDraw_Point(param_2,&colorYellowHeat,0x28);
-      G_DebugLineWithDuration(&local_c0,param_3,&colorLtOrange,0,0x28);
+    if ((pdVar1->current).enabled != false) {
+      G_DebugLineWithDuration(&local_c0,&pTacPoint->m_Pos,&colorLtOrange,0,0x28);
+      TacGraph_DebugDraw_Point(pTacPoint,&colorYellowHeat,0x28);
+      G_DebugLineWithDuration(&local_c0,goalPos,&colorLtOrange,0,0x28);
     }
-    iVar11 = 0;
-    if (0 < iVar4) {
-      lVar12 = 0;
-      pfVar10 = local_98;
-      fVar13 = 30.0;
+    iVar5 = 0;
+    if (0 < iVar3) {
+      lVar6 = 0;
+      pfVar4 = local_98;
+      fVar7 = 30.0;
       do {
-        local_d0.v[0] = pfVar10[-2];
-        local_d0.v[1] = pfVar10[-1];
-        local_d0.v[2] = fVar13 + *pfVar10;
-        pvVar7 = &TacGraph_FindClosestPoint(&local_d0)->m_Pos;
-        pdVar2 = DVARBOOL_ai_debugLikelyEnemyAngles;
+        local_d0.v[0] = pfVar4[-2];
+        local_d0.v[1] = pfVar4[-1];
+        local_d0.v[2] = fVar7 + *pfVar4;
+        end = &TacGraph_FindClosestPoint(&local_d0)->m_Pos;
+        pdVar1 = DVARBOOL_ai_debugLikelyEnemyAngles;
         if (DVARBOOL_ai_debugLikelyEnemyAngles == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -8198,53 +8208,53 @@ AINavigator2D::FindLastTacPointOnPathWithVis
                              "%s\n\tDvar %s accessed after deregistration");
         }
         Dvar_CheckFrontendServerThread(DVARBOOL_ai_debugLikelyEnemyAngles);
-        if ((pdVar2->current).enabled == false) {
+        if ((pdVar1->current).enabled == false) {
 LAB_140ca08f2:
-          if (pvVar7 != (vec3_t *)0x0) {
-            bVar3 = TacVisGraph_HasVis(param_2,(tacpoint_t *)&pvVar7->_s_1);
-            if (bVar3) {
-              lVar12 = (longlong)iVar11;
-              param_4->v[0] = *(float *)(local_a0 + lVar12 * 0xc);
-              param_4->v[1] = *(float *)(local_a0 + lVar12 * 0xc + 4);
-              param_4->v[2] = local_98[lVar12 * 3];
+          if (end != (vec3_t *)0x0) {
+            bVar2 = TacVisGraph_HasVis(pTacPoint,(tacpoint_t *)&end->_s_1);
+            if (bVar2) {
+              lVar6 = (longlong)iVar5;
+              outCornerPos->v[0] = *(float *)(local_a0 + lVar6 * 0xc);
+              outCornerPos->v[1] = *(float *)(local_a0 + lVar6 * 0xc + 4);
+              outCornerPos->v[2] = local_98[lVar6 * 3];
               Sys_ProfEndNamedEvent();
               goto LAB_140ca091f;
             }
           }
         }
         else {
-          if (iVar11 == 0) {
-            pvVar8 = &local_c0;
+          if (iVar5 == 0) {
+            start = &local_c0;
           }
           else {
-            pvVar8 = (vec3_t *)(local_a0 + (longlong)(iVar11 + -1) * 0xc);
+            start = (vec3_t *)(local_a0 + (longlong)(iVar5 + -1) * 0xc);
           }
           G_DebugLineWithDuration
-                    (pvVar8,(vec3_t *)(local_a0 + (longlong)iVar11 * 0xc),&colorLtPurple,0,0x28);
-          if (pvVar7 != (vec3_t *)0x0) {
-            bVar3 = TacVisGraph_HasVis(param_2,(tacpoint_t *)&pvVar7->_s_1);
-            pvVar9 = &colorLtRed;
-            if (bVar3) {
-              pvVar9 = &colorLtGreen;
+                    (start,(vec3_t *)(local_a0 + (longlong)iVar5 * 0xc),&colorLtPurple,0,0x28);
+          if (end != (vec3_t *)0x0) {
+            bVar2 = TacVisGraph_HasVis(pTacPoint,(tacpoint_t *)&end->_s_1);
+            color = &colorLtRed;
+            if (bVar2) {
+              color = &colorLtGreen;
             }
-            TacGraph_DebugDraw_Point((tacpoint_t *)&pvVar7->_s_1,pvVar9,0x28);
+            TacGraph_DebugDraw_Point((tacpoint_t *)&end->_s_1,color,0x28);
             G_DebugLineWithDuration
-                      ((vec3_t *)(local_a0 + (longlong)iVar11 * 0xc),pvVar7,&colorLtYellow,0,0x28);
+                      ((vec3_t *)(local_a0 + (longlong)iVar5 * 0xc),end,&colorLtYellow,0,0x28);
             goto LAB_140ca08f2;
           }
         }
-        iVar11 = iVar11 + 1;
-        lVar12 = lVar12 + 1;
-        pfVar10 = pfVar10 + 3;
-      } while (lVar12 < iVar4);
+        iVar5 = iVar5 + 1;
+        lVar6 = lVar6 + 1;
+        pfVar4 = pfVar4 + 3;
+      } while (lVar6 < iVar3);
     }
   }
   Sys_ProfEndNamedEvent();
-  pvVar7 = (vec3_t *)0x0;
+  end = (vec3_t *)0x0;
 LAB_140ca091f:
   bfx::AreaHandle::~AreaHandle(&local_120);
   bfx::AreaHandle::~AreaHandle(&local_110);
-  return (tacpoint_t *)pvVar7;
+  return (tacpoint_t *)end;
 }
 
 
@@ -8268,36 +8278,37 @@ tacpoint_t * __thiscall AINavigator2D::FindClosestStraightLineReachableTacPoint(
 
 bool __thiscall
 AINavigator2D::IsPointVisibleOnPath
-          (AINavigator2D *this,vec3_t *param_1,vec3_t *param_2,float param_3)
+          (AINavigator2D *this,vec3_t *pathStartPos,vec3_t *point,float ignoreDistance)
 
 {
   int iVar1;
   bool bVar2;
-  tacpoint_t *ptVar3;
-  tacpoint_t *ptVar4;
-  int iVar5;
+  tacpoint_t *pPoint1;
+  tacpoint_t *pPoint2;
+  int iPoint;
   undefined1 auStack_68 [32];
   vec3_t local_48;
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStack_68;
   iVar1 = (this->m_Path).m_NumPoints;
-  ptVar3 = TacGraph_FindClosestPoint(param_2);
-  iVar5 = 0;
+  pPoint1 = TacGraph_FindClosestPoint(point);
+  iPoint = 0;
   if (0 < iVar1) {
     do {
-      nav_path_t::GetPathPoint(&this->m_Path,iVar5,&local_48);
-      if (param_3 < SQRT((param_1->v[1] - local_48.v[1]) * (param_1->v[1] - local_48.v[1]) +
-                         (param_1->v[0] - local_48.v[0]) * (param_1->v[0] - local_48.v[0]) +
-                         (param_1->v[2] - local_48.v[2]) * (param_1->v[2] - local_48.v[2]))) {
-        ptVar4 = TacGraph_FindClosestPoint(&local_48);
-        bVar2 = TacVisGraph_HasVis(ptVar3,ptVar4);
+      nav_path_t::GetPathPoint(&this->m_Path,iPoint,&local_48);
+      if (ignoreDistance <
+          SQRT((pathStartPos->v[1] - local_48.v[1]) * (pathStartPos->v[1] - local_48.v[1]) +
+               (pathStartPos->v[0] - local_48.v[0]) * (pathStartPos->v[0] - local_48.v[0]) +
+               (pathStartPos->v[2] - local_48.v[2]) * (pathStartPos->v[2] - local_48.v[2]))) {
+        pPoint2 = TacGraph_FindClosestPoint(&local_48);
+        bVar2 = TacVisGraph_HasVis(pPoint1,pPoint2);
         if (bVar2) {
           return true;
         }
       }
-      iVar5 = iVar5 + 1;
-    } while (iVar5 < iVar1);
+      iPoint = iPoint + 1;
+    } while (iPoint < iVar1);
   }
   return false;
 }
@@ -8313,35 +8324,35 @@ AINavigator2D::IsPointVisibleOnPath
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 bool __cdecl
-IsPointInRegion(Physics_WorldId param_1,vec3_t *param_2,uint param_3,
-               HavokPhysics_CollisionQueryResult *param_4)
+IsPointInRegion(Physics_WorldId worldID,vec3_t *pos,uint volumePhysInstId,
+               HavokPhysics_CollisionQueryResult *pResult)
 
 {
-  uint uVar1;
-  bool bVar2;
-  uint uVar3;
-  hknpBodyId hVar4;
+  uint bodyId;
+  bool bVar1;
+  uint uVar2;
+  hknpBodyId hVar3;
   undefined4 extraout_var;
-  int iVar5;
-  float fVar6;
+  int iVar4;
+  float maxDistance;
   undefined1 local_res20 [8];
   Physics_QueryPointExtendedData local_58;
   
-  if (param_4 == (HavokPhysics_CollisionQueryResult *)0x0) {
+  if (pResult == (HavokPhysics_CollisionQueryResult *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_navigator_2d.cpp",0xe50,
                        ASSERT_TYPE_ASSERT,"(pResult)","%s");
   }
-  iVar5 = 0;
-  fVar6 = 0.0;
+  iVar4 = 0;
+  maxDistance = 0.0;
   local_58.ignoreBodies = (HavokPhysics_IgnoreBodies *)0x0;
   local_58.phaseSelection = All;
   local_58.collisionBuffer = 0.0;
   local_58.contents = -1;
   local_58.simplify = false;
   local_58.characterProxyType = PHYSICS_CHARACTERPROXY_TYPE_COLLISION;
-  uVar3 = Physics_GetNumRigidBodys(param_1,param_3);
-  if (0 < (int)uVar3) {
+  uVar2 = Physics_GetNumRigidBodys(worldID,volumePhysInstId);
+  if (0 < (int)uVar2) {
     do {
       if (g_physicsInitialized == false) {
                     /* WARNING: Subroutine does not return */
@@ -8350,7 +8361,7 @@ IsPointInRegion(Physics_WorldId param_1,vec3_t *param_2,uint param_3,
                            "%s\n\tPhysics: Trying to Get Rigid Body ID when system is not initialized"
                           );
       }
-      if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+      if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldID) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                            ,0x6a,ASSERT_TYPE_ASSERT,
@@ -8358,14 +8369,14 @@ IsPointInRegion(Physics_WorldId param_1,vec3_t *param_2,uint param_3,
                            ,"%s\n\tPhysics: Trying to Get Rigid Body ID with invalid world index %i"
                           );
       }
-      if (param_3 == 0xffffffff) {
+      if (volumePhysInstId == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                            ,0x6b,ASSERT_TYPE_ASSERT,"(instanceId != 0xFFFFFFFF)",
                            "%s\n\tPhysics: Trying to Get Rigid Body ID with invalid Instance in world %i"
                           );
       }
-      if ((g_physicsClientWorldsCreated == 0) && (param_1 - PHYSICS_WORLD_ID_CLIENT0_FIRST < 6)) {
+      if ((g_physicsClientWorldsCreated == 0) && (worldID - PHYSICS_WORLD_ID_CLIENT0_FIRST < 6)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                            ,0x6c,ASSERT_TYPE_ASSERT,
@@ -8374,7 +8385,7 @@ IsPointInRegion(Physics_WorldId param_1,vec3_t *param_2,uint param_3,
                            "%s\n\tPhysics: Trying to Get Rigid Body ID in client world %i when client worlds have not been set up"
                           );
       }
-      if ((g_physicsServerWorldsCreated == false) && (param_1 < PHYSICS_WORLD_ID_CLIENT0_FIRST)) {
+      if ((g_physicsServerWorldsCreated == false) && (worldID < PHYSICS_WORLD_ID_CLIENT0_FIRST)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                            ,0x6d,ASSERT_TYPE_ASSERT,
@@ -8383,16 +8394,16 @@ IsPointInRegion(Physics_WorldId param_1,vec3_t *param_2,uint param_3,
                            "%s\n\tPhysics: Trying to Get Rigid Body ID in server world %i when server worlds have not been set up"
                           );
       }
-      hVar4 = HavokPhysics_GetRigidBodyID((Physics_WorldId)local_res20,param_1,param_3);
-      uVar1 = *(uint *)CONCAT44(extraout_var,hVar4.m_serialAndIndex);
-      HavokPhysics_CollisionQueryResult::Reset(param_4,true);
-      Physics_QueryPoint(param_1,uVar1,param_2,fVar6,&local_58,param_4);
-      bVar2 = HavokPhysics_CollisionQueryResult::HasHit(param_4);
-      if (bVar2) {
+      hVar3 = HavokPhysics_GetRigidBodyID((Physics_WorldId)local_res20,worldID,volumePhysInstId);
+      bodyId = *(uint *)CONCAT44(extraout_var,hVar3.m_serialAndIndex);
+      HavokPhysics_CollisionQueryResult::Reset(pResult,true);
+      Physics_QueryPoint(worldID,bodyId,pos,maxDistance,&local_58,pResult);
+      bVar1 = HavokPhysics_CollisionQueryResult::HasHit(pResult);
+      if (bVar1) {
         return true;
       }
-      iVar5 = iVar5 + 1;
-    } while (iVar5 < (int)uVar3);
+      iVar4 = iVar4 + 1;
+    } while (iVar4 < (int)uVar2);
   }
   return false;
 }
@@ -8421,17 +8432,17 @@ IsPointInRegion(Physics_WorldId param_1,vec3_t *param_2,uint param_3,
 
 bool __thiscall
 AINavigator2D::FindLastPointOnPathWithinRegion
-          (AINavigator2D *this,vec3_t *param_1,gentity_s *param_2,vec3_t *param_3)
+          (AINavigator2D *this,vec3_t *goalPos,gentity_s *pRegion,vec3_t *outPoint)
 
 {
-  undefined1 *puVar1;
-  bool bVar2;
-  uint uVar3;
-  int iVar4;
-  SegmentType SVar5;
-  HavokPhysics_CollisionQueryResult *pHVar6;
+  undefined1 *pos;
+  bool bVar1;
+  uint volumePhysInstId;
+  int i;
+  SegmentType SVar2;
+  HavokPhysics_CollisionQueryResult *pResult;
   SurfaceSegment *this_00;
-  Vector3 *pVVar7;
+  Vector3 *pVVar3;
   LinkSegment *this_01;
   undefined1 auStackY_158 [32];
   undefined1 local_128 [64];
@@ -8456,27 +8467,27 @@ AINavigator2D::FindLastPointOnPathWithinRegion
   local_d8 = 0xfffffffffffffffe;
   local_58 = __security_cookie ^ (ulonglong)auStackY_158;
   Sys_ProfBeginNamedEvent(0xffffffff,"FindLastPointOnPathWithinRegion");
-  uVar3 = G_PhysicsObject_GetInstance(PHYSICS_WORLD_ID_FIRST,param_2);
-  pHVar6 = Physics_AllocateCollisionQueryResult
-                     (PHYSICS_WORLD_ID_FIRST,PHYSICS_COLLISIONQUERY_COLLECTION_TYPE_ANY);
-  if (pHVar6 == (HavokPhysics_CollisionQueryResult *)0x0) {
+  volumePhysInstId = G_PhysicsObject_GetInstance(PHYSICS_WORLD_ID_FIRST,pRegion);
+  pResult = Physics_AllocateCollisionQueryResult
+                      (PHYSICS_WORLD_ID_FIRST,PHYSICS_COLLISIONQUERY_COLLECTION_TYPE_ANY);
+  if (pResult == (HavokPhysics_CollisionQueryResult *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_navigator_2d.cpp",0xe69,
                        ASSERT_TYPE_ASSERT,"(result)","%s");
   }
-  bVar2 = IsPointInRegion(PHYSICS_WORLD_ID_FIRST,param_1,uVar3,pHVar6);
-  if (bVar2) {
-    param_3->v[0] = param_1->v[0];
-    param_3->v[1] = param_1->v[1];
-    param_3->v[2] = param_1->v[2];
-    Physics_FreeCollisionQueryResult(pHVar6);
+  bVar1 = IsPointInRegion(PHYSICS_WORLD_ID_FIRST,goalPos,volumePhysInstId,pResult);
+  if (bVar1) {
+    outPoint->v[0] = goalPos->v[0];
+    outPoint->v[1] = goalPos->v[1];
+    outPoint->v[2] = goalPos->v[2];
+    Physics_FreeCollisionQueryResult(pResult);
     Sys_ProfEndNamedEvent();
-    bVar2 = true;
+    bVar1 = true;
   }
   else {
-    puVar1 = &this->field_0x30;
-    bVar2 = IsPointInRegion(PHYSICS_WORLD_ID_FIRST,(vec3_t *)puVar1,uVar3,pHVar6);
-    if (bVar2) {
+    pos = &this->field_0x30;
+    bVar1 = IsPointInRegion(PHYSICS_WORLD_ID_FIRST,(vec3_t *)pos,volumePhysInstId,pResult);
+    if (bVar1) {
       local_a8._0_4_ = (this->m_BasePathSpec).m_obstacleMode;
       local_a8._4_4_ = (this->m_BasePathSpec).m_obstacleBlockageFlags;
       uStack_a0._0_4_ = (this->m_BasePathSpec).m_areaUsageFlags;
@@ -8498,88 +8509,87 @@ AINavigator2D::FindLastPointOnPathWithinRegion
       local_e8 = (undefined8 *)0x0;
       local_e0 = 0x101;
       local_de = 1;
-      local_128._16_8_ = puVar1;
+      local_128._16_8_ = pos;
       bfx::AreaHandle::operator=((AreaHandle *)(local_128 + 0x20),&this->m_hCurArea);
       local_e8 = &local_a8;
       local_e0 = 0;
       local_de = 0;
-      local_128._24_8_ = param_1;
+      local_128._24_8_ = goalPos;
       FindPath(this,(nav_pathfind_input_t *)local_128);
-      bVar2 = bfx::PolylinePathRCPtr::IsValid((PolylinePathRCPtr *)local_128);
-      if (bVar2) {
-        iVar4 = bfx::PolylinePathRCPtr::GetNumSegments((PolylinePathRCPtr *)local_128);
+      bVar1 = bfx::PolylinePathRCPtr::IsValid((PolylinePathRCPtr *)local_128);
+      if (bVar1) {
+        i = bfx::PolylinePathRCPtr::GetNumSegments((PolylinePathRCPtr *)local_128);
         do {
           while( true ) {
-            iVar4 = iVar4 + -1;
-            if (iVar4 < 0) goto LAB_140ca0486;
-            if (iVar4 == 0) {
-              param_3->v[0] = *(float *)puVar1;
-              param_3->v[1] = *(float *)&this->field_0x34;
-              param_3->v[2] = *(float *)&this->field_0x38;
+            i = i + -1;
+            if (i < 0) goto LAB_140ca0486;
+            if (i == 0) {
+              outPoint->v[0] = *(float *)pos;
+              outPoint->v[1] = *(float *)&this->field_0x34;
+              outPoint->v[2] = *(float *)&this->field_0x38;
               goto LAB_140ca0486;
             }
-            SVar5 = bfx::PolylinePathRCPtr::GetSegmentType((PolylinePathRCPtr *)local_128,iVar4);
-            if (SVar5 != SURFACE_SEGMENT) break;
-            this_00 = bfx::PolylinePathRCPtr::GetSurfaceSegment
-                                ((PolylinePathRCPtr *)local_128,iVar4);
+            SVar2 = bfx::PolylinePathRCPtr::GetSegmentType((PolylinePathRCPtr *)local_128,i);
+            if (SVar2 != SURFACE_SEGMENT) break;
+            this_00 = bfx::PolylinePathRCPtr::GetSurfaceSegment((PolylinePathRCPtr *)local_128,i);
             if (this_00 == (SurfaceSegment *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_navigator_2d.cpp",
                                  0xe9b,ASSERT_TYPE_ASSERT,"( pSegment )","%s");
             }
-            pVVar7 = bfx::SurfaceSegment::GetStartPos(this_00);
-            local_d0.v[2] = pVVar7->m_z;
-            local_d0.v[1] = pVVar7->m_y;
-            local_d0.v[0] = pVVar7->m_x;
-            bVar2 = IsPointInRegion(PHYSICS_WORLD_ID_FIRST,&local_d0,uVar3,pHVar6);
-            if (bVar2) {
-              param_3->v[0] = local_d0.v[0];
-              param_3->v[1] = local_d0.v[1];
-              param_3->v[2] = local_d0.v[2];
+            pVVar3 = bfx::SurfaceSegment::GetStartPos(this_00);
+            local_d0.v[2] = pVVar3->m_z;
+            local_d0.v[1] = pVVar3->m_y;
+            local_d0.v[0] = pVVar3->m_x;
+            bVar1 = IsPointInRegion(PHYSICS_WORLD_ID_FIRST,&local_d0,volumePhysInstId,pResult);
+            if (bVar1) {
+              outPoint->v[0] = local_d0.v[0];
+              outPoint->v[1] = local_d0.v[1];
+              outPoint->v[2] = local_d0.v[2];
               goto LAB_140ca0486;
             }
           }
-          if (SVar5 != LINK_SEGMENT) {
+          if (SVar2 != LINK_SEGMENT) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_navigator_2d.cpp",
                                0xea7,ASSERT_TYPE_ASSERT,"( segType == bfx::LINK_SEGMENT )","%s");
           }
-          this_01 = bfx::PolylinePathRCPtr::GetLinkSegment((PolylinePathRCPtr *)local_128,iVar4);
+          this_01 = bfx::PolylinePathRCPtr::GetLinkSegment((PolylinePathRCPtr *)local_128,i);
           if (this_01 == (LinkSegment *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_navigator_2d.cpp",
                                0xea9,ASSERT_TYPE_ASSERT,"( pSegment )","%s");
           }
-          pVVar7 = bfx::LinkSegment::GetStartPos(this_01);
-          local_c0[0]._8_4_ = pVVar7->m_z;
-          local_c0[0]._4_4_ = pVVar7->m_y;
-          local_c0[0]._0_4_ = pVVar7->m_x;
-          bVar2 = IsPointInRegion(PHYSICS_WORLD_ID_FIRST,local_c0,uVar3,pHVar6);
-        } while (!bVar2);
-        param_3->v[0] = (float)local_c0[0]._0_4_;
-        param_3->v[1] = (float)local_c0[0]._4_4_;
-        param_3->v[2] = (float)local_c0[0]._8_4_;
+          pVVar3 = bfx::LinkSegment::GetStartPos(this_01);
+          local_c0[0]._8_4_ = pVVar3->m_z;
+          local_c0[0]._4_4_ = pVVar3->m_y;
+          local_c0[0]._0_4_ = pVVar3->m_x;
+          bVar1 = IsPointInRegion(PHYSICS_WORLD_ID_FIRST,local_c0,volumePhysInstId,pResult);
+        } while (!bVar1);
+        outPoint->v[0] = (float)local_c0[0]._0_4_;
+        outPoint->v[1] = (float)local_c0[0]._4_4_;
+        outPoint->v[2] = (float)local_c0[0]._8_4_;
 LAB_140ca0486:
-        Physics_FreeCollisionQueryResult(pHVar6);
+        Physics_FreeCollisionQueryResult(pResult);
         Sys_ProfEndNamedEvent();
-        bVar2 = true;
+        bVar1 = true;
       }
       else {
-        Physics_FreeCollisionQueryResult(pHVar6);
+        Physics_FreeCollisionQueryResult(pResult);
         Sys_ProfEndNamedEvent();
-        bVar2 = false;
+        bVar1 = false;
       }
       bfx::PolylinePathRCPtr::~PolylinePathRCPtr((PolylinePathRCPtr *)local_128);
       bfx::AreaHandle::~AreaHandle((AreaHandle *)(local_128 + 0x30));
       bfx::AreaHandle::~AreaHandle((AreaHandle *)(local_128 + 0x20));
     }
     else {
-      Physics_FreeCollisionQueryResult(pHVar6);
+      Physics_FreeCollisionQueryResult(pResult);
       Sys_ProfEndNamedEvent();
-      bVar2 = false;
+      bVar1 = false;
     }
   }
-  return bVar2;
+  return bVar1;
 }
 
 
@@ -8587,22 +8597,22 @@ LAB_140ca0486:
 
 void __thiscall
 AINavigator2D::ConvertCornerData
-          (AINavigator2D *this,nav_cornerdata_2D_t *param_1,nav_cornerdata_t *param_2)
+          (AINavigator2D *this,nav_cornerdata_2D_t *fromCorner,nav_cornerdata_t *pToCorner)
 
 {
-  if (param_2 == (nav_cornerdata_t *)0x0) {
+  if (pToCorner == (nav_cornerdata_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_navigator_2d.cpp",0xebd,
                        ASSERT_TYPE_ASSERT,"( pToCorner )","%s");
   }
-  (param_2->m_Pos).v[0] = (param_1->m_Pos).v[0];
-  (param_2->m_Pos).v[1] = (param_1->m_Pos).v[1];
-  (param_2->m_Pos).v[2] = (param_1->m_Pos).v[2];
-  param_2->m_LinkType = param_1->m_LinkType;
-  bfx::LinkHandle::operator=(&param_2->m_hLink,&param_1->m_hLink);
-  param_2->m_bBackwardsLink = param_1->m_bBackwardsLink;
-  param_2->m_bIsGoal = param_1->m_bIsGoal;
-  param_2->m_pathPointIndex = param_1->m_pathPointIndex;
+  (pToCorner->m_Pos).v[0] = (fromCorner->m_Pos).v[0];
+  (pToCorner->m_Pos).v[1] = (fromCorner->m_Pos).v[1];
+  (pToCorner->m_Pos).v[2] = (fromCorner->m_Pos).v[2];
+  pToCorner->m_LinkType = fromCorner->m_LinkType;
+  bfx::LinkHandle::operator=(&pToCorner->m_hLink,&fromCorner->m_hLink);
+  pToCorner->m_bBackwardsLink = fromCorner->m_bBackwardsLink;
+  pToCorner->m_bIsGoal = fromCorner->m_bIsGoal;
+  pToCorner->m_pathPointIndex = fromCorner->m_pathPointIndex;
   return;
 }
 
@@ -8638,36 +8648,36 @@ AINavigator2D::ConvertCornerData
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl AINavigator2D::TransferNavigatorsToSpace(nav_space_s *param_1)
+void __cdecl AINavigator2D::TransferNavigatorsToSpace(nav_space_s *pNewSpace)
 
 {
   code *pcVar1;
   AINavLayer AVar2;
   nav_space_s *pnVar3;
-  AINavigator2D *pAVar4;
-  longlong lVar5;
+  AINavigator2D *pNav;
+  longlong lVar4;
   undefined1 auStackY_68 [32];
   undefined1 local_28 [16];
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_68;
-  if (level.maxSentients < 0x111) {
-    lVar5 = (longlong)(int)level.maxSentients;
-    if (0 < (int)level.maxSentients) {
-      pAVar4 = s_Navigators2D;
+  if (::level.maxSentients < 0x111) {
+    lVar4 = (longlong)(int)::level.maxSentients;
+    if (0 < (int)::level.maxSentients) {
+      pNav = s_Navigators2D;
       do {
-        if ((pAVar4->field_0xac != '\0') && (*(nav_space_s **)&pAVar4->field_0x10 != param_1)) {
-          (**(code **)(*(longlong *)&pAVar4->field_0x0 + 0x10))(pAVar4,local_28);
-          pcVar1 = *(code **)(*(longlong *)&pAVar4->field_0x0 + 0x50);
-          AVar2 = Nav_GetLayer((AINavigator *)pAVar4);
-          pnVar3 = (nav_space_s *)(*pcVar1)(pAVar4,local_28,AVar2,0);
-          if (pnVar3 == param_1) {
-            Nav_MoveNavigatorToSpace((AINavigator *)pAVar4,param_1);
+        if ((pNav->field_0xac != '\0') && (*(nav_space_s **)&pNav->field_0x10 != pNewSpace)) {
+          (**(code **)(*(longlong *)&pNav->field_0x0 + 0x10))(pNav,local_28);
+          pcVar1 = *(code **)(*(longlong *)&pNav->field_0x0 + 0x50);
+          AVar2 = Nav_GetLayer((AINavigator *)pNav);
+          pnVar3 = (nav_space_s *)(*pcVar1)(pNav,local_28,AVar2,0);
+          if (pnVar3 == pNewSpace) {
+            Nav_MoveNavigatorToSpace((AINavigator *)pNav,pNewSpace);
           }
         }
-        pAVar4 = pAVar4 + 1;
-        lVar5 = lVar5 + -1;
-      } while (lVar5 != 0);
+        pNav = pNav + 1;
+        lVar4 = lVar4 + -1;
+      } while (lVar4 != 0);
     }
     return;
   }
@@ -8710,48 +8720,48 @@ void __cdecl AINavigator2D::TransferNavigatorsToSpace(nav_space_s *param_1)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl AINavigator2D::ClearNavigatorsFromSpace(nav_space_s *param_1,nav_space_s *param_2)
+void __cdecl AINavigator2D::ClearNavigatorsFromSpace(nav_space_s *pOldSpace,nav_space_s *pNewSpace)
 
 {
   code *pcVar1;
   AINavLayer AVar2;
-  nav_space_s *pnVar3;
-  AINavigator2D *pAVar4;
-  longlong lVar5;
+  nav_space_s *pSpace;
+  AINavigator2D *pNav;
+  longlong lVar3;
   undefined1 auStackY_88 [32];
   vec3_t local_48;
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_88;
-  if (0x110 < level.maxSentients) {
+  if (0x110 < ::level.maxSentients) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_navigator_2d.cpp",0x93,
                        ASSERT_TYPE_ASSERT,
                        "( level.maxSentients ) <= ( ( sizeof( *array_counter( s_Navigators2D ) ) + 0 ) )"
                        ,"level.maxSentients <= ARRAY_COUNT( s_Navigators2D )\n\t%i, %i");
   }
-  lVar5 = (longlong)(int)level.maxSentients;
-  if (0 < (int)level.maxSentients) {
-    pAVar4 = s_Navigators2D;
+  lVar3 = (longlong)(int)::level.maxSentients;
+  if (0 < (int)::level.maxSentients) {
+    pNav = s_Navigators2D;
     do {
-      if ((pAVar4->field_0xac != '\0') && (*(nav_space_s **)&pAVar4->field_0x10 == param_1)) {
-        pnVar3 = param_2;
-        if (param_2 == (nav_space_s *)0x0) {
-          Nav_GetPos((AINavigator *)pAVar4,&local_48);
-          pcVar1 = *(code **)(*(longlong *)&pAVar4->field_0x0 + 0x50);
-          AVar2 = Nav_GetLayer((AINavigator *)pAVar4);
-          pnVar3 = (nav_space_s *)(*pcVar1)(pAVar4,&local_48,AVar2,param_1);
+      if ((pNav->field_0xac != '\0') && (*(nav_space_s **)&pNav->field_0x10 == pOldSpace)) {
+        pSpace = pNewSpace;
+        if (pNewSpace == (nav_space_s *)0x0) {
+          Nav_GetPos((AINavigator *)pNav,&local_48);
+          pcVar1 = *(code **)(*(longlong *)&pNav->field_0x0 + 0x50);
+          AVar2 = Nav_GetLayer((AINavigator *)pNav);
+          pSpace = (nav_space_s *)(*pcVar1)(pNav,&local_48,AVar2,pOldSpace);
         }
-        if (pnVar3 == (nav_space_s *)0x0) {
+        if (pSpace == (nav_space_s *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_navigator_2d.cpp",0xefa
                              ,ASSERT_TYPE_ASSERT,"( pDestinationSpace )","%s");
         }
-        Nav_MoveNavigatorToSpace((AINavigator *)pAVar4,pnVar3);
+        Nav_MoveNavigatorToSpace((AINavigator *)pNav,pSpace);
       }
-      pAVar4 = pAVar4 + 1;
-      lVar5 = lVar5 + -1;
-    } while (lVar5 != 0);
+      pNav = pNav + 1;
+      lVar3 = lVar3 + -1;
+    } while (lVar3 != 0);
   }
   return;
 }
@@ -8792,38 +8802,41 @@ void __cdecl AINavigator2D::PreUpdateAll(void)
   bool bVar1;
   bool bVar2;
   nav_space_s *pnVar3;
-  vec3_t *pvVar4;
-  longlong lVar5;
+  vec3_t *outWorldPos;
+  longlong lVar4;
   
   bVar2 = false;
   bVar1 = false;
   pnVar3 = Nav_GetDefaultSpace();
-  if (0x110 < level.maxSentients) {
+  if (0x110 < ::level.maxSentients) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_navigator_2d.cpp",0x93,
                        ASSERT_TYPE_ASSERT,
                        "( level.maxSentients ) <= ( ( sizeof( *array_counter( s_Navigators2D ) ) + 0 ) )"
                        ,"level.maxSentients <= ARRAY_COUNT( s_Navigators2D )\n\t%i, %i");
   }
-  lVar5 = (longlong)(int)level.maxSentients;
-  if (0 < (int)level.maxSentients) {
-    pvVar4 = (vec3_t *)&s_Navigators2D[0].field_0x30;
+  lVar4 = (longlong)(int)::level.maxSentients;
+  if (0 < (int)::level.maxSentients) {
+    outWorldPos = (vec3_t *)&s_Navigators2D[0].field_0x30;
     do {
-      if (*(char *)((longlong)pvVar4 + 0x7c) != '\0') {
-        if (*(nav_space_s **)((longlong)pvVar4 + -0x20) != pnVar3) {
-          AINavigator::WorldifyPosFromSpace((AINavigator *)&pvVar4[-4]._s_1,pvVar4 + 3,pvVar4);
-          AINavigator::WorldifyPosFromSpace((AINavigator *)&pvVar4[-4]._s_1,pvVar4 + 1,pvVar4 + -2);
-          AINavigator::WorldifyPosFromSpace((AINavigator *)&pvVar4[-4]._s_1,pvVar4 + 2,pvVar4 + -1);
+      if (*(char *)((longlong)outWorldPos + 0x7c) != '\0') {
+        if (*(nav_space_s **)((longlong)outWorldPos + -0x20) != pnVar3) {
+          AINavigator::WorldifyPosFromSpace
+                    ((AINavigator *)&outWorldPos[-4]._s_1,outWorldPos + 3,outWorldPos);
+          AINavigator::WorldifyPosFromSpace
+                    ((AINavigator *)&outWorldPos[-4]._s_1,outWorldPos + 1,outWorldPos + -2);
+          AINavigator::WorldifyPosFromSpace
+                    ((AINavigator *)&outWorldPos[-4]._s_1,outWorldPos + 2,outWorldPos + -1);
         }
-        if ((*(char *)(*(longlong *)((longlong)pvVar4 + -0x28) + 0xfc) != '\0') &&
-           (bVar1 = bVar2, 0 < *(int *)(*(longlong *)((longlong)pvVar4 + -0x28) + 0x1b8))) {
+        if ((*(char *)(*(longlong *)((longlong)outWorldPos + -0x28) + 0xfc) != '\0') &&
+           (bVar1 = bVar2, 0 < *(int *)(*(longlong *)((longlong)outWorldPos + -0x28) + 0x1b8))) {
           bVar2 = true;
           bVar1 = true;
         }
       }
-      pvVar4 = (vec3_t *)((longlong)pvVar4 + 0x5c0);
-      lVar5 = lVar5 + -1;
-    } while (lVar5 != 0);
+      outWorldPos = (vec3_t *)((longlong)outWorldPos + 0x5c0);
+      lVar4 = lVar4 + -1;
+    } while (lVar4 != 0);
     if ((bVar1) && (pnVar3->numResources == 0)) {
       Com_PrintWarning(0x12,
                        "No navmesh data found in default space.  This will assert eventually.  Add some navmesh to your ground!\n"
@@ -8864,18 +8877,18 @@ void __cdecl AINavigator2D::PreUpdateAll(void)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl AINavigator2D::ClearCachedData(nav_space_s *param_1)
+void __cdecl AINavigator2D::ClearCachedData(nav_space_s *pSpace)
 
 {
   AINavigator2D *pAVar1;
   longlong lVar2;
   
-  if (level.maxSentients < 0x111) {
-    lVar2 = (longlong)(int)level.maxSentients;
-    if (0 < (int)level.maxSentients) {
+  if (::level.maxSentients < 0x111) {
+    lVar2 = (longlong)(int)::level.maxSentients;
+    if (0 < (int)::level.maxSentients) {
       pAVar1 = s_Navigators2D;
       do {
-        if ((pAVar1->field_0xac != '\0') && (*(nav_space_s **)&pAVar1->field_0x10 == param_1)) {
+        if ((pAVar1->field_0xac != '\0') && (*(nav_space_s **)&pAVar1->field_0x10 == pSpace)) {
           (**(code **)(*(longlong *)pAVar1 + 0xa0))(pAVar1);
         }
         pAVar1 = pAVar1 + 1;
@@ -8898,7 +8911,7 @@ void __cdecl AINavigator2D::ClearCachedData(nav_space_s *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __thiscall AINavigator2D::DrawPath(AINavigator2D *this,int param_1)
+void __thiscall AINavigator2D::DrawPath(AINavigator2D *this,int mode)
 
 {
   uint uVar1;
@@ -8907,13 +8920,13 @@ void __thiscall AINavigator2D::DrawPath(AINavigator2D *this,int param_1)
   int iVar4;
   Vector3 *pVVar5;
   int iVar6;
-  vec4_t *pvVar7;
-  vec4_t *pvVar8;
-  ulonglong uVar9;
+  vec4_t *color;
+  vec4_t *color_00;
+  ulonglong uVar7;
   AreaHandle *this_00;
-  uint *puVar10;
-  float fVar11;
-  float fVar12;
+  uint *puVar8;
+  float fVar9;
+  float radius;
   undefined1 auStackY_d8 [32];
   Vector3 local_98;
   Vector3 local_8c;
@@ -8926,49 +8939,49 @@ void __thiscall AINavigator2D::DrawPath(AINavigator2D *this,int param_1)
   iVar4 = (this->m_Path).m_NumPoints;
   if (0 < iVar4) {
     local_70._0_8_ = *(undefined8 *)&this->field_0x30;
-    uVar9 = (ulonglong)this->m_CurPathPoint;
-    fVar11 = 4.0;
+    uVar7 = (ulonglong)this->m_CurPathPoint;
+    fVar9 = 4.0;
     local_70.v[2] = *(float *)&this->field_0x38 + 4.0;
     if (this->m_CurPathPoint < iVar4) {
-      fVar12 = 6.0;
-      puVar10 = &(this->m_Path).m_Points[uVar9].m_Flags;
+      radius = 6.0;
+      puVar8 = &(this->m_Path).m_Points[uVar7].m_Flags;
       do {
-        iVar4 = (int)uVar9;
+        iVar4 = (int)uVar7;
         nav_path_t::GetPathPoint(&this->m_Path,iVar4,&local_80);
-        local_80.v[2] = fVar11 + local_80.v[2];
-        uVar1 = *puVar10;
+        local_80.v[2] = fVar9 + local_80.v[2];
+        uVar1 = *puVar8;
         if ((uVar1 & 4) == 0) {
           if ((uVar1 & 0x10) == 0) {
             if ((uVar1 & 0x20) == 0) {
-              pvVar7 = &colorLtBlue;
+              color = &colorLtBlue;
               if ((uVar1 >> 10 & 1) == 0) {
-                pvVar7 = &colorMagenta;
+                color = &colorMagenta;
               }
             }
             else {
-              pvVar7 = &colorRedFaded;
+              color = &colorRedFaded;
             }
           }
           else {
-            pvVar7 = &colorOrange;
+            color = &colorOrange;
           }
         }
         else {
-          pvVar7 = &colorCyan;
+          color = &colorCyan;
         }
-        G_DebugLine(&local_70,&local_80,pvVar7,0);
-        pvVar8 = pvVar7;
-        if ((iVar4 == (this->m_Path).m_NumPoints + -1) && (pvVar8 = &colorRed, (*puVar10 & 1) != 0))
-        {
-          pvVar8 = pvVar7;
+        G_DebugLine(&local_70,&local_80,color,0);
+        color_00 = color;
+        if ((iVar4 == (this->m_Path).m_NumPoints + -1) && (color_00 = &colorRed, (*puVar8 & 1) != 0)
+           ) {
+          color_00 = color;
         }
-        G_DebugCircle(&local_80,fVar12,pvVar8,0,1,1);
+        G_DebugCircle(&local_80,radius,color_00,0,1,1);
         if ((uVar1 & 0x140) != 0) {
-          G_DebugCircle(&local_80,fVar12,&colorYellow,0,1,1);
+          G_DebugCircle(&local_80,radius,&colorYellow,0,1,1);
         }
         local_70._0_8_ = CONCAT44(local_80.v[1],local_80.v[0]);
-        uVar9 = (ulonglong)(iVar4 + 1U);
-        puVar10 = puVar10 + 0xc;
+        uVar7 = (ulonglong)(iVar4 + 1U);
+        puVar8 = puVar8 + 0xc;
         local_70.v[2] = local_80.v[2];
       } while ((int)(iVar4 + 1U) < (this->m_Path).m_NumPoints);
     }
@@ -8994,8 +9007,8 @@ void __thiscall AINavigator2D::DrawPath(AINavigator2D *this,int param_1)
             pVVar5 = bfx::AreaHandle::GetEdgeEndPos(this_00,&local_8c,iVar6);
             local_60.v[0] = pVVar5->m_x;
             local_60.v[1] = pVVar5->m_y;
-            local_80.v[2] = fVar11 + local_80.v[2];
-            local_60.v[2] = fVar11 + pVVar5->m_z;
+            local_80.v[2] = fVar9 + local_80.v[2];
+            local_60.v[2] = fVar9 + pVVar5->m_z;
             G_DebugLine(&local_80,&local_60,&colorDkCyan,0);
             iVar6 = iVar6 + 1;
           } while (iVar6 < iVar4);
@@ -9069,7 +9082,7 @@ int __thiscall AINavigator2D::GetNavIndex(AINavigator2D *this)
 
 // 140CADBF0  WriteNavigator  (game/ai_navigator_2d.cpp:4023)
 
-void __thiscall AINavigator2D::WriteNavigator(AINavigator2D *this,MemoryFile *param_1)
+void __thiscall AINavigator2D::WriteNavigator(AINavigator2D *this,MemoryFile *memFile)
 
 {
   bool bVar1;
@@ -9080,47 +9093,47 @@ void __thiscall AINavigator2D::WriteNavigator(AINavigator2D *this,MemoryFile *pa
   float local_res8 [2];
   
   local_res8[0] = (float)CONCAT31(local_res8[0]._1_3_,2);
-  MemFile_WriteData(param_1,1,local_res8);
+  MemFile_WriteData(memFile,1,local_res8);
   if (*(longlong *)&this->field_0x8 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_navigator_2d.cpp",0xfba,
                        ASSERT_TYPE_ASSERT,"( m_pEnt )","%s");
   }
   local_res8[0] = (float)(int)**(short **)&this->field_0x8;
-  MemFile_WriteData(param_1,4,local_res8);
+  MemFile_WriteData(memFile,4,local_res8);
   local_res8[0] = *(float *)&this->field_0x70;
-  MemFile_WriteData(param_1,4,local_res8);
+  MemFile_WriteData(memFile,4,local_res8);
   local_res8[0] = *(float *)(*(longlong *)&this->field_0x10 + 8);
-  MemFile_WriteData(param_1,4,local_res8);
-  MemFile_WriteData(param_1,0xc,&this->field_0x30);
-  MemFile_WriteData(param_1,0xc,&this->field_0x54);
-  MemFile_WriteData(param_1,0xc,&this->field_0x18);
-  MemFile_WriteData(param_1,0xc,&this->field_0x3c);
-  MemFile_WriteData(param_1,0xc,&this->field_0x24);
-  MemFile_WriteData(param_1,0xc,&this->field_0x48);
-  MemFile_WriteData(param_1,0xc,&this->field_0x60);
-  MemFile_WriteData(param_1,0x50,&this->m_BasePathSpec);
-  MemFile_WriteData(param_1,0x50,&this->m_PathSpecOfCurPath);
+  MemFile_WriteData(memFile,4,local_res8);
+  MemFile_WriteData(memFile,0xc,&this->field_0x30);
+  MemFile_WriteData(memFile,0xc,&this->field_0x54);
+  MemFile_WriteData(memFile,0xc,&this->field_0x18);
+  MemFile_WriteData(memFile,0xc,&this->field_0x3c);
+  MemFile_WriteData(memFile,0xc,&this->field_0x24);
+  MemFile_WriteData(memFile,0xc,&this->field_0x48);
+  MemFile_WriteData(memFile,0xc,&this->field_0x60);
+  MemFile_WriteData(memFile,0x50,&this->m_BasePathSpec);
+  MemFile_WriteData(memFile,0x50,&this->m_PathSpecOfCurPath);
   local_res8[0] = *(float *)&this->field_0x74;
-  MemFile_WriteData(param_1,4,local_res8);
+  MemFile_WriteData(memFile,4,local_res8);
   local_res8[0] = *(float *)&this->field_0xc0;
-  MemFile_WriteData(param_1,4,local_res8);
+  MemFile_WriteData(memFile,4,local_res8);
   local_res8[0] = *(float *)&this->field_0x78;
-  MemFile_WriteData(param_1,4,local_res8);
+  MemFile_WriteData(memFile,4,local_res8);
   local_res8[0] = *(float *)&this->field_0x7c;
-  MemFile_WriteData(param_1,4,local_res8);
-  MemFile_WriteFloat(param_1,*(float *)&this->field_0xa0);
-  MemFile_WriteFloat(param_1,*(float *)&this->field_0xa4);
+  MemFile_WriteData(memFile,4,local_res8);
+  MemFile_WriteFloat(memFile,*(float *)&this->field_0xa0);
+  MemFile_WriteFloat(memFile,*(float *)&this->field_0xa4);
   local_res8[0] = (float)CONCAT31(local_res8[0]._1_3_,this->field_0xa8);
-  MemFile_WriteData(param_1,1,local_res8);
+  MemFile_WriteData(memFile,1,local_res8);
   local_res8[0] = (float)this->m_AllowedStances;
-  MemFile_WriteData(param_1,4,local_res8);
+  MemFile_WriteData(memFile,4,local_res8);
   local_res8[0]._0_1_ = this->m_bTeamWalkEnabled;
-  MemFile_WriteData(param_1,1,local_res8);
+  MemFile_WriteData(memFile,1,local_res8);
   local_res8[0]._0_1_ = this->field_0xa9;
-  MemFile_WriteData(param_1,1,local_res8);
+  MemFile_WriteData(memFile,1,local_res8);
   local_res8[0] = (float)CONCAT31(local_res8[0]._1_3_,this->m_bPathReevalRequested);
-  MemFile_WriteData(param_1,1,local_res8);
+  MemFile_WriteData(memFile,1,local_res8);
   bVar1 = bfx::LinkHandle::IsValid((LinkHandle *)&this->field_0xb0);
   if (bVar1) {
     local_res8[0] = (float)Nav_GetLinkID((LinkHandle *)&this->field_0xb0);
@@ -9128,47 +9141,47 @@ void __thiscall AINavigator2D::WriteNavigator(AINavigator2D *this,MemoryFile *pa
   else {
     local_res8[0] = -NAN;
   }
-  MemFile_WriteData(param_1,4,local_res8);
+  MemFile_WriteData(memFile,4,local_res8);
   puVar2 = this->m_SuppressionIDs;
   lVar5 = 4;
   do {
     local_res8[0] = (float)*puVar2;
-    MemFile_WriteData(param_1,4,local_res8);
+    MemFile_WriteData(memFile,4,local_res8);
     puVar2 = puVar2 + 1;
     lVar5 = lVar5 + -1;
   } while (lVar5 != 0);
   local_res8[0] = (float)this->m_SuppressionTimestamp;
-  MemFile_WriteData(param_1,4,local_res8);
+  MemFile_WriteData(memFile,4,local_res8);
   local_res8[0]._0_1_ = this->field_0xaa;
-  MemFile_WriteData(param_1,1,local_res8);
+  MemFile_WriteData(memFile,1,local_res8);
   local_res8[0] = (float)CONCAT31(local_res8[0]._1_3_,this->field_0xab);
-  MemFile_WriteData(param_1,1,local_res8);
+  MemFile_WriteData(memFile,1,local_res8);
   local_res8[0] = (float)this->m_CurPathPoint;
-  MemFile_WriteData(param_1,4,local_res8);
+  MemFile_WriteData(memFile,4,local_res8);
   local_res8[0] = (float)CONCAT31(local_res8[0]._1_3_,this->field_0x80);
-  MemFile_WriteData(param_1,1,local_res8);
+  MemFile_WriteData(memFile,1,local_res8);
   local_res8[0] = *(float *)&this->field_0x88;
-  MemFile_WriteData(param_1,4,local_res8);
+  MemFile_WriteData(memFile,4,local_res8);
   iVar4 = (this->m_Path).m_NumPoints;
   local_res8[0] = (float)CONCAT31(local_res8[0]._1_3_,0 < iVar4);
-  MemFile_WriteData(param_1,1,local_res8);
+  MemFile_WriteData(memFile,1,local_res8);
   if (0 < iVar4) {
     local_res8[0] = (float)(this->m_Path).m_NumPoints;
-    MemFile_WriteData(param_1,4,local_res8);
+    MemFile_WriteData(memFile,4,local_res8);
     if (0 < (this->m_Path).m_NumPoints) {
-      MemFile_WriteData(param_1,0xc,&(this->m_Path).m_LocalStartPoint);
+      MemFile_WriteData(memFile,0xc,&(this->m_Path).m_LocalStartPoint);
       if (0 < (this->m_Path).m_NumPoints) {
         pfVar3 = &(this->m_Path).m_Points[0].m_Length;
         iVar4 = 0;
         do {
-          MemFile_WriteData(param_1,0xc,(pathpoint_t *)(pfVar3 + -5));
+          MemFile_WriteData(memFile,0xc,(pathpoint_t *)(pfVar3 + -5));
           local_res8[0] = pfVar3[-2];
-          MemFile_WriteData(param_1,4,local_res8);
-          MemFile_WriteFloat(param_1,*pfVar3);
+          MemFile_WriteData(memFile,4,local_res8);
+          MemFile_WriteFloat(memFile,*pfVar3);
           local_res8[0] = pfVar3[-1];
-          MemFile_WriteData(param_1,4,local_res8);
-          MemFile_WriteFloat(param_1,pfVar3[1]);
-          MemFile_WriteFloat(param_1,pfVar3[2]);
+          MemFile_WriteData(memFile,4,local_res8);
+          MemFile_WriteFloat(memFile,pfVar3[1]);
+          MemFile_WriteFloat(memFile,pfVar3[2]);
           iVar4 = iVar4 + 1;
           pfVar3 = pfVar3 + 0xc;
         } while (iVar4 < (this->m_Path).m_NumPoints);
@@ -9204,19 +9217,19 @@ void __thiscall AINavigator2D::WriteNavigator(AINavigator2D *this,MemoryFile *pa
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-AINavigator2D * __cdecl AINavigator2D::ReadNavigator(MemoryFile *param_1,int param_2)
+AINavigator2D * __cdecl AINavigator2D::ReadNavigator(MemoryFile *memFile,int index)
 
 {
   undefined4 uVar1;
   undefined4 uVar2;
   bool bVar3;
   AINavigator *pAVar4;
-  AINavigator2D *pAVar5;
-  nav_space_s *pnVar6;
-  gentity_s *pgVar7;
-  uint *puVar8;
-  longlong lVar9;
-  float fVar10;
+  AINavigator2D *pNav;
+  nav_space_s *pnVar5;
+  gentity_s *pEnt;
+  uint *puVar6;
+  longlong lVar7;
+  float fVar8;
   undefined1 auStackY_108 [32];
   bool local_c8;
   bool local_c7 [3];
@@ -9229,9 +9242,9 @@ AINavigator2D * __cdecl AINavigator2D::ReadNavigator(MemoryFile *param_1,int par
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_108;
-  MemFile_ReadData(param_1,1,&local_c8);
-  MemFile_ReadData(param_1,4,&local_c0);
-  lVar9 = (longlong)(int)local_c0;
+  MemFile_ReadData(memFile,1,&local_c8);
+  MemFile_ReadData(memFile,4,&local_c0);
+  lVar7 = (longlong)(int)local_c0;
   if (0x7ff < local_c0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_navigator_2d.cpp",0xffd,
@@ -9243,193 +9256,193 @@ AINavigator2D * __cdecl AINavigator2D::ReadNavigator(MemoryFile *param_1,int par
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd0,
                        ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
   }
-  if (g_entities[lVar9].r.isInUse != g_entityIsInUse[lVar9]) {
+  if (g_entities[lVar7].r.isInUse != g_entityIsInUse[lVar7]) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd1,
                        ASSERT_TYPE_ASSERT,
                        "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )","%s")
     ;
   }
-  if (g_entityIsInUse[lVar9] == '\0') {
+  if (g_entityIsInUse[lVar7] == '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_navigator_2d.cpp",0xffe,
                        ASSERT_TYPE_ASSERT,"( G_IsEntityInUse( entNum ) )","%s");
   }
-  pgVar7 = g_entities + lVar9;
-  MemFile_ReadData(param_1,4,&local_bc);
-  MemFile_ReadData(param_1,4,&local_c4);
-  pAVar4 = Nav_Create2DNavigator(pgVar7,local_bc,param_2);
+  pEnt = g_entities + lVar7;
+  MemFile_ReadData(memFile,4,&local_bc);
+  MemFile_ReadData(memFile,4,&local_c4);
+  pAVar4 = Nav_Create2DNavigator(pEnt,local_bc,index);
   if (pAVar4 == (AINavigator *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_navigator_2d.cpp",0x1005,
                        ASSERT_TYPE_ASSERT,"( pNav )","%s");
   }
-  pAVar5 = (AINavigator2D *)(**(code **)(pAVar4->_padding_ + 0x250))(pAVar4);
-  if (pAVar5 == (AINavigator2D *)0x0) {
+  pNav = (AINavigator2D *)(**(code **)(pAVar4->_padding_ + 0x250))(pAVar4);
+  if (pNav == (AINavigator2D *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_navigator_2d.cpp",0x1008,
                        ASSERT_TYPE_ASSERT,"( pNav2D )","%s");
   }
-  pnVar6 = Nav_GetSpaceByEntNum(local_c4);
-  (**(code **)(*(longlong *)pAVar5 + 0x48))(pAVar5,pnVar6);
-  fVar10 = MemFile_ReadFloat(param_1);
-  *(float *)&pAVar5->field_0x30 = fVar10;
-  fVar10 = MemFile_ReadFloat(param_1);
-  *(float *)&pAVar5->field_0x34 = fVar10;
-  fVar10 = MemFile_ReadFloat(param_1);
-  *(float *)&pAVar5->field_0x38 = fVar10;
-  fVar10 = MemFile_ReadFloat(param_1);
-  *(float *)&pAVar5->field_0x54 = fVar10;
-  fVar10 = MemFile_ReadFloat(param_1);
-  *(float *)&pAVar5->field_0x58 = fVar10;
-  fVar10 = MemFile_ReadFloat(param_1);
-  *(float *)&pAVar5->field_0x5c = fVar10;
-  fVar10 = MemFile_ReadFloat(param_1);
-  *(float *)&pAVar5->field_0x18 = fVar10;
-  fVar10 = MemFile_ReadFloat(param_1);
-  *(float *)&pAVar5->field_0x1c = fVar10;
-  fVar10 = MemFile_ReadFloat(param_1);
-  *(float *)&pAVar5->field_0x20 = fVar10;
-  fVar10 = MemFile_ReadFloat(param_1);
-  *(float *)&pAVar5->field_0x3c = fVar10;
-  fVar10 = MemFile_ReadFloat(param_1);
-  *(float *)&pAVar5->field_0x40 = fVar10;
-  fVar10 = MemFile_ReadFloat(param_1);
-  *(float *)&pAVar5->field_0x44 = fVar10;
-  fVar10 = MemFile_ReadFloat(param_1);
-  *(float *)&pAVar5->field_0x24 = fVar10;
-  fVar10 = MemFile_ReadFloat(param_1);
-  *(float *)&pAVar5->field_0x28 = fVar10;
-  fVar10 = MemFile_ReadFloat(param_1);
-  *(float *)&pAVar5->field_0x2c = fVar10;
-  fVar10 = MemFile_ReadFloat(param_1);
-  *(float *)&pAVar5->field_0x48 = fVar10;
-  fVar10 = MemFile_ReadFloat(param_1);
-  *(float *)&pAVar5->field_0x4c = fVar10;
-  fVar10 = MemFile_ReadFloat(param_1);
-  *(float *)&pAVar5->field_0x50 = fVar10;
-  fVar10 = MemFile_ReadFloat(param_1);
-  *(float *)&pAVar5->field_0x60 = fVar10;
-  fVar10 = MemFile_ReadFloat(param_1);
-  *(float *)&pAVar5->field_0x64 = fVar10;
-  fVar10 = MemFile_ReadFloat(param_1);
-  *(float *)&pAVar5->field_0x68 = fVar10;
-  MemFile_ReadData(param_1,0x50,&pAVar5->m_BasePathSpec);
-  MemFile_ReadData(param_1,0x50,&pAVar5->m_PathSpecOfCurPath);
-  MemFile_ReadData(param_1,4,&local_c4);
-  *(ai_stance_e *)&pAVar5->field_0x74 = local_c4;
-  MemFile_ReadData(param_1,4,&local_c4);
-  *(ai_stance_e *)&pAVar5->field_0xc0 = local_c4;
-  MemFile_ReadData(param_1,4,&local_c4);
-  *(ai_stance_e *)&pAVar5->field_0x78 = local_c4;
-  MemFile_ReadData(param_1,4,&local_c4);
-  *(ai_stance_e *)&pAVar5->field_0x7c = local_c4;
-  fVar10 = MemFile_ReadFloat(param_1);
-  *(float *)&pAVar5->field_0xa0 = fVar10;
-  fVar10 = MemFile_ReadFloat(param_1);
-  *(float *)&pAVar5->field_0xa4 = fVar10;
-  MemFile_ReadData(param_1,1,local_c7);
-  pAVar5->field_0xa8 = local_c7[0];
-  MemFile_ReadData(param_1,4,&local_c4);
-  pAVar5->m_AllowedStances = local_c4;
-  MemFile_ReadData(param_1,1,local_c7);
-  pAVar5->m_bTeamWalkEnabled = local_c7[0];
-  MemFile_ReadData(param_1,1,local_c7);
-  pAVar5->field_0xa9 = local_c7[0];
+  pnVar5 = Nav_GetSpaceByEntNum(local_c4);
+  (**(code **)(*(longlong *)pNav + 0x48))(pNav,pnVar5);
+  fVar8 = MemFile_ReadFloat(memFile);
+  *(float *)&pNav->field_0x30 = fVar8;
+  fVar8 = MemFile_ReadFloat(memFile);
+  *(float *)&pNav->field_0x34 = fVar8;
+  fVar8 = MemFile_ReadFloat(memFile);
+  *(float *)&pNav->field_0x38 = fVar8;
+  fVar8 = MemFile_ReadFloat(memFile);
+  *(float *)&pNav->field_0x54 = fVar8;
+  fVar8 = MemFile_ReadFloat(memFile);
+  *(float *)&pNav->field_0x58 = fVar8;
+  fVar8 = MemFile_ReadFloat(memFile);
+  *(float *)&pNav->field_0x5c = fVar8;
+  fVar8 = MemFile_ReadFloat(memFile);
+  *(float *)&pNav->field_0x18 = fVar8;
+  fVar8 = MemFile_ReadFloat(memFile);
+  *(float *)&pNav->field_0x1c = fVar8;
+  fVar8 = MemFile_ReadFloat(memFile);
+  *(float *)&pNav->field_0x20 = fVar8;
+  fVar8 = MemFile_ReadFloat(memFile);
+  *(float *)&pNav->field_0x3c = fVar8;
+  fVar8 = MemFile_ReadFloat(memFile);
+  *(float *)&pNav->field_0x40 = fVar8;
+  fVar8 = MemFile_ReadFloat(memFile);
+  *(float *)&pNav->field_0x44 = fVar8;
+  fVar8 = MemFile_ReadFloat(memFile);
+  *(float *)&pNav->field_0x24 = fVar8;
+  fVar8 = MemFile_ReadFloat(memFile);
+  *(float *)&pNav->field_0x28 = fVar8;
+  fVar8 = MemFile_ReadFloat(memFile);
+  *(float *)&pNav->field_0x2c = fVar8;
+  fVar8 = MemFile_ReadFloat(memFile);
+  *(float *)&pNav->field_0x48 = fVar8;
+  fVar8 = MemFile_ReadFloat(memFile);
+  *(float *)&pNav->field_0x4c = fVar8;
+  fVar8 = MemFile_ReadFloat(memFile);
+  *(float *)&pNav->field_0x50 = fVar8;
+  fVar8 = MemFile_ReadFloat(memFile);
+  *(float *)&pNav->field_0x60 = fVar8;
+  fVar8 = MemFile_ReadFloat(memFile);
+  *(float *)&pNav->field_0x64 = fVar8;
+  fVar8 = MemFile_ReadFloat(memFile);
+  *(float *)&pNav->field_0x68 = fVar8;
+  MemFile_ReadData(memFile,0x50,&pNav->m_BasePathSpec);
+  MemFile_ReadData(memFile,0x50,&pNav->m_PathSpecOfCurPath);
+  MemFile_ReadData(memFile,4,&local_c4);
+  *(ai_stance_e *)&pNav->field_0x74 = local_c4;
+  MemFile_ReadData(memFile,4,&local_c4);
+  *(ai_stance_e *)&pNav->field_0xc0 = local_c4;
+  MemFile_ReadData(memFile,4,&local_c4);
+  *(ai_stance_e *)&pNav->field_0x78 = local_c4;
+  MemFile_ReadData(memFile,4,&local_c4);
+  *(ai_stance_e *)&pNav->field_0x7c = local_c4;
+  fVar8 = MemFile_ReadFloat(memFile);
+  *(float *)&pNav->field_0xa0 = fVar8;
+  fVar8 = MemFile_ReadFloat(memFile);
+  *(float *)&pNav->field_0xa4 = fVar8;
+  MemFile_ReadData(memFile,1,local_c7);
+  pNav->field_0xa8 = local_c7[0];
+  MemFile_ReadData(memFile,4,&local_c4);
+  pNav->m_AllowedStances = local_c4;
+  MemFile_ReadData(memFile,1,local_c7);
+  pNav->m_bTeamWalkEnabled = local_c7[0];
+  MemFile_ReadData(memFile,1,local_c7);
+  pNav->field_0xa9 = local_c7[0];
   if (local_c8 < 2) {
-    pAVar5->m_bPathReevalRequested = false;
+    pNav->m_bPathReevalRequested = false;
   }
   else {
-    MemFile_ReadData(param_1,1,&local_c8);
-    pAVar5->m_bPathReevalRequested = local_c8;
+    MemFile_ReadData(memFile,1,&local_c8);
+    pNav->m_bPathReevalRequested = local_c8;
   }
-  MemFile_ReadData(param_1,4,&local_c4);
+  MemFile_ReadData(memFile,4,&local_c4);
   if (-1 < (int)local_c4) {
-    Nav_GetLinkByID(local_c4,(LinkHandle *)&pAVar5->field_0xb0);
-    bVar3 = bfx::LinkHandle::IsValid((LinkHandle *)&pAVar5->field_0xb0);
+    Nav_GetLinkByID(local_c4,(LinkHandle *)&pNav->field_0xb0);
+    bVar3 = bfx::LinkHandle::IsValid((LinkHandle *)&pNav->field_0xb0);
     if (!bVar3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_navigator_2d.cpp",0x102e,
                          ASSERT_TYPE_ASSERT,"( pNav2D->m_hLink.IsValid() )","%s");
     }
   }
-  puVar8 = pAVar5->m_SuppressionIDs;
-  lVar9 = 4;
+  puVar6 = pNav->m_SuppressionIDs;
+  lVar7 = 4;
   do {
-    MemFile_ReadData(param_1,4,&local_c4);
-    *puVar8 = local_c4;
-    puVar8 = puVar8 + 1;
-    lVar9 = lVar9 + -1;
-  } while (lVar9 != 0);
-  MemFile_ReadData(param_1,4,&local_c4);
-  pAVar5->m_SuppressionTimestamp = local_c4;
-  MemFile_ReadData(param_1,1,&local_c8);
-  pAVar5->field_0xaa = local_c8;
-  MemFile_ReadData(param_1,1,&local_c8);
-  pAVar5->field_0xab = local_c8;
-  MemFile_ReadData(param_1,4,&local_c4);
-  pAVar5->m_CurPathPoint = local_c4;
-  *(uint *)&pAVar5->field_0x84 = local_c0;
-  MemFile_ReadData(param_1,1,&local_c8);
-  pAVar5->field_0x80 = local_c8;
-  MemFile_ReadData(param_1,4,&local_c4);
-  *(ai_stance_e *)&pAVar5->field_0x88 = local_c4;
-  Nav_GetSpaceUp(*(nav_space_s **)&pAVar5->field_0x10,&local_b8);
-  uVar1 = (pAVar5->m_BasePathSpec).m_obstacleMode;
-  local_a8.m_areaUsageFlags = (pAVar5->m_BasePathSpec).m_areaUsageFlags;
-  local_a8.m_areaPenaltyFlags = (pAVar5->m_BasePathSpec).m_areaPenaltyFlags;
-  local_a8.m_linkUsageFlags = (pAVar5->m_BasePathSpec).m_linkUsageFlags;
-  local_a8.m_usePathSharingPenalty = (pAVar5->m_BasePathSpec).m_usePathSharingPenalty;
-  local_a8._21_3_ = *(undefined3 *)&(pAVar5->m_BasePathSpec).field_0x15;
-  local_a8.m_pathSharingPenalty = (pAVar5->m_BasePathSpec).m_pathSharingPenalty;
-  local_a8.m_maxPathSharingPenalty = (pAVar5->m_BasePathSpec).m_maxPathSharingPenalty;
-  local_a8.m_maxSearchDist = (pAVar5->m_BasePathSpec).m_maxSearchDist;
-  local_a8.m_penaltyTable.m_mode = (pAVar5->m_BasePathSpec).m_penaltyTable.m_mode;
+    MemFile_ReadData(memFile,4,&local_c4);
+    *puVar6 = local_c4;
+    puVar6 = puVar6 + 1;
+    lVar7 = lVar7 + -1;
+  } while (lVar7 != 0);
+  MemFile_ReadData(memFile,4,&local_c4);
+  pNav->m_SuppressionTimestamp = local_c4;
+  MemFile_ReadData(memFile,1,&local_c8);
+  pNav->field_0xaa = local_c8;
+  MemFile_ReadData(memFile,1,&local_c8);
+  pNav->field_0xab = local_c8;
+  MemFile_ReadData(memFile,4,&local_c4);
+  pNav->m_CurPathPoint = local_c4;
+  *(uint *)&pNav->field_0x84 = local_c0;
+  MemFile_ReadData(memFile,1,&local_c8);
+  pNav->field_0x80 = local_c8;
+  MemFile_ReadData(memFile,4,&local_c4);
+  *(ai_stance_e *)&pNav->field_0x88 = local_c4;
+  Nav_GetSpaceUp(*(nav_space_s **)&pNav->field_0x10,&local_b8);
+  uVar1 = (pNav->m_BasePathSpec).m_obstacleMode;
+  local_a8.m_areaUsageFlags = (pNav->m_BasePathSpec).m_areaUsageFlags;
+  local_a8.m_areaPenaltyFlags = (pNav->m_BasePathSpec).m_areaPenaltyFlags;
+  local_a8.m_linkUsageFlags = (pNav->m_BasePathSpec).m_linkUsageFlags;
+  local_a8.m_usePathSharingPenalty = (pNav->m_BasePathSpec).m_usePathSharingPenalty;
+  local_a8._21_3_ = *(undefined3 *)&(pNav->m_BasePathSpec).field_0x15;
+  local_a8.m_pathSharingPenalty = (pNav->m_BasePathSpec).m_pathSharingPenalty;
+  local_a8.m_maxPathSharingPenalty = (pNav->m_BasePathSpec).m_maxPathSharingPenalty;
+  local_a8.m_maxSearchDist = (pNav->m_BasePathSpec).m_maxSearchDist;
+  local_a8.m_penaltyTable.m_mode = (pNav->m_BasePathSpec).m_penaltyTable.m_mode;
   local_a8.m_penaltyTable.m_perFlagPenalties._0_8_ =
-       *(undefined8 *)(pAVar5->m_BasePathSpec).m_penaltyTable.m_perFlagPenalties;
+       *(undefined8 *)(pNav->m_BasePathSpec).m_penaltyTable.m_perFlagPenalties;
   local_a8.m_penaltyTable.m_perFlagPenalties._8_8_ =
-       *(undefined8 *)((pAVar5->m_BasePathSpec).m_penaltyTable.m_perFlagPenalties + 8);
+       *(undefined8 *)((pNav->m_BasePathSpec).m_penaltyTable.m_perFlagPenalties + 8);
   local_a8.m_penaltyTable.m_perFlagPenalties._16_8_ =
-       *(undefined8 *)((pAVar5->m_BasePathSpec).m_penaltyTable.m_perFlagPenalties + 0x10);
+       *(undefined8 *)((pNav->m_BasePathSpec).m_penaltyTable.m_perFlagPenalties + 0x10);
   local_a8.m_penaltyTable.m_perFlagPenalties._24_8_ =
-       *(undefined8 *)((pAVar5->m_BasePathSpec).m_penaltyTable.m_perFlagPenalties + 0x18);
-  local_a8._72_8_ = *(undefined8 *)&(pAVar5->m_BasePathSpec).m_penaltyTable.m_fixedPointDenominator;
+       *(undefined8 *)((pNav->m_BasePathSpec).m_penaltyTable.m_perFlagPenalties + 0x18);
+  local_a8._72_8_ = *(undefined8 *)&(pNav->m_BasePathSpec).m_penaltyTable.m_fixedPointDenominator;
   local_a8.m_obstacleMode = uVar1;
-  if (pAVar5->field_0xab != '\0') {
-    uVar2 = (pAVar5->m_PathSpecOfCurPath).m_obstacleMode;
-    local_a8.m_areaUsageFlags = (pAVar5->m_PathSpecOfCurPath).m_areaUsageFlags;
-    local_a8.m_areaPenaltyFlags = (pAVar5->m_PathSpecOfCurPath).m_areaPenaltyFlags;
-    local_a8.m_linkUsageFlags = (pAVar5->m_PathSpecOfCurPath).m_linkUsageFlags;
-    local_a8.m_usePathSharingPenalty = (pAVar5->m_PathSpecOfCurPath).m_usePathSharingPenalty;
-    local_a8._21_3_ = *(undefined3 *)&(pAVar5->m_PathSpecOfCurPath).field_0x15;
-    local_a8.m_pathSharingPenalty = (pAVar5->m_PathSpecOfCurPath).m_pathSharingPenalty;
-    local_a8.m_maxPathSharingPenalty = (pAVar5->m_PathSpecOfCurPath).m_maxPathSharingPenalty;
-    local_a8.m_maxSearchDist = (pAVar5->m_PathSpecOfCurPath).m_maxSearchDist;
-    local_a8.m_penaltyTable.m_mode = (pAVar5->m_PathSpecOfCurPath).m_penaltyTable.m_mode;
+  if (pNav->field_0xab != '\0') {
+    uVar2 = (pNav->m_PathSpecOfCurPath).m_obstacleMode;
+    local_a8.m_areaUsageFlags = (pNav->m_PathSpecOfCurPath).m_areaUsageFlags;
+    local_a8.m_areaPenaltyFlags = (pNav->m_PathSpecOfCurPath).m_areaPenaltyFlags;
+    local_a8.m_linkUsageFlags = (pNav->m_PathSpecOfCurPath).m_linkUsageFlags;
+    local_a8.m_usePathSharingPenalty = (pNav->m_PathSpecOfCurPath).m_usePathSharingPenalty;
+    local_a8._21_3_ = *(undefined3 *)&(pNav->m_PathSpecOfCurPath).field_0x15;
+    local_a8.m_pathSharingPenalty = (pNav->m_PathSpecOfCurPath).m_pathSharingPenalty;
+    local_a8.m_maxPathSharingPenalty = (pNav->m_PathSpecOfCurPath).m_maxPathSharingPenalty;
+    local_a8.m_maxSearchDist = (pNav->m_PathSpecOfCurPath).m_maxSearchDist;
+    local_a8.m_penaltyTable.m_mode = (pNav->m_PathSpecOfCurPath).m_penaltyTable.m_mode;
     local_a8.m_penaltyTable.m_perFlagPenalties._0_8_ =
-         *(undefined8 *)(pAVar5->m_PathSpecOfCurPath).m_penaltyTable.m_perFlagPenalties;
+         *(undefined8 *)(pNav->m_PathSpecOfCurPath).m_penaltyTable.m_perFlagPenalties;
     local_a8.m_penaltyTable.m_perFlagPenalties._8_8_ =
-         *(undefined8 *)((pAVar5->m_PathSpecOfCurPath).m_penaltyTable.m_perFlagPenalties + 8);
+         *(undefined8 *)((pNav->m_PathSpecOfCurPath).m_penaltyTable.m_perFlagPenalties + 8);
     local_a8.m_penaltyTable.m_perFlagPenalties._16_8_ =
-         *(undefined8 *)((pAVar5->m_PathSpecOfCurPath).m_penaltyTable.m_perFlagPenalties + 0x10);
+         *(undefined8 *)((pNav->m_PathSpecOfCurPath).m_penaltyTable.m_perFlagPenalties + 0x10);
     local_a8.m_penaltyTable.m_perFlagPenalties._24_8_ =
-         *(undefined8 *)((pAVar5->m_PathSpecOfCurPath).m_penaltyTable.m_perFlagPenalties + 0x18);
+         *(undefined8 *)((pNav->m_PathSpecOfCurPath).m_penaltyTable.m_perFlagPenalties + 0x18);
     local_a8._72_8_ =
-         *(undefined8 *)&(pAVar5->m_PathSpecOfCurPath).m_penaltyTable.m_fixedPointDenominator;
+         *(undefined8 *)&(pNav->m_PathSpecOfCurPath).m_penaltyTable.m_fixedPointDenominator;
     local_a8.m_obstacleMode = uVar2;
   }
   local_a8.m_obstacleBlockageFlags = 1;
   Nav_GetClosestVerticalPos
-            ((vec3_t *)&pAVar5->field_0x30,&local_b8,*(uint *)&pAVar5->field_0x70,
-             *(SpaceHandle **)&pAVar5->field_0x10,&local_a8,&local_58,&pAVar5->m_hCurArea);
-  MemFile_ReadData(param_1,1,&local_c8);
+            ((vec3_t *)&pNav->field_0x30,&local_b8,*(uint *)&pNav->field_0x70,
+             *(SpaceHandle **)&pNav->field_0x10,&local_a8,&local_58,&pNav->m_hCurArea);
+  MemFile_ReadData(memFile,1,&local_c8);
   if (local_c8 == false) {
-    bfx::AreaHandle::operator=(&pAVar5->m_hGoalArea,&pAVar5->m_hCurArea);
+    bfx::AreaHandle::operator=(&pNav->m_hGoalArea,&pNav->m_hCurArea);
   }
   else {
-    ReadPath(pAVar5,param_1);
+    ReadPath(pNav,memFile);
   }
-  return pAVar5;
+  return pNav;
 }
 
 
@@ -9476,7 +9489,7 @@ void __thiscall nav_path_t::Reset(nav_path_t *this)
 
 // 140CA4D50  GetPathPoint  (game/ai_navigator_2d.cpp:4204)
 
-void __thiscall nav_path_t::GetPathPoint(nav_path_t *this,int param_1,vec3_t *param_2)
+void __thiscall nav_path_t::GetPathPoint(nav_path_t *this,int iPoint,vec3_t *outPoint)
 
 {
   nav_space_s *pnVar1;
@@ -9487,7 +9500,7 @@ void __thiscall nav_path_t::GetPathPoint(nav_path_t *this,int param_1,vec3_t *pa
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_navigator_2d.cpp",0x106d,
                        ASSERT_TYPE_ASSERT,"(m_pSpace)","%s");
   }
-  if ((uint)this->m_NumPoints <= (uint)param_1) {
+  if ((uint)this->m_NumPoints <= (uint)iPoint) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_navigator_2d.cpp",0x106e,
                        ASSERT_TYPE_ASSERT,"(unsigned)( iPoint ) < (unsigned)( m_NumPoints )",
@@ -9496,9 +9509,9 @@ void __thiscall nav_path_t::GetPathPoint(nav_path_t *this,int param_1,vec3_t *pa
   pnVar1 = this->m_pSpace;
   pnVar2 = Nav_GetDefaultSpace();
   if (pnVar2 == pnVar1) {
-    param_2->v[0] = this->m_Points[param_1].m_LocalPos.v[0];
-    param_2->v[1] = this->m_Points[param_1].m_LocalPos.v[1];
-    param_2->v[2] = this->m_Points[param_1].m_LocalPos.v[2];
+    outPoint->v[0] = this->m_Points[iPoint].m_LocalPos.v[0];
+    outPoint->v[1] = this->m_Points[iPoint].m_LocalPos.v[1];
+    outPoint->v[2] = this->m_Points[iPoint].m_LocalPos.v[2];
   }
   else {
     if (0x7ff < (uint)pnVar1->parentEntNum) {
@@ -9509,7 +9522,7 @@ void __thiscall nav_path_t::GetPathPoint(nav_path_t *this,int param_1,vec3_t *pa
                          "m_pSpace->parentEntNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)")
       ;
     }
-    Nav_SpaceConvertLocalToWorld(this->m_pSpace,&this->m_Points[param_1].m_LocalPos,param_2);
+    Nav_SpaceConvertLocalToWorld(this->m_pSpace,&this->m_Points[iPoint].m_LocalPos,outPoint);
   }
   return;
 }
@@ -9517,37 +9530,37 @@ void __thiscall nav_path_t::GetPathPoint(nav_path_t *this,int param_1,vec3_t *pa
 
 // 140CA2560  GetLinkForPathPoint  (game/ai_navigator_2d.cpp:4220)
 
-bool __thiscall nav_path_t::GetLinkForPathPoint(nav_path_t *this,int param_1,LinkHandle *param_2)
+bool __thiscall nav_path_t::GetLinkForPathPoint(nav_path_t *this,int iPoint,LinkHandle *phOutLink)
 
 {
   bool bVar1;
   
-  if ((uint)this->m_NumPoints <= (uint)param_1) {
+  if ((uint)this->m_NumPoints <= (uint)iPoint) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_navigator_2d.cpp",0x107d,
                        ASSERT_TYPE_ASSERT,"(unsigned)( iPoint ) < (unsigned)( m_NumPoints )",
                        "iPoint doesn\'t index m_NumPoints\n\t%i not in [0, %i)");
   }
-  if (param_2 == (LinkHandle *)0x0) {
+  if (phOutLink == (LinkHandle *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_navigator_2d.cpp",0x107e,
                        ASSERT_TYPE_ASSERT,"(phOutLink)","%s");
   }
-  bVar1 = Nav_GetLinkByID(this->m_Points[param_1].m_LinkID,param_2);
+  bVar1 = Nav_GetLinkByID(this->m_Points[iPoint].m_LinkID,phOutLink);
   return bVar1;
 }
 
 
 // 140CA3C40  GetNextLinkPathPoint  (game/ai_navigator_2d.cpp:4228)
 
-int __thiscall nav_path_t::GetNextLinkPathPoint(nav_path_t *this,int param_1)
+int __thiscall nav_path_t::GetNextLinkPathPoint(nav_path_t *this,int iCurPoint)
 
 {
   uint *puVar1;
   ulonglong uVar2;
   ulonglong uVar3;
   
-  uVar2 = (ulonglong)param_1;
+  uVar2 = (ulonglong)iCurPoint;
   if ((longlong)uVar2 < (longlong)this->m_NumPoints) {
     puVar1 = &this->m_Points[uVar2].m_Flags;
     uVar3 = uVar2;
@@ -9566,7 +9579,7 @@ int __thiscall nav_path_t::GetNextLinkPathPoint(nav_path_t *this,int param_1)
 
 // 140CACF90  TrimLeadingPathPoints  (game/ai_navigator_2d.cpp:4239)
 
-void __thiscall nav_path_t::TrimLeadingPathPoints(nav_path_t *this,int param_1)
+void __thiscall nav_path_t::TrimLeadingPathPoints(nav_path_t *this,int newFirstPathPoint)
 
 {
   bool bVar1;
@@ -9577,20 +9590,20 @@ void __thiscall nav_path_t::TrimLeadingPathPoints(nav_path_t *this,int param_1)
   int iVar5;
   ulonglong uVar6;
   
-  uVar6 = (ulonglong)param_1;
+  uVar6 = (ulonglong)newFirstPathPoint;
   if (this->m_NumPoints < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_navigator_2d.cpp",0x1090,
                        ASSERT_TYPE_ASSERT,"(m_NumPoints > 0)","%s");
   }
-  if ((uint)param_1 < (uint)this->m_NumPoints) {
-    if (param_1 != 0) {
+  if ((uint)newFirstPathPoint < (uint)this->m_NumPoints) {
+    if (newFirstPathPoint != 0) {
       iVar3 = 0;
       (this->m_LocalStartPoint).v[0] = this->m_Points[uVar6 - 1].m_LocalPos.v[0];
       (this->m_LocalStartPoint).v[1] = this->m_Points[uVar6 - 1].m_LocalPos.v[1];
       (this->m_LocalStartPoint).v[2] = this->m_Points[uVar6 - 1].m_LocalPos.v[2];
       iVar2 = this->m_NumPoints;
-      if (param_1 < iVar2) {
+      if (newFirstPathPoint < iVar2) {
         do {
           CopyPathPoint(this,this->m_Points + (int)uVar6,this->m_Points + iVar3);
           iVar2 = this->m_NumPoints;
@@ -9635,36 +9648,35 @@ void __thiscall nav_path_t::TrimLeadingPathPoints(nav_path_t *this,int param_1)
 
 // 140C9E300  CopyPathPoint  (game/ai_navigator_2d.cpp:4268)
 
-void __thiscall
-nav_path_t::CopyPathPoint(nav_path_t *this,pathpoint_t *param_1,pathpoint_t *param_2)
+void __thiscall nav_path_t::CopyPathPoint(nav_path_t *this,pathpoint_t *pSrc,pathpoint_t *pDest)
 
 {
-  if (param_1 == (pathpoint_t *)0x0) {
+  if (pSrc == (pathpoint_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_navigator_2d.cpp",0x10ad,
                        ASSERT_TYPE_ASSERT,"( pSrc )","%s");
   }
-  if (param_2 == (pathpoint_t *)0x0) {
+  if (pDest == (pathpoint_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_navigator_2d.cpp",0x10ae,
                        ASSERT_TYPE_ASSERT,"( pDest )","%s");
   }
-  (param_2->m_LocalPos).v[0] = (param_1->m_LocalPos).v[0];
-  (param_2->m_LocalPos).v[1] = (param_1->m_LocalPos).v[1];
-  (param_2->m_LocalPos).v[2] = (param_1->m_LocalPos).v[2];
-  bfx::AreaHandle::operator=(&param_2->m_hArea,&param_1->m_hArea);
-  param_2->m_Flags = param_1->m_Flags;
-  param_2->m_LinkID = param_1->m_LinkID;
-  param_2->m_Length = param_1->m_Length;
-  param_2->m_CornerAngle = param_1->m_CornerAngle;
-  param_2->m_TightQuartersRemainingLength = param_1->m_TightQuartersRemainingLength;
+  (pDest->m_LocalPos).v[0] = (pSrc->m_LocalPos).v[0];
+  (pDest->m_LocalPos).v[1] = (pSrc->m_LocalPos).v[1];
+  (pDest->m_LocalPos).v[2] = (pSrc->m_LocalPos).v[2];
+  bfx::AreaHandle::operator=(&pDest->m_hArea,&pSrc->m_hArea);
+  pDest->m_Flags = pSrc->m_Flags;
+  pDest->m_LinkID = pSrc->m_LinkID;
+  pDest->m_Length = pSrc->m_Length;
+  pDest->m_CornerAngle = pSrc->m_CornerAngle;
+  pDest->m_TightQuartersRemainingLength = pSrc->m_TightQuartersRemainingLength;
   return;
 }
 
 
 // 140C9D060  AppendPathPoints  (game/ai_navigator_2d.cpp:4283)
 
-int __thiscall nav_path_t::AppendPathPoints(nav_path_t *this,pathpoint_t *param_1,int param_2)
+int __thiscall nav_path_t::AppendPathPoints(nav_path_t *this,pathpoint_t *pPoints,int numPoints)
 
 {
   uint *puVar1;
@@ -9673,68 +9685,68 @@ int __thiscall nav_path_t::AppendPathPoints(nav_path_t *this,pathpoint_t *param_
   float fVar4;
   bool bVar5;
   longlong lVar6;
+  int numPoints_00;
   int iVar7;
-  int iVar8;
-  float *pfVar9;
-  int iVar10;
-  float fVar11;
+  float *pfVar8;
+  int iVar9;
+  float fVar10;
   
-  iVar8 = 0;
+  iVar7 = 0;
   bVar5 = true;
-  iVar10 = 0;
-  if (param_2 < 1) {
+  iVar9 = 0;
+  if (numPoints < 1) {
     return 0;
   }
-  pfVar9 = (param_1->m_LocalPos).v + 1;
-  fVar11 = 1.0;
+  pfVar8 = (pPoints->m_LocalPos).v + 1;
+  fVar10 = 1.0;
   do {
-    iVar7 = this->m_NumPoints;
-    if (0x13 < iVar7) {
-      return iVar10;
+    numPoints_00 = this->m_NumPoints;
+    if (0x13 < numPoints_00) {
+      return iVar9;
     }
-    if ((iVar8 != 0) ||
-       (fVar2 = this->m_Points[(longlong)iVar7 + -1].m_LocalPos.v[0] - pfVar9[-1],
-       fVar3 = this->m_Points[(longlong)iVar7 + -1].m_LocalPos.v[1] - *pfVar9,
-       fVar4 = this->m_Points[(longlong)iVar7 + -1].m_LocalPos.v[2] - pfVar9[1],
-       fVar11 <= fVar2 * fVar2 + fVar3 * fVar3 + fVar4 * fVar4)) {
+    if ((iVar7 != 0) ||
+       (fVar2 = this->m_Points[(longlong)numPoints_00 + -1].m_LocalPos.v[0] - pfVar8[-1],
+       fVar3 = this->m_Points[(longlong)numPoints_00 + -1].m_LocalPos.v[1] - *pfVar8,
+       fVar4 = this->m_Points[(longlong)numPoints_00 + -1].m_LocalPos.v[2] - pfVar8[1],
+       fVar10 <= fVar2 * fVar2 + fVar3 * fVar3 + fVar4 * fVar4)) {
       if ((bVar5) &&
-         (((this->m_Points[(longlong)iVar7 + -1].m_LocalPos.v[0] == pfVar9[-1] &&
-           (this->m_Points[(longlong)iVar7 + -1].m_LocalPos.v[1] == *pfVar9)) &&
-          (this->m_Points[(longlong)iVar7 + -1].m_LocalPos.v[2] == pfVar9[1])))) {
-        Nav_PrintPath("Current path points: (local space):",this->m_Points,iVar7);
-        Nav_PrintPath("Extended path points:",param_1,param_2);
+         (((this->m_Points[(longlong)numPoints_00 + -1].m_LocalPos.v[0] == pfVar8[-1] &&
+           (this->m_Points[(longlong)numPoints_00 + -1].m_LocalPos.v[1] == *pfVar8)) &&
+          (this->m_Points[(longlong)numPoints_00 + -1].m_LocalPos.v[2] == pfVar8[1])))) {
+        Nav_PrintPath("Current path points: (local space):",this->m_Points,numPoints_00);
+        Nav_PrintPath("Extended path points:",pPoints,numPoints);
         lVar6 = (longlong)this->m_NumPoints;
-        if (((this->m_Points[lVar6 + -1].m_LocalPos.v[0] == pfVar9[-1]) &&
-            (this->m_Points[lVar6 + -1].m_LocalPos.v[1] == *pfVar9)) &&
-           (this->m_Points[lVar6 + -1].m_LocalPos.v[2] == pfVar9[1])) {
+        if (((this->m_Points[lVar6 + -1].m_LocalPos.v[0] == pfVar8[-1]) &&
+            (this->m_Points[lVar6 + -1].m_LocalPos.v[1] == *pfVar8)) &&
+           (this->m_Points[lVar6 + -1].m_LocalPos.v[2] == pfVar8[1])) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_navigator_2d.cpp",
                              0x10e4,ASSERT_TYPE_ASSERT,
                              "( !Vec3Compare( pPoints[ iPoint ].m_LocalPos, m_Points[ m_NumPoints - 1 ].m_LocalPos ) )"
                              ,"Duped path point.  See console for details.");
         }
-        iVar7 = this->m_NumPoints;
+        numPoints_00 = this->m_NumPoints;
       }
       bVar5 = false;
-      CopyPathPoint(this,param_1 + iVar8,this->m_Points + iVar7);
+      CopyPathPoint(this,pPoints + iVar7,this->m_Points + numPoints_00);
       this->m_NumPoints = this->m_NumPoints + 1;
-      iVar10 = iVar10 + 1;
+      iVar9 = iVar9 + 1;
     }
-    else if (this->m_Points[(longlong)iVar7 + -1].m_LinkID == -1) {
-      if ((pfVar9[3] == -NAN) || (((uint)pfVar9[2] & 2) == 0)) {
-        Nav_PrintPath("Current path points: (local space):",this->m_Points,iVar7);
-        Nav_PrintPath("Extended path points:",param_1,param_2);
+    else if (this->m_Points[(longlong)numPoints_00 + -1].m_LinkID == -1) {
+      if ((pfVar8[3] == -NAN) || (((uint)pfVar8[2] & 2) == 0)) {
+        Nav_PrintPath("Current path points: (local space):",this->m_Points,numPoints_00);
+        Nav_PrintPath("Extended path points:",pPoints,numPoints);
       }
       else {
-        this->m_Points[(longlong)iVar7 + -1].m_LinkID = (int)pfVar9[3];
+        this->m_Points[(longlong)numPoints_00 + -1].m_LinkID = (int)pfVar8[3];
         puVar1 = &this->m_Points[(longlong)this->m_NumPoints + -1].m_Flags;
-        *puVar1 = *puVar1 | (uint)pfVar9[2];
+        *puVar1 = *puVar1 | (uint)pfVar8[2];
       }
     }
-    iVar8 = iVar8 + 1;
-    pfVar9 = pfVar9 + 0xc;
-    if (param_2 <= iVar8) {
-      return iVar10;
+    iVar7 = iVar7 + 1;
+    pfVar8 = pfVar8 + 0xc;
+    if (numPoints <= iVar7) {
+      return iVar9;
     }
   } while( true );
 }
@@ -9745,7 +9757,7 @@ int __thiscall nav_path_t::AppendPathPoints(nav_path_t *this,pathpoint_t *param_
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __thiscall nav_path_t::GetDir(nav_path_t *this,int param_1,vec3_t *param_2)
+void __thiscall nav_path_t::GetDir(nav_path_t *this,int iPoint,vec3_t *outDir)
 
 {
   undefined1 auVar1 [16];
@@ -9766,76 +9778,77 @@ void __thiscall nav_path_t::GetDir(nav_path_t *this,int param_1,vec3_t *param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_navigator_2d.cpp",0x10f5,
                        ASSERT_TYPE_ASSERT,"( m_NumPoints > 0 )","%s");
   }
-  GetPathPoint(this,param_1,&local_68);
-  if (param_1 == 0) {
+  GetPathPoint(this,iPoint,&local_68);
+  if (iPoint == 0) {
     Nav_SpaceConvertLocalToWorld(this->m_pSpace,&this->m_LocalStartPoint,&local_58);
     fVar2 = local_68.v[2] - local_58.v[2];
     fVar6 = local_68.v[0] - local_58.v[0];
     fVar3 = local_68.v[1] - local_58.v[1];
   }
   else {
-    GetPathPoint(this,param_1 + -1,&local_48);
+    GetPathPoint(this,iPoint + -1,&local_48);
     fVar2 = local_68.v[2] - local_48.v[2];
     fVar6 = local_68.v[0] - local_48.v[0];
     fVar3 = local_68.v[1] - local_48.v[1];
   }
-  param_2->v[0] = fVar6;
-  param_2->v[1] = fVar3;
-  param_2->v[2] = fVar2;
-  fVar6 = param_2->v[1];
-  fVar3 = param_2->v[0];
+  outDir->v[0] = fVar6;
+  outDir->v[1] = fVar3;
+  outDir->v[2] = fVar2;
+  fVar6 = outDir->v[1];
+  fVar3 = outDir->v[0];
   auVar5 = ZEXT416((uint)SQRT(fVar3 * fVar3 + fVar6 * fVar6 + fVar2 * fVar2));
   auVar1 = vcmpss_avx(auVar5,ZEXT416(0x80000000),2);
   auVar1 = vblendvps_avx(auVar5,SUB6416(ZEXT464(0x3f800000),0),auVar1);
   fVar4 = 1.0 / auVar1._0_4_;
-  param_2->v[0] = fVar3 * fVar4;
-  param_2->v[2] = fVar2 * fVar4;
-  param_2->v[1] = fVar6 * fVar4;
+  outDir->v[0] = fVar3 * fVar4;
+  outDir->v[2] = fVar2 * fVar4;
+  outDir->v[1] = fVar6 * fVar4;
   return;
 }
 
 
 // 140CA19A0  GetCornerCurrentAngle  (game/ai_navigator_2d.cpp:4364)
 
-float __thiscall AINavigator2D::GetCornerCurrentAngle(AINavigator2D *this,int param_1)
+float __thiscall AINavigator2D::GetCornerCurrentAngle(AINavigator2D *this,int cornerIndex)
 
 {
-  if ((uint)(this->m_Path).m_NumPoints <= (uint)param_1) {
+  if ((uint)(this->m_Path).m_NumPoints <= (uint)cornerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_navigator_2d.cpp",0x110d,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( cornerIndex ) < (unsigned)( m_Path.m_NumPoints )",
                        "cornerIndex doesn\'t index m_Path.m_NumPoints\n\t%i not in [0, %i)");
   }
-  return (this->m_Path).m_Points[param_1].m_CornerAngle;
+  return (this->m_Path).m_Points[cornerIndex].m_CornerAngle;
 }
 
 
 // 140CAB3F0  SetCornerCurrentAngle  (game/ai_navigator_2d.cpp:4372)
 
-void __thiscall AINavigator2D::SetCornerCurrentAngle(AINavigator2D *this,int param_1,float param_2)
+void __thiscall
+AINavigator2D::SetCornerCurrentAngle(AINavigator2D *this,int cornerIndex,float currentAngle)
 
 {
-  if ((uint)(this->m_Path).m_NumPoints <= (uint)param_1) {
+  if ((uint)(this->m_Path).m_NumPoints <= (uint)cornerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_navigator_2d.cpp",0x1115,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( cornerIndex ) < (unsigned)( m_Path.m_NumPoints )",
                        "cornerIndex doesn\'t index m_Path.m_NumPoints\n\t%i not in [0, %i)");
   }
-  if (((uint)param_2 & 0x7f800000) == 0x7f800000) {
+  if (((uint)currentAngle & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_navigator_2d.cpp",0x1116,
                        ASSERT_TYPE_ASSERT,"( !IS_NAN( currentAngle ) )","%s");
   }
-  (this->m_Path).m_Points[param_1].m_CornerAngle = param_2;
+  (this->m_Path).m_Points[cornerIndex].m_CornerAngle = currentAngle;
   return;
 }
 
 
 // 140CAE160  WritePath  (game/ai_navigator_2d.cpp:4380)
 
-void __thiscall AINavigator2D::WritePath(AINavigator2D *this,MemoryFile *param_1)
+void __thiscall AINavigator2D::WritePath(AINavigator2D *this,MemoryFile *memFile)
 
 {
   float *pfVar1;
@@ -9843,21 +9856,21 @@ void __thiscall AINavigator2D::WritePath(AINavigator2D *this,MemoryFile *param_1
   float local_res8 [2];
   
   local_res8[0] = (float)(this->m_Path).m_NumPoints;
-  MemFile_WriteData(param_1,4,local_res8);
+  MemFile_WriteData(memFile,4,local_res8);
   if (0 < (this->m_Path).m_NumPoints) {
-    MemFile_WriteData(param_1,0xc,&(this->m_Path).m_LocalStartPoint);
+    MemFile_WriteData(memFile,0xc,&(this->m_Path).m_LocalStartPoint);
     iVar2 = 0;
     if (0 < (this->m_Path).m_NumPoints) {
       pfVar1 = &(this->m_Path).m_Points[0].m_Length;
       do {
-        MemFile_WriteData(param_1,0xc,(pathpoint_t *)(pfVar1 + -5));
+        MemFile_WriteData(memFile,0xc,(pathpoint_t *)(pfVar1 + -5));
         local_res8[0] = pfVar1[-2];
-        MemFile_WriteData(param_1,4,local_res8);
-        MemFile_WriteFloat(param_1,*pfVar1);
+        MemFile_WriteData(memFile,4,local_res8);
+        MemFile_WriteFloat(memFile,*pfVar1);
         local_res8[0] = pfVar1[-1];
-        MemFile_WriteData(param_1,4,local_res8);
-        MemFile_WriteFloat(param_1,pfVar1[1]);
-        MemFile_WriteFloat(param_1,pfVar1[2]);
+        MemFile_WriteData(memFile,4,local_res8);
+        MemFile_WriteFloat(memFile,pfVar1[1]);
+        MemFile_WriteFloat(memFile,pfVar1[2]);
         iVar2 = iVar2 + 1;
         pfVar1 = pfVar1 + 0xc;
       } while (iVar2 < (this->m_Path).m_NumPoints);
@@ -9872,7 +9885,7 @@ void __thiscall AINavigator2D::WritePath(AINavigator2D *this,MemoryFile *param_1
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl AINavigator2D::ReadPath(AINavigator2D *param_1,MemoryFile *param_2)
+void __cdecl AINavigator2D::ReadPath(AINavigator2D *pNav,MemoryFile *memFile)
 
 {
   undefined1 auVar1 [16];
@@ -9880,14 +9893,14 @@ void __cdecl AINavigator2D::ReadPath(AINavigator2D *param_1,MemoryFile *param_2)
   SegmentType SVar3;
   SurfaceSegment *this;
   AreaHandle *pAVar4;
-  int iVar5;
-  float *pfVar6;
-  uint *puVar7;
-  int iVar8;
-  float fVar9;
-  undefined1 auVar10 [16];
+  int iPoint;
+  float *pfVar5;
+  uint *puVar6;
+  int iVar7;
+  float fVar8;
+  undefined1 auVar9 [16];
+  undefined1 auVar10 [64];
   undefined1 auVar11 [64];
-  undefined1 auVar12 [64];
   undefined1 auStackY_198 [32];
   ProbeSpec local_158;
   float local_154;
@@ -9906,75 +9919,75 @@ void __cdecl AINavigator2D::ReadPath(AINavigator2D *param_1,MemoryFile *param_2)
   
   local_e0 = 0xfffffffffffffffe;
   local_88 = __security_cookie ^ (ulonglong)auStackY_198;
-  nav_path_t::Reset(&param_1->m_Path);
-  MemFile_ReadData(param_2,4,&local_154);
-  (param_1->m_Path).m_NumPoints = (int)local_154;
-  (param_1->m_Path).m_pSpace = *(nav_space_s **)&param_1->field_0x10;
+  nav_path_t::Reset(&pNav->m_Path);
+  MemFile_ReadData(memFile,4,&local_154);
+  (pNav->m_Path).m_NumPoints = (int)local_154;
+  (pNav->m_Path).m_pSpace = *(nav_space_s **)&pNav->field_0x10;
   if ((int)local_154 < 1) {
-    bfx::AreaHandle::operator=(&param_1->m_hGoalArea,&param_1->m_hCurArea);
+    bfx::AreaHandle::operator=(&pNav->m_hGoalArea,&pNav->m_hCurArea);
   }
   else {
-    fVar9 = MemFile_ReadFloat(param_2);
-    (param_1->m_Path).m_LocalStartPoint.v[0] = fVar9;
-    fVar9 = MemFile_ReadFloat(param_2);
-    (param_1->m_Path).m_LocalStartPoint.v[1] = fVar9;
-    fVar9 = MemFile_ReadFloat(param_2);
-    (param_1->m_Path).m_LocalStartPoint.v[2] = fVar9;
-    iVar8 = 0;
-    if (0 < (param_1->m_Path).m_NumPoints) {
-      pfVar6 = (param_1->m_Path).m_Points[0].m_LocalPos.v + 2;
+    fVar8 = MemFile_ReadFloat(memFile);
+    (pNav->m_Path).m_LocalStartPoint.v[0] = fVar8;
+    fVar8 = MemFile_ReadFloat(memFile);
+    (pNav->m_Path).m_LocalStartPoint.v[1] = fVar8;
+    fVar8 = MemFile_ReadFloat(memFile);
+    (pNav->m_Path).m_LocalStartPoint.v[2] = fVar8;
+    iVar7 = 0;
+    if (0 < (pNav->m_Path).m_NumPoints) {
+      pfVar5 = (pNav->m_Path).m_Points[0].m_LocalPos.v + 2;
       do {
-        fVar9 = MemFile_ReadFloat(param_2);
-        pfVar6[-2] = fVar9;
-        fVar9 = MemFile_ReadFloat(param_2);
-        pfVar6[-1] = fVar9;
-        fVar9 = MemFile_ReadFloat(param_2);
-        *pfVar6 = fVar9;
-        MemFile_ReadData(param_2,4,&local_154);
-        pfVar6[1] = local_154;
-        fVar9 = MemFile_ReadFloat(param_2);
-        pfVar6[3] = fVar9;
-        MemFile_ReadData(param_2,4,&local_158);
-        pfVar6[2] = (float)local_158.m_probeType;
-        fVar9 = MemFile_ReadFloat(param_2);
-        pfVar6[4] = fVar9;
-        fVar9 = MemFile_ReadFloat(param_2);
-        pfVar6[5] = fVar9;
-        iVar8 = iVar8 + 1;
-        pfVar6 = pfVar6 + 0xc;
-      } while (iVar8 < (param_1->m_Path).m_NumPoints);
+        fVar8 = MemFile_ReadFloat(memFile);
+        pfVar5[-2] = fVar8;
+        fVar8 = MemFile_ReadFloat(memFile);
+        pfVar5[-1] = fVar8;
+        fVar8 = MemFile_ReadFloat(memFile);
+        *pfVar5 = fVar8;
+        MemFile_ReadData(memFile,4,&local_154);
+        pfVar5[1] = local_154;
+        fVar8 = MemFile_ReadFloat(memFile);
+        pfVar5[3] = fVar8;
+        MemFile_ReadData(memFile,4,&local_158);
+        pfVar5[2] = (float)local_158.m_probeType;
+        fVar8 = MemFile_ReadFloat(memFile);
+        pfVar5[4] = fVar8;
+        fVar8 = MemFile_ReadFloat(memFile);
+        pfVar5[5] = fVar8;
+        iVar7 = iVar7 + 1;
+        pfVar5 = pfVar5 + 0xc;
+      } while (iVar7 < (pNav->m_Path).m_NumPoints);
     }
-    bfx::SpaceHandle::SpaceHandle(&local_150,*(SpaceHandle **)&param_1->field_0x10);
-    iVar5 = 0;
-    iVar8 = (param_1->m_Path).m_NumPoints;
-    if (0 < iVar8) {
-      puVar7 = &(param_1->m_Path).m_Points[0].m_Flags;
-      auVar12 = ZEXT464(0x80000000);
-      auVar11 = ZEXT464(0x3f800000);
-      fVar9 = 6.0;
+    bfx::SpaceHandle::SpaceHandle(&local_150,*(SpaceHandle **)&pNav->field_0x10);
+    iPoint = 0;
+    iVar7 = (pNav->m_Path).m_NumPoints;
+    if (0 < iVar7) {
+      puVar6 = &(pNav->m_Path).m_Points[0].m_Flags;
+      auVar11 = ZEXT464(0x80000000);
+      auVar10 = ZEXT464(0x3f800000);
+      fVar8 = 6.0;
       do {
-        if ((iVar5 == 0) || ((*puVar7 & 4) != 0)) {
-          nav_path_t::GetPathPoint(&param_1->m_Path,iVar5,&local_98);
+        if ((iPoint == 0) || ((*puVar6 & 4) != 0)) {
+          nav_path_t::GetPathPoint(&pNav->m_Path,iPoint,&local_98);
           local_128.m_x = local_98.v[0];
           local_128.m_y = local_98.v[1];
           local_128.m_z = local_98.v[2];
-          pAVar4 = bfx::GetClosestArea(&local_c8,&local_150,&local_128,*(uint *)&param_1->field_0x70
-                                       ,&param_1->m_PathSpecOfCurPath);
-          bfx::AreaHandle::operator=(&(param_1->m_Path).m_Points[iVar5].m_hArea,pAVar4);
+          pAVar4 = bfx::GetClosestArea(&local_c8,&local_150,&local_128,*(uint *)&pNav->field_0x70,
+                                       &pNav->m_PathSpecOfCurPath);
+          bfx::AreaHandle::operator=(&(pNav->m_Path).m_Points[iPoint].m_hArea,pAVar4);
           bfx::AreaHandle::~AreaHandle(&local_c8);
         }
         else {
-          nav_path_t::GetPathPoint(&param_1->m_Path,iVar5,&local_b8);
+          nav_path_t::GetPathPoint(&pNav->m_Path,iPoint,&local_b8);
           local_138.m_z = local_b8.v[2];
-          nav_path_t::GetPathPoint(&param_1->m_Path,iVar5 + -1,&local_a8);
+          nav_path_t::GetPathPoint(&pNav->m_Path,iPoint + -1,&local_a8);
           local_148.m_x = local_b8.v[0] - local_a8.v[0];
           local_148.m_y = local_b8.v[1] - local_a8.v[1];
           fVar2 = local_b8.v[2] - local_a8.v[2];
-          auVar10 = ZEXT416((uint)SQRT(local_148.m_y * local_148.m_y + local_148.m_x * local_148.m_x
-                                       + fVar2 * fVar2));
-          auVar1 = vcmpss_avx(auVar10,auVar12._0_16_,2);
-          auVar1 = vblendvps_avx(auVar10,auVar11._0_16_,auVar1);
-          local_148.m_z = auVar11._0_4_ / auVar1._0_4_;
+          auVar9 = ZEXT416((uint)SQRT(local_148.m_y * local_148.m_y + local_148.m_x * local_148.m_x
+                                      + fVar2 * fVar2));
+          auVar1 = vcmpss_avx(auVar9,auVar11._0_16_,2);
+          auVar1 = vblendvps_avx(auVar9,auVar10._0_16_,auVar1);
+          local_148.m_z = auVar10._0_4_ / auVar1._0_4_;
           local_148.m_x = local_148.m_z * local_148.m_x;
           local_148.m_y = local_148.m_z * local_148.m_y;
           local_148.m_z = local_148.m_z * fVar2;
@@ -9985,8 +9998,8 @@ void __cdecl AINavigator2D::ReadPath(AINavigator2D *param_1,MemoryFile *param_2)
           local_118.m_generatePath = false;
           bfx::PolylinePathRCPtr::PolylinePathRCPtr(&local_118.m_path);
           local_118.m_generatePath = true;
-          bfx::NavProbe(&local_150,&local_138,&local_148,fVar9,*(uint *)&param_1->field_0x70,
-                        &param_1->m_PathSpecOfCurPath,&local_158,&local_118);
+          bfx::NavProbe(&local_150,&local_138,&local_148,fVar8,*(uint *)&pNav->field_0x70,
+                        &pNav->m_PathSpecOfCurPath,&local_158,&local_118);
           SVar3 = bfx::PolylinePathRCPtr::GetSegmentType(&local_118.m_path,0);
           if (SVar3 != SURFACE_SEGMENT) {
                     /* WARNING: Subroutine does not return */
@@ -10001,18 +10014,17 @@ void __cdecl AINavigator2D::ReadPath(AINavigator2D *param_1,MemoryFile *param_2)
                                0x116e,ASSERT_TYPE_ASSERT,"(pSegment)","%s");
           }
           pAVar4 = bfx::SurfaceSegment::GetArea(this,&local_d8);
-          bfx::AreaHandle::operator=(&(param_1->m_Path).m_Points[iVar5].m_hArea,pAVar4);
+          bfx::AreaHandle::operator=(&(pNav->m_Path).m_Points[iPoint].m_hArea,pAVar4);
           bfx::AreaHandle::~AreaHandle(&local_d8);
           bfx::PolylinePathRCPtr::~PolylinePathRCPtr(&local_118.m_path);
           bfx::AreaHandle::~AreaHandle(&local_118.m_endArea);
         }
-        iVar5 = iVar5 + 1;
-        puVar7 = puVar7 + 0xc;
-        iVar8 = (param_1->m_Path).m_NumPoints;
-      } while (iVar5 < iVar8);
+        iPoint = iPoint + 1;
+        puVar6 = puVar6 + 0xc;
+        iVar7 = (pNav->m_Path).m_NumPoints;
+      } while (iPoint < iVar7);
     }
-    bfx::AreaHandle::operator=
-              (&param_1->m_hGoalArea,&(param_1->m_Path).m_Points[iVar8 + -1].m_hArea);
+    bfx::AreaHandle::operator=(&pNav->m_hGoalArea,&(pNav->m_Path).m_Points[iVar7 + -1].m_hArea);
     bfx::SpaceHandle::~SpaceHandle(&local_150);
   }
   return;

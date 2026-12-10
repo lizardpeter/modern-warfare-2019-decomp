@@ -7,7 +7,7 @@
 /* WARNING: Removing unreachable block (ram,0x00014222a158) */
 /* WARNING: Enum "GfxWarningType": Some values do not have unique names */
 
-void __cdecl R_DebugAlloc(void **param_1,int param_2,char *param_3)
+void __cdecl R_DebugAlloc(void **memPtr,int size,char *name)
 
 {
   int iVar1;
@@ -15,22 +15,22 @@ void __cdecl R_DebugAlloc(void **param_1,int param_2,char *param_3)
   void *pvVar3;
   
   lVar2 = s_inDebugAlloc;
-  if (param_1 == (void **)0x0) {
+  if (memPtr == (void **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_debug_alloc.cpp",0x11,
                        ASSERT_TYPE_ASSERT,"(memPtr)","%s");
   }
-  if (*param_1 != (void *)0x0) {
+  if (*memPtr != (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_debug_alloc.cpp",0x12,
                        ASSERT_TYPE_ASSERT,"(!*memPtr)","%s");
   }
-  if (param_2 < 1) {
+  if (size < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_debug_alloc.cpp",0x13,
                        ASSERT_TYPE_ASSERT,"(size > 0)","%s");
   }
-  if (((longlong)param_2 & 3U) == 0) {
+  if (((longlong)size & 3U) == 0) {
     LOCK();
     s_inDebugAlloc = s_inDebugAlloc + 1;
     UNLOCK();
@@ -40,14 +40,14 @@ void __cdecl R_DebugAlloc(void **param_1,int param_2,char *param_3)
                          ASSERT_TYPE_ASSERT,"(Sys_InterlockedIncrement( &s_inDebugAlloc ) > 0)","%s"
                         );
     }
-    pvVar3 = Mem_Virtual_TryAlloc((longlong)param_2,param_3,TRACK_DEBUG);
-    *param_1 = pvVar3;
+    pvVar3 = Mem_Virtual_TryAlloc((longlong)size,name,TRACK_DEBUG);
+    *memPtr = pvVar3;
     LOCK();
     iVar1 = s_inDebugAlloc + -1;
     UNLOCK();
     if (-1 < s_inDebugAlloc + -1) {
       s_inDebugAlloc = iVar1;
-      if (*param_1 == (void *)0x0) {
+      if (*memPtr == (void *)0x0) {
         R_WarnOncePerFrame(R_WARN_DEBUG_ALLOC);
       }
       return;
@@ -66,12 +66,12 @@ void __cdecl R_DebugAlloc(void **param_1,int param_2,char *param_3)
 
 // 14222A300  R_DebugFree  (gfx_d3d/r_debug_alloc.cpp:34)
 
-void __cdecl R_DebugFree(void **param_1)
+void __cdecl R_DebugFree(void **dataPtr)
 
 {
-  if (*param_1 != (void *)0x0) {
-    Mem_Virtual_Free(*param_1);
-    *param_1 = (void *)0x0;
+  if (*dataPtr != (void *)0x0) {
+    Mem_Virtual_Free(*dataPtr);
+    *dataPtr = (void *)0x0;
   }
   return;
 }

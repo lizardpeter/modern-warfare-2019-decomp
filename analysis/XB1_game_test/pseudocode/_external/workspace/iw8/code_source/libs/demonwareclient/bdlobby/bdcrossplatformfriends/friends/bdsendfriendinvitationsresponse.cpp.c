@@ -130,53 +130,53 @@ uint __thiscall bdSendFriendInvitationsResponse::getNumErrors(bdSendFriendInvita
 // 1435CDB10  getPending  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcrossplatformfriends/friends/bdsendfriendinvitationsresponse.cpp:45)
 
 bdUserAccountID * __thiscall
-bdSendFriendInvitationsResponse::getPending(bdSendFriendInvitationsResponse *this,uint param_1)
+bdSendFriendInvitationsResponse::getPending(bdSendFriendInvitationsResponse *this,uint index)
 
 {
-  bdHandleAssert(param_1 < (this->m_pending).m_size,"index < m_pending.getSize()",
+  bdHandleAssert(index < (this->m_pending).m_size,"index < m_pending.getSize()",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdcrossplatformfriends\\friends\\bdsendfriendinvitationsresponse.cpp"
                  ,"bdSendFriendInvitationsResponse::getPending",0x2e,"getPending index out of range"
                 );
-  bdHandleAssert(param_1 < (this->m_pending).m_size,"i < m_size",
+  bdHandleAssert(index < (this->m_pending).m_size,"i < m_size",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizearray.inl"
                  ,"bdStructFixedSizeArray<class bdStructUserAccountID,100>::operator []",0x4d,
                  "i is out of range");
-  return (bdUserAccountID *)((this->m_pending).m_elements + param_1);
+  return (bdUserAccountID *)((this->m_pending).m_elements + index);
 }
 
 
 // 1435CDA10  getFriended  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcrossplatformfriends/friends/bdsendfriendinvitationsresponse.cpp:50)
 
 bdUserAccountID * __thiscall
-bdSendFriendInvitationsResponse::getFriended(bdSendFriendInvitationsResponse *this,uint param_1)
+bdSendFriendInvitationsResponse::getFriended(bdSendFriendInvitationsResponse *this,uint index)
 
 {
-  bdHandleAssert(param_1 < (this->m_friended).m_size,"index < m_friended.getSize()",
+  bdHandleAssert(index < (this->m_friended).m_size,"index < m_friended.getSize()",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdcrossplatformfriends\\friends\\bdsendfriendinvitationsresponse.cpp"
                  ,"bdSendFriendInvitationsResponse::getFriended",0x33,
                  "getFriended index out of range");
-  bdHandleAssert(param_1 < (this->m_friended).m_size,"i < m_size",
+  bdHandleAssert(index < (this->m_friended).m_size,"i < m_size",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizearray.inl"
                  ,"bdStructFixedSizeArray<class bdStructUserAccountID,100>::operator []",0x4d,
                  "i is out of range");
-  return (bdUserAccountID *)((this->m_friended).m_elements + param_1);
+  return (bdUserAccountID *)((this->m_friended).m_elements + index);
 }
 
 
 // 1435CD910  getError  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcrossplatformfriends/friends/bdsendfriendinvitationsresponse.cpp:55)
 
 bdCrossPlatformFriendsErrorUser * __thiscall
-bdSendFriendInvitationsResponse::getError(bdSendFriendInvitationsResponse *this,uint param_1)
+bdSendFriendInvitationsResponse::getError(bdSendFriendInvitationsResponse *this,uint index)
 
 {
-  bdHandleAssert(param_1 < (this->m_errors).m_size,"index < m_errors.getSize()",
+  bdHandleAssert(index < (this->m_errors).m_size,"index < m_errors.getSize()",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdcrossplatformfriends\\friends\\bdsendfriendinvitationsresponse.cpp"
                  ,"bdSendFriendInvitationsResponse::getError",0x38,"getError index out of range");
-  bdHandleAssert(param_1 < (this->m_errors).m_size,"i < m_size",
+  bdHandleAssert(index < (this->m_errors).m_size,"i < m_size",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizearray.inl"
                  ,"bdStructFixedSizeArray<class bdCrossPlatformFriendsErrorUser,100>::operator []",
                  0x4d,"i is out of range");
-  return (this->m_errors).m_elements + param_1;
+  return (this->m_errors).m_elements + index;
 }
 
 
@@ -232,13 +232,13 @@ void __thiscall bdSendFriendInvitationsResponse::reset(bdSendFriendInvitationsRe
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 bool __cdecl
-readJSONUsers(bdJSONDeserializer *param_1,char *param_2,
-             bdStructFixedSizeArray<bdStructUserAccountID,100> *param_3)
+readJSONUsers(bdJSONDeserializer *rootObjectDeserializer,char *key,
+             bdStructFixedSizeArray<bdStructUserAccountID,100> *users)
 
 {
   uint uVar1;
   bool bVar2;
-  uint uVar3;
+  uint index;
   bdUserAccountID *this;
   undefined1 auStackY_138 [32];
   ulong64 local_108;
@@ -254,9 +254,9 @@ readJSONUsers(bdJSONDeserializer *param_1,char *param_2,
   local_c0 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStackY_138;
   bdJSONDeserializer::bdJSONDeserializer(&local_e0);
-  bVar2 = bdJSONDeserializer::getArray(param_1,param_2,&local_e0);
+  bVar2 = bdJSONDeserializer::getArray(rootObjectDeserializer,key,&local_e0);
   if (bVar2) {
-    uVar3 = 0;
+    index = 0;
     if (local_e0.m_count != 0) {
       bVar2 = true;
       do {
@@ -269,7 +269,7 @@ LAB_1435ce09f:
           bVar2 = false;
         }
         else {
-          bVar2 = bdJSONDeserializer::getObject(&local_e0,uVar3,&local_100);
+          bVar2 = bdJSONDeserializer::getObject(&local_e0,index,&local_100);
           if (!bVar2) goto LAB_1435ce09f;
           bVar2 = bdJSONDeserializer::getUInt64(&local_100,"userID",&local_108);
           if (!bVar2) goto LAB_1435ce09f;
@@ -280,14 +280,14 @@ LAB_1435ce09f:
         if (bVar2 != false) {
           bdStructUserAccountID::bdStructUserAccountID
                     ((bdStructUserAccountID *)local_b8,&local_108,&local_70.field_0x18);
-          bdHandleAssert(param_3->m_size < 100,"canPushBack()",
+          bdHandleAssert(users->m_size < 100,"canPushBack()",
                          "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizearray.inl"
                          ,"bdStructFixedSizeArray<class bdStructUserAccountID,100>::pushBack",0x40,
                          "No more capacity for pushBack");
-          uVar1 = param_3->m_size;
+          uVar1 = users->m_size;
           if (uVar1 < 100) {
-            this = (bdUserAccountID *)(param_3->m_elements + uVar1);
-            param_3->m_size = uVar1 + 1;
+            this = (bdUserAccountID *)(users->m_elements + uVar1);
+            users->m_size = uVar1 + 1;
             bdUserAccountID::operator=(this,(bdUserAccountID *)local_b8);
             bdReferencable::operator=
                       ((bdReferencable *)
@@ -301,8 +301,8 @@ LAB_1435ce09f:
           bdReferencable::~bdReferencable((bdReferencable *)(local_78 + 8));
         }
         bdJSONDeserializer::~bdJSONDeserializer(&local_100);
-        uVar3 = uVar3 + 1;
-      } while (uVar3 < local_e0.m_count);
+        index = index + 1;
+      } while (index < local_e0.m_count);
     }
   }
   bdJSONDeserializer::~bdJSONDeserializer(&local_e0);
@@ -316,13 +316,13 @@ LAB_1435ce09f:
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 bool __cdecl
-readJSONErrorUsers(bdJSONDeserializer *param_1,char *param_2,
-                  bdStructFixedSizeArray<bdCrossPlatformFriendsErrorUser,100> *param_3)
+readJSONErrorUsers(bdJSONDeserializer *rootObjectDeserializer,char *key,
+                  bdStructFixedSizeArray<bdCrossPlatformFriendsErrorUser,100> *errorUsers)
 
 {
   uint uVar1;
   bool bVar2;
-  uint uVar3;
+  uint index;
   bdUserAccountID *this;
   undefined1 auStackY_198 [32];
   uint local_168 [2];
@@ -340,9 +340,9 @@ readJSONErrorUsers(bdJSONDeserializer *param_1,char *param_2,
   local_118 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStackY_198;
   bdJSONDeserializer::bdJSONDeserializer(&local_138);
-  bVar2 = bdJSONDeserializer::getArray(param_1,param_2,&local_138);
+  bVar2 = bdJSONDeserializer::getArray(rootObjectDeserializer,key,&local_138);
   if (bVar2) {
-    uVar3 = 0;
+    index = 0;
     if (local_138.m_count != 0) {
       bVar2 = true;
       do {
@@ -364,7 +364,7 @@ LAB_1435cdddf:
           bVar2 = false;
         }
         else {
-          bVar2 = bdJSONDeserializer::getObject(&local_138,uVar3,&local_158);
+          bVar2 = bdJSONDeserializer::getObject(&local_138,index,&local_158);
           if (!bVar2) goto LAB_1435cdddf;
           bVar2 = bdJSONDeserializer::getUInt64(&local_158,"userID",&local_160);
           if (!bVar2) goto LAB_1435cdddf;
@@ -380,15 +380,15 @@ LAB_1435cdddf:
           bdCrossPlatformFriendsErrorUser::bdCrossPlatformFriendsErrorUser
                     ((bdCrossPlatformFriendsErrorUser *)local_108,
                      (bdUserAccountID *)(local_c0 + 0x18),local_168[0]);
-          bdHandleAssert(param_3->m_size < 100,"canPushBack()",
+          bdHandleAssert(errorUsers->m_size < 100,"canPushBack()",
                          "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizearray.inl"
                          ,
                          "bdStructFixedSizeArray<class bdCrossPlatformFriendsErrorUser,100>::pushBack"
                          ,0x40,"No more capacity for pushBack");
-          uVar1 = param_3->m_size;
+          uVar1 = errorUsers->m_size;
           if (uVar1 < 100) {
-            this = (bdUserAccountID *)(param_3->m_elements + uVar1);
-            param_3->m_size = uVar1 + 1;
+            this = (bdUserAccountID *)(errorUsers->m_elements + uVar1);
+            errorUsers->m_size = uVar1 + 1;
             bdUserAccountID::operator=(this,(bdUserAccountID *)local_108);
             bdReferencable::operator=
                       ((bdReferencable *)
@@ -406,8 +406,8 @@ LAB_1435cdddf:
           bdReferencable::~bdReferencable(&local_70);
         }
         bdJSONDeserializer::~bdJSONDeserializer(&local_158);
-        uVar3 = uVar3 + 1;
-      } while (uVar3 < local_138.m_count);
+        index = index + 1;
+      } while (index < local_138.m_count);
     }
   }
   bdJSONDeserializer::~bdJSONDeserializer(&local_138);
@@ -422,7 +422,7 @@ LAB_1435cdddf:
 
 bdHandleStatus __thiscall
 bdSendFriendInvitationsResponse::handleReplySuccess
-          (bdSendFriendInvitationsResponse *this,bdRESTResponseMessage *param_1)
+          (bdSendFriendInvitationsResponse *this,bdRESTResponseMessage *reply)
 
 {
   bool bVar1;
@@ -430,7 +430,7 @@ bdSendFriendInvitationsResponse::handleReplySuccess
   bdJSONDeserializer local_30;
   
   bdJSONDeserializer::bdJSONDeserializer(&local_30);
-  bdRESTResponseMessage::getBodyAsJSON(param_1,&local_30);
+  bdRESTResponseMessage::getBodyAsJSON(reply,&local_30);
   bVar1 = bdJSONDeserializer::getString(&local_30,"context",(this->m_context).m_buffer,0x10);
   if (bVar1) {
     bVar1 = readJSONUsers(&local_30,"pending",&this->m_pending);

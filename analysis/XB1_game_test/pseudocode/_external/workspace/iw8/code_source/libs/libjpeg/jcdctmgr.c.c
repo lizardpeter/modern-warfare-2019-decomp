@@ -2,7 +2,7 @@
 
 // 143869BB0  start_pass_fdctmgr  (<external>/workspace/iw8/code_source/libs/libjpeg/jcdctmgr.c:55)
 
-void __cdecl start_pass_fdctmgr(jpeg_compress_struct *param_1)
+void __cdecl start_pass_fdctmgr(jpeg_compress_struct *cinfo)
 
 {
   longlong lVar1;
@@ -48,10 +48,10 @@ void __cdecl start_pass_fdctmgr(jpeg_compress_struct *param_1)
   double dVar40;
   double dVar41;
   
-  pjVar8 = param_1->fdct;
+  pjVar8 = cinfo->fdct;
   iVar21 = 0;
-  if (0 < param_1->num_components) {
-    piVar22 = &param_1->comp_info->quant_tbl_no;
+  if (0 < cinfo->num_components) {
+    piVar22 = &cinfo->comp_info->quant_tbl_no;
     dVar35 = 0.125;
     dVar36 = 0.09011997777179934;
     dVar37 = 0.09567085808222033;
@@ -61,19 +61,19 @@ void __cdecl start_pass_fdctmgr(jpeg_compress_struct *param_1)
     dVar41 = 0.4530637236410742;
     do {
       uVar6 = *piVar22;
-      if ((3 < uVar6) || (param_1->quant_tbl_ptrs[(int)uVar6] == (JQUANT_TBL *)0x0)) {
-        param_1->err->msg_code = 0x34;
-        (param_1->err->msg_parm).i[0] = uVar6;
-        (*param_1->err->error_exit)((jpeg_common_struct *)param_1);
+      if ((3 < uVar6) || (cinfo->quant_tbl_ptrs[(int)uVar6] == (JQUANT_TBL *)0x0)) {
+        cinfo->err->msg_code = 0x34;
+        (cinfo->err->msg_parm).i[0] = uVar6;
+        (*cinfo->err->error_exit)((jpeg_common_struct *)cinfo);
       }
-      JVar7 = param_1->dct_method;
-      pJVar9 = param_1->quant_tbl_ptrs[(int)uVar6];
+      JVar7 = cinfo->dct_method;
+      pJVar9 = cinfo->quant_tbl_ptrs[(int)uVar6];
       if (JVar7 == JDCT_ISLOW) {
         p_Var15 = (&pjVar8[1].forward_DCT)[(int)uVar6];
         if (p_Var15 ==
             (_func___cdecl_void_jpeg_compress_struct_ptr_jpeg_component_info_ptr_uchar_ptr_ptr_short_64__ptr_uint_uint_uint
              *)0x0) {
-          p_Var15 = (*param_1->mem->alloc_small)((jpeg_common_struct *)param_1,1,0x100);
+          p_Var15 = (*cinfo->mem->alloc_small)((jpeg_common_struct *)cinfo,1,0x100);
           (&pjVar8[1].forward_DCT)[(int)uVar6] = p_Var15;
         }
         lVar20 = 0;
@@ -122,7 +122,7 @@ void __cdecl start_pass_fdctmgr(jpeg_compress_struct *param_1)
         if (p_Var15 ==
             (_func___cdecl_void_jpeg_compress_struct_ptr_jpeg_component_info_ptr_uchar_ptr_ptr_short_64__ptr_uint_uint_uint
              *)0x0) {
-          p_Var15 = (*param_1->mem->alloc_small)((jpeg_common_struct *)param_1,1,0x100);
+          p_Var15 = (*cinfo->mem->alloc_small)((jpeg_common_struct *)cinfo,1,0x100);
           (&pjVar8[1].forward_DCT)[(int)uVar6] = p_Var15;
         }
         if (((p_Var15 < (_func___cdecl_void_jpeg_compress_struct_ptr_jpeg_component_info_ptr_uchar_ptr_ptr_short_64__ptr_uint_uint_uint
@@ -209,7 +209,7 @@ void __cdecl start_pass_fdctmgr(jpeg_compress_struct *param_1)
       else if (JVar7 == JDCT_FLOAT) {
         p_Var14 = (&pjVar8[4].start_pass)[(int)uVar6];
         if (p_Var14 == (_func___cdecl_void_jpeg_compress_struct_ptr *)0x0) {
-          p_Var14 = (*param_1->mem->alloc_small)((jpeg_common_struct *)param_1,1,0x100);
+          p_Var14 = (*cinfo->mem->alloc_small)((jpeg_common_struct *)cinfo,1,0x100);
           (&pjVar8[4].start_pass)[(int)uVar6] = p_Var14;
         }
         pdVar19 = aanscalefactor;
@@ -238,12 +238,12 @@ void __cdecl start_pass_fdctmgr(jpeg_compress_struct *param_1)
         } while ((longlong)pdVar19 < 0x1447509c0);
       }
       else {
-        param_1->err->msg_code = 0x30;
-        (*param_1->err->error_exit)((jpeg_common_struct *)param_1);
+        cinfo->err->msg_code = 0x30;
+        (*cinfo->err->error_exit)((jpeg_common_struct *)cinfo);
       }
       iVar21 = iVar21 + 1;
       piVar22 = piVar22 + 0x18;
-    } while (iVar21 < param_1->num_components);
+    } while (iVar21 < cinfo->num_components);
   }
   return;
 }
@@ -255,8 +255,8 @@ void __cdecl start_pass_fdctmgr(jpeg_compress_struct *param_1)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __cdecl
-forward_DCT(jpeg_compress_struct *param_1,jpeg_component_info *param_2,uchar **param_3,
-           short (*param_4) [64],uint param_5,uint param_6,uint param_7)
+forward_DCT(jpeg_compress_struct *cinfo,jpeg_component_info *compptr,uchar **sample_data,
+           short (*coef_blocks) [64],uint start_row,uint start_col,uint num_blocks)
 
 {
   _func___cdecl_void_jpeg_compress_struct_ptr *p_Var1;
@@ -276,18 +276,18 @@ forward_DCT(jpeg_compress_struct *param_1,jpeg_component_info *param_2,uchar **p
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStack_158;
-  p_Var1 = param_1->fdct[1].start_pass;
-  if (param_7 != 0) {
-    psVar9 = *param_4 + 2;
-    uVar10 = (ulonglong)param_7;
-    lVar11 = (longlong)(&param_1->fdct[1].forward_DCT)[param_2->quant_tbl_no] -
+  p_Var1 = cinfo->fdct[1].start_pass;
+  if (num_blocks != 0) {
+    psVar9 = *coef_blocks + 2;
+    uVar10 = (ulonglong)num_blocks;
+    lVar11 = (longlong)(&cinfo->fdct[1].forward_DCT)[compptr->quant_tbl_no] -
              (longlong)&stack0xfffffffffffffecc;
     do {
       lVar13 = 2;
       piVar8 = (int *)&stack0xfffffffffffffec8;
-      ppuVar12 = param_3 + (ulonglong)param_5 + 2;
+      ppuVar12 = sample_data + (ulonglong)start_row + 2;
       do {
-        pbVar6 = ppuVar12[-2] + param_6;
+        pbVar6 = ppuVar12[-2] + start_col;
         *piVar8 = *pbVar6 - 0x80;
         piVar8[1] = pbVar6[1] - 0x80;
         piVar8[2] = pbVar6[2] - 0x80;
@@ -297,7 +297,7 @@ forward_DCT(jpeg_compress_struct *param_1,jpeg_component_info *param_2,uchar **p
         piVar8[6] = pbVar6[6] - 0x80;
         puVar2 = ppuVar12[-1];
         piVar8[7] = pbVar6[7] - 0x80;
-        pbVar6 = puVar2 + param_6;
+        pbVar6 = puVar2 + start_col;
         piVar8[8] = *pbVar6 - 0x80;
         piVar8[9] = pbVar6[1] - 0x80;
         piVar8[10] = pbVar6[2] - 0x80;
@@ -307,7 +307,7 @@ forward_DCT(jpeg_compress_struct *param_1,jpeg_component_info *param_2,uchar **p
         piVar8[0xe] = pbVar6[6] - 0x80;
         puVar2 = *ppuVar12;
         piVar8[0xf] = pbVar6[7] - 0x80;
-        pbVar6 = puVar2 + param_6;
+        pbVar6 = puVar2 + start_col;
         piVar8[0x10] = *pbVar6 - 0x80;
         piVar8[0x11] = pbVar6[1] - 0x80;
         piVar8[0x12] = pbVar6[2] - 0x80;
@@ -315,7 +315,7 @@ forward_DCT(jpeg_compress_struct *param_1,jpeg_component_info *param_2,uchar **p
         piVar8[0x14] = pbVar6[4] - 0x80;
         piVar8[0x15] = pbVar6[5] - 0x80;
         piVar8[0x16] = pbVar6[6] - 0x80;
-        pbVar7 = ppuVar12[1] + param_6;
+        pbVar7 = ppuVar12[1] + start_col;
         piVar8[0x17] = pbVar6[7] - 0x80;
         ppuVar12 = ppuVar12 + 4;
         piVar8[0x18] = *pbVar7 - 0x80;
@@ -505,7 +505,7 @@ forward_DCT(jpeg_compress_struct *param_1,jpeg_component_info *param_2,uchar **p
         psVar9 = psVar9 + 8;
         lVar13 = lVar13 + -1;
       } while (lVar13 != 0);
-      param_6 = param_6 + 8;
+      start_col = start_col + 8;
       uVar10 = uVar10 - 1;
     } while (uVar10 != 0);
   }
@@ -523,8 +523,8 @@ forward_DCT(jpeg_compress_struct *param_1,jpeg_component_info *param_2,uchar **p
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 
 void __cdecl
-forward_DCT_float(jpeg_compress_struct *param_1,jpeg_component_info *param_2,uchar **param_3,
-                 short (*param_4) [64],uint param_5,uint param_6,uint param_7)
+forward_DCT_float(jpeg_compress_struct *cinfo,jpeg_component_info *compptr,uchar **sample_data,
+                 short (*coef_blocks) [64],uint start_row,uint start_col,uint num_blocks)
 
 {
   float *pfVar1;
@@ -571,18 +571,18 @@ forward_DCT_float(jpeg_compress_struct *param_1,jpeg_component_info *param_2,uch
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)afStackY_198;
-  p_Var5 = param_1->fdct[3].forward_DCT;
-  psVar6 = (short *)(&param_1->fdct[4].start_pass)[param_2->quant_tbl_no];
-  if (param_7 != 0) {
+  p_Var5 = cinfo->fdct[3].forward_DCT;
+  psVar6 = (short *)(&cinfo->fdct[4].start_pass)[compptr->quant_tbl_no];
+  if (num_blocks != 0) {
     lVar10 = -(longlong)psVar6;
-    psVar25 = *param_4 + 0x3f;
-    uVar29 = (ulonglong)param_7;
+    psVar25 = *coef_blocks + 0x3f;
+    uVar29 = (ulonglong)num_blocks;
     fVar34 = 16384.5;
     do {
-      pasVar27 = (short (*) [64])(ulonglong)param_6;
+      pasVar27 = (short (*) [64])(ulonglong)start_col;
       lVar28 = 2;
       pjVar24 = (jpeg_component_info *)&stack0xfffffffffffffe88;
-      ppuVar26 = param_3 + (ulonglong)param_5 + 2;
+      ppuVar26 = sample_data + (ulonglong)start_row + 2;
       do {
         pbVar22 = ppuVar26[-2] + (longlong)pasVar27;
         pjVar24->component_id = (int)(float)(int)(*pbVar22 - 0x80);
@@ -727,7 +727,7 @@ forward_DCT_float(jpeg_compress_struct *param_1,jpeg_component_info *param_2,uch
         } while (lVar28 != 0);
       }
       psVar25 = psVar25 + 0x40;
-      param_6 = param_6 + 8;
+      start_col = start_col + 8;
       uVar29 = uVar29 - 1;
     } while (uVar29 != 0);
   }
@@ -737,17 +737,17 @@ forward_DCT_float(jpeg_compress_struct *param_1,jpeg_component_info *param_2,uch
 
 // 143869AB0  jinit_forward_dct  (<external>/workspace/iw8/code_source/libs/libjpeg/jcdctmgr.c:346)
 
-void __cdecl jinit_forward_dct(jpeg_compress_struct *param_1)
+void __cdecl jinit_forward_dct(jpeg_compress_struct *cinfo)
 
 {
   J_DCT_METHOD JVar1;
   jpeg_forward_dct *pjVar2;
   code *pcVar3;
   
-  pjVar2 = (*param_1->mem->alloc_small)((jpeg_common_struct *)param_1,1,0x60);
-  param_1->fdct = pjVar2;
+  pjVar2 = (*cinfo->mem->alloc_small)((jpeg_common_struct *)cinfo,1,0x60);
+  cinfo->fdct = pjVar2;
   pjVar2->start_pass = start_pass_fdctmgr;
-  JVar1 = param_1->dct_method;
+  JVar1 = cinfo->dct_method;
   if (JVar1 == JDCT_ISLOW) {
     pjVar2->forward_DCT = forward_DCT;
     pcVar3 = jpeg_fdct_islow;
@@ -759,8 +759,8 @@ void __cdecl jinit_forward_dct(jpeg_compress_struct *param_1)
         pjVar2[3].forward_DCT = jpeg_fdct_float;
       }
       else {
-        param_1->err->msg_code = 0x30;
-        (*param_1->err->error_exit)((jpeg_common_struct *)param_1);
+        cinfo->err->msg_code = 0x30;
+        (*cinfo->err->error_exit)((jpeg_common_struct *)cinfo);
       }
       goto LAB_143869b4a;
     }

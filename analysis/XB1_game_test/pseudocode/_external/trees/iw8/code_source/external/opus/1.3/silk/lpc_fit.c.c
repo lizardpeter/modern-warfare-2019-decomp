@@ -6,7 +6,7 @@
 
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 
-void __cdecl silk_LPC_fit(short *param_1,int *param_2,int param_3,int param_4,int param_5)
+void __cdecl silk_LPC_fit(short *a_QOUT,int *a_QIN,int QOUT,int QIN,int d)
 
 {
   undefined1 auVar1 [16];
@@ -34,14 +34,14 @@ void __cdecl silk_LPC_fit(short *param_1,int *param_2,int param_3,int param_4,in
   undefined1 auVar23 [16];
   undefined1 auVar24 [64];
   
-  uVar19 = (ulonglong)(uint)param_5;
+  uVar19 = (ulonglong)(uint)d;
   iVar17 = 0;
   iVar9 = 0;
-  auVar21 = vpshufd_avx(ZEXT416((uint)param_3),0);
+  auVar21 = vpshufd_avx(ZEXT416((uint)QOUT),0);
   auVar24 = ZEXT1664(auVar21);
   iVar20 = 0;
-  iVar14 = param_4 - param_3;
-  auVar21 = vpshufd_avx(ZEXT416((uint)param_4),0);
+  iVar14 = QIN - QOUT;
+  auVar21 = vpshufd_avx(ZEXT416((uint)QIN),0);
   auVar22 = ZEXT1664(auVar21);
   do {
     auVar23 = auVar24._0_16_;
@@ -49,8 +49,8 @@ void __cdecl silk_LPC_fit(short *param_1,int *param_2,int param_3,int param_4,in
     uVar16 = 0;
     uVar7 = 0;
     iVar15 = 0;
-    puVar18 = (uint *)param_2;
-    if (0 < param_5) {
+    puVar18 = (uint *)a_QIN;
+    if (0 < d) {
       do {
         uVar7 = *puVar18;
         if ((int)uVar7 < 1) {
@@ -65,7 +65,7 @@ void __cdecl silk_LPC_fit(short *param_1,int *param_2,int param_3,int param_4,in
         iVar15 = iVar15 + 1;
         puVar18 = puVar18 + 1;
         uVar16 = uVar7;
-      } while (iVar15 < param_5);
+      } while (iVar15 < d);
     }
     bVar11 = (byte)iVar14;
     if (iVar14 == 1) {
@@ -79,17 +79,16 @@ void __cdecl silk_LPC_fit(short *param_1,int *param_2,int param_3,int param_4,in
     if (iVar15 < 0x27ffe) {
       iVar8 = iVar15;
     }
-    silk_bwexpander_32(param_2,param_5,
-                       0xffbe - ((iVar8 + -0x7fff) * 0x4000) / ((iVar9 + 1) * iVar8 >> 2));
+    silk_bwexpander_32(a_QIN,d,0xffbe - ((iVar8 + -0x7fff) * 0x4000) / ((iVar9 + 1) * iVar8 >> 2));
     auVar23 = auVar24._0_16_;
     auVar21 = auVar22._0_16_;
     iVar20 = iVar20 + 1;
   } while (iVar20 < 10);
   auVar5 = ___xmm_00000001000000010000000100000001;
   if (iVar20 == 10) {
-    if (0 < param_5) {
+    if (0 < d) {
       do {
-        uVar7 = *param_2;
+        uVar7 = *a_QIN;
         uVar16 = (int)uVar7 >> (bVar11 - 1 & 0x1f);
         iVar9 = (int)uVar7 >> 1;
         if (iVar14 == 1) {
@@ -119,25 +118,25 @@ void __cdecl silk_LPC_fit(short *param_1,int *param_2,int param_3,int param_4,in
         else {
           sVar6 = 0x7fff;
         }
-        *param_1 = sVar6;
-        param_1 = param_1 + 1;
-        *param_2 = (int)sVar6 << (bVar11 & 0x1f);
-        param_2 = param_2 + 1;
+        *a_QOUT = sVar6;
+        a_QOUT = a_QOUT + 1;
+        *a_QIN = (int)sVar6 << (bVar11 & 0x1f);
+        a_QIN = a_QIN + 1;
         uVar19 = uVar19 - 1;
       } while (uVar19 != 0);
     }
   }
-  else if (0 < param_5) {
-    if (7 < (uint)param_5) {
-      if ((param_2 + (param_5 + -1) < param_1) || (param_1 + (param_5 + -1) < param_2)) {
-        uVar7 = param_5 & 0x80000007;
+  else if (0 < d) {
+    if (7 < (uint)d) {
+      if ((a_QIN + (d + -1) < a_QOUT) || (a_QOUT + (d + -1) < a_QIN)) {
+        uVar7 = d & 0x80000007;
         if ((int)uVar7 < 0) {
           uVar7 = (uVar7 - 1 | 0xfffffff8) + 1;
         }
         auVar21 = vpsubd_avx(auVar21,auVar23);
         auVar21 = vpcmpeqd_avx(auVar21,___xmm_00000001000000010000000100000001);
-        psVar10 = param_1;
-        pauVar12 = (undefined1 (*) [16])param_2;
+        psVar10 = a_QOUT;
+        pauVar12 = (undefined1 (*) [16])a_QIN;
         do {
           auVar23 = *pauVar12;
           auVar2 = vpsrad_avx(auVar23,ZEXT416(iVar14 - 1));
@@ -178,13 +177,13 @@ void __cdecl silk_LPC_fit(short *param_1,int *param_2,int param_3,int param_4,in
           pauVar12 = pauVar12 + 2;
           *(longlong *)(psVar10 + 4) = auVar23._0_8_;
           psVar10 = psVar10 + 8;
-        } while (iVar17 < (int)(param_5 - uVar7));
+        } while (iVar17 < (int)(d - uVar7));
       }
     }
-    if (iVar17 < param_5) {
-      uVar19 = (ulonglong)(uint)(param_5 - iVar17);
-      psVar10 = param_1 + iVar17;
-      piVar13 = param_2 + iVar17;
+    if (iVar17 < d) {
+      uVar19 = (ulonglong)(uint)(d - iVar17);
+      psVar10 = a_QOUT + iVar17;
+      piVar13 = a_QIN + iVar17;
       do {
         iVar9 = *piVar13;
         if (iVar14 == 1) {

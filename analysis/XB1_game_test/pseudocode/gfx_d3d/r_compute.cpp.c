@@ -2,7 +2,7 @@
 
 // 1421C3510  UNUSED_VAR<GfxDevice_*>  (<external>/workspace/iw8/shared/codware/core/core_types.h:75)
 
-void __cdecl UNUSED_VAR<GfxDevice_*>(GfxDevice **param_1)
+void __cdecl UNUSED_VAR<GfxDevice_*>(GfxDevice **__formal)
 
 {
   return;
@@ -11,7 +11,7 @@ void __cdecl UNUSED_VAR<GfxDevice_*>(GfxDevice **param_1)
 
 // 1421C34F0  NOWARN_UNUSED_VARIABLE<GfxDevice_*>  (universal/com_types.h:171)
 
-void __cdecl NOWARN_UNUSED_VARIABLE<GfxDevice_*>(GfxDevice **param_1)
+void __cdecl NOWARN_UNUSED_VARIABLE<GfxDevice_*>(GfxDevice **__formal)
 
 {
   return;
@@ -20,7 +20,7 @@ void __cdecl NOWARN_UNUSED_VARIABLE<GfxDevice_*>(GfxDevice **param_1)
 
 // 1421C3500  NOWARN_UNUSED_VARIABLE<ID3D12Resource_*>  (universal/com_types.h:171)
 
-void __cdecl NOWARN_UNUSED_VARIABLE<ID3D12Resource_*>(ID3D12Resource **param_1)
+void __cdecl NOWARN_UNUSED_VARIABLE<ID3D12Resource_*>(ID3D12Resource **__formal)
 
 {
   return;
@@ -61,23 +61,23 @@ bool __thiscall ComputeFence::IsPending(ComputeFence *this)
 
 /* WARNING: Enum "GfxWarningType": Some values do not have unique names */
 
-void * __cdecl R_AllocComputeCmdData(ComputeCmdList *param_1,int param_2)
+void * __cdecl R_AllocComputeCmdData(ComputeCmdList *list,int size)
 
 {
   long *plVar1;
   int iVar2;
   
-  if (param_1 == (ComputeCmdList *)0x0) {
+  if (list == (ComputeCmdList *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_compute.cpp",0x150,
                        ASSERT_TYPE_ASSERT,"(list)","%s");
   }
-  if (param_1->inExecute != false) {
+  if (list->inExecute != false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_compute.cpp",0x152,
                        ASSERT_TYPE_ASSERT,"(!list->inExecute)","%s");
   }
-  plVar1 = &param_1->used;
+  plVar1 = &list->used;
   if (((ulonglong)plVar1 & 3) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h",0x4f,
@@ -86,13 +86,13 @@ void * __cdecl R_AllocComputeCmdData(ComputeCmdList *param_1,int param_2)
   }
   LOCK();
   iVar2 = *plVar1;
-  *plVar1 = *plVar1 + param_2;
+  *plVar1 = *plVar1 + size;
   UNLOCK();
-  if (param_1->size < iVar2 + param_2) {
+  if (list->size < iVar2 + size) {
     R_WarnOncePerFrame(R_WARN_COMPUTE_CMDS_OVERFLOW);
     return (void *)0x0;
   }
-  return param_1->cmds + iVar2;
+  return list->cmds + iVar2;
 }
 
 
@@ -115,7 +115,8 @@ void * __cdecl R_AllocComputeCmdData(ComputeCmdList *param_1,int param_2)
 
 void __cdecl
 R_HW_CreateShaderResourceView
-          (ID3D12Resource *param_1,D3D12_SHADER_RESOURCE_VIEW_DESC *param_2,GfxShaderView *param_3)
+          (ID3D12Resource *resource,D3D12_SHADER_RESOURCE_VIEW_DESC *viewDesc,GfxShaderView *outView
+          )
 
 {
   uint uVar1;
@@ -132,14 +133,14 @@ R_HW_CreateShaderResourceView
     g_descriptorPools.shaderViewPool.lock = 0;
     UNLOCK();
     (**(code **)((g_dx.d3d12device)->_padding_ + 0x90))
-              (g_dx.d3d12device,param_1,param_2,
+              (g_dx.d3d12device,resource,viewDesc,
                (ulonglong)
                ((g_descriptorPools.shaderViewPool.handle.startSlot + uVar1) *
                (g_descriptorPools.shaderViewPool.handle.parent)->descriptorSize) +
                ((g_descriptorPools.shaderViewPool.handle.parent)->heapStartCPUHandle).ptr);
-    *(undefined4 *)&param_3->field_0xc = 0;
-    param_3->view = uVar1;
-    param_3->resource = param_1;
+    *(undefined4 *)&outView->field_0xc = 0;
+    outView->view = uVar1;
+    outView->resource = resource;
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -152,29 +153,29 @@ R_HW_CreateShaderResourceView
 
 /* WARNING: Enum "GfxWarningType": Some values do not have unique names */
 
-void * __cdecl R_AllocComputeCmdDataAligned(ComputeCmdList *param_1,int param_2,uint param_3)
+void * __cdecl R_AllocComputeCmdDataAligned(ComputeCmdList *list,int size,uint align)
 
 {
   long *plVar1;
   int iVar2;
   uchar *puVar3;
   
-  if (param_1 == (ComputeCmdList *)0x0) {
+  if (list == (ComputeCmdList *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_compute.cpp",0x164,
                        ASSERT_TYPE_ASSERT,"(list)","%s");
   }
-  if (param_1->inExecute != false) {
+  if (list->inExecute != false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_compute.cpp",0x166,
                        ASSERT_TYPE_ASSERT,"(!list->inExecute)","%s");
   }
-  if ((param_3 & param_3 - 1) != 0) {
+  if ((align & align - 1) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_compute.cpp",0x169,
                        ASSERT_TYPE_ASSERT,"(IsPowerOf2( align ))","%s");
   }
-  plVar1 = &param_1->used;
+  plVar1 = &list->used;
   if (((ulonglong)plVar1 & 3) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h",0x4f,
@@ -183,14 +184,14 @@ void * __cdecl R_AllocComputeCmdDataAligned(ComputeCmdList *param_1,int param_2,
   }
   LOCK();
   iVar2 = *plVar1;
-  *plVar1 = *plVar1 + param_2 + param_3;
+  *plVar1 = *plVar1 + size + align;
   UNLOCK();
-  if (param_1->size < (int)(iVar2 + param_2 + param_3)) {
+  if (list->size < (int)(iVar2 + size + align)) {
     R_WarnOncePerFrame(R_WARN_COMPUTE_CMDS_OVERFLOW);
     puVar3 = (uchar *)0x0;
   }
   else {
-    puVar3 = param_1->cmds + (int)(iVar2 + -1 + param_3 & -param_3);
+    puVar3 = list->cmds + (int)(iVar2 + -1 + align & -align);
   }
   return puVar3;
 }
@@ -201,7 +202,7 @@ void * __cdecl R_AllocComputeCmdDataAligned(ComputeCmdList *param_1,int param_2,
 /* WARNING: Enum "ComputeCmdType": Some values do not have unique names */
 /* WARNING: Enum "GfxWarningType": Some values do not have unique names */
 
-bool __cdecl R_AddComputeCmd(ComputeCmdList *param_1,ComputeCmdType param_2,void *param_3)
+bool __cdecl R_AddComputeCmd(ComputeCmdList *list,ComputeCmdType type,void *data)
 
 {
   long *plVar1;
@@ -212,23 +213,23 @@ bool __cdecl R_AddComputeCmd(ComputeCmdList *param_1,ComputeCmdType param_2,void
   uchar *puVar6;
   uint uVar7;
   
-  if (param_1 == (ComputeCmdList *)0x0) {
+  if (list == (ComputeCmdList *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_compute.cpp",0x182,
                        ASSERT_TYPE_ASSERT,"(list)","%s");
   }
-  if (param_1->inExecute != false) {
+  if (list->inExecute != false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_compute.cpp",0x184,
                        ASSERT_TYPE_ASSERT,"(!list->inExecute)","%s");
   }
-  if (COMPUTECMD_SUBDIV_LV3_NORMALS_SKINNED < param_2) {
+  if (COMPUTECMD_SUBDIV_LV3_NORMALS_SKINNED < type) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_compute.cpp",0x186,
                        ASSERT_TYPE_ASSERT,"(unsigned)( type ) < (unsigned)( COMPUTECMD_COUNT )",
                        "type doesn\'t index COMPUTECMD_COUNT\n\t%i not in [0, %i)");
   }
-  plVar1 = &param_1->used;
+  plVar1 = &list->used;
   if (((ulonglong)plVar1 & 3) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h",0x4f,
@@ -239,13 +240,13 @@ bool __cdecl R_AddComputeCmd(ComputeCmdList *param_1,ComputeCmdType param_2,void
   uVar3 = *plVar1;
   *plVar1 = *plVar1 + 8;
   UNLOCK();
-  if (param_1->size < (int)(uVar3 + 8)) {
+  if (list->size < (int)(uVar3 + 8)) {
     R_WarnOncePerFrame(R_WARN_COMPUTE_CMDS_OVERFLOW);
     return false;
   }
-  puVar6 = param_1->cmds;
-  uVar7 = (uint)((longlong)param_3 - (longlong)puVar6);
-  if (0xffffffff < ((longlong)param_3 - (longlong)puVar6) + 0x80000000U) {
+  puVar6 = list->cmds;
+  uVar7 = (uint)((longlong)data - (longlong)puVar6);
+  if (0xffffffff < ((longlong)data - (longlong)puVar6) + 0x80000000U) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                        ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
@@ -257,8 +258,8 @@ bool __cdecl R_AddComputeCmd(ComputeCmdList *param_1,ComputeCmdType param_2,void
                        "( 0 ) <= ( dataOffset ) && ( dataOffset ) <= ( list->used )",
                        "dataOffset not in [0, list->used]\n\t%i not in [%i, %i]");
   }
-  if ((-1 < param_1->headsOffset) && (param_1->headsOffset <= *plVar1 + -8)) {
-    puVar2 = (uint *)(puVar6 + (longlong)(int)param_2 * 4 + (longlong)param_1->headsOffset);
+  if ((-1 < list->headsOffset) && (list->headsOffset <= *plVar1 + -8)) {
+    puVar2 = (uint *)(puVar6 + (longlong)(int)type * 4 + (longlong)list->headsOffset);
     while( true ) {
       uVar5 = *puVar2;
       if (((ulonglong)puVar2 & 3) != 0) {
@@ -293,24 +294,24 @@ bool __cdecl R_AddComputeCmd(ComputeCmdList *param_1,ComputeCmdType param_2,void
 
 // 1421C7150  R_GetComputeCmdData  (gfx_d3d/r_compute.cpp:427)
 
-void * __cdecl R_GetComputeCmdData(ComputeCmdList *param_1,ComputeCmdHeader *param_2)
+void * __cdecl R_GetComputeCmdData(ComputeCmdList *list,ComputeCmdHeader *header)
 
 {
   int iVar1;
   
-  if (param_1 == (ComputeCmdList *)0x0) {
+  if (list == (ComputeCmdList *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_compute.cpp",0x1ae,
                        ASSERT_TYPE_ASSERT,"(list)","%s");
   }
-  if (param_1->inExecute == false) {
+  if (list->inExecute == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_compute.cpp",0x1b0,
                        ASSERT_TYPE_ASSERT,"(list->inExecute)","%s");
   }
-  iVar1 = param_2->dataOffset;
-  if ((-1 < iVar1) && (iVar1 <= param_1->used)) {
-    return param_1->cmds + iVar1;
+  iVar1 = header->dataOffset;
+  if ((-1 < iVar1) && (iVar1 <= list->used)) {
+    return list->cmds + iVar1;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_compute.cpp",0x1b5,
@@ -322,13 +323,13 @@ void * __cdecl R_GetComputeCmdData(ComputeCmdList *param_1,ComputeCmdHeader *par
 
 // 1421C7D30  R_LockDescriptorPool  (gfx_d3d/r_binding.h:466)
 
-void __cdecl R_LockDescriptorPool(GfxDescriptorPool *param_1)
+void __cdecl R_LockDescriptorPool(GfxDescriptorPool *descHeapPool)
 
 {
   long *plVar1;
   int iVar2;
   
-  plVar1 = &param_1->lock;
+  plVar1 = &descHeapPool->lock;
   while( true ) {
     if (((ulonglong)plVar1 & 3) != 0) {
                     /* WARNING: Subroutine does not return */
@@ -351,43 +352,43 @@ void __cdecl R_LockDescriptorPool(GfxDescriptorPool *param_1)
 
 // 1421C7280  R_GetComputeHWUnitCnt  (gfx_d3d/r_compute.cpp:487)
 
-void __cdecl R_GetComputeHWUnitCnt(uint *param_1,uint *param_2,uint *param_3)
+void __cdecl R_GetComputeHWUnitCnt(uint *SIMDcnt,uint *CUcnt,uint *SHcnt)
 
 {
   XB3ConsoleType XVar1;
   
-  *param_1 = 4;
+  *SIMDcnt = 4;
   XVar1 = Sys_GetXB3ConsoleType();
   if (XVar1 == XB3_CONSOLE_SCORPIO) {
-    *param_2 = 10;
-    *param_3 = 4;
+    *CUcnt = 10;
+    *SHcnt = 4;
     return;
   }
-  *param_2 = 6;
-  *param_3 = 2;
+  *CUcnt = 6;
+  *SHcnt = 2;
   return;
 }
 
 
 // 1421C8670  R_ReleaseDescriptor  (gfx_d3d/r_binding.h:506)
 
-void __cdecl R_ReleaseDescriptor(GfxDescriptorPool *param_1,uint param_2)
+void __cdecl R_ReleaseDescriptor(GfxDescriptorPool *descHeapPool,uint descriptor)
 
 {
   uint *puVar1;
   D3D12_DESCRIPTOR_HEAP_TYPE DVar2;
   
-  if (param_1 == (GfxDescriptorPool *)0x0) {
+  if (descHeapPool == (GfxDescriptorPool *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_binding.h",0x1fd,
                        ASSERT_TYPE_ASSERT,"(descHeapPool)","%s");
   }
-  if (param_2 == 0) {
+  if (descriptor == 0) {
     return;
   }
-  DVar2 = ((param_1->handle).parent)->heapType;
+  DVar2 = ((descHeapPool->handle).parent)->heapType;
   if (DVar2 == D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV) {
-    if (param_2 - 1 < 4) {
+    if (descriptor - 1 < 4) {
       return;
     }
   }
@@ -400,21 +401,21 @@ void __cdecl R_ReleaseDescriptor(GfxDescriptorPool *param_1,uint param_2)
                            ASSERT_TYPE_ASSERT,"","Unhandled heap type.");
       }
     }
-    if (param_2 == 1) {
+    if (descriptor == 1) {
       return;
     }
   }
 LAB_1421c871f:
-  R_LockDescriptorPool(param_1);
-  if (param_1->nextSlot[param_2] == 0) {
-    param_1->nextSlot[param_2] = param_1->freeSlot;
-    puVar1 = &(param_1->handle).used;
+  R_LockDescriptorPool(descHeapPool);
+  if (descHeapPool->nextSlot[descriptor] == 0) {
+    descHeapPool->nextSlot[descriptor] = descHeapPool->freeSlot;
+    puVar1 = &(descHeapPool->handle).used;
     *puVar1 = *puVar1 - 1;
-    param_1->freeSlot = param_2;
+    descHeapPool->freeSlot = descriptor;
   }
-  if (((ulonglong)&param_1->lock & 3) == 0) {
+  if (((ulonglong)&descHeapPool->lock & 3) == 0) {
     LOCK();
-    param_1->lock = 0;
+    descHeapPool->lock = 0;
     UNLOCK();
     return;
   }
@@ -443,8 +444,8 @@ LAB_1421c871f:
 
 void __cdecl
 R_SetComputeLimitsPerCU
-          (ComputeCmdBufState *param_1,ComputeCmdSIMDWalkType param_2,uint param_3,uint param_4,
-          uint param_5)
+          (ComputeCmdBufState *state,ComputeCmdSIMDWalkType simdWalk,uint wavesPerCU,
+          uint threadGroupsPerCu,uint lockThresholdPerCU)
 
 {
   XB3ConsoleType XVar1;
@@ -455,18 +456,18 @@ R_SetComputeLimitsPerCU
   if (XVar1 == XB3_CONSOLE_SCORPIO) {
     iVar2 = 0xa0;
   }
-  if (param_1->computeContextType != COMPUTE_CONTEXT_TYPE_GFX) {
-    if (iVar2 * param_3 != *(int *)((longlong)&param_1->_padding_ + 4)) {
-      *(uint *)((longlong)&param_1->_padding_ + 4) = iVar2 * param_3;
-      *(undefined1 *)&param_1->_padding_ = 1;
+  if (state->computeContextType != COMPUTE_CONTEXT_TYPE_GFX) {
+    if (iVar2 * wavesPerCU != *(int *)((longlong)&state->_padding_ + 4)) {
+      *(uint *)((longlong)&state->_padding_ + 4) = iVar2 * wavesPerCU;
+      *(undefined1 *)&state->_padding_ = 1;
     }
-    if (param_4 != (uint)param_1->_padding_) {
-      *(uint *)&param_1->_padding_ = param_4;
-      *(undefined1 *)&param_1->_padding_ = 1;
+    if (threadGroupsPerCu != (uint)state->_padding_) {
+      *(uint *)&state->_padding_ = threadGroupsPerCu;
+      *(undefined1 *)&state->_padding_ = 1;
     }
-    if (iVar2 * param_5 != *(int *)((longlong)&param_1->_padding_ + 4)) {
-      *(uint *)((longlong)&param_1->_padding_ + 4) = iVar2 * param_5;
-      *(undefined1 *)&param_1->_padding_ = 1;
+    if (iVar2 * lockThresholdPerCU != *(int *)((longlong)&state->_padding_ + 4)) {
+      *(uint *)((longlong)&state->_padding_ + 4) = iVar2 * lockThresholdPerCU;
+      *(undefined1 *)&state->_padding_ = 1;
     }
   }
   return;
@@ -491,22 +492,22 @@ R_SetComputeLimitsPerCU
 
 void __cdecl
 R_SetComputeLimitsAbsolute
-          (ComputeCmdBufState *param_1,ComputeCmdSIMDWalkType param_2,uint param_3,uint param_4,
-          uint param_5)
+          (ComputeCmdBufState *state,ComputeCmdSIMDWalkType simdWalk,uint wavesTotal,
+          uint threadGroupsPerCu,uint lockThresholdTotal)
 
 {
-  if (param_1->computeContextType != COMPUTE_CONTEXT_TYPE_GFX) {
-    if (param_3 != *(uint *)((longlong)&param_1->_padding_ + 4)) {
-      *(uint *)((longlong)&param_1->_padding_ + 4) = param_3;
-      *(undefined1 *)&param_1->_padding_ = 1;
+  if (state->computeContextType != COMPUTE_CONTEXT_TYPE_GFX) {
+    if (wavesTotal != *(uint *)((longlong)&state->_padding_ + 4)) {
+      *(uint *)((longlong)&state->_padding_ + 4) = wavesTotal;
+      *(undefined1 *)&state->_padding_ = 1;
     }
-    if (param_4 != (uint)param_1->_padding_) {
-      *(uint *)&param_1->_padding_ = param_4;
-      *(undefined1 *)&param_1->_padding_ = 1;
+    if (threadGroupsPerCu != (uint)state->_padding_) {
+      *(uint *)&state->_padding_ = threadGroupsPerCu;
+      *(undefined1 *)&state->_padding_ = 1;
     }
-    if (param_5 != *(uint *)((longlong)&param_1->_padding_ + 4)) {
-      *(uint *)((longlong)&param_1->_padding_ + 4) = param_5;
-      *(undefined1 *)&param_1->_padding_ = 1;
+    if (lockThresholdTotal != *(uint *)((longlong)&state->_padding_ + 4)) {
+      *(uint *)((longlong)&state->_padding_ + 4) = lockThresholdTotal;
+      *(undefined1 *)&state->_padding_ = 1;
     }
   }
   return;
@@ -515,28 +516,27 @@ R_SetComputeLimitsAbsolute
 
 // 1421C7DD0  R_NextComputeCmdOfSameType  (gfx_d3d/r_compute.cpp:678)
 
-ComputeCmdHeader * __cdecl
-R_NextComputeCmdOfSameType(ComputeCmdList *param_1,ComputeCmdHeader *param_2)
+ComputeCmdHeader * __cdecl R_NextComputeCmdOfSameType(ComputeCmdList *list,ComputeCmdHeader *header)
 
 {
   int iVar1;
   
-  if (param_1 == (ComputeCmdList *)0x0) {
+  if (list == (ComputeCmdList *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_compute.cpp",0x2a9,
                        ASSERT_TYPE_ASSERT,"(list)","%s");
   }
-  if (param_1->inExecute == false) {
+  if (list->inExecute == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_compute.cpp",0x2ab,
                        ASSERT_TYPE_ASSERT,"(list->inExecute)","%s");
   }
-  iVar1 = param_2->nextOfSameType;
+  iVar1 = header->nextOfSameType;
   if (iVar1 == 0xffffff) {
     return (ComputeCmdHeader *)0x0;
   }
-  if ((-1 < iVar1) && (iVar1 <= param_1->used + -8)) {
-    return (ComputeCmdHeader *)(param_1->cmds + iVar1);
+  if ((-1 < iVar1) && (iVar1 <= list->used + -8)) {
+    return (ComputeCmdHeader *)(list->cmds + iVar1);
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_compute.cpp",0x2b3,
@@ -570,7 +570,7 @@ R_NextComputeCmdOfSameType(ComputeCmdList *param_1,ComputeCmdHeader *param_2)
 /* WARNING: Enum "ComputeCmdType": Some values do not have unique names */
 
 void __cdecl
-R_ExecuteComputeCmdListInternal(ComputeCmdBufState *param_1,ComputeCmdList *param_2,long *param_3)
+R_ExecuteComputeCmdListInternal(ComputeCmdBufState *cmdBufState,ComputeCmdList *list,long *heads)
 
 {
   uchar *puVar1;
@@ -578,8 +578,8 @@ R_ExecuteComputeCmdListInternal(ComputeCmdBufState *param_1,ComputeCmdList *para
   bool bVar3;
   bool bVar4;
   uint uVar5;
-  ComputeCmdHeader *pCVar6;
-  uint uVar7;
+  ComputeCmdHeader *header;
+  uint uVar6;
   undefined8 local_78;
   undefined8 local_70;
   undefined8 local_58;
@@ -593,29 +593,29 @@ R_ExecuteComputeCmdListInternal(ComputeCmdBufState *param_1,ComputeCmdList *para
   LOCK();
   computeLock = 1;
   UNLOCK();
-  if (param_2->inExecute != false) {
+  if (list->inExecute != false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_compute.cpp",0x2c5,
                        ASSERT_TYPE_ASSERT,"(!list->inExecute)","%s");
   }
-  puVar1 = param_2->cmds;
-  param_2->inExecute = true;
+  puVar1 = list->cmds;
+  list->inExecute = true;
   Sys_ProfBeginNamedEvent(0xff808080,"exec compute cmds");
-  R_ProfBeginNamedEvent((CmdBufState *)param_1,"compute cmds");
+  R_ProfBeginNamedEvent((CmdBufState *)cmdBufState,"compute cmds");
   bVar3 = false;
-  uVar7 = 0;
+  uVar6 = 0;
   do {
-    if (s_computeCmdPauseTypes[(int)uVar7] < 2) {
+    if (s_computeCmdPauseTypes[(int)uVar6] < 2) {
       bVar3 = true;
     }
-    uVar5 = param_3[(int)uVar7] & 0xffffff;
+    uVar5 = heads[(int)uVar6] & 0xffffff;
     if (uVar5 != 0xffffff) {
       if (bVar3) {
-        if (s_computeCmdPauseTypes[(int)uVar7] == 0) {
-          R_ComputeWaitForCompute(param_1,PIPE_FLUSH_FULL);
+        if (s_computeCmdPauseTypes[(int)uVar6] == 0) {
+          R_ComputeWaitForCompute(cmdBufState,PIPE_FLUSH_FULL);
         }
         else {
-          pGVar2 = (GfxDevice *)param_1->_padding_;
+          pGVar2 = (GfxDevice *)cmdBufState->_padding_;
           if (pGVar2 == (GfxDevice *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_compute.cpp",0x1138
@@ -634,7 +634,7 @@ R_ExecuteComputeCmdListInternal(ComputeCmdBufState *param_1,ComputeCmdList *para
         }
         bVar3 = false;
       }
-      if (param_2->used + -8 < (int)uVar5) {
+      if (list->used + -8 < (int)uVar5) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_compute.cpp",0x2f8,
                            ASSERT_TYPE_ASSERT,
@@ -643,175 +643,176 @@ R_ExecuteComputeCmdListInternal(ComputeCmdBufState *param_1,ComputeCmdList *para
                            "headerOffset not in [0, list->used - static_cast< int >( sizeof( ComputeCmdHeader ) )]\n\t%i not in [%i, %i]"
                           );
       }
-      pCVar6 = (ComputeCmdHeader *)(puVar1 + uVar5);
-      if (param_1->computeContextType != COMPUTE_CONTEXT_TYPE_GFX) {
-        if (*(int *)((longlong)&param_1->_padding_ + 4) != 0) {
-          *(undefined4 *)((longlong)&param_1->_padding_ + 4) = 0;
-          *(undefined1 *)&param_1->_padding_ = 1;
+      header = (ComputeCmdHeader *)(puVar1 + uVar5);
+      if (cmdBufState->computeContextType != COMPUTE_CONTEXT_TYPE_GFX) {
+        if (*(int *)((longlong)&cmdBufState->_padding_ + 4) != 0) {
+          *(undefined4 *)((longlong)&cmdBufState->_padding_ + 4) = 0;
+          *(undefined1 *)&cmdBufState->_padding_ = 1;
         }
-        if ((int)param_1->_padding_ != 0) {
-          *(undefined4 *)&param_1->_padding_ = 0;
-          *(undefined1 *)&param_1->_padding_ = 1;
+        if ((int)cmdBufState->_padding_ != 0) {
+          *(undefined4 *)&cmdBufState->_padding_ = 0;
+          *(undefined1 *)&cmdBufState->_padding_ = 1;
         }
-        if (*(int *)((longlong)&param_1->_padding_ + 4) != 0) {
-          *(undefined4 *)((longlong)&param_1->_padding_ + 4) = 0;
-          *(undefined1 *)&param_1->_padding_ = 1;
+        if (*(int *)((longlong)&cmdBufState->_padding_ + 4) != 0) {
+          *(undefined4 *)((longlong)&cmdBufState->_padding_ + 4) = 0;
+          *(undefined1 *)&cmdBufState->_padding_ = 1;
         }
       }
-      Sys_ProfBeginNamedEvent(0xff4169e1,s_computeCmdNames[(int)uVar7]);
-      R_ProfBeginNamedEvent((CmdBufState *)param_1,s_computeCmdNames[(int)uVar7]);
-      if ((param_1->computeContextType != COMPUTE_CONTEXT_TYPE_GFX) &&
-         (bVar4 = R_CheckReserveDescriptorHeaps((GfxDescriptorState *)param_1->_padding_), !bVar4))
-      {
+      Sys_ProfBeginNamedEvent(0xff4169e1,s_computeCmdNames[(int)uVar6]);
+      R_ProfBeginNamedEvent((CmdBufState *)cmdBufState,s_computeCmdNames[(int)uVar6]);
+      if ((cmdBufState->computeContextType != COMPUTE_CONTEXT_TYPE_GFX) &&
+         (bVar4 = R_CheckReserveDescriptorHeaps((GfxDescriptorState *)cmdBufState->_padding_),
+         !bVar4)) {
         Sys_Error((ObfuscateErrorText)0x1443c5c90);
       }
-      switch(uVar7) {
+      switch(uVar6) {
       case 0:
         R_ExecuteReflectionProbeFilteringComputeCmds
-                  (param_1,param_2,COMPUTECMD_REFLECTION_PROBE_FILTERING,pCVar6);
+                  (cmdBufState,list,COMPUTECMD_REFLECTION_PROBE_FILTERING,header);
         break;
       case 1:
         R_ReflectionProbeCompression_ExecuteComputeCmds
-                  (param_1,param_2,COMPUTECMD_REFLECTION_PROBE_COMPRESS,pCVar6);
+                  (cmdBufState,list,COMPUTECMD_REFLECTION_PROBE_COMPRESS,header);
         break;
       case 2:
-        R_ExecuteBspTessFactorsComputeCmds(param_1,param_2,COMPUTECMD_BSP_TESS_FACTORS,pCVar6);
+        R_ExecuteBspTessFactorsComputeCmds(cmdBufState,list,COMPUTECMD_BSP_TESS_FACTORS,header);
         break;
       case 3:
-        R_ExecuteMayhemChannelsComputeCmds(param_1,param_2,COMPUTECMD_MAYHEM_CHANNELS,pCVar6);
+        R_ExecuteMayhemChannelsComputeCmds(cmdBufState,list,COMPUTECMD_MAYHEM_CHANNELS,header);
         break;
       case 4:
-        R_ExecuteSkinningComputeCmds(param_1,param_2,COMPUTECMD_SKINNING,pCVar6);
+        R_ExecuteSkinningComputeCmds(cmdBufState,list,COMPUTECMD_SKINNING,header);
         break;
       case 5:
         R_ExecuteReactiveMotionCalcComputeCmds
-                  (param_1,param_2,COMPUTECMD_REACTIVEMOTION_CALC,pCVar6);
+                  (cmdBufState,list,COMPUTECMD_REACTIVEMOTION_CALC,header);
         break;
       case 6:
-        R_ExecuteReactiveMotionSimComputeCmds(param_1,param_2,COMPUTECMD_REACTIVEMOTION_SIM,pCVar6);
+        R_ExecuteReactiveMotionSimComputeCmds(cmdBufState,list,COMPUTECMD_REACTIVEMOTION_SIM,header)
+        ;
         break;
       case 7:
         R_RuntimeCompression_ExecuteCompressionComputeCmds
-                  (param_1,param_2,COMPUTECMD_COMPRESS_TEXTURE,pCVar6);
+                  (cmdBufState,list,COMPUTECMD_COMPRESS_TEXTURE,header);
         break;
       case 8:
         R_RuntimeCompression_ExecuteMipgenComputeCmds
-                  (param_1,param_2,COMPUTECMD_GENERATE_MIPS,pCVar6);
+                  (cmdBufState,list,COMPUTECMD_GENERATE_MIPS,header);
         break;
       case 9:
-        R_ExecuteRigidSubdivComputeCmds(param_1,param_2,COMPUTECMD_RIGID_SUBDIV,pCVar6);
+        R_ExecuteRigidSubdivComputeCmds(cmdBufState,list,COMPUTECMD_RIGID_SUBDIV,header);
         break;
       case 10:
         R_ExecuteSubdivTransferSkinnedComputeCmds
-                  (param_1,param_2,COMPUTECMD_SUBDIV_LV0_TRANSFER_SKINNED,pCVar6);
+                  (cmdBufState,list,COMPUTECMD_SUBDIV_LV0_TRANSFER_SKINNED,header);
         break;
       case 0xb:
         R_ExecuteSubdivTessFactorsComputeCmds
-                  (param_1,param_2,COMPUTECMD_SUBDIV_LV0_TESS_FACTORS,pCVar6,0);
+                  (cmdBufState,list,COMPUTECMD_SUBDIV_LV0_TESS_FACTORS,header,0);
         break;
       case 0xc:
         R_ExecuteSubdivTransitionPointSkinnedComputeCmds
-                  (param_1,param_2,COMPUTECMD_SUBDIV_LV0_TRANSITION_POINTS_SKINNED,pCVar6,0);
+                  (cmdBufState,list,COMPUTECMD_SUBDIV_LV0_TRANSITION_POINTS_SKINNED,header,0);
         break;
       case 0xd:
         R_ExecuteSubdivFacePointSkinnedComputeCmds
-                  (param_1,param_2,COMPUTECMD_SUBDIV_LV0_FACE_POINTS_SKINNED,pCVar6,0);
+                  (cmdBufState,list,COMPUTECMD_SUBDIV_LV0_FACE_POINTS_SKINNED,header,0);
         break;
       case 0xe:
         R_ExecuteSubdivEdgePointSkinnedComputeCmds
-                  (param_1,param_2,COMPUTECMD_SUBDIV_LV0_EDGE_POINTS_SKINNED,pCVar6,0);
+                  (cmdBufState,list,COMPUTECMD_SUBDIV_LV0_EDGE_POINTS_SKINNED,header,0);
         break;
       case 0xf:
         R_ExecuteSubdivVertexPointSkinnedComputeCmds
-                  (param_1,param_2,COMPUTECMD_SUBDIV_LV0_VERTEX_POINTS_SKINNED,pCVar6,0);
+                  (cmdBufState,list,COMPUTECMD_SUBDIV_LV0_VERTEX_POINTS_SKINNED,header,0);
         break;
       case 0x10:
         R_ExecuteSubdivNormalSkinnedComputeCmds
-                  (param_1,param_2,COMPUTECMD_SUBDIV_LV0_NORMALS_SKINNED,pCVar6,0);
+                  (cmdBufState,list,COMPUTECMD_SUBDIV_LV0_NORMALS_SKINNED,header,0);
         break;
       case 0x11:
         R_ExecuteSubdivTessFactorsComputeCmds
-                  (param_1,param_2,COMPUTECMD_SUBDIV_LV1_TESS_FACTORS,pCVar6,1);
+                  (cmdBufState,list,COMPUTECMD_SUBDIV_LV1_TESS_FACTORS,header,1);
         break;
       case 0x12:
         R_ExecuteSubdivTransitionPointSkinnedComputeCmds
-                  (param_1,param_2,COMPUTECMD_SUBDIV_LV1_TRANSITION_POINTS_SKINNED,pCVar6,1);
+                  (cmdBufState,list,COMPUTECMD_SUBDIV_LV1_TRANSITION_POINTS_SKINNED,header,1);
         break;
       case 0x13:
         R_ExecuteSubdivFacePointSkinnedComputeCmds
-                  (param_1,param_2,COMPUTECMD_SUBDIV_LV1_FACE_POINTS_SKINNED,pCVar6,1);
+                  (cmdBufState,list,COMPUTECMD_SUBDIV_LV1_FACE_POINTS_SKINNED,header,1);
         break;
       case 0x14:
         R_ExecuteSubdivEdgePointSkinnedComputeCmds
-                  (param_1,param_2,COMPUTECMD_SUBDIV_LV1_EDGE_POINTS_SKINNED,pCVar6,1);
+                  (cmdBufState,list,COMPUTECMD_SUBDIV_LV1_EDGE_POINTS_SKINNED,header,1);
         break;
       case 0x15:
         R_ExecuteSubdivVertexPointSkinnedComputeCmds
-                  (param_1,param_2,COMPUTECMD_SUBDIV_LV1_VERTEX_POINTS_SKINNED,pCVar6,1);
+                  (cmdBufState,list,COMPUTECMD_SUBDIV_LV1_VERTEX_POINTS_SKINNED,header,1);
         break;
       case 0x16:
         R_ExecuteSubdivNormalSkinnedComputeCmds
-                  (param_1,param_2,COMPUTECMD_SUBDIV_LV1_NORMALS_SKINNED,pCVar6,1);
+                  (cmdBufState,list,COMPUTECMD_SUBDIV_LV1_NORMALS_SKINNED,header,1);
         break;
       case 0x17:
         R_ExecuteSubdivTessFactorsComputeCmds
-                  (param_1,param_2,COMPUTECMD_SUBDIV_LV2_TESS_FACTORS,pCVar6,2);
+                  (cmdBufState,list,COMPUTECMD_SUBDIV_LV2_TESS_FACTORS,header,2);
         break;
       case 0x18:
         R_ExecuteSubdivTransitionPointSkinnedComputeCmds
-                  (param_1,param_2,COMPUTECMD_SUBDIV_LV2_TRANSITION_POINTS_SKINNED,pCVar6,2);
+                  (cmdBufState,list,COMPUTECMD_SUBDIV_LV2_TRANSITION_POINTS_SKINNED,header,2);
         break;
       case 0x19:
         R_ExecuteSubdivFacePointSkinnedComputeCmds
-                  (param_1,param_2,COMPUTECMD_SUBDIV_LV2_FACE_POINTS_SKINNED,pCVar6,2);
+                  (cmdBufState,list,COMPUTECMD_SUBDIV_LV2_FACE_POINTS_SKINNED,header,2);
         break;
       case 0x1a:
         R_ExecuteSubdivEdgePointSkinnedComputeCmds
-                  (param_1,param_2,COMPUTECMD_SUBDIV_LV2_EDGE_POINTS_SKINNED,pCVar6,2);
+                  (cmdBufState,list,COMPUTECMD_SUBDIV_LV2_EDGE_POINTS_SKINNED,header,2);
         break;
       case 0x1b:
         R_ExecuteSubdivVertexPointSkinnedComputeCmds
-                  (param_1,param_2,COMPUTECMD_SUBDIV_LV2_VERTEX_POINTS_SKINNED,pCVar6,2);
+                  (cmdBufState,list,COMPUTECMD_SUBDIV_LV2_VERTEX_POINTS_SKINNED,header,2);
         break;
       case 0x1c:
         R_ExecuteSubdivNormalSkinnedComputeCmds
-                  (param_1,param_2,COMPUTECMD_SUBDIV_LV2_NORMALS_SKINNED,pCVar6,2);
+                  (cmdBufState,list,COMPUTECMD_SUBDIV_LV2_NORMALS_SKINNED,header,2);
         break;
       case 0x1d:
         R_ExecuteSubdivTessFactorsComputeCmds
-                  (param_1,param_2,COMPUTECMD_SUBDIV_LV3_TESS_FACTORS,pCVar6,3);
+                  (cmdBufState,list,COMPUTECMD_SUBDIV_LV3_TESS_FACTORS,header,3);
         break;
       case 0x1e:
         R_ExecuteSubdivTransitionPointSkinnedComputeCmds
-                  (param_1,param_2,COMPUTECMD_SUBDIV_LV3_TRANSITION_POINTS_SKINNED,pCVar6,3);
+                  (cmdBufState,list,COMPUTECMD_SUBDIV_LV3_TRANSITION_POINTS_SKINNED,header,3);
         break;
       case 0x1f:
         R_ExecuteSubdivFacePointSkinnedComputeCmds
-                  (param_1,param_2,COMPUTECMD_SUBDIV_LV3_FACE_POINTS_SKINNED,pCVar6,3);
+                  (cmdBufState,list,COMPUTECMD_SUBDIV_LV3_FACE_POINTS_SKINNED,header,3);
         break;
       case 0x20:
         R_ExecuteSubdivEdgePointSkinnedComputeCmds
-                  (param_1,param_2,COMPUTECMD_SUBDIV_LV3_EDGE_POINTS_SKINNED,pCVar6,3);
+                  (cmdBufState,list,COMPUTECMD_SUBDIV_LV3_EDGE_POINTS_SKINNED,header,3);
         break;
       case 0x21:
         R_ExecuteSubdivVertexPointSkinnedComputeCmds
-                  (param_1,param_2,COMPUTECMD_SUBDIV_LV3_VERTEX_POINTS_SKINNED,pCVar6,3);
+                  (cmdBufState,list,COMPUTECMD_SUBDIV_LV3_VERTEX_POINTS_SKINNED,header,3);
         break;
       case 0x22:
         R_ExecuteSubdivNormalSkinnedComputeCmds
-                  (param_1,param_2,COMPUTECMD_SUBDIV_LV3_NORMALS_SKINNED,pCVar6,3);
+                  (cmdBufState,list,COMPUTECMD_SUBDIV_LV3_NORMALS_SKINNED,header,3);
         break;
       default:
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_compute.cpp",0x38f,
                            ASSERT_TYPE_ASSERT,"","Unhandled compute command type %s (%d)");
       }
-      R_ProfEndNamedEvent((CmdBufState *)param_1);
+      R_ProfEndNamedEvent((CmdBufState *)cmdBufState);
       Sys_ProfEndNamedEvent();
     }
-    uVar7 = uVar7 + 1;
-  } while (uVar7 < 0x23);
-  pGVar2 = (GfxDevice *)param_1->_padding_;
+    uVar6 = uVar6 + 1;
+  } while (uVar6 < 0x23);
+  pGVar2 = (GfxDevice *)cmdBufState->_padding_;
   if (pGVar2 == (GfxDevice *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_compute.cpp",0x1138,
@@ -826,9 +827,9 @@ R_ExecuteComputeCmdListInternal(ComputeCmdBufState *param_1,ComputeCmdList *para
   local_58 = 1;
   local_50 = (undefined1  [16])0x0;
   (**(code **)(*(longlong *)pGVar2 + 0xd0))(pGVar2,1);
-  R_ProfEndNamedEvent((CmdBufState *)param_1);
+  R_ProfEndNamedEvent((CmdBufState *)cmdBufState);
   Sys_ProfEndNamedEvent();
-  param_2->inExecute = false;
+  list->inExecute = false;
   if (computeLock != 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_compute.cpp",0x3a3,
@@ -857,15 +858,15 @@ R_ExecuteComputeCmdListInternal(ComputeCmdBufState *param_1,ComputeCmdList *para
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-void __cdecl R_ExecuteComputeCmdList(ComputeCmdBufState *param_1,ComputeCmdList *param_2)
+void __cdecl R_ExecuteComputeCmdList(ComputeCmdBufState *cmdBufState,ComputeCmdList *list)
 
 {
   int iVar1;
   
-  if (param_2->used != 0) {
+  if (list->used != 0) {
     Profile_Begin(0xfc);
-    iVar1 = param_2->headsOffset;
-    if ((iVar1 < 0) || (param_2->used + -8 < iVar1)) {
+    iVar1 = list->headsOffset;
+    if ((iVar1 < 0) || (list->used + -8 < iVar1)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_compute.cpp",0x3b5,
                          ASSERT_TYPE_ASSERT,
@@ -874,7 +875,7 @@ void __cdecl R_ExecuteComputeCmdList(ComputeCmdBufState *param_1,ComputeCmdList 
                          "headsOffset not in [0, list->used - static_cast< int >( sizeof( ComputeCmdHeader ) )]\n\t%i not in [%i, %i]"
                         );
     }
-    R_ExecuteComputeCmdListInternal(param_1,param_2,(long *)(param_2->cmds + iVar1));
+    R_ExecuteComputeCmdListInternal(cmdBufState,list,(long *)(list->cmds + iVar1));
     Profile_EndInternal((double *)0x0);
   }
   return;
@@ -898,7 +899,7 @@ void __cdecl R_ExecuteComputeCmdList(ComputeCmdBufState *param_1,ComputeCmdList 
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
 void __cdecl
-R_WaitAsyncComputeFence(GfxBackEndData *param_1,ComputeContextType param_2,bool param_3)
+R_WaitAsyncComputeFence(GfxBackEndData *data,ComputeContextType contextType,bool errorOnTimeout)
 
 {
   ComputeFence *this;
@@ -907,9 +908,9 @@ R_WaitAsyncComputeFence(GfxBackEndData *param_1,ComputeContextType param_2,bool 
   uint uVar3;
   uint uVar4;
   DWORD DVar5;
-  char *pcVar6;
+  char *str;
   
-  this = &(param_1->compute).contextData[param_2].computeFence;
+  this = &(data->compute).contextData[contextType].computeFence;
   if (this->address == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_compute.cpp",0x3c3,
@@ -917,8 +918,8 @@ R_WaitAsyncComputeFence(GfxBackEndData *param_1,ComputeContextType param_2,bool 
   }
   bVar2 = ComputeFence::IsPending(this);
   if (bVar2) {
-    pcVar6 = va("wait async compute fence, context[%u]");
-    Sys_ProfBeginNamedEvent(0xffffa500,pcVar6);
+    str = va("wait async compute fence, context[%u]");
+    Sys_ProfBeginNamedEvent(0xffffa500,str);
     uVar3 = Sys_Milliseconds();
     while( true ) {
       if (this->address == (uint *)0x0) {
@@ -940,7 +941,7 @@ R_WaitAsyncComputeFence(GfxBackEndData *param_1,ComputeContextType param_2,bool 
       }
       uVar1 = uVar4;
       if (((uVar3 <= uVar4) && (uVar4 - uVar3 < 0x3e9)) && (uVar1 = uVar3, 100 < uVar4 - uVar3)) {
-        if (param_3) {
+        if (errorOnTimeout) {
           Sys_Error((ObfuscateErrorText)0x1443c7350);
         }
         else {
@@ -992,7 +993,7 @@ R_WaitAsyncComputeFence(GfxBackEndData *param_1,ComputeContextType param_2,bool 
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-void __cdecl R_WaitAsyncComputeForSuspend(GfxBackEndData *param_1)
+void __cdecl R_WaitAsyncComputeForSuspend(GfxBackEndData *data)
 
 {
   uint uVar1;
@@ -1000,12 +1001,12 @@ void __cdecl R_WaitAsyncComputeForSuspend(GfxBackEndData *param_1)
   uint uVar3;
   uint uVar4;
   DWORD DVar5;
-  char *pcVar6;
-  uint uVar7;
+  char *str;
+  uint uVar6;
   ComputeFence *this;
   
-  uVar7 = 0;
-  this = &(param_1->compute).contextData[0].computeFence;
+  uVar6 = 0;
+  this = &(data->compute).contextData[0].computeFence;
   do {
     if (this->address == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1014,8 +1015,8 @@ void __cdecl R_WaitAsyncComputeForSuspend(GfxBackEndData *param_1)
     }
     bVar2 = ComputeFence::IsPending(this);
     if (bVar2) {
-      pcVar6 = va("wait async compute fence, context[%u]");
-      Sys_ProfBeginNamedEvent(0xffffa500,pcVar6);
+      str = va("wait async compute fence, context[%u]");
+      Sys_ProfBeginNamedEvent(0xffffa500,str);
       uVar3 = Sys_Milliseconds();
       while( true ) {
         if (this->address == (uint *)0x0) {
@@ -1062,9 +1063,9 @@ void __cdecl R_WaitAsyncComputeForSuspend(GfxBackEndData *param_1)
       this->count = 0;
       Sys_ProfEndNamedEvent();
     }
-    uVar7 = uVar7 + 1;
+    uVar6 = uVar6 + 1;
     this = (ComputeFence *)&this[0x23e].count;
-    if (1 < uVar7) {
+    if (1 < uVar6) {
       return;
     }
   } while( true );
@@ -1091,25 +1092,25 @@ void __cdecl R_WaitAsyncComputeForSuspend(GfxBackEndData *param_1)
 
 void __cdecl
 R_WaitAsyncComputeGPU
-          (GfxCmdBufState *param_1,GfxBackEndData *param_2,ComputeContextType param_3,int param_4)
+          (GfxCmdBufState *gfxState,GfxBackEndData *data,ComputeContextType contextType,int done)
 
 {
-  GfxDevice *pGVar1;
-  uint *puVar2;
+  GfxDevice *device;
+  uint *puVar1;
   undefined8 in_stack_ffffffffffffffc8;
-  undefined4 uVar4;
-  ulonglong uVar3;
+  undefined4 uVar3;
+  ulonglong uVar2;
   undefined8 in_stack_ffffffffffffffd0;
-  uint uVar5;
+  uint uVar4;
   
-  uVar4 = (undefined4)((ulonglong)in_stack_ffffffffffffffc8 >> 0x20);
-  uVar5 = (uint)((ulonglong)in_stack_ffffffffffffffd0 >> 0x20);
-  if ((param_2->compute).asyncEnabled == false) {
+  uVar3 = (undefined4)((ulonglong)in_stack_ffffffffffffffc8 >> 0x20);
+  uVar4 = (uint)((ulonglong)in_stack_ffffffffffffffd0 >> 0x20);
+  if ((data->compute).asyncEnabled == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_compute.cpp",0x442,
                        ASSERT_TYPE_ASSERT,"(data->compute.asyncEnabled)","%s");
   }
-  if (COMPUTE_CONTEXT_TYPE_ASYNC_BACKEND < param_3) {
+  if (COMPUTE_CONTEXT_TYPE_ASYNC_BACKEND < contextType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_compute.cpp",0x443,
                        ASSERT_TYPE_ASSERT,
@@ -1117,46 +1118,46 @@ R_WaitAsyncComputeGPU
                        "contextType doesn\'t index COMPUTE_CONTEXT_ASYNC_NUM_TYPES\n\t%i not in [0, %i)"
                       );
   }
-  if (param_1 == (GfxCmdBufState *)0x0) {
+  if (gfxState == (GfxCmdBufState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_compute.cpp",0x445,
                        ASSERT_TYPE_ASSERT,"(gfxState)","%s");
   }
-  pGVar1 = *(GfxDevice **)&param_1->field_0x550;
-  if (pGVar1 == (GfxDevice *)0x0) {
+  device = *(GfxDevice **)&gfxState->field_0x550;
+  if (device == (GfxDevice *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_compute.cpp",0x447,
                        ASSERT_TYPE_ASSERT,"(device)","%s");
   }
-  R_LockIfGfxImmediateContext(pGVar1);
+  R_LockIfGfxImmediateContext(device);
   R_GPU_BeginTimer(GPU_TIMER_WAIT_COMPUTE);
-  R_ProfBeginNamedEvent((CmdBufState *)param_1,"wait async compute");
-  if (param_4 == 0) {
-    if ((param_2->compute).contextData[param_3].computeFence.address == (uint *)0x0) {
+  R_ProfBeginNamedEvent((CmdBufState *)gfxState,"wait async compute");
+  if (done == 0) {
+    if ((data->compute).contextData[contextType].computeFence.address == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_compute.cpp",0x468,
                          ASSERT_TYPE_ASSERT,"(fence->address)","%s");
     }
-    (**(code **)(*(longlong *)pGVar1 + 0x238))
-              (pGVar1,(param_2->compute).contextData[param_3].computeFence.address,7,
-               (param_2->compute).contextData[param_3].computeFence.count,CONCAT44(uVar4,0xffffffff)
-               ,(ulonglong)uVar5 << 0x20);
-    (**(code **)(*(longlong *)pGVar1 + 0x218))(pGVar1,0x3800,0,0xffffffff00);
+    (**(code **)(*(longlong *)device + 0x238))
+              (device,(data->compute).contextData[contextType].computeFence.address,7,
+               (data->compute).contextData[contextType].computeFence.count,
+               CONCAT44(uVar3,0xffffffff),(ulonglong)uVar4 << 0x20);
+    (**(code **)(*(longlong *)device + 0x218))(device,0x3800,0,0xffffffff00);
   }
   else {
-    puVar2 = (param_2->compute).contextData[param_3].endFenceData;
-    if (puVar2 == (uint *)0x0) {
+    puVar1 = (data->compute).contextData[contextType].endFenceData;
+    if (puVar1 == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_compute.cpp",0x453,
                          ASSERT_TYPE_ASSERT,"(endFence)","%s");
     }
-    uVar3 = CONCAT44(uVar4,0xffffffff);
-    (**(code **)(*(longlong *)pGVar1 + 0x238))(pGVar1,puVar2,3,1,uVar3,(ulonglong)uVar5 << 0x20);
-    (**(code **)(*(longlong *)pGVar1 + 0x228))(pGVar1,puVar2,0,0x3800,uVar3 & 0xffffffff00000000);
+    uVar2 = CONCAT44(uVar3,0xffffffff);
+    (**(code **)(*(longlong *)device + 0x238))(device,puVar1,3,1,uVar2,(ulonglong)uVar4 << 0x20);
+    (**(code **)(*(longlong *)device + 0x228))(device,puVar1,0,0x3800,uVar2 & 0xffffffff00000000);
   }
-  R_ProfEndNamedEvent((CmdBufState *)param_1);
+  R_ProfEndNamedEvent((CmdBufState *)gfxState);
   R_GPU_EndTimer();
-  R_UnlockIfGfxImmediateContext(pGVar1);
+  R_UnlockIfGfxImmediateContext(device);
   return;
 }
 
@@ -1178,8 +1179,7 @@ R_WaitAsyncComputeGPU
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
 void __cdecl
-R_HW_SetComputeConstantBuffer
-          (ComputeCmdBufState *param_1,uint param_2,GfxConstantBufferDesc *param_3)
+R_HW_SetComputeConstantBuffer(ComputeCmdBufState *state,uint index,GfxConstantBufferDesc *cbDesc)
 
 {
   longlong lVar1;
@@ -1188,14 +1188,14 @@ R_HW_SetComputeConstantBuffer
   uint uVar4;
   ulonglong uVar5;
   
-  lVar1 = param_1->_padding_;
-  uVar5 = (ulonglong)param_2;
+  lVar1 = state->_padding_;
+  uVar5 = (ulonglong)index;
   if (lVar1 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_setstate_d3d.h",0x446,
                        ASSERT_TYPE_ASSERT,"(descState)","%s");
   }
-  if (0xd < param_2) {
+  if (0xd < index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_setstate_d3d.h",0x447,
                        ASSERT_TYPE_ASSERT,"(index < 14)","%s");
@@ -1206,14 +1206,14 @@ R_HW_SetComputeConstantBuffer
                        ASSERT_TYPE_ASSERT,"(range->type == DESCRIPTOR_RANGE_BUFFER)","%s");
   }
   puVar2 = *(ulonglong **)(lVar1 + 0x140);
-  uVar4 = param_3->bufferSize + 0x3f & 0xffffffc0;
-  if (((void *)puVar2[uVar5 * 2 + 1] != param_3->bufferData) ||
+  uVar4 = cbDesc->bufferSize + 0x3f & 0xffffffc0;
+  if (((void *)puVar2[uVar5 * 2 + 1] != cbDesc->bufferData) ||
      ((uint)puVar2[uVar5 * 2 + 2] != uVar4)) {
-    puVar2[uVar5 * 2 + 1] = (ulonglong)param_3->bufferData;
+    puVar2[uVar5 * 2 + 1] = (ulonglong)cbDesc->bufferData;
     *(uint *)(puVar2 + uVar5 * 2 + 2) = uVar4;
     *(uint *)(lVar1 + 0x1e00) = *(uint *)(lVar1 + 0x1e00) | 0x200;
   }
-  uVar3 = 1L << ((byte)param_2 & 0x3f);
+  uVar3 = 1L << ((byte)index & 0x3f);
   uVar5 = *puVar2;
   if ((uVar3 & uVar5) == 0) {
     *(uint *)(lVar1 + 0x1e00) = *(uint *)(lVar1 + 0x1e00) | 0x200;
@@ -1242,7 +1242,7 @@ R_HW_SetComputeConstantBuffer
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
 void __cdecl
-R_ResetConstantBuffer(GfxBackEndData *param_1,GfxDevice *param_2,ComputeContextType param_3)
+R_ResetConstantBuffer(GfxBackEndData *data,GfxDevice *device,ComputeContextType contextType)
 
 {
   ComputeContextData *pCVar1;
@@ -1250,12 +1250,12 @@ R_ResetConstantBuffer(GfxBackEndData *param_1,GfxDevice *param_2,ComputeContextT
   longlong lVar3;
   bool bVar4;
   
-  pCVar1 = (param_1->compute).contextData + param_3;
+  pCVar1 = (data->compute).contextData + contextType;
   (pCVar1->constantBuffer).used = 0;
-  R_LockIfGfxImmediateContext(param_2);
+  R_LockIfGfxImmediateContext(device);
   uVar2 = pCVar1->constantBufferSize;
   lVar3 = (pCVar1->constantBuffer).wrappedBuffer._padding_;
-  bVar4 = R_IsLockedIfGfxImmediateContext(param_2);
+  bVar4 = R_IsLockedIfGfxImmediateContext(device);
   if (!bVar4) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_immediate_context_lock.h",
@@ -1271,9 +1271,9 @@ R_ResetConstantBuffer(GfxBackEndData *param_1,GfxDevice *param_2,ComputeContextT
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_device_d3d12.h",0x1a5,
                        ASSERT_TYPE_ASSERT,"(sizeInBytes)","%s");
   }
-  (**(code **)(*(longlong *)param_2 + 0x218))
-            (param_2,0x8000000,lVar3,(ulonglong)uVar2 + 0xff & 0xffffffffffffff00);
-  R_UnlockIfGfxImmediateContext(param_2);
+  (**(code **)(*(longlong *)device + 0x218))
+            (device,0x8000000,lVar3,(ulonglong)uVar2 + 0xff & 0xffffffffffffff00);
+  R_UnlockIfGfxImmediateContext(device);
   return;
 }
 
@@ -1295,7 +1295,7 @@ R_ResetConstantBuffer(GfxBackEndData *param_1,GfxDevice *param_2,ComputeContextT
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
 void __cdecl
-R_PrepareExecuteCompute(GfxBackEndData *param_1,GfxDevice *param_2,ComputeContextType param_3)
+R_PrepareExecuteCompute(GfxBackEndData *data,GfxDevice *device,ComputeContextType contextType)
 
 {
   uint uVar1;
@@ -1304,7 +1304,7 @@ R_PrepareExecuteCompute(GfxBackEndData *param_1,GfxDevice *param_2,ComputeContex
   char *pcVar4;
   char *pcVar5;
   
-  if (COMPUTE_CONTEXT_TYPE_ASYNC_BACKEND < param_3) {
+  if (COMPUTE_CONTEXT_TYPE_ASYNC_BACKEND < contextType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_compute.cpp",0x490,
                        ASSERT_TYPE_ASSERT,
@@ -1312,63 +1312,63 @@ R_PrepareExecuteCompute(GfxBackEndData *param_1,GfxDevice *param_2,ComputeContex
                        "contextType doesn\'t index COMPUTE_CONTEXT_ASYNC_NUM_TYPES\n\t%i not in [0, %i)"
                       );
   }
-  R_WaitAsyncComputeFence(param_1,param_3,false);
-  uVar1 = (param_1->compute).contextData[param_3].computeFence.count;
-  if ((param_1->compute).contextData[param_3].computeFence.address == (uint *)0x0) {
+  R_WaitAsyncComputeFence(data,contextType,false);
+  uVar1 = (data->compute).contextData[contextType].computeFence.count;
+  if ((data->compute).contextData[contextType].computeFence.address == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_compute.h",0xa2,
                        ASSERT_TYPE_ASSERT,"(address)","%s");
   }
-  if ((param_1->compute).contextData[param_3].computeFence.count < uVar1) {
+  if ((data->compute).contextData[contextType].computeFence.count < uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_compute.h",0xa3,
                        ASSERT_TYPE_ASSERT,"(step <= count)",
                        "%s\n\tcpu waiting for a gpu fence that was never queued on the gpu");
   }
-  if (*(param_1->compute).contextData[param_3].computeFence.address < uVar1) {
+  if (*(data->compute).contextData[contextType].computeFence.address < uVar1) {
     iVar3 = 0x4a8;
     pcVar4 = "(!context->computeFence.IsPending())";
     pcVar5 = "%s";
     pcVar2 = "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_compute.cpp";
   }
   else {
-    if (*(param_1->compute).contextData[param_3].computeFence.address <=
-        (param_1->compute).contextData[param_3].computeFence.count) {
-      if ((param_1->compute).contextData[param_3].computeFence.address == (uint *)0x0) {
+    if (*(data->compute).contextData[contextType].computeFence.address <=
+        (data->compute).contextData[contextType].computeFence.count) {
+      if ((data->compute).contextData[contextType].computeFence.address == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_compute.h",0x9b,
                            ASSERT_TYPE_ASSERT,"(address)","%s");
       }
-      *(param_1->compute).contextData[param_3].computeFence.address = 0;
-      (param_1->compute).contextData[param_3].computeFence.count = 0;
-      uVar1 = (param_1->compute).contextData[param_3].graphicsFence.count;
-      if ((param_1->compute).contextData[param_3].graphicsFence.address == (uint *)0x0) {
+      *(data->compute).contextData[contextType].computeFence.address = 0;
+      (data->compute).contextData[contextType].computeFence.count = 0;
+      uVar1 = (data->compute).contextData[contextType].graphicsFence.count;
+      if ((data->compute).contextData[contextType].graphicsFence.address == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_compute.h",0xa2,
                            ASSERT_TYPE_ASSERT,"(address)","%s");
       }
-      if ((param_1->compute).contextData[param_3].graphicsFence.count < uVar1) {
+      if ((data->compute).contextData[contextType].graphicsFence.count < uVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_compute.h",0xa3,
                            ASSERT_TYPE_ASSERT,"(step <= count)",
                            "%s\n\tcpu waiting for a gpu fence that was never queued on the gpu");
       }
-      if (*(param_1->compute).contextData[param_3].graphicsFence.address < uVar1) {
+      if (*(data->compute).contextData[contextType].graphicsFence.address < uVar1) {
         iVar3 = 0x4ab;
         pcVar4 = "(!context->graphicsFence.IsPending())";
         pcVar5 = "%s";
         pcVar2 = "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_compute.cpp";
       }
       else {
-        if (*(param_1->compute).contextData[param_3].graphicsFence.address <=
-            (param_1->compute).contextData[param_3].graphicsFence.count) {
-          if ((param_1->compute).contextData[param_3].graphicsFence.address == (uint *)0x0) {
+        if (*(data->compute).contextData[contextType].graphicsFence.address <=
+            (data->compute).contextData[contextType].graphicsFence.count) {
+          if ((data->compute).contextData[contextType].graphicsFence.address == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_compute.h",0x9b,
                                ASSERT_TYPE_ASSERT,"(address)","%s");
           }
-          *(param_1->compute).contextData[param_3].graphicsFence.address = 0;
-          (param_1->compute).contextData[param_3].graphicsFence.count = 0;
+          *(data->compute).contextData[contextType].graphicsFence.address = 0;
+          (data->compute).contextData[contextType].graphicsFence.count = 0;
           return;
         }
         pcVar5 = "%s\n\tcompute fence was incremented more times on gpu than expected by cpu";
@@ -1409,35 +1409,35 @@ R_PrepareExecuteCompute(GfxBackEndData *param_1,GfxDevice *param_2,ComputeContex
 /* WARNING: Enum "D3D11X_NUMBER_FORMAT": Some values do not have unique names */
 /* WARNING: Enum "GfxCommandSignatureType": Some values do not have unique names */
 
-void __cdecl R_FlushAsyncCompute(ComputeCmdBufState *param_1)
+void __cdecl R_FlushAsyncCompute(ComputeCmdBufState *state)
 
 {
   ComputeContextType CVar1;
   GfxBackEndData *pGVar2;
   longlong *plVar3;
   uint *puVar4;
-  ID3D12GraphicsCommandList *pIVar5;
-  bool bVar6;
-  uint uVar7;
+  ID3D12GraphicsCommandList *device;
+  bool bVar5;
+  uint uVar6;
   ulonglong in_stack_ffffffffffffffc8;
   
-  if (param_1->computeContextType == COMPUTE_CONTEXT_TYPE_GFX) {
+  if (state->computeContextType == COMPUTE_CONTEXT_TYPE_GFX) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_compute.cpp",0x4e2,
                        ASSERT_TYPE_ASSERT,"(state->computeContextType != COMPUTE_CONTEXT_TYPE_GFX)",
                        "%s");
   }
-  if (param_1->data == (GfxBackEndData *)0x0) {
+  if (state->data == (GfxBackEndData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_compute.cpp",0x4e3,
                        ASSERT_TYPE_ASSERT,"(state->data)","%s");
   }
-  if ((param_1->data->compute).asyncEnabled == false) {
+  if ((state->data->compute).asyncEnabled == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_compute.cpp",0x4e4,
                        ASSERT_TYPE_ASSERT,"(state->data->compute.asyncEnabled)","%s");
   }
-  if (COMPUTE_CONTEXT_TYPE_ASYNC_BACKEND < param_1->computeContextType) {
+  if (COMPUTE_CONTEXT_TYPE_ASYNC_BACKEND < state->computeContextType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_compute.cpp",0x4e6,
                        ASSERT_TYPE_ASSERT,
@@ -1446,31 +1446,31 @@ void __cdecl R_FlushAsyncCompute(ComputeCmdBufState *param_1)
                        "state->computeContextType doesn\'t index COMPUTE_CONTEXT_ASYNC_NUM_TYPES\n\t%i not in [0, %i)"
                       );
   }
-  CVar1 = param_1->computeContextType;
-  pGVar2 = param_1->data;
+  CVar1 = state->computeContextType;
+  pGVar2 = state->data;
   if ((pGVar2->compute).contextData[CVar1].computeFence.address == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_compute.cpp",0x4e8,
                        ASSERT_TYPE_ASSERT,"(context->computeFence.address)","%s");
   }
-  plVar3 = (longlong *)param_1->_padding_;
+  plVar3 = (longlong *)state->_padding_;
   puVar4 = (pGVar2->compute).contextData[CVar1].computeFence.address;
-  uVar7 = (pGVar2->compute).contextData[CVar1].computeFence.count + 1;
-  (pGVar2->compute).contextData[CVar1].computeFence.count = uVar7;
+  uVar6 = (pGVar2->compute).contextData[CVar1].computeFence.count + 1;
+  (pGVar2->compute).contextData[CVar1].computeFence.count = uVar6;
   (**(code **)(*plVar3 + 0x228))
-            (plVar3,puVar4,uVar7,0,in_stack_ffffffffffffffc8 & 0xffffffff00000000);
-  CVar1 = param_1->computeContextType;
+            (plVar3,puVar4,uVar6,0,in_stack_ffffffffffffffc8 & 0xffffffff00000000);
+  CVar1 = state->computeContextType;
   Profile_Begin(0xfb);
   Sys_ProfBeginNamedEvent(0xff4169e1,"flush compute");
   if (CVar1 == COMPUTE_CONTEXT_TYPE_GFX) {
     R_FlushImmediateContext();
-    param_1->_padding_ = (longlong)g_dx.immediateContext;
+    state->_padding_ = (longlong)g_dx.immediateContext;
   }
   else {
-    pIVar5 = (ID3D12GraphicsCommandList *)param_1->_padding_;
-    puVar4 = &(param_1->data->compute).contextData[param_1->computeContextType].computeQueueIndex;
-    uVar7 = *puVar4;
-    if (1 < uVar7) {
+    device = (ID3D12GraphicsCommandList *)state->_padding_;
+    puVar4 = &(state->data->compute).contextData[state->computeContextType].computeQueueIndex;
+    uVar6 = *puVar4;
+    if (1 < uVar6) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_compute.cpp",0x1080,
                          ASSERT_TYPE_ASSERT,
@@ -1479,22 +1479,22 @@ void __cdecl R_FlushAsyncCompute(ComputeCmdBufState *param_1)
                          "computeQueueIndex doesn\'t index ARRAY_COUNT( g_dx.computeCommandQueue )\n\t%i not in [0, %i)"
                         );
     }
-    bVar6 = R_IsLockedIfGfxImmediateContext((GfxDevice *)pIVar5);
-    if (!bVar6) {
+    bVar5 = R_IsLockedIfGfxImmediateContext((GfxDevice *)device);
+    if (!bVar5) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_immediate_context_lock.h"
                          ,0x1d,ASSERT_TYPE_ASSERT,"(R_IsLockedIfGfxImmediateContext( device ))","%s"
                         );
     }
-    if (pIVar5 != g_dx.computeCommandList[uVar7]) {
+    if (device != g_dx.computeCommandList[uVar6]) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_compute.cpp",0x1084,
                          ASSERT_TYPE_ASSERT,"(device == g_dx.computeCommandList[computeQueueIndex])"
                          ,"%s");
     }
-    R_FlushComputeCommandList(uVar7);
-    param_1->_padding_ = (longlong)g_dx.computeCommandList[*puVar4];
-    R_RebindDescriptorState((CmdBufState *)param_1);
+    R_FlushComputeCommandList(uVar6);
+    state->_padding_ = (longlong)g_dx.computeCommandList[*puVar4];
+    R_RebindDescriptorState((CmdBufState *)state);
   }
   Sys_ProfEndNamedEvent();
   Profile_EndInternal((double *)0x0);
@@ -1521,29 +1521,29 @@ void __cdecl R_FlushAsyncCompute(ComputeCmdBufState *param_1)
 /* WARNING: Enum "GfxCommandSignatureType": Some values do not have unique names */
 
 void __cdecl
-R_WaitAsyncCompute(GfxCmdBufState *param_1,GfxBackEndData *param_2,ComputeContextType param_3,
-                  int param_4)
+R_WaitAsyncCompute(GfxCmdBufState *gfxState,GfxBackEndData *data,ComputeContextType contextType,
+                  int done)
 
 {
-  GfxDevice *pGVar1;
-  uint *puVar2;
+  GfxDevice *device;
+  uint *puVar1;
   undefined8 in_stack_ffffffffffffffc8;
-  undefined4 uVar4;
-  ulonglong uVar3;
+  undefined4 uVar3;
+  ulonglong uVar2;
   undefined8 in_stack_ffffffffffffffd0;
-  uint uVar5;
+  uint uVar4;
   
-  uVar4 = (undefined4)((ulonglong)in_stack_ffffffffffffffc8 >> 0x20);
-  uVar5 = (uint)((ulonglong)in_stack_ffffffffffffffd0 >> 0x20);
-  if ((param_2->compute).asyncEnabled == false) {
+  uVar3 = (undefined4)((ulonglong)in_stack_ffffffffffffffc8 >> 0x20);
+  uVar4 = (uint)((ulonglong)in_stack_ffffffffffffffd0 >> 0x20);
+  if ((data->compute).asyncEnabled == false) {
     return;
   }
-  if ((param_2->compute).asyncEnabled == false) {
+  if ((data->compute).asyncEnabled == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_compute.cpp",0x442,
                        ASSERT_TYPE_ASSERT,"(data->compute.asyncEnabled)","%s");
   }
-  if (COMPUTE_CONTEXT_TYPE_ASYNC_BACKEND < param_3) {
+  if (COMPUTE_CONTEXT_TYPE_ASYNC_BACKEND < contextType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_compute.cpp",0x443,
                        ASSERT_TYPE_ASSERT,
@@ -1551,46 +1551,46 @@ R_WaitAsyncCompute(GfxCmdBufState *param_1,GfxBackEndData *param_2,ComputeContex
                        "contextType doesn\'t index COMPUTE_CONTEXT_ASYNC_NUM_TYPES\n\t%i not in [0, %i)"
                       );
   }
-  if (param_1 == (GfxCmdBufState *)0x0) {
+  if (gfxState == (GfxCmdBufState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_compute.cpp",0x445,
                        ASSERT_TYPE_ASSERT,"(gfxState)","%s");
   }
-  pGVar1 = *(GfxDevice **)&param_1->field_0x550;
-  if (pGVar1 == (GfxDevice *)0x0) {
+  device = *(GfxDevice **)&gfxState->field_0x550;
+  if (device == (GfxDevice *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_compute.cpp",0x447,
                        ASSERT_TYPE_ASSERT,"(device)","%s");
   }
-  R_LockIfGfxImmediateContext(pGVar1);
+  R_LockIfGfxImmediateContext(device);
   R_GPU_BeginTimer(GPU_TIMER_WAIT_COMPUTE);
-  R_ProfBeginNamedEvent((CmdBufState *)param_1,"wait async compute");
-  if (param_4 == 0) {
-    if ((param_2->compute).contextData[param_3].computeFence.address == (uint *)0x0) {
+  R_ProfBeginNamedEvent((CmdBufState *)gfxState,"wait async compute");
+  if (done == 0) {
+    if ((data->compute).contextData[contextType].computeFence.address == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_compute.cpp",0x468,
                          ASSERT_TYPE_ASSERT,"(fence->address)","%s");
     }
-    (**(code **)(*(longlong *)pGVar1 + 0x238))
-              (pGVar1,(param_2->compute).contextData[param_3].computeFence.address,7,
-               (param_2->compute).contextData[param_3].computeFence.count,CONCAT44(uVar4,0xffffffff)
-               ,(ulonglong)uVar5 << 0x20);
-    (**(code **)(*(longlong *)pGVar1 + 0x218))(pGVar1,0x3800,0,0xffffffff00);
+    (**(code **)(*(longlong *)device + 0x238))
+              (device,(data->compute).contextData[contextType].computeFence.address,7,
+               (data->compute).contextData[contextType].computeFence.count,
+               CONCAT44(uVar3,0xffffffff),(ulonglong)uVar4 << 0x20);
+    (**(code **)(*(longlong *)device + 0x218))(device,0x3800,0,0xffffffff00);
   }
   else {
-    puVar2 = (param_2->compute).contextData[param_3].endFenceData;
-    if (puVar2 == (uint *)0x0) {
+    puVar1 = (data->compute).contextData[contextType].endFenceData;
+    if (puVar1 == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_compute.cpp",0x453,
                          ASSERT_TYPE_ASSERT,"(endFence)","%s");
     }
-    uVar3 = CONCAT44(uVar4,0xffffffff);
-    (**(code **)(*(longlong *)pGVar1 + 0x238))(pGVar1,puVar2,3,1,uVar3,(ulonglong)uVar5 << 0x20);
-    (**(code **)(*(longlong *)pGVar1 + 0x228))(pGVar1,puVar2,0,0x3800,uVar3 & 0xffffffff00000000);
+    uVar2 = CONCAT44(uVar3,0xffffffff);
+    (**(code **)(*(longlong *)device + 0x238))(device,puVar1,3,1,uVar2,(ulonglong)uVar4 << 0x20);
+    (**(code **)(*(longlong *)device + 0x228))(device,puVar1,0,0x3800,uVar2 & 0xffffffff00000000);
   }
-  R_ProfEndNamedEvent((CmdBufState *)param_1);
+  R_ProfEndNamedEvent((CmdBufState *)gfxState);
   R_GPU_EndTimer();
-  R_UnlockIfGfxImmediateContext(pGVar1);
+  R_UnlockIfGfxImmediateContext(device);
   return;
 }
 
@@ -1611,7 +1611,7 @@ R_WaitAsyncCompute(GfxCmdBufState *param_1,GfxBackEndData *param_2,ComputeContex
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-void __cdecl R_EndAsyncComputeFrame(ComputeCmdBufState *param_1)
+void __cdecl R_EndAsyncComputeFrame(ComputeCmdBufState *state)
 
 {
   uint **ppuVar1;
@@ -1619,22 +1619,22 @@ void __cdecl R_EndAsyncComputeFrame(ComputeCmdBufState *param_1)
   uint uVar2;
   
   uVar2 = (uint)((ulonglong)in_stack_ffffffffffffffd8 >> 0x20);
-  if (param_1 == (ComputeCmdBufState *)0x0) {
+  if (state == (ComputeCmdBufState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_compute.cpp",0x513,
                        ASSERT_TYPE_ASSERT,"(state)","%s");
   }
-  if (param_1->data == (GfxBackEndData *)0x0) {
+  if (state->data == (GfxBackEndData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_compute.cpp",0x514,
                        ASSERT_TYPE_ASSERT,"(state->data)","%s");
   }
-  if ((param_1->data->compute).asyncEnabled == false) {
+  if ((state->data->compute).asyncEnabled == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_compute.cpp",0x515,
                        ASSERT_TYPE_ASSERT,"(state->data->compute.asyncEnabled)","%s");
   }
-  if (COMPUTE_CONTEXT_TYPE_ASYNC_BACKEND < param_1->computeContextType) {
+  if (COMPUTE_CONTEXT_TYPE_ASYNC_BACKEND < state->computeContextType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_compute.cpp",0x517,
                        ASSERT_TYPE_ASSERT,
@@ -1643,21 +1643,21 @@ void __cdecl R_EndAsyncComputeFrame(ComputeCmdBufState *param_1)
                        "state->computeContextType doesn\'t index COMPUTE_CONTEXT_ASYNC_NUM_TYPES\n\t%i not in [0, %i)"
                       );
   }
-  ppuVar1 = &(param_1->data->compute).contextData[param_1->computeContextType].endFenceData;
+  ppuVar1 = &(state->data->compute).contextData[state->computeContextType].endFenceData;
   if (*ppuVar1 == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_compute.cpp",0x51b,
                        ASSERT_TYPE_ASSERT,"(context->endFenceData)","%s");
   }
-  if (param_1->_padding_ == 0) {
+  if (state->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_compute.cpp",0x51c,
                        ASSERT_TYPE_ASSERT,"(state->device)","%s");
   }
-  (**(code **)(*(longlong *)param_1->_padding_ + 0x218))
-            ((longlong *)param_1->_padding_,0x23800,0,0xffffffff00);
-  (**(code **)(*(longlong *)param_1->_padding_ + 0x228))
-            ((longlong *)param_1->_padding_,*ppuVar1,1,0,(ulonglong)uVar2 << 0x20);
+  (**(code **)(*(longlong *)state->_padding_ + 0x218))
+            ((longlong *)state->_padding_,0x23800,0,0xffffffff00);
+  (**(code **)(*(longlong *)state->_padding_ + 0x228))
+            ((longlong *)state->_padding_,*ppuVar1,1,0,(ulonglong)uVar2 << 0x20);
   return;
 }
 
@@ -1682,36 +1682,36 @@ void __cdecl R_EndAsyncComputeFrame(ComputeCmdBufState *param_1)
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 /* WARNING: Enum "GPUTimerId": Some values do not have unique names */
 
-void __cdecl R_FinishComputeCmdList(GfxCmdBufContext *param_1,GfxBackEndData *param_2)
+void __cdecl R_FinishComputeCmdList(GfxCmdBufContext *gfxContext,GfxBackEndData *data)
 
 {
-  GfxCmdBufState *pGVar1;
+  GfxCmdBufState *refGfxState;
   undefined1 auStackY_a38 [32];
   ComputeCmdBufState local_a08;
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_a38;
-  if (param_2 == (GfxBackEndData *)0x0) {
+  if (data == (GfxBackEndData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_compute.cpp",0x551,
                        ASSERT_TYPE_ASSERT,"(data)","%s");
   }
-  if (param_2 != backEndData) {
+  if (data != backEndData) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_compute.cpp",0x552,
                        ASSERT_TYPE_ASSERT,"(data == backEndData)","%s");
   }
   R_LockGfxImmediateContext();
   R_GPU_BeginTimer(GPU_TIMER_COMPUTE_CMDS);
-  if ((param_2->compute).smpEnabled == false) {
-    pGVar1 = param_1->state;
+  if ((data->compute).smpEnabled == false) {
+    refGfxState = gfxContext->state;
     R_PrepareExecuteCompute
-              (param_2,*(GfxDevice **)&pGVar1->field_0x550,COMPUTE_CONTEXT_TYPE_ASYNC_FRONTEND);
+              (data,*(GfxDevice **)&refGfxState->field_0x550,COMPUTE_CONTEXT_TYPE_ASYNC_FRONTEND);
     R_ResetConstantBuffer
-              (param_2,*(GfxDevice **)&pGVar1->field_0x550,COMPUTE_CONTEXT_TYPE_ASYNC_FRONTEND);
-    R_InitGfxComputeCmdBufState(&local_a08,pGVar1);
-    R_UGB_UploadPagesCompute(&local_a08,param_2);
-    R_ExecuteComputeCmdList(&local_a08,&(param_2->compute).cmdListData);
+              (data,*(GfxDevice **)&refGfxState->field_0x550,COMPUTE_CONTEXT_TYPE_ASYNC_FRONTEND);
+    R_InitGfxComputeCmdBufState(&local_a08,refGfxState);
+    R_UGB_UploadPagesCompute(&local_a08,data);
+    R_ExecuteComputeCmdList(&local_a08,&(data->compute).cmdListData);
     if (local_a08.computeContextType != COMPUTE_CONTEXT_TYPE_GFX) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_compute.cpp",0x6ed,
@@ -1725,14 +1725,14 @@ void __cdecl R_FinishComputeCmdList(GfxCmdBufContext *param_1,GfxBackEndData *pa
     }
   }
   else {
-    if ((param_2->compute).asyncEnabled == false) {
+    if ((data->compute).asyncEnabled == false) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_compute.cpp",0x566,
                          ASSERT_TYPE_ASSERT,"(data->compute.asyncEnabled)",
                          "%s\n\tR_DispatchComputeCmd should only run when async pipe submission is enabled!"
                         );
     }
-    R_WaitAsyncComputeGPU(param_1->state,param_2,COMPUTE_CONTEXT_TYPE_ASYNC_FRONTEND,1);
+    R_WaitAsyncComputeGPU(gfxContext->state,data,COMPUTE_CONTEXT_TYPE_ASYNC_FRONTEND,1);
   }
   R_GPU_EndTimer();
   R_UnlockGfxImmediateContext();
@@ -1761,40 +1761,38 @@ void __cdecl R_FinishComputeCmdList(GfxCmdBufContext *param_1,GfxBackEndData *pa
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-void __cdecl R_DispatchComputeCmd(void *param_1)
+void __cdecl R_DispatchComputeCmd(void *cmdInfo)
 
 {
   uint **ppuVar1;
-  GfxBackEndData *pGVar2;
+  GfxBackEndData *data;
   undefined8 in_stack_ffffffffffffffd8;
-  uint uVar3;
+  uint uVar2;
   
-  uVar3 = (uint)((ulonglong)in_stack_ffffffffffffffd8 >> 0x20);
-  pGVar2 = *(GfxBackEndData **)param_1;
-  if (pGVar2 == (GfxBackEndData *)0x0) {
+  uVar2 = (uint)((ulonglong)in_stack_ffffffffffffffd8 >> 0x20);
+  data = *(GfxBackEndData **)cmdInfo;
+  if (data == (GfxBackEndData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_compute.cpp",0x598,
                        ASSERT_TYPE_ASSERT,"(data)","%s");
   }
-  if ((pGVar2->compute).smpEnabled == false) {
+  if ((data->compute).smpEnabled == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_compute.cpp",0x599,
                        ASSERT_TYPE_ASSERT,"(data->compute.smpEnabled)","%s");
   }
-  if ((pGVar2->compute).asyncEnabled == false) {
+  if ((data->compute).asyncEnabled == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_compute.cpp",0x59a,
                        ASSERT_TYPE_ASSERT,"(data->compute.asyncEnabled)","%s");
   }
   R_PrepareExecuteCompute
-            (pGVar2,(GfxDevice *)s_computeCmdBufState._padding_,COMPUTE_CONTEXT_TYPE_ASYNC_FRONTEND)
-  ;
-  R_InitComputeCmdBufState(&s_computeCmdBufState,pGVar2,COMPUTE_CONTEXT_TYPE_ASYNC_FRONTEND);
+            (data,(GfxDevice *)s_computeCmdBufState._padding_,COMPUTE_CONTEXT_TYPE_ASYNC_FRONTEND);
+  R_InitComputeCmdBufState(&s_computeCmdBufState,data,COMPUTE_CONTEXT_TYPE_ASYNC_FRONTEND);
   R_ResetConstantBuffer
-            (pGVar2,(GfxDevice *)s_computeCmdBufState._padding_,COMPUTE_CONTEXT_TYPE_ASYNC_FRONTEND)
-  ;
-  R_UGB_UploadPagesCompute(&s_computeCmdBufState,pGVar2);
-  R_ExecuteComputeCmdList(&s_computeCmdBufState,&(pGVar2->compute).cmdListData);
+            (data,(GfxDevice *)s_computeCmdBufState._padding_,COMPUTE_CONTEXT_TYPE_ASYNC_FRONTEND);
+  R_UGB_UploadPagesCompute(&s_computeCmdBufState,data);
+  R_ExecuteComputeCmdList(&s_computeCmdBufState,&(data->compute).cmdListData);
   if (s_computeCmdBufState.data == (GfxBackEndData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_compute.cpp",0x514,
@@ -1829,7 +1827,7 @@ void __cdecl R_DispatchComputeCmd(void *param_1)
   (**(code **)(*(longlong *)s_computeCmdBufState._padding_ + 0x218))
             (s_computeCmdBufState._padding_,0x23800,0);
   (**(code **)(*(longlong *)s_computeCmdBufState._padding_ + 0x228))
-            (s_computeCmdBufState._padding_,*ppuVar1,1,0,(ulonglong)uVar3 << 0x20);
+            (s_computeCmdBufState._padding_,*ppuVar1,1,0,(ulonglong)uVar2 << 0x20);
   if (s_computeCmdBufState.computeContextType == COMPUTE_CONTEXT_TYPE_GFX) {
     R_ShutdownGfxComputeCmdBufState(&s_computeCmdBufState);
     R_UnlockIfGfxImmediateContext((GfxDevice *)s_computeCmdBufState._padding_);
@@ -1839,12 +1837,12 @@ void __cdecl R_DispatchComputeCmd(void *param_1)
     R_ShutdownDescriptorHeapInfoState((GfxDescriptorState *)s_computeCmdBufState._padding_);
     s_computeCmdBufState._padding_ = 0;
   }
-  if ((pGVar2->compute).cmdPending == false) {
+  if ((data->compute).cmdPending == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_compute.cpp",0x5b4,
                        ASSERT_TYPE_ASSERT,"(data->compute.cmdPending)","%s");
   }
-  (pGVar2->compute).cmdPending = false;
+  (data->compute).cmdPending = false;
   return;
 }
 
@@ -1902,39 +1900,39 @@ void __cdecl R_FinishFrontendComputeCmdList(void)
 
 // 1421C7A50  R_InitComputeCmdList  (gfx_d3d/r_compute.cpp:1495)
 
-void __cdecl R_InitComputeCmdList(ComputeCmdList *param_1,uchar *param_2,int param_3)
+void __cdecl R_InitComputeCmdList(ComputeCmdList *list,uchar *cmds,int size)
 
 {
-  if (0xfffffe < param_3) {
+  if (0xfffffe < size) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_compute.cpp",0x5d8,
                        ASSERT_TYPE_ASSERT,"(size < 0x00ffffff)","%s");
   }
-  param_1->cmds = param_2;
-  param_1->size = param_3;
-  param_1->used = 0;
-  param_1->headsOffset = 0xffffff;
+  list->cmds = cmds;
+  list->size = size;
+  list->used = 0;
+  list->headsOffset = 0xffffff;
   return;
 }
 
 
 // 1421C3F00  R_ClearComputeCmdList  (gfx_d3d/r_compute.cpp:1506)
 
-void __cdecl R_ClearComputeCmdList(ComputeCmdList *param_1)
+void __cdecl R_ClearComputeCmdList(ComputeCmdList *list)
 
 {
   uchar *puVar1;
   longlong lVar2;
   
-  if (param_1->cmds == (uchar *)0x0) {
+  if (list->cmds == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_compute.cpp",0x5e6,
                        ASSERT_TYPE_ASSERT,"(list->cmds)","%s");
   }
-  puVar1 = param_1->cmds;
+  puVar1 = list->cmds;
   lVar2 = 0x23;
-  param_1->used = 0x8c;
-  param_1->headsOffset = 0;
+  list->used = 0x8c;
+  list->headsOffset = 0;
   do {
     puVar1[0] = 0xff;
     puVar1[1] = 0xff;
@@ -1965,22 +1963,22 @@ void __cdecl R_ClearComputeCmdList(ComputeCmdList *param_1)
 
 void __cdecl
 R_InitComputeCmdBufState
-          (ComputeCmdBufState *param_1,GfxCmdBufState *param_2,GfxBackEndData *param_3,
-          ComputeContextType param_4)
+          (ComputeCmdBufState *state,GfxCmdBufState *gfxState,GfxBackEndData *data,
+          ComputeContextType contextType)
 
 {
-  if (param_4 != COMPUTE_CONTEXT_TYPE_GFX) {
-    R_InitComputeCmdBufState(param_1,param_3,param_4);
+  if (contextType != COMPUTE_CONTEXT_TYPE_GFX) {
+    R_InitComputeCmdBufState(state,data,contextType);
     return;
   }
-  if (param_2 == (GfxCmdBufState *)0x0) {
+  if (gfxState == (GfxCmdBufState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_compute.cpp",0x5f4,
                        ASSERT_TYPE_ASSERT,
                        "(!(contextType == COMPUTE_CONTEXT_TYPE_GFX && gfxState == nullptr))",
                        "%s\n\tCan\'t create GFX context without explicit GfxCmdBufState.");
   }
-  R_InitGfxComputeCmdBufState(param_1,param_2);
+  R_InitGfxComputeCmdBufState(state,gfxState);
   return;
 }
 
@@ -2006,41 +2004,41 @@ R_InitComputeCmdBufState
 
 void __cdecl
 R_InitComputeCmdBufState
-          (ComputeCmdBufState *param_1,GfxBackEndData *param_2,ComputeContextType param_3)
+          (ComputeCmdBufState *state,GfxBackEndData *data,ComputeContextType contextType)
 
 {
-  GfxDescriptorState *pGVar1;
-  ID3D12GraphicsCommandList *pIVar2;
-  bool bVar3;
-  GfxCmdBufContext *pGVar4;
+  GfxDescriptorState *descState;
+  ID3D12GraphicsCommandList *pIVar1;
+  bool bVar2;
+  GfxCmdBufContext *pGVar3;
   GfxCmdBufContext local_18;
   
-  if (param_3 == COMPUTE_CONTEXT_TYPE_GFX) {
+  if (contextType == COMPUTE_CONTEXT_TYPE_GFX) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_compute.cpp",0x607,
                        ASSERT_TYPE_ASSERT,"(contextType != COMPUTE_CONTEXT_TYPE_GFX)","%s");
   }
-  *(undefined4 *)&param_1->_padding_ = 0;
-  if ((param_2->compute).asyncEnabled == false) {
+  *(undefined4 *)&state->_padding_ = 0;
+  if ((data->compute).asyncEnabled == false) {
     R_LockGfxImmediateContext();
-    if (param_2 != backEndData) {
+    if (data != backEndData) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_compute.cpp",0x610,
                          ASSERT_TYPE_ASSERT,"(data == backEndData)","%s");
     }
-    pGVar4 = RB_GetBackendCmdBufContext(&local_18);
-    R_InitGfxComputeCmdBufState(param_1,pGVar4->state);
+    pGVar3 = RB_GetBackendCmdBufContext(&local_18);
+    R_InitGfxComputeCmdBufState(state,pGVar3->state);
   }
   else {
-    param_1->pipelineState = (ID3D12PipelineState *)0x0;
-    param_1->simdWalk = COMPUTECMD_SIMD_WALK_DEFAULT;
-    *(undefined4 *)&param_1->_padding_ = 0;
-    *(undefined4 *)&param_1->_padding_ = 0;
-    *(undefined1 *)((longlong)&param_1->_padding_ + 4) = 0;
-    param_1->computeShader = (ComputeShader *)0x0;
-    param_1->_padding_ = 0;
-    param_1->data = param_2;
-    if (COMPUTE_CONTEXT_TYPE_ASYNC_BACKEND < param_3) {
+    state->pipelineState = (ID3D12PipelineState *)0x0;
+    state->simdWalk = COMPUTECMD_SIMD_WALK_DEFAULT;
+    *(undefined4 *)&state->_padding_ = 0;
+    *(undefined4 *)&state->_padding_ = 0;
+    *(undefined1 *)((longlong)&state->_padding_ + 4) = 0;
+    state->computeShader = (ComputeShader *)0x0;
+    state->_padding_ = 0;
+    state->data = data;
+    if (COMPUTE_CONTEXT_TYPE_ASYNC_BACKEND < contextType) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_compute.cpp",0x620,
                          ASSERT_TYPE_ASSERT,
@@ -2049,13 +2047,13 @@ R_InitComputeCmdBufState
                          "contextType doesn\'t index COMPUTE_CONTEXT_ASYNC_NUM_TYPES\n\t%i not in [0, %i)"
                         );
     }
-    param_1->computeContextType = param_3;
-    pIVar2 = g_dx.computeCommandList[(param_2->compute).contextData[param_3].computeQueueIndex];
-    pGVar1 = &(param_2->compute).contextData[param_3].descState;
-    param_1->_padding_ = (longlong)pGVar1;
-    param_1->_padding_ = (longlong)pIVar2;
-    R_InitDescriptorState(pGVar1);
-    if (1 < (param_2->compute).contextData[param_3].computeQueueIndex) {
+    state->computeContextType = contextType;
+    pIVar1 = g_dx.computeCommandList[(data->compute).contextData[contextType].computeQueueIndex];
+    descState = &(data->compute).contextData[contextType].descState;
+    state->_padding_ = (longlong)descState;
+    state->_padding_ = (longlong)pIVar1;
+    R_InitDescriptorState(descState);
+    if (1 < (data->compute).contextData[contextType].computeQueueIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_compute.cpp",0x637,
                          ASSERT_TYPE_ASSERT,
@@ -2065,18 +2063,18 @@ R_InitComputeCmdBufState
                         );
     }
     R_InitDescriptorHeapInfoState
-              ((GfxDescriptorState *)param_1->_padding_,
-               param_2->computeDescHeapInfo +
-               (param_2->compute).contextData[param_3].computeQueueIndex);
-    bVar3 = R_CheckReserveDescriptorHeaps((GfxDescriptorState *)param_1->_padding_);
-    if (!bVar3) {
+              ((GfxDescriptorState *)state->_padding_,
+               data->computeDescHeapInfo +
+               (data->compute).contextData[contextType].computeQueueIndex);
+    bVar2 = R_CheckReserveDescriptorHeaps((GfxDescriptorState *)state->_padding_);
+    if (!bVar2) {
       Sys_Error((ObfuscateErrorText)0x143db8680);
     }
-    if (param_1->computeContextType != COMPUTE_CONTEXT_TYPE_GFX) {
-      param_1->simdWalk = COMPUTECMD_SIMD_WALK_DEFAULT;
-      *(undefined8 *)((longlong)&param_1->_padding_ + 4) = 0;
-      *(undefined4 *)((longlong)&param_1->_padding_ + 4) = 0;
-      *(undefined1 *)&param_1->_padding_ = 0;
+    if (state->computeContextType != COMPUTE_CONTEXT_TYPE_GFX) {
+      state->simdWalk = COMPUTECMD_SIMD_WALK_DEFAULT;
+      *(undefined8 *)((longlong)&state->_padding_ + 4) = 0;
+      *(undefined4 *)((longlong)&state->_padding_ + 4) = 0;
+      *(undefined1 *)&state->_padding_ = 0;
     }
   }
   return;
@@ -2099,17 +2097,17 @@ R_InitComputeCmdBufState
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-void __cdecl R_ShutdownComputeCmdBufState(ComputeCmdBufState *param_1)
+void __cdecl R_ShutdownComputeCmdBufState(ComputeCmdBufState *state)
 
 {
-  if (param_1->computeContextType == COMPUTE_CONTEXT_TYPE_GFX) {
-    R_ShutdownGfxComputeCmdBufState(param_1);
-    R_UnlockIfGfxImmediateContext((GfxDevice *)param_1->_padding_);
+  if (state->computeContextType == COMPUTE_CONTEXT_TYPE_GFX) {
+    R_ShutdownGfxComputeCmdBufState(state);
+    R_UnlockIfGfxImmediateContext((GfxDevice *)state->_padding_);
     return;
   }
-  R_FlushAsyncCompute(param_1);
-  R_ShutdownDescriptorHeapInfoState((GfxDescriptorState *)param_1->_padding_);
-  param_1->_padding_ = 0;
+  R_FlushAsyncCompute(state);
+  R_ShutdownDescriptorHeapInfoState((GfxDescriptorState *)state->_padding_);
+  state->_padding_ = 0;
   return;
 }
 
@@ -2130,15 +2128,15 @@ void __cdecl R_ShutdownComputeCmdBufState(ComputeCmdBufState *param_1)
 /* WARNING: Enum "GfxDrawListType": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-ComputeCmdBufState * __cdecl R_GetGfxComputeCmdBufState(GfxCmdBufState *param_1)
+ComputeCmdBufState * __cdecl R_GetGfxComputeCmdBufState(GfxCmdBufState *state)
 
 {
-  if (*(longlong *)&param_1->field_0x550 == 0) {
+  if (*(longlong *)&state->field_0x550 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_compute.cpp",0x6c0,
                        ASSERT_TYPE_ASSERT,"(state->device)","%s");
   }
-  return (ComputeCmdBufState *)param_1;
+  return (ComputeCmdBufState *)state;
 }
 
 
@@ -2159,46 +2157,46 @@ ComputeCmdBufState * __cdecl R_GetGfxComputeCmdBufState(GfxCmdBufState *param_1)
 /* WARNING: Enum "GfxDrawListType": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-void __cdecl R_InitGfxComputeCmdBufState(ComputeCmdBufState *param_1,GfxCmdBufState *param_2)
+void __cdecl R_InitGfxComputeCmdBufState(ComputeCmdBufState *state,GfxCmdBufState *refGfxState)
 
 {
-  if (param_1 == (ComputeCmdBufState *)0x0) {
+  if (state == (ComputeCmdBufState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_compute.cpp",0x6cb,
                        ASSERT_TYPE_ASSERT,"(state)","%s");
   }
-  if (param_2 == (GfxCmdBufState *)0x0) {
+  if (refGfxState == (GfxCmdBufState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_compute.cpp",0x6cc,
                        ASSERT_TYPE_ASSERT,"(refGfxState)","%s");
   }
-  if (*(longlong *)&param_2->field_0x550 == 0) {
+  if (*(longlong *)&refGfxState->field_0x550 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_compute.cpp",0x6cd,
                        ASSERT_TYPE_ASSERT,"(refGfxState->device)","%s");
   }
-  param_1->_padding_ = *(longlong *)&param_2->field_0x550;
-  param_1->pipelineState = (ID3D12PipelineState *)0x0;
-  param_1->simdWalk = COMPUTECMD_SIMD_WALK_DEFAULT;
-  *(undefined4 *)&param_1->_padding_ = 0;
-  *(undefined4 *)&param_1->_padding_ = 0;
-  *(undefined1 *)((longlong)&param_1->_padding_ + 4) = 0;
-  param_1->computeShader = (ComputeShader *)0x0;
-  param_1->data = backEndData;
-  param_1->computeContextType = COMPUTE_CONTEXT_TYPE_GFX;
-  if (*(longlong *)&param_2->field_0x9b0 == 0) {
+  state->_padding_ = *(longlong *)&refGfxState->field_0x550;
+  state->pipelineState = (ID3D12PipelineState *)0x0;
+  state->simdWalk = COMPUTECMD_SIMD_WALK_DEFAULT;
+  *(undefined4 *)&state->_padding_ = 0;
+  *(undefined4 *)&state->_padding_ = 0;
+  *(undefined1 *)((longlong)&state->_padding_ + 4) = 0;
+  state->computeShader = (ComputeShader *)0x0;
+  state->data = backEndData;
+  state->computeContextType = COMPUTE_CONTEXT_TYPE_GFX;
+  if (*(longlong *)&refGfxState->field_0x9b0 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_compute.cpp",0x6de,
                        ASSERT_TYPE_ASSERT,"(refGfxState->descState)","%s");
   }
-  param_1->_padding_ = *(longlong *)&param_2->field_0x9b0;
-  *(undefined4 *)&param_1->_padding_ = 0;
-  if (*(longlong *)&param_2->field_0x9c0 == 0) {
+  state->_padding_ = *(longlong *)&refGfxState->field_0x9b0;
+  *(undefined4 *)&state->_padding_ = 0;
+  if (*(longlong *)&refGfxState->field_0x9c0 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_compute.cpp",0x6e4,
                        ASSERT_TYPE_ASSERT,"(refGfxState->constantBufferAllocations)","%s");
   }
-  param_1->_padding_ = *(longlong *)&param_2->field_0x9c0;
+  state->_padding_ = *(longlong *)&refGfxState->field_0x9c0;
   return;
 }
 
@@ -2219,21 +2217,21 @@ void __cdecl R_InitGfxComputeCmdBufState(ComputeCmdBufState *param_1,GfxCmdBufSt
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-void __cdecl R_ShutdownGfxComputeCmdBufState(ComputeCmdBufState *param_1)
+void __cdecl R_ShutdownGfxComputeCmdBufState(ComputeCmdBufState *state)
 
 {
-  if (param_1 == (ComputeCmdBufState *)0x0) {
+  if (state == (ComputeCmdBufState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_compute.cpp",0x6ec,
                        ASSERT_TYPE_ASSERT,"(state)","%s");
   }
-  if (param_1->computeContextType != COMPUTE_CONTEXT_TYPE_GFX) {
+  if (state->computeContextType != COMPUTE_CONTEXT_TYPE_GFX) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_compute.cpp",0x6ed,
                        ASSERT_TYPE_ASSERT,"(state->computeContextType == COMPUTE_CONTEXT_TYPE_GFX)",
                        "%s");
   }
-  if (param_1->_padding_ == 0) {
+  if (state->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_compute.cpp",0x6f0,
                        ASSERT_TYPE_ASSERT,"(gfxDevice)","%s");
@@ -2244,10 +2242,10 @@ void __cdecl R_ShutdownGfxComputeCmdBufState(ComputeCmdBufState *param_1)
 
 // 1421C9FA0  R_SizeForComputeBufferFormat  (gfx_d3d/r_compute.cpp:1798)
 
-uint __cdecl R_SizeForComputeBufferFormat(DXGI_FORMAT param_1)
+uint __cdecl R_SizeForComputeBufferFormat(DXGI_FORMAT format)
 
 {
-  switch(param_1) {
+  switch(format) {
   case DXGI_FORMAT_R32G32B32A32_FLOAT:
   case DXGI_FORMAT_R32G32B32A32_UINT:
     return 0x10;
@@ -2289,11 +2287,11 @@ uint __cdecl R_SizeForComputeBufferFormat(DXGI_FORMAT param_1)
 
 void __cdecl
 R_CreateComputeBuffer
-          (uint param_1,uint param_2,D3D12_RESOURCE_STATES param_3,uchar **param_4,void *param_5,
-          GfxBufferCreationContext *param_6,ID3D12Resource **param_7)
+          (uint size,uint gfxBufferType,D3D12_RESOURCE_STATES initialState,uchar **placement,
+          void *initData,GfxBufferCreationContext *context,ID3D12Resource **outBuffer)
 
 {
-  D3D12_HEAP_TYPE DVar1;
+  D3D12_HEAP_TYPE __formal;
   undefined1 auStackY_b8 [32];
   GfxBufferCreationContext local_78;
   D3D12_RESOURCE_DESC local_68;
@@ -2302,8 +2300,8 @@ R_CreateComputeBuffer
   local_30 = __security_cookie ^ (ulonglong)auStackY_b8;
   local_68.Flags = 0;
   local_68.Alignment = 0;
-  local_68.Width = (ulong64)param_1;
-  if ((param_2 & 4) != 0) {
+  local_68.Width = (ulong64)size;
+  if ((gfxBufferType & 4) != 0) {
     local_68.Flags = 4;
   }
   local_68.Dimension = D3D12_RESOURCE_DIMENSION_BUFFER;
@@ -2315,22 +2313,22 @@ R_CreateComputeBuffer
   local_68.SampleDesc.Count = 1;
   local_68.SampleDesc.Quality = 0;
   local_68.Layout = D3D12_TEXTURE_LAYOUT_ROW_MAJOR;
-  if ((param_2 & 0x20) != 0) {
+  if ((gfxBufferType & 0x20) != 0) {
     local_68.Flags = local_68.Flags | 0x20000;
   }
   local_68._52_4_ = 0;
-  DVar1 = (param_2 & 1) + D3D12_HEAP_TYPE_DEFAULT;
-  if ((param_2 >> 8 & 1) != 0) {
-    if (DVar1 != D3D12_HEAP_TYPE_DEFAULT) {
+  __formal = (gfxBufferType & 1) + D3D12_HEAP_TYPE_DEFAULT;
+  if ((gfxBufferType >> 8 & 1) != 0) {
+    if (__formal != D3D12_HEAP_TYPE_DEFAULT) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_compute.cpp",0x8cf,
                          ASSERT_TYPE_ASSERT,"(heapType == D3D12_HEAP_TYPE_DEFAULT)","%s");
     }
-    DVar1 = D3D12_HEAP_TYPE_READBACK;
+    __formal = D3D12_HEAP_TYPE_READBACK;
   }
-  local_78.zoneName = param_6->zoneName;
-  local_78.objectName = param_6->objectName;
-  R_DX12_CreateBuffer(&local_68,DVar1,param_3,param_4,param_5,param_1,param_7,&local_78);
+  local_78.zoneName = context->zoneName;
+  local_78.objectName = context->objectName;
+  R_DX12_CreateBuffer(&local_68,__formal,initialState,placement,initData,size,outBuffer,&local_78);
   return;
 }
 
@@ -2341,15 +2339,15 @@ R_CreateComputeBuffer
 
 void __cdecl
 R_CreateComputeConstantBuffer
-          (uint param_1,uint param_2,D3D12_RESOURCE_STATES param_3,uchar **param_4,void *param_5,
-          ID3D12Resource **param_6,GfxBufferCreationContext *param_7)
+          (uint size,uint gfxBufferType,D3D12_RESOURCE_STATES initialState,uchar **placement,
+          void *initData,ID3D12Resource **outBuffer,GfxBufferCreationContext *context)
 
 {
   GfxBufferCreationContext local_18;
   
-  local_18.zoneName = param_7->zoneName;
-  local_18.objectName = param_7->objectName;
-  R_CreateComputeBuffer(param_1,param_2,param_3,param_4,param_5,&local_18,param_6);
+  local_18.zoneName = context->zoneName;
+  local_18.objectName = context->objectName;
+  R_CreateComputeBuffer(size,gfxBufferType,initialState,placement,initData,&local_18,outBuffer);
   return;
 }
 
@@ -2360,15 +2358,15 @@ R_CreateComputeConstantBuffer
 
 void __cdecl
 R_CreateComputeRawBuffer
-          (uint param_1,uint param_2,D3D12_RESOURCE_STATES param_3,uchar **param_4,void *param_5,
-          ID3D12Resource **param_6,GfxBufferCreationContext *param_7)
+          (uint size,uint gfxBufferType,D3D12_RESOURCE_STATES initialState,uchar **placement,
+          void *data,ID3D12Resource **outBuffer,GfxBufferCreationContext *context)
 
 {
   GfxBufferCreationContext local_18;
   
-  local_18.zoneName = param_7->zoneName;
-  local_18.objectName = param_7->objectName;
-  R_CreateComputeBuffer(param_1,param_2 | 0x20,param_3,param_4,param_5,&local_18,param_6);
+  local_18.zoneName = context->zoneName;
+  local_18.objectName = context->objectName;
+  R_CreateComputeBuffer(size,gfxBufferType | 0x20,initialState,placement,data,&local_18,outBuffer);
   return;
 }
 
@@ -2379,15 +2377,16 @@ R_CreateComputeRawBuffer
 
 void __cdecl
 R_CreateComputeStructuredBuffer
-          (uint param_1,uint param_2,uint param_3,D3D12_RESOURCE_STATES param_4,uchar **param_5,
-          void *param_6,ID3D12Resource **param_7,GfxBufferCreationContext *param_8)
+          (uint count,uint stride,uint gfxBufferType,D3D12_RESOURCE_STATES initialState,
+          uchar **placement,void *data,ID3D12Resource **outBuffer,GfxBufferCreationContext *context)
 
 {
   GfxBufferCreationContext local_18;
   
-  local_18.zoneName = param_8->zoneName;
-  local_18.objectName = param_8->objectName;
-  R_CreateComputeBuffer(param_1 * param_2,param_3,param_4,param_5,param_6,&local_18,param_7);
+  local_18.zoneName = context->zoneName;
+  local_18.objectName = context->objectName;
+  R_CreateComputeBuffer
+            (count * stride,gfxBufferType,initialState,placement,data,&local_18,outBuffer);
   return;
 }
 
@@ -2399,30 +2398,30 @@ R_CreateComputeStructuredBuffer
 
 void __cdecl
 R_CreateComputeBufferView
-          (ID3D12Resource *param_1,GfxDataFormat param_2,GfxShaderBufferView *param_3,
-          GfxBufferCreationContext *param_4)
+          (ID3D12Resource *bufferHandle,GfxDataFormat format,GfxShaderBufferView *outView,
+          GfxBufferCreationContext *context)
 
 {
-  DXGI_FORMAT DVar1;
-  uint uVar2;
+  DXGI_FORMAT format_00;
+  uint uVar1;
   undefined1 auStack_a8 [32];
   D3D12_SHADER_RESOURCE_VIEW_DESC local_88;
   ulonglong local_50;
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStack_a8;
-  (**(code **)(*(longlong *)param_1 + 0x50))();
-  DVar1 = R_D3D_DXGIFormatFromGfxDataFormat(param_2);
-  uVar2 = R_SizeForComputeBufferFormat(DVar1);
+  (**(code **)(*(longlong *)bufferHandle + 0x50))();
+  format_00 = R_D3D_DXGIFormatFromGfxDataFormat(format);
+  uVar1 = R_SizeForComputeBufferFormat(format_00);
   local_88.Shader4ComponentMapping = 0x1688;
   local_88._12_4_ = 0;
   local_88.field3_0x10._16_8_ = 0;
   local_88.field3_0x10.Buffer.FirstElement = 0;
   local_88.field3_0x10.Buffer.StructureByteStride = 0;
-  local_88.field3_0x10.Buffer.NumElements = (uint)(local_50 / uVar2);
+  local_88.field3_0x10.Buffer.NumElements = (uint)(local_50 / uVar1);
   local_88.ViewDimension = D3D12_SRV_DIMENSION_BUFFER;
-  local_88.Format = DVar1;
-  R_HW_CreateShaderResourceView(param_1,&local_88,(GfxShaderView *)param_3);
+  local_88.Format = format_00;
+  R_HW_CreateShaderResourceView(bufferHandle,&local_88,(GfxShaderView *)outView);
   return;
 }
 
@@ -2434,29 +2433,29 @@ R_CreateComputeBufferView
 
 void __cdecl
 R_CreateComputeBufferRWView
-          (ID3D12Resource *param_1,GfxDataFormat param_2,GfxShaderBufferRWView *param_3,
-          GfxBufferCreationContext *param_4)
+          (ID3D12Resource *bufferHandle,GfxDataFormat format,GfxShaderBufferRWView *outRWView,
+          GfxBufferCreationContext *context)
 
 {
-  DXGI_FORMAT DVar1;
-  uint uVar2;
+  DXGI_FORMAT format_00;
+  uint uVar1;
   undefined1 auStack_a8 [32];
   D3D12_UNORDERED_ACCESS_VIEW_DESC local_88;
   ulonglong local_50;
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStack_a8;
-  (**(code **)(*(longlong *)param_1 + 0x50))();
-  DVar1 = R_D3D_DXGIFormatFromGfxDataFormat(param_2);
-  uVar2 = R_SizeForComputeBufferFormat(DVar1);
+  (**(code **)(*(longlong *)bufferHandle + 0x50))();
+  format_00 = R_D3D_DXGIFormatFromGfxDataFormat(format);
+  uVar1 = R_SizeForComputeBufferFormat(format_00);
   local_88.ViewDimension = D3D12_UAV_DIMENSION_BUFFER;
   local_88.field2_0x8._24_8_ = 0;
   local_88.field2_0x8.Buffer.FirstElement = 0;
   local_88.field2_0x8.Buffer.StructureByteStride = 0;
   local_88.field2_0x8.Buffer.CounterOffsetInBytes = 0;
-  local_88.field2_0x8.Buffer.NumElements = (uint)(local_50 / uVar2);
-  local_88.Format = DVar1;
-  R_HW_CreateUnorderedAccessView(param_1,0xffffffff,&local_88,(GfxShaderRWView *)param_3);
+  local_88.field2_0x8.Buffer.NumElements = (uint)(local_50 / uVar1);
+  local_88.Format = format_00;
+  R_HW_CreateUnorderedAccessView(bufferHandle,0xffffffff,&local_88,(GfxShaderRWView *)outRWView);
   return;
 }
 
@@ -2468,7 +2467,8 @@ R_CreateComputeBufferRWView
 
 void __cdecl
 R_CreateComputeRawBufferView
-          (ID3D12Resource *param_1,GfxShaderBufferView *param_2,GfxBufferCreationContext *param_3)
+          (ID3D12Resource *bufferHandle,GfxShaderBufferView *outView,
+          GfxBufferCreationContext *context)
 
 {
   undefined1 auStackY_a8 [32];
@@ -2478,7 +2478,7 @@ R_CreateComputeRawBufferView
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_a8;
-  (**(code **)(*(longlong *)param_1 + 0x50))(param_1,local_50);
+  (**(code **)(*(longlong *)bufferHandle + 0x50))(bufferHandle,local_50);
   local_78.Shader4ComponentMapping = 0x1688;
   local_78._12_4_ = 0;
   local_78.field3_0x10._16_8_ = 1;
@@ -2492,7 +2492,7 @@ R_CreateComputeRawBufferView
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_compute.cpp",0x94d,
                        ASSERT_TYPE_ASSERT,"(viewDesc.Buffer.NumElements > 0)","%s");
   }
-  R_HW_CreateShaderResourceView(param_1,&local_78,(GfxShaderView *)param_2);
+  R_HW_CreateShaderResourceView(bufferHandle,&local_78,(GfxShaderView *)outView);
   return;
 }
 
@@ -2504,7 +2504,8 @@ R_CreateComputeRawBufferView
 
 void __cdecl
 R_CreateComputeRawBufferRWView
-          (ID3D12Resource *param_1,GfxShaderBufferRWView *param_2,GfxBufferCreationContext *param_3)
+          (ID3D12Resource *bufferHandle,GfxShaderBufferRWView *outRWView,
+          GfxBufferCreationContext *context)
 
 {
   undefined1 auStackY_a8 [32];
@@ -2514,7 +2515,7 @@ R_CreateComputeRawBufferRWView
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_a8;
-  (**(code **)(*(longlong *)param_1 + 0x50))(param_1,local_50);
+  (**(code **)(*(longlong *)bufferHandle + 0x50))(bufferHandle,local_50);
   local_78.field2_0x8._24_8_ = 1;
   local_78.Format = DXGI_FORMAT_R32_TYPELESS;
   local_78.ViewDimension = D3D12_UAV_DIMENSION_BUFFER;
@@ -2527,7 +2528,7 @@ R_CreateComputeRawBufferRWView
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_compute.cpp",0x970,
                        ASSERT_TYPE_ASSERT,"(rwViewDesc.Buffer.NumElements > 0)","%s");
   }
-  R_HW_CreateUnorderedAccessView(param_1,0xffffffff,&local_78,(GfxShaderRWView *)param_2);
+  R_HW_CreateUnorderedAccessView(bufferHandle,0xffffffff,&local_78,(GfxShaderRWView *)outRWView);
   return;
 }
 
@@ -2539,8 +2540,8 @@ R_CreateComputeRawBufferRWView
 
 void __cdecl
 R_CreateComputeStructuredBufferView
-          (ID3D12Resource *param_1,uint param_2,GfxShaderBufferView *param_3,
-          GfxBufferCreationContext *param_4)
+          (ID3D12Resource *bufferHandle,uint stride,GfxShaderBufferView *outView,
+          GfxBufferCreationContext *context)
 
 {
   undefined1 auStackY_b8 [32];
@@ -2549,21 +2550,21 @@ R_CreateComputeStructuredBufferView
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_b8;
-  (**(code **)(*(longlong *)param_1 + 0x50))();
+  (**(code **)(*(longlong *)bufferHandle + 0x50))();
   local_88.Shader4ComponentMapping = 0x1688;
   local_88._12_4_ = 0;
   local_88.field3_0x10._16_8_ = 0;
   local_88.Format = DXGI_FORMAT_UNKNOWN;
   local_88.ViewDimension = D3D12_SRV_DIMENSION_BUFFER;
   local_88.field3_0x10.Buffer.FirstElement = 0;
-  local_88.field3_0x10.Buffer.NumElements = (uint)(local_50 / param_2);
-  local_88.field3_0x10.Buffer.StructureByteStride = param_2;
+  local_88.field3_0x10.Buffer.NumElements = (uint)(local_50 / stride);
+  local_88.field3_0x10.Buffer.StructureByteStride = stride;
   if (local_88.field3_0x10.Buffer.NumElements == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_compute.cpp",0x99a,
                        ASSERT_TYPE_ASSERT,"(viewDesc.Buffer.NumElements > 0)","%s");
   }
-  R_HW_CreateShaderResourceView(param_1,&local_88,(GfxShaderView *)param_3);
+  R_HW_CreateShaderResourceView(bufferHandle,&local_88,(GfxShaderView *)outView);
   return;
 }
 
@@ -2589,8 +2590,8 @@ R_CreateComputeStructuredBufferView
 
 void __cdecl
 R_CreateComputeStructuredBufferRWViewWithFlags
-          (ID3D12Resource *param_1,uint param_2,GfxShaderRWViewFlags param_3,
-          GfxShaderBufferRWView *param_4,GfxBufferCreationContext *param_5)
+          (ID3D12Resource *bufferHandle,uint stride,GfxShaderRWViewFlags flags,
+          GfxShaderBufferRWView *outRWView,GfxBufferCreationContext *context)
 
 {
   uint uVar1;
@@ -2604,21 +2605,21 @@ R_CreateComputeStructuredBufferRWViewWithFlags
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_138;
-  (**(code **)(*(longlong *)param_1 + 0x50))();
+  (**(code **)(*(longlong *)bufferHandle + 0x50))();
   local_e0.field2_0x8._24_8_ = 0;
   local_e0.Format = DXGI_FORMAT_UNKNOWN;
   local_e0.ViewDimension = D3D12_UAV_DIMENSION_BUFFER;
   local_e0.field2_0x8.Buffer.FirstElement = 0;
-  local_e0.field2_0x8.Buffer.NumElements = (uint)(local_70 / param_2);
+  local_e0.field2_0x8.Buffer.NumElements = (uint)(local_70 / stride);
   local_e0.field2_0x8.Buffer.CounterOffsetInBytes = 0;
-  local_e0.field2_0x8.Buffer.StructureByteStride = param_2;
+  local_e0.field2_0x8.Buffer.StructureByteStride = stride;
   if (local_e0.field2_0x8.Buffer.NumElements == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_compute.cpp",0x9b7,
                        ASSERT_TYPE_ASSERT,"(rwViewDesc.Buffer.NumElements > 0)","%s");
   }
-  if ((param_3 & GfxShaderRWViewFlags_Counter) == GfxShaderRWViewFlags_None) {
-    R_HW_CreateUnorderedAccessView(param_1,0xffffffff,&local_e0,(GfxShaderRWView *)param_4);
+  if ((flags & GfxShaderRWViewFlags_Counter) == GfxShaderRWViewFlags_None) {
+    R_HW_CreateUnorderedAccessView(bufferHandle,0xffffffff,&local_e0,(GfxShaderRWView *)outRWView);
   }
   else {
     local_b8.Dimension = D3D12_RESOURCE_DIMENSION_BUFFER;
@@ -2652,12 +2653,12 @@ R_CreateComputeStructuredBufferRWViewWithFlags
     LOCK();
     g_descriptorPools.shaderViewPool.lock = 0;
     UNLOCK();
-    (**(code **)((g_dx.d3d12device)->_padding_ + 0x98))(g_dx.d3d12device,param_1,local_e8,&local_e0)
-    ;
-    *(uint *)&param_4->field_0x10 = uVar1;
-    *(ID3D12Resource **)param_4 = param_1;
-    *(ID3D12Resource **)&param_4->field_0x8 = local_e8;
-    *(undefined4 *)&param_4->field_0x14 = 0xffffffff;
+    (**(code **)((g_dx.d3d12device)->_padding_ + 0x98))
+              (g_dx.d3d12device,bufferHandle,local_e8,&local_e0);
+    *(uint *)&outRWView->field_0x10 = uVar1;
+    *(ID3D12Resource **)outRWView = bufferHandle;
+    *(ID3D12Resource **)&outRWView->field_0x8 = local_e8;
+    *(undefined4 *)&outRWView->field_0x14 = 0xffffffff;
   }
   return;
 }
@@ -2665,18 +2666,18 @@ R_CreateComputeStructuredBufferRWViewWithFlags
 
 // 1421C4FD0  R_DestroyComputeBuffer  (gfx_d3d/r_compute.cpp:2534)
 
-void __cdecl R_DestroyComputeBuffer(ID3D12Resource **param_1)
+void __cdecl R_DestroyComputeBuffer(ID3D12Resource **buffer)
 
 {
   ID3D12Resource *pIVar1;
   bool bVar2;
   int iVar3;
   
-  if (*param_1 == (ID3D12Resource *)0x0) {
+  if (*buffer == (ID3D12Resource *)0x0) {
     return;
   }
-  pIVar1 = *param_1;
-  *param_1 = (ID3D12Resource *)0x0;
+  pIVar1 = *buffer;
+  *buffer = (ID3D12Resource *)0x0;
   if (pIVar1 == (ID3D12Resource *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_types_d3d.h",0x612,
@@ -2699,87 +2700,87 @@ void __cdecl R_DestroyComputeBuffer(ID3D12Resource **param_1)
 
 // 1421C3CF0  R_AssignNullBuffer  (gfx_d3d/r_compute.cpp:2544)
 
-void __cdecl R_AssignNullBuffer(ID3D12Resource **param_1)
+void __cdecl R_AssignNullBuffer(ID3D12Resource **outBuffer)
 
 {
-  *param_1 = (ID3D12Resource *)0x0;
+  *outBuffer = (ID3D12Resource *)0x0;
   return;
 }
 
 
 // 1421C3D20  R_AssignNullShaderBufferView  (gfx_d3d/r_compute.cpp:2561)
 
-void __cdecl R_AssignNullShaderBufferView(GfxShaderBufferView *param_1)
+void __cdecl R_AssignNullShaderBufferView(GfxShaderBufferView *outView)
 
 {
-  *(undefined8 *)&param_1->field_0x8 = 1;
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)&outView->field_0x8 = 1;
+  *(undefined8 *)outView = 0;
   return;
 }
 
 
 // 1421C3D00  R_AssignNullShaderBufferRWView  (gfx_d3d/r_compute.cpp:2567)
 
-void __cdecl R_AssignNullShaderBufferRWView(GfxShaderBufferRWView *param_1)
+void __cdecl R_AssignNullShaderBufferRWView(GfxShaderBufferRWView *outRWView)
 
 {
-  *(undefined4 *)&param_1->field_0x10 = 3;
-  *(undefined8 *)param_1 = 0;
-  *(undefined8 *)&param_1->field_0x8 = 0;
-  *(undefined4 *)&param_1->field_0x14 = 0xffffffff;
+  *(undefined4 *)&outRWView->field_0x10 = 3;
+  *(undefined8 *)outRWView = 0;
+  *(undefined8 *)&outRWView->field_0x8 = 0;
+  *(undefined4 *)&outRWView->field_0x14 = 0xffffffff;
   return;
 }
 
 
 // 1421C3D60  R_AssignNullShaderTextureView  (gfx_d3d/r_compute.cpp:2573)
 
-void __cdecl R_AssignNullShaderTextureView(GfxShaderTextureView *param_1)
+void __cdecl R_AssignNullShaderTextureView(GfxShaderTextureView *outView)
 
 {
-  *(undefined8 *)&param_1->field_0x8 = 2;
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)&outView->field_0x8 = 2;
+  *(undefined8 *)outView = 0;
   return;
 }
 
 
 // 1421C3D40  R_AssignNullShaderTextureRWView  (gfx_d3d/r_compute.cpp:2579)
 
-void __cdecl R_AssignNullShaderTextureRWView(GfxShaderTextureRWView *param_1)
+void __cdecl R_AssignNullShaderTextureRWView(GfxShaderTextureRWView *outRWView)
 
 {
-  *(undefined4 *)&param_1->field_0x10 = 4;
-  *(undefined8 *)param_1 = 0;
-  *(undefined8 *)&param_1->field_0x8 = 0;
-  *(undefined4 *)&param_1->field_0x14 = 0xffffffff;
+  *(undefined4 *)&outRWView->field_0x10 = 4;
+  *(undefined8 *)outRWView = 0;
+  *(undefined8 *)&outRWView->field_0x8 = 0;
+  *(undefined4 *)&outRWView->field_0x14 = 0xffffffff;
   return;
 }
 
 
 // 1421C88E0  R_ReleaseShaderBufferView  (gfx_d3d/r_compute.cpp:2585)
 
-void __cdecl R_ReleaseShaderBufferView(GfxShaderBufferView *param_1)
+void __cdecl R_ReleaseShaderBufferView(GfxShaderBufferView *view)
 
 {
-  R_ReleaseDescriptor(&g_descriptorPools.shaderViewPool,*(uint *)&param_1->field_0x8);
-  *(undefined8 *)&param_1->field_0x8 = 1;
-  *(undefined8 *)param_1 = 0;
+  R_ReleaseDescriptor(&g_descriptorPools.shaderViewPool,*(uint *)&view->field_0x8);
+  *(undefined8 *)&view->field_0x8 = 1;
+  *(undefined8 *)view = 0;
   return;
 }
 
 
 // 1421C87D0  R_ReleaseShaderBufferRWView  (gfx_d3d/r_compute.cpp:2592)
 
-void __cdecl R_ReleaseShaderBufferRWView(GfxShaderBufferRWView *param_1)
+void __cdecl R_ReleaseShaderBufferRWView(GfxShaderBufferRWView *rwView)
 
 {
   longlong *plVar1;
   bool bVar2;
   int iVar3;
   
-  R_ReleaseDescriptor(&g_descriptorPools.shaderViewPool,*(uint *)&param_1->field_0x10);
-  plVar1 = *(longlong **)&param_1->field_0x8;
+  R_ReleaseDescriptor(&g_descriptorPools.shaderViewPool,*(uint *)&rwView->field_0x10);
+  plVar1 = *(longlong **)&rwView->field_0x8;
   if (plVar1 != (longlong *)0x0) {
-    *(undefined8 *)&param_1->field_0x8 = 0;
+    *(undefined8 *)&rwView->field_0x8 = 0;
     iVar3 = (**(code **)(*plVar1 + 0x10))(plVar1);
     bVar2 = R_IsAnalysisToolPresent();
     if (!bVar2) {
@@ -2792,41 +2793,41 @@ void __cdecl R_ReleaseShaderBufferRWView(GfxShaderBufferRWView *param_1)
       }
     }
   }
-  *(undefined4 *)&param_1->field_0x10 = 3;
-  *(undefined8 *)param_1 = 0;
-  *(undefined8 *)&param_1->field_0x8 = 0;
-  *(undefined4 *)&param_1->field_0x14 = 0xffffffff;
+  *(undefined4 *)&rwView->field_0x10 = 3;
+  *(undefined8 *)rwView = 0;
+  *(undefined8 *)&rwView->field_0x8 = 0;
+  *(undefined4 *)&rwView->field_0x14 = 0xffffffff;
   return;
 }
 
 
 // 1421C89C0  R_ReleaseShaderTextureView  (gfx_d3d/r_compute.cpp:2607)
 
-void __cdecl R_ReleaseShaderTextureView(GfxShaderTextureView *param_1)
+void __cdecl R_ReleaseShaderTextureView(GfxShaderTextureView *view)
 
 {
-  R_ReleaseDescriptor(&g_descriptorPools.shaderViewPool,*(uint *)&param_1->field_0x8);
-  *(undefined8 *)&param_1->field_0x8 = 2;
-  *(undefined8 *)param_1 = 0;
+  R_ReleaseDescriptor(&g_descriptorPools.shaderViewPool,*(uint *)&view->field_0x8);
+  *(undefined8 *)&view->field_0x8 = 2;
+  *(undefined8 *)view = 0;
   return;
 }
 
 
 // 1421C8920  R_ReleaseShaderTextureRWView  (gfx_d3d/r_compute.cpp:2614)
 
-void __cdecl R_ReleaseShaderTextureRWView(GfxShaderTextureRWView *param_1)
+void __cdecl R_ReleaseShaderTextureRWView(GfxShaderTextureRWView *rwView)
 
 {
-  if (*(longlong *)&param_1->field_0x8 != 0) {
+  if (*(longlong *)&rwView->field_0x8 != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_compute.cpp",0xa37,
                        ASSERT_TYPE_ASSERT,"(rwView->rwCounterResource == nullptr)","%s");
   }
-  R_ReleaseDescriptor(&g_descriptorPools.shaderViewPool,*(uint *)&param_1->field_0x10);
-  *(undefined4 *)&param_1->field_0x10 = 4;
-  *(undefined8 *)param_1 = 0;
-  *(undefined8 *)&param_1->field_0x8 = 0;
-  *(undefined4 *)&param_1->field_0x14 = 0xffffffff;
+  R_ReleaseDescriptor(&g_descriptorPools.shaderViewPool,*(uint *)&rwView->field_0x10);
+  *(undefined4 *)&rwView->field_0x10 = 4;
+  *(undefined8 *)rwView = 0;
+  *(undefined8 *)&rwView->field_0x8 = 0;
+  *(undefined4 *)&rwView->field_0x14 = 0xffffffff;
   return;
 }
 
@@ -2915,10 +2916,10 @@ R_BeginComputeConstants
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-void __cdecl R_EndComputeConstants(ComputeCmdBufState *param_1,GfxConstantBufferDesc *param_2)
+void __cdecl R_EndComputeConstants(ComputeCmdBufState *state,GfxConstantBufferDesc *cbDesc)
 
 {
-  if (param_1->computeContextType != COMPUTE_CONTEXT_TYPE_GFX) {
+  if (state->computeContextType != COMPUTE_CONTEXT_TYPE_GFX) {
     return;
   }
   return;
@@ -2946,7 +2947,7 @@ void __cdecl R_EndComputeConstants(ComputeCmdBufState *param_1,GfxConstantBuffer
 
 void __cdecl
 R_UploadAndSetComputeConstants
-          (ComputeCmdBufState *param_1,int param_2,void *param_3,uint param_4,void *param_5)
+          (ComputeCmdBufState *state,int index,void *data,uint size,void *optArg)
 
 {
   ComputeContextData *pCVar1;
@@ -2960,20 +2961,19 @@ R_UploadAndSetComputeConstants
   GfxConstantBufferDesc local_48;
   GfxConstantBufferDesc local_38 [2];
   
-  if (param_1->computeContextType == COMPUTE_CONTEXT_TYPE_GFX) {
-    pGVar3 = R_AllocateConstantBufferBegin
-                       (local_38,(CmdBufState *)param_1,CBUFFER_GFXCOMPUTE,param_4);
+  if (state->computeContextType == COMPUTE_CONTEXT_TYPE_GFX) {
+    pGVar3 = R_AllocateConstantBufferBegin(local_38,(CmdBufState *)state,CBUFFER_GFXCOMPUTE,size);
     pvVar5 = pGVar3->bufferData;
     uVar6._0_4_ = pGVar3->bufferSize;
     uVar6._4_4_ = *(undefined4 *)&pGVar3->field_0xc;
     local_58.bufferData = pvVar5;
     local_58._8_8_ = uVar6;
-    R_HW_SetComputeConstantBuffer(param_1,param_2,&local_58);
+    R_HW_SetComputeConstantBuffer(state,index,&local_58);
     local_48.bufferData = pvVar5;
   }
   else {
-    uVar4 = param_4 + 0x3f & 0xffffffc0;
-    pCVar1 = (param_1->data->compute).contextData + param_1->computeContextType;
+    uVar4 = size + 0x3f & 0xffffffc0;
+    pCVar1 = (state->data->compute).contextData + state->computeContextType;
     if (((ulonglong)pCVar1 & 3) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h",
@@ -2990,15 +2990,15 @@ R_UploadAndSetComputeConstants
     local_68.bufferData =
          (void *)((ulonglong)uVar2 + (pCVar1->constantBuffer).wrappedBuffer._padding_);
     local_68.bufferSize = uVar4;
-    R_HW_SetComputeConstantBuffer(param_1,param_2,&local_68);
+    R_HW_SetComputeConstantBuffer(state,index,&local_68);
     uVar6._4_4_ = local_68._12_4_;
     uVar6._0_4_ = local_68.bufferSize;
     local_48.bufferData = local_68.bufferData;
   }
   local_48._8_8_ = uVar6;
-  memcpy(local_48.bufferData,param_3,(ulonglong)param_4);
-  if (param_1->computeContextType == COMPUTE_CONTEXT_TYPE_GFX) {
-    R_AllocateConstantBufferEnd((CmdBufState *)param_1,&local_48);
+  memcpy(local_48.bufferData,data,(ulonglong)size);
+  if (state->computeContextType == COMPUTE_CONTEXT_TYPE_GFX) {
+    R_AllocateConstantBufferEnd((CmdBufState *)state,&local_48);
   }
   return;
 }
@@ -3024,7 +3024,7 @@ R_UploadAndSetComputeConstants
 
 void __cdecl
 R_SetComputeConstantBuffers
-          (ComputeCmdBufState *param_1,int param_2,int param_3,ID3D12Resource **param_4)
+          (ComputeCmdBufState *state,int startIndex,int count,ID3D12Resource **buffers)
 
 {
   ID3D12Resource *pIVar1;
@@ -3035,18 +3035,18 @@ R_SetComputeConstantBuffers
   ulong64 local_58;
   ulonglong local_30;
   
-  if (0 < param_3) {
+  if (0 < count) {
     local_30 = __security_cookie ^ (ulonglong)auStack_98;
     lVar2 = 0;
     do {
-      pIVar1 = param_4[lVar2];
+      pIVar1 = buffers[lVar2];
       (**(code **)(*(longlong *)pIVar1 + 0x50))(pIVar1,local_68);
       local_78.bufferData = (void *)(**(code **)(*(longlong *)pIVar1 + 0x58))(pIVar1);
       local_78.bufferSize = truncate_cast<unsigned_int,unsigned___int64>(local_58);
-      R_HW_SetComputeConstantBuffer(param_1,param_2,&local_78);
-      param_2 = param_2 + 1;
+      R_HW_SetComputeConstantBuffer(state,startIndex,&local_78);
+      startIndex = startIndex + 1;
       lVar2 = lVar2 + 1;
-    } while (lVar2 < param_3);
+    } while (lVar2 < count);
   }
   return;
 }
@@ -3070,44 +3070,45 @@ R_SetComputeConstantBuffers
 /* WARNING: Enum "GfxDescriptorRangeIndex": Some values do not have unique names */
 
 void __cdecl
-R_SetComputeViews(ComputeCmdBufState *param_1,int param_2,int param_3,GfxShaderBufferView **param_4)
+R_SetComputeViews(ComputeCmdBufState *state,int startIndex,int count,GfxShaderBufferView **views)
 
 {
-  GfxDescriptorState *pGVar1;
-  ulonglong uVar2;
+  GfxDescriptorState *descState;
+  ulonglong uVar1;
   
-  pGVar1 = (GfxDescriptorState *)param_1->_padding_;
-  uVar2 = (ulonglong)(uint)param_3;
-  if (param_3 == 0) {
+  descState = (GfxDescriptorState *)state->_padding_;
+  uVar1 = (ulonglong)(uint)count;
+  if (count == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_setstate_d3d.h",0x1f5,
                        ASSERT_TYPE_ASSERT,"(count)","%s");
   }
-  if (0x23 < (uint)param_2) {
+  if (0x23 < (uint)startIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_setstate_d3d.h",0x1f6,
                        ASSERT_TYPE_ASSERT,"(unsigned)( startIndex ) < (unsigned)( 36 )",
                        "startIndex doesn\'t index R_MAX_COMPUTE_VIEWS\n\t%i not in [0, %i)");
   }
-  if (0x23 < (uint)(param_2 + -1 + param_3)) {
+  if (0x23 < (uint)(startIndex + -1 + count)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_setstate_d3d.h",0x1f7,
                        ASSERT_TYPE_ASSERT,"(unsigned)( startIndex + count - 1 ) < (unsigned)( 36 )",
                        "startIndex + count - 1 doesn\'t index R_MAX_COMPUTE_VIEWS\n\t%i not in [0, %i)"
                       );
   }
-  if (0 < param_3) {
+  if (0 < count) {
     do {
-      if (*param_4 == (GfxShaderBufferView *)0x0) {
-        R_ClearDescriptorRangeSlots(pGVar1,COMPUTE_SRV_RANGE,param_2,1);
+      if (*views == (GfxShaderBufferView *)0x0) {
+        R_ClearDescriptorRangeSlots(descState,COMPUTE_SRV_RANGE,startIndex,1);
       }
       else {
-        R_SetDescriptorInRange(pGVar1,COMPUTE_SRV_RANGE,param_2,*(uint *)&(*param_4)->field_0x8);
+        R_SetDescriptorInRange(descState,COMPUTE_SRV_RANGE,startIndex,*(uint *)&(*views)->field_0x8)
+        ;
       }
-      param_2 = param_2 + 1;
-      param_4 = param_4 + 1;
-      uVar2 = uVar2 - 1;
-    } while (uVar2 != 0);
+      startIndex = startIndex + 1;
+      views = views + 1;
+      uVar1 = uVar1 - 1;
+    } while (uVar1 != 0);
   }
   return;
 }
@@ -3140,18 +3141,18 @@ R_SetComputeViews(ComputeCmdBufState *param_1,int param_2,int param_3,GfxShaderB
 
 void __cdecl
 R_SetComputeViewWithOffset
-          (ComputeCmdBufState *param_1,int param_2,uchar *param_3,uint param_4,uint param_5,
-          GfxShaderBufferView *param_6,ID3D12Resource *param_7)
+          (ComputeCmdBufState *state,int startIndex,uchar *buffer,uint bufferOffset,uint stride,
+          GfxShaderBufferView *view,ID3D12Resource *resource)
 
 {
   uint uVar1;
-  GfxDescriptorState *pGVar2;
-  ulong64 uVar3;
-  longlong lVar4;
+  GfxDescriptorState *descState;
+  ulong64 uVar2;
+  longlong lVar3;
+  uint descriptor;
+  int iVar4;
   uint uVar5;
-  int iVar6;
-  uint uVar7;
-  ulonglong uVar8;
+  ulonglong uVar6;
   undefined4 local_c8;
   undefined4 local_c4;
   undefined4 local_c0;
@@ -3162,44 +3163,44 @@ R_SetComputeViewWithOffset
   undefined4 local_a8;
   undefined4 local_a4;
   
-  if (*(uint *)&param_6->field_0x8 < 2) {
+  if (*(uint *)&view->field_0x8 < 2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_compute.cpp",0xe56,
                        ASSERT_TYPE_ASSERT,"(!view.IsNull())","%s");
   }
-  if ((param_4 & 0x3f) != 0) {
+  if ((bufferOffset & 0x3f) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_compute.cpp",0xe57,
                        ASSERT_TYPE_ASSERT,"(( bufferOffset & ( ( 64 ) - 1 ) ) == 0)","%s");
   }
-  pGVar2 = (GfxDescriptorState *)param_1->_padding_;
-  uVar5 = (uint)*(undefined8 *)&param_6->field_0x8;
-  iVar6 = g_descriptorPools.shaderViewPool.handle.startSlot + uVar5;
+  descState = (GfxDescriptorState *)state->_padding_;
+  descriptor = (uint)*(undefined8 *)&view->field_0x8;
+  iVar4 = g_descriptorPools.shaderViewPool.handle.startSlot + descriptor;
   uVar1 = (g_descriptorPools.shaderViewPool.handle.parent)->descriptorSize;
-  uVar3 = ((g_descriptorPools.shaderViewPool.handle.parent)->heapStartCPUHandle).ptr;
-  lVar4 = (**(code **)(*(longlong *)param_7 + 0x78))();
-  uVar8 = (ulonglong)param_5;
+  uVar2 = ((g_descriptorPools.shaderViewPool.handle.parent)->heapStartCPUHandle).ptr;
+  lVar3 = (**(code **)(*(longlong *)resource + 0x78))();
+  uVar6 = (ulonglong)stride;
   local_bc = 0;
   local_a4 = 0;
-  local_b8 = param_4 / uVar8;
-  if (param_4 % param_5 != 0) {
+  local_b8 = bufferOffset / uVar6;
+  if (bufferOffset % stride != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_setstate_d3d.h",0x1da,
                        ASSERT_TYPE_ASSERT,"(offset % stride == 0)","%s");
   }
-  if (*(ulonglong *)(lVar4 + 0x10) % uVar8 == 0) {
-    uVar7 = (uint)(*(ulonglong *)(lVar4 + 0x10) / uVar8);
-    if ((uint)local_b8 < uVar7) {
+  if (*(ulonglong *)(lVar3 + 0x10) % uVar6 == 0) {
+    uVar5 = (uint)(*(ulonglong *)(lVar3 + 0x10) / uVar6);
+    if ((uint)local_b8 < uVar5) {
       local_c4 = 1;
       local_c8 = 0;
       local_a8 = 0;
-      local_b0 = uVar7 - (uint)local_b8;
+      local_b0 = uVar5 - (uint)local_b8;
       local_c0 = 0x1688;
-      local_ac = param_5;
+      local_ac = stride;
       (**(code **)((g_dx.d3d12device)->_padding_ + 0x90))
-                (g_dx.d3d12device,param_7,&local_c8,iVar6 * uVar1 + uVar3);
-      R_ClearDescriptorRangeSlots(pGVar2,COMPUTE_SRV_RANGE,param_2,1);
-      R_SetDescriptorInRange(pGVar2,COMPUTE_SRV_RANGE,param_2,uVar5);
+                (g_dx.d3d12device,resource,&local_c8,iVar4 * uVar1 + uVar2);
+      R_ClearDescriptorRangeSlots(descState,COMPUTE_SRV_RANGE,startIndex,1);
+      R_SetDescriptorInRange(descState,COMPUTE_SRV_RANGE,startIndex,descriptor);
       return;
     }
                     /* WARNING: Subroutine does not return */
@@ -3231,81 +3232,81 @@ R_SetComputeViewWithOffset
 
 void __cdecl
 R_SetComputeRWViewsWithCounters
-          (ComputeCmdBufState *param_1,int param_2,int param_3,GfxShaderBufferRWView **param_4,
-          uint *param_5)
+          (ComputeCmdBufState *state,int startIndex,int count,GfxShaderBufferRWView **views,
+          uint *initialCounts)
 
 {
   uint uVar1;
-  GfxDevice *pGVar2;
-  GfxShaderBufferRWView *pGVar3;
-  bool bVar4;
-  undefined8 uVar5;
-  longlong lVar6;
-  ulonglong uVar7;
+  GfxDevice *device;
+  GfxShaderBufferRWView *pGVar2;
+  bool bVar3;
+  undefined8 uVar4;
+  longlong lVar5;
+  ulonglong uVar6;
   ulonglong in_stack_ffffffffffffffb8;
   
-  pGVar2 = (GfxDevice *)param_1->_padding_;
-  if (pGVar2 == (GfxDevice *)0x0) {
+  device = (GfxDevice *)state->_padding_;
+  if (device == (GfxDevice *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_compute.cpp",0xe7a,
                        ASSERT_TYPE_ASSERT,"(device)","%s");
   }
-  if (0 < param_3) {
-    lVar6 = 0;
+  if (0 < count) {
+    lVar5 = 0;
     do {
-      if (0x27 < (uint)param_2) {
+      if (0x27 < (uint)startIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_setstate_d3d.h",0x20b,
                            ASSERT_TYPE_ASSERT,"(index < 40)","%s");
       }
       R_SetDescriptorInRange
-                ((GfxDescriptorState *)param_1->_padding_,COMPUTE_DESC_RANGE_END,param_2,
-                 *(uint *)&param_4[lVar6]->field_0x10);
-      param_2 = param_2 + 1;
-      lVar6 = lVar6 + 1;
-    } while (lVar6 < param_3);
+                ((GfxDescriptorState *)state->_padding_,COMPUTE_DESC_RANGE_END,startIndex,
+                 *(uint *)&views[lVar5]->field_0x10);
+      startIndex = startIndex + 1;
+      lVar5 = lVar5 + 1;
+    } while (lVar5 < count);
   }
-  if ((param_5 != (uint *)0x0) && (0 < param_3)) {
-    uVar7 = (ulonglong)(uint)param_3;
+  if ((initialCounts != (uint *)0x0) && (0 < count)) {
+    uVar6 = (ulonglong)(uint)count;
     do {
-      if (*param_4 == (GfxShaderBufferRWView *)0x0) {
+      if (*views == (GfxShaderBufferRWView *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_compute.cpp",0xe85,
                            ASSERT_TYPE_ASSERT,"(views[resourceIndex])","%s");
       }
-      if (*(longlong *)&(*param_4)->field_0x8 == 0) {
+      if (*(longlong *)&(*views)->field_0x8 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_compute.cpp",0xe86,
                            ASSERT_TYPE_ASSERT,"(views[resourceIndex]->rwCounterResource)","%s");
       }
-      uVar1 = *param_5;
+      uVar1 = *initialCounts;
       if (uVar1 != 0xffffffff) {
-        pGVar3 = *param_4;
-        if (pGVar2 == (GfxDevice *)0x0) {
+        pGVar2 = *views;
+        if (device == (GfxDevice *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_device_d3d12.h",0x1c0
                              ,ASSERT_TYPE_ASSERT,"(device)","%s");
         }
-        if (*(longlong *)&pGVar3->field_0x8 == 0) {
+        if (*(longlong *)&pGVar2->field_0x8 == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_device_d3d12.h",0x1c1
                              ,ASSERT_TYPE_ASSERT,"(rwView.rwCounterResource)","%s");
         }
-        bVar4 = R_IsLockedIfGfxImmediateContext(pGVar2);
-        if (!bVar4) {
+        bVar3 = R_IsLockedIfGfxImmediateContext(device);
+        if (!bVar3) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_immediate_context_lock.h"
                              ,0x1d,ASSERT_TYPE_ASSERT,"(R_IsLockedIfGfxImmediateContext( device ))",
                              "%s");
         }
-        uVar5 = (**(code **)(**(longlong **)&pGVar3->field_0x8 + 0x58))();
+        uVar4 = (**(code **)(**(longlong **)&pGVar2->field_0x8 + 0x58))();
         in_stack_ffffffffffffffb8 = in_stack_ffffffffffffffb8 & 0xffffffff00000000;
-        (**(code **)(*(longlong *)pGVar2 + 0x1e8))(pGVar2,uVar5,4,uVar1,in_stack_ffffffffffffffb8);
+        (**(code **)(*(longlong *)device + 0x1e8))(device,uVar4,4,uVar1,in_stack_ffffffffffffffb8);
       }
-      param_5 = param_5 + 1;
-      param_4 = param_4 + 1;
-      uVar7 = uVar7 - 1;
-    } while (uVar7 != 0);
+      initialCounts = initialCounts + 1;
+      views = views + 1;
+      uVar6 = uVar6 - 1;
+    } while (uVar6 != 0);
   }
   return;
 }
@@ -3313,7 +3314,7 @@ R_SetComputeRWViewsWithCounters
 
 // 1421C7140  R_GetCUMask  (gfx_d3d/r_compute.cpp:3748)
 
-uint __cdecl R_GetCUMask(GfxCUMaskMode param_1)
+uint __cdecl R_GetCUMask(GfxCUMaskMode mode)
 
 {
   return 0;
@@ -3336,7 +3337,7 @@ uint __cdecl R_GetCUMask(GfxCUMaskMode param_1)
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-void __cdecl R_SetComputeCUMask(ComputeCmdBufState *param_1,uint param_2)
+void __cdecl R_SetComputeCUMask(ComputeCmdBufState *computeState,uint cuMask)
 
 {
   return;
@@ -3359,7 +3360,7 @@ void __cdecl R_SetComputeCUMask(ComputeCmdBufState *param_1,uint param_2)
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-void __cdecl R_ResetComputeCUMask(ComputeCmdBufState *param_1)
+void __cdecl R_ResetComputeCUMask(ComputeCmdBufState *state)
 
 {
   return;
@@ -3383,26 +3384,26 @@ void __cdecl R_ResetComputeCUMask(ComputeCmdBufState *param_1)
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 /* WARNING: Enum "GfxCommandSignatureType": Some values do not have unique names */
 
-void __cdecl R_SetComputeShader(ComputeCmdBufState *param_1,ComputeShader *param_2)
+void __cdecl R_SetComputeShader(ComputeCmdBufState *state,ComputeShader *computeShader)
 
 {
-  if (param_2 == (ComputeShader *)0x0) {
+  if (computeShader == (ComputeShader *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_compute.cpp",0xf02,
                        ASSERT_TYPE_ASSERT,"(computeShader)","%s");
   }
-  if ((param_2->prog).cs == (ID3D12PipelineState *)0x0) {
+  if ((computeShader->prog).cs == (ID3D12PipelineState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_compute.cpp",0xf0b,
                        ASSERT_TYPE_ASSERT,"(computeShader->prog.cs)","%s");
   }
-  if ((param_2->prog).derivedCS == (ID3D12PipelineState *)0x0) {
+  if ((computeShader->prog).derivedCS == (ID3D12PipelineState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_compute.cpp",0xf0c,
                        ASSERT_TYPE_ASSERT,"(computeShader->prog.derivedCS)","%s");
   }
-  R_ProfSetMarker((CmdBufState *)param_1,param_2->debugName);
-  param_1->computeShader = param_2;
+  R_ProfSetMarker((CmdBufState *)state,computeShader->debugName);
+  state->computeShader = computeShader;
   return;
 }
 
@@ -3426,49 +3427,50 @@ void __cdecl R_SetComputeShader(ComputeCmdBufState *param_1,ComputeShader *param
 
 void __cdecl
 R_SetComputeTextureViews
-          (ComputeCmdBufState *param_1,int param_2,int param_3,GfxShaderTextureView **param_4)
+          (ComputeCmdBufState *state,int startIndex,int count,GfxShaderTextureView **views)
 
 {
-  GfxDescriptorState *pGVar1;
-  ulonglong uVar2;
+  GfxDescriptorState *descState;
+  ulonglong uVar1;
   
-  pGVar1 = (GfxDescriptorState *)param_1->_padding_;
-  uVar2 = (ulonglong)(uint)param_3;
-  if (param_3 == 0) {
+  descState = (GfxDescriptorState *)state->_padding_;
+  uVar1 = (ulonglong)(uint)count;
+  if (count == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_setstate_d3d.h",0x21c,
                        ASSERT_TYPE_ASSERT,"(count)","%s");
   }
-  if (param_4 == (GfxShaderTextureView **)0x0) {
+  if (views == (GfxShaderTextureView **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_setstate_d3d.h",0x21d,
                        ASSERT_TYPE_ASSERT,"(views)","%s");
   }
-  if (0x23 < (uint)param_2) {
+  if (0x23 < (uint)startIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_setstate_d3d.h",0x21e,
                        ASSERT_TYPE_ASSERT,"(unsigned)( startIndex ) < (unsigned)( 36 )",
                        "startIndex doesn\'t index R_MAX_COMPUTE_VIEWS\n\t%i not in [0, %i)");
   }
-  if (0x23 < (uint)(param_2 + -1 + param_3)) {
+  if (0x23 < (uint)(startIndex + -1 + count)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_setstate_d3d.h",0x21f,
                        ASSERT_TYPE_ASSERT,"(unsigned)( startIndex + count - 1 ) < (unsigned)( 36 )",
                        "startIndex + count - 1 doesn\'t index R_MAX_COMPUTE_VIEWS\n\t%i not in [0, %i)"
                       );
   }
-  if (0 < param_3) {
+  if (0 < count) {
     do {
-      if (*param_4 == (GfxShaderTextureView *)0x0) {
-        R_ClearDescriptorRangeSlots(pGVar1,COMPUTE_SRV_RANGE,param_2,1);
+      if (*views == (GfxShaderTextureView *)0x0) {
+        R_ClearDescriptorRangeSlots(descState,COMPUTE_SRV_RANGE,startIndex,1);
       }
       else {
-        R_SetDescriptorInRange(pGVar1,COMPUTE_SRV_RANGE,param_2,*(uint *)&(*param_4)->field_0x8);
+        R_SetDescriptorInRange(descState,COMPUTE_SRV_RANGE,startIndex,*(uint *)&(*views)->field_0x8)
+        ;
       }
-      param_2 = param_2 + 1;
-      param_4 = param_4 + 1;
-      uVar2 = uVar2 - 1;
-    } while (uVar2 != 0);
+      startIndex = startIndex + 1;
+      views = views + 1;
+      uVar1 = uVar1 - 1;
+    } while (uVar1 != 0);
   }
   return;
 }
@@ -3493,21 +3495,21 @@ R_SetComputeTextureViews
 
 void __cdecl
 R_SetComputeTextureRWViews
-          (ComputeCmdBufState *param_1,int param_2,int param_3,GfxShaderTextureRWView **param_4)
+          (ComputeCmdBufState *state,int startIndex,int count,GfxShaderTextureRWView **views)
 
 {
-  GfxDescriptorState *pGVar1;
-  ulonglong uVar2;
+  GfxDescriptorState *descState;
+  ulonglong uVar1;
   
-  pGVar1 = (GfxDescriptorState *)param_1->_padding_;
-  uVar2 = (ulonglong)(uint)param_3;
-  if (param_3 == 0) {
+  descState = (GfxDescriptorState *)state->_padding_;
+  uVar1 = (ulonglong)(uint)count;
+  if (count == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_setstate_d3d.h",0x24e,
                        ASSERT_TYPE_ASSERT,"(count)","%s");
   }
-  if ((uint)param_2 < 10) {
-    if (9 < (uint)(param_2 + -1 + param_3)) {
+  if ((uint)startIndex < 10) {
+    if (9 < (uint)(startIndex + -1 + count)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_setstate_d3d.h",0x250,
                          ASSERT_TYPE_ASSERT,
@@ -3515,24 +3517,24 @@ R_SetComputeTextureRWViews
                          "startIndex + count - 1 doesn\'t index R_MAX_COMPUTE_RW_VIEWS\n\t%i not in [0, %i)"
                         );
     }
-    if (0 < param_3) {
+    if (0 < count) {
       do {
-        if (*param_4 == (GfxShaderTextureRWView *)0x0) {
-          R_ClearDescriptorRangeSlots(pGVar1,COMPUTE_DESC_RANGE_END,param_2,1);
+        if (*views == (GfxShaderTextureRWView *)0x0) {
+          R_ClearDescriptorRangeSlots(descState,COMPUTE_DESC_RANGE_END,startIndex,1);
         }
         else {
-          if (0x27 < (uint)param_2) {
+          if (0x27 < (uint)startIndex) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_setstate_d3d.h",
                                0x20b,ASSERT_TYPE_ASSERT,"(index < 40)","%s");
           }
           R_SetDescriptorInRange
-                    (pGVar1,COMPUTE_DESC_RANGE_END,param_2,*(uint *)&(*param_4)->field_0x10);
+                    (descState,COMPUTE_DESC_RANGE_END,startIndex,*(uint *)&(*views)->field_0x10);
         }
-        param_2 = param_2 + 1;
-        param_4 = param_4 + 1;
-        uVar2 = uVar2 - 1;
-      } while (uVar2 != 0);
+        startIndex = startIndex + 1;
+        views = views + 1;
+        uVar1 = uVar1 - 1;
+      } while (uVar1 != 0);
     }
     return;
   }
@@ -3561,50 +3563,51 @@ R_SetComputeTextureRWViews
 /* WARNING: Enum "GfxDescriptorRangeIndex": Some values do not have unique names */
 
 void __cdecl
-R_SetComputeTextures(ComputeCmdBufState *param_1,int param_2,int param_3,GfxTexture **param_4)
+R_SetComputeTextures(ComputeCmdBufState *state,int startIndex,int count,GfxTexture **textures)
 
 {
-  GfxDescriptorState *pGVar1;
-  ulonglong uVar2;
+  GfxDescriptorState *descState;
+  ulonglong uVar1;
   
-  pGVar1 = (GfxDescriptorState *)param_1->_padding_;
-  uVar2 = (ulonglong)(uint)param_3;
-  if (param_3 == 0) {
+  descState = (GfxDescriptorState *)state->_padding_;
+  uVar1 = (ulonglong)(uint)count;
+  if (count == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_setstate_d3d.h",0x235,
                        ASSERT_TYPE_ASSERT,"(count)","%s");
   }
-  if (param_4 == (GfxTexture **)0x0) {
+  if (textures == (GfxTexture **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_setstate_d3d.h",0x236,
                        ASSERT_TYPE_ASSERT,"(textures)","%s");
   }
-  if (0x23 < (uint)param_2) {
+  if (0x23 < (uint)startIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_setstate_d3d.h",0x237,
                        ASSERT_TYPE_ASSERT,"(unsigned)( startIndex ) < (unsigned)( 36 )",
                        "startIndex doesn\'t index R_MAX_COMPUTE_VIEWS\n\t%i not in [0, %i)");
   }
-  if (0x23 < (uint)(param_2 + -1 + param_3)) {
+  if (0x23 < (uint)(startIndex + -1 + count)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_setstate_d3d.h",0x238,
                        ASSERT_TYPE_ASSERT,"(unsigned)( startIndex + count - 1 ) < (unsigned)( 36 )",
                        "startIndex + count - 1 doesn\'t index R_MAX_COMPUTE_VIEWS\n\t%i not in [0, %i)"
                       );
   }
-  if (0 < param_3) {
+  if (0 < count) {
     do {
-      if (*param_4 == (GfxTexture *)0x0) {
-        R_ClearDescriptorRangeSlots(pGVar1,COMPUTE_SRV_RANGE,param_2,1);
+      if (*textures == (GfxTexture *)0x0) {
+        R_ClearDescriptorRangeSlots(descState,COMPUTE_SRV_RANGE,startIndex,1);
       }
       else {
         R_SetDescriptorInRange
-                  (pGVar1,COMPUTE_SRV_RANGE,param_2,*(uint *)&((*param_4)->shaderView).field_0x8);
+                  (descState,COMPUTE_SRV_RANGE,startIndex,
+                   *(uint *)&((*textures)->shaderView).field_0x8);
       }
-      param_2 = param_2 + 1;
-      param_4 = param_4 + 1;
-      uVar2 = uVar2 - 1;
-    } while (uVar2 != 0);
+      startIndex = startIndex + 1;
+      textures = textures + 1;
+      uVar1 = uVar1 - 1;
+    } while (uVar1 != 0);
   }
   return;
 }
@@ -3628,21 +3631,21 @@ R_SetComputeTextures(ComputeCmdBufState *param_1,int param_2,int param_3,GfxText
 /* WARNING: Enum "GfxDescriptorRangeIndex": Some values do not have unique names */
 
 void __cdecl
-R_SetComputeRWTextures(ComputeCmdBufState *param_1,int param_2,int param_3,GfxTexture **param_4)
+R_SetComputeRWTextures(ComputeCmdBufState *state,int startIndex,int count,GfxTexture **textures)
 
 {
-  GfxDescriptorState *pGVar1;
-  ulonglong uVar2;
+  GfxDescriptorState *descState;
+  ulonglong uVar1;
   
-  pGVar1 = (GfxDescriptorState *)param_1->_padding_;
-  uVar2 = (ulonglong)(uint)param_3;
-  if (param_3 == 0) {
+  descState = (GfxDescriptorState *)state->_padding_;
+  uVar1 = (ulonglong)(uint)count;
+  if (count == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_setstate_d3d.h",0x266,
                        ASSERT_TYPE_ASSERT,"(count)","%s");
   }
-  if ((uint)param_2 < 10) {
-    if (9 < (uint)(param_2 + -1 + param_3)) {
+  if ((uint)startIndex < 10) {
+    if (9 < (uint)(startIndex + -1 + count)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_setstate_d3d.h",0x268,
                          ASSERT_TYPE_ASSERT,
@@ -3650,25 +3653,25 @@ R_SetComputeRWTextures(ComputeCmdBufState *param_1,int param_2,int param_3,GfxTe
                          "startIndex + count - 1 doesn\'t index R_MAX_COMPUTE_RW_VIEWS\n\t%i not in [0, %i)"
                         );
     }
-    if (0 < param_3) {
+    if (0 < count) {
       do {
-        if (*param_4 == (GfxTexture *)0x0) {
-          R_ClearDescriptorRangeSlots(pGVar1,COMPUTE_DESC_RANGE_END,param_2,1);
+        if (*textures == (GfxTexture *)0x0) {
+          R_ClearDescriptorRangeSlots(descState,COMPUTE_DESC_RANGE_END,startIndex,1);
         }
         else {
-          if (0x27 < (uint)param_2) {
+          if (0x27 < (uint)startIndex) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_setstate_d3d.h",
                                0x20b,ASSERT_TYPE_ASSERT,"(index < 40)","%s");
           }
           R_SetDescriptorInRange
-                    (pGVar1,COMPUTE_DESC_RANGE_END,param_2,
-                     *(uint *)&((*param_4)->shaderRWView).field_0x10);
+                    (descState,COMPUTE_DESC_RANGE_END,startIndex,
+                     *(uint *)&((*textures)->shaderRWView).field_0x10);
         }
-        param_2 = param_2 + 1;
-        param_4 = param_4 + 1;
-        uVar2 = uVar2 - 1;
-      } while (uVar2 != 0);
+        startIndex = startIndex + 1;
+        textures = textures + 1;
+        uVar1 = uVar1 - 1;
+      } while (uVar1 != 0);
     }
     return;
   }
@@ -3697,7 +3700,7 @@ R_SetComputeRWTextures(ComputeCmdBufState *param_1,int param_2,int param_3,GfxTe
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-void __cdecl R_PreDispatch(ComputeCmdBufState *param_1)
+void __cdecl R_PreDispatch(ComputeCmdBufState *state)
 
 {
   longlong *plVar1;
@@ -3706,7 +3709,7 @@ void __cdecl R_PreDispatch(ComputeCmdBufState *param_1)
   ulong64 uVar4;
   uint uVar5;
   XB3ConsoleType XVar6;
-  GfxDescriptorState *pGVar7;
+  GfxDescriptorState *descState;
   undefined1 auStackY_58 [32];
   undefined4 local_28;
   undefined4 local_24;
@@ -3716,41 +3719,41 @@ void __cdecl R_PreDispatch(ComputeCmdBufState *param_1)
   ulonglong local_10;
   
   local_10 = __security_cookie ^ (ulonglong)auStackY_58;
-  pGVar7 = (GfxDescriptorState *)param_1->_padding_;
-  *(undefined1 *)((longlong)&param_1->_padding_ + 4) = 1;
-  if (pGVar7->rootSignatureType != COMPUTE_DEFAULT_ROOT_SIGNATURE) {
-    pGVar7->rootSignatureDirty = true;
-    pGVar7->rootSignatureType = COMPUTE_DEFAULT_ROOT_SIGNATURE;
-    pGVar7 = (GfxDescriptorState *)param_1->_padding_;
+  descState = (GfxDescriptorState *)state->_padding_;
+  *(undefined1 *)((longlong)&state->_padding_ + 4) = 1;
+  if (descState->rootSignatureType != COMPUTE_DEFAULT_ROOT_SIGNATURE) {
+    descState->rootSignatureDirty = true;
+    descState->rootSignatureType = COMPUTE_DEFAULT_ROOT_SIGNATURE;
+    descState = (GfxDescriptorState *)state->_padding_;
   }
-  if (pGVar7->rootSignatureDirty == false) {
+  if (descState->rootSignatureDirty == false) {
     uVar5 = 0x1ff;
-    if (pGVar7->rootSignatureType == COMPUTE_DEFAULT_ROOT_SIGNATURE) {
+    if (descState->rootSignatureType == COMPUTE_DEFAULT_ROOT_SIGNATURE) {
       uVar5 = 0x1e00;
     }
-    if (((pGVar7->dirtyDescriptorRangeMask & uVar5) == 0) && (pGVar7->anyCbDescsDirty == false))
-    goto LAB_1421c7fa9;
+    if (((descState->dirtyDescriptorRangeMask & uVar5) == 0) &&
+       (descState->anyCbDescsDirty == false)) goto LAB_1421c7fa9;
   }
-  R_FlushDescriptorStateInternal((ID3D12GraphicsCommandList *)param_1->_padding_,pGVar7);
+  R_FlushDescriptorStateInternal((ID3D12GraphicsCommandList *)state->_padding_,descState);
 LAB_1421c7fa9:
-  if (param_1->computeShader == (ComputeShader *)0x0) {
+  if (state->computeShader == (ComputeShader *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_compute.cpp",3999,
                        ASSERT_TYPE_ASSERT,"(state->computeShader)","%s");
   }
-  if ((param_1->computeShader->prog).cs == (ID3D12PipelineState *)0x0) {
+  if ((state->computeShader->prog).cs == (ID3D12PipelineState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_compute.cpp",4000,
                        ASSERT_TYPE_ASSERT,"(state->computeShader->prog.cs)","%s");
   }
-  if ((param_1->computeShader->prog).derivedCS == (ID3D12PipelineState *)0x0) {
+  if ((state->computeShader->prog).derivedCS == (ID3D12PipelineState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_compute.cpp",0xfa2,
                        ASSERT_TYPE_ASSERT,"(state->computeShader->prog.derivedCS)","%s");
   }
-  plVar1 = (longlong *)param_1->_padding_;
+  plVar1 = (longlong *)state->_padding_;
   puVar2 = (ulong64 *)plVar1[7];
-  pIVar3 = (param_1->computeShader->prog).derivedCS;
+  pIVar3 = (state->computeShader->prog).derivedCS;
   if (puVar2 < (ulong64 *)plVar1[10]) {
     uVar4 = (pIVar3->m_Packet).Qword[1];
     *puVar2 = (pIVar3->m_Packet).Qword[0];
@@ -3761,25 +3764,24 @@ LAB_1421c7fa9:
   else {
     (**(code **)(*plVar1 + 200))(plVar1,pIVar3);
   }
-  if ((param_1->computeContextType != COMPUTE_CONTEXT_TYPE_GFX) &&
-     ((char)param_1->_padding_ != '\0')) {
+  if ((state->computeContextType != COMPUTE_CONTEXT_TYPE_GFX) && ((char)state->_padding_ != '\0')) {
     XVar6 = Sys_GetXB3ConsoleType();
     uVar5 = 0x1e0;
     if (XVar6 == XB3_CONSOLE_SCORPIO) {
       uVar5 = 0x640;
     }
-    if (uVar5 < *(uint *)((longlong)&param_1->_padding_ + 4)) {
+    if (uVar5 < *(uint *)((longlong)&state->_padding_ + 4)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_compute.cpp",0x249,
                          ASSERT_TYPE_ASSERT,"(state->wavesTotal <= waveLimit)","%s");
     }
-    if (0xf < (uint)param_1->_padding_) {
+    if (0xf < (uint)state->_padding_) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_compute.cpp",0x24a,
                          ASSERT_TYPE_ASSERT,"(state->threadGroupsPerCu <= threadGroupsPerCuLimit)",
                          "%s");
     }
-    if (uVar5 < *(uint *)((longlong)&param_1->_padding_ + 4)) {
+    if (uVar5 < *(uint *)((longlong)&state->_padding_ + 4)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_compute.cpp",0x24b,
                          ASSERT_TYPE_ASSERT,"(state->lockThresholdWavesTotal <= lockThresholdLimit)"
@@ -3787,12 +3789,11 @@ LAB_1421c7fa9:
     }
     local_28 = 0;
     local_18 = 0;
-    local_24 = *(undefined4 *)((longlong)&param_1->_padding_ + 4);
-    local_20 = (undefined4)param_1->_padding_;
-    local_1c = *(undefined4 *)((longlong)&param_1->_padding_ + 4);
-    (**(code **)(*(longlong *)param_1->_padding_ + 0x300))((longlong *)param_1->_padding_,&local_28)
-    ;
-    *(undefined1 *)&param_1->_padding_ = 0;
+    local_24 = *(undefined4 *)((longlong)&state->_padding_ + 4);
+    local_20 = (undefined4)state->_padding_;
+    local_1c = *(undefined4 *)((longlong)&state->_padding_ + 4);
+    (**(code **)(*(longlong *)state->_padding_ + 0x300))((longlong *)state->_padding_,&local_28);
+    *(undefined1 *)&state->_padding_ = 0;
   }
   return;
 }
@@ -3815,29 +3816,29 @@ LAB_1421c7fa9:
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 /* WARNING: Enum "GfxCommandSignatureType": Some values do not have unique names */
 
-void __cdecl R_DispatchIndirect(ComputeCmdBufState *param_1,ID3D12Resource *param_2,uint param_3)
+void __cdecl R_DispatchIndirect(ComputeCmdBufState *state,ID3D12Resource *buffer,uint offset)
 
 {
   ulonglong uVar1;
-  char *pcVar2;
-  ID3D12CommandSignature *pIVar3;
-  GfxCommandSignatureType GVar4;
-  int iVar5;
-  char *pcVar6;
+  char *fmt;
+  ID3D12CommandSignature *pIVar2;
+  GfxCommandSignatureType commandSignatureType;
+  int line;
+  char *expr;
   
-  R_PreDispatch(param_1);
+  R_PreDispatch(state);
   Profile_Begin(0xfa);
-  uVar1 = (**(code **)(*(longlong *)param_2 + 0x58))(param_2);
-  if (param_1->computeContextType == COMPUTE_CONTEXT_TYPE_GFX) {
+  uVar1 = (**(code **)(*(longlong *)buffer + 0x58))(buffer);
+  if (state->computeContextType == COMPUTE_CONTEXT_TYPE_GFX) {
     if ((uVar1 & 7) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_compute.cpp",0xfd3,
                          ASSERT_TYPE_ASSERT,"((bufferAddress & 0x7) == 0)",
                          "%s\n\tDrawIndirect base address ( %lx ) must be 8 byte aligned");
     }
-    if ((param_3 & 3) == 0) {
+    if ((offset & 3) == 0) {
 LAB_1421c570e:
-      if ((int)param_1->_padding_ != 0) {
+      if ((int)state->_padding_ != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_compute.cpp",0xfdf,
                            ASSERT_TYPE_ASSERT,
@@ -3845,19 +3846,19 @@ LAB_1421c570e:
                            "%s\n\tDispatchIndirect currently only supports simple signature dispatches ( NumArgumentDescs of 1 ). \t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t More complex ones need to be implemented with additional support for async due to  D3D12_INDIRECT_ARGUMENT_TYPE_DISPATCH_L2 limitations"
                           );
       }
-      GVar4 = (param_1->computeContextType != COMPUTE_CONTEXT_TYPE_GFX) +
-              GFX_COMMAND_SIGNATURE_COMPUTE;
-      *(GfxCommandSignatureType *)&param_1->_padding_ = GVar4;
-      pIVar3 = R_GetCommandSignature(GVar4);
-      (**(code **)(*(longlong *)param_1->_padding_ + 0x1d8))
-                ((longlong *)param_1->_padding_,pIVar3,1,param_2,param_3,0,0);
-      *(undefined4 *)&param_1->_padding_ = 0;
+      commandSignatureType =
+           (state->computeContextType != COMPUTE_CONTEXT_TYPE_GFX) + GFX_COMMAND_SIGNATURE_COMPUTE;
+      *(GfxCommandSignatureType *)&state->_padding_ = commandSignatureType;
+      pIVar2 = R_GetCommandSignature(commandSignatureType);
+      (**(code **)(*(longlong *)state->_padding_ + 0x1d8))
+                ((longlong *)state->_padding_,pIVar2,1,buffer,offset,0,0);
+      *(undefined4 *)&state->_padding_ = 0;
       Profile_EndInternal((double *)0x0);
       return;
     }
-    pcVar6 = "((offset & 0x3) == 0)";
-    pcVar2 = "%s\n\tDrawIndirect offset ( %x ) must be 4 byte aligned";
-    iVar5 = 0xfd4;
+    expr = "((offset & 0x3) == 0)";
+    fmt = "%s\n\tDrawIndirect offset ( %x ) must be 4 byte aligned";
+    line = 0xfd4;
   }
   else {
     if ((uVar1 & 0x1f) != 0) {
@@ -3866,16 +3867,16 @@ LAB_1421c570e:
                          ASSERT_TYPE_ASSERT,"((bufferAddress & 0x1F) == 0)",
                          "%s\n\tDrawIndirect base address ( %lx ) must be 8 byte aligned");
     }
-    if ((param_3 & 0x1f) == 0) goto LAB_1421c570e;
-    pcVar6 = "((offset & 0x1F) == 0)";
-    pcVar2 = 
+    if ((offset & 0x1f) == 0) goto LAB_1421c570e;
+    expr = "((offset & 0x1F) == 0)";
+    fmt = 
     "%s\n\tDrawIndirect offset ( %x ) must be 32 byte aligned when dispatched from async compute pipe"
     ;
-    iVar5 = 0xfd9;
+    line = 0xfd9;
   }
                     /* WARNING: Subroutine does not return */
-  CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_compute.cpp",iVar5,
-                     ASSERT_TYPE_ASSERT,pcVar6,pcVar2);
+  CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_compute.cpp",line,
+                     ASSERT_TYPE_ASSERT,expr,fmt);
 }
 
 
@@ -3895,47 +3896,47 @@ LAB_1421c570e:
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-void __cdecl R_Dispatch(ComputeCmdBufState *param_1,uint param_2,uint param_3,uint param_4)
+void __cdecl R_Dispatch(ComputeCmdBufState *state,uint xCount,uint yCount,uint zCount)
 
 {
   longlong *plVar1;
   undefined4 *puVar2;
   bool bVar3;
   
-  bVar3 = R_IsLockedIfGfxImmediateContext((GfxDevice *)param_1->_padding_);
+  bVar3 = R_IsLockedIfGfxImmediateContext((GfxDevice *)state->_padding_);
   if (!bVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_immediate_context_lock.h",
                        0x1d,ASSERT_TYPE_ASSERT,"(R_IsLockedIfGfxImmediateContext( device ))","%s");
   }
-  R_PreDispatch(param_1);
-  if (param_2 == 0) {
+  R_PreDispatch(state);
+  if (xCount == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_compute.cpp",0x1005,
                        ASSERT_TYPE_ASSERT,"(xCount > 0)","%s");
   }
-  if (param_3 == 0) {
+  if (yCount == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_compute.cpp",0x1006,
                        ASSERT_TYPE_ASSERT,"(yCount > 0)","%s");
   }
-  if (param_4 == 0) {
+  if (zCount == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_compute.cpp",0x1007,
                        ASSERT_TYPE_ASSERT,"(zCount > 0)","%s");
   }
   Profile_Begin(0xfa);
-  plVar1 = (longlong *)param_1->_padding_;
+  plVar1 = (longlong *)state->_padding_;
   puVar2 = (undefined4 *)plVar1[7];
   if (puVar2 < (undefined4 *)plVar1[9]) {
     *puVar2 = 0x4002c400;
-    puVar2[1] = param_2;
-    puVar2[2] = param_3;
-    puVar2[3] = param_4;
+    puVar2[1] = xCount;
+    puVar2[2] = yCount;
+    puVar2[3] = zCount;
     plVar1[7] = (longlong)(puVar2 + 4);
   }
   else {
-    (**(code **)(*plVar1 + 0x70))(plVar1,param_2,param_3,param_4);
+    (**(code **)(*plVar1 + 0x70))(plVar1,xCount,yCount,zCount);
   }
   Profile_EndInternal((double *)0x0);
   return;
@@ -3962,27 +3963,27 @@ void __cdecl R_Dispatch(ComputeCmdBufState *param_1,uint param_2,uint param_3,ui
 /* WARNING: Enum "D3D11X_NUMBER_FORMAT": Some values do not have unique names */
 /* WARNING: Enum "GfxCommandSignatureType": Some values do not have unique names */
 
-void __cdecl R_FlushCompute(ComputeCmdBufState *param_1)
+void __cdecl R_FlushCompute(ComputeCmdBufState *state)
 
 {
   uint *puVar1;
   ComputeContextType CVar2;
-  uint uVar3;
-  ID3D12GraphicsCommandList *pIVar4;
-  bool bVar5;
+  uint computeQueueIndex;
+  ID3D12GraphicsCommandList *device;
+  bool bVar3;
   
-  CVar2 = param_1->computeContextType;
+  CVar2 = state->computeContextType;
   Profile_Begin(0xfb);
   Sys_ProfBeginNamedEvent(0xff4169e1,"flush compute");
   if (CVar2 == COMPUTE_CONTEXT_TYPE_GFX) {
     R_FlushImmediateContext();
-    param_1->_padding_ = (longlong)g_dx.immediateContext;
+    state->_padding_ = (longlong)g_dx.immediateContext;
   }
   else {
-    pIVar4 = (ID3D12GraphicsCommandList *)param_1->_padding_;
-    puVar1 = &(param_1->data->compute).contextData[param_1->computeContextType].computeQueueIndex;
-    uVar3 = *puVar1;
-    if (1 < uVar3) {
+    device = (ID3D12GraphicsCommandList *)state->_padding_;
+    puVar1 = &(state->data->compute).contextData[state->computeContextType].computeQueueIndex;
+    computeQueueIndex = *puVar1;
+    if (1 < computeQueueIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_compute.cpp",0x1080,
                          ASSERT_TYPE_ASSERT,
@@ -3991,22 +3992,22 @@ void __cdecl R_FlushCompute(ComputeCmdBufState *param_1)
                          "computeQueueIndex doesn\'t index ARRAY_COUNT( g_dx.computeCommandQueue )\n\t%i not in [0, %i)"
                         );
     }
-    bVar5 = R_IsLockedIfGfxImmediateContext((GfxDevice *)pIVar4);
-    if (!bVar5) {
+    bVar3 = R_IsLockedIfGfxImmediateContext((GfxDevice *)device);
+    if (!bVar3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_immediate_context_lock.h"
                          ,0x1d,ASSERT_TYPE_ASSERT,"(R_IsLockedIfGfxImmediateContext( device ))","%s"
                         );
     }
-    if (pIVar4 != g_dx.computeCommandList[uVar3]) {
+    if (device != g_dx.computeCommandList[computeQueueIndex]) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_compute.cpp",0x1084,
                          ASSERT_TYPE_ASSERT,"(device == g_dx.computeCommandList[computeQueueIndex])"
                          ,"%s");
     }
-    R_FlushComputeCommandList(uVar3);
-    param_1->_padding_ = (longlong)g_dx.computeCommandList[*puVar1];
-    R_RebindDescriptorState((CmdBufState *)param_1);
+    R_FlushComputeCommandList(computeQueueIndex);
+    state->_padding_ = (longlong)g_dx.computeCommandList[*puVar1];
+    R_RebindDescriptorState((CmdBufState *)state);
   }
   Sys_ProfEndNamedEvent();
   Profile_EndInternal((double *)0x0);
@@ -4030,43 +4031,43 @@ void __cdecl R_FlushCompute(ComputeCmdBufState *param_1)
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-void __cdecl R_ComputeWaitForCompute(ComputeCmdBufState *param_1,PipeFlushMode param_2)
+void __cdecl R_ComputeWaitForCompute(ComputeCmdBufState *state,PipeFlushMode pipeFlushMode)
 
 {
-  GfxDevice *pGVar1;
-  undefined1 auVar2 [16];
-  bool bVar3;
+  GfxDevice *device;
+  undefined1 auVar1 [16];
+  bool bVar2;
   undefined8 local_28;
   undefined1 local_20 [16];
   
-  pGVar1 = (GfxDevice *)param_1->_padding_;
-  if (pGVar1 == (GfxDevice *)0x0) {
+  device = (GfxDevice *)state->_padding_;
+  if (device == (GfxDevice *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_compute.cpp",0x1138,
                        ASSERT_TYPE_ASSERT,"(device)","%s");
   }
-  bVar3 = R_IsLockedIfGfxImmediateContext(pGVar1);
-  if (!bVar3) {
+  bVar2 = R_IsLockedIfGfxImmediateContext(device);
+  if (!bVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_immediate_context_lock.h",
                        0x1d,ASSERT_TYPE_ASSERT,"(R_IsLockedIfGfxImmediateContext( device ))","%s");
   }
-  if (param_2 == PIPE_FLUSH_FULL) {
+  if (pipeFlushMode == PIPE_FLUSH_FULL) {
     local_20 = (undefined1  [16])0x0;
     local_28 = 1;
   }
   else {
-    if (param_2 != PIPE_FLUSH_PARTIAL) {
+    if (pipeFlushMode != PIPE_FLUSH_PARTIAL) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_compute.cpp",0x1152,
                          ASSERT_TYPE_ASSERT,"(pipeFlushMode == PIPE_FLUSH_PARTIAL)","%s");
     }
     local_28 = 2;
-    auVar2._8_8_ = 0;
-    auVar2._0_8_ = local_20._8_8_;
-    local_20 = auVar2 << 0x40;
+    auVar1._8_8_ = 0;
+    auVar1._0_8_ = local_20._8_8_;
+    local_20 = auVar1 << 0x40;
   }
-  (**(code **)(*(longlong *)pGVar1 + 0xd0))(pGVar1,1,&local_28);
+  (**(code **)(*(longlong *)device + 0xd0))(device,1,&local_28);
   return;
 }
 
@@ -4079,13 +4080,13 @@ void __cdecl R_ComputeWaitForCompute(ComputeCmdBufState *param_1,PipeFlushMode p
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl R_GfxComputeWaitForGraphics(GfxCmdBufState *param_1)
+void __cdecl R_GfxComputeWaitForGraphics(GfxCmdBufState *state)
 
 {
-  R_LockIfGfxImmediateContext(*(GfxDevice **)&param_1->field_0x550);
-  (**(code **)(**(longlong **)&param_1->field_0x550 + 0x218))
-            (*(longlong **)&param_1->field_0x550,0x1000000,0,0xffffffff00);
-  R_UnlockIfGfxImmediateContext(*(GfxDevice **)&param_1->field_0x550);
+  R_LockIfGfxImmediateContext(*(GfxDevice **)&state->field_0x550);
+  (**(code **)(**(longlong **)&state->field_0x550 + 0x218))
+            (*(longlong **)&state->field_0x550,0x1000000,0,0xffffffff00);
+  R_UnlockIfGfxImmediateContext(*(GfxDevice **)&state->field_0x550);
   return;
 }
 
@@ -4109,7 +4110,7 @@ void __cdecl R_GfxComputeWaitForGraphics(GfxCmdBufState *param_1)
 /* WARNING: Enum "D3D_PRIMITIVE_TOPOLOGY": Some values do not have unique names */
 /* WARNING: Enum "D3D11X_NUMBER_FORMAT": Some values do not have unique names */
 
-void __cdecl R_ComputeWaitForGraphics(ComputeCmdBufState *param_1,GfxCmdBufState *param_2)
+void __cdecl R_ComputeWaitForGraphics(ComputeCmdBufState *computeState,GfxCmdBufState *gfxState)
 
 {
   ComputeFence *pCVar1;
@@ -4121,22 +4122,22 @@ void __cdecl R_ComputeWaitForGraphics(ComputeCmdBufState *param_1,GfxCmdBufState
   uint uVar5;
   
   uVar5 = (uint)((ulonglong)in_stack_ffffffffffffffe0 >> 0x20);
-  if (param_1 == (ComputeCmdBufState *)0x0) {
+  if (computeState == (ComputeCmdBufState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_compute.cpp",0x1167,
                        ASSERT_TYPE_ASSERT,"(computeState)","%s");
   }
-  pGVar2 = *(GfxDevice **)&param_2->field_0x550;
-  if ((GfxDevice *)param_1->_padding_ == pGVar2) {
-    if (param_1->computeContextType != COMPUTE_CONTEXT_TYPE_GFX) {
+  pGVar2 = *(GfxDevice **)&gfxState->field_0x550;
+  if ((GfxDevice *)computeState->_padding_ == pGVar2) {
+    if (computeState->computeContextType != COMPUTE_CONTEXT_TYPE_GFX) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_compute.cpp",0x116b,
                          ASSERT_TYPE_ASSERT,
                          "(computeState->computeContextType == COMPUTE_CONTEXT_TYPE_GFX)","%s");
     }
-    R_LockIfGfxImmediateContext(*(GfxDevice **)&param_2->field_0x550);
-    (**(code **)(*(longlong *)param_1->_padding_ + 0x218))
-              ((longlong *)param_1->_padding_,0x1000000,0,0xffffffff00);
+    R_LockIfGfxImmediateContext(*(GfxDevice **)&gfxState->field_0x550);
+    (**(code **)(*(longlong *)computeState->_padding_ + 0x218))
+              ((longlong *)computeState->_padding_,0x1000000,0,0xffffffff00);
   }
   else {
     if (pGVar2 == (GfxDevice *)0x0) {
@@ -4149,19 +4150,19 @@ void __cdecl R_ComputeWaitForGraphics(ComputeCmdBufState *param_1,GfxCmdBufState
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_compute.cpp",0x1177,
                          ASSERT_TYPE_ASSERT,"(gfxDevice == g_dx.immediateContext)","%s");
     }
-    R_LockIfGfxImmediateContext(*(GfxDevice **)&param_2->field_0x550);
-    plVar3 = (longlong *)param_1->_padding_;
+    R_LockIfGfxImmediateContext(*(GfxDevice **)&gfxState->field_0x550);
+    plVar3 = (longlong *)computeState->_padding_;
     if (plVar3 == (longlong *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_compute.cpp",0x117c,
                          ASSERT_TYPE_ASSERT,"(computeDevice)","%s");
     }
-    if (param_1->data == (GfxBackEndData *)0x0) {
+    if (computeState->data == (GfxBackEndData *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_compute.cpp",0x117e,
                          ASSERT_TYPE_ASSERT,"(computeState->data)","%s");
     }
-    if (COMPUTE_CONTEXT_TYPE_ASYNC_BACKEND < param_1->computeContextType) {
+    if (COMPUTE_CONTEXT_TYPE_ASYNC_BACKEND < computeState->computeContextType) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_compute.cpp",0x117f,
                          ASSERT_TYPE_ASSERT,
@@ -4170,7 +4171,8 @@ void __cdecl R_ComputeWaitForGraphics(ComputeCmdBufState *param_1,GfxCmdBufState
                          "computeState->computeContextType doesn\'t index COMPUTE_CONTEXT_ASYNC_NUM_TYPES\n\t%i not in [0, %i)"
                         );
     }
-    pCVar1 = &(param_1->data->compute).contextData[param_1->computeContextType].graphicsFence;
+    pCVar1 = &(computeState->data->compute).contextData[computeState->computeContextType].
+              graphicsFence;
     if (pCVar1->address == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_compute.cpp",0x1181,
@@ -4184,7 +4186,7 @@ void __cdecl R_ComputeWaitForGraphics(ComputeCmdBufState *param_1,GfxCmdBufState
     (**(code **)(*plVar3 + 0x238))
               (plVar3,pCVar1->address,7,pCVar1->count,0xffffffff,(ulonglong)uVar5 << 0x20);
   }
-  R_UnlockIfGfxImmediateContext(*(GfxDevice **)&param_2->field_0x550);
+  R_UnlockIfGfxImmediateContext(*(GfxDevice **)&gfxState->field_0x550);
   return;
 }
 
@@ -4205,20 +4207,20 @@ void __cdecl R_ComputeWaitForGraphics(ComputeCmdBufState *param_1,GfxCmdBufState
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-bool __cdecl R_ComputeCheckReserveDescriptorHeaps(ComputeCmdBufState *param_1)
+bool __cdecl R_ComputeCheckReserveDescriptorHeaps(ComputeCmdBufState *state)
 
 {
   bool bVar1;
   
-  if (param_1 == (ComputeCmdBufState *)0x0) {
+  if (state == (ComputeCmdBufState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_compute.cpp",0x11ba,
                        ASSERT_TYPE_ASSERT,"(state)","%s");
   }
-  if (param_1->computeContextType == COMPUTE_CONTEXT_TYPE_GFX) {
+  if (state->computeContextType == COMPUTE_CONTEXT_TYPE_GFX) {
     return true;
   }
-  bVar1 = R_CheckReserveDescriptorHeaps((GfxDescriptorState *)param_1->_padding_);
+  bVar1 = R_CheckReserveDescriptorHeaps((GfxDescriptorState *)state->_padding_);
   return bVar1;
 }
 

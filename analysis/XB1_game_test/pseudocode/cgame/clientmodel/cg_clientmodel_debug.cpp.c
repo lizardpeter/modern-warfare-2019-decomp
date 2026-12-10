@@ -20,7 +20,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 void __cdecl
 CG_ClientModel_DebugDrawString
-          (ScreenPlacement *param_1,float param_2,float param_3,char *param_4,vec4_t *param_5)
+          (ScreenPlacement *scrPlace,float x,float y,char *string,vec4_t *setColor)
 
 {
   dvar_t *pdVar1;
@@ -29,8 +29,8 @@ CG_ClientModel_DebugDrawString
   float fVar4;
   
   fVar3 = 8.0;
-  if ((0.0 < param_3) && (param_3 < 1080.0)) {
-    CG_DrawStringExt(param_1,param_2,param_3,param_4,param_5,0,1,8.0,0);
+  if ((0.0 < y) && (y < 1080.0)) {
+    CG_DrawStringExt(scrPlace,x,y,string,setColor,0,1,8.0,0);
   }
   pdVar2 = DVARBOOL_cg_ClientModel_Debug_Dump;
   if (DVARBOOL_cg_ClientModel_Debug_Dump != (dvar_t *)0x0) {
@@ -45,12 +45,12 @@ CG_ClientModel_DebugDrawString
       }
       Dvar_CheckFrontendServerThread(DVARINT_cg_ClientModel_Debug_DisplayOffsetX);
       fVar3 = (float)(pdVar1->current).integer + fVar3;
-      if (fVar3 < param_2) {
+      if (fVar3 < x) {
         fVar4 = -12.0;
         do {
           Com_Printf(0xe," ");
-          param_2 = param_2 + fVar4;
-        } while (fVar3 < param_2);
+          x = x + fVar4;
+        } while (fVar3 < x);
       }
       Com_Printf(0xe,"%s");
       Com_Printf(0xe,"\n");
@@ -81,102 +81,102 @@ CG_ClientModel_DebugDrawString
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl CG_ClientModel_Debug_ShowModels(ScreenPlacement *param_1,float *param_2,float *param_3)
+void __cdecl CG_ClientModel_Debug_ShowModels(ScreenPlacement *scrPlace,float *x,float *y)
 
 {
   undefined1 auVar1 [16];
   bool bVar2;
   uint uVar3;
-  scr_string_t sVar4;
-  char *pcVar5;
-  XModel *pXVar6;
-  cpose_t *pcVar7;
-  _func___cdecl_void_vec4_t_ptr_vec3_t_ptr *p_Var8;
-  longlong lVar9;
-  vec4_t *pvVar10;
-  uint uVar11;
-  vec3_t *pvVar12;
-  float fVar13;
-  double dVar14;
-  undefined1 auVar15 [64];
-  float fVar16;
+  scr_string_t stringValue;
+  char *pcVar4;
+  XModel *pXVar5;
+  cpose_t *pose;
+  _func___cdecl_void_vec4_t_ptr_vec3_t_ptr *p_Var6;
+  longlong lVar7;
+  vec4_t *setColor;
+  uint clientModelIdx;
+  vec3_t *pvVar8;
+  float fVar9;
+  double dVar10;
+  undefined1 auVar11 [64];
+  float fVar12;
   vec3_t local_80 [6];
   
   uVar3 = CG_ClientModel_GetCount(LOCAL_CLIENT_0);
-  pcVar5 = va("ClientModels - %i entries found");
-  CG_ClientModel_DebugDrawString(param_1,*param_2,*param_3,pcVar5,&colorWhite);
-  fVar16 = 8.0;
-  *param_3 = *param_3 + 8.0;
-  fVar13 = *param_2 + 24.0;
-  *param_2 = fVar13;
-  uVar11 = 0;
+  pcVar4 = va("ClientModels - %i entries found");
+  CG_ClientModel_DebugDrawString(scrPlace,*x,*y,pcVar4,&colorWhite);
+  fVar12 = 8.0;
+  *y = *y + 8.0;
+  fVar9 = *x + 24.0;
+  *x = fVar9;
+  clientModelIdx = 0;
   if (uVar3 != 0) {
-    dVar14 = 0.000244140625;
-    auVar15 = ZEXT464(0x3f800000);
+    dVar10 = 0.000244140625;
+    auVar11 = ZEXT464(0x3f800000);
     do {
-      pXVar6 = CG_ClientModel_GetModel(LOCAL_CLIENT_0,uVar11,0);
-      sVar4 = CG_ClientModel_GetName(LOCAL_CLIENT_0,uVar11);
-      pcVar7 = CG_ClientModel_GetPose(LOCAL_CLIENT_0,uVar11);
-      if (pcVar7 == (cpose_t *)0x0) {
+      pXVar5 = CG_ClientModel_GetModel(LOCAL_CLIENT_0,clientModelIdx,0);
+      stringValue = CG_ClientModel_GetName(LOCAL_CLIENT_0,clientModelIdx);
+      pose = CG_ClientModel_GetPose(LOCAL_CLIENT_0,clientModelIdx);
+      if (pose == (cpose_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel_debug.cpp"
                            ,0x62,ASSERT_TYPE_ASSERT,"(pose)","%s");
       }
-      bVar2 = CG_ClientModel_IsLoaded(LOCAL_CLIENT_0,uVar11);
-      if (((pXVar6 != (XModel *)0x0) || (sVar4 != 0)) || (bVar2)) {
-        if (pcVar7 == (cpose_t *)0x0) {
+      bVar2 = CG_ClientModel_IsLoaded(LOCAL_CLIENT_0,clientModelIdx);
+      if (((pXVar5 != (XModel *)0x0) || (stringValue != 0)) || (bVar2)) {
+        if (pose == (cpose_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_pose.h",0x17b,
                              ASSERT_TYPE_ASSERT,"(pose)","%s");
         }
-        if ((pcVar7->origin).Get_origin == (_func___cdecl_void_vec4_t_ptr_vec3_t_ptr *)0x0) {
+        if ((pose->origin).Get_origin == (_func___cdecl_void_vec4_t_ptr_vec3_t_ptr *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_pose.h",0x17c,
                              ASSERT_TYPE_ASSERT,"(pose->origin.Get_origin)","%s");
         }
-        p_Var8 = ObfuscateGetFunctionPointer_origin((pcVar7->origin).Get_origin,pcVar7);
-        (*p_Var8)((vec4_t *)&(pcVar7->origin).origin,local_80);
-        if (pcVar7->isPosePrecise != '\0') {
+        p_Var6 = ObfuscateGetFunctionPointer_origin((pose->origin).Get_origin,pose);
+        (*p_Var6)((vec4_t *)&(pose->origin).origin,local_80);
+        if (pose->isPosePrecise != '\0') {
           auVar1 = vcvtdq2pd_avx(ZEXT416((uint)local_80[0]._0_4_));
-          local_80[0]._0_4_ = (undefined4)(auVar1._0_8_ * dVar14);
+          local_80[0]._0_4_ = (undefined4)(auVar1._0_8_ * dVar10);
           auVar1 = vcvtdq2pd_avx(ZEXT416((uint)local_80[0]._4_4_));
-          local_80[0]._4_4_ = (undefined4)(auVar1._0_8_ * dVar14);
+          local_80[0]._4_4_ = (undefined4)(auVar1._0_8_ * dVar10);
           auVar1 = vcvtdq2pd_avx(ZEXT416((uint)local_80[0]._8_4_));
-          local_80[0]._8_4_ = (undefined4)(auVar1._0_8_ * dVar14);
+          local_80[0]._8_4_ = (undefined4)(auVar1._0_8_ * dVar10);
         }
-        pvVar10 = &colorRed;
-        if (sVar4 == 0) {
+        setColor = &colorRed;
+        if (stringValue == 0) {
           if (bVar2) {
-            pvVar10 = &colorWhite;
+            setColor = &colorWhite;
           }
-          pcVar5 = va("%i(entNum %i) - using %s");
-          CG_ClientModel_DebugDrawString(param_1,*param_2,*param_3,pcVar5,pvVar10);
-          pcVar5 = va("%i(%i) - using %s");
-          CL_AddDebugString(local_80,pvVar10,auVar15._0_4_,pcVar5,0,0);
+          pcVar4 = va("%i(entNum %i) - using %s");
+          CG_ClientModel_DebugDrawString(scrPlace,*x,*y,pcVar4,setColor);
+          pcVar4 = va("%i(%i) - using %s");
+          CL_AddDebugString(local_80,setColor,auVar11._0_4_,pcVar4,0,0);
         }
         else {
           if (bVar2) {
-            pvVar10 = &colorWhite;
+            setColor = &colorWhite;
           }
-          SL_ConvertToString(sVar4);
-          pcVar5 = va("%i(entNum %i) - \'%s\' using %s");
-          CG_ClientModel_DebugDrawString(param_1,*param_2,*param_3,pcVar5,pvVar10);
-          SL_ConvertToString(sVar4);
-          pcVar5 = va("%i(%i) - \'%s\' using %s");
-          CL_AddDebugString(local_80,pvVar10,auVar15._0_4_,pcVar5,0,0);
+          SL_ConvertToString(stringValue);
+          pcVar4 = va("%i(entNum %i) - \'%s\' using %s");
+          CG_ClientModel_DebugDrawString(scrPlace,*x,*y,pcVar4,setColor);
+          SL_ConvertToString(stringValue);
+          pcVar4 = va("%i(%i) - \'%s\' using %s");
+          CL_AddDebugString(local_80,setColor,auVar11._0_4_,pcVar4,0,0);
         }
-        *param_3 = fVar16 + *param_3;
-        pvVar12 = local_80;
-        for (lVar9 = 0xc; lVar9 != 0; lVar9 = lVar9 + -1) {
-          *(undefined1 *)pvVar12 = 0;
-          pvVar12 = (vec3_t *)((longlong)&(pvVar12->_s_1).x + 1);
+        *y = fVar12 + *y;
+        pvVar8 = local_80;
+        for (lVar7 = 0xc; lVar7 != 0; lVar7 = lVar7 + -1) {
+          *(undefined1 *)pvVar8 = 0;
+          pvVar8 = (vec3_t *)((longlong)&(pvVar8->_s_1).x + 1);
         }
       }
-      uVar11 = uVar11 + 1;
-    } while (uVar11 < uVar3);
-    fVar13 = *param_2;
+      clientModelIdx = clientModelIdx + 1;
+    } while (clientModelIdx < uVar3);
+    fVar9 = *x;
   }
-  *param_2 = fVar13 - 24.0;
+  *x = fVar9 - 24.0;
   return;
 }
 
@@ -201,25 +201,25 @@ void __cdecl CG_ClientModel_Debug_ShowModels(ScreenPlacement *param_1,float *par
 
 void __cdecl
 CG_ClientModel_Debug_ShowModelDetails
-          (ScreenPlacement *param_1,float *param_2,float *param_3,uint param_4)
+          (ScreenPlacement *scrPlace,float *x,float *y,uint clientModelIdx)
 
 {
   byte bVar1;
   bool bVar2;
   uint uVar3;
-  scr_string_t sVar4;
-  scr_string_t sVar5;
-  char *pcVar6;
-  XModel *pXVar7;
-  cpose_t *pcVar8;
-  longlong lVar9;
-  vec4_t *pvVar10;
-  ulonglong uVar11;
-  ulonglong uVar12;
-  vec3_t *pvVar13;
-  float fVar14;
-  float fVar15;
-  float fVar16;
+  scr_string_t stringValue;
+  scr_string_t stringValue_00;
+  char *pcVar4;
+  XModel *pXVar5;
+  cpose_t *pose;
+  longlong lVar6;
+  vec4_t *color;
+  ulonglong uVar7;
+  ulonglong uVar8;
+  vec3_t *pvVar9;
+  float fVar10;
+  float fVar11;
+  float fVar12;
   uint local_res20 [2];
   XAnimParts *local_68;
   undefined8 local_60;
@@ -227,121 +227,120 @@ CG_ClientModel_Debug_ShowModelDetails
   
   local_60 = 0xfffffffffffffffe;
   uVar3 = CG_ClientModel_GetCount(LOCAL_CLIENT_0);
-  if (param_4 < uVar3) {
-    pXVar7 = CG_ClientModel_GetModel(LOCAL_CLIENT_0,param_4,0);
-    sVar4 = CG_ClientModel_GetName(LOCAL_CLIENT_0,param_4);
-    sVar5 = CG_ClientModel_GetAnimationTreeName(LOCAL_CLIENT_0,param_4);
-    local_68 = CG_ClientModel_GetAnimation(LOCAL_CLIENT_0,param_4);
-    pcVar8 = CG_ClientModel_GetPose(LOCAL_CLIENT_0,param_4);
-    if (pcVar8 == (cpose_t *)0x0) {
+  if (clientModelIdx < uVar3) {
+    pXVar5 = CG_ClientModel_GetModel(LOCAL_CLIENT_0,clientModelIdx,0);
+    stringValue = CG_ClientModel_GetName(LOCAL_CLIENT_0,clientModelIdx);
+    stringValue_00 = CG_ClientModel_GetAnimationTreeName(LOCAL_CLIENT_0,clientModelIdx);
+    local_68 = CG_ClientModel_GetAnimation(LOCAL_CLIENT_0,clientModelIdx);
+    pose = CG_ClientModel_GetPose(LOCAL_CLIENT_0,clientModelIdx);
+    if (pose == (cpose_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel_debug.cpp"
                          ,0x9a,ASSERT_TYPE_ASSERT,"(pose)","%s");
     }
-    bVar2 = CG_ClientModel_IsLoaded(LOCAL_CLIENT_0,param_4);
+    bVar2 = CG_ClientModel_IsLoaded(LOCAL_CLIENT_0,clientModelIdx);
     local_res20[0] = CONCAT31(local_res20[0]._1_3_,bVar2);
-    CG_GetPoseOrigin(pcVar8,local_58);
-    if (sVar4 == 0) {
-      pcVar6 = va("ClientModel %i/%i - using %s");
-      CG_ClientModel_DebugDrawString(param_1,*param_2,*param_3,pcVar6,&colorWhite);
-      pcVar6 = va("%i(%i) - using %s");
+    CG_GetPoseOrigin(pose,local_58);
+    if (stringValue == 0) {
+      pcVar4 = va("ClientModel %i/%i - using %s");
+      CG_ClientModel_DebugDrawString(scrPlace,*x,*y,pcVar4,&colorWhite);
+      pcVar4 = va("%i(%i) - using %s");
     }
     else {
-      SL_ConvertToString(sVar4);
-      pcVar6 = va("ClientModel %i/%i - \'%s\' using %s");
-      CG_ClientModel_DebugDrawString(param_1,*param_2,*param_3,pcVar6,&colorWhite);
-      SL_ConvertToString(sVar4);
-      pcVar6 = va("%i(%i) - \'%s\' using %s");
+      SL_ConvertToString(stringValue);
+      pcVar4 = va("ClientModel %i/%i - \'%s\' using %s");
+      CG_ClientModel_DebugDrawString(scrPlace,*x,*y,pcVar4,&colorWhite);
+      SL_ConvertToString(stringValue);
+      pcVar4 = va("%i(%i) - \'%s\' using %s");
     }
-    pvVar10 = &colorRed;
+    color = &colorRed;
     if ((char)local_res20[0] != '\0') {
-      pvVar10 = &colorWhite;
+      color = &colorWhite;
     }
-    uVar11 = 0;
-    CL_AddDebugString(local_58,pvVar10,1.0,pcVar6,0,0);
-    fVar15 = 8.0;
-    *param_3 = *param_3 + 8.0;
-    fVar16 = 12.0;
-    *param_2 = *param_2 + 12.0;
-    pcVar6 = va("Entity Num %i");
-    CG_ClientModel_DebugDrawString(param_1,*param_2,*param_3,pcVar6,&colorWhite);
-    *param_3 = fVar15 + *param_3;
-    pcVar6 = va("Origin(%.2f,%.2f,%.2f) Angles(%.2f,%.2f,%.2f)");
-    CG_ClientModel_DebugDrawString(param_1,*param_2,*param_3,pcVar6,&colorWhite);
-    *param_3 = fVar15 + *param_3;
+    uVar7 = 0;
+    CL_AddDebugString(local_58,color,1.0,pcVar4,0,0);
+    fVar11 = 8.0;
+    *y = *y + 8.0;
+    fVar12 = 12.0;
+    *x = *x + 12.0;
+    pcVar4 = va("Entity Num %i");
+    CG_ClientModel_DebugDrawString(scrPlace,*x,*y,pcVar4,&colorWhite);
+    *y = fVar11 + *y;
+    pcVar4 = va("Origin(%.2f,%.2f,%.2f) Angles(%.2f,%.2f,%.2f)");
+    CG_ClientModel_DebugDrawString(scrPlace,*x,*y,pcVar4,&colorWhite);
+    *y = fVar11 + *y;
     if (local_68 != (XAnimParts *)0x0) {
-      SL_ConvertToString(sVar5);
-      pcVar6 = va("AnimTree:%s Animation:%s");
-      CG_ClientModel_DebugDrawString(param_1,*param_2,*param_3,pcVar6,&colorWhite);
-      *param_3 = fVar15 + *param_3;
+      SL_ConvertToString(stringValue_00);
+      pcVar4 = va("AnimTree:%s Animation:%s");
+      CG_ClientModel_DebugDrawString(scrPlace,*x,*y,pcVar4,&colorWhite);
+      *y = fVar11 + *y;
     }
-    bVar2 = CG_ClientModel_NoPhysics(LOCAL_CLIENT_0,param_4);
+    bVar2 = CG_ClientModel_NoPhysics(LOCAL_CLIENT_0,clientModelIdx);
     if (bVar2) {
-      CG_ClientModel_DebugDrawString
-                (param_1,*param_2,*param_3,"Flagged to not spawn Physics",&colorWhite);
-      *param_3 = fVar15 + *param_3;
+      CG_ClientModel_DebugDrawString(scrPlace,*x,*y,"Flagged to not spawn Physics",&colorWhite);
+      *y = fVar11 + *y;
     }
-    bVar2 = CG_ClientModel_NoCloth(LOCAL_CLIENT_0,param_4);
+    bVar2 = CG_ClientModel_NoCloth(LOCAL_CLIENT_0,clientModelIdx);
     if (bVar2) {
-      CG_ClientModel_DebugDrawString
-                (param_1,*param_2,*param_3,"Flagged to not spawn Cloth",&colorWhite);
-      *param_3 = fVar15 + *param_3;
+      CG_ClientModel_DebugDrawString(scrPlace,*x,*y,"Flagged to not spawn Cloth",&colorWhite);
+      *y = fVar11 + *y;
     }
-    uVar3 = CG_ClientModel_Physics_GetInstanceId(LOCAL_CLIENT_0,param_4);
+    uVar3 = CG_ClientModel_Physics_GetInstanceId(LOCAL_CLIENT_0,clientModelIdx);
     if (uVar3 != 0xffffffff) {
-      pcVar6 = va("Physics setup using asset %s");
-      CG_ClientModel_DebugDrawString(param_1,*param_2,*param_3,pcVar6,&colorWhite);
-      *param_3 = fVar15 + *param_3;
+      pcVar4 = va("Physics setup using asset %s");
+      CG_ClientModel_DebugDrawString(scrPlace,*x,*y,pcVar4,&colorWhite);
+      *y = fVar11 + *y;
     }
-    bVar2 = CG_ClientModel_IsLoaded(LOCAL_CLIENT_0,param_4);
+    bVar2 = CG_ClientModel_IsLoaded(LOCAL_CLIENT_0,clientModelIdx);
     if (bVar2) {
       local_res20[0] = 0;
       local_68 = (XAnimParts *)0x0;
-      CG_ClientModel_Cloth_GetInstanceIds(LOCAL_CLIENT_0,param_4,local_res20,(uint **)&local_68);
+      CG_ClientModel_Cloth_GetInstanceIds
+                (LOCAL_CLIENT_0,clientModelIdx,local_res20,(uint **)&local_68);
       if (local_res20[0] != 0) {
-        bVar1 = pXVar7->numClothAssets;
+        bVar1 = pXVar5->numClothAssets;
         if (local_res20[0] != bVar1) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel_debug.cpp"
                              ,0xdc,ASSERT_TYPE_ASSERT,"(clothInstanceCount == numClothAssets)","%s")
           ;
         }
-        pcVar6 = va("Cloth setup using %i assets");
-        CG_ClientModel_DebugDrawString(param_1,*param_2,*param_3,pcVar6,&colorWhite);
-        *param_3 = fVar15 + *param_3;
-        fVar14 = *param_2 + fVar16;
-        *param_2 = fVar14;
-        uVar12 = uVar11;
+        pcVar4 = va("Cloth setup using %i assets");
+        CG_ClientModel_DebugDrawString(scrPlace,*x,*y,pcVar4,&colorWhite);
+        *y = fVar11 + *y;
+        fVar10 = *x + fVar12;
+        *x = fVar10;
+        uVar8 = uVar7;
         if (bVar1 != 0) {
           do {
-            if (*(longlong *)((longlong)pXVar7->clothAssets + uVar11) == 0) {
+            if (*(longlong *)((longlong)pXVar5->clothAssets + uVar7) == 0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel_debug.cpp"
                                  ,0xe5,ASSERT_TYPE_ASSERT,"(clothAsset)","%s");
             }
-            pcVar6 = va("Cloth asset %i: %s");
-            CG_ClientModel_DebugDrawString(param_1,*param_2,*param_3,pcVar6,&colorWhite);
-            *param_3 = fVar15 + *param_3;
-            uVar3 = (int)uVar12 + 1;
-            uVar11 = uVar11 + 8;
-            uVar12 = (ulonglong)uVar3;
+            pcVar4 = va("Cloth asset %i: %s");
+            CG_ClientModel_DebugDrawString(scrPlace,*x,*y,pcVar4,&colorWhite);
+            *y = fVar11 + *y;
+            uVar3 = (int)uVar8 + 1;
+            uVar7 = uVar7 + 8;
+            uVar8 = (ulonglong)uVar3;
           } while (uVar3 < bVar1);
-          fVar14 = *param_2;
+          fVar10 = *x;
         }
-        *param_2 = fVar14 - fVar16;
+        *x = fVar10 - fVar12;
       }
     }
-    *param_2 = *param_2 - fVar16;
-    pvVar13 = local_58;
-    for (lVar9 = 0xc; lVar9 != 0; lVar9 = lVar9 + -1) {
-      *(undefined1 *)pvVar13 = 0;
-      pvVar13 = (vec3_t *)((longlong)pvVar13 + 1);
+    *x = *x - fVar12;
+    pvVar9 = local_58;
+    for (lVar6 = 0xc; lVar6 != 0; lVar6 = lVar6 + -1) {
+      *(undefined1 *)pvVar9 = 0;
+      pvVar9 = (vec3_t *)((longlong)pvVar9 + 1);
     }
   }
   else {
-    pcVar6 = va("ClientModel %i/%i - Out of range");
-    CG_ClientModel_DebugDrawString(param_1,*param_2,*param_3,pcVar6,&colorWhite);
-    *param_3 = *param_3 + 8.0;
+    pcVar4 = va("ClientModel %i/%i - Out of range");
+    CG_ClientModel_DebugDrawString(scrPlace,*x,*y,pcVar4,&colorWhite);
+    *y = *y + 8.0;
   }
   return;
 }
@@ -354,7 +353,7 @@ CG_ClientModel_Debug_ShowModelDetails
 // global DVARINT_cg_ClientModel_Debug_ShowModelDetails 15114d420 HighGlobal dvar_t * (8)
 // global DVARBOOL_cg_ClientModel_Debug_Dump 15114d438 HighGlobal dvar_t * (8)
 
-void __cdecl CG_ClientModel_DebugDraw(ScreenPlacement *param_1)
+void __cdecl CG_ClientModel_DebugDraw(ScreenPlacement *scrPlace)
 
 {
   dvar_t *pdVar1;
@@ -386,7 +385,7 @@ void __cdecl CG_ClientModel_DebugDraw(ScreenPlacement *param_1)
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_cg_ClientModel_Debug_ShowModels);
   if ((pdVar1->current).enabled != false) {
-    CG_ClientModel_Debug_ShowModels(param_1,local_res18,local_res10);
+    CG_ClientModel_Debug_ShowModels(scrPlace,local_res18,local_res10);
   }
   pdVar1 = DVARINT_cg_ClientModel_Debug_ShowModelDetails;
   if (DVARINT_cg_ClientModel_Debug_ShowModelDetails == (dvar_t *)0x0) {
@@ -397,7 +396,7 @@ void __cdecl CG_ClientModel_DebugDraw(ScreenPlacement *param_1)
   Dvar_CheckFrontendServerThread(DVARINT_cg_ClientModel_Debug_ShowModelDetails);
   if (-1 < (int)(pdVar1->current).unsignedInt) {
     CG_ClientModel_Debug_ShowModelDetails
-              (param_1,local_res18,local_res10,(pdVar1->current).unsignedInt);
+              (scrPlace,local_res18,local_res10,(pdVar1->current).unsignedInt);
   }
   pdVar1 = DVARBOOL_cg_ClientModel_Debug_Dump;
   if (DVARBOOL_cg_ClientModel_Debug_Dump == (dvar_t *)0x0) {
@@ -431,45 +430,45 @@ void __cdecl CG_ClientModel_DebugDraw(ScreenPlacement *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl CG_ClientModel_Debug_PrintLoadingSubAssets(LocalClientNum_t param_1)
+void __cdecl CG_ClientModel_Debug_PrintLoadingSubAssets(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
   uint uVar2;
   XModel *pXVar3;
-  uint uVar4;
+  uint clientModelIdx;
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel_debug.cpp"
                        ,0x114,ASSERT_TYPE_ASSERT,
                        "(localClientNum >= LOCAL_CLIENT_0 && localClientNum <= LOCAL_CLIENT_LAST)",
                        "%s");
   }
-  bVar1 = CG_ClientModel_IsClientInitialized(param_1);
+  bVar1 = CG_ClientModel_IsClientInitialized(localClientNum);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel_debug.cpp"
                        ,0x115,ASSERT_TYPE_ASSERT,
                        "(CG_ClientModel_IsClientInitialized( localClientNum ))","%s");
   }
-  uVar2 = CG_ClientModel_GetCount(param_1);
-  uVar4 = 0;
+  uVar2 = CG_ClientModel_GetCount(localClientNum);
+  clientModelIdx = 0;
   if (uVar2 != 0) {
     do {
-      bVar1 = CG_ClientModel_AreSubAssetsLoading(param_1,uVar4);
+      bVar1 = CG_ClientModel_AreSubAssetsLoading(localClientNum,clientModelIdx);
       if (!bVar1) {
         return;
       }
-      pXVar3 = CG_ClientModel_GetModel(param_1,uVar4,0);
+      pXVar3 = CG_ClientModel_GetModel(localClientNum,clientModelIdx,0);
       if (pXVar3 == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel_debug.cpp"
                            ,0x122,ASSERT_TYPE_ASSERT,"(model)","%s");
       }
       Com_Printf(0xe," Client Model %i loading model %s\n");
-      uVar4 = uVar4 + 1;
-    } while (uVar4 < uVar2);
+      clientModelIdx = clientModelIdx + 1;
+    } while (clientModelIdx < uVar2);
   }
   return;
 }

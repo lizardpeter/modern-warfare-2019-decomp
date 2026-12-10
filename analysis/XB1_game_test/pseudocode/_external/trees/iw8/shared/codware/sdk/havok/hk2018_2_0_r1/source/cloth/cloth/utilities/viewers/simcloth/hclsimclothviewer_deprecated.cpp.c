@@ -21,7 +21,7 @@ void __cdecl hclSimStretchLinksViewer_Deprecated::registerViewer(void)
 
 hkProcess * __cdecl
 hclSimStretchLinksViewer_Deprecated::create
-          (hkArray<hkProcessContext_*,hkContainerHeapAllocator> *param_1)
+          (hkArray<hkProcessContext_*,hkContainerHeapAllocator> *contexts)
 
 {
   hkMemoryRouter *phVar1;
@@ -36,7 +36,7 @@ hclSimStretchLinksViewer_Deprecated::create
            (**(code **)((longlong)*phVar1->m_heap + 8))(phVar1->m_heap,0xc0);
   phVar3 = (hclSimStretchLinksViewer_Deprecated *)0x0;
   if (phVar2 != (hclSimStretchLinksViewer_Deprecated *)0x0) {
-    phVar3 = hclSimStretchLinksViewer_Deprecated(phVar2,param_1);
+    phVar3 = hclSimStretchLinksViewer_Deprecated(phVar2,contexts);
   }
   phVar2 = (hclSimStretchLinksViewer_Deprecated *)&phVar3->field_0x18;
   if (phVar3 == (hclSimStretchLinksViewer_Deprecated *)0x0) {
@@ -67,7 +67,7 @@ void __cdecl hclSimBendLinksViewer_Deprecated::registerViewer(void)
 
 hkProcess * __cdecl
 hclSimBendLinksViewer_Deprecated::create
-          (hkArray<hkProcessContext_*,hkContainerHeapAllocator> *param_1)
+          (hkArray<hkProcessContext_*,hkContainerHeapAllocator> *contexts)
 
 {
   hkMemoryRouter *phVar1;
@@ -82,7 +82,7 @@ hclSimBendLinksViewer_Deprecated::create
            (**(code **)((longlong)*phVar1->m_heap + 8))(phVar1->m_heap,0xc0);
   phVar3 = (hclSimBendLinksViewer_Deprecated *)0x0;
   if (phVar2 != (hclSimBendLinksViewer_Deprecated *)0x0) {
-    phVar3 = hclSimBendLinksViewer_Deprecated(phVar2,param_1);
+    phVar3 = hclSimBendLinksViewer_Deprecated(phVar2,contexts);
   }
   phVar2 = (hclSimBendLinksViewer_Deprecated *)&phVar3->field_0x18;
   if (phVar3 == (hclSimBendLinksViewer_Deprecated *)0x0) {
@@ -98,7 +98,7 @@ void __thiscall
 hkSignal2<hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&>::
 MemberSlot<hclSimClothViewerBase_Deprecated,void_(__cdecl_hclSimClothViewerBase_Deprecated::*)(hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&)>
 ::call(MemberSlot<hclSimClothViewerBase_Deprecated,void_(__cdecl_hclSimClothViewerBase_Deprecated::*)(hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&)>
-       *this,hclClothInstance *param_1,StateChangedInfo *param_2)
+       *this,hclClothInstance *p0,StateChangedInfo *p1)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142d8711b. Too many branches */
@@ -115,8 +115,8 @@ hkSignal3<hclClothInstance_*,hclSimulateOperatorInstanceData_const_*,hclClothIns
 ::
 MemberSlot<hclSimClothViewerBase_Deprecated,void_(__cdecl_hclSimClothViewerBase_Deprecated::*)(hclClothInstance_*,hclSimulateOperatorInstanceData_const_*,hclClothInstanceSignals::SimulateOpInstanceDataChangedInfo_const_&)>
 ::call(MemberSlot<hclSimClothViewerBase_Deprecated,void_(__cdecl_hclSimClothViewerBase_Deprecated::*)(hclClothInstance_*,hclSimulateOperatorInstanceData_const_*,hclClothInstanceSignals::SimulateOpInstanceDataChangedInfo_const_&)>
-       *this,hclClothInstance *param_1,hclSimulateOperatorInstanceData *param_2,
-      SimulateOpInstanceDataChangedInfo *param_3)
+       *this,hclClothInstance *p0,hclSimulateOperatorInstanceData *p1,
+      SimulateOpInstanceDataChangedInfo *p2)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142d8713b. Too many branches */
@@ -132,7 +132,7 @@ void __thiscall
 hkSignal2<hclClothInstance_*,bool>::
 MemberSlot<hclSimClothViewerBase_Deprecated,void_(__cdecl_hclSimClothViewerBase_Deprecated::*)(hclClothInstance_*,bool)>
 ::call(MemberSlot<hclSimClothViewerBase_Deprecated,void_(__cdecl_hclSimClothViewerBase_Deprecated::*)(hclClothInstance_*,bool)>
-       *this,hclClothInstance *param_1,bool param_2)
+       *this,hclClothInstance *p0,bool p1)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142d8715b. Too many branches */
@@ -148,7 +148,7 @@ void __thiscall
 hkSignal2<hclWorld_*,float>::
 MemberSlot<hclSimClothViewerBase_Deprecated,void_(__cdecl_hclSimClothViewerBase_Deprecated::*)(hclWorld_*,float)>
 ::call(MemberSlot<hclSimClothViewerBase_Deprecated,void_(__cdecl_hclSimClothViewerBase_Deprecated::*)(hclWorld_*,float)>
-       *this,hclWorld *param_1,float param_2)
+       *this,hclWorld *p0,float p1)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142d8717b. Too many branches */
@@ -179,20 +179,20 @@ uint __thiscall
 hkSignal2<hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&>::
 MemberSlot<hclSimClothViewerBase_Deprecated,void_(__cdecl_hclSimClothViewerBase_Deprecated::*)(hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&)>
 ::matchMethod(MemberSlot<hclSimClothViewerBase_Deprecated,void_(__cdecl_hclSimClothViewerBase_Deprecated::*)(hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&)>
-              *this,void *param_1,int param_2)
+              *this,void *methodData,int methodLength)
 
 {
   bool bVar1;
   
-  if ((*(longlong *)param_1 == *(longlong *)&this->m_method) &&
-     ((*(longlong *)param_1 == 0 ||
-      (*(int *)((longlong)param_1 + 8) == *(int *)&(this->m_method).field_0x8)))) {
+  if ((*(longlong *)methodData == *(longlong *)&this->m_method) &&
+     ((*(longlong *)methodData == 0 ||
+      (*(int *)((longlong)methodData + 8) == *(int *)&(this->m_method).field_0x8)))) {
     bVar1 = true;
   }
   else {
     bVar1 = false;
   }
-  if ((param_2 == 0x10) && (bVar1)) {
+  if ((methodLength == 0x10) && (bVar1)) {
     return 1;
   }
   return 0;
@@ -206,20 +206,20 @@ hkSignal3<hclClothInstance_*,hclSimulateOperatorInstanceData_const_*,hclClothIns
 ::
 MemberSlot<hclSimClothViewerBase_Deprecated,void_(__cdecl_hclSimClothViewerBase_Deprecated::*)(hclClothInstance_*,hclSimulateOperatorInstanceData_const_*,hclClothInstanceSignals::SimulateOpInstanceDataChangedInfo_const_&)>
 ::matchMethod(MemberSlot<hclSimClothViewerBase_Deprecated,void_(__cdecl_hclSimClothViewerBase_Deprecated::*)(hclClothInstance_*,hclSimulateOperatorInstanceData_const_*,hclClothInstanceSignals::SimulateOpInstanceDataChangedInfo_const_&)>
-              *this,void *param_1,int param_2)
+              *this,void *methodData,int methodLength)
 
 {
   bool bVar1;
   
-  if ((*(longlong *)param_1 == *(longlong *)&this->m_method) &&
-     ((*(longlong *)param_1 == 0 ||
-      (*(int *)((longlong)param_1 + 8) == *(int *)&(this->m_method).field_0x8)))) {
+  if ((*(longlong *)methodData == *(longlong *)&this->m_method) &&
+     ((*(longlong *)methodData == 0 ||
+      (*(int *)((longlong)methodData + 8) == *(int *)&(this->m_method).field_0x8)))) {
     bVar1 = true;
   }
   else {
     bVar1 = false;
   }
-  if ((param_2 == 0x10) && (bVar1)) {
+  if ((methodLength == 0x10) && (bVar1)) {
     return 1;
   }
   return 0;
@@ -232,20 +232,20 @@ uint __thiscall
 hkSignal2<hclClothInstance_*,bool>::
 MemberSlot<hclSimClothViewerBase_Deprecated,void_(__cdecl_hclSimClothViewerBase_Deprecated::*)(hclClothInstance_*,bool)>
 ::matchMethod(MemberSlot<hclSimClothViewerBase_Deprecated,void_(__cdecl_hclSimClothViewerBase_Deprecated::*)(hclClothInstance_*,bool)>
-              *this,void *param_1,int param_2)
+              *this,void *methodData,int methodLength)
 
 {
   bool bVar1;
   
-  if ((*(longlong *)param_1 == *(longlong *)&this->m_method) &&
-     ((*(longlong *)param_1 == 0 ||
-      (*(int *)((longlong)param_1 + 8) == *(int *)&(this->m_method).field_0x8)))) {
+  if ((*(longlong *)methodData == *(longlong *)&this->m_method) &&
+     ((*(longlong *)methodData == 0 ||
+      (*(int *)((longlong)methodData + 8) == *(int *)&(this->m_method).field_0x8)))) {
     bVar1 = true;
   }
   else {
     bVar1 = false;
   }
-  if ((param_2 == 0x10) && (bVar1)) {
+  if ((methodLength == 0x10) && (bVar1)) {
     return 1;
   }
   return 0;
@@ -258,20 +258,20 @@ uint __thiscall
 hkSignal2<hclWorld_*,float>::
 MemberSlot<hclSimClothViewerBase_Deprecated,void_(__cdecl_hclSimClothViewerBase_Deprecated::*)(hclWorld_*,float)>
 ::matchMethod(MemberSlot<hclSimClothViewerBase_Deprecated,void_(__cdecl_hclSimClothViewerBase_Deprecated::*)(hclWorld_*,float)>
-              *this,void *param_1,int param_2)
+              *this,void *methodData,int methodLength)
 
 {
   bool bVar1;
   
-  if ((*(longlong *)param_1 == *(longlong *)&this->m_method) &&
-     ((*(longlong *)param_1 == 0 ||
-      (*(int *)((longlong)param_1 + 8) == *(int *)&(this->m_method).field_0x8)))) {
+  if ((*(longlong *)methodData == *(longlong *)&this->m_method) &&
+     ((*(longlong *)methodData == 0 ||
+      (*(int *)((longlong)methodData + 8) == *(int *)&(this->m_method).field_0x8)))) {
     bVar1 = true;
   }
   else {
     bVar1 = false;
   }
-  if ((param_2 == 0x10) && (bVar1)) {
+  if ((methodLength == 0x10) && (bVar1)) {
     return 1;
   }
   return 0;
@@ -280,10 +280,10 @@ MemberSlot<hclSimClothViewerBase_Deprecated,void_(__cdecl_hclSimClothViewerBase_
 
 // 142D878A0  isDummyLink  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/utilities/debugdisplay/hcldebugdisplayutility.inl:73)
 
-bool __cdecl `anonymous_namespace'::isDummyLink(Batch *param_1,int param_2)
+bool __cdecl `anonymous_namespace'::isDummyLink(Batch *batch,int entry)
 
 {
-  if ((param_1->m_stiffnessesA[param_2] == 0.0) && (param_1->m_stiffnessesB[param_2] == 0.0)) {
+  if ((batch->m_stiffnessesA[entry] == 0.0) && (batch->m_stiffnessesB[entry] == 0.0)) {
     return true;
   }
   return false;
@@ -296,7 +296,7 @@ bool __cdecl `anonymous_namespace'::isDummyLink(Batch *param_1,int param_2)
 
 hkProcess * __cdecl
 hclSimBendStiffnessViewer_Deprecated::create
-          (hkArray<hkProcessContext_*,hkContainerHeapAllocator> *param_1)
+          (hkArray<hkProcessContext_*,hkContainerHeapAllocator> *contexts)
 
 {
   hkMemoryRouter *phVar1;
@@ -311,7 +311,7 @@ hclSimBendStiffnessViewer_Deprecated::create
            (**(code **)((longlong)*phVar1->m_heap + 8))(phVar1->m_heap,0xc0);
   phVar3 = (hclSimBendStiffnessViewer_Deprecated *)0x0;
   if (phVar2 != (hclSimBendStiffnessViewer_Deprecated *)0x0) {
-    phVar3 = hclSimBendStiffnessViewer_Deprecated(phVar2,param_1);
+    phVar3 = hclSimBendStiffnessViewer_Deprecated(phVar2,contexts);
   }
   phVar2 = (hclSimBendStiffnessViewer_Deprecated *)&phVar3->field_0x18;
   if (phVar3 == (hclSimBendStiffnessViewer_Deprecated *)0x0) {
@@ -323,10 +323,10 @@ hclSimBendStiffnessViewer_Deprecated::create
 
 // 142D878D0  isDummyLink  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/utilities/debugdisplay/hcldebugdisplayutility.inl:78)
 
-bool __cdecl `anonymous_namespace'::isDummyLink(Batch *param_1,int param_2)
+bool __cdecl `anonymous_namespace'::isDummyLink(Batch *batch,int entry)
 
 {
-  if (param_1->m_stiffnesses[param_2] != 0.0) {
+  if (batch->m_stiffnesses[entry] != 0.0) {
     return false;
   }
   return true;
@@ -340,7 +340,7 @@ hkSignal2<hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&>:
 MemberSlot<hclSimClothViewerBase_Deprecated,void_(__cdecl_hclSimClothViewerBase_Deprecated::*)(hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&)>
 ::subscribe(MemberSlot<hclSimClothViewerBase_Deprecated,void_(__cdecl_hclSimClothViewerBase_Deprecated::*)(hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&)>
             *this,hkSignal2<hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&>
-                  *param_1)
+                  *signal)
 
 {
   pmf_7741946d local_18;
@@ -348,7 +348,7 @@ MemberSlot<hclSimClothViewerBase_Deprecated,void_(__cdecl_hclSimClothViewerBase_
   local_18._0_8_ = *(undefined8 *)&this->m_method;
   local_18._8_8_ = *(undefined8 *)&(this->m_method).field_0x8;
   subscribe<hclSimClothViewerBase_Deprecated,void_(__cdecl_hclSimClothViewerBase_Deprecated::*)(hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&)>
-            (param_1,(hclSimClothViewerBase_Deprecated *)this->_padding_,&local_18,"Unnamed");
+            (signal,(hclSimClothViewerBase_Deprecated *)this->_padding_,&local_18,"Unnamed");
   return;
 }
 
@@ -361,7 +361,7 @@ hkSignal3<hclClothInstance_*,hclSimulateOperatorInstanceData_const_*,hclClothIns
 MemberSlot<hclSimClothViewerBase_Deprecated,void_(__cdecl_hclSimClothViewerBase_Deprecated::*)(hclClothInstance_*,hclSimulateOperatorInstanceData_const_*,hclClothInstanceSignals::SimulateOpInstanceDataChangedInfo_const_&)>
 ::subscribe(MemberSlot<hclSimClothViewerBase_Deprecated,void_(__cdecl_hclSimClothViewerBase_Deprecated::*)(hclClothInstance_*,hclSimulateOperatorInstanceData_const_*,hclClothInstanceSignals::SimulateOpInstanceDataChangedInfo_const_&)>
             *this,hkSignal3<hclClothInstance_*,hclSimulateOperatorInstanceData_const_*,hclClothInstanceSignals::SimulateOpInstanceDataChangedInfo_const_&>
-                  *param_1)
+                  *signal)
 
 {
   pmf_4482146f local_18;
@@ -369,7 +369,7 @@ MemberSlot<hclSimClothViewerBase_Deprecated,void_(__cdecl_hclSimClothViewerBase_
   local_18._0_8_ = *(undefined8 *)&this->m_method;
   local_18._8_8_ = *(undefined8 *)&(this->m_method).field_0x8;
   subscribe<hclSimClothViewerBase_Deprecated,void_(__cdecl_hclSimClothViewerBase_Deprecated::*)(hclClothInstance_*,hclSimulateOperatorInstanceData_const_*,hclClothInstanceSignals::SimulateOpInstanceDataChangedInfo_const_&)>
-            (param_1,(hclSimClothViewerBase_Deprecated *)this->_padding_,&local_18,"Unnamed");
+            (signal,(hclSimClothViewerBase_Deprecated *)this->_padding_,&local_18,"Unnamed");
   return;
 }
 
@@ -380,7 +380,7 @@ void __thiscall
 hkSignal2<hclClothInstance_*,bool>::
 MemberSlot<hclSimClothViewerBase_Deprecated,void_(__cdecl_hclSimClothViewerBase_Deprecated::*)(hclClothInstance_*,bool)>
 ::subscribe(MemberSlot<hclSimClothViewerBase_Deprecated,void_(__cdecl_hclSimClothViewerBase_Deprecated::*)(hclClothInstance_*,bool)>
-            *this,hkSignal2<hclClothInstance_*,bool> *param_1)
+            *this,hkSignal2<hclClothInstance_*,bool> *signal)
 
 {
   pmf_69405242 local_18;
@@ -388,7 +388,7 @@ MemberSlot<hclSimClothViewerBase_Deprecated,void_(__cdecl_hclSimClothViewerBase_
   local_18._0_8_ = *(undefined8 *)&this->m_method;
   local_18._8_8_ = *(undefined8 *)&(this->m_method).field_0x8;
   subscribe<hclSimClothViewerBase_Deprecated,void_(__cdecl_hclSimClothViewerBase_Deprecated::*)(hclClothInstance_*,bool)>
-            (param_1,(hclSimClothViewerBase_Deprecated *)this->_padding_,&local_18,"Unnamed");
+            (signal,(hclSimClothViewerBase_Deprecated *)this->_padding_,&local_18,"Unnamed");
   return;
 }
 
@@ -399,7 +399,7 @@ void __thiscall
 hkSignal2<hclWorld_*,float>::
 MemberSlot<hclSimClothViewerBase_Deprecated,void_(__cdecl_hclSimClothViewerBase_Deprecated::*)(hclWorld_*,float)>
 ::subscribe(MemberSlot<hclSimClothViewerBase_Deprecated,void_(__cdecl_hclSimClothViewerBase_Deprecated::*)(hclWorld_*,float)>
-            *this,hkSignal2<hclWorld_*,float> *param_1)
+            *this,hkSignal2<hclWorld_*,float> *signal)
 
 {
   pmf_b1b4a41a local_18;
@@ -407,7 +407,7 @@ MemberSlot<hclSimClothViewerBase_Deprecated,void_(__cdecl_hclSimClothViewerBase_
   local_18._0_8_ = *(undefined8 *)&this->m_method;
   local_18._8_8_ = *(undefined8 *)&(this->m_method).field_0x8;
   subscribe<hclSimClothViewerBase_Deprecated,void_(__cdecl_hclSimClothViewerBase_Deprecated::*)(hclWorld_*,float)>
-            (param_1,(hclSimClothViewerBase_Deprecated *)this->_padding_,&local_18,"Unnamed");
+            (signal,(hclSimClothViewerBase_Deprecated *)this->_padding_,&local_18,"Unnamed");
   return;
 }
 
@@ -418,11 +418,11 @@ void __thiscall
 hkSignal2<hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&>::
 MemberSlot<hclSimClothViewerBase_Deprecated,void_(__cdecl_hclSimClothViewerBase_Deprecated::*)(hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&)>
 ::getMethod(MemberSlot<hclSimClothViewerBase_Deprecated,void_(__cdecl_hclSimClothViewerBase_Deprecated::*)(hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&)>
-            *this,void **param_1,int *param_2)
+            *this,void **methodDataOut,int *methodLengthOut)
 
 {
-  *param_1 = &this->m_method;
-  *param_2 = 0x10;
+  *methodDataOut = &this->m_method;
+  *methodLengthOut = 0x10;
   return;
 }
 
@@ -434,11 +434,11 @@ hkSignal3<hclClothInstance_*,hclSimulateOperatorInstanceData_const_*,hclClothIns
 ::
 MemberSlot<hclSimClothViewerBase_Deprecated,void_(__cdecl_hclSimClothViewerBase_Deprecated::*)(hclClothInstance_*,hclSimulateOperatorInstanceData_const_*,hclClothInstanceSignals::SimulateOpInstanceDataChangedInfo_const_&)>
 ::getMethod(MemberSlot<hclSimClothViewerBase_Deprecated,void_(__cdecl_hclSimClothViewerBase_Deprecated::*)(hclClothInstance_*,hclSimulateOperatorInstanceData_const_*,hclClothInstanceSignals::SimulateOpInstanceDataChangedInfo_const_&)>
-            *this,void **param_1,int *param_2)
+            *this,void **methodDataOut,int *methodLengthOut)
 
 {
-  *param_1 = &this->m_method;
-  *param_2 = 0x10;
+  *methodDataOut = &this->m_method;
+  *methodLengthOut = 0x10;
   return;
 }
 
@@ -449,11 +449,11 @@ void __thiscall
 hkSignal2<hclClothInstance_*,bool>::
 MemberSlot<hclSimClothViewerBase_Deprecated,void_(__cdecl_hclSimClothViewerBase_Deprecated::*)(hclClothInstance_*,bool)>
 ::getMethod(MemberSlot<hclSimClothViewerBase_Deprecated,void_(__cdecl_hclSimClothViewerBase_Deprecated::*)(hclClothInstance_*,bool)>
-            *this,void **param_1,int *param_2)
+            *this,void **methodDataOut,int *methodLengthOut)
 
 {
-  *param_1 = &this->m_method;
-  *param_2 = 0x10;
+  *methodDataOut = &this->m_method;
+  *methodLengthOut = 0x10;
   return;
 }
 
@@ -464,11 +464,11 @@ void __thiscall
 hkSignal2<hclWorld_*,float>::
 MemberSlot<hclSimClothViewerBase_Deprecated,void_(__cdecl_hclSimClothViewerBase_Deprecated::*)(hclWorld_*,float)>
 ::getMethod(MemberSlot<hclSimClothViewerBase_Deprecated,void_(__cdecl_hclSimClothViewerBase_Deprecated::*)(hclWorld_*,float)>
-            *this,void **param_1,int *param_2)
+            *this,void **methodDataOut,int *methodLengthOut)
 
 {
-  *param_1 = &this->m_method;
-  *param_2 = 0x10;
+  *methodDataOut = &this->m_method;
+  *methodLengthOut = 0x10;
   return;
 }
 
@@ -490,10 +490,10 @@ void __cdecl hclSimVolumeTransformsViewer_Deprecated::registerViewer(void)
 
 // 142D87850  isDummyLink  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/utilities/debugdisplay/hcldebugdisplayutility.inl:83)
 
-bool __cdecl `anonymous_namespace'::isDummyLink(Batch *param_1,int param_2)
+bool __cdecl `anonymous_namespace'::isDummyLink(Batch *batch,int entry)
 
 {
-  if (param_1->m_bendStiffnesses[param_2] != 0.0) {
+  if (batch->m_bendStiffnesses[entry] != 0.0) {
     return false;
   }
   return true;
@@ -506,7 +506,7 @@ bool __cdecl `anonymous_namespace'::isDummyLink(Batch *param_1,int param_2)
 
 hkProcess * __cdecl
 hclSimVolumeTransformsViewer_Deprecated::create
-          (hkArray<hkProcessContext_*,hkContainerHeapAllocator> *param_1)
+          (hkArray<hkProcessContext_*,hkContainerHeapAllocator> *contexts)
 
 {
   hkMemoryRouter *phVar1;
@@ -521,7 +521,7 @@ hclSimVolumeTransformsViewer_Deprecated::create
            (**(code **)((longlong)*phVar1->m_heap + 8))(phVar1->m_heap,0xc0);
   phVar3 = (hclSimVolumeTransformsViewer_Deprecated *)0x0;
   if (phVar2 != (hclSimVolumeTransformsViewer_Deprecated *)0x0) {
-    phVar3 = hclSimVolumeTransformsViewer_Deprecated(phVar2,param_1);
+    phVar3 = hclSimVolumeTransformsViewer_Deprecated(phVar2,contexts);
   }
   phVar2 = (hclSimVolumeTransformsViewer_Deprecated *)&phVar3->field_0x18;
   if (phVar3 == (hclSimVolumeTransformsViewer_Deprecated *)0x0) {
@@ -533,10 +533,10 @@ hclSimVolumeTransformsViewer_Deprecated::create
 
 // 142D87870  isDummyLink  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/utilities/debugdisplay/hcldebugdisplayutility.inl:88)
 
-bool __cdecl `anonymous_namespace'::isDummyLink(Batch *param_1,int param_2)
+bool __cdecl `anonymous_namespace'::isDummyLink(Batch *batch,int entry)
 
 {
-  if ((param_1->m_stiffnessesA[param_2] == 0.0) && (param_1->m_stiffnessesB[param_2] == 0.0)) {
+  if ((batch->m_stiffnessesA[entry] == 0.0) && (batch->m_stiffnessesB[entry] == 0.0)) {
     return true;
   }
   return false;
@@ -564,7 +564,7 @@ void __cdecl hclSimParticlePositionViewer_Deprecated::registerViewer(void)
 
 hkProcess * __cdecl
 hclSimParticlePositionViewer_Deprecated::create
-          (hkArray<hkProcessContext_*,hkContainerHeapAllocator> *param_1)
+          (hkArray<hkProcessContext_*,hkContainerHeapAllocator> *contexts)
 
 {
   hkMemoryRouter *phVar1;
@@ -579,7 +579,7 @@ hclSimParticlePositionViewer_Deprecated::create
            (**(code **)((longlong)*phVar1->m_heap + 8))(phVar1->m_heap,0xc0);
   phVar3 = (hclSimParticlePositionViewer_Deprecated *)0x0;
   if (phVar2 != (hclSimParticlePositionViewer_Deprecated *)0x0) {
-    phVar3 = hclSimParticlePositionViewer_Deprecated(phVar2,param_1);
+    phVar3 = hclSimParticlePositionViewer_Deprecated(phVar2,contexts);
   }
   phVar2 = (hclSimParticlePositionViewer_Deprecated *)&phVar3->field_0x18;
   if (phVar3 == (hclSimParticlePositionViewer_Deprecated *)0x0) {
@@ -591,37 +591,37 @@ hclSimParticlePositionViewer_Deprecated::create
 
 // 142D87700  getLinkLength  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/utilities/debugdisplay/hcldebugdisplayutility.inl:98)
 
-float __cdecl `anonymous_namespace'::getLinkLength(Link *param_1)
+float __cdecl `anonymous_namespace'::getLinkLength(Link *link)
 
 {
-  return param_1->m_restLength;
+  return link->m_restLength;
 }
 
 
 // 142D87710  getLinkLength  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/utilities/debugdisplay/hcldebugdisplayutility.inl:99)
 
-float __cdecl `anonymous_namespace'::getLinkLength(Link *param_1)
+float __cdecl `anonymous_namespace'::getLinkLength(Link *link)
 
 {
-  return param_1->m_restLength;
+  return link->m_restLength;
 }
 
 
 // 142D876F0  getLinkLength  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/utilities/debugdisplay/hcldebugdisplayutility.inl:100)
 
-float __cdecl `anonymous_namespace'::getLinkLength(Link *param_1)
+float __cdecl `anonymous_namespace'::getLinkLength(Link *link)
 
 {
-  return param_1->m_restLength;
+  return link->m_restLength;
 }
 
 
 // 142D876E0  getLinkLength  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/utilities/debugdisplay/hcldebugdisplayutility.inl:101)
 
-float __cdecl `anonymous_namespace'::getLinkLength(Link *param_1)
+float __cdecl `anonymous_namespace'::getLinkLength(Link *link)
 
 {
-  return param_1->m_bendMinLength;
+  return link->m_bendMinLength;
 }
 
 
@@ -642,28 +642,28 @@ void __cdecl hclSimNormalsViewer_Deprecated::registerViewer(void)
 
 // 142D87530  getBatchLinkLength  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/utilities/debugdisplay/hcldebugdisplayutility.inl:104)
 
-float __cdecl `anonymous_namespace'::getBatchLinkLength(Batch *param_1,int param_2)
+float __cdecl `anonymous_namespace'::getBatchLinkLength(Batch *batch,int entry)
 
 {
-  return param_1->m_restLengths[param_2];
+  return batch->m_restLengths[entry];
 }
 
 
 // 142D87830  getSingleLinkLength  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/utilities/debugdisplay/hcldebugdisplayutility.inl:105)
 
-float __cdecl `anonymous_namespace'::getSingleLinkLength(Single *param_1)
+float __cdecl `anonymous_namespace'::getSingleLinkLength(Single *single)
 
 {
-  return param_1->m_restLength;
+  return single->m_restLength;
 }
 
 
 // 142D87540  getBatchLinkLength  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/utilities/debugdisplay/hcldebugdisplayutility.inl:106)
 
-float __cdecl `anonymous_namespace'::getBatchLinkLength(Batch *param_1,int param_2)
+float __cdecl `anonymous_namespace'::getBatchLinkLength(Batch *batch,int entry)
 
 {
-  return param_1->m_restLengths[param_2];
+  return batch->m_restLengths[entry];
 }
 
 
@@ -673,7 +673,7 @@ float __cdecl `anonymous_namespace'::getBatchLinkLength(Batch *param_1,int param
 
 hkProcess * __cdecl
 hclSimNormalsViewer_Deprecated::create
-          (hkArray<hkProcessContext_*,hkContainerHeapAllocator> *param_1)
+          (hkArray<hkProcessContext_*,hkContainerHeapAllocator> *contexts)
 
 {
   hkMemoryRouter *phVar1;
@@ -688,7 +688,7 @@ hclSimNormalsViewer_Deprecated::create
            (**(code **)((longlong)*phVar1->m_heap + 8))(phVar1->m_heap,0xc0);
   phVar3 = (hclSimNormalsViewer_Deprecated *)0x0;
   if (phVar2 != (hclSimNormalsViewer_Deprecated *)0x0) {
-    phVar3 = hclSimNormalsViewer_Deprecated(phVar2,param_1);
+    phVar3 = hclSimNormalsViewer_Deprecated(phVar2,contexts);
   }
   phVar2 = (hclSimNormalsViewer_Deprecated *)&phVar3->field_0x18;
   if (phVar3 == (hclSimNormalsViewer_Deprecated *)0x0) {
@@ -700,46 +700,46 @@ hclSimNormalsViewer_Deprecated::create
 
 // 142D87840  getSingleLinkLength  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/utilities/debugdisplay/hcldebugdisplayutility.inl:107)
 
-float __cdecl `anonymous_namespace'::getSingleLinkLength(Single *param_1)
+float __cdecl `anonymous_namespace'::getSingleLinkLength(Single *single)
 
 {
-  return param_1->m_restLength;
+  return single->m_restLength;
 }
 
 
 // 142D87510  getBatchLinkLength  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/utilities/debugdisplay/hcldebugdisplayutility.inl:108)
 
-float __cdecl `anonymous_namespace'::getBatchLinkLength(Batch *param_1,int param_2)
+float __cdecl `anonymous_namespace'::getBatchLinkLength(Batch *batch,int entry)
 
 {
-  return param_1->m_bendMinLengths[param_2];
+  return batch->m_bendMinLengths[entry];
 }
 
 
 // 142D87810  getSingleLinkLength  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/utilities/debugdisplay/hcldebugdisplayutility.inl:109)
 
-float __cdecl `anonymous_namespace'::getSingleLinkLength(Single *param_1)
+float __cdecl `anonymous_namespace'::getSingleLinkLength(Single *single)
 
 {
-  return param_1->m_bendMinLength;
+  return single->m_bendMinLength;
 }
 
 
 // 142D87520  getBatchLinkLength  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/utilities/debugdisplay/hcldebugdisplayutility.inl:110)
 
-float __cdecl `anonymous_namespace'::getBatchLinkLength(Batch *param_1,int param_2)
+float __cdecl `anonymous_namespace'::getBatchLinkLength(Batch *batch,int entry)
 
 {
-  return param_1->m_restLengths[param_2];
+  return batch->m_restLengths[entry];
 }
 
 
 // 142D87820  getSingleLinkLength  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/utilities/debugdisplay/hcldebugdisplayutility.inl:111)
 
-float __cdecl `anonymous_namespace'::getSingleLinkLength(Single *param_1)
+float __cdecl `anonymous_namespace'::getSingleLinkLength(Single *single)
 
 {
-  return param_1->m_restLength;
+  return single->m_restLength;
 }
 
 
@@ -764,7 +764,7 @@ void __cdecl hclSimStandardLinksViewer_Deprecated::registerViewer(void)
 
 hkProcess * __cdecl
 hclSimStandardLinksViewer_Deprecated::create
-          (hkArray<hkProcessContext_*,hkContainerHeapAllocator> *param_1)
+          (hkArray<hkProcessContext_*,hkContainerHeapAllocator> *contexts)
 
 {
   hkMemoryRouter *phVar1;
@@ -779,7 +779,7 @@ hclSimStandardLinksViewer_Deprecated::create
            (**(code **)((longlong)*phVar1->m_heap + 8))(phVar1->m_heap,0xc0);
   phVar3 = (hclSimStandardLinksViewer_Deprecated *)0x0;
   if (phVar2 != (hclSimStandardLinksViewer_Deprecated *)0x0) {
-    phVar3 = hclSimStandardLinksViewer_Deprecated(phVar2,param_1);
+    phVar3 = hclSimStandardLinksViewer_Deprecated(phVar2,contexts);
   }
   phVar2 = (hclSimStandardLinksViewer_Deprecated *)&phVar3->field_0x18;
   if (phVar3 == (hclSimStandardLinksViewer_Deprecated *)0x0) {
@@ -800,44 +800,44 @@ hclSimStandardLinksViewer_Deprecated::create
 
 uint __cdecl
 `anonymous_namespace'::getConstraintDefaultViewerColor
-          (hclConstraintSetType param_1,hclDefaultViewerColorScheme *param_2)
+          (hclConstraintSetType constraintType,hclDefaultViewerColorScheme *defaultColorScheme)
 
 {
-  switch(param_1) {
+  switch(constraintType) {
   case HCL_CONSTRAINTSET_STANDARD_LINK:
   case HCL_CONSTRAINTSET_STANDARD_LINK_MX:
     break;
   case HCL_CONSTRAINTSET_STRETCH_LINK:
   case HCL_CONSTRAINTSET_STRETCH_LINK_MX:
-    if (param_2 == (hclDefaultViewerColorScheme *)0x0) {
+    if (defaultColorScheme == (hclDefaultViewerColorScheme *)0x0) {
       return hclDefaultViewerColorScheme::CONSTRAINT_STRETCH_LINKS_COLOR;
     }
-    return param_2->m_constraintStretchLinksColor;
+    return defaultColorScheme->m_constraintStretchLinksColor;
   case HCL_CONSTRAINTSET_BEND_LINK:
   case HCL_CONSTRAINTSET_BEND_LINK_MX:
-    if (param_2 == (hclDefaultViewerColorScheme *)0x0) {
+    if (defaultColorScheme == (hclDefaultViewerColorScheme *)0x0) {
       return hclDefaultViewerColorScheme::CONSTRAINT_BEND_LINKS_COLOR;
     }
-    return param_2->m_constraintBendLinksColor;
+    return defaultColorScheme->m_constraintBendLinksColor;
   case HCL_CONSTRAINTSET_BEND_STIFFNESS:
   case HCL_CONSTRAINTSET_BEND_STIFFNESS_MX:
-    if (param_2 == (hclDefaultViewerColorScheme *)0x0) {
+    if (defaultColorScheme == (hclDefaultViewerColorScheme *)0x0) {
       return hclDefaultViewerColorScheme::CONSTRAINT_BEND_STIFFNESS_COLOR;
     }
-    return param_2->m_constraintBendStiffnessColor;
+    return defaultColorScheme->m_constraintBendStiffnessColor;
   default:
     return 0xffffffff;
   case HCL_CONSTRAINTSET_COMPRESSIBLE_LINK:
   case HCL_CONSTRAINTSET_COMPRESSIBLE_LINK_MX:
-    if (param_2 == (hclDefaultViewerColorScheme *)0x0) {
+    if (defaultColorScheme == (hclDefaultViewerColorScheme *)0x0) {
       return hclDefaultViewerColorScheme::CONSTRAINT_COMPRESS_LINKS_COLOR;
     }
-    return param_2->m_constraintCompressLinksColor;
+    return defaultColorScheme->m_constraintCompressLinksColor;
   }
-  if (param_2 == (hclDefaultViewerColorScheme *)0x0) {
+  if (defaultColorScheme == (hclDefaultViewerColorScheme *)0x0) {
     return hclDefaultViewerColorScheme::CONSTRAINT_STANDARD_LINKS_COLOR;
   }
-  return param_2->m_constraintStandardLinksColor;
+  return defaultColorScheme->m_constraintStandardLinksColor;
 }
 
 
@@ -845,33 +845,34 @@ uint __cdecl
 
 void __thiscall
 hclSimClothViewerBaseEx_Deprecated::addCloth
-          (hclSimClothViewerBaseEx_Deprecated *this,hclClothInstance *param_1)
+          (hclSimClothViewerBaseEx_Deprecated *this,hclClothInstance *cloth)
 
 {
-  int iVar1;
-  longlong lVar2;
-  bool bVar3;
-  int iVar4;
-  longlong lVar5;
+  int simClothDataIndex;
+  longlong lVar1;
+  bool bVar2;
+  int iVar3;
+  longlong lVar4;
   
-  if (((param_1->m_update).m_bool != '\0') && (param_1->m_viewersEnabled != false)) {
-    iVar4 = 0;
-    lVar2 = *(longlong *)
-             (*(longlong *)&param_1->m_clothData->m_clothStateDatas +
-             (longlong)(int)param_1->m_currentState * 8);
-    if (0 < *(int *)(lVar2 + 0x58)) {
-      lVar5 = 0;
+  if (((cloth->m_update).m_bool != '\0') && (cloth->m_viewersEnabled != false)) {
+    iVar3 = 0;
+    lVar1 = *(longlong *)
+             (*(longlong *)&cloth->m_clothData->m_clothStateDatas +
+             (longlong)(int)cloth->m_currentState * 8);
+    if (0 < *(int *)(lVar1 + 0x58)) {
+      lVar4 = 0;
       do {
-        iVar1 = *(int *)(lVar5 + *(longlong *)(lVar2 + 0x50));
-        bVar3 = hclSimClothUtils::isSimClothSimulated
-                          (param_1->m_clothData,param_1->m_currentState,iVar1);
-        if (bVar3) {
+        simClothDataIndex = *(int *)(lVar4 + *(longlong *)(lVar1 + 0x50));
+        bVar2 = hclSimClothUtils::isSimClothSimulated
+                          (cloth->m_clothData,cloth->m_currentState,simClothDataIndex);
+        if (bVar2) {
           addSimCloth(this,*(hclSimClothInstance **)
-                            (*(longlong *)&param_1->m_simClothInstances + (longlong)iVar1 * 8));
+                            (*(longlong *)&cloth->m_simClothInstances +
+                            (longlong)simClothDataIndex * 8));
         }
-        iVar4 = iVar4 + 1;
-        lVar5 = lVar5 + 4;
-      } while (iVar4 < *(int *)(lVar2 + 0x58));
+        iVar3 = iVar3 + 1;
+        lVar4 = lVar4 + 4;
+      } while (iVar3 < *(int *)(lVar1 + 0x58));
     }
   }
   return;
@@ -886,7 +887,7 @@ Slot * __thiscall
 hkSignal2<hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&>::
 subscribe<hclSimClothViewerBase_Deprecated,void_(__cdecl_hclSimClothViewerBase_Deprecated::*)(hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&)>
           (hkSignal2<hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&> *this,
-          hclSimClothViewerBase_Deprecated *param_1,pmf_7741946d *param_2,char *param_3)
+          hclSimClothViewerBase_Deprecated *object,pmf_7741946d *method,char *name)
 
 {
   undefined8 uVar1;
@@ -900,11 +901,11 @@ subscribe<hclSimClothViewerBase_Deprecated,void_(__cdecl_hclSimClothViewerBase_D
   }
   pSVar4 = (Slot *)(**(code **)((longlong)*phVar3->m_heap + 8))(phVar3->m_heap,0x28);
   if (pSVar4 != (Slot *)0x0) {
-    uVar1 = *(undefined8 *)param_2;
-    uVar2 = *(undefined8 *)&param_2->field_0x8;
+    uVar1 = *(undefined8 *)method;
+    uVar2 = *(undefined8 *)&method->field_0x8;
     *(undefined ***)pSVar4 = hkSlot::vftable;
     *(ulonglong *)&pSVar4->field_0x8 = (ulonglong)*this & 0xfffffffffffffffc;
-    *(hclSimClothViewerBase_Deprecated **)&pSVar4->field_0x10 = param_1;
+    *(hclSimClothViewerBase_Deprecated **)&pSVar4->field_0x10 = object;
     *this = (hkSignal2<hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&>)
             ((ulonglong)*this & 3);
     *this = (hkSignal2<hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&>)
@@ -931,7 +932,7 @@ hkSignal3<hclClothInstance_*,hclSimulateOperatorInstanceData_const_*,hclClothIns
 ::
 subscribe<hclSimClothViewerBase_Deprecated,void_(__cdecl_hclSimClothViewerBase_Deprecated::*)(hclClothInstance_*,hclSimulateOperatorInstanceData_const_*,hclClothInstanceSignals::SimulateOpInstanceDataChangedInfo_const_&)>
           (hkSignal3<hclClothInstance_*,hclSimulateOperatorInstanceData_const_*,hclClothInstanceSignals::SimulateOpInstanceDataChangedInfo_const_&>
-           *this,hclSimClothViewerBase_Deprecated *param_1,pmf_4482146f *param_2,char *param_3)
+           *this,hclSimClothViewerBase_Deprecated *object,pmf_4482146f *method,char *name)
 
 {
   undefined8 uVar1;
@@ -945,11 +946,11 @@ subscribe<hclSimClothViewerBase_Deprecated,void_(__cdecl_hclSimClothViewerBase_D
   }
   pSVar4 = (Slot *)(**(code **)((longlong)*phVar3->m_heap + 8))(phVar3->m_heap,0x28);
   if (pSVar4 != (Slot *)0x0) {
-    uVar1 = *(undefined8 *)param_2;
-    uVar2 = *(undefined8 *)&param_2->field_0x8;
+    uVar1 = *(undefined8 *)method;
+    uVar2 = *(undefined8 *)&method->field_0x8;
     *(undefined ***)pSVar4 = hkSlot::vftable;
     *(ulonglong *)&pSVar4->field_0x8 = (ulonglong)*this & 0xfffffffffffffffc;
-    *(hclSimClothViewerBase_Deprecated **)&pSVar4->field_0x10 = param_1;
+    *(hclSimClothViewerBase_Deprecated **)&pSVar4->field_0x10 = object;
     *this = (hkSignal3<hclClothInstance_*,hclSimulateOperatorInstanceData_const_*,hclClothInstanceSignals::SimulateOpInstanceDataChangedInfo_const_&>
              )((ulonglong)*this & 3);
     *this = (hkSignal3<hclClothInstance_*,hclSimulateOperatorInstanceData_const_*,hclClothInstanceSignals::SimulateOpInstanceDataChangedInfo_const_&>
@@ -974,8 +975,8 @@ subscribe<hclSimClothViewerBase_Deprecated,void_(__cdecl_hclSimClothViewerBase_D
 Slot * __thiscall
 hkSignal2<hclClothInstance_*,bool>::
 subscribe<hclSimClothViewerBase_Deprecated,void_(__cdecl_hclSimClothViewerBase_Deprecated::*)(hclClothInstance_*,bool)>
-          (hkSignal2<hclClothInstance_*,bool> *this,hclSimClothViewerBase_Deprecated *param_1,
-          pmf_69405242 *param_2,char *param_3)
+          (hkSignal2<hclClothInstance_*,bool> *this,hclSimClothViewerBase_Deprecated *object,
+          pmf_69405242 *method,char *name)
 
 {
   undefined8 uVar1;
@@ -989,11 +990,11 @@ subscribe<hclSimClothViewerBase_Deprecated,void_(__cdecl_hclSimClothViewerBase_D
   }
   pSVar4 = (Slot *)(**(code **)((longlong)*phVar3->m_heap + 8))(phVar3->m_heap,0x28);
   if (pSVar4 != (Slot *)0x0) {
-    uVar1 = *(undefined8 *)param_2;
-    uVar2 = *(undefined8 *)&param_2->field_0x8;
+    uVar1 = *(undefined8 *)method;
+    uVar2 = *(undefined8 *)&method->field_0x8;
     *(undefined ***)pSVar4 = hkSlot::vftable;
     *(ulonglong *)&pSVar4->field_0x8 = (ulonglong)*this & 0xfffffffffffffffc;
-    *(hclSimClothViewerBase_Deprecated **)&pSVar4->field_0x10 = param_1;
+    *(hclSimClothViewerBase_Deprecated **)&pSVar4->field_0x10 = object;
     *this = (hkSignal2<hclClothInstance_*,bool>)((ulonglong)*this & 3);
     *this = (hkSignal2<hclClothInstance_*,bool>)((ulonglong)*this | (ulonglong)pSVar4);
     *(undefined ***)pSVar4 =
@@ -1015,8 +1016,8 @@ subscribe<hclSimClothViewerBase_Deprecated,void_(__cdecl_hclSimClothViewerBase_D
 Slot * __thiscall
 hkSignal2<hclWorld_*,float>::
 subscribe<hclSimClothViewerBase_Deprecated,void_(__cdecl_hclSimClothViewerBase_Deprecated::*)(hclWorld_*,float)>
-          (hkSignal2<hclWorld_*,float> *this,hclSimClothViewerBase_Deprecated *param_1,
-          pmf_b1b4a41a *param_2,char *param_3)
+          (hkSignal2<hclWorld_*,float> *this,hclSimClothViewerBase_Deprecated *object,
+          pmf_b1b4a41a *method,char *name)
 
 {
   undefined8 uVar1;
@@ -1030,11 +1031,11 @@ subscribe<hclSimClothViewerBase_Deprecated,void_(__cdecl_hclSimClothViewerBase_D
   }
   pSVar4 = (Slot *)(**(code **)((longlong)*phVar3->m_heap + 8))(phVar3->m_heap,0x28);
   if (pSVar4 != (Slot *)0x0) {
-    uVar1 = *(undefined8 *)param_2;
-    uVar2 = *(undefined8 *)&param_2->field_0x8;
+    uVar1 = *(undefined8 *)method;
+    uVar2 = *(undefined8 *)&method->field_0x8;
     *(undefined ***)pSVar4 = hkSlot::vftable;
     *(ulonglong *)&pSVar4->field_0x8 = (ulonglong)*this & 0xfffffffffffffffc;
-    *(hclSimClothViewerBase_Deprecated **)&pSVar4->field_0x10 = param_1;
+    *(hclSimClothViewerBase_Deprecated **)&pSVar4->field_0x10 = object;
     *this = (hkSignal2<hclWorld_*,float>)((ulonglong)*this & 3);
     *this = (hkSignal2<hclWorld_*,float>)((ulonglong)*this | (ulonglong)pSVar4);
     *(undefined ***)pSVar4 =
@@ -1082,7 +1083,7 @@ hclSimParticlePositionViewer_Deprecated::getProcessTag
 
 void __thiscall
 hclSimClothViewerBaseEx_Deprecated::removeCloth
-          (hclSimClothViewerBaseEx_Deprecated *this,hclClothInstance *param_1)
+          (hclSimClothViewerBaseEx_Deprecated *this,hclClothInstance *cloth)
 
 {
   undefined8 *puVar1;
@@ -1094,12 +1095,12 @@ hclSimClothViewerBaseEx_Deprecated::removeCloth
   ulong64 local_res10 [3];
   ulonglong uVar5;
   
-  if ((((param_1->m_update).m_bool != '\0') && (this->field_0x60 != '\0')) &&
-     (uVar5 = 0, 0 < *(int *)&(param_1->m_simClothInstances).field_0x8)) {
+  if ((((cloth->m_update).m_bool != '\0') && (this->field_0x60 != '\0')) &&
+     (uVar5 = 0, 0 < *(int *)&(cloth->m_simClothInstances).field_0x8)) {
     uVar6 = uVar5;
     do {
       local_res10[1] = 0;
-      local_res10[2] = *(undefined8 *)(uVar6 + *(longlong *)&param_1->m_simClothInstances);
+      local_res10[2] = *(undefined8 *)(uVar6 + *(longlong *)&cloth->m_simClothInstances);
       puVar2 = hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
                getWithDefault((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
                                *)&this->field_0x68,local_res10 + 2,local_res10 + 1);
@@ -1125,7 +1126,7 @@ hclSimClothViewerBaseEx_Deprecated::removeCloth
       uVar4 = (int)uVar5 + 1;
       uVar5 = (ulonglong)uVar4;
       uVar6 = uVar6 + 8;
-    } while ((int)uVar4 < *(int *)&(param_1->m_simClothInstances).field_0x8);
+    } while ((int)uVar4 < *(int *)&(cloth->m_simClothInstances).field_0x8);
   }
   return;
 }
@@ -1137,27 +1138,27 @@ hclSimClothViewerBaseEx_Deprecated::removeCloth
 
 void __thiscall
 hclSimClothViewerBaseEx_Deprecated::addSimCloth
-          (hclSimClothViewerBaseEx_Deprecated *this,hclSimClothInstance *param_1)
+          (hclSimClothViewerBaseEx_Deprecated *this,hclSimClothInstance *simCloth)
 
 {
-  hclClothInstance *phVar1;
-  int iVar2;
-  hkMemoryRouter *phVar3;
-  hkMemoryAllocator *phVar4;
+  hclClothInstance *cloth;
+  int simClothIdx;
+  hkMemoryRouter *phVar1;
+  hkMemoryAllocator *alloc;
   hkArray<hclConstraintSet_const_*,hkContainerHeapAllocator> *local_res8;
   hclSimClothInstance *local_res10;
   
-  phVar1 = param_1->m_clothInstance;
-  iVar2 = hclSimClothUtils::getSimClothDataIndex
-                    (phVar1->m_clothData,
-                     (char *)((ulonglong)(param_1->m_simClothData->m_name).m_stringAndFlag &
-                             0xfffffffffffffffe));
-  phVar3 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-  if (phVar3 == (hkMemoryRouter *)0x0) {
-    phVar3 = hkMemoryRouter::s_fallbackRouter;
+  cloth = simCloth->m_clothInstance;
+  simClothIdx = hclSimClothUtils::getSimClothDataIndex
+                          (cloth->m_clothData,
+                           (char *)((ulonglong)(simCloth->m_simClothData->m_name).m_stringAndFlag &
+                                   0xfffffffffffffffe));
+  phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+  if (phVar1 == (hkMemoryRouter *)0x0) {
+    phVar1 = hkMemoryRouter::s_fallbackRouter;
   }
   local_res8 = (hkArray<hclConstraintSet_const_*,hkContainerHeapAllocator> *)
-               (**(code **)((longlong)*phVar3->m_heap + 8))(phVar3->m_heap,0x10);
+               (**(code **)((longlong)*phVar1->m_heap + 8))(phVar1->m_heap,0x10);
   if (local_res8 == (hkArray<hclConstraintSet_const_*,hkContainerHeapAllocator> *)0x0) {
     local_res8 = (hkArray<hclConstraintSet_const_*,hkContainerHeapAllocator> *)0x0;
   }
@@ -1167,12 +1168,12 @@ hclSimClothViewerBaseEx_Deprecated::addSimCloth
     *(undefined4 *)&local_res8->field_0xc = 0x80000000;
   }
   hclDebugDisplayUtility::getSimClothConstraints
-            (phVar1,iVar2,(DisplayOptions *)&this->field_0xa0,local_res8);
-  local_res10 = param_1;
-  phVar4 = hkMemHeapAllocator();
+            (cloth,simClothIdx,(DisplayOptions *)&this->field_0xa0,local_res8);
+  local_res10 = simCloth;
+  alloc = hkMemHeapAllocator();
   hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::insert
             ((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_> *)
-             &this->field_0x68,phVar4,(ulong64 *)&local_res10,(ulong64 *)&local_res8);
+             &this->field_0x68,alloc,(ulong64 *)&local_res10,(ulong64 *)&local_res8);
   return;
 }
 
@@ -1194,20 +1195,20 @@ hclSimNormalsViewer_Deprecated::~hclSimNormalsViewer_Deprecated
 
 // 142D87690  getDisplayOptionsColor  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/utilities/debugdisplay/hcldebugdisplayutility.inl:171)
 
-uint __cdecl `anonymous_namespace'::getDisplayOptionsColor(DisplayStyle param_1)
+uint __cdecl `anonymous_namespace'::getDisplayOptionsColor(DisplayStyle displayType)
 
 {
-  if (param_1 != DISPLAY_WHITE) {
-    if (param_1 == DISPLAY_YELLOW) {
+  if (displayType != DISPLAY_WHITE) {
+    if (displayType == DISPLAY_YELLOW) {
       return 0xffffff00;
     }
-    if (param_1 == DISPLAY_BLUE) {
+    if (displayType == DISPLAY_BLUE) {
       return 0xff0000ff;
     }
-    if (param_1 == DISPLAY_RED) {
+    if (displayType == DISPLAY_RED) {
       return 0xffff0000;
     }
-    if (param_1 == DISPLAY_GREEN) {
+    if (displayType == DISPLAY_GREEN) {
       return 0xff00ff00;
     }
   }
@@ -1221,7 +1222,7 @@ uint __cdecl `anonymous_namespace'::getDisplayOptionsColor(DisplayStyle param_1)
 
 void __thiscall
 hclSimClothViewerBaseEx_Deprecated::removeSimCloth
-          (hclSimClothViewerBaseEx_Deprecated *this,hclSimClothInstance *param_1)
+          (hclSimClothViewerBaseEx_Deprecated *this,hclSimClothInstance *simCloth)
 
 {
   undefined8 *puVar1;
@@ -1233,12 +1234,12 @@ hclSimClothViewerBaseEx_Deprecated::removeSimCloth
   hclSimClothInstance *local_res20;
   
   local_res8[1] = 0;
-  local_res18 = param_1;
+  local_res18 = simCloth;
   puVar2 = hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
            getWithDefault((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
                            *)&this->field_0x68,(ulong64 *)&local_res18,local_res8 + 1);
   puVar1 = (undefined8 *)*puVar2;
-  local_res20 = param_1;
+  local_res20 = simCloth;
   hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::remove
             ((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_> *)
              &this->field_0x68,local_res8);
@@ -1276,10 +1277,10 @@ int __thiscall hclSimNormalsViewer_Deprecated::getProcessTag(hclSimNormalsViewer
 hclSimClothViewerBase_Deprecated * __thiscall
 hclSimClothViewerBase_Deprecated::hclSimClothViewerBase_Deprecated
           (hclSimClothViewerBase_Deprecated *this,
-          hkArray<hkProcessContext_*,hkContainerHeapAllocator> *param_1)
+          hkArray<hkProcessContext_*,hkContainerHeapAllocator> *contexts)
 
 {
-  hclViewer::hclViewer((hclViewer *)this,param_1);
+  hclViewer::hclViewer((hclViewer *)this,contexts);
   this->_padding_ = (longlong)vftable_for_hkReferencedObject_;
   this->_padding_ = (longlong)vftable_for_hkProcess_;
   *(undefined8 *)&(this->m_instanceToConstraintsMap).m_map = 0;
@@ -1298,16 +1299,16 @@ hclSimClothViewerBase_Deprecated::~hclSimClothViewerBase_Deprecated
           (hclSimClothViewerBase_Deprecated *this)
 
 {
-  hkMemoryAllocator *phVar1;
+  hkMemoryAllocator *alloc;
   
   this->_padding_ = (longlong)vftable_for_hkReferencedObject_;
   this->_padding_ = (longlong)vftable_for_hkProcess_;
   hclViewer::deinit((hclViewer *)this);
   hkCriticalSection::~hkCriticalSection((LPCRITICAL_SECTION)&this->m_criticalSection);
-  phVar1 = hkMemHeapAllocator();
+  alloc = hkMemHeapAllocator();
   hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
   clearAndDeallocate((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
-                      *)&this->m_instanceToConstraintsMap,phVar1);
+                      *)&this->m_instanceToConstraintsMap,alloc);
   hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
   ~hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
             ((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_> *)
@@ -1336,18 +1337,18 @@ hclSimStandardLinksViewer_Deprecated::~hclSimStandardLinksViewer_Deprecated
 
 void __thiscall
 hclSimClothViewerBase_Deprecated::worldAddedCallback
-          (hclSimClothViewerBase_Deprecated *this,hclWorld *param_1)
+          (hclSimClothViewerBase_Deprecated *this,hclWorld *world)
 
 {
   code *local_18;
   ulonglong uStack_10;
   
-  if (param_1 != (hclWorld *)0x0) {
+  if (world != (hclWorld *)0x0) {
     uStack_10 = uStack_10 & 0xffffffff00000000;
     local_18 = onPostStep;
     hkSignal2<hclWorld_*,float>::
     subscribe<hclSimClothViewerBase_Deprecated,void_(__cdecl_hclSimClothViewerBase_Deprecated::*)(hclWorld_*,float)>
-              ((hkSignal2<hclWorld_*,float> *)&(param_1->m_signals).m_postStep,this,
+              ((hkSignal2<hclWorld_*,float> *)&(world->m_signals).m_postStep,this,
                (pmf_b1b4a41a *)&local_18,(char *)0x0);
   }
   return;
@@ -1369,11 +1370,11 @@ hclSimStandardLinksViewer_Deprecated::getProcessTag(hclSimStandardLinksViewer_De
 
 void __thiscall
 hclSimClothViewerBase_Deprecated::worldRemovedCallback
-          (hclSimClothViewerBase_Deprecated *this,hclWorld *param_1)
+          (hclSimClothViewerBase_Deprecated *this,hclWorld *world)
 
 {
-  if (param_1 != (hclWorld *)0x0) {
-    hkSignal::unsubscribeAll((hkSignal *)&(param_1->m_signals).m_postStep,this);
+  if (world != (hclWorld *)0x0) {
+    hkSignal::unsubscribeAll((hkSignal *)&(world->m_signals).m_postStep,this);
     return;
   }
   return;
@@ -1386,17 +1387,18 @@ hclSimClothViewerBase_Deprecated::worldRemovedCallback
 
 uint __cdecl
 `anonymous_namespace'::getColor
-          (hclConstraintSetType param_1,DisplayStyle param_2,hclDefaultViewerColorScheme *param_3)
+          (hclConstraintSetType constraintType,DisplayStyle displayType,
+          hclDefaultViewerColorScheme *defaultColorScheme)
 
 {
   uint uVar1;
   
-  if (param_2 != DISPLAY_VIEWER_DEFAULT) {
-    uVar1 = getDisplayOptionsColor(param_2);
+  if (displayType != DISPLAY_VIEWER_DEFAULT) {
+    uVar1 = getDisplayOptionsColor(displayType);
     return uVar1;
   }
-  if (param_3 != (hclDefaultViewerColorScheme *)0x0) {
-    uVar1 = getConstraintDefaultViewerColor(param_1,param_3);
+  if (defaultColorScheme != (hclDefaultViewerColorScheme *)0x0) {
+    uVar1 = getConstraintDefaultViewerColor(constraintType,defaultColorScheme);
     return uVar1;
   }
   return 0xffffffff;
@@ -1407,40 +1409,40 @@ uint __cdecl
 
 void __thiscall
 hclSimClothViewerBase_Deprecated::onClothAdded
-          (hclSimClothViewerBase_Deprecated *this,hclWorld *param_1,hclClothInstance *param_2)
+          (hclSimClothViewerBase_Deprecated *this,hclWorld *world,hclClothInstance *cloth)
 
 {
   code *local_18;
   undefined8 uStack_10;
   
   EnterCriticalSection((LPCRITICAL_SECTION)&this->m_criticalSection);
-  hclSimClothViewerBaseEx_Deprecated::addCloth((hclSimClothViewerBaseEx_Deprecated *)this,param_2);
+  hclSimClothViewerBaseEx_Deprecated::addCloth((hclSimClothViewerBaseEx_Deprecated *)this,cloth);
   LeaveCriticalSection((LPCRITICAL_SECTION)&this->m_criticalSection);
   uStack_10._0_4_ = 0;
   local_18 = onEnableUpdateChanged;
   hkSignal2<hclClothInstance_*,bool>::
   subscribe<hclSimClothViewerBase_Deprecated,void_(__cdecl_hclSimClothViewerBase_Deprecated::*)(hclClothInstance_*,bool)>
-            ((hkSignal2<hclClothInstance_*,bool> *)&(param_2->m_signals).m_enableUpdateChanged,this,
+            ((hkSignal2<hclClothInstance_*,bool> *)&(cloth->m_signals).m_enableUpdateChanged,this,
              (pmf_69405242 *)&local_18,(char *)0x0);
   uStack_10._0_4_ = 0;
   local_18 = onStateChanged;
   hkSignal2<hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&>::
   subscribe<hclSimClothViewerBase_Deprecated,void_(__cdecl_hclSimClothViewerBase_Deprecated::*)(hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&)>
             ((hkSignal2<hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&> *)
-             &param_2->m_signals,this,(pmf_7741946d *)&local_18,(char *)0x0);
+             &cloth->m_signals,this,(pmf_7741946d *)&local_18,(char *)0x0);
   uStack_10._0_4_ = 0;
   local_18 = onSimulateOpInstanceDataChangedSignal;
   hkSignal3<hclClothInstance_*,hclSimulateOperatorInstanceData_const_*,hclClothInstanceSignals::SimulateOpInstanceDataChangedInfo_const_&>
   ::
   subscribe<hclSimClothViewerBase_Deprecated,void_(__cdecl_hclSimClothViewerBase_Deprecated::*)(hclClothInstance_*,hclSimulateOperatorInstanceData_const_*,hclClothInstanceSignals::SimulateOpInstanceDataChangedInfo_const_&)>
             ((hkSignal3<hclClothInstance_*,hclSimulateOperatorInstanceData_const_*,hclClothInstanceSignals::SimulateOpInstanceDataChangedInfo_const_&>
-              *)&(param_2->m_signals).m_simulateOpInstanceDataChanged,this,(pmf_4482146f *)&local_18
-             ,(char *)0x0);
+              *)&(cloth->m_signals).m_simulateOpInstanceDataChanged,this,(pmf_4482146f *)&local_18,
+             (char *)0x0);
   uStack_10 = (ulonglong)uStack_10._4_4_ << 0x20;
   local_18 = onViewersEnabled;
   hkSignal2<hclClothInstance_*,bool>::
   subscribe<hclSimClothViewerBase_Deprecated,void_(__cdecl_hclSimClothViewerBase_Deprecated::*)(hclClothInstance_*,bool)>
-            ((hkSignal2<hclClothInstance_*,bool> *)&(param_2->m_signals).m_viewersEnabled,this,
+            ((hkSignal2<hclClothInstance_*,bool> *)&(cloth->m_signals).m_viewersEnabled,this,
              (pmf_69405242 *)&local_18,(char *)0x0);
   return;
 }
@@ -1476,19 +1478,19 @@ hclSimStretchLinksViewer_Deprecated::getProcessTag(hclSimStretchLinksViewer_Depr
 
 void __thiscall
 hclSimClothViewerBase_Deprecated::onClothRemoved
-          (hclSimClothViewerBase_Deprecated *this,hclWorld *param_1,hclClothInstance *param_2)
+          (hclSimClothViewerBase_Deprecated *this,hclWorld *world,hclClothInstance *cloth)
 
 {
-  if (param_2->m_viewersEnabled != false) {
+  if (cloth->m_viewersEnabled != false) {
     EnterCriticalSection((LPCRITICAL_SECTION)&this->m_criticalSection);
     hclSimClothViewerBaseEx_Deprecated::removeCloth
-              ((hclSimClothViewerBaseEx_Deprecated *)this,param_2);
+              ((hclSimClothViewerBaseEx_Deprecated *)this,cloth);
     LeaveCriticalSection((LPCRITICAL_SECTION)&this->m_criticalSection);
   }
-  hkSignal::unsubscribeAll((hkSignal *)&(param_2->m_signals).m_enableUpdateChanged,this);
-  hkSignal::unsubscribeAll((hkSignal *)&param_2->m_signals,this);
-  hkSignal::unsubscribeAll((hkSignal *)&(param_2->m_signals).m_simulateOpInstanceDataChanged,this);
-  hkSignal::unsubscribeAll((hkSignal *)&(param_2->m_signals).m_viewersEnabled,this);
+  hkSignal::unsubscribeAll((hkSignal *)&(cloth->m_signals).m_enableUpdateChanged,this);
+  hkSignal::unsubscribeAll((hkSignal *)&cloth->m_signals,this);
+  hkSignal::unsubscribeAll((hkSignal *)&(cloth->m_signals).m_simulateOpInstanceDataChanged,this);
+  hkSignal::unsubscribeAll((hkSignal *)&(cloth->m_signals).m_viewersEnabled,this);
   return;
 }
 
@@ -1500,39 +1502,39 @@ hclSimClothViewerBase_Deprecated::onClothRemoved
 
 void __thiscall
 hclSimClothViewerBase_Deprecated::onPostStep
-          (hclSimClothViewerBase_Deprecated *this,hclWorld *param_1,float param_2)
+          (hclSimClothViewerBase_Deprecated *this,hclWorld *world,float timeStep)
 
 {
   float *pfVar1;
-  DisplayStyle DVar2;
-  hkDebugDisplayHandler *phVar3;
-  hclSimClothInstance *phVar4;
-  undefined1 auVar5 [16];
-  undefined1 auVar6 [16];
-  undefined1 auVar7 [16];
-  hclSimClothViewerBase_Deprecated *phVar8;
-  DisplayOptions *pDVar9;
-  hclClothInstance *phVar10;
-  byte bVar11;
-  bool bVar12;
-  ushort uVar13;
-  uint uVar14;
-  ulong64 uVar15;
+  DisplayStyle displayType;
+  hkDebugDisplayHandler *handler;
+  hclSimClothInstance *simCloth;
+  undefined1 auVar2 [16];
+  undefined1 auVar3 [16];
+  undefined1 auVar4 [16];
+  hclSimClothViewerBase_Deprecated *viewer;
+  DisplayOptions *options;
+  hclClothInstance *cloth;
+  byte bVar5;
+  bool bVar6;
+  ushort uVar7;
+  uint uVar8;
+  ulong64 uVar9;
   hkMemoryAllocator *this_00;
-  hkPackInt<14> hVar16;
-  int iVar17;
-  longlong lVar18;
-  ulonglong uVar19;
-  hkPackInt<14> hVar20;
-  float *pfVar21;
-  int iVar22;
-  longlong lVar23;
-  ulonglong uVar24;
-  undefined1 auVar25 [16];
+  hkPackInt<14> hVar10;
+  int iVar11;
+  longlong lVar12;
+  ulonglong uVar13;
+  hkPackInt<14> hVar14;
+  float *pfVar15;
+  int tag;
+  longlong lVar16;
+  ulonglong uVar17;
+  undefined1 auVar18 [16];
   undefined1 in_ZMM6 [64];
-  undefined1 auVar26 [64];
-  undefined1 auVar27 [64];
-  float fVar28;
+  undefined1 auVar19 [64];
+  undefined1 auVar20 [64];
+  float fVar21;
   undefined1 auStackY_148 [32];
   uchar local_108 [2];
   ushort local_106;
@@ -1561,161 +1563,161 @@ hclSimClothViewerBase_Deprecated::onPostStep
   undefined1 local_48 [16];
   
   local_78 = __security_cookie ^ (ulonglong)auStackY_148;
-  if ((this->_padding_ != 0) && (local_f4 = 0, 0 < *(int *)&(param_1->m_clothInstances).field_0x8))
-  {
+  if ((this->_padding_ != 0) && (local_f4 = 0, 0 < *(int *)&(world->m_clothInstances).field_0x8)) {
     local_48 = in_ZMM6._0_16_;
-    auVar27 = ZEXT464(0x3dcccccd);
-    fVar28 = 0.05;
+    auVar20 = ZEXT464(0x3dcccccd);
+    fVar21 = 0.05;
     local_b8 = 0;
-    hVar16 = local_e0;
-    hVar20 = local_d8;
+    hVar10 = local_e0;
+    hVar14 = local_d8;
     local_d0 = this;
-    local_90 = param_1;
+    local_90 = world;
     do {
-      iVar17 = local_f4;
-      lVar23 = *(longlong *)(local_b8 + *(longlong *)&local_90->m_clothInstances);
-      if ((*(char *)(lVar23 + 0x130) != '\0') && (*(char *)(lVar23 + 0x138) != '\0')) {
-        phVar3 = (hkDebugDisplayHandler *)this->_padding_;
+      iVar11 = local_f4;
+      lVar16 = *(longlong *)(local_b8 + *(longlong *)&local_90->m_clothInstances);
+      if ((*(char *)(lVar16 + 0x130) != '\0') && (*(char *)(lVar16 + 0x138) != '\0')) {
+        handler = (hkDebugDisplayHandler *)this->_padding_;
         local_c8 = &this->m_options;
-        local_98 = lVar23;
+        local_98 = lVar16;
         local_100 = (**(code **)(this->_padding_ + 0x10))();
-        if (*(char *)(lVar23 + 0x130) != '\0') {
+        if (*(char *)(lVar16 + 0x130) != '\0') {
           local_f8 = 0;
           local_a0 = *(longlong *)
-                      (*(longlong *)(*(longlong *)(lVar23 + 0x18) + 0x60) +
-                      (longlong)*(int *)(lVar23 + 0x134) * 8);
+                      (*(longlong *)(*(longlong *)(lVar16 + 0x18) + 0x60) +
+                      (longlong)*(int *)(lVar16 + 0x134) * 8);
           if (0 < *(int *)(local_a0 + 0x58)) {
             local_c0 = 0;
-            iVar22 = local_100;
+            tag = local_100;
             do {
-              phVar4 = *(hclSimClothInstance **)
-                        (*(longlong *)(lVar23 + 0x40) +
-                        (longlong)*(int *)(local_c0 + *(longlong *)(local_a0 + 0x50)) * 8);
-              local_a8 = phVar4->m_clothInstance;
+              simCloth = *(hclSimClothInstance **)
+                          (*(longlong *)(lVar16 + 0x40) +
+                          (longlong)*(int *)(local_c0 + *(longlong *)(local_a0 + 0x50)) * 8);
+              local_a8 = simCloth->m_clothInstance;
               if ((local_a8->m_update).m_bool != '\0') {
-                uVar13 = hclViewer::getSimClothId((hclViewer *)this,phVar4);
-                local_104 = uVar13;
+                uVar7 = hclViewer::getSimClothId((hclViewer *)this,simCloth);
+                local_104 = uVar7;
                 if ((this->m_options).m_displayParticles.m_bool != '\0') {
                   local_106 = 0;
                   local_108[0] = (**(code **)(this->_padding_ + 0x10))(&this->_padding_);
-                  hVar16 = (hkPackInt<14>)
-                           ((ulonglong)hVar16 ^
-                           (ulonglong)(((uint)uVar13 ^ hVar16.m_value) & 0x3fff));
-                  local_e0 = hVar16;
-                  bVar11 = hkServerObjectSerializer::getOrCreateTypeStreamId
-                                     (*(hkServerObjectSerializer **)(this->_padding_ + 0x38),
-                                      (Type *)&hclVdbParticleDecorator::typeData);
-                  uVar15 = hkPack::
-                           Pack<unsigned___int64,unsigned_char,hkPack::hkPackInt<14>,unsigned_short>
-                                     (local_108,&local_e0,&local_106);
-                  lVar23 = ((ulonglong)bVar11 << 0x26) + uVar15;
-                  iVar17 = 0;
+                  hVar10 = (hkPackInt<14>)
+                           ((ulonglong)hVar10 ^ (ulonglong)(((uint)uVar7 ^ hVar10.m_value) & 0x3fff)
+                           );
+                  local_e0 = hVar10;
+                  bVar5 = hkServerObjectSerializer::getOrCreateTypeStreamId
+                                    (*(hkServerObjectSerializer **)(this->_padding_ + 0x38),
+                                     (Type *)&hclVdbParticleDecorator::typeData);
+                  uVar9 = hkPack::
+                          Pack<unsigned___int64,unsigned_char,hkPack::hkPackInt<14>,unsigned_short>
+                                    (local_108,&local_e0,&local_106);
+                  lVar16 = ((ulonglong)bVar5 << 0x26) + uVar9;
+                  iVar11 = 0;
                   this = local_d0;
-                  if (0 < *(int *)&(phVar4->m_particlePositions).field_0x8) {
+                  if (0 < *(int *)&(simCloth->m_particlePositions).field_0x8) {
                     do {
-                      (**(code **)(*(longlong *)phVar3 + 0xa0))
-                                (phVar3,local_b0,lVar23,
-                                 (longlong)iVar17 * 0x10 + *(longlong *)&phVar4->m_particlePositions
-                                );
-                      iVar17 = iVar17 + 1;
-                      lVar23 = lVar23 + 1;
+                      (**(code **)(*(longlong *)handler + 0xa0))
+                                (handler,local_b0,lVar16,
+                                 (longlong)iVar11 * 0x10 +
+                                 *(longlong *)&simCloth->m_particlePositions);
+                      iVar11 = iVar11 + 1;
+                      lVar16 = lVar16 + 1;
                       this = local_d0;
-                    } while (iVar17 < *(int *)&(phVar4->m_particlePositions).field_0x8);
+                    } while (iVar11 < *(int *)&(simCloth->m_particlePositions).field_0x8);
                   }
                 }
-                DVar2 = (this->m_options).m_normalDisplay;
-                if (DVar2 != DISPLAY_NONE) {
-                  if (DVar2 == DISPLAY_VIEWER_DEFAULT) {
+                displayType = (this->m_options).m_normalDisplay;
+                if (displayType != DISPLAY_NONE) {
+                  if (displayType == DISPLAY_VIEWER_DEFAULT) {
                     local_fc = *(uint *)(this->_padding_ + 0x48);
                   }
                   else {
-                    local_fc = `anonymous_namespace'::getDisplayOptionsColor(DVar2);
+                    local_fc = `anonymous_namespace'::getDisplayOptionsColor(displayType);
                   }
-                  if (0 < *(int *)&(phVar4->m_particleNormals).field_0x8) {
-                    auVar26 = ZEXT1664(auVar27._0_16_);
-                    bVar12 = hkAabb::isValid(&phVar4->m_particlesAabb);
-                    if (bVar12) {
-                      auVar7 = vsubps_avx((undefined1  [16])(phVar4->m_particlesAabb).m_max.m_quad,
-                                          (undefined1  [16])(phVar4->m_particlesAabb).m_min.m_quad);
-                      auVar25._0_8_ = auVar7._0_8_ & 0x7fffffff7fffffff;
-                      auVar25._8_4_ = auVar7._8_4_ & 0x7fffffff;
-                      auVar25._12_4_ = auVar7._12_4_ & 0x7fffffff;
-                      auVar5 = vpshufd_avx(auVar25,0);
-                      auVar6 = vpshufd_avx(auVar25,0x55);
-                      auVar5 = vpmaxsd_avx(auVar5,auVar6);
-                      auVar6 = vpshufd_avx(auVar25,0xaa);
-                      auVar5 = vpmaxsd_avx(auVar6,auVar5);
-                      auVar5 = vcmpps_avx(auVar5,auVar25,2);
-                      uVar14 = vmovmskps_avx(auVar5);
-                      auVar5 = vpshufb_avx(auVar7,*(undefined1 (*) [16])
+                  if (0 < *(int *)&(simCloth->m_particleNormals).field_0x8) {
+                    auVar19 = ZEXT1664(auVar20._0_16_);
+                    bVar6 = hkAabb::isValid(&simCloth->m_particlesAabb);
+                    if (bVar6) {
+                      auVar4 = vsubps_avx((undefined1  [16])(simCloth->m_particlesAabb).m_max.m_quad
+                                          ,(undefined1  [16])
+                                           (simCloth->m_particlesAabb).m_min.m_quad);
+                      auVar18._0_8_ = auVar4._0_8_ & 0x7fffffff7fffffff;
+                      auVar18._8_4_ = auVar4._8_4_ & 0x7fffffff;
+                      auVar18._12_4_ = auVar4._12_4_ & 0x7fffffff;
+                      auVar2 = vpshufd_avx(auVar18,0);
+                      auVar3 = vpshufd_avx(auVar18,0x55);
+                      auVar2 = vpmaxsd_avx(auVar2,auVar3);
+                      auVar3 = vpshufd_avx(auVar18,0xaa);
+                      auVar2 = vpmaxsd_avx(auVar3,auVar2);
+                      auVar2 = vcmpps_avx(auVar2,auVar18,2);
+                      uVar8 = vmovmskps_avx(auVar2);
+                      auVar2 = vpshufb_avx(auVar4,*(undefined1 (*) [16])
                                                    (hkVector4f_indexToComponent32_SSE3 +
-                                                   ((int)""[uVar14 & 7] << 2)));
-                      auVar26 = ZEXT464((uint)(auVar5._0_4_ * fVar28));
+                                                   ((int)""[uVar8 & 7] << 2)));
+                      auVar19 = ZEXT464((uint)(auVar2._0_4_ * fVar21));
                     }
                     local_106 = 0;
                     local_108[0] = (**(code **)(this->_padding_ + 0x10))();
-                    hVar20 = (hkPackInt<14>)
-                             ((ulonglong)hVar20 ^
-                             (ulonglong)(((uint)local_104 ^ hVar20.m_value) & 0x3fff));
-                    local_d8 = hVar20;
-                    bVar11 = hkServerObjectSerializer::getOrCreateTypeStreamId
-                                       (*(hkServerObjectSerializer **)(this->_padding_ + 0x38),
-                                        (Type *)&hclVdbParticleDecorator::typeData);
-                    uVar15 = hkPack::
-                             Pack<unsigned___int64,unsigned_char,hkPack::hkPackInt<14>,unsigned_short>
-                                       (local_108,&local_d8,&local_106);
-                    lVar23 = ((ulonglong)bVar11 << 0x26) + uVar15;
-                    iVar17 = 0;
-                    iVar22 = local_100;
-                    if (0 < *(int *)&(phVar4->m_particlePositions).field_0x8) {
-                      lVar18 = 0;
-                      auVar5 = vshufps_avx(auVar26._0_16_,auVar26._0_16_,0);
-                      auVar26 = ZEXT1664(auVar5);
+                    hVar14 = (hkPackInt<14>)
+                             ((ulonglong)hVar14 ^
+                             (ulonglong)(((uint)local_104 ^ hVar14.m_value) & 0x3fff));
+                    local_d8 = hVar14;
+                    bVar5 = hkServerObjectSerializer::getOrCreateTypeStreamId
+                                      (*(hkServerObjectSerializer **)(this->_padding_ + 0x38),
+                                       (Type *)&hclVdbParticleDecorator::typeData);
+                    uVar9 = hkPack::
+                            Pack<unsigned___int64,unsigned_char,hkPack::hkPackInt<14>,unsigned_short>
+                                      (local_108,&local_d8,&local_106);
+                    lVar16 = ((ulonglong)bVar5 << 0x26) + uVar9;
+                    iVar11 = 0;
+                    tag = local_100;
+                    if (0 < *(int *)&(simCloth->m_particlePositions).field_0x8) {
+                      lVar12 = 0;
+                      auVar2 = vshufps_avx(auVar19._0_16_,auVar19._0_16_,0);
+                      auVar19 = ZEXT1664(auVar2);
                       do {
-                        pfVar21 = (float *)(*(longlong *)&phVar4->m_particlePositions + lVar18);
-                        pfVar1 = (float *)(lVar18 + *(longlong *)&phVar4->m_particleNormals);
-                        local_88._0_4_ = auVar26._0_4_ * *pfVar1 + *pfVar21;
-                        local_88._4_4_ = auVar26._4_4_ * pfVar1[1] + pfVar21[1];
-                        local_88._8_4_ = auVar26._8_4_ * pfVar1[2] + pfVar21[2];
-                        local_88._12_4_ = auVar26._12_4_ * pfVar1[3] + pfVar21[3];
-                        (**(code **)(*(longlong *)phVar3 + 0xb0))(phVar3,local_ac,lVar23);
-                        iVar17 = iVar17 + 1;
-                        lVar18 = lVar18 + 0x10;
-                        lVar23 = lVar23 + 1;
-                        hVar16 = local_e0;
-                        hVar20 = local_d8;
-                        iVar22 = local_100;
-                      } while (iVar17 < *(int *)&(phVar4->m_particlePositions).field_0x8);
+                        pfVar15 = (float *)(*(longlong *)&simCloth->m_particlePositions + lVar12);
+                        pfVar1 = (float *)(lVar12 + *(longlong *)&simCloth->m_particleNormals);
+                        local_88._0_4_ = auVar19._0_4_ * *pfVar1 + *pfVar15;
+                        local_88._4_4_ = auVar19._4_4_ * pfVar1[1] + pfVar15[1];
+                        local_88._8_4_ = auVar19._8_4_ * pfVar1[2] + pfVar15[2];
+                        local_88._12_4_ = auVar19._12_4_ * pfVar1[3] + pfVar15[3];
+                        (**(code **)(*(longlong *)handler + 0xb0))(handler,local_ac,lVar16);
+                        iVar11 = iVar11 + 1;
+                        lVar12 = lVar12 + 0x10;
+                        lVar16 = lVar16 + 1;
+                        hVar10 = local_e0;
+                        hVar14 = local_d8;
+                        tag = local_100;
+                      } while (iVar11 < *(int *)&(simCloth->m_particlePositions).field_0x8);
                     }
                   }
                 }
-                phVar10 = local_a8;
-                iVar17 = hclSimClothUtils::getSimClothDataIndex
+                cloth = local_a8;
+                iVar11 = hclSimClothUtils::getSimClothDataIndex
                                    (local_a8->m_clothData,
                                     (char *)((ulonglong)
-                                             (phVar4->m_simClothData->m_name).m_stringAndFlag &
+                                             (simCloth->m_simClothData->m_name).m_stringAndFlag &
                                             0xfffffffffffffffe));
                 local_e4 = 0x80000000;
                 local_f0 = (void *)0x0;
                 local_e8 = 0;
                 hclDebugDisplayUtility::getSimClothConstraints
-                          (phVar10,iVar17,local_c8,
+                          (cloth,iVar11,local_c8,
                            (hkArray<hclConstraintSet_const_*,hkContainerHeapAllocator> *)&local_f0);
-                pDVar9 = local_c8;
-                phVar8 = local_d0;
-                uVar19 = 0;
-                uVar24 = uVar19;
+                options = local_c8;
+                viewer = local_d0;
+                uVar13 = 0;
+                uVar17 = uVar13;
                 if (0 < local_e8) {
                   do {
                     `anonymous_namespace'::displayConstraint<hkDebugDisplayHandler>
-                              (phVar4,*(hclConstraintSet **)(uVar19 + (longlong)local_f0),phVar3,
-                               iVar22,pDVar9,(hclViewer *)phVar8);
-                    uVar14 = (int)uVar24 + 1;
-                    uVar19 = uVar19 + 8;
-                    hVar16 = local_e0;
-                    hVar20 = local_d8;
-                    uVar24 = (ulonglong)uVar14;
-                  } while ((int)uVar14 < local_e8);
+                              (simCloth,*(hclConstraintSet **)(uVar13 + (longlong)local_f0),handler,
+                               tag,options,(hclViewer *)viewer);
+                    uVar8 = (int)uVar17 + 1;
+                    uVar13 = uVar13 + 8;
+                    hVar10 = local_e0;
+                    hVar14 = local_d8;
+                    uVar17 = (ulonglong)uVar8;
+                  } while ((int)uVar8 < local_e8);
                 }
                 this_00 = hkMemHeapAllocator();
                 local_e8 = 0;
@@ -1728,13 +1730,13 @@ hclSimClothViewerBase_Deprecated::onPostStep
               }
               local_f8 = local_f8 + 1;
               local_c0 = local_c0 + 4;
-              lVar23 = local_98;
-              iVar17 = local_f4;
+              lVar16 = local_98;
+              iVar11 = local_f4;
             } while (local_f8 < *(int *)(local_a0 + 0x58));
           }
         }
       }
-      local_f4 = iVar17 + 1;
+      local_f4 = iVar11 + 1;
       local_b8 = local_b8 + 8;
     } while (local_f4 < *(int *)&(local_90->m_clothInstances).field_0x8);
   }
@@ -1772,16 +1774,14 @@ hclSimBendLinksViewer_Deprecated::getProcessTag(hclSimBendLinksViewer_Deprecated
 
 void __thiscall
 hclSimClothViewerBase_Deprecated::onStateChanged
-          (hclSimClothViewerBase_Deprecated *this,hclClothInstance *param_1,
-          StateChangedInfo *param_2)
+          (hclSimClothViewerBase_Deprecated *this,hclClothInstance *cloth,StateChangedInfo *info)
 
 {
-  if (((param_1->m_update).m_bool != '\0') && (param_1->m_viewersEnabled != false)) {
+  if (((cloth->m_update).m_bool != '\0') && (cloth->m_viewersEnabled != false)) {
     EnterCriticalSection((LPCRITICAL_SECTION)&this->m_criticalSection);
     hclSimClothViewerBaseEx_Deprecated::removeCloth
-              ((hclSimClothViewerBaseEx_Deprecated *)this,param_1);
-    hclSimClothViewerBaseEx_Deprecated::addCloth((hclSimClothViewerBaseEx_Deprecated *)this,param_1)
-    ;
+              ((hclSimClothViewerBaseEx_Deprecated *)this,cloth);
+    hclSimClothViewerBaseEx_Deprecated::addCloth((hclSimClothViewerBaseEx_Deprecated *)this,cloth);
     LeaveCriticalSection((LPCRITICAL_SECTION)&this->m_criticalSection);
   }
   return;
@@ -1792,18 +1792,18 @@ hclSimClothViewerBase_Deprecated::onStateChanged
 
 void __thiscall
 hclSimClothViewerBase_Deprecated::onEnableUpdateChanged
-          (hclSimClothViewerBase_Deprecated *this,hclClothInstance *param_1,bool param_2)
+          (hclSimClothViewerBase_Deprecated *this,hclClothInstance *cloth,bool update)
 
 {
-  if (((param_1->m_update).m_bool != '\0') && (param_1->m_viewersEnabled != false)) {
+  if (((cloth->m_update).m_bool != '\0') && (cloth->m_viewersEnabled != false)) {
     EnterCriticalSection((LPCRITICAL_SECTION)&this->m_criticalSection);
-    if (param_2) {
-      hclSimClothViewerBaseEx_Deprecated::addCloth
-                ((hclSimClothViewerBaseEx_Deprecated *)this,param_1);
+    if (update) {
+      hclSimClothViewerBaseEx_Deprecated::addCloth((hclSimClothViewerBaseEx_Deprecated *)this,cloth)
+      ;
     }
     else {
       hclSimClothViewerBaseEx_Deprecated::removeCloth
-                ((hclSimClothViewerBaseEx_Deprecated *)this,param_1);
+                ((hclSimClothViewerBaseEx_Deprecated *)this,cloth);
     }
     LeaveCriticalSection((LPCRITICAL_SECTION)&this->m_criticalSection);
   }
@@ -1841,23 +1841,24 @@ hclSimBendStiffnessViewer_Deprecated::getProcessTag(hclSimBendStiffnessViewer_De
 
 void __thiscall
 hclSimClothViewerBase_Deprecated::onSimulateOpInstanceDataChangedSignal
-          (hclSimClothViewerBase_Deprecated *this,hclClothInstance *param_1,
-          hclSimulateOperatorInstanceData *param_2,SimulateOpInstanceDataChangedInfo *param_3)
+          (hclSimClothViewerBase_Deprecated *this,hclClothInstance *cloth,
+          hclSimulateOperatorInstanceData *simOpInstanceData,SimulateOpInstanceDataChangedInfo *info
+          )
 
 {
-  hclSimClothInstance *phVar1;
+  hclSimClothInstance *simCloth;
   
-  if (((((param_1->m_update).m_bool != '\0') && (param_1->m_viewersEnabled != false)) &&
-      (((param_3->m_changedFlag).m_storage & 1) != 0)) &&
-     (param_2->m_stateId == param_1->m_currentState)) {
-    phVar1 = *(hclSimClothInstance **)
-              (*(longlong *)&param_1->m_simClothInstances +
-              (longlong)(int)param_2->m_owner->m_simClothIndex * 8);
+  if (((((cloth->m_update).m_bool != '\0') && (cloth->m_viewersEnabled != false)) &&
+      (((info->m_changedFlag).m_storage & 1) != 0)) &&
+     (simOpInstanceData->m_stateId == cloth->m_currentState)) {
+    simCloth = *(hclSimClothInstance **)
+                (*(longlong *)&cloth->m_simClothInstances +
+                (longlong)(int)simOpInstanceData->m_owner->m_simClothIndex * 8);
     EnterCriticalSection((LPCRITICAL_SECTION)&this->m_criticalSection);
     hclSimClothViewerBaseEx_Deprecated::removeSimCloth
-              ((hclSimClothViewerBaseEx_Deprecated *)this,phVar1);
+              ((hclSimClothViewerBaseEx_Deprecated *)this,simCloth);
     hclSimClothViewerBaseEx_Deprecated::addSimCloth
-              ((hclSimClothViewerBaseEx_Deprecated *)this,phVar1);
+              ((hclSimClothViewerBaseEx_Deprecated *)this,simCloth);
     LeaveCriticalSection((LPCRITICAL_SECTION)&this->m_criticalSection);
   }
   return;
@@ -1895,42 +1896,42 @@ hclSimVolumeTransformsViewer_Deprecated::getProcessTag
 
 void __thiscall
 hclSimClothViewerBase_Deprecated::onViewersEnabled
-          (hclSimClothViewerBase_Deprecated *this,hclClothInstance *param_1,bool param_2)
+          (hclSimClothViewerBase_Deprecated *this,hclClothInstance *cloth,bool enable)
 
 {
-  int iVar1;
-  longlong lVar2;
-  bool bVar3;
-  int iVar4;
-  longlong lVar5;
+  int simClothDataIndex;
+  longlong lVar1;
+  bool bVar2;
+  int iVar3;
+  longlong lVar4;
   
-  if (param_2) {
-    if (((param_1->m_update).m_bool != '\0') && (param_1->m_viewersEnabled != false)) {
-      iVar4 = 0;
-      lVar2 = *(longlong *)
-               (*(longlong *)&param_1->m_clothData->m_clothStateDatas +
-               (longlong)(int)param_1->m_currentState * 8);
-      if (0 < *(int *)(lVar2 + 0x58)) {
-        lVar5 = 0;
+  if (enable) {
+    if (((cloth->m_update).m_bool != '\0') && (cloth->m_viewersEnabled != false)) {
+      iVar3 = 0;
+      lVar1 = *(longlong *)
+               (*(longlong *)&cloth->m_clothData->m_clothStateDatas +
+               (longlong)(int)cloth->m_currentState * 8);
+      if (0 < *(int *)(lVar1 + 0x58)) {
+        lVar4 = 0;
         do {
-          iVar1 = *(int *)(lVar5 + *(longlong *)(lVar2 + 0x50));
-          bVar3 = hclSimClothUtils::isSimClothSimulated
-                            (param_1->m_clothData,param_1->m_currentState,iVar1);
-          if (bVar3) {
+          simClothDataIndex = *(int *)(lVar4 + *(longlong *)(lVar1 + 0x50));
+          bVar2 = hclSimClothUtils::isSimClothSimulated
+                            (cloth->m_clothData,cloth->m_currentState,simClothDataIndex);
+          if (bVar2) {
             hclSimClothViewerBaseEx_Deprecated::addSimCloth
                       ((hclSimClothViewerBaseEx_Deprecated *)this,
                        *(hclSimClothInstance **)
-                        (*(longlong *)&param_1->m_simClothInstances + (longlong)iVar1 * 8));
+                        (*(longlong *)&cloth->m_simClothInstances + (longlong)simClothDataIndex * 8)
+                      );
           }
-          iVar4 = iVar4 + 1;
-          lVar5 = lVar5 + 4;
-        } while (iVar4 < *(int *)(lVar2 + 0x58));
+          iVar3 = iVar3 + 1;
+          lVar4 = lVar4 + 4;
+        } while (iVar3 < *(int *)(lVar1 + 0x58));
       }
     }
     return;
   }
-  hclSimClothViewerBaseEx_Deprecated::removeCloth
-            ((hclSimClothViewerBaseEx_Deprecated *)this,param_1);
+  hclSimClothViewerBaseEx_Deprecated::removeCloth((hclSimClothViewerBaseEx_Deprecated *)this,cloth);
   return;
 }
 
@@ -1940,11 +1941,11 @@ hclSimClothViewerBase_Deprecated::onViewersEnabled
 hclSimParticlePositionViewer_Deprecated * __thiscall
 hclSimParticlePositionViewer_Deprecated::hclSimParticlePositionViewer_Deprecated
           (hclSimParticlePositionViewer_Deprecated *this,
-          hkArray<hkProcessContext_*,hkContainerHeapAllocator> *param_1)
+          hkArray<hkProcessContext_*,hkContainerHeapAllocator> *contexts)
 
 {
   hclSimClothViewerBase_Deprecated::hclSimClothViewerBase_Deprecated
-            ((hclSimClothViewerBase_Deprecated *)this,param_1);
+            ((hclSimClothViewerBase_Deprecated *)this,contexts);
   *(undefined ***)this = vftable_for_hkReferencedObject_;
   *(undefined ***)&this->field_0x18 = vftable_for_hkProcess_;
   this->field_0xa0 = 1;
@@ -1957,11 +1958,11 @@ hclSimParticlePositionViewer_Deprecated::hclSimParticlePositionViewer_Deprecated
 hclSimNormalsViewer_Deprecated * __thiscall
 hclSimNormalsViewer_Deprecated::hclSimNormalsViewer_Deprecated
           (hclSimNormalsViewer_Deprecated *this,
-          hkArray<hkProcessContext_*,hkContainerHeapAllocator> *param_1)
+          hkArray<hkProcessContext_*,hkContainerHeapAllocator> *contexts)
 
 {
   hclSimClothViewerBase_Deprecated::hclSimClothViewerBase_Deprecated
-            ((hclSimClothViewerBase_Deprecated *)this,param_1);
+            ((hclSimClothViewerBase_Deprecated *)this,contexts);
   *(undefined4 *)&this->field_0xb4 = 8;
   *(undefined ***)this = vftable_for_hkReferencedObject_;
   *(undefined ***)&this->field_0x18 = vftable_for_hkProcess_;
@@ -1974,11 +1975,11 @@ hclSimNormalsViewer_Deprecated::hclSimNormalsViewer_Deprecated
 hclSimStandardLinksViewer_Deprecated * __thiscall
 hclSimStandardLinksViewer_Deprecated::hclSimStandardLinksViewer_Deprecated
           (hclSimStandardLinksViewer_Deprecated *this,
-          hkArray<hkProcessContext_*,hkContainerHeapAllocator> *param_1)
+          hkArray<hkProcessContext_*,hkContainerHeapAllocator> *contexts)
 
 {
   hclSimClothViewerBase_Deprecated::hclSimClothViewerBase_Deprecated
-            ((hclSimClothViewerBase_Deprecated *)this,param_1);
+            ((hclSimClothViewerBase_Deprecated *)this,contexts);
   *(undefined4 *)&this->field_0xa4 = 8;
   *(undefined ***)this = vftable_for_hkReferencedObject_;
   *(undefined ***)&this->field_0x18 = vftable_for_hkProcess_;
@@ -1992,11 +1993,11 @@ hclSimStandardLinksViewer_Deprecated::hclSimStandardLinksViewer_Deprecated
 hclSimStretchLinksViewer_Deprecated * __thiscall
 hclSimStretchLinksViewer_Deprecated::hclSimStretchLinksViewer_Deprecated
           (hclSimStretchLinksViewer_Deprecated *this,
-          hkArray<hkProcessContext_*,hkContainerHeapAllocator> *param_1)
+          hkArray<hkProcessContext_*,hkContainerHeapAllocator> *contexts)
 
 {
   hclSimClothViewerBase_Deprecated::hclSimClothViewerBase_Deprecated
-            ((hclSimClothViewerBase_Deprecated *)this,param_1);
+            ((hclSimClothViewerBase_Deprecated *)this,contexts);
   *(undefined4 *)&this->field_0xa8 = 8;
   *(undefined ***)this = vftable_for_hkReferencedObject_;
   *(undefined ***)&this->field_0x18 = vftable_for_hkProcess_;
@@ -2009,11 +2010,11 @@ hclSimStretchLinksViewer_Deprecated::hclSimStretchLinksViewer_Deprecated
 hclSimBendLinksViewer_Deprecated * __thiscall
 hclSimBendLinksViewer_Deprecated::hclSimBendLinksViewer_Deprecated
           (hclSimBendLinksViewer_Deprecated *this,
-          hkArray<hkProcessContext_*,hkContainerHeapAllocator> *param_1)
+          hkArray<hkProcessContext_*,hkContainerHeapAllocator> *contexts)
 
 {
   hclSimClothViewerBase_Deprecated::hclSimClothViewerBase_Deprecated
-            ((hclSimClothViewerBase_Deprecated *)this,param_1);
+            ((hclSimClothViewerBase_Deprecated *)this,contexts);
   *(undefined4 *)&this->field_0xac = 8;
   *(undefined ***)this = vftable_for_hkReferencedObject_;
   *(undefined ***)&this->field_0x18 = vftable_for_hkProcess_;
@@ -2026,11 +2027,11 @@ hclSimBendLinksViewer_Deprecated::hclSimBendLinksViewer_Deprecated
 hclSimBendStiffnessViewer_Deprecated * __thiscall
 hclSimBendStiffnessViewer_Deprecated::hclSimBendStiffnessViewer_Deprecated
           (hclSimBendStiffnessViewer_Deprecated *this,
-          hkArray<hkProcessContext_*,hkContainerHeapAllocator> *param_1)
+          hkArray<hkProcessContext_*,hkContainerHeapAllocator> *contexts)
 
 {
   hclSimClothViewerBase_Deprecated::hclSimClothViewerBase_Deprecated
-            ((hclSimClothViewerBase_Deprecated *)this,param_1);
+            ((hclSimClothViewerBase_Deprecated *)this,contexts);
   *(undefined4 *)&this->field_0xb0 = 8;
   *(undefined ***)this = vftable_for_hkReferencedObject_;
   *(undefined ***)&this->field_0x18 = vftable_for_hkProcess_;
@@ -2043,11 +2044,11 @@ hclSimBendStiffnessViewer_Deprecated::hclSimBendStiffnessViewer_Deprecated
 hclSimVolumeTransformsViewer_Deprecated * __thiscall
 hclSimVolumeTransformsViewer_Deprecated::hclSimVolumeTransformsViewer_Deprecated
           (hclSimVolumeTransformsViewer_Deprecated *this,
-          hkArray<hkProcessContext_*,hkContainerHeapAllocator> *param_1)
+          hkArray<hkProcessContext_*,hkContainerHeapAllocator> *contexts)
 
 {
   hclSimClothViewerBase_Deprecated::hclSimClothViewerBase_Deprecated
-            ((hclSimClothViewerBase_Deprecated *)this,param_1);
+            ((hclSimClothViewerBase_Deprecated *)this,contexts);
   *(undefined ***)this = vftable_for_hkReferencedObject_;
   *(undefined ***)&this->field_0x18 = vftable_for_hkProcess_;
   this->field_0xa1 = 1;
@@ -2064,59 +2065,76 @@ hclSimVolumeTransformsViewer_Deprecated::hclSimVolumeTransformsViewer_Deprecated
 
 void __cdecl
 `anonymous_namespace'::displayConstraint<hkDebugDisplayHandler>
-          (hclSimClothInstance *param_1,hclConstraintSet *param_2,hkDebugDisplayHandler *param_3,
-          int param_4,DisplayOptions *param_5,hclViewer *param_6)
+          (hclSimClothInstance *simCloth,hclConstraintSet *cset,hkDebugDisplayHandler *handler,
+          int tag,DisplayOptions *options,hclViewer *viewer)
 
 {
-  Link *pLVar1;
-  Single *pSVar2;
-  Link *pLVar3;
-  float *pfVar4;
-  float *pfVar5;
-  Link *pLVar6;
-  float fVar7;
-  float fVar8;
-  hclConstraintSetType hVar9;
-  DisplayStyle DVar10;
-  hkServerObjectSerializer *phVar11;
-  longlong lVar12;
-  longlong lVar13;
-  undefined1 auVar14 [16];
-  hclSimClothInstance *phVar15;
-  byte bVar16;
-  bool bVar17;
-  ushort uVar18;
-  ushort uVar19;
-  ushort uVar20;
-  ulong64 uVar21;
-  uint *puVar22;
-  Batch *pBVar23;
-  Single *pSVar24;
-  Link *pLVar25;
-  Batch *pBVar26;
-  Batch *pBVar27;
-  Single *pSVar28;
-  Batch *pBVar29;
-  Single *pSVar30;
-  int iVar31;
-  ulonglong uVar32;
-  hclDefaultViewerColorScheme *phVar33;
-  hclDefaultViewerColorScheme *phVar34;
-  ushort *puVar35;
-  longlong lVar36;
-  ulonglong uVar37;
-  undefined1 (*pauVar38) [16];
-  undefined1 (*pauVar39) [16];
-  DisplayOptions *pDVar40;
-  hclConstraintSet *phVar41;
-  int iVar42;
-  Batch *pBVar43;
-  Batch *pBVar44;
-  Batch *pBVar45;
-  float *pfVar46;
-  Batch *pBVar47;
-  uint uVar48;
-  hclDefaultViewerColorScheme *phVar49;
+  Link *link;
+  Single *single;
+  Link *link_00;
+  float *pfVar1;
+  float *pfVar2;
+  Link *link_01;
+  float fVar3;
+  float fVar4;
+  hclConstraintSetType constraintType;
+  DisplayStyle DVar5;
+  hkServerObjectSerializer *phVar6;
+  longlong lVar7;
+  longlong lVar8;
+  undefined1 auVar9 [16];
+  hclSimClothInstance *phVar10;
+  byte bVar11;
+  bool bVar12;
+  ushort uVar13;
+  ushort uVar14;
+  ushort uVar15;
+  ulong64 uVar16;
+  uint *puVar17;
+  Batch *batch;
+  Single *single_00;
+  Link *link_02;
+  Batch *batch_00;
+  Batch *batch_01;
+  Single *single_01;
+  Batch *batch_02;
+  Single *single_02;
+  int iVar18;
+  ulonglong uVar19;
+  hclDefaultViewerColorScheme *phVar20;
+  hclDefaultViewerColorScheme *phVar21;
+  ushort *puVar22;
+  longlong lVar23;
+  ulonglong uVar24;
+  undefined1 (*pauVar25) [16];
+  undefined1 (*pauVar26) [16];
+  DisplayOptions *pDVar27;
+  hclConstraintSet *phVar28;
+  int iVar29;
+  Batch *batch_03;
+  Batch *batch_04;
+  Batch *batch_05;
+  float *pfVar30;
+  Batch *batch_06;
+  uint uVar31;
+  hclDefaultViewerColorScheme *phVar32;
+  undefined1 auVar33 [16];
+  undefined1 auVar34 [16];
+  undefined1 auVar35 [16];
+  undefined1 auVar36 [16];
+  undefined1 auVar37 [16];
+  undefined1 auVar38 [16];
+  undefined1 auVar39 [16];
+  undefined1 auVar40 [16];
+  undefined1 auVar41 [16];
+  undefined1 auVar42 [16];
+  undefined1 auVar43 [16];
+  undefined1 auVar44 [16];
+  undefined1 auVar45 [16];
+  undefined1 auVar46 [16];
+  undefined1 auVar47 [16];
+  undefined1 auVar48 [16];
+  undefined1 auVar49 [16];
   undefined1 auVar50 [16];
   undefined1 auVar51 [16];
   undefined1 auVar52 [16];
@@ -2136,43 +2154,26 @@ void __cdecl
   undefined1 auVar66 [16];
   undefined1 auVar67 [16];
   undefined1 auVar68 [16];
-  undefined1 auVar69 [16];
+  float fVar69;
+  undefined1 in_ZMM3 [64];
   undefined1 auVar70 [16];
   undefined1 auVar71 [16];
   undefined1 auVar72 [16];
-  undefined1 auVar73 [16];
+  float fVar73;
   undefined1 auVar74 [16];
   undefined1 auVar75 [16];
   undefined1 auVar76 [16];
   undefined1 auVar77 [16];
-  undefined1 auVar78 [16];
-  undefined1 auVar79 [16];
-  undefined1 auVar80 [16];
-  undefined1 auVar81 [16];
-  undefined1 auVar82 [16];
-  undefined1 auVar83 [16];
-  undefined1 auVar84 [16];
-  undefined1 auVar85 [16];
-  float fVar86;
-  undefined1 in_ZMM3 [64];
-  undefined1 auVar87 [16];
-  undefined1 auVar88 [16];
-  undefined1 auVar89 [16];
-  float fVar90;
-  undefined1 auVar91 [16];
-  undefined1 auVar92 [16];
-  undefined1 auVar93 [16];
-  undefined1 auVar94 [16];
   undefined1 in_ZMM6 [64];
   undefined1 in_ZMM7 [64];
-  undefined1 auVar95 [64];
+  undefined1 auVar78 [64];
   undefined1 in_ZMM10 [64];
   undefined1 in_ZMM11 [64];
-  undefined1 auVar96 [16];
+  undefined1 auVar79 [16];
   undefined1 in_ZMM13 [64];
   undefined1 auStackY_1c8 [32];
   undefined8 in_stack_fffffffffffffe58;
-  undefined4 uVar98;
+  undefined4 uVar81;
   uchar local_188 [4];
   ushort local_184 [2];
   uint uStack_180;
@@ -2195,414 +2196,414 @@ void __cdecl
   undefined1 local_98 [16];
   undefined1 local_68 [16];
   undefined1 local_58 [16];
-  undefined1 auVar97 [64];
+  undefined1 auVar80 [64];
   
   local_f8 = __security_cookie ^ (ulonglong)auStackY_1c8;
-  phVar49 = (hclDefaultViewerColorScheme *)0x0;
-  local_148 = param_5;
-  local_138._0_8_ = param_6;
-  uVar19 = 0;
-  uVar18 = uVar19;
-  local_178 = param_2;
-  local_170 = param_4;
-  local_158 = param_1;
-  if (param_6 != (hclViewer *)0x0) {
-    uVar18 = hclViewer::getSimClothId(param_6,param_1);
+  phVar32 = (hclDefaultViewerColorScheme *)0x0;
+  local_148 = options;
+  local_138._0_8_ = viewer;
+  uVar14 = 0;
+  uVar13 = uVar14;
+  local_178 = cset;
+  local_170 = tag;
+  local_158 = simCloth;
+  if (viewer != (hclViewer *)0x0) {
+    uVar13 = hclViewer::getSimClothId(viewer,simCloth);
   }
-  uVar98 = (undefined4)((ulonglong)in_stack_fffffffffffffe58 >> 0x20);
+  uVar81 = (undefined4)((ulonglong)in_stack_fffffffffffffe58 >> 0x20);
   local_c8 = in_ZMM13._0_16_;
   local_a8 = in_ZMM11._0_16_;
   local_98 = in_ZMM10._0_16_;
   local_68 = in_ZMM7._0_16_;
   local_58 = in_ZMM6._0_16_;
-  if ((param_5->m_displayParticles).m_bool != '\0') {
-    phVar33 = phVar49;
-    if (param_6 != (hclViewer *)0x0) {
+  if ((options->m_displayParticles).m_bool != '\0') {
+    phVar20 = phVar32;
+    if (viewer != (hclViewer *)0x0) {
       local_184[0] = 0;
-      local_188[0] = (**(code **)(param_6->_padding_ + 0x10))(&param_6->_padding_);
+      local_188[0] = (**(code **)(viewer->_padding_ + 0x10))(&viewer->_padding_);
       local_160 = (hkPackInt<14>)
-                  ((ulonglong)local_160 ^ (ulonglong)(((uint)uVar18 ^ local_160.m_value) & 0x3fff));
-      bVar16 = hkServerObjectSerializer::getOrCreateTypeStreamId
-                         (*(hkServerObjectSerializer **)(param_6->_padding_ + 0x38),
+                  ((ulonglong)local_160 ^ (ulonglong)(((uint)uVar13 ^ local_160.m_value) & 0x3fff));
+      bVar11 = hkServerObjectSerializer::getOrCreateTypeStreamId
+                         (*(hkServerObjectSerializer **)(viewer->_padding_ + 0x38),
                           (Type *)&hclVdbParticleDecorator::typeData);
-      uVar21 = hkPack::Pack<unsigned___int64,unsigned_char,hkPack::hkPackInt<14>,unsigned_short>
+      uVar16 = hkPack::Pack<unsigned___int64,unsigned_char,hkPack::hkPackInt<14>,unsigned_short>
                          (local_188,&local_160,local_184);
-      phVar33 = (hclDefaultViewerColorScheme *)(((ulonglong)bVar16 << 0x26) + uVar21);
+      phVar20 = (hclDefaultViewerColorScheme *)(((ulonglong)bVar11 << 0x26) + uVar16);
     }
-    phVar15 = local_158;
-    uVar98 = (undefined4)((ulonglong)in_stack_fffffffffffffe58 >> 0x20);
+    phVar10 = local_158;
+    uVar81 = (undefined4)((ulonglong)in_stack_fffffffffffffe58 >> 0x20);
     local_c8 = in_ZMM13._0_16_;
     local_a8 = in_ZMM11._0_16_;
     local_98 = in_ZMM10._0_16_;
     local_68 = in_ZMM7._0_16_;
     local_58 = in_ZMM6._0_16_;
-    param_5 = local_148;
-    phVar34 = phVar49;
-    param_1 = local_158;
+    options = local_148;
+    phVar21 = phVar32;
+    simCloth = local_158;
     if (0 < *(int *)&(local_158->m_particlePositions).field_0x8) {
       do {
         in_stack_fffffffffffffe58 =
              CONCAT44((int)((ulonglong)in_stack_fffffffffffffe58 >> 0x20),0xffffffff);
-        (**(code **)(*(longlong *)param_3 + 0xa0))
-                  (param_3,local_168,phVar33,
-                   (longlong)(int)phVar34 * 0x10 + *(longlong *)&phVar15->m_particlePositions);
-        uVar98 = (undefined4)((ulonglong)in_stack_fffffffffffffe58 >> 0x20);
+        (**(code **)(*(longlong *)handler + 0xa0))
+                  (handler,local_168,phVar20,
+                   (longlong)(int)phVar21 * 0x10 + *(longlong *)&phVar10->m_particlePositions);
+        uVar81 = (undefined4)((ulonglong)in_stack_fffffffffffffe58 >> 0x20);
         local_c8 = in_ZMM13._0_16_;
         local_a8 = in_ZMM11._0_16_;
         local_98 = in_ZMM10._0_16_;
         local_68 = in_ZMM7._0_16_;
         local_58 = in_ZMM6._0_16_;
-        uVar48 = (int)phVar34 + 1;
-        phVar33 = (hclDefaultViewerColorScheme *)
-                  &((hkRotationImpl<float> *)&phVar33->_padding_)->field_0x1;
-        phVar34 = (hclDefaultViewerColorScheme *)(ulonglong)uVar48;
-      } while ((int)uVar48 < *(int *)&(phVar15->m_particlePositions).field_0x8);
-      param_6 = (hclViewer *)local_138._0_8_;
-      param_5 = local_148;
-      param_1 = local_158;
+        uVar31 = (int)phVar21 + 1;
+        phVar20 = (hclDefaultViewerColorScheme *)
+                  &((hkRotationImpl<float> *)&phVar20->_padding_)->field_0x1;
+        phVar21 = (hclDefaultViewerColorScheme *)(ulonglong)uVar31;
+      } while ((int)uVar31 < *(int *)&(phVar10->m_particlePositions).field_0x8);
+      viewer = (hclViewer *)local_138._0_8_;
+      options = local_148;
+      simCloth = local_158;
     }
   }
-  hVar9 = (local_178->m_type).m_storage;
-  uVar20 = 0;
-  phVar33 = phVar49;
-  switch(hVar9) {
+  constraintType = (local_178->m_type).m_storage;
+  uVar15 = 0;
+  phVar20 = phVar32;
+  switch(constraintType) {
   case HCL_CONSTRAINTSET_STANDARD_LINK:
-    DVar10 = param_5->m_standardLinkDisplay;
-    if (DVar10 != DISPLAY_NONE) {
-      if ((hkPackInt<14>)param_6 != (hkPackInt<14>)0x0) {
-        phVar33 = &((hkRefPtr<hclClothContext> *)((longlong)param_6 + 0x58))->m_ptr->
+    DVar5 = options->m_standardLinkDisplay;
+    if (DVar5 != DISPLAY_NONE) {
+      if ((hkPackInt<14>)viewer != (hkPackInt<14>)0x0) {
+        phVar20 = &((hkRefPtr<hclClothContext> *)((longlong)viewer + 0x58))->m_ptr->
                    m_defaultColorScheme;
       }
-      phVar41 = local_178;
-      getColor(hVar9,DVar10,phVar33);
-      if ((hkPackInt<14>)param_6 != (hkPackInt<14>)0x0) {
-        uVar19 = hclViewer::getSimClothId(param_6,param_1);
-        phVar41 = local_178;
+      phVar28 = local_178;
+      getColor(constraintType,DVar5,phVar20);
+      if ((hkPackInt<14>)viewer != (hkPackInt<14>)0x0) {
+        uVar14 = hclViewer::getSimClothId(viewer,simCloth);
+        phVar28 = local_178;
       }
-      iVar31 = (int)phVar41[1]._padding_;
-      phVar33 = phVar49;
-      if ((hkPackInt<14>)param_6 != (hkPackInt<14>)0x0) {
-        local_188[0] = (uchar)(phVar41->m_constraintId).m_value;
+      iVar18 = (int)phVar28[1]._padding_;
+      phVar20 = phVar32;
+      if ((hkPackInt<14>)viewer != (hkPackInt<14>)0x0) {
+        local_188[0] = (uchar)(phVar28->m_constraintId).m_value;
         local_184[0] = 0;
         local_160 = (hkPackInt<14>)
-                    ((ulonglong)local_160 ^ (ulonglong)(((uint)uVar19 ^ local_160.m_value) & 0x3fff)
+                    ((ulonglong)local_160 ^ (ulonglong)(((uint)uVar14 ^ local_160.m_value) & 0x3fff)
                     );
-        bVar16 = hkServerObjectSerializer::getOrCreateTypeStreamId
+        bVar11 = hkServerObjectSerializer::getOrCreateTypeStreamId
                            (*(hkServerObjectSerializer **)
-                             (*(longlong *)((longlong)param_6 + 0x38) + 0x38),
+                             (*(longlong *)((longlong)viewer + 0x38) + 0x38),
                             (Type *)&hclVdbConstraintDecorator::typeData);
-        uVar21 = hkPack::Pack<unsigned___int64,hkPack::hkPackInt<14>,unsigned_char,unsigned_short>
+        uVar16 = hkPack::Pack<unsigned___int64,hkPack::hkPackInt<14>,unsigned_char,unsigned_short>
                            (&local_160,local_188,local_184);
-        phVar33 = (hclDefaultViewerColorScheme *)(((ulonglong)bVar16 << 0x26) + uVar21);
-        phVar41 = local_178;
+        phVar20 = (hclDefaultViewerColorScheme *)(((ulonglong)bVar11 << 0x26) + uVar16);
+        phVar28 = local_178;
       }
-      phVar34 = phVar49;
-      if (0 < iVar31) {
+      phVar21 = phVar32;
+      if (0 < iVar18) {
         do {
-          pLVar1 = (Link *)(phVar41[1]._padding_ + (longlong)phVar34 * 0xc);
-          pauVar39 = (undefined1 (*) [16])
-                     ((ulonglong)*(ushort *)(phVar41[1]._padding_ + (longlong)phVar34 * 0xc) * 0x10
+          link = (Link *)(phVar28[1]._padding_ + (longlong)phVar21 * 0xc);
+          pauVar26 = (undefined1 (*) [16])
+                     ((ulonglong)*(ushort *)(phVar28[1]._padding_ + (longlong)phVar21 * 0xc) * 0x10
                      + *(longlong *)&local_158->m_particlePositions);
-          pauVar38 = (undefined1 (*) [16])
-                     ((ulonglong)pLVar1->m_particleB * 0x10 +
+          pauVar25 = (undefined1 (*) [16])
+                     ((ulonglong)link->m_particleB * 0x10 +
                      *(longlong *)&local_158->m_particlePositions);
-          getLinkLength(pLVar1);
-          if (DVar10 != DISPLAY_NONE) {
-            if ((DVar10 != DISPLAY_ORDER) && (DVar10 == DISPLAY_STRETCH)) {
-              auVar92 = vsubps_avx(*pauVar38,*pauVar39);
-              auVar92 = vdpps_avx(auVar92,auVar92,0x7f);
-              auVar14 = vrsqrtps_avx(auVar92);
-              auVar50._0_12_ = ZEXT412(0);
-              auVar50._12_4_ = 0;
-              vcmpps_avx(auVar92,auVar50,2);
-              auVar74._0_4_ = auVar92._0_4_ * auVar14._0_4_ * auVar14._0_4_;
-              auVar74._4_4_ = auVar92._4_4_ * auVar14._4_4_ * auVar14._4_4_;
-              auVar74._8_4_ = auVar92._8_4_ * auVar14._8_4_ * auVar14._8_4_;
-              auVar74._12_4_ = auVar92._12_4_ * auVar14._12_4_ * auVar14._12_4_;
-              vsubps_avx((undefined1  [16])hkMath::hkSse_floatThree,auVar74);
+          getLinkLength(link);
+          if (DVar5 != DISPLAY_NONE) {
+            if ((DVar5 != DISPLAY_ORDER) && (DVar5 == DISPLAY_STRETCH)) {
+              auVar75 = vsubps_avx(*pauVar25,*pauVar26);
+              auVar75 = vdpps_avx(auVar75,auVar75,0x7f);
+              auVar9 = vrsqrtps_avx(auVar75);
+              auVar33._0_12_ = ZEXT412(0);
+              auVar33._12_4_ = 0;
+              vcmpps_avx(auVar75,auVar33,2);
+              auVar57._0_4_ = auVar75._0_4_ * auVar9._0_4_ * auVar9._0_4_;
+              auVar57._4_4_ = auVar75._4_4_ * auVar9._4_4_ * auVar9._4_4_;
+              auVar57._8_4_ = auVar75._8_4_ * auVar9._8_4_ * auVar9._8_4_;
+              auVar57._12_4_ = auVar75._12_4_ * auVar9._12_4_ * auVar9._12_4_;
+              vsubps_avx((undefined1  [16])hkMath::hkSse_floatThree,auVar57);
             }
-            (**(code **)(*(longlong *)param_3 + 0xb0))(param_3,local_168,phVar33);
-            phVar41 = local_178;
+            (**(code **)(*(longlong *)handler + 0xb0))(handler,local_168,phVar20);
+            phVar28 = local_178;
           }
-          uVar48 = (int)phVar49 + 1;
-          phVar49 = (hclDefaultViewerColorScheme *)(ulonglong)uVar48;
-          phVar33 = (hclDefaultViewerColorScheme *)
-                    &((hkRotationImpl<float> *)&phVar33->_padding_)->field_0x1;
-          phVar34 = (hclDefaultViewerColorScheme *)
-                    &((hkRotationImpl<float> *)&phVar34->_padding_)->field_0x1;
-        } while ((int)uVar48 < iVar31);
+          uVar31 = (int)phVar32 + 1;
+          phVar32 = (hclDefaultViewerColorScheme *)(ulonglong)uVar31;
+          phVar20 = (hclDefaultViewerColorScheme *)
+                    &((hkRotationImpl<float> *)&phVar20->_padding_)->field_0x1;
+          phVar21 = (hclDefaultViewerColorScheme *)
+                    &((hkRotationImpl<float> *)&phVar21->_padding_)->field_0x1;
+        } while ((int)uVar31 < iVar18);
       }
     }
     break;
   case HCL_CONSTRAINTSET_STRETCH_LINK:
-    DVar10 = param_5->m_stretchLinkDisplay;
-    if (DVar10 != DISPLAY_NONE) {
-      if ((hkPackInt<14>)param_6 != (hkPackInt<14>)0x0) {
-        phVar33 = &((hkRefPtr<hclClothContext> *)((longlong)param_6 + 0x58))->m_ptr->
+    DVar5 = options->m_stretchLinkDisplay;
+    if (DVar5 != DISPLAY_NONE) {
+      if ((hkPackInt<14>)viewer != (hkPackInt<14>)0x0) {
+        phVar20 = &((hkRefPtr<hclClothContext> *)((longlong)viewer + 0x58))->m_ptr->
                    m_defaultColorScheme;
       }
-      phVar41 = local_178;
-      getColor(hVar9,DVar10,phVar33);
-      if ((hkPackInt<14>)param_6 != (hkPackInt<14>)0x0) {
-        uVar20 = hclViewer::getSimClothId(param_6,param_1);
-        phVar41 = local_178;
+      phVar28 = local_178;
+      getColor(constraintType,DVar5,phVar20);
+      if ((hkPackInt<14>)viewer != (hkPackInt<14>)0x0) {
+        uVar15 = hclViewer::getSimClothId(viewer,simCloth);
+        phVar28 = local_178;
       }
-      iVar31 = (int)phVar41[1]._padding_;
-      phVar33 = phVar49;
-      if ((hkPackInt<14>)param_6 != (hkPackInt<14>)0x0) {
-        local_188[0] = (uchar)(phVar41->m_constraintId).m_value;
+      iVar18 = (int)phVar28[1]._padding_;
+      phVar20 = phVar32;
+      if ((hkPackInt<14>)viewer != (hkPackInt<14>)0x0) {
+        local_188[0] = (uchar)(phVar28->m_constraintId).m_value;
         local_184[0] = 0;
-        local_138._0_8_ = local_138._0_8_ ^ (ulonglong)(((uint)uVar20 ^ local_138._0_4_) & 0x3fff);
-        bVar16 = hkServerObjectSerializer::getOrCreateTypeStreamId
+        local_138._0_8_ = local_138._0_8_ ^ (ulonglong)(((uint)uVar15 ^ local_138._0_4_) & 0x3fff);
+        bVar11 = hkServerObjectSerializer::getOrCreateTypeStreamId
                            (*(hkServerObjectSerializer **)
-                             (*(longlong *)((longlong)param_6 + 0x38) + 0x38),
+                             (*(longlong *)((longlong)viewer + 0x38) + 0x38),
                             (Type *)&hclVdbConstraintDecorator::typeData);
-        uVar21 = hkPack::Pack<unsigned___int64,hkPack::hkPackInt<14>,unsigned_char,unsigned_short>
+        uVar16 = hkPack::Pack<unsigned___int64,hkPack::hkPackInt<14>,unsigned_char,unsigned_short>
                            ((hkPackInt<14> *)local_138,local_188,local_184);
-        phVar33 = (hclDefaultViewerColorScheme *)(((ulonglong)bVar16 << 0x26) + uVar21);
-        phVar41 = local_178;
+        phVar20 = (hclDefaultViewerColorScheme *)(((ulonglong)bVar11 << 0x26) + uVar16);
+        phVar28 = local_178;
       }
-      phVar34 = phVar49;
-      if (0 < iVar31) {
+      phVar21 = phVar32;
+      if (0 < iVar18) {
         do {
-          pLVar6 = (Link *)(phVar41[1]._padding_ + (longlong)phVar34 * 0xc);
-          pauVar39 = (undefined1 (*) [16])
-                     ((ulonglong)*(ushort *)(phVar41[1]._padding_ + (longlong)phVar34 * 0xc) * 0x10
+          link_01 = (Link *)(phVar28[1]._padding_ + (longlong)phVar21 * 0xc);
+          pauVar26 = (undefined1 (*) [16])
+                     ((ulonglong)*(ushort *)(phVar28[1]._padding_ + (longlong)phVar21 * 0xc) * 0x10
                      + *(longlong *)&local_158->m_particlePositions);
-          pauVar38 = (undefined1 (*) [16])
-                     ((ulonglong)pLVar6->m_particleB * 0x10 +
+          pauVar25 = (undefined1 (*) [16])
+                     ((ulonglong)link_01->m_particleB * 0x10 +
                      *(longlong *)&local_158->m_particlePositions);
-          getLinkLength(pLVar6);
-          if (DVar10 != DISPLAY_NONE) {
-            if ((DVar10 != DISPLAY_ORDER) && (DVar10 == DISPLAY_STRETCH)) {
-              auVar92 = vsubps_avx(*pauVar38,*pauVar39);
-              auVar92 = vdpps_avx(auVar92,auVar92,0x7f);
-              auVar14 = vrsqrtps_avx(auVar92);
-              auVar59._0_12_ = ZEXT412(0);
-              auVar59._12_4_ = 0;
-              vcmpps_avx(auVar92,auVar59,2);
-              auVar83._0_4_ = auVar14._0_4_ * auVar92._0_4_ * auVar14._0_4_;
-              auVar83._4_4_ = auVar14._4_4_ * auVar92._4_4_ * auVar14._4_4_;
-              auVar83._8_4_ = auVar14._8_4_ * auVar92._8_4_ * auVar14._8_4_;
-              auVar83._12_4_ = auVar14._12_4_ * auVar92._12_4_ * auVar14._12_4_;
-              vsubps_avx((undefined1  [16])hkMath::hkSse_floatThree,auVar83);
+          getLinkLength(link_01);
+          if (DVar5 != DISPLAY_NONE) {
+            if ((DVar5 != DISPLAY_ORDER) && (DVar5 == DISPLAY_STRETCH)) {
+              auVar75 = vsubps_avx(*pauVar25,*pauVar26);
+              auVar75 = vdpps_avx(auVar75,auVar75,0x7f);
+              auVar9 = vrsqrtps_avx(auVar75);
+              auVar42._0_12_ = ZEXT412(0);
+              auVar42._12_4_ = 0;
+              vcmpps_avx(auVar75,auVar42,2);
+              auVar66._0_4_ = auVar9._0_4_ * auVar75._0_4_ * auVar9._0_4_;
+              auVar66._4_4_ = auVar9._4_4_ * auVar75._4_4_ * auVar9._4_4_;
+              auVar66._8_4_ = auVar9._8_4_ * auVar75._8_4_ * auVar9._8_4_;
+              auVar66._12_4_ = auVar9._12_4_ * auVar75._12_4_ * auVar9._12_4_;
+              vsubps_avx((undefined1  [16])hkMath::hkSse_floatThree,auVar66);
             }
-            (**(code **)(*(longlong *)param_3 + 0xb0))(param_3,&pauStack_150,phVar33);
-            phVar41 = local_178;
+            (**(code **)(*(longlong *)handler + 0xb0))(handler,&pauStack_150,phVar20);
+            phVar28 = local_178;
           }
-          uVar48 = (int)phVar49 + 1;
-          phVar49 = (hclDefaultViewerColorScheme *)(ulonglong)uVar48;
-          phVar33 = (hclDefaultViewerColorScheme *)
-                    &((hkRotationImpl<float> *)&phVar33->_padding_)->field_0x1;
-          phVar34 = (hclDefaultViewerColorScheme *)
-                    &((hkRotationImpl<float> *)&phVar34->_padding_)->field_0x1;
-        } while ((int)uVar48 < iVar31);
+          uVar31 = (int)phVar32 + 1;
+          phVar32 = (hclDefaultViewerColorScheme *)(ulonglong)uVar31;
+          phVar20 = (hclDefaultViewerColorScheme *)
+                    &((hkRotationImpl<float> *)&phVar20->_padding_)->field_0x1;
+          phVar21 = (hclDefaultViewerColorScheme *)
+                    &((hkRotationImpl<float> *)&phVar21->_padding_)->field_0x1;
+        } while ((int)uVar31 < iVar18);
       }
     }
     break;
   case HCL_CONSTRAINTSET_BEND_LINK:
-    DVar10 = param_5->m_bendLinkDisplay;
-    if (DVar10 != DISPLAY_NONE) {
-      if ((hkPackInt<14>)param_6 != (hkPackInt<14>)0x0) {
-        phVar33 = &((hkRefPtr<hclClothContext> *)((longlong)param_6 + 0x58))->m_ptr->
+    DVar5 = options->m_bendLinkDisplay;
+    if (DVar5 != DISPLAY_NONE) {
+      if ((hkPackInt<14>)viewer != (hkPackInt<14>)0x0) {
+        phVar20 = &((hkRefPtr<hclClothContext> *)((longlong)viewer + 0x58))->m_ptr->
                    m_defaultColorScheme;
       }
-      phVar41 = local_178;
-      getColor(hVar9,DVar10,phVar33);
-      if ((hkPackInt<14>)param_6 != (hkPackInt<14>)0x0) {
-        uVar20 = hclViewer::getSimClothId(param_6,param_1);
-        phVar41 = local_178;
+      phVar28 = local_178;
+      getColor(constraintType,DVar5,phVar20);
+      if ((hkPackInt<14>)viewer != (hkPackInt<14>)0x0) {
+        uVar15 = hclViewer::getSimClothId(viewer,simCloth);
+        phVar28 = local_178;
       }
-      iVar31 = (int)phVar41[1]._padding_;
-      phVar33 = phVar49;
-      if ((hkPackInt<14>)param_6 != (hkPackInt<14>)0x0) {
-        local_188[0] = (uchar)(phVar41->m_constraintId).m_value;
+      iVar18 = (int)phVar28[1]._padding_;
+      phVar20 = phVar32;
+      if ((hkPackInt<14>)viewer != (hkPackInt<14>)0x0) {
+        local_188[0] = (uchar)(phVar28->m_constraintId).m_value;
         local_184[0] = 0;
         local_160 = (hkPackInt<14>)
-                    ((ulonglong)local_160 ^ (ulonglong)(((uint)uVar20 ^ local_160.m_value) & 0x3fff)
+                    ((ulonglong)local_160 ^ (ulonglong)(((uint)uVar15 ^ local_160.m_value) & 0x3fff)
                     );
-        phVar11 = *(hkServerObjectSerializer **)(*(longlong *)((longlong)param_6 + 0x38) + 0x38);
-        uVar21 = hkPack::Pack<unsigned___int64,hkPack::hkPackInt<14>,unsigned_char,unsigned_short>
+        phVar6 = *(hkServerObjectSerializer **)(*(longlong *)((longlong)viewer + 0x38) + 0x38);
+        uVar16 = hkPack::Pack<unsigned___int64,hkPack::hkPackInt<14>,unsigned_char,unsigned_short>
                            (&local_160,local_188,local_184);
-        bVar16 = hkServerObjectSerializer::getOrCreateTypeStreamId
-                           (phVar11,(Type *)&hclVdbConstraintDecorator::typeData);
-        phVar41 = local_178;
-        phVar33 = (hclDefaultViewerColorScheme *)(uVar21 + ((ulonglong)bVar16 << 0x26));
+        bVar11 = hkServerObjectSerializer::getOrCreateTypeStreamId
+                           (phVar6,(Type *)&hclVdbConstraintDecorator::typeData);
+        phVar28 = local_178;
+        phVar20 = (hclDefaultViewerColorScheme *)(uVar16 + ((ulonglong)bVar11 << 0x26));
       }
-      phVar34 = phVar49;
-      if (0 < iVar31) {
+      phVar21 = phVar32;
+      if (0 < iVar18) {
         do {
-          pLVar3 = (Link *)(phVar41[1]._padding_ + (longlong)phVar49 * 0x14);
-          pauVar39 = (undefined1 (*) [16])
-                     ((ulonglong)*(ushort *)(phVar41[1]._padding_ + (longlong)phVar49 * 0x14) * 0x10
+          link_00 = (Link *)(phVar28[1]._padding_ + (longlong)phVar32 * 0x14);
+          pauVar26 = (undefined1 (*) [16])
+                     ((ulonglong)*(ushort *)(phVar28[1]._padding_ + (longlong)phVar32 * 0x14) * 0x10
                      + *(longlong *)&local_158->m_particlePositions);
-          pauVar38 = (undefined1 (*) [16])
-                     ((ulonglong)pLVar3->m_particleB * 0x10 +
+          pauVar25 = (undefined1 (*) [16])
+                     ((ulonglong)link_00->m_particleB * 0x10 +
                      *(longlong *)&local_158->m_particlePositions);
-          getLinkLength(pLVar3);
-          if (DVar10 != DISPLAY_NONE) {
-            if ((DVar10 != DISPLAY_ORDER) && (DVar10 == DISPLAY_STRETCH)) {
-              auVar92 = vsubps_avx(*pauVar38,*pauVar39);
-              auVar92 = vdpps_avx(auVar92,auVar92,0x7f);
-              auVar14 = vrsqrtps_avx(auVar92);
-              auVar56._0_12_ = ZEXT412(0);
-              auVar56._12_4_ = 0;
-              vcmpps_avx(auVar92,auVar56,2);
-              auVar80._0_4_ = auVar92._0_4_ * auVar14._0_4_ * auVar14._0_4_;
-              auVar80._4_4_ = auVar92._4_4_ * auVar14._4_4_ * auVar14._4_4_;
-              auVar80._8_4_ = auVar92._8_4_ * auVar14._8_4_ * auVar14._8_4_;
-              auVar80._12_4_ = auVar92._12_4_ * auVar14._12_4_ * auVar14._12_4_;
-              vsubps_avx((undefined1  [16])hkMath::hkSse_floatThree,auVar80);
+          getLinkLength(link_00);
+          if (DVar5 != DISPLAY_NONE) {
+            if ((DVar5 != DISPLAY_ORDER) && (DVar5 == DISPLAY_STRETCH)) {
+              auVar75 = vsubps_avx(*pauVar25,*pauVar26);
+              auVar75 = vdpps_avx(auVar75,auVar75,0x7f);
+              auVar9 = vrsqrtps_avx(auVar75);
+              auVar39._0_12_ = ZEXT412(0);
+              auVar39._12_4_ = 0;
+              vcmpps_avx(auVar75,auVar39,2);
+              auVar63._0_4_ = auVar75._0_4_ * auVar9._0_4_ * auVar9._0_4_;
+              auVar63._4_4_ = auVar75._4_4_ * auVar9._4_4_ * auVar9._4_4_;
+              auVar63._8_4_ = auVar75._8_4_ * auVar9._8_4_ * auVar9._8_4_;
+              auVar63._12_4_ = auVar75._12_4_ * auVar9._12_4_ * auVar9._12_4_;
+              vsubps_avx((undefined1  [16])hkMath::hkSse_floatThree,auVar63);
             }
-            (**(code **)(*(longlong *)param_3 + 0xb0))(param_3,local_168,phVar33);
-            phVar41 = local_178;
+            (**(code **)(*(longlong *)handler + 0xb0))(handler,local_168,phVar20);
+            phVar28 = local_178;
           }
-          uVar48 = (int)phVar34 + 1;
-          phVar49 = (hclDefaultViewerColorScheme *)
-                    &((hkRotationImpl<float> *)&phVar49->_padding_)->field_0x1;
-          phVar33 = (hclDefaultViewerColorScheme *)
-                    &((hkRotationImpl<float> *)&phVar33->_padding_)->field_0x1;
-          phVar34 = (hclDefaultViewerColorScheme *)(ulonglong)uVar48;
-        } while ((int)uVar48 < iVar31);
+          uVar31 = (int)phVar21 + 1;
+          phVar32 = (hclDefaultViewerColorScheme *)
+                    &((hkRotationImpl<float> *)&phVar32->_padding_)->field_0x1;
+          phVar20 = (hclDefaultViewerColorScheme *)
+                    &((hkRotationImpl<float> *)&phVar20->_padding_)->field_0x1;
+          phVar21 = (hclDefaultViewerColorScheme *)(ulonglong)uVar31;
+        } while ((int)uVar31 < iVar18);
       }
     }
     break;
   case HCL_CONSTRAINTSET_BEND_STIFFNESS:
-    if (param_5->m_bendStiffnessDisplay != DISPLAY_NONE) {
-      if ((hkPackInt<14>)param_6 != (hkPackInt<14>)0x0) {
-        phVar33 = &((hkRefPtr<hclClothContext> *)((longlong)param_6 + 0x58))->m_ptr->
+    if (options->m_bendStiffnessDisplay != DISPLAY_NONE) {
+      if ((hkPackInt<14>)viewer != (hkPackInt<14>)0x0) {
+        phVar20 = &((hkRefPtr<hclClothContext> *)((longlong)viewer + 0x58))->m_ptr->
                    m_defaultColorScheme;
       }
-      phVar41 = local_178;
-      uStack_180 = getColor(hVar9,param_5->m_bendStiffnessDisplay,phVar33);
-      iVar31 = (int)phVar41[1]._padding_;
-      phVar33 = phVar49;
-      if ((hkPackInt<14>)param_6 != (hkPackInt<14>)0x0) {
-        local_188[0] = (uchar)(phVar41->m_constraintId).m_value;
+      phVar28 = local_178;
+      uStack_180 = getColor(constraintType,options->m_bendStiffnessDisplay,phVar20);
+      iVar18 = (int)phVar28[1]._padding_;
+      phVar20 = phVar32;
+      if ((hkPackInt<14>)viewer != (hkPackInt<14>)0x0) {
+        local_188[0] = (uchar)(phVar28->m_constraintId).m_value;
         local_184[0] = 0;
         local_160 = (hkPackInt<14>)
-                    ((ulonglong)local_160 ^ (ulonglong)(((uint)uVar18 ^ local_160.m_value) & 0x3fff)
+                    ((ulonglong)local_160 ^ (ulonglong)(((uint)uVar13 ^ local_160.m_value) & 0x3fff)
                     );
-        phVar11 = *(hkServerObjectSerializer **)(*(longlong *)((longlong)param_6 + 0x38) + 0x38);
-        uVar21 = hkPack::Pack<unsigned___int64,hkPack::hkPackInt<14>,unsigned_char,unsigned_short>
+        phVar6 = *(hkServerObjectSerializer **)(*(longlong *)((longlong)viewer + 0x38) + 0x38);
+        uVar16 = hkPack::Pack<unsigned___int64,hkPack::hkPackInt<14>,unsigned_char,unsigned_short>
                            (&local_160,local_188,local_184);
-        bVar16 = hkServerObjectSerializer::getOrCreateTypeStreamId
-                           (phVar11,(Type *)&hclVdbConstraintDecorator::typeData);
-        phVar41 = local_178;
-        phVar33 = (hclDefaultViewerColorScheme *)(uVar21 + ((ulonglong)bVar16 << 0x26));
+        bVar11 = hkServerObjectSerializer::getOrCreateTypeStreamId
+                           (phVar6,(Type *)&hclVdbConstraintDecorator::typeData);
+        phVar28 = local_178;
+        phVar20 = (hclDefaultViewerColorScheme *)(uVar16 + ((ulonglong)bVar11 << 0x26));
       }
-      if (0 < iVar31) {
-        auVar95 = ZEXT1664((undefined1  [16])hkMath::hkSse_floatThree);
-        phVar34 = phVar49;
+      if (0 < iVar18) {
+        auVar78 = ZEXT1664((undefined1  [16])hkMath::hkSse_floatThree);
+        phVar21 = phVar32;
         do {
-          auVar87._0_12_ = ZEXT812(0);
-          auVar87._12_4_ = 0;
-          lVar36 = phVar41[1]._padding_;
-          lVar12 = *(longlong *)&param_1->m_particlePositions;
-          fVar90 = *(float *)(&((hkRotationImpl<float> *)&phVar34->_padding_)->field_0x4 + lVar36);
-          fVar86 = *(float *)(&((hkRotationImpl<float> *)&phVar34->_padding_)->field_0x0 + lVar36);
-          DVar10 = local_148->m_bendStiffnessDisplay;
-          pauVar38 = (undefined1 (*) [16])
-                     ((ulonglong)*(ushort *)((longlong)&phVar34->m_simClothGeometryColor + lVar36) *
-                      0x10 + lVar12);
-          pfVar46 = (float *)(lVar12 + (ulonglong)
-                                       *(ushort *)
-                                        ((longlong)&phVar34->m_landscapeAabbColor + lVar36 + 2) *
-                                       0x10);
+          auVar70._0_12_ = ZEXT812(0);
+          auVar70._12_4_ = 0;
+          lVar23 = phVar28[1]._padding_;
+          lVar7 = *(longlong *)&simCloth->m_particlePositions;
+          fVar73 = *(float *)(&((hkRotationImpl<float> *)&phVar21->_padding_)->field_0x4 + lVar23);
+          fVar69 = *(float *)(&((hkRotationImpl<float> *)&phVar21->_padding_)->field_0x0 + lVar23);
+          DVar5 = local_148->m_bendStiffnessDisplay;
+          pauVar25 = (undefined1 (*) [16])
+                     ((ulonglong)*(ushort *)((longlong)&phVar21->m_simClothGeometryColor + lVar23) *
+                      0x10 + lVar7);
+          pfVar30 = (float *)(lVar7 + (ulonglong)
+                                      *(ushort *)
+                                       ((longlong)&phVar21->m_landscapeAabbColor + lVar23 + 2) *
+                                      0x10);
           pauStack_150 = (undefined1 (*) [16])
                          ((ulonglong)
-                          *(ushort *)((longlong)&phVar34->m_simClothGeometryColor + lVar36 + 2) *
-                          0x10 + lVar12);
-          auVar92 = *pauVar38;
-          auVar14 = *pauStack_150;
-          pfVar4 = (float *)(lVar12 + (ulonglong)
-                                      *(ushort *)((longlong)&phVar34->m_landscapeAabbColor + lVar36)
-                                      * 0x10);
-          fVar7 = *(float *)((longlong)&phVar34->m_particleRadiusColor + lVar36);
-          fVar8 = *(float *)((longlong)&phVar34->m_particleIdColor + lVar36);
-          auVar91._0_4_ =
-               fVar90 * *pfVar46 + fVar86 * *pfVar4 + fVar7 * auVar92._0_4_ + fVar8 * auVar14._0_4_;
-          auVar91._4_4_ =
-               fVar90 * pfVar46[1] + fVar86 * pfVar4[1] + fVar7 * auVar92._4_4_ +
-               fVar8 * auVar14._4_4_;
-          auVar91._8_4_ =
-               fVar90 * pfVar46[2] + fVar86 * pfVar4[2] + fVar7 * auVar92._8_4_ +
-               fVar8 * auVar14._8_4_;
-          auVar91._12_4_ =
-               fVar90 * pfVar46[3] + fVar86 * pfVar4[3] + fVar7 * auVar92._12_4_ +
-               fVar8 * auVar14._12_4_;
-          auVar54 = vdpps_avx(auVar91,auVar91,0x7f);
-          auVar78 = vrsqrtps_avx(auVar54);
-          auVar62._0_4_ = auVar78._0_4_ * auVar54._0_4_ * auVar78._0_4_;
-          auVar62._4_4_ = auVar78._4_4_ * auVar54._4_4_ * auVar78._4_4_;
-          auVar62._8_4_ = auVar78._8_4_ * auVar54._8_4_ * auVar78._8_4_;
-          auVar62._12_4_ = auVar78._12_4_ * auVar54._12_4_ * auVar78._12_4_;
-          vsubps_avx(auVar95._0_16_,auVar62);
-          auStack_128._0_4_ = auVar14._0_4_ + auVar91._0_4_;
-          auStack_128._4_4_ = auVar14._4_4_ + auVar91._4_4_;
-          auStack_128._8_4_ = auVar14._8_4_ + auVar91._8_4_;
-          auStack_128._12_4_ = auVar14._12_4_ + auVar91._12_4_;
-          vcmpps_avx(auVar54,auVar87,2);
-          local_138._0_4_ = auVar92._0_4_ + auVar91._0_4_;
-          local_138._4_4_ = auVar92._4_4_ + auVar91._4_4_;
-          local_138._8_4_ = auVar92._8_4_ + auVar91._8_4_;
-          local_138._12_4_ = auVar92._12_4_ + auVar91._12_4_;
-          auVar97 = ZEXT864(0) << 0x20;
-          if (DVar10 != DISPLAY_NONE) {
-            if ((DVar10 != DISPLAY_ORDER) && (DVar10 == DISPLAY_STRETCH)) {
-              auVar92 = vsubps_avx(auVar14,auVar92);
-              auVar92 = vdpps_avx(auVar92,auVar92,0x7f);
-              auVar14 = vrsqrtps_avx(auVar92);
-              auVar63._0_4_ = auVar14._0_4_ * auVar92._0_4_ * auVar14._0_4_;
-              auVar63._4_4_ = auVar14._4_4_ * auVar92._4_4_ * auVar14._4_4_;
-              auVar63._8_4_ = auVar14._8_4_ * auVar92._8_4_ * auVar14._8_4_;
-              auVar63._12_4_ = auVar14._12_4_ * auVar92._12_4_ * auVar14._12_4_;
-              vsubps_avx(auVar95._0_16_,auVar63);
-              vcmpps_avx(auVar92,ZEXT816(0) << 0x20,2);
+                          *(ushort *)((longlong)&phVar21->m_simClothGeometryColor + lVar23 + 2) *
+                          0x10 + lVar7);
+          auVar75 = *pauVar25;
+          auVar9 = *pauStack_150;
+          pfVar1 = (float *)(lVar7 + (ulonglong)
+                                     *(ushort *)((longlong)&phVar21->m_landscapeAabbColor + lVar23)
+                                     * 0x10);
+          fVar3 = *(float *)((longlong)&phVar21->m_particleRadiusColor + lVar23);
+          fVar4 = *(float *)((longlong)&phVar21->m_particleIdColor + lVar23);
+          auVar74._0_4_ =
+               fVar73 * *pfVar30 + fVar69 * *pfVar1 + fVar3 * auVar75._0_4_ + fVar4 * auVar9._0_4_;
+          auVar74._4_4_ =
+               fVar73 * pfVar30[1] + fVar69 * pfVar1[1] + fVar3 * auVar75._4_4_ +
+               fVar4 * auVar9._4_4_;
+          auVar74._8_4_ =
+               fVar73 * pfVar30[2] + fVar69 * pfVar1[2] + fVar3 * auVar75._8_4_ +
+               fVar4 * auVar9._8_4_;
+          auVar74._12_4_ =
+               fVar73 * pfVar30[3] + fVar69 * pfVar1[3] + fVar3 * auVar75._12_4_ +
+               fVar4 * auVar9._12_4_;
+          auVar37 = vdpps_avx(auVar74,auVar74,0x7f);
+          auVar61 = vrsqrtps_avx(auVar37);
+          auVar45._0_4_ = auVar61._0_4_ * auVar37._0_4_ * auVar61._0_4_;
+          auVar45._4_4_ = auVar61._4_4_ * auVar37._4_4_ * auVar61._4_4_;
+          auVar45._8_4_ = auVar61._8_4_ * auVar37._8_4_ * auVar61._8_4_;
+          auVar45._12_4_ = auVar61._12_4_ * auVar37._12_4_ * auVar61._12_4_;
+          vsubps_avx(auVar78._0_16_,auVar45);
+          auStack_128._0_4_ = auVar9._0_4_ + auVar74._0_4_;
+          auStack_128._4_4_ = auVar9._4_4_ + auVar74._4_4_;
+          auStack_128._8_4_ = auVar9._8_4_ + auVar74._8_4_;
+          auStack_128._12_4_ = auVar9._12_4_ + auVar74._12_4_;
+          vcmpps_avx(auVar37,auVar70,2);
+          local_138._0_4_ = auVar75._0_4_ + auVar74._0_4_;
+          local_138._4_4_ = auVar75._4_4_ + auVar74._4_4_;
+          local_138._8_4_ = auVar75._8_4_ + auVar74._8_4_;
+          local_138._12_4_ = auVar75._12_4_ + auVar74._12_4_;
+          auVar80 = ZEXT864(0) << 0x20;
+          if (DVar5 != DISPLAY_NONE) {
+            if ((DVar5 != DISPLAY_ORDER) && (DVar5 == DISPLAY_STRETCH)) {
+              auVar75 = vsubps_avx(auVar9,auVar75);
+              auVar75 = vdpps_avx(auVar75,auVar75,0x7f);
+              auVar9 = vrsqrtps_avx(auVar75);
+              auVar46._0_4_ = auVar9._0_4_ * auVar75._0_4_ * auVar9._0_4_;
+              auVar46._4_4_ = auVar9._4_4_ * auVar75._4_4_ * auVar9._4_4_;
+              auVar46._8_4_ = auVar9._8_4_ * auVar75._8_4_ * auVar9._8_4_;
+              auVar46._12_4_ = auVar9._12_4_ * auVar75._12_4_ * auVar9._12_4_;
+              vsubps_avx(auVar78._0_16_,auVar46);
+              vcmpps_avx(auVar75,ZEXT816(0) << 0x20,2);
             }
-            (**(code **)(*(longlong *)param_3 + 0xb0))(param_3,local_168,phVar33,pauVar38);
-            auVar95 = ZEXT1664((undefined1  [16])hkMath::hkSse_floatThree);
+            (**(code **)(*(longlong *)handler + 0xb0))(handler,local_168,phVar20,pauVar25);
+            auVar78 = ZEXT1664((undefined1  [16])hkMath::hkSse_floatThree);
           }
-          auVar92 = auVar97._0_16_;
-          if (DVar10 != DISPLAY_NONE) {
-            if ((DVar10 != DISPLAY_ORDER) && (DVar10 == DISPLAY_STRETCH)) {
-              auVar14 = vsubps_avx(local_138,*pauVar38);
-              auVar14 = vdpps_avx(auVar14,auVar14,0x7f);
-              auVar54 = vrsqrtps_avx(auVar14);
-              auVar64._0_4_ = auVar54._0_4_ * auVar14._0_4_ * auVar54._0_4_;
-              auVar64._4_4_ = auVar54._4_4_ * auVar14._4_4_ * auVar54._4_4_;
-              auVar64._8_4_ = auVar54._8_4_ * auVar14._8_4_ * auVar54._8_4_;
-              auVar64._12_4_ = auVar54._12_4_ * auVar14._12_4_ * auVar54._12_4_;
-              vsubps_avx(auVar95._0_16_,auVar64);
-              vcmpps_avx(auVar14,auVar92,2);
+          auVar75 = auVar80._0_16_;
+          if (DVar5 != DISPLAY_NONE) {
+            if ((DVar5 != DISPLAY_ORDER) && (DVar5 == DISPLAY_STRETCH)) {
+              auVar9 = vsubps_avx(local_138,*pauVar25);
+              auVar9 = vdpps_avx(auVar9,auVar9,0x7f);
+              auVar37 = vrsqrtps_avx(auVar9);
+              auVar47._0_4_ = auVar37._0_4_ * auVar9._0_4_ * auVar37._0_4_;
+              auVar47._4_4_ = auVar37._4_4_ * auVar9._4_4_ * auVar37._4_4_;
+              auVar47._8_4_ = auVar37._8_4_ * auVar9._8_4_ * auVar37._8_4_;
+              auVar47._12_4_ = auVar37._12_4_ * auVar9._12_4_ * auVar37._12_4_;
+              vsubps_avx(auVar78._0_16_,auVar47);
+              vcmpps_avx(auVar9,auVar75,2);
             }
-            (**(code **)(*(longlong *)param_3 + 0xb0))(param_3,&uStack_16c,phVar33,pauVar38);
-            auVar92 = auVar97._0_16_;
-            auVar95 = ZEXT1664((undefined1  [16])hkMath::hkSse_floatThree);
+            (**(code **)(*(longlong *)handler + 0xb0))(handler,&uStack_16c,phVar20,pauVar25);
+            auVar75 = auVar80._0_16_;
+            auVar78 = ZEXT1664((undefined1  [16])hkMath::hkSse_floatThree);
           }
-          if (DVar10 != DISPLAY_NONE) {
-            if ((DVar10 != DISPLAY_ORDER) && (DVar10 == DISPLAY_STRETCH)) {
-              auVar14 = vsubps_avx(auStack_128,*pauStack_150);
-              auVar14 = vdpps_avx(auVar14,auVar14,0x7f);
-              auVar54 = vrsqrtps_avx(auVar14);
-              auVar65._0_4_ = auVar14._0_4_ * auVar54._0_4_ * auVar54._0_4_;
-              auVar65._4_4_ = auVar14._4_4_ * auVar54._4_4_ * auVar54._4_4_;
-              auVar65._8_4_ = auVar14._8_4_ * auVar54._8_4_ * auVar54._8_4_;
-              auVar65._12_4_ = auVar14._12_4_ * auVar54._12_4_ * auVar54._12_4_;
-              vsubps_avx(auVar95._0_16_,auVar65);
-              vcmpps_avx(auVar14,auVar92,2);
+          if (DVar5 != DISPLAY_NONE) {
+            if ((DVar5 != DISPLAY_ORDER) && (DVar5 == DISPLAY_STRETCH)) {
+              auVar9 = vsubps_avx(auStack_128,*pauStack_150);
+              auVar9 = vdpps_avx(auVar9,auVar9,0x7f);
+              auVar37 = vrsqrtps_avx(auVar9);
+              auVar48._0_4_ = auVar9._0_4_ * auVar37._0_4_ * auVar37._0_4_;
+              auVar48._4_4_ = auVar9._4_4_ * auVar37._4_4_ * auVar37._4_4_;
+              auVar48._8_4_ = auVar9._8_4_ * auVar37._8_4_ * auVar37._8_4_;
+              auVar48._12_4_ = auVar9._12_4_ * auVar37._12_4_ * auVar37._12_4_;
+              vsubps_avx(auVar78._0_16_,auVar48);
+              vcmpps_avx(auVar9,auVar75,2);
             }
-            (**(code **)(*(longlong *)param_3 + 0xb0))(param_3,local_184,phVar33);
-            auVar95 = ZEXT1664((undefined1  [16])hkMath::hkSse_floatThree);
+            (**(code **)(*(longlong *)handler + 0xb0))(handler,local_184,phVar20);
+            auVar78 = ZEXT1664((undefined1  [16])hkMath::hkSse_floatThree);
           }
-          uVar48 = (int)phVar49 + 1;
-          phVar49 = (hclDefaultViewerColorScheme *)(ulonglong)uVar48;
-          phVar34 = (hclDefaultViewerColorScheme *)&phVar34->m_simClothNormalColor;
-          phVar33 = (hclDefaultViewerColorScheme *)
-                    &((hkRotationImpl<float> *)&phVar33->_padding_)->field_0x1;
-          phVar41 = local_178;
-          param_1 = local_158;
-        } while ((int)uVar48 < iVar31);
+          uVar31 = (int)phVar32 + 1;
+          phVar32 = (hclDefaultViewerColorScheme *)(ulonglong)uVar31;
+          phVar21 = (hclDefaultViewerColorScheme *)&phVar21->m_simClothNormalColor;
+          phVar20 = (hclDefaultViewerColorScheme *)
+                    &((hkRotationImpl<float> *)&phVar20->_padding_)->field_0x1;
+          phVar28 = local_178;
+          simCloth = local_158;
+        } while ((int)uVar31 < iVar18);
       }
     }
     break;
@@ -2617,888 +2618,888 @@ void __cdecl
   case HCL_CONSTRAINTSET_ANTI_PINCH:
     break;
   case HCL_CONSTRAINTSET_VOLUME:
-    if ((param_5->m_displayVolumeTransforms).m_bool != '\0') {
-      fVar90 = 1.0;
-      bVar17 = hkAabb::isValid(&param_1->m_particlesAabb);
-      phVar41 = local_178;
-      if (bVar17) {
-        auVar54 = vsubps_avx((undefined1  [16])(param_1->m_particlesAabb).m_max.m_quad,
-                             (undefined1  [16])(param_1->m_particlesAabb).m_min.m_quad);
-        auVar88._0_8_ = auVar54._0_8_ & 0x7fffffff7fffffff;
-        auVar88._8_4_ = auVar54._8_4_ & 0x7fffffff;
-        auVar88._12_4_ = auVar54._12_4_ & 0x7fffffff;
-        auVar92 = vpshufd_avx(auVar88,0);
-        auVar14 = vpshufd_avx(auVar88,0x55);
-        auVar92 = vpmaxsd_avx(auVar92,auVar14);
-        in_ZMM3 = ZEXT1664(auVar92);
-        auVar14 = vpshufd_avx(auVar88,0xaa);
-        auVar92 = vpmaxsd_avx(auVar14,auVar92);
-        auVar92 = vcmpps_avx(auVar92,auVar88,2);
-        uVar48 = vmovmskps_avx(auVar92);
-        auVar92 = vpshufb_avx(auVar54,*(undefined1 (*) [16])
+    if ((options->m_displayVolumeTransforms).m_bool != '\0') {
+      fVar73 = 1.0;
+      bVar12 = hkAabb::isValid(&simCloth->m_particlesAabb);
+      phVar28 = local_178;
+      if (bVar12) {
+        auVar37 = vsubps_avx((undefined1  [16])(simCloth->m_particlesAabb).m_max.m_quad,
+                             (undefined1  [16])(simCloth->m_particlesAabb).m_min.m_quad);
+        auVar71._0_8_ = auVar37._0_8_ & 0x7fffffff7fffffff;
+        auVar71._8_4_ = auVar37._8_4_ & 0x7fffffff;
+        auVar71._12_4_ = auVar37._12_4_ & 0x7fffffff;
+        auVar75 = vpshufd_avx(auVar71,0);
+        auVar9 = vpshufd_avx(auVar71,0x55);
+        auVar75 = vpmaxsd_avx(auVar75,auVar9);
+        in_ZMM3 = ZEXT1664(auVar75);
+        auVar9 = vpshufd_avx(auVar71,0xaa);
+        auVar75 = vpmaxsd_avx(auVar9,auVar75);
+        auVar75 = vcmpps_avx(auVar75,auVar71,2);
+        uVar31 = vmovmskps_avx(auVar75);
+        auVar75 = vpshufb_avx(auVar37,*(undefined1 (*) [16])
                                        (hkVector4f_indexToComponent32_SSE3 +
-                                       ((int)""[uVar48 & 7] << 2)));
-        fVar90 = auVar92._0_4_ * 0.5;
+                                       ((int)""[uVar31 & 7] << 2)));
+        fVar73 = auVar75._0_4_ * 0.5;
       }
-      fVar86 = in_ZMM3._0_4_;
-      if ((hkPackInt<14>)param_6 != (hkPackInt<14>)0x0) {
+      fVar69 = in_ZMM3._0_4_;
+      if ((hkPackInt<14>)viewer != (hkPackInt<14>)0x0) {
         local_188[0] = (uchar)(local_178->m_constraintId).m_value;
         local_184[0] = 0;
-        local_138._0_8_ = local_138._0_8_ ^ (ulonglong)(((uint)uVar18 ^ local_138._0_4_) & 0x3fff);
-        bVar16 = hkServerObjectSerializer::getOrCreateTypeStreamId
+        local_138._0_8_ = local_138._0_8_ ^ (ulonglong)(((uint)uVar13 ^ local_138._0_4_) & 0x3fff);
+        bVar11 = hkServerObjectSerializer::getOrCreateTypeStreamId
                            (*(hkServerObjectSerializer **)
-                             (*(longlong *)((longlong)param_6 + 0x38) + 0x38),
+                             (*(longlong *)((longlong)viewer + 0x38) + 0x38),
                             (Type *)&hclVdbConstraintDecorator::typeData);
-        uVar21 = hkPack::Pack<unsigned___int64,hkPack::hkPackInt<14>,unsigned_char,unsigned_short>
+        uVar16 = hkPack::Pack<unsigned___int64,hkPack::hkPackInt<14>,unsigned_char,unsigned_short>
                            ((hkPackInt<14> *)local_138,local_188,local_184);
-        fVar86 = in_ZMM3._0_4_;
-        phVar33 = (hclDefaultViewerColorScheme *)(((ulonglong)bVar16 << 0x26) + uVar21);
+        fVar69 = in_ZMM3._0_4_;
+        phVar20 = (hclDefaultViewerColorScheme *)(((ulonglong)bVar11 << 0x26) + uVar16);
       }
-      iVar31 = *(int *)&(param_1->m_constraintInstanceDatas).field_0x8;
-      if (0 < iVar31) {
-        puVar22 = *(uint **)&param_1->m_constraintInstanceDatas;
+      iVar18 = *(int *)&(simCloth->m_constraintInstanceDatas).field_0x8;
+      if (0 < iVar18) {
+        puVar17 = *(uint **)&simCloth->m_constraintInstanceDatas;
         do {
-          if (*puVar22 == (phVar41->m_constraintId).m_value) break;
-          phVar49 = (hclDefaultViewerColorScheme *)
-                    &((hkRotationImpl<float> *)&phVar49->_padding_)->field_0x1;
-          puVar22 = puVar22 + 4;
-        } while ((longlong)phVar49 < (longlong)iVar31);
+          if (*puVar17 == (phVar28->m_constraintId).m_value) break;
+          phVar32 = (hclDefaultViewerColorScheme *)
+                    &((hkRotationImpl<float> *)&phVar32->_padding_)->field_0x1;
+          puVar17 = puVar17 + 4;
+        } while ((longlong)phVar32 < (longlong)iVar18);
       }
 LAB_142d8509b:
       hkDebugDisplayHandler::displayFrame
-                (param_3,(ulong64)&pauStack_150,(hkTransformf *)phVar33,fVar86,
-                 (uint *)CONCAT44(uVar98,fVar90),0);
+                (handler,(ulong64)&pauStack_150,(hkTransformf *)phVar20,fVar69,
+                 (uint *)CONCAT44(uVar81,fVar73),0);
     }
     break;
   case HCL_CONSTRAINTSET_STANDARD_LINK_MX:
-    DVar10 = param_5->m_standardLinkDisplay;
-    if (DVar10 != DISPLAY_NONE) {
-      if ((hkPackInt<14>)param_6 != (hkPackInt<14>)0x0) {
-        phVar33 = &((hkRefPtr<hclClothContext> *)((longlong)param_6 + 0x58))->m_ptr->
+    DVar5 = options->m_standardLinkDisplay;
+    if (DVar5 != DISPLAY_NONE) {
+      if ((hkPackInt<14>)viewer != (hkPackInt<14>)0x0) {
+        phVar20 = &((hkRefPtr<hclClothContext> *)((longlong)viewer + 0x58))->m_ptr->
                    m_defaultColorScheme;
       }
-      phVar41 = local_178;
-      uStack_16c = getColor(hVar9,DVar10,phVar33);
-      if ((hkPackInt<14>)param_6 == (hkPackInt<14>)0x0) {
-        uVar48 = 0;
+      phVar28 = local_178;
+      uStack_16c = getColor(constraintType,DVar5,phVar20);
+      if ((hkPackInt<14>)viewer == (hkPackInt<14>)0x0) {
+        uVar31 = 0;
       }
       else {
-        uVar18 = hclViewer::getSimClothId(param_6,param_1);
-        uVar48 = (uint)uVar18;
-        phVar41 = local_178;
+        uVar13 = hclViewer::getSimClothId(viewer,simCloth);
+        uVar31 = (uint)uVar13;
+        phVar28 = local_178;
       }
-      iVar31 = (int)phVar41[1]._padding_;
-      local_168[0] = iVar31 * 4;
-      uStack_180 = *(int *)&phVar41[1].m_name.m_stringAndFlag + local_168[0];
-      if ((hkPackInt<14>)param_6 != (hkPackInt<14>)0x0) {
-        local_188[0] = (uchar)(phVar41->m_constraintId).m_value;
+      iVar18 = (int)phVar28[1]._padding_;
+      local_168[0] = iVar18 * 4;
+      uStack_180 = *(int *)&phVar28[1].m_name.m_stringAndFlag + local_168[0];
+      if ((hkPackInt<14>)viewer != (hkPackInt<14>)0x0) {
+        local_188[0] = (uchar)(phVar28->m_constraintId).m_value;
         local_184[0] = 0;
         local_160 = (hkPackInt<14>)
-                    ((ulonglong)local_160 ^ (ulonglong)((uVar48 ^ local_160.m_value) & 0x3fff));
-        bVar16 = hkServerObjectSerializer::getOrCreateTypeStreamId
+                    ((ulonglong)local_160 ^ (ulonglong)((uVar31 ^ local_160.m_value) & 0x3fff));
+        bVar11 = hkServerObjectSerializer::getOrCreateTypeStreamId
                            (*(hkServerObjectSerializer **)
-                             (*(longlong *)((longlong)param_6 + 0x38) + 0x38),
+                             (*(longlong *)((longlong)viewer + 0x38) + 0x38),
                             (Type *)&hclVdbConstraintDecorator::typeData);
-        uVar21 = hkPack::Pack<unsigned___int64,hkPack::hkPackInt<14>,unsigned_char,unsigned_short>
+        uVar16 = hkPack::Pack<unsigned___int64,hkPack::hkPackInt<14>,unsigned_char,unsigned_short>
                            (&local_160,local_188,local_184);
-        phVar49 = (hclDefaultViewerColorScheme *)(((ulonglong)bVar16 << 0x26) + uVar21);
-        phVar41 = local_178;
+        phVar32 = (hclDefaultViewerColorScheme *)(((ulonglong)bVar11 << 0x26) + uVar16);
+        phVar28 = local_178;
       }
-      local_138._0_8_ = (longlong)iVar31;
-      if (0 < iVar31) {
+      local_138._0_8_ = (longlong)iVar18;
+      if (0 < iVar18) {
         local_160 = (hkPackInt<14>)0x0;
         do {
-          iVar31 = 0;
-          pBVar43 = (Batch *)((longlong)local_160 * 0x40 + phVar41[1]._padding_);
-          puVar35 = pBVar43->m_particlesB;
+          iVar18 = 0;
+          batch_03 = (Batch *)((longlong)local_160 * 0x40 + phVar28[1]._padding_);
+          puVar22 = batch_03->m_particlesB;
           do {
-            pBVar23 = pBVar43;
-            iVar42 = iVar31;
-            bVar17 = isDummyLink(pBVar43,iVar31);
-            if (!bVar17) {
-              pauVar39 = (undefined1 (*) [16])
-                         ((ulonglong)puVar35[-4] * 0x10 +
+            batch = batch_03;
+            iVar29 = iVar18;
+            bVar12 = isDummyLink(batch_03,iVar18);
+            if (!bVar12) {
+              pauVar26 = (undefined1 (*) [16])
+                         ((ulonglong)puVar22[-4] * 0x10 +
                          *(longlong *)&local_158->m_particlePositions);
-              pauVar38 = (undefined1 (*) [16])
-                         ((ulonglong)*puVar35 * 0x10 + *(longlong *)&local_158->m_particlePositions)
+              pauVar25 = (undefined1 (*) [16])
+                         ((ulonglong)*puVar22 * 0x10 + *(longlong *)&local_158->m_particlePositions)
               ;
-              getBatchLinkLength(pBVar23,iVar42);
-              if (DVar10 != DISPLAY_NONE) {
-                if ((DVar10 != DISPLAY_ORDER) && (DVar10 == DISPLAY_STRETCH)) {
-                  auVar92 = vsubps_avx(*pauVar38,*pauVar39);
-                  auVar92 = vdpps_avx(auVar92,auVar92,0x7f);
-                  auVar14 = vrsqrtps_avx(auVar92);
-                  auVar51._0_12_ = ZEXT412(0);
-                  auVar51._12_4_ = 0;
-                  vcmpps_avx(auVar92,auVar51,2);
-                  auVar75._0_4_ = auVar14._0_4_ * auVar92._0_4_ * auVar14._0_4_;
-                  auVar75._4_4_ = auVar14._4_4_ * auVar92._4_4_ * auVar14._4_4_;
-                  auVar75._8_4_ = auVar14._8_4_ * auVar92._8_4_ * auVar14._8_4_;
-                  auVar75._12_4_ = auVar14._12_4_ * auVar92._12_4_ * auVar14._12_4_;
-                  vsubps_avx((undefined1  [16])hkMath::hkSse_floatThree,auVar75);
+              getBatchLinkLength(batch,iVar29);
+              if (DVar5 != DISPLAY_NONE) {
+                if ((DVar5 != DISPLAY_ORDER) && (DVar5 == DISPLAY_STRETCH)) {
+                  auVar75 = vsubps_avx(*pauVar25,*pauVar26);
+                  auVar75 = vdpps_avx(auVar75,auVar75,0x7f);
+                  auVar9 = vrsqrtps_avx(auVar75);
+                  auVar34._0_12_ = ZEXT412(0);
+                  auVar34._12_4_ = 0;
+                  vcmpps_avx(auVar75,auVar34,2);
+                  auVar58._0_4_ = auVar9._0_4_ * auVar75._0_4_ * auVar9._0_4_;
+                  auVar58._4_4_ = auVar9._4_4_ * auVar75._4_4_ * auVar9._4_4_;
+                  auVar58._8_4_ = auVar9._8_4_ * auVar75._8_4_ * auVar9._8_4_;
+                  auVar58._12_4_ = auVar9._12_4_ * auVar75._12_4_ * auVar9._12_4_;
+                  vsubps_avx((undefined1  [16])hkMath::hkSse_floatThree,auVar58);
                 }
-                (**(code **)(*(longlong *)param_3 + 0xb0))(param_3,local_184,phVar49);
+                (**(code **)(*(longlong *)handler + 0xb0))(handler,local_184,phVar32);
               }
             }
-            iVar31 = iVar31 + 1;
-            puVar35 = puVar35 + 1;
-            phVar49 = (hclDefaultViewerColorScheme *)
-                      &((hkRotationImpl<float> *)&phVar49->_padding_)->field_0x1;
-          } while (iVar31 < 4);
+            iVar18 = iVar18 + 1;
+            puVar22 = puVar22 + 1;
+            phVar32 = (hclDefaultViewerColorScheme *)
+                      &((hkRotationImpl<float> *)&phVar32->_padding_)->field_0x1;
+          } while (iVar18 < 4);
           local_160 = (hkPackInt<14>)((longlong)local_160 + 1);
-          phVar41 = local_178;
+          phVar28 = local_178;
         } while ((longlong)local_160 < (longlong)local_138._0_8_);
       }
-      uVar32 = 0;
-      uVar37 = uVar32;
+      uVar19 = 0;
+      uVar24 = uVar19;
       if (0 < *(int *)&local_178[1].m_name.m_stringAndFlag) {
         do {
-          pSVar24 = (Single *)(uVar32 * 0x10 + local_178[1]._padding_);
-          pauVar39 = (undefined1 (*) [16])
-                     ((ulonglong)pSVar24->m_particleA * 0x10 +
+          single_00 = (Single *)(uVar19 * 0x10 + local_178[1]._padding_);
+          pauVar26 = (undefined1 (*) [16])
+                     ((ulonglong)single_00->m_particleA * 0x10 +
                      *(longlong *)&local_158->m_particlePositions);
-          pauVar38 = (undefined1 (*) [16])
-                     ((ulonglong)pSVar24->m_particleB * 0x10 +
+          pauVar25 = (undefined1 (*) [16])
+                     ((ulonglong)single_00->m_particleB * 0x10 +
                      *(longlong *)&local_158->m_particlePositions);
-          getSingleLinkLength(pSVar24);
-          if (DVar10 != DISPLAY_NONE) {
-            if ((DVar10 != DISPLAY_ORDER) && (DVar10 == DISPLAY_STRETCH)) {
-              auVar92 = vsubps_avx(*pauVar38,*pauVar39);
-              auVar92 = vdpps_avx(auVar92,auVar92,0x7f);
-              auVar14 = vrsqrtps_avx(auVar92);
-              auVar52._0_12_ = ZEXT412(0);
-              auVar52._12_4_ = 0;
-              vcmpps_avx(auVar92,auVar52,2);
-              auVar76._0_4_ = auVar14._0_4_ * auVar92._0_4_ * auVar14._0_4_;
-              auVar76._4_4_ = auVar14._4_4_ * auVar92._4_4_ * auVar14._4_4_;
-              auVar76._8_4_ = auVar14._8_4_ * auVar92._8_4_ * auVar14._8_4_;
-              auVar76._12_4_ = auVar14._12_4_ * auVar92._12_4_ * auVar14._12_4_;
-              vsubps_avx((undefined1  [16])hkMath::hkSse_floatThree,auVar76);
+          getSingleLinkLength(single_00);
+          if (DVar5 != DISPLAY_NONE) {
+            if ((DVar5 != DISPLAY_ORDER) && (DVar5 == DISPLAY_STRETCH)) {
+              auVar75 = vsubps_avx(*pauVar25,*pauVar26);
+              auVar75 = vdpps_avx(auVar75,auVar75,0x7f);
+              auVar9 = vrsqrtps_avx(auVar75);
+              auVar35._0_12_ = ZEXT412(0);
+              auVar35._12_4_ = 0;
+              vcmpps_avx(auVar75,auVar35,2);
+              auVar59._0_4_ = auVar9._0_4_ * auVar75._0_4_ * auVar9._0_4_;
+              auVar59._4_4_ = auVar9._4_4_ * auVar75._4_4_ * auVar9._4_4_;
+              auVar59._8_4_ = auVar9._8_4_ * auVar75._8_4_ * auVar9._8_4_;
+              auVar59._12_4_ = auVar9._12_4_ * auVar75._12_4_ * auVar9._12_4_;
+              vsubps_avx((undefined1  [16])hkMath::hkSse_floatThree,auVar59);
             }
-            (**(code **)(*(longlong *)param_3 + 0xb0))(param_3,local_168,phVar49);
+            (**(code **)(*(longlong *)handler + 0xb0))(handler,local_168,phVar32);
           }
-          uVar48 = (int)uVar37 + 1;
-          uVar32 = uVar32 + 1;
-          phVar49 = (hclDefaultViewerColorScheme *)
-                    &((hkRotationImpl<float> *)&phVar49->_padding_)->field_0x1;
-          uVar37 = (ulonglong)uVar48;
-        } while ((int)uVar48 < *(int *)&local_178[1].m_name.m_stringAndFlag);
+          uVar31 = (int)uVar24 + 1;
+          uVar19 = uVar19 + 1;
+          phVar32 = (hclDefaultViewerColorScheme *)
+                    &((hkRotationImpl<float> *)&phVar32->_padding_)->field_0x1;
+          uVar24 = (ulonglong)uVar31;
+        } while ((int)uVar31 < *(int *)&local_178[1].m_name.m_stringAndFlag);
       }
     }
     break;
   case HCL_CONSTRAINTSET_BEND_LINK_MX:
-    DVar10 = param_5->m_bendLinkDisplay;
-    if (DVar10 != DISPLAY_NONE) {
-      if ((hkPackInt<14>)param_6 != (hkPackInt<14>)0x0) {
-        phVar33 = &((hkRefPtr<hclClothContext> *)((longlong)param_6 + 0x58))->m_ptr->
+    DVar5 = options->m_bendLinkDisplay;
+    if (DVar5 != DISPLAY_NONE) {
+      if ((hkPackInt<14>)viewer != (hkPackInt<14>)0x0) {
+        phVar20 = &((hkRefPtr<hclClothContext> *)((longlong)viewer + 0x58))->m_ptr->
                    m_defaultColorScheme;
       }
-      phVar41 = local_178;
-      uStack_16c = getColor(hVar9,DVar10,phVar33);
-      if ((hkPackInt<14>)param_6 == (hkPackInt<14>)0x0) {
-        uVar48 = 0;
+      phVar28 = local_178;
+      uStack_16c = getColor(constraintType,DVar5,phVar20);
+      if ((hkPackInt<14>)viewer == (hkPackInt<14>)0x0) {
+        uVar31 = 0;
       }
       else {
-        uVar18 = hclViewer::getSimClothId(param_6,param_1);
-        uVar48 = (uint)uVar18;
-        phVar41 = local_178;
+        uVar13 = hclViewer::getSimClothId(viewer,simCloth);
+        uVar31 = (uint)uVar13;
+        phVar28 = local_178;
       }
-      iVar31 = (int)phVar41[1]._padding_;
-      local_168[0] = iVar31 * 0x10;
-      uStack_180 = *(int *)&phVar41[1].m_name.m_stringAndFlag + local_168[0];
-      if ((hkPackInt<14>)param_6 != (hkPackInt<14>)0x0) {
-        local_188[0] = (uchar)(phVar41->m_constraintId).m_value;
+      iVar18 = (int)phVar28[1]._padding_;
+      local_168[0] = iVar18 * 0x10;
+      uStack_180 = *(int *)&phVar28[1].m_name.m_stringAndFlag + local_168[0];
+      if ((hkPackInt<14>)viewer != (hkPackInt<14>)0x0) {
+        local_188[0] = (uchar)(phVar28->m_constraintId).m_value;
         local_184[0] = 0;
         local_160 = (hkPackInt<14>)
-                    ((ulonglong)local_160 ^ (ulonglong)((uVar48 ^ local_160.m_value) & 0x3fff));
-        phVar11 = *(hkServerObjectSerializer **)(*(longlong *)((longlong)param_6 + 0x38) + 0x38);
-        uVar21 = hkPack::Pack<unsigned___int64,hkPack::hkPackInt<14>,unsigned_char,unsigned_short>
+                    ((ulonglong)local_160 ^ (ulonglong)((uVar31 ^ local_160.m_value) & 0x3fff));
+        phVar6 = *(hkServerObjectSerializer **)(*(longlong *)((longlong)viewer + 0x38) + 0x38);
+        uVar16 = hkPack::Pack<unsigned___int64,hkPack::hkPackInt<14>,unsigned_char,unsigned_short>
                            (&local_160,local_188,local_184);
-        bVar16 = hkServerObjectSerializer::getOrCreateTypeStreamId
-                           (phVar11,(Type *)&hclVdbConstraintDecorator::typeData);
-        phVar49 = (hclDefaultViewerColorScheme *)(uVar21 + ((ulonglong)bVar16 << 0x26));
-        phVar41 = local_178;
+        bVar11 = hkServerObjectSerializer::getOrCreateTypeStreamId
+                           (phVar6,(Type *)&hclVdbConstraintDecorator::typeData);
+        phVar32 = (hclDefaultViewerColorScheme *)(uVar16 + ((ulonglong)bVar11 << 0x26));
+        phVar28 = local_178;
       }
-      local_138._0_8_ = (longlong)iVar31;
-      if (0 < iVar31) {
+      local_138._0_8_ = (longlong)iVar18;
+      if (0 < iVar18) {
         local_160 = (hkPackInt<14>)0x0;
         do {
-          iVar31 = 0;
-          pBVar45 = (Batch *)((longlong)local_160 * 0x1c0 + phVar41[1]._padding_);
-          puVar35 = pBVar45->m_particlesB;
+          iVar18 = 0;
+          batch_05 = (Batch *)((longlong)local_160 * 0x1c0 + phVar28[1]._padding_);
+          puVar22 = batch_05->m_particlesB;
           do {
-            pBVar27 = pBVar45;
-            iVar42 = iVar31;
-            bVar17 = isDummyLink(pBVar45,iVar31);
-            if (!bVar17) {
-              pauVar39 = (undefined1 (*) [16])
-                         ((ulonglong)puVar35[-0x10] * 0x10 +
+            batch_01 = batch_05;
+            iVar29 = iVar18;
+            bVar12 = isDummyLink(batch_05,iVar18);
+            if (!bVar12) {
+              pauVar26 = (undefined1 (*) [16])
+                         ((ulonglong)puVar22[-0x10] * 0x10 +
                          *(longlong *)&local_158->m_particlePositions);
-              pauVar38 = (undefined1 (*) [16])
-                         ((ulonglong)*puVar35 * 0x10 + *(longlong *)&local_158->m_particlePositions)
+              pauVar25 = (undefined1 (*) [16])
+                         ((ulonglong)*puVar22 * 0x10 + *(longlong *)&local_158->m_particlePositions)
               ;
-              getBatchLinkLength(pBVar27,iVar42);
-              if (DVar10 != DISPLAY_NONE) {
-                if ((DVar10 != DISPLAY_ORDER) && (DVar10 == DISPLAY_STRETCH)) {
-                  auVar92 = vsubps_avx(*pauVar38,*pauVar39);
-                  auVar92 = vdpps_avx(auVar92,auVar92,0x7f);
-                  auVar14 = vrsqrtps_avx(auVar92);
-                  auVar57._0_12_ = ZEXT412(0);
-                  auVar57._12_4_ = 0;
-                  vcmpps_avx(auVar92,auVar57,2);
-                  auVar81._0_4_ = auVar14._0_4_ * auVar92._0_4_ * auVar14._0_4_;
-                  auVar81._4_4_ = auVar14._4_4_ * auVar92._4_4_ * auVar14._4_4_;
-                  auVar81._8_4_ = auVar14._8_4_ * auVar92._8_4_ * auVar14._8_4_;
-                  auVar81._12_4_ = auVar14._12_4_ * auVar92._12_4_ * auVar14._12_4_;
-                  vsubps_avx((undefined1  [16])hkMath::hkSse_floatThree,auVar81);
+              getBatchLinkLength(batch_01,iVar29);
+              if (DVar5 != DISPLAY_NONE) {
+                if ((DVar5 != DISPLAY_ORDER) && (DVar5 == DISPLAY_STRETCH)) {
+                  auVar75 = vsubps_avx(*pauVar25,*pauVar26);
+                  auVar75 = vdpps_avx(auVar75,auVar75,0x7f);
+                  auVar9 = vrsqrtps_avx(auVar75);
+                  auVar40._0_12_ = ZEXT412(0);
+                  auVar40._12_4_ = 0;
+                  vcmpps_avx(auVar75,auVar40,2);
+                  auVar64._0_4_ = auVar9._0_4_ * auVar75._0_4_ * auVar9._0_4_;
+                  auVar64._4_4_ = auVar9._4_4_ * auVar75._4_4_ * auVar9._4_4_;
+                  auVar64._8_4_ = auVar9._8_4_ * auVar75._8_4_ * auVar9._8_4_;
+                  auVar64._12_4_ = auVar9._12_4_ * auVar75._12_4_ * auVar9._12_4_;
+                  vsubps_avx((undefined1  [16])hkMath::hkSse_floatThree,auVar64);
                 }
-                (**(code **)(*(longlong *)param_3 + 0xb0))(param_3,local_184,phVar49);
+                (**(code **)(*(longlong *)handler + 0xb0))(handler,local_184,phVar32);
               }
             }
-            iVar31 = iVar31 + 1;
-            puVar35 = puVar35 + 1;
-            phVar49 = (hclDefaultViewerColorScheme *)
-                      &((hkRotationImpl<float> *)&phVar49->_padding_)->field_0x1;
-          } while (iVar31 < 0x10);
+            iVar18 = iVar18 + 1;
+            puVar22 = puVar22 + 1;
+            phVar32 = (hclDefaultViewerColorScheme *)
+                      &((hkRotationImpl<float> *)&phVar32->_padding_)->field_0x1;
+          } while (iVar18 < 0x10);
           local_160 = (hkPackInt<14>)((longlong)local_160 + 1);
-          phVar41 = local_178;
+          phVar28 = local_178;
         } while ((longlong)local_160 < (longlong)local_138._0_8_);
       }
-      uVar32 = 0;
-      uVar37 = uVar32;
+      uVar19 = 0;
+      uVar24 = uVar19;
       if (0 < *(int *)&local_178[1].m_name.m_stringAndFlag) {
         do {
-          pSVar28 = (Single *)(uVar32 * 0x1c + local_178[1]._padding_);
-          pauVar39 = (undefined1 (*) [16])
-                     ((ulonglong)pSVar28->m_particleA * 0x10 +
+          single_01 = (Single *)(uVar19 * 0x1c + local_178[1]._padding_);
+          pauVar26 = (undefined1 (*) [16])
+                     ((ulonglong)single_01->m_particleA * 0x10 +
                      *(longlong *)&local_158->m_particlePositions);
-          pauVar38 = (undefined1 (*) [16])
-                     ((ulonglong)pSVar28->m_particleB * 0x10 +
+          pauVar25 = (undefined1 (*) [16])
+                     ((ulonglong)single_01->m_particleB * 0x10 +
                      *(longlong *)&local_158->m_particlePositions);
-          getSingleLinkLength(pSVar28);
-          if (DVar10 != DISPLAY_NONE) {
-            if ((DVar10 != DISPLAY_ORDER) && (DVar10 == DISPLAY_STRETCH)) {
-              auVar92 = vsubps_avx(*pauVar38,*pauVar39);
-              auVar92 = vdpps_avx(auVar92,auVar92,0x7f);
-              auVar14 = vrsqrtps_avx(auVar92);
-              auVar58._0_12_ = ZEXT412(0);
-              auVar58._12_4_ = 0;
-              vcmpps_avx(auVar92,auVar58,2);
-              auVar82._0_4_ = auVar14._0_4_ * auVar92._0_4_ * auVar14._0_4_;
-              auVar82._4_4_ = auVar14._4_4_ * auVar92._4_4_ * auVar14._4_4_;
-              auVar82._8_4_ = auVar14._8_4_ * auVar92._8_4_ * auVar14._8_4_;
-              auVar82._12_4_ = auVar14._12_4_ * auVar92._12_4_ * auVar14._12_4_;
-              vsubps_avx((undefined1  [16])hkMath::hkSse_floatThree,auVar82);
+          getSingleLinkLength(single_01);
+          if (DVar5 != DISPLAY_NONE) {
+            if ((DVar5 != DISPLAY_ORDER) && (DVar5 == DISPLAY_STRETCH)) {
+              auVar75 = vsubps_avx(*pauVar25,*pauVar26);
+              auVar75 = vdpps_avx(auVar75,auVar75,0x7f);
+              auVar9 = vrsqrtps_avx(auVar75);
+              auVar41._0_12_ = ZEXT412(0);
+              auVar41._12_4_ = 0;
+              vcmpps_avx(auVar75,auVar41,2);
+              auVar65._0_4_ = auVar9._0_4_ * auVar75._0_4_ * auVar9._0_4_;
+              auVar65._4_4_ = auVar9._4_4_ * auVar75._4_4_ * auVar9._4_4_;
+              auVar65._8_4_ = auVar9._8_4_ * auVar75._8_4_ * auVar9._8_4_;
+              auVar65._12_4_ = auVar9._12_4_ * auVar75._12_4_ * auVar9._12_4_;
+              vsubps_avx((undefined1  [16])hkMath::hkSse_floatThree,auVar65);
             }
-            (**(code **)(*(longlong *)param_3 + 0xb0))(param_3,local_168,phVar49);
+            (**(code **)(*(longlong *)handler + 0xb0))(handler,local_168,phVar32);
           }
-          uVar48 = (int)uVar37 + 1;
-          uVar32 = uVar32 + 1;
-          phVar49 = (hclDefaultViewerColorScheme *)
-                    &((hkRotationImpl<float> *)&phVar49->_padding_)->field_0x1;
-          uVar37 = (ulonglong)uVar48;
-        } while ((int)uVar48 < *(int *)&local_178[1].m_name.m_stringAndFlag);
+          uVar31 = (int)uVar24 + 1;
+          uVar19 = uVar19 + 1;
+          phVar32 = (hclDefaultViewerColorScheme *)
+                    &((hkRotationImpl<float> *)&phVar32->_padding_)->field_0x1;
+          uVar24 = (ulonglong)uVar31;
+        } while ((int)uVar31 < *(int *)&local_178[1].m_name.m_stringAndFlag);
       }
     }
     break;
   case HCL_CONSTRAINTSET_STRETCH_LINK_MX:
-    DVar10 = param_5->m_stretchLinkDisplay;
-    if (DVar10 != DISPLAY_NONE) {
-      if ((hkPackInt<14>)param_6 != (hkPackInt<14>)0x0) {
-        phVar33 = &((hkRefPtr<hclClothContext> *)((longlong)param_6 + 0x58))->m_ptr->
+    DVar5 = options->m_stretchLinkDisplay;
+    if (DVar5 != DISPLAY_NONE) {
+      if ((hkPackInt<14>)viewer != (hkPackInt<14>)0x0) {
+        phVar20 = &((hkRefPtr<hclClothContext> *)((longlong)viewer + 0x58))->m_ptr->
                    m_defaultColorScheme;
       }
-      phVar41 = local_178;
-      uStack_180 = getColor(hVar9,DVar10,phVar33);
-      if ((hkPackInt<14>)param_6 == (hkPackInt<14>)0x0) {
-        uVar48 = 0;
+      phVar28 = local_178;
+      uStack_180 = getColor(constraintType,DVar5,phVar20);
+      if ((hkPackInt<14>)viewer == (hkPackInt<14>)0x0) {
+        uVar31 = 0;
       }
       else {
-        uVar18 = hclViewer::getSimClothId(param_6,param_1);
-        uVar48 = (uint)uVar18;
-        phVar41 = local_178;
+        uVar13 = hclViewer::getSimClothId(viewer,simCloth);
+        uVar31 = (uint)uVar13;
+        phVar28 = local_178;
       }
-      iVar31 = (int)phVar41[1]._padding_;
-      uStack_16c = iVar31 * 4;
-      local_168[0] = *(int *)&phVar41[1].m_name.m_stringAndFlag + uStack_16c;
-      phVar33 = phVar49;
-      if ((hkPackInt<14>)param_6 != (hkPackInt<14>)0x0) {
-        local_188[0] = (uchar)(phVar41->m_constraintId).m_value;
+      iVar18 = (int)phVar28[1]._padding_;
+      uStack_16c = iVar18 * 4;
+      local_168[0] = *(int *)&phVar28[1].m_name.m_stringAndFlag + uStack_16c;
+      phVar20 = phVar32;
+      if ((hkPackInt<14>)viewer != (hkPackInt<14>)0x0) {
+        local_188[0] = (uchar)(phVar28->m_constraintId).m_value;
         local_184[0] = 0;
-        local_138._0_8_ = local_138._0_8_ ^ (ulonglong)((uVar48 ^ local_138._0_4_) & 0x3fff);
-        bVar16 = hkServerObjectSerializer::getOrCreateTypeStreamId
+        local_138._0_8_ = local_138._0_8_ ^ (ulonglong)((uVar31 ^ local_138._0_4_) & 0x3fff);
+        bVar11 = hkServerObjectSerializer::getOrCreateTypeStreamId
                            (*(hkServerObjectSerializer **)
-                             (*(longlong *)((longlong)param_6 + 0x38) + 0x38),
+                             (*(longlong *)((longlong)viewer + 0x38) + 0x38),
                             (Type *)&hclVdbConstraintDecorator::typeData);
-        uVar21 = hkPack::Pack<unsigned___int64,hkPack::hkPackInt<14>,unsigned_char,unsigned_short>
+        uVar16 = hkPack::Pack<unsigned___int64,hkPack::hkPackInt<14>,unsigned_char,unsigned_short>
                            ((hkPackInt<14> *)local_138,local_188,local_184);
-        phVar41 = local_178;
-        phVar33 = (hclDefaultViewerColorScheme *)(((ulonglong)bVar16 << 0x26) + uVar21);
+        phVar28 = local_178;
+        phVar20 = (hclDefaultViewerColorScheme *)(((ulonglong)bVar11 << 0x26) + uVar16);
       }
-      auStack_128._0_8_ = (longlong)iVar31;
-      if (0 < iVar31) {
-        auVar14._8_8_ = 0;
-        auVar14._0_8_ = local_138._8_8_;
-        local_138 = auVar14 << 0x40;
+      auStack_128._0_8_ = (longlong)iVar18;
+      if (0 < iVar18) {
+        auVar9._8_8_ = 0;
+        auVar9._0_8_ = local_138._8_8_;
+        local_138 = auVar9 << 0x40;
         do {
-          iVar31 = 0;
-          pBVar47 = (Batch *)((longlong)phVar49 * 0x30 + phVar41[1]._padding_);
-          puVar35 = pBVar47->m_particlesB;
+          iVar18 = 0;
+          batch_06 = (Batch *)((longlong)phVar32 * 0x30 + phVar28[1]._padding_);
+          puVar22 = batch_06->m_particlesB;
           do {
-            pBVar29 = pBVar47;
-            iVar42 = iVar31;
-            bVar17 = isDummyLink(pBVar47,iVar31);
-            if (!bVar17) {
-              pauVar39 = (undefined1 (*) [16])
-                         ((ulonglong)puVar35[-4] * 0x10 +
+            batch_02 = batch_06;
+            iVar29 = iVar18;
+            bVar12 = isDummyLink(batch_06,iVar18);
+            if (!bVar12) {
+              pauVar26 = (undefined1 (*) [16])
+                         ((ulonglong)puVar22[-4] * 0x10 +
                          *(longlong *)&local_158->m_particlePositions);
-              pauVar38 = (undefined1 (*) [16])
-                         ((ulonglong)*puVar35 * 0x10 + *(longlong *)&local_158->m_particlePositions)
+              pauVar25 = (undefined1 (*) [16])
+                         ((ulonglong)*puVar22 * 0x10 + *(longlong *)&local_158->m_particlePositions)
               ;
-              getBatchLinkLength(pBVar29,iVar42);
-              if (DVar10 != DISPLAY_NONE) {
-                if ((DVar10 != DISPLAY_ORDER) && (DVar10 == DISPLAY_STRETCH)) {
-                  auVar92 = vsubps_avx(*pauVar38,*pauVar39);
-                  auVar92 = vdpps_avx(auVar92,auVar92,0x7f);
-                  auVar14 = vrsqrtps_avx(auVar92);
-                  auVar60._0_12_ = ZEXT412(0);
-                  auVar60._12_4_ = 0;
-                  vcmpps_avx(auVar92,auVar60,2);
-                  auVar84._0_4_ = auVar14._0_4_ * auVar92._0_4_ * auVar14._0_4_;
-                  auVar84._4_4_ = auVar14._4_4_ * auVar92._4_4_ * auVar14._4_4_;
-                  auVar84._8_4_ = auVar14._8_4_ * auVar92._8_4_ * auVar14._8_4_;
-                  auVar84._12_4_ = auVar14._12_4_ * auVar92._12_4_ * auVar14._12_4_;
-                  vsubps_avx((undefined1  [16])hkMath::hkSse_floatThree,auVar84);
+              getBatchLinkLength(batch_02,iVar29);
+              if (DVar5 != DISPLAY_NONE) {
+                if ((DVar5 != DISPLAY_ORDER) && (DVar5 == DISPLAY_STRETCH)) {
+                  auVar75 = vsubps_avx(*pauVar25,*pauVar26);
+                  auVar75 = vdpps_avx(auVar75,auVar75,0x7f);
+                  auVar9 = vrsqrtps_avx(auVar75);
+                  auVar43._0_12_ = ZEXT412(0);
+                  auVar43._12_4_ = 0;
+                  vcmpps_avx(auVar75,auVar43,2);
+                  auVar67._0_4_ = auVar9._0_4_ * auVar75._0_4_ * auVar9._0_4_;
+                  auVar67._4_4_ = auVar9._4_4_ * auVar75._4_4_ * auVar9._4_4_;
+                  auVar67._8_4_ = auVar9._8_4_ * auVar75._8_4_ * auVar9._8_4_;
+                  auVar67._12_4_ = auVar9._12_4_ * auVar75._12_4_ * auVar9._12_4_;
+                  vsubps_avx((undefined1  [16])hkMath::hkSse_floatThree,auVar67);
                 }
-                (**(code **)(*(longlong *)param_3 + 0xb0))(param_3,&pauStack_150,phVar33);
+                (**(code **)(*(longlong *)handler + 0xb0))(handler,&pauStack_150,phVar20);
               }
             }
-            iVar31 = iVar31 + 1;
-            puVar35 = puVar35 + 1;
-            phVar33 = (hclDefaultViewerColorScheme *)
-                      &((hkRotationImpl<float> *)&phVar33->_padding_)->field_0x1;
-          } while (iVar31 < 4);
-          phVar49 = (hclDefaultViewerColorScheme *)(local_138._0_8_ + 1);
-          local_138._0_8_ = phVar49;
-          phVar41 = local_178;
-        } while ((longlong)phVar49 < (longlong)auStack_128._0_8_);
+            iVar18 = iVar18 + 1;
+            puVar22 = puVar22 + 1;
+            phVar20 = (hclDefaultViewerColorScheme *)
+                      &((hkRotationImpl<float> *)&phVar20->_padding_)->field_0x1;
+          } while (iVar18 < 4);
+          phVar32 = (hclDefaultViewerColorScheme *)(local_138._0_8_ + 1);
+          local_138._0_8_ = phVar32;
+          phVar28 = local_178;
+        } while ((longlong)phVar32 < (longlong)auStack_128._0_8_);
       }
-      uVar32 = 0;
-      uVar37 = uVar32;
+      uVar19 = 0;
+      uVar24 = uVar19;
       if (0 < *(int *)&local_178[1].m_name.m_stringAndFlag) {
         do {
-          pSVar30 = (Single *)(uVar32 * 0x10 + local_178[1]._padding_);
-          pauVar39 = (undefined1 (*) [16])
-                     ((longlong)(int)pSVar30->m_particleA * 0x10 +
+          single_02 = (Single *)(uVar19 * 0x10 + local_178[1]._padding_);
+          pauVar26 = (undefined1 (*) [16])
+                     ((longlong)(int)single_02->m_particleA * 0x10 +
                      *(longlong *)&local_158->m_particlePositions);
-          pauVar38 = (undefined1 (*) [16])
-                     ((longlong)(int)pSVar30->m_particleB * 0x10 +
+          pauVar25 = (undefined1 (*) [16])
+                     ((longlong)(int)single_02->m_particleB * 0x10 +
                      *(longlong *)&local_158->m_particlePositions);
-          getSingleLinkLength(pSVar30);
-          if (DVar10 != DISPLAY_NONE) {
-            if ((DVar10 != DISPLAY_ORDER) && (DVar10 == DISPLAY_STRETCH)) {
-              auVar92 = vsubps_avx(*pauVar38,*pauVar39);
-              auVar92 = vdpps_avx(auVar92,auVar92,0x7f);
-              auVar14 = vrsqrtps_avx(auVar92);
-              auVar61._0_12_ = ZEXT412(0);
-              auVar61._12_4_ = 0;
-              vcmpps_avx(auVar92,auVar61,2);
-              auVar85._0_4_ = auVar92._0_4_ * auVar14._0_4_ * auVar14._0_4_;
-              auVar85._4_4_ = auVar92._4_4_ * auVar14._4_4_ * auVar14._4_4_;
-              auVar85._8_4_ = auVar92._8_4_ * auVar14._8_4_ * auVar14._8_4_;
-              auVar85._12_4_ = auVar92._12_4_ * auVar14._12_4_ * auVar14._12_4_;
-              vsubps_avx((undefined1  [16])hkMath::hkSse_floatThree,auVar85);
+          getSingleLinkLength(single_02);
+          if (DVar5 != DISPLAY_NONE) {
+            if ((DVar5 != DISPLAY_ORDER) && (DVar5 == DISPLAY_STRETCH)) {
+              auVar75 = vsubps_avx(*pauVar25,*pauVar26);
+              auVar75 = vdpps_avx(auVar75,auVar75,0x7f);
+              auVar9 = vrsqrtps_avx(auVar75);
+              auVar44._0_12_ = ZEXT412(0);
+              auVar44._12_4_ = 0;
+              vcmpps_avx(auVar75,auVar44,2);
+              auVar68._0_4_ = auVar75._0_4_ * auVar9._0_4_ * auVar9._0_4_;
+              auVar68._4_4_ = auVar75._4_4_ * auVar9._4_4_ * auVar9._4_4_;
+              auVar68._8_4_ = auVar75._8_4_ * auVar9._8_4_ * auVar9._8_4_;
+              auVar68._12_4_ = auVar75._12_4_ * auVar9._12_4_ * auVar9._12_4_;
+              vsubps_avx((undefined1  [16])hkMath::hkSse_floatThree,auVar68);
             }
-            (**(code **)(*(longlong *)param_3 + 0xb0))(param_3,&pauStack_150,phVar33);
+            (**(code **)(*(longlong *)handler + 0xb0))(handler,&pauStack_150,phVar20);
           }
-          uVar48 = (int)uVar37 + 1;
-          uVar32 = uVar32 + 1;
-          phVar33 = (hclDefaultViewerColorScheme *)
-                    &((hkRotationImpl<float> *)&phVar33->_padding_)->field_0x1;
-          uVar37 = (ulonglong)uVar48;
-        } while ((int)uVar48 < *(int *)&local_178[1].m_name.m_stringAndFlag);
+          uVar31 = (int)uVar24 + 1;
+          uVar19 = uVar19 + 1;
+          phVar20 = (hclDefaultViewerColorScheme *)
+                    &((hkRotationImpl<float> *)&phVar20->_padding_)->field_0x1;
+          uVar24 = (ulonglong)uVar31;
+        } while ((int)uVar31 < *(int *)&local_178[1].m_name.m_stringAndFlag);
       }
     }
     break;
   case HCL_CONSTRAINTSET_BEND_STIFFNESS_MX:
     if (local_148->m_bendStiffnessDisplay != DISPLAY_NONE) {
-      if ((hkPackInt<14>)param_6 != (hkPackInt<14>)0x0) {
-        phVar33 = &((hkRefPtr<hclClothContext> *)((longlong)param_6 + 0x58))->m_ptr->
+      if ((hkPackInt<14>)viewer != (hkPackInt<14>)0x0) {
+        phVar20 = &((hkRefPtr<hclClothContext> *)((longlong)viewer + 0x58))->m_ptr->
                    m_defaultColorScheme;
       }
-      pDVar40 = local_148;
-      phVar41 = local_178;
-      uStack_16c = getColor(hVar9,local_148->m_bendStiffnessDisplay,phVar33);
-      iVar31 = (int)phVar41[1]._padding_;
-      iVar42 = iVar31 * 0x10;
-      uStack_180 = *(int *)&phVar41[1].m_name.m_stringAndFlag + iVar42;
-      phVar33 = phVar49;
-      local_168[0] = iVar42;
-      if ((hkPackInt<14>)param_6 != (hkPackInt<14>)0x0) {
-        local_188[0] = (uchar)(phVar41->m_constraintId).m_value;
+      pDVar27 = local_148;
+      phVar28 = local_178;
+      uStack_16c = getColor(constraintType,local_148->m_bendStiffnessDisplay,phVar20);
+      iVar18 = (int)phVar28[1]._padding_;
+      iVar29 = iVar18 * 0x10;
+      uStack_180 = *(int *)&phVar28[1].m_name.m_stringAndFlag + iVar29;
+      phVar20 = phVar32;
+      local_168[0] = iVar29;
+      if ((hkPackInt<14>)viewer != (hkPackInt<14>)0x0) {
+        local_188[0] = (uchar)(phVar28->m_constraintId).m_value;
         local_184[0] = 0;
         local_160 = (hkPackInt<14>)
-                    ((ulonglong)local_160 ^ (ulonglong)(((uint)uVar18 ^ local_160.m_value) & 0x3fff)
+                    ((ulonglong)local_160 ^ (ulonglong)(((uint)uVar13 ^ local_160.m_value) & 0x3fff)
                     );
-        phVar11 = *(hkServerObjectSerializer **)(*(longlong *)((longlong)param_6 + 0x38) + 0x38);
-        uVar21 = hkPack::Pack<unsigned___int64,hkPack::hkPackInt<14>,unsigned_char,unsigned_short>
+        phVar6 = *(hkServerObjectSerializer **)(*(longlong *)((longlong)viewer + 0x38) + 0x38);
+        uVar16 = hkPack::Pack<unsigned___int64,hkPack::hkPackInt<14>,unsigned_char,unsigned_short>
                            (&local_160,local_188,local_184);
-        bVar16 = hkServerObjectSerializer::getOrCreateTypeStreamId
-                           (phVar11,(Type *)&hclVdbConstraintDecorator::typeData);
-        pDVar40 = local_148;
-        phVar41 = local_178;
-        phVar33 = (hclDefaultViewerColorScheme *)(uVar21 + ((ulonglong)bVar16 << 0x26));
+        bVar11 = hkServerObjectSerializer::getOrCreateTypeStreamId
+                           (phVar6,(Type *)&hclVdbConstraintDecorator::typeData);
+        pDVar27 = local_148;
+        phVar28 = local_178;
+        phVar20 = (hclDefaultViewerColorScheme *)(uVar16 + ((ulonglong)bVar11 << 0x26));
       }
-      local_138._0_8_ = (longlong)iVar31;
-      auVar95 = ZEXT1664((undefined1  [16])hkMath::hkSse_floatThree);
-      if (0 < iVar31) {
-        auVar92._8_8_ = 0;
-        auVar92._0_8_ = auStack_128._8_8_;
-        auStack_128 = auVar92 << 0x40;
+      local_138._0_8_ = (longlong)iVar18;
+      auVar78 = ZEXT1664((undefined1  [16])hkMath::hkSse_floatThree);
+      if (0 < iVar18) {
+        auVar75._8_8_ = 0;
+        auVar75._0_8_ = auStack_128._8_8_;
+        auStack_128 = auVar75 << 0x40;
         do {
-          iVar31 = 0;
-          pfVar46 = (float *)((longlong)&phVar49->m_constraintTransitionColor + phVar41[1]._padding_
+          iVar18 = 0;
+          pfVar30 = (float *)((longlong)&phVar32->m_constraintTransitionColor + phVar28[1]._padding_
                              );
-          puVar35 = (ushort *)
-                    ((longlong)&phVar49[6].m_constraintTransitionColor + phVar41[1]._padding_);
+          puVar22 = (ushort *)
+                    ((longlong)&phVar32[6].m_constraintTransitionColor + phVar28[1]._padding_);
           do {
-            if (pfVar46[0x30] != 0.0) {
-              fVar90 = pfVar46[-0x10];
-              fVar86 = *pfVar46;
-              lVar36 = *(longlong *)&local_158->m_particlePositions;
-              DVar10 = pDVar40->m_bendStiffnessDisplay;
-              pauVar38 = (undefined1 (*) [16])((ulonglong)puVar35[-0x10] * 0x10 + lVar36);
-              pfVar4 = (float *)(lVar36 + (ulonglong)puVar35[-0x30] * 0x10);
-              local_160 = (hkPackInt<14>)((ulonglong)*puVar35 * 0x10 + lVar36);
-              auVar92 = *pauVar38;
-              auVar96._0_12_ = ZEXT812(0);
-              auVar96._12_4_ = 0;
-              auVar97 = ZEXT1664(auVar96);
-              auVar14 = *(undefined1 (*) [16])local_160;
-              pfVar5 = (float *)(lVar36 + (ulonglong)puVar35[-0x20] * 0x10);
-              fVar7 = pfVar46[0x10];
-              fVar8 = pfVar46[0x20];
-              auVar93._0_4_ =
-                   fVar90 * *pfVar4 + fVar86 * *pfVar5 + fVar7 * auVar92._0_4_ +
-                   fVar8 * auVar14._0_4_;
-              auVar93._4_4_ =
-                   fVar90 * pfVar4[1] + fVar86 * pfVar5[1] + fVar7 * auVar92._4_4_ +
-                   fVar8 * auVar14._4_4_;
-              auVar93._8_4_ =
-                   fVar90 * pfVar4[2] + fVar86 * pfVar5[2] + fVar7 * auVar92._8_4_ +
-                   fVar8 * auVar14._8_4_;
-              auVar93._12_4_ =
-                   fVar90 * pfVar4[3] + fVar86 * pfVar5[3] + fVar7 * auVar92._12_4_ +
-                   fVar8 * auVar14._12_4_;
-              auVar54 = vdpps_avx(auVar93,auVar93,0x7f);
-              auVar78 = vrsqrtps_avx(auVar54);
-              auVar66._0_4_ = auVar54._0_4_ * auVar78._0_4_ * auVar78._0_4_;
-              auVar66._4_4_ = auVar54._4_4_ * auVar78._4_4_ * auVar78._4_4_;
-              auVar66._8_4_ = auVar54._8_4_ * auVar78._8_4_ * auVar78._8_4_;
-              auVar66._12_4_ = auVar54._12_4_ * auVar78._12_4_ * auVar78._12_4_;
-              vsubps_avx(auVar95._0_16_,auVar66);
-              auStack_108._0_4_ = auVar14._0_4_ + auVar93._0_4_;
-              auStack_108._4_4_ = auVar14._4_4_ + auVar93._4_4_;
-              auStack_108._8_4_ = auVar14._8_4_ + auVar93._8_4_;
-              auStack_108._12_4_ = auVar14._12_4_ + auVar93._12_4_;
-              vcmpps_avx(auVar54,auVar96,2);
-              auStack_118._0_4_ = auVar92._0_4_ + auVar93._0_4_;
-              auStack_118._4_4_ = auVar92._4_4_ + auVar93._4_4_;
-              auStack_118._8_4_ = auVar92._8_4_ + auVar93._8_4_;
-              auStack_118._12_4_ = auVar92._12_4_ + auVar93._12_4_;
-              if (DVar10 != DISPLAY_NONE) {
-                if ((DVar10 != DISPLAY_ORDER) && (DVar10 == DISPLAY_STRETCH)) {
-                  auVar92 = vsubps_avx(auVar14,auVar92);
-                  auVar92 = vdpps_avx(auVar92,auVar92,0x7f);
-                  auVar14 = vrsqrtps_avx(auVar92);
-                  auVar67._0_4_ = auVar14._0_4_ * auVar92._0_4_ * auVar14._0_4_;
-                  auVar67._4_4_ = auVar14._4_4_ * auVar92._4_4_ * auVar14._4_4_;
-                  auVar67._8_4_ = auVar14._8_4_ * auVar92._8_4_ * auVar14._8_4_;
-                  auVar67._12_4_ = auVar14._12_4_ * auVar92._12_4_ * auVar14._12_4_;
-                  vsubps_avx(auVar95._0_16_,auVar67);
-                  vcmpps_avx(auVar92,auVar96,2);
+            if (pfVar30[0x30] != 0.0) {
+              fVar73 = pfVar30[-0x10];
+              fVar69 = *pfVar30;
+              lVar23 = *(longlong *)&local_158->m_particlePositions;
+              DVar5 = pDVar27->m_bendStiffnessDisplay;
+              pauVar25 = (undefined1 (*) [16])((ulonglong)puVar22[-0x10] * 0x10 + lVar23);
+              pfVar1 = (float *)(lVar23 + (ulonglong)puVar22[-0x30] * 0x10);
+              local_160 = (hkPackInt<14>)((ulonglong)*puVar22 * 0x10 + lVar23);
+              auVar75 = *pauVar25;
+              auVar79._0_12_ = ZEXT812(0);
+              auVar79._12_4_ = 0;
+              auVar80 = ZEXT1664(auVar79);
+              auVar9 = *(undefined1 (*) [16])local_160;
+              pfVar2 = (float *)(lVar23 + (ulonglong)puVar22[-0x20] * 0x10);
+              fVar3 = pfVar30[0x10];
+              fVar4 = pfVar30[0x20];
+              auVar76._0_4_ =
+                   fVar73 * *pfVar1 + fVar69 * *pfVar2 + fVar3 * auVar75._0_4_ +
+                   fVar4 * auVar9._0_4_;
+              auVar76._4_4_ =
+                   fVar73 * pfVar1[1] + fVar69 * pfVar2[1] + fVar3 * auVar75._4_4_ +
+                   fVar4 * auVar9._4_4_;
+              auVar76._8_4_ =
+                   fVar73 * pfVar1[2] + fVar69 * pfVar2[2] + fVar3 * auVar75._8_4_ +
+                   fVar4 * auVar9._8_4_;
+              auVar76._12_4_ =
+                   fVar73 * pfVar1[3] + fVar69 * pfVar2[3] + fVar3 * auVar75._12_4_ +
+                   fVar4 * auVar9._12_4_;
+              auVar37 = vdpps_avx(auVar76,auVar76,0x7f);
+              auVar61 = vrsqrtps_avx(auVar37);
+              auVar49._0_4_ = auVar37._0_4_ * auVar61._0_4_ * auVar61._0_4_;
+              auVar49._4_4_ = auVar37._4_4_ * auVar61._4_4_ * auVar61._4_4_;
+              auVar49._8_4_ = auVar37._8_4_ * auVar61._8_4_ * auVar61._8_4_;
+              auVar49._12_4_ = auVar37._12_4_ * auVar61._12_4_ * auVar61._12_4_;
+              vsubps_avx(auVar78._0_16_,auVar49);
+              auStack_108._0_4_ = auVar9._0_4_ + auVar76._0_4_;
+              auStack_108._4_4_ = auVar9._4_4_ + auVar76._4_4_;
+              auStack_108._8_4_ = auVar9._8_4_ + auVar76._8_4_;
+              auStack_108._12_4_ = auVar9._12_4_ + auVar76._12_4_;
+              vcmpps_avx(auVar37,auVar79,2);
+              auStack_118._0_4_ = auVar75._0_4_ + auVar76._0_4_;
+              auStack_118._4_4_ = auVar75._4_4_ + auVar76._4_4_;
+              auStack_118._8_4_ = auVar75._8_4_ + auVar76._8_4_;
+              auStack_118._12_4_ = auVar75._12_4_ + auVar76._12_4_;
+              if (DVar5 != DISPLAY_NONE) {
+                if ((DVar5 != DISPLAY_ORDER) && (DVar5 == DISPLAY_STRETCH)) {
+                  auVar75 = vsubps_avx(auVar9,auVar75);
+                  auVar75 = vdpps_avx(auVar75,auVar75,0x7f);
+                  auVar9 = vrsqrtps_avx(auVar75);
+                  auVar50._0_4_ = auVar9._0_4_ * auVar75._0_4_ * auVar9._0_4_;
+                  auVar50._4_4_ = auVar9._4_4_ * auVar75._4_4_ * auVar9._4_4_;
+                  auVar50._8_4_ = auVar9._8_4_ * auVar75._8_4_ * auVar9._8_4_;
+                  auVar50._12_4_ = auVar9._12_4_ * auVar75._12_4_ * auVar9._12_4_;
+                  vsubps_avx(auVar78._0_16_,auVar50);
+                  vcmpps_avx(auVar75,auVar79,2);
                 }
-                (**(code **)(*(longlong *)param_3 + 0xb0))(param_3,local_184,phVar33,pauVar38);
-                auVar95 = ZEXT1664((undefined1  [16])hkMath::hkSse_floatThree);
+                (**(code **)(*(longlong *)handler + 0xb0))(handler,local_184,phVar20,pauVar25);
+                auVar78 = ZEXT1664((undefined1  [16])hkMath::hkSse_floatThree);
               }
-              auVar92 = auVar97._0_16_;
-              if (DVar10 != DISPLAY_NONE) {
-                if ((DVar10 != DISPLAY_ORDER) && (DVar10 == DISPLAY_STRETCH)) {
-                  auVar14 = vsubps_avx(auStack_118,*pauVar38);
-                  auVar14 = vdpps_avx(auVar14,auVar14,0x7f);
-                  auVar54 = vrsqrtps_avx(auVar14);
-                  auVar68._0_4_ = auVar54._0_4_ * auVar14._0_4_ * auVar54._0_4_;
-                  auVar68._4_4_ = auVar54._4_4_ * auVar14._4_4_ * auVar54._4_4_;
-                  auVar68._8_4_ = auVar54._8_4_ * auVar14._8_4_ * auVar54._8_4_;
-                  auVar68._12_4_ = auVar54._12_4_ * auVar14._12_4_ * auVar54._12_4_;
-                  vsubps_avx(auVar95._0_16_,auVar68);
-                  vcmpps_avx(auVar14,auVar92,2);
+              auVar75 = auVar80._0_16_;
+              if (DVar5 != DISPLAY_NONE) {
+                if ((DVar5 != DISPLAY_ORDER) && (DVar5 == DISPLAY_STRETCH)) {
+                  auVar9 = vsubps_avx(auStack_118,*pauVar25);
+                  auVar9 = vdpps_avx(auVar9,auVar9,0x7f);
+                  auVar37 = vrsqrtps_avx(auVar9);
+                  auVar51._0_4_ = auVar37._0_4_ * auVar9._0_4_ * auVar37._0_4_;
+                  auVar51._4_4_ = auVar37._4_4_ * auVar9._4_4_ * auVar37._4_4_;
+                  auVar51._8_4_ = auVar37._8_4_ * auVar9._8_4_ * auVar37._8_4_;
+                  auVar51._12_4_ = auVar37._12_4_ * auVar9._12_4_ * auVar37._12_4_;
+                  vsubps_avx(auVar78._0_16_,auVar51);
+                  vcmpps_avx(auVar9,auVar75,2);
                 }
-                (**(code **)(*(longlong *)param_3 + 0xb0))(param_3,auStack_140,phVar33,pauVar38);
-                auVar92 = auVar97._0_16_;
-                auVar95 = ZEXT1664((undefined1  [16])hkMath::hkSse_floatThree);
+                (**(code **)(*(longlong *)handler + 0xb0))(handler,auStack_140,phVar20,pauVar25);
+                auVar75 = auVar80._0_16_;
+                auVar78 = ZEXT1664((undefined1  [16])hkMath::hkSse_floatThree);
               }
-              if (DVar10 != DISPLAY_NONE) {
-                if ((DVar10 != DISPLAY_ORDER) && (DVar10 == DISPLAY_STRETCH)) {
-                  auVar14 = vsubps_avx(auStack_108,*(undefined1 (*) [16])local_160);
-                  auVar14 = vdpps_avx(auVar14,auVar14,0x7f);
-                  auVar54 = vrsqrtps_avx(auVar14);
-                  auVar69._0_4_ = auVar54._0_4_ * auVar14._0_4_ * auVar54._0_4_;
-                  auVar69._4_4_ = auVar54._4_4_ * auVar14._4_4_ * auVar54._4_4_;
-                  auVar69._8_4_ = auVar54._8_4_ * auVar14._8_4_ * auVar54._8_4_;
-                  auVar69._12_4_ = auVar54._12_4_ * auVar14._12_4_ * auVar54._12_4_;
-                  vsubps_avx(auVar95._0_16_,auVar69);
-                  vcmpps_avx(auVar14,auVar92,2);
+              if (DVar5 != DISPLAY_NONE) {
+                if ((DVar5 != DISPLAY_ORDER) && (DVar5 == DISPLAY_STRETCH)) {
+                  auVar9 = vsubps_avx(auStack_108,*(undefined1 (*) [16])local_160);
+                  auVar9 = vdpps_avx(auVar9,auVar9,0x7f);
+                  auVar37 = vrsqrtps_avx(auVar9);
+                  auVar52._0_4_ = auVar37._0_4_ * auVar9._0_4_ * auVar37._0_4_;
+                  auVar52._4_4_ = auVar37._4_4_ * auVar9._4_4_ * auVar37._4_4_;
+                  auVar52._8_4_ = auVar37._8_4_ * auVar9._8_4_ * auVar37._8_4_;
+                  auVar52._12_4_ = auVar37._12_4_ * auVar9._12_4_ * auVar37._12_4_;
+                  vsubps_avx(auVar78._0_16_,auVar52);
+                  vcmpps_avx(auVar9,auVar75,2);
                 }
-                (**(code **)(*(longlong *)param_3 + 0xb0))(param_3,&pauStack_150,phVar33);
-                auVar95 = ZEXT1664((undefined1  [16])hkMath::hkSse_floatThree);
+                (**(code **)(*(longlong *)handler + 0xb0))(handler,&pauStack_150,phVar20);
+                auVar78 = ZEXT1664((undefined1  [16])hkMath::hkSse_floatThree);
               }
             }
-            iVar31 = iVar31 + 1;
-            puVar35 = puVar35 + 1;
-            pfVar46 = pfVar46 + 1;
-            phVar33 = (hclDefaultViewerColorScheme *)
-                      &((hkRotationImpl<float> *)&phVar33->_padding_)->field_0x1;
-            pDVar40 = local_148;
-          } while (iVar31 < 0x10);
-          phVar49 = (hclDefaultViewerColorScheme *)(auStack_128._0_8_ + 0x300);
-          lVar36 = local_138._0_8_ + -1;
-          local_138._0_8_ = lVar36;
-          auStack_128._0_8_ = phVar49;
-          phVar41 = local_178;
-          iVar42 = local_168[0];
-        } while (lVar36 != 0);
+            iVar18 = iVar18 + 1;
+            puVar22 = puVar22 + 1;
+            pfVar30 = pfVar30 + 1;
+            phVar20 = (hclDefaultViewerColorScheme *)
+                      &((hkRotationImpl<float> *)&phVar20->_padding_)->field_0x1;
+            pDVar27 = local_148;
+          } while (iVar18 < 0x10);
+          phVar32 = (hclDefaultViewerColorScheme *)(auStack_128._0_8_ + 0x300);
+          lVar23 = local_138._0_8_ + -1;
+          local_138._0_8_ = lVar23;
+          auStack_128._0_8_ = phVar32;
+          phVar28 = local_178;
+          iVar29 = local_168[0];
+        } while (lVar23 != 0);
       }
-      lVar36 = 0;
+      lVar23 = 0;
       if (0 < *(int *)&local_178[1].m_name.m_stringAndFlag) {
-        auVar97 = ZEXT1264(ZEXT812(0));
+        auVar80 = ZEXT1264(ZEXT812(0));
         do {
-          lVar12 = local_178[1]._padding_;
-          fVar90 = *(float *)(lVar36 + 4 + lVar12);
-          lVar13 = *(longlong *)&local_158->m_particlePositions;
-          fVar86 = *(float *)(lVar36 + lVar12);
-          DVar10 = local_148->m_bendStiffnessDisplay;
-          pauVar38 = (undefined1 (*) [16])
-                     ((ulonglong)*(ushort *)(lVar36 + 0x2c + lVar12) * 0x10 + lVar13);
-          pauVar39 = (undefined1 (*) [16])
-                     ((ulonglong)*(ushort *)(lVar36 + 0x2e + lVar12) * 0x10 + lVar13);
-          auVar92 = *pauVar38;
-          pfVar46 = (float *)(lVar13 + (ulonglong)*(ushort *)(lVar36 + 0x2a + lVar12) * 0x10);
-          auVar14 = *pauVar39;
-          pfVar4 = (float *)(lVar13 + (ulonglong)*(ushort *)(lVar36 + 0x28 + lVar12) * 0x10);
-          fVar7 = *(float *)(lVar36 + 8 + lVar12);
-          fVar8 = *(float *)(lVar36 + 0xc + lVar12);
-          auVar94._0_4_ =
-               fVar90 * *pfVar46 + fVar86 * *pfVar4 + fVar7 * auVar92._0_4_ + fVar8 * auVar14._0_4_;
-          auVar94._4_4_ =
-               fVar90 * pfVar46[1] + fVar86 * pfVar4[1] + fVar7 * auVar92._4_4_ +
-               fVar8 * auVar14._4_4_;
-          auVar94._8_4_ =
-               fVar90 * pfVar46[2] + fVar86 * pfVar4[2] + fVar7 * auVar92._8_4_ +
-               fVar8 * auVar14._8_4_;
-          auVar94._12_4_ =
-               fVar90 * pfVar46[3] + fVar86 * pfVar4[3] + fVar7 * auVar92._12_4_ +
-               fVar8 * auVar14._12_4_;
-          auVar54 = vdpps_avx(auVar94,auVar94,0x7f);
-          auVar78 = vrsqrtps_avx(auVar54);
-          auVar70._0_4_ = auVar78._0_4_ * auVar54._0_4_ * auVar78._0_4_;
-          auVar70._4_4_ = auVar78._4_4_ * auVar54._4_4_ * auVar78._4_4_;
-          auVar70._8_4_ = auVar78._8_4_ * auVar54._8_4_ * auVar78._8_4_;
-          auVar70._12_4_ = auVar78._12_4_ * auVar54._12_4_ * auVar78._12_4_;
-          vsubps_avx(auVar95._0_16_,auVar70);
-          auStack_118._0_4_ = auVar94._0_4_ + auVar14._0_4_;
-          auStack_118._4_4_ = auVar94._4_4_ + auVar14._4_4_;
-          auStack_118._8_4_ = auVar94._8_4_ + auVar14._8_4_;
-          auStack_118._12_4_ = auVar94._12_4_ + auVar14._12_4_;
-          vcmpps_avx(auVar54,auVar97._0_16_,2);
-          auStack_108._0_4_ = auVar94._0_4_ + auVar92._0_4_;
-          auStack_108._4_4_ = auVar94._4_4_ + auVar92._4_4_;
-          auStack_108._8_4_ = auVar94._8_4_ + auVar92._8_4_;
-          auStack_108._12_4_ = auVar94._12_4_ + auVar92._12_4_;
-          if (DVar10 != DISPLAY_NONE) {
-            if ((DVar10 != DISPLAY_ORDER) && (DVar10 == DISPLAY_STRETCH)) {
-              auVar92 = vsubps_avx(auVar14,auVar92);
-              auVar92 = vdpps_avx(auVar92,auVar92,0x7f);
-              auVar14 = vrsqrtps_avx(auVar92);
-              auVar71._0_4_ = auVar14._0_4_ * auVar92._0_4_ * auVar14._0_4_;
-              auVar71._4_4_ = auVar14._4_4_ * auVar92._4_4_ * auVar14._4_4_;
-              auVar71._8_4_ = auVar14._8_4_ * auVar92._8_4_ * auVar14._8_4_;
-              auVar71._12_4_ = auVar14._12_4_ * auVar92._12_4_ * auVar14._12_4_;
-              vsubps_avx(auVar95._0_16_,auVar71);
-              vcmpps_avx(auVar92,auVar97._0_16_,2);
+          lVar7 = local_178[1]._padding_;
+          fVar73 = *(float *)(lVar23 + 4 + lVar7);
+          lVar8 = *(longlong *)&local_158->m_particlePositions;
+          fVar69 = *(float *)(lVar23 + lVar7);
+          DVar5 = local_148->m_bendStiffnessDisplay;
+          pauVar25 = (undefined1 (*) [16])
+                     ((ulonglong)*(ushort *)(lVar23 + 0x2c + lVar7) * 0x10 + lVar8);
+          pauVar26 = (undefined1 (*) [16])
+                     ((ulonglong)*(ushort *)(lVar23 + 0x2e + lVar7) * 0x10 + lVar8);
+          auVar75 = *pauVar25;
+          pfVar30 = (float *)(lVar8 + (ulonglong)*(ushort *)(lVar23 + 0x2a + lVar7) * 0x10);
+          auVar9 = *pauVar26;
+          pfVar1 = (float *)(lVar8 + (ulonglong)*(ushort *)(lVar23 + 0x28 + lVar7) * 0x10);
+          fVar3 = *(float *)(lVar23 + 8 + lVar7);
+          fVar4 = *(float *)(lVar23 + 0xc + lVar7);
+          auVar77._0_4_ =
+               fVar73 * *pfVar30 + fVar69 * *pfVar1 + fVar3 * auVar75._0_4_ + fVar4 * auVar9._0_4_;
+          auVar77._4_4_ =
+               fVar73 * pfVar30[1] + fVar69 * pfVar1[1] + fVar3 * auVar75._4_4_ +
+               fVar4 * auVar9._4_4_;
+          auVar77._8_4_ =
+               fVar73 * pfVar30[2] + fVar69 * pfVar1[2] + fVar3 * auVar75._8_4_ +
+               fVar4 * auVar9._8_4_;
+          auVar77._12_4_ =
+               fVar73 * pfVar30[3] + fVar69 * pfVar1[3] + fVar3 * auVar75._12_4_ +
+               fVar4 * auVar9._12_4_;
+          auVar37 = vdpps_avx(auVar77,auVar77,0x7f);
+          auVar61 = vrsqrtps_avx(auVar37);
+          auVar53._0_4_ = auVar61._0_4_ * auVar37._0_4_ * auVar61._0_4_;
+          auVar53._4_4_ = auVar61._4_4_ * auVar37._4_4_ * auVar61._4_4_;
+          auVar53._8_4_ = auVar61._8_4_ * auVar37._8_4_ * auVar61._8_4_;
+          auVar53._12_4_ = auVar61._12_4_ * auVar37._12_4_ * auVar61._12_4_;
+          vsubps_avx(auVar78._0_16_,auVar53);
+          auStack_118._0_4_ = auVar77._0_4_ + auVar9._0_4_;
+          auStack_118._4_4_ = auVar77._4_4_ + auVar9._4_4_;
+          auStack_118._8_4_ = auVar77._8_4_ + auVar9._8_4_;
+          auStack_118._12_4_ = auVar77._12_4_ + auVar9._12_4_;
+          vcmpps_avx(auVar37,auVar80._0_16_,2);
+          auStack_108._0_4_ = auVar77._0_4_ + auVar75._0_4_;
+          auStack_108._4_4_ = auVar77._4_4_ + auVar75._4_4_;
+          auStack_108._8_4_ = auVar77._8_4_ + auVar75._8_4_;
+          auStack_108._12_4_ = auVar77._12_4_ + auVar75._12_4_;
+          if (DVar5 != DISPLAY_NONE) {
+            if ((DVar5 != DISPLAY_ORDER) && (DVar5 == DISPLAY_STRETCH)) {
+              auVar75 = vsubps_avx(auVar9,auVar75);
+              auVar75 = vdpps_avx(auVar75,auVar75,0x7f);
+              auVar9 = vrsqrtps_avx(auVar75);
+              auVar54._0_4_ = auVar9._0_4_ * auVar75._0_4_ * auVar9._0_4_;
+              auVar54._4_4_ = auVar9._4_4_ * auVar75._4_4_ * auVar9._4_4_;
+              auVar54._8_4_ = auVar9._8_4_ * auVar75._8_4_ * auVar9._8_4_;
+              auVar54._12_4_ = auVar9._12_4_ * auVar75._12_4_ * auVar9._12_4_;
+              vsubps_avx(auVar78._0_16_,auVar54);
+              vcmpps_avx(auVar75,auVar80._0_16_,2);
             }
-            (**(code **)(*(longlong *)param_3 + 0xb0))(param_3,&pauStack_150,phVar33,pauVar38);
-            auVar95 = ZEXT1664((undefined1  [16])hkMath::hkSse_floatThree);
+            (**(code **)(*(longlong *)handler + 0xb0))(handler,&pauStack_150,phVar20,pauVar25);
+            auVar78 = ZEXT1664((undefined1  [16])hkMath::hkSse_floatThree);
           }
-          if (DVar10 != DISPLAY_NONE) {
-            if ((DVar10 != DISPLAY_ORDER) && (DVar10 == DISPLAY_STRETCH)) {
-              auVar92 = vsubps_avx(auStack_108,*pauVar38);
-              auVar92 = vdpps_avx(auVar92,auVar92,0x7f);
-              auVar14 = vrsqrtps_avx(auVar92);
-              auVar72._0_4_ = auVar14._0_4_ * auVar92._0_4_ * auVar14._0_4_;
-              auVar72._4_4_ = auVar14._4_4_ * auVar92._4_4_ * auVar14._4_4_;
-              auVar72._8_4_ = auVar14._8_4_ * auVar92._8_4_ * auVar14._8_4_;
-              auVar72._12_4_ = auVar14._12_4_ * auVar92._12_4_ * auVar14._12_4_;
-              vsubps_avx(auVar95._0_16_,auVar72);
-              vcmpps_avx(auVar92,auVar97._0_16_,2);
+          if (DVar5 != DISPLAY_NONE) {
+            if ((DVar5 != DISPLAY_ORDER) && (DVar5 == DISPLAY_STRETCH)) {
+              auVar75 = vsubps_avx(auStack_108,*pauVar25);
+              auVar75 = vdpps_avx(auVar75,auVar75,0x7f);
+              auVar9 = vrsqrtps_avx(auVar75);
+              auVar55._0_4_ = auVar9._0_4_ * auVar75._0_4_ * auVar9._0_4_;
+              auVar55._4_4_ = auVar9._4_4_ * auVar75._4_4_ * auVar9._4_4_;
+              auVar55._8_4_ = auVar9._8_4_ * auVar75._8_4_ * auVar9._8_4_;
+              auVar55._12_4_ = auVar9._12_4_ * auVar75._12_4_ * auVar9._12_4_;
+              vsubps_avx(auVar78._0_16_,auVar55);
+              vcmpps_avx(auVar75,auVar80._0_16_,2);
             }
-            (**(code **)(*(longlong *)param_3 + 0xb0))(param_3,auStack_140,phVar33,pauVar38);
-            auVar95 = ZEXT1664((undefined1  [16])hkMath::hkSse_floatThree);
+            (**(code **)(*(longlong *)handler + 0xb0))(handler,auStack_140,phVar20,pauVar25);
+            auVar78 = ZEXT1664((undefined1  [16])hkMath::hkSse_floatThree);
           }
-          if (DVar10 != DISPLAY_NONE) {
-            if ((DVar10 != DISPLAY_ORDER) && (DVar10 == DISPLAY_STRETCH)) {
-              auVar92 = vsubps_avx(auStack_118,*pauVar39);
-              auVar92 = vdpps_avx(auVar92,auVar92,0x7f);
-              auVar14 = vrsqrtps_avx(auVar92);
-              auVar73._0_4_ = auVar14._0_4_ * auVar92._0_4_ * auVar14._0_4_;
-              auVar73._4_4_ = auVar14._4_4_ * auVar92._4_4_ * auVar14._4_4_;
-              auVar73._8_4_ = auVar14._8_4_ * auVar92._8_4_ * auVar14._8_4_;
-              auVar73._12_4_ = auVar14._12_4_ * auVar92._12_4_ * auVar14._12_4_;
-              vsubps_avx(auVar95._0_16_,auVar73);
-              vcmpps_avx(auVar92,auVar97._0_16_,2);
+          if (DVar5 != DISPLAY_NONE) {
+            if ((DVar5 != DISPLAY_ORDER) && (DVar5 == DISPLAY_STRETCH)) {
+              auVar75 = vsubps_avx(auStack_118,*pauVar26);
+              auVar75 = vdpps_avx(auVar75,auVar75,0x7f);
+              auVar9 = vrsqrtps_avx(auVar75);
+              auVar56._0_4_ = auVar9._0_4_ * auVar75._0_4_ * auVar9._0_4_;
+              auVar56._4_4_ = auVar9._4_4_ * auVar75._4_4_ * auVar9._4_4_;
+              auVar56._8_4_ = auVar9._8_4_ * auVar75._8_4_ * auVar9._8_4_;
+              auVar56._12_4_ = auVar9._12_4_ * auVar75._12_4_ * auVar9._12_4_;
+              vsubps_avx(auVar78._0_16_,auVar56);
+              vcmpps_avx(auVar75,auVar80._0_16_,2);
             }
-            (**(code **)(*(longlong *)param_3 + 0xb0))(param_3,local_184,phVar33,pauVar39);
-            auVar95 = ZEXT1664((undefined1  [16])hkMath::hkSse_floatThree);
+            (**(code **)(*(longlong *)handler + 0xb0))(handler,local_184,phVar20,pauVar26);
+            auVar78 = ZEXT1664((undefined1  [16])hkMath::hkSse_floatThree);
           }
-          iVar42 = iVar42 + 1;
-          lVar36 = lVar36 + 0x30;
-          phVar33 = (hclDefaultViewerColorScheme *)
-                    &((hkRotationImpl<float> *)&phVar33->_padding_)->field_0x1;
-        } while (iVar42 - local_168[0] < *(int *)&local_178[1].m_name.m_stringAndFlag);
+          iVar29 = iVar29 + 1;
+          lVar23 = lVar23 + 0x30;
+          phVar20 = (hclDefaultViewerColorScheme *)
+                    &((hkRotationImpl<float> *)&phVar20->_padding_)->field_0x1;
+        } while (iVar29 - local_168[0] < *(int *)&local_178[1].m_name.m_stringAndFlag);
       }
     }
     break;
   case HCL_CONSTRAINTSET_VOLUME_MX:
-    if ((param_5->m_displayVolumeTransforms).m_bool != '\0') {
-      fVar90 = 1.0;
-      bVar17 = hkAabb::isValid(&param_1->m_particlesAabb);
-      phVar41 = local_178;
-      if (bVar17) {
-        auVar54 = vsubps_avx((undefined1  [16])(param_1->m_particlesAabb).m_max.m_quad,
-                             (undefined1  [16])(param_1->m_particlesAabb).m_min.m_quad);
-        auVar89._0_8_ = auVar54._0_8_ & 0x7fffffff7fffffff;
-        auVar89._8_4_ = auVar54._8_4_ & 0x7fffffff;
-        auVar89._12_4_ = auVar54._12_4_ & 0x7fffffff;
-        auVar92 = vpshufd_avx(auVar89,0);
-        auVar14 = vpshufd_avx(auVar89,0x55);
-        auVar92 = vpmaxsd_avx(auVar92,auVar14);
-        in_ZMM3 = ZEXT1664(auVar92);
-        auVar14 = vpshufd_avx(auVar89,0xaa);
-        auVar92 = vpmaxsd_avx(auVar14,auVar92);
-        auVar92 = vcmpps_avx(auVar92,auVar89,2);
-        uVar48 = vmovmskps_avx(auVar92);
-        auVar92 = vpshufb_avx(auVar54,*(undefined1 (*) [16])
+    if ((options->m_displayVolumeTransforms).m_bool != '\0') {
+      fVar73 = 1.0;
+      bVar12 = hkAabb::isValid(&simCloth->m_particlesAabb);
+      phVar28 = local_178;
+      if (bVar12) {
+        auVar37 = vsubps_avx((undefined1  [16])(simCloth->m_particlesAabb).m_max.m_quad,
+                             (undefined1  [16])(simCloth->m_particlesAabb).m_min.m_quad);
+        auVar72._0_8_ = auVar37._0_8_ & 0x7fffffff7fffffff;
+        auVar72._8_4_ = auVar37._8_4_ & 0x7fffffff;
+        auVar72._12_4_ = auVar37._12_4_ & 0x7fffffff;
+        auVar75 = vpshufd_avx(auVar72,0);
+        auVar9 = vpshufd_avx(auVar72,0x55);
+        auVar75 = vpmaxsd_avx(auVar75,auVar9);
+        in_ZMM3 = ZEXT1664(auVar75);
+        auVar9 = vpshufd_avx(auVar72,0xaa);
+        auVar75 = vpmaxsd_avx(auVar9,auVar75);
+        auVar75 = vcmpps_avx(auVar75,auVar72,2);
+        uVar31 = vmovmskps_avx(auVar75);
+        auVar75 = vpshufb_avx(auVar37,*(undefined1 (*) [16])
                                        (hkVector4f_indexToComponent32_SSE3 +
-                                       ((int)""[uVar48 & 7] << 2)));
-        fVar90 = auVar92._0_4_ * 0.5;
+                                       ((int)""[uVar31 & 7] << 2)));
+        fVar73 = auVar75._0_4_ * 0.5;
       }
-      fVar86 = in_ZMM3._0_4_;
-      if ((hkPackInt<14>)param_6 != (hkPackInt<14>)0x0) {
+      fVar69 = in_ZMM3._0_4_;
+      if ((hkPackInt<14>)viewer != (hkPackInt<14>)0x0) {
         local_188[0] = (uchar)(local_178->m_constraintId).m_value;
         local_184[0] = 0;
-        local_138._0_8_ = local_138._0_8_ ^ (ulonglong)(((uint)uVar18 ^ local_138._0_4_) & 0x3fff);
-        bVar16 = hkServerObjectSerializer::getOrCreateTypeStreamId
+        local_138._0_8_ = local_138._0_8_ ^ (ulonglong)(((uint)uVar13 ^ local_138._0_4_) & 0x3fff);
+        bVar11 = hkServerObjectSerializer::getOrCreateTypeStreamId
                            (*(hkServerObjectSerializer **)
-                             (*(longlong *)((longlong)param_6 + 0x38) + 0x38),
+                             (*(longlong *)((longlong)viewer + 0x38) + 0x38),
                             (Type *)&hclVdbConstraintDecorator::typeData);
-        uVar21 = hkPack::Pack<unsigned___int64,hkPack::hkPackInt<14>,unsigned_char,unsigned_short>
+        uVar16 = hkPack::Pack<unsigned___int64,hkPack::hkPackInt<14>,unsigned_char,unsigned_short>
                            ((hkPackInt<14> *)local_138,local_188,local_184);
-        fVar86 = in_ZMM3._0_4_;
-        phVar33 = (hclDefaultViewerColorScheme *)(((ulonglong)bVar16 << 0x26) + uVar21);
+        fVar69 = in_ZMM3._0_4_;
+        phVar20 = (hclDefaultViewerColorScheme *)(((ulonglong)bVar11 << 0x26) + uVar16);
       }
-      iVar31 = *(int *)&(param_1->m_constraintInstanceDatas).field_0x8;
-      if (0 < iVar31) {
-        puVar22 = *(uint **)&param_1->m_constraintInstanceDatas;
+      iVar18 = *(int *)&(simCloth->m_constraintInstanceDatas).field_0x8;
+      if (0 < iVar18) {
+        puVar17 = *(uint **)&simCloth->m_constraintInstanceDatas;
         do {
-          if (*puVar22 == (phVar41->m_constraintId).m_value) break;
-          phVar49 = (hclDefaultViewerColorScheme *)
-                    &((hkRotationImpl<float> *)&phVar49->_padding_)->field_0x1;
-          puVar22 = puVar22 + 4;
-        } while ((longlong)phVar49 < (longlong)iVar31);
+          if (*puVar17 == (phVar28->m_constraintId).m_value) break;
+          phVar32 = (hclDefaultViewerColorScheme *)
+                    &((hkRotationImpl<float> *)&phVar32->_padding_)->field_0x1;
+          puVar17 = puVar17 + 4;
+        } while ((longlong)phVar32 < (longlong)iVar18);
       }
       goto LAB_142d8509b;
     }
     break;
   case HCL_CONSTRAINTSET_COMPRESSIBLE_LINK:
-    DVar10 = param_5->m_compressibleLinkDisplay;
-    if (DVar10 != DISPLAY_NONE) {
-      if ((hkPackInt<14>)param_6 != (hkPackInt<14>)0x0) {
-        phVar33 = &((hkRefPtr<hclClothContext> *)((longlong)param_6 + 0x58))->m_ptr->
+    DVar5 = options->m_compressibleLinkDisplay;
+    if (DVar5 != DISPLAY_NONE) {
+      if ((hkPackInt<14>)viewer != (hkPackInt<14>)0x0) {
+        phVar20 = &((hkRefPtr<hclClothContext> *)((longlong)viewer + 0x58))->m_ptr->
                    m_defaultColorScheme;
       }
-      phVar41 = local_178;
-      getColor(hVar9,DVar10,phVar33);
-      if ((hkPackInt<14>)param_6 != (hkPackInt<14>)0x0) {
-        uVar20 = hclViewer::getSimClothId(param_6,param_1);
-        phVar41 = local_178;
+      phVar28 = local_178;
+      getColor(constraintType,DVar5,phVar20);
+      if ((hkPackInt<14>)viewer != (hkPackInt<14>)0x0) {
+        uVar15 = hclViewer::getSimClothId(viewer,simCloth);
+        phVar28 = local_178;
       }
-      iVar31 = (int)phVar41[1]._padding_;
-      phVar33 = phVar49;
-      if ((hkPackInt<14>)param_6 != (hkPackInt<14>)0x0) {
-        local_188[0] = (uchar)(phVar41->m_constraintId).m_value;
+      iVar18 = (int)phVar28[1]._padding_;
+      phVar20 = phVar32;
+      if ((hkPackInt<14>)viewer != (hkPackInt<14>)0x0) {
+        local_188[0] = (uchar)(phVar28->m_constraintId).m_value;
         local_184[0] = 0;
         local_160 = (hkPackInt<14>)
-                    ((ulonglong)local_160 ^ (ulonglong)(((uint)uVar20 ^ local_160.m_value) & 0x3fff)
+                    ((ulonglong)local_160 ^ (ulonglong)(((uint)uVar15 ^ local_160.m_value) & 0x3fff)
                     );
-        bVar16 = hkServerObjectSerializer::getOrCreateTypeStreamId
+        bVar11 = hkServerObjectSerializer::getOrCreateTypeStreamId
                            (*(hkServerObjectSerializer **)
-                             (*(longlong *)((longlong)param_6 + 0x38) + 0x38),
+                             (*(longlong *)((longlong)viewer + 0x38) + 0x38),
                             (Type *)&hclVdbConstraintDecorator::typeData);
-        uVar21 = hkPack::Pack<unsigned___int64,hkPack::hkPackInt<14>,unsigned_char,unsigned_short>
+        uVar16 = hkPack::Pack<unsigned___int64,hkPack::hkPackInt<14>,unsigned_char,unsigned_short>
                            (&local_160,local_188,local_184);
-        phVar33 = (hclDefaultViewerColorScheme *)(((ulonglong)bVar16 << 0x26) + uVar21);
-        phVar41 = local_178;
+        phVar20 = (hclDefaultViewerColorScheme *)(((ulonglong)bVar11 << 0x26) + uVar16);
+        phVar28 = local_178;
       }
-      phVar34 = phVar49;
-      if (0 < iVar31) {
+      phVar21 = phVar32;
+      if (0 < iVar18) {
         do {
-          pLVar25 = (Link *)((longlong)phVar34 * 0x10 + phVar41[1]._padding_);
-          pauVar39 = (undefined1 (*) [16])
-                     ((ulonglong)pLVar25->m_particleA * 0x10 +
+          link_02 = (Link *)((longlong)phVar21 * 0x10 + phVar28[1]._padding_);
+          pauVar26 = (undefined1 (*) [16])
+                     ((ulonglong)link_02->m_particleA * 0x10 +
                      *(longlong *)&local_158->m_particlePositions);
-          pauVar38 = (undefined1 (*) [16])
-                     ((ulonglong)pLVar25->m_particleB * 0x10 +
+          pauVar25 = (undefined1 (*) [16])
+                     ((ulonglong)link_02->m_particleB * 0x10 +
                      *(longlong *)&local_158->m_particlePositions);
-          getLinkLength(pLVar25);
-          if (DVar10 != DISPLAY_NONE) {
-            if ((DVar10 != DISPLAY_ORDER) && (DVar10 == DISPLAY_STRETCH)) {
-              auVar92 = vsubps_avx(*pauVar38,*pauVar39);
-              auVar92 = vdpps_avx(auVar92,auVar92,0x7f);
-              auVar14 = vrsqrtps_avx(auVar92);
-              auVar53._0_12_ = ZEXT412(0);
-              auVar53._12_4_ = 0;
-              vcmpps_avx(auVar92,auVar53,2);
-              auVar77._0_4_ = auVar14._0_4_ * auVar92._0_4_ * auVar14._0_4_;
-              auVar77._4_4_ = auVar14._4_4_ * auVar92._4_4_ * auVar14._4_4_;
-              auVar77._8_4_ = auVar14._8_4_ * auVar92._8_4_ * auVar14._8_4_;
-              auVar77._12_4_ = auVar14._12_4_ * auVar92._12_4_ * auVar14._12_4_;
-              vsubps_avx((undefined1  [16])hkMath::hkSse_floatThree,auVar77);
+          getLinkLength(link_02);
+          if (DVar5 != DISPLAY_NONE) {
+            if ((DVar5 != DISPLAY_ORDER) && (DVar5 == DISPLAY_STRETCH)) {
+              auVar75 = vsubps_avx(*pauVar25,*pauVar26);
+              auVar75 = vdpps_avx(auVar75,auVar75,0x7f);
+              auVar9 = vrsqrtps_avx(auVar75);
+              auVar36._0_12_ = ZEXT412(0);
+              auVar36._12_4_ = 0;
+              vcmpps_avx(auVar75,auVar36,2);
+              auVar60._0_4_ = auVar9._0_4_ * auVar75._0_4_ * auVar9._0_4_;
+              auVar60._4_4_ = auVar9._4_4_ * auVar75._4_4_ * auVar9._4_4_;
+              auVar60._8_4_ = auVar9._8_4_ * auVar75._8_4_ * auVar9._8_4_;
+              auVar60._12_4_ = auVar9._12_4_ * auVar75._12_4_ * auVar9._12_4_;
+              vsubps_avx((undefined1  [16])hkMath::hkSse_floatThree,auVar60);
             }
-            (**(code **)(*(longlong *)param_3 + 0xb0))(param_3,local_168,phVar33);
-            phVar41 = local_178;
+            (**(code **)(*(longlong *)handler + 0xb0))(handler,local_168,phVar20);
+            phVar28 = local_178;
           }
-          uVar48 = (int)phVar49 + 1;
-          phVar49 = (hclDefaultViewerColorScheme *)(ulonglong)uVar48;
-          phVar33 = (hclDefaultViewerColorScheme *)
-                    &((hkRotationImpl<float> *)&phVar33->_padding_)->field_0x1;
-          phVar34 = (hclDefaultViewerColorScheme *)
-                    &((hkRotationImpl<float> *)&phVar34->_padding_)->field_0x1;
-        } while ((int)uVar48 < iVar31);
+          uVar31 = (int)phVar32 + 1;
+          phVar32 = (hclDefaultViewerColorScheme *)(ulonglong)uVar31;
+          phVar20 = (hclDefaultViewerColorScheme *)
+                    &((hkRotationImpl<float> *)&phVar20->_padding_)->field_0x1;
+          phVar21 = (hclDefaultViewerColorScheme *)
+                    &((hkRotationImpl<float> *)&phVar21->_padding_)->field_0x1;
+        } while ((int)uVar31 < iVar18);
       }
     }
     break;
   case HCL_CONSTRAINTSET_COMPRESSIBLE_LINK_MX:
-    DVar10 = param_5->m_compressibleLinkDisplay;
-    if (DVar10 != DISPLAY_NONE) {
-      if ((hkPackInt<14>)param_6 != (hkPackInt<14>)0x0) {
-        phVar33 = &((hkRefPtr<hclClothContext> *)((longlong)param_6 + 0x58))->m_ptr->
+    DVar5 = options->m_compressibleLinkDisplay;
+    if (DVar5 != DISPLAY_NONE) {
+      if ((hkPackInt<14>)viewer != (hkPackInt<14>)0x0) {
+        phVar20 = &((hkRefPtr<hclClothContext> *)((longlong)viewer + 0x58))->m_ptr->
                    m_defaultColorScheme;
       }
-      phVar41 = local_178;
-      uStack_16c = getColor(hVar9,DVar10,phVar33);
-      if ((hkPackInt<14>)param_6 == (hkPackInt<14>)0x0) {
-        uVar48 = 0;
+      phVar28 = local_178;
+      uStack_16c = getColor(constraintType,DVar5,phVar20);
+      if ((hkPackInt<14>)viewer == (hkPackInt<14>)0x0) {
+        uVar31 = 0;
       }
       else {
-        uVar18 = hclViewer::getSimClothId(param_6,param_1);
-        uVar48 = (uint)uVar18;
-        phVar41 = local_178;
+        uVar13 = hclViewer::getSimClothId(viewer,simCloth);
+        uVar31 = (uint)uVar13;
+        phVar28 = local_178;
       }
-      iVar31 = (int)phVar41[1]._padding_;
-      local_168[0] = iVar31 * 4;
-      uStack_180 = *(int *)&phVar41[1].m_name.m_stringAndFlag + local_168[0];
-      if ((hkPackInt<14>)param_6 != (hkPackInt<14>)0x0) {
-        local_188[0] = (uchar)(phVar41->m_constraintId).m_value;
+      iVar18 = (int)phVar28[1]._padding_;
+      local_168[0] = iVar18 * 4;
+      uStack_180 = *(int *)&phVar28[1].m_name.m_stringAndFlag + local_168[0];
+      if ((hkPackInt<14>)viewer != (hkPackInt<14>)0x0) {
+        local_188[0] = (uchar)(phVar28->m_constraintId).m_value;
         local_184[0] = 0;
         local_160 = (hkPackInt<14>)
-                    ((ulonglong)local_160 ^ (ulonglong)((uVar48 ^ local_160.m_value) & 0x3fff));
-        phVar11 = *(hkServerObjectSerializer **)(*(longlong *)((longlong)param_6 + 0x38) + 0x38);
-        uVar21 = hkPack::Pack<unsigned___int64,hkPack::hkPackInt<14>,unsigned_char,unsigned_short>
+                    ((ulonglong)local_160 ^ (ulonglong)((uVar31 ^ local_160.m_value) & 0x3fff));
+        phVar6 = *(hkServerObjectSerializer **)(*(longlong *)((longlong)viewer + 0x38) + 0x38);
+        uVar16 = hkPack::Pack<unsigned___int64,hkPack::hkPackInt<14>,unsigned_char,unsigned_short>
                            (&local_160,local_188,local_184);
-        bVar16 = hkServerObjectSerializer::getOrCreateTypeStreamId
-                           (phVar11,(Type *)&hclVdbConstraintDecorator::typeData);
-        phVar49 = (hclDefaultViewerColorScheme *)(uVar21 + ((ulonglong)bVar16 << 0x26));
-        phVar41 = local_178;
+        bVar11 = hkServerObjectSerializer::getOrCreateTypeStreamId
+                           (phVar6,(Type *)&hclVdbConstraintDecorator::typeData);
+        phVar32 = (hclDefaultViewerColorScheme *)(uVar16 + ((ulonglong)bVar11 << 0x26));
+        phVar28 = local_178;
       }
-      local_138._0_8_ = (longlong)iVar31;
-      if (0 < iVar31) {
+      local_138._0_8_ = (longlong)iVar18;
+      if (0 < iVar18) {
         local_160 = (hkPackInt<14>)0x0;
         do {
-          iVar31 = 0;
-          pBVar44 = (Batch *)((longlong)local_160 * 0x50 + phVar41[1]._padding_);
-          puVar35 = pBVar44->m_particlesB;
+          iVar18 = 0;
+          batch_04 = (Batch *)((longlong)local_160 * 0x50 + phVar28[1]._padding_);
+          puVar22 = batch_04->m_particlesB;
           do {
-            pBVar26 = pBVar44;
-            iVar42 = iVar31;
-            bVar17 = isDummyLink(pBVar44,iVar31);
-            if (!bVar17) {
-              pauVar39 = (undefined1 (*) [16])
-                         ((ulonglong)puVar35[-4] * 0x10 +
+            batch_00 = batch_04;
+            iVar29 = iVar18;
+            bVar12 = isDummyLink(batch_04,iVar18);
+            if (!bVar12) {
+              pauVar26 = (undefined1 (*) [16])
+                         ((ulonglong)puVar22[-4] * 0x10 +
                          *(longlong *)&local_158->m_particlePositions);
-              pauVar38 = (undefined1 (*) [16])
-                         ((ulonglong)*puVar35 * 0x10 + *(longlong *)&local_158->m_particlePositions)
+              pauVar25 = (undefined1 (*) [16])
+                         ((ulonglong)*puVar22 * 0x10 + *(longlong *)&local_158->m_particlePositions)
               ;
-              getBatchLinkLength(pBVar26,iVar42);
-              if (DVar10 != DISPLAY_NONE) {
-                if ((DVar10 != DISPLAY_ORDER) && (DVar10 == DISPLAY_STRETCH)) {
-                  auVar92 = vsubps_avx(*pauVar38,*pauVar39);
-                  auVar92 = vdpps_avx(auVar92,auVar92,0x7f);
-                  auVar14 = vrsqrtps_avx(auVar92);
-                  auVar54._0_12_ = ZEXT412(0);
-                  auVar54._12_4_ = 0;
-                  vcmpps_avx(auVar92,auVar54,2);
-                  auVar78._0_4_ = auVar92._0_4_ * auVar14._0_4_ * auVar14._0_4_;
-                  auVar78._4_4_ = auVar92._4_4_ * auVar14._4_4_ * auVar14._4_4_;
-                  auVar78._8_4_ = auVar92._8_4_ * auVar14._8_4_ * auVar14._8_4_;
-                  auVar78._12_4_ = auVar92._12_4_ * auVar14._12_4_ * auVar14._12_4_;
-                  vsubps_avx((undefined1  [16])hkMath::hkSse_floatThree,auVar78);
+              getBatchLinkLength(batch_00,iVar29);
+              if (DVar5 != DISPLAY_NONE) {
+                if ((DVar5 != DISPLAY_ORDER) && (DVar5 == DISPLAY_STRETCH)) {
+                  auVar75 = vsubps_avx(*pauVar25,*pauVar26);
+                  auVar75 = vdpps_avx(auVar75,auVar75,0x7f);
+                  auVar9 = vrsqrtps_avx(auVar75);
+                  auVar37._0_12_ = ZEXT412(0);
+                  auVar37._12_4_ = 0;
+                  vcmpps_avx(auVar75,auVar37,2);
+                  auVar61._0_4_ = auVar75._0_4_ * auVar9._0_4_ * auVar9._0_4_;
+                  auVar61._4_4_ = auVar75._4_4_ * auVar9._4_4_ * auVar9._4_4_;
+                  auVar61._8_4_ = auVar75._8_4_ * auVar9._8_4_ * auVar9._8_4_;
+                  auVar61._12_4_ = auVar75._12_4_ * auVar9._12_4_ * auVar9._12_4_;
+                  vsubps_avx((undefined1  [16])hkMath::hkSse_floatThree,auVar61);
                 }
-                (**(code **)(*(longlong *)param_3 + 0xb0))(param_3,local_184,phVar49);
+                (**(code **)(*(longlong *)handler + 0xb0))(handler,local_184,phVar32);
               }
             }
-            iVar31 = iVar31 + 1;
-            puVar35 = puVar35 + 1;
-            phVar49 = (hclDefaultViewerColorScheme *)
-                      &((hkRotationImpl<float> *)&phVar49->_padding_)->field_0x1;
-          } while (iVar31 < 4);
+            iVar18 = iVar18 + 1;
+            puVar22 = puVar22 + 1;
+            phVar32 = (hclDefaultViewerColorScheme *)
+                      &((hkRotationImpl<float> *)&phVar32->_padding_)->field_0x1;
+          } while (iVar18 < 4);
           local_160 = (hkPackInt<14>)((longlong)local_160 + 1);
-          phVar41 = local_178;
+          phVar28 = local_178;
         } while ((longlong)local_160 < (longlong)local_138._0_8_);
       }
-      uVar32 = 0;
-      uVar37 = uVar32;
+      uVar19 = 0;
+      uVar24 = uVar19;
       if (0 < *(int *)&local_178[1].m_name.m_stringAndFlag) {
         do {
-          pSVar2 = (Single *)(local_178[1]._padding_ + uVar32 * 0x14);
-          pauVar39 = (undefined1 (*) [16])
-                     ((ulonglong)*(ushort *)(local_178[1]._padding_ + 0x10 + uVar32 * 0x14) * 0x10 +
+          single = (Single *)(local_178[1]._padding_ + uVar19 * 0x14);
+          pauVar26 = (undefined1 (*) [16])
+                     ((ulonglong)*(ushort *)(local_178[1]._padding_ + 0x10 + uVar19 * 0x14) * 0x10 +
                      *(longlong *)&local_158->m_particlePositions);
-          pauVar38 = (undefined1 (*) [16])
-                     ((ulonglong)pSVar2->m_particleB * 0x10 +
+          pauVar25 = (undefined1 (*) [16])
+                     ((ulonglong)single->m_particleB * 0x10 +
                      *(longlong *)&local_158->m_particlePositions);
-          getSingleLinkLength(pSVar2);
-          if (DVar10 != DISPLAY_NONE) {
-            if ((DVar10 != DISPLAY_ORDER) && (DVar10 == DISPLAY_STRETCH)) {
-              auVar92 = vsubps_avx(*pauVar38,*pauVar39);
-              auVar92 = vdpps_avx(auVar92,auVar92,0x7f);
-              auVar14 = vrsqrtps_avx(auVar92);
-              auVar55._0_12_ = ZEXT412(0);
-              auVar55._12_4_ = 0;
-              vcmpps_avx(auVar92,auVar55,2);
-              auVar79._0_4_ = auVar92._0_4_ * auVar14._0_4_ * auVar14._0_4_;
-              auVar79._4_4_ = auVar92._4_4_ * auVar14._4_4_ * auVar14._4_4_;
-              auVar79._8_4_ = auVar92._8_4_ * auVar14._8_4_ * auVar14._8_4_;
-              auVar79._12_4_ = auVar92._12_4_ * auVar14._12_4_ * auVar14._12_4_;
-              vsubps_avx((undefined1  [16])hkMath::hkSse_floatThree,auVar79);
+          getSingleLinkLength(single);
+          if (DVar5 != DISPLAY_NONE) {
+            if ((DVar5 != DISPLAY_ORDER) && (DVar5 == DISPLAY_STRETCH)) {
+              auVar75 = vsubps_avx(*pauVar25,*pauVar26);
+              auVar75 = vdpps_avx(auVar75,auVar75,0x7f);
+              auVar9 = vrsqrtps_avx(auVar75);
+              auVar38._0_12_ = ZEXT412(0);
+              auVar38._12_4_ = 0;
+              vcmpps_avx(auVar75,auVar38,2);
+              auVar62._0_4_ = auVar75._0_4_ * auVar9._0_4_ * auVar9._0_4_;
+              auVar62._4_4_ = auVar75._4_4_ * auVar9._4_4_ * auVar9._4_4_;
+              auVar62._8_4_ = auVar75._8_4_ * auVar9._8_4_ * auVar9._8_4_;
+              auVar62._12_4_ = auVar75._12_4_ * auVar9._12_4_ * auVar9._12_4_;
+              vsubps_avx((undefined1  [16])hkMath::hkSse_floatThree,auVar62);
             }
-            (**(code **)(*(longlong *)param_3 + 0xb0))(param_3,local_168,phVar49);
+            (**(code **)(*(longlong *)handler + 0xb0))(handler,local_168,phVar32);
           }
-          uVar48 = (int)uVar37 + 1;
-          uVar32 = uVar32 + 1;
-          phVar49 = (hclDefaultViewerColorScheme *)
-                    &((hkRotationImpl<float> *)&phVar49->_padding_)->field_0x1;
-          uVar37 = (ulonglong)uVar48;
-        } while ((int)uVar48 < *(int *)&local_178[1].m_name.m_stringAndFlag);
+          uVar31 = (int)uVar24 + 1;
+          uVar19 = uVar19 + 1;
+          phVar32 = (hclDefaultViewerColorScheme *)
+                    &((hkRotationImpl<float> *)&phVar32->_padding_)->field_0x1;
+          uVar24 = (ulonglong)uVar31;
+        } while ((int)uVar31 < *(int *)&local_178[1].m_name.m_stringAndFlag);
       }
     }
     break;

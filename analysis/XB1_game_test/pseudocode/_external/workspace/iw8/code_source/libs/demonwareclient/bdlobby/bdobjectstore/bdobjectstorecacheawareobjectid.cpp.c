@@ -7,8 +7,8 @@
 
 bdObjectStoreCacheAwareObjectID * __thiscall
 bdObjectStoreCacheAwareObjectID::bdObjectStoreCacheAwareObjectID
-          (bdObjectStoreCacheAwareObjectID *this,char *param_1,char *param_2,char *param_3,
-          char *param_4)
+          (bdObjectStoreCacheAwareObjectID *this,char *owner,char *objectName,
+          char *cachedObjectVersion,char *cachedChecksum)
 
 {
   ulong64 uVar1;
@@ -28,7 +28,8 @@ bdObjectStoreCacheAwareObjectID::bdObjectStoreCacheAwareObjectID
   
   local_38 = __security_cookie ^ (ulonglong)auStack_c8;
   bdObjectStoreObjectID::bdObjectStoreObjectID(&this->m_objectID);
-  pbVar11 = bdObjectStoreObjectID::bdObjectStoreObjectID(&local_a8,param_1,param_2,USER_OWNER_TYPE);
+  pbVar11 = bdObjectStoreObjectID::bdObjectStoreObjectID(&local_a8,owner,objectName,USER_OWNER_TYPE)
+  ;
   uVar5 = pbVar11->field_0x1;
   sVar6 = pbVar11->_padding_;
   cVar7 = pbVar11->m_owner[0];
@@ -67,7 +68,7 @@ bdObjectStoreCacheAwareObjectID::bdObjectStoreCacheAwareObjectID
   *(undefined8 *)((this->m_objectID).m_objectName + 0x3e) =
        *(undefined8 *)(pbVar11->m_objectName + 0x3e);
   (this->m_objectID).m_ID = uVar1;
-  initialize(this,param_3,param_4);
+  initialize(this,cachedObjectVersion,cachedChecksum);
   return this;
 }
 
@@ -79,8 +80,8 @@ bdObjectStoreCacheAwareObjectID::bdObjectStoreCacheAwareObjectID
 
 bdObjectStoreCacheAwareObjectID * __thiscall
 bdObjectStoreCacheAwareObjectID::bdObjectStoreCacheAwareObjectID
-          (bdObjectStoreCacheAwareObjectID *this,bdUserAccountID *param_1,char *param_2,
-          char *param_3,char *param_4)
+          (bdObjectStoreCacheAwareObjectID *this,bdUserAccountID *owner,char *objectName,
+          char *cachedObjectVersion,char *cachedChecksum)
 
 {
   ulong64 uVar1;
@@ -100,7 +101,8 @@ bdObjectStoreCacheAwareObjectID::bdObjectStoreCacheAwareObjectID
   
   local_38 = __security_cookie ^ (ulonglong)auStack_c8;
   bdObjectStoreObjectID::bdObjectStoreObjectID(&this->m_objectID);
-  pbVar11 = bdObjectStoreObjectID::bdObjectStoreObjectID(&local_a8,param_1,param_2,USER_OWNER_TYPE);
+  pbVar11 = bdObjectStoreObjectID::bdObjectStoreObjectID(&local_a8,owner,objectName,USER_OWNER_TYPE)
+  ;
   uVar5 = pbVar11->field_0x1;
   sVar6 = pbVar11->_padding_;
   cVar7 = pbVar11->m_owner[0];
@@ -139,7 +141,7 @@ bdObjectStoreCacheAwareObjectID::bdObjectStoreCacheAwareObjectID
   *(undefined8 *)((this->m_objectID).m_objectName + 0x3e) =
        *(undefined8 *)(pbVar11->m_objectName + 0x3e);
   (this->m_objectID).m_ID = uVar1;
-  initialize(this,param_3,param_4);
+  initialize(this,cachedObjectVersion,cachedChecksum);
   return this;
 }
 
@@ -148,8 +150,8 @@ bdObjectStoreCacheAwareObjectID::bdObjectStoreCacheAwareObjectID
 
 bdObjectStoreCacheAwareObjectID * __thiscall
 bdObjectStoreCacheAwareObjectID::bdObjectStoreCacheAwareObjectID
-          (bdObjectStoreCacheAwareObjectID *this,bdObjectStoreObjectID *param_1,char *param_2,
-          char *param_3)
+          (bdObjectStoreCacheAwareObjectID *this,bdObjectStoreObjectID *objectID,
+          char *cachedObjectVersion,char *cachedChecksum)
 
 {
   ulong64 uVar1;
@@ -164,16 +166,16 @@ bdObjectStoreCacheAwareObjectID::bdObjectStoreCacheAwareObjectID
   char cVar10;
   
   bdObjectStoreObjectID::bdObjectStoreObjectID(&this->m_objectID);
-  uVar5 = param_1->field_0x1;
-  sVar6 = param_1->_padding_;
-  cVar7 = param_1->m_owner[0];
-  cVar8 = param_1->m_owner[1];
-  cVar9 = param_1->m_owner[2];
-  cVar10 = param_1->m_owner[3];
-  uVar2 = *(undefined8 *)(param_1->m_owner + 4);
-  uVar3 = *(undefined8 *)(param_1->m_owner + 0xc);
-  uVar4 = *(undefined8 *)(param_1->m_owner + 0x14);
-  (this->m_objectID).m_ownerType = param_1->m_ownerType;
+  uVar5 = objectID->field_0x1;
+  sVar6 = objectID->_padding_;
+  cVar7 = objectID->m_owner[0];
+  cVar8 = objectID->m_owner[1];
+  cVar9 = objectID->m_owner[2];
+  cVar10 = objectID->m_owner[3];
+  uVar2 = *(undefined8 *)(objectID->m_owner + 4);
+  uVar3 = *(undefined8 *)(objectID->m_owner + 0xc);
+  uVar4 = *(undefined8 *)(objectID->m_owner + 0x14);
+  (this->m_objectID).m_ownerType = objectID->m_ownerType;
   (this->m_objectID).field_0x1 = uVar5;
   (this->m_objectID)._padding_ = sVar6;
   (this->m_objectID).m_owner[0] = cVar7;
@@ -183,26 +185,26 @@ bdObjectStoreCacheAwareObjectID::bdObjectStoreCacheAwareObjectID
   *(undefined8 *)((this->m_objectID).m_owner + 4) = uVar2;
   *(undefined8 *)((this->m_objectID).m_owner + 0xc) = uVar3;
   *(undefined8 *)((this->m_objectID).m_owner + 0x14) = uVar4;
-  uVar2 = *(undefined8 *)(param_1->m_objectName + 6);
-  uVar3 = *(undefined8 *)(param_1->m_objectName + 0xe);
-  uVar4 = *(undefined8 *)(param_1->m_objectName + 0x16);
-  *(undefined8 *)((this->m_objectID).m_owner + 0x1c) = *(undefined8 *)(param_1->m_owner + 0x1c);
+  uVar2 = *(undefined8 *)(objectID->m_objectName + 6);
+  uVar3 = *(undefined8 *)(objectID->m_objectName + 0xe);
+  uVar4 = *(undefined8 *)(objectID->m_objectName + 0x16);
+  *(undefined8 *)((this->m_objectID).m_owner + 0x1c) = *(undefined8 *)(objectID->m_owner + 0x1c);
   *(undefined8 *)((this->m_objectID).m_objectName + 6) = uVar2;
   *(undefined8 *)((this->m_objectID).m_objectName + 0xe) = uVar3;
   *(undefined8 *)((this->m_objectID).m_objectName + 0x16) = uVar4;
-  uVar2 = *(undefined8 *)(param_1->m_objectName + 0x26);
-  uVar3 = *(undefined8 *)(param_1->m_objectName + 0x2e);
-  uVar4 = *(undefined8 *)(param_1->m_objectName + 0x36);
+  uVar2 = *(undefined8 *)(objectID->m_objectName + 0x26);
+  uVar3 = *(undefined8 *)(objectID->m_objectName + 0x2e);
+  uVar4 = *(undefined8 *)(objectID->m_objectName + 0x36);
   *(undefined8 *)((this->m_objectID).m_objectName + 0x1e) =
-       *(undefined8 *)(param_1->m_objectName + 0x1e);
+       *(undefined8 *)(objectID->m_objectName + 0x1e);
   *(undefined8 *)((this->m_objectID).m_objectName + 0x26) = uVar2;
   *(undefined8 *)((this->m_objectID).m_objectName + 0x2e) = uVar3;
   *(undefined8 *)((this->m_objectID).m_objectName + 0x36) = uVar4;
-  uVar1 = param_1->m_ID;
+  uVar1 = objectID->m_ID;
   *(undefined8 *)((this->m_objectID).m_objectName + 0x3e) =
-       *(undefined8 *)(param_1->m_objectName + 0x3e);
+       *(undefined8 *)(objectID->m_objectName + 0x3e);
   (this->m_objectID).m_ID = uVar1;
-  initialize(this,param_2,param_3);
+  initialize(this,cachedObjectVersion,cachedChecksum);
   return this;
 }
 
@@ -211,10 +213,10 @@ bdObjectStoreCacheAwareObjectID::bdObjectStoreCacheAwareObjectID
 
 void __thiscall
 bdObjectStoreCacheAwareObjectID::initialize
-          (bdObjectStoreCacheAwareObjectID *this,char *param_1,char *param_2)
+          (bdObjectStoreCacheAwareObjectID *this,char *cachedObjectVersion,char *cachedChecksum)
 
 {
-  if (param_1 == (char *)0x0) {
+  if (cachedObjectVersion == (char *)0x0) {
     this->m_cachedObjectVersion[0] = '\0';
     this->m_cachedObjectVersion[1] = '\0';
     this->m_cachedObjectVersion[2] = '\0';
@@ -250,10 +252,10 @@ bdObjectStoreCacheAwareObjectID::initialize
     this->m_cachedObjectVersion[0x20] = '\0';
   }
   else {
-    bdStrlcpy(this->m_cachedObjectVersion,param_1,0x21);
+    bdStrlcpy(this->m_cachedObjectVersion,cachedObjectVersion,0x21);
   }
-  if (param_2 != (char *)0x0) {
-    bdStrlcpy(this->m_cachedChecksum,param_2,0x21);
+  if (cachedChecksum != (char *)0x0) {
+    bdStrlcpy(this->m_cachedChecksum,cachedChecksum,0x21);
     return;
   }
   this->m_cachedChecksum[0] = '\0';
@@ -449,12 +451,12 @@ void __thiscall bdObjectStoreCacheAwareObjectID::reset(bdObjectStoreCacheAwareOb
 
 bool __thiscall
 bdObjectStoreCacheAwareObjectID::setUserIDFromOwnerString
-          (bdObjectStoreCacheAwareObjectID *this,char *param_1)
+          (bdObjectStoreCacheAwareObjectID *this,char *owner)
 
 {
   bool bVar1;
   
-  bVar1 = bdObjectStoreObjectID::setOwner(&this->m_objectID,param_1,USER_OWNER_TYPE);
+  bVar1 = bdObjectStoreObjectID::setOwner(&this->m_objectID,owner,USER_OWNER_TYPE);
   return bVar1;
 }
 
@@ -463,13 +465,13 @@ bdObjectStoreCacheAwareObjectID::setUserIDFromOwnerString
 
 bool __thiscall
 bdObjectStoreCacheAwareObjectID::getOwnerString
-          (bdObjectStoreCacheAwareObjectID *this,char *param_1,int param_2)
+          (bdObjectStoreCacheAwareObjectID *this,char *owner,int ownerSize)
 
 {
   ulong64 uVar1;
   
-  uVar1 = bdStrlcpy(param_1,(this->m_objectID).m_owner,(ulonglong)(uint)param_2);
-  if ((uint)param_2 < uVar1) {
+  uVar1 = bdStrlcpy(owner,(this->m_objectID).m_owner,(ulonglong)(uint)ownerSize);
+  if ((uint)ownerSize < uVar1) {
     bdLogMessage(BD_LOG_ERROR,"err/","bdObjectStore/bdObjectStoreObjectID",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdobjectstore\\bdobjectstoreobjectid.cpp"
                  ,"bdObjectStoreObjectID::getOwnerString",0x14d,
@@ -514,20 +516,20 @@ bdObjectStoreCacheAwareObjectID::getCachedObjectVersion(bdObjectStoreCacheAwareO
 
 bool __thiscall
 bdObjectStoreCacheAwareObjectID::serializeToJSON
-          (bdObjectStoreCacheAwareObjectID *this,bdJSONSerializer *param_1)
+          (bdObjectStoreCacheAwareObjectID *this,bdJSONSerializer *json)
 
 {
   bool bVar1;
   char *pcVar2;
   undefined1 *puVar3;
   
-  bVar1 = bdJSONSerializer::writeBeginObject(param_1);
+  bVar1 = bdJSONSerializer::writeBeginObject(json);
   if (bVar1) {
     pcVar2 = bdObjectStoreObjectID::getObjectName(&this->m_objectID);
-    bVar1 = bdJSONSerializer::writeString(param_1,"name",pcVar2);
+    bVar1 = bdJSONSerializer::writeString(json,"name",pcVar2);
     if (!bVar1) goto LAB_143697a96;
     pcVar2 = bdObjectStoreObjectID::getOwner(&this->m_objectID);
-    bVar1 = bdJSONSerializer::writeString(param_1,"owner",pcVar2);
+    bVar1 = bdJSONSerializer::writeString(json,"owner",pcVar2);
     if (!bVar1) goto LAB_143697a96;
     bVar1 = true;
   }
@@ -539,7 +541,7 @@ LAB_143697a96:
   puVar3 = memchr(pcVar2,0,0x21);
   if ((puVar3 == (undefined1 *)0x0) || (puVar3 != pcVar2)) {
     if ((bVar1 == false) ||
-       (bVar1 = bdJSONSerializer::writeString(param_1,"objectVersion",pcVar2), !bVar1)) {
+       (bVar1 = bdJSONSerializer::writeString(json,"objectVersion",pcVar2), !bVar1)) {
       bVar1 = false;
     }
     else {
@@ -550,9 +552,9 @@ LAB_143697a96:
   puVar3 = memchr(pcVar2,0,0x21);
   if ((puVar3 == (undefined1 *)0x0) || (puVar3 != pcVar2)) {
     if (bVar1 == false) goto LAB_143697b34;
-    bVar1 = bdJSONSerializer::writeString(param_1,"checksum",pcVar2);
+    bVar1 = bdJSONSerializer::writeString(json,"checksum",pcVar2);
   }
-  if ((bVar1 != false) && (bVar1 = bdJSONSerializer::writeEndObject(param_1), bVar1)) {
+  if ((bVar1 != false) && (bVar1 = bdJSONSerializer::writeEndObject(json), bVar1)) {
     return true;
   }
 LAB_143697b34:

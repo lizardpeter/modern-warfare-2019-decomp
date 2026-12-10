@@ -4,8 +4,8 @@
 
 void __thiscall
 hknpNarrowPhaseData::init
-          (hknpNarrowPhaseData *this,hknpSimulationThreadContext *param_1,
-          hknpSimulationContext *param_2)
+          (hknpNarrowPhaseData *this,hknpSimulationThreadContext *threadContext,
+          hknpSimulationContext *simCtx)
 
 {
   hknpWorldEx *phVar1;
@@ -13,11 +13,11 @@ hknpNarrowPhaseData::init
   longlong lVar3;
   undefined1 *puVar4;
   
-  phVar1 = param_1->m_world;
+  phVar1 = threadContext->m_world;
   this->_padding_ = *(longlong *)&phVar1->field_0x4d0;
-  phVar2 = param_1->m_blockAllocator->m_blockStreamAllocator;
+  phVar2 = threadContext->m_blockAllocator->m_blockStreamAllocator;
   this->_padding_ = (longlong)&phVar1->field_0x750;
-  this->m_simulationContext = param_2;
+  this->m_simulationContext = simCtx;
   this->m_blockAllocator = phVar2;
   lVar3 = *(longlong *)&phVar1->field_0x808;
   this->_padding_ = *(longlong *)&phVar1->field_0x800;
@@ -29,10 +29,10 @@ hknpNarrowPhaseData::init
   this->_padding_ = (longlong)puVar4;
   this->_padding_ = *(longlong *)&phVar1->field_0x38;
   this->_padding_ = *(longlong *)&phVar1->field_0x178;
-  this->m_qualities = param_1->m_qualities;
-  this->m_numQualities = param_1->m_numQualities;
-  this->m_materials = param_1->m_materials;
-  this->m_numMaterials = param_1->m_numMaterials;
+  this->m_qualities = threadContext->m_qualities;
+  this->m_numQualities = threadContext->m_numQualities;
+  this->m_materials = threadContext->m_materials;
+  this->m_numMaterials = threadContext->m_numMaterials;
   this->_padding_ = (longlong)&phVar1->field_0x4f0;
   return;
 }

@@ -92,7 +92,7 @@ void __cdecl _dynamic_initializer_for__g_physicsBodyToParticleIDMap__(void)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 
-void __cdecl FX_ResetParticleDeferredState(LocalClientNum_t param_1)
+void __cdecl FX_ResetParticleDeferredState(LocalClientNum_t localClientNum)
 
 {
   longlong lVar1;
@@ -100,7 +100,7 @@ void __cdecl FX_ResetParticleDeferredState(LocalClientNum_t param_1)
   undefined8 *puVar3;
   longlong lVar4;
   
-  lVar4 = (longlong)(int)param_1;
+  lVar4 = (longlong)(int)localClientNum;
   if (*(longlong *)&g_physicsBodyToParticleIDMap[lVar4].field_0x1c028 != 0) {
     puVar3 = *(undefined8 **)&g_physicsBodyToParticleIDMap[lVar4].field_0x1c010;
     while (puVar3 != (undefined8 *)0x0) {
@@ -193,7 +193,7 @@ char * __thiscall FXRegisteredDef::GetName(FXRegisteredDef *this)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl FX_LoadEffect(char *param_1,FXRegisteredDef *param_2)
+void __cdecl FX_LoadEffect(char *effectName,FXRegisteredDef *outDef)
 
 {
   byte bVar1;
@@ -210,7 +210,7 @@ void __cdecl FX_LoadEffect(char *param_1,FXRegisteredDef *param_2)
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_f8;
-  if (param_2 == (FXRegisteredDef *)0x0) {
+  if (outDef == (FXRegisteredDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_shared.cpp",0x91,
                        ASSERT_TYPE_ASSERT,"(outDef)","%s");
@@ -218,13 +218,13 @@ void __cdecl FX_LoadEffect(char *param_1,FXRegisteredDef *param_2)
   lVar3 = -1;
   do {
     lVar3 = lVar3 + 1;
-  } while (param_1[lVar3] != '\0');
+  } while (effectName[lVar3] != '\0');
   if (0x7f < (uint)lVar3) {
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x14432d140);
   }
-  pcVar4 = strrchr(param_1,0x2e);
+  pcVar4 = strrchr(effectName,0x2e);
   if (pcVar4 == (char *)0x0) {
-    Core_strcpy(local_b8,0x80,param_1);
+    Core_strcpy(local_b8,0x80,effectName);
   }
   else {
     pbVar8 = (byte *)(pcVar4 + 1);
@@ -264,7 +264,7 @@ void __cdecl FX_LoadEffect(char *param_1,FXRegisteredDef *param_2)
       }
       lVar3 = lVar3 + -1;
     } while (uVar7 != 0);
-    Core_strncpy(local_b8,0x80,param_1,(ulonglong)(uint)((int)pcVar4 - (int)param_1));
+    Core_strncpy(local_b8,0x80,effectName,(ulonglong)(uint)((int)pcVar4 - (int)effectName));
   }
   pPVar5 = ParticleSystem_Register(local_b8);
   if (pPVar5 == (ParticleSystemDef *)0x0) {
@@ -274,9 +274,9 @@ void __cdecl FX_LoadEffect(char *param_1,FXRegisteredDef *param_2)
                        "%s\n\tERROR: Could not find the VFX file %s. Please ensure it has been correctly included in the level CSV file."
                       );
   }
-  param_2->m_particleSystemDef = pPVar5;
+  outDef->m_particleSystemDef = pPVar5;
   if (pPVar5 != (ParticleSystemDef *)0x0) {
-    if (param_2->m_particleSystemDef != (ParticleSystemDef *)0x0) {
+    if (outDef->m_particleSystemDef != (ParticleSystemDef *)0x0) {
       return;
     }
                     /* WARNING: Subroutine does not return */
@@ -306,14 +306,14 @@ void __cdecl FX_LoadEffect(char *param_1,FXRegisteredDef *param_2)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl FX_LoadEffectCombinedDef(char *param_1,FxCombinedDef *param_2)
+void __cdecl FX_LoadEffectCombinedDef(char *effectName,FxCombinedDef *outDef)
 
 {
   FXRegisteredDef local_res10 [3];
   
   local_res10[0].m_particleSystemDef = (ParticleSystemDef *)0x0;
-  FX_LoadEffect(param_1,local_res10);
-  param_2->particleSystemDef = local_res10[0].m_particleSystemDef;
+  FX_LoadEffect(effectName,local_res10);
+  outDef->particleSystemDef = local_res10[0].m_particleSystemDef;
   return;
 }
 
@@ -339,32 +339,34 @@ void __cdecl FX_LoadEffectCombinedDef(char *param_1,FxCombinedDef *param_2)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 
-void __cdecl CG_DoneWithEffect(LocalClientNum_t param_1,ParticleSystemHandle param_2)
+void __cdecl
+CG_DoneWithEffect(LocalClientNum_t localClientNum,ParticleSystemHandle particleSystemHandle)
 
 {
   ParticleSystemFlags PVar1;
   ParticleSystemHandle PVar2;
   ParticleManager *this;
-  ParticleSystem *pPVar3;
+  ParticleSystem *pSystem;
   
   PVar2 = PARTICLE_SYSTEM_INVALID_HANDLE;
-  if (g_particleSystemsGeneration[(int)param_1][param_2 & 0xfff].__all32 == param_2) {
-    PVar2 = param_2 & 0xfff;
+  if (g_particleSystemsGeneration[(int)localClientNum][particleSystemHandle & 0xfff].__all32 ==
+      particleSystemHandle) {
+    PVar2 = particleSystemHandle & 0xfff;
   }
-  pPVar3 = (ParticleSystem *)0x0;
-  if ((ParticleSystem *)0xfff < g_particleSystems[(int)param_1][PVar2]) {
-    pPVar3 = g_particleSystems[(int)param_1][PVar2];
+  pSystem = (ParticleSystem *)0x0;
+  if ((ParticleSystem *)0xfff < g_particleSystems[(int)localClientNum][PVar2]) {
+    pSystem = g_particleSystems[(int)localClientNum][PVar2];
   }
-  if (pPVar3 != (ParticleSystem *)0x0) {
-    pPVar3->m_flags = pPVar3->m_flags & ~PARTICLE_SYSTEM_FLAG_HAS_FX_ENT;
-    PVar1 = pPVar3->m_flags;
-    pPVar3->m_fxEnt = 0x7ff;
-    this = ParticleManager::GetParticleManager(param_1);
+  if (pSystem != (ParticleSystem *)0x0) {
+    pSystem->m_flags = pSystem->m_flags & ~PARTICLE_SYSTEM_FLAG_HAS_FX_ENT;
+    PVar1 = pSystem->m_flags;
+    pSystem->m_fxEnt = 0x7ff;
+    this = ParticleManager::GetParticleManager(localClientNum);
     if ((PVar1 >> 0x16 & 1) != 0) {
-      ParticleManager::KillLoopedFxEntSystem(this,pPVar3);
+      ParticleManager::KillLoopedFxEntSystem(this,pSystem);
       return;
     }
-    ParticleManager::KillSystem(this,pPVar3);
+    ParticleManager::KillSystem(this,pSystem);
     return;
   }
   return;
@@ -382,7 +384,7 @@ void __cdecl CG_DoneWithEffect(LocalClientNum_t param_1,ParticleSystemHandle par
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 void __cdecl
-Particle_WorldTrace(trace_t *param_1,vec3_t *param_2,vec3_t *param_3,Bounds *param_4,int param_5)
+Particle_WorldTrace(trace_t *results,vec3_t *start,vec3_t *end,Bounds *bounds,int brushmask)
 
 {
   bool bVar1;
@@ -390,15 +392,15 @@ Particle_WorldTrace(trace_t *param_1,vec3_t *param_2,vec3_t *param_3,Bounds *par
   uint uVar3;
   int iVar4;
   TraceHitType TVar5;
-  uint uVar6;
-  Physics_RefSystem PVar7;
-  scr_string_t sVar8;
+  uint bodyId;
+  Physics_RefSystem PVar6;
+  scr_string_t sVar7;
   hkMonitorStream *this;
   HavokPhysics_CollisionQueryResult *this_00;
-  hknpShape *phVar9;
-  char *pcVar10;
-  float fVar11;
-  float fVar12;
+  hknpShape *shape;
+  char *bodyName;
+  float fVar8;
+  float fVar9;
   undefined1 auStackY_2a8 [32];
   undefined1 local_260 [16];
   HavokPhysics_IgnoreBodies *local_250;
@@ -422,28 +424,28 @@ Particle_WorldTrace(trace_t *param_1,vec3_t *param_2,vec3_t *param_3,Bounds *par
   local_220 = this;
   this_00 = PhysicsQuery_GetClosestResult(PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE);
   HavokPhysics_CollisionQueryResult::Reset(this_00,true);
-  fVar11 = (param_4->halfSize).v[0];
-  fVar12 = 0.0;
-  if (fVar11 <= 0.0) {
+  fVar8 = (bounds->halfSize).v[0];
+  fVar9 = 0.0;
+  if (fVar8 <= 0.0) {
     local_260._8_8_ = (HavokPhysics_IgnoreBodies *)0x0;
     local_250 = (HavokPhysics_IgnoreBodies *)0x1;
     local_248 = 0.0;
     local_244 = Physics_RaycastInsideHitType_InsideHits;
     local_240._0_2_ = 0x100;
-    local_260._0_4_ = param_5;
-    Physics_Raycast(PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE,param_2,param_3,
+    local_260._0_4_ = brushmask;
+    Physics_Raycast(PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE,start,end,
                     (Physics_RaycastExtendedData *)local_260,this_00);
-    param_1->fraction = 1.0;
+    results->fraction = 1.0;
     bVar1 = HavokPhysics_CollisionQueryResult::HasHit(this_00);
     if (!bVar1) goto LAB_141fd997d;
-    fVar11 = HavokPhysics_CollisionQueryResult::GetRaycastHitFraction(this_00,0);
-    param_1->fraction = fVar11;
-    HavokPhysics_CollisionQueryResult::GetRaycastHitNormal(this_00,0,&param_1->normal);
+    fVar8 = HavokPhysics_CollisionQueryResult::GetRaycastHitFraction(this_00,0);
+    results->fraction = fVar8;
+    HavokPhysics_CollisionQueryResult::GetRaycastHitNormal(this_00,0,&results->normal);
     uVar3 = HavokPhysics_CollisionQueryResult::GetRaycastHitSurfFlags(this_00,0);
-    param_1->surfaceFlags = uVar3;
-    if (((((uint)(param_1->normal).v[0] & 0x7f800000) == 0x7f800000) ||
-        (((uint)(param_1->normal).v[1] & 0x7f800000) == 0x7f800000)) ||
-       (((uint)(param_1->normal).v[2] & 0x7f800000) == 0x7f800000)) {
+    results->surfaceFlags = uVar3;
+    if (((((uint)(results->normal).v[0] & 0x7f800000) == 0x7f800000) ||
+        (((uint)(results->normal).v[1] & 0x7f800000) == 0x7f800000)) ||
+       (((uint)(results->normal).v[2] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_shared.cpp",0x15b,
                          ASSERT_TYPE_SANITY,
@@ -451,12 +453,12 @@ Particle_WorldTrace(trace_t *param_1,vec3_t *param_2,vec3_t *param_3,Bounds *par
                          ,"%s");
     }
     uVar3 = HavokPhysics_CollisionQueryResult::GetRaycastHitContents(this_00,0);
-    param_1->contents = uVar3;
+    results->contents = uVar3;
     uVar3 = HavokPhysics_CollisionQueryResult::GetRaycastHitRef(this_00,0);
     uVar2 = HavokPhysics_CollisionQueryResult::GetRaycastHitGlassId(this_00,0);
     if (uVar2 != 0) {
-      param_1->hitId = (uint)uVar2;
-      param_1->hitType = TRACE_HITTYPE_GLASS;
+      results->hitId = (uint)uVar2;
+      results->hitType = TRACE_HITTYPE_GLASS;
       goto LAB_141fd997d;
     }
     bVar1 = Physics_IsServerEntitylessScriptable(uVar3);
@@ -465,19 +467,19 @@ Particle_WorldTrace(trace_t *param_1,vec3_t *param_2,vec3_t *param_3,Bounds *par
       if (!bVar1) {
         iVar4 = Physics_GetEntityNum(uVar3);
         uVar2 = truncate_cast<unsigned_short,int>(iVar4);
-        param_1->hitId = (uint)uVar2;
+        results->hitId = (uint)uVar2;
         TVar5 = Physics_GetHitTypeByEntId((uint)uVar2);
-        param_1->hitType = TVar5;
-        uVar6 = HavokPhysics_CollisionQueryResult::GetRaycastHitBodyId(this_00,0);
+        results->hitType = TVar5;
+        bodyId = HavokPhysics_CollisionQueryResult::GetRaycastHitBodyId(this_00,0);
         goto LAB_141fd993a;
       }
     }
   }
   else {
-    phVar9 = Physics_CreateShapeCapsuleUpAxis
-                       (PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE,&param_4->midPoint,
-                        (param_4->halfSize).v[2] - fVar11,fVar11,local_218,0x1b0,Temporary);
-    if (phVar9 == (hknpShape *)0x0) {
+    shape = Physics_CreateShapeCapsuleUpAxis
+                      (PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE,&bounds->midPoint,
+                       (bounds->halfSize).v[2] - fVar8,fVar8,local_218,0x1b0,Temporary);
+    if (shape == (hknpShape *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_shared.cpp",0x11c,
                          ASSERT_TYPE_ASSERT,"(shape)","%s");
@@ -487,23 +489,23 @@ Particle_WorldTrace(trace_t *param_1,vec3_t *param_2,vec3_t *param_3,Bounds *par
     local_240 = (undefined1  [16])0x0;
     local_230 = All;
     local_22c = false;
-    local_260._0_4_ = param_5;
-    local_260._4_4_ = fVar12;
-    local_248 = fVar12;
-    Physics_Shapecast(PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE,phVar9,param_2,param_3,&quat_identity,
+    local_260._0_4_ = brushmask;
+    local_260._4_4_ = fVar9;
+    local_248 = fVar9;
+    Physics_Shapecast(PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE,shape,start,end,&quat_identity,
                       (Physics_ShapecastExtendedData *)local_260,this_00,
                       (HavokPhysics_CollisionQueryResult *)0x0);
-    param_1->fraction = 1.0;
+    results->fraction = 1.0;
     bVar1 = HavokPhysics_CollisionQueryResult::HasHit(this_00);
     if (!bVar1) goto LAB_141fd997d;
-    fVar11 = HavokPhysics_CollisionQueryResult::GetShapecastHitFraction(this_00,0);
-    param_1->fraction = fVar11;
-    HavokPhysics_CollisionQueryResult::GetShapecastHitHitContactNormal(this_00,0,&param_1->normal);
+    fVar8 = HavokPhysics_CollisionQueryResult::GetShapecastHitFraction(this_00,0);
+    results->fraction = fVar8;
+    HavokPhysics_CollisionQueryResult::GetShapecastHitHitContactNormal(this_00,0,&results->normal);
     uVar3 = HavokPhysics_CollisionQueryResult::GetShapecastHitHitSurfFlags(this_00,0);
-    param_1->surfaceFlags = uVar3;
-    if (((((uint)(param_1->normal).v[0] & 0x7f800000) == 0x7f800000) ||
-        (((uint)(param_1->normal).v[1] & 0x7f800000) == 0x7f800000)) ||
-       (((uint)(param_1->normal).v[2] & 0x7f800000) == 0x7f800000)) {
+    results->surfaceFlags = uVar3;
+    if (((((uint)(results->normal).v[0] & 0x7f800000) == 0x7f800000) ||
+        (((uint)(results->normal).v[1] & 0x7f800000) == 0x7f800000)) ||
+       (((uint)(results->normal).v[2] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_shared.cpp",300,
                          ASSERT_TYPE_SANITY,
@@ -511,12 +513,12 @@ Particle_WorldTrace(trace_t *param_1,vec3_t *param_2,vec3_t *param_3,Bounds *par
                          ,"%s");
     }
     uVar3 = HavokPhysics_CollisionQueryResult::GetShapecastHitHitContents(this_00,0);
-    param_1->contents = uVar3;
+    results->contents = uVar3;
     uVar3 = HavokPhysics_CollisionQueryResult::GetShapecastHitRef(this_00,0);
     uVar2 = HavokPhysics_CollisionQueryResult::GetShapecastHitHitGlassId(this_00,0);
     if (uVar2 != 0) {
-      param_1->hitId = (uint)uVar2;
-      param_1->hitType = TRACE_HITTYPE_GLASS;
+      results->hitId = (uint)uVar2;
+      results->hitType = TRACE_HITTYPE_GLASS;
       goto LAB_141fd997d;
     }
     bVar1 = Physics_IsServerEntitylessScriptable(uVar3);
@@ -525,24 +527,24 @@ Particle_WorldTrace(trace_t *param_1,vec3_t *param_2,vec3_t *param_3,Bounds *par
       if (!bVar1) {
         iVar4 = Physics_GetEntityNum(uVar3);
         uVar2 = truncate_cast<unsigned_short,int>(iVar4);
-        param_1->hitId = (uint)uVar2;
+        results->hitId = (uint)uVar2;
         TVar5 = Physics_GetHitTypeByEntId((uint)uVar2);
-        param_1->hitType = TVar5;
-        uVar6 = HavokPhysics_CollisionQueryResult::GetShapecastHitBodyId(this_00,0);
+        results->hitType = TVar5;
+        bodyId = HavokPhysics_CollisionQueryResult::GetShapecastHitBodyId(this_00,0);
 LAB_141fd993a:
-        pcVar10 = Physics_GetRigidBodyName(PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE,uVar6);
-        PVar7 = Physics_GetRefSystem(uVar3);
-        if (PVar7 == Physics_RefSystem_Ragdoll) {
-          pcVar10 = Physics_GetRagdollBoneName(pcVar10);
+        bodyName = Physics_GetRigidBodyName(PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE,bodyId);
+        PVar6 = Physics_GetRefSystem(uVar3);
+        if (PVar6 == Physics_RefSystem_Ragdoll) {
+          bodyName = Physics_GetRagdollBoneName(bodyName);
         }
-        sVar8 = SL_FindString(pcVar10);
-        param_1->partName = sVar8;
+        sVar7 = SL_FindString(bodyName);
+        results->partName = sVar7;
         goto LAB_141fd997d;
       }
     }
   }
-  param_1->hitType = TRACE_HITTYPE_SCRIPTABLE;
-  param_1->hitId = uVar3 & 0x3fffff;
+  results->hitType = TRACE_HITTYPE_SCRIPTABLE;
+  results->hitId = uVar3 & 0x3fffff;
 LAB_141fd997d:
   Profile_EndInternal((double *)0x0);
   if (this != (hkMonitorStream *)0x0) {
@@ -570,23 +572,24 @@ LAB_141fd997d:
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-void __cdecl Particle_ClearPendingPhysicsData(ParticleDeferredPhysicsCreateData *param_1)
+void __cdecl
+Particle_ClearPendingPhysicsData(ParticleDeferredPhysicsCreateData *pDeferredPhysicsData)
 
 {
   uint *puVar1;
   
-  if (param_1 == (ParticleDeferredPhysicsCreateData *)0x0) {
+  if (pDeferredPhysicsData == (ParticleDeferredPhysicsCreateData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_shared.cpp",0x182,
                        ASSERT_TYPE_ASSERT,"(pDeferredPhysicsData)","%s");
   }
-  puVar1 = param_1->flags;
+  puVar1 = pDeferredPhysicsData->flags;
   if (puVar1 != (uint *)0x0) {
     *puVar1 = *puVar1 & 0xfffffffd;
-    *param_1->flags = *param_1->flags | 0x40;
+    *pDeferredPhysicsData->flags = *pDeferredPhysicsData->flags | 0x40;
   }
-  param_1->physicsInstanceID->createListIndex = 0xffffffff;
-  param_1->state = PARTICLE_DEFERRED_PHYSICS_INVALID;
+  pDeferredPhysicsData->physicsInstanceID->createListIndex = 0xffffffff;
+  pDeferredPhysicsData->state = PARTICLE_DEFERRED_PHYSICS_INVALID;
   return;
 }
 
@@ -628,47 +631,47 @@ void __cdecl Particle_ClearPendingPhysicsData(ParticleDeferredPhysicsCreateData 
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
-void __cdecl CG_Particle_CreateFxPhysicsObjects(LocalClientNum_t param_1)
+void __cdecl CG_Particle_CreateFxPhysicsObjects(LocalClientNum_t localClientNum)
 
 {
-  Physics_WorldId PVar1;
-  vec3_t *pvVar2;
-  pair<unsigned_int,Particle_OnImpactCBData> *ppVar3;
-  uint uVar4;
-  uint *puVar5;
-  FxPhysics *pFVar6;
-  XModel *pXVar7;
-  PhysicsAsset *pPVar8;
-  hknpWorld *phVar9;
-  _func___cdecl_void_Physics_SimpleCollisionCallback_Data_ptr *p_Var10;
+  Physics_WorldId worldId;
+  vec3_t *position;
+  pair<unsigned_int,Particle_OnImpactCBData> *ppVar1;
+  uint bodyId;
+  uint *puVar2;
+  FxPhysics *pFVar3;
+  XModel *baseModel;
+  PhysicsAsset *physicsAsset;
+  hknpWorld *phVar4;
+  _func___cdecl_void_Physics_SimpleCollisionCallback_Data_ptr *callback;
   ParticleState *this;
-  pair<unsigned_int,Particle_OnImpactCBData> *ppVar11;
-  bool bVar12;
-  int iVar13;
-  uint uVar14;
-  hknpBodyId hVar15;
+  pair<unsigned_int,Particle_OnImpactCBData> *ppVar5;
+  bool bVar6;
+  int ref;
+  uint uVar7;
+  hknpBodyId hVar8;
   undefined4 extraout_var;
-  HavokPhysicsWorld *pHVar16;
+  HavokPhysicsWorld *pHVar9;
   red_black_tree_iterator<unsigned_int,ntl::red_black_tree_node<ntl::pair<unsigned_int,Particle_OnImpactCBData>_>,ntl::pair<unsigned_int,Particle_OnImpactCBData>_*,ntl::pair<unsigned_int,Particle_OnImpactCBData>_&>
-  rVar17;
-  char *pcVar18;
-  ParticleSystemHandle PVar19;
+  rVar10;
+  char *str;
+  ParticleSystemHandle PVar11;
   ParticleSystem *this_00;
-  ParticleSystemHandle PVar20;
-  red_black_tree_node_base *prVar21;
-  uint uVar22;
-  pair<unsigned_int,Particle_OnImpactCBData> *ppVar23;
-  pair<unsigned_int,Particle_OnImpactCBData> *ppVar24;
-  ParticleEmitter **ppPVar25;
-  ParticleDeferredPhysicsGlassCreateData *pPVar26;
-  longlong lVar27;
-  int iVar28;
-  vec4_t *pvVar29;
-  float fVar30;
-  float fVar31;
-  uint uVar32;
-  float fVar33;
-  float fVar34;
+  ParticleSystemHandle PVar12;
+  red_black_tree_node_base *p_insert;
+  uint uVar13;
+  pair<unsigned_int,Particle_OnImpactCBData> *ppVar14;
+  pair<unsigned_int,Particle_OnImpactCBData> *ppVar15;
+  ParticleEmitter **ppPVar16;
+  ParticleDeferredPhysicsGlassCreateData *pDeferredPhysicsGlassCreateData;
+  longlong lVar17;
+  int iVar18;
+  vec4_t *orientationAsQuat;
+  float fVar19;
+  float fVar20;
+  uint uVar21;
+  float fVar22;
+  float fVar23;
   undefined1 auStackY_1a8 [32];
   int local_134;
   int local_130;
@@ -693,7 +696,7 @@ void __cdecl CG_Particle_CreateFxPhysicsObjects(LocalClientNum_t param_1)
   ulonglong local_60;
   
   local_60 = __security_cookie ^ (ulonglong)auStackY_1a8;
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_shared.cpp",0x191,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
@@ -707,7 +710,7 @@ void __cdecl CG_Particle_CreateFxPhysicsObjects(LocalClientNum_t param_1)
   UNLOCK();
   Sys_ProfBeginNamedEvent(0xffeee8aa,"vfx create physics");
   Profile_Begin(0x28f);
-  if (0x800 < (uint)g_particleDeferredPhysicsCreateListCount[(int)param_1]) {
+  if (0x800 < (uint)g_particleDeferredPhysicsCreateListCount[(int)localClientNum]) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_shared.cpp",0x197,
                        ASSERT_TYPE_ASSERT,
@@ -716,7 +719,7 @@ void __cdecl CG_Particle_CreateFxPhysicsObjects(LocalClientNum_t param_1)
                        "g_particleDeferredPhysicsCreateListCount[localClientNum] doesn\'t index PARTICLE_DEFERRED_PHYSICS_LIST_MAX + 1\n\t%i not in [0, %i)"
                       );
   }
-  if (0x800 < (uint)g_particleDeferredPhysicsFXCreateListCount[(int)param_1]) {
+  if (0x800 < (uint)g_particleDeferredPhysicsFXCreateListCount[(int)localClientNum]) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_shared.cpp",0x198,
                        ASSERT_TYPE_ASSERT,
@@ -725,7 +728,7 @@ void __cdecl CG_Particle_CreateFxPhysicsObjects(LocalClientNum_t param_1)
                        "g_particleDeferredPhysicsFXCreateListCount[localClientNum] doesn\'t index PARTICLE_DEFERRED_PHYSICS_FX_LIST_MAX + 1\n\t%i not in [0, %i)"
                       );
   }
-  if (0x800 < (uint)g_particleDeferredPhysicsGlassCreateListCount[(int)param_1]) {
+  if (0x800 < (uint)g_particleDeferredPhysicsGlassCreateListCount[(int)localClientNum]) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_shared.cpp",0x199,
                        ASSERT_TYPE_ASSERT,
@@ -734,7 +737,7 @@ void __cdecl CG_Particle_CreateFxPhysicsObjects(LocalClientNum_t param_1)
                        "g_particleDeferredPhysicsGlassCreateListCount[localClientNum] doesn\'t index PARTICLE_DEFERRED_PHYSICS_GLASS_LIST_MAX + 1\n\t%i not in [0, %i)"
                       );
   }
-  if (0x800 < (uint)g_particleDeferredPhysicsRayCastCreateListCount[(int)param_1]) {
+  if (0x800 < (uint)g_particleDeferredPhysicsRayCastCreateListCount[(int)localClientNum]) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_shared.cpp",0x19a,
                        ASSERT_TYPE_ASSERT,
@@ -743,20 +746,20 @@ void __cdecl CG_Particle_CreateFxPhysicsObjects(LocalClientNum_t param_1)
                        "g_particleDeferredPhysicsRayCastCreateListCount[localClientNum] doesn\'t index PARTICLE_DEFERRED_PHYSICS_RAY_CAST_LIST_MAX + 1\n\t%i not in [0, %i)"
                       );
   }
-  iVar28 = param_1 * 3;
+  iVar18 = localClientNum * 3;
   local_130 = 0;
-  PVar1 = iVar28 + PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE;
-  if (0 < g_particleDeferredPhysicsCreateListCount[(int)param_1]) {
-    fVar34 = 0.03125;
+  worldId = iVar18 + PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE;
+  if (0 < g_particleDeferredPhysicsCreateListCount[(int)localClientNum]) {
+    fVar23 = 0.03125;
     local_108 = 0;
-    fVar33 = 0.0;
+    fVar22 = 0.0;
     do {
-      pvVar29 = &g_particleDeferredPhysicsCreateList[(int)param_1][local_108].quat;
-      if (g_particleDeferredPhysicsCreateList[(int)param_1][local_108].state !=
+      orientationAsQuat = &g_particleDeferredPhysicsCreateList[(int)localClientNum][local_108].quat;
+      if (g_particleDeferredPhysicsCreateList[(int)localClientNum][local_108].state !=
           PARTICLE_DEFERRED_PHYSICS_INVALID) {
-        fVar30 = Physics_GetFixedMemoryPoolUsage(PVar1);
-        if (fVar30 <= (particle_physics_memory_threshold->current).value) {
-          if (g_particleDeferredPhysicsCreateList[(int)param_1][local_108].state !=
+        fVar19 = Physics_GetFixedMemoryPoolUsage(worldId);
+        if (fVar19 <= (particle_physics_memory_threshold->current).value) {
+          if (g_particleDeferredPhysicsCreateList[(int)localClientNum][local_108].state !=
               PARTICLE_DEFERRED_PHYSICS_PENDING_CREATION) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_shared.cpp",
@@ -764,31 +767,32 @@ void __cdecl CG_Particle_CreateFxPhysicsObjects(LocalClientNum_t param_1)
                                "(pDeferredPhysicsData->state == ParticleDeferredPhysicsCreateData::PARTICLE_DEFERRED_PHYSICS_PENDING_CREATION)"
                                ,"%s");
           }
-          uVar14 = g_particleDeferredPhysicsCreateList[(int)param_1][local_108].physicsRefId;
-          pvVar2 = &g_particleDeferredPhysicsCreateList[(int)param_1][local_108].position;
-          pFVar6 = g_particleDeferredPhysicsCreateList[(int)param_1][local_108].physicsInstanceID;
-          pXVar7 = g_particleDeferredPhysicsCreateList[(int)param_1][local_108].pModel;
-          if (0x3fffff < (int)uVar14) {
+          uVar7 = g_particleDeferredPhysicsCreateList[(int)localClientNum][local_108].physicsRefId;
+          position = &g_particleDeferredPhysicsCreateList[(int)localClientNum][local_108].position;
+          pFVar3 = g_particleDeferredPhysicsCreateList[(int)localClientNum][local_108].
+                   physicsInstanceID;
+          baseModel = g_particleDeferredPhysicsCreateList[(int)localClientNum][local_108].pModel;
+          if (0x3fffff < (int)uVar7) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_shared.cpp",
                                0x1b9,ASSERT_TYPE_ASSERT,
                                "(physicsRefId < g_PhysicsMaxNumSupportedParticles)","%s");
           }
-          if (((int)uVar14 < 0) || (0xffff < uVar14)) {
+          if (((int)uVar7 < 0) || (0xffff < uVar7)) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                                ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx"
                               );
           }
-          if (((int)uVar14 >> 0x10 < 0) || (0xff < (uint)((int)uVar14 >> 0x10))) {
+          if (((int)uVar7 >> 0x10 < 0) || (0xff < (uint)((int)uVar7 >> 0x10))) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                                ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx"
                               );
           }
-          iVar13 = Physics_MakeRef(Physics_RefSystem_Particles,Physics_RelationshipSystem_None,
-                                   (uchar)(uVar14 >> 0x10),(ushort)uVar14);
-          pPVar8 = pXVar7->physicsAsset;
+          ref = Physics_MakeRef(Physics_RefSystem_Particles,Physics_RelationshipSystem_None,
+                                (uchar)(uVar7 >> 0x10),(ushort)uVar7);
+          physicsAsset = baseModel->physicsAsset;
           local_e8.customShape = (hknpShape *)0x0;
           local_e8.shapeOverride = -1;
           local_e8.physicsAssetAddendum = (PhysicsAsset *)0x0;
@@ -798,40 +802,41 @@ void __cdecl CG_Particle_CreateFxPhysicsObjects(LocalClientNum_t param_1)
           local_e8.overrideCenterOfMass = false;
           local_e8.overrideTensor = false;
           if ((particle_physics_doPenetrationTest->current).enabled != false) {
-            fVar30 = (particle_physics_allowedPenetrationDepth->current).value;
-            fVar31 = Physics_GetInstantiatiationPenetrationDepthForAsset
-                               (PVar1,pPVar8,pvVar2,pvVar29,&local_e8,0);
-            if ((fVar30 < fVar31) || (fVar31 < fVar33)) {
-              Particle_ClearPendingPhysicsData((ParticleDeferredPhysicsCreateData *)&pvVar29->_s_1);
+            fVar19 = (particle_physics_allowedPenetrationDepth->current).value;
+            fVar20 = Physics_GetInstantiatiationPenetrationDepthForAsset
+                               (worldId,physicsAsset,position,orientationAsQuat,&local_e8,0);
+            if ((fVar19 < fVar20) || (fVar20 < fVar22)) {
+              Particle_ClearPendingPhysicsData
+                        ((ParticleDeferredPhysicsCreateData *)&orientationAsQuat->_s_1);
               goto LAB_141fd6f2f;
             }
           }
-          uVar14 = Physics_InstantiateAsset
-                             (PVar1,pXVar7,pPVar8,iVar13,pvVar2,pvVar29,true,false,false,&local_e8,
-                              Physics_InstantiationForceTypeNone,Physics_InstantiationFilterTypeNone
-                              ,false);
-          pFVar6->instanceId = uVar14;
-          if (uVar14 == 0xffffffff) {
+          uVar7 = Physics_InstantiateAsset
+                            (worldId,baseModel,physicsAsset,ref,position,orientationAsQuat,true,
+                             false,false,&local_e8,Physics_InstantiationForceTypeNone,
+                             Physics_InstantiationFilterTypeNone,false);
+          pFVar3->instanceId = uVar7;
+          if (uVar7 == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_shared.cpp",
                                0x1d2,ASSERT_TYPE_ASSERT,
                                "(physicsInstanceID->instanceId != 0xFFFFFFFF)","%s");
           }
-          uVar14 = Physics_InstantiateAsset
-                             (iVar28 + PHYSICS_WORLD_ID_CLIENT0_DETAIL,pXVar7,pPVar8,iVar13,pvVar2,
-                              pvVar29,true,false,false,&local_e8,
-                              Physics_InstantiationForceTypeKeyframedAtMost,
-                              Physics_InstantiationFilterTypeNone,false);
-          pFVar6->detailInstanceId = uVar14;
-          if (uVar14 == 0xffffffff) {
+          uVar7 = Physics_InstantiateAsset
+                            (iVar18 + PHYSICS_WORLD_ID_CLIENT0_DETAIL,baseModel,physicsAsset,ref,
+                             position,orientationAsQuat,true,false,false,&local_e8,
+                             Physics_InstantiationForceTypeKeyframedAtMost,
+                             Physics_InstantiationFilterTypeNone,false);
+          pFVar3->detailInstanceId = uVar7;
+          if (uVar7 == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_shared.cpp",
                                0x1d4,ASSERT_TYPE_ASSERT,
                                "(physicsInstanceID->detailInstanceId != 0xFFFFFFFF)","%s");
           }
-          uVar14 = Physics_GetNumRigidBodys(PVar1,pFVar6->instanceId);
+          uVar7 = Physics_GetNumRigidBodys(worldId,pFVar3->instanceId);
           local_134 = 0;
-          if (0 < (int)uVar14) {
+          if (0 < (int)uVar7) {
             do {
               if (g_physicsInitialized == false) {
                     /* WARNING: Subroutine does not return */
@@ -840,7 +845,7 @@ void __cdecl CG_Particle_CreateFxPhysicsObjects(LocalClientNum_t param_1)
                                    "%s\n\tPhysics: Trying to Get Rigid Body ID when system is not initialized"
                                   );
               }
-              if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < PVar1) {
+              if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                                    ,0x6a,ASSERT_TYPE_ASSERT,
@@ -849,14 +854,14 @@ void __cdecl CG_Particle_CreateFxPhysicsObjects(LocalClientNum_t param_1)
                                    "%s\n\tPhysics: Trying to Get Rigid Body ID with invalid world index %i"
                                   );
               }
-              if (pFVar6->instanceId == 0xffffffff) {
+              if (pFVar3->instanceId == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                                    ,0x6b,ASSERT_TYPE_ASSERT,"(instanceId != 0xFFFFFFFF)",
                                    "%s\n\tPhysics: Trying to Get Rigid Body ID with invalid Instance in world %i"
                                   );
               }
-              if ((g_physicsClientWorldsCreated == 0) && (iVar28 + 1U < 6)) {
+              if ((g_physicsClientWorldsCreated == 0) && (iVar18 + 1U < 6)) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                                    ,0x6c,ASSERT_TYPE_ASSERT,
@@ -866,7 +871,7 @@ void __cdecl CG_Particle_CreateFxPhysicsObjects(LocalClientNum_t param_1)
                                   );
               }
               if ((g_physicsServerWorldsCreated == false) &&
-                 (PVar1 < PHYSICS_WORLD_ID_CLIENT0_FIRST)) {
+                 (worldId < PHYSICS_WORLD_ID_CLIENT0_FIRST)) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                                    ,0x6d,ASSERT_TYPE_ASSERT,
@@ -875,11 +880,11 @@ void __cdecl CG_Particle_CreateFxPhysicsObjects(LocalClientNum_t param_1)
                                    "%s\n\tPhysics: Trying to Get Rigid Body ID in server world %i when server worlds have not been set up"
                                   );
               }
-              hVar15 = HavokPhysics_GetRigidBodyID
-                                 ((Physics_WorldId)local_f8,PVar1,pFVar6->instanceId);
-              uVar4 = *(uint *)CONCAT44(extraout_var,hVar15.m_serialAndIndex);
-              uVar22 = uVar4 & 0xffffff;
-              if (uVar22 == 0xffffff) {
+              hVar8 = HavokPhysics_GetRigidBodyID
+                                ((Physics_WorldId)local_f8,worldId,pFVar3->instanceId);
+              bodyId = *(uint *)CONCAT44(extraout_var,hVar8.m_serialAndIndex);
+              uVar13 = bodyId & 0xffffff;
+              if (uVar13 == 0xffffff) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_shared.cpp"
                                    ,0x1db,ASSERT_TYPE_ASSERT,
@@ -892,7 +897,7 @@ void __cdecl CG_Particle_CreateFxPhysicsObjects(LocalClientNum_t param_1)
                                    "%s\n\tPhysics: Trying to Set Rigid Body LinAngVel when system is not initialized"
                                   );
               }
-              if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < PVar1) {
+              if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                                    ,0x171,ASSERT_TYPE_ASSERT,
@@ -901,7 +906,7 @@ void __cdecl CG_Particle_CreateFxPhysicsObjects(LocalClientNum_t param_1)
                                    "%s\n\tPhysics: Trying to Set Rigid Body LinAngVel with invalid world index %i"
                                   );
               }
-              if (uVar22 == 0xffffff) {
+              if (uVar13 == 0xffffff) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                                    ,0x172,ASSERT_TYPE_ASSERT,
@@ -909,12 +914,12 @@ void __cdecl CG_Particle_CreateFxPhysicsObjects(LocalClientNum_t param_1)
                                    "%s\n\tPhysics: Trying to Set Rigid Body LinAngVel with invalid Body in world %i"
                                   );
               }
-              if (((((uint)g_particleDeferredPhysicsCreateList[(int)param_1][local_108].velocity.v
-                           [0] & 0x7f800000) == 0x7f800000) ||
-                  (((uint)g_particleDeferredPhysicsCreateList[(int)param_1][local_108].velocity.v[1]
-                   & 0x7f800000) == 0x7f800000)) ||
-                 (((uint)g_particleDeferredPhysicsCreateList[(int)param_1][local_108].velocity.v[2]
-                  & 0x7f800000) == 0x7f800000)) {
+              if (((((uint)g_particleDeferredPhysicsCreateList[(int)localClientNum][local_108].
+                           velocity.v[0] & 0x7f800000) == 0x7f800000) ||
+                  (((uint)g_particleDeferredPhysicsCreateList[(int)localClientNum][local_108].
+                          velocity.v[1] & 0x7f800000) == 0x7f800000)) ||
+                 (((uint)g_particleDeferredPhysicsCreateList[(int)localClientNum][local_108].
+                         velocity.v[2] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                                    ,0x173,ASSERT_TYPE_ASSERT,
@@ -923,11 +928,11 @@ void __cdecl CG_Particle_CreateFxPhysicsObjects(LocalClientNum_t param_1)
                                    "%s\n\tPhysics: Trying to Set Rigid Body LinAngVel in world %i with nan linVel"
                                   );
               }
-              if (((((uint)g_particleDeferredPhysicsCreateList[(int)param_1][local_108].
+              if (((((uint)g_particleDeferredPhysicsCreateList[(int)localClientNum][local_108].
                            angularVelocity.v[0] & 0x7f800000) == 0x7f800000) ||
-                  (((uint)g_particleDeferredPhysicsCreateList[(int)param_1][local_108].
+                  (((uint)g_particleDeferredPhysicsCreateList[(int)localClientNum][local_108].
                           angularVelocity.v[1] & 0x7f800000) == 0x7f800000)) ||
-                 (((uint)g_particleDeferredPhysicsCreateList[(int)param_1][local_108].
+                 (((uint)g_particleDeferredPhysicsCreateList[(int)localClientNum][local_108].
                          angularVelocity.v[2] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
@@ -937,21 +942,21 @@ void __cdecl CG_Particle_CreateFxPhysicsObjects(LocalClientNum_t param_1)
                                    "%s\n\tPhysics: Trying to Set Rigid Body LinAngVel in world %i with nan angVel"
                                   );
               }
-              local_84 = fVar34 * g_particleDeferredPhysicsCreateList[(int)param_1][local_108].
-                                  velocity.v[1];
-              local_88 = fVar34 * g_particleDeferredPhysicsCreateList[(int)param_1][local_108].
-                                  velocity.v[0];
-              local_80 = fVar34 * g_particleDeferredPhysicsCreateList[(int)param_1][local_108].
-                                  velocity.v[2];
-              local_98 = g_particleDeferredPhysicsCreateList[(int)param_1][local_108].
+              local_84 = fVar23 * g_particleDeferredPhysicsCreateList[(int)localClientNum]
+                                  [local_108].velocity.v[1];
+              local_88 = fVar23 * g_particleDeferredPhysicsCreateList[(int)localClientNum]
+                                  [local_108].velocity.v[0];
+              local_80 = fVar23 * g_particleDeferredPhysicsCreateList[(int)localClientNum]
+                                  [local_108].velocity.v[2];
+              local_98 = g_particleDeferredPhysicsCreateList[(int)localClientNum][local_108].
                          angularVelocity.v[0];
-              local_90 = g_particleDeferredPhysicsCreateList[(int)param_1][local_108].
+              local_90 = g_particleDeferredPhysicsCreateList[(int)localClientNum][local_108].
                          angularVelocity.v[2];
-              local_94 = g_particleDeferredPhysicsCreateList[(int)param_1][local_108].
+              local_94 = g_particleDeferredPhysicsCreateList[(int)localClientNum][local_108].
                          angularVelocity.v[1];
-              local_8c = fVar33;
-              local_7c = fVar33;
-              if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < PVar1) {
+              local_8c = fVar22;
+              local_7c = fVar22;
+              if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsimplementationinterface.inl"
                                    ,0x1e5,ASSERT_TYPE_ASSERT,
@@ -960,204 +965,206 @@ void __cdecl CG_Particle_CreateFxPhysicsObjects(LocalClientNum_t param_1)
                                    "%s\n\tHavok Physics: Trying to Set Rigid Body LinAngVel with invalid world index %i"
                                   );
               }
-              if (uVar22 == 0xffffff) {
+              if (uVar13 == 0xffffff) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsimplementationinterface.inl"
                                    ,0x1e6,ASSERT_TYPE_ASSERT,"(bodyId.isValid())",
                                    "%s\n\tHavok Physics: Trying to Set Rigid Body LinAngVel with invalid body id for world %i"
                                   );
               }
-              pHVar16 = HavokPhysics_GetMutableWorld(PVar1);
-              phVar9 = pHVar16->world;
-              if (phVar9 == (hknpWorld *)0x0) {
+              pHVar9 = HavokPhysics_GetMutableWorld(worldId);
+              phVar4 = pHVar9->world;
+              if (phVar4 == (hknpWorld *)0x0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsimplementationinterface.inl"
                                    ,0x1ea,ASSERT_TYPE_ASSERT,"(world)",
                                    "%s\n\tHavokPhysics SetRigidBodyLinAngVel %i: world is NULL");
               }
-              (**(code **)(*(longlong *)&phVar9->field_0x18 + 0x98))
-                        (&phVar9->field_0x18,uVar4,&local_88,&local_98);
-              p_Var10 = g_particleDeferredPhysicsCreateList[(int)param_1][local_108].onImpactCB;
-              if (p_Var10 != (_func___cdecl_void_Physics_SimpleCollisionCallback_Data_ptr *)0x0) {
-                Physics_SimpleCollisionCallback_RegisterBody(PVar1,uVar4,p_Var10);
-                PVar20 = g_particleDeferredPhysicsCreateList[(int)param_1][local_108].onImpactData.
-                         particleSystemHandle;
-                uVar22 = g_particleDeferredPhysicsCreateList[(int)param_1][local_108].onImpactData.
-                         particleEmitterIndex;
-                PVar19 = g_particleDeferredPhysicsCreateList[(int)param_1][local_108].onImpactData.
-                         particleStateIndex;
-                uVar32 = g_particleDeferredPhysicsCreateList[(int)param_1][local_108].onImpactData.
-                         particleHandle;
-                ppVar3 = (pair<unsigned_int,Particle_OnImpactCBData> *)
-                         &g_physicsBodyToParticleIDMap[(int)param_1].field_0x1c008;
-                ppVar23 = *(pair<unsigned_int,Particle_OnImpactCBData> **)
-                           &g_physicsBodyToParticleIDMap[(int)param_1].field_0x1c010;
-                ppVar24 = ppVar3;
-                while (ppVar11 = ppVar23,
-                      ppVar11 != (pair<unsigned_int,Particle_OnImpactCBData> *)0x0) {
-                  if (ppVar11[1].second.particleStateIndex < uVar4) {
-                    ppVar23 = *(pair<unsigned_int,Particle_OnImpactCBData> **)&ppVar11[1].second;
+              (**(code **)(*(longlong *)&phVar4->field_0x18 + 0x98))
+                        (&phVar4->field_0x18,bodyId,&local_88,&local_98);
+              callback = g_particleDeferredPhysicsCreateList[(int)localClientNum][local_108].
+                         onImpactCB;
+              if (callback != (_func___cdecl_void_Physics_SimpleCollisionCallback_Data_ptr *)0x0) {
+                Physics_SimpleCollisionCallback_RegisterBody(worldId,bodyId,callback);
+                PVar12 = g_particleDeferredPhysicsCreateList[(int)localClientNum][local_108].
+                         onImpactData.particleSystemHandle;
+                uVar13 = g_particleDeferredPhysicsCreateList[(int)localClientNum][local_108].
+                         onImpactData.particleEmitterIndex;
+                PVar11 = g_particleDeferredPhysicsCreateList[(int)localClientNum][local_108].
+                         onImpactData.particleStateIndex;
+                uVar21 = g_particleDeferredPhysicsCreateList[(int)localClientNum][local_108].
+                         onImpactData.particleHandle;
+                ppVar1 = (pair<unsigned_int,Particle_OnImpactCBData> *)
+                         &g_physicsBodyToParticleIDMap[(int)localClientNum].field_0x1c008;
+                ppVar14 = *(pair<unsigned_int,Particle_OnImpactCBData> **)
+                           &g_physicsBodyToParticleIDMap[(int)localClientNum].field_0x1c010;
+                ppVar15 = ppVar1;
+                while (ppVar5 = ppVar14, ppVar5 != (pair<unsigned_int,Particle_OnImpactCBData> *)0x0
+                      ) {
+                  if (ppVar5[1].second.particleStateIndex < bodyId) {
+                    ppVar14 = *(pair<unsigned_int,Particle_OnImpactCBData> **)&ppVar5[1].second;
                   }
                   else {
-                    ppVar23 = *(pair<unsigned_int,Particle_OnImpactCBData> **)
-                               &(ppVar11->second).particleHandle;
-                    ppVar24 = ppVar11;
+                    ppVar14 = *(pair<unsigned_int,Particle_OnImpactCBData> **)
+                               &(ppVar5->second).particleHandle;
+                    ppVar15 = ppVar5;
                   }
                 }
-                if (ppVar24 == ppVar3) {
+                if (ppVar15 == ppVar1) {
 LAB_141fd6cf3:
                   local_b8 = 0;
-                  bVar12 = true;
+                  bVar6 = true;
                   uStack_b0 = 0;
                   local_74 = 0;
                   uStack_6c = 0;
-                  ppVar24 = *(pair<unsigned_int,Particle_OnImpactCBData> **)
-                             &g_physicsBodyToParticleIDMap[(int)param_1].field_0x1c010;
-                  while (ppVar24 != (pair<unsigned_int,Particle_OnImpactCBData> *)0x0) {
-                    bVar12 = uVar4 < ppVar24[1].second.particleStateIndex;
-                    ppVar3 = ppVar24;
-                    if (bVar12) {
-                      ppVar24 = *(pair<unsigned_int,Particle_OnImpactCBData> **)
-                                 &(ppVar24->second).particleHandle;
+                  ppVar15 = *(pair<unsigned_int,Particle_OnImpactCBData> **)
+                             &g_physicsBodyToParticleIDMap[(int)localClientNum].field_0x1c010;
+                  while (ppVar15 != (pair<unsigned_int,Particle_OnImpactCBData> *)0x0) {
+                    bVar6 = bodyId < ppVar15[1].second.particleStateIndex;
+                    ppVar1 = ppVar15;
+                    if (bVar6) {
+                      ppVar15 = *(pair<unsigned_int,Particle_OnImpactCBData> **)
+                                 &(ppVar15->second).particleHandle;
                     }
                     else {
-                      ppVar24 = *(pair<unsigned_int,Particle_OnImpactCBData> **)&ppVar24[1].second;
+                      ppVar15 = *(pair<unsigned_int,Particle_OnImpactCBData> **)&ppVar15[1].second;
                     }
                   }
-                  ppVar24 = ppVar3;
-                  local_78 = uVar4;
-                  if (bVar12) {
-                    if (ppVar3 != *(pair<unsigned_int,Particle_OnImpactCBData> **)
-                                   &g_physicsBodyToParticleIDMap[(int)param_1].field_0x1c018) {
-                      if (ppVar3 == (pair<unsigned_int,Particle_OnImpactCBData> *)0x0) {
+                  ppVar15 = ppVar1;
+                  local_78 = bodyId;
+                  if (bVar6) {
+                    if (ppVar1 != *(pair<unsigned_int,Particle_OnImpactCBData> **)
+                                   &g_physicsBodyToParticleIDMap[(int)localClientNum].field_0x1c018)
+                    {
+                      if (ppVar1 == (pair<unsigned_int,Particle_OnImpactCBData> *)0x0) {
                     /* WARNING: Subroutine does not return */
                         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h"
                                            ,0x6c,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
                       }
-                      if ((ppVar3->first == 0) &&
+                      if ((ppVar1->first == 0) &&
                          (*(pair<unsigned_int,Particle_OnImpactCBData> **)
-                           (*(longlong *)&(ppVar3->second).particleEmitterIndex + 8) == ppVar3)) {
-                        ppVar24 = *(pair<unsigned_int,Particle_OnImpactCBData> **)&ppVar3[1].second;
+                           (*(longlong *)&(ppVar1->second).particleEmitterIndex + 8) == ppVar1)) {
+                        ppVar15 = *(pair<unsigned_int,Particle_OnImpactCBData> **)&ppVar1[1].second;
                       }
                       else {
-                        ppVar24 = *(pair<unsigned_int,Particle_OnImpactCBData> **)
-                                   &(ppVar3->second).particleHandle;
-                        if (ppVar24 == (pair<unsigned_int,Particle_OnImpactCBData> *)0x0) {
-                          ppVar24 = *(pair<unsigned_int,Particle_OnImpactCBData> **)
-                                     &(ppVar3->second).particleEmitterIndex;
-                          ppVar23 = ppVar24;
-                          if (ppVar3 == *(pair<unsigned_int,Particle_OnImpactCBData> **)
-                                         &(ppVar24->second).particleHandle) {
+                        ppVar15 = *(pair<unsigned_int,Particle_OnImpactCBData> **)
+                                   &(ppVar1->second).particleHandle;
+                        if (ppVar15 == (pair<unsigned_int,Particle_OnImpactCBData> *)0x0) {
+                          ppVar15 = *(pair<unsigned_int,Particle_OnImpactCBData> **)
+                                     &(ppVar1->second).particleEmitterIndex;
+                          ppVar14 = ppVar15;
+                          if (ppVar1 == *(pair<unsigned_int,Particle_OnImpactCBData> **)
+                                         &(ppVar15->second).particleHandle) {
                             do {
-                              ppVar24 = *(pair<unsigned_int,Particle_OnImpactCBData> **)
-                                         &(ppVar23->second).particleEmitterIndex;
-                              bVar12 = ppVar23 ==
-                                       *(pair<unsigned_int,Particle_OnImpactCBData> **)
-                                        &(ppVar24->second).particleHandle;
-                              ppVar23 = ppVar24;
-                            } while (bVar12);
+                              ppVar15 = *(pair<unsigned_int,Particle_OnImpactCBData> **)
+                                         &(ppVar14->second).particleEmitterIndex;
+                              bVar6 = ppVar14 ==
+                                      *(pair<unsigned_int,Particle_OnImpactCBData> **)
+                                       &(ppVar15->second).particleHandle;
+                              ppVar14 = ppVar15;
+                            } while (bVar6);
                           }
                         }
                         else {
-                          for (ppVar23 = *(pair<unsigned_int,Particle_OnImpactCBData> **)
-                                          &ppVar24[1].second;
-                              ppVar23 != (pair<unsigned_int,Particle_OnImpactCBData> *)0x0;
-                              ppVar23 = *(pair<unsigned_int,Particle_OnImpactCBData> **)
-                                         &ppVar23[1].second) {
-                            ppVar24 = ppVar23;
+                          for (ppVar14 = *(pair<unsigned_int,Particle_OnImpactCBData> **)
+                                          &ppVar15[1].second;
+                              ppVar14 != (pair<unsigned_int,Particle_OnImpactCBData> *)0x0;
+                              ppVar14 = *(pair<unsigned_int,Particle_OnImpactCBData> **)
+                                         &ppVar14[1].second) {
+                            ppVar15 = ppVar14;
                           }
                         }
                       }
                       goto LAB_141fd6e0d;
                     }
-                    bVar12 = true;
-                    prVar21 = (red_black_tree_node_base *)local_a8;
+                    bVar6 = true;
+                    p_insert = (red_black_tree_node_base *)local_a8;
                   }
                   else {
 LAB_141fd6e0d:
-                    if (ppVar24 == (pair<unsigned_int,Particle_OnImpactCBData> *)0x0) {
+                    if (ppVar15 == (pair<unsigned_int,Particle_OnImpactCBData> *)0x0) {
                     /* WARNING: Subroutine does not return */
                       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h"
                                          ,0x51,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
                     }
-                    if (uVar4 <= ppVar24[1].second.particleStateIndex) {
+                    if (bodyId <= ppVar15[1].second.particleStateIndex) {
                     /* WARNING: Subroutine does not return */
                       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\map\\map.h"
                                          ,0x57,ASSERT_TYPE_ASSERT,"( retVal.second )","%s");
                     }
-                    prVar21 = (red_black_tree_node_base *)(local_a8 + 8);
-                    bVar12 = false;
+                    p_insert = (red_black_tree_node_base *)(local_a8 + 8);
+                    bVar6 = false;
                   }
-                  rVar17 = ntl::
+                  rVar10 = ntl::
                            red_black_tree<unsigned_int,ntl::pair<unsigned_int,Particle_OnImpactCBData>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<unsigned_int,Particle_OnImpactCBData>_>,2048,8>,ntl::return_pair_first<unsigned_int,Particle_OnImpactCBData>,ntl::less<unsigned_int,unsigned_int>_>
                            ::insert_node((red_black_tree<unsigned_int,ntl::pair<unsigned_int,Particle_OnImpactCBData>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<unsigned_int,Particle_OnImpactCBData>_>,2048,8>,ntl::return_pair_first<unsigned_int,Particle_OnImpactCBData>,ntl::less<unsigned_int,unsigned_int>_>
-                                          *)(g_physicsBodyToParticleIDMap + (int)param_1),prVar21,
-                                         ppVar3,SUB81(&local_78,0),bVar12);
-                  ppVar23 = (pair<unsigned_int,Particle_OnImpactCBData> *)
-                            (rVar17.mp_node)->_padding_;
+                                          *)(g_physicsBodyToParticleIDMap + (int)localClientNum),
+                                         p_insert,ppVar1,SUB81(&local_78,0),bVar6);
+                  ppVar14 = (pair<unsigned_int,Particle_OnImpactCBData> *)
+                            (rVar10.mp_node)->_padding_;
                 }
                 else {
-                  ppVar23 = ppVar3;
-                  if (ppVar24[1].second.particleStateIndex <= uVar4) {
-                    ppVar23 = ppVar24;
+                  ppVar14 = ppVar1;
+                  if (ppVar15[1].second.particleStateIndex <= bodyId) {
+                    ppVar14 = ppVar15;
                   }
-                  if (ppVar23 == ppVar3) goto LAB_141fd6cf3;
+                  if (ppVar14 == ppVar1) goto LAB_141fd6cf3;
                 }
-                if (ppVar23 == (pair<unsigned_int,Particle_OnImpactCBData> *)0x0) {
+                if (ppVar14 == (pair<unsigned_int,Particle_OnImpactCBData> *)0x0) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h"
                                      ,0x57,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
                 }
-                ppVar23[1].second.particleHandle = PVar20;
-                ppVar23[2].first = uVar22;
-                ppVar23[2].second.particleSystemHandle = PVar19;
-                ppVar23[2].second.particleEmitterIndex = uVar32;
+                ppVar14[1].second.particleHandle = PVar12;
+                ppVar14[2].first = uVar13;
+                ppVar14[2].second.particleSystemHandle = PVar11;
+                ppVar14[2].second.particleEmitterIndex = uVar21;
               }
               local_134 = local_134 + 1;
-            } while (local_134 < (int)uVar14);
+            } while (local_134 < (int)uVar7);
           }
-          puVar5 = g_particleDeferredPhysicsCreateList[(int)param_1][local_108].flags;
-          if (puVar5 != (uint *)0x0) {
-            *puVar5 = *puVar5 & 0xfffffffd;
-            puVar5 = g_particleDeferredPhysicsCreateList[(int)param_1][local_108].flags;
-            *puVar5 = *puVar5 | 0x40;
+          puVar2 = g_particleDeferredPhysicsCreateList[(int)localClientNum][local_108].flags;
+          if (puVar2 != (uint *)0x0) {
+            *puVar2 = *puVar2 & 0xfffffffd;
+            puVar2 = g_particleDeferredPhysicsCreateList[(int)localClientNum][local_108].flags;
+            *puVar2 = *puVar2 | 0x40;
           }
         }
         else {
-          puVar5 = g_particleDeferredPhysicsCreateList[(int)param_1][local_108].flags;
-          if (puVar5 != (uint *)0x0) {
-            *puVar5 = *puVar5 & 0xfffffffd;
-            puVar5 = g_particleDeferredPhysicsCreateList[(int)param_1][local_108].flags;
-            *puVar5 = *puVar5 | 0x40;
+          puVar2 = g_particleDeferredPhysicsCreateList[(int)localClientNum][local_108].flags;
+          if (puVar2 != (uint *)0x0) {
+            *puVar2 = *puVar2 & 0xfffffffd;
+            puVar2 = g_particleDeferredPhysicsCreateList[(int)localClientNum][local_108].flags;
+            *puVar2 = *puVar2 | 0x40;
           }
         }
-        (g_particleDeferredPhysicsCreateList[(int)param_1][local_108].physicsInstanceID)->
+        (g_particleDeferredPhysicsCreateList[(int)localClientNum][local_108].physicsInstanceID)->
         createListIndex = 0xffffffff;
-        g_particleDeferredPhysicsCreateList[(int)param_1][local_108].state =
+        g_particleDeferredPhysicsCreateList[(int)localClientNum][local_108].state =
              PARTICLE_DEFERRED_PHYSICS_INVALID;
       }
 LAB_141fd6f2f:
       local_108 = local_108 + 1;
       local_130 = local_130 + 1;
-    } while (local_130 < g_particleDeferredPhysicsCreateListCount[(int)param_1]);
+    } while (local_130 < g_particleDeferredPhysicsCreateListCount[(int)localClientNum]);
   }
-  iVar28 = 0x800;
-  if (g_particleDeferredPhysicsFXPipelineCreateListCount[(int)param_1] < 0x800) {
-    iVar28 = g_particleDeferredPhysicsFXPipelineCreateListCount[(int)param_1];
+  iVar18 = 0x800;
+  if (g_particleDeferredPhysicsFXPipelineCreateListCount[(int)localClientNum] < 0x800) {
+    iVar18 = g_particleDeferredPhysicsFXPipelineCreateListCount[(int)localClientNum];
   }
-  lVar27 = (longlong)iVar28;
-  if (0 < iVar28) {
-    ppPVar25 = &g_particleDeferredPhysicsFXPipelineCreateList[(int)param_1][0].pParticleEmitterOwner
-    ;
+  lVar17 = (longlong)iVar18;
+  if (0 < iVar18) {
+    ppPVar16 = &g_particleDeferredPhysicsFXPipelineCreateList[(int)localClientNum][0].
+                pParticleEmitterOwner;
     do {
-      PVar20 = *(ParticleSystemHandle *)(ppPVar25 + 1);
-      PVar19 = PARTICLE_SYSTEM_INVALID_HANDLE;
-      if (g_particleSystemsGeneration[(int)param_1][PVar20 & 0xfff].__all32 == PVar20) {
-        PVar19 = PVar20 & 0xfff;
+      PVar12 = *(ParticleSystemHandle *)(ppPVar16 + 1);
+      PVar11 = PARTICLE_SYSTEM_INVALID_HANDLE;
+      if (g_particleSystemsGeneration[(int)localClientNum][PVar12 & 0xfff].__all32 == PVar12) {
+        PVar11 = PVar12 & 0xfff;
       }
       this_00 = (ParticleSystem *)0x0;
-      if ((ParticleSystem *)0xfff < g_particleSystems[(int)param_1][PVar19]) {
-        this_00 = g_particleSystems[(int)param_1][PVar19];
+      if ((ParticleSystem *)0xfff < g_particleSystems[(int)localClientNum][PVar11]) {
+        this_00 = g_particleSystems[(int)localClientNum][PVar11];
       }
       if (this_00 != (ParticleSystem *)0x0) {
         if ((this_00->m_flags &
@@ -1165,15 +1172,15 @@ LAB_141fd6f2f:
              PARTICLE_SYSTEM_FLAG_DISABLE|PARTICLE_SYSTEM_FLAG_STOPPED|
              PARTICLE_SYSTEM_FLAG_REMOVE_PENDING|PARTICLE_SYSTEM_FLAG_DEAD)) ==
             PARTICLE_SYSTEM_FLAG_NONE) {
-          if ((~(byte)((*ppPVar25)->m_flags >> 6) & 1) != 0) {
-            this = ((ParticleDeferredPhysicsFXPipelineCreateData *)(ppPVar25 + -1))->pParticleState;
+          if ((~(byte)((*ppPVar16)->m_flags >> 6) & 1) != 0) {
+            this = ((ParticleDeferredPhysicsFXPipelineCreateData *)(ppPVar16 + -1))->pParticleState;
             if (this == (ParticleState *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_shared.cpp",
                                  0x208,ASSERT_TYPE_ASSERT,"(pParticleState)","%s");
             }
-            bVar12 = ParticleState::UsesPhysicsFX(this);
-            if (!bVar12) {
+            bVar6 = ParticleState::UsesPhysicsFX(this);
+            if (!bVar6) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_shared.cpp",
                                  0x209,ASSERT_TYPE_ASSERT,"(pParticleState->UsesPhysicsFX())","%s");
@@ -1195,90 +1202,92 @@ LAB_141fd6f2f:
                           );
         }
       }
-      ppPVar25 = ppPVar25 + 3;
-      lVar27 = lVar27 + -1;
-    } while (lVar27 != 0);
+      ppPVar16 = ppPVar16 + 3;
+      lVar17 = lVar17 + -1;
+    } while (lVar17 != 0);
   }
-  iVar28 = 0;
-  if (0 < g_particleDeferredPhysicsFXCreateListCount[(int)param_1]) {
-    ppPVar25 = &g_particleDeferredPhysicsFXCreateList[(int)param_1][0].pParticleEmitterOwner;
+  iVar18 = 0;
+  if (0 < g_particleDeferredPhysicsFXCreateListCount[(int)localClientNum]) {
+    ppPVar16 = &g_particleDeferredPhysicsFXCreateList[(int)localClientNum][0].pParticleEmitterOwner;
     do {
-      PVar20 = *(ParticleSystemHandle *)(ppPVar25 + 1) & 0xfff;
-      if (((g_particleSystemsGeneration[(int)param_1][PVar20].__all32 ==
-            *(ParticleSystemHandle *)(ppPVar25 + 1)) &&
-          ((ParticleSystem *)0xfff < g_particleSystems[(int)param_1][PVar20])) &&
-         ((~(byte)((*ppPVar25)->m_flags >> 6) & 1) != 0)) {
-        if (((ParticleDeferredPhysicsFXCreateData *)(ppPVar25 + -4))->pModule ==
+      PVar12 = *(ParticleSystemHandle *)(ppPVar16 + 1) & 0xfff;
+      if (((g_particleSystemsGeneration[(int)localClientNum][PVar12].__all32 ==
+            *(ParticleSystemHandle *)(ppPVar16 + 1)) &&
+          ((ParticleSystem *)0xfff < g_particleSystems[(int)localClientNum][PVar12])) &&
+         ((~(byte)((*ppPVar16)->m_flags >> 6) & 1) != 0)) {
+        if (((ParticleDeferredPhysicsFXCreateData *)(ppPVar16 + -4))->pModule ==
             (ParticleModulePhysicsLight *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_shared.cpp",
                              0x21c,ASSERT_TYPE_ASSERT,"(pModulePhysicsLight)","%s");
         }
         ParticleModulePhysicsLight::CreatePhysicsParticles
-                  (((ParticleDeferredPhysicsFXCreateData *)(ppPVar25 + -4))->pModule,
-                   (ParticleData *)ppPVar25[-3],*(uint *)(ppPVar25 + -2),
-                   *(uint *)((longlong)ppPVar25 + -0xc),(ParticleState *)ppPVar25[-1]);
+                  (((ParticleDeferredPhysicsFXCreateData *)(ppPVar16 + -4))->pModule,
+                   (ParticleData *)ppPVar16[-3],*(uint *)(ppPVar16 + -2),
+                   *(uint *)((longlong)ppPVar16 + -0xc),(ParticleState *)ppPVar16[-1]);
       }
-      iVar28 = iVar28 + 1;
-      ppPVar25 = ppPVar25 + 6;
-    } while (iVar28 < g_particleDeferredPhysicsFXCreateListCount[(int)param_1]);
+      iVar18 = iVar18 + 1;
+      ppPVar16 = ppPVar16 + 6;
+    } while (iVar18 < g_particleDeferredPhysicsFXCreateListCount[(int)localClientNum]);
   }
-  iVar28 = 0;
-  if (0 < g_particleDeferredPhysicsGlassCreateListCount[(int)param_1]) {
-    pPVar26 = g_particleDeferredPhysicsGlassCreateList[(int)param_1];
+  iVar18 = 0;
+  if (0 < g_particleDeferredPhysicsGlassCreateListCount[(int)localClientNum]) {
+    pDeferredPhysicsGlassCreateData = g_particleDeferredPhysicsGlassCreateList[(int)localClientNum];
     do {
-      if (pPVar26->skipCreation == false) {
-        Glass_CreatePhysicsFromDeferredData(pPVar26,PVar1);
+      if (pDeferredPhysicsGlassCreateData->skipCreation == false) {
+        Glass_CreatePhysicsFromDeferredData(pDeferredPhysicsGlassCreateData,worldId);
       }
-      iVar28 = iVar28 + 1;
-      pPVar26 = pPVar26 + 1;
-    } while (iVar28 < g_particleDeferredPhysicsGlassCreateListCount[(int)param_1]);
+      iVar18 = iVar18 + 1;
+      pDeferredPhysicsGlassCreateData = pDeferredPhysicsGlassCreateData + 1;
+    } while (iVar18 < g_particleDeferredPhysicsGlassCreateListCount[(int)localClientNum]);
   }
   Profile2_UpdateEntry(0x5b);
   LOCK();
   g_prof2_begin_count[0x5b] = g_prof2_begin_count[0x5b] + 1;
   UNLOCK();
-  pcVar18 = va("vfx ray cast (%d)");
-  Sys_ProfBeginNamedEvent(0xffeee8aa,pcVar18);
-  iVar28 = 0x800;
-  if (g_particleDeferredPhysicsRayCastCreateListCount[(int)param_1] < 0x800) {
-    iVar28 = g_particleDeferredPhysicsRayCastCreateListCount[(int)param_1];
+  str = va("vfx ray cast (%d)");
+  Sys_ProfBeginNamedEvent(0xffeee8aa,str);
+  iVar18 = 0x800;
+  if (g_particleDeferredPhysicsRayCastCreateListCount[(int)localClientNum] < 0x800) {
+    iVar18 = g_particleDeferredPhysicsRayCastCreateListCount[(int)localClientNum];
   }
-  if (0 < iVar28) {
-    lVar27 = 0;
+  if (0 < iVar18) {
+    lVar17 = 0;
     do {
-      if (LOCAL_CLIENT_1 < param_1) {
+      if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_shared.h",0x268,
                            ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                            "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                           );
       }
-      uVar14 = g_particleDeferredPhysicsRayCastIndex[(int)param_1];
-      g_particleDeferredPhysicsRayCastResultValid[(int)param_1][uVar14] = true;
-      Particle_WorldTrace(&g_particleDeferredPhysicsRayCastCreateList[(int)param_1][uVar14][lVar27].
-                           results,&g_particleDeferredPhysicsRayCastCreateList[(int)param_1][uVar14]
-                                    [lVar27].start,
-                          &g_particleDeferredPhysicsRayCastCreateList[(int)param_1][uVar14][lVar27].
-                           end,&g_particleDeferredPhysicsRayCastCreateList[(int)param_1][uVar14]
-                                [lVar27].bounds,
-                          g_particleDeferredPhysicsRayCastCreateList[(int)param_1][uVar14][lVar27].
-                          brushMask);
-      lVar27 = lVar27 + 1;
-    } while (lVar27 < iVar28);
+      uVar7 = g_particleDeferredPhysicsRayCastIndex[(int)localClientNum];
+      g_particleDeferredPhysicsRayCastResultValid[(int)localClientNum][uVar7] = true;
+      Particle_WorldTrace(&g_particleDeferredPhysicsRayCastCreateList[(int)localClientNum][uVar7]
+                           [lVar17].results,
+                          &g_particleDeferredPhysicsRayCastCreateList[(int)localClientNum][uVar7]
+                           [lVar17].start,
+                          &g_particleDeferredPhysicsRayCastCreateList[(int)localClientNum][uVar7]
+                           [lVar17].end,
+                          &g_particleDeferredPhysicsRayCastCreateList[(int)localClientNum][uVar7]
+                           [lVar17].bounds,
+                          g_particleDeferredPhysicsRayCastCreateList[(int)localClientNum][uVar7]
+                          [lVar17].brushMask);
+      lVar17 = lVar17 + 1;
+    } while (lVar17 < iVar18);
   }
   Sys_ProfEndNamedEvent();
   Profile2_UpdateEntry(0x5b);
   LOCK();
   g_prof2_begin_count[0x5b] = g_prof2_begin_count[0x5b] + -1;
   UNLOCK();
-  g_particleDeferredPhysicsCreateListCount[(int)param_1] = 0;
-  g_particleDeferredPhysicsFXCreateListCount[(int)param_1] = 0;
-  g_particleDeferredPhysicsFXPipelineCreateListCount[(int)param_1] = 0;
-  g_particleDeferredPhysicsGlassCreateListCount[(int)param_1] = 0;
-  g_particleDeferredPhysicsRayCastCreateListCount[(int)param_1] = 0;
-  g_particleDeferredPhysicsRayCastIndex[(int)param_1] =
-       g_particleDeferredPhysicsRayCastIndex[(int)param_1] - 1 & 1;
+  g_particleDeferredPhysicsCreateListCount[(int)localClientNum] = 0;
+  g_particleDeferredPhysicsFXCreateListCount[(int)localClientNum] = 0;
+  g_particleDeferredPhysicsFXPipelineCreateListCount[(int)localClientNum] = 0;
+  g_particleDeferredPhysicsGlassCreateListCount[(int)localClientNum] = 0;
+  g_particleDeferredPhysicsRayCastCreateListCount[(int)localClientNum] = 0;
+  g_particleDeferredPhysicsRayCastIndex[(int)localClientNum] =
+       g_particleDeferredPhysicsRayCastIndex[(int)localClientNum] - 1 & 1;
   Profile_EndInternal((double *)0x0);
   Sys_ProfEndNamedEvent();
   Profile2_UpdateEntry(0x59);
@@ -1351,34 +1360,34 @@ bool __thiscall ParticleState::UsesPhysicsFX(ParticleState *this)
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 
-void __cdecl CG_Particle_DestroyFxPhysicsObjects(LocalClientNum_t param_1)
+void __cdecl CG_Particle_DestroyFxPhysicsObjects(LocalClientNum_t localClientNum)
 
 {
   undefined1 *puVar1;
-  uint uVar2;
-  uint uVar3;
-  ENodeColor EVar4;
-  ParticleSystemHandle PVar5;
+  uint instanceId;
+  uint instanceId_00;
+  ENodeColor bodyId;
+  ParticleSystemHandle PVar2;
   ParticleState *this;
-  undefined4 uVar6;
-  bool bVar7;
-  uint uVar8;
-  hknpBodyId hVar9;
+  undefined4 uVar3;
+  bool bVar4;
+  uint uVar5;
+  hknpBodyId hVar6;
   undefined4 extraout_var;
-  red_black_tree_node_base *prVar10;
-  red_black_tree_node_base *prVar11;
-  ParticleSystemHandle PVar12;
-  longlong lVar13;
-  ParticleDeferredPhysicsGlassDestroyData *pPVar14;
+  red_black_tree_node_base *prVar7;
+  red_black_tree_node_base *prVar8;
+  ParticleSystemHandle PVar9;
+  longlong lVar10;
+  ParticleDeferredPhysicsGlassDestroyData *pPVar11;
   red_black_tree_node_base *this_00;
-  _func___cdecl_void_Physics_SimpleCollisionCallback_Data_ptr *p_Var15;
-  HavokPhysicsFX_Pipeline **ppHVar16;
-  ParticleEmitter **ppPVar17;
-  Physics_WorldId PVar18;
-  int iVar19;
-  _func___cdecl_void_Physics_SimpleCollisionCallback_Data_ptr **pp_Var20;
+  _func___cdecl_void_Physics_SimpleCollisionCallback_Data_ptr *callback;
+  HavokPhysicsFX_Pipeline **ppHVar12;
+  ParticleEmitter **ppPVar13;
+  Physics_WorldId PVar14;
+  int iVar15;
+  _func___cdecl_void_Physics_SimpleCollisionCallback_Data_ptr **pp_Var16;
   ParticleSystem *this_01;
-  longlong lVar21;
+  longlong lVar17;
   int local_res10;
   int local_78;
   undefined1 local_74 [4];
@@ -1387,8 +1396,8 @@ void __cdecl CG_Particle_DestroyFxPhysicsObjects(LocalClientNum_t param_1)
   longlong local_60;
   red_black_tree_node_base *local_58;
   
-  lVar13 = (longlong)(int)param_1;
-  if (LOCAL_CLIENT_1 < param_1) {
+  lVar10 = (longlong)(int)localClientNum;
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_shared.cpp",0x24c,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
@@ -1396,8 +1405,8 @@ void __cdecl CG_Particle_DestroyFxPhysicsObjects(LocalClientNum_t param_1)
                       );
   }
   Profile_Begin(0x290);
-  local_60 = lVar13;
-  if (0x800 < (uint)g_particleDeferredPhysicsDestroyListCount[lVar13]) {
+  local_60 = lVar10;
+  if (0x800 < (uint)g_particleDeferredPhysicsDestroyListCount[lVar10]) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_shared.cpp",0x250,
                        ASSERT_TYPE_ASSERT,
@@ -1406,7 +1415,7 @@ void __cdecl CG_Particle_DestroyFxPhysicsObjects(LocalClientNum_t param_1)
                        "g_particleDeferredPhysicsDestroyListCount[localClientNum] doesn\'t index PARTICLE_DEFERRED_PHYSICS_LIST_MAX + 1\n\t%i not in [0, %i)"
                       );
   }
-  if (0x800 < (uint)g_particleDeferredPhysicsFXDestroyListCount[lVar13]) {
+  if (0x800 < (uint)g_particleDeferredPhysicsFXDestroyListCount[lVar10]) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_shared.cpp",0x251,
                        ASSERT_TYPE_ASSERT,
@@ -1415,7 +1424,7 @@ void __cdecl CG_Particle_DestroyFxPhysicsObjects(LocalClientNum_t param_1)
                        "g_particleDeferredPhysicsFXDestroyListCount[localClientNum] doesn\'t index PARTICLE_DEFERRED_PHYSICS_FX_LIST_MAX + 1\n\t%i not in [0, %i)"
                       );
   }
-  if (0x800 < (uint)g_particleDeferredPhysicsFXPipelineDestroyListCount[lVar13]) {
+  if (0x800 < (uint)g_particleDeferredPhysicsFXPipelineDestroyListCount[lVar10]) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_shared.cpp",0x252,
                        ASSERT_TYPE_ASSERT,
@@ -1424,7 +1433,7 @@ void __cdecl CG_Particle_DestroyFxPhysicsObjects(LocalClientNum_t param_1)
                        "g_particleDeferredPhysicsFXPipelineDestroyListCount[localClientNum] doesn\'t index PARTICLE_DEFERRED_PHYSICS_FX_PIPELINE_LIST_MAX + 1\n\t%i not in [0, %i)"
                       );
   }
-  if (0x800 < (uint)g_particleDeferredPhysicsGlassDestroyListCount[lVar13]) {
+  if (0x800 < (uint)g_particleDeferredPhysicsGlassDestroyListCount[lVar10]) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_shared.cpp",0x253,
                        ASSERT_TYPE_ASSERT,
@@ -1433,33 +1442,33 @@ void __cdecl CG_Particle_DestroyFxPhysicsObjects(LocalClientNum_t param_1)
                        "g_particleDeferredPhysicsGlassDestroyListCount[localClientNum] doesn\'t index PARTICLE_DEFERRED_PHYSICS_GLASS_LIST_MAX + 1\n\t%i not in [0, %i)"
                       );
   }
-  iVar19 = 0;
-  PVar18 = param_1 * 3 + PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE;
-  if (0 < g_particleDeferredPhysicsGlassDestroyListCount[lVar13]) {
-    pPVar14 = g_particleDeferredPhysicsGlassDestroyList[lVar13];
+  iVar15 = 0;
+  PVar14 = localClientNum * 3 + PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE;
+  if (0 < g_particleDeferredPhysicsGlassDestroyListCount[lVar10]) {
+    pPVar11 = g_particleDeferredPhysicsGlassDestroyList[lVar10];
     do {
-      Physics_DestroyConstraint(PVar18,pPVar14->physicsInstance,0,true);
-      iVar19 = iVar19 + 1;
-      pPVar14 = pPVar14 + 1;
-    } while (iVar19 < g_particleDeferredPhysicsGlassDestroyListCount[lVar13]);
+      Physics_DestroyConstraint(PVar14,pPVar11->physicsInstance,0,true);
+      iVar15 = iVar15 + 1;
+      pPVar11 = pPVar11 + 1;
+    } while (iVar15 < g_particleDeferredPhysicsGlassDestroyListCount[lVar10]);
   }
   local_res10 = 0;
-  if (0 < g_particleDeferredPhysicsDestroyListCount[lVar13]) {
-    pp_Var20 = &g_particleDeferredPhysicsDestroyList[lVar13][0].onImpactCB;
-    lVar21 = lVar13;
+  if (0 < g_particleDeferredPhysicsDestroyListCount[lVar10]) {
+    pp_Var16 = &g_particleDeferredPhysicsDestroyList[lVar10][0].onImpactCB;
+    lVar17 = lVar10;
     do {
-      p_Var15 = *pp_Var20;
-      uVar2 = *(uint *)((longlong)pp_Var20 + -0xc);
-      uVar3 = (((ParticleDeferredPhysicsDestroyData *)(pp_Var20 + -2))->physicsInstanceID).
-              instanceId;
-      lVar13 = lVar21;
-      local_70 = p_Var15;
-      local_68 = pp_Var20;
-      if (p_Var15 != (_func___cdecl_void_Physics_SimpleCollisionCallback_Data_ptr *)0x0) {
-        uVar8 = Physics_GetNumRigidBodys(PVar18,uVar3);
-        iVar19 = 0;
-        if (0 < (int)uVar8) {
-          puVar1 = &g_physicsBodyToParticleIDMap[lVar21].field_0x1c008;
+      callback = *pp_Var16;
+      instanceId = *(uint *)((longlong)pp_Var16 + -0xc);
+      instanceId_00 =
+           (((ParticleDeferredPhysicsDestroyData *)(pp_Var16 + -2))->physicsInstanceID).instanceId;
+      lVar10 = lVar17;
+      local_70 = callback;
+      local_68 = pp_Var16;
+      if (callback != (_func___cdecl_void_Physics_SimpleCollisionCallback_Data_ptr *)0x0) {
+        uVar5 = Physics_GetNumRigidBodys(PVar14,instanceId_00);
+        iVar15 = 0;
+        if (0 < (int)uVar5) {
+          puVar1 = &g_physicsBodyToParticleIDMap[lVar17].field_0x1c008;
           do {
             if (g_physicsInitialized == false) {
                     /* WARNING: Subroutine does not return */
@@ -1468,7 +1477,7 @@ void __cdecl CG_Particle_DestroyFxPhysicsObjects(LocalClientNum_t param_1)
                                  "%s\n\tPhysics: Trying to Get Rigid Body ID when system is not initialized"
                                 );
             }
-            if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < PVar18) {
+            if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < PVar14) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                                  ,0x6a,ASSERT_TYPE_ASSERT,
@@ -1477,14 +1486,14 @@ void __cdecl CG_Particle_DestroyFxPhysicsObjects(LocalClientNum_t param_1)
                                  "%s\n\tPhysics: Trying to Get Rigid Body ID with invalid world index %i"
                                 );
             }
-            if (uVar3 == 0xffffffff) {
+            if (instanceId_00 == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                                  ,0x6b,ASSERT_TYPE_ASSERT,"(instanceId != 0xFFFFFFFF)",
                                  "%s\n\tPhysics: Trying to Get Rigid Body ID with invalid Instance in world %i"
                                 );
             }
-            if ((g_physicsClientWorldsCreated == 0) && (param_1 * 3 + 1 < 6)) {
+            if ((g_physicsClientWorldsCreated == 0) && (localClientNum * 3 + 1 < 6)) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                                  ,0x6c,ASSERT_TYPE_ASSERT,
@@ -1493,7 +1502,7 @@ void __cdecl CG_Particle_DestroyFxPhysicsObjects(LocalClientNum_t param_1)
                                  "%s\n\tPhysics: Trying to Get Rigid Body ID in client world %i when client worlds have not been set up"
                                 );
             }
-            if ((g_physicsServerWorldsCreated == false) && (PVar18 < PHYSICS_WORLD_ID_CLIENT0_FIRST)
+            if ((g_physicsServerWorldsCreated == false) && (PVar14 < PHYSICS_WORLD_ID_CLIENT0_FIRST)
                ) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
@@ -1503,33 +1512,33 @@ void __cdecl CG_Particle_DestroyFxPhysicsObjects(LocalClientNum_t param_1)
                                  "%s\n\tPhysics: Trying to Get Rigid Body ID in server world %i when server worlds have not been set up"
                                 );
             }
-            hVar9 = HavokPhysics_GetRigidBodyID((Physics_WorldId)local_74,PVar18,uVar3);
-            EVar4 = *(ENodeColor *)CONCAT44(extraout_var,hVar9.m_serialAndIndex);
-            if ((EVar4 & 0xffffff) == 0xffffff) {
+            hVar6 = HavokPhysics_GetRigidBodyID((Physics_WorldId)local_74,PVar14,instanceId_00);
+            bodyId = *(ENodeColor *)CONCAT44(extraout_var,hVar6.m_serialAndIndex);
+            if ((bodyId & 0xffffff) == 0xffffff) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_shared.cpp",
                                  0x270,ASSERT_TYPE_ASSERT,"(Physics_IsRigidBodyIdValid( bodyId ))",
                                  "%s");
             }
-            Physics_SimpleCollisionCallback_UnregisterBody(PVar18,EVar4,p_Var15,true);
-            prVar10 = *(red_black_tree_node_base **)
-                       &g_physicsBodyToParticleIDMap[lVar21].field_0x1c010;
+            Physics_SimpleCollisionCallback_UnregisterBody(PVar14,bodyId,callback,true);
+            prVar7 = *(red_black_tree_node_base **)
+                      &g_physicsBodyToParticleIDMap[lVar17].field_0x1c010;
             this_00 = (red_black_tree_node_base *)puVar1;
-            if (prVar10 != (red_black_tree_node_base *)0x0) {
+            if (prVar7 != (red_black_tree_node_base *)0x0) {
               do {
-                if (prVar10[1].m_color < EVar4) {
-                  prVar11 = prVar10->mp_right;
+                if (prVar7[1].m_color < bodyId) {
+                  prVar8 = prVar7->mp_right;
                 }
                 else {
-                  prVar11 = prVar10->mp_left;
-                  this_00 = prVar10;
+                  prVar8 = prVar7->mp_left;
+                  this_00 = prVar7;
                 }
-                prVar10 = prVar11;
-              } while (prVar11 != (red_black_tree_node_base *)0x0);
-              p_Var15 = local_70;
-              if ((this_00 != (red_black_tree_node_base *)puVar1) && (this_00[1].m_color <= EVar4))
+                prVar7 = prVar8;
+              } while (prVar8 != (red_black_tree_node_base *)0x0);
+              callback = local_70;
+              if ((this_00 != (red_black_tree_node_base *)puVar1) && (this_00[1].m_color <= bodyId))
               {
-                if (*(longlong *)&g_physicsBodyToParticleIDMap[lVar21].field_0x1c028 == 0) {
+                if (*(longlong *)&g_physicsBodyToParticleIDMap[lVar17].field_0x1c028 == 0) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h"
                                      ,0x209,ASSERT_TYPE_ASSERT,"( !empty() )","%s");
@@ -1552,75 +1561,76 @@ void __cdecl CG_Particle_DestroyFxPhysicsObjects(LocalClientNum_t param_1)
                 }
                 ntl::red_black_tree_node_base::rebalance_for_erase
                           (this_00,(red_black_tree_node_base **)
-                                   &g_physicsBodyToParticleIDMap[lVar21].field_0x1c010,
+                                   &g_physicsBodyToParticleIDMap[lVar17].field_0x1c010,
                            (red_black_tree_node_base **)
-                           &g_physicsBodyToParticleIDMap[lVar21].field_0x1c018,
+                           &g_physicsBodyToParticleIDMap[lVar17].field_0x1c018,
                            (red_black_tree_node_base **)
-                           &g_physicsBodyToParticleIDMap[lVar21].field_0x1c020);
+                           &g_physicsBodyToParticleIDMap[lVar17].field_0x1c020);
                 if (this_00 == (red_black_tree_node_base *)0x0) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
                                      ,0x139,ASSERT_TYPE_ASSERT,"( p_ptr )","%s");
                 }
-                uVar6 = *(undefined4 *)&g_physicsBodyToParticleIDMap[lVar21].field_0x1c004;
+                uVar3 = *(undefined4 *)&g_physicsBodyToParticleIDMap[lVar17].field_0x1c004;
                 this_00->m_color =
-                     *(undefined4 *)&g_physicsBodyToParticleIDMap[lVar21].field_0x1c000;
-                *(undefined4 *)&this_00->field_0x4 = uVar6;
-                *(red_black_tree_node_base **)&g_physicsBodyToParticleIDMap[lVar21].field_0x1c000 =
+                     *(undefined4 *)&g_physicsBodyToParticleIDMap[lVar17].field_0x1c000;
+                *(undefined4 *)&this_00->field_0x4 = uVar3;
+                *(red_black_tree_node_base **)&g_physicsBodyToParticleIDMap[lVar17].field_0x1c000 =
                      this_00;
-                *(longlong *)&g_physicsBodyToParticleIDMap[lVar21].field_0x1c028 =
-                     *(longlong *)&g_physicsBodyToParticleIDMap[lVar21].field_0x1c028 + -1;
-                p_Var15 = local_70;
+                *(longlong *)&g_physicsBodyToParticleIDMap[lVar17].field_0x1c028 =
+                     *(longlong *)&g_physicsBodyToParticleIDMap[lVar17].field_0x1c028 + -1;
+                callback = local_70;
               }
             }
-            iVar19 = iVar19 + 1;
-            pp_Var20 = local_68;
-            lVar13 = local_60;
-          } while (iVar19 < (int)uVar8);
+            iVar15 = iVar15 + 1;
+            pp_Var16 = local_68;
+            lVar10 = local_60;
+          } while (iVar15 < (int)uVar5);
         }
       }
-      if (uVar3 != 0xffffffff) {
-        Physics_DestroyInstance(PVar18,uVar3,false);
+      if (instanceId_00 != 0xffffffff) {
+        Physics_DestroyInstance(PVar14,instanceId_00,false);
       }
-      if (uVar2 != 0xffffffff) {
-        Physics_DestroyInstance(param_1 * 3 + PHYSICS_WORLD_ID_CLIENT0_DETAIL,uVar2,false);
+      if (instanceId != 0xffffffff) {
+        Physics_DestroyInstance
+                  (localClientNum * 3 + PHYSICS_WORLD_ID_CLIENT0_DETAIL,instanceId,false);
       }
       local_res10 = local_res10 + 1;
-      pp_Var20 = pp_Var20 + 3;
-      lVar21 = lVar13;
-      local_68 = pp_Var20;
-    } while (local_res10 < g_particleDeferredPhysicsDestroyListCount[lVar13]);
+      pp_Var16 = pp_Var16 + 3;
+      lVar17 = lVar10;
+      local_68 = pp_Var16;
+    } while (local_res10 < g_particleDeferredPhysicsDestroyListCount[lVar10]);
   }
-  iVar19 = 0;
-  if (0 < g_particleDeferredPhysicsFXDestroyListCount[lVar13]) {
-    ppHVar16 = &g_particleDeferredPhysicsFXDestroyList[lVar13][0].physicsFXPipeline;
+  iVar15 = 0;
+  if (0 < g_particleDeferredPhysicsFXDestroyListCount[lVar10]) {
+    ppHVar12 = &g_particleDeferredPhysicsFXDestroyList[lVar10][0].physicsFXPipeline;
     do {
-      PVar18 = ((ParticleDeferredPhysicsFXDestroyData *)(ppHVar16 + -1))->physicsWorldId;
-      local_78 = *(int *)(ppHVar16 + 1);
-      bVar7 = PhysicsFX_HasPipeline(PVar18,*ppHVar16);
-      if (bVar7) {
-        PhysicsFX_DestroyParticles(PVar18,*ppHVar16,1,&local_78);
+      PVar14 = ((ParticleDeferredPhysicsFXDestroyData *)(ppHVar12 + -1))->physicsWorldId;
+      local_78 = *(int *)(ppHVar12 + 1);
+      bVar4 = PhysicsFX_HasPipeline(PVar14,*ppHVar12);
+      if (bVar4) {
+        PhysicsFX_DestroyParticles(PVar14,*ppHVar12,1,&local_78);
       }
-      iVar19 = iVar19 + 1;
-      ppHVar16 = ppHVar16 + 3;
-    } while (iVar19 < g_particleDeferredPhysicsFXDestroyListCount[lVar13]);
+      iVar15 = iVar15 + 1;
+      ppHVar12 = ppHVar12 + 3;
+    } while (iVar15 < g_particleDeferredPhysicsFXDestroyListCount[lVar10]);
   }
-  iVar19 = 0;
-  if (0 < g_particleDeferredPhysicsFXPipelineDestroyListCount[lVar13]) {
-    ppPVar17 = &g_particleDeferredPhysicsFXPipelineDestroyList[lVar13][0].pParticleEmitterOwner;
+  iVar15 = 0;
+  if (0 < g_particleDeferredPhysicsFXPipelineDestroyListCount[lVar10]) {
+    ppPVar13 = &g_particleDeferredPhysicsFXPipelineDestroyList[lVar10][0].pParticleEmitterOwner;
     do {
-      PVar5 = *(ParticleSystemHandle *)(ppPVar17 + 1);
-      PVar12 = PARTICLE_SYSTEM_INVALID_HANDLE;
-      if (g_particleSystemsGeneration[lVar13][PVar5 & 0xfff].__all32 == PVar5) {
-        PVar12 = PVar5 & 0xfff;
+      PVar2 = *(ParticleSystemHandle *)(ppPVar13 + 1);
+      PVar9 = PARTICLE_SYSTEM_INVALID_HANDLE;
+      if (g_particleSystemsGeneration[lVar10][PVar2 & 0xfff].__all32 == PVar2) {
+        PVar9 = PVar2 & 0xfff;
       }
       this_01 = (ParticleSystem *)0x0;
-      if ((ParticleSystem *)0xfff < g_particleSystems[lVar13][PVar12]) {
-        this_01 = g_particleSystems[lVar13][PVar12];
+      if ((ParticleSystem *)0xfff < g_particleSystems[lVar10][PVar9]) {
+        this_01 = g_particleSystems[lVar10][PVar9];
       }
       if (this_01 == (ParticleSystem *)0x0) {
 LAB_141fd81e5:
-        if ((HavokPhysicsFX_Pipeline *)ppPVar17[-3] == (HavokPhysicsFX_Pipeline *)0x0) {
+        if ((HavokPhysicsFX_Pipeline *)ppPVar13[-3] == (HavokPhysicsFX_Pipeline *)0x0) {
           if (this_01 == (ParticleSystem *)0x0) {
             Com_PrintWarning(0x15,
                              "VFX WARNING: Trying to destroy a NULL pipeline with an invalid system\n"
@@ -1634,8 +1644,8 @@ LAB_141fd81e5:
         }
         else {
           PhysicsFX_ReleasePipeline
-                    (((ParticleDeferredPhysicsFXPipelineDestroyData *)(ppPVar17 + -4))->
-                     physicsWorldId,(HavokPhysicsFX_Pipeline *)ppPVar17[-3],*(uint *)(ppPVar17 + -2)
+                    (((ParticleDeferredPhysicsFXPipelineDestroyData *)(ppPVar13 + -4))->
+                     physicsWorldId,(HavokPhysicsFX_Pipeline *)ppPVar13[-3],*(uint *)(ppPVar13 + -2)
                     );
         }
       }
@@ -1644,22 +1654,22 @@ LAB_141fd81e5:
           this_01->m_flags = this_01->m_flags & ~PARTICLE_SYSTEM_FLAG_PHYSICS_FX_IGNORE_STATE;
           goto LAB_141fd81e5;
         }
-        if (*ppPVar17 == (ParticleEmitter *)0x0) {
+        if (*ppPVar13 == (ParticleEmitter *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_shared.cpp",
                              0x2b1,ASSERT_TYPE_ASSERT,"(pEmitterOwner)","%s");
         }
-        if (((~(byte)((*ppPVar17)->m_flags >> 6) & 1) == 0) || (this_01 == (ParticleSystem *)0x0))
+        if (((~(byte)((*ppPVar13)->m_flags >> 6) & 1) == 0) || (this_01 == (ParticleSystem *)0x0))
         goto LAB_141fd81e5;
-        this = (ParticleState *)ppPVar17[-1];
+        this = (ParticleState *)ppPVar13[-1];
         if (this == (ParticleState *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_shared.cpp",
                              0x2d4,ASSERT_TYPE_ASSERT,"(pParticleState)","%s");
         }
         if (this->m_pipelinePendingDeletion != false) {
-          bVar7 = ParticleState::UsesPhysicsFX(this);
-          if (!bVar7) {
+          bVar4 = ParticleState::UsesPhysicsFX(this);
+          if (!bVar4) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_shared.cpp",
                                0x2df,ASSERT_TYPE_ASSERT,"(pParticleState->UsesPhysicsFX())","%s");
@@ -1673,14 +1683,14 @@ LAB_141fd81e5:
           ParticleState::KillPhysicsPipelineInstance(this);
         }
       }
-      iVar19 = iVar19 + 1;
-      ppPVar17 = ppPVar17 + 6;
-    } while (iVar19 < g_particleDeferredPhysicsFXPipelineDestroyListCount[lVar13]);
+      iVar15 = iVar15 + 1;
+      ppPVar13 = ppPVar13 + 6;
+    } while (iVar15 < g_particleDeferredPhysicsFXPipelineDestroyListCount[lVar10]);
   }
-  g_particleDeferredPhysicsDestroyListCount[lVar13] = 0;
-  g_particleDeferredPhysicsFXDestroyListCount[lVar13] = 0;
-  g_particleDeferredPhysicsFXPipelineDestroyListCount[lVar13] = 0;
-  g_particleDeferredPhysicsGlassDestroyListCount[lVar13] = 0;
+  g_particleDeferredPhysicsDestroyListCount[lVar10] = 0;
+  g_particleDeferredPhysicsFXDestroyListCount[lVar10] = 0;
+  g_particleDeferredPhysicsFXPipelineDestroyListCount[lVar10] = 0;
+  g_particleDeferredPhysicsGlassDestroyListCount[lVar10] = 0;
   Profile_EndInternal((double *)0x0);
   return;
 }
@@ -1693,24 +1703,25 @@ red_black_tree_iterator<unsigned_int,ntl::red_black_tree_node<ntl::pair<unsigned
 ntl::
 red_black_tree<unsigned_int,ntl::pair<unsigned_int,Particle_OnImpactCBData>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<unsigned_int,Particle_OnImpactCBData>_>,2048,8>,ntl::return_pair_first<unsigned_int,Particle_OnImpactCBData>,ntl::less<unsigned_int,unsigned_int>_>
 ::insert_node(red_black_tree<unsigned_int,ntl::pair<unsigned_int,Particle_OnImpactCBData>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<unsigned_int,Particle_OnImpactCBData>_>,2048,8>,ntl::return_pair_first<unsigned_int,Particle_OnImpactCBData>,ntl::less<unsigned_int,unsigned_int>_>
-              *this,red_black_tree_node_base *param_1,
-             pair<unsigned_int,Particle_OnImpactCBData> *param_2,bool param_3,bool param_4)
+              *this,red_black_tree_node_base *p_insert,
+             pair<unsigned_int,Particle_OnImpactCBData> *r_element,bool hintElementLessInsert,
+             bool hintInsertLessElement)
 
 {
   longlong *plVar1;
   uint uVar2;
+  red_black_tree_node_base *p_node;
   red_black_tree_node_base *prVar3;
-  red_black_tree_node_base *prVar4;
+  uint uVar4;
   uint uVar5;
-  uint uVar6;
   undefined7 in_register_00000089;
-  uint *puVar7;
+  uint *puVar6;
   char in_stack_00000030;
   uint uStack_54;
   undefined4 uStack_24;
   
-  puVar7 = (uint *)CONCAT71(in_register_00000089,param_3);
-  if (param_2 == (pair<unsigned_int,Particle_OnImpactCBData> *)0x0) {
+  puVar6 = (uint *)CONCAT71(in_register_00000089,hintElementLessInsert);
+  if (r_element == (pair<unsigned_int,Particle_OnImpactCBData> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h",0x2b6,
                        ASSERT_TYPE_ASSERT,"( p_insert != 0 )","%s");
@@ -1728,43 +1739,43 @@ red_black_tree<unsigned_int,ntl::pair<unsigned_int,Particle_OnImpactCBData>,ntl:
                        ,0x12a,ASSERT_TYPE_ASSERT,"( !empty() )",
                        "Pool out of elements to allocate (Elem size=%zu, Num elems=%zu)");
   }
-  prVar3 = (red_black_tree_node_base *)*plVar1;
-  *plVar1 = *(longlong *)prVar3;
-  uVar2 = puVar7[4];
-  uVar5 = puVar7[0];
-  uVar6 = puVar7[1];
-  prVar4 = *(red_black_tree_node_base **)(puVar7 + 2);
-  *(ulonglong *)prVar3 = (ulonglong)uStack_54 << 0x20;
-  prVar3->mp_parent = (red_black_tree_node_base *)param_2;
-  prVar3->mp_left = (red_black_tree_node_base *)0x0;
-  prVar3->mp_right = (red_black_tree_node_base *)0x0;
-  prVar3[1].m_color = uVar5;
-  *(uint *)&prVar3[1].field_0x4 = uVar6;
-  prVar3[1].mp_parent = prVar4;
-  prVar3[1].mp_left = (red_black_tree_node_base *)CONCAT44(uStack_24,uVar2);
-  if ((red_black_tree_node_base *)param_2 == &this->m_endNodeBase) {
-    (this->m_endNodeBase).mp_left = prVar3;
-    (this->m_endNodeBase).mp_parent = prVar3;
+  p_node = (red_black_tree_node_base *)*plVar1;
+  *plVar1 = *(longlong *)p_node;
+  uVar2 = puVar6[4];
+  uVar4 = puVar6[0];
+  uVar5 = puVar6[1];
+  prVar3 = *(red_black_tree_node_base **)(puVar6 + 2);
+  *(ulonglong *)p_node = (ulonglong)uStack_54 << 0x20;
+  p_node->mp_parent = (red_black_tree_node_base *)r_element;
+  p_node->mp_left = (red_black_tree_node_base *)0x0;
+  p_node->mp_right = (red_black_tree_node_base *)0x0;
+  p_node[1].m_color = uVar4;
+  *(uint *)&p_node[1].field_0x4 = uVar5;
+  p_node[1].mp_parent = prVar3;
+  p_node[1].mp_left = (red_black_tree_node_base *)CONCAT44(uStack_24,uVar2);
+  if ((red_black_tree_node_base *)r_element == &this->m_endNodeBase) {
+    (this->m_endNodeBase).mp_left = p_node;
+    (this->m_endNodeBase).mp_parent = p_node;
   }
   else {
     if ((in_stack_00000030 == '\0') &&
-       ((param_4 || (*puVar7 < param_2[1].second.particleStateIndex)))) {
-      *(red_black_tree_node_base **)&(param_2->second).particleHandle = prVar3;
-      if ((red_black_tree_node_base *)param_2 == (this->m_endNodeBase).mp_left) {
-        (this->m_endNodeBase).mp_left = prVar3;
+       ((hintInsertLessElement || (*puVar6 < r_element[1].second.particleStateIndex)))) {
+      *(red_black_tree_node_base **)&(r_element->second).particleHandle = p_node;
+      if ((red_black_tree_node_base *)r_element == (this->m_endNodeBase).mp_left) {
+        (this->m_endNodeBase).mp_left = p_node;
       }
       goto LAB_141fd9d5e;
     }
-    *(red_black_tree_node_base **)&param_2[1].second = prVar3;
-    if ((red_black_tree_node_base *)param_2 != (this->m_endNodeBase).mp_right) goto LAB_141fd9d5e;
+    *(red_black_tree_node_base **)&r_element[1].second = p_node;
+    if ((red_black_tree_node_base *)r_element != (this->m_endNodeBase).mp_right) goto LAB_141fd9d5e;
   }
-  (this->m_endNodeBase).mp_right = prVar3;
+  (this->m_endNodeBase).mp_right = p_node;
 LAB_141fd9d5e:
-  red_black_tree_node_base::rebalance(prVar3,&(this->m_endNodeBase).mp_parent);
+  red_black_tree_node_base::rebalance(p_node,&(this->m_endNodeBase).mp_parent);
   this->m_size = this->m_size + 1;
-  *(red_black_tree_node_base **)param_1 = prVar3;
+  *(red_black_tree_node_base **)p_insert = p_node;
   return (red_black_tree_iterator<unsigned_int,ntl::red_black_tree_node<ntl::pair<unsigned_int,Particle_OnImpactCBData>_>,ntl::pair<unsigned_int,Particle_OnImpactCBData>_*,ntl::pair<unsigned_int,Particle_OnImpactCBData>_&>
-          )(red_black_tree_node<ntl::pair<unsigned_int,Particle_OnImpactCBData>_> *)param_1;
+          )(red_black_tree_node<ntl::pair<unsigned_int,Particle_OnImpactCBData>_> *)p_insert;
 }
 
 
@@ -1774,19 +1785,19 @@ void __thiscall
 ntl::
 red_black_tree<unsigned_int,ntl::pair<unsigned_int,Particle_OnImpactCBData>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<unsigned_int,Particle_OnImpactCBData>_>,2048,8>,ntl::return_pair_first<unsigned_int,Particle_OnImpactCBData>,ntl::less<unsigned_int,unsigned_int>_>
 ::erase_tree(red_black_tree<unsigned_int,ntl::pair<unsigned_int,Particle_OnImpactCBData>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<unsigned_int,Particle_OnImpactCBData>_>,2048,8>,ntl::return_pair_first<unsigned_int,Particle_OnImpactCBData>,ntl::less<unsigned_int,unsigned_int>_>
-             *this,red_black_tree_node<ntl::pair<unsigned_int,Particle_OnImpactCBData>_> *param_1)
+             *this,red_black_tree_node<ntl::pair<unsigned_int,Particle_OnImpactCBData>_> *p_node)
 
 {
   red_black_tree_node<ntl::pair<unsigned_int,Particle_OnImpactCBData>_> *prVar1;
   
-  while (param_1 != (red_black_tree_node<ntl::pair<unsigned_int,Particle_OnImpactCBData>_> *)0x0) {
+  while (p_node != (red_black_tree_node<ntl::pair<unsigned_int,Particle_OnImpactCBData>_> *)0x0) {
     erase_tree(this,(red_black_tree_node<ntl::pair<unsigned_int,Particle_OnImpactCBData>_> *)
-                    param_1->_padding_);
+                    p_node->_padding_);
     prVar1 = (red_black_tree_node<ntl::pair<unsigned_int,Particle_OnImpactCBData>_> *)
-             param_1->_padding_;
-    param_1->_padding_ = this->_padding_;
-    this->_padding_ = (longlong)param_1;
-    param_1 = prVar1;
+             p_node->_padding_;
+    p_node->_padding_ = this->_padding_;
+    this->_padding_ = (longlong)p_node;
+    p_node = prVar1;
   }
   return;
 }
@@ -1801,59 +1812,60 @@ red_black_tree<unsigned_int,ntl::pair<unsigned_int,Particle_OnImpactCBData>,ntl:
 
 int __cdecl
 Particle_AddDeferredPhysicsRayCastCreate
-          (LocalClientNum_t param_1,vec3_t *param_2,vec3_t *param_3,Bounds *param_4,int param_5)
+          (LocalClientNum_t localClientNum,vec3_t *start,vec3_t *end,Bounds *bounds,int brushMask)
 
 {
   uint *puVar1;
   uint uVar2;
   uint uVar3;
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_shared.cpp",0x2f0,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  puVar1 = (uint *)(g_particleDeferredPhysicsRayCastCreateListCount + (int)param_1);
+  puVar1 = (uint *)(g_particleDeferredPhysicsRayCastCreateListCount + (int)localClientNum);
   LOCK();
   uVar3 = *puVar1;
   *puVar1 = *puVar1 + 1;
   UNLOCK();
   if (uVar3 < 0x800) {
-    if (LOCAL_CLIENT_1 < param_1) {
+    if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_shared.h",0x268,
                          ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                          "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                         );
     }
-    uVar2 = g_particleDeferredPhysicsRayCastIndex[(int)param_1];
-    g_particleDeferredPhysicsRayCastCreateList[(int)param_1][uVar2][(int)uVar3].start.v[0] =
-         param_2->v[0];
-    g_particleDeferredPhysicsRayCastCreateList[(int)param_1][uVar2][(int)uVar3].start.v[1] =
-         param_2->v[1];
-    g_particleDeferredPhysicsRayCastCreateList[(int)param_1][uVar2][(int)uVar3].start.v[2] =
-         param_2->v[2];
-    g_particleDeferredPhysicsRayCastCreateList[(int)param_1][uVar2][(int)uVar3].end.v[0] =
-         param_3->v[0];
-    g_particleDeferredPhysicsRayCastCreateList[(int)param_1][uVar2][(int)uVar3].end.v[1] =
-         param_3->v[1];
-    g_particleDeferredPhysicsRayCastCreateList[(int)param_1][uVar2][(int)uVar3].end.v[2] =
-         param_3->v[2];
-    g_particleDeferredPhysicsRayCastCreateList[(int)param_1][uVar2][(int)uVar3].bounds.midPoint.v[0]
-         = (param_4->midPoint).v[0];
-    g_particleDeferredPhysicsRayCastCreateList[(int)param_1][uVar2][(int)uVar3].bounds.midPoint.v[1]
-         = (param_4->midPoint).v[1];
-    g_particleDeferredPhysicsRayCastCreateList[(int)param_1][uVar2][(int)uVar3].bounds.midPoint.v[2]
-         = (param_4->midPoint).v[2];
-    g_particleDeferredPhysicsRayCastCreateList[(int)param_1][uVar2][(int)uVar3].bounds.halfSize.v[0]
-         = (param_4->halfSize).v[0];
-    g_particleDeferredPhysicsRayCastCreateList[(int)param_1][uVar2][(int)uVar3].bounds.halfSize.v[1]
-         = (param_4->halfSize).v[1];
-    g_particleDeferredPhysicsRayCastCreateList[(int)param_1][uVar2][(int)uVar3].bounds.halfSize.v[2]
-         = (param_4->halfSize).v[2];
-    g_particleDeferredPhysicsRayCastCreateList[(int)param_1][uVar2][(int)uVar3].brushMask = param_5;
+    uVar2 = g_particleDeferredPhysicsRayCastIndex[(int)localClientNum];
+    g_particleDeferredPhysicsRayCastCreateList[(int)localClientNum][uVar2][(int)uVar3].start.v[0] =
+         start->v[0];
+    g_particleDeferredPhysicsRayCastCreateList[(int)localClientNum][uVar2][(int)uVar3].start.v[1] =
+         start->v[1];
+    g_particleDeferredPhysicsRayCastCreateList[(int)localClientNum][uVar2][(int)uVar3].start.v[2] =
+         start->v[2];
+    g_particleDeferredPhysicsRayCastCreateList[(int)localClientNum][uVar2][(int)uVar3].end.v[0] =
+         end->v[0];
+    g_particleDeferredPhysicsRayCastCreateList[(int)localClientNum][uVar2][(int)uVar3].end.v[1] =
+         end->v[1];
+    g_particleDeferredPhysicsRayCastCreateList[(int)localClientNum][uVar2][(int)uVar3].end.v[2] =
+         end->v[2];
+    g_particleDeferredPhysicsRayCastCreateList[(int)localClientNum][uVar2][(int)uVar3].bounds.
+    midPoint.v[0] = (bounds->midPoint).v[0];
+    g_particleDeferredPhysicsRayCastCreateList[(int)localClientNum][uVar2][(int)uVar3].bounds.
+    midPoint.v[1] = (bounds->midPoint).v[1];
+    g_particleDeferredPhysicsRayCastCreateList[(int)localClientNum][uVar2][(int)uVar3].bounds.
+    midPoint.v[2] = (bounds->midPoint).v[2];
+    g_particleDeferredPhysicsRayCastCreateList[(int)localClientNum][uVar2][(int)uVar3].bounds.
+    halfSize.v[0] = (bounds->halfSize).v[0];
+    g_particleDeferredPhysicsRayCastCreateList[(int)localClientNum][uVar2][(int)uVar3].bounds.
+    halfSize.v[1] = (bounds->halfSize).v[1];
+    g_particleDeferredPhysicsRayCastCreateList[(int)localClientNum][uVar2][(int)uVar3].bounds.
+    halfSize.v[2] = (bounds->halfSize).v[2];
+    g_particleDeferredPhysicsRayCastCreateList[(int)localClientNum][uVar2][(int)uVar3].brushMask =
+         brushMask;
   }
   else {
     R_WarnOncePerFrame(R_WARN_VFX_DEFERRED_RAYCAST_LIMIT);
@@ -1867,50 +1879,51 @@ Particle_AddDeferredPhysicsRayCastCreate
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_Particle_ClearParticleDeferredPhysics(LocalClientNum_t param_1,bool param_2)
+void __cdecl
+CG_Particle_ClearParticleDeferredPhysics(LocalClientNum_t localClientNum,bool myChanges)
 
 {
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_shared.cpp",0x30a,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  CG_Particle_DestroyFxPhysicsObjects(param_1);
-  if (g_particleDeferredPhysicsDestroyListCount[(int)param_1] != 0) {
+  CG_Particle_DestroyFxPhysicsObjects(localClientNum);
+  if (g_particleDeferredPhysicsDestroyListCount[(int)localClientNum] != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_shared.cpp",0x30e,
                        ASSERT_TYPE_ASSERT,
                        "(g_particleDeferredPhysicsDestroyListCount[localClientNum] == 0)","%s");
   }
-  if (g_particleDeferredPhysicsFXDestroyListCount[(int)param_1] != 0) {
+  if (g_particleDeferredPhysicsFXDestroyListCount[(int)localClientNum] != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_shared.cpp",0x30f,
                        ASSERT_TYPE_ASSERT,
                        "(g_particleDeferredPhysicsFXDestroyListCount[localClientNum] == 0)","%s");
   }
-  if (g_particleDeferredPhysicsFXPipelineDestroyListCount[(int)param_1] != 0) {
+  if (g_particleDeferredPhysicsFXPipelineDestroyListCount[(int)localClientNum] != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_shared.cpp",0x310,
                        ASSERT_TYPE_ASSERT,
                        "(g_particleDeferredPhysicsFXPipelineDestroyListCount[localClientNum] == 0)",
                        "%s");
   }
-  if (g_particleDeferredPhysicsGlassDestroyListCount[(int)param_1] != 0) {
+  if (g_particleDeferredPhysicsGlassDestroyListCount[(int)localClientNum] != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_shared.cpp",0x311,
                        ASSERT_TYPE_ASSERT,
                        "(g_particleDeferredPhysicsGlassDestroyListCount[localClientNum] == 0)","%s")
     ;
   }
-  g_particleDeferredPhysicsCreateListCount[(int)param_1] = 0;
-  g_particleDeferredPhysicsFXCreateListCount[(int)param_1] = 0;
-  if (!param_2) {
-    g_particleDeferredPhysicsFXPipelineCreateListCount[(int)param_1] = 0;
+  g_particleDeferredPhysicsCreateListCount[(int)localClientNum] = 0;
+  g_particleDeferredPhysicsFXCreateListCount[(int)localClientNum] = 0;
+  if (!myChanges) {
+    g_particleDeferredPhysicsFXPipelineCreateListCount[(int)localClientNum] = 0;
   }
-  g_particleDeferredPhysicsGlassCreateListCount[(int)param_1] = 0;
-  g_particleDeferredPhysicsRayCastCreateListCount[(int)param_1] = 0;
+  g_particleDeferredPhysicsGlassCreateListCount[(int)localClientNum] = 0;
+  g_particleDeferredPhysicsRayCastCreateListCount[(int)localClientNum] = 0;
   return;
 }
 
@@ -1920,12 +1933,12 @@ void __cdecl CG_Particle_ClearParticleDeferredPhysics(LocalClientNum_t param_1,b
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-void __cdecl CG_Particle_AddProcessFxPhysicsObjectRequestsWorkerCmd(LocalClientNum_t param_1)
+void __cdecl CG_Particle_AddProcessFxPhysicsObjectRequestsWorkerCmd(LocalClientNum_t localClientNum)
 
 {
   LocalClientNum_t local_res8 [8];
   
-  local_res8[0] = param_1;
+  local_res8[0] = localClientNum;
   Sys_AddWorkerCmd(WRKCMD_PROCESS_DEFERRED_PARTICLE_PHYSICS,local_res8);
   return;
 }
@@ -1935,19 +1948,19 @@ void __cdecl CG_Particle_AddProcessFxPhysicsObjectRequestsWorkerCmd(LocalClientN
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_Particle_ProcessFxPhysicsObjectRequestsWork(void *param_1)
+void __cdecl CG_Particle_ProcessFxPhysicsObjectRequestsWork(void *cmdInfo)
 
 {
-  LocalClientNum_t LVar1;
+  LocalClientNum_t localClientNum;
   
-  if (param_1 == (void *)0x0) {
+  if (cmdInfo == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_shared.cpp",0x32a,
                        ASSERT_TYPE_ASSERT,"(cmdInfo)","%s");
   }
-  LVar1 = *(LocalClientNum_t *)param_1;
-  CG_Particle_DestroyFxPhysicsObjects(LVar1);
-  CG_Particle_CreateFxPhysicsObjects(LVar1);
+  localClientNum = *(LocalClientNum_t *)cmdInfo;
+  CG_Particle_DestroyFxPhysicsObjects(localClientNum);
+  CG_Particle_CreateFxPhysicsObjects(localClientNum);
   return;
 }
 
@@ -1956,11 +1969,11 @@ void __cdecl CG_Particle_ProcessFxPhysicsObjectRequestsWork(void *param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_Particle_ProcessFxPhysicsObjectRequests(LocalClientNum_t param_1)
+void __cdecl CG_Particle_ProcessFxPhysicsObjectRequests(LocalClientNum_t localClientNum)
 
 {
-  CG_Particle_DestroyFxPhysicsObjects(param_1);
-  CG_Particle_CreateFxPhysicsObjects(param_1);
+  CG_Particle_DestroyFxPhysicsObjects(localClientNum);
+  CG_Particle_CreateFxPhysicsObjects(localClientNum);
   return;
 }
 
@@ -1989,71 +2002,73 @@ void __cdecl CG_Particle_ProcessFxPhysicsObjectRequests(LocalClientNum_t param_1
 
 void __cdecl
 Particle_AddDeferredPhysicsFXPipelineDestroy
-          (LocalClientNum_t param_1,Physics_WorldId param_2,HavokPhysicsFX_Pipeline *param_3,
-          uint param_4,ParticleState *param_5,ParticleEmitter *param_6,ParticleSystemHandle param_7)
+          (LocalClientNum_t localClientNum,Physics_WorldId physicsWorldId,
+          HavokPhysicsFX_Pipeline *physicsFXPipelineInstance,uint numParticles,
+          ParticleState *pParticleState,ParticleEmitter *pParticleEmitterOwner,
+          ParticleSystemHandle particleSystemHandle)
 
 {
   uint *puVar1;
   uint uVar2;
   bool bVar3;
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_shared.cpp",0x33b,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (param_3 == (HavokPhysicsFX_Pipeline *)0x0) {
+  if (physicsFXPipelineInstance == (HavokPhysicsFX_Pipeline *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_shared.cpp",0x33c,
                        ASSERT_TYPE_ASSERT,"(physicsFXPipelineInstance)","%s");
   }
-  if (param_5 == (ParticleState *)0x0) {
+  if (pParticleState == (ParticleState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_shared.cpp",0x33d,
                        ASSERT_TYPE_ASSERT,"(pParticleState)","%s");
   }
-  if (param_5->m_pipelinePendingDeletion == false) {
+  if (pParticleState->m_pipelinePendingDeletion == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_shared.cpp",0x33e,
                        ASSERT_TYPE_ASSERT,"(pParticleState->IsPipelinePendingDeletion())","%s");
   }
-  bVar3 = ParticleState::UsesPhysicsFX(param_5);
+  bVar3 = ParticleState::UsesPhysicsFX(pParticleState);
   if (!bVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_shared.cpp",0x33f,
                        ASSERT_TYPE_ASSERT,"(pParticleState->UsesPhysicsFX())","%s");
   }
-  if (param_5->m_physicsFXPipelineInstance == (HavokPhysicsFX_Pipeline *)0x0) {
+  if (pParticleState->m_physicsFXPipelineInstance == (HavokPhysicsFX_Pipeline *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_shared.cpp",0x340,
                        ASSERT_TYPE_ASSERT,"(pParticleState->GetPhysicsFXPipelineInstance())","%s");
   }
-  if (param_6 == (ParticleEmitter *)0x0) {
+  if (pParticleEmitterOwner == (ParticleEmitter *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_shared.cpp",0x341,
                        ASSERT_TYPE_ASSERT,"(pParticleEmitterOwner)","%s");
   }
-  if ((~(byte)(param_6->m_flags >> 6) & 1) != 0) {
-    puVar1 = (uint *)(g_particleDeferredPhysicsFXPipelineDestroyListCount + (int)param_1);
+  if ((~(byte)(pParticleEmitterOwner->m_flags >> 6) & 1) != 0) {
+    puVar1 = (uint *)(g_particleDeferredPhysicsFXPipelineDestroyListCount + (int)localClientNum);
     LOCK();
     uVar2 = *puVar1;
     *puVar1 = *puVar1 + 1;
     UNLOCK();
     if (uVar2 < 0x800) {
-      g_particleDeferredPhysicsFXPipelineDestroyList[(int)param_1][(int)uVar2].pParticleEmitterOwner
-           = param_6;
-      g_particleDeferredPhysicsFXPipelineDestroyList[(int)param_1][(int)uVar2].physicsWorldId =
-           param_2;
-      g_particleDeferredPhysicsFXPipelineDestroyList[(int)param_1][(int)uVar2].
-      physicsFXPipelineInstance = param_3;
-      g_particleDeferredPhysicsFXPipelineDestroyList[(int)param_1][(int)uVar2].numParticles =
-           param_4;
-      g_particleDeferredPhysicsFXPipelineDestroyList[(int)param_1][(int)uVar2].pParticleState =
-           param_5;
-      g_particleDeferredPhysicsFXPipelineDestroyList[(int)param_1][(int)uVar2].particleSystemHandle
-           = param_7;
+      g_particleDeferredPhysicsFXPipelineDestroyList[(int)localClientNum][(int)uVar2].
+      pParticleEmitterOwner = pParticleEmitterOwner;
+      g_particleDeferredPhysicsFXPipelineDestroyList[(int)localClientNum][(int)uVar2].physicsWorldId
+           = physicsWorldId;
+      g_particleDeferredPhysicsFXPipelineDestroyList[(int)localClientNum][(int)uVar2].
+      physicsFXPipelineInstance = physicsFXPipelineInstance;
+      g_particleDeferredPhysicsFXPipelineDestroyList[(int)localClientNum][(int)uVar2].numParticles =
+           numParticles;
+      g_particleDeferredPhysicsFXPipelineDestroyList[(int)localClientNum][(int)uVar2].pParticleState
+           = pParticleState;
+      g_particleDeferredPhysicsFXPipelineDestroyList[(int)localClientNum][(int)uVar2].
+      particleSystemHandle = particleSystemHandle;
       return;
     }
                     /* WARNING: Subroutine does not return */
@@ -2087,31 +2102,31 @@ Particle_AddDeferredPhysicsFXPipelineDestroy
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-char * __cdecl Particle_CombinedDefGetName(FxCombinedDef *param_1)
+char * __cdecl Particle_CombinedDefGetName(FxCombinedDef *def)
 
 {
-  if (param_1->particleSystemDef == (ParticleSystemDef *)0x0) {
+  if (def->particleSystemDef == (ParticleSystemDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_shared.cpp",0x35a,
                        ASSERT_TYPE_ASSERT,"","Trying to access a name on an invalid effect");
   }
-  return param_1->particleSystemDef->name;
+  return def->particleSystemDef->name;
 }
 
 
 // 141FD8680  FX_ConvertDecalTime  (effectscore/fx_shared.cpp:867)
 
-bool __cdecl FX_ConvertDecalTime(float param_1,ushort *param_2)
+bool __cdecl FX_ConvertDecalTime(float editorDecalTime,ushort *outConvertedValue)
 
 {
   undefined1 auVar1 [16];
   
   auVar1._0_12_ = ZEXT812(0);
   auVar1._12_4_ = 0;
-  auVar1 = vroundss_avx(auVar1,ZEXT416((uint)(param_1 * 8.0)),2);
+  auVar1 = vroundss_avx(auVar1,ZEXT416((uint)(editorDecalTime * 8.0)),2);
   if ((uint)(int)auVar1._0_4_ < 0x10000) {
-    if (param_2 != (ushort *)0x0) {
-      *param_2 = (ushort)(int)auVar1._0_4_;
+    if (outConvertedValue != (ushort *)0x0) {
+      *outConvertedValue = (ushort)(int)auVar1._0_4_;
     }
     return true;
   }

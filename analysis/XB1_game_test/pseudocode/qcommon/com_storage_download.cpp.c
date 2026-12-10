@@ -28,16 +28,16 @@ void __cdecl _dynamic_initializer_for__s_userStorageResponse__(void)
 
 // 1413BAE60  LiveStorage_GettingStats  (qcommon/com_storage_download.cpp:64)
 
-bool __cdecl LiveStorage_GettingStats(int param_1)
+bool __cdecl LiveStorage_GettingStats(int controllerIndex)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage_download.cpp",
                        0x41,ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  return g_isDownloadingStats[param_1];
+  return g_isDownloadingStats[controllerIndex];
 }
 
 
@@ -47,104 +47,105 @@ bool __cdecl LiveStorage_GettingStats(int param_1)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bool __cdecl OnStatsDownloadComplete_Internal(OnlineStorageTask *param_1)
+bool __cdecl OnStatsDownloadComplete_Internal(OnlineStorageTask *storageTask)
 
 {
-  int iVar1;
-  uint uVar2;
-  bool bVar3;
-  StatsSource SVar4;
-  int iVar5;
-  StatsBlobId SVar6;
-  uint uVar7;
-  bdArray<bdObjectStoreErrorWrappedObject> *pbVar8;
-  bdObjectStoreObject *pbVar9;
-  uchar *puVar10;
+  int controllerIndex;
+  uint uVar1;
+  bool bVar2;
+  StatsSource SVar3;
+  int iVar4;
+  StatsBlobId statsBlob;
+  uint uVar5;
+  bdArray<bdObjectStoreErrorWrappedObject> *pbVar6;
+  bdObjectStoreObject *pbVar7;
+  uchar *puVar8;
   bdObjectStoreMetadata *this;
-  ulong64 uVar11;
-  bdObjectStoreVectorizedError *pbVar12;
+  ulong64 val;
+  bdObjectStoreVectorizedError *pbVar9;
   bdObjectStoreErrorWrappedObject *this_00;
-  ulonglong uVar13;
+  ulonglong uVar10;
   Mem_LargeLocal local_50;
   
   Mem_LargeLocal::Mem_LargeLocal(&local_50,0x12d10,"PlayerStats_t uncompressedStats");
-  iVar1 = param_1->controllerIndex;
-  bVar3 = LiveStorage_AreStatsFetched(iVar1,STATS_ONLINE);
-  if (bVar3) {
+  controllerIndex = storageTask->controllerIndex;
+  bVar2 = LiveStorage_AreStatsFetched(controllerIndex,STATS_ONLINE);
+  if (bVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage_download.cpp",
                        0x4f,ASSERT_TYPE_ASSERT,
                        "(!LiveStorage_AreStatsFetched( controllerIndex, STATS_ONLINE ))","%s");
   }
-  bVar3 = LiveStorage_MaySetPersistentData_ControllerIndex(iVar1);
-  if (!bVar3) {
+  bVar2 = LiveStorage_MaySetPersistentData_ControllerIndex(controllerIndex);
+  if (!bVar2) {
     Com_PrintError(0x10,
                    "Refusing to accept on-line stats for controller %d because we are connected to a server\n"
                   );
-    bVar3 = false;
+    bVar2 = false;
     goto LAB_1413bb59e;
   }
-  SVar4 = LiveStorage_GetActiveStatsSource(iVar1);
-  if (SVar4 != STATS_ONLINE) {
+  SVar3 = LiveStorage_GetActiveStatsSource(controllerIndex);
+  if (SVar3 != STATS_ONLINE) {
     Com_PrintError(0x10,
                    "Refusing to accept on-line stats for controller %d because we are in an off-line area of the game\n"
                   );
-    bVar3 = false;
+    bVar2 = false;
     goto LAB_1413bb59e;
   }
-  if (param_1->status == IN_PROGRESS) {
+  if (storageTask->status == IN_PROGRESS) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage_download.cpp",
                        0x5f,ASSERT_TYPE_ASSERT,
                        "(storageTask->status != OnlineStorageTaskStatus::IN_PROGRESS)","%s");
   }
-  if (param_1->status != SUCCESS) {
+  if (storageTask->status != SUCCESS) {
     Com_PrintError(0x10,"Unable to retrieve stats data for controller %d\n");
-    LiveStorage_DownloadStats(iVar1);
-    bVar3 = false;
+    LiveStorage_DownloadStats(controllerIndex);
+    bVar2 = false;
     goto LAB_1413bb59e;
   }
-  LiveStorage_ClearPlayerDataObfuscated(iVar1,STATS_ONLINE);
-  iVar5 = (mangleDWStats->current).integer;
-  uVar13 = 0;
-  if (iVar5 == 0) {
+  LiveStorage_ClearPlayerDataObfuscated(controllerIndex,STATS_ONLINE);
+  iVar4 = (mangleDWStats->current).integer;
+  uVar10 = 0;
+  if (iVar4 == 0) {
 LAB_1413bb394:
-    controllerStatData[iVar1].playerStats[0].statsFetched = true;
-    controllerStatData[iVar1].playerStats[0].resetStatus = RESET_STATS_NO_RESET;
-    if (param_1->getUserStorageResponse == (bdObjectStoreGetUserObjectsVectorizedResponse *)0x0) {
+    controllerStatData[controllerIndex].playerStats[0].statsFetched = true;
+    controllerStatData[controllerIndex].playerStats[0].resetStatus = RESET_STATS_NO_RESET;
+    if (storageTask->getUserStorageResponse == (bdObjectStoreGetUserObjectsVectorizedResponse *)0x0)
+    {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage_download.cpp",
                          0x90,ASSERT_TYPE_ASSERT,"(storageTask->getUserStorageResponse)","%s");
     }
-    pbVar8 = bdObjectStoreGetUserObjectsVectorizedResponse::getObjectList
-                       (param_1->getUserStorageResponse);
-    uVar2 = pbVar8->m_size;
-    if (uVar2 != param_1->fileEntryCount) {
+    pbVar6 = bdObjectStoreGetUserObjectsVectorizedResponse::getObjectList
+                       (storageTask->getUserStorageResponse);
+    uVar1 = pbVar6->m_size;
+    if (uVar1 != storageTask->fileEntryCount) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage_download.cpp",
                          0x92,ASSERT_TYPE_ASSERT,"(responseCount == storageTask->fileEntryCount)",
                          "%s");
     }
-    if (uVar2 != 0) {
+    if (uVar1 != 0) {
       do {
-        pbVar8 = bdObjectStoreGetUserObjectsVectorizedResponse::getObjectList
-                           (param_1->getUserStorageResponse);
-        bdHandleAssert((uint)uVar13 < pbVar8->m_size,"rangeCheck(i)",
+        pbVar6 = bdObjectStoreGetUserObjectsVectorizedResponse::getObjectList
+                           (storageTask->getUserStorageResponse);
+        bdHandleAssert((uint)uVar10 < pbVar6->m_size,"rangeCheck(i)",
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdarray.inl"
                        ,"bdArray<class bdObjectStoreErrorWrappedObject>::operator []",0x70,
                        "bdArray<T>::operator[], rangecheck failed");
-        this_00 = pbVar8->m_data + uVar13;
-        pbVar9 = bdObjectStoreErrorWrappedObject::getObject(this_00);
-        puVar10 = bdObjectStoreObject::getContent(pbVar9);
-        pbVar9 = bdObjectStoreErrorWrappedObject::getObject(this_00);
-        this = bdObjectStoreObject::getMetadata(pbVar9);
-        uVar11 = bdObjectStoreMetadata::getContentLength(this);
-        iVar5 = truncate_cast<int,unsigned___int64>(uVar11);
+        this_00 = pbVar6->m_data + uVar10;
+        pbVar7 = bdObjectStoreErrorWrappedObject::getObject(this_00);
+        puVar8 = bdObjectStoreObject::getContent(pbVar7);
+        pbVar7 = bdObjectStoreErrorWrappedObject::getObject(this_00);
+        this = bdObjectStoreObject::getMetadata(pbVar7);
+        val = bdObjectStoreMetadata::getContentLength(this);
+        iVar4 = truncate_cast<int,unsigned___int64>(val);
         Com_Printf(0x10,"Read %i bytes of compressed stats data for file %s for controller %d\n");
-        bVar3 = bdObjectStoreErrorWrappedObject::hasError(this_00);
-        if ((bVar3) || (iVar5 == 0)) {
-          pbVar12 = bdObjectStoreErrorWrappedObject::getError(this_00);
-          if (*pbVar12 != BD_OBJECTSTORE_OBJECT_NOT_FOUND_ERROR) {
+        bVar2 = bdObjectStoreErrorWrappedObject::hasError(this_00);
+        if ((bVar2) || (iVar4 == 0)) {
+          pbVar9 = bdObjectStoreErrorWrappedObject::getError(this_00);
+          if (*pbVar9 != BD_OBJECTSTORE_OBJECT_NOT_FOUND_ERROR) {
             bdObjectStoreErrorWrappedObject::getError(this_00);
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage_download.cpp"
@@ -154,58 +155,59 @@ LAB_1413bb394:
           }
           goto LAB_1413bb35d;
         }
-        if (iVar5 == 4) goto LAB_1413bb5dd;
-        iVar5 = MemFile_DecompressWithZLib(puVar10 + 4,iVar5 + -4,local_50.m_ptr,0x10470);
-        if (iVar5 == 0) {
+        if (iVar4 == 4) goto LAB_1413bb5dd;
+        iVar4 = MemFile_DecompressWithZLib(puVar8 + 4,iVar4 + -4,local_50.m_ptr,0x10470);
+        if (iVar4 == 0) {
           Com_Printf(0x10,"Decompression stats failed for controller %d\n");
-          controllerStatData[iVar1].playerStats[0].statsFetched = true;
-          controllerStatData[iVar1].playerStats[0].resetStatus = RESET_STATS_REASON_CORRUPT;
+          controllerStatData[controllerIndex].playerStats[0].statsFetched = true;
+          controllerStatData[controllerIndex].playerStats[0].resetStatus =
+               RESET_STATS_REASON_CORRUPT;
           goto LAB_1413bb59c;
         }
-        SVar6 = LiveStorage_GetStatsBlobForFile(param_1->fileEntries[uVar13].fileName);
-        uVar7 = Com_PlayerData_GetStatsBlobOffset(SVar6);
+        statsBlob = LiveStorage_GetStatsBlobForFile(storageTask->fileEntries[uVar10].fileName);
+        uVar5 = Com_PlayerData_GetStatsBlobOffset(statsBlob);
         *(undefined4 *)
-         ((longlong)&controllerStatData[iVar1].playerStats[0].field0_0x0 + (ulonglong)uVar7) =
-             *(undefined4 *)puVar10;
-        memcpy((void *)((longlong)&controllerStatData[iVar1].playerStats[0].field0_0x0 +
-                       (ulonglong)uVar7 + 4),local_50.m_ptr,(longlong)iVar5);
-        LiveStorage_ClearStatsBlobValidationHints(iVar1,STATS_ONLINE,SVar6);
-        LiveStorage_SetStatsBlobFirstUpload(iVar1,STATS_ONLINE,SVar6,true);
-        uVar7 = (uint)uVar13 + 1;
-        uVar13 = (ulonglong)uVar7;
-      } while (uVar7 < uVar2);
+         ((longlong)&controllerStatData[controllerIndex].playerStats[0].field0_0x0 +
+         (ulonglong)uVar5) = *(undefined4 *)puVar8;
+        memcpy((void *)((longlong)&controllerStatData[controllerIndex].playerStats[0].field0_0x0 +
+                       (ulonglong)uVar5 + 4),local_50.m_ptr,(longlong)iVar4);
+        LiveStorage_ClearStatsBlobValidationHints(controllerIndex,STATS_ONLINE,statsBlob);
+        LiveStorage_SetStatsBlobFirstUpload(controllerIndex,STATS_ONLINE,statsBlob,true);
+        uVar5 = (uint)uVar10 + 1;
+        uVar10 = (ulonglong)uVar5;
+      } while (uVar5 < uVar1);
     }
-    LiveStorage_ValidateStatsChecksumAndVersion(iVar1,STATS_ONLINE);
+    LiveStorage_ValidateStatsChecksumAndVersion(controllerIndex,STATS_ONLINE);
   }
   else {
     Dvar_SetInt_Internal(mangleDWStats,0);
-    if (iVar5 != 1) {
-      if (iVar5 == 2) {
+    if (iVar4 != 1) {
+      if (iVar4 == 2) {
         Com_Printf(0,"**** mangleDWStats: Pretending file is wrong size for controller %d\n");
-        param_1->fileEntries[0].bufferSize = 0;
+        storageTask->fileEntries[0].bufferSize = 0;
       }
-      else if (iVar5 == 3) {
+      else if (iVar4 == 3) {
         Com_Printf(0,
                    "**** mangleDWStats: Pretending file was marked for reset because you are a hacker for controller %d\n"
                   );
 LAB_1413bb5dd:
-        controllerStatData[iVar1].playerStats[0].statsFetched = true;
-        controllerStatData[iVar1].playerStats[0].resetStatus = RESET_STATS_REASON_ONLINE_STATS_RESET
-        ;
+        controllerStatData[controllerIndex].playerStats[0].statsFetched = true;
+        controllerStatData[controllerIndex].playerStats[0].resetStatus =
+             RESET_STATS_REASON_ONLINE_STATS_RESET;
         goto LAB_1413bb59c;
       }
       goto LAB_1413bb394;
     }
     Com_Printf(0,"**** mangleDWStats: Pretending file does not exist for controller %d\n");
 LAB_1413bb35d:
-    controllerStatData[iVar1].playerStats[0].statsFetched = true;
-    controllerStatData[iVar1].playerStats[0].resetStatus = RESET_STATS_REASON_NOT_FOUND;
+    controllerStatData[controllerIndex].playerStats[0].statsFetched = true;
+    controllerStatData[controllerIndex].playerStats[0].resetStatus = RESET_STATS_REASON_NOT_FOUND;
   }
 LAB_1413bb59c:
-  bVar3 = true;
+  bVar2 = true;
 LAB_1413bb59e:
   Mem_LargeLocal::~Mem_LargeLocal(&local_50);
-  return bVar3;
+  return bVar2;
 }
 
 
@@ -215,38 +217,38 @@ LAB_1413bb59e:
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl OnStatsDownloadComplete(OnlineStorageTask *param_1)
+void __cdecl OnStatsDownloadComplete(OnlineStorageTask *storageTask)
 
 {
-  int iVar1;
-  uint uVar2;
-  dvar_t *pdVar3;
-  bool bVar4;
-  bdArray<bdObjectStoreErrorWrappedObject> *pbVar5;
+  int controllerIndex;
+  uint uVar1;
+  dvar_t *pdVar2;
+  bool bVar3;
+  bdArray<bdObjectStoreErrorWrappedObject> *pbVar4;
   bdObjectStoreObject *this;
-  uchar *puVar6;
+  uchar *buffer;
   OnlineStorage *this_00;
-  uint uVar7;
-  longlong lVar8;
+  uint uVar5;
+  longlong lVar6;
   
-  if (param_1 == (OnlineStorageTask *)0x0) {
+  if (storageTask == (OnlineStorageTask *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage_download.cpp",
                        0xe5,ASSERT_TYPE_ASSERT,"(storageTask != 0)","%s");
   }
-  bVar4 = OnStatsDownloadComplete_Internal(param_1);
-  iVar1 = param_1->controllerIndex;
-  if (7 < (ulonglong)(longlong)iVar1) {
+  bVar3 = OnStatsDownloadComplete_Internal(storageTask);
+  controllerIndex = storageTask->controllerIndex;
+  if (7 < (ulonglong)(longlong)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     __report_rangecheckfailure();
   }
-  g_isDownloadingStats[iVar1] = false;
-  if (bVar4) {
-    LiveStorage_ResetStatsIfUnusable(iVar1,STATS_ONLINE);
-    bVar4 = LiveStorage_DoWeHaveStatsForSource(iVar1,STATS_ONLINE);
-    if (bVar4) {
-      CL_PlayerData_InitializeNewLoadoutSlots(iVar1);
-      pdVar3 = DVARBOOL_online_santize_clan_tag_on_stats_download;
+  g_isDownloadingStats[controllerIndex] = false;
+  if (bVar3) {
+    LiveStorage_ResetStatsIfUnusable(controllerIndex,STATS_ONLINE);
+    bVar3 = LiveStorage_DoWeHaveStatsForSource(controllerIndex,STATS_ONLINE);
+    if (bVar3) {
+      CL_PlayerData_InitializeNewLoadoutSlots(controllerIndex);
+      pdVar2 = DVARBOOL_online_santize_clan_tag_on_stats_download;
       if (DVARBOOL_online_santize_clan_tag_on_stats_download == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -254,13 +256,13 @@ void __cdecl OnStatsDownloadComplete(OnlineStorageTask *param_1)
                           );
       }
       Dvar_CheckFrontendServerThread(DVARBOOL_online_santize_clan_tag_on_stats_download);
-      if ((pdVar3->current).enabled != false) {
-        CL_PlayerData_ResetCustomClanTagIfInvalid(iVar1);
+      if ((pdVar2->current).enabled != false) {
+        CL_PlayerData_ResetCustomClanTagIfInvalid(controllerIndex);
       }
-      LiveStorage_FinalizeStatsRead(iVar1,STATS_ONLINE);
-      CL_PlayerData_SetMountedDLCBits(iVar1);
-      Live_SetIsBadPreviewByte(iVar1);
-      pdVar3 = DVARFLT_online_cohort_sample_percentage;
+      LiveStorage_FinalizeStatsRead(controllerIndex,STATS_ONLINE);
+      CL_PlayerData_SetMountedDLCBits(controllerIndex);
+      Live_SetIsBadPreviewByte(controllerIndex);
+      pdVar2 = DVARFLT_online_cohort_sample_percentage;
       if (DVARFLT_online_cohort_sample_percentage == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -268,38 +270,38 @@ void __cdecl OnStatsDownloadComplete(OnlineStorageTask *param_1)
                           );
       }
       Dvar_CheckFrontendServerThread(DVARFLT_online_cohort_sample_percentage);
-      Online_PlayerData_StartCohortSampling(iVar1,(pdVar3->current).value);
+      Online_PlayerData_StartCohortSampling(controllerIndex,(pdVar2->current).value);
     }
   }
-  if (param_1->getUserStorageResponse == (bdObjectStoreGetUserObjectsVectorizedResponse *)0x0) {
+  if (storageTask->getUserStorageResponse == (bdObjectStoreGetUserObjectsVectorizedResponse *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage_download.cpp",
                        0xd7,ASSERT_TYPE_ASSERT,"(storageTask->getUserStorageResponse)","%s");
   }
-  pbVar5 = bdObjectStoreGetUserObjectsVectorizedResponse::getObjectList
-                     (param_1->getUserStorageResponse);
-  uVar7 = 0;
-  uVar2 = pbVar5->m_size;
-  if (uVar2 != 0) {
-    lVar8 = 0;
+  pbVar4 = bdObjectStoreGetUserObjectsVectorizedResponse::getObjectList
+                     (storageTask->getUserStorageResponse);
+  uVar5 = 0;
+  uVar1 = pbVar4->m_size;
+  if (uVar1 != 0) {
+    lVar6 = 0;
     do {
-      pbVar5 = bdObjectStoreGetUserObjectsVectorizedResponse::getObjectList
-                         (param_1->getUserStorageResponse);
-      bdHandleAssert(uVar7 < pbVar5->m_size,"rangeCheck(i)",
+      pbVar4 = bdObjectStoreGetUserObjectsVectorizedResponse::getObjectList
+                         (storageTask->getUserStorageResponse);
+      bdHandleAssert(uVar5 < pbVar4->m_size,"rangeCheck(i)",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdarray.inl"
                      ,"bdArray<class bdObjectStoreErrorWrappedObject>::operator []",0x70,
                      "bdArray<T>::operator[], rangecheck failed");
       this = bdObjectStoreErrorWrappedObject::getObject
                        ((bdObjectStoreErrorWrappedObject *)
-                        ((pbVar5->m_data->m_object).m_metadata.m_context + lVar8));
-      puVar6 = bdObjectStoreObject::getContent(this);
+                        ((pbVar4->m_data->m_object).m_metadata.m_context + lVar6));
+      buffer = bdObjectStoreObject::getContent(this);
       this_00 = OnlineStorage::GetInstance();
-      OnlineStorage::FreeFileResultBuffer(this_00,puVar6);
-      uVar7 = uVar7 + 1;
-      lVar8 = lVar8 + 0xdc8;
-    } while (uVar7 < uVar2);
+      OnlineStorage::FreeFileResultBuffer(this_00,buffer);
+      uVar5 = uVar5 + 1;
+      lVar6 = lVar6 + 0xdc8;
+    } while (uVar5 < uVar1);
   }
-  param_1->getUserStorageResponse = (bdObjectStoreGetUserObjectsVectorizedResponse *)0x0;
+  storageTask->getUserStorageResponse = (bdObjectStoreGetUserObjectsVectorizedResponse *)0x0;
   return;
 }
 
@@ -320,7 +322,7 @@ void __cdecl OnStatsDownloadComplete(OnlineStorageTask *param_1)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl LiveStorage_DownloadStats(int param_1)
+void __cdecl LiveStorage_DownloadStats(int controllerIndex)
 
 {
   bool bVar1;
@@ -345,25 +347,25 @@ void __cdecl LiveStorage_DownloadStats(int param_1)
   local_30 = 0x1413b9f3b;
   local_2280 = 0xfffffffffffffffe;
   local_38 = __security_cookie ^ (ulonglong)auStackY_22d8;
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage_download.cpp",
                        0x11a,ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage_download.cpp",
                        0x41,ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  if (g_isDownloadingStats[param_1] == false) {
-    controllerStatData[param_1].playerStats[0].statsFetched = false;
-    LiveStorage_ClearPlayerDataObfuscated(param_1,STATS_ONLINE);
-    bVar1 = LiveStorage_MaySetPersistentData_ControllerIndex(param_1);
-    if ((bVar1) && (bVar1 = Live_IsUserSignedInToDemonware(param_1), bVar1)) {
+  if (g_isDownloadingStats[controllerIndex] == false) {
+    controllerStatData[controllerIndex].playerStats[0].statsFetched = false;
+    LiveStorage_ClearPlayerDataObfuscated(controllerIndex,STATS_ONLINE);
+    bVar1 = LiveStorage_MaySetPersistentData_ControllerIndex(controllerIndex);
+    if ((bVar1) && (bVar1 = Live_IsUserSignedInToDemonware(controllerIndex), bVar1)) {
       this = DWServicesAccess::GetInstance();
-      bVar1 = DWServicesAccess::isReady(this,param_1);
+      bVar1 = DWServicesAccess::isReady(this,controllerIndex);
       if ((bVar1) &&
          (pOVar4 = OnlineStorage::GetInstance(), *(char *)((longlong)&pOVar4->_padding_ + 4) != '\0'
          )) {
@@ -403,7 +405,7 @@ void __cdecl LiveStorage_DownloadStats(int param_1)
           local_2278.destination = USER_STORAGE;
           local_2278.priority = DOWNLOAD_PLAYERDATA;
           local_2278.onTaskCompleteCallback = OnStatsDownloadComplete;
-          local_2278.controllerIndex = param_1;
+          local_2278.controllerIndex = controllerIndex;
           bdObjectStoreGetUserObjectsVectorizedResponse::reset(&s_userStorageResponse);
           local_2278.getUserStorageResponse = &s_userStorageResponse;
           g_NumFetchUserStatsAttempts = g_NumFetchUserStatsAttempts + 1;
@@ -628,7 +630,7 @@ void __cdecl LiveStorage_DownloadStats(int param_1)
                                ,0x204,ASSERT_TYPE_ASSERT,"",
                                "Unable to download player data: Unable to enqueue the task!");
           }
-          g_isDownloadingStats[param_1] = true;
+          g_isDownloadingStats[controllerIndex] = true;
           bdArray<bdObjectStoreErrorWrappedObject>::~bdArray<bdObjectStoreErrorWrappedObject>
                     (&local_2290);
           TaskCreateRequest::~TaskCreateRequest(&local_2278.taskCreateRequest);
@@ -636,7 +638,7 @@ void __cdecl LiveStorage_DownloadStats(int param_1)
       }
     }
   }
-  else if (controllerStatData[param_1].playerStats[0].statsFetched != false) {
+  else if (controllerStatData[controllerIndex].playerStats[0].statsFetched != false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage_download.cpp",
                        0x128,ASSERT_TYPE_ASSERT,
@@ -650,59 +652,59 @@ void __cdecl LiveStorage_DownloadStats(int param_1)
 
 void __thiscall
 bdArray<bdObjectStoreErrorWrappedObject>::pushBack
-          (bdArray<bdObjectStoreErrorWrappedObject> *this,bdObjectStoreErrorWrappedObject *param_1)
+          (bdArray<bdObjectStoreErrorWrappedObject> *this,bdObjectStoreErrorWrappedObject *value)
 
 {
   uint uVar1;
-  bdObjectStoreErrorWrappedObject *pbVar2;
-  bdObjectStoreErrorWrappedObject *pbVar3;
-  bdArray<bdObjectStoreTag> *pbVar4;
-  ulonglong uVar5;
-  uint uVar6;
-  uint uVar7;
+  bdObjectStoreErrorWrappedObject *dest;
+  bdObjectStoreErrorWrappedObject *p;
+  bdArray<bdObjectStoreTag> *pbVar2;
+  ulonglong uVar3;
+  uint uVar4;
+  uint uVar5;
   
-  uVar6 = this->m_size;
+  uVar4 = this->m_size;
   uVar1 = this->m_capacity;
-  if (uVar6 == uVar1) {
-    uVar7 = uVar1;
+  if (uVar4 == uVar1) {
+    uVar5 = uVar1;
     if (uVar1 == 0) {
-      uVar7 = 1;
+      uVar5 = 1;
     }
-    pbVar2 = (bdObjectStoreErrorWrappedObject *)0x0;
-    uVar7 = uVar7 + uVar1;
-    if (uVar7 != 0) {
-      pbVar2 = bdMemory::allocate((ulonglong)uVar7 * 0xdc8);
-      copyConstructArrayArray(this,pbVar2,this->m_data,this->m_size);
-      uVar6 = this->m_size;
+    dest = (bdObjectStoreErrorWrappedObject *)0x0;
+    uVar5 = uVar5 + uVar1;
+    if (uVar5 != 0) {
+      dest = bdMemory::allocate((ulonglong)uVar5 * 0xdc8);
+      copyConstructArrayArray(this,dest,this->m_data,this->m_size);
+      uVar4 = this->m_size;
     }
-    pbVar3 = this->m_data;
-    if (uVar6 != 0) {
-      pbVar4 = &(pbVar3->m_object).m_metadata.m_tags;
-      uVar5 = (ulonglong)uVar6;
+    p = this->m_data;
+    if (uVar4 != 0) {
+      pbVar2 = &(p->m_object).m_metadata.m_tags;
+      uVar3 = (ulonglong)uVar4;
       do {
-        bdMemory::deallocate(pbVar4->m_data);
-        pbVar4->m_data = (bdObjectStoreTag *)0x0;
-        pbVar4->m_capacity = 0;
-        pbVar4->m_size = 0;
-        bdObjectStoreACL::~bdObjectStoreACL((bdObjectStoreACL *)(pbVar4 + -0xc9));
-        pbVar4 = (bdArray<bdObjectStoreTag> *)((longlong)(pbVar4 + 0xdc) + 8);
-        uVar5 = uVar5 - 1;
-      } while (uVar5 != 0);
-      pbVar3 = this->m_data;
+        bdMemory::deallocate(pbVar2->m_data);
+        pbVar2->m_data = (bdObjectStoreTag *)0x0;
+        pbVar2->m_capacity = 0;
+        pbVar2->m_size = 0;
+        bdObjectStoreACL::~bdObjectStoreACL((bdObjectStoreACL *)(pbVar2 + -0xc9));
+        pbVar2 = (bdArray<bdObjectStoreTag> *)((longlong)(pbVar2 + 0xdc) + 8);
+        uVar3 = uVar3 - 1;
+      } while (uVar3 != 0);
+      p = this->m_data;
     }
-    bdMemory::deallocate(pbVar3);
-    this->m_data = pbVar2;
-    this->m_capacity = uVar7;
+    bdMemory::deallocate(p);
+    this->m_data = dest;
+    this->m_capacity = uVar5;
   }
   else {
-    pbVar2 = this->m_data;
+    dest = this->m_data;
   }
-  uVar6 = this->m_size;
-  if (pbVar2 + uVar6 != (bdObjectStoreErrorWrappedObject *)0x0) {
-    bdObjectStoreErrorWrappedObject::bdObjectStoreErrorWrappedObject(pbVar2 + uVar6,param_1);
-    uVar6 = this->m_size;
+  uVar4 = this->m_size;
+  if (dest + uVar4 != (bdObjectStoreErrorWrappedObject *)0x0) {
+    bdObjectStoreErrorWrappedObject::bdObjectStoreErrorWrappedObject(dest + uVar4,value);
+    uVar4 = this->m_size;
   }
-  this->m_size = uVar6 + 1;
+  this->m_size = uVar4 + 1;
   return;
 }
 
@@ -711,7 +713,7 @@ bdArray<bdObjectStoreErrorWrappedObject>::pushBack
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl LiveStorage_FinishDownloadingStats(int param_1)
+void __cdecl LiveStorage_FinishDownloadingStats(int controllerIndex)
 
 {
   TaskManager *this;
@@ -719,20 +721,20 @@ void __cdecl LiveStorage_FinishDownloadingStats(int param_1)
   
   iVar1 = 0;
   while( true ) {
-    if (7 < (uint)param_1) {
+    if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage_download.cpp",
                          0x41,ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                          "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
     }
-    if (g_isDownloadingStats[param_1] == false) break;
+    if (g_isDownloadingStats[controllerIndex] == false) break;
     if (iVar1 == 0) {
       Com_PrintWarning(0x19,
                        "WARNING: Stalling thread to wait for LiveStorage_StatsReadComplete(%d) to complete!! [LiveStorage_FinishDownloadingStats()]\n"
                       );
     }
     Sys_Sleep(1);
-    DW_Frame(param_1);
+    DW_Frame(controllerIndex);
     this = TaskManager::GetInstance();
     TaskManager::Update(this);
     iVar1 = iVar1 + 1;

@@ -5,7 +5,7 @@
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdMarketplace::getProducts(bdMarketplace *this,bdMarketplaceProduct *param_1,ushort param_2)
+bdMarketplace::getProducts(bdMarketplace *this,bdMarketplaceProduct *results,ushort maxNumResults)
 
 {
   uint uVar1;
@@ -18,8 +18,8 @@ bdMarketplace::getProducts(bdMarketplace *this,bdMarketplaceProduct *param_1,ush
   ushort in_R9W;
   bdTaskParams local_68;
   
-  pbVar4 = (bdTaskResult *)CONCAT62(in_register_00000082,param_2);
-  *(undefined8 *)param_1 = 0;
+  pbVar4 = (bdTaskResult *)CONCAT62(in_register_00000082,maxNumResults);
+  *(undefined8 *)results = 0;
   bdHandleAssert(pbVar4 != (bdTaskResult *)0x0,"(results != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\deprecated\\bdmarketplacedeprecated.cpp"
                  ,"bdMarketplace::getProducts",0x1f,"Cannot call getProducts() with a NULL results")
@@ -32,10 +32,10 @@ bdMarketplace::getProducts(bdMarketplace *this,bdMarketplaceProduct *param_1,ush
                  ,"bdMarketplace::getProducts",0x20,
                  "Cannot call getProducts() with zero maxNumResults");
   if (pbVar4 == (bdTaskResult *)0x0) {
-    return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+    return (bdReference<bdRemoteTask>)(bdRemoteTask *)results;
   }
   if (in_R9W == 0) {
-    return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+    return (bdReference<bdRemoteTask>)(bdRemoteTask *)results;
   }
   uVar6 = (undefined7)((ulonglong)pcVar5 >> 8);
   bdTaskParams::bdTaskParams(&local_68,'P','c',0x400,0xffff);
@@ -91,9 +91,9 @@ LAB_1436419d9:
   }
   local_68.m_maxResults = uVar1;
   local_68.m_taskResults = pbVar4;
-  startTask(this,(bdReference<bdRemoteTask> *)param_1,&local_68);
+  startTask(this,(bdReference<bdRemoteTask> *)results,&local_68);
   bdTaskParams::~bdTaskParams(&local_68);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)results;
 }
 
 
@@ -103,8 +103,8 @@ LAB_1436419d9:
 
 bdReference<bdRemoteTask> __thiscall
 bdMarketplace::getProducts
-          (bdMarketplace *this,bdMarketplaceProduct *param_1,ushort param_2,uint *param_3,
-          uchar param_4)
+          (bdMarketplace *this,bdMarketplaceProduct *results,ushort maxNumResults,uint *productIds,
+          uchar numProductIds)
 
 {
   uint uVar1;
@@ -121,9 +121,9 @@ bdMarketplace::getProducts
   byte in_stack_00000030;
   bdTaskParams local_78;
   
-  pbVar6 = (bdTaskResult *)CONCAT62(in_register_00000082,param_2);
-  uVar9 = (ushort)param_3;
-  *(undefined8 *)param_1 = 0;
+  pbVar6 = (bdTaskResult *)CONCAT62(in_register_00000082,maxNumResults);
+  uVar9 = (ushort)productIds;
+  *(undefined8 *)results = 0;
   bdHandleAssert(pbVar6 != (bdTaskResult *)0x0,"(results != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\deprecated\\bdmarketplacedeprecated.cpp"
                  ,"bdMarketplace::getProducts",0x3c,"Cannot call getProducts() with a NULL results")
@@ -136,10 +136,10 @@ bdMarketplace::getProducts
                  ,"bdMarketplace::getProducts",0x3d,
                  "Cannot call getProducts() with zero maxNumResults");
   if (pbVar6 == (bdTaskResult *)0x0) {
-    return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+    return (bdReference<bdRemoteTask>)(bdRemoteTask *)results;
   }
   if (uVar9 == 0) {
-    return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+    return (bdReference<bdRemoteTask>)(bdRemoteTask *)results;
   }
   uVar8 = (undefined7)((ulonglong)pcVar7 >> 8);
   bdTaskParams::bdTaskParams(&local_78,'P','c',0x400,0xffff);
@@ -185,7 +185,7 @@ LAB_143641c72:
   }
 LAB_143641cb3:
   if (in_stack_00000030 != 0) {
-    puVar4 = (uint *)CONCAT71(in_stack_00000029,param_4);
+    puVar4 = (uint *)CONCAT71(in_stack_00000029,numProductIds);
     do {
       cVar2 = (**(code **)(local_78._padding_ + 8))(&local_78,4,1);
       if (cVar2 != '\0') {
@@ -216,9 +216,9 @@ LAB_143641cf8:
   }
   local_78.m_maxResults = uVar1;
   local_78.m_taskResults = pbVar6;
-  startTask(this,(bdReference<bdRemoteTask> *)param_1,&local_78);
+  startTask(this,(bdReference<bdRemoteTask> *)results,&local_78);
   bdTaskParams::~bdTaskParams(&local_78);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)results;
 }
 
 
@@ -229,10 +229,10 @@ LAB_143641cf8:
 bool __cdecl
 bdMarketplacePurchaseParamsBuilder::
 build<bdMarketplacePurchaseSkusSkuOrder,bdMarketplacePurchaseSkusCouponOrder,bdMarketplacePurchaseSkusResultV2>
-          (bdTaskParams *param_1,char *param_2,char *param_3,bdUserAccountID *param_4,uchar param_5,
-          bdMarketplacePurchaseSkusSkuOrder *param_6,uchar param_7,
-          bdMarketplacePurchaseSkusCouponOrder *param_8,bdMarketplacePurchaseSkusResultV2 *param_9,
-          uchar param_10,bool param_11)
+          (bdTaskParams *params,char *context,char *clientTransactionId,bdUserAccountID *buyer,
+          uchar numSkuOrders,bdMarketplacePurchaseSkusSkuOrder *skuOrders,uchar numCouponOrders,
+          bdMarketplacePurchaseSkusCouponOrder *couponOrders,
+          bdMarketplacePurchaseSkusResultV2 *result,uchar customSourceType,bool ignoreEntitlements)
 
 {
   int *piVar1;
@@ -241,7 +241,7 @@ build<bdMarketplacePurchaseSkusSkuOrder,bdMarketplacePurchaseSkusCouponOrder,bdM
   undefined1 uVar4;
   ulonglong uVar5;
   
-  if ((param_5 == '\0') && (param_7 == '\0')) {
+  if ((numSkuOrders == '\0') && (numCouponOrders == '\0')) {
     bVar3 = false;
   }
   else {
@@ -251,7 +251,7 @@ build<bdMarketplacePurchaseSkusSkuOrder,bdMarketplacePurchaseSkusCouponOrder,bdM
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\purchase\\bdmarketplacepurchaseparamsbuilder.h"
                  ,"bdMarketplacePurchaseParamsBuilder::build",0x4d,
                  "purchaseSkus() requires numSkuOrders > 0 or numCouponOrders > 0");
-  if ((param_5 == '\0') || (param_6 != (bdMarketplacePurchaseSkusSkuOrder *)0x0)) {
+  if ((numSkuOrders == '\0') || (skuOrders != (bdMarketplacePurchaseSkusSkuOrder *)0x0)) {
     bVar3 = true;
   }
   else {
@@ -261,7 +261,7 @@ build<bdMarketplacePurchaseSkusSkuOrder,bdMarketplacePurchaseSkusCouponOrder,bdM
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\purchase\\bdmarketplacepurchaseparamsbuilder.h"
                  ,"bdMarketplacePurchaseParamsBuilder::build",0x4e,
                  "purchaseSkus() specified numSkuOrders > 0 with skuOrders = NULL");
-  if ((param_7 == '\0') || (param_8 != (bdMarketplacePurchaseSkusCouponOrder *)0x0)) {
+  if ((numCouponOrders == '\0') || (couponOrders != (bdMarketplacePurchaseSkusCouponOrder *)0x0)) {
     bVar3 = true;
   }
   else {
@@ -271,111 +271,111 @@ build<bdMarketplacePurchaseSkusSkuOrder,bdMarketplacePurchaseSkusCouponOrder,bdM
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\purchase\\bdmarketplacepurchaseparamsbuilder.h"
                  ,"bdMarketplacePurchaseParamsBuilder::build",0x4f,
                  "purchaseSkus() specified numCouponOrders > 0 with couponOrders = NULL");
-  bdHandleAssert(param_9 != (bdMarketplacePurchaseSkusResultV2 *)0x0,"(result != BD_NULL)",
+  bdHandleAssert(result != (bdMarketplacePurchaseSkusResultV2 *)0x0,"(result != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\purchase\\bdmarketplacepurchaseparamsbuilder.h"
                  ,"bdMarketplacePurchaseParamsBuilder::build",0x50,
                  "Cannot call purchaseSkus() with a NULL result");
-  bdTaskParams::addContext(param_1,param_2);
-  bdBufferParams::addString((bdBufferParams *)param_1,param_3,0x19);
-  bdTaskParams::addContextUser(param_1,param_4);
-  cVar2 = (**(code **)(param_1->_padding_ + 8))(param_1,4,1);
+  bdTaskParams::addContext(params,context);
+  bdBufferParams::addString((bdBufferParams *)params,clientTransactionId,0x19);
+  bdTaskParams::addContextUser(params,buyer);
+  cVar2 = (**(code **)(params->_padding_ + 8))(params,4,1);
   if (cVar2 != '\0') {
-    if ((char)param_1->_padding_ != '\0') {
-      piVar1 = (int *)((longlong)&param_1->_padding_ + 4);
+    if ((char)params->_padding_ != '\0') {
+      piVar1 = (int *)((longlong)&params->_padding_ + 4);
       *piVar1 = *piVar1 + -1;
     }
-    if ((char)param_1->_padding_ == '\0') {
+    if ((char)params->_padding_ == '\0') {
 LAB_14363dfe8:
       uVar4 = 0;
     }
     else {
-      bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)param_1->_padding_,(uint)param_5);
+      bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)params->_padding_,(uint)numSkuOrders);
       if (!bVar3) goto LAB_14363dfe8;
       uVar4 = 1;
     }
-    *(undefined1 *)&param_1->_padding_ = uVar4;
+    *(undefined1 *)&params->_padding_ = uVar4;
   }
-  if (param_5 != '\0') {
-    uVar5 = (ulonglong)param_5;
+  if (numSkuOrders != '\0') {
+    uVar5 = (ulonglong)numSkuOrders;
     do {
-      bdBufferParams::addSerializable((bdBufferParams *)param_1,(bdSerializable *)param_6);
-      param_6 = param_6 + 1;
+      bdBufferParams::addSerializable((bdBufferParams *)params,(bdSerializable *)skuOrders);
+      skuOrders = skuOrders + 1;
       uVar5 = uVar5 - 1;
     } while (uVar5 != 0);
   }
-  cVar2 = (**(code **)(param_1->_padding_ + 8))(param_1,4,1);
+  cVar2 = (**(code **)(params->_padding_ + 8))(params,4,1);
   if (cVar2 != '\0') {
-    if ((char)param_1->_padding_ != '\0') {
-      piVar1 = (int *)((longlong)&param_1->_padding_ + 4);
+    if ((char)params->_padding_ != '\0') {
+      piVar1 = (int *)((longlong)&params->_padding_ + 4);
       *piVar1 = *piVar1 + -1;
     }
-    if ((char)param_1->_padding_ == '\0') {
+    if ((char)params->_padding_ == '\0') {
 LAB_14363e046:
       uVar4 = 0;
     }
     else {
-      bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)param_1->_padding_,(uint)param_7);
+      bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)params->_padding_,(uint)numCouponOrders);
       if (!bVar3) goto LAB_14363e046;
       uVar4 = 1;
     }
-    *(undefined1 *)&param_1->_padding_ = uVar4;
+    *(undefined1 *)&params->_padding_ = uVar4;
   }
-  if (param_7 != '\0') {
-    uVar5 = (ulonglong)param_7;
+  if (numCouponOrders != '\0') {
+    uVar5 = (ulonglong)numCouponOrders;
     do {
-      bdBufferParams::addSerializable((bdBufferParams *)param_1,(bdSerializable *)param_8);
-      param_8 = param_8 + 1;
+      bdBufferParams::addSerializable((bdBufferParams *)params,(bdSerializable *)couponOrders);
+      couponOrders = couponOrders + 1;
       uVar5 = uVar5 - 1;
     } while (uVar5 != 0);
   }
-  cVar2 = (**(code **)(param_1->_padding_ + 8))(param_1,1,1);
+  cVar2 = (**(code **)(params->_padding_ + 8))(params,1,1);
   if (cVar2 != '\0') {
-    if ((char)param_1->_padding_ != '\0') {
-      piVar1 = (int *)((longlong)&param_1->_padding_ + 4);
+    if ((char)params->_padding_ != '\0') {
+      piVar1 = (int *)((longlong)&params->_padding_ + 4);
       *piVar1 = *piVar1 + -1;
     }
-    if ((char)param_1->_padding_ == '\0') {
+    if ((char)params->_padding_ == '\0') {
 LAB_14363e0a9:
       uVar4 = 0;
     }
     else {
-      bVar3 = bdByteBuffer::writeUByte8((bdByteBuffer *)param_1->_padding_,param_10);
+      bVar3 = bdByteBuffer::writeUByte8((bdByteBuffer *)params->_padding_,customSourceType);
       if (!bVar3) goto LAB_14363e0a9;
       uVar4 = 1;
     }
-    *(undefined1 *)&param_1->_padding_ = uVar4;
+    *(undefined1 *)&params->_padding_ = uVar4;
   }
-  cVar2 = (**(code **)(param_1->_padding_ + 8))(param_1,1,1);
+  cVar2 = (**(code **)(params->_padding_ + 8))(params,1,1);
   if (cVar2 == '\0') goto LAB_14363e0f0;
-  if ((char)param_1->_padding_ != '\0') {
-    piVar1 = (int *)((longlong)&param_1->_padding_ + 4);
+  if ((char)params->_padding_ != '\0') {
+    piVar1 = (int *)((longlong)&params->_padding_ + 4);
     *piVar1 = *piVar1 + -1;
   }
-  if ((char)param_1->_padding_ == '\0') {
+  if ((char)params->_padding_ == '\0') {
 LAB_14363e0eb:
     uVar4 = 0;
   }
   else {
-    bVar3 = bdByteBuffer::writeBool((bdByteBuffer *)param_1->_padding_,param_11);
+    bVar3 = bdByteBuffer::writeBool((bdByteBuffer *)params->_padding_,ignoreEntitlements);
     if (!bVar3) goto LAB_14363e0eb;
     uVar4 = 1;
   }
-  *(undefined1 *)&param_1->_padding_ = uVar4;
+  *(undefined1 *)&params->_padding_ = uVar4;
 LAB_14363e0f0:
-  if ((param_1->m_taskResults == (bdTaskResult *)0x0) &&
-     (param_1->m_taskResultRefs == (bdTaskResult **)0x0)) {
-    param_1->m_taskResults = (bdTaskResult *)param_9;
-    param_1->m_maxResults = 1;
+  if ((params->m_taskResults == (bdTaskResult *)0x0) &&
+     (params->m_taskResultRefs == (bdTaskResult **)0x0)) {
+    params->m_taskResults = (bdTaskResult *)result;
+    params->m_maxResults = 1;
   }
   else {
     bdLogMessage(BD_LOG_ERROR,"err/","bdLobbyCommon/bdTaskParams",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdtaskparams.inl"
                  ,"bdTaskParams::bindResults",0x25,
                  "bindResults() failed; only specify task result(s) destination ONCE per task.");
-    *(undefined1 *)&param_1->_padding_ = 0;
+    *(undefined1 *)&params->_padding_ = 0;
   }
-  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&param_4->field_0x38);
-  bdReferencable::~bdReferencable((bdReferencable *)&param_4->field_0x38);
+  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&buyer->field_0x38);
+  bdReferencable::~bdReferencable((bdReferencable *)&buyer->field_0x38);
   return true;
 }
 
@@ -387,10 +387,10 @@ LAB_14363e0f0:
 bool __cdecl
 bdMarketplacePurchaseParamsBuilder::
 build<bdMarketplacePurchaseSkusSkuOrderV2,bdMarketplacePurchaseSkusCouponOrderV2,bdMarketplacePurchaseSkusResultV2>
-          (bdTaskParams *param_1,char *param_2,char *param_3,bdUserAccountID *param_4,uchar param_5,
-          bdMarketplacePurchaseSkusSkuOrderV2 *param_6,uchar param_7,
-          bdMarketplacePurchaseSkusCouponOrderV2 *param_8,bdMarketplacePurchaseSkusResultV2 *param_9
-          ,uchar param_10,bool param_11)
+          (bdTaskParams *params,char *context,char *clientTransactionId,bdUserAccountID *buyer,
+          uchar numSkuOrders,bdMarketplacePurchaseSkusSkuOrderV2 *skuOrders,uchar numCouponOrders,
+          bdMarketplacePurchaseSkusCouponOrderV2 *couponOrders,
+          bdMarketplacePurchaseSkusResultV2 *result,uchar customSourceType,bool ignoreEntitlements)
 
 {
   int *piVar1;
@@ -399,7 +399,7 @@ build<bdMarketplacePurchaseSkusSkuOrderV2,bdMarketplacePurchaseSkusCouponOrderV2
   undefined1 uVar4;
   ulonglong uVar5;
   
-  if ((param_5 == '\0') && (param_7 == '\0')) {
+  if ((numSkuOrders == '\0') && (numCouponOrders == '\0')) {
     bVar3 = false;
   }
   else {
@@ -409,7 +409,7 @@ build<bdMarketplacePurchaseSkusSkuOrderV2,bdMarketplacePurchaseSkusCouponOrderV2
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\purchase\\bdmarketplacepurchaseparamsbuilder.h"
                  ,"bdMarketplacePurchaseParamsBuilder::build",0x4d,
                  "purchaseSkus() requires numSkuOrders > 0 or numCouponOrders > 0");
-  if ((param_5 == '\0') || (param_6 != (bdMarketplacePurchaseSkusSkuOrderV2 *)0x0)) {
+  if ((numSkuOrders == '\0') || (skuOrders != (bdMarketplacePurchaseSkusSkuOrderV2 *)0x0)) {
     bVar3 = true;
   }
   else {
@@ -419,7 +419,8 @@ build<bdMarketplacePurchaseSkusSkuOrderV2,bdMarketplacePurchaseSkusCouponOrderV2
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\purchase\\bdmarketplacepurchaseparamsbuilder.h"
                  ,"bdMarketplacePurchaseParamsBuilder::build",0x4e,
                  "purchaseSkus() specified numSkuOrders > 0 with skuOrders = NULL");
-  if ((param_7 == '\0') || (param_8 != (bdMarketplacePurchaseSkusCouponOrderV2 *)0x0)) {
+  if ((numCouponOrders == '\0') || (couponOrders != (bdMarketplacePurchaseSkusCouponOrderV2 *)0x0))
+  {
     bVar3 = true;
   }
   else {
@@ -429,111 +430,111 @@ build<bdMarketplacePurchaseSkusSkuOrderV2,bdMarketplacePurchaseSkusCouponOrderV2
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\purchase\\bdmarketplacepurchaseparamsbuilder.h"
                  ,"bdMarketplacePurchaseParamsBuilder::build",0x4f,
                  "purchaseSkus() specified numCouponOrders > 0 with couponOrders = NULL");
-  bdHandleAssert(param_9 != (bdMarketplacePurchaseSkusResultV2 *)0x0,"(result != BD_NULL)",
+  bdHandleAssert(result != (bdMarketplacePurchaseSkusResultV2 *)0x0,"(result != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\purchase\\bdmarketplacepurchaseparamsbuilder.h"
                  ,"bdMarketplacePurchaseParamsBuilder::build",0x50,
                  "Cannot call purchaseSkus() with a NULL result");
-  bdTaskParams::addContext(param_1,param_2);
-  bdBufferParams::addString((bdBufferParams *)param_1,param_3,0x19);
-  bdTaskParams::addContextUser(param_1,param_4);
-  cVar2 = (**(code **)(param_1->_padding_ + 8))(param_1,4,1);
+  bdTaskParams::addContext(params,context);
+  bdBufferParams::addString((bdBufferParams *)params,clientTransactionId,0x19);
+  bdTaskParams::addContextUser(params,buyer);
+  cVar2 = (**(code **)(params->_padding_ + 8))(params,4,1);
   if (cVar2 != '\0') {
-    if ((char)param_1->_padding_ != '\0') {
-      piVar1 = (int *)((longlong)&param_1->_padding_ + 4);
+    if ((char)params->_padding_ != '\0') {
+      piVar1 = (int *)((longlong)&params->_padding_ + 4);
       *piVar1 = *piVar1 + -1;
     }
-    if ((char)param_1->_padding_ == '\0') {
+    if ((char)params->_padding_ == '\0') {
 LAB_14363e428:
       uVar4 = 0;
     }
     else {
-      bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)param_1->_padding_,(uint)param_5);
+      bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)params->_padding_,(uint)numSkuOrders);
       if (!bVar3) goto LAB_14363e428;
       uVar4 = 1;
     }
-    *(undefined1 *)&param_1->_padding_ = uVar4;
+    *(undefined1 *)&params->_padding_ = uVar4;
   }
-  if (param_5 != '\0') {
-    uVar5 = (ulonglong)param_5;
+  if (numSkuOrders != '\0') {
+    uVar5 = (ulonglong)numSkuOrders;
     do {
-      bdBufferParams::addSerializable((bdBufferParams *)param_1,(bdSerializable *)param_6);
-      param_6 = param_6 + 1;
+      bdBufferParams::addSerializable((bdBufferParams *)params,(bdSerializable *)skuOrders);
+      skuOrders = skuOrders + 1;
       uVar5 = uVar5 - 1;
     } while (uVar5 != 0);
   }
-  cVar2 = (**(code **)(param_1->_padding_ + 8))(param_1,4,1);
+  cVar2 = (**(code **)(params->_padding_ + 8))(params,4,1);
   if (cVar2 != '\0') {
-    if ((char)param_1->_padding_ != '\0') {
-      piVar1 = (int *)((longlong)&param_1->_padding_ + 4);
+    if ((char)params->_padding_ != '\0') {
+      piVar1 = (int *)((longlong)&params->_padding_ + 4);
       *piVar1 = *piVar1 + -1;
     }
-    if ((char)param_1->_padding_ == '\0') {
+    if ((char)params->_padding_ == '\0') {
 LAB_14363e489:
       uVar4 = 0;
     }
     else {
-      bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)param_1->_padding_,(uint)param_7);
+      bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)params->_padding_,(uint)numCouponOrders);
       if (!bVar3) goto LAB_14363e489;
       uVar4 = 1;
     }
-    *(undefined1 *)&param_1->_padding_ = uVar4;
+    *(undefined1 *)&params->_padding_ = uVar4;
   }
-  if (param_7 != '\0') {
-    uVar5 = (ulonglong)param_7;
+  if (numCouponOrders != '\0') {
+    uVar5 = (ulonglong)numCouponOrders;
     do {
-      bdBufferParams::addSerializable((bdBufferParams *)param_1,(bdSerializable *)param_8);
-      param_8 = param_8 + 1;
+      bdBufferParams::addSerializable((bdBufferParams *)params,(bdSerializable *)couponOrders);
+      couponOrders = couponOrders + 1;
       uVar5 = uVar5 - 1;
     } while (uVar5 != 0);
   }
-  cVar2 = (**(code **)(param_1->_padding_ + 8))(param_1,1,1);
+  cVar2 = (**(code **)(params->_padding_ + 8))(params,1,1);
   if (cVar2 != '\0') {
-    if ((char)param_1->_padding_ != '\0') {
-      piVar1 = (int *)((longlong)&param_1->_padding_ + 4);
+    if ((char)params->_padding_ != '\0') {
+      piVar1 = (int *)((longlong)&params->_padding_ + 4);
       *piVar1 = *piVar1 + -1;
     }
-    if ((char)param_1->_padding_ == '\0') {
+    if ((char)params->_padding_ == '\0') {
 LAB_14363e4ec:
       uVar4 = 0;
     }
     else {
-      bVar3 = bdByteBuffer::writeUByte8((bdByteBuffer *)param_1->_padding_,param_10);
+      bVar3 = bdByteBuffer::writeUByte8((bdByteBuffer *)params->_padding_,customSourceType);
       if (!bVar3) goto LAB_14363e4ec;
       uVar4 = 1;
     }
-    *(undefined1 *)&param_1->_padding_ = uVar4;
+    *(undefined1 *)&params->_padding_ = uVar4;
   }
-  cVar2 = (**(code **)(param_1->_padding_ + 8))(param_1,1,1);
+  cVar2 = (**(code **)(params->_padding_ + 8))(params,1,1);
   if (cVar2 == '\0') goto LAB_14363e533;
-  if ((char)param_1->_padding_ != '\0') {
-    piVar1 = (int *)((longlong)&param_1->_padding_ + 4);
+  if ((char)params->_padding_ != '\0') {
+    piVar1 = (int *)((longlong)&params->_padding_ + 4);
     *piVar1 = *piVar1 + -1;
   }
-  if ((char)param_1->_padding_ == '\0') {
+  if ((char)params->_padding_ == '\0') {
 LAB_14363e52e:
     uVar4 = 0;
   }
   else {
-    bVar3 = bdByteBuffer::writeBool((bdByteBuffer *)param_1->_padding_,param_11);
+    bVar3 = bdByteBuffer::writeBool((bdByteBuffer *)params->_padding_,ignoreEntitlements);
     if (!bVar3) goto LAB_14363e52e;
     uVar4 = 1;
   }
-  *(undefined1 *)&param_1->_padding_ = uVar4;
+  *(undefined1 *)&params->_padding_ = uVar4;
 LAB_14363e533:
-  if ((param_1->m_taskResults == (bdTaskResult *)0x0) &&
-     (param_1->m_taskResultRefs == (bdTaskResult **)0x0)) {
-    param_1->m_taskResults = (bdTaskResult *)param_9;
-    param_1->m_maxResults = 1;
+  if ((params->m_taskResults == (bdTaskResult *)0x0) &&
+     (params->m_taskResultRefs == (bdTaskResult **)0x0)) {
+    params->m_taskResults = (bdTaskResult *)result;
+    params->m_maxResults = 1;
   }
   else {
     bdLogMessage(BD_LOG_ERROR,"err/","bdLobbyCommon/bdTaskParams",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdtaskparams.inl"
                  ,"bdTaskParams::bindResults",0x25,
                  "bindResults() failed; only specify task result(s) destination ONCE per task.");
-    *(undefined1 *)&param_1->_padding_ = 0;
+    *(undefined1 *)&params->_padding_ = 0;
   }
-  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&param_4->field_0x38);
-  bdReferencable::~bdReferencable((bdReferencable *)&param_4->field_0x38);
+  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&buyer->field_0x38);
+  bdReferencable::~bdReferencable((bdReferencable *)&buyer->field_0x38);
   return true;
 }
 
@@ -545,10 +546,10 @@ LAB_14363e533:
 bool __cdecl
 bdMarketplacePurchaseParamsBuilder::
 build<bdMarketplacePurchaseSkusSkuOrderV2,bdMarketplacePurchaseSkusCouponOrderV2,bdMarketplacePurchaseSkusResultV3>
-          (bdTaskParams *param_1,char *param_2,char *param_3,bdUserAccountID *param_4,uchar param_5,
-          bdMarketplacePurchaseSkusSkuOrderV2 *param_6,uchar param_7,
-          bdMarketplacePurchaseSkusCouponOrderV2 *param_8,bdMarketplacePurchaseSkusResultV3 *param_9
-          ,uchar param_10,bool param_11)
+          (bdTaskParams *params,char *context,char *clientTransactionId,bdUserAccountID *buyer,
+          uchar numSkuOrders,bdMarketplacePurchaseSkusSkuOrderV2 *skuOrders,uchar numCouponOrders,
+          bdMarketplacePurchaseSkusCouponOrderV2 *couponOrders,
+          bdMarketplacePurchaseSkusResultV3 *result,uchar customSourceType,bool ignoreEntitlements)
 
 {
   int *piVar1;
@@ -557,7 +558,7 @@ build<bdMarketplacePurchaseSkusSkuOrderV2,bdMarketplacePurchaseSkusCouponOrderV2
   undefined1 uVar4;
   ulonglong uVar5;
   
-  if ((param_5 == '\0') && (param_7 == '\0')) {
+  if ((numSkuOrders == '\0') && (numCouponOrders == '\0')) {
     bVar3 = false;
   }
   else {
@@ -567,7 +568,7 @@ build<bdMarketplacePurchaseSkusSkuOrderV2,bdMarketplacePurchaseSkusCouponOrderV2
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\purchase\\bdmarketplacepurchaseparamsbuilder.h"
                  ,"bdMarketplacePurchaseParamsBuilder::build",0x4d,
                  "purchaseSkus() requires numSkuOrders > 0 or numCouponOrders > 0");
-  if ((param_5 == '\0') || (param_6 != (bdMarketplacePurchaseSkusSkuOrderV2 *)0x0)) {
+  if ((numSkuOrders == '\0') || (skuOrders != (bdMarketplacePurchaseSkusSkuOrderV2 *)0x0)) {
     bVar3 = true;
   }
   else {
@@ -577,7 +578,8 @@ build<bdMarketplacePurchaseSkusSkuOrderV2,bdMarketplacePurchaseSkusCouponOrderV2
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\purchase\\bdmarketplacepurchaseparamsbuilder.h"
                  ,"bdMarketplacePurchaseParamsBuilder::build",0x4e,
                  "purchaseSkus() specified numSkuOrders > 0 with skuOrders = NULL");
-  if ((param_7 == '\0') || (param_8 != (bdMarketplacePurchaseSkusCouponOrderV2 *)0x0)) {
+  if ((numCouponOrders == '\0') || (couponOrders != (bdMarketplacePurchaseSkusCouponOrderV2 *)0x0))
+  {
     bVar3 = true;
   }
   else {
@@ -587,111 +589,111 @@ build<bdMarketplacePurchaseSkusSkuOrderV2,bdMarketplacePurchaseSkusCouponOrderV2
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\purchase\\bdmarketplacepurchaseparamsbuilder.h"
                  ,"bdMarketplacePurchaseParamsBuilder::build",0x4f,
                  "purchaseSkus() specified numCouponOrders > 0 with couponOrders = NULL");
-  bdHandleAssert(param_9 != (bdMarketplacePurchaseSkusResultV3 *)0x0,"(result != BD_NULL)",
+  bdHandleAssert(result != (bdMarketplacePurchaseSkusResultV3 *)0x0,"(result != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\purchase\\bdmarketplacepurchaseparamsbuilder.h"
                  ,"bdMarketplacePurchaseParamsBuilder::build",0x50,
                  "Cannot call purchaseSkus() with a NULL result");
-  bdTaskParams::addContext(param_1,param_2);
-  bdBufferParams::addString((bdBufferParams *)param_1,param_3,0x19);
-  bdTaskParams::addContextUser(param_1,param_4);
-  cVar2 = (**(code **)(param_1->_padding_ + 8))(param_1,4,1);
+  bdTaskParams::addContext(params,context);
+  bdBufferParams::addString((bdBufferParams *)params,clientTransactionId,0x19);
+  bdTaskParams::addContextUser(params,buyer);
+  cVar2 = (**(code **)(params->_padding_ + 8))(params,4,1);
   if (cVar2 != '\0') {
-    if ((char)param_1->_padding_ != '\0') {
-      piVar1 = (int *)((longlong)&param_1->_padding_ + 4);
+    if ((char)params->_padding_ != '\0') {
+      piVar1 = (int *)((longlong)&params->_padding_ + 4);
       *piVar1 = *piVar1 + -1;
     }
-    if ((char)param_1->_padding_ == '\0') {
+    if ((char)params->_padding_ == '\0') {
 LAB_14363e878:
       uVar4 = 0;
     }
     else {
-      bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)param_1->_padding_,(uint)param_5);
+      bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)params->_padding_,(uint)numSkuOrders);
       if (!bVar3) goto LAB_14363e878;
       uVar4 = 1;
     }
-    *(undefined1 *)&param_1->_padding_ = uVar4;
+    *(undefined1 *)&params->_padding_ = uVar4;
   }
-  if (param_5 != '\0') {
-    uVar5 = (ulonglong)param_5;
+  if (numSkuOrders != '\0') {
+    uVar5 = (ulonglong)numSkuOrders;
     do {
-      bdBufferParams::addSerializable((bdBufferParams *)param_1,(bdSerializable *)param_6);
-      param_6 = param_6 + 1;
+      bdBufferParams::addSerializable((bdBufferParams *)params,(bdSerializable *)skuOrders);
+      skuOrders = skuOrders + 1;
       uVar5 = uVar5 - 1;
     } while (uVar5 != 0);
   }
-  cVar2 = (**(code **)(param_1->_padding_ + 8))(param_1,4,1);
+  cVar2 = (**(code **)(params->_padding_ + 8))(params,4,1);
   if (cVar2 != '\0') {
-    if ((char)param_1->_padding_ != '\0') {
-      piVar1 = (int *)((longlong)&param_1->_padding_ + 4);
+    if ((char)params->_padding_ != '\0') {
+      piVar1 = (int *)((longlong)&params->_padding_ + 4);
       *piVar1 = *piVar1 + -1;
     }
-    if ((char)param_1->_padding_ == '\0') {
+    if ((char)params->_padding_ == '\0') {
 LAB_14363e8d9:
       uVar4 = 0;
     }
     else {
-      bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)param_1->_padding_,(uint)param_7);
+      bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)params->_padding_,(uint)numCouponOrders);
       if (!bVar3) goto LAB_14363e8d9;
       uVar4 = 1;
     }
-    *(undefined1 *)&param_1->_padding_ = uVar4;
+    *(undefined1 *)&params->_padding_ = uVar4;
   }
-  if (param_7 != '\0') {
-    uVar5 = (ulonglong)param_7;
+  if (numCouponOrders != '\0') {
+    uVar5 = (ulonglong)numCouponOrders;
     do {
-      bdBufferParams::addSerializable((bdBufferParams *)param_1,(bdSerializable *)param_8);
-      param_8 = param_8 + 1;
+      bdBufferParams::addSerializable((bdBufferParams *)params,(bdSerializable *)couponOrders);
+      couponOrders = couponOrders + 1;
       uVar5 = uVar5 - 1;
     } while (uVar5 != 0);
   }
-  cVar2 = (**(code **)(param_1->_padding_ + 8))(param_1,1,1);
+  cVar2 = (**(code **)(params->_padding_ + 8))(params,1,1);
   if (cVar2 != '\0') {
-    if ((char)param_1->_padding_ != '\0') {
-      piVar1 = (int *)((longlong)&param_1->_padding_ + 4);
+    if ((char)params->_padding_ != '\0') {
+      piVar1 = (int *)((longlong)&params->_padding_ + 4);
       *piVar1 = *piVar1 + -1;
     }
-    if ((char)param_1->_padding_ == '\0') {
+    if ((char)params->_padding_ == '\0') {
 LAB_14363e93c:
       uVar4 = 0;
     }
     else {
-      bVar3 = bdByteBuffer::writeUByte8((bdByteBuffer *)param_1->_padding_,param_10);
+      bVar3 = bdByteBuffer::writeUByte8((bdByteBuffer *)params->_padding_,customSourceType);
       if (!bVar3) goto LAB_14363e93c;
       uVar4 = 1;
     }
-    *(undefined1 *)&param_1->_padding_ = uVar4;
+    *(undefined1 *)&params->_padding_ = uVar4;
   }
-  cVar2 = (**(code **)(param_1->_padding_ + 8))(param_1,1,1);
+  cVar2 = (**(code **)(params->_padding_ + 8))(params,1,1);
   if (cVar2 == '\0') goto LAB_14363e983;
-  if ((char)param_1->_padding_ != '\0') {
-    piVar1 = (int *)((longlong)&param_1->_padding_ + 4);
+  if ((char)params->_padding_ != '\0') {
+    piVar1 = (int *)((longlong)&params->_padding_ + 4);
     *piVar1 = *piVar1 + -1;
   }
-  if ((char)param_1->_padding_ == '\0') {
+  if ((char)params->_padding_ == '\0') {
 LAB_14363e97e:
     uVar4 = 0;
   }
   else {
-    bVar3 = bdByteBuffer::writeBool((bdByteBuffer *)param_1->_padding_,param_11);
+    bVar3 = bdByteBuffer::writeBool((bdByteBuffer *)params->_padding_,ignoreEntitlements);
     if (!bVar3) goto LAB_14363e97e;
     uVar4 = 1;
   }
-  *(undefined1 *)&param_1->_padding_ = uVar4;
+  *(undefined1 *)&params->_padding_ = uVar4;
 LAB_14363e983:
-  if ((param_1->m_taskResults == (bdTaskResult *)0x0) &&
-     (param_1->m_taskResultRefs == (bdTaskResult **)0x0)) {
-    param_1->m_taskResults = (bdTaskResult *)param_9;
-    param_1->m_maxResults = 1;
+  if ((params->m_taskResults == (bdTaskResult *)0x0) &&
+     (params->m_taskResultRefs == (bdTaskResult **)0x0)) {
+    params->m_taskResults = (bdTaskResult *)result;
+    params->m_maxResults = 1;
   }
   else {
     bdLogMessage(BD_LOG_ERROR,"err/","bdLobbyCommon/bdTaskParams",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdtaskparams.inl"
                  ,"bdTaskParams::bindResults",0x25,
                  "bindResults() failed; only specify task result(s) destination ONCE per task.");
-    *(undefined1 *)&param_1->_padding_ = 0;
+    *(undefined1 *)&params->_padding_ = 0;
   }
-  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&param_4->field_0x38);
-  bdReferencable::~bdReferencable((bdReferencable *)&param_4->field_0x38);
+  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&buyer->field_0x38);
+  bdReferencable::~bdReferencable((bdReferencable *)&buyer->field_0x38);
   return true;
 }
 
@@ -702,8 +704,8 @@ LAB_14363e983:
 
 bdReference<bdRemoteTask> __thiscall
 bdMarketplace::getProductsPaginated
-          (bdMarketplace *this,bdMarketplaceProduct *param_1,uint param_2,uint param_3,uint *param_4
-          ,uchar param_5,char *param_6)
+          (bdMarketplace *this,bdMarketplaceProduct *results,uint pageNum,uint itemsPerPage,
+          uint *productIds,uchar numProductIds,char *storeVersion)
 
 {
   longlong *plVar1;
@@ -729,14 +731,14 @@ bdMarketplace::getProductsPaginated
   bdTaskResult **local_50;
   uint local_48;
   
-  pbVar7 = (bdTaskResult *)CONCAT44(in_register_00000084,param_2);
+  pbVar7 = (bdTaskResult *)CONCAT44(in_register_00000084,pageNum);
   local_90 = 0xfffffffffffffffe;
   local_98.m_ptr = (bdRemoteTask *)0x0;
   bdHandleAssert(pbVar7 != (bdTaskResult *)0x0,"(results != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\deprecated\\bdmarketplacedeprecated.cpp"
                  ,"bdMarketplace::getProductsPaginated",0x61,
                  "Cannot call getProductsPaginated() with a NULL results");
-  bdHandleAssert((uint)param_4 != 0,"(itemsPerPage > 0)",
+  bdHandleAssert((uint)productIds != 0,"(itemsPerPage > 0)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\deprecated\\bdmarketplacedeprecated.cpp"
                  ,"bdMarketplace::getProductsPaginated",0x62,
                  "Cannot call getProductsPaginated() with zero itemsPerPage");
@@ -755,10 +757,10 @@ bdMarketplace::getProductsPaginated
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\deprecated\\bdmarketplacedeprecated.cpp"
                  ,"bdMarketplace::getProductsPaginated",0x66,
                  "Store Version string exceeded maximum size");
-    *(undefined8 *)param_1 = 0;
+    *(undefined8 *)results = 0;
     goto LAB_143642195;
   }
-  if ((pbVar7 != (bdTaskResult *)0x0) && ((uint)param_4 != 0)) {
+  if ((pbVar7 != (bdTaskResult *)0x0) && ((uint)productIds != 0)) {
     uVar9 = (undefined7)((ulonglong)pcVar8 >> 8);
     bdTaskParams::bdTaskParams((bdTaskParams *)local_88,'P','c',0x400,0xffff);
     bdTaskParams::addContext((bdTaskParams *)local_88,this->m_context);
@@ -768,7 +770,7 @@ bdMarketplace::getProductsPaginated
         local_64 = local_64 + -1;
       }
       if (local_78 != false) {
-        bVar4 = bdByteBuffer::writeUInt32(local_70.m_ptr,param_3);
+        bVar4 = bdByteBuffer::writeUInt32(local_70.m_ptr,itemsPerPage);
         local_78 = true;
         if (bVar4) goto LAB_143642019;
       }
@@ -781,7 +783,7 @@ LAB_143642019:
         local_64 = local_64 + -1;
       }
       if (local_78 != false) {
-        bVar4 = bdByteBuffer::writeUInt32(local_70.m_ptr,(uint)param_4);
+        bVar4 = bdByteBuffer::writeUInt32(local_70.m_ptr,(uint)productIds);
         local_78 = true;
         if (bVar4) goto LAB_143642057;
       }
@@ -794,7 +796,7 @@ LAB_143642057:
         local_64 = local_64 + -1;
       }
       if (local_78 != false) {
-        bVar4 = bdByteBuffer::writeUInt32(local_70.m_ptr,(uint)(byte)param_6);
+        bVar4 = bdByteBuffer::writeUInt32(local_70.m_ptr,(uint)(byte)storeVersion);
         local_78 = true;
         if (bVar4) goto LAB_14364209a;
       }
@@ -802,7 +804,7 @@ LAB_143642057:
     }
 LAB_14364209a:
     uVar5 = 0;
-    if ((byte)param_6 != 0) {
+    if ((byte)storeVersion != 0) {
       do {
         cVar3 = (**(code **)(local_88._0_8_ + 8))(local_88,4,1);
         if (cVar3 != '\0') {
@@ -812,7 +814,7 @@ LAB_14364209a:
           if (local_78 != false) {
             bVar4 = bdByteBuffer::writeUInt32
                               (local_70.m_ptr,
-                               *(uint *)(CONCAT71(in_stack_00000031,param_5) + uVar5 * 4));
+                               *(uint *)(CONCAT71(in_stack_00000031,numProductIds) + uVar5 * 4));
             local_78 = true;
             if (bVar4) goto LAB_1436420e7;
           }
@@ -821,11 +823,11 @@ LAB_14364209a:
 LAB_1436420e7:
         bVar6 = (char)uVar5 + 1;
         uVar5 = (ulonglong)bVar6;
-      } while (bVar6 < (byte)param_6);
+      } while (bVar6 < (byte)storeVersion);
     }
     bdBufferParams::addString((bdBufferParams *)local_88,in_stack_00000040,0x20);
     if ((local_58 == (bdTaskResult *)0x0) && (local_50 == (bdTaskResult **)0x0)) {
-      local_48 = (uint)param_4;
+      local_48 = (uint)productIds;
       local_58 = pbVar7;
     }
     else {
@@ -838,7 +840,7 @@ LAB_1436420e7:
     startTask(this,&local_98,(bdTaskParams *)local_88);
     bdTaskParams::~bdTaskParams((bdTaskParams *)local_88);
   }
-  *(bdRemoteTask **)param_1 = local_98.m_ptr;
+  *(bdRemoteTask **)results = local_98.m_ptr;
   if (local_98.m_ptr != (bdRemoteTask *)0x0) {
     LOCK();
     *(int *)&(local_98.m_ptr)->_padding_ = (int)(local_98.m_ptr)->_padding_ + 1;
@@ -855,7 +857,7 @@ LAB_143642195:
       (**(code **)(local_98.m_ptr)->_padding_)(local_98.m_ptr,1);
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)results;
 }
 
 
@@ -866,10 +868,10 @@ LAB_143642195:
 bool __cdecl
 bdMarketplacePurchaseParamsBuilder::
 build<bdMarketplacePurchaseSkusSkuOrderV2,bdMarketplacePurchaseSkusCouponOrderV2,bdMarketplacePurchaseSkusResultV4>
-          (bdTaskParams *param_1,char *param_2,char *param_3,bdUserAccountID *param_4,uchar param_5,
-          bdMarketplacePurchaseSkusSkuOrderV2 *param_6,uchar param_7,
-          bdMarketplacePurchaseSkusCouponOrderV2 *param_8,bdMarketplacePurchaseSkusResultV4 *param_9
-          ,uint param_10,bool param_11)
+          (bdTaskParams *params,char *context,char *clientTransactionId,bdUserAccountID *buyer,
+          uchar numSkuOrders,bdMarketplacePurchaseSkusSkuOrderV2 *skuOrders,uchar numCouponOrders,
+          bdMarketplacePurchaseSkusCouponOrderV2 *couponOrders,
+          bdMarketplacePurchaseSkusResultV4 *result,uint customSourceType,bool ignoreEntitlements)
 
 {
   int *piVar1;
@@ -878,7 +880,7 @@ build<bdMarketplacePurchaseSkusSkuOrderV2,bdMarketplacePurchaseSkusCouponOrderV2
   undefined1 uVar4;
   ulonglong uVar5;
   
-  if ((param_5 == '\0') && (param_7 == '\0')) {
+  if ((numSkuOrders == '\0') && (numCouponOrders == '\0')) {
     bVar3 = false;
   }
   else {
@@ -888,7 +890,7 @@ build<bdMarketplacePurchaseSkusSkuOrderV2,bdMarketplacePurchaseSkusCouponOrderV2
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\purchase\\bdmarketplacepurchaseparamsbuilder.h"
                  ,"bdMarketplacePurchaseParamsBuilder::build",0x76,
                  "purchaseSkus() requires numSkuOrders > 0 or numCouponOrders > 0");
-  if ((param_5 == '\0') || (param_6 != (bdMarketplacePurchaseSkusSkuOrderV2 *)0x0)) {
+  if ((numSkuOrders == '\0') || (skuOrders != (bdMarketplacePurchaseSkusSkuOrderV2 *)0x0)) {
     bVar3 = true;
   }
   else {
@@ -898,7 +900,8 @@ build<bdMarketplacePurchaseSkusSkuOrderV2,bdMarketplacePurchaseSkusCouponOrderV2
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\purchase\\bdmarketplacepurchaseparamsbuilder.h"
                  ,"bdMarketplacePurchaseParamsBuilder::build",0x77,
                  "purchaseSkus() specified numSkuOrders > 0 with skuOrders = NULL");
-  if ((param_7 == '\0') || (param_8 != (bdMarketplacePurchaseSkusCouponOrderV2 *)0x0)) {
+  if ((numCouponOrders == '\0') || (couponOrders != (bdMarketplacePurchaseSkusCouponOrderV2 *)0x0))
+  {
     bVar3 = true;
   }
   else {
@@ -908,111 +911,111 @@ build<bdMarketplacePurchaseSkusSkuOrderV2,bdMarketplacePurchaseSkusCouponOrderV2
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\purchase\\bdmarketplacepurchaseparamsbuilder.h"
                  ,"bdMarketplacePurchaseParamsBuilder::build",0x78,
                  "purchaseSkus() specified numCouponOrders > 0 with couponOrders = NULL");
-  bdHandleAssert(param_9 != (bdMarketplacePurchaseSkusResultV4 *)0x0,"(result != BD_NULL)",
+  bdHandleAssert(result != (bdMarketplacePurchaseSkusResultV4 *)0x0,"(result != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\purchase\\bdmarketplacepurchaseparamsbuilder.h"
                  ,"bdMarketplacePurchaseParamsBuilder::build",0x79,
                  "Cannot call purchaseSkus() with a NULL result");
-  bdTaskParams::addContext(param_1,param_2);
-  bdBufferParams::addString((bdBufferParams *)param_1,param_3,0x19);
-  bdTaskParams::addContextUser(param_1,param_4);
-  cVar2 = (**(code **)(param_1->_padding_ + 8))(param_1,4,1);
+  bdTaskParams::addContext(params,context);
+  bdBufferParams::addString((bdBufferParams *)params,clientTransactionId,0x19);
+  bdTaskParams::addContextUser(params,buyer);
+  cVar2 = (**(code **)(params->_padding_ + 8))(params,4,1);
   if (cVar2 != '\0') {
-    if ((char)param_1->_padding_ != '\0') {
-      piVar1 = (int *)((longlong)&param_1->_padding_ + 4);
+    if ((char)params->_padding_ != '\0') {
+      piVar1 = (int *)((longlong)&params->_padding_ + 4);
       *piVar1 = *piVar1 + -1;
     }
-    if ((char)param_1->_padding_ == '\0') {
+    if ((char)params->_padding_ == '\0') {
 LAB_14363ecc8:
       uVar4 = 0;
     }
     else {
-      bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)param_1->_padding_,(uint)param_5);
+      bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)params->_padding_,(uint)numSkuOrders);
       if (!bVar3) goto LAB_14363ecc8;
       uVar4 = 1;
     }
-    *(undefined1 *)&param_1->_padding_ = uVar4;
+    *(undefined1 *)&params->_padding_ = uVar4;
   }
-  if (param_5 != '\0') {
-    uVar5 = (ulonglong)param_5;
+  if (numSkuOrders != '\0') {
+    uVar5 = (ulonglong)numSkuOrders;
     do {
-      bdBufferParams::addSerializable((bdBufferParams *)param_1,(bdSerializable *)param_6);
-      param_6 = param_6 + 1;
+      bdBufferParams::addSerializable((bdBufferParams *)params,(bdSerializable *)skuOrders);
+      skuOrders = skuOrders + 1;
       uVar5 = uVar5 - 1;
     } while (uVar5 != 0);
   }
-  cVar2 = (**(code **)(param_1->_padding_ + 8))(param_1,4,1);
+  cVar2 = (**(code **)(params->_padding_ + 8))(params,4,1);
   if (cVar2 != '\0') {
-    if ((char)param_1->_padding_ != '\0') {
-      piVar1 = (int *)((longlong)&param_1->_padding_ + 4);
+    if ((char)params->_padding_ != '\0') {
+      piVar1 = (int *)((longlong)&params->_padding_ + 4);
       *piVar1 = *piVar1 + -1;
     }
-    if ((char)param_1->_padding_ == '\0') {
+    if ((char)params->_padding_ == '\0') {
 LAB_14363ed29:
       uVar4 = 0;
     }
     else {
-      bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)param_1->_padding_,(uint)param_7);
+      bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)params->_padding_,(uint)numCouponOrders);
       if (!bVar3) goto LAB_14363ed29;
       uVar4 = 1;
     }
-    *(undefined1 *)&param_1->_padding_ = uVar4;
+    *(undefined1 *)&params->_padding_ = uVar4;
   }
-  if (param_7 != '\0') {
-    uVar5 = (ulonglong)param_7;
+  if (numCouponOrders != '\0') {
+    uVar5 = (ulonglong)numCouponOrders;
     do {
-      bdBufferParams::addSerializable((bdBufferParams *)param_1,(bdSerializable *)param_8);
-      param_8 = param_8 + 1;
+      bdBufferParams::addSerializable((bdBufferParams *)params,(bdSerializable *)couponOrders);
+      couponOrders = couponOrders + 1;
       uVar5 = uVar5 - 1;
     } while (uVar5 != 0);
   }
-  cVar2 = (**(code **)(param_1->_padding_ + 8))(param_1,4,1);
+  cVar2 = (**(code **)(params->_padding_ + 8))(params,4,1);
   if (cVar2 != '\0') {
-    if ((char)param_1->_padding_ != '\0') {
-      piVar1 = (int *)((longlong)&param_1->_padding_ + 4);
+    if ((char)params->_padding_ != '\0') {
+      piVar1 = (int *)((longlong)&params->_padding_ + 4);
       *piVar1 = *piVar1 + -1;
     }
-    if ((char)param_1->_padding_ == '\0') {
+    if ((char)params->_padding_ == '\0') {
 LAB_14363ed8b:
       uVar4 = 0;
     }
     else {
-      bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)param_1->_padding_,param_10);
+      bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)params->_padding_,customSourceType);
       if (!bVar3) goto LAB_14363ed8b;
       uVar4 = 1;
     }
-    *(undefined1 *)&param_1->_padding_ = uVar4;
+    *(undefined1 *)&params->_padding_ = uVar4;
   }
-  cVar2 = (**(code **)(param_1->_padding_ + 8))(param_1,1,1);
+  cVar2 = (**(code **)(params->_padding_ + 8))(params,1,1);
   if (cVar2 == '\0') goto LAB_14363edd2;
-  if ((char)param_1->_padding_ != '\0') {
-    piVar1 = (int *)((longlong)&param_1->_padding_ + 4);
+  if ((char)params->_padding_ != '\0') {
+    piVar1 = (int *)((longlong)&params->_padding_ + 4);
     *piVar1 = *piVar1 + -1;
   }
-  if ((char)param_1->_padding_ == '\0') {
+  if ((char)params->_padding_ == '\0') {
 LAB_14363edcd:
     uVar4 = 0;
   }
   else {
-    bVar3 = bdByteBuffer::writeBool((bdByteBuffer *)param_1->_padding_,param_11);
+    bVar3 = bdByteBuffer::writeBool((bdByteBuffer *)params->_padding_,ignoreEntitlements);
     if (!bVar3) goto LAB_14363edcd;
     uVar4 = 1;
   }
-  *(undefined1 *)&param_1->_padding_ = uVar4;
+  *(undefined1 *)&params->_padding_ = uVar4;
 LAB_14363edd2:
-  if ((param_1->m_taskResults == (bdTaskResult *)0x0) &&
-     (param_1->m_taskResultRefs == (bdTaskResult **)0x0)) {
-    param_1->m_taskResults = (bdTaskResult *)param_9;
-    param_1->m_maxResults = 1;
+  if ((params->m_taskResults == (bdTaskResult *)0x0) &&
+     (params->m_taskResultRefs == (bdTaskResult **)0x0)) {
+    params->m_taskResults = (bdTaskResult *)result;
+    params->m_maxResults = 1;
   }
   else {
     bdLogMessage(BD_LOG_ERROR,"err/","bdLobbyCommon/bdTaskParams",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdtaskparams.inl"
                  ,"bdTaskParams::bindResults",0x25,
                  "bindResults() failed; only specify task result(s) destination ONCE per task.");
-    *(undefined1 *)&param_1->_padding_ = 0;
+    *(undefined1 *)&params->_padding_ = 0;
   }
-  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&param_4->field_0x38);
-  bdReferencable::~bdReferencable((bdReferencable *)&param_4->field_0x38);
+  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&buyer->field_0x38);
+  bdReferencable::~bdReferencable((bdReferencable *)&buyer->field_0x38);
   return true;
 }
 
@@ -1023,8 +1026,8 @@ LAB_14363edd2:
 
 bdReference<bdRemoteTask> __thiscall
 bdMarketplace::getSkus
-          (bdMarketplace *this,bdMarketplaceSku *param_1,ushort param_2,bool param_3,uint *param_4,
-          uchar param_5)
+          (bdMarketplace *this,bdMarketplaceSku *results,ushort maxNumResults,bool showAll,
+          uint *skuIds,uchar numSkuIds)
 
 {
   char cVar1;
@@ -1035,29 +1038,29 @@ bdMarketplace::getSkus
   bdTaskResult *pbVar5;
   char *pcVar6;
   undefined7 uVar7;
-  ushort uVar8;
+  ushort u;
   undefined7 in_register_00000089;
   undefined7 in_stack_00000031;
   byte in_stack_00000038;
   bdTaskParams local_78;
   
-  pbVar5 = (bdTaskResult *)CONCAT62(in_register_00000082,param_2);
-  uVar8 = (ushort)CONCAT71(in_register_00000089,param_3);
-  *(undefined8 *)param_1 = 0;
+  pbVar5 = (bdTaskResult *)CONCAT62(in_register_00000082,maxNumResults);
+  u = (ushort)CONCAT71(in_register_00000089,showAll);
+  *(undefined8 *)results = 0;
   bdHandleAssert(pbVar5 != (bdTaskResult *)0x0,"(results != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\deprecated\\bdmarketplacedeprecated.cpp"
                  ,"bdMarketplace::getSkus",0x8e,"Cannot call getSkus() with a NULL results");
   pcVar6 = 
   "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\deprecated\\bdmarketplacedeprecated.cpp"
   ;
-  bdHandleAssert(uVar8 != 0,"(maxNumResults > 0)",
+  bdHandleAssert(u != 0,"(maxNumResults > 0)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\deprecated\\bdmarketplacedeprecated.cpp"
                  ,"bdMarketplace::getSkus",0x8f,"Cannot call getSkus() with zero maxNumResults");
   if (pbVar5 == (bdTaskResult *)0x0) {
-    return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+    return (bdReference<bdRemoteTask>)(bdRemoteTask *)results;
   }
-  if (uVar8 == 0) {
-    return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  if (u == 0) {
+    return (bdReference<bdRemoteTask>)(bdRemoteTask *)results;
   }
   uVar7 = (undefined7)((ulonglong)pcVar6 >> 8);
   bdTaskParams::bdTaskParams(&local_78,'P',0x86,0x400,0xffff);
@@ -1068,7 +1071,7 @@ bdMarketplace::getSkus
       local_78._padding_._4_4_ = local_78._padding_._4_4_ + -1;
     }
     if ((char)local_78._padding_ != '\0') {
-      bVar2 = bdByteBuffer::writeUInt16((bdByteBuffer *)local_78._padding_,uVar8);
+      bVar2 = bdByteBuffer::writeUInt16((bdByteBuffer *)local_78._padding_,u);
       local_78._padding_._0_1_ = '\x01';
       if (bVar2) goto LAB_1436423f6;
     }
@@ -1081,7 +1084,7 @@ LAB_1436423f6:
       local_78._padding_._4_4_ = local_78._padding_._4_4_ + -1;
     }
     if ((char)local_78._padding_ != '\0') {
-      bVar2 = bdByteBuffer::writeBool((bdByteBuffer *)local_78._padding_,param_4._0_1_);
+      bVar2 = bdByteBuffer::writeBool((bdByteBuffer *)local_78._padding_,skuIds._0_1_);
       local_78._padding_._0_1_ = '\x01';
       if (bVar2) goto LAB_143642435;
     }
@@ -1099,7 +1102,7 @@ LAB_143642435:
         if ((char)local_78._padding_ != '\0') {
           bVar2 = bdByteBuffer::writeUInt32
                             ((bdByteBuffer *)local_78._padding_,
-                             *(uint *)(CONCAT71(in_stack_00000031,param_5) + uVar4 * 4));
+                             *(uint *)(CONCAT71(in_stack_00000031,numSkuIds) + uVar4 * 4));
           local_78._padding_._0_1_ = '\x01';
           if (bVar2) goto LAB_143642486;
         }
@@ -1112,7 +1115,7 @@ LAB_143642486:
   }
   if ((local_78.m_taskResults == (bdTaskResult *)0x0) &&
      (local_78.m_taskResultRefs == (bdTaskResult **)0x0)) {
-    local_78.m_maxResults = (uint)uVar8;
+    local_78.m_maxResults = (uint)u;
     local_78.m_taskResults = pbVar5;
   }
   else {
@@ -1122,9 +1125,9 @@ LAB_143642486:
                  "bindResults() failed; only specify task result(s) destination ONCE per task.");
     local_78._padding_._0_1_ = '\0';
   }
-  startTask(this,(bdReference<bdRemoteTask> *)param_1,&local_78);
+  startTask(this,(bdReference<bdRemoteTask> *)results,&local_78);
   bdTaskParams::~bdTaskParams(&local_78);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)results;
 }
 
 
@@ -1134,8 +1137,8 @@ LAB_143642486:
 
 bdReference<bdRemoteTask> __thiscall
 bdMarketplace::getSkusPaginated
-          (bdMarketplace *this,bdMarketplaceSku *param_1,uint param_2,uint param_3,bool param_4,
-          uint *param_5,uint param_6)
+          (bdMarketplace *this,bdMarketplaceSku *results,uint pageNum,uint itemsPerPage,bool showAll
+          ,uint *skuIds,uint numSkuIds)
 
 {
   char cVar1;
@@ -1151,8 +1154,8 @@ bdMarketplace::getSkusPaginated
   uint in_stack_00000040;
   bdTaskParams local_78;
   
-  pbVar5 = (bdTaskResult *)CONCAT44(in_register_00000084,param_2);
-  *(undefined8 *)param_1 = 0;
+  pbVar5 = (bdTaskResult *)CONCAT44(in_register_00000084,pageNum);
+  *(undefined8 *)results = 0;
   bdHandleAssert(pbVar5 != (bdTaskResult *)0x0,"(results != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\deprecated\\bdmarketplacedeprecated.cpp"
                  ,"bdMarketplace::getSkusPaginated",0xb0,
@@ -1160,15 +1163,15 @@ bdMarketplace::getSkusPaginated
   pcVar6 = 
   "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\deprecated\\bdmarketplacedeprecated.cpp"
   ;
-  bdHandleAssert(_param_4 != 0,"(itemsPerPage > 0)",
+  bdHandleAssert(_showAll != 0,"(itemsPerPage > 0)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\deprecated\\bdmarketplacedeprecated.cpp"
                  ,"bdMarketplace::getSkusPaginated",0xb1,
                  "Cannot call getSkusPaginated() with zero itemsPerPage");
   if (pbVar5 == (bdTaskResult *)0x0) {
-    return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+    return (bdReference<bdRemoteTask>)(bdRemoteTask *)results;
   }
-  if (_param_4 == 0) {
-    return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  if (_showAll == 0) {
+    return (bdReference<bdRemoteTask>)(bdRemoteTask *)results;
   }
   uVar7 = (undefined7)((ulonglong)pcVar6 >> 8);
   bdTaskParams::bdTaskParams(&local_78,'P',0xa4,0x400,0xffff);
@@ -1179,7 +1182,7 @@ bdMarketplace::getSkusPaginated
       local_78._padding_._4_4_ = local_78._padding_._4_4_ + -1;
     }
     if ((char)local_78._padding_ != '\0') {
-      bVar2 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_78._padding_,param_3);
+      bVar2 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_78._padding_,itemsPerPage);
       local_78._padding_._0_1_ = '\x01';
       if (bVar2) goto LAB_143642700;
     }
@@ -1192,7 +1195,7 @@ LAB_143642700:
       local_78._padding_._4_4_ = local_78._padding_._4_4_ + -1;
     }
     if ((char)local_78._padding_ != '\0') {
-      bVar2 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_78._padding_,_param_4);
+      bVar2 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_78._padding_,_showAll);
       local_78._padding_._0_1_ = '\x01';
       if (bVar2) goto LAB_14364273e;
     }
@@ -1205,7 +1208,7 @@ LAB_14364273e:
       local_78._padding_._4_4_ = local_78._padding_._4_4_ + -1;
     }
     if ((char)local_78._padding_ != '\0') {
-      bVar2 = bdByteBuffer::writeBool((bdByteBuffer *)local_78._padding_,param_5._0_1_);
+      bVar2 = bdByteBuffer::writeBool((bdByteBuffer *)local_78._padding_,skuIds._0_1_);
       local_78._padding_._0_1_ = '\x01';
       if (bVar2) goto LAB_14364277d;
     }
@@ -1213,7 +1216,7 @@ LAB_14364273e:
   }
 LAB_14364277d:
   if (in_stack_00000040 != 0) {
-    puVar3 = (uint *)CONCAT44(in_stack_0000003c,param_6);
+    puVar3 = (uint *)CONCAT44(in_stack_0000003c,numSkuIds);
     uVar4 = (ulonglong)in_stack_00000040;
     do {
       cVar1 = (**(code **)(local_78._padding_ + 8))(&local_78,4,1);
@@ -1235,7 +1238,7 @@ LAB_1436427c7:
   }
   if ((local_78.m_taskResults == (bdTaskResult *)0x0) &&
      (local_78.m_taskResultRefs == (bdTaskResult **)0x0)) {
-    local_78.m_maxResults = _param_4;
+    local_78.m_maxResults = _showAll;
     local_78.m_taskResults = pbVar5;
   }
   else {
@@ -1245,9 +1248,9 @@ LAB_1436427c7:
                  "bindResults() failed; only specify task result(s) destination ONCE per task.");
     local_78._padding_._0_1_ = '\0';
   }
-  startTask(this,(bdReference<bdRemoteTask> *)param_1,&local_78);
+  startTask(this,(bdReference<bdRemoteTask> *)results,&local_78);
   bdTaskParams::~bdTaskParams(&local_78);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)results;
 }
 
 
@@ -1257,8 +1260,9 @@ LAB_1436427c7:
 
 bdReference<bdRemoteTask> __thiscall
 bdMarketplace::getSkusPaginated
-          (bdMarketplace *this,bdMarketplaceSkuV2 *param_1,uint param_2,uint param_3,bool param_4,
-          uint *param_5,uint param_6,uchar *param_7,uint param_8,char *param_9)
+          (bdMarketplace *this,bdMarketplaceSkuV2 *results,uint pageNum,uint itemsPerPage,
+          bool showAll,uint *skuIds,uint numSkuIds,uchar *skuTypes,uint numSkuTypes,
+          char *storeVersion)
 
 {
   longlong *plVar1;
@@ -1286,13 +1290,13 @@ bdMarketplace::getSkusPaginated
   bdTaskResult **local_50;
   uint local_48;
   
-  pbVar8 = (bdTaskResult *)CONCAT44(in_register_00000084,param_2);
+  pbVar8 = (bdTaskResult *)CONCAT44(in_register_00000084,pageNum);
   local_res18[0].m_ptr = (bdRemoteTask *)0x0;
   bdHandleAssert(pbVar8 != (bdTaskResult *)0x0,"(results != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\deprecated\\bdmarketplacedeprecated.cpp"
                  ,"bdMarketplace::getSkusPaginated",0xd8,
                  "Cannot call getSkusPaginated() with a NULL results");
-  bdHandleAssert(_param_4 != 0,"(itemsPerPage > 0)",
+  bdHandleAssert(_showAll != 0,"(itemsPerPage > 0)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\deprecated\\bdmarketplacedeprecated.cpp"
                  ,"bdMarketplace::getSkusPaginated",0xd9,
                  "Cannot call getSkusPaginated() with zero itemsPerPage");
@@ -1310,10 +1314,10 @@ bdMarketplace::getSkusPaginated
     bdLogMessage(BD_LOG_ERROR,"err/","bdMarketplaceDeprecated",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\deprecated\\bdmarketplacedeprecated.cpp"
                  ,"bdMarketplace::getSkusPaginated",0xdd,"Version Number exceeded maximum size");
-    *(undefined8 *)param_1 = 0;
+    *(undefined8 *)results = 0;
     goto LAB_143642d2b;
   }
-  if ((pbVar8 != (bdTaskResult *)0x0) && (_param_4 != 0)) {
+  if ((pbVar8 != (bdTaskResult *)0x0) && (_showAll != 0)) {
     uVar10 = (undefined7)((ulonglong)pcVar9 >> 8);
     bdTaskParams::bdTaskParams((bdTaskParams *)local_88,'P','F',0x400,0xffff);
     bdTaskParams::addContext((bdTaskParams *)local_88,this->m_context);
@@ -1323,7 +1327,7 @@ bdMarketplace::getSkusPaginated
         local_64 = local_64 + -1;
       }
       if (local_78 != false) {
-        bVar4 = bdByteBuffer::writeUInt32(local_70.m_ptr,param_3);
+        bVar4 = bdByteBuffer::writeUInt32(local_70.m_ptr,itemsPerPage);
         local_78 = true;
         if (bVar4) goto LAB_143642ae8;
       }
@@ -1336,7 +1340,7 @@ LAB_143642ae8:
         local_64 = local_64 + -1;
       }
       if (local_78 != false) {
-        bVar4 = bdByteBuffer::writeUInt32(local_70.m_ptr,_param_4);
+        bVar4 = bdByteBuffer::writeUInt32(local_70.m_ptr,_showAll);
         local_78 = true;
         if (bVar4) goto LAB_143642b26;
       }
@@ -1349,7 +1353,7 @@ LAB_143642b26:
         local_64 = local_64 + -1;
       }
       if (local_78 != false) {
-        bVar4 = bdByteBuffer::writeBool(local_70.m_ptr,param_5._0_1_);
+        bVar4 = bdByteBuffer::writeBool(local_70.m_ptr,skuIds._0_1_);
         local_78 = true;
         if (bVar4) goto LAB_143642b65;
       }
@@ -1357,21 +1361,21 @@ LAB_143642b26:
     }
 LAB_143642b65:
     cVar3 = (**(code **)(local_88._0_8_ + 8))(local_88,4,1);
-    uVar5 = (ulonglong)param_7 & 0xffffffff;
+    uVar5 = (ulonglong)skuTypes & 0xffffffff;
     if (cVar3 != '\0') {
       if (local_68 != false) {
         local_64 = local_64 + -1;
       }
       if (local_78 != false) {
-        bVar4 = bdByteBuffer::writeUInt32(local_70.m_ptr,(uint)param_7);
+        bVar4 = bdByteBuffer::writeUInt32(local_70.m_ptr,(uint)skuTypes);
         local_78 = true;
         if (bVar4) goto LAB_143642ba5;
       }
       local_78 = false;
     }
 LAB_143642ba5:
-    if ((uint)param_7 != 0) {
-      puVar6 = (uint *)CONCAT44(in_stack_0000003c,param_6);
+    if ((uint)skuTypes != 0) {
+      puVar6 = (uint *)CONCAT44(in_stack_0000003c,numSkuIds);
       do {
         cVar3 = (**(code **)(local_88._0_8_ + 8))(local_88,4,1);
         if (cVar3 != '\0') {
@@ -1391,21 +1395,21 @@ LAB_143642bea:
       } while (uVar5 != 0);
     }
     cVar3 = (**(code **)(local_88._0_8_ + 8))(local_88,4,1);
-    uVar5 = (ulonglong)param_9 & 0xffffffff;
+    uVar5 = (ulonglong)storeVersion & 0xffffffff;
     if (cVar3 != '\0') {
       if (local_68 != false) {
         local_64 = local_64 + -1;
       }
       if (local_78 != false) {
-        bVar4 = bdByteBuffer::writeUInt32(local_70.m_ptr,(uint)param_9);
+        bVar4 = bdByteBuffer::writeUInt32(local_70.m_ptr,(uint)storeVersion);
         local_78 = true;
         if (bVar4) goto LAB_143642c37;
       }
       local_78 = false;
     }
 LAB_143642c37:
-    if ((uint)param_9 != 0) {
-      puVar7 = (uchar *)CONCAT44(in_stack_0000004c,param_8);
+    if ((uint)storeVersion != 0) {
+      puVar7 = (uchar *)CONCAT44(in_stack_0000004c,numSkuTypes);
       do {
         cVar3 = (**(code **)(local_88._0_8_ + 8))(local_88,1,1);
         if (cVar3 != '\0') {
@@ -1426,7 +1430,7 @@ LAB_143642c80:
     }
     bdBufferParams::addString((bdBufferParams *)local_88,in_stack_00000058,0x20);
     if ((local_58 == (bdTaskResult *)0x0) && (local_50 == (bdTaskResult **)0x0)) {
-      local_48 = _param_4;
+      local_48 = _showAll;
       local_58 = pbVar8;
     }
     else {
@@ -1439,7 +1443,7 @@ LAB_143642c80:
     startTask(this,local_res18,(bdTaskParams *)local_88);
     bdTaskParams::~bdTaskParams((bdTaskParams *)local_88);
   }
-  *(bdRemoteTask **)param_1 = local_res18[0].m_ptr;
+  *(bdRemoteTask **)results = local_res18[0].m_ptr;
   if (local_res18[0].m_ptr != (bdRemoteTask *)0x0) {
     LOCK();
     *(int *)&(local_res18[0].m_ptr)->_padding_ = (int)(local_res18[0].m_ptr)->_padding_ + 1;
@@ -1456,7 +1460,7 @@ LAB_143642d2b:
       (**(code **)(local_res18[0].m_ptr)->_padding_)(local_res18[0].m_ptr,1);
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)results;
 }
 
 
@@ -1466,7 +1470,7 @@ LAB_143642d2b:
 
 bdReference<bdRemoteTask> __thiscall
 bdMarketplace::getLimitedSkuQuantites
-          (bdMarketplace *this,bdMarketplaceLimitedSkuQuantity *param_1,uint *param_2,uint param_3)
+          (bdMarketplace *this,bdMarketplaceLimitedSkuQuantity *results,uint *skuIds,uint numSkuIds)
 
 {
   bdTaskResult *pbVar1;
@@ -1480,9 +1484,9 @@ bdMarketplace::getLimitedSkuQuantites
   uint in_stack_00000028;
   bdTaskParams local_78;
   
-  puVar4 = (uint *)CONCAT44(in_register_0000008c,param_3);
-  *(undefined8 *)param_1 = 0;
-  bdHandleAssert(param_2 != (uint *)0x0,"(results != BD_NULL)",
+  puVar4 = (uint *)CONCAT44(in_register_0000008c,numSkuIds);
+  *(undefined8 *)results = 0;
+  bdHandleAssert(skuIds != (uint *)0x0,"(results != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\deprecated\\bdmarketplacedeprecated.cpp"
                  ,"bdMarketplace::getLimitedSkuQuantites",0x10a,
                  "Cannot call getLimitedSkuQuantites() with a NULL results");
@@ -1498,14 +1502,14 @@ bdMarketplace::getLimitedSkuQuantites
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\deprecated\\bdmarketplacedeprecated.cpp"
                  ,"bdMarketplace::getLimitedSkuQuantites",0x10c,
                  "Cannot call getLimitedSkuQuantites() with zero numSkuIds");
-  if (param_2 == (uint *)0x0) {
-    return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  if (skuIds == (uint *)0x0) {
+    return (bdReference<bdRemoteTask>)(bdRemoteTask *)results;
   }
   if (puVar4 == (uint *)0x0) {
-    return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+    return (bdReference<bdRemoteTask>)(bdRemoteTask *)results;
   }
   if (in_stack_00000028 == 0) {
-    return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+    return (bdReference<bdRemoteTask>)(bdRemoteTask *)results;
   }
   uVar7 = (undefined7)((ulonglong)pcVar6 >> 8);
   bdTaskParams::bdTaskParams(&local_78,'P','p',0x400,0xffff);
@@ -1543,7 +1547,7 @@ LAB_143641056:
     } while (uVar5 != 0);
   }
   if ((local_78.m_taskResults != (bdTaskResult *)0x0) ||
-     (pbVar1 = (bdTaskResult *)param_2, local_78.m_taskResultRefs != (bdTaskResult **)0x0)) {
+     (pbVar1 = (bdTaskResult *)skuIds, local_78.m_taskResultRefs != (bdTaskResult **)0x0)) {
     bdLogMessage(BD_LOG_ERROR,"err/","bdLobbyCommon/bdTaskParams",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdtaskparams.inl"
                  ,"bdTaskParams::bindResults",0x25,
@@ -1552,9 +1556,9 @@ LAB_143641056:
     pbVar1 = local_78.m_taskResults;
   }
   local_78.m_taskResults = pbVar1;
-  startTask(this,(bdReference<bdRemoteTask> *)param_1,&local_78);
+  startTask(this,(bdReference<bdRemoteTask> *)results,&local_78);
   bdTaskParams::~bdTaskParams(&local_78);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)results;
 }
 
 
@@ -1564,8 +1568,8 @@ LAB_143641056:
 
 bdReference<bdRemoteTask> __thiscall
 bdMarketplace::getItemsPaginated
-          (bdMarketplace *this,bdMarketplaceItem *param_1,uint param_2,uint param_3,bool param_4,
-          uint *param_5,uint param_6)
+          (bdMarketplace *this,bdMarketplaceItem *results,uint pageNum,uint itemsPerPage,
+          bool showAll,uint *itemIds,uint numItemIds)
 
 {
   char cVar1;
@@ -1581,8 +1585,8 @@ bdMarketplace::getItemsPaginated
   uint in_stack_00000040;
   bdTaskParams local_78;
   
-  pbVar5 = (bdTaskResult *)CONCAT44(in_register_00000084,param_2);
-  *(undefined8 *)param_1 = 0;
+  pbVar5 = (bdTaskResult *)CONCAT44(in_register_00000084,pageNum);
+  *(undefined8 *)results = 0;
   bdHandleAssert(pbVar5 != (bdTaskResult *)0x0,"(results != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\deprecated\\bdmarketplacedeprecated.cpp"
                  ,"bdMarketplace::getItemsPaginated",0x12e,
@@ -1590,15 +1594,15 @@ bdMarketplace::getItemsPaginated
   pcVar6 = 
   "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\deprecated\\bdmarketplacedeprecated.cpp"
   ;
-  bdHandleAssert(_param_4 != 0,"(itemsPerPage > 0)",
+  bdHandleAssert(_showAll != 0,"(itemsPerPage > 0)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\deprecated\\bdmarketplacedeprecated.cpp"
                  ,"bdMarketplace::getItemsPaginated",0x12f,
                  "Cannot call getItemsPaginated() with zero itemsPerPage");
   if (pbVar5 == (bdTaskResult *)0x0) {
-    return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+    return (bdReference<bdRemoteTask>)(bdRemoteTask *)results;
   }
-  if (_param_4 == 0) {
-    return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  if (_showAll == 0) {
+    return (bdReference<bdRemoteTask>)(bdRemoteTask *)results;
   }
   uVar7 = (undefined7)((ulonglong)pcVar6 >> 8);
   bdTaskParams::bdTaskParams(&local_78,'P',0xc3,0x400,0xffff);
@@ -1609,7 +1613,7 @@ bdMarketplace::getItemsPaginated
       local_78._padding_._4_4_ = local_78._padding_._4_4_ + -1;
     }
     if ((char)local_78._padding_ != '\0') {
-      bVar2 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_78._padding_,param_3);
+      bVar2 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_78._padding_,itemsPerPage);
       local_78._padding_._0_1_ = '\x01';
       if (bVar2) goto LAB_143640c90;
     }
@@ -1622,7 +1626,7 @@ LAB_143640c90:
       local_78._padding_._4_4_ = local_78._padding_._4_4_ + -1;
     }
     if ((char)local_78._padding_ != '\0') {
-      bVar2 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_78._padding_,_param_4);
+      bVar2 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_78._padding_,_showAll);
       local_78._padding_._0_1_ = '\x01';
       if (bVar2) goto LAB_143640cce;
     }
@@ -1635,7 +1639,7 @@ LAB_143640cce:
       local_78._padding_._4_4_ = local_78._padding_._4_4_ + -1;
     }
     if ((char)local_78._padding_ != '\0') {
-      bVar2 = bdByteBuffer::writeBool((bdByteBuffer *)local_78._padding_,param_5._0_1_);
+      bVar2 = bdByteBuffer::writeBool((bdByteBuffer *)local_78._padding_,itemIds._0_1_);
       local_78._padding_._0_1_ = '\x01';
       if (bVar2) goto LAB_143640d0d;
     }
@@ -1643,7 +1647,7 @@ LAB_143640cce:
   }
 LAB_143640d0d:
   if (in_stack_00000040 != 0) {
-    puVar3 = (uint *)CONCAT44(in_stack_0000003c,param_6);
+    puVar3 = (uint *)CONCAT44(in_stack_0000003c,numItemIds);
     uVar4 = (ulonglong)in_stack_00000040;
     do {
       cVar1 = (**(code **)(local_78._padding_ + 8))(&local_78,4,1);
@@ -1665,7 +1669,7 @@ LAB_143640d57:
   }
   if ((local_78.m_taskResults == (bdTaskResult *)0x0) &&
      (local_78.m_taskResultRefs == (bdTaskResult **)0x0)) {
-    local_78.m_maxResults = _param_4;
+    local_78.m_maxResults = _showAll;
     local_78.m_taskResults = pbVar5;
   }
   else {
@@ -1675,9 +1679,9 @@ LAB_143640d57:
                  "bindResults() failed; only specify task result(s) destination ONCE per task.");
     local_78._padding_._0_1_ = '\0';
   }
-  startTask(this,(bdReference<bdRemoteTask> *)param_1,&local_78);
+  startTask(this,(bdReference<bdRemoteTask> *)results,&local_78);
   bdTaskParams::~bdTaskParams(&local_78);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)results;
 }
 
 
@@ -1686,19 +1690,21 @@ LAB_143640d57:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdMarketplace::deposit(bdMarketplace *this,bdMarketplacePlayerCurrency *param_1,uchar param_2)
+bdMarketplace::deposit
+          (bdMarketplace *this,bdMarketplacePlayerCurrency *playerCurrencies,
+          uchar numPlayerCurrencies)
 
 {
-  bdSerializable *pbVar1;
-  ulonglong uVar2;
+  bdSerializable *param;
+  ulonglong uVar1;
   undefined7 in_register_00000081;
-  longlong lVar3;
+  longlong lVar2;
   byte in_R9B;
   bdTaskParams local_58;
   
-  lVar3 = CONCAT71(in_register_00000081,param_2);
-  *(undefined8 *)param_1 = 0;
-  bdHandleAssert(lVar3 != 0,"(playerCurrencies != BD_NULL)",
+  lVar2 = CONCAT71(in_register_00000081,numPlayerCurrencies);
+  *(undefined8 *)playerCurrencies = 0;
+  bdHandleAssert(lVar2 != 0,"(playerCurrencies != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\deprecated\\bdmarketplacedeprecated.cpp"
                  ,"bdMarketplace::deposit",0x150,
                  "Cannot call deposit() with a NULL playerCurrencies");
@@ -1706,19 +1712,19 @@ bdMarketplace::deposit(bdMarketplace *this,bdMarketplacePlayerCurrency *param_1,
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\deprecated\\bdmarketplacedeprecated.cpp"
                  ,"bdMarketplace::deposit",0x151,
                  "Cannot call deposit() with zero numPlayerCurrencies");
-  if ((lVar3 != 0) && (in_R9B != 0)) {
+  if ((lVar2 != 0) && (in_R9B != 0)) {
     bdTaskParams::bdTaskParams(&local_58,'P',0x99,0x400,0xffff);
-    pbVar1 = (bdSerializable *)(lVar3 + 0x10);
-    uVar2 = (ulonglong)in_R9B;
+    param = (bdSerializable *)(lVar2 + 0x10);
+    uVar1 = (ulonglong)in_R9B;
     do {
-      bdBufferParams::addSerializable((bdBufferParams *)&local_58,pbVar1);
-      pbVar1 = pbVar1 + 4;
-      uVar2 = uVar2 - 1;
-    } while (uVar2 != 0);
-    startTask(this,(bdReference<bdRemoteTask> *)param_1,&local_58);
+      bdBufferParams::addSerializable((bdBufferParams *)&local_58,param);
+      param = param + 4;
+      uVar1 = uVar1 - 1;
+    } while (uVar1 != 0);
+    startTask(this,(bdReference<bdRemoteTask> *)playerCurrencies,&local_58);
     bdTaskParams::~bdTaskParams(&local_58);
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)playerCurrencies;
 }
 
 
@@ -1727,7 +1733,7 @@ bdMarketplace::deposit(bdMarketplace *this,bdMarketplacePlayerCurrency *param_1,
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdMarketplace::getBalance(bdMarketplace *this,bdMarketplaceCurrency *param_1,uint param_2)
+bdMarketplace::getBalance(bdMarketplace *this,bdMarketplaceCurrency *results,uint maxNumResults)
 
 {
   char cVar1;
@@ -1739,8 +1745,8 @@ bdMarketplace::getBalance(bdMarketplace *this,bdMarketplaceCurrency *param_1,uin
   uint in_R9D;
   bdTaskParams local_58;
   
-  pbVar3 = (bdTaskResult *)CONCAT44(in_register_00000084,param_2);
-  *(undefined8 *)param_1 = 0;
+  pbVar3 = (bdTaskResult *)CONCAT44(in_register_00000084,maxNumResults);
+  *(undefined8 *)results = 0;
   bdHandleAssert(pbVar3 != (bdTaskResult *)0x0,"(results != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\deprecated\\bdmarketplacedeprecated.cpp"
                  ,"bdMarketplace::getBalance",0x169,"Cannot call getBalance() with a NULL results");
@@ -1752,10 +1758,10 @@ bdMarketplace::getBalance(bdMarketplace *this,bdMarketplaceCurrency *param_1,uin
                  ,"bdMarketplace::getBalance",0x16a,
                  "Cannot call getBalance() with zero maxNumResults");
   if (pbVar3 == (bdTaskResult *)0x0) {
-    return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+    return (bdReference<bdRemoteTask>)(bdRemoteTask *)results;
   }
   if (in_R9D == 0) {
-    return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+    return (bdReference<bdRemoteTask>)(bdRemoteTask *)results;
   }
   uVar5 = (undefined7)((ulonglong)pcVar4 >> 8);
   bdTaskParams::bdTaskParams(&local_58,'P',0x82,0x400,0xffff);
@@ -1782,9 +1788,9 @@ LAB_14363fd60:
     pbVar3 = local_58.m_taskResults;
   }
   local_58.m_taskResults = pbVar3;
-  startTask(this,(bdReference<bdRemoteTask> *)param_1,&local_58);
+  startTask(this,(bdReference<bdRemoteTask> *)results,&local_58);
   bdTaskParams::~bdTaskParams(&local_58);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)results;
 }
 
 
@@ -1793,7 +1799,7 @@ LAB_14363fd60:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdMarketplace::getBalanceV2(bdMarketplace *this,bdMarketplaceCurrency *param_1,uint param_2)
+bdMarketplace::getBalanceV2(bdMarketplace *this,bdMarketplaceCurrency *results,uint maxNumResults)
 
 {
   char cVar1;
@@ -1805,8 +1811,8 @@ bdMarketplace::getBalanceV2(bdMarketplace *this,bdMarketplaceCurrency *param_1,u
   uint in_R9D;
   bdTaskParams local_58;
   
-  pbVar3 = (bdTaskResult *)CONCAT44(in_register_00000084,param_2);
-  *(undefined8 *)param_1 = 0;
+  pbVar3 = (bdTaskResult *)CONCAT44(in_register_00000084,maxNumResults);
+  *(undefined8 *)results = 0;
   bdHandleAssert(pbVar3 != (bdTaskResult *)0x0,"(results != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\deprecated\\bdmarketplacedeprecated.cpp"
                  ,"bdMarketplace::getBalanceV2",0x183,
@@ -1819,10 +1825,10 @@ bdMarketplace::getBalanceV2(bdMarketplace *this,bdMarketplaceCurrency *param_1,u
                  ,"bdMarketplace::getBalanceV2",0x184,
                  "Cannot call getBalanceV2() with zero maxNumResults");
   if (pbVar3 == (bdTaskResult *)0x0) {
-    return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+    return (bdReference<bdRemoteTask>)(bdRemoteTask *)results;
   }
   if (in_R9D == 0) {
-    return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+    return (bdReference<bdRemoteTask>)(bdRemoteTask *)results;
   }
   uVar5 = (undefined7)((ulonglong)pcVar4 >> 8);
   bdTaskParams::bdTaskParams(&local_58,'P',0x84,0x400,0xffff);
@@ -1850,9 +1856,9 @@ LAB_14363ffae:
     pbVar3 = local_58.m_taskResults;
   }
   local_58.m_taskResults = pbVar3;
-  startTask(this,(bdReference<bdRemoteTask> *)param_1,&local_58);
+  startTask(this,(bdReference<bdRemoteTask> *)results,&local_58);
   bdTaskParams::~bdTaskParams(&local_58);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)results;
 }
 
 
@@ -1862,62 +1868,62 @@ LAB_14363ffae:
 
 bdReference<bdRemoteTask> __thiscall
 bdMarketplace::getPlayersBalances
-          (bdMarketplace *this,bdUserAccountID *param_1,uint param_2,
-          bdMarketplacePlayerCurrency *param_3,uint param_4)
+          (bdMarketplace *this,bdUserAccountID *playerIds,uint numPlayerIds,
+          bdMarketplacePlayerCurrency *results,uint maxNumResults)
 
 {
   bdTaskResult *pbVar1;
   char cVar2;
   bool bVar3;
-  bdUserAccountID *pbVar4;
-  int iVar5;
-  ulonglong uVar6;
+  bdUserAccountID *userID;
+  int iVar4;
+  ulonglong uVar5;
   undefined4 in_register_00000084;
-  char *pcVar7;
-  undefined7 uVar8;
+  char *pcVar6;
+  undefined7 uVar7;
   undefined4 in_stack_0000002c;
   uint in_stack_00000030;
   bdTaskParams local_68;
   
-  pbVar4 = (bdUserAccountID *)CONCAT44(in_register_00000084,param_2);
-  uVar6 = (ulonglong)param_3 & 0xffffffff;
-  *(undefined8 *)param_1 = 0;
-  bdHandleAssert(pbVar4 != (bdUserAccountID *)0x0,"(playerIds != BD_NULL)",
+  userID = (bdUserAccountID *)CONCAT44(in_register_00000084,numPlayerIds);
+  uVar5 = (ulonglong)results & 0xffffffff;
+  *(undefined8 *)playerIds = 0;
+  bdHandleAssert(userID != (bdUserAccountID *)0x0,"(playerIds != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\deprecated\\bdmarketplacedeprecated.cpp"
                  ,"bdMarketplace::getPlayersBalances",0x1a2,
                  "Cannot call getPlayersBalances() with a NULL playerIds");
-  iVar5 = (int)param_3;
-  bdHandleAssert(iVar5 != 0,"(numPlayerIds > 0)",
+  iVar4 = (int)results;
+  bdHandleAssert(iVar4 != 0,"(numPlayerIds > 0)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\deprecated\\bdmarketplacedeprecated.cpp"
                  ,"bdMarketplace::getPlayersBalances",0x1a3,
                  "Cannot call getPlayersBalances() with zero numPlayerIds");
-  pbVar1 = (bdTaskResult *)CONCAT44(in_stack_0000002c,param_4);
+  pbVar1 = (bdTaskResult *)CONCAT44(in_stack_0000002c,maxNumResults);
   bdHandleAssert(pbVar1 != (bdTaskResult *)0x0,"(results != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\deprecated\\bdmarketplacedeprecated.cpp"
                  ,"bdMarketplace::getPlayersBalances",0x1a4,
                  "Cannot call getPlayersBalances() with a NULL results");
-  pcVar7 = 
+  pcVar6 = 
   "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\deprecated\\bdmarketplacedeprecated.cpp"
   ;
   bdHandleAssert(in_stack_00000030 != 0,"(maxNumResults > 0)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\deprecated\\bdmarketplacedeprecated.cpp"
                  ,"bdMarketplace::getPlayersBalances",0x1a5,
                  "Cannot call getPlayersBalances() with zero maxNumResults");
-  if (pbVar4 == (bdUserAccountID *)0x0) {
-    return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  if (userID == (bdUserAccountID *)0x0) {
+    return (bdReference<bdRemoteTask>)(bdRemoteTask *)playerIds;
   }
-  if (iVar5 == 0) {
-    return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  if (iVar4 == 0) {
+    return (bdReference<bdRemoteTask>)(bdRemoteTask *)playerIds;
   }
   if (pbVar1 == (bdTaskResult *)0x0) {
-    return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+    return (bdReference<bdRemoteTask>)(bdRemoteTask *)playerIds;
   }
   if (in_stack_00000030 == 0) {
-    return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+    return (bdReference<bdRemoteTask>)(bdRemoteTask *)playerIds;
   }
-  uVar8 = (undefined7)((ulonglong)pcVar7 >> 8);
+  uVar7 = (undefined7)((ulonglong)pcVar6 >> 8);
   bdTaskParams::bdTaskParams(&local_68,'P',0x98,0x400,0xffff);
-  cVar2 = (**(code **)(local_68._padding_ + 8))(&local_68,4,CONCAT71(uVar8,1));
+  cVar2 = (**(code **)(local_68._padding_ + 8))(&local_68,4,CONCAT71(uVar7,1));
   if (cVar2 != '\0') {
     if ((char)local_68._padding_ != '\0') {
       local_68._padding_._4_4_ = local_68._padding_._4_4_ + -1;
@@ -1930,12 +1936,12 @@ bdMarketplace::getPlayersBalances
     local_68._padding_._0_1_ = '\0';
   }
 LAB_143641372:
-  if (iVar5 != 0) {
+  if (iVar4 != 0) {
     do {
-      bdTaskParams::addContextUser(&local_68,pbVar4);
-      pbVar4 = pbVar4 + 1;
-      uVar6 = uVar6 - 1;
-    } while (uVar6 != 0);
+      bdTaskParams::addContextUser(&local_68,userID);
+      userID = userID + 1;
+      uVar5 = uVar5 - 1;
+    } while (uVar5 != 0);
   }
   if ((local_68.m_taskResults != (bdTaskResult *)0x0) ||
      (local_68.m_taskResultRefs != (bdTaskResult **)0x0)) {
@@ -1947,9 +1953,9 @@ LAB_143641372:
     pbVar1 = local_68.m_taskResults;
   }
   local_68.m_taskResults = pbVar1;
-  startTask(this,(bdReference<bdRemoteTask> *)param_1,&local_68);
+  startTask(this,(bdReference<bdRemoteTask> *)playerIds,&local_68);
   bdTaskParams::~bdTaskParams(&local_68);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)playerIds;
 }
 
 
@@ -1959,81 +1965,81 @@ LAB_143641372:
 
 bdReference<bdRemoteTask> __thiscall
 bdMarketplace::getPlayersBalancesV2
-          (bdMarketplace *this,bdUserAccountID *param_1,uint param_2,
-          bdMarketplacePlayerCurrency *param_3,uint param_4)
+          (bdMarketplace *this,bdUserAccountID *playerIds,uint numPlayerIds,
+          bdMarketplacePlayerCurrency *results,uint maxNumResults)
 
 {
   bdTaskResult *pbVar1;
   char cVar2;
   bool bVar3;
-  bdUserAccountID *pbVar4;
-  uint uVar5;
-  ulonglong uVar6;
+  bdUserAccountID *userID;
+  uint u;
+  ulonglong uVar4;
   undefined4 in_register_00000084;
-  char *pcVar7;
-  undefined7 uVar8;
+  char *pcVar5;
+  undefined7 uVar6;
   undefined4 in_stack_0000002c;
   uint in_stack_00000030;
   bdTaskParams local_78;
   
-  pbVar4 = (bdUserAccountID *)CONCAT44(in_register_00000084,param_2);
-  uVar6 = (ulonglong)param_3 & 0xffffffff;
-  *(undefined8 *)param_1 = 0;
-  bdHandleAssert(pbVar4 != (bdUserAccountID *)0x0,"(playerIds != BD_NULL)",
+  userID = (bdUserAccountID *)CONCAT44(in_register_00000084,numPlayerIds);
+  uVar4 = (ulonglong)results & 0xffffffff;
+  *(undefined8 *)playerIds = 0;
+  bdHandleAssert(userID != (bdUserAccountID *)0x0,"(playerIds != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\deprecated\\bdmarketplacedeprecated.cpp"
                  ,"bdMarketplace::getPlayersBalancesV2",0x1c4,
                  "Cannot call getPlayersBalancesV2() with a NULL playerIds");
-  uVar5 = (uint)param_3;
-  bdHandleAssert(uVar5 != 0,"(numPlayerIds > 0)",
+  u = (uint)results;
+  bdHandleAssert(u != 0,"(numPlayerIds > 0)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\deprecated\\bdmarketplacedeprecated.cpp"
                  ,"bdMarketplace::getPlayersBalancesV2",0x1c5,
                  "Cannot call getPlayersBalancesV2() with zero numPlayerIds");
-  pbVar1 = (bdTaskResult *)CONCAT44(in_stack_0000002c,param_4);
+  pbVar1 = (bdTaskResult *)CONCAT44(in_stack_0000002c,maxNumResults);
   bdHandleAssert(pbVar1 != (bdTaskResult *)0x0,"(results != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\deprecated\\bdmarketplacedeprecated.cpp"
                  ,"bdMarketplace::getPlayersBalancesV2",0x1c6,
                  "Cannot call getPlayersBalancesV2() with a NULL results");
-  pcVar7 = 
+  pcVar5 = 
   "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\deprecated\\bdmarketplacedeprecated.cpp"
   ;
   bdHandleAssert(in_stack_00000030 != 0,"(maxNumResults > 0)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\deprecated\\bdmarketplacedeprecated.cpp"
                  ,"bdMarketplace::getPlayersBalancesV2",0x1c7,
                  "Cannot call getPlayersBalancesV2() with zero maxNumResults");
-  if (pbVar4 == (bdUserAccountID *)0x0) {
-    return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  if (userID == (bdUserAccountID *)0x0) {
+    return (bdReference<bdRemoteTask>)(bdRemoteTask *)playerIds;
   }
-  if (uVar5 == 0) {
-    return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  if (u == 0) {
+    return (bdReference<bdRemoteTask>)(bdRemoteTask *)playerIds;
   }
   if (pbVar1 == (bdTaskResult *)0x0) {
-    return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+    return (bdReference<bdRemoteTask>)(bdRemoteTask *)playerIds;
   }
   if (in_stack_00000030 == 0) {
-    return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+    return (bdReference<bdRemoteTask>)(bdRemoteTask *)playerIds;
   }
-  uVar8 = (undefined7)((ulonglong)pcVar7 >> 8);
+  uVar6 = (undefined7)((ulonglong)pcVar5 >> 8);
   bdTaskParams::bdTaskParams(&local_78,'P',0xa7,0x400,0xffff);
   bdTaskParams::addContext(&local_78,this->m_context);
-  cVar2 = (**(code **)(local_78._padding_ + 8))(&local_78,4,CONCAT71(uVar8,1));
+  cVar2 = (**(code **)(local_78._padding_ + 8))(&local_78,4,CONCAT71(uVar6,1));
   if (cVar2 != '\0') {
     if ((char)local_78._padding_ != '\0') {
       local_78._padding_._4_4_ = local_78._padding_._4_4_ + -1;
     }
     if ((char)local_78._padding_ != '\0') {
-      bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_78._padding_,uVar5);
+      bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_78._padding_,u);
       local_78._padding_._0_1_ = '\x01';
       if (bVar3) goto LAB_143641692;
     }
     local_78._padding_._0_1_ = '\0';
   }
 LAB_143641692:
-  if (uVar5 != 0) {
+  if (u != 0) {
     do {
-      bdTaskParams::addContextUser(&local_78,pbVar4);
-      pbVar4 = pbVar4 + 1;
-      uVar6 = uVar6 - 1;
-    } while (uVar6 != 0);
+      bdTaskParams::addContextUser(&local_78,userID);
+      userID = userID + 1;
+      uVar4 = uVar4 - 1;
+    } while (uVar4 != 0);
   }
   cVar2 = (**(code **)(local_78._padding_ + 8))(&local_78,4,1);
   if (cVar2 != '\0') {
@@ -2058,9 +2064,9 @@ LAB_1436416ea:
     pbVar1 = local_78.m_taskResults;
   }
   local_78.m_taskResults = pbVar1;
-  startTask(this,(bdReference<bdRemoteTask> *)param_1,&local_78);
+  startTask(this,(bdReference<bdRemoteTask> *)playerIds,&local_78);
   bdTaskParams::~bdTaskParams(&local_78);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)playerIds;
 }
 
 
@@ -2070,19 +2076,20 @@ LAB_1436416ea:
 
 bdReference<bdRemoteTask> __thiscall
 bdMarketplace::setPlayersBalances
-          (bdMarketplace *this,bdMarketplacePlayerCurrency *param_1,uchar param_2)
+          (bdMarketplace *this,bdMarketplacePlayerCurrency *playerCurrencies,
+          uchar numPlayerCurrencies)
 
 {
-  bdSerializable *pbVar1;
-  ulonglong uVar2;
+  bdSerializable *param;
+  ulonglong uVar1;
   undefined7 in_register_00000081;
-  longlong lVar3;
+  longlong lVar2;
   byte in_R9B;
   bdTaskParams local_58;
   
-  lVar3 = CONCAT71(in_register_00000081,param_2);
-  *(undefined8 *)param_1 = 0;
-  bdHandleAssert(lVar3 != 0,"(playerCurrencies != BD_NULL)",
+  lVar2 = CONCAT71(in_register_00000081,numPlayerCurrencies);
+  *(undefined8 *)playerCurrencies = 0;
+  bdHandleAssert(lVar2 != 0,"(playerCurrencies != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\deprecated\\bdmarketplacedeprecated.cpp"
                  ,"bdMarketplace::setPlayersBalances",0x1e8,
                  "Cannot call setPlayersBalances() with a NULL playerCurrencies");
@@ -2090,19 +2097,19 @@ bdMarketplace::setPlayersBalances
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\deprecated\\bdmarketplacedeprecated.cpp"
                  ,"bdMarketplace::setPlayersBalances",0x1e9,
                  "Cannot call setPlayersBalances() with zero numPlayerCurrencies");
-  if ((lVar3 != 0) && (in_R9B != 0)) {
+  if ((lVar2 != 0) && (in_R9B != 0)) {
     bdTaskParams::bdTaskParams(&local_58,'P',0x9d,0x400,0xffff);
-    pbVar1 = (bdSerializable *)(lVar3 + 0x10);
-    uVar2 = (ulonglong)in_R9B;
+    param = (bdSerializable *)(lVar2 + 0x10);
+    uVar1 = (ulonglong)in_R9B;
     do {
-      bdBufferParams::addSerializable((bdBufferParams *)&local_58,pbVar1);
-      pbVar1 = pbVar1 + 4;
-      uVar2 = uVar2 - 1;
-    } while (uVar2 != 0);
-    startTask(this,(bdReference<bdRemoteTask> *)param_1,&local_58);
+      bdBufferParams::addSerializable((bdBufferParams *)&local_58,param);
+      param = param + 4;
+      uVar1 = uVar1 - 1;
+    } while (uVar1 != 0);
+    startTask(this,(bdReference<bdRemoteTask> *)playerCurrencies,&local_58);
     bdTaskParams::~bdTaskParams(&local_58);
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)playerCurrencies;
 }
 
 
@@ -2112,16 +2119,16 @@ bdMarketplace::setPlayersBalances
 
 bdReference<bdRemoteTask> __thiscall
 bdMarketplace::setPlayersBalancesV2
-          (bdMarketplace *this,bdMarketplacePlayerCurrency *param_1,uint param_2,
-          bdMarketplaceAuditLogResult *param_3)
+          (bdMarketplace *this,bdMarketplacePlayerCurrency *playerCurrencies,
+          uint numPlayerCurrencies,bdMarketplaceAuditLogResult *result)
 
 {
   uint in_stack_ffffffffffffffec;
   
   setPlayersBalancesV2
-            (this,param_1,param_2,(uint)param_3,
+            (this,playerCurrencies,numPlayerCurrencies,(uint)result,
              (bdMarketplaceAuditLogResult *)((ulonglong)in_stack_ffffffffffffffec << 0x20));
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)playerCurrencies;
 }
 
 
@@ -2130,7 +2137,8 @@ bdMarketplace::setPlayersBalancesV2
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdMarketplace::getInventory(bdMarketplace *this,bdMarketplaceInventory *param_1,ushort param_2)
+bdMarketplace::getInventory
+          (bdMarketplace *this,bdMarketplaceInventory *results,ushort maxNumResults)
 
 {
   char cVar1;
@@ -2142,8 +2150,8 @@ bdMarketplace::getInventory(bdMarketplace *this,bdMarketplaceInventory *param_1,
   ushort in_R9W;
   bdTaskParams local_58;
   
-  pbVar3 = (bdTaskResult *)CONCAT62(in_register_00000082,param_2);
-  *(undefined8 *)param_1 = 0;
+  pbVar3 = (bdTaskResult *)CONCAT62(in_register_00000082,maxNumResults);
+  *(undefined8 *)results = 0;
   bdHandleAssert(pbVar3 != (bdTaskResult *)0x0,"(results != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\deprecated\\bdmarketplacedeprecated.cpp"
                  ,"bdMarketplace::getInventory",0x20e,
@@ -2156,10 +2164,10 @@ bdMarketplace::getInventory(bdMarketplace *this,bdMarketplaceInventory *param_1,
                  ,"bdMarketplace::getInventory",0x20f,
                  "Cannot call getInventory() with zero maxNumResults");
   if (pbVar3 == (bdTaskResult *)0x0) {
-    return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+    return (bdReference<bdRemoteTask>)(bdRemoteTask *)results;
   }
   if (in_R9W == 0) {
-    return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+    return (bdReference<bdRemoteTask>)(bdRemoteTask *)results;
   }
   uVar5 = (undefined7)((ulonglong)pcVar4 >> 8);
   bdTaskParams::bdTaskParams(&local_58,'P',0x8a,0x400,0xffff);
@@ -2189,9 +2197,9 @@ LAB_143640482:
                  "bindResults() failed; only specify task result(s) destination ONCE per task.");
     local_58._padding_._0_1_ = '\0';
   }
-  startTask(this,(bdReference<bdRemoteTask> *)param_1,&local_58);
+  startTask(this,(bdReference<bdRemoteTask> *)results,&local_58);
   bdTaskParams::~bdTaskParams(&local_58);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)results;
 }
 
 
@@ -2201,7 +2209,7 @@ LAB_143640482:
 
 bdReference<bdRemoteTask> __thiscall
 bdMarketplace::getInventoryPaginated
-          (bdMarketplace *this,bdMarketplaceInventory *param_1,uint param_2,uint param_3)
+          (bdMarketplace *this,bdMarketplaceInventory *results,uint pageNum,uint itemsPerPage)
 
 {
   char cVar1;
@@ -2213,8 +2221,8 @@ bdMarketplace::getInventoryPaginated
   uint in_stack_00000028;
   bdTaskParams local_68;
   
-  pbVar3 = (bdTaskResult *)CONCAT44(in_register_00000084,param_2);
-  *(undefined8 *)param_1 = 0;
+  pbVar3 = (bdTaskResult *)CONCAT44(in_register_00000084,pageNum);
+  *(undefined8 *)results = 0;
   bdHandleAssert(pbVar3 != (bdTaskResult *)0x0,"(results != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\deprecated\\bdmarketplacedeprecated.cpp"
                  ,"bdMarketplace::getInventoryPaginated",0x22c,
@@ -2227,10 +2235,10 @@ bdMarketplace::getInventoryPaginated
                  ,"bdMarketplace::getInventoryPaginated",0x22d,
                  "Cannot call getInventoryPaginated() with zero itemsPerPage");
   if (pbVar3 == (bdTaskResult *)0x0) {
-    return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+    return (bdReference<bdRemoteTask>)(bdRemoteTask *)results;
   }
   if (in_stack_00000028 == 0) {
-    return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+    return (bdReference<bdRemoteTask>)(bdRemoteTask *)results;
   }
   uVar5 = (undefined7)((ulonglong)pcVar4 >> 8);
   bdTaskParams::bdTaskParams(&local_68,'P',0xa5,0x400,0xffff);
@@ -2241,7 +2249,7 @@ bdMarketplace::getInventoryPaginated
       local_68._padding_._4_4_ = local_68._padding_._4_4_ + -1;
     }
     if ((char)local_68._padding_ != '\0') {
-      bVar2 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_68._padding_,param_3);
+      bVar2 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_68._padding_,itemsPerPage);
       local_68._padding_._0_1_ = '\x01';
       if (bVar2) goto LAB_143640a0f;
     }
@@ -2271,9 +2279,9 @@ LAB_143640a4c:
     pbVar3 = local_68.m_taskResults;
   }
   local_68.m_taskResults = pbVar3;
-  startTask(this,(bdReference<bdRemoteTask> *)param_1,&local_68);
+  startTask(this,(bdReference<bdRemoteTask> *)results,&local_68);
   bdTaskParams::~bdTaskParams(&local_68);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)results;
 }
 
 
@@ -2283,8 +2291,8 @@ LAB_143640a4c:
 
 bdReference<bdRemoteTask> __thiscall
 bdMarketplace::getInventoryItemInfo
-          (bdMarketplace *this,bdMarketplaceInventoryItemInfo *param_1,uint param_2,uint param_3,
-          uint *param_4,uint param_5)
+          (bdMarketplace *this,bdMarketplaceInventoryItemInfo *results,uint pageNum,
+          uint itemsPerPage,uint *itemIds,uint numItemIds)
 
 {
   char cVar1;
@@ -2299,8 +2307,8 @@ bdMarketplace::getInventoryItemInfo
   uint in_stack_00000038;
   bdTaskParams local_78;
   
-  pbVar5 = (bdTaskResult *)CONCAT44(in_register_00000084,param_2);
-  *(undefined8 *)param_1 = 0;
+  pbVar5 = (bdTaskResult *)CONCAT44(in_register_00000084,pageNum);
+  *(undefined8 *)results = 0;
   bdHandleAssert(pbVar5 != (bdTaskResult *)0x0,"(results != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\deprecated\\bdmarketplacedeprecated.cpp"
                  ,"bdMarketplace::getInventoryItemInfo",0x24d,
@@ -2308,15 +2316,15 @@ bdMarketplace::getInventoryItemInfo
   pcVar6 = 
   "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\deprecated\\bdmarketplacedeprecated.cpp"
   ;
-  bdHandleAssert((uint)param_4 != 0,"(itemsPerPage > 0)",
+  bdHandleAssert((uint)itemIds != 0,"(itemsPerPage > 0)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\deprecated\\bdmarketplacedeprecated.cpp"
                  ,"bdMarketplace::getInventoryItemInfo",0x24e,
                  "Cannot call getInventoryItemInfo() with zero itemsPerPage");
   if (pbVar5 == (bdTaskResult *)0x0) {
-    return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+    return (bdReference<bdRemoteTask>)(bdRemoteTask *)results;
   }
-  if ((uint)param_4 == 0) {
-    return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  if ((uint)itemIds == 0) {
+    return (bdReference<bdRemoteTask>)(bdRemoteTask *)results;
   }
   uVar7 = (undefined7)((ulonglong)pcVar6 >> 8);
   bdTaskParams::bdTaskParams(&local_78,'P','D',0x400,0xffff);
@@ -2327,7 +2335,7 @@ bdMarketplace::getInventoryItemInfo
       local_78._padding_._4_4_ = local_78._padding_._4_4_ + -1;
     }
     if ((char)local_78._padding_ != '\0') {
-      bVar2 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_78._padding_,param_3);
+      bVar2 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_78._padding_,itemsPerPage);
       local_78._padding_._0_1_ = '\x01';
       if (bVar2) goto LAB_1436406d0;
     }
@@ -2340,7 +2348,7 @@ LAB_1436406d0:
       local_78._padding_._4_4_ = local_78._padding_._4_4_ + -1;
     }
     if ((char)local_78._padding_ != '\0') {
-      bVar2 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_78._padding_,(uint)param_4);
+      bVar2 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_78._padding_,(uint)itemIds);
       local_78._padding_._0_1_ = '\x01';
       if (bVar2) goto LAB_14364070e;
     }
@@ -2362,7 +2370,7 @@ LAB_14364070e:
   }
 LAB_14364074e:
   if (in_stack_00000038 != 0) {
-    puVar3 = (uint *)CONCAT44(in_stack_00000034,param_5);
+    puVar3 = (uint *)CONCAT44(in_stack_00000034,numItemIds);
     do {
       cVar1 = (**(code **)(local_78._padding_ + 8))(&local_78,4,1);
       if (cVar1 != '\0') {
@@ -2383,7 +2391,7 @@ LAB_143640793:
   }
   if ((local_78.m_taskResults == (bdTaskResult *)0x0) &&
      (local_78.m_taskResultRefs == (bdTaskResult **)0x0)) {
-    local_78.m_maxResults = (uint)param_4;
+    local_78.m_maxResults = (uint)itemIds;
     local_78.m_taskResults = pbVar5;
   }
   else {
@@ -2393,9 +2401,9 @@ LAB_143640793:
                  "bindResults() failed; only specify task result(s) destination ONCE per task.");
     local_78._padding_._0_1_ = '\0';
   }
-  startTask(this,(bdReference<bdRemoteTask> *)param_1,&local_78);
+  startTask(this,(bdReference<bdRemoteTask> *)results,&local_78);
   bdTaskParams::~bdTaskParams(&local_78);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)results;
 }
 
 
@@ -2404,19 +2412,20 @@ LAB_143640793:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdMarketplace::putInventoryItemData(bdMarketplace *this,bdMarketplaceInventoryItemData *param_1)
+bdMarketplace::putInventoryItemData
+          (bdMarketplace *this,bdMarketplaceInventoryItemData *inventoryItemData)
 
 {
   longlong in_R8;
   bdTaskParams local_58;
   
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)inventoryItemData = 0;
   bdTaskParams::bdTaskParams(&local_58,'P',0xa3,0x400,0xffff);
   bdTaskParams::addContext(&local_58,this->m_context);
   bdBufferParams::addSerializable((bdBufferParams *)&local_58,(bdSerializable *)(in_R8 + 0x10));
-  startTask(this,(bdReference<bdRemoteTask> *)param_1,&local_58);
+  startTask(this,(bdReference<bdRemoteTask> *)inventoryItemData,&local_58);
   bdTaskParams::~bdTaskParams(&local_58);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)inventoryItemData;
 }
 
 
@@ -2428,14 +2437,14 @@ bdMarketplace::putInventoryItemData(bdMarketplace *this,bdMarketplaceInventoryIt
 
 bdReference<bdRemoteTask> __thiscall
 bdMarketplace::consumeInventoryItem
-          (bdMarketplace *this,bdUserAccountID *param_1,uint param_2,uint param_3)
+          (bdMarketplace *this,bdUserAccountID *playerId,uint itemId,uint consumedQuantity)
 
 {
   char cVar1;
   bool bVar2;
   undefined4 in_register_00000084;
-  bdUserAccountID *pbVar3;
-  undefined7 uVar4;
+  bdUserAccountID *userID;
+  undefined7 uVar3;
   uint in_stack_00000028;
   undefined1 auStackY_d8 [32];
   bdTaskParams local_98;
@@ -2444,23 +2453,23 @@ bdMarketplace::consumeInventoryItem
   bdUserAccountID *local_38;
   ulonglong local_30;
   
-  pbVar3 = (bdUserAccountID *)CONCAT44(in_register_00000084,param_2);
+  userID = (bdUserAccountID *)CONCAT44(in_register_00000084,itemId);
   local_48 = 0xfffffffffffffffe;
   local_30 = __security_cookie ^ (ulonglong)auStackY_d8;
-  *(undefined8 *)param_1 = 0;
-  uVar4 = (undefined7)((ulonglong)pbVar3 >> 8);
-  local_40 = param_1;
-  local_38 = pbVar3;
+  *(undefined8 *)playerId = 0;
+  uVar3 = (undefined7)((ulonglong)userID >> 8);
+  local_40 = playerId;
+  local_38 = userID;
   bdTaskParams::bdTaskParams(&local_98,'P',0x8c,0x400,0xffff);
   bdTaskParams::addContext(&local_98,this->m_context);
-  bdTaskParams::addContextUser(&local_98,pbVar3);
-  cVar1 = (**(code **)(local_98._padding_ + 8))(&local_98,4,CONCAT71(uVar4,1));
+  bdTaskParams::addContextUser(&local_98,userID);
+  cVar1 = (**(code **)(local_98._padding_ + 8))(&local_98,4,CONCAT71(uVar3,1));
   if (cVar1 != '\0') {
     if ((char)local_98._padding_ != '\0') {
       local_98._padding_._4_4_ = local_98._padding_._4_4_ + -1;
     }
     if ((char)local_98._padding_ != '\0') {
-      bVar2 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_98._padding_,param_3);
+      bVar2 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_98._padding_,consumedQuantity);
       local_98._padding_._0_1_ = '\x01';
       if (bVar2) goto LAB_14363f31f;
     }
@@ -2480,11 +2489,11 @@ LAB_14363f31f:
     local_98._padding_._0_1_ = '\0';
   }
 LAB_14363f35d:
-  startTask(this,(bdReference<bdRemoteTask> *)param_1,&local_98);
+  startTask(this,(bdReference<bdRemoteTask> *)playerId,&local_98);
   bdTaskParams::~bdTaskParams(&local_98);
-  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&pbVar3->field_0x38);
-  bdReferencable::~bdReferencable((bdReferencable *)&pbVar3->field_0x38);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&userID->field_0x38);
+  bdReferencable::~bdReferencable((bdReferencable *)&userID->field_0x38);
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)playerId;
 }
 
 
@@ -2493,7 +2502,8 @@ LAB_14363f35d:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdMarketplace::consumeInventoryItems(bdMarketplace *this,uint *param_1,uint *param_2,ushort param_3)
+bdMarketplace::consumeInventoryItems
+          (bdMarketplace *this,uint *itemIds,uint *consumedQuantities,ushort numItems)
 
 {
   char cVar1;
@@ -2507,11 +2517,11 @@ bdMarketplace::consumeInventoryItems(bdMarketplace *this,uint *param_1,uint *par
   ushort in_stack_00000028;
   bdTaskParams local_88;
   
-  lVar7 = CONCAT62(in_register_0000008a,param_3);
+  lVar7 = CONCAT62(in_register_0000008a,numItems);
   uVar3 = 0;
-  param_1[0] = 0;
-  param_1[1] = 0;
-  bdHandleAssert(param_2 != (uint *)0x0,"(itemIds != BD_NULL)",
+  itemIds[0] = 0;
+  itemIds[1] = 0;
+  bdHandleAssert(consumedQuantities != (uint *)0x0,"(itemIds != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\deprecated\\bdmarketplacedeprecated.cpp"
                  ,"bdMarketplace::consumeInventoryItems",0x294,
                  "Cannot call consumeInventoryItems() with a NULL itemIds");
@@ -2526,14 +2536,14 @@ bdMarketplace::consumeInventoryItems(bdMarketplace *this,uint *param_1,uint *par
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\deprecated\\bdmarketplacedeprecated.cpp"
                  ,"bdMarketplace::consumeInventoryItems",0x296,
                  "Cannot call consumeInventoryItems() with zero numItems");
-  if (param_2 == (uint *)0x0) {
-    return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  if (consumedQuantities == (uint *)0x0) {
+    return (bdReference<bdRemoteTask>)(bdRemoteTask *)itemIds;
   }
   if (lVar7 == 0) {
-    return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+    return (bdReference<bdRemoteTask>)(bdRemoteTask *)itemIds;
   }
   if (in_stack_00000028 == 0) {
-    return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+    return (bdReference<bdRemoteTask>)(bdRemoteTask *)itemIds;
   }
   uVar6 = (undefined7)((ulonglong)pcVar5 >> 8);
   bdTaskParams::bdTaskParams(&local_88,'P',0x92,0x400,0xffff);
@@ -2560,7 +2570,8 @@ LAB_14363f575:
           local_88._padding_._4_4_ = local_88._padding_._4_4_ + -1;
         }
         if ((char)local_88._padding_ != '\0') {
-          bVar2 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_88._padding_,param_2[uVar4]);
+          bVar2 = bdByteBuffer::writeUInt32
+                            ((bdByteBuffer *)local_88._padding_,consumedQuantities[uVar4]);
           local_88._padding_._0_1_ = '\x01';
           if (bVar2) goto LAB_14363f5bf;
         }
@@ -2603,9 +2614,9 @@ LAB_14363f64c:
       uVar3 = uVar3 + 1;
     } while (uVar3 < in_stack_00000028);
   }
-  startTask(this,(bdReference<bdRemoteTask> *)param_1,&local_88);
+  startTask(this,(bdReference<bdRemoteTask> *)itemIds,&local_88);
   bdTaskParams::~bdTaskParams(&local_88);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)itemIds;
 }
 
 
@@ -2615,19 +2626,20 @@ LAB_14363f64c:
 
 bdReference<bdRemoteTask> __thiscall
 bdMarketplace::consumeInventoryItems
-          (bdMarketplace *this,bdMarketplaceInventoryItemQuantity *param_1,ushort param_2)
+          (bdMarketplace *this,bdMarketplaceInventoryItemQuantity *consumedQuantities,
+          ushort numEntries)
 
 {
-  bdSerializable *pbVar1;
-  ulonglong uVar2;
+  bdSerializable *param;
+  ulonglong uVar1;
   undefined6 in_register_00000082;
-  longlong lVar3;
+  longlong lVar2;
   ushort in_R9W;
   bdTaskParams local_58;
   
-  lVar3 = CONCAT62(in_register_00000082,param_2);
-  *(undefined8 *)param_1 = 0;
-  bdHandleAssert(lVar3 != 0,"(consumedQuantities != BD_NULL)",
+  lVar2 = CONCAT62(in_register_00000082,numEntries);
+  *(undefined8 *)consumedQuantities = 0;
+  bdHandleAssert(lVar2 != 0,"(consumedQuantities != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\deprecated\\bdmarketplacedeprecated.cpp"
                  ,"bdMarketplace::consumeInventoryItems",0x2b6,
                  "Cannot call consumeInventoryItems() with a NULL consumedQuantities");
@@ -2635,20 +2647,20 @@ bdMarketplace::consumeInventoryItems
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\deprecated\\bdmarketplacedeprecated.cpp"
                  ,"bdMarketplace::consumeInventoryItems",0x2b7,
                  "Cannot call consumeInventoryItems() with zero numEntries");
-  if ((lVar3 != 0) && (in_R9W != 0)) {
+  if ((lVar2 != 0) && (in_R9W != 0)) {
     bdTaskParams::bdTaskParams(&local_58,'P',0x93,0x400,0xffff);
     bdTaskParams::addContext(&local_58,this->m_context);
-    pbVar1 = (bdSerializable *)(lVar3 + 0x10);
-    uVar2 = (ulonglong)in_R9W;
+    param = (bdSerializable *)(lVar2 + 0x10);
+    uVar1 = (ulonglong)in_R9W;
     do {
-      bdBufferParams::addSerializable((bdBufferParams *)&local_58,pbVar1);
-      pbVar1 = pbVar1 + 4;
-      uVar2 = uVar2 - 1;
-    } while (uVar2 != 0);
-    startTask(this,(bdReference<bdRemoteTask> *)param_1,&local_58);
+      bdBufferParams::addSerializable((bdBufferParams *)&local_58,param);
+      param = param + 4;
+      uVar1 = uVar1 - 1;
+    } while (uVar1 != 0);
+    startTask(this,(bdReference<bdRemoteTask> *)consumedQuantities,&local_58);
     bdTaskParams::~bdTaskParams(&local_58);
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)consumedQuantities;
 }
 
 
@@ -2657,19 +2669,19 @@ bdMarketplace::consumeInventoryItems
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdMarketplace::putInventoryItem(bdMarketplace *this,bdMarketplaceInventory *param_1)
+bdMarketplace::putInventoryItem(bdMarketplace *this,bdMarketplaceInventory *inventoryItem)
 
 {
   longlong in_R8;
   bdTaskParams local_58;
   
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)inventoryItem = 0;
   bdTaskParams::bdTaskParams(&local_58,'P',0x8b,0x400,0xffff);
   bdTaskParams::addContext(&local_58,this->m_context);
   bdBufferParams::addSerializable((bdBufferParams *)&local_58,(bdSerializable *)(in_R8 + 0x10));
-  startTask(this,(bdReference<bdRemoteTask> *)param_1,&local_58);
+  startTask(this,(bdReference<bdRemoteTask> *)inventoryItem,&local_58);
   bdTaskParams::~bdTaskParams(&local_58);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)inventoryItem;
 }
 
 
@@ -2679,19 +2691,20 @@ bdMarketplace::putInventoryItem(bdMarketplace *this,bdMarketplaceInventory *para
 
 bdReference<bdRemoteTask> __thiscall
 bdMarketplace::putInventoryItemsData
-          (bdMarketplace *this,bdMarketplaceInventoryItemData *param_1,uchar param_2)
+          (bdMarketplace *this,bdMarketplaceInventoryItemData *inventoryItemsData,
+          uchar numInventoryItemsData)
 
 {
-  bdSerializable *pbVar1;
-  ulonglong uVar2;
+  bdSerializable *param;
+  ulonglong uVar1;
   undefined7 in_register_00000081;
-  longlong lVar3;
+  longlong lVar2;
   byte in_R9B;
   bdTaskParams local_58;
   
-  lVar3 = CONCAT71(in_register_00000081,param_2);
-  *(undefined8 *)param_1 = 0;
-  bdHandleAssert(lVar3 != 0,"(inventoryItemsData != BD_NULL)",
+  lVar2 = CONCAT71(in_register_00000081,numInventoryItemsData);
+  *(undefined8 *)inventoryItemsData = 0;
+  bdHandleAssert(lVar2 != 0,"(inventoryItemsData != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\deprecated\\bdmarketplacedeprecated.cpp"
                  ,"bdMarketplace::putInventoryItemsData",0x2e4,
                  "Cannot call putInventoryItemsData() with a NULL inventoryItemsData");
@@ -2699,20 +2712,20 @@ bdMarketplace::putInventoryItemsData
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\deprecated\\bdmarketplacedeprecated.cpp"
                  ,"bdMarketplace::putInventoryItemsData",0x2e5,
                  "Cannot call putInventoryItemsData() with zero numInventoryItemsData");
-  if ((lVar3 != 0) && (in_R9B != 0)) {
+  if ((lVar2 != 0) && (in_R9B != 0)) {
     bdTaskParams::bdTaskParams(&local_58,'P',0xa6,0x400,0xffff);
     bdTaskParams::addContext(&local_58,this->m_context);
-    pbVar1 = (bdSerializable *)(lVar3 + 0x10);
-    uVar2 = (ulonglong)in_R9B;
+    param = (bdSerializable *)(lVar2 + 0x10);
+    uVar1 = (ulonglong)in_R9B;
     do {
-      bdBufferParams::addSerializable((bdBufferParams *)&local_58,pbVar1);
-      pbVar1 = pbVar1 + 6;
-      uVar2 = uVar2 - 1;
-    } while (uVar2 != 0);
-    startTask(this,(bdReference<bdRemoteTask> *)param_1,&local_58);
+      bdBufferParams::addSerializable((bdBufferParams *)&local_58,param);
+      param = param + 6;
+      uVar1 = uVar1 - 1;
+    } while (uVar1 != 0);
+    startTask(this,(bdReference<bdRemoteTask> *)inventoryItemsData,&local_58);
     bdTaskParams::~bdTaskParams(&local_58);
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)inventoryItemsData;
 }
 
 
@@ -2722,44 +2735,45 @@ bdMarketplace::putInventoryItemsData
 
 bdReference<bdRemoteTask> __thiscall
 bdMarketplace::putPlayersInventoryItems
-          (bdMarketplace *this,bdMarketplaceInventory *param_1,uchar param_2,bool param_3)
+          (bdMarketplace *this,bdMarketplaceInventory *inventoryItems,uchar numInventoryItems,
+          bool checkItemLimits)
 
 {
-  uchar uVar1;
-  bdSerializable *pbVar2;
-  longlong lVar3;
+  uchar taskID;
+  bdSerializable *param;
+  longlong lVar1;
   undefined7 in_register_00000081;
   char in_stack_00000028;
   bdTaskParams local_58;
   
-  lVar3 = CONCAT71(in_register_00000081,param_2);
-  *(undefined8 *)param_1 = 0;
-  bdHandleAssert(lVar3 != 0,"(inventoryItems != BD_NULL)",
+  lVar1 = CONCAT71(in_register_00000081,numInventoryItems);
+  *(undefined8 *)inventoryItems = 0;
+  bdHandleAssert(lVar1 != 0,"(inventoryItems != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\deprecated\\bdmarketplacedeprecated.cpp"
                  ,"bdMarketplace::putPlayersInventoryItems",0x2fe,
                  "Cannot call putPlayersInventoryItems() with a NULL inventoryItems");
-  bdHandleAssert(param_3,"(numInventoryItems > 0)",
+  bdHandleAssert(checkItemLimits,"(numInventoryItems > 0)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\deprecated\\bdmarketplacedeprecated.cpp"
                  ,"bdMarketplace::putPlayersInventoryItems",0x2ff,
                  "Cannot call putPlayersInventoryItems() with zero numInventoryItems");
-  uVar1 = 0x91;
+  taskID = 0x91;
   if (in_stack_00000028 != '\0') {
-    uVar1 = 0xc1;
+    taskID = 0xc1;
   }
-  if ((lVar3 != 0) && (param_3)) {
-    bdTaskParams::bdTaskParams(&local_58,'P',uVar1,0x400,0xffff);
+  if ((lVar1 != 0) && (checkItemLimits)) {
+    bdTaskParams::bdTaskParams(&local_58,'P',taskID,0x400,0xffff);
     bdTaskParams::addContext(&local_58,this->m_context);
-    pbVar2 = (bdSerializable *)(lVar3 + 0x10);
-    lVar3 = 1;
+    param = (bdSerializable *)(lVar1 + 0x10);
+    lVar1 = 1;
     do {
-      bdBufferParams::addSerializable((bdBufferParams *)&local_58,pbVar2);
-      pbVar2 = (bdSerializable *)&pbVar2[7].field_0x8;
-      lVar3 = lVar3 + -1;
-    } while (lVar3 != 0);
-    startTask(this,(bdReference<bdRemoteTask> *)param_1,&local_58);
+      bdBufferParams::addSerializable((bdBufferParams *)&local_58,param);
+      param = (bdSerializable *)&param[7].field_0x8;
+      lVar1 = lVar1 + -1;
+    } while (lVar1 != 0);
+    startTask(this,(bdReference<bdRemoteTask> *)inventoryItems,&local_58);
     bdTaskParams::~bdTaskParams(&local_58);
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)inventoryItems;
 }
 
 
@@ -2769,13 +2783,13 @@ bdMarketplace::putPlayersInventoryItems
 
 bdReference<bdRemoteTask> __thiscall
 bdMarketplace::getCouponInventory
-          (bdMarketplace *this,bdMarketplaceCouponInventory *param_1,ushort param_2)
+          (bdMarketplace *this,bdMarketplaceCouponInventory *results,ushort maxNumResults)
 
 {
   uchar in_R9B;
   
-  getCouponInventory(this,param_1,param_2,in_R9B);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  getCouponInventory(this,results,maxNumResults,in_R9B);
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)results;
 }
 
 
@@ -2785,7 +2799,7 @@ bdMarketplace::getCouponInventory
 
 bdReference<bdRemoteTask> __thiscall
 bdMarketplace::getCouponInventoryV2
-          (bdMarketplace *this,bdMarketplaceCouponInventoryV3 *param_1,ushort param_2)
+          (bdMarketplace *this,bdMarketplaceCouponInventoryV3 *results,ushort maxNumResults)
 
 {
   char cVar1;
@@ -2797,8 +2811,8 @@ bdMarketplace::getCouponInventoryV2
   ushort in_R9W;
   bdTaskParams local_58;
   
-  pbVar3 = (bdTaskResult *)CONCAT62(in_register_00000082,param_2);
-  *(undefined8 *)param_1 = 0;
+  pbVar3 = (bdTaskResult *)CONCAT62(in_register_00000082,maxNumResults);
+  *(undefined8 *)results = 0;
   bdHandleAssert(pbVar3 != (bdTaskResult *)0x0,"(results != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\deprecated\\bdmarketplacedeprecated.cpp"
                  ,"bdMarketplace::getCouponInventoryV2",0x332,
@@ -2811,10 +2825,10 @@ bdMarketplace::getCouponInventoryV2
                  ,"bdMarketplace::getCouponInventoryV2",0x333,
                  "Cannot call getCouponInventoryV2() with zero maxNumResults");
   if (pbVar3 == (bdTaskResult *)0x0) {
-    return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+    return (bdReference<bdRemoteTask>)(bdRemoteTask *)results;
   }
   if (in_R9W == 0) {
-    return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+    return (bdReference<bdRemoteTask>)(bdRemoteTask *)results;
   }
   uVar5 = (undefined7)((ulonglong)pcVar4 >> 8);
   bdTaskParams::bdTaskParams(&local_58,'P',0xad,0x400,0xffff);
@@ -2844,9 +2858,9 @@ LAB_143640232:
                  "bindResults() failed; only specify task result(s) destination ONCE per task.");
     local_58._padding_._0_1_ = '\0';
   }
-  startTask(this,(bdReference<bdRemoteTask> *)param_1,&local_58);
+  startTask(this,(bdReference<bdRemoteTask> *)results,&local_58);
   bdTaskParams::~bdTaskParams(&local_58);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)results;
 }
 
 
@@ -2856,13 +2870,13 @@ LAB_143640232:
 
 bdReference<bdRemoteTask> __thiscall
 bdMarketplace::getPendingCouponInventory
-          (bdMarketplace *this,bdMarketplaceCouponInventory *param_1,ushort param_2)
+          (bdMarketplace *this,bdMarketplaceCouponInventory *results,ushort maxNumResults)
 
 {
   uchar in_R9B;
   
-  getCouponInventory(this,param_1,param_2,in_R9B);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  getCouponInventory(this,results,maxNumResults,in_R9B);
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)results;
 }
 
 
@@ -2872,14 +2886,15 @@ bdMarketplace::getPendingCouponInventory
 
 bdReference<bdRemoteTask> __thiscall
 bdMarketplace::claimCoupon
-          (bdMarketplace *this,char *param_1,char (*param_2) [25],uchar param_3,uint param_4,
-          bdMarketplaceCouponInventoryResultT<bdMarketplaceCouponInventory> *param_5)
+          (bdMarketplace *this,char *clientTransactionId,char (*couponIds) [25],uchar numCouponIds,
+          uint maxNumResults,
+          bdMarketplaceCouponInventoryResultT<bdMarketplaceCouponInventory> *result)
 
 {
   char cVar1;
   bool bVar2;
-  char *pcVar3;
-  ulonglong uVar4;
+  char *str;
+  ulonglong uVar3;
   undefined7 in_register_00000089;
   undefined1 local_68 [16];
   bool local_58;
@@ -2890,56 +2905,56 @@ bdMarketplace::claimCoupon
   bdTaskResult **local_30;
   uint local_28;
   
-  pcVar3 = (char *)CONCAT71(in_register_00000089,param_3);
-  param_1[0] = '\0';
-  param_1[1] = '\0';
-  param_1[2] = '\0';
-  param_1[3] = '\0';
-  param_1[4] = '\0';
-  param_1[5] = '\0';
-  param_1[6] = '\0';
-  param_1[7] = '\0';
-  bdHandleAssert(pcVar3 != (char *)0x0,"(couponIds != BD_NULL)",
+  str = (char *)CONCAT71(in_register_00000089,numCouponIds);
+  clientTransactionId[0] = '\0';
+  clientTransactionId[1] = '\0';
+  clientTransactionId[2] = '\0';
+  clientTransactionId[3] = '\0';
+  clientTransactionId[4] = '\0';
+  clientTransactionId[5] = '\0';
+  clientTransactionId[6] = '\0';
+  clientTransactionId[7] = '\0';
+  bdHandleAssert(str != (char *)0x0,"(couponIds != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\deprecated\\bdmarketplacedeprecated.cpp"
                  ,"bdMarketplace::claimCoupon",0x355,
                  "Cannot call claimCoupon() with a NULL couponIds");
-  bdHandleAssert((byte)param_4 != 0,"(numCouponIds > 0)",
+  bdHandleAssert((byte)maxNumResults != 0,"(numCouponIds > 0)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\deprecated\\bdmarketplacedeprecated.cpp"
                  ,"bdMarketplace::claimCoupon",0x356,
                  "Cannot call claimCoupon() with zero numCouponIds");
-  bdHandleAssert((uint)param_5 != 0,"(maxNumResults > 0)",
+  bdHandleAssert((uint)result != 0,"(maxNumResults > 0)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\deprecated\\bdmarketplacedeprecated.cpp"
                  ,"bdMarketplace::claimCoupon",0x357,
                  "Cannot call claimCoupon() with zero maxNumResults");
-  if (pcVar3 == (char *)0x0) {
-    return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  if (str == (char *)0x0) {
+    return (bdReference<bdRemoteTask>)(bdRemoteTask *)clientTransactionId;
   }
-  if ((byte)param_4 == 0) {
-    return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  if ((byte)maxNumResults == 0) {
+    return (bdReference<bdRemoteTask>)(bdRemoteTask *)clientTransactionId;
   }
   bdTaskParams::bdTaskParams((bdTaskParams *)local_68,'P','[',0x400,0xffff);
   bdTaskParams::addContext((bdTaskParams *)local_68,this->m_context);
-  bdBufferParams::addString((bdBufferParams *)local_68,*param_2,0x19);
-  uVar4 = (ulonglong)(byte)param_4;
+  bdBufferParams::addString((bdBufferParams *)local_68,*couponIds,0x19);
+  uVar3 = (ulonglong)(byte)maxNumResults;
   cVar1 = (**(code **)(local_68._0_8_ + 8))(local_68,4,1);
   if (cVar1 != '\0') {
     if (local_48 != false) {
       local_44 = local_44 + -1;
     }
     if (local_58 != false) {
-      bVar2 = bdByteBuffer::writeUInt32(local_50.m_ptr,param_4 & 0xff);
+      bVar2 = bdByteBuffer::writeUInt32(local_50.m_ptr,maxNumResults & 0xff);
       local_58 = true;
       if (bVar2) goto LAB_14363f0bf;
     }
     local_58 = false;
   }
 LAB_14363f0bf:
-  if ((byte)param_4 != 0) {
+  if ((byte)maxNumResults != 0) {
     do {
-      bdBufferParams::addString((bdBufferParams *)local_68,pcVar3,0x19);
-      pcVar3 = pcVar3 + 0x19;
-      uVar4 = uVar4 - 1;
-    } while (uVar4 != 0);
+      bdBufferParams::addString((bdBufferParams *)local_68,str,0x19);
+      str = str + 0x19;
+      uVar3 = uVar3 - 1;
+    } while (uVar3 != 0);
   }
   cVar1 = (**(code **)(local_68._0_8_ + 8))(local_68,4,1);
   if (cVar1 != '\0') {
@@ -2947,7 +2962,7 @@ LAB_14363f0bf:
       local_44 = local_44 + -1;
     }
     if (local_58 != false) {
-      bVar2 = bdByteBuffer::writeUInt32(local_50.m_ptr,(uint)param_5);
+      bVar2 = bdByteBuffer::writeUInt32(local_50.m_ptr,(uint)result);
       local_58 = true;
       if (bVar2) goto LAB_14363f11d;
     }
@@ -2964,9 +2979,9 @@ LAB_14363f11d:
                  "bindResults() failed; only specify task result(s) destination ONCE per task.");
     local_58 = false;
   }
-  startTask(this,(bdReference<bdRemoteTask> *)param_1,(bdTaskParams *)local_68);
+  startTask(this,(bdReference<bdRemoteTask> *)clientTransactionId,(bdTaskParams *)local_68);
   bdTaskParams::~bdTaskParams((bdTaskParams *)local_68);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)clientTransactionId;
 }
 
 
@@ -2976,15 +2991,16 @@ LAB_14363f11d:
 
 bdReference<bdRemoteTask> __thiscall
 bdMarketplace::transferCoupon
-          (bdMarketplace *this,bdUserAccountID *param_1,char (*param_2) [25],uchar param_3)
+          (bdMarketplace *this,bdUserAccountID *transferToIds,char (*couponIds) [25],
+          uchar numCouponIds)
 
 {
   char cVar1;
   bool bVar2;
-  char *pcVar3;
-  ulonglong uVar4;
-  char *pcVar5;
-  undefined7 uVar6;
+  char *str;
+  ulonglong uVar3;
+  char *pcVar4;
+  undefined7 uVar5;
   undefined7 in_register_00000089;
   byte in_stack_00000028;
   undefined1 local_78 [16];
@@ -2993,36 +3009,36 @@ bdMarketplace::transferCoupon
   bool local_58;
   int local_54;
   
-  pcVar3 = (char *)CONCAT71(in_register_00000089,param_3);
-  *(undefined8 *)param_1 = 0;
-  bdHandleAssert(param_2 != (char (*) [25])0x0,"(transferToIds != BD_NULL)",
+  str = (char *)CONCAT71(in_register_00000089,numCouponIds);
+  *(undefined8 *)transferToIds = 0;
+  bdHandleAssert(couponIds != (char (*) [25])0x0,"(transferToIds != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\deprecated\\bdmarketplacedeprecated.cpp"
                  ,"bdMarketplace::transferCoupon",0x37b,
                  "Cannot call transferCoupon() with a NULL transferToIds");
-  bdHandleAssert(pcVar3 != (char *)0x0,"(couponIds != BD_NULL)",
+  bdHandleAssert(str != (char *)0x0,"(couponIds != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\deprecated\\bdmarketplacedeprecated.cpp"
                  ,"bdMarketplace::transferCoupon",0x37c,
                  "Cannot call transferCoupon() with a NULL couponIds");
-  pcVar5 = 
+  pcVar4 = 
   "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\deprecated\\bdmarketplacedeprecated.cpp"
   ;
   bdHandleAssert(in_stack_00000028 != 0,"(numCouponIds > 0)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\deprecated\\bdmarketplacedeprecated.cpp"
                  ,"bdMarketplace::transferCoupon",0x37d,
                  "Cannot call transferCoupon() with zero numCouponIds");
-  if (param_2 == (char (*) [25])0x0) {
-    return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  if (couponIds == (char (*) [25])0x0) {
+    return (bdReference<bdRemoteTask>)(bdRemoteTask *)transferToIds;
   }
-  if (pcVar3 == (char *)0x0) {
-    return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  if (str == (char *)0x0) {
+    return (bdReference<bdRemoteTask>)(bdRemoteTask *)transferToIds;
   }
   if (in_stack_00000028 == 0) {
-    return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+    return (bdReference<bdRemoteTask>)(bdRemoteTask *)transferToIds;
   }
-  uVar6 = (undefined7)((ulonglong)pcVar5 >> 8);
+  uVar5 = (undefined7)((ulonglong)pcVar4 >> 8);
   bdTaskParams::bdTaskParams((bdTaskParams *)local_78,'P',0x97,0x400,0xffff);
   bdTaskParams::addContext((bdTaskParams *)local_78,this->m_context);
-  cVar1 = (**(code **)(local_78._0_8_ + 8))(local_78,4,CONCAT71(uVar6,1));
+  cVar1 = (**(code **)(local_78._0_8_ + 8))(local_78,4,CONCAT71(uVar5,1));
   if (cVar1 != '\0') {
     if (local_58 != false) {
       local_54 = local_54 + -1;
@@ -3036,12 +3052,12 @@ bdMarketplace::transferCoupon
   }
 LAB_14364720b:
   if (in_stack_00000028 != 0) {
-    uVar4 = (ulonglong)in_stack_00000028;
+    uVar3 = (ulonglong)in_stack_00000028;
     do {
-      bdTaskParams::addContextUser((bdTaskParams *)local_78,(bdUserAccountID *)param_2);
-      param_2 = (char (*) [25])((longlong)param_2 + 0x48);
-      uVar4 = uVar4 - 1;
-    } while (uVar4 != 0);
+      bdTaskParams::addContextUser((bdTaskParams *)local_78,(bdUserAccountID *)couponIds);
+      couponIds = (char (*) [25])((longlong)couponIds + 0x48);
+      uVar3 = uVar3 - 1;
+    } while (uVar3 != 0);
   }
   cVar1 = (**(code **)(local_78._0_8_ + 8))(local_78,4,1);
   if (cVar1 != '\0') {
@@ -3057,16 +3073,16 @@ LAB_14364720b:
   }
 LAB_143647268:
   if (in_stack_00000028 != 0) {
-    uVar4 = (ulonglong)in_stack_00000028;
+    uVar3 = (ulonglong)in_stack_00000028;
     do {
-      bdBufferParams::addString((bdBufferParams *)local_78,pcVar3,0x19);
-      pcVar3 = pcVar3 + 0x19;
-      uVar4 = uVar4 - 1;
-    } while (uVar4 != 0);
+      bdBufferParams::addString((bdBufferParams *)local_78,str,0x19);
+      str = str + 0x19;
+      uVar3 = uVar3 - 1;
+    } while (uVar3 != 0);
   }
-  startTask(this,(bdReference<bdRemoteTask> *)param_1,(bdTaskParams *)local_78);
+  startTask(this,(bdReference<bdRemoteTask> *)transferToIds,(bdTaskParams *)local_78);
   bdTaskParams::~bdTaskParams((bdTaskParams *)local_78);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)transferToIds;
 }
 
 
@@ -3075,17 +3091,17 @@ LAB_143647268:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdMarketplace::redeemCoupon(bdMarketplace *this,char (*param_1) [25],uchar param_2)
+bdMarketplace::redeemCoupon(bdMarketplace *this,char (*couponIds) [25],uchar numCouponIds)
 
 {
   char cVar1;
   bool bVar2;
-  char *pcVar3;
-  byte bVar4;
-  ulonglong uVar5;
+  char *str;
+  byte bVar3;
+  ulonglong uVar4;
   undefined7 in_register_00000081;
-  char *pcVar6;
-  undefined7 uVar7;
+  char *pcVar5;
+  undefined7 uVar6;
   byte in_R9B;
   undefined1 local_68 [16];
   bool local_58;
@@ -3093,40 +3109,40 @@ bdMarketplace::redeemCoupon(bdMarketplace *this,char (*param_1) [25],uchar param
   bool local_48;
   int local_44;
   
-  pcVar3 = (char *)CONCAT71(in_register_00000081,param_2);
-  *(char *)((longlong)param_1 + 0) = '\0';
-  *(char *)((longlong)param_1 + 1) = '\0';
-  *(char *)((longlong)param_1 + 2) = '\0';
-  *(char *)((longlong)param_1 + 3) = '\0';
-  *(char *)((longlong)param_1 + 4) = '\0';
-  *(char *)((longlong)param_1 + 5) = '\0';
-  *(char *)((longlong)param_1 + 6) = '\0';
-  *(char *)((longlong)param_1 + 7) = '\0';
-  bdHandleAssert(pcVar3 != (char *)0x0,"(couponIds != BD_NULL)",
+  str = (char *)CONCAT71(in_register_00000081,numCouponIds);
+  *(char *)((longlong)couponIds + 0) = '\0';
+  *(char *)((longlong)couponIds + 1) = '\0';
+  *(char *)((longlong)couponIds + 2) = '\0';
+  *(char *)((longlong)couponIds + 3) = '\0';
+  *(char *)((longlong)couponIds + 4) = '\0';
+  *(char *)((longlong)couponIds + 5) = '\0';
+  *(char *)((longlong)couponIds + 6) = '\0';
+  *(char *)((longlong)couponIds + 7) = '\0';
+  bdHandleAssert(str != (char *)0x0,"(couponIds != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\deprecated\\bdmarketplacedeprecated.cpp"
                  ,"bdMarketplace::redeemCoupon",0x39f,
                  "Cannot call redeemCoupon() with a NULL couponIds");
-  pcVar6 = 
+  pcVar5 = 
   "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\deprecated\\bdmarketplacedeprecated.cpp"
   ;
   bdHandleAssert(in_R9B != 0,"(numCouponIds > 0)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\deprecated\\bdmarketplacedeprecated.cpp"
                  ,"bdMarketplace::redeemCoupon",0x3a0,
                  "Cannot call redeemCoupon() with zero numCouponIds");
-  if (pcVar3 == (char *)0x0) {
-    return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  if (str == (char *)0x0) {
+    return (bdReference<bdRemoteTask>)(bdRemoteTask *)couponIds;
   }
   if (in_R9B == 0) {
-    return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+    return (bdReference<bdRemoteTask>)(bdRemoteTask *)couponIds;
   }
-  bVar4 = in_R9B;
+  bVar3 = in_R9B;
   if (9 < in_R9B) {
-    bVar4 = 10;
+    bVar3 = 10;
   }
-  uVar7 = (undefined7)((ulonglong)pcVar6 >> 8);
+  uVar6 = (undefined7)((ulonglong)pcVar5 >> 8);
   bdTaskParams::bdTaskParams((bdTaskParams *)local_68,'P',0x9b,0x400,0xffff);
   bdTaskParams::addContext((bdTaskParams *)local_68,this->m_context);
-  cVar1 = (**(code **)(local_68._0_8_ + 8))(local_68,4,CONCAT71(uVar7,1));
+  cVar1 = (**(code **)(local_68._0_8_ + 8))(local_68,4,CONCAT71(uVar6,1));
   if (cVar1 != '\0') {
     if (local_48 != false) {
       local_44 = local_44 + -1;
@@ -3139,17 +3155,17 @@ bdMarketplace::redeemCoupon(bdMarketplace *this,char (*param_1) [25],uchar param
     local_58 = false;
   }
 LAB_143646843:
-  if (bVar4 != 0) {
-    uVar5 = (ulonglong)bVar4;
+  if (bVar3 != 0) {
+    uVar4 = (ulonglong)bVar3;
     do {
-      bdBufferParams::addString((bdBufferParams *)local_68,pcVar3,0x19);
-      pcVar3 = pcVar3 + 0x19;
-      uVar5 = uVar5 - 1;
-    } while (uVar5 != 0);
+      bdBufferParams::addString((bdBufferParams *)local_68,str,0x19);
+      str = str + 0x19;
+      uVar4 = uVar4 - 1;
+    } while (uVar4 != 0);
   }
-  startTask(this,(bdReference<bdRemoteTask> *)param_1,(bdTaskParams *)local_68);
+  startTask(this,(bdReference<bdRemoteTask> *)couponIds,(bdTaskParams *)local_68);
   bdTaskParams::~bdTaskParams((bdTaskParams *)local_68);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)couponIds;
 }
 
 
@@ -3158,16 +3174,16 @@ LAB_143646843:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdMarketplace::deleteSpecifiedCoupons(bdMarketplace *this,char (*param_1) [25],uchar param_2)
+bdMarketplace::deleteSpecifiedCoupons(bdMarketplace *this,char (*couponIds) [25],uchar numCouponIds)
 
 {
   char cVar1;
   bool bVar2;
-  char *pcVar3;
-  ulonglong uVar4;
+  char *str;
+  ulonglong uVar3;
   undefined7 in_register_00000081;
-  char *pcVar5;
-  undefined7 uVar6;
+  char *pcVar4;
+  undefined7 uVar5;
   byte in_R9B;
   undefined1 local_68 [16];
   bool local_58;
@@ -3175,36 +3191,36 @@ bdMarketplace::deleteSpecifiedCoupons(bdMarketplace *this,char (*param_1) [25],u
   bool local_48;
   int local_44;
   
-  pcVar3 = (char *)CONCAT71(in_register_00000081,param_2);
-  *(char *)((longlong)param_1 + 0) = '\0';
-  *(char *)((longlong)param_1 + 1) = '\0';
-  *(char *)((longlong)param_1 + 2) = '\0';
-  *(char *)((longlong)param_1 + 3) = '\0';
-  *(char *)((longlong)param_1 + 4) = '\0';
-  *(char *)((longlong)param_1 + 5) = '\0';
-  *(char *)((longlong)param_1 + 6) = '\0';
-  *(char *)((longlong)param_1 + 7) = '\0';
-  bdHandleAssert(pcVar3 != (char *)0x0,"(couponIds != BD_NULL)",
+  str = (char *)CONCAT71(in_register_00000081,numCouponIds);
+  *(char *)((longlong)couponIds + 0) = '\0';
+  *(char *)((longlong)couponIds + 1) = '\0';
+  *(char *)((longlong)couponIds + 2) = '\0';
+  *(char *)((longlong)couponIds + 3) = '\0';
+  *(char *)((longlong)couponIds + 4) = '\0';
+  *(char *)((longlong)couponIds + 5) = '\0';
+  *(char *)((longlong)couponIds + 6) = '\0';
+  *(char *)((longlong)couponIds + 7) = '\0';
+  bdHandleAssert(str != (char *)0x0,"(couponIds != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\deprecated\\bdmarketplacedeprecated.cpp"
                  ,"bdMarketplace::deleteSpecifiedCoupons",0x3bb,
                  "Cannot call deleteSpecifiedCoupons() with a NULL couponIds");
-  pcVar5 = 
+  pcVar4 = 
   "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\deprecated\\bdmarketplacedeprecated.cpp"
   ;
   bdHandleAssert(in_R9B != 0,"(numCouponIds > 0)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\deprecated\\bdmarketplacedeprecated.cpp"
                  ,"bdMarketplace::deleteSpecifiedCoupons",0x3bc,
                  "Cannot call deleteSpecifiedCoupons() with zero numCouponIds");
-  if (pcVar3 == (char *)0x0) {
-    return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  if (str == (char *)0x0) {
+    return (bdReference<bdRemoteTask>)(bdRemoteTask *)couponIds;
   }
   if (in_R9B == 0) {
-    return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+    return (bdReference<bdRemoteTask>)(bdRemoteTask *)couponIds;
   }
-  uVar6 = (undefined7)((ulonglong)pcVar5 >> 8);
+  uVar5 = (undefined7)((ulonglong)pcVar4 >> 8);
   bdTaskParams::bdTaskParams((bdTaskParams *)local_68,'P',0xa9,0x400,0xffff);
   bdTaskParams::addContext((bdTaskParams *)local_68,this->m_context);
-  cVar1 = (**(code **)(local_68._0_8_ + 8))(local_68,4,CONCAT71(uVar6,1));
+  cVar1 = (**(code **)(local_68._0_8_ + 8))(local_68,4,CONCAT71(uVar5,1));
   if (cVar1 != '\0') {
     if (local_48 != false) {
       local_44 = local_44 + -1;
@@ -3218,16 +3234,16 @@ bdMarketplace::deleteSpecifiedCoupons(bdMarketplace *this,char (*param_1) [25],u
   }
 LAB_14363f9f4:
   if (in_R9B != 0) {
-    uVar4 = (ulonglong)in_R9B;
+    uVar3 = (ulonglong)in_R9B;
     do {
-      bdBufferParams::addString((bdBufferParams *)local_68,pcVar3,0x19);
-      pcVar3 = pcVar3 + 0x19;
-      uVar4 = uVar4 - 1;
-    } while (uVar4 != 0);
+      bdBufferParams::addString((bdBufferParams *)local_68,str,0x19);
+      str = str + 0x19;
+      uVar3 = uVar3 - 1;
+    } while (uVar3 != 0);
   }
-  startTask(this,(bdReference<bdRemoteTask> *)param_1,(bdTaskParams *)local_68);
+  startTask(this,(bdReference<bdRemoteTask> *)couponIds,(bdTaskParams *)local_68);
   bdTaskParams::~bdTaskParams((bdTaskParams *)local_68);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)couponIds;
 }
 
 
@@ -3236,7 +3252,8 @@ LAB_14363f9f4:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdMarketplace::purchaseSkus(bdMarketplace *this,uint *param_1,uint *param_2,uchar param_3)
+bdMarketplace::purchaseSkus
+          (bdMarketplace *this,uint *skuIds,uint *purchasedQuantities,uchar numSkuIds)
 
 {
   bool in_stack_00000028;
@@ -3244,12 +3261,12 @@ bdMarketplace::purchaseSkus(bdMarketplace *this,uint *param_1,uint *param_2,ucha
   uint in_stack_ffffffffffffffcc;
   uint7 in_stack_ffffffffffffffe1;
   
-  purchaseSkus(this,param_1,param_2,param_3,in_stack_00000028,
+  purchaseSkus(this,skuIds,purchasedQuantities,numSkuIds,in_stack_00000028,
                (bdUserAccountID *)((ulonglong)in_stack_ffffffffffffffb1 << 8),
                (bdMarketplaceCouponInventory *)0x0,0,
                (uchar **)((ulonglong)in_stack_ffffffffffffffcc << 0x20),(uint *)0x0,'\0',
                (uint *)((ulonglong)in_stack_ffffffffffffffe1 << 8));
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)skuIds;
 }
 
 
@@ -3261,10 +3278,11 @@ bdMarketplace::purchaseSkus(bdMarketplace *this,uint *param_1,uint *param_2,ucha
 
 bdReference<bdRemoteTask> __thiscall
 bdMarketplace::purchaseSkusForPlayer
-          (bdMarketplace *this,bdUserAccountID *param_1,uint *param_2,uint *param_3,uchar param_4)
+          (bdMarketplace *this,bdUserAccountID *playerId,uint *skuIds,uint *purchasedQuantities,
+          uchar numSkuIds)
 
 {
-  bdUserAccountID *pbVar1;
+  bdUserAccountID *skuIds_00;
   bool in_stack_00000030;
   undefined1 auStackY_108 [32];
   uint7 in_stack_ffffffffffffff29;
@@ -3275,17 +3293,17 @@ bdMarketplace::purchaseSkusForPlayer
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_108;
-  local_40 = param_2;
-  pbVar1 = bdUserAccountID::bdUserAccountID(&local_88,(bdUserAccountID *)param_2);
+  local_40 = skuIds;
+  skuIds_00 = bdUserAccountID::bdUserAccountID(&local_88,(bdUserAccountID *)skuIds);
   purchaseSkusForPlayer
-            (this,param_1,(uint *)pbVar1,param_3,param_4,in_stack_00000030,
+            (this,playerId,(uint *)skuIds_00,purchasedQuantities,numSkuIds,in_stack_00000030,
              (bdUserAccountID *)((ulonglong)in_stack_ffffffffffffff29 << 8),
              (bdMarketplaceCouponInventory *)0x0,0,
              (uchar **)((ulonglong)in_stack_ffffffffffffff44 << 0x20),(uint *)0x0,'\0',
              (uint *)((ulonglong)in_stack_ffffffffffffff59 << 8));
-  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)(param_2 + 0xe));
-  bdReferencable::~bdReferencable((bdReferencable *)(param_2 + 0xe));
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)(skuIds + 0xe));
+  bdReferencable::~bdReferencable((bdReferencable *)(skuIds + 0xe));
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)playerId;
 }
 
 
@@ -3295,7 +3313,8 @@ bdMarketplace::purchaseSkusForPlayer
 
 bdReference<bdRemoteTask> __thiscall
 bdMarketplace::purchaseSkus
-          (bdMarketplace *this,uint *param_1,uint *param_2,uchar param_3,bool param_4)
+          (bdMarketplace *this,uint *skuIds,uint *purchasedQuantities,uchar numSkuIds,
+          bool ignoreEntitlements)
 
 {
   undefined1 in_stack_00000030;
@@ -3303,12 +3322,12 @@ bdMarketplace::purchaseSkus
   uint in_stack_ffffffffffffffcc;
   uint7 in_stack_ffffffffffffffe1;
   
-  purchaseSkus(this,param_1,param_2,param_3,param_4,
+  purchaseSkus(this,skuIds,purchasedQuantities,numSkuIds,ignoreEntitlements,
                (bdUserAccountID *)CONCAT71(in_stack_ffffffffffffffb1,in_stack_00000030),
                (bdMarketplaceCouponInventory *)0x0,0,
                (uchar **)((ulonglong)in_stack_ffffffffffffffcc << 0x20),(uint *)0x0,'\0',
                (uint *)((ulonglong)in_stack_ffffffffffffffe1 << 8));
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)skuIds;
 }
 
 
@@ -3320,11 +3339,11 @@ bdMarketplace::purchaseSkus
 
 bdReference<bdRemoteTask> __thiscall
 bdMarketplace::purchaseSkusForPlayer
-          (bdMarketplace *this,bdUserAccountID *param_1,uint *param_2,uint *param_3,uchar param_4,
-          bool param_5)
+          (bdMarketplace *this,bdUserAccountID *playerId,uint *skuIds,uint *purchasedQuantities,
+          uchar numSkuIds,bool ignoreEntitlements)
 
 {
-  bdUserAccountID *pbVar1;
+  bdUserAccountID *skuIds_00;
   undefined1 in_stack_00000038;
   undefined1 auStackY_108 [32];
   undefined7 in_stack_ffffffffffffff29;
@@ -3335,17 +3354,17 @@ bdMarketplace::purchaseSkusForPlayer
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_108;
-  local_40 = param_2;
-  pbVar1 = bdUserAccountID::bdUserAccountID(&local_88,(bdUserAccountID *)param_2);
+  local_40 = skuIds;
+  skuIds_00 = bdUserAccountID::bdUserAccountID(&local_88,(bdUserAccountID *)skuIds);
   purchaseSkusForPlayer
-            (this,param_1,(uint *)pbVar1,param_3,param_4,param_5,
+            (this,playerId,(uint *)skuIds_00,purchasedQuantities,numSkuIds,ignoreEntitlements,
              (bdUserAccountID *)CONCAT71(in_stack_ffffffffffffff29,in_stack_00000038),
              (bdMarketplaceCouponInventory *)0x0,0,
              (uchar **)((ulonglong)in_stack_ffffffffffffff44 << 0x20),(uint *)0x0,'\0',
              (uint *)((ulonglong)in_stack_ffffffffffffff59 << 8));
-  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)(param_2 + 0xe));
-  bdReferencable::~bdReferencable((bdReferencable *)(param_2 + 0xe));
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)(skuIds + 0xe));
+  bdReferencable::~bdReferencable((bdReferencable *)(skuIds + 0xe));
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)playerId;
 }
 
 
@@ -3355,13 +3374,14 @@ bdMarketplace::purchaseSkusForPlayer
 
 bdReference<bdRemoteTask> __thiscall
 bdMarketplace::purchaseSkus
-          (bdMarketplace *this,uint *param_1,uint *param_2,uchar param_3,bool param_4,
-          bdUserAccountID *param_5,bdMarketplaceCouponInventory *param_6,uint param_7,
-          uchar **param_8,uint *param_9,uchar param_10,uint *param_11)
+          (bdMarketplace *this,uint *skuIds,uint *purchasedQuantities,uchar numSkuIds,
+          bool ignoreEntitlements,bdUserAccountID *couponToWhom,
+          bdMarketplaceCouponInventory *results,uint maxNumResults,uchar **couponMetadata,
+          uint *metadataSize,uchar customSourceType,uint *discountIds)
 
 {
   bool bVar1;
-  bdUserAccountID *pbVar2;
+  bdUserAccountID *playerId;
   undefined7 in_register_00000089;
   undefined4 in_stack_00000044;
   undefined7 in_stack_00000059;
@@ -3369,22 +3389,23 @@ bdMarketplace::purchaseSkus
   bdTaskParams local_b8;
   bdUserAccountID local_68;
   
-  param_1[0] = 0;
-  param_1[1] = 0;
+  skuIds[0] = 0;
+  skuIds[1] = 0;
   bdTaskParams::bdTaskParams(&local_b8,'P',0x9a,0x400,0xffff);
-  pbVar2 = bdUserAccountID::bdUserAccountID(&local_68);
+  playerId = bdUserAccountID::bdUserAccountID(&local_68);
   bVar1 = bdMarketplacePurchaseParamsBuilder::build
-                    (&local_b8,this->m_context,pbVar2,param_2,
-                     (uint *)CONCAT71(in_register_00000089,param_3),param_4,param_5._0_1_,
-                     (bdUserAccountID *)param_6,
-                     (bdMarketplaceCouponInventory *)CONCAT44(in_stack_00000044,param_7),
-                     (uint)param_8,(uchar **)param_9,(uint *)CONCAT71(in_stack_00000059,param_10),
-                     (uchar)param_11,in_stack_00000068);
+                    (&local_b8,this->m_context,playerId,purchasedQuantities,
+                     (uint *)CONCAT71(in_register_00000089,numSkuIds),ignoreEntitlements,
+                     couponToWhom._0_1_,(bdUserAccountID *)results,
+                     (bdMarketplaceCouponInventory *)CONCAT44(in_stack_00000044,maxNumResults),
+                     (uint)couponMetadata,(uchar **)metadataSize,
+                     (uint *)CONCAT71(in_stack_00000059,customSourceType),(uchar)discountIds,
+                     in_stack_00000068);
   if (bVar1) {
-    startTask(this,(bdReference<bdRemoteTask> *)param_1,&local_b8);
+    startTask(this,(bdReference<bdRemoteTask> *)skuIds,&local_b8);
   }
   bdTaskParams::~bdTaskParams(&local_b8);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)skuIds;
 }
 
 
@@ -3396,13 +3417,14 @@ bdMarketplace::purchaseSkus
 
 bdReference<bdRemoteTask> __thiscall
 bdMarketplace::purchaseSkusForPlayer
-          (bdMarketplace *this,bdUserAccountID *param_1,uint *param_2,uint *param_3,uchar param_4,
-          bool param_5,bdUserAccountID *param_6,bdMarketplaceCouponInventory *param_7,uint param_8,
-          uchar **param_9,uint *param_10,uchar param_11,uint *param_12)
+          (bdMarketplace *this,bdUserAccountID *playerId,uint *skuIds,uint *purchasedQuantities,
+          uchar numSkuIds,bool ignoreEntitlements,bdUserAccountID *couponToWhom,
+          bdMarketplaceCouponInventory *results,uint maxNumResults,uchar **couponMetadata,
+          uint *metadataSize,uchar customSourceType,uint *discountIds)
 
 {
   bool bVar1;
-  bdUserAccountID *pbVar2;
+  bdUserAccountID *playerId_00;
   undefined7 in_stack_00000029;
   undefined4 in_stack_0000004c;
   undefined7 in_stack_00000061;
@@ -3414,24 +3436,25 @@ bdMarketplace::purchaseSkusForPlayer
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_198;
-  *(undefined8 *)param_1 = 0;
-  local_60 = param_2;
+  *(undefined8 *)playerId = 0;
+  local_60 = skuIds;
   bdTaskParams::bdTaskParams(&local_f8,'P','\n',0x400,0xffff);
-  pbVar2 = bdUserAccountID::bdUserAccountID(&local_a8,(bdUserAccountID *)param_2);
+  playerId_00 = bdUserAccountID::bdUserAccountID(&local_a8,(bdUserAccountID *)skuIds);
   bVar1 = bdMarketplacePurchaseParamsBuilder::build
-                    (&local_f8,this->m_context,pbVar2,param_3,
-                     (uint *)CONCAT71(in_stack_00000029,param_4),param_5,param_6._0_1_,
-                     (bdUserAccountID *)param_7,
-                     (bdMarketplaceCouponInventory *)CONCAT44(in_stack_0000004c,param_8),
-                     (uint)param_9,(uchar **)param_10,(uint *)CONCAT71(in_stack_00000061,param_11),
-                     (uchar)param_12,in_stack_00000070);
+                    (&local_f8,this->m_context,playerId_00,purchasedQuantities,
+                     (uint *)CONCAT71(in_stack_00000029,numSkuIds),ignoreEntitlements,
+                     couponToWhom._0_1_,(bdUserAccountID *)results,
+                     (bdMarketplaceCouponInventory *)CONCAT44(in_stack_0000004c,maxNumResults),
+                     (uint)couponMetadata,(uchar **)metadataSize,
+                     (uint *)CONCAT71(in_stack_00000061,customSourceType),(uchar)discountIds,
+                     in_stack_00000070);
   if (bVar1) {
-    startTask(this,(bdReference<bdRemoteTask> *)param_1,&local_f8);
+    startTask(this,(bdReference<bdRemoteTask> *)playerId,&local_f8);
   }
   bdTaskParams::~bdTaskParams(&local_f8);
-  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)(param_2 + 0xe));
-  bdReferencable::~bdReferencable((bdReferencable *)(param_2 + 0xe));
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)(skuIds + 0xe));
+  bdReferencable::~bdReferencable((bdReferencable *)(skuIds + 0xe));
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)playerId;
 }
 
 
@@ -3443,20 +3466,21 @@ bdMarketplace::purchaseSkusForPlayer
 
 bdReference<bdRemoteTask> __thiscall
 bdMarketplace::purchaseSkus
-          (bdMarketplace *this,char *param_1,uint *param_2,uint *param_3,uchar param_4,bool param_5,
-          bdUserAccountID *param_6,uint param_7,uchar **param_8,uint *param_9,uchar param_10,
-          bdMarketplaceCouponInventoryResultT<bdMarketplaceCouponInventory> *param_11)
+          (bdMarketplace *this,char *clientTransactionId,uint *skuIds,uint *purchasedQuantities,
+          uchar numSkuIds,bool ignoreEntitlements,bdUserAccountID *couponToWhom,uint maxNumResults,
+          uchar **couponMetadata,uint *metadataSize,uchar customSourceType,
+          bdMarketplaceCouponInventoryResultT<bdMarketplaceCouponInventory> *result)
 
 {
   longlong *plVar1;
   bdRemoteTask *pbVar2;
   char cVar3;
   bool bVar4;
-  bdUserAccountID *pbVar5;
-  longlong lVar6;
-  uint *puVar7;
-  byte bVar8;
-  ulonglong uVar9;
+  bdUserAccountID *userID;
+  longlong lVar5;
+  uint *puVar6;
+  byte bVar7;
+  ulonglong uVar8;
   undefined7 in_stack_00000029;
   undefined4 in_stack_00000044;
   undefined7 in_stack_00000059;
@@ -3479,25 +3503,25 @@ bdMarketplace::purchaseSkus
   
   local_b8 = 0xfffffffffffffffe;
   local_58 = __security_cookie ^ (ulonglong)auStackY_168;
-  lVar6 = CONCAT71(in_stack_00000029,param_4);
-  puVar7 = (uint *)CONCAT71(in_stack_00000059,param_10);
+  lVar5 = CONCAT71(in_stack_00000029,numSkuIds);
+  puVar6 = (uint *)CONCAT71(in_stack_00000059,customSourceType);
   local_d8.m_ptr = (bdRemoteTask *)0x0;
   local_d0 = this;
-  local_c8 = (bdRemoteTask *)param_1;
-  local_c0 = param_1;
-  bdHandleAssert(param_3 != (uint *)0x0,"(skuIds != BD_NULL)",
+  local_c8 = (bdRemoteTask *)clientTransactionId;
+  local_c0 = clientTransactionId;
+  bdHandleAssert(purchasedQuantities != (uint *)0x0,"(skuIds != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\deprecated\\bdmarketplacedeprecated.cpp"
                  ,"bdMarketplace::purchaseSkus",0x446,
                  "Cannot call purchaseSkus() with a NULL skuIds");
-  bdHandleAssert(lVar6 != 0,"(purchasedQuantities != BD_NULL)",
+  bdHandleAssert(lVar5 != 0,"(purchasedQuantities != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\deprecated\\bdmarketplacedeprecated.cpp"
                  ,"bdMarketplace::purchaseSkus",0x447,
                  "Cannot call purchaseSkus() with a NULL purchasedQuantities");
-  bdHandleAssert(param_5,"(numSkuIds > 0)",
+  bdHandleAssert(ignoreEntitlements,"(numSkuIds > 0)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\deprecated\\bdmarketplacedeprecated.cpp"
                  ,"bdMarketplace::purchaseSkus",0x448,
                  "Cannot call purchaseSkus() with zero numSkuIds");
-  if (((param_9 != (uint *)0x0) && (param_5)) && (0x40 < *puVar7)) {
+  if (((metadataSize != (uint *)0x0) && (ignoreEntitlements)) && (0x40 < *puVar6)) {
     bdLogMessage(BD_LOG_ERROR,"err/","bdMarketplaceDeprecated",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\deprecated\\bdmarketplacedeprecated.cpp"
                  ,"bdMarketplace::purchaseSkus",0x451,"Metadata \'%s\' exceeded maximum size");
@@ -3508,10 +3532,10 @@ bdMarketplace::purchaseSkus
     }
     LOCK();
     plVar1 = &(local_d8.m_ptr)->_padding_;
-    lVar6 = *plVar1;
+    lVar5 = *plVar1;
     *(int *)plVar1 = (int)*plVar1 + -1;
     UNLOCK();
-    if ((int)lVar6 != 1) {
+    if ((int)lVar5 != 1) {
       return (bdReference<bdRemoteTask>)local_c8;
     }
     if (local_d8.m_ptr == (bdRemoteTask *)0x0) {
@@ -3520,10 +3544,11 @@ bdMarketplace::purchaseSkus
     (**(code **)(local_d8.m_ptr)->_padding_)(local_d8.m_ptr,1);
     return (bdReference<bdRemoteTask>)pbVar2;
   }
-  if (((param_3 == (uint *)0x0) || (lVar6 == 0)) || (!param_5)) goto LAB_143645288;
+  if (((purchasedQuantities == (uint *)0x0) || (lVar5 == 0)) || (!ignoreEntitlements))
+  goto LAB_143645288;
   bdTaskParams::bdTaskParams((bdTaskParams *)local_128,'P','_',0x400,0xffff);
   bdTaskParams::addContext((bdTaskParams *)local_128,local_d0->m_context);
-  bdBufferParams::addString((bdBufferParams *)local_128,(char *)param_2,0x19);
+  bdBufferParams::addString((bdBufferParams *)local_128,(char *)skuIds,0x19);
   cVar3 = (**(code **)(local_128._0_8_ + 8))(local_128,4,1);
   if (cVar3 != '\0') {
     if (local_108 != false) {
@@ -3537,7 +3562,7 @@ bdMarketplace::purchaseSkus
     local_118 = false;
   }
 LAB_143644e38:
-  uVar9 = 0;
+  uVar8 = 0;
   do {
     cVar3 = (**(code **)(local_128._0_8_ + 8))(local_128,4,1);
     if (cVar3 != '\0') {
@@ -3545,16 +3570,16 @@ LAB_143644e38:
         local_104 = local_104 + -1;
       }
       if (local_118 != false) {
-        bVar4 = bdByteBuffer::writeUInt32(local_110.m_ptr,param_3[uVar9]);
+        bVar4 = bdByteBuffer::writeUInt32(local_110.m_ptr,purchasedQuantities[uVar8]);
         local_118 = true;
         if (bVar4) goto LAB_143644e8a;
       }
       local_118 = false;
     }
 LAB_143644e8a:
-    bVar8 = (char)uVar9 + 1;
-    uVar9 = (ulonglong)bVar8;
-  } while (bVar8 == 0);
+    bVar7 = (char)uVar8 + 1;
+    uVar8 = (ulonglong)bVar7;
+  } while (bVar7 == 0);
   cVar3 = (**(code **)(local_128._0_8_ + 8))(local_128,4,1);
   if (cVar3 != '\0') {
     if (local_108 != false) {
@@ -3567,7 +3592,7 @@ LAB_143644e8a:
       local_118 = true;
     }
   }
-  uVar9 = 0;
+  uVar8 = 0;
   do {
     cVar3 = (**(code **)(local_128._0_8_ + 8))(local_128,4,1);
     if (cVar3 != '\0') {
@@ -3575,23 +3600,23 @@ LAB_143644e8a:
         local_104 = local_104 + -1;
       }
       if (local_118 != false) {
-        bVar4 = bdByteBuffer::writeUInt32(local_110.m_ptr,*(uint *)(lVar6 + uVar9 * 4));
+        bVar4 = bdByteBuffer::writeUInt32(local_110.m_ptr,*(uint *)(lVar5 + uVar8 * 4));
         local_118 = true;
         if (bVar4) goto LAB_143644fd6;
       }
       local_118 = false;
     }
 LAB_143644fd6:
-    bVar8 = (char)uVar9 + 1;
-    uVar9 = (ulonglong)bVar8;
-  } while (bVar8 == 0);
+    bVar7 = (char)uVar8 + 1;
+    uVar8 = (ulonglong)bVar7;
+  } while (bVar7 == 0);
   cVar3 = (**(code **)(local_128._0_8_ + 8))(local_128,1,1);
   if (cVar3 != '\0') {
     if (local_108 != false) {
       local_104 = local_104 + -1;
     }
     if (local_118 != false) {
-      bVar4 = bdByteBuffer::writeBool(local_110.m_ptr,param_6._0_1_);
+      bVar4 = bdByteBuffer::writeBool(local_110.m_ptr,couponToWhom._0_1_);
       local_118 = true;
       if (bVar4) goto LAB_143645028;
     }
@@ -3613,25 +3638,25 @@ LAB_143645028:
 LAB_14364506e:
   local_c0 = (char *)0x0;
   bdUserAccountID::bdUserAccountID((bdUserAccountID *)local_a8,(ulong64 *)&local_c0);
-  uVar9 = 0;
+  uVar8 = 0;
   do {
-    if (CONCAT44(in_stack_00000044,param_7) == 0) {
-      pbVar5 = (bdUserAccountID *)local_a8;
+    if (CONCAT44(in_stack_00000044,maxNumResults) == 0) {
+      userID = (bdUserAccountID *)local_a8;
     }
     else {
-      pbVar5 = (bdUserAccountID *)(CONCAT44(in_stack_00000044,param_7) + uVar9 * 0x48);
+      userID = (bdUserAccountID *)(CONCAT44(in_stack_00000044,maxNumResults) + uVar8 * 0x48);
     }
-    bdTaskParams::addContextUser((bdTaskParams *)local_128,pbVar5);
-    bVar8 = (char)uVar9 + 1;
-    uVar9 = (ulonglong)bVar8;
-  } while (bVar8 == 0);
+    bdTaskParams::addContextUser((bdTaskParams *)local_128,userID);
+    bVar7 = (char)uVar8 + 1;
+    uVar8 = (ulonglong)bVar7;
+  } while (bVar7 == 0);
   cVar3 = (**(code **)(local_128._0_8_ + 8))(local_128,4,1);
   if (cVar3 != '\0') {
     if (local_108 != false) {
       local_104 = local_104 + -1;
     }
     if (local_118 != false) {
-      bVar4 = bdByteBuffer::writeUInt32(local_110.m_ptr,(uint)param_8);
+      bVar4 = bdByteBuffer::writeUInt32(local_110.m_ptr,(uint)couponMetadata);
       local_118 = true;
       if (bVar4) goto LAB_143645103;
     }
@@ -3639,7 +3664,7 @@ LAB_14364506e:
   }
 LAB_143645103:
   cVar3 = (**(code **)(local_128._0_8_ + 8))(local_128,4,1);
-  if (param_9 == (uint *)0x0) {
+  if (metadataSize == (uint *)0x0) {
     if (cVar3 != '\0') {
       if (local_108 != false) {
         local_104 = local_104 + -1;
@@ -3665,13 +3690,13 @@ LAB_143645103:
       local_118 = false;
     }
 LAB_14364514e:
-    lVar6 = 1;
+    lVar5 = 1;
     do {
-      bdBufferParams::addBlob((bdBufferParams *)local_128,*(void **)param_9,*puVar7);
-      puVar7 = puVar7 + 1;
-      param_9 = param_9 + 2;
-      lVar6 = lVar6 + -1;
-    } while (lVar6 != 0);
+      bdBufferParams::addBlob((bdBufferParams *)local_128,*(void **)metadataSize,*puVar6);
+      puVar6 = puVar6 + 1;
+      metadataSize = metadataSize + 2;
+      lVar5 = lVar5 + -1;
+    } while (lVar5 != 0);
   }
 LAB_1436451a5:
   cVar3 = (**(code **)(local_128._0_8_ + 8))(local_128,1,1);
@@ -3680,7 +3705,7 @@ LAB_1436451a5:
       local_104 = local_104 + -1;
     }
     if (local_118 != false) {
-      bVar4 = bdByteBuffer::writeUByte8(local_110.m_ptr,(uchar)param_11);
+      bVar4 = bdByteBuffer::writeUByte8(local_110.m_ptr,(uchar)result);
       local_118 = true;
       if (bVar4) goto LAB_1436451ef;
     }
@@ -3710,10 +3735,10 @@ LAB_143645288:
     UNLOCK();
     LOCK();
     plVar1 = &(local_d8.m_ptr)->_padding_;
-    lVar6 = *plVar1;
+    lVar5 = *plVar1;
     *(int *)plVar1 = (int)*plVar1 + -1;
     UNLOCK();
-    if (((int)lVar6 == 1) && (local_d8.m_ptr != (bdRemoteTask *)0x0)) {
+    if (((int)lVar5 == 1) && (local_d8.m_ptr != (bdRemoteTask *)0x0)) {
       (**(code **)(local_d8.m_ptr)->_padding_)(local_d8.m_ptr,1);
     }
   }
@@ -3727,9 +3752,10 @@ LAB_143645288:
 
 bdReference<bdRemoteTask> __thiscall
 bdMarketplace::purchaseSkus
-          (bdMarketplace *this,char *param_1,uchar param_2,uint *param_3,uint *param_4,uint param_5,
-          bdMarketplacePurchaseSkusResult *param_6,uint *param_7,bdUserAccountID *param_8,
-          uchar **param_9,uint *param_10,uchar param_11,bool param_12)
+          (bdMarketplace *this,char *clientTransactionId,uchar numSkuIds,uint *skuIds,
+          uint *purchasedQuantities,uint maxNumResults,bdMarketplacePurchaseSkusResult *result,
+          uint *discountIds,bdUserAccountID *couponRecipients,uchar **couponMetadata,
+          uint *metadataSize,uchar customSourceType,bool ignoreEntitlements)
 
 {
   longlong *plVar1;
@@ -3737,12 +3763,12 @@ bdMarketplace::purchaseSkus
   byte bVar3;
   char cVar4;
   bool bVar5;
-  uint uVar6;
+  uint u;
+  ulonglong uVar6;
   ulonglong uVar7;
-  ulonglong uVar8;
   undefined7 in_register_00000081;
-  byte bVar9;
-  uint *puVar10;
+  byte bVar8;
+  uint *puVar9;
   undefined4 in_stack_00000034;
   undefined7 in_stack_00000061;
   bool in_stack_00000070;
@@ -3758,65 +3784,65 @@ bdMarketplace::purchaseSkus
   uint local_48;
   
   local_90 = 0xfffffffffffffffe;
-  bVar9 = (byte)param_3;
+  bVar8 = (byte)skuIds;
   local_98.m_ptr = (bdRemoteTask *)0x0;
-  bdHandleAssert(bVar9 != 0,"(numSkuIds > 0)",
+  bdHandleAssert(bVar8 != 0,"(numSkuIds > 0)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\deprecated\\bdmarketplacedeprecated.cpp"
                  ,"bdMarketplace::purchaseSkus",0x4b2,
                  "Cannot call purchaseSkus() with zero numSkuIds");
-  bdHandleAssert(param_4 != (uint *)0x0,"(skuIds != BD_NULL)",
+  bdHandleAssert(purchasedQuantities != (uint *)0x0,"(skuIds != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\deprecated\\bdmarketplacedeprecated.cpp"
                  ,"bdMarketplace::purchaseSkus",0x4b3,
                  "Cannot call purchaseSkus() with a NULL skuIds");
-  lVar2 = CONCAT44(in_stack_00000034,param_5);
+  lVar2 = CONCAT44(in_stack_00000034,maxNumResults);
   bdHandleAssert(lVar2 != 0,"(purchasedQuantities != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\deprecated\\bdmarketplacedeprecated.cpp"
                  ,"bdMarketplace::purchaseSkus",0x4b4,
                  "Cannot call purchaseSkus() with a NULL purchasedQuantities");
-  puVar10 = (uint *)CONCAT71(in_stack_00000061,param_11);
-  if (param_10 != (uint *)0x0) {
+  puVar9 = (uint *)CONCAT71(in_stack_00000061,customSourceType);
+  if (metadataSize != (uint *)0x0) {
     bVar3 = 0;
-    if (bVar9 == 0) goto LAB_143644a4f;
+    if (bVar8 == 0) goto LAB_143644a4f;
     do {
-      if (0x40 < puVar10[bVar3]) {
+      if (0x40 < puVar9[bVar3]) {
         bdLogMessage(BD_LOG_ERROR,"err/","bdMarketplaceDeprecated",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\deprecated\\bdmarketplacedeprecated.cpp"
                      ,"bdMarketplace::purchaseSkus",0x4bd,"Metadata \'%s\' exceeded maximum size");
-        param_1[0] = '\0';
-        param_1[1] = '\0';
-        param_1[2] = '\0';
-        param_1[3] = '\0';
-        param_1[4] = '\0';
-        param_1[5] = '\0';
-        param_1[6] = '\0';
-        param_1[7] = '\0';
+        clientTransactionId[0] = '\0';
+        clientTransactionId[1] = '\0';
+        clientTransactionId[2] = '\0';
+        clientTransactionId[3] = '\0';
+        clientTransactionId[4] = '\0';
+        clientTransactionId[5] = '\0';
+        clientTransactionId[6] = '\0';
+        clientTransactionId[7] = '\0';
         goto LAB_143644a6a;
       }
       bVar3 = bVar3 + 1;
-    } while (bVar3 < bVar9);
+    } while (bVar3 < bVar8);
   }
-  if (((bVar9 == 0) || (param_4 == (uint *)0x0)) || (lVar2 == 0)) goto LAB_143644a4f;
+  if (((bVar8 == 0) || (purchasedQuantities == (uint *)0x0)) || (lVar2 == 0)) goto LAB_143644a4f;
   bdTaskParams::bdTaskParams((bdTaskParams *)local_88,'P','j',0x400,0xffff);
   bdTaskParams::addContext((bdTaskParams *)local_88,this->m_context);
   bdBufferParams::addString
-            ((bdBufferParams *)local_88,(char *)CONCAT71(in_register_00000081,param_2),0x19);
-  uVar7 = (ulonglong)param_3 & 0xff;
+            ((bdBufferParams *)local_88,(char *)CONCAT71(in_register_00000081,numSkuIds),0x19);
+  uVar6 = (ulonglong)skuIds & 0xff;
   cVar4 = (**(code **)(local_88._0_8_ + 8))(local_88,4,1);
-  uVar6 = (uint)uVar7;
+  u = (uint)uVar6;
   if (cVar4 != '\0') {
     if (local_68 != false) {
       local_64 = local_64 + -1;
     }
     if (local_78 != false) {
-      bVar5 = bdByteBuffer::writeUInt32(local_70.m_ptr,uVar6);
+      bVar5 = bdByteBuffer::writeUInt32(local_70.m_ptr,u);
       local_78 = true;
       if (bVar5) goto LAB_1436445d4;
     }
     local_78 = false;
   }
 LAB_1436445d4:
-  uVar8 = 0;
-  if (bVar9 != 0) {
+  uVar7 = 0;
+  if (bVar8 != 0) {
     do {
       cVar4 = (**(code **)(local_88._0_8_ + 8))(local_88,4,1);
       if (cVar4 != '\0') {
@@ -3824,16 +3850,16 @@ LAB_1436445d4:
           local_64 = local_64 + -1;
         }
         if (local_78 != false) {
-          bVar5 = bdByteBuffer::writeUInt32(local_70.m_ptr,param_4[uVar8]);
+          bVar5 = bdByteBuffer::writeUInt32(local_70.m_ptr,purchasedQuantities[uVar7]);
           local_78 = true;
           if (bVar5) goto LAB_14364461d;
         }
         local_78 = false;
       }
 LAB_14364461d:
-      bVar3 = (char)uVar8 + 1;
-      uVar8 = (ulonglong)bVar3;
-    } while (bVar3 < bVar9);
+      bVar3 = (char)uVar7 + 1;
+      uVar7 = (ulonglong)bVar3;
+    } while (bVar3 < bVar8);
   }
   cVar4 = (**(code **)(local_88._0_8_ + 8))(local_88,4,1);
   if (cVar4 != '\0') {
@@ -3841,15 +3867,15 @@ LAB_14364461d:
       local_64 = local_64 + -1;
     }
     if (local_78 != false) {
-      bVar5 = bdByteBuffer::writeUInt32(local_70.m_ptr,uVar6);
+      bVar5 = bdByteBuffer::writeUInt32(local_70.m_ptr,u);
       local_78 = true;
       if (bVar5) goto LAB_143644663;
     }
     local_78 = false;
   }
 LAB_143644663:
-  uVar8 = 0;
-  if (bVar9 != 0) {
+  uVar7 = 0;
+  if (bVar8 != 0) {
     do {
       cVar4 = (**(code **)(local_88._0_8_ + 8))(local_88,4,1);
       if (cVar4 != '\0') {
@@ -3857,16 +3883,16 @@ LAB_143644663:
           local_64 = local_64 + -1;
         }
         if (local_78 != false) {
-          bVar5 = bdByteBuffer::writeUInt32(local_70.m_ptr,*(uint *)(lVar2 + uVar8 * 4));
+          bVar5 = bdByteBuffer::writeUInt32(local_70.m_ptr,*(uint *)(lVar2 + uVar7 * 4));
           local_78 = true;
           if (bVar5) goto LAB_1436446ad;
         }
         local_78 = false;
       }
 LAB_1436446ad:
-      bVar3 = (char)uVar8 + 1;
-      uVar8 = (ulonglong)bVar3;
-    } while (bVar3 < bVar9);
+      bVar3 = (char)uVar7 + 1;
+      uVar7 = (ulonglong)bVar3;
+    } while (bVar3 < bVar8);
   }
   cVar4 = (**(code **)(local_88._0_8_ + 8))(local_88,4,1);
   if (cVar4 != '\0') {
@@ -3874,7 +3900,7 @@ LAB_1436446ad:
       local_64 = local_64 + -1;
     }
     if (local_78 != false) {
-      bVar5 = bdByteBuffer::writeUInt32(local_70.m_ptr,(uint)param_6);
+      bVar5 = bdByteBuffer::writeUInt32(local_70.m_ptr,(uint)result);
       local_78 = true;
       if (bVar5) goto LAB_1436446f3;
     }
@@ -3882,7 +3908,7 @@ LAB_1436446ad:
   }
 LAB_1436446f3:
   cVar4 = (**(code **)(local_88._0_8_ + 8))(local_88,4,1);
-  if (param_8 == (bdUserAccountID *)0x0) {
+  if (couponRecipients == (bdUserAccountID *)0x0) {
     if (cVar4 != '\0') {
       if (local_68 != false) {
         local_64 = local_64 + -1;
@@ -3901,15 +3927,15 @@ LAB_1436446f3:
         local_64 = local_64 + -1;
       }
       if (local_78 != false) {
-        bVar5 = bdByteBuffer::writeUInt32(local_70.m_ptr,uVar6);
+        bVar5 = bdByteBuffer::writeUInt32(local_70.m_ptr,u);
         local_78 = true;
         if (bVar5) goto LAB_1436447cf;
       }
       local_78 = false;
     }
 LAB_1436447cf:
-    uVar8 = 0;
-    if (bVar9 != 0) {
+    uVar7 = 0;
+    if (bVar8 != 0) {
       do {
         cVar4 = (**(code **)(local_88._0_8_ + 8))(local_88,4,1);
         if (cVar4 != '\0') {
@@ -3918,21 +3944,21 @@ LAB_1436447cf:
           }
           if (local_78 != false) {
             bVar5 = bdByteBuffer::writeUInt32
-                              (local_70.m_ptr,*(uint *)(param_8->m_accountType + uVar8 * 4 + -0x20))
-            ;
+                              (local_70.m_ptr,
+                               *(uint *)(couponRecipients->m_accountType + uVar7 * 4 + -0x20));
             local_78 = true;
             if (bVar5) goto LAB_143644818;
           }
           local_78 = false;
         }
 LAB_143644818:
-        bVar3 = (char)uVar8 + 1;
-        uVar8 = (ulonglong)bVar3;
-      } while (bVar3 < bVar9);
+        bVar3 = (char)uVar7 + 1;
+        uVar7 = (ulonglong)bVar3;
+      } while (bVar3 < bVar8);
     }
   }
   cVar4 = (**(code **)(local_88._0_8_ + 8))(local_88,4,1);
-  if (param_9 == (uchar **)0x0) {
+  if (couponMetadata == (uchar **)0x0) {
     if (cVar4 != '\0') {
       if (local_68 != false) {
         local_64 = local_64 + -1;
@@ -3951,23 +3977,23 @@ LAB_143644818:
         local_64 = local_64 + -1;
       }
       if (local_78 != false) {
-        bVar5 = bdByteBuffer::writeUInt32(local_70.m_ptr,uVar6);
+        bVar5 = bdByteBuffer::writeUInt32(local_70.m_ptr,u);
         local_78 = true;
         if (bVar5) goto LAB_143644898;
       }
       local_78 = false;
     }
 LAB_143644898:
-    if (bVar9 != 0) {
+    if (bVar8 != 0) {
       do {
-        bdTaskParams::addContextUser((bdTaskParams *)local_88,(bdUserAccountID *)param_9);
-        param_9 = (uchar **)((longlong)param_9 + 0x48);
-        uVar7 = uVar7 - 1;
-      } while (uVar7 != 0);
+        bdTaskParams::addContextUser((bdTaskParams *)local_88,(bdUserAccountID *)couponMetadata);
+        couponMetadata = (uchar **)((longlong)couponMetadata + 0x48);
+        uVar6 = uVar6 - 1;
+      } while (uVar6 != 0);
     }
   }
   cVar4 = (**(code **)(local_88._0_8_ + 8))(local_88,4,1);
-  if (param_10 == (uint *)0x0) {
+  if (metadataSize == (uint *)0x0) {
     if (cVar4 != '\0') {
       if (local_68 != false) {
         local_64 = local_64 + -1;
@@ -3986,21 +4012,21 @@ LAB_143644898:
         local_64 = local_64 + -1;
       }
       if (local_78 != false) {
-        bVar5 = bdByteBuffer::writeUInt32(local_70.m_ptr,uVar6);
+        bVar5 = bdByteBuffer::writeUInt32(local_70.m_ptr,u);
         local_78 = true;
         if (bVar5) goto LAB_143644926;
       }
       local_78 = false;
     }
 LAB_143644926:
-    if (bVar9 != 0) {
-      uVar7 = (ulonglong)param_3 & 0xff;
+    if (bVar8 != 0) {
+      uVar6 = (ulonglong)skuIds & 0xff;
       do {
-        bdBufferParams::addBlob((bdBufferParams *)local_88,*(void **)param_10,*puVar10);
-        puVar10 = puVar10 + 1;
-        param_10 = param_10 + 2;
-        uVar7 = uVar7 - 1;
-      } while (uVar7 != 0);
+        bdBufferParams::addBlob((bdBufferParams *)local_88,*(void **)metadataSize,*puVar9);
+        puVar9 = puVar9 + 1;
+        metadataSize = metadataSize + 2;
+        uVar6 = uVar6 - 1;
+      } while (uVar6 != 0);
     }
   }
   cVar4 = (**(code **)(local_88._0_8_ + 8))(local_88,1,1);
@@ -4009,7 +4035,7 @@ LAB_143644926:
       local_64 = local_64 + -1;
     }
     if (local_78 != false) {
-      bVar5 = bdByteBuffer::writeUByte8(local_70.m_ptr,param_12);
+      bVar5 = bdByteBuffer::writeUByte8(local_70.m_ptr,ignoreEntitlements);
       local_78 = true;
       if (bVar5) goto LAB_14364498c;
     }
@@ -4030,7 +4056,7 @@ LAB_14364498c:
   }
 LAB_1436449ce:
   if ((local_58 == (bdTaskResult *)0x0) && (local_50 == (bdTaskResult **)0x0)) {
-    local_58 = (bdTaskResult *)param_7;
+    local_58 = (bdTaskResult *)discountIds;
     local_48 = 1;
   }
   else {
@@ -4043,7 +4069,7 @@ LAB_1436449ce:
   startTask(this,&local_98,(bdTaskParams *)local_88);
   bdTaskParams::~bdTaskParams((bdTaskParams *)local_88);
 LAB_143644a4f:
-  *(bdRemoteTask **)param_1 = local_98.m_ptr;
+  *(bdRemoteTask **)clientTransactionId = local_98.m_ptr;
   if (local_98.m_ptr != (bdRemoteTask *)0x0) {
     LOCK();
     *(int *)&(local_98.m_ptr)->_padding_ = (int)(local_98.m_ptr)->_padding_ + 1;
@@ -4060,7 +4086,7 @@ LAB_143644a6a:
       (**(code **)(local_98.m_ptr)->_padding_)(local_98.m_ptr,1);
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)clientTransactionId;
 }
 
 
@@ -4072,16 +4098,16 @@ LAB_143644a6a:
 
 bdReference<bdRemoteTask> __thiscall
 bdMarketplace::purchaseSkus
-          (bdMarketplace *this,char *param_1,bdUserAccountID *param_2,uchar param_3,
-          bdMarketplacePurchaseSkusSkuOrder *param_4,uchar param_5,
-          bdMarketplacePurchaseSkusCouponOrder *param_6,bdMarketplacePurchaseSkusResultV2 *param_7,
-          uchar param_8,bool param_9)
+          (bdMarketplace *this,char *clientTransactionId,bdUserAccountID *buyer,uchar numSkuOrders,
+          bdMarketplacePurchaseSkusSkuOrder *skuOrders,uchar numCouponOrders,
+          bdMarketplacePurchaseSkusCouponOrder *couponOrders,
+          bdMarketplacePurchaseSkusResultV2 *result,uchar customSourceType,bool ignoreEntitlements)
 
 {
   bool bVar1;
-  bdUserAccountID *pbVar2;
+  bdUserAccountID *buyer_00;
   undefined7 in_register_00000089;
-  bdUserAccountID *pbVar3;
+  bdUserAccountID *other;
   undefined7 in_stack_00000031;
   undefined7 in_stack_00000049;
   bool in_stack_00000058;
@@ -4091,33 +4117,35 @@ bdMarketplace::purchaseSkus
   bdUserAccountID *local_40;
   ulonglong local_38;
   
-  pbVar3 = (bdUserAccountID *)CONCAT71(in_register_00000089,param_3);
+  other = (bdUserAccountID *)CONCAT71(in_register_00000089,numSkuOrders);
   local_38 = __security_cookie ^ (ulonglong)auStackY_158;
-  param_1[0] = '\0';
-  param_1[1] = '\0';
-  param_1[2] = '\0';
-  param_1[3] = '\0';
-  param_1[4] = '\0';
-  param_1[5] = '\0';
-  param_1[6] = '\0';
-  param_1[7] = '\0';
-  local_40 = pbVar3;
+  clientTransactionId[0] = '\0';
+  clientTransactionId[1] = '\0';
+  clientTransactionId[2] = '\0';
+  clientTransactionId[3] = '\0';
+  clientTransactionId[4] = '\0';
+  clientTransactionId[5] = '\0';
+  clientTransactionId[6] = '\0';
+  clientTransactionId[7] = '\0';
+  local_40 = other;
   bdTaskParams::bdTaskParams(&local_d8,'P','t',0x400,0xffff);
-  pbVar2 = bdUserAccountID::bdUserAccountID(&local_88,pbVar3);
+  buyer_00 = bdUserAccountID::bdUserAccountID(&local_88,other);
   bVar1 = bdMarketplacePurchaseParamsBuilder::
           build<bdMarketplacePurchaseSkusSkuOrder,bdMarketplacePurchaseSkusCouponOrder,bdMarketplacePurchaseSkusResultV2>
-                    (&local_d8,this->m_context,(char *)param_2,pbVar2,(uchar)param_4,
-                     (bdMarketplacePurchaseSkusSkuOrder *)CONCAT71(in_stack_00000031,param_5),
-                     (uchar)param_6,(bdMarketplacePurchaseSkusCouponOrder *)param_7,
-                     (bdMarketplacePurchaseSkusResultV2 *)CONCAT71(in_stack_00000049,param_8),
-                     param_9,in_stack_00000058);
+                    (&local_d8,this->m_context,(char *)buyer,buyer_00,(uchar)skuOrders,
+                     (bdMarketplacePurchaseSkusSkuOrder *)
+                     CONCAT71(in_stack_00000031,numCouponOrders),(uchar)couponOrders,
+                     (bdMarketplacePurchaseSkusCouponOrder *)result,
+                     (bdMarketplacePurchaseSkusResultV2 *)
+                     CONCAT71(in_stack_00000049,customSourceType),ignoreEntitlements,
+                     in_stack_00000058);
   if (bVar1) {
-    startTask(this,(bdReference<bdRemoteTask> *)param_1,&local_d8);
+    startTask(this,(bdReference<bdRemoteTask> *)clientTransactionId,&local_d8);
   }
   bdTaskParams::~bdTaskParams(&local_d8);
-  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&pbVar3->field_0x38);
-  bdReferencable::~bdReferencable((bdReferencable *)&pbVar3->field_0x38);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&other->field_0x38);
+  bdReferencable::~bdReferencable((bdReferencable *)&other->field_0x38);
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)clientTransactionId;
 }
 
 
@@ -4129,16 +4157,16 @@ bdMarketplace::purchaseSkus
 
 bdReference<bdRemoteTask> __thiscall
 bdMarketplace::purchaseSkus
-          (bdMarketplace *this,char *param_1,bdUserAccountID *param_2,uchar param_3,
-          bdMarketplacePurchaseSkusSkuOrderV2 *param_4,uchar param_5,
-          bdMarketplacePurchaseSkusCouponOrderV2 *param_6,bdMarketplacePurchaseSkusResultV2 *param_7
-          ,uchar param_8,bool param_9)
+          (bdMarketplace *this,char *clientTransactionId,bdUserAccountID *buyer,uchar numSkuOrders,
+          bdMarketplacePurchaseSkusSkuOrderV2 *skuOrders,uchar numCouponOrders,
+          bdMarketplacePurchaseSkusCouponOrderV2 *couponOrders,
+          bdMarketplacePurchaseSkusResultV2 *result,uchar customSourceType,bool ignoreEntitlements)
 
 {
   bool bVar1;
-  bdUserAccountID *pbVar2;
+  bdUserAccountID *buyer_00;
   undefined7 in_register_00000089;
-  bdUserAccountID *pbVar3;
+  bdUserAccountID *other;
   undefined7 in_stack_00000031;
   undefined7 in_stack_00000049;
   bool in_stack_00000058;
@@ -4148,33 +4176,35 @@ bdMarketplace::purchaseSkus
   bdUserAccountID *local_40;
   ulonglong local_38;
   
-  pbVar3 = (bdUserAccountID *)CONCAT71(in_register_00000089,param_3);
+  other = (bdUserAccountID *)CONCAT71(in_register_00000089,numSkuOrders);
   local_38 = __security_cookie ^ (ulonglong)auStackY_158;
-  param_1[0] = '\0';
-  param_1[1] = '\0';
-  param_1[2] = '\0';
-  param_1[3] = '\0';
-  param_1[4] = '\0';
-  param_1[5] = '\0';
-  param_1[6] = '\0';
-  param_1[7] = '\0';
-  local_40 = pbVar3;
+  clientTransactionId[0] = '\0';
+  clientTransactionId[1] = '\0';
+  clientTransactionId[2] = '\0';
+  clientTransactionId[3] = '\0';
+  clientTransactionId[4] = '\0';
+  clientTransactionId[5] = '\0';
+  clientTransactionId[6] = '\0';
+  clientTransactionId[7] = '\0';
+  local_40 = other;
   bdTaskParams::bdTaskParams(&local_d8,'P','v',0x400,0xffff);
-  pbVar2 = bdUserAccountID::bdUserAccountID(&local_88,pbVar3);
+  buyer_00 = bdUserAccountID::bdUserAccountID(&local_88,other);
   bVar1 = bdMarketplacePurchaseParamsBuilder::
           build<bdMarketplacePurchaseSkusSkuOrderV2,bdMarketplacePurchaseSkusCouponOrderV2,bdMarketplacePurchaseSkusResultV2>
-                    (&local_d8,this->m_context,(char *)param_2,pbVar2,(uchar)param_4,
-                     (bdMarketplacePurchaseSkusSkuOrderV2 *)CONCAT71(in_stack_00000031,param_5),
-                     (uchar)param_6,(bdMarketplacePurchaseSkusCouponOrderV2 *)param_7,
-                     (bdMarketplacePurchaseSkusResultV2 *)CONCAT71(in_stack_00000049,param_8),
-                     param_9,in_stack_00000058);
+                    (&local_d8,this->m_context,(char *)buyer,buyer_00,(uchar)skuOrders,
+                     (bdMarketplacePurchaseSkusSkuOrderV2 *)
+                     CONCAT71(in_stack_00000031,numCouponOrders),(uchar)couponOrders,
+                     (bdMarketplacePurchaseSkusCouponOrderV2 *)result,
+                     (bdMarketplacePurchaseSkusResultV2 *)
+                     CONCAT71(in_stack_00000049,customSourceType),ignoreEntitlements,
+                     in_stack_00000058);
   if (bVar1) {
-    startTask(this,(bdReference<bdRemoteTask> *)param_1,&local_d8);
+    startTask(this,(bdReference<bdRemoteTask> *)clientTransactionId,&local_d8);
   }
   bdTaskParams::~bdTaskParams(&local_d8);
-  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&pbVar3->field_0x38);
-  bdReferencable::~bdReferencable((bdReferencable *)&pbVar3->field_0x38);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&other->field_0x38);
+  bdReferencable::~bdReferencable((bdReferencable *)&other->field_0x38);
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)clientTransactionId;
 }
 
 
@@ -4186,16 +4216,16 @@ bdMarketplace::purchaseSkus
 
 bdReference<bdRemoteTask> __thiscall
 bdMarketplace::purchaseSkus
-          (bdMarketplace *this,char *param_1,bdUserAccountID *param_2,uchar param_3,
-          bdMarketplacePurchaseSkusSkuOrderV2 *param_4,uchar param_5,
-          bdMarketplacePurchaseSkusCouponOrderV2 *param_6,bdMarketplacePurchaseSkusResultV3 *param_7
-          ,uchar param_8,bool param_9)
+          (bdMarketplace *this,char *clientTransactionId,bdUserAccountID *buyer,uchar numSkuOrders,
+          bdMarketplacePurchaseSkusSkuOrderV2 *skuOrders,uchar numCouponOrders,
+          bdMarketplacePurchaseSkusCouponOrderV2 *couponOrders,
+          bdMarketplacePurchaseSkusResultV3 *result,uchar customSourceType,bool ignoreEntitlements)
 
 {
   bool bVar1;
-  bdUserAccountID *pbVar2;
+  bdUserAccountID *buyer_00;
   undefined7 in_register_00000089;
-  bdUserAccountID *pbVar3;
+  bdUserAccountID *other;
   undefined7 in_stack_00000031;
   undefined7 in_stack_00000049;
   bool in_stack_00000058;
@@ -4205,33 +4235,35 @@ bdMarketplace::purchaseSkus
   bdUserAccountID *local_40;
   ulonglong local_38;
   
-  pbVar3 = (bdUserAccountID *)CONCAT71(in_register_00000089,param_3);
+  other = (bdUserAccountID *)CONCAT71(in_register_00000089,numSkuOrders);
   local_38 = __security_cookie ^ (ulonglong)auStackY_158;
-  param_1[0] = '\0';
-  param_1[1] = '\0';
-  param_1[2] = '\0';
-  param_1[3] = '\0';
-  param_1[4] = '\0';
-  param_1[5] = '\0';
-  param_1[6] = '\0';
-  param_1[7] = '\0';
-  local_40 = pbVar3;
+  clientTransactionId[0] = '\0';
+  clientTransactionId[1] = '\0';
+  clientTransactionId[2] = '\0';
+  clientTransactionId[3] = '\0';
+  clientTransactionId[4] = '\0';
+  clientTransactionId[5] = '\0';
+  clientTransactionId[6] = '\0';
+  clientTransactionId[7] = '\0';
+  local_40 = other;
   bdTaskParams::bdTaskParams(&local_d8,'P','z',0x400,0xffff);
-  pbVar2 = bdUserAccountID::bdUserAccountID(&local_88,pbVar3);
+  buyer_00 = bdUserAccountID::bdUserAccountID(&local_88,other);
   bVar1 = bdMarketplacePurchaseParamsBuilder::
           build<bdMarketplacePurchaseSkusSkuOrderV2,bdMarketplacePurchaseSkusCouponOrderV2,bdMarketplacePurchaseSkusResultV3>
-                    (&local_d8,this->m_context,(char *)param_2,pbVar2,(uchar)param_4,
-                     (bdMarketplacePurchaseSkusSkuOrderV2 *)CONCAT71(in_stack_00000031,param_5),
-                     (uchar)param_6,(bdMarketplacePurchaseSkusCouponOrderV2 *)param_7,
-                     (bdMarketplacePurchaseSkusResultV3 *)CONCAT71(in_stack_00000049,param_8),
-                     param_9,in_stack_00000058);
+                    (&local_d8,this->m_context,(char *)buyer,buyer_00,(uchar)skuOrders,
+                     (bdMarketplacePurchaseSkusSkuOrderV2 *)
+                     CONCAT71(in_stack_00000031,numCouponOrders),(uchar)couponOrders,
+                     (bdMarketplacePurchaseSkusCouponOrderV2 *)result,
+                     (bdMarketplacePurchaseSkusResultV3 *)
+                     CONCAT71(in_stack_00000049,customSourceType),ignoreEntitlements,
+                     in_stack_00000058);
   if (bVar1) {
-    startTask(this,(bdReference<bdRemoteTask> *)param_1,&local_d8);
+    startTask(this,(bdReference<bdRemoteTask> *)clientTransactionId,&local_d8);
   }
   bdTaskParams::~bdTaskParams(&local_d8);
-  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&pbVar3->field_0x38);
-  bdReferencable::~bdReferencable((bdReferencable *)&pbVar3->field_0x38);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&other->field_0x38);
+  bdReferencable::~bdReferencable((bdReferencable *)&other->field_0x38);
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)clientTransactionId;
 }
 
 
@@ -4243,16 +4275,16 @@ bdMarketplace::purchaseSkus
 
 bdReference<bdRemoteTask> __thiscall
 bdMarketplace::purchaseSkus
-          (bdMarketplace *this,char *param_1,bdUserAccountID *param_2,uchar param_3,
-          bdMarketplacePurchaseSkusSkuOrderV2 *param_4,uchar param_5,
-          bdMarketplacePurchaseSkusCouponOrderV2 *param_6,bdMarketplacePurchaseSkusResultV4 *param_7
-          ,uint param_8,bool param_9)
+          (bdMarketplace *this,char *clientTransactionId,bdUserAccountID *buyer,uchar numSkuOrders,
+          bdMarketplacePurchaseSkusSkuOrderV2 *skuOrders,uchar numCouponOrders,
+          bdMarketplacePurchaseSkusCouponOrderV2 *couponOrders,
+          bdMarketplacePurchaseSkusResultV4 *result,uint customSourceType,bool ignoreEntitlements)
 
 {
   bool bVar1;
-  bdUserAccountID *pbVar2;
+  bdUserAccountID *buyer_00;
   undefined7 in_register_00000089;
-  bdUserAccountID *pbVar3;
+  bdUserAccountID *other;
   undefined7 in_stack_00000031;
   undefined4 in_stack_0000004c;
   undefined3 in_stack_00000051;
@@ -4263,33 +4295,35 @@ bdMarketplace::purchaseSkus
   bdUserAccountID *local_40;
   ulonglong local_38;
   
-  pbVar3 = (bdUserAccountID *)CONCAT71(in_register_00000089,param_3);
+  other = (bdUserAccountID *)CONCAT71(in_register_00000089,numSkuOrders);
   local_38 = __security_cookie ^ (ulonglong)auStackY_158;
-  param_1[0] = '\0';
-  param_1[1] = '\0';
-  param_1[2] = '\0';
-  param_1[3] = '\0';
-  param_1[4] = '\0';
-  param_1[5] = '\0';
-  param_1[6] = '\0';
-  param_1[7] = '\0';
-  local_40 = pbVar3;
+  clientTransactionId[0] = '\0';
+  clientTransactionId[1] = '\0';
+  clientTransactionId[2] = '\0';
+  clientTransactionId[3] = '\0';
+  clientTransactionId[4] = '\0';
+  clientTransactionId[5] = '\0';
+  clientTransactionId[6] = '\0';
+  clientTransactionId[7] = '\0';
+  local_40 = other;
   bdTaskParams::bdTaskParams(&local_d8,'P','{',0x400,0xffff);
-  pbVar2 = bdUserAccountID::bdUserAccountID(&local_88,pbVar3);
+  buyer_00 = bdUserAccountID::bdUserAccountID(&local_88,other);
   bVar1 = bdMarketplacePurchaseParamsBuilder::
           build<bdMarketplacePurchaseSkusSkuOrderV2,bdMarketplacePurchaseSkusCouponOrderV2,bdMarketplacePurchaseSkusResultV4>
-                    (&local_d8,this->m_context,(char *)param_2,pbVar2,(uchar)param_4,
-                     (bdMarketplacePurchaseSkusSkuOrderV2 *)CONCAT71(in_stack_00000031,param_5),
-                     (uchar)param_6,(bdMarketplacePurchaseSkusCouponOrderV2 *)param_7,
-                     (bdMarketplacePurchaseSkusResultV4 *)CONCAT44(in_stack_0000004c,param_8),
-                     _param_9,in_stack_00000058);
+                    (&local_d8,this->m_context,(char *)buyer,buyer_00,(uchar)skuOrders,
+                     (bdMarketplacePurchaseSkusSkuOrderV2 *)
+                     CONCAT71(in_stack_00000031,numCouponOrders),(uchar)couponOrders,
+                     (bdMarketplacePurchaseSkusCouponOrderV2 *)result,
+                     (bdMarketplacePurchaseSkusResultV4 *)
+                     CONCAT44(in_stack_0000004c,customSourceType),_ignoreEntitlements,
+                     in_stack_00000058);
   if (bVar1) {
-    startTask(this,(bdReference<bdRemoteTask> *)param_1,&local_d8);
+    startTask(this,(bdReference<bdRemoteTask> *)clientTransactionId,&local_d8);
   }
   bdTaskParams::~bdTaskParams(&local_d8);
-  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&pbVar3->field_0x38);
-  bdReferencable::~bdReferencable((bdReferencable *)&pbVar3->field_0x38);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&other->field_0x38);
+  bdReferencable::~bdReferencable((bdReferencable *)&other->field_0x38);
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)clientTransactionId;
 }
 
 
@@ -4299,16 +4333,17 @@ bdMarketplace::purchaseSkus
 
 bdReference<bdRemoteTask> __thiscall
 bdMarketplace::giftSkuTransaction
-          (bdMarketplace *this,uchar *param_1,uint *param_2,uint *param_3,uchar param_4,
-          ulong64 param_5)
+          (bdMarketplace *this,uchar *transactionID,uint *skuIds,uint *giftedQuantities,
+          uchar numSkuIds,ulong64 recieverPlayerID)
 
 {
   uchar in_stack_00000038;
   undefined7 in_stack_ffffffffffffffe1;
   
-  giftSkuTransaction(this,param_1,param_2,param_3,param_4,
-                     CONCAT71(in_stack_ffffffffffffffe1,(undefined1)param_5),in_stack_00000038);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  giftSkuTransaction(this,transactionID,skuIds,giftedQuantities,numSkuIds,
+                     CONCAT71(in_stack_ffffffffffffffe1,(undefined1)recieverPlayerID),
+                     in_stack_00000038);
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)transactionID;
 }
 
 
@@ -4316,23 +4351,23 @@ bdMarketplace::giftSkuTransaction
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bdReference<bdRemoteTask> __thiscall bdMarketplace::pawnItem(bdMarketplace *this,uint param_1)
+bdReference<bdRemoteTask> __thiscall bdMarketplace::pawnItem(bdMarketplace *this,uint itemID)
 
 {
   char cVar1;
   bool bVar2;
   undefined4 in_register_00000014;
-  bdRemoteTask *pbVar3;
+  bdRemoteTask *remoteTask;
   undefined8 in_R8;
-  undefined7 uVar4;
+  undefined7 uVar3;
   bdTaskParams local_58;
   
-  pbVar3 = (bdRemoteTask *)CONCAT44(in_register_00000014,param_1);
-  pbVar3->_padding_ = 0;
-  uVar4 = (undefined7)((ulonglong)in_R8 >> 8);
+  remoteTask = (bdRemoteTask *)CONCAT44(in_register_00000014,itemID);
+  remoteTask->_padding_ = 0;
+  uVar3 = (undefined7)((ulonglong)in_R8 >> 8);
   bdTaskParams::bdTaskParams(&local_58,'P',0xba,0x400,0xffff);
   bdTaskParams::addContext(&local_58,this->m_context);
-  cVar1 = (**(code **)(local_58._padding_ + 8))(&local_58,4,CONCAT71(uVar4,1));
+  cVar1 = (**(code **)(local_58._padding_ + 8))(&local_58,4,CONCAT71(uVar3,1));
   if (cVar1 != '\0') {
     if ((char)local_58._padding_ != '\0') {
       local_58._padding_._4_4_ = local_58._padding_._4_4_ + -1;
@@ -4345,9 +4380,9 @@ bdReference<bdRemoteTask> __thiscall bdMarketplace::pawnItem(bdMarketplace *this
     local_58._padding_._0_1_ = '\0';
   }
 LAB_143642f89:
-  startTask(this,(bdReference<bdRemoteTask> *)pbVar3,&local_58);
+  startTask(this,(bdReference<bdRemoteTask> *)remoteTask,&local_58);
   bdTaskParams::~bdTaskParams(&local_58);
-  return (bdReference<bdRemoteTask>)pbVar3;
+  return (bdReference<bdRemoteTask>)remoteTask;
 }
 
 
@@ -4357,16 +4392,17 @@ LAB_143642f89:
 
 bdReference<bdRemoteTask> __thiscall
 bdMarketplace::pawnItem
-          (bdMarketplace *this,uint param_1,bdMarketplacePawnChoice *param_2,uchar param_3)
+          (bdMarketplace *this,uint itemID,bdMarketplacePawnChoice *pawnChoices,uchar numPawnChoices
+          )
 
 {
   char cVar1;
   bool bVar2;
   undefined4 in_register_00000014;
-  bdRemoteTask *pbVar3;
-  bdSerializable *pbVar4;
-  ulonglong uVar5;
-  undefined7 uVar6;
+  bdRemoteTask *remoteTask;
+  bdSerializable *param;
+  ulonglong uVar3;
+  undefined7 uVar4;
   undefined7 in_register_00000089;
   byte in_stack_00000028;
   undefined1 local_68 [16];
@@ -4375,36 +4411,36 @@ bdMarketplace::pawnItem
   bool local_48;
   int local_44;
   
-  pbVar4 = (bdSerializable *)CONCAT71(in_register_00000089,param_3);
-  pbVar3 = (bdRemoteTask *)CONCAT44(in_register_00000014,param_1);
-  pbVar3->_padding_ = 0;
-  uVar6 = (undefined7)((ulonglong)param_2 >> 8);
+  param = (bdSerializable *)CONCAT71(in_register_00000089,numPawnChoices);
+  remoteTask = (bdRemoteTask *)CONCAT44(in_register_00000014,itemID);
+  remoteTask->_padding_ = 0;
+  uVar4 = (undefined7)((ulonglong)pawnChoices >> 8);
   bdTaskParams::bdTaskParams((bdTaskParams *)local_68,'P',0xc5,0x400,0xffff);
   bdTaskParams::addContext((bdTaskParams *)local_68,this->m_context);
-  cVar1 = (**(code **)(local_68._0_8_ + 8))(local_68,4,CONCAT71(uVar6,1));
+  cVar1 = (**(code **)(local_68._0_8_ + 8))(local_68,4,CONCAT71(uVar4,1));
   if (cVar1 != '\0') {
     if (local_48 != false) {
       local_44 = local_44 + -1;
     }
     if (local_58 != false) {
-      bVar2 = bdByteBuffer::writeUInt32(local_50.m_ptr,(uint)param_2);
+      bVar2 = bdByteBuffer::writeUInt32(local_50.m_ptr,(uint)pawnChoices);
       local_58 = true;
       if (bVar2) goto LAB_1436430b7;
     }
     local_58 = false;
   }
 LAB_1436430b7:
-  if ((pbVar4 != (bdSerializable *)0x0) && (in_stack_00000028 != 0)) {
-    uVar5 = (ulonglong)in_stack_00000028;
+  if ((param != (bdSerializable *)0x0) && (in_stack_00000028 != 0)) {
+    uVar3 = (ulonglong)in_stack_00000028;
     do {
-      bdBufferParams::addSerializable((bdBufferParams *)local_68,pbVar4);
-      pbVar4 = (bdSerializable *)&pbVar4[1].field_0x8;
-      uVar5 = uVar5 - 1;
-    } while (uVar5 != 0);
+      bdBufferParams::addSerializable((bdBufferParams *)local_68,param);
+      param = (bdSerializable *)&param[1].field_0x8;
+      uVar3 = uVar3 - 1;
+    } while (uVar3 != 0);
   }
-  startTask(this,(bdReference<bdRemoteTask> *)pbVar3,(bdTaskParams *)local_68);
+  startTask(this,(bdReference<bdRemoteTask> *)remoteTask,(bdTaskParams *)local_68);
   bdTaskParams::~bdTaskParams((bdTaskParams *)local_68);
-  return (bdReference<bdRemoteTask>)pbVar3;
+  return (bdReference<bdRemoteTask>)remoteTask;
 }
 
 
@@ -4414,14 +4450,14 @@ LAB_1436430b7:
 
 bdReference<bdRemoteTask> __thiscall
 bdMarketplace::pawnItem
-          (bdMarketplace *this,char *param_1,uint param_2,bdMarketplacePawnChoice *param_3,
-          uchar param_4)
+          (bdMarketplace *this,char *clientTransactionId,uint itemID,
+          bdMarketplacePawnChoice *pawnChoices,uchar numPawnChoices)
 
 {
   char cVar1;
   bool bVar2;
-  bdSerializable *pbVar3;
-  ulonglong uVar4;
+  bdSerializable *param;
+  ulonglong uVar3;
   undefined4 in_register_00000084;
   undefined7 in_stack_00000029;
   byte in_stack_00000030;
@@ -4431,32 +4467,32 @@ bdMarketplace::pawnItem
   bool local_48;
   int local_44;
   
-  param_1[0] = '\0';
-  param_1[1] = '\0';
-  param_1[2] = '\0';
-  param_1[3] = '\0';
-  param_1[4] = '\0';
-  param_1[5] = '\0';
-  param_1[6] = '\0';
-  param_1[7] = '\0';
+  clientTransactionId[0] = '\0';
+  clientTransactionId[1] = '\0';
+  clientTransactionId[2] = '\0';
+  clientTransactionId[3] = '\0';
+  clientTransactionId[4] = '\0';
+  clientTransactionId[5] = '\0';
+  clientTransactionId[6] = '\0';
+  clientTransactionId[7] = '\0';
   bdTaskParams::bdTaskParams((bdTaskParams *)local_68,'P',0xc6,0x400,0xffff);
   bdTaskParams::addContext((bdTaskParams *)local_68,this->m_context);
   bdBufferParams::addString
-            ((bdBufferParams *)local_68,(char *)CONCAT44(in_register_00000084,param_2),0x19);
+            ((bdBufferParams *)local_68,(char *)CONCAT44(in_register_00000084,itemID),0x19);
   cVar1 = (**(code **)(local_68._0_8_ + 8))(local_68,4,1);
   if (cVar1 != '\0') {
     if (local_48 != false) {
       local_44 = local_44 + -1;
     }
     if (local_58 != false) {
-      bVar2 = bdByteBuffer::writeUInt32(local_50.m_ptr,(uint)param_3);
+      bVar2 = bdByteBuffer::writeUInt32(local_50.m_ptr,(uint)pawnChoices);
       local_58 = true;
       if (bVar2) goto LAB_14364321a;
     }
     local_58 = false;
   }
 LAB_14364321a:
-  uVar4 = (ulonglong)in_stack_00000030;
+  uVar3 = (ulonglong)in_stack_00000030;
   cVar1 = (**(code **)(local_68._0_8_ + 8))(local_68,4,1);
   if (cVar1 != '\0') {
     if (local_48 != false) {
@@ -4471,16 +4507,16 @@ LAB_14364321a:
   }
 LAB_14364325b:
   if (in_stack_00000030 != 0) {
-    pbVar3 = (bdSerializable *)CONCAT71(in_stack_00000029,param_4);
+    param = (bdSerializable *)CONCAT71(in_stack_00000029,numPawnChoices);
     do {
-      bdBufferParams::addSerializable((bdBufferParams *)local_68,pbVar3);
-      pbVar3 = (bdSerializable *)&pbVar3[1].field_0x8;
-      uVar4 = uVar4 - 1;
-    } while (uVar4 != 0);
+      bdBufferParams::addSerializable((bdBufferParams *)local_68,param);
+      param = (bdSerializable *)&param[1].field_0x8;
+      uVar3 = uVar3 - 1;
+    } while (uVar3 != 0);
   }
-  startTask(this,(bdReference<bdRemoteTask> *)param_1,(bdTaskParams *)local_68);
+  startTask(this,(bdReference<bdRemoteTask> *)clientTransactionId,(bdTaskParams *)local_68);
   bdTaskParams::~bdTaskParams((bdTaskParams *)local_68);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)clientTransactionId;
 }
 
 
@@ -4490,14 +4526,14 @@ LAB_14364325b:
 
 bdReference<bdRemoteTask> __thiscall
 bdMarketplace::pawnItems
-          (bdMarketplace *this,char *param_1,bdMarketplaceItemToPawn *param_2,uint param_3,
-          bdMarketplaceAuditLogResult *param_4)
+          (bdMarketplace *this,char *clientTransactionId,bdMarketplaceItemToPawn *itemsToPawn,
+          uint numItemsToPawn,bdMarketplaceAuditLogResult *result)
 
 {
   char cVar1;
   bool bVar2;
-  bdSerializable *pbVar3;
-  ulonglong uVar4;
+  bdSerializable *param;
+  ulonglong uVar3;
   undefined4 in_register_0000008c;
   undefined1 local_58 [16];
   bool local_48;
@@ -4508,38 +4544,38 @@ bdMarketplace::pawnItems
   bdTaskResult **local_20;
   uint local_18;
   
-  pbVar3 = (bdSerializable *)CONCAT44(in_register_0000008c,param_3);
-  param_1[0] = '\0';
-  param_1[1] = '\0';
-  param_1[2] = '\0';
-  param_1[3] = '\0';
-  param_1[4] = '\0';
-  param_1[5] = '\0';
-  param_1[6] = '\0';
-  param_1[7] = '\0';
+  param = (bdSerializable *)CONCAT44(in_register_0000008c,numItemsToPawn);
+  clientTransactionId[0] = '\0';
+  clientTransactionId[1] = '\0';
+  clientTransactionId[2] = '\0';
+  clientTransactionId[3] = '\0';
+  clientTransactionId[4] = '\0';
+  clientTransactionId[5] = '\0';
+  clientTransactionId[6] = '\0';
+  clientTransactionId[7] = '\0';
   bdTaskParams::bdTaskParams((bdTaskParams *)local_58,'P',199,0x400,0xffff);
   bdTaskParams::addContext((bdTaskParams *)local_58,this->m_context);
-  bdBufferParams::addString((bdBufferParams *)local_58,(char *)param_2,0x19);
+  bdBufferParams::addString((bdBufferParams *)local_58,(char *)itemsToPawn,0x19);
   cVar1 = (**(code **)(local_58._0_8_ + 8))(local_58,4,1);
-  uVar4 = (ulonglong)param_4 & 0xffffffff;
+  uVar3 = (ulonglong)result & 0xffffffff;
   if (cVar1 != '\0') {
     if (local_38 != false) {
       local_34 = local_34 + -1;
     }
     if (local_48 != false) {
-      bVar2 = bdByteBuffer::writeUInt32(local_40.m_ptr,(uint)param_4);
+      bVar2 = bdByteBuffer::writeUInt32(local_40.m_ptr,(uint)result);
       local_48 = true;
       if (bVar2) goto LAB_1436433da;
     }
     local_48 = false;
   }
 LAB_1436433da:
-  if ((uint)param_4 != 0) {
+  if ((uint)result != 0) {
     do {
-      bdBufferParams::addSerializable((bdBufferParams *)local_58,pbVar3);
-      pbVar3 = (bdSerializable *)&pbVar3[1].field_0x10;
-      uVar4 = uVar4 - 1;
-    } while (uVar4 != 0);
+      bdBufferParams::addSerializable((bdBufferParams *)local_58,param);
+      param = (bdSerializable *)&param[1].field_0x10;
+      uVar3 = uVar3 - 1;
+    } while (uVar3 != 0);
   }
   if ((local_28 == (bdTaskResult *)0x0) && (local_20 == (bdTaskResult **)0x0)) {
     local_18 = 1;
@@ -4551,9 +4587,9 @@ LAB_1436433da:
                  "bindResults() failed; only specify task result(s) destination ONCE per task.");
     local_48 = false;
   }
-  startTask(this,(bdReference<bdRemoteTask> *)param_1,(bdTaskParams *)local_58);
+  startTask(this,(bdReference<bdRemoteTask> *)clientTransactionId,(bdTaskParams *)local_58);
   bdTaskParams::~bdTaskParams((bdTaskParams *)local_58);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)clientTransactionId;
 }
 
 
@@ -4563,18 +4599,19 @@ LAB_1436433da:
 
 bdReference<bdRemoteTask> __thiscall
 bdMarketplace::purchaseOnSteamInitialize
-          (bdMarketplace *this,char *param_1,bdSteamOrderIdResult *param_2)
+          (bdMarketplace *this,char *transactionId,bdSteamOrderIdResult *result)
 
 {
-  bdUserAccountID *pbVar1;
+  bdUserAccountID *result_00;
   ulong64 local_res10;
   bdUserAccountID local_58;
   
   local_res10 = 0;
-  pbVar1 = bdUserAccountID::bdUserAccountID(&local_58,&local_res10);
+  result_00 = bdUserAccountID::bdUserAccountID(&local_58,&local_res10);
   purchaseOnSteamInitialize
-            (this,param_1,(uint)param_2,(bdUserAccountID *)0x0,(bdSteamOrderIdResult *)pbVar1);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+            (this,transactionId,(uint)result,(bdUserAccountID *)0x0,
+             (bdSteamOrderIdResult *)result_00);
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)transactionId;
 }
 
 
@@ -4584,19 +4621,19 @@ bdMarketplace::purchaseOnSteamInitialize
 
 bdReference<bdRemoteTask> __thiscall
 bdMarketplace::purchaseOnSteamInitialize
-          (bdMarketplace *this,char *param_1,uint param_2,bdSteamOrderIdResult *param_3)
+          (bdMarketplace *this,char *transactionId,uint fpSkuId,bdSteamOrderIdResult *result)
 
 {
-  bdUserAccountID *pbVar1;
+  bdUserAccountID *result_00;
   ulong64 local_res10;
   bdUserAccountID local_58;
   
   local_res10 = 0;
-  pbVar1 = bdUserAccountID::bdUserAccountID(&local_58,&local_res10);
+  result_00 = bdUserAccountID::bdUserAccountID(&local_58,&local_res10);
   purchaseOnSteamInitialize
-            (this,param_1,param_2,(bdUserAccountID *)((ulonglong)param_3 & 0xffffffff),
-             (bdSteamOrderIdResult *)pbVar1);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+            (this,transactionId,fpSkuId,(bdUserAccountID *)((ulonglong)result & 0xffffffff),
+             (bdSteamOrderIdResult *)result_00);
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)transactionId;
 }
 
 
@@ -4608,13 +4645,13 @@ bdMarketplace::purchaseOnSteamInitialize
 
 bdReference<bdRemoteTask> __thiscall
 bdMarketplace::purchaseOnSteamInitialize
-          (bdMarketplace *this,char *param_1,uint param_2,bdUserAccountID *param_3,
-          bdSteamOrderIdResult *param_4)
+          (bdMarketplace *this,char *transactionId,uint fpSkuId,bdUserAccountID *couponToWhom,
+          bdSteamOrderIdResult *result)
 
 {
   char cVar1;
   bool bVar2;
-  bdUserAccountID *pbVar3;
+  bdUserAccountID *userID;
   undefined4 in_register_00000084;
   longlong in_stack_00000030;
   undefined1 auStackY_1c8 [32];
@@ -4636,16 +4673,16 @@ bdMarketplace::purchaseOnSteamInitialize
   
   local_128[2] = 0xfffffffffffffffe;
   local_58 = __security_cookie ^ (ulonglong)auStackY_1c8;
-  local_108 = param_4;
-  param_1[0] = '\0';
-  param_1[1] = '\0';
-  param_1[2] = '\0';
-  param_1[3] = '\0';
-  param_1[4] = '\0';
-  param_1[5] = '\0';
-  param_1[6] = '\0';
-  param_1[7] = '\0';
-  local_110 = param_1;
+  local_108 = result;
+  transactionId[0] = '\0';
+  transactionId[1] = '\0';
+  transactionId[2] = '\0';
+  transactionId[3] = '\0';
+  transactionId[4] = '\0';
+  transactionId[5] = '\0';
+  transactionId[6] = '\0';
+  transactionId[7] = '\0';
+  local_110 = transactionId;
   bdHandleAssert(in_stack_00000030 != 0,"(result != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\deprecated\\bdmarketplacedeprecated.cpp"
                  ,"bdMarketplace::purchaseOnSteamInitialize",0x610,
@@ -4654,14 +4691,14 @@ bdMarketplace::purchaseOnSteamInitialize
   bdTaskParams::bdTaskParams((bdTaskParams *)local_178,'P','+',0x400,0xffff);
   bdTaskParams::addContext((bdTaskParams *)local_178,this->m_context);
   bdBufferParams::addString
-            ((bdBufferParams *)local_178,(char *)CONCAT44(in_register_00000084,param_2),0x19);
+            ((bdBufferParams *)local_178,(char *)CONCAT44(in_register_00000084,fpSkuId),0x19);
   cVar1 = (**(code **)(local_178._0_8_ + 8))(local_178,4,1);
   if (cVar1 != '\0') {
     if (local_158 != false) {
       local_154 = local_154 + -1;
     }
     if (local_168 != false) {
-      bVar2 = bdByteBuffer::writeUInt32(local_160.m_ptr,(uint)param_3);
+      bVar2 = bdByteBuffer::writeUInt32(local_160.m_ptr,(uint)couponToWhom);
       local_168 = true;
       if (bVar2) goto LAB_143644188;
     }
@@ -4673,14 +4710,14 @@ LAB_143644188:
   bdUserAccountID::bdUserAccountID((bdUserAccountID *)(local_c0 + 0x18),local_128);
   local_128[1] = 0;
   bdUserAccountID::bdUserAccountID((bdUserAccountID *)local_f8,local_128 + 1);
-  bVar2 = bdUserAccountID::operator==((bdUserAccountID *)param_4,(bdUserAccountID *)local_f8);
+  bVar2 = bdUserAccountID::operator==((bdUserAccountID *)result,(bdUserAccountID *)local_f8);
   bdUserAccountID::~bdUserAccountID((bdUserAccountID *)local_c0);
   bdReferencable::~bdReferencable((bdReferencable *)local_c0);
-  pbVar3 = (bdUserAccountID *)(local_c0 + 0x18);
+  userID = (bdUserAccountID *)(local_c0 + 0x18);
   if (!bVar2) {
-    pbVar3 = (bdUserAccountID *)param_4;
+    userID = (bdUserAccountID *)result;
   }
-  bdTaskParams::addContextUser((bdTaskParams *)local_178,pbVar3);
+  bdTaskParams::addContextUser((bdTaskParams *)local_178,userID);
   if ((local_148 == (bdTaskResult *)0x0) && (local_140 == (bdTaskResult **)0x0)) {
     local_138 = 1;
   }
@@ -4691,14 +4728,14 @@ LAB_143644188:
                  "bindResults() failed; only specify task result(s) destination ONCE per task.");
     local_168 = false;
   }
-  startTask(this,(bdReference<bdRemoteTask> *)param_1,(bdTaskParams *)local_178);
+  startTask(this,(bdReference<bdRemoteTask> *)transactionId,(bdTaskParams *)local_178);
   bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&local_70);
   bdReferencable::~bdReferencable(&local_70);
   bdTaskParams::~bdTaskParams((bdTaskParams *)local_178);
 LAB_143644293:
-  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&param_4[1].m_orderId);
-  bdReferencable::~bdReferencable((bdReferencable *)&param_4[1].m_orderId);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&result[1].m_orderId);
+  bdReferencable::~bdReferencable((bdReferencable *)&result[1].m_orderId);
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)transactionId;
 }
 
 
@@ -4708,15 +4745,15 @@ LAB_143644293:
 
 bdReference<bdRemoteTask> __thiscall
 bdMarketplace::purchaseOnSteamFinalize
-          (bdMarketplace *this,char *param_1,bdExchangeTransactionResult *param_2)
+          (bdMarketplace *this,char *transactionId,bdExchangeTransactionResult *result)
 
 {
   uint7 in_stack_ffffffffffffffe1;
   
   purchaseOnSteamFinalize
-            (this,param_1,(ulong64)param_2,0,false,
+            (this,transactionId,(ulong64)result,0,false,
              (bdExchangeTransactionResult *)((ulonglong)in_stack_ffffffffffffffe1 << 8));
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)transactionId;
 }
 
 
@@ -4726,8 +4763,8 @@ bdMarketplace::purchaseOnSteamFinalize
 
 bdReference<bdRemoteTask> __thiscall
 bdMarketplace::purchaseOnSteamFinalize
-          (bdMarketplace *this,char *param_1,ulong64 param_2,uint param_3,bool param_4,
-          bdExchangeTransactionResult *param_5)
+          (bdMarketplace *this,char *transactionId,ulong64 orderId,uint appId,bool isAuthorized,
+          bdExchangeTransactionResult *result)
 
 {
   char cVar1;
@@ -4744,31 +4781,31 @@ bdMarketplace::purchaseOnSteamFinalize
   bdTaskResult **local_30;
   uint local_28;
   
-  param_1[0] = '\0';
-  param_1[1] = '\0';
-  param_1[2] = '\0';
-  param_1[3] = '\0';
-  param_1[4] = '\0';
-  param_1[5] = '\0';
-  param_1[6] = '\0';
-  param_1[7] = '\0';
+  transactionId[0] = '\0';
+  transactionId[1] = '\0';
+  transactionId[2] = '\0';
+  transactionId[3] = '\0';
+  transactionId[4] = '\0';
+  transactionId[5] = '\0';
+  transactionId[6] = '\0';
+  transactionId[7] = '\0';
   bdHandleAssert(in_stack_00000038 != 0,"(result != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\deprecated\\bdmarketplacedeprecated.cpp"
                  ,"bdMarketplace::purchaseOnSteamFinalize",0x648,
                  "Cannot call purchaseOnSteamFinalize() with a NULL result");
   if (in_stack_00000038 == 0) {
-    return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+    return (bdReference<bdRemoteTask>)(bdRemoteTask *)transactionId;
   }
   bdTaskParams::bdTaskParams((bdTaskParams *)local_68,'P',',',0x400,0xffff);
   bdTaskParams::addContext((bdTaskParams *)local_68,this->m_context);
-  bdBufferParams::addString((bdBufferParams *)local_68,(char *)param_2,0x19);
+  bdBufferParams::addString((bdBufferParams *)local_68,(char *)orderId,0x19);
   cVar1 = (**(code **)(local_68._0_8_ + 8))(local_68,8,1);
   if (cVar1 != '\0') {
     if (local_48 != false) {
       local_44 = local_44 + -1;
     }
     if (local_58 != false) {
-      bVar2 = bdByteBuffer::writeUInt64(local_50.m_ptr,CONCAT44(in_register_0000008c,param_3));
+      bVar2 = bdByteBuffer::writeUInt64(local_50.m_ptr,CONCAT44(in_register_0000008c,appId));
       local_58 = true;
       if (bVar2) goto LAB_143643e14;
     }
@@ -4781,7 +4818,7 @@ LAB_143643e14:
       local_44 = local_44 + -1;
     }
     if (local_58 != false) {
-      bVar2 = bdByteBuffer::writeUInt32(local_50.m_ptr,_param_4);
+      bVar2 = bdByteBuffer::writeUInt32(local_50.m_ptr,_isAuthorized);
       local_58 = true;
       if (bVar2) goto LAB_143643e52;
     }
@@ -4794,7 +4831,7 @@ LAB_143643e52:
       local_44 = local_44 + -1;
     }
     if (local_58 != false) {
-      bVar2 = bdByteBuffer::writeBool(local_50.m_ptr,param_5._0_1_);
+      bVar2 = bdByteBuffer::writeBool(local_50.m_ptr,result._0_1_);
       local_58 = true;
       if (bVar2) goto LAB_143643e91;
     }
@@ -4811,9 +4848,9 @@ LAB_143643e91:
                  "bindResults() failed; only specify task result(s) destination ONCE per task.");
     local_58 = false;
   }
-  startTask(this,(bdReference<bdRemoteTask> *)param_1,(bdTaskParams *)local_68);
+  startTask(this,(bdReference<bdRemoteTask> *)transactionId,(bdTaskParams *)local_68);
   bdTaskParams::~bdTaskParams((bdTaskParams *)local_68);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)transactionId;
 }
 
 
@@ -4823,18 +4860,20 @@ LAB_143643e91:
 
 bdReference<bdRemoteTask> __thiscall
 bdMarketplace::steamProcessDurable
-          (bdMarketplace *this,char *param_1,uint param_2,bdExchangeTransactionResult *param_3)
+          (bdMarketplace *this,char *transactionId,uint durableAppId,
+          bdExchangeTransactionResult *result)
 
 {
-  bdUserAccountID *pbVar1;
+  bdUserAccountID *result_00;
   ulong64 local_res10;
   bdUserAccountID local_58;
   
   local_res10 = 0;
-  pbVar1 = bdUserAccountID::bdUserAccountID(&local_58,&local_res10);
-  steamProcessDurable(this,param_1,param_2,(bdUserAccountID *)((ulonglong)param_3 & 0xffffffff),
-                      (bdExchangeTransactionResult *)pbVar1);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  result_00 = bdUserAccountID::bdUserAccountID(&local_58,&local_res10);
+  steamProcessDurable(this,transactionId,durableAppId,
+                      (bdUserAccountID *)((ulonglong)result & 0xffffffff),
+                      (bdExchangeTransactionResult *)result_00);
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)transactionId;
 }
 
 
@@ -4846,13 +4885,13 @@ bdMarketplace::steamProcessDurable
 
 bdReference<bdRemoteTask> __thiscall
 bdMarketplace::steamProcessDurable
-          (bdMarketplace *this,char *param_1,uint param_2,bdUserAccountID *param_3,
-          bdExchangeTransactionResult *param_4)
+          (bdMarketplace *this,char *transactionId,uint durableAppId,bdUserAccountID *couponToWhom,
+          bdExchangeTransactionResult *result)
 
 {
   char cVar1;
   bool bVar2;
-  bdUserAccountID *pbVar3;
+  bdUserAccountID *userID;
   undefined4 in_register_00000084;
   longlong in_stack_00000030;
   undefined1 auStackY_1c8 [32];
@@ -4874,16 +4913,16 @@ bdMarketplace::steamProcessDurable
   
   local_128[2] = 0xfffffffffffffffe;
   local_58 = __security_cookie ^ (ulonglong)auStackY_1c8;
-  local_108 = param_4;
-  param_1[0] = '\0';
-  param_1[1] = '\0';
-  param_1[2] = '\0';
-  param_1[3] = '\0';
-  param_1[4] = '\0';
-  param_1[5] = '\0';
-  param_1[6] = '\0';
-  param_1[7] = '\0';
-  local_110 = param_1;
+  local_108 = result;
+  transactionId[0] = '\0';
+  transactionId[1] = '\0';
+  transactionId[2] = '\0';
+  transactionId[3] = '\0';
+  transactionId[4] = '\0';
+  transactionId[5] = '\0';
+  transactionId[6] = '\0';
+  transactionId[7] = '\0';
+  local_110 = transactionId;
   bdHandleAssert(in_stack_00000030 != 0,"(result != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\deprecated\\bdmarketplacedeprecated.cpp"
                  ,"bdMarketplace::steamProcessDurable",0x66e,
@@ -4892,14 +4931,14 @@ bdMarketplace::steamProcessDurable
   bdTaskParams::bdTaskParams((bdTaskParams *)local_178,'P','<',0x400,0xffff);
   bdTaskParams::addContext((bdTaskParams *)local_178,this->m_context);
   bdBufferParams::addString
-            ((bdBufferParams *)local_178,(char *)CONCAT44(in_register_00000084,param_2),0x19);
+            ((bdBufferParams *)local_178,(char *)CONCAT44(in_register_00000084,durableAppId),0x19);
   cVar1 = (**(code **)(local_178._0_8_ + 8))(local_178,4,1);
   if (cVar1 != '\0') {
     if (local_158 != false) {
       local_154 = local_154 + -1;
     }
     if (local_168 != false) {
-      bVar2 = bdByteBuffer::writeUInt32(local_160.m_ptr,(uint)param_3);
+      bVar2 = bdByteBuffer::writeUInt32(local_160.m_ptr,(uint)couponToWhom);
       local_168 = true;
       if (bVar2) goto LAB_143646ca8;
     }
@@ -4910,14 +4949,14 @@ LAB_143646ca8:
   bdUserAccountID::bdUserAccountID((bdUserAccountID *)(local_c0 + 0x18),local_128);
   local_128[1] = 0;
   bdUserAccountID::bdUserAccountID((bdUserAccountID *)local_f8,local_128 + 1);
-  bVar2 = bdUserAccountID::operator==((bdUserAccountID *)param_4,(bdUserAccountID *)local_f8);
+  bVar2 = bdUserAccountID::operator==((bdUserAccountID *)result,(bdUserAccountID *)local_f8);
   bdUserAccountID::~bdUserAccountID((bdUserAccountID *)local_c0);
   bdReferencable::~bdReferencable((bdReferencable *)local_c0);
-  pbVar3 = (bdUserAccountID *)(local_c0 + 0x18);
+  userID = (bdUserAccountID *)(local_c0 + 0x18);
   if (!bVar2) {
-    pbVar3 = (bdUserAccountID *)param_4;
+    userID = (bdUserAccountID *)result;
   }
-  bdTaskParams::addContextUser((bdTaskParams *)local_178,pbVar3);
+  bdTaskParams::addContextUser((bdTaskParams *)local_178,userID);
   if ((local_148 == (bdTaskResult *)0x0) && (local_140 == (bdTaskResult **)0x0)) {
     local_138 = 1;
   }
@@ -4928,14 +4967,14 @@ LAB_143646ca8:
                  "bindResults() failed; only specify task result(s) destination ONCE per task.");
     local_168 = false;
   }
-  startTask(this,(bdReference<bdRemoteTask> *)param_1,(bdTaskParams *)local_178);
+  startTask(this,(bdReference<bdRemoteTask> *)transactionId,(bdTaskParams *)local_178);
   bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&local_70);
   bdReferencable::~bdReferencable(&local_70);
   bdTaskParams::~bdTaskParams((bdTaskParams *)local_178);
 LAB_143646d9c:
-  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&param_4->field_0x38);
-  bdReferencable::~bdReferencable((bdReferencable *)&param_4->field_0x38);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&result->field_0x38);
+  bdReferencable::~bdReferencable((bdReferencable *)&result->field_0x38);
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)transactionId;
 }
 
 
@@ -4945,7 +4984,8 @@ LAB_143646d9c:
 
 bdReference<bdRemoteTask> __thiscall
 bdMarketplace::steamRevokeProduct
-          (bdMarketplace *this,char *param_1,uint param_2,bdExchangeRevokeResult *param_3)
+          (bdMarketplace *this,char *transactionId,uint durableAppId,
+          bdExchangeRevokeResult *revokeResult)
 
 {
   char cVar1;
@@ -4961,32 +5001,32 @@ bdMarketplace::steamRevokeProduct
   bdTaskResult **local_30;
   uint local_28;
   
-  param_1[0] = '\0';
-  param_1[1] = '\0';
-  param_1[2] = '\0';
-  param_1[3] = '\0';
-  param_1[4] = '\0';
-  param_1[5] = '\0';
-  param_1[6] = '\0';
-  param_1[7] = '\0';
+  transactionId[0] = '\0';
+  transactionId[1] = '\0';
+  transactionId[2] = '\0';
+  transactionId[3] = '\0';
+  transactionId[4] = '\0';
+  transactionId[5] = '\0';
+  transactionId[6] = '\0';
+  transactionId[7] = '\0';
   bdHandleAssert(in_stack_00000028 != 0,"(revokeResult != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\deprecated\\bdmarketplacedeprecated.cpp"
                  ,"bdMarketplace::steamRevokeProduct",0x690,
                  "Cannot call steamRevokeProduct() with a NULL result");
   if (in_stack_00000028 == 0) {
-    return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+    return (bdReference<bdRemoteTask>)(bdRemoteTask *)transactionId;
   }
   bdTaskParams::bdTaskParams((bdTaskParams *)local_68,'P','>',0x400,0xffff);
   bdTaskParams::addContext((bdTaskParams *)local_68,this->m_context);
   bdBufferParams::addString
-            ((bdBufferParams *)local_68,(char *)CONCAT44(in_register_00000084,param_2),0x19);
+            ((bdBufferParams *)local_68,(char *)CONCAT44(in_register_00000084,durableAppId),0x19);
   cVar1 = (**(code **)(local_68._0_8_ + 8))(local_68,4,1);
   if (cVar1 != '\0') {
     if (local_48 != false) {
       local_44 = local_44 + -1;
     }
     if (local_58 != false) {
-      bVar2 = bdByteBuffer::writeUInt32(local_50.m_ptr,(uint)param_3);
+      bVar2 = bdByteBuffer::writeUInt32(local_50.m_ptr,(uint)revokeResult);
       local_58 = true;
       if (bVar2) goto LAB_143646f7b;
     }
@@ -5003,9 +5043,9 @@ LAB_143646f7b:
                  "bindResults() failed; only specify task result(s) destination ONCE per task.");
     local_58 = false;
   }
-  startTask(this,(bdReference<bdRemoteTask> *)param_1,(bdTaskParams *)local_68);
+  startTask(this,(bdReference<bdRemoteTask> *)transactionId,(bdTaskParams *)local_68);
   bdTaskParams::~bdTaskParams((bdTaskParams *)local_68);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)transactionId;
 }
 
 
@@ -5015,19 +5055,20 @@ LAB_143646f7b:
 
 bdReference<bdRemoteTask> __thiscall
 bdMarketplace::psnProcessProduct
-          (bdMarketplace *this,char *param_1,char *param_2,char *param_3,char *param_4,
-          bdExchangeTransactionResult *param_5)
+          (bdMarketplace *this,char *transactionId,char *npTitleID,char *npAuthCode,
+          char *npEntitlementId,bdExchangeTransactionResult *transactionResult)
 
 {
-  bdUserAccountID *pbVar1;
+  bdUserAccountID *transactionResult_00;
   ulong64 local_res10;
   bdUserAccountID local_58;
   
   local_res10 = 0;
-  pbVar1 = bdUserAccountID::bdUserAccountID(&local_58,&local_res10);
-  psnProcessProduct(this,param_1,param_2,param_3,param_4,(bdUserAccountID *)param_5,
-                    (bdExchangeTransactionResult *)pbVar1);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  transactionResult_00 = bdUserAccountID::bdUserAccountID(&local_58,&local_res10);
+  psnProcessProduct(this,transactionId,npTitleID,npAuthCode,npEntitlementId,
+                    (bdUserAccountID *)transactionResult,
+                    (bdExchangeTransactionResult *)transactionResult_00);
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)transactionId;
 }
 
 
@@ -5039,8 +5080,9 @@ bdMarketplace::psnProcessProduct
 
 bdReference<bdRemoteTask> __thiscall
 bdMarketplace::psnProcessProduct
-          (bdMarketplace *this,char *param_1,char *param_2,char *param_3,char *param_4,
-          bdUserAccountID *param_5,bdExchangeTransactionResult *param_6)
+          (bdMarketplace *this,char *transactionId,char *npTitleID,char *npAuthCode,
+          char *npEntitlementId,bdUserAccountID *couponToWhom,
+          bdExchangeTransactionResult *transactionResult)
 
 {
   bool bVar1;
@@ -5059,26 +5101,26 @@ bdMarketplace::psnProcessProduct
   
   local_c8 = 0xfffffffffffffffe;
   local_58 = __security_cookie ^ (ulonglong)auStackY_168;
-  local_b8 = param_6;
-  param_1[0] = '\0';
-  param_1[1] = '\0';
-  param_1[2] = '\0';
-  param_1[3] = '\0';
-  param_1[4] = '\0';
-  param_1[5] = '\0';
-  param_1[6] = '\0';
-  param_1[7] = '\0';
-  local_120 = param_3;
-  local_c0 = param_1;
-  bdHandleAssert(param_2 != (char *)0x0,"(transactionId != BD_NULL)",
+  local_b8 = transactionResult;
+  transactionId[0] = '\0';
+  transactionId[1] = '\0';
+  transactionId[2] = '\0';
+  transactionId[3] = '\0';
+  transactionId[4] = '\0';
+  transactionId[5] = '\0';
+  transactionId[6] = '\0';
+  transactionId[7] = '\0';
+  local_120 = npAuthCode;
+  local_c0 = transactionId;
+  bdHandleAssert(npTitleID != (char *)0x0,"(transactionId != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\deprecated\\bdmarketplacedeprecated.cpp"
                  ,"bdMarketplace::psnProcessProduct",0x6b8,
                  "Cannot call psnProcessProduct() with a NULL transactionId");
-  bdHandleAssert(param_4 != (char *)0x0,"(npAuthCode != BD_NULL)",
+  bdHandleAssert(npEntitlementId != (char *)0x0,"(npAuthCode != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\deprecated\\bdmarketplacedeprecated.cpp"
                  ,"bdMarketplace::psnProcessProduct",0x6b9,
                  "Cannot call psnProcessProduct() with a NULL npAuthCode");
-  bdHandleAssert(param_5 != (bdUserAccountID *)0x0,"(npEntitlementId != BD_NULL)",
+  bdHandleAssert(couponToWhom != (bdUserAccountID *)0x0,"(npEntitlementId != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\deprecated\\bdmarketplacedeprecated.cpp"
                  ,"bdMarketplace::psnProcessProduct",0x6ba,
                  "Cannot call psnProcessProduct() with a NULL npEntitlementId");
@@ -5086,17 +5128,18 @@ bdMarketplace::psnProcessProduct
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\deprecated\\bdmarketplacedeprecated.cpp"
                  ,"bdMarketplace::psnProcessProduct",0x6bb,
                  "Cannot call psnProcessProduct() with a NULL transactionResult");
-  if ((((param_2 != (char *)0x0) && (param_4 != (char *)0x0)) && (param_5 != (bdUserAccountID *)0x0)
-      ) && (in_stack_00000040 != 0)) {
+  if ((((npTitleID != (char *)0x0) && (npEntitlementId != (char *)0x0)) &&
+      (couponToWhom != (bdUserAccountID *)0x0)) && (in_stack_00000040 != 0)) {
     bdTaskParams::bdTaskParams((bdTaskParams *)local_118,'P','-',0x400,0xffff);
     bdTaskParams::addContext((bdTaskParams *)local_118,this->m_context);
-    bdBufferParams::addString((bdBufferParams *)local_118,param_2,0x19);
+    bdBufferParams::addString((bdBufferParams *)local_118,npTitleID,0x19);
     bdBufferParams::addString((bdBufferParams *)local_118,local_120,0xd);
-    bdBufferParams::addString((bdBufferParams *)local_118,param_4,7);
-    bdBufferParams::addString((bdBufferParams *)local_118,(char *)param_5,0x11);
+    bdBufferParams::addString((bdBufferParams *)local_118,npEntitlementId,7);
+    bdBufferParams::addString((bdBufferParams *)local_118,(char *)couponToWhom,0x11);
     local_120 = (char *)0x0;
     bdUserAccountID::bdUserAccountID((bdUserAccountID *)local_a8,(ulong64 *)&local_120);
-    bVar1 = bdUserAccountID::operator==((bdUserAccountID *)param_6,(bdUserAccountID *)local_a8);
+    bVar1 = bdUserAccountID::operator==
+                      ((bdUserAccountID *)transactionResult,(bdUserAccountID *)local_a8);
     bdUserAccountID::~bdUserAccountID((bdUserAccountID *)(local_a8 + 0x38));
     bdReferencable::~bdReferencable((bdReferencable *)(local_a8 + 0x38));
     if (bVar1) {
@@ -5104,7 +5147,7 @@ bdMarketplace::psnProcessProduct
       bdBufferParams::addNAN((bdBufferParams *)local_118);
     }
     else {
-      bdTaskParams::addContextUser((bdTaskParams *)local_118,(bdUserAccountID *)param_6);
+      bdTaskParams::addContextUser((bdTaskParams *)local_118,(bdUserAccountID *)transactionResult);
     }
     if ((local_e8 == (bdTaskResult *)0x0) && (local_e0 == (bdTaskResult **)0x0)) {
       local_d8 = 1;
@@ -5116,12 +5159,12 @@ bdMarketplace::psnProcessProduct
                    "bindResults() failed; only specify task result(s) destination ONCE per task.");
       local_118[0x10] = false;
     }
-    startTask(this,(bdReference<bdRemoteTask> *)param_1,(bdTaskParams *)local_118);
+    startTask(this,(bdReference<bdRemoteTask> *)transactionId,(bdTaskParams *)local_118);
     bdTaskParams::~bdTaskParams((bdTaskParams *)local_118);
   }
-  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&param_6->field_0x38);
-  bdReferencable::~bdReferencable((bdReferencable *)&param_6->field_0x38);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&transactionResult->field_0x38);
+  bdReferencable::~bdReferencable((bdReferencable *)&transactionResult->field_0x38);
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)transactionId;
 }
 
 
@@ -5131,8 +5174,8 @@ bdMarketplace::psnProcessProduct
 
 bdReference<bdRemoteTask> __thiscall
 bdMarketplace::psnRevokeProduct
-          (bdMarketplace *this,char *param_1,char *param_2,char *param_3,char *param_4,
-          bdExchangeRevokeResult *param_5)
+          (bdMarketplace *this,char *transactionId,char *npTitleID,char *npAuthCode,
+          char *npEntitlementId,bdExchangeRevokeResult *revokeResult)
 
 {
   longlong in_stack_00000038;
@@ -5141,23 +5184,23 @@ bdMarketplace::psnRevokeProduct
   bdTaskResult **local_30;
   uint local_28;
   
-  param_1[0] = '\0';
-  param_1[1] = '\0';
-  param_1[2] = '\0';
-  param_1[3] = '\0';
-  param_1[4] = '\0';
-  param_1[5] = '\0';
-  param_1[6] = '\0';
-  param_1[7] = '\0';
-  bdHandleAssert(param_2 != (char *)0x0,"(transactionId != BD_NULL)",
+  transactionId[0] = '\0';
+  transactionId[1] = '\0';
+  transactionId[2] = '\0';
+  transactionId[3] = '\0';
+  transactionId[4] = '\0';
+  transactionId[5] = '\0';
+  transactionId[6] = '\0';
+  transactionId[7] = '\0';
+  bdHandleAssert(npTitleID != (char *)0x0,"(transactionId != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\deprecated\\bdmarketplacedeprecated.cpp"
                  ,"bdMarketplace::psnRevokeProduct",0x6e1,
                  "Cannot call psnProcessProduct() with a NULL transactionId");
-  bdHandleAssert(param_4 != (char *)0x0,"(npAuthCode != BD_NULL)",
+  bdHandleAssert(npEntitlementId != (char *)0x0,"(npAuthCode != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\deprecated\\bdmarketplacedeprecated.cpp"
                  ,"bdMarketplace::psnRevokeProduct",0x6e2,
                  "Cannot call psnProcessProduct() with a NULL npAuthCode");
-  bdHandleAssert(param_5 != (bdExchangeRevokeResult *)0x0,"(npEntitlementId != BD_NULL)",
+  bdHandleAssert(revokeResult != (bdExchangeRevokeResult *)0x0,"(npEntitlementId != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\deprecated\\bdmarketplacedeprecated.cpp"
                  ,"bdMarketplace::psnRevokeProduct",0x6e3,
                  "Cannot call psnProcessProduct() with a NULL npEntitlementId");
@@ -5165,14 +5208,14 @@ bdMarketplace::psnRevokeProduct
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\deprecated\\bdmarketplacedeprecated.cpp"
                  ,"bdMarketplace::psnRevokeProduct",0x6e4,
                  "Cannot call psnProcessProduct() with a NULL revokeResult");
-  if ((((param_2 != (char *)0x0) && (param_4 != (char *)0x0)) &&
-      (param_5 != (bdExchangeRevokeResult *)0x0)) && (in_stack_00000038 != 0)) {
+  if ((((npTitleID != (char *)0x0) && (npEntitlementId != (char *)0x0)) &&
+      (revokeResult != (bdExchangeRevokeResult *)0x0)) && (in_stack_00000038 != 0)) {
     bdTaskParams::bdTaskParams((bdTaskParams *)local_68,'P','=',0x400,0xffff);
     bdTaskParams::addContext((bdTaskParams *)local_68,this->m_context);
-    bdBufferParams::addString((bdBufferParams *)local_68,param_2,0x19);
-    bdBufferParams::addString((bdBufferParams *)local_68,param_3,0xd);
-    bdBufferParams::addString((bdBufferParams *)local_68,param_4,7);
-    bdBufferParams::addString((bdBufferParams *)local_68,(char *)param_5,0x11);
+    bdBufferParams::addString((bdBufferParams *)local_68,npTitleID,0x19);
+    bdBufferParams::addString((bdBufferParams *)local_68,npAuthCode,0xd);
+    bdBufferParams::addString((bdBufferParams *)local_68,npEntitlementId,7);
+    bdBufferParams::addString((bdBufferParams *)local_68,(char *)revokeResult,0x11);
     if ((local_38 == (bdTaskResult *)0x0) && (local_30 == (bdTaskResult **)0x0)) {
       local_28 = 1;
     }
@@ -5183,10 +5226,10 @@ bdMarketplace::psnRevokeProduct
                    "bindResults() failed; only specify task result(s) destination ONCE per task.");
       local_68[0x10] = false;
     }
-    startTask(this,(bdReference<bdRemoteTask> *)param_1,(bdTaskParams *)local_68);
+    startTask(this,(bdReference<bdRemoteTask> *)transactionId,(bdTaskParams *)local_68);
     bdTaskParams::~bdTaskParams((bdTaskParams *)local_68);
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)transactionId;
 }
 
 
@@ -5196,18 +5239,20 @@ bdMarketplace::psnRevokeProduct
 
 bdReference<bdRemoteTask> __thiscall
 bdMarketplace::xbox360ProcessProduct
-          (bdMarketplace *this,char *param_1,char *param_2,bdExchangeTransactionResult *param_3)
+          (bdMarketplace *this,char *transactionId,char *offerId,
+          bdExchangeTransactionResult *transactionResult)
 
 {
-  bdUserAccountID *pbVar1;
+  bdUserAccountID *transactionResult_00;
   ulong64 local_res10;
   bdUserAccountID local_58;
   
   local_res10 = 0;
-  pbVar1 = bdUserAccountID::bdUserAccountID(&local_58,&local_res10);
+  transactionResult_00 = bdUserAccountID::bdUserAccountID(&local_58,&local_res10);
   xbox360ProcessProduct
-            (this,param_1,param_2,(bdUserAccountID *)param_3,(bdExchangeTransactionResult *)pbVar1);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+            (this,transactionId,offerId,(bdUserAccountID *)transactionResult,
+             (bdExchangeTransactionResult *)transactionResult_00);
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)transactionId;
 }
 
 
@@ -5219,8 +5264,8 @@ bdMarketplace::xbox360ProcessProduct
 
 bdReference<bdRemoteTask> __thiscall
 bdMarketplace::xbox360ProcessProduct
-          (bdMarketplace *this,char *param_1,char *param_2,bdUserAccountID *param_3,
-          bdExchangeTransactionResult *param_4)
+          (bdMarketplace *this,char *transactionId,char *offerId,bdUserAccountID *couponToWhom,
+          bdExchangeTransactionResult *transactionResult)
 
 {
   bool bVar1;
@@ -5239,21 +5284,21 @@ bdMarketplace::xbox360ProcessProduct
   
   local_b8 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStackY_158;
-  local_a8 = param_4;
-  param_1[0] = '\0';
-  param_1[1] = '\0';
-  param_1[2] = '\0';
-  param_1[3] = '\0';
-  param_1[4] = '\0';
-  param_1[5] = '\0';
-  param_1[6] = '\0';
-  param_1[7] = '\0';
-  local_b0 = param_1;
-  bdHandleAssert(param_2 != (char *)0x0,"(transactionId != BD_NULL)",
+  local_a8 = transactionResult;
+  transactionId[0] = '\0';
+  transactionId[1] = '\0';
+  transactionId[2] = '\0';
+  transactionId[3] = '\0';
+  transactionId[4] = '\0';
+  transactionId[5] = '\0';
+  transactionId[6] = '\0';
+  transactionId[7] = '\0';
+  local_b0 = transactionId;
+  bdHandleAssert(offerId != (char *)0x0,"(transactionId != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\deprecated\\bdmarketplacedeprecated.cpp"
                  ,"bdMarketplace::xbox360ProcessProduct",0x709,
                  "Cannot call xbox360ProcessProduct() with a NULL transactionId");
-  bdHandleAssert(param_3 != (bdUserAccountID *)0x0,"(offerId != BD_NULL)",
+  bdHandleAssert(couponToWhom != (bdUserAccountID *)0x0,"(offerId != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\deprecated\\bdmarketplacedeprecated.cpp"
                  ,"bdMarketplace::xbox360ProcessProduct",0x70a,
                  "Cannot call xbox360ProcessProduct() with a NULL offerId");
@@ -5261,15 +5306,16 @@ bdMarketplace::xbox360ProcessProduct
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\deprecated\\bdmarketplacedeprecated.cpp"
                  ,"bdMarketplace::xbox360ProcessProduct",0x70b,
                  "Cannot call xbox360ProcessProduct() with a NULL transactionResult");
-  if (((param_2 != (char *)0x0) && (param_3 != (bdUserAccountID *)0x0)) && (in_stack_00000030 != 0))
-  {
+  if (((offerId != (char *)0x0) && (couponToWhom != (bdUserAccountID *)0x0)) &&
+     (in_stack_00000030 != 0)) {
     bdTaskParams::bdTaskParams((bdTaskParams *)local_108,'P','0',0x400,0xffff);
     bdTaskParams::addContext((bdTaskParams *)local_108,this->m_context);
-    bdBufferParams::addString((bdBufferParams *)local_108,param_2,0x19);
-    bdBufferParams::addString((bdBufferParams *)local_108,(char *)param_3,0x25);
+    bdBufferParams::addString((bdBufferParams *)local_108,offerId,0x19);
+    bdBufferParams::addString((bdBufferParams *)local_108,(char *)couponToWhom,0x25);
     local_110 = 0;
     bdUserAccountID::bdUserAccountID((bdUserAccountID *)local_98,&local_110);
-    bVar1 = bdUserAccountID::operator==((bdUserAccountID *)param_4,(bdUserAccountID *)local_98);
+    bVar1 = bdUserAccountID::operator==
+                      ((bdUserAccountID *)transactionResult,(bdUserAccountID *)local_98);
     bdUserAccountID::~bdUserAccountID((bdUserAccountID *)(local_98 + 0x38));
     bdReferencable::~bdReferencable((bdReferencable *)(local_98 + 0x38));
     if (bVar1) {
@@ -5277,7 +5323,7 @@ bdMarketplace::xbox360ProcessProduct
       bdBufferParams::addNAN((bdBufferParams *)local_108);
     }
     else {
-      bdTaskParams::addContextUser((bdTaskParams *)local_108,(bdUserAccountID *)param_4);
+      bdTaskParams::addContextUser((bdTaskParams *)local_108,(bdUserAccountID *)transactionResult);
     }
     if ((local_d8 == (bdTaskResult *)0x0) && (local_d0 == (bdTaskResult **)0x0)) {
       local_c8 = 1;
@@ -5289,12 +5335,12 @@ bdMarketplace::xbox360ProcessProduct
                    "bindResults() failed; only specify task result(s) destination ONCE per task.");
       local_108[0x10] = false;
     }
-    startTask(this,(bdReference<bdRemoteTask> *)param_1,(bdTaskParams *)local_108);
+    startTask(this,(bdReference<bdRemoteTask> *)transactionId,(bdTaskParams *)local_108);
     bdTaskParams::~bdTaskParams((bdTaskParams *)local_108);
   }
-  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&param_4->field_0x38);
-  bdReferencable::~bdReferencable((bdReferencable *)&param_4->field_0x38);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&transactionResult->field_0x38);
+  bdReferencable::~bdReferencable((bdReferencable *)&transactionResult->field_0x38);
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)transactionId;
 }
 
 
@@ -5304,7 +5350,8 @@ bdMarketplace::xbox360ProcessProduct
 
 bdReference<bdRemoteTask> __thiscall
 bdMarketplace::xbox360RevokeProduct
-          (bdMarketplace *this,char *param_1,char *param_2,bdExchangeRevokeResult *param_3)
+          (bdMarketplace *this,char *transactionId,char *offerId,
+          bdExchangeRevokeResult *revokeResult)
 
 {
   longlong in_stack_00000028;
@@ -5313,19 +5360,19 @@ bdMarketplace::xbox360RevokeProduct
   bdTaskResult **local_30;
   uint local_28;
   
-  param_1[0] = '\0';
-  param_1[1] = '\0';
-  param_1[2] = '\0';
-  param_1[3] = '\0';
-  param_1[4] = '\0';
-  param_1[5] = '\0';
-  param_1[6] = '\0';
-  param_1[7] = '\0';
-  bdHandleAssert(param_2 != (char *)0x0,"(transactionId != BD_NULL)",
+  transactionId[0] = '\0';
+  transactionId[1] = '\0';
+  transactionId[2] = '\0';
+  transactionId[3] = '\0';
+  transactionId[4] = '\0';
+  transactionId[5] = '\0';
+  transactionId[6] = '\0';
+  transactionId[7] = '\0';
+  bdHandleAssert(offerId != (char *)0x0,"(transactionId != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\deprecated\\bdmarketplacedeprecated.cpp"
                  ,"bdMarketplace::xbox360RevokeProduct",0x72f,
                  "Cannot call xbox360RevokeProduct() with a NULL transactionId");
-  bdHandleAssert(param_3 != (bdExchangeRevokeResult *)0x0,"(offerId != BD_NULL)",
+  bdHandleAssert(revokeResult != (bdExchangeRevokeResult *)0x0,"(offerId != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\deprecated\\bdmarketplacedeprecated.cpp"
                  ,"bdMarketplace::xbox360RevokeProduct",0x730,
                  "Cannot call xbox360RevokeProduct() with a NULL offerId");
@@ -5333,12 +5380,12 @@ bdMarketplace::xbox360RevokeProduct
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\deprecated\\bdmarketplacedeprecated.cpp"
                  ,"bdMarketplace::xbox360RevokeProduct",0x731,
                  "Cannot call xbox360RevokeProduct() with a NULL revokeResult");
-  if (((param_2 != (char *)0x0) && (param_3 != (bdExchangeRevokeResult *)0x0)) &&
+  if (((offerId != (char *)0x0) && (revokeResult != (bdExchangeRevokeResult *)0x0)) &&
      (in_stack_00000028 != 0)) {
     bdTaskParams::bdTaskParams((bdTaskParams *)local_68,'P','@',0x400,0xffff);
     bdTaskParams::addContext((bdTaskParams *)local_68,this->m_context);
-    bdBufferParams::addString((bdBufferParams *)local_68,param_2,0x19);
-    bdBufferParams::addString((bdBufferParams *)local_68,(char *)param_3,0x25);
+    bdBufferParams::addString((bdBufferParams *)local_68,offerId,0x19);
+    bdBufferParams::addString((bdBufferParams *)local_68,(char *)revokeResult,0x25);
     if ((local_38 == (bdTaskResult *)0x0) && (local_30 == (bdTaskResult **)0x0)) {
       local_28 = 1;
     }
@@ -5349,10 +5396,10 @@ bdMarketplace::xbox360RevokeProduct
                    "bindResults() failed; only specify task result(s) destination ONCE per task.");
       local_68[0x10] = false;
     }
-    startTask(this,(bdReference<bdRemoteTask> *)param_1,(bdTaskParams *)local_68);
+    startTask(this,(bdReference<bdRemoteTask> *)transactionId,(bdTaskParams *)local_68);
     bdTaskParams::~bdTaskParams((bdTaskParams *)local_68);
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)transactionId;
 }
 
 
@@ -5362,20 +5409,21 @@ bdMarketplace::xbox360RevokeProduct
 
 bdReference<bdRemoteTask> __thiscall
 bdMarketplace::xboxOneTransferConsumable
-          (bdMarketplace *this,char *param_1,char *param_2,char *param_3,char *param_4,
-          bdExchangeTransactionResult *param_5)
+          (bdMarketplace *this,char *transactionId,char *delegationToken,char *consumablePath,
+          char *productID,bdExchangeTransactionResult *transactionResult)
 
 {
-  bdUserAccountID *pbVar1;
+  bdUserAccountID *transactionResult_00;
   ulong64 local_res10;
   bdUserAccountID local_58;
   
   local_res10 = 0;
-  pbVar1 = bdUserAccountID::bdUserAccountID(&local_58,&local_res10);
+  transactionResult_00 = bdUserAccountID::bdUserAccountID(&local_58,&local_res10);
   xboxOneTransferConsumable
-            (this,param_1,param_2,param_3,param_4,(bdUserAccountID *)param_5,
-             (bdExchangeTransactionResult *)pbVar1);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+            (this,transactionId,delegationToken,consumablePath,productID,
+             (bdUserAccountID *)transactionResult,
+             (bdExchangeTransactionResult *)transactionResult_00);
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)transactionId;
 }
 
 
@@ -5387,8 +5435,9 @@ bdMarketplace::xboxOneTransferConsumable
 
 bdReference<bdRemoteTask> __thiscall
 bdMarketplace::xboxOneTransferConsumable
-          (bdMarketplace *this,char *param_1,char *param_2,char *param_3,char *param_4,
-          bdUserAccountID *param_5,bdExchangeTransactionResult *param_6)
+          (bdMarketplace *this,char *transactionId,char *delegationToken,char *consumablePath,
+          char *productID,bdUserAccountID *couponToWhom,
+          bdExchangeTransactionResult *transactionResult)
 
 {
   bool bVar1;
@@ -5408,31 +5457,31 @@ bdMarketplace::xboxOneTransferConsumable
   
   local_c8 = 0xfffffffffffffffe;
   local_58 = __security_cookie ^ (ulonglong)auStackY_168;
-  local_b8 = param_6;
-  param_1[0] = '\0';
-  param_1[1] = '\0';
-  param_1[2] = '\0';
-  param_1[3] = '\0';
-  param_1[4] = '\0';
-  param_1[5] = '\0';
-  param_1[6] = '\0';
-  param_1[7] = '\0';
+  local_b8 = transactionResult;
+  transactionId[0] = '\0';
+  transactionId[1] = '\0';
+  transactionId[2] = '\0';
+  transactionId[3] = '\0';
+  transactionId[4] = '\0';
+  transactionId[5] = '\0';
+  transactionId[6] = '\0';
+  transactionId[7] = '\0';
   local_120 = 1;
-  local_128 = param_2;
-  local_c0 = param_1;
-  bdHandleAssert(param_2 != (char *)0x0,"(transactionId != BD_NULL)",
+  local_128 = delegationToken;
+  local_c0 = transactionId;
+  bdHandleAssert(delegationToken != (char *)0x0,"(transactionId != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\deprecated\\bdmarketplacedeprecated.cpp"
                  ,"bdMarketplace::xboxOneTransferConsumable",0x75e,
                  "Cannot call xboxOneTransferConsumable() with a NULL transactionId");
-  bdHandleAssert(param_3 != (char *)0x0,"(delegationToken != BD_NULL)",
+  bdHandleAssert(consumablePath != (char *)0x0,"(delegationToken != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\deprecated\\bdmarketplacedeprecated.cpp"
                  ,"bdMarketplace::xboxOneTransferConsumable",0x75f,
                  "Cannot call xboxOneTransferConsumable() with a NULL delegationToken");
-  bdHandleAssert(param_4 != (char *)0x0,"(consumablePath != BD_NULL)",
+  bdHandleAssert(productID != (char *)0x0,"(consumablePath != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\deprecated\\bdmarketplacedeprecated.cpp"
                  ,"bdMarketplace::xboxOneTransferConsumable",0x760,
                  "Cannot call xboxOneTransferConsumable() with a NULL consumablePath");
-  bdHandleAssert(param_5 != (bdUserAccountID *)0x0,"(productID != BD_NULL)",
+  bdHandleAssert(couponToWhom != (bdUserAccountID *)0x0,"(productID != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\deprecated\\bdmarketplacedeprecated.cpp"
                  ,"bdMarketplace::xboxOneTransferConsumable",0x761,
                  "Cannot call xboxOneTransferConsumable() with a NULL productID");
@@ -5440,17 +5489,18 @@ bdMarketplace::xboxOneTransferConsumable
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\deprecated\\bdmarketplacedeprecated.cpp"
                  ,"bdMarketplace::xboxOneTransferConsumable",0x762,
                  "Cannot call xboxOneTransferConsumable() with a NULL transactionResult");
-  if ((((local_128 != (char *)0x0) && (param_3 != (char *)0x0)) && (param_4 != (char *)0x0)) &&
-     ((param_5 != (bdUserAccountID *)0x0 && (in_stack_00000040 != 0)))) {
+  if ((((local_128 != (char *)0x0) && (consumablePath != (char *)0x0)) && (productID != (char *)0x0)
+      ) && ((couponToWhom != (bdUserAccountID *)0x0 && (in_stack_00000040 != 0)))) {
     bdTaskParams::bdTaskParams((bdTaskParams *)local_118,'P','.',0x400,0xffff);
     bdTaskParams::addContext((bdTaskParams *)local_118,this->m_context);
     bdBufferParams::addString((bdBufferParams *)local_118,local_128,0x19);
-    bdBufferParams::addString((bdBufferParams *)local_118,param_3,0x2000);
-    bdBufferParams::addString((bdBufferParams *)local_118,param_4,0x80);
-    bdBufferParams::addString((bdBufferParams *)local_118,(char *)param_5,0x25);
+    bdBufferParams::addString((bdBufferParams *)local_118,consumablePath,0x2000);
+    bdBufferParams::addString((bdBufferParams *)local_118,productID,0x80);
+    bdBufferParams::addString((bdBufferParams *)local_118,(char *)couponToWhom,0x25);
     local_128 = (char *)0x0;
     bdUserAccountID::bdUserAccountID((bdUserAccountID *)local_a8,(ulong64 *)&local_128);
-    bVar1 = bdUserAccountID::operator==((bdUserAccountID *)param_6,(bdUserAccountID *)local_a8);
+    bVar1 = bdUserAccountID::operator==
+                      ((bdUserAccountID *)transactionResult,(bdUserAccountID *)local_a8);
     bdUserAccountID::~bdUserAccountID((bdUserAccountID *)(local_a8 + 0x38));
     bdReferencable::~bdReferencable((bdReferencable *)(local_a8 + 0x38));
     if (bVar1) {
@@ -5458,7 +5508,7 @@ bdMarketplace::xboxOneTransferConsumable
       bdBufferParams::addNAN((bdBufferParams *)local_118);
     }
     else {
-      bdTaskParams::addContextUser((bdTaskParams *)local_118,(bdUserAccountID *)param_6);
+      bdTaskParams::addContextUser((bdTaskParams *)local_118,(bdUserAccountID *)transactionResult);
     }
     if ((local_e8 == (bdTaskResult *)0x0) && (local_e0 == (bdTaskResult **)0x0)) {
       local_d8 = 1;
@@ -5470,12 +5520,12 @@ bdMarketplace::xboxOneTransferConsumable
                    "bindResults() failed; only specify task result(s) destination ONCE per task.");
       local_118[0x10] = false;
     }
-    startTask(this,(bdReference<bdRemoteTask> *)param_1,(bdTaskParams *)local_118);
+    startTask(this,(bdReference<bdRemoteTask> *)transactionId,(bdTaskParams *)local_118);
     bdTaskParams::~bdTaskParams((bdTaskParams *)local_118);
   }
-  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&param_6->field_0x38);
-  bdReferencable::~bdReferencable((bdReferencable *)&param_6->field_0x38);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&transactionResult->field_0x38);
+  bdReferencable::~bdReferencable((bdReferencable *)&transactionResult->field_0x38);
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)transactionId;
 }
 
 
@@ -5485,20 +5535,20 @@ bdMarketplace::xboxOneTransferConsumable
 
 bdReference<bdRemoteTask> __thiscall
 bdMarketplace::xboxOneProcessProduct
-          (bdMarketplace *this,char *param_1,char *param_2,char *param_3,
-          bdExchangeTransactionResult *param_4)
+          (bdMarketplace *this,char *transactionId,char *delegationToken,char *productID,
+          bdExchangeTransactionResult *transactionResult)
 
 {
-  bdUserAccountID *pbVar1;
+  bdUserAccountID *transactionResult_00;
   ulong64 local_res10;
   bdUserAccountID local_58;
   
   local_res10 = 0;
-  pbVar1 = bdUserAccountID::bdUserAccountID(&local_58,&local_res10);
+  transactionResult_00 = bdUserAccountID::bdUserAccountID(&local_58,&local_res10);
   xboxOneProcessProduct
-            (this,param_1,param_2,param_3,(bdUserAccountID *)param_4,
-             (bdExchangeTransactionResult *)pbVar1);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+            (this,transactionId,delegationToken,productID,(bdUserAccountID *)transactionResult,
+             (bdExchangeTransactionResult *)transactionResult_00);
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)transactionId;
 }
 
 
@@ -5510,8 +5560,8 @@ bdMarketplace::xboxOneProcessProduct
 
 bdReference<bdRemoteTask> __thiscall
 bdMarketplace::xboxOneProcessProduct
-          (bdMarketplace *this,char *param_1,char *param_2,char *param_3,bdUserAccountID *param_4,
-          bdExchangeTransactionResult *param_5)
+          (bdMarketplace *this,char *transactionId,char *delegationToken,char *productID,
+          bdUserAccountID *couponToWhom,bdExchangeTransactionResult *transactionResult)
 
 {
   bool bVar1;
@@ -5530,25 +5580,25 @@ bdMarketplace::xboxOneProcessProduct
   
   local_c8 = 0xfffffffffffffffe;
   local_58 = __security_cookie ^ (ulonglong)auStackY_168;
-  local_b8 = param_5;
-  param_1[0] = '\0';
-  param_1[1] = '\0';
-  param_1[2] = '\0';
-  param_1[3] = '\0';
-  param_1[4] = '\0';
-  param_1[5] = '\0';
-  param_1[6] = '\0';
-  param_1[7] = '\0';
-  local_c0 = param_1;
-  bdHandleAssert(param_2 != (char *)0x0,"(transactionId != BD_NULL)",
+  local_b8 = transactionResult;
+  transactionId[0] = '\0';
+  transactionId[1] = '\0';
+  transactionId[2] = '\0';
+  transactionId[3] = '\0';
+  transactionId[4] = '\0';
+  transactionId[5] = '\0';
+  transactionId[6] = '\0';
+  transactionId[7] = '\0';
+  local_c0 = transactionId;
+  bdHandleAssert(delegationToken != (char *)0x0,"(transactionId != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\deprecated\\bdmarketplacedeprecated.cpp"
                  ,"bdMarketplace::xboxOneProcessProduct",0x798,
                  "Cannot call xboxOneProcessProduct() with a NULL transactionId");
-  bdHandleAssert(param_3 != (char *)0x0,"(delegationToken != BD_NULL)",
+  bdHandleAssert(productID != (char *)0x0,"(delegationToken != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\deprecated\\bdmarketplacedeprecated.cpp"
                  ,"bdMarketplace::xboxOneProcessProduct",0x799,
                  "Cannot call xboxOneProcessProduct() with a NULL delegationToken");
-  bdHandleAssert(param_4 != (bdUserAccountID *)0x0,"(productID != BD_NULL)",
+  bdHandleAssert(couponToWhom != (bdUserAccountID *)0x0,"(productID != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\deprecated\\bdmarketplacedeprecated.cpp"
                  ,"bdMarketplace::xboxOneProcessProduct",0x79b,
                  "Cannot call xboxOneProcessProduct() with a NULL productID");
@@ -5556,17 +5606,18 @@ bdMarketplace::xboxOneProcessProduct
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\deprecated\\bdmarketplacedeprecated.cpp"
                  ,"bdMarketplace::xboxOneProcessProduct",0x79c,
                  "Cannot call xboxOneProcessProduct() with a NULL transactionResult");
-  if ((((param_2 != (char *)0x0) && (param_3 != (char *)0x0)) && (param_4 != (bdUserAccountID *)0x0)
-      ) && (in_stack_00000038 != 0)) {
+  if ((((delegationToken != (char *)0x0) && (productID != (char *)0x0)) &&
+      (couponToWhom != (bdUserAccountID *)0x0)) && (in_stack_00000038 != 0)) {
     bdTaskParams::bdTaskParams((bdTaskParams *)local_118,'P','.',0x400,0xffff);
     bdTaskParams::addContext((bdTaskParams *)local_118,this->m_context);
-    bdBufferParams::addString((bdBufferParams *)local_118,param_2,0x19);
-    bdBufferParams::addString((bdBufferParams *)local_118,param_3,0x2000);
+    bdBufferParams::addString((bdBufferParams *)local_118,delegationToken,0x19);
+    bdBufferParams::addString((bdBufferParams *)local_118,productID,0x2000);
     bdBufferParams::addString((bdBufferParams *)local_118,"",1);
-    bdBufferParams::addString((bdBufferParams *)local_118,(char *)param_4,0x25);
+    bdBufferParams::addString((bdBufferParams *)local_118,(char *)couponToWhom,0x25);
     local_120 = 0;
     bdUserAccountID::bdUserAccountID((bdUserAccountID *)local_a8,&local_120);
-    bVar1 = bdUserAccountID::operator==((bdUserAccountID *)param_5,(bdUserAccountID *)local_a8);
+    bVar1 = bdUserAccountID::operator==
+                      ((bdUserAccountID *)transactionResult,(bdUserAccountID *)local_a8);
     bdUserAccountID::~bdUserAccountID((bdUserAccountID *)(local_a8 + 0x38));
     bdReferencable::~bdReferencable((bdReferencable *)(local_a8 + 0x38));
     if (bVar1) {
@@ -5574,7 +5625,7 @@ bdMarketplace::xboxOneProcessProduct
       bdBufferParams::addNAN((bdBufferParams *)local_118);
     }
     else {
-      bdTaskParams::addContextUser((bdTaskParams *)local_118,(bdUserAccountID *)param_5);
+      bdTaskParams::addContextUser((bdTaskParams *)local_118,(bdUserAccountID *)transactionResult);
     }
     if ((local_e8 == (bdTaskResult *)0x0) && (local_e0 == (bdTaskResult **)0x0)) {
       local_d8 = 1;
@@ -5586,12 +5637,12 @@ bdMarketplace::xboxOneProcessProduct
                    "bindResults() failed; only specify task result(s) destination ONCE per task.");
       local_118[0x10] = false;
     }
-    startTask(this,(bdReference<bdRemoteTask> *)param_1,(bdTaskParams *)local_118);
+    startTask(this,(bdReference<bdRemoteTask> *)transactionId,(bdTaskParams *)local_118);
     bdTaskParams::~bdTaskParams((bdTaskParams *)local_118);
   }
-  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&param_5->field_0x38);
-  bdReferencable::~bdReferencable((bdReferencable *)&param_5->field_0x38);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&transactionResult->field_0x38);
+  bdReferencable::~bdReferencable((bdReferencable *)&transactionResult->field_0x38);
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)transactionId;
 }
 
 
@@ -5601,8 +5652,8 @@ bdMarketplace::xboxOneProcessProduct
 
 bdReference<bdRemoteTask> __thiscall
 bdMarketplace::xboxOneRevokeProduct
-          (bdMarketplace *this,char *param_1,char *param_2,char *param_3,
-          bdExchangeRevokeResult *param_4)
+          (bdMarketplace *this,char *transactionId,char *delegationToken,char *productID,
+          bdExchangeRevokeResult *revokeResult)
 
 {
   longlong in_stack_00000030;
@@ -5611,23 +5662,23 @@ bdMarketplace::xboxOneRevokeProduct
   bdTaskResult **local_30;
   uint local_28;
   
-  param_1[0] = '\0';
-  param_1[1] = '\0';
-  param_1[2] = '\0';
-  param_1[3] = '\0';
-  param_1[4] = '\0';
-  param_1[5] = '\0';
-  param_1[6] = '\0';
-  param_1[7] = '\0';
-  bdHandleAssert(param_2 != (char *)0x0,"(transactionId != BD_NULL)",
+  transactionId[0] = '\0';
+  transactionId[1] = '\0';
+  transactionId[2] = '\0';
+  transactionId[3] = '\0';
+  transactionId[4] = '\0';
+  transactionId[5] = '\0';
+  transactionId[6] = '\0';
+  transactionId[7] = '\0';
+  bdHandleAssert(delegationToken != (char *)0x0,"(transactionId != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\deprecated\\bdmarketplacedeprecated.cpp"
                  ,"bdMarketplace::xboxOneRevokeProduct",0x7c2,
                  "Cannot call xboxOneRevokeProduct() with a NULL transactionId");
-  bdHandleAssert(param_3 != (char *)0x0,"(delegationToken != BD_NULL)",
+  bdHandleAssert(productID != (char *)0x0,"(delegationToken != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\deprecated\\bdmarketplacedeprecated.cpp"
                  ,"bdMarketplace::xboxOneRevokeProduct",0x7c3,
                  "Cannot call xboxOneRevokeProduct() with a NULL delegationToken");
-  bdHandleAssert(param_4 != (bdExchangeRevokeResult *)0x0,"(productID != BD_NULL)",
+  bdHandleAssert(revokeResult != (bdExchangeRevokeResult *)0x0,"(productID != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\deprecated\\bdmarketplacedeprecated.cpp"
                  ,"bdMarketplace::xboxOneRevokeProduct",0x7c5,
                  "Cannot call xboxOneRevokeProduct() with a NULL productID");
@@ -5635,14 +5686,14 @@ bdMarketplace::xboxOneRevokeProduct
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\deprecated\\bdmarketplacedeprecated.cpp"
                  ,"bdMarketplace::xboxOneRevokeProduct",0x7c6,
                  "Cannot call xboxOneRevokeProduct() with a NULL revokeResult");
-  if ((((param_2 != (char *)0x0) && (param_3 != (char *)0x0)) &&
-      (param_4 != (bdExchangeRevokeResult *)0x0)) && (in_stack_00000030 != 0)) {
+  if ((((delegationToken != (char *)0x0) && (productID != (char *)0x0)) &&
+      (revokeResult != (bdExchangeRevokeResult *)0x0)) && (in_stack_00000030 != 0)) {
     bdTaskParams::bdTaskParams((bdTaskParams *)local_68,'P','?',0x400,0xffff);
     bdTaskParams::addContext((bdTaskParams *)local_68,this->m_context);
-    bdBufferParams::addString((bdBufferParams *)local_68,param_2,0x19);
-    bdBufferParams::addString((bdBufferParams *)local_68,param_3,0x2000);
+    bdBufferParams::addString((bdBufferParams *)local_68,delegationToken,0x19);
+    bdBufferParams::addString((bdBufferParams *)local_68,productID,0x2000);
     bdBufferParams::addString((bdBufferParams *)local_68,"",1);
-    bdBufferParams::addString((bdBufferParams *)local_68,(char *)param_4,0x25);
+    bdBufferParams::addString((bdBufferParams *)local_68,(char *)revokeResult,0x25);
     if ((local_38 == (bdTaskResult *)0x0) && (local_30 == (bdTaskResult **)0x0)) {
       local_28 = 1;
     }
@@ -5653,10 +5704,10 @@ bdMarketplace::xboxOneRevokeProduct
                    "bindResults() failed; only specify task result(s) destination ONCE per task.");
       local_68[0x10] = false;
     }
-    startTask(this,(bdReference<bdRemoteTask> *)param_1,(bdTaskParams *)local_68);
+    startTask(this,(bdReference<bdRemoteTask> *)transactionId,(bdTaskParams *)local_68);
     bdTaskParams::~bdTaskParams((bdTaskParams *)local_68);
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)transactionId;
 }
 
 

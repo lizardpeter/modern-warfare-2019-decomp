@@ -2,10 +2,10 @@
 
 // 140B350E0  IWMem_GetAllocatorTypeName  (iwmem/gamelog/iwmem_dump_common.cpp:45)
 
-char * __cdecl IWMem_GetAllocatorTypeName(IWMemAllocatorType param_1)
+char * __cdecl IWMem_GetAllocatorTypeName(IWMemAllocatorType allocType)
 
 {
-  if (Stack < param_1) {
+  if (Stack < allocType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_dump_common.cpp"
                        ,0x2f,ASSERT_TYPE_ASSERT,
@@ -14,6 +14,6 @@ char * __cdecl IWMem_GetAllocatorTypeName(IWMemAllocatorType param_1)
                        "index doesn\'t index ARRAY_COUNT( ALLOCATOR_TYPE_NAMES )\n\t%i not in [0, %i)"
                       );
   }
-  return ALLOCATOR_TYPE_NAMES[(int)param_1];
+  return ALLOCATOR_TYPE_NAMES[(int)allocType];
 }
 

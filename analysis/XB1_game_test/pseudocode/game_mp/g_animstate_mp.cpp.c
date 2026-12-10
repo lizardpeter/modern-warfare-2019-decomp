@@ -37,48 +37,48 @@
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl G_NotifyEntityAnimationState(gentity_s *param_1)
+void __cdecl G_NotifyEntityAnimationState(gentity_s *ent)
 
 {
   ushort uVar1;
   scr_string_t sVar2;
   int iVar3;
-  DObj *pDVar4;
-  XAnimTree *pXVar5;
-  Animset *pAVar6;
-  scrContext_t *psVar7;
-  float fVar8;
-  float fVar9;
+  DObj *obj;
+  XAnimTree *tree;
+  Animset *pAnimset;
+  scrContext_t *scrContext;
+  float fVar4;
+  float fVar5;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_animstate_mp.cpp",0x1e,
                        ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
   if (GStatic::ms_gameStatics != (GStatic *)0x0) {
-    pDVar4 = (DObj *)(**(code **)((longlong)*GStatic::ms_gameStatics + 0xe8))
-                               (GStatic::ms_gameStatics,(int)(param_1->s).number);
-    if (((pDVar4 != (DObj *)0x0) && (pXVar5 = DObjGetTree(pDVar4), pXVar5 != (XAnimTree *)0x0)) &&
-       (sVar2 = BG_AnimationState_GetAnimsetName(&param_1->s), sVar2 != 0)) {
-      pAVar6 = Animset_Find(sVar2);
-      sVar2 = BG_AnimationState_GetNotify(pAVar6,&param_1->s);
+    obj = (DObj *)(**(code **)((longlong)*GStatic::ms_gameStatics + 0xe8))
+                            (GStatic::ms_gameStatics,(int)(ent->s).number);
+    if (((obj != (DObj *)0x0) && (tree = DObjGetTree(obj), tree != (XAnimTree *)0x0)) &&
+       (sVar2 = BG_AnimationState_GetAnimsetName(&ent->s), sVar2 != 0)) {
+      pAnimset = Animset_Find(sVar2);
+      sVar2 = BG_AnimationState_GetNotify(pAnimset,&ent->s);
       if (sVar2 != 0) {
-        uVar1 = BG_AnimationState_GetAnimIndex(pAVar6,&param_1->s);
-        iVar3 = XAnimIsLeafNode(pXVar5->anims,(uint)uVar1);
+        uVar1 = BG_AnimationState_GetAnimIndex(pAnimset,&ent->s);
+        iVar3 = XAnimIsLeafNode(tree->anims,(uint)uVar1);
         if (iVar3 != 0) {
-          fVar8 = XAnimGetTime(pXVar5,0,XANIM_SUBTREE_DEFAULT,(uint)uVar1);
-          fVar9 = XAnimGetLength(pXVar5->anims,(uint)uVar1);
+          fVar4 = XAnimGetTime(tree,0,XANIM_SUBTREE_DEFAULT,(uint)uVar1);
+          fVar5 = XAnimGetLength(tree->anims,(uint)uVar1);
           if (level.frameDuration == 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_level_locals.h",0x15d,
                                ASSERT_TYPE_ASSERT,"(level.frameDuration)",
                                "%s\n\tAccessing frame duration before it\'s been set");
           }
-          if (fVar9 - fVar9 * fVar8 < (float)level.frameDuration * 0.001) {
-            psVar7 = ScriptContext_Server();
-            Scr_AddConstString(psVar7,scr_const.anim_will_finish);
-            GScr_Notify(param_1,sVar2,1);
-            Scr_RunCurrentThreads(psVar7);
+          if (fVar5 - fVar5 * fVar4 < (float)level.frameDuration * 0.001) {
+            scrContext = ScriptContext_Server();
+            Scr_AddConstString(scrContext,scr_const.anim_will_finish);
+            GScr_Notify(ent,sVar2,1);
+            Scr_RunCurrentThreads(scrContext);
           }
         }
       }
@@ -304,7 +304,7 @@ void __cdecl G_UpdateAnimationState(void)
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-int __cdecl G_SetAnimationClass(gentity_s *param_1,char *param_2)
+int __cdecl G_SetAnimationClass(gentity_s *entity,char *animClassName)
 
 {
   animInfo_t_u_4 *paVar1;
@@ -312,33 +312,33 @@ int __cdecl G_SetAnimationClass(gentity_s *param_1,char *param_2)
   GStatic *pGVar3;
   bool bVar4;
   longlong lVar5;
+  XAnim_s *anims;
   XAnim_s *pXVar6;
-  XAnim_s *pXVar7;
-  XAnimTree *pXVar8;
+  XAnimTree *pXVar7;
   uint local_res8 [2];
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (entity == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_animstate_mp.cpp",0x83,
                        ASSERT_TYPE_ASSERT,"(entity)","%s");
   }
-  if (param_2 == (char *)0x0) {
+  if (animClassName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_animstate_mp.cpp",0x84,
                        ASSERT_TYPE_ASSERT,"(animClassName)","%s");
   }
-  if (param_1 == (gentity_s *)0x0) {
+  if (entity == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_public.h",0x781,
                        ASSERT_TYPE_ASSERT,"(es)","%s");
   }
-  eVar2 = (param_1->s).eType;
+  eVar2 = (entity->s).eType;
   if (((eVar2 - ET_PLAYER & 0xffed) != 0) || (eVar2 == ET_ITEM)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_animstate_mp.cpp",0x85,
                        ASSERT_TYPE_ASSERT,"(BG_IsCharacterEntity( &entity->s ))","%s");
   }
-  bVar4 = NetConstStrings_GetIndexFromName(NETCONSTSTRINGTYPE_ANIMCLASS,param_2,local_res8);
+  bVar4 = NetConstStrings_GetIndexFromName(NETCONSTSTRINGTYPE_ANIMCLASS,animClassName,local_res8);
   pGVar3 = GStatic::ms_gameStatics;
   if (!bVar4) {
     return 0;
@@ -355,9 +355,9 @@ int __cdecl G_SetAnimationClass(gentity_s *param_1,char *param_2)
                        "animClassIndex doesn\'t index MAX_ANIM_CLASS_COUNT\n\t%i not in [0, %i)");
   }
   BG_AnimationState_GetClassByIndex(local_res8[0]);
-  paVar1 = &(param_1->s).animInfo.field1_0x4;
+  paVar1 = &(entity->s).animInfo.field1_0x4;
   paVar1->animData = paVar1->animData & 0xff03ffff;
-  paVar1 = &(param_1->s).animInfo.field1_0x4;
+  paVar1 = &(entity->s).animInfo.field1_0x4;
   paVar1->animData = paVar1->animData | (local_res8[0] & 0x3f) << 0x12;
   lVar5 = (**(code **)((longlong)*pGVar3 + 0xe0))(pGVar3);
   if (lVar5 == 0) {
@@ -365,24 +365,24 @@ int __cdecl G_SetAnimationClass(gentity_s *param_1,char *param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_animstate_mp.cpp",0x91,
                        ASSERT_TYPE_ASSERT,"(ci)","%s");
   }
-  pXVar6 = BG_AnimationState_GetAnims(&param_1->s);
-  pXVar8 = *(XAnimTree **)(lVar5 + 0x7f8);
-  if (pXVar6 == (XAnim_s *)0x0) {
-    if (pXVar8 != (XAnimTree *)0x0) {
-      Com_XAnimFreeSmallTree(pXVar8);
+  anims = BG_AnimationState_GetAnims(&entity->s);
+  pXVar7 = *(XAnimTree **)(lVar5 + 0x7f8);
+  if (anims == (XAnim_s *)0x0) {
+    if (pXVar7 != (XAnimTree *)0x0) {
+      Com_XAnimFreeSmallTree(pXVar7);
       *(undefined8 *)(lVar5 + 0x7f8) = 0;
     }
   }
   else {
-    if (pXVar8 != (XAnimTree *)0x0) {
-      pXVar7 = XAnimGetAnims(pXVar8);
-      if (pXVar7 == pXVar6) goto LAB_140fc2a21;
+    if (pXVar7 != (XAnimTree *)0x0) {
+      pXVar6 = XAnimGetAnims(pXVar7);
+      if (pXVar6 == anims) goto LAB_140fc2a21;
     }
     if (*(XAnimTree **)(lVar5 + 0x7f8) != (XAnimTree *)0x0) {
       Com_XAnimFreeSmallTree(*(XAnimTree **)(lVar5 + 0x7f8));
     }
-    pXVar8 = Com_XAnimCreateSmallTree(pXVar6,SERVER);
-    *(XAnimTree **)(lVar5 + 0x7f8) = pXVar8;
+    pXVar7 = Com_XAnimCreateSmallTree(anims,SERVER);
+    *(XAnimTree **)(lVar5 + 0x7f8) = pXVar7;
   }
 LAB_140fc2a21:
   if (GUtils::ms_gUtils == (GUtils *)0x0) {
@@ -390,7 +390,7 @@ LAB_140fc2a21:
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_utils.h",0x70,
                        ASSERT_TYPE_ASSERT,"( ms_gUtils )","%s");
   }
-  (**(code **)(GUtils::ms_gUtils->_padding_ + 0xa8))(GUtils::ms_gUtils,param_1,0);
+  (**(code **)(GUtils::ms_gUtils->_padding_ + 0xa8))(GUtils::ms_gUtils,entity,0);
   return 1;
 }
 
@@ -423,106 +423,108 @@ LAB_140fc2a21:
 
 int __cdecl
 AnimStateCmd_GetAnimEntry_Internal
-          (scrContext_t *param_1,scr_entref_t param_2,int *param_3,int *param_4)
+          (scrContext_t *scrContext,scr_entref_t entref,int *stateIndex,int *entryIndex)
 
 {
   bool bVar1;
   VariableType VVar2;
   uint uVar3;
-  scr_string_t sVar4;
-  scr_string_t sVar5;
-  int iVar6;
-  scr_string_t sVar7;
-  char *pcVar8;
-  ComErrorCode CVar9;
-  gentity_s *pgVar10;
+  scr_string_t stateName;
+  scr_string_t animsetName;
+  int iVar4;
+  scr_string_t aliasName;
+  char *pcVar5;
+  ComErrorCode uniqueErrorCode;
+  gentity_s *es;
   scr_entref_t local_res10;
   
-  local_res10 = param_2;
-  if (param_3 == (int *)0x0) {
+  local_res10 = entref;
+  if (stateIndex == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_animstate_mp.cpp",0xb8,
                        ASSERT_TYPE_ASSERT,"( stateIndex )","%s");
   }
-  if (param_4 == (int *)0x0) {
+  if (entryIndex == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_animstate_mp.cpp",0xb9,
                        ASSERT_TYPE_ASSERT,"( entryIndex )","%s");
   }
-  local_res10.entclass = param_2.entclass;
+  local_res10.entclass = entref.entclass;
   if (local_res10.entclass != ENTITY_CLASS_GENTITY) {
-    Scr_ObjectError(COM_ERR_5138,param_1,"not an entity");
+    Scr_ObjectError(COM_ERR_5138,scrContext,"not an entity");
     return 0;
   }
-  if (param_2.entnum < 0x800) {
-    pgVar10 = g_entities + ((ulonglong)param_2 & 0xffffffff);
-    bVar1 = BG_IsCharacterEntity(&pgVar10->s);
+  if (entref.entnum < 0x800) {
+    es = g_entities + ((ulonglong)entref & 0xffffffff);
+    bVar1 = BG_IsCharacterEntity(&es->s);
     if (!bVar1) {
-      pcVar8 = va("entity %i is not a player or agent");
-      Scr_ObjectError(COM_ERR_5137,param_1,pcVar8);
+      pcVar5 = va("entity %i is not a player or agent");
+      Scr_ObjectError(COM_ERR_5137,scrContext,pcVar5);
       return 0;
     }
-    uVar3 = Scr_GetNumParam(param_1);
+    uVar3 = Scr_GetNumParam(scrContext);
     if (uVar3 != 0) {
-      sVar4 = Scr_GetConstString(param_1,0);
-      sVar5 = BG_AnimationState_GetAnimsetName(&pgVar10->s);
-      if (sVar5 == 0) {
-        pcVar8 = va("entity %i references an animset that has not been loaded");
-        Scr_ObjectError(COM_ERR_5132,param_1,pcVar8);
+      stateName = Scr_GetConstString(scrContext,0);
+      animsetName = BG_AnimationState_GetAnimsetName(&es->s);
+      if (animsetName == 0) {
+        pcVar5 = va("entity %i references an animset that has not been loaded");
+        Scr_ObjectError(COM_ERR_5132,scrContext,pcVar5);
       }
       else {
         local_res10.entnum = 0;
         local_res10.entclass = ENTITY_CLASS_GENTITY;
         local_res10._5_3_ = 0;
-        bVar1 = BG_Animset_GetStateInfoByName(sVar5,sVar4,(AnimsetState **)&local_res10,param_3);
+        bVar1 = BG_Animset_GetStateInfoByName
+                          (animsetName,stateName,(AnimsetState **)&local_res10,stateIndex);
         if (bVar1) {
-          VVar2 = Scr_GetType(param_1,1);
+          VVar2 = Scr_GetType(scrContext,1);
           if (VVar2 == VAR_INTEGER) {
-            iVar6 = Scr_GetInt(param_1,1);
-            *param_4 = iVar6;
-            if ((-1 < iVar6) &&
-               (iVar6 = BG_Animset_GetNumEntriesForState(sVar5,sVar4), *param_4 < iVar6)) {
+            iVar4 = Scr_GetInt(scrContext,1);
+            *entryIndex = iVar4;
+            if ((-1 < iVar4) &&
+               (iVar4 = BG_Animset_GetNumEntriesForState(animsetName,stateName), *entryIndex < iVar4
+               )) {
               return 1;
             }
-            SL_ConvertToString(sVar5);
-            Scr_GetString(param_1,0);
-            pcVar8 = va("animation entry %d is not a part of the state %s in animset %s");
+            SL_ConvertToString(animsetName);
+            Scr_GetString(scrContext,0);
+            pcVar5 = va("animation entry %d is not a part of the state %s in animset %s");
             uVar3 = 1;
-            CVar9 = COM_ERR_5134;
+            uniqueErrorCode = COM_ERR_5134;
           }
           else if (VVar2 == VAR_STRING) {
-            sVar7 = Scr_GetConstString(param_1,1);
-            iVar6 = G_Animset_GetIndexOfRandomAnimFromAlias(sVar5,sVar4,sVar7);
-            *param_4 = iVar6;
-            if (-1 < iVar6) {
+            aliasName = Scr_GetConstString(scrContext,1);
+            iVar4 = G_Animset_GetIndexOfRandomAnimFromAlias(animsetName,stateName,aliasName);
+            *entryIndex = iVar4;
+            if (-1 < iVar4) {
               return 1;
             }
-            SL_ConvertToString(sVar5);
-            Scr_GetString(param_1,0);
-            Scr_GetString(param_1,1);
-            pcVar8 = va("animation entry %s is not a part of the state %s in animset %s");
+            SL_ConvertToString(animsetName);
+            Scr_GetString(scrContext,0);
+            Scr_GetString(scrContext,1);
+            pcVar5 = va("animation entry %s is not a part of the state %s in animset %s");
             uVar3 = 1;
-            CVar9 = COM_ERR_5135;
+            uniqueErrorCode = COM_ERR_5135;
           }
           else {
-            pcVar8 = "entry must be either int or string";
+            pcVar5 = "entry must be either int or string";
             uVar3 = 1;
-            CVar9 = COM_ERR_5136;
+            uniqueErrorCode = COM_ERR_5136;
           }
         }
         else {
-          SL_ConvertToString(sVar5);
-          Scr_GetString(param_1,0);
-          pcVar8 = va("animation state %s does not exist in animset %s");
+          SL_ConvertToString(animsetName);
+          Scr_GetString(scrContext,0);
+          pcVar5 = va("animation state %s does not exist in animset %s");
           uVar3 = 0;
-          CVar9 = COM_ERR_5133;
+          uniqueErrorCode = COM_ERR_5133;
         }
-        Scr_ParamError(CVar9,param_1,uVar3,pcVar8);
+        Scr_ParamError(uniqueErrorCode,scrContext,uVar3,pcVar5);
       }
       return 0;
     }
-    *param_3 = (pgVar10->s).animInfo.field1_0x4.animData >> 1 & 0x3ff;
-    *param_4 = (pgVar10->s).animInfo.field1_0x4.animData >> 0xb & 0x7f;
+    *stateIndex = (es->s).animInfo.field1_0x4.animData >> 1 & 0x3ff;
+    *entryIndex = (es->s).animInfo.field1_0x4.animData >> 0xb & 0x7f;
     return 1;
   }
                     /* WARNING: Subroutine does not return */
@@ -555,44 +557,44 @@ AnimStateCmd_GetAnimEntry_Internal
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl AnimStateCmd_SetAnimClass(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AnimStateCmd_SetAnimClass(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   bool bVar1;
   int iVar2;
   char *pcVar3;
-  ComErrorCode CVar4;
-  gentity_s *pgVar5;
+  ComErrorCode uniqueErrorCode;
+  gentity_s *entity;
   
-  if (param_2.entclass != ENTITY_CLASS_GENTITY) {
-    Scr_ObjectError(COM_ERR_5142,param_1,"not an entity");
+  if (entref.entclass != ENTITY_CLASS_GENTITY) {
+    Scr_ObjectError(COM_ERR_5142,scrContext,"not an entity");
     return;
   }
-  if (param_2.entnum < 0x800) {
-    pgVar5 = g_entities + ((ulonglong)param_2 & 0xffffffff);
-    bVar1 = BG_IsCharacterEntity(&pgVar5->s);
+  if (entref.entnum < 0x800) {
+    entity = g_entities + ((ulonglong)entref & 0xffffffff);
+    bVar1 = BG_IsCharacterEntity(&entity->s);
     if (bVar1) {
-      if ((*(byte *)&(pgVar5->s).animInfo.field1_0x4 & 1) == 0) {
+      if ((*(byte *)&(entity->s).animInfo.field1_0x4 & 1) == 0) {
         pcVar3 = va(
                    "Entity %d is not a using animation states. Use \"agent EnableAnimState( true )\""
                    );
-        CVar4 = COM_ERR_5140;
+        uniqueErrorCode = COM_ERR_5140;
       }
       else {
-        pcVar3 = Scr_GetString(param_1,0);
-        iVar2 = G_SetAnimationClass(pgVar5,pcVar3);
+        pcVar3 = Scr_GetString(scrContext,0);
+        iVar2 = G_SetAnimationClass(entity,pcVar3);
         if (iVar2 != 0) {
           return;
         }
         pcVar3 = va("%s is not a valid anim class");
-        CVar4 = COM_ERR_5139;
+        uniqueErrorCode = COM_ERR_5139;
       }
     }
     else {
       pcVar3 = va("entity %i is not a player or agent");
-      CVar4 = COM_ERR_5141;
+      uniqueErrorCode = COM_ERR_5141;
     }
-    Scr_ObjectError(CVar4,param_1,pcVar3);
+    Scr_ObjectError(uniqueErrorCode,scrContext,pcVar3);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -626,65 +628,66 @@ void __cdecl AnimStateCmd_SetAnimClass(scrContext_t *param_1,scr_entref_t param_
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl AnimStateCmd_EnableAnimState(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AnimStateCmd_EnableAnimState(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   animInfo_t_u_4 *paVar1;
   int iVar2;
-  char *pcVar3;
-  longlong lVar4;
-  gclient_s *pgVar5;
-  gentity_s *pgVar6;
+  char *error;
+  longlong lVar3;
+  gclient_s *playerState;
+  gentity_s *entity;
   
-  if (param_2.entclass == ENTITY_CLASS_GENTITY) {
-    if (0x7ff < param_2.entnum) {
+  if (entref.entclass == ENTITY_CLASS_GENTITY) {
+    if (0x7ff < entref.entnum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_animstate_mp.cpp",0x144,
                          ASSERT_TYPE_ASSERT,"(entref.entnum < ( 2048 ))","%s");
     }
-    pgVar6 = g_entities + ((ulonglong)param_2 & 0xffffffff);
-    pgVar5 = pgVar6->client;
-    if ((pgVar5 != (gclient_s *)0x0) ||
-       (pgVar5 = (gclient_s *)pgVar6->agent, pgVar5 != (gclient_s *)0x0)) goto LAB_140fc112e;
-    pcVar3 = va("entity %i is not a player or agent");
-    Scr_ObjectError(COM_ERR_3679,param_1,pcVar3);
+    entity = g_entities + ((ulonglong)entref & 0xffffffff);
+    playerState = entity->client;
+    if ((playerState != (gclient_s *)0x0) ||
+       (playerState = (gclient_s *)entity->agent, playerState != (gclient_s *)0x0))
+    goto LAB_140fc112e;
+    error = va("entity %i is not a player or agent");
+    Scr_ObjectError(COM_ERR_3679,scrContext,error);
   }
   else {
-    Scr_ObjectError(COM_ERR_3682,param_1,"not an entity");
-    pgVar6 = (gentity_s *)0x0;
+    Scr_ObjectError(COM_ERR_3682,scrContext,"not an entity");
+    entity = (gentity_s *)0x0;
   }
-  pgVar5 = (gclient_s *)0x0;
+  playerState = (gclient_s *)0x0;
 LAB_140fc112e:
   if (GStatic::ms_gameStatics == (GStatic *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_static.h",0x40,
                        ASSERT_TYPE_ASSERT,"( ms_gameStatics )","%s");
   }
-  lVar4 = (**(code **)((longlong)*GStatic::ms_gameStatics + 0xe0))();
-  if (lVar4 == 0) {
+  lVar3 = (**(code **)((longlong)*GStatic::ms_gameStatics + 0xe0))();
+  if (lVar3 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_animstate_mp.cpp",0x149,
                        ASSERT_TYPE_ASSERT,"(characterInfo)","%s");
   }
-  iVar2 = Scr_GetInt(param_1,0);
+  iVar2 = Scr_GetInt(scrContext,0);
   if (iVar2 == 0) {
-    *(undefined4 *)(lVar4 + 0xa08) = 0;
-    paVar1 = &(pgVar6->s).animInfo.field1_0x4;
+    *(undefined4 *)(lVar3 + 0xa08) = 0;
+    paVar1 = &(entity->s).animInfo.field1_0x4;
     paVar1->animData = paVar1->animData & 0xfffffffe;
-    BG_AnimationMP_PlayerToEntityAnimation(&pgVar5->ps,&pgVar6->s);
-    SV_AgentInitAsBot(pgVar6);
+    BG_AnimationMP_PlayerToEntityAnimation(&playerState->ps,&entity->s);
+    SV_AgentInitAsBot(entity);
   }
   else {
-    *(undefined4 *)(lVar4 + 0xa08) = 1;
-    (pgVar6->s).animInfo.field1_0x4.animData =
-         (pgVar6->s).animInfo.field1_0x4.animData & 0xfffc0001 | 1;
-    iVar2 = G_SetAnimationClass(pgVar6,"default_anim");
+    *(undefined4 *)(lVar3 + 0xa08) = 1;
+    (entity->s).animInfo.field1_0x4.animData =
+         (entity->s).animInfo.field1_0x4.animData & 0xfffc0001 | 1;
+    iVar2 = G_SetAnimationClass(entity,"default_anim");
     if (iVar2 == 0) {
-      Scr_ObjectError(COM_ERR_5143,param_1,
+      Scr_ObjectError(COM_ERR_5143,scrContext,
                       "Trying to enable animation state machine without a default class to assign. \"default_anim\" must be present."
                      );
     }
-    SV_AgentInitAsScripted(pgVar6);
+    SV_AgentInitAsScripted(entity);
   }
   return;
 }
@@ -700,19 +703,19 @@ LAB_140fc112e:
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 
-void __cdecl AnimStateCmd_GetAnimIndexFromAlias(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AnimStateCmd_GetAnimIndexFromAlias(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   int iVar1;
   int local_res18 [2];
   int local_res20 [2];
   
-  iVar1 = AnimStateCmd_GetAnimEntry_Internal(param_1,param_2,local_res20,local_res18);
+  iVar1 = AnimStateCmd_GetAnimEntry_Internal(scrContext,entref,local_res20,local_res18);
   if (iVar1 != 0) {
-    Scr_AddInt(param_1,local_res18[0]);
+    Scr_AddInt(scrContext,local_res18[0]);
     return;
   }
-  Scr_Error(COM_ERR_5144,param_1,"could not find the specified animation entry");
+  Scr_Error(COM_ERR_5144,scrContext,"could not find the specified animation entry");
   return;
 }
 
@@ -743,69 +746,69 @@ void __cdecl AnimStateCmd_GetAnimIndexFromAlias(scrContext_t *param_1,scr_entref
 /* WARNING: Enum "PlayerCustomAnimHandlerType": Some values do not have unique names */
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 
-void __cdecl AnimStateCmd_GetAllAnimsForAlias(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AnimStateCmd_GetAllAnimsForAlias(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   scr_string_t sVar1;
-  scr_string_t sVar2;
-  char *pcVar3;
-  uint uVar4;
-  ulonglong uVar6;
-  ulonglong uVar7;
-  gentity_s *pgVar8;
-  AnimsetState *local_res10;
+  scr_string_t animsetName;
+  char *pcVar2;
+  uint uVar3;
   ulonglong uVar5;
+  ulonglong uVar6;
+  gentity_s *es;
+  AnimsetState *local_res10;
+  ulonglong uVar4;
   
-  if (param_2.entclass != ENTITY_CLASS_GENTITY) {
-    Scr_ObjectError(COM_ERR_5148,param_1,"not an entity");
+  if (entref.entclass != ENTITY_CLASS_GENTITY) {
+    Scr_ObjectError(COM_ERR_5148,scrContext,"not an entity");
     return;
   }
-  if (param_2.entnum < 0x800) {
-    pgVar8 = g_entities + ((ulonglong)param_2 & 0xffffffff);
-    sVar1 = Scr_GetConstString(param_1,0);
-    uVar7 = 0;
+  if (entref.entnum < 0x800) {
+    es = g_entities + ((ulonglong)entref & 0xffffffff);
+    sVar1 = Scr_GetConstString(scrContext,0);
+    uVar6 = 0;
     local_res10 = (AnimsetState *)0x0;
-    sVar2 = BG_AnimationState_GetAnimsetName(&pgVar8->s);
-    if (sVar2 == 0) {
-      pcVar3 = va("entity %i references an animset that has not been loaded");
-      Scr_ObjectError(COM_ERR_5145,param_1,pcVar3);
+    animsetName = BG_AnimationState_GetAnimsetName(&es->s);
+    if (animsetName == 0) {
+      pcVar2 = va("entity %i references an animset that has not been loaded");
+      Scr_ObjectError(COM_ERR_5145,scrContext,pcVar2);
     }
-    BG_Animset_GetStateInfoByName(sVar2,sVar1,&local_res10,(int *)0x0);
+    BG_Animset_GetStateInfoByName(animsetName,sVar1,&local_res10,(int *)0x0);
     if (local_res10 == (AnimsetState *)0x0) {
-      SL_ConvertToString(sVar2);
-      Scr_GetString(param_1,0);
-      pcVar3 = va("animation state %s does not exist in animset %s");
-      Scr_ParamError(COM_ERR_5146,param_1,0,pcVar3);
+      SL_ConvertToString(animsetName);
+      Scr_GetString(scrContext,0);
+      pcVar2 = va("animation state %s does not exist in animset %s");
+      Scr_ParamError(COM_ERR_5146,scrContext,0,pcVar2);
     }
-    sVar1 = Scr_GetConstString(param_1,1);
+    sVar1 = Scr_GetConstString(scrContext,1);
     if (local_res10->numAnimAliases != 0) {
-      uVar5 = uVar7;
-      uVar6 = uVar7;
+      uVar4 = uVar6;
+      uVar5 = uVar6;
       do {
-        if (local_res10->animAliases[uVar5].name == sVar1) {
-          Scr_MakeArray(param_1);
-          if (local_res10->animAliases[uVar5].numAnims == 0) {
+        if (local_res10->animAliases[uVar4].name == sVar1) {
+          Scr_MakeArray(scrContext);
+          if (local_res10->animAliases[uVar4].numAnims == 0) {
             return;
           }
           do {
-            Scr_AddInt(param_1,(int)uVar6);
-            Scr_AddArray(param_1);
-            uVar6 = (ulonglong)((int)uVar6 + 1);
-            uVar4 = (int)uVar7 + 1;
-            uVar7 = (ulonglong)uVar4;
-          } while (uVar4 < local_res10->animAliases[uVar5].numAnims);
+            Scr_AddInt(scrContext,(int)uVar5);
+            Scr_AddArray(scrContext);
+            uVar5 = (ulonglong)((int)uVar5 + 1);
+            uVar3 = (int)uVar6 + 1;
+            uVar6 = (ulonglong)uVar3;
+          } while (uVar3 < local_res10->animAliases[uVar4].numAnims);
           return;
         }
-        uVar6 = (ulonglong)((int)uVar6 + local_res10->animAliases[uVar5].numAnims);
-        uVar4 = (int)uVar5 + 1;
-        uVar5 = (ulonglong)uVar4;
-      } while (uVar4 < local_res10->numAnimAliases);
+        uVar5 = (ulonglong)((int)uVar5 + local_res10->animAliases[uVar4].numAnims);
+        uVar3 = (int)uVar4 + 1;
+        uVar4 = (ulonglong)uVar3;
+      } while (uVar3 < local_res10->numAnimAliases);
     }
-    SL_ConvertToString(sVar2);
-    Scr_GetString(param_1,0);
-    Scr_GetString(param_1,1);
-    pcVar3 = va("Unable to find alias %s in state %s in animset %s");
-    Scr_Error(COM_ERR_5147,param_1,pcVar3);
+    SL_ConvertToString(animsetName);
+    Scr_GetString(scrContext,0);
+    Scr_GetString(scrContext,1);
+    pcVar2 = va("Unable to find alias %s in state %s in animset %s");
+    Scr_Error(COM_ERR_5147,scrContext,pcVar2);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -840,57 +843,57 @@ void __cdecl AnimStateCmd_GetAllAnimsForAlias(scrContext_t *param_1,scr_entref_t
 /* WARNING: Enum "PlayerCustomAnimHandlerType": Some values do not have unique names */
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 
-void __cdecl AnimStateCmd_HasAnimAlias(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AnimStateCmd_HasAnimAlias(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   bool bVar1;
   scr_string_t sVar2;
-  scr_string_t sVar3;
-  char *pcVar4;
-  uint uVar5;
-  gentity_s *pgVar7;
+  scr_string_t animsetName;
+  char *pcVar3;
+  uint uVar4;
+  gentity_s *es;
   int local_res10 [2];
   AnimsetState *local_res18;
-  ulonglong uVar6;
+  ulonglong uVar5;
   
-  if (param_2.entclass == ENTITY_CLASS_GENTITY) {
-    if (0x7ff < param_2.entnum) {
+  if (entref.entclass == ENTITY_CLASS_GENTITY) {
+    if (0x7ff < entref.entnum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_animstate_mp.cpp",0x1d4,
                          ASSERT_TYPE_ASSERT,"( entref.entnum < ( 2048 ) )","%s");
     }
-    pgVar7 = g_entities + ((ulonglong)param_2 & 0xffffffff);
-    sVar2 = Scr_GetConstString(param_1,0);
-    sVar3 = BG_AnimationState_GetAnimsetName(&pgVar7->s);
-    if (sVar3 == 0) {
-      pcVar4 = va("entity %i references an animset that has not been loaded");
-      Scr_ObjectError(COM_ERR_5149,param_1,pcVar4);
+    es = g_entities + ((ulonglong)entref & 0xffffffff);
+    sVar2 = Scr_GetConstString(scrContext,0);
+    animsetName = BG_AnimationState_GetAnimsetName(&es->s);
+    if (animsetName == 0) {
+      pcVar3 = va("entity %i references an animset that has not been loaded");
+      Scr_ObjectError(COM_ERR_5149,scrContext,pcVar3);
     }
-    uVar6 = 0;
+    uVar5 = 0;
     local_res18 = (AnimsetState *)0x0;
-    bVar1 = BG_Animset_GetStateInfoByName(sVar3,sVar2,&local_res18,local_res10);
+    bVar1 = BG_Animset_GetStateInfoByName(animsetName,sVar2,&local_res18,local_res10);
     if (!bVar1) {
-      SL_ConvertToString(sVar3);
-      Scr_GetString(param_1,0);
-      pcVar4 = va("animation state %s does not exist in animset %s");
-      Scr_ParamError(COM_ERR_5150,param_1,0,pcVar4);
+      SL_ConvertToString(animsetName);
+      Scr_GetString(scrContext,0);
+      pcVar3 = va("animation state %s does not exist in animset %s");
+      Scr_ParamError(COM_ERR_5150,scrContext,0,pcVar3);
     }
-    sVar2 = Scr_GetConstString(param_1,1);
+    sVar2 = Scr_GetConstString(scrContext,1);
     if (local_res18->numAnimAliases != 0) {
       do {
-        if (local_res18->animAliases[uVar6].name == sVar2) {
-          Scr_AddBool(param_1,(uint)(local_res18->animAliases[uVar6].numAnims != 0));
+        if (local_res18->animAliases[uVar5].name == sVar2) {
+          Scr_AddBool(scrContext,(uint)(local_res18->animAliases[uVar5].numAnims != 0));
           return;
         }
-        uVar5 = (int)uVar6 + 1;
-        uVar6 = (ulonglong)uVar5;
-      } while (uVar5 < local_res18->numAnimAliases);
+        uVar4 = (int)uVar5 + 1;
+        uVar5 = (ulonglong)uVar4;
+      } while (uVar4 < local_res18->numAnimAliases);
     }
   }
   else {
-    Scr_ObjectError(COM_ERR_5151,param_1,"not an entity");
+    Scr_ObjectError(COM_ERR_5151,scrContext,"not an entity");
   }
-  Scr_AddBool(param_1,0);
+  Scr_AddBool(scrContext,0);
   return;
 }
 
@@ -933,115 +936,115 @@ void __cdecl AnimStateCmd_HasAnimAlias(scrContext_t *param_1,scr_entref_t param_
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl AnimStateCmd_SetAnimState(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AnimStateCmd_SetAnimState(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   bool bVar1;
   VariableType VVar2;
-  scr_string_t sVar3;
-  scr_string_t sVar4;
-  uint uVar5;
-  int iVar6;
-  int iVar7;
-  scr_string_t sVar8;
-  char *pcVar9;
-  ComErrorCode CVar10;
-  gentity_s *pgVar11;
-  un_t uVar12;
+  scr_string_t stateName;
+  scr_string_t animsetName;
+  uint uVar3;
+  int iVar4;
+  int iVar5;
+  scr_string_t aliasName;
+  char *pcVar6;
+  ComErrorCode uniqueErrorCode;
+  gentity_s *es;
+  un_t uVar7;
   uint local_res10 [2];
   int local_res18 [2];
   AnimsetState *local_res20;
   
-  if (param_2.entclass != ENTITY_CLASS_GENTITY) {
-    Scr_ObjectError(COM_ERR_5159,param_1,"not an entity");
+  if (entref.entclass != ENTITY_CLASS_GENTITY) {
+    Scr_ObjectError(COM_ERR_5159,scrContext,"not an entity");
     return;
   }
-  if (0x7ff < param_2.entnum) {
+  if (0x7ff < entref.entnum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_animstate_mp.cpp",0x20f,
                        ASSERT_TYPE_ASSERT,"( entref.entnum < ( 2048 ) )","%s");
   }
-  pgVar11 = g_entities + ((ulonglong)param_2 & 0xffffffff);
-  bVar1 = BG_IsCharacterEntity(&pgVar11->s);
+  es = g_entities + ((ulonglong)entref & 0xffffffff);
+  bVar1 = BG_IsCharacterEntity(&es->s);
   if (!bVar1) {
-    pcVar9 = va("entity %i is not a player or agent");
-    Scr_ObjectError(COM_ERR_5158,param_1,pcVar9);
+    pcVar6 = va("entity %i is not a player or agent");
+    Scr_ObjectError(COM_ERR_5158,scrContext,pcVar6);
     return;
   }
-  sVar3 = Scr_GetConstString(param_1,0);
-  uVar12.vehicleXModel = 0x3f800000;
-  iVar6 = 0;
-  sVar4 = BG_AnimationState_GetAnimsetName(&pgVar11->s);
-  if (sVar4 == 0) {
-    pcVar9 = va("entity %i references an animset that has not been loaded");
-    Scr_ObjectError(COM_ERR_5152,param_1,pcVar9);
+  stateName = Scr_GetConstString(scrContext,0);
+  uVar7.vehicleXModel = 0x3f800000;
+  iVar4 = 0;
+  animsetName = BG_AnimationState_GetAnimsetName(&es->s);
+  if (animsetName == 0) {
+    pcVar6 = va("entity %i references an animset that has not been loaded");
+    Scr_ObjectError(COM_ERR_5152,scrContext,pcVar6);
   }
-  bVar1 = BG_Animset_GetStateInfoByName(sVar4,sVar3,&local_res20,local_res18);
+  bVar1 = BG_Animset_GetStateInfoByName(animsetName,stateName,&local_res20,local_res18);
   if (!bVar1) {
-    SL_ConvertToString(sVar4);
-    Scr_GetString(param_1,0);
-    pcVar9 = va("state %s does not exist in animset %s");
-    Scr_ParamError(COM_ERR_5153,param_1,0,pcVar9);
+    SL_ConvertToString(animsetName);
+    Scr_GetString(scrContext,0);
+    pcVar6 = va("state %s does not exist in animset %s");
+    Scr_ParamError(COM_ERR_5153,scrContext,0,pcVar6);
   }
-  uVar5 = Scr_GetNumParam(param_1);
-  if (uVar5 < 2) {
-    iVar6 = (int)(pgVar11->s).number;
-    local_res10[0] = (level.time + iVar6) * iVar6;
-    iVar6 = BG_irand(0,local_res20->numAnimAliases,local_res10);
-    iVar6 = BG_irand(0,local_res20->animAliases[iVar6].numAnims,local_res10);
+  uVar3 = Scr_GetNumParam(scrContext);
+  if (uVar3 < 2) {
+    iVar4 = (int)(es->s).number;
+    local_res10[0] = (level.time + iVar4) * iVar4;
+    iVar4 = BG_irand(0,local_res20->numAnimAliases,local_res10);
+    iVar4 = BG_irand(0,local_res20->animAliases[iVar4].numAnims,local_res10);
     goto LAB_140fc23bb;
   }
-  VVar2 = Scr_GetType(param_1,1);
+  VVar2 = Scr_GetType(scrContext,1);
   if (VVar2 == VAR_INTEGER) {
-    iVar6 = Scr_GetInt(param_1,1);
-    if (-1 < iVar6) {
-      iVar7 = BG_Animset_GetNumEntriesForStateIndex(sVar4,local_res18[0]);
-      if (iVar6 <= iVar7) goto LAB_140fc2349;
+    iVar4 = Scr_GetInt(scrContext,1);
+    if (-1 < iVar4) {
+      iVar5 = BG_Animset_GetNumEntriesForStateIndex(animsetName,local_res18[0]);
+      if (iVar4 <= iVar5) goto LAB_140fc2349;
     }
-    SL_ConvertToString(sVar4);
-    Scr_GetString(param_1,0);
-    pcVar9 = va("animation entry %d is not part of state %s in animset %s");
-    CVar10 = COM_ERR_5154;
+    SL_ConvertToString(animsetName);
+    Scr_GetString(scrContext,0);
+    pcVar6 = va("animation entry %d is not part of state %s in animset %s");
+    uniqueErrorCode = COM_ERR_5154;
 LAB_140fc233b:
-    Scr_ParamError(CVar10,param_1,1,pcVar9);
+    Scr_ParamError(uniqueErrorCode,scrContext,1,pcVar6);
   }
   else {
     if (VVar2 != VAR_STRING) {
       if (VVar2 == VAR_UNDEFINED) {
-        iVar6 = G_Animset_GetIndexOfRandomAnimFromRandomAlias(sVar4,sVar3);
-        if (-1 < iVar6) goto LAB_140fc2349;
-        SL_ConvertToString(sVar4);
-        Scr_GetString(param_1,0);
-        pcVar9 = va("malformed state %s in animset %s");
-        CVar10 = COM_ERR_5156;
+        iVar4 = G_Animset_GetIndexOfRandomAnimFromRandomAlias(animsetName,stateName);
+        if (-1 < iVar4) goto LAB_140fc2349;
+        SL_ConvertToString(animsetName);
+        Scr_GetString(scrContext,0);
+        pcVar6 = va("malformed state %s in animset %s");
+        uniqueErrorCode = COM_ERR_5156;
       }
       else {
-        pcVar9 = "entry must be either int, string, or undefined (to select at random)";
-        CVar10 = COM_ERR_5157;
+        pcVar6 = "entry must be either int, string, or undefined (to select at random)";
+        uniqueErrorCode = COM_ERR_5157;
       }
       goto LAB_140fc233b;
     }
-    sVar8 = Scr_GetConstString(param_1,1);
-    iVar6 = G_Animset_GetIndexOfRandomAnimFromAlias(sVar4,sVar3,sVar8);
-    if (iVar6 < 0) {
-      SL_ConvertToString(sVar4);
-      Scr_GetString(param_1,0);
-      Scr_GetString(param_1,1);
-      pcVar9 = va("animation entry %s is not part of state %s in animset %s");
-      CVar10 = COM_ERR_5155;
+    aliasName = Scr_GetConstString(scrContext,1);
+    iVar4 = G_Animset_GetIndexOfRandomAnimFromAlias(animsetName,stateName,aliasName);
+    if (iVar4 < 0) {
+      SL_ConvertToString(animsetName);
+      Scr_GetString(scrContext,0);
+      Scr_GetString(scrContext,1);
+      pcVar6 = va("animation entry %s is not part of state %s in animset %s");
+      uniqueErrorCode = COM_ERR_5155;
       goto LAB_140fc233b;
     }
   }
 LAB_140fc2349:
-  uVar5 = Scr_GetNumParam(param_1);
-  if (2 < uVar5) {
-    uVar12.animRate = Scr_GetFloat(param_1,2);
+  uVar3 = Scr_GetNumParam(scrContext);
+  if (2 < uVar3) {
+    uVar7.animRate = Scr_GetFloat(scrContext,2);
   }
 LAB_140fc23bb:
-  BG_AnimationState_SetState(local_res18[0],iVar6,&pgVar11->s);
-  (pgVar11->s).animInfo.animTime = level.time;
-  (pgVar11->s).un = uVar12;
-  Scr_AddInt(param_1,iVar6);
+  BG_AnimationState_SetState(local_res18[0],iVar4,&es->s);
+  (es->s).animInfo.animTime = level.time;
+  (es->s).un = uVar7;
+  Scr_AddInt(scrContext,iVar4);
   return;
 }
 
@@ -1072,13 +1075,13 @@ LAB_140fc23bb:
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 
-void __cdecl AnimStateCmd_GetAnimEntry(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AnimStateCmd_GetAnimEntry(scrContext_t *scrContext,scr_entref_t entref)
 
 {
-  scr_anim_t sVar1;
-  int iVar2;
-  scr_string_t sVar3;
-  XAnim_s *pXVar4;
+  scr_anim_t value;
+  int iVar1;
+  scr_string_t animsetName;
+  XAnim_s *anims;
   XAnimSubTreeID local_res18 [4];
   undefined2 local_res20;
   undefined2 uStackX_22;
@@ -1088,25 +1091,25 @@ void __cdecl AnimStateCmd_GetAnimEntry(scrContext_t *param_1,scr_entref_t param_
   undefined2 local_10 [2];
   uint local_c;
   
-  iVar2 = AnimStateCmd_GetAnimEntry_Internal(param_1,param_2,&local_18,(int *)&local_res20);
-  if (iVar2 != 0) {
-    pXVar4 = BG_AnimationState_GetAnims(&g_entities[(ulonglong)param_2 & 0xffffffff].s);
-    sVar3 = BG_AnimationState_GetAnimsetName(&g_entities[(ulonglong)param_2 & 0xffffffff].s);
+  iVar1 = AnimStateCmd_GetAnimEntry_Internal(scrContext,entref,&local_18,(int *)&local_res20);
+  if (iVar1 != 0) {
+    anims = BG_AnimationState_GetAnims(&g_entities[(ulonglong)entref & 0xffffffff].s);
+    animsetName = BG_AnimationState_GetAnimsetName(&g_entities[(ulonglong)entref & 0xffffffff].s);
     BG_Animset_GetAnimIndexFromStateIndexAndEntry
-              (sVar3,local_18,CONCAT22(uStackX_22,local_res20),(uint *)local_10,&local_c,local_res18
-               ,(XAnimCurveID *)0x0,&local_14,1);
+              (animsetName,local_18,CONCAT22(uStackX_22,local_res20),(uint *)local_10,&local_c,
+               local_res18,(XAnimCurveID *)0x0,&local_14,1);
     if (local_14 < 0) {
-      local_14 = Scr_GetAnimsIndex(pXVar4,1);
+      local_14 = Scr_GetAnimsIndex(anims,1);
     }
     uStackX_22 = (undefined2)local_14;
     local_res20 = local_10[0];
-    sVar1.field0_0x0._s_0.tree = uStackX_22;
-    sVar1.field0_0x0._s_0.index = local_10[0];
-    sVar1.field0_0x0.linkPointer._4_4_ = uStackX_24;
-    Scr_AddAnim(param_1,sVar1);
+    value.field0_0x0._s_0.tree = uStackX_22;
+    value.field0_0x0._s_0.index = local_10[0];
+    value.field0_0x0.linkPointer._4_4_ = uStackX_24;
+    Scr_AddAnim(scrContext,value);
     return;
   }
-  Scr_Error(COM_ERR_5160,param_1,"could not find the specified animation entry");
+  Scr_Error(COM_ERR_5160,scrContext,"could not find the specified animation entry");
   return;
 }
 
@@ -1121,20 +1124,20 @@ void __cdecl AnimStateCmd_GetAnimEntry(scrContext_t *param_1,scr_entref_t param_
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 
-void __cdecl AnimStateCmd_GetAnimEntryName(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AnimStateCmd_GetAnimEntryName(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   int iVar1;
   int local_res18 [2];
   int local_res20 [2];
   
-  iVar1 = AnimStateCmd_GetAnimEntry_Internal(param_1,param_2,local_res20,local_res18);
+  iVar1 = AnimStateCmd_GetAnimEntry_Internal(scrContext,entref,local_res20,local_res18);
   if (iVar1 != 0) {
-    Scr_Error(COM_ERR_5161,param_1,"not currently supported with animsets");
-    Scr_AddConstString(param_1,0);
+    Scr_Error(COM_ERR_5161,scrContext,"not currently supported with animsets");
+    Scr_AddConstString(scrContext,0);
     return;
   }
-  Scr_Error(COM_ERR_5162,param_1,"could not find the specified animation entry");
+  Scr_Error(COM_ERR_5162,scrContext,"could not find the specified animation entry");
   return;
 }
 
@@ -1163,40 +1166,40 @@ void __cdecl AnimStateCmd_GetAnimEntryName(scrContext_t *param_1,scr_entref_t pa
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl AnimStateCmd_GetAnimEntryCount(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AnimStateCmd_GetAnimEntryCount(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   bool bVar1;
-  scr_string_t sVar2;
-  scr_string_t sVar3;
-  int iVar4;
-  char *pcVar5;
-  gentity_s *pgVar6;
+  scr_string_t stateName;
+  scr_string_t animsetName;
+  int value;
+  char *pcVar2;
+  gentity_s *es;
   
-  if (param_2.entclass != ENTITY_CLASS_GENTITY) {
-    Scr_ObjectError(COM_ERR_5165,param_1,"not an entity");
+  if (entref.entclass != ENTITY_CLASS_GENTITY) {
+    Scr_ObjectError(COM_ERR_5165,scrContext,"not an entity");
     return;
   }
-  if (0x7ff < param_2.entnum) {
+  if (0x7ff < entref.entnum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_animstate_mp.cpp",0x2b0,
                        ASSERT_TYPE_ASSERT,"( entref.entnum < ( 2048 ) )","%s");
   }
-  pgVar6 = g_entities + ((ulonglong)param_2 & 0xffffffff);
-  bVar1 = BG_IsCharacterEntity(&pgVar6->s);
+  es = g_entities + ((ulonglong)entref & 0xffffffff);
+  bVar1 = BG_IsCharacterEntity(&es->s);
   if (bVar1) {
-    sVar2 = Scr_GetConstString(param_1,0);
-    sVar3 = BG_AnimationState_GetAnimsetName(&pgVar6->s);
-    if (sVar3 == 0) {
-      pcVar5 = va("entity %i references an animset that has not been loaded");
-      Scr_ObjectError(COM_ERR_5163,param_1,pcVar5);
+    stateName = Scr_GetConstString(scrContext,0);
+    animsetName = BG_AnimationState_GetAnimsetName(&es->s);
+    if (animsetName == 0) {
+      pcVar2 = va("entity %i references an animset that has not been loaded");
+      Scr_ObjectError(COM_ERR_5163,scrContext,pcVar2);
     }
-    iVar4 = BG_Animset_GetNumEntriesForState(sVar3,sVar2);
-    Scr_AddInt(param_1,iVar4);
+    value = BG_Animset_GetNumEntriesForState(animsetName,stateName);
+    Scr_AddInt(scrContext,value);
     return;
   }
-  pcVar5 = va("entity %i is not a player or agent");
-  Scr_ObjectError(COM_ERR_5164,param_1,pcVar5);
+  pcVar2 = va("entity %i is not a player or agent");
+  Scr_ObjectError(COM_ERR_5164,scrContext,pcVar2);
   return;
 }
 

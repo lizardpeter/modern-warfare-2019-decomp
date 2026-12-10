@@ -12,19 +12,19 @@ void __thiscall fixedsize_allocator::~fixedsize_allocator(fixedsize_allocator *t
 
 // 1418850F0  allocate  (universal/launchdata.cpp:39)
 
-uchar * __thiscall fixedsize_allocator::allocate(fixedsize_allocator *this,ulong64 param_1)
+uchar * __thiscall fixedsize_allocator::allocate(fixedsize_allocator *this,ulong64 size)
 
 {
   ulonglong uVar1;
   ulong64 uVar2;
   
-  if (this->bufferSize < this->offset + param_1) {
+  if (this->bufferSize < this->offset + size) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\launchdata.cpp",0x28,
                        ASSERT_TYPE_ASSERT,"(offset + size <= bufferSize)","%s");
   }
   uVar2 = this->offset;
-  uVar1 = uVar2 + param_1;
+  uVar1 = uVar2 + size;
   if (uVar1 <= this->bufferSize) {
     this->offset = uVar1;
     return this->pool + uVar2;
@@ -37,7 +37,7 @@ uchar * __thiscall fixedsize_allocator::allocate(fixedsize_allocator *this,ulong
 
 // 1418851C0  deallocate  (universal/launchdata.cpp:54)
 
-void __thiscall fixedsize_allocator::deallocate(fixedsize_allocator *this,uchar *param_1)
+void __thiscall fixedsize_allocator::deallocate(fixedsize_allocator *this,uchar *__formal)
 
 {
   return;
@@ -46,7 +46,7 @@ void __thiscall fixedsize_allocator::deallocate(fixedsize_allocator *this,uchar 
 
 // 1418848D0  Verify  (universal/crosstitledata_generated.h:64)
 
-bool __thiscall flatbuffers::CommonTitleData::Verify(CommonTitleData *this,Verifier *param_1)
+bool __thiscall flatbuffers::CommonTitleData::Verify(CommonTitleData *this,Verifier *verifier)
 
 {
   ulonglong uVar1;
@@ -58,33 +58,33 @@ bool __thiscall flatbuffers::CommonTitleData::Verify(CommonTitleData *this,Verif
   CommonTitleData *pCVar7;
   ulonglong uVar8;
   
-  bVar3 = Table::VerifyTableStart((Table *)this,param_1);
+  bVar3 = Table::VerifyTableStart((Table *)this,verifier);
   if (bVar3) {
     pCVar7 = this + -(longlong)*(int *)this;
     if ((4 < *(ushort *)pCVar7) && (*(ushort *)(pCVar7 + 4) != 0)) {
-      if ((CommonTitleData *)param_1->end_ == (CommonTitleData *)param_1->buf_) {
+      if ((CommonTitleData *)verifier->end_ == (CommonTitleData *)verifier->buf_) {
         return false;
       }
-      if (this + *(ushort *)(pCVar7 + 4) < (CommonTitleData *)param_1->buf_) {
+      if (this + *(ushort *)(pCVar7 + 4) < (CommonTitleData *)verifier->buf_) {
         return false;
       }
-      if ((CommonTitleData *)param_1->end_ + -1 < this + *(ushort *)(pCVar7 + 4)) {
+      if ((CommonTitleData *)verifier->end_ + -1 < this + *(ushort *)(pCVar7 + 4)) {
         return false;
       }
     }
     if ((6 < *(ushort *)pCVar7) && (*(ushort *)(pCVar7 + 6) != 0)) {
-      if ((ulonglong)((longlong)param_1->end_ - (longlong)param_1->buf_) < 4) {
+      if ((ulonglong)((longlong)verifier->end_ - (longlong)verifier->buf_) < 4) {
         return false;
       }
-      if (this + *(ushort *)(pCVar7 + 6) < (CommonTitleData *)param_1->buf_) {
+      if (this + *(ushort *)(pCVar7 + 6) < (CommonTitleData *)verifier->buf_) {
         return false;
       }
-      if ((CommonTitleData *)(param_1->end_ + -4) < this + *(ushort *)(pCVar7 + 6)) {
+      if ((CommonTitleData *)(verifier->end_ + -4) < this + *(ushort *)(pCVar7 + 6)) {
         return false;
       }
     }
-    bVar3 = Table::VerifyField<unsigned_char>((Table *)this,param_1,8);
-    if ((bVar3) && (bVar3 = Table::VerifyField<unsigned_int>((Table *)this,param_1,10), bVar3)) {
+    bVar3 = Table::VerifyField<unsigned_char>((Table *)this,verifier,8);
+    if ((bVar3) && (bVar3 = Table::VerifyField<unsigned_int>((Table *)this,verifier,10), bVar3)) {
       if (*(ushort *)pCVar7 < 0xb) {
         uVar4 = 0;
       }
@@ -93,33 +93,33 @@ bool __thiscall flatbuffers::CommonTitleData::Verify(CommonTitleData *this,Verif
       }
       if ((uVar4 != 0) &&
          (pCVar7 = this + uVar4 + *(uint *)(this + uVar4), pCVar7 != (CommonTitleData *)0x0)) {
-        bVar3 = Table::VerifyTableStart((Table *)pCVar7,param_1);
+        bVar3 = Table::VerifyTableStart((Table *)pCVar7,verifier);
         if (!bVar3) {
           return false;
         }
         pCVar5 = pCVar7 + -(longlong)*(int *)pCVar7;
         uVar4 = *(ushort *)pCVar5;
         if ((4 < uVar4) && (*(ushort *)(pCVar5 + 4) != 0)) {
-          if ((ulonglong)((longlong)param_1->end_ - (longlong)param_1->buf_) < 8) {
+          if ((ulonglong)((longlong)verifier->end_ - (longlong)verifier->buf_) < 8) {
             return false;
           }
-          if (pCVar7 + *(ushort *)(pCVar5 + 4) < (CommonTitleData *)param_1->buf_) {
+          if (pCVar7 + *(ushort *)(pCVar5 + 4) < (CommonTitleData *)verifier->buf_) {
             return false;
           }
-          if ((CommonTitleData *)(param_1->end_ + -8) < pCVar7 + *(ushort *)(pCVar5 + 4)) {
+          if ((CommonTitleData *)(verifier->end_ + -8) < pCVar7 + *(ushort *)(pCVar5 + 4)) {
             return false;
           }
         }
         uVar6 = 0;
         if (6 < uVar4) {
           if (*(ushort *)(pCVar5 + 6) != 0) {
-            if ((ulonglong)((longlong)param_1->end_ - (longlong)param_1->buf_) < 4) {
+            if ((ulonglong)((longlong)verifier->end_ - (longlong)verifier->buf_) < 4) {
               return false;
             }
-            if (pCVar7 + *(ushort *)(pCVar5 + 6) < (CommonTitleData *)param_1->buf_) {
+            if (pCVar7 + *(ushort *)(pCVar5 + 6) < (CommonTitleData *)verifier->buf_) {
               return false;
             }
-            if ((CommonTitleData *)(param_1->end_ + -4) < pCVar7 + *(ushort *)(pCVar5 + 6)) {
+            if ((CommonTitleData *)(verifier->end_ + -4) < pCVar7 + *(ushort *)(pCVar5 + 6)) {
               return false;
             }
           }
@@ -131,12 +131,12 @@ bool __thiscall flatbuffers::CommonTitleData::Verify(CommonTitleData *this,Verif
         if ((uVar6 != 0) &&
            (pCVar7 = pCVar7 + uVar6 + *(uint *)(pCVar7 + uVar6), pCVar7 != (CommonTitleData *)0x0))
         {
-          puVar2 = param_1->end_;
-          uVar8 = (longlong)puVar2 - (longlong)param_1->buf_;
+          puVar2 = verifier->end_;
+          uVar8 = (longlong)puVar2 - (longlong)verifier->buf_;
           if (uVar8 < 4) {
             return false;
           }
-          if (pCVar7 < (CommonTitleData *)param_1->buf_) {
+          if (pCVar7 < (CommonTitleData *)verifier->buf_) {
             return false;
           }
           if ((CommonTitleData *)(puVar2 + -4) < pCVar7) {
@@ -150,9 +150,9 @@ bool __thiscall flatbuffers::CommonTitleData::Verify(CommonTitleData *this,Verif
             return false;
           }
         }
-        param_1->depth_ = param_1->depth_ - 1;
+        verifier->depth_ = verifier->depth_ - 1;
       }
-      param_1->depth_ = param_1->depth_ - 1;
+      verifier->depth_ = verifier->depth_ - 1;
       return true;
     }
   }
@@ -167,15 +167,17 @@ bool __thiscall flatbuffers::CommonTitleData::Verify(CommonTitleData *this,Verif
 /* WARNING: Removing unreachable block (ram,0x0001418845bd) */
 
 void * __cdecl
-SerializeCrossTitleLaunchData(LaunchData *param_1,void *param_2,ulong64 param_3,ulong64 *param_4)
+SerializeCrossTitleLaunchData
+          (LaunchData *launchData,void *workBuffer,ulong64 workBufferSize,ulong64 *outSerializedSize
+          )
 
 {
   int iVar1;
   uint uVar2;
-  uint uVar3;
+  uint start;
+  void *pvVar3;
   void *pvVar4;
-  void *pvVar5;
-  ulonglong uVar6;
+  ulonglong uVar5;
   undefined1 auStackY_228 [32];
   FieldLoc local_1f8;
   FieldLoc local_1f0;
@@ -200,21 +202,21 @@ SerializeCrossTitleLaunchData(LaunchData *param_1,void *param_2,ulong64 param_3,
   
   local_148 = 0xfffffffffffffffe;
   local_38 = __security_cookie ^ (ulonglong)auStackY_228;
-  local_178 = param_4;
+  local_178 = outSerializedSize;
   iVar1 = _setjmp(local_138);
   if (iVar1 == 0) {
     local_170 = (simple_allocator)&fixedsize_allocator::_vftable_;
     local_158 = 0;
     local_150 = local_138;
-    local_168 = param_2;
-    local_160 = param_3;
+    local_168 = workBuffer;
+    local_160 = workBufferSize;
     flatbuffers::FlatBufferBuilder::FlatBufferBuilder((FlatBufferBuilder *)local_1e8,0,&local_170);
     uVar2 = flatbuffers::FlatBufferBuilder::StartTable((FlatBufferBuilder *)local_1e8);
     flatbuffers::FlatBufferBuilder::AddElement<unsigned_char>
-              ((FlatBufferBuilder *)local_1e8,4,param_1->skipMovies,'\0');
+              ((FlatBufferBuilder *)local_1e8,4,launchData->skipMovies,'\0');
     local_1f8.off =
          flatbuffers::FlatBufferBuilder::PushElement<int>
-                   ((FlatBufferBuilder *)local_1e8,(uint)param_1->activeController);
+                   ((FlatBufferBuilder *)local_1e8,(uint)launchData->activeController);
     local_1f8.id = 6;
     std::
     vector<flatbuffers::FlatBufferBuilder::FieldLoc,std::allocator<flatbuffers::FlatBufferBuilder::FieldLoc>_>
@@ -222,7 +224,7 @@ SerializeCrossTitleLaunchData(LaunchData *param_1,void *param_2,ulong64 param_3,
               ((vector<flatbuffers::FlatBufferBuilder::FieldLoc,std::allocator<flatbuffers::FlatBufferBuilder::FieldLoc>_>
                 *)&local_1c0,&local_1f8);
     uVar2 = flatbuffers::FlatBufferBuilder::EndTable((FlatBufferBuilder *)local_1e8,uVar2,4);
-    uVar3 = flatbuffers::FlatBufferBuilder::StartTable((FlatBufferBuilder *)local_1e8);
+    start = flatbuffers::FlatBufferBuilder::StartTable((FlatBufferBuilder *)local_1e8);
     if ((uVar2 != 0) &&
        ((uVar2 = flatbuffers::FlatBufferBuilder::ReferTo((FlatBufferBuilder *)local_1e8,uVar2),
         uVar2 != 0 || (local_180 != false)))) {
@@ -236,7 +238,7 @@ SerializeCrossTitleLaunchData(LaunchData *param_1,void *param_2,ulong64 param_3,
                 ((vector<flatbuffers::FlatBufferBuilder::FieldLoc,std::allocator<flatbuffers::FlatBufferBuilder::FieldLoc>_>
                   *)&local_1c0,&local_1f0);
     }
-    uVar2 = flatbuffers::FlatBufferBuilder::EndTable((FlatBufferBuilder *)local_1e8,uVar3,1);
+    uVar2 = flatbuffers::FlatBufferBuilder::EndTable((FlatBufferBuilder *)local_1e8,start,1);
     if (local_1a8 != false) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\external\\flatbuffers\\include\\flatbuffers\\flatbuffers.h"
@@ -260,34 +262,34 @@ SerializeCrossTitleLaunchData(LaunchData *param_1,void *param_2,ulong64 param_3,
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\external\\flatbuffers\\include\\flatbuffers\\flatbuffers.h"
                          ,0x1f2,ASSERT_TYPE_ASSERT,"(cur_ != nullptr)","%s");
     }
-    pvVar4 = (void *)CONCAT44(local_1e8._28_4_,local_1e8._24_4_);
+    pvVar3 = (void *)CONCAT44(local_1e8._28_4_,local_1e8._24_4_);
     if (local_1a0 != (void *)0x0) {
-      uVar6 = (local_198._8_8_ - (longlong)local_1a0 >> 2) * 4;
-      pvVar5 = local_1a0;
-      if (0xfff < uVar6) {
-        uVar6 = uVar6 + 0x27;
-        pvVar5 = *(void **)((longlong)local_1a0 + -8);
-        if (0x1f < (ulonglong)((longlong)local_1a0 + (-8 - (longlong)pvVar5))) {
+      uVar5 = (local_198._8_8_ - (longlong)local_1a0 >> 2) * 4;
+      pvVar4 = local_1a0;
+      if (0xfff < uVar5) {
+        uVar5 = uVar5 + 0x27;
+        pvVar4 = *(void **)((longlong)local_1a0 + -8);
+        if (0x1f < (ulonglong)((longlong)local_1a0 + (-8 - (longlong)pvVar4))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      operator_delete(pvVar5,uVar6);
+      operator_delete(pvVar4,uVar5);
       local_1a0 = (void *)0x0;
       local_198 = (undefined1  [16])0x0;
     }
     if (local_1c0 != (void *)0x0) {
-      uVar6 = (local_1b8._8_8_ - (longlong)local_1c0 >> 3) * 8;
-      pvVar5 = local_1c0;
-      if (0xfff < uVar6) {
-        uVar6 = uVar6 + 0x27;
-        pvVar5 = *(void **)((longlong)local_1c0 + -8);
-        if (0x1f < (ulonglong)((longlong)local_1c0 + (-8 - (longlong)pvVar5))) {
+      uVar5 = (local_1b8._8_8_ - (longlong)local_1c0 >> 3) * 8;
+      pvVar4 = local_1c0;
+      if (0xfff < uVar5) {
+        uVar5 = uVar5 + 0x27;
+        pvVar4 = *(void **)((longlong)local_1c0 + -8);
+        if (0x1f < (ulonglong)((longlong)local_1c0 + (-8 - (longlong)pvVar4))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      operator_delete(pvVar5,uVar6);
+      operator_delete(pvVar4,uVar5);
       local_1c0 = (void *)0x0;
       local_1b8 = (undefined1  [16])0x0;
     }
@@ -296,51 +298,52 @@ SerializeCrossTitleLaunchData(LaunchData *param_1,void *param_2,ulong64 param_3,
     }
   }
   else {
-    pvVar4 = (void *)0x0;
+    pvVar3 = (void *)0x0;
   }
-  return pvVar4;
+  return pvVar3;
 }
 
 
 // 141882C20  EndianScalar<unsigned_char>  (<external>/workspace/iw8/code_source/external/flatbuffers/include/flatbuffers/flatbuffers.h:132)
 
-uchar __cdecl flatbuffers::EndianScalar<unsigned_char>(uchar param_1)
+uchar __cdecl flatbuffers::EndianScalar<unsigned_char>(uchar t)
 
 {
-  return param_1;
+  return t;
 }
 
 
 // 141882C30  EndianScalar<unsigned_short>  (<external>/workspace/iw8/code_source/external/flatbuffers/include/flatbuffers/flatbuffers.h:132)
 
-ushort __cdecl flatbuffers::EndianScalar<unsigned_short>(ushort param_1)
+ushort __cdecl flatbuffers::EndianScalar<unsigned_short>(ushort t)
 
 {
-  return param_1;
+  return t;
 }
 
 
 // 141882C40  EndianScalar<int>  (<external>/workspace/iw8/code_source/external/flatbuffers/include/flatbuffers/flatbuffers.h:132)
 
-int __cdecl flatbuffers::EndianScalar<int>(int param_1)
+int __cdecl flatbuffers::EndianScalar<int>(int t)
 
 {
-  return param_1;
+  return t;
 }
 
 
 // 141882C50  EndianScalar<unsigned_int>  (<external>/workspace/iw8/code_source/external/flatbuffers/include/flatbuffers/flatbuffers.h:132)
 
-uint __cdecl flatbuffers::EndianScalar<unsigned_int>(uint param_1)
+uint __cdecl flatbuffers::EndianScalar<unsigned_int>(uint t)
 
 {
-  return param_1;
+  return t;
 }
 
 
 // 1418839F0  DeserializeCrossTitleLaunchData  (universal/launchdata.cpp:146)
 
-bool __cdecl DeserializeCrossTitleLaunchData(void *param_1,ulong64 param_2,LaunchData *param_3)
+bool __cdecl
+DeserializeCrossTitleLaunchData(void *dataBuffer,ulong64 dataLength,LaunchData *launchData)
 
 {
   ushort uVar1;
@@ -354,25 +357,25 @@ bool __cdecl DeserializeCrossTitleLaunchData(void *param_1,ulong64 param_2,Launc
   int *piVar8;
   Verifier local_38;
   
-  memset(param_3->startupText,0,0x994);
-  local_38.end_ = (uchar *)((longlong)param_1 + param_2);
-  param_3->version = 0xc;
-  uVar7 = (longlong)local_38.end_ - (longlong)param_1;
+  memset(launchData->startupText,0,0x994);
+  local_38.end_ = (uchar *)((longlong)dataBuffer + dataLength);
+  launchData->version = 0xc;
+  uVar7 = (longlong)local_38.end_ - (longlong)dataBuffer;
   local_38.max_depth_ = 0x40;
   local_38.max_tables_ = 1000000;
-  local_38.buf_ = param_1;
-  if ((((3 < uVar7) && (piVar8 = (int *)(local_38.end_ + -4), param_1 <= piVar8)) &&
-      (piVar5 = (int *)((ulonglong)*(uint *)param_1 + (longlong)param_1), 3 < uVar7)) &&
-     ((param_1 <= piVar5 && (piVar5 <= piVar8)))) {
+  local_38.buf_ = dataBuffer;
+  if ((((3 < uVar7) && (piVar8 = (int *)(local_38.end_ + -4), dataBuffer <= piVar8)) &&
+      (piVar5 = (int *)((ulonglong)*(uint *)dataBuffer + (longlong)dataBuffer), 3 < uVar7)) &&
+     ((dataBuffer <= piVar5 && (piVar5 <= piVar8)))) {
     puVar6 = (ushort *)((longlong)piVar5 - (longlong)*piVar5);
     local_38.depth_ = 1;
     local_38.num_tables_ = 1;
-    if ((1 < uVar7) && ((param_1 <= puVar6 && (puVar6 <= local_38.end_ + -2)))) {
+    if ((1 < uVar7) && ((dataBuffer <= puVar6 && (puVar6 <= local_38.end_ + -2)))) {
       uVar1 = *puVar6;
       if (((uVar1 <= uVar7) && (puVar6 <= local_38.end_ + -(ulonglong)uVar1)) &&
          (((uVar1 < 5 || (puVar6[2] == 0)) ||
           ((piVar3 = (int *)((ulonglong)puVar6[2] + (longlong)piVar5), 3 < uVar7 &&
-           ((param_1 <= piVar3 && (piVar3 <= piVar8)))))))) {
+           ((dataBuffer <= piVar3 && (piVar3 <= piVar8)))))))) {
         piVar3 = (int *)0x0;
         piVar8 = piVar3;
         if (4 < uVar1) {
@@ -383,7 +386,7 @@ bool __cdecl DeserializeCrossTitleLaunchData(void *param_1,ulong64 param_2,Launc
                     ((ulonglong)*(uint *)((longlong)piVar8 + (longlong)piVar5) +
                     (longlong)piVar8 + (longlong)piVar5), this == (CommonTitleData *)0x0)) ||
            (bVar2 = flatbuffers::CommonTitleData::Verify(this,&local_38), bVar2)) {
-          piVar5 = (int *)((ulonglong)*(uint *)param_1 + (longlong)param_1);
+          piVar5 = (int *)((ulonglong)*(uint *)dataBuffer + (longlong)dataBuffer);
           piVar8 = piVar3;
           if (4 < *(ushort *)((longlong)piVar5 - (longlong)*piVar5)) {
             piVar8 = (int *)(ulonglong)((ushort *)((longlong)piVar5 - (longlong)*piVar5))[2];
@@ -399,15 +402,16 @@ bool __cdecl DeserializeCrossTitleLaunchData(void *param_1,ulong64 param_2,Launc
           else {
             cVar4 = *(char *)((ulonglong)uVar1 + (longlong)piVar3);
           }
-          param_3->skipMovies = cVar4 != '\0';
+          launchData->skipMovies = cVar4 != '\0';
           if ((6 < *(ushort *)((longlong)piVar3 - (longlong)*piVar3)) &&
              (uVar1 = ((ushort *)((longlong)piVar3 - (longlong)*piVar3))[3], uVar1 != 0)) {
-            param_3->activeController = (uchar)*(undefined4 *)((ulonglong)uVar1 + (longlong)piVar3);
-            param_3->version = 0xc;
+            launchData->activeController =
+                 (uchar)*(undefined4 *)((ulonglong)uVar1 + (longlong)piVar3);
+            launchData->version = 0xc;
             return true;
           }
-          param_3->version = 0xc;
-          param_3->activeController = 0xff;
+          launchData->version = 0xc;
+          launchData->activeController = 0xff;
           return true;
         }
       }
@@ -420,56 +424,56 @@ bool __cdecl DeserializeCrossTitleLaunchData(void *param_1,ulong64 param_2,Launc
 
 // 141882F10  ReadScalar<unsigned_char>  (<external>/workspace/iw8/code_source/external/flatbuffers/include/flatbuffers/flatbuffers.h:168)
 
-uchar __cdecl flatbuffers::ReadScalar<unsigned_char>(void *param_1)
+uchar __cdecl flatbuffers::ReadScalar<unsigned_char>(void *p)
 
 {
-  return *(uchar *)param_1;
+  return *(uchar *)p;
 }
 
 
 // 141882F20  ReadScalar<unsigned_short>  (<external>/workspace/iw8/code_source/external/flatbuffers/include/flatbuffers/flatbuffers.h:168)
 
-ushort __cdecl flatbuffers::ReadScalar<unsigned_short>(void *param_1)
+ushort __cdecl flatbuffers::ReadScalar<unsigned_short>(void *p)
 
 {
-  return *(ushort *)param_1;
+  return *(ushort *)p;
 }
 
 
 // 141882F30  ReadScalar<int>  (<external>/workspace/iw8/code_source/external/flatbuffers/include/flatbuffers/flatbuffers.h:168)
 
-int __cdecl flatbuffers::ReadScalar<int>(void *param_1)
+int __cdecl flatbuffers::ReadScalar<int>(void *p)
 
 {
-  return *(int *)param_1;
+  return *(int *)p;
 }
 
 
 // 141882F40  ReadScalar<unsigned_int>  (<external>/workspace/iw8/code_source/external/flatbuffers/include/flatbuffers/flatbuffers.h:168)
 
-uint __cdecl flatbuffers::ReadScalar<unsigned_int>(void *param_1)
+uint __cdecl flatbuffers::ReadScalar<unsigned_int>(void *p)
 
 {
-  return *(uint *)param_1;
+  return *(uint *)p;
 }
 
 
 // 141883030  WriteScalar<unsigned_short>  (<external>/workspace/iw8/code_source/external/flatbuffers/include/flatbuffers/flatbuffers.h:172)
 
-void __cdecl flatbuffers::WriteScalar<unsigned_short>(void *param_1,ushort param_2)
+void __cdecl flatbuffers::WriteScalar<unsigned_short>(void *p,ushort t)
 
 {
-  *(ushort *)param_1 = param_2;
+  *(ushort *)p = t;
   return;
 }
 
 
 // 141883040  WriteScalar<int>  (<external>/workspace/iw8/code_source/external/flatbuffers/include/flatbuffers/flatbuffers.h:172)
 
-void __cdecl flatbuffers::WriteScalar<int>(void *param_1,int param_2)
+void __cdecl flatbuffers::WriteScalar<int>(void *p,int t)
 
 {
-  *(int *)param_1 = param_2;
+  *(int *)p = t;
   return;
 }
 
@@ -495,22 +499,22 @@ void __thiscall flatbuffers::simple_allocator::~simple_allocator(simple_allocato
 
 // 1418851B0  allocate  (<external>/workspace/iw8/code_source/external/flatbuffers/include/flatbuffers/flatbuffers.h:421)
 
-uchar * __thiscall flatbuffers::simple_allocator::allocate(simple_allocator *this,ulong64 param_1)
+uchar * __thiscall flatbuffers::simple_allocator::allocate(simple_allocator *this,ulong64 size)
 
 {
   uchar *puVar1;
   
-  puVar1 = ::operator_new__(param_1);
+  puVar1 = ::operator_new__(size);
   return puVar1;
 }
 
 
 // 1418851D0  deallocate  (<external>/workspace/iw8/code_source/external/flatbuffers/include/flatbuffers/flatbuffers.h:422)
 
-void __thiscall flatbuffers::simple_allocator::deallocate(simple_allocator *this,uchar *param_1)
+void __thiscall flatbuffers::simple_allocator::deallocate(simple_allocator *this,uchar *p)
 
 {
-  ::operator_delete__(param_1);
+  ::operator_delete__(p);
   return;
 }
 
@@ -529,7 +533,7 @@ void __thiscall flatbuffers::vector_downward::~vector_downward(vector_downward *
 
 // 1418851E0  make_space  (<external>/workspace/iw8/code_source/external/flatbuffers/include/flatbuffers/flatbuffers.h:471)
 
-uchar * __thiscall flatbuffers::vector_downward::make_space(vector_downward *this,ulong64 param_1)
+uchar * __thiscall flatbuffers::vector_downward::make_space(vector_downward *this,ulong64 len)
 
 {
   uint uVar1;
@@ -540,11 +544,11 @@ uchar * __thiscall flatbuffers::vector_downward::make_space(vector_downward *thi
   
   puVar5 = this->cur_;
   puVar3 = this->buf_;
-  if ((ulonglong)((longlong)puVar5 - (longlong)puVar3) < param_1) {
+  if ((ulonglong)((longlong)puVar5 - (longlong)puVar3) < len) {
     uVar1 = size(this);
     uVar4 = this->reserved_ >> 1 & 0x7ffffffffffffff8;
-    uVar2 = param_1;
-    if (param_1 < uVar4) {
+    uVar2 = len;
+    if (len < uVar4) {
       uVar2 = uVar4;
     }
     this->reserved_ = this->reserved_ + 7 + uVar2 & 0xfffffffffffffff8;
@@ -556,8 +560,8 @@ uchar * __thiscall flatbuffers::vector_downward::make_space(vector_downward *thi
     puVar5 = this->cur_;
     this->buf_ = puVar3;
   }
-  this->cur_ = puVar5 + -param_1;
-  if ((puVar5 + -param_1 != (uchar *)0x0) && (puVar3 != (uchar *)0x0)) {
+  this->cur_ = puVar5 + -len;
+  if ((puVar5 + -len != (uchar *)0x0) && (puVar3 != (uchar *)0x0)) {
     if (0x7ffffffe < (uint)((*(int *)&this->buf_ - *(int *)&this->cur_) + (int)this->reserved_)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\external\\flatbuffers\\include\\flatbuffers\\flatbuffers.h"
@@ -590,15 +594,15 @@ uint __thiscall flatbuffers::vector_downward::size(vector_downward *this)
 
 FlatBufferBuilder * __thiscall
 flatbuffers::FlatBufferBuilder::FlatBufferBuilder
-          (FlatBufferBuilder *this,uint param_1,simple_allocator *param_2)
+          (FlatBufferBuilder *this,uint initial_size,simple_allocator *allocator)
 
 {
   longlong lVar1;
   longlong lVar2;
   longlong lVar3;
   uchar *puVar4;
-  FieldLoc *_Dst;
-  uint *_Dst_00;
+  FieldLoc *_Newvec;
+  uint *_Newvec_00;
   FlatBufferBuilder *pFVar5;
   FlatBufferBuilder *local_res8;
   FieldLoc *local_res10;
@@ -606,16 +610,16 @@ flatbuffers::FlatBufferBuilder::FlatBufferBuilder
   
   this->default_allocator = (simple_allocator)&simple_allocator::_vftable_;
   pFVar5 = this;
-  if (param_2 != (simple_allocator *)0x0) {
-    pFVar5 = (FlatBufferBuilder *)param_2;
+  if (allocator != (simple_allocator *)0x0) {
+    pFVar5 = (FlatBufferBuilder *)allocator;
   }
-  (this->buf_).reserved_ = (ulonglong)param_1;
+  (this->buf_).reserved_ = (ulonglong)initial_size;
   local_res8 = this;
-  puVar4 = (uchar *)(**(code **)((longlong)pFVar5->default_allocator + 8))(pFVar5,param_1);
+  puVar4 = (uchar *)(**(code **)((longlong)pFVar5->default_allocator + 8))(pFVar5,initial_size);
   (this->buf_).buf_ = puVar4;
   (this->buf_).cur_ = puVar4 + (this->buf_).reserved_;
   (this->buf_).allocator_ = &pFVar5->default_allocator;
-  if ((param_1 & 7) != 0) {
+  if ((initial_size & 7) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\external\\flatbuffers\\include\\flatbuffers\\flatbuffers.h"
                        ,0x1b4,ASSERT_TYPE_ASSERT,
@@ -634,25 +638,25 @@ flatbuffers::FlatBufferBuilder::FlatBufferBuilder
   lVar1 = *(longlong *)&this->offsetbuf_;
   if ((ulonglong)(*(longlong *)&(this->offsetbuf_).field_0x10 - lVar1 >> 3) < 0x10) {
     lVar2 = *(longlong *)&(this->offsetbuf_).field_0x8;
-    _Dst = ::operator_new(0x80);
+    _Newvec = ::operator_new(0x80);
     lVar3 = *(longlong *)&(this->offsetbuf_).field_0x8;
     std::
     _Ptr_move_cat<flatbuffers::FlatBufferBuilder::FieldLoc,flatbuffers::FlatBufferBuilder::FieldLoc>
               (&local_res10,local_res18);
-    memmove(_Dst,*(void **)&this->offsetbuf_,lVar3 - *(longlong *)&this->offsetbuf_);
+    memmove(_Newvec,*(void **)&this->offsetbuf_,lVar3 - *(longlong *)&this->offsetbuf_);
     std::
     vector<flatbuffers::FlatBufferBuilder::FieldLoc,std::allocator<flatbuffers::FlatBufferBuilder::FieldLoc>_>
-    ::_Change_array(&this->offsetbuf_,_Dst,lVar2 - lVar1 >> 3,0x10);
+    ::_Change_array(&this->offsetbuf_,_Newvec,lVar2 - lVar1 >> 3,0x10);
   }
   lVar1 = *(longlong *)&this->vtables_;
   if ((ulonglong)(*(longlong *)&(this->vtables_).field_0x10 - lVar1 >> 2) < 0x10) {
     lVar2 = *(longlong *)&(this->vtables_).field_0x8;
-    _Dst_00 = ::operator_new(0x40);
+    _Newvec_00 = ::operator_new(0x40);
     lVar3 = *(longlong *)&(this->vtables_).field_0x8;
     std::_Ptr_move_cat<unsigned_int,unsigned_int>((uint **)&local_res10,(uint **)&local_res8);
-    memmove(_Dst_00,*(void **)&this->vtables_,lVar3 - *(longlong *)&this->vtables_);
+    memmove(_Newvec_00,*(void **)&this->vtables_,lVar3 - *(longlong *)&this->vtables_);
     std::vector<unsigned_int,std::allocator<unsigned_int>_>::_Change_array
-              (&this->vtables_,_Dst_00,lVar2 - lVar1 >> 2,0x10);
+              (&this->vtables_,_Newvec_00,lVar2 - lVar1 >> 2,0x10);
   }
   return this;
 }
@@ -660,22 +664,22 @@ flatbuffers::FlatBufferBuilder::FlatBufferBuilder
 
 // 141883910  Align  (<external>/workspace/iw8/code_source/external/flatbuffers/include/flatbuffers/flatbuffers.h:631)
 
-void __thiscall flatbuffers::FlatBufferBuilder::Align(FlatBufferBuilder *this,ulong64 param_1)
+void __thiscall flatbuffers::FlatBufferBuilder::Align(FlatBufferBuilder *this,ulong64 elem_size)
 
 {
   uchar *puVar1;
-  ulonglong uVar2;
+  ulonglong len;
   
-  if (this->minalign_ < param_1) {
-    this->minalign_ = param_1;
+  if (this->minalign_ < elem_size) {
+    this->minalign_ = elem_size;
   }
   if (((this->buf_).cur_ != (uchar *)0x0) && ((this->buf_).buf_ != (uchar *)0x0)) {
-    uVar2 = ~(ulonglong)
-             (uint)((*(int *)&(this->buf_).buf_ - *(int *)&(this->buf_).cur_) +
-                   (int)(this->buf_).reserved_) + 1 & param_1 - 1;
-    puVar1 = vector_downward::make_space(&this->buf_,uVar2);
-    if (uVar2 != 0) {
-      for (; uVar2 != 0; uVar2 = uVar2 - 1) {
+    len = ~(ulonglong)
+           (uint)((*(int *)&(this->buf_).buf_ - *(int *)&(this->buf_).cur_) +
+                 (int)(this->buf_).reserved_) + 1 & elem_size - 1;
+    puVar1 = vector_downward::make_space(&this->buf_,len);
+    if (len != 0) {
+      for (; len != 0; len = len - 1) {
         *puVar1 = '\0';
         puVar1 = puVar1 + 1;
       }
@@ -691,14 +695,14 @@ void __thiscall flatbuffers::FlatBufferBuilder::Align(FlatBufferBuilder *this,ul
 // 141882C80  PushElement<unsigned_short>  (<external>/workspace/iw8/code_source/external/flatbuffers/include/flatbuffers/flatbuffers.h:656)
 
 uint __thiscall
-flatbuffers::FlatBufferBuilder::PushElement<unsigned_short>(FlatBufferBuilder *this,ushort param_1)
+flatbuffers::FlatBufferBuilder::PushElement<unsigned_short>(FlatBufferBuilder *this,ushort element)
 
 {
   ushort *puVar1;
   
   Align(this,2);
   puVar1 = (ushort *)vector_downward::make_space(&this->buf_,2);
-  *puVar1 = param_1;
+  *puVar1 = element;
   if (((this->buf_).cur_ != (uchar *)0x0) && ((this->buf_).buf_ != (uchar *)0x0)) {
     return (*(int *)&(this->buf_).buf_ - *(int *)&(this->buf_).cur_) + (int)(this->buf_).reserved_;
   }
@@ -711,7 +715,7 @@ flatbuffers::FlatBufferBuilder::PushElement<unsigned_short>(FlatBufferBuilder *t
 // 141882D50  PushElement<int>  (<external>/workspace/iw8/code_source/external/flatbuffers/include/flatbuffers/flatbuffers.h:656)
 
 uint __thiscall
-flatbuffers::FlatBufferBuilder::PushElement<int>(FlatBufferBuilder *this,int param_1)
+flatbuffers::FlatBufferBuilder::PushElement<int>(FlatBufferBuilder *this,int element)
 
 {
   uchar *puVar1;
@@ -721,12 +725,12 @@ flatbuffers::FlatBufferBuilder::PushElement<int>(FlatBufferBuilder *this,int par
   
   Align(this,4);
   puVar1 = vector_downward::make_space(&this->buf_,4);
-  uStackX_12 = (uchar)((uint)param_1 >> 0x10);
-  uStackX_11 = (uchar)((uint)param_1 >> 8);
+  uStackX_12 = (uchar)((uint)element >> 0x10);
+  uStackX_11 = (uchar)((uint)element >> 8);
   puVar1[2] = uStackX_12;
-  uStackX_13 = (uchar)((uint)param_1 >> 0x18);
+  uStackX_13 = (uchar)((uint)element >> 0x18);
   puVar1[3] = uStackX_13;
-  *puVar1 = (uchar)param_1;
+  *puVar1 = (uchar)element;
   puVar1[1] = uStackX_11;
   if (((this->buf_).cur_ != (uchar *)0x0) && ((this->buf_).buf_ != (uchar *)0x0)) {
     return (*(int *)&(this->buf_).buf_ - *(int *)&(this->buf_).cur_) + (int)(this->buf_).reserved_;
@@ -740,7 +744,7 @@ flatbuffers::FlatBufferBuilder::PushElement<int>(FlatBufferBuilder *this,int par
 // 141882E30  PushElement<unsigned_int>  (<external>/workspace/iw8/code_source/external/flatbuffers/include/flatbuffers/flatbuffers.h:656)
 
 uint __thiscall
-flatbuffers::FlatBufferBuilder::PushElement<unsigned_int>(FlatBufferBuilder *this,uint param_1)
+flatbuffers::FlatBufferBuilder::PushElement<unsigned_int>(FlatBufferBuilder *this,uint element)
 
 {
   uchar *puVar1;
@@ -750,12 +754,12 @@ flatbuffers::FlatBufferBuilder::PushElement<unsigned_int>(FlatBufferBuilder *thi
   
   Align(this,4);
   puVar1 = vector_downward::make_space(&this->buf_,4);
-  uStackX_12 = (uchar)(param_1 >> 0x10);
-  uStackX_11 = (uchar)(param_1 >> 8);
+  uStackX_12 = (uchar)(element >> 0x10);
+  uStackX_11 = (uchar)(element >> 8);
   puVar1[2] = uStackX_12;
-  uStackX_13 = (uchar)(param_1 >> 0x18);
+  uStackX_13 = (uchar)(element >> 0x18);
   puVar1[3] = uStackX_13;
-  *puVar1 = (uchar)param_1;
+  *puVar1 = (uchar)element;
   puVar1[1] = uStackX_11;
   if (((this->buf_).cur_ != (uchar *)0x0) && ((this->buf_).buf_ != (uchar *)0x0)) {
     return (*(int *)&(this->buf_).buf_ - *(int *)&(this->buf_).cur_) + (int)(this->buf_).reserved_;
@@ -770,16 +774,16 @@ flatbuffers::FlatBufferBuilder::PushElement<unsigned_int>(FlatBufferBuilder *thi
 
 void __thiscall
 flatbuffers::FlatBufferBuilder::AddElement<unsigned_char>
-          (FlatBufferBuilder *this,ushort param_1,uchar param_2,uchar param_3)
+          (FlatBufferBuilder *this,ushort field,uchar e,uchar def)
 
 {
   uchar *puVar1;
   FieldLoc local_18 [2];
   
-  if ((param_2 != param_3) || (this->force_defaults_ != false)) {
+  if ((e != def) || (this->force_defaults_ != false)) {
     Align(this,1);
     puVar1 = vector_downward::make_space(&this->buf_,1);
-    *puVar1 = param_2;
+    *puVar1 = e;
     if (((this->buf_).cur_ == (uchar *)0x0) || ((this->buf_).buf_ == (uchar *)0x0)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\external\\flatbuffers\\include\\flatbuffers\\flatbuffers.h"
@@ -787,7 +791,7 @@ flatbuffers::FlatBufferBuilder::AddElement<unsigned_char>
     }
     local_18[0].off =
          (*(int *)&(this->buf_).buf_ - *(int *)&(this->buf_).cur_) + (int)(this->buf_).reserved_;
-    local_18[0].id = param_1;
+    local_18[0].id = field;
     std::
     vector<flatbuffers::FlatBufferBuilder::FieldLoc,std::allocator<flatbuffers::FlatBufferBuilder::FieldLoc>_>
     ::emplace_back<flatbuffers::FlatBufferBuilder::FieldLoc_const_&>(&this->offsetbuf_,local_18);
@@ -798,21 +802,20 @@ flatbuffers::FlatBufferBuilder::AddElement<unsigned_char>
 
 // 141884240  ReferTo  (<external>/workspace/iw8/code_source/external/flatbuffers/include/flatbuffers/flatbuffers.h:703)
 
-uint __thiscall flatbuffers::FlatBufferBuilder::ReferTo(FlatBufferBuilder *this,uint param_1)
+uint __thiscall flatbuffers::FlatBufferBuilder::ReferTo(FlatBufferBuilder *this,uint off)
 
 {
   Align(this,4);
-  if (param_1 != 0) {
+  if (off != 0) {
     if (((this->buf_).cur_ == (uchar *)0x0) || ((this->buf_).buf_ == (uchar *)0x0)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\external\\flatbuffers\\include\\flatbuffers\\flatbuffers.h"
                          ,0x1ed,ASSERT_TYPE_ASSERT,"(cur_ != nullptr && buf_ != nullptr)","%s");
     }
-    if (param_1 <=
-        (uint)((*(int *)&(this->buf_).buf_ - *(int *)&(this->buf_).cur_) +
-              (int)(this->buf_).reserved_)) {
+    if (off <= (uint)((*(int *)&(this->buf_).buf_ - *(int *)&(this->buf_).cur_) +
+                     (int)(this->buf_).reserved_)) {
       if (((this->buf_).cur_ != (uchar *)0x0) && ((this->buf_).buf_ != (uchar *)0x0)) {
-        return ((*(int *)&(this->buf_).buf_ - param_1) - *(int *)&(this->buf_).cur_) + 4 +
+        return ((*(int *)&(this->buf_).buf_ - off) - *(int *)&(this->buf_).cur_) + 4 +
                (int)(this->buf_).reserved_;
       }
                     /* WARNING: Subroutine does not return */
@@ -849,7 +852,7 @@ uint __thiscall flatbuffers::FlatBufferBuilder::StartTable(FlatBufferBuilder *th
 // 141883CA0  EndTable  (<external>/workspace/iw8/code_source/external/flatbuffers/include/flatbuffers/flatbuffers.h:734)
 
 uint __thiscall
-flatbuffers::FlatBufferBuilder::EndTable(FlatBufferBuilder *this,uint param_1,ushort param_2)
+flatbuffers::FlatBufferBuilder::EndTable(FlatBufferBuilder *this,uint start,ushort numfields)
 
 {
   uchar **ppuVar1;
@@ -861,10 +864,10 @@ flatbuffers::FlatBufferBuilder::EndTable(FlatBufferBuilder *this,uint param_1,us
   uint uVar7;
   int iVar8;
   uchar *puVar9;
-  ulong64 uVar10;
+  ulong64 len;
   ushort *_Buf1;
-  short *psVar11;
-  uint *puVar12;
+  short *psVar10;
+  uint *puVar11;
   uint local_res10 [2];
   uint local_res18;
   
@@ -874,32 +877,32 @@ flatbuffers::FlatBufferBuilder::EndTable(FlatBufferBuilder *this,uint param_1,us
                        ,0x2e0,ASSERT_TYPE_ASSERT,"(nested)","%s");
   }
   uVar7 = PushElement<int>(this,0);
-  uVar10 = (ulonglong)param_2 * 2;
+  len = (ulonglong)numfields * 2;
   local_res18 = uVar7;
-  puVar9 = vector_downward::make_space(&this->buf_,uVar10);
-  if ((ulonglong)param_2 != 0) {
-    for (; uVar10 != 0; uVar10 = uVar10 - 1) {
+  puVar9 = vector_downward::make_space(&this->buf_,len);
+  if ((ulonglong)numfields != 0) {
+    for (; len != 0; len = len - 1) {
       *puVar9 = '\0';
       puVar9 = puVar9 + 1;
     }
   }
-  if (0xffff < uVar7 - param_1) {
+  if (0xffff < uVar7 - start) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\external\\flatbuffers\\include\\flatbuffers\\flatbuffers.h"
                        ,0x2e9,ASSERT_TYPE_ASSERT,"(table_object_size < 0x10000)","%s");
   }
-  PushElement<unsigned_short>(this,(ushort)(uVar7 - param_1));
-  PushElement<unsigned_short>(this,(param_2 + 2) * 2);
-  psVar11 = *(short **)&this->offsetbuf_;
-  if (psVar11 != *(short **)&(this->offsetbuf_).field_0x8) {
+  PushElement<unsigned_short>(this,(ushort)(uVar7 - start));
+  PushElement<unsigned_short>(this,(numfields + 2) * 2);
+  psVar10 = *(short **)&this->offsetbuf_;
+  if (psVar10 != *(short **)&(this->offsetbuf_).field_0x8) {
     do {
-      sVar2 = *psVar11;
+      sVar2 = *psVar10;
       if ((this->buf_).cur_ == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\external\\flatbuffers\\include\\flatbuffers\\flatbuffers.h"
                            ,0x1f2,ASSERT_TYPE_ASSERT,"(cur_ != nullptr)","%s");
       }
-      if (*(short *)((this->buf_).cur_ + (ushort)psVar11[2]) != 0) {
+      if (*(short *)((this->buf_).cur_ + (ushort)psVar10[2]) != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\external\\flatbuffers\\include\\flatbuffers\\flatbuffers.h"
                            ,0x2f2,ASSERT_TYPE_ASSERT,
@@ -910,10 +913,10 @@ flatbuffers::FlatBufferBuilder::EndTable(FlatBufferBuilder *this,uint param_1,us
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\external\\flatbuffers\\include\\flatbuffers\\flatbuffers.h"
                            ,0x1f2,ASSERT_TYPE_ASSERT,"(cur_ != nullptr)","%s");
       }
-      puVar5 = (ushort *)(psVar11 + 2);
-      psVar11 = psVar11 + 4;
+      puVar5 = (ushort *)(psVar10 + 2);
+      psVar10 = psVar10 + 4;
       *(short *)((this->buf_).cur_ + *puVar5) = (short)uVar7 - sVar2;
-    } while (psVar11 != *(short **)&(this->offsetbuf_).field_0x8);
+    } while (psVar10 != *(short **)&(this->offsetbuf_).field_0x8);
   }
   *(undefined8 *)&(this->offsetbuf_).field_0x8 = *(undefined8 *)&this->offsetbuf_;
   if ((this->buf_).cur_ == (uchar *)0x0) {
@@ -929,13 +932,13 @@ flatbuffers::FlatBufferBuilder::EndTable(FlatBufferBuilder *this,uint param_1,us
                        ,0x1ed,ASSERT_TYPE_ASSERT,"(cur_ != nullptr && buf_ != nullptr)","%s");
   }
   uVar7 = (*(int *)&(this->buf_).buf_ - *(int *)&(this->buf_).cur_) + (int)(this->buf_).reserved_;
-  puVar12 = *(uint **)&this->vtables_;
+  puVar11 = *(uint **)&this->vtables_;
   puVar6 = *(uint **)&(this->vtables_).field_0x8;
   local_res10[0] = uVar7;
-  if (puVar12 != puVar6) {
+  if (puVar11 != puVar6) {
     puVar9 = (this->buf_).buf_;
     do {
-      uVar4 = *puVar12;
+      uVar4 = *puVar11;
       _Buf1 = (ushort *)(puVar9 + ((this->buf_).reserved_ - (ulonglong)uVar4));
       if ((uVar3 == *_Buf1) && (iVar8 = memcmp(_Buf1,puVar5,(ulonglong)uVar3), iVar8 == 0)) {
         local_res10[0] = uVar4;
@@ -951,8 +954,8 @@ flatbuffers::FlatBufferBuilder::EndTable(FlatBufferBuilder *this,uint param_1,us
         uVar7 = uVar4;
         break;
       }
-      puVar12 = puVar12 + 1;
-    } while (puVar12 != puVar6);
+      puVar11 = puVar11 + 1;
+    } while (puVar11 != puVar6);
   }
   uVar4 = local_res18;
   if (((this->buf_).cur_ != (uchar *)0x0) && ((this->buf_).buf_ != (uchar *)0x0)) {
@@ -975,18 +978,18 @@ flatbuffers::FlatBufferBuilder::EndTable(FlatBufferBuilder *this,uint param_1,us
 // 141884150  PreAlign  (<external>/workspace/iw8/code_source/external/flatbuffers/include/flatbuffers/flatbuffers.h:810)
 
 void __thiscall
-flatbuffers::FlatBufferBuilder::PreAlign(FlatBufferBuilder *this,ulong64 param_1,ulong64 param_2)
+flatbuffers::FlatBufferBuilder::PreAlign(FlatBufferBuilder *this,ulong64 len,ulong64 alignment)
 
 {
   uchar *puVar1;
-  ulonglong uVar2;
+  ulonglong len_00;
   
   if (((this->buf_).cur_ != (uchar *)0x0) && ((this->buf_).buf_ != (uchar *)0x0)) {
-    uVar2 = ~((uint)((*(int *)&(this->buf_).buf_ - *(int *)&(this->buf_).cur_) +
-                    (int)(this->buf_).reserved_) + param_1) + 1 & param_2 - 1;
-    puVar1 = vector_downward::make_space(&this->buf_,uVar2);
-    if (uVar2 != 0) {
-      for (; uVar2 != 0; uVar2 = uVar2 - 1) {
+    len_00 = ~((uint)((*(int *)&(this->buf_).buf_ - *(int *)&(this->buf_).cur_) +
+                     (int)(this->buf_).reserved_) + len) + 1 & alignment - 1;
+    puVar1 = vector_downward::make_space(&this->buf_,len_00);
+    if (len_00 != 0) {
+      for (; len_00 != 0; len_00 = len_00 - 1) {
         *puVar1 = '\0';
         puVar1 = puVar1 + 1;
       }
@@ -1008,22 +1011,22 @@ std::vector<unsigned_int,std::allocator<unsigned_int>_>::
 
 {
   void *pvVar1;
-  void *pvVar2;
-  ulong64 uVar3;
+  void *ptr;
+  ulong64 size;
   
   pvVar1 = *(void **)this;
   if (pvVar1 != (void *)0x0) {
-    uVar3 = *(longlong *)&this->field_0x10 - (longlong)pvVar1 & 0xfffffffffffffffc;
-    pvVar2 = pvVar1;
-    if (0xfff < uVar3) {
-      pvVar2 = *(void **)((longlong)pvVar1 + -8);
-      uVar3 = uVar3 + 0x27;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar2))) {
+    size = *(longlong *)&this->field_0x10 - (longlong)pvVar1 & 0xfffffffffffffffc;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = size + 0x27;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
     *(undefined8 *)this = 0;
     *(undefined8 *)&this->field_0x8 = 0;
     *(undefined8 *)&this->field_0x10 = 0;
@@ -1044,22 +1047,22 @@ vector<flatbuffers::FlatBufferBuilder::FieldLoc,std::allocator<flatbuffers::Flat
 
 {
   void *pvVar1;
-  void *pvVar2;
-  ulong64 uVar3;
+  void *ptr;
+  ulong64 size;
   
   pvVar1 = *(void **)this;
   if (pvVar1 != (void *)0x0) {
-    uVar3 = *(longlong *)&this->field_0x10 - (longlong)pvVar1 & 0xfffffffffffffff8;
-    pvVar2 = pvVar1;
-    if (0xfff < uVar3) {
-      pvVar2 = *(void **)((longlong)pvVar1 + -8);
-      uVar3 = uVar3 + 0x27;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar2))) {
+    size = *(longlong *)&this->field_0x10 - (longlong)pvVar1 & 0xfffffffffffffff8;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = size + 0x27;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
     *(undefined8 *)this = 0;
     *(undefined8 *)&this->field_0x8 = 0;
     *(undefined8 *)&this->field_0x10 = 0;
@@ -1072,65 +1075,65 @@ vector<flatbuffers::FlatBufferBuilder::FieldLoc,std::allocator<flatbuffers::Flat
 
 uint * __thiscall
 std::vector<unsigned_int,std::allocator<unsigned_int>_>::emplace_back<unsigned_int_const_&>
-          (vector<unsigned_int,std::allocator<unsigned_int>_> *this,uint *param_1)
+          (vector<unsigned_int,std::allocator<unsigned_int>_> *this,uint *<_Val_0>)
 
 {
   ulonglong uVar1;
   uint *puVar2;
   void *pvVar3;
   ulonglong uVar4;
-  uint *puVar5;
-  void *pvVar6;
-  ulong64 uVar7;
-  longlong lVar8;
-  ulonglong uVar9;
+  uint *_Dest;
+  void *ptr;
+  ulong64 size;
+  longlong lVar5;
+  ulonglong _Count;
   
   puVar2 = *(uint **)&this->field_0x8;
   if (*(uint **)&this->field_0x10 != puVar2) {
-    *puVar2 = *param_1;
+    *puVar2 = *<_Val_0>;
     puVar2 = *(uint **)&this->field_0x8;
     *(uint **)&this->field_0x8 = puVar2 + 1;
     return puVar2;
   }
-  lVar8 = (longlong)puVar2 - *(longlong *)this >> 2;
-  if (lVar8 == 0x3fffffffffffffff) {
+  lVar5 = (longlong)puVar2 - *(longlong *)this >> 2;
+  if (lVar5 == 0x3fffffffffffffff) {
                     /* WARNING: Subroutine does not return */
     _Xlength();
   }
   uVar4 = (longlong)*(uint **)&this->field_0x10 - *(longlong *)this >> 2;
-  uVar1 = lVar8 + 1;
-  uVar9 = uVar1;
-  if ((uVar4 <= 0x3fffffffffffffff - (uVar4 >> 1)) && (uVar9 = (uVar4 >> 1) + uVar4, uVar9 < uVar1))
-  {
-    uVar9 = uVar1;
+  uVar1 = lVar5 + 1;
+  _Count = uVar1;
+  if ((uVar4 <= 0x3fffffffffffffff - (uVar4 >> 1)) &&
+     (_Count = (uVar4 >> 1) + uVar4, _Count < uVar1)) {
+    _Count = uVar1;
   }
-  puVar5 = allocator<unsigned_int>::allocate((allocator<unsigned_int> *)this,uVar9);
-  puVar5[lVar8] = *param_1;
+  _Dest = allocator<unsigned_int>::allocate((allocator<unsigned_int> *)this,_Count);
+  _Dest[lVar5] = *<_Val_0>;
   if (puVar2 == *(uint **)&this->field_0x8) {
-    _Umove_if_noexcept(this,*(uint **)this,*(uint **)&this->field_0x8,puVar5);
+    _Umove_if_noexcept(this,*(uint **)this,*(uint **)&this->field_0x8,_Dest);
   }
   else {
-    _Umove(this,*(uint **)this,puVar2,puVar5);
-    _Umove(this,puVar2,*(uint **)&this->field_0x8,puVar5 + lVar8 + 1);
+    _Umove(this,*(uint **)this,puVar2,_Dest);
+    _Umove(this,puVar2,*(uint **)&this->field_0x8,_Dest + lVar5 + 1);
   }
   pvVar3 = *(void **)this;
   if (pvVar3 != (void *)0x0) {
-    uVar7 = *(longlong *)&this->field_0x10 - (longlong)pvVar3 & 0xfffffffffffffffc;
-    pvVar6 = pvVar3;
-    if (0xfff < uVar7) {
-      pvVar6 = *(void **)((longlong)pvVar3 + -8);
-      uVar7 = uVar7 + 0x27;
-      if (0x1f < (ulonglong)((longlong)pvVar3 + (-8 - (longlong)pvVar6))) {
+    size = *(longlong *)&this->field_0x10 - (longlong)pvVar3 & 0xfffffffffffffffc;
+    ptr = pvVar3;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar3 + -8);
+      size = size + 0x27;
+      if (0x1f < (ulonglong)((longlong)pvVar3 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar6,uVar7);
+    ::operator_delete(ptr,size);
   }
-  *(uint **)this = puVar5;
-  *(uint **)&this->field_0x8 = puVar5 + uVar1;
-  *(uint **)&this->field_0x10 = puVar5 + uVar9;
-  return (uint *)(*(longlong *)this + lVar8 * 4);
+  *(uint **)this = _Dest;
+  *(uint **)&this->field_0x8 = _Dest + uVar1;
+  *(uint **)&this->field_0x10 = _Dest + _Count;
+  return (uint *)(*(longlong *)this + lVar5 * 4);
 }
 
 
@@ -1141,102 +1144,102 @@ std::
 vector<flatbuffers::FlatBufferBuilder::FieldLoc,std::allocator<flatbuffers::FlatBufferBuilder::FieldLoc>_>
 ::emplace_back<flatbuffers::FlatBufferBuilder::FieldLoc_const_&>
           (vector<flatbuffers::FlatBufferBuilder::FieldLoc,std::allocator<flatbuffers::FlatBufferBuilder::FieldLoc>_>
-           *this,FieldLoc *param_1)
+           *this,FieldLoc *<_Val_0>)
 
 {
   ulonglong uVar1;
   FieldLoc *pFVar2;
   void *pvVar3;
   ulonglong uVar4;
-  FieldLoc *pFVar5;
-  void *pvVar6;
-  ulong64 uVar7;
-  longlong lVar8;
-  ulonglong uVar9;
+  FieldLoc *_Dest;
+  void *ptr;
+  ulong64 size;
+  longlong lVar5;
+  ulonglong _Count;
   
   pFVar2 = *(FieldLoc **)&this->field_0x8;
   if (*(FieldLoc **)&this->field_0x10 != pFVar2) {
-    *pFVar2 = *param_1;
+    *pFVar2 = *<_Val_0>;
     pFVar2 = *(FieldLoc **)&this->field_0x8;
     *(FieldLoc **)&this->field_0x8 = pFVar2 + 1;
     return pFVar2;
   }
-  lVar8 = (longlong)pFVar2 - *(longlong *)this >> 3;
-  if (lVar8 == 0x1fffffffffffffff) {
+  lVar5 = (longlong)pFVar2 - *(longlong *)this >> 3;
+  if (lVar5 == 0x1fffffffffffffff) {
                     /* WARNING: Subroutine does not return */
     _Xlength();
   }
   uVar4 = (longlong)*(FieldLoc **)&this->field_0x10 - *(longlong *)this >> 3;
-  uVar1 = lVar8 + 1;
-  uVar9 = uVar1;
-  if ((uVar4 <= 0x1fffffffffffffff - (uVar4 >> 1)) && (uVar9 = (uVar4 >> 1) + uVar4, uVar9 < uVar1))
-  {
-    uVar9 = uVar1;
+  uVar1 = lVar5 + 1;
+  _Count = uVar1;
+  if ((uVar4 <= 0x1fffffffffffffff - (uVar4 >> 1)) &&
+     (_Count = (uVar4 >> 1) + uVar4, _Count < uVar1)) {
+    _Count = uVar1;
   }
-  pFVar5 = allocator<flatbuffers::FlatBufferBuilder::FieldLoc>::allocate
-                     ((allocator<flatbuffers::FlatBufferBuilder::FieldLoc> *)this,uVar9);
-  pFVar5[lVar8] = *param_1;
+  _Dest = allocator<flatbuffers::FlatBufferBuilder::FieldLoc>::allocate
+                    ((allocator<flatbuffers::FlatBufferBuilder::FieldLoc> *)this,_Count);
+  _Dest[lVar5] = *<_Val_0>;
   if (pFVar2 == *(FieldLoc **)&this->field_0x8) {
-    _Umove_if_noexcept(this,*(FieldLoc **)this,*(FieldLoc **)&this->field_0x8,pFVar5);
+    _Umove_if_noexcept(this,*(FieldLoc **)this,*(FieldLoc **)&this->field_0x8,_Dest);
   }
   else {
-    _Umove(this,*(FieldLoc **)this,pFVar2,pFVar5);
-    _Umove(this,pFVar2,*(FieldLoc **)&this->field_0x8,pFVar5 + lVar8 + 1);
+    _Umove(this,*(FieldLoc **)this,pFVar2,_Dest);
+    _Umove(this,pFVar2,*(FieldLoc **)&this->field_0x8,_Dest + lVar5 + 1);
   }
   pvVar3 = *(void **)this;
   if (pvVar3 != (void *)0x0) {
-    uVar7 = *(longlong *)&this->field_0x10 - (longlong)pvVar3 & 0xfffffffffffffff8;
-    pvVar6 = pvVar3;
-    if (0xfff < uVar7) {
-      pvVar6 = *(void **)((longlong)pvVar3 + -8);
-      uVar7 = uVar7 + 0x27;
-      if (0x1f < (ulonglong)((longlong)pvVar3 + (-8 - (longlong)pvVar6))) {
+    size = *(longlong *)&this->field_0x10 - (longlong)pvVar3 & 0xfffffffffffffff8;
+    ptr = pvVar3;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar3 + -8);
+      size = size + 0x27;
+      if (0x1f < (ulonglong)((longlong)pvVar3 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar6,uVar7);
+    ::operator_delete(ptr,size);
   }
-  *(FieldLoc **)this = pFVar5;
-  *(FieldLoc **)&this->field_0x8 = pFVar5 + uVar1;
-  *(FieldLoc **)&this->field_0x10 = pFVar5 + uVar9;
-  return (FieldLoc *)(*(longlong *)this + lVar8 * 8);
+  *(FieldLoc **)this = _Dest;
+  *(FieldLoc **)&this->field_0x8 = _Dest + uVar1;
+  *(FieldLoc **)&this->field_0x10 = _Dest + _Count;
+  return (FieldLoc *)(*(longlong *)this + lVar5 * 8);
 }
 
 
 // 141884FB0  allocate  (<external>/workspace/iw8/code_source/external/xb3sdk/xdk/VS2017/vc/include/xmemory0:996)
 
 uint * __thiscall
-std::allocator<unsigned_int>::allocate(allocator<unsigned_int> *this,ulong64 param_1)
+std::allocator<unsigned_int>::allocate(allocator<unsigned_int> *this,ulong64 _Count)
 
 {
-  ulonglong uVar1;
-  void *pvVar2;
-  uint *puVar3;
-  ulonglong uVar4;
+  ulonglong size;
+  void *pvVar1;
+  uint *puVar2;
+  ulonglong size_00;
   
-  uVar1 = param_1 * 4;
-  if (param_1 < 0x4000000000000000) {
-    if (uVar1 < 0x1000) {
-      if (uVar1 != 0) {
-        puVar3 = ::operator_new(uVar1);
-        return puVar3;
+  size = _Count * 4;
+  if (_Count < 0x4000000000000000) {
+    if (size < 0x1000) {
+      if (size != 0) {
+        puVar2 = ::operator_new(size);
+        return puVar2;
       }
       return (uint *)0x0;
     }
   }
   else {
-    uVar1 = 0xffffffffffffffff;
+    size = 0xffffffffffffffff;
   }
-  uVar4 = uVar1 + 0x27;
-  if (uVar4 <= uVar1) {
-    uVar4 = 0xffffffffffffffff;
+  size_00 = size + 0x27;
+  if (size_00 <= size) {
+    size_00 = 0xffffffffffffffff;
   }
-  pvVar2 = ::operator_new(uVar4);
-  if (pvVar2 != (void *)0x0) {
-    puVar3 = (uint *)((longlong)pvVar2 + 0x27U & 0xffffffffffffffe0);
-    *(void **)(puVar3 + -2) = pvVar2;
-    return puVar3;
+  pvVar1 = ::operator_new(size_00);
+  if (pvVar1 != (void *)0x0) {
+    puVar2 = (uint *)((longlong)pvVar1 + 0x27U & 0xffffffffffffffe0);
+    *(void **)(puVar2 + -2) = pvVar1;
+    return puVar2;
   }
                     /* WARNING: Subroutine does not return */
   _invalid_parameter_noinfo_noreturn();
@@ -1247,36 +1250,36 @@ std::allocator<unsigned_int>::allocate(allocator<unsigned_int> *this,ulong64 par
 
 FieldLoc * __thiscall
 std::allocator<flatbuffers::FlatBufferBuilder::FieldLoc>::allocate
-          (allocator<flatbuffers::FlatBufferBuilder::FieldLoc> *this,ulong64 param_1)
+          (allocator<flatbuffers::FlatBufferBuilder::FieldLoc> *this,ulong64 _Count)
 
 {
-  ulonglong uVar1;
-  FieldLoc FVar2;
-  FieldLoc *pFVar3;
-  ulonglong uVar4;
+  ulonglong size;
+  FieldLoc FVar1;
+  FieldLoc *pFVar2;
+  ulonglong size_00;
   
-  uVar1 = param_1 * 8;
-  if (param_1 < 0x2000000000000000) {
-    if (uVar1 < 0x1000) {
-      if (uVar1 != 0) {
-        pFVar3 = ::operator_new(uVar1);
-        return pFVar3;
+  size = _Count * 8;
+  if (_Count < 0x2000000000000000) {
+    if (size < 0x1000) {
+      if (size != 0) {
+        pFVar2 = ::operator_new(size);
+        return pFVar2;
       }
       return (FieldLoc *)0x0;
     }
   }
   else {
-    uVar1 = 0xffffffffffffffff;
+    size = 0xffffffffffffffff;
   }
-  uVar4 = uVar1 + 0x27;
-  if (uVar4 <= uVar1) {
-    uVar4 = 0xffffffffffffffff;
+  size_00 = size + 0x27;
+  if (size_00 <= size) {
+    size_00 = 0xffffffffffffffff;
   }
-  FVar2 = (FieldLoc)::operator_new(uVar4);
-  if (FVar2 != (FieldLoc)0x0) {
-    pFVar3 = (FieldLoc *)((longlong)FVar2 + 0x27U & 0xffffffffffffffe0);
-    pFVar3[-1] = FVar2;
-    return pFVar3;
+  FVar1 = (FieldLoc)::operator_new(size_00);
+  if (FVar1 != (FieldLoc)0x0) {
+    pFVar2 = (FieldLoc *)((longlong)FVar1 + 0x27U & 0xffffffffffffffe0);
+    pFVar2[-1] = FVar1;
+    return pFVar2;
   }
                     /* WARNING: Subroutine does not return */
   _invalid_parameter_noinfo_noreturn();
@@ -1285,30 +1288,30 @@ std::allocator<flatbuffers::FlatBufferBuilder::FieldLoc>::allocate
 
 // 141882C60  GetMutableRoot<flatbuffers::CrossTitleData>  (<external>/workspace/iw8/code_source/external/flatbuffers/include/flatbuffers/flatbuffers.h:1056)
 
-CrossTitleData * __cdecl flatbuffers::GetMutableRoot<flatbuffers::CrossTitleData>(void *param_1)
+CrossTitleData * __cdecl flatbuffers::GetMutableRoot<flatbuffers::CrossTitleData>(void *buf)
 
 {
-  return (CrossTitleData *)((ulonglong)*(uint *)param_1 + (longlong)param_1);
+  return (CrossTitleData *)((ulonglong)*(uint *)buf + (longlong)buf);
 }
 
 
 // 141882C70  GetRoot<flatbuffers::CrossTitleData>  (<external>/workspace/iw8/code_source/external/flatbuffers/include/flatbuffers/flatbuffers.h:1062)
 
-CrossTitleData * __cdecl flatbuffers::GetRoot<flatbuffers::CrossTitleData>(void *param_1)
+CrossTitleData * __cdecl flatbuffers::GetRoot<flatbuffers::CrossTitleData>(void *buf)
 
 {
-  return (CrossTitleData *)((ulonglong)*(uint *)param_1 + (longlong)param_1);
+  return (CrossTitleData *)((ulonglong)*(uint *)buf + (longlong)buf);
 }
 
 
 // 141883050  _Ptr_move_cat<unsigned_int,unsigned_int>  (<external>/workspace/iw8/code_source/external/xb3sdk/xdk/VS2017/vc/include/xutility:1086)
 
 _Really_trivial_ptr_iterator_tag __cdecl
-std::_Ptr_move_cat<unsigned_int,unsigned_int>(uint **param_1,uint **param_2)
+std::_Ptr_move_cat<unsigned_int,unsigned_int>(uint **__formal,uint **__formal_2)
 
 {
-  *(undefined1 *)param_1 = 0;
-  return SUB81(param_1,0);
+  *(undefined1 *)__formal = 0;
+  return SUB81(__formal,0);
 }
 
 
@@ -1317,17 +1320,17 @@ std::_Ptr_move_cat<unsigned_int,unsigned_int>(uint **param_1,uint **param_2)
 _Really_trivial_ptr_iterator_tag __cdecl
 std::
 _Ptr_move_cat<flatbuffers::FlatBufferBuilder::FieldLoc,flatbuffers::FlatBufferBuilder::FieldLoc>
-          (FieldLoc **param_1,FieldLoc **param_2)
+          (FieldLoc **__formal,FieldLoc **__formal_2)
 
 {
-  *(undefined1 *)param_1 = 0;
-  return SUB81(param_1,0);
+  *(undefined1 *)__formal = 0;
+  return SUB81(__formal,0);
 }
 
 
 // 141884BB0  VerifyTableStart  (<external>/workspace/iw8/code_source/external/flatbuffers/include/flatbuffers/flatbuffers.h:1286)
 
-bool __thiscall flatbuffers::Table::VerifyTableStart(Table *this,Verifier *param_1)
+bool __thiscall flatbuffers::Table::VerifyTableStart(Table *this,Verifier *verifier)
 
 {
   int iVar1;
@@ -1337,16 +1340,16 @@ bool __thiscall flatbuffers::Table::VerifyTableStart(Table *this,Verifier *param
   Table *pTVar5;
   ulonglong uVar6;
   
-  puVar2 = param_1->end_;
-  pTVar3 = (Table *)param_1->buf_;
+  puVar2 = verifier->end_;
+  pTVar3 = (Table *)verifier->buf_;
   uVar6 = (longlong)puVar2 - (longlong)pTVar3;
   if (((3 < uVar6) && (pTVar3 <= this)) && (this <= (Table *)(puVar2 + -4))) {
     iVar1 = *(int *)this;
-    param_1->depth_ = param_1->depth_ + 1;
+    verifier->depth_ = verifier->depth_ + 1;
     pTVar5 = this + -(longlong)iVar1;
-    uVar4 = param_1->num_tables_ + 1;
-    param_1->num_tables_ = uVar4;
-    if (((((param_1->depth_ <= param_1->max_depth_) && (uVar4 <= param_1->max_tables_)) &&
+    uVar4 = verifier->num_tables_ + 1;
+    verifier->num_tables_ = uVar4;
+    if (((((verifier->depth_ <= verifier->max_depth_) && (uVar4 <= verifier->max_tables_)) &&
          ((1 < uVar6 && ((pTVar3 <= pTVar5 && (pTVar5 <= (Table *)(puVar2 + -2))))))) &&
         (*(ushort *)pTVar5 <= uVar6)) &&
        (pTVar5 <= (Table *)(puVar2 + -(ulonglong)*(ushort *)pTVar5))) {
@@ -1360,15 +1363,16 @@ bool __thiscall flatbuffers::Table::VerifyTableStart(Table *this,Verifier *param
 // 141882F50  VerifyField<unsigned_char>  (<external>/workspace/iw8/code_source/external/flatbuffers/include/flatbuffers/flatbuffers.h:1298)
 
 bool __thiscall
-flatbuffers::Table::VerifyField<unsigned_char>(Table *this,Verifier *param_1,ushort param_2)
+flatbuffers::Table::VerifyField<unsigned_char>(Table *this,Verifier *verifier,ushort field)
 
 {
   ushort uVar1;
   
-  if ((param_2 < *(ushort *)(this + -(longlong)*(int *)this)) &&
-     (uVar1 = *(ushort *)(this + -(longlong)*(int *)this + param_2), uVar1 != 0)) {
-    if (((Table *)param_1->end_ == (Table *)param_1->buf_) ||
-       ((this + uVar1 < (Table *)param_1->buf_ || ((Table *)param_1->end_ + -1 < this + uVar1)))) {
+  if ((field < *(ushort *)(this + -(longlong)*(int *)this)) &&
+     (uVar1 = *(ushort *)(this + -(longlong)*(int *)this + field), uVar1 != 0)) {
+    if (((Table *)verifier->end_ == (Table *)verifier->buf_) ||
+       ((this + uVar1 < (Table *)verifier->buf_ || ((Table *)verifier->end_ + -1 < this + uVar1))))
+    {
       return false;
     }
   }
@@ -1379,16 +1383,16 @@ flatbuffers::Table::VerifyField<unsigned_char>(Table *this,Verifier *param_1,ush
 // 141882FC0  VerifyField<unsigned_int>  (<external>/workspace/iw8/code_source/external/flatbuffers/include/flatbuffers/flatbuffers.h:1298)
 
 bool __thiscall
-flatbuffers::Table::VerifyField<unsigned_int>(Table *this,Verifier *param_1,ushort param_2)
+flatbuffers::Table::VerifyField<unsigned_int>(Table *this,Verifier *verifier,ushort field)
 
 {
   ushort uVar1;
   
-  if ((param_2 < *(ushort *)(this + -(longlong)*(int *)this)) &&
-     (uVar1 = *(ushort *)(this + -(longlong)*(int *)this + param_2), uVar1 != 0)) {
-    if (((ulonglong)((longlong)param_1->end_ - (longlong)param_1->buf_) < 4) ||
-       ((this + uVar1 < (Table *)param_1->buf_ || ((Table *)(param_1->end_ + -4) < this + uVar1))))
-    {
+  if ((field < *(ushort *)(this + -(longlong)*(int *)this)) &&
+     (uVar1 = *(ushort *)(this + -(longlong)*(int *)this + field), uVar1 != 0)) {
+    if (((ulonglong)((longlong)verifier->end_ - (longlong)verifier->buf_) < 4) ||
+       ((this + uVar1 < (Table *)verifier->buf_ || ((Table *)(verifier->end_ + -4) < this + uVar1)))
+       ) {
       return false;
     }
   }
@@ -1400,16 +1404,16 @@ flatbuffers::Table::VerifyField<unsigned_int>(Table *this,Verifier *param_1,usho
 
 uint * __thiscall
 std::vector<unsigned_int,std::allocator<unsigned_int>_>::_Umove
-          (vector<unsigned_int,std::allocator<unsigned_int>_> *this,uint *param_1,uint *param_2,
-          uint *param_3)
+          (vector<unsigned_int,std::allocator<unsigned_int>_> *this,uint *_First,uint *_Last,
+          uint *_Dest)
 
 {
   vector<unsigned_int,std::allocator<unsigned_int>_> *local_res8;
   
   local_res8 = this;
   _Ptr_move_cat<unsigned_int,unsigned_int>((uint **)&local_res8,(uint **)&local_res8);
-  memmove(param_3,param_1,(longlong)param_2 - (longlong)param_1);
-  return (uint *)(((longlong)param_2 - (longlong)param_1) + (longlong)param_3);
+  memmove(_Dest,_First,(longlong)_Last - (longlong)_First);
+  return (uint *)(((longlong)_Last - (longlong)_First) + (longlong)_Dest);
 }
 
 
@@ -1419,7 +1423,7 @@ FieldLoc * __thiscall
 std::
 vector<flatbuffers::FlatBufferBuilder::FieldLoc,std::allocator<flatbuffers::FlatBufferBuilder::FieldLoc>_>
 ::_Umove(vector<flatbuffers::FlatBufferBuilder::FieldLoc,std::allocator<flatbuffers::FlatBufferBuilder::FieldLoc>_>
-         *this,FieldLoc *param_1,FieldLoc *param_2,FieldLoc *param_3)
+         *this,FieldLoc *_First,FieldLoc *_Last,FieldLoc *_Dest)
 
 {
   vector<flatbuffers::FlatBufferBuilder::FieldLoc,std::allocator<flatbuffers::FlatBufferBuilder::FieldLoc>_>
@@ -1428,8 +1432,8 @@ vector<flatbuffers::FlatBufferBuilder::FieldLoc,std::allocator<flatbuffers::Flat
   local_res8 = this;
   _Ptr_move_cat<flatbuffers::FlatBufferBuilder::FieldLoc,flatbuffers::FlatBufferBuilder::FieldLoc>
             ((FieldLoc **)&local_res8,(FieldLoc **)&local_res8);
-  memmove(param_3,param_1,(longlong)param_2 - (longlong)param_1);
-  return (FieldLoc *)(((longlong)param_2 - (longlong)param_1) + (longlong)param_3);
+  memmove(_Dest,_First,(longlong)_Last - (longlong)_First);
+  return (FieldLoc *)(((longlong)_Last - (longlong)_First) + (longlong)_Dest);
 }
 
 
@@ -1437,15 +1441,15 @@ vector<flatbuffers::FlatBufferBuilder::FieldLoc,std::allocator<flatbuffers::Flat
 
 void __thiscall
 std::vector<unsigned_int,std::allocator<unsigned_int>_>::_Umove_if_noexcept
-          (vector<unsigned_int,std::allocator<unsigned_int>_> *this,uint *param_1,uint *param_2,
-          uint *param_3)
+          (vector<unsigned_int,std::allocator<unsigned_int>_> *this,uint *_First,uint *_Last,
+          uint *_Dest)
 
 {
   vector<unsigned_int,std::allocator<unsigned_int>_> *local_res8;
   
   local_res8 = this;
   _Ptr_move_cat<unsigned_int,unsigned_int>((uint **)&local_res8,(uint **)&local_res8);
-  memmove(param_3,param_1,(longlong)param_2 - (longlong)param_1);
+  memmove(_Dest,_First,(longlong)_Last - (longlong)_First);
   return;
 }
 
@@ -1457,7 +1461,7 @@ std::
 vector<flatbuffers::FlatBufferBuilder::FieldLoc,std::allocator<flatbuffers::FlatBufferBuilder::FieldLoc>_>
 ::_Umove_if_noexcept
           (vector<flatbuffers::FlatBufferBuilder::FieldLoc,std::allocator<flatbuffers::FlatBufferBuilder::FieldLoc>_>
-           *this,FieldLoc *param_1,FieldLoc *param_2,FieldLoc *param_3)
+           *this,FieldLoc *_First,FieldLoc *_Last,FieldLoc *_Dest)
 
 {
   vector<flatbuffers::FlatBufferBuilder::FieldLoc,std::allocator<flatbuffers::FlatBufferBuilder::FieldLoc>_>
@@ -1466,7 +1470,7 @@ vector<flatbuffers::FlatBufferBuilder::FieldLoc,std::allocator<flatbuffers::Flat
   local_res8 = this;
   _Ptr_move_cat<flatbuffers::FlatBufferBuilder::FieldLoc,flatbuffers::FlatBufferBuilder::FieldLoc>
             ((FieldLoc **)&local_res8,(FieldLoc **)&local_res8);
-  memmove(param_3,param_1,(longlong)param_2 - (longlong)param_1);
+  memmove(_Dest,_First,(longlong)_Last - (longlong)_First);
   return;
 }
 
@@ -1475,31 +1479,31 @@ vector<flatbuffers::FlatBufferBuilder::FieldLoc,std::allocator<flatbuffers::Flat
 
 void __thiscall
 std::vector<unsigned_int,std::allocator<unsigned_int>_>::_Change_array
-          (vector<unsigned_int,std::allocator<unsigned_int>_> *this,uint *param_1,ulong64 param_2,
-          ulong64 param_3)
+          (vector<unsigned_int,std::allocator<unsigned_int>_> *this,uint *_Newvec,ulong64 _Newsize,
+          ulong64 _Newcapacity)
 
 {
   void *pvVar1;
-  void *pvVar2;
-  ulong64 uVar3;
+  void *ptr;
+  ulong64 size;
   
   pvVar1 = *(void **)this;
   if (pvVar1 != (void *)0x0) {
-    uVar3 = *(longlong *)&this->field_0x10 - (longlong)pvVar1 & 0xfffffffffffffffc;
-    pvVar2 = pvVar1;
-    if (0xfff < uVar3) {
-      pvVar2 = *(void **)((longlong)pvVar1 + -8);
-      uVar3 = uVar3 + 0x27;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar2))) {
+    size = *(longlong *)&this->field_0x10 - (longlong)pvVar1 & 0xfffffffffffffffc;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = size + 0x27;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
   }
-  *(uint **)this = param_1;
-  *(uint **)&this->field_0x8 = param_1 + param_2;
-  *(uint **)&this->field_0x10 = param_1 + param_3;
+  *(uint **)this = _Newvec;
+  *(uint **)&this->field_0x8 = _Newvec + _Newsize;
+  *(uint **)&this->field_0x10 = _Newvec + _Newcapacity;
   return;
 }
 
@@ -1510,30 +1514,30 @@ void __thiscall
 std::
 vector<flatbuffers::FlatBufferBuilder::FieldLoc,std::allocator<flatbuffers::FlatBufferBuilder::FieldLoc>_>
 ::_Change_array(vector<flatbuffers::FlatBufferBuilder::FieldLoc,std::allocator<flatbuffers::FlatBufferBuilder::FieldLoc>_>
-                *this,FieldLoc *param_1,ulong64 param_2,ulong64 param_3)
+                *this,FieldLoc *_Newvec,ulong64 _Newsize,ulong64 _Newcapacity)
 
 {
   void *pvVar1;
-  void *pvVar2;
-  ulong64 uVar3;
+  void *ptr;
+  ulong64 size;
   
   pvVar1 = *(void **)this;
   if (pvVar1 != (void *)0x0) {
-    uVar3 = *(longlong *)&this->field_0x10 - (longlong)pvVar1 & 0xfffffffffffffff8;
-    pvVar2 = pvVar1;
-    if (0xfff < uVar3) {
-      pvVar2 = *(void **)((longlong)pvVar1 + -8);
-      uVar3 = uVar3 + 0x27;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar2))) {
+    size = *(longlong *)&this->field_0x10 - (longlong)pvVar1 & 0xfffffffffffffff8;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = size + 0x27;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
   }
-  *(FieldLoc **)this = param_1;
-  *(FieldLoc **)&this->field_0x8 = param_1 + param_2;
-  *(FieldLoc **)&this->field_0x10 = param_1 + param_3;
+  *(FieldLoc **)this = _Newvec;
+  *(FieldLoc **)&this->field_0x8 = _Newvec + _Newsize;
+  *(FieldLoc **)&this->field_0x10 = _Newvec + _Newcapacity;
   return;
 }
 

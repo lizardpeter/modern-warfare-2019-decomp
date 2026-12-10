@@ -43,19 +43,19 @@ char * __thiscall bdObjectStoreUploadSession::getSessionID(bdObjectStoreUploadSe
 
 bool __thiscall
 bdObjectStoreUploadSession::deserializeFromJSON
-          (bdObjectStoreUploadSession *this,bdJSONDeserializer *param_1)
+          (bdObjectStoreUploadSession *this,bdJSONDeserializer *json)
 
 {
   bool bVar1;
   
-  bdHandleAssert(param_1 != (bdJSONDeserializer *)0x0,"ok",
+  bdHandleAssert(json != (bdJSONDeserializer *)0x0,"ok",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdobjectstore\\bdobjectstoreuploadsession.cpp"
                  ,"bdObjectStoreUploadSession::deserializeFromJSON",0x2b,
                  "bdJSONDeserializer is NULL.");
-  if ((param_1 != (bdJSONDeserializer *)0x0) && (param_1->m_type == BD_JSON_OBJECT)) {
-    bVar1 = bdJSONDeserializer::getString(param_1,"sessionID",this->m_sessionID,0x25);
+  if ((json != (bdJSONDeserializer *)0x0) && (json->m_type == BD_JSON_OBJECT)) {
+    bVar1 = bdJSONDeserializer::getString(json,"sessionID",this->m_sessionID,0x25);
     if (bVar1) {
-      bVar1 = bdJSONDeserializer::getString(param_1,"uploadUrl",this->m_uploadURL,0x400);
+      bVar1 = bdJSONDeserializer::getString(json,"uploadUrl",this->m_uploadURL,0x400);
       if (bVar1) {
         return true;
       }

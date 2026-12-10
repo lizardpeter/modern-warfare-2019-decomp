@@ -5,7 +5,7 @@
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-uint __cdecl bdCommonAddrInfo::getInfo(bdCommonAddr *param_1,char *param_2,uint param_3)
+uint __cdecl bdCommonAddrInfo::getInfo(bdCommonAddr *addr,char *buf,uint length)
 
 {
   uint uVar1;
@@ -26,39 +26,39 @@ uint __cdecl bdCommonAddrInfo::getInfo(bdCommonAddr *param_1,char *param_2,uint 
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStack_a8;
-  pcVar8 = param_2 + param_3;
-  bdCommonAddr::getNATType(param_1);
+  pcVar8 = buf + length;
+  bdCommonAddr::getNATType(addr);
   iVar7 = (int)pcVar8;
-  uVar1 = iVar7 - (int)param_2;
-  iVar2 = bdSnprintf(param_2,(ulonglong)uVar1,"NAT Type: %s\n");
+  uVar1 = iVar7 - (int)buf;
+  iVar2 = bdSnprintf(buf,(ulonglong)uVar1,"NAT Type: %s\n");
   if ((iVar2 < 1) || ((int)uVar1 < iVar2)) {
     pcVar6 = pcVar8 + -1;
     pcVar10 = (char *)((ulonglong)pcVar6 & 0xffffffff);
     pcVar11 = pcVar8;
-    if (param_3 != 0) {
+    if (length != 0) {
       *pcVar6 = '\0';
       pcVar10 = (char *)(ulonglong)(iVar7 - 1);
     }
   }
   else {
-    pcVar6 = param_2 + iVar2;
+    pcVar6 = buf + iVar2;
     pcVar10 = (char *)((ulonglong)pcVar6 & 0xffffffff);
     pcVar11 = (char *)((ulonglong)pcVar8 & 0xffffffff);
   }
   iVar9 = (int)pcVar10;
   uVar1 = 0;
-  pbVar4 = bdCommonAddr::getLocalAddrs(param_1);
+  pbVar4 = bdCommonAddr::getLocalAddrs(addr);
   iVar2 = iVar7;
   if (pbVar4->m_size != 0) {
     do {
-      pbVar5 = bdCommonAddr::getLocalAddrByIndex(param_1,uVar1);
+      pbVar5 = bdCommonAddr::getLocalAddrByIndex(addr,uVar1);
       bdAddr::toString(pbVar5,local_78,0x16);
       local_88 = local_78;
       iVar2 = bdSnprintf(pcVar6,(ulonglong)(uint)(iVar7 - (int)pcVar10),"Local Addr %u :  %s \n");
       if ((iVar2 < 1) || (iVar7 - (int)pcVar10 < iVar2)) {
         pcVar6 = pcVar8 + -1;
         pcVar10 = (char *)((ulonglong)pcVar6 & 0xffffffff);
-        if (param_3 != 0) {
+        if (length != 0) {
           *pcVar6 = '\0';
         }
       }
@@ -68,17 +68,17 @@ uint __cdecl bdCommonAddrInfo::getInfo(bdCommonAddr *param_1,char *param_2,uint 
       }
       iVar9 = (int)pcVar10;
       uVar1 = uVar1 + 1;
-      pbVar4 = bdCommonAddr::getLocalAddrs(param_1);
+      pbVar4 = bdCommonAddr::getLocalAddrs(addr);
       iVar2 = (int)pcVar11;
     } while (uVar1 < pbVar4->m_size);
   }
-  pbVar5 = bdCommonAddr::getPublicAddr(param_1);
+  pbVar5 = bdCommonAddr::getPublicAddr(addr);
   bdAddr::toString(pbVar5,local_60,0x16);
   iVar3 = bdSnprintf(pcVar6,(ulonglong)(uint)(iVar7 - iVar9),"Public Addr :  %s \n");
   if ((iVar3 < 1) || (iVar2 - iVar9 < iVar3)) {
     pcVar6 = pcVar8 + -1;
     iVar9 = (int)pcVar6;
-    if (param_3 != 0) {
+    if (length != 0) {
       *pcVar6 = '\0';
     }
   }
@@ -86,25 +86,25 @@ uint __cdecl bdCommonAddrInfo::getInfo(bdCommonAddr *param_1,char *param_2,uint 
     pcVar6 = pcVar6 + iVar3;
     iVar9 = (int)pcVar6;
   }
-  local_88 = (char *)CONCAT44(local_88._4_4_,param_1->m_hash);
+  local_88 = (char *)CONCAT44(local_88._4_4_,addr->m_hash);
   iVar3 = bdSnprintf(pcVar6,(ulonglong)(uint)(iVar7 - iVar9),
                      "Addr is loopback : %s  -- Addr Hash : %u \n");
   if ((iVar3 < 1) || (iVar2 - iVar9 < iVar3)) {
     pcVar8 = pcVar8 + -1;
-    if (param_3 != 0) {
+    if (length != 0) {
       *pcVar8 = '\0';
     }
   }
   else {
     pcVar8 = (char *)(ulonglong)(uint)((int)pcVar6 + iVar3);
   }
-  return param_3 + ((int)pcVar8 - iVar7);
+  return length + ((int)pcVar8 - iVar7);
 }
 
 
 // 14358DD10  getInfo  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdsocket/bdcommonaddrinfo.cpp:174)
 
-uint __cdecl bdCommonAddrInfo::getInfo(bdReference<bdCommonAddr> param_1,char *param_2,uint param_3)
+uint __cdecl bdCommonAddrInfo::getInfo(bdReference<bdCommonAddr> addr,char *buf,uint length)
 
 {
   int *piVar1;
@@ -113,21 +113,21 @@ uint __cdecl bdCommonAddrInfo::getInfo(bdReference<bdCommonAddr> param_1,char *p
   uint uVar4;
   
   uVar4 = 0;
-  if ((bdCommonAddr *)(param_1.m_ptr)->_padding_ != (bdCommonAddr *)0x0) {
-    uVar4 = getInfo((bdCommonAddr *)(param_1.m_ptr)->_padding_,param_2,param_3);
+  if ((bdCommonAddr *)(addr.m_ptr)->_padding_ != (bdCommonAddr *)0x0) {
+    uVar4 = getInfo((bdCommonAddr *)(addr.m_ptr)->_padding_,buf,length);
   }
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((addr.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((addr.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(addr.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (addr.m_ptr)->_padding_ = 0;
     }
   }
   return uVar4;
@@ -139,7 +139,7 @@ uint __cdecl bdCommonAddrInfo::getInfo(bdReference<bdCommonAddr> param_1,char *p
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-uint __cdecl bdCommonAddrInfo::getBriefInfo(bdCommonAddr *param_1,char *param_2,uint param_3)
+uint __cdecl bdCommonAddrInfo::getBriefInfo(bdCommonAddr *addr,char *buf,uint length)
 
 {
   bool bVar1;
@@ -148,9 +148,9 @@ uint __cdecl bdCommonAddrInfo::getBriefInfo(bdCommonAddr *param_1,char *param_2,
   bdFixedArray<bdAddr,5> *pbVar4;
   ulong64 uVar5;
   char *pcVar6;
-  uint uVar7;
-  ulonglong uVar8;
-  int iVar9;
+  uint index;
+  ulonglong maxlen;
+  int iVar7;
   undefined1 auStackY_118 [32];
   char local_e8 [32];
   char local_c8 [120];
@@ -158,60 +158,59 @@ uint __cdecl bdCommonAddrInfo::getBriefInfo(bdCommonAddr *param_1,char *param_2,
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_118;
-  uVar8 = (ulonglong)param_3;
-  pbVar3 = bdCommonAddr::getPublicAddr(param_1);
+  maxlen = (ulonglong)length;
+  pbVar3 = bdCommonAddr::getPublicAddr(addr);
   bVar1 = bdSockAddr::isValid(&pbVar3->m_address);
   if (bVar1) {
-    pbVar3 = bdCommonAddr::getPublicAddr(param_1);
+    pbVar3 = bdCommonAddr::getPublicAddr(addr);
     bdAddr::toString(pbVar3,local_e8,0x16);
-    iVar2 = bdSnprintf(param_2,uVar8,"Public Addr: %s\n");
+    iVar2 = bdSnprintf(buf,maxlen,"Public Addr: %s\n");
   }
   else {
-    pbVar4 = bdCommonAddr::getLocalAddrs(param_1);
+    pbVar4 = bdCommonAddr::getLocalAddrs(addr);
     if (pbVar4->m_size == 0) {
-      iVar2 = bdSnprintf(param_2,uVar8,"Empty Common Addr\n");
+      iVar2 = bdSnprintf(buf,maxlen,"Empty Common Addr\n");
     }
     else {
       pcVar6 = local_c8;
-      pbVar4 = bdCommonAddr::getLocalAddrs(param_1);
+      pbVar4 = bdCommonAddr::getLocalAddrs(addr);
       bdHandleAssert(pbVar4->m_size < 6,"(addr.getLocalAddrs().getSize() <= BD_MAX_LOCAL_ADDRS)",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdsocket\\bdcommonaddrinfo.cpp"
                      ,"bdCommonAddrInfo::getBriefInfo",0xcc,"bdCommonAddr invalid.");
-      uVar7 = 0;
-      pbVar4 = bdCommonAddr::getLocalAddrs(param_1);
+      index = 0;
+      pbVar4 = bdCommonAddr::getLocalAddrs(addr);
       if (pbVar4->m_size != 0) {
         do {
-          pbVar3 = bdCommonAddr::getLocalAddrByIndex(param_1,uVar7);
+          pbVar3 = bdCommonAddr::getLocalAddrByIndex(addr,index);
           uVar5 = bdAddr::toString(pbVar3,pcVar6,(ulong64)(local_50 + -(longlong)pcVar6));
           pcVar6 = pcVar6 + uVar5;
           iVar2 = bdSnprintf(pcVar6,(ulong64)(local_50 + -(longlong)pcVar6),", ");
-          uVar7 = uVar7 + 1;
+          index = index + 1;
           pcVar6 = pcVar6 + iVar2;
-          pbVar4 = bdCommonAddr::getLocalAddrs(param_1);
-        } while (uVar7 < pbVar4->m_size);
+          pbVar4 = bdCommonAddr::getLocalAddrs(addr);
+        } while (index < pbVar4->m_size);
       }
       pcVar6[-2] = '\0';
-      iVar2 = bdSnprintf(param_2,uVar8,"Local Addr: %s\n");
+      iVar2 = bdSnprintf(buf,maxlen,"Local Addr: %s\n");
     }
   }
-  iVar9 = (int)(param_2 + uVar8);
-  if ((iVar2 < 1) || (iVar9 - (int)param_2 < iVar2)) {
-    pcVar6 = param_2 + uVar8 + -1;
-    if (param_3 != 0) {
+  iVar7 = (int)(buf + maxlen);
+  if ((iVar2 < 1) || (iVar7 - (int)buf < iVar2)) {
+    pcVar6 = buf + maxlen + -1;
+    if (length != 0) {
       *pcVar6 = '\0';
     }
   }
   else {
-    pcVar6 = param_2 + iVar2;
+    pcVar6 = buf + iVar2;
   }
-  return param_3 + ((int)pcVar6 - iVar9);
+  return length + ((int)pcVar6 - iVar7);
 }
 
 
 // 14358D9F0  getBriefInfo  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdsocket/bdcommonaddrinfo.cpp:242)
 
-uint __cdecl
-bdCommonAddrInfo::getBriefInfo(bdReference<bdCommonAddr> param_1,char *param_2,uint param_3)
+uint __cdecl bdCommonAddrInfo::getBriefInfo(bdReference<bdCommonAddr> addr,char *buf,uint length)
 
 {
   int *piVar1;
@@ -220,21 +219,21 @@ bdCommonAddrInfo::getBriefInfo(bdReference<bdCommonAddr> param_1,char *param_2,u
   uint uVar4;
   
   uVar4 = 0;
-  if ((bdCommonAddr *)(param_1.m_ptr)->_padding_ != (bdCommonAddr *)0x0) {
-    uVar4 = getBriefInfo((bdCommonAddr *)(param_1.m_ptr)->_padding_,param_2,param_3);
+  if ((bdCommonAddr *)(addr.m_ptr)->_padding_ != (bdCommonAddr *)0x0) {
+    uVar4 = getBriefInfo((bdCommonAddr *)(addr.m_ptr)->_padding_,buf,length);
   }
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((addr.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((addr.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(addr.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (addr.m_ptr)->_padding_ = 0;
     }
   }
   return uVar4;

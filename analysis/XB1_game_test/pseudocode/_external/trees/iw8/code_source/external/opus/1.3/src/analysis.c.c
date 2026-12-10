@@ -2,7 +2,7 @@
 
 // 1434FECA0  silk_resampler_down2_hp  (<external>/trees/iw8/code_source/external/opus/1.3/src/analysis.c:119)
 
-float __cdecl silk_resampler_down2_hp(float *param_1,float *param_2,float *param_3,int param_4)
+float __cdecl silk_resampler_down2_hp(float *S,float *out,float *in,int inLen)
 
 {
   float fVar1;
@@ -21,60 +21,60 @@ float __cdecl silk_resampler_down2_hp(float *param_1,float *param_2,float *param
   float *pfVar14;
   float fVar15;
   
-  lVar13 = (longlong)(param_4 / 2);
+  lVar13 = (longlong)(inLen / 2);
   lVar10 = 0;
   fVar15 = 0.0;
   if (3 < lVar13) {
     lVar11 = (lVar13 - 4U >> 2) + 1;
-    pfVar14 = param_3 + 2;
+    pfVar14 = in + 2;
     lVar10 = lVar11 * 4;
-    pfVar12 = param_2 + 2;
+    pfVar12 = out + 2;
     do {
-      fVar4 = (pfVar14[-2] - *param_1) * 0.6074371;
-      fVar2 = fVar4 + *param_1;
-      *param_1 = fVar4 + pfVar14[-2];
+      fVar4 = (pfVar14[-2] - *S) * 0.6074371;
+      fVar2 = fVar4 + *S;
+      *S = fVar4 + pfVar14[-2];
       fVar4 = pfVar14[-1];
-      fVar1 = param_1[1];
-      fVar5 = (fVar4 - param_1[1]) * 0.15063;
-      param_1[1] = fVar5 + fVar4;
-      fVar6 = (-fVar4 - param_1[2]) * 0.15063;
-      fVar3 = fVar2 + param_1[2] + fVar6;
-      param_1[2] = fVar6 - fVar4;
+      fVar1 = S[1];
+      fVar5 = (fVar4 - S[1]) * 0.15063;
+      S[1] = fVar5 + fVar4;
+      fVar6 = (-fVar4 - S[2]) * 0.15063;
+      fVar3 = fVar2 + S[2] + fVar6;
+      S[2] = fVar6 - fVar4;
       pfVar12[-2] = (fVar2 + fVar1 + fVar5) * 0.5;
-      fVar4 = (*pfVar14 - *param_1) * 0.6074371;
-      fVar2 = fVar4 + *param_1;
-      *param_1 = fVar4 + *pfVar14;
+      fVar4 = (*pfVar14 - *S) * 0.6074371;
+      fVar2 = fVar4 + *S;
+      *S = fVar4 + *pfVar14;
       fVar4 = pfVar14[1];
-      fVar1 = param_1[1];
-      fVar6 = (fVar4 - param_1[1]) * 0.15063;
-      param_1[1] = fVar6 + fVar4;
-      fVar7 = (-fVar4 - param_1[2]) * 0.15063;
-      fVar5 = fVar2 + param_1[2] + fVar7;
-      param_1[2] = fVar7 - fVar4;
+      fVar1 = S[1];
+      fVar6 = (fVar4 - S[1]) * 0.15063;
+      S[1] = fVar6 + fVar4;
+      fVar7 = (-fVar4 - S[2]) * 0.15063;
+      fVar5 = fVar2 + S[2] + fVar7;
+      S[2] = fVar7 - fVar4;
       pfVar12[-1] = (fVar2 + fVar1 + fVar6) * 0.5;
-      fVar4 = (pfVar14[2] - *param_1) * 0.6074371;
-      fVar6 = fVar4 + *param_1;
-      *param_1 = fVar4 + pfVar14[2];
+      fVar4 = (pfVar14[2] - *S) * 0.6074371;
+      fVar6 = fVar4 + *S;
+      *S = fVar4 + pfVar14[2];
       fVar4 = pfVar14[3];
-      fVar1 = param_1[1];
-      fVar8 = (fVar4 - param_1[1]) * 0.15063;
-      fVar2 = param_1[2];
-      param_1[1] = fVar8 + fVar4;
-      fVar7 = (-fVar4 - param_1[2]) * 0.15063;
-      param_1[2] = fVar7 - fVar4;
+      fVar1 = S[1];
+      fVar8 = (fVar4 - S[1]) * 0.15063;
+      fVar2 = S[2];
+      S[1] = fVar8 + fVar4;
+      fVar7 = (-fVar4 - S[2]) * 0.15063;
+      S[2] = fVar7 - fVar4;
       fVar7 = fVar6 + fVar2 + fVar7;
       *pfVar12 = (fVar6 + fVar1 + fVar8) * 0.5;
-      fVar4 = (pfVar14[4] - *param_1) * 0.6074371;
-      fVar6 = fVar4 + *param_1;
-      *param_1 = fVar4 + pfVar14[4];
+      fVar4 = (pfVar14[4] - *S) * 0.6074371;
+      fVar6 = fVar4 + *S;
+      *S = fVar4 + pfVar14[4];
       fVar4 = pfVar14[5];
-      fVar9 = (fVar4 - param_1[1]) * 0.15063;
+      fVar9 = (fVar4 - S[1]) * 0.15063;
       pfVar14 = pfVar14 + 8;
-      fVar1 = param_1[1];
-      fVar2 = param_1[2];
-      param_1[1] = fVar9 + fVar4;
-      fVar8 = (-fVar4 - param_1[2]) * 0.15063;
-      param_1[2] = fVar8 - fVar4;
+      fVar1 = S[1];
+      fVar2 = S[2];
+      S[1] = fVar9 + fVar4;
+      fVar8 = (-fVar4 - S[2]) * 0.15063;
+      S[2] = fVar8 - fVar4;
       fVar8 = fVar6 + fVar2 + fVar8;
       pfVar12[1] = (fVar6 + fVar1 + fVar9) * 0.5;
       fVar15 = fVar15 + fVar3 * fVar3 + fVar5 * fVar5 + fVar7 * fVar7 + fVar8 * fVar8;
@@ -83,17 +83,17 @@ float __cdecl silk_resampler_down2_hp(float *param_1,float *param_2,float *param
     } while (lVar11 != 0);
   }
   for (; lVar10 < lVar13; lVar10 = lVar10 + 1) {
-    fVar1 = (param_3[lVar10 * 2] - *param_1) * 0.6074371;
-    fVar3 = fVar1 + *param_1;
-    fVar4 = param_1[2];
-    *param_1 = fVar1 + param_3[lVar10 * 2];
-    fVar1 = param_3[lVar10 * 2 + 1];
-    fVar2 = param_1[1];
-    fVar6 = (fVar1 - param_1[1]) * 0.15063;
-    fVar5 = (-fVar1 - param_1[2]) * 0.15063;
-    param_1[2] = fVar5 - fVar1;
-    param_1[1] = fVar6 + fVar1;
-    param_2[lVar10] = (fVar3 + fVar2 + fVar6) * 0.5;
+    fVar1 = (in[lVar10 * 2] - *S) * 0.6074371;
+    fVar3 = fVar1 + *S;
+    fVar4 = S[2];
+    *S = fVar1 + in[lVar10 * 2];
+    fVar1 = in[lVar10 * 2 + 1];
+    fVar2 = S[1];
+    fVar6 = (fVar1 - S[1]) * 0.15063;
+    fVar5 = (-fVar1 - S[2]) * 0.15063;
+    S[2] = fVar5 - fVar1;
+    S[1] = fVar6 + fVar1;
+    out[lVar10] = (fVar3 + fVar2 + fVar6) * 0.5;
     fVar5 = fVar3 + fVar4 + fVar5;
     fVar15 = fVar15 + fVar5 * fVar5;
   }
@@ -111,9 +111,8 @@ float __cdecl silk_resampler_down2_hp(float *param_1,float *param_2,float *param
 
 float __cdecl
 downmix_and_resample
-          (_func___cdecl_void_void_ptr_float_ptr_int_int_int_int_int *param_1,void *param_2,
-          float *param_3,float *param_4,int param_5,int param_6,int param_7,int param_8,int param_9,
-          int param_10)
+          (_func___cdecl_void_void_ptr_float_ptr_int_int_int_int_int *downmix,void *_x,float *y,
+          float *S,int subframe,int offset,int c1,int c2,int C,int Fs)
 
 {
   float *pfVar1;
@@ -150,26 +149,26 @@ downmix_and_resample
   ulonglong auStack_48 [4];
   
   auStack_48[0] = __security_cookie ^ (ulonglong)&local_68;
-  local_58 = param_4;
-  local_68 = param_3;
-  local_60 = param_1;
+  local_58 = S;
+  local_68 = y;
+  local_60 = downmix;
   fVar19 = 0.0;
-  if (param_5 == 0) {
+  if (subframe == 0) {
     fVar19 = 0.0;
     puVar17 = auStack_a8;
   }
   else {
-    if (param_10 == 48000) {
-      param_5 = param_5 * 2;
-      param_6 = param_6 * 2;
+    if (Fs == 48000) {
+      subframe = subframe * 2;
+      offset = offset * 2;
     }
-    else if (param_10 == 16000) {
-      param_5 = (param_5 * 2) / 3;
-      iVar5 = param_6 * 2;
-      param_6 = iVar5 / 3 + (iVar5 >> 0x1f) +
-                (int)(((longlong)iVar5 / 3 + ((longlong)iVar5 >> 0x3f) & 0xffffffffU) >> 0x1f);
+    else if (Fs == 16000) {
+      subframe = (subframe * 2) / 3;
+      iVar5 = offset * 2;
+      offset = iVar5 / 3 + (iVar5 >> 0x1f) +
+               (int)(((longlong)iVar5 / 3 + ((longlong)iVar5 >> 0x3f) & 0xffffffffU) >> 0x1f);
     }
-    lVar18 = (longlong)param_5;
+    lVar18 = (longlong)subframe;
     uStack_50 = lVar18 * 4;
     uVar7 = uStack_50 + 0xf;
     if (uVar7 <= uStack_50) {
@@ -178,28 +177,28 @@ downmix_and_resample
     uStack_b0 = 0x1434fe788;
     lVar4 = -(uVar7 & 0xfffffffffffffff0);
     puVar17 = auStack_a8 + lVar4;
-    *(int *)((longlong)aiStack_88 + lVar4 + 0x10) = param_9;
+    *(int *)((longlong)aiStack_88 + lVar4 + 0x10) = C;
     pfVar2 = (float *)((longlong)&local_68 + lVar4);
-    *(int *)((longlong)aiStack_88 + lVar4 + 8) = param_8;
-    *(int *)((longlong)aiStack_88 + lVar4) = param_7;
+    *(int *)((longlong)aiStack_88 + lVar4 + 8) = c2;
+    *(int *)((longlong)aiStack_88 + lVar4) = c1;
     p_Var6 = local_60;
     *(undefined8 *)(auStack_a8 + lVar4 + -8) = 0x1434fe7bf;
-    (*p_Var6)(param_2,pfVar2,param_5,param_6,*(int *)((longlong)aiStack_88 + lVar4),
+    (*p_Var6)(_x,pfVar2,subframe,offset,*(int *)((longlong)aiStack_88 + lVar4),
               *(int *)((longlong)aiStack_88 + lVar4 + 8),
               *(int *)((longlong)aiStack_88 + lVar4 + 0x10));
-    if (param_8 == -2) {
-      auVar20 = ZEXT416((uint)(3.0517578e-05 / (float)param_9));
+    if (c2 == -2) {
+      auVar20 = ZEXT416((uint)(3.0517578e-05 / (float)C));
     }
     else {
-      auVar20 = vpcmpgtd_avx(ZEXT416((uint)param_8),ZEXT416(0xffffffff));
+      auVar20 = vpcmpgtd_avx(ZEXT416((uint)c2),ZEXT416(0xffffffff));
       auVar20 = vblendvps_avx(SUB6416(ZEXT464(0x38000000),0),___real_37800000,auVar20);
     }
     uVar16 = 0;
     uVar7 = 0;
     auVar20 = vshufps_avx(auVar20,auVar20,0);
     auVar3 = vshufps_avx(auVar20,auVar20,0);
-    if ((0 < param_5) && (0xf < (uint)param_5)) {
-      uVar10 = param_5 & 0x8000000f;
+    if ((0 < subframe) && (0xf < (uint)subframe)) {
+      uVar10 = subframe & 0x8000000f;
       if ((int)uVar10 < 0) {
         uVar10 = (uVar10 - 1 | 0xfffffff0) + 1;
       }
@@ -231,7 +230,7 @@ downmix_and_resample
         pfVar8[6] = fVar23 * pfVar8[6];
         pfVar8[7] = fVar24 * pfVar8[7];
         pfVar8 = pfVar8 + 0x10;
-      } while ((longlong)uVar11 < (longlong)(int)(param_5 - uVar10));
+      } while ((longlong)uVar11 < (longlong)(int)(subframe - uVar10));
     }
     lVar12 = (longlong)(int)uVar16;
     if (lVar12 < lVar18) {
@@ -255,18 +254,18 @@ downmix_and_resample
     uVar11 = uStack_50;
     pfVar1 = local_58;
     pfVar8 = local_68;
-    if (param_10 == 48000) {
+    if (Fs == 48000) {
       *(undefined8 *)(auStack_a8 + lVar4 + -8) = 0x1434fe8d1;
-      fVar19 = silk_resampler_down2_hp(pfVar1,pfVar8,pfVar2,param_5);
+      fVar19 = silk_resampler_down2_hp(pfVar1,pfVar8,pfVar2,subframe);
       puVar17 = auStack_a8 + lVar4;
     }
-    else if (param_10 == 24000) {
+    else if (Fs == 24000) {
       *(undefined8 *)(auStack_a8 + lVar4 + -8) = 0x1434fe8f3;
       memcpy(pfVar8,pfVar2,uVar11);
       puVar17 = auStack_a8 + lVar4;
     }
-    else if (param_10 == 16000) {
-      uVar9 = (longlong)(param_5 * 3) * 4;
+    else if (Fs == 16000) {
+      uVar9 = (longlong)(subframe * 3) * 4;
       uVar11 = uVar9 + 0xf;
       if (uVar11 <= uVar9) {
         uVar11 = 0xffffffffffffff0;
@@ -312,7 +311,7 @@ downmix_and_resample
       pfVar2 = local_68;
       *(undefined8 *)(auStack_a8 + lVar12 + lVar4 + -8) = 0x1434fe9ea;
       silk_resampler_down2_hp
-                (pfVar8,pfVar2,(float *)((longlong)&local_68 + lVar12 + lVar4),param_5 * 3);
+                (pfVar8,pfVar2,(float *)((longlong)&local_68 + lVar12 + lVar4),subframe * 3);
     }
   }
   *(undefined8 *)(puVar17 + -8) = 0x1434fe9fa;
@@ -322,29 +321,29 @@ downmix_and_resample
 
 // 1435029C0  tonality_analysis_init  (<external>/trees/iw8/code_source/external/opus/1.3/src/analysis.c:216)
 
-void __cdecl tonality_analysis_init(TonalityAnalysisState *param_1,int param_2)
+void __cdecl tonality_analysis_init(TonalityAnalysisState *tonal,int Fs)
 
 {
-  param_1->Fs = param_2;
-  param_1->arch = 0;
-  memset(param_1->angle,0,(longlong)param_1 + (14000 - (longlong)param_1->angle));
+  tonal->Fs = Fs;
+  tonal->arch = 0;
+  memset(tonal->angle,0,(longlong)tonal + (14000 - (longlong)tonal->angle));
   return;
 }
 
 
 // 1435029F0  tonality_analysis_reset  (<external>/trees/iw8/code_source/external/opus/1.3/src/analysis.c:225)
 
-void __cdecl tonality_analysis_reset(TonalityAnalysisState *param_1)
+void __cdecl tonality_analysis_reset(TonalityAnalysisState *tonal)
 
 {
-  memset(param_1->angle,0,(longlong)param_1 + (14000 - (longlong)param_1->angle));
+  memset(tonal->angle,0,(longlong)tonal + (14000 - (longlong)tonal->angle));
   return;
 }
 
 
 // 143502A10  tonality_get_info  (<external>/trees/iw8/code_source/external/opus/1.3/src/analysis.c:232)
 
-void __cdecl tonality_get_info(TonalityAnalysisState *param_1,AnalysisInfo *param_2,int param_3)
+void __cdecl tonality_get_info(TonalityAnalysisState *tonal,AnalysisInfo *info_out,int len)
 
 {
   ulonglong uVar1;
@@ -383,16 +382,15 @@ void __cdecl tonality_get_info(TonalityAnalysisState *param_1,AnalysisInfo *para
   undefined1 auVar34 [16];
   undefined1 auVar35 [16];
   
-  uVar17 = param_1->read_pos;
-  uVar5 = param_1->write_pos;
+  uVar17 = tonal->read_pos;
+  uVar5 = tonal->write_pos;
   uVar15 = uVar5 - uVar17;
   uVar25 = uVar15 + 100;
   if (-1 < (int)uVar15) {
     uVar25 = uVar15;
   }
   uVar21 = 0;
-  if (((param_1->Fs / 0x32 < param_3) && (uVar17 != uVar5)) && (uVar17 = uVar17 + 1, uVar17 == 100))
-  {
+  if (((tonal->Fs / 0x32 < len) && (uVar17 != uVar5)) && (uVar17 = uVar17 + 1, uVar17 == 100)) {
     uVar17 = 0;
   }
   uVar15 = uVar17 - 1;
@@ -407,7 +405,7 @@ void __cdecl tonality_get_info(TonalityAnalysisState *param_1,AnalysisInfo *para
   iVar16 = (int)uVar22;
   uVar18 = (ulonglong)iVar16;
   iVar26 = 1;
-  pAVar2 = param_1->info + uVar18;
+  pAVar2 = tonal->info + uVar18;
   fVar4 = pAVar2->tonality;
   fVar29 = pAVar2->tonality_slope;
   fVar31 = pAVar2->noisiness;
@@ -415,26 +413,26 @@ void __cdecl tonality_get_info(TonalityAnalysisState *param_1,AnalysisInfo *para
   fVar7 = pAVar2->music_prob;
   fVar9 = pAVar2->music_prob_min;
   fVar14 = pAVar2->music_prob_max;
-  param_2->valid = pAVar2->valid;
-  param_2->tonality = fVar4;
-  param_2->tonality_slope = fVar29;
-  param_2->noisiness = fVar31;
-  param_2->activity = fVar32;
-  param_2->music_prob = fVar7;
-  param_2->music_prob_min = fVar9;
-  param_2->music_prob_max = fVar14;
-  pAVar2 = param_1->info + uVar18;
+  info_out->valid = pAVar2->valid;
+  info_out->tonality = fVar4;
+  info_out->tonality_slope = fVar29;
+  info_out->noisiness = fVar31;
+  info_out->activity = fVar32;
+  info_out->music_prob = fVar7;
+  info_out->music_prob_min = fVar9;
+  info_out->music_prob_max = fVar14;
+  pAVar2 = tonal->info + uVar18;
   piVar3 = &pAVar2->bandwidth;
   fVar4 = pAVar2->activity_probability;
   uVar11 = *(undefined8 *)(piVar3 + 2);
   uVar12 = *(undefined8 *)(piVar3 + 4);
   uVar13 = *(undefined8 *)(piVar3 + 6);
-  param_2->bandwidth = pAVar2->bandwidth;
-  param_2->activity_probability = fVar4;
-  *(undefined8 *)&param_2->max_pitch_ratio = uVar11;
-  *(undefined8 *)(param_2->leak_boost + 4) = uVar12;
-  *(undefined8 *)(param_2->leak_boost + 0xc) = uVar13;
-  fVar4 = param_2->tonality;
+  info_out->bandwidth = pAVar2->bandwidth;
+  info_out->activity_probability = fVar4;
+  *(undefined8 *)&info_out->max_pitch_ratio = uVar11;
+  *(undefined8 *)(info_out->leak_boost + 4) = uVar12;
+  *(undefined8 *)(info_out->leak_boost + 0xc) = uVar13;
+  fVar4 = info_out->tonality;
   auVar30 = ZEXT464((uint)fVar4);
   uVar20 = uVar18;
   uVar24 = uVar21;
@@ -451,20 +449,20 @@ void __cdecl tonality_get_info(TonalityAnalysisState *param_1,AnalysisInfo *para
     if (bVar27) {
       uVar23 = (ulonglong)(iVar6 + 1);
     }
-    if ((int)uVar23 == param_1->write_pos) break;
+    if ((int)uVar23 == tonal->write_pos) break;
     iVar26 = iVar26 + 1;
-    fVar29 = param_1->info[uVar20].tonality;
-    iVar6 = param_1->info[uVar20].bandwidth;
+    fVar29 = tonal->info[uVar20].tonality;
+    iVar6 = tonal->info[uVar20].bandwidth;
     auVar8 = vmaxss_avx(ZEXT416((uint)fVar29),auVar30._0_16_);
     auVar30 = ZEXT1664(auVar8);
-    iVar10 = param_2->bandwidth;
-    if (param_2->bandwidth <= iVar6) {
+    iVar10 = info_out->bandwidth;
+    if (info_out->bandwidth <= iVar6) {
       iVar10 = iVar6;
     }
     iVar19 = iVar19 + -1;
     uVar17 = (int)uVar24 + 1;
     uVar24 = (ulonglong)uVar17;
-    param_2->bandwidth = iVar10;
+    info_out->bandwidth = iVar10;
     fVar4 = fVar4 + fVar29;
   } while ((int)uVar17 < 3);
   uVar20 = uVar21;
@@ -477,19 +475,19 @@ void __cdecl tonality_get_info(TonalityAnalysisState *param_1,AnalysisInfo *para
         uVar22 = 99;
         uVar24 = 99;
       }
-      if ((int)uVar22 == param_1->write_pos) break;
-      iVar6 = param_1->info[uVar24].bandwidth;
-      iVar10 = param_2->bandwidth;
-      if (param_2->bandwidth <= iVar6) {
+      if ((int)uVar22 == tonal->write_pos) break;
+      iVar6 = tonal->info[uVar24].bandwidth;
+      iVar10 = info_out->bandwidth;
+      if (info_out->bandwidth <= iVar6) {
         iVar10 = iVar6;
       }
       uVar17 = (int)uVar20 + 1;
-      param_2->bandwidth = iVar10;
+      info_out->bandwidth = iVar10;
       uVar20 = (ulonglong)uVar17;
     } while ((int)uVar17 < iVar19);
   }
   auVar8 = vmaxss_avx(ZEXT416((uint)(fVar4 / (float)iVar26)),ZEXT416((uint)(auVar30._0_4_ - 0.2)));
-  param_2->tonality = auVar8._0_4_;
+  info_out->tonality = auVar8._0_4_;
   iVar19 = iVar16;
   iVar26 = iVar16;
   if (0xf < (int)uVar25) {
@@ -510,10 +508,10 @@ void __cdecl tonality_get_info(TonalityAnalysisState *param_1,AnalysisInfo *para
   auVar35._12_4_ = 0;
   auVar34._0_12_ = ZEXT812(0);
   auVar34._12_4_ = 0;
-  fVar4 = param_1->info[uVar20].activity_probability;
+  fVar4 = tonal->info[uVar20].activity_probability;
   auVar8 = vmaxss_avx(ZEXT416((uint)fVar4),SUB6416(ZEXT464(0x3dcccccd),0));
   auVar30 = ZEXT1664(auVar8);
-  fVar29 = auVar8._0_4_ * param_1->info[uVar22].music_prob;
+  fVar29 = auVar8._0_4_ * tonal->info[uVar22].music_prob;
   auVar8 = auVar33;
   while( true ) {
     bVar27 = uVar22 != 99;
@@ -523,21 +521,21 @@ void __cdecl tonality_get_info(TonalityAnalysisState *param_1,AnalysisInfo *para
       uVar22 = uVar24;
     }
     fVar31 = auVar30._0_4_;
-    if (uVar22 == (longlong)param_1->write_pos) break;
+    if (uVar22 == (longlong)tonal->write_pos) break;
     bVar27 = uVar20 != 99;
     uVar24 = uVar20 + 1;
     uVar20 = uVar21;
     if (bVar27) {
       uVar20 = uVar24;
     }
-    if (uVar20 == (longlong)param_1->write_pos) break;
-    fVar32 = param_1->info[uVar20].activity_probability;
+    if (uVar20 == (longlong)tonal->write_pos) break;
+    fVar32 = tonal->info[uVar20].activity_probability;
     fVar9 = (fVar4 - fVar32) * 10.0;
     fVar7 = fVar9 + fVar29;
     auVar8 = vminss_avx(ZEXT416((uint)((fVar29 - fVar9) * (1.0 / fVar31))),auVar8);
     auVar28 = vmaxss_avx(ZEXT416((uint)fVar32),SUB6416(ZEXT464(0x3dcccccd),0));
     auVar30 = ZEXT464((uint)(fVar31 + auVar28._0_4_));
-    fVar29 = fVar29 + auVar28._0_4_ * param_1->info[uVar22].music_prob;
+    fVar29 = fVar29 + auVar28._0_4_ * tonal->info[uVar22].music_prob;
     auVar34 = vmaxss_avx(ZEXT416((uint)(fVar7 * (1.0 / fVar31))),auVar34);
   }
   fVar29 = fVar29 / fVar31;
@@ -547,9 +545,9 @@ void __cdecl tonality_get_info(TonalityAnalysisState *param_1,AnalysisInfo *para
   auVar34 = vmaxss_avx(ZEXT416((uint)fVar29),auVar34);
   auVar34 = vminss_avx(auVar34,auVar33);
   fVar32 = auVar34._0_4_;
-  param_2->music_prob = fVar29;
+  info_out->music_prob = fVar29;
   if ((int)uVar25 < 10) {
-    iVar19 = param_1->count + -1;
+    iVar19 = tonal->count + -1;
     while( true ) {
       iVar16 = 0xf;
       if (iVar19 < 0xf) {
@@ -561,7 +559,7 @@ void __cdecl tonality_get_info(TonalityAnalysisState *param_1,AnalysisInfo *para
         uVar18 = 99;
       }
       uVar21 = (ulonglong)((int)uVar21 + 1);
-      auVar28 = ZEXT416((uint)param_1->info[uVar18].music_prob);
+      auVar28 = ZEXT416((uint)tonal->info[uVar18].music_prob);
       auVar8 = vminss_avx(auVar28,auVar8);
       auVar34 = vmaxss_avx(auVar28,auVar34);
     }
@@ -572,21 +570,21 @@ void __cdecl tonality_get_info(TonalityAnalysisState *param_1,AnalysisInfo *para
     fVar31 = fVar31 + (auVar8._0_4_ - fVar31) * fVar29;
     fVar32 = fVar32 + (auVar34._0_4_ - fVar32) * fVar29;
   }
-  param_2->music_prob_min = fVar31;
-  param_2->music_prob_max = fVar32;
-  iVar19 = param_1->read_pos;
-  param_1->read_subframe = param_1->read_subframe + param_3 / (param_1->Fs / 400);
-  iVar16 = param_1->read_subframe;
+  info_out->music_prob_min = fVar31;
+  info_out->music_prob_max = fVar32;
+  iVar19 = tonal->read_pos;
+  tonal->read_subframe = tonal->read_subframe + len / (tonal->Fs / 400);
+  iVar16 = tonal->read_subframe;
   if (7 < iVar16) {
     do {
       iVar16 = iVar16 + -8;
       iVar19 = iVar19 + 1;
     } while (7 < iVar16);
-    param_1->read_pos = iVar19;
-    param_1->read_subframe = iVar16;
+    tonal->read_pos = iVar19;
+    tonal->read_subframe = iVar16;
   }
   if (99 < iVar19) {
-    param_1->read_pos = iVar19 + -100;
+    tonal->read_pos = iVar19 + -100;
   }
   return;
 }
@@ -602,9 +600,9 @@ void __cdecl tonality_get_info(TonalityAnalysisState *param_1,AnalysisInfo *para
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 
 void __cdecl
-tonality_analysis(TonalityAnalysisState *param_1,OpusCustomMode *param_2,void *param_3,int param_4,
-                 int param_5,int param_6,int param_7,int param_8,int param_9,
-                 _func___cdecl_void_void_ptr_float_ptr_int_int_int_int_int *param_10)
+tonality_analysis(TonalityAnalysisState *tonal,OpusCustomMode *celt_mode,void *x,int len,int offset,
+                 int c1,int c2,int C,int lsb_depth,
+                 _func___cdecl_void_void_ptr_float_ptr_int_int_int_int_int *downmix)
 
 {
   float *pfVar1;
@@ -785,9 +783,9 @@ tonality_analysis(TonalityAnalysisState *param_1,OpusCustomMode *param_2,void *p
   local_f8 = __security_cookie ^ (ulonglong)&local_7e8;
   local_7dc = 0.0;
   local_7b8 = 0.0;
-  local_740 = param_10;
-  uVar46 = param_1->count;
-  iVar55 = param_1->Fs;
+  local_740 = downmix;
+  uVar46 = tonal->count;
+  iVar55 = tonal->Fs;
   local_7e4 = 1.0;
   iVar54 = uVar46 + 1;
   auVar91 = ZEXT1264(ZEXT812(0));
@@ -809,48 +807,48 @@ tonality_analysis(TonalityAnalysisState *param_1,OpusCustomMode *param_2,void *p
                           auVar75);
   local_7d8 = auVar75._0_4_;
   if (iVar55 == 48000) {
-    local_7e0 = (float)(param_4 / 2);
-    param_5 = param_5 / 2;
+    local_7e0 = (float)(len / 2);
+    offset = offset / 2;
   }
   else {
-    local_7e0 = (float)param_4;
+    local_7e0 = (float)len;
     if (iVar55 == 16000) {
-      local_7e0 = (float)((param_4 * 3) / 2);
-      param_5 = (param_5 * 3) / 2;
+      local_7e0 = (float)((len * 3) / 2);
+      offset = (offset * 3) / 2;
     }
   }
   fVar73 = local_7e0;
-  local_758 = (param_2->mdct).kfft[0];
+  local_758 = (celt_mode->mdct).kfft[0];
   if (uVar46 == 0) {
-    param_1->mem_fill = 0xf0;
+    tonal->mem_fill = 0xf0;
     iVar54 = 0xf0;
   }
   else {
-    iVar54 = param_1->mem_fill;
+    iVar54 = tonal->mem_fill;
   }
   fVar86 = local_7e0;
   if (0x2d0 - iVar54 <= (int)local_7e0) {
     fVar86 = (float)(0x2d0 - iVar54);
   }
   uStack_840 = 0x1434ff28e;
-  local_7e8 = (float)param_5;
-  local_798 = param_3;
+  local_7e8 = (float)offset;
+  local_798 = x;
   local_7d4 = downmix_and_resample
-                        (param_10,param_3,param_1->inmem + iVar54,param_1->downmix_state,(int)fVar86
-                         ,param_5,param_6,param_7,param_8,iVar55);
-  local_7d4 = local_7d4 + param_1->hp_ener_accum;
-  iVar54 = param_1->mem_fill + (int)fVar73;
-  param_1->hp_ener_accum = local_7d4;
+                        (downmix,x,tonal->inmem + iVar54,tonal->downmix_state,(int)fVar86,offset,c1,
+                         c2,C,iVar55);
+  local_7d4 = local_7d4 + tonal->hp_ener_accum;
+  iVar54 = tonal->mem_fill + (int)fVar73;
+  tonal->hp_ener_accum = local_7d4;
   if (iVar54 < 0x2d0) {
-    param_1->mem_fill = iVar54;
+    tonal->mem_fill = iVar54;
     puVar57 = local_838;
   }
   else {
-    iVar54 = param_1->write_pos;
+    iVar54 = tonal->write_pos;
     local_778 = (longlong)iVar54 << 6;
-    param_1->write_pos = iVar54 + 1;
+    tonal->write_pos = iVar54 + 1;
     if (99 < iVar54 + 1) {
-      param_1->write_pos = iVar54 + -99;
+      tonal->write_pos = iVar54 + -99;
     }
     local_760 = &local_16e8;
     local_738 = local_25e8;
@@ -858,51 +856,51 @@ tonality_analysis(TonalityAnalysisState *param_1,OpusCustomMode *param_2,void *p
     puVar57 = auStackY_2db8;
     local_750 = local_2d68;
     local_7c8 = 0x18;
-    local_770 = -(longlong)param_1 + 0x1446802b4;
-    local_7b0 = -(longlong)param_1 + 0x1446802b8;
-    local_7a8 = 0x1446802c0 - (longlong)param_1;
-    local_7a0 = -(longlong)param_1 + 0x1446802bc;
-    lVar69 = 0x1446802ac - (longlong)param_1;
-    local_768 = -(longlong)param_1 + 0x1446802b0;
-    local_790 = 0x1446802c4 - (longlong)param_1;
-    pfVar52 = param_1->inmem + 0xf0;
+    local_770 = -(longlong)tonal + 0x1446802b4;
+    local_7b0 = -(longlong)tonal + 0x1446802b8;
+    local_7a8 = 0x1446802c0 - (longlong)tonal;
+    local_7a0 = -(longlong)tonal + 0x1446802bc;
+    lVar69 = 0x1446802ac - (longlong)tonal;
+    local_768 = -(longlong)tonal + 0x1446802b0;
+    local_790 = 0x1446802c4 - (longlong)tonal;
+    pfVar52 = tonal->inmem + 0xf0;
     pfVar51 = local_16e0;
     pfVar60 = &local_7ec;
-    pfVar64 = param_1->inmem + 0x2cf;
+    pfVar64 = tonal->inmem + 0x2cf;
     local_7c0 = lVar69;
     do {
-      fVar73 = *(float *)((longlong)pfVar52 + (0x14467f394 - (longlong)param_1));
+      fVar73 = *(float *)((longlong)pfVar52 + (0x14467f394 - (longlong)tonal));
       pfVar51[-2] = fVar73 * pfVar52[-0xf0];
       pfVar51[-1] = fVar73 * *pfVar52;
       pfVar60[-1] = fVar73 * pfVar64[-0xf0];
       *pfVar60 = fVar73 * *pfVar64;
-      fVar73 = *(float *)((longlong)pfVar52 + (0x14467f398 - (longlong)param_1));
+      fVar73 = *(float *)((longlong)pfVar52 + (0x14467f398 - (longlong)tonal));
       *pfVar51 = fVar73 * pfVar52[-0xef];
       pfVar51[1] = fVar73 * pfVar52[1];
       pfVar60[-3] = fVar73 * pfVar64[-0xf1];
       pfVar60[-2] = fVar73 * pfVar64[-1];
       fVar73 = *(float *)(lVar69 + -0xf0c + (longlong)pfVar52);
-      fVar86 = *(float *)((longlong)pfVar52 + (0x14467f39c - (longlong)param_1));
+      fVar86 = *(float *)((longlong)pfVar52 + (0x14467f39c - (longlong)tonal));
       pfVar51[2] = fVar86 * pfVar52[-0xee];
       pfVar51[3] = fVar86 * pfVar52[2];
       pfVar60[-5] = fVar86 * pfVar64[-0xf2];
-      fVar81 = *(float *)(-(longlong)param_1 + 0x14467f3a4 + (longlong)pfVar52);
+      fVar81 = *(float *)(-(longlong)tonal + 0x14467f3a4 + (longlong)pfVar52);
       pfVar60[-4] = fVar86 * pfVar64[-2];
       pfVar51[4] = fVar73 * pfVar52[-0xed];
       pfVar51[5] = fVar73 * pfVar52[3];
       lVar69 = local_7a8;
       pfVar60[-7] = fVar73 * pfVar64[-0xf3];
-      fVar86 = *(float *)(-(longlong)param_1 + 0x14467f3a8 + (longlong)pfVar52);
+      fVar86 = *(float *)(-(longlong)tonal + 0x14467f3a8 + (longlong)pfVar52);
       pfVar60[-6] = fVar73 * pfVar64[-3];
       pfVar51[6] = fVar81 * pfVar52[-0xec];
       pfVar51[7] = fVar81 * pfVar52[4];
       pfVar60[-9] = fVar81 * pfVar64[-0xf4];
-      fVar73 = *(float *)(-(longlong)param_1 + 0x14467f3ac + (longlong)pfVar52);
+      fVar73 = *(float *)(-(longlong)tonal + 0x14467f3ac + (longlong)pfVar52);
       pfVar60[-8] = fVar81 * pfVar64[-4];
       pfVar51[8] = fVar86 * pfVar52[-0xeb];
       pfVar51[9] = fVar86 * pfVar52[5];
       pfVar60[-0xb] = fVar86 * pfVar64[-0xf5];
-      fVar81 = *(float *)(-(longlong)param_1 + 0x14467f3b0 + (longlong)pfVar52);
+      fVar81 = *(float *)(-(longlong)tonal + 0x14467f3b0 + (longlong)pfVar52);
       pfVar60[-10] = fVar86 * pfVar64[-5];
       pfVar51[10] = fVar73 * pfVar52[-0xea];
       pfVar51[0xb] = fVar73 * pfVar52[6];
@@ -930,23 +928,22 @@ tonality_analysis(TonalityAnalysisState *param_1,OpusCustomMode *param_2,void *p
       pfVar60 = pfVar60 + -0x14;
       pfVar64 = pfVar64 + -10;
     } while (bVar72);
-    memmove(param_1->inmem,param_1->inmem + 0x1e0,0x3c0);
-    iVar54 = (int)local_7e0 + -0x2d0 + param_1->mem_fill;
+    memmove(tonal->inmem,tonal->inmem + 0x1e0,0x3c0);
+    iVar54 = (int)local_7e0 + -0x2d0 + tonal->mem_fill;
     fVar73 = downmix_and_resample
-                       (local_740,local_798,param_1->inmem + 0xf0,param_1->downmix_state,iVar54,
-                        ((int)local_7e8 - param_1->mem_fill) + 0x2d0,param_6,param_7,param_8,
-                        param_1->Fs);
+                       (local_740,local_798,tonal->inmem + 0xf0,tonal->downmix_state,iVar54,
+                        ((int)local_7e8 - tonal->mem_fill) + 0x2d0,c1,c2,C,tonal->Fs);
     pkVar44 = local_738;
-    param_1->mem_fill = iVar54 + 0xf0;
-    param_1->hp_ener_accum = fVar73;
+    tonal->mem_fill = iVar54 + 0xf0;
+    tonal->hp_ener_accum = fVar73;
     opus_fft_c(local_758,local_760,local_738);
     pfVar51 = local_780;
     pkVar62 = pkVar44 + 0x1df;
     lVar69 = -(longlong)local_780;
-    lVar67 = (longlong)param_1 + (0xc - (longlong)local_780);
-    lVar70 = (longlong)param_1 + (0x3cc - (longlong)local_780);
+    lVar67 = (longlong)tonal + (0xc - (longlong)local_780);
+    lVar70 = (longlong)tonal + (0x3cc - (longlong)local_780);
     lVar59 = 1;
-    lVar66 = (longlong)param_1 + (0x78c - (longlong)local_780);
+    lVar66 = (longlong)tonal + (0x78c - (longlong)local_780);
     pfVar52 = local_780;
     do {
       pfVar52 = pfVar52 + 1;
@@ -1101,48 +1098,48 @@ tonality_analysis(TonalityAnalysisState *param_1,OpusCustomMode *param_2,void *p
     }
     uVar65 = 0;
     local_7a0 = CONCAT44(local_7a0._4_4_,local_7e0);
-    puVar61 = param_1->info[0].leak_boost + local_778 + -0x1c;
+    puVar61 = tonal->info[0].leak_boost + local_778 + -0x1c;
     puVar61[0] = '\0';
     puVar61[1] = '\0';
     puVar61[2] = '\0';
     puVar61[3] = '\0';
-    if (param_1->count == 0) {
-      param_1->lowE[0] = 1e+10;
-      param_1->highE[0] = -1e+10;
-      param_1->lowE[1] = 1e+10;
-      param_1->highE[1] = -1e+10;
-      param_1->lowE[2] = 1e+10;
-      param_1->highE[2] = -1e+10;
-      param_1->lowE[3] = 1e+10;
-      param_1->highE[3] = -1e+10;
-      param_1->lowE[4] = 1e+10;
-      param_1->highE[4] = -1e+10;
-      param_1->lowE[5] = 1e+10;
-      param_1->highE[5] = -1e+10;
-      param_1->lowE[6] = 1e+10;
-      param_1->highE[6] = -1e+10;
-      param_1->lowE[7] = 1e+10;
-      param_1->highE[7] = -1e+10;
-      param_1->lowE[8] = 1e+10;
-      param_1->highE[8] = -1e+10;
-      param_1->lowE[9] = 1e+10;
-      param_1->highE[9] = -1e+10;
-      param_1->lowE[10] = 1e+10;
-      param_1->highE[10] = -1e+10;
-      param_1->lowE[0xb] = 1e+10;
-      param_1->highE[0xb] = -1e+10;
-      param_1->lowE[0xc] = 1e+10;
-      param_1->highE[0xc] = -1e+10;
-      param_1->lowE[0xd] = 1e+10;
-      param_1->highE[0xd] = -1e+10;
-      param_1->lowE[0xe] = 1e+10;
-      param_1->highE[0xe] = -1e+10;
-      param_1->lowE[0xf] = 1e+10;
-      param_1->highE[0xf] = -1e+10;
-      param_1->lowE[0x10] = 1e+10;
-      param_1->highE[0x10] = -1e+10;
-      param_1->lowE[0x11] = 1e+10;
-      param_1->highE[0x11] = -1e+10;
+    if (tonal->count == 0) {
+      tonal->lowE[0] = 1e+10;
+      tonal->highE[0] = -1e+10;
+      tonal->lowE[1] = 1e+10;
+      tonal->highE[1] = -1e+10;
+      tonal->lowE[2] = 1e+10;
+      tonal->highE[2] = -1e+10;
+      tonal->lowE[3] = 1e+10;
+      tonal->highE[3] = -1e+10;
+      tonal->lowE[4] = 1e+10;
+      tonal->highE[4] = -1e+10;
+      tonal->lowE[5] = 1e+10;
+      tonal->highE[5] = -1e+10;
+      tonal->lowE[6] = 1e+10;
+      tonal->highE[6] = -1e+10;
+      tonal->lowE[7] = 1e+10;
+      tonal->highE[7] = -1e+10;
+      tonal->lowE[8] = 1e+10;
+      tonal->highE[8] = -1e+10;
+      tonal->lowE[9] = 1e+10;
+      tonal->highE[9] = -1e+10;
+      tonal->lowE[10] = 1e+10;
+      tonal->highE[10] = -1e+10;
+      tonal->lowE[0xb] = 1e+10;
+      tonal->highE[0xb] = -1e+10;
+      tonal->lowE[0xc] = 1e+10;
+      tonal->highE[0xc] = -1e+10;
+      tonal->lowE[0xd] = 1e+10;
+      tonal->highE[0xd] = -1e+10;
+      tonal->lowE[0xe] = 1e+10;
+      tonal->highE[0xe] = -1e+10;
+      tonal->lowE[0xf] = 1e+10;
+      tonal->highE[0xf] = -1e+10;
+      tonal->lowE[0x10] = 1e+10;
+      tonal->highE[0x10] = -1e+10;
+      tonal->lowE[0x11] = 1e+10;
+      tonal->highE[0x11] = -1e+10;
     }
     fVar73 = 1e-10;
     local_798 = (void *)CONCAT44(local_798._4_4_,local_7e0);
@@ -1157,12 +1154,12 @@ tonality_analysis(TonalityAnalysisState *param_1,OpusCustomMode *param_2,void *p
                      pkVar44[3].r * pkVar44[3].r + pkVar44[0x1dd].r * pkVar44[0x1dd].r +
                      pkVar44[3].i * pkVar44[3].i + pkVar44[0x1dd].i * pkVar44[0x1dd].i + 1e-10);
     fVar86 = 0.5;
-    local_758 = (kiss_fft_state *)(local_588 + -(longlong)param_1);
-    pfVar60 = (float *)((longlong)local_708 - (longlong)param_1);
-    local_770 = (longlong)tbands - (longlong)param_1;
-    local_768 = 0x144680664 - (longlong)param_1;
-    local_760 = (kiss_fft_cpx *)((longlong)local_5f4 - (longlong)param_1);
-    pfVar52 = param_1->highE;
+    local_758 = (kiss_fft_state *)(local_588 + -(longlong)tonal);
+    pfVar60 = (float *)((longlong)local_708 - (longlong)tonal);
+    local_770 = (longlong)tbands - (longlong)tonal;
+    local_768 = 0x144680664 - (longlong)tonal;
+    local_760 = (kiss_fft_cpx *)((longlong)local_5f4 - (longlong)tonal);
+    pfVar52 = tonal->highE;
     local_5f8 = local_5f8 * 0.7213475;
     local_7c8._0_4_ = 0.5;
     uVar68 = uVar65;
@@ -1248,7 +1245,7 @@ tonality_analysis(TonalityAnalysisState *param_1,OpusCustomMode *param_2,void *p
         }
         pfVar60 = local_780;
         if (1e+09 <= fVar83) {
-          puVar61 = param_1->info[0].leak_boost + local_778 + -0x2c;
+          puVar61 = tonal->info[0].leak_boost + local_778 + -0x2c;
           puVar61[0] = '\0';
           puVar61[1] = '\0';
           puVar61[2] = '\0';
@@ -1263,15 +1260,15 @@ tonality_analysis(TonalityAnalysisState *param_1,OpusCustomMode *param_2,void *p
       local_7c0 = CONCAT44(local_7c0._4_4_,fVar74);
       local_7a0 = CONCAT44(local_7a0._4_4_,fVar74 * fVar81 + (float)local_7a0);
       local_798 = (void *)CONCAT44(local_798._4_4_,SQRT(fVar83 + fVar73) + local_798._0_4_);
-      param_1->E[param_1->E_count][uVar65] = fVar83;
+      tonal->E[tonal->E_count][uVar65] = fVar83;
       auVar82._0_4_ = logf(fVar83 + fVar73);
       lVar69 = local_778;
       auVar82._4_60_ = extraout_var;
       auVar75 = auVar82._0_16_;
       *(float *)((undefined1 *)((longlong)local_758 + -0x1ba8) + (longlong)pfVar52) = auVar82._0_4_;
       *(float *)((longlong)local_760 + -0x1ba8 + (longlong)pfVar52) = auVar82._0_4_ * fVar87;
-      param_1->logE[param_1->E_count][uVar65] = auVar82._0_4_;
-      if (param_1->count == 0) {
+      tonal->logE[tonal->E_count][uVar65] = auVar82._0_4_;
+      if (tonal->count == 0) {
         pfVar52[-0x12] = auVar82._0_4_;
         *pfVar52 = auVar82._0_4_;
         auVar89 = ZEXT1664(auVar75);
@@ -1527,7 +1524,7 @@ tonality_analysis(TonalityAnalysisState *param_1,OpusCustomMode *param_2,void *p
     auVar75 = vmaxss_avx(ZEXT416((uint)(afStack_6e0[0xb] - 2.0)),ZEXT416((uint)afStack_6e0[10]));
     afStack_6e0[10] = (float)auVar75._0_4_;
     uVar65 = uVar68;
-    puVar61 = param_1->info[0].leak_boost + local_778;
+    puVar61 = tonal->info[0].leak_boost + local_778;
     do {
       fVar73 = *(float *)((longlong)local_5f4 + (uVar65 - 4));
       auVar75 = vmaxss_avx(ZEXT416((uint)(fVar73 - (*(float *)((longlong)local_708 + uVar65) + 2.5))
@@ -1546,13 +1543,13 @@ tonality_analysis(TonalityAnalysisState *param_1,OpusCustomMode *param_2,void *p
       lVar59 = lVar59 + -1;
       puVar61 = puVar61 + 1;
     } while (lVar59 != 0);
-    pfVar52 = param_1->logE[0] + 1;
+    pfVar52 = tonal->logE[0] + 1;
     uVar65 = uVar68;
     do {
       auVar91 = ZEXT464(0x58635fa9);
       local_7c0 = CONCAT44(local_7c0._4_4_,pfVar52[7]);
       local_7e8 = pfVar52[8];
-      pfVar51 = param_1->logE[0] + 1;
+      pfVar51 = tonal->logE[0] + 1;
       uVar49 = uVar68;
       do {
         fVar73 = (*(float (*) [18])(pfVar52 + -1))[0] - (*(float (*) [18])(pfVar51 + -1))[0];
@@ -1595,11 +1592,11 @@ tonality_analysis(TonalityAnalysisState *param_1,OpusCustomMode *param_2,void *p
       uVar65 = uVar65 + 1;
       pfVar52 = pfVar52 + 0x12;
     } while ((longlong)uVar65 < 8);
-    pfVar52 = param_1->meanE;
+    pfVar52 = tonal->meanE;
     auVar91 = ZEXT464((uint)(float)local_7c8);
     bVar53 = 0;
-    if (-1 < param_9 + -8) {
-      bVar53 = (byte)(param_9 + -8);
+    if (-1 < lsb_depth + -8) {
+      bVar53 = (byte)(lsb_depth + -8);
     }
     uVar65 = 1;
     local_7b8 = SQRT(local_7b8 * 0.0069444445);
@@ -1610,7 +1607,7 @@ tonality_analysis(TonalityAnalysisState *param_1,OpusCustomMode *param_2,void *p
     fVar73 = fVar73 * fVar73;
     auVar75 = ZEXT816(0);
     auVar82 = ZEXT864(0);
-    local_780 = (float *)((longlong)local_5f4 + -(longlong)param_1 + -4);
+    local_780 = (float *)((longlong)local_5f4 + -(longlong)tonal + -4);
     do {
       auVar89 = ZEXT864(0);
       uVar46 = *(uint *)((longlong)pfVar52 + local_770 + -0x1bf0);
@@ -1749,30 +1746,30 @@ tonality_analysis(TonalityAnalysisState *param_1,OpusCustomMode *param_2,void *p
         uVar68 = uVar65;
       }
       iVar54 = (int)uVar68;
-      uVar46 = param_1->prev_bandwidth;
+      uVar46 = tonal->prev_bandwidth;
       auVar79 = vpcmpgtd_avx(ZEXT416((uint)uVar65),ZEXT416(uVar46));
       auVar79 = vblendvps_avx(SUB6416(ZEXT464(0x3c23d70a),0),SUB6416(ZEXT464(0x3d4ccccd),0),auVar79)
       ;
       uVar63 = (uint)uVar65 + 1;
       uVar65 = (ulonglong)uVar63;
-      *(uint *)((longlong)auStack_21e8 + -(longlong)param_1 + (longlong)pfVar52) =
+      *(uint *)((longlong)auStack_21e8 + -(longlong)tonal + (longlong)pfVar52) =
            (uint)(fVar86 < auVar79._0_4_ * auVar78._0_4_);
       pfVar52 = pfVar52 + 1;
       auVar78 = vmaxss_avx(ZEXT416((uint)(auVar78._0_4_ * 0.05)),auVar80);
     } while ((int)uVar63 < 0x13);
     auVar89 = ZEXT464(0x41f00000);
-    if (param_1->Fs == 48000) {
+    if (tonal->Fs == 48000) {
       fVar86 = local_7d4 * 0.00027777778;
       auVar75 = vpcmpeqd_avx(ZEXT416(uVar46),ZEXT416(0x14));
       auVar75 = vblendvps_avx(auVar89._0_16_,___real_41200000,auVar75);
-      auVar77 = vmaxss_avx(ZEXT416((uint)(local_7d8 * param_1->meanE[0x12])),ZEXT416((uint)fVar86));
+      auVar77 = vmaxss_avx(ZEXT416((uint)(local_7d8 * tonal->meanE[0x12])),ZEXT416((uint)fVar86));
       local_7d4 = auVar75._0_4_;
-      param_1->meanE[0x12] = auVar77._0_4_;
+      tonal->meanE[0x12] = auVar77._0_4_;
       auVar82 = ZEXT464((uint)(auVar76._0_4_ + fVar86));
       if ((local_7d4 * 480.0 * fVar73 < auVar77._0_4_) || (local_7d4 * fVar73 * 160.0 < fVar86)) {
         iVar54 = 0x14;
       }
-      auVar75 = vpcmpeqd_avx(ZEXT416((uint)param_1->prev_bandwidth),ZEXT416(0x14));
+      auVar75 = vpcmpeqd_avx(ZEXT416((uint)tonal->prev_bandwidth),ZEXT416(0x14));
       auVar75 = vblendvps_avx(SUB6416(ZEXT464(0x3d4ccccd),0),___real_3c23d70a,auVar75);
       local_5b0 = (uint)(fVar86 < auVar75._0_4_ * auVar78._0_4_);
     }
@@ -1780,7 +1777,7 @@ tonality_analysis(TonalityAnalysisState *param_1,OpusCustomMode *param_2,void *p
     if ((float)local_7c8 < auVar82._0_4_) {
       fVar73 = (float)local_7c8 / auVar82._0_4_;
     }
-    *(float *)(param_1->info[0].leak_boost + local_778 + -4) = fVar73;
+    *(float *)(tonal->info[0].leak_boost + local_778 + -4) = fVar73;
     if (iVar54 == 0x14) {
       if (local_5b0 != 0) {
         iVar54 = 0x12;
@@ -1789,18 +1786,18 @@ tonality_analysis(TonalityAnalysisState *param_1,OpusCustomMode *param_2,void *p
     else if ((iVar54 - 1U < 0x12) && ((&iStack_5fc)[iVar54] != 0)) {
       iVar54 = iVar54 + -1;
     }
-    uVar46 = param_1->count;
+    uVar46 = tonal->count;
     if ((int)uVar46 < 3) {
       iVar54 = 0x14;
     }
     fVar73 = local_7e4;
     fVar86 = log10f(local_798._0_4_);
-    auVar75 = vmaxss_avx(ZEXT416((uint)(param_1->Etracker - 0.003)),ZEXT416((uint)(fVar86 * 20.0)));
-    fVar73 = (fVar73 - local_7d0) * param_1->lowECount;
-    param_1->Etracker = auVar75._0_4_;
-    param_1->lowECount = fVar73;
+    auVar75 = vmaxss_avx(ZEXT416((uint)(tonal->Etracker - 0.003)),ZEXT416((uint)(fVar86 * 20.0)));
+    fVar73 = (fVar73 - local_7d0) * tonal->lowECount;
+    tonal->Etracker = auVar75._0_4_;
+    tonal->lowECount = fVar73;
     if (fVar86 * 20.0 < auVar75._0_4_ - auVar89._0_4_) {
-      param_1->lowECount = fVar73 + local_7d0;
+      tonal->lowECount = fVar73 + local_7d0;
     }
     pfVar51 = dct_table + 4;
     puVar57 = &stack0xfffffffebb97f9d8;
@@ -1847,38 +1844,38 @@ tonality_analysis(TonalityAnalysisState *param_1,OpusCustomMode *param_2,void *p
       pfVar52 = pfVar52 + 1;
       puVar57 = puVar57 + -0x40;
     } while ((longlong)pfVar51 < 0x1446802b0);
-    fVar73 = param_1->lowE[0];
-    fVar86 = param_1->highE[0];
-    fVar81 = param_1->highE[1];
-    fVar83 = param_1->lowE[1];
-    fVar74 = param_1->highE[2];
-    fVar84 = param_1->lowE[2];
-    fVar85 = param_1->highE[3];
-    fVar87 = param_1->lowE[3];
-    fVar88 = param_1->highE[4];
-    fVar11 = param_1->lowE[4];
-    fVar12 = param_1->highE[5];
-    fVar13 = param_1->lowE[5];
-    fVar14 = param_1->highE[6];
-    fVar15 = param_1->lowE[6];
-    fVar16 = param_1->highE[7];
-    fVar17 = param_1->lowE[7];
-    fVar18 = param_1->highE[8];
-    fVar19 = param_1->lowE[8];
-    fVar20 = param_1->highE[9];
-    fVar21 = param_1->lowE[9];
-    fVar22 = param_1->highE[10];
-    fVar23 = param_1->lowE[10];
-    fVar24 = param_1->highE[0xb];
-    fVar25 = param_1->lowE[0xb];
-    fVar26 = param_1->highE[0xd];
-    fVar27 = param_1->highE[0xc];
-    fVar28 = param_1->lowE[0xc];
-    fVar29 = param_1->lowE[0xd];
-    fVar30 = param_1->highE[0xf];
-    fVar31 = param_1->highE[0xe];
-    fVar32 = param_1->lowE[0xe];
-    fVar33 = param_1->lowE[0xf];
+    fVar73 = tonal->lowE[0];
+    fVar86 = tonal->highE[0];
+    fVar81 = tonal->highE[1];
+    fVar83 = tonal->lowE[1];
+    fVar74 = tonal->highE[2];
+    fVar84 = tonal->lowE[2];
+    fVar85 = tonal->highE[3];
+    fVar87 = tonal->lowE[3];
+    fVar88 = tonal->highE[4];
+    fVar11 = tonal->lowE[4];
+    fVar12 = tonal->highE[5];
+    fVar13 = tonal->lowE[5];
+    fVar14 = tonal->highE[6];
+    fVar15 = tonal->lowE[6];
+    fVar16 = tonal->highE[7];
+    fVar17 = tonal->lowE[7];
+    fVar18 = tonal->highE[8];
+    fVar19 = tonal->lowE[8];
+    fVar20 = tonal->highE[9];
+    fVar21 = tonal->lowE[9];
+    fVar22 = tonal->highE[10];
+    fVar23 = tonal->lowE[10];
+    fVar24 = tonal->highE[0xb];
+    fVar25 = tonal->lowE[0xb];
+    fVar26 = tonal->highE[0xd];
+    fVar27 = tonal->highE[0xc];
+    fVar28 = tonal->lowE[0xc];
+    fVar29 = tonal->lowE[0xd];
+    fVar30 = tonal->highE[0xf];
+    fVar31 = tonal->highE[0xe];
+    fVar32 = tonal->lowE[0xe];
+    fVar33 = tonal->lowE[0xf];
     pauVar58 = local_5a8;
     pfVar52 = dct_table + 1;
     do {
@@ -1913,127 +1910,126 @@ tonality_analysis(TonalityAnalysisState *param_1,OpusCustomMode *param_2,void *p
     local_7c0 = CONCAT44(local_7c0._4_4_,(float)local_790 * 0.055555556);
     auVar75 = vpcmpgtd_avx(ZEXT416(10),ZEXT416(uVar46));
     auVar75 = vblendvps_avx(ZEXT416((uint)((float)local_7a8 * 0.055555556)),auVar91._0_16_,auVar75);
-    *(float *)(param_1->info[0].leak_boost + lVar69 + -0x1c) =
+    *(float *)(tonal->info[0].leak_boost + lVar69 + -0x1c) =
          (local_7e4 - fVar73) * auVar75._0_4_ + fVar73;
     auVar75 = vmaxss_avx(ZEXT416((uint)((float)local_7b0 * 0.11111111)),
-                         ZEXT416((uint)(param_1->prev_tonality * 0.8)));
-    param_1->prev_tonality = auVar75._0_4_;
-    *(float *)(param_1->info[0].leak_boost + lVar69 + -0x24) = local_7dc * 0.015625;
-    uVar46 = param_1->E_count + 1U & 0x80000007;
+                         ZEXT416((uint)(tonal->prev_tonality * 0.8)));
+    tonal->prev_tonality = auVar75._0_4_;
+    *(float *)(tonal->info[0].leak_boost + lVar69 + -0x24) = local_7dc * 0.015625;
+    uVar46 = tonal->E_count + 1U & 0x80000007;
     if ((int)uVar46 < 0) {
       uVar46 = (uVar46 - 1 | 0xfffffff8) + 1;
     }
-    param_1->E_count = uVar46;
-    iVar48 = param_1->count + 1;
+    tonal->E_count = uVar46;
+    iVar48 = tonal->count + 1;
     iVar55 = 10000;
     if (iVar48 < 10000) {
       iVar55 = iVar48;
     }
-    param_1->count = iVar55;
-    *(float *)(param_1->info[0].leak_boost + lVar69 + -0x28) = auVar75._0_4_;
-    local_7d0 = (((param_1->mem[0] + param_1->mem[0x10]) * 0.49195 -
-                 (local_730[0] + param_1->mem[0x18]) * 0.12299) + param_1->mem[8] * 0.69693) -
-                param_1->cmean[0] * 1.4349;
-    local_7d4 = (((param_1->mem[0x11] + param_1->mem[1]) * 0.49195 -
-                 (local_730[1] + param_1->mem[0x19]) * 0.12299) + param_1->mem[9] * 0.69693) -
-                param_1->cmean[1] * 1.4349;
-    fVar86 = (((param_1->mem[0x12] + param_1->mem[2]) * 0.49195 -
-              (local_730[2] + param_1->mem[0x1a]) * 0.12299) + param_1->mem[10] * 0.69693) -
-             param_1->cmean[2] * 1.4349;
+    tonal->count = iVar55;
+    *(float *)(tonal->info[0].leak_boost + lVar69 + -0x28) = auVar75._0_4_;
+    local_7d0 = (((tonal->mem[0] + tonal->mem[0x10]) * 0.49195 -
+                 (local_730[0] + tonal->mem[0x18]) * 0.12299) + tonal->mem[8] * 0.69693) -
+                tonal->cmean[0] * 1.4349;
+    local_7d4 = (((tonal->mem[0x11] + tonal->mem[1]) * 0.49195 -
+                 (local_730[1] + tonal->mem[0x19]) * 0.12299) + tonal->mem[9] * 0.69693) -
+                tonal->cmean[1] * 1.4349;
+    fVar86 = (((tonal->mem[0x12] + tonal->mem[2]) * 0.49195 -
+              (local_730[2] + tonal->mem[0x1a]) * 0.12299) + tonal->mem[10] * 0.69693) -
+             tonal->cmean[2] * 1.4349;
     local_7c8 = CONCAT44(local_7c8._4_4_,fVar86);
-    local_7d8 = (((param_1->mem[3] + param_1->mem[0x13]) * 0.49195 -
-                 (local_730[3] + param_1->mem[0x1b]) * 0.12299) + param_1->mem[0xb] * 0.69693) -
-                param_1->cmean[3] * 1.4349;
+    local_7d8 = (((tonal->mem[3] + tonal->mem[0x13]) * 0.49195 -
+                 (local_730[3] + tonal->mem[0x1b]) * 0.12299) + tonal->mem[0xb] * 0.69693) -
+                tonal->cmean[3] * 1.4349;
     fVar81 = local_7e4 - local_788;
-    param_1->cmean[0] = local_730[0] * local_788 + fVar81 * param_1->cmean[0];
-    param_1->cmean[1] = fVar81 * param_1->cmean[1] + local_730[1] * local_788;
-    param_1->cmean[2] = fVar81 * param_1->cmean[2] + local_730[2] * local_788;
-    param_1->cmean[3] = fVar81 * param_1->cmean[3] + local_730[3] * local_788;
-    local_7dc = param_1->mem[0x10];
-    local_658 = (param_1->mem[0] - local_7dc) * 0.31623 +
-                (local_730[0] - param_1->mem[0x18]) * 0.63246;
-    local_654 = (local_730[1] - param_1->mem[0x19]) * 0.63246 +
-                (param_1->mem[1] - param_1->mem[0x11]) * 0.31623;
-    local_650 = (param_1->mem[2] - param_1->mem[0x12]) * 0.31623 +
-                (local_730[2] - param_1->mem[0x1a]) * 0.63246;
-    local_64c = (local_730[3] - param_1->mem[0x1b]) * 0.63246 +
-                (param_1->mem[3] - param_1->mem[0x13]) * 0.31623;
-    local_648 = ((param_1->mem[0x18] + local_730[0]) * 0.53452 -
-                (param_1->mem[0] + local_7dc) * 0.26726) - param_1->mem[8] * 0.53452;
-    local_644 = ((param_1->mem[0x19] + local_730[1]) * 0.53452 -
-                (param_1->mem[1] + param_1->mem[0x11]) * 0.26726) - param_1->mem[9] * 0.53452;
-    local_640 = ((param_1->mem[0x1a] + local_730[2]) * 0.53452 -
-                (param_1->mem[2] + param_1->mem[0x12]) * 0.26726) - param_1->mem[10] * 0.53452;
-    if (5 < param_1->count) {
-      param_1->std[0] = local_788 * local_7d0 * local_7d0 + fVar81 * param_1->std[0];
-      param_1->std[1] = local_788 * local_7d4 * local_7d4 + fVar81 * param_1->std[1];
-      param_1->std[2] = local_788 * fVar86 * fVar86 + fVar81 * param_1->std[2];
-      param_1->std[3] = local_788 * local_7d8 * local_7d8 + fVar81 * param_1->std[3];
-      param_1->std[4] = local_788 * local_658 * local_658 + fVar81 * param_1->std[4];
-      param_1->std[5] = local_788 * local_654 * local_654 + fVar81 * param_1->std[5];
-      param_1->std[6] = local_788 * local_650 * local_650 + fVar81 * param_1->std[6];
-      param_1->std[7] = local_788 * local_64c * local_64c + fVar81 * param_1->std[7];
-      param_1->std[8] = local_648 * local_788 * local_648 + fVar81 * param_1->std[8];
-      local_7dc = param_1->mem[0x10];
+    tonal->cmean[0] = local_730[0] * local_788 + fVar81 * tonal->cmean[0];
+    tonal->cmean[1] = fVar81 * tonal->cmean[1] + local_730[1] * local_788;
+    tonal->cmean[2] = fVar81 * tonal->cmean[2] + local_730[2] * local_788;
+    tonal->cmean[3] = fVar81 * tonal->cmean[3] + local_730[3] * local_788;
+    local_7dc = tonal->mem[0x10];
+    local_658 = (tonal->mem[0] - local_7dc) * 0.31623 + (local_730[0] - tonal->mem[0x18]) * 0.63246;
+    local_654 = (local_730[1] - tonal->mem[0x19]) * 0.63246 +
+                (tonal->mem[1] - tonal->mem[0x11]) * 0.31623;
+    local_650 = (tonal->mem[2] - tonal->mem[0x12]) * 0.31623 +
+                (local_730[2] - tonal->mem[0x1a]) * 0.63246;
+    local_64c = (local_730[3] - tonal->mem[0x1b]) * 0.63246 +
+                (tonal->mem[3] - tonal->mem[0x13]) * 0.31623;
+    local_648 = ((tonal->mem[0x18] + local_730[0]) * 0.53452 - (tonal->mem[0] + local_7dc) * 0.26726
+                ) - tonal->mem[8] * 0.53452;
+    local_644 = ((tonal->mem[0x19] + local_730[1]) * 0.53452 -
+                (tonal->mem[1] + tonal->mem[0x11]) * 0.26726) - tonal->mem[9] * 0.53452;
+    local_640 = ((tonal->mem[0x1a] + local_730[2]) * 0.53452 -
+                (tonal->mem[2] + tonal->mem[0x12]) * 0.26726) - tonal->mem[10] * 0.53452;
+    if (5 < tonal->count) {
+      tonal->std[0] = local_788 * local_7d0 * local_7d0 + fVar81 * tonal->std[0];
+      tonal->std[1] = local_788 * local_7d4 * local_7d4 + fVar81 * tonal->std[1];
+      tonal->std[2] = local_788 * fVar86 * fVar86 + fVar81 * tonal->std[2];
+      tonal->std[3] = local_788 * local_7d8 * local_7d8 + fVar81 * tonal->std[3];
+      tonal->std[4] = local_788 * local_658 * local_658 + fVar81 * tonal->std[4];
+      tonal->std[5] = local_788 * local_654 * local_654 + fVar81 * tonal->std[5];
+      tonal->std[6] = local_788 * local_650 * local_650 + fVar81 * tonal->std[6];
+      tonal->std[7] = local_788 * local_64c * local_64c + fVar81 * tonal->std[7];
+      tonal->std[8] = local_648 * local_788 * local_648 + fVar81 * tonal->std[8];
+      local_7dc = tonal->mem[0x10];
     }
-    param_1->mem[0x10] = param_1->mem[8];
-    param_1->mem[8] = param_1->mem[0];
+    tonal->mem[0x10] = tonal->mem[8];
+    tonal->mem[8] = tonal->mem[0];
     auVar80._4_4_ = local_730[1];
     auVar80._0_4_ = local_730[0];
     auVar80._8_4_ = local_730[2];
     auVar80._12_4_ = local_730[3];
     local_668 = vsubps_avx(auVar80,local_5a8[0]);
-    param_1->mem[0x18] = local_7dc;
-    param_1->mem[0] = local_730[0];
-    param_1->mem[0x19] = param_1->mem[0x11];
-    param_1->mem[0x11] = param_1->mem[9];
-    param_1->mem[9] = param_1->mem[1];
-    param_1->mem[1] = local_730[1];
-    param_1->mem[0x1a] = param_1->mem[0x12];
-    param_1->mem[0x12] = param_1->mem[10];
-    param_1->mem[10] = param_1->mem[2];
-    param_1->mem[2] = local_730[2];
-    param_1->mem[0x1b] = param_1->mem[0x13];
-    param_1->mem[0x13] = param_1->mem[0xb];
-    param_1->mem[0xb] = param_1->mem[3];
-    param_1->mem[0x1c] = param_1->mem[0x14];
-    param_1->mem[0x14] = param_1->mem[0xc];
-    param_1->mem[0xc] = param_1->mem[4];
-    param_1->mem[0x1d] = param_1->mem[0x15];
-    param_1->mem[0x15] = param_1->mem[0xd];
-    param_1->mem[0xd] = param_1->mem[5];
-    param_1->mem[0x1e] = param_1->mem[0x16];
-    param_1->mem[0x16] = param_1->mem[0xe];
-    param_1->mem[0xe] = param_1->mem[6];
-    *(ulonglong *)(param_1->mem + 3) = CONCAT44(uStack_720,local_730[3]);
-    *(undefined8 *)(param_1->mem + 5) = uStack_71c;
-    param_1->mem[0x1f] = param_1->mem[0x17];
-    param_1->mem[0x17] = param_1->mem[0xf];
-    param_1->mem[0xf] = param_1->mem[7];
-    param_1->mem[7] = local_714;
-    local_63c = SQRT(param_1->std[0]) - 5.684947;
-    local_638 = SQRT(param_1->std[1]) - 3.475288;
-    local_634 = SQRT(param_1->std[2]) - 1.770634;
-    local_630 = SQRT(param_1->std[3]) - 1.599784;
-    local_62c = SQRT(param_1->std[4]) - 3.773215;
-    local_628 = SQRT(param_1->std[5]) - 2.163313;
-    local_624 = SQRT(param_1->std[6]) - 1.260756;
+    tonal->mem[0x18] = local_7dc;
+    tonal->mem[0] = local_730[0];
+    tonal->mem[0x19] = tonal->mem[0x11];
+    tonal->mem[0x11] = tonal->mem[9];
+    tonal->mem[9] = tonal->mem[1];
+    tonal->mem[1] = local_730[1];
+    tonal->mem[0x1a] = tonal->mem[0x12];
+    tonal->mem[0x12] = tonal->mem[10];
+    tonal->mem[10] = tonal->mem[2];
+    tonal->mem[2] = local_730[2];
+    tonal->mem[0x1b] = tonal->mem[0x13];
+    tonal->mem[0x13] = tonal->mem[0xb];
+    tonal->mem[0xb] = tonal->mem[3];
+    tonal->mem[0x1c] = tonal->mem[0x14];
+    tonal->mem[0x14] = tonal->mem[0xc];
+    tonal->mem[0xc] = tonal->mem[4];
+    tonal->mem[0x1d] = tonal->mem[0x15];
+    tonal->mem[0x15] = tonal->mem[0xd];
+    tonal->mem[0xd] = tonal->mem[5];
+    tonal->mem[0x1e] = tonal->mem[0x16];
+    tonal->mem[0x16] = tonal->mem[0xe];
+    tonal->mem[0xe] = tonal->mem[6];
+    *(ulonglong *)(tonal->mem + 3) = CONCAT44(uStack_720,local_730[3]);
+    *(undefined8 *)(tonal->mem + 5) = uStack_71c;
+    tonal->mem[0x1f] = tonal->mem[0x17];
+    tonal->mem[0x17] = tonal->mem[0xf];
+    tonal->mem[0xf] = tonal->mem[7];
+    tonal->mem[7] = local_714;
+    local_63c = SQRT(tonal->std[0]) - 5.684947;
+    local_638 = SQRT(tonal->std[1]) - 3.475288;
+    local_634 = SQRT(tonal->std[2]) - 1.770634;
+    local_630 = SQRT(tonal->std[3]) - 1.599784;
+    local_62c = SQRT(tonal->std[4]) - 3.773215;
+    local_628 = SQRT(tonal->std[5]) - 2.163313;
+    local_624 = SQRT(tonal->std[6]) - 1.260756;
     local_620 = local_7b8 - 0.78;
-    local_61c = SQRT(param_1->std[8]) - 1.918795;
-    local_618 = *(float *)(param_1->info[0].leak_boost + lVar69 + -0x28) - 0.154723;
-    local_614 = *(float *)(param_1->info[0].leak_boost + lVar69 + -0x1c) - 0.724643;
+    local_61c = SQRT(tonal->std[8]) - 1.918795;
+    local_618 = *(float *)(tonal->info[0].leak_boost + lVar69 + -0x28) - 0.154723;
+    local_614 = *(float *)(tonal->info[0].leak_boost + lVar69 + -0x1c) - 0.724643;
     local_610 = (float)local_790 * 0.055555556 - 0.743717;
-    local_60c = *(float *)(param_1->info[0].leak_boost + lVar69 + -0x24) + 0.069216;
-    local_608 = param_1->lowECount - 0.06793;
+    local_60c = *(float *)(tonal->info[0].leak_boost + lVar69 + -0x24) + 0.069216;
+    local_608 = tonal->lowECount - 0.06793;
     compute_dense(&layer0,local_538,(float *)local_668);
-    compute_gru(&layer1,param_1->rnn_state,local_538);
-    compute_dense(&layer2,&local_748,param_1->rnn_state);
-    *(undefined4 *)(param_1->info[0].leak_boost + lVar69 + -8) = local_744;
-    *(float *)(param_1->info[0].leak_boost + lVar69 + -0x18) = local_748;
-    *(int *)(param_1->info[0].leak_boost + lVar69 + -0xc) = iVar54;
-    param_1->prev_bandwidth = iVar54;
-    *(float *)(param_1->info[0].leak_boost + lVar69 + -0x20) = fVar73;
-    puVar61 = param_1->info[0].leak_boost + lVar69 + -0x2c;
+    compute_gru(&layer1,tonal->rnn_state,local_538);
+    compute_dense(&layer2,&local_748,tonal->rnn_state);
+    *(undefined4 *)(tonal->info[0].leak_boost + lVar69 + -8) = local_744;
+    *(float *)(tonal->info[0].leak_boost + lVar69 + -0x18) = local_748;
+    *(int *)(tonal->info[0].leak_boost + lVar69 + -0xc) = iVar54;
+    tonal->prev_bandwidth = iVar54;
+    *(float *)(tonal->info[0].leak_boost + lVar69 + -0x20) = fVar73;
+    puVar61 = tonal->info[0].leak_boost + lVar69 + -0x2c;
     puVar61[0] = '\x01';
     puVar61[1] = '\0';
     puVar61[2] = '\0';
@@ -2049,42 +2045,41 @@ LAB_143501dd4:
 // 1434FEB00  run_analysis  (<external>/trees/iw8/code_source/external/opus/1.3/src/analysis.c:919)
 
 void __cdecl
-run_analysis(TonalityAnalysisState *param_1,OpusCustomMode *param_2,void *param_3,int param_4,
-            int param_5,int param_6,int param_7,int param_8,int param_9,int param_10,
-            _func___cdecl_void_void_ptr_float_ptr_int_int_int_int_int *param_11,
-            AnalysisInfo *param_12)
+run_analysis(TonalityAnalysisState *analysis,OpusCustomMode *celt_mode,void *analysis_pcm,
+            int analysis_frame_size,int frame_size,int c1,int c2,int C,int Fs,int lsb_depth,
+            _func___cdecl_void_void_ptr_float_ptr_int_int_int_int_int *downmix,
+            AnalysisInfo *analysis_info)
 
 {
   uint uVar1;
+  int len;
   int iVar2;
   int iVar3;
-  int iVar4;
-  int iVar5;
+  int offset;
   
-  if (param_3 != (void *)0x0) {
-    iVar5 = param_1->analysis_offset;
-    uVar1 = (param_9 * 0x5f) / 0x32;
-    if ((int)(param_4 & 0xfffffffeU) <= (int)uVar1) {
-      uVar1 = param_4 & 0xfffffffeU;
+  if (analysis_pcm != (void *)0x0) {
+    offset = analysis->analysis_offset;
+    uVar1 = (Fs * 0x5f) / 0x32;
+    if ((int)(analysis_frame_size & 0xfffffffeU) <= (int)uVar1) {
+      uVar1 = analysis_frame_size & 0xfffffffeU;
     }
-    iVar4 = uVar1 - iVar5;
-    if (0 < iVar4) {
-      iVar3 = param_9 / 0x32;
+    iVar3 = uVar1 - offset;
+    if (0 < iVar3) {
+      iVar2 = Fs / 0x32;
       do {
-        iVar2 = iVar3;
-        if (iVar4 <= iVar3) {
-          iVar2 = iVar4;
+        len = iVar2;
+        if (iVar3 <= iVar2) {
+          len = iVar3;
         }
-        tonality_analysis(param_1,param_2,param_3,iVar2,iVar5,param_6,param_7,param_8,param_10,
-                          param_11);
-        iVar5 = iVar5 + iVar3;
-        iVar4 = iVar4 - iVar3;
-      } while (0 < iVar4);
+        tonality_analysis(analysis,celt_mode,analysis_pcm,len,offset,c1,c2,C,lsb_depth,downmix);
+        offset = offset + iVar2;
+        iVar3 = iVar3 - iVar2;
+      } while (0 < iVar3);
     }
-    param_1->analysis_offset = uVar1 - param_5;
+    analysis->analysis_offset = uVar1 - frame_size;
   }
-  param_12->valid = 0;
-  tonality_get_info(param_1,param_12,param_5);
+  analysis_info->valid = 0;
+  tonality_get_info(analysis,analysis_info,frame_size);
   return;
 }
 

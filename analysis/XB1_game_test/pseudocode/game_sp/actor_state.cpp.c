@@ -99,7 +99,7 @@ void __thiscall AIScriptedInterface::SetDefaultState(AIScriptedInterface *this)
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "hitLocation_t": Some values do not have unique names */
 
-bool __thiscall AIScriptedInterface::StartState(AIScriptedInterface *this,ai_state_t param_1)
+bool __thiscall AIScriptedInterface::StartState(AIScriptedInterface *this,ai_state_t eStartedState)
 
 {
   bool bVar1;
@@ -107,10 +107,10 @@ bool __thiscall AIScriptedInterface::StartState(AIScriptedInterface *this,ai_sta
   
   paVar2 = this->m_pAI;
   if (paVar2->stateLevel == 0) {
-    paVar2->iStateTime = level.time;
+    paVar2->iStateTime = ::level.time;
     paVar2 = this->m_pAI;
   }
-  if (AIFuncTable[(int)paVar2->species][(int)param_1].pfnStart ==
+  if (AIFuncTable[(int)paVar2->species][(int)eStartedState].pfnStart ==
       (_func___cdecl_bool_ai_scripted_t_ptr_ai_state_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_state.cpp",0x85,
@@ -118,11 +118,11 @@ bool __thiscall AIScriptedInterface::StartState(AIScriptedInterface *this,ai_sta
                        "( ( AIFuncTable[m_pAI->species][eStartedState].pfnStart ) )",
                        "( eStartedState ) = %i");
   }
-  this->m_pAI->eState[this->m_pAI->stateLevel] = param_1;
+  this->m_pAI->eState[this->m_pAI->stateLevel] = eStartedState;
   paVar2 = this->m_pAI;
                     /* WARNING: Could not recover jumptable at 0x000140dd65bd. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  bVar1 = (*AIFuncTable[(int)paVar2->species][(int)param_1].pfnStart)
+  bVar1 = (*AIFuncTable[(int)paVar2->species][(int)eStartedState].pfnStart)
                     (paVar2,paVar2->eState[paVar2->stateLevel]);
   return bVar1;
 }
@@ -151,7 +151,7 @@ bool __thiscall AIScriptedInterface::StartState(AIScriptedInterface *this,ai_sta
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 /* WARNING: Enum "hitLocation_t": Some values do not have unique names */
 
-void __thiscall AIScriptedInterface::FinishState(AIScriptedInterface *this,ai_state_t param_1)
+void __thiscall AIScriptedInterface::FinishState(AIScriptedInterface *this,ai_state_t eNextState)
 
 {
   ai_scripted_t *paVar1;
@@ -167,7 +167,7 @@ void __thiscall AIScriptedInterface::FinishState(AIScriptedInterface *this,ai_st
                     /* WARNING: Could not recover jumptable at 0x000140dd4a76. Too many branches */
                     /* WARNING: Treating indirect jump as call */
   (*AIFuncTable[(int)this->m_pAI->species][(int)paVar1->eState[paVar1->stateLevel]].pfnFinish)
-            (this->m_pAI,param_1);
+            (this->m_pAI,eNextState);
   return;
 }
 
@@ -195,7 +195,7 @@ void __thiscall AIScriptedInterface::FinishState(AIScriptedInterface *this,ai_st
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 /* WARNING: Enum "hitLocation_t": Some values do not have unique names */
 
-void __thiscall AIScriptedInterface::SuspendState(AIScriptedInterface *this,ai_state_t param_1)
+void __thiscall AIScriptedInterface::SuspendState(AIScriptedInterface *this,ai_state_t eNextState)
 
 {
   ai_scripted_t *paVar1;
@@ -212,7 +212,7 @@ void __thiscall AIScriptedInterface::SuspendState(AIScriptedInterface *this,ai_s
                     /* WARNING: Could not recover jumptable at 0x000140dd66a6. Too many branches */
                     /* WARNING: Treating indirect jump as call */
   (*AIFuncTable[(int)this->m_pAI->species][(int)paVar1->eState[paVar1->stateLevel]].pfnSuspend)
-            (this->m_pAI,param_1);
+            (this->m_pAI,eNextState);
   return;
 }
 
@@ -275,7 +275,7 @@ ai_state_t __thiscall AIScriptedInterface::GetNextPopedState(AIScriptedInterface
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 /* WARNING: Enum "hitLocation_t": Some values do not have unique names */
 
-bool __thiscall AIScriptedInterface::ResumeState(AIScriptedInterface *this,ai_state_t param_1)
+bool __thiscall AIScriptedInterface::ResumeState(AIScriptedInterface *this,ai_state_t ePrevState)
 
 {
   uint uVar1;
@@ -291,7 +291,7 @@ bool __thiscall AIScriptedInterface::ResumeState(AIScriptedInterface *this,ai_st
                        ,"( eCurState ) = %i");
   }
   bVar3 = (*AIFuncTable[(int)this->m_pAI->species][(int)paVar2->eState[paVar2->stateLevel]].
-            pfnResume)(this->m_pAI,param_1);
+            pfnResume)(this->m_pAI,ePrevState);
   if (bVar3) {
     bVar3 = true;
   }
@@ -353,7 +353,7 @@ void __thiscall AIScriptedInterface::StartDefaultState(AIScriptedInterface *this
   
   paVar2 = this->m_pAI;
   if (paVar2->stateLevel == 0) {
-    paVar2->iStateTime = level.time;
+    paVar2->iStateTime = ::level.time;
     paVar2 = this->m_pAI;
   }
   if (AIFuncTable[(int)paVar2->species][1].pfnStart ==
@@ -400,7 +400,7 @@ void __thiscall AIScriptedInterface::StartDefaultState(AIScriptedInterface *this
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 /* WARNING: Enum "hitLocation_t": Some values do not have unique names */
 
-void __thiscall AIScriptedInterface::ResumePopedState(AIScriptedInterface *this,ai_state_t param_1)
+void __thiscall AIScriptedInterface::ResumePopedState(AIScriptedInterface *this,ai_state_t state)
 
 {
   uint uVar1;
@@ -418,7 +418,7 @@ void __thiscall AIScriptedInterface::ResumePopedState(AIScriptedInterface *this,
     if (AIFuncTable[(int)paVar3->species][(int)paVar3->eState[paVar3->stateLevel]].pfnResume ==
         (_func___cdecl_bool_ai_scripted_t_ptr_ai_state_t *)0x0) break;
     bVar2 = (*AIFuncTable[(int)this->m_pAI->species][(int)paVar3->eState[paVar3->stateLevel]].
-              pfnResume)(this->m_pAI,param_1);
+              pfnResume)(this->m_pAI,state);
     if (bVar2) {
       bVar2 = true;
     }
@@ -434,7 +434,7 @@ void __thiscall AIScriptedInterface::ResumePopedState(AIScriptedInterface *this,
       }
     }
     paVar3 = this->m_pAI;
-    param_1 = paVar3->eState[paVar3->stateLevel];
+    state = paVar3->eState[paVar3->stateLevel];
     if (bVar2) {
       return;
     }
@@ -599,7 +599,7 @@ void __thiscall AIScriptedInterface::ThinkStateTransitions(AIScriptedInterface *
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __thiscall AIScriptedInterface::SetSubState(AIScriptedInterface *this,ai_substate_t param_1)
+void __thiscall AIScriptedInterface::SetSubState(AIScriptedInterface *this,ai_substate_t eSubState)
 
 {
   if (this->m_pAI == (ai_scripted_t *)0x0) {
@@ -607,7 +607,7 @@ void __thiscall AIScriptedInterface::SetSubState(AIScriptedInterface *this,ai_su
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_state.cpp",0x150,
                        ASSERT_TYPE_ASSERT,"(m_pAI)","%s");
   }
-  this->m_pAI->eSubState[this->m_pAI->stateLevel] = param_1;
+  this->m_pAI->eSubState[this->m_pAI->stateLevel] = eSubState;
   return;
 }
 
@@ -634,7 +634,7 @@ void __thiscall AIScriptedInterface::SetSubState(AIScriptedInterface *this,ai_su
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-int __thiscall AIScriptedInterface::IsStateOnStack(AIScriptedInterface *this,ai_state_t param_1)
+int __thiscall AIScriptedInterface::IsStateOnStack(AIScriptedInterface *this,ai_state_t eState)
 
 {
   uint uVar1;
@@ -642,7 +642,7 @@ int __thiscall AIScriptedInterface::IsStateOnStack(AIScriptedInterface *this,ai_
   
   uVar2 = 0;
   do {
-    if (this->m_pAI->eSimulatedState[uVar2] == param_1) {
+    if (this->m_pAI->eSimulatedState[uVar2] == eState) {
       return 1;
     }
     uVar1 = (int)uVar2 + 1;
@@ -674,8 +674,7 @@ int __thiscall AIScriptedInterface::IsStateOnStack(AIScriptedInterface *this,ai_
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-int __thiscall
-AIScriptedInterface::PendingTransitionTo(AIScriptedInterface *this,ai_state_t param_1)
+int __thiscall AIScriptedInterface::PendingTransitionTo(AIScriptedInterface *this,ai_state_t eState)
 
 {
   ai_scripted_t *paVar1;
@@ -686,7 +685,7 @@ AIScriptedInterface::PendingTransitionTo(AIScriptedInterface *this,ai_state_t pa
   uVar3 = 0;
   if (paVar1->transitionCount != 0) {
     do {
-      if ((paVar1->StateTransitions[uVar3].eState == param_1) &&
+      if ((paVar1->StateTransitions[uVar3].eState == eState) &&
          (paVar1->StateTransitions[uVar3].eTransition - AIS_TRANSITION_SET < 2)) {
         return 1;
       }
@@ -814,7 +813,7 @@ void __thiscall AIScriptedInterface::SimplifyStateTransitions(AIScriptedInterfac
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-int __thiscall AIScriptedInterface::AllowedToPushState(AIScriptedInterface *this,ai_state_t param_1)
+int __thiscall AIScriptedInterface::AllowedToPushState(AIScriptedInterface *this,ai_state_t eState)
 
 {
   uint uVar1;
@@ -827,7 +826,7 @@ int __thiscall AIScriptedInterface::AllowedToPushState(AIScriptedInterface *this
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_state.cpp",0x1c5,
                        ASSERT_TYPE_ASSERT,"(m_pAI)","%s");
   }
-  if (4 < param_1 - AIS_PAIN) {
+  if (4 < eState - AIS_PAIN) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_state.cpp",0x1c6,
                        ASSERT_TYPE_ASSERT,
@@ -838,7 +837,7 @@ int __thiscall AIScriptedInterface::AllowedToPushState(AIScriptedInterface *this
   if (uVar1 != 0) {
     do {
       uVar3 = 0;
-      paVar2 = g_eSupercedingStates[(longlong)(int)param_1 + -5];
+      paVar2 = g_eSupercedingStates[(longlong)(int)eState + -5];
       do {
         if (this->m_pAI->eSimulatedState[uVar4] == *paVar2) {
           return 0;
@@ -876,8 +875,7 @@ int __thiscall AIScriptedInterface::AllowedToPushState(AIScriptedInterface *this
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __thiscall
-AIScriptedInterface::PrepareToPushState(AIScriptedInterface *this,ai_state_t param_1)
+void __thiscall AIScriptedInterface::PrepareToPushState(AIScriptedInterface *this,ai_state_t eState)
 
 {
   uint *puVar1;
@@ -891,7 +889,7 @@ AIScriptedInterface::PrepareToPushState(AIScriptedInterface *this,ai_state_t par
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_state.cpp",0x1df,
                        ASSERT_TYPE_ASSERT,"(m_pAI)","%s");
   }
-  if (4 < param_1 - AIS_PAIN) {
+  if (4 < eState - AIS_PAIN) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_state.cpp",0x1e0,
                        ASSERT_TYPE_ASSERT,
@@ -904,7 +902,7 @@ AIScriptedInterface::PrepareToPushState(AIScriptedInterface *this,ai_state_t par
   }
   do {
     uVar3 = 0;
-    paVar2 = g_eSupercededStates[(longlong)(int)param_1 + -5];
+    paVar2 = g_eSupercededStates[(longlong)(int)eState + -5];
     do {
       if (paVar5->eSimulatedState[uVar4] == *paVar2) {
         while( true ) {
@@ -1008,7 +1006,7 @@ void __thiscall AIScriptedInterface::OnStateChange(AIScriptedInterface *this)
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __thiscall AIScriptedInterface::SetState(AIScriptedInterface *this,ai_state_t param_1)
+void __thiscall AIScriptedInterface::SetState(AIScriptedInterface *this,ai_state_t eState)
 
 {
   uint *puVar1;
@@ -1040,11 +1038,11 @@ void __thiscall AIScriptedInterface::SetState(AIScriptedInterface *this,ai_state
                        ASSERT_TYPE_ASSERT,"(!m_pAI->isTransitioningStates)","%s");
   }
   this->m_pAI->StateTransitions[this->m_pAI->transitionCount].eTransition = AIS_TRANSITION_SET;
-  this->m_pAI->StateTransitions[this->m_pAI->transitionCount].eState = param_1;
+  this->m_pAI->StateTransitions[this->m_pAI->transitionCount].eState = eState;
   puVar1 = &this->m_pAI->transitionCount;
   *puVar1 = *puVar1 + 1;
   SimplifyStateTransitions(this);
-  this->m_pAI->eSimulatedState[this->m_pAI->simulatedStateLevel] = param_1;
+  this->m_pAI->eSimulatedState[this->m_pAI->simulatedStateLevel] = eState;
   return;
 }
 
@@ -1072,7 +1070,7 @@ void __thiscall AIScriptedInterface::SetState(AIScriptedInterface *this,ai_state
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::PushState_VerifyInternal(AIScriptedInterface *this,ai_state_t param_1)
+AIScriptedInterface::PushState_VerifyInternal(AIScriptedInterface *this,ai_state_t eState)
 
 {
   ai_scripted_t *paVar1;
@@ -1100,7 +1098,7 @@ AIScriptedInterface::PushState_VerifyInternal(AIScriptedInterface *this,ai_state
   }
   if (paVar1->simulatedStateLevel != 0) {
     do {
-      if (paVar1->eSimulatedState[uVar2] == param_1) {
+      if (paVar1->eSimulatedState[uVar2] == eState) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_state.cpp",0x236,
                            ASSERT_TYPE_ASSERT,"",
@@ -1137,7 +1135,7 @@ AIScriptedInterface::PushState_VerifyInternal(AIScriptedInterface *this,ai_state
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-int __thiscall AIScriptedInterface::PushState(AIScriptedInterface *this,ai_state_t param_1)
+int __thiscall AIScriptedInterface::PushState(AIScriptedInterface *this,ai_state_t eState)
 
 {
   uint *puVar1;
@@ -1154,7 +1152,7 @@ int __thiscall AIScriptedInterface::PushState(AIScriptedInterface *this,ai_state
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_state.cpp",0x245,
                        ASSERT_TYPE_ASSERT,"(m_pAI)","%s");
   }
-  if (4 < param_1 - AIS_PAIN) {
+  if (4 < eState - AIS_PAIN) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_state.cpp",0x246,
                        ASSERT_TYPE_ASSERT,
@@ -1169,7 +1167,7 @@ int __thiscall AIScriptedInterface::PushState(AIScriptedInterface *this,ai_state
                        ASSERT_TYPE_ASSERT,"(!m_pAI->isTransitioningStates)","%s");
   }
   if (this->m_pAI != (ai_scripted_t *)0x0) {
-    if (4 < param_1 - AIS_PAIN) {
+    if (4 < eState - AIS_PAIN) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_state.cpp",0x1c6,
                          ASSERT_TYPE_ASSERT,
@@ -1180,7 +1178,7 @@ int __thiscall AIScriptedInterface::PushState(AIScriptedInterface *this,ai_state
     uVar7 = this->m_pAI->simulatedStateLevel;
     if (uVar7 != 0) {
       do {
-        paVar3 = g_eSupercedingStates[(longlong)(int)param_1 + -5];
+        paVar3 = g_eSupercedingStates[(longlong)(int)eState + -5];
         uVar5 = uVar6;
         do {
           if (this->m_pAI->eSimulatedState[uVar8] == *paVar3) {
@@ -1194,12 +1192,12 @@ int __thiscall AIScriptedInterface::PushState(AIScriptedInterface *this,ai_state
         uVar8 = (ulonglong)uVar4;
       } while (uVar4 <= uVar7);
     }
-    PrepareToPushState(this,param_1);
+    PrepareToPushState(this,eState);
     paVar2 = this->m_pAI;
     if (paVar2->simulatedStateLevel + 1 < 5) {
       if (paVar2->simulatedStateLevel != 0) {
         do {
-          if (paVar2->eSimulatedState[uVar6] == param_1) {
+          if (paVar2->eSimulatedState[uVar6] == eState) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_state.cpp",
                                0x236,ASSERT_TYPE_ASSERT,"",
@@ -1211,13 +1209,13 @@ int __thiscall AIScriptedInterface::PushState(AIScriptedInterface *this,ai_state
         } while (uVar7 < paVar2->simulatedStateLevel);
       }
       paVar2->StateTransitions[paVar2->transitionCount].eTransition = AIS_TRANSITION_PUSH;
-      this->m_pAI->StateTransitions[this->m_pAI->transitionCount].eState = param_1;
+      this->m_pAI->StateTransitions[this->m_pAI->transitionCount].eState = eState;
       puVar1 = &this->m_pAI->transitionCount;
       *puVar1 = *puVar1 + 1;
       SimplifyStateTransitions(this);
       puVar1 = &this->m_pAI->simulatedStateLevel;
       *puVar1 = *puVar1 + 1;
-      this->m_pAI->eSimulatedState[this->m_pAI->simulatedStateLevel] = param_1;
+      this->m_pAI->eSimulatedState[this->m_pAI->simulatedStateLevel] = eState;
       return 1;
     }
     Com_PrintWarning(0x12,
@@ -1327,7 +1325,7 @@ void __thiscall AIScriptedInterface::PopState(AIScriptedInterface *this)
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 /* WARNING: Enum "hitLocation_t": Some values do not have unique names */
 
-void __thiscall AIScriptedInterface::ForceState(AIScriptedInterface *this,ai_state_t param_1)
+void __thiscall AIScriptedInterface::ForceState(AIScriptedInterface *this,ai_state_t eState)
 
 {
   uint *puVar1;
@@ -1357,7 +1355,7 @@ void __thiscall AIScriptedInterface::ForceState(AIScriptedInterface *this,ai_sta
     }
     paVar3 = this->m_pAI;
     (*AIFuncTable[(int)paVar3->species][(int)paVar3->eState[paVar3->stateLevel]].pfnFinish)
-              (paVar3,param_1);
+              (paVar3,eState);
     puVar1 = &this->m_pAI->stateLevel;
     *puVar1 = *puVar1 - 1;
     paVar3 = this->m_pAI;
@@ -1392,11 +1390,11 @@ void __thiscall AIScriptedInterface::ForceState(AIScriptedInterface *this,ai_sta
                        ASSERT_TYPE_ASSERT,"(!m_pAI->isTransitioningStates)","%s");
   }
   this->m_pAI->StateTransitions[this->m_pAI->transitionCount].eTransition = AIS_TRANSITION_SET;
-  this->m_pAI->StateTransitions[this->m_pAI->transitionCount].eState = param_1;
+  this->m_pAI->StateTransitions[this->m_pAI->transitionCount].eState = eState;
   puVar1 = &this->m_pAI->transitionCount;
   *puVar1 = *puVar1 + 1;
   SimplifyStateTransitions(this);
-  this->m_pAI->eSimulatedState[this->m_pAI->simulatedStateLevel] = param_1;
+  this->m_pAI->eSimulatedState[this->m_pAI->simulatedStateLevel] = eState;
   return;
 }
 

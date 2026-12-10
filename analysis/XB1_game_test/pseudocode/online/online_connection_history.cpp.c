@@ -20,33 +20,33 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
 bool __cdecl
-Live_FindPlayerConnectionHistoryField(DDLDef *param_1,scr_string_t param_2,DDLState *param_3)
+Live_FindPlayerConnectionHistoryField(DDLDef *def,scr_string_t fieldName,DDLState *state)
 
 {
   bool bVar1;
   uint uVar2;
-  char *pcVar3;
+  char *fmt;
   
-  LiveStorage_InitializeDDLStateForStatsGroup(param_1,param_3,STATSGROUP_NONGAME);
+  LiveStorage_InitializeDDLStateForStatsGroup(def,state,STATSGROUP_NONGAME);
   uVar2 = SL_GetRawHash(scr_const.playerConnectionHistory);
-  bVar1 = DDL_MoveToNameByHash(param_3,param_3,uVar2,(char *)0x0);
+  bVar1 = DDL_MoveToNameByHash(state,state,uVar2,(char *)0x0);
   if (bVar1) {
-    uVar2 = SL_GetRawHash(param_2);
-    bVar1 = DDL_MoveToNameByHash(param_3,param_3,uVar2,(char *)0x0);
+    uVar2 = SL_GetRawHash(fieldName);
+    bVar1 = DDL_MoveToNameByHash(state,state,uVar2,(char *)0x0);
     if (bVar1) {
-      bVar1 = DDL_StateIsLeaf(param_3);
+      bVar1 = DDL_StateIsLeaf(state);
       if (bVar1) {
         return true;
       }
     }
-    SL_ConvertToString(param_2);
-    pcVar3 = "Expected \"%s\" to be an int in playerdata.ddl\n";
+    SL_ConvertToString(fieldName);
+    fmt = "Expected \"%s\" to be an int in playerdata.ddl\n";
   }
   else {
     SL_ConvertToString(scr_const.playerConnectionHistory);
-    pcVar3 = "Expected \"%s\" to be in playerdata.ddl\n";
+    fmt = "Expected \"%s\" to be in playerdata.ddl\n";
   }
-  Com_Printf(1,pcVar3);
+  Com_Printf(1,fmt);
   return false;
 }
 
@@ -56,12 +56,12 @@ Live_FindPlayerConnectionHistoryField(DDLDef *param_1,scr_string_t param_2,DDLSt
 
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-void __cdecl Live_IncrementGameCount(int param_1)
+void __cdecl Live_IncrementGameCount(int controllerIndex)
 
 {
   bool bVar1;
-  StatsSource SVar2;
-  int iVar3;
+  StatsSource statsSource;
+  int iVar2;
   undefined1 local_58 [32];
   DDLContext local_38;
   
@@ -69,8 +69,8 @@ void __cdecl Live_IncrementGameCount(int param_1)
   local_58[0] = false;
   local_58._4_4_ = 0;
   local_58._8_4_ = -1;
-  SVar2 = LiveStorage_GetActiveStatsSource(param_1);
-  bVar1 = CL_PlayerData_GetDDLBuffer(&local_38,param_1,SVar2,STATSGROUP_NONGAME);
+  statsSource = LiveStorage_GetActiveStatsSource(controllerIndex);
+  bVar1 = CL_PlayerData_GetDDLBuffer(&local_38,controllerIndex,statsSource,STATSGROUP_NONGAME);
   if (!bVar1) {
     Com_Printf(1,"Could not get player data buffer\n");
     return;
@@ -78,8 +78,8 @@ void __cdecl Live_IncrementGameCount(int param_1)
   bVar1 = Live_FindPlayerConnectionHistoryField
                     (local_38.def,scr_const.gameCount,(DDLState *)local_58);
   if (bVar1) {
-    iVar3 = DDL_GetInt((DDLState *)local_58,&local_38);
-    bVar1 = DDL_SetInt((DDLState *)local_58,&local_38,iVar3 + 1);
+    iVar2 = DDL_GetInt((DDLState *)local_58,&local_38);
+    bVar1 = DDL_SetInt((DDLState *)local_58,&local_38,iVar2 + 1);
     if (!bVar1) {
       Com_Printf(1,"Failed setting game count.\n");
     }
@@ -93,12 +93,12 @@ void __cdecl Live_IncrementGameCount(int param_1)
 
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-int __cdecl Live_GetGameCount(int param_1)
+int __cdecl Live_GetGameCount(int controllerIndex)
 
 {
   bool bVar1;
-  StatsSource SVar2;
-  int iVar3;
+  StatsSource statsSource;
+  int iVar2;
   undefined1 local_58 [32];
   DDLContext local_38;
   
@@ -106,14 +106,14 @@ int __cdecl Live_GetGameCount(int param_1)
   local_58[0] = false;
   local_58._4_4_ = 0;
   local_58._8_4_ = -1;
-  SVar2 = LiveStorage_GetActiveStatsSource(param_1);
-  bVar1 = CL_PlayerData_GetDDLBuffer(&local_38,param_1,SVar2,STATSGROUP_NONGAME);
+  statsSource = LiveStorage_GetActiveStatsSource(controllerIndex);
+  bVar1 = CL_PlayerData_GetDDLBuffer(&local_38,controllerIndex,statsSource,STATSGROUP_NONGAME);
   if (bVar1) {
     bVar1 = Live_FindPlayerConnectionHistoryField
                       (local_38.def,scr_const.gameCount,(DDLState *)local_58);
     if (bVar1) {
-      iVar3 = DDL_GetInt((DDLState *)local_58,&local_38);
-      return iVar3;
+      iVar2 = DDL_GetInt((DDLState *)local_58,&local_38);
+      return iVar2;
     }
   }
   else {
@@ -129,12 +129,12 @@ int __cdecl Live_GetGameCount(int param_1)
 
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-void __cdecl Live_TrackNonMigrateableQuitBeginGame(int param_1)
+void __cdecl Live_TrackNonMigrateableQuitBeginGame(int controllerIndex)
 
 {
   bool bVar1;
-  StatsSource SVar2;
-  int iVar3;
+  StatsSource statsSource;
+  int iVar2;
   undefined1 local_58 [32];
   DDLContext local_38;
   
@@ -142,8 +142,8 @@ void __cdecl Live_TrackNonMigrateableQuitBeginGame(int param_1)
   local_58[0] = false;
   local_58._4_4_ = 0;
   local_58._8_4_ = -1;
-  SVar2 = LiveStorage_GetActiveStatsSource(param_1);
-  bVar1 = CL_PlayerData_GetDDLBuffer(&local_38,param_1,SVar2,STATSGROUP_NONGAME);
+  statsSource = LiveStorage_GetActiveStatsSource(controllerIndex);
+  bVar1 = CL_PlayerData_GetDDLBuffer(&local_38,controllerIndex,statsSource,STATSGROUP_NONGAME);
   if (!bVar1) {
     Com_Printf(1,"Could not get player data buffer\n");
     return;
@@ -151,9 +151,10 @@ void __cdecl Live_TrackNonMigrateableQuitBeginGame(int param_1)
   bVar1 = Live_FindPlayerConnectionHistoryField
                     (local_38.def,scr_const.nonMigrateableQuits,(DDLState *)local_58);
   if (bVar1) {
-    iVar3 = DDL_GetInt((DDLState *)local_58,&local_38);
-    s_confirmedUnmigrateableQuit = s_confirmedUnmigrateableQuit & ~(byte)(1 << (param_1 & 0x1fU));
-    bVar1 = DDL_SetInt((DDLState *)local_58,&local_38,iVar3 * 2 | 1);
+    iVar2 = DDL_GetInt((DDLState *)local_58,&local_38);
+    s_confirmedUnmigrateableQuit =
+         s_confirmedUnmigrateableQuit & ~(byte)(1 << (controllerIndex & 0x1fU));
+    bVar1 = DDL_SetInt((DDLState *)local_58,&local_38,iVar2 * 2 | 1);
     if (!bVar1) {
       Com_Printf(1,"Failed setting non migrateable quit.\n");
     }
@@ -165,10 +166,11 @@ void __cdecl Live_TrackNonMigrateableQuitBeginGame(int param_1)
 // 14266A010  Live_ConfirmNonMigrateableQuit  (online/online_connection_history.cpp:176)
 // global s_confirmedUnmigrateableQuit 154c74f20 HighGlobal uchar (1)
 
-void __cdecl Live_ConfirmNonMigrateableQuit(int param_1)
+void __cdecl Live_ConfirmNonMigrateableQuit(int controllerIndex)
 
 {
-  s_confirmedUnmigrateableQuit = s_confirmedUnmigrateableQuit | (byte)(1 << (param_1 & 0x1fU));
+  s_confirmedUnmigrateableQuit =
+       s_confirmedUnmigrateableQuit | (byte)(1 << (controllerIndex & 0x1fU));
   return;
 }
 
@@ -179,12 +181,12 @@ void __cdecl Live_ConfirmNonMigrateableQuit(int param_1)
 
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-void __cdecl Live_ClearNonMigrateableQuit(int param_1)
+void __cdecl Live_ClearNonMigrateableQuit(int controllerIndex)
 
 {
   bool bVar1;
-  StatsSource SVar2;
-  uint uVar3;
+  StatsSource statsSource;
+  uint uVar2;
   undefined1 local_58 [32];
   DDLContext local_38;
   
@@ -192,18 +194,18 @@ void __cdecl Live_ClearNonMigrateableQuit(int param_1)
   local_58[0] = false;
   local_58._4_4_ = 0;
   local_58._8_4_ = -1;
-  SVar2 = LiveStorage_GetActiveStatsSource(param_1);
-  bVar1 = CL_PlayerData_GetDDLBuffer(&local_38,param_1,SVar2,STATSGROUP_NONGAME);
+  statsSource = LiveStorage_GetActiveStatsSource(controllerIndex);
+  bVar1 = CL_PlayerData_GetDDLBuffer(&local_38,controllerIndex,statsSource,STATSGROUP_NONGAME);
   if (!bVar1) {
     Com_Printf(1,"Could not get player data buffer\n");
     return;
   }
-  if ((s_confirmedUnmigrateableQuit & (byte)(1 << ((byte)param_1 & 0x1f))) == 0) {
+  if ((s_confirmedUnmigrateableQuit & (byte)(1 << ((byte)controllerIndex & 0x1f))) == 0) {
     bVar1 = Live_FindPlayerConnectionHistoryField
                       (local_38.def,scr_const.nonMigrateableQuits,(DDLState *)local_58);
     if (bVar1) {
-      uVar3 = DDL_GetInt((DDLState *)local_58,&local_38);
-      bVar1 = DDL_SetInt((DDLState *)local_58,&local_38,uVar3 & 0xfffffffe);
+      uVar2 = DDL_GetInt((DDLState *)local_58,&local_38);
+      bVar1 = DDL_SetInt((DDLState *)local_58,&local_38,uVar2 & 0xfffffffe);
       if (!bVar1) {
         Com_Printf(1,"Failed clearing non migrateable quit.\n");
       }
@@ -218,12 +220,12 @@ void __cdecl Live_ClearNonMigrateableQuit(int param_1)
 
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-float __cdecl Live_GetNonMigrateableQuitRate(int param_1)
+float __cdecl Live_GetNonMigrateableQuitRate(int controllerIndex)
 
 {
   bool bVar1;
-  StatsSource SVar2;
-  int iVar3;
+  StatsSource statsSource;
+  int iVar2;
   undefined1 local_58 [32];
   DDLContext local_38;
   
@@ -231,14 +233,14 @@ float __cdecl Live_GetNonMigrateableQuitRate(int param_1)
   local_58[0] = false;
   local_58._4_4_ = 0;
   local_58._8_4_ = -1;
-  SVar2 = LiveStorage_GetActiveStatsSource(param_1);
-  bVar1 = CL_PlayerData_GetDDLBuffer(&local_38,param_1,SVar2,STATSGROUP_NONGAME);
+  statsSource = LiveStorage_GetActiveStatsSource(controllerIndex);
+  bVar1 = CL_PlayerData_GetDDLBuffer(&local_38,controllerIndex,statsSource,STATSGROUP_NONGAME);
   if (bVar1) {
     bVar1 = Live_FindPlayerConnectionHistoryField
                       (local_38.def,scr_const.nonMigrateableQuits,(DDLState *)local_58);
     if (bVar1) {
-      iVar3 = DDL_GetInt((DDLState *)local_58,&local_38);
-      return (float)POPCOUNT(iVar3) * 0.03125;
+      iVar2 = DDL_GetInt((DDLState *)local_58,&local_38);
+      return (float)POPCOUNT(iVar2) * 0.03125;
     }
   }
   else {
@@ -253,12 +255,12 @@ float __cdecl Live_GetNonMigrateableQuitRate(int param_1)
 
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-void __cdecl Live_TrackMigrateableQuitBeginGame(int param_1)
+void __cdecl Live_TrackMigrateableQuitBeginGame(int controllerIndex)
 
 {
   bool bVar1;
-  StatsSource SVar2;
-  int iVar3;
+  StatsSource statsSource;
+  int iVar2;
   undefined1 local_58 [32];
   DDLContext local_38;
   
@@ -266,8 +268,8 @@ void __cdecl Live_TrackMigrateableQuitBeginGame(int param_1)
   local_58[0] = false;
   local_58._4_4_ = 0;
   local_58._8_4_ = -1;
-  SVar2 = LiveStorage_GetActiveStatsSource(param_1);
-  bVar1 = CL_PlayerData_GetDDLBuffer(&local_38,param_1,SVar2,STATSGROUP_NONGAME);
+  statsSource = LiveStorage_GetActiveStatsSource(controllerIndex);
+  bVar1 = CL_PlayerData_GetDDLBuffer(&local_38,controllerIndex,statsSource,STATSGROUP_NONGAME);
   if (!bVar1) {
     Com_Printf(1,"Could not get player data buffer\n");
     return;
@@ -275,8 +277,8 @@ void __cdecl Live_TrackMigrateableQuitBeginGame(int param_1)
   bVar1 = Live_FindPlayerConnectionHistoryField
                     (local_38.def,scr_const.migrateableQuits,(DDLState *)local_58);
   if (bVar1) {
-    iVar3 = DDL_GetInt((DDLState *)local_58,&local_38);
-    bVar1 = DDL_SetInt((DDLState *)local_58,&local_38,iVar3 * 2);
+    iVar2 = DDL_GetInt((DDLState *)local_58,&local_38);
+    bVar1 = DDL_SetInt((DDLState *)local_58,&local_38,iVar2 * 2);
     if (!bVar1) {
       Com_Printf(1,"Failed setting migrateable quit.\n");
     }
@@ -291,12 +293,12 @@ void __cdecl Live_TrackMigrateableQuitBeginGame(int param_1)
 
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-void __cdecl Live_TrackMigrateableQuit(int param_1)
+void __cdecl Live_TrackMigrateableQuit(int controllerIndex)
 
 {
   bool bVar1;
-  StatsSource SVar2;
-  uint uVar3;
+  StatsSource statsSource;
+  uint uVar2;
   undefined1 local_58 [32];
   DDLContext local_38;
   
@@ -304,18 +306,18 @@ void __cdecl Live_TrackMigrateableQuit(int param_1)
   local_58[0] = false;
   local_58._4_4_ = 0;
   local_58._8_4_ = -1;
-  SVar2 = LiveStorage_GetActiveStatsSource(param_1);
-  bVar1 = CL_PlayerData_GetDDLBuffer(&local_38,param_1,SVar2,STATSGROUP_NONGAME);
+  statsSource = LiveStorage_GetActiveStatsSource(controllerIndex);
+  bVar1 = CL_PlayerData_GetDDLBuffer(&local_38,controllerIndex,statsSource,STATSGROUP_NONGAME);
   if (!bVar1) {
     Com_Printf(1,"Could not get player data buffer\n");
     return;
   }
-  if ((s_confirmedUnmigrateableQuit & (byte)(1 << ((byte)param_1 & 0x1f))) == 0) {
+  if ((s_confirmedUnmigrateableQuit & (byte)(1 << ((byte)controllerIndex & 0x1f))) == 0) {
     bVar1 = Live_FindPlayerConnectionHistoryField
                       (local_38.def,scr_const.migrateableQuits,(DDLState *)local_58);
     if (bVar1) {
-      uVar3 = DDL_GetInt((DDLState *)local_58,&local_38);
-      bVar1 = DDL_SetInt((DDLState *)local_58,&local_38,uVar3 | 1);
+      uVar2 = DDL_GetInt((DDLState *)local_58,&local_38);
+      bVar1 = DDL_SetInt((DDLState *)local_58,&local_38,uVar2 | 1);
       if (!bVar1) {
         Com_Printf(1,"Failed clearing migrateable quit.\n");
       }
@@ -330,12 +332,12 @@ void __cdecl Live_TrackMigrateableQuit(int param_1)
 
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-float __cdecl Live_GetMigrateableQuitRate(int param_1)
+float __cdecl Live_GetMigrateableQuitRate(int controllerIndex)
 
 {
   bool bVar1;
-  StatsSource SVar2;
-  int iVar3;
+  StatsSource statsSource;
+  int iVar2;
   undefined1 local_58 [32];
   DDLContext local_38;
   
@@ -343,14 +345,14 @@ float __cdecl Live_GetMigrateableQuitRate(int param_1)
   local_58[0] = false;
   local_58._4_4_ = 0;
   local_58._8_4_ = -1;
-  SVar2 = LiveStorage_GetActiveStatsSource(param_1);
-  bVar1 = CL_PlayerData_GetDDLBuffer(&local_38,param_1,SVar2,STATSGROUP_NONGAME);
+  statsSource = LiveStorage_GetActiveStatsSource(controllerIndex);
+  bVar1 = CL_PlayerData_GetDDLBuffer(&local_38,controllerIndex,statsSource,STATSGROUP_NONGAME);
   if (bVar1) {
     bVar1 = Live_FindPlayerConnectionHistoryField
                       (local_38.def,scr_const.migrateableQuits,(DDLState *)local_58);
     if (bVar1) {
-      iVar3 = DDL_GetInt((DDLState *)local_58,&local_38);
-      return (float)POPCOUNT(iVar3) * 0.03125;
+      iVar2 = DDL_GetInt((DDLState *)local_58,&local_38);
+      return (float)POPCOUNT(iVar2) * 0.03125;
     }
   }
   else {
@@ -365,24 +367,24 @@ float __cdecl Live_GetMigrateableQuitRate(int param_1)
 
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-float __cdecl Live_GetOverallQuitRate(int param_1)
+float __cdecl Live_GetOverallQuitRate(int controllerIndex)
 
 {
   bool bVar1;
-  StatsSource SVar2;
+  StatsSource statsSource;
+  uint uVar2;
   uint uVar3;
-  uint uVar4;
   undefined1 local_58 [32];
   DDLContext local_38;
   
-  uVar3 = 0;
+  uVar2 = 0;
   local_58[0] = false;
   local_58._4_4_ = 0;
-  uVar4 = 0;
+  uVar3 = 0;
   local_58._16_16_ = (undefined1  [16])0x0;
   local_58._8_4_ = -1;
-  SVar2 = LiveStorage_GetActiveStatsSource(param_1);
-  bVar1 = CL_PlayerData_GetDDLBuffer(&local_38,param_1,SVar2,STATSGROUP_NONGAME);
+  statsSource = LiveStorage_GetActiveStatsSource(controllerIndex);
+  bVar1 = CL_PlayerData_GetDDLBuffer(&local_38,controllerIndex,statsSource,STATSGROUP_NONGAME);
   if (!bVar1) {
     Com_Printf(1,"Could not get player data buffer\n");
     return 1.0;
@@ -390,14 +392,14 @@ float __cdecl Live_GetOverallQuitRate(int param_1)
   bVar1 = Live_FindPlayerConnectionHistoryField
                     (local_38.def,scr_const.migrateableQuits,(DDLState *)local_58);
   if (bVar1) {
-    uVar3 = DDL_GetInt((DDLState *)local_58,&local_38);
+    uVar2 = DDL_GetInt((DDLState *)local_58,&local_38);
   }
   bVar1 = Live_FindPlayerConnectionHistoryField
                     (local_38.def,scr_const.nonMigrateableQuits,(DDLState *)local_58);
   if (bVar1) {
-    uVar4 = DDL_GetInt((DDLState *)local_58,&local_38);
+    uVar3 = DDL_GetInt((DDLState *)local_58,&local_38);
   }
-  return (float)POPCOUNT(uVar4 | uVar3) * 0.03125;
+  return (float)POPCOUNT(uVar3 | uVar2) * 0.03125;
 }
 
 
@@ -408,28 +410,28 @@ float __cdecl Live_GetOverallQuitRate(int param_1)
 
 bool __cdecl
 Live_FindDeviceConnectionHistoryField
-          (DDLDef *param_1,int param_2,scr_string_t param_3,DDLState *param_4)
+          (DDLDef *def,int deviceIndex,scr_string_t fieldName,DDLState *state)
 
 {
   bool bVar1;
   uint uVar2;
   
-  LiveStorage_InitializeDDLStateForStatsGroup(param_1,param_4,STATSGROUP_NONGAME);
+  LiveStorage_InitializeDDLStateForStatsGroup(def,state,STATSGROUP_NONGAME);
   uVar2 = SL_GetRawHash(scr_const.deviceConnectionHistory);
-  bVar1 = DDL_MoveToNameByHash(param_4,param_4,uVar2,(char *)0x0);
+  bVar1 = DDL_MoveToNameByHash(state,state,uVar2,(char *)0x0);
   if (!bVar1) {
     SL_ConvertToString(scr_const.deviceConnectionHistory);
     Com_Printf(1,"Expected \"%s\" to be in playerdata.ddl\n");
     return false;
   }
-  bVar1 = DDL_MoveToIndex(param_4,param_4,param_2);
+  bVar1 = DDL_MoveToIndex(state,state,deviceIndex);
   if (!bVar1) {
     SL_ConvertToString(scr_const.deviceConnectionHistory);
     Com_Printf(1,"Index %d was not available in %s in playerdata.ddl\n");
     return false;
   }
-  uVar2 = SL_GetRawHash(param_3);
-  bVar1 = DDL_MoveToNameByHash(param_4,param_4,uVar2,(char *)0x0);
+  uVar2 = SL_GetRawHash(fieldName);
+  bVar1 = DDL_MoveToNameByHash(state,state,uVar2,(char *)0x0);
   if (!bVar1) {
     SL_ConvertToString(scr_const.gameCount);
     Com_Printf(1,"Expected \"%s\" to be an int in playerdata.ddl\n");
@@ -445,12 +447,12 @@ Live_FindDeviceConnectionHistoryField
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-bool __cdecl Live_ClearDeviceConnectionHistory(uchar param_1)
+bool __cdecl Live_ClearDeviceConnectionHistory(uchar deviceIndex)
 
 {
   bool bVar1;
-  int iVar2;
-  StatsSource SVar3;
+  int controllerIndex;
+  StatsSource statsSource;
   undefined1 local_58 [32];
   DDLContext local_38;
   
@@ -458,18 +460,18 @@ bool __cdecl Live_ClearDeviceConnectionHistory(uchar param_1)
   local_58._4_4_ = 0;
   local_58._16_16_ = (undefined1  [16])0x0;
   local_58._8_4_ = -1;
-  iVar2 = CL_Mgr_GetControllerFromClient(LOCAL_CLIENT_0);
-  SVar3 = LiveStorage_GetActiveStatsSource(iVar2);
-  bVar1 = CL_PlayerData_GetDDLBuffer(&local_38,iVar2,SVar3,STATSGROUP_NONGAME);
+  controllerIndex = CL_Mgr_GetControllerFromClient(LOCAL_CLIENT_0);
+  statsSource = LiveStorage_GetActiveStatsSource(controllerIndex);
+  bVar1 = CL_PlayerData_GetDDLBuffer(&local_38,controllerIndex,statsSource,STATSGROUP_NONGAME);
   if (!bVar1) {
     Com_Printf(1,"Could not get player data buffer\n");
     return false;
   }
   Live_FindDeviceConnectionHistoryField
-            (local_38.def,(uint)param_1,scr_const.deviceUseFrequency,(DDLState *)local_58);
+            (local_38.def,(uint)deviceIndex,scr_const.deviceUseFrequency,(DDLState *)local_58);
   DDL_SetInt((DDLState *)local_58,&local_38,0);
   Live_FindDeviceConnectionHistoryField
-            (local_38.def,(uint)param_1,scr_const.bandwidthTestCount,(DDLState *)local_58);
+            (local_38.def,(uint)deviceIndex,scr_const.bandwidthTestCount,(DDLState *)local_58);
   DDL_SetInt((DDLState *)local_58,&local_38,0);
   return true;
 }
@@ -497,17 +499,17 @@ uchar __cdecl Live_GetCurrentDeviceIndex(void)
   StatsSource SVar8;
   int iVar9;
   uint uVar10;
-  uint uVar11;
-  bdNetImpl *pbVar12;
+  uint val;
+  bdNetImpl *pbVar11;
   bdSingletonRegistryImpl *this;
-  char *pcVar13;
+  char *pcVar12;
+  byte bVar13;
   byte bVar14;
-  byte bVar15;
-  uint uVar16;
-  longlong lVar17;
-  longlong lVar18;
-  byte bVar19;
-  byte bVar20;
+  uint deviceIndex;
+  longlong lVar15;
+  longlong lVar16;
+  byte bVar17;
+  byte bVar18;
   uchar local_res10 [8];
   uchar local_res18 [8];
   ulong64 local_res20;
@@ -533,7 +535,7 @@ uchar __cdecl Live_GetCurrentDeviceIndex(void)
   }
   iVar7 = Live_CanGetConsoleDetails();
   if (iVar7 != 0) {
-    pbVar12 = (bdNetImpl *)0x0;
+    pbVar11 = (bdNetImpl *)0x0;
     local_e0[1] = 0;
     local_e0[0] = 0;
     local_res20 = 0;
@@ -549,16 +551,16 @@ uchar __cdecl Live_GetCurrentDeviceIndex(void)
     SVar8 = LiveStorage_GetActiveStatsSource(iVar7);
     bVar4 = CL_PlayerData_GetDDLBuffer(&local_b0,iVar7,SVar8,STATSGROUP_NONGAME);
     if (bVar4) {
-      bVar20 = 0xff;
-      bVar19 = 0xff;
+      bVar18 = 0xff;
+      bVar17 = 0xff;
       bVar4 = Live_IsOnWifi();
       if (bdSingleton<bdNetImpl>::m_instance == (bdNetImpl *)0x0) {
         local_e8 = bdMemory::allocate(0x6020);
         if (local_e8 != (bdNetImpl *)0x0) {
-          pbVar12 = bdNetImpl::bdNetImpl(local_e8);
+          pbVar11 = bdNetImpl::bdNetImpl(local_e8);
         }
-        bdSingleton<bdNetImpl>::m_instance = pbVar12;
-        if (pbVar12 != (bdNetImpl *)0x0) {
+        bdSingleton<bdNetImpl>::m_instance = pbVar11;
+        if (pbVar11 != (bdNetImpl *)0x0) {
           this = bdSingleton<bdSingletonRegistryImpl>::getInstance();
           bVar5 = bdSingletonRegistryImpl::add(this,bdSingleton<bdNetImpl>::destroyInstance);
           if (bVar5) goto LAB_14266a567;
@@ -573,57 +575,57 @@ uchar __cdecl Live_GetCurrentDeviceIndex(void)
 LAB_14266a567:
       local_e8 = (bdNetImpl *)bdNetImpl::getUPnPDeviceDescriptor(bdSingleton<bdNetImpl>::m_instance)
       ;
-      bVar15 = 0;
+      bVar14 = 0;
       do {
-        uVar10 = (uint)bVar15;
+        uVar10 = (uint)bVar14;
         bVar5 = Live_FindDeviceConnectionHistoryField
                           (local_b0.def,uVar10,scr_const.onWifi,(DDLState *)local_108);
-        bVar14 = s_deviceIndex;
+        bVar13 = s_deviceIndex;
         if (bVar5) {
           bVar5 = DDL_GetBool((DDLState *)local_108,&local_b0);
-          bVar14 = s_deviceIndex;
+          bVar13 = s_deviceIndex;
           if (bVar4) {
             if (bVar5) {
 LAB_14266a5c1:
               bVar5 = Live_FindDeviceConnectionHistoryField
-                                (local_b0.def,(uint)bVar15,scr_const.device_id_high,
+                                (local_b0.def,(uint)bVar14,scr_const.device_id_high,
                                  (DDLState *)local_108);
-              bVar14 = s_deviceIndex;
+              bVar13 = s_deviceIndex;
               if (bVar5) {
                 iVar7 = DDL_GetInt((DDLState *)local_108,&local_b0);
                 bVar5 = Live_FindDeviceConnectionHistoryField
                                   (local_b0.def,uVar10,scr_const.device_id_low,(DDLState *)local_108
                                   );
-                bVar14 = s_deviceIndex;
+                bVar13 = s_deviceIndex;
                 if (bVar5) {
                   iVar9 = DDL_GetInt((DDLState *)local_108,&local_b0);
                   bVar5 = Live_FindDeviceConnectionHistoryField
                                     (local_b0.def,uVar10,scr_const.deviceDescriptor,
                                      (DDLState *)local_108);
-                  bVar14 = s_deviceIndex;
+                  bVar13 = s_deviceIndex;
                   if ((bVar5) &&
-                     (pcVar13 = DDL_GetString((DDLState *)local_108,&local_b0),
-                     bVar14 = s_deviceIndex, CONCAT44(iVar7,iVar9) == local_res20)) {
+                     (pcVar12 = DDL_GetString((DDLState *)local_108,&local_b0),
+                     bVar13 = s_deviceIndex, CONCAT44(iVar7,iVar9) == local_res20)) {
                     if (local_e8 == (bdNetImpl *)0x0) {
                     /* WARNING: Subroutine does not return */
                       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",
                                          0xb5,ASSERT_TYPE_SANITY,"( s0 )","%s");
                     }
-                    if (pcVar13 == (char *)0x0) {
+                    if (pcVar12 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
                       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",
                                          0xb6,ASSERT_TYPE_SANITY,"( s1 )","%s");
                     }
-                    lVar18 = (longlong)local_e8 - (longlong)pcVar13;
-                    lVar17 = 0x7fffffff;
+                    lVar16 = (longlong)local_e8 - (longlong)pcVar12;
+                    lVar15 = 0x7fffffff;
                     do {
-                      pcVar1 = pcVar13 + lVar18;
-                      cVar2 = *pcVar13;
-                      pcVar13 = pcVar13 + 1;
-                      bVar14 = bVar15;
-                      if ((lVar17 == 0) || (bVar14 = s_deviceIndex, *pcVar1 != cVar2)) break;
-                      lVar17 = lVar17 + -1;
-                      bVar14 = bVar15;
+                      pcVar1 = pcVar12 + lVar16;
+                      cVar2 = *pcVar12;
+                      pcVar12 = pcVar12 + 1;
+                      bVar13 = bVar14;
+                      if ((lVar15 == 0) || (bVar13 = s_deviceIndex, *pcVar1 != cVar2)) break;
+                      lVar15 = lVar15 + -1;
+                      bVar13 = bVar14;
                     } while (*pcVar1 != '\0');
                   }
                 }
@@ -632,20 +634,20 @@ LAB_14266a5c1:
           }
           else if (!bVar5) goto LAB_14266a5c1;
         }
-        s_deviceIndex = bVar14;
+        s_deviceIndex = bVar13;
         bVar5 = Live_FindDeviceConnectionHistoryField
                           (local_b0.def,uVar10,scr_const.deviceUseFrequency,(DDLState *)local_108);
         if (bVar5) {
           iVar7 = DDL_GetInt((DDLState *)local_108,&local_b0);
           bVar6 = (byte)iVar7;
-          bVar14 = bVar15;
+          bVar13 = bVar14;
           bVar3 = bVar6;
-          if (bVar19 < bVar6) {
-            bVar14 = bVar20;
-            bVar3 = bVar19;
+          if (bVar17 < bVar6) {
+            bVar13 = bVar18;
+            bVar3 = bVar17;
           }
-          bVar19 = bVar3;
-          if (s_deviceIndex == bVar15) {
+          bVar17 = bVar3;
+          if (s_deviceIndex == bVar14) {
             if (bVar6 < 0xfd) {
               bVar6 = bVar6 + 2;
             }
@@ -657,14 +659,14 @@ LAB_14266a5c1:
             bVar6 = bVar6 - 1;
           }
           bVar5 = DDL_SetInt((DDLState *)local_108,&local_b0,(uint)bVar6);
-          bVar20 = bVar14;
+          bVar18 = bVar13;
           if (!bVar5) {
             Com_Printf(1,"Failed setting device use frequency.\n");
           }
         }
-        bVar15 = bVar15 + 1;
-        if (2 < bVar15) {
-          if (bVar20 == 0xff) {
+        bVar14 = bVar14 + 1;
+        if (2 < bVar14) {
+          if (bVar18 == 0xff) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_connection_history.cpp"
                                ,0x261,ASSERT_TYPE_ASSERT,"(leastFrequentlyUsedIndex != 0xFF)","%s");
@@ -672,7 +674,7 @@ LAB_14266a5c1:
           if (s_deviceIndex != 0xff) {
             return s_deviceIndex;
           }
-          if (bVar20 == 0xff) {
+          if (bVar18 == 0xff) {
             return 0xff;
           }
           local_d0[0] = false;
@@ -684,30 +686,30 @@ LAB_14266a5c1:
           bVar5 = CL_PlayerData_GetDDLBuffer(&local_78,iVar7,SVar8,STATSGROUP_NONGAME);
           if (bVar5) {
             Live_FindDeviceConnectionHistoryField
-                      (local_78.def,(uint)bVar20,scr_const.deviceUseFrequency,(DDLState *)local_d0);
+                      (local_78.def,(uint)bVar18,scr_const.deviceUseFrequency,(DDLState *)local_d0);
             DDL_SetInt((DDLState *)local_d0,&local_78,0);
             Live_FindDeviceConnectionHistoryField
-                      (local_78.def,(uint)bVar20,scr_const.bandwidthTestCount,(DDLState *)local_d0);
+                      (local_78.def,(uint)bVar18,scr_const.bandwidthTestCount,(DDLState *)local_d0);
             DDL_SetInt((DDLState *)local_d0,&local_78,0);
           }
           else {
             Com_Printf(1,"Could not get player data buffer\n");
           }
-          uVar16 = (uint)bVar20;
-          s_deviceIndex = bVar20;
+          deviceIndex = (uint)bVar18;
+          s_deviceIndex = bVar18;
           uVar10 = truncate_cast<unsigned_int,unsigned___int64>(local_res20 >> 0x20);
-          uVar11 = truncate_cast<unsigned_int,unsigned___int64>(local_res20 & 0xffffffff);
+          val = truncate_cast<unsigned_int,unsigned___int64>(local_res20 & 0xffffffff);
           Live_FindDeviceConnectionHistoryField
-                    (local_b0.def,uVar16,scr_const.device_id_high,(DDLState *)local_108);
+                    (local_b0.def,deviceIndex,scr_const.device_id_high,(DDLState *)local_108);
           DDL_SetInt((DDLState *)local_108,&local_b0,uVar10);
           Live_FindDeviceConnectionHistoryField
-                    (local_b0.def,uVar16,scr_const.device_id_low,(DDLState *)local_108);
-          DDL_SetInt((DDLState *)local_108,&local_b0,uVar11);
+                    (local_b0.def,deviceIndex,scr_const.device_id_low,(DDLState *)local_108);
+          DDL_SetInt((DDLState *)local_108,&local_b0,val);
           Live_FindDeviceConnectionHistoryField
-                    (local_b0.def,uVar16,scr_const.onWifi,(DDLState *)local_108);
+                    (local_b0.def,deviceIndex,scr_const.onWifi,(DDLState *)local_108);
           DDL_SetBool((DDLState *)local_108,&local_b0,bVar4);
           Live_FindDeviceConnectionHistoryField
-                    (local_b0.def,uVar16,scr_const.deviceDescriptor,(DDLState *)local_108);
+                    (local_b0.def,deviceIndex,scr_const.deviceDescriptor,(DDLState *)local_108);
           DDL_SetString((DDLState *)local_108,&local_b0,(char *)local_e8);
           return s_deviceIndex;
         }
@@ -723,11 +725,11 @@ LAB_14266a5c1:
 // global s_queuedDownloadRate 1484ec410 HighGlobal int (4)
 // global s_queuedUploadRate 1484ec40c HighGlobal int (4)
 
-void __cdecl Live_QueueBandwidthSample(int param_1,int param_2)
+void __cdecl Live_QueueBandwidthSample(int downloadRate,int uploadRate)
 
 {
-  s_queuedDownloadRate = param_1;
-  s_queuedUploadRate = param_2;
+  s_queuedDownloadRate = downloadRate;
+  s_queuedUploadRate = uploadRate;
   return;
 }
 
@@ -738,7 +740,7 @@ void __cdecl Live_QueueBandwidthSample(int param_1,int param_2)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-bool __cdecl Live_AddBandwidthSample(int param_1,int param_2)
+bool __cdecl Live_AddBandwidthSample(int downloadRate,int uploadRate)
 
 {
   bool bVar1;
@@ -747,10 +749,10 @@ bool __cdecl Live_AddBandwidthSample(int param_1,int param_2)
   int iVar4;
   StatsSource SVar5;
   uint uVar6;
-  char *pcVar7;
-  int iVar8;
-  uint uVar9;
-  uint uVar10;
+  char *fmt;
+  int iVar7;
+  uint index;
+  uint deviceIndex;
   undefined1 local_c8 [32];
   undefined1 local_a8 [32];
   DDLContext local_88;
@@ -771,51 +773,51 @@ bool __cdecl Live_AddBandwidthSample(int param_1,int param_2)
     return false;
   }
   bVar2 = Live_GetCurrentDeviceIndex();
-  uVar9 = 0;
-  uVar10 = (uint)bVar2;
+  index = 0;
+  deviceIndex = (uint)bVar2;
   iVar4 = 0x3fc000;
-  if (param_1 < 0x3fc001) {
-    iVar4 = param_1;
+  if (downloadRate < 0x3fc001) {
+    iVar4 = downloadRate;
   }
-  iVar8 = 0x3fc000;
-  if (param_2 < 0x3fc001) {
-    iVar8 = param_2;
+  iVar7 = 0x3fc000;
+  if (uploadRate < 0x3fc001) {
+    iVar7 = uploadRate;
   }
   if (iVar4 < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_connection_history.cpp"
                        ,0x2ad,ASSERT_TYPE_ASSERT,"(downloadRate >= 0)","%s");
   }
-  if (iVar8 < 0) {
+  if (iVar7 < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_connection_history.cpp"
                        ,0x2ae,ASSERT_TYPE_ASSERT,"(uploadRate >= 0)","%s");
   }
   bVar1 = Live_FindDeviceConnectionHistoryField
-                    (local_88.def,uVar10,scr_const.bandwidthTestCount,(DDLState *)local_c8);
+                    (local_88.def,deviceIndex,scr_const.bandwidthTestCount,(DDLState *)local_c8);
   if (bVar1) {
     uVar6 = DDL_GetInt((DDLState *)local_c8,&local_88);
-    uVar9 = uVar6 & 0x8000000f;
-    if ((int)uVar9 < 0) {
-      uVar9 = (uVar9 - 1 | 0xfffffff0) + 1;
+    index = uVar6 & 0x8000000f;
+    if ((int)index < 0) {
+      index = (index - 1 | 0xfffffff0) + 1;
     }
     DDL_SetInt((DDLState *)local_c8,&local_88,uVar6 + 1);
-    if (0xf < (int)uVar9) {
+    if (0xf < (int)index) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_connection_history.cpp"
                          ,0x2ba,ASSERT_TYPE_ASSERT,"(bandwidthHistoryIndex < 16)","%s");
     }
   }
   bVar1 = Live_FindDeviceConnectionHistoryField
-                    (local_88.def,uVar10,scr_const.bandwidthUp,(DDLState *)local_c8);
+                    (local_88.def,deviceIndex,scr_const.bandwidthUp,(DDLState *)local_c8);
   if (bVar1) {
-    DDL_MoveToIndex((DDLState *)local_c8,(DDLState *)local_c8,uVar9);
-    DDL_SetInt((DDLState *)local_c8,&local_88,(int)((iVar8 >> 0x1f & 0x3fffU) + iVar8) >> 0xe);
+    DDL_MoveToIndex((DDLState *)local_c8,(DDLState *)local_c8,index);
+    DDL_SetInt((DDLState *)local_c8,&local_88,(int)((iVar7 >> 0x1f & 0x3fffU) + iVar7) >> 0xe);
   }
   bVar1 = Live_FindDeviceConnectionHistoryField
-                    (local_88.def,uVar10,scr_const.bandwidthDown,(DDLState *)local_c8);
+                    (local_88.def,deviceIndex,scr_const.bandwidthDown,(DDLState *)local_c8);
   if (bVar1) {
-    DDL_MoveToIndex((DDLState *)local_c8,(DDLState *)local_c8,uVar9);
+    DDL_MoveToIndex((DDLState *)local_c8,(DDLState *)local_c8,index);
     DDL_SetInt((DDLState *)local_c8,&local_88,(int)((iVar4 >> 0x1f & 0x3fffU) + iVar4) >> 0xe);
   }
   local_a8[0] = false;
@@ -833,23 +835,23 @@ bool __cdecl Live_AddBandwidthSample(int param_1,int param_2)
       return true;
     }
     uVar3 = DDL_GetShort((DDLState *)local_a8,&local_58);
-    bVar1 = DDL_SetShort((DDLState *)local_a8,&local_58,uVar3 & ~(ushort)(1 << (uVar9 & 0x1f)));
+    bVar1 = DDL_SetShort((DDLState *)local_a8,&local_58,uVar3 & ~(ushort)(1 << (index & 0x1f)));
     if (bVar1) {
       return true;
     }
-    pcVar7 = "Failed setting sucked as host quit.\n";
+    fmt = "Failed setting sucked as host quit.\n";
   }
   else {
-    pcVar7 = "Could not get player data buffer\n";
+    fmt = "Could not get player data buffer\n";
   }
-  Com_Printf(1,pcVar7);
+  Com_Printf(1,fmt);
   return true;
 }
 
 
 // 1426692C0  ComputeStandardDeviation  (online/online_connection_history.cpp:786)
 
-float __cdecl ComputeStandardDeviation(float *param_1,int param_2,float *param_3)
+float __cdecl ComputeStandardDeviation(float *data,int count,float *avg_out)
 
 {
   undefined1 auVar1 [16];
@@ -878,8 +880,8 @@ float __cdecl ComputeStandardDeviation(float *param_1,int param_2,float *param_3
   ulonglong uVar8;
   ulonglong uVar10;
   
-  lVar11 = (longlong)param_2;
-  if (param_2 < 1) {
+  lVar11 = (longlong)count;
+  if (count < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_connection_history.cpp"
                        ,0x318,ASSERT_TYPE_ASSERT,"(count > 0)","%s");
@@ -889,7 +891,7 @@ float __cdecl ComputeStandardDeviation(float *param_1,int param_2,float *param_3
   fVar23 = 0.0;
   fVar13 = 0.0;
   uVar9 = uVar6;
-  if ((0 < param_2) && (7 < (uint)param_2)) {
+  if ((0 < count) && (7 < (uint)count)) {
     fVar13 = 0.0;
     fVar14 = 0.0;
     fVar15 = 0.0;
@@ -898,19 +900,19 @@ float __cdecl ComputeStandardDeviation(float *param_1,int param_2,float *param_3
     fVar20 = 0.0;
     fVar21 = 0.0;
     fVar22 = 0.0;
-    uVar5 = param_2 & 0x80000007;
+    uVar5 = count & 0x80000007;
     if ((int)uVar5 < 0) {
       uVar5 = (uVar5 - 1 | 0xfffffff8) + 1;
     }
     uVar2 = uVar8;
     uVar10 = uVar8;
     do {
-      pfVar3 = param_1 + uVar2;
+      pfVar3 = data + uVar2;
       fVar13 = fVar13 + *pfVar3;
       fVar14 = fVar14 + pfVar3[1];
       fVar15 = fVar15 + pfVar3[2];
       fVar16 = fVar16 + pfVar3[3];
-      pfVar3 = param_1 + uVar2 + 4;
+      pfVar3 = data + uVar2 + 4;
       fVar17 = fVar17 + *pfVar3;
       fVar20 = fVar20 + pfVar3[1];
       fVar21 = fVar21 + pfVar3[2];
@@ -918,7 +920,7 @@ float __cdecl ComputeStandardDeviation(float *param_1,int param_2,float *param_3
       uVar2 = uVar2 + 8;
       uVar9 = (int)uVar10 + 8;
       uVar10 = (ulonglong)uVar9;
-    } while ((longlong)uVar2 < (longlong)(int)(param_2 - uVar5));
+    } while ((longlong)uVar2 < (longlong)(int)(count - uVar5));
     auVar18._0_4_ = fVar17 + fVar13;
     auVar18._4_4_ = fVar20 + fVar14;
     auVar18._8_4_ = fVar21 + fVar15;
@@ -934,7 +936,7 @@ float __cdecl ComputeStandardDeviation(float *param_1,int param_2,float *param_3
   lVar7 = (longlong)(int)uVar9;
   if (lVar7 < lVar11) {
     if (3 < lVar11 - lVar7) {
-      pfVar3 = param_1 + lVar7 + 2;
+      pfVar3 = data + lVar7 + 2;
       lVar12 = ((lVar11 - lVar7) - 4U >> 2) + 1;
       lVar7 = lVar7 + lVar12 * 4;
       do {
@@ -944,15 +946,15 @@ float __cdecl ComputeStandardDeviation(float *param_1,int param_2,float *param_3
       } while (lVar12 != 0);
     }
     for (; lVar7 < lVar11; lVar7 = lVar7 + 1) {
-      fVar13 = fVar13 + param_1[lVar7];
+      fVar13 = fVar13 + data[lVar7];
     }
   }
-  fVar13 = (1.0 / (float)param_2) * fVar13;
+  fVar13 = (1.0 / (float)count) * fVar13;
   auVar1 = vshufps_avx(ZEXT416((uint)fVar13),ZEXT416((uint)fVar13),0);
-  if (param_3 != (float *)0x0) {
-    *param_3 = fVar13;
+  if (avg_out != (float *)0x0) {
+    *avg_out = fVar13;
   }
-  if ((0 < param_2) && (7 < (uint)param_2)) {
+  if ((0 < count) && (7 < (uint)count)) {
     fVar23 = 0.0;
     fVar14 = 0.0;
     fVar15 = 0.0;
@@ -961,18 +963,18 @@ float __cdecl ComputeStandardDeviation(float *param_1,int param_2,float *param_3
     fVar17 = 0.0;
     fVar21 = 0.0;
     fVar22 = 0.0;
-    uVar9 = param_2 & 0x80000007;
+    uVar9 = count & 0x80000007;
     if ((int)uVar9 < 0) {
       uVar9 = (uVar9 - 1 | 0xfffffff8) + 1;
     }
     uVar2 = uVar8;
     do {
-      auVar18 = vsubps_avx(*(undefined1 (*) [16])(param_1 + uVar2),auVar1);
+      auVar18 = vsubps_avx(*(undefined1 (*) [16])(data + uVar2),auVar1);
       fVar23 = auVar18._0_4_ * auVar18._0_4_ + fVar23;
       fVar14 = auVar18._4_4_ * auVar18._4_4_ + fVar14;
       fVar15 = auVar18._8_4_ * auVar18._8_4_ + fVar15;
       fVar16 = auVar18._12_4_ * auVar18._12_4_ + fVar16;
-      auVar18 = vsubps_avx(*(undefined1 (*) [16])(param_1 + uVar2 + 4),auVar1);
+      auVar18 = vsubps_avx(*(undefined1 (*) [16])(data + uVar2 + 4),auVar1);
       uVar6 = (int)uVar8 + 8;
       uVar8 = (ulonglong)uVar6;
       uVar2 = uVar2 + 8;
@@ -980,7 +982,7 @@ float __cdecl ComputeStandardDeviation(float *param_1,int param_2,float *param_3
       fVar20 = auVar18._4_4_ * auVar18._4_4_ + fVar20;
       fVar21 = auVar18._8_4_ * auVar18._8_4_ + fVar21;
       fVar22 = auVar18._12_4_ * auVar18._12_4_ + fVar22;
-    } while ((longlong)uVar2 < (longlong)(int)(param_2 - uVar9));
+    } while ((longlong)uVar2 < (longlong)(int)(count - uVar9));
     auVar19._0_4_ = fVar17 + fVar23;
     auVar19._4_4_ = fVar20 + fVar14;
     auVar19._8_4_ = fVar21 + fVar15;
@@ -999,7 +1001,7 @@ float __cdecl ComputeStandardDeviation(float *param_1,int param_2,float *param_3
       lVar12 = lVar7 + 2;
       lVar4 = ((lVar11 - lVar7) - 4U >> 2) + 1;
       lVar7 = lVar7 + lVar4 * 4;
-      pfVar3 = param_1 + lVar12;
+      pfVar3 = data + lVar12;
       do {
         fVar23 = fVar23 + (pfVar3[-2] - fVar13) * (pfVar3[-2] - fVar13) +
                  (pfVar3[-1] - fVar13) * (pfVar3[-1] - fVar13) +
@@ -1010,10 +1012,10 @@ float __cdecl ComputeStandardDeviation(float *param_1,int param_2,float *param_3
       } while (lVar4 != 0);
     }
     for (; lVar7 < lVar11; lVar7 = lVar7 + 1) {
-      fVar23 = fVar23 + (param_1[lVar7] - fVar13) * (param_1[lVar7] - fVar13);
+      fVar23 = fVar23 + (data[lVar7] - fVar13) * (data[lVar7] - fVar13);
     }
   }
-  return SQRT((1.0 / (float)param_2) * fVar23);
+  return SQRT((1.0 / (float)count) * fVar23);
 }
 
 
@@ -1025,7 +1027,7 @@ float __cdecl ComputeStandardDeviation(float *param_1,int param_2,float *param_3
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-float __cdecl Live_ComputeMinUploadBandwidthProbability(float param_1)
+float __cdecl Live_ComputeMinUploadBandwidthProbability(float uploadRate)
 
 {
   undefined1 auVar1 [16];
@@ -1033,19 +1035,19 @@ float __cdecl Live_ComputeMinUploadBandwidthProbability(float param_1)
   byte bVar3;
   ushort uVar4;
   int iVar5;
-  StatsSource SVar6;
-  int iVar7;
-  uint uVar8;
-  int iVar9;
-  longlong lVar10;
-  uint uVar11;
-  float fVar12;
+  StatsSource statsSource;
+  int iVar6;
+  uint uVar7;
+  int index;
+  longlong lVar8;
+  uint uVar9;
+  float fVar10;
   undefined1 in_register_00001204 [60];
-  float fVar13;
+  float fVar11;
+  float fVar12;
+  undefined1 auVar13 [64];
   float fVar14;
   undefined1 auVar15 [64];
-  float fVar16;
-  undefined1 auVar17 [64];
   undefined1 auStack_148 [32];
   float local_128 [2];
   undefined1 local_120 [32];
@@ -1054,24 +1056,24 @@ float __cdecl Live_ComputeMinUploadBandwidthProbability(float param_1)
   float local_a8 [16];
   ulonglong local_68;
   
-  auVar17._4_60_ = in_register_00001204;
-  auVar17._0_4_ = param_1;
+  auVar15._4_60_ = in_register_00001204;
+  auVar15._0_4_ = uploadRate;
   local_68 = __security_cookie ^ (ulonglong)auStack_148;
   local_120[0] = false;
-  iVar9 = 0;
+  index = 0;
   local_120._8_4_ = -1;
   local_120._4_4_ = 0;
   local_120._16_16_ = (undefined1  [16])0x0;
-  auVar17 = ZEXT1664(auVar17._0_16_);
+  auVar15 = ZEXT1664(auVar15._0_16_);
   iVar5 = CL_Mgr_GetControllerFromClient(LOCAL_CLIENT_0);
-  SVar6 = LiveStorage_GetActiveStatsSource(iVar5);
-  bVar2 = CL_PlayerData_GetDDLBuffer(&local_e0,iVar5,SVar6,STATSGROUP_NONGAME);
+  statsSource = LiveStorage_GetActiveStatsSource(iVar5);
+  bVar2 = CL_PlayerData_GetDDLBuffer(&local_e0,iVar5,statsSource,STATSGROUP_NONGAME);
   if (bVar2) {
     bVar3 = Live_GetCurrentDeviceIndex();
     bVar2 = Live_FindDeviceConnectionHistoryField
                       (local_e0.def,(uint)bVar3,scr_const.bandwidthTestCount,(DDLState *)local_120);
     if ((bVar2) && (iVar5 = DDL_GetInt((DDLState *)local_120,&local_e0), 0 < iVar5)) {
-      uVar11 = 0;
+      uVar9 = 0;
       if (0x10 < iVar5) {
         iVar5 = 0x10;
       }
@@ -1079,71 +1081,71 @@ float __cdecl Live_ComputeMinUploadBandwidthProbability(float param_1)
                         (local_e0.def,(uint)bVar3,scr_const.suckedAsHost,(DDLState *)local_120);
       if (bVar2) {
         uVar4 = DDL_GetShort((DDLState *)local_120,&local_e0);
-        uVar11 = (uint)uVar4;
+        uVar9 = (uint)uVar4;
       }
       bVar2 = Live_FindDeviceConnectionHistoryField
                         (local_e0.def,(uint)bVar3,scr_const.bandwidthUp,(DDLState *)local_120);
       if (bVar2) {
-        auVar15 = ZEXT1264(ZEXT812(0));
+        auVar13 = ZEXT1264(ZEXT812(0));
         if (0 < iVar5) {
-          fVar12 = 16384.0;
-          lVar10 = 0;
-          uVar8 = 1;
+          fVar10 = 16384.0;
+          lVar8 = 0;
+          uVar7 = 1;
           do {
             local_100[0] = false;
             local_100._4_4_ = 0;
             local_100._8_4_ = -1;
             local_100._16_16_ = (undefined1  [16])0x0;
-            DDL_MoveToIndex((DDLState *)local_120,(DDLState *)local_100,iVar9);
-            iVar7 = DDL_GetInt((DDLState *)local_100,&local_e0);
-            if ((uVar8 & uVar11) == 0) {
-              fVar13 = (float)iVar7 * fVar12;
+            DDL_MoveToIndex((DDLState *)local_120,(DDLState *)local_100,index);
+            iVar6 = DDL_GetInt((DDLState *)local_100,&local_e0);
+            if ((uVar7 & uVar9) == 0) {
+              fVar11 = (float)iVar6 * fVar10;
             }
             else {
-              fVar13 = auVar15._0_4_;
+              fVar11 = auVar13._0_4_;
             }
-            local_a8[lVar10] = fVar13;
-            lVar10 = lVar10 + 1;
-            uVar8 = uVar8 << 1 | (uint)((int)uVar8 < 0);
-            iVar9 = iVar9 + 1;
-          } while (lVar10 < iVar5);
+            local_a8[lVar8] = fVar11;
+            lVar8 = lVar8 + 1;
+            uVar7 = uVar7 << 1 | (uint)((int)uVar7 < 0);
+            index = index + 1;
+          } while (lVar8 < iVar5);
         }
-        fVar12 = ComputeStandardDeviation(local_a8,iVar5,local_128);
-        if (auVar15._0_4_ < fVar12) {
-          fVar16 = 1.0;
-          fVar12 = (auVar17._0_4_ - local_128[0]) / fVar12;
-          fVar13 = ABS(fVar12);
-          uVar11 = 1;
-          if (fVar12 < auVar15._0_4_) {
-            uVar11 = 0xffffffff;
+        fVar10 = ComputeStandardDeviation(local_a8,iVar5,local_128);
+        if (auVar13._0_4_ < fVar10) {
+          fVar14 = 1.0;
+          fVar10 = (auVar15._0_4_ - local_128[0]) / fVar10;
+          fVar11 = ABS(fVar10);
+          uVar9 = 1;
+          if (fVar10 < auVar13._0_4_) {
+            uVar9 = 0xffffffff;
           }
-          fVar14 = 1.0 / (fVar13 * 0.23164189 + 1.0);
-          fVar12 = expf(fVar13 * fVar13 * -0.5);
-          auVar1 = vcvtdq2ps_avx(ZEXT416(uVar11));
-          fVar12 = 0.5 - (fVar16 - fVar12 * ((((fVar14 * 1.0614054 - 1.4531521) * fVar14 + 1.4214138
-                                              ) * fVar14 - 0.28449672) * fVar14 + 0.2548296) *
-                                            fVar14) * auVar1._0_4_ * 0.5;
+          fVar12 = 1.0 / (fVar11 * 0.23164189 + 1.0);
+          fVar10 = expf(fVar11 * fVar11 * -0.5);
+          auVar1 = vcvtdq2ps_avx(ZEXT416(uVar9));
+          fVar10 = 0.5 - (fVar14 - fVar10 * ((((fVar12 * 1.0614054 - 1.4531521) * fVar12 + 1.4214138
+                                              ) * fVar12 - 0.28449672) * fVar12 + 0.2548296) *
+                                            fVar12) * auVar1._0_4_ * 0.5;
         }
         else {
-          auVar1 = vcmpss_avx(auVar17._0_16_,ZEXT416((uint)local_128[0]),2);
-          auVar1 = vblendvps_avx(auVar15._0_16_,SUB6416(ZEXT464(0x3f800000),0),auVar1);
-          fVar12 = auVar1._0_4_;
+          auVar1 = vcmpss_avx(auVar15._0_16_,ZEXT416((uint)local_128[0]),2);
+          auVar1 = vblendvps_avx(auVar13._0_16_,SUB6416(ZEXT464(0x3f800000),0),auVar1);
+          fVar10 = auVar1._0_4_;
         }
       }
       else {
-        fVar12 = 0.0;
+        fVar10 = 0.0;
       }
     }
     else {
       Com_Printf(1,"Could not compute bandwidth probability.  No data.\n");
-      fVar12 = 0.0;
+      fVar10 = 0.0;
     }
   }
   else {
     Com_Printf(1,"Could not get player data buffer\n");
-    fVar12 = 0.0;
+    fVar10 = 0.0;
   }
-  return fVar12;
+  return fVar10;
 }
 
 
@@ -1153,15 +1155,15 @@ float __cdecl Live_ComputeMinUploadBandwidthProbability(float param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-void __cdecl Live_TrackSuckedAsHostAddedBandwidthTest(int param_1)
+void __cdecl Live_TrackSuckedAsHostAddedBandwidthTest(int historyIndex)
 
 {
   bool bVar1;
   byte bVar2;
   ushort uVar3;
-  int iVar4;
-  StatsSource SVar5;
-  char *pcVar6;
+  int controllerIndex;
+  StatsSource statsSource;
+  char *fmt;
   undefined1 local_58 [32];
   DDLContext local_38;
   
@@ -1169,9 +1171,9 @@ void __cdecl Live_TrackSuckedAsHostAddedBandwidthTest(int param_1)
   local_58._4_4_ = 0;
   local_58._16_16_ = (undefined1  [16])0x0;
   local_58._8_4_ = -1;
-  iVar4 = CL_Mgr_GetControllerFromClient(LOCAL_CLIENT_0);
-  SVar5 = LiveStorage_GetActiveStatsSource(iVar4);
-  bVar1 = CL_PlayerData_GetDDLBuffer(&local_38,iVar4,SVar5,STATSGROUP_NONGAME);
+  controllerIndex = CL_Mgr_GetControllerFromClient(LOCAL_CLIENT_0);
+  statsSource = LiveStorage_GetActiveStatsSource(controllerIndex);
+  bVar1 = CL_PlayerData_GetDDLBuffer(&local_38,controllerIndex,statsSource,STATSGROUP_NONGAME);
   if (bVar1) {
     bVar2 = Live_GetCurrentDeviceIndex();
     bVar1 = Live_FindDeviceConnectionHistoryField
@@ -1180,16 +1182,17 @@ void __cdecl Live_TrackSuckedAsHostAddedBandwidthTest(int param_1)
       return;
     }
     uVar3 = DDL_GetShort((DDLState *)local_58,&local_38);
-    bVar1 = DDL_SetShort((DDLState *)local_58,&local_38,uVar3 & ~(ushort)(1 << (param_1 & 0x1fU)));
+    bVar1 = DDL_SetShort((DDLState *)local_58,&local_38,
+                         uVar3 & ~(ushort)(1 << (historyIndex & 0x1fU)));
     if (bVar1) {
       return;
     }
-    pcVar6 = "Failed setting sucked as host quit.\n";
+    fmt = "Failed setting sucked as host quit.\n";
   }
   else {
-    pcVar6 = "Could not get player data buffer\n";
+    fmt = "Could not get player data buffer\n";
   }
-  Com_Printf(1,pcVar6);
+  Com_Printf(1,fmt);
   return;
 }
 
@@ -1206,28 +1209,28 @@ void __cdecl Live_TrackSuckedAsHost(void)
   byte bVar1;
   bool bVar2;
   ushort uVar3;
+  int controllerIndex;
+  StatsSource statsSource;
   int iVar4;
-  StatsSource SVar5;
-  int iVar6;
-  uint uVar7;
-  char *pcVar8;
+  uint uVar5;
+  char *fmt;
   undefined1 local_58 [32];
   DDLContext local_38;
   
-  iVar6 = 0;
+  iVar4 = 0;
   local_58[0] = false;
   local_58._4_4_ = 0;
   local_58._16_16_ = (undefined1  [16])0x0;
   local_58._8_4_ = -1;
-  iVar4 = CL_Mgr_GetControllerFromClient(LOCAL_CLIENT_0);
+  controllerIndex = CL_Mgr_GetControllerFromClient(LOCAL_CLIENT_0);
   bVar1 = Live_GetCurrentDeviceIndex();
-  SVar5 = LiveStorage_GetActiveStatsSource(iVar4);
-  bVar2 = CL_PlayerData_GetDDLBuffer(&local_38,iVar4,SVar5,STATSGROUP_NONGAME);
+  statsSource = LiveStorage_GetActiveStatsSource(controllerIndex);
+  bVar2 = CL_PlayerData_GetDDLBuffer(&local_38,controllerIndex,statsSource,STATSGROUP_NONGAME);
   if (bVar2) {
     bVar2 = Live_FindDeviceConnectionHistoryField
                       (local_38.def,(uint)bVar1,scr_const.bandwidthTestCount,(DDLState *)local_58);
     if (bVar2) {
-      iVar6 = DDL_GetInt((DDLState *)local_58,&local_38);
+      iVar4 = DDL_GetInt((DDLState *)local_58,&local_38);
     }
     bVar2 = Live_FindDeviceConnectionHistoryField
                       (local_38.def,(uint)bVar1,scr_const.suckedAsHost,(DDLState *)local_58);
@@ -1235,20 +1238,20 @@ void __cdecl Live_TrackSuckedAsHost(void)
       return;
     }
     uVar3 = DDL_GetShort((DDLState *)local_58,&local_38);
-    uVar7 = iVar6 - 1U & 0x8000000f;
-    if ((int)uVar7 < 0) {
-      uVar7 = (uVar7 - 1 | 0xfffffff0) + 1;
+    uVar5 = iVar4 - 1U & 0x8000000f;
+    if ((int)uVar5 < 0) {
+      uVar5 = (uVar5 - 1 | 0xfffffff0) + 1;
     }
-    bVar2 = DDL_SetShort((DDLState *)local_58,&local_38,uVar3 | (ushort)(1 << (uVar7 & 0x1f)));
+    bVar2 = DDL_SetShort((DDLState *)local_58,&local_38,uVar3 | (ushort)(1 << (uVar5 & 0x1f)));
     if (bVar2) {
       return;
     }
-    pcVar8 = "Failed setting sucked as host quit.\n";
+    fmt = "Failed setting sucked as host quit.\n";
   }
   else {
-    pcVar8 = "Could not get player data buffer\n";
+    fmt = "Could not get player data buffer\n";
   }
-  Com_Printf(1,pcVar8);
+  Com_Printf(1,fmt);
   return;
 }
 
@@ -1265,8 +1268,8 @@ float __cdecl Live_GetSuckedAsHostRate(void)
   bool bVar1;
   byte bVar2;
   ushort uVar3;
-  int iVar4;
-  StatsSource SVar5;
+  int controllerIndex;
+  StatsSource statsSource;
   undefined1 local_58 [32];
   DDLContext local_38;
   
@@ -1274,9 +1277,9 @@ float __cdecl Live_GetSuckedAsHostRate(void)
   local_58._16_16_ = (undefined1  [16])0x0;
   local_58._4_4_ = 0;
   local_58._8_4_ = -1;
-  iVar4 = CL_Mgr_GetControllerFromClient(LOCAL_CLIENT_0);
-  SVar5 = LiveStorage_GetActiveStatsSource(iVar4);
-  bVar1 = CL_PlayerData_GetDDLBuffer(&local_38,iVar4,SVar5,STATSGROUP_NONGAME);
+  controllerIndex = CL_Mgr_GetControllerFromClient(LOCAL_CLIENT_0);
+  statsSource = LiveStorage_GetActiveStatsSource(controllerIndex);
+  bVar1 = CL_PlayerData_GetDDLBuffer(&local_38,controllerIndex,statsSource,STATSGROUP_NONGAME);
   if (bVar1) {
     bVar2 = Live_GetCurrentDeviceIndex();
     bVar1 = Live_FindDeviceConnectionHistoryField
@@ -1300,7 +1303,7 @@ float __cdecl Live_GetSuckedAsHostRate(void)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl Live_ShouldTrackConnectionHistory(LocalClientNum_t param_1)
+bool __cdecl Live_ShouldTrackConnectionHistory(LocalClientNum_t localClientNum)
 
 {
   dvar_t *pdVar1;
@@ -1348,7 +1351,7 @@ bool __cdecl Live_ShouldTrackConnectionHistory(LocalClientNum_t param_1)
 // global s_queuedDownloadRate 1484ec410 HighGlobal int (4)
 // global s_queuedUploadRate 1484ec40c HighGlobal int (4)
 
-void __cdecl Live_HistoryPump(int param_1)
+void __cdecl Live_HistoryPump(int controllerIndex)
 
 {
   bool bVar1;
@@ -1367,13 +1370,13 @@ void __cdecl Live_HistoryPump(int param_1)
 
 // 14266A3F0  Live_ForceFlushPlayerData  (online/online_connection_history.cpp:1063)
 
-void __cdecl Live_ForceFlushPlayerData(int param_1)
+void __cdecl Live_ForceFlushPlayerData(int controllerIndex)
 
 {
-  StatsSource SVar1;
+  StatsSource statsSource;
   
-  SVar1 = LiveStorage_GetActiveStatsSource(param_1);
-  LiveStorage_SaveStatsForSource(param_1,SVar1);
+  statsSource = LiveStorage_GetActiveStatsSource(controllerIndex);
+  LiveStorage_SaveStatsForSource(controllerIndex,statsSource);
   return;
 }
 
@@ -1390,29 +1393,29 @@ void __cdecl Live_DebugSuckedAsHost(void)
   byte bVar1;
   bool bVar2;
   ushort uVar3;
+  int controllerIndex;
+  StatsSource statsSource;
   int iVar4;
-  StatsSource SVar5;
-  int iVar6;
-  uint uVar7;
-  char *pcVar8;
+  uint uVar5;
+  char *fmt;
   undefined1 local_58 [32];
   DDLContext local_38;
   
   Com_Printf(0x19,"Faking sucking as host.\n");
-  iVar6 = 0;
+  iVar4 = 0;
   local_58[0] = false;
   local_58._4_4_ = 0;
   local_58._16_16_ = (undefined1  [16])0x0;
   local_58._8_4_ = -1;
-  iVar4 = CL_Mgr_GetControllerFromClient(LOCAL_CLIENT_0);
+  controllerIndex = CL_Mgr_GetControllerFromClient(LOCAL_CLIENT_0);
   bVar1 = Live_GetCurrentDeviceIndex();
-  SVar5 = LiveStorage_GetActiveStatsSource(iVar4);
-  bVar2 = CL_PlayerData_GetDDLBuffer(&local_38,iVar4,SVar5,STATSGROUP_NONGAME);
+  statsSource = LiveStorage_GetActiveStatsSource(controllerIndex);
+  bVar2 = CL_PlayerData_GetDDLBuffer(&local_38,controllerIndex,statsSource,STATSGROUP_NONGAME);
   if (bVar2) {
     bVar2 = Live_FindDeviceConnectionHistoryField
                       (local_38.def,(uint)bVar1,scr_const.bandwidthTestCount,(DDLState *)local_58);
     if (bVar2) {
-      iVar6 = DDL_GetInt((DDLState *)local_58,&local_38);
+      iVar4 = DDL_GetInt((DDLState *)local_58,&local_38);
     }
     bVar2 = Live_FindDeviceConnectionHistoryField
                       (local_38.def,(uint)bVar1,scr_const.suckedAsHost,(DDLState *)local_58);
@@ -1420,20 +1423,20 @@ void __cdecl Live_DebugSuckedAsHost(void)
       return;
     }
     uVar3 = DDL_GetShort((DDLState *)local_58,&local_38);
-    uVar7 = iVar6 - 1U & 0x8000000f;
-    if ((int)uVar7 < 0) {
-      uVar7 = (uVar7 - 1 | 0xfffffff0) + 1;
+    uVar5 = iVar4 - 1U & 0x8000000f;
+    if ((int)uVar5 < 0) {
+      uVar5 = (uVar5 - 1 | 0xfffffff0) + 1;
     }
-    bVar2 = DDL_SetShort((DDLState *)local_58,&local_38,uVar3 | (ushort)(1 << (uVar7 & 0x1f)));
+    bVar2 = DDL_SetShort((DDLState *)local_58,&local_38,uVar3 | (ushort)(1 << (uVar5 & 0x1f)));
     if (bVar2) {
       return;
     }
-    pcVar8 = "Failed setting sucked as host quit.\n";
+    fmt = "Failed setting sucked as host quit.\n";
   }
   else {
-    pcVar8 = "Could not get player data buffer\n";
+    fmt = "Could not get player data buffer\n";
   }
-  Com_Printf(1,pcVar8);
+  Com_Printf(1,fmt);
   return;
 }
 

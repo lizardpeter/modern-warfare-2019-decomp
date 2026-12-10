@@ -17,19 +17,19 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 // 14078DA60  Postload_Stream  (database/db_preload_inline.h:81)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Postload_Stream(DBStreamStart param_1,void *param_2,ulong64 param_3)
+void __cdecl Postload_Stream(DBStreamStart streamStart,void *ptr,ulong64 size)
 
 {
-  if (param_1 != (param_2 != g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,param_2,param_3);
+  if (streamStart != (ptr != g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,ptr,size);
   }
-  if ((param_1 != NotAtStart) && (param_3 != 0)) {
-    if (0x7fffffff < param_3) {
+  if ((streamStart != NotAtStart) && (size != 0)) {
+    if (0x7fffffff < size) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_preload_inline.h",0x62,
                          ASSERT_TYPE_ASSERT,"(size <= 2147483647i32)","%s");
     }
-    DB_IncStreamPos(param_3);
+    DB_IncStreamPos(size);
   }
   return;
 }
@@ -764,7 +764,7 @@ void __cdecl Load_ProcessStructLayout_HudOutlineDef(void)
 // ptradd PTRSUB 148db4870 16 1
 // ptradd PTRSUB 148db4870 8 1
 
-void __cdecl Load_SoundBankListDef(DBStreamStart param_1)
+void __cdecl Load_SoundBankListDef(DBStreamStart streamStart)
 
 {
   char **ppcVar1;
@@ -773,7 +773,7 @@ void __cdecl Load_SoundBankListDef(DBStreamStart param_1)
   uint *puVar4;
   
   DB_PatchMem_PushAsset(0x6a,varSoundBankListDef);
-  Load_Stream(param_1,varSoundBankListDef,0x18);
+  Load_Stream(streamStart,varSoundBankListDef,0x18);
   DB_PushStreamPos(8);
   ppcVar1 = varXString;
   varXString = &varSoundBankListDef->name;
@@ -1610,10 +1610,10 @@ void __cdecl Load_ProcessStructLayout_PhysicsLibraryPtr(void)
 
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 
-void __cdecl Load_NetConstStringType(DBStreamStart param_1)
+void __cdecl Load_NetConstStringType(DBStreamStart streamStart)
 
 {
-  Load_Stream(param_1,varNetConstStringType,4);
+  Load_Stream(streamStart,varNetConstStringType,4);
   return;
 }
 
@@ -1621,10 +1621,10 @@ void __cdecl Load_NetConstStringType(DBStreamStart param_1)
 // 14077B6B0  Load_ScriptBundleIndex  (db_generated/load/impl/archive_impl_bg_script_bundle_db.h:240)
 // global varScriptBundleIndex 148db47c0 HighGlobal int * (8)
 
-void __cdecl Load_ScriptBundleIndex(DBStreamStart param_1)
+void __cdecl Load_ScriptBundleIndex(DBStreamStart streamStart)
 
 {
-  Load_Stream(param_1,varScriptBundleIndex,4);
+  Load_Stream(streamStart,varScriptBundleIndex,4);
   return;
 }
 
@@ -1851,12 +1851,12 @@ void __cdecl Load_ProcessStructLayout_VectorField(void)
 // global varXString 148db2610 HighGlobal char * * (8)
 // ptradd PTRSUB 148db4840 0 1
 
-void __cdecl Load_LbVrColumnDef(DBStreamStart param_1)
+void __cdecl Load_LbVrColumnDef(DBStreamStart streamStart)
 
 {
   char **ppcVar1;
   
-  Load_Stream(param_1,varLbVrColumnDef,0x18);
+  Load_Stream(streamStart,varLbVrColumnDef,0x18);
   ppcVar1 = varXString;
   varXString = &varLbVrColumnDef->name;
   Load_XString(NotAtStart);
@@ -1868,10 +1868,10 @@ void __cdecl Load_LbVrColumnDef(DBStreamStart param_1)
 // 14077FC60  Load_alignHavokLibraryData_t  (db_generated/load/impl/archive_impl_physicslibrary_db.h:257)
 // global varalignHavokLibraryData_t 148db48b0 HighGlobal char * (8)
 
-void __cdecl Load_alignHavokLibraryData_t(DBStreamStart param_1)
+void __cdecl Load_alignHavokLibraryData_t(DBStreamStart streamStart)
 
 {
-  Load_Stream(param_1,varalignHavokLibraryData_t,1);
+  Load_Stream(streamStart,varalignHavokLibraryData_t,1);
   return;
 }
 
@@ -1881,10 +1881,10 @@ void __cdecl Load_alignHavokLibraryData_t(DBStreamStart param_1)
 
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 
-void __cdecl Load_NetConstStringTypeArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_NetConstStringTypeArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Load_Stream(param_1,varNetConstStringType,param_2 * 4);
+  Load_Stream(streamStart,varNetConstStringType,count * 4);
   return;
 }
 
@@ -1934,10 +1934,10 @@ void __cdecl Load_ProcessStructLayout_ScriptFilePtr(void)
 // 14077B6D0  Load_ScriptBundleIndexArray  (db_generated/load/impl/archive_impl_bg_script_bundle_db.h:260)
 // global varScriptBundleIndex 148db47c0 HighGlobal int * (8)
 
-void __cdecl Load_ScriptBundleIndexArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_ScriptBundleIndexArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Load_Stream(param_1,varScriptBundleIndex,param_2 * 4);
+  Load_Stream(streamStart,varScriptBundleIndex,count * 4);
   return;
 }
 
@@ -2001,10 +2001,10 @@ void __cdecl Load_ProcessStructLayout_RumbleInfo(void)
 // 14077FB80  Load_alignHavokFXShapeData_t  (db_generated/load/impl/archive_impl_physicsfxshape_db.h:265)
 // global varalignHavokFXShapeData_t 148db4890 HighGlobal char * (8)
 
-void __cdecl Load_alignHavokFXShapeData_t(DBStreamStart param_1)
+void __cdecl Load_alignHavokFXShapeData_t(DBStreamStart streamStart)
 
 {
-  Load_Stream(param_1,varalignHavokFXShapeData_t,1);
+  Load_Stream(streamStart,varalignHavokFXShapeData_t,1);
   return;
 }
 
@@ -2022,10 +2022,10 @@ void __cdecl Load_ProcessStructLayout_ParticleScriptedInputNodeType(void)
 // 14077FAA0  Load_XAnimCurveType  (db_generated/load/impl/archive_impl_xanim_curve_db.h:270)
 // global varXAnimCurveType 148db4740 HighGlobal XAnimCurveType * (8)
 
-void __cdecl Load_XAnimCurveType(DBStreamStart param_1)
+void __cdecl Load_XAnimCurveType(DBStreamStart streamStart)
 
 {
-  Load_Stream(param_1,varXAnimCurveType,1);
+  Load_Stream(streamStart,varXAnimCurveType,1);
   return;
 }
 
@@ -2125,11 +2125,11 @@ XAnimCurveType * __cdecl AllocLoad_XAnimCurveType(void)
 
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 
-void __cdecl Load_NetConstStringTypeStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_NetConstStringTypeStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varNetConstStringType,4);
       varNetConstStringType = (NetConstStringType *)g_streamPosGlob.pos;
     }
@@ -2145,11 +2145,11 @@ void __cdecl Load_NetConstStringTypeStream(DBStreamStart param_1,ulong64 param_2
 // global varScriptBundleIndex unique:1000007c HighGlobal int * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Load_ScriptBundleIndexStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_ScriptBundleIndexStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varScriptBundleIndex,4);
       varScriptBundleIndex = (int *)g_streamPosGlob.pos;
     }
@@ -2169,23 +2169,23 @@ void __cdecl Load_ScriptBundleIndexStream(DBStreamStart param_1,ulong64 param_2)
 // ptradd PTRSUB 148db4870 16 1
 // ptradd PTRSUB 148db4870 8 1
 
-void __cdecl Load_SoundBankListDefArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_SoundBankListDefArray(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
   uint *puVar2;
   SoundBankListDef *pSVar3;
   uint *puVar4;
-  SoundBankListDef *pSVar5;
+  SoundBankListDef *data;
   
-  Load_Stream(param_1,varSoundBankListDef,param_2 * 0x18);
-  pSVar5 = varSoundBankListDef;
+  Load_Stream(streamStart,varSoundBankListDef,count * 0x18);
+  data = varSoundBankListDef;
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
-    varSoundBankListDef = pSVar5;
-    DB_PatchMem_PushAsset(0x6a,pSVar5);
+    varSoundBankListDef = data;
+    DB_PatchMem_PushAsset(0x6a,data);
     Load_Stream(NotAtStart,varSoundBankListDef,0x18);
     DB_PushStreamPos(8);
     ppcVar1 = varXString;
@@ -2215,8 +2215,8 @@ void __cdecl Load_SoundBankListDefArray(DBStreamStart param_1,ulong64 param_2)
 LAB_14077c9a4:
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    pSVar5 = pSVar5 + 1;
-    param_2 = param_2 - 1;
+    data = data + 1;
+    count = count - 1;
   } while( true );
 }
 
@@ -2318,10 +2318,10 @@ char * __cdecl AllocLoad_alignHavokLibraryData_t(void)
 // 14077FAC0  Load_XAnimCurveTypeArray  (db_generated/load/impl/archive_impl_xanim_curve_db.h:290)
 // global varXAnimCurveType 148db4740 HighGlobal XAnimCurveType * (8)
 
-void __cdecl Load_XAnimCurveTypeArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_XAnimCurveTypeArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Load_Stream(param_1,varXAnimCurveType,param_2);
+  Load_Stream(streamStart,varXAnimCurveType,count);
   return;
 }
 
@@ -2349,10 +2349,10 @@ void __cdecl Load_ProcessStructLayout_BlendSpace2DDefPtr(void)
 
 /* WARNING: Enum "NetConstStringSource": Some values do not have unique names */
 
-void __cdecl Load_NetConstStringSource(DBStreamStart param_1)
+void __cdecl Load_NetConstStringSource(DBStreamStart streamStart)
 
 {
-  Load_Stream(param_1,varNetConstStringSource,4);
+  Load_Stream(streamStart,varNetConstStringSource,4);
   return;
 }
 
@@ -2370,10 +2370,10 @@ void __cdecl Load_ProcessStructLayout_ParticleScriptedInputNodeEmitterDisable(vo
 // 14077B410  Load_ScriptBundleAlign  (db_generated/load/impl/archive_impl_bg_script_bundle_db.h:295)
 // global varScriptBundleAlign 148db47c8 HighGlobal int * (8)
 
-void __cdecl Load_ScriptBundleAlign(DBStreamStart param_1)
+void __cdecl Load_ScriptBundleAlign(DBStreamStart streamStart)
 
 {
-  Load_Stream(param_1,varScriptBundleAlign,4);
+  Load_Stream(streamStart,varScriptBundleAlign,4);
   return;
 }
 
@@ -2393,10 +2393,10 @@ char * __cdecl AllocLoad_alignHavokFXShapeData_t(void)
 // 14077FC80  Load_alignHavokLibraryData_tArray  (db_generated/load/impl/archive_impl_physicslibrary_db.h:299)
 // global varalignHavokLibraryData_t 148db48b0 HighGlobal char * (8)
 
-void __cdecl Load_alignHavokLibraryData_tArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_alignHavokLibraryData_tArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Load_Stream(param_1,varalignHavokLibraryData_t,param_2);
+  Load_Stream(streamStart,varalignHavokLibraryData_t,count);
   return;
 }
 
@@ -2498,10 +2498,10 @@ void __cdecl Load_ProcessStructLayout_ParticleScriptedInputNodeDef(void)
 // 14077FBA0  Load_alignHavokFXShapeData_tArray  (db_generated/load/impl/archive_impl_physicsfxshape_db.h:307)
 // global varalignHavokFXShapeData_t 148db4890 HighGlobal char * (8)
 
-void __cdecl Load_alignHavokFXShapeData_tArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_alignHavokFXShapeData_tArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Load_Stream(param_1,varalignHavokFXShapeData_t,param_2);
+  Load_Stream(streamStart,varalignHavokFXShapeData_t,count);
   return;
 }
 
@@ -2515,7 +2515,7 @@ void __cdecl Load_alignHavokFXShapeData_tArray(DBStreamStart param_1,ulong64 par
 // ptradd PTRSUB 148db4870 16 1
 // ptradd PTRSUB 148db4870 8 1
 
-void __cdecl Load_SoundBankListDefStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_SoundBankListDefStream(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
@@ -2523,13 +2523,13 @@ void __cdecl Load_SoundBankListDefStream(DBStreamStart param_1,ulong64 param_2)
   SoundBankListDef *pSVar3;
   uint *puVar4;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_bg_soundbanklist_db.h"
                        ,0x136,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     DB_PatchMem_PushAsset(0x6a,varSoundBankListDef);
@@ -2562,7 +2562,7 @@ void __cdecl Load_SoundBankListDefStream(DBStreamStart param_1,ulong64 param_2)
 LAB_14077cfcf:
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varSoundBankListDef = (SoundBankListDef *)g_streamPosGlob.pos;
   } while( true );
 }
@@ -2622,12 +2622,12 @@ void __cdecl Load_ProcessStructLayout_NativeScriptPatchFile(void)
 // global varXAnimPartsPtr 148db39c8 HighGlobal XAnimParts * * (8)
 // ptradd PTRSUB 148db4650 0 1
 
-void __cdecl Load_BlendSpace2DAnimEntry(DBStreamStart param_1)
+void __cdecl Load_BlendSpace2DAnimEntry(DBStreamStart streamStart)
 
 {
   XAnimParts **ppXVar1;
   
-  Load_Stream(param_1,varBlendSpace2DAnimEntry,0x10);
+  Load_Stream(streamStart,varBlendSpace2DAnimEntry,0x10);
   ppXVar1 = varXAnimPartsPtr;
   varXAnimPartsPtr = &varBlendSpace2DAnimEntry->anim;
   Load_XAnimPartsPtr(NotAtStart);
@@ -2641,10 +2641,10 @@ void __cdecl Load_BlendSpace2DAnimEntry(DBStreamStart param_1)
 
 /* WARNING: Enum "NetConstStringSource": Some values do not have unique names */
 
-void __cdecl Load_NetConstStringSourceArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_NetConstStringSourceArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Load_Stream(param_1,varNetConstStringSource,param_2 * 4);
+  Load_Stream(streamStart,varNetConstStringSource,count * 4);
   return;
 }
 
@@ -2653,11 +2653,11 @@ void __cdecl Load_NetConstStringSourceArray(DBStreamStart param_1,ulong64 param_
 // global varXAnimCurveType unique:1000007c HighGlobal XAnimCurveType * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Load_XAnimCurveTypeStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_XAnimCurveTypeStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varXAnimCurveType,1);
       varXAnimCurveType = g_streamPosGlob.pos;
     }
@@ -2672,10 +2672,10 @@ void __cdecl Load_XAnimCurveTypeStream(DBStreamStart param_1,ulong64 param_2)
 // 14077B430  Load_ScriptBundleAlignArray  (db_generated/load/impl/archive_impl_bg_script_bundle_db.h:315)
 // global varScriptBundleAlign 148db47c8 HighGlobal int * (8)
 
-void __cdecl Load_ScriptBundleAlignArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_ScriptBundleAlignArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Load_Stream(param_1,varScriptBundleAlign,param_2 * 4);
+  Load_Stream(streamStart,varScriptBundleAlign,count * 4);
   return;
 }
 
@@ -2685,17 +2685,17 @@ void __cdecl Load_ScriptBundleAlignArray(DBStreamStart param_1,ulong64 param_2)
 // global varSoundBankListDef 148db4870 HighGlobal SoundBankListDef * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Load_SoundBankListDefPtr(DBStreamStart param_1)
+void __cdecl Load_SoundBankListDefPtr(DBStreamStart streamStart)
 
 {
   SoundBankListDef *pSVar1;
   SoundBankListDef *pSVar2;
-  SoundBankListDef **ppSVar3;
-  uchar *puVar4;
+  SoundBankListDef **soundBankListDef;
+  uchar *puVar3;
   
-  Load_Stream(param_1,varSoundBankListDefPtr,8);
+  Load_Stream(streamStart,varSoundBankListDefPtr,8);
   DB_PushStreamPos(1);
-  ppSVar3 = varSoundBankListDefPtr;
+  soundBankListDef = varSoundBankListDefPtr;
   pSVar1 = *varSoundBankListDefPtr;
   if (pSVar1 != (SoundBankListDef *)0x0) {
     if (pSVar1 == (SoundBankListDef *)0xffffffffffffffff) {
@@ -2710,17 +2710,17 @@ void __cdecl Load_SoundBankListDefPtr(DBStreamStart param_1)
     pSVar2 = varSoundBankListDef;
     DB_PatchMem_FixStreamAlignment(7);
     DB_CheckCanIncStreamPos(0);
-    puVar4 = (uchar *)0x0;
-    *ppSVar3 = (SoundBankListDef *)g_streamPosGlob.pos;
+    puVar3 = (uchar *)0x0;
+    *soundBankListDef = (SoundBankListDef *)g_streamPosGlob.pos;
     varSoundBankListDef = (SoundBankListDef *)g_streamPosGlob.pos;
     if (pSVar1 == (SoundBankListDef *)0xfffffffffffffffd) {
-      puVar4 = DB_InsertPointer();
+      puVar3 = DB_InsertPointer();
     }
     Load_SoundBankListDef(AtStart);
-    Load_SoundBankListDefAsset(ppSVar3);
+    Load_SoundBankListDefAsset(soundBankListDef);
     varSoundBankListDef = pSVar2;
-    if (puVar4 != (uchar *)0x0) {
-      *(SoundBankListDef **)puVar4 = *ppSVar3;
+    if (puVar3 != (uchar *)0x0) {
+      *(SoundBankListDef **)puVar3 = *soundBankListDef;
     }
     if (pSVar1 == (SoundBankListDef *)0xffffffffffffffff) {
       DB_PopSharedData();
@@ -2735,11 +2735,11 @@ void __cdecl Load_SoundBankListDefPtr(DBStreamStart param_1)
 // global varalignHavokLibraryData_t unique:1000007c HighGlobal char * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Load_alignHavokLibraryData_tStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_alignHavokLibraryData_tStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varalignHavokLibraryData_t,1);
       varalignHavokLibraryData_t = (char *)g_streamPosGlob.pos;
     }
@@ -2754,10 +2754,10 @@ void __cdecl Load_alignHavokLibraryData_tStream(DBStreamStart param_1,ulong64 pa
 // 14077E240  Load_VectorFieldType  (db_generated/load/impl/archive_impl_cg_vectorfield_db.h:324)
 // global varVectorFieldType 148db46e0 HighGlobal VectorFieldType * (8)
 
-void __cdecl Load_VectorFieldType(DBStreamStart param_1)
+void __cdecl Load_VectorFieldType(DBStreamStart streamStart)
 
 {
-  Load_Stream(param_1,varVectorFieldType,4);
+  Load_Stream(streamStart,varVectorFieldType,4);
   return;
 }
 
@@ -2765,10 +2765,10 @@ void __cdecl Load_VectorFieldType(DBStreamStart param_1)
 // 14077F3A0  Load_XAnimCurveControlPoint  (db_generated/load/impl/archive_impl_xanim_curve_db.h:325)
 // global varXAnimCurveControlPoint 148db4748 HighGlobal XAnimCurveControlPoint * (8)
 
-void __cdecl Load_XAnimCurveControlPoint(DBStreamStart param_1)
+void __cdecl Load_XAnimCurveControlPoint(DBStreamStart streamStart)
 
 {
-  Load_Stream(param_1,varXAnimCurveControlPoint,0xc);
+  Load_Stream(streamStart,varXAnimCurveControlPoint,0xc);
   return;
 }
 
@@ -2839,11 +2839,11 @@ void __cdecl Load_ProcessStructLayout_LeaderboardDef(void)
 // global varalignHavokFXShapeData_t unique:1000007c HighGlobal char * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Load_alignHavokFXShapeData_tStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_alignHavokFXShapeData_tStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varalignHavokFXShapeData_t,1);
       varalignHavokFXShapeData_t = (char *)g_streamPosGlob.pos;
     }
@@ -2870,10 +2870,10 @@ VectorFieldType * __cdecl AllocLoad_VectorFieldType(void)
 // 14076E5F0  Load_ParticleStringHash  (db_generated/load/impl/archive_impl_particlescriptedinputdb.h:334)
 // global varParticleStringHash 148db4560 HighGlobal ParticleStringHash * (8)
 
-void __cdecl Load_ParticleStringHash(DBStreamStart param_1)
+void __cdecl Load_ParticleStringHash(DBStreamStart streamStart)
 
 {
-  Load_Stream(param_1,varParticleStringHash,4);
+  Load_Stream(streamStart,varParticleStringHash,4);
   return;
 }
 
@@ -2887,7 +2887,7 @@ void __cdecl Load_ParticleStringHash(DBStreamStart param_1)
 // ptradd PTRSUB 148db48e8 16 1
 // ptradd PTRSUB 148db48e8 12 1
 
-void __cdecl Load_PhysicsLibrary(DBStreamStart param_1)
+void __cdecl Load_PhysicsLibrary(DBStreamStart streamStart)
 
 {
   char **ppcVar1;
@@ -2895,7 +2895,7 @@ void __cdecl Load_PhysicsLibrary(DBStreamStart param_1)
   PhysicsLibrary *pPVar3;
   
   DB_PatchMem_PushAsset(0,varPhysicsLibrary);
-  Load_Stream(param_1,varPhysicsLibrary,0x18);
+  Load_Stream(streamStart,varPhysicsLibrary,0x18);
   DB_PushStreamPos(8);
   ppcVar1 = varXString;
   varXString = &varPhysicsLibrary->name;
@@ -2923,11 +2923,11 @@ void __cdecl Load_PhysicsLibrary(DBStreamStart param_1)
 
 /* WARNING: Enum "NetConstStringSource": Some values do not have unique names */
 
-void __cdecl Load_NetConstStringSourceStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_NetConstStringSourceStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varNetConstStringSource,4);
       varNetConstStringSource = (NetConstStringSource *)g_streamPosGlob.pos;
     }
@@ -2943,11 +2943,11 @@ void __cdecl Load_NetConstStringSourceStream(DBStreamStart param_1,ulong64 param
 // global varScriptBundleAlign unique:1000007c HighGlobal int * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Load_ScriptBundleAlignStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_ScriptBundleAlignStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varScriptBundleAlign,4);
       varScriptBundleAlign = (int *)g_streamPosGlob.pos;
     }
@@ -2969,7 +2969,7 @@ void __cdecl Load_ScriptBundleAlignStream(DBStreamStart param_1,ulong64 param_2)
 // ptradd PTRSUB 148db48d8 8 1
 // ptradd PTRSUB 148db48d8 24 1
 
-void __cdecl Load_PhysicsFXShape(DBStreamStart param_1)
+void __cdecl Load_PhysicsFXShape(DBStreamStart streamStart)
 
 {
   char *pcVar1;
@@ -2977,7 +2977,7 @@ void __cdecl Load_PhysicsFXShape(DBStreamStart param_1)
   char **ppcVar3;
   
   DB_PatchMem_PushAsset(5,varPhysicsFXShape);
-  Load_Stream(param_1,varPhysicsFXShape,0x30);
+  Load_Stream(streamStart,varPhysicsFXShape,0x30);
   DB_PushStreamPos(8);
   ppcVar3 = varXString;
   varXString = &varPhysicsFXShape->name;
@@ -3006,10 +3006,10 @@ void __cdecl Load_PhysicsFXShape(DBStreamStart param_1)
 // 14077E260  Load_VectorFieldTypeArray  (db_generated/load/impl/archive_impl_cg_vectorfield_db.h:344)
 // global varVectorFieldType 148db46e0 HighGlobal VectorFieldType * (8)
 
-void __cdecl Load_VectorFieldTypeArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_VectorFieldTypeArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Load_Stream(param_1,varVectorFieldType,param_2 * 4);
+  Load_Stream(streamStart,varVectorFieldType,count * 4);
   return;
 }
 
@@ -3024,7 +3024,7 @@ void __cdecl Load_VectorFieldTypeArray(DBStreamStart param_1,ulong64 param_2)
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 /* WARNING: Enum "NetConstStringSource": Some values do not have unique names */
 
-void __cdecl Load_NetConstStrings(DBStreamStart param_1)
+void __cdecl Load_NetConstStrings(DBStreamStart streamStart)
 
 {
   char **ppcVar1;
@@ -3032,7 +3032,7 @@ void __cdecl Load_NetConstStrings(DBStreamStart param_1)
   char **ppcVar3;
   
   DB_PatchMem_PushAsset(0x39,varNetConstStrings);
-  Load_Stream(param_1,varNetConstStrings,0x20);
+  Load_Stream(streamStart,varNetConstStrings,0x20);
   DB_PushStreamPos(8);
   ppcVar1 = varXString;
   varXString = &varNetConstStrings->name;
@@ -3077,7 +3077,7 @@ LAB_14076d7bf:
 // ptradd PTRSUB 148db47d0 32 1
 // ptradd PTRSUB 148db47d0 24 1
 
-void __cdecl Load_ScriptBundle(DBStreamStart param_1)
+void __cdecl Load_ScriptBundle(DBStreamStart streamStart)
 
 {
   char *pcVar1;
@@ -3086,7 +3086,7 @@ void __cdecl Load_ScriptBundle(DBStreamStart param_1)
   ScriptBundle *pSVar4;
   
   DB_PatchMem_PushAsset(0x5c,varScriptBundle);
-  Load_Stream(param_1,varScriptBundle,0x28);
+  Load_Stream(streamStart,varScriptBundle,0x28);
   DB_PushStreamPos(8);
   ppcVar2 = varXString;
   varXString = &varScriptBundle->name;
@@ -3149,10 +3149,10 @@ LbVrColumnDef * __cdecl AllocLoad_LbVrColumnDef(void)
 // 14076AE00  Load_G_GlassPiece  (db_generated/load/impl/archive_impl_g_glass_db.h:356)
 // global varG_GlassPiece 148db4620 HighGlobal G_GlassPiece * (8)
 
-void __cdecl Load_G_GlassPiece(DBStreamStart param_1)
+void __cdecl Load_G_GlassPiece(DBStreamStart streamStart)
 
 {
-  Load_Stream(param_1,varG_GlassPiece,0xc);
+  Load_Stream(streamStart,varG_GlassPiece,0xc);
   return;
 }
 
@@ -3211,21 +3211,21 @@ ParticleStringHash * __cdecl AllocLoad_ParticleStringHash(void)
 // global varXString 148db2610 HighGlobal char * * (8)
 // ptradd PTRSUB 148db4840 0 1
 
-void __cdecl Load_LbVrColumnDefArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_LbVrColumnDefArray(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
-  LbVrColumnDef *pLVar2;
+  LbVrColumnDef *ptr;
   
-  Load_Stream(param_1,varLbVrColumnDef,param_2 * 0x18);
-  pLVar2 = varLbVrColumnDef;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varLbVrColumnDef = pLVar2;
-    Load_Stream(NotAtStart,pLVar2,0x18);
+  Load_Stream(streamStart,varLbVrColumnDef,count * 0x18);
+  ptr = varLbVrColumnDef;
+  for (; count != 0; count = count - 1) {
+    varLbVrColumnDef = ptr;
+    Load_Stream(NotAtStart,ptr,0x18);
     ppcVar1 = varXString;
     varXString = &varLbVrColumnDef->name;
     Load_XString(NotAtStart);
-    pLVar2 = pLVar2 + 1;
+    ptr = ptr + 1;
     varXString = ppcVar1;
   }
   return;
@@ -3266,11 +3266,11 @@ void __cdecl Load_ProcessStructLayout_CoverSelectorPtr(void)
 // global varVectorFieldType unique:1000007c HighGlobal VectorFieldType * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Load_VectorFieldTypeStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_VectorFieldTypeStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varVectorFieldType,4);
       varVectorFieldType = (VectorFieldType *)g_streamPosGlob.pos;
     }
@@ -3289,14 +3289,14 @@ void __cdecl Load_VectorFieldTypeStream(DBStreamStart param_1,ulong64 param_2)
 // ptradd PTRSUB 148db4820 0 1
 // ptradd PTRSUB 148db4820 8 1
 
-void __cdecl Load_EnemySelector(DBStreamStart param_1)
+void __cdecl Load_EnemySelector(DBStreamStart streamStart)
 
 {
   scr_string_t *psVar1;
   char **ppcVar2;
   
   DB_PatchMem_PushAsset(0x55,varEnemySelector);
-  Load_Stream(param_1,varEnemySelector,0x70);
+  Load_Stream(streamStart,varEnemySelector,0x70);
   DB_PushStreamPos(8);
   ppcVar2 = varXString;
   varXString = &varEnemySelector->name;
@@ -3315,10 +3315,10 @@ void __cdecl Load_EnemySelector(DBStreamStart param_1)
 // 14076E610  Load_ParticleStringHashArray  (db_generated/load/impl/archive_impl_particlescriptedinputdb.h:376)
 // global varParticleStringHash 148db4560 HighGlobal ParticleStringHash * (8)
 
-void __cdecl Load_ParticleStringHashArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_ParticleStringHashArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Load_Stream(param_1,varParticleStringHash,param_2 * 4);
+  Load_Stream(streamStart,varParticleStringHash,count * 4);
   return;
 }
 
@@ -3328,21 +3328,21 @@ void __cdecl Load_ParticleStringHashArray(DBStreamStart param_1,ulong64 param_2)
 // global varXAnimPartsPtr 148db39c8 HighGlobal XAnimParts * * (8)
 // ptradd PTRSUB 148db4650 0 1
 
-void __cdecl Load_BlendSpace2DAnimEntryArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_BlendSpace2DAnimEntryArray(DBStreamStart streamStart,ulong64 count)
 
 {
   XAnimParts **ppXVar1;
-  BlendSpace2DAnimEntry *pBVar2;
+  BlendSpace2DAnimEntry *ptr;
   
-  Load_Stream(param_1,varBlendSpace2DAnimEntry,param_2 << 4);
-  pBVar2 = varBlendSpace2DAnimEntry;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varBlendSpace2DAnimEntry = pBVar2;
-    Load_Stream(NotAtStart,pBVar2,0x10);
+  Load_Stream(streamStart,varBlendSpace2DAnimEntry,count << 4);
+  ptr = varBlendSpace2DAnimEntry;
+  for (; count != 0; count = count - 1) {
+    varBlendSpace2DAnimEntry = ptr;
+    Load_Stream(NotAtStart,ptr,0x10);
     ppXVar1 = varXAnimPartsPtr;
     varXAnimPartsPtr = &varBlendSpace2DAnimEntry->anim;
     Load_XAnimPartsPtr(NotAtStart);
-    pBVar2 = pBVar2 + 1;
+    ptr = ptr + 1;
     varXAnimPartsPtr = ppXVar1;
   }
   return;
@@ -3357,14 +3357,14 @@ void __cdecl Load_BlendSpace2DAnimEntryArray(DBStreamStart param_1,ulong64 param
 // ptradd PTRSUB 148db46e8 44 1
 // ptradd PTRSUB 148db46e8 44 1
 
-void __cdecl Load_VectorSubField(DBStreamStart param_1)
+void __cdecl Load_VectorSubField(DBStreamStart streamStart)
 
 {
   vec4_t *pvVar1;
   VectorSubField *pVVar2;
   vec4_t *pvVar3;
   
-  Load_Stream(param_1,varVectorSubField,0x50);
+  Load_Stream(streamStart,varVectorSubField,0x50);
   pVVar2 = varVectorSubField;
   pvVar3 = varVectorSubField->linearData;
   if (pvVar3 != (vec4_t *)0x0) {
@@ -3396,13 +3396,13 @@ void __cdecl Load_VectorSubField(DBStreamStart param_1)
 // global varXString 148db2610 HighGlobal char * * (8)
 // ptradd PTRSUB 148db4680 0 1
 
-void __cdecl Load_RumbleGraph(DBStreamStart param_1)
+void __cdecl Load_RumbleGraph(DBStreamStart streamStart)
 
 {
   char **ppcVar1;
   
   DB_PatchMem_PushAsset(0x48,varRumbleGraph);
-  Load_Stream(param_1,varRumbleGraph,0x90);
+  Load_Stream(streamStart,varRumbleGraph,0x90);
   DB_PushStreamPos(8);
   ppcVar1 = varXString;
   varXString = &varRumbleGraph->name;
@@ -3425,7 +3425,7 @@ void __cdecl Load_RumbleGraph(DBStreamStart param_1)
 // ptradd PTRSUB 148db45d0 32 1
 // ptradd PTRSUB 148db45d0 16 1
 
-void __cdecl Load_ScriptFile(DBStreamStart param_1)
+void __cdecl Load_ScriptFile(DBStreamStart streamStart)
 
 {
   uchar *puVar1;
@@ -3434,7 +3434,7 @@ void __cdecl Load_ScriptFile(DBStreamStart param_1)
   ScriptFile *pSVar4;
   
   DB_PatchMem_PushAsset(0x30,varScriptFile);
-  Load_Stream(param_1,varScriptFile,0x28);
+  Load_Stream(streamStart,varScriptFile,0x28);
   DB_PushStreamPos(8);
   ppcVar3 = varXString;
   varXString = &varScriptFile->name;
@@ -3473,14 +3473,14 @@ void __cdecl Load_ScriptFile(DBStreamStart param_1)
 // ptradd PTRSUB 148db4800 0 1
 // ptradd PTRSUB 148db4800 8 1
 
-void __cdecl Load_CoverSelector(DBStreamStart param_1)
+void __cdecl Load_CoverSelector(DBStreamStart streamStart)
 
 {
   scr_string_t *psVar1;
   char **ppcVar2;
   
   DB_PatchMem_PushAsset(0x54,varCoverSelector);
-  Load_Stream(param_1,varCoverSelector,0x78);
+  Load_Stream(streamStart,varCoverSelector,0x78);
   DB_PushStreamPos(8);
   ppcVar2 = varXString;
   varXString = &varCoverSelector->name;
@@ -3502,13 +3502,13 @@ void __cdecl Load_CoverSelector(DBStreamStart param_1)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 // ptradd PTRSUB 148db4840 0 1
 
-void __cdecl Load_LbVrColumnDefStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_LbVrColumnDefStream(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
   
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varLbVrColumnDef,0x18);
       ppcVar1 = varXString;
       varXString = &varLbVrColumnDef->name;
@@ -3528,11 +3528,11 @@ void __cdecl Load_LbVrColumnDefStream(DBStreamStart param_1,ulong64 param_2)
 // global varParticleStringHash unique:1000007c HighGlobal ParticleStringHash * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Load_ParticleStringHashStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_ParticleStringHashStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varParticleStringHash,4);
       varParticleStringHash = (ParticleStringHash *)g_streamPosGlob.pos;
     }
@@ -3569,13 +3569,13 @@ void __cdecl Load_ProcessStructLayout_SpaceshipTargetDefPtr(void)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 // ptradd PTRSUB 148db4650 0 1
 
-void __cdecl Load_BlendSpace2DAnimEntryStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_BlendSpace2DAnimEntryStream(DBStreamStart streamStart,ulong64 count)
 
 {
   XAnimParts **ppXVar1;
   
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varBlendSpace2DAnimEntry,0x10);
       ppXVar1 = varXAnimPartsPtr;
       varXAnimPartsPtr = &varBlendSpace2DAnimEntry->anim;
@@ -3602,17 +3602,17 @@ void __cdecl Load_BlendSpace2DAnimEntryStream(DBStreamStart param_1,ulong64 para
 // ptradd PTRSUB 148db4848 32 1
 // ptradd PTRSUB 148db4840 0 1
 
-void __cdecl Load_VirtualLeaderboardDef(DBStreamStart param_1)
+void __cdecl Load_VirtualLeaderboardDef(DBStreamStart streamStart)
 
 {
   char **ppcVar1;
   LbVrColumnDef *pLVar2;
   VirtualLeaderboardDef *pVVar3;
   longlong lVar4;
-  LbVrColumnDef *pLVar5;
+  LbVrColumnDef *ptr;
   
   DB_PatchMem_PushAsset(0x34,varVirtualLeaderboardDef);
-  Load_Stream(param_1,varVirtualLeaderboardDef,0x30);
+  Load_Stream(streamStart,varVirtualLeaderboardDef,0x30);
   DB_PushStreamPos(8);
   ppcVar1 = varXString;
   varXString = &varVirtualLeaderboardDef->name;
@@ -3629,14 +3629,14 @@ void __cdecl Load_VirtualLeaderboardDef(DBStreamStart param_1)
     varLbVrColumnDef = (LbVrColumnDef *)g_streamPosGlob.pos;
     lVar4 = (longlong)varVirtualLeaderboardDef->columnCount;
     Load_Stream(AtStart,g_streamPosGlob.pos,lVar4 * 0x18);
-    pLVar5 = varLbVrColumnDef;
+    ptr = varLbVrColumnDef;
     for (; lVar4 != 0; lVar4 = lVar4 + -1) {
-      varLbVrColumnDef = pLVar5;
-      Load_Stream(NotAtStart,pLVar5,0x18);
+      varLbVrColumnDef = ptr;
+      Load_Stream(NotAtStart,ptr,0x18);
       ppcVar1 = varXString;
       varXString = &varLbVrColumnDef->name;
       Load_XString(NotAtStart);
-      pLVar5 = pLVar5 + 1;
+      ptr = ptr + 1;
       varXString = ppcVar1;
     }
   }
@@ -3676,25 +3676,25 @@ XAnimCurveControlPoint * __cdecl AllocLoad_XAnimCurveControlPoint(void)
 // global varSoundBankListDef 148db4870 HighGlobal SoundBankListDef * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Load_SoundBankListDefPtrArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_SoundBankListDefPtrArray(DBStreamStart streamStart,ulong64 count)
 
 {
   SoundBankListDef *pSVar1;
   SoundBankListDef *pSVar2;
-  SoundBankListDef **ppSVar3;
-  uchar *puVar4;
-  SoundBankListDef **ppSVar5;
+  SoundBankListDef **soundBankListDef;
+  uchar *puVar3;
+  SoundBankListDef **ptr;
   
-  Load_Stream(param_1,varSoundBankListDefPtr,param_2 * 8);
-  ppSVar5 = varSoundBankListDefPtr;
+  Load_Stream(streamStart,varSoundBankListDefPtr,count * 8);
+  ptr = varSoundBankListDefPtr;
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
-    varSoundBankListDefPtr = ppSVar5;
-    Load_Stream(NotAtStart,ppSVar5,8);
+    varSoundBankListDefPtr = ptr;
+    Load_Stream(NotAtStart,ptr,8);
     DB_PushStreamPos(1);
-    ppSVar3 = varSoundBankListDefPtr;
+    soundBankListDef = varSoundBankListDefPtr;
     pSVar1 = *varSoundBankListDefPtr;
     if (pSVar1 != (SoundBankListDef *)0x0) {
       if (pSVar1 == (SoundBankListDef *)0xffffffffffffffff) {
@@ -3708,17 +3708,17 @@ void __cdecl Load_SoundBankListDefPtrArray(DBStreamStart param_1,ulong64 param_2
       pSVar2 = varSoundBankListDef;
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      puVar4 = (uchar *)0x0;
-      *ppSVar3 = (SoundBankListDef *)g_streamPosGlob.pos;
+      puVar3 = (uchar *)0x0;
+      *soundBankListDef = (SoundBankListDef *)g_streamPosGlob.pos;
       varSoundBankListDef = (SoundBankListDef *)g_streamPosGlob.pos;
       if (pSVar1 == (SoundBankListDef *)0xfffffffffffffffd) {
-        puVar4 = DB_InsertPointer();
+        puVar3 = DB_InsertPointer();
       }
       Load_SoundBankListDef(AtStart);
-      Load_SoundBankListDefAsset(ppSVar3);
+      Load_SoundBankListDefAsset(soundBankListDef);
       varSoundBankListDef = pSVar2;
-      if (puVar4 != (uchar *)0x0) {
-        *(SoundBankListDef **)puVar4 = *ppSVar3;
+      if (puVar3 != (uchar *)0x0) {
+        *(SoundBankListDef **)puVar3 = *soundBankListDef;
       }
       if (pSVar1 == (SoundBankListDef *)0xffffffffffffffff) {
         DB_PopSharedData();
@@ -3726,8 +3726,8 @@ void __cdecl Load_SoundBankListDefPtrArray(DBStreamStart param_1,ulong64 param_2
     }
 LAB_14077cc76:
     DB_PopStreamPos();
-    ppSVar5 = ppSVar5 + 1;
-    param_2 = param_2 - 1;
+    ptr = ptr + 1;
+    count = count - 1;
   } while( true );
 }
 
@@ -3735,10 +3735,10 @@ LAB_14077cc76:
 // 14076DFE0  Load_ParticleScriptedInputKey  (db_generated/load/impl/archive_impl_particlescriptedinputdb.h:411)
 // global varParticleScriptedInputKey 148db4568 HighGlobal ParticleScriptedInputKey * (8)
 
-void __cdecl Load_ParticleScriptedInputKey(DBStreamStart param_1)
+void __cdecl Load_ParticleScriptedInputKey(DBStreamStart streamStart)
 
 {
-  Load_Stream(param_1,varParticleScriptedInputKey,4);
+  Load_Stream(streamStart,varParticleScriptedInputKey,4);
   return;
 }
 
@@ -3757,7 +3757,7 @@ void __cdecl Load_ParticleScriptedInputKey(DBStreamStart param_1)
 // ptradd PTRSUB 148db4658 40 1
 // ptradd PTRSUB 148db4658 48 1
 
-void __cdecl Load_BlendSpace2DDef(DBStreamStart param_1)
+void __cdecl Load_BlendSpace2DDef(DBStreamStart streamStart)
 
 {
   uint uVar1;
@@ -3769,10 +3769,10 @@ void __cdecl Load_BlendSpace2DDef(DBStreamStart param_1)
   BlendSpace2DAnimEntry *pBVar7;
   uint *puVar8;
   ulonglong uVar9;
-  BlendSpace2DAnimEntry *pBVar10;
+  BlendSpace2DAnimEntry *ptr;
   
   DB_PatchMem_PushAsset(0x5d,varBlendSpace2DDef);
-  Load_Stream(param_1,varBlendSpace2DDef,0x40);
+  Load_Stream(streamStart,varBlendSpace2DDef,0x40);
   DB_PushStreamPos(8);
   ppcVar3 = varXString;
   varXString = &varBlendSpace2DDef->name;
@@ -3796,14 +3796,14 @@ void __cdecl Load_BlendSpace2DDef(DBStreamStart param_1)
     varBlendSpace2DAnimEntry = (BlendSpace2DAnimEntry *)g_streamPosGlob.pos;
     uVar1 = varBlendSpace2DDef->numAnimEntries;
     Load_Stream(AtStart,g_streamPosGlob.pos,(ulonglong)uVar1 << 4);
-    pBVar10 = varBlendSpace2DAnimEntry;
+    ptr = varBlendSpace2DAnimEntry;
     for (uVar9 = (ulonglong)uVar1; uVar9 != 0; uVar9 = uVar9 - 1) {
-      varBlendSpace2DAnimEntry = pBVar10;
-      Load_Stream(NotAtStart,pBVar10,0x10);
+      varBlendSpace2DAnimEntry = ptr;
+      Load_Stream(NotAtStart,ptr,0x10);
       ppXVar4 = varXAnimPartsPtr;
       varXAnimPartsPtr = &varBlendSpace2DAnimEntry->anim;
       Load_XAnimPartsPtr(NotAtStart);
-      pBVar10 = pBVar10 + 1;
+      ptr = ptr + 1;
       varXAnimPartsPtr = ppXVar4;
     }
     varBlendSpace2DAnimEntry = pBVar5;
@@ -3842,10 +3842,10 @@ LAB_140768a59:
 // 14077F3C0  Load_XAnimCurveControlPointArray  (db_generated/load/impl/archive_impl_xanim_curve_db.h:413)
 // global varXAnimCurveControlPoint 148db4748 HighGlobal XAnimCurveControlPoint * (8)
 
-void __cdecl Load_XAnimCurveControlPointArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_XAnimCurveControlPointArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Load_Stream(param_1,varXAnimCurveControlPoint,param_2 * 0xc);
+  Load_Stream(streamStart,varXAnimCurveControlPoint,count * 0xc);
   return;
 }
 
@@ -3857,14 +3857,14 @@ void __cdecl Load_XAnimCurveControlPointArray(DBStreamStart param_1,ulong64 para
 // ptradd PTRSUB 148db4720 0 1
 // ptradd PTRSUB 148db4720 8 1
 
-void __cdecl Load_SpaceshipTargetDef(DBStreamStart param_1)
+void __cdecl Load_SpaceshipTargetDef(DBStreamStart streamStart)
 
 {
   scr_string_t *psVar1;
   char **ppcVar2;
   
   DB_PatchMem_PushAsset(0x46,varSpaceshipTargetDef);
-  Load_Stream(param_1,varSpaceshipTargetDef,0x88);
+  Load_Stream(streamStart,varSpaceshipTargetDef,0x88);
   DB_PushStreamPos(8);
   ppcVar2 = varXString;
   varXString = &varSpaceshipTargetDef->name;
@@ -3903,26 +3903,26 @@ void __cdecl Load_ProcessStructLayout_LeaderboardDefPtr(void)
 // global varSoundBankListDef 148db4870 HighGlobal SoundBankListDef * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Load_SoundBankListDefPtrStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_SoundBankListDefPtrStream(DBStreamStart streamStart,ulong64 count)
 
 {
   SoundBankListDef *pSVar1;
   SoundBankListDef *pSVar2;
-  SoundBankListDef **ppSVar3;
-  uchar *puVar4;
+  SoundBankListDef **soundBankListDef;
+  uchar *puVar3;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_bg_soundbanklist_db.h"
                        ,0x1b2,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     Load_Stream(AtStart,varSoundBankListDefPtr,8);
     DB_PushStreamPos(1);
-    ppSVar3 = varSoundBankListDefPtr;
+    soundBankListDef = varSoundBankListDefPtr;
     pSVar1 = *varSoundBankListDefPtr;
     if (pSVar1 != (SoundBankListDef *)0x0) {
       if (pSVar1 == (SoundBankListDef *)0xffffffffffffffff) {
@@ -3936,17 +3936,17 @@ void __cdecl Load_SoundBankListDefPtrStream(DBStreamStart param_1,ulong64 param_
       pSVar2 = varSoundBankListDef;
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      puVar4 = (uchar *)0x0;
-      *ppSVar3 = (SoundBankListDef *)g_streamPosGlob.pos;
+      puVar3 = (uchar *)0x0;
+      *soundBankListDef = (SoundBankListDef *)g_streamPosGlob.pos;
       varSoundBankListDef = (SoundBankListDef *)g_streamPosGlob.pos;
       if (pSVar1 == (SoundBankListDef *)0xfffffffffffffffd) {
-        puVar4 = DB_InsertPointer();
+        puVar3 = DB_InsertPointer();
       }
       Load_SoundBankListDef(AtStart);
-      Load_SoundBankListDefAsset(ppSVar3);
+      Load_SoundBankListDefAsset(soundBankListDef);
       varSoundBankListDef = pSVar2;
-      if (puVar4 != (uchar *)0x0) {
-        *(SoundBankListDef **)puVar4 = *ppSVar3;
+      if (puVar3 != (uchar *)0x0) {
+        *(SoundBankListDef **)puVar3 = *soundBankListDef;
       }
       if (pSVar1 == (SoundBankListDef *)0xffffffffffffffff) {
         DB_PopSharedData();
@@ -3954,7 +3954,7 @@ void __cdecl Load_SoundBankListDefPtrStream(DBStreamStart param_1,ulong64 param_
     }
 LAB_14077ce23:
     DB_PopStreamPos();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varSoundBankListDefPtr = (SoundBankListDef **)g_streamPosGlob.pos;
   } while( true );
 }
@@ -3964,11 +3964,11 @@ LAB_14077ce23:
 // global varXAnimCurveControlPoint unique:1000007c HighGlobal XAnimCurveControlPoint * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Load_XAnimCurveControlPointStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_XAnimCurveControlPointStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varXAnimCurveControlPoint,0xc);
       varXAnimCurveControlPoint = (XAnimCurveControlPoint *)g_streamPosGlob.pos;
     }
@@ -4001,7 +4001,7 @@ ParticleScriptedInputKey * __cdecl AllocLoad_ParticleScriptedInputKey(void)
 // ptradd PTRSUB 148db4870 16 1
 // ptradd PTRSUB 148db4870 8 1
 
-void __cdecl Postload_SoundBankListDef(DBStreamStart param_1)
+void __cdecl Postload_SoundBankListDef(DBStreamStart streamStart)
 
 {
   char **ppcVar1;
@@ -4010,10 +4010,10 @@ void __cdecl Postload_SoundBankListDef(DBStreamStart param_1)
   uint *puVar4;
   
   DB_PatchMem_PostLoad_PushAsset(0x6a,varSoundBankListDef);
-  if (param_1 != (varSoundBankListDef != (SoundBankListDef *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varSoundBankListDef,0x18);
+  if (streamStart != (varSoundBankListDef != (SoundBankListDef *)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varSoundBankListDef,0x18);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(0x18);
   }
   DB_PushStreamPos(8);
@@ -4057,7 +4057,7 @@ LAB_14078cb6f:
 // ptradd PTRSUB 148db4750 8 1
 // ptradd PTRSUB 148db4750 16 1
 
-void __cdecl Load_XAnimCurve(DBStreamStart param_1)
+void __cdecl Load_XAnimCurve(DBStreamStart streamStart)
 
 {
   char **ppcVar1;
@@ -4065,7 +4065,7 @@ void __cdecl Load_XAnimCurve(DBStreamStart param_1)
   XAnimCurve *pXVar3;
   
   DB_PatchMem_PushAsset(0x53,varXAnimCurve);
-  Load_Stream(param_1,varXAnimCurve,0x20);
+  Load_Stream(streamStart,varXAnimCurve,0x20);
   DB_PushStreamPos(8);
   ppcVar1 = varXString;
   varXString = &varXAnimCurve->name;
@@ -4090,10 +4090,10 @@ void __cdecl Load_XAnimCurve(DBStreamStart param_1)
 // 14076E000  Load_ParticleScriptedInputKeyArray  (db_generated/load/impl/archive_impl_particlescriptedinputdb.h:453)
 // global varParticleScriptedInputKey 148db4568 HighGlobal ParticleScriptedInputKey * (8)
 
-void __cdecl Load_ParticleScriptedInputKeyArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_ParticleScriptedInputKeyArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Load_Stream(param_1,varParticleScriptedInputKey,param_2 * 4);
+  Load_Stream(streamStart,varParticleScriptedInputKey,count * 4);
   return;
 }
 
@@ -4101,10 +4101,10 @@ void __cdecl Load_ParticleScriptedInputKeyArray(DBStreamStart param_1,ulong64 pa
 // 14076B7C0  Load_LbColType  (db_generated/load/impl/archive_impl_leaderboard_db.h:454)
 // global varLbColType 148db4500 HighGlobal LbColType * (8)
 
-void __cdecl Load_LbColType(DBStreamStart param_1)
+void __cdecl Load_LbColType(DBStreamStart streamStart)
 
 {
-  Load_Stream(param_1,varLbColType,4);
+  Load_Stream(streamStart,varLbColType,4);
   return;
 }
 
@@ -4154,10 +4154,10 @@ RumbleGraph * __cdecl AllocLoad_RumbleGraph(void)
 // 14076B7E0  Load_LbColTypeArray  (db_generated/load/impl/archive_impl_leaderboard_db.h:474)
 // global varLbColType 148db4500 HighGlobal LbColType * (8)
 
-void __cdecl Load_LbColTypeArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_LbColTypeArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Load_Stream(param_1,varLbColType,param_2 * 4);
+  Load_Stream(streamStart,varLbColType,count * 4);
   return;
 }
 
@@ -4167,13 +4167,13 @@ void __cdecl Load_LbColTypeArray(DBStreamStart param_1,ulong64 param_2)
 // global varXString 148db2610 HighGlobal char * * (8)
 // ptradd PTRSUB 148db46c0 0 1
 
-void __cdecl Load_HudOutlineDef(DBStreamStart param_1)
+void __cdecl Load_HudOutlineDef(DBStreamStart streamStart)
 
 {
   char **ppcVar1;
   
   DB_PatchMem_PushAsset(0x45,varHudOutlineDef);
-  Load_Stream(param_1,varHudOutlineDef,0x60);
+  Load_Stream(streamStart,varHudOutlineDef,0x60);
   DB_PushStreamPos(8);
   ppcVar1 = varXString;
   varXString = &varHudOutlineDef->name;
@@ -4189,11 +4189,11 @@ void __cdecl Load_HudOutlineDef(DBStreamStart param_1)
 // global varParticleScriptedInputKey unique:1000007c HighGlobal ParticleScriptedInputKey * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Load_ParticleScriptedInputKeyStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_ParticleScriptedInputKeyStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varParticleScriptedInputKey,4);
       varParticleScriptedInputKey = (ParticleScriptedInputKey *)g_streamPosGlob.pos;
     }
@@ -4210,17 +4210,17 @@ void __cdecl Load_ParticleScriptedInputKeyStream(DBStreamStart param_1,ulong64 p
 // global varXString 148db2610 HighGlobal char * * (8)
 // ptradd PTRSUB 148db4680 0 1
 
-void __cdecl Load_RumbleGraphArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_RumbleGraphArray(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
-  RumbleGraph *pRVar2;
+  RumbleGraph *data;
   
-  Load_Stream(param_1,varRumbleGraph,param_2 * 0x90);
-  pRVar2 = varRumbleGraph;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varRumbleGraph = pRVar2;
-    DB_PatchMem_PushAsset(0x48,pRVar2);
+  Load_Stream(streamStart,varRumbleGraph,count * 0x90);
+  data = varRumbleGraph;
+  for (; count != 0; count = count - 1) {
+    varRumbleGraph = data;
+    DB_PatchMem_PushAsset(0x48,data);
     Load_Stream(NotAtStart,varRumbleGraph,0x90);
     DB_PushStreamPos(8);
     ppcVar1 = varXString;
@@ -4229,7 +4229,7 @@ void __cdecl Load_RumbleGraphArray(DBStreamStart param_1,ulong64 param_2)
     varXString = ppcVar1;
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    pRVar2 = pRVar2 + 1;
+    data = data + 1;
   }
   return;
 }
@@ -4262,10 +4262,10 @@ ScriptBundle * __cdecl AllocLoad_ScriptBundle(void)
 // 14076E510  Load_ParticleScriptedInputRecord  (db_generated/load/impl/archive_impl_particlescriptedinputdb.h:488)
 // global varParticleScriptedInputRecord 148db4570 HighGlobal ParticleScriptedInputRecord * (8)
 
-void __cdecl Load_ParticleScriptedInputRecord(DBStreamStart param_1)
+void __cdecl Load_ParticleScriptedInputRecord(DBStreamStart streamStart)
 
 {
-  Load_Stream(param_1,varParticleScriptedInputRecord,0x10);
+  Load_Stream(streamStart,varParticleScriptedInputRecord,0x10);
   return;
 }
 
@@ -4273,10 +4273,10 @@ void __cdecl Load_ParticleScriptedInputRecord(DBStreamStart param_1)
 // 14076AE20  Load_G_GlassPieceArray  (db_generated/load/impl/archive_impl_g_glass_db.h:490)
 // global varG_GlassPiece 148db4620 HighGlobal G_GlassPiece * (8)
 
-void __cdecl Load_G_GlassPieceArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_G_GlassPieceArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Load_Stream(param_1,varG_GlassPiece,param_2 * 0xc);
+  Load_Stream(streamStart,varG_GlassPiece,count * 0xc);
   return;
 }
 
@@ -4285,11 +4285,11 @@ void __cdecl Load_G_GlassPieceArray(DBStreamStart param_1,ulong64 param_2)
 // global varLbColType unique:1000007c HighGlobal LbColType * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Load_LbColTypeStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_LbColTypeStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varLbColType,4);
       varLbColType = (LbColType *)g_streamPosGlob.pos;
     }
@@ -4313,20 +4313,20 @@ void __cdecl Load_LbColTypeStream(DBStreamStart param_1,ulong64 param_2)
 // ptradd PTRSUB 148db47d0 32 1
 // ptradd PTRSUB 148db47d0 24 1
 
-void __cdecl Load_ScriptBundleArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_ScriptBundleArray(DBStreamStart streamStart,ulong64 count)
 
 {
   char *pcVar1;
   char **ppcVar2;
   int *piVar3;
   ScriptBundle *pSVar4;
-  ScriptBundle *pSVar5;
+  ScriptBundle *data;
   
-  Load_Stream(param_1,varScriptBundle,param_2 * 0x28);
-  pSVar5 = varScriptBundle;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varScriptBundle = pSVar5;
-    DB_PatchMem_PushAsset(0x5c,pSVar5);
+  Load_Stream(streamStart,varScriptBundle,count * 0x28);
+  data = varScriptBundle;
+  for (; count != 0; count = count - 1) {
+    varScriptBundle = data;
+    DB_PatchMem_PushAsset(0x5c,data);
     Load_Stream(NotAtStart,varScriptBundle,0x28);
     DB_PushStreamPos(8);
     ppcVar2 = varXString;
@@ -4353,7 +4353,7 @@ void __cdecl Load_ScriptBundleArray(DBStreamStart param_1,ulong64 param_2)
     varScriptBundleAlign = piVar3;
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    pSVar5 = pSVar5 + 1;
+    data = data + 1;
   }
   return;
 }
@@ -4365,13 +4365,13 @@ void __cdecl Load_ScriptBundleArray(DBStreamStart param_1,ulong64 param_2)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 // ptradd PTRSUB 148db4680 0 1
 
-void __cdecl Load_RumbleGraphStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_RumbleGraphStream(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
   
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       DB_PatchMem_PushAsset(0x48,varRumbleGraph);
       Load_Stream(AtStart,varRumbleGraph,0x90);
       DB_PushStreamPos(8);
@@ -4394,10 +4394,10 @@ void __cdecl Load_RumbleGraphStream(DBStreamStart param_1,ulong64 param_2)
 // 14076B6E0  Load_LbAggType  (db_generated/load/impl/archive_impl_leaderboard_db.h:509)
 // global varLbAggType 148db4508 HighGlobal LbAggType * (8)
 
-void __cdecl Load_LbAggType(DBStreamStart param_1)
+void __cdecl Load_LbAggType(DBStreamStart streamStart)
 
 {
-  Load_Stream(param_1,varLbAggType,4);
+  Load_Stream(streamStart,varLbAggType,4);
   return;
 }
 
@@ -4407,17 +4407,17 @@ void __cdecl Load_LbAggType(DBStreamStart param_1)
 // global varRumbleGraph 148db4680 HighGlobal RumbleGraph * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Load_RumbleGraphPtr(DBStreamStart param_1)
+void __cdecl Load_RumbleGraphPtr(DBStreamStart streamStart)
 
 {
   RumbleGraph *pRVar1;
   RumbleGraph *pRVar2;
-  RumbleGraph **ppRVar3;
-  uchar *puVar4;
+  RumbleGraph **rumbleGraph;
+  uchar *puVar3;
   
-  Load_Stream(param_1,varRumbleGraphPtr,8);
+  Load_Stream(streamStart,varRumbleGraphPtr,8);
   DB_PushStreamPos(1);
-  ppRVar3 = varRumbleGraphPtr;
+  rumbleGraph = varRumbleGraphPtr;
   pRVar1 = *varRumbleGraphPtr;
   if (pRVar1 != (RumbleGraph *)0x0) {
     if (pRVar1 == (RumbleGraph *)0xffffffffffffffff) {
@@ -4432,17 +4432,17 @@ void __cdecl Load_RumbleGraphPtr(DBStreamStart param_1)
     pRVar2 = varRumbleGraph;
     DB_PatchMem_FixStreamAlignment(7);
     DB_CheckCanIncStreamPos(0);
-    puVar4 = (uchar *)0x0;
-    *ppRVar3 = (RumbleGraph *)g_streamPosGlob.pos;
+    puVar3 = (uchar *)0x0;
+    *rumbleGraph = (RumbleGraph *)g_streamPosGlob.pos;
     varRumbleGraph = (RumbleGraph *)g_streamPosGlob.pos;
     if (pRVar1 == (RumbleGraph *)0xfffffffffffffffd) {
-      puVar4 = DB_InsertPointer();
+      puVar3 = DB_InsertPointer();
     }
     Load_RumbleGraph(AtStart);
-    Load_RumbleGraphAsset(ppRVar3);
+    Load_RumbleGraphAsset(rumbleGraph);
     varRumbleGraph = pRVar2;
-    if (puVar4 != (uchar *)0x0) {
-      *(RumbleGraph **)puVar4 = *ppRVar3;
+    if (puVar3 != (uchar *)0x0) {
+      *(RumbleGraph **)puVar3 = *rumbleGraph;
     }
     if (pRVar1 == (RumbleGraph *)0xffffffffffffffff) {
       DB_PopSharedData();
@@ -4457,11 +4457,11 @@ void __cdecl Load_RumbleGraphPtr(DBStreamStart param_1)
 // global varG_GlassPiece unique:1000007c HighGlobal G_GlassPiece * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Load_G_GlassPieceStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_G_GlassPieceStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varG_GlassPiece,0xc);
       varG_GlassPiece = (G_GlassPiece *)g_streamPosGlob.pos;
     }
@@ -4509,7 +4509,7 @@ LbAggType * __cdecl AllocLoad_LbAggType(void)
 // ptradd PTRSUB 148db47d0 32 1
 // ptradd PTRSUB 148db47d0 24 1
 
-void __cdecl Load_ScriptBundleStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_ScriptBundleStream(DBStreamStart streamStart,ulong64 count)
 
 {
   char *pcVar1;
@@ -4517,8 +4517,8 @@ void __cdecl Load_ScriptBundleStream(DBStreamStart param_1,ulong64 param_2)
   int *piVar3;
   ScriptBundle *pSVar4;
   
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       DB_PatchMem_PushAsset(0x5c,varScriptBundle);
       Load_Stream(AtStart,varScriptBundle,0x28);
       DB_PushStreamPos(8);
@@ -4566,7 +4566,7 @@ void __cdecl Load_ScriptBundleStream(DBStreamStart param_1,ulong64 param_2)
 // ptradd PTRSUB 148db4628 16 1
 // ptradd PTRSUB 148db4628 12 1
 
-void __cdecl Load_G_GlassName(DBStreamStart param_1)
+void __cdecl Load_G_GlassName(DBStreamStart streamStart)
 
 {
   ushort *puVar1;
@@ -4574,7 +4574,7 @@ void __cdecl Load_G_GlassName(DBStreamStart param_1)
   char **ppcVar3;
   G_GlassName *pGVar4;
   
-  Load_Stream(param_1,varG_GlassName,0x18);
+  Load_Stream(streamStart,varG_GlassName,0x18);
   ppcVar3 = varXString;
   varXString = &varG_GlassName->nameStr;
   Load_XString(NotAtStart);
@@ -4604,19 +4604,19 @@ void __cdecl Load_G_GlassName(DBStreamStart param_1)
 // ptradd PTRSUB 148db48e8 16 1
 // ptradd PTRSUB 148db48e8 12 1
 
-void __cdecl Load_PhysicsLibraryArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_PhysicsLibraryArray(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
   char *pcVar2;
   PhysicsLibrary *pPVar3;
-  PhysicsLibrary *pPVar4;
+  PhysicsLibrary *data;
   
-  Load_Stream(param_1,varPhysicsLibrary,param_2 * 0x18);
-  pPVar4 = varPhysicsLibrary;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varPhysicsLibrary = pPVar4;
-    DB_PatchMem_PushAsset(0,pPVar4);
+  Load_Stream(streamStart,varPhysicsLibrary,count * 0x18);
+  data = varPhysicsLibrary;
+  for (; count != 0; count = count - 1) {
+    varPhysicsLibrary = data;
+    DB_PatchMem_PushAsset(0,data);
     Load_Stream(NotAtStart,varPhysicsLibrary,0x18);
     DB_PushStreamPos(8);
     ppcVar1 = varXString;
@@ -4635,7 +4635,7 @@ void __cdecl Load_PhysicsLibraryArray(DBStreamStart param_1,ulong64 param_2)
     varalignHavokLibraryData_t = pcVar2;
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    pPVar4 = pPVar4 + 1;
+    data = data + 1;
   }
   return;
 }
@@ -4644,10 +4644,10 @@ void __cdecl Load_PhysicsLibraryArray(DBStreamStart param_1,ulong64 param_2)
 // 14076B700  Load_LbAggTypeArray  (db_generated/load/impl/archive_impl_leaderboard_db.h:529)
 // global varLbAggType 148db4508 HighGlobal LbAggType * (8)
 
-void __cdecl Load_LbAggTypeArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_LbAggTypeArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Load_Stream(param_1,varLbAggType,param_2 * 4);
+  Load_Stream(streamStart,varLbAggType,count * 4);
   return;
 }
 
@@ -4657,17 +4657,17 @@ void __cdecl Load_LbAggTypeArray(DBStreamStart param_1,ulong64 param_2)
 // global varScriptBundle 148db47d0 HighGlobal ScriptBundle * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Load_ScriptBundlePtr(DBStreamStart param_1)
+void __cdecl Load_ScriptBundlePtr(DBStreamStart streamStart)
 
 {
   ScriptBundle *pSVar1;
   ScriptBundle *pSVar2;
-  ScriptBundle **ppSVar3;
-  uchar *puVar4;
+  ScriptBundle **scriptBundle;
+  uchar *puVar3;
   
-  Load_Stream(param_1,varScriptBundlePtr,8);
+  Load_Stream(streamStart,varScriptBundlePtr,8);
   DB_PushStreamPos(1);
-  ppSVar3 = varScriptBundlePtr;
+  scriptBundle = varScriptBundlePtr;
   pSVar1 = *varScriptBundlePtr;
   if (pSVar1 != (ScriptBundle *)0x0) {
     if (pSVar1 == (ScriptBundle *)0xffffffffffffffff) {
@@ -4682,17 +4682,17 @@ void __cdecl Load_ScriptBundlePtr(DBStreamStart param_1)
     pSVar2 = varScriptBundle;
     DB_PatchMem_FixStreamAlignment(7);
     DB_CheckCanIncStreamPos(0);
-    puVar4 = (uchar *)0x0;
-    *ppSVar3 = (ScriptBundle *)g_streamPosGlob.pos;
+    puVar3 = (uchar *)0x0;
+    *scriptBundle = (ScriptBundle *)g_streamPosGlob.pos;
     varScriptBundle = (ScriptBundle *)g_streamPosGlob.pos;
     if (pSVar1 == (ScriptBundle *)0xfffffffffffffffd) {
-      puVar4 = DB_InsertPointer();
+      puVar3 = DB_InsertPointer();
     }
     Load_ScriptBundle(AtStart);
-    Load_ScriptBundleAsset(ppSVar3);
+    Load_ScriptBundleAsset(scriptBundle);
     varScriptBundle = pSVar2;
-    if (puVar4 != (uchar *)0x0) {
-      *(ScriptBundle **)puVar4 = *ppSVar3;
+    if (puVar3 != (uchar *)0x0) {
+      *(ScriptBundle **)puVar3 = *scriptBundle;
     }
     if (pSVar1 == (ScriptBundle *)0xffffffffffffffff) {
       DB_PopSharedData();
@@ -4752,22 +4752,22 @@ PhysicsFXShape * __cdecl AllocLoad_PhysicsFXShape(void)
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 /* WARNING: Enum "NetConstStringSource": Some values do not have unique names */
 
-void __cdecl Load_NetConstStringsArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_NetConstStringsArray(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
   NetConstStrings *pNVar2;
   char **ppcVar3;
-  NetConstStrings *pNVar4;
+  NetConstStrings *data;
   
-  Load_Stream(param_1,varNetConstStrings,param_2 << 5);
-  pNVar4 = varNetConstStrings;
+  Load_Stream(streamStart,varNetConstStrings,count << 5);
+  data = varNetConstStrings;
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
-    varNetConstStrings = pNVar4;
-    DB_PatchMem_PushAsset(0x39,pNVar4);
+    varNetConstStrings = data;
+    DB_PatchMem_PushAsset(0x39,data);
     Load_Stream(NotAtStart,varNetConstStrings,0x20);
     DB_PushStreamPos(8);
     ppcVar1 = varXString;
@@ -4797,8 +4797,8 @@ void __cdecl Load_NetConstStringsArray(DBStreamStart param_1,ulong64 param_2)
 LAB_14076d922:
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    pNVar4 = pNVar4 + 1;
-    param_2 = param_2 - 1;
+    data = data + 1;
+    count = count - 1;
   } while( true );
 }
 
@@ -4824,15 +4824,15 @@ ScriptFile * __cdecl AllocLoad_ScriptFile(void)
 // ptradd PTRSUB 148db48e8 16 1
 // ptradd PTRSUB 148db48e8 12 1
 
-void __cdecl Load_PhysicsLibraryStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_PhysicsLibraryStream(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
   char *pcVar2;
   PhysicsLibrary *pPVar3;
   
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       DB_PatchMem_PushAsset(0,varPhysicsLibrary);
       Load_Stream(AtStart,varPhysicsLibrary,0x18);
       DB_PushStreamPos(8);
@@ -4866,11 +4866,11 @@ void __cdecl Load_PhysicsLibraryStream(DBStreamStart param_1,ulong64 param_2)
 // global varLbAggType unique:1000007c HighGlobal LbAggType * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Load_LbAggTypeStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_LbAggTypeStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varLbAggType,4);
       varLbAggType = (LbAggType *)g_streamPosGlob.pos;
     }
@@ -4885,10 +4885,10 @@ void __cdecl Load_LbAggTypeStream(DBStreamStart param_1,ulong64 param_2)
 // 14076E530  Load_ParticleScriptedInputRecordArray  (db_generated/load/impl/archive_impl_particlescriptedinputdb.h:553)
 // global varParticleScriptedInputRecord 148db4570 HighGlobal ParticleScriptedInputRecord * (8)
 
-void __cdecl Load_ParticleScriptedInputRecordArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_ParticleScriptedInputRecordArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Load_Stream(param_1,varParticleScriptedInputRecord,param_2 << 4);
+  Load_Stream(streamStart,varParticleScriptedInputRecord,count << 4);
   return;
 }
 
@@ -4903,19 +4903,19 @@ void __cdecl Load_ParticleScriptedInputRecordArray(DBStreamStart param_1,ulong64
 // ptradd PTRSUB 148db48d8 8 1
 // ptradd PTRSUB 148db48d8 24 1
 
-void __cdecl Load_PhysicsFXShapeArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_PhysicsFXShapeArray(DBStreamStart streamStart,ulong64 count)
 
 {
   char *pcVar1;
   PhysicsFXShape *pPVar2;
   char **ppcVar3;
-  PhysicsFXShape *pPVar4;
+  PhysicsFXShape *data;
   
-  Load_Stream(param_1,varPhysicsFXShape,param_2 * 0x30);
-  pPVar4 = varPhysicsFXShape;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varPhysicsFXShape = pPVar4;
-    DB_PatchMem_PushAsset(5,pPVar4);
+  Load_Stream(streamStart,varPhysicsFXShape,count * 0x30);
+  data = varPhysicsFXShape;
+  for (; count != 0; count = count - 1) {
+    varPhysicsFXShape = data;
+    DB_PatchMem_PushAsset(5,data);
     Load_Stream(NotAtStart,varPhysicsFXShape,0x30);
     DB_PushStreamPos(8);
     ppcVar3 = varXString;
@@ -4938,7 +4938,7 @@ void __cdecl Load_PhysicsFXShapeArray(DBStreamStart param_1,ulong64 param_2)
     varXString = ppcVar3;
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    pPVar4 = pPVar4 + 1;
+    data = data + 1;
   }
   return;
 }
@@ -4967,20 +4967,20 @@ VectorSubField * __cdecl AllocLoad_VectorSubField(void)
 // ptradd PTRSUB 148db45d0 32 1
 // ptradd PTRSUB 148db45d0 16 1
 
-void __cdecl Load_ScriptFileArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_ScriptFileArray(DBStreamStart streamStart,ulong64 count)
 
 {
   uchar *puVar1;
   char *pcVar2;
   char **ppcVar3;
   ScriptFile *pSVar4;
-  ScriptFile *pSVar5;
+  ScriptFile *data;
   
-  Load_Stream(param_1,varScriptFile,param_2 * 0x28);
-  pSVar5 = varScriptFile;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varScriptFile = pSVar5;
-    DB_PatchMem_PushAsset(0x30,pSVar5);
+  Load_Stream(streamStart,varScriptFile,count * 0x28);
+  data = varScriptFile;
+  for (; count != 0; count = count - 1) {
+    varScriptFile = data;
+    DB_PatchMem_PushAsset(0x30,data);
     Load_Stream(NotAtStart,varScriptFile,0x28);
     DB_PushStreamPos(8);
     ppcVar3 = varXString;
@@ -5009,7 +5009,7 @@ void __cdecl Load_ScriptFileArray(DBStreamStart param_1,ulong64 param_2)
     DB_PopStreamPos();
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    pSVar5 = pSVar5 + 1;
+    data = data + 1;
   }
   return;
 }
@@ -5020,17 +5020,17 @@ void __cdecl Load_ScriptFileArray(DBStreamStart param_1,ulong64 param_2)
 // global varPhysicsLibrary 148db48e8 HighGlobal PhysicsLibrary * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Load_PhysicsLibraryPtr(DBStreamStart param_1)
+void __cdecl Load_PhysicsLibraryPtr(DBStreamStart streamStart)
 
 {
   PhysicsLibrary *pPVar1;
-  PhysicsLibrary **ppPVar2;
-  PhysicsLibrary *pPVar3;
-  uchar *puVar4;
+  PhysicsLibrary **physicsLibrary;
+  PhysicsLibrary *pPVar2;
+  uchar *puVar3;
   
-  Load_Stream(param_1,varPhysicsLibraryPtr,8);
+  Load_Stream(streamStart,varPhysicsLibraryPtr,8);
   DB_PushStreamPos(1);
-  ppPVar2 = varPhysicsLibraryPtr;
+  physicsLibrary = varPhysicsLibraryPtr;
   pPVar1 = *varPhysicsLibraryPtr;
   if (pPVar1 != (PhysicsLibrary *)0x0) {
     if (pPVar1 == (PhysicsLibrary *)0xffffffffffffffff) {
@@ -5042,20 +5042,20 @@ void __cdecl Load_PhysicsLibraryPtr(DBStreamStart param_1)
       DB_PopStreamPos();
       return;
     }
-    pPVar3 = varPhysicsLibrary;
+    pPVar2 = varPhysicsLibrary;
     DB_PatchMem_FixStreamAlignment(7);
     DB_CheckCanIncStreamPos(0);
-    puVar4 = (uchar *)0x0;
-    *ppPVar2 = (PhysicsLibrary *)g_streamPosGlob.pos;
+    puVar3 = (uchar *)0x0;
+    *physicsLibrary = (PhysicsLibrary *)g_streamPosGlob.pos;
     varPhysicsLibrary = (PhysicsLibrary *)g_streamPosGlob.pos;
     if (pPVar1 == (PhysicsLibrary *)0xfffffffffffffffd) {
-      puVar4 = DB_InsertPointer();
+      puVar3 = DB_InsertPointer();
     }
     Load_PhysicsLibrary(AtStart);
-    Load_PhysicsLibraryAsset(ppPVar2);
-    varPhysicsLibrary = pPVar3;
-    if (puVar4 != (uchar *)0x0) {
-      *(PhysicsLibrary **)puVar4 = *ppPVar2;
+    Load_PhysicsLibraryAsset(physicsLibrary);
+    varPhysicsLibrary = pPVar2;
+    if (puVar3 != (uchar *)0x0) {
+      *(PhysicsLibrary **)puVar3 = *physicsLibrary;
     }
     if (pPVar1 == (PhysicsLibrary *)0xffffffffffffffff) {
       DB_PopSharedData();
@@ -5069,10 +5069,10 @@ void __cdecl Load_PhysicsLibraryPtr(DBStreamStart param_1)
 // 14076BAF0  Load_LbUpdateType  (db_generated/load/impl/archive_impl_leaderboard_db.h:564)
 // global varLbUpdateType 148db4510 HighGlobal LbUpdateType * (8)
 
-void __cdecl Load_LbUpdateType(DBStreamStart param_1)
+void __cdecl Load_LbUpdateType(DBStreamStart streamStart)
 
 {
-  Load_Stream(param_1,varLbUpdateType,4);
+  Load_Stream(streamStart,varLbUpdateType,4);
   return;
 }
 
@@ -5100,20 +5100,20 @@ SoundBankListDef * __cdecl AllocPostload_SoundBankListDef(void)
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 /* WARNING: Enum "NetConstStringSource": Some values do not have unique names */
 
-void __cdecl Load_NetConstStringsStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_NetConstStringsStream(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
   NetConstStrings *pNVar2;
   char **ppcVar3;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_netconststrings_db.h"
                        ,0x239,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     DB_PatchMem_PushAsset(0x39,varNetConstStrings);
@@ -5146,7 +5146,7 @@ void __cdecl Load_NetConstStringsStream(DBStreamStart param_1,ulong64 param_2)
 LAB_14076df4e:
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varNetConstStrings = (NetConstStrings *)g_streamPosGlob.pos;
   } while( true );
 }
@@ -5160,22 +5160,22 @@ LAB_14076df4e:
 // ptradd PTRSUB 148db46e8 44 1
 // ptradd PTRSUB 148db46e8 44 1
 
-void __cdecl Load_VectorSubFieldArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_VectorSubFieldArray(DBStreamStart streamStart,ulong64 count)
 
 {
   vec4_t *pvVar1;
   VectorSubField *pVVar2;
   vec4_t *pvVar3;
-  VectorSubField *pVVar4;
+  VectorSubField *ptr;
   
-  Load_Stream(param_1,varVectorSubField,param_2 * 0x50);
-  pVVar4 = varVectorSubField;
+  Load_Stream(streamStart,varVectorSubField,count * 0x50);
+  ptr = varVectorSubField;
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
-    varVectorSubField = pVVar4;
-    Load_Stream(NotAtStart,pVVar4,0x50);
+    varVectorSubField = ptr;
+    Load_Stream(NotAtStart,ptr,0x50);
     pVVar2 = varVectorSubField;
     pvVar3 = varVectorSubField->linearData;
     if (pvVar3 != (vec4_t *)0x0) {
@@ -5199,8 +5199,8 @@ void __cdecl Load_VectorSubFieldArray(DBStreamStart param_1,ulong64 param_2)
       }
     }
 LAB_14077e4c8:
-    pVVar4 = pVVar4 + 1;
-    param_2 = param_2 - 1;
+    ptr = ptr + 1;
+    count = count - 1;
   } while( true );
 }
 
@@ -5220,14 +5220,14 @@ LbUpdateType * __cdecl AllocLoad_LbUpdateType(void)
 // 14078CBD0  Postload_SoundBankListDefArray  (db_generated/load/impl/archive_impl_bg_soundbanklist_db.h:575)
 // global varSoundBankListDef 148db4870 HighGlobal SoundBankListDef * (8)
 
-void __cdecl Postload_SoundBankListDefArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_SoundBankListDefArray(DBStreamStart streamStart,ulong64 count)
 
 {
   SoundBankListDef *pSVar1;
   
-  Postload_Stream(param_1,varSoundBankListDef,param_2 * 0x18);
+  Postload_Stream(streamStart,varSoundBankListDef,count * 0x18);
   pSVar1 = varSoundBankListDef;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     varSoundBankListDef = pSVar1;
     Postload_SoundBankListDef(NotAtStart);
     pSVar1 = pSVar1 + 1;
@@ -5240,11 +5240,11 @@ void __cdecl Postload_SoundBankListDefArray(DBStreamStart param_1,ulong64 param_
 // global varParticleScriptedInputRecord unique:1000007c HighGlobal ParticleScriptedInputRecord * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Load_ParticleScriptedInputRecordStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_ParticleScriptedInputRecordStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varParticleScriptedInputRecord,0x10);
       varParticleScriptedInputRecord = (ParticleScriptedInputRecord *)g_streamPosGlob.pos;
     }
@@ -5266,15 +5266,15 @@ void __cdecl Load_ParticleScriptedInputRecordStream(DBStreamStart param_1,ulong6
 // ptradd PTRSUB 148db48d8 8 1
 // ptradd PTRSUB 148db48d8 24 1
 
-void __cdecl Load_PhysicsFXShapeStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_PhysicsFXShapeStream(DBStreamStart streamStart,ulong64 count)
 
 {
   char *pcVar1;
   PhysicsFXShape *pPVar2;
   char **ppcVar3;
   
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       DB_PatchMem_PushAsset(5,varPhysicsFXShape);
       Load_Stream(AtStart,varPhysicsFXShape,0x30);
       DB_PushStreamPos(8);
@@ -5316,17 +5316,17 @@ void __cdecl Load_PhysicsFXShapeStream(DBStreamStart param_1,ulong64 param_2)
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 /* WARNING: Enum "NetConstStringSource": Some values do not have unique names */
 
-void __cdecl Load_NetConstStringsPtr(DBStreamStart param_1)
+void __cdecl Load_NetConstStringsPtr(DBStreamStart streamStart)
 
 {
   NetConstStrings *pNVar1;
   NetConstStrings *pNVar2;
-  NetConstStrings **ppNVar3;
-  uchar *puVar4;
+  NetConstStrings **netConstStrings;
+  uchar *puVar3;
   
-  Load_Stream(param_1,varNetConstStringsPtr,8);
+  Load_Stream(streamStart,varNetConstStringsPtr,8);
   DB_PushStreamPos(1);
-  ppNVar3 = varNetConstStringsPtr;
+  netConstStrings = varNetConstStringsPtr;
   pNVar1 = *varNetConstStringsPtr;
   if (pNVar1 != (NetConstStrings *)0x0) {
     if (pNVar1 == (NetConstStrings *)0xffffffffffffffff) {
@@ -5341,17 +5341,17 @@ void __cdecl Load_NetConstStringsPtr(DBStreamStart param_1)
     pNVar2 = varNetConstStrings;
     DB_PatchMem_FixStreamAlignment(7);
     DB_CheckCanIncStreamPos(0);
-    puVar4 = (uchar *)0x0;
-    *ppNVar3 = (NetConstStrings *)g_streamPosGlob.pos;
+    puVar3 = (uchar *)0x0;
+    *netConstStrings = (NetConstStrings *)g_streamPosGlob.pos;
     varNetConstStrings = (NetConstStrings *)g_streamPosGlob.pos;
     if (pNVar1 == (NetConstStrings *)0xfffffffffffffffd) {
-      puVar4 = DB_InsertPointer();
+      puVar3 = DB_InsertPointer();
     }
     Load_NetConstStrings(AtStart);
-    Load_NetConstStringsAsset(ppNVar3);
+    Load_NetConstStringsAsset(netConstStrings);
     varNetConstStrings = pNVar2;
-    if (puVar4 != (uchar *)0x0) {
-      *(NetConstStrings **)puVar4 = *ppNVar3;
+    if (puVar3 != (uchar *)0x0) {
+      *(NetConstStrings **)puVar3 = *netConstStrings;
     }
     if (pNVar1 == (NetConstStrings *)0xffffffffffffffff) {
       DB_PopSharedData();
@@ -5374,7 +5374,7 @@ void __cdecl Load_NetConstStringsPtr(DBStreamStart param_1)
 // ptradd PTRSUB 148db45d0 32 1
 // ptradd PTRSUB 148db45d0 16 1
 
-void __cdecl Load_ScriptFileStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_ScriptFileStream(DBStreamStart streamStart,ulong64 count)
 
 {
   uchar *puVar1;
@@ -5382,8 +5382,8 @@ void __cdecl Load_ScriptFileStream(DBStreamStart param_1,ulong64 param_2)
   char **ppcVar3;
   ScriptFile *pSVar4;
   
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       DB_PatchMem_PushAsset(0x30,varScriptFile);
       Load_Stream(AtStart,varScriptFile,0x28);
       DB_PushStreamPos(8);
@@ -5438,10 +5438,10 @@ XAnimCurve * __cdecl AllocLoad_XAnimCurve(void)
 // 14076BB10  Load_LbUpdateTypeArray  (db_generated/load/impl/archive_impl_leaderboard_db.h:584)
 // global varLbUpdateType 148db4510 HighGlobal LbUpdateType * (8)
 
-void __cdecl Load_LbUpdateTypeArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_LbUpdateTypeArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Load_Stream(param_1,varLbUpdateType,param_2 * 4);
+  Load_Stream(streamStart,varLbUpdateType,count * 4);
   return;
 }
 
@@ -5449,10 +5449,10 @@ void __cdecl Load_LbUpdateTypeArray(DBStreamStart param_1,ulong64 param_2)
 // 14076E430  Load_ParticleScriptedInputNodeType  (db_generated/load/impl/archive_impl_particlescriptedinputdb.h:588)
 // global varParticleScriptedInputNodeType 148db4578 HighGlobal ParticleScriptedInputNodeType * (8)
 
-void __cdecl Load_ParticleScriptedInputNodeType(DBStreamStart param_1)
+void __cdecl Load_ParticleScriptedInputNodeType(DBStreamStart streamStart)
 
 {
-  Load_Stream(param_1,varParticleScriptedInputNodeType,4);
+  Load_Stream(streamStart,varParticleScriptedInputNodeType,4);
   return;
 }
 
@@ -5462,17 +5462,17 @@ void __cdecl Load_ParticleScriptedInputNodeType(DBStreamStart param_1)
 // global varPhysicsFXShape 148db48d8 HighGlobal PhysicsFXShape * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Load_PhysicsFXShapePtr(DBStreamStart param_1)
+void __cdecl Load_PhysicsFXShapePtr(DBStreamStart streamStart)
 
 {
   PhysicsFXShape *pPVar1;
-  PhysicsFXShape **ppPVar2;
-  PhysicsFXShape *pPVar3;
-  uchar *puVar4;
+  PhysicsFXShape **physicsFXShape;
+  PhysicsFXShape *pPVar2;
+  uchar *puVar3;
   
-  Load_Stream(param_1,varPhysicsFXShapePtr,8);
+  Load_Stream(streamStart,varPhysicsFXShapePtr,8);
   DB_PushStreamPos(1);
-  ppPVar2 = varPhysicsFXShapePtr;
+  physicsFXShape = varPhysicsFXShapePtr;
   pPVar1 = *varPhysicsFXShapePtr;
   if (pPVar1 != (PhysicsFXShape *)0x0) {
     if (pPVar1 == (PhysicsFXShape *)0xffffffffffffffff) {
@@ -5484,20 +5484,20 @@ void __cdecl Load_PhysicsFXShapePtr(DBStreamStart param_1)
       DB_PopStreamPos();
       return;
     }
-    pPVar3 = varPhysicsFXShape;
+    pPVar2 = varPhysicsFXShape;
     DB_PatchMem_FixStreamAlignment(7);
     DB_CheckCanIncStreamPos(0);
-    puVar4 = (uchar *)0x0;
-    *ppPVar2 = (PhysicsFXShape *)g_streamPosGlob.pos;
+    puVar3 = (uchar *)0x0;
+    *physicsFXShape = (PhysicsFXShape *)g_streamPosGlob.pos;
     varPhysicsFXShape = (PhysicsFXShape *)g_streamPosGlob.pos;
     if (pPVar1 == (PhysicsFXShape *)0xfffffffffffffffd) {
-      puVar4 = DB_InsertPointer();
+      puVar3 = DB_InsertPointer();
     }
     Load_PhysicsFXShape(AtStart);
-    Load_PhysicsFXShapeAsset(ppPVar2);
-    varPhysicsFXShape = pPVar3;
-    if (puVar4 != (uchar *)0x0) {
-      *(PhysicsFXShape **)puVar4 = *ppPVar2;
+    Load_PhysicsFXShapeAsset(physicsFXShape);
+    varPhysicsFXShape = pPVar2;
+    if (puVar3 != (uchar *)0x0) {
+      *(PhysicsFXShape **)puVar3 = *physicsFXShape;
     }
     if (pPVar1 == (PhysicsFXShape *)0xffffffffffffffff) {
       DB_PopSharedData();
@@ -5517,20 +5517,20 @@ void __cdecl Load_PhysicsFXShapePtr(DBStreamStart param_1)
 // ptradd PTRSUB 148db46e8 44 1
 // ptradd PTRSUB 148db46e8 44 1
 
-void __cdecl Load_VectorSubFieldStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_VectorSubFieldStream(DBStreamStart streamStart,ulong64 count)
 
 {
   vec4_t *pvVar1;
   VectorSubField *pVVar2;
   vec4_t *pvVar3;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_cg_vectorfield_db.h"
                        ,0x250,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     Load_Stream(AtStart,varVectorSubField,0x50);
@@ -5557,7 +5557,7 @@ void __cdecl Load_VectorSubFieldStream(DBStreamStart param_1,ulong64 param_2)
       }
     }
 LAB_14077e612:
-    param_2 = param_2 - 1;
+    count = count - 1;
     varVectorSubField = (VectorSubField *)g_streamPosGlob.pos;
   } while( true );
 }
@@ -5580,17 +5580,17 @@ RumbleGraph ** __cdecl AllocLoad_RumbleGraphPtr(void)
 // global varScriptFile 148db45d0 HighGlobal ScriptFile * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Load_ScriptFilePtr(DBStreamStart param_1)
+void __cdecl Load_ScriptFilePtr(DBStreamStart streamStart)
 
 {
   ScriptFile *pSVar1;
   ScriptFile *pSVar2;
-  ScriptFile **ppSVar3;
-  uchar *puVar4;
+  ScriptFile **scriptfile;
+  uchar *puVar3;
   
-  Load_Stream(param_1,varScriptFilePtr,8);
+  Load_Stream(streamStart,varScriptFilePtr,8);
   DB_PushStreamPos(1);
-  ppSVar3 = varScriptFilePtr;
+  scriptfile = varScriptFilePtr;
   pSVar1 = *varScriptFilePtr;
   if (pSVar1 != (ScriptFile *)0x0) {
     if (pSVar1 == (ScriptFile *)0xffffffffffffffff) {
@@ -5605,17 +5605,17 @@ void __cdecl Load_ScriptFilePtr(DBStreamStart param_1)
     pSVar2 = varScriptFile;
     DB_PatchMem_FixStreamAlignment(7);
     DB_CheckCanIncStreamPos(0);
-    puVar4 = (uchar *)0x0;
-    *ppSVar3 = (ScriptFile *)g_streamPosGlob.pos;
+    puVar3 = (uchar *)0x0;
+    *scriptfile = (ScriptFile *)g_streamPosGlob.pos;
     varScriptFile = (ScriptFile *)g_streamPosGlob.pos;
     if (pSVar1 == (ScriptFile *)0xfffffffffffffffd) {
-      puVar4 = DB_InsertPointer();
+      puVar3 = DB_InsertPointer();
     }
     Load_ScriptFile(AtStart);
-    Load_ScriptFileAsset(ppSVar3);
+    Load_ScriptFileAsset(scriptfile);
     varScriptFile = pSVar2;
-    if (puVar4 != (uchar *)0x0) {
-      *(ScriptFile **)puVar4 = *ppSVar3;
+    if (puVar3 != (uchar *)0x0) {
+      *(ScriptFile **)puVar3 = *scriptfile;
     }
     if (pSVar1 == (ScriptFile *)0xffffffffffffffff) {
       DB_PopSharedData();
@@ -5635,19 +5635,19 @@ void __cdecl Load_ScriptFilePtr(DBStreamStart param_1)
 // ptradd PTRSUB 148db4750 8 1
 // ptradd PTRSUB 148db4750 16 1
 
-void __cdecl Load_XAnimCurveArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_XAnimCurveArray(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
   XAnimCurveControlPoint *pXVar2;
   XAnimCurve *pXVar3;
-  XAnimCurve *pXVar4;
+  XAnimCurve *data;
   
-  Load_Stream(param_1,varXAnimCurve,param_2 << 5);
-  pXVar4 = varXAnimCurve;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varXAnimCurve = pXVar4;
-    DB_PatchMem_PushAsset(0x53,pXVar4);
+  Load_Stream(streamStart,varXAnimCurve,count << 5);
+  data = varXAnimCurve;
+  for (; count != 0; count = count - 1) {
+    varXAnimCurve = data;
+    DB_PatchMem_PushAsset(0x53,data);
     Load_Stream(NotAtStart,varXAnimCurve,0x20);
     DB_PushStreamPos(8);
     ppcVar1 = varXString;
@@ -5666,7 +5666,7 @@ void __cdecl Load_XAnimCurveArray(DBStreamStart param_1,ulong64 param_2)
     varXAnimCurveControlPoint = pXVar2;
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    pXVar4 = pXVar4 + 1;
+    data = data + 1;
   }
   return;
 }
@@ -5694,7 +5694,7 @@ ParticleScriptedInputNodeType * __cdecl AllocLoad_ParticleScriptedInputNodeType(
 // ptradd PTRSUB 148db4870 16 1
 // ptradd PTRSUB 148db4870 8 1
 
-void __cdecl Postload_SoundBankListDefStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_SoundBankListDefStream(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
@@ -5702,13 +5702,13 @@ void __cdecl Postload_SoundBankListDefStream(DBStreamStart param_1,ulong64 param
   SoundBankListDef *pSVar3;
   uint *puVar4;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_bg_soundbanklist_db.h"
                        ,599,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     DB_PatchMem_PostLoad_PushAsset(0x6a,varSoundBankListDef);
@@ -5750,7 +5750,7 @@ void __cdecl Postload_SoundBankListDefStream(DBStreamStart param_1,ulong64 param
 LAB_14078d1bf:
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varSoundBankListDef = (SoundBankListDef *)g_streamPosGlob.pos;
   } while( true );
 }
@@ -5763,26 +5763,26 @@ LAB_14078d1bf:
 // global varXString 148db2610 HighGlobal char * * (8)
 // ptradd PTRSUB 148db4680 0 1
 
-void __cdecl Load_RumbleGraphPtrArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_RumbleGraphPtrArray(DBStreamStart streamStart,ulong64 count)
 
 {
   RumbleGraph *pRVar1;
   char **ppcVar2;
   RumbleGraph *pRVar3;
-  RumbleGraph **ppRVar4;
-  uchar *puVar5;
-  RumbleGraph **ppRVar6;
+  RumbleGraph **rumbleGraph;
+  uchar *puVar4;
+  RumbleGraph **ptr;
   
-  Load_Stream(param_1,varRumbleGraphPtr,param_2 * 8);
-  ppRVar6 = varRumbleGraphPtr;
+  Load_Stream(streamStart,varRumbleGraphPtr,count * 8);
+  ptr = varRumbleGraphPtr;
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
-    varRumbleGraphPtr = ppRVar6;
-    Load_Stream(NotAtStart,ppRVar6,8);
+    varRumbleGraphPtr = ptr;
+    Load_Stream(NotAtStart,ptr,8);
     DB_PushStreamPos(1);
-    ppRVar4 = varRumbleGraphPtr;
+    rumbleGraph = varRumbleGraphPtr;
     pRVar1 = *varRumbleGraphPtr;
     if (pRVar1 != (RumbleGraph *)0x0) {
       if (pRVar1 == (RumbleGraph *)0xffffffffffffffff) {
@@ -5796,11 +5796,11 @@ void __cdecl Load_RumbleGraphPtrArray(DBStreamStart param_1,ulong64 param_2)
       pRVar3 = varRumbleGraph;
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      puVar5 = (uchar *)0x0;
-      *ppRVar4 = (RumbleGraph *)g_streamPosGlob.pos;
+      puVar4 = (uchar *)0x0;
+      *rumbleGraph = (RumbleGraph *)g_streamPosGlob.pos;
       varRumbleGraph = (RumbleGraph *)g_streamPosGlob.pos;
       if (pRVar1 == (RumbleGraph *)0xfffffffffffffffd) {
-        puVar5 = DB_InsertPointer();
+        puVar4 = DB_InsertPointer();
       }
       DB_PatchMem_PushAsset(0x48,varRumbleGraph);
       Load_Stream(AtStart,varRumbleGraph,0x90);
@@ -5811,10 +5811,10 @@ void __cdecl Load_RumbleGraphPtrArray(DBStreamStart param_1,ulong64 param_2)
       varXString = ppcVar2;
       DB_PopStreamPos();
       DB_PatchMem_PopAsset();
-      Load_RumbleGraphAsset(ppRVar4);
+      Load_RumbleGraphAsset(rumbleGraph);
       varRumbleGraph = pRVar3;
-      if (puVar5 != (uchar *)0x0) {
-        *(RumbleGraph **)puVar5 = *ppRVar4;
+      if (puVar4 != (uchar *)0x0) {
+        *(RumbleGraph **)puVar4 = *rumbleGraph;
       }
       if (pRVar1 == (RumbleGraph *)0xffffffffffffffff) {
         DB_PopSharedData();
@@ -5822,8 +5822,8 @@ void __cdecl Load_RumbleGraphPtrArray(DBStreamStart param_1,ulong64 param_2)
     }
 LAB_14077a5e7:
     DB_PopStreamPos();
-    ppRVar6 = ppRVar6 + 1;
-    param_2 = param_2 - 1;
+    ptr = ptr + 1;
+    count = count - 1;
   } while( true );
 }
 
@@ -5849,7 +5849,7 @@ VirtualLeaderboardDef * __cdecl AllocLoad_VirtualLeaderboardDef(void)
 // ptradd PTRSUB 148db46f0 8 1
 // ptradd PTRSUB 148db46f0 52 1
 
-void __cdecl Load_VectorField(DBStreamStart param_1)
+void __cdecl Load_VectorField(DBStreamStart streamStart)
 
 {
   char **ppcVar1;
@@ -5860,7 +5860,7 @@ void __cdecl Load_VectorField(DBStreamStart param_1)
   ulonglong uVar6;
   
   DB_PatchMem_PushAsset(0x3d,varVectorField);
-  Load_Stream(param_1,varVectorField,0x40);
+  Load_Stream(streamStart,varVectorField,0x40);
   DB_PushStreamPos(8);
   ppcVar1 = varXString;
   varXString = &varVectorField->name;
@@ -5906,11 +5906,11 @@ LAB_14077d93e:
 // global varLbUpdateType unique:1000007c HighGlobal LbUpdateType * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Load_LbUpdateTypeStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_LbUpdateTypeStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varLbUpdateType,4);
       varLbUpdateType = (LbUpdateType *)g_streamPosGlob.pos;
     }
@@ -5925,10 +5925,10 @@ void __cdecl Load_LbUpdateTypeStream(DBStreamStart param_1,ulong64 param_2)
 // 14076E450  Load_ParticleScriptedInputNodeTypeArray  (db_generated/load/impl/archive_impl_particlescriptedinputdb.h:608)
 // global varParticleScriptedInputNodeType 148db4578 HighGlobal ParticleScriptedInputNodeType * (8)
 
-void __cdecl Load_ParticleScriptedInputNodeTypeArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_ParticleScriptedInputNodeTypeArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Load_Stream(param_1,varParticleScriptedInputNodeType,param_2 * 4);
+  Load_Stream(streamStart,varParticleScriptedInputNodeType,count * 4);
   return;
 }
 
@@ -5938,23 +5938,23 @@ void __cdecl Load_ParticleScriptedInputNodeTypeArray(DBStreamStart param_1,ulong
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 // global varSoundBankListDef 148db4870 HighGlobal SoundBankListDef * (8)
 
-void __cdecl Postload_SoundBankListDefPtr(DBStreamStart param_1)
+void __cdecl Postload_SoundBankListDefPtr(DBStreamStart streamStart)
 
 {
   SoundBankListDef *pSVar1;
   SoundBankListDef *pSVar2;
-  SoundBankListDef **ppSVar3;
-  uchar *puVar4;
+  SoundBankListDef **soundBankListDef;
+  uchar *puVar3;
   
-  puVar4 = (uchar *)0x0;
-  if (param_1 != (varSoundBankListDefPtr != (SoundBankListDef **)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varSoundBankListDefPtr,8);
+  puVar3 = (uchar *)0x0;
+  if (streamStart != (varSoundBankListDefPtr != (SoundBankListDef **)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varSoundBankListDefPtr,8);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(8);
   }
   DB_PushStreamPos(2);
-  ppSVar3 = varSoundBankListDefPtr;
+  soundBankListDef = varSoundBankListDefPtr;
   pSVar1 = *varSoundBankListDefPtr;
   if (pSVar1 != (SoundBankListDef *)0x0) {
     if (pSVar1 == (SoundBankListDef *)0xffffffffffffffff) {
@@ -5968,16 +5968,16 @@ void __cdecl Postload_SoundBankListDefPtr(DBStreamStart param_1)
     pSVar2 = varSoundBankListDef;
     DB_PatchMem_FixStreamAlignment(7);
     DB_CheckCanIncStreamPos(0);
-    *ppSVar3 = (SoundBankListDef *)g_streamPosGlob.pos;
+    *soundBankListDef = (SoundBankListDef *)g_streamPosGlob.pos;
     varSoundBankListDef = (SoundBankListDef *)g_streamPosGlob.pos;
     if (pSVar1 == (SoundBankListDef *)0xfffffffffffffffd) {
-      puVar4 = DB_InsertPointer();
+      puVar3 = DB_InsertPointer();
     }
     Postload_SoundBankListDef(AtStart);
-    Load_SoundBankListDefAsset(ppSVar3);
+    Load_SoundBankListDefAsset(soundBankListDef);
     varSoundBankListDef = pSVar2;
-    if (puVar4 != (uchar *)0x0) {
-      *(SoundBankListDef **)puVar4 = *ppSVar3;
+    if (puVar3 != (uchar *)0x0) {
+      *(SoundBankListDef **)puVar3 = *soundBankListDef;
     }
     if (pSVar1 == (SoundBankListDef *)0xffffffffffffffff) {
       DB_PopSharedData();
@@ -6012,21 +6012,21 @@ ScriptBundle ** __cdecl AllocLoad_ScriptBundlePtr(void)
 // ptradd PTRSUB 148db4848 32 1
 // ptradd PTRSUB 148db4840 0 1
 
-void __cdecl Load_VirtualLeaderboardDefArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_VirtualLeaderboardDefArray(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
   LbVrColumnDef *pLVar2;
   VirtualLeaderboardDef *pVVar3;
-  LbVrColumnDef *pLVar4;
-  VirtualLeaderboardDef *pVVar5;
-  longlong lVar6;
+  LbVrColumnDef *ptr;
+  VirtualLeaderboardDef *data;
+  longlong lVar4;
   
-  Load_Stream(param_1,varVirtualLeaderboardDef,param_2 * 0x30);
-  pVVar5 = varVirtualLeaderboardDef;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varVirtualLeaderboardDef = pVVar5;
-    DB_PatchMem_PushAsset(0x34,pVVar5);
+  Load_Stream(streamStart,varVirtualLeaderboardDef,count * 0x30);
+  data = varVirtualLeaderboardDef;
+  for (; count != 0; count = count - 1) {
+    varVirtualLeaderboardDef = data;
+    DB_PatchMem_PushAsset(0x34,data);
     Load_Stream(NotAtStart,varVirtualLeaderboardDef,0x30);
     DB_PushStreamPos(8);
     ppcVar1 = varXString;
@@ -6042,23 +6042,23 @@ void __cdecl Load_VirtualLeaderboardDefArray(DBStreamStart param_1,ulong64 param
       DB_CheckCanIncStreamPos(0);
       pVVar3->columns = (LbVrColumnDef *)g_streamPosGlob.pos;
       varLbVrColumnDef = (LbVrColumnDef *)g_streamPosGlob.pos;
-      lVar6 = (longlong)varVirtualLeaderboardDef->columnCount;
-      Load_Stream(AtStart,g_streamPosGlob.pos,lVar6 * 0x18);
-      pLVar4 = varLbVrColumnDef;
-      for (; lVar6 != 0; lVar6 = lVar6 + -1) {
-        varLbVrColumnDef = pLVar4;
-        Load_Stream(NotAtStart,pLVar4,0x18);
+      lVar4 = (longlong)varVirtualLeaderboardDef->columnCount;
+      Load_Stream(AtStart,g_streamPosGlob.pos,lVar4 * 0x18);
+      ptr = varLbVrColumnDef;
+      for (; lVar4 != 0; lVar4 = lVar4 + -1) {
+        varLbVrColumnDef = ptr;
+        Load_Stream(NotAtStart,ptr,0x18);
         ppcVar1 = varXString;
         varXString = &varLbVrColumnDef->name;
         Load_XString(NotAtStart);
-        pLVar4 = pLVar4 + 1;
+        ptr = ptr + 1;
         varXString = ppcVar1;
       }
     }
     varLbVrColumnDef = pLVar2;
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    pVVar5 = pVVar5 + 1;
+    data = data + 1;
   }
   return;
 }
@@ -6073,15 +6073,15 @@ void __cdecl Load_VirtualLeaderboardDefArray(DBStreamStart param_1,ulong64 param
 // ptradd PTRSUB 148db4750 8 1
 // ptradd PTRSUB 148db4750 16 1
 
-void __cdecl Load_XAnimCurveStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_XAnimCurveStream(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
   XAnimCurveControlPoint *pXVar2;
   XAnimCurve *pXVar3;
   
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       DB_PatchMem_PushAsset(0x53,varXAnimCurve);
       Load_Stream(AtStart,varXAnimCurve,0x20);
       DB_PushStreamPos(8);
@@ -6117,12 +6117,12 @@ void __cdecl Load_XAnimCurveStream(DBStreamStart param_1,ulong64 param_2)
 // ptradd PTRSUB 148db4518 0 1
 // ptradd PTRSUB 148db4518 24 1
 
-void __cdecl Load_LbColumnDef(DBStreamStart param_1)
+void __cdecl Load_LbColumnDef(DBStreamStart streamStart)
 
 {
   char **ppcVar1;
   
-  Load_Stream(param_1,varLbColumnDef,0x38);
+  Load_Stream(streamStart,varLbColumnDef,0x38);
   ppcVar1 = varXString;
   varXString = &varLbColumnDef->name;
   Load_XString(NotAtStart);
@@ -6138,25 +6138,25 @@ void __cdecl Load_LbColumnDef(DBStreamStart param_1)
 // global varScriptBundle 148db47d0 HighGlobal ScriptBundle * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Load_ScriptBundlePtrArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_ScriptBundlePtrArray(DBStreamStart streamStart,ulong64 count)
 
 {
   ScriptBundle *pSVar1;
   ScriptBundle *pSVar2;
-  ScriptBundle **ppSVar3;
-  uchar *puVar4;
-  ScriptBundle **ppSVar5;
+  ScriptBundle **scriptBundle;
+  uchar *puVar3;
+  ScriptBundle **ptr;
   
-  Load_Stream(param_1,varScriptBundlePtr,param_2 * 8);
-  ppSVar5 = varScriptBundlePtr;
+  Load_Stream(streamStart,varScriptBundlePtr,count * 8);
+  ptr = varScriptBundlePtr;
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
-    varScriptBundlePtr = ppSVar5;
-    Load_Stream(NotAtStart,ppSVar5,8);
+    varScriptBundlePtr = ptr;
+    Load_Stream(NotAtStart,ptr,8);
     DB_PushStreamPos(1);
-    ppSVar3 = varScriptBundlePtr;
+    scriptBundle = varScriptBundlePtr;
     pSVar1 = *varScriptBundlePtr;
     if (pSVar1 != (ScriptBundle *)0x0) {
       if (pSVar1 == (ScriptBundle *)0xffffffffffffffff) {
@@ -6170,17 +6170,17 @@ void __cdecl Load_ScriptBundlePtrArray(DBStreamStart param_1,ulong64 param_2)
       pSVar2 = varScriptBundle;
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      puVar4 = (uchar *)0x0;
-      *ppSVar3 = (ScriptBundle *)g_streamPosGlob.pos;
+      puVar3 = (uchar *)0x0;
+      *scriptBundle = (ScriptBundle *)g_streamPosGlob.pos;
       varScriptBundle = (ScriptBundle *)g_streamPosGlob.pos;
       if (pSVar1 == (ScriptBundle *)0xfffffffffffffffd) {
-        puVar4 = DB_InsertPointer();
+        puVar3 = DB_InsertPointer();
       }
       Load_ScriptBundle(AtStart);
-      Load_ScriptBundleAsset(ppSVar3);
+      Load_ScriptBundleAsset(scriptBundle);
       varScriptBundle = pSVar2;
-      if (puVar4 != (uchar *)0x0) {
-        *(ScriptBundle **)puVar4 = *ppSVar3;
+      if (puVar3 != (uchar *)0x0) {
+        *(ScriptBundle **)puVar3 = *scriptBundle;
       }
       if (pSVar1 == (ScriptBundle *)0xffffffffffffffff) {
         DB_PopSharedData();
@@ -6188,8 +6188,8 @@ void __cdecl Load_ScriptBundlePtrArray(DBStreamStart param_1,ulong64 param_2)
     }
 LAB_14077b9d6:
     DB_PopStreamPos();
-    ppSVar5 = ppSVar5 + 1;
-    param_2 = param_2 - 1;
+    ptr = ptr + 1;
+    count = count - 1;
   } while( true );
 }
 
@@ -6201,27 +6201,27 @@ LAB_14077b9d6:
 // global varXString 148db2610 HighGlobal char * * (8)
 // ptradd PTRSUB 148db4680 0 1
 
-void __cdecl Load_RumbleGraphPtrStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_RumbleGraphPtrStream(DBStreamStart streamStart,ulong64 count)
 
 {
   RumbleGraph *pRVar1;
   char **ppcVar2;
   RumbleGraph *pRVar3;
-  RumbleGraph **ppRVar4;
-  uchar *puVar5;
+  RumbleGraph **rumbleGraph;
+  uchar *puVar4;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_rumble_db.h"
                        ,0x270,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     Load_Stream(AtStart,varRumbleGraphPtr,8);
     DB_PushStreamPos(1);
-    ppRVar4 = varRumbleGraphPtr;
+    rumbleGraph = varRumbleGraphPtr;
     pRVar1 = *varRumbleGraphPtr;
     if (pRVar1 != (RumbleGraph *)0x0) {
       if (pRVar1 == (RumbleGraph *)0xffffffffffffffff) {
@@ -6235,11 +6235,11 @@ void __cdecl Load_RumbleGraphPtrStream(DBStreamStart param_1,ulong64 param_2)
       pRVar3 = varRumbleGraph;
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      puVar5 = (uchar *)0x0;
-      *ppRVar4 = (RumbleGraph *)g_streamPosGlob.pos;
+      puVar4 = (uchar *)0x0;
+      *rumbleGraph = (RumbleGraph *)g_streamPosGlob.pos;
       varRumbleGraph = (RumbleGraph *)g_streamPosGlob.pos;
       if (pRVar1 == (RumbleGraph *)0xfffffffffffffffd) {
-        puVar5 = DB_InsertPointer();
+        puVar4 = DB_InsertPointer();
       }
       DB_PatchMem_PushAsset(0x48,varRumbleGraph);
       Load_Stream(AtStart,varRumbleGraph,0x90);
@@ -6250,10 +6250,10 @@ void __cdecl Load_RumbleGraphPtrStream(DBStreamStart param_1,ulong64 param_2)
       varXString = ppcVar2;
       DB_PopStreamPos();
       DB_PatchMem_PopAsset();
-      Load_RumbleGraphAsset(ppRVar4);
+      Load_RumbleGraphAsset(rumbleGraph);
       varRumbleGraph = pRVar3;
-      if (puVar5 != (uchar *)0x0) {
-        *(RumbleGraph **)puVar5 = *ppRVar4;
+      if (puVar4 != (uchar *)0x0) {
+        *(RumbleGraph **)puVar4 = *rumbleGraph;
       }
       if (pRVar1 == (RumbleGraph *)0xffffffffffffffff) {
         DB_PopSharedData();
@@ -6261,7 +6261,7 @@ void __cdecl Load_RumbleGraphPtrStream(DBStreamStart param_1,ulong64 param_2)
     }
 LAB_14077a814:
     DB_PopStreamPos();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varRumbleGraphPtr = (RumbleGraph **)g_streamPosGlob.pos;
   } while( true );
 }
@@ -6284,17 +6284,17 @@ G_GlassName * __cdecl AllocLoad_G_GlassName(void)
 // global varXAnimCurve 148db4750 HighGlobal XAnimCurve * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Load_XAnimCurvePtr(DBStreamStart param_1)
+void __cdecl Load_XAnimCurvePtr(DBStreamStart streamStart)
 
 {
   XAnimCurve *pXVar1;
   XAnimCurve *pXVar2;
-  XAnimCurve **ppXVar3;
-  uchar *puVar4;
+  XAnimCurve **curve;
+  uchar *puVar3;
   
-  Load_Stream(param_1,varXAnimCurvePtr,8);
+  Load_Stream(streamStart,varXAnimCurvePtr,8);
   DB_PushStreamPos(1);
-  ppXVar3 = varXAnimCurvePtr;
+  curve = varXAnimCurvePtr;
   pXVar1 = *varXAnimCurvePtr;
   if (pXVar1 != (XAnimCurve *)0x0) {
     if (pXVar1 == (XAnimCurve *)0xffffffffffffffff) {
@@ -6309,17 +6309,17 @@ void __cdecl Load_XAnimCurvePtr(DBStreamStart param_1)
     pXVar2 = varXAnimCurve;
     DB_PatchMem_FixStreamAlignment(7);
     DB_CheckCanIncStreamPos(0);
-    puVar4 = (uchar *)0x0;
-    *ppXVar3 = (XAnimCurve *)g_streamPosGlob.pos;
+    puVar3 = (uchar *)0x0;
+    *curve = (XAnimCurve *)g_streamPosGlob.pos;
     varXAnimCurve = (XAnimCurve *)g_streamPosGlob.pos;
     if (pXVar1 == (XAnimCurve *)0xfffffffffffffffd) {
-      puVar4 = DB_InsertPointer();
+      puVar3 = DB_InsertPointer();
     }
     Load_XAnimCurve(AtStart);
-    Load_XAnimCurveAsset(ppXVar3);
+    Load_XAnimCurveAsset(curve);
     varXAnimCurve = pXVar2;
-    if (puVar4 != (uchar *)0x0) {
-      *(XAnimCurve **)puVar4 = *ppXVar3;
+    if (puVar3 != (uchar *)0x0) {
+      *(XAnimCurve **)puVar3 = *curve;
     }
     if (pXVar1 == (XAnimCurve *)0xffffffffffffffff) {
       DB_PopSharedData();
@@ -6334,11 +6334,11 @@ void __cdecl Load_XAnimCurvePtr(DBStreamStart param_1)
 // global varParticleScriptedInputNodeType unique:1000007c HighGlobal ParticleScriptedInputNodeType * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Load_ParticleScriptedInputNodeTypeStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_ParticleScriptedInputNodeTypeStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varParticleScriptedInputNodeType,4);
       varParticleScriptedInputNodeType = (ParticleScriptedInputNodeType *)g_streamPosGlob.pos;
     }
@@ -6360,14 +6360,14 @@ void __cdecl Load_ParticleScriptedInputNodeTypeStream(DBStreamStart param_1,ulon
 // ptradd PTRSUB 148db4690 32 1
 // ptradd PTRSUB 148db4690 40 1
 
-void __cdecl Load_RumbleInfo(DBStreamStart param_1)
+void __cdecl Load_RumbleInfo(DBStreamStart streamStart)
 
 {
   char **ppcVar1;
   RumbleGraph **ppRVar2;
   
   DB_PatchMem_PushAsset(0x47,varRumbleInfo);
-  Load_Stream(param_1,varRumbleInfo,0x38);
+  Load_Stream(streamStart,varRumbleInfo,0x38);
   DB_PushStreamPos(8);
   ppcVar1 = varXString;
   varXString = &varRumbleInfo->name;
@@ -6400,21 +6400,21 @@ void __cdecl Load_RumbleInfo(DBStreamStart param_1)
 // ptradd PTRSUB 148db4848 32 1
 // ptradd PTRSUB 148db4840 0 1
 
-void __cdecl Load_VirtualLeaderboardDefStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_VirtualLeaderboardDefStream(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
   LbVrColumnDef *pLVar2;
   VirtualLeaderboardDef *pVVar3;
-  LbVrColumnDef *pLVar4;
-  longlong lVar5;
+  LbVrColumnDef *ptr;
+  longlong lVar4;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_virtual_leaderboard_db.h"
                        ,0x27e,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     DB_PatchMem_PushAsset(0x34,varVirtualLeaderboardDef);
     Load_Stream(AtStart,varVirtualLeaderboardDef,0x30);
     DB_PushStreamPos(8);
@@ -6431,16 +6431,16 @@ void __cdecl Load_VirtualLeaderboardDefStream(DBStreamStart param_1,ulong64 para
       DB_CheckCanIncStreamPos(0);
       pVVar3->columns = (LbVrColumnDef *)g_streamPosGlob.pos;
       varLbVrColumnDef = (LbVrColumnDef *)g_streamPosGlob.pos;
-      lVar5 = (longlong)varVirtualLeaderboardDef->columnCount;
-      Load_Stream(AtStart,g_streamPosGlob.pos,lVar5 * 0x18);
-      pLVar4 = varLbVrColumnDef;
-      for (; lVar5 != 0; lVar5 = lVar5 + -1) {
-        varLbVrColumnDef = pLVar4;
-        Load_Stream(NotAtStart,pLVar4,0x18);
+      lVar4 = (longlong)varVirtualLeaderboardDef->columnCount;
+      Load_Stream(AtStart,g_streamPosGlob.pos,lVar4 * 0x18);
+      ptr = varLbVrColumnDef;
+      for (; lVar4 != 0; lVar4 = lVar4 + -1) {
+        varLbVrColumnDef = ptr;
+        Load_Stream(NotAtStart,ptr,0x18);
         ppcVar1 = varXString;
         varXString = &varLbVrColumnDef->name;
         Load_XString(NotAtStart);
-        pLVar4 = pLVar4 + 1;
+        ptr = ptr + 1;
         varXString = ppcVar1;
       }
     }
@@ -6463,20 +6463,20 @@ void __cdecl Load_VirtualLeaderboardDefStream(DBStreamStart param_1,ulong64 para
 // ptradd PTRSUB 148db4628 16 1
 // ptradd PTRSUB 148db4628 12 1
 
-void __cdecl Load_G_GlassNameArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_G_GlassNameArray(DBStreamStart streamStart,ulong64 count)
 
 {
   ushort *puVar1;
   scr_string_t *psVar2;
   char **ppcVar3;
   G_GlassName *pGVar4;
-  G_GlassName *pGVar5;
+  G_GlassName *ptr;
   
-  Load_Stream(param_1,varG_GlassName,param_2 * 0x18);
-  pGVar5 = varG_GlassName;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varG_GlassName = pGVar5;
-    Load_Stream(NotAtStart,pGVar5,0x18);
+  Load_Stream(streamStart,varG_GlassName,count * 0x18);
+  ptr = varG_GlassName;
+  for (; count != 0; count = count - 1) {
+    varG_GlassName = ptr;
+    Load_Stream(NotAtStart,ptr,0x18);
     ppcVar3 = varXString;
     varXString = &varG_GlassName->nameStr;
     Load_XString(NotAtStart);
@@ -6492,7 +6492,7 @@ void __cdecl Load_G_GlassNameArray(DBStreamStart param_1,ulong64 param_2)
       pGVar4->pieceIndices = varushort;
       Load_ushortArray(AtStart,(ulonglong)varG_GlassName->pieceCount);
     }
-    pGVar5 = pGVar5 + 1;
+    ptr = ptr + 1;
     varushort = puVar1;
   }
   return;
@@ -6514,10 +6514,10 @@ PhysicsLibrary ** __cdecl AllocLoad_PhysicsLibraryPtr(void)
 // 14076E350  Load_ParticleScriptedInputNodeKVP  (db_generated/load/impl/archive_impl_particlescriptedinputdb.h:643)
 // global varParticleScriptedInputNodeKVP 148db4580 HighGlobal ParticleScriptedInputNodeKVP * (8)
 
-void __cdecl Load_ParticleScriptedInputNodeKVP(DBStreamStart param_1)
+void __cdecl Load_ParticleScriptedInputNodeKVP(DBStreamStart streamStart)
 
 {
-  Load_Stream(param_1,varParticleScriptedInputNodeKVP,0x20);
+  Load_Stream(streamStart,varParticleScriptedInputNodeKVP,0x20);
   return;
 }
 
@@ -6527,26 +6527,26 @@ void __cdecl Load_ParticleScriptedInputNodeKVP(DBStreamStart param_1)
 // global varScriptBundle 148db47d0 HighGlobal ScriptBundle * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Load_ScriptBundlePtrStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_ScriptBundlePtrStream(DBStreamStart streamStart,ulong64 count)
 
 {
   ScriptBundle *pSVar1;
   ScriptBundle *pSVar2;
-  ScriptBundle **ppSVar3;
-  uchar *puVar4;
+  ScriptBundle **scriptBundle;
+  uchar *puVar3;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_bg_script_bundle_db.h"
                        ,0x286,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     Load_Stream(AtStart,varScriptBundlePtr,8);
     DB_PushStreamPos(1);
-    ppSVar3 = varScriptBundlePtr;
+    scriptBundle = varScriptBundlePtr;
     pSVar1 = *varScriptBundlePtr;
     if (pSVar1 != (ScriptBundle *)0x0) {
       if (pSVar1 == (ScriptBundle *)0xffffffffffffffff) {
@@ -6560,17 +6560,17 @@ void __cdecl Load_ScriptBundlePtrStream(DBStreamStart param_1,ulong64 param_2)
       pSVar2 = varScriptBundle;
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      puVar4 = (uchar *)0x0;
-      *ppSVar3 = (ScriptBundle *)g_streamPosGlob.pos;
+      puVar3 = (uchar *)0x0;
+      *scriptBundle = (ScriptBundle *)g_streamPosGlob.pos;
       varScriptBundle = (ScriptBundle *)g_streamPosGlob.pos;
       if (pSVar1 == (ScriptBundle *)0xfffffffffffffffd) {
-        puVar4 = DB_InsertPointer();
+        puVar3 = DB_InsertPointer();
       }
       Load_ScriptBundle(AtStart);
-      Load_ScriptBundleAsset(ppSVar3);
+      Load_ScriptBundleAsset(scriptBundle);
       varScriptBundle = pSVar2;
-      if (puVar4 != (uchar *)0x0) {
-        *(ScriptBundle **)puVar4 = *ppSVar3;
+      if (puVar3 != (uchar *)0x0) {
+        *(ScriptBundle **)puVar3 = *scriptBundle;
       }
       if (pSVar1 == (ScriptBundle *)0xffffffffffffffff) {
         DB_PopSharedData();
@@ -6578,7 +6578,7 @@ void __cdecl Load_ScriptBundlePtrStream(DBStreamStart param_1,ulong64 param_2)
     }
 LAB_14077bb83:
     DB_PopStreamPos();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varScriptBundlePtr = (ScriptBundle **)g_streamPosGlob.pos;
   } while( true );
 }
@@ -6589,25 +6589,25 @@ LAB_14077bb83:
 // global varPhysicsLibrary 148db48e8 HighGlobal PhysicsLibrary * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Load_PhysicsLibraryPtrArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_PhysicsLibraryPtrArray(DBStreamStart streamStart,ulong64 count)
 
 {
   PhysicsLibrary *pPVar1;
-  PhysicsLibrary **ppPVar2;
-  PhysicsLibrary *pPVar3;
-  uchar *puVar4;
-  PhysicsLibrary **ppPVar5;
+  PhysicsLibrary **physicsLibrary;
+  PhysicsLibrary *pPVar2;
+  uchar *puVar3;
+  PhysicsLibrary **ptr;
   
-  Load_Stream(param_1,varPhysicsLibraryPtr,param_2 * 8);
-  ppPVar5 = varPhysicsLibraryPtr;
+  Load_Stream(streamStart,varPhysicsLibraryPtr,count * 8);
+  ptr = varPhysicsLibraryPtr;
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
-    varPhysicsLibraryPtr = ppPVar5;
-    Load_Stream(NotAtStart,ppPVar5,8);
+    varPhysicsLibraryPtr = ptr;
+    Load_Stream(NotAtStart,ptr,8);
     DB_PushStreamPos(1);
-    ppPVar2 = varPhysicsLibraryPtr;
+    physicsLibrary = varPhysicsLibraryPtr;
     pPVar1 = *varPhysicsLibraryPtr;
     if (pPVar1 != (PhysicsLibrary *)0x0) {
       if (pPVar1 == (PhysicsLibrary *)0xffffffffffffffff) {
@@ -6618,20 +6618,20 @@ void __cdecl Load_PhysicsLibraryPtrArray(DBStreamStart param_1,ulong64 param_2)
         DB_ConvertOffsetToAlias((ulong64 *)varPhysicsLibraryPtr);
         goto LAB_14076f496;
       }
-      pPVar3 = varPhysicsLibrary;
+      pPVar2 = varPhysicsLibrary;
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      puVar4 = (uchar *)0x0;
-      *ppPVar2 = (PhysicsLibrary *)g_streamPosGlob.pos;
+      puVar3 = (uchar *)0x0;
+      *physicsLibrary = (PhysicsLibrary *)g_streamPosGlob.pos;
       varPhysicsLibrary = (PhysicsLibrary *)g_streamPosGlob.pos;
       if (pPVar1 == (PhysicsLibrary *)0xfffffffffffffffd) {
-        puVar4 = DB_InsertPointer();
+        puVar3 = DB_InsertPointer();
       }
       Load_PhysicsLibrary(AtStart);
-      Load_PhysicsLibraryAsset(ppPVar2);
-      varPhysicsLibrary = pPVar3;
-      if (puVar4 != (uchar *)0x0) {
-        *(PhysicsLibrary **)puVar4 = *ppPVar2;
+      Load_PhysicsLibraryAsset(physicsLibrary);
+      varPhysicsLibrary = pPVar2;
+      if (puVar3 != (uchar *)0x0) {
+        *(PhysicsLibrary **)puVar3 = *physicsLibrary;
       }
       if (pPVar1 == (PhysicsLibrary *)0xffffffffffffffff) {
         DB_PopSharedData();
@@ -6639,8 +6639,8 @@ void __cdecl Load_PhysicsLibraryPtrArray(DBStreamStart param_1,ulong64 param_2)
     }
 LAB_14076f496:
     DB_PopStreamPos();
-    ppPVar5 = ppPVar5 + 1;
-    param_2 = param_2 - 1;
+    ptr = ptr + 1;
+    count = count - 1;
   } while( true );
 }
 
@@ -6650,17 +6650,17 @@ LAB_14076f496:
 // global varVirtualLeaderboardDef 148db4848 HighGlobal VirtualLeaderboardDef * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Load_VirtualLeaderboardDefPtr(DBStreamStart param_1)
+void __cdecl Load_VirtualLeaderboardDefPtr(DBStreamStart streamStart)
 
 {
   VirtualLeaderboardDef *pVVar1;
   VirtualLeaderboardDef *pVVar2;
-  VirtualLeaderboardDef **ppVVar3;
-  uchar *puVar4;
+  VirtualLeaderboardDef **vlbDef;
+  uchar *puVar3;
   
-  Load_Stream(param_1,varVirtualLeaderboardDefPtr,8);
+  Load_Stream(streamStart,varVirtualLeaderboardDefPtr,8);
   DB_PushStreamPos(1);
-  ppVVar3 = varVirtualLeaderboardDefPtr;
+  vlbDef = varVirtualLeaderboardDefPtr;
   pVVar1 = *varVirtualLeaderboardDefPtr;
   if (pVVar1 != (VirtualLeaderboardDef *)0x0) {
     if (pVVar1 == (VirtualLeaderboardDef *)0xffffffffffffffff) {
@@ -6675,17 +6675,17 @@ void __cdecl Load_VirtualLeaderboardDefPtr(DBStreamStart param_1)
     pVVar2 = varVirtualLeaderboardDef;
     DB_PatchMem_FixStreamAlignment(7);
     DB_CheckCanIncStreamPos(0);
-    puVar4 = (uchar *)0x0;
-    *ppVVar3 = (VirtualLeaderboardDef *)g_streamPosGlob.pos;
+    puVar3 = (uchar *)0x0;
+    *vlbDef = (VirtualLeaderboardDef *)g_streamPosGlob.pos;
     varVirtualLeaderboardDef = (VirtualLeaderboardDef *)g_streamPosGlob.pos;
     if (pVVar1 == (VirtualLeaderboardDef *)0xfffffffffffffffd) {
-      puVar4 = DB_InsertPointer();
+      puVar3 = DB_InsertPointer();
     }
     Load_VirtualLeaderboardDef(AtStart);
-    Load_VirtualLeaderboardDefAsset(ppVVar3);
+    Load_VirtualLeaderboardDefAsset(vlbDef);
     varVirtualLeaderboardDef = pVVar2;
-    if (puVar4 != (uchar *)0x0) {
-      *(VirtualLeaderboardDef **)puVar4 = *ppVVar3;
+    if (puVar3 != (uchar *)0x0) {
+      *(VirtualLeaderboardDef **)puVar3 = *vlbDef;
     }
     if (pVVar1 == (VirtualLeaderboardDef *)0xffffffffffffffff) {
       DB_PopSharedData();
@@ -6700,13 +6700,13 @@ void __cdecl Load_VirtualLeaderboardDefPtr(DBStreamStart param_1)
 // global varScriptBundleIndex 148db47c0 HighGlobal int * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Postload_ScriptBundleIndex(DBStreamStart param_1)
+void __cdecl Postload_ScriptBundleIndex(DBStreamStart streamStart)
 
 {
-  if (param_1 != (varScriptBundleIndex != (int *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varScriptBundleIndex,4);
+  if (streamStart != (varScriptBundleIndex != (int *)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varScriptBundleIndex,4);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(4);
     return;
   }
@@ -6740,7 +6740,7 @@ NetConstStrings ** __cdecl AllocLoad_NetConstStringsPtr(void)
 // ptradd PTRSUB 148db4628 16 1
 // ptradd PTRSUB 148db4628 12 1
 
-void __cdecl Load_G_GlassNameStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_G_GlassNameStream(DBStreamStart streamStart,ulong64 count)
 
 {
   ushort *puVar1;
@@ -6748,8 +6748,8 @@ void __cdecl Load_G_GlassNameStream(DBStreamStart param_1,ulong64 param_2)
   char **ppcVar3;
   G_GlassName *pGVar4;
   
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varG_GlassName,0x18);
       ppcVar3 = varXString;
       varXString = &varG_GlassName->nameStr;
@@ -6797,25 +6797,25 @@ int * __cdecl AllocPostload_ScriptBundleIndex(void)
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 /* WARNING: Enum "NetConstStringSource": Some values do not have unique names */
 
-void __cdecl Load_NetConstStringsPtrArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_NetConstStringsPtrArray(DBStreamStart streamStart,ulong64 count)
 
 {
   NetConstStrings *pNVar1;
   NetConstStrings *pNVar2;
-  NetConstStrings **ppNVar3;
-  uchar *puVar4;
-  NetConstStrings **ppNVar5;
+  NetConstStrings **netConstStrings;
+  uchar *puVar3;
+  NetConstStrings **ptr;
   
-  Load_Stream(param_1,varNetConstStringsPtr,param_2 * 8);
-  ppNVar5 = varNetConstStringsPtr;
+  Load_Stream(streamStart,varNetConstStringsPtr,count * 8);
+  ptr = varNetConstStringsPtr;
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
-    varNetConstStringsPtr = ppNVar5;
-    Load_Stream(NotAtStart,ppNVar5,8);
+    varNetConstStringsPtr = ptr;
+    Load_Stream(NotAtStart,ptr,8);
     DB_PushStreamPos(1);
-    ppNVar3 = varNetConstStringsPtr;
+    netConstStrings = varNetConstStringsPtr;
     pNVar1 = *varNetConstStringsPtr;
     if (pNVar1 != (NetConstStrings *)0x0) {
       if (pNVar1 == (NetConstStrings *)0xffffffffffffffff) {
@@ -6829,17 +6829,17 @@ void __cdecl Load_NetConstStringsPtrArray(DBStreamStart param_1,ulong64 param_2)
       pNVar2 = varNetConstStrings;
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      puVar4 = (uchar *)0x0;
-      *ppNVar3 = (NetConstStrings *)g_streamPosGlob.pos;
+      puVar3 = (uchar *)0x0;
+      *netConstStrings = (NetConstStrings *)g_streamPosGlob.pos;
       varNetConstStrings = (NetConstStrings *)g_streamPosGlob.pos;
       if (pNVar1 == (NetConstStrings *)0xfffffffffffffffd) {
-        puVar4 = DB_InsertPointer();
+        puVar3 = DB_InsertPointer();
       }
       Load_NetConstStrings(AtStart);
-      Load_NetConstStringsAsset(ppNVar3);
+      Load_NetConstStringsAsset(netConstStrings);
       varNetConstStrings = pNVar2;
-      if (puVar4 != (uchar *)0x0) {
-        *(NetConstStrings **)puVar4 = *ppNVar3;
+      if (puVar3 != (uchar *)0x0) {
+        *(NetConstStrings **)puVar3 = *netConstStrings;
       }
       if (pNVar1 == (NetConstStrings *)0xffffffffffffffff) {
         DB_PopSharedData();
@@ -6847,8 +6847,8 @@ void __cdecl Load_NetConstStringsPtrArray(DBStreamStart param_1,ulong64 param_2)
     }
 LAB_14076dbf6:
     DB_PopStreamPos();
-    ppNVar5 = ppNVar5 + 1;
-    param_2 = param_2 - 1;
+    ptr = ptr + 1;
+    count = count - 1;
   } while( true );
 }
 
@@ -6870,26 +6870,26 @@ PhysicsFXShape ** __cdecl AllocLoad_PhysicsFXShapePtr(void)
 // global varPhysicsLibrary 148db48e8 HighGlobal PhysicsLibrary * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Load_PhysicsLibraryPtrStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_PhysicsLibraryPtrStream(DBStreamStart streamStart,ulong64 count)
 
 {
   PhysicsLibrary *pPVar1;
-  PhysicsLibrary **ppPVar2;
-  PhysicsLibrary *pPVar3;
-  uchar *puVar4;
+  PhysicsLibrary **physicsLibrary;
+  PhysicsLibrary *pPVar2;
+  uchar *puVar3;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_physicslibrary_db.h"
                        ,0x2a1,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     Load_Stream(AtStart,varPhysicsLibraryPtr,8);
     DB_PushStreamPos(1);
-    ppPVar2 = varPhysicsLibraryPtr;
+    physicsLibrary = varPhysicsLibraryPtr;
     pPVar1 = *varPhysicsLibraryPtr;
     if (pPVar1 != (PhysicsLibrary *)0x0) {
       if (pPVar1 == (PhysicsLibrary *)0xffffffffffffffff) {
@@ -6900,20 +6900,20 @@ void __cdecl Load_PhysicsLibraryPtrStream(DBStreamStart param_1,ulong64 param_2)
         DB_ConvertOffsetToAlias((ulong64 *)varPhysicsLibraryPtr);
         goto LAB_14076f643;
       }
-      pPVar3 = varPhysicsLibrary;
+      pPVar2 = varPhysicsLibrary;
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      puVar4 = (uchar *)0x0;
-      *ppPVar2 = (PhysicsLibrary *)g_streamPosGlob.pos;
+      puVar3 = (uchar *)0x0;
+      *physicsLibrary = (PhysicsLibrary *)g_streamPosGlob.pos;
       varPhysicsLibrary = (PhysicsLibrary *)g_streamPosGlob.pos;
       if (pPVar1 == (PhysicsLibrary *)0xfffffffffffffffd) {
-        puVar4 = DB_InsertPointer();
+        puVar3 = DB_InsertPointer();
       }
       Load_PhysicsLibrary(AtStart);
-      Load_PhysicsLibraryAsset(ppPVar2);
-      varPhysicsLibrary = pPVar3;
-      if (puVar4 != (uchar *)0x0) {
-        *(PhysicsLibrary **)puVar4 = *ppPVar2;
+      Load_PhysicsLibraryAsset(physicsLibrary);
+      varPhysicsLibrary = pPVar2;
+      if (puVar3 != (uchar *)0x0) {
+        *(PhysicsLibrary **)puVar3 = *physicsLibrary;
       }
       if (pPVar1 == (PhysicsLibrary *)0xffffffffffffffff) {
         DB_PopSharedData();
@@ -6921,7 +6921,7 @@ void __cdecl Load_PhysicsLibraryPtrStream(DBStreamStart param_1,ulong64 param_2)
     }
 LAB_14076f643:
     DB_PopStreamPos();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varPhysicsLibraryPtr = (PhysicsLibrary **)g_streamPosGlob.pos;
   } while( true );
 }
@@ -6963,7 +6963,7 @@ ParticleScriptedInputNodeKVP * __cdecl AllocLoad_ParticleScriptedInputNodeKVP(vo
 // ptradd PTRSUB 148db4630 16 1
 // ptradd PTRSUB 148db4630 32 1
 
-void __cdecl Load_G_GlassData(DBStreamStart param_1)
+void __cdecl Load_G_GlassData(DBStreamStart streamStart)
 
 {
   G_GlassPiece *pGVar1;
@@ -6973,7 +6973,7 @@ void __cdecl Load_G_GlassData(DBStreamStart param_1)
   G_GlassName *pGVar5;
   ulonglong uVar6;
   
-  Load_Stream(param_1,varG_GlassData,0x28);
+  Load_Stream(streamStart,varG_GlassData,0x28);
   pGVar3 = varG_GlassData;
   pGVar1 = varG_GlassPiece;
   if (varG_GlassData->glassPieces != (G_GlassPiece *)0x0) {
@@ -7016,10 +7016,10 @@ void __cdecl Load_G_GlassData(DBStreamStart param_1)
 // 14078BA00  Postload_ScriptBundleIndexArray  (db_generated/load/impl/archive_impl_bg_script_bundle_db.h:677)
 // global varScriptBundleIndex 148db47c0 HighGlobal int * (8)
 
-void __cdecl Postload_ScriptBundleIndexArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_ScriptBundleIndexArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Postload_Stream(param_1,varScriptBundleIndex,param_2 * 4);
+  Postload_Stream(streamStart,varScriptBundleIndex,count * 4);
   return;
 }
 
@@ -7029,25 +7029,25 @@ void __cdecl Postload_ScriptBundleIndexArray(DBStreamStart param_1,ulong64 param
 // global varPhysicsFXShape 148db48d8 HighGlobal PhysicsFXShape * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Load_PhysicsFXShapePtrArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_PhysicsFXShapePtrArray(DBStreamStart streamStart,ulong64 count)
 
 {
   PhysicsFXShape *pPVar1;
-  PhysicsFXShape **ppPVar2;
-  PhysicsFXShape *pPVar3;
-  uchar *puVar4;
-  PhysicsFXShape **ppPVar5;
+  PhysicsFXShape **physicsFXShape;
+  PhysicsFXShape *pPVar2;
+  uchar *puVar3;
+  PhysicsFXShape **ptr;
   
-  Load_Stream(param_1,varPhysicsFXShapePtr,param_2 * 8);
-  ppPVar5 = varPhysicsFXShapePtr;
+  Load_Stream(streamStart,varPhysicsFXShapePtr,count * 8);
+  ptr = varPhysicsFXShapePtr;
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
-    varPhysicsFXShapePtr = ppPVar5;
-    Load_Stream(NotAtStart,ppPVar5,8);
+    varPhysicsFXShapePtr = ptr;
+    Load_Stream(NotAtStart,ptr,8);
     DB_PushStreamPos(1);
-    ppPVar2 = varPhysicsFXShapePtr;
+    physicsFXShape = varPhysicsFXShapePtr;
     pPVar1 = *varPhysicsFXShapePtr;
     if (pPVar1 != (PhysicsFXShape *)0x0) {
       if (pPVar1 == (PhysicsFXShape *)0xffffffffffffffff) {
@@ -7058,20 +7058,20 @@ void __cdecl Load_PhysicsFXShapePtrArray(DBStreamStart param_1,ulong64 param_2)
         DB_ConvertOffsetToAlias((ulong64 *)varPhysicsFXShapePtr);
         goto LAB_14076ebf6;
       }
-      pPVar3 = varPhysicsFXShape;
+      pPVar2 = varPhysicsFXShape;
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      puVar4 = (uchar *)0x0;
-      *ppPVar2 = (PhysicsFXShape *)g_streamPosGlob.pos;
+      puVar3 = (uchar *)0x0;
+      *physicsFXShape = (PhysicsFXShape *)g_streamPosGlob.pos;
       varPhysicsFXShape = (PhysicsFXShape *)g_streamPosGlob.pos;
       if (pPVar1 == (PhysicsFXShape *)0xfffffffffffffffd) {
-        puVar4 = DB_InsertPointer();
+        puVar3 = DB_InsertPointer();
       }
       Load_PhysicsFXShape(AtStart);
-      Load_PhysicsFXShapeAsset(ppPVar2);
-      varPhysicsFXShape = pPVar3;
-      if (puVar4 != (uchar *)0x0) {
-        *(PhysicsFXShape **)puVar4 = *ppPVar2;
+      Load_PhysicsFXShapeAsset(physicsFXShape);
+      varPhysicsFXShape = pPVar2;
+      if (puVar3 != (uchar *)0x0) {
+        *(PhysicsFXShape **)puVar3 = *physicsFXShape;
       }
       if (pPVar1 == (PhysicsFXShape *)0xffffffffffffffff) {
         DB_PopSharedData();
@@ -7079,8 +7079,8 @@ void __cdecl Load_PhysicsFXShapePtrArray(DBStreamStart param_1,ulong64 param_2)
     }
 LAB_14076ebf6:
     DB_PopStreamPos();
-    ppPVar5 = ppPVar5 + 1;
-    param_2 = param_2 - 1;
+    ptr = ptr + 1;
+    count = count - 1;
   } while( true );
 }
 
@@ -7090,25 +7090,25 @@ LAB_14076ebf6:
 // global varScriptFile 148db45d0 HighGlobal ScriptFile * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Load_ScriptFilePtrArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_ScriptFilePtrArray(DBStreamStart streamStart,ulong64 count)
 
 {
   ScriptFile *pSVar1;
   ScriptFile *pSVar2;
-  ScriptFile **ppSVar3;
-  uchar *puVar4;
-  ScriptFile **ppSVar5;
+  ScriptFile **scriptfile;
+  uchar *puVar3;
+  ScriptFile **ptr;
   
-  Load_Stream(param_1,varScriptFilePtr,param_2 * 8);
-  ppSVar5 = varScriptFilePtr;
+  Load_Stream(streamStart,varScriptFilePtr,count * 8);
+  ptr = varScriptFilePtr;
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
-    varScriptFilePtr = ppSVar5;
-    Load_Stream(NotAtStart,ppSVar5,8);
+    varScriptFilePtr = ptr;
+    Load_Stream(NotAtStart,ptr,8);
     DB_PushStreamPos(1);
-    ppSVar3 = varScriptFilePtr;
+    scriptfile = varScriptFilePtr;
     pSVar1 = *varScriptFilePtr;
     if (pSVar1 != (ScriptFile *)0x0) {
       if (pSVar1 == (ScriptFile *)0xffffffffffffffff) {
@@ -7122,17 +7122,17 @@ void __cdecl Load_ScriptFilePtrArray(DBStreamStart param_1,ulong64 param_2)
       pSVar2 = varScriptFile;
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      puVar4 = (uchar *)0x0;
-      *ppSVar3 = (ScriptFile *)g_streamPosGlob.pos;
+      puVar3 = (uchar *)0x0;
+      *scriptfile = (ScriptFile *)g_streamPosGlob.pos;
       varScriptFile = (ScriptFile *)g_streamPosGlob.pos;
       if (pSVar1 == (ScriptFile *)0xfffffffffffffffd) {
-        puVar4 = DB_InsertPointer();
+        puVar3 = DB_InsertPointer();
       }
       Load_ScriptFile(AtStart);
-      Load_ScriptFileAsset(ppSVar3);
+      Load_ScriptFileAsset(scriptfile);
       varScriptFile = pSVar2;
-      if (puVar4 != (uchar *)0x0) {
-        *(ScriptFile **)puVar4 = *ppSVar3;
+      if (puVar3 != (uchar *)0x0) {
+        *(ScriptFile **)puVar3 = *scriptfile;
       }
       if (pSVar1 == (ScriptFile *)0xffffffffffffffff) {
         DB_PopSharedData();
@@ -7140,8 +7140,8 @@ void __cdecl Load_ScriptFilePtrArray(DBStreamStart param_1,ulong64 param_2)
     }
 LAB_14077c356:
     DB_PopStreamPos();
-    ppSVar5 = ppSVar5 + 1;
-    param_2 = param_2 - 1;
+    ptr = ptr + 1;
+    count = count - 1;
   } while( true );
 }
 
@@ -7149,10 +7149,10 @@ LAB_14077c356:
 // 14076E370  Load_ParticleScriptedInputNodeKVPArray  (db_generated/load/impl/archive_impl_particlescriptedinputdb.h:685)
 // global varParticleScriptedInputNodeKVP 148db4580 HighGlobal ParticleScriptedInputNodeKVP * (8)
 
-void __cdecl Load_ParticleScriptedInputNodeKVPArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_ParticleScriptedInputNodeKVPArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Load_Stream(param_1,varParticleScriptedInputNodeKVP,param_2 << 5);
+  Load_Stream(streamStart,varParticleScriptedInputNodeKVP,count << 5);
   return;
 }
 
@@ -7161,13 +7161,13 @@ void __cdecl Load_ParticleScriptedInputNodeKVPArray(DBStreamStart param_1,ulong6
 // global varalignHavokLibraryData_t 148db48b0 HighGlobal char * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Postload_alignHavokLibraryData_t(DBStreamStart param_1)
+void __cdecl Postload_alignHavokLibraryData_t(DBStreamStart streamStart)
 
 {
-  if (param_1 != ((uchar *)varalignHavokLibraryData_t != g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varalignHavokLibraryData_t,1);
+  if (streamStart != ((uchar *)varalignHavokLibraryData_t != g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varalignHavokLibraryData_t,1);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(1);
     return;
   }
@@ -7183,26 +7183,26 @@ void __cdecl Postload_alignHavokLibraryData_t(DBStreamStart param_1)
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 /* WARNING: Enum "NetConstStringSource": Some values do not have unique names */
 
-void __cdecl Load_NetConstStringsPtrStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_NetConstStringsPtrStream(DBStreamStart streamStart,ulong64 count)
 
 {
   NetConstStrings *pNVar1;
   NetConstStrings *pNVar2;
-  NetConstStrings **ppNVar3;
-  uchar *puVar4;
+  NetConstStrings **netConstStrings;
+  uchar *puVar3;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_netconststrings_db.h"
                        ,0x2b5,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     Load_Stream(AtStart,varNetConstStringsPtr,8);
     DB_PushStreamPos(1);
-    ppNVar3 = varNetConstStringsPtr;
+    netConstStrings = varNetConstStringsPtr;
     pNVar1 = *varNetConstStringsPtr;
     if (pNVar1 != (NetConstStrings *)0x0) {
       if (pNVar1 == (NetConstStrings *)0xffffffffffffffff) {
@@ -7216,17 +7216,17 @@ void __cdecl Load_NetConstStringsPtrStream(DBStreamStart param_1,ulong64 param_2
       pNVar2 = varNetConstStrings;
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      puVar4 = (uchar *)0x0;
-      *ppNVar3 = (NetConstStrings *)g_streamPosGlob.pos;
+      puVar3 = (uchar *)0x0;
+      *netConstStrings = (NetConstStrings *)g_streamPosGlob.pos;
       varNetConstStrings = (NetConstStrings *)g_streamPosGlob.pos;
       if (pNVar1 == (NetConstStrings *)0xfffffffffffffffd) {
-        puVar4 = DB_InsertPointer();
+        puVar3 = DB_InsertPointer();
       }
       Load_NetConstStrings(AtStart);
-      Load_NetConstStringsAsset(ppNVar3);
+      Load_NetConstStringsAsset(netConstStrings);
       varNetConstStrings = pNVar2;
-      if (puVar4 != (uchar *)0x0) {
-        *(NetConstStrings **)puVar4 = *ppNVar3;
+      if (puVar3 != (uchar *)0x0) {
+        *(NetConstStrings **)puVar3 = *netConstStrings;
       }
       if (pNVar1 == (NetConstStrings *)0xffffffffffffffff) {
         DB_PopSharedData();
@@ -7234,7 +7234,7 @@ void __cdecl Load_NetConstStringsPtrStream(DBStreamStart param_1,ulong64 param_2
     }
 LAB_14076dda3:
     DB_PopStreamPos();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varNetConstStringsPtr = (NetConstStrings **)g_streamPosGlob.pos;
   } while( true );
 }
@@ -7269,16 +7269,16 @@ BlendSpace2DDef * __cdecl AllocLoad_BlendSpace2DDef(void)
 // global g_streamPosGlob unique:100000c7 HighGlobal uchar * (8)
 // ptradd PTRADD 14c89a340 4 1
 
-void __cdecl Postload_ScriptBundleIndexStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_ScriptBundleIndexStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_bg_script_bundle_db.h"
                        ,0x2bd,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varScriptBundleIndex != (int *)g_streamPosGlob.pos) {
@@ -7287,7 +7287,7 @@ void __cdecl Postload_ScriptBundleIndexStream(DBStreamStart param_1,ulong64 para
     if (g_streamPosGlob.pos == (uchar *)0x0) break;
     DB_CheckCanIncStreamPos(4);
     g_streamPosGlob.pos = g_streamPosGlob.pos + 4;
-    param_2 = param_2 - 1;
+    count = count - 1;
     varScriptBundleIndex = (int *)g_streamPosGlob.pos;
   }
                     /* WARNING: Subroutine does not return */
@@ -7299,14 +7299,14 @@ void __cdecl Postload_ScriptBundleIndexStream(DBStreamStart param_1,ulong64 para
 // 14078CD90  Postload_SoundBankListDefPtrArray  (db_generated/load/impl/archive_impl_bg_soundbanklist_db.h:702)
 // global varSoundBankListDefPtr 148db4878 HighGlobal SoundBankListDef * * (8)
 
-void __cdecl Postload_SoundBankListDefPtrArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_SoundBankListDefPtrArray(DBStreamStart streamStart,ulong64 count)
 
 {
   SoundBankListDef **ppSVar1;
   
-  Postload_Stream(param_1,varSoundBankListDefPtr,param_2 * 8);
+  Postload_Stream(streamStart,varSoundBankListDefPtr,count * 8);
   ppSVar1 = varSoundBankListDefPtr;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     varSoundBankListDefPtr = ppSVar1;
     Postload_SoundBankListDefPtr(NotAtStart);
     ppSVar1 = ppSVar1 + 1;
@@ -7320,26 +7320,26 @@ void __cdecl Postload_SoundBankListDefPtrArray(DBStreamStart param_1,ulong64 par
 // global varPhysicsFXShape 148db48d8 HighGlobal PhysicsFXShape * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Load_PhysicsFXShapePtrStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_PhysicsFXShapePtrStream(DBStreamStart streamStart,ulong64 count)
 
 {
   PhysicsFXShape *pPVar1;
-  PhysicsFXShape **ppPVar2;
-  PhysicsFXShape *pPVar3;
-  uchar *puVar4;
+  PhysicsFXShape **physicsFXShape;
+  PhysicsFXShape *pPVar2;
+  uchar *puVar3;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_physicsfxshape_db.h"
                        ,0x2c0,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     Load_Stream(AtStart,varPhysicsFXShapePtr,8);
     DB_PushStreamPos(1);
-    ppPVar2 = varPhysicsFXShapePtr;
+    physicsFXShape = varPhysicsFXShapePtr;
     pPVar1 = *varPhysicsFXShapePtr;
     if (pPVar1 != (PhysicsFXShape *)0x0) {
       if (pPVar1 == (PhysicsFXShape *)0xffffffffffffffff) {
@@ -7350,20 +7350,20 @@ void __cdecl Load_PhysicsFXShapePtrStream(DBStreamStart param_1,ulong64 param_2)
         DB_ConvertOffsetToAlias((ulong64 *)varPhysicsFXShapePtr);
         goto LAB_14076eda3;
       }
-      pPVar3 = varPhysicsFXShape;
+      pPVar2 = varPhysicsFXShape;
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      puVar4 = (uchar *)0x0;
-      *ppPVar2 = (PhysicsFXShape *)g_streamPosGlob.pos;
+      puVar3 = (uchar *)0x0;
+      *physicsFXShape = (PhysicsFXShape *)g_streamPosGlob.pos;
       varPhysicsFXShape = (PhysicsFXShape *)g_streamPosGlob.pos;
       if (pPVar1 == (PhysicsFXShape *)0xfffffffffffffffd) {
-        puVar4 = DB_InsertPointer();
+        puVar3 = DB_InsertPointer();
       }
       Load_PhysicsFXShape(AtStart);
-      Load_PhysicsFXShapeAsset(ppPVar2);
-      varPhysicsFXShape = pPVar3;
-      if (puVar4 != (uchar *)0x0) {
-        *(PhysicsFXShape **)puVar4 = *ppPVar2;
+      Load_PhysicsFXShapeAsset(physicsFXShape);
+      varPhysicsFXShape = pPVar2;
+      if (puVar3 != (uchar *)0x0) {
+        *(PhysicsFXShape **)puVar3 = *physicsFXShape;
       }
       if (pPVar1 == (PhysicsFXShape *)0xffffffffffffffff) {
         DB_PopSharedData();
@@ -7371,7 +7371,7 @@ void __cdecl Load_PhysicsFXShapePtrStream(DBStreamStart param_1,ulong64 param_2)
     }
 LAB_14076eda3:
     DB_PopStreamPos();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varPhysicsFXShapePtr = (PhysicsFXShape **)g_streamPosGlob.pos;
   } while( true );
 }
@@ -7382,26 +7382,26 @@ LAB_14076eda3:
 // global varScriptFile 148db45d0 HighGlobal ScriptFile * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Load_ScriptFilePtrStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_ScriptFilePtrStream(DBStreamStart streamStart,ulong64 count)
 
 {
   ScriptFile *pSVar1;
   ScriptFile *pSVar2;
-  ScriptFile **ppSVar3;
-  uchar *puVar4;
+  ScriptFile **scriptfile;
+  uchar *puVar3;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_script_db.h"
                        ,0x2c1,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     Load_Stream(AtStart,varScriptFilePtr,8);
     DB_PushStreamPos(1);
-    ppSVar3 = varScriptFilePtr;
+    scriptfile = varScriptFilePtr;
     pSVar1 = *varScriptFilePtr;
     if (pSVar1 != (ScriptFile *)0x0) {
       if (pSVar1 == (ScriptFile *)0xffffffffffffffff) {
@@ -7415,17 +7415,17 @@ void __cdecl Load_ScriptFilePtrStream(DBStreamStart param_1,ulong64 param_2)
       pSVar2 = varScriptFile;
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      puVar4 = (uchar *)0x0;
-      *ppSVar3 = (ScriptFile *)g_streamPosGlob.pos;
+      puVar3 = (uchar *)0x0;
+      *scriptfile = (ScriptFile *)g_streamPosGlob.pos;
       varScriptFile = (ScriptFile *)g_streamPosGlob.pos;
       if (pSVar1 == (ScriptFile *)0xfffffffffffffffd) {
-        puVar4 = DB_InsertPointer();
+        puVar3 = DB_InsertPointer();
       }
       Load_ScriptFile(AtStart);
-      Load_ScriptFileAsset(ppSVar3);
+      Load_ScriptFileAsset(scriptfile);
       varScriptFile = pSVar2;
-      if (puVar4 != (uchar *)0x0) {
-        *(ScriptFile **)puVar4 = *ppSVar3;
+      if (puVar3 != (uchar *)0x0) {
+        *(ScriptFile **)puVar3 = *scriptfile;
       }
       if (pSVar1 == (ScriptFile *)0xffffffffffffffff) {
         DB_PopSharedData();
@@ -7433,7 +7433,7 @@ void __cdecl Load_ScriptFilePtrStream(DBStreamStart param_1,ulong64 param_2)
     }
 LAB_14077c503:
     DB_PopStreamPos();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varScriptFilePtr = (ScriptFile **)g_streamPosGlob.pos;
   } while( true );
 }
@@ -7445,13 +7445,13 @@ LAB_14077c503:
 
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 
-void __cdecl Postload_NetConstStringType(DBStreamStart param_1)
+void __cdecl Postload_NetConstStringType(DBStreamStart streamStart)
 
 {
-  if (param_1 != (varNetConstStringType != (NetConstStringType *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varNetConstStringType,4);
+  if (streamStart != (varNetConstStringType != (NetConstStringType *)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varNetConstStringType,4);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(4);
     return;
   }
@@ -7463,11 +7463,11 @@ void __cdecl Postload_NetConstStringType(DBStreamStart param_1)
 // global varParticleScriptedInputNodeKVP unique:1000007c HighGlobal ParticleScriptedInputNodeKVP * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Load_ParticleScriptedInputNodeKVPStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_ParticleScriptedInputNodeKVPStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varParticleScriptedInputNodeKVP,0x20);
       varParticleScriptedInputNodeKVP = (ParticleScriptedInputNodeKVP *)g_streamPosGlob.pos;
     }
@@ -7505,7 +7505,7 @@ XAnimCurve ** __cdecl AllocLoad_XAnimCurvePtr(void)
 // ptradd PTRSUB 148db4658 40 1
 // ptradd PTRSUB 148db4658 48 1
 
-void __cdecl Load_BlendSpace2DDefArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_BlendSpace2DDefArray(DBStreamStart streamStart,ulong64 count)
 
 {
   uint uVar1;
@@ -7516,18 +7516,18 @@ void __cdecl Load_BlendSpace2DDefArray(DBStreamStart param_1,ulong64 param_2)
   BlendSpace2DDef *pBVar6;
   BlendSpace2DAnimEntry *pBVar7;
   uint *puVar8;
-  BlendSpace2DAnimEntry *pBVar9;
-  ulonglong uVar10;
-  BlendSpace2DDef *pBVar11;
+  BlendSpace2DAnimEntry *ptr;
+  ulonglong uVar9;
+  BlendSpace2DDef *data;
   
-  Load_Stream(param_1,varBlendSpace2DDef,param_2 << 6);
-  pBVar11 = varBlendSpace2DDef;
+  Load_Stream(streamStart,varBlendSpace2DDef,count << 6);
+  data = varBlendSpace2DDef;
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
-    varBlendSpace2DDef = pBVar11;
-    DB_PatchMem_PushAsset(0x5d,pBVar11);
+    varBlendSpace2DDef = data;
+    DB_PatchMem_PushAsset(0x5d,data);
     Load_Stream(NotAtStart,varBlendSpace2DDef,0x40);
     DB_PushStreamPos(8);
     ppcVar3 = varXString;
@@ -7552,14 +7552,14 @@ void __cdecl Load_BlendSpace2DDefArray(DBStreamStart param_1,ulong64 param_2)
       varBlendSpace2DAnimEntry = (BlendSpace2DAnimEntry *)g_streamPosGlob.pos;
       uVar1 = varBlendSpace2DDef->numAnimEntries;
       Load_Stream(AtStart,g_streamPosGlob.pos,(ulonglong)uVar1 << 4);
-      pBVar9 = varBlendSpace2DAnimEntry;
-      for (uVar10 = (ulonglong)uVar1; uVar10 != 0; uVar10 = uVar10 - 1) {
-        varBlendSpace2DAnimEntry = pBVar9;
-        Load_Stream(NotAtStart,pBVar9,0x10);
+      ptr = varBlendSpace2DAnimEntry;
+      for (uVar9 = (ulonglong)uVar1; uVar9 != 0; uVar9 = uVar9 - 1) {
+        varBlendSpace2DAnimEntry = ptr;
+        Load_Stream(NotAtStart,ptr,0x10);
         ppXVar4 = varXAnimPartsPtr;
         varXAnimPartsPtr = &varBlendSpace2DAnimEntry->anim;
         Load_XAnimPartsPtr(NotAtStart);
-        pBVar9 = pBVar9 + 1;
+        ptr = ptr + 1;
         varXAnimPartsPtr = ppXVar4;
       }
       varBlendSpace2DAnimEntry = pBVar5;
@@ -7591,8 +7591,8 @@ LAB_140768c77:
 LAB_140768ce0:
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    pBVar11 = pBVar11 + 1;
-    param_2 = param_2 - 1;
+    data = data + 1;
+    count = count - 1;
   } while( true );
 }
 
@@ -7601,13 +7601,13 @@ LAB_140768ce0:
 // global varScriptBundleAlign 148db47c8 HighGlobal int * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Postload_ScriptBundleAlign(DBStreamStart param_1)
+void __cdecl Postload_ScriptBundleAlign(DBStreamStart streamStart)
 
 {
-  if (param_1 != (varScriptBundleAlign != (int *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varScriptBundleAlign,4);
+  if (streamStart != (varScriptBundleAlign != (int *)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varScriptBundleAlign,4);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(4);
     return;
   }
@@ -7646,12 +7646,12 @@ char * __cdecl AllocPostload_alignHavokLibraryData_t(void)
 // global varXString 148db2610 HighGlobal char * * (8)
 // ptradd PTRSUB 148db45e0 8 1
 
-void __cdecl Load_NativeScriptPatchFunction(DBStreamStart param_1)
+void __cdecl Load_NativeScriptPatchFunction(DBStreamStart streamStart)
 
 {
   char **ppcVar1;
   
-  Load_Stream(param_1,varNativeScriptPatchFunction,0x10);
+  Load_Stream(streamStart,varNativeScriptPatchFunction,0x10);
   ppcVar1 = varXString;
   varXString = &varNativeScriptPatchFunction->functionName;
   Load_XString(NotAtStart);
@@ -7664,13 +7664,13 @@ void __cdecl Load_NativeScriptPatchFunction(DBStreamStart param_1)
 // global varalignHavokFXShapeData_t 148db4890 HighGlobal char * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Postload_alignHavokFXShapeData_t(DBStreamStart param_1)
+void __cdecl Postload_alignHavokFXShapeData_t(DBStreamStart streamStart)
 
 {
-  if (param_1 != ((uchar *)varalignHavokFXShapeData_t != g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varalignHavokFXShapeData_t,1);
+  if (streamStart != ((uchar *)varalignHavokFXShapeData_t != g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varalignHavokFXShapeData_t,1);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(1);
     return;
   }
@@ -7683,25 +7683,25 @@ void __cdecl Postload_alignHavokFXShapeData_t(DBStreamStart param_1)
 // global varXAnimCurve 148db4750 HighGlobal XAnimCurve * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Load_XAnimCurvePtrArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_XAnimCurvePtrArray(DBStreamStart streamStart,ulong64 count)
 
 {
   XAnimCurve *pXVar1;
   XAnimCurve *pXVar2;
-  XAnimCurve **ppXVar3;
-  uchar *puVar4;
-  XAnimCurve **ppXVar5;
+  XAnimCurve **curve;
+  uchar *puVar3;
+  XAnimCurve **ptr;
   
-  Load_Stream(param_1,varXAnimCurvePtr,param_2 * 8);
-  ppXVar5 = varXAnimCurvePtr;
+  Load_Stream(streamStart,varXAnimCurvePtr,count * 8);
+  ptr = varXAnimCurvePtr;
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
-    varXAnimCurvePtr = ppXVar5;
-    Load_Stream(NotAtStart,ppXVar5,8);
+    varXAnimCurvePtr = ptr;
+    Load_Stream(NotAtStart,ptr,8);
     DB_PushStreamPos(1);
-    ppXVar3 = varXAnimCurvePtr;
+    curve = varXAnimCurvePtr;
     pXVar1 = *varXAnimCurvePtr;
     if (pXVar1 != (XAnimCurve *)0x0) {
       if (pXVar1 == (XAnimCurve *)0xffffffffffffffff) {
@@ -7715,17 +7715,17 @@ void __cdecl Load_XAnimCurvePtrArray(DBStreamStart param_1,ulong64 param_2)
       pXVar2 = varXAnimCurve;
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      puVar4 = (uchar *)0x0;
-      *ppXVar3 = (XAnimCurve *)g_streamPosGlob.pos;
+      puVar3 = (uchar *)0x0;
+      *curve = (XAnimCurve *)g_streamPosGlob.pos;
       varXAnimCurve = (XAnimCurve *)g_streamPosGlob.pos;
       if (pXVar1 == (XAnimCurve *)0xfffffffffffffffd) {
-        puVar4 = DB_InsertPointer();
+        puVar3 = DB_InsertPointer();
       }
       Load_XAnimCurve(AtStart);
-      Load_XAnimCurveAsset(ppXVar3);
+      Load_XAnimCurveAsset(curve);
       varXAnimCurve = pXVar2;
-      if (puVar4 != (uchar *)0x0) {
-        *(XAnimCurve **)puVar4 = *ppXVar3;
+      if (puVar3 != (uchar *)0x0) {
+        *(XAnimCurve **)puVar3 = *curve;
       }
       if (pXVar1 == (XAnimCurve *)0xffffffffffffffff) {
         DB_PopSharedData();
@@ -7733,8 +7733,8 @@ void __cdecl Load_XAnimCurvePtrArray(DBStreamStart param_1,ulong64 param_2)
     }
 LAB_14077f6c6:
     DB_PopStreamPos();
-    ppXVar5 = ppXVar5 + 1;
-    param_2 = param_2 - 1;
+    ptr = ptr + 1;
+    count = count - 1;
   } while( true );
 }
 
@@ -7742,10 +7742,10 @@ LAB_14077f6c6:
 // 14076E270  Load_ParticleScriptedInputNodeEmitterDisable  (db_generated/load/impl/archive_impl_particlescriptedinputdb.h:720)
 // global varParticleScriptedInputNodeEmitterDisable 148db4588 HighGlobal ParticleScriptedInputNodeEmitterDisable * (8)
 
-void __cdecl Load_ParticleScriptedInputNodeEmitterDisable(DBStreamStart param_1)
+void __cdecl Load_ParticleScriptedInputNodeEmitterDisable(DBStreamStart streamStart)
 
 {
-  Load_Stream(param_1,varParticleScriptedInputNodeEmitterDisable,0x10);
+  Load_Stream(streamStart,varParticleScriptedInputNodeEmitterDisable,0x10);
   return;
 }
 
@@ -7767,10 +7767,10 @@ int * __cdecl AllocPostload_ScriptBundleAlign(void)
 
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 
-void __cdecl Postload_NetConstStringTypeArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_NetConstStringTypeArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Postload_Stream(param_1,varNetConstStringType,param_2 * 4);
+  Postload_Stream(streamStart,varNetConstStringType,count * 4);
   return;
 }
 
@@ -7781,21 +7781,21 @@ void __cdecl Postload_NetConstStringTypeArray(DBStreamStart param_1,ulong64 para
 // global varSoundBankListDef 148db4870 HighGlobal SoundBankListDef * (8)
 // ptradd PTRADD 14c89a340 8 1
 
-void __cdecl Postload_SoundBankListDefPtrStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_SoundBankListDefPtrStream(DBStreamStart streamStart,ulong64 count)
 
 {
   SoundBankListDef *pSVar1;
   SoundBankListDef *pSVar2;
-  SoundBankListDef **ppSVar3;
-  uchar *puVar4;
+  SoundBankListDef **soundBankListDef;
+  uchar *puVar3;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_bg_soundbanklist_db.h"
                        ,0x2d6,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varSoundBankListDefPtr != (SoundBankListDef **)g_streamPosGlob.pos) {
@@ -7809,7 +7809,7 @@ void __cdecl Postload_SoundBankListDefPtrStream(DBStreamStart param_1,ulong64 pa
     DB_CheckCanIncStreamPos(8);
     g_streamPosGlob.pos = g_streamPosGlob.pos + 8;
     DB_PushStreamPos(2);
-    ppSVar3 = varSoundBankListDefPtr;
+    soundBankListDef = varSoundBankListDefPtr;
     pSVar1 = *varSoundBankListDefPtr;
     if (pSVar1 != (SoundBankListDef *)0x0) {
       if (pSVar1 == (SoundBankListDef *)0xffffffffffffffff) {
@@ -7823,17 +7823,17 @@ void __cdecl Postload_SoundBankListDefPtrStream(DBStreamStart param_1,ulong64 pa
       pSVar2 = varSoundBankListDef;
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      puVar4 = (uchar *)0x0;
-      *ppSVar3 = (SoundBankListDef *)g_streamPosGlob.pos;
+      puVar3 = (uchar *)0x0;
+      *soundBankListDef = (SoundBankListDef *)g_streamPosGlob.pos;
       varSoundBankListDef = (SoundBankListDef *)g_streamPosGlob.pos;
       if (pSVar1 == (SoundBankListDef *)0xfffffffffffffffd) {
-        puVar4 = DB_InsertPointer();
+        puVar3 = DB_InsertPointer();
       }
       Postload_SoundBankListDef(AtStart);
-      Load_SoundBankListDefAsset(ppSVar3);
+      Load_SoundBankListDefAsset(soundBankListDef);
       varSoundBankListDef = pSVar2;
-      if (puVar4 != (uchar *)0x0) {
-        *(SoundBankListDef **)puVar4 = *ppSVar3;
+      if (puVar3 != (uchar *)0x0) {
+        *(SoundBankListDef **)puVar3 = *soundBankListDef;
       }
       if (pSVar1 == (SoundBankListDef *)0xffffffffffffffff) {
         DB_PopSharedData();
@@ -7841,7 +7841,7 @@ void __cdecl Postload_SoundBankListDefPtrStream(DBStreamStart param_1,ulong64 pa
     }
 LAB_14078cf85:
     DB_PopStreamPos();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varSoundBankListDefPtr = (SoundBankListDef **)g_streamPosGlob.pos;
   } while( true );
 }
@@ -7850,10 +7850,10 @@ LAB_14078cf85:
 // 140790150  Postload_alignHavokLibraryData_tArray  (db_generated/load/impl/archive_impl_physicslibrary_db.h:726)
 // global varalignHavokLibraryData_t 148db48b0 HighGlobal char * (8)
 
-void __cdecl Postload_alignHavokLibraryData_tArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_alignHavokLibraryData_tArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Postload_Stream(param_1,varalignHavokLibraryData_t,param_2);
+  Postload_Stream(streamStart,varalignHavokLibraryData_t,count);
   return;
 }
 
@@ -7886,10 +7886,10 @@ VirtualLeaderboardDef ** __cdecl AllocLoad_VirtualLeaderboardDefPtr(void)
 // 14078B7E0  Postload_ScriptBundleAlignArray  (db_generated/load/impl/archive_impl_bg_script_bundle_db.h:731)
 // global varScriptBundleAlign 148db47c8 HighGlobal int * (8)
 
-void __cdecl Postload_ScriptBundleAlignArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_ScriptBundleAlignArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Postload_Stream(param_1,varScriptBundleAlign,param_2 * 4);
+  Postload_Stream(streamStart,varScriptBundleAlign,count * 4);
   return;
 }
 
@@ -7908,7 +7908,7 @@ void __cdecl Postload_ScriptBundleAlignArray(DBStreamStart param_1,ulong64 param
 // ptradd PTRSUB 148db4658 40 1
 // ptradd PTRSUB 148db4658 48 1
 
-void __cdecl Load_BlendSpace2DDefStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_BlendSpace2DDefStream(DBStreamStart streamStart,ulong64 count)
 
 {
   uint uVar1;
@@ -7919,16 +7919,16 @@ void __cdecl Load_BlendSpace2DDefStream(DBStreamStart param_1,ulong64 param_2)
   BlendSpace2DDef *pBVar6;
   BlendSpace2DAnimEntry *pBVar7;
   uint *puVar8;
-  BlendSpace2DAnimEntry *pBVar9;
-  ulonglong uVar10;
+  BlendSpace2DAnimEntry *ptr;
+  ulonglong uVar9;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_bg_blendspace2d_db.h"
                        ,0x2de,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     DB_PatchMem_PushAsset(0x5d,varBlendSpace2DDef);
@@ -7956,14 +7956,14 @@ void __cdecl Load_BlendSpace2DDefStream(DBStreamStart param_1,ulong64 param_2)
       varBlendSpace2DAnimEntry = (BlendSpace2DAnimEntry *)g_streamPosGlob.pos;
       uVar1 = varBlendSpace2DDef->numAnimEntries;
       Load_Stream(AtStart,g_streamPosGlob.pos,(ulonglong)uVar1 << 4);
-      pBVar9 = varBlendSpace2DAnimEntry;
-      for (uVar10 = (ulonglong)uVar1; uVar10 != 0; uVar10 = uVar10 - 1) {
-        varBlendSpace2DAnimEntry = pBVar9;
-        Load_Stream(NotAtStart,pBVar9,0x10);
+      ptr = varBlendSpace2DAnimEntry;
+      for (uVar9 = (ulonglong)uVar1; uVar9 != 0; uVar9 = uVar9 - 1) {
+        varBlendSpace2DAnimEntry = ptr;
+        Load_Stream(NotAtStart,ptr,0x10);
         ppXVar4 = varXAnimPartsPtr;
         varXAnimPartsPtr = &varBlendSpace2DAnimEntry->anim;
         Load_XAnimPartsPtr(NotAtStart);
-        pBVar9 = pBVar9 + 1;
+        ptr = ptr + 1;
         varXAnimPartsPtr = ppXVar4;
       }
       varBlendSpace2DAnimEntry = pBVar5;
@@ -7995,7 +7995,7 @@ LAB_1407693d5:
 LAB_14076943e:
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varBlendSpace2DDef = (BlendSpace2DDef *)g_streamPosGlob.pos;
   } while( true );
 }
@@ -8009,7 +8009,7 @@ LAB_14076943e:
 // ptradd PTRSUB 148db4870 16 1
 // ptradd PTRSUB 148db4870 8 1
 
-void __cdecl Preload_SoundBankListDef(DBStreamStart param_1)
+void __cdecl Preload_SoundBankListDef(DBStreamStart streamStart)
 
 {
   uint *puVar1;
@@ -8017,7 +8017,7 @@ void __cdecl Preload_SoundBankListDef(DBStreamStart param_1)
   uint *puVar3;
   
   DB_PatchMem_PushAsset(0x6a,varSoundBankListDef);
-  Load_Stream(param_1,varSoundBankListDef,0x18);
+  Load_Stream(streamStart,varSoundBankListDef,0x18);
   DB_PushStreamPos(8);
   ppcVar2 = varXString;
   varXString = &varSoundBankListDef->name;
@@ -8049,25 +8049,25 @@ LAB_140798abb:
 // global varVirtualLeaderboardDef 148db4848 HighGlobal VirtualLeaderboardDef * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Load_VirtualLeaderboardDefPtrArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_VirtualLeaderboardDefPtrArray(DBStreamStart streamStart,ulong64 count)
 
 {
   VirtualLeaderboardDef *pVVar1;
   VirtualLeaderboardDef *pVVar2;
-  VirtualLeaderboardDef **ppVVar3;
-  uchar *puVar4;
-  VirtualLeaderboardDef **ppVVar5;
+  VirtualLeaderboardDef **vlbDef;
+  uchar *puVar3;
+  VirtualLeaderboardDef **ptr;
   
-  Load_Stream(param_1,varVirtualLeaderboardDefPtr,param_2 * 8);
-  ppVVar5 = varVirtualLeaderboardDefPtr;
+  Load_Stream(streamStart,varVirtualLeaderboardDefPtr,count * 8);
+  ptr = varVirtualLeaderboardDefPtr;
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
-    varVirtualLeaderboardDefPtr = ppVVar5;
-    Load_Stream(NotAtStart,ppVVar5,8);
+    varVirtualLeaderboardDefPtr = ptr;
+    Load_Stream(NotAtStart,ptr,8);
     DB_PushStreamPos(1);
-    ppVVar3 = varVirtualLeaderboardDefPtr;
+    vlbDef = varVirtualLeaderboardDefPtr;
     pVVar1 = *varVirtualLeaderboardDefPtr;
     if (pVVar1 != (VirtualLeaderboardDef *)0x0) {
       if (pVVar1 == (VirtualLeaderboardDef *)0xffffffffffffffff) {
@@ -8081,17 +8081,17 @@ void __cdecl Load_VirtualLeaderboardDefPtrArray(DBStreamStart param_1,ulong64 pa
       pVVar2 = varVirtualLeaderboardDef;
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      puVar4 = (uchar *)0x0;
-      *ppVVar3 = (VirtualLeaderboardDef *)g_streamPosGlob.pos;
+      puVar3 = (uchar *)0x0;
+      *vlbDef = (VirtualLeaderboardDef *)g_streamPosGlob.pos;
       varVirtualLeaderboardDef = (VirtualLeaderboardDef *)g_streamPosGlob.pos;
       if (pVVar1 == (VirtualLeaderboardDef *)0xfffffffffffffffd) {
-        puVar4 = DB_InsertPointer();
+        puVar3 = DB_InsertPointer();
       }
       Load_VirtualLeaderboardDef(AtStart);
-      Load_VirtualLeaderboardDefAsset(ppVVar3);
+      Load_VirtualLeaderboardDefAsset(vlbDef);
       varVirtualLeaderboardDef = pVVar2;
-      if (puVar4 != (uchar *)0x0) {
-        *(VirtualLeaderboardDef **)puVar4 = *ppVVar3;
+      if (puVar3 != (uchar *)0x0) {
+        *(VirtualLeaderboardDef **)puVar3 = *vlbDef;
       }
       if (pVVar1 == (VirtualLeaderboardDef *)0xffffffffffffffff) {
         DB_PopSharedData();
@@ -8099,8 +8099,8 @@ void __cdecl Load_VirtualLeaderboardDefPtrArray(DBStreamStart param_1,ulong64 pa
     }
 LAB_14077eca6:
     DB_PopStreamPos();
-    ppVVar5 = ppVVar5 + 1;
-    param_2 = param_2 - 1;
+    ptr = ptr + 1;
+    count = count - 1;
   } while( true );
 }
 
@@ -8109,10 +8109,10 @@ LAB_14077eca6:
 // global varParticleScriptedInputNodeEmitterDisable 148db4588 HighGlobal ParticleScriptedInputNodeEmitterDisable * (8)
 
 void __cdecl
-Load_ParticleScriptedInputNodeEmitterDisableArray(DBStreamStart param_1,ulong64 param_2)
+Load_ParticleScriptedInputNodeEmitterDisableArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Load_Stream(param_1,varParticleScriptedInputNodeEmitterDisable,param_2 << 4);
+  Load_Stream(streamStart,varParticleScriptedInputNodeEmitterDisable,count << 4);
   return;
 }
 
@@ -8122,26 +8122,26 @@ Load_ParticleScriptedInputNodeEmitterDisableArray(DBStreamStart param_1,ulong64 
 // global varXAnimCurve 148db4750 HighGlobal XAnimCurve * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Load_XAnimCurvePtrStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_XAnimCurvePtrStream(DBStreamStart streamStart,ulong64 count)
 
 {
   XAnimCurve *pXVar1;
   XAnimCurve *pXVar2;
-  XAnimCurve **ppXVar3;
-  uchar *puVar4;
+  XAnimCurve **curve;
+  uchar *puVar3;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_xanim_curve_db.h"
                        ,0x2e5,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     Load_Stream(AtStart,varXAnimCurvePtr,8);
     DB_PushStreamPos(1);
-    ppXVar3 = varXAnimCurvePtr;
+    curve = varXAnimCurvePtr;
     pXVar1 = *varXAnimCurvePtr;
     if (pXVar1 != (XAnimCurve *)0x0) {
       if (pXVar1 == (XAnimCurve *)0xffffffffffffffff) {
@@ -8155,17 +8155,17 @@ void __cdecl Load_XAnimCurvePtrStream(DBStreamStart param_1,ulong64 param_2)
       pXVar2 = varXAnimCurve;
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      puVar4 = (uchar *)0x0;
-      *ppXVar3 = (XAnimCurve *)g_streamPosGlob.pos;
+      puVar3 = (uchar *)0x0;
+      *curve = (XAnimCurve *)g_streamPosGlob.pos;
       varXAnimCurve = (XAnimCurve *)g_streamPosGlob.pos;
       if (pXVar1 == (XAnimCurve *)0xfffffffffffffffd) {
-        puVar4 = DB_InsertPointer();
+        puVar3 = DB_InsertPointer();
       }
       Load_XAnimCurve(AtStart);
-      Load_XAnimCurveAsset(ppXVar3);
+      Load_XAnimCurveAsset(curve);
       varXAnimCurve = pXVar2;
-      if (puVar4 != (uchar *)0x0) {
-        *(XAnimCurve **)puVar4 = *ppXVar3;
+      if (puVar3 != (uchar *)0x0) {
+        *(XAnimCurve **)puVar3 = *curve;
       }
       if (pXVar1 == (XAnimCurve *)0xffffffffffffffff) {
         DB_PopSharedData();
@@ -8173,7 +8173,7 @@ void __cdecl Load_XAnimCurvePtrStream(DBStreamStart param_1,ulong64 param_2)
     }
 LAB_14077f873:
     DB_PopStreamPos();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varXAnimCurvePtr = (XAnimCurve **)g_streamPosGlob.pos;
   } while( true );
 }
@@ -8184,17 +8184,17 @@ LAB_14077f873:
 // global varBlendSpace2DDef 148db4658 HighGlobal BlendSpace2DDef * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Load_BlendSpace2DDefPtr(DBStreamStart param_1)
+void __cdecl Load_BlendSpace2DDefPtr(DBStreamStart streamStart)
 
 {
   BlendSpace2DDef *pBVar1;
   BlendSpace2DDef *pBVar2;
-  BlendSpace2DDef **ppBVar3;
-  uchar *puVar4;
+  BlendSpace2DDef **blendSpace2DDef;
+  uchar *puVar3;
   
-  Load_Stream(param_1,varBlendSpace2DDefPtr,8);
+  Load_Stream(streamStart,varBlendSpace2DDefPtr,8);
   DB_PushStreamPos(1);
-  ppBVar3 = varBlendSpace2DDefPtr;
+  blendSpace2DDef = varBlendSpace2DDefPtr;
   pBVar1 = *varBlendSpace2DDefPtr;
   if (pBVar1 != (BlendSpace2DDef *)0x0) {
     if (pBVar1 == (BlendSpace2DDef *)0xffffffffffffffff) {
@@ -8209,17 +8209,17 @@ void __cdecl Load_BlendSpace2DDefPtr(DBStreamStart param_1)
     pBVar2 = varBlendSpace2DDef;
     DB_PatchMem_FixStreamAlignment(7);
     DB_CheckCanIncStreamPos(0);
-    puVar4 = (uchar *)0x0;
-    *ppBVar3 = (BlendSpace2DDef *)g_streamPosGlob.pos;
+    puVar3 = (uchar *)0x0;
+    *blendSpace2DDef = (BlendSpace2DDef *)g_streamPosGlob.pos;
     varBlendSpace2DDef = (BlendSpace2DDef *)g_streamPosGlob.pos;
     if (pBVar1 == (BlendSpace2DDef *)0xfffffffffffffffd) {
-      puVar4 = DB_InsertPointer();
+      puVar3 = DB_InsertPointer();
     }
     Load_BlendSpace2DDef(AtStart);
-    Load_BlendSpace2DDefAsset(ppBVar3);
+    Load_BlendSpace2DDefAsset(blendSpace2DDef);
     varBlendSpace2DDef = pBVar2;
-    if (puVar4 != (uchar *)0x0) {
-      *(BlendSpace2DDef **)puVar4 = *ppBVar3;
+    if (puVar3 != (uchar *)0x0) {
+      *(BlendSpace2DDef **)puVar3 = *blendSpace2DDef;
     }
     if (pBVar1 == (BlendSpace2DDef *)0xffffffffffffffff) {
       DB_PopSharedData();
@@ -8249,16 +8249,16 @@ char * __cdecl AllocPostload_alignHavokFXShapeData_t(void)
 
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 
-void __cdecl Postload_NetConstStringTypeStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_NetConstStringTypeStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_netconststrings_db.h"
                        ,0x2ec,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varNetConstStringType != (NetConstStringType *)g_streamPosGlob.pos) {
@@ -8267,7 +8267,7 @@ void __cdecl Postload_NetConstStringTypeStream(DBStreamStart param_1,ulong64 par
     if (g_streamPosGlob.pos == (uchar *)0x0) break;
     DB_CheckCanIncStreamPos(4);
     g_streamPosGlob.pos = g_streamPosGlob.pos + 4;
-    param_2 = param_2 - 1;
+    count = count - 1;
     varNetConstStringType = (NetConstStringType *)g_streamPosGlob.pos;
   }
                     /* WARNING: Subroutine does not return */
@@ -8281,16 +8281,16 @@ void __cdecl Postload_NetConstStringTypeStream(DBStreamStart param_1,ulong64 par
 // global g_streamPosGlob unique:100000c7 HighGlobal uchar * (8)
 // ptradd PTRADD 14c89a340 1 1
 
-void __cdecl Postload_alignHavokLibraryData_tStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_alignHavokLibraryData_tStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_physicslibrary_db.h"
                        ,0x2ee,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if ((uchar *)varalignHavokLibraryData_t != g_streamPosGlob.pos) {
@@ -8299,7 +8299,7 @@ void __cdecl Postload_alignHavokLibraryData_tStream(DBStreamStart param_1,ulong6
     if (g_streamPosGlob.pos == (uchar *)0x0) break;
     DB_CheckCanIncStreamPos(1);
     g_streamPosGlob.pos = g_streamPosGlob.pos + 1;
-    param_2 = param_2 - 1;
+    count = count - 1;
     varalignHavokLibraryData_t = (char *)g_streamPosGlob.pos;
   }
                     /* WARNING: Subroutine does not return */
@@ -8312,13 +8312,13 @@ void __cdecl Postload_alignHavokLibraryData_tStream(DBStreamStart param_1,ulong6
 // global varXAnimCurveType 148db4740 HighGlobal XAnimCurveType * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Postload_XAnimCurveType(DBStreamStart param_1)
+void __cdecl Postload_XAnimCurveType(DBStreamStart streamStart)
 
 {
-  if (param_1 != (varXAnimCurveType != g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varXAnimCurveType,1);
+  if (streamStart != (varXAnimCurveType != g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varXAnimCurveType,1);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(1);
     return;
   }
@@ -8331,16 +8331,16 @@ void __cdecl Postload_XAnimCurveType(DBStreamStart param_1)
 // global g_streamPosGlob unique:100000c7 HighGlobal uchar * (8)
 // ptradd PTRADD 14c89a340 4 1
 
-void __cdecl Postload_ScriptBundleAlignStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_ScriptBundleAlignStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_bg_script_bundle_db.h"
                        ,0x2f3,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varScriptBundleAlign != (int *)g_streamPosGlob.pos) {
@@ -8349,7 +8349,7 @@ void __cdecl Postload_ScriptBundleAlignStream(DBStreamStart param_1,ulong64 para
     if (g_streamPosGlob.pos == (uchar *)0x0) break;
     DB_CheckCanIncStreamPos(4);
     g_streamPosGlob.pos = g_streamPosGlob.pos + 4;
-    param_2 = param_2 - 1;
+    count = count - 1;
     varScriptBundleAlign = (int *)g_streamPosGlob.pos;
   }
                     /* WARNING: Subroutine does not return */
@@ -8361,10 +8361,10 @@ void __cdecl Postload_ScriptBundleAlignStream(DBStreamStart param_1,ulong64 para
 // 14078FFA0  Postload_alignHavokFXShapeData_tArray  (db_generated/load/impl/archive_impl_physicsfxshape_db.h:757)
 // global varalignHavokFXShapeData_t 148db4890 HighGlobal char * (8)
 
-void __cdecl Postload_alignHavokFXShapeData_tArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_alignHavokFXShapeData_tArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Postload_Stream(param_1,varalignHavokFXShapeData_t,param_2);
+  Postload_Stream(streamStart,varalignHavokFXShapeData_t,count);
   return;
 }
 
@@ -8375,13 +8375,13 @@ void __cdecl Postload_alignHavokFXShapeData_tArray(DBStreamStart param_1,ulong64
 
 /* WARNING: Enum "NetConstStringSource": Some values do not have unique names */
 
-void __cdecl Postload_NetConstStringSource(DBStreamStart param_1)
+void __cdecl Postload_NetConstStringSource(DBStreamStart streamStart)
 
 {
-  if (param_1 != (varNetConstStringSource != (NetConstStringSource *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varNetConstStringSource,4);
+  if (streamStart != (varNetConstStringSource != (NetConstStringSource *)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varNetConstStringSource,4);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(4);
     return;
   }
@@ -8394,26 +8394,26 @@ void __cdecl Postload_NetConstStringSource(DBStreamStart param_1)
 // global varVirtualLeaderboardDef 148db4848 HighGlobal VirtualLeaderboardDef * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Load_VirtualLeaderboardDefPtrStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_VirtualLeaderboardDefPtrStream(DBStreamStart streamStart,ulong64 count)
 
 {
   VirtualLeaderboardDef *pVVar1;
   VirtualLeaderboardDef *pVVar2;
-  VirtualLeaderboardDef **ppVVar3;
-  uchar *puVar4;
+  VirtualLeaderboardDef **vlbDef;
+  uchar *puVar3;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_virtual_leaderboard_db.h"
                        ,0x2fa,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     Load_Stream(AtStart,varVirtualLeaderboardDefPtr,8);
     DB_PushStreamPos(1);
-    ppVVar3 = varVirtualLeaderboardDefPtr;
+    vlbDef = varVirtualLeaderboardDefPtr;
     pVVar1 = *varVirtualLeaderboardDefPtr;
     if (pVVar1 != (VirtualLeaderboardDef *)0x0) {
       if (pVVar1 == (VirtualLeaderboardDef *)0xffffffffffffffff) {
@@ -8427,17 +8427,17 @@ void __cdecl Load_VirtualLeaderboardDefPtrStream(DBStreamStart param_1,ulong64 p
       pVVar2 = varVirtualLeaderboardDef;
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      puVar4 = (uchar *)0x0;
-      *ppVVar3 = (VirtualLeaderboardDef *)g_streamPosGlob.pos;
+      puVar3 = (uchar *)0x0;
+      *vlbDef = (VirtualLeaderboardDef *)g_streamPosGlob.pos;
       varVirtualLeaderboardDef = (VirtualLeaderboardDef *)g_streamPosGlob.pos;
       if (pVVar1 == (VirtualLeaderboardDef *)0xfffffffffffffffd) {
-        puVar4 = DB_InsertPointer();
+        puVar3 = DB_InsertPointer();
       }
       Load_VirtualLeaderboardDef(AtStart);
-      Load_VirtualLeaderboardDefAsset(ppVVar3);
+      Load_VirtualLeaderboardDefAsset(vlbDef);
       varVirtualLeaderboardDef = pVVar2;
-      if (puVar4 != (uchar *)0x0) {
-        *(VirtualLeaderboardDef **)puVar4 = *ppVVar3;
+      if (puVar3 != (uchar *)0x0) {
+        *(VirtualLeaderboardDef **)puVar3 = *vlbDef;
       }
       if (pVVar1 == (VirtualLeaderboardDef *)0xffffffffffffffff) {
         DB_PopSharedData();
@@ -8445,7 +8445,7 @@ void __cdecl Load_VirtualLeaderboardDefPtrStream(DBStreamStart param_1,ulong64 p
     }
 LAB_14077ee53:
     DB_PopStreamPos();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varVirtualLeaderboardDefPtr = (VirtualLeaderboardDef **)g_streamPosGlob.pos;
   } while( true );
 }
@@ -8460,19 +8460,19 @@ LAB_14077ee53:
 // ptradd PTRSUB 148db48e8 16 1
 // ptradd PTRSUB 148db48e8 12 1
 
-void __cdecl Postload_PhysicsLibrary(DBStreamStart param_1)
+void __cdecl Postload_PhysicsLibrary(DBStreamStart streamStart)
 
 {
   char **ppcVar1;
   char *pcVar2;
   PhysicsLibrary *pPVar3;
-  ulonglong uVar4;
+  ulonglong size;
   
   DB_PatchMem_PostLoad_PushAsset(0,varPhysicsLibrary);
-  if (param_1 != (varPhysicsLibrary != (PhysicsLibrary *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varPhysicsLibrary,0x18);
+  if (streamStart != (varPhysicsLibrary != (PhysicsLibrary *)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varPhysicsLibrary,0x18);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(0x18);
   }
   DB_PushStreamPos(8);
@@ -8487,14 +8487,14 @@ void __cdecl Postload_PhysicsLibrary(DBStreamStart param_1)
     DB_CheckCanIncStreamPos(0);
     pPVar3->havokData = (char *)g_streamPosGlob.pos;
     varalignHavokLibraryData_t = (char *)g_streamPosGlob.pos;
-    uVar4 = (ulonglong)varPhysicsLibrary->havokDataSize;
-    if (uVar4 != 0) {
-      if (0x7fffffff < uVar4) {
+    size = (ulonglong)varPhysicsLibrary->havokDataSize;
+    if (size != 0) {
+      if (0x7fffffff < size) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_preload_inline.h",
                            0x62,ASSERT_TYPE_ASSERT,"(size <= 2147483647i32)","%s");
       }
-      DB_IncStreamPos(uVar4);
+      DB_IncStreamPos(size);
     }
   }
   varalignHavokLibraryData_t = pcVar2;
@@ -8519,11 +8519,11 @@ XAnimCurveType * __cdecl AllocPostload_XAnimCurveType(void)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
 void __cdecl
-Load_ParticleScriptedInputNodeEmitterDisableStream(DBStreamStart param_1,ulong64 param_2)
+Load_ParticleScriptedInputNodeEmitterDisableStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varParticleScriptedInputNodeEmitterDisable,0x10);
       varParticleScriptedInputNodeEmitterDisable =
            (ParticleScriptedInputNodeEmitterDisable *)g_streamPosGlob.pos;
@@ -8560,20 +8560,20 @@ VectorField * __cdecl AllocLoad_VectorField(void)
 // ptradd PTRSUB 148db47d0 32 1
 // ptradd PTRSUB 148db47d0 24 1
 
-void __cdecl Postload_ScriptBundle(DBStreamStart param_1)
+void __cdecl Postload_ScriptBundle(DBStreamStart streamStart)
 
 {
   char *pcVar1;
   char **ppcVar2;
   int *piVar3;
   ScriptBundle *pSVar4;
-  ulonglong uVar5;
+  ulonglong size;
   
   DB_PatchMem_PostLoad_PushAsset(0x5c,varScriptBundle);
-  if (param_1 != (varScriptBundle != (ScriptBundle *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varScriptBundle,0x28);
+  if (streamStart != (varScriptBundle != (ScriptBundle *)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varScriptBundle,0x28);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(0x28);
   }
   DB_PushStreamPos(8);
@@ -8596,14 +8596,14 @@ void __cdecl Postload_ScriptBundle(DBStreamStart param_1)
     DB_CheckCanIncStreamPos(0);
     (pSVar4->field4_0x20).jsonblob = (char *)g_streamPosGlob.pos;
     varScriptBundleAlign = (int *)g_streamPosGlob.pos;
-    uVar5 = (longlong)varScriptBundle->rootSize * 4;
-    if (uVar5 != 0) {
-      if (0x7fffffff < uVar5) {
+    size = (longlong)varScriptBundle->rootSize * 4;
+    if (size != 0) {
+      if (0x7fffffff < size) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_preload_inline.h",
                            0x62,ASSERT_TYPE_ASSERT,"(size <= 2147483647i32)","%s");
       }
-      DB_IncStreamPos(uVar5);
+      DB_IncStreamPos(size);
     }
   }
   varScriptBundleAlign = piVar3;
@@ -8630,10 +8630,10 @@ NetConstStringSource * __cdecl AllocPostload_NetConstStringSource(void)
 // 14078FDF0  Postload_XAnimCurveTypeArray  (db_generated/load/impl/archive_impl_xanim_curve_db.h:772)
 // global varXAnimCurveType 148db4740 HighGlobal XAnimCurveType * (8)
 
-void __cdecl Postload_XAnimCurveTypeArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_XAnimCurveTypeArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Postload_Stream(param_1,varXAnimCurveType,param_2);
+  Postload_Stream(streamStart,varXAnimCurveType,count);
   return;
 }
 
@@ -8644,15 +8644,15 @@ void __cdecl Postload_XAnimCurveTypeArray(DBStreamStart param_1,ulong64 param_2)
 // global varXString 148db2610 HighGlobal char * * (8)
 // ptradd PTRSUB 148db4840 0 1
 
-void __cdecl Postload_LbVrColumnDef(DBStreamStart param_1)
+void __cdecl Postload_LbVrColumnDef(DBStreamStart streamStart)
 
 {
   char **ppcVar1;
   
-  if (param_1 != (varLbVrColumnDef != (LbVrColumnDef *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varLbVrColumnDef,0x18);
+  if (streamStart != (varLbVrColumnDef != (LbVrColumnDef *)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varLbVrColumnDef,0x18);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(0x18);
   }
   ppcVar1 = varXString;
@@ -8671,7 +8671,7 @@ void __cdecl Postload_LbVrColumnDef(DBStreamStart param_1)
 // ptradd PTRSUB 148db4590 0 1
 // ptradd PTRSUB 148db4590 0 1
 
-void __cdecl Load_ParticleScriptedInputNodeDef(DBStreamStart param_1)
+void __cdecl Load_ParticleScriptedInputNodeDef(DBStreamStart streamStart)
 
 {
   ParticleScriptedInputNodeKVP *pPVar1;
@@ -8680,7 +8680,7 @@ void __cdecl Load_ParticleScriptedInputNodeDef(DBStreamStart param_1)
   pPVar2 = varParticleScriptedInputNodeEmitterDisable;
   pPVar1 = varParticleScriptedInputNodeKVP;
   if ((varParticleScriptedInputNodeDef->nodeBase).m_type == PARTICLE_SCRIPTED_INPUT_NODE_KVP) {
-    if (param_1 == AtStart) {
+    if (streamStart == AtStart) {
       varParticleScriptedInputNodeKVP = &varParticleScriptedInputNodeDef->KVP;
       Load_Stream(AtStart,varParticleScriptedInputNodeDef,0x20);
       varParticleScriptedInputNodeKVP = pPVar1;
@@ -8688,7 +8688,7 @@ void __cdecl Load_ParticleScriptedInputNodeDef(DBStreamStart param_1)
     }
   }
   else if (((varParticleScriptedInputNodeDef->nodeBase).m_type ==
-            PARTICLE_SCRIPTED_INPUT_NODE_EMITTER_DISABLE) && (param_1 == AtStart)) {
+            PARTICLE_SCRIPTED_INPUT_NODE_EMITTER_DISABLE) && (streamStart == AtStart)) {
     varParticleScriptedInputNodeEmitterDisable = &varParticleScriptedInputNodeDef->emitterDisable;
     Load_Stream(AtStart,varParticleScriptedInputNodeDef,0x10);
   }
@@ -8706,7 +8706,7 @@ void __cdecl Load_ParticleScriptedInputNodeDef(DBStreamStart param_1)
 // ptradd PTRSUB 148db46f0 8 1
 // ptradd PTRSUB 148db46f0 52 1
 
-void __cdecl Load_VectorFieldArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_VectorFieldArray(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
@@ -8714,17 +8714,17 @@ void __cdecl Load_VectorFieldArray(DBStreamStart param_1,ulong64 param_2)
   VectorField *pVVar3;
   VectorSubField *pVVar4;
   VectorSubField *pVVar5;
-  VectorField *pVVar6;
-  ulonglong uVar7;
+  VectorField *data;
+  ulonglong uVar6;
   
-  Load_Stream(param_1,varVectorField,param_2 << 6);
-  pVVar6 = varVectorField;
+  Load_Stream(streamStart,varVectorField,count << 6);
+  data = varVectorField;
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
-    varVectorField = pVVar6;
-    DB_PatchMem_PushAsset(0x3d,pVVar6);
+    varVectorField = data;
+    DB_PatchMem_PushAsset(0x3d,data);
     Load_Stream(NotAtStart,varVectorField,0x40);
     DB_PushStreamPos(8);
     ppcVar1 = varXString;
@@ -8747,10 +8747,10 @@ void __cdecl Load_VectorFieldArray(DBStreamStart param_1,ulong64 param_2)
       DB_CheckCanIncStreamPos(0);
       pVVar3->subFields = (VectorSubField *)g_streamPosGlob.pos;
       varVectorSubField = (VectorSubField *)g_streamPosGlob.pos;
-      uVar7 = (ulonglong)varVectorField->numSubFields;
-      Load_Stream(AtStart,g_streamPosGlob.pos,uVar7 * 0x50);
+      uVar6 = (ulonglong)varVectorField->numSubFields;
+      Load_Stream(AtStart,g_streamPosGlob.pos,uVar6 * 0x50);
       pVVar5 = varVectorSubField;
-      for (; uVar7 != 0; uVar7 = uVar7 - 1) {
+      for (; uVar6 != 0; uVar6 = uVar6 - 1) {
         varVectorSubField = pVVar5;
         Load_VectorSubField(NotAtStart);
         pVVar5 = pVVar5 + 1;
@@ -8763,8 +8763,8 @@ void __cdecl Load_VectorFieldArray(DBStreamStart param_1,ulong64 param_2)
 LAB_14077db05:
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    pVVar6 = pVVar6 + 1;
-    param_2 = param_2 - 1;
+    data = data + 1;
+    count = count - 1;
   } while( true );
 }
 
@@ -8774,10 +8774,10 @@ LAB_14077db05:
 
 /* WARNING: Enum "NetConstStringSource": Some values do not have unique names */
 
-void __cdecl Postload_NetConstStringSourceArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_NetConstStringSourceArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Postload_Stream(param_1,varNetConstStringSource,param_2 * 4);
+  Postload_Stream(streamStart,varNetConstStringSource,count * 4);
   return;
 }
 
@@ -8787,16 +8787,16 @@ void __cdecl Postload_NetConstStringSourceArray(DBStreamStart param_1,ulong64 pa
 // global g_streamPosGlob unique:100000c7 HighGlobal uchar * (8)
 // ptradd PTRADD 14c89a340 1 1
 
-void __cdecl Postload_alignHavokFXShapeData_tStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_alignHavokFXShapeData_tStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_physicsfxshape_db.h"
                        ,0x30d,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if ((uchar *)varalignHavokFXShapeData_t != g_streamPosGlob.pos) {
@@ -8805,7 +8805,7 @@ void __cdecl Postload_alignHavokFXShapeData_tStream(DBStreamStart param_1,ulong6
     if (g_streamPosGlob.pos == (uchar *)0x0) break;
     DB_CheckCanIncStreamPos(1);
     g_streamPosGlob.pos = g_streamPosGlob.pos + 1;
-    param_2 = param_2 - 1;
+    count = count - 1;
     varalignHavokFXShapeData_t = (char *)g_streamPosGlob.pos;
   }
                     /* WARNING: Subroutine does not return */
@@ -8824,49 +8824,49 @@ void __cdecl Postload_alignHavokFXShapeData_tStream(DBStreamStart param_1,ulong6
 // ptradd PTRSUB 148db48d8 8 1
 // ptradd PTRSUB 148db48d8 24 1
 
-void __cdecl Postload_PhysicsFXShape(DBStreamStart param_1)
+void __cdecl Postload_PhysicsFXShape(DBStreamStart streamStart)
 
 {
   char *pcVar1;
   PhysicsFXShape *pPVar2;
-  ulonglong uVar3;
-  char **ppcVar4;
+  ulonglong size;
+  char **ppcVar3;
   
   DB_PatchMem_PostLoad_PushAsset(5,varPhysicsFXShape);
-  if (param_1 != (varPhysicsFXShape != (PhysicsFXShape *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varPhysicsFXShape,0x30);
+  if (streamStart != (varPhysicsFXShape != (PhysicsFXShape *)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varPhysicsFXShape,0x30);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(0x30);
   }
   DB_PushStreamPos(8);
-  ppcVar4 = varXString;
+  ppcVar3 = varXString;
   varXString = &varPhysicsFXShape->name;
   Postload_XString(NotAtStart);
   pPVar2 = varPhysicsFXShape;
   pcVar1 = varalignHavokFXShapeData_t;
   if (varPhysicsFXShape->havokData != (char *)0x0) {
-    varXString = ppcVar4;
+    varXString = ppcVar3;
     DB_PatchMem_FixStreamAlignment(0xf);
     DB_CheckCanIncStreamPos(0);
     pPVar2->havokData = (char *)g_streamPosGlob.pos;
     varalignHavokFXShapeData_t = (char *)g_streamPosGlob.pos;
-    uVar3 = (ulonglong)varPhysicsFXShape->havokDataSize;
-    ppcVar4 = varXString;
-    if (uVar3 != 0) {
-      if (0x7fffffff < uVar3) {
+    size = (ulonglong)varPhysicsFXShape->havokDataSize;
+    ppcVar3 = varXString;
+    if (size != 0) {
+      if (0x7fffffff < size) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_preload_inline.h",
                            0x62,ASSERT_TYPE_ASSERT,"(size <= 2147483647i32)","%s");
       }
-      DB_IncStreamPos(uVar3);
-      ppcVar4 = varXString;
+      DB_IncStreamPos(size);
+      ppcVar3 = varXString;
     }
   }
   varXString = &varPhysicsFXShape->soundAlias;
   varalignHavokFXShapeData_t = pcVar1;
   Postload_XString(NotAtStart);
-  varXString = ppcVar4;
+  varXString = ppcVar3;
   DB_PopStreamPos();
   DB_PatchMem_PopAsset();
   return;
@@ -8890,16 +8890,16 @@ NativeScriptPatchFunction * __cdecl AllocLoad_NativeScriptPatchFunction(void)
 // global g_streamPosGlob unique:100000c7 HighGlobal uchar * (8)
 // ptradd PTRADD 14c89a340 1 1
 
-void __cdecl Postload_XAnimCurveTypeStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_XAnimCurveTypeStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_xanim_curve_db.h"
                        ,0x31c,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varXAnimCurveType != g_streamPosGlob.pos) {
@@ -8908,7 +8908,7 @@ void __cdecl Postload_XAnimCurveTypeStream(DBStreamStart param_1,ulong64 param_2
     if (g_streamPosGlob.pos == (uchar *)0x0) break;
     DB_CheckCanIncStreamPos(1);
     g_streamPosGlob.pos = g_streamPosGlob.pos + 1;
-    param_2 = param_2 - 1;
+    count = count - 1;
     varXAnimCurveType = g_streamPosGlob.pos;
   }
                     /* WARNING: Subroutine does not return */
@@ -8926,7 +8926,7 @@ void __cdecl Postload_XAnimCurveTypeStream(DBStreamStart param_1,ulong64 param_2
 // ptradd PTRSUB 148db46f0 8 1
 // ptradd PTRSUB 148db46f0 52 1
 
-void __cdecl Load_VectorFieldStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_VectorFieldStream(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
@@ -8936,13 +8936,13 @@ void __cdecl Load_VectorFieldStream(DBStreamStart param_1,ulong64 param_2)
   VectorSubField *pVVar5;
   ulonglong uVar6;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_cg_vectorfield_db.h"
                        ,0x321,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     DB_PatchMem_PushAsset(0x3d,varVectorField);
@@ -8984,7 +8984,7 @@ void __cdecl Load_VectorFieldStream(DBStreamStart param_1,ulong64 param_2)
 LAB_14077e193:
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varVectorField = (VectorField *)g_streamPosGlob.pos;
   } while( true );
 }
@@ -8997,16 +8997,16 @@ LAB_14077e193:
 
 /* WARNING: Enum "NetConstStringSource": Some values do not have unique names */
 
-void __cdecl Postload_NetConstStringSourceStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_NetConstStringSourceStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_netconststrings_db.h"
                        ,0x322,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varNetConstStringSource != (NetConstStringSource *)g_streamPosGlob.pos) {
@@ -9015,7 +9015,7 @@ void __cdecl Postload_NetConstStringSourceStream(DBStreamStart param_1,ulong64 p
     if (g_streamPosGlob.pos == (uchar *)0x0) break;
     DB_CheckCanIncStreamPos(4);
     g_streamPosGlob.pos = g_streamPosGlob.pos + 4;
-    param_2 = param_2 - 1;
+    count = count - 1;
     varNetConstStringSource = (NetConstStringSource *)g_streamPosGlob.pos;
   }
                     /* WARNING: Subroutine does not return */
@@ -9029,21 +9029,21 @@ void __cdecl Postload_NetConstStringSourceStream(DBStreamStart param_1,ulong64 p
 // global varXString 148db2610 HighGlobal char * * (8)
 // ptradd PTRSUB 148db45e0 8 1
 
-void __cdecl Load_NativeScriptPatchFunctionArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_NativeScriptPatchFunctionArray(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
-  NativeScriptPatchFunction *pNVar2;
+  NativeScriptPatchFunction *ptr;
   
-  Load_Stream(param_1,varNativeScriptPatchFunction,param_2 << 4);
-  pNVar2 = varNativeScriptPatchFunction;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varNativeScriptPatchFunction = pNVar2;
-    Load_Stream(NotAtStart,pNVar2,0x10);
+  Load_Stream(streamStart,varNativeScriptPatchFunction,count << 4);
+  ptr = varNativeScriptPatchFunction;
+  for (; count != 0; count = count - 1) {
+    varNativeScriptPatchFunction = ptr;
+    Load_Stream(NotAtStart,ptr,0x10);
     ppcVar1 = varXString;
     varXString = &varNativeScriptPatchFunction->functionName;
     Load_XString(NotAtStart);
-    pNVar2 = pNVar2 + 1;
+    ptr = ptr + 1;
     varXString = ppcVar1;
   }
   return;
@@ -9054,13 +9054,13 @@ void __cdecl Load_NativeScriptPatchFunctionArray(DBStreamStart param_1,ulong64 p
 // global varXAnimCurveControlPoint 148db4748 HighGlobal XAnimCurveControlPoint * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Postload_XAnimCurveControlPoint(DBStreamStart param_1)
+void __cdecl Postload_XAnimCurveControlPoint(DBStreamStart streamStart)
 
 {
-  if (param_1 != (varXAnimCurveControlPoint != (XAnimCurveControlPoint *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varXAnimCurveControlPoint,0xc);
+  if (streamStart != (varXAnimCurveControlPoint != (XAnimCurveControlPoint *)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varXAnimCurveControlPoint,0xc);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(0xc);
     return;
   }
@@ -9073,17 +9073,17 @@ void __cdecl Postload_XAnimCurveControlPoint(DBStreamStart param_1)
 // global varVectorField 148db46f0 HighGlobal VectorField * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Load_VectorFieldPtr(DBStreamStart param_1)
+void __cdecl Load_VectorFieldPtr(DBStreamStart streamStart)
 
 {
   VectorField *pVVar1;
   VectorField *pVVar2;
-  VectorField **ppVVar3;
-  uchar *puVar4;
+  VectorField **vectorField;
+  uchar *puVar3;
   
-  Load_Stream(param_1,varVectorFieldPtr,8);
+  Load_Stream(streamStart,varVectorFieldPtr,8);
   DB_PushStreamPos(1);
-  ppVVar3 = varVectorFieldPtr;
+  vectorField = varVectorFieldPtr;
   pVVar1 = *varVectorFieldPtr;
   if (pVVar1 != (VectorField *)0x0) {
     if (pVVar1 == (VectorField *)0xffffffffffffffff) {
@@ -9098,17 +9098,17 @@ void __cdecl Load_VectorFieldPtr(DBStreamStart param_1)
     pVVar2 = varVectorField;
     DB_PatchMem_FixStreamAlignment(0xf);
     DB_CheckCanIncStreamPos(0);
-    puVar4 = (uchar *)0x0;
-    *ppVVar3 = (VectorField *)g_streamPosGlob.pos;
+    puVar3 = (uchar *)0x0;
+    *vectorField = (VectorField *)g_streamPosGlob.pos;
     varVectorField = (VectorField *)g_streamPosGlob.pos;
     if (pVVar1 == (VectorField *)0xfffffffffffffffd) {
-      puVar4 = DB_InsertPointer();
+      puVar3 = DB_InsertPointer();
     }
     Load_VectorField(AtStart);
-    Load_VectorFieldAsset(ppVVar3);
+    Load_VectorFieldAsset(vectorField);
     varVectorField = pVVar2;
-    if (puVar4 != (uchar *)0x0) {
-      *(VectorField **)puVar4 = *ppVVar3;
+    if (puVar3 != (uchar *)0x0) {
+      *(VectorField **)puVar3 = *vectorField;
     }
     if (pVVar1 == (VectorField *)0xffffffffffffffff) {
       DB_PopSharedData();
@@ -9130,7 +9130,7 @@ void __cdecl Load_VectorFieldPtr(DBStreamStart param_1)
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 /* WARNING: Enum "NetConstStringSource": Some values do not have unique names */
 
-void __cdecl Postload_NetConstStrings(DBStreamStart param_1)
+void __cdecl Postload_NetConstStrings(DBStreamStart streamStart)
 
 {
   char **ppcVar1;
@@ -9138,10 +9138,10 @@ void __cdecl Postload_NetConstStrings(DBStreamStart param_1)
   char **ppcVar3;
   
   DB_PatchMem_PostLoad_PushAsset(0x39,varNetConstStrings);
-  if (param_1 != (varNetConstStrings != (NetConstStrings *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varNetConstStrings,0x20);
+  if (streamStart != (varNetConstStrings != (NetConstStrings *)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varNetConstStrings,0x20);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(0x20);
   }
   DB_PushStreamPos(8);
@@ -9194,13 +9194,13 @@ BlendSpace2DDef ** __cdecl AllocLoad_BlendSpace2DDefPtr(void)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 // ptradd PTRSUB 148db45e0 8 1
 
-void __cdecl Load_NativeScriptPatchFunctionStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_NativeScriptPatchFunctionStream(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
   
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varNativeScriptPatchFunction,0x10);
       ppcVar1 = varXString;
       varXString = &varNativeScriptPatchFunction->functionName;
@@ -9221,25 +9221,25 @@ void __cdecl Load_NativeScriptPatchFunctionStream(DBStreamStart param_1,ulong64 
 // global varBlendSpace2DDef 148db4658 HighGlobal BlendSpace2DDef * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Load_BlendSpace2DDefPtrArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_BlendSpace2DDefPtrArray(DBStreamStart streamStart,ulong64 count)
 
 {
   BlendSpace2DDef *pBVar1;
   BlendSpace2DDef *pBVar2;
-  BlendSpace2DDef **ppBVar3;
-  uchar *puVar4;
-  BlendSpace2DDef **ppBVar5;
+  BlendSpace2DDef **blendSpace2DDef;
+  uchar *puVar3;
+  BlendSpace2DDef **ptr;
   
-  Load_Stream(param_1,varBlendSpace2DDefPtr,param_2 * 8);
-  ppBVar5 = varBlendSpace2DDefPtr;
+  Load_Stream(streamStart,varBlendSpace2DDefPtr,count * 8);
+  ptr = varBlendSpace2DDefPtr;
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
-    varBlendSpace2DDefPtr = ppBVar5;
-    Load_Stream(NotAtStart,ppBVar5,8);
+    varBlendSpace2DDefPtr = ptr;
+    Load_Stream(NotAtStart,ptr,8);
     DB_PushStreamPos(1);
-    ppBVar3 = varBlendSpace2DDefPtr;
+    blendSpace2DDef = varBlendSpace2DDefPtr;
     pBVar1 = *varBlendSpace2DDefPtr;
     if (pBVar1 != (BlendSpace2DDef *)0x0) {
       if (pBVar1 == (BlendSpace2DDef *)0xffffffffffffffff) {
@@ -9253,17 +9253,17 @@ void __cdecl Load_BlendSpace2DDefPtrArray(DBStreamStart param_1,ulong64 param_2)
       pBVar2 = varBlendSpace2DDef;
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      puVar4 = (uchar *)0x0;
-      *ppBVar3 = (BlendSpace2DDef *)g_streamPosGlob.pos;
+      puVar3 = (uchar *)0x0;
+      *blendSpace2DDef = (BlendSpace2DDef *)g_streamPosGlob.pos;
       varBlendSpace2DDef = (BlendSpace2DDef *)g_streamPosGlob.pos;
       if (pBVar1 == (BlendSpace2DDef *)0xfffffffffffffffd) {
-        puVar4 = DB_InsertPointer();
+        puVar3 = DB_InsertPointer();
       }
       Load_BlendSpace2DDef(AtStart);
-      Load_BlendSpace2DDefAsset(ppBVar3);
+      Load_BlendSpace2DDefAsset(blendSpace2DDef);
       varBlendSpace2DDef = pBVar2;
-      if (puVar4 != (uchar *)0x0) {
-        *(BlendSpace2DDef **)puVar4 = *ppBVar3;
+      if (puVar3 != (uchar *)0x0) {
+        *(BlendSpace2DDef **)puVar3 = *blendSpace2DDef;
       }
       if (pBVar1 == (BlendSpace2DDef *)0xffffffffffffffff) {
         DB_PopSharedData();
@@ -9271,8 +9271,8 @@ void __cdecl Load_BlendSpace2DDefPtrArray(DBStreamStart param_1,ulong64 param_2)
     }
 LAB_140768ff6:
     DB_PopStreamPos();
-    ppBVar5 = ppBVar5 + 1;
-    param_2 = param_2 - 1;
+    ptr = ptr + 1;
+    count = count - 1;
   } while( true );
 }
 
@@ -9301,7 +9301,7 @@ ParticleScriptedInputNodeDef * __cdecl AllocLoad_ParticleScriptedInputNodeDef(vo
 // ptradd PTRSUB 148db45e8 24 1
 // ptradd PTRSUB 148db45e0 8 1
 
-void __cdecl Load_NativeScriptPatchFile(DBStreamStart param_1)
+void __cdecl Load_NativeScriptPatchFile(DBStreamStart streamStart)
 
 {
   char **ppcVar1;
@@ -9309,10 +9309,10 @@ void __cdecl Load_NativeScriptPatchFile(DBStreamStart param_1)
   NativeScriptPatchFunction *pNVar3;
   NativeScriptPatchFile *pNVar4;
   longlong lVar5;
-  NativeScriptPatchFunction *pNVar6;
+  NativeScriptPatchFunction *ptr;
   
   DB_PatchMem_PushAsset(0x66,varNativeScriptPatchFile);
-  Load_Stream(param_1,varNativeScriptPatchFile,0x28);
+  Load_Stream(streamStart,varNativeScriptPatchFile,0x28);
   DB_PushStreamPos(8);
   ppcVar1 = varXString;
   varXString = &varNativeScriptPatchFile->name;
@@ -9331,14 +9331,14 @@ void __cdecl Load_NativeScriptPatchFile(DBStreamStart param_1)
     varNativeScriptPatchFunction = (NativeScriptPatchFunction *)g_streamPosGlob.pos;
     lVar5 = (longlong)varNativeScriptPatchFile->numPatchFunctions;
     Load_Stream(AtStart,g_streamPosGlob.pos,lVar5 << 4);
-    pNVar6 = varNativeScriptPatchFunction;
+    ptr = varNativeScriptPatchFunction;
     for (; lVar5 != 0; lVar5 = lVar5 + -1) {
-      varNativeScriptPatchFunction = pNVar6;
-      Load_Stream(NotAtStart,pNVar6,0x10);
+      varNativeScriptPatchFunction = ptr;
+      Load_Stream(NotAtStart,ptr,0x10);
       ppcVar1 = varXString;
       varXString = &varNativeScriptPatchFunction->functionName;
       Load_XString(NotAtStart);
-      pNVar6 = pNVar6 + 1;
+      ptr = ptr + 1;
       varXString = ppcVar1;
     }
   }
@@ -9352,10 +9352,10 @@ void __cdecl Load_NativeScriptPatchFile(DBStreamStart param_1)
 // 14076E150  Load_ParticleScriptedInputNodeDefArray  (db_generated/load/impl/archive_impl_particlescriptedinputdb.h:850)
 // global varParticleScriptedInputNodeDef 148db4590 HighGlobal ParticleScriptedInputNodeDef * (8)
 
-void __cdecl Load_ParticleScriptedInputNodeDefArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_ParticleScriptedInputNodeDefArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Load_Stream(param_1,varParticleScriptedInputNodeDef,param_2 << 5);
+  Load_Stream(streamStart,varParticleScriptedInputNodeDef,count << 5);
   return;
 }
 
@@ -9389,26 +9389,26 @@ G_GlassData * __cdecl AllocLoad_G_GlassData(void)
 // global varBlendSpace2DDef 148db4658 HighGlobal BlendSpace2DDef * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Load_BlendSpace2DDefPtrStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_BlendSpace2DDefPtrStream(DBStreamStart streamStart,ulong64 count)
 
 {
   BlendSpace2DDef *pBVar1;
   BlendSpace2DDef *pBVar2;
-  BlendSpace2DDef **ppBVar3;
-  uchar *puVar4;
+  BlendSpace2DDef **blendSpace2DDef;
+  uchar *puVar3;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_bg_blendspace2d_db.h"
                        ,0x35a,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     Load_Stream(AtStart,varBlendSpace2DDefPtr,8);
     DB_PushStreamPos(1);
-    ppBVar3 = varBlendSpace2DDefPtr;
+    blendSpace2DDef = varBlendSpace2DDefPtr;
     pBVar1 = *varBlendSpace2DDefPtr;
     if (pBVar1 != (BlendSpace2DDef *)0x0) {
       if (pBVar1 == (BlendSpace2DDef *)0xffffffffffffffff) {
@@ -9422,17 +9422,17 @@ void __cdecl Load_BlendSpace2DDefPtrStream(DBStreamStart param_1,ulong64 param_2
       pBVar2 = varBlendSpace2DDef;
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      puVar4 = (uchar *)0x0;
-      *ppBVar3 = (BlendSpace2DDef *)g_streamPosGlob.pos;
+      puVar3 = (uchar *)0x0;
+      *blendSpace2DDef = (BlendSpace2DDef *)g_streamPosGlob.pos;
       varBlendSpace2DDef = (BlendSpace2DDef *)g_streamPosGlob.pos;
       if (pBVar1 == (BlendSpace2DDef *)0xfffffffffffffffd) {
-        puVar4 = DB_InsertPointer();
+        puVar3 = DB_InsertPointer();
       }
       Load_BlendSpace2DDef(AtStart);
-      Load_BlendSpace2DDefAsset(ppBVar3);
+      Load_BlendSpace2DDefAsset(blendSpace2DDef);
       varBlendSpace2DDef = pBVar2;
-      if (puVar4 != (uchar *)0x0) {
-        *(BlendSpace2DDef **)puVar4 = *ppBVar3;
+      if (puVar3 != (uchar *)0x0) {
+        *(BlendSpace2DDef **)puVar3 = *blendSpace2DDef;
       }
       if (pBVar1 == (BlendSpace2DDef *)0xffffffffffffffff) {
         DB_PopSharedData();
@@ -9440,7 +9440,7 @@ void __cdecl Load_BlendSpace2DDefPtrStream(DBStreamStart param_1,ulong64 param_2
     }
 LAB_1407691a3:
     DB_PopStreamPos();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varBlendSpace2DDefPtr = (BlendSpace2DDef **)g_streamPosGlob.pos;
   } while( true );
 }
@@ -9454,22 +9454,22 @@ LAB_1407691a3:
 // ptradd PTRSUB 148db4870 16 1
 // ptradd PTRSUB 148db4870 8 1
 
-void __cdecl Preload_SoundBankListDefArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_SoundBankListDefArray(DBStreamStart streamStart,ulong64 count)
 
 {
   uint *puVar1;
   char **ppcVar2;
   uint *puVar3;
-  SoundBankListDef *pSVar4;
+  SoundBankListDef *data;
   
-  Load_Stream(param_1,varSoundBankListDef,param_2 * 0x18);
-  pSVar4 = varSoundBankListDef;
+  Load_Stream(streamStart,varSoundBankListDef,count * 0x18);
+  data = varSoundBankListDef;
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
-    varSoundBankListDef = pSVar4;
-    DB_PatchMem_PushAsset(0x6a,pSVar4);
+    varSoundBankListDef = data;
+    DB_PatchMem_PushAsset(0x6a,data);
     Load_Stream(NotAtStart,varSoundBankListDef,0x18);
     DB_PushStreamPos(8);
     ppcVar2 = varXString;
@@ -9493,8 +9493,8 @@ void __cdecl Preload_SoundBankListDefArray(DBStreamStart param_1,ulong64 param_2
 LAB_140798c00:
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    pSVar4 = pSVar4 + 1;
-    param_2 = param_2 - 1;
+    data = data + 1;
+    count = count - 1;
   } while( true );
 }
 
@@ -9511,7 +9511,7 @@ LAB_140798c00:
 // ptradd PTRSUB 148db4630 16 1
 // ptradd PTRSUB 148db4630 32 1
 
-void __cdecl Load_G_GlassDataArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_G_GlassDataArray(DBStreamStart streamStart,ulong64 count)
 
 {
   G_GlassPiece *pGVar1;
@@ -9519,14 +9519,14 @@ void __cdecl Load_G_GlassDataArray(DBStreamStart param_1,ulong64 param_2)
   G_GlassData *pGVar3;
   SpatialPartition_Tree *pSVar4;
   G_GlassName *pGVar5;
-  G_GlassData *pGVar6;
-  ulonglong uVar7;
+  G_GlassData *ptr;
+  ulonglong uVar6;
   
-  Load_Stream(param_1,varG_GlassData,param_2 * 0x28);
-  pGVar6 = varG_GlassData;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varG_GlassData = pGVar6;
-    Load_Stream(NotAtStart,pGVar6,0x28);
+  Load_Stream(streamStart,varG_GlassData,count * 0x28);
+  ptr = varG_GlassData;
+  for (; count != 0; count = count - 1) {
+    varG_GlassData = ptr;
+    Load_Stream(NotAtStart,ptr,0x28);
     pGVar3 = varG_GlassData;
     pGVar1 = varG_GlassPiece;
     if (varG_GlassData->glassPieces != (G_GlassPiece *)0x0) {
@@ -9544,10 +9544,10 @@ void __cdecl Load_G_GlassDataArray(DBStreamStart param_1,ulong64 param_2)
       DB_CheckCanIncStreamPos(0);
       pGVar3->glassNames = (G_GlassName *)g_streamPosGlob.pos;
       varG_GlassName = (G_GlassName *)g_streamPosGlob.pos;
-      uVar7 = (ulonglong)varG_GlassData->glassNameCount;
-      Load_Stream(AtStart,g_streamPosGlob.pos,uVar7 * 0x18);
+      uVar6 = (ulonglong)varG_GlassData->glassNameCount;
+      Load_Stream(AtStart,g_streamPosGlob.pos,uVar6 * 0x18);
       pGVar5 = varG_GlassName;
-      for (; uVar7 != 0; uVar7 = uVar7 - 1) {
+      for (; uVar6 != 0; uVar6 = uVar6 - 1) {
         varG_GlassName = pGVar5;
         Load_G_GlassName(NotAtStart);
         pGVar5 = pGVar5 + 1;
@@ -9561,7 +9561,7 @@ void __cdecl Load_G_GlassDataArray(DBStreamStart param_1,ulong64 param_2)
       pGVar3->spatialTree = varSpatialPartition_Tree;
       Load_SpatialPartition_Tree(AtStart);
     }
-    pGVar6 = pGVar6 + 1;
+    ptr = ptr + 1;
     varSpatialPartition_Tree = pSVar4;
   }
   return;
@@ -9574,15 +9574,15 @@ void __cdecl Load_G_GlassDataArray(DBStreamStart param_1,ulong64 param_2)
 // global varXAnimPartsPtr 148db39c8 HighGlobal XAnimParts * * (8)
 // ptradd PTRSUB 148db4650 0 1
 
-void __cdecl Postload_BlendSpace2DAnimEntry(DBStreamStart param_1)
+void __cdecl Postload_BlendSpace2DAnimEntry(DBStreamStart streamStart)
 
 {
   XAnimParts **ppXVar1;
   
-  if (param_1 != (varBlendSpace2DAnimEntry != (BlendSpace2DAnimEntry *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varBlendSpace2DAnimEntry,0x10);
+  if (streamStart != (varBlendSpace2DAnimEntry != (BlendSpace2DAnimEntry *)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varBlendSpace2DAnimEntry,0x10);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(0x10);
   }
   ppXVar1 = varXAnimPartsPtr;
@@ -9599,7 +9599,7 @@ void __cdecl Postload_BlendSpace2DAnimEntry(DBStreamStart param_1)
 // global varParticleScriptedInputNodeDef unique:10000092 HighGlobal ParticleScriptedInputNodeDef * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Load_ParticleScriptedInputNodeDefStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_ParticleScriptedInputNodeDefStream(DBStreamStart streamStart,ulong64 count)
 
 {
   ParticleScriptedInputNodeEmitterDisable *pPVar1;
@@ -9607,8 +9607,8 @@ void __cdecl Load_ParticleScriptedInputNodeDefStream(DBStreamStart param_1,ulong
   
   pPVar1 = varParticleScriptedInputNodeEmitterDisable;
   pPVar2 = varParticleScriptedInputNodeKVP;
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       varParticleScriptedInputNodeKVP = pPVar2;
       varParticleScriptedInputNodeEmitterDisable = pPVar1;
       if ((varParticleScriptedInputNodeDef->nodeBase).m_type == PARTICLE_SCRIPTED_INPUT_NODE_KVP) {
@@ -9680,23 +9680,23 @@ XAnimCurveControlPoint * __cdecl AllocPostload_XAnimCurveControlPoint(void)
 // global varXString 148db2610 HighGlobal char * * (8)
 // ptradd PTRSUB 148db4840 0 1
 
-void __cdecl Postload_LbVrColumnDefArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_LbVrColumnDefArray(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
-  LbVrColumnDef *pLVar2;
+  LbVrColumnDef *ptr;
   
-  Postload_Stream(param_1,varLbVrColumnDef,param_2 * 0x18);
-  pLVar2 = varLbVrColumnDef;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varLbVrColumnDef = pLVar2;
-    if (pLVar2 == (LbVrColumnDef *)g_streamPosGlob.pos) {
-      DB_PatchMem_ValidatePostloadStream(NotAtStart,pLVar2,0x18);
+  Postload_Stream(streamStart,varLbVrColumnDef,count * 0x18);
+  ptr = varLbVrColumnDef;
+  for (; count != 0; count = count - 1) {
+    varLbVrColumnDef = ptr;
+    if (ptr == (LbVrColumnDef *)g_streamPosGlob.pos) {
+      DB_PatchMem_ValidatePostloadStream(NotAtStart,ptr,0x18);
     }
     ppcVar1 = varXString;
     varXString = &varLbVrColumnDef->name;
     Postload_XString(NotAtStart);
-    pLVar2 = pLVar2 + 1;
+    ptr = ptr + 1;
     varXString = ppcVar1;
   }
   return;
@@ -9712,20 +9712,20 @@ void __cdecl Postload_LbVrColumnDefArray(DBStreamStart param_1,ulong64 param_2)
 // ptradd PTRSUB 148db4870 16 1
 // ptradd PTRSUB 148db4870 8 1
 
-void __cdecl Preload_SoundBankListDefStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_SoundBankListDefStream(DBStreamStart streamStart,ulong64 count)
 
 {
   uint *puVar1;
   char **ppcVar2;
   uint *puVar3;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_bg_soundbanklist_db.h"
                        ,0x375,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     DB_PatchMem_PushAsset(0x6a,varSoundBankListDef);
@@ -9752,7 +9752,7 @@ void __cdecl Preload_SoundBankListDefStream(DBStreamStart param_1,ulong64 param_
 LAB_14079910a:
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varSoundBankListDef = (SoundBankListDef *)g_streamPosGlob.pos;
   } while( true );
 }
@@ -9770,7 +9770,7 @@ LAB_14079910a:
 // ptradd PTRSUB 148db4630 16 1
 // ptradd PTRSUB 148db4630 32 1
 
-void __cdecl Load_G_GlassDataStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_G_GlassDataStream(DBStreamStart streamStart,ulong64 count)
 
 {
   G_GlassPiece *pGVar1;
@@ -9780,12 +9780,12 @@ void __cdecl Load_G_GlassDataStream(DBStreamStart param_1,ulong64 param_2)
   G_GlassName *pGVar5;
   ulonglong uVar6;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_g_glass_db.h"
                        ,0x377,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     Load_Stream(AtStart,varG_GlassData,0x28);
     pGVar3 = varG_GlassData;
     pGVar1 = varG_GlassPiece;
@@ -9832,13 +9832,13 @@ void __cdecl Load_G_GlassDataStream(DBStreamStart param_1,ulong64 param_2)
 // global varParticleStringHash 148db4560 HighGlobal ParticleStringHash * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Postload_ParticleStringHash(DBStreamStart param_1)
+void __cdecl Postload_ParticleStringHash(DBStreamStart streamStart)
 
 {
-  if (param_1 != (varParticleStringHash != (ParticleStringHash *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varParticleStringHash,4);
+  if (streamStart != (varParticleStringHash != (ParticleStringHash *)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varParticleStringHash,4);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(4);
     return;
   }
@@ -9852,23 +9852,23 @@ void __cdecl Postload_ParticleStringHash(DBStreamStart param_1)
 // ptradd PTRSUB 148db4518 0 1
 // ptradd PTRSUB 148db4518 24 1
 
-void __cdecl Load_LbColumnDefArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_LbColumnDefArray(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
-  LbColumnDef *pLVar2;
+  LbColumnDef *ptr;
   
-  Load_Stream(param_1,varLbColumnDef,param_2 * 0x38);
-  pLVar2 = varLbColumnDef;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varLbColumnDef = pLVar2;
-    Load_Stream(NotAtStart,pLVar2,0x38);
+  Load_Stream(streamStart,varLbColumnDef,count * 0x38);
+  ptr = varLbColumnDef;
+  for (; count != 0; count = count - 1) {
+    varLbColumnDef = ptr;
+    Load_Stream(NotAtStart,ptr,0x38);
     ppcVar1 = varXString;
     varXString = &varLbColumnDef->name;
     Load_XString(NotAtStart);
     varXString = &varLbColumnDef->statName;
     Load_XString(NotAtStart);
-    pLVar2 = pLVar2 + 1;
+    ptr = ptr + 1;
     varXString = ppcVar1;
   }
   return;
@@ -9890,10 +9890,10 @@ VectorField ** __cdecl AllocLoad_VectorFieldPtr(void)
 // 14078F5D0  Postload_XAnimCurveControlPointArray  (db_generated/load/impl/archive_impl_xanim_curve_db.h:894)
 // global varXAnimCurveControlPoint 148db4748 HighGlobal XAnimCurveControlPoint * (8)
 
-void __cdecl Postload_XAnimCurveControlPointArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_XAnimCurveControlPointArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Postload_Stream(param_1,varXAnimCurveControlPoint,param_2 * 0xc);
+  Postload_Stream(streamStart,varXAnimCurveControlPoint,count * 0xc);
   return;
 }
 
@@ -9903,13 +9903,13 @@ void __cdecl Postload_XAnimCurveControlPointArray(DBStreamStart param_1,ulong64 
 // global varSoundBankListDef 148db4870 HighGlobal SoundBankListDef * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Preload_SoundBankListDefPtr(DBStreamStart param_1)
+void __cdecl Preload_SoundBankListDefPtr(DBStreamStart streamStart)
 
 {
   SoundBankListDef *pSVar1;
   SoundBankListDef *pSVar2;
   
-  Load_Stream(param_1,varSoundBankListDefPtr,8);
+  Load_Stream(streamStart,varSoundBankListDefPtr,8);
   DB_PushStreamPos(2);
   pSVar1 = *varSoundBankListDefPtr;
   if (pSVar1 != (SoundBankListDef *)0x0) {
@@ -9941,13 +9941,13 @@ LAB_140798d1e:
 // global varG_GlassPiece 148db4620 HighGlobal G_GlassPiece * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Postload_G_GlassPiece(DBStreamStart param_1)
+void __cdecl Postload_G_GlassPiece(DBStreamStart streamStart)
 
 {
-  if (param_1 != (varG_GlassPiece != (G_GlassPiece *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varG_GlassPiece,0xc);
+  if (streamStart != (varG_GlassPiece != (G_GlassPiece *)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varG_GlassPiece,0xc);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(0xc);
     return;
   }
@@ -9960,25 +9960,25 @@ void __cdecl Postload_G_GlassPiece(DBStreamStart param_1)
 // global varVectorField 148db46f0 HighGlobal VectorField * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Load_VectorFieldPtrArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_VectorFieldPtrArray(DBStreamStart streamStart,ulong64 count)
 
 {
   VectorField *pVVar1;
   VectorField *pVVar2;
-  VectorField **ppVVar3;
-  uchar *puVar4;
-  VectorField **ppVVar5;
+  VectorField **vectorField;
+  uchar *puVar3;
+  VectorField **ptr;
   
-  Load_Stream(param_1,varVectorFieldPtr,param_2 * 8);
-  ppVVar5 = varVectorFieldPtr;
+  Load_Stream(streamStart,varVectorFieldPtr,count * 8);
+  ptr = varVectorFieldPtr;
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
-    varVectorFieldPtr = ppVVar5;
-    Load_Stream(NotAtStart,ppVVar5,8);
+    varVectorFieldPtr = ptr;
+    Load_Stream(NotAtStart,ptr,8);
     DB_PushStreamPos(1);
-    ppVVar3 = varVectorFieldPtr;
+    vectorField = varVectorFieldPtr;
     pVVar1 = *varVectorFieldPtr;
     if (pVVar1 != (VectorField *)0x0) {
       if (pVVar1 == (VectorField *)0xffffffffffffffff) {
@@ -9992,17 +9992,17 @@ void __cdecl Load_VectorFieldPtrArray(DBStreamStart param_1,ulong64 param_2)
       pVVar2 = varVectorField;
       DB_PatchMem_FixStreamAlignment(0xf);
       DB_CheckCanIncStreamPos(0);
-      puVar4 = (uchar *)0x0;
-      *ppVVar3 = (VectorField *)g_streamPosGlob.pos;
+      puVar3 = (uchar *)0x0;
+      *vectorField = (VectorField *)g_streamPosGlob.pos;
       varVectorField = (VectorField *)g_streamPosGlob.pos;
       if (pVVar1 == (VectorField *)0xfffffffffffffffd) {
-        puVar4 = DB_InsertPointer();
+        puVar3 = DB_InsertPointer();
       }
       Load_VectorField(AtStart);
-      Load_VectorFieldAsset(ppVVar3);
+      Load_VectorFieldAsset(vectorField);
       varVectorField = pVVar2;
-      if (puVar4 != (uchar *)0x0) {
-        *(VectorField **)puVar4 = *ppVVar3;
+      if (puVar3 != (uchar *)0x0) {
+        *(VectorField **)puVar3 = *vectorField;
       }
       if (pVVar1 == (VectorField *)0xffffffffffffffff) {
         DB_PopSharedData();
@@ -10010,8 +10010,8 @@ void __cdecl Load_VectorFieldPtrArray(DBStreamStart param_1,ulong64 param_2)
     }
 LAB_14077dde6:
     DB_PopStreamPos();
-    ppVVar5 = ppVVar5 + 1;
-    param_2 = param_2 - 1;
+    ptr = ptr + 1;
+    count = count - 1;
   } while( true );
 }
 
@@ -10047,18 +10047,18 @@ RumbleInfo * __cdecl AllocLoad_RumbleInfo(void)
 // ptradd PTRADD 14c89a340 24 1
 // ptradd PTRSUB 148db4840 0 1
 
-void __cdecl Postload_LbVrColumnDefStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_LbVrColumnDefStream(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_virtual_leaderboard_db.h"
                        ,0x38c,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varLbVrColumnDef != (LbVrColumnDef *)g_streamPosGlob.pos) {
@@ -10070,7 +10070,7 @@ void __cdecl Postload_LbVrColumnDefStream(DBStreamStart param_1,ulong64 param_2)
     g_streamPosGlob.pos = g_streamPosGlob.pos + 0x18;
     varXString = &varLbVrColumnDef->name;
     Postload_XString(NotAtStart);
-    param_2 = param_2 - 1;
+    count = count - 1;
     varLbVrColumnDef = (LbVrColumnDef *)g_streamPosGlob.pos;
     varXString = ppcVar1;
   }
@@ -10083,14 +10083,14 @@ void __cdecl Postload_LbVrColumnDefStream(DBStreamStart param_1,ulong64 param_2)
 // 14078B930  Postload_ScriptBundleArray  (db_generated/load/impl/archive_impl_bg_script_bundle_db.h:913)
 // global varScriptBundle 148db47d0 HighGlobal ScriptBundle * (8)
 
-void __cdecl Postload_ScriptBundleArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_ScriptBundleArray(DBStreamStart streamStart,ulong64 count)
 
 {
   ScriptBundle *pSVar1;
   
-  Postload_Stream(param_1,varScriptBundle,param_2 * 0x28);
+  Postload_Stream(streamStart,varScriptBundle,count * 0x28);
   pSVar1 = varScriptBundle;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     varScriptBundle = pSVar1;
     Postload_ScriptBundle(NotAtStart);
     pSVar1 = pSVar1 + 1;
@@ -10106,13 +10106,13 @@ void __cdecl Postload_ScriptBundleArray(DBStreamStart param_1,ulong64 param_2)
 // ptradd PTRSUB 148db4518 0 1
 // ptradd PTRSUB 148db4518 24 1
 
-void __cdecl Load_LbColumnDefStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_LbColumnDefStream(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
   
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varLbColumnDef,0x38);
       ppcVar1 = varXString;
       varXString = &varLbColumnDef->name;
@@ -10140,18 +10140,18 @@ void __cdecl Load_LbColumnDefStream(DBStreamStart param_1,ulong64 param_2)
 // ptradd PTRSUB 148db4690 32 1
 // ptradd PTRSUB 148db4690 40 1
 
-void __cdecl Load_RumbleInfoArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_RumbleInfoArray(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
   RumbleGraph **ppRVar2;
-  RumbleInfo *pRVar3;
+  RumbleInfo *data;
   
-  Load_Stream(param_1,varRumbleInfo,param_2 * 0x38);
-  pRVar3 = varRumbleInfo;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varRumbleInfo = pRVar3;
-    DB_PatchMem_PushAsset(0x47,pRVar3);
+  Load_Stream(streamStart,varRumbleInfo,count * 0x38);
+  data = varRumbleInfo;
+  for (; count != 0; count = count - 1) {
+    varRumbleInfo = data;
+    DB_PatchMem_PushAsset(0x47,data);
     Load_Stream(NotAtStart,varRumbleInfo,0x38);
     DB_PushStreamPos(8);
     ppcVar1 = varXString;
@@ -10170,7 +10170,7 @@ void __cdecl Load_RumbleInfoArray(DBStreamStart param_1,ulong64 param_2)
     varRumbleGraphPtr = ppRVar2;
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    pRVar3 = pRVar3 + 1;
+    data = data + 1;
   }
   return;
 }
@@ -10193,16 +10193,16 @@ ParticleStringHash * __cdecl AllocPostload_ParticleStringHash(void)
 // global g_streamPosGlob unique:100000c7 HighGlobal uchar * (8)
 // ptradd PTRADD 14c89a340 12 1
 
-void __cdecl Postload_XAnimCurveControlPointStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_XAnimCurveControlPointStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_xanim_curve_db.h"
                        ,0x396,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varXAnimCurveControlPoint != (XAnimCurveControlPoint *)g_streamPosGlob.pos) {
@@ -10211,7 +10211,7 @@ void __cdecl Postload_XAnimCurveControlPointStream(DBStreamStart param_1,ulong64
     if (g_streamPosGlob.pos == (uchar *)0x0) break;
     DB_CheckCanIncStreamPos(0xc);
     g_streamPosGlob.pos = g_streamPosGlob.pos + 0xc;
-    param_2 = param_2 - 1;
+    count = count - 1;
     varXAnimCurveControlPoint = (XAnimCurveControlPoint *)g_streamPosGlob.pos;
   }
                     /* WARNING: Subroutine does not return */
@@ -10231,62 +10231,62 @@ void __cdecl Postload_XAnimCurveControlPointStream(DBStreamStart param_1,ulong64
 // ptradd PTRSUB 148db4848 32 1
 // ptradd PTRSUB 148db4840 0 1
 
-void __cdecl Postload_VirtualLeaderboardDef(DBStreamStart param_1)
+void __cdecl Postload_VirtualLeaderboardDef(DBStreamStart streamStart)
 
 {
-  LbVrColumnDef *pLVar1;
-  char **ppcVar2;
-  LbVrColumnDef *pLVar3;
-  VirtualLeaderboardDef *pVVar4;
-  ulonglong uVar5;
-  longlong lVar6;
+  LbVrColumnDef *ptr;
+  char **ppcVar1;
+  LbVrColumnDef *pLVar2;
+  VirtualLeaderboardDef *pVVar3;
+  ulonglong size;
+  longlong lVar4;
   
   DB_PatchMem_PostLoad_PushAsset(0x34,varVirtualLeaderboardDef);
-  if (param_1 != (varVirtualLeaderboardDef != (VirtualLeaderboardDef *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varVirtualLeaderboardDef,0x30);
+  if (streamStart != (varVirtualLeaderboardDef != (VirtualLeaderboardDef *)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varVirtualLeaderboardDef,0x30);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(0x30);
   }
   DB_PushStreamPos(8);
-  ppcVar2 = varXString;
+  ppcVar1 = varXString;
   varXString = &varVirtualLeaderboardDef->name;
   Postload_XString(NotAtStart);
   varXString = &varVirtualLeaderboardDef->sourceName;
   Postload_XString(NotAtStart);
-  pVVar4 = varVirtualLeaderboardDef;
-  pLVar3 = varLbVrColumnDef;
-  varXString = ppcVar2;
+  pVVar3 = varVirtualLeaderboardDef;
+  pLVar2 = varLbVrColumnDef;
+  varXString = ppcVar1;
   if (varVirtualLeaderboardDef->columns != (LbVrColumnDef *)0x0) {
     DB_PatchMem_FixStreamAlignment(7);
     DB_CheckCanIncStreamPos(0);
-    pVVar4->columns = (LbVrColumnDef *)g_streamPosGlob.pos;
+    pVVar3->columns = (LbVrColumnDef *)g_streamPosGlob.pos;
     varLbVrColumnDef = (LbVrColumnDef *)g_streamPosGlob.pos;
-    lVar6 = (longlong)varVirtualLeaderboardDef->columnCount;
-    uVar5 = lVar6 * 0x18;
-    pLVar1 = (LbVrColumnDef *)g_streamPosGlob.pos;
-    if (uVar5 != 0) {
-      if (0x7fffffff < uVar5) {
+    lVar4 = (longlong)varVirtualLeaderboardDef->columnCount;
+    size = lVar4 * 0x18;
+    ptr = (LbVrColumnDef *)g_streamPosGlob.pos;
+    if (size != 0) {
+      if (0x7fffffff < size) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_preload_inline.h",
                            0x62,ASSERT_TYPE_ASSERT,"(size <= 2147483647i32)","%s");
       }
-      DB_IncStreamPos(uVar5);
-      pLVar1 = varLbVrColumnDef;
+      DB_IncStreamPos(size);
+      ptr = varLbVrColumnDef;
     }
-    for (; lVar6 != 0; lVar6 = lVar6 + -1) {
-      varLbVrColumnDef = pLVar1;
-      if (pLVar1 == (LbVrColumnDef *)g_streamPosGlob.pos) {
-        DB_PatchMem_ValidatePostloadStream(NotAtStart,pLVar1,0x18);
+    for (; lVar4 != 0; lVar4 = lVar4 + -1) {
+      varLbVrColumnDef = ptr;
+      if (ptr == (LbVrColumnDef *)g_streamPosGlob.pos) {
+        DB_PatchMem_ValidatePostloadStream(NotAtStart,ptr,0x18);
       }
-      ppcVar2 = varXString;
+      ppcVar1 = varXString;
       varXString = &varLbVrColumnDef->name;
       Postload_XString(NotAtStart);
-      varXString = ppcVar2;
-      pLVar1 = pLVar1 + 1;
+      varXString = ppcVar1;
+      ptr = ptr + 1;
     }
   }
-  varLbVrColumnDef = pLVar3;
+  varLbVrColumnDef = pLVar2;
   DB_PopStreamPos();
   DB_PatchMem_PopAsset();
   return;
@@ -10310,26 +10310,26 @@ BlendSpace2DAnimEntry * __cdecl AllocPostload_BlendSpace2DAnimEntry(void)
 // global varVectorField 148db46f0 HighGlobal VectorField * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Load_VectorFieldPtrStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_VectorFieldPtrStream(DBStreamStart streamStart,ulong64 count)
 
 {
   VectorField *pVVar1;
   VectorField *pVVar2;
-  VectorField **ppVVar3;
-  uchar *puVar4;
+  VectorField **vectorField;
+  uchar *puVar3;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_cg_vectorfield_db.h"
                        ,0x39d,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     Load_Stream(AtStart,varVectorFieldPtr,8);
     DB_PushStreamPos(1);
-    ppVVar3 = varVectorFieldPtr;
+    vectorField = varVectorFieldPtr;
     pVVar1 = *varVectorFieldPtr;
     if (pVVar1 != (VectorField *)0x0) {
       if (pVVar1 == (VectorField *)0xffffffffffffffff) {
@@ -10343,17 +10343,17 @@ void __cdecl Load_VectorFieldPtrStream(DBStreamStart param_1,ulong64 param_2)
       pVVar2 = varVectorField;
       DB_PatchMem_FixStreamAlignment(0xf);
       DB_CheckCanIncStreamPos(0);
-      puVar4 = (uchar *)0x0;
-      *ppVVar3 = (VectorField *)g_streamPosGlob.pos;
+      puVar3 = (uchar *)0x0;
+      *vectorField = (VectorField *)g_streamPosGlob.pos;
       varVectorField = (VectorField *)g_streamPosGlob.pos;
       if (pVVar1 == (VectorField *)0xfffffffffffffffd) {
-        puVar4 = DB_InsertPointer();
+        puVar3 = DB_InsertPointer();
       }
       Load_VectorField(AtStart);
-      Load_VectorFieldAsset(ppVVar3);
+      Load_VectorFieldAsset(vectorField);
       varVectorField = pVVar2;
-      if (puVar4 != (uchar *)0x0) {
-        *(VectorField **)puVar4 = *ppVVar3;
+      if (puVar3 != (uchar *)0x0) {
+        *(VectorField **)puVar3 = *vectorField;
       }
       if (pVVar1 == (VectorField *)0xffffffffffffffff) {
         DB_PopSharedData();
@@ -10361,7 +10361,7 @@ void __cdecl Load_VectorFieldPtrStream(DBStreamStart param_1,ulong64 param_2)
     }
 LAB_14077df93:
     DB_PopStreamPos();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varVectorFieldPtr = (VectorField **)g_streamPosGlob.pos;
   } while( true );
 }
@@ -10378,17 +10378,17 @@ LAB_14077df93:
 // ptradd PTRSUB 148db4518 0 1
 // ptradd PTRSUB 148db4518 24 1
 
-void __cdecl Load_LeaderboardDef(DBStreamStart param_1)
+void __cdecl Load_LeaderboardDef(DBStreamStart streamStart)
 
 {
   char **ppcVar1;
   LbColumnDef *pLVar2;
   LeaderboardDef *pLVar3;
   longlong lVar4;
-  LbColumnDef *pLVar5;
+  LbColumnDef *ptr;
   
   DB_PatchMem_PushAsset(0x33,varLeaderboardDef);
-  Load_Stream(param_1,varLeaderboardDef,0x38);
+  Load_Stream(streamStart,varLeaderboardDef,0x38);
   DB_PushStreamPos(8);
   ppcVar1 = varXString;
   varXString = &varLeaderboardDef->name;
@@ -10403,16 +10403,16 @@ void __cdecl Load_LeaderboardDef(DBStreamStart param_1)
     varLbColumnDef = (LbColumnDef *)g_streamPosGlob.pos;
     lVar4 = (longlong)varLeaderboardDef->columnCount;
     Load_Stream(AtStart,g_streamPosGlob.pos,lVar4 * 0x38);
-    pLVar5 = varLbColumnDef;
+    ptr = varLbColumnDef;
     for (; lVar4 != 0; lVar4 = lVar4 + -1) {
-      varLbColumnDef = pLVar5;
-      Load_Stream(NotAtStart,pLVar5,0x38);
+      varLbColumnDef = ptr;
+      Load_Stream(NotAtStart,ptr,0x38);
       ppcVar1 = varXString;
       varXString = &varLbColumnDef->name;
       Load_XString(NotAtStart);
       varXString = &varLbColumnDef->statName;
       Load_XString(NotAtStart);
-      pLVar5 = pLVar5 + 1;
+      ptr = ptr + 1;
       varXString = ppcVar1;
     }
   }
@@ -10426,10 +10426,10 @@ void __cdecl Load_LeaderboardDef(DBStreamStart param_1)
 // 140789280  Postload_ParticleStringHashArray  (db_generated/load/impl/archive_impl_particlescriptedinputdb.h:927)
 // global varParticleStringHash 148db4560 HighGlobal ParticleStringHash * (8)
 
-void __cdecl Postload_ParticleStringHashArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_ParticleStringHashArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Postload_Stream(param_1,varParticleStringHash,param_2 * 4);
+  Postload_Stream(streamStart,varParticleStringHash,count * 4);
   return;
 }
 
@@ -10443,19 +10443,19 @@ void __cdecl Postload_ParticleStringHashArray(DBStreamStart param_1,ulong64 para
 // ptradd PTRSUB 148db4750 8 1
 // ptradd PTRSUB 148db4750 16 1
 
-void __cdecl Postload_XAnimCurve(DBStreamStart param_1)
+void __cdecl Postload_XAnimCurve(DBStreamStart streamStart)
 
 {
   char **ppcVar1;
   XAnimCurveControlPoint *pXVar2;
   XAnimCurve *pXVar3;
-  ulonglong uVar4;
+  ulonglong size;
   
   DB_PatchMem_PostLoad_PushAsset(0x53,varXAnimCurve);
-  if (param_1 != (varXAnimCurve != (XAnimCurve *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varXAnimCurve,0x20);
+  if (streamStart != (varXAnimCurve != (XAnimCurve *)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varXAnimCurve,0x20);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(0x20);
   }
   DB_PushStreamPos(8);
@@ -10470,14 +10470,14 @@ void __cdecl Postload_XAnimCurve(DBStreamStart param_1)
     DB_CheckCanIncStreamPos(0);
     pXVar3->controlPoints = (XAnimCurveControlPoint *)g_streamPosGlob.pos;
     varXAnimCurveControlPoint = (XAnimCurveControlPoint *)g_streamPosGlob.pos;
-    uVar4 = (longlong)varXAnimCurve->numControlPoints * 0xc;
-    if (uVar4 != 0) {
-      if (0x7fffffff < uVar4) {
+    size = (longlong)varXAnimCurve->numControlPoints * 0xc;
+    if (size != 0) {
+      if (0x7fffffff < size) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_preload_inline.h",
                            0x62,ASSERT_TYPE_ASSERT,"(size <= 2147483647i32)","%s");
       }
-      DB_IncStreamPos(uVar4);
+      DB_IncStreamPos(size);
     }
   }
   varXAnimCurveControlPoint = pXVar2;
@@ -10493,23 +10493,23 @@ void __cdecl Postload_XAnimCurve(DBStreamStart param_1)
 // global varXAnimPartsPtr 148db39c8 HighGlobal XAnimParts * * (8)
 // ptradd PTRSUB 148db4650 0 1
 
-void __cdecl Postload_BlendSpace2DAnimEntryArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_BlendSpace2DAnimEntryArray(DBStreamStart streamStart,ulong64 count)
 
 {
   XAnimParts **ppXVar1;
-  BlendSpace2DAnimEntry *pBVar2;
+  BlendSpace2DAnimEntry *ptr;
   
-  Postload_Stream(param_1,varBlendSpace2DAnimEntry,param_2 << 4);
-  pBVar2 = varBlendSpace2DAnimEntry;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varBlendSpace2DAnimEntry = pBVar2;
-    if (pBVar2 == (BlendSpace2DAnimEntry *)g_streamPosGlob.pos) {
-      DB_PatchMem_ValidatePostloadStream(NotAtStart,pBVar2,0x10);
+  Postload_Stream(streamStart,varBlendSpace2DAnimEntry,count << 4);
+  ptr = varBlendSpace2DAnimEntry;
+  for (; count != 0; count = count - 1) {
+    varBlendSpace2DAnimEntry = ptr;
+    if (ptr == (BlendSpace2DAnimEntry *)g_streamPosGlob.pos) {
+      DB_PatchMem_ValidatePostloadStream(NotAtStart,ptr,0x10);
     }
     ppXVar1 = varXAnimPartsPtr;
     varXAnimPartsPtr = &varBlendSpace2DAnimEntry->anim;
     Postload_XAnimPartsPtr(NotAtStart);
-    pBVar2 = pBVar2 + 1;
+    ptr = ptr + 1;
     varXAnimPartsPtr = ppXVar1;
   }
   return;
@@ -10529,22 +10529,22 @@ void __cdecl Postload_BlendSpace2DAnimEntryArray(DBStreamStart param_1,ulong64 p
 // ptradd PTRSUB 148db47d0 32 1
 // ptradd PTRSUB 148db47d0 24 1
 
-void __cdecl Postload_ScriptBundleStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_ScriptBundleStream(DBStreamStart streamStart,ulong64 count)
 
 {
   char *pcVar1;
   char **ppcVar2;
   int *piVar3;
   ScriptBundle *pSVar4;
-  ulonglong uVar5;
+  ulonglong size;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_bg_script_bundle_db.h"
                        ,0x3a9,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     DB_PatchMem_PostLoad_PushAsset(0x5c,varScriptBundle);
@@ -10574,20 +10574,20 @@ void __cdecl Postload_ScriptBundleStream(DBStreamStart param_1,ulong64 param_2)
       DB_CheckCanIncStreamPos(0);
       (pSVar4->field4_0x20).jsonblob = (char *)g_streamPosGlob.pos;
       varScriptBundleAlign = (int *)g_streamPosGlob.pos;
-      uVar5 = (longlong)varScriptBundle->rootSize * 4;
-      if (uVar5 != 0) {
-        if (0x7fffffff < uVar5) {
+      size = (longlong)varScriptBundle->rootSize * 4;
+      if (size != 0) {
+        if (0x7fffffff < size) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_preload_inline.h",
                              0x62,ASSERT_TYPE_ASSERT,"(size <= 2147483647i32)","%s");
         }
-        DB_IncStreamPos(uVar5);
+        DB_IncStreamPos(size);
       }
     }
     varScriptBundleAlign = piVar3;
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varScriptBundle = (ScriptBundle *)g_streamPosGlob.pos;
   }
                     /* WARNING: Subroutine does not return */
@@ -10600,13 +10600,13 @@ void __cdecl Postload_ScriptBundleStream(DBStreamStart param_1,ulong64 param_2)
 // global varVectorFieldType 148db46e0 HighGlobal VectorFieldType * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Postload_VectorFieldType(DBStreamStart param_1)
+void __cdecl Postload_VectorFieldType(DBStreamStart streamStart)
 
 {
-  if (param_1 != (varVectorFieldType != (VectorFieldType *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varVectorFieldType,4);
+  if (streamStart != (varVectorFieldType != (VectorFieldType *)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varVectorFieldType,4);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(4);
     return;
   }
@@ -10625,14 +10625,14 @@ void __cdecl Postload_VectorFieldType(DBStreamStart param_1)
 // ptradd PTRSUB 148db4690 32 1
 // ptradd PTRSUB 148db4690 40 1
 
-void __cdecl Load_RumbleInfoStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_RumbleInfoStream(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
   RumbleGraph **ppRVar2;
   
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       DB_PatchMem_PushAsset(0x47,varRumbleInfo);
       Load_Stream(AtStart,varRumbleInfo,0x38);
       DB_PushStreamPos(8);
@@ -10691,23 +10691,23 @@ VectorFieldType * __cdecl AllocPostload_VectorFieldType(void)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 // global varScriptBundle 148db47d0 HighGlobal ScriptBundle * (8)
 
-void __cdecl Postload_ScriptBundlePtr(DBStreamStart param_1)
+void __cdecl Postload_ScriptBundlePtr(DBStreamStart streamStart)
 
 {
   ScriptBundle *pSVar1;
   ScriptBundle *pSVar2;
-  ScriptBundle **ppSVar3;
-  uchar *puVar4;
+  ScriptBundle **scriptBundle;
+  uchar *puVar3;
   
-  puVar4 = (uchar *)0x0;
-  if (param_1 != (varScriptBundlePtr != (ScriptBundle **)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varScriptBundlePtr,8);
+  puVar3 = (uchar *)0x0;
+  if (streamStart != (varScriptBundlePtr != (ScriptBundle **)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varScriptBundlePtr,8);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(8);
   }
   DB_PushStreamPos(2);
-  ppSVar3 = varScriptBundlePtr;
+  scriptBundle = varScriptBundlePtr;
   pSVar1 = *varScriptBundlePtr;
   if (pSVar1 != (ScriptBundle *)0x0) {
     if (pSVar1 == (ScriptBundle *)0xffffffffffffffff) {
@@ -10721,16 +10721,16 @@ void __cdecl Postload_ScriptBundlePtr(DBStreamStart param_1)
     pSVar2 = varScriptBundle;
     DB_PatchMem_FixStreamAlignment(7);
     DB_CheckCanIncStreamPos(0);
-    *ppSVar3 = (ScriptBundle *)g_streamPosGlob.pos;
+    *scriptBundle = (ScriptBundle *)g_streamPosGlob.pos;
     varScriptBundle = (ScriptBundle *)g_streamPosGlob.pos;
     if (pSVar1 == (ScriptBundle *)0xfffffffffffffffd) {
-      puVar4 = DB_InsertPointer();
+      puVar3 = DB_InsertPointer();
     }
     Postload_ScriptBundle(AtStart);
-    Load_ScriptBundleAsset(ppSVar3);
+    Load_ScriptBundleAsset(scriptBundle);
     varScriptBundle = pSVar2;
-    if (puVar4 != (uchar *)0x0) {
-      *(ScriptBundle **)puVar4 = *ppSVar3;
+    if (puVar3 != (uchar *)0x0) {
+      *(ScriptBundle **)puVar3 = *scriptBundle;
     }
     if (pSVar1 == (ScriptBundle *)0xffffffffffffffff) {
       DB_PopSharedData();
@@ -10747,17 +10747,17 @@ LAB_14078bc44:
 // global varRumbleInfo 148db4690 HighGlobal RumbleInfo * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Load_RumbleInfoPtr(DBStreamStart param_1)
+void __cdecl Load_RumbleInfoPtr(DBStreamStart streamStart)
 
 {
   RumbleInfo *pRVar1;
   RumbleInfo *pRVar2;
-  RumbleInfo **ppRVar3;
-  uchar *puVar4;
+  RumbleInfo **info;
+  uchar *puVar3;
   
-  Load_Stream(param_1,varRumbleInfoPtr,8);
+  Load_Stream(streamStart,varRumbleInfoPtr,8);
   DB_PushStreamPos(1);
-  ppRVar3 = varRumbleInfoPtr;
+  info = varRumbleInfoPtr;
   pRVar1 = *varRumbleInfoPtr;
   if (pRVar1 != (RumbleInfo *)0x0) {
     if (pRVar1 == (RumbleInfo *)0xffffffffffffffff) {
@@ -10772,17 +10772,17 @@ void __cdecl Load_RumbleInfoPtr(DBStreamStart param_1)
     pRVar2 = varRumbleInfo;
     DB_PatchMem_FixStreamAlignment(7);
     DB_CheckCanIncStreamPos(0);
-    puVar4 = (uchar *)0x0;
-    *ppRVar3 = (RumbleInfo *)g_streamPosGlob.pos;
+    puVar3 = (uchar *)0x0;
+    *info = (RumbleInfo *)g_streamPosGlob.pos;
     varRumbleInfo = (RumbleInfo *)g_streamPosGlob.pos;
     if (pRVar1 == (RumbleInfo *)0xfffffffffffffffd) {
-      puVar4 = DB_InsertPointer();
+      puVar3 = DB_InsertPointer();
     }
     Load_RumbleInfo(AtStart);
-    Load_RumbleInfoAsset(ppRVar3);
+    Load_RumbleInfoAsset(info);
     varRumbleInfo = pRVar2;
-    if (puVar4 != (uchar *)0x0) {
-      *(RumbleInfo **)puVar4 = *ppRVar3;
+    if (puVar3 != (uchar *)0x0) {
+      *(RumbleInfo **)puVar3 = *info;
     }
     if (pRVar1 == (RumbleInfo *)0xffffffffffffffff) {
       DB_PopSharedData();
@@ -10798,16 +10798,16 @@ void __cdecl Load_RumbleInfoPtr(DBStreamStart param_1)
 // global g_streamPosGlob unique:100000c7 HighGlobal uchar * (8)
 // ptradd PTRADD 14c89a340 4 1
 
-void __cdecl Postload_ParticleStringHashStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_ParticleStringHashStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_particlescriptedinputdb.h"
                        ,0x3b7,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varParticleStringHash != (ParticleStringHash *)g_streamPosGlob.pos) {
@@ -10816,7 +10816,7 @@ void __cdecl Postload_ParticleStringHashStream(DBStreamStart param_1,ulong64 par
     if (g_streamPosGlob.pos == (uchar *)0x0) break;
     DB_CheckCanIncStreamPos(4);
     g_streamPosGlob.pos = g_streamPosGlob.pos + 4;
-    param_2 = param_2 - 1;
+    count = count - 1;
     varParticleStringHash = (ParticleStringHash *)g_streamPosGlob.pos;
   }
                     /* WARNING: Subroutine does not return */
@@ -10828,14 +10828,14 @@ void __cdecl Postload_ParticleStringHashStream(DBStreamStart param_1,ulong64 par
 // 140789E40  Postload_PhysicsLibraryArray  (db_generated/load/impl/archive_impl_physicslibrary_db.h:951)
 // global varPhysicsLibrary 148db48e8 HighGlobal PhysicsLibrary * (8)
 
-void __cdecl Postload_PhysicsLibraryArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_PhysicsLibraryArray(DBStreamStart streamStart,ulong64 count)
 
 {
   PhysicsLibrary *pPVar1;
   
-  Postload_Stream(param_1,varPhysicsLibrary,param_2 * 0x18);
+  Postload_Stream(streamStart,varPhysicsLibrary,count * 0x18);
   pPVar1 = varPhysicsLibrary;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     varPhysicsLibrary = pPVar1;
     Postload_PhysicsLibrary(NotAtStart);
     pPVar1 = pPVar1 + 1;
@@ -10847,10 +10847,10 @@ void __cdecl Postload_PhysicsLibraryArray(DBStreamStart param_1,ulong64 param_2)
 // 14078E4F0  Postload_VectorFieldTypeArray  (db_generated/load/impl/archive_impl_cg_vectorfield_db.h:956)
 // global varVectorFieldType 148db46e0 HighGlobal VectorFieldType * (8)
 
-void __cdecl Postload_VectorFieldTypeArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_VectorFieldTypeArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Postload_Stream(param_1,varVectorFieldType,param_2 * 4);
+  Postload_Stream(streamStart,varVectorFieldType,count * 4);
   return;
 }
 
@@ -10862,18 +10862,18 @@ void __cdecl Postload_VectorFieldTypeArray(DBStreamStart param_1,ulong64 param_2
 // ptradd PTRADD 14c89a340 16 1
 // ptradd PTRSUB 148db4650 0 1
 
-void __cdecl Postload_BlendSpace2DAnimEntryStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_BlendSpace2DAnimEntryStream(DBStreamStart streamStart,ulong64 count)
 
 {
   XAnimParts **ppXVar1;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_bg_blendspace2d_db.h"
                        ,0x3be,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varBlendSpace2DAnimEntry != (BlendSpace2DAnimEntry *)g_streamPosGlob.pos) {
@@ -10885,7 +10885,7 @@ void __cdecl Postload_BlendSpace2DAnimEntryStream(DBStreamStart param_1,ulong64 
     g_streamPosGlob.pos = g_streamPosGlob.pos + 0x10;
     varXAnimPartsPtr = &varBlendSpace2DAnimEntry->anim;
     Postload_XAnimPartsPtr(NotAtStart);
-    param_2 = param_2 - 1;
+    count = count - 1;
     varBlendSpace2DAnimEntry = (BlendSpace2DAnimEntry *)g_streamPosGlob.pos;
     varXAnimPartsPtr = ppXVar1;
   }
@@ -10899,13 +10899,14 @@ void __cdecl Postload_BlendSpace2DAnimEntryStream(DBStreamStart param_1,ulong64 
 // global varParticleScriptedInputKey 148db4568 HighGlobal ParticleScriptedInputKey * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Postload_ParticleScriptedInputKey(DBStreamStart param_1)
+void __cdecl Postload_ParticleScriptedInputKey(DBStreamStart streamStart)
 
 {
-  if (param_1 != (varParticleScriptedInputKey != (ParticleScriptedInputKey *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varParticleScriptedInputKey,4);
+  if (streamStart !=
+      (varParticleScriptedInputKey != (ParticleScriptedInputKey *)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varParticleScriptedInputKey,4);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(4);
     return;
   }
@@ -10939,92 +10940,92 @@ SoundBankListDef ** __cdecl AllocPreload_SoundBankListDefPtr(void)
 // ptradd PTRSUB 148db4658 40 1
 // ptradd PTRSUB 148db4658 48 1
 
-void __cdecl Postload_BlendSpace2DDef(DBStreamStart param_1)
+void __cdecl Postload_BlendSpace2DDef(DBStreamStart streamStart)
 
 {
-  BlendSpace2DAnimEntry *pBVar1;
-  uint *puVar2;
-  char **ppcVar3;
-  XAnimParts **ppXVar4;
-  BlendSpace2DAnimEntry *pBVar5;
-  BlendSpace2DDef *pBVar6;
-  BlendSpace2DAnimEntry *pBVar7;
-  uint *puVar8;
-  ulonglong uVar9;
+  BlendSpace2DAnimEntry *ptr;
+  uint *puVar1;
+  char **ppcVar2;
+  XAnimParts **ppXVar3;
+  BlendSpace2DAnimEntry *pBVar4;
+  BlendSpace2DDef *pBVar5;
+  BlendSpace2DAnimEntry *pBVar6;
+  uint *puVar7;
+  ulonglong uVar8;
   
   DB_PatchMem_PostLoad_PushAsset(0x5d,varBlendSpace2DDef);
-  if (param_1 != (varBlendSpace2DDef != (BlendSpace2DDef *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varBlendSpace2DDef,0x40);
+  if (streamStart != (varBlendSpace2DDef != (BlendSpace2DDef *)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varBlendSpace2DDef,0x40);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(0x40);
   }
   DB_PushStreamPos(8);
-  ppcVar3 = varXString;
+  ppcVar2 = varXString;
   varXString = &varBlendSpace2DDef->name;
   Postload_XString(NotAtStart);
-  pBVar6 = varBlendSpace2DDef;
-  pBVar7 = varBlendSpace2DDef->animEntries;
-  varXString = ppcVar3;
-  if (pBVar7 != (BlendSpace2DAnimEntry *)0x0) {
-    if (pBVar7 == (BlendSpace2DAnimEntry *)0xffffffffffffffff) {
+  pBVar5 = varBlendSpace2DDef;
+  pBVar6 = varBlendSpace2DDef->animEntries;
+  varXString = ppcVar2;
+  if (pBVar6 != (BlendSpace2DAnimEntry *)0x0) {
+    if (pBVar6 == (BlendSpace2DAnimEntry *)0xffffffffffffffff) {
       DB_PushSharedData();
     }
-    else if (pBVar7 != (BlendSpace2DAnimEntry *)0xfffffffffffffffe) {
-      pBVar7 = DB_ResolvePackedOffsetAddress((ulong64)pBVar7);
-      pBVar6->animEntries = pBVar7;
+    else if (pBVar6 != (BlendSpace2DAnimEntry *)0xfffffffffffffffe) {
+      pBVar6 = DB_ResolvePackedOffsetAddress((ulong64)pBVar6);
+      pBVar5->animEntries = pBVar6;
       goto LAB_140782db8;
     }
-    pBVar5 = varBlendSpace2DAnimEntry;
+    pBVar4 = varBlendSpace2DAnimEntry;
     DB_PatchMem_FixStreamAlignment(7);
     DB_CheckCanIncStreamPos(0);
-    pBVar6->animEntries = (BlendSpace2DAnimEntry *)g_streamPosGlob.pos;
+    pBVar5->animEntries = (BlendSpace2DAnimEntry *)g_streamPosGlob.pos;
     varBlendSpace2DAnimEntry = (BlendSpace2DAnimEntry *)g_streamPosGlob.pos;
-    uVar9 = (ulonglong)varBlendSpace2DDef->numAnimEntries;
-    pBVar1 = (BlendSpace2DAnimEntry *)g_streamPosGlob.pos;
-    if (uVar9 != 0) {
-      if (0x7fffffff < uVar9 << 4) {
+    uVar8 = (ulonglong)varBlendSpace2DDef->numAnimEntries;
+    ptr = (BlendSpace2DAnimEntry *)g_streamPosGlob.pos;
+    if (uVar8 != 0) {
+      if (0x7fffffff < uVar8 << 4) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_preload_inline.h",
                            0x62,ASSERT_TYPE_ASSERT,"(size <= 2147483647i32)","%s");
       }
-      DB_IncStreamPos(uVar9 << 4);
-      pBVar1 = varBlendSpace2DAnimEntry;
+      DB_IncStreamPos(uVar8 << 4);
+      ptr = varBlendSpace2DAnimEntry;
     }
-    for (; uVar9 != 0; uVar9 = uVar9 - 1) {
-      varBlendSpace2DAnimEntry = pBVar1;
-      if (pBVar1 == (BlendSpace2DAnimEntry *)g_streamPosGlob.pos) {
-        DB_PatchMem_ValidatePostloadStream(NotAtStart,pBVar1,0x10);
+    for (; uVar8 != 0; uVar8 = uVar8 - 1) {
+      varBlendSpace2DAnimEntry = ptr;
+      if (ptr == (BlendSpace2DAnimEntry *)g_streamPosGlob.pos) {
+        DB_PatchMem_ValidatePostloadStream(NotAtStart,ptr,0x10);
       }
-      ppXVar4 = varXAnimPartsPtr;
+      ppXVar3 = varXAnimPartsPtr;
       varXAnimPartsPtr = &varBlendSpace2DAnimEntry->anim;
       Postload_XAnimPartsPtr(NotAtStart);
-      varXAnimPartsPtr = ppXVar4;
-      pBVar1 = pBVar1 + 1;
+      varXAnimPartsPtr = ppXVar3;
+      ptr = ptr + 1;
     }
-    varBlendSpace2DAnimEntry = pBVar5;
-    if (pBVar7 == (BlendSpace2DAnimEntry *)0xffffffffffffffff) {
+    varBlendSpace2DAnimEntry = pBVar4;
+    if (pBVar6 == (BlendSpace2DAnimEntry *)0xffffffffffffffff) {
       DB_PopSharedData();
     }
   }
 LAB_140782db8:
-  pBVar6 = varBlendSpace2DDef;
-  puVar8 = varBlendSpace2DDef->triangleCoords;
-  if (puVar8 != (uint *)0x0) {
-    if (puVar8 == (uint *)0xffffffffffffffff) {
+  pBVar5 = varBlendSpace2DDef;
+  puVar7 = varBlendSpace2DDef->triangleCoords;
+  if (puVar7 != (uint *)0x0) {
+    if (puVar7 == (uint *)0xffffffffffffffff) {
       DB_PushSharedData();
     }
-    else if (puVar8 != (uint *)0xfffffffffffffffe) {
-      puVar8 = DB_ResolvePackedOffsetAddress((ulong64)puVar8);
-      pBVar6->triangleCoords = puVar8;
+    else if (puVar7 != (uint *)0xfffffffffffffffe) {
+      puVar7 = DB_ResolvePackedOffsetAddress((ulong64)puVar7);
+      pBVar5->triangleCoords = puVar7;
       goto LAB_140782e26;
     }
-    puVar2 = varuint;
+    puVar1 = varuint;
     varuint = AllocPostload_uint();
-    pBVar6->triangleCoords = varuint;
+    pBVar5->triangleCoords = varuint;
     Postload_uintArray(AtStart,(ulonglong)varBlendSpace2DDef->numTriangleCoords);
-    varuint = puVar2;
-    if (puVar8 == (uint *)0xffffffffffffffff) {
+    varuint = puVar1;
+    if (puVar7 == (uint *)0xffffffffffffffff) {
       DB_PopSharedData();
     }
   }
@@ -11057,21 +11058,21 @@ NativeScriptPatchFile * __cdecl AllocLoad_NativeScriptPatchFile(void)
 // ptradd PTRSUB 148db48e8 16 1
 // ptradd PTRSUB 148db48e8 12 1
 
-void __cdecl Postload_PhysicsLibraryStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_PhysicsLibraryStream(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
   char *pcVar2;
   PhysicsLibrary *pPVar3;
-  ulonglong uVar4;
+  ulonglong size;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_physicslibrary_db.h"
                        ,0x3cf,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     DB_PatchMem_PostLoad_PushAsset(0,varPhysicsLibrary);
@@ -11093,20 +11094,20 @@ void __cdecl Postload_PhysicsLibraryStream(DBStreamStart param_1,ulong64 param_2
       DB_CheckCanIncStreamPos(0);
       pPVar3->havokData = (char *)g_streamPosGlob.pos;
       varalignHavokLibraryData_t = (char *)g_streamPosGlob.pos;
-      uVar4 = (ulonglong)varPhysicsLibrary->havokDataSize;
-      if (uVar4 != 0) {
-        if (0x7fffffff < uVar4) {
+      size = (ulonglong)varPhysicsLibrary->havokDataSize;
+      if (size != 0) {
+        if (0x7fffffff < size) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_preload_inline.h",
                              0x62,ASSERT_TYPE_ASSERT,"(size <= 2147483647i32)","%s");
         }
-        DB_IncStreamPos(uVar4);
+        DB_IncStreamPos(size);
       }
     }
     varalignHavokLibraryData_t = pcVar2;
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varPhysicsLibrary = (PhysicsLibrary *)g_streamPosGlob.pos;
   }
                     /* WARNING: Subroutine does not return */
@@ -11120,21 +11121,21 @@ void __cdecl Postload_PhysicsLibraryStream(DBStreamStart param_1,ulong64 param_2
 // global varSoundBankListDef 148db4870 HighGlobal SoundBankListDef * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Preload_SoundBankListDefPtrArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_SoundBankListDefPtrArray(DBStreamStart streamStart,ulong64 count)
 
 {
   SoundBankListDef *pSVar1;
   SoundBankListDef *pSVar2;
-  SoundBankListDef **ppSVar3;
+  SoundBankListDef **ptr;
   
-  Load_Stream(param_1,varSoundBankListDefPtr,param_2 * 8);
-  ppSVar3 = varSoundBankListDefPtr;
+  Load_Stream(streamStart,varSoundBankListDefPtr,count * 8);
+  ptr = varSoundBankListDefPtr;
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
-    varSoundBankListDefPtr = ppSVar3;
-    Load_Stream(NotAtStart,ppSVar3,8);
+    varSoundBankListDefPtr = ptr;
+    Load_Stream(NotAtStart,ptr,8);
     DB_PushStreamPos(2);
     pSVar1 = *varSoundBankListDefPtr;
     if (pSVar1 != (SoundBankListDef *)0x0) {
@@ -11158,8 +11159,8 @@ void __cdecl Preload_SoundBankListDefPtrArray(DBStreamStart param_1,ulong64 para
     }
 LAB_140798e30:
     DB_PopStreamPos();
-    ppSVar3 = ppSVar3 + 1;
-    param_2 = param_2 - 1;
+    ptr = ptr + 1;
+    count = count - 1;
   } while( true );
 }
 
@@ -11169,16 +11170,16 @@ LAB_140798e30:
 // global g_streamPosGlob unique:100000c7 HighGlobal uchar * (8)
 // ptradd PTRADD 14c89a340 4 1
 
-void __cdecl Postload_VectorFieldTypeStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_VectorFieldTypeStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_cg_vectorfield_db.h"
                        ,0x3d4,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varVectorFieldType != (VectorFieldType *)g_streamPosGlob.pos) {
@@ -11187,7 +11188,7 @@ void __cdecl Postload_VectorFieldTypeStream(DBStreamStart param_1,ulong64 param_
     if (g_streamPosGlob.pos == (uchar *)0x0) break;
     DB_CheckCanIncStreamPos(4);
     g_streamPosGlob.pos = g_streamPosGlob.pos + 4;
-    param_2 = param_2 - 1;
+    count = count - 1;
     varVectorFieldType = (VectorFieldType *)g_streamPosGlob.pos;
   }
                     /* WARNING: Subroutine does not return */
@@ -11208,22 +11209,22 @@ void __cdecl Postload_VectorFieldTypeStream(DBStreamStart param_1,ulong64 param_
 // ptradd PTRSUB 148db45e8 24 1
 // ptradd PTRSUB 148db45e0 8 1
 
-void __cdecl Load_NativeScriptPatchFileArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_NativeScriptPatchFileArray(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
   ScriptFile **ppSVar2;
   NativeScriptPatchFunction *pNVar3;
   NativeScriptPatchFile *pNVar4;
-  NativeScriptPatchFunction *pNVar5;
-  NativeScriptPatchFile *pNVar6;
-  longlong lVar7;
+  NativeScriptPatchFunction *ptr;
+  NativeScriptPatchFile *data;
+  longlong lVar5;
   
-  Load_Stream(param_1,varNativeScriptPatchFile,param_2 * 0x28);
-  pNVar6 = varNativeScriptPatchFile;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varNativeScriptPatchFile = pNVar6;
-    DB_PatchMem_PushAsset(0x66,pNVar6);
+  Load_Stream(streamStart,varNativeScriptPatchFile,count * 0x28);
+  data = varNativeScriptPatchFile;
+  for (; count != 0; count = count - 1) {
+    varNativeScriptPatchFile = data;
+    DB_PatchMem_PushAsset(0x66,data);
     Load_Stream(NotAtStart,varNativeScriptPatchFile,0x28);
     DB_PushStreamPos(8);
     ppcVar1 = varXString;
@@ -11241,23 +11242,23 @@ void __cdecl Load_NativeScriptPatchFileArray(DBStreamStart param_1,ulong64 param
       DB_CheckCanIncStreamPos(0);
       pNVar4->patchFunctions = (NativeScriptPatchFunction *)g_streamPosGlob.pos;
       varNativeScriptPatchFunction = (NativeScriptPatchFunction *)g_streamPosGlob.pos;
-      lVar7 = (longlong)varNativeScriptPatchFile->numPatchFunctions;
-      Load_Stream(AtStart,g_streamPosGlob.pos,lVar7 << 4);
-      pNVar5 = varNativeScriptPatchFunction;
-      for (; lVar7 != 0; lVar7 = lVar7 + -1) {
-        varNativeScriptPatchFunction = pNVar5;
-        Load_Stream(NotAtStart,pNVar5,0x10);
+      lVar5 = (longlong)varNativeScriptPatchFile->numPatchFunctions;
+      Load_Stream(AtStart,g_streamPosGlob.pos,lVar5 << 4);
+      ptr = varNativeScriptPatchFunction;
+      for (; lVar5 != 0; lVar5 = lVar5 + -1) {
+        varNativeScriptPatchFunction = ptr;
+        Load_Stream(NotAtStart,ptr,0x10);
         ppcVar1 = varXString;
         varXString = &varNativeScriptPatchFunction->functionName;
         Load_XString(NotAtStart);
-        pNVar5 = pNVar5 + 1;
+        ptr = ptr + 1;
         varXString = ppcVar1;
       }
     }
     varNativeScriptPatchFunction = pNVar3;
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    pNVar6 = pNVar6 + 1;
+    data = data + 1;
   }
   return;
 }
@@ -11268,23 +11269,23 @@ void __cdecl Load_NativeScriptPatchFileArray(DBStreamStart param_1,ulong64 param
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 // global varPhysicsLibrary 148db48e8 HighGlobal PhysicsLibrary * (8)
 
-void __cdecl Postload_PhysicsLibraryPtr(DBStreamStart param_1)
+void __cdecl Postload_PhysicsLibraryPtr(DBStreamStart streamStart)
 
 {
   PhysicsLibrary *pPVar1;
-  PhysicsLibrary **ppPVar2;
-  PhysicsLibrary *pPVar3;
-  uchar *puVar4;
+  PhysicsLibrary **physicsLibrary;
+  PhysicsLibrary *pPVar2;
+  uchar *puVar3;
   
-  puVar4 = (uchar *)0x0;
-  if (param_1 != (varPhysicsLibraryPtr != (PhysicsLibrary **)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varPhysicsLibraryPtr,8);
+  puVar3 = (uchar *)0x0;
+  if (streamStart != (varPhysicsLibraryPtr != (PhysicsLibrary **)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varPhysicsLibraryPtr,8);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(8);
   }
   DB_PushStreamPos(2);
-  ppPVar2 = varPhysicsLibraryPtr;
+  physicsLibrary = varPhysicsLibraryPtr;
   pPVar1 = *varPhysicsLibraryPtr;
   if (pPVar1 != (PhysicsLibrary *)0x0) {
     if (pPVar1 == (PhysicsLibrary *)0xffffffffffffffff) {
@@ -11295,19 +11296,19 @@ void __cdecl Postload_PhysicsLibraryPtr(DBStreamStart param_1)
       DB_ConvertOffsetToAlias((ulong64 *)varPhysicsLibraryPtr);
       goto LAB_140789fa4;
     }
-    pPVar3 = varPhysicsLibrary;
+    pPVar2 = varPhysicsLibrary;
     DB_PatchMem_FixStreamAlignment(7);
     DB_CheckCanIncStreamPos(0);
-    *ppPVar2 = (PhysicsLibrary *)g_streamPosGlob.pos;
+    *physicsLibrary = (PhysicsLibrary *)g_streamPosGlob.pos;
     varPhysicsLibrary = (PhysicsLibrary *)g_streamPosGlob.pos;
     if (pPVar1 == (PhysicsLibrary *)0xfffffffffffffffd) {
-      puVar4 = DB_InsertPointer();
+      puVar3 = DB_InsertPointer();
     }
     Postload_PhysicsLibrary(AtStart);
-    Load_PhysicsLibraryAsset(ppPVar2);
-    varPhysicsLibrary = pPVar3;
-    if (puVar4 != (uchar *)0x0) {
-      *(PhysicsLibrary **)puVar4 = *ppPVar2;
+    Load_PhysicsLibraryAsset(physicsLibrary);
+    varPhysicsLibrary = pPVar2;
+    if (puVar3 != (uchar *)0x0) {
+      *(PhysicsLibrary **)puVar3 = *physicsLibrary;
     }
     if (pPVar1 == (PhysicsLibrary *)0xffffffffffffffff) {
       DB_PopSharedData();
@@ -11328,17 +11329,17 @@ LAB_140789fa4:
 // ptradd PTRSUB 148db46e8 44 1
 // ptradd PTRSUB 148db46e8 44 1
 
-void __cdecl Postload_VectorSubField(DBStreamStart param_1)
+void __cdecl Postload_VectorSubField(DBStreamStart streamStart)
 
 {
   vec4_t *pvVar1;
   VectorSubField *pVVar2;
   vec4_t *pvVar3;
   
-  if (param_1 != (varVectorSubField != (VectorSubField *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varVectorSubField,0x50);
+  if (streamStart != (varVectorSubField != (VectorSubField *)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varVectorSubField,0x50);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(0x50);
   }
   pVVar2 = varVectorSubField;
@@ -11397,19 +11398,19 @@ PhysicsFXShape * __cdecl AllocPostload_PhysicsFXShape(void)
 // global varSoundBankListDef 148db4870 HighGlobal SoundBankListDef * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Preload_SoundBankListDefPtrStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_SoundBankListDefPtrStream(DBStreamStart streamStart,ulong64 count)
 
 {
   SoundBankListDef *pSVar1;
   SoundBankListDef *pSVar2;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_bg_soundbanklist_db.h"
                        ,1000,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     Load_Stream(AtStart,varSoundBankListDefPtr,8);
@@ -11436,7 +11437,7 @@ void __cdecl Preload_SoundBankListDefPtrStream(DBStreamStart param_1,ulong64 par
     }
 LAB_140798f8b:
     DB_PopStreamPos();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varSoundBankListDefPtr = (SoundBankListDef **)g_streamPosGlob.pos;
   } while( true );
 }
@@ -11460,10 +11461,10 @@ NetConstStrings * __cdecl AllocPostload_NetConstStrings(void)
 // 140788810  Postload_ParticleScriptedInputKeyArray  (db_generated/load/impl/archive_impl_particlescriptedinputdb.h:1003)
 // global varParticleScriptedInputKey 148db4568 HighGlobal ParticleScriptedInputKey * (8)
 
-void __cdecl Postload_ParticleScriptedInputKeyArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_ParticleScriptedInputKeyArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Postload_Stream(param_1,varParticleScriptedInputKey,param_2 * 4);
+  Postload_Stream(streamStart,varParticleScriptedInputKey,count * 4);
   return;
 }
 
@@ -11471,14 +11472,14 @@ void __cdecl Postload_ParticleScriptedInputKeyArray(DBStreamStart param_1,ulong6
 // 1407895A0  Postload_PhysicsFXShapeArray  (db_generated/load/impl/archive_impl_physicsfxshape_db.h:1005)
 // global varPhysicsFXShape 148db48d8 HighGlobal PhysicsFXShape * (8)
 
-void __cdecl Postload_PhysicsFXShapeArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_PhysicsFXShapeArray(DBStreamStart streamStart,ulong64 count)
 
 {
   PhysicsFXShape *pPVar1;
   
-  Postload_Stream(param_1,varPhysicsFXShape,param_2 * 0x30);
+  Postload_Stream(streamStart,varPhysicsFXShape,count * 0x30);
   pPVar1 = varPhysicsFXShape;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     varPhysicsFXShape = pPVar1;
     Postload_PhysicsFXShape(NotAtStart);
     pPVar1 = pPVar1 + 1;
@@ -11499,22 +11500,22 @@ void __cdecl Postload_PhysicsFXShapeArray(DBStreamStart param_1,ulong64 param_2)
 // ptradd PTRSUB 148db45e8 24 1
 // ptradd PTRSUB 148db45e0 8 1
 
-void __cdecl Load_NativeScriptPatchFileStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_NativeScriptPatchFileStream(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
   ScriptFile **ppSVar2;
   NativeScriptPatchFunction *pNVar3;
   NativeScriptPatchFile *pNVar4;
-  NativeScriptPatchFunction *pNVar5;
-  longlong lVar6;
+  NativeScriptPatchFunction *ptr;
+  longlong lVar5;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_script_db.h"
                        ,0x3f0,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     DB_PatchMem_PushAsset(0x66,varNativeScriptPatchFile);
     Load_Stream(AtStart,varNativeScriptPatchFile,0x28);
     DB_PushStreamPos(8);
@@ -11533,16 +11534,16 @@ void __cdecl Load_NativeScriptPatchFileStream(DBStreamStart param_1,ulong64 para
       DB_CheckCanIncStreamPos(0);
       pNVar4->patchFunctions = (NativeScriptPatchFunction *)g_streamPosGlob.pos;
       varNativeScriptPatchFunction = (NativeScriptPatchFunction *)g_streamPosGlob.pos;
-      lVar6 = (longlong)varNativeScriptPatchFile->numPatchFunctions;
-      Load_Stream(AtStart,g_streamPosGlob.pos,lVar6 << 4);
-      pNVar5 = varNativeScriptPatchFunction;
-      for (; lVar6 != 0; lVar6 = lVar6 + -1) {
-        varNativeScriptPatchFunction = pNVar5;
-        Load_Stream(NotAtStart,pNVar5,0x10);
+      lVar5 = (longlong)varNativeScriptPatchFile->numPatchFunctions;
+      Load_Stream(AtStart,g_streamPosGlob.pos,lVar5 << 4);
+      ptr = varNativeScriptPatchFunction;
+      for (; lVar5 != 0; lVar5 = lVar5 + -1) {
+        varNativeScriptPatchFunction = ptr;
+        Load_Stream(NotAtStart,ptr,0x10);
         ppcVar1 = varXString;
         varXString = &varNativeScriptPatchFunction->functionName;
         Load_XString(NotAtStart);
-        pNVar5 = pNVar5 + 1;
+        ptr = ptr + 1;
         varXString = ppcVar1;
       }
     }
@@ -11573,14 +11574,14 @@ EnemySelector * __cdecl AllocLoad_EnemySelector(void)
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 /* WARNING: Enum "NetConstStringSource": Some values do not have unique names */
 
-void __cdecl Postload_NetConstStringsArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_NetConstStringsArray(DBStreamStart streamStart,ulong64 count)
 
 {
   NetConstStrings *pNVar1;
   
-  Postload_Stream(param_1,varNetConstStrings,param_2 << 5);
+  Postload_Stream(streamStart,varNetConstStrings,count << 5);
   pNVar1 = varNetConstStrings;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     varNetConstStrings = pNVar1;
     Postload_NetConstStrings(NotAtStart);
     pNVar1 = pNVar1 + 1;
@@ -11603,17 +11604,17 @@ int __cdecl Mark_SoundBankListDef(void)
 // global varNativeScriptPatchFile 148db45e8 HighGlobal NativeScriptPatchFile * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Load_NativeScriptPatchFilePtr(DBStreamStart param_1)
+void __cdecl Load_NativeScriptPatchFilePtr(DBStreamStart streamStart)
 
 {
   NativeScriptPatchFile *pNVar1;
   NativeScriptPatchFile *pNVar2;
-  NativeScriptPatchFile **ppNVar3;
-  uchar *puVar4;
+  NativeScriptPatchFile **patchFilePtr;
+  uchar *puVar3;
   
-  Load_Stream(param_1,varNativeScriptPatchFilePtr,8);
+  Load_Stream(streamStart,varNativeScriptPatchFilePtr,8);
   DB_PushStreamPos(1);
-  ppNVar3 = varNativeScriptPatchFilePtr;
+  patchFilePtr = varNativeScriptPatchFilePtr;
   pNVar1 = *varNativeScriptPatchFilePtr;
   if (pNVar1 != (NativeScriptPatchFile *)0x0) {
     if (pNVar1 == (NativeScriptPatchFile *)0xffffffffffffffff) {
@@ -11628,17 +11629,17 @@ void __cdecl Load_NativeScriptPatchFilePtr(DBStreamStart param_1)
     pNVar2 = varNativeScriptPatchFile;
     DB_PatchMem_FixStreamAlignment(7);
     DB_CheckCanIncStreamPos(0);
-    puVar4 = (uchar *)0x0;
-    *ppNVar3 = (NativeScriptPatchFile *)g_streamPosGlob.pos;
+    puVar3 = (uchar *)0x0;
+    *patchFilePtr = (NativeScriptPatchFile *)g_streamPosGlob.pos;
     varNativeScriptPatchFile = (NativeScriptPatchFile *)g_streamPosGlob.pos;
     if (pNVar1 == (NativeScriptPatchFile *)0xfffffffffffffffd) {
-      puVar4 = DB_InsertPointer();
+      puVar3 = DB_InsertPointer();
     }
     Load_NativeScriptPatchFile(AtStart);
-    Load_NativeScriptPatchFileAsset(ppNVar3);
+    Load_NativeScriptPatchFileAsset(patchFilePtr);
     varNativeScriptPatchFile = pNVar2;
-    if (puVar4 != (uchar *)0x0) {
-      *(NativeScriptPatchFile **)puVar4 = *ppNVar3;
+    if (puVar3 != (uchar *)0x0) {
+      *(NativeScriptPatchFile **)puVar3 = *patchFilePtr;
     }
     if (pNVar1 == (NativeScriptPatchFile *)0xffffffffffffffff) {
       DB_PopSharedData();
@@ -11656,18 +11657,18 @@ void __cdecl Load_NativeScriptPatchFilePtr(DBStreamStart param_1)
 // ptradd PTRSUB 148db4820 0 1
 // ptradd PTRSUB 148db4820 8 1
 
-void __cdecl Load_EnemySelectorArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_EnemySelectorArray(DBStreamStart streamStart,ulong64 count)
 
 {
   scr_string_t *psVar1;
   char **ppcVar2;
-  EnemySelector *pEVar3;
+  EnemySelector *data;
   
-  Load_Stream(param_1,varEnemySelector,param_2 * 0x70);
-  pEVar3 = varEnemySelector;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varEnemySelector = pEVar3;
-    DB_PatchMem_PushAsset(0x55,pEVar3);
+  Load_Stream(streamStart,varEnemySelector,count * 0x70);
+  data = varEnemySelector;
+  for (; count != 0; count = count - 1) {
+    varEnemySelector = data;
+    DB_PatchMem_PushAsset(0x55,data);
     Load_Stream(NotAtStart,varEnemySelector,0x70);
     DB_PushStreamPos(8);
     ppcVar2 = varXString;
@@ -11680,7 +11681,7 @@ void __cdecl Load_EnemySelectorArray(DBStreamStart param_1,ulong64 param_2)
     varscr_string_t = psVar1;
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    pEVar3 = pEVar3 + 1;
+    data = data + 1;
   }
   return;
 }
@@ -11703,16 +11704,16 @@ G_GlassPiece * __cdecl AllocPostload_G_GlassPiece(void)
 // global g_streamPosGlob unique:100000c7 HighGlobal uchar * (8)
 // ptradd PTRADD 14c89a340 4 1
 
-void __cdecl Postload_ParticleScriptedInputKeyStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_ParticleScriptedInputKeyStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_particlescriptedinputdb.h"
                        ,0x403,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varParticleScriptedInputKey != (ParticleScriptedInputKey *)g_streamPosGlob.pos) {
@@ -11721,7 +11722,7 @@ void __cdecl Postload_ParticleScriptedInputKeyStream(DBStreamStart param_1,ulong
     if (g_streamPosGlob.pos == (uchar *)0x0) break;
     DB_CheckCanIncStreamPos(4);
     g_streamPosGlob.pos = g_streamPosGlob.pos + 4;
-    param_2 = param_2 - 1;
+    count = count - 1;
     varParticleScriptedInputKey = (ParticleScriptedInputKey *)g_streamPosGlob.pos;
   }
                     /* WARNING: Subroutine does not return */
@@ -11741,21 +11742,21 @@ void __cdecl Postload_ParticleScriptedInputKeyStream(DBStreamStart param_1,ulong
 // ptradd PTRSUB 148db48d8 8 1
 // ptradd PTRSUB 148db48d8 24 1
 
-void __cdecl Postload_PhysicsFXShapeStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_PhysicsFXShapeStream(DBStreamStart streamStart,ulong64 count)
 
 {
   char *pcVar1;
   PhysicsFXShape *pPVar2;
-  ulonglong uVar3;
-  char **ppcVar4;
+  ulonglong size;
+  char **ppcVar3;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_physicsfxshape_db.h"
                        ,0x405,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     DB_PatchMem_PostLoad_PushAsset(5,varPhysicsFXShape);
@@ -11766,36 +11767,36 @@ void __cdecl Postload_PhysicsFXShapeStream(DBStreamStart param_1,ulong64 param_2
     DB_CheckCanIncStreamPos(0x30);
     g_streamPosGlob.pos = g_streamPosGlob.pos + 0x30;
     DB_PushStreamPos(8);
-    ppcVar4 = varXString;
+    ppcVar3 = varXString;
     varXString = &varPhysicsFXShape->name;
     Postload_XString(NotAtStart);
     pPVar2 = varPhysicsFXShape;
     pcVar1 = varalignHavokFXShapeData_t;
     if (varPhysicsFXShape->havokData != (char *)0x0) {
-      varXString = ppcVar4;
+      varXString = ppcVar3;
       DB_PatchMem_FixStreamAlignment(0xf);
       DB_CheckCanIncStreamPos(0);
       pPVar2->havokData = (char *)g_streamPosGlob.pos;
       varalignHavokFXShapeData_t = (char *)g_streamPosGlob.pos;
-      uVar3 = (ulonglong)varPhysicsFXShape->havokDataSize;
-      ppcVar4 = varXString;
-      if (uVar3 != 0) {
-        if (0x7fffffff < uVar3) {
+      size = (ulonglong)varPhysicsFXShape->havokDataSize;
+      ppcVar3 = varXString;
+      if (size != 0) {
+        if (0x7fffffff < size) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_preload_inline.h",
                              0x62,ASSERT_TYPE_ASSERT,"(size <= 2147483647i32)","%s");
         }
-        DB_IncStreamPos(uVar3);
-        ppcVar4 = varXString;
+        DB_IncStreamPos(size);
+        ppcVar3 = varXString;
       }
     }
     varXString = &varPhysicsFXShape->soundAlias;
     varalignHavokFXShapeData_t = pcVar1;
     Postload_XString(NotAtStart);
-    varXString = ppcVar4;
+    varXString = ppcVar3;
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varPhysicsFXShape = (PhysicsFXShape *)g_streamPosGlob.pos;
   }
                     /* WARNING: Subroutine does not return */
@@ -11831,10 +11832,10 @@ ScriptBundle ** __cdecl AllocPostload_ScriptBundlePtr(void)
 // 140785100  Postload_G_GlassPieceArray  (db_generated/load/impl/archive_impl_g_glass_db.h:1032)
 // global varG_GlassPiece 148db4620 HighGlobal G_GlassPiece * (8)
 
-void __cdecl Postload_G_GlassPieceArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_G_GlassPieceArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Postload_Stream(param_1,varG_GlassPiece,param_2 * 0xc);
+  Postload_Stream(streamStart,varG_GlassPiece,count * 0xc);
   return;
 }
 
@@ -11851,20 +11852,20 @@ void __cdecl Postload_G_GlassPieceArray(DBStreamStart param_1,ulong64 param_2)
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 /* WARNING: Enum "NetConstStringSource": Some values do not have unique names */
 
-void __cdecl Postload_NetConstStringsStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_NetConstStringsStream(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
   NetConstStrings *pNVar2;
   char **ppcVar3;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_netconststrings_db.h"
                        ,0x40b,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     DB_PatchMem_PostLoad_PushAsset(0x39,varNetConstStrings);
@@ -11906,7 +11907,7 @@ void __cdecl Postload_NetConstStringsStream(DBStreamStart param_1,ulong64 param_
 LAB_1407886fe:
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varNetConstStrings = (NetConstStrings *)g_streamPosGlob.pos;
   } while( true );
 }
@@ -11916,14 +11917,14 @@ LAB_1407886fe:
 // global varParticleScriptedInputRecord 148db4570 HighGlobal ParticleScriptedInputRecord * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Postload_ParticleScriptedInputRecord(DBStreamStart param_1)
+void __cdecl Postload_ParticleScriptedInputRecord(DBStreamStart streamStart)
 
 {
-  if (param_1 !=
+  if (streamStart !=
       (varParticleScriptedInputRecord != (ParticleScriptedInputRecord *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varParticleScriptedInputRecord,0x10);
+    DB_PatchMem_ValidatePostloadStream(streamStart,varParticleScriptedInputRecord,0x10);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(0x10);
     return;
   }
@@ -11936,25 +11937,25 @@ void __cdecl Postload_ParticleScriptedInputRecord(DBStreamStart param_1)
 // global varRumbleInfo 148db4690 HighGlobal RumbleInfo * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Load_RumbleInfoPtrArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_RumbleInfoPtrArray(DBStreamStart streamStart,ulong64 count)
 
 {
   RumbleInfo *pRVar1;
   RumbleInfo *pRVar2;
-  RumbleInfo **ppRVar3;
-  uchar *puVar4;
-  RumbleInfo **ppRVar5;
+  RumbleInfo **info;
+  uchar *puVar3;
+  RumbleInfo **ptr;
   
-  Load_Stream(param_1,varRumbleInfoPtr,param_2 * 8);
-  ppRVar5 = varRumbleInfoPtr;
+  Load_Stream(streamStart,varRumbleInfoPtr,count * 8);
+  ptr = varRumbleInfoPtr;
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
-    varRumbleInfoPtr = ppRVar5;
-    Load_Stream(NotAtStart,ppRVar5,8);
+    varRumbleInfoPtr = ptr;
+    Load_Stream(NotAtStart,ptr,8);
     DB_PushStreamPos(1);
-    ppRVar3 = varRumbleInfoPtr;
+    info = varRumbleInfoPtr;
     pRVar1 = *varRumbleInfoPtr;
     if (pRVar1 != (RumbleInfo *)0x0) {
       if (pRVar1 == (RumbleInfo *)0xffffffffffffffff) {
@@ -11968,17 +11969,17 @@ void __cdecl Load_RumbleInfoPtrArray(DBStreamStart param_1,ulong64 param_2)
       pRVar2 = varRumbleInfo;
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      puVar4 = (uchar *)0x0;
-      *ppRVar3 = (RumbleInfo *)g_streamPosGlob.pos;
+      puVar3 = (uchar *)0x0;
+      *info = (RumbleInfo *)g_streamPosGlob.pos;
       varRumbleInfo = (RumbleInfo *)g_streamPosGlob.pos;
       if (pRVar1 == (RumbleInfo *)0xfffffffffffffffd) {
-        puVar4 = DB_InsertPointer();
+        puVar3 = DB_InsertPointer();
       }
       Load_RumbleInfo(AtStart);
-      Load_RumbleInfoAsset(ppRVar3);
+      Load_RumbleInfoAsset(info);
       varRumbleInfo = pRVar2;
-      if (puVar4 != (uchar *)0x0) {
-        *(RumbleInfo **)puVar4 = *ppRVar3;
+      if (puVar3 != (uchar *)0x0) {
+        *(RumbleInfo **)puVar3 = *info;
       }
       if (pRVar1 == (RumbleInfo *)0xffffffffffffffff) {
         DB_PopSharedData();
@@ -11986,8 +11987,8 @@ void __cdecl Load_RumbleInfoPtrArray(DBStreamStart param_1,ulong64 param_2)
     }
 LAB_14077aec6:
     DB_PopStreamPos();
-    ppRVar5 = ppRVar5 + 1;
-    param_2 = param_2 - 1;
+    ptr = ptr + 1;
+    count = count - 1;
   } while( true );
 }
 
@@ -11997,23 +11998,23 @@ LAB_14077aec6:
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 // global varPhysicsFXShape 148db48d8 HighGlobal PhysicsFXShape * (8)
 
-void __cdecl Postload_PhysicsFXShapePtr(DBStreamStart param_1)
+void __cdecl Postload_PhysicsFXShapePtr(DBStreamStart streamStart)
 
 {
   PhysicsFXShape *pPVar1;
-  PhysicsFXShape **ppPVar2;
-  PhysicsFXShape *pPVar3;
-  uchar *puVar4;
+  PhysicsFXShape **physicsFXShape;
+  PhysicsFXShape *pPVar2;
+  uchar *puVar3;
   
-  puVar4 = (uchar *)0x0;
-  if (param_1 != (varPhysicsFXShapePtr != (PhysicsFXShape **)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varPhysicsFXShapePtr,8);
+  puVar3 = (uchar *)0x0;
+  if (streamStart != (varPhysicsFXShapePtr != (PhysicsFXShape **)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varPhysicsFXShapePtr,8);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(8);
   }
   DB_PushStreamPos(2);
-  ppPVar2 = varPhysicsFXShapePtr;
+  physicsFXShape = varPhysicsFXShapePtr;
   pPVar1 = *varPhysicsFXShapePtr;
   if (pPVar1 != (PhysicsFXShape *)0x0) {
     if (pPVar1 == (PhysicsFXShape *)0xffffffffffffffff) {
@@ -12024,19 +12025,19 @@ void __cdecl Postload_PhysicsFXShapePtr(DBStreamStart param_1)
       DB_ConvertOffsetToAlias((ulong64 *)varPhysicsFXShapePtr);
       goto LAB_140789704;
     }
-    pPVar3 = varPhysicsFXShape;
+    pPVar2 = varPhysicsFXShape;
     DB_PatchMem_FixStreamAlignment(7);
     DB_CheckCanIncStreamPos(0);
-    *ppPVar2 = (PhysicsFXShape *)g_streamPosGlob.pos;
+    *physicsFXShape = (PhysicsFXShape *)g_streamPosGlob.pos;
     varPhysicsFXShape = (PhysicsFXShape *)g_streamPosGlob.pos;
     if (pPVar1 == (PhysicsFXShape *)0xfffffffffffffffd) {
-      puVar4 = DB_InsertPointer();
+      puVar3 = DB_InsertPointer();
     }
     Postload_PhysicsFXShape(AtStart);
-    Load_PhysicsFXShapeAsset(ppPVar2);
-    varPhysicsFXShape = pPVar3;
-    if (puVar4 != (uchar *)0x0) {
-      *(PhysicsFXShape **)puVar4 = *ppPVar2;
+    Load_PhysicsFXShapeAsset(physicsFXShape);
+    varPhysicsFXShape = pPVar2;
+    if (puVar3 != (uchar *)0x0) {
+      *(PhysicsFXShape **)puVar3 = *physicsFXShape;
     }
     if (pPVar1 == (PhysicsFXShape *)0xffffffffffffffff) {
       DB_PopSharedData();
@@ -12051,14 +12052,14 @@ LAB_140789704:
 // 14078BCA0  Postload_ScriptBundlePtrArray  (db_generated/load/impl/archive_impl_bg_script_bundle_db.h:1040)
 // global varScriptBundlePtr 148db47d8 HighGlobal ScriptBundle * * (8)
 
-void __cdecl Postload_ScriptBundlePtrArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_ScriptBundlePtrArray(DBStreamStart streamStart,ulong64 count)
 
 {
   ScriptBundle **ppSVar1;
   
-  Postload_Stream(param_1,varScriptBundlePtr,param_2 * 8);
+  Postload_Stream(streamStart,varScriptBundlePtr,count * 8);
   ppSVar1 = varScriptBundlePtr;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     varScriptBundlePtr = ppSVar1;
     Postload_ScriptBundlePtr(NotAtStart);
     ppSVar1 = ppSVar1 + 1;
@@ -12075,14 +12076,14 @@ void __cdecl Postload_ScriptBundlePtrArray(DBStreamStart param_1,ulong64 param_2
 // ptradd PTRSUB 148db4820 0 1
 // ptradd PTRSUB 148db4820 8 1
 
-void __cdecl Load_EnemySelectorStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_EnemySelectorStream(DBStreamStart streamStart,ulong64 count)
 
 {
   scr_string_t *psVar1;
   char **ppcVar2;
   
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       DB_PatchMem_PushAsset(0x55,varEnemySelector);
       Load_Stream(AtStart,varEnemySelector,0x70);
       DB_PushStreamPos(8);
@@ -12114,23 +12115,23 @@ void __cdecl Load_EnemySelectorStream(DBStreamStart param_1,ulong64 param_2)
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 /* WARNING: Enum "NetConstStringSource": Some values do not have unique names */
 
-void __cdecl Postload_NetConstStringsPtr(DBStreamStart param_1)
+void __cdecl Postload_NetConstStringsPtr(DBStreamStart streamStart)
 
 {
   NetConstStrings *pNVar1;
   NetConstStrings *pNVar2;
-  NetConstStrings **ppNVar3;
-  uchar *puVar4;
+  NetConstStrings **netConstStrings;
+  uchar *puVar3;
   
-  puVar4 = (uchar *)0x0;
-  if (param_1 != (varNetConstStringsPtr != (NetConstStrings **)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varNetConstStringsPtr,8);
+  puVar3 = (uchar *)0x0;
+  if (streamStart != (varNetConstStringsPtr != (NetConstStrings **)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varNetConstStringsPtr,8);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(8);
   }
   DB_PushStreamPos(2);
-  ppNVar3 = varNetConstStringsPtr;
+  netConstStrings = varNetConstStringsPtr;
   pNVar1 = *varNetConstStringsPtr;
   if (pNVar1 != (NetConstStrings *)0x0) {
     if (pNVar1 == (NetConstStrings *)0xffffffffffffffff) {
@@ -12144,16 +12145,16 @@ void __cdecl Postload_NetConstStringsPtr(DBStreamStart param_1)
     pNVar2 = varNetConstStrings;
     DB_PatchMem_FixStreamAlignment(7);
     DB_CheckCanIncStreamPos(0);
-    *ppNVar3 = (NetConstStrings *)g_streamPosGlob.pos;
+    *netConstStrings = (NetConstStrings *)g_streamPosGlob.pos;
     varNetConstStrings = (NetConstStrings *)g_streamPosGlob.pos;
     if (pNVar1 == (NetConstStrings *)0xfffffffffffffffd) {
-      puVar4 = DB_InsertPointer();
+      puVar3 = DB_InsertPointer();
     }
     Postload_NetConstStrings(AtStart);
-    Load_NetConstStringsAsset(ppNVar3);
+    Load_NetConstStringsAsset(netConstStrings);
     varNetConstStrings = pNVar2;
-    if (puVar4 != (uchar *)0x0) {
-      *(NetConstStrings **)puVar4 = *ppNVar3;
+    if (puVar3 != (uchar *)0x0) {
+      *(NetConstStrings **)puVar3 = *netConstStrings;
     }
     if (pNVar1 == (NetConstStrings *)0xffffffffffffffff) {
       DB_PopSharedData();
@@ -12170,17 +12171,17 @@ LAB_140788274:
 // global varEnemySelector 148db4820 HighGlobal EnemySelector * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Load_EnemySelectorPtr(DBStreamStart param_1)
+void __cdecl Load_EnemySelectorPtr(DBStreamStart streamStart)
 
 {
   EnemySelector *pEVar1;
   EnemySelector *pEVar2;
-  EnemySelector **ppEVar3;
-  uchar *puVar4;
+  EnemySelector **enemySelector;
+  uchar *puVar3;
   
-  Load_Stream(param_1,varEnemySelectorPtr,8);
+  Load_Stream(streamStart,varEnemySelectorPtr,8);
   DB_PushStreamPos(1);
-  ppEVar3 = varEnemySelectorPtr;
+  enemySelector = varEnemySelectorPtr;
   pEVar1 = *varEnemySelectorPtr;
   if (pEVar1 != (EnemySelector *)0x0) {
     if (pEVar1 == (EnemySelector *)0xffffffffffffffff) {
@@ -12195,17 +12196,17 @@ void __cdecl Load_EnemySelectorPtr(DBStreamStart param_1)
     pEVar2 = varEnemySelector;
     DB_PatchMem_FixStreamAlignment(7);
     DB_CheckCanIncStreamPos(0);
-    puVar4 = (uchar *)0x0;
-    *ppEVar3 = (EnemySelector *)g_streamPosGlob.pos;
+    puVar3 = (uchar *)0x0;
+    *enemySelector = (EnemySelector *)g_streamPosGlob.pos;
     varEnemySelector = (EnemySelector *)g_streamPosGlob.pos;
     if (pEVar1 == (EnemySelector *)0xfffffffffffffffd) {
-      puVar4 = DB_InsertPointer();
+      puVar3 = DB_InsertPointer();
     }
     Load_EnemySelector(AtStart);
-    Load_EnemySelectorAsset(ppEVar3);
+    Load_EnemySelectorAsset(enemySelector);
     varEnemySelector = pEVar2;
-    if (puVar4 != (uchar *)0x0) {
-      *(EnemySelector **)puVar4 = *ppEVar3;
+    if (puVar3 != (uchar *)0x0) {
+      *(EnemySelector **)puVar3 = *enemySelector;
     }
     if (pEVar1 == (EnemySelector *)0xffffffffffffffff) {
       DB_PopSharedData();
@@ -12221,16 +12222,16 @@ void __cdecl Load_EnemySelectorPtr(DBStreamStart param_1)
 // global g_streamPosGlob unique:100000c7 HighGlobal uchar * (8)
 // ptradd PTRADD 14c89a340 12 1
 
-void __cdecl Postload_G_GlassPieceStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_G_GlassPieceStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_g_glass_db.h"
                        ,0x420,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varG_GlassPiece != (G_GlassPiece *)g_streamPosGlob.pos) {
@@ -12239,7 +12240,7 @@ void __cdecl Postload_G_GlassPieceStream(DBStreamStart param_1,ulong64 param_2)
     if (g_streamPosGlob.pos == (uchar *)0x0) break;
     DB_CheckCanIncStreamPos(0xc);
     g_streamPosGlob.pos = g_streamPosGlob.pos + 0xc;
-    param_2 = param_2 - 1;
+    count = count - 1;
     varG_GlassPiece = (G_GlassPiece *)g_streamPosGlob.pos;
   }
                     /* WARNING: Subroutine does not return */
@@ -12253,26 +12254,26 @@ void __cdecl Postload_G_GlassPieceStream(DBStreamStart param_1,ulong64 param_2)
 // global varRumbleInfo 148db4690 HighGlobal RumbleInfo * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Load_RumbleInfoPtrStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_RumbleInfoPtrStream(DBStreamStart streamStart,ulong64 count)
 
 {
   RumbleInfo *pRVar1;
   RumbleInfo *pRVar2;
-  RumbleInfo **ppRVar3;
-  uchar *puVar4;
+  RumbleInfo **info;
+  uchar *puVar3;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_rumble_db.h"
                        ,0x427,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     Load_Stream(AtStart,varRumbleInfoPtr,8);
     DB_PushStreamPos(1);
-    ppRVar3 = varRumbleInfoPtr;
+    info = varRumbleInfoPtr;
     pRVar1 = *varRumbleInfoPtr;
     if (pRVar1 != (RumbleInfo *)0x0) {
       if (pRVar1 == (RumbleInfo *)0xffffffffffffffff) {
@@ -12286,17 +12287,17 @@ void __cdecl Load_RumbleInfoPtrStream(DBStreamStart param_1,ulong64 param_2)
       pRVar2 = varRumbleInfo;
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      puVar4 = (uchar *)0x0;
-      *ppRVar3 = (RumbleInfo *)g_streamPosGlob.pos;
+      puVar3 = (uchar *)0x0;
+      *info = (RumbleInfo *)g_streamPosGlob.pos;
       varRumbleInfo = (RumbleInfo *)g_streamPosGlob.pos;
       if (pRVar1 == (RumbleInfo *)0xfffffffffffffffd) {
-        puVar4 = DB_InsertPointer();
+        puVar3 = DB_InsertPointer();
       }
       Load_RumbleInfo(AtStart);
-      Load_RumbleInfoAsset(ppRVar3);
+      Load_RumbleInfoAsset(info);
       varRumbleInfo = pRVar2;
-      if (puVar4 != (uchar *)0x0) {
-        *(RumbleInfo **)puVar4 = *ppRVar3;
+      if (puVar3 != (uchar *)0x0) {
+        *(RumbleInfo **)puVar3 = *info;
       }
       if (pRVar1 == (RumbleInfo *)0xffffffffffffffff) {
         DB_PopSharedData();
@@ -12304,7 +12305,7 @@ void __cdecl Load_RumbleInfoPtrStream(DBStreamStart param_1,ulong64 param_2)
     }
 LAB_14077b073:
     DB_PopStreamPos();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varRumbleInfoPtr = (RumbleInfo **)g_streamPosGlob.pos;
   } while( true );
 }
@@ -12328,21 +12329,21 @@ XAnimCurve * __cdecl AllocPostload_XAnimCurve(void)
 // global varScriptBundle 148db47d0 HighGlobal ScriptBundle * (8)
 // ptradd PTRADD 14c89a340 8 1
 
-void __cdecl Postload_ScriptBundlePtrStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_ScriptBundlePtrStream(DBStreamStart streamStart,ulong64 count)
 
 {
   ScriptBundle *pSVar1;
   ScriptBundle *pSVar2;
-  ScriptBundle **ppSVar3;
-  uchar *puVar4;
+  ScriptBundle **scriptBundle;
+  uchar *puVar3;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_bg_script_bundle_db.h"
                        ,0x428,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varScriptBundlePtr != (ScriptBundle **)g_streamPosGlob.pos) {
@@ -12356,7 +12357,7 @@ void __cdecl Postload_ScriptBundlePtrStream(DBStreamStart param_1,ulong64 param_
     DB_CheckCanIncStreamPos(8);
     g_streamPosGlob.pos = g_streamPosGlob.pos + 8;
     DB_PushStreamPos(2);
-    ppSVar3 = varScriptBundlePtr;
+    scriptBundle = varScriptBundlePtr;
     pSVar1 = *varScriptBundlePtr;
     if (pSVar1 != (ScriptBundle *)0x0) {
       if (pSVar1 == (ScriptBundle *)0xffffffffffffffff) {
@@ -12370,17 +12371,17 @@ void __cdecl Postload_ScriptBundlePtrStream(DBStreamStart param_1,ulong64 param_
       pSVar2 = varScriptBundle;
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      puVar4 = (uchar *)0x0;
-      *ppSVar3 = (ScriptBundle *)g_streamPosGlob.pos;
+      puVar3 = (uchar *)0x0;
+      *scriptBundle = (ScriptBundle *)g_streamPosGlob.pos;
       varScriptBundle = (ScriptBundle *)g_streamPosGlob.pos;
       if (pSVar1 == (ScriptBundle *)0xfffffffffffffffd) {
-        puVar4 = DB_InsertPointer();
+        puVar3 = DB_InsertPointer();
       }
       Postload_ScriptBundle(AtStart);
-      Load_ScriptBundleAsset(ppSVar3);
+      Load_ScriptBundleAsset(scriptBundle);
       varScriptBundle = pSVar2;
-      if (puVar4 != (uchar *)0x0) {
-        *(ScriptBundle **)puVar4 = *ppSVar3;
+      if (puVar3 != (uchar *)0x0) {
+        *(ScriptBundle **)puVar3 = *scriptBundle;
       }
       if (pSVar1 == (ScriptBundle *)0xffffffffffffffff) {
         DB_PopSharedData();
@@ -12388,7 +12389,7 @@ void __cdecl Postload_ScriptBundlePtrStream(DBStreamStart param_1,ulong64 param_
     }
 LAB_14078be95:
     DB_PopStreamPos();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varScriptBundlePtr = (ScriptBundle **)g_streamPosGlob.pos;
   } while( true );
 }
@@ -12405,7 +12406,7 @@ LAB_14078be95:
 // ptradd PTRSUB 148db4628 16 1
 // ptradd PTRSUB 148db4628 12 1
 
-void __cdecl Postload_G_GlassName(DBStreamStart param_1)
+void __cdecl Postload_G_GlassName(DBStreamStart streamStart)
 
 {
   ushort *puVar1;
@@ -12413,10 +12414,10 @@ void __cdecl Postload_G_GlassName(DBStreamStart param_1)
   char **ppcVar3;
   G_GlassName *pGVar4;
   
-  if (param_1 != (varG_GlassName != (G_GlassName *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varG_GlassName,0x18);
+  if (streamStart != (varG_GlassName != (G_GlassName *)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varG_GlassName,0x18);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(0x18);
   }
   ppcVar3 = varXString;
@@ -12466,14 +12467,14 @@ CoverSelector * __cdecl AllocLoad_CoverSelector(void)
 // 14078F500  Postload_XAnimCurveArray  (db_generated/load/impl/archive_impl_xanim_curve_db.h:1073)
 // global varXAnimCurve 148db4750 HighGlobal XAnimCurve * (8)
 
-void __cdecl Postload_XAnimCurveArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_XAnimCurveArray(DBStreamStart streamStart,ulong64 count)
 
 {
   XAnimCurve *pXVar1;
   
-  Postload_Stream(param_1,varXAnimCurve,param_2 << 5);
+  Postload_Stream(streamStart,varXAnimCurve,count << 5);
   pXVar1 = varXAnimCurve;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     varXAnimCurve = pXVar1;
     Postload_XAnimCurve(NotAtStart);
     pXVar1 = pXVar1 + 1;
@@ -12488,16 +12489,16 @@ void __cdecl Postload_XAnimCurveArray(DBStreamStart param_1,ulong64 param_2)
 // global varXString 148db2610 HighGlobal char * * (8)
 // ptradd PTRSUB 148db4680 0 1
 
-void __cdecl Postload_RumbleGraph(DBStreamStart param_1)
+void __cdecl Postload_RumbleGraph(DBStreamStart streamStart)
 
 {
   char **ppcVar1;
   
   DB_PatchMem_PostLoad_PushAsset(0x48,varRumbleGraph);
-  if (param_1 != (varRumbleGraph != (RumbleGraph *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varRumbleGraph,0x90);
+  if (streamStart != (varRumbleGraph != (RumbleGraph *)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varRumbleGraph,0x90);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(0x90);
   }
   DB_PushStreamPos(8);
@@ -12514,10 +12515,10 @@ void __cdecl Postload_RumbleGraph(DBStreamStart param_1)
 // 140797BB0  Preload_ScriptBundleIndex  (db_generated/load/impl/archive_impl_bg_script_bundle_db.h:1075)
 // global varScriptBundleIndex 148db47c0 HighGlobal int * (8)
 
-void __cdecl Preload_ScriptBundleIndex(DBStreamStart param_1)
+void __cdecl Preload_ScriptBundleIndex(DBStreamStart streamStart)
 
 {
-  Load_Stream(param_1,varScriptBundleIndex,4);
+  Load_Stream(streamStart,varScriptBundleIndex,4);
   return;
 }
 
@@ -12525,14 +12526,14 @@ void __cdecl Preload_ScriptBundleIndex(DBStreamStart param_1)
 // 14078A000  Postload_PhysicsLibraryPtrArray  (db_generated/load/impl/archive_impl_physicslibrary_db.h:1078)
 // global varPhysicsLibraryPtr 148db48e0 HighGlobal PhysicsLibrary * * (8)
 
-void __cdecl Postload_PhysicsLibraryPtrArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_PhysicsLibraryPtrArray(DBStreamStart streamStart,ulong64 count)
 
 {
   PhysicsLibrary **ppPVar1;
   
-  Postload_Stream(param_1,varPhysicsLibraryPtr,param_2 * 8);
+  Postload_Stream(streamStart,varPhysicsLibraryPtr,count * 8);
   ppPVar1 = varPhysicsLibraryPtr;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     varPhysicsLibraryPtr = ppPVar1;
     Postload_PhysicsLibraryPtr(NotAtStart);
     ppPVar1 = ppPVar1 + 1;
@@ -12543,7 +12544,7 @@ void __cdecl Postload_PhysicsLibraryPtrArray(DBStreamStart param_1,ulong64 param
 
 // 140781FE0  Mark_SoundBankListDefArray  (db_generated/load/impl/archive_impl_bg_soundbanklist_db.h:1080)
 
-int __cdecl Mark_SoundBankListDefArray(ulong64 param_1)
+int __cdecl Mark_SoundBankListDefArray(ulong64 count)
 
 {
   return 1;
@@ -12557,18 +12558,18 @@ int __cdecl Mark_SoundBankListDefArray(ulong64 param_1)
 // ptradd PTRSUB 148db4800 0 1
 // ptradd PTRSUB 148db4800 8 1
 
-void __cdecl Load_CoverSelectorArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_CoverSelectorArray(DBStreamStart streamStart,ulong64 count)
 
 {
   scr_string_t *psVar1;
   char **ppcVar2;
-  CoverSelector *pCVar3;
+  CoverSelector *data;
   
-  Load_Stream(param_1,varCoverSelector,param_2 * 0x78);
-  pCVar3 = varCoverSelector;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varCoverSelector = pCVar3;
-    DB_PatchMem_PushAsset(0x54,pCVar3);
+  Load_Stream(streamStart,varCoverSelector,count * 0x78);
+  data = varCoverSelector;
+  for (; count != 0; count = count - 1) {
+    varCoverSelector = data;
+    DB_PatchMem_PushAsset(0x54,data);
     Load_Stream(NotAtStart,varCoverSelector,0x78);
     DB_PushStreamPos(8);
     ppcVar2 = varXString;
@@ -12581,7 +12582,7 @@ void __cdecl Load_CoverSelectorArray(DBStreamStart param_1,ulong64 param_2)
     varscr_string_t = psVar1;
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    pCVar3 = pCVar3 + 1;
+    data = data + 1;
   }
   return;
 }
@@ -12614,10 +12615,10 @@ ParticleScriptedInputRecord * __cdecl AllocPostload_ParticleScriptedInputRecord(
 // 140797BD0  Preload_ScriptBundleIndexArray  (db_generated/load/impl/archive_impl_bg_script_bundle_db.h:1094)
 // global varScriptBundleIndex 148db47c0 HighGlobal int * (8)
 
-void __cdecl Preload_ScriptBundleIndexArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_ScriptBundleIndexArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Load_Stream(param_1,varScriptBundleIndex,param_2 * 4);
+  Load_Stream(streamStart,varScriptBundleIndex,count * 4);
   return;
 }
 
@@ -12632,21 +12633,21 @@ void __cdecl Preload_ScriptBundleIndexArray(DBStreamStart param_1,ulong64 param_
 // ptradd PTRSUB 148db4750 8 1
 // ptradd PTRSUB 148db4750 16 1
 
-void __cdecl Postload_XAnimCurveStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_XAnimCurveStream(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
   XAnimCurveControlPoint *pXVar2;
   XAnimCurve *pXVar3;
-  ulonglong uVar4;
+  ulonglong size;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_xanim_curve_db.h"
                        ,0x449,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     DB_PatchMem_PostLoad_PushAsset(0x53,varXAnimCurve);
@@ -12668,20 +12669,20 @@ void __cdecl Postload_XAnimCurveStream(DBStreamStart param_1,ulong64 param_2)
       DB_CheckCanIncStreamPos(0);
       pXVar3->controlPoints = (XAnimCurveControlPoint *)g_streamPosGlob.pos;
       varXAnimCurveControlPoint = (XAnimCurveControlPoint *)g_streamPosGlob.pos;
-      uVar4 = (longlong)varXAnimCurve->numControlPoints * 0xc;
-      if (uVar4 != 0) {
-        if (0x7fffffff < uVar4) {
+      size = (longlong)varXAnimCurve->numControlPoints * 0xc;
+      if (size != 0) {
+        if (0x7fffffff < size) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_preload_inline.h",
                              0x62,ASSERT_TYPE_ASSERT,"(size <= 2147483647i32)","%s");
         }
-        DB_IncStreamPos(uVar4);
+        DB_IncStreamPos(size);
       }
     }
     varXAnimCurveControlPoint = pXVar2;
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varXAnimCurve = (XAnimCurve *)g_streamPosGlob.pos;
   }
                     /* WARNING: Subroutine does not return */
@@ -12708,21 +12709,21 @@ NativeScriptPatchFile ** __cdecl AllocLoad_NativeScriptPatchFilePtr(void)
 // global varPhysicsLibrary 148db48e8 HighGlobal PhysicsLibrary * (8)
 // ptradd PTRADD 14c89a340 8 1
 
-void __cdecl Postload_PhysicsLibraryPtrStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_PhysicsLibraryPtrStream(DBStreamStart streamStart,ulong64 count)
 
 {
   PhysicsLibrary *pPVar1;
-  PhysicsLibrary **ppPVar2;
-  PhysicsLibrary *pPVar3;
-  uchar *puVar4;
+  PhysicsLibrary **physicsLibrary;
+  PhysicsLibrary *pPVar2;
+  uchar *puVar3;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_physicslibrary_db.h"
                        ,0x44e,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varPhysicsLibraryPtr != (PhysicsLibrary **)g_streamPosGlob.pos) {
@@ -12736,7 +12737,7 @@ void __cdecl Postload_PhysicsLibraryPtrStream(DBStreamStart param_1,ulong64 para
     DB_CheckCanIncStreamPos(8);
     g_streamPosGlob.pos = g_streamPosGlob.pos + 8;
     DB_PushStreamPos(2);
-    ppPVar2 = varPhysicsLibraryPtr;
+    physicsLibrary = varPhysicsLibraryPtr;
     pPVar1 = *varPhysicsLibraryPtr;
     if (pPVar1 != (PhysicsLibrary *)0x0) {
       if (pPVar1 == (PhysicsLibrary *)0xffffffffffffffff) {
@@ -12747,20 +12748,20 @@ void __cdecl Postload_PhysicsLibraryPtrStream(DBStreamStart param_1,ulong64 para
         DB_ConvertOffsetToAlias((ulong64 *)varPhysicsLibraryPtr);
         goto LAB_14078a1f5;
       }
-      pPVar3 = varPhysicsLibrary;
+      pPVar2 = varPhysicsLibrary;
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      puVar4 = (uchar *)0x0;
-      *ppPVar2 = (PhysicsLibrary *)g_streamPosGlob.pos;
+      puVar3 = (uchar *)0x0;
+      *physicsLibrary = (PhysicsLibrary *)g_streamPosGlob.pos;
       varPhysicsLibrary = (PhysicsLibrary *)g_streamPosGlob.pos;
       if (pPVar1 == (PhysicsLibrary *)0xfffffffffffffffd) {
-        puVar4 = DB_InsertPointer();
+        puVar3 = DB_InsertPointer();
       }
       Postload_PhysicsLibrary(AtStart);
-      Load_PhysicsLibraryAsset(ppPVar2);
-      varPhysicsLibrary = pPVar3;
-      if (puVar4 != (uchar *)0x0) {
-        *(PhysicsLibrary **)puVar4 = *ppPVar2;
+      Load_PhysicsLibraryAsset(physicsLibrary);
+      varPhysicsLibrary = pPVar2;
+      if (puVar3 != (uchar *)0x0) {
+        *(PhysicsLibrary **)puVar3 = *physicsLibrary;
       }
       if (pPVar1 == (PhysicsLibrary *)0xffffffffffffffff) {
         DB_PopSharedData();
@@ -12768,7 +12769,7 @@ void __cdecl Postload_PhysicsLibraryPtrStream(DBStreamStart param_1,ulong64 para
     }
 LAB_14078a1f5:
     DB_PopStreamPos();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varPhysicsLibraryPtr = (PhysicsLibrary **)g_streamPosGlob.pos;
   } while( true );
 }
@@ -12777,10 +12778,10 @@ LAB_14078a1f5:
 // 1407890D0  Postload_ParticleScriptedInputRecordArray  (db_generated/load/impl/archive_impl_particlescriptedinputdb.h:1102)
 // global varParticleScriptedInputRecord 148db4570 HighGlobal ParticleScriptedInputRecord * (8)
 
-void __cdecl Postload_ParticleScriptedInputRecordArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_ParticleScriptedInputRecordArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Postload_Stream(param_1,varParticleScriptedInputRecord,param_2 << 4);
+  Postload_Stream(streamStart,varParticleScriptedInputRecord,count << 4);
   return;
 }
 
@@ -12818,14 +12819,14 @@ int __cdecl Mark_SoundBankListDefPtr(void)
 // ptradd PTRSUB 148db4800 0 1
 // ptradd PTRSUB 148db4800 8 1
 
-void __cdecl Load_CoverSelectorStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_CoverSelectorStream(DBStreamStart streamStart,ulong64 count)
 
 {
   scr_string_t *psVar1;
   char **ppcVar2;
   
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       DB_PatchMem_PushAsset(0x54,varCoverSelector);
       Load_Stream(AtStart,varCoverSelector,0x78);
       DB_PushStreamPos(8);
@@ -12854,25 +12855,25 @@ void __cdecl Load_CoverSelectorStream(DBStreamStart param_1,ulong64 param_2)
 // global varNativeScriptPatchFile 148db45e8 HighGlobal NativeScriptPatchFile * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Load_NativeScriptPatchFilePtrArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_NativeScriptPatchFilePtrArray(DBStreamStart streamStart,ulong64 count)
 
 {
   NativeScriptPatchFile *pNVar1;
   NativeScriptPatchFile *pNVar2;
-  NativeScriptPatchFile **ppNVar3;
-  uchar *puVar4;
-  NativeScriptPatchFile **ppNVar5;
+  NativeScriptPatchFile **patchFilePtr;
+  uchar *puVar3;
+  NativeScriptPatchFile **ptr;
   
-  Load_Stream(param_1,varNativeScriptPatchFilePtr,param_2 * 8);
-  ppNVar5 = varNativeScriptPatchFilePtr;
+  Load_Stream(streamStart,varNativeScriptPatchFilePtr,count * 8);
+  ptr = varNativeScriptPatchFilePtr;
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
-    varNativeScriptPatchFilePtr = ppNVar5;
-    Load_Stream(NotAtStart,ppNVar5,8);
+    varNativeScriptPatchFilePtr = ptr;
+    Load_Stream(NotAtStart,ptr,8);
     DB_PushStreamPos(1);
-    ppNVar3 = varNativeScriptPatchFilePtr;
+    patchFilePtr = varNativeScriptPatchFilePtr;
     pNVar1 = *varNativeScriptPatchFilePtr;
     if (pNVar1 != (NativeScriptPatchFile *)0x0) {
       if (pNVar1 == (NativeScriptPatchFile *)0xffffffffffffffff) {
@@ -12886,17 +12887,17 @@ void __cdecl Load_NativeScriptPatchFilePtrArray(DBStreamStart param_1,ulong64 pa
       pNVar2 = varNativeScriptPatchFile;
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      puVar4 = (uchar *)0x0;
-      *ppNVar3 = (NativeScriptPatchFile *)g_streamPosGlob.pos;
+      puVar3 = (uchar *)0x0;
+      *patchFilePtr = (NativeScriptPatchFile *)g_streamPosGlob.pos;
       varNativeScriptPatchFile = (NativeScriptPatchFile *)g_streamPosGlob.pos;
       if (pNVar1 == (NativeScriptPatchFile *)0xfffffffffffffffd) {
-        puVar4 = DB_InsertPointer();
+        puVar3 = DB_InsertPointer();
       }
       Load_NativeScriptPatchFile(AtStart);
-      Load_NativeScriptPatchFileAsset(ppNVar3);
+      Load_NativeScriptPatchFileAsset(patchFilePtr);
       varNativeScriptPatchFile = pNVar2;
-      if (puVar4 != (uchar *)0x0) {
-        *(NativeScriptPatchFile **)puVar4 = *ppNVar3;
+      if (puVar3 != (uchar *)0x0) {
+        *(NativeScriptPatchFile **)puVar3 = *patchFilePtr;
       }
       if (pNVar1 == (NativeScriptPatchFile *)0xffffffffffffffff) {
         DB_PopSharedData();
@@ -12904,8 +12905,8 @@ void __cdecl Load_NativeScriptPatchFilePtrArray(DBStreamStart param_1,ulong64 pa
     }
 LAB_14076ce96:
     DB_PopStreamPos();
-    ppNVar5 = ppNVar5 + 1;
-    param_2 = param_2 - 1;
+    ptr = ptr + 1;
+    count = count - 1;
   } while( true );
 }
 
@@ -12915,23 +12916,23 @@ LAB_14076ce96:
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 // global varXAnimCurve 148db4750 HighGlobal XAnimCurve * (8)
 
-void __cdecl Postload_XAnimCurvePtr(DBStreamStart param_1)
+void __cdecl Postload_XAnimCurvePtr(DBStreamStart streamStart)
 
 {
   XAnimCurve *pXVar1;
   XAnimCurve *pXVar2;
-  XAnimCurve **ppXVar3;
-  uchar *puVar4;
+  XAnimCurve **curve;
+  uchar *puVar3;
   
-  puVar4 = (uchar *)0x0;
-  if (param_1 != (varXAnimCurvePtr != (XAnimCurve **)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varXAnimCurvePtr,8);
+  puVar3 = (uchar *)0x0;
+  if (streamStart != (varXAnimCurvePtr != (XAnimCurve **)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varXAnimCurvePtr,8);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(8);
   }
   DB_PushStreamPos(2);
-  ppXVar3 = varXAnimCurvePtr;
+  curve = varXAnimCurvePtr;
   pXVar1 = *varXAnimCurvePtr;
   if (pXVar1 != (XAnimCurve *)0x0) {
     if (pXVar1 == (XAnimCurve *)0xffffffffffffffff) {
@@ -12945,16 +12946,16 @@ void __cdecl Postload_XAnimCurvePtr(DBStreamStart param_1)
     pXVar2 = varXAnimCurve;
     DB_PatchMem_FixStreamAlignment(7);
     DB_CheckCanIncStreamPos(0);
-    *ppXVar3 = (XAnimCurve *)g_streamPosGlob.pos;
+    *curve = (XAnimCurve *)g_streamPosGlob.pos;
     varXAnimCurve = (XAnimCurve *)g_streamPosGlob.pos;
     if (pXVar1 == (XAnimCurve *)0xfffffffffffffffd) {
-      puVar4 = DB_InsertPointer();
+      puVar3 = DB_InsertPointer();
     }
     Postload_XAnimCurve(AtStart);
-    Load_XAnimCurveAsset(ppXVar3);
+    Load_XAnimCurveAsset(curve);
     varXAnimCurve = pXVar2;
-    if (puVar4 != (uchar *)0x0) {
-      *(XAnimCurve **)puVar4 = *ppXVar3;
+    if (puVar3 != (uchar *)0x0) {
+      *(XAnimCurve **)puVar3 = *curve;
     }
     if (pXVar1 == (XAnimCurve *)0xffffffffffffffff) {
       DB_PopSharedData();
@@ -12969,10 +12970,10 @@ LAB_14078f814:
 // 14079B860  Preload_alignHavokLibraryData_t  (db_generated/load/impl/archive_impl_physicslibrary_db.h:1113)
 // global varalignHavokLibraryData_t 148db48b0 HighGlobal char * (8)
 
-void __cdecl Preload_alignHavokLibraryData_t(DBStreamStart param_1)
+void __cdecl Preload_alignHavokLibraryData_t(DBStreamStart streamStart)
 
 {
-  Load_Stream(param_1,varalignHavokLibraryData_t,1);
+  Load_Stream(streamStart,varalignHavokLibraryData_t,1);
   return;
 }
 
@@ -12982,17 +12983,17 @@ void __cdecl Preload_alignHavokLibraryData_t(DBStreamStart param_1)
 // global varCoverSelector 148db4800 HighGlobal CoverSelector * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Load_CoverSelectorPtr(DBStreamStart param_1)
+void __cdecl Load_CoverSelectorPtr(DBStreamStart streamStart)
 
 {
   CoverSelector *pCVar1;
   CoverSelector *pCVar2;
-  CoverSelector **ppCVar3;
-  uchar *puVar4;
+  CoverSelector **coverSelector;
+  uchar *puVar3;
   
-  Load_Stream(param_1,varCoverSelectorPtr,8);
+  Load_Stream(streamStart,varCoverSelectorPtr,8);
   DB_PushStreamPos(1);
-  ppCVar3 = varCoverSelectorPtr;
+  coverSelector = varCoverSelectorPtr;
   pCVar1 = *varCoverSelectorPtr;
   if (pCVar1 != (CoverSelector *)0x0) {
     if (pCVar1 == (CoverSelector *)0xffffffffffffffff) {
@@ -13007,17 +13008,17 @@ void __cdecl Load_CoverSelectorPtr(DBStreamStart param_1)
     pCVar2 = varCoverSelector;
     DB_PatchMem_FixStreamAlignment(7);
     DB_CheckCanIncStreamPos(0);
-    puVar4 = (uchar *)0x0;
-    *ppCVar3 = (CoverSelector *)g_streamPosGlob.pos;
+    puVar3 = (uchar *)0x0;
+    *coverSelector = (CoverSelector *)g_streamPosGlob.pos;
     varCoverSelector = (CoverSelector *)g_streamPosGlob.pos;
     if (pCVar1 == (CoverSelector *)0xfffffffffffffffd) {
-      puVar4 = DB_InsertPointer();
+      puVar3 = DB_InsertPointer();
     }
     Load_CoverSelector(AtStart);
-    Load_CoverSelectorAsset(ppCVar3);
+    Load_CoverSelectorAsset(coverSelector);
     varCoverSelector = pCVar2;
-    if (puVar4 != (uchar *)0x0) {
-      *(CoverSelector **)puVar4 = *ppCVar3;
+    if (puVar3 != (uchar *)0x0) {
+      *(CoverSelector **)puVar3 = *coverSelector;
     }
     if (pCVar1 == (CoverSelector *)0xffffffffffffffff) {
       DB_PopSharedData();
@@ -13032,11 +13033,11 @@ void __cdecl Load_CoverSelectorPtr(DBStreamStart param_1)
 // global varScriptBundleIndex unique:1000007c HighGlobal int * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Preload_ScriptBundleIndexStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_ScriptBundleIndexStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varScriptBundleIndex,4);
       varScriptBundleIndex = (int *)g_streamPosGlob.pos;
     }
@@ -13077,16 +13078,16 @@ PhysicsFXShape ** __cdecl AllocPostload_PhysicsFXShapePtr(void)
 // global g_streamPosGlob unique:100000c7 HighGlobal uchar * (8)
 // ptradd PTRADD 14c89a340 16 1
 
-void __cdecl Postload_ParticleScriptedInputRecordStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_ParticleScriptedInputRecordStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_particlescriptedinputdb.h"
                        ,0x466,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varParticleScriptedInputRecord != (ParticleScriptedInputRecord *)g_streamPosGlob.pos) {
@@ -13095,7 +13096,7 @@ void __cdecl Postload_ParticleScriptedInputRecordStream(DBStreamStart param_1,ul
     if (g_streamPosGlob.pos == (uchar *)0x0) break;
     DB_CheckCanIncStreamPos(0x10);
     g_streamPosGlob.pos = g_streamPosGlob.pos + 0x10;
-    param_2 = param_2 - 1;
+    count = count - 1;
     varParticleScriptedInputRecord = (ParticleScriptedInputRecord *)g_streamPosGlob.pos;
   }
                     /* WARNING: Subroutine does not return */
@@ -13107,10 +13108,10 @@ void __cdecl Postload_ParticleScriptedInputRecordStream(DBStreamStart param_1,ul
 // 140797930  Preload_ScriptBundleAlign  (db_generated/load/impl/archive_impl_bg_script_bundle_db.h:1129)
 // global varScriptBundleAlign 148db47c8 HighGlobal int * (8)
 
-void __cdecl Preload_ScriptBundleAlign(DBStreamStart param_1)
+void __cdecl Preload_ScriptBundleAlign(DBStreamStart streamStart)
 
 {
-  Load_Stream(param_1,varScriptBundleAlign,4);
+  Load_Stream(streamStart,varScriptBundleAlign,4);
   return;
 }
 
@@ -13135,26 +13136,26 @@ NetConstStrings ** __cdecl AllocPostload_NetConstStringsPtr(void)
 // global varNativeScriptPatchFile 148db45e8 HighGlobal NativeScriptPatchFile * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Load_NativeScriptPatchFilePtrStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_NativeScriptPatchFilePtrStream(DBStreamStart streamStart,ulong64 count)
 
 {
   NativeScriptPatchFile *pNVar1;
   NativeScriptPatchFile *pNVar2;
-  NativeScriptPatchFile **ppNVar3;
-  uchar *puVar4;
+  NativeScriptPatchFile **patchFilePtr;
+  uchar *puVar3;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_script_db.h"
                        ,0x46c,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     Load_Stream(AtStart,varNativeScriptPatchFilePtr,8);
     DB_PushStreamPos(1);
-    ppNVar3 = varNativeScriptPatchFilePtr;
+    patchFilePtr = varNativeScriptPatchFilePtr;
     pNVar1 = *varNativeScriptPatchFilePtr;
     if (pNVar1 != (NativeScriptPatchFile *)0x0) {
       if (pNVar1 == (NativeScriptPatchFile *)0xffffffffffffffff) {
@@ -13168,17 +13169,17 @@ void __cdecl Load_NativeScriptPatchFilePtrStream(DBStreamStart param_1,ulong64 p
       pNVar2 = varNativeScriptPatchFile;
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      puVar4 = (uchar *)0x0;
-      *ppNVar3 = (NativeScriptPatchFile *)g_streamPosGlob.pos;
+      puVar3 = (uchar *)0x0;
+      *patchFilePtr = (NativeScriptPatchFile *)g_streamPosGlob.pos;
       varNativeScriptPatchFile = (NativeScriptPatchFile *)g_streamPosGlob.pos;
       if (pNVar1 == (NativeScriptPatchFile *)0xfffffffffffffffd) {
-        puVar4 = DB_InsertPointer();
+        puVar3 = DB_InsertPointer();
       }
       Load_NativeScriptPatchFile(AtStart);
-      Load_NativeScriptPatchFileAsset(ppNVar3);
+      Load_NativeScriptPatchFileAsset(patchFilePtr);
       varNativeScriptPatchFile = pNVar2;
-      if (puVar4 != (uchar *)0x0) {
-        *(NativeScriptPatchFile **)puVar4 = *ppNVar3;
+      if (puVar3 != (uchar *)0x0) {
+        *(NativeScriptPatchFile **)puVar3 = *patchFilePtr;
       }
       if (pNVar1 == (NativeScriptPatchFile *)0xffffffffffffffff) {
         DB_PopSharedData();
@@ -13186,7 +13187,7 @@ void __cdecl Load_NativeScriptPatchFilePtrStream(DBStreamStart param_1,ulong64 p
     }
 LAB_14076d043:
     DB_PopStreamPos();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varNativeScriptPatchFilePtr = (NativeScriptPatchFile **)g_streamPosGlob.pos;
   } while( true );
 }
@@ -13195,14 +13196,14 @@ LAB_14076d043:
 // 140789760  Postload_PhysicsFXShapePtrArray  (db_generated/load/impl/archive_impl_physicsfxshape_db.h:1132)
 // global varPhysicsFXShapePtr 148db48d0 HighGlobal PhysicsFXShape * * (8)
 
-void __cdecl Postload_PhysicsFXShapePtrArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_PhysicsFXShapePtrArray(DBStreamStart streamStart,ulong64 count)
 
 {
   PhysicsFXShape **ppPVar1;
   
-  Postload_Stream(param_1,varPhysicsFXShapePtr,param_2 * 8);
+  Postload_Stream(streamStart,varPhysicsFXShapePtr,count * 8);
   ppPVar1 = varPhysicsFXShapePtr;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     varPhysicsFXShapePtr = ppPVar1;
     Postload_PhysicsFXShapePtr(NotAtStart);
     ppPVar1 = ppPVar1 + 1;
@@ -13214,14 +13215,14 @@ void __cdecl Postload_PhysicsFXShapePtrArray(DBStreamStart param_1,ulong64 param
 // 14078EBD0  Postload_VirtualLeaderboardDefArray  (db_generated/load/impl/archive_impl_virtual_leaderboard_db.h:1132)
 // global varVirtualLeaderboardDef 148db4848 HighGlobal VirtualLeaderboardDef * (8)
 
-void __cdecl Postload_VirtualLeaderboardDefArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_VirtualLeaderboardDefArray(DBStreamStart streamStart,ulong64 count)
 
 {
   VirtualLeaderboardDef *pVVar1;
   
-  Postload_Stream(param_1,varVirtualLeaderboardDef,param_2 * 0x30);
+  Postload_Stream(streamStart,varVirtualLeaderboardDef,count * 0x30);
   pVVar1 = varVirtualLeaderboardDef;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     varVirtualLeaderboardDef = pVVar1;
     Postload_VirtualLeaderboardDef(NotAtStart);
     pVVar1 = pVVar1 + 1;
@@ -13246,14 +13247,14 @@ EnemySelector ** __cdecl AllocLoad_EnemySelectorPtr(void)
 // global varParticleScriptedInputNodeType 148db4578 HighGlobal ParticleScriptedInputNodeType * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Postload_ParticleScriptedInputNodeType(DBStreamStart param_1)
+void __cdecl Postload_ParticleScriptedInputNodeType(DBStreamStart streamStart)
 
 {
-  if (param_1 !=
+  if (streamStart !=
       (varParticleScriptedInputNodeType != (ParticleScriptedInputNodeType *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varParticleScriptedInputNodeType,4);
+    DB_PatchMem_ValidatePostloadStream(streamStart,varParticleScriptedInputNodeType,4);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(4);
     return;
   }
@@ -13279,14 +13280,14 @@ int * __cdecl AllocPreload_ScriptBundleAlign(void)
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 /* WARNING: Enum "NetConstStringSource": Some values do not have unique names */
 
-void __cdecl Postload_NetConstStringsPtrArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_NetConstStringsPtrArray(DBStreamStart streamStart,ulong64 count)
 
 {
   NetConstStrings **ppNVar1;
   
-  Postload_Stream(param_1,varNetConstStringsPtr,param_2 * 8);
+  Postload_Stream(streamStart,varNetConstStringsPtr,count * 8);
   ppNVar1 = varNetConstStringsPtr;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     varNetConstStringsPtr = ppNVar1;
     Postload_NetConstStringsPtr(NotAtStart);
     ppNVar1 = ppNVar1 + 1;
@@ -13299,7 +13300,7 @@ void __cdecl Postload_NetConstStringsPtrArray(DBStreamStart param_1,ulong64 para
 // global marSoundBankListDef 148db4880 HighGlobal SoundBankListDef * (8)
 // global marSoundBankListDefPtr 148db4888 HighGlobal SoundBankListDef * * (8)
 
-int __cdecl Mark_SoundBankListDefPtrArray(ulong64 param_1)
+int __cdecl Mark_SoundBankListDefPtrArray(ulong64 count)
 
 {
   SoundBankListDef *pSVar1;
@@ -13310,7 +13311,7 @@ int __cdecl Mark_SoundBankListDefPtrArray(ulong64 param_1)
   pSVar1 = marSoundBankListDef;
   uVar4 = 0;
   ppSVar3 = marSoundBankListDefPtr;
-  if (param_1 != 0) {
+  if (count != 0) {
     do {
       marSoundBankListDef = *ppSVar3;
       marSoundBankListDefPtr = ppSVar3;
@@ -13322,7 +13323,7 @@ int __cdecl Mark_SoundBankListDefPtrArray(ulong64 param_1)
       }
       uVar4 = uVar4 + 1;
       ppSVar3 = ppSVar3 + 1;
-    } while (uVar4 < param_1);
+    } while (uVar4 < count);
   }
   marSoundBankListDef = pSVar1;
   return 1;
@@ -13346,25 +13347,25 @@ char * __cdecl AllocPreload_alignHavokLibraryData_t(void)
 // global varEnemySelector 148db4820 HighGlobal EnemySelector * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Load_EnemySelectorPtrArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_EnemySelectorPtrArray(DBStreamStart streamStart,ulong64 count)
 
 {
   EnemySelector *pEVar1;
   EnemySelector *pEVar2;
-  EnemySelector **ppEVar3;
-  uchar *puVar4;
-  EnemySelector **ppEVar5;
+  EnemySelector **enemySelector;
+  uchar *puVar3;
+  EnemySelector **ptr;
   
-  Load_Stream(param_1,varEnemySelectorPtr,param_2 * 8);
-  ppEVar5 = varEnemySelectorPtr;
+  Load_Stream(streamStart,varEnemySelectorPtr,count * 8);
+  ptr = varEnemySelectorPtr;
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
-    varEnemySelectorPtr = ppEVar5;
-    Load_Stream(NotAtStart,ppEVar5,8);
+    varEnemySelectorPtr = ptr;
+    Load_Stream(NotAtStart,ptr,8);
     DB_PushStreamPos(1);
-    ppEVar3 = varEnemySelectorPtr;
+    enemySelector = varEnemySelectorPtr;
     pEVar1 = *varEnemySelectorPtr;
     if (pEVar1 != (EnemySelector *)0x0) {
       if (pEVar1 == (EnemySelector *)0xffffffffffffffff) {
@@ -13378,17 +13379,17 @@ void __cdecl Load_EnemySelectorPtrArray(DBStreamStart param_1,ulong64 param_2)
       pEVar2 = varEnemySelector;
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      puVar4 = (uchar *)0x0;
-      *ppEVar3 = (EnemySelector *)g_streamPosGlob.pos;
+      puVar3 = (uchar *)0x0;
+      *enemySelector = (EnemySelector *)g_streamPosGlob.pos;
       varEnemySelector = (EnemySelector *)g_streamPosGlob.pos;
       if (pEVar1 == (EnemySelector *)0xfffffffffffffffd) {
-        puVar4 = DB_InsertPointer();
+        puVar3 = DB_InsertPointer();
       }
       Load_EnemySelector(AtStart);
-      Load_EnemySelectorAsset(ppEVar3);
+      Load_EnemySelectorAsset(enemySelector);
       varEnemySelector = pEVar2;
-      if (puVar4 != (uchar *)0x0) {
-        *(EnemySelector **)puVar4 = *ppEVar3;
+      if (puVar3 != (uchar *)0x0) {
+        *(EnemySelector **)puVar3 = *enemySelector;
       }
       if (pEVar1 == (EnemySelector *)0xffffffffffffffff) {
         DB_PopSharedData();
@@ -13396,8 +13397,8 @@ void __cdecl Load_EnemySelectorPtrArray(DBStreamStart param_1,ulong64 param_2)
     }
 LAB_14076a0f6:
     DB_PopStreamPos();
-    ppEVar5 = ppEVar5 + 1;
-    param_2 = param_2 - 1;
+    ptr = ptr + 1;
+    count = count - 1;
   } while( true );
 }
 
@@ -13414,7 +13415,7 @@ LAB_14076a0f6:
 // ptradd PTRSUB 148db45d0 32 1
 // ptradd PTRSUB 148db45d0 16 1
 
-void __cdecl Postload_ScriptFile(DBStreamStart param_1)
+void __cdecl Postload_ScriptFile(DBStreamStart streamStart)
 
 {
   uchar *puVar1;
@@ -13423,10 +13424,10 @@ void __cdecl Postload_ScriptFile(DBStreamStart param_1)
   ScriptFile *pSVar4;
   
   DB_PatchMem_PostLoad_PushAsset(0x30,varScriptFile);
-  if (param_1 != (varScriptFile != (ScriptFile *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varScriptFile,0x28);
+  if (streamStart != (varScriptFile != (ScriptFile *)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varScriptFile,0x28);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(0x28);
   }
   DB_PushStreamPos(8);
@@ -13475,10 +13476,10 @@ ParticleScriptedInputNodeType * __cdecl AllocPostload_ParticleScriptedInputNodeT
 // 140797950  Preload_ScriptBundleAlignArray  (db_generated/load/impl/archive_impl_bg_script_bundle_db.h:1148)
 // global varScriptBundleAlign 148db47c8 HighGlobal int * (8)
 
-void __cdecl Preload_ScriptBundleAlignArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_ScriptBundleAlignArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Load_Stream(param_1,varScriptBundleAlign,param_2 * 4);
+  Load_Stream(streamStart,varScriptBundleAlign,count * 4);
   return;
 }
 
@@ -13486,10 +13487,10 @@ void __cdecl Preload_ScriptBundleAlignArray(DBStreamStart param_1,ulong64 param_
 // 14079B880  Preload_alignHavokLibraryData_tArray  (db_generated/load/impl/archive_impl_physicslibrary_db.h:1154)
 // global varalignHavokLibraryData_t 148db48b0 HighGlobal char * (8)
 
-void __cdecl Preload_alignHavokLibraryData_tArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_alignHavokLibraryData_tArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Load_Stream(param_1,varalignHavokLibraryData_t,param_2);
+  Load_Stream(streamStart,varalignHavokLibraryData_t,count);
   return;
 }
 
@@ -13500,21 +13501,21 @@ void __cdecl Preload_alignHavokLibraryData_tArray(DBStreamStart param_1,ulong64 
 // global varPhysicsFXShape 148db48d8 HighGlobal PhysicsFXShape * (8)
 // ptradd PTRADD 14c89a340 8 1
 
-void __cdecl Postload_PhysicsFXShapePtrStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_PhysicsFXShapePtrStream(DBStreamStart streamStart,ulong64 count)
 
 {
   PhysicsFXShape *pPVar1;
-  PhysicsFXShape **ppPVar2;
-  PhysicsFXShape *pPVar3;
-  uchar *puVar4;
+  PhysicsFXShape **physicsFXShape;
+  PhysicsFXShape *pPVar2;
+  uchar *puVar3;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_physicsfxshape_db.h"
                        ,0x484,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varPhysicsFXShapePtr != (PhysicsFXShape **)g_streamPosGlob.pos) {
@@ -13528,7 +13529,7 @@ void __cdecl Postload_PhysicsFXShapePtrStream(DBStreamStart param_1,ulong64 para
     DB_CheckCanIncStreamPos(8);
     g_streamPosGlob.pos = g_streamPosGlob.pos + 8;
     DB_PushStreamPos(2);
-    ppPVar2 = varPhysicsFXShapePtr;
+    physicsFXShape = varPhysicsFXShapePtr;
     pPVar1 = *varPhysicsFXShapePtr;
     if (pPVar1 != (PhysicsFXShape *)0x0) {
       if (pPVar1 == (PhysicsFXShape *)0xffffffffffffffff) {
@@ -13539,20 +13540,20 @@ void __cdecl Postload_PhysicsFXShapePtrStream(DBStreamStart param_1,ulong64 para
         DB_ConvertOffsetToAlias((ulong64 *)varPhysicsFXShapePtr);
         goto LAB_140789955;
       }
-      pPVar3 = varPhysicsFXShape;
+      pPVar2 = varPhysicsFXShape;
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      puVar4 = (uchar *)0x0;
-      *ppPVar2 = (PhysicsFXShape *)g_streamPosGlob.pos;
+      puVar3 = (uchar *)0x0;
+      *physicsFXShape = (PhysicsFXShape *)g_streamPosGlob.pos;
       varPhysicsFXShape = (PhysicsFXShape *)g_streamPosGlob.pos;
       if (pPVar1 == (PhysicsFXShape *)0xfffffffffffffffd) {
-        puVar4 = DB_InsertPointer();
+        puVar3 = DB_InsertPointer();
       }
       Postload_PhysicsFXShape(AtStart);
-      Load_PhysicsFXShapeAsset(ppPVar2);
-      varPhysicsFXShape = pPVar3;
-      if (puVar4 != (uchar *)0x0) {
-        *(PhysicsFXShape **)puVar4 = *ppPVar2;
+      Load_PhysicsFXShapeAsset(physicsFXShape);
+      varPhysicsFXShape = pPVar2;
+      if (puVar3 != (uchar *)0x0) {
+        *(PhysicsFXShape **)puVar3 = *physicsFXShape;
       }
       if (pPVar1 == (PhysicsFXShape *)0xffffffffffffffff) {
         DB_PopSharedData();
@@ -13560,7 +13561,7 @@ void __cdecl Postload_PhysicsFXShapePtrStream(DBStreamStart param_1,ulong64 para
     }
 LAB_140789955:
     DB_PopStreamPos();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varPhysicsFXShapePtr = (PhysicsFXShape **)g_streamPosGlob.pos;
   } while( true );
 }
@@ -13578,23 +13579,23 @@ LAB_140789955:
 // ptradd PTRSUB 148db4848 32 1
 // ptradd PTRSUB 148db4840 0 1
 
-void __cdecl Postload_VirtualLeaderboardDefStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_VirtualLeaderboardDefStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  LbVrColumnDef *pLVar1;
-  char **ppcVar2;
-  LbVrColumnDef *pLVar3;
-  VirtualLeaderboardDef *pVVar4;
-  ulonglong uVar5;
-  longlong lVar6;
+  LbVrColumnDef *ptr;
+  char **ppcVar1;
+  LbVrColumnDef *pLVar2;
+  VirtualLeaderboardDef *pVVar3;
+  ulonglong size;
+  longlong lVar4;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_virtual_leaderboard_db.h"
                        ,0x484,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     DB_PatchMem_PostLoad_PushAsset(0x34,varVirtualLeaderboardDef);
@@ -13605,47 +13606,47 @@ void __cdecl Postload_VirtualLeaderboardDefStream(DBStreamStart param_1,ulong64 
     DB_CheckCanIncStreamPos(0x30);
     g_streamPosGlob.pos = g_streamPosGlob.pos + 0x30;
     DB_PushStreamPos(8);
-    ppcVar2 = varXString;
+    ppcVar1 = varXString;
     varXString = &varVirtualLeaderboardDef->name;
     Postload_XString(NotAtStart);
     varXString = &varVirtualLeaderboardDef->sourceName;
     Postload_XString(NotAtStart);
-    pVVar4 = varVirtualLeaderboardDef;
-    pLVar3 = varLbVrColumnDef;
-    varXString = ppcVar2;
+    pVVar3 = varVirtualLeaderboardDef;
+    pLVar2 = varLbVrColumnDef;
+    varXString = ppcVar1;
     if (varVirtualLeaderboardDef->columns != (LbVrColumnDef *)0x0) {
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      pVVar4->columns = (LbVrColumnDef *)g_streamPosGlob.pos;
+      pVVar3->columns = (LbVrColumnDef *)g_streamPosGlob.pos;
       varLbVrColumnDef = (LbVrColumnDef *)g_streamPosGlob.pos;
-      lVar6 = (longlong)varVirtualLeaderboardDef->columnCount;
-      uVar5 = lVar6 * 0x18;
-      pLVar1 = (LbVrColumnDef *)g_streamPosGlob.pos;
-      if (uVar5 != 0) {
-        if (0x7fffffff < uVar5) {
+      lVar4 = (longlong)varVirtualLeaderboardDef->columnCount;
+      size = lVar4 * 0x18;
+      ptr = (LbVrColumnDef *)g_streamPosGlob.pos;
+      if (size != 0) {
+        if (0x7fffffff < size) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_preload_inline.h",
                              0x62,ASSERT_TYPE_ASSERT,"(size <= 2147483647i32)","%s");
         }
-        DB_IncStreamPos(uVar5);
-        pLVar1 = varLbVrColumnDef;
+        DB_IncStreamPos(size);
+        ptr = varLbVrColumnDef;
       }
-      for (; lVar6 != 0; lVar6 = lVar6 + -1) {
-        varLbVrColumnDef = pLVar1;
-        if (pLVar1 == (LbVrColumnDef *)g_streamPosGlob.pos) {
-          DB_PatchMem_ValidatePostloadStream(NotAtStart,pLVar1,0x18);
+      for (; lVar4 != 0; lVar4 = lVar4 + -1) {
+        varLbVrColumnDef = ptr;
+        if (ptr == (LbVrColumnDef *)g_streamPosGlob.pos) {
+          DB_PatchMem_ValidatePostloadStream(NotAtStart,ptr,0x18);
         }
-        ppcVar2 = varXString;
+        ppcVar1 = varXString;
         varXString = &varLbVrColumnDef->name;
         Postload_XString(NotAtStart);
-        varXString = ppcVar2;
-        pLVar1 = pLVar1 + 1;
+        varXString = ppcVar1;
+        ptr = ptr + 1;
       }
     }
-    varLbVrColumnDef = pLVar3;
+    varLbVrColumnDef = pLVar2;
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varVirtualLeaderboardDef = (VirtualLeaderboardDef *)g_streamPosGlob.pos;
   }
                     /* WARNING: Subroutine does not return */
@@ -13657,10 +13658,10 @@ void __cdecl Postload_VirtualLeaderboardDefStream(DBStreamStart param_1,ulong64 
 // 140788F20  Postload_ParticleScriptedInputNodeTypeArray  (db_generated/load/impl/archive_impl_particlescriptedinputdb.h:1156)
 // global varParticleScriptedInputNodeType 148db4578 HighGlobal ParticleScriptedInputNodeType * (8)
 
-void __cdecl Postload_ParticleScriptedInputNodeTypeArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_ParticleScriptedInputNodeTypeArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Postload_Stream(param_1,varParticleScriptedInputNodeType,param_2 * 4);
+  Postload_Stream(streamStart,varParticleScriptedInputNodeType,count * 4);
   return;
 }
 
@@ -13686,21 +13687,21 @@ RumbleGraph * __cdecl AllocPostload_RumbleGraph(void)
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 /* WARNING: Enum "NetConstStringSource": Some values do not have unique names */
 
-void __cdecl Postload_NetConstStringsPtrStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_NetConstStringsPtrStream(DBStreamStart streamStart,ulong64 count)
 
 {
   NetConstStrings *pNVar1;
   NetConstStrings *pNVar2;
-  NetConstStrings **ppNVar3;
-  uchar *puVar4;
+  NetConstStrings **netConstStrings;
+  uchar *puVar3;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_netconststrings_db.h"
                        ,0x48a,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varNetConstStringsPtr != (NetConstStrings **)g_streamPosGlob.pos) {
@@ -13714,7 +13715,7 @@ void __cdecl Postload_NetConstStringsPtrStream(DBStreamStart param_1,ulong64 par
     DB_CheckCanIncStreamPos(8);
     g_streamPosGlob.pos = g_streamPosGlob.pos + 8;
     DB_PushStreamPos(2);
-    ppNVar3 = varNetConstStringsPtr;
+    netConstStrings = varNetConstStringsPtr;
     pNVar1 = *varNetConstStringsPtr;
     if (pNVar1 != (NetConstStrings *)0x0) {
       if (pNVar1 == (NetConstStrings *)0xffffffffffffffff) {
@@ -13728,17 +13729,17 @@ void __cdecl Postload_NetConstStringsPtrStream(DBStreamStart param_1,ulong64 par
       pNVar2 = varNetConstStrings;
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      puVar4 = (uchar *)0x0;
-      *ppNVar3 = (NetConstStrings *)g_streamPosGlob.pos;
+      puVar3 = (uchar *)0x0;
+      *netConstStrings = (NetConstStrings *)g_streamPosGlob.pos;
       varNetConstStrings = (NetConstStrings *)g_streamPosGlob.pos;
       if (pNVar1 == (NetConstStrings *)0xfffffffffffffffd) {
-        puVar4 = DB_InsertPointer();
+        puVar3 = DB_InsertPointer();
       }
       Postload_NetConstStrings(AtStart);
-      Load_NetConstStringsAsset(ppNVar3);
+      Load_NetConstStringsAsset(netConstStrings);
       varNetConstStrings = pNVar2;
-      if (puVar4 != (uchar *)0x0) {
-        *(NetConstStrings **)puVar4 = *ppNVar3;
+      if (puVar3 != (uchar *)0x0) {
+        *(NetConstStrings **)puVar3 = *netConstStrings;
       }
       if (pNVar1 == (NetConstStrings *)0xffffffffffffffff) {
         DB_PopSharedData();
@@ -13746,7 +13747,7 @@ void __cdecl Postload_NetConstStringsPtrStream(DBStreamStart param_1,ulong64 par
     }
 LAB_1407884c5:
     DB_PopStreamPos();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varNetConstStringsPtr = (NetConstStrings **)g_streamPosGlob.pos;
   } while( true );
 }
@@ -13757,26 +13758,26 @@ LAB_1407884c5:
 // global varEnemySelector 148db4820 HighGlobal EnemySelector * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Load_EnemySelectorPtrStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_EnemySelectorPtrStream(DBStreamStart streamStart,ulong64 count)
 
 {
   EnemySelector *pEVar1;
   EnemySelector *pEVar2;
-  EnemySelector **ppEVar3;
-  uchar *puVar4;
+  EnemySelector **enemySelector;
+  uchar *puVar3;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_ai_enemyselector_db.h"
                        ,0x490,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     Load_Stream(AtStart,varEnemySelectorPtr,8);
     DB_PushStreamPos(1);
-    ppEVar3 = varEnemySelectorPtr;
+    enemySelector = varEnemySelectorPtr;
     pEVar1 = *varEnemySelectorPtr;
     if (pEVar1 != (EnemySelector *)0x0) {
       if (pEVar1 == (EnemySelector *)0xffffffffffffffff) {
@@ -13790,17 +13791,17 @@ void __cdecl Load_EnemySelectorPtrStream(DBStreamStart param_1,ulong64 param_2)
       pEVar2 = varEnemySelector;
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      puVar4 = (uchar *)0x0;
-      *ppEVar3 = (EnemySelector *)g_streamPosGlob.pos;
+      puVar3 = (uchar *)0x0;
+      *enemySelector = (EnemySelector *)g_streamPosGlob.pos;
       varEnemySelector = (EnemySelector *)g_streamPosGlob.pos;
       if (pEVar1 == (EnemySelector *)0xfffffffffffffffd) {
-        puVar4 = DB_InsertPointer();
+        puVar3 = DB_InsertPointer();
       }
       Load_EnemySelector(AtStart);
-      Load_EnemySelectorAsset(ppEVar3);
+      Load_EnemySelectorAsset(enemySelector);
       varEnemySelector = pEVar2;
-      if (puVar4 != (uchar *)0x0) {
-        *(EnemySelector **)puVar4 = *ppEVar3;
+      if (puVar3 != (uchar *)0x0) {
+        *(EnemySelector **)puVar3 = *enemySelector;
       }
       if (pEVar1 == (EnemySelector *)0xffffffffffffffff) {
         DB_PopSharedData();
@@ -13808,7 +13809,7 @@ void __cdecl Load_EnemySelectorPtrStream(DBStreamStart param_1,ulong64 param_2)
     }
 LAB_14076a2a3:
     DB_PopStreamPos();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varEnemySelectorPtr = (EnemySelector **)g_streamPosGlob.pos;
   } while( true );
 }
@@ -13819,23 +13820,24 @@ LAB_14076a2a3:
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 // global varVirtualLeaderboardDef 148db4848 HighGlobal VirtualLeaderboardDef * (8)
 
-void __cdecl Postload_VirtualLeaderboardDefPtr(DBStreamStart param_1)
+void __cdecl Postload_VirtualLeaderboardDefPtr(DBStreamStart streamStart)
 
 {
   VirtualLeaderboardDef *pVVar1;
   VirtualLeaderboardDef *pVVar2;
-  VirtualLeaderboardDef **ppVVar3;
-  uchar *puVar4;
+  VirtualLeaderboardDef **vlbDef;
+  uchar *puVar3;
   
-  puVar4 = (uchar *)0x0;
-  if (param_1 != (varVirtualLeaderboardDefPtr != (VirtualLeaderboardDef **)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varVirtualLeaderboardDefPtr,8);
+  puVar3 = (uchar *)0x0;
+  if (streamStart != (varVirtualLeaderboardDefPtr != (VirtualLeaderboardDef **)g_streamPosGlob.pos))
+  {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varVirtualLeaderboardDefPtr,8);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(8);
   }
   DB_PushStreamPos(2);
-  ppVVar3 = varVirtualLeaderboardDefPtr;
+  vlbDef = varVirtualLeaderboardDefPtr;
   pVVar1 = *varVirtualLeaderboardDefPtr;
   if (pVVar1 != (VirtualLeaderboardDef *)0x0) {
     if (pVVar1 == (VirtualLeaderboardDef *)0xffffffffffffffff) {
@@ -13849,16 +13851,16 @@ void __cdecl Postload_VirtualLeaderboardDefPtr(DBStreamStart param_1)
     pVVar2 = varVirtualLeaderboardDef;
     DB_PatchMem_FixStreamAlignment(7);
     DB_CheckCanIncStreamPos(0);
-    *ppVVar3 = (VirtualLeaderboardDef *)g_streamPosGlob.pos;
+    *vlbDef = (VirtualLeaderboardDef *)g_streamPosGlob.pos;
     varVirtualLeaderboardDef = (VirtualLeaderboardDef *)g_streamPosGlob.pos;
     if (pVVar1 == (VirtualLeaderboardDef *)0xfffffffffffffffd) {
-      puVar4 = DB_InsertPointer();
+      puVar3 = DB_InsertPointer();
     }
     Postload_VirtualLeaderboardDef(AtStart);
-    Load_VirtualLeaderboardDefAsset(ppVVar3);
+    Load_VirtualLeaderboardDefAsset(vlbDef);
     varVirtualLeaderboardDef = pVVar2;
-    if (puVar4 != (uchar *)0x0) {
-      *(VirtualLeaderboardDef **)puVar4 = *ppVVar3;
+    if (puVar3 != (uchar *)0x0) {
+      *(VirtualLeaderboardDef **)puVar3 = *vlbDef;
     }
     if (pVVar1 == (VirtualLeaderboardDef *)0xffffffffffffffff) {
       DB_PopSharedData();
@@ -13873,10 +13875,10 @@ LAB_14078ed34:
 // 14079B780  Preload_alignHavokFXShapeData_t  (db_generated/load/impl/archive_impl_physicsfxshape_db.h:1167)
 // global varalignHavokFXShapeData_t 148db4890 HighGlobal char * (8)
 
-void __cdecl Preload_alignHavokFXShapeData_t(DBStreamStart param_1)
+void __cdecl Preload_alignHavokFXShapeData_t(DBStreamStart streamStart)
 
 {
-  Load_Stream(param_1,varalignHavokFXShapeData_t,1);
+  Load_Stream(streamStart,varalignHavokFXShapeData_t,1);
   return;
 }
 
@@ -13899,17 +13901,17 @@ G_GlassName * __cdecl AllocPostload_G_GlassName(void)
 // global varXString 148db2610 HighGlobal char * * (8)
 // ptradd PTRSUB 148db4680 0 1
 
-void __cdecl Postload_RumbleGraphArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_RumbleGraphArray(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
-  RumbleGraph *pRVar2;
+  RumbleGraph *data;
   
-  Postload_Stream(param_1,varRumbleGraph,param_2 * 0x90);
-  pRVar2 = varRumbleGraph;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varRumbleGraph = pRVar2;
-    DB_PatchMem_PostLoad_PushAsset(0x48,pRVar2);
+  Postload_Stream(streamStart,varRumbleGraph,count * 0x90);
+  data = varRumbleGraph;
+  for (; count != 0; count = count - 1) {
+    varRumbleGraph = data;
+    DB_PatchMem_PostLoad_PushAsset(0x48,data);
     if (varRumbleGraph == (RumbleGraph *)g_streamPosGlob.pos) {
       DB_PatchMem_ValidatePostloadStream(NotAtStart,varRumbleGraph,0x90);
     }
@@ -13920,7 +13922,7 @@ void __cdecl Postload_RumbleGraphArray(DBStreamStart param_1,ulong64 param_2)
     varXString = ppcVar1;
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    pRVar2 = pRVar2 + 1;
+    data = data + 1;
   }
   return;
 }
@@ -13942,11 +13944,11 @@ VectorSubField * __cdecl AllocPostload_VectorSubField(void)
 // global varScriptBundleAlign unique:1000007c HighGlobal int * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Preload_ScriptBundleAlignStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_ScriptBundleAlignStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varScriptBundleAlign,4);
       varScriptBundleAlign = (int *)g_streamPosGlob.pos;
     }
@@ -13963,10 +13965,10 @@ void __cdecl Preload_ScriptBundleAlignStream(DBStreamStart param_1,ulong64 param
 
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 
-void __cdecl Preload_NetConstStringType(DBStreamStart param_1)
+void __cdecl Preload_NetConstStringType(DBStreamStart streamStart)
 
 {
-  Load_Stream(param_1,varNetConstStringType,4);
+  Load_Stream(streamStart,varNetConstStringType,4);
   return;
 }
 
@@ -13975,11 +13977,11 @@ void __cdecl Preload_NetConstStringType(DBStreamStart param_1)
 // global varalignHavokLibraryData_t unique:1000007c HighGlobal char * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Preload_alignHavokLibraryData_tStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_alignHavokLibraryData_tStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varalignHavokLibraryData_t,1);
       varalignHavokLibraryData_t = (char *)g_streamPosGlob.pos;
     }
@@ -13996,16 +13998,16 @@ void __cdecl Preload_alignHavokLibraryData_tStream(DBStreamStart param_1,ulong64
 // global g_streamPosGlob unique:100000c7 HighGlobal uchar * (8)
 // ptradd PTRADD 14c89a340 4 1
 
-void __cdecl Postload_ParticleScriptedInputNodeTypeStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_ParticleScriptedInputNodeTypeStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_particlescriptedinputdb.h"
                        ,0x49c,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varParticleScriptedInputNodeType != (ParticleScriptedInputNodeType *)g_streamPosGlob.pos) {
@@ -14014,7 +14016,7 @@ void __cdecl Postload_ParticleScriptedInputNodeTypeStream(DBStreamStart param_1,
     if (g_streamPosGlob.pos == (uchar *)0x0) break;
     DB_CheckCanIncStreamPos(4);
     g_streamPosGlob.pos = g_streamPosGlob.pos + 4;
-    param_2 = param_2 - 1;
+    count = count - 1;
     varParticleScriptedInputNodeType = (ParticleScriptedInputNodeType *)g_streamPosGlob.pos;
   }
                     /* WARNING: Subroutine does not return */
@@ -14031,17 +14033,17 @@ void __cdecl Postload_ParticleScriptedInputNodeTypeStream(DBStreamStart param_1,
 // ptradd PTRSUB 148db4820 0 1
 // ptradd PTRSUB 148db4820 8 1
 
-void __cdecl Postload_EnemySelector(DBStreamStart param_1)
+void __cdecl Postload_EnemySelector(DBStreamStart streamStart)
 
 {
   scr_string_t *psVar1;
   char **ppcVar2;
   
   DB_PatchMem_PostLoad_PushAsset(0x55,varEnemySelector);
-  if (param_1 != (varEnemySelector != (EnemySelector *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varEnemySelector,0x70);
+  if (streamStart != (varEnemySelector != (EnemySelector *)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varEnemySelector,0x70);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(0x70);
   }
   DB_PushStreamPos(8);
@@ -14062,14 +14064,14 @@ void __cdecl Postload_EnemySelector(DBStreamStart param_1)
 // 140784E30  Postload_G_GlassNameArray  (db_generated/load/impl/archive_impl_g_glass_db.h:1180)
 // global varG_GlassName 148db4628 HighGlobal G_GlassName * (8)
 
-void __cdecl Postload_G_GlassNameArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_G_GlassNameArray(DBStreamStart streamStart,ulong64 count)
 
 {
   G_GlassName *pGVar1;
   
-  Postload_Stream(param_1,varG_GlassName,param_2 * 0x18);
+  Postload_Stream(streamStart,varG_GlassName,count * 0x18);
   pGVar1 = varG_GlassName;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     varG_GlassName = pGVar1;
     Postload_G_GlassName(NotAtStart);
     pGVar1 = pGVar1 + 1;
@@ -14081,14 +14083,14 @@ void __cdecl Postload_G_GlassNameArray(DBStreamStart param_1,ulong64 param_2)
 // 14078E750  Postload_VectorSubFieldArray  (db_generated/load/impl/archive_impl_cg_vectorfield_db.h:1181)
 // global varVectorSubField 148db46e8 HighGlobal VectorSubField * (8)
 
-void __cdecl Postload_VectorSubFieldArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_VectorSubFieldArray(DBStreamStart streamStart,ulong64 count)
 
 {
   VectorSubField *pVVar1;
   
-  Postload_Stream(param_1,varVectorSubField,param_2 * 0x50);
+  Postload_Stream(streamStart,varVectorSubField,count * 0x50);
   pVVar1 = varVectorSubField;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     varVectorSubField = pVVar1;
     Postload_VectorSubField(NotAtStart);
     pVVar1 = pVVar1 + 1;
@@ -14123,7 +14125,7 @@ NetConstStringType * __cdecl AllocPreload_NetConstStringType(void)
 // ptradd PTRSUB 148db47d0 32 1
 // ptradd PTRSUB 148db47d0 24 1
 
-void __cdecl Preload_ScriptBundle(DBStreamStart param_1)
+void __cdecl Preload_ScriptBundle(DBStreamStart streamStart)
 
 {
   char *pcVar1;
@@ -14131,7 +14133,7 @@ void __cdecl Preload_ScriptBundle(DBStreamStart param_1)
   int *piVar3;
   
   DB_PatchMem_PushAsset(0x5c,varScriptBundle);
-  Load_Stream(param_1,varScriptBundle,0x28);
+  Load_Stream(streamStart,varScriptBundle,0x28);
   DB_PushStreamPos(8);
   ppcVar2 = varXString;
   varXString = &varScriptBundle->name;
@@ -14166,14 +14168,14 @@ void __cdecl Preload_ScriptBundle(DBStreamStart param_1)
 // ptradd PTRSUB 148db48e8 16 1
 // ptradd PTRSUB 148db48e8 12 1
 
-void __cdecl Preload_PhysicsLibrary(DBStreamStart param_1)
+void __cdecl Preload_PhysicsLibrary(DBStreamStart streamStart)
 
 {
   char **ppcVar1;
   char *pcVar2;
   
   DB_PatchMem_PushAsset(0,varPhysicsLibrary);
-  Load_Stream(param_1,varPhysicsLibrary,0x18);
+  Load_Stream(streamStart,varPhysicsLibrary,0x18);
   DB_PushStreamPos(8);
   ppcVar1 = varXString;
   varXString = &varPhysicsLibrary->name;
@@ -14197,14 +14199,14 @@ void __cdecl Preload_PhysicsLibrary(DBStreamStart param_1)
 // global varParticleScriptedInputNodeKVP 148db4580 HighGlobal ParticleScriptedInputNodeKVP * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Postload_ParticleScriptedInputNodeKVP(DBStreamStart param_1)
+void __cdecl Postload_ParticleScriptedInputNodeKVP(DBStreamStart streamStart)
 
 {
-  if (param_1 !=
+  if (streamStart !=
       (varParticleScriptedInputNodeKVP != (ParticleScriptedInputNodeKVP *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varParticleScriptedInputNodeKVP,0x20);
+    DB_PatchMem_ValidatePostloadStream(streamStart,varParticleScriptedInputNodeKVP,0x20);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(0x20);
     return;
   }
@@ -14229,10 +14231,10 @@ XAnimCurve ** __cdecl AllocPostload_XAnimCurvePtr(void)
 
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 
-void __cdecl Preload_NetConstStringTypeArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_NetConstStringTypeArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Load_Stream(param_1,varNetConstStringType,param_2 * 4);
+  Load_Stream(streamStart,varNetConstStringType,count * 4);
   return;
 }
 
@@ -14244,18 +14246,18 @@ void __cdecl Preload_NetConstStringTypeArray(DBStreamStart param_1,ulong64 param
 // ptradd PTRADD 14c89a340 144 1
 // ptradd PTRSUB 148db4680 0 1
 
-void __cdecl Postload_RumbleGraphStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_RumbleGraphStream(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_rumble_db.h"
                        ,0x4aa,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     DB_PatchMem_PostLoad_PushAsset(0x48,varRumbleGraph);
@@ -14272,7 +14274,7 @@ void __cdecl Postload_RumbleGraphStream(DBStreamStart param_1,ulong64 param_2)
     varXString = ppcVar1;
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varRumbleGraph = (RumbleGraph *)g_streamPosGlob.pos;
   }
                     /* WARNING: Subroutine does not return */
@@ -14320,14 +14322,14 @@ char * __cdecl AllocPreload_alignHavokFXShapeData_t(void)
 // 14078F870  Postload_XAnimCurvePtrArray  (db_generated/load/impl/archive_impl_xanim_curve_db.h:1200)
 // global varXAnimCurvePtr 148db4758 HighGlobal XAnimCurve * * (8)
 
-void __cdecl Postload_XAnimCurvePtrArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_XAnimCurvePtrArray(DBStreamStart streamStart,ulong64 count)
 
 {
   XAnimCurve **ppXVar1;
   
-  Postload_Stream(param_1,varXAnimCurvePtr,param_2 * 8);
+  Postload_Stream(streamStart,varXAnimCurvePtr,count * 8);
   ppXVar1 = varXAnimCurvePtr;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     varXAnimCurvePtr = ppXVar1;
     Postload_XAnimCurvePtr(NotAtStart);
     ppXVar1 = ppXVar1 + 1;
@@ -14348,7 +14350,7 @@ void __cdecl Postload_XAnimCurvePtrArray(DBStreamStart param_1,ulong64 param_2)
 // ptradd PTRSUB 148db4628 16 1
 // ptradd PTRSUB 148db4628 12 1
 
-void __cdecl Postload_G_GlassNameStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_G_GlassNameStream(DBStreamStart streamStart,ulong64 count)
 
 {
   ushort *puVar1;
@@ -14356,13 +14358,13 @@ void __cdecl Postload_G_GlassNameStream(DBStreamStart param_1,ulong64 param_2)
   char **ppcVar3;
   G_GlassName *pGVar4;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_g_glass_db.h"
                        ,0x4b4,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varG_GlassName != (G_GlassName *)g_streamPosGlob.pos) {
@@ -14386,7 +14388,7 @@ void __cdecl Postload_G_GlassNameStream(DBStreamStart param_1,ulong64 param_2)
       pGVar4->pieceIndices = varushort;
       Postload_ushortArray(AtStart,(ulonglong)varG_GlassName->pieceCount);
     }
-    param_2 = param_2 - 1;
+    count = count - 1;
     varG_GlassName = (G_GlassName *)g_streamPosGlob.pos;
     varushort = puVar1;
   }
@@ -14406,20 +14408,20 @@ void __cdecl Postload_G_GlassNameStream(DBStreamStart param_1,ulong64 param_2)
 // ptradd PTRSUB 148db46e8 44 1
 // ptradd PTRSUB 148db46e8 44 1
 
-void __cdecl Postload_VectorSubFieldStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_VectorSubFieldStream(DBStreamStart streamStart,ulong64 count)
 
 {
   vec4_t *pvVar1;
   VectorSubField *pVVar2;
   vec4_t *pvVar3;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_cg_vectorfield_db.h"
                        ,0x4b5,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varVectorSubField != (VectorSubField *)g_streamPosGlob.pos) {
@@ -14456,7 +14458,7 @@ void __cdecl Postload_VectorSubFieldStream(DBStreamStart param_1,ulong64 param_2
       }
     }
 LAB_14078e8ff:
-    param_2 = param_2 - 1;
+    count = count - 1;
     varVectorSubField = (VectorSubField *)g_streamPosGlob.pos;
   } while( true );
 }
@@ -14469,24 +14471,24 @@ LAB_14078e8ff:
 // global varXString 148db2610 HighGlobal char * * (8)
 // ptradd PTRSUB 148db4680 0 1
 
-void __cdecl Postload_RumbleGraphPtr(DBStreamStart param_1)
+void __cdecl Postload_RumbleGraphPtr(DBStreamStart streamStart)
 
 {
   RumbleGraph *pRVar1;
   char **ppcVar2;
   RumbleGraph *pRVar3;
-  RumbleGraph **ppRVar4;
-  uchar *puVar5;
+  RumbleGraph **rumbleGraph;
+  uchar *puVar4;
   
-  puVar5 = (uchar *)0x0;
-  if (param_1 != (varRumbleGraphPtr != (RumbleGraph **)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varRumbleGraphPtr,8);
+  puVar4 = (uchar *)0x0;
+  if (streamStart != (varRumbleGraphPtr != (RumbleGraph **)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varRumbleGraphPtr,8);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(8);
   }
   DB_PushStreamPos(2);
-  ppRVar4 = varRumbleGraphPtr;
+  rumbleGraph = varRumbleGraphPtr;
   pRVar1 = *varRumbleGraphPtr;
   if (pRVar1 != (RumbleGraph *)0x0) {
     if (pRVar1 == (RumbleGraph *)0xffffffffffffffff) {
@@ -14500,10 +14502,10 @@ void __cdecl Postload_RumbleGraphPtr(DBStreamStart param_1)
     pRVar3 = varRumbleGraph;
     DB_PatchMem_FixStreamAlignment(7);
     DB_CheckCanIncStreamPos(0);
-    *ppRVar4 = (RumbleGraph *)g_streamPosGlob.pos;
+    *rumbleGraph = (RumbleGraph *)g_streamPosGlob.pos;
     varRumbleGraph = (RumbleGraph *)g_streamPosGlob.pos;
     if (pRVar1 == (RumbleGraph *)0xfffffffffffffffd) {
-      puVar5 = DB_InsertPointer();
+      puVar4 = DB_InsertPointer();
     }
     DB_PatchMem_PostLoad_PushAsset(0x48,varRumbleGraph);
     if (varRumbleGraph != (RumbleGraph *)g_streamPosGlob.pos) {
@@ -14517,10 +14519,10 @@ void __cdecl Postload_RumbleGraphPtr(DBStreamStart param_1)
     varXString = ppcVar2;
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    Load_RumbleGraphAsset(ppRVar4);
+    Load_RumbleGraphAsset(rumbleGraph);
     varRumbleGraph = pRVar3;
-    if (puVar5 != (uchar *)0x0) {
-      *(RumbleGraph **)puVar5 = *ppRVar4;
+    if (puVar4 != (uchar *)0x0) {
+      *(RumbleGraph **)puVar4 = *rumbleGraph;
     }
     if (pRVar1 == (RumbleGraph *)0xffffffffffffffff) {
       DB_PopSharedData();
@@ -14537,25 +14539,25 @@ LAB_14078a83a:
 // global varCoverSelector 148db4800 HighGlobal CoverSelector * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Load_CoverSelectorPtrArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_CoverSelectorPtrArray(DBStreamStart streamStart,ulong64 count)
 
 {
   CoverSelector *pCVar1;
   CoverSelector *pCVar2;
-  CoverSelector **ppCVar3;
-  uchar *puVar4;
-  CoverSelector **ppCVar5;
+  CoverSelector **coverSelector;
+  uchar *puVar3;
+  CoverSelector **ptr;
   
-  Load_Stream(param_1,varCoverSelectorPtr,param_2 * 8);
-  ppCVar5 = varCoverSelectorPtr;
+  Load_Stream(streamStart,varCoverSelectorPtr,count * 8);
+  ptr = varCoverSelectorPtr;
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
-    varCoverSelectorPtr = ppCVar5;
-    Load_Stream(NotAtStart,ppCVar5,8);
+    varCoverSelectorPtr = ptr;
+    Load_Stream(NotAtStart,ptr,8);
     DB_PushStreamPos(1);
-    ppCVar3 = varCoverSelectorPtr;
+    coverSelector = varCoverSelectorPtr;
     pCVar1 = *varCoverSelectorPtr;
     if (pCVar1 != (CoverSelector *)0x0) {
       if (pCVar1 == (CoverSelector *)0xffffffffffffffff) {
@@ -14569,17 +14571,17 @@ void __cdecl Load_CoverSelectorPtrArray(DBStreamStart param_1,ulong64 param_2)
       pCVar2 = varCoverSelector;
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      puVar4 = (uchar *)0x0;
-      *ppCVar3 = (CoverSelector *)g_streamPosGlob.pos;
+      puVar3 = (uchar *)0x0;
+      *coverSelector = (CoverSelector *)g_streamPosGlob.pos;
       varCoverSelector = (CoverSelector *)g_streamPosGlob.pos;
       if (pCVar1 == (CoverSelector *)0xfffffffffffffffd) {
-        puVar4 = DB_InsertPointer();
+        puVar3 = DB_InsertPointer();
       }
       Load_CoverSelector(AtStart);
-      Load_CoverSelectorAsset(ppCVar3);
+      Load_CoverSelectorAsset(coverSelector);
       varCoverSelector = pCVar2;
-      if (puVar4 != (uchar *)0x0) {
-        *(CoverSelector **)puVar4 = *ppCVar3;
+      if (puVar3 != (uchar *)0x0) {
+        *(CoverSelector **)puVar3 = *coverSelector;
       }
       if (pCVar1 == (CoverSelector *)0xffffffffffffffff) {
         DB_PopSharedData();
@@ -14587,8 +14589,8 @@ void __cdecl Load_CoverSelectorPtrArray(DBStreamStart param_1,ulong64 param_2)
     }
 LAB_140769946:
     DB_PopStreamPos();
-    ppCVar5 = ppCVar5 + 1;
-    param_2 = param_2 - 1;
+    ptr = ptr + 1;
+    count = count - 1;
   } while( true );
 }
 
@@ -14600,18 +14602,18 @@ LAB_140769946:
 // ptradd PTRSUB 148db4720 0 1
 // ptradd PTRSUB 148db4720 8 1
 
-void __cdecl Load_SpaceshipTargetDefArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_SpaceshipTargetDefArray(DBStreamStart streamStart,ulong64 count)
 
 {
   scr_string_t *psVar1;
   char **ppcVar2;
-  SpaceshipTargetDef *pSVar3;
+  SpaceshipTargetDef *data;
   
-  Load_Stream(param_1,varSpaceshipTargetDef,param_2 * 0x88);
-  pSVar3 = varSpaceshipTargetDef;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varSpaceshipTargetDef = pSVar3;
-    DB_PatchMem_PushAsset(0x46,pSVar3);
+  Load_Stream(streamStart,varSpaceshipTargetDef,count * 0x88);
+  data = varSpaceshipTargetDef;
+  for (; count != 0; count = count - 1) {
+    varSpaceshipTargetDef = data;
+    DB_PatchMem_PushAsset(0x46,data);
     Load_Stream(NotAtStart,varSpaceshipTargetDef,0x88);
     DB_PushStreamPos(8);
     ppcVar2 = varXString;
@@ -14624,7 +14626,7 @@ void __cdecl Load_SpaceshipTargetDefArray(DBStreamStart param_1,ulong64 param_2)
     varscr_string_t = psVar1;
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    pSVar3 = pSVar3 + 1;
+    data = data + 1;
   }
   return;
 }
@@ -14633,10 +14635,10 @@ void __cdecl Load_SpaceshipTargetDefArray(DBStreamStart param_1,ulong64 param_2)
 // 14079B7A0  Preload_alignHavokFXShapeData_tArray  (db_generated/load/impl/archive_impl_physicsfxshape_db.h:1208)
 // global varalignHavokFXShapeData_t 148db4890 HighGlobal char * (8)
 
-void __cdecl Preload_alignHavokFXShapeData_tArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_alignHavokFXShapeData_tArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Load_Stream(param_1,varalignHavokFXShapeData_t,param_2);
+  Load_Stream(streamStart,varalignHavokFXShapeData_t,count);
   return;
 }
 
@@ -14653,7 +14655,7 @@ void __cdecl Preload_alignHavokFXShapeData_tArray(DBStreamStart param_1,ulong64 
 // ptradd PTRSUB 148db4630 16 1
 // ptradd PTRSUB 148db4630 32 1
 
-void __cdecl Postload_G_GlassData(DBStreamStart param_1)
+void __cdecl Postload_G_GlassData(DBStreamStart streamStart)
 
 {
   G_GlassName *pGVar1;
@@ -14663,10 +14665,10 @@ void __cdecl Postload_G_GlassData(DBStreamStart param_1)
   SpatialPartition_Tree *pSVar5;
   ulonglong uVar6;
   
-  if (param_1 != (varG_GlassData != (G_GlassData *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varG_GlassData,0x28);
+  if (streamStart != (varG_GlassData != (G_GlassData *)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varG_GlassData,0x28);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(0x28);
   }
   pGVar4 = varG_GlassData;
@@ -14730,11 +14732,11 @@ void __cdecl Postload_G_GlassData(DBStreamStart param_1)
 
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 
-void __cdecl Preload_NetConstStringTypeStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_NetConstStringTypeStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varNetConstStringType,4);
       varNetConstStringType = (NetConstStringType *)g_streamPosGlob.pos;
     }
@@ -14755,7 +14757,7 @@ void __cdecl Preload_NetConstStringTypeStream(DBStreamStart param_1,ulong64 para
 // ptradd PTRSUB 148db46f0 8 1
 // ptradd PTRSUB 148db46f0 52 1
 
-void __cdecl Postload_VectorField(DBStreamStart param_1)
+void __cdecl Postload_VectorField(DBStreamStart streamStart)
 
 {
   VectorSubField *pVVar1;
@@ -14766,10 +14768,10 @@ void __cdecl Postload_VectorField(DBStreamStart param_1)
   ulonglong uVar6;
   
   DB_PatchMem_PostLoad_PushAsset(0x3d,varVectorField);
-  if (param_1 != (varVectorField != (VectorField *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varVectorField,0x40);
+  if (streamStart != (varVectorField != (VectorField *)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varVectorField,0x40);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(0x40);
   }
   DB_PushStreamPos(8);
@@ -14851,21 +14853,21 @@ ParticleScriptedInputNodeKVP * __cdecl AllocPostload_ParticleScriptedInputNodeKV
 // global varXAnimCurve 148db4750 HighGlobal XAnimCurve * (8)
 // ptradd PTRADD 14c89a340 8 1
 
-void __cdecl Postload_XAnimCurvePtrStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_XAnimCurvePtrStream(DBStreamStart streamStart,ulong64 count)
 
 {
   XAnimCurve *pXVar1;
   XAnimCurve *pXVar2;
-  XAnimCurve **ppXVar3;
-  uchar *puVar4;
+  XAnimCurve **curve;
+  uchar *puVar3;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_xanim_curve_db.h"
                        ,0x4c8,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varXAnimCurvePtr != (XAnimCurve **)g_streamPosGlob.pos) {
@@ -14879,7 +14881,7 @@ void __cdecl Postload_XAnimCurvePtrStream(DBStreamStart param_1,ulong64 param_2)
     DB_CheckCanIncStreamPos(8);
     g_streamPosGlob.pos = g_streamPosGlob.pos + 8;
     DB_PushStreamPos(2);
-    ppXVar3 = varXAnimCurvePtr;
+    curve = varXAnimCurvePtr;
     pXVar1 = *varXAnimCurvePtr;
     if (pXVar1 != (XAnimCurve *)0x0) {
       if (pXVar1 == (XAnimCurve *)0xffffffffffffffff) {
@@ -14893,17 +14895,17 @@ void __cdecl Postload_XAnimCurvePtrStream(DBStreamStart param_1,ulong64 param_2)
       pXVar2 = varXAnimCurve;
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      puVar4 = (uchar *)0x0;
-      *ppXVar3 = (XAnimCurve *)g_streamPosGlob.pos;
+      puVar3 = (uchar *)0x0;
+      *curve = (XAnimCurve *)g_streamPosGlob.pos;
       varXAnimCurve = (XAnimCurve *)g_streamPosGlob.pos;
       if (pXVar1 == (XAnimCurve *)0xfffffffffffffffd) {
-        puVar4 = DB_InsertPointer();
+        puVar3 = DB_InsertPointer();
       }
       Postload_XAnimCurve(AtStart);
-      Load_XAnimCurveAsset(ppXVar3);
+      Load_XAnimCurveAsset(curve);
       varXAnimCurve = pXVar2;
-      if (puVar4 != (uchar *)0x0) {
-        *(XAnimCurve **)puVar4 = *ppXVar3;
+      if (puVar3 != (uchar *)0x0) {
+        *(XAnimCurve **)puVar3 = *curve;
       }
       if (pXVar1 == (XAnimCurve *)0xffffffffffffffff) {
         DB_PopSharedData();
@@ -14911,7 +14913,7 @@ void __cdecl Postload_XAnimCurvePtrStream(DBStreamStart param_1,ulong64 param_2)
     }
 LAB_14078fa65:
     DB_PopStreamPos();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varXAnimCurvePtr = (XAnimCurve **)g_streamPosGlob.pos;
   } while( true );
 }
@@ -14922,10 +14924,10 @@ LAB_14078fa65:
 
 /* WARNING: Enum "NetConstStringSource": Some values do not have unique names */
 
-void __cdecl Preload_NetConstStringSource(DBStreamStart param_1)
+void __cdecl Preload_NetConstStringSource(DBStreamStart streamStart)
 
 {
-  Load_Stream(param_1,varNetConstStringSource,4);
+  Load_Stream(streamStart,varNetConstStringSource,4);
   return;
 }
 
@@ -14935,26 +14937,26 @@ void __cdecl Preload_NetConstStringSource(DBStreamStart param_1)
 // global varCoverSelector 148db4800 HighGlobal CoverSelector * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Load_CoverSelectorPtrStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_CoverSelectorPtrStream(DBStreamStart streamStart,ulong64 count)
 
 {
   CoverSelector *pCVar1;
   CoverSelector *pCVar2;
-  CoverSelector **ppCVar3;
-  uchar *puVar4;
+  CoverSelector **coverSelector;
+  uchar *puVar3;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_ai_coverselector_db.h"
                        ,0x4ce,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     Load_Stream(AtStart,varCoverSelectorPtr,8);
     DB_PushStreamPos(1);
-    ppCVar3 = varCoverSelectorPtr;
+    coverSelector = varCoverSelectorPtr;
     pCVar1 = *varCoverSelectorPtr;
     if (pCVar1 != (CoverSelector *)0x0) {
       if (pCVar1 == (CoverSelector *)0xffffffffffffffff) {
@@ -14968,17 +14970,17 @@ void __cdecl Load_CoverSelectorPtrStream(DBStreamStart param_1,ulong64 param_2)
       pCVar2 = varCoverSelector;
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      puVar4 = (uchar *)0x0;
-      *ppCVar3 = (CoverSelector *)g_streamPosGlob.pos;
+      puVar3 = (uchar *)0x0;
+      *coverSelector = (CoverSelector *)g_streamPosGlob.pos;
       varCoverSelector = (CoverSelector *)g_streamPosGlob.pos;
       if (pCVar1 == (CoverSelector *)0xfffffffffffffffd) {
-        puVar4 = DB_InsertPointer();
+        puVar3 = DB_InsertPointer();
       }
       Load_CoverSelector(AtStart);
-      Load_CoverSelectorAsset(ppCVar3);
+      Load_CoverSelectorAsset(coverSelector);
       varCoverSelector = pCVar2;
-      if (puVar4 != (uchar *)0x0) {
-        *(CoverSelector **)puVar4 = *ppCVar3;
+      if (puVar3 != (uchar *)0x0) {
+        *(CoverSelector **)puVar3 = *coverSelector;
       }
       if (pCVar1 == (CoverSelector *)0xffffffffffffffff) {
         DB_PopSharedData();
@@ -14986,7 +14988,7 @@ void __cdecl Load_CoverSelectorPtrStream(DBStreamStart param_1,ulong64 param_2)
     }
 LAB_140769af3:
     DB_PopStreamPos();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varCoverSelectorPtr = (CoverSelector **)g_streamPosGlob.pos;
   } while( true );
 }
@@ -15000,14 +15002,14 @@ LAB_140769af3:
 // ptradd PTRSUB 148db4720 0 1
 // ptradd PTRSUB 148db4720 8 1
 
-void __cdecl Load_SpaceshipTargetDefStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_SpaceshipTargetDefStream(DBStreamStart streamStart,ulong64 count)
 
 {
   scr_string_t *psVar1;
   char **ppcVar2;
   
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       DB_PatchMem_PushAsset(0x46,varSpaceshipTargetDef);
       Load_Stream(AtStart,varSpaceshipTargetDef,0x88);
       DB_PushStreamPos(8);
@@ -15035,11 +15037,11 @@ void __cdecl Load_SpaceshipTargetDefStream(DBStreamStart param_1,ulong64 param_2
 // global varalignHavokFXShapeData_t unique:1000007c HighGlobal char * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Preload_alignHavokFXShapeData_tStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_alignHavokFXShapeData_tStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varalignHavokFXShapeData_t,1);
       varalignHavokFXShapeData_t = (char *)g_streamPosGlob.pos;
     }
@@ -15062,21 +15064,21 @@ void __cdecl Preload_alignHavokFXShapeData_tStream(DBStreamStart param_1,ulong64
 // ptradd PTRSUB 148db4518 0 1
 // ptradd PTRSUB 148db4518 24 1
 
-void __cdecl Load_LeaderboardDefArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_LeaderboardDefArray(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
   LbColumnDef *pLVar2;
   LeaderboardDef *pLVar3;
-  LbColumnDef *pLVar4;
-  LeaderboardDef *pLVar5;
-  longlong lVar6;
+  LbColumnDef *ptr;
+  LeaderboardDef *data;
+  longlong lVar4;
   
-  Load_Stream(param_1,varLeaderboardDef,param_2 * 0x38);
-  pLVar5 = varLeaderboardDef;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varLeaderboardDef = pLVar5;
-    DB_PatchMem_PushAsset(0x33,pLVar5);
+  Load_Stream(streamStart,varLeaderboardDef,count * 0x38);
+  data = varLeaderboardDef;
+  for (; count != 0; count = count - 1) {
+    varLeaderboardDef = data;
+    DB_PatchMem_PushAsset(0x33,data);
     Load_Stream(NotAtStart,varLeaderboardDef,0x38);
     DB_PushStreamPos(8);
     ppcVar1 = varXString;
@@ -15090,25 +15092,25 @@ void __cdecl Load_LeaderboardDefArray(DBStreamStart param_1,ulong64 param_2)
       DB_CheckCanIncStreamPos(0);
       pLVar3->columns = (LbColumnDef *)g_streamPosGlob.pos;
       varLbColumnDef = (LbColumnDef *)g_streamPosGlob.pos;
-      lVar6 = (longlong)varLeaderboardDef->columnCount;
-      Load_Stream(AtStart,g_streamPosGlob.pos,lVar6 * 0x38);
-      pLVar4 = varLbColumnDef;
-      for (; lVar6 != 0; lVar6 = lVar6 + -1) {
-        varLbColumnDef = pLVar4;
-        Load_Stream(NotAtStart,pLVar4,0x38);
+      lVar4 = (longlong)varLeaderboardDef->columnCount;
+      Load_Stream(AtStart,g_streamPosGlob.pos,lVar4 * 0x38);
+      ptr = varLbColumnDef;
+      for (; lVar4 != 0; lVar4 = lVar4 + -1) {
+        varLbColumnDef = ptr;
+        Load_Stream(NotAtStart,ptr,0x38);
         ppcVar1 = varXString;
         varXString = &varLbColumnDef->name;
         Load_XString(NotAtStart);
         varXString = &varLbColumnDef->statName;
         Load_XString(NotAtStart);
-        pLVar4 = pLVar4 + 1;
+        ptr = ptr + 1;
         varXString = ppcVar1;
       }
     }
     varLbColumnDef = pLVar2;
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    pLVar5 = pLVar5 + 1;
+    data = data + 1;
   }
   return;
 }
@@ -15117,10 +15119,10 @@ void __cdecl Load_LeaderboardDefArray(DBStreamStart param_1,ulong64 param_2)
 // 140788D70  Postload_ParticleScriptedInputNodeKVPArray  (db_generated/load/impl/archive_impl_particlescriptedinputdb.h:1232)
 // global varParticleScriptedInputNodeKVP 148db4580 HighGlobal ParticleScriptedInputNodeKVP * (8)
 
-void __cdecl Postload_ParticleScriptedInputNodeKVPArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_ParticleScriptedInputNodeKVPArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Postload_Stream(param_1,varParticleScriptedInputNodeKVP,param_2 << 5);
+  Postload_Stream(streamStart,varParticleScriptedInputNodeKVP,count << 5);
   return;
 }
 
@@ -15128,10 +15130,10 @@ void __cdecl Postload_ParticleScriptedInputNodeKVPArray(DBStreamStart param_1,ul
 // 14079B6A0  Preload_XAnimCurveType  (db_generated/load/impl/archive_impl_xanim_curve_db.h:1235)
 // global varXAnimCurveType 148db4740 HighGlobal XAnimCurveType * (8)
 
-void __cdecl Preload_XAnimCurveType(DBStreamStart param_1)
+void __cdecl Preload_XAnimCurveType(DBStreamStart streamStart)
 
 {
-  Load_Stream(param_1,varXAnimCurveType,1);
+  Load_Stream(streamStart,varXAnimCurveType,1);
   return;
 }
 
@@ -15155,17 +15157,17 @@ NetConstStringSource * __cdecl AllocPreload_NetConstStringSource(void)
 // global varSpaceshipTargetDef 148db4720 HighGlobal SpaceshipTargetDef * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Load_SpaceshipTargetDefPtr(DBStreamStart param_1)
+void __cdecl Load_SpaceshipTargetDefPtr(DBStreamStart streamStart)
 
 {
   SpaceshipTargetDef *pSVar1;
   SpaceshipTargetDef *pSVar2;
-  SpaceshipTargetDef **ppSVar3;
-  uchar *puVar4;
+  SpaceshipTargetDef **spaceshipTargetDef;
+  uchar *puVar3;
   
-  Load_Stream(param_1,varSpaceshipTargetDefPtr,8);
+  Load_Stream(streamStart,varSpaceshipTargetDefPtr,8);
   DB_PushStreamPos(1);
-  ppSVar3 = varSpaceshipTargetDefPtr;
+  spaceshipTargetDef = varSpaceshipTargetDefPtr;
   pSVar1 = *varSpaceshipTargetDefPtr;
   if (pSVar1 != (SpaceshipTargetDef *)0x0) {
     if (pSVar1 == (SpaceshipTargetDef *)0xffffffffffffffff) {
@@ -15180,17 +15182,17 @@ void __cdecl Load_SpaceshipTargetDefPtr(DBStreamStart param_1)
     pSVar2 = varSpaceshipTargetDef;
     DB_PatchMem_FixStreamAlignment(7);
     DB_CheckCanIncStreamPos(0);
-    puVar4 = (uchar *)0x0;
-    *ppSVar3 = (SpaceshipTargetDef *)g_streamPosGlob.pos;
+    puVar3 = (uchar *)0x0;
+    *spaceshipTargetDef = (SpaceshipTargetDef *)g_streamPosGlob.pos;
     varSpaceshipTargetDef = (SpaceshipTargetDef *)g_streamPosGlob.pos;
     if (pSVar1 == (SpaceshipTargetDef *)0xfffffffffffffffd) {
-      puVar4 = DB_InsertPointer();
+      puVar3 = DB_InsertPointer();
     }
     Load_SpaceshipTargetDef(AtStart);
-    Load_SpaceshipTargetDefAsset(ppSVar3);
+    Load_SpaceshipTargetDefAsset(spaceshipTargetDef);
     varSpaceshipTargetDef = pSVar2;
-    if (puVar4 != (uchar *)0x0) {
-      *(SpaceshipTargetDef **)puVar4 = *ppSVar3;
+    if (puVar3 != (uchar *)0x0) {
+      *(SpaceshipTargetDef **)puVar3 = *spaceshipTargetDef;
     }
     if (pSVar1 == (SpaceshipTargetDef *)0xffffffffffffffff) {
       DB_PopSharedData();
@@ -15209,17 +15211,17 @@ void __cdecl Load_SpaceshipTargetDefPtr(DBStreamStart param_1)
 // ptradd PTRSUB 148db4800 0 1
 // ptradd PTRSUB 148db4800 8 1
 
-void __cdecl Postload_CoverSelector(DBStreamStart param_1)
+void __cdecl Postload_CoverSelector(DBStreamStart streamStart)
 
 {
   scr_string_t *psVar1;
   char **ppcVar2;
   
   DB_PatchMem_PostLoad_PushAsset(0x54,varCoverSelector);
-  if (param_1 != (varCoverSelector != (CoverSelector *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varCoverSelector,0x78);
+  if (streamStart != (varCoverSelector != (CoverSelector *)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varCoverSelector,0x78);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(0x78);
   }
   DB_PushStreamPos(8);
@@ -15247,14 +15249,14 @@ void __cdecl Postload_CoverSelector(DBStreamStart param_1)
 // ptradd PTRSUB 148db48d8 8 1
 // ptradd PTRSUB 148db48d8 24 1
 
-void __cdecl Preload_PhysicsFXShape(DBStreamStart param_1)
+void __cdecl Preload_PhysicsFXShape(DBStreamStart streamStart)
 
 {
   char *pcVar1;
   char **ppcVar2;
   
   DB_PatchMem_PushAsset(5,varPhysicsFXShape);
-  Load_Stream(param_1,varPhysicsFXShape,0x30);
+  Load_Stream(streamStart,varPhysicsFXShape,0x30);
   DB_PushStreamPos(8);
   ppcVar2 = varXString;
   varXString = &varPhysicsFXShape->name;
@@ -15293,10 +15295,10 @@ XAnimCurveType * __cdecl AllocPreload_XAnimCurveType(void)
 
 /* WARNING: Enum "NetConstStringSource": Some values do not have unique names */
 
-void __cdecl Preload_NetConstStringSourceArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_NetConstStringSourceArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Load_Stream(param_1,varNetConstStringSource,param_2 * 4);
+  Load_Stream(streamStart,varNetConstStringSource,count * 4);
   return;
 }
 
@@ -15316,10 +15318,10 @@ VirtualLeaderboardDef ** __cdecl AllocPostload_VirtualLeaderboardDefPtr(void)
 // 14079B6C0  Preload_XAnimCurveTypeArray  (db_generated/load/impl/archive_impl_xanim_curve_db.h:1254)
 // global varXAnimCurveType 148db4740 HighGlobal XAnimCurveType * (8)
 
-void __cdecl Preload_XAnimCurveTypeArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_XAnimCurveTypeArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Load_Stream(param_1,varXAnimCurveType,param_2);
+  Load_Stream(streamStart,varXAnimCurveType,count);
   return;
 }
 
@@ -15335,21 +15337,21 @@ void __cdecl Preload_XAnimCurveTypeArray(DBStreamStart param_1,ulong64 param_2)
 // ptradd PTRSUB 148db4518 0 1
 // ptradd PTRSUB 148db4518 24 1
 
-void __cdecl Load_LeaderboardDefStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_LeaderboardDefStream(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
   LbColumnDef *pLVar2;
   LeaderboardDef *pLVar3;
-  LbColumnDef *pLVar4;
-  longlong lVar5;
+  LbColumnDef *ptr;
+  longlong lVar4;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_leaderboard_db.h"
                        ,0x4e8,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     DB_PatchMem_PushAsset(0x33,varLeaderboardDef);
     Load_Stream(AtStart,varLeaderboardDef,0x38);
     DB_PushStreamPos(8);
@@ -15364,18 +15366,18 @@ void __cdecl Load_LeaderboardDefStream(DBStreamStart param_1,ulong64 param_2)
       DB_CheckCanIncStreamPos(0);
       pLVar3->columns = (LbColumnDef *)g_streamPosGlob.pos;
       varLbColumnDef = (LbColumnDef *)g_streamPosGlob.pos;
-      lVar5 = (longlong)varLeaderboardDef->columnCount;
-      Load_Stream(AtStart,g_streamPosGlob.pos,lVar5 * 0x38);
-      pLVar4 = varLbColumnDef;
-      for (; lVar5 != 0; lVar5 = lVar5 + -1) {
-        varLbColumnDef = pLVar4;
-        Load_Stream(NotAtStart,pLVar4,0x38);
+      lVar4 = (longlong)varLeaderboardDef->columnCount;
+      Load_Stream(AtStart,g_streamPosGlob.pos,lVar4 * 0x38);
+      ptr = varLbColumnDef;
+      for (; lVar4 != 0; lVar4 = lVar4 + -1) {
+        varLbColumnDef = ptr;
+        Load_Stream(NotAtStart,ptr,0x38);
         ppcVar1 = varXString;
         varXString = &varLbColumnDef->name;
         Load_XString(NotAtStart);
         varXString = &varLbColumnDef->statName;
         Load_XString(NotAtStart);
-        pLVar4 = pLVar4 + 1;
+        ptr = ptr + 1;
         varXString = ppcVar1;
       }
     }
@@ -15393,16 +15395,16 @@ void __cdecl Load_LeaderboardDefStream(DBStreamStart param_1,ulong64 param_2)
 // global g_streamPosGlob unique:100000c7 HighGlobal uchar * (8)
 // ptradd PTRADD 14c89a340 32 1
 
-void __cdecl Postload_ParticleScriptedInputNodeKVPStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_ParticleScriptedInputNodeKVPStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_particlescriptedinputdb.h"
                        ,0x4e8,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varParticleScriptedInputNodeKVP != (ParticleScriptedInputNodeKVP *)g_streamPosGlob.pos) {
@@ -15411,7 +15413,7 @@ void __cdecl Postload_ParticleScriptedInputNodeKVPStream(DBStreamStart param_1,u
     if (g_streamPosGlob.pos == (uchar *)0x0) break;
     DB_CheckCanIncStreamPos(0x20);
     g_streamPosGlob.pos = g_streamPosGlob.pos + 0x20;
-    param_2 = param_2 - 1;
+    count = count - 1;
     varParticleScriptedInputNodeKVP = (ParticleScriptedInputNodeKVP *)g_streamPosGlob.pos;
   }
                     /* WARNING: Subroutine does not return */
@@ -15435,14 +15437,14 @@ BlendSpace2DDef * __cdecl AllocPostload_BlendSpace2DDef(void)
 // 14078ED90  Postload_VirtualLeaderboardDefPtrArray  (db_generated/load/impl/archive_impl_virtual_leaderboard_db.h:1259)
 // global varVirtualLeaderboardDefPtr 148db4850 HighGlobal VirtualLeaderboardDef * * (8)
 
-void __cdecl Postload_VirtualLeaderboardDefPtrArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_VirtualLeaderboardDefPtrArray(DBStreamStart streamStart,ulong64 count)
 
 {
   VirtualLeaderboardDef **ppVVar1;
   
-  Postload_Stream(param_1,varVirtualLeaderboardDefPtr,param_2 * 8);
+  Postload_Stream(streamStart,varVirtualLeaderboardDefPtr,count * 8);
   ppVVar1 = varVirtualLeaderboardDefPtr;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     varVirtualLeaderboardDefPtr = ppVVar1;
     Postload_VirtualLeaderboardDefPtr(NotAtStart);
     ppVVar1 = ppVVar1 + 1;
@@ -15456,17 +15458,17 @@ void __cdecl Postload_VirtualLeaderboardDefPtrArray(DBStreamStart param_1,ulong6
 // global varLeaderboardDef 148db4520 HighGlobal LeaderboardDef * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Load_LeaderboardDefPtr(DBStreamStart param_1)
+void __cdecl Load_LeaderboardDefPtr(DBStreamStart streamStart)
 
 {
   LeaderboardDef *pLVar1;
   LeaderboardDef *pLVar2;
-  LeaderboardDef **ppLVar3;
-  uchar *puVar4;
+  LeaderboardDef **leaderboardDef;
+  uchar *puVar3;
   
-  Load_Stream(param_1,varLeaderboardDefPtr,8);
+  Load_Stream(streamStart,varLeaderboardDefPtr,8);
   DB_PushStreamPos(1);
-  ppLVar3 = varLeaderboardDefPtr;
+  leaderboardDef = varLeaderboardDefPtr;
   pLVar1 = *varLeaderboardDefPtr;
   if (pLVar1 != (LeaderboardDef *)0x0) {
     if (pLVar1 == (LeaderboardDef *)0xffffffffffffffff) {
@@ -15481,17 +15483,17 @@ void __cdecl Load_LeaderboardDefPtr(DBStreamStart param_1)
     pLVar2 = varLeaderboardDef;
     DB_PatchMem_FixStreamAlignment(7);
     DB_CheckCanIncStreamPos(0);
-    puVar4 = (uchar *)0x0;
-    *ppLVar3 = (LeaderboardDef *)g_streamPosGlob.pos;
+    puVar3 = (uchar *)0x0;
+    *leaderboardDef = (LeaderboardDef *)g_streamPosGlob.pos;
     varLeaderboardDef = (LeaderboardDef *)g_streamPosGlob.pos;
     if (pLVar1 == (LeaderboardDef *)0xfffffffffffffffd) {
-      puVar4 = DB_InsertPointer();
+      puVar3 = DB_InsertPointer();
     }
     Load_LeaderboardDef(AtStart);
-    Load_LeaderboardDefAsset(ppLVar3);
+    Load_LeaderboardDefAsset(leaderboardDef);
     varLeaderboardDef = pLVar2;
-    if (puVar4 != (uchar *)0x0) {
-      *(LeaderboardDef **)puVar4 = *ppLVar3;
+    if (puVar3 != (uchar *)0x0) {
+      *(LeaderboardDef **)puVar3 = *leaderboardDef;
     }
     if (pLVar1 == (LeaderboardDef *)0xffffffffffffffff) {
       DB_PopSharedData();
@@ -15506,15 +15508,15 @@ void __cdecl Load_LeaderboardDefPtr(DBStreamStart param_1)
 // global varParticleScriptedInputNodeEmitterDisable 148db4588 HighGlobal ParticleScriptedInputNodeEmitterDisable * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Postload_ParticleScriptedInputNodeEmitterDisable(DBStreamStart param_1)
+void __cdecl Postload_ParticleScriptedInputNodeEmitterDisable(DBStreamStart streamStart)
 
 {
-  if (param_1 !=
+  if (streamStart !=
       (varParticleScriptedInputNodeEmitterDisable !=
       (ParticleScriptedInputNodeEmitterDisable *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varParticleScriptedInputNodeEmitterDisable,0x10);
+    DB_PatchMem_ValidatePostloadStream(streamStart,varParticleScriptedInputNodeEmitterDisable,0x10);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(0x10);
     return;
   }
@@ -15525,14 +15527,14 @@ void __cdecl Postload_ParticleScriptedInputNodeEmitterDisable(DBStreamStart para
 // 140782EE0  Postload_BlendSpace2DDefArray  (db_generated/load/impl/archive_impl_bg_blendspace2d_db.h:1268)
 // global varBlendSpace2DDef 148db4658 HighGlobal BlendSpace2DDef * (8)
 
-void __cdecl Postload_BlendSpace2DDefArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_BlendSpace2DDefArray(DBStreamStart streamStart,ulong64 count)
 
 {
   BlendSpace2DDef *pBVar1;
   
-  Postload_Stream(param_1,varBlendSpace2DDef,param_2 << 6);
+  Postload_Stream(streamStart,varBlendSpace2DDef,count << 6);
   pBVar1 = varBlendSpace2DDef;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     varBlendSpace2DDef = pBVar1;
     Postload_BlendSpace2DDef(NotAtStart);
     pBVar1 = pBVar1 + 1;
@@ -15547,11 +15549,11 @@ void __cdecl Postload_BlendSpace2DDefArray(DBStreamStart param_1,ulong64 param_2
 
 /* WARNING: Enum "NetConstStringSource": Some values do not have unique names */
 
-void __cdecl Preload_NetConstStringSourceStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_NetConstStringSourceStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varNetConstStringSource,4);
       varNetConstStringSource = (NetConstStringSource *)g_streamPosGlob.pos;
     }
@@ -15580,11 +15582,11 @@ AllocPostload_ParticleScriptedInputNodeEmitterDisable(void)
 // global varXAnimCurveType unique:1000007c HighGlobal XAnimCurveType * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Preload_XAnimCurveTypeStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_XAnimCurveTypeStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varXAnimCurveType,1);
       varXAnimCurveType = g_streamPosGlob.pos;
     }
@@ -15606,14 +15608,14 @@ void __cdecl Preload_XAnimCurveTypeStream(DBStreamStart param_1,ulong64 param_2)
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 /* WARNING: Enum "NetConstStringSource": Some values do not have unique names */
 
-void __cdecl Preload_NetConstStrings(DBStreamStart param_1)
+void __cdecl Preload_NetConstStrings(DBStreamStart streamStart)
 
 {
   char **ppcVar1;
   char **ppcVar2;
   
   DB_PatchMem_PushAsset(0x39,varNetConstStrings);
-  Load_Stream(param_1,varNetConstStrings,0x20);
+  Load_Stream(streamStart,varNetConstStrings,0x20);
   DB_PushStreamPos(8);
   ppcVar2 = varXString;
   varXString = &varNetConstStrings->name;
@@ -15646,21 +15648,21 @@ LAB_140794c3a:
 // global varVirtualLeaderboardDef 148db4848 HighGlobal VirtualLeaderboardDef * (8)
 // ptradd PTRADD 14c89a340 8 1
 
-void __cdecl Postload_VirtualLeaderboardDefPtrStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_VirtualLeaderboardDefPtrStream(DBStreamStart streamStart,ulong64 count)
 
 {
   VirtualLeaderboardDef *pVVar1;
   VirtualLeaderboardDef *pVVar2;
-  VirtualLeaderboardDef **ppVVar3;
-  uchar *puVar4;
+  VirtualLeaderboardDef **vlbDef;
+  uchar *puVar3;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_virtual_leaderboard_db.h"
                        ,0x503,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varVirtualLeaderboardDefPtr != (VirtualLeaderboardDef **)g_streamPosGlob.pos) {
@@ -15674,7 +15676,7 @@ void __cdecl Postload_VirtualLeaderboardDefPtrStream(DBStreamStart param_1,ulong
     DB_CheckCanIncStreamPos(8);
     g_streamPosGlob.pos = g_streamPosGlob.pos + 8;
     DB_PushStreamPos(2);
-    ppVVar3 = varVirtualLeaderboardDefPtr;
+    vlbDef = varVirtualLeaderboardDefPtr;
     pVVar1 = *varVirtualLeaderboardDefPtr;
     if (pVVar1 != (VirtualLeaderboardDef *)0x0) {
       if (pVVar1 == (VirtualLeaderboardDef *)0xffffffffffffffff) {
@@ -15688,17 +15690,17 @@ void __cdecl Postload_VirtualLeaderboardDefPtrStream(DBStreamStart param_1,ulong
       pVVar2 = varVirtualLeaderboardDef;
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      puVar4 = (uchar *)0x0;
-      *ppVVar3 = (VirtualLeaderboardDef *)g_streamPosGlob.pos;
+      puVar3 = (uchar *)0x0;
+      *vlbDef = (VirtualLeaderboardDef *)g_streamPosGlob.pos;
       varVirtualLeaderboardDef = (VirtualLeaderboardDef *)g_streamPosGlob.pos;
       if (pVVar1 == (VirtualLeaderboardDef *)0xfffffffffffffffd) {
-        puVar4 = DB_InsertPointer();
+        puVar3 = DB_InsertPointer();
       }
       Postload_VirtualLeaderboardDef(AtStart);
-      Load_VirtualLeaderboardDefAsset(ppVVar3);
+      Load_VirtualLeaderboardDefAsset(vlbDef);
       varVirtualLeaderboardDef = pVVar2;
-      if (puVar4 != (uchar *)0x0) {
-        *(VirtualLeaderboardDef **)puVar4 = *ppVVar3;
+      if (puVar3 != (uchar *)0x0) {
+        *(VirtualLeaderboardDef **)puVar3 = *vlbDef;
       }
       if (pVVar1 == (VirtualLeaderboardDef *)0xffffffffffffffff) {
         DB_PopSharedData();
@@ -15706,7 +15708,7 @@ void __cdecl Postload_VirtualLeaderboardDefPtrStream(DBStreamStart param_1,ulong
     }
 LAB_14078ef85:
     DB_PopStreamPos();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varVirtualLeaderboardDefPtr = (VirtualLeaderboardDef **)g_streamPosGlob.pos;
   } while( true );
 }
@@ -15716,10 +15718,10 @@ LAB_14078ef85:
 // global varParticleScriptedInputNodeEmitterDisable 148db4588 HighGlobal ParticleScriptedInputNodeEmitterDisable * (8)
 
 void __cdecl
-Postload_ParticleScriptedInputNodeEmitterDisableArray(DBStreamStart param_1,ulong64 param_2)
+Postload_ParticleScriptedInputNodeEmitterDisableArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Postload_Stream(param_1,varParticleScriptedInputNodeEmitterDisable,param_2 << 4);
+  Postload_Stream(streamStart,varParticleScriptedInputNodeEmitterDisable,count << 4);
   return;
 }
 
@@ -15739,10 +15741,10 @@ RumbleGraph ** __cdecl AllocPostload_RumbleGraphPtr(void)
 // 14079B0C0  Preload_XAnimCurveControlPoint  (db_generated/load/impl/archive_impl_xanim_curve_db.h:1289)
 // global varXAnimCurveControlPoint 148db4748 HighGlobal XAnimCurveControlPoint * (8)
 
-void __cdecl Preload_XAnimCurveControlPoint(DBStreamStart param_1)
+void __cdecl Preload_XAnimCurveControlPoint(DBStreamStart streamStart)
 
 {
-  Load_Stream(param_1,varXAnimCurveControlPoint,0xc);
+  Load_Stream(streamStart,varXAnimCurveControlPoint,0xc);
   return;
 }
 
@@ -15762,26 +15764,26 @@ void __cdecl Preload_XAnimCurveControlPoint(DBStreamStart param_1)
 // ptradd PTRSUB 148db4658 40 1
 // ptradd PTRSUB 148db4658 48 1
 
-void __cdecl Postload_BlendSpace2DDefStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_BlendSpace2DDefStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  BlendSpace2DAnimEntry *pBVar1;
-  uint *puVar2;
-  char **ppcVar3;
-  XAnimParts **ppXVar4;
-  BlendSpace2DAnimEntry *pBVar5;
-  BlendSpace2DDef *pBVar6;
-  BlendSpace2DAnimEntry *pBVar7;
-  uint *puVar8;
-  ulonglong uVar9;
+  BlendSpace2DAnimEntry *ptr;
+  uint *puVar1;
+  char **ppcVar2;
+  XAnimParts **ppXVar3;
+  BlendSpace2DAnimEntry *pBVar4;
+  BlendSpace2DDef *pBVar5;
+  BlendSpace2DAnimEntry *pBVar6;
+  uint *puVar7;
+  ulonglong uVar8;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_bg_blendspace2d_db.h"
                        ,0x50c,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     DB_PatchMem_PostLoad_PushAsset(0x5d,varBlendSpace2DDef);
@@ -15796,78 +15798,78 @@ void __cdecl Postload_BlendSpace2DDefStream(DBStreamStart param_1,ulong64 param_
     DB_CheckCanIncStreamPos(0x40);
     g_streamPosGlob.pos = g_streamPosGlob.pos + 0x40;
     DB_PushStreamPos(8);
-    ppcVar3 = varXString;
+    ppcVar2 = varXString;
     varXString = &varBlendSpace2DDef->name;
     Postload_XString(NotAtStart);
-    pBVar6 = varBlendSpace2DDef;
-    pBVar7 = varBlendSpace2DDef->animEntries;
-    varXString = ppcVar3;
-    if (pBVar7 != (BlendSpace2DAnimEntry *)0x0) {
-      if (pBVar7 == (BlendSpace2DAnimEntry *)0xffffffffffffffff) {
+    pBVar5 = varBlendSpace2DDef;
+    pBVar6 = varBlendSpace2DDef->animEntries;
+    varXString = ppcVar2;
+    if (pBVar6 != (BlendSpace2DAnimEntry *)0x0) {
+      if (pBVar6 == (BlendSpace2DAnimEntry *)0xffffffffffffffff) {
         DB_PushSharedData();
       }
-      else if (pBVar7 != (BlendSpace2DAnimEntry *)0xfffffffffffffffe) {
-        pBVar7 = DB_ResolvePackedOffsetAddress((ulong64)pBVar7);
-        pBVar6->animEntries = pBVar7;
+      else if (pBVar6 != (BlendSpace2DAnimEntry *)0xfffffffffffffffe) {
+        pBVar6 = DB_ResolvePackedOffsetAddress((ulong64)pBVar6);
+        pBVar5->animEntries = pBVar6;
         goto LAB_14078359c;
       }
-      pBVar5 = varBlendSpace2DAnimEntry;
+      pBVar4 = varBlendSpace2DAnimEntry;
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      pBVar6->animEntries = (BlendSpace2DAnimEntry *)g_streamPosGlob.pos;
+      pBVar5->animEntries = (BlendSpace2DAnimEntry *)g_streamPosGlob.pos;
       varBlendSpace2DAnimEntry = (BlendSpace2DAnimEntry *)g_streamPosGlob.pos;
-      uVar9 = (ulonglong)varBlendSpace2DDef->numAnimEntries;
-      pBVar1 = (BlendSpace2DAnimEntry *)g_streamPosGlob.pos;
-      if (uVar9 != 0) {
-        if (0x7fffffff < uVar9 << 4) {
+      uVar8 = (ulonglong)varBlendSpace2DDef->numAnimEntries;
+      ptr = (BlendSpace2DAnimEntry *)g_streamPosGlob.pos;
+      if (uVar8 != 0) {
+        if (0x7fffffff < uVar8 << 4) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_preload_inline.h",
                              0x62,ASSERT_TYPE_ASSERT,"(size <= 2147483647i32)","%s");
         }
-        DB_IncStreamPos(uVar9 << 4);
-        pBVar1 = varBlendSpace2DAnimEntry;
+        DB_IncStreamPos(uVar8 << 4);
+        ptr = varBlendSpace2DAnimEntry;
       }
-      for (; uVar9 != 0; uVar9 = uVar9 - 1) {
-        varBlendSpace2DAnimEntry = pBVar1;
-        if (pBVar1 == (BlendSpace2DAnimEntry *)g_streamPosGlob.pos) {
-          DB_PatchMem_ValidatePostloadStream(NotAtStart,pBVar1,0x10);
+      for (; uVar8 != 0; uVar8 = uVar8 - 1) {
+        varBlendSpace2DAnimEntry = ptr;
+        if (ptr == (BlendSpace2DAnimEntry *)g_streamPosGlob.pos) {
+          DB_PatchMem_ValidatePostloadStream(NotAtStart,ptr,0x10);
         }
-        ppXVar4 = varXAnimPartsPtr;
+        ppXVar3 = varXAnimPartsPtr;
         varXAnimPartsPtr = &varBlendSpace2DAnimEntry->anim;
         Postload_XAnimPartsPtr(NotAtStart);
-        varXAnimPartsPtr = ppXVar4;
-        pBVar1 = pBVar1 + 1;
+        varXAnimPartsPtr = ppXVar3;
+        ptr = ptr + 1;
       }
-      varBlendSpace2DAnimEntry = pBVar5;
-      if (pBVar7 == (BlendSpace2DAnimEntry *)0xffffffffffffffff) {
+      varBlendSpace2DAnimEntry = pBVar4;
+      if (pBVar6 == (BlendSpace2DAnimEntry *)0xffffffffffffffff) {
         DB_PopSharedData();
       }
     }
 LAB_14078359c:
-    pBVar6 = varBlendSpace2DDef;
-    puVar8 = varBlendSpace2DDef->triangleCoords;
-    if (puVar8 != (uint *)0x0) {
-      if (puVar8 == (uint *)0xffffffffffffffff) {
+    pBVar5 = varBlendSpace2DDef;
+    puVar7 = varBlendSpace2DDef->triangleCoords;
+    if (puVar7 != (uint *)0x0) {
+      if (puVar7 == (uint *)0xffffffffffffffff) {
         DB_PushSharedData();
       }
-      else if (puVar8 != (uint *)0xfffffffffffffffe) {
-        puVar8 = DB_ResolvePackedOffsetAddress((ulong64)puVar8);
-        pBVar6->triangleCoords = puVar8;
+      else if (puVar7 != (uint *)0xfffffffffffffffe) {
+        puVar7 = DB_ResolvePackedOffsetAddress((ulong64)puVar7);
+        pBVar5->triangleCoords = puVar7;
         goto LAB_140783605;
       }
-      puVar2 = varuint;
+      puVar1 = varuint;
       varuint = AllocPostload_uint();
-      pBVar6->triangleCoords = varuint;
+      pBVar5->triangleCoords = varuint;
       Postload_uintArray(AtStart,(ulonglong)varBlendSpace2DDef->numTriangleCoords);
-      varuint = puVar2;
-      if (puVar8 == (uint *)0xffffffffffffffff) {
+      varuint = puVar1;
+      if (puVar7 == (uint *)0xffffffffffffffff) {
         DB_PopSharedData();
       }
     }
 LAB_140783605:
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varBlendSpace2DDef = (BlendSpace2DDef *)g_streamPosGlob.pos;
   } while( true );
 }
@@ -15878,12 +15880,12 @@ LAB_140783605:
 // global varXString 148db2610 HighGlobal char * * (8)
 // ptradd PTRSUB 148db4840 0 1
 
-void __cdecl Preload_LbVrColumnDef(DBStreamStart param_1)
+void __cdecl Preload_LbVrColumnDef(DBStreamStart streamStart)
 
 {
   char **ppcVar1;
   
-  Load_Stream(param_1,varLbVrColumnDef,0x18);
+  Load_Stream(streamStart,varLbVrColumnDef,0x18);
   ppcVar1 = varXString;
   varXString = &varLbVrColumnDef->name;
   Preload_XString(NotAtStart);
@@ -15895,14 +15897,14 @@ void __cdecl Preload_LbVrColumnDef(DBStreamStart param_1)
 // 14078A8C0  Postload_RumbleGraphPtrArray  (db_generated/load/impl/archive_impl_rumble_db.h:1297)
 // global varRumbleGraphPtr 148db4688 HighGlobal RumbleGraph * * (8)
 
-void __cdecl Postload_RumbleGraphPtrArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_RumbleGraphPtrArray(DBStreamStart streamStart,ulong64 count)
 
 {
   RumbleGraph **ppRVar1;
   
-  Postload_Stream(param_1,varRumbleGraphPtr,param_2 * 8);
+  Postload_Stream(streamStart,varRumbleGraphPtr,count * 8);
   ppRVar1 = varRumbleGraphPtr;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     varRumbleGraphPtr = ppRVar1;
     Postload_RumbleGraphPtr(NotAtStart);
     ppRVar1 = ppRVar1 + 1;
@@ -15916,23 +15918,23 @@ void __cdecl Postload_RumbleGraphPtrArray(DBStreamStart param_1,ulong64 param_2)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 // global varBlendSpace2DDef 148db4658 HighGlobal BlendSpace2DDef * (8)
 
-void __cdecl Postload_BlendSpace2DDefPtr(DBStreamStart param_1)
+void __cdecl Postload_BlendSpace2DDefPtr(DBStreamStart streamStart)
 
 {
   BlendSpace2DDef *pBVar1;
   BlendSpace2DDef *pBVar2;
-  BlendSpace2DDef **ppBVar3;
-  uchar *puVar4;
+  BlendSpace2DDef **blendSpace2DDef;
+  uchar *puVar3;
   
-  puVar4 = (uchar *)0x0;
-  if (param_1 != (varBlendSpace2DDefPtr != (BlendSpace2DDef **)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varBlendSpace2DDefPtr,8);
+  puVar3 = (uchar *)0x0;
+  if (streamStart != (varBlendSpace2DDefPtr != (BlendSpace2DDef **)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varBlendSpace2DDefPtr,8);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(8);
   }
   DB_PushStreamPos(2);
-  ppBVar3 = varBlendSpace2DDefPtr;
+  blendSpace2DDef = varBlendSpace2DDefPtr;
   pBVar1 = *varBlendSpace2DDefPtr;
   if (pBVar1 != (BlendSpace2DDef *)0x0) {
     if (pBVar1 == (BlendSpace2DDef *)0xffffffffffffffff) {
@@ -15946,16 +15948,16 @@ void __cdecl Postload_BlendSpace2DDefPtr(DBStreamStart param_1)
     pBVar2 = varBlendSpace2DDef;
     DB_PatchMem_FixStreamAlignment(7);
     DB_CheckCanIncStreamPos(0);
-    *ppBVar3 = (BlendSpace2DDef *)g_streamPosGlob.pos;
+    *blendSpace2DDef = (BlendSpace2DDef *)g_streamPosGlob.pos;
     varBlendSpace2DDef = (BlendSpace2DDef *)g_streamPosGlob.pos;
     if (pBVar1 == (BlendSpace2DDef *)0xfffffffffffffffd) {
-      puVar4 = DB_InsertPointer();
+      puVar3 = DB_InsertPointer();
     }
     Postload_BlendSpace2DDef(AtStart);
-    Load_BlendSpace2DDefAsset(ppBVar3);
+    Load_BlendSpace2DDefAsset(blendSpace2DDef);
     varBlendSpace2DDef = pBVar2;
-    if (puVar4 != (uchar *)0x0) {
-      *(BlendSpace2DDef **)puVar4 = *ppBVar3;
+    if (puVar3 != (uchar *)0x0) {
+      *(BlendSpace2DDef **)puVar3 = *blendSpace2DDef;
     }
     if (pBVar1 == (BlendSpace2DDef *)0xffffffffffffffff) {
       DB_PopSharedData();
@@ -15985,16 +15987,16 @@ ScriptFile * __cdecl AllocPostload_ScriptFile(void)
 // ptradd PTRADD 14c89a340 16 1
 
 void __cdecl
-Postload_ParticleScriptedInputNodeEmitterDisableStream(DBStreamStart param_1,ulong64 param_2)
+Postload_ParticleScriptedInputNodeEmitterDisableStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_particlescriptedinputdb.h"
                        ,0x51e,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varParticleScriptedInputNodeEmitterDisable !=
@@ -16004,7 +16006,7 @@ Postload_ParticleScriptedInputNodeEmitterDisableStream(DBStreamStart param_1,ulo
     if (g_streamPosGlob.pos == (uchar *)0x0) break;
     DB_CheckCanIncStreamPos(0x10);
     g_streamPosGlob.pos = g_streamPosGlob.pos + 0x10;
-    param_2 = param_2 - 1;
+    count = count - 1;
     varParticleScriptedInputNodeEmitterDisable =
          (ParticleScriptedInputNodeEmitterDisable *)g_streamPosGlob.pos;
   }
@@ -16029,14 +16031,14 @@ ScriptBundle * __cdecl AllocPreload_ScriptBundle(void)
 // 14078C3A0  Postload_ScriptFileArray  (db_generated/load/impl/archive_impl_script_db.h:1318)
 // global varScriptFile 148db45d0 HighGlobal ScriptFile * (8)
 
-void __cdecl Postload_ScriptFileArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_ScriptFileArray(DBStreamStart streamStart,ulong64 count)
 
 {
   ScriptFile *pSVar1;
   
-  Postload_Stream(param_1,varScriptFile,param_2 * 0x28);
+  Postload_Stream(streamStart,varScriptFile,count * 0x28);
   pSVar1 = varScriptFile;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     varScriptFile = pSVar1;
     Postload_ScriptFile(NotAtStart);
     pSVar1 = pSVar1 + 1;
@@ -16065,22 +16067,22 @@ HudOutlineDef * __cdecl AllocLoad_HudOutlineDef(void)
 // ptradd PTRADD 14c89a340 8 1
 // ptradd PTRSUB 148db4680 0 1
 
-void __cdecl Postload_RumbleGraphPtrStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_RumbleGraphPtrStream(DBStreamStart streamStart,ulong64 count)
 
 {
   RumbleGraph *pRVar1;
   char **ppcVar2;
   RumbleGraph *pRVar3;
-  RumbleGraph **ppRVar4;
-  uchar *puVar5;
+  RumbleGraph **rumbleGraph;
+  uchar *puVar4;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_rumble_db.h"
                        ,0x529,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varRumbleGraphPtr != (RumbleGraph **)g_streamPosGlob.pos) {
@@ -16094,7 +16096,7 @@ void __cdecl Postload_RumbleGraphPtrStream(DBStreamStart param_1,ulong64 param_2
     DB_CheckCanIncStreamPos(8);
     g_streamPosGlob.pos = g_streamPosGlob.pos + 8;
     DB_PushStreamPos(2);
-    ppRVar4 = varRumbleGraphPtr;
+    rumbleGraph = varRumbleGraphPtr;
     pRVar1 = *varRumbleGraphPtr;
     if (pRVar1 != (RumbleGraph *)0x0) {
       if (pRVar1 == (RumbleGraph *)0xffffffffffffffff) {
@@ -16108,11 +16110,11 @@ void __cdecl Postload_RumbleGraphPtrStream(DBStreamStart param_1,ulong64 param_2
       pRVar3 = varRumbleGraph;
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      puVar5 = (uchar *)0x0;
-      *ppRVar4 = (RumbleGraph *)g_streamPosGlob.pos;
+      puVar4 = (uchar *)0x0;
+      *rumbleGraph = (RumbleGraph *)g_streamPosGlob.pos;
       varRumbleGraph = (RumbleGraph *)g_streamPosGlob.pos;
       if (pRVar1 == (RumbleGraph *)0xfffffffffffffffd) {
-        puVar5 = DB_InsertPointer();
+        puVar4 = DB_InsertPointer();
       }
       DB_PatchMem_PostLoad_PushAsset(0x48,varRumbleGraph);
       if (varRumbleGraph != (RumbleGraph *)g_streamPosGlob.pos) {
@@ -16126,10 +16128,10 @@ void __cdecl Postload_RumbleGraphPtrStream(DBStreamStart param_1,ulong64 param_2
       varXString = ppcVar2;
       DB_PopStreamPos();
       DB_PatchMem_PopAsset();
-      Load_RumbleGraphAsset(ppRVar4);
+      Load_RumbleGraphAsset(rumbleGraph);
       varRumbleGraph = pRVar3;
-      if (puVar5 != (uchar *)0x0) {
-        *(RumbleGraph **)puVar5 = *ppRVar4;
+      if (puVar4 != (uchar *)0x0) {
+        *(RumbleGraph **)puVar4 = *rumbleGraph;
       }
       if (pRVar1 == (RumbleGraph *)0xffffffffffffffff) {
         DB_PopSharedData();
@@ -16137,7 +16139,7 @@ void __cdecl Postload_RumbleGraphPtrStream(DBStreamStart param_1,ulong64 param_2
     }
 LAB_14078ab29:
     DB_PopStreamPos();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varRumbleGraphPtr = (RumbleGraph **)g_streamPosGlob.pos;
   } while( true );
 }
@@ -16152,7 +16154,7 @@ LAB_14078ab29:
 // ptradd PTRSUB 148db4590 0 1
 // ptradd PTRSUB 148db4590 0 1
 
-void __cdecl Postload_ParticleScriptedInputNodeDef(DBStreamStart param_1)
+void __cdecl Postload_ParticleScriptedInputNodeDef(DBStreamStart streamStart)
 
 {
   ParticleScriptedInputNodeKVP *pPVar1;
@@ -16161,7 +16163,7 @@ void __cdecl Postload_ParticleScriptedInputNodeDef(DBStreamStart param_1)
   pPVar2 = varParticleScriptedInputNodeEmitterDisable;
   pPVar1 = varParticleScriptedInputNodeKVP;
   if ((varParticleScriptedInputNodeDef->nodeBase).m_type == PARTICLE_SCRIPTED_INPUT_NODE_KVP) {
-    if (param_1 == AtStart) {
+    if (streamStart == AtStart) {
       varParticleScriptedInputNodeKVP = &varParticleScriptedInputNodeDef->KVP;
       if (varParticleScriptedInputNodeDef != (ParticleScriptedInputNodeDef *)g_streamPosGlob.pos) {
         DB_PatchMem_ValidatePostloadStream(AtStart,varParticleScriptedInputNodeDef,0x20);
@@ -16172,7 +16174,7 @@ void __cdecl Postload_ParticleScriptedInputNodeDef(DBStreamStart param_1)
     }
   }
   else if (((varParticleScriptedInputNodeDef->nodeBase).m_type ==
-            PARTICLE_SCRIPTED_INPUT_NODE_EMITTER_DISABLE) && (param_1 == AtStart)) {
+            PARTICLE_SCRIPTED_INPUT_NODE_EMITTER_DISABLE) && (streamStart == AtStart)) {
     varParticleScriptedInputNodeEmitterDisable = &varParticleScriptedInputNodeDef->emitterDisable;
     Postload_ParticleScriptedInputNodeEmitterDisable(AtStart);
   }
@@ -16205,19 +16207,19 @@ SpaceshipTargetDef ** __cdecl AllocLoad_SpaceshipTargetDefPtr(void)
 // ptradd PTRSUB 148db47d0 32 1
 // ptradd PTRSUB 148db47d0 24 1
 
-void __cdecl Preload_ScriptBundleArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_ScriptBundleArray(DBStreamStart streamStart,ulong64 count)
 
 {
   char *pcVar1;
   char **ppcVar2;
   int *piVar3;
-  ScriptBundle *pSVar4;
+  ScriptBundle *data;
   
-  Load_Stream(param_1,varScriptBundle,param_2 * 0x28);
-  pSVar4 = varScriptBundle;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varScriptBundle = pSVar4;
-    DB_PatchMem_PushAsset(0x5c,pSVar4);
+  Load_Stream(streamStart,varScriptBundle,count * 0x28);
+  data = varScriptBundle;
+  for (; count != 0; count = count - 1) {
+    varScriptBundle = data;
+    DB_PatchMem_PushAsset(0x5c,data);
     Load_Stream(NotAtStart,varScriptBundle,0x28);
     DB_PushStreamPos(8);
     ppcVar2 = varXString;
@@ -16240,7 +16242,7 @@ void __cdecl Preload_ScriptBundleArray(DBStreamStart param_1,ulong64 param_2)
     varScriptBundleAlign = piVar3;
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    pSVar4 = pSVar4 + 1;
+    data = data + 1;
   }
   return;
 }
@@ -16251,25 +16253,25 @@ void __cdecl Preload_ScriptBundleArray(DBStreamStart param_1,ulong64 param_2)
 // global varSpaceshipTargetDef 148db4720 HighGlobal SpaceshipTargetDef * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Load_SpaceshipTargetDefPtrArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_SpaceshipTargetDefPtrArray(DBStreamStart streamStart,ulong64 count)
 
 {
   SpaceshipTargetDef *pSVar1;
   SpaceshipTargetDef *pSVar2;
-  SpaceshipTargetDef **ppSVar3;
-  uchar *puVar4;
-  SpaceshipTargetDef **ppSVar5;
+  SpaceshipTargetDef **spaceshipTargetDef;
+  uchar *puVar3;
+  SpaceshipTargetDef **ptr;
   
-  Load_Stream(param_1,varSpaceshipTargetDefPtr,param_2 * 8);
-  ppSVar5 = varSpaceshipTargetDefPtr;
+  Load_Stream(streamStart,varSpaceshipTargetDefPtr,count * 8);
+  ptr = varSpaceshipTargetDefPtr;
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
-    varSpaceshipTargetDefPtr = ppSVar5;
-    Load_Stream(NotAtStart,ppSVar5,8);
+    varSpaceshipTargetDefPtr = ptr;
+    Load_Stream(NotAtStart,ptr,8);
     DB_PushStreamPos(1);
-    ppSVar3 = varSpaceshipTargetDefPtr;
+    spaceshipTargetDef = varSpaceshipTargetDefPtr;
     pSVar1 = *varSpaceshipTargetDefPtr;
     if (pSVar1 != (SpaceshipTargetDef *)0x0) {
       if (pSVar1 == (SpaceshipTargetDef *)0xffffffffffffffff) {
@@ -16283,17 +16285,17 @@ void __cdecl Load_SpaceshipTargetDefPtrArray(DBStreamStart param_1,ulong64 param
       pSVar2 = varSpaceshipTargetDef;
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      puVar4 = (uchar *)0x0;
-      *ppSVar3 = (SpaceshipTargetDef *)g_streamPosGlob.pos;
+      puVar3 = (uchar *)0x0;
+      *spaceshipTargetDef = (SpaceshipTargetDef *)g_streamPosGlob.pos;
       varSpaceshipTargetDef = (SpaceshipTargetDef *)g_streamPosGlob.pos;
       if (pSVar1 == (SpaceshipTargetDef *)0xfffffffffffffffd) {
-        puVar4 = DB_InsertPointer();
+        puVar3 = DB_InsertPointer();
       }
       Load_SpaceshipTargetDef(AtStart);
-      Load_SpaceshipTargetDefAsset(ppSVar3);
+      Load_SpaceshipTargetDefAsset(spaceshipTargetDef);
       varSpaceshipTargetDef = pSVar2;
-      if (puVar4 != (uchar *)0x0) {
-        *(SpaceshipTargetDef **)puVar4 = *ppSVar3;
+      if (puVar3 != (uchar *)0x0) {
+        *(SpaceshipTargetDef **)puVar3 = *spaceshipTargetDef;
       }
       if (pSVar1 == (SpaceshipTargetDef *)0xffffffffffffffff) {
         DB_PopSharedData();
@@ -16301,8 +16303,8 @@ void __cdecl Load_SpaceshipTargetDefPtrArray(DBStreamStart param_1,ulong64 param
     }
 LAB_14077d486:
     DB_PopStreamPos();
-    ppSVar5 = ppSVar5 + 1;
-    param_2 = param_2 - 1;
+    ptr = ptr + 1;
+    count = count - 1;
   } while( true );
 }
 
@@ -16312,17 +16314,17 @@ LAB_14077d486:
 // global varXString 148db2610 HighGlobal char * * (8)
 // ptradd PTRSUB 148db46c0 0 1
 
-void __cdecl Load_HudOutlineDefArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_HudOutlineDefArray(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
-  HudOutlineDef *pHVar2;
+  HudOutlineDef *data;
   
-  Load_Stream(param_1,varHudOutlineDef,param_2 * 0x60);
-  pHVar2 = varHudOutlineDef;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varHudOutlineDef = pHVar2;
-    DB_PatchMem_PushAsset(0x45,pHVar2);
+  Load_Stream(streamStart,varHudOutlineDef,count * 0x60);
+  data = varHudOutlineDef;
+  for (; count != 0; count = count - 1) {
+    varHudOutlineDef = data;
+    DB_PatchMem_PushAsset(0x45,data);
     Load_Stream(NotAtStart,varHudOutlineDef,0x60);
     DB_PushStreamPos(8);
     ppcVar1 = varXString;
@@ -16331,7 +16333,7 @@ void __cdecl Load_HudOutlineDefArray(DBStreamStart param_1,ulong64 param_2)
     varXString = ppcVar1;
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    pHVar2 = pHVar2 + 1;
+    data = data + 1;
   }
   return;
 }
@@ -16348,17 +16350,17 @@ void __cdecl Load_HudOutlineDefArray(DBStreamStart param_1,ulong64 param_2)
 // ptradd PTRSUB 148db4690 32 1
 // ptradd PTRSUB 148db4690 40 1
 
-void __cdecl Postload_RumbleInfo(DBStreamStart param_1)
+void __cdecl Postload_RumbleInfo(DBStreamStart streamStart)
 
 {
   char **ppcVar1;
   RumbleGraph **ppRVar2;
   
   DB_PatchMem_PostLoad_PushAsset(0x47,varRumbleInfo);
-  if (param_1 != (varRumbleInfo != (RumbleInfo *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varRumbleInfo,0x38);
+  if (streamStart != (varRumbleInfo != (RumbleInfo *)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varRumbleInfo,0x38);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(0x38);
   }
   DB_PushStreamPos(8);
@@ -16395,7 +16397,7 @@ void __cdecl Postload_RumbleInfo(DBStreamStart param_1)
 // ptradd PTRSUB 148db45d0 32 1
 // ptradd PTRSUB 148db45d0 16 1
 
-void __cdecl Postload_ScriptFileStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_ScriptFileStream(DBStreamStart streamStart,ulong64 count)
 
 {
   uchar *puVar1;
@@ -16403,13 +16405,13 @@ void __cdecl Postload_ScriptFileStream(DBStreamStart param_1,ulong64 param_2)
   char **ppcVar3;
   ScriptFile *pSVar4;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_script_db.h"
                        ,0x53e,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     DB_PatchMem_PostLoad_PushAsset(0x30,varScriptFile);
@@ -16446,7 +16448,7 @@ void __cdecl Postload_ScriptFileStream(DBStreamStart param_1,ulong64 param_2)
     DB_PopStreamPos();
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varScriptFile = (ScriptFile *)g_streamPosGlob.pos;
   }
                     /* WARNING: Subroutine does not return */
@@ -16479,15 +16481,15 @@ LeaderboardDef ** __cdecl AllocLoad_LeaderboardDefPtr(void)
 // ptradd PTRSUB 148db47d0 32 1
 // ptradd PTRSUB 148db47d0 24 1
 
-void __cdecl Preload_ScriptBundleStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_ScriptBundleStream(DBStreamStart streamStart,ulong64 count)
 
 {
   char *pcVar1;
   char **ppcVar2;
   int *piVar3;
   
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       DB_PatchMem_PushAsset(0x5c,varScriptBundle);
       Load_Stream(AtStart,varScriptBundle,0x28);
       DB_PushStreamPos(8);
@@ -16526,26 +16528,26 @@ void __cdecl Preload_ScriptBundleStream(DBStreamStart param_1,ulong64 param_2)
 // global varSpaceshipTargetDef 148db4720 HighGlobal SpaceshipTargetDef * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Load_SpaceshipTargetDefPtrStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_SpaceshipTargetDefPtrStream(DBStreamStart streamStart,ulong64 count)
 
 {
   SpaceshipTargetDef *pSVar1;
   SpaceshipTargetDef *pSVar2;
-  SpaceshipTargetDef **ppSVar3;
-  uchar *puVar4;
+  SpaceshipTargetDef **spaceshipTargetDef;
+  uchar *puVar3;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_bg_spaceshiptarget_db.h"
                        ,0x54a,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     Load_Stream(AtStart,varSpaceshipTargetDefPtr,8);
     DB_PushStreamPos(1);
-    ppSVar3 = varSpaceshipTargetDefPtr;
+    spaceshipTargetDef = varSpaceshipTargetDefPtr;
     pSVar1 = *varSpaceshipTargetDefPtr;
     if (pSVar1 != (SpaceshipTargetDef *)0x0) {
       if (pSVar1 == (SpaceshipTargetDef *)0xffffffffffffffff) {
@@ -16559,17 +16561,17 @@ void __cdecl Load_SpaceshipTargetDefPtrStream(DBStreamStart param_1,ulong64 para
       pSVar2 = varSpaceshipTargetDef;
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      puVar4 = (uchar *)0x0;
-      *ppSVar3 = (SpaceshipTargetDef *)g_streamPosGlob.pos;
+      puVar3 = (uchar *)0x0;
+      *spaceshipTargetDef = (SpaceshipTargetDef *)g_streamPosGlob.pos;
       varSpaceshipTargetDef = (SpaceshipTargetDef *)g_streamPosGlob.pos;
       if (pSVar1 == (SpaceshipTargetDef *)0xfffffffffffffffd) {
-        puVar4 = DB_InsertPointer();
+        puVar3 = DB_InsertPointer();
       }
       Load_SpaceshipTargetDef(AtStart);
-      Load_SpaceshipTargetDefAsset(ppSVar3);
+      Load_SpaceshipTargetDefAsset(spaceshipTargetDef);
       varSpaceshipTargetDef = pSVar2;
-      if (puVar4 != (uchar *)0x0) {
-        *(SpaceshipTargetDef **)puVar4 = *ppSVar3;
+      if (puVar3 != (uchar *)0x0) {
+        *(SpaceshipTargetDef **)puVar3 = *spaceshipTargetDef;
       }
       if (pSVar1 == (SpaceshipTargetDef *)0xffffffffffffffff) {
         DB_PopSharedData();
@@ -16577,7 +16579,7 @@ void __cdecl Load_SpaceshipTargetDefPtrStream(DBStreamStart param_1,ulong64 para
     }
 LAB_14077d633:
     DB_PopStreamPos();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varSpaceshipTargetDefPtr = (SpaceshipTargetDef **)g_streamPosGlob.pos;
   } while( true );
 }
@@ -16588,23 +16590,23 @@ LAB_14077d633:
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 // global varScriptFile 148db45d0 HighGlobal ScriptFile * (8)
 
-void __cdecl Postload_ScriptFilePtr(DBStreamStart param_1)
+void __cdecl Postload_ScriptFilePtr(DBStreamStart streamStart)
 
 {
   ScriptFile *pSVar1;
   ScriptFile *pSVar2;
-  ScriptFile **ppSVar3;
-  uchar *puVar4;
+  ScriptFile **scriptfile;
+  uchar *puVar3;
   
-  puVar4 = (uchar *)0x0;
-  if (param_1 != (varScriptFilePtr != (ScriptFile **)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varScriptFilePtr,8);
+  puVar3 = (uchar *)0x0;
+  if (streamStart != (varScriptFilePtr != (ScriptFile **)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varScriptFilePtr,8);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(8);
   }
   DB_PushStreamPos(2);
-  ppSVar3 = varScriptFilePtr;
+  scriptfile = varScriptFilePtr;
   pSVar1 = *varScriptFilePtr;
   if (pSVar1 != (ScriptFile *)0x0) {
     if (pSVar1 == (ScriptFile *)0xffffffffffffffff) {
@@ -16618,16 +16620,16 @@ void __cdecl Postload_ScriptFilePtr(DBStreamStart param_1)
     pSVar2 = varScriptFile;
     DB_PatchMem_FixStreamAlignment(7);
     DB_CheckCanIncStreamPos(0);
-    *ppSVar3 = (ScriptFile *)g_streamPosGlob.pos;
+    *scriptfile = (ScriptFile *)g_streamPosGlob.pos;
     varScriptFile = (ScriptFile *)g_streamPosGlob.pos;
     if (pSVar1 == (ScriptFile *)0xfffffffffffffffd) {
-      puVar4 = DB_InsertPointer();
+      puVar3 = DB_InsertPointer();
     }
     Postload_ScriptFile(AtStart);
-    Load_ScriptFileAsset(ppSVar3);
+    Load_ScriptFileAsset(scriptfile);
     varScriptFile = pSVar2;
-    if (puVar4 != (uchar *)0x0) {
-      *(ScriptFile **)puVar4 = *ppSVar3;
+    if (puVar3 != (uchar *)0x0) {
+      *(ScriptFile **)puVar3 = *scriptfile;
     }
     if (pSVar1 == (ScriptFile *)0xffffffffffffffff) {
       DB_PopSharedData();
@@ -16645,13 +16647,13 @@ LAB_14078c504:
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 // ptradd PTRSUB 148db46c0 0 1
 
-void __cdecl Load_HudOutlineDefStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_HudOutlineDefStream(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
   
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       DB_PatchMem_PushAsset(0x45,varHudOutlineDef);
       Load_Stream(AtStart,varHudOutlineDef,0x60);
       DB_PushStreamPos(8);
@@ -16676,25 +16678,25 @@ void __cdecl Load_HudOutlineDefStream(DBStreamStart param_1,ulong64 param_2)
 // global varLeaderboardDef 148db4520 HighGlobal LeaderboardDef * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Load_LeaderboardDefPtrArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_LeaderboardDefPtrArray(DBStreamStart streamStart,ulong64 count)
 
 {
   LeaderboardDef *pLVar1;
   LeaderboardDef *pLVar2;
-  LeaderboardDef **ppLVar3;
-  uchar *puVar4;
-  LeaderboardDef **ppLVar5;
+  LeaderboardDef **leaderboardDef;
+  uchar *puVar3;
+  LeaderboardDef **ptr;
   
-  Load_Stream(param_1,varLeaderboardDefPtr,param_2 * 8);
-  ppLVar5 = varLeaderboardDefPtr;
+  Load_Stream(streamStart,varLeaderboardDefPtr,count * 8);
+  ptr = varLeaderboardDefPtr;
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
-    varLeaderboardDefPtr = ppLVar5;
-    Load_Stream(NotAtStart,ppLVar5,8);
+    varLeaderboardDefPtr = ptr;
+    Load_Stream(NotAtStart,ptr,8);
     DB_PushStreamPos(1);
-    ppLVar3 = varLeaderboardDefPtr;
+    leaderboardDef = varLeaderboardDefPtr;
     pLVar1 = *varLeaderboardDefPtr;
     if (pLVar1 != (LeaderboardDef *)0x0) {
       if (pLVar1 == (LeaderboardDef *)0xffffffffffffffff) {
@@ -16708,17 +16710,17 @@ void __cdecl Load_LeaderboardDefPtrArray(DBStreamStart param_1,ulong64 param_2)
       pLVar2 = varLeaderboardDef;
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      puVar4 = (uchar *)0x0;
-      *ppLVar3 = (LeaderboardDef *)g_streamPosGlob.pos;
+      puVar3 = (uchar *)0x0;
+      *leaderboardDef = (LeaderboardDef *)g_streamPosGlob.pos;
       varLeaderboardDef = (LeaderboardDef *)g_streamPosGlob.pos;
       if (pLVar1 == (LeaderboardDef *)0xfffffffffffffffd) {
-        puVar4 = DB_InsertPointer();
+        puVar3 = DB_InsertPointer();
       }
       Load_LeaderboardDef(AtStart);
-      Load_LeaderboardDefAsset(ppLVar3);
+      Load_LeaderboardDefAsset(leaderboardDef);
       varLeaderboardDef = pLVar2;
-      if (puVar4 != (uchar *)0x0) {
-        *(LeaderboardDef **)puVar4 = *ppLVar3;
+      if (puVar3 != (uchar *)0x0) {
+        *(LeaderboardDef **)puVar3 = *leaderboardDef;
       }
       if (pLVar1 == (LeaderboardDef *)0xffffffffffffffff) {
         DB_PopSharedData();
@@ -16726,8 +16728,8 @@ void __cdecl Load_LeaderboardDefPtrArray(DBStreamStart param_1,ulong64 param_2)
     }
 LAB_14076c3d6:
     DB_PopStreamPos();
-    ppLVar5 = ppLVar5 + 1;
-    param_2 = param_2 - 1;
+    ptr = ptr + 1;
+    count = count - 1;
   } while( true );
 }
 
@@ -16737,13 +16739,13 @@ LAB_14076c3d6:
 // global varScriptBundle 148db47d0 HighGlobal ScriptBundle * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Preload_ScriptBundlePtr(DBStreamStart param_1)
+void __cdecl Preload_ScriptBundlePtr(DBStreamStart streamStart)
 
 {
   ScriptBundle *pSVar1;
   ScriptBundle *pSVar2;
   
-  Load_Stream(param_1,varScriptBundlePtr,8);
+  Load_Stream(streamStart,varScriptBundlePtr,8);
   DB_PushStreamPos(2);
   pSVar1 = *varScriptBundlePtr;
   if (pSVar1 != (ScriptBundle *)0x0) {
@@ -16788,17 +16790,17 @@ XAnimCurveControlPoint * __cdecl AllocPreload_XAnimCurveControlPoint(void)
 // global varHudOutlineDef 148db46c0 HighGlobal HudOutlineDef * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Load_HudOutlineDefPtr(DBStreamStart param_1)
+void __cdecl Load_HudOutlineDefPtr(DBStreamStart streamStart)
 
 {
   HudOutlineDef *pHVar1;
   HudOutlineDef *pHVar2;
-  HudOutlineDef **ppHVar3;
-  uchar *puVar4;
+  HudOutlineDef **hudOutlineDef;
+  uchar *puVar3;
   
-  Load_Stream(param_1,varHudOutlineDefPtr,8);
+  Load_Stream(streamStart,varHudOutlineDefPtr,8);
   DB_PushStreamPos(1);
-  ppHVar3 = varHudOutlineDefPtr;
+  hudOutlineDef = varHudOutlineDefPtr;
   pHVar1 = *varHudOutlineDefPtr;
   if (pHVar1 != (HudOutlineDef *)0x0) {
     if (pHVar1 == (HudOutlineDef *)0xffffffffffffffff) {
@@ -16813,17 +16815,17 @@ void __cdecl Load_HudOutlineDefPtr(DBStreamStart param_1)
     pHVar2 = varHudOutlineDef;
     DB_PatchMem_FixStreamAlignment(7);
     DB_CheckCanIncStreamPos(0);
-    puVar4 = (uchar *)0x0;
-    *ppHVar3 = (HudOutlineDef *)g_streamPosGlob.pos;
+    puVar3 = (uchar *)0x0;
+    *hudOutlineDef = (HudOutlineDef *)g_streamPosGlob.pos;
     varHudOutlineDef = (HudOutlineDef *)g_streamPosGlob.pos;
     if (pHVar1 == (HudOutlineDef *)0xfffffffffffffffd) {
-      puVar4 = DB_InsertPointer();
+      puVar3 = DB_InsertPointer();
     }
     Load_HudOutlineDef(AtStart);
-    Load_HudOutlineDefAsset(ppHVar3);
+    Load_HudOutlineDefAsset(hudOutlineDef);
     varHudOutlineDef = pHVar2;
-    if (puVar4 != (uchar *)0x0) {
-      *(HudOutlineDef **)puVar4 = *ppHVar3;
+    if (puVar3 != (uchar *)0x0) {
+      *(HudOutlineDef **)puVar3 = *hudOutlineDef;
     }
     if (pHVar1 == (HudOutlineDef *)0xffffffffffffffff) {
       DB_PopSharedData();
@@ -16842,17 +16844,17 @@ void __cdecl Load_HudOutlineDefPtr(DBStreamStart param_1)
 // ptradd PTRSUB 148db4720 0 1
 // ptradd PTRSUB 148db4720 8 1
 
-void __cdecl Postload_SpaceshipTargetDef(DBStreamStart param_1)
+void __cdecl Postload_SpaceshipTargetDef(DBStreamStart streamStart)
 
 {
   scr_string_t *psVar1;
   char **ppcVar2;
   
   DB_PatchMem_PostLoad_PushAsset(0x46,varSpaceshipTargetDef);
-  if (param_1 != (varSpaceshipTargetDef != (SpaceshipTargetDef *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varSpaceshipTargetDef,0x88);
+  if (streamStart != (varSpaceshipTargetDef != (SpaceshipTargetDef *)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varSpaceshipTargetDef,0x88);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(0x88);
   }
   DB_PushStreamPos(8);
@@ -16885,10 +16887,10 @@ PhysicsLibrary * __cdecl AllocPreload_PhysicsLibrary(void)
 // 14079B0E0  Preload_XAnimCurveControlPointArray  (db_generated/load/impl/archive_impl_xanim_curve_db.h:1376)
 // global varXAnimCurveControlPoint 148db4748 HighGlobal XAnimCurveControlPoint * (8)
 
-void __cdecl Preload_XAnimCurveControlPointArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_XAnimCurveControlPointArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Load_Stream(param_1,varXAnimCurveControlPoint,param_2 * 0xc);
+  Load_Stream(streamStart,varXAnimCurveControlPoint,count * 0xc);
   return;
 }
 
@@ -16902,18 +16904,18 @@ void __cdecl Preload_XAnimCurveControlPointArray(DBStreamStart param_1,ulong64 p
 // ptradd PTRSUB 148db48e8 16 1
 // ptradd PTRSUB 148db48e8 12 1
 
-void __cdecl Preload_PhysicsLibraryArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_PhysicsLibraryArray(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
   char *pcVar2;
-  PhysicsLibrary *pPVar3;
+  PhysicsLibrary *data;
   
-  Load_Stream(param_1,varPhysicsLibrary,param_2 * 0x18);
-  pPVar3 = varPhysicsLibrary;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varPhysicsLibrary = pPVar3;
-    DB_PatchMem_PushAsset(0,pPVar3);
+  Load_Stream(streamStart,varPhysicsLibrary,count * 0x18);
+  data = varPhysicsLibrary;
+  for (; count != 0; count = count - 1) {
+    varPhysicsLibrary = data;
+    DB_PatchMem_PushAsset(0,data);
     Load_Stream(NotAtStart,varPhysicsLibrary,0x18);
     DB_PushStreamPos(8);
     ppcVar1 = varXString;
@@ -16930,7 +16932,7 @@ void __cdecl Preload_PhysicsLibraryArray(DBStreamStart param_1,ulong64 param_2)
     varalignHavokLibraryData_t = pcVar2;
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    pPVar3 = pPVar3 + 1;
+    data = data + 1;
   }
   return;
 }
@@ -16941,26 +16943,26 @@ void __cdecl Preload_PhysicsLibraryArray(DBStreamStart param_1,ulong64 param_2)
 // global varLeaderboardDef 148db4520 HighGlobal LeaderboardDef * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Load_LeaderboardDefPtrStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_LeaderboardDefPtrStream(DBStreamStart streamStart,ulong64 count)
 
 {
   LeaderboardDef *pLVar1;
   LeaderboardDef *pLVar2;
-  LeaderboardDef **ppLVar3;
-  uchar *puVar4;
+  LeaderboardDef **leaderboardDef;
+  uchar *puVar3;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_leaderboard_db.h"
                        ,0x564,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     Load_Stream(AtStart,varLeaderboardDefPtr,8);
     DB_PushStreamPos(1);
-    ppLVar3 = varLeaderboardDefPtr;
+    leaderboardDef = varLeaderboardDefPtr;
     pLVar1 = *varLeaderboardDefPtr;
     if (pLVar1 != (LeaderboardDef *)0x0) {
       if (pLVar1 == (LeaderboardDef *)0xffffffffffffffff) {
@@ -16974,17 +16976,17 @@ void __cdecl Load_LeaderboardDefPtrStream(DBStreamStart param_1,ulong64 param_2)
       pLVar2 = varLeaderboardDef;
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      puVar4 = (uchar *)0x0;
-      *ppLVar3 = (LeaderboardDef *)g_streamPosGlob.pos;
+      puVar3 = (uchar *)0x0;
+      *leaderboardDef = (LeaderboardDef *)g_streamPosGlob.pos;
       varLeaderboardDef = (LeaderboardDef *)g_streamPosGlob.pos;
       if (pLVar1 == (LeaderboardDef *)0xfffffffffffffffd) {
-        puVar4 = DB_InsertPointer();
+        puVar3 = DB_InsertPointer();
       }
       Load_LeaderboardDef(AtStart);
-      Load_LeaderboardDefAsset(ppLVar3);
+      Load_LeaderboardDefAsset(leaderboardDef);
       varLeaderboardDef = pLVar2;
-      if (puVar4 != (uchar *)0x0) {
-        *(LeaderboardDef **)puVar4 = *ppLVar3;
+      if (puVar3 != (uchar *)0x0) {
+        *(LeaderboardDef **)puVar3 = *leaderboardDef;
       }
       if (pLVar1 == (LeaderboardDef *)0xffffffffffffffff) {
         DB_PopSharedData();
@@ -16992,7 +16994,7 @@ void __cdecl Load_LeaderboardDefPtrStream(DBStreamStart param_1,ulong64 param_2)
     }
 LAB_14076c583:
     DB_PopStreamPos();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varLeaderboardDefPtr = (LeaderboardDef **)g_streamPosGlob.pos;
   } while( true );
 }
@@ -17037,14 +17039,14 @@ BlendSpace2DDef ** __cdecl AllocPostload_BlendSpace2DDefPtr(void)
 // 14078DD20  Postload_VectorFieldArray  (db_generated/load/impl/archive_impl_cg_vectorfield_db.h:1391)
 // global varVectorField 148db46f0 HighGlobal VectorField * (8)
 
-void __cdecl Postload_VectorFieldArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_VectorFieldArray(DBStreamStart streamStart,ulong64 count)
 
 {
   VectorField *pVVar1;
   
-  Postload_Stream(param_1,varVectorField,param_2 << 6);
+  Postload_Stream(streamStart,varVectorField,count << 6);
   pVVar1 = varVectorField;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     varVectorField = pVVar1;
     Postload_VectorField(NotAtStart);
     pVVar1 = pVVar1 + 1;
@@ -17057,13 +17059,13 @@ void __cdecl Postload_VectorFieldArray(DBStreamStart param_1,ulong64 param_2)
 // global varLbColType 148db4500 HighGlobal LbColType * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Postload_LbColType(DBStreamStart param_1)
+void __cdecl Postload_LbColType(DBStreamStart streamStart)
 
 {
-  if (param_1 != (varLbColType != (LbColType *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varLbColType,4);
+  if (streamStart != (varLbColType != (LbColType *)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varLbColType,4);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(4);
     return;
   }
@@ -17098,14 +17100,14 @@ LbVrColumnDef * __cdecl AllocPreload_LbVrColumnDef(void)
 // 1407830A0  Postload_BlendSpace2DDefPtrArray  (db_generated/load/impl/archive_impl_bg_blendspace2d_db.h:1395)
 // global varBlendSpace2DDefPtr 148db4660 HighGlobal BlendSpace2DDef * * (8)
 
-void __cdecl Postload_BlendSpace2DDefPtrArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_BlendSpace2DDefPtrArray(DBStreamStart streamStart,ulong64 count)
 
 {
   BlendSpace2DDef **ppBVar1;
   
-  Postload_Stream(param_1,varBlendSpace2DDefPtr,param_2 * 8);
+  Postload_Stream(streamStart,varBlendSpace2DDefPtr,count * 8);
   ppBVar1 = varBlendSpace2DDefPtr;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     varBlendSpace2DDefPtr = ppBVar1;
     Postload_BlendSpace2DDefPtr(NotAtStart);
     ppBVar1 = ppBVar1 + 1;
@@ -17117,10 +17119,10 @@ void __cdecl Postload_BlendSpace2DDefPtrArray(DBStreamStart param_1,ulong64 para
 // 140788A00  Postload_ParticleScriptedInputNodeDefArray  (db_generated/load/impl/archive_impl_particlescriptedinputdb.h:1395)
 // global varParticleScriptedInputNodeDef 148db4590 HighGlobal ParticleScriptedInputNodeDef * (8)
 
-void __cdecl Postload_ParticleScriptedInputNodeDefArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_ParticleScriptedInputNodeDefArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Postload_Stream(param_1,varParticleScriptedInputNodeDef,param_2 << 5);
+  Postload_Stream(streamStart,varParticleScriptedInputNodeDef,count << 5);
   return;
 }
 
@@ -17129,11 +17131,11 @@ void __cdecl Postload_ParticleScriptedInputNodeDefArray(DBStreamStart param_1,ul
 // global varXAnimCurveControlPoint unique:1000007c HighGlobal XAnimCurveControlPoint * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Preload_XAnimCurveControlPointStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_XAnimCurveControlPointStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varXAnimCurveControlPoint,0xc);
       varXAnimCurveControlPoint = (XAnimCurveControlPoint *)g_streamPosGlob.pos;
     }
@@ -17166,14 +17168,14 @@ LbColType * __cdecl AllocPostload_LbColType(void)
 // ptradd PTRSUB 148db48e8 16 1
 // ptradd PTRSUB 148db48e8 12 1
 
-void __cdecl Preload_PhysicsLibraryStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_PhysicsLibraryStream(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
   char *pcVar2;
   
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       DB_PatchMem_PushAsset(0,varPhysicsLibrary);
       Load_Stream(AtStart,varPhysicsLibrary,0x18);
       DB_PushStreamPos(8);
@@ -17204,14 +17206,14 @@ void __cdecl Preload_PhysicsLibraryStream(DBStreamStart param_1,ulong64 param_2)
 // 140784960  Postload_G_GlassDataArray  (db_generated/load/impl/archive_impl_g_glass_db.h:1403)
 // global varG_GlassData 148db4630 HighGlobal G_GlassData * (8)
 
-void __cdecl Postload_G_GlassDataArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_G_GlassDataArray(DBStreamStart streamStart,ulong64 count)
 
 {
   G_GlassData *pGVar1;
   
-  Postload_Stream(param_1,varG_GlassData,param_2 * 0x28);
+  Postload_Stream(streamStart,varG_GlassData,count * 0x28);
   pGVar1 = varG_GlassData;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     varG_GlassData = pGVar1;
     Postload_G_GlassData(NotAtStart);
     pGVar1 = pGVar1 + 1;
@@ -17225,21 +17227,21 @@ void __cdecl Postload_G_GlassDataArray(DBStreamStart param_1,ulong64 param_2)
 // global varXString 148db2610 HighGlobal char * * (8)
 // ptradd PTRSUB 148db4840 0 1
 
-void __cdecl Preload_LbVrColumnDefArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_LbVrColumnDefArray(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
-  LbVrColumnDef *pLVar2;
+  LbVrColumnDef *ptr;
   
-  Load_Stream(param_1,varLbVrColumnDef,param_2 * 0x18);
-  pLVar2 = varLbVrColumnDef;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varLbVrColumnDef = pLVar2;
-    Load_Stream(NotAtStart,pLVar2,0x18);
+  Load_Stream(streamStart,varLbVrColumnDef,count * 0x18);
+  ptr = varLbVrColumnDef;
+  for (; count != 0; count = count - 1) {
+    varLbVrColumnDef = ptr;
+    Load_Stream(NotAtStart,ptr,0x18);
     ppcVar1 = varXString;
     varXString = &varLbVrColumnDef->name;
     Preload_XString(NotAtStart);
-    pLVar2 = pLVar2 + 1;
+    ptr = ptr + 1;
     varXString = ppcVar1;
   }
   return;
@@ -17249,10 +17251,10 @@ void __cdecl Preload_LbVrColumnDefArray(DBStreamStart param_1,ulong64 param_2)
 // 140785CD0  Postload_LbColTypeArray  (db_generated/load/impl/archive_impl_leaderboard_db.h:1411)
 // global varLbColType 148db4500 HighGlobal LbColType * (8)
 
-void __cdecl Postload_LbColTypeArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_LbColTypeArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Postload_Stream(param_1,varLbColType,param_2 * 4);
+  Postload_Stream(streamStart,varLbColType,count * 4);
   return;
 }
 
@@ -17266,14 +17268,14 @@ void __cdecl Postload_LbColTypeArray(DBStreamStart param_1,ulong64 param_2)
 // ptradd PTRSUB 148db4750 8 1
 // ptradd PTRSUB 148db4750 16 1
 
-void __cdecl Preload_XAnimCurve(DBStreamStart param_1)
+void __cdecl Preload_XAnimCurve(DBStreamStart streamStart)
 
 {
   char **ppcVar1;
   XAnimCurveControlPoint *pXVar2;
   
   DB_PatchMem_PushAsset(0x53,varXAnimCurve);
-  Load_Stream(param_1,varXAnimCurve,0x20);
+  Load_Stream(streamStart,varXAnimCurve,0x20);
   DB_PushStreamPos(8);
   ppcVar1 = varXString;
   varXString = &varXAnimCurve->name;
@@ -17298,13 +17300,13 @@ void __cdecl Preload_XAnimCurve(DBStreamStart param_1)
 // global varPhysicsLibrary 148db48e8 HighGlobal PhysicsLibrary * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Preload_PhysicsLibraryPtr(DBStreamStart param_1)
+void __cdecl Preload_PhysicsLibraryPtr(DBStreamStart streamStart)
 
 {
   PhysicsLibrary *pPVar1;
   PhysicsLibrary *pPVar2;
   
-  Load_Stream(param_1,varPhysicsLibraryPtr,8);
+  Load_Stream(streamStart,varPhysicsLibraryPtr,8);
   DB_PushStreamPos(2);
   pPVar1 = *varPhysicsLibraryPtr;
   if (pPVar1 != (PhysicsLibrary *)0x0) {
@@ -17342,7 +17344,7 @@ LAB_14079649e:
 // ptradd PTRSUB 148db46f0 8 1
 // ptradd PTRSUB 148db46f0 52 1
 
-void __cdecl Postload_VectorFieldStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_VectorFieldStream(DBStreamStart streamStart,ulong64 count)
 
 {
   VectorSubField *pVVar1;
@@ -17352,13 +17354,13 @@ void __cdecl Postload_VectorFieldStream(DBStreamStart param_1,ulong64 param_2)
   VectorSubField *pVVar5;
   ulonglong uVar6;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_cg_vectorfield_db.h"
                        ,0x587,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     DB_PatchMem_PostLoad_PushAsset(0x3d,varVectorField);
@@ -17417,7 +17419,7 @@ void __cdecl Postload_VectorFieldStream(DBStreamStart param_1,ulong64 param_2)
 LAB_14078e3a4:
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varVectorField = (VectorField *)g_streamPosGlob.pos;
   } while( true );
 }
@@ -17429,21 +17431,21 @@ LAB_14078e3a4:
 // global varBlendSpace2DDef 148db4658 HighGlobal BlendSpace2DDef * (8)
 // ptradd PTRADD 14c89a340 8 1
 
-void __cdecl Postload_BlendSpace2DDefPtrStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_BlendSpace2DDefPtrStream(DBStreamStart streamStart,ulong64 count)
 
 {
   BlendSpace2DDef *pBVar1;
   BlendSpace2DDef *pBVar2;
-  BlendSpace2DDef **ppBVar3;
-  uchar *puVar4;
+  BlendSpace2DDef **blendSpace2DDef;
+  uchar *puVar3;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_bg_blendspace2d_db.h"
                        ,0x58b,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varBlendSpace2DDefPtr != (BlendSpace2DDef **)g_streamPosGlob.pos) {
@@ -17457,7 +17459,7 @@ void __cdecl Postload_BlendSpace2DDefPtrStream(DBStreamStart param_1,ulong64 par
     DB_CheckCanIncStreamPos(8);
     g_streamPosGlob.pos = g_streamPosGlob.pos + 8;
     DB_PushStreamPos(2);
-    ppBVar3 = varBlendSpace2DDefPtr;
+    blendSpace2DDef = varBlendSpace2DDefPtr;
     pBVar1 = *varBlendSpace2DDefPtr;
     if (pBVar1 != (BlendSpace2DDef *)0x0) {
       if (pBVar1 == (BlendSpace2DDef *)0xffffffffffffffff) {
@@ -17471,17 +17473,17 @@ void __cdecl Postload_BlendSpace2DDefPtrStream(DBStreamStart param_1,ulong64 par
       pBVar2 = varBlendSpace2DDef;
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      puVar4 = (uchar *)0x0;
-      *ppBVar3 = (BlendSpace2DDef *)g_streamPosGlob.pos;
+      puVar3 = (uchar *)0x0;
+      *blendSpace2DDef = (BlendSpace2DDef *)g_streamPosGlob.pos;
       varBlendSpace2DDef = (BlendSpace2DDef *)g_streamPosGlob.pos;
       if (pBVar1 == (BlendSpace2DDef *)0xfffffffffffffffd) {
-        puVar4 = DB_InsertPointer();
+        puVar3 = DB_InsertPointer();
       }
       Postload_BlendSpace2DDef(AtStart);
-      Load_BlendSpace2DDefAsset(ppBVar3);
+      Load_BlendSpace2DDefAsset(blendSpace2DDef);
       varBlendSpace2DDef = pBVar2;
-      if (puVar4 != (uchar *)0x0) {
-        *(BlendSpace2DDef **)puVar4 = *ppBVar3;
+      if (puVar3 != (uchar *)0x0) {
+        *(BlendSpace2DDef **)puVar3 = *blendSpace2DDef;
       }
       if (pBVar1 == (BlendSpace2DDef *)0xffffffffffffffff) {
         DB_PopSharedData();
@@ -17489,7 +17491,7 @@ void __cdecl Postload_BlendSpace2DDefPtrStream(DBStreamStart param_1,ulong64 par
     }
 LAB_140783295:
     DB_PopStreamPos();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varBlendSpace2DDefPtr = (BlendSpace2DDef **)g_streamPosGlob.pos;
   } while( true );
 }
@@ -17501,7 +17503,7 @@ LAB_140783295:
 // global varParticleScriptedInputNodeKVP 148db4580 HighGlobal ParticleScriptedInputNodeKVP * (8)
 // global varParticleScriptedInputNodeDef unique:100000de HighGlobal ParticleScriptedInputNodeDef * (8)
 
-void __cdecl Postload_ParticleScriptedInputNodeDefStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_ParticleScriptedInputNodeDefStream(DBStreamStart streamStart,ulong64 count)
 
 {
   ParticleScriptedInputNodeEmitterDisable *pPVar1;
@@ -17511,8 +17513,8 @@ void __cdecl Postload_ParticleScriptedInputNodeDefStream(DBStreamStart param_1,u
   pPVar3 = (ParticleScriptedInputNodeDef *)g_streamPosGlob.pos;
   pPVar1 = varParticleScriptedInputNodeEmitterDisable;
   pPVar2 = varParticleScriptedInputNodeKVP;
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       varParticleScriptedInputNodeKVP = pPVar2;
       varParticleScriptedInputNodeEmitterDisable = pPVar1;
       if ((varParticleScriptedInputNodeDef->nodeBase).m_type == PARTICLE_SCRIPTED_INPUT_NODE_KVP) {
@@ -17563,7 +17565,7 @@ void __cdecl Postload_ParticleScriptedInputNodeDefStream(DBStreamStart param_1,u
 // ptradd PTRSUB 148db4630 16 1
 // ptradd PTRSUB 148db4630 32 1
 
-void __cdecl Postload_G_GlassDataStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_G_GlassDataStream(DBStreamStart streamStart,ulong64 count)
 
 {
   G_GlassName *pGVar1;
@@ -17573,13 +17575,13 @@ void __cdecl Postload_G_GlassDataStream(DBStreamStart param_1,ulong64 param_2)
   SpatialPartition_Tree *pSVar5;
   ulonglong uVar6;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_g_glass_db.h"
                        ,0x593,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varG_GlassData != (G_GlassData *)g_streamPosGlob.pos) {
@@ -17638,7 +17640,7 @@ void __cdecl Postload_G_GlassDataStream(DBStreamStart param_1,ulong64 param_2)
       pGVar4->spatialTree = varSpatialPartition_Tree;
       Postload_SpatialPartition_Tree(AtStart);
     }
-    param_2 = param_2 - 1;
+    count = count - 1;
     varSpatialPartition_Tree = pSVar5;
     varG_GlassData = (G_GlassData *)g_streamPosGlob.pos;
   }
@@ -17653,23 +17655,23 @@ void __cdecl Postload_G_GlassDataStream(DBStreamStart param_1,ulong64 param_2)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 // global varVectorField 148db46f0 HighGlobal VectorField * (8)
 
-void __cdecl Postload_VectorFieldPtr(DBStreamStart param_1)
+void __cdecl Postload_VectorFieldPtr(DBStreamStart streamStart)
 
 {
   VectorField *pVVar1;
   VectorField *pVVar2;
-  VectorField **ppVVar3;
-  uchar *puVar4;
+  VectorField **vectorField;
+  uchar *puVar3;
   
-  puVar4 = (uchar *)0x0;
-  if (param_1 != (varVectorFieldPtr != (VectorField **)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varVectorFieldPtr,8);
+  puVar3 = (uchar *)0x0;
+  if (streamStart != (varVectorFieldPtr != (VectorField **)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varVectorFieldPtr,8);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(8);
   }
   DB_PushStreamPos(2);
-  ppVVar3 = varVectorFieldPtr;
+  vectorField = varVectorFieldPtr;
   pVVar1 = *varVectorFieldPtr;
   if (pVVar1 != (VectorField *)0x0) {
     if (pVVar1 == (VectorField *)0xffffffffffffffff) {
@@ -17683,16 +17685,16 @@ void __cdecl Postload_VectorFieldPtr(DBStreamStart param_1)
     pVVar2 = varVectorField;
     DB_PatchMem_FixStreamAlignment(0xf);
     DB_CheckCanIncStreamPos(0);
-    *ppVVar3 = (VectorField *)g_streamPosGlob.pos;
+    *vectorField = (VectorField *)g_streamPosGlob.pos;
     varVectorField = (VectorField *)g_streamPosGlob.pos;
     if (pVVar1 == (VectorField *)0xfffffffffffffffd) {
-      puVar4 = DB_InsertPointer();
+      puVar3 = DB_InsertPointer();
     }
     Postload_VectorField(AtStart);
-    Load_VectorFieldAsset(ppVVar3);
+    Load_VectorFieldAsset(vectorField);
     varVectorField = pVVar2;
-    if (puVar4 != (uchar *)0x0) {
-      *(VectorField **)puVar4 = *ppVVar3;
+    if (puVar3 != (uchar *)0x0) {
+      *(VectorField **)puVar3 = *vectorField;
     }
     if (pVVar1 == (VectorField *)0xffffffffffffffff) {
       DB_PopSharedData();
@@ -17710,13 +17712,13 @@ LAB_14078de84:
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 // ptradd PTRSUB 148db4840 0 1
 
-void __cdecl Preload_LbVrColumnDefStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_LbVrColumnDefStream(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
   
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varLbVrColumnDef,0x18);
       ppcVar1 = varXString;
       varXString = &varLbVrColumnDef->name;
@@ -17737,12 +17739,12 @@ void __cdecl Preload_LbVrColumnDefStream(DBStreamStart param_1,ulong64 param_2)
 // global varXAnimPartsPtr 148db39c8 HighGlobal XAnimParts * * (8)
 // ptradd PTRSUB 148db4650 0 1
 
-void __cdecl Preload_BlendSpace2DAnimEntry(DBStreamStart param_1)
+void __cdecl Preload_BlendSpace2DAnimEntry(DBStreamStart streamStart)
 
 {
   XAnimParts **ppXVar1;
   
-  Load_Stream(param_1,varBlendSpace2DAnimEntry,0x10);
+  Load_Stream(streamStart,varBlendSpace2DAnimEntry,0x10);
   ppXVar1 = varXAnimPartsPtr;
   varXAnimPartsPtr = &varBlendSpace2DAnimEntry->anim;
   Preload_XAnimPartsPtr(NotAtStart);
@@ -17754,10 +17756,10 @@ void __cdecl Preload_BlendSpace2DAnimEntry(DBStreamStart param_1)
 // 140795910  Preload_ParticleStringHash  (db_generated/load/impl/archive_impl_particlescriptedinputdb.h:1430)
 // global varParticleStringHash 148db4560 HighGlobal ParticleStringHash * (8)
 
-void __cdecl Preload_ParticleStringHash(DBStreamStart param_1)
+void __cdecl Preload_ParticleStringHash(DBStreamStart streamStart)
 
 {
-  Load_Stream(param_1,varParticleStringHash,4);
+  Load_Stream(streamStart,varParticleStringHash,4);
   return;
 }
 
@@ -17767,16 +17769,16 @@ void __cdecl Preload_ParticleStringHash(DBStreamStart param_1)
 // global g_streamPosGlob unique:100000c7 HighGlobal uchar * (8)
 // ptradd PTRADD 14c89a340 4 1
 
-void __cdecl Postload_LbColTypeStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_LbColTypeStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_leaderboard_db.h"
                        ,0x59b,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varLbColType != (LbColType *)g_streamPosGlob.pos) {
@@ -17785,7 +17787,7 @@ void __cdecl Postload_LbColTypeStream(DBStreamStart param_1,ulong64 param_2)
     if (g_streamPosGlob.pos == (uchar *)0x0) break;
     DB_CheckCanIncStreamPos(4);
     g_streamPosGlob.pos = g_streamPosGlob.pos + 4;
-    param_2 = param_2 - 1;
+    count = count - 1;
     varLbColType = (LbColType *)g_streamPosGlob.pos;
   }
                     /* WARNING: Subroutine does not return */
@@ -17821,10 +17823,10 @@ ScriptFile ** __cdecl AllocPostload_ScriptFilePtr(void)
 // 1407925E0  Preload_G_GlassPiece  (db_generated/load/impl/archive_impl_g_glass_db.h:1438)
 // global varG_GlassPiece 148db4620 HighGlobal G_GlassPiece * (8)
 
-void __cdecl Preload_G_GlassPiece(DBStreamStart param_1)
+void __cdecl Preload_G_GlassPiece(DBStreamStart streamStart)
 
 {
-  Load_Stream(param_1,varG_GlassPiece,0xc);
+  Load_Stream(streamStart,varG_GlassPiece,0xc);
   return;
 }
 
@@ -17840,16 +17842,16 @@ void __cdecl Preload_G_GlassPiece(DBStreamStart param_1)
 // ptradd PTRSUB 148db4848 32 1
 // ptradd PTRSUB 148db4840 0 1
 
-void __cdecl Preload_VirtualLeaderboardDef(DBStreamStart param_1)
+void __cdecl Preload_VirtualLeaderboardDef(DBStreamStart streamStart)
 
 {
   char **ppcVar1;
   LbVrColumnDef *pLVar2;
   longlong lVar3;
-  LbVrColumnDef *pLVar4;
+  LbVrColumnDef *ptr;
   
   DB_PatchMem_PushAsset(0x34,varVirtualLeaderboardDef);
-  Load_Stream(param_1,varVirtualLeaderboardDef,0x30);
+  Load_Stream(streamStart,varVirtualLeaderboardDef,0x30);
   DB_PushStreamPos(8);
   ppcVar1 = varXString;
   varXString = &varVirtualLeaderboardDef->name;
@@ -17864,14 +17866,14 @@ void __cdecl Preload_VirtualLeaderboardDef(DBStreamStart param_1)
     varLbVrColumnDef = (LbVrColumnDef *)g_streamPosGlob.pos;
     lVar3 = (longlong)varVirtualLeaderboardDef->columnCount;
     Load_Stream(AtStart,g_streamPosGlob.pos,lVar3 * 0x18);
-    pLVar4 = varLbVrColumnDef;
+    ptr = varLbVrColumnDef;
     for (; lVar3 != 0; lVar3 = lVar3 + -1) {
-      varLbVrColumnDef = pLVar4;
-      Load_Stream(NotAtStart,pLVar4,0x18);
+      varLbVrColumnDef = ptr;
+      Load_Stream(NotAtStart,ptr,0x18);
       ppcVar1 = varXString;
       varXString = &varLbVrColumnDef->name;
       Preload_XString(NotAtStart);
-      pLVar4 = pLVar4 + 1;
+      ptr = ptr + 1;
       varXString = ppcVar1;
     }
   }
@@ -17887,21 +17889,21 @@ void __cdecl Preload_VirtualLeaderboardDef(DBStreamStart param_1)
 // global varScriptBundle 148db47d0 HighGlobal ScriptBundle * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Preload_ScriptBundlePtrArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_ScriptBundlePtrArray(DBStreamStart streamStart,ulong64 count)
 
 {
   ScriptBundle *pSVar1;
   ScriptBundle *pSVar2;
-  ScriptBundle **ppSVar3;
+  ScriptBundle **ptr;
   
-  Load_Stream(param_1,varScriptBundlePtr,param_2 * 8);
-  ppSVar3 = varScriptBundlePtr;
+  Load_Stream(streamStart,varScriptBundlePtr,count * 8);
+  ptr = varScriptBundlePtr;
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
-    varScriptBundlePtr = ppSVar3;
-    Load_Stream(NotAtStart,ppSVar3,8);
+    varScriptBundlePtr = ptr;
+    Load_Stream(NotAtStart,ptr,8);
     DB_PushStreamPos(2);
     pSVar1 = *varScriptBundlePtr;
     if (pSVar1 != (ScriptBundle *)0x0) {
@@ -17925,8 +17927,8 @@ void __cdecl Preload_ScriptBundlePtrArray(DBStreamStart param_1,ulong64 param_2)
     }
 LAB_140797e40:
     DB_PopStreamPos();
-    ppSVar3 = ppSVar3 + 1;
-    param_2 = param_2 - 1;
+    ptr = ptr + 1;
+    count = count - 1;
   } while( true );
 }
 
@@ -17946,14 +17948,14 @@ PhysicsFXShape * __cdecl AllocPreload_PhysicsFXShape(void)
 // 14078C560  Postload_ScriptFilePtrArray  (db_generated/load/impl/archive_impl_script_db.h:1445)
 // global varScriptFilePtr 148db45d8 HighGlobal ScriptFile * * (8)
 
-void __cdecl Postload_ScriptFilePtrArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_ScriptFilePtrArray(DBStreamStart streamStart,ulong64 count)
 
 {
   ScriptFile **ppSVar1;
   
-  Postload_Stream(param_1,varScriptFilePtr,param_2 * 8);
+  Postload_Stream(streamStart,varScriptFilePtr,count * 8);
   ppSVar1 = varScriptFilePtr;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     varScriptFilePtr = ppSVar1;
     Postload_ScriptFilePtr(NotAtStart);
     ppSVar1 = ppSVar1 + 1;
@@ -17966,13 +17968,13 @@ void __cdecl Postload_ScriptFilePtrArray(DBStreamStart param_1,ulong64 param_2)
 // global varLbAggType 148db4508 HighGlobal LbAggType * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Postload_LbAggType(DBStreamStart param_1)
+void __cdecl Postload_LbAggType(DBStreamStart streamStart)
 
 {
-  if (param_1 != (varLbAggType != (LbAggType *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varLbAggType,4);
+  if (streamStart != (varLbAggType != (LbAggType *)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varLbAggType,4);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(4);
     return;
   }
@@ -18011,26 +18013,26 @@ LbAggType * __cdecl AllocPostload_LbAggType(void)
 // global varXString 148db2610 HighGlobal char * * (8)
 // ptradd PTRSUB 148db46c0 0 1
 
-void __cdecl Load_HudOutlineDefPtrArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_HudOutlineDefPtrArray(DBStreamStart streamStart,ulong64 count)
 
 {
   HudOutlineDef *pHVar1;
   char **ppcVar2;
   HudOutlineDef *pHVar3;
-  HudOutlineDef **ppHVar4;
-  uchar *puVar5;
-  HudOutlineDef **ppHVar6;
+  HudOutlineDef **hudOutlineDef;
+  uchar *puVar4;
+  HudOutlineDef **ptr;
   
-  Load_Stream(param_1,varHudOutlineDefPtr,param_2 * 8);
-  ppHVar6 = varHudOutlineDefPtr;
+  Load_Stream(streamStart,varHudOutlineDefPtr,count * 8);
+  ptr = varHudOutlineDefPtr;
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
-    varHudOutlineDefPtr = ppHVar6;
-    Load_Stream(NotAtStart,ppHVar6,8);
+    varHudOutlineDefPtr = ptr;
+    Load_Stream(NotAtStart,ptr,8);
     DB_PushStreamPos(1);
-    ppHVar4 = varHudOutlineDefPtr;
+    hudOutlineDef = varHudOutlineDefPtr;
     pHVar1 = *varHudOutlineDefPtr;
     if (pHVar1 != (HudOutlineDef *)0x0) {
       if (pHVar1 == (HudOutlineDef *)0xffffffffffffffff) {
@@ -18044,11 +18046,11 @@ void __cdecl Load_HudOutlineDefPtrArray(DBStreamStart param_1,ulong64 param_2)
       pHVar3 = varHudOutlineDef;
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      puVar5 = (uchar *)0x0;
-      *ppHVar4 = (HudOutlineDef *)g_streamPosGlob.pos;
+      puVar4 = (uchar *)0x0;
+      *hudOutlineDef = (HudOutlineDef *)g_streamPosGlob.pos;
       varHudOutlineDef = (HudOutlineDef *)g_streamPosGlob.pos;
       if (pHVar1 == (HudOutlineDef *)0xfffffffffffffffd) {
-        puVar5 = DB_InsertPointer();
+        puVar4 = DB_InsertPointer();
       }
       DB_PatchMem_PushAsset(0x45,varHudOutlineDef);
       Load_Stream(AtStart,varHudOutlineDef,0x60);
@@ -18059,10 +18061,10 @@ void __cdecl Load_HudOutlineDefPtrArray(DBStreamStart param_1,ulong64 param_2)
       varXString = ppcVar2;
       DB_PopStreamPos();
       DB_PatchMem_PopAsset();
-      Load_HudOutlineDefAsset(ppHVar4);
+      Load_HudOutlineDefAsset(hudOutlineDef);
       varHudOutlineDef = pHVar3;
-      if (puVar5 != (uchar *)0x0) {
-        *(HudOutlineDef **)puVar5 = *ppHVar4;
+      if (puVar4 != (uchar *)0x0) {
+        *(HudOutlineDef **)puVar4 = *hudOutlineDef;
       }
       if (pHVar1 == (HudOutlineDef *)0xffffffffffffffff) {
         DB_PopSharedData();
@@ -18070,8 +18072,8 @@ void __cdecl Load_HudOutlineDefPtrArray(DBStreamStart param_1,ulong64 param_2)
     }
 LAB_14076b2f7:
     DB_PopStreamPos();
-    ppHVar6 = ppHVar6 + 1;
-    param_2 = param_2 - 1;
+    ptr = ptr + 1;
+    count = count - 1;
   } while( true );
 }
 
@@ -18086,18 +18088,18 @@ LAB_14076b2f7:
 // ptradd PTRSUB 148db48d8 8 1
 // ptradd PTRSUB 148db48d8 24 1
 
-void __cdecl Preload_PhysicsFXShapeArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_PhysicsFXShapeArray(DBStreamStart streamStart,ulong64 count)
 
 {
   char *pcVar1;
   char **ppcVar2;
-  PhysicsFXShape *pPVar3;
+  PhysicsFXShape *data;
   
-  Load_Stream(param_1,varPhysicsFXShape,param_2 * 0x30);
-  pPVar3 = varPhysicsFXShape;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varPhysicsFXShape = pPVar3;
-    DB_PatchMem_PushAsset(5,pPVar3);
+  Load_Stream(streamStart,varPhysicsFXShape,count * 0x30);
+  data = varPhysicsFXShape;
+  for (; count != 0; count = count - 1) {
+    varPhysicsFXShape = data;
+    DB_PatchMem_PushAsset(5,data);
     Load_Stream(NotAtStart,varPhysicsFXShape,0x30);
     DB_PushStreamPos(8);
     ppcVar2 = varXString;
@@ -18118,7 +18120,7 @@ void __cdecl Preload_PhysicsFXShapeArray(DBStreamStart param_1,ulong64 param_2)
     varXString = ppcVar2;
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    pPVar3 = pPVar3 + 1;
+    data = data + 1;
   }
   return;
 }
@@ -18154,10 +18156,10 @@ NetConstStrings * __cdecl AllocPreload_NetConstStrings(void)
 // 140785B20  Postload_LbAggTypeArray  (db_generated/load/impl/archive_impl_leaderboard_db.h:1465)
 // global varLbAggType 148db4508 HighGlobal LbAggType * (8)
 
-void __cdecl Postload_LbAggTypeArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_LbAggTypeArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Postload_Stream(param_1,varLbAggType,param_2 * 4);
+  Postload_Stream(streamStart,varLbAggType,count * 4);
   return;
 }
 
@@ -18167,19 +18169,19 @@ void __cdecl Postload_LbAggTypeArray(DBStreamStart param_1,ulong64 param_2)
 // global varScriptBundle 148db47d0 HighGlobal ScriptBundle * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Preload_ScriptBundlePtrStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_ScriptBundlePtrStream(DBStreamStart streamStart,ulong64 count)
 
 {
   ScriptBundle *pSVar1;
   ScriptBundle *pSVar2;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_bg_script_bundle_db.h"
                        ,0x5bb,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     Load_Stream(AtStart,varScriptBundlePtr,8);
@@ -18206,7 +18208,7 @@ void __cdecl Preload_ScriptBundlePtrStream(DBStreamStart param_1,ulong64 param_2
     }
 LAB_140797f9b:
     DB_PopStreamPos();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varScriptBundlePtr = (ScriptBundle **)g_streamPosGlob.pos;
   } while( true );
 }
@@ -18218,21 +18220,21 @@ LAB_140797f9b:
 // global varScriptFile 148db45d0 HighGlobal ScriptFile * (8)
 // ptradd PTRADD 14c89a340 8 1
 
-void __cdecl Postload_ScriptFilePtrStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_ScriptFilePtrStream(DBStreamStart streamStart,ulong64 count)
 
 {
   ScriptFile *pSVar1;
   ScriptFile *pSVar2;
-  ScriptFile **ppSVar3;
-  uchar *puVar4;
+  ScriptFile **scriptfile;
+  uchar *puVar3;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_script_db.h"
                        ,0x5bd,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varScriptFilePtr != (ScriptFile **)g_streamPosGlob.pos) {
@@ -18246,7 +18248,7 @@ void __cdecl Postload_ScriptFilePtrStream(DBStreamStart param_1,ulong64 param_2)
     DB_CheckCanIncStreamPos(8);
     g_streamPosGlob.pos = g_streamPosGlob.pos + 8;
     DB_PushStreamPos(2);
-    ppSVar3 = varScriptFilePtr;
+    scriptfile = varScriptFilePtr;
     pSVar1 = *varScriptFilePtr;
     if (pSVar1 != (ScriptFile *)0x0) {
       if (pSVar1 == (ScriptFile *)0xffffffffffffffff) {
@@ -18260,17 +18262,17 @@ void __cdecl Postload_ScriptFilePtrStream(DBStreamStart param_1,ulong64 param_2)
       pSVar2 = varScriptFile;
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      puVar4 = (uchar *)0x0;
-      *ppSVar3 = (ScriptFile *)g_streamPosGlob.pos;
+      puVar3 = (uchar *)0x0;
+      *scriptfile = (ScriptFile *)g_streamPosGlob.pos;
       varScriptFile = (ScriptFile *)g_streamPosGlob.pos;
       if (pSVar1 == (ScriptFile *)0xfffffffffffffffd) {
-        puVar4 = DB_InsertPointer();
+        puVar3 = DB_InsertPointer();
       }
       Postload_ScriptFile(AtStart);
-      Load_ScriptFileAsset(ppSVar3);
+      Load_ScriptFileAsset(scriptfile);
       varScriptFile = pSVar2;
-      if (puVar4 != (uchar *)0x0) {
-        *(ScriptFile **)puVar4 = *ppSVar3;
+      if (puVar3 != (uchar *)0x0) {
+        *(ScriptFile **)puVar3 = *scriptfile;
       }
       if (pSVar1 == (ScriptFile *)0xffffffffffffffff) {
         DB_PopSharedData();
@@ -18278,7 +18280,7 @@ void __cdecl Postload_ScriptFilePtrStream(DBStreamStart param_1,ulong64 param_2)
     }
 LAB_14078c755:
     DB_PopStreamPos();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varScriptFilePtr = (ScriptFile **)g_streamPosGlob.pos;
   } while( true );
 }
@@ -18287,10 +18289,10 @@ LAB_14078c755:
 // 140795930  Preload_ParticleStringHashArray  (db_generated/load/impl/archive_impl_particlescriptedinputdb.h:1471)
 // global varParticleStringHash 148db4560 HighGlobal ParticleStringHash * (8)
 
-void __cdecl Preload_ParticleStringHashArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_ParticleStringHashArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Load_Stream(param_1,varParticleStringHash,param_2 * 4);
+  Load_Stream(streamStart,varParticleStringHash,count * 4);
   return;
 }
 
@@ -18305,21 +18307,21 @@ void __cdecl Preload_ParticleStringHashArray(DBStreamStart param_1,ulong64 param
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 /* WARNING: Enum "NetConstStringSource": Some values do not have unique names */
 
-void __cdecl Preload_NetConstStringsArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_NetConstStringsArray(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
   char **ppcVar2;
-  NetConstStrings *pNVar3;
+  NetConstStrings *data;
   
-  Load_Stream(param_1,varNetConstStrings,param_2 << 5);
-  pNVar3 = varNetConstStrings;
+  Load_Stream(streamStart,varNetConstStrings,count << 5);
+  data = varNetConstStrings;
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
-    varNetConstStrings = pNVar3;
-    DB_PatchMem_PushAsset(0x39,pNVar3);
+    varNetConstStrings = data;
+    DB_PatchMem_PushAsset(0x39,data);
     Load_Stream(NotAtStart,varNetConstStrings,0x20);
     DB_PushStreamPos(8);
     ppcVar2 = varXString;
@@ -18343,8 +18345,8 @@ void __cdecl Preload_NetConstStringsArray(DBStreamStart param_1,ulong64 param_2)
 LAB_140794d7d:
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    pNVar3 = pNVar3 + 1;
-    param_2 = param_2 - 1;
+    data = data + 1;
+    count = count - 1;
   } while( true );
 }
 
@@ -18356,27 +18358,27 @@ LAB_140794d7d:
 // global varXString 148db2610 HighGlobal char * * (8)
 // ptradd PTRSUB 148db46c0 0 1
 
-void __cdecl Load_HudOutlineDefPtrStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_HudOutlineDefPtrStream(DBStreamStart streamStart,ulong64 count)
 
 {
   HudOutlineDef *pHVar1;
   char **ppcVar2;
   HudOutlineDef *pHVar3;
-  HudOutlineDef **ppHVar4;
-  uchar *puVar5;
+  HudOutlineDef **hudOutlineDef;
+  uchar *puVar4;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_bg_hudoutline_db.h"
                        ,0x5c7,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     Load_Stream(AtStart,varHudOutlineDefPtr,8);
     DB_PushStreamPos(1);
-    ppHVar4 = varHudOutlineDefPtr;
+    hudOutlineDef = varHudOutlineDefPtr;
     pHVar1 = *varHudOutlineDefPtr;
     if (pHVar1 != (HudOutlineDef *)0x0) {
       if (pHVar1 == (HudOutlineDef *)0xffffffffffffffff) {
@@ -18390,11 +18392,11 @@ void __cdecl Load_HudOutlineDefPtrStream(DBStreamStart param_1,ulong64 param_2)
       pHVar3 = varHudOutlineDef;
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      puVar5 = (uchar *)0x0;
-      *ppHVar4 = (HudOutlineDef *)g_streamPosGlob.pos;
+      puVar4 = (uchar *)0x0;
+      *hudOutlineDef = (HudOutlineDef *)g_streamPosGlob.pos;
       varHudOutlineDef = (HudOutlineDef *)g_streamPosGlob.pos;
       if (pHVar1 == (HudOutlineDef *)0xfffffffffffffffd) {
-        puVar5 = DB_InsertPointer();
+        puVar4 = DB_InsertPointer();
       }
       DB_PatchMem_PushAsset(0x45,varHudOutlineDef);
       Load_Stream(AtStart,varHudOutlineDef,0x60);
@@ -18405,10 +18407,10 @@ void __cdecl Load_HudOutlineDefPtrStream(DBStreamStart param_1,ulong64 param_2)
       varXString = ppcVar2;
       DB_PopStreamPos();
       DB_PatchMem_PopAsset();
-      Load_HudOutlineDefAsset(ppHVar4);
+      Load_HudOutlineDefAsset(hudOutlineDef);
       varHudOutlineDef = pHVar3;
-      if (puVar5 != (uchar *)0x0) {
-        *(HudOutlineDef **)puVar5 = *ppHVar4;
+      if (puVar4 != (uchar *)0x0) {
+        *(HudOutlineDef **)puVar4 = *hudOutlineDef;
       }
       if (pHVar1 == (HudOutlineDef *)0xffffffffffffffff) {
         DB_PopSharedData();
@@ -18416,7 +18418,7 @@ void __cdecl Load_HudOutlineDefPtrStream(DBStreamStart param_1,ulong64 param_2)
     }
 LAB_14076b524:
     DB_PopStreamPos();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varHudOutlineDefPtr = (HudOutlineDef **)g_streamPosGlob.pos;
   } while( true );
 }
@@ -18432,14 +18434,14 @@ LAB_14076b524:
 // ptradd PTRSUB 148db48d8 8 1
 // ptradd PTRSUB 148db48d8 24 1
 
-void __cdecl Preload_PhysicsFXShapeStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_PhysicsFXShapeStream(DBStreamStart streamStart,ulong64 count)
 
 {
   char *pcVar1;
   char **ppcVar2;
   
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       DB_PatchMem_PushAsset(5,varPhysicsFXShape);
       Load_Stream(AtStart,varPhysicsFXShape,0x30);
       DB_PushStreamPos(8);
@@ -18486,16 +18488,16 @@ int __cdecl Mark_ScriptBundleIndex(void)
 // global varXString 148db2610 HighGlobal char * * (8)
 // ptradd PTRSUB 148db45e0 8 1
 
-void __cdecl Postload_NativeScriptPatchFunction(DBStreamStart param_1)
+void __cdecl Postload_NativeScriptPatchFunction(DBStreamStart streamStart)
 
 {
   char **ppcVar1;
   
-  if (param_1 != (varNativeScriptPatchFunction != (NativeScriptPatchFunction *)g_streamPosGlob.pos))
-  {
-    DB_PatchMem_ValidatePostloadStream(param_1,varNativeScriptPatchFunction,0x10);
+  if (streamStart !=
+      (varNativeScriptPatchFunction != (NativeScriptPatchFunction *)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varNativeScriptPatchFunction,0x10);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(0x10);
   }
   ppcVar1 = varXString;
@@ -18532,7 +18534,7 @@ PhysicsLibrary ** __cdecl AllocPreload_PhysicsLibraryPtr(void)
 
 // 140781D00  Mark_ScriptBundleIndexArray  (db_generated/load/impl/archive_impl_bg_script_bundle_db.h:1485)
 
-int __cdecl Mark_ScriptBundleIndexArray(ulong64 param_1)
+int __cdecl Mark_ScriptBundleIndexArray(ulong64 count)
 
 {
   return 1;
@@ -18544,16 +18546,16 @@ int __cdecl Mark_ScriptBundleIndexArray(ulong64 param_1)
 // global g_streamPosGlob unique:100000c7 HighGlobal uchar * (8)
 // ptradd PTRADD 14c89a340 4 1
 
-void __cdecl Postload_LbAggTypeStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_LbAggTypeStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_leaderboard_db.h"
                        ,0x5d1,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varLbAggType != (LbAggType *)g_streamPosGlob.pos) {
@@ -18562,7 +18564,7 @@ void __cdecl Postload_LbAggTypeStream(DBStreamStart param_1,ulong64 param_2)
     if (g_streamPosGlob.pos == (uchar *)0x0) break;
     DB_CheckCanIncStreamPos(4);
     g_streamPosGlob.pos = g_streamPosGlob.pos + 4;
-    param_2 = param_2 - 1;
+    count = count - 1;
     varLbAggType = (LbAggType *)g_streamPosGlob.pos;
   }
                     /* WARNING: Subroutine does not return */
@@ -18576,13 +18578,13 @@ void __cdecl Postload_LbAggTypeStream(DBStreamStart param_1,ulong64 param_2)
 // global varPhysicsFXShape 148db48d8 HighGlobal PhysicsFXShape * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Preload_PhysicsFXShapePtr(DBStreamStart param_1)
+void __cdecl Preload_PhysicsFXShapePtr(DBStreamStart streamStart)
 
 {
   PhysicsFXShape *pPVar1;
   PhysicsFXShape *pPVar2;
   
-  Load_Stream(param_1,varPhysicsFXShapePtr,8);
+  Load_Stream(streamStart,varPhysicsFXShapePtr,8);
   DB_PushStreamPos(2);
   pPVar1 = *varPhysicsFXShapePtr;
   if (pPVar1 != (PhysicsFXShape *)0x0) {
@@ -18616,16 +18618,16 @@ LAB_140795d2e:
 // global varXString 148db2610 HighGlobal char * * (8)
 // ptradd PTRSUB 148db46c0 0 1
 
-void __cdecl Postload_HudOutlineDef(DBStreamStart param_1)
+void __cdecl Postload_HudOutlineDef(DBStreamStart streamStart)
 
 {
   char **ppcVar1;
   
   DB_PatchMem_PostLoad_PushAsset(0x45,varHudOutlineDef);
-  if (param_1 != (varHudOutlineDef != (HudOutlineDef *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varHudOutlineDef,0x60);
+  if (streamStart != (varHudOutlineDef != (HudOutlineDef *)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varHudOutlineDef,0x60);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(0x60);
   }
   DB_PushStreamPos(8);
@@ -18644,21 +18646,21 @@ void __cdecl Postload_HudOutlineDef(DBStreamStart param_1)
 // global varPhysicsLibrary 148db48e8 HighGlobal PhysicsLibrary * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Preload_PhysicsLibraryPtrArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_PhysicsLibraryPtrArray(DBStreamStart streamStart,ulong64 count)
 
 {
   PhysicsLibrary *pPVar1;
   PhysicsLibrary *pPVar2;
-  PhysicsLibrary **ppPVar3;
+  PhysicsLibrary **ptr;
   
-  Load_Stream(param_1,varPhysicsLibraryPtr,param_2 * 8);
-  ppPVar3 = varPhysicsLibraryPtr;
+  Load_Stream(streamStart,varPhysicsLibraryPtr,count * 8);
+  ptr = varPhysicsLibraryPtr;
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
-    varPhysicsLibraryPtr = ppPVar3;
-    Load_Stream(NotAtStart,ppPVar3,8);
+    varPhysicsLibraryPtr = ptr;
+    Load_Stream(NotAtStart,ptr,8);
     DB_PushStreamPos(2);
     pPVar1 = *varPhysicsLibraryPtr;
     if (pPVar1 != (PhysicsLibrary *)0x0) {
@@ -18682,8 +18684,8 @@ void __cdecl Preload_PhysicsLibraryPtrArray(DBStreamStart param_1,ulong64 param_
     }
 LAB_1407965b0:
     DB_PopStreamPos();
-    ppPVar3 = ppPVar3 + 1;
-    param_2 = param_2 - 1;
+    ptr = ptr + 1;
+    count = count - 1;
   } while( true );
 }
 
@@ -18693,21 +18695,21 @@ LAB_1407965b0:
 // global varXAnimPartsPtr 148db39c8 HighGlobal XAnimParts * * (8)
 // ptradd PTRSUB 148db4650 0 1
 
-void __cdecl Preload_BlendSpace2DAnimEntryArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_BlendSpace2DAnimEntryArray(DBStreamStart streamStart,ulong64 count)
 
 {
   XAnimParts **ppXVar1;
-  BlendSpace2DAnimEntry *pBVar2;
+  BlendSpace2DAnimEntry *ptr;
   
-  Load_Stream(param_1,varBlendSpace2DAnimEntry,param_2 << 4);
-  pBVar2 = varBlendSpace2DAnimEntry;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varBlendSpace2DAnimEntry = pBVar2;
-    Load_Stream(NotAtStart,pBVar2,0x10);
+  Load_Stream(streamStart,varBlendSpace2DAnimEntry,count << 4);
+  ptr = varBlendSpace2DAnimEntry;
+  for (; count != 0; count = count - 1) {
+    varBlendSpace2DAnimEntry = ptr;
+    Load_Stream(NotAtStart,ptr,0x10);
     ppXVar1 = varXAnimPartsPtr;
     varXAnimPartsPtr = &varBlendSpace2DAnimEntry->anim;
     Preload_XAnimPartsPtr(NotAtStart);
-    pBVar2 = pBVar2 + 1;
+    ptr = ptr + 1;
     varXAnimPartsPtr = ppXVar1;
   }
   return;
@@ -18718,11 +18720,11 @@ void __cdecl Preload_BlendSpace2DAnimEntryArray(DBStreamStart param_1,ulong64 pa
 // global varParticleStringHash unique:1000007c HighGlobal ParticleStringHash * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Preload_ParticleStringHashStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_ParticleStringHashStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varParticleStringHash,4);
       varParticleStringHash = (ParticleStringHash *)g_streamPosGlob.pos;
     }
@@ -18745,19 +18747,19 @@ void __cdecl Preload_ParticleStringHashStream(DBStreamStart param_1,ulong64 para
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 /* WARNING: Enum "NetConstStringSource": Some values do not have unique names */
 
-void __cdecl Preload_NetConstStringsStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_NetConstStringsStream(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
   char **ppcVar2;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_netconststrings_db.h"
                        ,0x5da,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     DB_PatchMem_PushAsset(0x39,varNetConstStrings);
@@ -18784,7 +18786,7 @@ void __cdecl Preload_NetConstStringsStream(DBStreamStart param_1,ulong64 param_2
 LAB_140795279:
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varNetConstStrings = (NetConstStrings *)g_streamPosGlob.pos;
   } while( true );
 }
@@ -18794,13 +18796,13 @@ LAB_140795279:
 // global varLbUpdateType 148db4510 HighGlobal LbUpdateType * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Postload_LbUpdateType(DBStreamStart param_1)
+void __cdecl Postload_LbUpdateType(DBStreamStart streamStart)
 
 {
-  if (param_1 != (varLbUpdateType != (LbUpdateType *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varLbUpdateType,4);
+  if (streamStart != (varLbUpdateType != (LbUpdateType *)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varLbUpdateType,4);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(4);
     return;
   }
@@ -18811,10 +18813,10 @@ void __cdecl Postload_LbUpdateType(DBStreamStart param_1)
 // 140795300  Preload_ParticleScriptedInputKey  (db_generated/load/impl/archive_impl_particlescriptedinputdb.h:1506)
 // global varParticleScriptedInputKey 148db4568 HighGlobal ParticleScriptedInputKey * (8)
 
-void __cdecl Preload_ParticleScriptedInputKey(DBStreamStart param_1)
+void __cdecl Preload_ParticleScriptedInputKey(DBStreamStart streamStart)
 
 {
-  Load_Stream(param_1,varParticleScriptedInputKey,4);
+  Load_Stream(streamStart,varParticleScriptedInputKey,4);
   return;
 }
 
@@ -18848,13 +18850,13 @@ LbUpdateType * __cdecl AllocPostload_LbUpdateType(void)
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 /* WARNING: Enum "NetConstStringSource": Some values do not have unique names */
 
-void __cdecl Preload_NetConstStringsPtr(DBStreamStart param_1)
+void __cdecl Preload_NetConstStringsPtr(DBStreamStart streamStart)
 
 {
   NetConstStrings *pNVar1;
   NetConstStrings *pNVar2;
   
-  Load_Stream(param_1,varNetConstStringsPtr,8);
+  Load_Stream(streamStart,varNetConstStringsPtr,8);
   DB_PushStreamPos(2);
   pNVar1 = *varNetConstStringsPtr;
   if (pNVar1 != (NetConstStrings *)0x0) {
@@ -18896,7 +18898,7 @@ VectorField ** __cdecl AllocPostload_VectorFieldPtr(void)
 
 // 140781CD0  Mark_ScriptBundleAlignArray  (db_generated/load/impl/archive_impl_bg_script_bundle_db.h:1514)
 
-int __cdecl Mark_ScriptBundleAlignArray(ulong64 param_1)
+int __cdecl Mark_ScriptBundleAlignArray(ulong64 count)
 
 {
   return 1;
@@ -18908,19 +18910,19 @@ int __cdecl Mark_ScriptBundleAlignArray(ulong64 param_1)
 // global varPhysicsLibrary 148db48e8 HighGlobal PhysicsLibrary * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Preload_PhysicsLibraryPtrStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_PhysicsLibraryPtrStream(DBStreamStart streamStart,ulong64 count)
 
 {
   PhysicsLibrary *pPVar1;
   PhysicsLibrary *pPVar2;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_physicslibrary_db.h"
                        ,0x5ed,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     Load_Stream(AtStart,varPhysicsLibraryPtr,8);
@@ -18947,7 +18949,7 @@ void __cdecl Preload_PhysicsLibraryPtrStream(DBStreamStart param_1,ulong64 param
     }
 LAB_14079670b:
     DB_PopStreamPos();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varPhysicsLibraryPtr = (PhysicsLibrary **)g_streamPosGlob.pos;
   } while( true );
 }
@@ -18959,13 +18961,13 @@ LAB_14079670b:
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 // ptradd PTRSUB 148db4650 0 1
 
-void __cdecl Preload_BlendSpace2DAnimEntryStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_BlendSpace2DAnimEntryStream(DBStreamStart streamStart,ulong64 count)
 
 {
   XAnimParts **ppXVar1;
   
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varBlendSpace2DAnimEntry,0x10);
       ppXVar1 = varXAnimPartsPtr;
       varXAnimPartsPtr = &varBlendSpace2DAnimEntry->anim;
@@ -18984,14 +18986,14 @@ void __cdecl Preload_BlendSpace2DAnimEntryStream(DBStreamStart param_1,ulong64 p
 // 14078DEE0  Postload_VectorFieldPtrArray  (db_generated/load/impl/archive_impl_cg_vectorfield_db.h:1518)
 // global varVectorFieldPtr 148db46f8 HighGlobal VectorField * * (8)
 
-void __cdecl Postload_VectorFieldPtrArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_VectorFieldPtrArray(DBStreamStart streamStart,ulong64 count)
 
 {
   VectorField **ppVVar1;
   
-  Postload_Stream(param_1,varVectorFieldPtr,param_2 * 8);
+  Postload_Stream(streamStart,varVectorFieldPtr,count * 8);
   ppVVar1 = varVectorFieldPtr;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     varVectorFieldPtr = ppVVar1;
     Postload_VectorFieldPtr(NotAtStart);
     ppVVar1 = ppVVar1 + 1;
@@ -19003,10 +19005,10 @@ void __cdecl Postload_VectorFieldPtrArray(DBStreamStart param_1,ulong64 param_2)
 // 1407861A0  Postload_LbUpdateTypeArray  (db_generated/load/impl/archive_impl_leaderboard_db.h:1519)
 // global varLbUpdateType 148db4510 HighGlobal LbUpdateType * (8)
 
-void __cdecl Postload_LbUpdateTypeArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_LbUpdateTypeArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Postload_Stream(param_1,varLbUpdateType,param_2 * 4);
+  Postload_Stream(streamStart,varLbUpdateType,count * 4);
   return;
 }
 
@@ -19034,7 +19036,7 @@ int __cdecl Mark_alignHavokLibraryData_t(void)
 // ptradd PTRSUB 148db4658 40 1
 // ptradd PTRSUB 148db4658 48 1
 
-void __cdecl Preload_BlendSpace2DDef(DBStreamStart param_1)
+void __cdecl Preload_BlendSpace2DDef(DBStreamStart streamStart)
 
 {
   uint uVar1;
@@ -19045,10 +19047,10 @@ void __cdecl Preload_BlendSpace2DDef(DBStreamStart param_1)
   XAnimParts **ppXVar6;
   BlendSpace2DAnimEntry *pBVar7;
   ulonglong uVar8;
-  BlendSpace2DAnimEntry *pBVar9;
+  BlendSpace2DAnimEntry *ptr;
   
   DB_PatchMem_PushAsset(0x5d,varBlendSpace2DDef);
-  Load_Stream(param_1,varBlendSpace2DDef,0x40);
+  Load_Stream(streamStart,varBlendSpace2DDef,0x40);
   DB_PushStreamPos(8);
   ppcVar5 = varXString;
   varXString = &varBlendSpace2DDef->name;
@@ -19066,14 +19068,14 @@ void __cdecl Preload_BlendSpace2DDef(DBStreamStart param_1)
     varBlendSpace2DAnimEntry = (BlendSpace2DAnimEntry *)g_streamPosGlob.pos;
     uVar1 = varBlendSpace2DDef->numAnimEntries;
     Load_Stream(AtStart,g_streamPosGlob.pos,(ulonglong)uVar1 << 4);
-    pBVar9 = varBlendSpace2DAnimEntry;
+    ptr = varBlendSpace2DAnimEntry;
     for (uVar8 = (ulonglong)uVar1; uVar8 != 0; uVar8 = uVar8 - 1) {
-      varBlendSpace2DAnimEntry = pBVar9;
-      Load_Stream(NotAtStart,pBVar9,0x10);
+      varBlendSpace2DAnimEntry = ptr;
+      Load_Stream(NotAtStart,ptr,0x10);
       ppXVar6 = varXAnimPartsPtr;
       varXAnimPartsPtr = &varBlendSpace2DAnimEntry->anim;
       Preload_XAnimPartsPtr(NotAtStart);
-      pBVar9 = pBVar9 + 1;
+      ptr = ptr + 1;
       varXAnimPartsPtr = ppXVar6;
     }
     varBlendSpace2DAnimEntry = pBVar7;
@@ -19130,21 +19132,21 @@ int __cdecl Mark_ScriptBundle(void)
 // global varVectorField 148db46f0 HighGlobal VectorField * (8)
 // ptradd PTRADD 14c89a340 8 1
 
-void __cdecl Postload_VectorFieldPtrStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_VectorFieldPtrStream(DBStreamStart streamStart,ulong64 count)
 
 {
   VectorField *pVVar1;
   VectorField *pVVar2;
-  VectorField **ppVVar3;
-  uchar *puVar4;
+  VectorField **vectorField;
+  uchar *puVar3;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_cg_vectorfield_db.h"
                        ,0x606,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varVectorFieldPtr != (VectorField **)g_streamPosGlob.pos) {
@@ -19158,7 +19160,7 @@ void __cdecl Postload_VectorFieldPtrStream(DBStreamStart param_1,ulong64 param_2
     DB_CheckCanIncStreamPos(8);
     g_streamPosGlob.pos = g_streamPosGlob.pos + 8;
     DB_PushStreamPos(2);
-    ppVVar3 = varVectorFieldPtr;
+    vectorField = varVectorFieldPtr;
     pVVar1 = *varVectorFieldPtr;
     if (pVVar1 != (VectorField *)0x0) {
       if (pVVar1 == (VectorField *)0xffffffffffffffff) {
@@ -19172,17 +19174,17 @@ void __cdecl Postload_VectorFieldPtrStream(DBStreamStart param_1,ulong64 param_2
       pVVar2 = varVectorField;
       DB_PatchMem_FixStreamAlignment(0xf);
       DB_CheckCanIncStreamPos(0);
-      puVar4 = (uchar *)0x0;
-      *ppVVar3 = (VectorField *)g_streamPosGlob.pos;
+      puVar3 = (uchar *)0x0;
+      *vectorField = (VectorField *)g_streamPosGlob.pos;
       varVectorField = (VectorField *)g_streamPosGlob.pos;
       if (pVVar1 == (VectorField *)0xfffffffffffffffd) {
-        puVar4 = DB_InsertPointer();
+        puVar3 = DB_InsertPointer();
       }
       Postload_VectorField(AtStart);
-      Load_VectorFieldAsset(ppVVar3);
+      Load_VectorFieldAsset(vectorField);
       varVectorField = pVVar2;
-      if (puVar4 != (uchar *)0x0) {
-        *(VectorField **)puVar4 = *ppVVar3;
+      if (puVar3 != (uchar *)0x0) {
+        *(VectorField **)puVar3 = *vectorField;
       }
       if (pVVar1 == (VectorField *)0xffffffffffffffff) {
         DB_PopSharedData();
@@ -19190,7 +19192,7 @@ void __cdecl Postload_VectorFieldPtrStream(DBStreamStart param_1,ulong64 param_2
     }
 LAB_14078e0d5:
     DB_PopStreamPos();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varVectorFieldPtr = (VectorField **)g_streamPosGlob.pos;
   } while( true );
 }
@@ -19201,16 +19203,16 @@ LAB_14078e0d5:
 // global g_streamPosGlob unique:100000c7 HighGlobal uchar * (8)
 // ptradd PTRADD 14c89a340 4 1
 
-void __cdecl Postload_LbUpdateTypeStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_LbUpdateTypeStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_leaderboard_db.h"
                        ,0x607,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varLbUpdateType != (LbUpdateType *)g_streamPosGlob.pos) {
@@ -19219,7 +19221,7 @@ void __cdecl Postload_LbUpdateTypeStream(DBStreamStart param_1,ulong64 param_2)
     if (g_streamPosGlob.pos == (uchar *)0x0) break;
     DB_CheckCanIncStreamPos(4);
     g_streamPosGlob.pos = g_streamPosGlob.pos + 4;
-    param_2 = param_2 - 1;
+    count = count - 1;
     varLbUpdateType = (LbUpdateType *)g_streamPosGlob.pos;
   }
                     /* WARNING: Subroutine does not return */
@@ -19243,10 +19245,10 @@ XAnimCurve * __cdecl AllocPreload_XAnimCurve(void)
 // 140795320  Preload_ParticleScriptedInputKeyArray  (db_generated/load/impl/archive_impl_particlescriptedinputdb.h:1547)
 // global varParticleScriptedInputKey 148db4568 HighGlobal ParticleScriptedInputKey * (8)
 
-void __cdecl Preload_ParticleScriptedInputKeyArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_ParticleScriptedInputKeyArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Load_Stream(param_1,varParticleScriptedInputKey,param_2 * 4);
+  Load_Stream(streamStart,varParticleScriptedInputKey,count * 4);
   return;
 }
 
@@ -19254,17 +19256,17 @@ void __cdecl Preload_ParticleScriptedInputKeyArray(DBStreamStart param_1,ulong64
 // 14079A110  Preload_VectorFieldType  (db_generated/load/impl/archive_impl_cg_vectorfield_db.h:1553)
 // global varVectorFieldType 148db46e0 HighGlobal VectorFieldType * (8)
 
-void __cdecl Preload_VectorFieldType(DBStreamStart param_1)
+void __cdecl Preload_VectorFieldType(DBStreamStart streamStart)
 
 {
-  Load_Stream(param_1,varVectorFieldType,4);
+  Load_Stream(streamStart,varVectorFieldType,4);
   return;
 }
 
 
 // 140782930  Mark_alignHavokLibraryData_tArray  (db_generated/load/impl/archive_impl_physicslibrary_db.h:1554)
 
-int __cdecl Mark_alignHavokLibraryData_tArray(ulong64 param_1)
+int __cdecl Mark_alignHavokLibraryData_tArray(ulong64 count)
 
 {
   return 1;
@@ -19278,15 +19280,15 @@ int __cdecl Mark_alignHavokLibraryData_tArray(ulong64 param_1)
 // ptradd PTRSUB 148db4518 0 1
 // ptradd PTRSUB 148db4518 24 1
 
-void __cdecl Postload_LbColumnDef(DBStreamStart param_1)
+void __cdecl Postload_LbColumnDef(DBStreamStart streamStart)
 
 {
   char **ppcVar1;
   
-  if (param_1 != (varLbColumnDef != (LbColumnDef *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varLbColumnDef,0x38);
+  if (streamStart != (varLbColumnDef != (LbColumnDef *)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varLbColumnDef,0x38);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(0x38);
   }
   ppcVar1 = varXString;
@@ -19308,18 +19310,18 @@ void __cdecl Postload_LbColumnDef(DBStreamStart param_1)
 // ptradd PTRSUB 148db4750 8 1
 // ptradd PTRSUB 148db4750 16 1
 
-void __cdecl Preload_XAnimCurveArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_XAnimCurveArray(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
   XAnimCurveControlPoint *pXVar2;
-  XAnimCurve *pXVar3;
+  XAnimCurve *data;
   
-  Load_Stream(param_1,varXAnimCurve,param_2 << 5);
-  pXVar3 = varXAnimCurve;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varXAnimCurve = pXVar3;
-    DB_PatchMem_PushAsset(0x53,pXVar3);
+  Load_Stream(streamStart,varXAnimCurve,count << 5);
+  data = varXAnimCurve;
+  for (; count != 0; count = count - 1) {
+    varXAnimCurve = data;
+    DB_PatchMem_PushAsset(0x53,data);
     Load_Stream(NotAtStart,varXAnimCurve,0x20);
     DB_PushStreamPos(8);
     ppcVar1 = varXString;
@@ -19336,7 +19338,7 @@ void __cdecl Preload_XAnimCurveArray(DBStreamStart param_1,ulong64 param_2)
     varXAnimCurveControlPoint = pXVar2;
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    pXVar3 = pXVar3 + 1;
+    data = data + 1;
   }
   return;
 }
@@ -19396,23 +19398,23 @@ VectorFieldType * __cdecl AllocPreload_VectorFieldType(void)
 // global varXString 148db2610 HighGlobal char * * (8)
 // ptradd PTRSUB 148db45e0 8 1
 
-void __cdecl Postload_NativeScriptPatchFunctionArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_NativeScriptPatchFunctionArray(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
-  NativeScriptPatchFunction *pNVar2;
+  NativeScriptPatchFunction *ptr;
   
-  Postload_Stream(param_1,varNativeScriptPatchFunction,param_2 << 4);
-  pNVar2 = varNativeScriptPatchFunction;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varNativeScriptPatchFunction = pNVar2;
-    if (pNVar2 == (NativeScriptPatchFunction *)g_streamPosGlob.pos) {
-      DB_PatchMem_ValidatePostloadStream(NotAtStart,pNVar2,0x10);
+  Postload_Stream(streamStart,varNativeScriptPatchFunction,count << 4);
+  ptr = varNativeScriptPatchFunction;
+  for (; count != 0; count = count - 1) {
+    varNativeScriptPatchFunction = ptr;
+    if (ptr == (NativeScriptPatchFunction *)g_streamPosGlob.pos) {
+      DB_PatchMem_ValidatePostloadStream(NotAtStart,ptr,0x10);
     }
     ppcVar1 = varXString;
     varXString = &varNativeScriptPatchFunction->functionName;
     Postload_XString(NotAtStart);
-    pNVar2 = pNVar2 + 1;
+    ptr = ptr + 1;
     varXString = ppcVar1;
   }
   return;
@@ -19423,11 +19425,11 @@ void __cdecl Postload_NativeScriptPatchFunctionArray(DBStreamStart param_1,ulong
 // global varParticleScriptedInputKey unique:1000007c HighGlobal ParticleScriptedInputKey * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Preload_ParticleScriptedInputKeyStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_ParticleScriptedInputKeyStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varParticleScriptedInputKey,4);
       varParticleScriptedInputKey = (ParticleScriptedInputKey *)g_streamPosGlob.pos;
     }
@@ -19444,21 +19446,21 @@ void __cdecl Preload_ParticleScriptedInputKeyStream(DBStreamStart param_1,ulong6
 // global varPhysicsFXShape 148db48d8 HighGlobal PhysicsFXShape * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Preload_PhysicsFXShapePtrArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_PhysicsFXShapePtrArray(DBStreamStart streamStart,ulong64 count)
 
 {
   PhysicsFXShape *pPVar1;
   PhysicsFXShape *pPVar2;
-  PhysicsFXShape **ppPVar3;
+  PhysicsFXShape **ptr;
   
-  Load_Stream(param_1,varPhysicsFXShapePtr,param_2 * 8);
-  ppPVar3 = varPhysicsFXShapePtr;
+  Load_Stream(streamStart,varPhysicsFXShapePtr,count * 8);
+  ptr = varPhysicsFXShapePtr;
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
-    varPhysicsFXShapePtr = ppPVar3;
-    Load_Stream(NotAtStart,ppPVar3,8);
+    varPhysicsFXShapePtr = ptr;
+    Load_Stream(NotAtStart,ptr,8);
     DB_PushStreamPos(2);
     pPVar1 = *varPhysicsFXShapePtr;
     if (pPVar1 != (PhysicsFXShape *)0x0) {
@@ -19482,8 +19484,8 @@ void __cdecl Preload_PhysicsFXShapePtrArray(DBStreamStart param_1,ulong64 param_
     }
 LAB_140795e40:
     DB_PopStreamPos();
-    ppPVar3 = ppPVar3 + 1;
-    param_2 = param_2 - 1;
+    ptr = ptr + 1;
+    count = count - 1;
   } while( true );
 }
 
@@ -19491,10 +19493,10 @@ LAB_140795e40:
 // 140792600  Preload_G_GlassPieceArray  (db_generated/load/impl/archive_impl_g_glass_db.h:1571)
 // global varG_GlassPiece 148db4620 HighGlobal G_GlassPiece * (8)
 
-void __cdecl Preload_G_GlassPieceArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_G_GlassPieceArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Load_Stream(param_1,varG_GlassPiece,param_2 * 0xc);
+  Load_Stream(streamStart,varG_GlassPiece,count * 0xc);
   return;
 }
 
@@ -19502,10 +19504,10 @@ void __cdecl Preload_G_GlassPieceArray(DBStreamStart param_1,ulong64 param_2)
 // 14079A130  Preload_VectorFieldTypeArray  (db_generated/load/impl/archive_impl_cg_vectorfield_db.h:1572)
 // global varVectorFieldType 148db46e0 HighGlobal VectorFieldType * (8)
 
-void __cdecl Preload_VectorFieldTypeArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_VectorFieldTypeArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Load_Stream(param_1,varVectorFieldType,param_2 * 4);
+  Load_Stream(streamStart,varVectorFieldType,count * 4);
   return;
 }
 
@@ -19528,14 +19530,14 @@ int __cdecl Mark_PhysicsLibrary(void)
 // ptradd PTRSUB 148db4750 8 1
 // ptradd PTRSUB 148db4750 16 1
 
-void __cdecl Preload_XAnimCurveStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_XAnimCurveStream(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
   XAnimCurveControlPoint *pXVar2;
   
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       DB_PatchMem_PushAsset(0x53,varXAnimCurve);
       Load_Stream(AtStart,varXAnimCurve,0x20);
       DB_PushStreamPos(8);
@@ -19581,10 +19583,10 @@ NetConstStrings ** __cdecl AllocPreload_NetConstStringsPtr(void)
 // 140795830  Preload_ParticleScriptedInputRecord  (db_generated/load/impl/archive_impl_particlescriptedinputdb.h:1582)
 // global varParticleScriptedInputRecord 148db4570 HighGlobal ParticleScriptedInputRecord * (8)
 
-void __cdecl Preload_ParticleScriptedInputRecord(DBStreamStart param_1)
+void __cdecl Preload_ParticleScriptedInputRecord(DBStreamStart streamStart)
 
 {
-  Load_Stream(param_1,varParticleScriptedInputRecord,0x10);
+  Load_Stream(streamStart,varParticleScriptedInputRecord,0x10);
   return;
 }
 
@@ -19597,21 +19599,21 @@ void __cdecl Preload_ParticleScriptedInputRecord(DBStreamStart param_1)
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 /* WARNING: Enum "NetConstStringSource": Some values do not have unique names */
 
-void __cdecl Preload_NetConstStringsPtrArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_NetConstStringsPtrArray(DBStreamStart streamStart,ulong64 count)
 
 {
   NetConstStrings *pNVar1;
   NetConstStrings *pNVar2;
-  NetConstStrings **ppNVar3;
+  NetConstStrings **ptr;
   
-  Load_Stream(param_1,varNetConstStringsPtr,param_2 * 8);
-  ppNVar3 = varNetConstStringsPtr;
+  Load_Stream(streamStart,varNetConstStringsPtr,count * 8);
+  ptr = varNetConstStringsPtr;
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
-    varNetConstStringsPtr = ppNVar3;
-    Load_Stream(NotAtStart,ppNVar3,8);
+    varNetConstStringsPtr = ptr;
+    Load_Stream(NotAtStart,ptr,8);
     DB_PushStreamPos(2);
     pNVar1 = *varNetConstStringsPtr;
     if (pNVar1 != (NetConstStrings *)0x0) {
@@ -19635,8 +19637,8 @@ void __cdecl Preload_NetConstStringsPtrArray(DBStreamStart param_1,ulong64 param
     }
 LAB_140794fa0:
     DB_PopStreamPos();
-    ppNVar3 = ppNVar3 + 1;
-    param_2 = param_2 - 1;
+    ptr = ptr + 1;
+    count = count - 1;
   } while( true );
 }
 
@@ -19646,13 +19648,13 @@ LAB_140794fa0:
 // global varXAnimCurve 148db4750 HighGlobal XAnimCurve * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Preload_XAnimCurvePtr(DBStreamStart param_1)
+void __cdecl Preload_XAnimCurvePtr(DBStreamStart streamStart)
 
 {
   XAnimCurve *pXVar1;
   XAnimCurve *pXVar2;
   
-  Load_Stream(param_1,varXAnimCurvePtr,8);
+  Load_Stream(streamStart,varXAnimCurvePtr,8);
   DB_PushStreamPos(2);
   pXVar1 = *varXAnimCurvePtr;
   if (pXVar1 != (XAnimCurve *)0x0) {
@@ -19687,18 +19689,18 @@ LAB_14079b23e:
 // ptradd PTRSUB 148db45e0 8 1
 // ptradd PTRADD 14c89a340 16 1
 
-void __cdecl Postload_NativeScriptPatchFunctionStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_NativeScriptPatchFunctionStream(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_script_db.h"
                        ,0x637,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varNativeScriptPatchFunction != (NativeScriptPatchFunction *)g_streamPosGlob.pos) {
@@ -19710,7 +19712,7 @@ void __cdecl Postload_NativeScriptPatchFunctionStream(DBStreamStart param_1,ulon
     varXString = &varNativeScriptPatchFunction->functionName;
     g_streamPosGlob.pos = g_streamPosGlob.pos + 0x10;
     Postload_XString(NotAtStart);
-    param_2 = param_2 - 1;
+    count = count - 1;
     varNativeScriptPatchFunction = (NativeScriptPatchFunction *)g_streamPosGlob.pos;
     varXString = ppcVar1;
   }
@@ -19725,19 +19727,19 @@ void __cdecl Postload_NativeScriptPatchFunctionStream(DBStreamStart param_1,ulon
 // global varPhysicsFXShape 148db48d8 HighGlobal PhysicsFXShape * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Preload_PhysicsFXShapePtrStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_PhysicsFXShapePtrStream(DBStreamStart streamStart,ulong64 count)
 
 {
   PhysicsFXShape *pPVar1;
   PhysicsFXShape *pPVar2;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_physicsfxshape_db.h"
                        ,0x63a,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     Load_Stream(AtStart,varPhysicsFXShapePtr,8);
@@ -19764,7 +19766,7 @@ void __cdecl Preload_PhysicsFXShapePtrStream(DBStreamStart param_1,ulong64 param
     }
 LAB_140795f9b:
     DB_PopStreamPos();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varPhysicsFXShapePtr = (PhysicsFXShape **)g_streamPosGlob.pos;
   } while( true );
 }
@@ -19774,11 +19776,11 @@ LAB_140795f9b:
 // global varG_GlassPiece unique:1000007c HighGlobal G_GlassPiece * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Preload_G_GlassPieceStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_G_GlassPieceStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varG_GlassPiece,0xc);
       varG_GlassPiece = (G_GlassPiece *)g_streamPosGlob.pos;
     }
@@ -19794,11 +19796,11 @@ void __cdecl Preload_G_GlassPieceStream(DBStreamStart param_1,ulong64 param_2)
 // global varVectorFieldType unique:1000007c HighGlobal VectorFieldType * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Preload_VectorFieldTypeStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_VectorFieldTypeStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varVectorFieldType,4);
       varVectorFieldType = (VectorFieldType *)g_streamPosGlob.pos;
     }
@@ -19834,65 +19836,65 @@ RumbleInfo * __cdecl AllocPostload_RumbleInfo(void)
 // ptradd PTRSUB 148db45e8 24 1
 // ptradd PTRSUB 148db45e0 8 1
 
-void __cdecl Postload_NativeScriptPatchFile(DBStreamStart param_1)
+void __cdecl Postload_NativeScriptPatchFile(DBStreamStart streamStart)
 
 {
-  NativeScriptPatchFunction *pNVar1;
-  char **ppcVar2;
-  ScriptFile **ppSVar3;
-  NativeScriptPatchFunction *pNVar4;
-  NativeScriptPatchFile *pNVar5;
-  ulonglong uVar6;
-  longlong lVar7;
+  NativeScriptPatchFunction *ptr;
+  char **ppcVar1;
+  ScriptFile **ppSVar2;
+  NativeScriptPatchFunction *pNVar3;
+  NativeScriptPatchFile *pNVar4;
+  ulonglong size;
+  longlong lVar5;
   
   DB_PatchMem_PostLoad_PushAsset(0x66,varNativeScriptPatchFile);
-  if (param_1 != (varNativeScriptPatchFile != (NativeScriptPatchFile *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varNativeScriptPatchFile,0x28);
+  if (streamStart != (varNativeScriptPatchFile != (NativeScriptPatchFile *)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varNativeScriptPatchFile,0x28);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(0x28);
   }
   DB_PushStreamPos(8);
-  ppcVar2 = varXString;
+  ppcVar1 = varXString;
   varXString = &varNativeScriptPatchFile->name;
   Postload_XString(NotAtStart);
-  ppSVar3 = varScriptFilePtr;
+  ppSVar2 = varScriptFilePtr;
   varScriptFilePtr = &varNativeScriptPatchFile->scriptFile;
-  varXString = ppcVar2;
+  varXString = ppcVar1;
   Postload_ScriptFilePtr(NotAtStart);
-  pNVar5 = varNativeScriptPatchFile;
-  pNVar4 = varNativeScriptPatchFunction;
-  varScriptFilePtr = ppSVar3;
+  pNVar4 = varNativeScriptPatchFile;
+  pNVar3 = varNativeScriptPatchFunction;
+  varScriptFilePtr = ppSVar2;
   if (varNativeScriptPatchFile->patchFunctions != (NativeScriptPatchFunction *)0x0) {
     DB_PatchMem_FixStreamAlignment(7);
     DB_CheckCanIncStreamPos(0);
-    pNVar5->patchFunctions = (NativeScriptPatchFunction *)g_streamPosGlob.pos;
+    pNVar4->patchFunctions = (NativeScriptPatchFunction *)g_streamPosGlob.pos;
     varNativeScriptPatchFunction = (NativeScriptPatchFunction *)g_streamPosGlob.pos;
-    lVar7 = (longlong)varNativeScriptPatchFile->numPatchFunctions;
-    uVar6 = lVar7 << 4;
-    pNVar1 = (NativeScriptPatchFunction *)g_streamPosGlob.pos;
-    if (uVar6 != 0) {
-      if (0x7fffffff < uVar6) {
+    lVar5 = (longlong)varNativeScriptPatchFile->numPatchFunctions;
+    size = lVar5 << 4;
+    ptr = (NativeScriptPatchFunction *)g_streamPosGlob.pos;
+    if (size != 0) {
+      if (0x7fffffff < size) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_preload_inline.h",
                            0x62,ASSERT_TYPE_ASSERT,"(size <= 2147483647i32)","%s");
       }
-      DB_IncStreamPos(uVar6);
-      pNVar1 = varNativeScriptPatchFunction;
+      DB_IncStreamPos(size);
+      ptr = varNativeScriptPatchFunction;
     }
-    for (; lVar7 != 0; lVar7 = lVar7 + -1) {
-      varNativeScriptPatchFunction = pNVar1;
-      if (pNVar1 == (NativeScriptPatchFunction *)g_streamPosGlob.pos) {
-        DB_PatchMem_ValidatePostloadStream(NotAtStart,pNVar1,0x10);
+    for (; lVar5 != 0; lVar5 = lVar5 + -1) {
+      varNativeScriptPatchFunction = ptr;
+      if (ptr == (NativeScriptPatchFunction *)g_streamPosGlob.pos) {
+        DB_PatchMem_ValidatePostloadStream(NotAtStart,ptr,0x10);
       }
-      ppcVar2 = varXString;
+      ppcVar1 = varXString;
       varXString = &varNativeScriptPatchFunction->functionName;
       Postload_XString(NotAtStart);
-      varXString = ppcVar2;
-      pNVar1 = pNVar1 + 1;
+      varXString = ppcVar1;
+      ptr = ptr + 1;
     }
   }
-  varNativeScriptPatchFunction = pNVar4;
+  varNativeScriptPatchFunction = pNVar3;
   DB_PopStreamPos();
   DB_PatchMem_PopAsset();
   return;
@@ -19918,14 +19920,14 @@ int __cdecl Mark_alignHavokFXShapeData_t(void)
 // ptradd PTRSUB 148db4628 16 1
 // ptradd PTRSUB 148db4628 12 1
 
-void __cdecl Preload_G_GlassName(DBStreamStart param_1)
+void __cdecl Preload_G_GlassName(DBStreamStart streamStart)
 
 {
   ushort *puVar1;
   scr_string_t *psVar2;
   char **ppcVar3;
   
-  Load_Stream(param_1,varG_GlassName,0x18);
+  Load_Stream(streamStart,varG_GlassName,0x18);
   ppcVar3 = varXString;
   varXString = &varG_GlassName->nameStr;
   Preload_XString(NotAtStart);
@@ -19952,13 +19954,13 @@ void __cdecl Preload_G_GlassName(DBStreamStart param_1)
 // ptradd PTRSUB 148db46e8 44 1
 // ptradd PTRSUB 148db46e8 44 1
 
-void __cdecl Preload_VectorSubField(DBStreamStart param_1)
+void __cdecl Preload_VectorSubField(DBStreamStart streamStart)
 
 {
   vec4_t *pvVar1;
   vec4_t *pvVar2;
   
-  Load_Stream(param_1,varVectorSubField,0x50);
+  Load_Stream(streamStart,varVectorSubField,0x50);
   pvVar1 = varVectorSubField->linearData;
   if (pvVar1 != (vec4_t *)0x0) {
     if (pvVar1 == (vec4_t *)0xffffffffffffffff) {
@@ -19985,14 +19987,14 @@ void __cdecl Preload_VectorSubField(DBStreamStart param_1)
 // 14078AEF0  Postload_RumbleInfoArray  (db_generated/load/impl/archive_impl_rumble_db.h:1611)
 // global varRumbleInfo 148db4690 HighGlobal RumbleInfo * (8)
 
-void __cdecl Postload_RumbleInfoArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_RumbleInfoArray(DBStreamStart streamStart,ulong64 count)
 
 {
   RumbleInfo *pRVar1;
   
-  Postload_Stream(param_1,varRumbleInfo,param_2 * 0x38);
+  Postload_Stream(streamStart,varRumbleInfo,count * 0x38);
   pRVar1 = varRumbleInfo;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     varRumbleInfo = pRVar1;
     Postload_RumbleInfo(NotAtStart);
     pRVar1 = pRVar1 + 1;
@@ -20009,19 +20011,19 @@ void __cdecl Postload_RumbleInfoArray(DBStreamStart param_1,ulong64 param_2)
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 /* WARNING: Enum "NetConstStringSource": Some values do not have unique names */
 
-void __cdecl Preload_NetConstStringsPtrStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_NetConstStringsPtrStream(DBStreamStart streamStart,ulong64 count)
 
 {
   NetConstStrings *pNVar1;
   NetConstStrings *pNVar2;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_netconststrings_db.h"
                        ,0x64d,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     Load_Stream(AtStart,varNetConstStringsPtr,8);
@@ -20048,7 +20050,7 @@ void __cdecl Preload_NetConstStringsPtrStream(DBStreamStart param_1,ulong64 para
     }
 LAB_1407950fb:
     DB_PopStreamPos();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varNetConstStringsPtr = (NetConstStrings **)g_streamPosGlob.pos;
   } while( true );
 }
@@ -20065,7 +20067,7 @@ int __cdecl Mark_NetConstStringType(void)
 
 // 1407811C0  Mark_NetConstStringTypeArray  (db_generated/load/impl/archive_impl_netconststrings_db.h:1631)
 
-int __cdecl Mark_NetConstStringTypeArray(ulong64 param_1)
+int __cdecl Mark_NetConstStringTypeArray(ulong64 count)
 
 {
   return 1;
@@ -20074,7 +20076,7 @@ int __cdecl Mark_NetConstStringTypeArray(ulong64 param_1)
 
 // 140782910  Mark_alignHavokFXShapeData_tArray  (db_generated/load/impl/archive_impl_physicsfxshape_db.h:1631)
 
-int __cdecl Mark_alignHavokFXShapeData_tArray(ulong64 param_1)
+int __cdecl Mark_alignHavokFXShapeData_tArray(ulong64 count)
 
 {
   return 1;
@@ -20093,19 +20095,19 @@ int __cdecl Mark_alignHavokFXShapeData_tArray(ulong64 param_1)
 // ptradd PTRSUB 148db4690 32 1
 // ptradd PTRSUB 148db4690 40 1
 
-void __cdecl Postload_RumbleInfoStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_RumbleInfoStream(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
   RumbleGraph **ppRVar2;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_rumble_db.h"
                        ,0x663,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     DB_PatchMem_PostLoad_PushAsset(0x47,varRumbleInfo);
@@ -20132,7 +20134,7 @@ void __cdecl Postload_RumbleInfoStream(DBStreamStart param_1,ulong64 param_2)
     varRumbleGraphPtr = ppRVar2;
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varRumbleInfo = (RumbleInfo *)g_streamPosGlob.pos;
   }
                     /* WARNING: Subroutine does not return */
@@ -20170,23 +20172,23 @@ VirtualLeaderboardDef * __cdecl AllocPreload_VirtualLeaderboardDef(void)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 // global varRumbleInfo 148db4690 HighGlobal RumbleInfo * (8)
 
-void __cdecl Postload_RumbleInfoPtr(DBStreamStart param_1)
+void __cdecl Postload_RumbleInfoPtr(DBStreamStart streamStart)
 
 {
   RumbleInfo *pRVar1;
   RumbleInfo *pRVar2;
-  RumbleInfo **ppRVar3;
-  uchar *puVar4;
+  RumbleInfo **info;
+  uchar *puVar3;
   
-  puVar4 = (uchar *)0x0;
-  if (param_1 != (varRumbleInfoPtr != (RumbleInfo **)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varRumbleInfoPtr,8);
+  puVar3 = (uchar *)0x0;
+  if (streamStart != (varRumbleInfoPtr != (RumbleInfo **)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varRumbleInfoPtr,8);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(8);
   }
   DB_PushStreamPos(2);
-  ppRVar3 = varRumbleInfoPtr;
+  info = varRumbleInfoPtr;
   pRVar1 = *varRumbleInfoPtr;
   if (pRVar1 != (RumbleInfo *)0x0) {
     if (pRVar1 == (RumbleInfo *)0xffffffffffffffff) {
@@ -20200,16 +20202,16 @@ void __cdecl Postload_RumbleInfoPtr(DBStreamStart param_1)
     pRVar2 = varRumbleInfo;
     DB_PatchMem_FixStreamAlignment(7);
     DB_CheckCanIncStreamPos(0);
-    *ppRVar3 = (RumbleInfo *)g_streamPosGlob.pos;
+    *info = (RumbleInfo *)g_streamPosGlob.pos;
     varRumbleInfo = (RumbleInfo *)g_streamPosGlob.pos;
     if (pRVar1 == (RumbleInfo *)0xfffffffffffffffd) {
-      puVar4 = DB_InsertPointer();
+      puVar3 = DB_InsertPointer();
     }
     Postload_RumbleInfo(AtStart);
-    Load_RumbleInfoAsset(ppRVar3);
+    Load_RumbleInfoAsset(info);
     varRumbleInfo = pRVar2;
-    if (puVar4 != (uchar *)0x0) {
-      *(RumbleInfo **)puVar4 = *ppRVar3;
+    if (puVar3 != (uchar *)0x0) {
+      *(RumbleInfo **)puVar3 = *info;
     }
     if (pRVar1 == (RumbleInfo *)0xffffffffffffffff) {
       DB_PopSharedData();
@@ -20224,17 +20226,17 @@ LAB_14078b054:
 // 140795850  Preload_ParticleScriptedInputRecordArray  (db_generated/load/impl/archive_impl_particlescriptedinputdb.h:1646)
 // global varParticleScriptedInputRecord 148db4570 HighGlobal ParticleScriptedInputRecord * (8)
 
-void __cdecl Preload_ParticleScriptedInputRecordArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_ParticleScriptedInputRecordArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Load_Stream(param_1,varParticleScriptedInputRecord,param_2 << 4);
+  Load_Stream(streamStart,varParticleScriptedInputRecord,count << 4);
   return;
 }
 
 
 // 140781CE0  Mark_ScriptBundleArray  (db_generated/load/impl/archive_impl_bg_script_bundle_db.h:1648)
 
-int __cdecl Mark_ScriptBundleArray(ulong64 param_1)
+int __cdecl Mark_ScriptBundleArray(ulong64 count)
 
 {
   return 1;
@@ -20252,20 +20254,20 @@ int __cdecl Mark_ScriptBundleArray(ulong64 param_1)
 // ptradd PTRSUB 148db4848 32 1
 // ptradd PTRSUB 148db4840 0 1
 
-void __cdecl Preload_VirtualLeaderboardDefArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_VirtualLeaderboardDefArray(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
   LbVrColumnDef *pLVar2;
-  LbVrColumnDef *pLVar3;
-  VirtualLeaderboardDef *pVVar4;
-  longlong lVar5;
+  LbVrColumnDef *ptr;
+  VirtualLeaderboardDef *data;
+  longlong lVar3;
   
-  Load_Stream(param_1,varVirtualLeaderboardDef,param_2 * 0x30);
-  pVVar4 = varVirtualLeaderboardDef;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varVirtualLeaderboardDef = pVVar4;
-    DB_PatchMem_PushAsset(0x34,pVVar4);
+  Load_Stream(streamStart,varVirtualLeaderboardDef,count * 0x30);
+  data = varVirtualLeaderboardDef;
+  for (; count != 0; count = count - 1) {
+    varVirtualLeaderboardDef = data;
+    DB_PatchMem_PushAsset(0x34,data);
     Load_Stream(NotAtStart,varVirtualLeaderboardDef,0x30);
     DB_PushStreamPos(8);
     ppcVar1 = varXString;
@@ -20279,23 +20281,23 @@ void __cdecl Preload_VirtualLeaderboardDefArray(DBStreamStart param_1,ulong64 pa
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
       varLbVrColumnDef = (LbVrColumnDef *)g_streamPosGlob.pos;
-      lVar5 = (longlong)varVirtualLeaderboardDef->columnCount;
-      Load_Stream(AtStart,g_streamPosGlob.pos,lVar5 * 0x18);
-      pLVar3 = varLbVrColumnDef;
-      for (; lVar5 != 0; lVar5 = lVar5 + -1) {
-        varLbVrColumnDef = pLVar3;
-        Load_Stream(NotAtStart,pLVar3,0x18);
+      lVar3 = (longlong)varVirtualLeaderboardDef->columnCount;
+      Load_Stream(AtStart,g_streamPosGlob.pos,lVar3 * 0x18);
+      ptr = varLbVrColumnDef;
+      for (; lVar3 != 0; lVar3 = lVar3 + -1) {
+        varLbVrColumnDef = ptr;
+        Load_Stream(NotAtStart,ptr,0x18);
         ppcVar1 = varXString;
         varXString = &varLbVrColumnDef->name;
         Preload_XString(NotAtStart);
-        pLVar3 = pLVar3 + 1;
+        ptr = ptr + 1;
         varXString = ppcVar1;
       }
     }
     varLbVrColumnDef = pLVar2;
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    pVVar4 = pVVar4 + 1;
+    data = data + 1;
   }
   return;
 }
@@ -20321,7 +20323,7 @@ int __cdecl Mark_PhysicsFXShape(void)
 
 // 1407811A0  Mark_NetConstStringSourceArray  (db_generated/load/impl/archive_impl_netconststrings_db.h:1660)
 
-int __cdecl Mark_NetConstStringSourceArray(ulong64 param_1)
+int __cdecl Mark_NetConstStringSourceArray(ulong64 count)
 
 {
   return 1;
@@ -20344,11 +20346,11 @@ XAnimCurve ** __cdecl AllocPreload_XAnimCurvePtr(void)
 // global varParticleScriptedInputRecord unique:1000007c HighGlobal ParticleScriptedInputRecord * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Preload_ParticleScriptedInputRecordStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_ParticleScriptedInputRecordStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varParticleScriptedInputRecord,0x10);
       varParticleScriptedInputRecord = (ParticleScriptedInputRecord *)g_streamPosGlob.pos;
     }
@@ -20365,21 +20367,21 @@ void __cdecl Preload_ParticleScriptedInputRecordStream(DBStreamStart param_1,ulo
 // global varXAnimCurve 148db4750 HighGlobal XAnimCurve * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Preload_XAnimCurvePtrArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_XAnimCurvePtrArray(DBStreamStart streamStart,ulong64 count)
 
 {
   XAnimCurve *pXVar1;
   XAnimCurve *pXVar2;
-  XAnimCurve **ppXVar3;
+  XAnimCurve **ptr;
   
-  Load_Stream(param_1,varXAnimCurvePtr,param_2 * 8);
-  ppXVar3 = varXAnimCurvePtr;
+  Load_Stream(streamStart,varXAnimCurvePtr,count * 8);
+  ptr = varXAnimCurvePtr;
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
-    varXAnimCurvePtr = ppXVar3;
-    Load_Stream(NotAtStart,ppXVar3,8);
+    varXAnimCurvePtr = ptr;
+    Load_Stream(NotAtStart,ptr,8);
     DB_PushStreamPos(2);
     pXVar1 = *varXAnimCurvePtr;
     if (pXVar1 != (XAnimCurve *)0x0) {
@@ -20403,8 +20405,8 @@ void __cdecl Preload_XAnimCurvePtrArray(DBStreamStart param_1,ulong64 param_2)
     }
 LAB_14079b350:
     DB_PopStreamPos();
-    ppXVar3 = ppXVar3 + 1;
-    param_2 = param_2 - 1;
+    ptr = ptr + 1;
+    count = count - 1;
   } while( true );
 }
 
@@ -20445,20 +20447,20 @@ int __cdecl Mark_ScriptBundlePtr(void)
 // ptradd PTRSUB 148db4848 32 1
 // ptradd PTRSUB 148db4840 0 1
 
-void __cdecl Preload_VirtualLeaderboardDefStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_VirtualLeaderboardDefStream(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
   LbVrColumnDef *pLVar2;
-  LbVrColumnDef *pLVar3;
-  longlong lVar4;
+  LbVrColumnDef *ptr;
+  longlong lVar3;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_virtual_leaderboard_db.h"
                        ,0x68b,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     DB_PatchMem_PushAsset(0x34,varVirtualLeaderboardDef);
     Load_Stream(AtStart,varVirtualLeaderboardDef,0x30);
     DB_PushStreamPos(8);
@@ -20473,16 +20475,16 @@ void __cdecl Preload_VirtualLeaderboardDefStream(DBStreamStart param_1,ulong64 p
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
       varLbVrColumnDef = (LbVrColumnDef *)g_streamPosGlob.pos;
-      lVar4 = (longlong)varVirtualLeaderboardDef->columnCount;
-      Load_Stream(AtStart,g_streamPosGlob.pos,lVar4 * 0x18);
-      pLVar3 = varLbVrColumnDef;
-      for (; lVar4 != 0; lVar4 = lVar4 + -1) {
-        varLbVrColumnDef = pLVar3;
-        Load_Stream(NotAtStart,pLVar3,0x18);
+      lVar3 = (longlong)varVirtualLeaderboardDef->columnCount;
+      Load_Stream(AtStart,g_streamPosGlob.pos,lVar3 * 0x18);
+      ptr = varLbVrColumnDef;
+      for (; lVar3 != 0; lVar3 = lVar3 + -1) {
+        varLbVrColumnDef = ptr;
+        Load_Stream(NotAtStart,ptr,0x18);
         ppcVar1 = varXString;
         varXString = &varLbVrColumnDef->name;
         Preload_XString(NotAtStart);
-        pLVar3 = pLVar3 + 1;
+        ptr = ptr + 1;
         varXString = ppcVar1;
       }
     }
@@ -20498,10 +20500,10 @@ void __cdecl Preload_VirtualLeaderboardDefStream(DBStreamStart param_1,ulong64 p
 // 140795750  Preload_ParticleScriptedInputNodeType  (db_generated/load/impl/archive_impl_particlescriptedinputdb.h:1681)
 // global varParticleScriptedInputNodeType 148db4578 HighGlobal ParticleScriptedInputNodeType * (8)
 
-void __cdecl Preload_ParticleScriptedInputNodeType(DBStreamStart param_1)
+void __cdecl Preload_ParticleScriptedInputNodeType(DBStreamStart streamStart)
 
 {
-  Load_Stream(param_1,varParticleScriptedInputNodeType,4);
+  Load_Stream(streamStart,varParticleScriptedInputNodeType,4);
   return;
 }
 
@@ -20520,13 +20522,13 @@ int __cdecl Mark_NetConstStrings(void)
 // global varVirtualLeaderboardDef 148db4848 HighGlobal VirtualLeaderboardDef * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Preload_VirtualLeaderboardDefPtr(DBStreamStart param_1)
+void __cdecl Preload_VirtualLeaderboardDefPtr(DBStreamStart streamStart)
 
 {
   VirtualLeaderboardDef *pVVar1;
   VirtualLeaderboardDef *pVVar2;
   
-  Load_Stream(param_1,varVirtualLeaderboardDefPtr,8);
+  Load_Stream(streamStart,varVirtualLeaderboardDefPtr,8);
   DB_PushStreamPos(2);
   pVVar1 = *varVirtualLeaderboardDefPtr;
   if (pVVar1 != (VirtualLeaderboardDef *)0x0) {
@@ -20571,19 +20573,19 @@ ParticleScriptedInputNodeType * __cdecl AllocPreload_ParticleScriptedInputNodeTy
 // global varXAnimCurve 148db4750 HighGlobal XAnimCurve * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Preload_XAnimCurvePtrStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_XAnimCurvePtrStream(DBStreamStart streamStart,ulong64 count)
 
 {
   XAnimCurve *pXVar1;
   XAnimCurve *pXVar2;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_xanim_curve_db.h"
                        ,0x69d,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     Load_Stream(AtStart,varXAnimCurvePtr,8);
@@ -20610,7 +20612,7 @@ void __cdecl Preload_XAnimCurvePtrStream(DBStreamStart param_1,ulong64 param_2)
     }
 LAB_14079b4ab:
     DB_PopStreamPos();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varXAnimCurvePtr = (XAnimCurve **)g_streamPosGlob.pos;
   } while( true );
 }
@@ -20619,10 +20621,10 @@ LAB_14079b4ab:
 // 140795770  Preload_ParticleScriptedInputNodeTypeArray  (db_generated/load/impl/archive_impl_particlescriptedinputdb.h:1700)
 // global varParticleScriptedInputNodeType 148db4578 HighGlobal ParticleScriptedInputNodeType * (8)
 
-void __cdecl Preload_ParticleScriptedInputNodeTypeArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_ParticleScriptedInputNodeTypeArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Load_Stream(param_1,varParticleScriptedInputNodeType,param_2 * 4);
+  Load_Stream(streamStart,varParticleScriptedInputNodeType,count * 4);
   return;
 }
 
@@ -20652,7 +20654,7 @@ G_GlassName * __cdecl AllocPreload_G_GlassName(void)
 // global marScriptBundle 148db47f0 HighGlobal ScriptBundle * (8)
 // global marScriptBundlePtr 148db47f8 HighGlobal ScriptBundle * * (8)
 
-int __cdecl Mark_ScriptBundlePtrArray(ulong64 param_1)
+int __cdecl Mark_ScriptBundlePtrArray(ulong64 count)
 
 {
   ScriptBundle *pSVar1;
@@ -20663,7 +20665,7 @@ int __cdecl Mark_ScriptBundlePtrArray(ulong64 param_1)
   pSVar1 = marScriptBundle;
   uVar4 = 0;
   ppSVar3 = marScriptBundlePtr;
-  if (param_1 != 0) {
+  if (count != 0) {
     do {
       marScriptBundle = *ppSVar3;
       marScriptBundlePtr = ppSVar3;
@@ -20675,7 +20677,7 @@ int __cdecl Mark_ScriptBundlePtrArray(ulong64 param_1)
       }
       uVar4 = uVar4 + 1;
       ppSVar3 = ppSVar3 + 1;
-    } while (uVar4 < param_1);
+    } while (uVar4 < count);
   }
   marScriptBundle = pSVar1;
   return 1;
@@ -20684,7 +20686,7 @@ int __cdecl Mark_ScriptBundlePtrArray(ulong64 param_1)
 
 // 1407828F0  Mark_XAnimCurveTypeArray  (db_generated/load/impl/archive_impl_xanim_curve_db.h:1711)
 
-int __cdecl Mark_XAnimCurveTypeArray(ulong64 param_1)
+int __cdecl Mark_XAnimCurveTypeArray(ulong64 count)
 
 {
   return 1;
@@ -20701,19 +20703,19 @@ int __cdecl Mark_XAnimCurveTypeArray(ulong64 param_1)
 // ptradd PTRSUB 148db4628 16 1
 // ptradd PTRSUB 148db4628 12 1
 
-void __cdecl Preload_G_GlassNameArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_G_GlassNameArray(DBStreamStart streamStart,ulong64 count)
 
 {
   ushort *puVar1;
   scr_string_t *psVar2;
   char **ppcVar3;
-  G_GlassName *pGVar4;
+  G_GlassName *ptr;
   
-  Load_Stream(param_1,varG_GlassName,param_2 * 0x18);
-  pGVar4 = varG_GlassName;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varG_GlassName = pGVar4;
-    Load_Stream(NotAtStart,pGVar4,0x18);
+  Load_Stream(streamStart,varG_GlassName,count * 0x18);
+  ptr = varG_GlassName;
+  for (; count != 0; count = count - 1) {
+    varG_GlassName = ptr;
+    Load_Stream(NotAtStart,ptr,0x18);
     ppcVar3 = varXString;
     varXString = &varG_GlassName->nameStr;
     Preload_XString(NotAtStart);
@@ -20727,7 +20729,7 @@ void __cdecl Preload_G_GlassNameArray(DBStreamStart param_1,ulong64 param_2)
       varushort = AllocPreload_ushort();
       Preload_ushortArray(AtStart,(ulonglong)varG_GlassName->pieceCount);
     }
-    pGVar4 = pGVar4 + 1;
+    ptr = ptr + 1;
     varushort = puVar1;
   }
   return;
@@ -20738,11 +20740,11 @@ void __cdecl Preload_G_GlassNameArray(DBStreamStart param_1,ulong64 param_2)
 // global varParticleScriptedInputNodeType unique:1000007c HighGlobal ParticleScriptedInputNodeType * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Preload_ParticleScriptedInputNodeTypeStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_ParticleScriptedInputNodeTypeStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varParticleScriptedInputNodeType,4);
       varParticleScriptedInputNodeType = (ParticleScriptedInputNodeType *)g_streamPosGlob.pos;
     }
@@ -20756,7 +20758,7 @@ void __cdecl Preload_ParticleScriptedInputNodeTypeStream(DBStreamStart param_1,u
 
 // 1407815A0  Mark_PhysicsLibraryArray  (db_generated/load/impl/archive_impl_physicslibrary_db.h:1725)
 
-int __cdecl Mark_PhysicsLibraryArray(ulong64 param_1)
+int __cdecl Mark_PhysicsLibraryArray(ulong64 count)
 
 {
   return 1;
@@ -20787,10 +20789,10 @@ int __cdecl Mark_XAnimCurveControlPoint(void)
 // 140795670  Preload_ParticleScriptedInputNodeKVP  (db_generated/load/impl/archive_impl_particlescriptedinputdb.h:1735)
 // global varParticleScriptedInputNodeKVP 148db4580 HighGlobal ParticleScriptedInputNodeKVP * (8)
 
-void __cdecl Preload_ParticleScriptedInputNodeKVP(DBStreamStart param_1)
+void __cdecl Preload_ParticleScriptedInputNodeKVP(DBStreamStart streamStart)
 
 {
-  Load_Stream(param_1,varParticleScriptedInputNodeKVP,0x20);
+  Load_Stream(streamStart,varParticleScriptedInputNodeKVP,0x20);
   return;
 }
 
@@ -20810,14 +20812,14 @@ NativeScriptPatchFile * __cdecl AllocPostload_NativeScriptPatchFile(void)
 // 14078B0B0  Postload_RumbleInfoPtrArray  (db_generated/load/impl/archive_impl_rumble_db.h:1738)
 // global varRumbleInfoPtr 148db4698 HighGlobal RumbleInfo * * (8)
 
-void __cdecl Postload_RumbleInfoPtrArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_RumbleInfoPtrArray(DBStreamStart streamStart,ulong64 count)
 
 {
   RumbleInfo **ppRVar1;
   
-  Postload_Stream(param_1,varRumbleInfoPtr,param_2 * 8);
+  Postload_Stream(streamStart,varRumbleInfoPtr,count * 8);
   ppRVar1 = varRumbleInfoPtr;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     varRumbleInfoPtr = ppRVar1;
     Postload_RumbleInfoPtr(NotAtStart);
     ppRVar1 = ppRVar1 + 1;
@@ -20837,15 +20839,15 @@ void __cdecl Postload_RumbleInfoPtrArray(DBStreamStart param_1,ulong64 param_2)
 // ptradd PTRSUB 148db4628 16 1
 // ptradd PTRSUB 148db4628 12 1
 
-void __cdecl Preload_G_GlassNameStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_G_GlassNameStream(DBStreamStart streamStart,ulong64 count)
 
 {
   ushort *puVar1;
   scr_string_t *psVar2;
   char **ppcVar3;
   
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varG_GlassName,0x18);
       ppcVar3 = varXString;
       varXString = &varG_GlassName->nameStr;
@@ -20874,14 +20876,14 @@ void __cdecl Preload_G_GlassNameStream(DBStreamStart param_1,ulong64 param_2)
 // 1407871E0  Postload_NativeScriptPatchFileArray  (db_generated/load/impl/archive_impl_script_db.h:1746)
 // global varNativeScriptPatchFile 148db45e8 HighGlobal NativeScriptPatchFile * (8)
 
-void __cdecl Postload_NativeScriptPatchFileArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_NativeScriptPatchFileArray(DBStreamStart streamStart,ulong64 count)
 
 {
   NativeScriptPatchFile *pNVar1;
   
-  Postload_Stream(param_1,varNativeScriptPatchFile,param_2 * 0x28);
+  Postload_Stream(streamStart,varNativeScriptPatchFile,count * 0x28);
   pNVar1 = varNativeScriptPatchFile;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     varNativeScriptPatchFile = pNVar1;
     Postload_NativeScriptPatchFile(NotAtStart);
     pNVar1 = pNVar1 + 1;
@@ -20927,7 +20929,7 @@ int __cdecl Mark_PhysicsLibraryPtr(void)
 // ptradd PTRSUB 148db4630 16 1
 // ptradd PTRSUB 148db4630 32 1
 
-void __cdecl Preload_G_GlassData(DBStreamStart param_1)
+void __cdecl Preload_G_GlassData(DBStreamStart streamStart)
 
 {
   G_GlassPiece *pGVar1;
@@ -20936,7 +20938,7 @@ void __cdecl Preload_G_GlassData(DBStreamStart param_1)
   G_GlassName *pGVar4;
   ulonglong uVar5;
   
-  Load_Stream(param_1,varG_GlassData,0x28);
+  Load_Stream(streamStart,varG_GlassData,0x28);
   pGVar1 = varG_GlassPiece;
   if (varG_GlassData->glassPieces != (G_GlassPiece *)0x0) {
     DB_PatchMem_FixStreamAlignment(3);
@@ -20988,21 +20990,21 @@ VirtualLeaderboardDef ** __cdecl AllocPreload_VirtualLeaderboardDefPtr(void)
 // global varRumbleInfo 148db4690 HighGlobal RumbleInfo * (8)
 // ptradd PTRADD 14c89a340 8 1
 
-void __cdecl Postload_RumbleInfoPtrStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_RumbleInfoPtrStream(DBStreamStart streamStart,ulong64 count)
 
 {
   RumbleInfo *pRVar1;
   RumbleInfo *pRVar2;
-  RumbleInfo **ppRVar3;
-  uchar *puVar4;
+  RumbleInfo **info;
+  uchar *puVar3;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_rumble_db.h"
                        ,0x6e2,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varRumbleInfoPtr != (RumbleInfo **)g_streamPosGlob.pos) {
@@ -21016,7 +21018,7 @@ void __cdecl Postload_RumbleInfoPtrStream(DBStreamStart param_1,ulong64 param_2)
     DB_CheckCanIncStreamPos(8);
     g_streamPosGlob.pos = g_streamPosGlob.pos + 8;
     DB_PushStreamPos(2);
-    ppRVar3 = varRumbleInfoPtr;
+    info = varRumbleInfoPtr;
     pRVar1 = *varRumbleInfoPtr;
     if (pRVar1 != (RumbleInfo *)0x0) {
       if (pRVar1 == (RumbleInfo *)0xffffffffffffffff) {
@@ -21030,17 +21032,17 @@ void __cdecl Postload_RumbleInfoPtrStream(DBStreamStart param_1,ulong64 param_2)
       pRVar2 = varRumbleInfo;
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      puVar4 = (uchar *)0x0;
-      *ppRVar3 = (RumbleInfo *)g_streamPosGlob.pos;
+      puVar3 = (uchar *)0x0;
+      *info = (RumbleInfo *)g_streamPosGlob.pos;
       varRumbleInfo = (RumbleInfo *)g_streamPosGlob.pos;
       if (pRVar1 == (RumbleInfo *)0xfffffffffffffffd) {
-        puVar4 = DB_InsertPointer();
+        puVar3 = DB_InsertPointer();
       }
       Postload_RumbleInfo(AtStart);
-      Load_RumbleInfoAsset(ppRVar3);
+      Load_RumbleInfoAsset(info);
       varRumbleInfo = pRVar2;
-      if (puVar4 != (uchar *)0x0) {
-        *(RumbleInfo **)puVar4 = *ppRVar3;
+      if (puVar3 != (uchar *)0x0) {
+        *(RumbleInfo **)puVar3 = *info;
       }
       if (pRVar1 == (RumbleInfo *)0xffffffffffffffff) {
         DB_PopSharedData();
@@ -21048,7 +21050,7 @@ void __cdecl Postload_RumbleInfoPtrStream(DBStreamStart param_1,ulong64 param_2)
     }
 LAB_14078b2a5:
     DB_PopStreamPos();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varRumbleInfoPtr = (RumbleInfo **)g_streamPosGlob.pos;
   } while( true );
 }
@@ -21071,21 +21073,21 @@ ParticleScriptedInputNodeKVP * __cdecl AllocPreload_ParticleScriptedInputNodeKVP
 // global varVirtualLeaderboardDef 148db4848 HighGlobal VirtualLeaderboardDef * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Preload_VirtualLeaderboardDefPtrArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_VirtualLeaderboardDefPtrArray(DBStreamStart streamStart,ulong64 count)
 
 {
   VirtualLeaderboardDef *pVVar1;
   VirtualLeaderboardDef *pVVar2;
-  VirtualLeaderboardDef **ppVVar3;
+  VirtualLeaderboardDef **ptr;
   
-  Load_Stream(param_1,varVirtualLeaderboardDefPtr,param_2 * 8);
-  ppVVar3 = varVirtualLeaderboardDefPtr;
+  Load_Stream(streamStart,varVirtualLeaderboardDefPtr,count * 8);
+  ptr = varVirtualLeaderboardDefPtr;
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
-    varVirtualLeaderboardDefPtr = ppVVar3;
-    Load_Stream(NotAtStart,ppVVar3,8);
+    varVirtualLeaderboardDefPtr = ptr;
+    Load_Stream(NotAtStart,ptr,8);
     DB_PushStreamPos(2);
     pVVar1 = *varVirtualLeaderboardDefPtr;
     if (pVVar1 != (VirtualLeaderboardDef *)0x0) {
@@ -21109,8 +21111,8 @@ void __cdecl Preload_VirtualLeaderboardDefPtrArray(DBStreamStart param_1,ulong64
     }
 LAB_14079aa70:
     DB_PopStreamPos();
-    ppVVar3 = ppVVar3 + 1;
-    param_2 = param_2 - 1;
+    ptr = ptr + 1;
+    count = count - 1;
   } while( true );
 }
 
@@ -21128,24 +21130,24 @@ LAB_14079aa70:
 // ptradd PTRSUB 148db45e8 24 1
 // ptradd PTRSUB 148db45e0 8 1
 
-void __cdecl Postload_NativeScriptPatchFileStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_NativeScriptPatchFileStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  NativeScriptPatchFunction *pNVar1;
-  char **ppcVar2;
-  ScriptFile **ppSVar3;
-  NativeScriptPatchFunction *pNVar4;
-  NativeScriptPatchFile *pNVar5;
-  ulonglong uVar6;
-  longlong lVar7;
+  NativeScriptPatchFunction *ptr;
+  char **ppcVar1;
+  ScriptFile **ppSVar2;
+  NativeScriptPatchFunction *pNVar3;
+  NativeScriptPatchFile *pNVar4;
+  ulonglong size;
+  longlong lVar5;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_script_db.h"
                        ,0x6ea,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     DB_PatchMem_PostLoad_PushAsset(0x66,varNativeScriptPatchFile);
@@ -21156,49 +21158,49 @@ void __cdecl Postload_NativeScriptPatchFileStream(DBStreamStart param_1,ulong64 
     DB_CheckCanIncStreamPos(0x28);
     g_streamPosGlob.pos = g_streamPosGlob.pos + 0x28;
     DB_PushStreamPos(8);
-    ppcVar2 = varXString;
+    ppcVar1 = varXString;
     varXString = &varNativeScriptPatchFile->name;
     Postload_XString(NotAtStart);
-    ppSVar3 = varScriptFilePtr;
+    ppSVar2 = varScriptFilePtr;
     varScriptFilePtr = &varNativeScriptPatchFile->scriptFile;
-    varXString = ppcVar2;
+    varXString = ppcVar1;
     Postload_ScriptFilePtr(NotAtStart);
-    pNVar5 = varNativeScriptPatchFile;
-    pNVar4 = varNativeScriptPatchFunction;
-    varScriptFilePtr = ppSVar3;
+    pNVar4 = varNativeScriptPatchFile;
+    pNVar3 = varNativeScriptPatchFunction;
+    varScriptFilePtr = ppSVar2;
     if (varNativeScriptPatchFile->patchFunctions != (NativeScriptPatchFunction *)0x0) {
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      pNVar5->patchFunctions = (NativeScriptPatchFunction *)g_streamPosGlob.pos;
+      pNVar4->patchFunctions = (NativeScriptPatchFunction *)g_streamPosGlob.pos;
       varNativeScriptPatchFunction = (NativeScriptPatchFunction *)g_streamPosGlob.pos;
-      lVar7 = (longlong)varNativeScriptPatchFile->numPatchFunctions;
-      uVar6 = lVar7 << 4;
-      pNVar1 = (NativeScriptPatchFunction *)g_streamPosGlob.pos;
-      if (uVar6 != 0) {
-        if (0x7fffffff < uVar6) {
+      lVar5 = (longlong)varNativeScriptPatchFile->numPatchFunctions;
+      size = lVar5 << 4;
+      ptr = (NativeScriptPatchFunction *)g_streamPosGlob.pos;
+      if (size != 0) {
+        if (0x7fffffff < size) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_preload_inline.h",
                              0x62,ASSERT_TYPE_ASSERT,"(size <= 2147483647i32)","%s");
         }
-        DB_IncStreamPos(uVar6);
-        pNVar1 = varNativeScriptPatchFunction;
+        DB_IncStreamPos(size);
+        ptr = varNativeScriptPatchFunction;
       }
-      for (; lVar7 != 0; lVar7 = lVar7 + -1) {
-        varNativeScriptPatchFunction = pNVar1;
-        if (pNVar1 == (NativeScriptPatchFunction *)g_streamPosGlob.pos) {
-          DB_PatchMem_ValidatePostloadStream(NotAtStart,pNVar1,0x10);
+      for (; lVar5 != 0; lVar5 = lVar5 + -1) {
+        varNativeScriptPatchFunction = ptr;
+        if (ptr == (NativeScriptPatchFunction *)g_streamPosGlob.pos) {
+          DB_PatchMem_ValidatePostloadStream(NotAtStart,ptr,0x10);
         }
-        ppcVar2 = varXString;
+        ppcVar1 = varXString;
         varXString = &varNativeScriptPatchFunction->functionName;
         Postload_XString(NotAtStart);
-        varXString = ppcVar2;
-        pNVar1 = pNVar1 + 1;
+        varXString = ppcVar1;
+        ptr = ptr + 1;
       }
     }
-    varNativeScriptPatchFunction = pNVar4;
+    varNativeScriptPatchFunction = pNVar3;
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varNativeScriptPatchFile = (NativeScriptPatchFile *)g_streamPosGlob.pos;
   }
                     /* WARNING: Subroutine does not return */
@@ -21212,13 +21214,13 @@ void __cdecl Postload_NativeScriptPatchFileStream(DBStreamStart param_1,ulong64 
 // global varXString 148db2610 HighGlobal char * * (8)
 // ptradd PTRSUB 148db4680 0 1
 
-void __cdecl Preload_RumbleGraph(DBStreamStart param_1)
+void __cdecl Preload_RumbleGraph(DBStreamStart streamStart)
 
 {
   char **ppcVar1;
   
   DB_PatchMem_PushAsset(0x48,varRumbleGraph);
-  Load_Stream(param_1,varRumbleGraph,0x90);
+  Load_Stream(streamStart,varRumbleGraph,0x90);
   DB_PushStreamPos(8);
   ppcVar1 = varXString;
   varXString = &varRumbleGraph->name;
@@ -21233,10 +21235,10 @@ void __cdecl Preload_RumbleGraph(DBStreamStart param_1)
 // 140795690  Preload_ParticleScriptedInputNodeKVPArray  (db_generated/load/impl/archive_impl_particlescriptedinputdb.h:1776)
 // global varParticleScriptedInputNodeKVP 148db4580 HighGlobal ParticleScriptedInputNodeKVP * (8)
 
-void __cdecl Preload_ParticleScriptedInputNodeKVPArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_ParticleScriptedInputNodeKVPArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Load_Stream(param_1,varParticleScriptedInputNodeKVP,param_2 << 5);
+  Load_Stream(streamStart,varParticleScriptedInputNodeKVP,count << 5);
   return;
 }
 
@@ -21246,23 +21248,24 @@ void __cdecl Preload_ParticleScriptedInputNodeKVPArray(DBStreamStart param_1,ulo
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 // global varNativeScriptPatchFile 148db45e8 HighGlobal NativeScriptPatchFile * (8)
 
-void __cdecl Postload_NativeScriptPatchFilePtr(DBStreamStart param_1)
+void __cdecl Postload_NativeScriptPatchFilePtr(DBStreamStart streamStart)
 
 {
   NativeScriptPatchFile *pNVar1;
   NativeScriptPatchFile *pNVar2;
-  NativeScriptPatchFile **ppNVar3;
-  uchar *puVar4;
+  NativeScriptPatchFile **patchFilePtr;
+  uchar *puVar3;
   
-  puVar4 = (uchar *)0x0;
-  if (param_1 != (varNativeScriptPatchFilePtr != (NativeScriptPatchFile **)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varNativeScriptPatchFilePtr,8);
+  puVar3 = (uchar *)0x0;
+  if (streamStart != (varNativeScriptPatchFilePtr != (NativeScriptPatchFile **)g_streamPosGlob.pos))
+  {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varNativeScriptPatchFilePtr,8);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(8);
   }
   DB_PushStreamPos(2);
-  ppNVar3 = varNativeScriptPatchFilePtr;
+  patchFilePtr = varNativeScriptPatchFilePtr;
   pNVar1 = *varNativeScriptPatchFilePtr;
   if (pNVar1 != (NativeScriptPatchFile *)0x0) {
     if (pNVar1 == (NativeScriptPatchFile *)0xffffffffffffffff) {
@@ -21276,16 +21279,16 @@ void __cdecl Postload_NativeScriptPatchFilePtr(DBStreamStart param_1)
     pNVar2 = varNativeScriptPatchFile;
     DB_PatchMem_FixStreamAlignment(7);
     DB_CheckCanIncStreamPos(0);
-    *ppNVar3 = (NativeScriptPatchFile *)g_streamPosGlob.pos;
+    *patchFilePtr = (NativeScriptPatchFile *)g_streamPosGlob.pos;
     varNativeScriptPatchFile = (NativeScriptPatchFile *)g_streamPosGlob.pos;
     if (pNVar1 == (NativeScriptPatchFile *)0xfffffffffffffffd) {
-      puVar4 = DB_InsertPointer();
+      puVar3 = DB_InsertPointer();
     }
     Postload_NativeScriptPatchFile(AtStart);
-    Load_NativeScriptPatchFileAsset(ppNVar3);
+    Load_NativeScriptPatchFileAsset(patchFilePtr);
     varNativeScriptPatchFile = pNVar2;
-    if (puVar4 != (uchar *)0x0) {
-      *(NativeScriptPatchFile **)puVar4 = *ppNVar3;
+    if (puVar3 != (uchar *)0x0) {
+      *(NativeScriptPatchFile **)puVar3 = *patchFilePtr;
     }
     if (pNVar1 == (NativeScriptPatchFile *)0xffffffffffffffff) {
       DB_PopSharedData();
@@ -21313,7 +21316,7 @@ VectorSubField * __cdecl AllocPreload_VectorSubField(void)
 // global marPhysicsLibrary 148db48c0 HighGlobal PhysicsLibrary * (8)
 // global marPhysicsLibraryPtr 148db48c8 HighGlobal PhysicsLibrary * * (8)
 
-int __cdecl Mark_PhysicsLibraryPtrArray(ulong64 param_1)
+int __cdecl Mark_PhysicsLibraryPtrArray(ulong64 count)
 
 {
   PhysicsLibrary *pPVar1;
@@ -21324,7 +21327,7 @@ int __cdecl Mark_PhysicsLibraryPtrArray(ulong64 param_1)
   pPVar1 = marPhysicsLibrary;
   uVar4 = 0;
   ppPVar3 = marPhysicsLibraryPtr;
-  if (param_1 != 0) {
+  if (count != 0) {
     do {
       marPhysicsLibrary = *ppPVar3;
       marPhysicsLibraryPtr = ppPVar3;
@@ -21336,7 +21339,7 @@ int __cdecl Mark_PhysicsLibraryPtrArray(ulong64 param_1)
       }
       uVar4 = uVar4 + 1;
       ppPVar3 = ppPVar3 + 1;
-    } while (uVar4 < param_1);
+    } while (uVar4 < count);
   }
   marPhysicsLibrary = pPVar1;
   return 1;
@@ -21348,19 +21351,19 @@ int __cdecl Mark_PhysicsLibraryPtrArray(ulong64 param_1)
 // global varVirtualLeaderboardDef 148db4848 HighGlobal VirtualLeaderboardDef * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Preload_VirtualLeaderboardDefPtrStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_VirtualLeaderboardDefPtrStream(DBStreamStart streamStart,ulong64 count)
 
 {
   VirtualLeaderboardDef *pVVar1;
   VirtualLeaderboardDef *pVVar2;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_virtual_leaderboard_db.h"
                        ,0x6fe,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     Load_Stream(AtStart,varVirtualLeaderboardDefPtr,8);
@@ -21387,7 +21390,7 @@ void __cdecl Preload_VirtualLeaderboardDefPtrStream(DBStreamStart param_1,ulong6
     }
 LAB_14079abcb:
     DB_PopStreamPos();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varVirtualLeaderboardDefPtr = (VirtualLeaderboardDef **)g_streamPosGlob.pos;
   } while( true );
 }
@@ -21401,21 +21404,21 @@ LAB_14079abcb:
 // ptradd PTRSUB 148db46e8 44 1
 // ptradd PTRSUB 148db46e8 44 1
 
-void __cdecl Preload_VectorSubFieldArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_VectorSubFieldArray(DBStreamStart streamStart,ulong64 count)
 
 {
   vec4_t *pvVar1;
   vec4_t *pvVar2;
-  VectorSubField *pVVar3;
+  VectorSubField *ptr;
   
-  Load_Stream(param_1,varVectorSubField,param_2 * 0x50);
-  pVVar3 = varVectorSubField;
+  Load_Stream(streamStart,varVectorSubField,count * 0x50);
+  ptr = varVectorSubField;
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
-    varVectorSubField = pVVar3;
-    Load_Stream(NotAtStart,pVVar3,0x50);
+    varVectorSubField = ptr;
+    Load_Stream(NotAtStart,ptr,0x50);
     pvVar1 = varVectorSubField->linearData;
     if (pvVar1 != (vec4_t *)0x0) {
       if (pvVar1 == (vec4_t *)0xffffffffffffffff) {
@@ -21434,15 +21437,15 @@ void __cdecl Preload_VectorSubFieldArray(DBStreamStart param_1,ulong64 param_2)
       }
     }
 LAB_14079a365:
-    pVVar3 = pVVar3 + 1;
-    param_2 = param_2 - 1;
+    ptr = ptr + 1;
+    count = count - 1;
   } while( true );
 }
 
 
 // 140782780  Mark_XAnimCurveControlPointArray  (db_generated/load/impl/archive_impl_xanim_curve_db.h:1799)
 
-int __cdecl Mark_XAnimCurveControlPointArray(ulong64 param_1)
+int __cdecl Mark_XAnimCurveControlPointArray(ulong64 count)
 
 {
   return 1;
@@ -21453,11 +21456,11 @@ int __cdecl Mark_XAnimCurveControlPointArray(ulong64 param_1)
 // global varParticleScriptedInputNodeKVP unique:1000007c HighGlobal ParticleScriptedInputNodeKVP * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Preload_ParticleScriptedInputNodeKVPStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_ParticleScriptedInputNodeKVPStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varParticleScriptedInputNodeKVP,0x20);
       varParticleScriptedInputNodeKVP = (ParticleScriptedInputNodeKVP *)g_streamPosGlob.pos;
     }
@@ -21492,7 +21495,7 @@ BlendSpace2DDef * __cdecl AllocPreload_BlendSpace2DDef(void)
 
 // 1407811E0  Mark_NetConstStringsArray  (db_generated/load/impl/archive_impl_netconststrings_db.h:1811)
 
-int __cdecl Mark_NetConstStringsArray(ulong64 param_1)
+int __cdecl Mark_NetConstStringsArray(ulong64 count)
 
 {
   return 1;
@@ -21502,10 +21505,10 @@ int __cdecl Mark_NetConstStringsArray(ulong64 param_1)
 // 140795590  Preload_ParticleScriptedInputNodeEmitterDisable  (db_generated/load/impl/archive_impl_particlescriptedinputdb.h:1811)
 // global varParticleScriptedInputNodeEmitterDisable 148db4588 HighGlobal ParticleScriptedInputNodeEmitterDisable * (8)
 
-void __cdecl Preload_ParticleScriptedInputNodeEmitterDisable(DBStreamStart param_1)
+void __cdecl Preload_ParticleScriptedInputNodeEmitterDisable(DBStreamStart streamStart)
 
 {
-  Load_Stream(param_1,varParticleScriptedInputNodeEmitterDisable,0x10);
+  Load_Stream(streamStart,varParticleScriptedInputNodeEmitterDisable,0x10);
   return;
 }
 
@@ -21531,19 +21534,19 @@ LbColumnDef * __cdecl AllocPostload_LbColumnDef(void)
 // ptradd PTRSUB 148db46e8 44 1
 // ptradd PTRSUB 148db46e8 44 1
 
-void __cdecl Preload_VectorSubFieldStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_VectorSubFieldStream(DBStreamStart streamStart,ulong64 count)
 
 {
   vec4_t *pvVar1;
   vec4_t *pvVar2;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_cg_vectorfield_db.h"
                        ,0x718,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     Load_Stream(AtStart,varVectorSubField,0x50);
@@ -21565,7 +21568,7 @@ void __cdecl Preload_VectorSubFieldStream(DBStreamStart param_1,ulong64 param_2)
       }
     }
 LAB_14079a48f:
-    param_2 = param_2 - 1;
+    count = count - 1;
     varVectorSubField = (VectorSubField *)g_streamPosGlob.pos;
   } while( true );
 }
@@ -21597,7 +21600,7 @@ EnemySelector * __cdecl AllocPostload_EnemySelector(void)
 // ptradd PTRSUB 148db4658 40 1
 // ptradd PTRSUB 148db4658 48 1
 
-void __cdecl Preload_BlendSpace2DDefArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_BlendSpace2DDefArray(DBStreamStart streamStart,ulong64 count)
 
 {
   uint uVar1;
@@ -21607,18 +21610,18 @@ void __cdecl Preload_BlendSpace2DDefArray(DBStreamStart param_1,ulong64 param_2)
   char **ppcVar5;
   XAnimParts **ppXVar6;
   BlendSpace2DAnimEntry *pBVar7;
-  BlendSpace2DAnimEntry *pBVar8;
-  ulonglong uVar9;
-  BlendSpace2DDef *pBVar10;
+  BlendSpace2DAnimEntry *ptr;
+  ulonglong uVar8;
+  BlendSpace2DDef *data;
   
-  Load_Stream(param_1,varBlendSpace2DDef,param_2 << 6);
-  pBVar10 = varBlendSpace2DDef;
+  Load_Stream(streamStart,varBlendSpace2DDef,count << 6);
+  data = varBlendSpace2DDef;
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
-    varBlendSpace2DDef = pBVar10;
-    DB_PatchMem_PushAsset(0x5d,pBVar10);
+    varBlendSpace2DDef = data;
+    DB_PatchMem_PushAsset(0x5d,data);
     Load_Stream(NotAtStart,varBlendSpace2DDef,0x40);
     DB_PushStreamPos(8);
     ppcVar5 = varXString;
@@ -21637,14 +21640,14 @@ void __cdecl Preload_BlendSpace2DDefArray(DBStreamStart param_1,ulong64 param_2)
       varBlendSpace2DAnimEntry = (BlendSpace2DAnimEntry *)g_streamPosGlob.pos;
       uVar1 = varBlendSpace2DDef->numAnimEntries;
       Load_Stream(AtStart,g_streamPosGlob.pos,(ulonglong)uVar1 << 4);
-      pBVar8 = varBlendSpace2DAnimEntry;
-      for (uVar9 = (ulonglong)uVar1; uVar9 != 0; uVar9 = uVar9 - 1) {
-        varBlendSpace2DAnimEntry = pBVar8;
-        Load_Stream(NotAtStart,pBVar8,0x10);
+      ptr = varBlendSpace2DAnimEntry;
+      for (uVar8 = (ulonglong)uVar1; uVar8 != 0; uVar8 = uVar8 - 1) {
+        varBlendSpace2DAnimEntry = ptr;
+        Load_Stream(NotAtStart,ptr,0x10);
         ppXVar6 = varXAnimPartsPtr;
         varXAnimPartsPtr = &varBlendSpace2DAnimEntry->anim;
         Preload_XAnimPartsPtr(NotAtStart);
-        pBVar8 = pBVar8 + 1;
+        ptr = ptr + 1;
         varXAnimPartsPtr = ppXVar6;
       }
       varBlendSpace2DAnimEntry = pBVar7;
@@ -21670,8 +21673,8 @@ LAB_140790830:
 LAB_140790889:
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    pBVar10 = pBVar10 + 1;
-    param_2 = param_2 - 1;
+    data = data + 1;
+    count = count - 1;
   } while( true );
 }
 
@@ -21691,7 +21694,7 @@ AllocPreload_ParticleScriptedInputNodeEmitterDisable(void)
 
 // 140781430  Mark_PhysicsFXShapeArray  (db_generated/load/impl/archive_impl_physicsfxshape_db.h:1822)
 
-int __cdecl Mark_PhysicsFXShapeArray(ulong64 param_1)
+int __cdecl Mark_PhysicsFXShapeArray(ulong64 count)
 
 {
   return 1;
@@ -21714,25 +21717,25 @@ int __cdecl Mark_XAnimCurve(void)
 // ptradd PTRSUB 148db4518 0 1
 // ptradd PTRSUB 148db4518 24 1
 
-void __cdecl Postload_LbColumnDefArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_LbColumnDefArray(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
-  LbColumnDef *pLVar2;
+  LbColumnDef *ptr;
   
-  Postload_Stream(param_1,varLbColumnDef,param_2 * 0x38);
-  pLVar2 = varLbColumnDef;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varLbColumnDef = pLVar2;
-    if (pLVar2 == (LbColumnDef *)g_streamPosGlob.pos) {
-      DB_PatchMem_ValidatePostloadStream(NotAtStart,pLVar2,0x38);
+  Postload_Stream(streamStart,varLbColumnDef,count * 0x38);
+  ptr = varLbColumnDef;
+  for (; count != 0; count = count - 1) {
+    varLbColumnDef = ptr;
+    if (ptr == (LbColumnDef *)g_streamPosGlob.pos) {
+      DB_PatchMem_ValidatePostloadStream(NotAtStart,ptr,0x38);
     }
     ppcVar1 = varXString;
     varXString = &varLbColumnDef->name;
     Postload_XString(NotAtStart);
     varXString = &varLbColumnDef->statName;
     Postload_XString(NotAtStart);
-    pLVar2 = pLVar2 + 1;
+    ptr = ptr + 1;
     varXString = ppcVar1;
   }
   return;
@@ -21747,18 +21750,18 @@ void __cdecl Postload_LbColumnDefArray(DBStreamStart param_1,ulong64 param_2)
 // ptradd PTRSUB 148db4820 0 1
 // ptradd PTRSUB 148db4820 8 1
 
-void __cdecl Postload_EnemySelectorArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_EnemySelectorArray(DBStreamStart streamStart,ulong64 count)
 
 {
   scr_string_t *psVar1;
   char **ppcVar2;
-  EnemySelector *pEVar3;
+  EnemySelector *data;
   
-  Postload_Stream(param_1,varEnemySelector,param_2 * 0x70);
-  pEVar3 = varEnemySelector;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varEnemySelector = pEVar3;
-    DB_PatchMem_PostLoad_PushAsset(0x55,pEVar3);
+  Postload_Stream(streamStart,varEnemySelector,count * 0x70);
+  data = varEnemySelector;
+  for (; count != 0; count = count - 1) {
+    varEnemySelector = data;
+    DB_PatchMem_PostLoad_PushAsset(0x55,data);
     if (varEnemySelector == (EnemySelector *)g_streamPosGlob.pos) {
       DB_PatchMem_ValidatePostloadStream(NotAtStart,varEnemySelector,0x70);
     }
@@ -21773,7 +21776,7 @@ void __cdecl Postload_EnemySelectorArray(DBStreamStart param_1,ulong64 param_2)
     varscr_string_t = psVar1;
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    pEVar3 = pEVar3 + 1;
+    data = data + 1;
   }
   return;
 }
@@ -21788,7 +21791,7 @@ void __cdecl Postload_EnemySelectorArray(DBStreamStart param_1,ulong64 param_2)
 // ptradd PTRSUB 148db46f0 8 1
 // ptradd PTRSUB 148db46f0 52 1
 
-void __cdecl Preload_VectorField(DBStreamStart param_1)
+void __cdecl Preload_VectorField(DBStreamStart streamStart)
 
 {
   VectorSubField *pVVar1;
@@ -21798,7 +21801,7 @@ void __cdecl Preload_VectorField(DBStreamStart param_1)
   ulonglong uVar5;
   
   DB_PatchMem_PushAsset(0x3d,varVectorField);
-  Load_Stream(param_1,varVectorField,0x40);
+  Load_Stream(streamStart,varVectorField,0x40);
   DB_PushStreamPos(8);
   ppcVar2 = varXString;
   varXString = &varVectorField->name;
@@ -21838,10 +21841,10 @@ LAB_140799957:
 // global varParticleScriptedInputNodeEmitterDisable 148db4588 HighGlobal ParticleScriptedInputNodeEmitterDisable * (8)
 
 void __cdecl
-Preload_ParticleScriptedInputNodeEmitterDisableArray(DBStreamStart param_1,ulong64 param_2)
+Preload_ParticleScriptedInputNodeEmitterDisableArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Load_Stream(param_1,varParticleScriptedInputNodeEmitterDisable,param_2 << 4);
+  Load_Stream(streamStart,varParticleScriptedInputNodeEmitterDisable,count << 4);
   return;
 }
 
@@ -21888,7 +21891,7 @@ int __cdecl Mark_NetConstStringsPtr(void)
 // ptradd PTRSUB 148db4658 40 1
 // ptradd PTRSUB 148db4658 48 1
 
-void __cdecl Preload_BlendSpace2DDefStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_BlendSpace2DDefStream(DBStreamStart streamStart,ulong64 count)
 
 {
   uint uVar1;
@@ -21898,16 +21901,16 @@ void __cdecl Preload_BlendSpace2DDefStream(DBStreamStart param_1,ulong64 param_2
   char **ppcVar5;
   XAnimParts **ppXVar6;
   BlendSpace2DAnimEntry *pBVar7;
-  BlendSpace2DAnimEntry *pBVar8;
-  ulonglong uVar9;
+  BlendSpace2DAnimEntry *ptr;
+  ulonglong uVar8;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_bg_blendspace2d_db.h"
                        ,0x732,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     DB_PatchMem_PushAsset(0x5d,varBlendSpace2DDef);
@@ -21929,14 +21932,14 @@ void __cdecl Preload_BlendSpace2DDefStream(DBStreamStart param_1,ulong64 param_2
       varBlendSpace2DAnimEntry = (BlendSpace2DAnimEntry *)g_streamPosGlob.pos;
       uVar1 = varBlendSpace2DDef->numAnimEntries;
       Load_Stream(AtStart,g_streamPosGlob.pos,(ulonglong)uVar1 << 4);
-      pBVar8 = varBlendSpace2DAnimEntry;
-      for (uVar9 = (ulonglong)uVar1; uVar9 != 0; uVar9 = uVar9 - 1) {
-        varBlendSpace2DAnimEntry = pBVar8;
-        Load_Stream(NotAtStart,pBVar8,0x10);
+      ptr = varBlendSpace2DAnimEntry;
+      for (uVar8 = (ulonglong)uVar1; uVar8 != 0; uVar8 = uVar8 - 1) {
+        varBlendSpace2DAnimEntry = ptr;
+        Load_Stream(NotAtStart,ptr,0x10);
         ppXVar6 = varXAnimPartsPtr;
         varXAnimPartsPtr = &varBlendSpace2DAnimEntry->anim;
         Preload_XAnimPartsPtr(NotAtStart);
-        pBVar8 = pBVar8 + 1;
+        ptr = ptr + 1;
         varXAnimPartsPtr = ppXVar6;
       }
       varBlendSpace2DAnimEntry = pBVar7;
@@ -21962,7 +21965,7 @@ LAB_140790e5e:
 LAB_140790eb7:
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varBlendSpace2DDef = (BlendSpace2DDef *)g_streamPosGlob.pos;
   } while( true );
 }
@@ -22001,18 +22004,18 @@ int __cdecl Mark_PhysicsFXShapePtr(void)
 // ptradd PTRSUB 148db4518 0 1
 // ptradd PTRSUB 148db4518 24 1
 
-void __cdecl Postload_LbColumnDefStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_LbColumnDefStream(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_leaderboard_db.h"
                        ,0x739,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varLbColumnDef != (LbColumnDef *)g_streamPosGlob.pos) {
@@ -22026,7 +22029,7 @@ void __cdecl Postload_LbColumnDefStream(DBStreamStart param_1,ulong64 param_2)
     Postload_XString(NotAtStart);
     varXString = &varLbColumnDef->statName;
     Postload_XString(NotAtStart);
-    param_2 = param_2 - 1;
+    count = count - 1;
     varLbColumnDef = (LbColumnDef *)g_streamPosGlob.pos;
     varXString = ppcVar1;
   }
@@ -22045,19 +22048,19 @@ void __cdecl Postload_LbColumnDefStream(DBStreamStart param_1,ulong64 param_2)
 // ptradd PTRSUB 148db4820 0 1
 // ptradd PTRSUB 148db4820 8 1
 
-void __cdecl Postload_EnemySelectorStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_EnemySelectorStream(DBStreamStart streamStart,ulong64 count)
 
 {
   scr_string_t *psVar1;
   char **ppcVar2;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_ai_enemyselector_db.h"
                        ,0x73b,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     DB_PatchMem_PostLoad_PushAsset(0x55,varEnemySelector);
@@ -22078,7 +22081,7 @@ void __cdecl Postload_EnemySelectorStream(DBStreamStart param_1,ulong64 param_2)
     varscr_string_t = psVar1;
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varEnemySelector = (EnemySelector *)g_streamPosGlob.pos;
   }
                     /* WARNING: Subroutine does not return */
@@ -22092,13 +22095,13 @@ void __cdecl Postload_EnemySelectorStream(DBStreamStart param_1,ulong64 param_2)
 // global varBlendSpace2DDef 148db4658 HighGlobal BlendSpace2DDef * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Preload_BlendSpace2DDefPtr(DBStreamStart param_1)
+void __cdecl Preload_BlendSpace2DDefPtr(DBStreamStart streamStart)
 
 {
   BlendSpace2DDef *pBVar1;
   BlendSpace2DDef *pBVar2;
   
-  Load_Stream(param_1,varBlendSpace2DDefPtr,8);
+  Load_Stream(streamStart,varBlendSpace2DDefPtr,8);
   DB_PushStreamPos(2);
   pBVar1 = *varBlendSpace2DDefPtr;
   if (pBVar1 != (BlendSpace2DDef *)0x0) {
@@ -22131,11 +22134,11 @@ LAB_1407909ee:
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
 void __cdecl
-Preload_ParticleScriptedInputNodeEmitterDisableStream(DBStreamStart param_1,ulong64 param_2)
+Preload_ParticleScriptedInputNodeEmitterDisableStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varParticleScriptedInputNodeEmitterDisable,0x10);
       varParticleScriptedInputNodeEmitterDisable =
            (ParticleScriptedInputNodeEmitterDisable *)g_streamPosGlob.pos;
@@ -22171,62 +22174,62 @@ RumbleGraph * __cdecl AllocPreload_RumbleGraph(void)
 // ptradd PTRSUB 148db4518 0 1
 // ptradd PTRSUB 148db4518 24 1
 
-void __cdecl Postload_LeaderboardDef(DBStreamStart param_1)
+void __cdecl Postload_LeaderboardDef(DBStreamStart streamStart)
 
 {
-  LbColumnDef *pLVar1;
-  char **ppcVar2;
-  LbColumnDef *pLVar3;
-  LeaderboardDef *pLVar4;
-  ulong64 uVar5;
-  longlong lVar6;
+  LbColumnDef *ptr;
+  char **ppcVar1;
+  LbColumnDef *pLVar2;
+  LeaderboardDef *pLVar3;
+  ulong64 size;
+  longlong lVar4;
   
   DB_PatchMem_PostLoad_PushAsset(0x33,varLeaderboardDef);
-  if (param_1 != (varLeaderboardDef != (LeaderboardDef *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varLeaderboardDef,0x38);
+  if (streamStart != (varLeaderboardDef != (LeaderboardDef *)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varLeaderboardDef,0x38);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(0x38);
   }
   DB_PushStreamPos(8);
-  ppcVar2 = varXString;
+  ppcVar1 = varXString;
   varXString = &varLeaderboardDef->name;
   Postload_XString(NotAtStart);
-  pLVar4 = varLeaderboardDef;
-  pLVar3 = varLbColumnDef;
-  varXString = ppcVar2;
+  pLVar3 = varLeaderboardDef;
+  pLVar2 = varLbColumnDef;
+  varXString = ppcVar1;
   if (varLeaderboardDef->columns != (LbColumnDef *)0x0) {
     DB_PatchMem_FixStreamAlignment(7);
     DB_CheckCanIncStreamPos(0);
-    pLVar4->columns = (LbColumnDef *)g_streamPosGlob.pos;
+    pLVar3->columns = (LbColumnDef *)g_streamPosGlob.pos;
     varLbColumnDef = (LbColumnDef *)g_streamPosGlob.pos;
-    lVar6 = (longlong)varLeaderboardDef->columnCount;
-    uVar5 = lVar6 * 0x38;
-    pLVar1 = (LbColumnDef *)g_streamPosGlob.pos;
-    if (uVar5 != 0) {
-      if (0x7fffffff < uVar5) {
+    lVar4 = (longlong)varLeaderboardDef->columnCount;
+    size = lVar4 * 0x38;
+    ptr = (LbColumnDef *)g_streamPosGlob.pos;
+    if (size != 0) {
+      if (0x7fffffff < size) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_preload_inline.h",
                            0x62,ASSERT_TYPE_ASSERT,"(size <= 2147483647i32)","%s");
       }
-      DB_IncStreamPos(uVar5);
-      pLVar1 = varLbColumnDef;
+      DB_IncStreamPos(size);
+      ptr = varLbColumnDef;
     }
-    for (; lVar6 != 0; lVar6 = lVar6 + -1) {
-      varLbColumnDef = pLVar1;
-      if (pLVar1 == (LbColumnDef *)g_streamPosGlob.pos) {
-        DB_PatchMem_ValidatePostloadStream(NotAtStart,pLVar1,0x38);
+    for (; lVar4 != 0; lVar4 = lVar4 + -1) {
+      varLbColumnDef = ptr;
+      if (ptr == (LbColumnDef *)g_streamPosGlob.pos) {
+        DB_PatchMem_ValidatePostloadStream(NotAtStart,ptr,0x38);
       }
-      ppcVar2 = varXString;
+      ppcVar1 = varXString;
       varXString = &varLbColumnDef->name;
       Postload_XString(NotAtStart);
       varXString = &varLbColumnDef->statName;
       Postload_XString(NotAtStart);
-      varXString = ppcVar2;
-      pLVar1 = pLVar1 + 1;
+      varXString = ppcVar1;
+      ptr = ptr + 1;
     }
   }
-  varLbColumnDef = pLVar3;
+  varLbColumnDef = pLVar2;
   DB_PopStreamPos();
   DB_PatchMem_PopAsset();
   return;
@@ -22238,23 +22241,23 @@ void __cdecl Postload_LeaderboardDef(DBStreamStart param_1)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 // global varEnemySelector 148db4820 HighGlobal EnemySelector * (8)
 
-void __cdecl Postload_EnemySelectorPtr(DBStreamStart param_1)
+void __cdecl Postload_EnemySelectorPtr(DBStreamStart streamStart)
 
 {
   EnemySelector *pEVar1;
   EnemySelector *pEVar2;
-  EnemySelector **ppEVar3;
-  uchar *puVar4;
+  EnemySelector **enemySelector;
+  uchar *puVar3;
   
-  puVar4 = (uchar *)0x0;
-  if (param_1 != (varEnemySelectorPtr != (EnemySelector **)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varEnemySelectorPtr,8);
+  puVar3 = (uchar *)0x0;
+  if (streamStart != (varEnemySelectorPtr != (EnemySelector **)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varEnemySelectorPtr,8);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(8);
   }
   DB_PushStreamPos(2);
-  ppEVar3 = varEnemySelectorPtr;
+  enemySelector = varEnemySelectorPtr;
   pEVar1 = *varEnemySelectorPtr;
   if (pEVar1 != (EnemySelector *)0x0) {
     if (pEVar1 == (EnemySelector *)0xffffffffffffffff) {
@@ -22268,16 +22271,16 @@ void __cdecl Postload_EnemySelectorPtr(DBStreamStart param_1)
     pEVar2 = varEnemySelector;
     DB_PatchMem_FixStreamAlignment(7);
     DB_CheckCanIncStreamPos(0);
-    *ppEVar3 = (EnemySelector *)g_streamPosGlob.pos;
+    *enemySelector = (EnemySelector *)g_streamPosGlob.pos;
     varEnemySelector = (EnemySelector *)g_streamPosGlob.pos;
     if (pEVar1 == (EnemySelector *)0xfffffffffffffffd) {
-      puVar4 = DB_InsertPointer();
+      puVar3 = DB_InsertPointer();
     }
     Postload_EnemySelector(AtStart);
-    Load_EnemySelectorAsset(ppEVar3);
+    Load_EnemySelectorAsset(enemySelector);
     varEnemySelector = pEVar2;
-    if (puVar4 != (uchar *)0x0) {
-      *(EnemySelector **)puVar4 = *ppEVar3;
+    if (puVar3 != (uchar *)0x0) {
+      *(EnemySelector **)puVar3 = *enemySelector;
     }
     if (pEVar1 == (EnemySelector *)0xffffffffffffffff) {
       DB_PopSharedData();
@@ -22309,7 +22312,7 @@ NativeScriptPatchFile ** __cdecl AllocPostload_NativeScriptPatchFilePtr(void)
 // ptradd PTRSUB 148db4590 0 1
 // ptradd PTRSUB 148db4590 0 1
 
-void __cdecl Preload_ParticleScriptedInputNodeDef(DBStreamStart param_1)
+void __cdecl Preload_ParticleScriptedInputNodeDef(DBStreamStart streamStart)
 
 {
   ParticleScriptedInputNodeKVP *pPVar1;
@@ -22318,7 +22321,7 @@ void __cdecl Preload_ParticleScriptedInputNodeDef(DBStreamStart param_1)
   pPVar2 = varParticleScriptedInputNodeEmitterDisable;
   pPVar1 = varParticleScriptedInputNodeKVP;
   if ((varParticleScriptedInputNodeDef->nodeBase).m_type == PARTICLE_SCRIPTED_INPUT_NODE_KVP) {
-    if (param_1 == AtStart) {
+    if (streamStart == AtStart) {
       varParticleScriptedInputNodeKVP = &varParticleScriptedInputNodeDef->KVP;
       Load_Stream(AtStart,varParticleScriptedInputNodeDef,0x20);
       varParticleScriptedInputNodeKVP = pPVar1;
@@ -22326,7 +22329,7 @@ void __cdecl Preload_ParticleScriptedInputNodeDef(DBStreamStart param_1)
     }
   }
   else if (((varParticleScriptedInputNodeDef->nodeBase).m_type ==
-            PARTICLE_SCRIPTED_INPUT_NODE_EMITTER_DISABLE) && (param_1 == AtStart)) {
+            PARTICLE_SCRIPTED_INPUT_NODE_EMITTER_DISABLE) && (streamStart == AtStart)) {
     varParticleScriptedInputNodeEmitterDisable = &varParticleScriptedInputNodeDef->emitterDisable;
     Load_Stream(AtStart,varParticleScriptedInputNodeDef,0x10);
   }
@@ -22340,17 +22343,17 @@ void __cdecl Preload_ParticleScriptedInputNodeDef(DBStreamStart param_1)
 // global varXString 148db2610 HighGlobal char * * (8)
 // ptradd PTRSUB 148db4680 0 1
 
-void __cdecl Preload_RumbleGraphArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_RumbleGraphArray(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
-  RumbleGraph *pRVar2;
+  RumbleGraph *data;
   
-  Load_Stream(param_1,varRumbleGraph,param_2 * 0x90);
-  pRVar2 = varRumbleGraph;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varRumbleGraph = pRVar2;
-    DB_PatchMem_PushAsset(0x48,pRVar2);
+  Load_Stream(streamStart,varRumbleGraph,count * 0x90);
+  data = varRumbleGraph;
+  for (; count != 0; count = count - 1) {
+    varRumbleGraph = data;
+    DB_PatchMem_PushAsset(0x48,data);
     Load_Stream(NotAtStart,varRumbleGraph,0x90);
     DB_PushStreamPos(8);
     ppcVar1 = varXString;
@@ -22359,7 +22362,7 @@ void __cdecl Preload_RumbleGraphArray(DBStreamStart param_1,ulong64 param_2)
     varXString = ppcVar1;
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    pRVar2 = pRVar2 + 1;
+    data = data + 1;
   }
   return;
 }
@@ -22368,14 +22371,14 @@ void __cdecl Preload_RumbleGraphArray(DBStreamStart param_1,ulong64 param_2)
 // 1407873A0  Postload_NativeScriptPatchFilePtrArray  (db_generated/load/impl/archive_impl_script_db.h:1873)
 // global varNativeScriptPatchFilePtr 148db45f0 HighGlobal NativeScriptPatchFile * * (8)
 
-void __cdecl Postload_NativeScriptPatchFilePtrArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_NativeScriptPatchFilePtrArray(DBStreamStart streamStart,ulong64 count)
 
 {
   NativeScriptPatchFile **ppNVar1;
   
-  Postload_Stream(param_1,varNativeScriptPatchFilePtr,param_2 * 8);
+  Postload_Stream(streamStart,varNativeScriptPatchFilePtr,count * 8);
   ppNVar1 = varNativeScriptPatchFilePtr;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     varNativeScriptPatchFilePtr = ppNVar1;
     Postload_NativeScriptPatchFilePtr(NotAtStart);
     ppNVar1 = ppNVar1 + 1;
@@ -22391,7 +22394,7 @@ void __cdecl Postload_NativeScriptPatchFilePtrArray(DBStreamStart param_1,ulong6
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 /* WARNING: Enum "NetConstStringSource": Some values do not have unique names */
 
-int __cdecl Mark_NetConstStringsPtrArray(ulong64 param_1)
+int __cdecl Mark_NetConstStringsPtrArray(ulong64 count)
 
 {
   NetConstStrings *pNVar1;
@@ -22402,7 +22405,7 @@ int __cdecl Mark_NetConstStringsPtrArray(ulong64 param_1)
   pNVar1 = marNetConstStrings;
   uVar4 = 0;
   ppNVar3 = marNetConstStringsPtr;
-  if (param_1 != 0) {
+  if (count != 0) {
     do {
       marNetConstStrings = *ppNVar3;
       marNetConstStringsPtr = ppNVar3;
@@ -22414,7 +22417,7 @@ int __cdecl Mark_NetConstStringsPtrArray(ulong64 param_1)
       }
       uVar4 = uVar4 + 1;
       ppNVar3 = ppNVar3 + 1;
-    } while (uVar4 < param_1);
+    } while (uVar4 < count);
   }
   marNetConstStrings = pNVar1;
   return 1;
@@ -22425,7 +22428,7 @@ int __cdecl Mark_NetConstStringsPtrArray(ulong64 param_1)
 // global marPhysicsFXShape 148db48a0 HighGlobal PhysicsFXShape * (8)
 // global marPhysicsFXShapePtr 148db48a8 HighGlobal PhysicsFXShape * * (8)
 
-int __cdecl Mark_PhysicsFXShapePtrArray(ulong64 param_1)
+int __cdecl Mark_PhysicsFXShapePtrArray(ulong64 count)
 
 {
   PhysicsFXShape *pPVar1;
@@ -22436,7 +22439,7 @@ int __cdecl Mark_PhysicsFXShapePtrArray(ulong64 param_1)
   pPVar1 = marPhysicsFXShape;
   uVar4 = 0;
   ppPVar3 = marPhysicsFXShapePtr;
-  if (param_1 != 0) {
+  if (count != 0) {
     do {
       marPhysicsFXShape = *ppPVar3;
       marPhysicsFXShapePtr = ppPVar3;
@@ -22448,7 +22451,7 @@ int __cdecl Mark_PhysicsFXShapePtrArray(ulong64 param_1)
       }
       uVar4 = uVar4 + 1;
       ppPVar3 = ppPVar3 + 1;
-    } while (uVar4 < param_1);
+    } while (uVar4 < count);
   }
   marPhysicsFXShape = pPVar1;
   return 1;
@@ -22457,7 +22460,7 @@ int __cdecl Mark_PhysicsFXShapePtrArray(ulong64 param_1)
 
 // 140780C50  Mark_LbVrColumnDefArray  (db_generated/load/impl/archive_impl_virtual_leaderboard_db.h:1887)
 
-int __cdecl Mark_LbVrColumnDefArray(ulong64 param_1)
+int __cdecl Mark_LbVrColumnDefArray(ulong64 count)
 
 {
   return 1;
@@ -22470,13 +22473,13 @@ int __cdecl Mark_LbVrColumnDefArray(ulong64 param_1)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 // ptradd PTRSUB 148db4680 0 1
 
-void __cdecl Preload_RumbleGraphStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_RumbleGraphStream(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
   
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       DB_PatchMem_PushAsset(0x48,varRumbleGraph);
       Load_Stream(AtStart,varRumbleGraph,0x90);
       DB_PushStreamPos(8);
@@ -22502,21 +22505,21 @@ void __cdecl Preload_RumbleGraphStream(DBStreamStart param_1,ulong64 param_2)
 // global varNativeScriptPatchFile 148db45e8 HighGlobal NativeScriptPatchFile * (8)
 // ptradd PTRADD 14c89a340 8 1
 
-void __cdecl Postload_NativeScriptPatchFilePtrStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_NativeScriptPatchFilePtrStream(DBStreamStart streamStart,ulong64 count)
 
 {
   NativeScriptPatchFile *pNVar1;
   NativeScriptPatchFile *pNVar2;
-  NativeScriptPatchFile **ppNVar3;
-  uchar *puVar4;
+  NativeScriptPatchFile **patchFilePtr;
+  uchar *puVar3;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_script_db.h"
                        ,0x769,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varNativeScriptPatchFilePtr != (NativeScriptPatchFile **)g_streamPosGlob.pos) {
@@ -22530,7 +22533,7 @@ void __cdecl Postload_NativeScriptPatchFilePtrStream(DBStreamStart param_1,ulong
     DB_CheckCanIncStreamPos(8);
     g_streamPosGlob.pos = g_streamPosGlob.pos + 8;
     DB_PushStreamPos(2);
-    ppNVar3 = varNativeScriptPatchFilePtr;
+    patchFilePtr = varNativeScriptPatchFilePtr;
     pNVar1 = *varNativeScriptPatchFilePtr;
     if (pNVar1 != (NativeScriptPatchFile *)0x0) {
       if (pNVar1 == (NativeScriptPatchFile *)0xffffffffffffffff) {
@@ -22544,17 +22547,17 @@ void __cdecl Postload_NativeScriptPatchFilePtrStream(DBStreamStart param_1,ulong
       pNVar2 = varNativeScriptPatchFile;
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      puVar4 = (uchar *)0x0;
-      *ppNVar3 = (NativeScriptPatchFile *)g_streamPosGlob.pos;
+      puVar3 = (uchar *)0x0;
+      *patchFilePtr = (NativeScriptPatchFile *)g_streamPosGlob.pos;
       varNativeScriptPatchFile = (NativeScriptPatchFile *)g_streamPosGlob.pos;
       if (pNVar1 == (NativeScriptPatchFile *)0xfffffffffffffffd) {
-        puVar4 = DB_InsertPointer();
+        puVar3 = DB_InsertPointer();
       }
       Postload_NativeScriptPatchFile(AtStart);
-      Load_NativeScriptPatchFileAsset(ppNVar3);
+      Load_NativeScriptPatchFileAsset(patchFilePtr);
       varNativeScriptPatchFile = pNVar2;
-      if (puVar4 != (uchar *)0x0) {
-        *(NativeScriptPatchFile **)puVar4 = *ppNVar3;
+      if (puVar3 != (uchar *)0x0) {
+        *(NativeScriptPatchFile **)puVar3 = *patchFilePtr;
       }
       if (pNVar1 == (NativeScriptPatchFile *)0xffffffffffffffff) {
         DB_PopSharedData();
@@ -22562,7 +22565,7 @@ void __cdecl Postload_NativeScriptPatchFilePtrStream(DBStreamStart param_1,ulong
     }
 LAB_140787595:
     DB_PopStreamPos();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varNativeScriptPatchFilePtr = (NativeScriptPatchFile **)g_streamPosGlob.pos;
   } while( true );
 }
@@ -22573,13 +22576,13 @@ LAB_140787595:
 // global varRumbleGraph 148db4680 HighGlobal RumbleGraph * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Preload_RumbleGraphPtr(DBStreamStart param_1)
+void __cdecl Preload_RumbleGraphPtr(DBStreamStart streamStart)
 
 {
   RumbleGraph *pRVar1;
   RumbleGraph *pRVar2;
   
-  Load_Stream(param_1,varRumbleGraphPtr,8);
+  Load_Stream(streamStart,varRumbleGraphPtr,8);
   DB_PushStreamPos(2);
   pRVar1 = *varRumbleGraphPtr;
   if (pRVar1 != (RumbleGraph *)0x0) {
@@ -22618,7 +22621,7 @@ LAB_140796b0e:
 // ptradd PTRSUB 148db45d0 32 1
 // ptradd PTRSUB 148db45d0 16 1
 
-void __cdecl Preload_ScriptFile(DBStreamStart param_1)
+void __cdecl Preload_ScriptFile(DBStreamStart streamStart)
 
 {
   uchar *puVar1;
@@ -22626,7 +22629,7 @@ void __cdecl Preload_ScriptFile(DBStreamStart param_1)
   char **ppcVar3;
   
   DB_PatchMem_PushAsset(0x30,varScriptFile);
-  Load_Stream(param_1,varScriptFile,0x28);
+  Load_Stream(streamStart,varScriptFile,0x28);
   DB_PushStreamPos(8);
   ppcVar3 = varXString;
   varXString = &varScriptFile->name;
@@ -22713,7 +22716,7 @@ ParticleScriptedInputNodeDef * __cdecl AllocPreload_ParticleScriptedInputNodeDef
 
 // 140782760  Mark_XAnimCurveArray  (db_generated/load/impl/archive_impl_xanim_curve_db.h:1930)
 
-int __cdecl Mark_XAnimCurveArray(ulong64 param_1)
+int __cdecl Mark_XAnimCurveArray(ulong64 count)
 
 {
   return 1;
@@ -22725,21 +22728,21 @@ int __cdecl Mark_XAnimCurveArray(ulong64 param_1)
 // global varBlendSpace2DDef 148db4658 HighGlobal BlendSpace2DDef * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Preload_BlendSpace2DDefPtrArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_BlendSpace2DDefPtrArray(DBStreamStart streamStart,ulong64 count)
 
 {
   BlendSpace2DDef *pBVar1;
   BlendSpace2DDef *pBVar2;
-  BlendSpace2DDef **ppBVar3;
+  BlendSpace2DDef **ptr;
   
-  Load_Stream(param_1,varBlendSpace2DDefPtr,param_2 * 8);
-  ppBVar3 = varBlendSpace2DDefPtr;
+  Load_Stream(streamStart,varBlendSpace2DDefPtr,count * 8);
+  ptr = varBlendSpace2DDefPtr;
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
-    varBlendSpace2DDefPtr = ppBVar3;
-    Load_Stream(NotAtStart,ppBVar3,8);
+    varBlendSpace2DDefPtr = ptr;
+    Load_Stream(NotAtStart,ptr,8);
     DB_PushStreamPos(2);
     pBVar1 = *varBlendSpace2DDefPtr;
     if (pBVar1 != (BlendSpace2DDef *)0x0) {
@@ -22763,8 +22766,8 @@ void __cdecl Preload_BlendSpace2DDefPtrArray(DBStreamStart param_1,ulong64 param
     }
 LAB_140790b00:
     DB_PopStreamPos();
-    ppBVar3 = ppBVar3 + 1;
-    param_2 = param_2 - 1;
+    ptr = ptr + 1;
+    count = count - 1;
   } while( true );
 }
 
@@ -22777,18 +22780,18 @@ LAB_140790b00:
 // ptradd PTRSUB 148db4800 0 1
 // ptradd PTRSUB 148db4800 8 1
 
-void __cdecl Postload_CoverSelectorArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_CoverSelectorArray(DBStreamStart streamStart,ulong64 count)
 
 {
   scr_string_t *psVar1;
   char **ppcVar2;
-  CoverSelector *pCVar3;
+  CoverSelector *data;
   
-  Postload_Stream(param_1,varCoverSelector,param_2 * 0x78);
-  pCVar3 = varCoverSelector;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varCoverSelector = pCVar3;
-    DB_PatchMem_PostLoad_PushAsset(0x54,pCVar3);
+  Postload_Stream(streamStart,varCoverSelector,count * 0x78);
+  data = varCoverSelector;
+  for (; count != 0; count = count - 1) {
+    varCoverSelector = data;
+    DB_PatchMem_PostLoad_PushAsset(0x54,data);
     if (varCoverSelector == (CoverSelector *)g_streamPosGlob.pos) {
       DB_PatchMem_ValidatePostloadStream(NotAtStart,varCoverSelector,0x78);
     }
@@ -22803,7 +22806,7 @@ void __cdecl Postload_CoverSelectorArray(DBStreamStart param_1,ulong64 param_2)
     varscr_string_t = psVar1;
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    pCVar3 = pCVar3 + 1;
+    data = data + 1;
   }
   return;
 }
@@ -22821,21 +22824,21 @@ void __cdecl Postload_CoverSelectorArray(DBStreamStart param_1,ulong64 param_2)
 // ptradd PTRSUB 148db4630 16 1
 // ptradd PTRSUB 148db4630 32 1
 
-void __cdecl Preload_G_GlassDataArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_G_GlassDataArray(DBStreamStart streamStart,ulong64 count)
 
 {
   G_GlassPiece *pGVar1;
   G_GlassName *pGVar2;
   SpatialPartition_Tree *pSVar3;
   G_GlassName *pGVar4;
-  G_GlassData *pGVar5;
-  ulonglong uVar6;
+  G_GlassData *ptr;
+  ulonglong uVar5;
   
-  Load_Stream(param_1,varG_GlassData,param_2 * 0x28);
-  pGVar5 = varG_GlassData;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varG_GlassData = pGVar5;
-    Load_Stream(NotAtStart,pGVar5,0x28);
+  Load_Stream(streamStart,varG_GlassData,count * 0x28);
+  ptr = varG_GlassData;
+  for (; count != 0; count = count - 1) {
+    varG_GlassData = ptr;
+    Load_Stream(NotAtStart,ptr,0x28);
     pGVar1 = varG_GlassPiece;
     if (varG_GlassData->glassPieces != (G_GlassPiece *)0x0) {
       DB_PatchMem_FixStreamAlignment(3);
@@ -22849,10 +22852,10 @@ void __cdecl Preload_G_GlassDataArray(DBStreamStart param_1,ulong64 param_2)
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
       varG_GlassName = (G_GlassName *)g_streamPosGlob.pos;
-      uVar6 = (ulonglong)varG_GlassData->glassNameCount;
-      Load_Stream(AtStart,g_streamPosGlob.pos,uVar6 * 0x18);
+      uVar5 = (ulonglong)varG_GlassData->glassNameCount;
+      Load_Stream(AtStart,g_streamPosGlob.pos,uVar5 * 0x18);
       pGVar4 = varG_GlassName;
-      for (; uVar6 != 0; uVar6 = uVar6 - 1) {
+      for (; uVar5 != 0; uVar5 = uVar5 - 1) {
         varG_GlassName = pGVar4;
         Preload_G_GlassName(NotAtStart);
         pGVar4 = pGVar4 + 1;
@@ -22864,7 +22867,7 @@ void __cdecl Preload_G_GlassDataArray(DBStreamStart param_1,ulong64 param_2)
       varSpatialPartition_Tree = AllocPreload_SpatialPartition_Tree();
       Preload_SpatialPartition_Tree(AtStart);
     }
-    pGVar5 = pGVar5 + 1;
+    ptr = ptr + 1;
     varSpatialPartition_Tree = pSVar3;
   }
   return;
@@ -22874,10 +22877,10 @@ void __cdecl Preload_G_GlassDataArray(DBStreamStart param_1,ulong64 param_2)
 // 140795470  Preload_ParticleScriptedInputNodeDefArray  (db_generated/load/impl/archive_impl_particlescriptedinputdb.h:1939)
 // global varParticleScriptedInputNodeDef 148db4590 HighGlobal ParticleScriptedInputNodeDef * (8)
 
-void __cdecl Preload_ParticleScriptedInputNodeDefArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_ParticleScriptedInputNodeDefArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Load_Stream(param_1,varParticleScriptedInputNodeDef,param_2 << 5);
+  Load_Stream(streamStart,varParticleScriptedInputNodeDef,count << 5);
   return;
 }
 
@@ -22922,14 +22925,14 @@ int __cdecl Mark_XAnimCurvePtr(void)
 // 140784260  Postload_EnemySelectorPtrArray  (db_generated/load/impl/archive_impl_ai_enemyselector_db.h:1954)
 // global varEnemySelectorPtr 148db4828 HighGlobal EnemySelector * * (8)
 
-void __cdecl Postload_EnemySelectorPtrArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_EnemySelectorPtrArray(DBStreamStart streamStart,ulong64 count)
 
 {
   EnemySelector **ppEVar1;
   
-  Postload_Stream(param_1,varEnemySelectorPtr,param_2 * 8);
+  Postload_Stream(streamStart,varEnemySelectorPtr,count * 8);
   ppEVar1 = varEnemySelectorPtr;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     varEnemySelectorPtr = ppEVar1;
     Postload_EnemySelectorPtr(NotAtStart);
     ppEVar1 = ppEVar1 + 1;
@@ -22943,19 +22946,19 @@ void __cdecl Postload_EnemySelectorPtrArray(DBStreamStart param_1,ulong64 param_
 // global varBlendSpace2DDef 148db4658 HighGlobal BlendSpace2DDef * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Preload_BlendSpace2DDefPtrStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_BlendSpace2DDefPtrStream(DBStreamStart streamStart,ulong64 count)
 
 {
   BlendSpace2DDef *pBVar1;
   BlendSpace2DDef *pBVar2;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_bg_blendspace2d_db.h"
                        ,0x7a5,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     Load_Stream(AtStart,varBlendSpace2DDefPtr,8);
@@ -22982,7 +22985,7 @@ void __cdecl Preload_BlendSpace2DDefPtrStream(DBStreamStart param_1,ulong64 para
     }
 LAB_140790c5b:
     DB_PopStreamPos();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varBlendSpace2DDefPtr = (BlendSpace2DDef **)g_streamPosGlob.pos;
   } while( true );
 }
@@ -22997,19 +23000,19 @@ LAB_140790c5b:
 // ptradd PTRSUB 148db4800 0 1
 // ptradd PTRSUB 148db4800 8 1
 
-void __cdecl Postload_CoverSelectorStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_CoverSelectorStream(DBStreamStart streamStart,ulong64 count)
 
 {
   scr_string_t *psVar1;
   char **ppcVar2;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_ai_coverselector_db.h"
                        ,0x7a7,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     DB_PatchMem_PostLoad_PushAsset(0x54,varCoverSelector);
@@ -23030,7 +23033,7 @@ void __cdecl Postload_CoverSelectorStream(DBStreamStart param_1,ulong64 param_2)
     varscr_string_t = psVar1;
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varCoverSelector = (CoverSelector *)g_streamPosGlob.pos;
   }
                     /* WARNING: Subroutine does not return */
@@ -23051,7 +23054,7 @@ void __cdecl Postload_CoverSelectorStream(DBStreamStart param_1,ulong64 param_2)
 // ptradd PTRSUB 148db4630 16 1
 // ptradd PTRSUB 148db4630 32 1
 
-void __cdecl Preload_G_GlassDataStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_G_GlassDataStream(DBStreamStart streamStart,ulong64 count)
 
 {
   G_GlassPiece *pGVar1;
@@ -23060,12 +23063,12 @@ void __cdecl Preload_G_GlassDataStream(DBStreamStart param_1,ulong64 param_2)
   G_GlassName *pGVar4;
   ulonglong uVar5;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_g_glass_db.h"
                        ,0x7aa,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     Load_Stream(AtStart,varG_GlassData,0x28);
     pGVar1 = varG_GlassPiece;
     if (varG_GlassData->glassPieces != (G_GlassPiece *)0x0) {
@@ -23108,7 +23111,7 @@ void __cdecl Preload_G_GlassDataStream(DBStreamStart param_1,ulong64 param_2)
 // global varParticleScriptedInputNodeDef unique:10000092 HighGlobal ParticleScriptedInputNodeDef * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Preload_ParticleScriptedInputNodeDefStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_ParticleScriptedInputNodeDefStream(DBStreamStart streamStart,ulong64 count)
 
 {
   ParticleScriptedInputNodeEmitterDisable *pPVar1;
@@ -23116,8 +23119,8 @@ void __cdecl Preload_ParticleScriptedInputNodeDefStream(DBStreamStart param_1,ul
   
   pPVar1 = varParticleScriptedInputNodeEmitterDisable;
   pPVar2 = varParticleScriptedInputNodeKVP;
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       varParticleScriptedInputNodeKVP = pPVar2;
       varParticleScriptedInputNodeEmitterDisable = pPVar1;
       if ((varParticleScriptedInputNodeDef->nodeBase).m_type == PARTICLE_SCRIPTED_INPUT_NODE_KVP) {
@@ -23171,23 +23174,23 @@ int __cdecl Mark_BlendSpace2DAnimEntry(void)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 // global varCoverSelector 148db4800 HighGlobal CoverSelector * (8)
 
-void __cdecl Postload_CoverSelectorPtr(DBStreamStart param_1)
+void __cdecl Postload_CoverSelectorPtr(DBStreamStart streamStart)
 
 {
   CoverSelector *pCVar1;
   CoverSelector *pCVar2;
-  CoverSelector **ppCVar3;
-  uchar *puVar4;
+  CoverSelector **coverSelector;
+  uchar *puVar3;
   
-  puVar4 = (uchar *)0x0;
-  if (param_1 != (varCoverSelectorPtr != (CoverSelector **)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varCoverSelectorPtr,8);
+  puVar3 = (uchar *)0x0;
+  if (streamStart != (varCoverSelectorPtr != (CoverSelector **)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varCoverSelectorPtr,8);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(8);
   }
   DB_PushStreamPos(2);
-  ppCVar3 = varCoverSelectorPtr;
+  coverSelector = varCoverSelectorPtr;
   pCVar1 = *varCoverSelectorPtr;
   if (pCVar1 != (CoverSelector *)0x0) {
     if (pCVar1 == (CoverSelector *)0xffffffffffffffff) {
@@ -23201,16 +23204,16 @@ void __cdecl Postload_CoverSelectorPtr(DBStreamStart param_1)
     pCVar2 = varCoverSelector;
     DB_PatchMem_FixStreamAlignment(7);
     DB_CheckCanIncStreamPos(0);
-    *ppCVar3 = (CoverSelector *)g_streamPosGlob.pos;
+    *coverSelector = (CoverSelector *)g_streamPosGlob.pos;
     varCoverSelector = (CoverSelector *)g_streamPosGlob.pos;
     if (pCVar1 == (CoverSelector *)0xfffffffffffffffd) {
-      puVar4 = DB_InsertPointer();
+      puVar3 = DB_InsertPointer();
     }
     Postload_CoverSelector(AtStart);
-    Load_CoverSelectorAsset(ppCVar3);
+    Load_CoverSelectorAsset(coverSelector);
     varCoverSelector = pCVar2;
-    if (puVar4 != (uchar *)0x0) {
-      *(CoverSelector **)puVar4 = *ppCVar3;
+    if (puVar3 != (uchar *)0x0) {
+      *(CoverSelector **)puVar3 = *coverSelector;
     }
     if (pCVar1 == (CoverSelector *)0xffffffffffffffff) {
       DB_PopSharedData();
@@ -23258,21 +23261,21 @@ int __cdecl Mark_ParticleStringHash(void)
 // global varEnemySelector 148db4820 HighGlobal EnemySelector * (8)
 // ptradd PTRADD 14c89a340 8 1
 
-void __cdecl Postload_EnemySelectorPtrStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_EnemySelectorPtrStream(DBStreamStart streamStart,ulong64 count)
 
 {
   EnemySelector *pEVar1;
   EnemySelector *pEVar2;
-  EnemySelector **ppEVar3;
-  uchar *puVar4;
+  EnemySelector **enemySelector;
+  uchar *puVar3;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_ai_enemyselector_db.h"
                        ,0x7ba,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varEnemySelectorPtr != (EnemySelector **)g_streamPosGlob.pos) {
@@ -23286,7 +23289,7 @@ void __cdecl Postload_EnemySelectorPtrStream(DBStreamStart param_1,ulong64 param
     DB_CheckCanIncStreamPos(8);
     g_streamPosGlob.pos = g_streamPosGlob.pos + 8;
     DB_PushStreamPos(2);
-    ppEVar3 = varEnemySelectorPtr;
+    enemySelector = varEnemySelectorPtr;
     pEVar1 = *varEnemySelectorPtr;
     if (pEVar1 != (EnemySelector *)0x0) {
       if (pEVar1 == (EnemySelector *)0xffffffffffffffff) {
@@ -23300,17 +23303,17 @@ void __cdecl Postload_EnemySelectorPtrStream(DBStreamStart param_1,ulong64 param
       pEVar2 = varEnemySelector;
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      puVar4 = (uchar *)0x0;
-      *ppEVar3 = (EnemySelector *)g_streamPosGlob.pos;
+      puVar3 = (uchar *)0x0;
+      *enemySelector = (EnemySelector *)g_streamPosGlob.pos;
       varEnemySelector = (EnemySelector *)g_streamPosGlob.pos;
       if (pEVar1 == (EnemySelector *)0xfffffffffffffffd) {
-        puVar4 = DB_InsertPointer();
+        puVar3 = DB_InsertPointer();
       }
       Postload_EnemySelector(AtStart);
-      Load_EnemySelectorAsset(ppEVar3);
+      Load_EnemySelectorAsset(enemySelector);
       varEnemySelector = pEVar2;
-      if (puVar4 != (uchar *)0x0) {
-        *(EnemySelector **)puVar4 = *ppEVar3;
+      if (puVar3 != (uchar *)0x0) {
+        *(EnemySelector **)puVar3 = *enemySelector;
       }
       if (pEVar1 == (EnemySelector *)0xffffffffffffffff) {
         DB_PopSharedData();
@@ -23318,7 +23321,7 @@ void __cdecl Postload_EnemySelectorPtrStream(DBStreamStart param_1,ulong64 param
     }
 LAB_140784455:
     DB_PopStreamPos();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varEnemySelectorPtr = (EnemySelector **)g_streamPosGlob.pos;
   } while( true );
 }
@@ -23331,22 +23334,22 @@ LAB_140784455:
 // global varXString 148db2610 HighGlobal char * * (8)
 // ptradd PTRSUB 148db4680 0 1
 
-void __cdecl Preload_RumbleGraphPtrArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_RumbleGraphPtrArray(DBStreamStart streamStart,ulong64 count)
 
 {
   RumbleGraph *pRVar1;
   char **ppcVar2;
   RumbleGraph *pRVar3;
-  RumbleGraph **ppRVar4;
+  RumbleGraph **ptr;
   
-  Load_Stream(param_1,varRumbleGraphPtr,param_2 * 8);
-  ppRVar4 = varRumbleGraphPtr;
+  Load_Stream(streamStart,varRumbleGraphPtr,count * 8);
+  ptr = varRumbleGraphPtr;
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
-    varRumbleGraphPtr = ppRVar4;
-    Load_Stream(NotAtStart,ppRVar4,8);
+    varRumbleGraphPtr = ptr;
+    Load_Stream(NotAtStart,ptr,8);
     DB_PushStreamPos(2);
     pRVar1 = *varRumbleGraphPtr;
     if (pRVar1 != (RumbleGraph *)0x0) {
@@ -23378,8 +23381,8 @@ void __cdecl Preload_RumbleGraphPtrArray(DBStreamStart param_1,ulong64 param_2)
     }
 LAB_140796c85:
     DB_PopStreamPos();
-    ppRVar4 = ppRVar4 + 1;
-    param_2 = param_2 - 1;
+    ptr = ptr + 1;
+    count = count - 1;
   } while( true );
 }
 
@@ -23403,14 +23406,14 @@ VectorField * __cdecl AllocPreload_VectorField(void)
 // ptradd PTRSUB 148db4820 0 1
 // ptradd PTRSUB 148db4820 8 1
 
-void __cdecl Preload_EnemySelector(DBStreamStart param_1)
+void __cdecl Preload_EnemySelector(DBStreamStart streamStart)
 
 {
   scr_string_t *psVar1;
   char **ppcVar2;
   
   DB_PatchMem_PushAsset(0x55,varEnemySelector);
-  Load_Stream(param_1,varEnemySelector,0x70);
+  Load_Stream(streamStart,varEnemySelector,0x70);
   DB_PushStreamPos(8);
   ppcVar2 = varXString;
   varXString = &varEnemySelector->name;
@@ -23430,7 +23433,7 @@ void __cdecl Preload_EnemySelector(DBStreamStart param_1)
 // global marXAnimCurve 148db4770 HighGlobal XAnimCurve * (8)
 // global marXAnimCurvePtr 148db4778 HighGlobal XAnimCurve * * (8)
 
-int __cdecl Mark_XAnimCurvePtrArray(ulong64 param_1)
+int __cdecl Mark_XAnimCurvePtrArray(ulong64 count)
 
 {
   XAnimCurve *pXVar1;
@@ -23441,7 +23444,7 @@ int __cdecl Mark_XAnimCurvePtrArray(ulong64 param_1)
   pXVar1 = marXAnimCurve;
   uVar4 = 0;
   ppXVar3 = marXAnimCurvePtr;
-  if (param_1 != 0) {
+  if (count != 0) {
     do {
       marXAnimCurve = *ppXVar3;
       marXAnimCurvePtr = ppXVar3;
@@ -23453,7 +23456,7 @@ int __cdecl Mark_XAnimCurvePtrArray(ulong64 param_1)
       }
       uVar4 = uVar4 + 1;
       ppXVar3 = ppXVar3 + 1;
-    } while (uVar4 < param_1);
+    } while (uVar4 < count);
   }
   marXAnimCurve = pXVar1;
   return 1;
@@ -23469,24 +23472,24 @@ int __cdecl Mark_XAnimCurvePtrArray(ulong64 param_1)
 // ptradd PTRSUB 148db46f0 8 1
 // ptradd PTRSUB 148db46f0 52 1
 
-void __cdecl Preload_VectorFieldArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_VectorFieldArray(DBStreamStart streamStart,ulong64 count)
 
 {
   VectorSubField *pVVar1;
   char **ppcVar2;
   VectorSubField *pVVar3;
   VectorSubField *pVVar4;
-  VectorField *pVVar5;
-  ulonglong uVar6;
+  VectorField *data;
+  ulonglong uVar5;
   
-  Load_Stream(param_1,varVectorField,param_2 << 6);
-  pVVar5 = varVectorField;
+  Load_Stream(streamStart,varVectorField,count << 6);
+  data = varVectorField;
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
-    varVectorField = pVVar5;
-    DB_PatchMem_PushAsset(0x3d,pVVar5);
+    varVectorField = data;
+    DB_PatchMem_PushAsset(0x3d,data);
     Load_Stream(NotAtStart,varVectorField,0x40);
     DB_PushStreamPos(8);
     ppcVar2 = varXString;
@@ -23503,10 +23506,10 @@ void __cdecl Preload_VectorFieldArray(DBStreamStart param_1,ulong64 param_2)
       DB_PatchMem_FixStreamAlignment(0xf);
       DB_CheckCanIncStreamPos(0);
       varVectorSubField = (VectorSubField *)g_streamPosGlob.pos;
-      uVar6 = (ulonglong)varVectorField->numSubFields;
-      Load_Stream(AtStart,g_streamPosGlob.pos,uVar6 * 0x50);
+      uVar5 = (ulonglong)varVectorField->numSubFields;
+      Load_Stream(AtStart,g_streamPosGlob.pos,uVar5 * 0x50);
       pVVar4 = varVectorSubField;
-      for (; uVar6 != 0; uVar6 = uVar6 - 1) {
+      for (; uVar5 != 0; uVar5 = uVar5 - 1) {
         varVectorSubField = pVVar4;
         Preload_VectorSubField(NotAtStart);
         pVVar4 = pVVar4 + 1;
@@ -23519,15 +23522,15 @@ void __cdecl Preload_VectorFieldArray(DBStreamStart param_1,ulong64 param_2)
 LAB_140799afb:
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    pVVar5 = pVVar5 + 1;
-    param_2 = param_2 - 1;
+    data = data + 1;
+    count = count - 1;
   } while( true );
 }
 
 
 // 140781410  Mark_ParticleStringHashArray  (db_generated/load/impl/archive_impl_particlescriptedinputdb.h:2000)
 
-int __cdecl Mark_ParticleStringHashArray(ulong64 param_1)
+int __cdecl Mark_ParticleStringHashArray(ulong64 count)
 
 {
   return 1;
@@ -23541,20 +23544,20 @@ int __cdecl Mark_ParticleStringHashArray(ulong64 param_1)
 // global varXString 148db2610 HighGlobal char * * (8)
 // ptradd PTRSUB 148db4680 0 1
 
-void __cdecl Preload_RumbleGraphPtrStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_RumbleGraphPtrStream(DBStreamStart streamStart,ulong64 count)
 
 {
   RumbleGraph *pRVar1;
   char **ppcVar2;
   RumbleGraph *pRVar3;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_rumble_db.h"
                        ,0x7d7,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     Load_Stream(AtStart,varRumbleGraphPtr,8);
@@ -23589,7 +23592,7 @@ void __cdecl Preload_RumbleGraphPtrStream(DBStreamStart param_1,ulong64 param_2)
     }
 LAB_140796e60:
     DB_PopStreamPos();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varRumbleGraphPtr = (RumbleGraph **)g_streamPosGlob.pos;
   } while( true );
 }
@@ -23599,7 +23602,7 @@ LAB_140796e60:
 // global marXAnimPartsPtr 148db3a68 HighGlobal XAnimParts * * (8)
 // global marBlendSpace2DAnimEntry 148db4668 HighGlobal BlendSpace2DAnimEntry * (8)
 
-int __cdecl Mark_BlendSpace2DAnimEntryArray(ulong64 param_1)
+int __cdecl Mark_BlendSpace2DAnimEntryArray(ulong64 count)
 
 {
   XAnimParts **ppXVar1;
@@ -23610,7 +23613,7 @@ int __cdecl Mark_BlendSpace2DAnimEntryArray(ulong64 param_1)
   ppXVar1 = marXAnimPartsPtr;
   uVar4 = 0;
   pBVar3 = marBlendSpace2DAnimEntry;
-  if (param_1 != 0) {
+  if (count != 0) {
     do {
       marXAnimPartsPtr = &pBVar3->anim;
       marBlendSpace2DAnimEntry = pBVar3;
@@ -23621,7 +23624,7 @@ int __cdecl Mark_BlendSpace2DAnimEntryArray(ulong64 param_1)
       }
       uVar4 = uVar4 + 1;
       pBVar3 = pBVar3 + 1;
-    } while (uVar4 < param_1);
+    } while (uVar4 < count);
   }
   marXAnimPartsPtr = ppXVar1;
   return 1;
@@ -23638,14 +23641,14 @@ int __cdecl Mark_BlendSpace2DAnimEntryArray(ulong64 param_1)
 // ptradd PTRSUB 148db4690 32 1
 // ptradd PTRSUB 148db4690 40 1
 
-void __cdecl Preload_RumbleInfo(DBStreamStart param_1)
+void __cdecl Preload_RumbleInfo(DBStreamStart streamStart)
 
 {
   char **ppcVar1;
   RumbleGraph **ppRVar2;
   
   DB_PatchMem_PushAsset(0x47,varRumbleInfo);
-  Load_Stream(param_1,varRumbleInfo,0x38);
+  Load_Stream(streamStart,varRumbleInfo,0x38);
   DB_PushStreamPos(8);
   ppcVar1 = varXString;
   varXString = &varRumbleInfo->name;
@@ -23676,7 +23679,7 @@ void __cdecl Preload_RumbleInfo(DBStreamStart param_1)
 // ptradd PTRSUB 148db46f0 8 1
 // ptradd PTRSUB 148db46f0 52 1
 
-void __cdecl Preload_VectorFieldStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_VectorFieldStream(DBStreamStart streamStart,ulong64 count)
 
 {
   VectorSubField *pVVar1;
@@ -23685,13 +23688,13 @@ void __cdecl Preload_VectorFieldStream(DBStreamStart param_1,ulong64 param_2)
   VectorSubField *pVVar4;
   ulonglong uVar5;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_cg_vectorfield_db.h"
                        ,0x7e5,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     DB_PatchMem_PushAsset(0x3d,varVectorField);
@@ -23727,7 +23730,7 @@ void __cdecl Preload_VectorFieldStream(DBStreamStart param_1,ulong64 param_2)
 LAB_14079a069:
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varVectorField = (VectorField *)g_streamPosGlob.pos;
   } while( true );
 }
@@ -23747,13 +23750,13 @@ int __cdecl Mark_ParticleScriptedInputKey(void)
 // global varVectorField 148db46f0 HighGlobal VectorField * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Preload_VectorFieldPtr(DBStreamStart param_1)
+void __cdecl Preload_VectorFieldPtr(DBStreamStart streamStart)
 
 {
   VectorField *pVVar1;
   VectorField *pVVar2;
   
-  Load_Stream(param_1,varVectorFieldPtr,8);
+  Load_Stream(streamStart,varVectorFieldPtr,8);
   DB_PushStreamPos(2);
   pVVar1 = *varVectorFieldPtr;
   if (pVVar1 != (VectorField *)0x0) {
@@ -23827,7 +23830,7 @@ int __cdecl Mark_BlendSpace2DDef(void)
 
 // 140781350  Mark_ParticleScriptedInputKeyArray  (db_generated/load/impl/archive_impl_particlescriptedinputdb.h:2048)
 
-int __cdecl Mark_ParticleScriptedInputKeyArray(ulong64 param_1)
+int __cdecl Mark_ParticleScriptedInputKeyArray(ulong64 count)
 
 {
   return 1;
@@ -23849,14 +23852,14 @@ CoverSelector ** __cdecl AllocPostload_CoverSelectorPtr(void)
 // 140783A80  Postload_CoverSelectorPtrArray  (db_generated/load/impl/archive_impl_ai_coverselector_db.h:2062)
 // global varCoverSelectorPtr 148db4808 HighGlobal CoverSelector * * (8)
 
-void __cdecl Postload_CoverSelectorPtrArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_CoverSelectorPtrArray(DBStreamStart streamStart,ulong64 count)
 
 {
   CoverSelector **ppCVar1;
   
-  Postload_Stream(param_1,varCoverSelectorPtr,param_2 * 8);
+  Postload_Stream(streamStart,varCoverSelectorPtr,count * 8);
   ppCVar1 = varCoverSelectorPtr;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     varCoverSelectorPtr = ppCVar1;
     Postload_CoverSelectorPtr(NotAtStart);
     ppCVar1 = ppCVar1 + 1;
@@ -23888,7 +23891,7 @@ int __cdecl Mark_ParticleScriptedInputRecord(void)
 
 // 1407825F0  Mark_VirtualLeaderboardDefArray  (db_generated/load/impl/archive_impl_virtual_leaderboard_db.h:2078)
 
-int __cdecl Mark_VirtualLeaderboardDefArray(ulong64 param_1)
+int __cdecl Mark_VirtualLeaderboardDefArray(ulong64 count)
 
 {
   return 1;
@@ -23897,7 +23900,7 @@ int __cdecl Mark_VirtualLeaderboardDefArray(ulong64 param_1)
 
 // 140780A40  Mark_G_GlassPieceArray  (db_generated/load/impl/archive_impl_g_glass_db.h:2079)
 
-int __cdecl Mark_G_GlassPieceArray(ulong64 param_1)
+int __cdecl Mark_G_GlassPieceArray(ulong64 count)
 
 {
   return 1;
@@ -23915,19 +23918,19 @@ int __cdecl Mark_G_GlassPieceArray(ulong64 param_1)
 // ptradd PTRSUB 148db45d0 32 1
 // ptradd PTRSUB 148db45d0 16 1
 
-void __cdecl Preload_ScriptFileArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_ScriptFileArray(DBStreamStart streamStart,ulong64 count)
 
 {
   uchar *puVar1;
   char *pcVar2;
   char **ppcVar3;
-  ScriptFile *pSVar4;
+  ScriptFile *data;
   
-  Load_Stream(param_1,varScriptFile,param_2 * 0x28);
-  pSVar4 = varScriptFile;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varScriptFile = pSVar4;
-    DB_PatchMem_PushAsset(0x30,pSVar4);
+  Load_Stream(streamStart,varScriptFile,count * 0x28);
+  data = varScriptFile;
+  for (; count != 0; count = count - 1) {
+    varScriptFile = data;
+    DB_PatchMem_PushAsset(0x30,data);
     Load_Stream(NotAtStart,varScriptFile,0x28);
     DB_PushStreamPos(8);
     ppcVar3 = varXString;
@@ -23952,7 +23955,7 @@ void __cdecl Preload_ScriptFileArray(DBStreamStart param_1,ulong64 param_2)
     DB_PopStreamPos();
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    pSVar4 = pSVar4 + 1;
+    data = data + 1;
   }
   return;
 }
@@ -23964,21 +23967,21 @@ void __cdecl Preload_ScriptFileArray(DBStreamStart param_1,ulong64 param_2)
 // global varCoverSelector 148db4800 HighGlobal CoverSelector * (8)
 // ptradd PTRADD 14c89a340 8 1
 
-void __cdecl Postload_CoverSelectorPtrStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_CoverSelectorPtrStream(DBStreamStart streamStart,ulong64 count)
 
 {
   CoverSelector *pCVar1;
   CoverSelector *pCVar2;
-  CoverSelector **ppCVar3;
-  uchar *puVar4;
+  CoverSelector **coverSelector;
+  uchar *puVar3;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_ai_coverselector_db.h"
                        ,0x826,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varCoverSelectorPtr != (CoverSelector **)g_streamPosGlob.pos) {
@@ -23992,7 +23995,7 @@ void __cdecl Postload_CoverSelectorPtrStream(DBStreamStart param_1,ulong64 param
     DB_CheckCanIncStreamPos(8);
     g_streamPosGlob.pos = g_streamPosGlob.pos + 8;
     DB_PushStreamPos(2);
-    ppCVar3 = varCoverSelectorPtr;
+    coverSelector = varCoverSelectorPtr;
     pCVar1 = *varCoverSelectorPtr;
     if (pCVar1 != (CoverSelector *)0x0) {
       if (pCVar1 == (CoverSelector *)0xffffffffffffffff) {
@@ -24006,17 +24009,17 @@ void __cdecl Postload_CoverSelectorPtrStream(DBStreamStart param_1,ulong64 param
       pCVar2 = varCoverSelector;
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      puVar4 = (uchar *)0x0;
-      *ppCVar3 = (CoverSelector *)g_streamPosGlob.pos;
+      puVar3 = (uchar *)0x0;
+      *coverSelector = (CoverSelector *)g_streamPosGlob.pos;
       varCoverSelector = (CoverSelector *)g_streamPosGlob.pos;
       if (pCVar1 == (CoverSelector *)0xfffffffffffffffd) {
-        puVar4 = DB_InsertPointer();
+        puVar3 = DB_InsertPointer();
       }
       Postload_CoverSelector(AtStart);
-      Load_CoverSelectorAsset(ppCVar3);
+      Load_CoverSelectorAsset(coverSelector);
       varCoverSelector = pCVar2;
-      if (puVar4 != (uchar *)0x0) {
-        *(CoverSelector **)puVar4 = *ppCVar3;
+      if (puVar3 != (uchar *)0x0) {
+        *(CoverSelector **)puVar3 = *coverSelector;
       }
       if (pCVar1 == (CoverSelector *)0xffffffffffffffff) {
         DB_PopSharedData();
@@ -24024,7 +24027,7 @@ void __cdecl Postload_CoverSelectorPtrStream(DBStreamStart param_1,ulong64 param
     }
 LAB_140783c75:
     DB_PopStreamPos();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varCoverSelectorPtr = (CoverSelector **)g_streamPosGlob.pos;
   } while( true );
 }
@@ -24037,14 +24040,14 @@ LAB_140783c75:
 // ptradd PTRSUB 148db4800 0 1
 // ptradd PTRSUB 148db4800 8 1
 
-void __cdecl Preload_CoverSelector(DBStreamStart param_1)
+void __cdecl Preload_CoverSelector(DBStreamStart streamStart)
 
 {
   scr_string_t *psVar1;
   char **ppcVar2;
   
   DB_PatchMem_PushAsset(0x54,varCoverSelector);
-  Load_Stream(param_1,varCoverSelector,0x78);
+  Load_Stream(streamStart,varCoverSelector,0x78);
   DB_PushStreamPos(8);
   ppcVar2 = varXString;
   varXString = &varCoverSelector->name;
@@ -24116,15 +24119,15 @@ int __cdecl Mark_G_GlassName(void)
 // ptradd PTRSUB 148db45d0 32 1
 // ptradd PTRSUB 148db45d0 16 1
 
-void __cdecl Preload_ScriptFileStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_ScriptFileStream(DBStreamStart streamStart,ulong64 count)
 
 {
   uchar *puVar1;
   char *pcVar2;
   char **ppcVar3;
   
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       DB_PatchMem_PushAsset(0x30,varScriptFile);
       Load_Stream(AtStart,varScriptFile,0x28);
       DB_PushStreamPos(8);
@@ -24177,21 +24180,21 @@ VectorField ** __cdecl AllocPreload_VectorFieldPtr(void)
 // global varVectorField 148db46f0 HighGlobal VectorField * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Preload_VectorFieldPtrArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_VectorFieldPtrArray(DBStreamStart streamStart,ulong64 count)
 
 {
   VectorField *pVVar1;
   VectorField *pVVar2;
-  VectorField **ppVVar3;
+  VectorField **ptr;
   
-  Load_Stream(param_1,varVectorFieldPtr,param_2 * 8);
-  ppVVar3 = varVectorFieldPtr;
+  Load_Stream(streamStart,varVectorFieldPtr,count * 8);
+  ptr = varVectorFieldPtr;
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
-    varVectorFieldPtr = ppVVar3;
-    Load_Stream(NotAtStart,ppVVar3,8);
+    varVectorFieldPtr = ptr;
+    Load_Stream(NotAtStart,ptr,8);
     DB_PushStreamPos(2);
     pVVar1 = *varVectorFieldPtr;
     if (pVVar1 != (VectorField *)0x0) {
@@ -24215,8 +24218,8 @@ void __cdecl Preload_VectorFieldPtrArray(DBStreamStart param_1,ulong64 param_2)
     }
 LAB_140799d40:
     DB_PopStreamPos();
-    ppVVar3 = ppVVar3 + 1;
-    param_2 = param_2 - 1;
+    ptr = ptr + 1;
+    count = count - 1;
   } while( true );
 }
 
@@ -24226,13 +24229,13 @@ LAB_140799d40:
 // global varScriptFile 148db45d0 HighGlobal ScriptFile * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Preload_ScriptFilePtr(DBStreamStart param_1)
+void __cdecl Preload_ScriptFilePtr(DBStreamStart streamStart)
 
 {
   ScriptFile *pSVar1;
   ScriptFile *pSVar2;
   
-  Load_Stream(param_1,varScriptFilePtr,8);
+  Load_Stream(streamStart,varScriptFilePtr,8);
   DB_PushStreamPos(2);
   pSVar1 = *varScriptFilePtr;
   if (pSVar1 != (ScriptFile *)0x0) {
@@ -24262,7 +24265,7 @@ LAB_14079854e:
 
 // 1407813F0  Mark_ParticleScriptedInputRecordArray  (db_generated/load/impl/archive_impl_particlescriptedinputdb.h:2116)
 
-int __cdecl Mark_ParticleScriptedInputRecordArray(ulong64 param_1)
+int __cdecl Mark_ParticleScriptedInputRecordArray(ulong64 count)
 
 {
   return 1;
@@ -24274,19 +24277,19 @@ int __cdecl Mark_ParticleScriptedInputRecordArray(ulong64 param_1)
 // global varVectorField 148db46f0 HighGlobal VectorField * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Preload_VectorFieldPtrStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_VectorFieldPtrStream(DBStreamStart streamStart,ulong64 count)
 
 {
   VectorField *pVVar1;
   VectorField *pVVar2;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_cg_vectorfield_db.h"
                        ,0x858,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     Load_Stream(AtStart,varVectorFieldPtr,8);
@@ -24313,7 +24316,7 @@ void __cdecl Preload_VectorFieldPtrStream(DBStreamStart param_1,ulong64 param_2)
     }
 LAB_140799e9b:
     DB_PopStreamPos();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varVectorFieldPtr = (VectorField **)g_streamPosGlob.pos;
   } while( true );
 }
@@ -24344,7 +24347,7 @@ SpaceshipTargetDef * __cdecl AllocPostload_SpaceshipTargetDef(void)
 // global marVirtualLeaderboardDef 148db4860 HighGlobal VirtualLeaderboardDef * (8)
 // global marVirtualLeaderboardDefPtr 148db4868 HighGlobal VirtualLeaderboardDef * * (8)
 
-int __cdecl Mark_VirtualLeaderboardDefPtrArray(ulong64 param_1)
+int __cdecl Mark_VirtualLeaderboardDefPtrArray(ulong64 count)
 
 {
   VirtualLeaderboardDef *pVVar1;
@@ -24355,7 +24358,7 @@ int __cdecl Mark_VirtualLeaderboardDefPtrArray(ulong64 param_1)
   pVVar1 = marVirtualLeaderboardDef;
   uVar4 = 0;
   ppVVar3 = marVirtualLeaderboardDefPtr;
-  if (param_1 != 0) {
+  if (count != 0) {
     do {
       marVirtualLeaderboardDef = *ppVVar3;
       marVirtualLeaderboardDefPtr = ppVVar3;
@@ -24367,7 +24370,7 @@ int __cdecl Mark_VirtualLeaderboardDefPtrArray(ulong64 param_1)
       }
       uVar4 = uVar4 + 1;
       ppVVar3 = ppVVar3 + 1;
-    } while (uVar4 < param_1);
+    } while (uVar4 < count);
   }
   marVirtualLeaderboardDef = pVVar1;
   return 1;
@@ -24376,7 +24379,7 @@ int __cdecl Mark_VirtualLeaderboardDefPtrArray(ulong64 param_1)
 
 // 1407813D0  Mark_ParticleScriptedInputNodeTypeArray  (db_generated/load/impl/archive_impl_particlescriptedinputdb.h:2145)
 
-int __cdecl Mark_ParticleScriptedInputNodeTypeArray(ulong64 param_1)
+int __cdecl Mark_ParticleScriptedInputNodeTypeArray(ulong64 count)
 
 {
   return 1;
@@ -24400,18 +24403,18 @@ int __cdecl Mark_VectorFieldType(void)
 // ptradd PTRSUB 148db4720 0 1
 // ptradd PTRSUB 148db4720 8 1
 
-void __cdecl Postload_SpaceshipTargetDefArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_SpaceshipTargetDefArray(DBStreamStart streamStart,ulong64 count)
 
 {
   scr_string_t *psVar1;
   char **ppcVar2;
-  SpaceshipTargetDef *pSVar3;
+  SpaceshipTargetDef *data;
   
-  Postload_Stream(param_1,varSpaceshipTargetDef,param_2 * 0x88);
-  pSVar3 = varSpaceshipTargetDef;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varSpaceshipTargetDef = pSVar3;
-    DB_PatchMem_PostLoad_PushAsset(0x46,pSVar3);
+  Postload_Stream(streamStart,varSpaceshipTargetDef,count * 0x88);
+  data = varSpaceshipTargetDef;
+  for (; count != 0; count = count - 1) {
+    varSpaceshipTargetDef = data;
+    DB_PatchMem_PostLoad_PushAsset(0x46,data);
     if (varSpaceshipTargetDef == (SpaceshipTargetDef *)g_streamPosGlob.pos) {
       DB_PatchMem_ValidatePostloadStream(NotAtStart,varSpaceshipTargetDef,0x88);
     }
@@ -24426,7 +24429,7 @@ void __cdecl Postload_SpaceshipTargetDefArray(DBStreamStart param_1,ulong64 para
     varscr_string_t = psVar1;
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    pSVar3 = pSVar3 + 1;
+    data = data + 1;
   }
   return;
 }
@@ -24434,7 +24437,7 @@ void __cdecl Postload_SpaceshipTargetDefArray(DBStreamStart param_1,ulong64 para
 
 // 1407825B0  Mark_VectorFieldTypeArray  (db_generated/load/impl/archive_impl_cg_vectorfield_db.h:2154)
 
-int __cdecl Mark_VectorFieldTypeArray(ulong64 param_1)
+int __cdecl Mark_VectorFieldTypeArray(ulong64 count)
 
 {
   return 1;
@@ -24456,14 +24459,14 @@ LeaderboardDef * __cdecl AllocPostload_LeaderboardDef(void)
 // 1407867E0  Postload_LeaderboardDefArray  (db_generated/load/impl/archive_impl_leaderboard_db.h:2165)
 // global varLeaderboardDef 148db4520 HighGlobal LeaderboardDef * (8)
 
-void __cdecl Postload_LeaderboardDefArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_LeaderboardDefArray(DBStreamStart streamStart,ulong64 count)
 
 {
   LeaderboardDef *pLVar1;
   
-  Postload_Stream(param_1,varLeaderboardDef,param_2 * 0x38);
+  Postload_Stream(streamStart,varLeaderboardDef,count * 0x38);
   pLVar1 = varLeaderboardDef;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     varLeaderboardDef = pLVar1;
     Postload_LeaderboardDef(NotAtStart);
     pLVar1 = pLVar1 + 1;
@@ -24490,19 +24493,19 @@ int __cdecl Mark_ParticleScriptedInputNodeKVP(void)
 // ptradd PTRSUB 148db4720 0 1
 // ptradd PTRSUB 148db4720 8 1
 
-void __cdecl Postload_SpaceshipTargetDefStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_SpaceshipTargetDefStream(DBStreamStart streamStart,ulong64 count)
 
 {
   scr_string_t *psVar1;
   char **ppcVar2;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_bg_spaceshiptarget_db.h"
                        ,0x87f,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     DB_PatchMem_PostLoad_PushAsset(0x46,varSpaceshipTargetDef);
@@ -24523,7 +24526,7 @@ void __cdecl Postload_SpaceshipTargetDefStream(DBStreamStart param_1,ulong64 par
     varscr_string_t = psVar1;
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varSpaceshipTargetDef = (SpaceshipTargetDef *)g_streamPosGlob.pos;
   }
                     /* WARNING: Subroutine does not return */
@@ -24546,23 +24549,23 @@ int __cdecl Mark_VectorSubField(void)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 // global varSpaceshipTargetDef 148db4720 HighGlobal SpaceshipTargetDef * (8)
 
-void __cdecl Postload_SpaceshipTargetDefPtr(DBStreamStart param_1)
+void __cdecl Postload_SpaceshipTargetDefPtr(DBStreamStart streamStart)
 
 {
   SpaceshipTargetDef *pSVar1;
   SpaceshipTargetDef *pSVar2;
-  SpaceshipTargetDef **ppSVar3;
-  uchar *puVar4;
+  SpaceshipTargetDef **spaceshipTargetDef;
+  uchar *puVar3;
   
-  puVar4 = (uchar *)0x0;
-  if (param_1 != (varSpaceshipTargetDefPtr != (SpaceshipTargetDef **)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varSpaceshipTargetDefPtr,8);
+  puVar3 = (uchar *)0x0;
+  if (streamStart != (varSpaceshipTargetDefPtr != (SpaceshipTargetDef **)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varSpaceshipTargetDefPtr,8);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(8);
   }
   DB_PushStreamPos(2);
-  ppSVar3 = varSpaceshipTargetDefPtr;
+  spaceshipTargetDef = varSpaceshipTargetDefPtr;
   pSVar1 = *varSpaceshipTargetDefPtr;
   if (pSVar1 != (SpaceshipTargetDef *)0x0) {
     if (pSVar1 == (SpaceshipTargetDef *)0xffffffffffffffff) {
@@ -24576,16 +24579,16 @@ void __cdecl Postload_SpaceshipTargetDefPtr(DBStreamStart param_1)
     pSVar2 = varSpaceshipTargetDef;
     DB_PatchMem_FixStreamAlignment(7);
     DB_CheckCanIncStreamPos(0);
-    *ppSVar3 = (SpaceshipTargetDef *)g_streamPosGlob.pos;
+    *spaceshipTargetDef = (SpaceshipTargetDef *)g_streamPosGlob.pos;
     varSpaceshipTargetDef = (SpaceshipTargetDef *)g_streamPosGlob.pos;
     if (pSVar1 == (SpaceshipTargetDef *)0xfffffffffffffffd) {
-      puVar4 = DB_InsertPointer();
+      puVar3 = DB_InsertPointer();
     }
     Postload_SpaceshipTargetDef(AtStart);
-    Load_SpaceshipTargetDefAsset(ppSVar3);
+    Load_SpaceshipTargetDefAsset(spaceshipTargetDef);
     varSpaceshipTargetDef = pSVar2;
-    if (puVar4 != (uchar *)0x0) {
-      *(SpaceshipTargetDef **)puVar4 = *ppSVar3;
+    if (puVar3 != (uchar *)0x0) {
+      *(SpaceshipTargetDef **)puVar3 = *spaceshipTargetDef;
     }
     if (pSVar1 == (SpaceshipTargetDef *)0xffffffffffffffff) {
       DB_PopSharedData();
@@ -24621,23 +24624,23 @@ ScriptFile ** __cdecl AllocPreload_ScriptFilePtr(void)
 // ptradd PTRSUB 148db4518 0 1
 // ptradd PTRSUB 148db4518 24 1
 
-void __cdecl Postload_LeaderboardDefStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_LeaderboardDefStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  LbColumnDef *pLVar1;
-  char **ppcVar2;
-  LbColumnDef *pLVar3;
-  LeaderboardDef *pLVar4;
-  ulong64 uVar5;
-  longlong lVar6;
+  LbColumnDef *ptr;
+  char **ppcVar1;
+  LbColumnDef *pLVar2;
+  LeaderboardDef *pLVar3;
+  ulong64 size;
+  longlong lVar4;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_leaderboard_db.h"
                        ,0x88d,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     DB_PatchMem_PostLoad_PushAsset(0x33,varLeaderboardDef);
@@ -24648,47 +24651,47 @@ void __cdecl Postload_LeaderboardDefStream(DBStreamStart param_1,ulong64 param_2
     DB_CheckCanIncStreamPos(0x38);
     g_streamPosGlob.pos = g_streamPosGlob.pos + 0x38;
     DB_PushStreamPos(8);
-    ppcVar2 = varXString;
+    ppcVar1 = varXString;
     varXString = &varLeaderboardDef->name;
     Postload_XString(NotAtStart);
-    pLVar4 = varLeaderboardDef;
-    pLVar3 = varLbColumnDef;
-    varXString = ppcVar2;
+    pLVar3 = varLeaderboardDef;
+    pLVar2 = varLbColumnDef;
+    varXString = ppcVar1;
     if (varLeaderboardDef->columns != (LbColumnDef *)0x0) {
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      pLVar4->columns = (LbColumnDef *)g_streamPosGlob.pos;
+      pLVar3->columns = (LbColumnDef *)g_streamPosGlob.pos;
       varLbColumnDef = (LbColumnDef *)g_streamPosGlob.pos;
-      lVar6 = (longlong)varLeaderboardDef->columnCount;
-      uVar5 = lVar6 * 0x38;
-      pLVar1 = (LbColumnDef *)g_streamPosGlob.pos;
-      if (uVar5 != 0) {
-        if (0x7fffffff < uVar5) {
+      lVar4 = (longlong)varLeaderboardDef->columnCount;
+      size = lVar4 * 0x38;
+      ptr = (LbColumnDef *)g_streamPosGlob.pos;
+      if (size != 0) {
+        if (0x7fffffff < size) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_preload_inline.h",
                              0x62,ASSERT_TYPE_ASSERT,"(size <= 2147483647i32)","%s");
         }
-        DB_IncStreamPos(uVar5);
-        pLVar1 = varLbColumnDef;
+        DB_IncStreamPos(size);
+        ptr = varLbColumnDef;
       }
-      for (; lVar6 != 0; lVar6 = lVar6 + -1) {
-        varLbColumnDef = pLVar1;
-        if (pLVar1 == (LbColumnDef *)g_streamPosGlob.pos) {
-          DB_PatchMem_ValidatePostloadStream(NotAtStart,pLVar1,0x38);
+      for (; lVar4 != 0; lVar4 = lVar4 + -1) {
+        varLbColumnDef = ptr;
+        if (ptr == (LbColumnDef *)g_streamPosGlob.pos) {
+          DB_PatchMem_ValidatePostloadStream(NotAtStart,ptr,0x38);
         }
-        ppcVar2 = varXString;
+        ppcVar1 = varXString;
         varXString = &varLbColumnDef->name;
         Postload_XString(NotAtStart);
         varXString = &varLbColumnDef->statName;
         Postload_XString(NotAtStart);
-        varXString = ppcVar2;
-        pLVar1 = pLVar1 + 1;
+        varXString = ppcVar1;
+        ptr = ptr + 1;
       }
     }
-    varLbColumnDef = pLVar3;
+    varLbColumnDef = pLVar2;
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varLeaderboardDef = (LeaderboardDef *)g_streamPosGlob.pos;
   }
                     /* WARNING: Subroutine does not return */
@@ -24701,7 +24704,7 @@ void __cdecl Postload_LeaderboardDefStream(DBStreamStart param_1,ulong64 param_2
 // global marscr_string_t 148db2808 HighGlobal scr_string_t * (8)
 // global marG_GlassName 148db4640 HighGlobal G_GlassName * (8)
 
-int __cdecl Mark_G_GlassNameArray(ulong64 param_1)
+int __cdecl Mark_G_GlassNameArray(ulong64 count)
 
 {
   scr_string_t *psVar1;
@@ -24712,7 +24715,7 @@ int __cdecl Mark_G_GlassNameArray(ulong64 param_1)
   psVar1 = marscr_string_t;
   uVar4 = 0;
   pGVar3 = marG_GlassName;
-  if (param_1 != 0) {
+  if (count != 0) {
     do {
       marscr_string_t = &pGVar3->name;
       marG_GlassName = pGVar3;
@@ -24723,7 +24726,7 @@ int __cdecl Mark_G_GlassNameArray(ulong64 param_1)
       }
       uVar4 = uVar4 + 1;
       pGVar3 = pGVar3 + 1;
-    } while (uVar4 < param_1);
+    } while (uVar4 < count);
   }
   marscr_string_t = psVar1;
   return 1;
@@ -24732,7 +24735,7 @@ int __cdecl Mark_G_GlassNameArray(ulong64 param_1)
 
 // 1407813B0  Mark_ParticleScriptedInputNodeKVPArray  (db_generated/load/impl/archive_impl_particlescriptedinputdb.h:2193)
 
-int __cdecl Mark_ParticleScriptedInputNodeKVPArray(ulong64 param_1)
+int __cdecl Mark_ParticleScriptedInputNodeKVPArray(ulong64 count)
 
 {
   return 1;
@@ -24744,21 +24747,21 @@ int __cdecl Mark_ParticleScriptedInputNodeKVPArray(ulong64 param_1)
 // global varScriptFile 148db45d0 HighGlobal ScriptFile * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Preload_ScriptFilePtrArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_ScriptFilePtrArray(DBStreamStart streamStart,ulong64 count)
 
 {
   ScriptFile *pSVar1;
   ScriptFile *pSVar2;
-  ScriptFile **ppSVar3;
+  ScriptFile **ptr;
   
-  Load_Stream(param_1,varScriptFilePtr,param_2 * 8);
-  ppSVar3 = varScriptFilePtr;
+  Load_Stream(streamStart,varScriptFilePtr,count * 8);
+  ptr = varScriptFilePtr;
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
-    varScriptFilePtr = ppSVar3;
-    Load_Stream(NotAtStart,ppSVar3,8);
+    varScriptFilePtr = ptr;
+    Load_Stream(NotAtStart,ptr,8);
     DB_PushStreamPos(2);
     pSVar1 = *varScriptFilePtr;
     if (pSVar1 != (ScriptFile *)0x0) {
@@ -24782,8 +24785,8 @@ void __cdecl Preload_ScriptFilePtrArray(DBStreamStart param_1,ulong64 param_2)
     }
 LAB_140798660:
     DB_PopStreamPos();
-    ppSVar3 = ppSVar3 + 1;
-    param_2 = param_2 - 1;
+    ptr = ptr + 1;
+    count = count - 1;
   } while( true );
 }
 
@@ -24793,23 +24796,23 @@ LAB_140798660:
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 // global varLeaderboardDef 148db4520 HighGlobal LeaderboardDef * (8)
 
-void __cdecl Postload_LeaderboardDefPtr(DBStreamStart param_1)
+void __cdecl Postload_LeaderboardDefPtr(DBStreamStart streamStart)
 
 {
   LeaderboardDef *pLVar1;
   LeaderboardDef *pLVar2;
-  LeaderboardDef **ppLVar3;
-  uchar *puVar4;
+  LeaderboardDef **leaderboardDef;
+  uchar *puVar3;
   
-  puVar4 = (uchar *)0x0;
-  if (param_1 != (varLeaderboardDefPtr != (LeaderboardDef **)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varLeaderboardDefPtr,8);
+  puVar3 = (uchar *)0x0;
+  if (streamStart != (varLeaderboardDefPtr != (LeaderboardDef **)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varLeaderboardDefPtr,8);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(8);
   }
   DB_PushStreamPos(2);
-  ppLVar3 = varLeaderboardDefPtr;
+  leaderboardDef = varLeaderboardDefPtr;
   pLVar1 = *varLeaderboardDefPtr;
   if (pLVar1 != (LeaderboardDef *)0x0) {
     if (pLVar1 == (LeaderboardDef *)0xffffffffffffffff) {
@@ -24823,16 +24826,16 @@ void __cdecl Postload_LeaderboardDefPtr(DBStreamStart param_1)
     pLVar2 = varLeaderboardDef;
     DB_PatchMem_FixStreamAlignment(7);
     DB_CheckCanIncStreamPos(0);
-    *ppLVar3 = (LeaderboardDef *)g_streamPosGlob.pos;
+    *leaderboardDef = (LeaderboardDef *)g_streamPosGlob.pos;
     varLeaderboardDef = (LeaderboardDef *)g_streamPosGlob.pos;
     if (pLVar1 == (LeaderboardDef *)0xfffffffffffffffd) {
-      puVar4 = DB_InsertPointer();
+      puVar3 = DB_InsertPointer();
     }
     Postload_LeaderboardDef(AtStart);
-    Load_LeaderboardDefAsset(ppLVar3);
+    Load_LeaderboardDefAsset(leaderboardDef);
     varLeaderboardDef = pLVar2;
-    if (puVar4 != (uchar *)0x0) {
-      *(LeaderboardDef **)puVar4 = *ppLVar3;
+    if (puVar3 != (uchar *)0x0) {
+      *(LeaderboardDef **)puVar3 = *leaderboardDef;
     }
     if (pLVar1 == (LeaderboardDef *)0xffffffffffffffff) {
       DB_PopSharedData();
@@ -24902,19 +24905,19 @@ int __cdecl Mark_ParticleScriptedInputNodeEmitterDisable(void)
 // global varScriptFile 148db45d0 HighGlobal ScriptFile * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Preload_ScriptFilePtrStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_ScriptFilePtrStream(DBStreamStart streamStart,ulong64 count)
 
 {
   ScriptFile *pSVar1;
   ScriptFile *pSVar2;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_script_db.h"
                        ,0x8ab,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     Load_Stream(AtStart,varScriptFilePtr,8);
@@ -24941,7 +24944,7 @@ void __cdecl Preload_ScriptFilePtrStream(DBStreamStart param_1,ulong64 param_2)
     }
 LAB_1407987bb:
     DB_PopStreamPos();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varScriptFilePtr = (ScriptFile **)g_streamPosGlob.pos;
   } while( true );
 }
@@ -24949,7 +24952,7 @@ LAB_1407987bb:
 
 // 140781390  Mark_ParticleScriptedInputNodeEmitterDisableArray  (db_generated/load/impl/archive_impl_particlescriptedinputdb.h:2222)
 
-int __cdecl Mark_ParticleScriptedInputNodeEmitterDisableArray(ulong64 param_1)
+int __cdecl Mark_ParticleScriptedInputNodeEmitterDisableArray(ulong64 count)
 
 {
   return 1;
@@ -24961,7 +24964,7 @@ int __cdecl Mark_ParticleScriptedInputNodeEmitterDisableArray(ulong64 param_1)
 // global marXAnimPartsPtr 148db3a68 HighGlobal XAnimParts * * (8)
 // global marBlendSpace2DDef 148db4670 HighGlobal BlendSpace2DDef * (8)
 
-int __cdecl Mark_BlendSpace2DDefArray(ulong64 param_1)
+int __cdecl Mark_BlendSpace2DDefArray(ulong64 count)
 
 {
   uint uVar1;
@@ -24977,7 +24980,7 @@ int __cdecl Mark_BlendSpace2DDefArray(ulong64 param_1)
   ppXVar2 = marXAnimPartsPtr;
   uVar8 = 0;
   pBVar7 = marBlendSpace2DDef;
-  if (param_1 != 0) {
+  if (count != 0) {
     do {
       pBVar5 = pBVar7->animEntries;
       marBlendSpace2DDef = pBVar7;
@@ -25001,7 +25004,7 @@ int __cdecl Mark_BlendSpace2DDefArray(ulong64 param_1)
       }
       uVar8 = uVar8 + 1;
       pBVar7 = pBVar7 + 1;
-    } while (uVar8 < param_1);
+    } while (uVar8 < count);
   }
   marXAnimPartsPtr = ppXVar2;
   marBlendSpace2DAnimEntry = pBVar3;
@@ -25014,12 +25017,12 @@ int __cdecl Mark_BlendSpace2DDefArray(ulong64 param_1)
 // global varXString 148db2610 HighGlobal char * * (8)
 // ptradd PTRSUB 148db45e0 8 1
 
-void __cdecl Preload_NativeScriptPatchFunction(DBStreamStart param_1)
+void __cdecl Preload_NativeScriptPatchFunction(DBStreamStart streamStart)
 
 {
   char **ppcVar1;
   
-  Load_Stream(param_1,varNativeScriptPatchFunction,0x10);
+  Load_Stream(streamStart,varNativeScriptPatchFunction,0x10);
   ppcVar1 = varXString;
   varXString = &varNativeScriptPatchFunction->functionName;
   Preload_XString(NotAtStart);
@@ -25081,14 +25084,14 @@ SpaceshipTargetDef ** __cdecl AllocPostload_SpaceshipTargetDefPtr(void)
 // 14078D5E0  Postload_SpaceshipTargetDefPtrArray  (db_generated/load/impl/archive_impl_bg_spaceshiptarget_db.h:2278)
 // global varSpaceshipTargetDefPtr 148db4728 HighGlobal SpaceshipTargetDef * * (8)
 
-void __cdecl Postload_SpaceshipTargetDefPtrArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_SpaceshipTargetDefPtrArray(DBStreamStart streamStart,ulong64 count)
 
 {
   SpaceshipTargetDef **ppSVar1;
   
-  Postload_Stream(param_1,varSpaceshipTargetDefPtr,param_2 * 8);
+  Postload_Stream(streamStart,varSpaceshipTargetDefPtr,count * 8);
   ppSVar1 = varSpaceshipTargetDefPtr;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     varSpaceshipTargetDefPtr = ppSVar1;
     Postload_SpaceshipTargetDefPtr(NotAtStart);
     ppSVar1 = ppSVar1 + 1;
@@ -25125,7 +25128,7 @@ RumbleInfo * __cdecl AllocPreload_RumbleInfo(void)
 // global marBlendSpace2DDef 148db4670 HighGlobal BlendSpace2DDef * (8)
 // global marBlendSpace2DDefPtr 148db4678 HighGlobal BlendSpace2DDef * * (8)
 
-int __cdecl Mark_BlendSpace2DDefPtrArray(ulong64 param_1)
+int __cdecl Mark_BlendSpace2DDefPtrArray(ulong64 count)
 
 {
   BlendSpace2DDef *pBVar1;
@@ -25136,7 +25139,7 @@ int __cdecl Mark_BlendSpace2DDefPtrArray(ulong64 param_1)
   pBVar1 = marBlendSpace2DDef;
   uVar3 = 0;
   ppBVar4 = marBlendSpace2DDefPtr;
-  if (param_1 != 0) {
+  if (count != 0) {
     do {
       marBlendSpace2DDef = *ppBVar4;
       marBlendSpace2DDefPtr = ppBVar4;
@@ -25149,7 +25152,7 @@ int __cdecl Mark_BlendSpace2DDefPtrArray(ulong64 param_1)
       }
       uVar3 = uVar3 + 1;
       ppBVar4 = ppBVar4 + 1;
-    } while (uVar3 < param_1);
+    } while (uVar3 < count);
   }
   marBlendSpace2DDef = pBVar1;
   return 1;
@@ -25159,14 +25162,14 @@ int __cdecl Mark_BlendSpace2DDefPtrArray(ulong64 param_1)
 // 1407869A0  Postload_LeaderboardDefPtrArray  (db_generated/load/impl/archive_impl_leaderboard_db.h:2292)
 // global varLeaderboardDefPtr 148db4528 HighGlobal LeaderboardDef * * (8)
 
-void __cdecl Postload_LeaderboardDefPtrArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_LeaderboardDefPtrArray(DBStreamStart streamStart,ulong64 count)
 
 {
   LeaderboardDef **ppLVar1;
   
-  Postload_Stream(param_1,varLeaderboardDefPtr,param_2 * 8);
+  Postload_Stream(streamStart,varLeaderboardDefPtr,count * 8);
   ppLVar1 = varLeaderboardDefPtr;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     varLeaderboardDefPtr = ppLVar1;
     Postload_LeaderboardDefPtr(NotAtStart);
     ppLVar1 = ppLVar1 + 1;
@@ -25185,18 +25188,18 @@ void __cdecl Postload_LeaderboardDefPtrArray(DBStreamStart param_1,ulong64 param
 // ptradd PTRSUB 148db4690 32 1
 // ptradd PTRSUB 148db4690 40 1
 
-void __cdecl Preload_RumbleInfoArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_RumbleInfoArray(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
   RumbleGraph **ppRVar2;
-  RumbleInfo *pRVar3;
+  RumbleInfo *data;
   
-  Load_Stream(param_1,varRumbleInfo,param_2 * 0x38);
-  pRVar3 = varRumbleInfo;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varRumbleInfo = pRVar3;
-    DB_PatchMem_PushAsset(0x47,pRVar3);
+  Load_Stream(streamStart,varRumbleInfo,count * 0x38);
+  data = varRumbleInfo;
+  for (; count != 0; count = count - 1) {
+    varRumbleInfo = data;
+    DB_PatchMem_PushAsset(0x47,data);
     Load_Stream(NotAtStart,varRumbleInfo,0x38);
     DB_PushStreamPos(8);
     ppcVar1 = varXString;
@@ -25215,7 +25218,7 @@ void __cdecl Preload_RumbleInfoArray(DBStreamStart param_1,ulong64 param_2)
     varRumbleGraphPtr = ppRVar2;
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    pRVar3 = pRVar3 + 1;
+    data = data + 1;
   }
   return;
 }
@@ -25223,7 +25226,7 @@ void __cdecl Preload_RumbleInfoArray(DBStreamStart param_1,ulong64 param_2)
 
 // 140781370  Mark_ParticleScriptedInputNodeDefArray  (db_generated/load/impl/archive_impl_particlescriptedinputdb.h:2298)
 
-int __cdecl Mark_ParticleScriptedInputNodeDefArray(ulong64 param_1)
+int __cdecl Mark_ParticleScriptedInputNodeDefArray(ulong64 count)
 
 {
   return 1;
@@ -25236,21 +25239,21 @@ int __cdecl Mark_ParticleScriptedInputNodeDefArray(ulong64 param_1)
 // global varSpaceshipTargetDef 148db4720 HighGlobal SpaceshipTargetDef * (8)
 // ptradd PTRADD 14c89a340 8 1
 
-void __cdecl Postload_SpaceshipTargetDefPtrStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_SpaceshipTargetDefPtrStream(DBStreamStart streamStart,ulong64 count)
 
 {
   SpaceshipTargetDef *pSVar1;
   SpaceshipTargetDef *pSVar2;
-  SpaceshipTargetDef **ppSVar3;
-  uchar *puVar4;
+  SpaceshipTargetDef **spaceshipTargetDef;
+  uchar *puVar3;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_bg_spaceshiptarget_db.h"
                        ,0x8fe,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varSpaceshipTargetDefPtr != (SpaceshipTargetDef **)g_streamPosGlob.pos) {
@@ -25264,7 +25267,7 @@ void __cdecl Postload_SpaceshipTargetDefPtrStream(DBStreamStart param_1,ulong64 
     DB_CheckCanIncStreamPos(8);
     g_streamPosGlob.pos = g_streamPosGlob.pos + 8;
     DB_PushStreamPos(2);
-    ppSVar3 = varSpaceshipTargetDefPtr;
+    spaceshipTargetDef = varSpaceshipTargetDefPtr;
     pSVar1 = *varSpaceshipTargetDefPtr;
     if (pSVar1 != (SpaceshipTargetDef *)0x0) {
       if (pSVar1 == (SpaceshipTargetDef *)0xffffffffffffffff) {
@@ -25278,17 +25281,17 @@ void __cdecl Postload_SpaceshipTargetDefPtrStream(DBStreamStart param_1,ulong64 
       pSVar2 = varSpaceshipTargetDef;
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      puVar4 = (uchar *)0x0;
-      *ppSVar3 = (SpaceshipTargetDef *)g_streamPosGlob.pos;
+      puVar3 = (uchar *)0x0;
+      *spaceshipTargetDef = (SpaceshipTargetDef *)g_streamPosGlob.pos;
       varSpaceshipTargetDef = (SpaceshipTargetDef *)g_streamPosGlob.pos;
       if (pSVar1 == (SpaceshipTargetDef *)0xfffffffffffffffd) {
-        puVar4 = DB_InsertPointer();
+        puVar3 = DB_InsertPointer();
       }
       Postload_SpaceshipTargetDef(AtStart);
-      Load_SpaceshipTargetDefAsset(ppSVar3);
+      Load_SpaceshipTargetDefAsset(spaceshipTargetDef);
       varSpaceshipTargetDef = pSVar2;
-      if (puVar4 != (uchar *)0x0) {
-        *(SpaceshipTargetDef **)puVar4 = *ppSVar3;
+      if (puVar3 != (uchar *)0x0) {
+        *(SpaceshipTargetDef **)puVar3 = *spaceshipTargetDef;
       }
       if (pSVar1 == (SpaceshipTargetDef *)0xffffffffffffffff) {
         DB_PopSharedData();
@@ -25296,7 +25299,7 @@ void __cdecl Postload_SpaceshipTargetDefPtrStream(DBStreamStart param_1,ulong64 
     }
 LAB_14078d7d5:
     DB_PopStreamPos();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varSpaceshipTargetDefPtr = (SpaceshipTargetDef **)g_streamPosGlob.pos;
   } while( true );
 }
@@ -25304,7 +25307,7 @@ LAB_14078d7d5:
 
 // 1407825D0  Mark_VectorSubFieldArray  (db_generated/load/impl/archive_impl_cg_vectorfield_db.h:2305)
 
-int __cdecl Mark_VectorSubFieldArray(ulong64 param_1)
+int __cdecl Mark_VectorSubFieldArray(ulong64 count)
 
 {
   return 1;
@@ -25330,14 +25333,14 @@ NativeScriptPatchFunction * __cdecl AllocPreload_NativeScriptPatchFunction(void)
 // ptradd PTRSUB 148db4720 0 1
 // ptradd PTRSUB 148db4720 8 1
 
-void __cdecl Preload_SpaceshipTargetDef(DBStreamStart param_1)
+void __cdecl Preload_SpaceshipTargetDef(DBStreamStart streamStart)
 
 {
   scr_string_t *psVar1;
   char **ppcVar2;
   
   DB_PatchMem_PushAsset(0x46,varSpaceshipTargetDef);
-  Load_Stream(param_1,varSpaceshipTargetDef,0x88);
+  Load_Stream(streamStart,varSpaceshipTargetDef,0x88);
   DB_PushStreamPos(8);
   ppcVar2 = varXString;
   varXString = &varSpaceshipTargetDef->name;
@@ -25359,21 +25362,21 @@ void __cdecl Preload_SpaceshipTargetDef(DBStreamStart param_1)
 // global varLeaderboardDef 148db4520 HighGlobal LeaderboardDef * (8)
 // ptradd PTRADD 14c89a340 8 1
 
-void __cdecl Postload_LeaderboardDefPtrStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_LeaderboardDefPtrStream(DBStreamStart streamStart,ulong64 count)
 
 {
   LeaderboardDef *pLVar1;
   LeaderboardDef *pLVar2;
-  LeaderboardDef **ppLVar3;
-  uchar *puVar4;
+  LeaderboardDef **leaderboardDef;
+  uchar *puVar3;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_leaderboard_db.h"
                        ,0x90c,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varLeaderboardDefPtr != (LeaderboardDef **)g_streamPosGlob.pos) {
@@ -25387,7 +25390,7 @@ void __cdecl Postload_LeaderboardDefPtrStream(DBStreamStart param_1,ulong64 para
     DB_CheckCanIncStreamPos(8);
     g_streamPosGlob.pos = g_streamPosGlob.pos + 8;
     DB_PushStreamPos(2);
-    ppLVar3 = varLeaderboardDefPtr;
+    leaderboardDef = varLeaderboardDefPtr;
     pLVar1 = *varLeaderboardDefPtr;
     if (pLVar1 != (LeaderboardDef *)0x0) {
       if (pLVar1 == (LeaderboardDef *)0xffffffffffffffff) {
@@ -25401,17 +25404,17 @@ void __cdecl Postload_LeaderboardDefPtrStream(DBStreamStart param_1,ulong64 para
       pLVar2 = varLeaderboardDef;
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      puVar4 = (uchar *)0x0;
-      *ppLVar3 = (LeaderboardDef *)g_streamPosGlob.pos;
+      puVar3 = (uchar *)0x0;
+      *leaderboardDef = (LeaderboardDef *)g_streamPosGlob.pos;
       varLeaderboardDef = (LeaderboardDef *)g_streamPosGlob.pos;
       if (pLVar1 == (LeaderboardDef *)0xfffffffffffffffd) {
-        puVar4 = DB_InsertPointer();
+        puVar3 = DB_InsertPointer();
       }
       Postload_LeaderboardDef(AtStart);
-      Load_LeaderboardDefAsset(ppLVar3);
+      Load_LeaderboardDefAsset(leaderboardDef);
       varLeaderboardDef = pLVar2;
-      if (puVar4 != (uchar *)0x0) {
-        *(LeaderboardDef **)puVar4 = *ppLVar3;
+      if (puVar3 != (uchar *)0x0) {
+        *(LeaderboardDef **)puVar3 = *leaderboardDef;
       }
       if (pLVar1 == (LeaderboardDef *)0xffffffffffffffff) {
         DB_PopSharedData();
@@ -25419,7 +25422,7 @@ void __cdecl Postload_LeaderboardDefPtrStream(DBStreamStart param_1,ulong64 para
     }
 LAB_140786b95:
     DB_PopStreamPos();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varLeaderboardDefPtr = (LeaderboardDef **)g_streamPosGlob.pos;
   } while( true );
 }
@@ -25430,21 +25433,21 @@ LAB_140786b95:
 // global varXString 148db2610 HighGlobal char * * (8)
 // ptradd PTRSUB 148db45e0 8 1
 
-void __cdecl Preload_NativeScriptPatchFunctionArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_NativeScriptPatchFunctionArray(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
-  NativeScriptPatchFunction *pNVar2;
+  NativeScriptPatchFunction *ptr;
   
-  Load_Stream(param_1,varNativeScriptPatchFunction,param_2 << 4);
-  pNVar2 = varNativeScriptPatchFunction;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varNativeScriptPatchFunction = pNVar2;
-    Load_Stream(NotAtStart,pNVar2,0x10);
+  Load_Stream(streamStart,varNativeScriptPatchFunction,count << 4);
+  ptr = varNativeScriptPatchFunction;
+  for (; count != 0; count = count - 1) {
+    varNativeScriptPatchFunction = ptr;
+    Load_Stream(NotAtStart,ptr,0x10);
     ppcVar1 = varXString;
     varXString = &varNativeScriptPatchFunction->functionName;
     Preload_XString(NotAtStart);
-    pNVar2 = pNVar2 + 1;
+    ptr = ptr + 1;
     varXString = ppcVar1;
   }
   return;
@@ -25462,14 +25465,14 @@ void __cdecl Preload_NativeScriptPatchFunctionArray(DBStreamStart param_1,ulong6
 // ptradd PTRSUB 148db4690 32 1
 // ptradd PTRSUB 148db4690 40 1
 
-void __cdecl Preload_RumbleInfoStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_RumbleInfoStream(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
   RumbleGraph **ppRVar2;
   
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       DB_PatchMem_PushAsset(0x47,varRumbleInfo);
       Load_Stream(AtStart,varRumbleInfo,0x38);
       DB_PushStreamPos(8);
@@ -25502,10 +25505,10 @@ void __cdecl Preload_RumbleInfoStream(DBStreamStart param_1,ulong64 param_2)
 // 140792EB0  Preload_LbColType  (db_generated/load/impl/archive_impl_leaderboard_db.h:2327)
 // global varLbColType 148db4500 HighGlobal LbColType * (8)
 
-void __cdecl Preload_LbColType(DBStreamStart param_1)
+void __cdecl Preload_LbColType(DBStreamStart streamStart)
 
 {
-  Load_Stream(param_1,varLbColType,4);
+  Load_Stream(streamStart,varLbColType,4);
   return;
 }
 
@@ -25524,13 +25527,13 @@ int __cdecl Mark_VectorField(void)
 // global varRumbleInfo 148db4690 HighGlobal RumbleInfo * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Preload_RumbleInfoPtr(DBStreamStart param_1)
+void __cdecl Preload_RumbleInfoPtr(DBStreamStart streamStart)
 
 {
   RumbleInfo *pRVar1;
   RumbleInfo *pRVar2;
   
-  Load_Stream(param_1,varRumbleInfoPtr,8);
+  Load_Stream(streamStart,varRumbleInfoPtr,8);
   DB_PushStreamPos(2);
   pRVar1 = *varRumbleInfoPtr;
   if (pRVar1 != (RumbleInfo *)0x0) {
@@ -25588,13 +25591,13 @@ LbColType * __cdecl AllocPreload_LbColType(void)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 // ptradd PTRSUB 148db45e0 8 1
 
-void __cdecl Preload_NativeScriptPatchFunctionStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_NativeScriptPatchFunctionStream(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
   
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varNativeScriptPatchFunction,0x10);
       ppcVar1 = varXString;
       varXString = &varNativeScriptPatchFunction->functionName;
@@ -25616,17 +25619,17 @@ void __cdecl Preload_NativeScriptPatchFunctionStream(DBStreamStart param_1,ulong
 // global varXString 148db2610 HighGlobal char * * (8)
 // ptradd PTRSUB 148db46c0 0 1
 
-void __cdecl Postload_HudOutlineDefArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_HudOutlineDefArray(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
-  HudOutlineDef *pHVar2;
+  HudOutlineDef *data;
   
-  Postload_Stream(param_1,varHudOutlineDef,param_2 * 0x60);
-  pHVar2 = varHudOutlineDef;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varHudOutlineDef = pHVar2;
-    DB_PatchMem_PostLoad_PushAsset(0x45,pHVar2);
+  Postload_Stream(streamStart,varHudOutlineDef,count * 0x60);
+  data = varHudOutlineDef;
+  for (; count != 0; count = count - 1) {
+    varHudOutlineDef = data;
+    DB_PatchMem_PostLoad_PushAsset(0x45,data);
     if (varHudOutlineDef == (HudOutlineDef *)g_streamPosGlob.pos) {
       DB_PatchMem_ValidatePostloadStream(NotAtStart,varHudOutlineDef,0x60);
     }
@@ -25637,7 +25640,7 @@ void __cdecl Postload_HudOutlineDefArray(DBStreamStart param_1,ulong64 param_2)
     varXString = ppcVar1;
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    pHVar2 = pHVar2 + 1;
+    data = data + 1;
   }
   return;
 }
@@ -25646,10 +25649,10 @@ void __cdecl Postload_HudOutlineDefArray(DBStreamStart param_1,ulong64 param_2)
 // 140792ED0  Preload_LbColTypeArray  (db_generated/load/impl/archive_impl_leaderboard_db.h:2346)
 // global varLbColType 148db4500 HighGlobal LbColType * (8)
 
-void __cdecl Preload_LbColTypeArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_LbColTypeArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Load_Stream(param_1,varLbColType,param_2 * 4);
+  Load_Stream(streamStart,varLbColType,count * 4);
   return;
 }
 
@@ -25666,17 +25669,17 @@ void __cdecl Preload_LbColTypeArray(DBStreamStart param_1,ulong64 param_2)
 // ptradd PTRSUB 148db45e8 24 1
 // ptradd PTRSUB 148db45e0 8 1
 
-void __cdecl Preload_NativeScriptPatchFile(DBStreamStart param_1)
+void __cdecl Preload_NativeScriptPatchFile(DBStreamStart streamStart)
 
 {
   char **ppcVar1;
   ScriptFile **ppSVar2;
   NativeScriptPatchFunction *pNVar3;
   longlong lVar4;
-  NativeScriptPatchFunction *pNVar5;
+  NativeScriptPatchFunction *ptr;
   
   DB_PatchMem_PushAsset(0x66,varNativeScriptPatchFile);
-  Load_Stream(param_1,varNativeScriptPatchFile,0x28);
+  Load_Stream(streamStart,varNativeScriptPatchFile,0x28);
   DB_PushStreamPos(8);
   ppcVar1 = varXString;
   varXString = &varNativeScriptPatchFile->name;
@@ -25693,14 +25696,14 @@ void __cdecl Preload_NativeScriptPatchFile(DBStreamStart param_1)
     varNativeScriptPatchFunction = (NativeScriptPatchFunction *)g_streamPosGlob.pos;
     lVar4 = (longlong)varNativeScriptPatchFile->numPatchFunctions;
     Load_Stream(AtStart,g_streamPosGlob.pos,lVar4 << 4);
-    pNVar5 = varNativeScriptPatchFunction;
+    ptr = varNativeScriptPatchFunction;
     for (; lVar4 != 0; lVar4 = lVar4 + -1) {
-      varNativeScriptPatchFunction = pNVar5;
-      Load_Stream(NotAtStart,pNVar5,0x10);
+      varNativeScriptPatchFunction = ptr;
+      Load_Stream(NotAtStart,ptr,0x10);
       ppcVar1 = varXString;
       varXString = &varNativeScriptPatchFunction->functionName;
       Preload_XString(NotAtStart);
-      pNVar5 = pNVar5 + 1;
+      ptr = ptr + 1;
       varXString = ppcVar1;
     }
   }
@@ -25716,7 +25719,7 @@ void __cdecl Preload_NativeScriptPatchFile(DBStreamStart param_1)
 // global marscr_string_t 148db2808 HighGlobal scr_string_t * (8)
 // global marG_GlassData 148db4648 HighGlobal G_GlassData * (8)
 
-int __cdecl Mark_G_GlassDataArray(ulong64 param_1)
+int __cdecl Mark_G_GlassDataArray(ulong64 count)
 
 {
   uint uVar1;
@@ -25732,7 +25735,7 @@ int __cdecl Mark_G_GlassDataArray(ulong64 param_1)
   psVar2 = marscr_string_t;
   uVar8 = 0;
   pGVar7 = marG_GlassData;
-  if (param_1 != 0) {
+  if (count != 0) {
     do {
       pGVar5 = pGVar7->glassNames;
       marG_GlassData = pGVar7;
@@ -25756,7 +25759,7 @@ int __cdecl Mark_G_GlassDataArray(ulong64 param_1)
       }
       uVar8 = uVar8 + 1;
       pGVar7 = pGVar7 + 1;
-    } while (uVar8 < param_1);
+    } while (uVar8 < count);
   }
   marscr_string_t = psVar2;
   marG_GlassName = pGVar3;
@@ -25771,18 +25774,18 @@ int __cdecl Mark_G_GlassDataArray(ulong64 param_1)
 // ptradd PTRADD 14c89a340 96 1
 // ptradd PTRSUB 148db46c0 0 1
 
-void __cdecl Postload_HudOutlineDefStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_HudOutlineDefStream(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_bg_hudoutline_db.h"
                        ,0x941,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     DB_PatchMem_PostLoad_PushAsset(0x45,varHudOutlineDef);
@@ -25799,7 +25802,7 @@ void __cdecl Postload_HudOutlineDefStream(DBStreamStart param_1,ulong64 param_2)
     varXString = ppcVar1;
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varHudOutlineDef = (HudOutlineDef *)g_streamPosGlob.pos;
   }
                     /* WARNING: Subroutine does not return */
@@ -25812,11 +25815,11 @@ void __cdecl Postload_HudOutlineDefStream(DBStreamStart param_1,ulong64 param_2)
 // global varLbColType unique:1000007c HighGlobal LbColType * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Preload_LbColTypeStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_LbColTypeStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varLbColType,4);
       varLbColType = (LbColType *)g_streamPosGlob.pos;
     }
@@ -25835,24 +25838,24 @@ void __cdecl Preload_LbColTypeStream(DBStreamStart param_1,ulong64 param_2)
 // global varXString 148db2610 HighGlobal char * * (8)
 // ptradd PTRSUB 148db46c0 0 1
 
-void __cdecl Postload_HudOutlineDefPtr(DBStreamStart param_1)
+void __cdecl Postload_HudOutlineDefPtr(DBStreamStart streamStart)
 
 {
   HudOutlineDef *pHVar1;
   char **ppcVar2;
   HudOutlineDef *pHVar3;
-  HudOutlineDef **ppHVar4;
-  uchar *puVar5;
+  HudOutlineDef **hudOutlineDef;
+  uchar *puVar4;
   
-  puVar5 = (uchar *)0x0;
-  if (param_1 != (varHudOutlineDefPtr != (HudOutlineDef **)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varHudOutlineDefPtr,8);
+  puVar4 = (uchar *)0x0;
+  if (streamStart != (varHudOutlineDefPtr != (HudOutlineDef **)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varHudOutlineDefPtr,8);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(8);
   }
   DB_PushStreamPos(2);
-  ppHVar4 = varHudOutlineDefPtr;
+  hudOutlineDef = varHudOutlineDefPtr;
   pHVar1 = *varHudOutlineDefPtr;
   if (pHVar1 != (HudOutlineDef *)0x0) {
     if (pHVar1 == (HudOutlineDef *)0xffffffffffffffff) {
@@ -25866,10 +25869,10 @@ void __cdecl Postload_HudOutlineDefPtr(DBStreamStart param_1)
     pHVar3 = varHudOutlineDef;
     DB_PatchMem_FixStreamAlignment(7);
     DB_CheckCanIncStreamPos(0);
-    *ppHVar4 = (HudOutlineDef *)g_streamPosGlob.pos;
+    *hudOutlineDef = (HudOutlineDef *)g_streamPosGlob.pos;
     varHudOutlineDef = (HudOutlineDef *)g_streamPosGlob.pos;
     if (pHVar1 == (HudOutlineDef *)0xfffffffffffffffd) {
-      puVar5 = DB_InsertPointer();
+      puVar4 = DB_InsertPointer();
     }
     DB_PatchMem_PostLoad_PushAsset(0x45,varHudOutlineDef);
     if (varHudOutlineDef != (HudOutlineDef *)g_streamPosGlob.pos) {
@@ -25883,10 +25886,10 @@ void __cdecl Postload_HudOutlineDefPtr(DBStreamStart param_1)
     varXString = ppcVar2;
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    Load_HudOutlineDefAsset(ppHVar4);
+    Load_HudOutlineDefAsset(hudOutlineDef);
     varHudOutlineDef = pHVar3;
-    if (puVar5 != (uchar *)0x0) {
-      *(HudOutlineDef **)puVar5 = *ppHVar4;
+    if (puVar4 != (uchar *)0x0) {
+      *(HudOutlineDef **)puVar4 = *hudOutlineDef;
     }
     if (pHVar1 == (HudOutlineDef *)0xffffffffffffffff) {
       DB_PopSharedData();
@@ -25901,10 +25904,10 @@ LAB_140785558:
 // 140792DD0  Preload_LbAggType  (db_generated/load/impl/archive_impl_leaderboard_db.h:2381)
 // global varLbAggType 148db4508 HighGlobal LbAggType * (8)
 
-void __cdecl Preload_LbAggType(DBStreamStart param_1)
+void __cdecl Preload_LbAggType(DBStreamStart streamStart)
 
 {
-  Load_Stream(param_1,varLbAggType,4);
+  Load_Stream(streamStart,varLbAggType,4);
   return;
 }
 
@@ -25924,10 +25927,10 @@ LbAggType * __cdecl AllocPreload_LbAggType(void)
 // 140792DF0  Preload_LbAggTypeArray  (db_generated/load/impl/archive_impl_leaderboard_db.h:2400)
 // global varLbAggType 148db4508 HighGlobal LbAggType * (8)
 
-void __cdecl Preload_LbAggTypeArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_LbAggTypeArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Load_Stream(param_1,varLbAggType,param_2 * 4);
+  Load_Stream(streamStart,varLbAggType,count * 4);
   return;
 }
 
@@ -25949,21 +25952,21 @@ RumbleInfo ** __cdecl AllocPreload_RumbleInfoPtr(void)
 // global varRumbleInfo 148db4690 HighGlobal RumbleInfo * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Preload_RumbleInfoPtrArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_RumbleInfoPtrArray(DBStreamStart streamStart,ulong64 count)
 
 {
   RumbleInfo *pRVar1;
   RumbleInfo *pRVar2;
-  RumbleInfo **ppRVar3;
+  RumbleInfo **ptr;
   
-  Load_Stream(param_1,varRumbleInfoPtr,param_2 * 8);
-  ppRVar3 = varRumbleInfoPtr;
+  Load_Stream(streamStart,varRumbleInfoPtr,count * 8);
+  ptr = varRumbleInfoPtr;
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
-    varRumbleInfoPtr = ppRVar3;
-    Load_Stream(NotAtStart,ppRVar3,8);
+    varRumbleInfoPtr = ptr;
+    Load_Stream(NotAtStart,ptr,8);
     DB_PushStreamPos(2);
     pRVar1 = *varRumbleInfoPtr;
     if (pRVar1 != (RumbleInfo *)0x0) {
@@ -25987,8 +25990,8 @@ void __cdecl Preload_RumbleInfoPtrArray(DBStreamStart param_1,ulong64 param_2)
     }
 LAB_140797470:
     DB_PopStreamPos();
-    ppRVar3 = ppRVar3 + 1;
-    param_2 = param_2 - 1;
+    ptr = ptr + 1;
+    count = count - 1;
   } while( true );
 }
 
@@ -25997,11 +26000,11 @@ LAB_140797470:
 // global varLbAggType unique:1000007c HighGlobal LbAggType * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Preload_LbAggTypeStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_LbAggTypeStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varLbAggType,4);
       varLbAggType = (LbAggType *)g_streamPosGlob.pos;
     }
@@ -26016,10 +26019,10 @@ void __cdecl Preload_LbAggTypeStream(DBStreamStart param_1,ulong64 param_2)
 // 1407931E0  Preload_LbUpdateType  (db_generated/load/impl/archive_impl_leaderboard_db.h:2435)
 // global varLbUpdateType 148db4510 HighGlobal LbUpdateType * (8)
 
-void __cdecl Preload_LbUpdateType(DBStreamStart param_1)
+void __cdecl Preload_LbUpdateType(DBStreamStart streamStart)
 
 {
-  Load_Stream(param_1,varLbUpdateType,4);
+  Load_Stream(streamStart,varLbUpdateType,4);
   return;
 }
 
@@ -26029,19 +26032,19 @@ void __cdecl Preload_LbUpdateType(DBStreamStart param_1)
 // global varRumbleInfo 148db4690 HighGlobal RumbleInfo * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Preload_RumbleInfoPtrStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_RumbleInfoPtrStream(DBStreamStart streamStart,ulong64 count)
 
 {
   RumbleInfo *pRVar1;
   RumbleInfo *pRVar2;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_rumble_db.h"
                        ,0x984,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     Load_Stream(AtStart,varRumbleInfoPtr,8);
@@ -26068,7 +26071,7 @@ void __cdecl Preload_RumbleInfoPtrStream(DBStreamStart param_1,ulong64 param_2)
     }
 LAB_1407975cb:
     DB_PopStreamPos();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varRumbleInfoPtr = (RumbleInfo **)g_streamPosGlob.pos;
   } while( true );
 }
@@ -26076,7 +26079,7 @@ LAB_1407975cb:
 
 // 140782440  Mark_VectorFieldArray  (db_generated/load/impl/archive_impl_cg_vectorfield_db.h:2436)
 
-int __cdecl Mark_VectorFieldArray(ulong64 param_1)
+int __cdecl Mark_VectorFieldArray(ulong64 count)
 
 {
   return 1;
@@ -26107,10 +26110,10 @@ int __cdecl Mark_RumbleGraph(void)
 // 140793200  Preload_LbUpdateTypeArray  (db_generated/load/impl/archive_impl_leaderboard_db.h:2454)
 // global varLbUpdateType 148db4510 HighGlobal LbUpdateType * (8)
 
-void __cdecl Preload_LbUpdateTypeArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_LbUpdateTypeArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Load_Stream(param_1,varLbUpdateType,param_2 * 4);
+  Load_Stream(streamStart,varLbUpdateType,count * 4);
   return;
 }
 
@@ -26155,14 +26158,14 @@ HudOutlineDef ** __cdecl AllocPostload_HudOutlineDefPtr(void)
 // 1407855E0  Postload_HudOutlineDefPtrArray  (db_generated/load/impl/archive_impl_bg_hudoutline_db.h:2472)
 // global varHudOutlineDefPtr 148db46c8 HighGlobal HudOutlineDef * * (8)
 
-void __cdecl Postload_HudOutlineDefPtrArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_HudOutlineDefPtrArray(DBStreamStart streamStart,ulong64 count)
 
 {
   HudOutlineDef **ppHVar1;
   
-  Postload_Stream(param_1,varHudOutlineDefPtr,param_2 * 8);
+  Postload_Stream(streamStart,varHudOutlineDefPtr,count * 8);
   ppHVar1 = varHudOutlineDefPtr;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     varHudOutlineDefPtr = ppHVar1;
     Postload_HudOutlineDefPtr(NotAtStart);
     ppHVar1 = ppHVar1 + 1;
@@ -26175,11 +26178,11 @@ void __cdecl Postload_HudOutlineDefPtrArray(DBStreamStart param_1,ulong64 param_
 // global varLbUpdateType unique:1000007c HighGlobal LbUpdateType * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Preload_LbUpdateTypeStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_LbUpdateTypeStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varLbUpdateType,4);
       varLbUpdateType = (LbUpdateType *)g_streamPosGlob.pos;
     }
@@ -26209,12 +26212,12 @@ NativeScriptPatchFile * __cdecl AllocPreload_NativeScriptPatchFile(void)
 // ptradd PTRSUB 148db4518 0 1
 // ptradd PTRSUB 148db4518 24 1
 
-void __cdecl Preload_LbColumnDef(DBStreamStart param_1)
+void __cdecl Preload_LbColumnDef(DBStreamStart streamStart)
 
 {
   char **ppcVar1;
   
-  Load_Stream(param_1,varLbColumnDef,0x38);
+  Load_Stream(streamStart,varLbColumnDef,0x38);
   ppcVar1 = varXString;
   varXString = &varLbColumnDef->name;
   Preload_XString(NotAtStart);
@@ -26233,22 +26236,22 @@ void __cdecl Preload_LbColumnDef(DBStreamStart param_1)
 // ptradd PTRADD 14c89a340 8 1
 // ptradd PTRSUB 148db46c0 0 1
 
-void __cdecl Postload_HudOutlineDefPtrStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_HudOutlineDefPtrStream(DBStreamStart streamStart,ulong64 count)
 
 {
   HudOutlineDef *pHVar1;
   char **ppcVar2;
   HudOutlineDef *pHVar3;
-  HudOutlineDef **ppHVar4;
-  uchar *puVar5;
+  HudOutlineDef **hudOutlineDef;
+  uchar *puVar4;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_bg_hudoutline_db.h"
                        ,0x9c0,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varHudOutlineDefPtr != (HudOutlineDef **)g_streamPosGlob.pos) {
@@ -26262,7 +26265,7 @@ void __cdecl Postload_HudOutlineDefPtrStream(DBStreamStart param_1,ulong64 param
     DB_CheckCanIncStreamPos(8);
     g_streamPosGlob.pos = g_streamPosGlob.pos + 8;
     DB_PushStreamPos(2);
-    ppHVar4 = varHudOutlineDefPtr;
+    hudOutlineDef = varHudOutlineDefPtr;
     pHVar1 = *varHudOutlineDefPtr;
     if (pHVar1 != (HudOutlineDef *)0x0) {
       if (pHVar1 == (HudOutlineDef *)0xffffffffffffffff) {
@@ -26276,11 +26279,11 @@ void __cdecl Postload_HudOutlineDefPtrStream(DBStreamStart param_1,ulong64 param
       pHVar3 = varHudOutlineDef;
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      puVar5 = (uchar *)0x0;
-      *ppHVar4 = (HudOutlineDef *)g_streamPosGlob.pos;
+      puVar4 = (uchar *)0x0;
+      *hudOutlineDef = (HudOutlineDef *)g_streamPosGlob.pos;
       varHudOutlineDef = (HudOutlineDef *)g_streamPosGlob.pos;
       if (pHVar1 == (HudOutlineDef *)0xfffffffffffffffd) {
-        puVar5 = DB_InsertPointer();
+        puVar4 = DB_InsertPointer();
       }
       DB_PatchMem_PostLoad_PushAsset(0x45,varHudOutlineDef);
       if (varHudOutlineDef != (HudOutlineDef *)g_streamPosGlob.pos) {
@@ -26294,10 +26297,10 @@ void __cdecl Postload_HudOutlineDefPtrStream(DBStreamStart param_1,ulong64 param
       varXString = ppcVar2;
       DB_PopStreamPos();
       DB_PatchMem_PopAsset();
-      Load_HudOutlineDefAsset(ppHVar4);
+      Load_HudOutlineDefAsset(hudOutlineDef);
       varHudOutlineDef = pHVar3;
-      if (puVar5 != (uchar *)0x0) {
-        *(HudOutlineDef **)puVar5 = *ppHVar4;
+      if (puVar4 != (uchar *)0x0) {
+        *(HudOutlineDef **)puVar4 = *hudOutlineDef;
       }
       if (pHVar1 == (HudOutlineDef *)0xffffffffffffffff) {
         DB_PopSharedData();
@@ -26305,7 +26308,7 @@ void __cdecl Postload_HudOutlineDefPtrStream(DBStreamStart param_1,ulong64 param
     }
 LAB_140785847:
     DB_PopStreamPos();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varHudOutlineDefPtr = (HudOutlineDef **)g_streamPosGlob.pos;
   } while( true );
 }
@@ -26323,21 +26326,21 @@ LAB_140785847:
 // ptradd PTRSUB 148db45e8 24 1
 // ptradd PTRSUB 148db45e0 8 1
 
-void __cdecl Preload_NativeScriptPatchFileArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_NativeScriptPatchFileArray(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
   ScriptFile **ppSVar2;
   NativeScriptPatchFunction *pNVar3;
-  NativeScriptPatchFunction *pNVar4;
-  NativeScriptPatchFile *pNVar5;
-  longlong lVar6;
+  NativeScriptPatchFunction *ptr;
+  NativeScriptPatchFile *data;
+  longlong lVar4;
   
-  Load_Stream(param_1,varNativeScriptPatchFile,param_2 * 0x28);
-  pNVar5 = varNativeScriptPatchFile;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varNativeScriptPatchFile = pNVar5;
-    DB_PatchMem_PushAsset(0x66,pNVar5);
+  Load_Stream(streamStart,varNativeScriptPatchFile,count * 0x28);
+  data = varNativeScriptPatchFile;
+  for (; count != 0; count = count - 1) {
+    varNativeScriptPatchFile = data;
+    DB_PatchMem_PushAsset(0x66,data);
     Load_Stream(NotAtStart,varNativeScriptPatchFile,0x28);
     DB_PushStreamPos(8);
     ppcVar1 = varXString;
@@ -26353,23 +26356,23 @@ void __cdecl Preload_NativeScriptPatchFileArray(DBStreamStart param_1,ulong64 pa
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
       varNativeScriptPatchFunction = (NativeScriptPatchFunction *)g_streamPosGlob.pos;
-      lVar6 = (longlong)varNativeScriptPatchFile->numPatchFunctions;
-      Load_Stream(AtStart,g_streamPosGlob.pos,lVar6 << 4);
-      pNVar4 = varNativeScriptPatchFunction;
-      for (; lVar6 != 0; lVar6 = lVar6 + -1) {
-        varNativeScriptPatchFunction = pNVar4;
-        Load_Stream(NotAtStart,pNVar4,0x10);
+      lVar4 = (longlong)varNativeScriptPatchFile->numPatchFunctions;
+      Load_Stream(AtStart,g_streamPosGlob.pos,lVar4 << 4);
+      ptr = varNativeScriptPatchFunction;
+      for (; lVar4 != 0; lVar4 = lVar4 + -1) {
+        varNativeScriptPatchFunction = ptr;
+        Load_Stream(NotAtStart,ptr,0x10);
         ppcVar1 = varXString;
         varXString = &varNativeScriptPatchFunction->functionName;
         Preload_XString(NotAtStart);
-        pNVar4 = pNVar4 + 1;
+        ptr = ptr + 1;
         varXString = ppcVar1;
       }
     }
     varNativeScriptPatchFunction = pNVar3;
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    pNVar5 = pNVar5 + 1;
+    data = data + 1;
   }
   return;
 }
@@ -26379,7 +26382,7 @@ void __cdecl Preload_NativeScriptPatchFileArray(DBStreamStart param_1,ulong64 pa
 // global marVectorField 148db4710 HighGlobal VectorField * (8)
 // global marVectorFieldPtr 148db4718 HighGlobal VectorField * * (8)
 
-int __cdecl Mark_VectorFieldPtrArray(ulong64 param_1)
+int __cdecl Mark_VectorFieldPtrArray(ulong64 count)
 
 {
   VectorField *pVVar1;
@@ -26390,7 +26393,7 @@ int __cdecl Mark_VectorFieldPtrArray(ulong64 param_1)
   pVVar1 = marVectorField;
   uVar4 = 0;
   ppVVar3 = marVectorFieldPtr;
-  if (param_1 != 0) {
+  if (count != 0) {
     do {
       marVectorField = *ppVVar3;
       marVectorFieldPtr = ppVVar3;
@@ -26402,7 +26405,7 @@ int __cdecl Mark_VectorFieldPtrArray(ulong64 param_1)
       }
       uVar4 = uVar4 + 1;
       ppVVar3 = ppVVar3 + 1;
-    } while (uVar4 < param_1);
+    } while (uVar4 < count);
   }
   marVectorField = pVVar1;
   return 1;
@@ -26414,13 +26417,13 @@ int __cdecl Mark_VectorFieldPtrArray(ulong64 param_1)
 // global varXString 148db2610 HighGlobal char * * (8)
 // ptradd PTRSUB 148db46c0 0 1
 
-void __cdecl Preload_HudOutlineDef(DBStreamStart param_1)
+void __cdecl Preload_HudOutlineDef(DBStreamStart streamStart)
 
 {
   char **ppcVar1;
   
   DB_PatchMem_PushAsset(0x45,varHudOutlineDef);
-  Load_Stream(param_1,varHudOutlineDef,0x60);
+  Load_Stream(streamStart,varHudOutlineDef,0x60);
   DB_PushStreamPos(8);
   ppcVar1 = varXString;
   varXString = &varHudOutlineDef->name;
@@ -26434,7 +26437,7 @@ void __cdecl Preload_HudOutlineDef(DBStreamStart param_1)
 
 // 140781710  Mark_RumbleGraphArray  (db_generated/load/impl/archive_impl_rumble_db.h:2513)
 
-int __cdecl Mark_RumbleGraphArray(ulong64 param_1)
+int __cdecl Mark_RumbleGraphArray(ulong64 count)
 
 {
   return 1;
@@ -26453,21 +26456,21 @@ int __cdecl Mark_RumbleGraphArray(ulong64 param_1)
 // ptradd PTRSUB 148db45e8 24 1
 // ptradd PTRSUB 148db45e0 8 1
 
-void __cdecl Preload_NativeScriptPatchFileStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_NativeScriptPatchFileStream(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
   ScriptFile **ppSVar2;
   NativeScriptPatchFunction *pNVar3;
-  NativeScriptPatchFunction *pNVar4;
-  longlong lVar5;
+  NativeScriptPatchFunction *ptr;
+  longlong lVar4;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_script_db.h"
                        ,0x9d7,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     DB_PatchMem_PushAsset(0x66,varNativeScriptPatchFile);
     Load_Stream(AtStart,varNativeScriptPatchFile,0x28);
     DB_PushStreamPos(8);
@@ -26484,16 +26487,16 @@ void __cdecl Preload_NativeScriptPatchFileStream(DBStreamStart param_1,ulong64 p
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
       varNativeScriptPatchFunction = (NativeScriptPatchFunction *)g_streamPosGlob.pos;
-      lVar5 = (longlong)varNativeScriptPatchFile->numPatchFunctions;
-      Load_Stream(AtStart,g_streamPosGlob.pos,lVar5 << 4);
-      pNVar4 = varNativeScriptPatchFunction;
-      for (; lVar5 != 0; lVar5 = lVar5 + -1) {
-        varNativeScriptPatchFunction = pNVar4;
-        Load_Stream(NotAtStart,pNVar4,0x10);
+      lVar4 = (longlong)varNativeScriptPatchFile->numPatchFunctions;
+      Load_Stream(AtStart,g_streamPosGlob.pos,lVar4 << 4);
+      ptr = varNativeScriptPatchFunction;
+      for (; lVar4 != 0; lVar4 = lVar4 + -1) {
+        varNativeScriptPatchFunction = ptr;
+        Load_Stream(NotAtStart,ptr,0x10);
         ppcVar1 = varXString;
         varXString = &varNativeScriptPatchFunction->functionName;
         Preload_XString(NotAtStart);
-        pNVar4 = pNVar4 + 1;
+        ptr = ptr + 1;
         varXString = ppcVar1;
       }
     }
@@ -26511,13 +26514,13 @@ void __cdecl Preload_NativeScriptPatchFileStream(DBStreamStart param_1,ulong64 p
 // global varNativeScriptPatchFile 148db45e8 HighGlobal NativeScriptPatchFile * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Preload_NativeScriptPatchFilePtr(DBStreamStart param_1)
+void __cdecl Preload_NativeScriptPatchFilePtr(DBStreamStart streamStart)
 
 {
   NativeScriptPatchFile *pNVar1;
   NativeScriptPatchFile *pNVar2;
   
-  Load_Stream(param_1,varNativeScriptPatchFilePtr,8);
+  Load_Stream(streamStart,varNativeScriptPatchFilePtr,8);
   DB_PushStreamPos(2);
   pNVar1 = *varNativeScriptPatchFilePtr;
   if (pNVar1 != (NativeScriptPatchFile *)0x0) {
@@ -26574,7 +26577,7 @@ int __cdecl Mark_RumbleGraphPtr(void)
 // global marRumbleGraph 148db46a0 HighGlobal RumbleGraph * (8)
 // global marRumbleGraphPtr 148db46a8 HighGlobal RumbleGraph * * (8)
 
-int __cdecl Mark_RumbleGraphPtrArray(ulong64 param_1)
+int __cdecl Mark_RumbleGraphPtrArray(ulong64 count)
 
 {
   RumbleGraph *pRVar1;
@@ -26585,7 +26588,7 @@ int __cdecl Mark_RumbleGraphPtrArray(ulong64 param_1)
   pRVar1 = marRumbleGraph;
   uVar4 = 0;
   ppRVar3 = marRumbleGraphPtr;
-  if (param_1 != 0) {
+  if (count != 0) {
     do {
       marRumbleGraph = *ppRVar3;
       marRumbleGraphPtr = ppRVar3;
@@ -26597,7 +26600,7 @@ int __cdecl Mark_RumbleGraphPtrArray(ulong64 param_1)
       }
       uVar4 = uVar4 + 1;
       ppRVar3 = ppRVar3 + 1;
-    } while (uVar4 < param_1);
+    } while (uVar4 < count);
   }
   marRumbleGraph = pRVar1;
   return 1;
@@ -26657,21 +26660,21 @@ NativeScriptPatchFile ** __cdecl AllocPreload_NativeScriptPatchFilePtr(void)
 // global varNativeScriptPatchFile 148db45e8 HighGlobal NativeScriptPatchFile * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Preload_NativeScriptPatchFilePtrArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_NativeScriptPatchFilePtrArray(DBStreamStart streamStart,ulong64 count)
 
 {
   NativeScriptPatchFile *pNVar1;
   NativeScriptPatchFile *pNVar2;
-  NativeScriptPatchFile **ppNVar3;
+  NativeScriptPatchFile **ptr;
   
-  Load_Stream(param_1,varNativeScriptPatchFilePtr,param_2 * 8);
-  ppNVar3 = varNativeScriptPatchFilePtr;
+  Load_Stream(streamStart,varNativeScriptPatchFilePtr,count * 8);
+  ptr = varNativeScriptPatchFilePtr;
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
-    varNativeScriptPatchFilePtr = ppNVar3;
-    Load_Stream(NotAtStart,ppNVar3,8);
+    varNativeScriptPatchFilePtr = ptr;
+    Load_Stream(NotAtStart,ptr,8);
     DB_PushStreamPos(2);
     pNVar1 = *varNativeScriptPatchFilePtr;
     if (pNVar1 != (NativeScriptPatchFile *)0x0) {
@@ -26695,8 +26698,8 @@ void __cdecl Preload_NativeScriptPatchFilePtrArray(DBStreamStart param_1,ulong64
     }
 LAB_1407943a0:
     DB_PopStreamPos();
-    ppNVar3 = ppNVar3 + 1;
-    param_2 = param_2 - 1;
+    ptr = ptr + 1;
+    count = count - 1;
   } while( true );
 }
 
@@ -26718,19 +26721,19 @@ EnemySelector * __cdecl AllocPreload_EnemySelector(void)
 // global varNativeScriptPatchFile 148db45e8 HighGlobal NativeScriptPatchFile * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Preload_NativeScriptPatchFilePtrStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_NativeScriptPatchFilePtrStream(DBStreamStart streamStart,ulong64 count)
 
 {
   NativeScriptPatchFile *pNVar1;
   NativeScriptPatchFile *pNVar2;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_script_db.h"
                        ,0xa4a,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     Load_Stream(AtStart,varNativeScriptPatchFilePtr,8);
@@ -26757,7 +26760,7 @@ void __cdecl Preload_NativeScriptPatchFilePtrStream(DBStreamStart param_1,ulong6
     }
 LAB_1407944fb:
     DB_PopStreamPos();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varNativeScriptPatchFilePtr = (NativeScriptPatchFile **)g_streamPosGlob.pos;
   } while( true );
 }
@@ -26770,18 +26773,18 @@ LAB_1407944fb:
 // ptradd PTRSUB 148db4820 0 1
 // ptradd PTRSUB 148db4820 8 1
 
-void __cdecl Preload_EnemySelectorArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_EnemySelectorArray(DBStreamStart streamStart,ulong64 count)
 
 {
   scr_string_t *psVar1;
   char **ppcVar2;
-  EnemySelector *pEVar3;
+  EnemySelector *data;
   
-  Load_Stream(param_1,varEnemySelector,param_2 * 0x70);
-  pEVar3 = varEnemySelector;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varEnemySelector = pEVar3;
-    DB_PatchMem_PushAsset(0x55,pEVar3);
+  Load_Stream(streamStart,varEnemySelector,count * 0x70);
+  data = varEnemySelector;
+  for (; count != 0; count = count - 1) {
+    varEnemySelector = data;
+    DB_PatchMem_PushAsset(0x55,data);
     Load_Stream(NotAtStart,varEnemySelector,0x70);
     DB_PushStreamPos(8);
     ppcVar2 = varXString;
@@ -26794,7 +26797,7 @@ void __cdecl Preload_EnemySelectorArray(DBStreamStart param_1,ulong64 param_2)
     varscr_string_t = psVar1;
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    pEVar3 = pEVar3 + 1;
+    data = data + 1;
   }
   return;
 }
@@ -26817,14 +26820,14 @@ int __cdecl Mark_ScriptFile(void)
 // ptradd PTRSUB 148db4820 0 1
 // ptradd PTRSUB 148db4820 8 1
 
-void __cdecl Preload_EnemySelectorStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_EnemySelectorStream(DBStreamStart streamStart,ulong64 count)
 
 {
   scr_string_t *psVar1;
   char **ppcVar2;
   
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       DB_PatchMem_PushAsset(0x55,varEnemySelector);
       Load_Stream(AtStart,varEnemySelector,0x70);
       DB_PushStreamPos(8);
@@ -26853,13 +26856,13 @@ void __cdecl Preload_EnemySelectorStream(DBStreamStart param_1,ulong64 param_2)
 // global varEnemySelector 148db4820 HighGlobal EnemySelector * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Preload_EnemySelectorPtr(DBStreamStart param_1)
+void __cdecl Preload_EnemySelectorPtr(DBStreamStart streamStart)
 
 {
   EnemySelector *pEVar1;
   EnemySelector *pEVar2;
   
-  Load_Stream(param_1,varEnemySelectorPtr,8);
+  Load_Stream(streamStart,varEnemySelectorPtr,8);
   DB_PushStreamPos(2);
   pEVar1 = *varEnemySelectorPtr;
   if (pEVar1 != (EnemySelector *)0x0) {
@@ -26916,21 +26919,21 @@ LbColumnDef * __cdecl AllocPreload_LbColumnDef(void)
 // global varEnemySelector 148db4820 HighGlobal EnemySelector * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Preload_EnemySelectorPtrArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_EnemySelectorPtrArray(DBStreamStart streamStart,ulong64 count)
 
 {
   EnemySelector *pEVar1;
   EnemySelector *pEVar2;
-  EnemySelector **ppEVar3;
+  EnemySelector **ptr;
   
-  Load_Stream(param_1,varEnemySelectorPtr,param_2 * 8);
-  ppEVar3 = varEnemySelectorPtr;
+  Load_Stream(streamStart,varEnemySelectorPtr,count * 8);
+  ptr = varEnemySelectorPtr;
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
-    varEnemySelectorPtr = ppEVar3;
-    Load_Stream(NotAtStart,ppEVar3,8);
+    varEnemySelectorPtr = ptr;
+    Load_Stream(NotAtStart,ptr,8);
     DB_PushStreamPos(2);
     pEVar1 = *varEnemySelectorPtr;
     if (pEVar1 != (EnemySelector *)0x0) {
@@ -26954,8 +26957,8 @@ void __cdecl Preload_EnemySelectorPtrArray(DBStreamStart param_1,ulong64 param_2
     }
 LAB_1407919d0:
     DB_PopStreamPos();
-    ppEVar3 = ppEVar3 + 1;
-    param_2 = param_2 - 1;
+    ptr = ptr + 1;
+    count = count - 1;
   } while( true );
 }
 
@@ -26966,23 +26969,23 @@ LAB_1407919d0:
 // ptradd PTRSUB 148db4518 0 1
 // ptradd PTRSUB 148db4518 24 1
 
-void __cdecl Preload_LbColumnDefArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_LbColumnDefArray(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
-  LbColumnDef *pLVar2;
+  LbColumnDef *ptr;
   
-  Load_Stream(param_1,varLbColumnDef,param_2 * 0x38);
-  pLVar2 = varLbColumnDef;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varLbColumnDef = pLVar2;
-    Load_Stream(NotAtStart,pLVar2,0x38);
+  Load_Stream(streamStart,varLbColumnDef,count * 0x38);
+  ptr = varLbColumnDef;
+  for (; count != 0; count = count - 1) {
+    varLbColumnDef = ptr;
+    Load_Stream(NotAtStart,ptr,0x38);
     ppcVar1 = varXString;
     varXString = &varLbColumnDef->name;
     Preload_XString(NotAtStart);
     varXString = &varLbColumnDef->statName;
     Preload_XString(NotAtStart);
-    pLVar2 = pLVar2 + 1;
+    ptr = ptr + 1;
     varXString = ppcVar1;
   }
   return;
@@ -26994,19 +26997,19 @@ void __cdecl Preload_LbColumnDefArray(DBStreamStart param_1,ulong64 param_2)
 // global varEnemySelector 148db4820 HighGlobal EnemySelector * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Preload_EnemySelectorPtrStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_EnemySelectorPtrStream(DBStreamStart streamStart,ulong64 count)
 
 {
   EnemySelector *pEVar1;
   EnemySelector *pEVar2;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_ai_enemyselector_db.h"
                        ,0xad7,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     Load_Stream(AtStart,varEnemySelectorPtr,8);
@@ -27033,7 +27036,7 @@ void __cdecl Preload_EnemySelectorPtrStream(DBStreamStart param_1,ulong64 param_
     }
 LAB_140791b2b:
     DB_PopStreamPos();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varEnemySelectorPtr = (EnemySelector **)g_streamPosGlob.pos;
   } while( true );
 }
@@ -27041,7 +27044,7 @@ LAB_140791b2b:
 
 // 140781E70  Mark_ScriptFileArray  (db_generated/load/impl/archive_impl_script_db.h:2777)
 
-int __cdecl Mark_ScriptFileArray(ulong64 param_1)
+int __cdecl Mark_ScriptFileArray(ulong64 count)
 
 {
   return 1;
@@ -27067,13 +27070,13 @@ CoverSelector * __cdecl AllocPreload_CoverSelector(void)
 // ptradd PTRSUB 148db4518 0 1
 // ptradd PTRSUB 148db4518 24 1
 
-void __cdecl Preload_LbColumnDefStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_LbColumnDefStream(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
   
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varLbColumnDef,0x38);
       ppcVar1 = varXString;
       varXString = &varLbColumnDef->name;
@@ -27117,18 +27120,18 @@ int __cdecl Mark_EnemySelector(void)
 // ptradd PTRSUB 148db4800 0 1
 // ptradd PTRSUB 148db4800 8 1
 
-void __cdecl Preload_CoverSelectorArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_CoverSelectorArray(DBStreamStart streamStart,ulong64 count)
 
 {
   scr_string_t *psVar1;
   char **ppcVar2;
-  CoverSelector *pCVar3;
+  CoverSelector *data;
   
-  Load_Stream(param_1,varCoverSelector,param_2 * 0x78);
-  pCVar3 = varCoverSelector;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varCoverSelector = pCVar3;
-    DB_PatchMem_PushAsset(0x54,pCVar3);
+  Load_Stream(streamStart,varCoverSelector,count * 0x78);
+  data = varCoverSelector;
+  for (; count != 0; count = count - 1) {
+    varCoverSelector = data;
+    DB_PatchMem_PushAsset(0x54,data);
     Load_Stream(NotAtStart,varCoverSelector,0x78);
     DB_PushStreamPos(8);
     ppcVar2 = varXString;
@@ -27141,7 +27144,7 @@ void __cdecl Preload_CoverSelectorArray(DBStreamStart param_1,ulong64 param_2)
     varscr_string_t = psVar1;
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    pCVar3 = pCVar3 + 1;
+    data = data + 1;
   }
   return;
 }
@@ -27158,16 +27161,16 @@ void __cdecl Preload_CoverSelectorArray(DBStreamStart param_1,ulong64 param_2)
 // ptradd PTRSUB 148db4518 0 1
 // ptradd PTRSUB 148db4518 24 1
 
-void __cdecl Preload_LeaderboardDef(DBStreamStart param_1)
+void __cdecl Preload_LeaderboardDef(DBStreamStart streamStart)
 
 {
   char **ppcVar1;
   LbColumnDef *pLVar2;
   longlong lVar3;
-  LbColumnDef *pLVar4;
+  LbColumnDef *ptr;
   
   DB_PatchMem_PushAsset(0x33,varLeaderboardDef);
-  Load_Stream(param_1,varLeaderboardDef,0x38);
+  Load_Stream(streamStart,varLeaderboardDef,0x38);
   DB_PushStreamPos(8);
   ppcVar1 = varXString;
   varXString = &varLeaderboardDef->name;
@@ -27180,16 +27183,16 @@ void __cdecl Preload_LeaderboardDef(DBStreamStart param_1)
     varLbColumnDef = (LbColumnDef *)g_streamPosGlob.pos;
     lVar3 = (longlong)varLeaderboardDef->columnCount;
     Load_Stream(AtStart,g_streamPosGlob.pos,lVar3 * 0x38);
-    pLVar4 = varLbColumnDef;
+    ptr = varLbColumnDef;
     for (; lVar3 != 0; lVar3 = lVar3 + -1) {
-      varLbColumnDef = pLVar4;
-      Load_Stream(NotAtStart,pLVar4,0x38);
+      varLbColumnDef = ptr;
+      Load_Stream(NotAtStart,ptr,0x38);
       ppcVar1 = varXString;
       varXString = &varLbColumnDef->name;
       Preload_XString(NotAtStart);
       varXString = &varLbColumnDef->statName;
       Preload_XString(NotAtStart);
-      pLVar4 = pLVar4 + 1;
+      ptr = ptr + 1;
       varXString = ppcVar1;
     }
   }
@@ -27233,14 +27236,14 @@ int __cdecl Mark_ScriptFilePtr(void)
 // ptradd PTRSUB 148db4800 0 1
 // ptradd PTRSUB 148db4800 8 1
 
-void __cdecl Preload_CoverSelectorStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_CoverSelectorStream(DBStreamStart streamStart,ulong64 count)
 
 {
   scr_string_t *psVar1;
   char **ppcVar2;
   
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       DB_PatchMem_PushAsset(0x54,varCoverSelector);
       Load_Stream(AtStart,varCoverSelector,0x78);
       DB_PushStreamPos(8);
@@ -27272,7 +27275,7 @@ void __cdecl Preload_CoverSelectorStream(DBStreamStart param_1,ulong64 param_2)
 // ptradd PTRSUB 148db46b0 32 1
 // ptradd PTRSUB 148db46b0 40 1
 
-int __cdecl Mark_RumbleInfoArray(ulong64 param_1)
+int __cdecl Mark_RumbleInfoArray(ulong64 count)
 
 {
   RumbleGraph *pRVar1;
@@ -27284,7 +27287,7 @@ int __cdecl Mark_RumbleInfoArray(ulong64 param_1)
   ppRVar2 = marRumbleGraphPtr;
   uVar4 = 0;
   pRVar5 = marRumbleInfo;
-  if (param_1 != 0) {
+  if (count != 0) {
     do {
       pRVar1 = marRumbleGraph;
       marRumbleGraphPtr = &pRVar5->highRumbleGraph;
@@ -27324,7 +27327,7 @@ int __cdecl Mark_RumbleInfoArray(ulong64 param_1)
       }
       uVar4 = uVar4 + 1;
       pRVar5 = pRVar5 + 1;
-    } while (uVar4 < param_1);
+    } while (uVar4 < count);
   }
   marRumbleGraphPtr = ppRVar2;
   return 1;
@@ -27336,13 +27339,13 @@ int __cdecl Mark_RumbleInfoArray(ulong64 param_1)
 // global varCoverSelector 148db4800 HighGlobal CoverSelector * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Preload_CoverSelectorPtr(DBStreamStart param_1)
+void __cdecl Preload_CoverSelectorPtr(DBStreamStart streamStart)
 
 {
   CoverSelector *pCVar1;
   CoverSelector *pCVar2;
   
-  Load_Stream(param_1,varCoverSelectorPtr,8);
+  Load_Stream(streamStart,varCoverSelectorPtr,8);
   DB_PushStreamPos(2);
   pCVar1 = *varCoverSelectorPtr;
   if (pCVar1 != (CoverSelector *)0x0) {
@@ -27374,7 +27377,7 @@ LAB_14079120e:
 // global marScriptFile 148db45f8 HighGlobal ScriptFile * (8)
 // global marScriptFilePtr 148db4600 HighGlobal ScriptFile * * (8)
 
-int __cdecl Mark_ScriptFilePtrArray(ulong64 param_1)
+int __cdecl Mark_ScriptFilePtrArray(ulong64 count)
 
 {
   ScriptFile *pSVar1;
@@ -27385,7 +27388,7 @@ int __cdecl Mark_ScriptFilePtrArray(ulong64 param_1)
   pSVar1 = marScriptFile;
   uVar4 = 0;
   ppSVar3 = marScriptFilePtr;
-  if (param_1 != 0) {
+  if (count != 0) {
     do {
       marScriptFile = *ppSVar3;
       marScriptFilePtr = ppSVar3;
@@ -27397,7 +27400,7 @@ int __cdecl Mark_ScriptFilePtrArray(ulong64 param_1)
       }
       uVar4 = uVar4 + 1;
       ppSVar3 = ppSVar3 + 1;
-    } while (uVar4 < param_1);
+    } while (uVar4 < count);
   }
   marScriptFile = pSVar1;
   return 1;
@@ -27446,7 +27449,7 @@ int __cdecl Mark_NativeScriptPatchFunction(void)
 // global marRumbleInfo 148db46b0 HighGlobal RumbleInfo * (8)
 // global marRumbleInfoPtr 148db46b8 HighGlobal RumbleInfo * * (8)
 
-int __cdecl Mark_RumbleInfoPtrArray(ulong64 param_1)
+int __cdecl Mark_RumbleInfoPtrArray(ulong64 count)
 
 {
   RumbleInfo *pRVar1;
@@ -27457,7 +27460,7 @@ int __cdecl Mark_RumbleInfoPtrArray(ulong64 param_1)
   pRVar1 = marRumbleInfo;
   uVar3 = 0;
   ppRVar4 = marRumbleInfoPtr;
-  if (param_1 != 0) {
+  if (count != 0) {
     do {
       marRumbleInfo = *ppRVar4;
       marRumbleInfoPtr = ppRVar4;
@@ -27470,7 +27473,7 @@ int __cdecl Mark_RumbleInfoPtrArray(ulong64 param_1)
       }
       uVar3 = uVar3 + 1;
       ppRVar4 = ppRVar4 + 1;
-    } while (uVar3 < param_1);
+    } while (uVar3 < count);
   }
   marRumbleInfo = pRVar1;
   return 1;
@@ -27494,21 +27497,21 @@ CoverSelector ** __cdecl AllocPreload_CoverSelectorPtr(void)
 // global varCoverSelector 148db4800 HighGlobal CoverSelector * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Preload_CoverSelectorPtrArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_CoverSelectorPtrArray(DBStreamStart streamStart,ulong64 count)
 
 {
   CoverSelector *pCVar1;
   CoverSelector *pCVar2;
-  CoverSelector **ppCVar3;
+  CoverSelector **ptr;
   
-  Load_Stream(param_1,varCoverSelectorPtr,param_2 * 8);
-  ppCVar3 = varCoverSelectorPtr;
+  Load_Stream(streamStart,varCoverSelectorPtr,count * 8);
+  ptr = varCoverSelectorPtr;
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
-    varCoverSelectorPtr = ppCVar3;
-    Load_Stream(NotAtStart,ppCVar3,8);
+    varCoverSelectorPtr = ptr;
+    Load_Stream(NotAtStart,ptr,8);
     DB_PushStreamPos(2);
     pCVar1 = *varCoverSelectorPtr;
     if (pCVar1 != (CoverSelector *)0x0) {
@@ -27532,15 +27535,15 @@ void __cdecl Preload_CoverSelectorPtrArray(DBStreamStart param_1,ulong64 param_2
     }
 LAB_140791320:
     DB_PopStreamPos();
-    ppCVar3 = ppCVar3 + 1;
-    param_2 = param_2 - 1;
+    ptr = ptr + 1;
+    count = count - 1;
   } while( true );
 }
 
 
 // 140781180  Mark_NativeScriptPatchFunctionArray  (db_generated/load/impl/archive_impl_script_db.h:2928)
 
-int __cdecl Mark_NativeScriptPatchFunctionArray(ulong64 param_1)
+int __cdecl Mark_NativeScriptPatchFunctionArray(ulong64 count)
 
 {
   return 1;
@@ -27552,19 +27555,19 @@ int __cdecl Mark_NativeScriptPatchFunctionArray(ulong64 param_1)
 // global varCoverSelector 148db4800 HighGlobal CoverSelector * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Preload_CoverSelectorPtrStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_CoverSelectorPtrStream(DBStreamStart streamStart,ulong64 count)
 
 {
   CoverSelector *pCVar1;
   CoverSelector *pCVar2;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_ai_coverselector_db.h"
                        ,0xb71,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     Load_Stream(AtStart,varCoverSelectorPtr,8);
@@ -27591,7 +27594,7 @@ void __cdecl Preload_CoverSelectorPtrStream(DBStreamStart param_1,ulong64 param_
     }
 LAB_14079147b:
     DB_PopStreamPos();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varCoverSelectorPtr = (CoverSelector **)g_streamPosGlob.pos;
   } while( true );
 }
@@ -27640,7 +27643,7 @@ int __cdecl Mark_NativeScriptPatchFile(void)
 // global marScriptFile 148db45f8 HighGlobal ScriptFile * (8)
 // global marNativeScriptPatchFile 148db4610 HighGlobal NativeScriptPatchFile * (8)
 
-int __cdecl Mark_NativeScriptPatchFileArray(ulong64 param_1)
+int __cdecl Mark_NativeScriptPatchFileArray(ulong64 count)
 
 {
   ScriptFile *pSVar1;
@@ -27653,7 +27656,7 @@ int __cdecl Mark_NativeScriptPatchFileArray(ulong64 param_1)
   pSVar1 = marScriptFile;
   uVar4 = 0;
   pNVar5 = marNativeScriptPatchFile;
-  if (param_1 != 0) {
+  if (count != 0) {
     do {
       marScriptFilePtr = &pNVar5->scriptFile;
       marScriptFile = *marScriptFilePtr;
@@ -27667,7 +27670,7 @@ int __cdecl Mark_NativeScriptPatchFileArray(ulong64 param_1)
       }
       uVar4 = uVar4 + 1;
       pNVar5 = pNVar5 + 1;
-    } while (uVar4 < param_1);
+    } while (uVar4 < count);
   }
   marScriptFile = pSVar1;
   marScriptFilePtr = ppSVar2;
@@ -27742,18 +27745,18 @@ LeaderboardDef * __cdecl AllocPreload_LeaderboardDef(void)
 // ptradd PTRSUB 148db4720 0 1
 // ptradd PTRSUB 148db4720 8 1
 
-void __cdecl Preload_SpaceshipTargetDefArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_SpaceshipTargetDefArray(DBStreamStart streamStart,ulong64 count)
 
 {
   scr_string_t *psVar1;
   char **ppcVar2;
-  SpaceshipTargetDef *pSVar3;
+  SpaceshipTargetDef *data;
   
-  Load_Stream(param_1,varSpaceshipTargetDef,param_2 * 0x88);
-  pSVar3 = varSpaceshipTargetDef;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varSpaceshipTargetDef = pSVar3;
-    DB_PatchMem_PushAsset(0x46,pSVar3);
+  Load_Stream(streamStart,varSpaceshipTargetDef,count * 0x88);
+  data = varSpaceshipTargetDef;
+  for (; count != 0; count = count - 1) {
+    varSpaceshipTargetDef = data;
+    DB_PatchMem_PushAsset(0x46,data);
     Load_Stream(NotAtStart,varSpaceshipTargetDef,0x88);
     DB_PushStreamPos(8);
     ppcVar2 = varXString;
@@ -27766,7 +27769,7 @@ void __cdecl Preload_SpaceshipTargetDefArray(DBStreamStart param_1,ulong64 param
     varscr_string_t = psVar1;
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    pSVar3 = pSVar3 + 1;
+    data = data + 1;
   }
   return;
 }
@@ -27783,20 +27786,20 @@ void __cdecl Preload_SpaceshipTargetDefArray(DBStreamStart param_1,ulong64 param
 // ptradd PTRSUB 148db4518 0 1
 // ptradd PTRSUB 148db4518 24 1
 
-void __cdecl Preload_LeaderboardDefArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_LeaderboardDefArray(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
   LbColumnDef *pLVar2;
-  LbColumnDef *pLVar3;
-  LeaderboardDef *pLVar4;
-  longlong lVar5;
+  LbColumnDef *ptr;
+  LeaderboardDef *data;
+  longlong lVar3;
   
-  Load_Stream(param_1,varLeaderboardDef,param_2 * 0x38);
-  pLVar4 = varLeaderboardDef;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varLeaderboardDef = pLVar4;
-    DB_PatchMem_PushAsset(0x33,pLVar4);
+  Load_Stream(streamStart,varLeaderboardDef,count * 0x38);
+  data = varLeaderboardDef;
+  for (; count != 0; count = count - 1) {
+    varLeaderboardDef = data;
+    DB_PatchMem_PushAsset(0x33,data);
     Load_Stream(NotAtStart,varLeaderboardDef,0x38);
     DB_PushStreamPos(8);
     ppcVar1 = varXString;
@@ -27808,25 +27811,25 @@ void __cdecl Preload_LeaderboardDefArray(DBStreamStart param_1,ulong64 param_2)
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
       varLbColumnDef = (LbColumnDef *)g_streamPosGlob.pos;
-      lVar5 = (longlong)varLeaderboardDef->columnCount;
-      Load_Stream(AtStart,g_streamPosGlob.pos,lVar5 * 0x38);
-      pLVar3 = varLbColumnDef;
-      for (; lVar5 != 0; lVar5 = lVar5 + -1) {
-        varLbColumnDef = pLVar3;
-        Load_Stream(NotAtStart,pLVar3,0x38);
+      lVar3 = (longlong)varLeaderboardDef->columnCount;
+      Load_Stream(AtStart,g_streamPosGlob.pos,lVar3 * 0x38);
+      ptr = varLbColumnDef;
+      for (; lVar3 != 0; lVar3 = lVar3 + -1) {
+        varLbColumnDef = ptr;
+        Load_Stream(NotAtStart,ptr,0x38);
         ppcVar1 = varXString;
         varXString = &varLbColumnDef->name;
         Preload_XString(NotAtStart);
         varXString = &varLbColumnDef->statName;
         Preload_XString(NotAtStart);
-        pLVar3 = pLVar3 + 1;
+        ptr = ptr + 1;
         varXString = ppcVar1;
       }
     }
     varLbColumnDef = pLVar2;
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    pLVar4 = pLVar4 + 1;
+    data = data + 1;
   }
   return;
 }
@@ -27840,14 +27843,14 @@ void __cdecl Preload_LeaderboardDefArray(DBStreamStart param_1,ulong64 param_2)
 // ptradd PTRSUB 148db4720 0 1
 // ptradd PTRSUB 148db4720 8 1
 
-void __cdecl Preload_SpaceshipTargetDefStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_SpaceshipTargetDefStream(DBStreamStart streamStart,ulong64 count)
 
 {
   scr_string_t *psVar1;
   char **ppcVar2;
   
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       DB_PatchMem_PushAsset(0x46,varSpaceshipTargetDef);
       Load_Stream(AtStart,varSpaceshipTargetDef,0x88);
       DB_PushStreamPos(8);
@@ -27878,7 +27881,7 @@ void __cdecl Preload_SpaceshipTargetDefStream(DBStreamStart param_1,ulong64 para
 // global marScriptFile 148db45f8 HighGlobal ScriptFile * (8)
 // ptradd PTRSUB 148db4610 16 1
 
-int __cdecl Mark_NativeScriptPatchFilePtrArray(ulong64 param_1)
+int __cdecl Mark_NativeScriptPatchFilePtrArray(ulong64 count)
 
 {
   ScriptFile *pSVar1;
@@ -27891,7 +27894,7 @@ int __cdecl Mark_NativeScriptPatchFilePtrArray(ulong64 param_1)
   pNVar3 = marNativeScriptPatchFile;
   uVar6 = 0;
   ppNVar5 = marNativeScriptPatchFilePtr;
-  if (param_1 != 0) {
+  if (count != 0) {
     do {
       marNativeScriptPatchFile = *ppNVar5;
       marNativeScriptPatchFilePtr = ppNVar5;
@@ -27912,7 +27915,7 @@ int __cdecl Mark_NativeScriptPatchFilePtrArray(ulong64 param_1)
       }
       uVar6 = uVar6 + 1;
       ppNVar5 = ppNVar5 + 1;
-    } while (uVar6 < param_1);
+    } while (uVar6 < count);
   }
   marNativeScriptPatchFile = pNVar3;
   return 1;
@@ -27930,20 +27933,20 @@ int __cdecl Mark_NativeScriptPatchFilePtrArray(ulong64 param_1)
 // ptradd PTRSUB 148db4518 0 1
 // ptradd PTRSUB 148db4518 24 1
 
-void __cdecl Preload_LeaderboardDefStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_LeaderboardDefStream(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
   LbColumnDef *pLVar2;
-  LbColumnDef *pLVar3;
-  longlong lVar4;
+  LbColumnDef *ptr;
+  longlong lVar3;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_leaderboard_db.h"
                        ,0xc33,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     DB_PatchMem_PushAsset(0x33,varLeaderboardDef);
     Load_Stream(AtStart,varLeaderboardDef,0x38);
     DB_PushStreamPos(8);
@@ -27956,18 +27959,18 @@ void __cdecl Preload_LeaderboardDefStream(DBStreamStart param_1,ulong64 param_2)
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
       varLbColumnDef = (LbColumnDef *)g_streamPosGlob.pos;
-      lVar4 = (longlong)varLeaderboardDef->columnCount;
-      Load_Stream(AtStart,g_streamPosGlob.pos,lVar4 * 0x38);
-      pLVar3 = varLbColumnDef;
-      for (; lVar4 != 0; lVar4 = lVar4 + -1) {
-        varLbColumnDef = pLVar3;
-        Load_Stream(NotAtStart,pLVar3,0x38);
+      lVar3 = (longlong)varLeaderboardDef->columnCount;
+      Load_Stream(AtStart,g_streamPosGlob.pos,lVar3 * 0x38);
+      ptr = varLbColumnDef;
+      for (; lVar3 != 0; lVar3 = lVar3 + -1) {
+        varLbColumnDef = ptr;
+        Load_Stream(NotAtStart,ptr,0x38);
         ppcVar1 = varXString;
         varXString = &varLbColumnDef->name;
         Preload_XString(NotAtStart);
         varXString = &varLbColumnDef->statName;
         Preload_XString(NotAtStart);
-        pLVar3 = pLVar3 + 1;
+        ptr = ptr + 1;
         varXString = ppcVar1;
       }
     }
@@ -27985,13 +27988,13 @@ void __cdecl Preload_LeaderboardDefStream(DBStreamStart param_1,ulong64 param_2)
 // global varSpaceshipTargetDef 148db4720 HighGlobal SpaceshipTargetDef * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Preload_SpaceshipTargetDefPtr(DBStreamStart param_1)
+void __cdecl Preload_SpaceshipTargetDefPtr(DBStreamStart streamStart)
 
 {
   SpaceshipTargetDef *pSVar1;
   SpaceshipTargetDef *pSVar2;
   
-  Load_Stream(param_1,varSpaceshipTargetDefPtr,8);
+  Load_Stream(streamStart,varSpaceshipTargetDefPtr,8);
   DB_PushStreamPos(2);
   pSVar1 = *varSpaceshipTargetDefPtr;
   if (pSVar1 != (SpaceshipTargetDef *)0x0) {
@@ -28024,13 +28027,13 @@ LAB_14079940e:
 // global varLeaderboardDef 148db4520 HighGlobal LeaderboardDef * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Preload_LeaderboardDefPtr(DBStreamStart param_1)
+void __cdecl Preload_LeaderboardDefPtr(DBStreamStart streamStart)
 
 {
   LeaderboardDef *pLVar1;
   LeaderboardDef *pLVar2;
   
-  Load_Stream(param_1,varLeaderboardDefPtr,8);
+  Load_Stream(streamStart,varLeaderboardDefPtr,8);
   DB_PushStreamPos(2);
   pLVar1 = *varLeaderboardDefPtr;
   if (pLVar1 != (LeaderboardDef *)0x0) {
@@ -28087,21 +28090,21 @@ LeaderboardDef ** __cdecl AllocPreload_LeaderboardDefPtr(void)
 // global varSpaceshipTargetDef 148db4720 HighGlobal SpaceshipTargetDef * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Preload_SpaceshipTargetDefPtrArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_SpaceshipTargetDefPtrArray(DBStreamStart streamStart,ulong64 count)
 
 {
   SpaceshipTargetDef *pSVar1;
   SpaceshipTargetDef *pSVar2;
-  SpaceshipTargetDef **ppSVar3;
+  SpaceshipTargetDef **ptr;
   
-  Load_Stream(param_1,varSpaceshipTargetDefPtr,param_2 * 8);
-  ppSVar3 = varSpaceshipTargetDefPtr;
+  Load_Stream(streamStart,varSpaceshipTargetDefPtr,count * 8);
+  ptr = varSpaceshipTargetDefPtr;
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
-    varSpaceshipTargetDefPtr = ppSVar3;
-    Load_Stream(NotAtStart,ppSVar3,8);
+    varSpaceshipTargetDefPtr = ptr;
+    Load_Stream(NotAtStart,ptr,8);
     DB_PushStreamPos(2);
     pSVar1 = *varSpaceshipTargetDefPtr;
     if (pSVar1 != (SpaceshipTargetDef *)0x0) {
@@ -28125,8 +28128,8 @@ void __cdecl Preload_SpaceshipTargetDefPtrArray(DBStreamStart param_1,ulong64 pa
     }
 LAB_140799520:
     DB_PopStreamPos();
-    ppSVar3 = ppSVar3 + 1;
-    param_2 = param_2 - 1;
+    ptr = ptr + 1;
+    count = count - 1;
   } while( true );
 }
 
@@ -28136,21 +28139,21 @@ LAB_140799520:
 // global varLeaderboardDef 148db4520 HighGlobal LeaderboardDef * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Preload_LeaderboardDefPtrArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_LeaderboardDefPtrArray(DBStreamStart streamStart,ulong64 count)
 
 {
   LeaderboardDef *pLVar1;
   LeaderboardDef *pLVar2;
-  LeaderboardDef **ppLVar3;
+  LeaderboardDef **ptr;
   
-  Load_Stream(param_1,varLeaderboardDefPtr,param_2 * 8);
-  ppLVar3 = varLeaderboardDefPtr;
+  Load_Stream(streamStart,varLeaderboardDefPtr,count * 8);
+  ptr = varLeaderboardDefPtr;
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
-    varLeaderboardDefPtr = ppLVar3;
-    Load_Stream(NotAtStart,ppLVar3,8);
+    varLeaderboardDefPtr = ptr;
+    Load_Stream(NotAtStart,ptr,8);
     DB_PushStreamPos(2);
     pLVar1 = *varLeaderboardDefPtr;
     if (pLVar1 != (LeaderboardDef *)0x0) {
@@ -28174,8 +28177,8 @@ void __cdecl Preload_LeaderboardDefPtrArray(DBStreamStart param_1,ulong64 param_
     }
 LAB_140793a10:
     DB_PopStreamPos();
-    ppLVar3 = ppLVar3 + 1;
-    param_2 = param_2 - 1;
+    ptr = ptr + 1;
+    count = count - 1;
   } while( true );
 }
 
@@ -28185,19 +28188,19 @@ LAB_140793a10:
 // global varSpaceshipTargetDef 148db4720 HighGlobal SpaceshipTargetDef * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Preload_SpaceshipTargetDefPtrStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_SpaceshipTargetDefPtrStream(DBStreamStart streamStart,ulong64 count)
 
 {
   SpaceshipTargetDef *pSVar1;
   SpaceshipTargetDef *pSVar2;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_bg_spaceshiptarget_db.h"
                        ,0xca5,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     Load_Stream(AtStart,varSpaceshipTargetDefPtr,8);
@@ -28224,7 +28227,7 @@ void __cdecl Preload_SpaceshipTargetDefPtrStream(DBStreamStart param_1,ulong64 p
     }
 LAB_14079967b:
     DB_PopStreamPos();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varSpaceshipTargetDefPtr = (SpaceshipTargetDef **)g_streamPosGlob.pos;
   } while( true );
 }
@@ -28235,19 +28238,19 @@ LAB_14079967b:
 // global varLeaderboardDef 148db4520 HighGlobal LeaderboardDef * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Preload_LeaderboardDefPtrStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_LeaderboardDefPtrStream(DBStreamStart streamStart,ulong64 count)
 
 {
   LeaderboardDef *pLVar1;
   LeaderboardDef *pLVar2;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_leaderboard_db.h"
                        ,0xca6,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     Load_Stream(AtStart,varLeaderboardDefPtr,8);
@@ -28274,7 +28277,7 @@ void __cdecl Preload_LeaderboardDefPtrStream(DBStreamStart param_1,ulong64 param
     }
 LAB_140793b6b:
     DB_PopStreamPos();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varLeaderboardDefPtr = (LeaderboardDef **)g_streamPosGlob.pos;
   } while( true );
 }
@@ -28310,7 +28313,7 @@ int __cdecl Mark_LbColType(void)
 
 // 140780BF0  Mark_LbColTypeArray  (db_generated/load/impl/archive_impl_leaderboard_db.h:3256)
 
-int __cdecl Mark_LbColTypeArray(ulong64 param_1)
+int __cdecl Mark_LbColTypeArray(ulong64 count)
 
 {
   return 1;
@@ -28328,7 +28331,7 @@ int __cdecl Mark_LbAggType(void)
 
 // 140780BD0  Mark_LbAggTypeArray  (db_generated/load/impl/archive_impl_leaderboard_db.h:3285)
 
-int __cdecl Mark_LbAggTypeArray(ulong64 param_1)
+int __cdecl Mark_LbAggTypeArray(ulong64 count)
 
 {
   return 1;
@@ -28346,7 +28349,7 @@ int __cdecl Mark_LbUpdateType(void)
 
 // 140780C30  Mark_LbUpdateTypeArray  (db_generated/load/impl/archive_impl_leaderboard_db.h:3314)
 
-int __cdecl Mark_LbUpdateTypeArray(ulong64 param_1)
+int __cdecl Mark_LbUpdateTypeArray(ulong64 count)
 
 {
   return 1;
@@ -28357,7 +28360,7 @@ int __cdecl Mark_LbUpdateTypeArray(ulong64 param_1)
 // global marscr_string_t 148db2808 HighGlobal scr_string_t * (8)
 // global marEnemySelector 148db4830 HighGlobal EnemySelector * (8)
 
-int __cdecl Mark_EnemySelectorArray(ulong64 param_1)
+int __cdecl Mark_EnemySelectorArray(ulong64 count)
 
 {
   scr_string_t *psVar1;
@@ -28368,7 +28371,7 @@ int __cdecl Mark_EnemySelectorArray(ulong64 param_1)
   psVar1 = marscr_string_t;
   uVar4 = 0;
   pEVar3 = marEnemySelector;
-  if (param_1 != 0) {
+  if (count != 0) {
     do {
       marscr_string_t = &pEVar3->scrName;
       marEnemySelector = pEVar3;
@@ -28379,7 +28382,7 @@ int __cdecl Mark_EnemySelectorArray(ulong64 param_1)
       }
       uVar4 = uVar4 + 1;
       pEVar3 = pEVar3 + 1;
-    } while (uVar4 < param_1);
+    } while (uVar4 < count);
   }
   marscr_string_t = psVar1;
   return 1;
@@ -28447,17 +28450,17 @@ int __cdecl Mark_EnemySelectorPtr(void)
 // global varXString 148db2610 HighGlobal char * * (8)
 // ptradd PTRSUB 148db46c0 0 1
 
-void __cdecl Preload_HudOutlineDefArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_HudOutlineDefArray(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
-  HudOutlineDef *pHVar2;
+  HudOutlineDef *data;
   
-  Load_Stream(param_1,varHudOutlineDef,param_2 * 0x60);
-  pHVar2 = varHudOutlineDef;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varHudOutlineDef = pHVar2;
-    DB_PatchMem_PushAsset(0x45,pHVar2);
+  Load_Stream(streamStart,varHudOutlineDef,count * 0x60);
+  data = varHudOutlineDef;
+  for (; count != 0; count = count - 1) {
+    varHudOutlineDef = data;
+    DB_PatchMem_PushAsset(0x45,data);
     Load_Stream(NotAtStart,varHudOutlineDef,0x60);
     DB_PushStreamPos(8);
     ppcVar1 = varXString;
@@ -28466,7 +28469,7 @@ void __cdecl Preload_HudOutlineDefArray(DBStreamStart param_1,ulong64 param_2)
     varXString = ppcVar1;
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    pHVar2 = pHVar2 + 1;
+    data = data + 1;
   }
   return;
 }
@@ -28478,13 +28481,13 @@ void __cdecl Preload_HudOutlineDefArray(DBStreamStart param_1,ulong64 param_2)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 // ptradd PTRSUB 148db46c0 0 1
 
-void __cdecl Preload_HudOutlineDefStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_HudOutlineDefStream(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
   
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       DB_PatchMem_PushAsset(0x45,varHudOutlineDef);
       Load_Stream(AtStart,varHudOutlineDef,0x60);
       DB_PushStreamPos(8);
@@ -28510,7 +28513,7 @@ void __cdecl Preload_HudOutlineDefStream(DBStreamStart param_1,ulong64 param_2)
 // global marscr_string_t 148db2808 HighGlobal scr_string_t * (8)
 // ptradd PTRSUB 148db4830 8 1
 
-int __cdecl Mark_EnemySelectorPtrArray(ulong64 param_1)
+int __cdecl Mark_EnemySelectorPtrArray(ulong64 count)
 
 {
   scr_string_t *psVar1;
@@ -28522,7 +28525,7 @@ int __cdecl Mark_EnemySelectorPtrArray(ulong64 param_1)
   pEVar2 = marEnemySelector;
   uVar4 = 0;
   ppEVar5 = marEnemySelectorPtr;
-  if (param_1 != 0) {
+  if (count != 0) {
     do {
       marEnemySelector = *ppEVar5;
       marEnemySelectorPtr = ppEVar5;
@@ -28539,7 +28542,7 @@ int __cdecl Mark_EnemySelectorPtrArray(ulong64 param_1)
       }
       uVar4 = uVar4 + 1;
       ppEVar5 = ppEVar5 + 1;
-    } while (uVar4 < param_1);
+    } while (uVar4 < count);
   }
   marEnemySelector = pEVar2;
   return 1;
@@ -28551,13 +28554,13 @@ int __cdecl Mark_EnemySelectorPtrArray(ulong64 param_1)
 // global varHudOutlineDef 148db46c0 HighGlobal HudOutlineDef * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Preload_HudOutlineDefPtr(DBStreamStart param_1)
+void __cdecl Preload_HudOutlineDefPtr(DBStreamStart streamStart)
 
 {
   HudOutlineDef *pHVar1;
   HudOutlineDef *pHVar2;
   
-  Load_Stream(param_1,varHudOutlineDefPtr,8);
+  Load_Stream(streamStart,varHudOutlineDefPtr,8);
   DB_PushStreamPos(2);
   pHVar1 = *varHudOutlineDefPtr;
   if (pHVar1 != (HudOutlineDef *)0x0) {
@@ -28604,22 +28607,22 @@ HudOutlineDef ** __cdecl AllocPreload_HudOutlineDefPtr(void)
 // global varXString 148db2610 HighGlobal char * * (8)
 // ptradd PTRSUB 148db46c0 0 1
 
-void __cdecl Preload_HudOutlineDefPtrArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_HudOutlineDefPtrArray(DBStreamStart streamStart,ulong64 count)
 
 {
   HudOutlineDef *pHVar1;
   char **ppcVar2;
   HudOutlineDef *pHVar3;
-  HudOutlineDef **ppHVar4;
+  HudOutlineDef **ptr;
   
-  Load_Stream(param_1,varHudOutlineDefPtr,param_2 * 8);
-  ppHVar4 = varHudOutlineDefPtr;
+  Load_Stream(streamStart,varHudOutlineDefPtr,count * 8);
+  ptr = varHudOutlineDefPtr;
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
-    varHudOutlineDefPtr = ppHVar4;
-    Load_Stream(NotAtStart,ppHVar4,8);
+    varHudOutlineDefPtr = ptr;
+    Load_Stream(NotAtStart,ptr,8);
     DB_PushStreamPos(2);
     pHVar1 = *varHudOutlineDefPtr;
     if (pHVar1 != (HudOutlineDef *)0x0) {
@@ -28651,8 +28654,8 @@ void __cdecl Preload_HudOutlineDefPtrArray(DBStreamStart param_1,ulong64 param_2
     }
 LAB_140792a45:
     DB_PopStreamPos();
-    ppHVar4 = ppHVar4 + 1;
-    param_2 = param_2 - 1;
+    ptr = ptr + 1;
+    count = count - 1;
   } while( true );
 }
 
@@ -28664,20 +28667,20 @@ LAB_140792a45:
 // global varXString 148db2610 HighGlobal char * * (8)
 // ptradd PTRSUB 148db46c0 0 1
 
-void __cdecl Preload_HudOutlineDefPtrStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_HudOutlineDefPtrStream(DBStreamStart streamStart,ulong64 count)
 
 {
   HudOutlineDef *pHVar1;
   char **ppcVar2;
   HudOutlineDef *pHVar3;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_bg_hudoutline_db.h"
                        ,0xdac,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     Load_Stream(AtStart,varHudOutlineDefPtr,8);
@@ -28712,7 +28715,7 @@ void __cdecl Preload_HudOutlineDefPtrStream(DBStreamStart param_1,ulong64 param_
     }
 LAB_140792c20:
     DB_PopStreamPos();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varHudOutlineDefPtr = (HudOutlineDef **)g_streamPosGlob.pos;
   } while( true );
 }
@@ -28731,7 +28734,7 @@ int __cdecl Mark_HudOutlineDef(void)
 // global marscr_string_t 148db2808 HighGlobal scr_string_t * (8)
 // global marCoverSelector 148db4810 HighGlobal CoverSelector * (8)
 
-int __cdecl Mark_CoverSelectorArray(ulong64 param_1)
+int __cdecl Mark_CoverSelectorArray(ulong64 count)
 
 {
   scr_string_t *psVar1;
@@ -28742,7 +28745,7 @@ int __cdecl Mark_CoverSelectorArray(ulong64 param_1)
   psVar1 = marscr_string_t;
   uVar4 = 0;
   pCVar3 = marCoverSelector;
-  if (param_1 != 0) {
+  if (count != 0) {
     do {
       marscr_string_t = &pCVar3->scrName;
       marCoverSelector = pCVar3;
@@ -28753,7 +28756,7 @@ int __cdecl Mark_CoverSelectorArray(ulong64 param_1)
       }
       uVar4 = uVar4 + 1;
       pCVar3 = pCVar3 + 1;
-    } while (uVar4 < param_1);
+    } while (uVar4 < count);
   }
   marscr_string_t = psVar1;
   return 1;
@@ -28797,7 +28800,7 @@ int __cdecl Mark_CoverSelectorPtr(void)
 
 // 140780C10  Mark_LbColumnDefArray  (db_generated/load/impl/archive_impl_leaderboard_db.h:3562)
 
-int __cdecl Mark_LbColumnDefArray(ulong64 param_1)
+int __cdecl Mark_LbColumnDefArray(ulong64 count)
 
 {
   return 1;
@@ -28819,7 +28822,7 @@ int __cdecl Mark_LeaderboardDef(void)
 // global marscr_string_t 148db2808 HighGlobal scr_string_t * (8)
 // ptradd PTRSUB 148db4810 8 1
 
-int __cdecl Mark_CoverSelectorPtrArray(ulong64 param_1)
+int __cdecl Mark_CoverSelectorPtrArray(ulong64 count)
 
 {
   scr_string_t *psVar1;
@@ -28831,7 +28834,7 @@ int __cdecl Mark_CoverSelectorPtrArray(ulong64 param_1)
   pCVar2 = marCoverSelector;
   uVar4 = 0;
   ppCVar5 = marCoverSelectorPtr;
-  if (param_1 != 0) {
+  if (count != 0) {
     do {
       marCoverSelector = *ppCVar5;
       marCoverSelectorPtr = ppCVar5;
@@ -28848,7 +28851,7 @@ int __cdecl Mark_CoverSelectorPtrArray(ulong64 param_1)
       }
       uVar4 = uVar4 + 1;
       ppCVar5 = ppCVar5 + 1;
-    } while (uVar4 < param_1);
+    } while (uVar4 < count);
   }
   marCoverSelector = pCVar2;
   return 1;
@@ -28857,7 +28860,7 @@ int __cdecl Mark_CoverSelectorPtrArray(ulong64 param_1)
 
 // 140780C70  Mark_LeaderboardDefArray  (db_generated/load/impl/archive_impl_leaderboard_db.h:3833)
 
-int __cdecl Mark_LeaderboardDefArray(ulong64 param_1)
+int __cdecl Mark_LeaderboardDefArray(ulong64 count)
 
 {
   return 1;
@@ -28893,7 +28896,7 @@ int __cdecl Mark_LeaderboardDefPtr(void)
 // global marLeaderboardDef 148db4550 HighGlobal LeaderboardDef * (8)
 // global marLeaderboardDefPtr 148db4558 HighGlobal LeaderboardDef * * (8)
 
-int __cdecl Mark_LeaderboardDefPtrArray(ulong64 param_1)
+int __cdecl Mark_LeaderboardDefPtrArray(ulong64 count)
 
 {
   LeaderboardDef *pLVar1;
@@ -28904,7 +28907,7 @@ int __cdecl Mark_LeaderboardDefPtrArray(ulong64 param_1)
   pLVar1 = marLeaderboardDef;
   uVar4 = 0;
   ppLVar3 = marLeaderboardDefPtr;
-  if (param_1 != 0) {
+  if (count != 0) {
     do {
       marLeaderboardDef = *ppLVar3;
       marLeaderboardDefPtr = ppLVar3;
@@ -28916,7 +28919,7 @@ int __cdecl Mark_LeaderboardDefPtrArray(ulong64 param_1)
       }
       uVar4 = uVar4 + 1;
       ppLVar3 = ppLVar3 + 1;
-    } while (uVar4 < param_1);
+    } while (uVar4 < count);
   }
   marLeaderboardDef = pLVar1;
   return 1;
@@ -28927,7 +28930,7 @@ int __cdecl Mark_LeaderboardDefPtrArray(ulong64 param_1)
 // global marscr_string_t 148db2808 HighGlobal scr_string_t * (8)
 // global marSpaceshipTargetDef 148db4730 HighGlobal SpaceshipTargetDef * (8)
 
-int __cdecl Mark_SpaceshipTargetDefArray(ulong64 param_1)
+int __cdecl Mark_SpaceshipTargetDefArray(ulong64 count)
 
 {
   scr_string_t *psVar1;
@@ -28938,7 +28941,7 @@ int __cdecl Mark_SpaceshipTargetDefArray(ulong64 param_1)
   psVar1 = marscr_string_t;
   uVar4 = 0;
   pSVar3 = marSpaceshipTargetDef;
-  if (param_1 != 0) {
+  if (count != 0) {
     do {
       marscr_string_t = &pSVar3->targetTag;
       marSpaceshipTargetDef = pSVar3;
@@ -28949,7 +28952,7 @@ int __cdecl Mark_SpaceshipTargetDefArray(ulong64 param_1)
       }
       uVar4 = uVar4 + 1;
       pSVar3 = pSVar3 + 1;
-    } while (uVar4 < param_1);
+    } while (uVar4 < count);
   }
   marscr_string_t = psVar1;
   return 1;
@@ -28998,7 +29001,7 @@ int __cdecl Mark_SpaceshipTargetDefPtr(void)
 // global marscr_string_t 148db2808 HighGlobal scr_string_t * (8)
 // ptradd PTRSUB 148db4730 8 1
 
-int __cdecl Mark_SpaceshipTargetDefPtrArray(ulong64 param_1)
+int __cdecl Mark_SpaceshipTargetDefPtrArray(ulong64 count)
 
 {
   scr_string_t *psVar1;
@@ -29010,7 +29013,7 @@ int __cdecl Mark_SpaceshipTargetDefPtrArray(ulong64 param_1)
   pSVar2 = marSpaceshipTargetDef;
   uVar4 = 0;
   ppSVar5 = marSpaceshipTargetDefPtr;
-  if (param_1 != 0) {
+  if (count != 0) {
     do {
       marSpaceshipTargetDef = *ppSVar5;
       marSpaceshipTargetDefPtr = ppSVar5;
@@ -29028,7 +29031,7 @@ int __cdecl Mark_SpaceshipTargetDefPtrArray(ulong64 param_1)
       }
       uVar4 = uVar4 + 1;
       ppSVar5 = ppSVar5 + 1;
-    } while (uVar4 < param_1);
+    } while (uVar4 < count);
   }
   marSpaceshipTargetDef = pSVar2;
   return 1;
@@ -29037,7 +29040,7 @@ int __cdecl Mark_SpaceshipTargetDefPtrArray(ulong64 param_1)
 
 // 140780A60  Mark_HudOutlineDefArray  (db_generated/load/impl/archive_impl_bg_hudoutline_db.h:4237)
 
-int __cdecl Mark_HudOutlineDefArray(ulong64 param_1)
+int __cdecl Mark_HudOutlineDefArray(ulong64 count)
 
 {
   return 1;
@@ -29073,7 +29076,7 @@ int __cdecl Mark_HudOutlineDefPtr(void)
 // global marHudOutlineDef 148db46d0 HighGlobal HudOutlineDef * (8)
 // global marHudOutlineDefPtr 148db46d8 HighGlobal HudOutlineDef * * (8)
 
-int __cdecl Mark_HudOutlineDefPtrArray(ulong64 param_1)
+int __cdecl Mark_HudOutlineDefPtrArray(ulong64 count)
 
 {
   HudOutlineDef *pHVar1;
@@ -29084,7 +29087,7 @@ int __cdecl Mark_HudOutlineDefPtrArray(ulong64 param_1)
   pHVar1 = marHudOutlineDef;
   uVar4 = 0;
   ppHVar3 = marHudOutlineDefPtr;
-  if (param_1 != 0) {
+  if (count != 0) {
     do {
       marHudOutlineDef = *ppHVar3;
       marHudOutlineDefPtr = ppHVar3;
@@ -29096,7 +29099,7 @@ int __cdecl Mark_HudOutlineDefPtrArray(ulong64 param_1)
       }
       uVar4 = uVar4 + 1;
       ppHVar3 = ppHVar3 + 1;
-    } while (uVar4 < param_1);
+    } while (uVar4 < count);
   }
   marHudOutlineDef = pHVar1;
   return 1;

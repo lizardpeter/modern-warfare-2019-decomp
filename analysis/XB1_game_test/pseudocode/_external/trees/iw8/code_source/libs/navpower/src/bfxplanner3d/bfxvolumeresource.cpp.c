@@ -24,25 +24,25 @@ void __cdecl bfx::_dynamic_initializer_for__g_drawVolumePtrsRestore__(void)
 // global MEM_BFXPLANNER3D 1564a52ec HighGlobal bfxMemTag (4)
 
 Volume * __thiscall
-bfx::Volume::Volume(Volume *this,VolumeGraph *param_1,VolumeResource *param_2,uint param_3)
+bfx::Volume::Volume(Volume *this,VolumeGraph *pParentGraph,VolumeResource *pRes,uint volumeIndex)
 
 {
   float fVar1;
   
-  this->m_pParentGraph = param_1;
+  this->m_pParentGraph = pParentGraph;
   this->_padding_ = (longlong)vftable;
   this->_padding_ = 0;
-  this->m_pRes = param_2;
-  this->m_volumeIndex = param_3;
-  fVar1 = (param_2->m_centroid).m_y;
-  (this->m_centroid).m_x = (param_2->m_centroid).m_x;
+  this->m_pRes = pRes;
+  this->m_volumeIndex = volumeIndex;
+  fVar1 = (pRes->m_centroid).m_y;
+  (this->m_centroid).m_x = (pRes->m_centroid).m_x;
   (this->m_centroid).m_y = fVar1;
-  (this->m_centroid).m_z = (param_2->m_centroid).m_z;
-  this->m_radius = param_2->m_radius;
+  (this->m_centroid).m_z = (pRes->m_centroid).m_z;
+  this->m_radius = pRes->m_radius;
   this->m_islandID = -1;
-  this->m_volumeUsageFlags = param_2->m_volumeUsageFlags;
-  this->m_penaltyMult = param_2->m_penaltyMult;
-  this->m_userData = param_2->m_userData;
+  this->m_volumeUsageFlags = pRes->m_volumeUsageFlags;
+  this->m_penaltyMult = pRes->m_penaltyMult;
+  this->m_userData = pRes->m_userData;
   (this->m_portals).m_flags = MEM_BFXPLANNER3D & __MEM_TAG_MAX;
   (this->m_portals).m_data = (PortalRecord *)0x0;
   (this->m_portals).m_size = 0;
@@ -68,14 +68,14 @@ void __thiscall bfx::Volume::~Volume(Volume *this)
 // global g_pCurInstance 1564a4080 HighGlobal SystemInstance * (8)
 // ptradd PTRSUB 1564a4080 24 1
 
-void __cdecl bfx::Volume::operator_delete(void *param_1)
+void __cdecl bfx::Volume::operator_delete(void *pMem)
 
 {
   longlong lVar1;
   
   lVar1 = g_pCurInstance->m_pComponentManager->m_components[2][6]._padding_;
-  *(undefined8 *)param_1 = *(undefined8 *)(lVar1 + 0x18);
-  *(void **)(lVar1 + 0x18) = param_1;
+  *(undefined8 *)pMem = *(undefined8 *)(lVar1 + 0x18);
+  *(void **)(lVar1 + 0x18) = pMem;
   return;
 }
 
@@ -158,7 +158,7 @@ void __thiscall bfx::Volume::InitPortalsFromResourceIndices(Volume *this)
 
 // 142AB28A0  AddPortalRecord  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner3d/bfxvolumeresource.cpp:76)
 
-void __thiscall bfx::Volume::AddPortalRecord(Volume *this,Portal *param_1,uint param_2)
+void __thiscall bfx::Volume::AddPortalRecord(Volume *this,Portal *pPortal,uint planeIndex)
 
 {
   int *piVar1;
@@ -179,8 +179,8 @@ void __thiscall bfx::Volume::AddPortalRecord(Volume *this,Portal *param_1,uint p
   }
   pPVar3 = (this->m_portals).m_data + iVar4;
   if (pPVar3 != (PortalRecord *)0x0) {
-    pPVar3->m_pPortal = param_1;
-    *(ulonglong *)&pPVar3->m_planeIndex = CONCAT44(uStack_c,param_2);
+    pPVar3->m_pPortal = pPortal;
+    *(ulonglong *)&pPVar3->m_planeIndex = CONCAT44(uStack_c,planeIndex);
   }
   piVar1 = &(this->m_portals).m_size;
   *piVar1 = *piVar1 + 1;
@@ -190,7 +190,7 @@ void __thiscall bfx::Volume::AddPortalRecord(Volume *this,Portal *param_1,uint p
 
 // 142AB8000  RemovePortalRecord  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner3d/bfxvolumeresource.cpp:83)
 
-void __thiscall bfx::Volume::RemovePortalRecord(Volume *this,Portal *param_1)
+void __thiscall bfx::Volume::RemovePortalRecord(Volume *this,Portal *pPortal)
 
 {
   int iVar1;
@@ -203,7 +203,7 @@ void __thiscall bfx::Volume::RemovePortalRecord(Volume *this,Portal *param_1)
   iVar1 = 0;
   if (0 < iVar3) {
     pPVar4 = (this->m_portals).m_data;
-    while (pPVar5 = pPVar4 + iVar1, pPVar5->m_pPortal != param_1) {
+    while (pPVar5 = pPVar4 + iVar1, pPVar5->m_pPortal != pPortal) {
       iVar1 = iVar1 + 1;
       if (iVar3 <= iVar1) {
         return;
@@ -229,43 +229,43 @@ void __thiscall bfx::Volume::RemovePortalRecord(Volume *this,Portal *param_1)
 
 // 142AB7500  GetPortalsBetweenGraphs  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner3d/bfxvolumeresource.cpp:98)
 
-void __thiscall bfx::Volume::GetPortalsBetweenGraphs(Volume *this,Array<bfx::Portal_*> *param_1)
+void __thiscall bfx::Volume::GetPortalsBetweenGraphs(Volume *this,Array<bfx::Portal_*> *portalsOut)
 
 {
   int iVar1;
   Portal *pPVar2;
   Portal **ppPVar3;
-  int iVar4;
-  Portal **ppPVar5;
-  int iVar6;
+  int size;
+  Portal **ppPVar4;
+  int iVar5;
   
-  iVar6 = 0;
+  iVar5 = 0;
   if (0 < (this->m_portals).m_size) {
     do {
-      pPVar2 = (this->m_portals).m_data[iVar6].m_pPortal;
+      pPVar2 = (this->m_portals).m_data[iVar5].m_pPortal;
       if (pPVar2->m_pVolume1->m_pParentGraph != pPVar2->m_pVolume0->m_pParentGraph) {
-        ppPVar3 = param_1->m_data;
-        ppPVar5 = ppPVar3 + param_1->m_size;
-        for (; ppPVar3 != ppPVar5; ppPVar3 = ppPVar3 + 1) {
+        ppPVar3 = portalsOut->m_data;
+        ppPVar4 = ppPVar3 + portalsOut->m_size;
+        for (; ppPVar3 != ppPVar4; ppPVar3 = ppPVar3 + 1) {
           if (*ppPVar3 == pPVar2) goto LAB_142ab75a0;
         }
-        iVar1 = param_1->m_cap;
-        if (iVar1 == param_1->m_size) {
-          iVar4 = iVar1 * 2;
+        iVar1 = portalsOut->m_cap;
+        if (iVar1 == portalsOut->m_size) {
+          size = iVar1 * 2;
           if (iVar1 == 0) {
-            iVar4 = 1;
+            size = 1;
           }
-          Array<bfx::Portal_*>::expand_cap(param_1,iVar4);
-          ppPVar5 = param_1->m_data + param_1->m_size;
+          Array<bfx::Portal_*>::expand_cap(portalsOut,size);
+          ppPVar4 = portalsOut->m_data + portalsOut->m_size;
         }
-        if (ppPVar5 != (Portal **)0x0) {
-          *ppPVar5 = pPVar2;
+        if (ppPVar4 != (Portal **)0x0) {
+          *ppPVar4 = pPVar2;
         }
-        param_1->m_size = param_1->m_size + 1;
+        portalsOut->m_size = portalsOut->m_size + 1;
       }
 LAB_142ab75a0:
-      iVar6 = iVar6 + 1;
-    } while (iVar6 < (this->m_portals).m_size);
+      iVar5 = iVar5 + 1;
+    } while (iVar5 < (this->m_portals).m_size);
   }
   return;
 }
@@ -303,7 +303,7 @@ Space * __thiscall bfx::Volume::GetSpace(Volume *this)
 // global g_pCurInstance 1564a4080 HighGlobal SystemInstance * (8)
 // ptradd PTRSUB 1564a4080 8 1
 
-void __thiscall bfx::Volume::SetVolumeUsageFlags(Volume *this,uint param_1)
+void __thiscall bfx::Volume::SetVolumeUsageFlags(Volume *this,uint volumeUsageFlags)
 
 {
   int iVar1;
@@ -312,15 +312,15 @@ void __thiscall bfx::Volume::SetVolumeUsageFlags(Volume *this,uint param_1)
   MemoryManager *this_01;
   int iVar3;
   Planner3D *pPVar4;
-  Volume *pVVar5;
-  Volume **ppVVar6;
-  uint uVar7;
-  Volume *pVVar8;
-  Volume *pVVar9;
-  ulonglong uVar10;
+  Volume *pStartVolume;
+  Volume **ptr;
+  uint uVar5;
+  Volume *pVVar6;
+  Volume *pVVar7;
+  ulonglong uVar8;
   Array<bfx::Volume_*> local_28;
   
-  if (this->m_volumeUsageFlags != param_1) {
+  if (this->m_volumeUsageFlags != volumeUsageFlags) {
     pPVar4 = GetPlanner3D(this->m_pParentGraph->m_pSpace);
     iVar1 = (this->m_portals).m_size;
     this_00 = pPVar4->m_pIslandGraph;
@@ -332,55 +332,55 @@ void __thiscall bfx::Volume::SetVolumeUsageFlags(Volume *this,uint param_1)
     }
     else {
       local_28.m_flags = (uint)(byte)(undefined1)MEM_BFXPLANNER3D;
-      pVVar9 = (Volume *)0x0;
+      pVVar7 = (Volume *)0x0;
       local_28.m_data = (Volume **)0x0;
       local_28.m_size = 0;
       local_28.m_cap = 0;
       Island3DGraph::RemoveIsland(this_00,this,&local_28);
-      pVVar8 = pVVar9;
+      pVVar6 = pVVar7;
       if (0 < (this->m_portals).m_size) {
         do {
-          pPVar2 = (this->m_portals).m_data[(int)pVVar8].m_pPortal;
+          pPVar2 = (this->m_portals).m_data[(int)pVVar6].m_pPortal;
           if (this == pPVar2->m_pVolume0) {
-            pVVar5 = pPVar2->m_pVolume1;
+            pStartVolume = pPVar2->m_pVolume1;
           }
           else {
-            pVVar5 = pVVar9;
+            pStartVolume = pVVar7;
             if (this == pPVar2->m_pVolume1) {
-              pVVar5 = pPVar2->m_pVolume0;
+              pStartVolume = pPVar2->m_pVolume0;
             }
           }
-          if (pVVar5->m_islandID != -1) {
-            Island3DGraph::RemoveIsland(this_00,pVVar5,&local_28);
+          if (pStartVolume->m_islandID != -1) {
+            Island3DGraph::RemoveIsland(this_00,pStartVolume,&local_28);
           }
-          uVar7 = (int)pVVar8 + 1;
-          pVVar8 = (Volume *)(ulonglong)uVar7;
-        } while ((int)uVar7 < (this->m_portals).m_size);
+          uVar5 = (int)pVVar6 + 1;
+          pVVar6 = (Volume *)(ulonglong)uVar5;
+        } while ((int)uVar5 < (this->m_portals).m_size);
       }
-      this->m_volumeUsageFlags = param_1;
+      this->m_volumeUsageFlags = volumeUsageFlags;
       pPVar4 = GetPlanner3D(this->m_pParentGraph->m_pSpace);
       pPVar4->m_volumeModificationTimeStamp = pPVar4->m_volumeModificationTimeStamp + 1;
-      uVar10 = local_28._8_8_ & 0xffffffff;
-      ppVVar6 = local_28.m_data;
+      uVar8 = local_28._8_8_ & 0xffffffff;
+      ptr = local_28.m_data;
       if (0 < local_28.m_size) {
         do {
-          if (ppVVar6[(int)pVVar9]->m_islandID == -1) {
-            Island3DGraph::CreateIsland(this_00,ppVVar6[(int)pVVar9]);
-            uVar10 = local_28._8_8_ & 0xffffffff;
-            ppVVar6 = local_28.m_data;
+          if (ptr[(int)pVVar7]->m_islandID == -1) {
+            Island3DGraph::CreateIsland(this_00,ptr[(int)pVVar7]);
+            uVar8 = local_28._8_8_ & 0xffffffff;
+            ptr = local_28.m_data;
           }
-          uVar7 = (int)pVVar9 + 1;
-          pVVar9 = (Volume *)(ulonglong)uVar7;
-        } while ((int)uVar7 < (int)uVar10);
+          uVar5 = (int)pVVar7 + 1;
+          pVVar7 = (Volume *)(ulonglong)uVar5;
+        } while ((int)uVar5 < (int)uVar8);
       }
       local_28._8_8_ = local_28._8_8_ & 0xffffffff00000000;
-      if ((ppVVar6 != (Volume **)0x0) && ((local_28.m_flags >> 8 & 1) == 0)) {
+      if ((ptr != (Volume **)0x0) && ((local_28.m_flags >> 8 & 1) == 0)) {
         this_01 = g_pCurInstance->m_pMemoryManager;
         if (this_01->m_debugFlags == 0) {
           (**(code **)((longlong)*this_01->m_pCustomAllocator + 0x10))();
         }
         else {
-          MemoryManager::Free(this_01,ppVVar6);
+          MemoryManager::Free(this_01,ptr);
         }
       }
     }
@@ -391,14 +391,14 @@ void __thiscall bfx::Volume::SetVolumeUsageFlags(Volume *this,uint param_1)
 
 // 142AB11A0  Swap<bfx::PlaneMetric>  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:153)
 
-void __cdecl bfx::Swap<bfx::PlaneMetric>(PlaneMetric *param_1,PlaneMetric *param_2)
+void __cdecl bfx::Swap<bfx::PlaneMetric>(PlaneMetric *a,PlaneMetric *b)
 
 {
   PlaneMetric PVar1;
   
-  PVar1 = *param_1;
-  *param_1 = *param_2;
-  *param_2 = PVar1;
+  PVar1 = *a;
+  *a = *b;
+  *b = PVar1;
   return;
 }
 
@@ -407,18 +407,18 @@ void __cdecl bfx::Swap<bfx::PlaneMetric>(PlaneMetric *param_1,PlaneMetric *param
 // global g_pCurInstance 1564a4080 HighGlobal SystemInstance * (8)
 // ptradd PTRSUB 1564a4080 24 1
 
-void __thiscall bfx::Volume::SetPenaltyMult(Volume *this,float param_1)
+void __thiscall bfx::Volume::SetPenaltyMult(Volume *this,float penaltyMult)
 
 {
   undefined1 auVar1 [16];
   undefined1 in_register_00001244 [12];
   float fVar2;
   
-  if (param_1 != this->m_penaltyMult) {
+  if (penaltyMult != this->m_penaltyMult) {
     fVar2 = *(float *)&g_pCurInstance->m_pComponentManager->m_components[2][2]._padding_;
-    if (0.0 <= fVar2 - param_1) {
+    if (0.0 <= fVar2 - penaltyMult) {
       auVar1._4_12_ = in_register_00001244;
-      auVar1._0_4_ = param_1;
+      auVar1._0_4_ = penaltyMult;
       auVar1 = vmaxss_avx(auVar1,ZEXT416(0x3f800000));
       fVar2 = auVar1._0_4_;
     }
@@ -430,7 +430,7 @@ void __thiscall bfx::Volume::SetPenaltyMult(Volume *this,float param_1)
 
 // 142AB7BD0  IsPosInside  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner3d/bfxvolumeresource.cpp:192)
 
-bool __thiscall bfx::Volume::IsPosInside(Volume *this,Vec3 *param_1)
+bool __thiscall bfx::Volume::IsPosInside(Volume *this,Vec3 *pos)
 
 {
   VolumeResource *pVVar1;
@@ -441,10 +441,9 @@ bool __thiscall bfx::Volume::IsPosInside(Volume *this,Vec3 *param_1)
   uVar3 = 0;
   if (pVVar1->m_numPlanes != 0) {
     do {
-      if (0.0 < (param_1->m_y * pVVar1->m_planes[uVar3].m_normal.m_y +
-                 param_1->m_x * pVVar1->m_planes[uVar3].m_normal.m_x +
-                param_1->m_z * pVVar1->m_planes[uVar3].m_normal.m_z) - pVVar1->m_planes[uVar3].m_d)
-      {
+      if (0.0 < (pos->m_y * pVVar1->m_planes[uVar3].m_normal.m_y +
+                 pos->m_x * pVVar1->m_planes[uVar3].m_normal.m_x +
+                pos->m_z * pVVar1->m_planes[uVar3].m_normal.m_z) - pVVar1->m_planes[uVar3].m_d) {
         return false;
       }
       uVar2 = (int)uVar3 + 1;
@@ -467,46 +466,46 @@ bfx::Volume::GetClosestPos(Volume *this,Vec3 *__return_storage_ptr__,Vec3 *param
 
 {
   Plane PVar1;
-  uint uVar2;
-  VolumeResource *pVVar3;
-  undefined8 uVar4;
-  MemoryManager *pMVar5;
+  uint size;
+  VolumeResource *pVVar2;
+  undefined8 uVar3;
+  MemoryManager *pMVar4;
+  undefined1 auVar5 [16];
   undefined1 auVar6 [16];
-  undefined1 auVar7 [16];
-  float fVar8;
-  Plane *pPVar9;
-  longlong lVar10;
+  float fVar7;
+  Plane *ptr;
+  longlong lVar8;
+  uint uVar9;
+  float *pfVar10;
   uint uVar11;
-  float *pfVar12;
-  uint uVar13;
-  longlong lVar14;
+  longlong lVar12;
+  Plane *pPVar13;
+  Plane *pPVar14;
   Plane *pPVar15;
-  Plane *pPVar16;
-  Plane *pPVar17;
-  int iVar18;
-  ulonglong uVar19;
-  uint uVar20;
-  uint uVar21;
-  ulonglong uVar22;
+  int iVar16;
+  ulonglong uVar17;
+  uint uVar18;
+  uint uVar19;
+  ulonglong uVar20;
+  ulonglong uVar21;
+  uint uVar22;
   ulonglong uVar23;
-  uint uVar24;
-  ulonglong uVar25;
-  bool bVar26;
+  bool bVar24;
+  float fVar25;
+  undefined1 auVar26 [64];
   float fVar27;
-  undefined1 auVar28 [64];
+  float fVar28;
   float fVar29;
-  float fVar30;
-  float fVar31;
   undefined1 in_ZMM11 [64];
+  undefined1 auVar30 [64];
+  float fVar31;
+  undefined1 in_ZMM12 [64];
   undefined1 auVar32 [64];
   float fVar33;
-  undefined1 in_ZMM12 [64];
-  undefined1 auVar34 [64];
-  float fVar35;
   undefined1 in_ZMM13 [64];
-  undefined1 auVar36 [64];
-  undefined1 auVar37 [16];
-  float fVar38;
+  undefined1 auVar34 [64];
+  undefined1 auVar35 [16];
+  float fVar36;
   void *local_res20;
   Vec3 local_148;
   Vec3 local_138 [2];
@@ -517,358 +516,357 @@ bfx::Volume::GetClosestPos(Volume *this,Vec3 *__return_storage_ptr__,Vec3 *param
   undefined1 local_b8 [16];
   undefined1 local_a8 [16];
   
-  uVar25 = 0;
+  uVar23 = 0;
   local_res20 = (void *)0x0;
-  uVar2 = this->m_pRes->m_numPlanes;
-  uVar23 = (ulonglong)(int)uVar2;
-  if (0 < (int)uVar2) {
+  size = this->m_pRes->m_numPlanes;
+  uVar21 = (ulonglong)(int)size;
+  if (0 < (int)size) {
     local_res20 = MemoryManager::MallocWrapper
-                            (g_pCurInstance->m_pMemoryManager,uVar23 << 3,
+                            (g_pCurInstance->m_pMemoryManager,uVar21 << 3,
                              (uint)(byte)(undefined1)MEM_BFXPLANNER3D);
   }
-  uVar19 = uVar25;
-  if (3 < uVar2) {
-    uVar22 = uVar25;
+  uVar17 = uVar23;
+  if (3 < size) {
+    uVar20 = uVar23;
     do {
-      pVVar3 = this->m_pRes;
-      iVar18 = (int)uVar19;
-      lVar14 = (longlong)iVar18;
-      fVar31 = *(float *)((longlong)&pVVar3->m_planes[0].m_normal.m_y + uVar22);
-      fVar29 = param_1->m_y;
-      fVar38 = *(float *)((longlong)&pVVar3->m_planes[0].m_normal.m_x + uVar22);
-      fVar30 = param_1->m_x;
-      fVar27 = *(float *)((longlong)&pVVar3->m_planes[0].m_normal.m_z + uVar22);
-      fVar33 = param_1->m_z;
-      fVar35 = *(float *)((longlong)&pVVar3->m_planes[0].m_d + uVar22);
-      *(int *)((longlong)local_res20 + lVar14 * 8 + 4) = iVar18;
-      *(float *)((longlong)local_res20 + lVar14 * 8) =
-           (fVar31 * fVar29 + fVar38 * fVar30 + fVar27 * fVar33) - fVar35;
-      pVVar3 = this->m_pRes;
-      uVar19 = (ulonglong)(iVar18 + 4U);
-      fVar31 = *(float *)((longlong)&pVVar3->m_planes[1].m_normal.m_y + uVar22);
-      fVar29 = *(float *)((longlong)&pVVar3->m_planes[1].m_normal.m_x + uVar22);
-      fVar38 = param_1->m_y;
-      fVar30 = *(float *)((longlong)&pVVar3->m_planes[1].m_normal.m_z + uVar22);
-      fVar27 = param_1->m_x;
-      fVar33 = param_1->m_z;
-      fVar35 = *(float *)((longlong)&pVVar3->m_planes[1].m_d + uVar22);
-      *(int *)((longlong)local_res20 + lVar14 * 8 + 0xc) = iVar18 + 1;
-      *(float *)((longlong)local_res20 + lVar14 * 8 + 8) =
-           (fVar31 * fVar38 + fVar29 * fVar27 + fVar30 * fVar33) - fVar35;
-      pVVar3 = this->m_pRes;
-      fVar31 = *(float *)((longlong)&pVVar3->m_planes[2].m_normal.m_y + uVar22);
-      fVar29 = *(float *)((longlong)&pVVar3->m_planes[2].m_normal.m_x + uVar22);
-      fVar38 = param_1->m_y;
-      fVar30 = *(float *)((longlong)&pVVar3->m_planes[2].m_normal.m_z + uVar22);
-      fVar27 = param_1->m_x;
-      fVar33 = param_1->m_z;
-      fVar35 = *(float *)((longlong)&pVVar3->m_planes[2].m_d + uVar22);
-      *(int *)((longlong)local_res20 + lVar14 * 8 + 0x14) = iVar18 + 2;
-      *(float *)((longlong)local_res20 + lVar14 * 8 + 0x10) =
-           (fVar31 * fVar38 + fVar29 * fVar27 + fVar30 * fVar33) - fVar35;
-      pVVar3 = this->m_pRes;
-      fVar31 = *(float *)((longlong)&pVVar3->m_planes[3].m_normal.m_y + uVar22);
-      fVar29 = *(float *)((longlong)&pVVar3->m_planes[3].m_normal.m_x + uVar22);
-      fVar38 = param_1->m_y;
-      fVar30 = *(float *)((longlong)&pVVar3->m_planes[3].m_normal.m_z + uVar22);
-      fVar27 = param_1->m_x;
-      fVar33 = param_1->m_z;
-      fVar35 = *(float *)((longlong)&pVVar3->m_planes[3].m_d + uVar22);
-      *(int *)((longlong)local_res20 + lVar14 * 8 + 0x1c) = iVar18 + 3;
-      *(float *)((longlong)local_res20 + lVar14 * 8 + 0x18) =
-           (fVar31 * fVar38 + fVar29 * fVar27 + fVar30 * fVar33) - fVar35;
-      uVar22 = uVar22 + 0x40;
-    } while (iVar18 + 4U < uVar2 - 3);
+      pVVar2 = this->m_pRes;
+      iVar16 = (int)uVar17;
+      lVar12 = (longlong)iVar16;
+      fVar29 = *(float *)((longlong)&pVVar2->m_planes[0].m_normal.m_y + uVar20);
+      fVar27 = param_1->m_y;
+      fVar36 = *(float *)((longlong)&pVVar2->m_planes[0].m_normal.m_x + uVar20);
+      fVar28 = param_1->m_x;
+      fVar25 = *(float *)((longlong)&pVVar2->m_planes[0].m_normal.m_z + uVar20);
+      fVar31 = param_1->m_z;
+      fVar33 = *(float *)((longlong)&pVVar2->m_planes[0].m_d + uVar20);
+      *(int *)((longlong)local_res20 + lVar12 * 8 + 4) = iVar16;
+      *(float *)((longlong)local_res20 + lVar12 * 8) =
+           (fVar29 * fVar27 + fVar36 * fVar28 + fVar25 * fVar31) - fVar33;
+      pVVar2 = this->m_pRes;
+      uVar17 = (ulonglong)(iVar16 + 4U);
+      fVar29 = *(float *)((longlong)&pVVar2->m_planes[1].m_normal.m_y + uVar20);
+      fVar27 = *(float *)((longlong)&pVVar2->m_planes[1].m_normal.m_x + uVar20);
+      fVar36 = param_1->m_y;
+      fVar28 = *(float *)((longlong)&pVVar2->m_planes[1].m_normal.m_z + uVar20);
+      fVar25 = param_1->m_x;
+      fVar31 = param_1->m_z;
+      fVar33 = *(float *)((longlong)&pVVar2->m_planes[1].m_d + uVar20);
+      *(int *)((longlong)local_res20 + lVar12 * 8 + 0xc) = iVar16 + 1;
+      *(float *)((longlong)local_res20 + lVar12 * 8 + 8) =
+           (fVar29 * fVar36 + fVar27 * fVar25 + fVar28 * fVar31) - fVar33;
+      pVVar2 = this->m_pRes;
+      fVar29 = *(float *)((longlong)&pVVar2->m_planes[2].m_normal.m_y + uVar20);
+      fVar27 = *(float *)((longlong)&pVVar2->m_planes[2].m_normal.m_x + uVar20);
+      fVar36 = param_1->m_y;
+      fVar28 = *(float *)((longlong)&pVVar2->m_planes[2].m_normal.m_z + uVar20);
+      fVar25 = param_1->m_x;
+      fVar31 = param_1->m_z;
+      fVar33 = *(float *)((longlong)&pVVar2->m_planes[2].m_d + uVar20);
+      *(int *)((longlong)local_res20 + lVar12 * 8 + 0x14) = iVar16 + 2;
+      *(float *)((longlong)local_res20 + lVar12 * 8 + 0x10) =
+           (fVar29 * fVar36 + fVar27 * fVar25 + fVar28 * fVar31) - fVar33;
+      pVVar2 = this->m_pRes;
+      fVar29 = *(float *)((longlong)&pVVar2->m_planes[3].m_normal.m_y + uVar20);
+      fVar27 = *(float *)((longlong)&pVVar2->m_planes[3].m_normal.m_x + uVar20);
+      fVar36 = param_1->m_y;
+      fVar28 = *(float *)((longlong)&pVVar2->m_planes[3].m_normal.m_z + uVar20);
+      fVar25 = param_1->m_x;
+      fVar31 = param_1->m_z;
+      fVar33 = *(float *)((longlong)&pVVar2->m_planes[3].m_d + uVar20);
+      *(int *)((longlong)local_res20 + lVar12 * 8 + 0x1c) = iVar16 + 3;
+      *(float *)((longlong)local_res20 + lVar12 * 8 + 0x18) =
+           (fVar29 * fVar36 + fVar27 * fVar25 + fVar28 * fVar31) - fVar33;
+      uVar20 = uVar20 + 0x40;
+    } while (iVar16 + 4U < size - 3);
   }
-  if ((uint)uVar19 < uVar2) {
-    lVar14 = uVar19 << 4;
+  if ((uint)uVar17 < size) {
+    lVar12 = uVar17 << 4;
     do {
-      pVVar3 = this->m_pRes;
-      iVar18 = (int)uVar19;
-      fVar31 = *(float *)((longlong)&pVVar3->m_planes[0].m_normal.m_y + lVar14);
-      fVar29 = *(float *)((longlong)&pVVar3->m_planes[0].m_normal.m_x + lVar14);
-      fVar38 = param_1->m_y;
-      fVar30 = param_1->m_x;
-      fVar27 = *(float *)((longlong)&pVVar3->m_planes[0].m_normal.m_z + lVar14);
-      fVar33 = param_1->m_z;
-      fVar35 = *(float *)((longlong)&pVVar3->m_planes[0].m_d + lVar14);
-      *(int *)((longlong)local_res20 + (longlong)iVar18 * 8 + 4) = iVar18;
-      uVar19 = (ulonglong)(iVar18 + 1U);
-      *(float *)((longlong)local_res20 + (longlong)iVar18 * 8) =
-           (fVar31 * fVar38 + fVar29 * fVar30 + fVar27 * fVar33) - fVar35;
-      lVar14 = lVar14 + 0x10;
-    } while (iVar18 + 1U < uVar2);
+      pVVar2 = this->m_pRes;
+      iVar16 = (int)uVar17;
+      fVar29 = *(float *)((longlong)&pVVar2->m_planes[0].m_normal.m_y + lVar12);
+      fVar27 = *(float *)((longlong)&pVVar2->m_planes[0].m_normal.m_x + lVar12);
+      fVar36 = param_1->m_y;
+      fVar28 = param_1->m_x;
+      fVar25 = *(float *)((longlong)&pVVar2->m_planes[0].m_normal.m_z + lVar12);
+      fVar31 = param_1->m_z;
+      fVar33 = *(float *)((longlong)&pVVar2->m_planes[0].m_d + lVar12);
+      *(int *)((longlong)local_res20 + (longlong)iVar16 * 8 + 4) = iVar16;
+      uVar17 = (ulonglong)(iVar16 + 1U);
+      *(float *)((longlong)local_res20 + (longlong)iVar16 * 8) =
+           (fVar29 * fVar36 + fVar27 * fVar28 + fVar25 * fVar31) - fVar33;
+      lVar12 = lVar12 + 0x10;
+    } while (iVar16 + 1U < size);
   }
-  if (uVar2 != 0) {
-    uVar24 = 1;
+  if (size != 0) {
+    uVar22 = 1;
     do {
-      lVar14 = (longlong)(int)uVar24;
-      uVar21 = uVar24 - 1;
-      auVar28 = ZEXT464(*(uint *)((longlong)local_res20 + lVar14 * 8 + -8));
-      if (uVar24 < uVar2) {
-        uVar13 = uVar24;
-        if (3 < uVar2 - uVar24) {
-          uVar20 = uVar24 + 2;
+      lVar12 = (longlong)(int)uVar22;
+      uVar19 = uVar22 - 1;
+      auVar26 = ZEXT464(*(uint *)((longlong)local_res20 + lVar12 * 8 + -8));
+      if (uVar22 < size) {
+        uVar11 = uVar22;
+        if (3 < size - uVar22) {
+          uVar18 = uVar22 + 2;
           do {
-            lVar10 = (longlong)(int)uVar13;
-            fVar31 = *(float *)((longlong)local_res20 + lVar10 * 8);
-            fVar29 = *(float *)((longlong)local_res20 + lVar10 * 8 + 8);
-            fVar38 = *(float *)((longlong)local_res20 + lVar10 * 8 + 0x10);
-            fVar30 = *(float *)((longlong)local_res20 + lVar10 * 8 + 0x18);
-            auVar37 = vminss_avx(ZEXT416((uint)fVar31),auVar28._0_16_);
-            uVar11 = uVar13;
-            if (auVar28._0_4_ <= fVar31) {
-              uVar11 = uVar21;
+            lVar8 = (longlong)(int)uVar11;
+            fVar29 = *(float *)((longlong)local_res20 + lVar8 * 8);
+            fVar27 = *(float *)((longlong)local_res20 + lVar8 * 8 + 8);
+            fVar36 = *(float *)((longlong)local_res20 + lVar8 * 8 + 0x10);
+            fVar28 = *(float *)((longlong)local_res20 + lVar8 * 8 + 0x18);
+            auVar35 = vminss_avx(ZEXT416((uint)fVar29),auVar26._0_16_);
+            uVar9 = uVar11;
+            if (auVar26._0_4_ <= fVar29) {
+              uVar9 = uVar19;
             }
-            auVar6 = vminss_avx(ZEXT416((uint)fVar29),auVar37);
-            uVar21 = uVar20 - 1;
-            if (auVar37._0_4_ <= fVar29) {
-              uVar21 = uVar11;
+            auVar5 = vminss_avx(ZEXT416((uint)fVar27),auVar35);
+            uVar19 = uVar18 - 1;
+            if (auVar35._0_4_ <= fVar27) {
+              uVar19 = uVar9;
             }
-            uVar11 = uVar20;
-            if (auVar6._0_4_ <= fVar38) {
-              uVar11 = uVar21;
+            uVar9 = uVar18;
+            if (auVar5._0_4_ <= fVar36) {
+              uVar9 = uVar19;
             }
-            auVar37 = vminss_avx(ZEXT416((uint)fVar38),auVar6);
-            auVar6 = vminss_avx(ZEXT416((uint)fVar30),auVar37);
-            auVar28 = ZEXT1664(auVar6);
-            uVar21 = uVar20 + 1;
-            if (auVar37._0_4_ <= fVar30) {
-              uVar21 = uVar11;
+            auVar35 = vminss_avx(ZEXT416((uint)fVar36),auVar5);
+            auVar5 = vminss_avx(ZEXT416((uint)fVar28),auVar35);
+            auVar26 = ZEXT1664(auVar5);
+            uVar19 = uVar18 + 1;
+            if (auVar35._0_4_ <= fVar28) {
+              uVar19 = uVar9;
             }
-            uVar13 = uVar13 + 4;
-            uVar20 = uVar20 + 4;
-          } while (uVar13 < uVar2 - 3);
+            uVar11 = uVar11 + 4;
+            uVar18 = uVar18 + 4;
+          } while (uVar11 < size - 3);
         }
-        while (uVar13 < uVar2) {
-          fVar31 = *(float *)((longlong)local_res20 + (longlong)(int)uVar13 * 8);
-          uVar20 = uVar13;
-          if (auVar28._0_4_ <= fVar31) {
-            uVar20 = uVar21;
+        while (uVar11 < size) {
+          fVar29 = *(float *)((longlong)local_res20 + (longlong)(int)uVar11 * 8);
+          uVar18 = uVar11;
+          if (auVar26._0_4_ <= fVar29) {
+            uVar18 = uVar19;
           }
-          auVar37 = vminss_avx(ZEXT416((uint)fVar31),auVar28._0_16_);
-          auVar28 = ZEXT1664(auVar37);
-          uVar13 = uVar13 + 1;
-          uVar21 = uVar20;
+          auVar35 = vminss_avx(ZEXT416((uint)fVar29),auVar26._0_16_);
+          auVar26 = ZEXT1664(auVar35);
+          uVar11 = uVar11 + 1;
+          uVar19 = uVar18;
         }
       }
-      uVar4 = *(undefined8 *)((longlong)local_res20 + (longlong)(int)uVar21 * 8);
-      *(undefined8 *)((longlong)local_res20 + (longlong)(int)uVar21 * 8) =
-           *(undefined8 *)((longlong)local_res20 + lVar14 * 8 + -8);
-      *(undefined8 *)((longlong)local_res20 + lVar14 * 8 + -8) = uVar4;
-      bVar26 = uVar24 < uVar2;
-      uVar24 = uVar24 + 1;
-    } while (bVar26);
+      uVar3 = *(undefined8 *)((longlong)local_res20 + (longlong)(int)uVar19 * 8);
+      *(undefined8 *)((longlong)local_res20 + (longlong)(int)uVar19 * 8) =
+           *(undefined8 *)((longlong)local_res20 + lVar12 * 8 + -8);
+      *(undefined8 *)((longlong)local_res20 + lVar12 * 8 + -8) = uVar3;
+      bVar24 = uVar22 < size;
+      uVar22 = uVar22 + 1;
+    } while (bVar24);
   }
   local_108[0].m_flags = (uint)(byte)(undefined1)MEM_BFXPLANNER3D;
   local_108[0].m_data = (Plane *)0x0;
   local_108[0].m_size = 0;
   local_108[0].m_cap = 0;
-  Array<bfx::Plane>::resize(local_108,uVar2);
-  pPVar9 = local_108[0].m_data;
-  uVar19 = uVar25;
-  if (3 < uVar2) {
-    pVVar3 = this->m_pRes;
+  Array<bfx::Plane>::resize(local_108,size);
+  ptr = local_108[0].m_data;
+  uVar17 = uVar23;
+  if (3 < size) {
+    pVVar2 = this->m_pRes;
     do {
-      lVar14 = (longlong)(int)uVar19;
-      uVar21 = (int)uVar19 + 4;
-      uVar19 = (ulonglong)uVar21;
-      pPVar15 = local_108[0].m_data + lVar14;
-      uVar24 = *(uint *)((longlong)local_res20 + lVar14 * 8 + 4);
-      (pPVar15->m_normal).m_x = pVVar3->m_planes[uVar24].m_normal.m_x;
-      (pPVar15->m_normal).m_y = pVVar3->m_planes[uVar24].m_normal.m_y;
-      (pPVar15->m_normal).m_z = pVVar3->m_planes[uVar24].m_normal.m_z;
-      pPVar15->m_d = pVVar3->m_planes[uVar24].m_d;
-      uVar24 = *(uint *)((longlong)local_res20 + lVar14 * 8 + 0xc);
-      pPVar15 = local_108[0].m_data + lVar14 + 1;
-      (pPVar15->m_normal).m_x = pVVar3->m_planes[uVar24].m_normal.m_x;
-      (pPVar15->m_normal).m_y = pVVar3->m_planes[uVar24].m_normal.m_y;
-      (pPVar15->m_normal).m_z = pVVar3->m_planes[uVar24].m_normal.m_z;
-      pPVar15->m_d = pVVar3->m_planes[uVar24].m_d;
-      uVar24 = *(uint *)((longlong)local_res20 + lVar14 * 8 + 0x14);
-      pPVar15 = local_108[0].m_data + lVar14 + 2;
-      (pPVar15->m_normal).m_x = pVVar3->m_planes[uVar24].m_normal.m_x;
-      (pPVar15->m_normal).m_y = pVVar3->m_planes[uVar24].m_normal.m_y;
-      (pPVar15->m_normal).m_z = pVVar3->m_planes[uVar24].m_normal.m_z;
-      pPVar15->m_d = pVVar3->m_planes[uVar24].m_d;
-      uVar24 = *(uint *)((longlong)local_res20 + lVar14 * 8 + 0x1c);
-      pPVar15 = local_108[0].m_data + lVar14 + 3;
-      (pPVar15->m_normal).m_x = pVVar3->m_planes[uVar24].m_normal.m_x;
-      (pPVar15->m_normal).m_y = pVVar3->m_planes[uVar24].m_normal.m_y;
-      (pPVar15->m_normal).m_z = pVVar3->m_planes[uVar24].m_normal.m_z;
-      pPVar15->m_d = pVVar3->m_planes[uVar24].m_d;
-    } while (uVar21 < uVar2 - 3);
+      lVar12 = (longlong)(int)uVar17;
+      uVar19 = (int)uVar17 + 4;
+      uVar17 = (ulonglong)uVar19;
+      pPVar13 = local_108[0].m_data + lVar12;
+      uVar22 = *(uint *)((longlong)local_res20 + lVar12 * 8 + 4);
+      (pPVar13->m_normal).m_x = pVVar2->m_planes[uVar22].m_normal.m_x;
+      (pPVar13->m_normal).m_y = pVVar2->m_planes[uVar22].m_normal.m_y;
+      (pPVar13->m_normal).m_z = pVVar2->m_planes[uVar22].m_normal.m_z;
+      pPVar13->m_d = pVVar2->m_planes[uVar22].m_d;
+      uVar22 = *(uint *)((longlong)local_res20 + lVar12 * 8 + 0xc);
+      pPVar13 = local_108[0].m_data + lVar12 + 1;
+      (pPVar13->m_normal).m_x = pVVar2->m_planes[uVar22].m_normal.m_x;
+      (pPVar13->m_normal).m_y = pVVar2->m_planes[uVar22].m_normal.m_y;
+      (pPVar13->m_normal).m_z = pVVar2->m_planes[uVar22].m_normal.m_z;
+      pPVar13->m_d = pVVar2->m_planes[uVar22].m_d;
+      uVar22 = *(uint *)((longlong)local_res20 + lVar12 * 8 + 0x14);
+      pPVar13 = local_108[0].m_data + lVar12 + 2;
+      (pPVar13->m_normal).m_x = pVVar2->m_planes[uVar22].m_normal.m_x;
+      (pPVar13->m_normal).m_y = pVVar2->m_planes[uVar22].m_normal.m_y;
+      (pPVar13->m_normal).m_z = pVVar2->m_planes[uVar22].m_normal.m_z;
+      pPVar13->m_d = pVVar2->m_planes[uVar22].m_d;
+      uVar22 = *(uint *)((longlong)local_res20 + lVar12 * 8 + 0x1c);
+      pPVar13 = local_108[0].m_data + lVar12 + 3;
+      (pPVar13->m_normal).m_x = pVVar2->m_planes[uVar22].m_normal.m_x;
+      (pPVar13->m_normal).m_y = pVVar2->m_planes[uVar22].m_normal.m_y;
+      (pPVar13->m_normal).m_z = pVVar2->m_planes[uVar22].m_normal.m_z;
+      pPVar13->m_d = pVVar2->m_planes[uVar22].m_d;
+    } while (uVar19 < size - 3);
   }
-  if ((uint)uVar19 < uVar2) {
-    pVVar3 = this->m_pRes;
+  if ((uint)uVar17 < size) {
+    pVVar2 = this->m_pRes;
     do {
-      iVar18 = (int)uVar19;
-      uVar19 = (ulonglong)(iVar18 + 1U);
-      pPVar15 = local_108[0].m_data + iVar18;
-      uVar24 = *(uint *)((longlong)local_res20 + (longlong)iVar18 * 8 + 4);
-      (pPVar15->m_normal).m_x = pVVar3->m_planes[uVar24].m_normal.m_x;
-      (pPVar15->m_normal).m_y = pVVar3->m_planes[uVar24].m_normal.m_y;
-      (pPVar15->m_normal).m_z = pVVar3->m_planes[uVar24].m_normal.m_z;
-      pPVar15->m_d = pVVar3->m_planes[uVar24].m_d;
-    } while (iVar18 + 1U < uVar2);
+      iVar16 = (int)uVar17;
+      uVar17 = (ulonglong)(iVar16 + 1U);
+      pPVar13 = local_108[0].m_data + iVar16;
+      uVar22 = *(uint *)((longlong)local_res20 + (longlong)iVar16 * 8 + 4);
+      (pPVar13->m_normal).m_x = pVVar2->m_planes[uVar22].m_normal.m_x;
+      (pPVar13->m_normal).m_y = pVVar2->m_planes[uVar22].m_normal.m_y;
+      (pPVar13->m_normal).m_z = pVVar2->m_planes[uVar22].m_normal.m_z;
+      pPVar13->m_d = pVVar2->m_planes[uVar22].m_d;
+    } while (iVar16 + 1U < size);
   }
-  fVar31 = param_1->m_z;
-  fVar29 = param_1->m_y;
+  fVar29 = param_1->m_z;
+  fVar27 = param_1->m_y;
   __return_storage_ptr__->m_x = param_1->m_x;
-  __return_storage_ptr__->m_y = fVar29;
-  __return_storage_ptr__->m_z = fVar31;
-  if (uVar2 == 0) {
+  __return_storage_ptr__->m_y = fVar27;
+  __return_storage_ptr__->m_z = fVar29;
+  if (size == 0) {
 LAB_142ab5238:
-    if ((pPVar9 != (Plane *)0x0) && ((local_108[0].m_flags >> 8 & 1) == 0)) {
-      pMVar5 = g_pCurInstance->m_pMemoryManager;
-      if (pMVar5->m_debugFlags == 0) {
-        (**(code **)((longlong)*pMVar5->m_pCustomAllocator + 0x10))();
+    if ((ptr != (Plane *)0x0) && ((local_108[0].m_flags >> 8 & 1) == 0)) {
+      pMVar4 = g_pCurInstance->m_pMemoryManager;
+      if (pMVar4->m_debugFlags == 0) {
+        (**(code **)((longlong)*pMVar4->m_pCustomAllocator + 0x10))();
       }
       else {
-        MemoryManager::Free(pMVar5,pPVar9);
+        MemoryManager::Free(pMVar4,ptr);
       }
     }
     if (local_res20 != (void *)0x0) {
-      pMVar5 = g_pCurInstance->m_pMemoryManager;
-      if (pMVar5->m_debugFlags == 0) {
-        (**(code **)((longlong)*pMVar5->m_pCustomAllocator + 0x10))();
+      pMVar4 = g_pCurInstance->m_pMemoryManager;
+      if (pMVar4->m_debugFlags == 0) {
+        (**(code **)((longlong)*pMVar4->m_pCustomAllocator + 0x10))();
         return __return_storage_ptr__;
       }
-      MemoryManager::Free(pMVar5,local_res20);
+      MemoryManager::Free(pMVar4,local_res20);
     }
     return __return_storage_ptr__;
   }
-  fVar29 = 0.0009765625;
-  fVar31 = 3.4028235e+38;
+  fVar27 = 0.0009765625;
+  fVar29 = 3.4028235e+38;
   local_a8 = in_ZMM11._0_16_;
   local_b8 = in_ZMM12._0_16_;
   local_c8 = in_ZMM13._0_16_;
-  fVar38 = 1.0;
-  auVar28 = ZEXT1264(ZEXT812(0));
+  fVar36 = 1.0;
+  auVar26 = ZEXT1264(ZEXT812(0));
 LAB_142ab510d:
-  uVar24 = (uint)uVar25;
-  pPVar15 = pPVar9 + (int)uVar24;
-  PVar1 = *pPVar15;
-  auVar37 = vshufps_avx((undefined1  [16])PVar1,(undefined1  [16])PVar1,0x55);
-  auVar6 = vshufps_avx((undefined1  [16])PVar1,(undefined1  [16])PVar1,0xaa);
-  auVar7 = vshufps_avx((undefined1  [16])PVar1,(undefined1  [16])PVar1,0xff);
-  if (auVar28._0_4_ <
-      (auVar37._0_4_ * __return_storage_ptr__->m_y +
-       PVar1.m_normal.m_x * __return_storage_ptr__->m_x + auVar6._0_4_ * __return_storage_ptr__->m_z
-      ) - auVar7._0_4_) {
-    fVar30 = *(float *)((longlong)local_res20 + (longlong)(int)uVar24 * 8);
-    fVar27 = param_1->m_x - PVar1.m_normal.m_x * fVar30;
-    fVar33 = param_1->m_y - auVar37._0_4_ * fVar30;
-    pPVar17 = pPVar9 + uVar25;
-    fVar30 = param_1->m_z - auVar6._0_4_ * fVar30;
-    if (pPVar9 < pPVar17) {
-      pfVar12 = &(pPVar9->m_normal).m_z;
+  uVar22 = (uint)uVar23;
+  pPVar13 = ptr + (int)uVar22;
+  PVar1 = *pPVar13;
+  auVar35 = vshufps_avx((undefined1  [16])PVar1,(undefined1  [16])PVar1,0x55);
+  auVar5 = vshufps_avx((undefined1  [16])PVar1,(undefined1  [16])PVar1,0xaa);
+  auVar6 = vshufps_avx((undefined1  [16])PVar1,(undefined1  [16])PVar1,0xff);
+  if (auVar26._0_4_ <
+      (auVar35._0_4_ * __return_storage_ptr__->m_y +
+       PVar1.m_normal.m_x * __return_storage_ptr__->m_x + auVar5._0_4_ * __return_storage_ptr__->m_z
+      ) - auVar6._0_4_) {
+    fVar28 = *(float *)((longlong)local_res20 + (longlong)(int)uVar22 * 8);
+    fVar25 = param_1->m_x - PVar1.m_normal.m_x * fVar28;
+    fVar31 = param_1->m_y - auVar35._0_4_ * fVar28;
+    pPVar15 = ptr + uVar23;
+    fVar28 = param_1->m_z - auVar5._0_4_ * fVar28;
+    if (ptr < pPVar15) {
+      pfVar10 = &(ptr->m_normal).m_z;
 LAB_142ab5193:
-      if ((fVar27 * ((Vec3 *)(pfVar12 + -2))->m_x + fVar33 * pfVar12[-1] + fVar30 * *pfVar12) -
-          pfVar12[1] <= fVar29) goto code_r0x000142ab51bd;
-      uVar21 = 0;
-      auVar37 = auVar28._0_16_;
-      auVar32 = ZEXT1664(auVar37);
-      auVar34 = ZEXT1664(auVar37);
-      auVar36 = ZEXT1664(auVar37);
-      fVar30 = fVar31;
-      if (uVar24 != 0) {
+      if ((fVar25 * ((Vec3 *)(pfVar10 + -2))->m_x + fVar31 * pfVar10[-1] + fVar28 * *pfVar10) -
+          pfVar10[1] <= fVar27) goto code_r0x000142ab51bd;
+      uVar19 = 0;
+      auVar35 = auVar26._0_16_;
+      auVar30 = ZEXT1664(auVar35);
+      auVar32 = ZEXT1664(auVar35);
+      auVar34 = ZEXT1664(auVar35);
+      fVar28 = fVar29;
+      if (uVar22 != 0) {
         do {
-          fVar30 = (pPVar15->m_normal).m_z;
-          fVar27 = (pPVar15->m_normal).m_y;
-          pPVar16 = pPVar9 + (int)uVar21;
-          fVar33 = (pPVar16->m_normal).m_z;
-          fVar35 = (pPVar16->m_normal).m_y;
-          fVar8 = fVar30 * fVar35 - fVar27 * fVar33;
-          fVar30 = fVar33 * (pPVar15->m_normal).m_x - fVar30 * (pPVar16->m_normal).m_x;
-          local_120 = fVar27 * (pPVar16->m_normal).m_x - fVar35 * (pPVar15->m_normal).m_x;
-          fVar27 = SQRT(fVar30 * fVar30 + fVar8 * fVar8 + local_120 * local_120);
-          if (fVar27 < 1.0842022e-19) {
-            fVar27 = auVar28._0_4_;
+          fVar28 = (pPVar13->m_normal).m_z;
+          fVar25 = (pPVar13->m_normal).m_y;
+          pPVar14 = ptr + (int)uVar19;
+          fVar31 = (pPVar14->m_normal).m_z;
+          fVar33 = (pPVar14->m_normal).m_y;
+          fVar7 = fVar28 * fVar33 - fVar25 * fVar31;
+          fVar28 = fVar31 * (pPVar13->m_normal).m_x - fVar28 * (pPVar14->m_normal).m_x;
+          local_120 = fVar25 * (pPVar14->m_normal).m_x - fVar33 * (pPVar13->m_normal).m_x;
+          fVar25 = SQRT(fVar28 * fVar28 + fVar7 * fVar7 + local_120 * local_120);
+          if (fVar25 < 1.0842022e-19) {
+            fVar25 = auVar26._0_4_;
           }
           else {
-            fVar27 = fVar38 / fVar27;
+            fVar25 = fVar36 / fVar25;
           }
-          local_120 = local_120 * fVar27;
-          auVar37 = vunpcklps_avx(ZEXT416((uint)(fVar8 * fVar27)),ZEXT416((uint)(fVar30 * fVar27)));
-          local_118.m_normal._0_8_ = auVar37._0_8_;
+          local_120 = local_120 * fVar25;
+          auVar35 = vunpcklps_avx(ZEXT416((uint)(fVar7 * fVar25)),ZEXT416((uint)(fVar28 * fVar25)));
+          local_118.m_normal._0_8_ = auVar35._0_8_;
           local_118.m_d =
-               fVar30 * fVar27 * param_1->m_y + fVar8 * fVar27 * param_1->m_x +
+               fVar28 * fVar25 * param_1->m_y + fVar7 * fVar25 * param_1->m_x +
                local_120 * param_1->m_z;
           local_118.m_normal.m_z = local_120;
-          bVar26 = IntersectThreePlanes(pPVar15,pPVar16,&local_118,&local_148);
-          if ((bVar26) &&
-             (fVar30 = local_148.m_y - param_1->m_y, fVar27 = local_148.m_x - param_1->m_x,
-             fVar33 = local_148.m_z - param_1->m_z,
-             fVar30 = fVar30 * fVar30 + fVar27 * fVar27 + fVar33 * fVar33, fVar30 < fVar31)) {
-            if (pPVar9 < pPVar17) {
-              pfVar12 = &(pPVar9->m_normal).m_z;
+          bVar24 = IntersectThreePlanes(pPVar13,pPVar14,&local_118,&local_148);
+          if ((bVar24) &&
+             (fVar28 = local_148.m_y - param_1->m_y, fVar25 = local_148.m_x - param_1->m_x,
+             fVar31 = local_148.m_z - param_1->m_z,
+             fVar28 = fVar28 * fVar28 + fVar25 * fVar25 + fVar31 * fVar31, fVar28 < fVar29)) {
+            if (ptr < pPVar15) {
+              pfVar10 = &(ptr->m_normal).m_z;
               do {
-                if (fVar29 < (local_148.m_y * pfVar12[-1] +
-                              local_148.m_x * ((Vec3 *)(pfVar12 + -2))->m_x +
-                             local_148.m_z * *pfVar12) - pfVar12[1]) goto LAB_142ab541d;
-                pPVar16 = (Plane *)(pfVar12 + 2);
-                pfVar12 = pfVar12 + 4;
-              } while (pPVar16 < pPVar17);
+                if (fVar27 < (local_148.m_y * pfVar10[-1] +
+                              local_148.m_x * ((Vec3 *)(pfVar10 + -2))->m_x +
+                             local_148.m_z * *pfVar10) - pfVar10[1]) goto LAB_142ab541d;
+                pPVar14 = (Plane *)(pfVar10 + 2);
+                pfVar10 = pfVar10 + 4;
+              } while (pPVar14 < pPVar15);
             }
-            auVar32 = ZEXT464((uint)local_148.m_x);
-            auVar34 = ZEXT464((uint)local_148.m_y);
-            auVar36 = ZEXT464((uint)local_148.m_z);
-            fVar31 = fVar30;
+            auVar30 = ZEXT464((uint)local_148.m_x);
+            auVar32 = ZEXT464((uint)local_148.m_y);
+            auVar34 = ZEXT464((uint)local_148.m_z);
+            fVar29 = fVar28;
           }
 LAB_142ab541d:
-          uVar21 = uVar21 + 1;
-        } while (uVar21 < uVar24);
-        fVar30 = 3.4028235e+38;
+          uVar19 = uVar19 + 1;
+        } while (uVar19 < uVar22);
+        fVar28 = 3.4028235e+38;
       }
-      fVar35 = auVar36._0_4_;
       fVar33 = auVar34._0_4_;
-      fVar27 = auVar32._0_4_;
-      uVar21 = 0;
-      if (uVar24 != 0) {
+      fVar31 = auVar32._0_4_;
+      fVar25 = auVar30._0_4_;
+      uVar19 = 0;
+      if (uVar22 != 0) {
         do {
-          uVar13 = uVar21 + 1;
-          if (uVar13 < uVar24) {
-            uVar20 = uVar13;
+          uVar11 = uVar19 + 1;
+          if (uVar11 < uVar22) {
+            uVar18 = uVar11;
             do {
-              bVar26 = IntersectThreePlanes
-                                 (pPVar15,pPVar9 + (int)uVar21,pPVar9 + (int)uVar20,local_138);
-              if ((bVar26) &&
-                 (fVar27 = local_138[0].m_y - param_1->m_y, fVar33 = local_138[0].m_x - param_1->m_x
-                 , fVar35 = local_138[0].m_z - param_1->m_z,
-                 fVar27 = fVar27 * fVar27 + fVar33 * fVar33 + fVar35 * fVar35, fVar27 < fVar31)) {
-                if (pPVar9 < pPVar17) {
-                  pfVar12 = &(pPVar9->m_normal).m_z;
+              bVar24 = IntersectThreePlanes(pPVar13,ptr + (int)uVar19,ptr + (int)uVar18,local_138);
+              if ((bVar24) &&
+                 (fVar25 = local_138[0].m_y - param_1->m_y, fVar31 = local_138[0].m_x - param_1->m_x
+                 , fVar33 = local_138[0].m_z - param_1->m_z,
+                 fVar25 = fVar25 * fVar25 + fVar31 * fVar31 + fVar33 * fVar33, fVar25 < fVar29)) {
+                if (ptr < pPVar15) {
+                  pfVar10 = &(ptr->m_normal).m_z;
                   do {
-                    if (fVar29 < (local_138[0].m_x * ((Vec3 *)(pfVar12 + -2))->m_x +
-                                  local_138[0].m_y * pfVar12[-1] + local_138[0].m_z * *pfVar12) -
-                                 pfVar12[1]) goto LAB_142ab54fd;
-                    pPVar16 = (Plane *)(pfVar12 + 2);
-                    pfVar12 = pfVar12 + 4;
-                  } while (pPVar16 < pPVar17);
+                    if (fVar27 < (local_138[0].m_x * ((Vec3 *)(pfVar10 + -2))->m_x +
+                                  local_138[0].m_y * pfVar10[-1] + local_138[0].m_z * *pfVar10) -
+                                 pfVar10[1]) goto LAB_142ab54fd;
+                    pPVar14 = (Plane *)(pfVar10 + 2);
+                    pfVar10 = pfVar10 + 4;
+                  } while (pPVar14 < pPVar15);
                 }
-                auVar32 = ZEXT464((uint)local_138[0].m_x);
-                auVar34 = ZEXT464((uint)local_138[0].m_y);
-                auVar36 = ZEXT464((uint)local_138[0].m_z);
-                fVar31 = fVar27;
+                auVar30 = ZEXT464((uint)local_138[0].m_x);
+                auVar32 = ZEXT464((uint)local_138[0].m_y);
+                auVar34 = ZEXT464((uint)local_138[0].m_z);
+                fVar29 = fVar25;
               }
 LAB_142ab54fd:
-              uVar20 = uVar20 + 1;
-            } while (uVar20 < uVar24);
+              uVar18 = uVar18 + 1;
+            } while (uVar18 < uVar22);
           }
-          fVar35 = auVar36._0_4_;
           fVar33 = auVar34._0_4_;
-          fVar27 = auVar32._0_4_;
-          uVar21 = uVar13;
-        } while (uVar13 < uVar24);
+          fVar31 = auVar32._0_4_;
+          fVar25 = auVar30._0_4_;
+          uVar19 = uVar11;
+        } while (uVar11 < uVar22);
       }
-      bVar26 = fVar31 < fVar30;
-      uVar23 = (ulonglong)uVar2;
-      fVar31 = fVar30;
-      if (bVar26) {
-        __return_storage_ptr__->m_x = fVar27;
-        __return_storage_ptr__->m_y = fVar33;
-        __return_storage_ptr__->m_z = fVar35;
+      bVar24 = fVar29 < fVar28;
+      uVar21 = (ulonglong)size;
+      fVar29 = fVar28;
+      if (bVar24) {
+        __return_storage_ptr__->m_x = fVar25;
+        __return_storage_ptr__->m_y = fVar31;
+        __return_storage_ptr__->m_z = fVar33;
       }
       goto LAB_142ab51dc;
     }
@@ -876,19 +874,19 @@ LAB_142ab54fd:
   }
   goto LAB_142ab51dc;
 code_r0x000142ab51bd:
-  pPVar16 = (Plane *)(pfVar12 + 2);
-  pfVar12 = pfVar12 + 4;
-  if (pPVar17 <= pPVar16) goto code_r0x000142ab51c6;
+  pPVar14 = (Plane *)(pfVar10 + 2);
+  pfVar10 = pfVar10 + 4;
+  if (pPVar15 <= pPVar14) goto code_r0x000142ab51c6;
   goto LAB_142ab5193;
 code_r0x000142ab51c6:
-  uVar23 = (ulonglong)uVar2;
+  uVar21 = (ulonglong)size;
 LAB_142ab51ce:
-  __return_storage_ptr__->m_x = fVar27;
-  __return_storage_ptr__->m_y = fVar33;
-  __return_storage_ptr__->m_z = fVar30;
+  __return_storage_ptr__->m_x = fVar25;
+  __return_storage_ptr__->m_y = fVar31;
+  __return_storage_ptr__->m_z = fVar28;
 LAB_142ab51dc:
-  uVar25 = (ulonglong)(uVar24 + 1);
-  if ((uint)uVar23 <= uVar24 + 1) goto LAB_142ab5238;
+  uVar23 = (ulonglong)(uVar22 + 1);
+  if ((uint)uVar21 <= uVar22 + 1) goto LAB_142ab5238;
   goto LAB_142ab510d;
 }
 
@@ -899,7 +897,7 @@ LAB_142ab51dc:
 // ptradd PTRSUB 1564a4080 8 1
 
 void __thiscall
-bfx::Array<bfx::PortalResource_*>::expand_cap(Array<bfx::PortalResource_*> *this,int param_1)
+bfx::Array<bfx::PortalResource_*>::expand_cap(Array<bfx::PortalResource_*> *this,int size)
 
 {
   MemoryManager *this_00;
@@ -908,7 +906,7 @@ bfx::Array<bfx::PortalResource_*>::expand_cap(Array<bfx::PortalResource_*> *this
   int iVar3;
   
   ppPVar1 = MemoryManager::MallocWrapper
-                      (g_pCurInstance->m_pMemoryManager,(longlong)param_1 << 3,
+                      (g_pCurInstance->m_pMemoryManager,(longlong)size << 3,
                        (uint)(byte)this->m_flags);
   iVar3 = 0;
   ppPVar2 = ppPVar1;
@@ -936,7 +934,7 @@ bfx::Array<bfx::PortalResource_*>::expand_cap(Array<bfx::PortalResource_*> *this
       this->m_flags = this->m_flags & 0xfffffeff;
     }
   }
-  this->m_cap = param_1;
+  this->m_cap = size;
   this->m_data = ppPVar1;
   return;
 }
@@ -947,7 +945,7 @@ bfx::Array<bfx::PortalResource_*>::expand_cap(Array<bfx::PortalResource_*> *this
 // ptradd PTRSUB 1564a4080 8 1
 // ptradd PTRSUB 1564a4080 8 1
 
-void __thiscall bfx::Array<bfx::Portal_*>::expand_cap(Array<bfx::Portal_*> *this,int param_1)
+void __thiscall bfx::Array<bfx::Portal_*>::expand_cap(Array<bfx::Portal_*> *this,int size)
 
 {
   MemoryManager *this_00;
@@ -956,7 +954,7 @@ void __thiscall bfx::Array<bfx::Portal_*>::expand_cap(Array<bfx::Portal_*> *this
   int iVar3;
   
   ppPVar1 = MemoryManager::MallocWrapper
-                      (g_pCurInstance->m_pMemoryManager,(longlong)param_1 << 3,
+                      (g_pCurInstance->m_pMemoryManager,(longlong)size << 3,
                        (uint)(byte)this->m_flags);
   iVar3 = 0;
   ppPVar2 = ppPVar1;
@@ -983,7 +981,7 @@ void __thiscall bfx::Array<bfx::Portal_*>::expand_cap(Array<bfx::Portal_*> *this
       this->m_flags = this->m_flags & 0xfffffeff;
     }
   }
-  this->m_cap = param_1;
+  this->m_cap = size;
   this->m_data = ppPVar1;
   return;
 }
@@ -994,7 +992,7 @@ void __thiscall bfx::Array<bfx::Portal_*>::expand_cap(Array<bfx::Portal_*> *this
 // ptradd PTRSUB 1564a4080 8 1
 // ptradd PTRSUB 1564a4080 8 1
 
-void __thiscall bfx::Array<bfx::PlaneMetric>::expand_cap(Array<bfx::PlaneMetric> *this,int param_1)
+void __thiscall bfx::Array<bfx::PlaneMetric>::expand_cap(Array<bfx::PlaneMetric> *this,int size)
 
 {
   MemoryManager *this_00;
@@ -1003,8 +1001,8 @@ void __thiscall bfx::Array<bfx::PlaneMetric>::expand_cap(Array<bfx::PlaneMetric>
   int iVar3;
   
   pPVar1 = MemoryManager::MallocWrapper
-                     (g_pCurInstance->m_pMemoryManager,(longlong)param_1 << 3,
-                      (uint)(byte)this->m_flags);
+                     (g_pCurInstance->m_pMemoryManager,(longlong)size << 3,(uint)(byte)this->m_flags
+                     );
   iVar3 = 0;
   pPVar2 = pPVar1;
   if (0 < this->m_size) {
@@ -1030,7 +1028,7 @@ void __thiscall bfx::Array<bfx::PlaneMetric>::expand_cap(Array<bfx::PlaneMetric>
       this->m_flags = this->m_flags & 0xfffffeff;
     }
   }
-  this->m_cap = param_1;
+  this->m_cap = size;
   this->m_data = pPVar1;
   return;
 }
@@ -1041,8 +1039,7 @@ void __thiscall bfx::Array<bfx::PlaneMetric>::expand_cap(Array<bfx::PlaneMetric>
 // ptradd PTRSUB 1564a4080 8 1
 // ptradd PTRSUB 1564a4080 8 1
 
-void __thiscall
-bfx::Array<bfx::PortalRecord>::expand_cap(Array<bfx::PortalRecord> *this,int param_1)
+void __thiscall bfx::Array<bfx::PortalRecord>::expand_cap(Array<bfx::PortalRecord> *this,int size)
 
 {
   undefined8 *puVar1;
@@ -1053,8 +1050,8 @@ bfx::Array<bfx::PortalRecord>::expand_cap(Array<bfx::PortalRecord> *this,int par
   int iVar5;
   
   pPVar3 = MemoryManager::MallocWrapper
-                     (g_pCurInstance->m_pMemoryManager,(longlong)param_1 << 4,
-                      (uint)(byte)this->m_flags);
+                     (g_pCurInstance->m_pMemoryManager,(longlong)size << 4,(uint)(byte)this->m_flags
+                     );
   iVar5 = 0;
   pPVar4 = pPVar3;
   if (0 < this->m_size) {
@@ -1083,7 +1080,7 @@ bfx::Array<bfx::PortalRecord>::expand_cap(Array<bfx::PortalRecord> *this,int par
       this->m_flags = this->m_flags & 0xfffffeff;
     }
   }
-  this->m_cap = param_1;
+  this->m_cap = size;
   this->m_data = pPVar3;
   return;
 }
@@ -1093,8 +1090,8 @@ bfx::Array<bfx::PortalRecord>::expand_cap(Array<bfx::PortalRecord> *this,int par
 
 bool __thiscall
 bfx::Volume::ProbeFrom
-          (Volume *this,Vec3 *param_1,Vec3 *param_2,uint *param_3,Portal **param_4,bool *param_5,
-          int param_6,int param_7)
+          (Volume *this,Vec3 *startPos,Vec3 *endPos,uint *hitPlaneIndex,Portal **pHitPortal,
+          bool *startPosOutsideVolumeOut,int ignorePlaneIndex0,int ignorePlaneIndex1)
 
 {
   PortalRecord *pPVar1;
@@ -1120,19 +1117,19 @@ bfx::Volume::ProbeFrom
   Vec3 local_a8;
   Plane local_98 [7];
   
-  pbVar5 = param_5;
-  fVar15 = param_2->m_x - param_1->m_x;
-  fVar17 = param_2->m_y - param_1->m_y;
-  fVar18 = param_2->m_z - param_1->m_z;
-  *param_5 = false;
+  pbVar5 = startPosOutsideVolumeOut;
+  fVar15 = endPos->m_x - startPos->m_x;
+  fVar17 = endPos->m_y - startPos->m_y;
+  fVar18 = endPos->m_z - startPos->m_z;
+  *startPosOutsideVolumeOut = false;
   fVar13 = GetScale();
-  iVar7 = param_7;
+  iVar7 = ignorePlaneIndex1;
   pVVar8 = this->m_pRes;
   uVar12 = 0;
   fVar13 = fVar13 * 0.0001;
-  local_b8.m_x = param_2->m_x;
-  local_b8.m_y = param_2->m_y;
-  local_b8.m_z = param_2->m_z;
+  local_b8.m_x = endPos->m_x;
+  local_b8.m_y = endPos->m_y;
+  local_b8.m_z = endPos->m_z;
   uVar11 = pVVar8->m_numPlanes;
   fVar14 = 3.4028235e+38;
   if (uVar11 != 0) {
@@ -1140,25 +1137,26 @@ bfx::Volume::ProbeFrom
     uVar10 = uVar12;
     do {
       uVar9 = (uint)uVar10;
-      if ((uVar9 != param_6) && (uVar9 != iVar7)) {
+      if ((uVar9 != ignorePlaneIndex0) && (uVar9 != iVar7)) {
         local_98[0] = pVVar8->m_planes[uVar10];
         auVar2 = vshufps_avx((undefined1  [16])local_98[0],(undefined1  [16])local_98[0],0x55);
         auVar3 = vshufps_avx((undefined1  [16])local_98[0],(undefined1  [16])local_98[0],0xaa);
         auVar4 = vshufps_avx((undefined1  [16])local_98[0],(undefined1  [16])local_98[0],0xff);
-        if ((auVar2._0_4_ * param_1->m_y + local_98[0].m_normal.m_x * param_1->m_x +
-            auVar3._0_4_ * param_1->m_z) - auVar4._0_4_ < fVar13) {
+        if ((auVar2._0_4_ * startPos->m_y + local_98[0].m_normal.m_x * startPos->m_x +
+            auVar3._0_4_ * startPos->m_z) - auVar4._0_4_ < fVar13) {
           if (fVar16 < fVar15 * local_98[0].m_normal.m_x + fVar17 * auVar2._0_4_ +
                        fVar18 * auVar3._0_4_) {
-            local_a8.m_x = param_2->m_x;
-            local_a8.m_y = param_2->m_y;
-            local_a8.m_z = param_2->m_z;
-            bVar6 = IntersectLineAndPlane(param_1,&local_a8,local_98,(float *)&param_5);
-            if ((bVar6) && (param_5._0_4_ < fVar14)) {
+            local_a8.m_x = endPos->m_x;
+            local_a8.m_y = endPos->m_y;
+            local_a8.m_z = endPos->m_z;
+            bVar6 = IntersectLineAndPlane
+                              (startPos,&local_a8,local_98,(float *)&startPosOutsideVolumeOut);
+            if ((bVar6) && (startPosOutsideVolumeOut._0_4_ < fVar14)) {
               local_b8.m_z = local_a8.m_z;
               local_b8.m_x = local_a8.m_x;
               local_b8.m_y = local_a8.m_y;
               uVar11 = uVar9;
-              fVar14 = param_5._0_4_;
+              fVar14 = startPosOutsideVolumeOut._0_4_;
             }
           }
         }
@@ -1171,13 +1169,13 @@ bfx::Volume::ProbeFrom
     } while (uVar9 + 1 < pVVar8->m_numPlanes);
   }
   if (uVar11 < pVVar8->m_numPlanes) {
-    param_2->m_x = local_b8.m_x;
-    param_2->m_z = local_b8.m_z;
-    param_2->m_y = local_b8.m_y;
-    *param_3 = uVar11;
-    *param_4 = (Portal *)0x0;
-    fVar13 = SQRT(param_2->m_y * param_2->m_y + param_2->m_x * param_2->m_x +
-                  param_2->m_z * param_2->m_z);
+    endPos->m_x = local_b8.m_x;
+    endPos->m_z = local_b8.m_z;
+    endPos->m_y = local_b8.m_y;
+    *hitPlaneIndex = uVar11;
+    *pHitPortal = (Portal *)0x0;
+    fVar13 = SQRT(endPos->m_y * endPos->m_y + endPos->m_x * endPos->m_x + endPos->m_z * endPos->m_z)
+    ;
     if ((this->m_portals).m_size < 1) {
 LAB_142ab7f01:
       bVar6 = true;
@@ -1191,7 +1189,7 @@ LAB_142ab7f01:
           this_00 = pPVar1[iVar7].m_pPortal;
           bVar6 = Portal::IsFacePointInPortal(this_00,&local_b8,fVar13 * fVar15);
           if (bVar6) {
-            *param_4 = this_00;
+            *pHitPortal = this_00;
             goto LAB_142ab7f01;
           }
         }
@@ -1201,8 +1199,8 @@ LAB_142ab7f01:
     }
   }
   else {
-    *param_3 = 0xffffffff;
-    *param_4 = (Portal *)0x0;
+    *hitPlaneIndex = 0xffffffff;
+    *pHitPortal = (Portal *)0x0;
     bVar6 = false;
   }
   return bVar6;
@@ -1212,40 +1210,40 @@ LAB_142ab7f01:
 // 142AB9500  shrink  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:375)
 
 void __thiscall
-bfx::Array<bfx::PortalResource_*>::shrink(Array<bfx::PortalResource_*> *this,int param_1)
+bfx::Array<bfx::PortalResource_*>::shrink(Array<bfx::PortalResource_*> *this,int size)
 
 {
-  this->m_size = param_1;
+  this->m_size = size;
   return;
 }
 
 
 // 142AB9510  shrink  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:375)
 
-void __thiscall bfx::Array<bfx::Portal_*>::shrink(Array<bfx::Portal_*> *this,int param_1)
+void __thiscall bfx::Array<bfx::Portal_*>::shrink(Array<bfx::Portal_*> *this,int size)
 
 {
-  this->m_size = param_1;
+  this->m_size = size;
   return;
 }
 
 
 // 142AB9520  shrink  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:375)
 
-void __thiscall bfx::Array<bfx::PlaneMetric>::shrink(Array<bfx::PlaneMetric> *this,int param_1)
+void __thiscall bfx::Array<bfx::PlaneMetric>::shrink(Array<bfx::PlaneMetric> *this,int size)
 
 {
-  this->m_size = param_1;
+  this->m_size = size;
   return;
 }
 
 
 // 142AB9530  shrink  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:375)
 
-void __thiscall bfx::Array<bfx::PortalRecord>::shrink(Array<bfx::PortalRecord> *this,int param_1)
+void __thiscall bfx::Array<bfx::PortalRecord>::shrink(Array<bfx::PortalRecord> *this,int size)
 
 {
-  this->m_size = param_1;
+  this->m_size = size;
   return;
 }
 
@@ -1253,19 +1251,17 @@ void __thiscall bfx::Array<bfx::PortalRecord>::shrink(Array<bfx::PortalRecord> *
 // 142AB8CF0  erase  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:388)
 
 void __thiscall
-bfx::Array<bfx::PortalResource_*>::erase
-          (Array<bfx::PortalResource_*> *this,PortalResource **param_1)
+bfx::Array<bfx::PortalResource_*>::erase(Array<bfx::PortalResource_*> *this,PortalResource **ptr)
 
 {
   longlong lVar1;
   PortalResource **ppPVar2;
   
-  if (param_1 < this->m_data + (this->m_size + -1)) {
-    ppPVar2 = param_1;
-    for (lVar1 = ((ulonglong)
-                  ((longlong)(this->m_data + (this->m_size + -1)) + (-1 - (longlong)param_1)) >> 3)
-                 + 1; param_1 = param_1 + 1, lVar1 != 0; lVar1 = lVar1 + -1) {
-      *ppPVar2 = *param_1;
+  if (ptr < this->m_data + (this->m_size + -1)) {
+    ppPVar2 = ptr;
+    for (lVar1 = ((ulonglong)((longlong)(this->m_data + (this->m_size + -1)) + (-1 - (longlong)ptr))
+                 >> 3) + 1; ptr = ptr + 1, lVar1 != 0; lVar1 = lVar1 + -1) {
+      *ppPVar2 = *ptr;
       ppPVar2 = ppPVar2 + 1;
     }
     this->m_size = this->m_size + -1;
@@ -1278,18 +1274,17 @@ bfx::Array<bfx::PortalResource_*>::erase
 
 // 142AB8D60  erase  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:388)
 
-void __thiscall bfx::Array<bfx::Portal_*>::erase(Array<bfx::Portal_*> *this,Portal **param_1)
+void __thiscall bfx::Array<bfx::Portal_*>::erase(Array<bfx::Portal_*> *this,Portal **ptr)
 
 {
   longlong lVar1;
   Portal **ppPVar2;
   
-  if (param_1 < this->m_data + (this->m_size + -1)) {
-    ppPVar2 = param_1;
-    for (lVar1 = ((ulonglong)
-                  ((longlong)(this->m_data + (this->m_size + -1)) + (-1 - (longlong)param_1)) >> 3)
-                 + 1; param_1 = param_1 + 1, lVar1 != 0; lVar1 = lVar1 + -1) {
-      *ppPVar2 = *param_1;
+  if (ptr < this->m_data + (this->m_size + -1)) {
+    ppPVar2 = ptr;
+    for (lVar1 = ((ulonglong)((longlong)(this->m_data + (this->m_size + -1)) + (-1 - (longlong)ptr))
+                 >> 3) + 1; ptr = ptr + 1, lVar1 != 0; lVar1 = lVar1 + -1) {
+      *ppPVar2 = *ptr;
       ppPVar2 = ppPVar2 + 1;
     }
     this->m_size = this->m_size + -1;
@@ -1303,20 +1298,20 @@ void __thiscall bfx::Array<bfx::Portal_*>::erase(Array<bfx::Portal_*> *this,Port
 // 142AB8DD0  erase  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:388)
 
 void __thiscall
-bfx::Array<bfx::PortalRecord>::erase(Array<bfx::PortalRecord> *this,PortalRecord *param_1)
+bfx::Array<bfx::PortalRecord>::erase(Array<bfx::PortalRecord> *this,PortalRecord *ptr)
 
 {
   ulonglong uVar1;
   PortalRecord *pPVar2;
   
-  if (param_1 < this->m_data + (this->m_size + -1)) {
-    uVar1 = ((ulonglong)((longlong)(this->m_data + (this->m_size + -1)) + (-1 - (longlong)param_1))
-             >> 3 & 0xfffffffffffffffe) + 2 & 0x1ffffffffffffffe;
-    pPVar2 = param_1 + 1;
+  if (ptr < this->m_data + (this->m_size + -1)) {
+    uVar1 = ((ulonglong)((longlong)(this->m_data + (this->m_size + -1)) + (-1 - (longlong)ptr)) >> 3
+            & 0xfffffffffffffffe) + 2 & 0x1ffffffffffffffe;
+    pPVar2 = ptr + 1;
     for (; uVar1 != 0; uVar1 = uVar1 - 1) {
-      param_1->m_pPortal = pPVar2->m_pPortal;
+      ptr->m_pPortal = pPVar2->m_pPortal;
       pPVar2 = (PortalRecord *)&pPVar2->m_planeIndex;
-      param_1 = (PortalRecord *)&param_1->m_planeIndex;
+      ptr = (PortalRecord *)&ptr->m_planeIndex;
     }
     this->m_size = this->m_size + -1;
     return;
@@ -1328,7 +1323,7 @@ bfx::Array<bfx::PortalRecord>::erase(Array<bfx::PortalRecord> *this,PortalRecord
 
 // 142AB8540  Translate  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner3d/bfxvolumeresource.cpp:442)
 
-void __thiscall bfx::Volume::Translate(Volume *this,Vec3 *param_1)
+void __thiscall bfx::Volume::Translate(Volume *this,Vec3 *deltaPos)
 
 {
   float fVar1;
@@ -1337,9 +1332,9 @@ void __thiscall bfx::Volume::Translate(Volume *this,Vec3 *param_1)
   uint uVar4;
   uint uVar5;
   
-  fVar1 = param_1->m_y;
-  fVar2 = param_1->m_z;
-  (this->m_centroid).m_x = (this->m_centroid).m_x + param_1->m_x;
+  fVar1 = deltaPos->m_y;
+  fVar2 = deltaPos->m_z;
+  (this->m_centroid).m_x = (this->m_centroid).m_x + deltaPos->m_x;
   (this->m_centroid).m_z = fVar2 + (this->m_centroid).m_z;
   (this->m_centroid).m_y = fVar1 + (this->m_centroid).m_y;
   pVVar3 = this->m_pRes;
@@ -1348,9 +1343,9 @@ void __thiscall bfx::Volume::Translate(Volume *this,Vec3 *param_1)
     do {
       uVar5 = uVar4 + 1;
       pVVar3->m_planes[uVar4].m_d =
-           pVVar3->m_planes[uVar4].m_normal.m_y * param_1->m_y +
-           pVVar3->m_planes[uVar4].m_normal.m_x * param_1->m_x +
-           pVVar3->m_planes[uVar4].m_normal.m_z * param_1->m_z + pVVar3->m_planes[uVar4].m_d;
+           pVVar3->m_planes[uVar4].m_normal.m_y * deltaPos->m_y +
+           pVVar3->m_planes[uVar4].m_normal.m_x * deltaPos->m_x +
+           pVVar3->m_planes[uVar4].m_normal.m_z * deltaPos->m_z + pVVar3->m_planes[uVar4].m_d;
       uVar4 = uVar5;
     } while (uVar5 < pVVar3->m_numPlanes);
   }
@@ -1465,7 +1460,7 @@ void __thiscall bfx::Array<bfx::Volume_*>::clear(Array<bfx::Volume_*> *this)
 
 // 142AB8440  Translate  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner3d/bfxvolumeresource.cpp:455)
 
-void __thiscall bfx::Volume::Translate(Volume *this,Matrix *param_1)
+void __thiscall bfx::Volume::Translate(Volume *this,Matrix *mat)
 
 {
   float fVar1;
@@ -1477,7 +1472,7 @@ void __thiscall bfx::Volume::Translate(Volume *this,Matrix *param_1)
   uint uVar7;
   Vec3 local_18;
   
-  pVVar4 = Matrix::operator*(param_1,&local_18,&this->m_centroid);
+  pVVar4 = Matrix::operator*(mat,&local_18,&this->m_centroid);
   uVar7 = 0;
   (this->m_centroid).m_x = pVVar4->m_x;
   (this->m_centroid).m_y = pVVar4->m_y;
@@ -1486,7 +1481,7 @@ void __thiscall bfx::Volume::Translate(Volume *this,Matrix *param_1)
   if (pVVar6->m_numPlanes != 0) {
     do {
       pVVar4 = &pVVar6->m_planes[uVar7].m_normal;
-      pVVar5 = Matrix::Rot(param_1,&local_18,pVVar4);
+      pVVar5 = Matrix::Rot(mat,&local_18,pVVar4);
       uVar7 = uVar7 + 1;
       fVar1 = pVVar5->m_x;
       pVVar4->m_x = fVar1;
@@ -1495,8 +1490,8 @@ void __thiscall bfx::Volume::Translate(Volume *this,Matrix *param_1)
       fVar3 = pVVar5->m_z;
       pVVar4->m_z = fVar3;
       pVVar4[1].m_x =
-           fVar1 * param_1->m_data[0xc] + fVar2 * param_1->m_data[0xd] +
-           fVar3 * param_1->m_data[0xe] + pVVar4[1].m_x;
+           fVar1 * mat->m_data[0xc] + fVar2 * mat->m_data[0xd] + fVar3 * mat->m_data[0xe] +
+           pVVar4[1].m_x;
       pVVar6 = this->m_pRes;
     } while (uVar7 < pVVar6->m_numPlanes);
   }
@@ -1645,7 +1640,7 @@ bfx::Array<bfx::PortalRecord>::~Array<bfx::PortalRecord>(Array<bfx::PortalRecord
 
 // 142AB2910  BuildInvertedPlanes  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner3d/bfxvolumeresource.cpp:470)
 
-void __cdecl bfx::BuildInvertedPlanes(VolumeResource *param_1,Array<bfx::Plane> *param_2)
+void __cdecl bfx::BuildInvertedPlanes(VolumeResource *pRes,Array<bfx::Plane> *planesOut)
 
 {
   float fVar1;
@@ -1654,20 +1649,20 @@ void __cdecl bfx::BuildInvertedPlanes(VolumeResource *param_1,Array<bfx::Plane> 
   uint uVar4;
   uint uVar5;
   
-  Array<bfx::Plane>::resize(param_2,param_1->m_numPlanes);
+  Array<bfx::Plane>::resize(planesOut,pRes->m_numPlanes);
   uVar4 = 0;
-  if (param_1->m_numPlanes != 0) {
+  if (pRes->m_numPlanes != 0) {
     do {
-      pPVar3 = param_2->m_data;
+      pPVar3 = planesOut->m_data;
       uVar5 = uVar4 + 1;
-      fVar1 = param_1->m_planes[uVar4].m_normal.m_y;
-      fVar2 = param_1->m_planes[uVar4].m_normal.m_z;
-      pPVar3[(int)uVar4].m_normal.m_x = -param_1->m_planes[uVar4].m_normal.m_x;
+      fVar1 = pRes->m_planes[uVar4].m_normal.m_y;
+      fVar2 = pRes->m_planes[uVar4].m_normal.m_z;
+      pPVar3[(int)uVar4].m_normal.m_x = -pRes->m_planes[uVar4].m_normal.m_x;
       pPVar3[(int)uVar4].m_normal.m_z = -fVar2;
       pPVar3[(int)uVar4].m_normal.m_y = -fVar1;
-      param_2->m_data[(int)uVar4].m_d = -param_1->m_planes[uVar4].m_d;
+      planesOut->m_data[(int)uVar4].m_d = -pRes->m_planes[uVar4].m_d;
       uVar4 = uVar5;
-    } while (uVar5 < param_1->m_numPlanes);
+    } while (uVar5 < pRes->m_numPlanes);
   }
   return;
 }
@@ -1678,7 +1673,7 @@ void __cdecl bfx::BuildInvertedPlanes(VolumeResource *param_1,Array<bfx::Plane> 
 // global g_pCurInstance 1564a4080 HighGlobal SystemInstance * (8)
 // ptradd PTRSUB 1564a4080 8 1
 
-void __thiscall bfx::Volume::Draw(Volume *this,Color *param_1,uint param_2)
+void __thiscall bfx::Volume::Draw(Volume *this,Color *color,uint wireframeAndOrSolid)
 
 {
   float fVar1;
@@ -1711,7 +1706,7 @@ void __thiscall bfx::Volume::Draw(Volume *this,Color *param_1,uint param_2)
   }
   DrawConvexVolumeFast
             (this->m_pParentGraph->m_pSpace,local_88.m_data,local_88.m_size,&this->m_centroid,
-             this->m_radius,param_2,false,param_1,param_1);
+             this->m_radius,wireframeAndOrSolid,false,color,color);
   local_88.m_size = 0;
   if ((local_88.m_data != (Plane *)0x0) && ((local_88.m_flags >> 8 & 1) == 0)) {
     this_00 = g_pCurInstance->m_pMemoryManager;
@@ -1731,7 +1726,8 @@ void __thiscall bfx::Volume::Draw(Volume *this,Color *param_1,uint param_2)
 // global g_pCurInstance 1564a4080 HighGlobal SystemInstance * (8)
 // ptradd PTRSUB 1564a4080 8 1
 
-void __thiscall bfx::Volume::DrawFace(Volume *this,int param_1,Color *param_2,uint param_3)
+void __thiscall
+bfx::Volume::DrawFace(Volume *this,int faceIndex,Color *color,uint wireframeAndOrSolid)
 
 {
   float fVar1;
@@ -1763,8 +1759,8 @@ void __thiscall bfx::Volume::DrawFace(Volume *this,int param_1,Color *param_2,ui
     } while (uVar5 < pVVar3->m_numPlanes);
   }
   DrawSingleFaceInConvexVolume
-            (this->m_pParentGraph->m_pSpace,local_88.m_data,local_88.m_size,param_1,
-             &this->m_centroid,this->m_radius,param_3,true,param_2,param_2);
+            (this->m_pParentGraph->m_pSpace,local_88.m_data,local_88.m_size,faceIndex,
+             &this->m_centroid,this->m_radius,wireframeAndOrSolid,true,color,color);
   local_88.m_size = 0;
   if ((local_88.m_data != (Plane *)0x0) && ((local_88.m_flags >> 8 & 1) == 0)) {
     this_00 = g_pCurInstance->m_pMemoryManager;
@@ -1784,49 +1780,50 @@ void __thiscall bfx::Volume::DrawFace(Volume *this,int param_1,Color *param_2,ui
 // global g_pCurInstance 1564a4080 HighGlobal SystemInstance * (8)
 // ptradd PTRSUB 1564a4080 8 1
 
-void __thiscall bfx::Volume::DrawAsPartOfVolumeGraph(Volume *this,Color *param_1,uint param_2)
+void __thiscall
+bfx::Volume::DrawAsPartOfVolumeGraph(Volume *this,Color *color,uint wireframeAndOrSolid)
 
 {
   float fVar1;
   float fVar2;
   MemoryManager *this_00;
-  Plane *pPVar3;
-  VolumeResource *pVVar4;
-  int iVar5;
-  ulonglong uVar6;
+  Plane *ptr;
+  VolumeResource *pVVar3;
+  int iVar4;
+  ulonglong uVar5;
   Array<bfx::Plane> local_28;
   
   local_28.m_flags = (uint)(byte)(undefined1)MEM_BFXSYSTEM;
-  uVar6 = 0;
+  uVar5 = 0;
   local_28.m_data = (Plane *)0x0;
   local_28.m_size = 0;
   local_28.m_cap = 0;
   Array<bfx::Plane>::resize(&local_28,this->m_pRes->m_numPlanes);
-  pPVar3 = local_28.m_data;
-  pVVar4 = this->m_pRes;
-  if (pVVar4->m_numPlanes != 0) {
+  ptr = local_28.m_data;
+  pVVar3 = this->m_pRes;
+  if (pVVar3->m_numPlanes != 0) {
     do {
-      iVar5 = (int)uVar6;
-      fVar1 = pVVar4->m_planes[uVar6].m_normal.m_y;
-      fVar2 = pVVar4->m_planes[uVar6].m_normal.m_z;
-      local_28.m_data[iVar5].m_normal.m_x = -pVVar4->m_planes[uVar6].m_normal.m_x;
-      local_28.m_data[iVar5].m_normal.m_z = -fVar2;
-      local_28.m_data[iVar5].m_normal.m_y = -fVar1;
-      local_28.m_data[iVar5].m_d = -pVVar4->m_planes[uVar6].m_d;
-      pVVar4 = this->m_pRes;
-      uVar6 = (ulonglong)(iVar5 + 1U);
-    } while (iVar5 + 1U < pVVar4->m_numPlanes);
+      iVar4 = (int)uVar5;
+      fVar1 = pVVar3->m_planes[uVar5].m_normal.m_y;
+      fVar2 = pVVar3->m_planes[uVar5].m_normal.m_z;
+      local_28.m_data[iVar4].m_normal.m_x = -pVVar3->m_planes[uVar5].m_normal.m_x;
+      local_28.m_data[iVar4].m_normal.m_z = -fVar2;
+      local_28.m_data[iVar4].m_normal.m_y = -fVar1;
+      local_28.m_data[iVar4].m_d = -pVVar3->m_planes[uVar5].m_d;
+      pVVar3 = this->m_pRes;
+      uVar5 = (ulonglong)(iVar4 + 1U);
+    } while (iVar4 + 1U < pVVar3->m_numPlanes);
   }
   DrawConvexVolumeFast
             (this->m_pParentGraph->m_pSpace,local_28.m_data,local_28.m_size,&this->m_centroid,
-             this->m_radius,param_2,false,param_1,param_1);
-  if ((pPVar3 != (Plane *)0x0) && ((local_28.m_flags >> 8 & 1) == 0)) {
+             this->m_radius,wireframeAndOrSolid,false,color,color);
+  if ((ptr != (Plane *)0x0) && ((local_28.m_flags >> 8 & 1) == 0)) {
     this_00 = g_pCurInstance->m_pMemoryManager;
     if (this_00->m_debugFlags == 0) {
       (**(code **)((longlong)*this_00->m_pCustomAllocator + 0x10))();
     }
     else {
-      MemoryManager::Free(this_00,pPVar3);
+      MemoryManager::Free(this_00,ptr);
     }
   }
   return;
@@ -1836,12 +1833,13 @@ void __thiscall bfx::Volume::DrawAsPartOfVolumeGraph(Volume *this,Color *param_1
 // 142AB39A0  DrawClassic  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner3d/bfxvolumeresource.cpp:524)
 
 void __thiscall
-bfx::Volume::DrawClassic(Volume *this,Array<bfx::Plane> *param_1,Color *param_2,uint param_3)
+bfx::Volume::DrawClassic
+          (Volume *this,Array<bfx::Plane> *planes,Color *color,uint wireframeAndOrSolid)
 
 {
   DrawConvexVolumeFast
-            (this->m_pParentGraph->m_pSpace,param_1->m_data,param_1->m_size,&this->m_centroid,
-             this->m_radius,param_3,false,param_2,param_2);
+            (this->m_pParentGraph->m_pSpace,planes->m_data,planes->m_size,&this->m_centroid,
+             this->m_radius,wireframeAndOrSolid,false,color,color);
   return;
 }
 
@@ -1850,36 +1848,37 @@ bfx::Volume::DrawClassic(Volume *this,Array<bfx::Plane> *param_1,Color *param_2,
 
 void __thiscall
 bfx::Volume::DrawShell
-          (Volume *this,Array<bfx::Plane> *param_1,Color *param_2,Color *param_3,uint param_4)
+          (Volume *this,Array<bfx::Plane> *planes,Color *color,Color *doubleSidedColor,
+          uint wireframeAndOrSolid)
 
 {
   int iVar1;
   uint *puVar2;
   longlong lVar3;
-  uint uVar4;
-  int iVar5;
+  uint planeToDrawIdx;
+  int numPlanes;
   
-  uVar4 = 0;
-  iVar5 = param_1->m_size;
-  if (0 < iVar5) {
+  planeToDrawIdx = 0;
+  numPlanes = planes->m_size;
+  if (0 < numPlanes) {
     do {
       iVar1 = (this->m_portals).m_size;
       lVar3 = 0;
       if (0 < iVar1) {
         puVar2 = &((this->m_portals).m_data)->m_planeIndex;
         do {
-          if (*puVar2 == uVar4) goto LAB_142ab41f4;
+          if (*puVar2 == planeToDrawIdx) goto LAB_142ab41f4;
           lVar3 = lVar3 + 1;
           puVar2 = puVar2 + 4;
         } while (lVar3 < iVar1);
       }
       DrawSingleFaceInConvexVolume
-                (this->m_pParentGraph->m_pSpace,param_1->m_data,iVar5,uVar4,&this->m_centroid,
-                 this->m_radius,param_4,true,param_2,param_3);
+                (this->m_pParentGraph->m_pSpace,planes->m_data,numPlanes,planeToDrawIdx,
+                 &this->m_centroid,this->m_radius,wireframeAndOrSolid,true,color,doubleSidedColor);
 LAB_142ab41f4:
-      iVar5 = param_1->m_size;
-      uVar4 = uVar4 + 1;
-    } while ((int)uVar4 < iVar5);
+      numPlanes = planes->m_size;
+      planeToDrawIdx = planeToDrawIdx + 1;
+    } while ((int)planeToDrawIdx < numPlanes);
   }
   return;
 }
@@ -1887,7 +1886,7 @@ LAB_142ab41f4:
 
 // 142AB3510  DoesPlaneNContainPortals  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner3d/bfxvolumeresource.cpp:543)
 
-bool __thiscall bfx::Volume::DoesPlaneNContainPortals(Volume *this,int param_1)
+bool __thiscall bfx::Volume::DoesPlaneNContainPortals(Volume *this,int planeIdx)
 
 {
   int iVar1;
@@ -1899,7 +1898,7 @@ bool __thiscall bfx::Volume::DoesPlaneNContainPortals(Volume *this,int param_1)
     lVar3 = 0;
     puVar2 = &((this->m_portals).m_data)->m_planeIndex;
     do {
-      if (*puVar2 == param_1) {
+      if (*puVar2 == planeIdx) {
         return true;
       }
       lVar3 = lVar3 + 1;
@@ -1915,7 +1914,7 @@ bool __thiscall bfx::Volume::DoesPlaneNContainPortals(Volume *this,int param_1)
 // ptradd PTRSUB 1564a4080 8 1
 // ptradd PTRSUB 1564a4080 8 1
 
-void __thiscall bfx::Array<bfx::PlaneMetric>::resize(Array<bfx::PlaneMetric> *this,int param_1)
+void __thiscall bfx::Array<bfx::PlaneMetric>::resize(Array<bfx::PlaneMetric> *this,int size)
 
 {
   MemoryManager *this_00;
@@ -1923,10 +1922,10 @@ void __thiscall bfx::Array<bfx::PlaneMetric>::resize(Array<bfx::PlaneMetric> *th
   PlaneMetric *pPVar2;
   int iVar3;
   
-  if (this->m_size < param_1) {
-    if (this->m_cap < param_1) {
+  if (this->m_size < size) {
+    if (this->m_cap < size) {
       pPVar1 = MemoryManager::MallocWrapper
-                         (g_pCurInstance->m_pMemoryManager,(longlong)param_1 << 3,
+                         (g_pCurInstance->m_pMemoryManager,(longlong)size << 3,
                           (uint)(byte)this->m_flags);
       iVar3 = 0;
       pPVar2 = pPVar1;
@@ -1946,28 +1945,28 @@ void __thiscall bfx::Array<bfx::PlaneMetric>::resize(Array<bfx::PlaneMetric> *th
           if (this_00->m_debugFlags == 0) {
             (**(code **)((longlong)*this_00->m_pCustomAllocator + 0x10))();
             this->m_data = pPVar1;
-            this->m_cap = param_1;
-            this->m_size = param_1;
+            this->m_cap = size;
+            this->m_size = size;
             return;
           }
           MemoryManager::Free(this_00,this->m_data);
           this->m_data = pPVar1;
-          this->m_cap = param_1;
-          this->m_size = param_1;
+          this->m_cap = size;
+          this->m_size = size;
           return;
         }
         this->m_flags = this->m_flags & 0xfffffeff;
       }
       this->m_data = pPVar1;
-      this->m_cap = param_1;
-      this->m_size = param_1;
+      this->m_cap = size;
+      this->m_size = size;
       return;
     }
   }
-  else if (this->m_size <= param_1) {
+  else if (this->m_size <= size) {
     return;
   }
-  this->m_size = param_1;
+  this->m_size = size;
   return;
 }
 
@@ -1976,21 +1975,21 @@ void __thiscall bfx::Array<bfx::PlaneMetric>::resize(Array<bfx::PlaneMetric> *th
 
 void __thiscall
 bfx::Array<bfx::PortalResource_*>::push_back
-          (Array<bfx::PortalResource_*> *this,PortalResource **param_1)
+          (Array<bfx::PortalResource_*> *this,PortalResource **val)
 
 {
   int iVar1;
   PortalResource *pPVar2;
-  int iVar3;
+  int size;
   
   iVar1 = this->m_cap;
   if (iVar1 == this->m_size) {
-    pPVar2 = *param_1;
-    iVar3 = iVar1 * 2;
+    pPVar2 = *val;
+    size = iVar1 * 2;
     if (iVar1 == 0) {
-      iVar3 = 1;
+      size = 1;
     }
-    expand_cap(this,iVar3);
+    expand_cap(this,size);
     if (this->m_data + this->m_size != (PortalResource **)0x0) {
       this->m_data[this->m_size] = pPVar2;
     }
@@ -1998,7 +1997,7 @@ bfx::Array<bfx::PortalResource_*>::push_back
     return;
   }
   if (this->m_data + this->m_size != (PortalResource **)0x0) {
-    this->m_data[this->m_size] = *param_1;
+    this->m_data[this->m_size] = *val;
   }
   this->m_size = this->m_size + 1;
   return;
@@ -2007,21 +2006,21 @@ bfx::Array<bfx::PortalResource_*>::push_back
 
 // 142AB9280  push_back  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:568)
 
-void __thiscall bfx::Array<bfx::Portal_*>::push_back(Array<bfx::Portal_*> *this,Portal **param_1)
+void __thiscall bfx::Array<bfx::Portal_*>::push_back(Array<bfx::Portal_*> *this,Portal **val)
 
 {
   int iVar1;
   Portal *pPVar2;
-  int iVar3;
+  int size;
   
   iVar1 = this->m_cap;
   if (iVar1 == this->m_size) {
-    pPVar2 = *param_1;
-    iVar3 = iVar1 * 2;
+    pPVar2 = *val;
+    size = iVar1 * 2;
     if (iVar1 == 0) {
-      iVar3 = 1;
+      size = 1;
     }
-    expand_cap(this,iVar3);
+    expand_cap(this,size);
     if (this->m_data + this->m_size != (Portal **)0x0) {
       this->m_data[this->m_size] = pPVar2;
     }
@@ -2029,7 +2028,7 @@ void __thiscall bfx::Array<bfx::Portal_*>::push_back(Array<bfx::Portal_*> *this,
     return;
   }
   if (this->m_data + this->m_size != (Portal **)0x0) {
-    this->m_data[this->m_size] = *param_1;
+    this->m_data[this->m_size] = *val;
   }
   this->m_size = this->m_size + 1;
   return;
@@ -2039,7 +2038,7 @@ void __thiscall bfx::Array<bfx::Portal_*>::push_back(Array<bfx::Portal_*> *this,
 // 142AB9310  push_back  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:568)
 
 void __thiscall
-bfx::Array<bfx::PortalRecord>::push_back(Array<bfx::PortalRecord> *this,PortalRecord *param_1)
+bfx::Array<bfx::PortalRecord>::push_back(Array<bfx::PortalRecord> *this,PortalRecord *val)
 
 {
   int iVar1;
@@ -2047,18 +2046,18 @@ bfx::Array<bfx::PortalRecord>::push_back(Array<bfx::PortalRecord> *this,PortalRe
   uint uVar3;
   undefined4 uVar4;
   PortalRecord *pPVar5;
-  int iVar6;
+  int size;
   
   iVar1 = this->m_cap;
   if (iVar1 == this->m_size) {
-    pPVar2 = param_1->m_pPortal;
-    uVar3 = param_1->m_planeIndex;
-    uVar4 = *(undefined4 *)&param_1->field_0xc;
-    iVar6 = iVar1 * 2;
+    pPVar2 = val->m_pPortal;
+    uVar3 = val->m_planeIndex;
+    uVar4 = *(undefined4 *)&val->field_0xc;
+    size = iVar1 * 2;
     if (iVar1 == 0) {
-      iVar6 = 1;
+      size = 1;
     }
-    expand_cap(this,iVar6);
+    expand_cap(this,size);
     pPVar5 = this->m_data + this->m_size;
     if (pPVar5 != (PortalRecord *)0x0) {
       pPVar5->m_pPortal = pPVar2;
@@ -2071,9 +2070,9 @@ bfx::Array<bfx::PortalRecord>::push_back(Array<bfx::PortalRecord> *this,PortalRe
   else {
     pPVar5 = this->m_data + this->m_size;
     if (pPVar5 != (PortalRecord *)0x0) {
-      uVar3 = param_1->m_planeIndex;
-      uVar4 = *(undefined4 *)&param_1->field_0xc;
-      pPVar5->m_pPortal = param_1->m_pPortal;
+      uVar3 = val->m_planeIndex;
+      uVar4 = *(undefined4 *)&val->field_0xc;
+      pPVar5->m_pPortal = val->m_pPortal;
       pPVar5->m_planeIndex = uVar3;
       *(undefined4 *)&pPVar5->field_0xc = uVar4;
     }
@@ -2088,7 +2087,7 @@ bfx::Array<bfx::PortalRecord>::push_back(Array<bfx::PortalRecord> *this,PortalRe
 // ptradd PTRSUB 1564a4080 8 1
 // ptradd PTRSUB 1564a4080 8 1
 
-void __thiscall bfx::Array<bfx::Portal_*>::reserve(Array<bfx::Portal_*> *this,int param_1)
+void __thiscall bfx::Array<bfx::Portal_*>::reserve(Array<bfx::Portal_*> *this,int size)
 
 {
   MemoryManager *this_00;
@@ -2096,9 +2095,9 @@ void __thiscall bfx::Array<bfx::Portal_*>::reserve(Array<bfx::Portal_*> *this,in
   Portal **ppPVar2;
   int iVar3;
   
-  if (this->m_cap < param_1) {
+  if (this->m_cap < size) {
     ppPVar1 = MemoryManager::MallocWrapper
-                        (g_pCurInstance->m_pMemoryManager,(longlong)param_1 << 3,
+                        (g_pCurInstance->m_pMemoryManager,(longlong)size << 3,
                          (uint)(byte)this->m_flags);
     iVar3 = 0;
     ppPVar2 = ppPVar1;
@@ -2125,7 +2124,7 @@ void __thiscall bfx::Array<bfx::Portal_*>::reserve(Array<bfx::Portal_*> *this,in
         this->m_flags = this->m_flags & 0xfffffeff;
       }
     }
-    this->m_cap = param_1;
+    this->m_cap = size;
     this->m_data = ppPVar1;
     return;
   }
@@ -2139,26 +2138,26 @@ void __thiscall bfx::Array<bfx::Portal_*>::reserve(Array<bfx::Portal_*> *this,in
 // ptradd PTRSUB 1564a4080 8 1
 
 Portal * __thiscall
-bfx::Portal::Portal(Portal *this,VolumeGraph *param_1,PortalResource *param_2,Volume *param_3,
-                   Volume *param_4)
+bfx::Portal::Portal(Portal *this,VolumeGraph *pParentGraph,PortalResource *pRes,Volume *pVolume0,
+                   Volume *pVolume1)
 
 {
   float fVar1;
   SearchNode3D **ppSVar2;
   
-  this->m_pParentGraph = param_1;
+  this->m_pParentGraph = pParentGraph;
   this->_padding_ = (longlong)vftable;
   this->_padding_ = 0;
-  this->m_pRes = param_2;
-  fVar1 = (param_2->m_centroid).m_y;
-  (this->m_centroid).m_x = (param_2->m_centroid).m_x;
+  this->m_pRes = pRes;
+  fVar1 = (pRes->m_centroid).m_y;
+  (this->m_centroid).m_x = (pRes->m_centroid).m_x;
   (this->m_centroid).m_y = fVar1;
-  (this->m_centroid).m_z = (param_2->m_centroid).m_z;
-  this->m_pVolume1 = param_4;
-  this->m_pVolume0 = param_3;
+  (this->m_centroid).m_z = (pRes->m_centroid).m_z;
+  this->m_pVolume1 = pVolume1;
+  this->m_pVolume0 = pVolume0;
   this->m_searchIndex = 0;
   ppSVar2 = MemoryManager::MallocWrapper
-                      (g_pCurInstance->m_pMemoryManager,(ulonglong)(param_2->m_numVerts + 1) << 3,
+                      (g_pCurInstance->m_pMemoryManager,(ulonglong)(pRes->m_numVerts + 1) << 3,
                        MEM_BFXPLANNER3D);
   this->m_pSearchNodes = ppSVar2;
   return this;
@@ -2192,21 +2191,21 @@ void __thiscall bfx::Portal::~Portal(Portal *this)
 // global g_pCurInstance 1564a4080 HighGlobal SystemInstance * (8)
 // ptradd PTRSUB 1564a4080 24 1
 
-void __cdecl bfx::Portal::operator_delete(void *param_1)
+void __cdecl bfx::Portal::operator_delete(void *pMem)
 
 {
   SystemInstance *pSVar1;
   
   pSVar1 = g_pCurInstance->m_pComponentManager->m_components[2][5].m_pInstance;
-  *(ComponentManager **)param_1 = pSVar1->m_pComponentManager;
-  pSVar1->m_pComponentManager = param_1;
+  *(ComponentManager **)pMem = pSVar1->m_pComponentManager;
+  pSVar1->m_pComponentManager = pMem;
   return;
 }
 
 
 // 142AB8A60  add_unique  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:625)
 
-void __thiscall bfx::Array<bfx::Portal_*>::add_unique(Array<bfx::Portal_*> *this,Portal **param_1)
+void __thiscall bfx::Array<bfx::Portal_*>::add_unique(Array<bfx::Portal_*> *this,Portal **val)
 
 {
   Portal **ppPVar1;
@@ -2216,13 +2215,13 @@ void __thiscall bfx::Array<bfx::Portal_*>::add_unique(Array<bfx::Portal_*> *this
   ppPVar1 = ppPVar2 + this->m_size;
   if (ppPVar2 != ppPVar1) {
     do {
-      if (*ppPVar2 == *param_1) {
+      if (*ppPVar2 == *val) {
         return;
       }
       ppPVar2 = ppPVar2 + 1;
     } while (ppPVar2 != ppPVar1);
   }
-  push_back(this,param_1);
+  push_back(this,val);
   return;
 }
 
@@ -2247,28 +2246,28 @@ Space * __thiscall bfx::Portal::GetSpace(Portal *this)
 
 // 142AB7210  GetEdge  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner3d/bfxvolumeresource.cpp:643)
 
-void __thiscall bfx::Portal::GetEdge(Portal *this,uint param_1,LineSeg *param_2)
+void __thiscall bfx::Portal::GetEdge(Portal *this,uint idx,LineSeg *lineSegOut)
 
 {
   PortalResource *pPVar1;
   ulonglong uVar2;
   
   pPVar1 = this->m_pRes;
-  (param_2->m_v0).m_x = pPVar1->m_verts[param_1].m_x;
-  (param_2->m_v0).m_y = pPVar1->m_verts[param_1].m_y;
-  (param_2->m_v0).m_z = pPVar1->m_verts[param_1].m_z;
+  (lineSegOut->m_v0).m_x = pPVar1->m_verts[idx].m_x;
+  (lineSegOut->m_v0).m_y = pPVar1->m_verts[idx].m_y;
+  (lineSegOut->m_v0).m_z = pPVar1->m_verts[idx].m_z;
   pPVar1 = this->m_pRes;
-  uVar2 = (ulonglong)(param_1 + 1) % (ulonglong)pPVar1->m_numVerts;
-  (param_2->m_v1).m_x = pPVar1->m_verts[uVar2].m_x;
-  (param_2->m_v1).m_y = pPVar1->m_verts[uVar2].m_y;
-  (param_2->m_v1).m_z = pPVar1->m_verts[uVar2].m_z;
+  uVar2 = (ulonglong)(idx + 1) % (ulonglong)pPVar1->m_numVerts;
+  (lineSegOut->m_v1).m_x = pPVar1->m_verts[uVar2].m_x;
+  (lineSegOut->m_v1).m_y = pPVar1->m_verts[uVar2].m_y;
+  (lineSegOut->m_v1).m_z = pPVar1->m_verts[uVar2].m_z;
   return;
 }
 
 
 // 142AB7BC0  IsInterior  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner3d/bfxvolumeresource.cpp:651)
 
-bool __thiscall bfx::Portal::IsInterior(Portal *this,uint param_1)
+bool __thiscall bfx::Portal::IsInterior(Portal *this,uint idx)
 
 {
   return false;
@@ -2371,16 +2370,16 @@ bfx::Portal::GetPlane(Portal *this,Plane *__return_storage_ptr__,PortalDirection
 
 // 142AB7460  GetOtherVolume  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner3d/bfxvolumeresource.cpp:689)
 
-Volume * __thiscall bfx::Portal::GetOtherVolume(Portal *this,Volume *param_1)
+Volume * __thiscall bfx::Portal::GetOtherVolume(Portal *this,Volume *vol)
 
 {
   Volume *pVVar1;
   
-  if (param_1 == this->m_pVolume0) {
+  if (vol == this->m_pVolume0) {
     return this->m_pVolume1;
   }
   pVVar1 = (Volume *)0x0;
-  if (param_1 == this->m_pVolume1) {
+  if (vol == this->m_pVolume1) {
     pVVar1 = this->m_pVolume0;
   }
   return pVVar1;
@@ -2389,10 +2388,10 @@ Volume * __thiscall bfx::Portal::GetOtherVolume(Portal *this,Volume *param_1)
 
 // 142AB7630  GetVolumeFrom  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner3d/bfxvolumeresource.cpp:701)
 
-Volume * __thiscall bfx::Portal::GetVolumeFrom(Portal *this,PortalDirection param_1)
+Volume * __thiscall bfx::Portal::GetVolumeFrom(Portal *this,PortalDirection dir)
 
 {
-  if (param_1 == PORTAL_DIR_FORWARD) {
+  if (dir == PORTAL_DIR_FORWARD) {
     return this->m_pVolume0;
   }
   return this->m_pVolume1;
@@ -2401,10 +2400,10 @@ Volume * __thiscall bfx::Portal::GetVolumeFrom(Portal *this,PortalDirection para
 
 // 142AB7650  GetVolumeTo  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner3d/bfxvolumeresource.cpp:710)
 
-Volume * __thiscall bfx::Portal::GetVolumeTo(Portal *this,PortalDirection param_1)
+Volume * __thiscall bfx::Portal::GetVolumeTo(Portal *this,PortalDirection dir)
 
 {
-  if (param_1 == PORTAL_DIR_FORWARD) {
+  if (dir == PORTAL_DIR_FORWARD) {
     return this->m_pVolume1;
   }
   return this->m_pVolume0;
@@ -2413,7 +2412,7 @@ Volume * __thiscall bfx::Portal::GetVolumeTo(Portal *this,PortalDirection param_
 
 // 142AB77A0  IsFacePointInPortal  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner3d/bfxvolumeresource.cpp:722)
 
-bool __thiscall bfx::Portal::IsFacePointInPortal(Portal *this,Vec3 *param_1,float param_2)
+bool __thiscall bfx::Portal::IsFacePointInPortal(Portal *this,Vec3 *P,float requiredDistInside)
 
 {
   undefined4 uVar1;
@@ -2486,11 +2485,11 @@ bool __thiscall bfx::Portal::IsFacePointInPortal(Portal *this,Vec3 *param_1,floa
       fVar13 = pPVar4->m_verts[uVar15].m_y;
       fVar9 = pPVar4->m_verts[uVar15].m_z;
       fVar16 = fVar12 - fVar16;
-      fVar21 = param_1->m_x - fVar12;
+      fVar21 = P->m_x - fVar12;
       fVar19 = fVar13 - fVar19;
-      fVar10 = param_1->m_y - fVar13;
+      fVar10 = P->m_y - fVar13;
       fVar17 = fVar9 - fVar17;
-      fVar11 = param_1->m_z - fVar9;
+      fVar11 = P->m_z - fVar9;
       fVar5 = fVar18 * fVar21 + fVar8 * fVar10 + fVar7 * fVar11;
       fVar10 = fVar10 - fVar8 * fVar5;
       fVar21 = fVar21 - fVar18 * fVar5;
@@ -2506,7 +2505,8 @@ bool __thiscall bfx::Portal::IsFacePointInPortal(Portal *this,Vec3 *param_1,floa
       auVar6 = vcmpss_avx(ZEXT416((uint)(fVar18 * fVar5 + fVar8 * fVar11 + fVar10 * fVar7)),auVar22,
                           1);
       auVar6 = vblendvps_avx(ZEXT416((uint)fVar21),auVar20,auVar6);
-      if (auVar6._0_4_ < SQRT(fVar19 * fVar19 + fVar16 * fVar16 + fVar17 * fVar17) * param_2) {
+      if (auVar6._0_4_ <
+          SQRT(fVar19 * fVar19 + fVar16 * fVar16 + fVar17 * fVar17) * requiredDistInside) {
         return false;
       }
       uVar14 = (int)uVar15 + 1;
@@ -3392,15 +3392,15 @@ bfx::Portal::CollideLineSegTraversingPortalWithPortal
 
 // 142AB71A0  GetDistToPortal  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner3d/bfxvolumeresource.cpp:885)
 
-float __thiscall bfx::Portal::GetDistToPortal(Portal *this,Vec3 *param_1)
+float __thiscall bfx::Portal::GetDistToPortal(Portal *this,Vec3 *testPos)
 
 {
   Vec3 local_18;
   
-  GetClosestPosOnPortal(this,&local_18,param_1,(bool *)0x0);
-  local_18.m_x = param_1->m_x - local_18.m_x;
-  local_18.m_y = param_1->m_y - local_18.m_y;
-  local_18.m_z = param_1->m_z - local_18.m_z;
+  GetClosestPosOnPortal(this,&local_18,testPos,(bool *)0x0);
+  local_18.m_x = testPos->m_x - local_18.m_x;
+  local_18.m_y = testPos->m_y - local_18.m_y;
+  local_18.m_z = testPos->m_z - local_18.m_z;
   return SQRT(local_18.m_y * local_18.m_y + local_18.m_x * local_18.m_x +
               local_18.m_z * local_18.m_z);
 }
@@ -3408,7 +3408,7 @@ float __thiscall bfx::Portal::GetDistToPortal(Portal *this,Vec3 *param_1)
 
 // 142AB8390  Translate  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner3d/bfxvolumeresource.cpp:893)
 
-void __thiscall bfx::Portal::Translate(Portal *this,Vec3 *param_1)
+void __thiscall bfx::Portal::Translate(Portal *this,Vec3 *deltaPos)
 
 {
   float fVar1;
@@ -3419,21 +3419,21 @@ void __thiscall bfx::Portal::Translate(Portal *this,Vec3 *param_1)
   uint uVar6;
   ulonglong uVar7;
   
-  fVar1 = param_1->m_y;
-  fVar2 = param_1->m_z;
-  (this->m_centroid).m_x = (this->m_centroid).m_x + param_1->m_x;
+  fVar1 = deltaPos->m_y;
+  fVar2 = deltaPos->m_z;
+  (this->m_centroid).m_x = (this->m_centroid).m_x + deltaPos->m_x;
   (this->m_centroid).m_z = fVar2 + (this->m_centroid).m_z;
   (this->m_centroid).m_y = fVar1 + (this->m_centroid).m_y;
   pPVar5 = this->m_pRes;
   uVar7 = 0;
   if (pPVar5->m_numVerts != 0) {
     do {
-      fVar1 = param_1->m_y;
+      fVar1 = deltaPos->m_y;
       uVar6 = (int)uVar7 + 1;
       fVar2 = pPVar5->m_verts[uVar7].m_x;
-      fVar3 = param_1->m_x;
+      fVar3 = deltaPos->m_x;
       fVar4 = pPVar5->m_verts[uVar7].m_y;
-      pPVar5->m_verts[uVar7].m_z = param_1->m_z + pPVar5->m_verts[uVar7].m_z;
+      pPVar5->m_verts[uVar7].m_z = deltaPos->m_z + pPVar5->m_verts[uVar7].m_z;
       pPVar5->m_verts[uVar7].m_x = fVar2 + fVar3;
       pPVar5->m_verts[uVar7].m_y = fVar1 + fVar4;
       pPVar5 = this->m_pRes;
@@ -3446,7 +3446,7 @@ void __thiscall bfx::Portal::Translate(Portal *this,Vec3 *param_1)
 
 // 142AB82D0  Translate  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner3d/bfxvolumeresource.cpp:904)
 
-void __thiscall bfx::Portal::Translate(Portal *this,Matrix *param_1)
+void __thiscall bfx::Portal::Translate(Portal *this,Matrix *mat)
 
 {
   Vec3 *pVVar1;
@@ -3455,7 +3455,7 @@ void __thiscall bfx::Portal::Translate(Portal *this,Matrix *param_1)
   ulonglong uVar4;
   Vec3 local_18;
   
-  pVVar1 = Matrix::operator*(param_1,&local_18,&this->m_centroid);
+  pVVar1 = Matrix::operator*(mat,&local_18,&this->m_centroid);
   (this->m_centroid).m_x = pVVar1->m_x;
   (this->m_centroid).m_y = pVVar1->m_y;
   (this->m_centroid).m_z = pVVar1->m_z;
@@ -3463,7 +3463,7 @@ void __thiscall bfx::Portal::Translate(Portal *this,Matrix *param_1)
   uVar4 = 0;
   if (pPVar2->m_numVerts != 0) {
     do {
-      pVVar1 = Matrix::operator*(param_1,&local_18,pPVar2->m_verts + uVar4);
+      pVVar1 = Matrix::operator*(mat,&local_18,pPVar2->m_verts + uVar4);
       pPVar2 = this->m_pRes;
       uVar3 = (int)uVar4 + 1;
       pPVar2->m_verts[uVar4].m_x = pVVar1->m_x;
@@ -3479,7 +3479,7 @@ void __thiscall bfx::Portal::Translate(Portal *this,Matrix *param_1)
 
 // 142AB4400  DrawSolid  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner3d/bfxvolumeresource.cpp:915)
 
-void __thiscall bfx::Portal::DrawSolid(Portal *this,Color *param_1)
+void __thiscall bfx::Portal::DrawSolid(Portal *this,Color *color)
 
 {
   int iVar1;
@@ -3492,12 +3492,11 @@ void __thiscall bfx::Portal::DrawSolid(Portal *this,Color *param_1)
       pPVar2 = this->m_pRes;
       DrawSolidTri(this->m_pParentGraph->m_pSpace,pPVar2->m_verts,
                    pPVar2->m_verts + (ulonglong)(uVar3 - 1) % (ulonglong)pPVar2->m_numVerts,
-                   pPVar2->m_verts + (ulonglong)uVar3 % (ulonglong)pPVar2->m_numVerts,param_1);
+                   pPVar2->m_verts + (ulonglong)uVar3 % (ulonglong)pPVar2->m_numVerts,color);
       pPVar2 = this->m_pRes;
       DrawSolidTri(this->m_pParentGraph->m_pSpace,pPVar2->m_verts,
                    pPVar2->m_verts + (ulonglong)uVar3 % (ulonglong)pPVar2->m_numVerts,
-                   pPVar2->m_verts + (ulonglong)(uVar3 - 1) % (ulonglong)pPVar2->m_numVerts,param_1)
-      ;
+                   pPVar2->m_verts + (ulonglong)(uVar3 - 1) % (ulonglong)pPVar2->m_numVerts,color);
       iVar1 = uVar3 - 1;
       uVar3 = uVar3 + 1;
     } while (iVar1 < (int)(this->m_pRes->m_numVerts - 2));
@@ -3508,7 +3507,7 @@ void __thiscall bfx::Portal::DrawSolid(Portal *this,Color *param_1)
 
 // 142AB4510  DrawStarburst  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner3d/bfxvolumeresource.cpp:927)
 
-void __thiscall bfx::Portal::DrawStarburst(Portal *this,Color *param_1)
+void __thiscall bfx::Portal::DrawStarburst(Portal *this,Color *color)
 
 {
   uint uVar1;
@@ -3532,7 +3531,7 @@ void __thiscall bfx::Portal::DrawStarburst(Portal *this,Color *param_1)
       local_1c = pPVar3->m_verts[uVar2].m_x;
       local_14 = pPVar3->m_verts[uVar2].m_z;
       local_18 = pPVar3->m_verts[uVar2].m_y;
-      DrawLineList(this->m_pParentGraph->m_pSpace,&local_28,2,param_1);
+      DrawLineList(this->m_pParentGraph->m_pSpace,&local_28,2,color);
       local_28.m_x = (this->m_centroid).m_x;
       local_28.m_y = (this->m_centroid).m_y;
       local_28.m_z = (this->m_centroid).m_z;
@@ -3540,7 +3539,7 @@ void __thiscall bfx::Portal::DrawStarburst(Portal *this,Color *param_1)
       local_1c = pPVar3->m_verts[uVar4].m_x;
       local_18 = pPVar3->m_verts[uVar4].m_y;
       local_14 = pPVar3->m_verts[uVar4].m_z;
-      DrawLineList(this->m_pParentGraph->m_pSpace,&local_28,2,param_1);
+      DrawLineList(this->m_pParentGraph->m_pSpace,&local_28,2,color);
       pPVar3 = this->m_pRes;
       uVar4 = uVar1;
     } while (uVar1 < pPVar3->m_numVerts);
@@ -3551,7 +3550,7 @@ void __thiscall bfx::Portal::DrawStarburst(Portal *this,Color *param_1)
 
 // 142AB3560  Draw  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner3d/bfxvolumeresource.cpp:937)
 
-void __thiscall bfx::Portal::Draw(Portal *this,Color *param_1)
+void __thiscall bfx::Portal::Draw(Portal *this,Color *color)
 
 {
   uint uVar1;
@@ -3575,7 +3574,7 @@ void __thiscall bfx::Portal::Draw(Portal *this,Color *param_1)
       local_1c = pPVar3->m_verts[uVar2].m_x;
       local_18 = pPVar3->m_verts[uVar2].m_y;
       local_14 = pPVar3->m_verts[uVar2].m_z;
-      DrawLineList(this->m_pParentGraph->m_pSpace,&local_28,2,param_1);
+      DrawLineList(this->m_pParentGraph->m_pSpace,&local_28,2,color);
       pPVar3 = this->m_pRes;
       uVar4 = uVar1;
     } while (uVar1 < pPVar3->m_numVerts);
@@ -3586,70 +3585,70 @@ void __thiscall bfx::Portal::Draw(Portal *this,Color *param_1)
 
 // 142AB1150  Fix<bfx::Vec3>  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner3d/bfxvolumeresource.cpp:951)
 
-Vec3 * __cdecl bfx::Fix<bfx::Vec3>(BinaryImageIn *param_1)
+Vec3 * __cdecl bfx::Fix<bfx::Vec3>(BinaryImageIn *imageIn)
 
 {
   Vec3 *pVVar1;
   
-  pVVar1 = (Vec3 *)param_1->m_pRead;
-  BinaryImageIn::FixLong(param_1);
-  BinaryImageIn::FixLong(param_1);
-  BinaryImageIn::FixLong(param_1);
+  pVVar1 = (Vec3 *)imageIn->m_pRead;
+  BinaryImageIn::FixLong(imageIn);
+  BinaryImageIn::FixLong(imageIn);
+  BinaryImageIn::FixLong(imageIn);
   return pVVar1;
 }
 
 
 // 142AB1100  Fix<bfx::Plane>  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner3d/bfxvolumeresource.cpp:962)
 
-Plane * __cdecl bfx::Fix<bfx::Plane>(BinaryImageIn *param_1)
+Plane * __cdecl bfx::Fix<bfx::Plane>(BinaryImageIn *imageIn)
 
 {
   Plane *pPVar1;
   
-  pPVar1 = (Plane *)param_1->m_pRead;
-  BinaryImageIn::FixLong(param_1);
-  BinaryImageIn::FixLong(param_1);
-  BinaryImageIn::FixLong(param_1);
-  BinaryImageIn::FixLong(param_1);
+  pPVar1 = (Plane *)imageIn->m_pRead;
+  BinaryImageIn::FixLong(imageIn);
+  BinaryImageIn::FixLong(imageIn);
+  BinaryImageIn::FixLong(imageIn);
+  BinaryImageIn::FixLong(imageIn);
   return pPVar1;
 }
 
 
 // 142AB10A0  Fix<bfx::Box>  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner3d/bfxvolumeresource.cpp:972)
 
-Box * __cdecl bfx::Fix<bfx::Box>(BinaryImageIn *param_1)
+Box * __cdecl bfx::Fix<bfx::Box>(BinaryImageIn *imageIn)
 
 {
   Box *pBVar1;
   
-  pBVar1 = (Box *)param_1->m_pRead;
-  BinaryImageIn::FixLong(param_1);
-  BinaryImageIn::FixLong(param_1);
-  BinaryImageIn::FixLong(param_1);
-  BinaryImageIn::FixLong(param_1);
-  BinaryImageIn::FixLong(param_1);
-  BinaryImageIn::FixLong(param_1);
+  pBVar1 = (Box *)imageIn->m_pRead;
+  BinaryImageIn::FixLong(imageIn);
+  BinaryImageIn::FixLong(imageIn);
+  BinaryImageIn::FixLong(imageIn);
+  BinaryImageIn::FixLong(imageIn);
+  BinaryImageIn::FixLong(imageIn);
+  BinaryImageIn::FixLong(imageIn);
   return pBVar1;
 }
 
 
 // 142AB0E20  Fix<bfx::PortalInfoResource>  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner3d/bfxvolumeresource.cpp:982)
 
-PortalInfoResource * __cdecl bfx::Fix<bfx::PortalInfoResource>(BinaryImageIn *param_1)
+PortalInfoResource * __cdecl bfx::Fix<bfx::PortalInfoResource>(BinaryImageIn *imageIn)
 
 {
   PortalInfoResource *pPVar1;
   
-  pPVar1 = (PortalInfoResource *)param_1->m_pRead;
-  BinaryImageIn::FixLong(param_1);
-  BinaryImageIn::FixLong(param_1);
+  pPVar1 = (PortalInfoResource *)imageIn->m_pRead;
+  BinaryImageIn::FixLong(imageIn);
+  BinaryImageIn::FixLong(imageIn);
   return pPVar1;
 }
 
 
 // 142AB0F80  Fix<bfx::VolumeResource>  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner3d/bfxvolumeresource.cpp:992)
 
-VolumeResource * __cdecl bfx::Fix<bfx::VolumeResource>(BinaryImageIn *param_1)
+VolumeResource * __cdecl bfx::Fix<bfx::VolumeResource>(BinaryImageIn *imageIn)
 
 {
   uint uVar1;
@@ -3659,35 +3658,35 @@ VolumeResource * __cdecl bfx::Fix<bfx::VolumeResource>(BinaryImageIn *param_1)
   ulonglong uVar5;
   ulonglong uVar6;
   
-  pVVar3 = (VolumeResource *)param_1->m_pRead;
-  BinaryImageIn::FixLong(param_1);
-  BinaryImageIn::FixLong(param_1);
-  BinaryImageIn::FixLong(param_1);
-  BinaryImageIn::FixLong(param_1);
-  BinaryImageIn::FixLong(param_1);
-  BinaryImageIn::FixLong(param_1);
-  BinaryImageIn::FixLong(param_1);
-  puVar4 = (uint *)param_1->m_pRead;
-  BinaryImageIn::FixLong(param_1);
+  pVVar3 = (VolumeResource *)imageIn->m_pRead;
+  BinaryImageIn::FixLong(imageIn);
+  BinaryImageIn::FixLong(imageIn);
+  BinaryImageIn::FixLong(imageIn);
+  BinaryImageIn::FixLong(imageIn);
+  BinaryImageIn::FixLong(imageIn);
+  BinaryImageIn::FixLong(imageIn);
+  BinaryImageIn::FixLong(imageIn);
+  puVar4 = (uint *)imageIn->m_pRead;
+  BinaryImageIn::FixLong(imageIn);
   uVar1 = *puVar4;
-  puVar4 = (uint *)param_1->m_pRead;
-  BinaryImageIn::FixLong(param_1);
+  puVar4 = (uint *)imageIn->m_pRead;
+  BinaryImageIn::FixLong(imageIn);
   uVar2 = *puVar4;
   uVar6 = (ulonglong)uVar2;
   if (uVar1 != 0) {
     uVar5 = (ulonglong)uVar1;
     do {
-      BinaryImageIn::FixLong(param_1);
-      BinaryImageIn::FixLong(param_1);
-      BinaryImageIn::FixLong(param_1);
-      BinaryImageIn::FixLong(param_1);
+      BinaryImageIn::FixLong(imageIn);
+      BinaryImageIn::FixLong(imageIn);
+      BinaryImageIn::FixLong(imageIn);
+      BinaryImageIn::FixLong(imageIn);
       uVar5 = uVar5 - 1;
     } while (uVar5 != 0);
   }
   if (uVar2 != 0) {
     do {
-      BinaryImageIn::FixLong(param_1);
-      BinaryImageIn::FixLong(param_1);
+      BinaryImageIn::FixLong(imageIn);
+      BinaryImageIn::FixLong(imageIn);
       uVar6 = uVar6 - 1;
     } while (uVar6 != 0);
   }
@@ -3697,27 +3696,27 @@ VolumeResource * __cdecl bfx::Fix<bfx::VolumeResource>(BinaryImageIn *param_1)
 
 // 142AB0E60  Fix<bfx::PortalResource>  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner3d/bfxvolumeresource.cpp:1011)
 
-PortalResource * __cdecl bfx::Fix<bfx::PortalResource>(BinaryImageIn *param_1)
+PortalResource * __cdecl bfx::Fix<bfx::PortalResource>(BinaryImageIn *imageIn)
 
 {
   PortalResource *pPVar1;
   uint *puVar2;
   ulonglong uVar3;
   
-  pPVar1 = (PortalResource *)param_1->m_pRead;
-  BinaryImageIn::FixLong(param_1);
-  BinaryImageIn::FixLong(param_1);
-  BinaryImageIn::FixLong(param_1);
-  BinaryImageIn::FixLong(param_1);
-  BinaryImageIn::FixLong(param_1);
-  puVar2 = (uint *)param_1->m_pRead;
-  BinaryImageIn::FixLong(param_1);
+  pPVar1 = (PortalResource *)imageIn->m_pRead;
+  BinaryImageIn::FixLong(imageIn);
+  BinaryImageIn::FixLong(imageIn);
+  BinaryImageIn::FixLong(imageIn);
+  BinaryImageIn::FixLong(imageIn);
+  BinaryImageIn::FixLong(imageIn);
+  puVar2 = (uint *)imageIn->m_pRead;
+  BinaryImageIn::FixLong(imageIn);
   if (*puVar2 != 0) {
     uVar3 = (ulonglong)*puVar2;
     do {
-      BinaryImageIn::FixLong(param_1);
-      BinaryImageIn::FixLong(param_1);
-      BinaryImageIn::FixLong(param_1);
+      BinaryImageIn::FixLong(imageIn);
+      BinaryImageIn::FixLong(imageIn);
+      BinaryImageIn::FixLong(imageIn);
       uVar3 = uVar3 - 1;
     } while (uVar3 != 0);
   }
@@ -3727,20 +3726,20 @@ PortalResource * __cdecl bfx::Fix<bfx::PortalResource>(BinaryImageIn *param_1)
 
 // 142AB0F00  Fix<bfx::VolumeGraphResource>  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner3d/bfxvolumeresource.cpp:1025)
 
-VolumeGraphResource * __cdecl bfx::Fix<bfx::VolumeGraphResource>(BinaryImageIn *param_1)
+VolumeGraphResource * __cdecl bfx::Fix<bfx::VolumeGraphResource>(BinaryImageIn *imageIn)
 
 {
   VolumeGraphResource *pVVar1;
   
-  pVVar1 = (VolumeGraphResource *)param_1->m_pRead;
-  BinaryImageIn::FixLong(param_1);
-  BinaryImageIn::FixLong(param_1);
-  BinaryImageIn::FixLong(param_1);
-  BinaryImageIn::FixLong(param_1);
-  BinaryImageIn::FixLong(param_1);
-  BinaryImageIn::FixLong(param_1);
-  BinaryImageIn::FixLong(param_1);
-  BinaryImageIn::FixLong(param_1);
+  pVVar1 = (VolumeGraphResource *)imageIn->m_pRead;
+  BinaryImageIn::FixLong(imageIn);
+  BinaryImageIn::FixLong(imageIn);
+  BinaryImageIn::FixLong(imageIn);
+  BinaryImageIn::FixLong(imageIn);
+  BinaryImageIn::FixLong(imageIn);
+  BinaryImageIn::FixLong(imageIn);
+  BinaryImageIn::FixLong(imageIn);
+  BinaryImageIn::FixLong(imageIn);
   return pVVar1;
 }
 
@@ -3757,8 +3756,8 @@ VolumeGraphResource * __cdecl bfx::Fix<bfx::VolumeGraphResource>(BinaryImageIn *
 
 VolumeGraph * __thiscall
 bfx::VolumeGraph::VolumeGraph
-          (VolumeGraph *this,Space *param_1,BinaryImageIn *param_2,ResourceOffset *param_3,
-          uint param_4)
+          (VolumeGraph *this,Space *pSpace,BinaryImageIn *imageIn,ResourceOffset *offset,
+          uint replayID)
 
 {
   Array<bfx::Portal_*> *this_00;
@@ -3800,12 +3799,12 @@ bfx::VolumeGraph::VolumeGraph
   Matrix local_c8;
   Matrix local_88;
   
-  this->m_pSpace = param_1;
+  this->m_pSpace = pSpace;
   this_00 = &this->m_graphPortals;
   this_01 = &this->m_graphVolumes;
-  this->m_pBinaryImage = param_2->m_pImage;
+  this->m_pBinaryImage = imageIn->m_pImage;
   uVar30 = 0;
-  this->m_pResourceImage = param_2->m_pRead;
+  this->m_pResourceImage = imageIn->m_pRead;
   bVar15 = MEM_BFXPLANNER3D;
   this_01->m_data = (Volume **)0x0;
   (this->m_graphVolumes).m_size = 0;
@@ -3838,17 +3837,17 @@ bfx::VolumeGraph::VolumeGraph
   *(undefined8 *)((this->m_kdtree).m_worldToLocal.m_data + 10) = uVar12;
   *(undefined8 *)((this->m_kdtree).m_worldToLocal.m_data + 0xc) = uVar13;
   *(undefined8 *)((this->m_kdtree).m_worldToLocal.m_data + 0xe) = uVar14;
-  this->m_replayID = param_4;
-  pVVar26 = (VolumeGraphResource *)param_2->m_pRead;
+  this->m_replayID = replayID;
+  pVVar26 = (VolumeGraphResource *)imageIn->m_pRead;
   pIVar4 = g_pCurInstance->m_pComponentManager->m_components[2];
-  BinaryImageIn::FixLong(param_2);
-  BinaryImageIn::FixLong(param_2);
-  BinaryImageIn::FixLong(param_2);
-  BinaryImageIn::FixLong(param_2);
-  BinaryImageIn::FixLong(param_2);
-  BinaryImageIn::FixLong(param_2);
-  BinaryImageIn::FixLong(param_2);
-  BinaryImageIn::FixLong(param_2);
+  BinaryImageIn::FixLong(imageIn);
+  BinaryImageIn::FixLong(imageIn);
+  BinaryImageIn::FixLong(imageIn);
+  BinaryImageIn::FixLong(imageIn);
+  BinaryImageIn::FixLong(imageIn);
+  BinaryImageIn::FixLong(imageIn);
+  BinaryImageIn::FixLong(imageIn);
+  BinaryImageIn::FixLong(imageIn);
   this->m_pHdr = pVVar26;
   if ((this->m_graphVolumes).m_cap < (int)pVVar26->m_numVolumes) {
     Array<bfx::Volume_*>::expand_cap(this_01,pVVar26->m_numVolumes);
@@ -3856,35 +3855,35 @@ bfx::VolumeGraph::VolumeGraph
   }
   if (pVVar26->m_numVolumes != 0) {
     do {
-      pVVar5 = (VolumeResource *)param_2->m_pRead;
-      BinaryImageIn::FixLong(param_2);
-      BinaryImageIn::FixLong(param_2);
-      BinaryImageIn::FixLong(param_2);
-      BinaryImageIn::FixLong(param_2);
-      BinaryImageIn::FixLong(param_2);
-      BinaryImageIn::FixLong(param_2);
-      BinaryImageIn::FixLong(param_2);
-      puVar6 = (uint *)param_2->m_pRead;
-      BinaryImageIn::FixLong(param_2);
+      pVVar5 = (VolumeResource *)imageIn->m_pRead;
+      BinaryImageIn::FixLong(imageIn);
+      BinaryImageIn::FixLong(imageIn);
+      BinaryImageIn::FixLong(imageIn);
+      BinaryImageIn::FixLong(imageIn);
+      BinaryImageIn::FixLong(imageIn);
+      BinaryImageIn::FixLong(imageIn);
+      BinaryImageIn::FixLong(imageIn);
+      puVar6 = (uint *)imageIn->m_pRead;
+      BinaryImageIn::FixLong(imageIn);
       uVar28 = *puVar6;
-      puVar6 = (uint *)param_2->m_pRead;
-      BinaryImageIn::FixLong(param_2);
+      puVar6 = (uint *)imageIn->m_pRead;
+      BinaryImageIn::FixLong(imageIn);
       uVar2 = *puVar6;
       uVar23 = (ulonglong)uVar2;
       if (uVar28 != 0) {
         uVar22 = (ulonglong)uVar28;
         do {
-          BinaryImageIn::FixLong(param_2);
-          BinaryImageIn::FixLong(param_2);
-          BinaryImageIn::FixLong(param_2);
-          BinaryImageIn::FixLong(param_2);
+          BinaryImageIn::FixLong(imageIn);
+          BinaryImageIn::FixLong(imageIn);
+          BinaryImageIn::FixLong(imageIn);
+          BinaryImageIn::FixLong(imageIn);
           uVar22 = uVar22 - 1;
         } while (uVar22 != 0);
       }
       if (uVar2 != 0) {
         do {
-          BinaryImageIn::FixLong(param_2);
-          BinaryImageIn::FixLong(param_2);
+          BinaryImageIn::FixLong(imageIn);
+          BinaryImageIn::FixLong(imageIn);
           uVar23 = uVar23 - 1;
         } while (uVar23 != 0);
       }
@@ -3948,20 +3947,20 @@ bfx::VolumeGraph::VolumeGraph
   }
   if (pVVar26->m_numPortals != 0) {
     do {
-      pPVar7 = (PortalResource *)param_2->m_pRead;
-      BinaryImageIn::FixLong(param_2);
-      BinaryImageIn::FixLong(param_2);
-      BinaryImageIn::FixLong(param_2);
-      BinaryImageIn::FixLong(param_2);
-      BinaryImageIn::FixLong(param_2);
-      puVar6 = (uint *)param_2->m_pRead;
-      BinaryImageIn::FixLong(param_2);
+      pPVar7 = (PortalResource *)imageIn->m_pRead;
+      BinaryImageIn::FixLong(imageIn);
+      BinaryImageIn::FixLong(imageIn);
+      BinaryImageIn::FixLong(imageIn);
+      BinaryImageIn::FixLong(imageIn);
+      BinaryImageIn::FixLong(imageIn);
+      puVar6 = (uint *)imageIn->m_pRead;
+      BinaryImageIn::FixLong(imageIn);
       if (*puVar6 != 0) {
         uVar23 = (ulonglong)*puVar6;
         do {
-          BinaryImageIn::FixLong(param_2);
-          BinaryImageIn::FixLong(param_2);
-          BinaryImageIn::FixLong(param_2);
+          BinaryImageIn::FixLong(imageIn);
+          BinaryImageIn::FixLong(imageIn);
+          BinaryImageIn::FixLong(imageIn);
           uVar23 = uVar23 - 1;
         } while (uVar23 != 0);
       }
@@ -4019,27 +4018,27 @@ bfx::VolumeGraph::VolumeGraph
       pPVar7->m_volIndex1 = 0xffffffff;
     } while (uVar30 < this->m_pHdr->m_numPortals);
   }
-  local_f8.m_w = (param_3->m_positionOffset).m_x;
-  if (((local_f8.m_w == 0.0) && ((param_3->m_positionOffset).m_y == 0.0)) &&
-     ((param_3->m_positionOffset).m_z == 0.0)) {
+  local_f8.m_w = (offset->m_positionOffset).m_x;
+  if (((local_f8.m_w == 0.0) && ((offset->m_positionOffset).m_y == 0.0)) &&
+     ((offset->m_positionOffset).m_z == 0.0)) {
     bVar10 = false;
   }
   else {
     bVar10 = true;
   }
-  if ((((param_3->m_rotationOffset).m_w == 1.0) && ((param_3->m_rotationOffset).m_x == 0.0)) &&
-     (((param_3->m_rotationOffset).m_y == 0.0 && ((param_3->m_rotationOffset).m_z == 0.0)))) {
+  if ((((offset->m_rotationOffset).m_w == 1.0) && ((offset->m_rotationOffset).m_x == 0.0)) &&
+     (((offset->m_rotationOffset).m_y == 0.0 && ((offset->m_rotationOffset).m_z == 0.0)))) {
     bVar11 = false;
   }
   else {
     bVar11 = true;
   }
-  local_f8.m_x = (param_3->m_positionOffset).m_y;
-  local_f8.m_y = (param_3->m_positionOffset).m_z;
+  local_f8.m_x = (offset->m_positionOffset).m_y;
+  local_f8.m_y = (offset->m_positionOffset).m_z;
   Matrix::operator*(&this->m_pSpace->m_matWorldToSpace,&local_e8,(Vec3 *)&local_f8);
-  local_f8._0_8_ = *(undefined8 *)&param_3->m_rotationOffset;
-  local_f8.m_y = (param_3->m_rotationOffset).m_y;
-  local_f8.m_z = (param_3->m_rotationOffset).m_z;
+  local_f8._0_8_ = *(undefined8 *)&offset->m_rotationOffset;
+  local_f8.m_y = (offset->m_rotationOffset).m_y;
+  local_f8.m_z = (offset->m_rotationOffset).m_z;
   pSVar9 = this->m_pSpace;
   Quat::Normalize(&local_f8);
   Quat::operator*(&pSVar9->m_rotWorldToSpace,&local_d8,&local_f8);
@@ -4078,13 +4077,13 @@ bfx::VolumeGraph::VolumeGraph
     local_c8.m_data[0xe] = local_88.m_data[0xe];
     local_c8.m_data[0xf] = local_88.m_data[0xf];
   }
-  BinaryImageIn::PushSection(param_2);
-  this_02 = (KDTreeData *)param_2->m_pRead;
-  if (param_2->m_endian != BFX_LITTLE_ENDIAN) {
+  BinaryImageIn::PushSection(imageIn);
+  this_02 = (KDTreeData *)imageIn->m_pRead;
+  if (imageIn->m_endian != BFX_LITTLE_ENDIAN) {
     KDTreeData::EndianSwap(this_02);
   }
   KDTree::Init(&this->m_kdtree,(char *)this_02,false,&local_c8);
-  BinaryImageIn::PopSection(param_2);
+  BinaryImageIn::PopSection(imageIn);
   iVar29 = 0;
   if (0 < (this->m_graphVolumes).m_size) {
     do {
@@ -4181,8 +4180,8 @@ void __thiscall bfx::VolumeGraph::~VolumeGraph(VolumeGraph *this)
   PortalRecord *pPVar18;
   int iVar19;
   PortalRecord *pPVar20;
-  bfxMemTag bVar21;
-  longlong *plVar22;
+  bfxMemTag tag;
+  longlong *ptr;
   int local_res10;
   int local_res18;
   
@@ -4201,8 +4200,8 @@ void __thiscall bfx::VolumeGraph::~VolumeGraph(VolumeGraph *this)
     } while (iVar19 < (this->m_graphVolumes).m_size);
     iVar17 = (this->m_graphVolumes).m_size;
   }
-  bVar21 = (bfxMemTag)(byte)(undefined1)MEM_BFXPLANNER3D;
-  plVar22 = (longlong *)0x0;
+  tag = (bfxMemTag)(byte)(undefined1)MEM_BFXPLANNER3D;
+  ptr = (longlong *)0x0;
   local_res18 = 0;
   uVar16 = 0;
   iVar19 = 0;
@@ -4215,31 +4214,31 @@ void __thiscall bfx::VolumeGraph::~VolumeGraph(VolumeGraph *this)
           pPVar4 = (pVVar3->m_portals).m_data[local_res10].m_pPortal;
           if (pPVar4->m_pVolume1->m_pParentGraph != pPVar4->m_pVolume0->m_pParentGraph) {
             iVar17 = (int)uVar16;
-            plVar14 = plVar22 + iVar17;
-            for (plVar13 = plVar22; plVar13 != plVar14; plVar13 = plVar13 + 1) {
+            plVar14 = ptr + iVar17;
+            for (plVar13 = ptr; plVar13 != plVar14; plVar13 = plVar13 + 1) {
               if ((Portal *)*plVar13 == pPVar4) goto LAB_142ab2125;
             }
             if (iVar19 == iVar17) {
               if (iVar19 == 0) {
-                plVar13 = MemoryManager::MallocWrapper(g_pCurInstance->m_pMemoryManager,8,bVar21);
+                plVar13 = MemoryManager::MallocWrapper(g_pCurInstance->m_pMemoryManager,8,tag);
                 if (0 < iVar17) {
                   plVar14 = plVar13;
                   do {
                     if (plVar14 != (longlong *)0x0) {
                       *plVar14 = *(longlong *)
-                                  (((longlong)plVar22 - (longlong)plVar13) + (longlong)plVar14);
+                                  (((longlong)ptr - (longlong)plVar13) + (longlong)plVar14);
                     }
                     plVar14 = plVar14 + 1;
                     uVar16 = uVar16 - 1;
                   } while (uVar16 != 0);
                 }
-                if (plVar22 != (longlong *)0x0) {
+                if (ptr != (longlong *)0x0) {
                   pMVar5 = g_pCurInstance->m_pMemoryManager;
                   if (pMVar5->m_debugFlags == 0) {
                     (**(code **)((longlong)*pMVar5->m_pCustomAllocator + 0x10))();
                   }
                   else {
-                    MemoryManager::Free(pMVar5,plVar22);
+                    MemoryManager::Free(pMVar5,ptr);
                   }
                 }
                 iVar19 = 1;
@@ -4247,29 +4246,29 @@ void __thiscall bfx::VolumeGraph::~VolumeGraph(VolumeGraph *this)
               else {
                 iVar19 = iVar19 * 2;
                 plVar13 = MemoryManager::MallocWrapper
-                                    (g_pCurInstance->m_pMemoryManager,(longlong)iVar19 << 3,bVar21);
+                                    (g_pCurInstance->m_pMemoryManager,(longlong)iVar19 << 3,tag);
                 if (0 < iVar17) {
                   plVar14 = plVar13;
                   do {
                     if (plVar14 != (longlong *)0x0) {
                       *plVar14 = *(longlong *)
-                                  (((longlong)plVar22 - (longlong)plVar13) + (longlong)plVar14);
+                                  (((longlong)ptr - (longlong)plVar13) + (longlong)plVar14);
                     }
                     plVar14 = plVar14 + 1;
                     uVar16 = uVar16 - 1;
                   } while (uVar16 != 0);
                 }
-                if (plVar22 != (longlong *)0x0) {
+                if (ptr != (longlong *)0x0) {
                   pMVar5 = g_pCurInstance->m_pMemoryManager;
                   if (pMVar5->m_debugFlags == 0) {
                     (**(code **)((longlong)*pMVar5->m_pCustomAllocator + 0x10))();
                   }
                   else {
-                    MemoryManager::Free(pMVar5,plVar22);
+                    MemoryManager::Free(pMVar5,ptr);
                   }
                 }
               }
-              plVar22 = plVar13;
+              ptr = plVar13;
               if (plVar13 + iVar17 != (longlong *)0x0) {
                 plVar13[iVar17] = (longlong)pPVar4;
               }
@@ -4285,7 +4284,7 @@ LAB_142ab2125:
       }
       local_res18 = local_res18 + 1;
     } while (local_res18 < (this->m_graphVolumes).m_size);
-    plVar13 = plVar22;
+    plVar13 = ptr;
     if (0 < (int)uVar16) {
       do {
         pPVar4 = (Portal *)*plVar13;
@@ -4436,13 +4435,13 @@ LAB_142ab2232:
   }
   (this->m_dynamicPortalResources).m_data = (PortalResource **)0x0;
   (this->m_dynamicPortalResources).m_cap = 0;
-  if (plVar22 != (longlong *)0x0) {
+  if (ptr != (longlong *)0x0) {
     pMVar5 = g_pCurInstance->m_pMemoryManager;
     if (pMVar5->m_debugFlags == 0) {
       (**(code **)((longlong)*pMVar5->m_pCustomAllocator + 0x10))();
     }
     else {
-      MemoryManager::Free(pMVar5,plVar22);
+      MemoryManager::Free(pMVar5,ptr);
     }
   }
   KDTree::~KDTree(&this->m_kdtree);
@@ -4556,8 +4555,8 @@ void __thiscall bfx::VolumeGraph::ClearSearchIndexForAllPortals(VolumeGraph *thi
 
 void __thiscall
 bfx::VolumeGraph::CreatePortalBetweenTwoVolumes
-          (VolumeGraph *this,Volume *param_1,Volume *param_2,uint param_3,uint param_4,
-          Array<bfx::Vec3> *param_5)
+          (VolumeGraph *this,Volume *pVolume0,Volume *pVolume1,uint faceIndexOnVolume0,
+          uint faceIndexOnVolume1,Array<bfx::Vec3> *portalVerts)
 
 {
   int *piVar1;
@@ -4576,8 +4575,8 @@ bfx::VolumeGraph::CreatePortalBetweenTwoVolumes
   int iVar14;
   float *pfVar15;
   Portal *pPVar16;
+  int size;
   int iVar17;
-  int iVar18;
   Portal *local_38;
   float fStack_30;
   undefined4 uStack_2c;
@@ -4585,33 +4584,33 @@ bfx::VolumeGraph::CreatePortalBetweenTwoVolumes
   pIVar4 = g_pCurInstance->m_pComponentManager->m_components[2];
   pPVar7 = MemoryManager::MallocWrapper
                      (g_pCurInstance->m_pMemoryManager,
-                      (ulonglong)(uint)((param_5->m_size * 3 + 6) * 4),MEM_BFXPLANNER3D);
+                      (ulonglong)(uint)((portalVerts->m_size * 3 + 6) * 4),MEM_BFXPLANNER3D);
   pPVar7->m_volIndex0 = 0xffffffff;
   pPVar7->m_volIndex1 = 0xffffffff;
-  pVVar8 = CalcAverageOfPoints((Vec3 *)&local_38,param_5->m_data,param_5->m_size);
-  iVar18 = 0;
+  pVVar8 = CalcAverageOfPoints((Vec3 *)&local_38,portalVerts->m_data,portalVerts->m_size);
+  iVar17 = 0;
   (pPVar7->m_centroid).m_x = pVVar8->m_x;
   (pPVar7->m_centroid).m_y = pVVar8->m_y;
   (pPVar7->m_centroid).m_z = pVVar8->m_z;
-  pPVar7->m_numVerts = param_5->m_size;
-  if (0 < param_5->m_size) {
+  pPVar7->m_numVerts = portalVerts->m_size;
+  if (0 < portalVerts->m_size) {
     pfVar15 = &pPVar7->m_verts[0].m_z;
     do {
-      iVar18 = iVar18 + 1;
-      pfVar13 = (float *)((longlong)pfVar15 + (longlong)param_5->m_data + (-0x20 - (longlong)pPVar7)
-                         );
+      iVar17 = iVar17 + 1;
+      pfVar13 = (float *)((longlong)pfVar15 +
+                         (longlong)portalVerts->m_data + (-0x20 - (longlong)pPVar7));
       ((Vec3 *)(pfVar15 + -2))->m_x = *pfVar13;
       pfVar15[-1] = pfVar13[1];
       *pfVar15 = pfVar13[2];
       pfVar15 = pfVar15 + 3;
-    } while (iVar18 < param_5->m_size);
+    } while (iVar17 < portalVerts->m_size);
   }
   iVar14 = (this->m_dynamicPortalResources).m_size;
-  iVar17 = 1;
-  iVar18 = (this->m_dynamicPortalResources).m_cap;
-  if (iVar18 == iVar14) {
-    iVar14 = iVar18 * 2;
-    if (iVar18 == 0) {
+  size = 1;
+  iVar17 = (this->m_dynamicPortalResources).m_cap;
+  if (iVar17 == iVar14) {
+    iVar14 = iVar17 * 2;
+    if (iVar17 == 0) {
       iVar14 = 1;
     }
     Array<bfx::PortalResource_*>::expand_cap(&this->m_dynamicPortalResources,iVar14);
@@ -4646,8 +4645,8 @@ bfx::VolumeGraph::CreatePortalBetweenTwoVolumes
     (pPVar16->m_centroid).m_x = (pPVar7->m_centroid).m_x;
     (pPVar16->m_centroid).m_y = fVar6;
     (pPVar16->m_centroid).m_z = (pPVar7->m_centroid).m_z;
-    pPVar16->m_pVolume0 = param_1;
-    pPVar16->m_pVolume1 = param_2;
+    pPVar16->m_pVolume0 = pVolume0;
+    pPVar16->m_pVolume1 = pVolume1;
     pPVar16->m_searchIndex = OPEN;
     ppSVar10 = MemoryManager::MallocWrapper
                          (g_pCurInstance->m_pMemoryManager,(ulonglong)(pPVar7->m_numVerts + 1) << 3,
@@ -4655,10 +4654,10 @@ bfx::VolumeGraph::CreatePortalBetweenTwoVolumes
     pPVar16->m_pSearchNodes = ppSVar10;
   }
   iVar14 = (this->m_graphPortals).m_size;
-  iVar18 = (this->m_graphPortals).m_cap;
-  if (iVar18 == iVar14) {
-    iVar14 = iVar18 * 2;
-    if (iVar18 == 0) {
+  iVar17 = (this->m_graphPortals).m_cap;
+  if (iVar17 == iVar14) {
+    iVar14 = iVar17 * 2;
+    if (iVar17 == 0) {
       iVar14 = 1;
     }
     Array<bfx::Portal_*>::expand_cap(&this->m_graphPortals,iVar14);
@@ -4670,45 +4669,45 @@ bfx::VolumeGraph::CreatePortalBetweenTwoVolumes
   }
   piVar1 = &(this->m_graphPortals).m_size;
   *piVar1 = *piVar1 + 1;
-  iVar14 = (param_1->m_portals).m_size;
-  iVar18 = (param_1->m_portals).m_cap;
+  iVar14 = (pVolume0->m_portals).m_size;
+  iVar17 = (pVolume0->m_portals).m_cap;
   local_38 = pPVar16;
-  fStack_30 = (float)param_3;
-  if (iVar18 == iVar14) {
-    iVar14 = iVar18 * 2;
-    if (iVar18 == 0) {
+  fStack_30 = (float)faceIndexOnVolume0;
+  if (iVar17 == iVar14) {
+    iVar14 = iVar17 * 2;
+    if (iVar17 == 0) {
       iVar14 = 1;
     }
-    Array<bfx::PortalRecord>::expand_cap(&param_1->m_portals,iVar14);
-    iVar14 = (param_1->m_portals).m_size;
+    Array<bfx::PortalRecord>::expand_cap(&pVolume0->m_portals,iVar14);
+    iVar14 = (pVolume0->m_portals).m_size;
   }
-  pPVar11 = (param_1->m_portals).m_data + iVar14;
+  pPVar11 = (pVolume0->m_portals).m_data + iVar14;
   if (pPVar11 != (PortalRecord *)0x0) {
     pPVar11->m_pPortal = local_38;
     *(ulonglong *)&pPVar11->m_planeIndex = CONCAT44(uStack_2c,fStack_30);
   }
-  piVar1 = &(param_1->m_portals).m_size;
+  piVar1 = &(pVolume0->m_portals).m_size;
   *piVar1 = *piVar1 + 1;
-  iVar14 = (param_2->m_portals).m_size;
-  fStack_30 = (float)param_4;
-  iVar18 = (param_2->m_portals).m_cap;
+  iVar14 = (pVolume1->m_portals).m_size;
+  fStack_30 = (float)faceIndexOnVolume1;
+  iVar17 = (pVolume1->m_portals).m_cap;
   local_38 = pPVar16;
-  if (iVar18 == iVar14) {
-    if (iVar18 != 0) {
-      iVar17 = iVar18 * 2;
+  if (iVar17 == iVar14) {
+    if (iVar17 != 0) {
+      size = iVar17 * 2;
     }
-    Array<bfx::PortalRecord>::expand_cap(&param_2->m_portals,iVar17);
-    iVar14 = (param_2->m_portals).m_size;
+    Array<bfx::PortalRecord>::expand_cap(&pVolume1->m_portals,size);
+    iVar14 = (pVolume1->m_portals).m_size;
   }
-  pPVar11 = (param_2->m_portals).m_data + iVar14;
+  pPVar11 = (pVolume1->m_portals).m_data + iVar14;
   if (pPVar11 != (PortalRecord *)0x0) {
     pPVar11->m_pPortal = local_38;
     *(ulonglong *)&pPVar11->m_planeIndex = CONCAT44(uStack_2c,fStack_30);
   }
-  piVar1 = &(param_2->m_portals).m_size;
+  piVar1 = &(pVolume1->m_portals).m_size;
   *piVar1 = *piVar1 + 1;
   pPVar12 = GetPlanner3D(this->m_pSpace);
-  Island3DGraph::ConnectIslandsFromAdjacentVolumes(pPVar12->m_pIslandGraph,param_1,param_2);
+  Island3DGraph::ConnectIslandsFromAdjacentVolumes(pPVar12->m_pIslandGraph,pVolume0,pVolume1);
   return;
 }
 
@@ -4719,82 +4718,82 @@ bfx::VolumeGraph::CreatePortalBetweenTwoVolumes
 // ptradd PTRSUB 1564a4080 8 1
 
 bool __thiscall
-bfx::VolumeGraph::DeleteAllocatedPortalAndResource(VolumeGraph *this,Portal *param_1)
+bfx::VolumeGraph::DeleteAllocatedPortalAndResource(VolumeGraph *this,Portal *pInputPortal)
 
 {
   InstanceComponent *pIVar1;
-  PortalResource *pPVar2;
+  PortalResource *ptr;
   MemoryManager *this_00;
-  Portal *pPVar3;
-  SystemInstance *pSVar4;
-  int iVar5;
-  longlong lVar6;
+  Portal *pPVar2;
+  SystemInstance *pSVar3;
+  int iVar4;
+  longlong lVar5;
+  int iVar6;
   int iVar7;
-  int iVar8;
-  PortalResource **ppPVar9;
-  Portal **ppPVar10;
-  PortalResource **ppPVar11;
-  Portal **ppPVar12;
+  PortalResource **ppPVar8;
+  Portal **ppPVar9;
+  PortalResource **ppPVar10;
+  Portal **ppPVar11;
   
-  iVar7 = 0;
-  iVar5 = 0;
+  iVar6 = 0;
+  iVar4 = 0;
   pIVar1 = g_pCurInstance->m_pComponentManager->m_components[2];
   if (0 < (this->m_dynamicPortalResources).m_size) {
     do {
-      pPVar2 = (this->m_dynamicPortalResources).m_data[iVar5];
-      if (pPVar2 == param_1->m_pRes) {
+      ptr = (this->m_dynamicPortalResources).m_data[iVar4];
+      if (ptr == pInputPortal->m_pRes) {
         this_00 = g_pCurInstance->m_pMemoryManager;
         if (this_00->m_debugFlags == 0) {
           (**(code **)((longlong)*this_00->m_pCustomAllocator + 0x10))();
         }
         else {
-          MemoryManager::Free(this_00,pPVar2);
+          MemoryManager::Free(this_00,ptr);
         }
-        ppPVar11 = (this->m_dynamicPortalResources).m_data;
-        iVar8 = (this->m_dynamicPortalResources).m_size;
-        ppPVar9 = ppPVar11 + iVar5;
-        ppPVar11 = ppPVar11 + (iVar8 + -1);
-        if (ppPVar9 < ppPVar11) {
-          lVar6 = ((ulonglong)((longlong)ppPVar11 + (-1 - (longlong)ppPVar9)) >> 3) + 1;
-          ppPVar11 = ppPVar9;
-          for (; ppPVar9 = ppPVar9 + 1, lVar6 != 0; lVar6 = lVar6 + -1) {
-            *ppPVar11 = *ppPVar9;
-            ppPVar11 = ppPVar11 + 1;
+        ppPVar10 = (this->m_dynamicPortalResources).m_data;
+        iVar7 = (this->m_dynamicPortalResources).m_size;
+        ppPVar8 = ppPVar10 + iVar4;
+        ppPVar10 = ppPVar10 + (iVar7 + -1);
+        if (ppPVar8 < ppPVar10) {
+          lVar5 = ((ulonglong)((longlong)ppPVar10 + (-1 - (longlong)ppPVar8)) >> 3) + 1;
+          ppPVar10 = ppPVar8;
+          for (; ppPVar8 = ppPVar8 + 1, lVar5 != 0; lVar5 = lVar5 + -1) {
+            *ppPVar10 = *ppPVar8;
+            ppPVar10 = ppPVar10 + 1;
           }
-          iVar8 = (this->m_dynamicPortalResources).m_size;
+          iVar7 = (this->m_dynamicPortalResources).m_size;
         }
-        (this->m_dynamicPortalResources).m_size = iVar8 + -1;
+        (this->m_dynamicPortalResources).m_size = iVar7 + -1;
         break;
       }
-      iVar5 = iVar5 + 1;
-    } while (iVar5 < (this->m_dynamicPortalResources).m_size);
+      iVar4 = iVar4 + 1;
+    } while (iVar4 < (this->m_dynamicPortalResources).m_size);
   }
   if (0 < (this->m_graphPortals).m_size) {
     do {
-      pPVar3 = (this->m_graphPortals).m_data[iVar7];
-      if (pPVar3 == param_1) {
-        (*(code *)((InstanceComponent *)pPVar3->_padding_)->_padding_)(pPVar3,0);
-        pSVar4 = pIVar1[5].m_pInstance;
-        pPVar3->_padding_ = (longlong)pSVar4->m_pComponentManager;
-        pSVar4->m_pComponentManager = (ComponentManager *)pPVar3;
-        ppPVar12 = (this->m_graphPortals).m_data;
-        iVar5 = (this->m_graphPortals).m_size;
-        ppPVar10 = ppPVar12 + iVar7;
-        ppPVar12 = ppPVar12 + (iVar5 + -1);
-        if (ppPVar10 < ppPVar12) {
-          lVar6 = ((ulonglong)((longlong)ppPVar12 + (-1 - (longlong)ppPVar10)) >> 3) + 1;
-          ppPVar12 = ppPVar10;
-          for (; ppPVar10 = ppPVar10 + 1, lVar6 != 0; lVar6 = lVar6 + -1) {
-            *ppPVar12 = *ppPVar10;
-            ppPVar12 = ppPVar12 + 1;
+      pPVar2 = (this->m_graphPortals).m_data[iVar6];
+      if (pPVar2 == pInputPortal) {
+        (*(code *)((InstanceComponent *)pPVar2->_padding_)->_padding_)(pPVar2,0);
+        pSVar3 = pIVar1[5].m_pInstance;
+        pPVar2->_padding_ = (longlong)pSVar3->m_pComponentManager;
+        pSVar3->m_pComponentManager = (ComponentManager *)pPVar2;
+        ppPVar11 = (this->m_graphPortals).m_data;
+        iVar4 = (this->m_graphPortals).m_size;
+        ppPVar9 = ppPVar11 + iVar6;
+        ppPVar11 = ppPVar11 + (iVar4 + -1);
+        if (ppPVar9 < ppPVar11) {
+          lVar5 = ((ulonglong)((longlong)ppPVar11 + (-1 - (longlong)ppPVar9)) >> 3) + 1;
+          ppPVar11 = ppPVar9;
+          for (; ppPVar9 = ppPVar9 + 1, lVar5 != 0; lVar5 = lVar5 + -1) {
+            *ppPVar11 = *ppPVar9;
+            ppPVar11 = ppPVar11 + 1;
           }
-          iVar5 = (this->m_graphPortals).m_size;
+          iVar4 = (this->m_graphPortals).m_size;
         }
-        (this->m_graphPortals).m_size = iVar5 + -1;
+        (this->m_graphPortals).m_size = iVar4 + -1;
         return true;
       }
-      iVar7 = iVar7 + 1;
-    } while (iVar7 < (this->m_graphPortals).m_size);
+      iVar6 = iVar6 + 1;
+    } while (iVar6 < (this->m_graphPortals).m_size);
   }
   return false;
 }
@@ -4806,25 +4805,25 @@ bool __thiscall bfx::VolumeGraph::CreateIslandsForVolumeGraph(VolumeGraph *this)
 
 {
   Island3DGraph *this_00;
-  Volume *pVVar1;
-  bool bVar2;
-  Planner3D *pPVar3;
-  int iVar4;
+  Volume *pStartVolume;
+  bool bVar1;
+  Planner3D *pPVar2;
+  int iVar3;
   
-  pPVar3 = GetPlanner3D(this->m_pSpace);
-  iVar4 = 0;
-  this_00 = pPVar3->m_pIslandGraph;
+  pPVar2 = GetPlanner3D(this->m_pSpace);
+  iVar3 = 0;
+  this_00 = pPVar2->m_pIslandGraph;
   if (0 < (this->m_graphVolumes).m_size) {
     do {
-      pVVar1 = (this->m_graphVolumes).m_data[iVar4];
-      if (pVVar1->m_islandID == -1) {
-        bVar2 = Island3DGraph::CreateIsland(this_00,pVVar1);
-        if (!bVar2) {
+      pStartVolume = (this->m_graphVolumes).m_data[iVar3];
+      if (pStartVolume->m_islandID == -1) {
+        bVar1 = Island3DGraph::CreateIsland(this_00,pStartVolume);
+        if (!bVar1) {
           return false;
         }
       }
-      iVar4 = iVar4 + 1;
-    } while (iVar4 < (this->m_graphVolumes).m_size);
+      iVar3 = iVar3 + 1;
+    } while (iVar3 < (this->m_graphVolumes).m_size);
   }
   return true;
 }
@@ -4832,24 +4831,24 @@ bool __thiscall bfx::VolumeGraph::CreateIslandsForVolumeGraph(VolumeGraph *this)
 
 // 142AB7670  IncrementGlobalVolColorizeIndex  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner3d/bfxvolumeresource.cpp:1266)
 
-void __cdecl bfx::IncrementGlobalVolColorizeIndex(Planner3DInstance *param_1)
+void __cdecl bfx::IncrementGlobalVolColorizeIndex(Planner3DInstance *pInstance)
 
 {
   int iVar1;
   
-  param_1->m_nextVolColorizeID = param_1->m_nextVolColorizeID + 1;
-  iVar1 = param_1->m_nextVolColorizeID;
+  pInstance->m_nextVolColorizeID = pInstance->m_nextVolColorizeID + 1;
+  iVar1 = pInstance->m_nextVolColorizeID;
   if (iVar1 == 8) {
     iVar1 = 1;
   }
-  param_1->m_nextVolColorizeID = iVar1;
+  pInstance->m_nextVolColorizeID = iVar1;
   return;
 }
 
 
 // 142AB70B0  GetColorizedVolumeColor  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner3d/bfxvolumeresource.cpp:1276)
 
-Color * __cdecl bfx::GetColorizedVolumeColor(Volume *param_1,Planner3DInstance *param_2)
+Color * __cdecl bfx::GetColorizedVolumeColor(Volume *pVolume,Planner3DInstance *pInstance)
 
 {
   Portal *pPVar1;
@@ -4859,44 +4858,44 @@ Color * __cdecl bfx::GetColorizedVolumeColor(Volume *param_1,Planner3DInstance *
   int iVar5;
   int iVar6;
   
-  uVar3 = param_1->m_drawColorIdx;
+  uVar3 = pVolume->m_drawColorIdx;
   if (uVar3 == 0) {
     iVar6 = 0;
     iVar5 = 0;
-    if (0 < (param_1->m_portals).m_size) {
+    if (0 < (pVolume->m_portals).m_size) {
       do {
-        pPVar1 = (param_1->m_portals).m_data[iVar5].m_pPortal;
-        if (param_1 == pPVar1->m_pVolume0) {
+        pPVar1 = (pVolume->m_portals).m_data[iVar5].m_pPortal;
+        if (pVolume == pPVar1->m_pVolume0) {
           pVVar4 = pPVar1->m_pVolume1;
         }
         else {
           pVVar4 = (Volume *)0x0;
-          if (param_1 == pPVar1->m_pVolume1) {
+          if (pVolume == pPVar1->m_pVolume1) {
             pVVar4 = pPVar1->m_pVolume0;
           }
         }
-        if (pVVar4->m_drawColorIdx == param_2->m_nextVolColorizeID) {
-          iVar2 = param_2->m_nextVolColorizeID + 1;
+        if (pVVar4->m_drawColorIdx == pInstance->m_nextVolColorizeID) {
+          iVar2 = pInstance->m_nextVolColorizeID + 1;
           iVar6 = iVar6 + 1;
           if (iVar2 == 8) {
             iVar2 = 1;
           }
-          param_2->m_nextVolColorizeID = iVar2;
+          pInstance->m_nextVolColorizeID = iVar2;
         }
         if (7 < iVar6) break;
         iVar5 = iVar5 + 1;
-      } while (iVar5 < (param_1->m_portals).m_size);
+      } while (iVar5 < (pVolume->m_portals).m_size);
     }
-    *(uint *)&param_1->field_0x60 =
-         *(uint *)&param_1->field_0x60 ^
-         (param_2->m_nextVolColorizeID ^ param_1->m_drawColorIdx) & 0xf;
-    param_2->m_nextVolColorizeID = param_2->m_nextVolColorizeID + 1;
-    iVar5 = param_2->m_nextVolColorizeID;
-    if (param_2->m_nextVolColorizeID == 8) {
+    *(uint *)&pVolume->field_0x60 =
+         *(uint *)&pVolume->field_0x60 ^
+         (pInstance->m_nextVolColorizeID ^ pVolume->m_drawColorIdx) & 0xf;
+    pInstance->m_nextVolColorizeID = pInstance->m_nextVolColorizeID + 1;
+    iVar5 = pInstance->m_nextVolColorizeID;
+    if (pInstance->m_nextVolColorizeID == 8) {
       iVar5 = 1;
     }
-    param_2->m_nextVolColorizeID = iVar5;
-    uVar3 = param_1->m_drawColorIdx;
+    pInstance->m_nextVolColorizeID = iVar5;
+    uVar3 = pVolume->m_drawColorIdx;
   }
   return COLORIZE_TABLE + uVar3;
 }
@@ -4921,119 +4920,119 @@ void __thiscall bfx::VolumeGraph::DrawVolumes(VolumeGraph *this)
   Portal *pPVar7;
   VolumeResource *pVVar8;
   MemoryManager *this_00;
-  Plane *pPVar9;
-  int iVar10;
-  Volume *pVVar11;
-  Color *pCVar12;
-  Color *pCVar13;
+  Plane *ptr;
+  int iVar9;
+  Volume *pVVar10;
+  Color *pCVar11;
+  Color *color;
+  int iVar12;
+  uint uVar13;
   int iVar14;
-  uint uVar15;
-  int iVar16;
-  int iVar17;
+  int iVar15;
+  uint uVar16;
+  uint uVar17;
   uint uVar18;
-  uint uVar19;
-  uint uVar20;
-  float fVar21;
+  float fVar19;
   Array<bfx::Plane> local_68 [2];
   
-  iVar17 = 0;
+  iVar15 = 0;
   pIVar4 = g_pCurInstance->m_pComponentManager->m_components[2];
   pSVar5 = pIVar4[1].m_pInstance;
   if (0 < (this->m_graphVolumes).m_size) {
-    uVar20 = 0x80000000;
-    fVar21 = 1.0;
+    uVar18 = 0x80000000;
+    fVar19 = 1.0;
     do {
-      pVVar6 = (this->m_graphVolumes).m_data[iVar17];
+      pVVar6 = (this->m_graphVolumes).m_data[iVar15];
       if ((*(uint *)((longlong)&pSVar5->m_pMemoryManager + 4) & pVVar6->m_volumeUsageFlags) != 0) {
-        pCVar12 = &bfx::ColorGreen;
+        pCVar11 = &bfx::ColorGreen;
         if ((*(char *)((longlong)&pSVar5->m_pInternalAllocator + 7) != '\0') &&
-           (pCVar12 = &bfx::ColorYellow, pVVar6->m_penaltyMult <= fVar21)) {
-          pCVar12 = &bfx::ColorGreen;
+           (pCVar11 = &bfx::ColorYellow, pVVar6->m_penaltyMult <= fVar19)) {
+          pCVar11 = &bfx::ColorGreen;
         }
-        pCVar13 = &bfx::ColorGray;
+        color = &bfx::ColorGray;
         if (pVVar6->m_volumeUsageFlags != 0) {
-          pCVar13 = pCVar12;
+          color = pCVar11;
         }
         if (*(char *)((longlong)&pSVar5->m_pInternalAllocator + 2) != '\0') {
-          uVar19 = pVVar6->m_drawColorIdx;
-          if (uVar19 == 0) {
-            iVar16 = 0;
+          uVar17 = pVVar6->m_drawColorIdx;
+          if (uVar17 == 0) {
             iVar14 = 0;
+            iVar12 = 0;
             if (0 < (pVVar6->m_portals).m_size) {
               do {
-                pPVar7 = (pVVar6->m_portals).m_data[iVar14].m_pPortal;
+                pPVar7 = (pVVar6->m_portals).m_data[iVar12].m_pPortal;
                 if (pVVar6 == pPVar7->m_pVolume0) {
-                  pVVar11 = pPVar7->m_pVolume1;
+                  pVVar10 = pPVar7->m_pVolume1;
                 }
                 else {
-                  pVVar11 = (Volume *)0x0;
+                  pVVar10 = (Volume *)0x0;
                   if (pVVar6 == pPVar7->m_pVolume1) {
-                    pVVar11 = pPVar7->m_pVolume0;
+                    pVVar10 = pPVar7->m_pVolume0;
                   }
                 }
-                uVar19 = *(uint *)((longlong)&pIVar4[2].m_pInstance + 4);
-                if (pVVar11->m_drawColorIdx == uVar19) {
-                  iVar10 = uVar19 + 1;
-                  iVar16 = iVar16 + 1;
-                  if (iVar10 == 8) {
-                    iVar10 = 1;
+                uVar17 = *(uint *)((longlong)&pIVar4[2].m_pInstance + 4);
+                if (pVVar10->m_drawColorIdx == uVar17) {
+                  iVar9 = uVar17 + 1;
+                  iVar14 = iVar14 + 1;
+                  if (iVar9 == 8) {
+                    iVar9 = 1;
                   }
-                  *(int *)((longlong)&pIVar4[2].m_pInstance + 4) = iVar10;
+                  *(int *)((longlong)&pIVar4[2].m_pInstance + 4) = iVar9;
                 }
-              } while ((iVar16 < 8) && (iVar14 = iVar14 + 1, iVar14 < (pVVar6->m_portals).m_size));
+              } while ((iVar14 < 8) && (iVar12 = iVar12 + 1, iVar12 < (pVVar6->m_portals).m_size));
             }
             *(uint *)&pVVar6->field_0x60 =
                  *(uint *)&pVVar6->field_0x60 ^
                  (*(uint *)((longlong)&pIVar4[2].m_pInstance + 4) ^ pVVar6->m_drawColorIdx) & 0xf;
             piVar1 = (int *)((longlong)&pIVar4[2].m_pInstance + 4);
             *piVar1 = *piVar1 + 1;
-            iVar14 = *(int *)((longlong)&pIVar4[2].m_pInstance + 4);
-            if (iVar14 == 8) {
-              iVar14 = 1;
+            iVar12 = *(int *)((longlong)&pIVar4[2].m_pInstance + 4);
+            if (iVar12 == 8) {
+              iVar12 = 1;
             }
-            *(int *)((longlong)&pIVar4[2].m_pInstance + 4) = iVar14;
-            uVar19 = pVVar6->m_drawColorIdx;
+            *(int *)((longlong)&pIVar4[2].m_pInstance + 4) = iVar12;
+            uVar17 = pVVar6->m_drawColorIdx;
           }
-          pCVar13 = bfx::COLORIZE_TABLE + uVar19;
+          color = bfx::COLORIZE_TABLE + uVar17;
         }
-        uVar18 = (uint)(*(char *)&pSVar5->m_pInternalAllocator != '\0');
-        uVar19 = uVar18 | 2;
+        uVar16 = (uint)(*(char *)&pSVar5->m_pInternalAllocator != '\0');
+        uVar17 = uVar16 | 2;
         if (*(char *)((longlong)&pSVar5->m_pInternalAllocator + 1) == '\0') {
-          uVar19 = uVar18;
+          uVar17 = uVar16;
         }
-        if (uVar19 != 0) {
+        if (uVar17 != 0) {
           local_68[0].m_flags = (uint)(byte)(undefined1)MEM_BFXSYSTEM;
           local_68[0].m_data = (Plane *)0x0;
           local_68[0].m_size = 0;
           local_68[0].m_cap = 0;
           Array<bfx::Plane>::resize(local_68,pVVar6->m_pRes->m_numPlanes);
-          pPVar9 = local_68[0].m_data;
-          uVar18 = 0;
+          ptr = local_68[0].m_data;
+          uVar16 = 0;
           if (pVVar6->m_pRes->m_numPlanes != 0) {
             do {
               pVVar8 = pVVar6->m_pRes;
-              uVar15 = uVar18 + 1;
-              fVar2 = pVVar8->m_planes[uVar18].m_normal.m_y;
-              fVar3 = pVVar8->m_planes[uVar18].m_normal.m_z;
-              local_68[0].m_data[(int)uVar18].m_normal.m_x =
-                   (float)((uint)pVVar8->m_planes[uVar18].m_normal.m_x ^ uVar20);
-              local_68[0].m_data[(int)uVar18].m_normal.m_z = (float)((uint)fVar3 ^ uVar20);
-              local_68[0].m_data[(int)uVar18].m_normal.m_y = (float)((uint)fVar2 ^ uVar20);
-              local_68[0].m_data[(int)uVar18].m_d =
-                   (float)((uint)pVVar8->m_planes[uVar18].m_d ^ uVar20);
-              uVar18 = uVar15;
-            } while (uVar15 < pVVar6->m_pRes->m_numPlanes);
+              uVar13 = uVar16 + 1;
+              fVar2 = pVVar8->m_planes[uVar16].m_normal.m_y;
+              fVar3 = pVVar8->m_planes[uVar16].m_normal.m_z;
+              local_68[0].m_data[(int)uVar16].m_normal.m_x =
+                   (float)((uint)pVVar8->m_planes[uVar16].m_normal.m_x ^ uVar18);
+              local_68[0].m_data[(int)uVar16].m_normal.m_z = (float)((uint)fVar3 ^ uVar18);
+              local_68[0].m_data[(int)uVar16].m_normal.m_y = (float)((uint)fVar2 ^ uVar18);
+              local_68[0].m_data[(int)uVar16].m_d =
+                   (float)((uint)pVVar8->m_planes[uVar16].m_d ^ uVar18);
+              uVar16 = uVar13;
+            } while (uVar13 < pVVar6->m_pRes->m_numPlanes);
           }
           DrawConvexVolumeFast
                     (pVVar6->m_pParentGraph->m_pSpace,local_68[0].m_data,local_68[0].m_size,
-                     &pVVar6->m_centroid,pVVar6->m_radius,uVar19,false,pCVar13,pCVar13);
-          if ((pPVar9 != (Plane *)0x0) && ((local_68[0].m_flags >> 8 & 1) == 0)) {
+                     &pVVar6->m_centroid,pVVar6->m_radius,uVar17,false,color,color);
+          if ((ptr != (Plane *)0x0) && ((local_68[0].m_flags >> 8 & 1) == 0)) {
             this_00 = g_pCurInstance->m_pMemoryManager;
             if (this_00->m_debugFlags == 0) {
               (**(code **)((longlong)*this_00->m_pCustomAllocator + 0x10))();
             }
             else {
-              MemoryManager::Free(this_00,pPVar9);
+              MemoryManager::Free(this_00,ptr);
             }
           }
         }
@@ -5041,8 +5040,8 @@ void __thiscall bfx::VolumeGraph::DrawVolumes(VolumeGraph *this)
           DrawString(this->m_pSpace,&pVVar6->m_centroid,"%p");
         }
       }
-      iVar17 = iVar17 + 1;
-    } while (iVar17 < (this->m_graphVolumes).m_size);
+      iVar15 = iVar15 + 1;
+    } while (iVar15 < (this->m_graphVolumes).m_size);
   }
   return;
 }
@@ -5059,47 +5058,47 @@ void __thiscall bfx::VolumeGraph::DrawPortals(VolumeGraph *this)
   Portal *pPVar2;
   ulonglong uVar3;
   uint uVar4;
-  Color *pCVar5;
-  int iVar6;
-  PortalResource *pPVar7;
-  ulonglong uVar8;
+  Color *color;
+  int iVar5;
+  PortalResource *pPVar6;
+  ulonglong uVar7;
   Vec3 local_48;
   float local_3c;
   float local_38;
   float local_34;
   
-  iVar6 = 0;
+  iVar5 = 0;
   pSVar1 = g_pCurInstance->m_pComponentManager->m_components[2][1].m_pInstance;
   if (0 < (this->m_graphPortals).m_size) {
     do {
-      pPVar2 = (this->m_graphPortals).m_data[iVar6];
+      pPVar2 = (this->m_graphPortals).m_data[iVar5];
       uVar4 = *(uint *)((longlong)&pSVar1->m_pMemoryManager + 4);
       if (((pPVar2->m_pVolume1->m_volumeUsageFlags & uVar4) != 0) &&
          ((pPVar2->m_pVolume0->m_volumeUsageFlags & uVar4) != 0)) {
-        pCVar5 = &bfx::ColorMagenta;
-        pPVar7 = pPVar2->m_pRes;
+        color = &bfx::ColorMagenta;
+        pPVar6 = pPVar2->m_pRes;
         if (pPVar2->m_pVolume1->m_pParentGraph != pPVar2->m_pVolume0->m_pParentGraph) {
-          pCVar5 = &PORTAL3D_COLOR;
+          color = &PORTAL3D_COLOR;
         }
-        uVar8 = 0;
-        if (pPVar7->m_numVerts != 0) {
+        uVar7 = 0;
+        if (pPVar6->m_numVerts != 0) {
           do {
-            uVar4 = (int)uVar8 + 1;
-            uVar3 = (ulonglong)uVar4 % (ulonglong)pPVar7->m_numVerts;
-            local_48.m_x = pPVar7->m_verts[uVar8].m_x;
-            local_48.m_y = pPVar7->m_verts[uVar8].m_y;
-            local_48.m_z = pPVar7->m_verts[uVar8].m_z;
-            local_3c = pPVar7->m_verts[uVar3].m_x;
-            local_38 = pPVar7->m_verts[uVar3].m_y;
-            local_34 = pPVar7->m_verts[uVar3].m_z;
-            DrawLineList(pPVar2->m_pParentGraph->m_pSpace,&local_48,2,pCVar5);
-            pPVar7 = pPVar2->m_pRes;
-            uVar8 = (ulonglong)uVar4;
-          } while (uVar4 < pPVar7->m_numVerts);
+            uVar4 = (int)uVar7 + 1;
+            uVar3 = (ulonglong)uVar4 % (ulonglong)pPVar6->m_numVerts;
+            local_48.m_x = pPVar6->m_verts[uVar7].m_x;
+            local_48.m_y = pPVar6->m_verts[uVar7].m_y;
+            local_48.m_z = pPVar6->m_verts[uVar7].m_z;
+            local_3c = pPVar6->m_verts[uVar3].m_x;
+            local_38 = pPVar6->m_verts[uVar3].m_y;
+            local_34 = pPVar6->m_verts[uVar3].m_z;
+            DrawLineList(pPVar2->m_pParentGraph->m_pSpace,&local_48,2,color);
+            pPVar6 = pPVar2->m_pRes;
+            uVar7 = (ulonglong)uVar4;
+          } while (uVar4 < pPVar6->m_numVerts);
         }
       }
-      iVar6 = iVar6 + 1;
-    } while (iVar6 < (this->m_graphPortals).m_size);
+      iVar5 = iVar5 + 1;
+    } while (iVar5 < (this->m_graphPortals).m_size);
   }
   return;
 }
@@ -5332,7 +5331,7 @@ void __thiscall bfx::VolumeGraph::DrawClientUserData(VolumeGraph *this)
 
 // 142AB8810  Translate  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner3d/bfxvolumeresource.cpp:1501)
 
-void __thiscall bfx::VolumeGraph::Translate(VolumeGraph *this,Vec3 *param_1)
+void __thiscall bfx::VolumeGraph::Translate(VolumeGraph *this,Vec3 *deltaPos)
 
 {
   float fVar1;
@@ -5350,26 +5349,26 @@ void __thiscall bfx::VolumeGraph::Translate(VolumeGraph *this,Vec3 *param_1)
   
   pVVar5 = this->m_pHdr;
   iVar12 = 0;
-  fVar1 = param_1->m_x;
-  fVar2 = param_1->m_y;
+  fVar1 = deltaPos->m_x;
+  fVar2 = deltaPos->m_y;
   fVar3 = (pVVar5->m_bbox).m_min.m_x;
   fVar4 = (pVVar5->m_bbox).m_min.m_y;
-  (pVVar5->m_bbox).m_min.m_z = param_1->m_z + (pVVar5->m_bbox).m_min.m_z;
+  (pVVar5->m_bbox).m_min.m_z = deltaPos->m_z + (pVVar5->m_bbox).m_min.m_z;
   (pVVar5->m_bbox).m_min.m_x = fVar1 + fVar3;
   (pVVar5->m_bbox).m_min.m_y = fVar2 + fVar4;
   pVVar5 = this->m_pHdr;
-  fVar1 = param_1->m_y;
-  fVar2 = param_1->m_z;
+  fVar1 = deltaPos->m_y;
+  fVar2 = deltaPos->m_z;
   fVar3 = (pVVar5->m_bbox).m_max.m_y;
-  (pVVar5->m_bbox).m_max.m_x = param_1->m_x + (pVVar5->m_bbox).m_max.m_x;
+  (pVVar5->m_bbox).m_max.m_x = deltaPos->m_x + (pVVar5->m_bbox).m_max.m_x;
   (pVVar5->m_bbox).m_max.m_z = fVar2 + (pVVar5->m_bbox).m_max.m_z;
   (pVVar5->m_bbox).m_max.m_y = fVar1 + fVar3;
   if (0 < (this->m_graphVolumes).m_size) {
     do {
-      fVar1 = param_1->m_x;
-      fVar2 = param_1->m_y;
+      fVar1 = deltaPos->m_x;
+      fVar2 = deltaPos->m_y;
       pVVar6 = (this->m_graphVolumes).m_data[iVar12];
-      (pVVar6->m_centroid).m_z = (pVVar6->m_centroid).m_z + param_1->m_z;
+      (pVVar6->m_centroid).m_z = (pVVar6->m_centroid).m_z + deltaPos->m_z;
       (pVVar6->m_centroid).m_x = fVar1 + (pVVar6->m_centroid).m_x;
       (pVVar6->m_centroid).m_y = fVar2 + (pVVar6->m_centroid).m_y;
       pVVar7 = pVVar6->m_pRes;
@@ -5378,9 +5377,9 @@ void __thiscall bfx::VolumeGraph::Translate(VolumeGraph *this,Vec3 *param_1)
         do {
           uVar10 = (int)uVar11 + 1;
           pVVar7->m_planes[uVar11].m_d =
-               pVVar7->m_planes[uVar11].m_normal.m_y * param_1->m_y +
-               pVVar7->m_planes[uVar11].m_normal.m_x * param_1->m_x +
-               pVVar7->m_planes[uVar11].m_normal.m_z * param_1->m_z + pVVar7->m_planes[uVar11].m_d;
+               pVVar7->m_planes[uVar11].m_normal.m_y * deltaPos->m_y +
+               pVVar7->m_planes[uVar11].m_normal.m_x * deltaPos->m_x +
+               pVVar7->m_planes[uVar11].m_normal.m_z * deltaPos->m_z + pVVar7->m_planes[uVar11].m_d;
           uVar11 = (ulonglong)uVar10;
         } while (uVar10 < pVVar7->m_numPlanes);
       }
@@ -5390,10 +5389,10 @@ void __thiscall bfx::VolumeGraph::Translate(VolumeGraph *this,Vec3 *param_1)
   iVar12 = 0;
   if (0 < (this->m_graphPortals).m_size) {
     do {
-      fVar1 = param_1->m_x;
+      fVar1 = deltaPos->m_x;
       pPVar8 = (this->m_graphPortals).m_data[iVar12];
-      fVar2 = param_1->m_y;
-      (pPVar8->m_centroid).m_z = (pPVar8->m_centroid).m_z + param_1->m_z;
+      fVar2 = deltaPos->m_y;
+      (pPVar8->m_centroid).m_z = (pPVar8->m_centroid).m_z + deltaPos->m_z;
       (pPVar8->m_centroid).m_x = fVar1 + (pPVar8->m_centroid).m_x;
       (pPVar8->m_centroid).m_y = (pPVar8->m_centroid).m_y + fVar2;
       pPVar9 = pPVar8->m_pRes;
@@ -5402,10 +5401,10 @@ void __thiscall bfx::VolumeGraph::Translate(VolumeGraph *this,Vec3 *param_1)
         do {
           uVar10 = (int)uVar11 + 1;
           fVar1 = pPVar9->m_verts[uVar11].m_x;
-          fVar2 = param_1->m_x;
+          fVar2 = deltaPos->m_x;
           fVar3 = pPVar9->m_verts[uVar11].m_y;
-          fVar4 = param_1->m_y;
-          pPVar9->m_verts[uVar11].m_z = pPVar9->m_verts[uVar11].m_z + param_1->m_z;
+          fVar4 = deltaPos->m_y;
+          pPVar9->m_verts[uVar11].m_z = pPVar9->m_verts[uVar11].m_z + deltaPos->m_z;
           pPVar9->m_verts[uVar11].m_x = fVar1 + fVar2;
           pPVar9->m_verts[uVar11].m_y = fVar3 + fVar4;
           pPVar9 = pPVar8->m_pRes;
@@ -5421,7 +5420,7 @@ void __thiscall bfx::VolumeGraph::Translate(VolumeGraph *this,Vec3 *param_1)
 
 // 142AB85F0  Translate  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner3d/bfxvolumeresource.cpp:1521)
 
-void __thiscall bfx::VolumeGraph::Translate(VolumeGraph *this,Matrix *param_1)
+void __thiscall bfx::VolumeGraph::Translate(VolumeGraph *this,Matrix *mat)
 
 {
   float fVar1;
@@ -5441,7 +5440,7 @@ void __thiscall bfx::VolumeGraph::Translate(VolumeGraph *this,Matrix *param_1)
   Vec3 local_48;
   Box local_3c;
   
-  pBVar7 = CalcRotTransBBox(&local_3c,&this->m_pHdr->m_bbox,param_1);
+  pBVar7 = CalcRotTransBBox(&local_3c,&this->m_pHdr->m_bbox,mat);
   pVVar4 = this->m_pHdr;
   iVar14 = 0;
   (pVVar4->m_bbox).m_min.m_x = (pBVar7->m_min).m_x;
@@ -5453,7 +5452,7 @@ void __thiscall bfx::VolumeGraph::Translate(VolumeGraph *this,Matrix *param_1)
   if (0 < (this->m_graphVolumes).m_size) {
     do {
       pVVar5 = (this->m_graphVolumes).m_data[iVar14];
-      pVVar8 = Matrix::operator*(param_1,&local_48,&pVVar5->m_centroid);
+      pVVar8 = Matrix::operator*(mat,&local_48,&pVVar5->m_centroid);
       uVar13 = 0;
       (pVVar5->m_centroid).m_x = pVVar8->m_x;
       (pVVar5->m_centroid).m_y = pVVar8->m_y;
@@ -5462,7 +5461,7 @@ void __thiscall bfx::VolumeGraph::Translate(VolumeGraph *this,Matrix *param_1)
       if (pVVar10->m_numPlanes != 0) {
         do {
           pVVar8 = &pVVar10->m_planes[uVar13].m_normal;
-          pVVar9 = Matrix::Rot(param_1,&local_3c.m_min,pVVar8);
+          pVVar9 = Matrix::Rot(mat,&local_3c.m_min,pVVar8);
           uVar12 = (int)uVar13 + 1;
           uVar13 = (ulonglong)uVar12;
           fVar1 = pVVar9->m_x;
@@ -5472,8 +5471,8 @@ void __thiscall bfx::VolumeGraph::Translate(VolumeGraph *this,Matrix *param_1)
           fVar3 = pVVar9->m_z;
           pVVar8->m_z = fVar3;
           pVVar8[1].m_x =
-               fVar1 * param_1->m_data[0xc] + fVar2 * param_1->m_data[0xd] +
-               fVar3 * param_1->m_data[0xe] + pVVar8[1].m_x;
+               fVar1 * mat->m_data[0xc] + fVar2 * mat->m_data[0xd] + fVar3 * mat->m_data[0xe] +
+               pVVar8[1].m_x;
           pVVar10 = pVVar5->m_pRes;
         } while (uVar12 < pVVar10->m_numPlanes);
       }
@@ -5484,7 +5483,7 @@ void __thiscall bfx::VolumeGraph::Translate(VolumeGraph *this,Matrix *param_1)
   if (0 < (this->m_graphPortals).m_size) {
     do {
       pPVar6 = (this->m_graphPortals).m_data[iVar14];
-      pVVar8 = Matrix::operator*(param_1,&local_3c.m_min,&pPVar6->m_centroid);
+      pVVar8 = Matrix::operator*(mat,&local_3c.m_min,&pPVar6->m_centroid);
       (pPVar6->m_centroid).m_x = pVVar8->m_x;
       (pPVar6->m_centroid).m_y = pVVar8->m_y;
       (pPVar6->m_centroid).m_z = pVVar8->m_z;
@@ -5492,7 +5491,7 @@ void __thiscall bfx::VolumeGraph::Translate(VolumeGraph *this,Matrix *param_1)
       uVar13 = 0;
       if (pPVar11->m_numVerts != 0) {
         do {
-          pVVar8 = Matrix::operator*(param_1,&local_48,pPVar11->m_verts + uVar13);
+          pVVar8 = Matrix::operator*(mat,&local_48,pPVar11->m_verts + uVar13);
           pPVar11 = pPVar6->m_pRes;
           uVar12 = (int)uVar13 + 1;
           pPVar11->m_verts[uVar13].m_x = pVVar8->m_x;

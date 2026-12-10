@@ -2,7 +2,7 @@
 
 // 14144BE10  Init  (scriptable/scriptable_allocator.cpp:17)
 
-void __thiscall ScriptablePartAllocator::Init(ScriptablePartAllocator *this,uint param_1)
+void __thiscall ScriptablePartAllocator::Init(ScriptablePartAllocator *this,uint partCapacity)
 
 {
   memset(this,0,0x100);
@@ -13,14 +13,14 @@ void __thiscall ScriptablePartAllocator::Init(ScriptablePartAllocator *this,uint
                        "( m_partCapacity ) <= ( MAX_BLOCK_COUNT * PARTS_PER_BLOCK )",
                        "m_partCapacity <= MAX_BLOCK_COUNT * PARTS_PER_BLOCK\n\t%i, %i");
   }
-  this->m_partCapacity = param_1;
-  if ((param_1 & 7) != 0) {
+  this->m_partCapacity = partCapacity;
+  if ((partCapacity & 7) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_allocator.cpp",
                        0x19,ASSERT_TYPE_ASSERT,"( (partCapacity % PARTS_PER_BLOCK) == 0 )","%s");
   }
-  this->m_blockCapacity = param_1 >> 3;
-  if (0x800 < param_1 >> 3) {
+  this->m_blockCapacity = partCapacity >> 3;
+  if (0x800 < partCapacity >> 3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_allocator.cpp",
                        0x1b,ASSERT_TYPE_ASSERT,
@@ -75,18 +75,19 @@ void __thiscall ScriptablePartAllocator::PrintUsage(ScriptablePartAllocator *thi
 // 14144B870  Archive  (scriptable/scriptable_allocator.cpp:79)
 
 void __thiscall
-ScriptablePartAllocator::Archive(ScriptablePartAllocator *this,MemoryFile *param_1,uchar param_2)
+ScriptablePartAllocator::Archive
+          (ScriptablePartAllocator *this,MemoryFile *memFile,uchar archiveVersion)
 
 {
   bool bVar1;
   GameModeType GVar2;
   
-  bVar1 = MemFile_IsReading(param_1);
+  bVar1 = MemFile_IsReading(memFile);
   if (!bVar1) {
-    MemFile_WriteData(param_1,0x90c,this);
+    MemFile_WriteData(memFile,0x90c,this);
     return;
   }
-  if (param_2 == '\x01') {
+  if (archiveVersion == '\x01') {
     GVar2 = Com_GameMode_GetActiveGameMode();
     if (GVar2 != SP) {
       Com_GameMode_GetActiveGameMode();
@@ -96,23 +97,23 @@ ScriptablePartAllocator::Archive(ScriptablePartAllocator *this,MemoryFile *param
                          "( Com_GameMode_GetActiveGameMode() ) == ( GameModeType::SP )",
                          "Com_GameMode_GetActiveGameMode() == GameModeType::SP\n\t%i, %i");
     }
-    MemFile_ReadData(param_1,0x80,this);
-    MemFile_ReadData(param_1,0x80,this->m_backTrackAmount);
-    MemFile_ReadData(param_1,0x400,this->m_blockList);
+    MemFile_ReadData(memFile,0x80,this);
+    MemFile_ReadData(memFile,0x80,this->m_backTrackAmount);
+    MemFile_ReadData(memFile,0x400,this->m_blockList);
     memset(this->m_blockList + 0x400,-1,0x400);
-    MemFile_ReadData(param_1,4,&this->m_partCapacity);
-    MemFile_ReadData(param_1,4,&this->m_blockCapacity);
-    MemFile_ReadData(param_1,4,&this->m_allocatedParts);
+    MemFile_ReadData(memFile,4,&this->m_partCapacity);
+    MemFile_ReadData(memFile,4,&this->m_blockCapacity);
+    MemFile_ReadData(memFile,4,&this->m_allocatedParts);
     return;
   }
-  MemFile_ReadData(param_1,0x90c,this);
+  MemFile_ReadData(memFile,0x90c,this);
   return;
 }
 
 
 // 14144B000  AllocError  (scriptable/scriptable_allocator.cpp:131)
 
-void __thiscall ScriptablePartAllocator::AllocError(ScriptablePartAllocator *this,uint param_1)
+void __thiscall ScriptablePartAllocator::AllocError(ScriptablePartAllocator *this,uint partCount)
 
 {
   Com_PrintError(0x2001d,"ScriptablePartAllocator::AllocError (%i)\n");
@@ -124,30 +125,30 @@ void __thiscall ScriptablePartAllocator::AllocError(ScriptablePartAllocator *thi
 
 uint __thiscall
 ScriptablePartAllocator::AllocSuccess
-          (ScriptablePartAllocator *this,uint param_1,uint param_2,uint param_3,uint param_4)
+          (ScriptablePartAllocator *this,uint partCount,uint blockSizeType,uint offset,uint bit)
 
 {
-  if (this->m_blockCapacity <= param_3) {
+  if (this->m_blockCapacity <= offset) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_allocator.cpp",
                        0x8c,ASSERT_TYPE_ASSERT,
                        "(unsigned)( offset ) < (unsigned)( m_blockCapacity )",
                        "offset doesn\'t index m_blockCapacity\n\t%i not in [0, %i)");
   }
-  if (7 < param_4) {
+  if (7 < bit) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_allocator.cpp",
                        0x8d,ASSERT_TYPE_ASSERT,"( bit ) <= ( PARTS_PER_BLOCK - 1 )",
                        "bit not in [0, PARTS_PER_BLOCK - 1]\n\t%u not in [0, %u]");
   }
-  this->m_allocatedParts = this->m_allocatedParts + param_1;
+  this->m_allocatedParts = this->m_allocatedParts + partCount;
   if (this->m_partCapacity < this->m_allocatedParts) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_allocator.cpp",
                        0x91,ASSERT_TYPE_ASSERT,"( m_allocatedParts ) <= ( m_partCapacity )",
                        "m_allocatedParts <= m_partCapacity\n\t%i, %i");
   }
-  if (0x1f < param_2) {
+  if (0x1f < blockSizeType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_allocator.cpp",
                        0x94,ASSERT_TYPE_ASSERT,
@@ -156,8 +157,8 @@ ScriptablePartAllocator::AllocSuccess
                        "blockSizeType doesn\'t index ARRAY_COUNT( m_blockHead )\n\t%i not in [0, %i)"
                       );
   }
-  this->m_blockHead[param_2] = param_3;
-  return param_4 + param_3 * 8;
+  this->m_blockHead[blockSizeType] = offset;
+  return bit + offset * 8;
 }
 
 
@@ -165,7 +166,7 @@ ScriptablePartAllocator::AllocSuccess
 
 bool __thiscall
 ScriptablePartAllocator::AllocateFreeSubBlock
-          (ScriptablePartAllocator *this,uint param_1,uint param_2,uint *param_3)
+          (ScriptablePartAllocator *this,uint partCount,uint blockSizeType,uint *outFirstIndex)
 
 {
   byte bVar1;
@@ -173,7 +174,7 @@ ScriptablePartAllocator::AllocateFreeSubBlock
   uint uVar3;
   uint uVar4;
   
-  if (2 < param_2) {
+  if (2 < blockSizeType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_allocator.cpp",
                        0xb0,ASSERT_TYPE_ASSERT,
@@ -182,7 +183,7 @@ ScriptablePartAllocator::AllocateFreeSubBlock
                        "blockSizeType doesn\'t index ARRAY_COUNT( SHIFT_COUNT )\n\t%i not in [0, %i)"
                       );
   }
-  if (0x1f < param_2) {
+  if (0x1f < blockSizeType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_allocator.cpp",
                        0xb7,ASSERT_TYPE_ASSERT,
@@ -191,36 +192,36 @@ ScriptablePartAllocator::AllocateFreeSubBlock
                        "blockSizeType doesn\'t index ARRAY_COUNT( m_blockHead )\n\t%i not in [0, %i)"
                       );
   }
-  uVar3 = this->m_blockHead[param_2];
+  uVar3 = this->m_blockHead[blockSizeType];
   while( true ) {
     uVar4 = 1;
     uVar2 = (uint)this->m_blockList[uVar3];
-    if (SHIFT_COUNT[param_2] != 0) {
+    if (SHIFT_COUNT[blockSizeType] != 0) {
       do {
         bVar1 = (byte)uVar4;
         uVar4 = uVar4 * 2;
         uVar2 = uVar2 & uVar2 << (bVar1 & 0x1f);
-      } while (uVar4 <= SHIFT_COUNT[param_2]);
+      } while (uVar4 <= SHIFT_COUNT[blockSizeType]);
     }
-    if ((uVar2 & SHIFT_MASK[param_2]) != 0) break;
+    if ((uVar2 & SHIFT_MASK[blockSizeType]) != 0) break;
     uVar3 = (uVar3 + 1) % this->m_blockCapacity;
-    if (uVar3 == this->m_blockHead[param_2]) {
+    if (uVar3 == this->m_blockHead[blockSizeType]) {
       Com_PrintError(0x2001d,"ScriptablePartAllocator::AllocError (%i)\n");
       return false;
     }
   }
-  uVar4 = LZCOUNT(uVar2 & SHIFT_MASK[param_2]) - 0x18;
+  uVar4 = LZCOUNT(uVar2 & SHIFT_MASK[blockSizeType]) - 0x18;
   if (7 < uVar4) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_allocator.cpp",
                        0xc9,ASSERT_TYPE_ASSERT,"( bit ) <= ( PARTS_PER_BLOCK - 1 )",
                        "bit not in [0, PARTS_PER_BLOCK - 1]\n\t%u not in [0, %u]");
   }
-  bVar1 = HIGH_SHIFT_BIT[param_2] >> ((byte)uVar4 & 0x1f);
+  bVar1 = HIGH_SHIFT_BIT[blockSizeType] >> ((byte)uVar4 & 0x1f);
   if ((this->m_blockList[uVar3] & bVar1) == bVar1) {
     this->m_blockList[uVar3] = this->m_blockList[uVar3] & ~bVar1;
-    uVar3 = AllocSuccess(this,param_1,param_2,uVar3,uVar4);
-    *param_3 = uVar3;
+    uVar3 = AllocSuccess(this,partCount,blockSizeType,uVar3,uVar4);
+    *outFirstIndex = uVar3;
     return true;
   }
                     /* WARNING: Subroutine does not return */
@@ -234,19 +235,19 @@ ScriptablePartAllocator::AllocateFreeSubBlock
 
 bool __thiscall
 ScriptablePartAllocator::HasContiguousFreeBlocks
-          (ScriptablePartAllocator *this,uint param_1,uint param_2)
+          (ScriptablePartAllocator *this,uint start,uint blockCount)
 
 {
   uint uVar1;
   
   uVar1 = 0;
-  if (param_2 != 0) {
+  if (blockCount != 0) {
     do {
-      if (this->m_blockList[uVar1 + param_1] != 0xff) {
+      if (this->m_blockList[uVar1 + start] != 0xff) {
         return false;
       }
       uVar1 = uVar1 + 1;
-    } while (uVar1 < param_2);
+    } while (uVar1 < blockCount);
   }
   return true;
 }
@@ -256,19 +257,19 @@ ScriptablePartAllocator::HasContiguousFreeBlocks
 
 bool __thiscall
 ScriptablePartAllocator::AllocateFreeFullBlocks
-          (ScriptablePartAllocator *this,uint param_1,uint param_2,uint *param_3)
+          (ScriptablePartAllocator *this,uint partCount,uint blockSizeType,uint *outFirstIndex)
 
 {
   uint uVar1;
-  uint uVar2;
-  ulonglong uVar3;
+  uint offset;
+  ulonglong uVar2;
+  uint uVar3;
   uint uVar4;
-  uint uVar5;
-  ulonglong uVar6;
+  ulonglong uVar5;
   
-  uVar4 = param_1 + 7;
-  uVar5 = uVar4 >> 3;
-  if (0x1f < param_2) {
+  uVar3 = partCount + 7;
+  uVar4 = uVar3 >> 3;
+  if (0x1f < blockSizeType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_allocator.cpp",
                        0xef,ASSERT_TYPE_ASSERT,
@@ -277,57 +278,57 @@ ScriptablePartAllocator::AllocateFreeFullBlocks
                        "blockSizeType doesn\'t index ARRAY_COUNT( m_blockHead )\n\t%i not in [0, %i)"
                       );
   }
-  uVar2 = this->m_blockHead[param_2];
+  offset = this->m_blockHead[blockSizeType];
   while( true ) {
-    if (this->m_blockCapacity < uVar2 + uVar5) {
-      if (uVar2 == 0) {
+    if (this->m_blockCapacity < offset + uVar4) {
+      if (offset == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_allocator.cpp"
                            ,0xf8,ASSERT_TYPE_ASSERT,"( offset != 0 )","%s");
       }
-      uVar2 = 0;
+      offset = 0;
     }
     uVar1 = 0;
-    if (uVar4 >> 3 == 0) break;
-    while (this->m_blockList[uVar1 + uVar2] == 0xff) {
+    if (uVar3 >> 3 == 0) break;
+    while (this->m_blockList[uVar1 + offset] == 0xff) {
       uVar1 = uVar1 + 1;
-      if (uVar5 <= uVar1) {
-        if (uVar4 >> 3 != 0) {
-          uVar6 = (ulonglong)uVar5;
-          uVar4 = uVar2;
+      if (uVar4 <= uVar1) {
+        if (uVar3 >> 3 != 0) {
+          uVar5 = (ulonglong)uVar4;
+          uVar3 = offset;
           do {
-            uVar3 = (ulonglong)uVar4;
-            if (this->m_blockCapacity <= uVar4) {
+            uVar2 = (ulonglong)uVar3;
+            if (this->m_blockCapacity <= uVar3) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_allocator.cpp"
                                  ,0x105,ASSERT_TYPE_ASSERT,
                                  "(unsigned)( blockIndex ) < (unsigned)( m_blockCapacity )",
                                  "blockIndex doesn\'t index m_blockCapacity\n\t%i not in [0, %i)");
             }
-            if (this->m_blockList[uVar3] != 0xff) {
+            if (this->m_blockList[uVar2] != 0xff) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_allocator.cpp"
                                  ,0x106,ASSERT_TYPE_ASSERT,
                                  "( m_blockList[blockIndex] ) == ( FREE_BLOCK_BITS )",
                                  "m_blockList[blockIndex] == FREE_BLOCK_BITS\n\t%i, %i");
             }
-            uVar4 = uVar4 + 1;
-            this->m_blockList[uVar3] = '\0';
-            uVar6 = uVar6 - 1;
-          } while (uVar6 != 0);
+            uVar3 = uVar3 + 1;
+            this->m_blockList[uVar2] = '\0';
+            uVar5 = uVar5 - 1;
+          } while (uVar5 != 0);
         }
         goto LAB_14144b374;
       }
     }
-    uVar2 = uVar2 + 1;
-    if (uVar2 == this->m_blockHead[param_2]) {
+    offset = offset + 1;
+    if (offset == this->m_blockHead[blockSizeType]) {
       Com_PrintError(0x2001d,"ScriptablePartAllocator::AllocError (%i)\n");
       return false;
     }
   }
 LAB_14144b374:
-  uVar4 = AllocSuccess(this,param_1,param_2,uVar2,0);
-  *param_3 = uVar4;
+  uVar3 = AllocSuccess(this,partCount,blockSizeType,offset,0);
+  *outFirstIndex = uVar3;
   return true;
 }
 
@@ -335,27 +336,28 @@ LAB_14144b374:
 // 14144B770  AllocateParts  (scriptable/scriptable_allocator.cpp:277)
 
 bool __thiscall
-ScriptablePartAllocator::AllocateParts(ScriptablePartAllocator *this,uchar param_1,uint *param_2)
+ScriptablePartAllocator::AllocateParts
+          (ScriptablePartAllocator *this,uchar partCount,uint *outFirstIndex)
 
 {
   bool bVar1;
-  uint uVar2;
+  uint blockSizeType;
   
-  if (param_1 == '\0') {
+  if (partCount == '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_allocator.cpp",
                        0x116,ASSERT_TYPE_ASSERT,"( partCount > 0 )","%s");
   }
-  uVar2 = 0x20 - LZCOUNT(param_1 - 1);
-  if (0x1f < uVar2) {
+  blockSizeType = 0x20 - LZCOUNT(partCount - 1);
+  if (0x1f < blockSizeType) {
     Com_PrintError(0x2001d,"ScriptablePartAllocator::AllocError (%i)\n");
     return false;
   }
-  if ((byte)uVar2 < 3) {
-    bVar1 = AllocateFreeSubBlock(this,(uint)param_1,uVar2,param_2);
+  if ((byte)blockSizeType < 3) {
+    bVar1 = AllocateFreeSubBlock(this,(uint)partCount,blockSizeType,outFirstIndex);
     return bVar1;
   }
-  bVar1 = AllocateFreeFullBlocks(this,(uint)param_1,uVar2,param_2);
+  bVar1 = AllocateFreeFullBlocks(this,(uint)partCount,blockSizeType,outFirstIndex);
   return bVar1;
 }
 
@@ -363,7 +365,7 @@ ScriptablePartAllocator::AllocateParts(ScriptablePartAllocator *this,uchar param
 // 14144BA20  FreeParts  (scriptable/scriptable_allocator.cpp:304)
 
 void __thiscall
-ScriptablePartAllocator::FreeParts(ScriptablePartAllocator *this,uint param_1,uchar param_2)
+ScriptablePartAllocator::FreeParts(ScriptablePartAllocator *this,uint partIndex,uchar partCount)
 
 {
   uint uVar1;
@@ -374,7 +376,7 @@ ScriptablePartAllocator::FreeParts(ScriptablePartAllocator *this,uint param_1,uc
   uint uVar6;
   uint uVar7;
   
-  uVar4 = (uint)param_2;
+  uVar4 = (uint)partCount;
   uVar5 = 0x20 - LZCOUNT(uVar4 - 1);
   if (0x1f < uVar5) {
                     /* WARNING: Subroutine does not return */
@@ -382,8 +384,8 @@ ScriptablePartAllocator::FreeParts(ScriptablePartAllocator *this,uint param_1,uc
                        0x132,ASSERT_TYPE_ASSERT,"( blockSizeType ) <= ( 31 )",
                        "blockSizeType not in [0, 31]\n\t%u not in [0, %u]");
   }
-  uVar6 = param_1 >> 3;
-  bVar2 = (byte)param_1 & 7;
+  uVar6 = partIndex >> 3;
+  bVar2 = (byte)partIndex & 7;
   if (this->m_blockCapacity <= uVar6) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_allocator.cpp",
@@ -402,7 +404,7 @@ ScriptablePartAllocator::FreeParts(ScriptablePartAllocator *this,uint param_1,uc
     this->m_blockList[uVar6] = this->m_blockList[uVar6] | HIGH_SHIFT_BIT[uVar5] >> bVar2;
   }
   else {
-    uVar7 = (uint)((byte)(param_2 + 7) >> 3);
+    uVar7 = (uint)((byte)(partCount + 7) >> 3);
     if (this->m_blockCapacity < uVar7 + uVar6) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_allocator.cpp"

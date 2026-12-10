@@ -2,24 +2,24 @@
 
 // 143536300  silk_bwexpander  (<external>/trees/iw8/code_source/external/opus/1.3/silk/bwexpander.c:40)
 
-void __cdecl silk_bwexpander(short *param_1,int param_2,int param_3)
+void __cdecl silk_bwexpander(short *ar,int d,int chirp_Q16)
 
 {
   longlong lVar1;
   longlong lVar2;
   int iVar3;
   
-  iVar3 = param_3 + -0x10000;
-  lVar2 = (longlong)param_2 + -1;
+  iVar3 = chirp_Q16 + -0x10000;
+  lVar2 = (longlong)d + -1;
   if (0 < lVar2) {
     lVar1 = 0;
     do {
-      param_1[lVar1] = (short)((param_1[lVar1] * param_3 >> 0xf) + 1 >> 1);
+      ar[lVar1] = (short)((ar[lVar1] * chirp_Q16 >> 0xf) + 1 >> 1);
       lVar1 = lVar1 + 1;
-      param_3 = param_3 + ((iVar3 * param_3 >> 0xf) + 1 >> 1);
+      chirp_Q16 = chirp_Q16 + ((iVar3 * chirp_Q16 >> 0xf) + 1 >> 1);
     } while (lVar1 < lVar2);
   }
-  param_1[lVar2] = (short)((param_1[lVar2] * param_3 >> 0xf) + 1 >> 1);
+  ar[lVar2] = (short)((ar[lVar2] * chirp_Q16 >> 0xf) + 1 >> 1);
   return;
 }
 

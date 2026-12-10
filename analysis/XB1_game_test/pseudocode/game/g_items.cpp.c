@@ -23,7 +23,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-void __cdecl G_Items_FillClip(playerState_s *param_1,Weapon *param_2,bool param_3)
+void __cdecl G_Items_FillClip(playerState_s *ps,Weapon *weapon,bool isAlternate)
 
 {
   bool bVar1;
@@ -33,12 +33,12 @@ void __cdecl G_Items_FillClip(playerState_s *param_1,Weapon *param_2,bool param_
   int iVar5;
   int iVar6;
   AmmoStore *pAVar7;
-  GWeaponMap *pGVar8;
-  AmmoStore *pAVar9;
+  GWeaponMap *weaponMap;
+  AmmoStore *pAVar8;
+  ulonglong uVar9;
   ulonglong uVar10;
   ulonglong uVar11;
   ulonglong uVar12;
-  ulonglong uVar13;
   undefined1 auStackY_148 [32];
   AmmoStore local_108;
   AmmoStore local_c8;
@@ -46,7 +46,7 @@ void __cdecl G_Items_FillClip(playerState_s *param_1,Weapon *param_2,bool param_
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_148;
-  pAVar7 = BG_AmmoStoreForWeapon(&local_c8,param_2,param_3);
+  pAVar7 = BG_AmmoStoreForWeapon(&local_c8,weapon,isAlternate);
   local_88.weapon.weaponIdx = (pAVar7->weapon).weaponIdx;
   local_88.weapon.stickerIndices[0] = (pAVar7->weapon).stickerIndices[0];
   local_88.weapon.stickerIndices[1] = (pAVar7->weapon).stickerIndices[1];
@@ -61,64 +61,64 @@ void __cdecl G_Items_FillClip(playerState_s *param_1,Weapon *param_2,bool param_
   local_88.weapon.attachmentVariationIndices._21_8_ =
        *(undefined8 *)((pAVar7->weapon).attachmentVariationIndices + 0x15);
   local_88._56_8_ = *(undefined8 *)&(pAVar7->weapon).weaponCamo;
-  if ((param_2->weaponIdx != 0) && (uVar2 = BG_GetNumWeapons(), param_2->weaponIdx < uVar2)) {
-    iVar3 = BG_GetClipSize(param_1,param_2,param_3);
-    uVar11 = 0;
-    pGVar8 = GWeaponMap::GetInstance();
-    iVar4 = BG_PlayerDualWieldingWeapon((BgWeaponMap *)pGVar8,param_1,param_2);
-    uVar13 = uVar11;
+  if ((weapon->weaponIdx != 0) && (uVar2 = BG_GetNumWeapons(), weapon->weaponIdx < uVar2)) {
+    iVar3 = BG_GetClipSize(ps,weapon,isAlternate);
+    uVar10 = 0;
+    weaponMap = GWeaponMap::GetInstance();
+    iVar4 = BG_PlayerDualWieldingWeapon((BgWeaponMap *)weaponMap,ps,weapon);
+    uVar12 = uVar10;
     do {
-      uVar12 = 0;
-      pAVar7 = &(param_1->weapCommon).ammoInClip[0].clipIndex;
-      if (param_1 == (playerState_s *)0x0) {
+      uVar11 = 0;
+      pAVar7 = &(ps->weapCommon).ammoInClip[0].clipIndex;
+      if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_util.h",0x4e0,
                            ASSERT_TYPE_ASSERT,"(ps)","%s");
       }
-      pAVar9 = BG_AmmoStoreForWeapon(&local_108,param_2,param_3);
-      local_c8.weapon.weaponIdx = (pAVar9->weapon).weaponIdx;
-      local_c8.weapon.stickerIndices[0] = (pAVar9->weapon).stickerIndices[0];
-      local_c8.weapon.stickerIndices[1] = (pAVar9->weapon).stickerIndices[1];
-      local_c8.weapon.stickerIndices[2] = (pAVar9->weapon).stickerIndices[2];
-      local_c8.weapon._8_8_ = *(undefined8 *)((pAVar9->weapon).stickerIndices + 3);
+      pAVar8 = BG_AmmoStoreForWeapon(&local_108,weapon,isAlternate);
+      local_c8.weapon.weaponIdx = (pAVar8->weapon).weaponIdx;
+      local_c8.weapon.stickerIndices[0] = (pAVar8->weapon).stickerIndices[0];
+      local_c8.weapon.stickerIndices[1] = (pAVar8->weapon).stickerIndices[1];
+      local_c8.weapon.stickerIndices[2] = (pAVar8->weapon).stickerIndices[2];
+      local_c8.weapon._8_8_ = *(undefined8 *)((pAVar8->weapon).stickerIndices + 3);
       local_c8.weapon.weaponAttachments._2_8_ =
-           *(undefined8 *)((pAVar9->weapon).weaponAttachments + 2);
-      local_c8.weapon._24_8_ = *(undefined8 *)((pAVar9->weapon).weaponAttachments + 10);
+           *(undefined8 *)((pAVar8->weapon).weaponAttachments + 2);
+      local_c8.weapon._24_8_ = *(undefined8 *)((pAVar8->weapon).weaponAttachments + 10);
       local_c8.weapon.attachmentVariationIndices._5_8_ =
-           *(undefined8 *)((pAVar9->weapon).attachmentVariationIndices + 5);
+           *(undefined8 *)((pAVar8->weapon).attachmentVariationIndices + 5);
       local_c8.weapon.attachmentVariationIndices._13_8_ =
-           *(undefined8 *)((pAVar9->weapon).attachmentVariationIndices + 0xd);
+           *(undefined8 *)((pAVar8->weapon).attachmentVariationIndices + 0xd);
       local_c8.weapon.attachmentVariationIndices._21_8_ =
-           *(undefined8 *)((pAVar9->weapon).attachmentVariationIndices + 0x15);
-      local_c8._56_8_ = *(undefined8 *)&(pAVar9->weapon).weaponCamo;
-      if (param_1 == (playerState_s *)0x0) {
+           *(undefined8 *)((pAVar8->weapon).attachmentVariationIndices + 0x15);
+      local_c8._56_8_ = *(undefined8 *)&(pAVar8->weapon).weaponCamo;
+      if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_util.h",0x4cd,
                            ASSERT_TYPE_ASSERT,"(ps)","%s");
       }
-      bVar1 = BG_HasLadderHand(param_1);
-      uVar10 = uVar13;
-      if ((bVar1) && (uVar13 == 1)) {
-        uVar10 = uVar12;
+      bVar1 = BG_HasLadderHand(ps);
+      uVar9 = uVar12;
+      if ((bVar1) && (uVar12 == 1)) {
+        uVar9 = uVar11;
       }
       do {
         iVar5 = BG_IsClipCompatible(pAVar7,&local_c8);
         if (iVar5 != 0) {
-          iVar5 = *(int *)(pAVar7[1].weapon.weaponAttachments + uVar10 * 4 + 2);
+          iVar5 = *(int *)(pAVar7[1].weapon.weaponAttachments + uVar9 * 4 + 2);
           goto LAB_14129f6b8;
         }
-        uVar2 = (int)uVar12 + 1;
-        uVar12 = (ulonglong)uVar2;
+        uVar2 = (int)uVar11 + 1;
+        uVar11 = (ulonglong)uVar2;
         pAVar7 = (AmmoStore *)(pAVar7[1].weapon.weaponAttachments + 10);
       } while (uVar2 < 0xf);
       iVar5 = 0;
 LAB_14129f6b8:
-      if (param_1 == (playerState_s *)0x0) {
+      if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_util.h",0x52a,
                            ASSERT_TYPE_ASSERT,"(ps)","%s");
       }
-      pAVar7 = BG_AmmoStoreForWeapon(&local_108,param_2,param_3);
+      pAVar7 = BG_AmmoStoreForWeapon(&local_108,weapon,isAlternate);
       local_c8.weapon.weaponIdx = (pAVar7->weapon).weaponIdx;
       local_c8.weapon.stickerIndices[0] = (pAVar7->weapon).stickerIndices[0];
       local_c8.weapon.stickerIndices[1] = (pAVar7->weapon).stickerIndices[1];
@@ -134,14 +134,14 @@ LAB_14129f6b8:
       local_c8.weapon.attachmentVariationIndices._21_8_ =
            *(undefined8 *)((pAVar7->weapon).attachmentVariationIndices + 0x15);
       local_c8._56_8_ = *(undefined8 *)&(pAVar7->weapon).weaponCamo;
-      if (param_1 == (playerState_s *)0x0) {
+      if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_util.h",0x518,
                            ASSERT_TYPE_ASSERT,"(ps)","%s");
       }
       uVar2 = 0;
       do {
-        pAVar7 = &(param_1->weapCommon).ammoNotInClip[(int)uVar2].ammoType;
+        pAVar7 = &(ps->weapCommon).ammoNotInClip[(int)uVar2].ammoType;
         iVar6 = BG_IsAmmoCompatible(pAVar7,&local_c8);
         if (iVar6 != 0) {
           if (pAVar7 != (AmmoStore *)0x0) {
@@ -159,7 +159,7 @@ LAB_14129f78a:
         iVar6 = iVar3 - iVar5;
       }
       if (0 < iVar6) {
-        pAVar7 = BG_AmmoStoreForWeapon(&local_108,param_2,param_3);
+        pAVar7 = BG_AmmoStoreForWeapon(&local_108,weapon,isAlternate);
         local_c8.weapon.weaponIdx = (pAVar7->weapon).weaponIdx;
         local_c8.weapon.stickerIndices[0] = (pAVar7->weapon).stickerIndices[0];
         local_c8.weapon.stickerIndices[1] = (pAVar7->weapon).stickerIndices[1];
@@ -175,12 +175,12 @@ LAB_14129f78a:
         local_c8.weapon.attachmentVariationIndices._21_8_ =
              *(undefined8 *)((pAVar7->weapon).attachmentVariationIndices + 0x15);
         local_c8._56_8_ = *(undefined8 *)&(pAVar7->weapon).weaponCamo;
-        BG_AddGlobalAmmoForAmmoType(param_1,&local_88,-iVar6);
-        BG_AddClipAmmo(param_1,&local_c8,(PlayerHandIndex)uVar11,iVar6);
+        BG_AddGlobalAmmoForAmmoType(ps,&local_88,-iVar6);
+        BG_AddClipAmmo(ps,&local_c8,(PlayerHandIndex)uVar10,iVar6);
       }
-      uVar11 = (ulonglong)((PlayerHandIndex)uVar11 + WEAPON_HAND_LEFT);
-      uVar13 = uVar13 + 1;
-    } while ((longlong)uVar13 <= (longlong)(ulonglong)(iVar4 != 0));
+      uVar10 = (ulonglong)((PlayerHandIndex)uVar10 + WEAPON_HAND_LEFT);
+      uVar12 = uVar12 + 1;
+    } while ((longlong)uVar12 <= (longlong)(ulonglong)(iVar4 != 0));
   }
   return;
 }
@@ -224,7 +224,7 @@ GItems * __cdecl GItems::GetItemSystem(void)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 
 uint __cdecl
-G_Items_AddAmmo(playerState_s *param_1,Weapon *param_2,bool param_3,int param_4,int param_5)
+G_Items_AddAmmo(playerState_s *ps,Weapon *weapon,bool isAlternate,int count,int fillClip)
 
 {
   int *piVar1;
@@ -233,14 +233,14 @@ G_Items_AddAmmo(playerState_s *param_1,Weapon *param_2,bool param_3,int param_4,
   int iVar4;
   int iVar5;
   int iVar6;
-  GWeaponMap *pGVar7;
+  GWeaponMap *weaponMap;
+  AmmoStore *pAVar7;
   AmmoStore *pAVar8;
-  AmmoStore *pAVar9;
-  ulonglong uVar10;
+  ulonglong uVar9;
+  uint uVar10;
   uint uVar11;
-  uint uVar12;
+  ulonglong uVar12;
   ulonglong uVar13;
-  ulonglong uVar14;
   undefined1 auStackY_188 [32];
   longlong local_148;
   int local_140 [2];
@@ -253,156 +253,52 @@ G_Items_AddAmmo(playerState_s *param_1,Weapon *param_2,bool param_3,int param_4,
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_188;
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_items.cpp",0x5f,
                        ASSERT_TYPE_ASSERT,"( ps )","%s");
   }
-  pGVar7 = GWeaponMap::GetInstance();
-  local_128 = pGVar7;
-  iVar3 = BG_PlayerHasWeapon((BgWeaponMap *)pGVar7,param_1,param_2);
+  weaponMap = GWeaponMap::GetInstance();
+  local_128 = weaponMap;
+  iVar3 = BG_PlayerHasWeapon((BgWeaponMap *)weaponMap,ps,weapon);
   if ((iVar3 != 0) ||
-     (bVar2 = BG_PlayerHasCompatibleWeapon((BgWeaponMap *)pGVar7,param_1,param_2,param_3), bVar2)) {
-    iVar3 = BG_WeaponIsClipOnly(param_2,param_3);
-    local_130 = BG_WeaponDef(param_2,param_3);
-    pAVar8 = BG_AmmoStoreForWeapon(&local_d8,param_2,param_3);
-    local_98.weapon.weaponIdx = (pAVar8->weapon).weaponIdx;
-    local_98.weapon.stickerIndices[0] = (pAVar8->weapon).stickerIndices[0];
-    local_98.weapon.stickerIndices[1] = (pAVar8->weapon).stickerIndices[1];
-    local_98.weapon.stickerIndices[2] = (pAVar8->weapon).stickerIndices[2];
-    local_98.weapon._8_8_ = *(undefined8 *)((pAVar8->weapon).stickerIndices + 3);
+     (bVar2 = BG_PlayerHasCompatibleWeapon((BgWeaponMap *)weaponMap,ps,weapon,isAlternate), bVar2))
+  {
+    iVar3 = BG_WeaponIsClipOnly(weapon,isAlternate);
+    local_130 = BG_WeaponDef(weapon,isAlternate);
+    pAVar7 = BG_AmmoStoreForWeapon(&local_d8,weapon,isAlternate);
+    local_98.weapon.weaponIdx = (pAVar7->weapon).weaponIdx;
+    local_98.weapon.stickerIndices[0] = (pAVar7->weapon).stickerIndices[0];
+    local_98.weapon.stickerIndices[1] = (pAVar7->weapon).stickerIndices[1];
+    local_98.weapon.stickerIndices[2] = (pAVar7->weapon).stickerIndices[2];
+    local_98.weapon._8_8_ = *(undefined8 *)((pAVar7->weapon).stickerIndices + 3);
     local_98.weapon.weaponAttachments._2_8_ =
-         *(undefined8 *)((pAVar8->weapon).weaponAttachments + 2);
-    local_98.weapon._24_8_ = *(undefined8 *)((pAVar8->weapon).weaponAttachments + 10);
+         *(undefined8 *)((pAVar7->weapon).weaponAttachments + 2);
+    local_98.weapon._24_8_ = *(undefined8 *)((pAVar7->weapon).weaponAttachments + 10);
     local_98.weapon.attachmentVariationIndices._5_8_ =
-         *(undefined8 *)((pAVar8->weapon).attachmentVariationIndices + 5);
+         *(undefined8 *)((pAVar7->weapon).attachmentVariationIndices + 5);
     local_98.weapon.attachmentVariationIndices._13_8_ =
-         *(undefined8 *)((pAVar8->weapon).attachmentVariationIndices + 0xd);
+         *(undefined8 *)((pAVar7->weapon).attachmentVariationIndices + 0xd);
     local_98.weapon.attachmentVariationIndices._21_8_ =
-         *(undefined8 *)((pAVar8->weapon).attachmentVariationIndices + 0x15);
-    local_98._56_8_ = *(undefined8 *)&(pAVar8->weapon).weaponCamo;
-    iVar4 = BG_GetAmmoPlayerMax((BgWeaponMap *)pGVar7,param_1,param_2,param_3,&NULL_WEAPON);
-    iVar5 = BG_GetAmmoNotInClip(param_1,param_2,param_3);
-    BG_AddGlobalAmmoForAmmoType(param_1,&local_98,param_4);
-    uVar14 = 0;
+         *(undefined8 *)((pAVar7->weapon).attachmentVariationIndices + 0x15);
+    local_98._56_8_ = *(undefined8 *)&(pAVar7->weapon).weaponCamo;
+    iVar4 = BG_GetAmmoPlayerMax((BgWeaponMap *)weaponMap,ps,weapon,isAlternate,&NULL_WEAPON);
+    iVar5 = BG_GetAmmoNotInClip(ps,weapon,isAlternate);
+    BG_AddGlobalAmmoForAmmoType(ps,&local_98,count);
+    uVar13 = 0;
     local_140[0] = 0;
     local_140[1] = 0;
     local_138 = 2;
     local_148 = 2;
     do {
-      uVar10 = 0;
-      pAVar8 = &(param_1->weapCommon).ammoInClip[0].clipIndex;
-      if (param_1 == (playerState_s *)0x0) {
+      uVar9 = 0;
+      pAVar7 = &(ps->weapCommon).ammoInClip[0].clipIndex;
+      if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_util.h",0x4e0,
                            ASSERT_TYPE_ASSERT,"(ps)","%s");
       }
-      pAVar9 = BG_AmmoStoreForWeapon(&local_120,param_2,param_3);
-      local_d8.weapon.weaponIdx = (pAVar9->weapon).weaponIdx;
-      local_d8.weapon.stickerIndices[0] = (pAVar9->weapon).stickerIndices[0];
-      local_d8.weapon.stickerIndices[1] = (pAVar9->weapon).stickerIndices[1];
-      local_d8.weapon.stickerIndices[2] = (pAVar9->weapon).stickerIndices[2];
-      local_d8.weapon._8_8_ = *(undefined8 *)((pAVar9->weapon).stickerIndices + 3);
-      local_d8.weapon.weaponAttachments._2_8_ =
-           *(undefined8 *)((pAVar9->weapon).weaponAttachments + 2);
-      local_d8.weapon._24_8_ = *(undefined8 *)((pAVar9->weapon).weaponAttachments + 10);
-      local_d8.weapon.attachmentVariationIndices._5_8_ =
-           *(undefined8 *)((pAVar9->weapon).attachmentVariationIndices + 5);
-      local_d8.weapon.attachmentVariationIndices._13_8_ =
-           *(undefined8 *)((pAVar9->weapon).attachmentVariationIndices + 0xd);
-      local_d8.weapon.attachmentVariationIndices._21_8_ =
-           *(undefined8 *)((pAVar9->weapon).attachmentVariationIndices + 0x15);
-      local_d8._56_8_ = *(undefined8 *)&(pAVar9->weapon).weaponCamo;
-      if (param_1 == (playerState_s *)0x0) {
-                    /* WARNING: Subroutine does not return */
-        CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_util.h",0x4cd,
-                           ASSERT_TYPE_ASSERT,"(ps)","%s");
-      }
-      bVar2 = BG_HasLadderHand(param_1);
-      uVar13 = uVar14;
-      if ((bVar2) && (uVar14 == 1)) {
-        uVar13 = uVar10;
-      }
-      do {
-        iVar6 = BG_IsClipCompatible(pAVar8,&local_d8);
-        if (iVar6 != 0) {
-          iVar6 = *(int *)(pAVar8[1].weapon.weaponAttachments + uVar13 * 4 + 2);
-          goto LAB_14129defd;
-        }
-        uVar11 = (int)uVar10 + 1;
-        uVar10 = (ulonglong)uVar11;
-        pAVar8 = (AmmoStore *)(pAVar8[1].weapon.weaponAttachments + 10);
-      } while (uVar11 < 0xf);
-      iVar6 = 0;
-LAB_14129defd:
-      local_140[uVar14] = iVar6;
-      uVar14 = uVar14 + 1;
-      local_148 = local_148 + -1;
-    } while (local_148 != 0);
-    if (((param_5 == 0) && (iVar3 == 0)) || (G_Items_FillClip(param_1,param_2,param_3), iVar3 == 0))
-    {
-      iVar6 = BG_GetAmmoNotInClip(param_1,param_2,param_3);
-      if (iVar4 < iVar6) {
-        BG_SetGlobalAmmo(param_1,param_2,param_3,iVar4);
-        iVar3 = BG_GetAmmoNotInClip(param_1,param_2,param_3);
-        if (-1 < iVar3 - iVar5) {
-          return iVar3 - iVar5;
-        }
-        return 0;
-      }
-    }
-    else {
-      BG_SetGlobalAmmo(param_1,param_2,param_3,0);
-    }
-    if ((-1 < local_130->iSharedAmmoCapIndex) &&
-       (iVar4 = BG_GetMaxPickupableAmmo((BgWeaponMap *)local_128,param_1,param_2,param_3), iVar4 < 0
-       )) {
-      if (iVar3 == 0) {
-        BG_AddGlobalAmmoForAmmoType(param_1,&local_98,iVar4);
-        iVar3 = BG_GetAmmoNotInClip(param_1,param_2,param_3);
-        if (iVar3 < 0) {
-          BG_SetGlobalAmmo(param_1,param_2,param_3,0);
-        }
-      }
-      else {
-        pAVar8 = BG_AmmoStoreForWeapon(&local_120,param_2,param_3);
-        local_d8.weapon.weaponIdx = (pAVar8->weapon).weaponIdx;
-        local_d8.weapon.stickerIndices[0] = (pAVar8->weapon).stickerIndices[0];
-        local_d8.weapon.stickerIndices[1] = (pAVar8->weapon).stickerIndices[1];
-        local_d8.weapon.stickerIndices[2] = (pAVar8->weapon).stickerIndices[2];
-        local_d8.weapon._8_8_ = *(undefined8 *)((pAVar8->weapon).stickerIndices + 3);
-        local_d8.weapon.weaponAttachments._2_8_ =
-             *(undefined8 *)((pAVar8->weapon).weaponAttachments + 2);
-        local_d8.weapon._24_8_ = *(undefined8 *)((pAVar8->weapon).weaponAttachments + 10);
-        local_d8.weapon.attachmentVariationIndices._5_8_ =
-             *(undefined8 *)((pAVar8->weapon).attachmentVariationIndices + 5);
-        local_d8.weapon.attachmentVariationIndices._13_8_ =
-             *(undefined8 *)((pAVar8->weapon).attachmentVariationIndices + 0xd);
-        local_d8.weapon.attachmentVariationIndices._21_8_ =
-             *(undefined8 *)((pAVar8->weapon).attachmentVariationIndices + 0x15);
-        local_d8._56_8_ = *(undefined8 *)&(pAVar8->weapon).weaponCamo;
-        BG_AddClipAmmo(param_1,&local_d8,WEAPON_HAND_DEFAULT,iVar4);
-        iVar3 = BG_GetAmmoInClip(param_1,param_2,param_3,WEAPON_HAND_DEFAULT);
-        if (iVar3 < 1) {
-          G_Weapon_TakePlayerWeapon(param_1,param_2);
-          return 0;
-        }
-      }
-    }
-    iVar3 = BG_GetAmmoNotInClip(param_1,param_2,param_3);
-    uVar11 = iVar3 - iVar5;
-    uVar14 = 0;
-    if ((int)uVar11 < 0) {
-      uVar11 = 0;
-    }
-    do {
-      uVar10 = 0;
-      if (param_1 == (playerState_s *)0x0) {
-                    /* WARNING: Subroutine does not return */
-        CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_util.h",0x4e0,
-                           ASSERT_TYPE_ASSERT,"(ps)","%s");
-      }
-      pAVar8 = BG_AmmoStoreForWeapon(&local_120,param_2,param_3);
+      pAVar8 = BG_AmmoStoreForWeapon(&local_120,weapon,isAlternate);
       local_d8.weapon.weaponIdx = (pAVar8->weapon).weaponIdx;
       local_d8.weapon.stickerIndices[0] = (pAVar8->weapon).stickerIndices[0];
       local_d8.weapon.stickerIndices[1] = (pAVar8->weapon).stickerIndices[1];
@@ -418,39 +314,144 @@ LAB_14129defd:
       local_d8.weapon.attachmentVariationIndices._21_8_ =
            *(undefined8 *)((pAVar8->weapon).attachmentVariationIndices + 0x15);
       local_d8._56_8_ = *(undefined8 *)&(pAVar8->weapon).weaponCamo;
-      if (param_1 == (playerState_s *)0x0) {
+      if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_util.h",0x4cd,
                            ASSERT_TYPE_ASSERT,"(ps)","%s");
       }
-      bVar2 = BG_HasLadderHand(param_1);
-      uVar13 = uVar14;
-      if ((bVar2) && (uVar14 == 1)) {
-        uVar13 = uVar10;
+      bVar2 = BG_HasLadderHand(ps);
+      uVar12 = uVar13;
+      if ((bVar2) && (uVar13 == 1)) {
+        uVar12 = uVar9;
       }
-      pAVar8 = &(param_1->weapCommon).ammoInClip[0].clipIndex;
       do {
-        iVar3 = BG_IsClipCompatible(pAVar8,&local_d8);
+        iVar6 = BG_IsClipCompatible(pAVar7,&local_d8);
+        if (iVar6 != 0) {
+          iVar6 = *(int *)(pAVar7[1].weapon.weaponAttachments + uVar12 * 4 + 2);
+          goto LAB_14129defd;
+        }
+        uVar10 = (int)uVar9 + 1;
+        uVar9 = (ulonglong)uVar10;
+        pAVar7 = (AmmoStore *)(pAVar7[1].weapon.weaponAttachments + 10);
+      } while (uVar10 < 0xf);
+      iVar6 = 0;
+LAB_14129defd:
+      local_140[uVar13] = iVar6;
+      uVar13 = uVar13 + 1;
+      local_148 = local_148 + -1;
+    } while (local_148 != 0);
+    if (((fillClip == 0) && (iVar3 == 0)) || (G_Items_FillClip(ps,weapon,isAlternate), iVar3 == 0))
+    {
+      iVar6 = BG_GetAmmoNotInClip(ps,weapon,isAlternate);
+      if (iVar4 < iVar6) {
+        BG_SetGlobalAmmo(ps,weapon,isAlternate,iVar4);
+        iVar3 = BG_GetAmmoNotInClip(ps,weapon,isAlternate);
+        if (-1 < iVar3 - iVar5) {
+          return iVar3 - iVar5;
+        }
+        return 0;
+      }
+    }
+    else {
+      BG_SetGlobalAmmo(ps,weapon,isAlternate,0);
+    }
+    if ((-1 < local_130->iSharedAmmoCapIndex) &&
+       (iVar4 = BG_GetMaxPickupableAmmo((BgWeaponMap *)local_128,ps,weapon,isAlternate), iVar4 < 0))
+    {
+      if (iVar3 == 0) {
+        BG_AddGlobalAmmoForAmmoType(ps,&local_98,iVar4);
+        iVar3 = BG_GetAmmoNotInClip(ps,weapon,isAlternate);
+        if (iVar3 < 0) {
+          BG_SetGlobalAmmo(ps,weapon,isAlternate,0);
+        }
+      }
+      else {
+        pAVar7 = BG_AmmoStoreForWeapon(&local_120,weapon,isAlternate);
+        local_d8.weapon.weaponIdx = (pAVar7->weapon).weaponIdx;
+        local_d8.weapon.stickerIndices[0] = (pAVar7->weapon).stickerIndices[0];
+        local_d8.weapon.stickerIndices[1] = (pAVar7->weapon).stickerIndices[1];
+        local_d8.weapon.stickerIndices[2] = (pAVar7->weapon).stickerIndices[2];
+        local_d8.weapon._8_8_ = *(undefined8 *)((pAVar7->weapon).stickerIndices + 3);
+        local_d8.weapon.weaponAttachments._2_8_ =
+             *(undefined8 *)((pAVar7->weapon).weaponAttachments + 2);
+        local_d8.weapon._24_8_ = *(undefined8 *)((pAVar7->weapon).weaponAttachments + 10);
+        local_d8.weapon.attachmentVariationIndices._5_8_ =
+             *(undefined8 *)((pAVar7->weapon).attachmentVariationIndices + 5);
+        local_d8.weapon.attachmentVariationIndices._13_8_ =
+             *(undefined8 *)((pAVar7->weapon).attachmentVariationIndices + 0xd);
+        local_d8.weapon.attachmentVariationIndices._21_8_ =
+             *(undefined8 *)((pAVar7->weapon).attachmentVariationIndices + 0x15);
+        local_d8._56_8_ = *(undefined8 *)&(pAVar7->weapon).weaponCamo;
+        BG_AddClipAmmo(ps,&local_d8,WEAPON_HAND_DEFAULT,iVar4);
+        iVar3 = BG_GetAmmoInClip(ps,weapon,isAlternate,WEAPON_HAND_DEFAULT);
+        if (iVar3 < 1) {
+          G_Weapon_TakePlayerWeapon(ps,weapon);
+          return 0;
+        }
+      }
+    }
+    iVar3 = BG_GetAmmoNotInClip(ps,weapon,isAlternate);
+    uVar10 = iVar3 - iVar5;
+    uVar13 = 0;
+    if ((int)uVar10 < 0) {
+      uVar10 = 0;
+    }
+    do {
+      uVar9 = 0;
+      if (ps == (playerState_s *)0x0) {
+                    /* WARNING: Subroutine does not return */
+        CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_util.h",0x4e0,
+                           ASSERT_TYPE_ASSERT,"(ps)","%s");
+      }
+      pAVar7 = BG_AmmoStoreForWeapon(&local_120,weapon,isAlternate);
+      local_d8.weapon.weaponIdx = (pAVar7->weapon).weaponIdx;
+      local_d8.weapon.stickerIndices[0] = (pAVar7->weapon).stickerIndices[0];
+      local_d8.weapon.stickerIndices[1] = (pAVar7->weapon).stickerIndices[1];
+      local_d8.weapon.stickerIndices[2] = (pAVar7->weapon).stickerIndices[2];
+      local_d8.weapon._8_8_ = *(undefined8 *)((pAVar7->weapon).stickerIndices + 3);
+      local_d8.weapon.weaponAttachments._2_8_ =
+           *(undefined8 *)((pAVar7->weapon).weaponAttachments + 2);
+      local_d8.weapon._24_8_ = *(undefined8 *)((pAVar7->weapon).weaponAttachments + 10);
+      local_d8.weapon.attachmentVariationIndices._5_8_ =
+           *(undefined8 *)((pAVar7->weapon).attachmentVariationIndices + 5);
+      local_d8.weapon.attachmentVariationIndices._13_8_ =
+           *(undefined8 *)((pAVar7->weapon).attachmentVariationIndices + 0xd);
+      local_d8.weapon.attachmentVariationIndices._21_8_ =
+           *(undefined8 *)((pAVar7->weapon).attachmentVariationIndices + 0x15);
+      local_d8._56_8_ = *(undefined8 *)&(pAVar7->weapon).weaponCamo;
+      if (ps == (playerState_s *)0x0) {
+                    /* WARNING: Subroutine does not return */
+        CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_util.h",0x4cd,
+                           ASSERT_TYPE_ASSERT,"(ps)","%s");
+      }
+      bVar2 = BG_HasLadderHand(ps);
+      uVar12 = uVar13;
+      if ((bVar2) && (uVar13 == 1)) {
+        uVar12 = uVar9;
+      }
+      pAVar7 = &(ps->weapCommon).ammoInClip[0].clipIndex;
+      do {
+        iVar3 = BG_IsClipCompatible(pAVar7,&local_d8);
         if (iVar3 != 0) {
-          iVar3 = *(int *)(pAVar8[1].weapon.weaponAttachments + uVar13 * 4 + 2);
+          iVar3 = *(int *)(pAVar7[1].weapon.weaponAttachments + uVar12 * 4 + 2);
           goto LAB_14129e174;
         }
-        uVar12 = (int)uVar10 + 1;
-        uVar10 = (ulonglong)uVar12;
-        pAVar8 = (AmmoStore *)(pAVar8[1].weapon.weaponAttachments + 10);
-      } while (uVar12 < 0xf);
+        uVar11 = (int)uVar9 + 1;
+        uVar9 = (ulonglong)uVar11;
+        pAVar7 = (AmmoStore *)(pAVar7[1].weapon.weaponAttachments + 10);
+      } while (uVar11 < 0xf);
       iVar3 = 0;
 LAB_14129e174:
-      piVar1 = local_140 + uVar14;
-      uVar14 = uVar14 + 1;
-      uVar11 = uVar11 + (iVar3 - *piVar1);
+      piVar1 = local_140 + uVar13;
+      uVar13 = uVar13 + 1;
+      uVar10 = uVar10 + (iVar3 - *piVar1);
       local_138 = local_138 + -1;
     } while (local_138 != 0);
   }
   else {
-    uVar11 = 0;
+    uVar10 = 0;
   }
-  return uVar11;
+  return uVar10;
 }
 
 
@@ -473,7 +474,7 @@ LAB_14129e174:
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl G_DObjUpdate(gentity_s *param_1,int param_2)
+void __cdecl G_DObjUpdate(gentity_s *ent,int link)
 
 {
   if (GUtils::ms_gUtils == (GUtils *)0x0) {
@@ -483,7 +484,7 @@ void __cdecl G_DObjUpdate(gentity_s *param_1,int param_2)
   }
                     /* WARNING: Could not recover jumptable at 0x00014129dc9a. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)(GUtils::ms_gUtils->_padding_ + 0xa8))(GUtils::ms_gUtils,param_1,param_2);
+  (**(code **)(GUtils::ms_gUtils->_padding_ + 0xa8))(GUtils::ms_gUtils,ent,link);
   return;
 }
 
@@ -508,7 +509,7 @@ void __cdecl G_DObjUpdate(gentity_s *param_1,int param_2)
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 
-Weapon * __cdecl G_Items_GetPrimaryWeaponToDrop(playerState_s *param_1,Weapon *param_2)
+Weapon * __cdecl G_Items_GetPrimaryWeaponToDrop(playerState_s *ps,Weapon *pickedUpWeapon)
 
 {
   bool bVar1;
@@ -516,105 +517,105 @@ Weapon * __cdecl G_Items_GetPrimaryWeaponToDrop(playerState_s *param_1,Weapon *p
   WeaponSlot WVar3;
   int iVar4;
   WeaponSlot WVar5;
-  GWeaponMap *this;
+  GWeaponMap *weaponMap;
   GWeaponMap *pGVar6;
-  Weapon *pWVar7;
-  WeaponDef *pWVar8;
+  Weapon *r_weapon;
+  WeaponDef *pWVar7;
+  Weapon *r_weapon_00;
+  PlayerEquippedWeaponState *pPVar8;
   Weapon *pWVar9;
-  PlayerEquippedWeaponState *pPVar10;
+  uint uVar10;
   Weapon *pWVar11;
-  uint uVar12;
-  Weapon *pWVar13;
   
-  WVar3 = BG_PlayerWeaponGetSlot(param_2);
-  this = GWeaponMap::GetInstance();
-  if (param_1 == (playerState_s *)0x0) {
+  WVar3 = BG_PlayerWeaponGetSlot(pickedUpWeapon);
+  weaponMap = GWeaponMap::GetInstance();
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_items.cpp",0xa9,
                        ASSERT_TYPE_ASSERT,"( ps )","%s");
   }
   pGVar6 = GWeaponMap::GetInstance();
-  pWVar7 = BG_GetCurrentWeaponForPlayer((BgWeaponMap *)pGVar6,param_1);
-  pWVar11 = &NULL_WEAPON;
-  if (pWVar7->weaponIdx != 0) {
-    pWVar8 = BG_WeaponDef(pWVar7,false);
-    if (pWVar8->inventoryType == WEAPINVENTORY_ALTMODE) {
+  r_weapon = BG_GetCurrentWeaponForPlayer((BgWeaponMap *)pGVar6,ps);
+  pWVar9 = &NULL_WEAPON;
+  if (r_weapon->weaponIdx != 0) {
+    pWVar7 = BG_WeaponDef(r_weapon,false);
+    if (pWVar7->inventoryType == WEAPINVENTORY_ALTMODE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_items.cpp",0xb3,
                          ASSERT_TYPE_ASSERT,"( weapDef->inventoryType != WEAPINVENTORY_ALTMODE )",
                          "%s");
     }
     pGVar6 = GWeaponMap::GetInstance();
-    iVar4 = BG_PlayerHasWeapon((BgWeaponMap *)pGVar6,param_1,pWVar7);
-    if ((iVar4 == 0) || (pWVar8->inventoryType != WEAPINVENTORY_PRIMARY)) {
+    iVar4 = BG_PlayerHasWeapon((BgWeaponMap *)pGVar6,ps,r_weapon);
+    if ((iVar4 == 0) || (pWVar7->inventoryType != WEAPINVENTORY_PRIMARY)) {
       uVar2 = 0;
-      pWVar7 = &NULL_WEAPON;
+      r_weapon = &NULL_WEAPON;
     }
     else {
-      uVar2 = pWVar7->weaponIdx;
+      uVar2 = r_weapon->weaponIdx;
     }
     if (uVar2 != 0) {
-      WVar5 = BG_PlayerWeaponGetEquippedSlot((BgWeaponMap *)this,param_1,pWVar7);
+      WVar5 = BG_PlayerWeaponGetEquippedSlot((BgWeaponMap *)weaponMap,ps,r_weapon);
       if (WVar3 == WVar5) {
-        bVar1 = BG_UsingAlternate(param_1);
-        bVar1 = BG_WeaponIsPrefferedDrop(pWVar7,bVar1);
+        bVar1 = BG_UsingAlternate(ps);
+        bVar1 = BG_WeaponIsPrefferedDrop(r_weapon,bVar1);
         if (bVar1) {
-          return pWVar7;
+          return r_weapon;
         }
       }
-      pWVar13 = (Weapon *)0x0;
+      pWVar11 = (Weapon *)0x0;
       if (WVar3 != WVar5) {
-        pWVar7 = pWVar13;
+        r_weapon = pWVar11;
       }
       do {
-        if (this == (GWeaponMap *)0x0) {
+        if (weaponMap == (GWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x347,
                              ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
         }
-        if (param_1 == (playerState_s *)0x0) {
+        if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x348,
                              ASSERT_TYPE_ASSERT,"(ps)","%s");
         }
-        uVar12 = (uint)pWVar13;
-        if (0xe < uVar12) {
+        uVar10 = (uint)pWVar11;
+        if (0xe < uVar10) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x349,
                              ASSERT_TYPE_ASSERT,"(unsigned)( equippedIndex ) < (unsigned)( 15 )",
                              "equippedIndex doesn\'t index MAX_EQUIPPED_WEAPONS\n\t%i not in [0, %i)"
                             );
         }
-        pWVar9 = BgWeaponMap::GetWeapon
-                           ((BgWeaponMap *)this,
-                            (BgWeaponHandle)param_1->weaponsEquipped[(int)uVar12].m_mapEntryId);
-        if ((pWVar9->weaponIdx != 0) &&
-           (pPVar10 = BG_GetEquippedWeaponStateConst((BgWeaponMap *)this,param_1,pWVar9),
-           pPVar10 != (PlayerEquippedWeaponState *)0x0)) {
-          pWVar8 = BG_WeaponDef(pWVar9,pPVar10->inAltMode);
-          if (pWVar8 == (WeaponDef *)0x0) {
+        r_weapon_00 = BgWeaponMap::GetWeapon
+                                ((BgWeaponMap *)weaponMap,
+                                 (BgWeaponHandle)ps->weaponsEquipped[(int)uVar10].m_mapEntryId);
+        if ((r_weapon_00->weaponIdx != 0) &&
+           (pPVar8 = BG_GetEquippedWeaponStateConst((BgWeaponMap *)weaponMap,ps,r_weapon_00),
+           pPVar8 != (PlayerEquippedWeaponState *)0x0)) {
+          pWVar7 = BG_WeaponDef(r_weapon_00,pPVar8->inAltMode);
+          if (pWVar7 == (WeaponDef *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_items.cpp",0xe5,
                                ASSERT_TYPE_ASSERT,"(equippedWeaponDef)","%s");
           }
-          if ((pWVar8->inventoryType == WEAPINVENTORY_PRIMARY) && (pPVar10->slot == WVar3)) {
-            bVar1 = BG_WeaponIsPrefferedDrop(pWVar9,pPVar10->inAltMode);
+          if ((pWVar7->inventoryType == WEAPINVENTORY_PRIMARY) && (pPVar8->slot == WVar3)) {
+            bVar1 = BG_WeaponIsPrefferedDrop(r_weapon_00,pPVar8->inAltMode);
             if (bVar1) break;
-            if (pWVar7 == (Weapon *)0x0) {
-              pWVar7 = pWVar9;
+            if (r_weapon == (Weapon *)0x0) {
+              r_weapon = r_weapon_00;
             }
           }
         }
-        pWVar9 = pWVar7;
-        pWVar13 = (Weapon *)(ulonglong)(uVar12 + 1);
-        pWVar7 = pWVar9;
-      } while (uVar12 + 1 < 0xf);
-      if (pWVar9 != (Weapon *)0x0) {
-        pWVar11 = pWVar9;
+        r_weapon_00 = r_weapon;
+        pWVar11 = (Weapon *)(ulonglong)(uVar10 + 1);
+        r_weapon = r_weapon_00;
+      } while (uVar10 + 1 < 0xf);
+      if (r_weapon_00 != (Weapon *)0x0) {
+        pWVar9 = r_weapon_00;
       }
     }
   }
-  return pWVar11;
+  return pWVar9;
 }
 
 
@@ -635,19 +636,19 @@ Weapon * __cdecl G_Items_GetPrimaryWeaponToDrop(playerState_s *param_1,Weapon *p
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-int __cdecl G_Items_ClipMask(gentity_s *param_1)
+int __cdecl G_Items_ClipMask(gentity_s *ent)
 
 {
   int iVar1;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_items.cpp",0xfd,
                        ASSERT_TYPE_ASSERT,"( ent )","%s");
   }
   iVar1 = 0x491;
-  if (param_1->clipmask != 0) {
-    iVar1 = param_1->clipmask;
+  if (ent->clipmask != 0) {
+    iVar1 = ent->clipmask;
   }
   return iVar1;
 }
@@ -657,16 +658,16 @@ int __cdecl G_Items_ClipMask(gentity_s *param_1)
 
 bool __thiscall
 GameModeFlagContainer<enum_BgEntityFlagsCommon,enum_BgEntityFlagsSP,enum_BgEntityFlagsMP,64>::
-TestFlagInternal(void *this,FlagMode param_1,uint param_2)
+TestFlagInternal(void *this,FlagMode modeValue,uint index)
 
 {
-  if (0x3f < param_2) {
+  if (0x3f < index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_gamemode_flags.h",0x100,
                        ASSERT_TYPE_ASSERT,"(index < BIT_COUNT)","%s");
   }
-  return (*(uint *)((longlong)this + (ulonglong)(param_2 >> 5) * 4) &
-         param_1 << ((byte)param_2 & 0x1f)) != 0;
+  return (*(uint *)((longlong)this + (ulonglong)(index >> 5) * 4) &
+         modeValue << ((byte)index & 0x1f)) != 0;
 }
 
 
@@ -702,10 +703,11 @@ TestFlagInternal(void *this,FlagMode param_1,uint param_2)
 
 void __cdecl
 G_Items_GetTunnelTraceOffset
-          (gentity_s *param_1,vec3_t *param_2,WeaponDef *param_3,vec3_t *param_4,vec3_t *param_5)
+          (gentity_s *ent,vec3_t *angles,WeaponDef *weapDef,vec3_t *outRotatedOffset,
+          vec3_t *outRotatedHalfSize)
 
 {
-  DObj *pDVar1;
+  DObj *obj;
   undefined1 auStackY_118 [32];
   tmat33_t<vec3_t> local_e8;
   vec3_t local_c0;
@@ -715,18 +717,18 @@ G_Items_GetTunnelTraceOffset
   ulonglong local_a8;
   
   local_a8 = __security_cookie ^ (ulonglong)auStackY_118;
-  if (param_1 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_items.cpp",0x10a,
                        ASSERT_TYPE_ASSERT,"( ent )","%s");
   }
-  if (param_3 == (WeaponDef *)0x0) {
+  if (weapDef == (WeaponDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_items.cpp",0x10b,
                        ASSERT_TYPE_ASSERT,"( weapDef )","%s");
   }
-  pDVar1 = Com_GetServerDObjForEnt(param_1);
-  if (pDVar1 == (DObj *)0x0) {
+  obj = Com_GetServerDObjForEnt(ent);
+  if (obj == (DObj *)0x0) {
     local_c0.v[0] = 0.0;
     local_c0.v[1] = 0.0;
     local_c0.v[2] = 0.0;
@@ -735,35 +737,35 @@ G_Items_GetTunnelTraceOffset
     local_ac = 0.0;
   }
   else {
-    DObjGetVisibleBounds(pDVar1,(Bounds *)&local_c0._s_1);
+    DObjGetVisibleBounds(obj,(Bounds *)&local_c0._s_1);
   }
-  AnglesToAxis(param_2,&local_e8);
-  if (&local_c0 == param_4) {
+  AnglesToAxis(angles,&local_e8);
+  if (&local_c0 == outRotatedOffset) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_math.h",0x1d6,
                        ASSERT_TYPE_SANITY,"( &in1 != &out )","%s");
   }
-  param_4->v[0] =
+  outRotatedOffset->v[0] =
        local_c0.v[1] * (float)local_e8._12_4_ + local_c0.v[0] * (float)local_e8._0_4_ +
        local_c0.v[2] * (float)local_e8._24_4_;
-  param_4->v[1] =
+  outRotatedOffset->v[1] =
        local_c0.v[1] * (float)local_e8._16_4_ + local_c0.v[0] * (float)local_e8._4_4_ +
        local_c0.v[2] * (float)local_e8._28_4_;
-  param_4->v[2] =
+  outRotatedOffset->v[2] =
        local_c0.v[1] * (float)local_e8._20_4_ + local_c0.v[0] * (float)local_e8._8_4_ +
        local_c0.v[2] * (float)local_e8._32_4_;
-  if (&local_c0 == param_5) {
+  if (&local_c0 == outRotatedHalfSize) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_math.h",0x1d6,
                        ASSERT_TYPE_SANITY,"( &in1 != &out )","%s");
   }
-  param_5->v[0] =
+  outRotatedHalfSize->v[0] =
        ABS(local_b0 * (float)local_e8._12_4_ + local_b4 * (float)local_e8._0_4_ +
            local_ac * (float)local_e8._24_4_);
-  param_5->v[1] =
+  outRotatedHalfSize->v[1] =
        ABS(local_b0 * (float)local_e8._16_4_ + local_b4 * (float)local_e8._4_4_ +
            local_ac * (float)local_e8._28_4_);
-  param_5->v[2] =
+  outRotatedHalfSize->v[2] =
        ABS(local_b0 * (float)local_e8._20_4_ + local_b4 * (float)local_e8._8_4_ +
            local_ac * (float)local_e8._32_4_);
   return;
@@ -774,18 +776,18 @@ G_Items_GetTunnelTraceOffset
 
 void __thiscall
 GameModeFlagContainer<enum_BgEntityFlagsCommon,enum_BgEntityFlagsSP,enum_BgEntityFlagsMP,64>::
-ClearFlagInternal(void *this,FlagMode param_1,uint param_2)
+ClearFlagInternal(void *this,FlagMode modeValue,uint index)
 
 {
   uint *puVar1;
   
-  if (0x3f < param_2) {
+  if (0x3f < index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_gamemode_flags.h",0x10c,
                        ASSERT_TYPE_ASSERT,"(index < BIT_COUNT)","%s");
   }
-  puVar1 = (uint *)((longlong)this + (ulonglong)(param_2 >> 5) * 4);
-  *puVar1 = *puVar1 & ~(param_1 << ((byte)param_2 & 0x1f));
+  puVar1 = (uint *)((longlong)this + (ulonglong)(index >> 5) * 4);
+  *puVar1 = *puVar1 & ~(modeValue << ((byte)index & 0x1f));
   return;
 }
 
@@ -823,18 +825,18 @@ ClearFlagInternal(void *this,FlagMode param_1,uint param_2)
 
 void __cdecl
 G_Items_WeaponPickup_TraceGround_Legacy
-          (gentity_s *param_1,WeaponDef *param_2,vec3_t *param_3,gentity_s *param_4,
-          WeaponDef *param_5)
+          (gentity_s *pickupEnt,WeaponDef *pickupWeapDef,vec3_t *pickupAngles,gentity_s *dropEnt,
+          WeaponDef *dropWeapDef)
 
 {
   undefined1 auVar1 [16];
   dvar_t *pdVar2;
   short sVar3;
+  int contentmask;
   int iVar4;
-  int iVar5;
-  vec3_t *pvVar6;
-  int iVar7;
-  undefined4 uVar8;
+  vec3_t *origin;
+  int passEntityNum;
+  undefined4 uVar5;
   undefined1 auStackY_1b8 [32];
   vec3_t local_178;
   vec3_t local_168;
@@ -846,31 +848,31 @@ G_Items_WeaponPickup_TraceGround_Legacy
   ulonglong local_a8;
   
   local_a8 = __security_cookie ^ (ulonglong)auStackY_1b8;
-  if (param_1 == (gentity_s *)0x0) {
+  if (pickupEnt == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_items.cpp",0x127,
                        ASSERT_TYPE_ASSERT,"(pickupEnt)","%s");
   }
-  if (param_2 == (WeaponDef *)0x0) {
+  if (pickupWeapDef == (WeaponDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_items.cpp",0x128,
                        ASSERT_TYPE_ASSERT,"(pickupWeapDef)","%s");
   }
-  if (param_4 == (gentity_s *)0x0) {
+  if (dropEnt == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_items.cpp",0x129,
                        ASSERT_TYPE_ASSERT,"(dropEnt)","%s");
   }
-  if (param_5 == (WeaponDef *)0x0) {
+  if (dropWeapDef == (WeaponDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_items.cpp",0x12a,
                        ASSERT_TYPE_ASSERT,"(dropWeapDef)","%s");
   }
-  G_Items_GetTunnelTraceOffset(param_1,param_3,param_2,&local_158,&local_130);
-  local_178.v[0] = local_158.v[0] + (param_1->r).currentOrigin.v[0];
-  local_178.v[1] = local_158.v[1] + (param_1->r).currentOrigin.v[1];
-  local_178.v[2] = local_158.v[2] + (param_1->r).currentOrigin.v[2];
-  G_Items_GetTunnelTraceOffset(param_4,param_3,param_5,&local_158,local_120);
+  G_Items_GetTunnelTraceOffset(pickupEnt,pickupAngles,pickupWeapDef,&local_158,&local_130);
+  local_178.v[0] = local_158.v[0] + (pickupEnt->r).currentOrigin.v[0];
+  local_178.v[1] = local_158.v[1] + (pickupEnt->r).currentOrigin.v[1];
+  local_178.v[2] = local_158.v[2] + (pickupEnt->r).currentOrigin.v[2];
+  G_Items_GetTunnelTraceOffset(dropEnt,pickupAngles,dropWeapDef,&local_158,local_120);
   pdVar2 = DVARFLT_g_dropWeaponHeight;
   local_178.v[0] = local_178.v[0] - local_158.v[0];
   local_178.v[1] = local_178.v[1] - local_158.v[1];
@@ -898,44 +900,44 @@ G_Items_WeaponPickup_TraceGround_Legacy
     local_148.halfSize.v[0] = (float)auVar1._0_4_;
     local_168.v[2] = local_148.halfSize.v[0] + 1.0 + local_178.v[2];
     local_168.v[1] = local_178.v[1];
-    uVar8 = local_130.v[2];
+    uVar5 = local_130.v[2];
     local_148.halfSize.v[1] = local_148.halfSize.v[0];
     local_148.halfSize.v[2] = local_148.halfSize.v[0];
-    iVar4 = G_Items_ClipMask(param_1);
-    iVar5 = EntHandle::isDefined(&(param_4->r).ownerNum);
-    iVar7 = 0x7ff;
-    if (iVar5 == 0) {
-      iVar5 = 0x7ff;
+    contentmask = G_Items_ClipMask(pickupEnt);
+    iVar4 = EntHandle::isDefined(&(dropEnt->r).ownerNum);
+    passEntityNum = 0x7ff;
+    if (iVar4 == 0) {
+      iVar4 = 0x7ff;
     }
     else {
-      sVar3 = EntHandle::entnum(&(param_4->r).ownerNum);
-      iVar5 = (int)sVar3;
+      sVar3 = EntHandle::entnum(&(dropEnt->r).ownerNum);
+      iVar4 = (int)sVar3;
     }
-    G_Main_TraceCapsule(&local_108,&local_178,&local_168,&local_148,iVar5,iVar4);
+    G_Main_TraceCapsule(&local_108,&local_178,&local_168,&local_148,iVar4,contentmask);
     if (local_108.allsolid == false) {
       local_168.v[0] = (local_168.v[0] - local_178.v[0]) * local_108.fraction + local_178.v[0];
       local_168.v[1] = (local_168.v[1] - local_178.v[1]) * local_108.fraction + local_178.v[1];
       local_168.v[2] = (local_168.v[2] - local_178.v[2]) * local_108.fraction + local_178.v[2];
-      local_178.v[2] = local_178.v[2] - (float)uVar8;
-      iVar5 = EntHandle::isDefined(&(param_4->r).ownerNum);
-      if (iVar5 != 0) {
-        sVar3 = EntHandle::entnum(&(param_4->r).ownerNum);
-        iVar7 = (int)sVar3;
+      local_178.v[2] = local_178.v[2] - (float)uVar5;
+      iVar4 = EntHandle::isDefined(&(dropEnt->r).ownerNum);
+      if (iVar4 != 0) {
+        sVar3 = EntHandle::entnum(&(dropEnt->r).ownerNum);
+        passEntityNum = (int)sVar3;
       }
-      G_Main_TraceCapsule(&local_108,&local_168,&local_178,&local_148,iVar7,iVar4);
+      G_Main_TraceCapsule(&local_108,&local_168,&local_178,&local_148,passEntityNum,contentmask);
       local_178.v[0] = (local_178.v[0] - local_168.v[0]) * local_108.fraction + local_168.v[0];
       local_178.v[1] = (local_178.v[1] - local_168.v[1]) * local_108.fraction + local_168.v[1];
       local_178.v[2] = (local_178.v[2] - local_168.v[2]) * local_108.fraction + local_168.v[2];
     }
-    pvVar6 = &local_178;
+    origin = &local_178;
   }
   else {
-    local_158.v[0] = (param_1->r).currentOrigin.v[0];
-    local_158.v[1] = (param_1->r).currentOrigin.v[1];
-    local_158.v[2] = (pdVar2->current).value + (param_1->r).currentOrigin.v[2];
-    pvVar6 = &local_158;
+    local_158.v[0] = (pickupEnt->r).currentOrigin.v[0];
+    local_158.v[1] = (pickupEnt->r).currentOrigin.v[1];
+    local_158.v[2] = (pdVar2->current).value + (pickupEnt->r).currentOrigin.v[2];
+    origin = &local_158;
   }
-  G_SetOriginAndAngle(param_4,pvVar6,param_3,true,true);
+  G_SetOriginAndAngle(dropEnt,origin,pickupAngles,true,true);
   return;
 }
 
@@ -973,21 +975,21 @@ G_Items_WeaponPickup_TraceGround_Legacy
 
 void __cdecl
 G_Items_WeaponPickup_TraceGround
-          (gentity_s *param_1,WeaponDef *param_2,vec3_t *param_3,gentity_s *param_4,
-          WeaponDef *param_5)
+          (gentity_s *pickupEnt,WeaponDef *pickupWeapDef,vec3_t *pickupAngles,gentity_s *dropEnt,
+          WeaponDef *dropWeapDef)
 
 {
   undefined1 auVar1 [16];
   dvar_t *pdVar2;
   short sVar3;
+  int contentmask;
   int iVar4;
-  int iVar5;
-  DObj *pDVar6;
-  DObj *pDVar7;
-  vec3_t *pvVar8;
-  float fVar9;
-  undefined1 auVar10 [16];
-  undefined1 auVar11 [64];
+  DObj *obj;
+  DObj *obj_00;
+  vec3_t *origin;
+  float fVar5;
+  undefined1 auVar6 [16];
+  undefined1 auVar7 [64];
   undefined1 auStackY_1d8 [32];
   vec3_t local_198;
   vec3_t local_188;
@@ -1006,96 +1008,97 @@ G_Items_WeaponPickup_TraceGround
   ulonglong local_88;
   
   local_88 = __security_cookie ^ (ulonglong)auStackY_1d8;
-  if (param_1 == (gentity_s *)0x0) {
+  if (pickupEnt == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_items.cpp",0x161,
                        ASSERT_TYPE_ASSERT,"(pickupEnt)","%s");
   }
-  if (param_2 == (WeaponDef *)0x0) {
+  if (pickupWeapDef == (WeaponDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_items.cpp",0x162,
                        ASSERT_TYPE_ASSERT,"(pickupWeapDef)","%s");
   }
-  if (param_4 == (gentity_s *)0x0) {
+  if (dropEnt == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_items.cpp",0x163,
                        ASSERT_TYPE_ASSERT,"(dropEnt)","%s");
   }
-  if (param_5 == (WeaponDef *)0x0) {
+  if (dropWeapDef == (WeaponDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_items.cpp",0x164,
                        ASSERT_TYPE_ASSERT,"(dropWeapDef)","%s");
   }
-  pDVar6 = Com_GetServerDObjForEnt(param_1);
-  pDVar7 = Com_GetServerDObjForEnt(param_4);
+  obj = Com_GetServerDObjForEnt(pickupEnt);
+  obj_00 = Com_GetServerDObjForEnt(dropEnt);
   pdVar2 = DVARFLT_g_dropWeaponHeight;
-  if (pDVar7 == (DObj *)0x0) {
+  if (obj_00 == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_items.cpp",0x168,
                        ASSERT_TYPE_ASSERT,"(dropDObj)","%s");
   }
-  if (pDVar6 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_items.cpp",0x169,
                        ASSERT_TYPE_ASSERT,"(pickupDObj)","%s");
   }
-  pvVar8 = &(param_1->r).currentOrigin;
-  local_198.v[0] = pvVar8->v[0];
-  local_198.v[1] = (param_1->r).currentOrigin.v[1];
-  local_198.v[2] = (param_1->r).currentOrigin.v[2];
+  origin = &(pickupEnt->r).currentOrigin;
+  local_198.v[0] = origin->v[0];
+  local_198.v[1] = (pickupEnt->r).currentOrigin.v[1];
+  local_198.v[2] = (pickupEnt->r).currentOrigin.v[2];
   if (DVARFLT_g_dropWeaponHeight == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARFLT_g_dropWeaponHeight);
-  fVar9 = (pdVar2->current).value;
-  if ((pDVar6 == (DObj *)0x0) || (pDVar7 == (DObj *)0x0)) {
+  fVar5 = (pdVar2->current).value;
+  if ((obj == (DObj *)0x0) || (obj_00 == (DObj *)0x0)) {
 LAB_1412a76a6:
-    local_198.v[2] = fVar9 + local_198.v[2];
+    local_198.v[2] = fVar5 + local_198.v[2];
   }
   else {
-    AnglesToAxis(param_3,&local_118);
-    DObjPhysicsGetBounds(pDVar6,&local_148);
+    AnglesToAxis(pickupAngles,&local_118);
+    DObjPhysicsGetBounds(obj,&local_148);
     Bounds_Transform(&local_148,&vec3_origin,&local_118,(Bounds *)&local_160._s_1);
     Bounds_RaiseToWidth((Bounds *)&local_160._s_1);
     auVar1 = vmaxss_avx(ZEXT416(local_154),ZEXT416(local_150));
     auVar1 = vmaxss_avx(auVar1,ZEXT416(local_14c));
-    auVar11 = ZEXT1664(auVar1);
-    DObjPhysicsGetBounds(pDVar7,&local_130);
+    auVar7 = ZEXT1664(auVar1);
+    DObjPhysicsGetBounds(obj_00,&local_130);
     Bounds_Transform(&local_130,&vec3_origin,&local_118,(Bounds *)&local_178._s_1);
     Bounds_RaiseToWidth((Bounds *)&local_178._s_1);
     auVar1 = vmaxss_avx(ZEXT416(local_16c),ZEXT416(local_168));
     auVar1 = vmaxss_avx(auVar1,ZEXT416((uint)local_164));
-    auVar10._0_12_ = ZEXT812(0);
-    auVar10._12_4_ = 0;
+    auVar6._0_12_ = ZEXT812(0);
+    auVar6._12_4_ = 0;
     local_164 = auVar1._0_4_;
-    if ((0.0 < fVar9) && ((local_164 == 0.0 || (auVar11._0_4_ == 0.0)))) goto LAB_1412a76a6;
-    local_198.v[0] = pvVar8->v[0] - (local_178.v[0] - local_160.v[0]);
-    local_198.v[1] = (param_1->r).currentOrigin.v[1] - (local_178.v[1] - local_160.v[1]);
-    local_198.v[2] = (param_1->r).currentOrigin.v[2] - (local_178.v[2] - local_160.v[2]);
-    auVar1 = vmaxss_avx(ZEXT416((uint)(local_164 - auVar11._0_4_)),auVar10);
+    if ((0.0 < fVar5) && ((local_164 == 0.0 || (auVar7._0_4_ == 0.0)))) goto LAB_1412a76a6;
+    local_198.v[0] = origin->v[0] - (local_178.v[0] - local_160.v[0]);
+    local_198.v[1] = (pickupEnt->r).currentOrigin.v[1] - (local_178.v[1] - local_160.v[1]);
+    local_198.v[2] = (pickupEnt->r).currentOrigin.v[2] - (local_178.v[2] - local_160.v[2]);
+    auVar1 = vmaxss_avx(ZEXT416((uint)(local_164 - auVar7._0_4_)),auVar6);
     local_188.v[2] = auVar1._0_4_ + local_164 + 1.0 + local_198.v[2];
     local_188.v[0] = local_198.v[0];
     local_188.v[1] = local_198.v[1];
-    iVar4 = G_Items_ClipMask(param_1);
-    iVar5 = EntHandle::isDefined(&(param_4->r).ownerNum);
-    if (iVar5 == 0) {
-      iVar5 = 0x7ff;
+    contentmask = G_Items_ClipMask(pickupEnt);
+    iVar4 = EntHandle::isDefined(&(dropEnt->r).ownerNum);
+    if (iVar4 == 0) {
+      iVar4 = 0x7ff;
     }
     else {
-      sVar3 = EntHandle::entnum(&(param_4->r).ownerNum);
-      iVar5 = (int)sVar3;
+      sVar3 = EntHandle::entnum(&(dropEnt->r).ownerNum);
+      iVar4 = (int)sVar3;
     }
-    G_Main_TraceCapsule(&local_e8,&local_188,&local_198,(Bounds *)&local_178._s_1,iVar5,iVar4);
+    G_Main_TraceCapsule(&local_e8,&local_188,&local_198,(Bounds *)&local_178._s_1,iVar4,contentmask)
+    ;
     if (local_e8.startsolid != false) goto LAB_1412a76b7;
     local_198.v[0] = (local_198.v[0] - local_188.v[0]) * local_e8.fraction + local_188.v[0];
     local_198.v[1] = (local_198.v[1] - local_188.v[1]) * local_e8.fraction + local_188.v[1];
     local_198.v[2] = (local_198.v[2] - local_188.v[2]) * local_e8.fraction + local_188.v[2];
   }
-  pvVar8 = &local_198;
+  origin = &local_198;
 LAB_1412a76b7:
-  G_SetOriginAndAngle(param_4,pvVar8,param_3,true,true);
+  G_SetOriginAndAngle(dropEnt,origin,pickupAngles,true,true);
   return;
 }
 
@@ -1136,20 +1139,20 @@ LAB_1412a76b7:
 
 int __cdecl
 G_Items_WeaponPickup_AddWeapon
-          (gentity_s *param_1,gentity_s *param_2,Weapon *param_3,gentity_s **param_4)
+          (gentity_s *weaponEnt,gentity_s *playerEnt,Weapon *weapon,gentity_s **pDroppedWeapon)
 
 {
   bool bVar1;
   uint uVar2;
-  gclient_s *pgVar3;
-  bool bVar4;
-  WeaponSlot WVar5;
-  int iVar6;
-  WeaponDef *pWVar7;
-  GWeaponMap *pGVar8;
-  Weapon *pWVar9;
-  gentity_s *pgVar10;
-  WeaponDef *pWVar11;
+  gclient_s *ps;
+  bool bVar3;
+  WeaponSlot slot;
+  int iVar4;
+  WeaponDef *pickupWeapDef;
+  GWeaponMap *weaponMap;
+  Weapon *pWVar5;
+  gentity_s *ent;
+  WeaponDef *dropWeapDef;
   undefined1 auStackY_148 [32];
   vec3_t local_100;
   Weapon local_f0;
@@ -1159,134 +1162,136 @@ G_Items_WeaponPickup_AddWeapon
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_148;
   Sys_ProfBeginNamedEvent(0xffff0000,"G_Items_WeaponPickup_AddWeapon");
-  if (param_1 == (gentity_s *)0x0) {
+  if (weaponEnt == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_items.cpp",0x1bd,
                        ASSERT_TYPE_ASSERT,"( weaponEnt )","%s");
   }
-  if (param_2 == (gentity_s *)0x0) {
+  if (playerEnt == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_items.cpp",0x1be,
                        ASSERT_TYPE_ASSERT,"( playerEnt )","%s");
   }
-  bVar1 = (param_1->c).item[0].dualWieldItem;
-  pgVar3 = param_2->client;
-  pWVar7 = BG_WeaponDef(param_3,false);
-  if (pWVar7->inventoryType == WEAPINVENTORY_PRIMARY) {
-    pGVar8 = GWeaponMap::GetInstance();
-    pWVar9 = BG_GetCurrentWeaponForPlayer((BgWeaponMap *)pGVar8,&pgVar3->ps);
-    if ((pWVar9->weaponIdx != 0) &&
-       (iVar6 = BG_PlayerHasWeapon((BgWeaponMap *)pGVar8,&pgVar3->ps,pWVar9), iVar6 == 0)) {
+  bVar1 = (weaponEnt->c).item[0].dualWieldItem;
+  ps = playerEnt->client;
+  pickupWeapDef = BG_WeaponDef(weapon,false);
+  if (pickupWeapDef->inventoryType == WEAPINVENTORY_PRIMARY) {
+    weaponMap = GWeaponMap::GetInstance();
+    pWVar5 = BG_GetCurrentWeaponForPlayer((BgWeaponMap *)weaponMap,&ps->ps);
+    if ((pWVar5->weaponIdx != 0) &&
+       (iVar4 = BG_PlayerHasWeapon((BgWeaponMap *)weaponMap,&ps->ps,pWVar5), iVar4 == 0)) {
 LAB_1412a5c4a:
       Sys_ProfEndNamedEvent();
       return 0;
     }
-    WVar5 = BG_PlayerWeaponGetSlot(param_3);
-    bVar4 = BG_PlayerWeaponIsSlotFull((BgWeaponMap *)pGVar8,&pgVar3->ps,WVar5);
-    if (bVar4) {
-      pWVar9 = G_Items_GetPrimaryWeaponToDrop(&pgVar3->ps,param_3);
-      local_f0.weaponIdx = pWVar9->weaponIdx;
-      local_f0.stickerIndices[0] = pWVar9->stickerIndices[0];
-      local_f0.stickerIndices[1] = pWVar9->stickerIndices[1];
-      local_f0.stickerIndices[2] = pWVar9->stickerIndices[2];
-      local_f0.stickerIndices[3] = pWVar9->stickerIndices[3];
-      local_f0.weaponClientLoadout = pWVar9->weaponClientLoadout;
-      local_f0.weaponOthers = pWVar9->weaponOthers;
-      local_f0.weaponAttachments._0_2_ = *(undefined2 *)pWVar9->weaponAttachments;
-      local_f0.weaponAttachments._2_2_ = *(undefined2 *)(pWVar9->weaponAttachments + 2);
-      local_f0.weaponAttachments._4_2_ = *(undefined2 *)(pWVar9->weaponAttachments + 4);
-      local_f0.weaponAttachments._6_2_ = *(undefined2 *)(pWVar9->weaponAttachments + 6);
-      local_f0.weaponAttachments._8_2_ = *(undefined2 *)(pWVar9->weaponAttachments + 8);
-      local_f0.weaponAttachments._10_2_ = *(undefined2 *)(pWVar9->weaponAttachments + 10);
-      local_f0._26_2_ = *(undefined2 *)(pWVar9->weaponAttachments + 0xc);
+    slot = BG_PlayerWeaponGetSlot(weapon);
+    bVar3 = BG_PlayerWeaponIsSlotFull((BgWeaponMap *)weaponMap,&ps->ps,slot);
+    if (bVar3) {
+      pWVar5 = G_Items_GetPrimaryWeaponToDrop(&ps->ps,weapon);
+      local_f0.weaponIdx = pWVar5->weaponIdx;
+      local_f0.stickerIndices[0] = pWVar5->stickerIndices[0];
+      local_f0.stickerIndices[1] = pWVar5->stickerIndices[1];
+      local_f0.stickerIndices[2] = pWVar5->stickerIndices[2];
+      local_f0.stickerIndices[3] = pWVar5->stickerIndices[3];
+      local_f0.weaponClientLoadout = pWVar5->weaponClientLoadout;
+      local_f0.weaponOthers = pWVar5->weaponOthers;
+      local_f0.weaponAttachments._0_2_ = *(undefined2 *)pWVar5->weaponAttachments;
+      local_f0.weaponAttachments._2_2_ = *(undefined2 *)(pWVar5->weaponAttachments + 2);
+      local_f0.weaponAttachments._4_2_ = *(undefined2 *)(pWVar5->weaponAttachments + 4);
+      local_f0.weaponAttachments._6_2_ = *(undefined2 *)(pWVar5->weaponAttachments + 6);
+      local_f0.weaponAttachments._8_2_ = *(undefined2 *)(pWVar5->weaponAttachments + 8);
+      local_f0.weaponAttachments._10_2_ = *(undefined2 *)(pWVar5->weaponAttachments + 10);
+      local_f0._26_2_ = *(undefined2 *)(pWVar5->weaponAttachments + 0xc);
       local_f0.attachmentVariationIndices._1_2_ =
-           *(undefined2 *)(pWVar9->attachmentVariationIndices + 1);
+           *(undefined2 *)(pWVar5->attachmentVariationIndices + 1);
       local_f0.attachmentVariationIndices._3_2_ =
-           *(undefined2 *)(pWVar9->attachmentVariationIndices + 3);
+           *(undefined2 *)(pWVar5->attachmentVariationIndices + 3);
       local_f0.attachmentVariationIndices._5_8_ =
-           *(undefined8 *)(pWVar9->attachmentVariationIndices + 5);
+           *(undefined8 *)(pWVar5->attachmentVariationIndices + 5);
       local_f0.attachmentVariationIndices._13_8_ =
-           *(undefined8 *)(pWVar9->attachmentVariationIndices + 0xd);
+           *(undefined8 *)(pWVar5->attachmentVariationIndices + 0xd);
       local_f0.attachmentVariationIndices._21_8_ =
-           *(undefined8 *)(pWVar9->attachmentVariationIndices + 0x15);
-      local_f0.weaponCamo = pWVar9->weaponCamo;
-      local_f0.weaponLootId = pWVar9->weaponLootId;
-      local_f0.scopeVariation = pWVar9->scopeVariation;
-      local_f0.visualAttachmentHighAddr = pWVar9->visualAttachmentHighAddr;
+           *(undefined8 *)(pWVar5->attachmentVariationIndices + 0x15);
+      local_f0.weaponCamo = pWVar5->weaponCamo;
+      local_f0.weaponLootId = pWVar5->weaponLootId;
+      local_f0.scopeVariation = pWVar5->scopeVariation;
+      local_f0.visualAttachmentHighAddr = pWVar5->visualAttachmentHighAddr;
       if (local_f0.weaponIdx == 0) goto LAB_1412a5c4a;
-      bVar4 = BG_UsingAlternate(&pgVar3->ps);
-      bVar4 = BG_IsFauxFists(&pgVar3->ps,&local_f0,bVar4);
-      if (bVar4) {
-        iVar6 = BG_GetEquippedWeaponCount
-                          ((BgWeaponMap *)pGVar8,&pgVar3->ps,WEAPINVENTORY_PRIMARY,WVar5);
-        pgVar10 = (gentity_s *)0x0;
-        if (1 < iVar6) {
-          G_Weapon_TakePlayerWeapon(&pgVar3->ps,&local_f0);
-          pgVar10 = (gentity_s *)0x0;
+      bVar3 = BG_UsingAlternate(&ps->ps);
+      bVar3 = BG_IsFauxFists(&ps->ps,&local_f0,bVar3);
+      if (bVar3) {
+        iVar4 = BG_GetEquippedWeaponCount
+                          ((BgWeaponMap *)weaponMap,&ps->ps,WEAPINVENTORY_PRIMARY,slot);
+        ent = (gentity_s *)0x0;
+        if (1 < iVar4) {
+          G_Weapon_TakePlayerWeapon(&ps->ps,&local_f0);
+          ent = (gentity_s *)0x0;
         }
       }
       else {
-        iVar6 = BG_PlayerHasWeapon((BgWeaponMap *)pGVar8,&pgVar3->ps,&local_f0);
-        if (iVar6 == 0) {
+        iVar4 = BG_PlayerHasWeapon((BgWeaponMap *)weaponMap,&ps->ps,&local_f0);
+        if (iVar4 == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_items.cpp",0x1fa,
                              ASSERT_TYPE_ASSERT,
                              "( BG_PlayerHasWeapon( weaponMap, ps, playerWeap ) )","%s");
         }
-        pgVar10 = G_Items_DropWeapon(param_2,&local_f0,false,false,&local_88);
-        if (pgVar10 != (gentity_s *)0x0) {
-          uVar2 = param_1->spawnflags;
+        ent = G_Items_DropWeapon(playerEnt,&local_f0,false,false,&local_88);
+        if (ent != (gentity_s *)0x0) {
+          uVar2 = weaponEnt->spawnflags;
           if ((uVar2 & 0x10) == 0) {
             uVar2 = uVar2 & 0xfffffffe;
           }
-          pgVar10->spawnflags = uVar2;
-          (pgVar10->s).groundEntityNum = (param_1->s).groundEntityNum;
-          bVar4 = GameModeFlagContainer<enum_BgEntityFlagsCommon,enum_BgEntityFlagsSP,enum_BgEntityFlagsMP,64>
-                  ::TestFlagInternal(&pgVar10->flags,ACTIVE,9);
-          if (((bVar4) && (param_1->tagInfo != (EntityTagInfo *)0x0)) &&
-             (param_1->tagInfo->parent != (gentity_s *)0x0)) {
-            G_SetOriginAndAngle(pgVar10,&(param_1->r).currentOrigin,&(param_1->r).currentAngles,true
+          ent->spawnflags = uVar2;
+          (ent->s).groundEntityNum = (weaponEnt->s).groundEntityNum;
+          bVar3 = GameModeFlagContainer<enum_BgEntityFlagsCommon,enum_BgEntityFlagsSP,enum_BgEntityFlagsMP,64>
+                  ::TestFlagInternal(&ent->flags,ACTIVE,9);
+          if (((bVar3) && (weaponEnt->tagInfo != (EntityTagInfo *)0x0)) &&
+             (weaponEnt->tagInfo->parent != (gentity_s *)0x0)) {
+            G_SetOriginAndAngle(ent,&(weaponEnt->r).currentOrigin,&(weaponEnt->r).currentAngles,true
                                 ,true);
-            G_EntLinkTo(pgVar10,param_1->tagInfo->parent,param_1->tagInfo->name,0,(char *)0x0);
+            G_EntLinkTo(ent,weaponEnt->tagInfo->parent,weaponEnt->tagInfo->name,0,(char *)0x0);
           }
           else {
-            pWVar11 = BG_WeaponDef(&local_f0,false);
-            local_100.v[0] = (param_1->r).currentAngles.v[0];
-            local_100.v[1] = (param_1->r).currentAngles.v[1];
-            local_100.v[2] = (param_1->r).currentAngles.v[2];
-            bVar4 = BG_IsRiotShield(param_3,false);
-            if (bVar4) {
+            dropWeapDef = BG_WeaponDef(&local_f0,false);
+            local_100.v[0] = (weaponEnt->r).currentAngles.v[0];
+            local_100.v[1] = (weaponEnt->r).currentAngles.v[1];
+            local_100.v[2] = (weaponEnt->r).currentAngles.v[2];
+            bVar3 = BG_IsRiotShield(weapon,false);
+            if (bVar3) {
               AnglesToAxis(&local_100,&local_b0);
               if ((float)local_b0._20_4_ < 0.707) {
                 local_100.v[0] = local_100.v[0] + 90.0;
               }
             }
             else {
-              bVar4 = BG_IsRiotShield(&local_f0,false);
-              if (bVar4) {
+              bVar3 = BG_IsRiotShield(&local_f0,false);
+              if (bVar3) {
                 local_100.v[0] = local_100.v[0] + -90.0;
               }
             }
-            if ((pgVar10->spawnflags & 1) == 0) {
-              bVar4 = BG_IsRiotShield(&local_f0,false);
-              if (bVar4) {
-                G_Items_WeaponPickup_TraceGround(param_1,pWVar7,&local_100,pgVar10,pWVar11);
+            if ((ent->spawnflags & 1) == 0) {
+              bVar3 = BG_IsRiotShield(&local_f0,false);
+              if (bVar3) {
+                G_Items_WeaponPickup_TraceGround(weaponEnt,pickupWeapDef,&local_100,ent,dropWeapDef)
+                ;
               }
               else {
-                G_Items_WeaponPickup_TraceGround_Legacy(param_1,pWVar7,&local_100,pgVar10,pWVar11);
+                G_Items_WeaponPickup_TraceGround_Legacy
+                          (weaponEnt,pickupWeapDef,&local_100,ent,dropWeapDef);
               }
             }
             else {
-              G_SetOriginAndAngle(pgVar10,&(param_1->r).currentOrigin,&local_100,true,true);
+              G_SetOriginAndAngle(ent,&(weaponEnt->r).currentOrigin,&local_100,true,true);
             }
-            if ((pgVar10->spawnflags & 1) == 0) {
-              G_Items_EnablePhysics(pgVar10);
+            if ((ent->spawnflags & 1) == 0) {
+              G_Items_EnablePhysics(ent);
             }
           }
-          SV_LinkEntity(pgVar10);
+          SV_LinkEntity(ent);
         }
       }
-      *param_4 = pgVar10;
+      *pDroppedWeapon = ent;
       Sys_ProfEndNamedEvent();
     }
     else {
@@ -1296,8 +1301,8 @@ LAB_1412a5c4a:
   else {
     Sys_ProfEndNamedEvent();
   }
-  iVar6 = G_Weapon_GivePlayerWeapon(&pgVar3->ps,(scrContext_t *)0x0,param_3,(uint)bVar1,0,0);
-  return iVar6;
+  iVar4 = G_Weapon_GivePlayerWeapon(&ps->ps,(scrContext_t *)0x0,weapon,(uint)bVar1,0,0);
+  return iVar4;
 }
 
 
@@ -1340,7 +1345,8 @@ LAB_1412a5c4a:
 
 bool __cdecl
 G_Items_WeaponPickup_LeechFromWeaponEnt
-          (gentity_s *param_1,gentity_s *param_2,int param_3,entity_event_t *param_4,bool param_5)
+          (gentity_s *weaponEnt,gentity_s *player,int haveExactWeapon,entity_event_t *pickupEvent,
+          bool suppressNotifies)
 
 {
   WeaponDef *pWVar1;
@@ -1349,48 +1355,48 @@ G_Items_WeaponPickup_LeechFromWeaponEnt
   bool bVar4;
   short sVar5;
   weapType_t wVar6;
-  uint uVar7;
-  scrContext_t *psVar8;
-  GHandler *pGVar9;
-  SvClient *pSVar10;
-  char *pcVar11;
-  longlong lVar12;
-  int *piVar13;
-  int iVar14;
+  uint value;
+  scrContext_t *scrContext;
+  GHandler *handler;
+  SvClient *pSVar7;
+  char *pcVar8;
+  longlong lVar9;
+  int *piVar10;
+  int iVar11;
   undefined1 auStackY_4d8 [32];
   Weapon local_490;
   char local_448 [1024];
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_4d8;
-  if (param_1 == (gentity_s *)0x0) {
+  if (weaponEnt == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_items.cpp",0x263,
                        ASSERT_TYPE_ASSERT,"( weaponEnt )","%s");
   }
-  if (param_2 == (gentity_s *)0x0) {
+  if (player == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_items.cpp",0x264,
                        ASSERT_TYPE_ASSERT,"( player )","%s");
   }
   bVar4 = false;
-  psVar8 = ScriptContext_Server();
-  lVar12 = 0;
-  piVar13 = (param_1->c).item[0].clipAmmoCount + 1;
+  scrContext = ScriptContext_Server();
+  lVar9 = 0;
+  piVar10 = (weaponEnt->c).item[0].clipAmmoCount + 1;
   do {
-    local_490.weaponIdx = ((Weapon *)(piVar13 + 1))->weaponIdx;
-    local_490.stickerIndices[0] = ((Weapon *)(piVar13 + 1))->stickerIndices[0];
-    local_490.stickerIndices._2_4_ = piVar13[2];
-    local_490._8_4_ = piVar13[3];
-    local_490._12_4_ = piVar13[4];
-    local_490.weaponAttachments._2_4_ = piVar13[5];
-    local_490.weaponAttachments._6_4_ = piVar13[6];
-    local_490._24_4_ = piVar13[7];
-    local_490.attachmentVariationIndices._1_4_ = piVar13[8];
-    local_490.attachmentVariationIndices._5_8_ = *(undefined8 *)(piVar13 + 9);
-    local_490.attachmentVariationIndices._13_8_ = *(undefined8 *)(piVar13 + 0xb);
-    local_490.attachmentVariationIndices._21_8_ = *(undefined8 *)(piVar13 + 0xd);
-    local_490._56_4_ = piVar13[0xf];
+    local_490.weaponIdx = ((Weapon *)(piVar10 + 1))->weaponIdx;
+    local_490.stickerIndices[0] = ((Weapon *)(piVar10 + 1))->stickerIndices[0];
+    local_490.stickerIndices._2_4_ = piVar10[2];
+    local_490._8_4_ = piVar10[3];
+    local_490._12_4_ = piVar10[4];
+    local_490.weaponAttachments._2_4_ = piVar10[5];
+    local_490.weaponAttachments._6_4_ = piVar10[6];
+    local_490._24_4_ = piVar10[7];
+    local_490.attachmentVariationIndices._1_4_ = piVar10[8];
+    local_490.attachmentVariationIndices._5_8_ = *(undefined8 *)(piVar10 + 9);
+    local_490.attachmentVariationIndices._13_8_ = *(undefined8 *)(piVar10 + 0xb);
+    local_490.attachmentVariationIndices._21_8_ = *(undefined8 *)(piVar10 + 0xd);
+    local_490._56_4_ = piVar10[0xf];
     if (local_490.weaponIdx != 0) {
       if (bg_lastParsedWeaponIndex < (local_490._0_4_ & 0xffff)) {
                     /* WARNING: Subroutine does not return */
@@ -1406,7 +1412,7 @@ G_Items_WeaponPickup_LeechFromWeaponEnt
       pWVar1 = bg_weaponDefs[local_490._0_4_ & 0xffff];
       if ((pWVar1->bClipOnly == false) ||
          (wVar6 = BG_GetWeaponType(&local_490,false), wVar6 == WEAPTYPE_GRENADE)) {
-        if ((lVar12 == 0) ||
+        if ((lVar9 == 0) ||
            ((bVar3 = BG_HasUnderbarrelAmmo(&local_490), !bVar3 &&
             (pWVar1->inventoryType != WEAPINVENTORY_ALTMODE)))) {
           bVar3 = false;
@@ -1414,20 +1420,20 @@ G_Items_WeaponPickup_LeechFromWeaponEnt
         else {
           bVar3 = true;
         }
-        iVar14 = ((item_ent_t *)(piVar13 + -2))->ammoCount;
-        if (param_3 != 0) {
-          iVar14 = iVar14 + piVar13[-1] + *piVar13;
+        iVar11 = ((item_ent_t *)(piVar10 + -2))->ammoCount;
+        if (haveExactWeapon != 0) {
+          iVar11 = iVar11 + piVar10[-1] + *piVar10;
         }
-        uVar7 = G_Items_AddAmmo(&param_2->client->ps,&local_490,bVar3,iVar14,0);
-        if (uVar7 != 0) {
-          pGVar9 = GHandler::getHandler();
-          BG_GetWeaponAmmoPoolName(&local_490,bVar3,(BgHandler *)pGVar9,local_448,0x400);
-          Scr_AddString(psVar8,local_448);
-          Scr_AddInt(psVar8,uVar7);
-          GScr_Notify(param_2,scr_const.ammo_pickup,2);
+        value = G_Items_AddAmmo(&player->client->ps,&local_490,bVar3,iVar11,0);
+        if (value != 0) {
+          handler = GHandler::getHandler();
+          BG_GetWeaponAmmoPoolName(&local_490,bVar3,(BgHandler *)handler,local_448,0x400);
+          Scr_AddString(scrContext,local_448);
+          Scr_AddInt(scrContext,value);
+          GScr_Notify(player,scr_const.ammo_pickup,2);
           pdVar2 = DVARBOOL_pickupPrints;
           bVar4 = true;
-          if (!param_5) {
+          if (!suppressNotifies) {
             if (DVARBOOL_pickupPrints == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -1450,53 +1456,53 @@ G_Items_WeaponPickup_LeechFromWeaponEnt
                                    0x4c3,ASSERT_TYPE_ASSERT,"(bg_weaponCompleteDefs[weaponIndex])",
                                    "%s");
               }
-              iVar14 = BG_WeaponIsClipOnly(&local_490,false);
-              pcVar11 = "%c \"GAME/PICKUP_CLIPONLY_AMMO\x1e%s\"";
-              if (iVar14 == 0) {
-                pcVar11 = "%c \"GAME/PICKUP_AMMO\x1e%s\"";
+              iVar11 = BG_WeaponIsClipOnly(&local_490,false);
+              pcVar8 = "%c \"GAME/PICKUP_CLIPONLY_AMMO\x1e%s\"";
+              if (iVar11 == 0) {
+                pcVar8 = "%c \"GAME/PICKUP_AMMO\x1e%s\"";
               }
-              pcVar11 = va(pcVar11);
-              sVar5 = G_GetEntityIndex(param_2);
+              pcVar8 = va(pcVar8);
+              sVar5 = G_GetEntityIndex(player);
               if ((int)sVar5 == 0xffffffff) {
-                SV_Game_BroadcastServerCommand(SV_CMD_CAN_IGNORE,pcVar11);
+                SV_Game_BroadcastServerCommand(SV_CMD_CAN_IGNORE,pcVar8);
               }
               else {
-                pSVar10 = SvClient::GetCommonClient((int)sVar5);
-                (**(code **)(pSVar10->_padding_ + 8))(pSVar10,1,pcVar11);
+                pSVar7 = SvClient::GetCommonClient((int)sVar5);
+                (**(code **)(pSVar7->_padding_ + 8))(pSVar7,1,pcVar8);
               }
             }
           }
-          iVar14 = ((item_ent_t *)(piVar13 + -2))->ammoCount - uVar7;
-          ((item_ent_t *)(piVar13 + -2))->ammoCount = iVar14;
-          if (iVar14 < 0) {
-            ((item_ent_t *)(piVar13 + -2))->ammoCount = 0;
-            iVar14 = piVar13[-1] + iVar14;
-            piVar13[-1] = iVar14;
-            if (iVar14 < 0) {
-              *piVar13 = *piVar13 + iVar14;
-              iVar14 = *piVar13;
-              if (*piVar13 < 0) {
-                iVar14 = 0;
+          iVar11 = ((item_ent_t *)(piVar10 + -2))->ammoCount - value;
+          ((item_ent_t *)(piVar10 + -2))->ammoCount = iVar11;
+          if (iVar11 < 0) {
+            ((item_ent_t *)(piVar10 + -2))->ammoCount = 0;
+            iVar11 = piVar10[-1] + iVar11;
+            piVar10[-1] = iVar11;
+            if (iVar11 < 0) {
+              *piVar10 = *piVar10 + iVar11;
+              iVar11 = *piVar10;
+              if (*piVar10 < 0) {
+                iVar11 = 0;
               }
-              piVar13[-1] = 0;
-              *piVar13 = iVar14;
+              piVar10[-1] = 0;
+              *piVar10 = iVar11;
             }
           }
         }
       }
     }
-    lVar12 = lVar12 + 1;
-    piVar13 = piVar13 + 0x14;
-    if (1 < lVar12) {
-      if ((!param_5) && (bVar4)) {
-        if (param_4 == (entity_event_t *)0x0) {
+    lVar9 = lVar9 + 1;
+    piVar10 = piVar10 + 0x14;
+    if (1 < lVar9) {
+      if ((!suppressNotifies) && (bVar4)) {
+        if (pickupEvent == (entity_event_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_items.cpp",0x2aa,
                              ASSERT_TYPE_ASSERT,"( pickupEvent )","%s");
         }
-        *param_4 = EV_ITEM_PICKUP;
+        *pickupEvent = EV_ITEM_PICKUP;
       }
-      if ((param_3 == 0) || (!bVar4)) {
+      if ((haveExactWeapon == 0) || (!bVar4)) {
         bVar4 = false;
       }
       else {
@@ -1527,17 +1533,17 @@ G_Items_WeaponPickup_LeechFromWeaponEnt
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl G_Items_WeaponPickup_AddAmmoForNewWeapon(gentity_s *param_1,gentity_s *param_2)
+void __cdecl G_Items_WeaponPickup_AddAmmoForNewWeapon(gentity_s *weaponEnt,gentity_s *player)
 
 {
-  gclient_s *pgVar1;
-  bool bVar2;
+  gclient_s *ps;
+  bool bVar1;
+  int iVar2;
   int iVar3;
-  int iVar4;
-  GWeaponMap *pGVar5;
-  AmmoStore *pAVar6;
-  PlayerHandIndex PVar7;
-  int *piVar8;
+  GWeaponMap *weaponMap;
+  AmmoStore *pAVar4;
+  PlayerHandIndex hand;
+  int *piVar5;
   undefined1 auStackY_138 [32];
   AmmoStore local_108;
   undefined1 local_c8 [64];
@@ -1545,119 +1551,118 @@ void __cdecl G_Items_WeaponPickup_AddAmmoForNewWeapon(gentity_s *param_1,gentity
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_138;
-  if (param_1 == (gentity_s *)0x0) {
+  if (weaponEnt == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_items.cpp",0x2bd,
                        ASSERT_TYPE_ASSERT,"( weaponEnt )","%s");
   }
-  if (param_2 == (gentity_s *)0x0) {
+  if (player == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_items.cpp",0x2be,
                        ASSERT_TYPE_ASSERT,"( player )","%s");
   }
-  if (param_2->client == (gclient_s *)0x0) {
+  if (player->client == (gclient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_items.cpp",0x2bf,
                        ASSERT_TYPE_ASSERT,"( player->client )","%s");
   }
-  local_c8._0_2_ = (param_1->c).item[0].weapon.weaponIdx;
-  local_c8._2_2_ = (param_1->c).item[0].weapon.stickerIndices[0];
-  local_c8._4_2_ = (param_1->c).item[0].weapon.stickerIndices[1];
-  local_c8._6_2_ = (param_1->c).item[0].weapon.stickerIndices[2];
-  local_c8._8_2_ = (param_1->c).item[0].weapon.stickerIndices[3];
-  local_c8._10_2_ = (param_1->c).item[0].weapon.weaponClientLoadout;
-  local_c8._12_2_ = (param_1->c).item[0].weapon.weaponOthers;
-  local_c8._14_2_ = *(undefined2 *)(param_1->c).item[0].weapon.weaponAttachments;
-  local_c8._16_2_ = *(undefined2 *)((param_1->c).item[0].weapon.weaponAttachments + 2);
-  local_c8._18_2_ = *(undefined2 *)((param_1->c).item[0].weapon.weaponAttachments + 4);
-  local_c8._20_2_ = *(undefined2 *)((param_1->c).item[0].weapon.weaponAttachments + 6);
-  local_c8._22_2_ = *(undefined2 *)((param_1->c).item[0].weapon.weaponAttachments + 8);
-  local_c8._24_2_ = *(undefined2 *)((param_1->c).item[0].weapon.weaponAttachments + 10);
-  local_c8._26_2_ = *(undefined2 *)((param_1->c).item[0].weapon.weaponAttachments + 0xc);
-  local_c8._28_2_ = *(undefined2 *)((param_1->c).item[0].weapon.attachmentVariationIndices + 1);
-  local_c8._30_2_ = *(undefined2 *)((param_1->c).item[0].weapon.attachmentVariationIndices + 3);
-  local_c8._56_4_ = (param_1->c).mover.angle.pos1.v[2];
-  local_c8._32_8_ = *(undefined8 *)((longlong)&param_1->c + 0x2c);
-  local_c8._40_8_ = *(undefined8 *)((longlong)&param_1->c + 0x34);
-  local_c8._48_8_ = *(undefined8 *)((longlong)&param_1->c + 0x3c);
-  pgVar1 = param_2->client;
+  local_c8._0_2_ = (weaponEnt->c).item[0].weapon.weaponIdx;
+  local_c8._2_2_ = (weaponEnt->c).item[0].weapon.stickerIndices[0];
+  local_c8._4_2_ = (weaponEnt->c).item[0].weapon.stickerIndices[1];
+  local_c8._6_2_ = (weaponEnt->c).item[0].weapon.stickerIndices[2];
+  local_c8._8_2_ = (weaponEnt->c).item[0].weapon.stickerIndices[3];
+  local_c8._10_2_ = (weaponEnt->c).item[0].weapon.weaponClientLoadout;
+  local_c8._12_2_ = (weaponEnt->c).item[0].weapon.weaponOthers;
+  local_c8._14_2_ = *(undefined2 *)(weaponEnt->c).item[0].weapon.weaponAttachments;
+  local_c8._16_2_ = *(undefined2 *)((weaponEnt->c).item[0].weapon.weaponAttachments + 2);
+  local_c8._18_2_ = *(undefined2 *)((weaponEnt->c).item[0].weapon.weaponAttachments + 4);
+  local_c8._20_2_ = *(undefined2 *)((weaponEnt->c).item[0].weapon.weaponAttachments + 6);
+  local_c8._22_2_ = *(undefined2 *)((weaponEnt->c).item[0].weapon.weaponAttachments + 8);
+  local_c8._24_2_ = *(undefined2 *)((weaponEnt->c).item[0].weapon.weaponAttachments + 10);
+  local_c8._26_2_ = *(undefined2 *)((weaponEnt->c).item[0].weapon.weaponAttachments + 0xc);
+  local_c8._28_2_ = *(undefined2 *)((weaponEnt->c).item[0].weapon.attachmentVariationIndices + 1);
+  local_c8._30_2_ = *(undefined2 *)((weaponEnt->c).item[0].weapon.attachmentVariationIndices + 3);
+  local_c8._56_4_ = (weaponEnt->c).mover.angle.pos1.v[2];
+  local_c8._32_8_ = *(undefined8 *)((longlong)&weaponEnt->c + 0x2c);
+  local_c8._40_8_ = *(undefined8 *)((longlong)&weaponEnt->c + 0x34);
+  local_c8._48_8_ = *(undefined8 *)((longlong)&weaponEnt->c + 0x3c);
+  ps = player->client;
   if (local_c8._0_2_ != 0) {
-    pGVar5 = GWeaponMap::GetInstance();
-    if (pGVar5 == (GWeaponMap *)0x0) {
+    weaponMap = GWeaponMap::GetInstance();
+    if (weaponMap == (GWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x427,
                          ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
     }
-    if (pgVar1 == (gclient_s *)0x0) {
+    if (ps == (gclient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x428,
                          ASSERT_TYPE_ASSERT,"(ps)","%s");
     }
-    iVar3 = BG_GetEquippedWeaponIndex((BgWeaponMap *)pGVar5,&pgVar1->ps,(Weapon *)local_c8);
-    if ((-1 < iVar3) && ((pgVar1->ps).weapEquippedData + iVar3 != (PlayerEquippedWeaponState *)0x0))
-    {
-      piVar8 = (param_1->c).item[0].clipAmmoCount;
-      PVar7 = WEAPON_HAND_DEFAULT;
+    iVar2 = BG_GetEquippedWeaponIndex((BgWeaponMap *)weaponMap,&ps->ps,(Weapon *)local_c8);
+    if ((-1 < iVar2) && ((ps->ps).weapEquippedData + iVar2 != (PlayerEquippedWeaponState *)0x0)) {
+      piVar5 = (weaponEnt->c).item[0].clipAmmoCount;
+      hand = WEAPON_HAND_DEFAULT;
       do {
-        iVar3 = *piVar8;
-        if (-1 < iVar3) {
-          pAVar6 = BG_AmmoStoreForWeapon(&local_108,(Weapon *)local_c8,false);
-          local_88.weapon.weaponIdx = (pAVar6->weapon).weaponIdx;
-          local_88.weapon.stickerIndices[0] = (pAVar6->weapon).stickerIndices[0];
-          local_88.weapon.stickerIndices[1] = (pAVar6->weapon).stickerIndices[1];
-          local_88.weapon.stickerIndices[2] = (pAVar6->weapon).stickerIndices[2];
-          local_88.weapon._8_8_ = *(undefined8 *)((pAVar6->weapon).stickerIndices + 3);
+        iVar2 = *piVar5;
+        if (-1 < iVar2) {
+          pAVar4 = BG_AmmoStoreForWeapon(&local_108,(Weapon *)local_c8,false);
+          local_88.weapon.weaponIdx = (pAVar4->weapon).weaponIdx;
+          local_88.weapon.stickerIndices[0] = (pAVar4->weapon).stickerIndices[0];
+          local_88.weapon.stickerIndices[1] = (pAVar4->weapon).stickerIndices[1];
+          local_88.weapon.stickerIndices[2] = (pAVar4->weapon).stickerIndices[2];
+          local_88.weapon._8_8_ = *(undefined8 *)((pAVar4->weapon).stickerIndices + 3);
           local_88.weapon.weaponAttachments._2_8_ =
-               *(undefined8 *)((pAVar6->weapon).weaponAttachments + 2);
-          local_88.weapon._24_8_ = *(undefined8 *)((pAVar6->weapon).weaponAttachments + 10);
+               *(undefined8 *)((pAVar4->weapon).weaponAttachments + 2);
+          local_88.weapon._24_8_ = *(undefined8 *)((pAVar4->weapon).weaponAttachments + 10);
           local_88.weapon.attachmentVariationIndices._5_8_ =
-               *(undefined8 *)((pAVar6->weapon).attachmentVariationIndices + 5);
+               *(undefined8 *)((pAVar4->weapon).attachmentVariationIndices + 5);
           local_88.weapon.attachmentVariationIndices._13_8_ =
-               *(undefined8 *)((pAVar6->weapon).attachmentVariationIndices + 0xd);
+               *(undefined8 *)((pAVar4->weapon).attachmentVariationIndices + 0xd);
           local_88.weapon.attachmentVariationIndices._21_8_ =
-               *(undefined8 *)((pAVar6->weapon).attachmentVariationIndices + 0x15);
-          local_88._56_8_ = *(undefined8 *)&(pAVar6->weapon).weaponCamo;
-          iVar4 = BG_GetClipSize(&pgVar1->ps,(Weapon *)local_c8,false);
-          if (iVar3 < iVar4) {
-            iVar4 = iVar3;
+               *(undefined8 *)((pAVar4->weapon).attachmentVariationIndices + 0x15);
+          local_88._56_8_ = *(undefined8 *)&(pAVar4->weapon).weaponCamo;
+          iVar3 = BG_GetClipSize(&ps->ps,(Weapon *)local_c8,false);
+          if (iVar2 < iVar3) {
+            iVar3 = iVar2;
           }
-          BG_SetClipAmmo(&pgVar1->ps,&local_88,(Weapon *)local_c8,false,PVar7,iVar4);
+          BG_SetClipAmmo(&ps->ps,&local_88,(Weapon *)local_c8,false,hand,iVar3);
         }
-        if ((param_1->c).item[0].dualWieldItem == false) break;
-        PVar7 = PVar7 + WEAPON_HAND_LEFT;
-        piVar8 = piVar8 + 1;
-      } while ((int)PVar7 < 2);
-      G_Items_AddAmmo(&param_2->client->ps,(Weapon *)local_c8,false,(param_1->c).item[0].ammoCount,
-                      (uint)((param_1->c).item[0].clipAmmoCount[0] == -1));
-      bVar2 = BG_HasUnderbarrelAmmo((Weapon *)local_c8);
-      if ((bVar2) && (bVar2 = BG_AltSharesAmmo((Weapon *)local_c8), !bVar2)) {
-        iVar3 = (param_1->c).item[1].clipAmmoCount[0];
-        if (-1 < iVar3) {
-          pAVar6 = BG_AmmoStoreForWeapon(&local_108,(Weapon *)local_c8,true);
-          local_88.weapon.weaponIdx = (pAVar6->weapon).weaponIdx;
-          local_88.weapon.stickerIndices[0] = (pAVar6->weapon).stickerIndices[0];
-          local_88.weapon.stickerIndices[1] = (pAVar6->weapon).stickerIndices[1];
-          local_88.weapon.stickerIndices[2] = (pAVar6->weapon).stickerIndices[2];
-          local_88.weapon._8_8_ = *(undefined8 *)((pAVar6->weapon).stickerIndices + 3);
+        if ((weaponEnt->c).item[0].dualWieldItem == false) break;
+        hand = hand + WEAPON_HAND_LEFT;
+        piVar5 = piVar5 + 1;
+      } while ((int)hand < 2);
+      G_Items_AddAmmo(&player->client->ps,(Weapon *)local_c8,false,(weaponEnt->c).item[0].ammoCount,
+                      (uint)((weaponEnt->c).item[0].clipAmmoCount[0] == -1));
+      bVar1 = BG_HasUnderbarrelAmmo((Weapon *)local_c8);
+      if ((bVar1) && (bVar1 = BG_AltSharesAmmo((Weapon *)local_c8), !bVar1)) {
+        iVar2 = (weaponEnt->c).item[1].clipAmmoCount[0];
+        if (-1 < iVar2) {
+          pAVar4 = BG_AmmoStoreForWeapon(&local_108,(Weapon *)local_c8,true);
+          local_88.weapon.weaponIdx = (pAVar4->weapon).weaponIdx;
+          local_88.weapon.stickerIndices[0] = (pAVar4->weapon).stickerIndices[0];
+          local_88.weapon.stickerIndices[1] = (pAVar4->weapon).stickerIndices[1];
+          local_88.weapon.stickerIndices[2] = (pAVar4->weapon).stickerIndices[2];
+          local_88.weapon._8_8_ = *(undefined8 *)((pAVar4->weapon).stickerIndices + 3);
           local_88.weapon.weaponAttachments._2_8_ =
-               *(undefined8 *)((pAVar6->weapon).weaponAttachments + 2);
-          local_88.weapon._24_8_ = *(undefined8 *)((pAVar6->weapon).weaponAttachments + 10);
+               *(undefined8 *)((pAVar4->weapon).weaponAttachments + 2);
+          local_88.weapon._24_8_ = *(undefined8 *)((pAVar4->weapon).weaponAttachments + 10);
           local_88.weapon.attachmentVariationIndices._5_8_ =
-               *(undefined8 *)((pAVar6->weapon).attachmentVariationIndices + 5);
+               *(undefined8 *)((pAVar4->weapon).attachmentVariationIndices + 5);
           local_88.weapon.attachmentVariationIndices._13_8_ =
-               *(undefined8 *)((pAVar6->weapon).attachmentVariationIndices + 0xd);
+               *(undefined8 *)((pAVar4->weapon).attachmentVariationIndices + 0xd);
           local_88.weapon.attachmentVariationIndices._21_8_ =
-               *(undefined8 *)((pAVar6->weapon).attachmentVariationIndices + 0x15);
-          local_88._56_8_ = *(undefined8 *)&(pAVar6->weapon).weaponCamo;
-          iVar4 = BG_GetClipSize(&pgVar1->ps,(Weapon *)local_c8,true);
-          if (iVar3 < iVar4) {
-            iVar4 = iVar3;
+               *(undefined8 *)((pAVar4->weapon).attachmentVariationIndices + 0x15);
+          local_88._56_8_ = *(undefined8 *)&(pAVar4->weapon).weaponCamo;
+          iVar3 = BG_GetClipSize(&ps->ps,(Weapon *)local_c8,true);
+          if (iVar2 < iVar3) {
+            iVar3 = iVar2;
           }
-          BG_SetClipAmmo(&pgVar1->ps,&local_88,(Weapon *)local_c8,true,WEAPON_HAND_DEFAULT,iVar4);
-          iVar3 = (param_1->c).item[1].clipAmmoCount[0];
+          BG_SetClipAmmo(&ps->ps,&local_88,(Weapon *)local_c8,true,WEAPON_HAND_DEFAULT,iVar3);
+          iVar2 = (weaponEnt->c).item[1].clipAmmoCount[0];
         }
-        G_Items_AddAmmo(&param_2->client->ps,(Weapon *)local_c8,true,(param_1->c).item[1].ammoCount,
-                        (uint)(iVar3 == -1));
+        G_Items_AddAmmo(&player->client->ps,(Weapon *)local_c8,true,(weaponEnt->c).item[1].ammoCount
+                        ,(uint)(iVar2 == -1));
       }
     }
   }
@@ -1702,42 +1707,43 @@ void __cdecl G_Items_WeaponPickup_AddAmmoForNewWeapon(gentity_s *param_1,gentity
 
 void __cdecl
 G_Items_WeaponPickup_Notifies
-          (gentity_s *param_1,gentity_s *param_2,gentity_s *param_3,WeaponDef *param_4,bool param_5)
+          (gentity_s *thisItem,gentity_s *newDroppedItem,gentity_s *player,WeaponDef *weapDef,
+          bool pickedUp)
 
 {
-  scrContext_t *psVar1;
+  scrContext_t *scrContext;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (thisItem == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_items.cpp",0x2f2,
                        ASSERT_TYPE_ASSERT,"( thisItem )","%s");
   }
-  if (param_3 == (gentity_s *)0x0) {
+  if (player == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_items.cpp",0x2f3,
                        ASSERT_TYPE_ASSERT,"( player )","%s");
   }
-  if (param_4 == (WeaponDef *)0x0) {
+  if (weapDef == (WeaponDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_items.cpp",0x2f4,
                        ASSERT_TYPE_ASSERT,"( weapDef )","%s");
   }
-  psVar1 = ScriptContext_Server();
-  if (param_2 == (gentity_s *)0x0) {
-    Scr_AddUndefined(psVar1);
+  scrContext = ScriptContext_Server();
+  if (newDroppedItem == (gentity_s *)0x0) {
+    Scr_AddUndefined(scrContext);
   }
   else {
-    GScr_AddEntity(param_2);
+    GScr_AddEntity(newDroppedItem);
   }
-  GScr_AddEntity(param_3);
-  GScr_Notify(param_1,scr_const.trigger,2);
+  GScr_AddEntity(player);
+  GScr_Notify(thisItem,scr_const.trigger,2);
   if (GItems::ms_gItemsSystem == (GItems *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_items.h",0x4c,
                        ASSERT_TYPE_ASSERT,"( ms_gItemsSystem )","%s");
   }
   (**(code **)(GItems::ms_gItemsSystem->_padding_ + 0x48))
-            (GItems::ms_gItemsSystem,param_1,param_2,param_3,param_4,param_5);
+            (GItems::ms_gItemsSystem,thisItem,newDroppedItem,player,weapDef,pickedUp);
   return;
 }
 
@@ -1780,40 +1786,40 @@ G_Items_WeaponPickup_Notifies
 
 int __cdecl
 G_Items_WeaponPickup_Grab
-          (gentity_s *param_1,gentity_s *param_2,Weapon *param_3,entity_event_t *param_4)
+          (gentity_s *weaponEnt,gentity_s *player,Weapon *weapon,entity_event_t *pickupEvent)
 
 {
-  gclient_s *pgVar1;
-  longlong lVar2;
-  gentity_s *pgVar3;
-  bool bVar4;
-  short sVar5;
-  weapClass_t wVar6;
-  int iVar7;
-  weapType_t wVar8;
-  WeaponDef *pWVar9;
-  uint *puVar10;
-  GHandler *pGVar11;
-  GItems *pGVar12;
-  ushort uVar13;
+  gclient_s *ps;
+  longlong lVar1;
+  gentity_s *newDroppedItem;
+  bool bVar2;
+  short sVar3;
+  weapClass_t wVar4;
+  int iVar5;
+  weapType_t weapType;
+  WeaponDef *weapDef;
+  uint *holdrand;
+  GHandler *handler;
+  GItems *pGVar6;
+  ushort uVar7;
   gentity_s *local_res8;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (weaponEnt == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_items.cpp",0x312,
                        ASSERT_TYPE_ASSERT,"( weaponEnt )","%s");
   }
-  if (param_2 == (gentity_s *)0x0) {
+  if (player == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_items.cpp",0x313,
                        ASSERT_TYPE_ASSERT,"( player )","%s");
   }
-  if (param_2->client == (gclient_s *)0x0) {
+  if (player->client == (gclient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_items.cpp",0x314,
                        ASSERT_TYPE_ASSERT,"( player->client )","%s");
   }
-  if (0x224 < (ushort)(param_3->weaponIdx - 1)) {
+  if (0x224 < (ushort)(weapon->weaponIdx - 1)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_items.cpp",0x315,
                        ASSERT_TYPE_ASSERT,
@@ -1821,15 +1827,15 @@ G_Items_WeaponPickup_Grab
                        "weapon.weaponIdx not in [1, (MAX_WEAPONS - 1)]\n\t%i not in [%i, %i]");
   }
   local_res8 = (gentity_s *)0x0;
-  pWVar9 = BG_WeaponDef(param_3,false);
-  if ((param_1->s).eType == ET_MISSILE) {
-    wVar6 = BG_GetWeaponClass(param_3,false);
-    if (wVar6 == WEAPCLASS_THROWINGKNIFE) {
-      G_Items_AddAmmo(&param_2->client->ps,param_3,false,1,1);
+  weapDef = BG_WeaponDef(weapon,false);
+  if ((weaponEnt->s).eType == ET_MISSILE) {
+    wVar4 = BG_GetWeaponClass(weapon,false);
+    if (wVar4 == WEAPCLASS_THROWINGKNIFE) {
+      G_Items_AddAmmo(&player->client->ps,weapon,false,1,1);
     }
-    *param_4 = EV_AMMO_PICKUP;
-    G_Items_WeaponPickup_Notifies(param_1,(gentity_s *)0x0,param_2,pWVar9,true);
-    iVar7 = 1;
+    *pickupEvent = EV_AMMO_PICKUP;
+    G_Items_WeaponPickup_Notifies(weaponEnt,(gentity_s *)0x0,player,weapDef,true);
+    iVar5 = 1;
   }
   else {
     if (g_entities == (gentity_s *)0x0) {
@@ -1837,15 +1843,15 @@ G_Items_WeaponPickup_Grab
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xc4,
                          ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
     }
-    lVar2 = ((longlong)param_1 - (longlong)g_entities) / 0x5b0;
-    if (0x7ff < (uint)lVar2) {
+    lVar1 = ((longlong)weaponEnt - (longlong)g_entities) / 0x5b0;
+    if (0x7ff < (uint)lVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",199,
                          ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( ( 2048 ) )",
                          "index doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
     }
-    uVar13 = (ushort)lVar2;
-    if (0x7ff < uVar13) {
+    uVar7 = (ushort)lVar1;
+    if (0x7ff < uVar7) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xcf,
                          ASSERT_TYPE_ASSERT,"(unsigned)( entityIndex ) < (unsigned)( ( 2048 ) )",
@@ -1856,35 +1862,35 @@ G_Items_WeaponPickup_Grab
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd0,
                          ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
     }
-    if (g_entities[(short)uVar13].r.isInUse != g_entityIsInUse[(short)uVar13]) {
+    if (g_entities[(short)uVar7].r.isInUse != g_entityIsInUse[(short)uVar7]) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd1,
                          ASSERT_TYPE_ASSERT,
                          "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )",
                          "%s");
     }
-    if (g_entityIsInUse[(short)uVar13] == '\0') {
+    if (g_entityIsInUse[(short)uVar7] == '\0') {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_items.cpp",0x328,
                          ASSERT_TYPE_ASSERT,"( G_IsEntityInUse( G_GetEntityIndex( weaponEnt ) ) )",
                          "%s");
     }
-    (param_1->flags).m_flags[0] = (param_1->flags).m_flags[0] | 0x10000;
-    iVar7 = G_Items_WeaponPickup_AddWeapon(param_1,param_2,param_3,&local_res8);
+    (weaponEnt->flags).m_flags[0] = (weaponEnt->flags).m_flags[0] | 0x10000;
+    iVar5 = G_Items_WeaponPickup_AddWeapon(weaponEnt,player,weapon,&local_res8);
     if (g_entities == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xc4,
                          ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
     }
-    lVar2 = ((longlong)param_1 - (longlong)g_entities) / 0x5b0;
-    if (0x7ff < (uint)lVar2) {
+    lVar1 = ((longlong)weaponEnt - (longlong)g_entities) / 0x5b0;
+    if (0x7ff < (uint)lVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",199,
                          ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( ( 2048 ) )",
                          "index doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
     }
-    uVar13 = (ushort)lVar2;
-    if (0x7ff < uVar13) {
+    uVar7 = (ushort)lVar1;
+    if (0x7ff < uVar7) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xcf,
                          ASSERT_TYPE_ASSERT,"(unsigned)( entityIndex ) < (unsigned)( ( 2048 ) )",
@@ -1895,55 +1901,55 @@ G_Items_WeaponPickup_Grab
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd0,
                          ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
     }
-    if (g_entities[(short)uVar13].r.isInUse != g_entityIsInUse[(short)uVar13]) {
+    if (g_entities[(short)uVar7].r.isInUse != g_entityIsInUse[(short)uVar7]) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd1,
                          ASSERT_TYPE_ASSERT,
                          "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )",
                          "%s");
     }
-    if (g_entityIsInUse[(short)uVar13] == '\0') {
+    if (g_entityIsInUse[(short)uVar7] == '\0') {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_items.cpp",0x32d,
                          ASSERT_TYPE_ASSERT,"( G_IsEntityInUse( G_GetEntityIndex( weaponEnt ) ) )",
                          "%s");
     }
     GameModeFlagContainer<enum_BgEntityFlagsCommon,enum_BgEntityFlagsSP,enum_BgEntityFlagsMP,64>::
-    ClearFlagInternal(&param_1->flags,ACTIVE,0x10);
-    if (iVar7 == 0) {
-      iVar7 = 0;
+    ClearFlagInternal(&weaponEnt->flags,ACTIVE,0x10);
+    if (iVar5 == 0) {
+      iVar5 = 0;
     }
     else {
-      puVar10 = G_GetRandomSeed();
-      pgVar1 = param_2->client;
-      pGVar11 = GHandler::getHandler();
-      BG_AnimScriptEvent((BgHandler *)pGVar11,&pgVar1->ps,ANIM_ET_PICKUPWEAPON,0,0,puVar10);
-      *param_4 = EV_ITEM_PICKUP;
-      G_Items_WeaponPickup_AddAmmoForNewWeapon(param_1,param_2);
-      pgVar3 = local_res8;
+      holdrand = G_GetRandomSeed();
+      ps = player->client;
+      handler = GHandler::getHandler();
+      BG_AnimScriptEvent((BgHandler *)handler,&ps->ps,ANIM_ET_PICKUPWEAPON,0,0,holdrand);
+      *pickupEvent = EV_ITEM_PICKUP;
+      G_Items_WeaponPickup_AddAmmoForNewWeapon(weaponEnt,player);
+      newDroppedItem = local_res8;
       if (local_res8 != (gentity_s *)0x0) {
-        G_Items_WeaponPickup_LeechFromWeaponEnt(local_res8,param_2,0,(entity_event_t *)0x0,true);
+        G_Items_WeaponPickup_LeechFromWeaponEnt(local_res8,player,0,(entity_event_t *)0x0,true);
       }
-      G_Items_WeaponPickup_Notifies(param_1,pgVar3,param_2,pWVar9,true);
-      wVar8 = BG_GetWeaponType(param_3,false);
-      if ((pWVar9->slot != WEAPON_SLOT_MELEE) &&
-         ((bVar4 = BG_WeaponTypeIsOffhand(wVar8), !bVar4 ||
-          (pWVar9->offhandClass == OFFHAND_CLASS_NONE)))) {
-        sVar5 = G_GetEntityIndex(param_2);
-        G_Weapon_SelectWeapon((int)sVar5,param_3);
+      G_Items_WeaponPickup_Notifies(weaponEnt,newDroppedItem,player,weapDef,true);
+      weapType = BG_GetWeaponType(weapon,false);
+      if ((weapDef->slot != WEAPON_SLOT_MELEE) &&
+         ((bVar2 = BG_WeaponTypeIsOffhand(weapType), !bVar2 ||
+          (weapDef->offhandClass == OFFHAND_CLASS_NONE)))) {
+        sVar3 = G_GetEntityIndex(player);
+        G_Weapon_SelectWeapon((int)sVar3,weapon);
       }
-      pGVar12 = GItems::GetItemSystem();
-      (**(code **)(pGVar12->_padding_ + 0x30))(pGVar12,param_2,param_1,param_3);
-      iVar7 = 1;
+      pGVar6 = GItems::GetItemSystem();
+      (**(code **)(pGVar6->_padding_ + 0x30))(pGVar6,player,weaponEnt,weapon);
+      iVar5 = 1;
     }
   }
-  return iVar7;
+  return iVar5;
 }
 
 
 // 14129D9F0  Bounds_RaiseToWidth  (universal/bounds_inline.h:836)
 
-void __cdecl Bounds_RaiseToWidth(Bounds *param_1)
+void __cdecl Bounds_RaiseToWidth(Bounds *bounds)
 
 {
   undefined1 auVar1 [16];
@@ -1952,29 +1958,29 @@ void __cdecl Bounds_RaiseToWidth(Bounds *param_1)
   
   auVar3._0_12_ = ZEXT812(0);
   auVar3._12_4_ = 0;
-  if ((param_1->halfSize).v[0] < 0.0) {
+  if ((bounds->halfSize).v[0] < 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\bounds_inline.h",0x348,
                        ASSERT_TYPE_ASSERT,"(bounds->halfSize[0] >= 0.0f)","%s");
   }
-  if ((param_1->halfSize).v[1] < 0.0) {
+  if ((bounds->halfSize).v[1] < 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\bounds_inline.h",0x349,
                        ASSERT_TYPE_ASSERT,"(bounds->halfSize[1] >= 0.0f)","%s");
   }
-  if ((param_1->halfSize).v[2] < 0.0) {
+  if ((bounds->halfSize).v[2] < 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\bounds_inline.h",0x34a,
                        ASSERT_TYPE_ASSERT,"(bounds->halfSize[2] >= 0.0f)","%s");
   }
-  auVar1 = vmaxss_avx(ZEXT416((uint)(param_1->halfSize).v[1]),
-                      ZEXT416((uint)(param_1->halfSize).v[0]));
+  auVar1 = vmaxss_avx(ZEXT416((uint)(bounds->halfSize).v[1]),ZEXT416((uint)(bounds->halfSize).v[0]))
+  ;
   fVar2 = auVar1._0_4_;
-  auVar3 = vmaxss_avx(ZEXT416((uint)(fVar2 - (param_1->halfSize).v[2])),auVar3);
-  (param_1->midPoint).v[2] = auVar3._0_4_ + (param_1->midPoint).v[2];
-  (param_1->halfSize).v[0] = fVar2;
-  (param_1->halfSize).v[1] = fVar2;
-  (param_1->halfSize).v[2] = auVar3._0_4_ + (param_1->halfSize).v[2];
+  auVar3 = vmaxss_avx(ZEXT416((uint)(fVar2 - (bounds->halfSize).v[2])),auVar3);
+  (bounds->midPoint).v[2] = auVar3._0_4_ + (bounds->midPoint).v[2];
+  (bounds->halfSize).v[0] = fVar2;
+  (bounds->halfSize).v[1] = fVar2;
+  (bounds->halfSize).v[2] = auVar3._0_4_ + (bounds->halfSize).v[2];
   return;
 }
 
@@ -2009,46 +2015,47 @@ void __cdecl Bounds_RaiseToWidth(Bounds *param_1)
 
 int __cdecl
 G_Items_WeaponPickup_Touch
-          (gentity_s *param_1,gentity_s *param_2,Weapon *param_3,entity_event_t *param_4)
+          (gentity_s *weaponEnt,gentity_s *player,Weapon *weapon,entity_event_t *pickupEvent)
 
 {
   bool bVar1;
-  int iVar2;
-  WeaponDef *pWVar3;
-  GWeaponMap *pGVar4;
+  int haveExactWeapon;
+  WeaponDef *weapDef;
+  GWeaponMap *weaponMap;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (weaponEnt == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_items.cpp",0x34e,
                        ASSERT_TYPE_ASSERT,"( weaponEnt )","%s");
   }
-  if (param_2 == (gentity_s *)0x0) {
+  if (player == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_items.cpp",0x34f,
                        ASSERT_TYPE_ASSERT,"( player )","%s");
   }
-  if (param_2->client == (gclient_s *)0x0) {
+  if (player->client == (gclient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_items.cpp",0x350,
                        ASSERT_TYPE_ASSERT,"( player->client )","%s");
   }
-  if (param_4 != (entity_event_t *)0x0) {
-    if (0x224 < (ushort)(param_3->weaponIdx - 1)) {
+  if (pickupEvent != (entity_event_t *)0x0) {
+    if (0x224 < (ushort)(weapon->weaponIdx - 1)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_items.cpp",0x352,
                          ASSERT_TYPE_ASSERT,
                          "( 1 ) <= ( weapon.weaponIdx ) && ( weapon.weaponIdx ) <= ( (550 - 1) )",
                          "weapon.weaponIdx not in [1, (MAX_WEAPONS - 1)]\n\t%i not in [%i, %i]");
     }
-    pWVar3 = BG_WeaponDef(param_3,false);
-    pGVar4 = GWeaponMap::GetInstance();
-    iVar2 = BG_PlayerHasWeapon((BgWeaponMap *)pGVar4,&param_2->client->ps,param_3);
-    if ((iVar2 != 0) ||
+    weapDef = BG_WeaponDef(weapon,false);
+    weaponMap = GWeaponMap::GetInstance();
+    haveExactWeapon = BG_PlayerHasWeapon((BgWeaponMap *)weaponMap,&player->client->ps,weapon);
+    if ((haveExactWeapon != 0) ||
        (bVar1 = BG_PlayerHasCompatibleWeapon
-                          ((BgWeaponMap *)pGVar4,&param_2->client->ps,param_3,false), bVar1)) {
-      bVar1 = G_Items_WeaponPickup_LeechFromWeaponEnt(param_1,param_2,iVar2,param_4,false);
-      if (*param_4 != EV_NONE) {
-        G_Items_WeaponPickup_Notifies(param_1,(gentity_s *)0x0,param_2,pWVar3,bVar1);
+                          ((BgWeaponMap *)weaponMap,&player->client->ps,weapon,false), bVar1)) {
+      bVar1 = G_Items_WeaponPickup_LeechFromWeaponEnt
+                        (weaponEnt,player,haveExactWeapon,pickupEvent,false);
+      if (*pickupEvent != EV_NONE) {
+        G_Items_WeaponPickup_Notifies(weaponEnt,(gentity_s *)0x0,player,weapDef,bVar1);
       }
       if (bVar1) {
         return 1;
@@ -2071,7 +2078,7 @@ G_Items_WeaponPickup_Touch
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-int __cdecl G_Items_GetNeededStartAmmo(playerState_s *param_1,Weapon *param_2,bool param_3)
+int __cdecl G_Items_GetNeededStartAmmo(playerState_s *ps,Weapon *weapon,bool isAlternate)
 
 {
   bool bVar1;
@@ -2093,17 +2100,17 @@ int __cdecl G_Items_GetNeededStartAmmo(playerState_s *param_1,Weapon *param_2,bo
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_198;
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_items.cpp",0x37f,
                        ASSERT_TYPE_ASSERT,"( ps )","%s");
   }
-  if ((param_3) && (bVar1 = BG_HasUnderbarrelAmmo(param_2), !bVar1)) {
+  if ((isAlternate) && (bVar1 = BG_HasUnderbarrelAmmo(weapon), !bVar1)) {
     return 0;
   }
-  iVar3 = BG_GetAmmoNotInClip(param_1,param_2,param_3);
-  bVar1 = BG_HasPerk(&param_1->perks,7);
-  pAVar7 = BG_AmmoStoreForWeapon(&local_c8,param_2,param_3);
+  iVar3 = BG_GetAmmoNotInClip(ps,weapon,isAlternate);
+  bVar1 = BG_HasPerk(&ps->perks,7);
+  pAVar7 = BG_AmmoStoreForWeapon(&local_c8,weapon,isAlternate);
   local_88.weapon.weaponIdx = (pAVar7->weapon).weaponIdx;
   local_88.weapon.stickerIndices[0] = (pAVar7->weapon).stickerIndices[0];
   local_88.weapon.stickerIndices[1] = (pAVar7->weapon).stickerIndices[1];
@@ -2120,14 +2127,14 @@ int __cdecl G_Items_GetNeededStartAmmo(playerState_s *param_1,Weapon *param_2,bo
   local_88._56_8_ = *(undefined8 *)&(pAVar7->weapon).weaponCamo;
   this = GWeaponMap::GetInstance();
   uVar9 = 0;
-  pBVar10 = param_1->weaponsEquipped;
+  pBVar10 = ps->weaponsEquipped;
   do {
     if (this == (GWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x347,
                          ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
     }
-    if (param_1 == (playerState_s *)0x0) {
+    if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x348,
                          ASSERT_TYPE_ASSERT,"(ps)","%s");
@@ -2167,9 +2174,9 @@ int __cdecl G_Items_GetNeededStartAmmo(playerState_s *param_1,Weapon *param_2,bo
     local_108.weaponLootId = pWVar8->weaponLootId;
     local_108.scopeVariation = pWVar8->scopeVariation;
     local_108.visualAttachmentHighAddr = pWVar8->visualAttachmentHighAddr;
-    if (((local_108.weaponIdx != 0) && (iVar4 = memcmp(&local_108,param_2,0x3c), iVar4 != 0)) &&
-       ((!param_3 || (bVar2 = BG_HasUnderbarrelAmmo(&local_108), bVar2)))) {
-      pAVar7 = BG_AmmoStoreForWeapon(&local_148,&local_108,param_3);
+    if (((local_108.weaponIdx != 0) && (iVar4 = memcmp(&local_108,weapon,0x3c), iVar4 != 0)) &&
+       ((!isAlternate || (bVar2 = BG_HasUnderbarrelAmmo(&local_108), bVar2)))) {
+      pAVar7 = BG_AmmoStoreForWeapon(&local_148,&local_108,isAlternate);
       local_c8.weapon.weaponIdx = (pAVar7->weapon).weaponIdx;
       local_c8.weapon.stickerIndices[0] = (pAVar7->weapon).stickerIndices[0];
       local_c8.weapon.stickerIndices[1] = (pAVar7->weapon).stickerIndices[1];
@@ -2187,12 +2194,12 @@ int __cdecl G_Items_GetNeededStartAmmo(playerState_s *param_1,Weapon *param_2,bo
       local_c8._56_8_ = *(undefined8 *)&(pAVar7->weapon).weaponCamo;
       iVar4 = BG_IsAmmoCompatible(&local_c8,&local_88);
       if (iVar4 != 0) {
-        iVar4 = BG_StartAmmo(&local_108,param_3,bVar1);
-        iVar5 = BG_GetAmmoInClip(param_1,&local_108,param_3,WEAPON_HAND_DEFAULT);
+        iVar4 = BG_StartAmmo(&local_108,isAlternate,bVar1);
+        iVar5 = BG_GetAmmoInClip(ps,&local_108,isAlternate,WEAPON_HAND_DEFAULT);
         iVar5 = iVar4 - iVar5;
-        iVar6 = BG_PlayerDualWieldingWeapon((BgWeaponMap *)this,param_1,&local_108);
+        iVar6 = BG_PlayerDualWieldingWeapon((BgWeaponMap *)this,ps,&local_108);
         if (iVar6 != 0) {
-          iVar6 = BG_GetAmmoInClip(param_1,&local_108,param_3,WEAPON_HAND_LEFT);
+          iVar6 = BG_GetAmmoInClip(ps,&local_108,isAlternate,WEAPON_HAND_LEFT);
           iVar5 = iVar5 + (iVar4 - iVar6);
         }
         iVar3 = iVar3 - iVar5;
@@ -2201,18 +2208,18 @@ int __cdecl G_Items_GetNeededStartAmmo(playerState_s *param_1,Weapon *param_2,bo
     uVar9 = uVar9 + 1;
     pBVar10 = pBVar10 + 1;
   } while ((int)uVar9 < 0xf);
-  iVar5 = BG_GetAmmoInClip(param_1,param_2,param_3,WEAPON_HAND_DEFAULT);
+  iVar5 = BG_GetAmmoInClip(ps,weapon,isAlternate,WEAPON_HAND_DEFAULT);
   iVar4 = 0;
   if (-1 < iVar3) {
     iVar4 = iVar3;
   }
   iVar5 = iVar5 + iVar4;
-  iVar3 = BG_PlayerDualWieldingWeapon((BgWeaponMap *)this,param_1,param_2);
+  iVar3 = BG_PlayerDualWieldingWeapon((BgWeaponMap *)this,ps,weapon);
   if (iVar3 != 0) {
-    iVar3 = BG_GetAmmoInClip(param_1,param_2,param_3,WEAPON_HAND_LEFT);
+    iVar3 = BG_GetAmmoInClip(ps,weapon,isAlternate,WEAPON_HAND_LEFT);
     iVar5 = iVar5 + iVar3;
   }
-  iVar3 = BG_StartAmmo(param_2,param_3,bVar1);
+  iVar3 = BG_StartAmmo(weapon,isAlternate,bVar1);
   return iVar3 - iVar5;
 }
 
@@ -2224,50 +2231,49 @@ int __cdecl G_Items_GetNeededStartAmmo(playerState_s *param_1,Weapon *param_2,bo
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-void __cdecl G_Items_InitializeAmmo(playerState_s *param_1,Weapon *param_2,bool param_3,int param_4)
+void __cdecl G_Items_InitializeAmmo(playerState_s *ps,Weapon *weapon,bool isAlternate,int hadWeapon)
 
 {
   bool bVar1;
   bool bVar2;
   int iVar3;
-  GWeaponMap *pGVar4;
-  PlayerHandIndex PVar5;
-  bool bVar6;
+  GWeaponMap *weaponMap;
+  PlayerHandIndex hand;
+  bool isAlternate_00;
   
-  if (param_1 != (playerState_s *)0x0) {
-    bVar1 = BG_HasUnderbarrelAmmo(param_2);
-    bVar2 = BG_AltSharesAmmo(param_2);
+  if (ps != (playerState_s *)0x0) {
+    bVar1 = BG_HasUnderbarrelAmmo(weapon);
+    bVar2 = BG_AltSharesAmmo(weapon);
     if ((bVar1) && (bVar2)) {
-      bVar6 = true;
+      isAlternate_00 = true;
     }
     else {
-      bVar6 = false;
+      isAlternate_00 = false;
     }
-    iVar3 = G_Items_GetNeededStartAmmo(param_1,param_2,bVar6);
-    PVar5 = WEAPON_HAND_DEFAULT;
+    iVar3 = G_Items_GetNeededStartAmmo(ps,weapon,isAlternate_00);
+    hand = WEAPON_HAND_DEFAULT;
     if (0 < iVar3) {
-      G_Items_AddAmmo(param_1,param_2,bVar6,iVar3,0);
+      G_Items_AddAmmo(ps,weapon,isAlternate_00,iVar3,0);
     }
-    if (((bVar1) && (!bVar2)) &&
-       (iVar3 = G_Items_GetNeededStartAmmo(param_1,param_2,true), 0 < iVar3)) {
-      G_Items_AddAmmo(param_1,param_2,true,iVar3,0);
+    if (((bVar1) && (!bVar2)) && (iVar3 = G_Items_GetNeededStartAmmo(ps,weapon,true), 0 < iVar3)) {
+      G_Items_AddAmmo(ps,weapon,true,iVar3,0);
     }
-    if (param_4 == 0) {
+    if (hadWeapon == 0) {
       if ((bVar1) && (!bVar2)) {
-        G_Items_FillClip(param_1,param_2,false);
-        param_3 = true;
+        G_Items_FillClip(ps,weapon,false);
+        isAlternate = true;
       }
-      G_Items_FillClip(param_1,param_2,param_3);
+      G_Items_FillClip(ps,weapon,isAlternate);
     }
-    pGVar4 = GWeaponMap::GetInstance();
-    iVar3 = BG_PlayerDualWieldingWeapon((BgWeaponMap *)pGVar4,param_1,param_2);
+    weaponMap = GWeaponMap::GetInstance();
+    iVar3 = BG_PlayerDualWieldingWeapon((BgWeaponMap *)weaponMap,ps,weapon);
     do {
-      PM_WeaponRechamberAmmo(param_1,param_2,false,PVar5);
+      PM_WeaponRechamberAmmo(ps,weapon,false,hand);
       if ((bVar1) && (!bVar2)) {
-        PM_WeaponRechamberAmmo(param_1,param_2,true,PVar5);
+        PM_WeaponRechamberAmmo(ps,weapon,true,hand);
       }
-      PVar5 = PVar5 + WEAPON_HAND_LEFT;
-    } while ((int)PVar5 <= (int)(uint)(iVar3 != 0));
+      hand = hand + WEAPON_HAND_LEFT;
+    } while ((int)hand <= (int)(uint)(iVar3 != 0));
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -2293,23 +2299,23 @@ void __cdecl G_Items_InitializeAmmo(playerState_s *param_1,Weapon *param_2,bool 
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl G_Items_TouchAuto(gentity_s *param_1,gentity_s *param_2,int param_3)
+void __cdecl G_Items_TouchAuto(gentity_s *ent,gentity_s *other,int bTouched)
 
 {
-  if (param_1 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_items.cpp",0x3fb,
                        ASSERT_TYPE_ASSERT,"( ent )","%s");
   }
-  if (param_2 == (gentity_s *)0x0) {
+  if (other == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_items.cpp",0x3fc,
                        ASSERT_TYPE_ASSERT,"( other )","%s");
   }
-  if (((param_3 == 0) || (param_2->client == (gclient_s *)0x0)) ||
-     (param_2->client->bDisableAutoPickup == 0)) {
-    param_1->active = '\x01';
-    G_Items_Touch(param_1,param_2,param_3,param_3);
+  if (((bTouched == 0) || (other->client == (gclient_s *)0x0)) ||
+     (other->client->bDisableAutoPickup == 0)) {
+    ent->active = '\x01';
+    G_Items_Touch(ent,other,bTouched,bTouched);
   }
   return;
 }
@@ -2345,123 +2351,123 @@ void __cdecl G_Items_TouchAuto(gentity_s *param_1,gentity_s *param_2,int param_3
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl G_Items_Touch(gentity_s *param_1,gentity_s *param_2,int param_3,int param_4)
+void __cdecl G_Items_Touch(gentity_s *ent,gentity_s *other,int touched,int predictable)
 
 {
-  gclient_s *pgVar1;
+  gclient_s *ps;
+  int iVar1;
   int iVar2;
-  int iVar3;
-  GWeaponMap *pGVar4;
-  Weapon *pWVar5;
-  GItems *pGVar6;
-  GWeaponMap *pGVar7;
-  entity_event_t eVar8;
-  bool bVar9;
+  GWeaponMap *pGVar3;
+  Weapon *pWVar4;
+  GItems *pGVar5;
+  GWeaponMap *pGVar6;
+  entity_event_t eVar7;
+  bool bVar8;
   entity_event_t local_res8 [2];
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_items.cpp",0x40d,
                        ASSERT_TYPE_ASSERT,"( ent )","%s");
   }
-  if (param_1->active == '\0') {
+  if (ent->active == '\0') {
     return;
   }
-  param_1->active = '\0';
+  ent->active = '\0';
   local_res8[0] = EV_NONE;
-  if (param_2->client == (gclient_s *)0x0) {
+  if (other->client == (gclient_s *)0x0) {
     return;
   }
-  if (param_2->health < 1) {
+  if (other->health < 1) {
     return;
   }
   if (level.clientIsSpawning != 0) {
     return;
   }
-  pGVar4 = GWeaponMap::GetInstance();
-  pWVar5 = BG_GetWeaponForEntity((BgWeaponMap *)pGVar4,&param_1->s);
-  iVar3 = 1;
-  if (0x224 < (ushort)(pWVar5->weaponIdx - 1)) {
+  pGVar3 = GWeaponMap::GetInstance();
+  pWVar4 = BG_GetWeaponForEntity((BgWeaponMap *)pGVar3,&ent->s);
+  iVar2 = 1;
+  if (0x224 < (ushort)(pWVar4->weaponIdx - 1)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_items.cpp",0x42a,
                        ASSERT_TYPE_ASSERT,
                        "( 1 ) <= ( r_weapon.weaponIdx ) && ( r_weapon.weaponIdx ) <= ( (550 - 1) )",
                        "r_weapon.weaponIdx not in [1, (MAX_WEAPONS - 1)]\n\t%i not in [%i, %i]");
   }
-  iVar2 = BG_CanItemBeGrabbed((BgWeaponMap *)pGVar4,&param_1->s,&param_2->client->ps,param_3);
-  if (iVar2 == 0) {
+  iVar1 = BG_CanItemBeGrabbed((BgWeaponMap *)pGVar3,&ent->s,&other->client->ps,touched);
+  if (iVar1 == 0) {
     return;
   }
-  pGVar6 = GItems::GetItemSystem();
-  (**(code **)(pGVar6->_padding_ + 0x60))(pGVar6,param_2);
-  bVar9 = param_4 == 1;
-  iVar2 = BG_IsScavengerPickup(pWVar5);
-  if (iVar2 == 0) {
-    if (param_2->client == (gclient_s *)0x0) {
+  pGVar5 = GItems::GetItemSystem();
+  (**(code **)(pGVar5->_padding_ + 0x60))(pGVar5,other);
+  bVar8 = predictable == 1;
+  iVar1 = BG_IsScavengerPickup(pWVar4);
+  if (iVar1 == 0) {
+    if (other->client == (gclient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_items.cpp",0x36c,
                          ASSERT_TYPE_ASSERT,"( player->client )","%s");
     }
-    pGVar7 = GWeaponMap::GetInstance();
-    pWVar5 = BG_GetWeaponForEntity((BgWeaponMap *)pGVar7,&param_1->s);
-    if (0x224 < (ushort)(pWVar5->weaponIdx - 1)) {
+    pGVar6 = GWeaponMap::GetInstance();
+    pWVar4 = BG_GetWeaponForEntity((BgWeaponMap *)pGVar6,&ent->s);
+    if (0x224 < (ushort)(pWVar4->weaponIdx - 1)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_items.cpp",0x36f,
                          ASSERT_TYPE_ASSERT,
                          "( 1 ) <= ( weapon.weaponIdx ) && ( weapon.weaponIdx ) <= ( (550 - 1) )",
                          "weapon.weaponIdx not in [1, (MAX_WEAPONS - 1)]\n\t%i not in [%i, %i]");
     }
-    if (param_3 == 0) {
-      iVar3 = G_Items_WeaponPickup_Grab(param_1,param_2,pWVar5,local_res8);
-      eVar8 = local_res8[0];
+    if (touched == 0) {
+      iVar2 = G_Items_WeaponPickup_Grab(ent,other,pWVar4,local_res8);
+      eVar7 = local_res8[0];
     }
     else {
-      iVar3 = G_Items_WeaponPickup_Touch(param_1,param_2,pWVar5,local_res8);
-      eVar8 = local_res8[0];
+      iVar2 = G_Items_WeaponPickup_Touch(ent,other,pWVar4,local_res8);
+      eVar7 = local_res8[0];
       if (local_res8[0] == EV_ITEM_PICKUP) {
-        if (param_2->client == (gclient_s *)0x0) {
+        if (other->client == (gclient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_items.cpp",0x444,
                              ASSERT_TYPE_ASSERT,"( other->client )","%s");
         }
-        pGVar7 = GWeaponMap::GetInstance();
-        pWVar5 = BG_GetWeaponForEntity((BgWeaponMap *)pGVar7,&param_1->s);
-        iVar2 = BG_PlayerHasWeapon((BgWeaponMap *)pGVar4,&param_2->client->ps,pWVar5);
-        bVar9 = iVar2 != 0 && bVar9;
+        pGVar6 = GWeaponMap::GetInstance();
+        pWVar4 = BG_GetWeaponForEntity((BgWeaponMap *)pGVar6,&ent->s);
+        iVar1 = BG_PlayerHasWeapon((BgWeaponMap *)pGVar3,&other->client->ps,pWVar4);
+        bVar8 = iVar1 != 0 && bVar8;
       }
     }
-    if (eVar8 == EV_NONE) goto LAB_1412a48b9;
+    if (eVar7 == EV_NONE) goto LAB_1412a48b9;
   }
   else {
-    if (param_2->client == (gclient_s *)0x0) {
+    if (other->client == (gclient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_items.cpp",0x3e6,
                          ASSERT_TYPE_ASSERT,"( player->client )","%s");
     }
-    if (param_3 == 0) {
+    if (touched == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_items.cpp",0x3ea,
                          ASSERT_TYPE_ASSERT,"( touched )","%s");
     }
-    pgVar1 = param_2->client;
-    pGVar4 = GWeaponMap::GetInstance();
-    iVar2 = BG_HasRoomForScavengerPickup((BgWeaponMap *)pGVar4,&pgVar1->ps);
-    if (iVar2 == 0) {
+    ps = other->client;
+    pGVar3 = GWeaponMap::GetInstance();
+    iVar1 = BG_HasRoomForScavengerPickup((BgWeaponMap *)pGVar3,&ps->ps);
+    if (iVar1 == 0) {
       return;
     }
-    GScr_AddEntity(param_2);
-    GScr_Notify(param_1,scr_const.scavenger,1);
-    eVar8 = EV_AMMO_PICKUP;
+    GScr_AddEntity(other);
+    GScr_Notify(ent,scr_const.scavenger,1);
+    eVar7 = EV_AMMO_PICKUP;
   }
-  (**(code **)(pGVar6->_padding_ + 0x68))
-            (pGVar6,param_2,(param_1->s).weaponHandle.m_mapEntryId,eVar8,bVar9);
+  (**(code **)(pGVar5->_padding_ + 0x68))
+            (pGVar5,other,(ent->s).weaponHandle.m_mapEntryId,eVar7,bVar8);
 LAB_1412a48b9:
-  if (iVar3 != 0) {
-    if ((param_1->s).eType == ET_MISSILE) {
-      GScr_Notify(param_1,scr_const.death,0);
-      GScr_Notify(param_1,scr_const.death_or_disconnect,0);
+  if (iVar2 != 0) {
+    if ((ent->s).eType == ET_MISSILE) {
+      GScr_Notify(ent,scr_const.death,0);
+      GScr_Notify(ent,scr_const.death_or_disconnect,0);
     }
-    G_FreeEntity(param_1);
+    G_FreeEntity(ent);
   }
   return;
 }
@@ -2513,7 +2519,7 @@ LAB_1412a48b9:
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-int __cdecl G_Items_GetFreeDropCueIdx(EntHandle *param_1,uint param_2)
+int __cdecl G_Items_GetFreeDropCueIdx(EntHandle *items,uint maxDroppedItems)
 
 {
   ushort uVar1;
@@ -2527,33 +2533,33 @@ int __cdecl G_Items_GetFreeDropCueIdx(EntHandle *param_1,uint param_2)
   gentity_s *pgVar9;
   longlong lVar10;
   longlong lVar11;
-  int iVar12;
+  int entityIndex;
+  uint uVar12;
   uint uVar13;
-  uint uVar14;
-  EntHandle *pEVar15;
+  EntHandle *pEVar14;
+  undefined1 auVar15 [64];
   undefined1 auVar16 [64];
-  undefined1 auVar17 [64];
-  undefined1 auVar18 [16];
+  undefined1 auVar17 [16];
+  undefined1 auVar18 [64];
   undefined1 auVar19 [64];
-  undefined1 auVar20 [64];
   
-  if (param_1 == (EntHandle *)0x0) {
+  if (items == (EntHandle *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_items.cpp",0x470,
                        ASSERT_TYPE_ASSERT,"( items )","%s");
   }
-  auVar17 = ZEXT464(0xbf800000);
-  uVar13 = 0;
-  uVar14 = 0xffffffff;
-  if (param_2 != 0) {
-    auVar19 = ZEXT464(0x7f7fffff);
-    auVar20 = ZEXT1264(ZEXT812(0));
-    pEVar15 = param_1;
+  auVar16 = ZEXT464(0xbf800000);
+  uVar12 = 0;
+  uVar13 = 0xffffffff;
+  if (maxDroppedItems != 0) {
+    auVar18 = ZEXT464(0x7f7fffff);
+    auVar19 = ZEXT1264(ZEXT812(0));
+    pEVar14 = items;
     do {
       pgVar9 = g_entities;
-      uVar1 = pEVar15->number;
+      uVar1 = pEVar14->number;
       if (uVar1 == 0) {
-        return uVar13;
+        return uVar12;
       }
       if (0x7ff < uVar1 - 1) {
                     /* WARNING: Subroutine does not return */
@@ -2580,17 +2586,17 @@ int __cdecl G_Items_GetFreeDropCueIdx(EntHandle *param_1,uint param_2)
                            ASSERT_TYPE_ASSERT,"( ( !number || G_IsEntityInUse( number - 1 ) ) )",
                            "%s\n\t( number - 1 ) = %i");
       }
-      if (pEVar15->number == 0) {
-        return uVar13;
+      if (pEVar14->number == 0) {
+        return uVar12;
       }
-      if (0x7fe < pEVar15->number - 1) {
+      if (0x7fe < pEVar14->number - 1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xdf,
                            ASSERT_TYPE_ASSERT,
                            "(unsigned)( number - 1 ) < (unsigned)( ENTITYNUM_NONE )",
                            "number - 1 doesn\'t index ENTITYNUM_NONE\n\t%i not in [0, %i)");
       }
-      if (0x7ff < pEVar15->number - 1) {
+      if (0x7ff < pEVar14->number - 1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xcf,
                            ASSERT_TYPE_ASSERT,"(unsigned)( entityIndex ) < (unsigned)( ( 2048 ) )",
@@ -2601,7 +2607,7 @@ int __cdecl G_Items_GetFreeDropCueIdx(EntHandle *param_1,uint param_2)
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd0,
                            ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
       }
-      lVar10 = (ulonglong)pEVar15->number - 1;
+      lVar10 = (ulonglong)pEVar14->number - 1;
       if (g_entities[lVar10].r.isInUse != g_entityIsInUse[lVar10]) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd1,
@@ -2615,7 +2621,7 @@ int __cdecl G_Items_GetFreeDropCueIdx(EntHandle *param_1,uint param_2)
                            ASSERT_TYPE_ASSERT,"( ( G_IsEntityInUse( number - 1 ) ) )",
                            "%s\n\t( number - 1 ) = %i");
       }
-      uVar8 = (ulonglong)pEVar15->number;
+      uVar8 = (ulonglong)pEVar14->number;
       bVar6 = GameModeFlagContainer<enum_BgEntityFlagsCommon,enum_BgEntityFlagsSP,enum_BgEntityFlagsMP,64>
               ::TestFlagInternal(&g_entities[uVar8 - 1].flags,ACTIVE,0x10);
       if (!bVar6) {
@@ -2632,9 +2638,9 @@ int __cdecl G_Items_GetFreeDropCueIdx(EntHandle *param_1,uint param_2)
                              ASSERT_TYPE_ASSERT,"(bg_weaponDefs[weaponIdx])","%s");
         }
         if (bg_weaponDefs[uVar1]->avoidDropCleanup == false) {
-          iVar12 = 0;
-          auVar18 = auVar19._0_16_;
-          auVar16 = ZEXT1664(auVar18);
+          entityIndex = 0;
+          auVar17 = auVar18._0_16_;
+          auVar15 = ZEXT1664(auVar17);
           if (0 < level.maxclients) {
             lVar11 = 0;
             lVar10 = 0;
@@ -2642,23 +2648,23 @@ int __cdecl G_Items_GetFreeDropCueIdx(EntHandle *param_1,uint param_2)
               if (((*(int *)((longlong)((level.clients)->sess).cmd.weapon.stickerIndices +
                             lVar10 + -0x2e) == 2) &&
                   (*(int *)((longlong)((level.clients)->sess).cmd.weapon.stickerIndices +
-                           lVar10 + -0x2a) == 0)) && (iVar7 = G_IsEntityInUse(iVar12), iVar7 != 0))
-              {
+                           lVar10 + -0x2a) == 0)) &&
+                 (iVar7 = G_IsEntityInUse(entityIndex), iVar7 != 0)) {
                 fVar3 = pgVar9[uVar8 - 1].r.currentOrigin.v[0] -
                         *(float *)((longlong)(&g_entities->flags + -0xe) + lVar11);
                 fVar4 = pgVar9[uVar8 - 1].r.currentOrigin.v[1] -
                         *(float *)((longlong)(g_entities->flags).m_flags + lVar11 + -0x6c);
                 fVar5 = pgVar9[uVar8 - 1].r.currentOrigin.v[2] -
                         *(float *)((longlong)(&g_entities->flags + -0xd) + lVar11);
-                auVar18 = vminss_avx(ZEXT416((uint)(fVar4 * fVar4 + fVar3 * fVar3 + fVar5 * fVar5)),
-                                     auVar16._0_16_);
-                auVar16 = ZEXT1664(auVar18);
+                auVar17 = vminss_avx(ZEXT416((uint)(fVar4 * fVar4 + fVar3 * fVar3 + fVar5 * fVar5)),
+                                     auVar15._0_16_);
+                auVar15 = ZEXT1664(auVar17);
               }
-              auVar18 = auVar16._0_16_;
-              iVar12 = iVar12 + 1;
+              auVar17 = auVar15._0_16_;
+              entityIndex = entityIndex + 1;
               lVar10 = lVar10 + 0xfc50;
               lVar11 = lVar11 + 0x5b0;
-            } while (iVar12 < level.maxclients);
+            } while (entityIndex < level.maxclients);
           }
           if (level.frameDuration == 0) {
                     /* WARNING: Subroutine does not return */
@@ -2668,28 +2674,28 @@ int __cdecl G_Items_GetFreeDropCueIdx(EntHandle *param_1,uint param_2)
           }
           auVar2 = vpcmpgtd_avx(ZEXT416((uint)(level.time - level.frameDuration)),
                                 ZEXT416((uint)pgVar9[uVar8 - 1].birthTime));
-          auVar18 = vblendvps_avx(auVar20._0_16_,auVar18,auVar2);
-          if (auVar17._0_4_ < auVar18._0_4_) {
-            auVar17 = ZEXT1664(auVar18);
-            uVar14 = uVar13;
+          auVar17 = vblendvps_avx(auVar19._0_16_,auVar17,auVar2);
+          if (auVar16._0_4_ < auVar17._0_4_) {
+            auVar16 = ZEXT1664(auVar17);
+            uVar13 = uVar12;
           }
         }
       }
-      uVar13 = uVar13 + 1;
-      pEVar15 = pEVar15 + 1;
-    } while (uVar13 < param_2);
-    if (uVar14 != 0xffffffff) goto LAB_1412a0390;
+      uVar12 = uVar12 + 1;
+      pEVar14 = pEVar14 + 1;
+    } while (uVar12 < maxDroppedItems);
+    if (uVar13 != 0xffffffff) goto LAB_1412a0390;
   }
   Com_PrintWarning(0x10,
                    "Could not find a suitable weapon entity to free out of %i possible.  Using index zero.\n"
                   );
-  uVar14 = 0;
+  uVar13 = 0;
 LAB_1412a0390:
-  pgVar9 = EntHandle::ent(param_1 + (int)uVar14);
+  pgVar9 = EntHandle::ent(items + (int)uVar13);
   if (pgVar9 != (gentity_s *)0x0) {
     G_FreeEntity(pgVar9);
-    EntHandle::setEnt(param_1 + (int)uVar14,(gentity_s *)0x0);
-    return uVar14;
+    EntHandle::setEnt(items + (int)uVar13,(gentity_s *)0x0);
+    return uVar13;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_items.cpp",0x4a3,
@@ -2728,7 +2734,7 @@ LAB_1412a0390:
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl G_Items_UpdateScavengerBagVisibility(gentity_s *param_1)
+void __cdecl G_Items_UpdateScavengerBagVisibility(gentity_s *bagEnt)
 
 {
   uint *puVar1;
@@ -2737,21 +2743,21 @@ void __cdecl G_Items_UpdateScavengerBagVisibility(gentity_s *param_1)
   uint uVar4;
   ulonglong uVar5;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (bagEnt == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_items.cpp",0x4af,
                        ASSERT_TYPE_ASSERT,"( bagEnt )","%s");
   }
-  if ((param_1->s).eType != ET_ITEM) {
+  if ((bagEnt->s).eType != ET_ITEM) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_items.cpp",0x4b0,
                        ASSERT_TYPE_ASSERT,"( bagEnt->s.eType == ET_ITEM )","%s");
   }
   uVar5 = 0;
-  *(undefined4 *)&param_1->clientMask = 0;
-  *(undefined8 *)&(param_1->clientMask).field_0x4 = 0;
-  *(undefined8 *)&(param_1->clientMask).field_0xc = 0;
-  *(undefined8 *)&(param_1->clientMask).field_0x14 = 0;
+  *(undefined4 *)&bagEnt->clientMask = 0;
+  *(undefined8 *)&(bagEnt->clientMask).field_0x4 = 0;
+  *(undefined8 *)&(bagEnt->clientMask).field_0xc = 0;
+  *(undefined8 *)&(bagEnt->clientMask).field_0x14 = 0;
   pdVar2 = DCONST_DVARBOOL_g_allowEveryoneToSeeScavengerBags;
   if (DCONST_DVARBOOL_g_allowEveryoneToSeeScavengerBags == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -2771,7 +2777,7 @@ LAB_1412a5538:
                              ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                              "%s < %s\n\t%u, %u");
         }
-        puVar1 = (uint *)(&(param_1->clientMask).field_0x0 + (uVar5 >> 5) * 4);
+        puVar1 = (uint *)(&(bagEnt->clientMask).field_0x0 + (uVar5 >> 5) * 4);
         *puVar1 = *puVar1 | 0x80000000U >> ((byte)uVar5 & 0x1f);
       }
       else {
@@ -2823,14 +2829,14 @@ LAB_1412a5538:
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl G_Items_Think(gentity_s *param_1)
+void __cdecl G_Items_Think(gentity_s *pSelf)
 
 {
   int iVar1;
-  GWeaponMap *pGVar2;
-  Weapon *pWVar3;
+  GWeaponMap *weaponMap;
+  Weapon *weapon;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (pSelf == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_items.cpp",0x4c6,
                        ASSERT_TYPE_ASSERT,"( pSelf )","%s");
@@ -2840,19 +2846,19 @@ void __cdecl G_Items_Think(gentity_s *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h",0x7b,
                        ASSERT_TYPE_ASSERT,"(ms_isGameDataValid)","%s");
   }
-  (param_1->s).clientNum = ComCharacterLimits::ms_gameData.m_characterCount;
-  pGVar2 = GWeaponMap::GetInstance();
-  pWVar3 = BG_GetWeaponForEntity((BgWeaponMap *)pGVar2,&param_1->s);
-  iVar1 = BG_IsScavengerPickup(pWVar3);
+  (pSelf->s).clientNum = ComCharacterLimits::ms_gameData.m_characterCount;
+  weaponMap = GWeaponMap::GetInstance();
+  weapon = BG_GetWeaponForEntity((BgWeaponMap *)weaponMap,&pSelf->s);
+  iVar1 = BG_IsScavengerPickup(weapon);
   if (iVar1 != 0) {
-    G_Items_UpdateScavengerBagVisibility(param_1);
+    G_Items_UpdateScavengerBagVisibility(pSelf);
     if (level.frameDuration == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_level_locals.h",0x15d,
                          ASSERT_TYPE_ASSERT,"(level.frameDuration)",
                          "%s\n\tAccessing frame duration before it\'s been set");
     }
-    param_1->nextthink = level.frameDuration + level.time;
+    pSelf->nextthink = level.frameDuration + level.time;
   }
   return;
 }
@@ -2877,7 +2883,7 @@ void __cdecl G_Items_Think(gentity_s *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl G_Items_GetClassname(Weapon *param_1,gentity_s *param_2)
+void __cdecl G_Items_GetClassname(Weapon *item,gentity_s *ent)
 
 {
   undefined1 auStack_438 [32];
@@ -2886,10 +2892,10 @@ void __cdecl G_Items_GetClassname(Weapon *param_1,gentity_s *param_2)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_438;
-  BG_GetWeaponName(param_1,local_218,0x200);
+  BG_GetWeaponName(item,local_218,0x200);
   Com_sprintf(local_418,0x200,"weapon_%s");
-  G_Utils_SetConstString(&param_2->script_classname,local_418);
-  G_Utils_SetConstString(&param_2->classname,local_418);
+  G_Utils_SetConstString(&ent->script_classname,local_418);
+  G_Utils_SetConstString(&ent->classname,local_418);
   return;
 }
 
@@ -2936,7 +2942,7 @@ void __cdecl G_Items_GetClassname(Weapon *param_1,gentity_s *param_2)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl G_SaveWeaponCue(MemoryFile *param_1)
+void __cdecl G_SaveWeaponCue(MemoryFile *memFile)
 
 {
   ushort uVar1;
@@ -2945,7 +2951,7 @@ void __cdecl G_SaveWeaponCue(MemoryFile *param_1)
   EntHandle *pEVar4;
   int local_res8 [2];
   
-  if (param_1 == (MemoryFile *)0x0) {
+  if (memFile == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_items.cpp",0x4e8,
                        ASSERT_TYPE_ASSERT,"(memFile)","%s");
@@ -3019,7 +3025,7 @@ LAB_1412a872a:
       }
       local_res8[0] = (short)(pEVar4->number - 1) + 1;
     }
-    MemFile_WriteData(param_1,4,local_res8);
+    MemFile_WriteData(memFile,4,local_res8);
     pEVar4 = pEVar4 + 1;
   } while ((longlong)pEVar4 < 0x14a629a28);
   do {
@@ -3089,7 +3095,7 @@ LAB_1412a89e1:
       }
       local_res8[0] = (short)(pEVar3->number - 1) + 1;
     }
-    MemFile_WriteData(param_1,4,local_res8);
+    MemFile_WriteData(memFile,4,local_res8);
     pEVar3 = pEVar3 + 1;
     if (0x14a629a47 < (longlong)pEVar3) {
       return;
@@ -3136,7 +3142,7 @@ LAB_1412a89e1:
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl G_LoadWeaponCue(SaveGame *param_1)
+void __cdecl G_LoadWeaponCue(SaveGame *save)
 
 {
   ushort uVar1;
@@ -3146,7 +3152,7 @@ void __cdecl G_LoadWeaponCue(SaveGame *param_1)
   EntHandle *pEVar5;
   uint local_res8 [2];
   
-  if (param_1 == (SaveGame *)0x0) {
+  if (save == (SaveGame *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_items.cpp",0x504,
                        ASSERT_TYPE_ASSERT,"(save)","%s");
@@ -3155,7 +3161,7 @@ void __cdecl G_LoadWeaponCue(SaveGame *param_1)
   pEVar4 = level.droppedWeaponCue;
   lVar3 = 0x20;
   do {
-    SaveMemory_LoadRead(local_res8,4,param_1);
+    SaveMemory_LoadRead(local_res8,4,save);
     uVar1 = pEVar5->number;
     if (uVar1 != 0) {
       if (0x7ff < uVar1 - 1) {
@@ -3203,7 +3209,7 @@ void __cdecl G_LoadWeaponCue(SaveGame *param_1)
   lVar3 = 8;
   pEVar4 = level.droppedEquipmentCue;
   do {
-    SaveMemory_LoadRead(local_res8,4,param_1);
+    SaveMemory_LoadRead(local_res8,4,save);
     uVar1 = pEVar5->number;
     if (uVar1 != 0) {
       if (0x7ff < uVar1 - 1) {
@@ -3288,7 +3294,8 @@ void __cdecl G_LoadWeaponCue(SaveGame *param_1)
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 
-gentity_s * __cdecl G_Items_Launch(gentity_s *param_1,Weapon *param_2,bool param_3,bool param_4)
+gentity_s * __cdecl
+G_Items_Launch(gentity_s *ownerEnt,Weapon *item,bool isEquipment,bool doPhysicsOnInit)
 
 {
   uint *puVar1;
@@ -3300,10 +3307,10 @@ gentity_s * __cdecl G_Items_Launch(gentity_s *param_1,Weapon *param_2,bool param
   GItems *pGVar7;
   bool bVar8;
   int iVar9;
-  gentity_s *pgVar10;
-  GWeaponMap *pGVar11;
-  WeaponDef *pWVar12;
-  DObj *pDVar13;
+  gentity_s *ent;
+  GWeaponMap *weaponMap;
+  WeaponDef *pWVar10;
+  DObj *obj;
   EntHandle *this;
   undefined1 auStackY_898 [32];
   char local_848 [512];
@@ -3313,10 +3320,10 @@ gentity_s * __cdecl G_Items_Launch(gentity_s *param_1,Weapon *param_2,bool param
   
   local_40 = __security_cookie ^ (ulonglong)auStackY_898;
   Sys_ProfBeginNamedEvent(0xff808080,"G_Items_Launch");
-  pgVar10 = G_Utils_SpawnEntity();
+  ent = G_Utils_SpawnEntity();
   pdVar6 = DCONST_DVARINT_g_maxDroppedEquipment;
   pdVar5 = DCONST_DVARMPSPINT_g_maxDroppedWeapons;
-  if (param_3) {
+  if (isEquipment) {
     if (DCONST_DVARINT_g_maxDroppedEquipment == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -3351,50 +3358,49 @@ gentity_s * __cdecl G_Items_Launch(gentity_s *param_1,Weapon *param_2,bool param
     iVar9 = G_Items_GetFreeDropCueIdx(level.droppedWeaponCue,(pdVar5->current).unsignedInt);
     this = level.droppedWeaponCue + iVar9;
   }
-  EntHandle::setEnt(this,pgVar10);
-  (pgVar10->s).eType = ET_ITEM;
-  pGVar11 = GWeaponMap::GetInstance();
-  BG_SetWeaponForEntity((BgWeaponMap *)pGVar11,&pgVar10->s,param_2);
-  (pgVar10->s).inAltWeaponMode = false;
-  BG_GetWeaponName(param_2,local_648,0x200);
+  EntHandle::setEnt(this,ent);
+  (ent->s).eType = ET_ITEM;
+  weaponMap = GWeaponMap::GetInstance();
+  BG_SetWeaponForEntity((BgWeaponMap *)weaponMap,&ent->s,item);
+  (ent->s).inAltWeaponMode = false;
+  BG_GetWeaponName(item,local_648,0x200);
   Com_sprintf(local_848,0x200,"weapon_%s");
-  G_Utils_SetConstString(&pgVar10->script_classname,local_848);
-  G_Utils_SetConstString(&pgVar10->classname,local_848);
-  uVar2 = *(undefined8 *)(param_2->stickerIndices + 3);
-  uVar3 = *(undefined8 *)(param_2->weaponAttachments + 2);
-  uVar4 = *(undefined8 *)(param_2->weaponAttachments + 10);
-  *(undefined8 *)((longlong)&pgVar10->c + 0xc) = *(undefined8 *)param_2;
-  *(undefined8 *)((longlong)&pgVar10->c + 0x14) = uVar2;
-  *(undefined8 *)((longlong)&pgVar10->c + 0x1c) = uVar3;
-  *(undefined8 *)((longlong)&pgVar10->c + 0x24) = uVar4;
-  uVar2 = *(undefined8 *)(param_2->attachmentVariationIndices + 0xd);
-  *(undefined8 *)((longlong)&pgVar10->c + 0x2c) =
-       *(undefined8 *)(param_2->attachmentVariationIndices + 5);
-  *(undefined8 *)((longlong)&pgVar10->c + 0x34) = uVar2;
-  *(undefined8 *)((longlong)&pgVar10->c + 0x3c) =
-       *(undefined8 *)(param_2->attachmentVariationIndices + 0x15);
-  (pgVar10->c).mover.angle.pos1.v[2] = *(float *)&param_2->weaponCamo;
-  *(undefined8 *)&(pgVar10->r).box.midPoint = 0;
-  (pgVar10->r).box.midPoint.v[2] = 0.0;
-  (pgVar10->r).box.halfSize.v[0] = 1.0;
-  (pgVar10->r).box.halfSize.v[1] = 1.0;
-  (pgVar10->r).box.halfSize.v[2] = 1.0;
-  G_PlayerUse_SetEntityUsable(pgVar10,true);
-  if (0x224 < (ushort)(param_2->weaponIdx - 1)) {
+  G_Utils_SetConstString(&ent->script_classname,local_848);
+  G_Utils_SetConstString(&ent->classname,local_848);
+  uVar2 = *(undefined8 *)(item->stickerIndices + 3);
+  uVar3 = *(undefined8 *)(item->weaponAttachments + 2);
+  uVar4 = *(undefined8 *)(item->weaponAttachments + 10);
+  *(undefined8 *)((longlong)&ent->c + 0xc) = *(undefined8 *)item;
+  *(undefined8 *)((longlong)&ent->c + 0x14) = uVar2;
+  *(undefined8 *)((longlong)&ent->c + 0x1c) = uVar3;
+  *(undefined8 *)((longlong)&ent->c + 0x24) = uVar4;
+  uVar2 = *(undefined8 *)(item->attachmentVariationIndices + 0xd);
+  *(undefined8 *)((longlong)&ent->c + 0x2c) = *(undefined8 *)(item->attachmentVariationIndices + 5);
+  *(undefined8 *)((longlong)&ent->c + 0x34) = uVar2;
+  *(undefined8 *)((longlong)&ent->c + 0x3c) =
+       *(undefined8 *)(item->attachmentVariationIndices + 0x15);
+  (ent->c).mover.angle.pos1.v[2] = *(float *)&item->weaponCamo;
+  *(undefined8 *)&(ent->r).box.midPoint = 0;
+  (ent->r).box.midPoint.v[2] = 0.0;
+  (ent->r).box.halfSize.v[0] = 1.0;
+  (ent->r).box.halfSize.v[1] = 1.0;
+  (ent->r).box.halfSize.v[2] = 1.0;
+  G_PlayerUse_SetEntityUsable(ent,true);
+  if (0x224 < (ushort)(item->weaponIdx - 1)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_items.cpp",0x54d,
                        ASSERT_TYPE_ASSERT,
                        "( 1 ) <= ( item.weaponIdx ) && ( item.weaponIdx ) <= ( (550 - 1) )",
                        "item.weaponIdx not in [1, (MAX_WEAPONS - 1)]\n\t%i not in [%i, %i]");
   }
-  pWVar12 = BG_WeaponDef(param_2,false);
-  if (pWVar12 == (WeaponDef *)0x0) {
+  pWVar10 = BG_WeaponDef(item,false);
+  if (pWVar10 == (WeaponDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_items.cpp",0x54f,
                        ASSERT_TYPE_ASSERT,"( weapDef )","%s");
   }
-  if (param_3) {
-    bVar8 = BG_WeaponHasStreamedModelsErrorCheck(param_2);
+  if (isEquipment) {
+    bVar8 = BG_WeaponHasStreamedModelsErrorCheck(item);
     if (bVar8) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_items.cpp",0x551,
@@ -3404,11 +3410,11 @@ gentity_s * __cdecl G_Items_Launch(gentity_s *param_1,Weapon *param_2,bool param
                         );
     }
   }
-  if (pWVar12->worldModel == (XModel *)0x0) {
-    BG_GetWeaponName(param_2,local_448,0x400);
+  if (pWVar10->worldModel == (XModel *)0x0) {
+    BG_GetWeaponName(item,local_448,0x400);
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143fbc200);
   }
-  pgVar10->handler = '\x14';
+  ent->handler = '\x14';
   pGVar7 = GItems::ms_gItemsSystem;
   if (GItems::ms_gItemsSystem == (GItems *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -3416,13 +3422,13 @@ gentity_s * __cdecl G_Items_Launch(gentity_s *param_1,Weapon *param_2,bool param
                        ASSERT_TYPE_ASSERT,"( ms_gItemsSystem )","%s");
   }
   (**(code **)(GItems::ms_gItemsSystem->_padding_ + 0x18))
-            (GItems::ms_gItemsSystem,pgVar10,pWVar12->worldModel);
-  (**(code **)(pGVar7->_padding_ + 0x28))(pGVar7,param_1,pgVar10);
-  (**(code **)(pGVar7->_padding_ + 0x10))(pGVar7,param_1);
-  *(undefined8 *)(pgVar10->flags).m_flags = 0;
-  (pgVar10->flags).m_flags[0] = (pgVar10->flags).m_flags[0] | 0x200;
+            (GItems::ms_gItemsSystem,ent,pWVar10->worldModel);
+  (**(code **)(pGVar7->_padding_ + 0x28))(pGVar7,ownerEnt,ent);
+  (**(code **)(pGVar7->_padding_ + 0x10))(pGVar7,ownerEnt);
+  *(undefined8 *)(ent->flags).m_flags = 0;
+  (ent->flags).m_flags[0] = (ent->flags).m_flags[0] | 0x200;
   pdVar5 = DCONST_DVARBOOL_g_dropWeaponLaunchCanDisablePhysicsOnInit;
-  if (!param_4) {
+  if (!doPhysicsOnInit) {
     if (DCONST_DVARBOOL_g_dropWeaponLaunchCanDisablePhysicsOnInit == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -3430,20 +3436,20 @@ gentity_s * __cdecl G_Items_Launch(gentity_s *param_1,Weapon *param_2,bool param
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_g_dropWeaponLaunchCanDisablePhysicsOnInit);
     if ((pdVar5->current).enabled != false) {
-      puVar1 = (pgVar10->flags).m_flags + 1;
+      puVar1 = (ent->flags).m_flags + 1;
       *puVar1 = *puVar1 | 1;
     }
   }
-  G_DObjUpdate(pgVar10,1);
+  G_DObjUpdate(ent,1);
   GameModeFlagContainer<enum_BgEntityFlagsCommon,enum_BgEntityFlagsSP,enum_BgEntityFlagsMP,64>::
-  ClearFlagInternal(&pgVar10->flags,ACTIVE,0x20);
-  pDVar13 = Com_GetServerDObjForEnt(pgVar10);
-  if (pDVar13 != (DObj *)0x0) {
-    BG_UpdateWeaponHidePartBitsForDObj(pDVar13,param_2,false,0);
-    BG_UpdatedWeaponBones(param_2,pDVar13,0);
+  ClearFlagInternal(&ent->flags,ACTIVE,0x20);
+  obj = Com_GetServerDObjForEnt(ent);
+  if (obj != (DObj *)0x0) {
+    BG_UpdateWeaponHidePartBitsForDObj(obj,item,false,0);
+    BG_UpdatedWeaponBones(item,obj,0);
   }
   Sys_ProfEndNamedEvent();
-  return pgVar10;
+  return ent;
 }
 
 
@@ -3455,12 +3461,12 @@ gentity_s * __cdecl G_Items_Launch(gentity_s *param_1,Weapon *param_2,bool param
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-bool __cdecl G_Items_CheckPenetration(Weapon *param_1,tmat43_t<vec3_t> *param_2)
+bool __cdecl G_Items_CheckPenetration(Weapon *r_weapon,tmat43_t<vec3_t> *penetrationTestMatrix)
 
 {
-  PhysicsAsset *pPVar1;
-  longlong lVar2;
-  float fVar3;
+  PhysicsAsset *physicsAsset;
+  longlong lVar1;
+  float fVar2;
   undefined1 auStackY_a8 [32];
   Physics_InstantiateShapeOverride local_68;
   vec4_t local_38;
@@ -3472,8 +3478,9 @@ bool __cdecl G_Items_CheckPenetration(Weapon *param_1,tmat43_t<vec3_t> *param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_utils.h",0x70,
                        ASSERT_TYPE_ASSERT,"( ms_gUtils )","%s");
   }
-  lVar2 = (**(code **)(GUtils::ms_gUtils->_padding_ + 0x70))(GUtils::ms_gUtils,param_1);
-  if ((lVar2 != 0) && (pPVar1 = *(PhysicsAsset **)(lVar2 + 0x270), pPVar1 != (PhysicsAsset *)0x0)) {
+  lVar1 = (**(code **)(GUtils::ms_gUtils->_padding_ + 0x70))(GUtils::ms_gUtils,r_weapon);
+  if ((lVar1 != 0) &&
+     (physicsAsset = *(PhysicsAsset **)(lVar1 + 0x270), physicsAsset != (PhysicsAsset *)0x0)) {
     local_68.shapeOverride = -1;
     local_68.customShape = (hknpShape *)0x0;
     local_68.physicsAssetAddendum = (PhysicsAsset *)0x0;
@@ -3482,10 +3489,11 @@ bool __cdecl G_Items_CheckPenetration(Weapon *param_1,tmat43_t<vec3_t> *param_2)
     local_68.overrideCenterOfMass = false;
     local_68.overrideTensor = false;
     local_68.shapeAddendum = -1;
-    Axis43ToQuat(param_2,&local_38);
-    fVar3 = Physics_GetInstantiatiationPenetrationDepthForAsset
-                      (PHYSICS_WORLD_ID_FIRST,pPVar1,param_2->m + 3,&local_38,&local_68,0x200);
-    if (0.0 < fVar3) {
+    Axis43ToQuat(penetrationTestMatrix,&local_38);
+    fVar2 = Physics_GetInstantiatiationPenetrationDepthForAsset
+                      (PHYSICS_WORLD_ID_FIRST,physicsAsset,penetrationTestMatrix->m + 3,&local_38,
+                       &local_68,0x200);
+    if (0.0 < fVar2) {
       Com_PrintWarning(0xf,
                        "Weapon %s dropped at (%.2f,%.2f,%.2f) would be penetrating collision by %.2f units - drop failed\n"
                       );
@@ -3529,7 +3537,7 @@ bool __cdecl G_Items_CheckPenetration(Weapon *param_1,tmat43_t<vec3_t> *param_2)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl G_Items_SetDefaultVelocity(gentity_s *param_1,gentity_s *param_2)
+void __cdecl G_Items_SetDefaultVelocity(gentity_s *droppingEnt,gentity_s *droppedEnt)
 
 {
   undefined1 auStackY_68 [32];
@@ -3538,7 +3546,7 @@ void __cdecl G_Items_SetDefaultVelocity(gentity_s *param_1,gentity_s *param_2)
   ulonglong local_10;
   
   local_10 = __security_cookie ^ (ulonglong)auStackY_68;
-  local_20.v[1] = (param_1->r).currentAngles.v[1];
+  local_20.v[1] = (droppingEnt->r).currentAngles.v[1];
   local_20.v[0] = 0.0;
   local_20.v[2] = 0.0;
   AngleVectors(&local_20,&local_30,(vec3_t *)0x0,(vec3_t *)0x0);
@@ -3548,14 +3556,14 @@ void __cdecl G_Items_SetDefaultVelocity(gentity_s *param_1,gentity_s *param_2)
                        ASSERT_TYPE_ASSERT,"( ms_gItemsSystem )","%s");
   }
   (**(code **)(GItems::ms_gItemsSystem->_padding_ + 8))(GItems::ms_gItemsSystem,&local_30);
-  (param_2->s).lerp.pos.trDelta.v[1] = local_30.v[1];
-  (param_2->s).lerp.pos.trDelta.v[2] = local_30.v[2];
-  (param_2->s).lerp.pos.trDelta.v[0] = local_30.v[0];
+  (droppedEnt->s).lerp.pos.trDelta.v[1] = local_30.v[1];
+  (droppedEnt->s).lerp.pos.trDelta.v[2] = local_30.v[2];
+  (droppedEnt->s).lerp.pos.trDelta.v[0] = local_30.v[0];
   if (((((uint)local_30.v[0] & 0x7f800000) != 0x7f800000) &&
       (((uint)local_30.v[1] & 0x7f800000) != 0x7f800000)) &&
      (((uint)local_30.v[2] & 0x7f800000) != 0x7f800000)) {
-    *(undefined4 *)&(param_2->s).lerp.pos = 6;
-    (param_2->s).lerp.pos.trTime = level.time;
+    *(undefined4 *)&(droppedEnt->s).lerp.pos = 6;
+    (droppedEnt->s).lerp.pos.trTime = level.time;
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -3599,7 +3607,7 @@ void __cdecl G_Items_SetDefaultVelocity(gentity_s *param_1,gentity_s *param_2)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl G_Items_SetDefaultState(gentity_s *param_1,gentity_s *param_2)
+void __cdecl G_Items_SetDefaultState(gentity_s *droppingEnt,gentity_s *droppedEnt)
 
 {
   float fVar1;
@@ -3612,15 +3620,15 @@ void __cdecl G_Items_SetDefaultState(gentity_s *param_1,gentity_s *param_2)
   
   local_20 = __security_cookie ^ (ulonglong)auStackY_98;
   Sys_ProfBeginNamedEvent(0xffff0000,"G_Items_SetDefaultState");
-  local_40.v[0] = (param_1->r).currentOrigin.v[0];
-  local_40.v[1] = (param_1->r).currentOrigin.v[1];
-  local_40.v[2] = (param_1->r).box.halfSize.v[2] + (param_1->r).currentOrigin.v[2];
-  local_50.v[1] = (param_1->r).currentAngles.v[1];
+  local_40.v[0] = (droppingEnt->r).currentOrigin.v[0];
+  local_40.v[1] = (droppingEnt->r).currentOrigin.v[1];
+  local_40.v[2] = (droppingEnt->r).box.halfSize.v[2] + (droppingEnt->r).currentOrigin.v[2];
+  local_50.v[1] = (droppingEnt->r).currentAngles.v[1];
   fVar1 = 0.0;
   local_50.v[0] = 0.0;
   local_50.v[2] = 0.0;
-  G_SetOriginAndAngle(param_2,&local_40,&local_50,true,true);
-  local_30.v[1] = (param_1->r).currentAngles.v[1];
+  G_SetOriginAndAngle(droppedEnt,&local_40,&local_50,true,true);
+  local_30.v[1] = (droppingEnt->r).currentAngles.v[1];
   local_30.v[0] = fVar1;
   local_30.v[2] = fVar1;
   AngleVectors(&local_30,&local_60,(vec3_t *)0x0,(vec3_t *)0x0);
@@ -3630,14 +3638,14 @@ void __cdecl G_Items_SetDefaultState(gentity_s *param_1,gentity_s *param_2)
                        ASSERT_TYPE_ASSERT,"( ms_gItemsSystem )","%s");
   }
   (**(code **)(GItems::ms_gItemsSystem->_padding_ + 8))(GItems::ms_gItemsSystem,&local_60);
-  (param_2->s).lerp.pos.trDelta.v[1] = local_60.v[1];
-  (param_2->s).lerp.pos.trDelta.v[2] = local_60.v[2];
-  (param_2->s).lerp.pos.trDelta.v[0] = local_60.v[0];
+  (droppedEnt->s).lerp.pos.trDelta.v[1] = local_60.v[1];
+  (droppedEnt->s).lerp.pos.trDelta.v[2] = local_60.v[2];
+  (droppedEnt->s).lerp.pos.trDelta.v[0] = local_60.v[0];
   if (((((uint)local_60.v[0] & 0x7f800000) != 0x7f800000) &&
       (((uint)local_60.v[1] & 0x7f800000) != 0x7f800000)) &&
      (((uint)local_60.v[2] & 0x7f800000) != 0x7f800000)) {
-    *(undefined4 *)&(param_2->s).lerp.pos = 6;
-    (param_2->s).lerp.pos.trTime = level.time;
+    *(undefined4 *)&(droppedEnt->s).lerp.pos = 6;
+    (droppedEnt->s).lerp.pos.trTime = level.time;
     Sys_ProfEndNamedEvent();
     return;
   }
@@ -3681,30 +3689,31 @@ void __cdecl G_Items_SetDefaultState(gentity_s *param_1,gentity_s *param_2)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-bool __cdecl G_Items_SetPhysicsVelocities(gentity_s *param_1,vec3_t *param_2,vec3_t *param_3)
+bool __cdecl
+G_Items_SetPhysicsVelocities(gentity_s *droppedEnt,vec3_t *velocity,vec3_t *angularVelocity)
 
 {
+  uint instanceId;
   uint uVar1;
-  uint uVar2;
-  hknpBodyId hVar3;
-  G_PhysicsObject *pGVar4;
+  hknpBodyId hVar2;
+  G_PhysicsObject *pGVar3;
   undefined4 extraout_var;
-  int iVar5;
+  int iVar4;
   undefined1 local_res20 [8];
   
-  pGVar4 = G_PhysicsObject_Get(param_1);
-  if (pGVar4 == (G_PhysicsObject *)0x0) {
+  pGVar3 = G_PhysicsObject_Get(droppedEnt);
+  if (pGVar3 == (G_PhysicsObject *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_items.cpp",0x5c8,
                        ASSERT_TYPE_ASSERT,"( physObject )","%s");
   }
-  uVar1 = *(uint *)((longlong)&pGVar4->_padding_ + 4);
-  if (uVar1 == 0xffffffff) {
+  instanceId = *(uint *)((longlong)&pGVar3->_padding_ + 4);
+  if (instanceId == 0xffffffff) {
     return false;
   }
-  uVar2 = Physics_GetNumRigidBodys(PHYSICS_WORLD_ID_FIRST,uVar1);
-  iVar5 = 0;
-  if (0 < (int)uVar2) {
+  uVar1 = Physics_GetNumRigidBodys(PHYSICS_WORLD_ID_FIRST,instanceId);
+  iVar4 = 0;
+  if (0 < (int)uVar1) {
     do {
       if (g_physicsInitialized == false) {
                     /* WARNING: Subroutine does not return */
@@ -3722,21 +3731,21 @@ bool __cdecl G_Items_SetPhysicsVelocities(gentity_s *param_1,vec3_t *param_2,vec
                            "%s\n\tPhysics: Trying to Get Rigid Body ID in server world %i when server worlds have not been set up"
                           );
       }
-      hVar3 = HavokPhysics_GetRigidBodyID((Physics_WorldId)local_res20,0,uVar1);
+      hVar2 = HavokPhysics_GetRigidBodyID((Physics_WorldId)local_res20,0,instanceId);
       Physics_SetRigidBodyVelocity
-                (PHYSICS_WORLD_ID_FIRST,*(uint *)CONCAT44(extraout_var,hVar3.m_serialAndIndex),
-                 param_2,param_3);
-      iVar5 = iVar5 + 1;
-    } while (iVar5 < (int)uVar2);
+                (PHYSICS_WORLD_ID_FIRST,*(uint *)CONCAT44(extraout_var,hVar2.m_serialAndIndex),
+                 velocity,angularVelocity);
+      iVar4 = iVar4 + 1;
+    } while (iVar4 < (int)uVar1);
   }
-  (param_1->s).lerp.pos.trTime = level.time;
-  *(int *)&(param_1->s).lerp.apos.field_0x4 = level.time;
-  (param_1->s).lerp.pos.trDelta.v[0] = param_2->v[0];
-  (param_1->s).lerp.pos.trDelta.v[1] = param_2->v[1];
-  (param_1->s).lerp.pos.trDelta.v[2] = param_2->v[2];
-  *(float *)&(param_1->s).lerp.apos.field_0x18 = param_3->v[0];
-  *(float *)&(param_1->s).lerp.apos.field_0x1c = param_3->v[1];
-  *(float *)&(param_1->s).lerp.apos.field_0x20 = param_3->v[2];
+  (droppedEnt->s).lerp.pos.trTime = level.time;
+  *(int *)&(droppedEnt->s).lerp.apos.field_0x4 = level.time;
+  (droppedEnt->s).lerp.pos.trDelta.v[0] = velocity->v[0];
+  (droppedEnt->s).lerp.pos.trDelta.v[1] = velocity->v[1];
+  (droppedEnt->s).lerp.pos.trDelta.v[2] = velocity->v[2];
+  *(float *)&(droppedEnt->s).lerp.apos.field_0x18 = angularVelocity->v[0];
+  *(float *)&(droppedEnt->s).lerp.apos.field_0x1c = angularVelocity->v[1];
+  *(float *)&(droppedEnt->s).lerp.apos.field_0x20 = angularVelocity->v[2];
   return true;
 }
 
@@ -3763,16 +3772,16 @@ bool __cdecl G_Items_SetPhysicsVelocities(gentity_s *param_1,vec3_t *param_2,vec
 
 void __cdecl
 G_Items_GetStateFromTag
-          (gentity_s *param_1,scr_string_t param_2,gentity_s *param_3,tmat43_t<vec3_t> *param_4,
-          bool param_5)
+          (gentity_s *droppingEnt,scr_string_t tag,gentity_s *droppedEnt,tmat43_t<vec3_t> *matrix,
+          bool canSkipTraceToTag)
 
 {
   float fVar1;
   short sVar2;
   dvar_t *pdVar3;
   int iVar4;
-  vec3_t *pvVar5;
-  Bounds *pBVar6;
+  vec3_t *end;
+  Bounds *bounds;
   undefined1 auStackY_108 [32];
   vec3_t local_c0;
   undefined1 local_b0 [24];
@@ -3780,17 +3789,17 @@ G_Items_GetStateFromTag
   ulonglong local_30;
   
   local_30 = __security_cookie ^ (ulonglong)auStackY_108;
-  if (param_1 == (gentity_s *)0x0) {
+  if (droppingEnt == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_items.cpp",0x5e8,
                        ASSERT_TYPE_ASSERT,"( droppingEnt )","%s");
   }
   Sys_ProfBeginNamedEvent(0xff808080,"G_Items_GetStateFromTag");
-  if (param_2 != 0) {
-    iVar4 = G_Utils_DObjGetWorldTagMatrix(param_1,param_2,param_4);
+  if (tag != 0) {
+    iVar4 = G_Utils_DObjGetWorldTagMatrix(droppingEnt,tag,matrix);
     pdVar3 = DCONST_DVARBOOL_g_dropWeaponLaunchTrace;
     if (iVar4 != 0) {
-      if (param_5) {
+      if (canSkipTraceToTag) {
         if (DCONST_DVARBOOL_g_dropWeaponLaunchTrace == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -3800,39 +3809,39 @@ G_Items_GetStateFromTag
         Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_g_dropWeaponLaunchTrace);
         if ((pdVar3->current).enabled == false) goto LAB_1412a117d;
       }
-      local_c0.v[0] = (param_1->r).box.midPoint.v[0] + (param_1->r).currentOrigin.v[0];
-      local_c0.v[1] = (param_1->r).box.midPoint.v[1] + (param_1->r).currentOrigin.v[1];
-      local_c0.v[2] = (param_1->r).box.midPoint.v[2] + (param_1->r).currentOrigin.v[2];
-      if (param_3 == (gentity_s *)0x0) {
+      local_c0.v[0] = (droppingEnt->r).box.midPoint.v[0] + (droppingEnt->r).currentOrigin.v[0];
+      local_c0.v[1] = (droppingEnt->r).box.midPoint.v[1] + (droppingEnt->r).currentOrigin.v[1];
+      local_c0.v[2] = (droppingEnt->r).box.midPoint.v[2] + (droppingEnt->r).currentOrigin.v[2];
+      if (droppedEnt == (gentity_s *)0x0) {
         local_b0._0_8_ = 0;
         local_b0._8_8_ = 0x3f80000000000000;
         local_b0._16_4_ = 1.0;
         local_b0._20_4_ = 1.0;
-        sVar2 = (param_1->s).number;
+        sVar2 = (droppingEnt->s).number;
         iVar4 = 0x491;
-        pBVar6 = (Bounds *)local_b0;
+        bounds = (Bounds *)local_b0;
       }
       else {
-        iVar4 = G_Items_ClipMask(param_3);
-        sVar2 = (param_1->s).number;
-        pBVar6 = &(param_3->r).box;
+        iVar4 = G_Items_ClipMask(droppedEnt);
+        sVar2 = (droppingEnt->s).number;
+        bounds = &(droppedEnt->r).box;
       }
-      pvVar5 = param_4->m + 3;
-      G_Main_TraceCapsule(&local_98,&local_c0,pvVar5,pBVar6,(int)sVar2,iVar4);
-      pvVar5->v[0] = (pvVar5->v[0] - local_c0.v[0]) * local_98.fraction + local_c0.v[0];
-      (param_4->_s_1).row3.v[1] =
-           ((param_4->_s_1).row3.v[1] - local_c0.v[1]) * local_98.fraction + local_c0.v[1];
-      (param_4->_s_1).row3.v[2] =
-           ((param_4->_s_1).row3.v[2] - local_c0.v[2]) * local_98.fraction + local_c0.v[2];
+      end = matrix->m + 3;
+      G_Main_TraceCapsule(&local_98,&local_c0,end,bounds,(int)sVar2,iVar4);
+      end->v[0] = (end->v[0] - local_c0.v[0]) * local_98.fraction + local_c0.v[0];
+      (matrix->_s_1).row3.v[1] =
+           ((matrix->_s_1).row3.v[1] - local_c0.v[1]) * local_98.fraction + local_c0.v[1];
+      (matrix->_s_1).row3.v[2] =
+           ((matrix->_s_1).row3.v[2] - local_c0.v[2]) * local_98.fraction + local_c0.v[2];
       goto LAB_1412a117d;
     }
   }
-  param_4->m[3].v[0] = (param_1->r).currentOrigin.v[0];
-  (param_4->_s_1).row3.v[1] = (param_1->r).currentOrigin.v[1];
-  fVar1 = (param_1->r).currentOrigin.v[2];
-  (param_4->_s_1).row3.v[2] = fVar1;
-  (param_4->_s_1).row3.v[2] = fVar1 + (param_1->r).box.halfSize.v[2];
-  AnglesToAxis(&(param_1->r).currentAngles,(tmat33_t<vec3_t> *)param_4);
+  matrix->m[3].v[0] = (droppingEnt->r).currentOrigin.v[0];
+  (matrix->_s_1).row3.v[1] = (droppingEnt->r).currentOrigin.v[1];
+  fVar1 = (droppingEnt->r).currentOrigin.v[2];
+  (matrix->_s_1).row3.v[2] = fVar1;
+  (matrix->_s_1).row3.v[2] = fVar1 + (droppingEnt->r).box.halfSize.v[2];
+  AnglesToAxis(&(droppingEnt->r).currentAngles,(tmat33_t<vec3_t> *)matrix);
 LAB_1412a117d:
   Sys_ProfEndNamedEvent();
   return;
@@ -3871,7 +3880,8 @@ LAB_1412a117d:
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
 void __cdecl
-G_Items_SetStateFromTag(gentity_s *param_1,scr_string_t param_2,gentity_s *param_3,bool param_4)
+G_Items_SetStateFromTag
+          (gentity_s *droppingEnt,scr_string_t tag,gentity_s *droppedEnt,bool canSkipTraceToTag)
 
 {
   undefined1 auStack_a8 [32];
@@ -3881,11 +3891,12 @@ G_Items_SetStateFromTag(gentity_s *param_1,scr_string_t param_2,gentity_s *param
   
   local_28 = __security_cookie ^ (ulonglong)auStack_a8;
   Sys_ProfBeginNamedEvent(0xff808080,"G_Items_SetStateFromTag");
-  G_Items_GetStateFromTag(param_1,param_2,param_3,(tmat43_t<vec3_t> *)local_60,param_4);
+  G_Items_GetStateFromTag(droppingEnt,tag,droppedEnt,(tmat43_t<vec3_t> *)local_60,canSkipTraceToTag)
+  ;
   AxisToAngles((tmat33_t<vec3_t> *)local_60,&local_70);
-  G_SetOriginAndAngle(param_3,(vec3_t *)(local_60 + 0x24),&local_70,true,true);
-  *(undefined4 *)&(param_3->s).lerp.pos = 6;
-  (param_3->s).lerp.pos.trTime = level.time;
+  G_SetOriginAndAngle(droppedEnt,(vec3_t *)(local_60 + 0x24),&local_70,true,true);
+  *(undefined4 *)&(droppedEnt->s).lerp.pos = 6;
+  (droppedEnt->s).lerp.pos.trTime = level.time;
   Sys_ProfEndNamedEvent();
   return;
 }
@@ -3925,19 +3936,19 @@ G_Items_SetStateFromTag(gentity_s *param_1,scr_string_t param_2,gentity_s *param
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl G_Items_SetItemPhysics(gentity_s *param_1,gentity_s *param_2)
+void __cdecl G_Items_SetItemPhysics(gentity_s *owner,gentity_s *itemEnt)
 
 {
-  uint uVar1;
-  int iVar2;
-  uint uVar3;
-  hknpBodyId hVar4;
-  playerState_s *ppVar5;
-  G_PhysicsObject *pGVar6;
+  uint instanceId;
+  int iVar1;
+  uint uVar2;
+  hknpBodyId hVar3;
+  playerState_s *ps;
+  G_PhysicsObject *pGVar4;
   undefined4 extraout_var;
+  float fVar5;
+  float fVar6;
   float fVar7;
-  float fVar8;
-  float fVar9;
   undefined1 auStackY_e8 [32];
   undefined1 local_a8 [8];
   gentity_s *local_a0;
@@ -3948,50 +3959,50 @@ void __cdecl G_Items_SetItemPhysics(gentity_s *param_1,gentity_s *param_2)
   
   local_98 = 0xfffffffffffffffe;
   local_68 = __security_cookie ^ (ulonglong)auStackY_e8;
-  local_a0 = param_2;
-  if (param_1 == (gentity_s *)0x0) {
+  local_a0 = itemEnt;
+  if (owner == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_items.cpp",0x61e,
                        ASSERT_TYPE_ASSERT,"( owner )","%s");
   }
-  if (param_2 == (gentity_s *)0x0) {
+  if (itemEnt == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_items.cpp",0x61f,
                        ASSERT_TYPE_ASSERT,"( itemEnt )","%s");
   }
   Sys_ProfBeginNamedEvent(0xff808080,"G_Items_SetItemPhysics");
-  ppVar5 = G_GetEntityPlayerStateConst(param_1);
-  if (ppVar5 == (playerState_s *)0x0) {
+  ps = G_GetEntityPlayerStateConst(owner);
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_items.cpp",0x624,
                        ASSERT_TYPE_ASSERT,"( ps )","%s");
   }
-  iVar2 = GMovingPlatformEntityTracking::DropItem(&param_2->movingPlatformTrack,ppVar5);
-  if (iVar2 == 0) {
-    G_Items_EnablePhysics(param_2);
-    fVar7 = G_flrand(0.8,1.1);
-    local_90.v[0] = fVar7 * (ppVar5->velocity).v[0];
-    local_90.v[1] = fVar7 * (ppVar5->velocity).v[1];
-    local_90.v[2] = fVar7 * (ppVar5->velocity).v[2];
+  iVar1 = GMovingPlatformEntityTracking::DropItem(&itemEnt->movingPlatformTrack,ps);
+  if (iVar1 == 0) {
+    G_Items_EnablePhysics(itemEnt);
+    fVar5 = G_flrand(0.8,1.1);
+    local_90.v[0] = fVar5 * (ps->velocity).v[0];
+    local_90.v[1] = fVar5 * (ps->velocity).v[1];
+    local_90.v[2] = fVar5 * (ps->velocity).v[2];
+    fVar5 = G_crandom();
+    fVar5 = fVar5 * 10.0;
+    fVar6 = G_crandom();
+    fVar6 = fVar6 * 10.0;
     fVar7 = G_crandom();
-    fVar7 = fVar7 * 10.0;
-    fVar8 = G_crandom();
-    fVar8 = fVar8 * 10.0;
-    fVar9 = G_crandom();
-    local_80[0]._0_4_ = fVar9 * 10.0;
-    local_80[0]._4_4_ = fVar8;
-    local_80[0]._8_4_ = fVar7;
-    pGVar6 = G_PhysicsObject_Get(param_2);
-    if (pGVar6 == (G_PhysicsObject *)0x0) {
+    local_80[0]._0_4_ = fVar7 * 10.0;
+    local_80[0]._4_4_ = fVar6;
+    local_80[0]._8_4_ = fVar5;
+    pGVar4 = G_PhysicsObject_Get(itemEnt);
+    if (pGVar4 == (G_PhysicsObject *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_items.cpp",0x5c8,
                          ASSERT_TYPE_ASSERT,"( physObject )","%s");
     }
-    uVar1 = *(uint *)((longlong)&pGVar6->_padding_ + 4);
-    if (uVar1 != 0xffffffff) {
-      uVar3 = Physics_GetNumRigidBodys(PHYSICS_WORLD_ID_FIRST,uVar1);
-      iVar2 = 0;
-      if (0 < (int)uVar3) {
+    instanceId = *(uint *)((longlong)&pGVar4->_padding_ + 4);
+    if (instanceId != 0xffffffff) {
+      uVar2 = Physics_GetNumRigidBodys(PHYSICS_WORLD_ID_FIRST,instanceId);
+      iVar1 = 0;
+      if (0 < (int)uVar2) {
         do {
           if (g_physicsInitialized == false) {
                     /* WARNING: Subroutine does not return */
@@ -4009,22 +4020,22 @@ void __cdecl G_Items_SetItemPhysics(gentity_s *param_1,gentity_s *param_2)
                                "%s\n\tPhysics: Trying to Get Rigid Body ID in server world %i when server worlds have not been set up"
                               );
           }
-          hVar4 = HavokPhysics_GetRigidBodyID((Physics_WorldId)local_a8,0,uVar1);
+          hVar3 = HavokPhysics_GetRigidBodyID((Physics_WorldId)local_a8,0,instanceId);
           Physics_SetRigidBodyVelocity
-                    (PHYSICS_WORLD_ID_FIRST,*(uint *)CONCAT44(extraout_var,hVar4.m_serialAndIndex),
+                    (PHYSICS_WORLD_ID_FIRST,*(uint *)CONCAT44(extraout_var,hVar3.m_serialAndIndex),
                      &local_90,local_80);
-          iVar2 = iVar2 + 1;
-          param_2 = local_a0;
-        } while (iVar2 < (int)uVar3);
+          iVar1 = iVar1 + 1;
+          itemEnt = local_a0;
+        } while (iVar1 < (int)uVar2);
       }
-      (param_2->s).lerp.pos.trTime = level.time;
-      *(int *)&(param_2->s).lerp.apos.field_0x4 = level.time;
-      (param_2->s).lerp.pos.trDelta.v[0] = local_90.v[0];
-      (param_2->s).lerp.pos.trDelta.v[1] = local_90.v[1];
-      (param_2->s).lerp.pos.trDelta.v[2] = local_90.v[2];
-      *(undefined4 *)&(param_2->s).lerp.apos.field_0x18 = local_80[0].v[0];
-      *(undefined4 *)&(param_2->s).lerp.apos.field_0x1c = local_80[0].v[1];
-      *(undefined4 *)&(param_2->s).lerp.apos.field_0x20 = local_80[0].v[2];
+      (itemEnt->s).lerp.pos.trTime = level.time;
+      *(int *)&(itemEnt->s).lerp.apos.field_0x4 = level.time;
+      (itemEnt->s).lerp.pos.trDelta.v[0] = local_90.v[0];
+      (itemEnt->s).lerp.pos.trDelta.v[1] = local_90.v[1];
+      (itemEnt->s).lerp.pos.trDelta.v[2] = local_90.v[2];
+      *(undefined4 *)&(itemEnt->s).lerp.apos.field_0x18 = local_80[0].v[0];
+      *(undefined4 *)&(itemEnt->s).lerp.apos.field_0x1c = local_80[0].v[1];
+      *(undefined4 *)&(itemEnt->s).lerp.apos.field_0x20 = local_80[0].v[2];
     }
   }
   Sys_ProfEndNamedEvent();
@@ -4051,35 +4062,36 @@ void __cdecl G_Items_SetItemPhysics(gentity_s *param_1,gentity_s *param_2)
 
 gentity_s * __cdecl
 G_Items_DropScavengerBag
-          (gentity_s *param_1,Weapon *param_2,bool param_3,bool param_4,tmat43_t<vec3_t> *param_5)
+          (gentity_s *ent,Weapon *r_weapon,bool doPhysicsOnInit,bool checkForPenetration,
+          tmat43_t<vec3_t> *penetrationTestMatrix)
 
 {
   bool bVar1;
-  gentity_s *pgVar2;
+  gentity_s *bagEnt;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_items.cpp",0x639,
                        ASSERT_TYPE_ASSERT,"( ent )","%s");
   }
   Sys_ProfBeginNamedEvent(0xff808080,"G_Items_DropScavengerBag");
-  if (param_4) {
-    bVar1 = G_Items_CheckPenetration(param_2,param_5);
+  if (checkForPenetration) {
+    bVar1 = G_Items_CheckPenetration(r_weapon,penetrationTestMatrix);
     if (bVar1) {
-      pgVar2 = (gentity_s *)0x0;
+      bagEnt = (gentity_s *)0x0;
       goto LAB_14129e74a;
     }
   }
-  pgVar2 = G_Items_Launch(param_1,param_2,true,param_3);
-  if (pgVar2 == (gentity_s *)0x0) {
+  bagEnt = G_Items_Launch(ent,r_weapon,true,doPhysicsOnInit);
+  if (bagEnt == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_items.cpp",0x646,
                        ASSERT_TYPE_ASSERT,"( droppedItemEnt )","%s");
   }
-  G_Items_UpdateScavengerBagVisibility(pgVar2);
+  G_Items_UpdateScavengerBagVisibility(bagEnt);
 LAB_14129e74a:
   Sys_ProfEndNamedEvent();
-  return pgVar2;
+  return bagEnt;
 }
 
 
@@ -4101,24 +4113,26 @@ LAB_14129e74a:
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 int __cdecl
-G_Items_GetNonClipAmmoToTransferToWeaponEntity(gentity_s *param_1,Weapon *param_2,bool param_3)
+G_Items_GetNonClipAmmoToTransferToWeaponEntity
+          (gentity_s *player,Weapon *transferWeapon,bool isAlternate)
 
 {
   int iVar1;
   int iVar2;
   int iVar3;
-  playerState_s *ppVar4;
-  GWeaponMap *pGVar5;
+  playerState_s *ps;
+  GWeaponMap *weaponMap;
   
-  ppVar4 = G_GetEntityPlayerStateConst(param_1);
-  if (ppVar4 == (playerState_s *)0x0) {
+  ps = G_GetEntityPlayerStateConst(player);
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_items.cpp",0x654,
                        ASSERT_TYPE_ASSERT,"( ps )","%s");
   }
-  pGVar5 = GWeaponMap::GetInstance();
-  iVar1 = BG_GetAmmoPlayerMax((BgWeaponMap *)pGVar5,ppVar4,param_2,param_3,param_2);
-  iVar2 = BG_GetAmmoNotInClip(ppVar4,param_2,param_3);
+  weaponMap = GWeaponMap::GetInstance();
+  iVar1 = BG_GetAmmoPlayerMax((BgWeaponMap *)weaponMap,ps,transferWeapon,isAlternate,transferWeapon)
+  ;
+  iVar2 = BG_GetAmmoNotInClip(ps,transferWeapon,isAlternate);
   iVar3 = 0;
   if (-1 < iVar2 - iVar1) {
     iVar3 = iVar2 - iVar1;
@@ -4130,13 +4144,13 @@ G_Items_GetNonClipAmmoToTransferToWeaponEntity(gentity_s *param_1,Weapon *param_
 // 1412A3E60  G_Items_ShouldDropUnderbarrelAmmo  (game/g_items.cpp:1632)
 // global DVARBOOL_killswitch_drop_ammo_fix_enabled 150a51040 HighGlobal dvar_t * (8)
 
-bool __cdecl G_Items_ShouldDropUnderbarrelAmmo(Weapon *param_1)
+bool __cdecl G_Items_ShouldDropUnderbarrelAmmo(Weapon *weapon)
 
 {
   dvar_t *pdVar1;
   bool bVar2;
   
-  bVar2 = BG_HasUnderbarrelAmmo(param_1);
+  bVar2 = BG_HasUnderbarrelAmmo(weapon);
   if (!bVar2) {
     return false;
   }
@@ -4149,7 +4163,7 @@ bool __cdecl G_Items_ShouldDropUnderbarrelAmmo(Weapon *param_1)
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARBOOL_killswitch_drop_ammo_fix_enabled);
-    if (((pdVar1->current).enabled != false) && (bVar2 = BG_AltSharesAmmo(param_1), bVar2)) {
+    if (((pdVar1->current).enabled != false) && (bVar2 = BG_AltSharesAmmo(weapon), bVar2)) {
       return false;
     }
   }
@@ -4177,7 +4191,7 @@ bool __cdecl G_Items_ShouldDropUnderbarrelAmmo(Weapon *param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __cdecl
-G_Items_TransferPlayerAmmoToWeaponEntity(gentity_s *param_1,gentity_s *param_2,Weapon *param_3)
+G_Items_TransferPlayerAmmoToWeaponEntity(gentity_s *player,gentity_s *weaponEnt,Weapon *weapon)
 
 {
   undefined8 uVar1;
@@ -4186,67 +4200,68 @@ G_Items_TransferPlayerAmmoToWeaponEntity(gentity_s *param_1,gentity_s *param_2,W
   uchar *puVar4;
   bool bVar5;
   int iVar6;
-  playerState_s *ppVar7;
-  GWeaponMap *pGVar8;
+  playerState_s *ps;
+  GWeaponMap *weaponMap;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (player == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_items.cpp",0x679,
                        ASSERT_TYPE_ASSERT,"( player )","%s");
   }
-  if (param_2 == (gentity_s *)0x0) {
+  if (weaponEnt == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_items.cpp",0x67a,
                        ASSERT_TYPE_ASSERT,"( weaponEnt )","%s");
   }
-  if (param_3->weaponIdx == 0) {
+  if (weapon->weaponIdx == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_items.cpp",0x67b,
                        ASSERT_TYPE_ASSERT,"( weapon.weaponIdx != 0 )","%s");
   }
-  ppVar7 = G_GetEntityPlayerState(param_1);
-  if (ppVar7 == (playerState_s *)0x0) {
+  ps = G_GetEntityPlayerState(player);
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_items.cpp",0x67e,
                        ASSERT_TYPE_ASSERT,"( ps )","%s");
   }
-  iVar6 = G_Items_GetNonClipAmmoToTransferToWeaponEntity(param_1,param_3,false);
-  uVar1 = *(undefined8 *)(param_3->stickerIndices + 3);
-  uVar2 = *(undefined8 *)(param_3->weaponAttachments + 2);
-  uVar3 = *(undefined8 *)(param_3->weaponAttachments + 10);
-  *(undefined8 *)((longlong)&param_2->c + 0xc) = *(undefined8 *)param_3;
-  *(undefined8 *)((longlong)&param_2->c + 0x14) = uVar1;
-  *(undefined8 *)((longlong)&param_2->c + 0x1c) = uVar2;
-  *(undefined8 *)((longlong)&param_2->c + 0x24) = uVar3;
-  uVar1 = *(undefined8 *)(param_3->attachmentVariationIndices + 0xd);
-  *(undefined8 *)((longlong)&param_2->c + 0x2c) =
-       *(undefined8 *)(param_3->attachmentVariationIndices + 5);
-  *(undefined8 *)((longlong)&param_2->c + 0x34) = uVar1;
-  *(undefined8 *)((longlong)&param_2->c + 0x3c) =
-       *(undefined8 *)(param_3->attachmentVariationIndices + 0x15);
-  (param_2->c).mover.angle.pos1.v[2] = *(float *)&param_3->weaponCamo;
-  (param_2->c).item[0].ammoCount = iVar6;
-  pGVar8 = GWeaponMap::GetInstance();
-  iVar6 = BG_PlayerDualWieldingWeapon((BgWeaponMap *)pGVar8,ppVar7,param_3);
-  (param_2->c).item[0].dualWieldItem = iVar6 != 0;
-  iVar6 = BG_GetAmmoInClip(ppVar7,param_3,false,WEAPON_HAND_DEFAULT);
-  (param_2->c).item[0].clipAmmoCount[0] = iVar6;
-  if ((param_2->c).item[0].dualWieldItem == false) {
+  iVar6 = G_Items_GetNonClipAmmoToTransferToWeaponEntity(player,weapon,false);
+  uVar1 = *(undefined8 *)(weapon->stickerIndices + 3);
+  uVar2 = *(undefined8 *)(weapon->weaponAttachments + 2);
+  uVar3 = *(undefined8 *)(weapon->weaponAttachments + 10);
+  *(undefined8 *)((longlong)&weaponEnt->c + 0xc) = *(undefined8 *)weapon;
+  *(undefined8 *)((longlong)&weaponEnt->c + 0x14) = uVar1;
+  *(undefined8 *)((longlong)&weaponEnt->c + 0x1c) = uVar2;
+  *(undefined8 *)((longlong)&weaponEnt->c + 0x24) = uVar3;
+  uVar1 = *(undefined8 *)(weapon->attachmentVariationIndices + 0xd);
+  *(undefined8 *)((longlong)&weaponEnt->c + 0x2c) =
+       *(undefined8 *)(weapon->attachmentVariationIndices + 5);
+  *(undefined8 *)((longlong)&weaponEnt->c + 0x34) = uVar1;
+  *(undefined8 *)((longlong)&weaponEnt->c + 0x3c) =
+       *(undefined8 *)(weapon->attachmentVariationIndices + 0x15);
+  (weaponEnt->c).mover.angle.pos1.v[2] = *(float *)&weapon->weaponCamo;
+  (weaponEnt->c).item[0].ammoCount = iVar6;
+  weaponMap = GWeaponMap::GetInstance();
+  iVar6 = BG_PlayerDualWieldingWeapon((BgWeaponMap *)weaponMap,ps,weapon);
+  (weaponEnt->c).item[0].dualWieldItem = iVar6 != 0;
+  iVar6 = BG_GetAmmoInClip(ps,weapon,false,WEAPON_HAND_DEFAULT);
+  (weaponEnt->c).item[0].clipAmmoCount[0] = iVar6;
+  if ((weaponEnt->c).item[0].dualWieldItem == false) {
     iVar6 = 0;
   }
   else {
-    iVar6 = BG_GetAmmoInClip(ppVar7,param_3,false,WEAPON_HAND_LEFT);
+    iVar6 = BG_GetAmmoInClip(ps,weapon,false,WEAPON_HAND_LEFT);
   }
-  (param_2->c).item[0].clipAmmoCount[1] = iVar6;
+  (weaponEnt->c).item[0].clipAmmoCount[1] = iVar6;
   if (GItems::ms_gItemsSystem == (GItems *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_items.h",0x4c,
                        ASSERT_TYPE_ASSERT,"( ms_gItemsSystem )","%s");
   }
-  (**(code **)(GItems::ms_gItemsSystem->_padding_ + 0x28))(GItems::ms_gItemsSystem,param_1,param_2);
-  *(undefined8 *)((longlong)&param_2->c + 0x5c) = 0;
-  *(undefined8 *)((longlong)&param_2->c + 100) = 0;
-  puVar4 = (uchar *)((longlong)&param_2->c + 0x6c);
+  (**(code **)(GItems::ms_gItemsSystem->_padding_ + 0x28))(GItems::ms_gItemsSystem,player,weaponEnt)
+  ;
+  *(undefined8 *)((longlong)&weaponEnt->c + 0x5c) = 0;
+  *(undefined8 *)((longlong)&weaponEnt->c + 100) = 0;
+  puVar4 = (uchar *)((longlong)&weaponEnt->c + 0x6c);
   puVar4[0] = '\0';
   puVar4[1] = '\0';
   puVar4[2] = '\0';
@@ -4255,8 +4270,8 @@ G_Items_TransferPlayerAmmoToWeaponEntity(gentity_s *param_1,gentity_s *param_2,W
   puVar4[5] = '\0';
   puVar4[6] = '\0';
   puVar4[7] = '\0';
-  *(undefined8 *)((longlong)&param_2->c + 0x74) = 0;
-  puVar4 = (uchar *)((longlong)&param_2->c + 0x7c);
+  *(undefined8 *)((longlong)&weaponEnt->c + 0x74) = 0;
+  puVar4 = (uchar *)((longlong)&weaponEnt->c + 0x7c);
   puVar4[0] = '\0';
   puVar4[1] = '\0';
   puVar4[2] = '\0';
@@ -4265,7 +4280,7 @@ G_Items_TransferPlayerAmmoToWeaponEntity(gentity_s *param_1,gentity_s *param_2,W
   puVar4[5] = '\0';
   puVar4[6] = '\0';
   puVar4[7] = '\0';
-  puVar4 = (uchar *)((longlong)&param_2->c + 0x84);
+  puVar4 = (uchar *)((longlong)&weaponEnt->c + 0x84);
   puVar4[0] = '\0';
   puVar4[1] = '\0';
   puVar4[2] = '\0';
@@ -4274,30 +4289,30 @@ G_Items_TransferPlayerAmmoToWeaponEntity(gentity_s *param_1,gentity_s *param_2,W
   puVar4[5] = '\0';
   puVar4[6] = '\0';
   puVar4[7] = '\0';
-  *(undefined8 *)((longlong)&param_2->c + 0x8c) = 0;
-  *(undefined4 *)((longlong)&param_2->c + 0x94) = 0;
-  bVar5 = G_Items_ShouldDropUnderbarrelAmmo(param_3);
+  *(undefined8 *)((longlong)&weaponEnt->c + 0x8c) = 0;
+  *(undefined4 *)((longlong)&weaponEnt->c + 0x94) = 0;
+  bVar5 = G_Items_ShouldDropUnderbarrelAmmo(weapon);
   if (bVar5) {
-    iVar6 = G_Items_GetNonClipAmmoToTransferToWeaponEntity(param_1,param_3,true);
-    uVar1 = *(undefined8 *)(param_3->stickerIndices + 3);
-    uVar2 = *(undefined8 *)(param_3->weaponAttachments + 2);
-    uVar3 = *(undefined8 *)(param_3->weaponAttachments + 10);
-    *(undefined8 *)((longlong)&param_2->c + 0x5c) = *(undefined8 *)param_3;
-    *(undefined8 *)((longlong)&param_2->c + 100) = uVar1;
-    *(undefined8 *)((longlong)&param_2->c + 0x6c) = uVar2;
-    *(undefined8 *)((longlong)&param_2->c + 0x74) = uVar3;
-    uVar1 = *(undefined8 *)(param_3->attachmentVariationIndices + 0xd);
-    *(undefined8 *)((longlong)&param_2->c + 0x7c) =
-         *(undefined8 *)(param_3->attachmentVariationIndices + 5);
-    *(undefined8 *)((longlong)&param_2->c + 0x84) = uVar1;
-    *(undefined8 *)((longlong)&param_2->c + 0x8c) =
-         *(undefined8 *)(param_3->attachmentVariationIndices + 0x15);
-    *(undefined4 *)((longlong)&param_2->c + 0x94) = *(undefined4 *)&param_3->weaponCamo;
-    (param_2->c).item[1].ammoCount = iVar6;
-    (param_2->c).item[1].dualWieldItem = false;
-    iVar6 = BG_GetAmmoInClip(ppVar7,param_3,true,WEAPON_HAND_DEFAULT);
-    (param_2->c).item[1].clipAmmoCount[0] = iVar6;
-    (param_2->c).item[1].clipAmmoCount[1] = 0;
+    iVar6 = G_Items_GetNonClipAmmoToTransferToWeaponEntity(player,weapon,true);
+    uVar1 = *(undefined8 *)(weapon->stickerIndices + 3);
+    uVar2 = *(undefined8 *)(weapon->weaponAttachments + 2);
+    uVar3 = *(undefined8 *)(weapon->weaponAttachments + 10);
+    *(undefined8 *)((longlong)&weaponEnt->c + 0x5c) = *(undefined8 *)weapon;
+    *(undefined8 *)((longlong)&weaponEnt->c + 100) = uVar1;
+    *(undefined8 *)((longlong)&weaponEnt->c + 0x6c) = uVar2;
+    *(undefined8 *)((longlong)&weaponEnt->c + 0x74) = uVar3;
+    uVar1 = *(undefined8 *)(weapon->attachmentVariationIndices + 0xd);
+    *(undefined8 *)((longlong)&weaponEnt->c + 0x7c) =
+         *(undefined8 *)(weapon->attachmentVariationIndices + 5);
+    *(undefined8 *)((longlong)&weaponEnt->c + 0x84) = uVar1;
+    *(undefined8 *)((longlong)&weaponEnt->c + 0x8c) =
+         *(undefined8 *)(weapon->attachmentVariationIndices + 0x15);
+    *(undefined4 *)((longlong)&weaponEnt->c + 0x94) = *(undefined4 *)&weapon->weaponCamo;
+    (weaponEnt->c).item[1].ammoCount = iVar6;
+    (weaponEnt->c).item[1].dualWieldItem = false;
+    iVar6 = BG_GetAmmoInClip(ps,weapon,true,WEAPON_HAND_DEFAULT);
+    (weaponEnt->c).item[1].clipAmmoCount[0] = iVar6;
+    (weaponEnt->c).item[1].clipAmmoCount[1] = 0;
   }
   return;
 }
@@ -4336,7 +4351,7 @@ G_Items_TransferPlayerAmmoToWeaponEntity(gentity_s *param_1,gentity_s *param_2,W
 
 int __cdecl
 G_Items_TransferRandomAmmoToWeaponEntityState
-          (gentity_s *param_1,gentity_s *param_2,Weapon *param_3,bool param_4)
+          (gentity_s *entity,gentity_s *weaponEnt,Weapon *weapon,bool isAlternate)
 
 {
   undefined8 *puVar1;
@@ -4364,9 +4379,9 @@ G_Items_TransferRandomAmmoToWeaponEntityState
   longlong local_68;
   
   lVar16 = 0;
-  uVar14 = (ulonglong)param_4;
+  uVar14 = (ulonglong)isAlternate;
   lVar18 = uVar14 * 0x50;
-  puVar6 = (&param_2->flags)[uVar14 * 10 + 5].m_flags;
+  puVar6 = (&weaponEnt->flags)[uVar14 * 10 + 5].m_flags;
   *(undefined8 *)(puVar6 + 1) = 0;
   *(undefined8 *)(puVar6 + 3) = 0;
   puVar5 = (uchar *)(puVar6 + 5);
@@ -4379,32 +4394,32 @@ G_Items_TransferRandomAmmoToWeaponEntityState
   puVar5[6] = '\0';
   puVar5[7] = '\0';
   *(undefined8 *)(puVar6 + 7) = 0;
-  *(undefined1 (*) [16])((&param_2->flags)[uVar14 * 10 + 9].m_flags + 1) =
+  *(undefined1 (*) [16])((&weaponEnt->flags)[uVar14 * 10 + 9].m_flags + 1) =
        (undefined1  [16])NULL_WEAPON.attachmentVariationIndices._5_16_;
-  *(undefined8 *)((&param_2->flags)[uVar14 * 10 + 0xb].m_flags + 1) = 0;
-  *(undefined4 *)((longlong)&param_2->hint + lVar18 + -0x5c) = 0;
-  *(undefined8 *)(&param_2->flags)[uVar14 * 10 + 4].m_flags = 0;
+  *(undefined8 *)((&weaponEnt->flags)[uVar14 * 10 + 0xb].m_flags + 1) = 0;
+  *(undefined4 *)((longlong)&weaponEnt->hint + lVar18 + -0x5c) = 0;
+  *(undefined8 *)(&weaponEnt->flags)[uVar14 * 10 + 4].m_flags = 0;
   iVar10 = 0;
-  (&param_2->flags)[uVar14 * 10 + 5].m_flags[0] = 0;
-  if (param_3->weaponIdx != 0) {
+  (&weaponEnt->flags)[uVar14 * 10 + 5].m_flags[0] = 0;
+  if (weapon->weaponIdx != 0) {
     local_68 = lVar18;
-    pWVar12 = BG_WeaponDef(param_3,param_4);
-    pWVar13 = BG_WeaponCompleteDef(param_3,param_4);
+    pWVar12 = BG_WeaponDef(weapon,isAlternate);
+    pWVar13 = BG_WeaponCompleteDef(weapon,isAlternate);
     if (GItems::ms_gItemsSystem == (GItems *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_items.h",0x4c,
                          ASSERT_TYPE_ASSERT,"( ms_gItemsSystem )","%s");
     }
     (**(code **)(GItems::ms_gItemsSystem->_padding_ + 0x20))
-              (GItems::ms_gItemsSystem,param_1,param_2,param_3,param_4);
+              (GItems::ms_gItemsSystem,entity,weaponEnt,weapon,isAlternate);
     iVar17 = 0;
-    if ((!param_4) ||
-       ((bVar7 = G_Items_ShouldDropUnderbarrelAmmo(param_3), bVar7 &&
+    if ((!isAlternate) ||
+       ((bVar7 = G_Items_ShouldDropUnderbarrelAmmo(weapon), bVar7 &&
         (pWVar12->iSharedAmmoCapIndex < 0)))) {
       if ((pWVar12->dualWieldType == DUAL_WIELD_TYPE_DEFAULT) &&
          ((iVar8 = BG_OneHandedViewModelAnimsValid(pWVar12), iVar8 != 0 &&
-          ((param_2->spawnflags & 4) != 0)))) {
-        *(undefined1 *)((longlong)&param_2->hint + lVar18 + -0x58) = 1;
+          ((weaponEnt->spawnflags & 4) != 0)))) {
+        *(undefined1 *)((longlong)&weaponEnt->hint + lVar18 + -0x58) = 1;
       }
       iVar8 = pWVar13->ammoDropStockMax;
       iVar9 = pWVar12->ammoDropStockMin;
@@ -4424,19 +4439,19 @@ G_Items_TransferRandomAmmoToWeaponEntityState
         iVar8 = iVar8 + iVar9 % ((iVar15 - iVar8) + 1);
         if (0 < iVar8) {
           fVar19 = 0.01;
-          uVar14 = (ulonglong)(*(char *)((longlong)&param_2->hint + lVar18 + -0x58) != '\0');
+          uVar14 = (ulonglong)(*(char *)((longlong)&weaponEnt->hint + lVar18 + -0x58) != '\0');
           fVar20 = 0.5;
           local_78[0] = 0;
           local_78[1] = 0;
           local_70 = uVar14;
           do {
-            iVar10 = BG_GetClipSize((playerState_s *)0x0,param_3,false);
+            iVar10 = BG_GetClipSize((playerState_s *)0x0,weapon,false);
             if (iVar10 < 0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_items.cpp",0x6ab,
                                  ASSERT_TYPE_ASSERT,"( clipsize >= 0 )","%s");
             }
-            pWVar12 = BG_WeaponDef(param_3,false);
+            pWVar12 = BG_WeaponDef(weapon,false);
             if (iVar10 == 1) {
               iVar10 = 1;
             }
@@ -4464,26 +4479,26 @@ G_Items_TransferRandomAmmoToWeaponEntityState
           iVar10 = local_78[1];
         }
       }
-      uVar2 = *(undefined8 *)(param_3->stickerIndices + 3);
-      uVar3 = *(undefined8 *)(param_3->weaponAttachments + 2);
-      uVar4 = *(undefined8 *)(param_3->weaponAttachments + 10);
-      puVar1 = (undefined8 *)((longlong)(&param_2->flags + 5) + lVar18 + 4);
-      *puVar1 = *(undefined8 *)param_3;
+      uVar2 = *(undefined8 *)(weapon->stickerIndices + 3);
+      uVar3 = *(undefined8 *)(weapon->weaponAttachments + 2);
+      uVar4 = *(undefined8 *)(weapon->weaponAttachments + 10);
+      puVar1 = (undefined8 *)((longlong)(&weaponEnt->flags + 5) + lVar18 + 4);
+      *puVar1 = *(undefined8 *)weapon;
       puVar1[1] = uVar2;
       puVar1[2] = uVar3;
       puVar1[3] = uVar4;
-      uVar2 = *(undefined8 *)(param_3->attachmentVariationIndices + 0xd);
-      *(undefined8 *)((longlong)(&param_2->flags + 9) + lVar18 + 4) =
-           *(undefined8 *)(param_3->attachmentVariationIndices + 5);
-      ((undefined8 *)((longlong)(&param_2->flags + 9) + lVar18 + 4))[1] = uVar2;
-      *(undefined8 *)((longlong)(&param_2->flags + 0xb) + lVar18 + 4) =
-           *(undefined8 *)(param_3->attachmentVariationIndices + 0x15);
-      *(undefined4 *)((longlong)(param_2->hint).paramValues + lVar18 + -0x7c) =
-           *(undefined4 *)&param_3->weaponCamo;
-      *(int *)((longlong)(&param_2->flags + 4) + lVar18) = iVar17;
-      *(int *)((longlong)(&param_2->flags + 4) + lVar18 + 4) = local_78[0];
-      *(int *)((longlong)(&param_2->flags + 5) + lVar18) = iVar10;
-      return iVar10 + local_78[0] + *(int *)((longlong)(&param_2->flags + 4) + lVar18);
+      uVar2 = *(undefined8 *)(weapon->attachmentVariationIndices + 0xd);
+      *(undefined8 *)((longlong)(&weaponEnt->flags + 9) + lVar18 + 4) =
+           *(undefined8 *)(weapon->attachmentVariationIndices + 5);
+      ((undefined8 *)((longlong)(&weaponEnt->flags + 9) + lVar18 + 4))[1] = uVar2;
+      *(undefined8 *)((longlong)(&weaponEnt->flags + 0xb) + lVar18 + 4) =
+           *(undefined8 *)(weapon->attachmentVariationIndices + 0x15);
+      *(undefined4 *)((longlong)(weaponEnt->hint).paramValues + lVar18 + -0x7c) =
+           *(undefined4 *)&weapon->weaponCamo;
+      *(int *)((longlong)(&weaponEnt->flags + 4) + lVar18) = iVar17;
+      *(int *)((longlong)(&weaponEnt->flags + 4) + lVar18 + 4) = local_78[0];
+      *(int *)((longlong)(&weaponEnt->flags + 5) + lVar18) = iVar10;
+      return iVar10 + local_78[0] + *(int *)((longlong)(&weaponEnt->flags + 4) + lVar18);
     }
   }
                     /* WARNING: Read-only address (ram,0x000143f4b238) is written */
@@ -4509,17 +4524,18 @@ G_Items_TransferRandomAmmoToWeaponEntityState
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 int __cdecl
-G_Items_TransferRandomAmmoToWeaponEntity(gentity_s *param_1,gentity_s *param_2,Weapon *param_3)
+G_Items_TransferRandomAmmoToWeaponEntity
+          (gentity_s *entity,gentity_s *weaponEnt,Weapon *transferWeapon)
 
 {
   bool bVar1;
   int iVar2;
   int iVar3;
   
-  iVar2 = G_Items_TransferRandomAmmoToWeaponEntityState(param_1,param_2,param_3,false);
-  bVar1 = G_Items_ShouldDropUnderbarrelAmmo(param_3);
+  iVar2 = G_Items_TransferRandomAmmoToWeaponEntityState(entity,weaponEnt,transferWeapon,false);
+  bVar1 = G_Items_ShouldDropUnderbarrelAmmo(transferWeapon);
   if (bVar1) {
-    iVar3 = G_Items_TransferRandomAmmoToWeaponEntityState(param_1,param_2,param_3,true);
+    iVar3 = G_Items_TransferRandomAmmoToWeaponEntityState(entity,weaponEnt,transferWeapon,true);
     iVar2 = iVar3 + iVar2;
   }
   return iVar2;
@@ -4557,39 +4573,39 @@ G_Items_TransferRandomAmmoToWeaponEntity(gentity_s *param_1,gentity_s *param_2,W
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 
 gentity_s * __cdecl
-G_Items_DropWeapon(gentity_s *param_1,Weapon *param_2,bool param_3,bool param_4,
-                  tmat43_t<vec3_t> *param_5)
+G_Items_DropWeapon(gentity_s *ent,Weapon *r_weapon,bool doPhysicsOnInit,bool checkForPenetration,
+                  tmat43_t<vec3_t> *penetrationTestMatrix)
 
 {
   GItems *pGVar1;
   char cVar2;
   bool bVar3;
   int iVar4;
-  playerState_s *ppVar5;
-  GWeaponMap *pGVar6;
-  WeaponDef *pWVar7;
-  uint *puVar8;
-  GHandler *pGVar9;
-  GUtils *pGVar10;
-  XModel *pXVar11;
-  gentity_s *pgVar12;
+  playerState_s *ps;
+  GWeaponMap *weaponMap;
+  WeaponDef *weapDef;
+  uint *holdrand;
+  GHandler *handler;
+  GUtils *pGVar5;
+  XModel *model;
+  gentity_s *weaponEnt;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_items.cpp",0x748,
                        ASSERT_TYPE_ASSERT,"( ent )","%s");
   }
-  ppVar5 = G_GetEntityPlayerState(param_1);
-  if (ppVar5 != (playerState_s *)0x0) {
-    pGVar6 = GWeaponMap::GetInstance();
-    iVar4 = BG_PlayerHasWeapon((BgWeaponMap *)pGVar6,ppVar5,param_2);
+  ps = G_GetEntityPlayerState(ent);
+  if (ps != (playerState_s *)0x0) {
+    weaponMap = GWeaponMap::GetInstance();
+    iVar4 = BG_PlayerHasWeapon((BgWeaponMap *)weaponMap,ps,r_weapon);
     if (iVar4 == 0) {
       return (gentity_s *)0x0;
     }
   }
-  pWVar7 = BG_WeaponDef(param_2,false);
+  weapDef = BG_WeaponDef(r_weapon,false);
   pGVar1 = GItems::ms_gItemsSystem;
-  if (pWVar7->inventoryType == WEAPINVENTORY_ALTMODE) {
+  if (weapDef->inventoryType == WEAPINVENTORY_ALTMODE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_items.cpp",0x750,
                        ASSERT_TYPE_ASSERT,"( weapDef->inventoryType != WEAPINVENTORY_ALTMODE )","%s"
@@ -4600,52 +4616,52 @@ G_Items_DropWeapon(gentity_s *param_1,Weapon *param_2,bool param_3,bool param_4,
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_items.h",0x4c,
                        ASSERT_TYPE_ASSERT,"( ms_gItemsSystem )","%s");
   }
-  pgVar12 = (gentity_s *)0x0;
-  if (ppVar5 != (playerState_s *)0x0) {
-    puVar8 = G_GetRandomSeed();
-    pGVar9 = GHandler::getHandler();
-    BG_AnimScriptEvent((BgHandler *)pGVar9,ppVar5,ANIM_ET_DROPWEAPONTOGROUND,0,0,puVar8);
-    cVar2 = (**(code **)(pGVar1->_padding_ + 0x38))(pGVar1,param_1,ppVar5,param_2);
+  weaponEnt = (gentity_s *)0x0;
+  if (ps != (playerState_s *)0x0) {
+    holdrand = G_GetRandomSeed();
+    handler = GHandler::getHandler();
+    BG_AnimScriptEvent((BgHandler *)handler,ps,ANIM_ET_DROPWEAPONTOGROUND,0,0,holdrand);
+    cVar2 = (**(code **)(pGVar1->_padding_ + 0x38))(pGVar1,ent,ps,r_weapon);
     if (cVar2 != '\0') goto LAB_14129e934;
   }
-  bVar3 = BG_WeaponDropIsDisabled(param_2,false);
+  bVar3 = BG_WeaponDropIsDisabled(r_weapon,false);
   if (!bVar3) {
     Sys_ProfBeginNamedEvent(0xff808080,"G_Items_DropWeapon");
-    if ((param_4) && (bVar3 = G_Items_CheckPenetration(param_2,param_5), bVar3)) {
-      if (ppVar5 != (playerState_s *)0x0) {
-        G_Weapon_TakePlayerWeapon(ppVar5,param_2);
+    if ((checkForPenetration) &&
+       (bVar3 = G_Items_CheckPenetration(r_weapon,penetrationTestMatrix), bVar3)) {
+      if (ps != (playerState_s *)0x0) {
+        G_Weapon_TakePlayerWeapon(ps,r_weapon);
       }
     }
     else {
-      pGVar10 = GUtils::GetUtils();
-      pXVar11 = (XModel *)(**(code **)(pGVar10->_padding_ + 0x70))(pGVar10,param_2);
-      if ((pXVar11 != (XModel *)0x0) && (iVar4 = XModelIsDefaultAsset(pXVar11), iVar4 != 0)) {
+      pGVar5 = GUtils::GetUtils();
+      model = (XModel *)(**(code **)(pGVar5->_padding_ + 0x70))(pGVar5,r_weapon);
+      if ((model != (XModel *)0x0) && (iVar4 = XModelIsDefaultAsset(model), iVar4 != 0)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_items.cpp",0x775,
                            ASSERT_TYPE_ASSERT,"",
                            "Trying to drop a weapon with model %s that is unloaded");
       }
-      pgVar12 = G_Items_Launch(param_1,param_2,false,param_3);
-      if (pgVar12 == (gentity_s *)0x0) {
+      weaponEnt = G_Items_Launch(ent,r_weapon,false,doPhysicsOnInit);
+      if (weaponEnt == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_items.cpp",0x77a,
                            ASSERT_TYPE_ASSERT,"( dropEnt )","%s");
       }
-      if ((param_1->client != (gclient_s *)0x0) && (bVar3 = BG_IsRiotShield(param_2,false), bVar3))
-      {
-        G_Utils_AddEvent(param_1,100,0);
+      if ((ent->client != (gclient_s *)0x0) && (bVar3 = BG_IsRiotShield(r_weapon,false), bVar3)) {
+        G_Utils_AddEvent(ent,100,0);
       }
-      if (ppVar5 == (playerState_s *)0x0) {
-        if (((pWVar7->dualWieldType == DUAL_WIELD_TYPE_DEFAULT) &&
-            (iVar4 = BG_OneHandedViewModelAnimsValid(pWVar7), iVar4 != 0)) &&
+      if (ps == (playerState_s *)0x0) {
+        if (((weapDef->dualWieldType == DUAL_WIELD_TYPE_DEFAULT) &&
+            (iVar4 = BG_OneHandedViewModelAnimsValid(weapDef), iVar4 != 0)) &&
            (cVar2 = (**(code **)(pGVar1->_padding_ + 0x40))(pGVar1), cVar2 != '\0')) {
-          pgVar12->spawnflags = pgVar12->spawnflags | 4;
+          weaponEnt->spawnflags = weaponEnt->spawnflags | 4;
         }
-        G_Items_TransferRandomAmmoToWeaponEntity(param_1,pgVar12,param_2);
+        G_Items_TransferRandomAmmoToWeaponEntity(ent,weaponEnt,r_weapon);
       }
       else {
-        G_Items_TransferPlayerAmmoToWeaponEntity(param_1,pgVar12,param_2);
-        G_Weapon_TakePlayerWeapon(ppVar5,param_2);
+        G_Items_TransferPlayerAmmoToWeaponEntity(ent,weaponEnt,r_weapon);
+        G_Weapon_TakePlayerWeapon(ps,r_weapon);
       }
       if (GItems::ms_gItemsSystem == (GItems *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -4653,13 +4669,13 @@ G_Items_DropWeapon(gentity_s *param_1,Weapon *param_2,bool param_3,bool param_4,
                            ASSERT_TYPE_ASSERT,"( ms_gItemsSystem )","%s");
       }
       (**(code **)(GItems::ms_gItemsSystem->_padding_ + 0x50))
-                (GItems::ms_gItemsSystem,pgVar12,param_1,param_2);
+                (GItems::ms_gItemsSystem,weaponEnt,ent,r_weapon);
     }
     Sys_ProfEndNamedEvent();
-    return pgVar12;
+    return weaponEnt;
   }
 LAB_14129e934:
-  G_Weapon_TakePlayerWeapon(ppVar5,param_2);
+  G_Weapon_TakePlayerWeapon(ps,r_weapon);
   return (gentity_s *)0x0;
 }
 
@@ -4685,14 +4701,14 @@ LAB_14129e934:
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl G_Items_FinishSpawningCallback(gentity_s *param_1)
+void __cdecl G_Items_FinishSpawningCallback(gentity_s *ent)
 
 {
   float fVar1;
   ushort uVar2;
-  int iVar3;
-  vec3_t *pvVar4;
-  float fVar5;
+  int contentmask;
+  vec3_t *origin;
+  float fVar3;
   undefined1 auStackY_138 [32];
   vec3_t local_108;
   vec3_t local_f8;
@@ -4706,65 +4722,65 @@ void __cdecl G_Items_FinishSpawningCallback(gentity_s *param_1)
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_138;
   Sys_ProfBeginNamedEvent(0xffff0000,"G_Items_FinishSpawningCallback");
-  param_1->handler = '\x16';
-  if ((param_1->spawnflags & 1) == 0) {
-    fVar5 = 1.0;
+  ent->handler = '\x16';
+  if ((ent->spawnflags & 1) == 0) {
+    fVar3 = 1.0;
     local_a0._16_4_ = 1.0;
     local_a0._20_4_ = 1.0;
     local_a0._0_8_ = 0;
     local_a0._8_8_ = 0x3f80000000000000;
-    iVar3 = G_Items_ClipMask(param_1);
-    local_108.v[1] = (param_1->r).currentOrigin.v[1];
-    local_108.v[2] = (param_1->r).currentOrigin.v[2];
-    local_108.v[0] = (param_1->r).currentOrigin.v[0];
+    contentmask = G_Items_ClipMask(ent);
+    local_108.v[1] = (ent->r).currentOrigin.v[1];
+    local_108.v[2] = (ent->r).currentOrigin.v[2];
+    local_108.v[0] = (ent->r).currentOrigin.v[0];
     local_f8.v[2] = local_108.v[2] - 4096.0;
     local_f8.v[0] = local_108.v[0];
     local_f8.v[1] = local_108.v[1];
-    G_Main_TraceCapsule(&local_88,&local_108,&local_f8,(Bounds *)local_a0,(int)(param_1->s).number,
-                        iVar3);
+    G_Main_TraceCapsule(&local_88,&local_108,&local_f8,(Bounds *)local_a0,(int)(ent->s).number,
+                        contentmask);
     if (local_88.startsolid != false) {
-      fVar1 = (param_1->r).currentOrigin.v[2];
+      fVar1 = (ent->r).currentOrigin.v[2];
       local_108.v[2] = fVar1 - 15.0;
-      local_108.v[0] = (param_1->r).currentOrigin.v[0];
-      local_108.v[1] = (param_1->r).currentOrigin.v[1];
+      local_108.v[0] = (ent->r).currentOrigin.v[0];
+      local_108.v[1] = (ent->r).currentOrigin.v[1];
       local_f8.v[2] = fVar1 - 4096.0;
       local_f8.v[0] = local_108.v[0];
       local_f8.v[1] = local_108.v[1];
-      G_Main_TraceCapsule(&local_88,&local_108,&local_f8,(Bounds *)local_a0,(int)(param_1->s).number
-                          ,iVar3);
+      G_Main_TraceCapsule(&local_88,&local_108,&local_f8,(Bounds *)local_a0,(int)(ent->s).number,
+                          contentmask);
       if (local_88.startsolid != false) {
-        vtos(&(param_1->r).currentOrigin);
-        SL_ConvertToString(param_1->classname);
+        vtos(&(ent->r).currentOrigin);
+        SL_ConvertToString(ent->classname);
         Com_Printf(1,"ERROR: FinishSpawningItem - %s startsolid at %s\n");
       }
     }
     uVar2 = Trace_GetEntityHitId(&local_88);
-    (param_1->s).groundEntityNum = uVar2;
+    (ent->s).groundEntityNum = uVar2;
     g_entities[(short)uVar2].flags.m_flags[0] = g_entities[(short)uVar2].flags.m_flags[0] | 0x200000
     ;
     local_e8.v[0] = (local_f8.v[0] - local_108.v[0]) * local_88.fraction + local_108.v[0];
     local_e8.v[1] = (local_f8.v[1] - local_108.v[1]) * local_88.fraction + local_108.v[1];
     local_e8.v[2] = (local_f8.v[2] - local_108.v[2]) * local_88.fraction + local_108.v[2];
-    if (local_88.fraction < fVar5) {
+    if (local_88.fraction < fVar3) {
       local_b0.v[0] = local_88.normal.v[0];
       local_b0.v[2] = local_88.normal.v[2];
       local_b0.v[1] = local_88.normal.v[1];
-      AngleVectors(&(param_1->r).currentAngles,(vec3_t *)local_c8,(vec3_t *)0x0,(vec3_t *)0x0);
+      AngleVectors(&(ent->r).currentAngles,(vec3_t *)local_c8,(vec3_t *)0x0,(vec3_t *)0x0);
       Vec3Cross(&local_b0,(vec3_t *)local_c8,(vec3_t *)(local_c8 + 0xc));
       Vec3Cross((vec3_t *)(local_c8 + 0xc),&local_b0,(vec3_t *)local_c8);
       AxisToAngles((tmat33_t<vec3_t> *)local_c8,&local_d8);
       local_d8.v[2] = local_d8.v[2] + 90.0;
-      G_SetOriginAndAngle(param_1,&local_e8,&local_d8,true,true);
+      G_SetOriginAndAngle(ent,&local_e8,&local_d8,true,true);
       goto LAB_14129fc40;
     }
-    pvVar4 = &local_e8;
+    origin = &local_e8;
   }
   else {
-    pvVar4 = &(param_1->r).currentOrigin;
+    origin = &(ent->r).currentOrigin;
   }
-  G_SetOrigin(param_1,pvVar4,true,true);
+  G_SetOrigin(ent,origin,true,true);
 LAB_14129fc40:
-  SV_LinkEntity(param_1);
+  SV_LinkEntity(ent);
   Sys_ProfEndNamedEvent();
   return;
 }
@@ -4792,18 +4808,18 @@ LAB_14129fc40:
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "XAssetType": Some values do not have unique names */
 
-void __cdecl G_Items_SetupWeapon(uint param_1)
+void __cdecl G_Items_SetupWeapon(uint weapIndex)
 
 {
   WeaponDef *pWVar1;
   XModel *pXVar2;
-  XModel *pXVar3;
-  bool bVar4;
-  ushort uVar5;
-  uint uVar6;
-  int iVar7;
-  ComGameModeApplication *pCVar8;
-  char *pcVar9;
+  XModel *model;
+  bool bVar3;
+  ushort uVar4;
+  uint uVar5;
+  int iVar6;
+  ComGameModeApplication *pCVar7;
+  char *pcVar8;
   undefined1 auStackY_b8 [32];
   Weapon local_78;
   ulonglong local_38;
@@ -4862,10 +4878,10 @@ void __cdecl G_Items_SetupWeapon(uint param_1)
   local_78.weaponLootId = '\0';
   local_78.scopeVariation = '\0';
   local_78.visualAttachmentHighAddr = '\0';
-  uVar5 = truncate_cast<unsigned_short,unsigned_int>(param_1);
-  local_78.weaponIdx = uVar5;
-  pCVar8 = ComGameModeApplication::GetActiveApplication();
-  (**(code **)((longlong)*pCVar8 + 0x28))(pCVar8,&local_78);
+  uVar4 = truncate_cast<unsigned_short,unsigned_int>(weapIndex);
+  local_78.weaponIdx = uVar4;
+  pCVar7 = ComGameModeApplication::GetActiveApplication();
+  (**(code **)((longlong)*pCVar7 + 0x28))(pCVar7,&local_78);
   if (bg_lastParsedWeaponIndex < local_78.weaponIdx) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_util.h",0x4b3,
@@ -4884,8 +4900,8 @@ void __cdecl G_Items_SetupWeapon(uint param_1)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_configstrings.h",0x47,
                          ASSERT_TYPE_ASSERT,"( ms_gConfigStrings )","%s");
     }
-    uVar6 = (**(code **)((longlong)*GConfigStrings::ms_gConfigStrings + 0x28))();
-    if (uVar6 == 0) {
+    uVar5 = (**(code **)((longlong)*GConfigStrings::ms_gConfigStrings + 0x28))();
+    if (uVar5 == 0) {
       if (bg_lastParsedWeaponIndex < local_78.weaponIdx) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_util.h",0x4c2,
@@ -4901,7 +4917,7 @@ void __cdecl G_Items_SetupWeapon(uint param_1)
                      "Could not find or allocate hint string ID for weapon \'%s\'. See console log for details.\n"
                     );
     }
-    pWVar1->iUseHintStringIndex = uVar6;
+    pWVar1->iUseHintStringIndex = uVar5;
   }
   if (*pWVar1->dropHintString != '\0') {
     if (GConfigStrings::ms_gConfigStrings == (GConfigStrings *)0x0) {
@@ -4909,8 +4925,8 @@ void __cdecl G_Items_SetupWeapon(uint param_1)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_configstrings.h",0x47,
                          ASSERT_TYPE_ASSERT,"( ms_gConfigStrings )","%s");
     }
-    uVar6 = (**(code **)((longlong)*GConfigStrings::ms_gConfigStrings + 0x28))();
-    if (uVar6 == 0) {
+    uVar5 = (**(code **)((longlong)*GConfigStrings::ms_gConfigStrings + 0x28))();
+    if (uVar5 == 0) {
       if (bg_lastParsedWeaponIndex < local_78.weaponIdx) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_util.h",0x4c2,
@@ -4926,21 +4942,21 @@ void __cdecl G_Items_SetupWeapon(uint param_1)
                      "Could not find or allocate hint string ID for weapon \'%s\'. See console log for details.\n"
                     );
     }
-    pWVar1->dropHintStringIndex = uVar6;
+    pWVar1->dropHintStringIndex = uVar5;
   }
-  bVar4 = Com_GameMode_SupportsFeature(NET_CONST_STRING_CONFIG_STRINGS);
-  if (!bVar4) {
+  bVar3 = Com_GameMode_SupportsFeature(NET_CONST_STRING_CONFIG_STRINGS);
+  if (!bVar3) {
     if (pWVar1->worldModel != (XModel *)0x0) {
-      pcVar9 = XModelGetName(pWVar1->worldModel);
-      G_CString_GetModelIndex(pcVar9);
+      pcVar8 = XModelGetName(pWVar1->worldModel);
+      G_CString_GetModelIndex(pcVar8);
     }
     if (pWVar1->projectileModel != (XModel *)0x0) {
-      pcVar9 = XModelGetName(pWVar1->projectileModel);
-      G_CString_GetModelIndex(pcVar9);
+      pcVar8 = XModelGetName(pWVar1->projectileModel);
+      G_CString_GetModelIndex(pcVar8);
     }
     if (pWVar1->worldClipModel != (XModel *)0x0) {
-      pcVar9 = XModelGetName(pWVar1->worldClipModel);
-      G_CString_GetModelIndex(pcVar9);
+      pcVar8 = XModelGetName(pWVar1->worldClipModel);
+      G_CString_GetModelIndex(pcVar8);
     }
   }
   if (bg_lastParsedWeaponIndex < local_78.weaponIdx) {
@@ -4957,17 +4973,17 @@ void __cdecl G_Items_SetupWeapon(uint param_1)
   pWVar1 = bg_weaponDefs[local_78._0_8_ & 0xffff];
   pXVar2 = pWVar1->worldModel;
   if ((pXVar2 != (XModel *)0x0) && ((pXVar2->flags & 0x8000) != 0)) {
-    pXVar3 = pWVar1->defaultWorldModel;
-    bVar4 = Com_GameMode_SupportsFeature(TRANSIENT_CUSTOMIZATION);
-    if (bVar4) {
+    model = pWVar1->defaultWorldModel;
+    bVar3 = Com_GameMode_SupportsFeature(TRANSIENT_CUSTOMIZATION);
+    if (bVar3) {
       if (pXVar2 == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xmodel_utils.h",0x79,
                            ASSERT_TYPE_ASSERT,"(model)","%s");
       }
-      bVar4 = CL_TransientsMP_IsTransientAsset(pXVar2->name,ASSET_TYPE_XMODEL);
-      if (((bVar4) && (pXVar3 != (XModel *)0x0)) &&
-         (iVar7 = XModelIsDefaultAsset(pXVar3), iVar7 == 0)) {
+      bVar3 = CL_TransientsMP_IsTransientAsset(pXVar2->name,ASSET_TYPE_XMODEL);
+      if (((bVar3) && (model != (XModel *)0x0)) && (iVar6 = XModelIsDefaultAsset(model), iVar6 == 0)
+         ) {
         return;
       }
     }
@@ -5015,7 +5031,7 @@ void __cdecl G_Items_SetupWeapon(uint param_1)
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 
-void __cdecl G_Items_Spawn(gentity_s *param_1,Weapon *param_2)
+void __cdecl G_Items_Spawn(gentity_s *ent,Weapon *item)
 
 {
   undefined8 uVar1;
@@ -5026,43 +5042,42 @@ void __cdecl G_Items_Spawn(gentity_s *param_1,Weapon *param_2)
   GItems *pGVar6;
   bool bVar7;
   WeaponDef *pWVar8;
-  GWeaponMap *pGVar9;
-  DObj *pDVar10;
+  GWeaponMap *weaponMap;
+  DObj *obj;
   undefined1 auStackY_478 [32];
   char local_438 [1024];
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_478;
   Sys_ProfBeginNamedEvent(0xffff0000,"G_Items_Spawn");
-  uVar1 = *(undefined8 *)(param_2->stickerIndices + 3);
-  uVar2 = *(undefined8 *)(param_2->weaponAttachments + 2);
-  uVar3 = *(undefined8 *)(param_2->weaponAttachments + 10);
-  *(undefined8 *)((longlong)&param_1->c + 0xc) = *(undefined8 *)param_2;
-  *(undefined8 *)((longlong)&param_1->c + 0x14) = uVar1;
-  *(undefined8 *)((longlong)&param_1->c + 0x1c) = uVar2;
-  *(undefined8 *)((longlong)&param_1->c + 0x24) = uVar3;
-  uVar1 = *(undefined8 *)(param_2->attachmentVariationIndices + 0xd);
-  *(undefined8 *)((longlong)&param_1->c + 0x2c) =
-       *(undefined8 *)(param_2->attachmentVariationIndices + 5);
-  *(undefined8 *)((longlong)&param_1->c + 0x34) = uVar1;
-  *(undefined8 *)((longlong)&param_1->c + 0x3c) =
-       *(undefined8 *)(param_2->attachmentVariationIndices + 0x15);
-  (param_1->c).mover.angle.pos1.v[2] = *(float *)&param_2->weaponCamo;
-  if (0x224 < (ushort)(param_2->weaponIdx - 1)) {
+  uVar1 = *(undefined8 *)(item->stickerIndices + 3);
+  uVar2 = *(undefined8 *)(item->weaponAttachments + 2);
+  uVar3 = *(undefined8 *)(item->weaponAttachments + 10);
+  *(undefined8 *)((longlong)&ent->c + 0xc) = *(undefined8 *)item;
+  *(undefined8 *)((longlong)&ent->c + 0x14) = uVar1;
+  *(undefined8 *)((longlong)&ent->c + 0x1c) = uVar2;
+  *(undefined8 *)((longlong)&ent->c + 0x24) = uVar3;
+  uVar1 = *(undefined8 *)(item->attachmentVariationIndices + 0xd);
+  *(undefined8 *)((longlong)&ent->c + 0x2c) = *(undefined8 *)(item->attachmentVariationIndices + 5);
+  *(undefined8 *)((longlong)&ent->c + 0x34) = uVar1;
+  *(undefined8 *)((longlong)&ent->c + 0x3c) =
+       *(undefined8 *)(item->attachmentVariationIndices + 0x15);
+  (ent->c).mover.angle.pos1.v[2] = *(float *)&item->weaponCamo;
+  if (0x224 < (ushort)(item->weaponIdx - 1)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_items.cpp",0x872,
                        ASSERT_TYPE_ASSERT,
                        "( 1 ) <= ( item.weaponIdx ) && ( item.weaponIdx ) <= ( (550 - 1) )",
                        "item.weaponIdx not in [1, (MAX_WEAPONS - 1)]\n\t%i not in [%i, %i]");
   }
-  pWVar8 = BG_WeaponDef(param_2,false);
+  pWVar8 = BG_WeaponDef(item,false);
   if (pWVar8 == (WeaponDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_items.cpp",0x874,
                        ASSERT_TYPE_ASSERT,"( weapDef )","%s");
   }
   if (pWVar8->worldModel == (XModel *)0x0) {
-    BG_GetWeaponName(param_2,local_438,0x400);
+    BG_GetWeaponName(item,local_438,0x400);
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143fbc200);
   }
   pGVar6 = GItems::ms_gItemsSystem;
@@ -5072,39 +5087,39 @@ void __cdecl G_Items_Spawn(gentity_s *param_1,Weapon *param_2)
                        ASSERT_TYPE_ASSERT,"( ms_gItemsSystem )","%s");
   }
   (**(code **)(GItems::ms_gItemsSystem->_padding_ + 0x18))
-            (GItems::ms_gItemsSystem,param_1,pWVar8->worldModel);
-  *(undefined8 *)&(param_1->r).box.midPoint = 0;
-  (param_1->r).box.midPoint.v[2] = 0.0;
-  (param_1->r).box.halfSize.v[0] = 1.0;
-  (param_1->r).box.halfSize.v[1] = 1.0;
-  (param_1->r).box.halfSize.v[2] = 1.0;
-  G_PlayerUse_SetEntityUsable(param_1,true);
-  (param_1->s).eType = ET_ITEM;
-  pGVar9 = GWeaponMap::GetInstance();
-  BG_SetWeaponForEntity((BgWeaponMap *)pGVar9,&param_1->s,&(param_1->c).item[0].weapon);
-  (param_1->s).inAltWeaponMode = false;
-  G_Items_TransferRandomAmmoToWeaponEntityState((gentity_s *)0x0,param_1,param_2,false);
-  bVar7 = G_Items_ShouldDropUnderbarrelAmmo(param_2);
+            (GItems::ms_gItemsSystem,ent,pWVar8->worldModel);
+  *(undefined8 *)&(ent->r).box.midPoint = 0;
+  (ent->r).box.midPoint.v[2] = 0.0;
+  (ent->r).box.halfSize.v[0] = 1.0;
+  (ent->r).box.halfSize.v[1] = 1.0;
+  (ent->r).box.halfSize.v[2] = 1.0;
+  G_PlayerUse_SetEntityUsable(ent,true);
+  (ent->s).eType = ET_ITEM;
+  weaponMap = GWeaponMap::GetInstance();
+  BG_SetWeaponForEntity((BgWeaponMap *)weaponMap,&ent->s,&(ent->c).item[0].weapon);
+  (ent->s).inAltWeaponMode = false;
+  G_Items_TransferRandomAmmoToWeaponEntityState((gentity_s *)0x0,ent,item,false);
+  bVar7 = G_Items_ShouldDropUnderbarrelAmmo(item);
   if (bVar7) {
-    G_Items_TransferRandomAmmoToWeaponEntityState((gentity_s *)0x0,param_1,param_2,true);
+    G_Items_TransferRandomAmmoToWeaponEntityState((gentity_s *)0x0,ent,item,true);
   }
   if (ComCharacterLimits::ms_isGameDataValid == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h",0x7b,
                        ASSERT_TYPE_ASSERT,"(ms_isGameDataValid)","%s");
   }
-  (param_1->s).clientNum = ComCharacterLimits::ms_gameData.m_characterCount;
-  (param_1->flags).m_flags[0] = (param_1->flags).m_flags[0] | 0x200;
+  (ent->s).clientNum = ComCharacterLimits::ms_gameData.m_characterCount;
+  (ent->flags).m_flags[0] = (ent->flags).m_flags[0] | 0x200;
   if (level.spawnVar.spawnVarsValid == false) {
-    param_1->handler = '\x16';
-    if ((param_1->spawnflags & 1) == 0) {
-      (param_1->s).groundEntityNum = 0x7ff;
-      (param_1->r).currentAngles.v[2] = (param_1->r).currentAngles.v[2] + 90.0;
+    ent->handler = '\x16';
+    if ((ent->spawnflags & 1) == 0) {
+      (ent->s).groundEntityNum = 0x7ff;
+      (ent->r).currentAngles.v[2] = (ent->r).currentAngles.v[2] + 90.0;
     }
-    G_SetOriginAndAngle(param_1,&(param_1->r).currentOrigin,&(param_1->r).currentAngles,true,true);
+    G_SetOriginAndAngle(ent,&(ent->r).currentOrigin,&(ent->r).currentAngles,true,true);
   }
   else {
-    G_SetAngle(param_1,&(param_1->r).currentAngles,true,true);
+    G_SetAngle(ent,&(ent->r).currentAngles,true,true);
     iVar5 = level.frameDuration;
     iVar4 = level.time;
     if (level.frameDuration == 0) {
@@ -5113,15 +5128,15 @@ void __cdecl G_Items_Spawn(gentity_s *param_1,Weapon *param_2)
                          ASSERT_TYPE_ASSERT,"(level.frameDuration)",
                          "%s\n\tAccessing frame duration before it\'s been set");
     }
-    param_1->handler = '\x15';
-    param_1->nextthink = iVar4 + iVar5 * 2;
+    ent->handler = '\x15';
+    ent->nextthink = iVar4 + iVar5 * 2;
   }
-  G_DObjUpdate(param_1,1);
+  G_DObjUpdate(ent,1);
   if (pGVar6->m_shouldUpdateDObjOnSpawn != false) {
-    pDVar10 = Com_GetServerDObjForEnt(param_1);
-    if (pDVar10 != (DObj *)0x0) {
-      BG_UpdateWeaponHidePartBitsForDObj(pDVar10,param_2,false,0);
-      BG_UpdatedWeaponBones(param_2,pDVar10,0);
+    obj = Com_GetServerDObjForEnt(ent);
+    if (obj != (DObj *)0x0) {
+      BG_UpdateWeaponHidePartBitsForDObj(obj,item,false,0);
+      BG_UpdatedWeaponBones(item,obj,0);
     }
   }
   Sys_ProfEndNamedEvent();
@@ -5158,28 +5173,28 @@ void __cdecl G_Items_Spawn(gentity_s *param_1,Weapon *param_2)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl G_Items_CreatePhysObj(gentity_s *param_1)
+void __cdecl G_Items_CreatePhysObj(gentity_s *ent)
 
 {
   G_PhysicsObject *pGVar1;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_items.cpp",0x8d5,
                        ASSERT_TYPE_ASSERT,"( ent )","%s");
   }
-  G_Utils_DestroyEntityPhysics(param_1);
-  G_Utils_CreateEntityPhysics(param_1);
-  pGVar1 = G_PhysicsObject_Get(param_1);
+  G_Utils_DestroyEntityPhysics(ent);
+  G_Utils_CreateEntityPhysics(ent);
+  pGVar1 = G_PhysicsObject_Get(ent);
   if (pGVar1 == (G_PhysicsObject *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_items.cpp",0x8dd,
                        ASSERT_TYPE_ASSERT,"( physicsObj )","%s");
   }
   if (*(int *)((longlong)&pGVar1->_padding_ + 4) == -1) {
-    *(undefined4 *)&(param_1->s).lerp.pos = 6;
-    (param_1->s).lerp.pos.trTime = level.time;
-    *(undefined4 *)&(param_1->s).lerp.apos = 0;
+    *(undefined4 *)&(ent->s).lerp.pos = 6;
+    (ent->s).lerp.pos.trTime = level.time;
+    *(undefined4 *)&(ent->s).lerp.apos = 0;
   }
   return;
 }
@@ -5223,24 +5238,24 @@ void __cdecl G_Items_CreatePhysObj(gentity_s *param_1)
 
 void __cdecl
 G_Items_EnablePhysicsDelayed
-          (gentity_s *param_1,gentity_s *param_2,int param_3,tmat43_t<vec3_t> *param_4,
-          scr_string_t param_5)
+          (gentity_s *weapEnt,gentity_s *dropper,int dropTime,tmat43_t<vec3_t> *prevMatrix,
+          scr_string_t tagName)
 
 {
   float fVar1;
-  uint uVar2;
-  float fVar3;
-  undefined1 auVar4 [16];
+  uint instanceId;
+  float fVar2;
+  undefined1 auVar3 [16];
+  dvar_t *pdVar4;
   dvar_t *pdVar5;
-  dvar_t *pdVar6;
-  uint uVar7;
-  hknpBodyId hVar8;
-  G_PhysicsObject *pGVar9;
+  uint uVar6;
+  hknpBodyId hVar7;
+  G_PhysicsObject *pGVar8;
   undefined4 extraout_var;
-  int iVar10;
-  undefined1 auVar11 [16];
+  int iVar9;
+  undefined1 auVar10 [16];
+  float fVar11;
   float fVar12;
-  float fVar13;
   undefined1 auStackY_1b8 [32];
   float local_178;
   undefined1 local_174 [4];
@@ -5253,84 +5268,84 @@ G_Items_EnablePhysicsDelayed
   ulonglong local_c8;
   
   local_c8 = __security_cookie ^ (ulonglong)auStackY_1b8;
-  local_170 = param_1;
+  local_170 = weapEnt;
   Sys_ProfBeginNamedEvent(0xffff0000,"G_Items_EnablePhysicsDelayed");
-  if (param_1 == (gentity_s *)0x0) {
+  if (weapEnt == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_items.cpp",0x900,
                        ASSERT_TYPE_ASSERT,"( weapEnt )","%s");
   }
-  if ((param_1->s).eType != ET_ITEM) {
+  if ((weapEnt->s).eType != ET_ITEM) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_items.cpp",0x901,
                        ASSERT_TYPE_ASSERT,"( weapEnt->s.eType == ET_ITEM )","%s");
   }
-  G_Items_GetStateFromTag(param_2,param_5,param_1,(tmat43_t<vec3_t> *)local_148,false);
+  G_Items_GetStateFromTag(dropper,tagName,weapEnt,(tmat43_t<vec3_t> *)local_148,false);
   if (level.frameDuration == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_level_locals.h",0x15d,
                        ASSERT_TYPE_ASSERT,"(level.frameDuration)",
                        "%s\n\tAccessing frame duration before it\'s been set");
   }
-  fVar13 = 1000.0 / (float)level.frameDuration;
-  local_158.v[0] = ((float)local_148._36_4_ - param_4->m[3].v[0]) * fVar13;
-  local_158.v[1] = ((float)local_148._40_4_ - (param_4->_s_1).row3.v[1]) * fVar13;
-  local_158.v[2] = ((float)local_148._44_4_ - (param_4->_s_1).row3.v[2]) * fVar13;
-  MatrixTranspose((tmat33_t<vec3_t> *)param_4,&local_118);
+  fVar12 = 1000.0 / (float)level.frameDuration;
+  local_158.v[0] = ((float)local_148._36_4_ - prevMatrix->m[3].v[0]) * fVar12;
+  local_158.v[1] = ((float)local_148._40_4_ - (prevMatrix->_s_1).row3.v[1]) * fVar12;
+  local_158.v[2] = ((float)local_148._44_4_ - (prevMatrix->_s_1).row3.v[2]) * fVar12;
+  MatrixTranspose((tmat33_t<vec3_t> *)prevMatrix,&local_118);
   MatrixMultiply(&local_118,(tmat33_t<vec3_t> *)local_148,&local_f0);
   MatrixToAngleRadAxis(&local_f0,&local_168,&local_178);
-  pdVar5 = DVARFLT_actorDropItemMaxVelocity;
-  fVar13 = fVar13 * local_178;
-  local_168.v[0] = fVar13 * local_168.v[0];
-  local_168.v[1] = fVar13 * local_168.v[1];
-  local_168.v[2] = fVar13 * local_168.v[2];
+  pdVar4 = DVARFLT_actorDropItemMaxVelocity;
+  fVar12 = fVar12 * local_178;
+  local_168.v[0] = fVar12 * local_168.v[0];
+  local_168.v[1] = fVar12 * local_168.v[1];
+  local_168.v[2] = fVar12 * local_168.v[2];
   if (DVARFLT_actorDropItemMaxVelocity != (dvar_t *)0x0) {
     Dvar_CheckFrontendServerThread(DVARFLT_actorDropItemMaxVelocity);
-    pdVar6 = DVARFLT_actorDropItemMaxAngularVelocity;
-    fVar13 = (pdVar5->current).value;
+    pdVar5 = DVARFLT_actorDropItemMaxAngularVelocity;
+    fVar12 = (pdVar4->current).value;
     if (DVARFLT_actorDropItemMaxAngularVelocity == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARFLT_actorDropItemMaxAngularVelocity);
-    fVar1 = (pdVar6->current).value;
-    fVar3 = local_168.v[1] * local_168.v[1] + local_168.v[0] * local_168.v[0] +
+    fVar1 = (pdVar5->current).value;
+    fVar2 = local_168.v[1] * local_168.v[1] + local_168.v[0] * local_168.v[0] +
             local_168.v[2] * local_168.v[2];
-    fVar12 = local_158.v[1] * local_158.v[1] + local_158.v[0] * local_158.v[0] +
+    fVar11 = local_158.v[1] * local_158.v[1] + local_158.v[0] * local_158.v[0] +
              local_158.v[2] * local_158.v[2];
-    if (fVar13 * fVar13 < fVar12) {
-      auVar11 = ZEXT416((uint)SQRT(fVar12));
-      auVar4 = vcmpss_avx(auVar11,ZEXT416(0x80000000),2);
-      auVar4 = vblendvps_avx(auVar11,SUB6416(ZEXT464(0x3f800000),0),auVar4);
-      fVar12 = 1.0 / auVar4._0_4_;
-      local_158.v[0] = local_158.v[0] * fVar12 * fVar13;
-      local_158.v[1] = local_158.v[1] * fVar12 * fVar13;
-      local_158.v[2] = local_158.v[2] * fVar12 * fVar13;
+    if (fVar12 * fVar12 < fVar11) {
+      auVar10 = ZEXT416((uint)SQRT(fVar11));
+      auVar3 = vcmpss_avx(auVar10,ZEXT416(0x80000000),2);
+      auVar3 = vblendvps_avx(auVar10,SUB6416(ZEXT464(0x3f800000),0),auVar3);
+      fVar11 = 1.0 / auVar3._0_4_;
+      local_158.v[0] = local_158.v[0] * fVar11 * fVar12;
+      local_158.v[1] = local_158.v[1] * fVar11 * fVar12;
+      local_158.v[2] = local_158.v[2] * fVar11 * fVar12;
     }
-    if (fVar1 * fVar1 < fVar3) {
-      auVar11 = ZEXT416((uint)SQRT(fVar3));
-      auVar4 = vcmpss_avx(auVar11,ZEXT416(0x80000000),2);
-      auVar4 = vblendvps_avx(auVar11,SUB6416(ZEXT464(0x3f800000),0),auVar4);
-      fVar13 = 1.0 / auVar4._0_4_;
-      local_168.v[0] = local_168.v[0] * fVar13 * fVar1;
-      local_168.v[1] = local_168.v[1] * fVar13 * fVar1;
-      local_168.v[2] = local_168.v[2] * fVar13 * fVar1;
+    if (fVar1 * fVar1 < fVar2) {
+      auVar10 = ZEXT416((uint)SQRT(fVar2));
+      auVar3 = vcmpss_avx(auVar10,ZEXT416(0x80000000),2);
+      auVar3 = vblendvps_avx(auVar10,SUB6416(ZEXT464(0x3f800000),0),auVar3);
+      fVar12 = 1.0 / auVar3._0_4_;
+      local_168.v[0] = local_168.v[0] * fVar12 * fVar1;
+      local_168.v[1] = local_168.v[1] * fVar12 * fVar1;
+      local_168.v[2] = local_168.v[2] * fVar12 * fVar1;
     }
-    AxisToAngles((tmat33_t<vec3_t> *)local_148,&(param_1->r).currentAngles);
-    G_SetOriginAndAngle(param_1,(vec3_t *)(local_148 + 0x24),&(param_1->r).currentAngles,true,true);
-    G_Items_EnablePhysics(param_1);
-    pGVar9 = G_PhysicsObject_Get(param_1);
-    if (pGVar9 == (G_PhysicsObject *)0x0) {
+    AxisToAngles((tmat33_t<vec3_t> *)local_148,&(weapEnt->r).currentAngles);
+    G_SetOriginAndAngle(weapEnt,(vec3_t *)(local_148 + 0x24),&(weapEnt->r).currentAngles,true,true);
+    G_Items_EnablePhysics(weapEnt);
+    pGVar8 = G_PhysicsObject_Get(weapEnt);
+    if (pGVar8 == (G_PhysicsObject *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_items.cpp",0x92c,
                          ASSERT_TYPE_ASSERT,"( physObject )","%s");
     }
-    uVar2 = *(uint *)((longlong)&pGVar9->_padding_ + 4);
-    if (uVar2 != 0xffffffff) {
-      uVar7 = Physics_GetNumRigidBodys(PHYSICS_WORLD_ID_FIRST,uVar2);
-      iVar10 = 0;
-      if (0 < (int)uVar7) {
+    instanceId = *(uint *)((longlong)&pGVar8->_padding_ + 4);
+    if (instanceId != 0xffffffff) {
+      uVar6 = Physics_GetNumRigidBodys(PHYSICS_WORLD_ID_FIRST,instanceId);
+      iVar9 = 0;
+      if (0 < (int)uVar6) {
         do {
           if (g_physicsInitialized == false) {
                     /* WARNING: Subroutine does not return */
@@ -5348,22 +5363,22 @@ G_Items_EnablePhysicsDelayed
                                "%s\n\tPhysics: Trying to Get Rigid Body ID in server world %i when server worlds have not been set up"
                               );
           }
-          hVar8 = HavokPhysics_GetRigidBodyID((Physics_WorldId)local_174,0,uVar2);
+          hVar7 = HavokPhysics_GetRigidBodyID((Physics_WorldId)local_174,0,instanceId);
           Physics_SetRigidBodyVelocity
-                    (PHYSICS_WORLD_ID_FIRST,*(uint *)CONCAT44(extraout_var,hVar8.m_serialAndIndex),
+                    (PHYSICS_WORLD_ID_FIRST,*(uint *)CONCAT44(extraout_var,hVar7.m_serialAndIndex),
                      &local_158,&local_168);
-          iVar10 = iVar10 + 1;
-          param_1 = local_170;
-        } while (iVar10 < (int)uVar7);
+          iVar9 = iVar9 + 1;
+          weapEnt = local_170;
+        } while (iVar9 < (int)uVar6);
       }
-      (param_1->s).lerp.pos.trTime = level.time;
-      *(int *)&(param_1->s).lerp.apos.field_0x4 = level.time;
-      (param_1->s).lerp.pos.trDelta.v[0] = local_158.v[0];
-      (param_1->s).lerp.pos.trDelta.v[1] = local_158.v[1];
-      (param_1->s).lerp.pos.trDelta.v[2] = local_158.v[2];
-      *(float *)&(param_1->s).lerp.apos.field_0x18 = local_168.v[0];
-      *(float *)&(param_1->s).lerp.apos.field_0x20 = local_168.v[2];
-      *(float *)&(param_1->s).lerp.apos.field_0x1c = local_168.v[1];
+      (weapEnt->s).lerp.pos.trTime = level.time;
+      *(int *)&(weapEnt->s).lerp.apos.field_0x4 = level.time;
+      (weapEnt->s).lerp.pos.trDelta.v[0] = local_158.v[0];
+      (weapEnt->s).lerp.pos.trDelta.v[1] = local_158.v[1];
+      (weapEnt->s).lerp.pos.trDelta.v[2] = local_158.v[2];
+      *(float *)&(weapEnt->s).lerp.apos.field_0x18 = local_168.v[0];
+      *(float *)&(weapEnt->s).lerp.apos.field_0x20 = local_168.v[2];
+      *(float *)&(weapEnt->s).lerp.apos.field_0x1c = local_168.v[1];
     }
     Sys_ProfEndNamedEvent();
     return;
@@ -5403,38 +5418,38 @@ G_Items_EnablePhysicsDelayed
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl G_Items_EnablePhysics(gentity_s *param_1)
+void __cdecl G_Items_EnablePhysics(gentity_s *ent)
 
 {
   entityType_s eVar1;
   G_PhysicsObject *pGVar2;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_items.cpp",0x949,
                        ASSERT_TYPE_ASSERT,"( ent )","%s");
   }
-  eVar1 = (param_1->s).eType;
+  eVar1 = (ent->s).eType;
   if ((eVar1 != ET_ITEM) && (eVar1 != ET_SCRIPTMOVER)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_items.cpp",0x94a,
                        ASSERT_TYPE_ASSERT,
                        "( ent->s.eType == ET_ITEM || ent->s.eType == ET_SCRIPTMOVER )","%s");
   }
-  *(undefined4 *)&(param_1->s).lerp.pos = 0xc;
-  *(undefined4 *)&(param_1->s).lerp.apos = 0xc;
-  G_Utils_DestroyEntityPhysics(param_1);
-  G_Utils_CreateEntityPhysics(param_1);
-  pGVar2 = G_PhysicsObject_Get(param_1);
+  *(undefined4 *)&(ent->s).lerp.pos = 0xc;
+  *(undefined4 *)&(ent->s).lerp.apos = 0xc;
+  G_Utils_DestroyEntityPhysics(ent);
+  G_Utils_CreateEntityPhysics(ent);
+  pGVar2 = G_PhysicsObject_Get(ent);
   if (pGVar2 == (G_PhysicsObject *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_items.cpp",0x8dd,
                        ASSERT_TYPE_ASSERT,"( physicsObj )","%s");
   }
   if (*(int *)((longlong)&pGVar2->_padding_ + 4) == -1) {
-    *(undefined4 *)&(param_1->s).lerp.pos = 6;
-    (param_1->s).lerp.pos.trTime = level.time;
-    *(undefined4 *)&(param_1->s).lerp.apos = 0;
+    *(undefined4 *)&(ent->s).lerp.pos = 6;
+    (ent->s).lerp.pos.trTime = level.time;
+    *(undefined4 *)&(ent->s).lerp.apos = 0;
   }
   return;
 }
@@ -5458,18 +5473,18 @@ void __cdecl G_Items_EnablePhysics(gentity_s *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl G_Items_IsEntForceFall(gentity_s *param_1)
+bool __cdecl G_Items_IsEntForceFall(gentity_s *ent)
 
 {
   bool bVar1;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_items.cpp",0x957,
                        ASSERT_TYPE_ASSERT,"( ent )","%s");
   }
   bVar1 = GameModeFlagContainer<enum_BgEntityFlagsCommon,enum_BgEntityFlagsSP,enum_BgEntityFlagsMP,64>
-          ::TestFlagInternal(&param_1->flags,GameModeFlagValues::ms_spValue,0x23);
+          ::TestFlagInternal(&ent->flags,GameModeFlagValues::ms_spValue,0x23);
   return bVar1;
 }
 
@@ -5515,32 +5530,32 @@ bool __cdecl G_Items_IsEntForceFall(gentity_s *param_1)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl G_Items_RunItem(gentity_s *param_1)
+void __cdecl G_Items_RunItem(gentity_s *ent)
 
 {
-  trajectory_t_secure *ptVar1;
-  float fVar2;
-  undefined4 uVar3;
-  undefined1 auVar4 [16];
-  float fVar5;
-  dvar_t *pdVar6;
-  bool bVar7;
-  char cVar8;
-  short sVar9;
-  ushort uVar10;
-  int iVar11;
-  uint uVar12;
-  int iVar13;
-  G_PhysicsObject *pGVar14;
-  GItems *pGVar15;
-  GWeaponMap *pGVar16;
-  Weapon *pWVar17;
-  longlong lVar18;
-  vec3_t *pvVar19;
-  undefined4 uVar20;
-  float fVar21;
-  undefined1 auVar22 [64];
-  float fVar23;
+  trajectory_t_secure *traj;
+  float fVar1;
+  undefined4 uVar2;
+  undefined1 auVar3 [16];
+  float fVar4;
+  dvar_t *pdVar5;
+  bool bVar6;
+  char cVar7;
+  short sVar8;
+  ushort uVar9;
+  int iVar10;
+  uint uVar11;
+  int iVar12;
+  G_PhysicsObject *pGVar13;
+  GItems *pGVar14;
+  GWeaponMap *weaponMap;
+  Weapon *r_weapon;
+  longlong lVar15;
+  vec3_t *pvVar16;
+  undefined4 uVar17;
+  float fVar18;
+  undefined1 auVar19 [64];
+  float fVar20;
   undefined1 auStackY_1d8 [32];
   GTrajectory local_198;
   trace_t local_178;
@@ -5556,54 +5571,53 @@ void __cdecl G_Items_RunItem(gentity_s *param_1)
   
   local_b0 = __security_cookie ^ (ulonglong)auStackY_1d8;
   Sys_ProfBeginNamedEvent(0xffff0000,"G_Items_RunItem");
-  iVar11 = GMovingPlatformEntityTracking::UpdatePlatformTracking
-                     (&param_1->movingPlatformTrack,param_1);
-  if (iVar11 == 0) {
-    pGVar14 = G_PhysicsObject_Get(param_1);
-    if (pGVar14 == (G_PhysicsObject *)0x0) {
+  iVar10 = GMovingPlatformEntityTracking::UpdatePlatformTracking(&ent->movingPlatformTrack,ent);
+  if (iVar10 == 0) {
+    pGVar13 = G_PhysicsObject_Get(ent);
+    if (pGVar13 == (G_PhysicsObject *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_items.cpp",0x974,
                          ASSERT_TYPE_ASSERT,"( physicsObj )","%s");
     }
-    if ((*(int *)((longlong)&pGVar14->_padding_ + 4) != -1) &&
-       (*(int *)&(param_1->s).lerp.pos == 0xc)) {
-      SV_LinkEntity(param_1);
-      G_Main_RunThink(param_1);
+    if ((*(int *)((longlong)&pGVar13->_padding_ + 4) != -1) && (*(int *)&(ent->s).lerp.pos == 0xc))
+    {
+      SV_LinkEntity(ent);
+      G_Main_RunThink(ent);
       goto LAB_1412a2978;
     }
   }
-  sVar9 = (param_1->s).groundEntityNum;
-  if (((((sVar9 == 0x7ff) || (*(int *)&level.gentities[sVar9].s.lerp.pos != 0)) ||
-       (bVar7 = G_Items_IsEntForceFall(param_1), bVar7)) &&
-      ((iVar11 = *(int *)&(param_1->s).lerp.pos, iVar11 != 6 && (1 < iVar11 - 0x18U)))) &&
-     ((bVar7 = BG_IsCorpseEntity(&param_1->s), bVar7 || ((param_1->spawnflags & 1) == 0)))) {
-    *(undefined4 *)&(param_1->s).lerp.pos = 6;
-    (param_1->s).lerp.pos.trTime = level.time;
-    Trajectory_SetTrBase(&(param_1->s).lerp.pos,&(param_1->r).currentOrigin);
-    *(undefined8 *)&(param_1->s).lerp.pos.trDelta = 0;
-    (param_1->s).lerp.pos.trDelta.v[2] = 0.0;
+  sVar8 = (ent->s).groundEntityNum;
+  if (((((sVar8 == 0x7ff) || (*(int *)&level.gentities[sVar8].s.lerp.pos != 0)) ||
+       (bVar6 = G_Items_IsEntForceFall(ent), bVar6)) &&
+      ((iVar10 = *(int *)&(ent->s).lerp.pos, iVar10 != 6 && (1 < iVar10 - 0x18U)))) &&
+     ((bVar6 = BG_IsCorpseEntity(&ent->s), bVar6 || ((ent->spawnflags & 1) == 0)))) {
+    *(undefined4 *)&(ent->s).lerp.pos = 6;
+    (ent->s).lerp.pos.trTime = level.time;
+    Trajectory_SetTrBase(&(ent->s).lerp.pos,&(ent->r).currentOrigin);
+    *(undefined8 *)&(ent->s).lerp.pos.trDelta = 0;
+    (ent->s).lerp.pos.trDelta.v[2] = 0.0;
   }
-  ptVar1 = &(param_1->s).lerp.pos;
-  if (ptVar1 == (trajectory_t_secure *)0x0) {
+  traj = &(ent->s).lerp.pos;
+  if (traj == (trajectory_t_secure *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\q_shared_inline.h",0x6b,
                        ASSERT_TYPE_ASSERT,"(traj)","%s");
   }
-  if (*(int *)ptVar1 == 4) {
+  if (*(int *)traj == 4) {
     local_118._0_8_ = &local_e8;
-    local_e0 = (uint)(param_1->s).lerp.pos.trBase.v[2] ^ s_trbase_aab_Z ^
-               (uint)(param_1->s).lerp.pos.trBase.v[1];
-    local_e4 = s_trbase_aab_Y ^ (uint)(param_1->s).lerp.pos.trBase.v[1] ^
-               (uint)(param_1->s).lerp.pos.trBase.v[0];
-    uVar12 = ~s_trbase_aab_X ^ (uint)(param_1->s).lerp.pos.trBase.v[0];
-    pvVar19 = &local_118;
-    local_e8 = uVar12;
-    for (lVar18 = 8; lVar18 != 0; lVar18 = lVar18 + -1) {
-      *(undefined1 *)pvVar19 = 0;
-      pvVar19 = (vec3_t *)((longlong)&(pvVar19->_s_1).x + 1);
+    local_e0 = (uint)(ent->s).lerp.pos.trBase.v[2] ^ s_trbase_aab_Z ^
+               (uint)(ent->s).lerp.pos.trBase.v[1];
+    local_e4 = s_trbase_aab_Y ^ (uint)(ent->s).lerp.pos.trBase.v[1] ^
+               (uint)(ent->s).lerp.pos.trBase.v[0];
+    uVar11 = ~s_trbase_aab_X ^ (uint)(ent->s).lerp.pos.trBase.v[0];
+    pvVar16 = &local_118;
+    local_e8 = uVar11;
+    for (lVar15 = 8; lVar15 != 0; lVar15 = lVar15 + -1) {
+      *(undefined1 *)pvVar16 = 0;
+      pvVar16 = (vec3_t *)((longlong)&(pvVar16->_s_1).x + 1);
     }
-    local_118._0_4_ = uVar12;
-    if ((((uVar12 & 0x7f800000) == 0x7f800000) ||
+    local_118._0_4_ = uVar11;
+    if ((((uVar11 & 0x7f800000) == 0x7f800000) ||
         (local_118._0_4_ = local_e4, (local_e4 & 0x7f800000) == 0x7f800000)) ||
        (local_118._0_4_ = local_e0, (local_e0 & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
@@ -5614,9 +5628,9 @@ void __cdecl G_Items_RunItem(gentity_s *param_1)
     }
   }
   else {
-    local_e8 = *(uint *)&(param_1->s).lerp.pos.trBase;
-    local_e4 = *(uint *)((longlong)&(param_1->s).lerp.pos.trBase + 4);
-    local_e0 = *(uint *)((longlong)&(param_1->s).lerp.pos.trBase + 8);
+    local_e8 = *(uint *)&(ent->s).lerp.pos.trBase;
+    local_e4 = *(uint *)((longlong)&(ent->s).lerp.pos.trBase + 4);
+    local_e0 = *(uint *)((longlong)&(ent->s).lerp.pos.trBase + 8);
   }
   local_118._0_4_ = local_e8;
   if ((((local_e8 & 0x7f800000) == 0x7f800000) ||
@@ -5628,11 +5642,11 @@ void __cdecl G_Items_RunItem(gentity_s *param_1)
                        "( !IS_NAN( ( tmpTrBase )[0] ) && !IS_NAN( ( tmpTrBase )[1] ) && !IS_NAN( ( tmpTrBase )[2] ) )"
                        ,"%s");
   }
-  local_118.v[0] = (float)*(undefined4 *)&(param_1->s).lerp.pos.trDelta;
+  local_118.v[0] = (float)*(undefined4 *)&(ent->s).lerp.pos.trDelta;
   if (((((uint)local_118.v[0] & 0x7f800000) == 0x7f800000) ||
-      (local_118.v[0] = (float)*(uint *)((longlong)&(param_1->s).lerp.pos.trDelta + 4),
+      (local_118.v[0] = (float)*(uint *)((longlong)&(ent->s).lerp.pos.trDelta + 4),
       ((uint)local_118.v[0] & 0x7f800000) == 0x7f800000)) ||
-     (local_118.v[0] = (float)*(uint *)((longlong)&(param_1->s).lerp.pos.trDelta + 8),
+     (local_118.v[0] = (float)*(uint *)((longlong)&(ent->s).lerp.pos.trDelta + 8),
      ((uint)local_118.v[0] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_items.cpp",0x999,
@@ -5640,13 +5654,13 @@ void __cdecl G_Items_RunItem(gentity_s *param_1)
                        "( !IS_NAN( ( ent->s.lerp.pos.trDelta )[0] ) && !IS_NAN( ( ent->s.lerp.pos.trDelta )[1] ) && !IS_NAN( ( ent->s.lerp.pos.trDelta )[2] ) )"
                        ,"%s");
   }
-  if ((*(int *)ptVar1 == 0) || (param_1->tagInfo != (EntityTagInfo *)0x0)) {
-    G_Main_RunThink(param_1);
+  if ((*(int *)traj == 0) || (ent->tagInfo != (EntityTagInfo *)0x0)) {
+    G_Main_RunThink(ent);
   }
   else {
-    GTrajectory::GTrajectory(&local_198,param_1);
-    iVar11 = G_Level_GetFrameDuration();
-    BgTrajectory::EvaluatePosTrajectory((BgTrajectory *)&local_198,iVar11 + level.time,&local_108);
+    GTrajectory::GTrajectory(&local_198,ent);
+    iVar10 = G_Level_GetFrameDuration();
+    BgTrajectory::EvaluatePosTrajectory((BgTrajectory *)&local_198,iVar10 + level.time,&local_108);
     local_118.v[0] = local_108.v[0];
     if (((((uint)local_108.v[0] & 0x7f800000) == 0x7f800000) ||
         (local_118.v[0] = local_108.v[1], ((uint)local_108.v[1] & 0x7f800000) == 0x7f800000)) ||
@@ -5657,68 +5671,68 @@ void __cdecl G_Items_RunItem(gentity_s *param_1)
                          "( !IS_NAN( ( origin )[0] ) && !IS_NAN( ( origin )[1] ) && !IS_NAN( ( origin )[2] ) )"
                          ,"%s");
     }
-    iVar11 = G_Items_ClipMask(param_1);
-    fVar23 = local_108.v[1] - (param_1->r).currentOrigin.v[1];
-    fVar21 = local_108.v[0] - (param_1->r).currentOrigin.v[0];
-    fVar5 = local_108.v[2] - (param_1->r).currentOrigin.v[2];
-    if (fVar23 * fVar23 + fVar21 * fVar21 + fVar5 * fVar5 < 0.1) {
+    iVar10 = G_Items_ClipMask(ent);
+    fVar20 = local_108.v[1] - (ent->r).currentOrigin.v[1];
+    fVar18 = local_108.v[0] - (ent->r).currentOrigin.v[0];
+    fVar4 = local_108.v[2] - (ent->r).currentOrigin.v[2];
+    if (fVar20 * fVar20 + fVar18 * fVar18 + fVar4 * fVar4 < 0.1) {
       local_108.v[2] = local_108.v[2] + -1.0;
     }
-    iVar13 = EntHandle::isDefined(&(param_1->r).ownerNum);
-    if (iVar13 == 0) {
-      sVar9 = (param_1->s).number;
+    iVar12 = EntHandle::isDefined(&(ent->r).ownerNum);
+    if (iVar12 == 0) {
+      sVar8 = (ent->s).number;
     }
     else {
-      sVar9 = EntHandle::entnum(&(param_1->r).ownerNum);
+      sVar8 = EntHandle::entnum(&(ent->r).ownerNum);
     }
-    G_Main_TraceCapsule(&local_178,&(param_1->r).currentOrigin,&local_108,&(param_1->r).box,
-                        (int)sVar9,iVar11);
-    bVar7 = G_Items_IsEntForceFall(param_1);
-    auVar22 = ZEXT464(0x3f800000);
-    if (bVar7) {
-      uVar10 = Trace_GetEntityHitId(&local_178);
-      auVar4 = vpcmpeqd_avx(ZEXT216(uVar10),ZEXT416(0x7fe));
-      auVar4 = vblendvps_avx(auVar22._0_16_,ZEXT416((uint)local_178.fraction),auVar4);
-      local_178.fraction = auVar4._0_4_;
+    G_Main_TraceCapsule(&local_178,&(ent->r).currentOrigin,&local_108,&(ent->r).box,(int)sVar8,
+                        iVar10);
+    bVar6 = G_Items_IsEntForceFall(ent);
+    auVar19 = ZEXT464(0x3f800000);
+    if (bVar6) {
+      uVar9 = Trace_GetEntityHitId(&local_178);
+      auVar3 = vpcmpeqd_avx(ZEXT216(uVar9),ZEXT416(0x7fe));
+      auVar3 = vblendvps_avx(auVar19._0_16_,ZEXT416((uint)local_178.fraction),auVar3);
+      local_178.fraction = auVar3._0_4_;
     }
-    fVar23 = 0.01;
-    if (auVar22._0_4_ <= local_178.fraction) {
-      (param_1->r).currentOrigin.v[0] = local_108.v[0];
-      uVar20 = local_108.v[2];
-      uVar3 = local_108.v[1];
+    fVar20 = 0.01;
+    if (auVar19._0_4_ <= local_178.fraction) {
+      (ent->r).currentOrigin.v[0] = local_108.v[0];
+      uVar17 = local_108.v[2];
+      uVar2 = local_108.v[1];
     }
     else {
-      fVar21 = (param_1->r).currentOrigin.v[0];
-      fVar5 = (param_1->r).currentOrigin.v[1];
-      fVar2 = (param_1->r).currentOrigin.v[2];
-      local_f8.v[0] = (local_108.v[0] - fVar21) * local_178.fraction + fVar21;
-      local_f8.v[1] = (local_108.v[1] - fVar5) * local_178.fraction + fVar5;
-      local_f8.v[2] = (local_108.v[2] - fVar2) * local_178.fraction + fVar2;
+      fVar18 = (ent->r).currentOrigin.v[0];
+      fVar4 = (ent->r).currentOrigin.v[1];
+      fVar1 = (ent->r).currentOrigin.v[2];
+      local_f8.v[0] = (local_108.v[0] - fVar18) * local_178.fraction + fVar18;
+      local_f8.v[1] = (local_108.v[1] - fVar4) * local_178.fraction + fVar4;
+      local_f8.v[2] = (local_108.v[2] - fVar1) * local_178.fraction + fVar1;
       if (((local_178.startsolid == false) && (local_178.fraction < 0.01)) &&
          (local_178.normal.v[2] < 0.5)) {
-        fVar21 = auVar22._0_4_ -
-                 ((local_108.v[1] - fVar5) * local_178.normal.v[1] +
-                  (local_108.v[0] - fVar21) * local_178.normal.v[0] +
-                 (local_108.v[2] - fVar2) * local_178.normal.v[2]);
-        local_108.v[0] = local_108.v[0] + fVar21 * local_178.normal.v[0];
-        local_108.v[1] = local_108.v[1] + fVar21 * local_178.normal.v[1];
-        local_108.v[2] = local_108.v[2] + local_178.normal.v[2] * fVar21;
-        iVar13 = EntHandle::isDefined(&(param_1->r).ownerNum);
-        if (iVar13 == 0) {
-          iVar13 = 0x7ff;
+        fVar18 = auVar19._0_4_ -
+                 ((local_108.v[1] - fVar4) * local_178.normal.v[1] +
+                  (local_108.v[0] - fVar18) * local_178.normal.v[0] +
+                 (local_108.v[2] - fVar1) * local_178.normal.v[2]);
+        local_108.v[0] = local_108.v[0] + fVar18 * local_178.normal.v[0];
+        local_108.v[1] = local_108.v[1] + fVar18 * local_178.normal.v[1];
+        local_108.v[2] = local_108.v[2] + local_178.normal.v[2] * fVar18;
+        iVar12 = EntHandle::isDefined(&(ent->r).ownerNum);
+        if (iVar12 == 0) {
+          iVar12 = 0x7ff;
         }
         else {
-          sVar9 = EntHandle::entnum(&(param_1->r).ownerNum);
-          iVar13 = (int)sVar9;
+          sVar8 = EntHandle::entnum(&(ent->r).ownerNum);
+          iVar12 = (int)sVar8;
         }
-        G_Main_TraceCapsule(&local_178,&local_f8,&local_108,&(param_1->r).box,iVar13,iVar11);
+        G_Main_TraceCapsule(&local_178,&local_f8,&local_108,&(ent->r).box,iVar12,iVar10);
         local_f8.v[0] = (local_108.v[0] - local_f8.v[0]) * local_178.fraction + local_f8.v[0];
         local_f8.v[1] = (local_108.v[1] - local_f8.v[1]) * local_178.fraction + local_f8.v[1];
         local_f8.v[2] = (local_108.v[2] - local_f8.v[2]) * local_178.fraction + local_f8.v[2];
       }
-      *(undefined4 *)ptVar1 = 3;
-      (param_1->s).lerp.pos.trTime = level.time;
-      pdVar6 = DCONST_DVARINT_g_itemMaxExtrapolationTime;
+      *(undefined4 *)traj = 3;
+      (ent->s).lerp.pos.trTime = level.time;
+      pdVar5 = DCONST_DVARINT_g_itemMaxExtrapolationTime;
       if (DCONST_DVARINT_g_itemMaxExtrapolationTime == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -5726,77 +5740,77 @@ void __cdecl G_Items_RunItem(gentity_s *param_1)
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARINT_g_itemMaxExtrapolationTime);
-      (param_1->s).lerp.pos.trDuration = (pdVar6->current).integer;
-      Trajectory_SetTrBase(ptVar1,&(param_1->r).currentOrigin);
-      (param_1->s).lerp.pos.trDelta.v[0] = local_f8.v[0] - (param_1->r).currentOrigin.v[0];
-      (param_1->s).lerp.pos.trDelta.v[1] = local_f8.v[1] - (param_1->r).currentOrigin.v[1];
-      (param_1->s).lerp.pos.trDelta.v[2] = local_f8.v[2] - (param_1->r).currentOrigin.v[2];
-      iVar11 = G_Level_GetFrameDuration();
-      fVar21 = 1000.0 / (float)iVar11;
-      (param_1->s).lerp.pos.trDelta.v[0] = fVar21 * (param_1->s).lerp.pos.trDelta.v[0];
-      (param_1->s).lerp.pos.trDelta.v[1] = fVar21 * (param_1->s).lerp.pos.trDelta.v[1];
-      (param_1->s).lerp.pos.trDelta.v[2] = fVar21 * (param_1->s).lerp.pos.trDelta.v[2];
-      bVar7 = G_Items_IsEntForceFall(param_1);
-      if (bVar7) {
+      (ent->s).lerp.pos.trDuration = (pdVar5->current).integer;
+      Trajectory_SetTrBase(traj,&(ent->r).currentOrigin);
+      (ent->s).lerp.pos.trDelta.v[0] = local_f8.v[0] - (ent->r).currentOrigin.v[0];
+      (ent->s).lerp.pos.trDelta.v[1] = local_f8.v[1] - (ent->r).currentOrigin.v[1];
+      (ent->s).lerp.pos.trDelta.v[2] = local_f8.v[2] - (ent->r).currentOrigin.v[2];
+      iVar10 = G_Level_GetFrameDuration();
+      fVar18 = 1000.0 / (float)iVar10;
+      (ent->s).lerp.pos.trDelta.v[0] = fVar18 * (ent->s).lerp.pos.trDelta.v[0];
+      (ent->s).lerp.pos.trDelta.v[1] = fVar18 * (ent->s).lerp.pos.trDelta.v[1];
+      (ent->s).lerp.pos.trDelta.v[2] = fVar18 * (ent->s).lerp.pos.trDelta.v[2];
+      bVar6 = G_Items_IsEntForceFall(ent);
+      if (bVar6) {
         GameModeFlagContainer<enum_BgEntityFlagsCommon,enum_BgEntityFlagsSP,enum_BgEntityFlagsMP,64>
-        ::ClearFlagInternal(&param_1->flags,GameModeFlagValues::ms_spValue,0x23);
-        EntHandle::setEnt(&(param_1->movingPlatformTrack).m_trackEnt,(gentity_s *)0x0);
+        ::ClearFlagInternal(&ent->flags,GameModeFlagValues::ms_spValue,0x23);
+        EntHandle::setEnt(&(ent->movingPlatformTrack).m_trackEnt,(gentity_s *)0x0);
       }
-      (param_1->r).currentOrigin.v[0] = local_f8.v[0];
-      uVar20 = local_f8.v[2];
-      uVar3 = local_f8.v[1];
+      (ent->r).currentOrigin.v[0] = local_f8.v[0];
+      uVar17 = local_f8.v[2];
+      uVar2 = local_f8.v[1];
     }
-    (param_1->r).currentOrigin.v[2] = (float)uVar20;
-    (param_1->r).currentOrigin.v[1] = (float)uVar3;
-    SV_LinkEntity(param_1);
-    G_Main_RunThink(param_1);
-    sVar9 = G_GetEntityIndex(param_1);
-    iVar11 = G_IsEntityInUse((int)sVar9);
-    if ((iVar11 != 0) && (local_178.fraction < fVar23)) {
+    (ent->r).currentOrigin.v[2] = (float)uVar17;
+    (ent->r).currentOrigin.v[1] = (float)uVar2;
+    SV_LinkEntity(ent);
+    G_Main_RunThink(ent);
+    sVar8 = G_GetEntityIndex(ent);
+    iVar10 = G_IsEntityInUse((int)sVar8);
+    if ((iVar10 != 0) && (local_178.fraction < fVar20)) {
       if (0.0 < local_178.normal.v[2]) {
-        pGVar15 = GItems::GetItemSystem();
-        cVar8 = (**(code **)(pGVar15->_padding_ + 0x58))(pGVar15,param_1);
-        if (cVar8 == '\0') {
+        pGVar14 = GItems::GetItemSystem();
+        cVar7 = (**(code **)(pGVar14->_padding_ + 0x58))(pGVar14,ent);
+        if (cVar7 == '\0') {
           Sys_ProfBeginNamedEvent(0xffff0000,"G_Items_OrientItemToGround");
           local_c0.v[0] = local_178.normal.v[0];
           local_c0.v[2] = local_178.normal.v[2];
           local_c0.v[1] = local_178.normal.v[1];
-          AngleVectors(&(param_1->r).currentAngles,((tmat33_t<vec3_t> *)local_d8)->m,(vec3_t *)0x0,
+          AngleVectors(&(ent->r).currentAngles,((tmat33_t<vec3_t> *)local_d8)->m,(vec3_t *)0x0,
                        (vec3_t *)0x0);
           Vec3Cross(&local_c0,((tmat33_t<vec3_t> *)local_d8)->m,(vec3_t *)(local_d8 + 0xc));
           Vec3Cross((vec3_t *)(local_d8 + 0xc),&local_c0,((tmat33_t<vec3_t> *)local_d8)->m);
           AxisToAngles((tmat33_t<vec3_t> *)local_d8,&local_118);
-          pGVar16 = GWeaponMap::GetInstance();
-          pWVar17 = BG_GetWeaponForEntity((BgWeaponMap *)pGVar16,&param_1->s);
-          if (pWVar17->weaponIdx != 0) {
-            bVar7 = BG_IsRiotShield(pWVar17,false);
-            if (bVar7) {
+          weaponMap = GWeaponMap::GetInstance();
+          r_weapon = BG_GetWeaponForEntity((BgWeaponMap *)weaponMap,&ent->s);
+          if (r_weapon->weaponIdx != 0) {
+            bVar6 = BG_IsRiotShield(r_weapon,false);
+            if (bVar6) {
               local_118.v[0] = local_118.v[0] + -90.0;
             }
             else {
               local_118.v[2] = local_118.v[2] + 90.0;
             }
           }
-          G_SetAngle(param_1,&local_118,true,true);
+          G_SetAngle(ent,&local_118,true,true);
           Sys_ProfEndNamedEvent();
         }
-        G_SetOrigin(param_1,&local_f8,true,true);
-        iVar11 = GMovingPlatforms::TraceHitMovingPlatform(&local_178);
-        if ((iVar11 != 0) && (bVar7 = BG_IsCorpseEntity(&param_1->s), !bVar7)) {
-          EntHandle::setEnt(&(param_1->movingPlatformTrack).m_trackEnt,(gentity_s *)0x0);
-          G_EntLinkTo(param_1,g_entities + local_178.hitId,0,0,(char *)0x0);
+        G_SetOrigin(ent,&local_f8,true,true);
+        iVar10 = GMovingPlatforms::TraceHitMovingPlatform(&local_178);
+        if ((iVar10 != 0) && (bVar6 = BG_IsCorpseEntity(&ent->s), !bVar6)) {
+          EntHandle::setEnt(&(ent->movingPlatformTrack).m_trackEnt,(gentity_s *)0x0);
+          G_EntLinkTo(ent,g_entities + local_178.hitId,0,0,(char *)0x0);
         }
-        iVar11 = Dvar_GetInt_Internal_DebugName
+        iVar10 = Dvar_GetInt_Internal_DebugName
                            (DCONST_DVARINT_g_itemMaxExtrapolationTime,"g_itemMaxExtrapolationTime");
-        (param_1->s).lerp.pos.trDuration = iVar11;
-        uVar10 = Trace_GetEntityHitId(&local_178);
-        (param_1->s).groundEntityNum = uVar10;
-        g_entities[(short)uVar10].flags.m_flags[0] =
-             g_entities[(short)uVar10].flags.m_flags[0] | 0x200000;
-        SV_LinkEntity(param_1);
+        (ent->s).lerp.pos.trDuration = iVar10;
+        uVar9 = Trace_GetEntityHitId(&local_178);
+        (ent->s).groundEntityNum = uVar9;
+        g_entities[(short)uVar9].flags.m_flags[0] =
+             g_entities[(short)uVar9].flags.m_flags[0] | 0x200000;
+        SV_LinkEntity(ent);
       }
       else {
-        G_FreeEntity(param_1);
+        G_FreeEntity(ent);
       }
     }
   }

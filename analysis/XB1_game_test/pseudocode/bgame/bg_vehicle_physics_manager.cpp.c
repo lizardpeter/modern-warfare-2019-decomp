@@ -6,22 +6,23 @@
 
 BgVehiclePhysics * __thiscall
 BgVehiclePhysicsManager::GetObjectByPhysicsBodyId
-          (BgVehiclePhysicsManager *this,BGVehicles *param_1,Physics_WorldId param_2,uint param_3)
+          (BgVehiclePhysicsManager *this,BGVehicles *vehicleSystem,Physics_WorldId worldId,
+          uint bodyId)
 
 {
   bool bVar1;
   int iVar2;
-  uint uVar3;
-  BgVehiclePhysics *pBVar4;
+  uint id;
+  BgVehiclePhysics *pBVar3;
   undefined1 local_res10 [24];
   undefined1 local_18 [16];
   
-  iVar2 = PhysicsVehicle_GetBodyUserData(param_2,param_3);
-  uVar3 = (**(code **)((longlong)*param_1 + 0x148))(param_1,iVar2,local_18,local_res10);
-  bVar1 = BGVehicles::PhysicsIsValid(uVar3);
+  iVar2 = PhysicsVehicle_GetBodyUserData(worldId,bodyId);
+  id = (**(code **)((longlong)*vehicleSystem + 0x148))(vehicleSystem,iVar2,local_18,local_res10);
+  bVar1 = BGVehicles::PhysicsIsValid(id);
   if (bVar1) {
-    pBVar4 = GetObjectById(this,uVar3);
-    return pBVar4;
+    pBVar3 = GetObjectById(this,id);
+    return pBVar3;
   }
   return (BgVehiclePhysics *)0x0;
 }
@@ -33,34 +34,35 @@ BgVehiclePhysicsManager::GetObjectByPhysicsBodyId
 
 BgVehiclePhysics * __thiscall
 BgVehiclePhysicsManager::GetObjectByPhysicsBodyId
-          (BgVehiclePhysicsManager *this,BGVehicles *param_1,Physics_WorldId param_2,uint param_3)
+          (BgVehiclePhysicsManager *this,BGVehicles *vehicleSystem,Physics_WorldId worldId,
+          uint bodyId)
 
 {
   bool bVar1;
   int iVar2;
-  uint uVar3;
+  uint id;
   undefined1 local_res10 [24];
   undefined1 local_18 [16];
   
-  iVar2 = PhysicsVehicle_GetBodyUserData(param_2,param_3);
-  uVar3 = (**(code **)((longlong)*param_1 + 0x148))(param_1,iVar2,local_18,local_res10);
-  bVar1 = BGVehicles::PhysicsIsValid(uVar3);
+  iVar2 = PhysicsVehicle_GetBodyUserData(worldId,bodyId);
+  id = (**(code **)((longlong)*vehicleSystem + 0x148))(vehicleSystem,iVar2,local_18,local_res10);
+  bVar1 = BGVehicles::PhysicsIsValid(id);
   if (!bVar1) {
     return (BgVehiclePhysics *)0x0;
   }
-  bVar1 = BGVehicles::PhysicsIsValid(uVar3);
+  bVar1 = BGVehicles::PhysicsIsValid(id);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_vehicle_physics_manager.inl"
                        ,0x65,ASSERT_TYPE_ASSERT,"(BGVehicles::PhysicsIsValid( vehId ))","%s");
   }
-  if (0x7f < uVar3 - 1) {
+  if (0x7f < id - 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_vehicle_physics_manager.inl"
                        ,0x52,ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( (1 << 7) )",
                        "index doesn\'t index MAX_VEHICLES\n\t%i not in [0, %i)");
   }
-  return (BgVehiclePhysics *)(this->m_vehiclePhysicsObjects + (uVar3 - 1));
+  return (BgVehiclePhysics *)(this->m_vehiclePhysicsObjects + (id - 1));
 }
 
 

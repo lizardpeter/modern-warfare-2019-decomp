@@ -3,7 +3,7 @@
 // 1435B0420  formatPath<unsigned___int64>  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdrestrequestmanager/bdresturi.inl:14)
 
 bool __thiscall
-bdRESTURI::formatPath<unsigned___int64>(bdRESTURI *this,char *param_1,ulong64 *param_2)
+bdRESTURI::formatPath<unsigned___int64>(bdRESTURI *this,char *formatString,ulong64 *arg0)
 
 {
   bool bVar1;
@@ -15,9 +15,9 @@ bdRESTURI::formatPath<unsigned___int64>(bdRESTURI *this,char *param_1,ulong64 *p
   
   this->m_path[0] = '\0';
   this->m_pathLength = 0;
-  local_10 = param_1;
+  local_10 = formatString;
   appendNextBlock(this,&local_10);
-  operator<<(this,*param_2);
+  operator<<(this,*arg0);
   appendNextBlock(this,&local_10);
   operator<<(this,local_res8);
   appendNextBlock(this,&local_10);
@@ -87,20 +87,21 @@ bdRenameCrossPlatformUserRequest::getUnoID(bdRenameCrossPlatformUserRequest *thi
 // 1435B0BC0  setAuthToken  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcrossplatformidentity/bdrenamecrossplatformuserrequest.cpp:36)
 
 bool __thiscall
-bdRenameCrossPlatformUserRequest::setAuthToken(bdRenameCrossPlatformUserRequest *this,char *param_1)
+bdRenameCrossPlatformUserRequest::setAuthToken
+          (bdRenameCrossPlatformUserRequest *this,char *authToken)
 
 {
   ulonglong uVar1;
   
-  bdHandleAssert(param_1 != (char *)0x0,"s != BD_NULL",
+  bdHandleAssert(authToken != (char *)0x0,"s != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                  ,"bdStrlen",0x110,"null ptr in bdStrlen");
   uVar1 = 0xffffffffffffffff;
   do {
     uVar1 = uVar1 + 1;
-  } while (param_1[uVar1] != '\0');
+  } while (authToken[uVar1] != '\0');
   if (uVar1 < 0x1a81) {
-    bdStrlcpy(this->m_authToken,param_1,0x1a80);
+    bdStrlcpy(this->m_authToken,authToken,0x1a80);
     return true;
   }
   return false;
@@ -112,8 +113,8 @@ bdRenameCrossPlatformUserRequest::setAuthToken(bdRenameCrossPlatformUserRequest 
 bool __thiscall
 bdRESTURI::
 formatPath<unsigned___int64,bdRESTURI::bdDummyArg,bdRESTURI::bdDummyArg,bdRESTURI::bdDummyArg,bdRESTURI::bdDummyArg>
-          (bdRESTURI *this,char *param_1,ulong64 *param_2,bdDummyArg *param_3,bdDummyArg *param_4,
-          bdDummyArg *param_5,bdDummyArg *param_6)
+          (bdRESTURI *this,char *formatString,ulong64 *arg0,bdDummyArg *arg1,bdDummyArg *arg2,
+          bdDummyArg *arg3,bdDummyArg *arg4)
 
 {
   bool bVar1;
@@ -121,17 +122,17 @@ formatPath<unsigned___int64,bdRESTURI::bdDummyArg,bdRESTURI::bdDummyArg,bdRESTUR
   
   this->m_path[0] = '\0';
   this->m_pathLength = 0;
-  local_res10 = param_1;
+  local_res10 = formatString;
   appendNextBlock(this,&local_res10);
-  operator<<(this,*param_2);
+  operator<<(this,*arg0);
   appendNextBlock(this,&local_res10);
-  operator<<(this,param_3);
+  operator<<(this,arg1);
   appendNextBlock(this,&local_res10);
-  operator<<(this,param_4);
+  operator<<(this,arg2);
   appendNextBlock(this,&local_res10);
-  operator<<(this,param_5);
+  operator<<(this,arg3);
   appendNextBlock(this,&local_res10);
-  operator<<(this,param_6);
+  operator<<(this,arg4);
   appendNextBlock(this,&local_res10);
   bVar1 = isOK(this);
   if (!bVar1) {
@@ -149,20 +150,21 @@ formatPath<unsigned___int64,bdRESTURI::bdDummyArg,bdRESTURI::bdDummyArg,bdRESTUR
 // 1435B0C80  setUsername  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcrossplatformidentity/bdrenamecrossplatformuserrequest.cpp:46)
 
 bool __thiscall
-bdRenameCrossPlatformUserRequest::setUsername(bdRenameCrossPlatformUserRequest *this,char *param_1)
+bdRenameCrossPlatformUserRequest::setUsername
+          (bdRenameCrossPlatformUserRequest *this,char *newUsername)
 
 {
   ulonglong uVar1;
   
-  bdHandleAssert(param_1 != (char *)0x0,"s != BD_NULL",
+  bdHandleAssert(newUsername != (char *)0x0,"s != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                  ,"bdStrlen",0x110,"null ptr in bdStrlen");
   uVar1 = 0xffffffffffffffff;
   do {
     uVar1 = uVar1 + 1;
-  } while (param_1[uVar1] != '\0');
+  } while (newUsername[uVar1] != '\0');
   if (uVar1 < 0x42) {
-    bdStrlcpy(this->m_username,param_1,0x41);
+    bdStrlcpy(this->m_username,newUsername,0x41);
     return true;
   }
   return false;
@@ -172,10 +174,10 @@ bdRenameCrossPlatformUserRequest::setUsername(bdRenameCrossPlatformUserRequest *
 // 1435B0C70  setUnoID  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcrossplatformidentity/bdrenamecrossplatformuserrequest.cpp:56)
 
 void __thiscall
-bdRenameCrossPlatformUserRequest::setUnoID(bdRenameCrossPlatformUserRequest *this,ulong64 param_1)
+bdRenameCrossPlatformUserRequest::setUnoID(bdRenameCrossPlatformUserRequest *this,ulong64 unoID)
 
 {
-  this->m_unoID = param_1;
+  this->m_unoID = unoID;
   return;
 }
 
@@ -190,7 +192,7 @@ bdRenameCrossPlatformUserRequest::setUnoID(bdRenameCrossPlatformUserRequest *thi
 
 bool __thiscall
 bdRenameCrossPlatformUserRequest::restSerializeRequest
-          (bdRenameCrossPlatformUserRequest *this,bdRESTRequestBuilder *param_1)
+          (bdRenameCrossPlatformUserRequest *this,bdRESTRequestBuilder *builder)
 
 {
   bool bVar1;
@@ -210,15 +212,15 @@ bdRenameCrossPlatformUserRequest::restSerializeRequest
   
   uStack_20 = 0x1435b082e;
   local_28 = __security_cookie ^ (ulonglong)auStackY_1af8;
-  bVar1 = bdRESTRequestBuilder::setServiceName(param_1,"uno");
-  if ((bVar1) && (bVar1 = bdRESTRequestBuilder::setMethod(param_1,BD_PUT), bVar1)) {
-    pbVar2 = bdRESTRequestBuilder::headers(param_1);
+  bVar1 = bdRESTRequestBuilder::setServiceName(builder,"uno");
+  if ((bVar1) && (bVar1 = bdRESTRequestBuilder::setMethod(builder,BD_PUT), bVar1)) {
+    pbVar2 = bdRESTRequestBuilder::headers(builder);
     bVar1 = bdRESTHeaders::setFieldContentType(pbVar2,BD_MIME_JSON);
     if (bVar1) {
-      pbVar2 = bdRESTRequestBuilder::headers(param_1);
+      pbVar2 = bdRESTRequestBuilder::headers(builder);
       bVar1 = bdRESTHeaders::setFieldAccept(pbVar2,BD_MIME_JSON);
       if ((bVar1) &&
-         (bVar1 = bdRESTRequestBuilder::setResourceName(param_1,"UserResource","renameUsername"),
+         (bVar1 = bdRESTRequestBuilder::setResourceName(builder,"UserResource","renameUsername"),
          bVar1)) {
         bVar1 = true;
         goto LAB_1435b08bf;
@@ -229,11 +231,11 @@ bdRenameCrossPlatformUserRequest::restSerializeRequest
 LAB_1435b08bf:
   bdSnprintf(local_1aa8,0x1a80,"Bearer  %s");
   if (bVar1) {
-    pbVar2 = bdRESTRequestBuilder::headers(param_1);
+    pbVar2 = bdRESTRequestBuilder::headers(builder);
     bVar1 = bdRESTHeaders::addField(pbVar2,"Authorization",local_1aa8);
     if (bVar1) {
-      pbVar3 = bdRESTRequestBuilder::uri(param_1);
-      pbVar4 = bdRESTRequestBuilder::lobbyService(param_1);
+      pbVar3 = bdRESTRequestBuilder::uri(builder);
+      pbVar4 = bdRESTRequestBuilder::lobbyService(builder);
       pbVar5 = bdLobbyService::getAuthInfo(pbVar4);
       pbVar3->m_path[0] = '\0';
       pbVar3->m_pathLength = 0;
@@ -260,13 +262,13 @@ LAB_1435b08bf:
       }
       bVar1 = bdRESTURI::isOK(pbVar3);
       if (bVar1) {
-        pbVar3 = bdRESTRequestBuilder::uri(param_1);
-        pbVar4 = bdRESTRequestBuilder::lobbyService(param_1);
+        pbVar3 = bdRESTRequestBuilder::uri(builder);
+        pbVar4 = bdRESTRequestBuilder::lobbyService(builder);
         pbVar5 = bdLobbyService::getAuthInfo(pbVar4);
         bVar1 = bdRESTURI::addQueryParam(pbVar3,"client",pbVar5->m_clientID);
         if (bVar1) {
           local_1ab8 = (bdJSONSerializer *)0x0;
-          bVar1 = bdRESTRequestBuilder::getBodyJSONSerializer(param_1,&local_1ab8);
+          bVar1 = bdRESTRequestBuilder::getBodyJSONSerializer(builder,&local_1ab8);
           if ((((bVar1) && (bVar1 = bdJSONSerializer::writeBeginObject(local_1ab8), bVar1)) &&
               (bVar1 = bdJSONSerializer::writeString(local_1ab8,"userName",this->m_username), bVar1)
               ) && (bVar1 = bdJSONSerializer::writeEndObject(local_1ab8), bVar1)) {

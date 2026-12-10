@@ -26,7 +26,7 @@ bdMarketplaceMetadata::bdMarketplaceMetadata(bdMarketplaceMetadata *this)
 
 bdMarketplaceMetadata * __thiscall
 bdMarketplaceMetadata::bdMarketplaceMetadata
-          (bdMarketplaceMetadata *this,bdMarketplaceMetadata *param_1)
+          (bdMarketplaceMetadata *this,bdMarketplaceMetadata *metadata)
 
 {
   int in_R8D;
@@ -40,8 +40,8 @@ bdMarketplaceMetadata::bdMarketplaceMetadata
   *(undefined ***)this = &_vftable__for__bdSerializable__;
   *(undefined ***)(this->m_key + (longlong)*(int *)(*(longlong *)&this->field_0x8 + 4) + -8) =
        &_vftable__for__bdReferencable__;
-  bdStrlcpy(this->m_key,param_1->m_key,0x10);
-  bdStrlcpy(this->m_value,param_1->m_value,0x100);
+  bdStrlcpy(this->m_key,metadata->m_key,0x10);
+  bdStrlcpy(this->m_value,metadata->m_value,0x100);
   return this;
 }
 
@@ -49,8 +49,7 @@ bdMarketplaceMetadata::bdMarketplaceMetadata
 // 1436A4580  bdMarketplaceMetadata  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdmarketplace/bdmarketplacemetadata.cpp:32)
 
 bdMarketplaceMetadata * __thiscall
-bdMarketplaceMetadata::bdMarketplaceMetadata
-          (bdMarketplaceMetadata *this,char *param_1,char *param_2)
+bdMarketplaceMetadata::bdMarketplaceMetadata(bdMarketplaceMetadata *this,char *key,char *value)
 
 {
   int in_R9D;
@@ -64,8 +63,8 @@ bdMarketplaceMetadata::bdMarketplaceMetadata
   *(undefined ***)this = &_vftable__for__bdSerializable__;
   *(undefined ***)(this->m_key + (longlong)*(int *)(*(longlong *)&this->field_0x8 + 4) + -8) =
        &_vftable__for__bdReferencable__;
-  bdStrlcpy(this->m_key,param_1,0x10);
-  bdStrlcpy(this->m_value,param_2,0x100);
+  bdStrlcpy(this->m_key,key,0x10);
+  bdStrlcpy(this->m_value,value,0x100);
   return this;
 }
 
@@ -132,14 +131,14 @@ int __thiscall bdMarketplaceMetadata::serializedSizeOf(bdMarketplaceMetadata *th
 
 // 1436A4860  serialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdmarketplace/bdmarketplacemetadata.cpp:56)
 
-bool __thiscall bdMarketplaceMetadata::serialize(bdMarketplaceMetadata *this,bdByteBuffer *param_1)
+bool __thiscall bdMarketplaceMetadata::serialize(bdMarketplaceMetadata *this,bdByteBuffer *buffer)
 
 {
   bool bVar1;
   
-  bVar1 = bdByteBuffer::writeString(param_1,this->m_key,0x10);
+  bVar1 = bdByteBuffer::writeString(buffer,this->m_key,0x10);
   if (bVar1) {
-    bVar1 = bdByteBuffer::writeString(param_1,this->m_value,0x100);
+    bVar1 = bdByteBuffer::writeString(buffer,this->m_value,0x100);
     if (bVar1) {
       return true;
     }

@@ -2,13 +2,14 @@
 
 // 142FC0FB0  init  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/dynamics/motion/hknpmotionproperties.cpp:25)
 
-void __thiscall hknpMotionProperties::init(hknpMotionProperties *this,Preset param_1,float param_2)
+void __thiscall
+hknpMotionProperties::init(hknpMotionProperties *this,Preset preset,float gravityHint)
 
 {
-  SolverStabilizationType SVar1;
+  SolverStabilizationType type;
   
   hkString::memSet(&this->m_flags,0,0x6c);
-  if (param_1 == PRESET_STATIC) {
+  if (preset == PRESET_STATIC) {
     this->m_maxLinearSpeed = 0.0;
     this->m_maxAngularSpeed = 0.0;
 LAB_142fc1076:
@@ -17,21 +18,21 @@ LAB_142fc1079:
     this->m_linearDamping = 0.0;
     this->m_angularDamping = 0.0;
 LAB_142fc107d:
-    SVar1 = SOLVER_STABILIZATION_OFF;
+    type = SOLVER_STABILIZATION_OFF;
   }
   else {
-    if (param_1 == PRESET_DYNAMIC) {
+    if (preset == PRESET_DYNAMIC) {
       this->m_maxLinearSpeed = 200.0;
       this->m_maxAngularSpeed = 100.0;
       this->m_gravityFactor = 1.0;
       goto LAB_142fc1079;
     }
-    if (param_1 == PRESET_DYNAMIC_NO_GRAVITY) {
+    if (preset == PRESET_DYNAMIC_NO_GRAVITY) {
       this->m_maxLinearSpeed = 200.0;
       this->m_maxAngularSpeed = 100.0;
       goto LAB_142fc1076;
     }
-    if (param_1 == PRESET_ANIMATED) {
+    if (preset == PRESET_ANIMATED) {
       this->m_linearDamping = 1.8446726e+19;
       this->m_angularDamping = 1.8446726e+19;
       this->m_maxLinearSpeed = 200.0;
@@ -39,16 +40,16 @@ LAB_142fc107d:
       this->m_gravityFactor = 1.0;
       goto LAB_142fc107d;
     }
-    if (param_1 != PRESET_DEBRIS_DEPRECATED) goto LAB_142fc1092;
+    if (preset != PRESET_DEBRIS_DEPRECATED) goto LAB_142fc1092;
     this->m_linearDamping = 0.01;
-    SVar1 = SOLVER_STABILIZATION_HIGH;
+    type = SOLVER_STABILIZATION_HIGH;
     this->m_angularDamping = 0.5;
     this->m_maxLinearSpeed = 100.0;
     this->m_maxAngularSpeed = 10.0;
     this->m_gravityFactor = 1.0;
   }
   this->m_timeFactor = 1.0;
-  setSolverStabilization(this,SVar1,param_2);
+  setSolverStabilization(this,type,gravityHint);
 LAB_142fc1092:
   DeactivationSettings::init(&this->m_deactivationSettings,0.05,0.15707964,STRATEGY_BALANCED);
   FullCastSettings::init(&this->m_fullCastSettings,5,this->m_maxLinearSpeed);
@@ -60,7 +61,7 @@ LAB_142fc1092:
 
 void __thiscall
 hknpMotionProperties::setSolverStabilization
-          (hknpMotionProperties *this,SolverStabilizationType param_1,float param_2)
+          (hknpMotionProperties *this,SolverStabilizationType type,float gravity)
 
 {
   float fVar1;
@@ -68,25 +69,25 @@ hknpMotionProperties::setSolverStabilization
   
   auVar2._0_12_ = ZEXT812(0);
   auVar2._12_4_ = 0;
-  auVar2 = vcmpss_avx(ZEXT416((uint)ABS(param_2)),auVar2,0);
-  auVar2 = vblendvps_avx(ZEXT416((uint)ABS(param_2)),SUB6416(ZEXT464(0x41200000),0),auVar2);
+  auVar2 = vcmpss_avx(ZEXT416((uint)ABS(gravity)),auVar2,0);
+  auVar2 = vblendvps_avx(ZEXT416((uint)ABS(gravity)),SUB6416(ZEXT464(0x41200000),0),auVar2);
   fVar1 = auVar2._0_4_;
-  if (param_1 == SOLVER_STABILIZATION_LOW) {
+  if (type == SOLVER_STABILIZATION_LOW) {
     this->m_solverStabilizationSpeedReduction = fVar1 * 0.03;
     this->m_solverStabilizationSpeedThreshold = 0.1;
     return;
   }
-  if (param_1 == SOLVER_STABILIZATION_MEDIUM) {
+  if (type == SOLVER_STABILIZATION_MEDIUM) {
     this->m_solverStabilizationSpeedReduction = fVar1 * 0.05;
     this->m_solverStabilizationSpeedThreshold = 0.17;
     return;
   }
-  if (param_1 == SOLVER_STABILIZATION_HIGH) {
+  if (type == SOLVER_STABILIZATION_HIGH) {
     this->m_solverStabilizationSpeedReduction = fVar1 * 0.1;
     this->m_solverStabilizationSpeedThreshold = 0.2;
     return;
   }
-  if (param_1 != SOLVER_STABILIZATION_AGGRESSIVE) {
+  if (type != SOLVER_STABILIZATION_AGGRESSIVE) {
     this->m_solverStabilizationSpeedReduction = fVar1 * 0.0;
     this->m_solverStabilizationSpeedThreshold = 0.0;
     return;
@@ -101,7 +102,8 @@ hknpMotionProperties::setSolverStabilization
 
 void __thiscall
 hknpMotionProperties::DeactivationSettings::init
-          (DeactivationSettings *this,float param_1,float param_2,Strategy param_3)
+          (DeactivationSettings *this,float referenceDistance,float referenceRotation,
+          Strategy deactivationStrategy)
 
 {
   undefined1 auVar1 [16];
@@ -109,17 +111,17 @@ hknpMotionProperties::DeactivationSettings::init
   float fVar3;
   undefined1 auVar4 [16];
   
-  this->m_maxDistSqrd = param_1 * param_1;
+  this->m_maxDistSqrd = referenceDistance * referenceDistance;
   auVar1._8_8_ = 0;
   auVar1._0_8_ = SUB648(ZEXT6064((undefined1  [60])0x0),4);
   auVar4._4_12_ = SUB1612(auVar1 << 0x40,4);
-  auVar4._0_4_ = param_2 * 0.31830987;
-  fVar3 = param_1 * 0.7;
-  this->m_invBlockSize = 0.05 / param_1;
-  this->m_numDeactivationFrequencyPasses = (uchar)param_3;
+  auVar4._0_4_ = referenceRotation * 0.31830987;
+  fVar3 = referenceDistance * 0.7;
+  this->m_invBlockSize = 0.05 / referenceDistance;
+  this->m_numDeactivationFrequencyPasses = (uchar)deactivationStrategy;
   auVar1 = vminss_avx(auVar4,SUB6416(ZEXT464(0x3f19999a),0));
   this->m_maxRotSqrd = auVar1._0_4_ * auVar1._0_4_;
-  iVar2 = 4 - (param_3 & 0xff);
+  iVar2 = 4 - (deactivationStrategy & 0xff);
   if (-1 < iVar2) {
     fVar3 = fVar3 * (float)(1 << ((byte)iVar2 & 0x1f));
   }
@@ -133,23 +135,24 @@ hknpMotionProperties::DeactivationSettings::init
 
 void __thiscall
 hknpMotionProperties::DeactivationSettings::setAdvancedParameters
-          (DeactivationSettings *this,float param_1,float param_2,float param_3,uchar param_4,
-          float param_5)
+          (DeactivationSettings *this,float deactivationVelocity,float pathingUpperThreshold,
+          float pathingLowerThreshold,uchar spikingVelocityThreshold,float minimumSpikingVelocity)
 
 {
   byte bVar1;
   byte bVar2;
   
-  bVar2 = (byte)((uint)(param_1 * param_1) >> 0x17);
+  bVar2 = (byte)((uint)(deactivationVelocity * deactivationVelocity) >> 0x17);
   bVar1 = this->m_minimumPathingVelocityScaleSquare;
   if (bVar2 < this->m_minimumPathingVelocityScaleSquare) {
     bVar1 = bVar2;
   }
-  this->m_pathingUpperThreshold = (short)(int)(param_2 * 32767.0);
-  this->m_pathingLowerThreshold = (short)(int)(param_3 * 32767.0);
+  this->m_pathingUpperThreshold = (short)(int)(pathingUpperThreshold * 32767.0);
+  this->m_pathingLowerThreshold = (short)(int)(pathingLowerThreshold * 32767.0);
   this->m_deactivationVelocityScaleSquare = bVar1;
-  this->m_spikingVelocityScaleThresholdSquared = param_4 * '\x02';
-  this->m_minimumSpikingVelocityScaleSquared = (uchar)((uint)(param_5 * param_5) >> 0x17);
+  this->m_spikingVelocityScaleThresholdSquared = spikingVelocityThreshold * '\x02';
+  this->m_minimumSpikingVelocityScaleSquared =
+       (uchar)((uint)(minimumSpikingVelocity * minimumSpikingVelocity) >> 0x17);
   return;
 }
 
@@ -157,26 +160,27 @@ hknpMotionProperties::DeactivationSettings::setAdvancedParameters
 // 142FC0F00  init  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/dynamics/motion/hknpmotionproperties.cpp:208)
 
 void __thiscall
-hknpMotionProperties::FullCastSettings::init(FullCastSettings *this,int param_1,float param_2)
+hknpMotionProperties::FullCastSettings::init
+          (FullCastSettings *this,int maxIterations,float maxLinearSpeed)
 
 {
   float fVar1;
   float fVar2;
   
-  this->m_maxIterations = param_1;
-  fVar1 = -0.5 / (float)(param_1 + -1);
+  this->m_maxIterations = maxIterations;
+  fVar1 = -0.5 / (float)(maxIterations + -1);
   this->m_toiExtraSeparation = fVar1 * 0.7;
   this->m_minExtraSeparation = fVar1;
   this->m_minSeparation = -0.5;
   this->m_toiSeparation = -0.25;
   this->m_toiAccuracy = 0.01;
-  if (param_2 <= 0.0) {
+  if (maxLinearSpeed <= 0.0) {
     fVar1 = -1.0;
     fVar2 = -1.0;
   }
   else {
-    fVar1 = (1.0 / param_2) * 0.005;
-    fVar2 = (1.0 / param_2) * 5.0;
+    fVar1 = (1.0 / maxLinearSpeed) * 0.005;
+    fVar2 = (1.0 / maxLinearSpeed) * 5.0;
   }
   this->m_relativeSafeDeltaTime = fVar2;
   this->m_absoluteSafeDeltaTime = fVar1;
@@ -189,59 +193,56 @@ hknpMotionProperties::FullCastSettings::init(FullCastSettings *this,int param_1,
 // 142FC1120  mergeWith  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/dynamics/motion/hknpmotionproperties.cpp:243)
 
 void __thiscall
-hknpMotionProperties::mergeWith(hknpMotionProperties *this,hknpMotionProperties *param_1)
+hknpMotionProperties::mergeWith(hknpMotionProperties *this,hknpMotionProperties *other)
 
 {
   byte bVar1;
   undefined1 auVar2 [16];
   uint uVar3;
   
-  if ((this->m_isExclusive == 0) && (param_1->m_isExclusive == 0)) {
+  if ((this->m_isExclusive == 0) && (other->m_isExclusive == 0)) {
     uVar3 = 0;
   }
   else {
     uVar3 = 1;
   }
   this->m_isExclusive = uVar3;
-  this->m_flags = (hknpCollisionFlags)((uint)this->m_flags | (uint)param_1->m_flags);
-  if (1.1920929e-07 < ABS(this->m_timeFactor - param_1->m_timeFactor)) {
+  this->m_flags = (hknpCollisionFlags)((uint)this->m_flags | (uint)other->m_flags);
+  if (1.1920929e-07 < ABS(this->m_timeFactor - other->m_timeFactor)) {
     this->m_timeFactor = 1.0;
   }
-  auVar2 = vminss_avx(ZEXT416((uint)this->m_maxLinearSpeed),ZEXT416((uint)param_1->m_maxLinearSpeed)
-                     );
+  auVar2 = vminss_avx(ZEXT416((uint)this->m_maxLinearSpeed),ZEXT416((uint)other->m_maxLinearSpeed));
   this->m_maxLinearSpeed = auVar2._0_4_;
-  auVar2 = vminss_avx(ZEXT416((uint)this->m_maxAngularSpeed),
-                      ZEXT416((uint)param_1->m_maxAngularSpeed));
-  this->m_maxAngularSpeed = auVar2._0_4_;
-  auVar2 = vmaxss_avx(ZEXT416((uint)this->m_linearDamping),ZEXT416((uint)param_1->m_linearDamping));
-  this->m_linearDamping = auVar2._0_4_;
-  auVar2 = vmaxss_avx(ZEXT416((uint)this->m_angularDamping),ZEXT416((uint)param_1->m_angularDamping)
+  auVar2 = vminss_avx(ZEXT416((uint)this->m_maxAngularSpeed),ZEXT416((uint)other->m_maxAngularSpeed)
                      );
+  this->m_maxAngularSpeed = auVar2._0_4_;
+  auVar2 = vmaxss_avx(ZEXT416((uint)this->m_linearDamping),ZEXT416((uint)other->m_linearDamping));
+  this->m_linearDamping = auVar2._0_4_;
+  auVar2 = vmaxss_avx(ZEXT416((uint)this->m_angularDamping),ZEXT416((uint)other->m_angularDamping));
   this->m_angularDamping = auVar2._0_4_;
-  if (this->m_solverStabilizationSpeedThreshold < param_1->m_solverStabilizationSpeedThreshold) {
-    this->m_solverStabilizationSpeedThreshold = param_1->m_solverStabilizationSpeedThreshold;
-    this->m_solverStabilizationSpeedReduction = param_1->m_solverStabilizationSpeedReduction;
-    this->m_gravityFactor = param_1->m_gravityFactor;
+  if (this->m_solverStabilizationSpeedThreshold < other->m_solverStabilizationSpeedThreshold) {
+    this->m_solverStabilizationSpeedThreshold = other->m_solverStabilizationSpeedThreshold;
+    this->m_solverStabilizationSpeedReduction = other->m_solverStabilizationSpeedReduction;
+    this->m_gravityFactor = other->m_gravityFactor;
   }
-  bVar1 = (param_1->m_deactivationSettings).m_numDeactivationFrequencyPasses;
+  bVar1 = (other->m_deactivationSettings).m_numDeactivationFrequencyPasses;
   if ((this->m_deactivationSettings).m_numDeactivationFrequencyPasses < bVar1) {
     (this->m_deactivationSettings).m_numDeactivationFrequencyPasses = bVar1;
     (this->m_deactivationSettings).m_spikingVelocityScaleThresholdSquared =
-         (param_1->m_deactivationSettings).m_spikingVelocityScaleThresholdSquared;
+         (other->m_deactivationSettings).m_spikingVelocityScaleThresholdSquared;
     (this->m_deactivationSettings).m_minimumPathingVelocityScaleSquare =
-         (param_1->m_deactivationSettings).m_minimumPathingVelocityScaleSquare;
+         (other->m_deactivationSettings).m_minimumPathingVelocityScaleSquare;
     (this->m_deactivationSettings).m_minimumSpikingVelocityScaleSquared =
-         (param_1->m_deactivationSettings).m_minimumSpikingVelocityScaleSquared;
+         (other->m_deactivationSettings).m_minimumSpikingVelocityScaleSquared;
     (this->m_deactivationSettings).m_deactivationVelocityScaleSquare =
-         (param_1->m_deactivationSettings).m_deactivationVelocityScaleSquare;
+         (other->m_deactivationSettings).m_deactivationVelocityScaleSquare;
     (this->m_deactivationSettings).m_pathingUpperThreshold =
-         (param_1->m_deactivationSettings).m_pathingUpperThreshold;
+         (other->m_deactivationSettings).m_pathingUpperThreshold;
     (this->m_deactivationSettings).m_pathingLowerThreshold =
-         (param_1->m_deactivationSettings).m_pathingLowerThreshold;
-    (this->m_deactivationSettings).m_maxDistSqrd = (param_1->m_deactivationSettings).m_maxDistSqrd;
-    (this->m_deactivationSettings).m_maxRotSqrd = (param_1->m_deactivationSettings).m_maxRotSqrd;
-    (this->m_deactivationSettings).m_invBlockSize = (param_1->m_deactivationSettings).m_invBlockSize
-    ;
+         (other->m_deactivationSettings).m_pathingLowerThreshold;
+    (this->m_deactivationSettings).m_maxDistSqrd = (other->m_deactivationSettings).m_maxDistSqrd;
+    (this->m_deactivationSettings).m_maxRotSqrd = (other->m_deactivationSettings).m_maxRotSqrd;
+    (this->m_deactivationSettings).m_invBlockSize = (other->m_deactivationSettings).m_invBlockSize;
   }
   return;
 }
@@ -250,10 +251,10 @@ hknpMotionProperties::mergeWith(hknpMotionProperties *this,hknpMotionProperties 
 // 142FC0DC0  operator=  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/dynamics/motion/hknpmotionproperties.cpp:292)
 
 hknpMotionProperties * __thiscall
-hknpMotionProperties::operator=(hknpMotionProperties *this,hknpMotionProperties *param_1)
+hknpMotionProperties::operator=(hknpMotionProperties *this,hknpMotionProperties *other)
 
 {
-  hkString::memCpy(this,param_1,0x70);
+  hkString::memCpy(this,other,0x70);
   return this;
 }
 

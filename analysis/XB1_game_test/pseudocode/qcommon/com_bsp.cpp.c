@@ -2,7 +2,7 @@
 
 // 1413962E0  Com_CanPrimaryLightAffectPoint  (qcommon/com_bsp.cpp:22)
 
-bool __cdecl Com_CanPrimaryLightAffectPoint(ComPrimaryLight *param_1,vec3_t *param_2)
+bool __cdecl Com_CanPrimaryLightAffectPoint(ComPrimaryLight *light,vec3_t *point)
 
 {
   float fVar1;
@@ -14,33 +14,32 @@ bool __cdecl Com_CanPrimaryLightAffectPoint(ComPrimaryLight *param_1,vec3_t *par
   float fVar7;
   bool bVar8;
   
-  if (param_1 == (ComPrimaryLight *)0x0) {
+  if (light == (ComPrimaryLight *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_bsp.cpp",0x1c,
                        ASSERT_TYPE_ASSERT,"(light)","%s");
   }
-  if (1 < (byte)(param_1->type - 2)) {
+  if (1 < (byte)(light->type - 2)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_bsp.cpp",0x1d,
                        ASSERT_TYPE_ASSERT,"( ( light->type == 2 || light->type == 3 ) )",
                        "( light->type ) = %i");
   }
-  fVar5 = (param_1->origin).v[0] - param_2->v[0];
-  fVar6 = (param_1->origin).v[1] - param_2->v[1];
-  fVar7 = (param_1->origin).v[2] - param_2->v[2];
-  fVar1 = param_1->radius;
+  fVar5 = (light->origin).v[0] - point->v[0];
+  fVar6 = (light->origin).v[1] - point->v[1];
+  fVar7 = (light->origin).v[2] - point->v[2];
+  fVar1 = light->radius;
   fVar4 = fVar6 * fVar6 + fVar5 * fVar5 + fVar7 * fVar7;
   if (fVar1 * fVar1 <= fVar4) {
 LAB_141396479:
     bVar8 = false;
   }
   else {
-    if (param_1->type != '\x03') {
-      fVar2 = param_1->cosHalfFovOuter;
-      fVar3 = param_1->rotationLimit;
+    if (light->type != '\x03') {
+      fVar2 = light->cosHalfFovOuter;
+      fVar3 = light->rotationLimit;
       if (-fVar2 < fVar3) {
-        fVar5 = fVar6 * (param_1->dir).v[1] + fVar5 * (param_1->dir).v[0] +
-                fVar7 * (param_1->dir).v[2];
+        fVar5 = fVar6 * (light->dir).v[1] + fVar5 * (light->dir).v[0] + fVar7 * (light->dir).v[2];
         if ((fVar3 != 1.0) &&
            (fVar2 = fVar2 * fVar3 - SQRT((1.0 - fVar2 * fVar2) * (1.0 - fVar3 * fVar3)),
            fVar2 <= 0.0)) {
@@ -62,7 +61,7 @@ LAB_141396479:
 // ptradd PTRADD 14ca2f798 1 160
 // ptradd PTRADD 14ca2f798 -1 160
 
-uint __cdecl Com_FindClosestPrimaryLight(vec3_t *param_1)
+uint __cdecl Com_FindClosestPrimaryLight(vec3_t *origin)
 
 {
   float fVar1;
@@ -88,33 +87,30 @@ uint __cdecl Com_FindClosestPrimaryLight(vec3_t *param_1)
       pfVar2 = comWorld.primaryLights[1].origin.v + 2;
       do {
         if ((*(char *)((longlong)pfVar2 + -0x4b) != '\x01') &&
-           (fVar1 = (pfVar2[-1] - param_1->v[1]) * (pfVar2[-1] - param_1->v[1]) +
-                    (pfVar2[-2] - param_1->v[0]) * (pfVar2[-2] - param_1->v[0]) +
-                    (*pfVar2 - param_1->v[2]) * (*pfVar2 - param_1->v[2]), fVar1 < fVar7)) {
+           (fVar1 = (pfVar2[-1] - origin->v[1]) * (pfVar2[-1] - origin->v[1]) +
+                    (pfVar2[-2] - origin->v[0]) * (pfVar2[-2] - origin->v[0]) +
+                    (*pfVar2 - origin->v[2]) * (*pfVar2 - origin->v[2]), fVar1 < fVar7)) {
           uVar6 = uVar5;
           fVar7 = fVar1;
         }
         if ((*(char *)((longlong)pfVar2 + 0x55) != '\x01') &&
-           (fVar1 = (pfVar2[0x27] - param_1->v[1]) * (pfVar2[0x27] - param_1->v[1]) +
-                    (pfVar2[0x26] - param_1->v[0]) * (pfVar2[0x26] - param_1->v[0]) +
-                    (pfVar2[0x28] - param_1->v[2]) * (pfVar2[0x28] - param_1->v[2]), fVar1 < fVar7))
-        {
+           (fVar1 = (pfVar2[0x27] - origin->v[1]) * (pfVar2[0x27] - origin->v[1]) +
+                    (pfVar2[0x26] - origin->v[0]) * (pfVar2[0x26] - origin->v[0]) +
+                    (pfVar2[0x28] - origin->v[2]) * (pfVar2[0x28] - origin->v[2]), fVar1 < fVar7)) {
           uVar6 = (ulonglong)(uVar3 - 1);
           fVar7 = fVar1;
         }
         if ((*(char *)((longlong)pfVar2 + 0xf5) != '\x01') &&
-           (fVar1 = (pfVar2[0x4f] - param_1->v[1]) * (pfVar2[0x4f] - param_1->v[1]) +
-                    (pfVar2[0x4e] - param_1->v[0]) * (pfVar2[0x4e] - param_1->v[0]) +
-                    (pfVar2[0x50] - param_1->v[2]) * (pfVar2[0x50] - param_1->v[2]), fVar1 < fVar7))
-        {
+           (fVar1 = (pfVar2[0x4f] - origin->v[1]) * (pfVar2[0x4f] - origin->v[1]) +
+                    (pfVar2[0x4e] - origin->v[0]) * (pfVar2[0x4e] - origin->v[0]) +
+                    (pfVar2[0x50] - origin->v[2]) * (pfVar2[0x50] - origin->v[2]), fVar1 < fVar7)) {
           uVar6 = (ulonglong)uVar3;
           fVar7 = fVar1;
         }
         if ((*(char *)((longlong)pfVar2 + 0x195) != '\x01') &&
-           (fVar1 = (pfVar2[0x77] - param_1->v[1]) * (pfVar2[0x77] - param_1->v[1]) +
-                    (pfVar2[0x76] - param_1->v[0]) * (pfVar2[0x76] - param_1->v[0]) +
-                    (pfVar2[0x78] - param_1->v[2]) * (pfVar2[0x78] - param_1->v[2]), fVar1 < fVar7))
-        {
+           (fVar1 = (pfVar2[0x77] - origin->v[1]) * (pfVar2[0x77] - origin->v[1]) +
+                    (pfVar2[0x76] - origin->v[0]) * (pfVar2[0x76] - origin->v[0]) +
+                    (pfVar2[0x78] - origin->v[2]) * (pfVar2[0x78] - origin->v[2]), fVar1 < fVar7)) {
           uVar6 = (ulonglong)(uVar3 + 1);
           fVar7 = fVar1;
         }
@@ -129,9 +125,9 @@ uint __cdecl Com_FindClosestPrimaryLight(vec3_t *param_1)
       pfVar2 = comWorld.primaryLights[uVar5].origin.v + 2;
       do {
         if ((*(char *)((longlong)pfVar2 + -0x4b) != '\x01') &&
-           (fVar1 = (pfVar2[-1] - param_1->v[1]) * (pfVar2[-1] - param_1->v[1]) +
-                    (pfVar2[-2] - param_1->v[0]) * (pfVar2[-2] - param_1->v[0]) +
-                    (*pfVar2 - param_1->v[2]) * (*pfVar2 - param_1->v[2]), fVar1 < fVar7)) {
+           (fVar1 = (pfVar2[-1] - origin->v[1]) * (pfVar2[-1] - origin->v[1]) +
+                    (pfVar2[-2] - origin->v[0]) * (pfVar2[-2] - origin->v[0]) +
+                    (*pfVar2 - origin->v[2]) * (*pfVar2 - origin->v[2]), fVar1 < fVar7)) {
           uVar6 = uVar5;
           fVar7 = fVar1;
         }
@@ -148,22 +144,22 @@ uint __cdecl Com_FindClosestPrimaryLight(vec3_t *param_1)
 
 // 141396B30  Com_UnloadWorld  (qcommon/com_bsp.cpp:91)
 
-void __cdecl Com_UnloadWorld(ComWorld *param_1)
+void __cdecl Com_UnloadWorld(ComWorld *curComWorld)
 
 {
-  if (param_1->isInUse == 0) {
+  if (curComWorld->isInUse == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_bsp.cpp",0x5d,
                        ASSERT_TYPE_ASSERT,"(curComWorld->isInUse)","%s");
   }
-  param_1->isInUse = 0;
+  curComWorld->isInUse = 0;
   return;
 }
 
 
 // 141396A60  Com_GetUsedTechniques  (qcommon/com_bsp.cpp:101)
 
-int __cdecl Com_GetUsedTechniques(int *param_1)
+int __cdecl Com_GetUsedTechniques(int *usedTechniques)
 
 {
   undefined1 auVar1 [16];
@@ -173,7 +169,7 @@ int __cdecl Com_GetUsedTechniques(int *param_1)
   int *piVar5;
   
   uVar2 = 0;
-  piVar5 = param_1 + 8;
+  piVar5 = usedTechniques + 8;
   uVar3 = 8;
   do {
     auVar1 = vpshufd_avx(ZEXT416(uVar2),0);
@@ -201,7 +197,7 @@ int __cdecl Com_GetUsedTechniques(int *param_1)
     piVar5 = piVar5 + 0x10;
   } while ((int)uVar3 < 200);
   if ((int)uVar2 < 0xc3) {
-    puVar4 = (uint *)(param_1 + (int)uVar2);
+    puVar4 = (uint *)(usedTechniques + (int)uVar2);
     do {
       *puVar4 = uVar2;
       puVar4 = puVar4 + 1;
@@ -219,7 +215,7 @@ int __cdecl Com_GetUsedTechniques(int *param_1)
 // ptradd PTRADD 14ca2f7d0 -1 8
 // ptradd PTRADD 14ca2f7d0 -1 8
 
-bool __cdecl Com_GetUmbraGateIndex(char *param_1,uint *param_2)
+bool __cdecl Com_GetUmbraGateIndex(char *name,uint *gateIndexOut)
 
 {
   char *pcVar1;
@@ -229,7 +225,7 @@ bool __cdecl Com_GetUmbraGateIndex(char *param_1,uint *param_2)
   ulonglong uVar5;
   longlong lVar6;
   
-  if (param_1 == (char *)0x0) {
+  if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_bsp.cpp",0x77,
                        ASSERT_TYPE_ASSERT,"(name)","%s");
@@ -252,15 +248,15 @@ bool __cdecl Com_GetUmbraGateIndex(char *param_1,uint *param_2)
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
                            ASSERT_TYPE_SANITY,"( s0 )","%s");
       }
-      if (param_1 == (char *)0x0) {
+      if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb6,
                            ASSERT_TYPE_SANITY,"( s1 )","%s");
       }
-      pcVar3 = param_1;
+      pcVar3 = name;
       lVar6 = 0x7fffffff;
       while( true ) {
-        pcVar1 = pcVar3 + ((longlong)comWorld.umbraGateNames[uVar5] - (longlong)param_1);
+        pcVar1 = pcVar3 + ((longlong)comWorld.umbraGateNames[uVar5] - (longlong)name);
         cVar2 = *pcVar3;
         pcVar3 = pcVar3 + 1;
         if (lVar6 == 0) goto LAB_14139699e;
@@ -268,7 +264,7 @@ bool __cdecl Com_GetUmbraGateIndex(char *param_1,uint *param_2)
         lVar6 = lVar6 + -1;
         if (*pcVar1 == '\0') {
 LAB_14139699e:
-          *param_2 = (uint)uVar5;
+          *gateIndexOut = (uint)uVar5;
           return true;
         }
       }

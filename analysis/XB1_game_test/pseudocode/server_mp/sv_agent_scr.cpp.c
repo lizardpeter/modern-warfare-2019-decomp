@@ -38,62 +38,63 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl AgentCmd_SetAgentBounds(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AgentCmd_SetAgentBounds(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   VariableType VVar1;
   uint uVar2;
-  char *pcVar3;
-  gentity_s *pgVar4;
+  char *error;
+  gentity_s *pgVar3;
+  float fVar4;
   float fVar5;
-  float fVar6;
   
-  if (param_2.entclass == ENTITY_CLASS_GENTITY) {
-    if (0x7ff < param_2.entnum) {
+  if (entref.entclass == ENTITY_CLASS_GENTITY) {
+    if (0x7ff < entref.entnum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_agent_scr.cpp",0x7f,
                          ASSERT_TYPE_ASSERT,"(entref.entnum < ( 2048 ))","%s");
     }
-    pgVar4 = g_entities + ((ulonglong)param_2 & 0xffffffff);
-    if (pgVar4->agent == (gagent_s *)0x0) {
-      pcVar3 = va("entity %i is not an agent");
-      Scr_ObjectError(COM_ERR_3617,param_1,pcVar3);
+    pgVar3 = g_entities + ((ulonglong)entref & 0xffffffff);
+    if (pgVar3->agent == (gagent_s *)0x0) {
+      error = va("entity %i is not an agent");
+      Scr_ObjectError(COM_ERR_3617,scrContext,error);
     }
   }
   else {
-    Scr_ObjectError(COM_ERR_3618,param_1,"not an entity");
-    pgVar4 = (gentity_s *)0x0;
+    Scr_ObjectError(COM_ERR_3618,scrContext,"not an entity");
+    pgVar3 = (gentity_s *)0x0;
   }
-  uVar2 = Scr_GetNumParam(param_1);
+  uVar2 = Scr_GetNumParam(scrContext);
   if (uVar2 == 0) {
 LAB_1415daae5:
-    fVar5 = 15.0;
+    fVar4 = 15.0;
   }
   else {
-    VVar1 = Scr_GetType(param_1,0);
+    VVar1 = Scr_GetType(scrContext,0);
     if (VVar1 == VAR_UNDEFINED) goto LAB_1415daae5;
-    fVar5 = Scr_GetFloat(param_1,0);
+    fVar4 = Scr_GetFloat(scrContext,0);
   }
-  uVar2 = Scr_GetNumParam(param_1);
+  uVar2 = Scr_GetNumParam(scrContext);
   if (1 < uVar2) {
-    VVar1 = Scr_GetType(param_1,1);
+    VVar1 = Scr_GetType(scrContext,1);
     if (VVar1 != VAR_UNDEFINED) {
-      fVar6 = Scr_GetFloat(param_1,1);
-      fVar6 = fVar6 * 0.5;
+      fVar5 = Scr_GetFloat(scrContext,1);
+      fVar5 = fVar5 * 0.5;
       goto LAB_1415dab2a;
     }
   }
-  fVar6 = 36.0;
+  fVar5 = 36.0;
 LAB_1415dab2a:
-  if (fVar6 < fVar5) {
-    Scr_Error(COM_ERR_5656,param_1,"Cannot create capsule with radius larger than half the height");
+  if (fVar5 < fVar4) {
+    Scr_Error(COM_ERR_5656,scrContext,
+              "Cannot create capsule with radius larger than half the height");
   }
-  (pgVar4->r).box.midPoint.v[0] = 0.0;
-  (pgVar4->r).box.midPoint.v[1] = 0.0;
-  (pgVar4->r).box.midPoint.v[2] = fVar6 + 0.0;
-  (pgVar4->r).box.halfSize.v[0] = fVar5;
-  (pgVar4->r).box.halfSize.v[1] = fVar5;
-  (pgVar4->r).box.halfSize.v[2] = fVar6;
+  (pgVar3->r).box.midPoint.v[0] = 0.0;
+  (pgVar3->r).box.midPoint.v[1] = 0.0;
+  (pgVar3->r).box.midPoint.v[2] = fVar5 + 0.0;
+  (pgVar3->r).box.halfSize.v[0] = fVar4;
+  (pgVar3->r).box.halfSize.v[1] = fVar4;
+  (pgVar3->r).box.halfSize.v[2] = fVar5;
   return;
 }
 
@@ -125,7 +126,7 @@ LAB_1415dab2a:
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl AgentCmd_SpawnAgent(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AgentCmd_SpawnAgent(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   VariableType VVar1;
@@ -135,13 +136,13 @@ void __cdecl AgentCmd_SpawnAgent(scrContext_t *param_1,scr_entref_t param_2)
   uint uVar5;
   char *pcVar6;
   longlong lVar7;
-  gentity_s *pgVar8;
-  gentity_s *pgVar9;
-  bool bVar10;
-  gentity_s *pgVar11;
-  bool bVar12;
-  float fVar13;
-  float fVar14;
+  gentity_s *animClassName;
+  gentity_s *entity;
+  bool freezeControls;
+  gentity_s *entity_00;
+  bool bLegacyAgent;
+  float fVar8;
+  float fVar9;
   undefined1 auStackY_c8 [32];
   vec3_t local_88;
   float local_7c;
@@ -152,115 +153,116 @@ void __cdecl AgentCmd_SpawnAgent(scrContext_t *param_1,scr_entref_t param_2)
   ulonglong local_50;
   
   local_50 = __security_cookie ^ (ulonglong)auStackY_c8;
-  pgVar8 = (gentity_s *)0x0;
-  bVar12 = true;
-  if (param_2.entclass == ENTITY_CLASS_GENTITY) {
-    if (0x7ff < param_2.entnum) {
+  animClassName = (gentity_s *)0x0;
+  bLegacyAgent = true;
+  if (entref.entclass == ENTITY_CLASS_GENTITY) {
+    if (0x7ff < entref.entnum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_agent_scr.cpp",0xb0,
                          ASSERT_TYPE_ASSERT,"(entref.entnum < ( 2048 ))","%s");
     }
-    pgVar11 = g_entities + ((ulonglong)param_2 & 0xffffffff);
-    if (pgVar11->agent == (gagent_s *)0x0) {
+    entity_00 = g_entities + ((ulonglong)entref & 0xffffffff);
+    if (entity_00->agent == (gagent_s *)0x0) {
       pcVar6 = va("entity %i is not an agent");
-      Scr_ObjectError(COM_ERR_3617,param_1,pcVar6);
+      Scr_ObjectError(COM_ERR_3617,scrContext,pcVar6);
     }
   }
   else {
-    Scr_ObjectError(COM_ERR_3618,param_1,"not an entity");
-    pgVar11 = pgVar8;
+    Scr_ObjectError(COM_ERR_3618,scrContext,"not an entity");
+    entity_00 = animClassName;
   }
-  Scr_GetVector(param_1,0,&local_60);
-  Scr_GetVector(param_1,1,&local_70);
+  Scr_GetVector(scrContext,0,&local_60);
+  Scr_GetVector(scrContext,1,&local_70);
   if (GStatic::ms_gameStatics == (GStatic *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_static.h",0x40,
                        ASSERT_TYPE_ASSERT,"( ms_gameStatics )","%s");
   }
   lVar7 = (**(code **)((longlong)*GStatic::ms_gameStatics + 0xe0))
-                    (GStatic::ms_gameStatics,(int)(pgVar11->s).number);
+                    (GStatic::ms_gameStatics,(int)(entity_00->s).number);
   if (*(longlong *)(lVar7 + 0x7f8) != 0) {
     pcVar6 = va(
                "\x1fERROR: Trying to respawn an agent that is still active. This agent has an animation tree. Entity number %d."
                );
-    Scr_Error(COM_ERR_3622,param_1,pcVar6);
+    Scr_Error(COM_ERR_3622,scrContext,pcVar6);
   }
-  uVar3 = Scr_GetNumParam(param_1);
+  uVar3 = Scr_GetNumParam(scrContext);
   if (2 < uVar3) {
-    VVar1 = Scr_GetType(param_1,2);
+    VVar1 = Scr_GetType(scrContext,2);
     if (VVar1 != VAR_UNDEFINED) {
-      pgVar8 = (gentity_s *)Scr_GetString(param_1,2);
+      animClassName = (gentity_s *)Scr_GetString(scrContext,2);
     }
   }
-  uVar3 = Scr_GetNumParam(param_1);
+  uVar3 = Scr_GetNumParam(scrContext);
   if (uVar3 < 4) {
 LAB_1415dafb9:
-    fVar13 = 15.0;
+    fVar8 = 15.0;
   }
   else {
-    VVar1 = Scr_GetType(param_1,3);
+    VVar1 = Scr_GetType(scrContext,3);
     if (VVar1 == VAR_UNDEFINED) goto LAB_1415dafb9;
-    fVar13 = Scr_GetFloat(param_1,3);
+    fVar8 = Scr_GetFloat(scrContext,3);
   }
-  uVar3 = Scr_GetNumParam(param_1);
+  uVar3 = Scr_GetNumParam(scrContext);
   if (uVar3 < 5) {
 LAB_1415daff6:
-    fVar14 = 36.0;
+    fVar9 = 36.0;
   }
   else {
-    VVar1 = Scr_GetType(param_1,4);
+    VVar1 = Scr_GetType(scrContext,4);
     if (VVar1 == VAR_UNDEFINED) goto LAB_1415daff6;
-    fVar14 = Scr_GetFloat(param_1,4);
-    fVar14 = fVar14 * 0.5;
+    fVar9 = Scr_GetFloat(scrContext,4);
+    fVar9 = fVar9 * 0.5;
   }
-  if (fVar14 < fVar13) {
-    Scr_Error(COM_ERR_3623,param_1,"Cannot create capsule with radius larger than half the height");
+  if (fVar9 < fVar8) {
+    Scr_Error(COM_ERR_3623,scrContext,
+              "Cannot create capsule with radius larger than half the height");
   }
-  uVar3 = Scr_GetNumParam(param_1);
+  uVar3 = Scr_GetNumParam(scrContext);
   if (uVar3 < 6) {
 LAB_1415db070:
     uVar3 = 0x7ff;
   }
   else {
-    VVar1 = Scr_GetType(param_1,5);
+    VVar1 = Scr_GetType(scrContext,5);
     if (VVar1 != VAR_BEGIN_REF) goto LAB_1415db070;
-    pgVar9 = GScr_GetEntity(5);
-    sVar2 = G_GetEntityIndex(pgVar9);
+    entity = GScr_GetEntity(5);
+    sVar2 = G_GetEntityIndex(entity);
     iVar4 = G_IsEntityInUse((int)sVar2);
     if (iVar4 == 0) {
-      Scr_Error(COM_ERR_3624,param_1,"ERROR: Cannot set owner that is not in use.");
+      Scr_Error(COM_ERR_3624,scrContext,"ERROR: Cannot set owner that is not in use.");
     }
-    uVar3 = (uint)(pgVar9->s).number;
+    uVar3 = (uint)(entity->s).number;
   }
-  uVar5 = Scr_GetNumParam(param_1);
+  uVar5 = Scr_GetNumParam(scrContext);
   if (6 < uVar5) {
-    VVar1 = Scr_GetType(param_1,6);
+    VVar1 = Scr_GetType(scrContext,6);
     if (VVar1 != VAR_UNDEFINED) {
-      iVar4 = Scr_GetInt(param_1,6);
+      iVar4 = Scr_GetInt(scrContext,6);
       if (iVar4 != 0) {
-        bVar10 = true;
+        freezeControls = true;
         goto LAB_1415db0aa;
       }
     }
   }
-  bVar10 = false;
+  freezeControls = false;
 LAB_1415db0aa:
-  uVar5 = Scr_GetNumParam(param_1);
+  uVar5 = Scr_GetNumParam(scrContext);
   if (7 < uVar5) {
-    VVar1 = Scr_GetType(param_1,7);
+    VVar1 = Scr_GetType(scrContext,7);
     if (VVar1 != VAR_UNDEFINED) {
-      iVar4 = Scr_GetInt(param_1,7);
-      bVar12 = iVar4 != 0;
+      iVar4 = Scr_GetInt(scrContext,7);
+      bLegacyAgent = iVar4 != 0;
     }
   }
-  local_88.v[2] = fVar14 + 0.0;
+  local_88.v[2] = fVar9 + 0.0;
   local_88.v[0] = 0.0;
   local_88.v[1] = 0.0;
-  local_7c = fVar13;
-  local_78 = fVar13;
-  local_74 = fVar14;
-  Agent_Spawn(pgVar11,&local_60,&local_70,(char *)pgVar8,(Bounds *)&local_88._s_1,uVar3,bVar10,
-              bVar12);
+  local_7c = fVar8;
+  local_78 = fVar8;
+  local_74 = fVar9;
+  Agent_Spawn(entity_00,&local_60,&local_70,(char *)animClassName,(Bounds *)&local_88._s_1,uVar3,
+              freezeControls,bLegacyAgent);
   return;
 }
 
@@ -289,29 +291,29 @@ LAB_1415db0aa:
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl AgentCmd_DeSpawnAgent(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AgentCmd_DeSpawnAgent(scrContext_t *scrContext,scr_entref_t entref)
 
 {
-  char *pcVar1;
-  gentity_s *pgVar2;
+  char *error;
+  gentity_s *self;
   
-  if (param_2.entclass == ENTITY_CLASS_GENTITY) {
-    if (0x7ff < param_2.entnum) {
+  if (entref.entclass == ENTITY_CLASS_GENTITY) {
+    if (0x7ff < entref.entnum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_agent_scr.cpp",0xfa,
                          ASSERT_TYPE_ASSERT,"(entref.entnum < ( 2048 ))","%s");
     }
-    pgVar2 = g_entities + ((ulonglong)param_2 & 0xffffffff);
-    if (pgVar2->agent == (gagent_s *)0x0) {
-      pcVar1 = va("entity %i is not an agent");
-      Scr_ObjectError(COM_ERR_3617,param_1,pcVar1);
+    self = g_entities + ((ulonglong)entref & 0xffffffff);
+    if (self->agent == (gagent_s *)0x0) {
+      error = va("entity %i is not an agent");
+      Scr_ObjectError(COM_ERR_3617,scrContext,error);
     }
   }
   else {
-    Scr_ObjectError(COM_ERR_3618,param_1,"not an entity");
-    pgVar2 = (gentity_s *)0x0;
+    Scr_ObjectError(COM_ERR_3618,scrContext,"not an entity");
+    self = (gentity_s *)0x0;
   }
-  G_CombatMP_AgentDespawn(pgVar2);
+  G_CombatMP_AgentDespawn(self);
   return;
 }
 
@@ -340,9 +342,9 @@ void __cdecl AgentCmd_DeSpawnAgent(scrContext_t *param_1,scr_entref_t param_2)
 
 void __cdecl
 AgentCmd_SendHitEvent
-          (gentity_s *param_1,gentity_s *param_2,gentity_s *param_3,Weapon *param_4,bool param_5,
-          scr_string_t param_6,vec3_t *param_7,vec3_t *param_8,meansOfDeath_t param_9,
-          hitLocation_t param_10,bool param_11)
+          (gentity_s *body,gentity_s *victim,gentity_s *attacker,Weapon *weapon,bool isAlternate,
+          scr_string_t partName,vec3_t *point,vec3_t *localdir,meansOfDeath_t means,
+          hitLocation_t hitLoc,bool isFatal)
 
 {
   int *piVar1;
@@ -353,41 +355,41 @@ AgentCmd_SendHitEvent
   uint uVar6;
   int iVar7;
   GBullet *this;
-  gentity_s *pgVar8;
-  GWeaponMap *pGVar9;
-  ClientBits *pCVar10;
-  uint uVar11;
+  gentity_s *impactEventEnt;
+  GWeaponMap *weaponMap;
+  ClientBits *pCVar8;
+  uint uVar9;
   undefined1 auStackY_b8 [32];
   LerpEntityStateLoopFx local_58;
   uint local_50;
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_b8;
-  if ((param_4->weaponIdx != 0) &&
-     (wVar5 = BG_GetWeaponType(param_4,param_5), wVar5 == WEAPTYPE_BULLET)) {
-    if (MOD_TEAM_WIPED < param_9) {
+  if ((weapon->weaponIdx != 0) &&
+     (wVar5 = BG_GetWeaponType(weapon,isAlternate), wVar5 == WEAPTYPE_BULLET)) {
+    if (MOD_TEAM_WIPED < means) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_public.h",0x45a,
                          ASSERT_TYPE_ASSERT,"(unsigned)( mod ) < (unsigned)( MOD_NUM )",
                          "mod doesn\'t index MOD_NUM\n\t%i not in [0, %i)");
     }
-    if (((param_9 < MOD_EXECUTION) &&
-        ((0x100206U >> (param_9 & (MOD_TEAM_WIPED|MOD_PROJECTILE_SPLASH)) & 1) != 0)) &&
-       (1 < param_10 - HITLOC_ARMOR)) {
-      if (param_1 == (gentity_s *)0x0) {
+    if (((means < MOD_EXECUTION) &&
+        ((0x100206U >> (means & (MOD_TEAM_WIPED|MOD_PROJECTILE_SPLASH)) & 1) != 0)) &&
+       (1 < hitLoc - HITLOC_ARMOR)) {
+      if (body == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_agent_scr.cpp",0x115
                            ,ASSERT_TYPE_ASSERT,"( body )","%s");
       }
-      if (param_3 == (gentity_s *)0x0) {
+      if (attacker == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_agent_scr.cpp",0x116
                            ,ASSERT_TYPE_ASSERT,"( attacker )","%s");
       }
       bVar3 = Dvar_GetBool_Internal_DebugName(DVARBOOL_g_useHitLocationFix,"g_useHitLocationFix");
       if ((!bVar3) ||
-         (bVar3 = G_Bullet_BoneHitEncode(param_1,param_6,param_7,(BulletHitBoneInfo *)&local_58),
-         !bVar3)) {
+         (bVar3 = G_Bullet_BoneHitEncode(body,partName,point,(BulletHitBoneInfo *)&local_58), !bVar3
+         )) {
         local_58.cullDist = 0.0;
         local_58.period = 0;
         local_50 = 0;
@@ -398,52 +400,52 @@ AgentCmd_SendHitEvent
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_agent_scr.cpp",0x11e
                            ,ASSERT_TYPE_ASSERT,"(bullet)","%s");
       }
-      bVar3 = GBullet::IncrementHitClientEventCount(this,(int)(param_1->s).number);
-      uVar6 = BG_WeaponBulletFire_GetHitEvent(param_9,true);
+      bVar3 = GBullet::IncrementHitClientEventCount(this,(int)(body->s).number);
+      uVar6 = BG_WeaponBulletFire_GetHitEvent(means,true);
       if (uVar6 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_agent_scr.cpp",0x123
                            ,ASSERT_TYPE_SANITY,"( bulletEvent != EV_NONE )","%s");
       }
-      uVar11 = 0;
+      uVar9 = 0;
       local_50 = (uint)bVar3;
-      iVar7 = GBullet::CalculateHitImpactSoundDelay(this,param_3,param_2);
+      iVar7 = GBullet::CalculateHitImpactSoundDelay(this,attacker,victim);
       local_58.period = iVar7;
-      pgVar8 = G_Utils_SpawnEventEntity(param_7,uVar6);
-      pGVar9 = GWeaponMap::GetInstance();
-      BG_SetWeaponForEntity((BgWeaponMap *)pGVar9,&pgVar8->s,param_4);
-      (pgVar8->s).inAltWeaponMode = param_5;
-      bVar4 = DirToByte(param_8);
-      (pgVar8->s).eventParm = (uint)bVar4;
-      (pgVar8->s).eventParm2 = 0;
-      (pgVar8->s).surfType = (param_1->s).surfType;
-      (pgVar8->s).otherEntityNum = (param_3->s).number;
-      (pgVar8->s).groundEntityNum = (param_1->s).number;
-      (pgVar8->s).lerp.u.loopFx = local_58;
-      (pgVar8->s).lerp.u.anonymous.data[2] = local_50;
-      pCVar10 = &pgVar8->clientMask;
+      impactEventEnt = G_Utils_SpawnEventEntity(point,uVar6);
+      weaponMap = GWeaponMap::GetInstance();
+      BG_SetWeaponForEntity((BgWeaponMap *)weaponMap,&impactEventEnt->s,weapon);
+      (impactEventEnt->s).inAltWeaponMode = isAlternate;
+      bVar4 = DirToByte(localdir);
+      (impactEventEnt->s).eventParm = (uint)bVar4;
+      (impactEventEnt->s).eventParm2 = 0;
+      (impactEventEnt->s).surfType = (body->s).surfType;
+      (impactEventEnt->s).otherEntityNum = (attacker->s).number;
+      (impactEventEnt->s).groundEntityNum = (body->s).number;
+      (impactEventEnt->s).lerp.u.loopFx = local_58;
+      (impactEventEnt->s).lerp.u.anonymous.data[2] = local_50;
+      pCVar8 = &impactEventEnt->clientMask;
       do {
-        if (*(int *)pCVar10 != 0) {
+        if (*(int *)pCVar8 != 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_agent_scr.cpp",
                              0x134,ASSERT_TYPE_ASSERT,"( eventEnt->clientMask.noBitsOn() )","%s");
         }
-        uVar11 = uVar11 + 1;
-        pCVar10 = (ClientBits *)&pCVar10->field_0x4;
-      } while (uVar11 < 7);
-      if (param_10 == HITLOC_HEAD) {
-        puVar2 = &(pgVar8->s).eventParm2;
+        uVar9 = uVar9 + 1;
+        pCVar8 = (ClientBits *)&pCVar8->field_0x4;
+      } while (uVar9 < 7);
+      if (hitLoc == HITLOC_HEAD) {
+        puVar2 = &(impactEventEnt->s).eventParm2;
         *puVar2 = *puVar2 | 1;
       }
-      else if (param_10 - HITLOC_LIMB_START < 0xc) {
-        puVar2 = &(pgVar8->s).eventParm2;
+      else if (hitLoc - HITLOC_LIMB_START < 0xc) {
+        puVar2 = &(impactEventEnt->s).eventParm2;
         *puVar2 = *puVar2 | 0x40;
       }
-      if (param_11) {
-        puVar2 = &(pgVar8->s).eventParm2;
+      if (isFatal) {
+        puVar2 = &(impactEventEnt->s).eventParm2;
         *puVar2 = *puVar2 | 2;
       }
-      uVar6 = (param_3->turretHandle).m_objIndex;
+      uVar6 = (attacker->turretHandle).m_objIndex;
       if (uVar6 != 0) {
         uVar6 = uVar6 - 1;
         if (GTurret::ms_allocatedType == NONE) {
@@ -473,7 +475,8 @@ AgentCmd_SendHitEvent
         piVar1 = &(GTurret::ms_turretArray[uVar6]->m_data).flags;
         *piVar1 = *piVar1 | 0x10000;
       }
-      G_BulletMP_MarkPotentialImpactFixup(pgVar8,(pgVar8->s).groundEntityNum,param_6);
+      G_BulletMP_MarkPotentialImpactFixup
+                (impactEventEnt,(impactEventEnt->s).groundEntityNum,partName);
     }
   }
   return;
@@ -515,7 +518,7 @@ AgentCmd_SendHitEvent
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 /* WARNING: Enum "hitLocation_t": Some values do not have unique names */
 
-void __cdecl AgentCmd_FinishAgentDamage(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AgentCmd_FinishAgentDamage(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   int *piVar1;
@@ -527,25 +530,25 @@ void __cdecl AgentCmd_FinishAgentDamage(scrContext_t *param_1,scr_entref_t param
   bool bVar7;
   short sVar8;
   int iVar9;
-  meansOfDeath_t mVar10;
-  scr_string_t sVar11;
-  hitLocation_t hVar12;
-  uint uVar13;
-  int iVar14;
-  char *pcVar15;
-  gentity_s *pgVar16;
+  meansOfDeath_t means;
+  scr_string_t sVar10;
+  hitLocation_t hitLoc;
+  uint uVar11;
+  int iVar12;
+  char *pcVar13;
+  gentity_s *attacker;
   DamageParts *this;
-  ai_agent_t *paVar17;
-  GEntityHandlerList *pGVar18;
-  gentity_s *pgVar19;
+  ai_agent_t *pAI;
+  GEntityHandlerList *pGVar14;
+  gentity_s *pgVar15;
   GBullet *this_00;
-  ComErrorCode CVar20;
-  gentity_s *pgVar21;
-  longlong lVar22;
-  float fVar23;
-  undefined1 auVar24 [16];
-  float fVar25;
-  undefined1 auVar26 [64];
+  ComErrorCode uniqueErrorCode;
+  gentity_s *pSelf;
+  longlong lVar16;
+  float fVar17;
+  undefined1 auVar18 [16];
+  float fVar19;
+  undefined1 auVar20 [64];
   undefined1 auStackY_1a8 [32];
   bool local_138;
   char local_137;
@@ -565,131 +568,131 @@ void __cdecl AgentCmd_FinishAgentDamage(scrContext_t *param_1,scr_entref_t param
   ulonglong local_78;
   
   local_78 = __security_cookie ^ (ulonglong)auStackY_1a8;
-  if (param_2.entclass == ENTITY_CLASS_GENTITY) {
-    if (0x7ff < param_2.entnum) {
+  if (entref.entclass == ENTITY_CLASS_GENTITY) {
+    if (0x7ff < entref.entnum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_agent_scr.cpp",0x1af,
                          ASSERT_TYPE_ASSERT,"(entref.entnum < ( 2048 ))","%s");
     }
-    pgVar21 = g_entities + ((ulonglong)param_2 & 0xffffffff);
-    if (pgVar21->agent == (gagent_s *)0x0) {
-      pcVar15 = va("entity %i is not an agent");
-      Scr_ObjectError(COM_ERR_3617,param_1,pcVar15);
+    pSelf = g_entities + ((ulonglong)entref & 0xffffffff);
+    if (pSelf->agent == (gagent_s *)0x0) {
+      pcVar13 = va("entity %i is not an agent");
+      Scr_ObjectError(COM_ERR_3617,scrContext,pcVar13);
     }
   }
   else {
-    Scr_ObjectError(COM_ERR_3618,param_1,"not an entity");
-    pgVar21 = (gentity_s *)0x0;
+    Scr_ObjectError(COM_ERR_3618,scrContext,"not an entity");
+    pSelf = (gentity_s *)0x0;
   }
-  pgVar16 = g_entities + 0x7fe;
-  local_128 = pgVar16;
-  iVar9 = Scr_GetInt(param_1,2);
-  VVar6 = Scr_GetType(param_1,0);
-  if ((VVar6 != VAR_UNDEFINED) && (VVar6 = Scr_GetPointerType(param_1,0), VVar6 == VAR_ENTITY)) {
+  attacker = g_entities + 0x7fe;
+  local_128 = attacker;
+  iVar9 = Scr_GetInt(scrContext,2);
+  VVar6 = Scr_GetType(scrContext,0);
+  if ((VVar6 != VAR_UNDEFINED) && (VVar6 = Scr_GetPointerType(scrContext,0), VVar6 == VAR_ENTITY)) {
     local_128 = GScr_GetEntity(0);
   }
-  VVar6 = Scr_GetType(param_1,1);
-  if ((VVar6 != VAR_UNDEFINED) && (VVar6 = Scr_GetPointerType(param_1,1), VVar6 == VAR_ENTITY)) {
-    pgVar16 = GScr_GetEntity(1);
+  VVar6 = Scr_GetType(scrContext,1);
+  if ((VVar6 != VAR_UNDEFINED) && (VVar6 = Scr_GetPointerType(scrContext,1), VVar6 == VAR_ENTITY)) {
+    attacker = GScr_GetEntity(1);
   }
-  local_134 = Scr_GetInt(param_1,3);
-  mVar10 = G_Combat_MeansOfDeathFromScriptParam(param_1,4);
-  local_120 = mVar10;
-  GScr_Main_GetWeaponParam(param_1,5,&local_b8,&local_138);
-  VVar6 = Scr_GetType(param_1,6);
-  fVar25 = 0.0;
+  local_134 = Scr_GetInt(scrContext,3);
+  means = G_Combat_MeansOfDeathFromScriptParam(scrContext,4);
+  local_120 = means;
+  GScr_Main_GetWeaponParam(scrContext,5,&local_b8,&local_138);
+  VVar6 = Scr_GetType(scrContext,6);
+  fVar19 = 0.0;
   if (VVar6 == VAR_UNDEFINED) {
     local_d8.v[0] = 0.0;
     local_d8.v[1] = 0.0;
     local_d8.v[2] = 0.0;
   }
   else {
-    Scr_GetVector(param_1,6,&local_d8);
+    Scr_GetVector(scrContext,6,&local_d8);
   }
-  VVar6 = Scr_GetType(param_1,7);
-  auVar26 = ZEXT464(0x3f800000);
+  VVar6 = Scr_GetType(scrContext,7);
+  auVar20 = ZEXT464(0x3f800000);
   if (VVar6 == VAR_UNDEFINED) {
     local_118 = (vec3_t *)0x0;
-    local_e8.v[0] = fVar25;
-    local_e8.v[1] = fVar25;
-    local_e8.v[2] = fVar25;
+    local_e8.v[0] = fVar19;
+    local_e8.v[1] = fVar19;
+    local_e8.v[2] = fVar19;
   }
   else {
-    Scr_GetVector(param_1,7,&local_c8);
-    auVar24 = ZEXT416((uint)SQRT(local_c8.v[0] * local_c8.v[0] + local_c8.v[1] * local_c8.v[1] +
+    Scr_GetVector(scrContext,7,&local_c8);
+    auVar18 = ZEXT416((uint)SQRT(local_c8.v[0] * local_c8.v[0] + local_c8.v[1] * local_c8.v[1] +
                                  local_c8.v[2] * local_c8.v[2]));
-    auVar5 = vcmpss_avx(auVar24,ZEXT416(0x80000000),2);
-    auVar5 = vblendvps_avx(auVar24,auVar26._0_16_,auVar5);
-    fVar23 = auVar26._0_4_ / auVar5._0_4_;
+    auVar5 = vcmpss_avx(auVar18,ZEXT416(0x80000000),2);
+    auVar5 = vblendvps_avx(auVar18,auVar20._0_16_,auVar5);
+    fVar17 = auVar20._0_4_ / auVar5._0_4_;
     local_118 = &local_c8;
-    local_e8.v[0] = local_c8.v[0] * fVar23;
-    local_e8.v[1] = local_c8.v[1] * fVar23;
-    local_e8.v[2] = local_c8.v[2] * fVar23;
+    local_e8.v[0] = local_c8.v[0] * fVar17;
+    local_e8.v[1] = local_c8.v[1] * fVar17;
+    local_e8.v[2] = local_c8.v[2] * fVar17;
   }
-  sVar11 = Scr_GetConstString(param_1,8);
-  hVar12 = G_Combat_GetHitLocationIndexFromString(sVar11);
-  if (hVar12 == HITLOC_SHIELD) {
+  sVar10 = Scr_GetConstString(scrContext,8);
+  hitLoc = G_Combat_GetHitLocationIndexFromString(sVar10);
+  if (hitLoc == HITLOC_SHIELD) {
     return;
   }
-  local_130 = Scr_GetInt(param_1,9);
-  fVar23 = Scr_GetFloat(param_1,10);
-  if ((fVar23 < fVar25) || (auVar26._0_4_ < fVar23)) {
-    pcVar15 = va("Given stun fraction (%.2f) is outside the allowed range (0,1).");
-    CVar20 = COM_ERR_3625;
+  local_130 = Scr_GetInt(scrContext,9);
+  fVar17 = Scr_GetFloat(scrContext,10);
+  if ((fVar17 < fVar19) || (auVar20._0_4_ < fVar17)) {
+    pcVar13 = va("Given stun fraction (%.2f) is outside the allowed range (0,1).");
+    uniqueErrorCode = COM_ERR_3625;
 LAB_1415d9f81:
-    Scr_Error(CVar20,param_1,pcVar15);
+    Scr_Error(uniqueErrorCode,scrContext,pcVar13);
     return;
   }
   local_12c = 0;
-  VVar6 = Scr_GetType(param_1,0xb);
+  VVar6 = Scr_GetType(scrContext,0xb);
   if (VVar6 != VAR_UNDEFINED) {
-    local_12c = Scr_GetInt(param_1,0xb);
+    local_12c = Scr_GetInt(scrContext,0xb);
   }
-  sVar11 = 0;
-  VVar6 = Scr_GetType(param_1,0xc);
+  sVar10 = 0;
+  VVar6 = Scr_GetType(scrContext,0xc);
   if (VVar6 != VAR_UNDEFINED) {
-    sVar11 = Scr_GetConstString(param_1,0xc);
+    sVar10 = Scr_GetConstString(scrContext,0xc);
   }
   local_137 = '\0';
-  uVar13 = Scr_GetNumParam(param_1);
-  if (0xd < uVar13) {
-    iVar14 = Scr_GetInt(param_1,0xd);
-    local_137 = iVar14 != 0;
+  uVar11 = Scr_GetNumParam(scrContext);
+  if (0xd < uVar11) {
+    iVar12 = Scr_GetInt(scrContext,0xd);
+    local_137 = iVar12 != 0;
   }
   local_136 = '\0';
-  uVar13 = Scr_GetNumParam(param_1);
-  if (0xe < uVar13) {
-    iVar14 = Scr_GetInt(param_1,0xe);
-    local_136 = iVar14 != 0;
+  uVar11 = Scr_GetNumParam(scrContext);
+  if (0xe < uVar11) {
+    iVar12 = Scr_GetInt(scrContext,0xe);
+    local_136 = iVar12 != 0;
   }
-  if ((pgVar21->agent->playerState).pm_type == 7) {
-    pcVar15 = "Trying to do damage to a client that is already dead";
-    CVar20 = COM_ERR_3626;
+  if ((pSelf->agent->playerState).pm_type == 7) {
+    pcVar13 = "Trying to do damage to a client that is already dead";
+    uniqueErrorCode = COM_ERR_3626;
     goto LAB_1415d9f81;
   }
-  uVar13 = (pgVar21->flags).m_flags[0];
-  if (((uVar13 >> 3 & 1) == 0) && ((local_134 & 4) == 0)) {
-    G_CombatMP_DamageKnockback(pgVar21,iVar9,&local_e8,&pgVar21->agent->playerState);
-    uVar13 = (uint)(byte)(pgVar21->flags).m_flags[0];
+  uVar11 = (pSelf->flags).m_flags[0];
+  if (((uVar11 >> 3 & 1) == 0) && ((local_134 & 4) == 0)) {
+    G_CombatMP_DamageKnockback(pSelf,iVar9,&local_e8,&pSelf->agent->playerState);
+    uVar11 = (uint)(byte)(pSelf->flags).m_flags[0];
   }
-  if ((uVar13 & 1) != 0) {
+  if ((uVar11 & 1) != 0) {
     return;
   }
-  iVar14 = EntHandle::isDefined(&(pgVar21->r).ownerNum);
-  if (iVar14 == 0) {
-    sVar8 = (pgVar21->s).otherEntityNum;
+  iVar12 = EntHandle::isDefined(&(pSelf->r).ownerNum);
+  if (iVar12 == 0) {
+    sVar8 = (pSelf->s).otherEntityNum;
     if (sVar8 == 0x7ff) goto LAB_1415d98ce;
     bVar2 = (byte)g_entities[sVar8].flags.m_flags[0];
   }
   else {
-    if (0x7fe < (pgVar21->r).ownerNum.number - 1) {
+    if (0x7fe < (pSelf->r).ownerNum.number - 1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xdf,
                          ASSERT_TYPE_ASSERT,
                          "(unsigned)( number - 1 ) < (unsigned)( ENTITYNUM_NONE )",
                          "number - 1 doesn\'t index ENTITYNUM_NONE\n\t%i not in [0, %i)");
     }
-    uVar3 = (pgVar21->r).ownerNum.number;
+    uVar3 = (pSelf->r).ownerNum.number;
     if (0x7ff < uVar3 - 1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xcf,
@@ -701,22 +704,22 @@ LAB_1415d9f81:
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd0,
                          ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
     }
-    lVar22 = (ulonglong)uVar3 - 1;
-    if (g_entities[lVar22].r.isInUse != g_entityIsInUse[lVar22]) {
+    lVar16 = (ulonglong)uVar3 - 1;
+    if (g_entities[lVar16].r.isInUse != g_entityIsInUse[lVar16]) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd1,
                          ASSERT_TYPE_ASSERT,
                          "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )",
                          "%s");
     }
-    if (g_entityIsInUse[lVar22] == '\0') {
+    if (g_entityIsInUse[lVar16] == '\0') {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xe0,
                          ASSERT_TYPE_ASSERT,"( ( G_IsEntityInUse( number - 1 ) ) )",
                          "%s\n\t( number - 1 ) = %i");
     }
-    bVar2 = (byte)g_entities[(ulonglong)(pgVar21->r).ownerNum.number - 1].flags.m_flags[0];
-    mVar10 = local_120;
+    bVar2 = (byte)g_entities[(ulonglong)(pSelf->r).ownerNum.number - 1].flags.m_flags[0];
+    means = local_120;
   }
   if ((bVar2 & 1) != 0) {
     return;
@@ -732,104 +735,104 @@ LAB_1415d98ce:
       if (local_136 == '\0') {
         return;
       }
-      if (pgVar21->health < 1) {
+      if (pSelf->health < 1) {
         return;
       }
       AgentCmd_SendHitEvent
-                (pgVar21,pgVar21,pgVar16,&local_b8,local_138,sVar11,&local_d8,&local_e8,mVar10,
-                 hVar12,false);
+                (pSelf,pSelf,attacker,&local_b8,local_138,sVar10,&local_d8,&local_e8,means,hitLoc,
+                 false);
       return;
     }
   }
-  piVar1 = &pgVar21->agent->damageStun;
-  *piVar1 = *piVar1 + (int)((float)iVar9 * fVar23);
-  iVar9 = iVar9 - (int)((float)iVar9 * fVar23);
-  piVar1 = &pgVar21->agent->damageBlood;
+  piVar1 = &pSelf->agent->damageStun;
+  *piVar1 = *piVar1 + (int)((float)iVar9 * fVar17);
+  iVar9 = iVar9 - (int)((float)iVar9 * fVar17);
+  piVar1 = &pSelf->agent->damageBlood;
   *piVar1 = *piVar1 + iVar9;
   if ((local_134 & 0x100) != 0) {
-    piVar1 = &pgVar21->agent->damageRicochet;
+    piVar1 = &pSelf->agent->damageRicochet;
     *piVar1 = *piVar1 + iVar9;
   }
   if (local_137 != '\0') {
-    piVar1 = &pgVar21->agent->damageArmor;
+    piVar1 = &pSelf->agent->damageArmor;
     *piVar1 = *piVar1 + iVar9;
   }
-  pgVar4 = pgVar21->agent;
+  pgVar4 = pSelf->agent;
   if (local_118 == (vec3_t *)0x0) {
-    (pgVar4->damageFrom).v[0] = (pgVar21->r).currentOrigin.v[0];
-    (pgVar4->damageFrom).v[1] = (pgVar21->r).currentOrigin.v[1];
-    (pgVar4->damageFrom).v[2] = (pgVar21->r).currentOrigin.v[2];
-    pgVar21->agent->damageFromWorld = 1;
+    (pgVar4->damageFrom).v[0] = (pSelf->r).currentOrigin.v[0];
+    (pgVar4->damageFrom).v[1] = (pSelf->r).currentOrigin.v[1];
+    (pgVar4->damageFrom).v[2] = (pSelf->r).currentOrigin.v[2];
+    pSelf->agent->damageFromWorld = 1;
   }
   else {
     (pgVar4->damageFrom).v[0] = local_e8.v[0];
     (pgVar4->damageFrom).v[1] = local_e8.v[1];
     (pgVar4->damageFrom).v[2] = local_e8.v[2];
-    pgVar21->agent->damageFromWorld = 0;
+    pSelf->agent->damageFromWorld = 0;
   }
-  iVar14 = iVar9 + -1;
+  iVar12 = iVar9 + -1;
   if (!bVar7) {
-    iVar14 = iVar9;
+    iVar12 = iVar9;
   }
-  if (iVar14 < 1) {
+  if (iVar12 < 1) {
     return;
   }
-  if ((((pgVar21->flags).m_flags[0] >> 1 & 1) != 0) && (pgVar21->health - iVar14 < 1)) {
-    iVar14 = pgVar21->health + -1;
+  if ((((pSelf->flags).m_flags[0] >> 1 & 1) != 0) && (pSelf->health - iVar12 < 1)) {
+    iVar12 = pSelf->health + -1;
   }
-  iVar9 = pgVar21->sentient->iDamageParts;
-  if ((iVar9 != -1) && (sVar11 != 0)) {
+  iVar9 = pSelf->sentient->iDamageParts;
+  if ((iVar9 != -1) && (sVar10 != 0)) {
     this = DamageParts_Get(iVar9);
     if (this == (DamageParts *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_agent_scr.cpp",599,
                          ASSERT_TYPE_ASSERT,"(pParts)","%s");
     }
-    iVar14 = DamageParts::ApplyDamage
-                       (this,local_128,pgVar16,&local_e8,&local_d8,iVar14,local_134,mVar10,&local_b8
-                        ,local_138,hVar12,local_12c,sVar11);
+    iVar12 = DamageParts::ApplyDamage
+                       (this,local_128,attacker,&local_e8,&local_d8,iVar12,local_134,means,&local_b8
+                        ,local_138,hitLoc,local_12c,sVar10);
   }
-  BG_SetPlayerDamageFlinch(&pgVar21->agent->playerState,iVar14);
-  pgVar19 = local_128;
+  BG_SetPlayerDamageFlinch(&pSelf->agent->playerState,iVar12);
+  pgVar15 = local_128;
   G_CombatMP_SetAnimDamageTypeCondition
-            ((pgVar21->agent->playerState).clientNum,pgVar21,local_128,mVar10,&local_b8,local_138);
-  G_CombatMP_SetAnimHitLocationCondition((pgVar21->agent->playerState).clientNum,pgVar21,hVar12);
+            ((pSelf->agent->playerState).clientNum,pSelf,local_128,means,&local_b8,local_138);
+  G_CombatMP_SetAnimHitLocationCondition((pSelf->agent->playerState).clientNum,pSelf,hitLoc);
   G_CombatMP_SetAnimHitDirectionCondition
-            ((pgVar21->agent->playerState).clientNum,pgVar21,&local_e8,&pgVar21->agent->playerState,
-             mVar10);
+            ((pSelf->agent->playerState).clientNum,pSelf,&local_e8,&pSelf->agent->playerState,means)
+  ;
   G_CombatMP_SetAnimMoveDirectionCondition
-            ((pgVar21->agent->playerState).clientNum,pgVar21,&pgVar21->agent->playerState);
-  if (mVar10 == MOD_MELEE) {
-    G_CombatMP_SetMeleeReactionConditions((pgVar21->agent->playerState).clientNum,pgVar19);
+            ((pSelf->agent->playerState).clientNum,pSelf,&pSelf->agent->playerState);
+  if (means == MOD_MELEE) {
+    G_CombatMP_SetMeleeReactionConditions((pSelf->agent->playerState).clientNum,pgVar15);
   }
-  if (iVar14 != 0) {
-    pgVar21->health = pgVar21->health - iVar14;
+  if (iVar12 != 0) {
+    pSelf->health = pSelf->health - iVar12;
     G_Combat_DamageNotifyNoWeapon
-              (scr_const.damage,pgVar21,pgVar16,pgVar19,(vec3_t *)0x0,(vec3_t *)0x0,iVar14,0);
+              (scr_const.damage,pSelf,attacker,pgVar15,(vec3_t *)0x0,(vec3_t *)0x0,iVar12,0);
     AIAgentInterface::AIAgentInterface(&local_110);
     local_f0 = (AIAgentInterface *)0x0;
     local_110._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-    iVar9 = SV_IsAgentScripted(pgVar21);
+    iVar9 = SV_IsAgentScripted(pSelf);
     if ((iVar9 != 0) &&
-       (paVar17 = AIAgentInterface::GetScriptedAgentInfo(pgVar21), paVar17 != (ai_agent_t *)0x0)) {
+       (pAI = AIAgentInterface::GetScriptedAgentInfo(pSelf), pAI != (ai_agent_t *)0x0)) {
       local_f0 = &local_110;
-      AINewAgentInterface::SetAgent((AINewAgentInterface *)&local_110,paVar17);
+      AINewAgentInterface::SetAgent((AINewAgentInterface *)&local_110,pAI);
     }
     if (local_f0 != (AIAgentInterface *)0x0) {
-      (**(code **)(local_f0->_padding_ + 0x4f8))(local_f0,pgVar16,iVar14,&local_d8);
+      (**(code **)(local_f0->_padding_ + 0x4f8))(local_f0,attacker,iVar12,&local_d8);
     }
   }
-  pGVar18 = G_Main_GetEntHandlerList(pgVar21);
-  if (pGVar18->die ==
+  pGVar14 = G_Main_GetEntHandlerList(pSelf);
+  if (pGVar14->die ==
       (_func___cdecl_void_gentity_s_ptr_gentity_s_ptr_gentity_s_ptr_int_int_int_Weapon_ptr_bool_vec3_t_ptr_hitLocation_t_int
        *)0x0) {
     Com_Printf(1,"No die handler for player entity handler type %i entity(%d)");
   }
-  if (pgVar21->health < 1) {
-    if (0x3e6 < pgVar21->health + 999U) {
-      pgVar21->health = -999;
+  if (pSelf->health < 1) {
+    if (0x3e6 < pSelf->health + 999U) {
+      pSelf->health = -999;
     }
-    if (pGVar18->die !=
+    if (pGVar14->die !=
         (_func___cdecl_void_gentity_s_ptr_gentity_s_ptr_gentity_s_ptr_int_int_int_Weapon_ptr_bool_vec3_t_ptr_hitLocation_t_int
          *)0x0) {
       if (local_130 < 0) {
@@ -837,13 +840,13 @@ LAB_1415d98ce:
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_agent_scr.cpp",0x281
                            ,ASSERT_TYPE_ASSERT,"(timeOffset >= 0)","%s");
       }
-      (*pGVar18->die)(pgVar21,local_128,pgVar16,iVar14,local_134,mVar10,&local_b8,local_138,
-                      &local_e8,hVar12,local_130);
+      (*pGVar14->die)(pSelf,local_128,attacker,iVar12,local_134,means,&local_b8,local_138,&local_e8,
+                      hitLoc,local_130);
     }
     bVar7 = BG_IsImpalingBullet(&local_b8,local_138);
-    if ((((bVar7) && ((local_134 & 1) == 0)) && (sVar11 != 0)) &&
-       ((pgVar19 = G_CombatMP_GetHitCorpseEntity(pgVar21), pgVar19 != (gentity_s *)0x0 &&
-        ((pgVar19->s).eType == ET_AGENT_CORPSE)))) {
+    if ((((bVar7) && ((local_134 & 1) == 0)) && (sVar10 != 0)) &&
+       ((pgVar15 = G_CombatMP_GetHitCorpseEntity(pSelf), pgVar15 != (gentity_s *)0x0 &&
+        ((pgVar15->s).eType == ET_AGENT_CORPSE)))) {
       this_00 = GBullet::GetBulletSystem();
       if (this_00 == (GBullet *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -851,33 +854,32 @@ LAB_1415d98ce:
                            ,ASSERT_TYPE_ASSERT,"(bullet)","%s");
       }
       GBullet::RegisterImpaledEntity
-                (this_00,pgVar16,pgVar19,&local_b8,local_138,&local_d8,&local_e8,hVar12,sVar11);
+                (this_00,attacker,pgVar15,&local_b8,local_138,&local_d8,&local_e8,hitLoc,sVar10);
     }
-    pgVar19 = G_CombatMP_GetHitCorpseEntity(pgVar21);
+    pgVar15 = G_CombatMP_GetHitCorpseEntity(pSelf);
     AgentCmd_SendHitEvent
-              (pgVar19,pgVar21,pgVar16,&local_b8,local_138,sVar11,&local_d8,&local_e8,mVar10,hVar12,
+              (pgVar15,pSelf,attacker,&local_b8,local_138,sVar10,&local_d8,&local_e8,means,hitLoc,
                true);
-    sVar8 = G_GetEntityIndex(pgVar21);
+    sVar8 = G_GetEntityIndex(pSelf);
     iVar9 = G_IsEntityInUse((int)sVar8);
     if (iVar9 == 0) {
       return;
     }
   }
   else {
-    if (pGVar18->pain !=
+    if (pGVar14->pain !=
         (_func___cdecl_void_gentity_s_ptr_gentity_s_ptr_int_vec3_t_ptr_int_vec3_t_ptr_hitLocation_t_Weapon_ptr_bool
          *)0x0) {
-      (*pGVar18->pain)(pgVar21,pgVar16,iVar14,&local_d8,mVar10,&local_e8,hVar12,&local_b8,local_138)
-      ;
+      (*pGVar14->pain)(pSelf,attacker,iVar12,&local_d8,means,&local_e8,hitLoc,&local_b8,local_138);
     }
     AgentCmd_SendHitEvent
-              (pgVar21,pgVar21,pgVar16,&local_b8,local_138,sVar11,&local_d8,&local_e8,mVar10,hVar12,
+              (pSelf,pSelf,attacker,&local_b8,local_138,sVar10,&local_d8,&local_e8,means,hitLoc,
                false);
   }
-  sVar8 = G_GetEntityIndex(pgVar21);
+  sVar8 = G_GetEntityIndex(pSelf);
   iVar9 = G_IsEntityInUse((int)sVar8);
   if (iVar9 != 0) {
-    (pgVar21->agent->playerState).stats[0] = pgVar21->health;
+    (pSelf->agent->playerState).stats[0] = pSelf->health;
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -910,36 +912,36 @@ LAB_1415d98ce:
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl AgentCmd_SetAgentAttacker(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AgentCmd_SetAgentAttacker(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   int iVar1;
-  char *pcVar2;
-  gentity_s *pgVar3;
-  bot_data_t *pbVar4;
-  gentity_s *pgVar5;
+  char *error;
+  gentity_s *attacker;
+  bot_data_t *botData;
+  gentity_s *agent;
   
-  if (param_2.entclass == ENTITY_CLASS_GENTITY) {
-    if (0x7ff < param_2.entnum) {
+  if (entref.entclass == ENTITY_CLASS_GENTITY) {
+    if (0x7ff < entref.entnum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_agent_scr.cpp",0x2b6,
                          ASSERT_TYPE_ASSERT,"(entref.entnum < ( 2048 ))","%s");
     }
-    pgVar5 = g_entities + ((ulonglong)param_2 & 0xffffffff);
-    if (pgVar5->agent == (gagent_s *)0x0) {
-      pcVar2 = va("entity %i is not an agent");
-      Scr_ObjectError(COM_ERR_3617,param_1,pcVar2);
+    agent = g_entities + ((ulonglong)entref & 0xffffffff);
+    if (agent->agent == (gagent_s *)0x0) {
+      error = va("entity %i is not an agent");
+      Scr_ObjectError(COM_ERR_3617,scrContext,error);
     }
   }
   else {
-    Scr_ObjectError(COM_ERR_3618,param_1,"not an entity");
-    pgVar5 = (gentity_s *)0x0;
+    Scr_ObjectError(COM_ERR_3618,scrContext,"not an entity");
+    agent = (gentity_s *)0x0;
   }
-  pgVar3 = GScr_GetEntity(0);
-  iVar1 = SV_IsAgentBot((int)(pgVar5->s).number);
+  attacker = GScr_GetEntity(0);
+  iVar1 = SV_IsAgentBot((int)(agent->s).number);
   if (iVar1 != 0) {
-    pbVar4 = Agent_GetBotDataForEnt(pgVar5);
-    Bot_SetAttacker(pbVar4,pgVar3);
+    botData = Agent_GetBotDataForEnt(agent);
+    Bot_SetAttacker(botData,attacker);
   }
   return;
 }
@@ -995,43 +997,43 @@ void __cdecl AgentCmd_SetAgentAttacker(scrContext_t *param_1,scr_entref_t param_
 /* WARNING: Enum "CharacterModelType": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl AgentCmd_CloneAgent(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AgentCmd_CloneAgent(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   LerpEntityState *pLVar1;
   uchar uVar2;
   entityType_s eVar3;
-  gagent_s *pgVar4;
+  gagent_s *sourcePs;
+  undefined8 uVar4;
   undefined8 uVar5;
   undefined8 uVar6;
-  undefined8 uVar7;
-  GStatic *pGVar8;
-  dvar_t *pdVar9;
-  bool bVar10;
-  short sVar11;
-  uint uVar12;
-  int iVar13;
-  AnimationController AVar14;
+  GStatic *pGVar7;
+  dvar_t *pdVar8;
+  bool bVar9;
+  short sVar10;
+  uint uVar11;
+  int iVar12;
+  AnimationController AVar13;
+  uint uVar14;
   uint uVar15;
-  uint uVar16;
-  char *pcVar17;
-  DObj *pDVar18;
-  XAnimTree *pXVar19;
-  GameScriptDataMP *pGVar20;
+  char *pcVar16;
+  DObj *pDVar17;
+  XAnimTree *from;
+  GameScriptDataMP *pGVar18;
   void *_Src;
-  XAnim_s *pXVar21;
-  longlong lVar22;
-  XAnim_s *pXVar23;
-  XAnimTree *pXVar24;
+  XAnim_s *anims;
+  longlong lVar19;
+  XAnim_s *pXVar20;
+  XAnimTree *pXVar21;
   GWeaponMap *this;
-  Weapon *pWVar25;
-  GWeaponMap *pGVar26;
-  ScriptableDef *pSVar27;
+  Weapon *r_weapon;
+  GWeaponMap *pGVar22;
+  ScriptableDef *scriptableDef;
   AgentAttachModelData *this_00;
-  gentity_s *pgVar28;
-  ushort *puVar29;
-  gentity_s *pgVar30;
-  scr_string_t *psVar31;
+  gentity_s *ent;
+  ushort *puVar23;
+  gentity_s *cloneBody;
+  scr_string_t *psVar24;
   bool local_res10;
   EntityClass EStackX_14;
   uint local_res18 [2] [1];
@@ -1039,47 +1041,47 @@ void __cdecl AgentCmd_CloneAgent(scrContext_t *param_1,scr_entref_t param_2)
   longlong local_60;
   
   Sys_ProfBeginNamedEvent(0xffff0000,"AgentCmd_CloneAgent");
-  pgVar28 = (gentity_s *)0x0;
-  EStackX_14 = param_2.entclass;
+  ent = (gentity_s *)0x0;
+  EStackX_14 = entref.entclass;
   if (EStackX_14 == ENTITY_CLASS_GENTITY) {
-    if (0x7ff < param_2.entnum) {
+    if (0x7ff < entref.entnum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_agent_scr.cpp",0x2de,
                          ASSERT_TYPE_ASSERT,"(entref.entnum < ( 2048 ))","%s");
     }
-    pgVar28 = g_entities + ((ulonglong)param_2 & 0xffffffff);
-    if (pgVar28->agent == (gagent_s *)0x0) {
-      pcVar17 = va("entity %i is not an agent");
-      Scr_ObjectError(COM_ERR_3617,param_1,pcVar17);
+    ent = g_entities + ((ulonglong)entref & 0xffffffff);
+    if (ent->agent == (gagent_s *)0x0) {
+      pcVar16 = va("entity %i is not an agent");
+      Scr_ObjectError(COM_ERR_3617,scrContext,pcVar16);
     }
   }
   else {
-    Scr_ObjectError(COM_ERR_3618,param_1,"not an entity");
+    Scr_ObjectError(COM_ERR_3618,scrContext,"not an entity");
   }
-  pdVar9 = DVARBOOL_entityLeakDisableItemsCorpses;
+  pdVar8 = DVARBOOL_entityLeakDisableItemsCorpses;
   if (DVARBOOL_entityLeakDisableItemsCorpses == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_entityLeakDisableItemsCorpses);
-  if ((pdVar9->current).enabled != false) {
+  if ((pdVar8->current).enabled != false) {
     GScr_AddEntityAllowUndefined((gentity_s *)0x0);
     return;
   }
-  local_res20 = Scr_GetInt(param_1,0);
-  uVar12 = Scr_GetNumParam(param_1);
-  if (uVar12 < 2) {
+  local_res20 = Scr_GetInt(scrContext,0);
+  uVar11 = Scr_GetNumParam(scrContext);
+  if (uVar11 < 2) {
 LAB_1415d8289:
     local_res10 = false;
   }
   else {
-    iVar13 = Scr_GetInt(param_1,1);
+    iVar12 = Scr_GetInt(scrContext,1);
     local_res10 = true;
-    if (iVar13 == 0) goto LAB_1415d8289;
+    if (iVar12 == 0) goto LAB_1415d8289;
   }
-  pgVar4 = pgVar28->agent;
-  if (pgVar4 == (gagent_s *)0x0) {
+  sourcePs = ent->agent;
+  if (sourcePs == (gagent_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_agent_scr.cpp",0x2ec,
                        ASSERT_TYPE_ASSERT,"(agent)","%s");
@@ -1094,40 +1096,40 @@ LAB_1415d8289:
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h",0x89,
                        ASSERT_TYPE_ASSERT,"(ms_isGameDataValid)","%s");
   }
-  iVar13 = level.currentAgentClone +
+  iVar12 = level.currentAgentClone +
            ComCharacterLimits::ms_gameData.m_clientCorpseCount +
            ComCharacterLimits::ms_gameData.m_characterCount;
-  pgVar30 = level.gentities + iVar13;
+  cloneBody = level.gentities + iVar12;
   level.currentAgentClone =
        (level.currentAgentClone + 1) % (int)ComCharacterLimits::ms_gameData.m_agentCorpseCount;
-  pLVar1 = &(pgVar30->s).lerp;
+  pLVar1 = &(cloneBody->s).lerp;
   if (pLVar1 == (LerpEntityState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_gamemode_flags.h",0x118,
                        ASSERT_TYPE_ASSERT,"(sourceFlags)","%s");
   }
-  uVar12 = (pLVar1->eFlags).m_flags[0];
-  iVar13 = G_IsEntityInUse(iVar13);
-  if (iVar13 != 0) {
+  uVar11 = (pLVar1->eFlags).m_flags[0];
+  iVar12 = G_IsEntityInUse(iVar12);
+  if (iVar12 != 0) {
     if (GUtils::ms_gUtils == (GUtils *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_utils.h",0x70,
                          ASSERT_TYPE_ASSERT,"( ms_gUtils )","%s");
     }
-    (**(code **)(GUtils::ms_gUtils->_padding_ + 0x28))(GUtils::ms_gUtils,pgVar30);
+    (**(code **)(GUtils::ms_gUtils->_padding_ + 0x28))(GUtils::ms_gUtils,cloneBody);
   }
   if (GUtils::ms_gUtils == (GUtils *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_utils.h",0x70,
                        ASSERT_TYPE_ASSERT,"( ms_gUtils )","%s");
   }
-  (**(code **)(GUtils::ms_gUtils->_padding_ + 0x20))(GUtils::ms_gUtils,pgVar30);
-  (pLVar1->eFlags).m_flags[0] = (uVar12 ^ 0xffffffff) & 4;
-  (pgVar30->s).clientNum = (pgVar4->playerState).clientNum;
-  bVar10 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
-           TestFlagStrict(&(pgVar4->playerState).otherFlags,USE_FIXED_DEATH_CAM);
-  if (((!bVar10) && ((pgVar4->playerState).groundEntityNum == 0x7ff)) &&
-     (bVar10 = G_PlayerCorpseMP_RequiresFixedDeathCamera(pgVar28), bVar10)) {
+  (**(code **)(GUtils::ms_gUtils->_padding_ + 0x20))(GUtils::ms_gUtils,cloneBody);
+  (pLVar1->eFlags).m_flags[0] = (uVar11 ^ 0xffffffff) & 4;
+  (cloneBody->s).clientNum = (sourcePs->playerState).clientNum;
+  bVar9 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
+          TestFlagStrict(&(sourcePs->playerState).otherFlags,USE_FIXED_DEATH_CAM);
+  if (((!bVar9) && ((sourcePs->playerState).groundEntityNum == 0x7ff)) &&
+     (bVar9 = G_PlayerCorpseMP_RequiresFixedDeathCamera(ent), bVar9)) {
     if (GameModeFlagValues::ms_mpValue != ACTIVE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_gamemode_flags.h",0xc9,
@@ -1135,9 +1137,9 @@ LAB_1415d8289:
                          "%s\n\tThis function must be used in a MP-only context");
     }
     GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
-    SetFlagInternal(&(pgVar4->playerState).otherFlags,ACTIVE,0x32);
+    SetFlagInternal(&(sourcePs->playerState).otherFlags,ACTIVE,0x32);
   }
-  local_res18[0][0] = (pgVar4->playerState).eFlags.m_flags[0];
+  local_res18[0][0] = (sourcePs->playerState).eFlags.m_flags[0];
   if (GameModeFlagValues::ms_mpValue != ACTIVE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_gamemode_flags.h",0xc9,
@@ -1156,18 +1158,18 @@ LAB_1415d8289:
   (pLVar1->eFlags).m_flags[0] =
        local_res18[0][0] ^ ((pLVar1->eFlags).m_flags[0] ^ local_res18[0][0]) & 4;
   G_SetOriginAndAnglesForClone
-            (&pgVar4->playerState,&(pgVar4->playerState).origin,&(pgVar28->r).currentAngles,pgVar30)
-  ;
-  *(undefined4 *)&(pgVar30->s).lerp.pos = 6;
-  (pgVar30->s).lerp.pos.trTime = level.time;
-  local_res18[0][0] = (uint)(pgVar4->playerState).velocity.v[0];
-  (pgVar30->s).lerp.pos.trDelta.v[0] = (float)local_res18[0][0];
-  (pgVar30->s).lerp.pos.trDelta.v[1] = (pgVar4->playerState).velocity.v[1];
-  (pgVar30->s).lerp.pos.trDelta.v[2] = (pgVar4->playerState).velocity.v[2];
+            (&sourcePs->playerState,&(sourcePs->playerState).origin,&(ent->r).currentAngles,
+             cloneBody);
+  *(undefined4 *)&(cloneBody->s).lerp.pos = 6;
+  (cloneBody->s).lerp.pos.trTime = level.time;
+  local_res18[0][0] = (uint)(sourcePs->playerState).velocity.v[0];
+  (cloneBody->s).lerp.pos.trDelta.v[0] = (float)local_res18[0][0];
+  (cloneBody->s).lerp.pos.trDelta.v[1] = (sourcePs->playerState).velocity.v[1];
+  (cloneBody->s).lerp.pos.trDelta.v[2] = (sourcePs->playerState).velocity.v[2];
   if ((((local_res18[0][0] & 0x7f800000) == 0x7f800000) ||
-      (local_res18[0][0] = (uint)(pgVar30->s).lerp.pos.trDelta.v[1],
+      (local_res18[0][0] = (uint)(cloneBody->s).lerp.pos.trDelta.v[1],
       (local_res18[0][0] & 0x7f800000) == 0x7f800000)) ||
-     (local_res18[0][0] = (uint)(pgVar30->s).lerp.pos.trDelta.v[2],
+     (local_res18[0][0] = (uint)(cloneBody->s).lerp.pos.trDelta.v[2],
      (local_res18[0][0] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_agent_scr.cpp",0x30b,
@@ -1175,25 +1177,25 @@ LAB_1415d8289:
                        "( !IS_NAN( ( body->s.lerp.pos.trDelta )[0] ) && !IS_NAN( ( body->s.lerp.pos.trDelta )[1] ) && !IS_NAN( ( body->s.lerp.pos.trDelta )[2] ) )"
                        ,"%s");
   }
-  uVar5 = *(undefined8 *)&(pgVar28->s).lerp.apos.field_0x8;
-  uVar6 = *(undefined8 *)&(pgVar28->s).lerp.apos.field_0x10;
-  uVar7 = *(undefined8 *)&(pgVar28->s).lerp.apos.field_0x18;
-  *(undefined8 *)&(pgVar30->s).lerp.apos = *(undefined8 *)&(pgVar28->s).lerp.apos;
-  *(undefined8 *)&(pgVar30->s).lerp.apos.field_0x8 = uVar5;
-  *(undefined8 *)&(pgVar30->s).lerp.apos.field_0x10 = uVar6;
-  *(undefined8 *)&(pgVar30->s).lerp.apos.field_0x18 = uVar7;
-  *(undefined4 *)&(pgVar30->s).lerp.apos.field_0x20 =
-       *(undefined4 *)&(pgVar28->s).lerp.apos.field_0x20;
-  (pgVar30->s).eType = ET_AGENT_CORPSE;
-  pgVar30->physicsObject = '\x01';
-  pDVar18 = Com_GetServerDObjForEntnum((pgVar4->playerState).clientNum);
-  pXVar19 = DObjGetTree(pDVar18);
-  (pgVar30->c).item[0].clipAmmoCount[0] = level.time;
-  (pgVar30->c).item[0].ammoCount = 0x7ff;
-  uVar12 = G_PlayerCorpseMP_GetAgentCorpseIndex(pgVar30);
-  pGVar20 = GameScriptDataMP::GetGameScriptDataMP();
+  uVar4 = *(undefined8 *)&(ent->s).lerp.apos.field_0x8;
+  uVar5 = *(undefined8 *)&(ent->s).lerp.apos.field_0x10;
+  uVar6 = *(undefined8 *)&(ent->s).lerp.apos.field_0x18;
+  *(undefined8 *)&(cloneBody->s).lerp.apos = *(undefined8 *)&(ent->s).lerp.apos;
+  *(undefined8 *)&(cloneBody->s).lerp.apos.field_0x8 = uVar4;
+  *(undefined8 *)&(cloneBody->s).lerp.apos.field_0x10 = uVar5;
+  *(undefined8 *)&(cloneBody->s).lerp.apos.field_0x18 = uVar6;
+  *(undefined4 *)&(cloneBody->s).lerp.apos.field_0x20 =
+       *(undefined4 *)&(ent->s).lerp.apos.field_0x20;
+  (cloneBody->s).eType = ET_AGENT_CORPSE;
+  cloneBody->physicsObject = '\x01';
+  pDVar17 = Com_GetServerDObjForEntnum((sourcePs->playerState).clientNum);
+  from = DObjGetTree(pDVar17);
+  (cloneBody->c).item[0].clipAmmoCount[0] = level.time;
+  (cloneBody->c).item[0].ammoCount = 0x7ff;
+  uVar11 = G_PlayerCorpseMP_GetAgentCorpseIndex(cloneBody);
+  pGVar18 = GameScriptDataMP::GetGameScriptDataMP();
   local_60 = 8;
-  if (7 < uVar12) {
+  if (7 < uVar11) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_agent_scr.cpp",0x31b,
                        ASSERT_TYPE_ASSERT,
@@ -1202,218 +1204,218 @@ LAB_1415d8289:
                        "corpseIndex doesn\'t index ARRAY_COUNT( gScrData->agentCorpseInfo )\n\t%i not in [0, %i)"
                       );
   }
-  if (pGVar20->agentCorpseInfo[(int)uVar12].entnum != -1) {
+  if (pGVar18->agentCorpseInfo[(int)uVar11].entnum != -1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_agent_scr.cpp",0x31d,
                        ASSERT_TYPE_ASSERT,
                        "( corpseInfo->entnum ) == ( G_PLAYER_CORPSE_INVALID_ENTNUM )",
                        "corpseInfo->entnum == G_PLAYER_CORPSE_INVALID_ENTNUM\n\t%i, %i");
   }
-  pGVar20->agentCorpseInfo[(int)uVar12].entnum = (pgVar30->s).number;
-  pGVar20->agentCorpseInfo[(int)uVar12].time = level.time;
-  pGVar20->agentCorpseInfo[(int)uVar12].skipDropChecks = local_res10;
-  pGVar20->agentCorpseInfo[(int)uVar12].falling = true;
-  sVar11 = G_GetEntityIndex(pgVar28);
-  iVar13 = SV_IsAgentBot((int)sVar11);
-  if ((iVar13 == 0) || (bVar10 = BG_IsPlayerPositionQuantized(&pgVar4->playerState), bVar10)) {
-    bVar10 = false;
+  pGVar18->agentCorpseInfo[(int)uVar11].entnum = (cloneBody->s).number;
+  pGVar18->agentCorpseInfo[(int)uVar11].time = level.time;
+  pGVar18->agentCorpseInfo[(int)uVar11].skipDropChecks = local_res10;
+  pGVar18->agentCorpseInfo[(int)uVar11].falling = true;
+  sVar10 = G_GetEntityIndex(ent);
+  iVar12 = SV_IsAgentBot((int)sVar10);
+  if ((iVar12 == 0) || (bVar9 = BG_IsPlayerPositionQuantized(&sourcePs->playerState), bVar9)) {
+    bVar9 = false;
   }
   else {
-    bVar10 = true;
+    bVar9 = true;
   }
-  pGVar20->agentCorpseInfo[(int)uVar12].fullPrecisionOrigin = bVar10;
-  pGVar20->agentCorpseInfo[(int)uVar12].codeStartRagdollTime = 0;
-  iVar13 = SV_Agent_IsScripted((int)(pgVar28->s).number);
-  if (iVar13 == 0) {
-    bVar10 = false;
+  pGVar18->agentCorpseInfo[(int)uVar11].fullPrecisionOrigin = bVar9;
+  pGVar18->agentCorpseInfo[(int)uVar11].codeStartRagdollTime = 0;
+  iVar12 = SV_Agent_IsScripted((int)(ent->s).number);
+  if (iVar12 == 0) {
+    bVar9 = false;
   }
   else {
-    AVar14 = BG_AnimationState_GetController(&pgVar28->s);
-    bVar10 = AVar14 == ANIMCTRL_DOG;
+    AVar13 = BG_AnimationState_GetController(&ent->s);
+    bVar9 = AVar13 == ANIMCTRL_DOG;
   }
-  pGVar20->agentCorpseInfo[(int)uVar12].skippedRagdoll = bVar10;
-  pGVar8 = GStatic::ms_gameStatics;
+  pGVar18->agentCorpseInfo[(int)uVar11].skippedRagdoll = bVar9;
+  pGVar7 = GStatic::ms_gameStatics;
   if (GStatic::ms_gameStatics == (GStatic *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_static.h",0x40,
                        ASSERT_TYPE_ASSERT,"( ms_gameStatics )","%s");
   }
   _Src = (void *)(**(code **)((longlong)*GStatic::ms_gameStatics + 0xe0))
-                           (GStatic::ms_gameStatics,(pgVar4->playerState).clientNum);
+                           (GStatic::ms_gameStatics,(sourcePs->playerState).clientNum);
   if (_Src == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_agent_scr.cpp",0x338,
                        ASSERT_TYPE_ASSERT,"( characterInfo )","%s");
   }
-  memcpy(&pGVar20->agentCorpseInfo[(int)uVar12].ci,_Src,0x39c8);
-  if (((int)uVar12 < 0) || (0xff < uVar12)) {
+  memcpy(&pGVar18->agentCorpseInfo[(int)uVar11].ci,_Src,0x39c8);
+  if (((int)uVar11 < 0) || (0xff < uVar11)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                        ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
   }
-  (pgVar4->playerState).corpseIndex = (uchar)uVar12;
+  (sourcePs->playerState).corpseIndex = (uchar)uVar11;
   if (*(int *)((longlong)_Src + 0xa08) == 0) {
-    bVar10 = PlayerASM_IsEnabled();
-    if (bVar10) {
-      uVar15 = BG_PlayerASM_GetAnimset(&pgVar28->s);
-      pXVar21 = BG_PlayerASM_GetAnims(uVar15);
+    bVar9 = PlayerASM_IsEnabled();
+    if (bVar9) {
+      uVar14 = BG_PlayerASM_GetAnimset(&ent->s);
+      anims = BG_PlayerASM_GetAnims(uVar14);
     }
     else {
-      lVar22 = (**(code **)((longlong)*pGVar8 + 0x10))(pGVar8);
-      if (lVar22 == 0) {
+      lVar19 = (**(code **)((longlong)*pGVar7 + 0x10))(pGVar7);
+      if (lVar19 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_agent_scr.cpp",0x34b
                            ,ASSERT_TYPE_ASSERT,"( bgameAnim )","%s");
       }
-      pXVar21 = *(XAnim_s **)(lVar22 + 0x4530);
+      anims = *(XAnim_s **)(lVar19 + 0x4530);
     }
   }
   else {
-    pXVar21 = BG_AnimationState_GetAnims(&pgVar28->s);
+    anims = BG_AnimationState_GetAnims(&ent->s);
   }
-  pXVar24 = pGVar20->agentCorpseInfo[(int)uVar12].tree;
-  if (pXVar24 != (XAnimTree *)0x0) {
-    pXVar23 = XAnimGetAnims(pXVar24);
-    if (pXVar23 == pXVar21) goto LAB_1415d89f2;
-    pXVar24 = pGVar20->agentCorpseInfo[(int)uVar12].tree;
-    if (pXVar24 != (XAnimTree *)0x0) {
-      Com_XAnimFreeSmallTree(pXVar24);
+  pXVar21 = pGVar18->agentCorpseInfo[(int)uVar11].tree;
+  if (pXVar21 != (XAnimTree *)0x0) {
+    pXVar20 = XAnimGetAnims(pXVar21);
+    if (pXVar20 == anims) goto LAB_1415d89f2;
+    pXVar21 = pGVar18->agentCorpseInfo[(int)uVar11].tree;
+    if (pXVar21 != (XAnimTree *)0x0) {
+      Com_XAnimFreeSmallTree(pXVar21);
     }
   }
-  pXVar24 = Com_XAnimCreateSmallTree(pXVar21,SERVER);
-  pGVar20->agentCorpseInfo[(int)uVar12].tree = pXVar24;
+  pXVar21 = Com_XAnimCreateSmallTree(anims,SERVER);
+  pGVar18->agentCorpseInfo[(int)uVar11].tree = pXVar21;
 LAB_1415d89f2:
-  pXVar24 = pGVar20->agentCorpseInfo[(int)uVar12].tree;
-  pGVar20->agentCorpseInfo[(int)uVar12].ci.pXAnimTree = pXVar24;
-  XAnimCloneAnimTree(pXVar19,pXVar24);
-  uVar2 = (pgVar30->r).svFlags;
-  (pgVar30->s).groundEntityNum = 0x7ff;
-  (pgVar30->s).surfType = (pgVar28->s).surfType;
+  pXVar21 = pGVar18->agentCorpseInfo[(int)uVar11].tree;
+  pGVar18->agentCorpseInfo[(int)uVar11].ci.pXAnimTree = pXVar21;
+  XAnimCloneAnimTree(from,pXVar21);
+  uVar2 = (cloneBody->r).svFlags;
+  (cloneBody->s).groundEntityNum = 0x7ff;
+  (cloneBody->s).surfType = (ent->s).surfType;
   if (uVar2 != '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_agent_scr.cpp",0x360,
                        ASSERT_TYPE_ASSERT,"(!body->r.svFlags)","%s");
   }
-  (pgVar30->r).svFlags = '\x02';
-  uVar5 = *(undefined8 *)((longlong)&(pgVar28->r).box.midPoint + 8);
-  *(undefined8 *)&(pgVar30->r).box.midPoint = *(undefined8 *)&(pgVar28->r).box.midPoint;
-  *(undefined8 *)((longlong)&(pgVar30->r).box.midPoint + 8) = uVar5;
-  *(undefined8 *)((longlong)&(pgVar30->r).box.halfSize + 4) =
-       *(undefined8 *)((longlong)&(pgVar28->r).box.halfSize + 4);
-  uVar5 = *(undefined8 *)((longlong)&(pgVar28->r).absBox.midPoint + 8);
-  *(undefined8 *)&(pgVar30->r).absBox.midPoint = *(undefined8 *)&(pgVar28->r).absBox.midPoint;
-  *(undefined8 *)((longlong)&(pgVar30->r).absBox.midPoint + 8) = uVar5;
-  *(undefined8 *)((longlong)&(pgVar30->r).absBox.halfSize + 4) =
-       *(undefined8 *)((longlong)&(pgVar28->r).absBox.halfSize + 4);
+  (cloneBody->r).svFlags = '\x02';
+  uVar4 = *(undefined8 *)((longlong)&(ent->r).box.midPoint + 8);
+  *(undefined8 *)&(cloneBody->r).box.midPoint = *(undefined8 *)&(ent->r).box.midPoint;
+  *(undefined8 *)((longlong)&(cloneBody->r).box.midPoint + 8) = uVar4;
+  *(undefined8 *)((longlong)&(cloneBody->r).box.halfSize + 4) =
+       *(undefined8 *)((longlong)&(ent->r).box.halfSize + 4);
+  uVar4 = *(undefined8 *)((longlong)&(ent->r).absBox.midPoint + 8);
+  *(undefined8 *)&(cloneBody->r).absBox.midPoint = *(undefined8 *)&(ent->r).absBox.midPoint;
+  *(undefined8 *)((longlong)&(cloneBody->r).absBox.midPoint + 8) = uVar4;
+  *(undefined8 *)((longlong)&(cloneBody->r).absBox.halfSize + 4) =
+       *(undefined8 *)((longlong)&(ent->r).absBox.halfSize + 4);
   this = GWeaponMap::GetInstance();
   if (this == (GWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x1b6,
                        ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
   }
-  pWVar25 = BgWeaponMap::GetWeapon
-                      ((BgWeaponMap *)this,(BgWeaponHandle)(pgVar28->s).weaponHandle.m_mapEntryId);
+  r_weapon = BgWeaponMap::GetWeapon
+                       ((BgWeaponMap *)this,(BgWeaponHandle)(ent->s).weaponHandle.m_mapEntryId);
   if (this == (GWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x20a,
                        ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
   }
-  eVar3 = (pgVar28->s).eType;
+  eVar3 = (ent->s).eType;
   if ((eVar3 < ET_AGENT_CORPSE) && ((0x20027U >> (eVar3 & 0x1f) & 1) != 0)) {
     BgWeaponMap::GetWeapon
               ((BgWeaponMap *)this,
-               (BgWeaponHandle)(pgVar28->s).staticState.player.stowedWeaponHandle.m_mapEntryId);
-    pGVar26 = GWeaponMap::GetInstance();
-    BG_SetWeaponForEntity((BgWeaponMap *)pGVar26,&pgVar30->s,pWVar25);
-    pGVar26 = GWeaponMap::GetInstance();
-    if (pGVar26 == (GWeaponMap *)0x0) {
+               (BgWeaponHandle)(ent->s).staticState.player.stowedWeaponHandle.m_mapEntryId);
+    pGVar22 = GWeaponMap::GetInstance();
+    BG_SetWeaponForEntity((BgWeaponMap *)pGVar22,&cloneBody->s,r_weapon);
+    pGVar22 = GWeaponMap::GetInstance();
+    if (pGVar22 == (GWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x2f5,
                          ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
     }
-    if ((pgVar30->s).eType == ET_AGENT_CORPSE) {
-      (**(code **)(pGVar26->_padding_ + 0x10))(pGVar26,&(pgVar30->s).staticState);
-      LerpEntityStateAgentCorpse::SetModelIndex
-                (&(pgVar30->s).lerp.u.agentCorpse,(uint)pgVar28->model);
-      puVar29 = pgVar28->attachModelNames;
-      psVar31 = pgVar28->attachTagNames;
-      this_00 = (pgVar30->s).lerp.u.agentCorpse.attachModels;
+    if ((cloneBody->s).eType == ET_AGENT_CORPSE) {
+      (**(code **)(pGVar22->_padding_ + 0x10))(pGVar22,&(cloneBody->s).staticState);
+      LerpEntityStateAgentCorpse::SetModelIndex(&(cloneBody->s).lerp.u.agentCorpse,(uint)ent->model)
+      ;
+      puVar23 = ent->attachModelNames;
+      psVar24 = ent->attachTagNames;
+      this_00 = (cloneBody->s).lerp.u.agentCorpse.attachModels;
       do {
-        if (*puVar29 == 0) {
+        if (*puVar23 == 0) {
           AgentAttachModelData::Clear(this_00);
         }
         else {
-          pcVar17 = SL_ConvertToString(*psVar31);
-          AgentAttachModelData::SetAttachModel(this_00,(uint)*puVar29);
+          pcVar16 = SL_ConvertToString(*psVar24);
+          AgentAttachModelData::SetAttachModel(this_00,(uint)*puVar23);
           if (GConfigStrings::ms_gConfigStrings == (GConfigStrings *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_configstrings.h",0x47,
                                ASSERT_TYPE_ASSERT,"( ms_gConfigStrings )","%s");
           }
-          uVar15 = (**(code **)((longlong)*GConfigStrings::ms_gConfigStrings + 0x30))
-                             (GConfigStrings::ms_gConfigStrings,pcVar17);
-          AgentAttachModelData::SetAttachTag(this_00,uVar15);
+          uVar14 = (**(code **)((longlong)*GConfigStrings::ms_gConfigStrings + 0x30))
+                             (GConfigStrings::ms_gConfigStrings,pcVar16);
+          AgentAttachModelData::SetAttachTag(this_00,uVar14);
         }
         this_00 = this_00 + 1;
-        psVar31 = psVar31 + 1;
-        puVar29 = puVar29 + 1;
+        psVar24 = psVar24 + 1;
+        puVar23 = puVar23 + 1;
         local_60 = local_60 + -1;
       } while (local_60 != 0);
-      (pgVar30->s).animInfo.field1_0x4.animData =
-           (uint)(pGVar20->agentCorpseInfo[(int)uVar12].ci.usingAnimState != 0) |
-           (pgVar30->s).animInfo.field1_0x4.animData & 0xfffffffe;
-      (pgVar30->s).animInfo.animTime = (pgVar28->s).animInfo.animTime;
-      (pgVar30->s).animInfo.field1_0x4 = (pgVar28->s).animInfo.field1_0x4;
-      if (pGVar20->agentCorpseInfo[(int)uVar12].ci.usingAnimState == 0) {
-        BG_AnimationMP_PlayerToEntityAnimation(&pgVar4->playerState,&pgVar30->s);
+      (cloneBody->s).animInfo.field1_0x4.animData =
+           (uint)(pGVar18->agentCorpseInfo[(int)uVar11].ci.usingAnimState != 0) |
+           (cloneBody->s).animInfo.field1_0x4.animData & 0xfffffffe;
+      (cloneBody->s).animInfo.animTime = (ent->s).animInfo.animTime;
+      (cloneBody->s).animInfo.field1_0x4 = (ent->s).animInfo.field1_0x4;
+      if (pGVar18->agentCorpseInfo[(int)uVar11].ci.usingAnimState == 0) {
+        BG_AnimationMP_PlayerToEntityAnimation(&sourcePs->playerState,&cloneBody->s);
       }
-      (pgVar30->s).un = (un_t)(pgVar4->playerState).suitIndex;
-      pgVar30->clipmask = 0x10001;
-      SV_LinkEntity(pgVar30);
-      pgVar30->nextthink = local_res20 + level.time;
-      eVar3 = (pgVar30->s).eType;
-      pgVar30->handler = '\x11';
-      pSVar27 = ScriptableBg_GetScriptableDef((int)(short)eVar3,pDVar18);
-      if (pSVar27 == (ScriptableDef *)0x0) {
+      (cloneBody->s).un = (un_t)(sourcePs->playerState).suitIndex;
+      cloneBody->clipmask = 0x10001;
+      SV_LinkEntity(cloneBody);
+      cloneBody->nextthink = local_res20 + level.time;
+      eVar3 = (cloneBody->s).eType;
+      cloneBody->handler = '\x11';
+      scriptableDef = ScriptableBg_GetScriptableDef((int)(short)eVar3,pDVar17);
+      if (scriptableDef == (ScriptableDef *)0x0) {
         ScriptableCommon_AssertCountsInitialized();
-        uVar15 = g_scriptableWorldCounts.runtimeInstanceCount;
-        uVar16 = ScriptableSv_GetScriptableIndexForEntity(pgVar30);
-        if (uVar16 < uVar15) {
-          ScriptableSv_UnlinkReservedScriptableEntity(pgVar30);
+        uVar14 = g_scriptableWorldCounts.runtimeInstanceCount;
+        uVar15 = ScriptableSv_GetScriptableIndexForEntity(cloneBody);
+        if (uVar15 < uVar14) {
+          ScriptableSv_UnlinkReservedScriptableEntity(cloneBody);
         }
       }
       else {
-        ScriptableSv_LinkReservedScriptableEntity(pgVar30,pSVar27,0xffffffff);
+        ScriptableSv_LinkReservedScriptableEntity(cloneBody,scriptableDef,0xffffffff);
       }
-      bVar10 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>
-               ::TestFlagInternal(&(pgVar4->playerState).otherFlags,GameModeFlagValues::ms_mpValue,
-                                  0x38);
-      if (bVar10) {
-        bVar10 = Com_GameMode_SupportsFeature(MELEE_EXECUTION);
-        if (!bVar10) {
+      bVar9 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>
+              ::TestFlagInternal(&(sourcePs->playerState).otherFlags,GameModeFlagValues::ms_mpValue,
+                                 0x38);
+      if (bVar9) {
+        bVar9 = Com_GameMode_SupportsFeature(MELEE_EXECUTION);
+        if (!bVar9) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_public.h",0x9d2,
                              ASSERT_TYPE_ASSERT,
                              "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::MELEE_EXECUTION ))"
                              ,"%s");
         }
-        if (((pgVar4->playerState).activeExecutionIsVictim != false) &&
-           (bVar10 = G_Execution_InitializeCorpse(pgVar28,pgVar30), !bVar10)) {
-          G_Execution_Cancel(pgVar28);
+        if (((sourcePs->playerState).activeExecutionIsVictim != false) &&
+           (bVar9 = G_Execution_InitializeCorpse(ent,cloneBody), !bVar9)) {
+          G_Execution_Cancel(ent);
         }
       }
-      pDVar18 = Com_GetServerDObjForEnt(pgVar30);
+      pDVar17 = Com_GetServerDObjForEnt(cloneBody);
       BG_AnimationMP_UpdateAgentCorpseDObj
-                (LOCAL_CLIENT_INVALID,pDVar18,(BgWeaponMap *)this,&pgVar30->s,
-                 &pGVar20->agentCorpseInfo[(int)uVar12].ci);
-      G_TransferLinkedEntities(pgVar28,pgVar30);
-      G_PlayerCorpseMP_TransferNonWeaponPartBits(pgVar30,pgVar28);
-      GScr_AddEntityAllowUndefined(pgVar30);
-      iVar13 = BGMovingPlatforms::IsOnMovingPlatform(&pgVar4->playerState);
-      if (iVar13 != 0) {
-        G_ClientScrMP_TryToLinkCorpseToMovingPlatform(pgVar30);
+                (LOCAL_CLIENT_INVALID,pDVar17,(BgWeaponMap *)this,&cloneBody->s,
+                 &pGVar18->agentCorpseInfo[(int)uVar11].ci);
+      G_TransferLinkedEntities(ent,cloneBody);
+      G_PlayerCorpseMP_TransferNonWeaponPartBits(cloneBody,ent);
+      GScr_AddEntityAllowUndefined(cloneBody);
+      iVar12 = BGMovingPlatforms::IsOnMovingPlatform(&sourcePs->playerState);
+      if (iVar12 != 0) {
+        G_ClientScrMP_TryToLinkCorpseToMovingPlatform(cloneBody);
       }
-      G_PlayerCorpseMP_SnapOrigin(pgVar30);
+      G_PlayerCorpseMP_SnapOrigin(cloneBody);
       Sys_ProfEndNamedEvent();
       return;
     }
@@ -1465,43 +1467,43 @@ LAB_1415d89f2:
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl AgentCmd_SetCorpseModel(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AgentCmd_SetCorpseModel(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   uint uVar1;
   int iVar2;
-  gentity_s *pgVar3;
-  char *pcVar4;
-  GameScriptDataMP *pGVar5;
-  GWeaponMap *pGVar6;
-  DObj *pDVar7;
+  gentity_s *ent;
+  char *name;
+  GameScriptDataMP *pGVar3;
+  GWeaponMap *weaponMap;
+  DObj *pDObj;
   AgentAttachModelData *this;
-  longlong lVar8;
+  longlong lVar4;
   
-  pgVar3 = GetEntity(param_2);
-  if ((pgVar3->s).eType != ET_AGENT_CORPSE) {
-    Scr_Error(COM_ERR_6326,param_1,"Function only valid on agent corpses.");
+  ent = GetEntity(entref);
+  if ((ent->s).eType != ET_AGENT_CORPSE) {
+    Scr_Error(COM_ERR_6326,scrContext,"Function only valid on agent corpses.");
   }
-  pcVar4 = Scr_GetString(param_1,0);
+  name = Scr_GetString(scrContext,0);
   if (GConfigStrings::ms_gConfigStrings == (GConfigStrings *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_configstrings.h",0x47,
                        ASSERT_TYPE_ASSERT,"( ms_gConfigStrings )","%s");
   }
-  uVar1 = GConfigStrings::GetModelIndex(GConfigStrings::ms_gConfigStrings,pcVar4);
-  LerpEntityStateAgentCorpse::SetModelIndex(&(pgVar3->s).lerp.u.agentCorpse,uVar1);
-  iVar2 = Scr_GetInt(param_1,1);
+  uVar1 = GConfigStrings::GetModelIndex(GConfigStrings::ms_gConfigStrings,name);
+  LerpEntityStateAgentCorpse::SetModelIndex(&(ent->s).lerp.u.agentCorpse,uVar1);
+  iVar2 = Scr_GetInt(scrContext,1);
   if (iVar2 != 0) {
-    this = (pgVar3->s).lerp.u.agentCorpse.attachModels;
-    lVar8 = 8;
+    this = (ent->s).lerp.u.agentCorpse.attachModels;
+    lVar4 = 8;
     do {
       AgentAttachModelData::Clear(this);
       this = this + 1;
-      lVar8 = lVar8 + -1;
-    } while (lVar8 != 0);
+      lVar4 = lVar4 + -1;
+    } while (lVar4 != 0);
   }
-  uVar1 = G_PlayerCorpseMP_GetAgentCorpseIndex(pgVar3);
-  pGVar5 = GameScriptDataMP::GetGameScriptDataMP();
+  uVar1 = G_PlayerCorpseMP_GetAgentCorpseIndex(ent);
+  pGVar3 = GameScriptDataMP::GetGameScriptDataMP();
   if (7 < uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_agent_scr.cpp",0x3d6,
@@ -1511,11 +1513,11 @@ void __cdecl AgentCmd_SetCorpseModel(scrContext_t *param_1,scr_entref_t param_2)
                        "corpseIndex doesn\'t index ARRAY_COUNT( gScrData->agentCorpseInfo )\n\t%i not in [0, %i)"
                       );
   }
-  pGVar6 = GWeaponMap::GetInstance();
-  pDVar7 = Com_GetServerDObjForEnt(pgVar3);
+  weaponMap = GWeaponMap::GetInstance();
+  pDObj = Com_GetServerDObjForEnt(ent);
   BG_AnimationMP_UpdateAgentCorpseDObj
-            (LOCAL_CLIENT_INVALID,pDVar7,(BgWeaponMap *)pGVar6,&pgVar3->s,
-             &pGVar5->agentCorpseInfo[(int)uVar1].ci);
+            (LOCAL_CLIENT_INVALID,pDObj,(BgWeaponMap *)weaponMap,&ent->s,
+             &pGVar3->agentCorpseInfo[(int)uVar1].ci);
   return;
 }
 
@@ -1542,13 +1544,13 @@ void __cdecl AgentCmd_SetCorpseModel(scrContext_t *param_1,scr_entref_t param_2)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl AgentCmd_AgentCanSeeSentient(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AgentCmd_AgentCanSeeSentient(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   AICommonInterface *this;
-  int iVar1;
-  gentity_s *pgVar2;
-  sentient_s *psVar3;
+  int value;
+  gentity_s *pgVar1;
+  sentient_s *sentient;
   undefined1 local_88 [32];
   AIAgentInterface local_68;
   AICommonInterface local_48;
@@ -1563,22 +1565,22 @@ void __cdecl AgentCmd_AgentCanSeeSentient(scrContext_t *param_1,scr_entref_t par
   AICommonInterface::AICommonInterface(&local_30);
   local_18 = (AICommonInterface *)0x0;
   local_30._padding_ = (longlong)&AIBotAgentInterface::_vftable_;
-  pgVar2 = GetEntity(param_2);
-  AICommonWrapper::Setup((AICommonWrapper *)local_88,pgVar2);
+  pgVar1 = GetEntity(entref);
+  AICommonWrapper::Setup((AICommonWrapper *)local_88,pgVar1);
   this = local_18;
   if (local_18 == (AICommonInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_agent_scr.cpp",0x3ed,
                        ASSERT_TYPE_ASSERT,"(pAI)","%s");
   }
-  pgVar2 = GScr_GetEntity(0);
-  psVar3 = pgVar2->sentient;
-  if (psVar3 == (sentient_s *)0x0) {
-    Scr_Error(COM_ERR_3627,param_1,"AgentCanSeeSentient: entity is not sentient.");
-    psVar3 = pgVar2->sentient;
+  pgVar1 = GScr_GetEntity(0);
+  sentient = pgVar1->sentient;
+  if (sentient == (sentient_s *)0x0) {
+    Scr_Error(COM_ERR_3627,scrContext,"AgentCanSeeSentient: entity is not sentient.");
+    sentient = pgVar1->sentient;
   }
-  iVar1 = AICommonInterface::CanSeeSentient(this,psVar3,0xfa);
-  Scr_AddBool(param_1,iVar1);
+  value = AICommonInterface::CanSeeSentient(this,sentient,0xfa);
+  Scr_AddBool(scrContext,value);
   return;
 }
 
@@ -1607,30 +1609,30 @@ void __cdecl AgentCmd_AgentCanSeeSentient(scrContext_t *param_1,scr_entref_t par
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl AgentCmd_AgentClearScriptVars(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AgentCmd_AgentClearScriptVars(scrContext_t *scrContext,scr_entref_t entref)
 
 {
-  char *pcVar1;
-  gentity_s *pgVar2;
+  char *error;
+  gentity_s *pgVar1;
   
-  if (param_2.entclass == ENTITY_CLASS_GENTITY) {
-    if (0x7ff < param_2.entnum) {
+  if (entref.entclass == ENTITY_CLASS_GENTITY) {
+    if (0x7ff < entref.entnum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_agent_scr.cpp",0x403,
                          ASSERT_TYPE_ASSERT,"(entref.entnum < ( 2048 ))","%s");
     }
-    pgVar2 = g_entities + ((ulonglong)param_2 & 0xffffffff);
-    if (pgVar2->agent == (gagent_s *)0x0) {
-      pcVar1 = va("entity %i is not an agent");
-      Scr_ObjectError(COM_ERR_3617,param_1,pcVar1);
+    pgVar1 = g_entities + ((ulonglong)entref & 0xffffffff);
+    if (pgVar1->agent == (gagent_s *)0x0) {
+      error = va("entity %i is not an agent");
+      Scr_ObjectError(COM_ERR_3617,scrContext,error);
     }
   }
   else {
-    Scr_ObjectError(COM_ERR_3618,param_1,"not an entity");
-    pgVar2 = (gentity_s *)0x0;
+    Scr_ObjectError(COM_ERR_3618,scrContext,"not an entity");
+    pgVar1 = (gentity_s *)0x0;
   }
-  Scr_ClearEntityNum(param_1,(int)(pgVar2->s).number,ENTITY_CLASS_GENTITY);
-  Scr_ClearBlackboard((int)(pgVar2->s).number);
+  Scr_ClearEntityNum(scrContext,(int)(pgVar1->s).number,ENTITY_CLASS_GENTITY);
+  Scr_ClearBlackboard((int)(pgVar1->s).number);
   return;
 }
 
@@ -1660,45 +1662,45 @@ void __cdecl AgentCmd_AgentClearScriptVars(scrContext_t *param_1,scr_entref_t pa
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl AgentCmd_AgentSetClipMode(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AgentCmd_AgentSetClipMode(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   int iVar1;
   scr_string_t sVar2;
-  char *pcVar3;
-  gentity_s *pgVar4;
+  char *error;
+  gentity_s *entity;
   
-  if (param_2.entclass == ENTITY_CLASS_GENTITY) {
-    if (0x7ff < param_2.entnum) {
+  if (entref.entclass == ENTITY_CLASS_GENTITY) {
+    if (0x7ff < entref.entnum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_agent_scr.cpp",0x417,
                          ASSERT_TYPE_ASSERT,"(entref.entnum < ( 2048 ))","%s");
     }
-    pgVar4 = g_entities + ((ulonglong)param_2 & 0xffffffff);
-    if (pgVar4->agent == (gagent_s *)0x0) {
-      pcVar3 = va("entity %i is not an agent");
-      Scr_ObjectError(COM_ERR_3617,param_1,pcVar3);
+    entity = g_entities + ((ulonglong)entref & 0xffffffff);
+    if (entity->agent == (gagent_s *)0x0) {
+      error = va("entity %i is not an agent");
+      Scr_ObjectError(COM_ERR_3617,scrContext,error);
     }
   }
   else {
-    Scr_ObjectError(COM_ERR_3618,param_1,"not an entity");
-    pgVar4 = (gentity_s *)0x0;
+    Scr_ObjectError(COM_ERR_3618,scrContext,"not an entity");
+    entity = (gentity_s *)0x0;
   }
-  iVar1 = SV_IsAgentEntity(pgVar4);
+  iVar1 = SV_IsAgentEntity(entity);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_agent_scr.cpp",0x419,
                        ASSERT_TYPE_ASSERT,"( SV_IsAgentEntity( pSelf ) )","%s");
   }
-  sVar2 = Scr_GetConstString(param_1,0);
+  sVar2 = Scr_GetConstString(scrContext,0);
   if (sVar2 == scr_const.player) {
-    pgVar4->clipmask = 0x2014011;
+    entity->clipmask = 0x2014011;
   }
   else if (sVar2 == scr_const.ai) {
-    pgVar4->clipmask = 0x2020011;
+    entity->clipmask = 0x2020011;
   }
   else {
-    Scr_Error(COM_ERR_1766,param_1,"unknown clip mode.");
+    Scr_Error(COM_ERR_1766,scrContext,"unknown clip mode.");
   }
   return;
 }
@@ -1728,40 +1730,40 @@ void __cdecl AgentCmd_AgentSetClipMode(scrContext_t *param_1,scr_entref_t param_
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl AgentCmd_AgentSetFavoriteEnemy(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AgentCmd_AgentSetFavoriteEnemy(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   VariableType VVar1;
-  char *pcVar2;
+  char *error;
+  gentity_s *pgVar2;
   gentity_s *pgVar3;
-  gentity_s *pgVar4;
   
-  pgVar3 = (gentity_s *)0x0;
-  if (param_2.entclass == ENTITY_CLASS_GENTITY) {
-    if (0x7ff < param_2.entnum) {
+  pgVar2 = (gentity_s *)0x0;
+  if (entref.entclass == ENTITY_CLASS_GENTITY) {
+    if (0x7ff < entref.entnum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_agent_scr.cpp",0x43d,
                          ASSERT_TYPE_ASSERT,"(entref.entnum < ( 2048 ))","%s");
     }
-    pgVar4 = g_entities + ((ulonglong)param_2 & 0xffffffff);
-    if (pgVar4->agent == (gagent_s *)0x0) {
-      pcVar2 = va("entity %i is not an agent");
-      Scr_ObjectError(COM_ERR_3617,param_1,pcVar2);
+    pgVar3 = g_entities + ((ulonglong)entref & 0xffffffff);
+    if (pgVar3->agent == (gagent_s *)0x0) {
+      error = va("entity %i is not an agent");
+      Scr_ObjectError(COM_ERR_3617,scrContext,error);
     }
   }
   else {
-    Scr_ObjectError(COM_ERR_3618,param_1,"not an entity");
-    pgVar4 = pgVar3;
+    Scr_ObjectError(COM_ERR_3618,scrContext,"not an entity");
+    pgVar3 = pgVar2;
   }
-  VVar1 = Scr_GetType(param_1,0);
+  VVar1 = Scr_GetType(scrContext,0);
   if (VVar1 != VAR_UNDEFINED) {
-    pgVar3 = GScr_GetEntity(0);
-    pgVar3 = (gentity_s *)pgVar3->sentient;
-    if (pgVar3 == (gentity_s *)0x0) {
-      Scr_Error(COM_ERR_5655,param_1,"AgentSetFavoriteEnemy: entity is not sentient.");
+    pgVar2 = GScr_GetEntity(0);
+    pgVar2 = (gentity_s *)pgVar2->sentient;
+    if (pgVar2 == (gentity_s *)0x0) {
+      Scr_Error(COM_ERR_5655,scrContext,"AgentSetFavoriteEnemy: entity is not sentient.");
     }
   }
-  SentientHandle::setSentient(&(pgVar4->sentient->ai->threat).pFavoriteEnemy,(sentient_s *)pgVar3);
+  SentientHandle::setSentient(&(pgVar3->sentient->ai->threat).pFavoriteEnemy,(sentient_s *)pgVar2);
   return;
 }
 
@@ -1776,10 +1778,10 @@ void __cdecl AgentCmd_AgentSetFavoriteEnemy(scrContext_t *param_1,scr_entref_t p
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl ScrAgentCmd_GetLookaheadDir(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl ScrAgentCmd_GetLookaheadDir(scrContext_t *scrContext,scr_entref_t entref)
 
 {
-  Scr_Error(COM_ERR_3629,param_1,"Legacy agent script commands no longer supported");
+  Scr_Error(COM_ERR_3629,scrContext,"Legacy agent script commands no longer supported");
   return;
 }
 
@@ -1794,10 +1796,10 @@ void __cdecl ScrAgentCmd_GetLookaheadDir(scrContext_t *param_1,scr_entref_t para
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 
-void __cdecl ScrAgentCmd_GetPathGoalPos(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl ScrAgentCmd_GetPathGoalPos(scrContext_t *scrContext,scr_entref_t entref)
 
 {
-  Scr_Error(COM_ERR_3631,param_1,"Legacy agent script commands no longer supported");
+  Scr_Error(COM_ERR_3631,scrContext,"Legacy agent script commands no longer supported");
   return;
 }
 
@@ -1812,10 +1814,10 @@ void __cdecl ScrAgentCmd_GetPathGoalPos(scrContext_t *param_1,scr_entref_t param
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl ScrAgentCmd_SetGoalPos(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl ScrAgentCmd_SetGoalPos(scrContext_t *scrContext,scr_entref_t entref)
 
 {
-  Scr_Error(COM_ERR_3632,param_1,"Legacy agent script commands no longer supported");
+  Scr_Error(COM_ERR_3632,scrContext,"Legacy agent script commands no longer supported");
   return;
 }
 
@@ -1830,10 +1832,10 @@ void __cdecl ScrAgentCmd_SetGoalPos(scrContext_t *param_1,scr_entref_t param_2)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl ScrAgentCmd_GetGoalPos(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl ScrAgentCmd_GetGoalPos(scrContext_t *scrContext,scr_entref_t entref)
 
 {
-  Scr_Error(COM_ERR_3634,param_1,"Legacy agent script commands no longer supported");
+  Scr_Error(COM_ERR_3634,scrContext,"Legacy agent script commands no longer supported");
   return;
 }
 
@@ -1848,10 +1850,10 @@ void __cdecl ScrAgentCmd_GetGoalPos(scrContext_t *param_1,scr_entref_t param_2)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 
-void __cdecl ScrAgentCmd_SetGoalNode(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl ScrAgentCmd_SetGoalNode(scrContext_t *scrContext,scr_entref_t entref)
 
 {
-  Scr_Error(COM_ERR_3635,param_1,"Legacy agent script commands no longer supported");
+  Scr_Error(COM_ERR_3635,scrContext,"Legacy agent script commands no longer supported");
   return;
 }
 
@@ -1866,10 +1868,10 @@ void __cdecl ScrAgentCmd_SetGoalNode(scrContext_t *param_1,scr_entref_t param_2)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl ScrAgentCmd_SetGoalEntity(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl ScrAgentCmd_SetGoalEntity(scrContext_t *scrContext,scr_entref_t entref)
 
 {
-  Scr_Error(COM_ERR_3636,param_1,"Legacy agent script commands no longer supported");
+  Scr_Error(COM_ERR_3636,scrContext,"Legacy agent script commands no longer supported");
   return;
 }
 
@@ -1884,10 +1886,10 @@ void __cdecl ScrAgentCmd_SetGoalEntity(scrContext_t *param_1,scr_entref_t param_
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl ScrAgentCmd_SetGoalRadius(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl ScrAgentCmd_SetGoalRadius(scrContext_t *scrContext,scr_entref_t entref)
 
 {
-  Scr_Error(COM_ERR_3637,param_1,"Legacy agent script commands no longer supported");
+  Scr_Error(COM_ERR_3637,scrContext,"Legacy agent script commands no longer supported");
   return;
 }
 
@@ -1902,10 +1904,10 @@ void __cdecl ScrAgentCmd_SetGoalRadius(scrContext_t *param_1,scr_entref_t param_
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 
-void __cdecl ScrAgentCmd_SetWaypoint(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl ScrAgentCmd_SetWaypoint(scrContext_t *scrContext,scr_entref_t entref)
 
 {
-  Scr_Error(COM_ERR_3638,param_1,"Legacy agent script commands no longer supported");
+  Scr_Error(COM_ERR_3638,scrContext,"Legacy agent script commands no longer supported");
   return;
 }
 
@@ -1920,10 +1922,10 @@ void __cdecl ScrAgentCmd_SetWaypoint(scrContext_t *param_1,scr_entref_t param_2)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl ScrAgentCmd_SetAnimScale(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl ScrAgentCmd_SetAnimScale(scrContext_t *scrContext,scr_entref_t entref)
 
 {
-  Scr_Error(COM_ERR_3639,param_1,"Legacy agent script commands no longer supported");
+  Scr_Error(COM_ERR_3639,scrContext,"Legacy agent script commands no longer supported");
   return;
 }
 
@@ -1938,10 +1940,10 @@ void __cdecl ScrAgentCmd_SetAnimScale(scrContext_t *param_1,scr_entref_t param_2
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl ScrAgentCmd_RequestStopSoonNotify(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl ScrAgentCmd_RequestStopSoonNotify(scrContext_t *scrContext,scr_entref_t entref)
 
 {
-  Scr_Error(COM_ERR_3640,param_1,"Legacy agent script commands no longer supported");
+  Scr_Error(COM_ERR_3640,scrContext,"Legacy agent script commands no longer supported");
   return;
 }
 
@@ -1956,10 +1958,10 @@ void __cdecl ScrAgentCmd_RequestStopSoonNotify(scrContext_t *param_1,scr_entref_
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 
-void __cdecl ScrAgentCmd_SetOrientMode(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl ScrAgentCmd_SetOrientMode(scrContext_t *scrContext,scr_entref_t entref)
 
 {
-  Scr_Error(COM_ERR_3643,param_1,"Legacy agent script commands no longer supported");
+  Scr_Error(COM_ERR_3643,scrContext,"Legacy agent script commands no longer supported");
   return;
 }
 
@@ -1974,10 +1976,10 @@ void __cdecl ScrAgentCmd_SetOrientMode(scrContext_t *param_1,scr_entref_t param_
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 
-void __cdecl ScrAgentCmd_SetAnimMode(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl ScrAgentCmd_SetAnimMode(scrContext_t *scrContext,scr_entref_t entref)
 
 {
-  Scr_Error(COM_ERR_3647,param_1,"Legacy agent script commands no longer supported");
+  Scr_Error(COM_ERR_3647,scrContext,"Legacy agent script commands no longer supported");
   return;
 }
 
@@ -1992,10 +1994,10 @@ void __cdecl ScrAgentCmd_SetAnimMode(scrContext_t *param_1,scr_entref_t param_2)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl ScrAgentCmd_SetPhysicsMode(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl ScrAgentCmd_SetPhysicsMode(scrContext_t *scrContext,scr_entref_t entref)
 
 {
-  Scr_Error(COM_ERR_3650,param_1,"Legacy agent script commands no longer supported");
+  Scr_Error(COM_ERR_3650,scrContext,"Legacy agent script commands no longer supported");
   return;
 }
 
@@ -2010,10 +2012,10 @@ void __cdecl ScrAgentCmd_SetPhysicsMode(scrContext_t *param_1,scr_entref_t param
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl ScrAgentCmd_SetClipMode(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl ScrAgentCmd_SetClipMode(scrContext_t *scrContext,scr_entref_t entref)
 
 {
-  Scr_Error(COM_ERR_3652,param_1,"Legacy agent script commands no longer supported");
+  Scr_Error(COM_ERR_3652,scrContext,"Legacy agent script commands no longer supported");
   return;
 }
 
@@ -2028,10 +2030,10 @@ void __cdecl ScrAgentCmd_SetClipMode(scrContext_t *param_1,scr_entref_t param_2)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl ScrAgentCmd_ClaimNode(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl ScrAgentCmd_ClaimNode(scrContext_t *scrContext,scr_entref_t entref)
 
 {
-  Scr_Error(COM_ERR_3654,param_1,"Legacy agent script commands no longer supported");
+  Scr_Error(COM_ERR_3654,scrContext,"Legacy agent script commands no longer supported");
   return;
 }
 
@@ -2046,10 +2048,10 @@ void __cdecl ScrAgentCmd_ClaimNode(scrContext_t *param_1,scr_entref_t param_2)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 
-void __cdecl ScrAgentCmd_RelinquishClaimedNode(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl ScrAgentCmd_RelinquishClaimedNode(scrContext_t *scrContext,scr_entref_t entref)
 
 {
-  Scr_Error(COM_ERR_3656,param_1,"Legacy agent script commands no longer supported");
+  Scr_Error(COM_ERR_3656,scrContext,"Legacy agent script commands no longer supported");
   return;
 }
 
@@ -2064,10 +2066,10 @@ void __cdecl ScrAgentCmd_RelinquishClaimedNode(scrContext_t *param_1,scr_entref_
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl ScrAgentCmd_UseModelCollisionBounds(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl ScrAgentCmd_UseModelCollisionBounds(scrContext_t *scrContext,scr_entref_t entref)
 
 {
-  Scr_Error(COM_ERR_3658,param_1,"Legacy agent script commands no longer supported");
+  Scr_Error(COM_ERR_3658,scrContext,"Legacy agent script commands no longer supported");
   return;
 }
 
@@ -2082,10 +2084,10 @@ void __cdecl ScrAgentCmd_UseModelCollisionBounds(scrContext_t *param_1,scr_entre
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl ScrAgentCmd_GetMaxTurnSpeed(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl ScrAgentCmd_GetMaxTurnSpeed(scrContext_t *scrContext,scr_entref_t entref)
 
 {
-  Scr_Error(COM_ERR_3659,param_1,"Legacy agent script commands no longer supported");
+  Scr_Error(COM_ERR_3659,scrContext,"Legacy agent script commands no longer supported");
   return;
 }
 
@@ -2100,10 +2102,10 @@ void __cdecl ScrAgentCmd_GetMaxTurnSpeed(scrContext_t *param_1,scr_entref_t para
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl ScrAgentCmd_SetMaxTurnSpeed(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl ScrAgentCmd_SetMaxTurnSpeed(scrContext_t *scrContext,scr_entref_t entref)
 
 {
-  Scr_Error(COM_ERR_3660,param_1,"Legacy agent script commands no longer supported");
+  Scr_Error(COM_ERR_3660,scrContext,"Legacy agent script commands no longer supported");
   return;
 }
 
@@ -2118,10 +2120,10 @@ void __cdecl ScrAgentCmd_SetMaxTurnSpeed(scrContext_t *param_1,scr_entref_t para
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 
-void __cdecl ScrAgentCmd_SetViewHeight(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl ScrAgentCmd_SetViewHeight(scrContext_t *scrContext,scr_entref_t entref)
 
 {
-  Scr_Error(COM_ERR_3661,param_1,"Legacy agent script commands no longer supported");
+  Scr_Error(COM_ERR_3661,scrContext,"Legacy agent script commands no longer supported");
   return;
 }
 
@@ -2136,10 +2138,10 @@ void __cdecl ScrAgentCmd_SetViewHeight(scrContext_t *param_1,scr_entref_t param_
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 
-void __cdecl ScrAgentCmd_BeginMelee(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl ScrAgentCmd_BeginMelee(scrContext_t *scrContext,scr_entref_t entref)
 
 {
-  Scr_Error(COM_ERR_3663,param_1,"Legacy agent script commands no longer supported");
+  Scr_Error(COM_ERR_3663,scrContext,"Legacy agent script commands no longer supported");
   return;
 }
 
@@ -2154,10 +2156,10 @@ void __cdecl ScrAgentCmd_BeginMelee(scrContext_t *param_1,scr_entref_t param_2)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 
-void __cdecl ScrAgentCmd_DoTrajectory(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl ScrAgentCmd_DoTrajectory(scrContext_t *scrContext,scr_entref_t entref)
 
 {
-  Scr_Error(COM_ERR_3665,param_1,"Legacy agent script commands no longer supported");
+  Scr_Error(COM_ERR_3665,scrContext,"Legacy agent script commands no longer supported");
   return;
 }
 
@@ -2172,10 +2174,10 @@ void __cdecl ScrAgentCmd_DoTrajectory(scrContext_t *param_1,scr_entref_t param_2
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl ScrAgentCmd_DoAnimLerp(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl ScrAgentCmd_DoAnimLerp(scrContext_t *scrContext,scr_entref_t entref)
 
 {
-  Scr_Error(COM_ERR_3667,param_1,"Legacy agent script commands no longer supported");
+  Scr_Error(COM_ERR_3667,scrContext,"Legacy agent script commands no longer supported");
   return;
 }
 
@@ -2190,10 +2192,10 @@ void __cdecl ScrAgentCmd_DoAnimLerp(scrContext_t *param_1,scr_entref_t param_2)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl ScrAgentCmd_SetScripted(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl ScrAgentCmd_SetScripted(scrContext_t *scrContext,scr_entref_t entref)
 
 {
-  Scr_Error(COM_ERR_3669,param_1,"Legacy agent script commands no longer supported");
+  Scr_Error(COM_ERR_3669,scrContext,"Legacy agent script commands no longer supported");
   return;
 }
 
@@ -2208,10 +2210,10 @@ void __cdecl ScrAgentCmd_SetScripted(scrContext_t *param_1,scr_entref_t param_2)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl ScrAgentCmd_DoAnimRelative(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl ScrAgentCmd_DoAnimRelative(scrContext_t *scrContext,scr_entref_t entref)
 
 {
-  Scr_Error(COM_ERR_3671,param_1,"Legacy agent script commands no longer supported");
+  Scr_Error(COM_ERR_3671,scrContext,"Legacy agent script commands no longer supported");
   return;
 }
 
@@ -2226,10 +2228,10 @@ void __cdecl ScrAgentCmd_DoAnimRelative(scrContext_t *param_1,scr_entref_t param
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl ScrAgentCmd_SetWallRunCost(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl ScrAgentCmd_SetWallRunCost(scrContext_t *scrContext,scr_entref_t entref)
 
 {
-  Scr_Error(COM_ERR_3672,param_1,"Legacy agent script commands no longer supported");
+  Scr_Error(COM_ERR_3672,scrContext,"Legacy agent script commands no longer supported");
   return;
 }
 
@@ -2244,10 +2246,10 @@ void __cdecl ScrAgentCmd_SetWallRunCost(scrContext_t *param_1,scr_entref_t param
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl ScrAgentCmd_SetUnitType(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl ScrAgentCmd_SetUnitType(scrContext_t *scrContext,scr_entref_t entref)
 
 {
-  Scr_Error(COM_ERR_3675,param_1,"Legacy agent script commands no longer supported");
+  Scr_Error(COM_ERR_3675,scrContext,"Legacy agent script commands no longer supported");
   return;
 }
 
@@ -2261,13 +2263,13 @@ void __cdecl ScrAgentCmd_SetUnitType(scrContext_t *param_1,scr_entref_t param_2)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_GetMaxAgents(scrContext_t *param_1)
+void __cdecl Scr_GetMaxAgents(scrContext_t *scrContext)
 
 {
-  uint uVar1;
+  uint value;
   
-  uVar1 = SV_GameMP_GetAgentCount();
-  Scr_AddInt(param_1,uVar1);
+  value = SV_GameMP_GetAgentCount();
+  Scr_AddInt(scrContext,value);
   return;
 }
 
@@ -2282,10 +2284,10 @@ void __cdecl Scr_GetMaxAgents(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl ScrAgentCmd_IsStuck(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl ScrAgentCmd_IsStuck(scrContext_t *scrContext,scr_entref_t entref)
 
 {
-  Scr_Error(COM_ERR_3676,param_1,"Legacy agent script commands no longer supported");
+  Scr_Error(COM_ERR_3676,scrContext,"Legacy agent script commands no longer supported");
   return;
 }
 

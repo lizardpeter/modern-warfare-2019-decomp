@@ -2,7 +2,7 @@
 
 // 142B91900  setReal<1>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/types/hkbasetypes.cpp:36)
 
-void __thiscall hkFloat16::setReal<1>(hkFloat16 *this,float param_1)
+void __thiscall hkFloat16::setReal<1>(hkFloat16 *this,float r)
 
 {
   ushort uVar1;
@@ -10,18 +10,18 @@ void __thiscall hkFloat16::setReal<1>(hkFloat16 *this,float param_1)
   uint uVar3;
   ushort uVar4;
   
-  fVar2 = ABS(param_1);
-  uVar4 = (ushort)((uint)param_1 >> 0x10) & 0x8000;
+  fVar2 = ABS(r);
+  uVar4 = (ushort)((uint)r >> 0x10) & 0x8000;
   if (0x477fe000 < (uint)fVar2) {
     uVar1 = 0x7fff;
-    if (((uint)param_1 & 0x7f800000) != 0x7f800000 || ((uint)param_1 & 0x7fffff) == 0) {
+    if (((uint)r & 0x7f800000) != 0x7f800000 || ((uint)r & 0x7fffff) == 0) {
       uVar1 = 0x7c00;
     }
     this->m_value = uVar4 | uVar1;
     return;
   }
   if ((uint)fVar2 < 0x38800000) {
-    uVar3 = ((uint)param_1 & 0x7fffff | 0x800000) >> (0x71U - (char)((uint)fVar2 >> 0x17) & 0x1f);
+    uVar3 = ((uint)r & 0x7fffff | 0x800000) >> (0x71U - (char)((uint)fVar2 >> 0x17) & 0x1f);
   }
   else {
     uVar3 = (int)fVar2 + 0xc8000000;
@@ -33,18 +33,18 @@ void __thiscall hkFloat16::setReal<1>(hkFloat16 *this,float param_1)
 
 // 142B919D0  setReal<0>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/types/hkbasetypes.cpp:36)
 
-void __thiscall hkFloat16::setReal<0>(hkFloat16 *this,float param_1)
+void __thiscall hkFloat16::setReal<0>(hkFloat16 *this,float r)
 
 {
   ushort uVar1;
   float fVar2;
   ushort uVar3;
   
-  fVar2 = ABS(param_1);
-  uVar3 = (ushort)((uint)param_1 >> 0x10) & 0x8000;
+  fVar2 = ABS(r);
+  uVar3 = (ushort)((uint)r >> 0x10) & 0x8000;
   if (0x477fe000 < (uint)fVar2) {
     uVar1 = 0x7fff;
-    if (((uint)param_1 & 0x7f800000) != 0x7f800000 || ((uint)param_1 & 0x7fffff) == 0) {
+    if (((uint)r & 0x7f800000) != 0x7f800000 || ((uint)r & 0x7fffff) == 0) {
       uVar1 = 0x7c00;
     }
     this->m_value = uVar3 | uVar1;
@@ -52,7 +52,7 @@ void __thiscall hkFloat16::setReal<0>(hkFloat16 *this,float param_1)
   }
   if ((uint)fVar2 < 0x38800000) {
     this->m_value =
-         uVar3 | (ushort)((((uint)param_1 & 0x7fffff | 0x800000) >>
+         uVar3 | (ushort)((((uint)r & 0x7fffff | 0x800000) >>
                           (0x71U - (char)((uint)fVar2 >> 0x17) & 0x1f)) >> 0xd);
     return;
   }
@@ -124,12 +124,12 @@ hkResult * __thiscall hkReflect::Var::dynCast<hkResult>(Var *this)
 
 // 142B91AA0  upCast<hkResult,void>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/core/hkreflectfuncs.inl:97)
 
-hkResult * __cdecl hkReflect::upCast<hkResult,void>(void *param_1,Type *param_2)
+hkResult * __cdecl hkReflect::upCast<hkResult,void>(void *object,Type *srcType)
 
 {
   hkResult *phVar1;
   
-  phVar1 = upCast<void>(param_1,param_2,(Type *)&hkResult::typeData);
+  phVar1 = upCast<void>(object,srcType,(Type *)&hkResult::typeData);
   return phVar1;
 }
 
@@ -149,28 +149,28 @@ hkResult * __thiscall hkReflect::Var::upCast<hkResult>(Var *this)
 // 142B91B60  toString  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/types/hkbasetypes.cpp:156)
 // global s_debugLog 1564ade98 HighGlobal byte (1)
 
-void __thiscall hkResult::toString(hkResult *this,hkStringBuf *param_1)
+void __thiscall hkResult::toString(hkResult *this,hkStringBuf *sb)
 
 {
   ResultStringTuple *pRVar1;
   Message *pMVar2;
-  char *pcVar3;
-  int iVar4;
+  char *format;
+  int iVar3;
   int local_res18 [4];
   AddrAndType local_68;
   AddrAndType local_58;
   Message local_48;
   
-  hkStringBuf::clear(param_1);
+  hkStringBuf::clear(sb);
   local_res18[0] = this->m_code;
   pRVar1 = hkResultToString;
-  iVar4 = 0;
+  iVar3 = 0;
   do {
     if (pRVar1->code == local_res18[0]) {
-      hkStringBuf::append(param_1,hkResultToString[iVar4].str,-1);
+      hkStringBuf::append(sb,hkResultToString[iVar3].str,-1);
       return;
     }
-    iVar4 = iVar4 + 1;
+    iVar3 = iVar3 + 1;
     pRVar1 = pRVar1 + 1;
   } while ((longlong)pRVar1 < 0x1486efd88);
   if (1 < (byte)::s_debugLog._padding_) {
@@ -188,27 +188,27 @@ void __thiscall hkResult::toString(hkResult *this,hkStringBuf *param_1)
   }
   local_res18[0] = this->m_code;
   local_68.m_addr = local_res18;
-  pcVar3 = "HK_E_{:X8}";
+  format = "HK_E_{:X8}";
   if (-1 < local_res18[0]) {
-    pcVar3 = "HK_SUCCESS_{:X8}";
+    format = "HK_SUCCESS_{:X8}";
   }
   local_68.m_type = (Type *)hkReflect::ReflectionOf<unsigned_int>::typeData;
   local_58.m_addr = &local_68;
   local_58.m_type = (Type *)&local_58;
-  hkStringBuf::appendFormatV(param_1,pcVar3,(Vector *)&local_58);
+  hkStringBuf::appendFormatV(sb,format,(Vector *)&local_58);
   return;
 }
 
 
 // 142B91D10  toString  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/types/hkbasetypes.cpp:173)
 
-void __cdecl hkResult::toString(Var *param_1,hkStringBuf *param_2,hkStringView *param_3)
+void __cdecl hkResult::toString(Var *var,hkStringBuf *sb,hkStringView *extra)
 
 {
   hkResult *this;
   
-  this = hkReflect::upCast<hkResult,void>(param_1->m_addr,(param_1->m_type).m_type);
-  toString(this,param_2);
+  this = hkReflect::upCast<hkResult,void>(var->m_addr,(var->m_type).m_type);
+  toString(this,sb);
   return;
 }
 

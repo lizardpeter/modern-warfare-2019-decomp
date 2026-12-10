@@ -4,31 +4,31 @@
 
 void __cdecl
 Com_PlayerUtils_ColorizeClanTag
-          (char *param_1,uchar param_2,char *param_3,ulong64 param_4,uchar param_5)
+          (char *rawTag,uchar tagType,char *outBuffer,ulong64 outBufferSize,uchar postColor)
 
 {
   int iVar1;
   
-  if (param_1 == (char *)0x0) {
+  if (rawTag == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_player_utils.cpp",0xe,
                        ASSERT_TYPE_ASSERT,"(rawTag)","%s");
   }
-  if (param_3 != (char *)0x0) {
-    if (0xb < param_4) {
-      if (*param_1 == '\0') {
-        *param_3 = '\0';
+  if (outBuffer != (char *)0x0) {
+    if (0xb < outBufferSize) {
+      if (*rawTag == '\0') {
+        *outBuffer = '\0';
       }
       else {
-        iVar1 = I_stricmp(param_1,"iw");
-        if ((iVar1 == 0) || (iVar1 = I_stricmp(param_1,"rvn"), iVar1 == 0)) {
-          param_2 = '\x03';
+        iVar1 = I_stricmp(rawTag,"iw");
+        if ((iVar1 == 0) || (iVar1 = I_stricmp(rawTag,"rvn"), iVar1 == 0)) {
+          tagType = '\x03';
         }
-        if ((param_2 == '\x02') || (param_2 == '\x03')) {
-          Com_sprintf(param_3,param_4,"^%c%s^%c");
+        if ((tagType == '\x02') || (tagType == '\x03')) {
+          Com_sprintf(outBuffer,outBufferSize,"^%c%s^%c");
         }
         else {
-          Com_sprintf(param_3,param_4,"%s");
+          Com_sprintf(outBuffer,outBufferSize,"%s");
         }
       }
       return;
@@ -47,33 +47,34 @@ Com_PlayerUtils_ColorizeClanTag
 
 void __cdecl
 Com_PlayerUtils_ColorizeNameAndClanTag
-          (char *param_1,char *param_2,uchar param_3,char *param_4,ulong64 param_5,uchar param_6)
+          (char *playerName,char *playerTag,uchar tagType,char *outBuffer,ulong64 outBufferSize,
+          uchar postColor)
 
 {
-  if (param_1 == (char *)0x0) {
+  if (playerName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_player_utils.cpp",0x32,
                        ASSERT_TYPE_ASSERT,"(playerName)","%s");
   }
-  if (param_2 == (char *)0x0) {
+  if (playerTag == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_player_utils.cpp",0x33,
                        ASSERT_TYPE_ASSERT,"(playerTag)","%s");
   }
-  if (param_4 == (char *)0x0) {
+  if (outBuffer == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_player_utils.cpp",0x34,
                        ASSERT_TYPE_ASSERT,"(outBuffer)","%s");
   }
-  if (0xb < param_5) {
-    if (*param_2 == '\0') {
-      Com_sprintf(param_4,param_5,"%s");
+  if (0xb < outBufferSize) {
+    if (*playerTag == '\0') {
+      Com_sprintf(outBuffer,outBufferSize,"%s");
     }
-    else if ((param_3 == '\x02') || (param_3 == '\x03')) {
-      Com_sprintf(param_4,param_5,"[^%c%s^%c]%s");
+    else if ((tagType == '\x02') || (tagType == '\x03')) {
+      Com_sprintf(outBuffer,outBufferSize,"[^%c%s^%c]%s");
     }
     else {
-      Com_sprintf(param_4,param_5,"[%s]%s");
+      Com_sprintf(outBuffer,outBufferSize,"[%s]%s");
     }
     return;
   }
@@ -85,7 +86,7 @@ Com_PlayerUtils_ColorizeNameAndClanTag
 
 // 140F69380  Com_PlayerUtils_SocialMenu_Stricmp  (qcommon/com_player_utils.cpp:98)
 
-int __cdecl Com_PlayerUtils_SocialMenu_Stricmp(char *param_1,char *param_2)
+int __cdecl Com_PlayerUtils_SocialMenu_Stricmp(char *s0,char *s1)
 
 {
   uint uVar1;
@@ -96,19 +97,19 @@ int __cdecl Com_PlayerUtils_SocialMenu_Stricmp(char *param_1,char *param_2)
   byte bVar6;
   bool bVar7;
   
-  if (param_1 == (char *)0x0) {
+  if (s0 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_player_utils.cpp",0x66,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
   }
-  if (param_2 != (char *)0x0) {
-    lVar4 = (longlong)param_1 - (longlong)param_2;
+  if (s1 != (char *)0x0) {
+    lVar4 = (longlong)s0 - (longlong)s1;
     iVar5 = 0x7fffffff;
     do {
-      bVar6 = param_2[lVar4];
+      bVar6 = s1[lVar4];
       uVar3 = (uint)bVar6;
-      bVar2 = *param_2;
-      param_2 = param_2 + 1;
+      bVar2 = *s1;
+      s1 = s1 + 1;
       if (iVar5 == 0) {
         return 0;
       }

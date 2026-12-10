@@ -19,14 +19,14 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl ATClient_StateMachineHuntEnemyVehicleEnter(LocalClientNum_t param_1)
+void __cdecl ATClient_StateMachineHuntEnemyVehicleEnter(LocalClientNum_t localClientNum)
 
 {
   dvar_t *pdVar1;
   short sVar2;
   int iVar3;
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\autotest\\states\\atclient_statemachinehuntenemyvehicle.cpp"
                        ,0x35,ASSERT_TYPE_ASSERT,
@@ -35,8 +35,8 @@ void __cdecl ATClient_StateMachineHuntEnemyVehicleEnter(LocalClientNum_t param_1
                        "localClientNum doesn\'t index ARRAY_COUNT( s_durationMS )\n\t%i not in [0, %i)"
                       );
   }
-  sVar2 = ATClient_GetClosestEnemyVehicle(param_1);
-  s_enemyTarget[(int)param_1] = sVar2;
+  sVar2 = ATClient_GetClosestEnemyVehicle(localClientNum);
+  s_enemyTarget[(int)localClientNum] = sVar2;
   pdVar1 = DVARINT_ATClient_HuntEnemyVehicleDurationMS;
   if (sVar2 == 0x7ff) {
     iVar3 = 0;
@@ -50,7 +50,7 @@ void __cdecl ATClient_StateMachineHuntEnemyVehicleEnter(LocalClientNum_t param_1
     Dvar_CheckFrontendServerThread(DVARINT_ATClient_HuntEnemyVehicleDurationMS);
     iVar3 = (pdVar1->current).integer;
   }
-  s_durationMS[(int)param_1] = iVar3;
+  s_durationMS[(int)localClientNum] = iVar3;
   return;
 }
 
@@ -69,7 +69,7 @@ void __cdecl ATClient_StateMachineHuntEnemyVehicleEnter(LocalClientNum_t param_1
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-void __cdecl ATClient_StateMachineHuntEnemyVehicleUpdate(LocalClientNum_t param_1,int param_2)
+void __cdecl ATClient_StateMachineHuntEnemyVehicleUpdate(LocalClientNum_t localClientNum,int msec)
 
 {
   trajectory_t_secure *ptVar1;
@@ -94,7 +94,7 @@ void __cdecl ATClient_StateMachineHuntEnemyVehicleUpdate(LocalClientNum_t param_
   ulonglong local_30;
   
   local_30 = __security_cookie ^ (ulonglong)auStackY_c8;
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\autotest\\states\\atclient_statemachinehuntenemyvehicle.cpp"
                        ,0x44,ASSERT_TYPE_ASSERT,
@@ -103,32 +103,32 @@ void __cdecl ATClient_StateMachineHuntEnemyVehicleUpdate(LocalClientNum_t param_
                        "localClientNum doesn\'t index ARRAY_COUNT( s_durationMS )\n\t%i not in [0, %i)"
                       );
   }
-  s_durationMS[(int)param_1] = s_durationMS[(int)param_1] - param_2;
-  bVar5 = ATClient_IsLocalClientInVehicle(param_1);
+  s_durationMS[(int)localClientNum] = s_durationMS[(int)localClientNum] - msec;
+  bVar5 = ATClient_IsLocalClientInVehicle(localClientNum);
   if (!bVar5) {
     Com_Printf(0xe,"Player not in vehicle anymore => exit state\n");
-    s_durationMS[(int)param_1] = 0;
+    s_durationMS[(int)localClientNum] = 0;
     return;
   }
-  if ((((s_enemyTarget[(int)param_1] != 0x7ff) &&
-       (peVar9 = ATClient_GetEntityState(param_1,s_enemyTarget[(int)param_1]),
+  if ((((s_enemyTarget[(int)localClientNum] != 0x7ff) &&
+       (peVar9 = ATClient_GetEntityState(localClientNum,s_enemyTarget[(int)localClientNum]),
        peVar9 != (entityState_t *)0x0)) &&
       (bVar2 = (peVar9->staticState).vehiclePlayer.playerIndex, bVar2 != 0)) &&
-     (pcVar10 = ATClient_GetRemotePlayerClientState(param_1,bVar2 - 1),
+     (pcVar10 = ATClient_GetRemotePlayerClientState(localClientNum,bVar2 - 1),
      pcVar10 != (clientState_t *)0x0)) {
-    tVar6 = ATClient_GetLocalPlayerTeam(param_1);
+    tVar6 = ATClient_GetLocalPlayerTeam(localClientNum);
     if ((*(int *)&pcVar10->team == 0) ||
        (*(int *)&pcVar10->team != (int)CONCAT71(extraout_var,tVar6))) goto LAB_14023141d;
   }
-  sVar7 = ATClient_GetClosestEnemyVehicle(param_1);
-  s_enemyTarget[(int)param_1] = sVar7;
+  sVar7 = ATClient_GetClosestEnemyVehicle(localClientNum);
+  s_enemyTarget[(int)localClientNum] = sVar7;
   if (sVar7 == 0x7ff) {
     Com_Printf(0xe,"Player can\'t find enemy vehicle target anymore => exit state\n");
-    s_durationMS[(int)param_1] = 0;
+    s_durationMS[(int)localClientNum] = 0;
     return;
   }
 LAB_14023141d:
-  bVar5 = ATClient_IsTargetingEnemy(param_1);
+  bVar5 = ATClient_IsTargetingEnemy(localClientNum);
   if (bVar5) {
     local_68._36_12_ = ZEXT812(0);
     local_68._48_4_ = 0;
@@ -141,9 +141,10 @@ LAB_14023141d:
     local_68._0_4_ = 0.0;
     local_68._4_4_ = 0.5;
     local_68._8_4_ = 0x1000;
-    CL_Input_AddAutomatedSequence(param_1,(AutomatedInput_Record *)local_68,1);
+    CL_Input_AddAutomatedSequence(localClientNum,(AutomatedInput_Record *)local_68,1);
   }
-  s_timeSinceLastInputInMS[(int)param_1] = s_timeSinceLastInputInMS[(int)param_1] + param_2;
+  s_timeSinceLastInputInMS[(int)localClientNum] =
+       s_timeSinceLastInputInMS[(int)localClientNum] + msec;
   pdVar4 = DVARINT_ATClient_DriveToTargetInputDurationMS;
   if (DVARINT_ATClient_DriveToTargetInputDurationMS == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -151,9 +152,9 @@ LAB_14023141d:
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARINT_ATClient_DriveToTargetInputDurationMS);
-  if ((pdVar4->current).integer <= s_timeSinceLastInputInMS[(int)param_1]) {
-    if ((s_enemyTarget[(int)param_1] != 0x7ff) &&
-       (peVar9 = ATClient_GetEntityState(param_1,s_enemyTarget[(int)param_1]),
+  if ((pdVar4->current).integer <= s_timeSinceLastInputInMS[(int)localClientNum]) {
+    if ((s_enemyTarget[(int)localClientNum] != 0x7ff) &&
+       (peVar9 = ATClient_GetEntityState(localClientNum,s_enemyTarget[(int)localClientNum]),
        peVar9 != (entityState_t *)0x0)) {
       ptVar1 = &(peVar9->lerp).pos;
       if (ptVar1 == (trajectory_t_secure *)0x0) {
@@ -191,9 +192,9 @@ LAB_14023141d:
       }
       local_88._0_8_ = CONCAT44(fStack_74,local_78);
       local_88.v[2] = local_70;
-      ATClient_DriveTo(param_1,&local_88);
+      ATClient_DriveTo(localClientNum,&local_88);
     }
-    s_timeSinceLastInputInMS[(int)param_1] = 0;
+    s_timeSinceLastInputInMS[(int)localClientNum] = 0;
   }
   return;
 }
@@ -203,10 +204,11 @@ LAB_14023141d:
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl ATClient_StateMachineHuntEnemyVehicleTransition(LocalClientNum_t param_1,uint *param_2)
+bool __cdecl
+ATClient_StateMachineHuntEnemyVehicleTransition(LocalClientNum_t localClientNum,uint *outNewState)
 
 {
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\autotest\\states\\atclient_statemachinehuntenemyvehicle.cpp"
                        ,0x7c,ASSERT_TYPE_ASSERT,
@@ -215,8 +217,8 @@ bool __cdecl ATClient_StateMachineHuntEnemyVehicleTransition(LocalClientNum_t pa
                        "localClientNum doesn\'t index ARRAY_COUNT( s_durationMS )\n\t%i not in [0, %i)"
                       );
   }
-  if (s_durationMS[(int)param_1] < 1) {
-    *param_2 = 0;
+  if (s_durationMS[(int)localClientNum] < 1) {
+    *outNewState = 0;
     return true;
   }
   return false;

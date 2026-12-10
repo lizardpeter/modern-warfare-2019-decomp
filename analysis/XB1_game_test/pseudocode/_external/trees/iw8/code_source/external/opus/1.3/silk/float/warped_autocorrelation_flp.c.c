@@ -6,7 +6,7 @@
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __cdecl
-silk_warped_autocorrelation_FLP(float *param_1,float *param_2,float param_3,int param_4,int param_5)
+silk_warped_autocorrelation_FLP(float *corr,float *input,float warping,int length,int order)
 
 {
   double dVar1;
@@ -54,7 +54,7 @@ silk_warped_autocorrelation_FLP(float *param_1,float *param_2,float param_3,int 
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)local_1c8;
-  lVar9 = (longlong)param_5;
+  lVar9 = (longlong)order;
   local_f8[0x11] = 0.0;
   uVar7 = 0;
   local_f8[0x12] = 0.0;
@@ -107,19 +107,19 @@ silk_warped_autocorrelation_FLP(float *param_1,float *param_2,float param_3,int 
   local_158 = 0;
   uStack_150 = 0;
   uVar11 = uVar7;
-  if (0 < param_4) {
+  if (0 < length) {
     do {
-      dVar18 = (double)param_2[uVar11];
+      dVar18 = (double)input[uVar11];
       uVar4 = uVar7;
-      if (0 < param_5) {
+      if (0 < order) {
         do {
           dVar1 = local_f8[uVar4 + 1];
-          dVar3 = (dVar1 - dVar18) * (double)param_3 + local_f8[uVar4];
+          dVar3 = (dVar1 - dVar18) * (double)warping + local_f8[uVar4];
           local_f8[uVar4] = dVar18;
           dVar2 = local_f8[uVar4 + 2];
           local_1c8[uVar4] = dVar18 * local_f8[0] + local_1c8[uVar4];
           local_f8[uVar4 + 1] = dVar3;
-          dVar18 = (dVar2 - dVar3) * (double)param_3 + dVar1;
+          dVar18 = (dVar2 - dVar3) * (double)warping + dVar1;
           local_1c8[uVar4 + 1] = dVar3 * local_f8[0] + local_1c8[uVar4 + 1];
           uVar4 = uVar4 + 2;
         } while ((longlong)uVar4 < lVar9);
@@ -127,17 +127,17 @@ silk_warped_autocorrelation_FLP(float *param_1,float *param_2,float param_3,int 
       local_f8[lVar9] = dVar18;
       uVar11 = uVar11 + 1;
       local_1c8[lVar9] = dVar18 * local_f8[0] + local_1c8[lVar9];
-    } while ((longlong)uVar11 < (longlong)param_4);
+    } while ((longlong)uVar11 < (longlong)length);
   }
-  uVar12 = param_5 + 1;
+  uVar12 = order + 1;
   uVar10 = 0;
   if (((0 < (int)uVar12) && (7 < uVar12)) &&
-     ((local_1c8 + lVar9 < param_1 || (param_1 + lVar9 < local_1c8)))) {
+     ((local_1c8 + lVar9 < corr || (corr + lVar9 < local_1c8)))) {
     uVar6 = uVar12 & 0x80000007;
     if ((int)uVar6 < 0) {
       uVar6 = (uVar6 - 1 | 0xfffffff8) + 1;
     }
-    pfVar5 = param_1 + 4;
+    pfVar5 = corr + 4;
     uVar11 = uVar7;
     do {
       auVar13 = vcvtpd2ps_avx(*(undefined1 (*) [16])(local_1c8 + uVar7));
@@ -158,7 +158,7 @@ silk_warped_autocorrelation_FLP(float *param_1,float *param_2,float param_3,int 
   lVar8 = (longlong)(int)uVar12;
   if (lVar9 < lVar8) {
     if (3 < lVar8 - lVar9) {
-      pfVar5 = param_1 + lVar9 + 2;
+      pfVar5 = corr + lVar9 + 2;
       do {
         auVar13._8_8_ = 0;
         auVar13._0_8_ = local_1c8[lVar9];
@@ -184,7 +184,7 @@ silk_warped_autocorrelation_FLP(float *param_1,float *param_2,float param_3,int 
       auVar15._8_8_ = 0;
       auVar15._0_8_ = local_1c8[lVar9];
       auVar13 = vcvtpd2ps_avx(auVar15);
-      param_1[lVar9] = auVar13._0_4_;
+      corr[lVar9] = auVar13._0_4_;
     }
   }
   return;

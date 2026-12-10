@@ -29,7 +29,7 @@
 /* WARNING: Enum "BspVersion": Some values do not have unique names */
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-void __cdecl R_AddCellSceneEntSurfacesInFrustumCmd(void *param_1)
+void __cdecl R_AddCellSceneEntSurfacesInFrustumCmd(void *data)
 
 {
   uint *puVar1;
@@ -78,7 +78,7 @@ void __cdecl R_AddCellSceneEntSurfacesInFrustumCmd(void *param_1)
   uVar15 = gfxCfg.entCount;
   local_e0 = 0xfffffffffffffffe;
   local_c0 = __security_cookie ^ (ulonglong)auStackY_1b8;
-  if (scene.dpvs.localClientNum != *(LocalClientNum_t *)((longlong)param_1 + 0x10)) {
+  if (scene.dpvs.localClientNum != *(LocalClientNum_t *)((longlong)data + 0x10)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dpvs_sceneent.cpp",0x32,
                        ASSERT_TYPE_ASSERT,"( localClientNum ) == ( dpvsCell->localClientNum )",
@@ -95,11 +95,11 @@ void __cdecl R_AddCellSceneEntSurfacesInFrustumCmd(void *param_1)
   local_130 = scene.dpvs.entInfo[(int)scene.dpvs.localClientNum];
   local_f0 = scene.dpvs.sceneXModelIndex;
   local_f8 = scene.dpvs.sceneDObjIndex;
-  local_10c = *(uint *)((longlong)param_1 + 8);
-  pDVar5 = *(DpvsPlane **)param_1;
-  bVar2 = *(byte *)((longlong)param_1 + 0xc);
+  local_10c = *(uint *)((longlong)data + 8);
+  pDVar5 = *(DpvsPlane **)data;
+  bVar2 = *(byte *)((longlong)data + 0xc);
   uVar12 = (uint)bVar2;
-  bVar3 = *(byte *)((longlong)param_1 + 0xd);
+  bVar3 = *(byte *)((longlong)data + 0xd);
   local_140 = pDVar5;
   if (((rgp.world)->dpvsPlanes).cellCount <= local_10c) {
                     /* WARNING: Subroutine does not return */
@@ -108,9 +108,9 @@ void __cdecl R_AddCellSceneEntSurfacesInFrustumCmd(void *param_1)
                        "(unsigned)( cellIndex ) < (unsigned)( worldDpvsPlanes->cellCount )",
                        "cellIndex doesn\'t index worldDpvsPlanes->cellCount\n\t%i not in [0, %i)");
   }
-  local_138 = scene.dpvs.entVisData[*(ushort *)((longlong)param_1 + 0xe)];
-  local_108 = (uint)*(ushort *)((longlong)param_1 + 0xe);
-  local_104 = *(undefined4 *)((longlong)param_1 + 0x10);
+  local_138 = scene.dpvs.entVisData[*(ushort *)((longlong)data + 0xe)];
+  local_108 = (uint)*(ushort *)((longlong)data + 0xe);
+  local_104 = *(undefined4 *)((longlong)data + 0x10);
   local_128 = local_138;
   local_118 = pDVar5;
   local_110 = uVar12;

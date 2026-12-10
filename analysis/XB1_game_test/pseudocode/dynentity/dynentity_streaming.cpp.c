@@ -20,27 +20,27 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 void __cdecl
 DynEnt_Streaming_SetDynentUndergoingAssetChange
-          (LocalClientNum_t param_1,DynEntityBasis param_2,ushort param_3)
+          (LocalClientNum_t localClientNum,DynEntityBasis basis,ushort dynEntClientId)
 
 {
   uint *puVar1;
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_streaming.cpp",
                        0x2d,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (DYNENT_BASIS_BRUSH < param_2) {
+  if (DYNENT_BASIS_BRUSH < basis) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_streaming.cpp",
                        0x2e,ASSERT_TYPE_ASSERT,
                        "(unsigned)( basis ) < (unsigned)( DYNENT_BASIS_COUNT )",
                        "basis doesn\'t index DYNENT_BASIS_COUNT\n\t%i not in [0, %i)");
   }
-  puVar1 = s_dynentsUndergoingAssetChange[(int)param_1][param_2].array + (param_3 >> 5);
-  *puVar1 = *puVar1 | 0x80000000U >> ((byte)param_3 & 0x1f);
+  puVar1 = s_dynentsUndergoingAssetChange[(int)localClientNum][basis].array + (dynEntClientId >> 5);
+  *puVar1 = *puVar1 | 0x80000000U >> ((byte)dynEntClientId & 0x1f);
   return;
 }
 
@@ -49,14 +49,14 @@ DynEnt_Streaming_SetDynentUndergoingAssetChange
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl DynEnt_Streaming_Init(LocalClientNum_t param_1)
+void __cdecl DynEnt_Streaming_Init(LocalClientNum_t localClientNum)
 
 {
   uint *puVar1;
   longlong lVar2;
   
   lVar2 = 0x100;
-  puVar1 = (uint *)(s_dynentsUndergoingAssetChange + (int)param_1);
+  puVar1 = (uint *)(s_dynentsUndergoingAssetChange + (int)localClientNum);
   do {
     puVar1[0] = 0;
     puVar1[1] = 0;
@@ -99,20 +99,19 @@ void __cdecl DynEnt_Streaming_Init(LocalClientNum_t param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "XAssetType": Some values do not have unique names */
 
-bool __cdecl DynEnt_AreAssetsInThisTransientZone(XModel *param_1,int param_2)
+bool __cdecl DynEnt_AreAssetsInThisTransientZone(XModel *model,int spTransientZoneIndex)
 
 {
   int iVar1;
   
-  if (param_1 == (XModel *)0x0) {
+  if (model == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_streaming.cpp",
                        0x59,ASSERT_TYPE_ASSERT,"(model)","%s");
   }
-  if (param_1->detailCollision != (XModelDetailCollision *)0x0) {
-    iVar1 = DB_GetXAssetZoneIndex(ASSET_TYPE_XMODEL_DETAIL_COLLISION,param_1->detailCollision->name)
-    ;
-    if (param_2 == iVar1) {
+  if (model->detailCollision != (XModelDetailCollision *)0x0) {
+    iVar1 = DB_GetXAssetZoneIndex(ASSET_TYPE_XMODEL_DETAIL_COLLISION,model->detailCollision->name);
+    if (spTransientZoneIndex == iVar1) {
       return true;
     }
   }
@@ -145,24 +144,24 @@ bool __cdecl DynEnt_AreAssetsInThisTransientZone(XModel *param_1,int param_2)
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl DynEnt_TransientsLoaded(uint param_1)
+void __cdecl DynEnt_TransientsLoaded(uint transientWorldIndex)
 
 {
   ushort uVar1;
   uint uVar2;
-  XModel *pXVar3;
-  bool bVar4;
-  int iVar5;
-  DynEntityList *pDVar6;
-  DynEntityDef *pDVar7;
-  XModel *pXVar8;
-  DynEntityClient *pDVar9;
+  XModel *baseModel;
+  bool bVar3;
+  int spTransientZoneIndex;
+  DynEntityList *pDVar4;
+  DynEntityDef *pDVar5;
+  XModel *detailModel;
+  DynEntityClient *pDVar6;
+  uint dynEntId;
+  longlong lVar7;
+  DynEntityListId *pDVar8;
+  longlong lVar9;
   uint uVar10;
-  longlong lVar11;
-  DynEntityListId *pDVar12;
-  longlong lVar13;
-  uint uVar14;
-  LocalClientNum_t LVar15;
+  LocalClientNum_t localClientNum;
   DynEntityListId local_res10;
   DynEntityClient *(*local_80) [2];
   longlong local_70;
@@ -171,8 +170,8 @@ void __cdecl DynEnt_TransientsLoaded(uint param_1)
   longlong local_58;
   DynEntityListId *local_50;
   
-  iVar5 = DB_Zones_GetZoneIndexFromWorldTransientIndex(param_1);
-  LVar15 = LOCAL_CLIENT_0;
+  spTransientZoneIndex = DB_Zones_GetZoneIndexFromWorldTransientIndex(transientWorldIndex);
+  localClientNum = LOCAL_CLIENT_0;
   if (cm.mapEnts == (MapEnts *)0x0) {
     local_50 = (DynEntityListId *)0x0;
     local_res10 = 0;
@@ -198,9 +197,9 @@ void __cdecl DynEnt_TransientsLoaded(uint param_1)
     local_80 = g_dynEntClientLists;
     local_70 = 0x38;
     do {
-      bVar4 = DynEntCl_IsInitialized(LVar15);
-      if (bVar4) {
-        if (0x5ff < param_1) {
+      bVar3 = DynEntCl_IsInitialized(localClientNum);
+      if (bVar3) {
+        if (0x5ff < transientWorldIndex) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_streaming.cpp"
                              ,0x7e,ASSERT_TYPE_ASSERT,
@@ -209,12 +208,12 @@ void __cdecl DynEnt_TransientsLoaded(uint param_1)
                              "transientWorldIndex doesn\'t index ARRAY_COUNT( g_dynentTransientZoneStates[localClientNum] )\n\t%i not in [0, %i)"
                             );
         }
-        g_dynentTransientZoneStates[0][local_58 + (ulonglong)param_1] = true;
+        g_dynentTransientZoneStates[0][local_58 + (ulonglong)transientWorldIndex] = true;
         if (local_res10 != 0) {
           local_60 = (ulonglong)local_res10;
-          pDVar12 = local_50;
+          pDVar8 = local_50;
           do {
-            if (0x5ff < *pDVar12) {
+            if (0x5ff < *pDVar8) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.h",0xa1
                                  ,ASSERT_TYPE_ASSERT,
@@ -222,14 +221,14 @@ void __cdecl DynEnt_TransientsLoaded(uint param_1)
                                  "listId doesn\'t index MAX_DYNENTITY_LIST_DEFS\n\t%i not in [0, %i)"
                                 );
             }
-            pDVar6 = DynEnt_GetDynEntityList(*pDVar12);
-            if (pDVar6 != (DynEntityList *)0x0) {
-              uVar2 = pDVar6->dynEntCount[0];
-              uVar14 = 0;
+            pDVar4 = DynEnt_GetDynEntityList(*pDVar8);
+            if (pDVar4 != (DynEntityList *)0x0) {
+              uVar2 = pDVar4->dynEntCount[0];
+              uVar10 = 0;
               if (uVar2 != 0) {
-                lVar13 = 0;
+                lVar9 = 0;
                 do {
-                  if (0x5ff < *pDVar12) {
+                  if (0x5ff < *pDVar8) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.h"
                                        ,0x3a,ASSERT_TYPE_ASSERT,
@@ -238,7 +237,7 @@ void __cdecl DynEnt_TransientsLoaded(uint param_1)
                                        "listIndex doesn\'t index MAX_DYNENTITY_LIST_DEFS\n\t%i not in [0, %i)"
                                       );
                   }
-                  if (0x7fffe < uVar14) {
+                  if (0x7fffe < uVar10) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.h"
                                        ,0x3b,ASSERT_TYPE_ASSERT,
@@ -246,14 +245,14 @@ void __cdecl DynEnt_TransientsLoaded(uint param_1)
                                        "localId doesn\'t index DYNENTS_PER_DYNENTITY_LIST_MAX_COUNT\n\t%i not in [0, %i)"
                                       );
                   }
-                  uVar10 = (uint)*pDVar12 << 0x13 | uVar14;
-                  pDVar6 = DynEnt_GetDynEntityList(*pDVar12);
-                  if (pDVar6 == (DynEntityList *)0x0) {
+                  dynEntId = (uint)*pDVar8 << 0x13 | uVar10;
+                  pDVar4 = DynEnt_GetDynEntityList(*pDVar8);
+                  if (pDVar4 == (DynEntityList *)0x0) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.h"
                                        ,0xee,ASSERT_TYPE_ASSERT,"(dynEntList)","%s");
                   }
-                  if (pDVar6->dynEntCount[0] <= uVar14) {
+                  if (pDVar4->dynEntCount[0] <= uVar10) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.h"
                                        ,0xef,ASSERT_TYPE_ASSERT,
@@ -262,18 +261,18 @@ void __cdecl DynEnt_TransientsLoaded(uint param_1)
                                        "localId doesn\'t index dynEntList->dynEntCount[basis]\n\t%i not in [0, %i)"
                                       );
                   }
-                  lVar11 = (longlong)pDVar6->dynEntDefList[0]->clientId + lVar13 + -0x38;
-                  if (lVar11 == 0) {
+                  lVar7 = (longlong)pDVar4->dynEntDefList[0]->clientId + lVar9 + -0x38;
+                  if (lVar7 == 0) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_streaming.cpp"
                                        ,0x8e,ASSERT_TYPE_ASSERT,"(dynEntDef)","%s");
                   }
-                  uVar1 = *(ushort *)(local_70 + lVar11);
+                  uVar1 = *(ushort *)(local_70 + lVar7);
                   if (uVar1 == 0xffff) {
-                    pDVar9 = (DynEntityClient *)0x0;
+                    pDVar6 = (DynEntityClient *)0x0;
                   }
                   else {
-                    if (LOCAL_CLIENT_1 < LVar15) {
+                    if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
                       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h"
                                          ,0x142,ASSERT_TYPE_ASSERT,
@@ -296,19 +295,20 @@ void __cdecl DynEnt_TransientsLoaded(uint param_1)
                                          ,0x145,ASSERT_TYPE_ASSERT,
                                          "(g_dynEntClientLists[localClientNum][basis])","%s");
                     }
-                    pDVar9 = (*local_80)[0] + uVar1;
+                    pDVar6 = (*local_80)[0] + uVar1;
                   }
-                  if (*(char *)(lVar11 + 0x4e) != '\0') {
-                    if ((((*(char *)(lVar11 + 0x32) == '\x03') && (pDVar9 != (DynEntityClient *)0x0)
-                         ) && ((pDVar9->flags & 1) != 0)) && (pDVar9->activeModel != (XModel *)0x0))
-                    {
-                      bVar4 = DynEnt_AreAssetsInThisTransientZone(pDVar9->activeModel,iVar5);
-                      if (bVar4) {
-                        DynEnt_ChangeActiveModelForScriptable(LVar15,uVar10,pDVar9->activeModel);
+                  if (*(char *)(lVar7 + 0x4e) != '\0') {
+                    if ((((*(char *)(lVar7 + 0x32) == '\x03') && (pDVar6 != (DynEntityClient *)0x0))
+                        && ((pDVar6->flags & 1) != 0)) && (pDVar6->activeModel != (XModel *)0x0)) {
+                      bVar3 = DynEnt_AreAssetsInThisTransientZone
+                                        (pDVar6->activeModel,spTransientZoneIndex);
+                      if (bVar3) {
+                        DynEnt_ChangeActiveModelForScriptable
+                                  (localClientNum,dynEntId,pDVar6->activeModel);
                       }
                     }
-                    else if (*(ushort *)(lVar11 + 0x46) == param_1) {
-                      if (0x5ff < param_1) {
+                    else if (*(ushort *)(lVar7 + 0x46) == transientWorldIndex) {
+                      if (0x5ff < transientWorldIndex) {
                     /* WARNING: Subroutine does not return */
                         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_streaming.cpp"
                                            ,0xaa,ASSERT_TYPE_ASSERT,
@@ -317,48 +317,51 @@ void __cdecl DynEnt_TransientsLoaded(uint param_1)
                                            "transientWorldIndex doesn\'t index ARRAY_COUNT( g_dynentTransientZoneHasData[localClientNum] )\n\t%i not in [0, %i)"
                                           );
                       }
-                      g_dynentTransientZoneHasData[0][local_58 + (ulonglong)param_1] = true;
-                      pDVar7 = DynEnt_GetDef((DynEntityListId)(uVar10 >> 0x13),uVar14 & 0x7ffff,
+                      g_dynentTransientZoneHasData[0][local_58 + (ulonglong)transientWorldIndex] =
+                           true;
+                      pDVar5 = DynEnt_GetDef((DynEntityListId)(dynEntId >> 0x13),uVar10 & 0x7ffff,
                                              DYNENT_BASIS_MODEL);
-                      if (pDVar7 == (DynEntityDef *)0x0) {
+                      if (pDVar5 == (DynEntityDef *)0x0) {
                     /* WARNING: Subroutine does not return */
                         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.h"
                                            ,0x17c,ASSERT_TYPE_ASSERT,"(dynEntDef)","%s");
                       }
-                      if ((pDVar7->priority == DYNENT_PRIORITY_LEVEL_ALWAYS_ACTIVE) ||
-                         (pDVar7->priority == DYNENT_PRIORITY_NO_SPATIAL_DEACTIVATABLE)) {
-                        *(undefined1 *)(lVar11 + 0x4f) = 1;
-                        if ((pDVar9 == (DynEntityClient *)0x0) || ((pDVar9->flags & 0x100) == 0)) {
-                          DynEntCL_AddEntity(LVar15,uVar10,DYNENT_BASIS_MODEL,true,false,true);
+                      if ((pDVar5->priority == DYNENT_PRIORITY_LEVEL_ALWAYS_ACTIVE) ||
+                         (pDVar5->priority == DYNENT_PRIORITY_NO_SPATIAL_DEACTIVATABLE)) {
+                        *(undefined1 *)(lVar7 + 0x4f) = 1;
+                        if ((pDVar6 == (DynEntityClient *)0x0) || ((pDVar6->flags & 0x100) == 0)) {
+                          DynEntCL_AddEntity(localClientNum,dynEntId,DYNENT_BASIS_MODEL,true,false,
+                                             true);
                         }
                         else {
-                          if ((pDVar9->flags & 0x20) == 0) {
+                          if ((pDVar6->flags & 0x20) == 0) {
                     /* WARNING: Subroutine does not return */
                             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_streaming.cpp"
                                                ,0xb9,ASSERT_TYPE_ASSERT,
                                                "(dynEntClient->flags & (1 << 5))","%s");
                           }
-                          pDVar9->flags = pDVar9->flags | 0x41;
-                          if (((pDVar9->flags & 2) == 0) &&
-                             (pXVar3 = pDVar9->activeModel, pXVar3 != (XModel *)0x0)) {
-                            pXVar8 = (XModel *)0x0;
-                            if (pXVar3->detailCollision != (XModelDetailCollision *)0x0) {
-                              pXVar8 = pXVar3;
+                          pDVar6->flags = pDVar6->flags | 0x41;
+                          if (((pDVar6->flags & 2) == 0) &&
+                             (baseModel = pDVar6->activeModel, baseModel != (XModel *)0x0)) {
+                            detailModel = (XModel *)0x0;
+                            if (baseModel->detailCollision != (XModelDetailCollision *)0x0) {
+                              detailModel = baseModel;
                             }
-                            DynEnt_SetupPhysics(LVar15,uVar10,DYNENT_BASIS_MODEL,pXVar3,
-                                                pXVar3->physicsAsset,-1,pXVar8,true,false,false);
+                            DynEnt_SetupPhysics(localClientNum,dynEntId,DYNENT_BASIS_MODEL,baseModel
+                                                ,baseModel->physicsAsset,-1,detailModel,true,false,
+                                                false);
                           }
-                          DynEnt_LinkModel(LVar15,uVar10);
+                          DynEnt_LinkModel(localClientNum,dynEntId);
                         }
                       }
                     }
                   }
-                  uVar14 = uVar14 + 1;
-                  lVar13 = lVar13 + 0x50;
-                } while (uVar14 < uVar2);
+                  uVar10 = uVar10 + 1;
+                  lVar9 = lVar9 + 0x50;
+                } while (uVar10 < uVar2);
               }
             }
-            pDVar12 = pDVar12 + 1;
+            pDVar8 = pDVar8 + 1;
             local_60 = local_60 - 1;
           } while (local_60 != 0);
         }
@@ -367,8 +370,8 @@ void __cdecl DynEnt_TransientsLoaded(uint param_1)
       local_68 = local_68 + 1;
       local_80 = local_80 + 1;
       local_58 = local_58 + 0x600;
-      LVar15 = LVar15 + LOCAL_CLIENT_1;
-    } while ((int)LVar15 < cl_maxLocalClients);
+      localClientNum = localClientNum + LOCAL_CLIENT_1;
+    } while ((int)localClientNum < cl_maxLocalClients);
   }
   return;
 }
@@ -399,32 +402,32 @@ void __cdecl DynEnt_TransientsLoaded(uint param_1)
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl DynEnt_TransientsUnloading(uint param_1)
+void __cdecl DynEnt_TransientsUnloading(uint worldTransientIndex)
 
 {
   uint uVar1;
   bool bVar2;
   ushort uVar3;
-  int iVar4;
-  DynEntityList *pDVar5;
-  DynEntityClient *pDVar6;
-  uint uVar7;
+  int spTransientZoneIndex;
+  DynEntityList *pDVar4;
+  DynEntityClient *pDVar5;
+  uint dynEntId;
+  longlong lVar6;
+  DynEntityListId *pDVar7;
   longlong lVar8;
-  DynEntityListId *pDVar9;
-  longlong lVar10;
+  ulonglong uVar9;
+  LocalClientNum_t localClientNum;
+  uint uVar10;
   ulonglong uVar11;
-  LocalClientNum_t LVar12;
-  uint uVar13;
-  ulonglong uVar14;
-  ulonglong uVar15;
-  DynEntityBasis DVar16;
+  ulonglong uVar12;
+  DynEntityBasis basis;
   DynEntityListId local_res10;
   longlong local_88;
   ulonglong local_78;
   DynEntityListId *local_68;
   
-  uVar15 = (ulonglong)param_1;
-  iVar4 = DB_Zones_GetZoneIndexFromWorldTransientIndex(param_1);
+  uVar12 = (ulonglong)worldTransientIndex;
+  spTransientZoneIndex = DB_Zones_GetZoneIndexFromWorldTransientIndex(worldTransientIndex);
   if (cm.mapEnts == (MapEnts *)0x0) {
     local_res10 = 0;
     local_68 = (DynEntityListId *)0x0;
@@ -444,11 +447,11 @@ void __cdecl DynEnt_TransientsUnloading(uint param_1)
                        0xe2,ASSERT_TYPE_ASSERT,
                        "((cl_maxLocalClients) <= DYNENT_MAX_NUM_SUPPORTED_CLIENTS)","%s");
   }
-  LVar12 = LOCAL_CLIENT_0;
+  localClientNum = LOCAL_CLIENT_0;
   if (0 < cl_maxLocalClients) {
     local_88 = 0;
     do {
-      if (0x5ff < param_1) {
+      if (0x5ff < worldTransientIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_streaming.cpp"
                            ,0xe5,ASSERT_TYPE_ASSERT,
@@ -457,16 +460,16 @@ void __cdecl DynEnt_TransientsUnloading(uint param_1)
                            "worldTransientIndex doesn\'t index ARRAY_COUNT( g_dynentTransientZoneStates[localClientNum] )\n\t%i not in [0, %i)"
                           );
       }
-      if (((g_dynentTransientZoneStates[0][uVar15] != false) &&
-          (bVar2 = g_dynentTransientZoneHasData[0][uVar15],
-          g_dynentTransientZoneStates[0][uVar15] = false, bVar2 != false)) &&
-         (g_dynentTransientZoneHasData[0][uVar15] = false, local_res10 != 0)) {
+      if (((g_dynentTransientZoneStates[0][uVar12] != false) &&
+          (bVar2 = g_dynentTransientZoneHasData[0][uVar12],
+          g_dynentTransientZoneStates[0][uVar12] = false, bVar2 != false)) &&
+         (g_dynentTransientZoneHasData[0][uVar12] = false, local_res10 != 0)) {
         local_78 = (ulonglong)local_res10;
-        pDVar9 = local_68;
+        pDVar7 = local_68;
         do {
-          DVar16 = DYNENT_BASIS_MODEL;
+          basis = DYNENT_BASIS_MODEL;
           do {
-            if (0x5ff < *pDVar9) {
+            if (0x5ff < *pDVar7) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.h",0xa1
                                  ,ASSERT_TYPE_ASSERT,
@@ -474,21 +477,21 @@ void __cdecl DynEnt_TransientsUnloading(uint param_1)
                                  "listId doesn\'t index MAX_DYNENTITY_LIST_DEFS\n\t%i not in [0, %i)"
                                 );
             }
-            if (DYNENT_BASIS_BRUSH < DVar16) {
+            if (DYNENT_BASIS_BRUSH < basis) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.h",0xa2
                                  ,ASSERT_TYPE_ASSERT,
                                  "(unsigned)( basis ) < (unsigned)( DYNENT_BASIS_COUNT )",
                                  "basis doesn\'t index DYNENT_BASIS_COUNT\n\t%i not in [0, %i)");
             }
-            pDVar5 = DynEnt_GetDynEntityList(*pDVar9);
-            uVar11 = 0;
-            if (pDVar5 != (DynEntityList *)0x0) {
-              uVar1 = pDVar5->dynEntCount[DVar16];
-              uVar14 = uVar11;
+            pDVar4 = DynEnt_GetDynEntityList(*pDVar7);
+            uVar9 = 0;
+            if (pDVar4 != (DynEntityList *)0x0) {
+              uVar1 = pDVar4->dynEntCount[basis];
+              uVar11 = uVar9;
               if (uVar1 != 0) {
                 do {
-                  if (0x5ff < *pDVar9) {
+                  if (0x5ff < *pDVar7) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.h"
                                        ,0x3a,ASSERT_TYPE_ASSERT,
@@ -497,8 +500,8 @@ void __cdecl DynEnt_TransientsUnloading(uint param_1)
                                        "listIndex doesn\'t index MAX_DYNENTITY_LIST_DEFS\n\t%i not in [0, %i)"
                                       );
                   }
-                  uVar13 = (uint)uVar14;
-                  if (0x7fffe < uVar13) {
+                  uVar10 = (uint)uVar11;
+                  if (0x7fffe < uVar10) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.h"
                                        ,0x3b,ASSERT_TYPE_ASSERT,
@@ -506,8 +509,8 @@ void __cdecl DynEnt_TransientsUnloading(uint param_1)
                                        "localId doesn\'t index DYNENTS_PER_DYNENTITY_LIST_MAX_COUNT\n\t%i not in [0, %i)"
                                       );
                   }
-                  uVar7 = (uint)*pDVar9 << 0x13 | uVar13;
-                  if (DYNENT_BASIS_BRUSH < DVar16) {
+                  dynEntId = (uint)*pDVar7 << 0x13 | uVar10;
+                  if (DYNENT_BASIS_BRUSH < basis) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.h"
                                        ,0xec,ASSERT_TYPE_ASSERT,
@@ -515,13 +518,13 @@ void __cdecl DynEnt_TransientsUnloading(uint param_1)
                                        "basis doesn\'t index DYNENT_BASIS_COUNT\n\t%i not in [0, %i)"
                                       );
                   }
-                  pDVar5 = DynEnt_GetDynEntityList(*pDVar9);
-                  if (pDVar5 == (DynEntityList *)0x0) {
+                  pDVar4 = DynEnt_GetDynEntityList(*pDVar7);
+                  if (pDVar4 == (DynEntityList *)0x0) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.h"
                                        ,0xee,ASSERT_TYPE_ASSERT,"(dynEntList)","%s");
                   }
-                  if (pDVar5->dynEntCount[DVar16] <= uVar13) {
+                  if (pDVar4->dynEntCount[basis] <= uVar10) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.h"
                                        ,0xef,ASSERT_TYPE_ASSERT,
@@ -530,18 +533,18 @@ void __cdecl DynEnt_TransientsUnloading(uint param_1)
                                        "localId doesn\'t index dynEntList->dynEntCount[basis]\n\t%i not in [0, %i)"
                                       );
                   }
-                  lVar8 = (longlong)pDVar5->dynEntDefList[DVar16]->clientId + (uVar11 - 0x38);
-                  if (lVar8 == 0) {
+                  lVar6 = (longlong)pDVar4->dynEntDefList[basis]->clientId + (uVar9 - 0x38);
+                  if (lVar6 == 0) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_streaming.cpp"
                                        ,0x103,ASSERT_TYPE_ASSERT,"(dynEntDef)","%s");
                   }
-                  uVar3 = *(ushort *)(local_88 + 0x38 + lVar8);
+                  uVar3 = *(ushort *)(local_88 + 0x38 + lVar6);
                   if (uVar3 == 0xffff) {
-                    pDVar6 = (DynEntityClient *)0x0;
+                    pDVar5 = (DynEntityClient *)0x0;
                   }
                   else {
-                    if (LOCAL_CLIENT_1 < LVar12) {
+                    if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
                       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h"
                                          ,0x142,ASSERT_TYPE_ASSERT,
@@ -549,7 +552,7 @@ void __cdecl DynEnt_TransientsUnloading(uint param_1)
                                          "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                                         );
                     }
-                    if (DYNENT_BASIS_BRUSH < DVar16) {
+                    if (DYNENT_BASIS_BRUSH < basis) {
                     /* WARNING: Subroutine does not return */
                       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h"
                                          ,0x143,ASSERT_TYPE_ASSERT,
@@ -557,8 +560,8 @@ void __cdecl DynEnt_TransientsUnloading(uint param_1)
                                          "basis doesn\'t index DYNENT_BASIS_COUNT\n\t%i not in [0, %i)"
                                         );
                     }
-                    lVar10 = local_88 + (ulonglong)DVar16;
-                    if (g_dynEntClientEntsAllocCount[0][lVar10] <= uVar3) {
+                    lVar8 = local_88 + (ulonglong)basis;
+                    if (g_dynEntClientEntsAllocCount[0][lVar8] <= uVar3) {
                     /* WARNING: Subroutine does not return */
                       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h"
                                          ,0x144,ASSERT_TYPE_ASSERT,
@@ -567,48 +570,49 @@ void __cdecl DynEnt_TransientsUnloading(uint param_1)
                                          "clientId doesn\'t index g_dynEntClientEntsAllocCount[localClientNum][basis]\n\t%i not in [0, %i)"
                                         );
                     }
-                    if (g_dynEntClientLists[0][lVar10] == (DynEntityClient *)0x0) {
+                    if (g_dynEntClientLists[0][lVar8] == (DynEntityClient *)0x0) {
                     /* WARNING: Subroutine does not return */
                       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h"
                                          ,0x145,ASSERT_TYPE_ASSERT,
                                          "(g_dynEntClientLists[localClientNum][basis])","%s");
                     }
-                    pDVar6 = g_dynEntClientLists[0][lVar10] + uVar3;
+                    pDVar5 = g_dynEntClientLists[0][lVar8] + uVar3;
                   }
-                  if (((*(char *)(lVar8 + 0x4e) != '\0') && (pDVar6 != (DynEntityClient *)0x0)) &&
-                     ((pDVar6->flags & 1) != 0)) {
-                    if (((*(char *)(lVar8 + 0x32) == '\x03') &&
-                        (pDVar6->activeModel != (XModel *)0x0)) && ((pDVar6->flags & 2) != 0)) {
-                      bVar2 = DynEnt_AreAssetsInThisTransientZone(pDVar6->activeModel,iVar4);
+                  if (((*(char *)(lVar6 + 0x4e) != '\0') && (pDVar5 != (DynEntityClient *)0x0)) &&
+                     ((pDVar5->flags & 1) != 0)) {
+                    if (((*(char *)(lVar6 + 0x32) == '\x03') &&
+                        (pDVar5->activeModel != (XModel *)0x0)) && ((pDVar5->flags & 2) != 0)) {
+                      bVar2 = DynEnt_AreAssetsInThisTransientZone
+                                        (pDVar5->activeModel,spTransientZoneIndex);
                       if (bVar2) {
-                        DynEnt_UnlinkEntity(LVar12,uVar7,DYNENT_BASIS_MODEL,true,true);
+                        DynEnt_UnlinkEntity(localClientNum,dynEntId,DYNENT_BASIS_MODEL,true,true);
                       }
                     }
-                    else if (*(ushort *)(lVar8 + 0x46) == param_1) {
-                      *(undefined1 *)(lVar8 + 0x4f) = 0;
-                      uVar3 = pDVar6->flags;
+                    else if (*(ushort *)(lVar6 + 0x46) == worldTransientIndex) {
+                      *(undefined1 *)(lVar6 + 0x4f) = 0;
+                      uVar3 = pDVar5->flags;
                       if ((uVar3 & 2) != 0) {
-                        DynEnt_UnlinkEntity(LVar12,uVar7,DVar16,true,false);
-                        uVar3 = pDVar6->flags;
+                        DynEnt_UnlinkEntity(localClientNum,dynEntId,basis,true,false);
+                        uVar3 = pDVar5->flags;
                       }
-                      pDVar6->flags = uVar3 & 0xfffe;
+                      pDVar5->flags = uVar3 & 0xfffe;
                     }
                   }
-                  uVar11 = uVar11 + 0x50;
-                  uVar14 = (ulonglong)(uVar13 + 1);
-                } while (uVar13 + 1 < uVar1);
+                  uVar9 = uVar9 + 0x50;
+                  uVar11 = (ulonglong)(uVar10 + 1);
+                } while (uVar10 + 1 < uVar1);
               }
             }
-            DVar16 = DVar16 + DYNENT_BASIS_BRUSH;
-          } while (DVar16 < DYNENT_BASIS_COUNT);
-          pDVar9 = pDVar9 + 1;
+            basis = basis + DYNENT_BASIS_BRUSH;
+          } while (basis < DYNENT_BASIS_COUNT);
+          pDVar7 = pDVar7 + 1;
           local_78 = local_78 - 1;
         } while (local_78 != 0);
       }
-      uVar15 = uVar15 + 0x600;
+      uVar12 = uVar12 + 0x600;
       local_88 = local_88 + 2;
-      LVar12 = LVar12 + LOCAL_CLIENT_1;
-    } while ((int)LVar12 < cl_maxLocalClients);
+      localClientNum = localClientNum + LOCAL_CLIENT_1;
+    } while ((int)localClientNum < cl_maxLocalClients);
   }
   return;
 }
@@ -639,7 +643,7 @@ void __cdecl DynEnt_TransientsUnloading(uint param_1)
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl DynEnt_PrepareForXModelChange(XModel *param_1)
+void __cdecl DynEnt_PrepareForXModelChange(XModel *assetToBeChanged)
 
 {
   ushort *puVar1;
@@ -654,16 +658,16 @@ void __cdecl DynEnt_PrepareForXModelChange(XModel *param_1)
   DynEntityListId *pDVar10;
   longlong lVar11;
   ulonglong uVar12;
-  LocalClientNum_t LVar13;
-  DynEntityBasis DVar14;
-  ulonglong uVar15;
+  LocalClientNum_t localClientNum;
+  DynEntityBasis basis;
+  ulonglong uVar13;
   DynEntityListId local_res10;
   longlong local_78;
   ulonglong local_70;
   DynEntityListId *local_68;
   
   Sys_ProfBeginNamedEvent(0xffffffff,"DynEnt_PrepareForXModelChange");
-  LVar13 = LOCAL_CLIENT_0;
+  localClientNum = LOCAL_CLIENT_0;
   if (cm.mapEnts == (MapEnts *)0x0) {
     local_68 = (DynEntityListId *)0x0;
     local_res10 = 0;
@@ -686,12 +690,12 @@ void __cdecl DynEnt_PrepareForXModelChange(XModel *param_1)
   if (0 < cl_maxLocalClients) {
     local_78 = 0;
     do {
-      bVar5 = DynEntCl_IsInitialized(LVar13);
+      bVar5 = DynEntCl_IsInitialized(localClientNum);
       if ((bVar5) && (local_res10 != 0)) {
         local_70 = (ulonglong)local_res10;
         pDVar10 = local_68;
         do {
-          uVar15 = 0;
+          uVar13 = 0;
           do {
             uVar9 = 0;
             if (0x5ff < *pDVar10) {
@@ -702,8 +706,8 @@ void __cdecl DynEnt_PrepareForXModelChange(XModel *param_1)
                                  "listId doesn\'t index MAX_DYNENTITY_LIST_DEFS\n\t%i not in [0, %i)"
                                 );
             }
-            DVar14 = (DynEntityBasis)uVar15;
-            if (DYNENT_BASIS_BRUSH < DVar14) {
+            basis = (DynEntityBasis)uVar13;
+            if (DYNENT_BASIS_BRUSH < basis) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.h",0xa2
                                  ,ASSERT_TYPE_ASSERT,
@@ -712,7 +716,7 @@ void __cdecl DynEnt_PrepareForXModelChange(XModel *param_1)
             }
             pDVar6 = DynEnt_GetDynEntityList(*pDVar10);
             if ((pDVar6 != (DynEntityList *)0x0) &&
-               (uVar4 = pDVar6->dynEntCount[uVar15], uVar12 = uVar9, uVar4 != 0)) {
+               (uVar4 = pDVar6->dynEntCount[uVar13], uVar12 = uVar9, uVar4 != 0)) {
               do {
                 DVar2 = *pDVar10;
                 if (0x5ff < DVar2) {
@@ -733,7 +737,7 @@ void __cdecl DynEnt_PrepareForXModelChange(XModel *param_1)
                                      "localId doesn\'t index DYNENTS_PER_DYNENTITY_LIST_MAX_COUNT\n\t%i not in [0, %i)"
                                     );
                 }
-                if (DYNENT_BASIS_BRUSH < DVar14) {
+                if (DYNENT_BASIS_BRUSH < basis) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.h",
                                      0xec,ASSERT_TYPE_ASSERT,
@@ -747,7 +751,7 @@ void __cdecl DynEnt_PrepareForXModelChange(XModel *param_1)
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.h",
                                      0xee,ASSERT_TYPE_ASSERT,"(dynEntList)","%s");
                 }
-                if (pDVar6->dynEntCount[uVar15] <= uVar8) {
+                if (pDVar6->dynEntCount[uVar13] <= uVar8) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.h",
                                      0xef,ASSERT_TYPE_ASSERT,
@@ -756,7 +760,7 @@ void __cdecl DynEnt_PrepareForXModelChange(XModel *param_1)
                                      "localId doesn\'t index dynEntList->dynEntCount[basis]\n\t%i not in [0, %i)"
                                     );
                 }
-                lVar11 = (longlong)pDVar6->dynEntDefList[uVar15]->clientId + (uVar12 - 0x38);
+                lVar11 = (longlong)pDVar6->dynEntDefList[uVar13]->clientId + (uVar12 - 0x38);
                 if (lVar11 == 0) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_streaming.cpp"
@@ -765,7 +769,7 @@ void __cdecl DynEnt_PrepareForXModelChange(XModel *param_1)
                 puVar1 = (ushort *)(local_78 + 0x38 + lVar11);
                 uVar3 = *puVar1;
                 if (uVar3 != 0xffff) {
-                  if (LOCAL_CLIENT_1 < LVar13) {
+                  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h"
                                        ,0x142,ASSERT_TYPE_ASSERT,
@@ -773,7 +777,7 @@ void __cdecl DynEnt_PrepareForXModelChange(XModel *param_1)
                                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                                       );
                   }
-                  if (DYNENT_BASIS_BRUSH < DVar14) {
+                  if (DYNENT_BASIS_BRUSH < basis) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h"
                                        ,0x143,ASSERT_TYPE_ASSERT,
@@ -781,7 +785,7 @@ void __cdecl DynEnt_PrepareForXModelChange(XModel *param_1)
                                        "basis doesn\'t index DYNENT_BASIS_COUNT\n\t%i not in [0, %i)"
                                       );
                   }
-                  lVar11 = local_78 + uVar15;
+                  lVar11 = local_78 + uVar13;
                   if (g_dynEntClientEntsAllocCount[0][lVar11] <= uVar3) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h"
@@ -804,24 +808,24 @@ void __cdecl DynEnt_PrepareForXModelChange(XModel *param_1)
                                        ,0x15f,ASSERT_TYPE_ASSERT,"(dynEntClient)","%s");
                   }
                   if ((((pDVar7->flags & 1) != 0) && (pDVar7->activeModel != (XModel *)0x0)) &&
-                     (pDVar7->activeModel == param_1)) {
-                    DynEnt_UnlinkEntity(LVar13,(uint)DVar2 << 0x13 | uVar8,DVar14,true,true);
-                    DynEnt_Streaming_SetDynentUndergoingAssetChange(LVar13,DVar14,*puVar1);
+                     (pDVar7->activeModel == assetToBeChanged)) {
+                    DynEnt_UnlinkEntity(localClientNum,(uint)DVar2 << 0x13 | uVar8,basis,true,true);
+                    DynEnt_Streaming_SetDynentUndergoingAssetChange(localClientNum,basis,*puVar1);
                   }
                 }
                 uVar9 = (ulonglong)(uVar8 + 1);
                 uVar12 = uVar12 + 0x50;
               } while (uVar8 + 1 < uVar4);
             }
-            uVar15 = (ulonglong)(byte)(DVar14 + DYNENT_BASIS_BRUSH);
-          } while ((byte)(DVar14 + DYNENT_BASIS_BRUSH) < 2);
+            uVar13 = (ulonglong)(byte)(basis + DYNENT_BASIS_BRUSH);
+          } while ((byte)(basis + DYNENT_BASIS_BRUSH) < 2);
           pDVar10 = pDVar10 + 1;
           local_70 = local_70 - 1;
         } while (local_70 != 0);
       }
       local_78 = local_78 + 2;
-      LVar13 = LVar13 + LOCAL_CLIENT_1;
-    } while ((int)LVar13 < cl_maxLocalClients);
+      localClientNum = localClientNum + LOCAL_CLIENT_1;
+    } while ((int)localClientNum < cl_maxLocalClients);
   }
   Sys_ProfEndNamedEvent();
   return;
@@ -854,7 +858,7 @@ void __cdecl DynEnt_PrepareForXModelChange(XModel *param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-void __cdecl DynEnt_PrepareForXModelDetailCollisionChange(XModelDetailCollision *param_1)
+void __cdecl DynEnt_PrepareForXModelDetailCollisionChange(XModelDetailCollision *assetToBeChanged)
 
 {
   ushort *puVar1;
@@ -869,8 +873,8 @@ void __cdecl DynEnt_PrepareForXModelDetailCollisionChange(XModelDetailCollision 
   longlong lVar10;
   longlong lVar11;
   DynEntityListId *pDVar12;
-  DynEntityBasis DVar13;
-  ulonglong uVar14;
+  DynEntityBasis basis;
+  ulonglong uVar13;
   DynEntityListId local_res10;
   LocalClientNum_t local_res18;
   Physics_WorldId local_res20;
@@ -908,7 +912,7 @@ void __cdecl DynEnt_PrepareForXModelDetailCollisionChange(XModelDetailCollision 
         local_58 = (ulonglong)local_res10;
         pDVar12 = local_50;
         do {
-          uVar14 = 0;
+          uVar13 = 0;
           do {
             if (0x5ff < *pDVar12) {
                     /* WARNING: Subroutine does not return */
@@ -918,8 +922,8 @@ void __cdecl DynEnt_PrepareForXModelDetailCollisionChange(XModelDetailCollision 
                                  "listId doesn\'t index MAX_DYNENTITY_LIST_DEFS\n\t%i not in [0, %i)"
                                 );
             }
-            DVar13 = (DynEntityBasis)uVar14;
-            if (DYNENT_BASIS_BRUSH < DVar13) {
+            basis = (DynEntityBasis)uVar13;
+            if (DYNENT_BASIS_BRUSH < basis) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.h",0xa2
                                  ,ASSERT_TYPE_ASSERT,
@@ -929,7 +933,7 @@ void __cdecl DynEnt_PrepareForXModelDetailCollisionChange(XModelDetailCollision 
             pDVar6 = DynEnt_GetDynEntityList(*pDVar12);
             if (pDVar6 != (DynEntityList *)0x0) {
               uVar9 = 0;
-              uVar4 = pDVar6->dynEntCount[uVar14];
+              uVar4 = pDVar6->dynEntCount[uVar13];
               if (uVar4 != 0) {
                 lVar11 = 0;
                 do {
@@ -951,7 +955,7 @@ void __cdecl DynEnt_PrepareForXModelDetailCollisionChange(XModelDetailCollision 
                                        "localId doesn\'t index DYNENTS_PER_DYNENTITY_LIST_MAX_COUNT\n\t%i not in [0, %i)"
                                       );
                   }
-                  if (DYNENT_BASIS_BRUSH < DVar13) {
+                  if (DYNENT_BASIS_BRUSH < basis) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.h"
                                        ,0xec,ASSERT_TYPE_ASSERT,
@@ -965,7 +969,7 @@ void __cdecl DynEnt_PrepareForXModelDetailCollisionChange(XModelDetailCollision 
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.h"
                                        ,0xee,ASSERT_TYPE_ASSERT,"(dynEntList)","%s");
                   }
-                  if (pDVar6->dynEntCount[uVar14] <= uVar9) {
+                  if (pDVar6->dynEntCount[uVar13] <= uVar9) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.h"
                                        ,0xef,ASSERT_TYPE_ASSERT,
@@ -974,7 +978,7 @@ void __cdecl DynEnt_PrepareForXModelDetailCollisionChange(XModelDetailCollision 
                                        "localId doesn\'t index dynEntList->dynEntCount[basis]\n\t%i not in [0, %i)"
                                       );
                   }
-                  lVar10 = (longlong)pDVar6->dynEntDefList[uVar14]->clientId + lVar11 + -0x38;
+                  lVar10 = (longlong)pDVar6->dynEntDefList[uVar13]->clientId + lVar11 + -0x38;
                   if (lVar10 == 0) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_streaming.cpp"
@@ -991,7 +995,7 @@ void __cdecl DynEnt_PrepareForXModelDetailCollisionChange(XModelDetailCollision 
                                          "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                                         );
                     }
-                    if (DYNENT_BASIS_BRUSH < DVar13) {
+                    if (DYNENT_BASIS_BRUSH < basis) {
                     /* WARNING: Subroutine does not return */
                       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h"
                                          ,0x143,ASSERT_TYPE_ASSERT,
@@ -999,7 +1003,7 @@ void __cdecl DynEnt_PrepareForXModelDetailCollisionChange(XModelDetailCollision 
                                          "basis doesn\'t index DYNENT_BASIS_COUNT\n\t%i not in [0, %i)"
                                         );
                     }
-                    lVar10 = uVar14 + local_60;
+                    lVar10 = uVar13 + local_60;
                     if (g_dynEntClientEntsAllocCount[0][lVar10] <= uVar3) {
                     /* WARNING: Subroutine does not return */
                       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h"
@@ -1027,9 +1031,9 @@ void __cdecl DynEnt_PrepareForXModelDetailCollisionChange(XModelDetailCollision 
                                             (local_res20,pDVar8->physicsSystemDetailId),
                         pXVar7 != (XModel *)0x0)) &&
                        ((pXVar7->detailCollision != (XModelDetailCollision *)0x0 &&
-                        (pXVar7->detailCollision == param_1)))) {
-                      DynEnt_UnlinkEntity(local_res18,(uint)DVar2 << 0x13 | uVar9,DVar13,true,true);
-                      DynEnt_Streaming_SetDynentUndergoingAssetChange(local_res18,DVar13,*puVar1);
+                        (pXVar7->detailCollision == assetToBeChanged)))) {
+                      DynEnt_UnlinkEntity(local_res18,(uint)DVar2 << 0x13 | uVar9,basis,true,true);
+                      DynEnt_Streaming_SetDynentUndergoingAssetChange(local_res18,basis,*puVar1);
                     }
                   }
                   uVar9 = uVar9 + 1;
@@ -1037,8 +1041,8 @@ void __cdecl DynEnt_PrepareForXModelDetailCollisionChange(XModelDetailCollision 
                 } while (uVar9 < uVar4);
               }
             }
-            uVar14 = (ulonglong)(byte)(DVar13 + DYNENT_BASIS_BRUSH);
-          } while ((byte)(DVar13 + DYNENT_BASIS_BRUSH) < 2);
+            uVar13 = (ulonglong)(byte)(basis + DYNENT_BASIS_BRUSH);
+          } while ((byte)(basis + DYNENT_BASIS_BRUSH) < 2);
           pDVar12 = pDVar12 + 1;
           local_58 = local_58 - 1;
         } while (local_58 != 0);
@@ -1079,7 +1083,7 @@ void __cdecl DynEnt_PrepareForXModelDetailCollisionChange(XModelDetailCollision 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-void __cdecl DynEnt_PrepareForPhysicsAssetChange(PhysicsAsset *param_1)
+void __cdecl DynEnt_PrepareForPhysicsAssetChange(PhysicsAsset *assetToBeChanged)
 
 {
   ushort *puVar1;
@@ -1094,8 +1098,8 @@ void __cdecl DynEnt_PrepareForPhysicsAssetChange(PhysicsAsset *param_1)
   longlong lVar10;
   longlong lVar11;
   DynEntityListId *pDVar12;
-  DynEntityBasis DVar13;
-  ulonglong uVar14;
+  DynEntityBasis basis;
+  ulonglong uVar13;
   DynEntityListId local_res10;
   LocalClientNum_t local_res18;
   Physics_WorldId local_res20;
@@ -1133,7 +1137,7 @@ void __cdecl DynEnt_PrepareForPhysicsAssetChange(PhysicsAsset *param_1)
         local_58 = (ulonglong)local_res10;
         pDVar12 = local_50;
         do {
-          uVar14 = 0;
+          uVar13 = 0;
           do {
             if (0x5ff < *pDVar12) {
                     /* WARNING: Subroutine does not return */
@@ -1143,8 +1147,8 @@ void __cdecl DynEnt_PrepareForPhysicsAssetChange(PhysicsAsset *param_1)
                                  "listId doesn\'t index MAX_DYNENTITY_LIST_DEFS\n\t%i not in [0, %i)"
                                 );
             }
-            DVar13 = (DynEntityBasis)uVar14;
-            if (DYNENT_BASIS_BRUSH < DVar13) {
+            basis = (DynEntityBasis)uVar13;
+            if (DYNENT_BASIS_BRUSH < basis) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.h",0xa2
                                  ,ASSERT_TYPE_ASSERT,
@@ -1154,7 +1158,7 @@ void __cdecl DynEnt_PrepareForPhysicsAssetChange(PhysicsAsset *param_1)
             pDVar6 = DynEnt_GetDynEntityList(*pDVar12);
             if (pDVar6 != (DynEntityList *)0x0) {
               uVar9 = 0;
-              uVar4 = pDVar6->dynEntCount[uVar14];
+              uVar4 = pDVar6->dynEntCount[uVar13];
               if (uVar4 != 0) {
                 lVar11 = 0;
                 do {
@@ -1176,7 +1180,7 @@ void __cdecl DynEnt_PrepareForPhysicsAssetChange(PhysicsAsset *param_1)
                                        "localId doesn\'t index DYNENTS_PER_DYNENTITY_LIST_MAX_COUNT\n\t%i not in [0, %i)"
                                       );
                   }
-                  if (DYNENT_BASIS_BRUSH < DVar13) {
+                  if (DYNENT_BASIS_BRUSH < basis) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.h"
                                        ,0xec,ASSERT_TYPE_ASSERT,
@@ -1190,7 +1194,7 @@ void __cdecl DynEnt_PrepareForPhysicsAssetChange(PhysicsAsset *param_1)
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.h"
                                        ,0xee,ASSERT_TYPE_ASSERT,"(dynEntList)","%s");
                   }
-                  if (pDVar6->dynEntCount[uVar14] <= uVar9) {
+                  if (pDVar6->dynEntCount[uVar13] <= uVar9) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.h"
                                        ,0xef,ASSERT_TYPE_ASSERT,
@@ -1199,7 +1203,7 @@ void __cdecl DynEnt_PrepareForPhysicsAssetChange(PhysicsAsset *param_1)
                                        "localId doesn\'t index dynEntList->dynEntCount[basis]\n\t%i not in [0, %i)"
                                       );
                   }
-                  lVar10 = (longlong)pDVar6->dynEntDefList[uVar14]->clientId + lVar11 + -0x38;
+                  lVar10 = (longlong)pDVar6->dynEntDefList[uVar13]->clientId + lVar11 + -0x38;
                   if (lVar10 == 0) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_streaming.cpp"
@@ -1216,7 +1220,7 @@ void __cdecl DynEnt_PrepareForPhysicsAssetChange(PhysicsAsset *param_1)
                                          "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                                         );
                     }
-                    if (DYNENT_BASIS_BRUSH < DVar13) {
+                    if (DYNENT_BASIS_BRUSH < basis) {
                     /* WARNING: Subroutine does not return */
                       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h"
                                          ,0x143,ASSERT_TYPE_ASSERT,
@@ -1224,7 +1228,7 @@ void __cdecl DynEnt_PrepareForPhysicsAssetChange(PhysicsAsset *param_1)
                                          "basis doesn\'t index DYNENT_BASIS_COUNT\n\t%i not in [0, %i)"
                                         );
                     }
-                    lVar10 = uVar14 + local_60;
+                    lVar10 = uVar13 + local_60;
                     if (g_dynEntClientEntsAllocCount[0][lVar10] <= uVar3) {
                     /* WARNING: Subroutine does not return */
                       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h"
@@ -1248,9 +1252,9 @@ void __cdecl DynEnt_PrepareForPhysicsAssetChange(PhysicsAsset *param_1)
                     }
                     if (((((pDVar8->flags & 1) != 0) && (pDVar8->physicsSystemId != 0xffffffff)) &&
                         (pPVar7 = Physics_GetInstanceAsset(local_res20,pDVar8->physicsSystemId),
-                        pPVar7 != (PhysicsAsset *)0x0)) && (pPVar7 == param_1)) {
-                      DynEnt_UnlinkEntity(local_res18,(uint)DVar2 << 0x13 | uVar9,DVar13,true,true);
-                      DynEnt_Streaming_SetDynentUndergoingAssetChange(local_res18,DVar13,*puVar1);
+                        pPVar7 != (PhysicsAsset *)0x0)) && (pPVar7 == assetToBeChanged)) {
+                      DynEnt_UnlinkEntity(local_res18,(uint)DVar2 << 0x13 | uVar9,basis,true,true);
+                      DynEnt_Streaming_SetDynentUndergoingAssetChange(local_res18,basis,*puVar1);
                     }
                   }
                   uVar9 = uVar9 + 1;
@@ -1258,8 +1262,8 @@ void __cdecl DynEnt_PrepareForPhysicsAssetChange(PhysicsAsset *param_1)
                 } while (uVar9 < uVar4);
               }
             }
-            uVar14 = (ulonglong)(byte)(DVar13 + DYNENT_BASIS_BRUSH);
-          } while ((byte)(DVar13 + DYNENT_BASIS_BRUSH) < 2);
+            uVar13 = (ulonglong)(byte)(basis + DYNENT_BASIS_BRUSH);
+          } while ((byte)(basis + DYNENT_BASIS_BRUSH) < 2);
           pDVar12 = pDVar12 + 1;
           local_58 = local_58 - 1;
         } while (local_58 != 0);
@@ -1305,27 +1309,27 @@ void __cdecl DynEnt_PostAssetChange(void)
   uint *puVar1;
   ushort uVar2;
   uint uVar3;
-  XModel *pXVar4;
-  bool bVar5;
-  DynEntityList *pDVar6;
-  XModel *pXVar7;
-  cmodel_t *pcVar8;
-  DynEntityClient *pDVar9;
-  longlong lVar10;
-  longlong lVar11;
-  DynEntityListId *pDVar12;
-  uint uVar13;
-  LocalClientNum_t LVar14;
-  byte bVar15;
-  ulonglong uVar16;
-  uint uVar17;
+  XModel *baseModel;
+  bool bVar4;
+  DynEntityList *pDVar5;
+  XModel *detailModel;
+  cmodel_t *pcVar6;
+  DynEntityClient *pDVar7;
+  longlong lVar8;
+  longlong lVar9;
+  DynEntityListId *pDVar10;
+  uint uVar11;
+  LocalClientNum_t localClientNum;
+  byte bVar12;
+  ulonglong uVar13;
+  uint dynEntId;
   DynEntityListId local_res8;
   longlong local_res18;
   longlong local_68;
   ulonglong local_60;
   DynEntityListId *local_58;
   
-  LVar14 = LOCAL_CLIENT_0;
+  localClientNum = LOCAL_CLIENT_0;
   if (cm.mapEnts == (MapEnts *)0x0) {
     local_58 = (DynEntityListId *)0x0;
     local_res8 = 0;
@@ -1348,15 +1352,15 @@ void __cdecl DynEnt_PostAssetChange(void)
   if (0 < cl_maxLocalClients) {
     local_res18 = 0;
     do {
-      bVar5 = DynEntCl_IsInitialized(LVar14);
-      if ((bVar5) && (local_res8 != 0)) {
+      bVar4 = DynEntCl_IsInitialized(localClientNum);
+      if ((bVar4) && (local_res8 != 0)) {
         local_60 = (ulonglong)local_res8;
-        pDVar12 = local_58;
+        pDVar10 = local_58;
         do {
-          uVar16 = 0;
+          uVar13 = 0;
           do {
-            uVar13 = 0;
-            if (0x5ff < *pDVar12) {
+            uVar11 = 0;
+            if (0x5ff < *pDVar10) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.h",0xa1
                                  ,ASSERT_TYPE_ASSERT,
@@ -1364,20 +1368,20 @@ void __cdecl DynEnt_PostAssetChange(void)
                                  "listId doesn\'t index MAX_DYNENTITY_LIST_DEFS\n\t%i not in [0, %i)"
                                 );
             }
-            bVar15 = (byte)uVar16;
-            if (1 < bVar15) {
+            bVar12 = (byte)uVar13;
+            if (1 < bVar12) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.h",0xa2
                                  ,ASSERT_TYPE_ASSERT,
                                  "(unsigned)( basis ) < (unsigned)( DYNENT_BASIS_COUNT )",
                                  "basis doesn\'t index DYNENT_BASIS_COUNT\n\t%i not in [0, %i)");
             }
-            pDVar6 = DynEnt_GetDynEntityList(*pDVar12);
-            if ((pDVar6 != (DynEntityList *)0x0) &&
-               (uVar3 = pDVar6->dynEntCount[uVar16], uVar3 != 0)) {
+            pDVar5 = DynEnt_GetDynEntityList(*pDVar10);
+            if ((pDVar5 != (DynEntityList *)0x0) &&
+               (uVar3 = pDVar5->dynEntCount[uVar13], uVar3 != 0)) {
               local_68 = 0;
               do {
-                if (0x5ff < *pDVar12) {
+                if (0x5ff < *pDVar10) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.h",
                                      0x3a,ASSERT_TYPE_ASSERT,
@@ -1386,7 +1390,7 @@ void __cdecl DynEnt_PostAssetChange(void)
                                      "listIndex doesn\'t index MAX_DYNENTITY_LIST_DEFS\n\t%i not in [0, %i)"
                                     );
                 }
-                if (0x7fffe < uVar13) {
+                if (0x7fffe < uVar11) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.h",
                                      0x3b,ASSERT_TYPE_ASSERT,
@@ -1394,8 +1398,8 @@ void __cdecl DynEnt_PostAssetChange(void)
                                      "localId doesn\'t index DYNENTS_PER_DYNENTITY_LIST_MAX_COUNT\n\t%i not in [0, %i)"
                                     );
                 }
-                uVar17 = (uint)*pDVar12 << 0x13 | uVar13;
-                if (1 < bVar15) {
+                dynEntId = (uint)*pDVar10 << 0x13 | uVar11;
+                if (1 < bVar12) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.h",
                                      0xec,ASSERT_TYPE_ASSERT,
@@ -1403,13 +1407,13 @@ void __cdecl DynEnt_PostAssetChange(void)
                                      "basis doesn\'t index DYNENT_BASIS_COUNT\n\t%i not in [0, %i)")
                   ;
                 }
-                pDVar6 = DynEnt_GetDynEntityList(*pDVar12);
-                if (pDVar6 == (DynEntityList *)0x0) {
+                pDVar5 = DynEnt_GetDynEntityList(*pDVar10);
+                if (pDVar5 == (DynEntityList *)0x0) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.h",
                                      0xee,ASSERT_TYPE_ASSERT,"(dynEntList)","%s");
                 }
-                if (pDVar6->dynEntCount[uVar16] <= uVar13) {
+                if (pDVar5->dynEntCount[uVar13] <= uVar11) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.h",
                                      0xef,ASSERT_TYPE_ASSERT,
@@ -1418,15 +1422,15 @@ void __cdecl DynEnt_PostAssetChange(void)
                                      "localId doesn\'t index dynEntList->dynEntCount[basis]\n\t%i not in [0, %i)"
                                     );
                 }
-                lVar10 = (longlong)pDVar6->dynEntDefList[uVar16]->clientId + local_68 + -0x38;
-                if (lVar10 == 0) {
+                lVar8 = (longlong)pDVar5->dynEntDefList[uVar13]->clientId + local_68 + -0x38;
+                if (lVar8 == 0) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_streaming.cpp"
                                      ,0x234,ASSERT_TYPE_ASSERT,"(dynEntDef)","%s");
                 }
-                uVar2 = *(ushort *)(local_res18 + 0x38 + lVar10);
+                uVar2 = *(ushort *)(local_res18 + 0x38 + lVar8);
                 if (uVar2 != 0xffff) {
-                  if (LOCAL_CLIENT_1 < LVar14) {
+                  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_streaming.cpp"
                                        ,0x36,ASSERT_TYPE_ASSERT,
@@ -1434,7 +1438,7 @@ void __cdecl DynEnt_PostAssetChange(void)
                                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                                       );
                   }
-                  if (1 < bVar15) {
+                  if (1 < bVar12) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_streaming.cpp"
                                        ,0x37,ASSERT_TYPE_ASSERT,
@@ -1442,11 +1446,11 @@ void __cdecl DynEnt_PostAssetChange(void)
                                        "basis doesn\'t index DYNENT_BASIS_COUNT\n\t%i not in [0, %i)"
                                       );
                   }
-                  lVar11 = uVar16 + local_res18;
-                  if ((s_dynentsUndergoingAssetChange[0][lVar11].array[uVar2 >> 5] &
+                  lVar9 = uVar13 + local_res18;
+                  if ((s_dynentsUndergoingAssetChange[0][lVar9].array[uVar2 >> 5] &
                       0x80000000U >> ((byte)uVar2 & 0x1f)) != 0) {
-                    uVar2 = *(ushort *)(local_res18 + 0x38 + lVar10);
-                    if (LOCAL_CLIENT_1 < LVar14) {
+                    uVar2 = *(ushort *)(local_res18 + 0x38 + lVar8);
+                    if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
                       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_streaming.cpp"
                                          ,0x3f,ASSERT_TYPE_ASSERT,
@@ -1454,7 +1458,7 @@ void __cdecl DynEnt_PostAssetChange(void)
                                          "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                                         );
                     }
-                    if (1 < bVar15) {
+                    if (1 < bVar12) {
                     /* WARNING: Subroutine does not return */
                       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_streaming.cpp"
                                          ,0x40,ASSERT_TYPE_ASSERT,
@@ -1462,10 +1466,10 @@ void __cdecl DynEnt_PostAssetChange(void)
                                          "basis doesn\'t index DYNENT_BASIS_COUNT\n\t%i not in [0, %i)"
                                         );
                     }
-                    puVar1 = s_dynentsUndergoingAssetChange[0][lVar11].array + (uVar2 >> 5);
+                    puVar1 = s_dynentsUndergoingAssetChange[0][lVar9].array + (uVar2 >> 5);
                     *puVar1 = *puVar1 & ~(0x80000000U >> ((byte)uVar2 & 0x1f));
-                    uVar2 = *(ushort *)(local_res18 + 0x38 + lVar10);
-                    if (LOCAL_CLIENT_1 < LVar14) {
+                    uVar2 = *(ushort *)(local_res18 + 0x38 + lVar8);
+                    if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
                       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h"
                                          ,0x142,ASSERT_TYPE_ASSERT,
@@ -1473,7 +1477,7 @@ void __cdecl DynEnt_PostAssetChange(void)
                                          "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                                         );
                     }
-                    if (1 < bVar15) {
+                    if (1 < bVar12) {
                     /* WARNING: Subroutine does not return */
                       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h"
                                          ,0x143,ASSERT_TYPE_ASSERT,
@@ -1481,7 +1485,7 @@ void __cdecl DynEnt_PostAssetChange(void)
                                          "basis doesn\'t index DYNENT_BASIS_COUNT\n\t%i not in [0, %i)"
                                         );
                     }
-                    if (g_dynEntClientEntsAllocCount[0][lVar11] <= uVar2) {
+                    if (g_dynEntClientEntsAllocCount[0][lVar9] <= uVar2) {
                     /* WARNING: Subroutine does not return */
                       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h"
                                          ,0x144,ASSERT_TYPE_ASSERT,
@@ -1490,48 +1494,49 @@ void __cdecl DynEnt_PostAssetChange(void)
                                          "clientId doesn\'t index g_dynEntClientEntsAllocCount[localClientNum][basis]\n\t%i not in [0, %i)"
                                         );
                     }
-                    if (g_dynEntClientLists[0][lVar11] == (DynEntityClient *)0x0) {
+                    if (g_dynEntClientLists[0][lVar9] == (DynEntityClient *)0x0) {
                     /* WARNING: Subroutine does not return */
                       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h"
                                          ,0x145,ASSERT_TYPE_ASSERT,
                                          "(g_dynEntClientLists[localClientNum][basis])","%s");
                     }
-                    pDVar9 = g_dynEntClientLists[0][lVar11] + uVar2;
-                    if (pDVar9 == (DynEntityClient *)0x0) {
+                    pDVar7 = g_dynEntClientLists[0][lVar9] + uVar2;
+                    if (pDVar7 == (DynEntityClient *)0x0) {
                     /* WARNING: Subroutine does not return */
                       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_streaming.cpp"
                                          ,0x247,ASSERT_TYPE_ASSERT,"(dynEntClient)","%s");
                     }
-                    uVar2 = pDVar9->flags;
-                    pDVar9->flags = uVar2 | 0x40;
-                    if (bVar15 == 0) {
+                    uVar2 = pDVar7->flags;
+                    pDVar7->flags = uVar2 | 0x40;
+                    if (bVar12 == 0) {
                       if (((uVar2 & 2) == 0) &&
-                         (pXVar4 = pDVar9->activeModel, pXVar4 != (XModel *)0x0)) {
-                        pXVar7 = (XModel *)0x0;
-                        if (pXVar4->detailCollision != (XModelDetailCollision *)0x0) {
-                          pXVar7 = pXVar4;
+                         (baseModel = pDVar7->activeModel, baseModel != (XModel *)0x0)) {
+                        detailModel = (XModel *)0x0;
+                        if (baseModel->detailCollision != (XModelDetailCollision *)0x0) {
+                          detailModel = baseModel;
                         }
-                        DynEnt_SetupPhysics(LVar14,uVar17,DYNENT_BASIS_MODEL,pXVar4,
-                                            pXVar4->physicsAsset,-1,pXVar7,true,false,false);
+                        DynEnt_SetupPhysics(localClientNum,dynEntId,DYNENT_BASIS_MODEL,baseModel,
+                                            baseModel->physicsAsset,-1,detailModel,true,false,false)
+                        ;
                       }
-                      DynEnt_LinkModel(LVar14,uVar17);
+                      DynEnt_LinkModel(localClientNum,dynEntId);
                     }
                     else {
-                      if (bVar15 != 1) {
+                      if (bVar12 != 1) {
                     /* WARNING: Subroutine does not return */
                         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_streaming.cpp"
                                            ,0x261,ASSERT_TYPE_ASSERT,
                                            "( ( basis == DYNENT_BASIS_BRUSH ) )","( basis ) = %i");
                       }
-                      if ((pDVar9->flags & 2) == 0) {
-                        pcVar8 = CM_GetBrushModel((uint)*(ushort *)(lVar10 + 0x42));
-                        if (pcVar8->physicsAsset == (PhysicsAsset *)0x0) {
+                      if ((pDVar7->flags & 2) == 0) {
+                        pcVar6 = CM_GetBrushModel((uint)*(ushort *)(lVar8 + 0x42));
+                        if (pcVar6->physicsAsset == (PhysicsAsset *)0x0) {
                     /* WARNING: Subroutine does not return */
                           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_streaming.cpp"
                                              ,0x269,ASSERT_TYPE_ASSERT,"(cmodel->physicsAsset)",
                                              "%s\n\tDynEnt: Missing Physics asset for brush %i.");
                         }
-                        if (pcVar8->physicsShapeOverrideIdx == 0xffff) {
+                        if (pcVar6->physicsShapeOverrideIdx == 0xffff) {
                     /* WARNING: Subroutine does not return */
                           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_streaming.cpp"
                                              ,0x26a,ASSERT_TYPE_ASSERT,
@@ -1540,28 +1545,28 @@ void __cdecl DynEnt_PostAssetChange(void)
                                              "%s\n\tDynEnt: No Physics shape override for brush %i."
                                             );
                         }
-                        DynEnt_SetupPhysics(LVar14,uVar17,DYNENT_BASIS_BRUSH,(XModel *)0x0,
-                                            pcVar8->physicsAsset,
-                                            (uint)pcVar8->physicsShapeOverrideIdx,(XModel *)0x0,true
+                        DynEnt_SetupPhysics(localClientNum,dynEntId,DYNENT_BASIS_BRUSH,(XModel *)0x0
+                                            ,pcVar6->physicsAsset,
+                                            (uint)pcVar6->physicsShapeOverrideIdx,(XModel *)0x0,true
                                             ,false,false);
                       }
-                      DynEnt_LinkBrush(LVar14,uVar17);
+                      DynEnt_LinkBrush(localClientNum,dynEntId);
                     }
                   }
                 }
-                uVar13 = uVar13 + 1;
+                uVar11 = uVar11 + 1;
                 local_68 = local_68 + 0x50;
-              } while (uVar13 < uVar3);
+              } while (uVar11 < uVar3);
             }
-            uVar16 = (ulonglong)(byte)(bVar15 + 1);
-          } while ((byte)(bVar15 + 1) < 2);
-          pDVar12 = pDVar12 + 1;
+            uVar13 = (ulonglong)(byte)(bVar12 + 1);
+          } while ((byte)(bVar12 + 1) < 2);
+          pDVar10 = pDVar10 + 1;
           local_60 = local_60 - 1;
         } while (local_60 != 0);
       }
       local_res18 = local_res18 + 2;
-      LVar14 = LVar14 + LOCAL_CLIENT_1;
-    } while ((int)LVar14 < cl_maxLocalClients);
+      localClientNum = localClientNum + LOCAL_CLIENT_1;
+    } while ((int)localClientNum < cl_maxLocalClients);
   }
   return;
 }

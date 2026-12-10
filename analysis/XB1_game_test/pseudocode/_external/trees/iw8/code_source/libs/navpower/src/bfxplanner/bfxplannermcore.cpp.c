@@ -16,20 +16,20 @@ ObstacleHandle * __thiscall bfx::ObstacleHandle::ObstacleHandle(ObstacleHandle *
 // 142A21FF0  ObstacleHandle  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxplannermcore.cpp:30)
 
 ObstacleHandle * __thiscall
-bfx::ObstacleHandle::ObstacleHandle(ObstacleHandle *this,ObstacleHandle *param_1)
+bfx::ObstacleHandle::ObstacleHandle(ObstacleHandle *this,ObstacleHandle *rhs)
 
 {
   uint uVar1;
   void *pvVar2;
   
   if (this != (ObstacleHandle *)0x0) {
-    pvVar2 = param_1->m_pProxy;
+    pvVar2 = rhs->m_pProxy;
     this->m_pProxy = pvVar2;
     if (pvVar2 != (void *)0x0) {
       uVar1 = *(uint *)((longlong)pvVar2 + 8);
       *(uint *)((longlong)pvVar2 + 8) = (uVar1 + 1 ^ uVar1) & 0xffffff ^ uVar1;
     }
-    this->m_pSpace = param_1->m_pSpace;
+    this->m_pSpace = rhs->m_pSpace;
   }
   return this;
 }
@@ -50,44 +50,43 @@ void __thiscall bfx::ObstacleHandle::~ObstacleHandle(ObstacleHandle *this)
 
 // 142A22280  operator=  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxplannermcore.cpp:52)
 
-ObstacleHandle * __thiscall
-bfx::ObstacleHandle::operator=(ObstacleHandle *this,ObstacleHandle *param_1)
+ObstacleHandle * __thiscall bfx::ObstacleHandle::operator=(ObstacleHandle *this,ObstacleHandle *rhs)
 
 {
   uint uVar1;
   void *pvVar2;
   
-  if (param_1 != this) {
+  if (rhs != this) {
     if (this->m_pProxy != (HandleProxy *)0x0) {
       HandleProxy::DisconnectFromHandle(this->m_pProxy);
     }
-    pvVar2 = param_1->m_pProxy;
+    pvVar2 = rhs->m_pProxy;
     this->m_pProxy = pvVar2;
     if (pvVar2 != (void *)0x0) {
       uVar1 = *(uint *)((longlong)pvVar2 + 8);
       *(uint *)((longlong)pvVar2 + 8) = (uVar1 + 1 ^ uVar1) & 0xffffff ^ uVar1;
     }
   }
-  this->m_pSpace = param_1->m_pSpace;
+  this->m_pSpace = rhs->m_pSpace;
   return this;
 }
 
 
 // 142A222F0  operator==  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxplannermcore.cpp:64)
 
-bool __thiscall bfx::ObstacleHandle::operator==(ObstacleHandle *this,ObstacleHandle *param_1)
+bool __thiscall bfx::ObstacleHandle::operator==(ObstacleHandle *this,ObstacleHandle *rhs)
 
 {
-  return this->m_pProxy == param_1->m_pProxy;
+  return this->m_pProxy == rhs->m_pProxy;
 }
 
 
 // 142A22300  operator!=  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxplannermcore.cpp:72)
 
-bool __thiscall bfx::ObstacleHandle::operator!=(ObstacleHandle *this,ObstacleHandle *param_1)
+bool __thiscall bfx::ObstacleHandle::operator!=(ObstacleHandle *this,ObstacleHandle *rhs)
 
 {
-  return this->m_pProxy != param_1->m_pProxy;
+  return this->m_pProxy != rhs->m_pProxy;
 }
 
 
@@ -133,7 +132,8 @@ void __thiscall bfx::ObstacleHandle::Release(ObstacleHandle *this)
 
 // 142A23E80  ModifyPenalty  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxplannermcore.cpp:107)
 
-void __thiscall bfx::ObstacleHandle::ModifyPenalty(ObstacleHandle *this,float param_1,bool param_2)
+void __thiscall
+bfx::ObstacleHandle::ModifyPenalty(ObstacleHandle *this,float penalty,bool updatePaths)
 
 {
   ObstacleImpl *this_00;
@@ -145,8 +145,8 @@ void __thiscall bfx::ObstacleHandle::ModifyPenalty(ObstacleHandle *this,float pa
   if (this_00 != (ObstacleImpl *)0x0) {
     LogObstacleModifyPenalty
               ((SystemInstance *)this_00->m_pPlanner->m_pPlannerInstance->_padding_,
-               this_00->m_replayID,param_1,param_2);
-    ObstacleImpl::ModifyPenalty(this_00,param_1,param_2);
+               this_00->m_replayID,penalty,updatePaths);
+    ObstacleImpl::ModifyPenalty(this_00,penalty,updatePaths);
   }
   return;
 }
@@ -154,7 +154,7 @@ void __thiscall bfx::ObstacleHandle::ModifyPenalty(ObstacleHandle *this,float pa
 
 // 142A23E20  ModifyBlockageFlags  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxplannermcore.cpp:122)
 
-void __thiscall bfx::ObstacleHandle::ModifyBlockageFlags(ObstacleHandle *this,uint param_1)
+void __thiscall bfx::ObstacleHandle::ModifyBlockageFlags(ObstacleHandle *this,uint blockageFlags)
 
 {
   ObstacleImpl *this_00;
@@ -166,8 +166,8 @@ void __thiscall bfx::ObstacleHandle::ModifyBlockageFlags(ObstacleHandle *this,ui
   if (this_00 != (ObstacleImpl *)0x0) {
     LogObstacleModifyBlockageFlags
               ((SystemInstance *)this_00->m_pPlanner->m_pPlannerInstance->_padding_,
-               this_00->m_replayID,param_1);
-    ObstacleImpl::ModifyBlockageFlags(this_00,param_1);
+               this_00->m_replayID,blockageFlags);
+    ObstacleImpl::ModifyBlockageFlags(this_00,blockageFlags);
   }
   return;
 }
@@ -216,8 +216,8 @@ bfx::ObstacleHandle::GetObstacleDat(ObstacleHandle *this,ObstacleDat *__return_s
 
 CreateObstacleTask * __thiscall
 bfx::CreateObstacleTask::CreateObstacleTask
-          (CreateObstacleTask *this,HandleProxy *param_1,SpaceHandle *param_2,Vector3 *param_3,
-          Quaternion *param_4,Vector3 *param_5,ObstacleDat *param_6)
+          (CreateObstacleTask *this,HandleProxy *pProxy,SpaceHandle *spaceHandle,Vector3 *pos,
+          Quaternion *rot,Vector3 *boxDimensions,ObstacleDat *obstacleDat)
 
 {
   ulong64 uVar1;
@@ -228,30 +228,30 @@ bfx::CreateObstacleTask::CreateObstacleTask
   ObstacleBehavior OVar6;
   uint uVar7;
   
-  Task::Task((Task *)this,param_1);
+  Task::Task((Task *)this,pProxy);
   this->_padding_ = (longlong)vftable;
-  SpaceHandle::SpaceHandle(&this->m_spaceHandle,param_2);
-  fVar3 = param_3->m_y;
-  (this->m_pos).m_x = param_3->m_x;
+  SpaceHandle::SpaceHandle(&this->m_spaceHandle,spaceHandle);
+  fVar3 = pos->m_y;
+  (this->m_pos).m_x = pos->m_x;
   (this->m_pos).m_y = fVar3;
-  (this->m_pos).m_z = param_3->m_z;
-  fVar3 = param_4->m_x;
-  fVar4 = param_4->m_y;
-  fVar5 = param_4->m_z;
-  (this->m_rot).m_w = param_4->m_w;
+  (this->m_pos).m_z = pos->m_z;
+  fVar3 = rot->m_x;
+  fVar4 = rot->m_y;
+  fVar5 = rot->m_z;
+  (this->m_rot).m_w = rot->m_w;
   (this->m_rot).m_x = fVar3;
   (this->m_rot).m_y = fVar4;
   (this->m_rot).m_z = fVar5;
-  fVar3 = param_5->m_y;
-  (this->m_boxDimensions).m_x = param_5->m_x;
+  fVar3 = boxDimensions->m_y;
+  (this->m_boxDimensions).m_x = boxDimensions->m_x;
   (this->m_boxDimensions).m_y = fVar3;
-  (this->m_boxDimensions).m_z = param_5->m_z;
-  OVar6 = param_6->m_obstacleBehavior;
-  fVar3 = param_6->m_penaltyMult;
-  uVar7 = param_6->m_obstacleBlockageFlags;
-  uVar1 = param_6->m_userData;
-  pcVar2 = param_6->m_obstacleName;
-  (this->m_obstacleDat).m_layerMask = param_6->m_layerMask;
+  (this->m_boxDimensions).m_z = boxDimensions->m_z;
+  OVar6 = obstacleDat->m_obstacleBehavior;
+  fVar3 = obstacleDat->m_penaltyMult;
+  uVar7 = obstacleDat->m_obstacleBlockageFlags;
+  uVar1 = obstacleDat->m_userData;
+  pcVar2 = obstacleDat->m_obstacleName;
+  (this->m_obstacleDat).m_layerMask = obstacleDat->m_layerMask;
   (this->m_obstacleDat).m_obstacleBehavior = OVar6;
   (this->m_obstacleDat).m_penaltyMult = fVar3;
   (this->m_obstacleDat).m_obstacleBlockageFlags = uVar7;
@@ -266,16 +266,16 @@ bfx::CreateObstacleTask::CreateObstacleTask
 void __thiscall bfx::CreateObstacleTask::Process(CreateObstacleTask *this)
 
 {
-  ObstacleImpl *pOVar1;
+  ObstacleImpl *pTarget;
   BoxExtents local_18;
   
   local_18.m_length = (this->m_boxDimensions).m_x;
   local_18.m_width = (this->m_boxDimensions).m_y;
   local_18.m_height = (this->m_boxDimensions).m_z;
-  pOVar1 = CreateObstacleInternal
-                     (&this->m_spaceHandle,&this->m_pos,&this->m_rot,&local_18,&this->m_obstacleDat)
-  ;
-  HandleProxy::ConnectToTarget((HandleProxy *)this->_padding_,(HandleTargetBase *)pOVar1);
+  pTarget = CreateObstacleInternal
+                      (&this->m_spaceHandle,&this->m_pos,&this->m_rot,&local_18,&this->m_obstacleDat
+                      );
+  HandleProxy::ConnectToTarget((HandleProxy *)this->_padding_,(HandleTargetBase *)pTarget);
   return;
 }
 
@@ -285,8 +285,8 @@ void __thiscall bfx::CreateObstacleTask::Process(CreateObstacleTask *this)
 
 CreateConvexObstacleTask * __thiscall
 bfx::CreateConvexObstacleTask::CreateConvexObstacleTask
-          (CreateConvexObstacleTask *this,HandleProxy *param_1,SpaceHandle *param_2,Vector3 *param_3
-          ,Quaternion *param_4,BoundaryPlane *param_5,int param_6,ObstacleDat *param_7)
+          (CreateConvexObstacleTask *this,HandleProxy *pProxy,SpaceHandle *spaceHandle,Vector3 *pos,
+          Quaternion *rot,BoundaryPlane *pPlanes,int numPlanes,ObstacleDat *obstacleDat)
 
 {
   int *piVar1;
@@ -305,18 +305,18 @@ bfx::CreateConvexObstacleTask::CreateConvexObstacleTask
   undefined8 uVar14;
   undefined8 uVar15;
   
-  Task::Task((Task *)this,param_1);
+  Task::Task((Task *)this,pProxy);
   this->_padding_ = (longlong)vftable;
-  SpaceHandle::SpaceHandle(&this->m_spaceHandle,param_2);
-  fVar5 = param_3->m_y;
-  (this->m_pos).m_x = param_3->m_x;
+  SpaceHandle::SpaceHandle(&this->m_spaceHandle,spaceHandle);
+  fVar5 = pos->m_y;
+  (this->m_pos).m_x = pos->m_x;
   (this->m_pos).m_y = fVar5;
-  lVar13 = (longlong)param_6;
-  (this->m_pos).m_z = param_3->m_z;
-  fVar5 = param_4->m_x;
-  fVar6 = param_4->m_y;
-  fVar7 = param_4->m_z;
-  (this->m_rot).m_w = param_4->m_w;
+  lVar13 = (longlong)numPlanes;
+  (this->m_pos).m_z = pos->m_z;
+  fVar5 = rot->m_x;
+  fVar6 = rot->m_y;
+  fVar7 = rot->m_z;
+  (this->m_rot).m_w = rot->m_w;
   (this->m_rot).m_x = fVar5;
   (this->m_rot).m_y = fVar6;
   bVar10 = MEM_BFXPLANNER;
@@ -325,29 +325,29 @@ bfx::CreateConvexObstacleTask::CreateConvexObstacleTask
   (this->m_planes).m_size = 0;
   (this->m_planes).m_cap = 0;
   (this->m_planes).m_flags = bVar10 & __MEM_TAG_MAX;
-  OVar8 = param_7->m_obstacleBehavior;
-  fVar5 = param_7->m_penaltyMult;
-  uVar9 = param_7->m_obstacleBlockageFlags;
-  uVar3 = param_7->m_userData;
-  pcVar4 = param_7->m_obstacleName;
-  (this->m_obstacleDat).m_layerMask = param_7->m_layerMask;
+  OVar8 = obstacleDat->m_obstacleBehavior;
+  fVar5 = obstacleDat->m_penaltyMult;
+  uVar9 = obstacleDat->m_obstacleBlockageFlags;
+  uVar3 = obstacleDat->m_userData;
+  pcVar4 = obstacleDat->m_obstacleName;
+  (this->m_obstacleDat).m_layerMask = obstacleDat->m_layerMask;
   (this->m_obstacleDat).m_obstacleBehavior = OVar8;
   (this->m_obstacleDat).m_penaltyMult = fVar5;
   (this->m_obstacleDat).m_obstacleBlockageFlags = uVar9;
   (this->m_obstacleDat).m_userData = uVar3;
   (this->m_obstacleDat).m_obstacleName = pcVar4;
-  if ((this->m_planes).m_cap < param_6) {
-    Array<bfx::BoundaryPlane>::expand_cap(&this->m_planes,param_6);
+  if ((this->m_planes).m_cap < numPlanes) {
+    Array<bfx::BoundaryPlane>::expand_cap(&this->m_planes,numPlanes);
   }
-  if (0 < param_6) {
+  if (0 < numPlanes) {
     iVar12 = (this->m_planes).m_size;
     do {
       iVar2 = (this->m_planes).m_cap;
       if (iVar2 == iVar12) {
         iVar12 = iVar2 * 2;
-        uVar14._0_4_ = (param_5->m_normal).m_x;
-        uVar14._4_4_ = (param_5->m_normal).m_y;
-        uVar15 = *(undefined8 *)&(param_5->m_normal).m_z;
+        uVar14._0_4_ = (pPlanes->m_normal).m_x;
+        uVar14._4_4_ = (pPlanes->m_normal).m_y;
+        uVar15 = *(undefined8 *)&(pPlanes->m_normal).m_z;
         if (iVar2 == 0) {
           iVar12 = 1;
         }
@@ -363,15 +363,15 @@ LAB_142a21b63:
       else {
         pBVar11 = (this->m_planes).m_data + iVar12;
         if (pBVar11 != (BoundaryPlane *)0x0) {
-          uVar14._0_4_ = (param_5->m_normal).m_x;
-          uVar14._4_4_ = (param_5->m_normal).m_y;
-          uVar15 = *(undefined8 *)&(param_5->m_normal).m_z;
+          uVar14._0_4_ = (pPlanes->m_normal).m_x;
+          uVar14._4_4_ = (pPlanes->m_normal).m_y;
+          uVar15 = *(undefined8 *)&(pPlanes->m_normal).m_z;
           goto LAB_142a21b63;
         }
       }
       piVar1 = &(this->m_planes).m_size;
       *piVar1 = *piVar1 + 1;
-      param_5 = param_5 + 1;
+      pPlanes = pPlanes + 1;
       iVar12 = (this->m_planes).m_size;
       lVar13 = lVar13 + -1;
     } while (lVar13 != 0);
@@ -385,12 +385,12 @@ LAB_142a21b63:
 void __thiscall bfx::CreateConvexObstacleTask::Process(CreateConvexObstacleTask *this)
 
 {
-  ObstacleImpl *pOVar1;
+  ObstacleImpl *pTarget;
   
-  pOVar1 = CreateObstacleInternal
-                     (&this->m_spaceHandle,&this->m_pos,&this->m_rot,(this->m_planes).m_data,
-                      (this->m_planes).m_size,&this->m_obstacleDat);
-  HandleProxy::ConnectToTarget((HandleProxy *)this->_padding_,(HandleTargetBase *)pOVar1);
+  pTarget = CreateObstacleInternal
+                      (&this->m_spaceHandle,&this->m_pos,&this->m_rot,(this->m_planes).m_data,
+                       (this->m_planes).m_size,&this->m_obstacleDat);
+  HandleProxy::ConnectToTarget((HandleProxy *)this->_padding_,(HandleTargetBase *)pTarget);
   return;
 }
 
@@ -406,40 +406,41 @@ void __thiscall bfx::DestroyObstacleTask::Process(DestroyObstacleTask *this)
 {
   Planner *this_00;
   undefined8 *puVar1;
-  ObstacleImpl *pOVar2;
+  ObstacleImpl *pObstacle;
+  uint uVar2;
   uint uVar3;
-  uint uVar4;
-  FTimer *pFVar5;
+  FTimer *pFVar4;
   
   puVar1 = *(undefined8 **)&this->field_0x8;
-  pOVar2 = (ObstacleImpl *)*puVar1;
-  if (pOVar2 == (ObstacleImpl *)0x0) {
+  pObstacle = (ObstacleImpl *)*puVar1;
+  if (pObstacle == (ObstacleImpl *)0x0) {
     *(uint *)(puVar1 + 1) = *(uint *)(puVar1 + 1) & 0xf4ffffff;
     *(uint *)(puVar1 + 1) = *(uint *)(puVar1 + 1) | 0x4000000;
     return;
   }
-  pFVar5 = (FTimer *)0x0;
+  pFVar4 = (FTimer *)0x0;
   if (g_pCurInstance->m_pDebugOptions->m_drawTimings != false) {
-    pFVar5 = g_pCurInstance->m_pTimerManager->m_pFTimerArray + obstacleTimer.m_timerID;
-    (pFVar5->m_timer).m_running = false;
-    (pFVar5->m_timer).m_accumTicks = 0;
-    Timer::Start(&pFVar5->m_timer);
+    pFVar4 = g_pCurInstance->m_pTimerManager->m_pFTimerArray + obstacleTimer.m_timerID;
+    (pFVar4->m_timer).m_running = false;
+    (pFVar4->m_timer).m_accumTicks = 0;
+    Timer::Start(&pFVar4->m_timer);
   }
-  if (pOVar2 != (ObstacleImpl *)0x0) {
-    this_00 = pOVar2->m_pPlanner;
-    LogDestroyObstacle((SystemInstance *)this_00->m_pPlannerInstance->_padding_,pOVar2->m_replayID);
-    Planner::DestroyObstacle(this_00,pOVar2);
+  if (pObstacle != (ObstacleImpl *)0x0) {
+    this_00 = pObstacle->m_pPlanner;
+    LogDestroyObstacle((SystemInstance *)this_00->m_pPlannerInstance->_padding_,
+                       pObstacle->m_replayID);
+    Planner::DestroyObstacle(this_00,pObstacle);
   }
-  if (pFVar5 != (FTimer *)0x0) {
-    Timer::Stop(&pFVar5->m_timer);
-    uVar3 = Timer::GetMicros(&pFVar5->m_timer);
-    pFVar5->m_frameTime = pFVar5->m_frameTime + uVar3;
-    pFVar5->m_frameCount = pFVar5->m_frameCount + 1;
-    uVar4 = pFVar5->m_maxCallTime;
-    if (pFVar5->m_maxCallTime < uVar3) {
-      uVar4 = uVar3;
+  if (pFVar4 != (FTimer *)0x0) {
+    Timer::Stop(&pFVar4->m_timer);
+    uVar2 = Timer::GetMicros(&pFVar4->m_timer);
+    pFVar4->m_frameTime = pFVar4->m_frameTime + uVar2;
+    pFVar4->m_frameCount = pFVar4->m_frameCount + 1;
+    uVar3 = pFVar4->m_maxCallTime;
+    if (pFVar4->m_maxCallTime < uVar2) {
+      uVar3 = uVar2;
     }
-    pFVar5->m_maxCallTime = uVar4;
+    pFVar4->m_maxCallTime = uVar3;
   }
   return;
 }
@@ -473,7 +474,7 @@ bfx::CreateObstacleAsync
   Space *pSVar13;
   HandleProxy *this;
   Task *pTVar14;
-  ObstacleImpl *pOVar15;
+  ObstacleImpl *pTarget;
   
   pSVar13 = GetSpace(param_1);
   if (pSVar13 == (Space *)0x0) {
@@ -509,8 +510,8 @@ bfx::CreateObstacleAsync
         *(uint *)&this->m_refCount = *(uint *)&this->m_refCount & 0xc0000000;
         this->m_pTarget = (HandleTargetBase *)0x0;
       }
-      pOVar15 = CreateObstacleInternal(param_1,param_2,param_3,param_4,param_5);
-      HandleProxy::ConnectToTarget(this,(HandleTargetBase *)pOVar15);
+      pTarget = CreateObstacleInternal(param_1,param_2,param_3,param_4,param_5);
+      HandleProxy::ConnectToTarget(this,(HandleTargetBase *)pTarget);
       if (this != (HandleProxy *)0x0) {
         uVar2 = *(uint *)&this->m_refCount;
         *(uint *)&this->m_refCount = (uVar2 + 1 ^ uVar2) & 0xffffff ^ uVar2;
@@ -633,11 +634,11 @@ bfx::CreateObstacleAsync
   HandleProxy *this;
   Task *pTVar11;
   HandleProxy *pHVar12;
-  ObstacleImpl *pOVar13;
-  int iVar14;
-  longlong lVar15;
-  HandleTargetBase *pHVar16;
-  undefined8 uVar17;
+  ObstacleImpl *pTarget;
+  int iVar13;
+  longlong lVar14;
+  HandleTargetBase *pHVar15;
+  undefined8 uVar16;
   
   pSVar10 = GetSpace(param_1);
   if (pSVar10 == (Space *)0x0) {
@@ -672,8 +673,8 @@ bfx::CreateObstacleAsync
         *(uint *)&this->m_refCount = *(uint *)&this->m_refCount & 0xc0000000;
         this->m_pTarget = (HandleTargetBase *)0x0;
       }
-      pOVar13 = CreateObstacleInternal(param_1,param_2,param_3,param_4,param_5,param_6);
-      HandleProxy::ConnectToTarget(this,(HandleTargetBase *)pOVar13);
+      pTarget = CreateObstacleInternal(param_1,param_2,param_3,param_4,param_5,param_6);
+      HandleProxy::ConnectToTarget(this,(HandleTargetBase *)pTarget);
       if (this != (HandleProxy *)0x0) {
         uVar2 = *(uint *)&this->m_refCount;
         *(uint *)&this->m_refCount = (uVar2 + 1 ^ uVar2) & 0xffffff ^ uVar2;
@@ -731,12 +732,12 @@ bfx::CreateObstacleAsync
         SpaceHandle::SpaceHandle((SpaceHandle *)(pTVar11 + 1),param_1);
         pTVar11[1].m_pProxy = *(HandleProxy **)param_2;
         *(float *)&pTVar11[2]._padding_ = param_2->m_z;
-        uVar17 = *(undefined8 *)&param_3->m_y;
+        uVar16 = *(undefined8 *)&param_3->m_y;
         *(undefined8 *)((longlong)&pTVar11[2]._padding_ + 4) = *(undefined8 *)param_3;
-        *(undefined8 *)((longlong)&pTVar11[2].m_pProxy + 4) = uVar17;
+        *(undefined8 *)((longlong)&pTVar11[2].m_pProxy + 4) = uVar16;
         bVar8 = MEM_BFXPLANNER;
         pTVar11[3].m_pProxy = (HandleProxy *)0x0;
-        lVar15 = (longlong)param_5;
+        lVar14 = (longlong)param_5;
         pTVar11[4]._padding_ = 0;
         *(bfxMemTag *)&pTVar11[4].m_pProxy = bVar8 & __MEM_TAG_MAX;
         pHVar12 = *(HandleProxy **)&param_6->m_penaltyMult;
@@ -751,38 +752,38 @@ bfx::CreateObstacleAsync
                     ((Array<bfx::BoundaryPlane> *)&pTVar11[3].m_pProxy,param_5);
         }
         if (0 < param_5) {
-          iVar14 = (int)pTVar11[4]._padding_;
+          iVar13 = (int)pTVar11[4]._padding_;
           do {
             iVar1 = *(int *)((longlong)&pTVar11[4]._padding_ + 4);
-            if (iVar1 == iVar14) {
-              iVar14 = iVar1 * 2;
-              pHVar16 = *(HandleTargetBase **)&param_4->m_normal;
-              uVar17 = *(undefined8 *)&(param_4->m_normal).m_z;
+            if (iVar1 == iVar13) {
+              iVar13 = iVar1 * 2;
+              pHVar15 = *(HandleTargetBase **)&param_4->m_normal;
+              uVar16 = *(undefined8 *)&(param_4->m_normal).m_z;
               if (iVar1 == 0) {
-                iVar14 = 1;
+                iVar13 = 1;
               }
               Array<bfx::BoundaryPlane>::expand_cap
-                        ((Array<bfx::BoundaryPlane> *)&pTVar11[3].m_pProxy,iVar14);
+                        ((Array<bfx::BoundaryPlane> *)&pTVar11[3].m_pProxy,iVar13);
               pHVar12 = pTVar11[3].m_pProxy + (int)pTVar11[4]._padding_;
               if (pHVar12 != (HandleProxy *)0x0) {
 LAB_142a22d6b:
-                pHVar12->m_pTarget = pHVar16;
-                *(undefined8 *)&pHVar12->m_refCount = uVar17;
+                pHVar12->m_pTarget = pHVar15;
+                *(undefined8 *)&pHVar12->m_refCount = uVar16;
               }
             }
             else {
-              pHVar12 = pTVar11[3].m_pProxy + iVar14;
+              pHVar12 = pTVar11[3].m_pProxy + iVar13;
               if (pHVar12 != (HandleProxy *)0x0) {
-                pHVar16 = *(HandleTargetBase **)&param_4->m_normal;
-                uVar17 = *(undefined8 *)&(param_4->m_normal).m_z;
+                pHVar15 = *(HandleTargetBase **)&param_4->m_normal;
+                uVar16 = *(undefined8 *)&(param_4->m_normal).m_z;
                 goto LAB_142a22d6b;
               }
             }
             *(int *)&pTVar11[4]._padding_ = (int)pTVar11[4]._padding_ + 1;
             param_4 = param_4 + 1;
-            iVar14 = (int)pTVar11[4]._padding_;
-            lVar15 = lVar15 + -1;
-          } while (lVar15 != 0);
+            iVar13 = (int)pTVar11[4]._padding_;
+            lVar14 = lVar14 + -1;
+          } while (lVar14 != 0);
         }
       }
       plVar5 = *(longlong **)(lVar3 + 0x70);
@@ -813,27 +814,27 @@ LAB_142a22d6b:
 // global MEM_BFXPLANNER 1564a4da0 HighGlobal bfxMemTag (4)
 // ptradd PTRSUB 1564a4080 8 1
 
-void __cdecl bfx::DestroyObstacleAsync(ObstacleHandle *param_1)
+void __cdecl bfx::DestroyObstacleAsync(ObstacleHandle *obstacleHandle)
 
 {
   undefined8 *puVar1;
-  ObstacleImpl *pOVar2;
+  ObstacleImpl *pObstacle;
   MemoryManager *this;
-  longlong *plVar3;
-  char cVar4;
-  int iVar5;
+  longlong *plVar2;
+  char cVar3;
+  int iVar4;
   Task *this_00;
   
-  puVar1 = param_1->m_pProxy;
+  puVar1 = obstacleHandle->m_pProxy;
   if (puVar1 != (undefined8 *)0x0) {
-    iVar5 = (*(int *)(puVar1 + 1) << 4) >> 0x1c;
-    if (iVar5 == 2) {
-      pOVar2 = (ObstacleImpl *)*puVar1;
-      if (pOVar2 != (ObstacleImpl *)0x0) {
-        cVar4 = (**(code **)(**(longlong **)
-                               (*(longlong *)((longlong)param_1->m_pSpace + 0x10) + 0x70) + 0x30))()
-        ;
-        if (cVar4 != '\0') {
+    iVar4 = (*(int *)(puVar1 + 1) << 4) >> 0x1c;
+    if (iVar4 == 2) {
+      pObstacle = (ObstacleImpl *)*puVar1;
+      if (pObstacle != (ObstacleImpl *)0x0) {
+        cVar3 = (**(code **)(**(longlong **)
+                               (*(longlong *)((longlong)obstacleHandle->m_pSpace + 0x10) + 0x70) +
+                            0x30))();
+        if (cVar3 != '\0') {
           this = g_pCurInstance->m_pMemoryManager;
           if (this->m_debugFlags == 0) {
             this_00 = (Task *)(**(code **)*this->m_pCustomAllocator)(this->m_pCustomAllocator,0x10);
@@ -851,22 +852,22 @@ void __cdecl bfx::DestroyObstacleAsync(ObstacleHandle *param_1)
             }
           }
           else {
-            Task::Task(this_00,param_1->m_pProxy);
+            Task::Task(this_00,obstacleHandle->m_pProxy);
             this_00->_padding_ = (longlong)DestroyObstacleTask::vftable;
           }
-          plVar3 = *(longlong **)(*(longlong *)((longlong)param_1->m_pSpace + 0x10) + 0x70);
+          plVar2 = *(longlong **)(*(longlong *)((longlong)obstacleHandle->m_pSpace + 0x10) + 0x70);
                     /* WARNING: Could not recover jumptable at 0x000142a23b44. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-          (**(code **)(*plVar3 + 0x38))(plVar3,this_00);
+          (**(code **)(*plVar2 + 0x38))(plVar2,this_00);
           return;
         }
-        DestroyObstacleInternal(pOVar2);
+        DestroyObstacleInternal(pObstacle);
         return;
       }
     }
-    else if (iVar5 == 1) {
-      plVar3 = *(longlong **)(*(longlong *)((longlong)param_1->m_pSpace + 0x10) + 0x70);
-      (**(code **)(*plVar3 + 0x40))(plVar3,puVar1);
+    else if (iVar4 == 1) {
+      plVar2 = *(longlong **)(*(longlong *)((longlong)obstacleHandle->m_pSpace + 0x10) + 0x70);
+      (**(code **)(*plVar2 + 0x40))(plVar2,puVar1);
       if (puVar1 != (undefined8 *)0x0) {
         *(uint *)(puVar1 + 1) = *(uint *)(puVar1 + 1) & 0xf4ffffff;
         *(uint *)(puVar1 + 1) = *(uint *)(puVar1 + 1) | 0x4000000;
@@ -882,8 +883,7 @@ void __cdecl bfx::DestroyObstacleAsync(ObstacleHandle *param_1)
 // ptradd PTRSUB 1564a4080 8 1
 // ptradd PTRSUB 1564a4080 8 1
 
-void __thiscall
-bfx::Array<bfx::BoundaryPlane>::expand_cap(Array<bfx::BoundaryPlane> *this,int param_1)
+void __thiscall bfx::Array<bfx::BoundaryPlane>::expand_cap(Array<bfx::BoundaryPlane> *this,int size)
 
 {
   undefined8 *puVar1;
@@ -895,8 +895,8 @@ bfx::Array<bfx::BoundaryPlane>::expand_cap(Array<bfx::BoundaryPlane> *this,int p
   int iVar6;
   
   pBVar4 = MemoryManager::MallocWrapper
-                     (g_pCurInstance->m_pMemoryManager,(longlong)param_1 << 4,
-                      (uint)(byte)this->m_flags);
+                     (g_pCurInstance->m_pMemoryManager,(longlong)size << 4,(uint)(byte)this->m_flags
+                     );
   iVar6 = 0;
   pBVar5 = pBVar4;
   if (0 < this->m_size) {
@@ -927,7 +927,7 @@ bfx::Array<bfx::BoundaryPlane>::expand_cap(Array<bfx::BoundaryPlane> *this,int p
       this->m_flags = this->m_flags & 0xfffffeff;
     }
   }
-  this->m_cap = param_1;
+  this->m_cap = size;
   this->m_data = pBVar4;
   return;
 }
@@ -938,7 +938,7 @@ bfx::Array<bfx::BoundaryPlane>::expand_cap(Array<bfx::BoundaryPlane> *this,int p
 // global MEM_BFXPLANNER 1564a4da0 HighGlobal bfxMemTag (4)
 // ptradd PTRSUB 1564a4080 8 1
 
-void __cdecl bfx::DestroyObstacleAsyncDeprecated(Obstacle *param_1)
+void __cdecl bfx::DestroyObstacleAsyncDeprecated(Obstacle *pClientObstacle)
 
 {
   longlong lVar1;
@@ -948,12 +948,13 @@ void __cdecl bfx::DestroyObstacleAsyncDeprecated(Obstacle *param_1)
   Task *this_00;
   Handle<bfx::ObstacleImpl> local_res8;
   
-  if (param_1 != (Obstacle *)0x0) {
-    lVar1 = *(longlong *)(*(longlong *)(*(longlong *)(param_1 + 0x10) + 0x10) + 8);
+  if (pClientObstacle != (Obstacle *)0x0) {
+    lVar1 = *(longlong *)(*(longlong *)(*(longlong *)(pClientObstacle + 0x10) + 0x10) + 8);
     cVar3 = (**(code **)(**(longlong **)(lVar1 + 0x70) + 0x30))();
     if (cVar3 != '\0') {
-      if (*(longlong *)(param_1 + 8) == 0) {
-        Handle<bfx::ObstacleImpl>::Handle<bfx::ObstacleImpl>(&local_res8,(ObstacleImpl *)param_1);
+      if (*(longlong *)(pClientObstacle + 8) == 0) {
+        Handle<bfx::ObstacleImpl>::Handle<bfx::ObstacleImpl>
+                  (&local_res8,(ObstacleImpl *)pClientObstacle);
         if (local_res8.m_pProxy != (HandleProxy *)0x0) {
           HandleProxy::DisconnectFromHandle(local_res8.m_pProxy);
         }
@@ -975,7 +976,7 @@ void __cdecl bfx::DestroyObstacleAsyncDeprecated(Obstacle *param_1)
         }
       }
       else {
-        Task::Task(this_00,*(HandleProxy **)(param_1 + 8));
+        Task::Task(this_00,*(HandleProxy **)(pClientObstacle + 8));
         this_00->_padding_ = (longlong)DestroyObstacleTask::vftable;
       }
       plVar2 = *(longlong **)(lVar1 + 0x70);
@@ -984,7 +985,7 @@ void __cdecl bfx::DestroyObstacleAsyncDeprecated(Obstacle *param_1)
       (**(code **)(*plVar2 + 0x38))(plVar2,this_00);
       return;
     }
-    DestroyObstacleInternal((ObstacleImpl *)param_1);
+    DestroyObstacleInternal((ObstacleImpl *)pClientObstacle);
   }
   return;
 }
@@ -992,24 +993,24 @@ void __cdecl bfx::DestroyObstacleAsyncDeprecated(Obstacle *param_1)
 
 // 142A24B70  shrink  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:375)
 
-void __thiscall bfx::Array<bfx::BoundaryPlane>::shrink(Array<bfx::BoundaryPlane> *this,int param_1)
+void __thiscall bfx::Array<bfx::BoundaryPlane>::shrink(Array<bfx::BoundaryPlane> *this,int size)
 
 {
-  this->m_size = param_1;
+  this->m_size = size;
   return;
 }
 
 
 // 142A239E0  DestroyObstacle  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxplannermcore.cpp:396)
 
-void __cdecl bfx::DestroyObstacle(ObstacleHandle *param_1)
+void __cdecl bfx::DestroyObstacle(ObstacleHandle *obstacleHandle)
 
 {
   undefined8 *puVar1;
   longlong *plVar2;
   int iVar3;
   
-  puVar1 = param_1->m_pProxy;
+  puVar1 = obstacleHandle->m_pProxy;
   if (puVar1 != (undefined8 *)0x0) {
     iVar3 = (*(int *)(puVar1 + 1) << 4) >> 0x1c;
     if (iVar3 == 2) {
@@ -1017,7 +1018,7 @@ void __cdecl bfx::DestroyObstacle(ObstacleHandle *param_1)
       return;
     }
     if (iVar3 == 1) {
-      plVar2 = *(longlong **)(*(longlong *)((longlong)param_1->m_pSpace + 0x10) + 0x70);
+      plVar2 = *(longlong **)(*(longlong *)((longlong)obstacleHandle->m_pSpace + 0x10) + 0x70);
       (**(code **)(*plVar2 + 0x40))(plVar2,puVar1);
       if (puVar1 != (undefined8 *)0x0) {
         *(uint *)(puVar1 + 1) = *(uint *)(puVar1 + 1) & 0xf4ffffff;
@@ -1107,8 +1108,8 @@ bfx::Array<bfx::BoundaryPlane>::~Array<bfx::BoundaryPlane>(Array<bfx::BoundaryPl
 
 PolylinePathRCPtr __cdecl
 bfx::CreatePolylinePathAsync
-          (SpaceHandle *param_1,Vector3 *param_2,Vector3 *param_3,uint param_4,PathSpec *param_5,
-          PathCreationOptions *param_6)
+          (SpaceHandle *spaceHandle,Vector3 *startPos,Vector3 *goalPos,uint layer,PathSpec *pathSpec
+          ,PathCreationOptions *options)
 
 {
   uint uVar1;
@@ -1120,60 +1121,60 @@ bfx::CreatePolylinePathAsync
   longlong lVar7;
   char cVar8;
   Space *pSVar9;
-  HandleProxy *pHVar10;
-  Task *pTVar11;
+  HandleProxy *pProxy;
+  Task *pTVar10;
   undefined4 in_register_0000008c;
-  Vector3 *pVVar12;
+  Vector3 *iGoalPos;
   PathCreationOptions *in_stack_00000038;
   PolylinePathRCPtr local_38 [2];
   
-  pVVar12 = (Vector3 *)CONCAT44(in_register_0000008c,param_4);
-  pSVar9 = GetSpace((SpaceHandle *)param_2);
+  iGoalPos = (Vector3 *)CONCAT44(in_register_0000008c,layer);
+  pSVar9 = GetSpace((SpaceHandle *)startPos);
   if (pSVar9 == (Space *)0x0) {
-    CreatePolylinePathRCPtr((PolylinePath *)param_1);
-    return (PolylinePathRCPtr)param_1;
+    CreatePolylinePathRCPtr((PolylinePath *)spaceHandle);
+    return (PolylinePathRCPtr)spaceHandle;
   }
   lVar2 = *(longlong *)((longlong)(pSVar9->m_components).m_data[1][2] + 8);
   cVar8 = (**(code **)(**(longlong **)(lVar2 + 0x70) + 0x30))();
   if (cVar8 == '\0') {
     CreatePolylinePath_Internal
-              ((SpaceHandle *)param_2,param_3,pVVar12,(uint)param_5,(PathSpec *)param_6,
+              ((SpaceHandle *)startPos,goalPos,iGoalPos,(uint)pathSpec,(PathSpec *)options,
                in_stack_00000038);
-    CreatePolylinePathRCPtr((PolylinePath *)param_1);
+    CreatePolylinePathRCPtr((PolylinePath *)spaceHandle);
   }
   else {
     pMVar3 = g_pCurInstance->m_pMemoryManager;
     if (pMVar3->m_debugFlags == 0) {
-      pHVar10 = (HandleProxy *)
-                (**(code **)*pMVar3->m_pCustomAllocator)(pMVar3->m_pCustomAllocator,0x10);
+      pProxy = (HandleProxy *)
+               (**(code **)*pMVar3->m_pCustomAllocator)(pMVar3->m_pCustomAllocator,0x10);
     }
     else {
-      pHVar10 = MemoryManager::Malloc(pMVar3,0x10,MEM_BFXSYSTEM,8);
+      pProxy = MemoryManager::Malloc(pMVar3,0x10,MEM_BFXSYSTEM,8);
     }
-    if (pHVar10 == (HandleProxy *)0x0) {
+    if (pProxy == (HandleProxy *)0x0) {
       if (pMVar3->m_pOutOfMemCB == (_func___cdecl_void *)0x0) {
         OutOfMemoryCrash();
-        pHVar10 = (HandleProxy *)0x0;
+        pProxy = (HandleProxy *)0x0;
       }
       else {
         (*pMVar3->m_pOutOfMemCB)();
-        pHVar10 = (HandleProxy *)0x0;
+        pProxy = (HandleProxy *)0x0;
       }
     }
     else {
-      *(uint *)&pHVar10->m_refCount = *(uint *)&pHVar10->m_refCount & 0xd0000000;
-      *(uint *)&pHVar10->m_refCount = *(uint *)&pHVar10->m_refCount | 0x10000000;
-      pHVar10->m_pTarget = (HandleTargetBase *)0x0;
+      *(uint *)&pProxy->m_refCount = *(uint *)&pProxy->m_refCount & 0xd0000000;
+      *(uint *)&pProxy->m_refCount = *(uint *)&pProxy->m_refCount | 0x10000000;
+      pProxy->m_pTarget = (HandleTargetBase *)0x0;
     }
     pMVar3 = g_pCurInstance->m_pMemoryManager;
     if (pMVar3->m_debugFlags == 0) {
-      pTVar11 = (Task *)(**(code **)*pMVar3->m_pCustomAllocator)(pMVar3->m_pCustomAllocator,0xb0);
+      pTVar10 = (Task *)(**(code **)*pMVar3->m_pCustomAllocator)(pMVar3->m_pCustomAllocator,0xb0);
     }
     else {
-      pTVar11 = MemoryManager::Malloc(pMVar3,0xb0,MEM_BFXPLANNER,8);
+      pTVar10 = MemoryManager::Malloc(pMVar3,0xb0,MEM_BFXPLANNER,8);
     }
-    if (pTVar11 == (Task *)0x0) {
-      pTVar11 = (Task *)0x0;
+    if (pTVar10 == (Task *)0x0) {
+      pTVar10 = (Task *)0x0;
       if (pMVar3->m_pOutOfMemCB == (_func___cdecl_void *)0x0) {
         OutOfMemoryCrash();
       }
@@ -1182,51 +1183,51 @@ bfx::CreatePolylinePathAsync
       }
     }
     else {
-      Task::Task(pTVar11,pHVar10);
-      pTVar11->_padding_ = (longlong)CreatePolylinePathTask::vftable;
-      SpaceHandle::SpaceHandle((SpaceHandle *)(pTVar11 + 1),(SpaceHandle *)param_2);
-      *(undefined4 *)&pTVar11[1].m_pProxy = 0;
-      AreaHandle::AreaHandle((AreaHandle *)((longlong)&pTVar11[1].m_pProxy + 4));
-      *(undefined8 *)((longlong)&pTVar11[2].m_pProxy + 4) = *(undefined8 *)param_3;
-      *(float *)((longlong)&pTVar11[3]._padding_ + 4) = param_3->m_z;
-      AreaHandle::AreaHandle((AreaHandle *)&pTVar11[3].m_pProxy);
-      pTVar11[4].m_pProxy = *(HandleProxy **)pVVar12;
-      *(float *)&pTVar11[5]._padding_ = pVVar12->m_z;
-      *(uint *)((longlong)&pTVar11[5]._padding_ + 4) = (uint)param_5;
-      lVar5 = *(longlong *)&param_6[2].m_forceFirstPosOntoNavGraph;
-      pHVar6 = *(HandleProxy **)&param_6[5].m_performAdditionalSmoothing;
-      lVar7 = *(longlong *)(param_6 + 8);
-      pTVar11[5].m_pProxy = *(HandleProxy **)param_6;
-      pTVar11[6]._padding_ = lVar5;
-      pTVar11[6].m_pProxy = pHVar6;
-      pTVar11[7]._padding_ = lVar7;
-      lVar5 = *(longlong *)&param_6[0xd].m_performAdditionalSmoothing;
-      pHVar6 = *(HandleProxy **)(param_6 + 0x10);
-      lVar7 = *(longlong *)&param_6[0x12].m_forceFirstPosOntoNavGraph;
-      pTVar11[7].m_pProxy = *(HandleProxy **)&param_6[10].m_forceFirstPosOntoNavGraph;
-      pTVar11[8]._padding_ = lVar5;
-      pTVar11[8].m_pProxy = pHVar6;
-      pTVar11[9]._padding_ = lVar7;
-      lVar5 = *(longlong *)(param_6 + 0x18);
-      pTVar11[9].m_pProxy = *(HandleProxy **)&param_6[0x15].m_performAdditionalSmoothing;
-      pTVar11[10]._padding_ = lVar5;
-      *(undefined2 *)&pTVar11[10].m_pProxy = *(undefined2 *)in_stack_00000038;
-      *(bool *)((longlong)&pTVar11[10].m_pProxy + 2) =
+      Task::Task(pTVar10,pProxy);
+      pTVar10->_padding_ = (longlong)CreatePolylinePathTask::vftable;
+      SpaceHandle::SpaceHandle((SpaceHandle *)(pTVar10 + 1),(SpaceHandle *)startPos);
+      *(undefined4 *)&pTVar10[1].m_pProxy = 0;
+      AreaHandle::AreaHandle((AreaHandle *)((longlong)&pTVar10[1].m_pProxy + 4));
+      *(undefined8 *)((longlong)&pTVar10[2].m_pProxy + 4) = *(undefined8 *)goalPos;
+      *(float *)((longlong)&pTVar10[3]._padding_ + 4) = goalPos->m_z;
+      AreaHandle::AreaHandle((AreaHandle *)&pTVar10[3].m_pProxy);
+      pTVar10[4].m_pProxy = *(HandleProxy **)iGoalPos;
+      *(float *)&pTVar10[5]._padding_ = iGoalPos->m_z;
+      *(uint *)((longlong)&pTVar10[5]._padding_ + 4) = (uint)pathSpec;
+      lVar5 = *(longlong *)&options[2].m_forceFirstPosOntoNavGraph;
+      pHVar6 = *(HandleProxy **)&options[5].m_performAdditionalSmoothing;
+      lVar7 = *(longlong *)(options + 8);
+      pTVar10[5].m_pProxy = *(HandleProxy **)options;
+      pTVar10[6]._padding_ = lVar5;
+      pTVar10[6].m_pProxy = pHVar6;
+      pTVar10[7]._padding_ = lVar7;
+      lVar5 = *(longlong *)&options[0xd].m_performAdditionalSmoothing;
+      pHVar6 = *(HandleProxy **)(options + 0x10);
+      lVar7 = *(longlong *)&options[0x12].m_forceFirstPosOntoNavGraph;
+      pTVar10[7].m_pProxy = *(HandleProxy **)&options[10].m_forceFirstPosOntoNavGraph;
+      pTVar10[8]._padding_ = lVar5;
+      pTVar10[8].m_pProxy = pHVar6;
+      pTVar10[9]._padding_ = lVar7;
+      lVar5 = *(longlong *)(options + 0x18);
+      pTVar10[9].m_pProxy = *(HandleProxy **)&options[0x15].m_performAdditionalSmoothing;
+      pTVar10[10]._padding_ = lVar5;
+      *(undefined2 *)&pTVar10[10].m_pProxy = *(undefined2 *)in_stack_00000038;
+      *(bool *)((longlong)&pTVar10[10].m_pProxy + 2) =
            in_stack_00000038->m_forceFirstPosOntoNavGraph;
     }
     plVar4 = *(longlong **)(lVar2 + 0x70);
-    (**(code **)(*plVar4 + 0x38))(plVar4,pTVar11);
-    if (pHVar10 != (HandleProxy *)0x0) {
-      uVar1 = *(uint *)&pHVar10->m_refCount;
-      *(uint *)&pHVar10->m_refCount = (uVar1 + 1 ^ uVar1) & 0xffffff ^ uVar1;
+    (**(code **)(*plVar4 + 0x38))(plVar4,pTVar10);
+    if (pProxy != (HandleProxy *)0x0) {
+      uVar1 = *(uint *)&pProxy->m_refCount;
+      *(uint *)&pProxy->m_refCount = (uVar1 + 1 ^ uVar1) & 0xffffff ^ uVar1;
     }
-    local_38[0].m_pProxy = pHVar10;
-    PolylinePathRCPtr::PolylinePathRCPtr((PolylinePathRCPtr *)param_1,local_38);
+    local_38[0].m_pProxy = pProxy;
+    PolylinePathRCPtr::PolylinePathRCPtr((PolylinePathRCPtr *)spaceHandle,local_38);
     if (local_38[0].m_pProxy != (HandleProxy *)0x0) {
       HandleProxy::DisconnectFromHandle(local_38[0].m_pProxy);
     }
   }
-  return (PolylinePathRCPtr)param_1;
+  return (PolylinePathRCPtr)spaceHandle;
 }
 
 
@@ -1239,8 +1240,8 @@ bfx::CreatePolylinePathAsync
 
 PolylinePathRCPtr __cdecl
 bfx::CreatePolylinePathAsync
-          (AreaHandle *param_1,Vector3 *param_2,Vector3 *param_3,PathSpec *param_4,
-          PathCreationOptions *param_5)
+          (AreaHandle *startArea,Vector3 *startPos,Vector3 *goalPos,PathSpec *pathSpec,
+          PathCreationOptions *options)
 
 {
   uint uVar1;
@@ -1252,57 +1253,57 @@ bfx::CreatePolylinePathAsync
   longlong lVar7;
   char cVar8;
   Space *pSVar9;
-  HandleProxy *pHVar10;
-  Task *pTVar11;
+  HandleProxy *pProxy;
+  Task *pTVar10;
   PathCreationOptions *in_stack_00000030;
   PolylinePathRCPtr local_38 [2];
   
-  pSVar9 = GetSpace((AreaHandle *)param_2);
+  pSVar9 = GetSpace((AreaHandle *)startPos);
   if (pSVar9 == (Space *)0x0) {
-    CreatePolylinePathRCPtr((PolylinePath *)param_1);
-    return (PolylinePathRCPtr)param_1;
+    CreatePolylinePathRCPtr((PolylinePath *)startArea);
+    return (PolylinePathRCPtr)startArea;
   }
   lVar2 = *(longlong *)((longlong)(pSVar9->m_components).m_data[1][2] + 8);
   cVar8 = (**(code **)(**(longlong **)(lVar2 + 0x70) + 0x30))();
   if (cVar8 == '\0') {
     CreatePolylinePath_Internal
-              ((AreaHandle *)param_2,param_3,(Vector3 *)param_4,(PathSpec *)param_5,
+              ((AreaHandle *)startPos,goalPos,(Vector3 *)pathSpec,(PathSpec *)options,
                in_stack_00000030);
-    CreatePolylinePathRCPtr((PolylinePath *)param_1);
+    CreatePolylinePathRCPtr((PolylinePath *)startArea);
   }
   else {
     pMVar3 = g_pCurInstance->m_pMemoryManager;
     if (pMVar3->m_debugFlags == 0) {
-      pHVar10 = (HandleProxy *)
-                (**(code **)*pMVar3->m_pCustomAllocator)(pMVar3->m_pCustomAllocator,0x10);
+      pProxy = (HandleProxy *)
+               (**(code **)*pMVar3->m_pCustomAllocator)(pMVar3->m_pCustomAllocator,0x10);
     }
     else {
-      pHVar10 = MemoryManager::Malloc(pMVar3,0x10,MEM_BFXSYSTEM,8);
+      pProxy = MemoryManager::Malloc(pMVar3,0x10,MEM_BFXSYSTEM,8);
     }
-    if (pHVar10 == (HandleProxy *)0x0) {
+    if (pProxy == (HandleProxy *)0x0) {
       if (pMVar3->m_pOutOfMemCB == (_func___cdecl_void *)0x0) {
         OutOfMemoryCrash();
-        pHVar10 = (HandleProxy *)0x0;
+        pProxy = (HandleProxy *)0x0;
       }
       else {
         (*pMVar3->m_pOutOfMemCB)();
-        pHVar10 = (HandleProxy *)0x0;
+        pProxy = (HandleProxy *)0x0;
       }
     }
     else {
-      *(uint *)&pHVar10->m_refCount = *(uint *)&pHVar10->m_refCount & 0xd0000000;
-      *(uint *)&pHVar10->m_refCount = *(uint *)&pHVar10->m_refCount | 0x10000000;
-      pHVar10->m_pTarget = (HandleTargetBase *)0x0;
+      *(uint *)&pProxy->m_refCount = *(uint *)&pProxy->m_refCount & 0xd0000000;
+      *(uint *)&pProxy->m_refCount = *(uint *)&pProxy->m_refCount | 0x10000000;
+      pProxy->m_pTarget = (HandleTargetBase *)0x0;
     }
     pMVar3 = g_pCurInstance->m_pMemoryManager;
     if (pMVar3->m_debugFlags == 0) {
-      pTVar11 = (Task *)(**(code **)*pMVar3->m_pCustomAllocator)(pMVar3->m_pCustomAllocator,0xb0);
+      pTVar10 = (Task *)(**(code **)*pMVar3->m_pCustomAllocator)(pMVar3->m_pCustomAllocator,0xb0);
     }
     else {
-      pTVar11 = MemoryManager::Malloc(pMVar3,0xb0,MEM_BFXPLANNER,8);
+      pTVar10 = MemoryManager::Malloc(pMVar3,0xb0,MEM_BFXPLANNER,8);
     }
-    if (pTVar11 == (Task *)0x0) {
-      pTVar11 = (Task *)0x0;
+    if (pTVar10 == (Task *)0x0) {
+      pTVar10 = (Task *)0x0;
       if (pMVar3->m_pOutOfMemCB == (_func___cdecl_void *)0x0) {
         OutOfMemoryCrash();
       }
@@ -1311,51 +1312,51 @@ bfx::CreatePolylinePathAsync
       }
     }
     else {
-      Task::Task(pTVar11,pHVar10);
-      pTVar11->_padding_ = (longlong)CreatePolylinePathTask::vftable;
-      SpaceHandle::SpaceHandle((SpaceHandle *)(pTVar11 + 1));
-      *(undefined4 *)&pTVar11[1].m_pProxy = 1;
+      Task::Task(pTVar10,pProxy);
+      pTVar10->_padding_ = (longlong)CreatePolylinePathTask::vftable;
+      SpaceHandle::SpaceHandle((SpaceHandle *)(pTVar10 + 1));
+      *(undefined4 *)&pTVar10[1].m_pProxy = 1;
       AreaHandle::AreaHandle
-                ((AreaHandle *)((longlong)&pTVar11[1].m_pProxy + 4),(AreaHandle *)param_2);
-      *(undefined8 *)((longlong)&pTVar11[2].m_pProxy + 4) = *(undefined8 *)param_3;
-      *(float *)((longlong)&pTVar11[3]._padding_ + 4) = param_3->m_z;
-      AreaHandle::AreaHandle((AreaHandle *)&pTVar11[3].m_pProxy);
-      pTVar11[4].m_pProxy = *(HandleProxy **)param_4;
-      *(uint *)&pTVar11[5]._padding_ = param_4->m_areaUsageFlags;
-      lVar5 = *(longlong *)&param_5[2].m_forceFirstPosOntoNavGraph;
-      pHVar6 = *(HandleProxy **)&param_5[5].m_performAdditionalSmoothing;
-      lVar7 = *(longlong *)(param_5 + 8);
-      pTVar11[5].m_pProxy = *(HandleProxy **)param_5;
-      pTVar11[6]._padding_ = lVar5;
-      pTVar11[6].m_pProxy = pHVar6;
-      pTVar11[7]._padding_ = lVar7;
-      lVar5 = *(longlong *)&param_5[0xd].m_performAdditionalSmoothing;
-      pHVar6 = *(HandleProxy **)(param_5 + 0x10);
-      lVar7 = *(longlong *)&param_5[0x12].m_forceFirstPosOntoNavGraph;
-      pTVar11[7].m_pProxy = *(HandleProxy **)&param_5[10].m_forceFirstPosOntoNavGraph;
-      pTVar11[8]._padding_ = lVar5;
-      pTVar11[8].m_pProxy = pHVar6;
-      pTVar11[9]._padding_ = lVar7;
-      lVar5 = *(longlong *)(param_5 + 0x18);
-      pTVar11[9].m_pProxy = *(HandleProxy **)&param_5[0x15].m_performAdditionalSmoothing;
-      pTVar11[10]._padding_ = lVar5;
-      *(undefined2 *)&pTVar11[10].m_pProxy = *(undefined2 *)in_stack_00000030;
-      *(bool *)((longlong)&pTVar11[10].m_pProxy + 2) =
+                ((AreaHandle *)((longlong)&pTVar10[1].m_pProxy + 4),(AreaHandle *)startPos);
+      *(undefined8 *)((longlong)&pTVar10[2].m_pProxy + 4) = *(undefined8 *)goalPos;
+      *(float *)((longlong)&pTVar10[3]._padding_ + 4) = goalPos->m_z;
+      AreaHandle::AreaHandle((AreaHandle *)&pTVar10[3].m_pProxy);
+      pTVar10[4].m_pProxy = *(HandleProxy **)pathSpec;
+      *(uint *)&pTVar10[5]._padding_ = pathSpec->m_areaUsageFlags;
+      lVar5 = *(longlong *)&options[2].m_forceFirstPosOntoNavGraph;
+      pHVar6 = *(HandleProxy **)&options[5].m_performAdditionalSmoothing;
+      lVar7 = *(longlong *)(options + 8);
+      pTVar10[5].m_pProxy = *(HandleProxy **)options;
+      pTVar10[6]._padding_ = lVar5;
+      pTVar10[6].m_pProxy = pHVar6;
+      pTVar10[7]._padding_ = lVar7;
+      lVar5 = *(longlong *)&options[0xd].m_performAdditionalSmoothing;
+      pHVar6 = *(HandleProxy **)(options + 0x10);
+      lVar7 = *(longlong *)&options[0x12].m_forceFirstPosOntoNavGraph;
+      pTVar10[7].m_pProxy = *(HandleProxy **)&options[10].m_forceFirstPosOntoNavGraph;
+      pTVar10[8]._padding_ = lVar5;
+      pTVar10[8].m_pProxy = pHVar6;
+      pTVar10[9]._padding_ = lVar7;
+      lVar5 = *(longlong *)(options + 0x18);
+      pTVar10[9].m_pProxy = *(HandleProxy **)&options[0x15].m_performAdditionalSmoothing;
+      pTVar10[10]._padding_ = lVar5;
+      *(undefined2 *)&pTVar10[10].m_pProxy = *(undefined2 *)in_stack_00000030;
+      *(bool *)((longlong)&pTVar10[10].m_pProxy + 2) =
            in_stack_00000030->m_forceFirstPosOntoNavGraph;
     }
     plVar4 = *(longlong **)(lVar2 + 0x70);
-    (**(code **)(*plVar4 + 0x38))(plVar4,pTVar11);
-    if (pHVar10 != (HandleProxy *)0x0) {
-      uVar1 = *(uint *)&pHVar10->m_refCount;
-      *(uint *)&pHVar10->m_refCount = (uVar1 + 1 ^ uVar1) & 0xffffff ^ uVar1;
+    (**(code **)(*plVar4 + 0x38))(plVar4,pTVar10);
+    if (pProxy != (HandleProxy *)0x0) {
+      uVar1 = *(uint *)&pProxy->m_refCount;
+      *(uint *)&pProxy->m_refCount = (uVar1 + 1 ^ uVar1) & 0xffffff ^ uVar1;
     }
-    local_38[0].m_pProxy = pHVar10;
-    PolylinePathRCPtr::PolylinePathRCPtr((PolylinePathRCPtr *)param_1,local_38);
+    local_38[0].m_pProxy = pProxy;
+    PolylinePathRCPtr::PolylinePathRCPtr((PolylinePathRCPtr *)startArea,local_38);
     if (local_38[0].m_pProxy != (HandleProxy *)0x0) {
       HandleProxy::DisconnectFromHandle(local_38[0].m_pProxy);
     }
   }
-  return (PolylinePathRCPtr)param_1;
+  return (PolylinePathRCPtr)startArea;
 }
 
 
@@ -1368,8 +1369,8 @@ bfx::CreatePolylinePathAsync
 
 PolylinePathRCPtr __cdecl
 bfx::CreatePolylinePathAsync
-          (AreaHandle *param_1,Vector3 *param_2,AreaHandle *param_3,Vector3 *param_4,
-          PathSpec *param_5,PathCreationOptions *param_6)
+          (AreaHandle *startArea,Vector3 *startPos,AreaHandle *goalArea,Vector3 *goalPos,
+          PathSpec *pathSpec,PathCreationOptions *options)
 
 {
   uint uVar1;
@@ -1381,57 +1382,57 @@ bfx::CreatePolylinePathAsync
   longlong lVar7;
   char cVar8;
   Space *pSVar9;
-  HandleProxy *pHVar10;
-  Task *pTVar11;
+  HandleProxy *pProxy;
+  Task *pTVar10;
   PathCreationOptions *in_stack_00000038;
   PolylinePathRCPtr local_38 [2];
   
-  pSVar9 = GetSpace((AreaHandle *)param_2);
+  pSVar9 = GetSpace((AreaHandle *)startPos);
   if (pSVar9 == (Space *)0x0) {
-    CreatePolylinePathRCPtr((PolylinePath *)param_1);
-    return (PolylinePathRCPtr)param_1;
+    CreatePolylinePathRCPtr((PolylinePath *)startArea);
+    return (PolylinePathRCPtr)startArea;
   }
   lVar2 = *(longlong *)((longlong)(pSVar9->m_components).m_data[1][2] + 8);
   cVar8 = (**(code **)(**(longlong **)(lVar2 + 0x70) + 0x30))();
   if (cVar8 == '\0') {
     CreatePolylinePath_Internal
-              ((AreaHandle *)param_2,(Vector3 *)param_3,(AreaHandle *)param_4,(Vector3 *)param_5,
-               (PathSpec *)param_6,in_stack_00000038);
-    CreatePolylinePathRCPtr((PolylinePath *)param_1);
+              ((AreaHandle *)startPos,(Vector3 *)goalArea,(AreaHandle *)goalPos,(Vector3 *)pathSpec,
+               (PathSpec *)options,in_stack_00000038);
+    CreatePolylinePathRCPtr((PolylinePath *)startArea);
   }
   else {
     pMVar3 = g_pCurInstance->m_pMemoryManager;
     if (pMVar3->m_debugFlags == 0) {
-      pHVar10 = (HandleProxy *)
-                (**(code **)*pMVar3->m_pCustomAllocator)(pMVar3->m_pCustomAllocator,0x10);
+      pProxy = (HandleProxy *)
+               (**(code **)*pMVar3->m_pCustomAllocator)(pMVar3->m_pCustomAllocator,0x10);
     }
     else {
-      pHVar10 = MemoryManager::Malloc(pMVar3,0x10,MEM_BFXSYSTEM,8);
+      pProxy = MemoryManager::Malloc(pMVar3,0x10,MEM_BFXSYSTEM,8);
     }
-    if (pHVar10 == (HandleProxy *)0x0) {
+    if (pProxy == (HandleProxy *)0x0) {
       if (pMVar3->m_pOutOfMemCB == (_func___cdecl_void *)0x0) {
         OutOfMemoryCrash();
-        pHVar10 = (HandleProxy *)0x0;
+        pProxy = (HandleProxy *)0x0;
       }
       else {
         (*pMVar3->m_pOutOfMemCB)();
-        pHVar10 = (HandleProxy *)0x0;
+        pProxy = (HandleProxy *)0x0;
       }
     }
     else {
-      *(uint *)&pHVar10->m_refCount = *(uint *)&pHVar10->m_refCount & 0xd0000000;
-      *(uint *)&pHVar10->m_refCount = *(uint *)&pHVar10->m_refCount | 0x10000000;
-      pHVar10->m_pTarget = (HandleTargetBase *)0x0;
+      *(uint *)&pProxy->m_refCount = *(uint *)&pProxy->m_refCount & 0xd0000000;
+      *(uint *)&pProxy->m_refCount = *(uint *)&pProxy->m_refCount | 0x10000000;
+      pProxy->m_pTarget = (HandleTargetBase *)0x0;
     }
     pMVar3 = g_pCurInstance->m_pMemoryManager;
     if (pMVar3->m_debugFlags == 0) {
-      pTVar11 = (Task *)(**(code **)*pMVar3->m_pCustomAllocator)(pMVar3->m_pCustomAllocator,0xb0);
+      pTVar10 = (Task *)(**(code **)*pMVar3->m_pCustomAllocator)(pMVar3->m_pCustomAllocator,0xb0);
     }
     else {
-      pTVar11 = MemoryManager::Malloc(pMVar3,0xb0,MEM_BFXPLANNER,8);
+      pTVar10 = MemoryManager::Malloc(pMVar3,0xb0,MEM_BFXPLANNER,8);
     }
-    if (pTVar11 == (Task *)0x0) {
-      pTVar11 = (Task *)0x0;
+    if (pTVar10 == (Task *)0x0) {
+      pTVar10 = (Task *)0x0;
       if (pMVar3->m_pOutOfMemCB == (_func___cdecl_void *)0x0) {
         OutOfMemoryCrash();
       }
@@ -1440,58 +1441,58 @@ bfx::CreatePolylinePathAsync
       }
     }
     else {
-      Task::Task(pTVar11,pHVar10);
-      pTVar11->_padding_ = (longlong)CreatePolylinePathTask::vftable;
-      SpaceHandle::SpaceHandle((SpaceHandle *)(pTVar11 + 1));
-      *(undefined4 *)&pTVar11[1].m_pProxy = 2;
+      Task::Task(pTVar10,pProxy);
+      pTVar10->_padding_ = (longlong)CreatePolylinePathTask::vftable;
+      SpaceHandle::SpaceHandle((SpaceHandle *)(pTVar10 + 1));
+      *(undefined4 *)&pTVar10[1].m_pProxy = 2;
       AreaHandle::AreaHandle
-                ((AreaHandle *)((longlong)&pTVar11[1].m_pProxy + 4),(AreaHandle *)param_2);
-      *(void **)((longlong)&pTVar11[2].m_pProxy + 4) = param_3->m_handleImpl;
-      *(undefined4 *)((longlong)&pTVar11[3]._padding_ + 4) = *(undefined4 *)&param_3->m_pSpace;
-      AreaHandle::AreaHandle((AreaHandle *)&pTVar11[3].m_pProxy,(AreaHandle *)param_4);
-      pTVar11[4].m_pProxy = *(HandleProxy **)param_5;
-      *(uint *)&pTVar11[5]._padding_ = param_5->m_areaUsageFlags;
-      lVar5 = *(longlong *)&param_6[2].m_forceFirstPosOntoNavGraph;
-      pHVar6 = *(HandleProxy **)&param_6[5].m_performAdditionalSmoothing;
-      lVar7 = *(longlong *)(param_6 + 8);
-      pTVar11[5].m_pProxy = *(HandleProxy **)param_6;
-      pTVar11[6]._padding_ = lVar5;
-      pTVar11[6].m_pProxy = pHVar6;
-      pTVar11[7]._padding_ = lVar7;
-      lVar5 = *(longlong *)&param_6[0xd].m_performAdditionalSmoothing;
-      pHVar6 = *(HandleProxy **)(param_6 + 0x10);
-      lVar7 = *(longlong *)&param_6[0x12].m_forceFirstPosOntoNavGraph;
-      pTVar11[7].m_pProxy = *(HandleProxy **)&param_6[10].m_forceFirstPosOntoNavGraph;
-      pTVar11[8]._padding_ = lVar5;
-      pTVar11[8].m_pProxy = pHVar6;
-      pTVar11[9]._padding_ = lVar7;
-      lVar5 = *(longlong *)(param_6 + 0x18);
-      pTVar11[9].m_pProxy = *(HandleProxy **)&param_6[0x15].m_performAdditionalSmoothing;
-      pTVar11[10]._padding_ = lVar5;
-      *(undefined2 *)&pTVar11[10].m_pProxy = *(undefined2 *)in_stack_00000038;
-      *(bool *)((longlong)&pTVar11[10].m_pProxy + 2) =
+                ((AreaHandle *)((longlong)&pTVar10[1].m_pProxy + 4),(AreaHandle *)startPos);
+      *(void **)((longlong)&pTVar10[2].m_pProxy + 4) = goalArea->m_handleImpl;
+      *(undefined4 *)((longlong)&pTVar10[3]._padding_ + 4) = *(undefined4 *)&goalArea->m_pSpace;
+      AreaHandle::AreaHandle((AreaHandle *)&pTVar10[3].m_pProxy,(AreaHandle *)goalPos);
+      pTVar10[4].m_pProxy = *(HandleProxy **)pathSpec;
+      *(uint *)&pTVar10[5]._padding_ = pathSpec->m_areaUsageFlags;
+      lVar5 = *(longlong *)&options[2].m_forceFirstPosOntoNavGraph;
+      pHVar6 = *(HandleProxy **)&options[5].m_performAdditionalSmoothing;
+      lVar7 = *(longlong *)(options + 8);
+      pTVar10[5].m_pProxy = *(HandleProxy **)options;
+      pTVar10[6]._padding_ = lVar5;
+      pTVar10[6].m_pProxy = pHVar6;
+      pTVar10[7]._padding_ = lVar7;
+      lVar5 = *(longlong *)&options[0xd].m_performAdditionalSmoothing;
+      pHVar6 = *(HandleProxy **)(options + 0x10);
+      lVar7 = *(longlong *)&options[0x12].m_forceFirstPosOntoNavGraph;
+      pTVar10[7].m_pProxy = *(HandleProxy **)&options[10].m_forceFirstPosOntoNavGraph;
+      pTVar10[8]._padding_ = lVar5;
+      pTVar10[8].m_pProxy = pHVar6;
+      pTVar10[9]._padding_ = lVar7;
+      lVar5 = *(longlong *)(options + 0x18);
+      pTVar10[9].m_pProxy = *(HandleProxy **)&options[0x15].m_performAdditionalSmoothing;
+      pTVar10[10]._padding_ = lVar5;
+      *(undefined2 *)&pTVar10[10].m_pProxy = *(undefined2 *)in_stack_00000038;
+      *(bool *)((longlong)&pTVar10[10].m_pProxy + 2) =
            in_stack_00000038->m_forceFirstPosOntoNavGraph;
     }
     plVar4 = *(longlong **)(lVar2 + 0x70);
-    (**(code **)(*plVar4 + 0x38))(plVar4,pTVar11);
-    if (pHVar10 != (HandleProxy *)0x0) {
-      uVar1 = *(uint *)&pHVar10->m_refCount;
-      *(uint *)&pHVar10->m_refCount = (uVar1 + 1 ^ uVar1) & 0xffffff ^ uVar1;
+    (**(code **)(*plVar4 + 0x38))(plVar4,pTVar10);
+    if (pProxy != (HandleProxy *)0x0) {
+      uVar1 = *(uint *)&pProxy->m_refCount;
+      *(uint *)&pProxy->m_refCount = (uVar1 + 1 ^ uVar1) & 0xffffff ^ uVar1;
     }
-    local_38[0].m_pProxy = pHVar10;
-    PolylinePathRCPtr::PolylinePathRCPtr((PolylinePathRCPtr *)param_1,local_38);
+    local_38[0].m_pProxy = pProxy;
+    PolylinePathRCPtr::PolylinePathRCPtr((PolylinePathRCPtr *)startArea,local_38);
     if (local_38[0].m_pProxy != (HandleProxy *)0x0) {
       HandleProxy::DisconnectFromHandle(local_38[0].m_pProxy);
     }
   }
-  return (PolylinePathRCPtr)param_1;
+  return (PolylinePathRCPtr)startArea;
 }
 
 
 // 142A24AD0  push_back  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:568)
 
 void __thiscall
-bfx::Array<bfx::BoundaryPlane>::push_back(Array<bfx::BoundaryPlane> *this,BoundaryPlane *param_1)
+bfx::Array<bfx::BoundaryPlane>::push_back(Array<bfx::BoundaryPlane> *this,BoundaryPlane *val)
 
 {
   int iVar1;
@@ -1499,18 +1500,18 @@ bfx::Array<bfx::BoundaryPlane>::push_back(Array<bfx::BoundaryPlane> *this,Bounda
   float fVar3;
   float fVar4;
   BoundaryPlane *pBVar5;
-  int iVar6;
+  int size;
   
   iVar1 = this->m_cap;
   if (iVar1 == this->m_size) {
-    fVar3 = (param_1->m_normal).m_x;
-    fVar4 = (param_1->m_normal).m_y;
-    uVar2 = *(undefined8 *)&(param_1->m_normal).m_z;
-    iVar6 = iVar1 * 2;
+    fVar3 = (val->m_normal).m_x;
+    fVar4 = (val->m_normal).m_y;
+    uVar2 = *(undefined8 *)&(val->m_normal).m_z;
+    size = iVar1 * 2;
     if (iVar1 == 0) {
-      iVar6 = 1;
+      size = 1;
     }
-    expand_cap(this,iVar6);
+    expand_cap(this,size);
     pBVar5 = this->m_data + this->m_size;
     if (pBVar5 != (BoundaryPlane *)0x0) {
       (pBVar5->m_normal).m_x = fVar3;
@@ -1523,9 +1524,9 @@ bfx::Array<bfx::BoundaryPlane>::push_back(Array<bfx::BoundaryPlane> *this,Bounda
   else {
     pBVar5 = this->m_data + this->m_size;
     if (pBVar5 != (BoundaryPlane *)0x0) {
-      fVar3 = (param_1->m_normal).m_y;
-      uVar2 = *(undefined8 *)&(param_1->m_normal).m_z;
-      (pBVar5->m_normal).m_x = (param_1->m_normal).m_x;
+      fVar3 = (val->m_normal).m_y;
+      uVar2 = *(undefined8 *)&(val->m_normal).m_z;
+      (pBVar5->m_normal).m_x = (val->m_normal).m_x;
       (pBVar5->m_normal).m_y = fVar3;
       *(undefined8 *)&(pBVar5->m_normal).m_z = uVar2;
     }
@@ -1540,7 +1541,7 @@ bfx::Array<bfx::BoundaryPlane>::push_back(Array<bfx::BoundaryPlane> *this,Bounda
 // ptradd PTRSUB 1564a4080 8 1
 // ptradd PTRSUB 1564a4080 8 1
 
-void __thiscall bfx::Array<bfx::BoundaryPlane>::reserve(Array<bfx::BoundaryPlane> *this,int param_1)
+void __thiscall bfx::Array<bfx::BoundaryPlane>::reserve(Array<bfx::BoundaryPlane> *this,int size)
 
 {
   undefined8 *puVar1;
@@ -1551,9 +1552,9 @@ void __thiscall bfx::Array<bfx::BoundaryPlane>::reserve(Array<bfx::BoundaryPlane
   BoundaryPlane *pBVar5;
   int iVar6;
   
-  if (this->m_cap < param_1) {
+  if (this->m_cap < size) {
     pBVar4 = MemoryManager::MallocWrapper
-                       (g_pCurInstance->m_pMemoryManager,(longlong)param_1 << 4,
+                       (g_pCurInstance->m_pMemoryManager,(longlong)size << 4,
                         (uint)(byte)this->m_flags);
     iVar6 = 0;
     pBVar5 = pBVar4;
@@ -1585,7 +1586,7 @@ void __thiscall bfx::Array<bfx::BoundaryPlane>::reserve(Array<bfx::BoundaryPlane
         this->m_flags = this->m_flags & 0xfffffeff;
       }
     }
-    this->m_cap = param_1;
+    this->m_cap = size;
     this->m_data = pBVar4;
     return;
   }
@@ -1600,8 +1601,9 @@ void __thiscall bfx::Array<bfx::BoundaryPlane>::reserve(Array<bfx::BoundaryPlane
 
 CreateMultiPathTask * __thiscall
 bfx::CreateMultiPathTask::CreateMultiPathTask
-          (CreateMultiPathTask *this,HandleProxy *param_1,SpaceHandle *param_2,Vector3 *param_3,
-          uint param_4,PathSpec *param_5,MultiPathSpec *param_6,MultiPathGoal *param_7,int param_8)
+          (CreateMultiPathTask *this,HandleProxy *pProxy,SpaceHandle *space,Vector3 *startPos,
+          uint layer,PathSpec *pathSpec,MultiPathSpec *multiPathSpec,MultiPathGoal *pGoalArray,
+          int numGoals)
 
 {
   MultiPathSpec MVar1;
@@ -1622,26 +1624,26 @@ bfx::CreateMultiPathTask::CreateMultiPathTask
   undefined8 *puVar16;
   ulong64 *puVar17;
   
-  Task::Task((Task *)this,param_1);
+  Task::Task((Task *)this,pProxy);
   this->_padding_ = (longlong)vftable;
   this->m_type = MULTIPATH_TASK_TYPE_1;
-  SpaceHandle::SpaceHandle(&this->m_spaceHandle,param_2);
+  SpaceHandle::SpaceHandle(&this->m_spaceHandle,space);
   AreaHandle::AreaHandle(&this->m_startArea);
-  fVar5 = param_3->m_y;
-  lVar15 = (longlong)param_8;
-  (this->m_startPos).m_x = param_3->m_x;
+  fVar5 = startPos->m_y;
+  lVar15 = (longlong)numGoals;
+  (this->m_startPos).m_x = startPos->m_x;
   (this->m_startPos).m_y = fVar5;
-  (this->m_startPos).m_z = param_3->m_z;
-  this->m_layer = param_4;
-  uVar6 = param_5->m_obstacleBlockageFlags;
-  uVar7 = param_5->m_areaUsageFlags;
-  uVar8 = param_5->m_areaPenaltyFlags;
-  uVar9 = param_5->m_linkUsageFlags;
-  bVar10 = param_5->m_usePathSharingPenalty;
-  uVar11 = *(undefined3 *)&param_5->field_0x15;
-  fVar5 = param_5->m_pathSharingPenalty;
-  fVar12 = param_5->m_maxPathSharingPenalty;
-  (this->m_pathSpec).m_obstacleMode = param_5->m_obstacleMode;
+  (this->m_startPos).m_z = startPos->m_z;
+  this->m_layer = layer;
+  uVar6 = pathSpec->m_obstacleBlockageFlags;
+  uVar7 = pathSpec->m_areaUsageFlags;
+  uVar8 = pathSpec->m_areaPenaltyFlags;
+  uVar9 = pathSpec->m_linkUsageFlags;
+  bVar10 = pathSpec->m_usePathSharingPenalty;
+  uVar11 = *(undefined3 *)&pathSpec->field_0x15;
+  fVar5 = pathSpec->m_pathSharingPenalty;
+  fVar12 = pathSpec->m_maxPathSharingPenalty;
+  (this->m_pathSpec).m_obstacleMode = pathSpec->m_obstacleMode;
   (this->m_pathSpec).m_obstacleBlockageFlags = uVar6;
   (this->m_pathSpec).m_areaUsageFlags = uVar7;
   (this->m_pathSpec).m_areaPenaltyFlags = uVar8;
@@ -1650,31 +1652,31 @@ bfx::CreateMultiPathTask::CreateMultiPathTask
   *(undefined3 *)&(this->m_pathSpec).field_0x15 = uVar11;
   (this->m_pathSpec).m_pathSharingPenalty = fVar5;
   (this->m_pathSpec).m_maxPathSharingPenalty = fVar12;
-  PVar13 = (param_5->m_penaltyTable).m_mode;
-  uVar2 = *(undefined8 *)(param_5->m_penaltyTable).m_perFlagPenalties;
-  uVar3 = *(undefined8 *)((param_5->m_penaltyTable).m_perFlagPenalties + 8);
-  uVar4 = *(undefined8 *)((param_5->m_penaltyTable).m_perFlagPenalties + 0x10);
-  (this->m_pathSpec).m_maxSearchDist = param_5->m_maxSearchDist;
+  PVar13 = (pathSpec->m_penaltyTable).m_mode;
+  uVar2 = *(undefined8 *)(pathSpec->m_penaltyTable).m_perFlagPenalties;
+  uVar3 = *(undefined8 *)((pathSpec->m_penaltyTable).m_perFlagPenalties + 8);
+  uVar4 = *(undefined8 *)((pathSpec->m_penaltyTable).m_perFlagPenalties + 0x10);
+  (this->m_pathSpec).m_maxSearchDist = pathSpec->m_maxSearchDist;
   (this->m_pathSpec).m_penaltyTable.m_mode = PVar13;
   *(undefined8 *)(this->m_pathSpec).m_penaltyTable.m_perFlagPenalties = uVar2;
   *(undefined8 *)((this->m_pathSpec).m_penaltyTable.m_perFlagPenalties + 8) = uVar3;
   *(undefined8 *)((this->m_pathSpec).m_penaltyTable.m_perFlagPenalties + 0x10) = uVar4;
-  uVar2 = *(undefined8 *)&(param_5->m_penaltyTable).m_fixedPointDenominator;
+  uVar2 = *(undefined8 *)&(pathSpec->m_penaltyTable).m_fixedPointDenominator;
   *(undefined8 *)((this->m_pathSpec).m_penaltyTable.m_perFlagPenalties + 0x18) =
-       *(undefined8 *)((param_5->m_penaltyTable).m_perFlagPenalties + 0x18);
+       *(undefined8 *)((pathSpec->m_penaltyTable).m_perFlagPenalties + 0x18);
   *(undefined8 *)&(this->m_pathSpec).m_penaltyTable.m_fixedPointDenominator = uVar2;
-  MVar1 = *param_6;
-  this->m_numGoals = param_8;
+  MVar1 = *multiPathSpec;
+  this->m_numGoals = numGoals;
   this->m_pGoalArray = (MultiPathGoal *)0x0;
   this->m_multiPathSpec = MVar1;
   pMVar14 = MemoryManager::MallocWrapper
                       (g_pCurInstance->m_pMemoryManager,lVar15 * 0x28,MEM_BFXPLANNER);
   this->m_pGoalArray = pMVar14;
   if (0 < lVar15) {
-    puVar17 = &param_7->m_userData;
+    puVar17 = &pGoalArray->m_userData;
     do {
       puVar16 = (undefined8 *)
-                ((longlong)this->m_pGoalArray + (-0x1c - (longlong)param_7) + (longlong)puVar17);
+                ((longlong)this->m_pGoalArray + (-0x1c - (longlong)pGoalArray) + (longlong)puVar17);
       if (puVar16 != (undefined8 *)0x0) {
         *puVar16 = *(undefined8 *)&((MultiPathGoal *)((longlong)puVar17 + -0x1c))->m_goalPos;
         *(float *)(puVar16 + 1) = *(float *)((longlong)puVar17 + -0x14);
@@ -1698,8 +1700,8 @@ bfx::CreateMultiPathTask::CreateMultiPathTask
 
 CreateMultiPathTask * __thiscall
 bfx::CreateMultiPathTask::CreateMultiPathTask
-          (CreateMultiPathTask *this,HandleProxy *param_1,AreaHandle *param_2,Vector3 *param_3,
-          PathSpec *param_4,MultiPathSpec *param_5,MultiPathGoal *param_6,int param_7)
+          (CreateMultiPathTask *this,HandleProxy *pProxy,AreaHandle *startArea,Vector3 *startPos,
+          PathSpec *pathSpec,MultiPathSpec *multiPathSpec,MultiPathGoal *pGoalArray,int numGoals)
 
 {
   MultiPathSpec MVar1;
@@ -1720,26 +1722,26 @@ bfx::CreateMultiPathTask::CreateMultiPathTask
   undefined8 *puVar16;
   ulong64 *puVar17;
   
-  Task::Task((Task *)this,param_1);
+  Task::Task((Task *)this,pProxy);
   this->m_type = MULTIPATH_TASK_TYPE_2;
   this->_padding_ = (longlong)vftable;
   SpaceHandle::SpaceHandle(&this->m_spaceHandle);
-  AreaHandle::AreaHandle(&this->m_startArea,param_2);
-  fVar5 = param_3->m_y;
-  lVar15 = (longlong)param_7;
-  (this->m_startPos).m_x = param_3->m_x;
+  AreaHandle::AreaHandle(&this->m_startArea,startArea);
+  fVar5 = startPos->m_y;
+  lVar15 = (longlong)numGoals;
+  (this->m_startPos).m_x = startPos->m_x;
   (this->m_startPos).m_y = fVar5;
-  (this->m_startPos).m_z = param_3->m_z;
+  (this->m_startPos).m_z = startPos->m_z;
   this->m_layer = 0xffffffff;
-  uVar6 = param_4->m_obstacleBlockageFlags;
-  uVar7 = param_4->m_areaUsageFlags;
-  uVar8 = param_4->m_areaPenaltyFlags;
-  uVar9 = param_4->m_linkUsageFlags;
-  bVar10 = param_4->m_usePathSharingPenalty;
-  uVar11 = *(undefined3 *)&param_4->field_0x15;
-  fVar5 = param_4->m_pathSharingPenalty;
-  fVar12 = param_4->m_maxPathSharingPenalty;
-  (this->m_pathSpec).m_obstacleMode = param_4->m_obstacleMode;
+  uVar6 = pathSpec->m_obstacleBlockageFlags;
+  uVar7 = pathSpec->m_areaUsageFlags;
+  uVar8 = pathSpec->m_areaPenaltyFlags;
+  uVar9 = pathSpec->m_linkUsageFlags;
+  bVar10 = pathSpec->m_usePathSharingPenalty;
+  uVar11 = *(undefined3 *)&pathSpec->field_0x15;
+  fVar5 = pathSpec->m_pathSharingPenalty;
+  fVar12 = pathSpec->m_maxPathSharingPenalty;
+  (this->m_pathSpec).m_obstacleMode = pathSpec->m_obstacleMode;
   (this->m_pathSpec).m_obstacleBlockageFlags = uVar6;
   (this->m_pathSpec).m_areaUsageFlags = uVar7;
   (this->m_pathSpec).m_areaPenaltyFlags = uVar8;
@@ -1748,31 +1750,31 @@ bfx::CreateMultiPathTask::CreateMultiPathTask
   *(undefined3 *)&(this->m_pathSpec).field_0x15 = uVar11;
   (this->m_pathSpec).m_pathSharingPenalty = fVar5;
   (this->m_pathSpec).m_maxPathSharingPenalty = fVar12;
-  PVar13 = (param_4->m_penaltyTable).m_mode;
-  uVar2 = *(undefined8 *)(param_4->m_penaltyTable).m_perFlagPenalties;
-  uVar3 = *(undefined8 *)((param_4->m_penaltyTable).m_perFlagPenalties + 8);
-  uVar4 = *(undefined8 *)((param_4->m_penaltyTable).m_perFlagPenalties + 0x10);
-  (this->m_pathSpec).m_maxSearchDist = param_4->m_maxSearchDist;
+  PVar13 = (pathSpec->m_penaltyTable).m_mode;
+  uVar2 = *(undefined8 *)(pathSpec->m_penaltyTable).m_perFlagPenalties;
+  uVar3 = *(undefined8 *)((pathSpec->m_penaltyTable).m_perFlagPenalties + 8);
+  uVar4 = *(undefined8 *)((pathSpec->m_penaltyTable).m_perFlagPenalties + 0x10);
+  (this->m_pathSpec).m_maxSearchDist = pathSpec->m_maxSearchDist;
   (this->m_pathSpec).m_penaltyTable.m_mode = PVar13;
   *(undefined8 *)(this->m_pathSpec).m_penaltyTable.m_perFlagPenalties = uVar2;
   *(undefined8 *)((this->m_pathSpec).m_penaltyTable.m_perFlagPenalties + 8) = uVar3;
   *(undefined8 *)((this->m_pathSpec).m_penaltyTable.m_perFlagPenalties + 0x10) = uVar4;
-  uVar2 = *(undefined8 *)&(param_4->m_penaltyTable).m_fixedPointDenominator;
+  uVar2 = *(undefined8 *)&(pathSpec->m_penaltyTable).m_fixedPointDenominator;
   *(undefined8 *)((this->m_pathSpec).m_penaltyTable.m_perFlagPenalties + 0x18) =
-       *(undefined8 *)((param_4->m_penaltyTable).m_perFlagPenalties + 0x18);
+       *(undefined8 *)((pathSpec->m_penaltyTable).m_perFlagPenalties + 0x18);
   *(undefined8 *)&(this->m_pathSpec).m_penaltyTable.m_fixedPointDenominator = uVar2;
-  MVar1 = *param_5;
-  this->m_numGoals = param_7;
+  MVar1 = *multiPathSpec;
+  this->m_numGoals = numGoals;
   this->m_multiPathSpec = MVar1;
   this->m_pGoalArray = (MultiPathGoal *)0x0;
   pMVar14 = MemoryManager::MallocWrapper
                       (g_pCurInstance->m_pMemoryManager,lVar15 * 0x28,MEM_BFXPLANNER);
   this->m_pGoalArray = pMVar14;
   if (0 < lVar15) {
-    puVar17 = &param_6->m_userData;
+    puVar17 = &pGoalArray->m_userData;
     do {
       puVar16 = (undefined8 *)
-                ((longlong)this->m_pGoalArray + (-0x1c - (longlong)param_6) + (longlong)puVar17);
+                ((longlong)this->m_pGoalArray + (-0x1c - (longlong)pGoalArray) + (longlong)puVar17);
       if (puVar16 != (undefined8 *)0x0) {
         *puVar16 = *(undefined8 *)&((MultiPathGoal *)((longlong)puVar17 + -0x1c))->m_goalPos;
         *(float *)(puVar16 + 1) = *(float *)((longlong)puVar17 + -0x14);
@@ -1854,8 +1856,8 @@ void __thiscall bfx::CreateMultiPathTask::Process(CreateMultiPathTask *this)
 
 MultiPathRCPtr __cdecl
 bfx::SearchToMultipleGoalsAsync
-          (SpaceHandle *param_1,Vector3 *param_2,uint param_3,PathSpec *param_4,
-          MultiPathSpec *param_5,MultiPathGoal *param_6,int param_7)
+          (SpaceHandle *space,Vector3 *startPos,uint layer,PathSpec *pathSpec,
+          MultiPathSpec *multiPathSpec,MultiPathGoal *pGoalArray,int numGoals)
 
 {
   uint uVar1;
@@ -1866,57 +1868,57 @@ bfx::SearchToMultipleGoalsAsync
   MultiPathSpec MVar6;
   char cVar7;
   Space *pSVar8;
-  HandleProxy *pHVar9;
-  Task *pTVar10;
-  HandleProxy *pHVar11;
-  longlong lVar12;
+  HandleProxy *pProxy;
+  Task *pTVar9;
+  HandleProxy *pHVar10;
+  longlong lVar11;
+  undefined8 *puVar12;
   undefined8 *puVar13;
-  undefined8 *puVar14;
   undefined4 in_register_00000084;
-  Vector3 *pVVar15;
+  Vector3 *iStartPos;
   undefined4 in_stack_0000003c;
   int in_stack_00000040;
   MultiPathRCPtr local_38;
   longlong local_30;
   
-  pVVar15 = (Vector3 *)CONCAT44(in_register_00000084,param_3);
-  pSVar8 = GetSpace((SpaceHandle *)param_2);
+  iStartPos = (Vector3 *)CONCAT44(in_register_00000084,layer);
+  pSVar8 = GetSpace((SpaceHandle *)startPos);
   if (pSVar8 != (Space *)0x0) {
     local_30 = *(longlong *)((longlong)(pSVar8->m_components).m_data[1][2] + 8);
     cVar7 = (**(code **)(**(longlong **)(local_30 + 0x70) + 0x30))();
     if (cVar7 != '\0') {
       pMVar2 = g_pCurInstance->m_pMemoryManager;
       if (pMVar2->m_debugFlags == 0) {
-        pHVar9 = (HandleProxy *)
+        pProxy = (HandleProxy *)
                  (**(code **)*pMVar2->m_pCustomAllocator)(pMVar2->m_pCustomAllocator,0x10);
       }
       else {
-        pHVar9 = MemoryManager::Malloc(pMVar2,0x10,MEM_BFXSYSTEM,8);
+        pProxy = MemoryManager::Malloc(pMVar2,0x10,MEM_BFXSYSTEM,8);
       }
-      if (pHVar9 == (HandleProxy *)0x0) {
+      if (pProxy == (HandleProxy *)0x0) {
         if (pMVar2->m_pOutOfMemCB == (_func___cdecl_void *)0x0) {
           OutOfMemoryCrash();
-          pHVar9 = (HandleProxy *)0x0;
+          pProxy = (HandleProxy *)0x0;
         }
         else {
           (*pMVar2->m_pOutOfMemCB)();
-          pHVar9 = (HandleProxy *)0x0;
+          pProxy = (HandleProxy *)0x0;
         }
       }
       else {
-        *(uint *)&pHVar9->m_refCount = *(uint *)&pHVar9->m_refCount & 0xd0000000;
-        *(uint *)&pHVar9->m_refCount = *(uint *)&pHVar9->m_refCount | 0x10000000;
-        pHVar9->m_pTarget = (HandleTargetBase *)0x0;
+        *(uint *)&pProxy->m_refCount = *(uint *)&pProxy->m_refCount & 0xd0000000;
+        *(uint *)&pProxy->m_refCount = *(uint *)&pProxy->m_refCount | 0x10000000;
+        pProxy->m_pTarget = (HandleTargetBase *)0x0;
       }
       pMVar2 = g_pCurInstance->m_pMemoryManager;
       if (pMVar2->m_debugFlags == 0) {
-        pTVar10 = (Task *)(**(code **)*pMVar2->m_pCustomAllocator)(pMVar2->m_pCustomAllocator,0xa8);
+        pTVar9 = (Task *)(**(code **)*pMVar2->m_pCustomAllocator)(pMVar2->m_pCustomAllocator,0xa8);
       }
       else {
-        pTVar10 = MemoryManager::Malloc(pMVar2,0xa8,MEM_BFXPLANNER,8);
+        pTVar9 = MemoryManager::Malloc(pMVar2,0xa8,MEM_BFXPLANNER,8);
       }
-      if (pTVar10 == (Task *)0x0) {
-        pTVar10 = (Task *)0x0;
+      if (pTVar9 == (Task *)0x0) {
+        pTVar9 = (Task *)0x0;
         if (pMVar2->m_pOutOfMemCB == (_func___cdecl_void *)0x0) {
           OutOfMemoryCrash();
         }
@@ -1925,79 +1927,79 @@ bfx::SearchToMultipleGoalsAsync
         }
       }
       else {
-        Task::Task(pTVar10,pHVar9);
-        *(undefined4 *)&pTVar10[1]._padding_ = 0;
-        pTVar10->_padding_ = (longlong)CreateMultiPathTask::vftable;
-        SpaceHandle::SpaceHandle((SpaceHandle *)&pTVar10[1].m_pProxy,(SpaceHandle *)param_2);
-        AreaHandle::AreaHandle((AreaHandle *)(pTVar10 + 2));
-        lVar12 = (longlong)in_stack_00000040;
-        pTVar10[3]._padding_ = *(longlong *)pVVar15;
-        *(float *)&pTVar10[3].m_pProxy = pVVar15->m_z;
-        *(uint *)((longlong)&pTVar10[3].m_pProxy + 4) = (uint)param_4;
-        MVar4 = param_5[1];
-        MVar5 = param_5[2];
-        MVar6 = param_5[3];
-        pTVar10[4]._padding_ = (longlong)*param_5;
-        pTVar10[4].m_pProxy = (HandleProxy *)MVar4;
-        pTVar10[5]._padding_ = (longlong)MVar5;
-        pTVar10[5].m_pProxy = (HandleProxy *)MVar6;
-        MVar4 = param_5[5];
-        MVar5 = param_5[6];
-        MVar6 = param_5[7];
-        pTVar10[6]._padding_ = (longlong)param_5[4];
-        pTVar10[6].m_pProxy = (HandleProxy *)MVar4;
-        pTVar10[7]._padding_ = (longlong)MVar5;
-        pTVar10[7].m_pProxy = (HandleProxy *)MVar6;
-        MVar4 = param_5[9];
-        pTVar10[8]._padding_ = (longlong)param_5[8];
-        pTVar10[8].m_pProxy = (HandleProxy *)MVar4;
-        lVar3 = *(longlong *)&param_6->m_goalPos;
-        *(int *)&pTVar10[10]._padding_ = in_stack_00000040;
-        pTVar10[9]._padding_ = lVar3;
-        pTVar10[9].m_pProxy = (HandleProxy *)0x0;
-        pHVar11 = MemoryManager::MallocWrapper
-                            (g_pCurInstance->m_pMemoryManager,lVar12 * 0x28,MEM_BFXPLANNER);
-        pTVar10[9].m_pProxy = pHVar11;
-        if (0 < lVar12) {
-          puVar13 = (undefined8 *)(CONCAT44(in_stack_0000003c,param_7) + 0x1c);
+        Task::Task(pTVar9,pProxy);
+        *(undefined4 *)&pTVar9[1]._padding_ = 0;
+        pTVar9->_padding_ = (longlong)CreateMultiPathTask::vftable;
+        SpaceHandle::SpaceHandle((SpaceHandle *)&pTVar9[1].m_pProxy,(SpaceHandle *)startPos);
+        AreaHandle::AreaHandle((AreaHandle *)(pTVar9 + 2));
+        lVar11 = (longlong)in_stack_00000040;
+        pTVar9[3]._padding_ = *(longlong *)iStartPos;
+        *(float *)&pTVar9[3].m_pProxy = iStartPos->m_z;
+        *(uint *)((longlong)&pTVar9[3].m_pProxy + 4) = (uint)pathSpec;
+        MVar4 = multiPathSpec[1];
+        MVar5 = multiPathSpec[2];
+        MVar6 = multiPathSpec[3];
+        pTVar9[4]._padding_ = (longlong)*multiPathSpec;
+        pTVar9[4].m_pProxy = (HandleProxy *)MVar4;
+        pTVar9[5]._padding_ = (longlong)MVar5;
+        pTVar9[5].m_pProxy = (HandleProxy *)MVar6;
+        MVar4 = multiPathSpec[5];
+        MVar5 = multiPathSpec[6];
+        MVar6 = multiPathSpec[7];
+        pTVar9[6]._padding_ = (longlong)multiPathSpec[4];
+        pTVar9[6].m_pProxy = (HandleProxy *)MVar4;
+        pTVar9[7]._padding_ = (longlong)MVar5;
+        pTVar9[7].m_pProxy = (HandleProxy *)MVar6;
+        MVar4 = multiPathSpec[9];
+        pTVar9[8]._padding_ = (longlong)multiPathSpec[8];
+        pTVar9[8].m_pProxy = (HandleProxy *)MVar4;
+        lVar3 = *(longlong *)&pGoalArray->m_goalPos;
+        *(int *)&pTVar9[10]._padding_ = in_stack_00000040;
+        pTVar9[9]._padding_ = lVar3;
+        pTVar9[9].m_pProxy = (HandleProxy *)0x0;
+        pHVar10 = MemoryManager::MallocWrapper
+                            (g_pCurInstance->m_pMemoryManager,lVar11 * 0x28,MEM_BFXPLANNER);
+        pTVar9[9].m_pProxy = pHVar10;
+        if (0 < lVar11) {
+          puVar12 = (undefined8 *)(CONCAT44(in_stack_0000003c,numGoals) + 0x1c);
           do {
-            puVar14 = (undefined8 *)
-                      ((-0x1c - CONCAT44(in_stack_0000003c,param_7)) + (longlong)puVar13 +
-                      (longlong)pTVar10[9].m_pProxy);
-            if (puVar14 != (undefined8 *)0x0) {
-              *puVar14 = *(undefined8 *)((longlong)puVar13 + -0x1c);
-              *(undefined4 *)(puVar14 + 1) = *(undefined4 *)((longlong)puVar13 + -0x14);
+            puVar13 = (undefined8 *)
+                      ((-0x1c - CONCAT44(in_stack_0000003c,numGoals)) + (longlong)puVar12 +
+                      (longlong)pTVar9[9].m_pProxy);
+            if (puVar13 != (undefined8 *)0x0) {
+              *puVar13 = *(undefined8 *)((longlong)puVar12 + -0x1c);
+              *(undefined4 *)(puVar13 + 1) = *(undefined4 *)((longlong)puVar12 + -0x14);
               AreaHandle::AreaHandle
-                        ((AreaHandle *)((longlong)puVar14 + 0xc),(AreaHandle *)(puVar13 + -2));
-              *(undefined8 *)((longlong)puVar14 + 0x1c) = *puVar13;
-              *(undefined1 *)((longlong)puVar14 + 0x24) = *(undefined1 *)(puVar13 + 1);
+                        ((AreaHandle *)((longlong)puVar13 + 0xc),(AreaHandle *)(puVar12 + -2));
+              *(undefined8 *)((longlong)puVar13 + 0x1c) = *puVar12;
+              *(undefined1 *)((longlong)puVar13 + 0x24) = *(undefined1 *)(puVar12 + 1);
             }
-            puVar13 = puVar13 + 5;
-            lVar12 = lVar12 + -1;
-          } while (lVar12 != 0);
+            puVar12 = puVar12 + 5;
+            lVar11 = lVar11 + -1;
+          } while (lVar11 != 0);
         }
       }
-      (**(code **)(**(longlong **)(local_30 + 0x70) + 0x38))
-                (*(longlong **)(local_30 + 0x70),pTVar10);
-      if (pHVar9 != (HandleProxy *)0x0) {
-        uVar1 = *(uint *)&pHVar9->m_refCount;
-        *(uint *)&pHVar9->m_refCount = (uVar1 + 1 ^ uVar1) & 0xffffff ^ uVar1;
+      (**(code **)(**(longlong **)(local_30 + 0x70) + 0x38))(*(longlong **)(local_30 + 0x70),pTVar9)
+      ;
+      if (pProxy != (HandleProxy *)0x0) {
+        uVar1 = *(uint *)&pProxy->m_refCount;
+        *(uint *)&pProxy->m_refCount = (uVar1 + 1 ^ uVar1) & 0xffffff ^ uVar1;
       }
-      local_38.m_pProxy = pHVar9;
-      MultiPathRCPtr::MultiPathRCPtr((MultiPathRCPtr *)param_1,&local_38);
+      local_38.m_pProxy = pProxy;
+      MultiPathRCPtr::MultiPathRCPtr((MultiPathRCPtr *)space,&local_38);
       if (local_38.m_pProxy == (HandleProxy *)0x0) {
-        return (MultiPathRCPtr)param_1;
+        return (MultiPathRCPtr)space;
       }
       HandleProxy::DisconnectFromHandle(local_38.m_pProxy);
-      return (MultiPathRCPtr)param_1;
+      return (MultiPathRCPtr)space;
     }
     SearchToMultipleGoalsInternal
-              ((SpaceHandle *)param_2,pVVar15,(uint)param_4,(PathSpec *)param_5,
-               (MultiPathSpec *)param_6,(MultiPathGoal *)CONCAT44(in_stack_0000003c,param_7),
+              ((SpaceHandle *)startPos,iStartPos,(uint)pathSpec,(PathSpec *)multiPathSpec,
+               (MultiPathSpec *)pGoalArray,(MultiPathGoal *)CONCAT44(in_stack_0000003c,numGoals),
                in_stack_00000040);
   }
-  CreateMultiPathRCPtr((MultiPath *)param_1);
-  return (MultiPathRCPtr)param_1;
+  CreateMultiPathRCPtr((MultiPath *)space);
+  return (MultiPathRCPtr)space;
 }
 
 
@@ -2011,8 +2013,8 @@ bfx::SearchToMultipleGoalsAsync
 
 MultiPathRCPtr __cdecl
 bfx::SearchToMultipleGoalsAsync
-          (AreaHandle *param_1,Vector3 *param_2,PathSpec *param_3,MultiPathSpec *param_4,
-          MultiPathGoal *param_5,int param_6)
+          (AreaHandle *startArea,Vector3 *startPos,PathSpec *pathSpec,MultiPathSpec *multiPathSpec,
+          MultiPathGoal *pGoalArray,int numGoals)
 
 {
   uint uVar1;
@@ -2023,54 +2025,54 @@ bfx::SearchToMultipleGoalsAsync
   MultiPathSpec MVar6;
   char cVar7;
   Space *pSVar8;
-  HandleProxy *pHVar9;
-  Task *pTVar10;
-  HandleProxy *pHVar11;
-  longlong lVar12;
+  HandleProxy *pProxy;
+  Task *pTVar9;
+  HandleProxy *pHVar10;
+  longlong lVar11;
+  undefined8 *puVar12;
   undefined8 *puVar13;
-  undefined8 *puVar14;
   undefined4 in_stack_00000034;
   int in_stack_00000038;
   MultiPathRCPtr local_38;
   longlong local_30;
   
-  pSVar8 = GetSpace((AreaHandle *)param_2);
+  pSVar8 = GetSpace((AreaHandle *)startPos);
   if (pSVar8 != (Space *)0x0) {
     local_30 = *(longlong *)((longlong)(pSVar8->m_components).m_data[1][2] + 8);
     cVar7 = (**(code **)(**(longlong **)(local_30 + 0x70) + 0x30))();
     if (cVar7 != '\0') {
       pMVar2 = g_pCurInstance->m_pMemoryManager;
       if (pMVar2->m_debugFlags == 0) {
-        pHVar9 = (HandleProxy *)
+        pProxy = (HandleProxy *)
                  (**(code **)*pMVar2->m_pCustomAllocator)(pMVar2->m_pCustomAllocator,0x10);
       }
       else {
-        pHVar9 = MemoryManager::Malloc(pMVar2,0x10,MEM_BFXSYSTEM,8);
+        pProxy = MemoryManager::Malloc(pMVar2,0x10,MEM_BFXSYSTEM,8);
       }
-      if (pHVar9 == (HandleProxy *)0x0) {
+      if (pProxy == (HandleProxy *)0x0) {
         if (pMVar2->m_pOutOfMemCB == (_func___cdecl_void *)0x0) {
           OutOfMemoryCrash();
-          pHVar9 = (HandleProxy *)0x0;
+          pProxy = (HandleProxy *)0x0;
         }
         else {
           (*pMVar2->m_pOutOfMemCB)();
-          pHVar9 = (HandleProxy *)0x0;
+          pProxy = (HandleProxy *)0x0;
         }
       }
       else {
-        *(uint *)&pHVar9->m_refCount = *(uint *)&pHVar9->m_refCount & 0xd0000000;
-        *(uint *)&pHVar9->m_refCount = *(uint *)&pHVar9->m_refCount | 0x10000000;
-        pHVar9->m_pTarget = (HandleTargetBase *)0x0;
+        *(uint *)&pProxy->m_refCount = *(uint *)&pProxy->m_refCount & 0xd0000000;
+        *(uint *)&pProxy->m_refCount = *(uint *)&pProxy->m_refCount | 0x10000000;
+        pProxy->m_pTarget = (HandleTargetBase *)0x0;
       }
       pMVar2 = g_pCurInstance->m_pMemoryManager;
       if (pMVar2->m_debugFlags == 0) {
-        pTVar10 = (Task *)(**(code **)*pMVar2->m_pCustomAllocator)(pMVar2->m_pCustomAllocator,0xa8);
+        pTVar9 = (Task *)(**(code **)*pMVar2->m_pCustomAllocator)(pMVar2->m_pCustomAllocator,0xa8);
       }
       else {
-        pTVar10 = MemoryManager::Malloc(pMVar2,0xa8,MEM_BFXPLANNER,8);
+        pTVar9 = MemoryManager::Malloc(pMVar2,0xa8,MEM_BFXPLANNER,8);
       }
-      if (pTVar10 == (Task *)0x0) {
-        pTVar10 = (Task *)0x0;
+      if (pTVar9 == (Task *)0x0) {
+        pTVar9 = (Task *)0x0;
         if (pMVar2->m_pOutOfMemCB == (_func___cdecl_void *)0x0) {
           OutOfMemoryCrash();
         }
@@ -2079,78 +2081,79 @@ bfx::SearchToMultipleGoalsAsync
         }
       }
       else {
-        Task::Task(pTVar10,pHVar9);
-        *(undefined4 *)&pTVar10[1]._padding_ = 1;
-        pTVar10->_padding_ = (longlong)CreateMultiPathTask::vftable;
-        SpaceHandle::SpaceHandle((SpaceHandle *)&pTVar10[1].m_pProxy);
-        AreaHandle::AreaHandle((AreaHandle *)(pTVar10 + 2),(AreaHandle *)param_2);
-        lVar12 = (longlong)in_stack_00000038;
-        pTVar10[3]._padding_ = *(longlong *)param_3;
-        *(uint *)&pTVar10[3].m_pProxy = param_3->m_areaUsageFlags;
-        *(undefined4 *)((longlong)&pTVar10[3].m_pProxy + 4) = 0xffffffff;
-        MVar4 = param_4[1];
-        MVar5 = param_4[2];
-        MVar6 = param_4[3];
-        pTVar10[4]._padding_ = (longlong)*param_4;
-        pTVar10[4].m_pProxy = (HandleProxy *)MVar4;
-        pTVar10[5]._padding_ = (longlong)MVar5;
-        pTVar10[5].m_pProxy = (HandleProxy *)MVar6;
-        MVar4 = param_4[5];
-        MVar5 = param_4[6];
-        MVar6 = param_4[7];
-        pTVar10[6]._padding_ = (longlong)param_4[4];
-        pTVar10[6].m_pProxy = (HandleProxy *)MVar4;
-        pTVar10[7]._padding_ = (longlong)MVar5;
-        pTVar10[7].m_pProxy = (HandleProxy *)MVar6;
-        MVar4 = param_4[9];
-        pTVar10[8]._padding_ = (longlong)param_4[8];
-        pTVar10[8].m_pProxy = (HandleProxy *)MVar4;
-        lVar3 = *(longlong *)&param_5->m_goalPos;
-        *(int *)&pTVar10[10]._padding_ = in_stack_00000038;
-        pTVar10[9]._padding_ = lVar3;
-        pTVar10[9].m_pProxy = (HandleProxy *)0x0;
-        pHVar11 = MemoryManager::MallocWrapper
-                            (g_pCurInstance->m_pMemoryManager,lVar12 * 0x28,MEM_BFXPLANNER);
-        pTVar10[9].m_pProxy = pHVar11;
-        if (0 < lVar12) {
-          puVar13 = (undefined8 *)(CONCAT44(in_stack_00000034,param_6) + 0x1c);
+        Task::Task(pTVar9,pProxy);
+        *(undefined4 *)&pTVar9[1]._padding_ = 1;
+        pTVar9->_padding_ = (longlong)CreateMultiPathTask::vftable;
+        SpaceHandle::SpaceHandle((SpaceHandle *)&pTVar9[1].m_pProxy);
+        AreaHandle::AreaHandle((AreaHandle *)(pTVar9 + 2),(AreaHandle *)startPos);
+        lVar11 = (longlong)in_stack_00000038;
+        pTVar9[3]._padding_ = *(longlong *)pathSpec;
+        *(uint *)&pTVar9[3].m_pProxy = pathSpec->m_areaUsageFlags;
+        *(undefined4 *)((longlong)&pTVar9[3].m_pProxy + 4) = 0xffffffff;
+        MVar4 = multiPathSpec[1];
+        MVar5 = multiPathSpec[2];
+        MVar6 = multiPathSpec[3];
+        pTVar9[4]._padding_ = (longlong)*multiPathSpec;
+        pTVar9[4].m_pProxy = (HandleProxy *)MVar4;
+        pTVar9[5]._padding_ = (longlong)MVar5;
+        pTVar9[5].m_pProxy = (HandleProxy *)MVar6;
+        MVar4 = multiPathSpec[5];
+        MVar5 = multiPathSpec[6];
+        MVar6 = multiPathSpec[7];
+        pTVar9[6]._padding_ = (longlong)multiPathSpec[4];
+        pTVar9[6].m_pProxy = (HandleProxy *)MVar4;
+        pTVar9[7]._padding_ = (longlong)MVar5;
+        pTVar9[7].m_pProxy = (HandleProxy *)MVar6;
+        MVar4 = multiPathSpec[9];
+        pTVar9[8]._padding_ = (longlong)multiPathSpec[8];
+        pTVar9[8].m_pProxy = (HandleProxy *)MVar4;
+        lVar3 = *(longlong *)&pGoalArray->m_goalPos;
+        *(int *)&pTVar9[10]._padding_ = in_stack_00000038;
+        pTVar9[9]._padding_ = lVar3;
+        pTVar9[9].m_pProxy = (HandleProxy *)0x0;
+        pHVar10 = MemoryManager::MallocWrapper
+                            (g_pCurInstance->m_pMemoryManager,lVar11 * 0x28,MEM_BFXPLANNER);
+        pTVar9[9].m_pProxy = pHVar10;
+        if (0 < lVar11) {
+          puVar12 = (undefined8 *)(CONCAT44(in_stack_00000034,numGoals) + 0x1c);
           do {
-            puVar14 = (undefined8 *)
-                      ((-0x1c - CONCAT44(in_stack_00000034,param_6)) + (longlong)puVar13 +
-                      (longlong)pTVar10[9].m_pProxy);
-            if (puVar14 != (undefined8 *)0x0) {
-              *puVar14 = *(undefined8 *)((longlong)puVar13 + -0x1c);
-              *(undefined4 *)(puVar14 + 1) = *(undefined4 *)((longlong)puVar13 + -0x14);
+            puVar13 = (undefined8 *)
+                      ((-0x1c - CONCAT44(in_stack_00000034,numGoals)) + (longlong)puVar12 +
+                      (longlong)pTVar9[9].m_pProxy);
+            if (puVar13 != (undefined8 *)0x0) {
+              *puVar13 = *(undefined8 *)((longlong)puVar12 + -0x1c);
+              *(undefined4 *)(puVar13 + 1) = *(undefined4 *)((longlong)puVar12 + -0x14);
               AreaHandle::AreaHandle
-                        ((AreaHandle *)((longlong)puVar14 + 0xc),(AreaHandle *)(puVar13 + -2));
-              *(undefined8 *)((longlong)puVar14 + 0x1c) = *puVar13;
-              *(undefined1 *)((longlong)puVar14 + 0x24) = *(undefined1 *)(puVar13 + 1);
+                        ((AreaHandle *)((longlong)puVar13 + 0xc),(AreaHandle *)(puVar12 + -2));
+              *(undefined8 *)((longlong)puVar13 + 0x1c) = *puVar12;
+              *(undefined1 *)((longlong)puVar13 + 0x24) = *(undefined1 *)(puVar12 + 1);
             }
-            puVar13 = puVar13 + 5;
-            lVar12 = lVar12 + -1;
-          } while (lVar12 != 0);
+            puVar12 = puVar12 + 5;
+            lVar11 = lVar11 + -1;
+          } while (lVar11 != 0);
         }
       }
-      (**(code **)(**(longlong **)(local_30 + 0x70) + 0x38))
-                (*(longlong **)(local_30 + 0x70),pTVar10);
-      if (pHVar9 != (HandleProxy *)0x0) {
-        uVar1 = *(uint *)&pHVar9->m_refCount;
-        *(uint *)&pHVar9->m_refCount = (uVar1 + 1 ^ uVar1) & 0xffffff ^ uVar1;
+      (**(code **)(**(longlong **)(local_30 + 0x70) + 0x38))(*(longlong **)(local_30 + 0x70),pTVar9)
+      ;
+      if (pProxy != (HandleProxy *)0x0) {
+        uVar1 = *(uint *)&pProxy->m_refCount;
+        *(uint *)&pProxy->m_refCount = (uVar1 + 1 ^ uVar1) & 0xffffff ^ uVar1;
       }
-      local_38.m_pProxy = pHVar9;
-      MultiPathRCPtr::MultiPathRCPtr((MultiPathRCPtr *)param_1,&local_38);
+      local_38.m_pProxy = pProxy;
+      MultiPathRCPtr::MultiPathRCPtr((MultiPathRCPtr *)startArea,&local_38);
       if (local_38.m_pProxy == (HandleProxy *)0x0) {
-        return (MultiPathRCPtr)param_1;
+        return (MultiPathRCPtr)startArea;
       }
       HandleProxy::DisconnectFromHandle(local_38.m_pProxy);
-      return (MultiPathRCPtr)param_1;
+      return (MultiPathRCPtr)startArea;
     }
     SearchToMultipleGoalsInternal
-              ((AreaHandle *)param_2,(Vector3 *)param_3,(PathSpec *)param_4,(MultiPathSpec *)param_5
-               ,(MultiPathGoal *)CONCAT44(in_stack_00000034,param_6),in_stack_00000038);
+              ((AreaHandle *)startPos,(Vector3 *)pathSpec,(PathSpec *)multiPathSpec,
+               (MultiPathSpec *)pGoalArray,(MultiPathGoal *)CONCAT44(in_stack_00000034,numGoals),
+               in_stack_00000038);
   }
-  CreateMultiPathRCPtr((MultiPath *)param_1);
-  return (MultiPathRCPtr)param_1;
+  CreateMultiPathRCPtr((MultiPath *)startArea);
+  return (MultiPathRCPtr)startArea;
 }
 
 
@@ -2183,15 +2186,15 @@ void __thiscall bfx::Array<bfx::BoundaryPlane>::FreeData(Array<bfx::BoundaryPlan
 
 Handle<bfx::ObstacleImpl> * __thiscall
 bfx::Handle<bfx::ObstacleImpl>::Handle<bfx::ObstacleImpl>
-          (Handle<bfx::ObstacleImpl> *this,HandleProxy *param_1)
+          (Handle<bfx::ObstacleImpl> *this,HandleProxy *pProxy)
 
 {
   uint uVar1;
   
-  this->m_pProxy = param_1;
-  if (param_1 != (HandleProxy *)0x0) {
-    uVar1 = *(uint *)&param_1->m_refCount;
-    *(uint *)&param_1->m_refCount = (uVar1 + 1 ^ uVar1) & 0xffffff ^ uVar1;
+  this->m_pProxy = pProxy;
+  if (pProxy != (HandleProxy *)0x0) {
+    uVar1 = *(uint *)&pProxy->m_refCount;
+    *(uint *)&pProxy->m_refCount = (uVar1 + 1 ^ uVar1) & 0xffffff ^ uVar1;
   }
   return this;
 }
@@ -2201,13 +2204,13 @@ bfx::Handle<bfx::ObstacleImpl>::Handle<bfx::ObstacleImpl>
 
 Handle<bfx::ObstacleImpl> * __thiscall
 bfx::Handle<bfx::ObstacleImpl>::Handle<bfx::ObstacleImpl>
-          (Handle<bfx::ObstacleImpl> *this,Handle<bfx::ObstacleImpl> *param_1)
+          (Handle<bfx::ObstacleImpl> *this,Handle<bfx::ObstacleImpl> *rhs)
 
 {
   uint uVar1;
   HandleProxy *pHVar2;
   
-  pHVar2 = param_1->m_pProxy;
+  pHVar2 = rhs->m_pProxy;
   this->m_pProxy = pHVar2;
   if (pHVar2 != (HandleProxy *)0x0) {
     uVar1 = *(uint *)&pHVar2->m_refCount;
@@ -2221,17 +2224,17 @@ bfx::Handle<bfx::ObstacleImpl>::Handle<bfx::ObstacleImpl>
 
 Handle<bfx::ObstacleImpl> * __thiscall
 bfx::Handle<bfx::ObstacleImpl>::operator=
-          (Handle<bfx::ObstacleImpl> *this,Handle<bfx::ObstacleImpl> *param_1)
+          (Handle<bfx::ObstacleImpl> *this,Handle<bfx::ObstacleImpl> *rhs)
 
 {
   uint uVar1;
   HandleProxy *pHVar2;
   
-  if (param_1 != this) {
+  if (rhs != this) {
     if (this->m_pProxy != (HandleProxy *)0x0) {
       HandleProxy::DisconnectFromHandle(this->m_pProxy);
     }
-    pHVar2 = param_1->m_pProxy;
+    pHVar2 = rhs->m_pProxy;
     this->m_pProxy = pHVar2;
     if (pHVar2 != (HandleProxy *)0x0) {
       uVar1 = *(uint *)&pHVar2->m_refCount;

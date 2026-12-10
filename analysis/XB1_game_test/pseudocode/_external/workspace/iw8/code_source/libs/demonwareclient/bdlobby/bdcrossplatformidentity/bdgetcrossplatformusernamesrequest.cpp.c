@@ -4,25 +4,25 @@
 
 bdGetCrossPlatformUsernamesRequest * __thiscall
 bdGetCrossPlatformUsernamesRequest::bdGetCrossPlatformUsernamesRequest
-          (bdGetCrossPlatformUsernamesRequest *this,uint param_1,bdUserAccountID *param_2)
+          (bdGetCrossPlatformUsernamesRequest *this,uint numUsers,bdUserAccountID *users)
 
 {
   bdUserAccountID *this_00;
   longlong lVar1;
   ulonglong uVar2;
   
-  uVar2 = (ulonglong)param_1;
+  uVar2 = (ulonglong)numUsers;
   this->_padding_ = (longlong)&_vftable_;
   this_00 = this->m_users;
   _eh_vector_vbase_constructor_iterator_
             (this_00,0x48,200,bdUserAccountID::bdUserAccountID,bdUserAccountID::_vbase_destructor_);
-  bdHandleAssert(param_1 < 0xc9,"numUsers <= BD_CROSS_PLATFORM_IDENTITY_MAX_NUM_USERS",
+  bdHandleAssert(numUsers < 0xc9,"numUsers <= BD_CROSS_PLATFORM_IDENTITY_MAX_NUM_USERS",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdcrossplatformidentity\\bdgetcrossplatformusernamesrequest.cpp"
                  ,"bdGetCrossPlatformUsernamesRequest::setUsers",0x12,
                  "Number of users in the request exceeded the max limit.");
-  this->m_numUsers = param_1;
-  if (param_1 != 0) {
-    lVar1 = (longlong)param_2 - (longlong)this_00;
+  this->m_numUsers = numUsers;
+  if (numUsers != 0) {
+    lVar1 = (longlong)users - (longlong)this_00;
     do {
       bdUserAccountID::operator=(this_00,(bdUserAccountID *)(lVar1 + (longlong)this_00));
       this_00 = this_00 + 1;
@@ -35,7 +35,7 @@ bdGetCrossPlatformUsernamesRequest::bdGetCrossPlatformUsernamesRequest
 
 // 14369B360  formatPath<char_const_*>  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdrestrequestmanager/bdresturi.inl:14)
 
-bool __thiscall bdRESTURI::formatPath<char_const_*>(bdRESTURI *this,char *param_1,char **param_2)
+bool __thiscall bdRESTURI::formatPath<char_const_*>(bdRESTURI *this,char *formatString,char **arg0)
 
 {
   bool bVar1;
@@ -47,9 +47,9 @@ bool __thiscall bdRESTURI::formatPath<char_const_*>(bdRESTURI *this,char *param_
   
   this->m_path[0] = '\0';
   this->m_pathLength = 0;
-  local_10 = param_1;
+  local_10 = formatString;
   appendNextBlock(this,&local_10);
-  operator<<(this,*param_2);
+  operator<<(this,*arg0);
   appendNextBlock(this,&local_10);
   operator<<(this,local_res8);
   appendNextBlock(this,&local_10);
@@ -76,22 +76,22 @@ bool __thiscall bdRESTURI::formatPath<char_const_*>(bdRESTURI *this,char *param_
 
 void __thiscall
 bdGetCrossPlatformUsernamesRequest::setUsers
-          (bdGetCrossPlatformUsernamesRequest *this,uint param_1,bdUserAccountID *param_2)
+          (bdGetCrossPlatformUsernamesRequest *this,uint numUsers,bdUserAccountID *users)
 
 {
   bdUserAccountID *this_00;
   longlong lVar1;
   ulonglong uVar2;
   
-  uVar2 = (ulonglong)param_1;
-  bdHandleAssert(param_1 < 0xc9,"numUsers <= BD_CROSS_PLATFORM_IDENTITY_MAX_NUM_USERS",
+  uVar2 = (ulonglong)numUsers;
+  bdHandleAssert(numUsers < 0xc9,"numUsers <= BD_CROSS_PLATFORM_IDENTITY_MAX_NUM_USERS",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdcrossplatformidentity\\bdgetcrossplatformusernamesrequest.cpp"
                  ,"bdGetCrossPlatformUsernamesRequest::setUsers",0x12,
                  "Number of users in the request exceeded the max limit.");
-  this->m_numUsers = param_1;
-  if (param_1 != 0) {
+  this->m_numUsers = numUsers;
+  if (numUsers != 0) {
     this_00 = this->m_users;
-    lVar1 = (longlong)param_2 - (longlong)this_00;
+    lVar1 = (longlong)users - (longlong)this_00;
     do {
       bdUserAccountID::operator=(this_00,(bdUserAccountID *)(lVar1 + (longlong)this_00));
       this_00 = this_00 + 1;
@@ -112,7 +112,7 @@ bdGetCrossPlatformUsernamesRequest::setUsers
 
 bool __thiscall
 bdGetCrossPlatformUsernamesRequest::restSerializeRequest
-          (bdGetCrossPlatformUsernamesRequest *this,bdRESTRequestBuilder *param_1)
+          (bdGetCrossPlatformUsernamesRequest *this,bdRESTRequestBuilder *builder)
 
 {
   uint uVar1;
@@ -135,10 +135,10 @@ bdGetCrossPlatformUsernamesRequest::restSerializeRequest
   
   local_20 = 0x14369b828;
   local_28 = __security_cookie ^ (ulonglong)auStackY_1078;
-  bVar2 = bdRESTRequestBuilder::setServiceName(param_1,"social-service");
+  bVar2 = bdRESTRequestBuilder::setServiceName(builder,"social-service");
   uVar6 = 0;
-  if ((bVar2) && (bVar2 = bdRESTRequestBuilder::setMethod(param_1,BD_GET), bVar2)) {
-    pbVar3 = bdRESTRequestBuilder::uri(param_1);
+  if ((bVar2) && (bVar2 = bdRESTRequestBuilder::setMethod(builder,BD_GET), bVar2)) {
+    pbVar3 = bdRESTRequestBuilder::uri(builder);
     local_1038 = "/{api_version}/users/";
     pbVar3->m_path[0] = '\0';
     pbVar3->m_pathLength = 0;
@@ -164,8 +164,8 @@ bdGetCrossPlatformUsernamesRequest::restSerializeRequest
     }
     bVar2 = bdRESTURI::isOK(pbVar3);
     if ((bVar2) &&
-       (bVar2 = bdRESTRequestBuilder::setResourceName(param_1,"Users","get_usernames"), bVar2)) {
-      this_00 = bdRESTRequestBuilder::headers(param_1);
+       (bVar2 = bdRESTRequestBuilder::setResourceName(builder,"Users","get_usernames"), bVar2)) {
+      this_00 = bdRESTRequestBuilder::headers(builder);
       bVar2 = bdRESTHeaders::setFieldAccept(this_00,BD_MIME_JSON);
       if (bVar2) {
         bVar2 = true;
@@ -175,19 +175,19 @@ bdGetCrossPlatformUsernamesRequest::restSerializeRequest
   }
   bVar2 = false;
 LAB_14369b9c9:
-  this_01 = bdRESTRequestBuilder::lobbyService(param_1);
+  this_01 = bdRESTRequestBuilder::lobbyService(builder);
   pbVar4 = bdLobbyService::getAuthInfo(this_01);
   if (bVar2) {
-    pbVar3 = bdRESTRequestBuilder::uri(param_1);
+    pbVar3 = bdRESTRequestBuilder::uri(builder);
     bVar2 = bdRESTURI::addQueryParam(pbVar3,"context",pbVar4->m_titleID);
     if (bVar2) {
-      pbVar3 = bdRESTRequestBuilder::uri(param_1);
+      pbVar3 = bdRESTRequestBuilder::uri(builder);
       bVar2 = bdRESTURI::addQueryParam(pbVar3,"client",pbVar4->m_clientID);
       if (bVar2) {
-        pbVar3 = bdRESTRequestBuilder::uri(param_1);
+        pbVar3 = bdRESTRequestBuilder::uri(builder);
         bVar2 = bdRESTURI::addQueryParam(pbVar3,"titleID",pbVar4->m_titleID);
         if ((bVar2) && (this->m_numUsers != 0)) {
-          pbVar3 = bdRESTRequestBuilder::uri(param_1);
+          pbVar3 = bdRESTRequestBuilder::uri(builder);
           uVar1 = this->m_numUsers;
           local_1038 = (char *)((ulonglong)local_1038 & 0xffffffff00000000);
           bVar2 = true;
@@ -236,8 +236,8 @@ LAB_14369badb:
 bool __thiscall
 bdRESTURI::
 formatPath<char_const_*,bdRESTURI::bdDummyArg,bdRESTURI::bdDummyArg,bdRESTURI::bdDummyArg,bdRESTURI::bdDummyArg>
-          (bdRESTURI *this,char *param_1,char **param_2,bdDummyArg *param_3,bdDummyArg *param_4,
-          bdDummyArg *param_5,bdDummyArg *param_6)
+          (bdRESTURI *this,char *formatString,char **arg0,bdDummyArg *arg1,bdDummyArg *arg2,
+          bdDummyArg *arg3,bdDummyArg *arg4)
 
 {
   bool bVar1;
@@ -245,17 +245,17 @@ formatPath<char_const_*,bdRESTURI::bdDummyArg,bdRESTURI::bdDummyArg,bdRESTURI::b
   
   this->m_path[0] = '\0';
   this->m_pathLength = 0;
-  local_res10 = param_1;
+  local_res10 = formatString;
   appendNextBlock(this,&local_res10);
-  operator<<(this,*param_2);
+  operator<<(this,*arg0);
   appendNextBlock(this,&local_res10);
-  operator<<(this,param_3);
+  operator<<(this,arg1);
   appendNextBlock(this,&local_res10);
-  operator<<(this,param_4);
+  operator<<(this,arg2);
   appendNextBlock(this,&local_res10);
-  operator<<(this,param_5);
+  operator<<(this,arg3);
   appendNextBlock(this,&local_res10);
-  operator<<(this,param_6);
+  operator<<(this,arg4);
   appendNextBlock(this,&local_res10);
   bVar1 = isOK(this);
   if (!bVar1) {

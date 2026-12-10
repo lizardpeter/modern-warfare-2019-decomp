@@ -35,78 +35,78 @@ ServerTiming * __cdecl SV_Timing_GetCurrent(void)
 
 // 1415C9550  SV_Timing_Start  (server/sv_timing.cpp:85)
 
-void __cdecl SV_Timing_Start(ServerTimingState *param_1)
+void __cdecl SV_Timing_Start(ServerTimingState *outTimingState)
 
 {
   ulonglong uVar1;
   undefined8 in_RAX;
   
-  if (param_1 == (ServerTimingState *)0x0) {
+  if (outTimingState == (ServerTimingState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server\\sv_timing.cpp",0x56,
                        ASSERT_TYPE_ASSERT,"( outTimingState )","%s");
   }
   uVar1 = rdtsc();
-  param_1->totalTicks = 0;
-  param_1->startTick =
+  outTimingState->totalTicks = 0;
+  outTimingState->startTick =
        CONCAT44((int)((ulonglong)in_RAX >> 0x20),(int)uVar1) | uVar1 & 0xffffffff00000000;
-  param_1->isPaused = false;
+  outTimingState->isPaused = false;
   return;
 }
 
 
 // 1415C9370  SV_Timing_Pause  (server/sv_timing.cpp:99)
 
-void __cdecl SV_Timing_Pause(ServerTimingState *param_1)
+void __cdecl SV_Timing_Pause(ServerTimingState *outTimingState)
 
 {
   undefined8 in_RAX;
   ulonglong uVar1;
   
-  if (param_1 == (ServerTimingState *)0x0) {
+  if (outTimingState == (ServerTimingState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server\\sv_timing.cpp",100,
                        ASSERT_TYPE_ASSERT,"( outTimingState )","%s");
   }
-  if (param_1->isPaused != false) {
+  if (outTimingState->isPaused != false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server\\sv_timing.cpp",0x66,
                        ASSERT_TYPE_ASSERT,"( !outTimingState->isPaused )","%s");
   }
   uVar1 = rdtsc();
   uVar1 = CONCAT44((int)((ulonglong)in_RAX >> 0x20),(int)uVar1) | uVar1 & 0xffffffff00000000;
-  if (uVar1 <= param_1->startTick) {
+  if (uVar1 <= outTimingState->startTick) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server\\sv_timing.cpp",0x6a,
                        ASSERT_TYPE_ASSERT,"( finalTick > outTimingState->startTick )","%s");
   }
-  param_1->totalTicks = param_1->totalTicks + (uVar1 - param_1->startTick);
-  param_1->isPaused = true;
+  outTimingState->totalTicks = outTimingState->totalTicks + (uVar1 - outTimingState->startTick);
+  outTimingState->isPaused = true;
   return;
 }
 
 
 // 1415C9490  SV_Timing_Resume  (server/sv_timing.cpp:116)
 
-void __cdecl SV_Timing_Resume(ServerTimingState *param_1)
+void __cdecl SV_Timing_Resume(ServerTimingState *outTimingState)
 
 {
   ulonglong uVar1;
   undefined8 in_RAX;
   
-  if (param_1 == (ServerTimingState *)0x0) {
+  if (outTimingState == (ServerTimingState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server\\sv_timing.cpp",0x75,
                        ASSERT_TYPE_ASSERT,"( outTimingState )","%s");
   }
-  if (param_1->isPaused == false) {
+  if (outTimingState->isPaused == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server\\sv_timing.cpp",0x77,
                        ASSERT_TYPE_ASSERT,"( outTimingState->isPaused )","%s");
   }
-  param_1->isPaused = false;
+  outTimingState->isPaused = false;
   uVar1 = rdtsc();
-  param_1->startTick =
+  outTimingState->startTick =
        CONCAT44((int)((ulonglong)in_RAX >> 0x20),(int)uVar1) | uVar1 & 0xffffffff00000000;
   return;
 }
@@ -114,30 +114,30 @@ void __cdecl SV_Timing_Resume(ServerTimingState *param_1)
 
 // 1415C9000  SV_Timing_End  (server/sv_timing.cpp:127)
 
-void __cdecl SV_Timing_End(ServerTimingState *param_1)
+void __cdecl SV_Timing_End(ServerTimingState *outTimingState)
 
 {
   undefined8 in_RAX;
   ulonglong uVar1;
   
-  if (param_1 == (ServerTimingState *)0x0) {
+  if (outTimingState == (ServerTimingState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server\\sv_timing.cpp",0x80,
                        ASSERT_TYPE_ASSERT,"( outTimingState )","%s");
   }
-  if (param_1->isPaused != false) {
+  if (outTimingState->isPaused != false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server\\sv_timing.cpp",0x82,
                        ASSERT_TYPE_ASSERT,"( !outTimingState->isPaused )","%s");
   }
   uVar1 = rdtsc();
   uVar1 = CONCAT44((int)((ulonglong)in_RAX >> 0x20),(int)uVar1) | uVar1 & 0xffffffff00000000;
-  if (uVar1 <= param_1->startTick) {
+  if (uVar1 <= outTimingState->startTick) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server\\sv_timing.cpp",0x86,
                        ASSERT_TYPE_ASSERT,"( finalTick > outTimingState->startTick )","%s");
   }
-  param_1->totalTicks = param_1->totalTicks + (uVar1 - param_1->startTick);
+  outTimingState->totalTicks = outTimingState->totalTicks + (uVar1 - outTimingState->startTick);
   return;
 }
 
@@ -147,13 +147,13 @@ void __cdecl SV_Timing_End(ServerTimingState *param_1)
 // global s_serverTiming 14e925360 HighGlobal ulong64 (8)
 // global s_serverTiming 14e925368 HighGlobal int (4)
 
-void __cdecl SV_Timing_UpdateClientMessages(ServerTimingState *param_1)
+void __cdecl SV_Timing_UpdateClientMessages(ServerTimingState *outTimingState)
 
 {
   dvar_t *pdVar1;
   bool bVar2;
   
-  if (param_1 == (ServerTimingState *)0x0) {
+  if (outTimingState == (ServerTimingState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server\\sv_timing.cpp",0x8e,
                        ASSERT_TYPE_ASSERT,"( outTimingState )","%s");
@@ -165,10 +165,11 @@ void __cdecl SV_Timing_UpdateClientMessages(ServerTimingState *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server\\sv_timing.cpp",0x14,
                        ASSERT_TYPE_ASSERT,"( !UseServerSmp() || Sys_IsServerThread() )","%s");
   }
-  s_serverTiming.clientMsgTicksTotal = s_serverTiming.clientMsgTicksTotal + param_1->totalTicks;
+  s_serverTiming.clientMsgTicksTotal =
+       s_serverTiming.clientMsgTicksTotal + outTimingState->totalTicks;
   s_serverTiming.clientMsgCount = s_serverTiming.clientMsgCount + 1;
-  if (s_serverTiming.clientMsgTicksMax < param_1->totalTicks) {
-    s_serverTiming.clientMsgTicksMax = param_1->totalTicks;
+  if (s_serverTiming.clientMsgTicksMax < outTimingState->totalTicks) {
+    s_serverTiming.clientMsgTicksMax = outTimingState->totalTicks;
   }
   if ((DVARBOOL_sv_debugTrackServerTime != (dvar_t *)0x0) &&
      (Dvar_CheckFrontendServerThread(DVARBOOL_sv_debugTrackServerTime),
@@ -184,12 +185,12 @@ void __cdecl SV_Timing_UpdateClientMessages(ServerTimingState *param_1)
 // 1415C8F20  SV_Timing_BeginIdleWorkers  (server/sv_timing.cpp:159)
 // global s_workerTiming 14e925398 HighGlobal ServerTimingState * (8)
 
-void __cdecl SV_Timing_BeginIdleWorkers(ServerTimingState *param_1)
+void __cdecl SV_Timing_BeginIdleWorkers(ServerTimingState *outTimingState)
 
 {
   bool bVar1;
   
-  if (param_1 == (ServerTimingState *)0x0) {
+  if (outTimingState == (ServerTimingState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server\\sv_timing.cpp",0xa0,
                        ASSERT_TYPE_ASSERT,"( outTimingState )","%s");
@@ -200,7 +201,7 @@ void __cdecl SV_Timing_BeginIdleWorkers(ServerTimingState *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server\\sv_timing.cpp",0x14,
                        ASSERT_TYPE_ASSERT,"( !UseServerSmp() || Sys_IsServerThread() )","%s");
   }
-  s_workerTiming = param_1;
+  s_workerTiming = outTimingState;
   return;
 }
 
@@ -304,12 +305,12 @@ void __cdecl SV_Timing_EndWorkerContext(void)
 // global s_serverTiming 14e925378 HighGlobal ulong64 (8)
 // global s_serverTiming 14e925380 HighGlobal int (4)
 
-void __cdecl SV_Timing_UpdateEventLoop(ServerTimingState *param_1)
+void __cdecl SV_Timing_UpdateEventLoop(ServerTimingState *outTimingState)
 
 {
   bool bVar1;
   
-  if (param_1 == (ServerTimingState *)0x0) {
+  if (outTimingState == (ServerTimingState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server\\sv_timing.cpp",0xdc,
                        ASSERT_TYPE_ASSERT,"( outTimingState )","%s");
@@ -321,7 +322,7 @@ void __cdecl SV_Timing_UpdateEventLoop(ServerTimingState *param_1)
                        ASSERT_TYPE_ASSERT,"( !UseServerSmp() || Sys_IsServerThread() )","%s");
   }
   s_serverTiming.eventLoopFrameTicksTotal =
-       s_serverTiming.eventLoopFrameTicksTotal + param_1->totalTicks;
+       s_serverTiming.eventLoopFrameTicksTotal + outTimingState->totalTicks;
   s_serverTiming.eventLoopFrameCount = s_serverTiming.eventLoopFrameCount + 1;
   return;
 }
@@ -336,7 +337,7 @@ void __cdecl SV_Timing_UpdateEventLoop(ServerTimingState *param_1)
 // global DVARBOOL_sv_debugTrackServerTime 14e91afb0 HighGlobal dvar_t * (8)
 // global auVar2 register:00001200 HighGlobal float (4)
 
-void __cdecl SV_Timing_UpdateFrame(ServerTimingState *param_1,float param_2)
+void __cdecl SV_Timing_UpdateFrame(ServerTimingState *timingState,float frameDurationMs)
 
 {
   float fVar1;
@@ -346,7 +347,7 @@ void __cdecl SV_Timing_UpdateFrame(ServerTimingState *param_1,float param_2)
   double dVar5;
   undefined1 auVar6 [64];
   
-  if (param_1 == (ServerTimingState *)0x0) {
+  if (timingState == (ServerTimingState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server\\sv_timing.cpp",0xf0,
                        ASSERT_TYPE_ASSERT,"( timingState )","%s");
@@ -367,8 +368,8 @@ void __cdecl SV_Timing_UpdateFrame(ServerTimingState *param_1,float param_2)
     dVar5 = dVar5 + 1.8446744073709552e+19;
   }
   s_serverTiming.serverWkrFrameTime = (float)(dVar5 * msecPerRawTimerTick);
-  dVar5 = (double)(longlong)param_1->totalTicks;
-  if ((longlong)param_1->totalTicks < 0) {
+  dVar5 = (double)(longlong)timingState->totalTicks;
+  if ((longlong)timingState->totalTicks < 0) {
     dVar5 = dVar5 + 1.8446744073709552e+19;
   }
   s_serverTiming.serverTimeCount = s_serverTiming.serverTimeCount + 1;
@@ -397,11 +398,11 @@ void __cdecl SV_Timing_UpdateFrame(ServerTimingState *param_1,float param_2)
   s_serverTiming.serverTimeMax = auVar2._0_4_;
   s_serverTiming.serverWrkTicksTotal = 0;
   s_serverTiming.serverWrkCount = 0;
-  if (param_2 < auVar6._0_4_) {
+  if (frameDurationMs < auVar6._0_4_) {
     s_serverTiming.serverTimeTotalExceed = auVar6._0_4_ + s_serverTiming.serverTimeTotalExceed;
     s_serverTiming.serverTimeExceedCount = s_serverTiming.serverTimeExceedCount + 1;
   }
-  s_serverTiming.serverTimeTarget = param_2;
+  s_serverTiming.serverTimeTarget = frameDurationMs;
   if ((DVARBOOL_sv_debugTrackServerTime != (dvar_t *)0x0) &&
      (Dvar_CheckFrontendServerThread(DVARBOOL_sv_debugTrackServerTime),
      (pdVar3->current).enabled != false)) {

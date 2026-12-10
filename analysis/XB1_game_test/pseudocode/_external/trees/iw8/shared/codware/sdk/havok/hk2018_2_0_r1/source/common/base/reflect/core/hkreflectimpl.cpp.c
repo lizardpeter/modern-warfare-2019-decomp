@@ -23,7 +23,7 @@ void __thiscall hkReflect::Detail::Impl::~Impl(Impl *this)
 
 // 142B09A00  queryInterfaceImpl  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/core/hkreflectimpl.cpp:20)
 
-void * __thiscall hkReflect::Detail::Impl::queryInterfaceImpl(Impl *this,Type *param_1,Var *param_2)
+void * __thiscall hkReflect::Detail::Impl::queryInterfaceImpl(Impl *this,Type *type,Var *self)
 
 {
   return (void *)0x0;
@@ -34,11 +34,11 @@ void * __thiscall hkReflect::Detail::Impl::queryInterfaceImpl(Impl *this,Type *p
 
 hkResult __thiscall
 hkReflect::Detail::Impl::inplaceFixup
-          (Impl *this,void *param_1,Type *param_2,void *param_3,Type *param_4,int param_5)
+          (Impl *this,void *self,Type *selfType,void *target,Type *targetType,int count)
 
 {
-  *(undefined4 *)param_1 = 0x80040200;
-  return (hkResult)(int)param_1;
+  *(undefined4 *)self = 0x80040200;
+  return (hkResult)(int)self;
 }
 
 
@@ -79,12 +79,12 @@ void __thiscall hkReflect::Detail::Impl::removeReference(Impl *this)
 
 // 142B08E90  getFieldImpl  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/core/hkreflectimpl.cpp:48)
 
-Impl * __thiscall hkReflect::Detail::Impl::getFieldImpl(Impl *this,Var *param_1,FieldDecl param_2)
+Impl * __thiscall hkReflect::Detail::Impl::getFieldImpl(Impl *this,Var *parent,FieldDecl field)
 
 {
   Impl *pIVar1;
   
-  pIVar1 = Type::getImpl(*(Type **)param_2);
+  pIVar1 = Type::getImpl(*(Type **)field);
   return pIVar1;
 }
 
@@ -102,8 +102,8 @@ _func___cdecl_bool_void_ptr_void_ptr * __thiscall hkReflect::Detail::Impl::getSe
 
 hkResult __thiscall
 hkReflect::Detail::ArrayImpl::spliceInto
-          (ArrayImpl *this,void *param_1,ArrayType *param_2,int param_3,int param_4,
-          ArrayValue *param_5)
+          (ArrayImpl *this,void *arrAddr,ArrayType *arrType,int index,int numToDel,
+          ArrayValue *toInsert)
 
 {
   undefined8 uVar1;
@@ -113,7 +113,7 @@ hkReflect::Detail::ArrayImpl::spliceInto
   Impl *pIVar5;
   _func___cdecl_void_void_ptr_void_ptr_Type_ptr_int *p_Var6;
   Type *this_00;
-  void *pvVar7;
+  void *addr;
   undefined4 in_register_0000008c;
   Type *this_01;
   undefined8 *in_stack_00000038;
@@ -121,7 +121,7 @@ hkReflect::Detail::ArrayImpl::spliceInto
   undefined8 local_38;
   ulonglong local_30;
   
-  this_01 = (Type *)CONCAT44(in_register_0000008c,param_3);
+  this_01 = (Type *)CONCAT44(in_register_0000008c,index);
   puVar4 = Type::addressDecorator(this_01,SUBTYPE);
   this_00 = (Type *)0x0;
   if (puVar4 != (ulong64 *)0x0) {
@@ -133,16 +133,16 @@ hkReflect::Detail::ArrayImpl::spliceInto
     local_38 = 0;
     local_30 = 0;
     pIVar5 = Type::getImpl(this_01);
-    (**(code **)(pIVar5->_padding_ + 0x68))(pIVar5,&stack0x00000038,param_2,this_01,local_48);
-    if (param_4 < 0) {
-      param_4 = (int)local_38;
+    (**(code **)(pIVar5->_padding_ + 0x68))(pIVar5,&stack0x00000038,arrType,this_01,local_48);
+    if (numToDel < 0) {
+      numToDel = (int)local_38;
     }
-    if ((int)param_5 < 0) {
-      param_5._0_4_ = (int)local_38;
+    if ((int)toInsert < 0) {
+      toInsert._0_4_ = (int)local_38;
     }
-    if ((int)param_5 == *(int *)(in_stack_00000038 + 2)) {
-      if ((int)param_5 == 0) {
-        *(undefined4 *)param_1 = 0;
+    if ((int)toInsert == *(int *)(in_stack_00000038 + 2)) {
+      if ((int)toInsert == 0) {
+        *(undefined4 *)arrAddr = 0;
         if ((local_30 & 1) != 0) {
           Detail::Impl::removeReference((Impl *)(local_30 & 0xfffffffffffffffe));
         }
@@ -150,15 +150,15 @@ hkReflect::Detail::ArrayImpl::spliceInto
       else {
         p_Var6 = TypeDetail::getCopyConstructionFunction(this_00);
         if (p_Var6 == (_func___cdecl_void_void_ptr_void_ptr_Type_ptr_int *)0x0) {
-          *(undefined4 *)param_1 = 0x80040200;
+          *(undefined4 *)arrAddr = 0x80040200;
         }
         else {
           uVar1 = local_48._0_8_;
           iVar3 = Type::getSizeOf(this_00);
-          pvVar7 = (void *)((longlong)(iVar3 * param_4) + uVar1);
-          TypeDetail::destruct(pvVar7,this_00,(int)param_5);
-          (*p_Var6)(pvVar7,(void *)*in_stack_00000038,this_00,(int)param_5);
-          *(undefined4 *)param_1 = 0;
+          addr = (void *)((longlong)(iVar3 * numToDel) + uVar1);
+          TypeDetail::destruct(addr,this_00,(int)toInsert);
+          (*p_Var6)(addr,(void *)*in_stack_00000038,this_00,(int)toInsert);
+          *(undefined4 *)arrAddr = 0;
         }
         if ((local_30 & 1) != 0) {
           Detail::Impl::removeReference((Impl *)(local_30 & 0xfffffffffffffffe));
@@ -166,16 +166,16 @@ hkReflect::Detail::ArrayImpl::spliceInto
       }
     }
     else {
-      *(undefined4 *)param_1 = 0x80040200;
+      *(undefined4 *)arrAddr = 0x80040200;
       if ((local_30 & 1) != 0) {
         Detail::Impl::removeReference((Impl *)(local_30 & 0xfffffffffffffffe));
       }
     }
   }
   else {
-    *(undefined4 *)param_1 = 0x80040200;
+    *(undefined4 *)arrAddr = 0x80040200;
   }
-  return (hkResult)(int)param_1;
+  return (hkResult)(int)arrAddr;
 }
 
 
@@ -183,11 +183,11 @@ hkReflect::Detail::ArrayImpl::spliceInto
 
 hkResult __thiscall
 hkReflect::Detail::ArrayImpl::setValue
-          (ArrayImpl *this,void *param_1,ArrayType *param_2,ArrayValue *param_3)
+          (ArrayImpl *this,void *arrAddr,ArrayType *arrType,ArrayValue *val)
 
 {
   (**(code **)(*(longlong *)this + 0x78))();
-  return (hkResult)(int)param_1;
+  return (hkResult)(int)arrAddr;
 }
 
 
@@ -381,10 +381,10 @@ hkReflect::Detail::PointerImpl::iterBegin
 
 // 142B09720  iterNext  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/core/hkreflectimpl.cpp:127)
 
-void __thiscall hkReflect::Detail::PointerImpl::iterNext(PointerImpl *this,VarIter *param_1)
+void __thiscall hkReflect::Detail::PointerImpl::iterNext(PointerImpl *this,VarIter *prev)
 
 {
-  param_1->m_data = 0xffffffffffffffff;
+  prev->m_data = 0xffffffffffffffff;
   return;
 }
 
@@ -461,7 +461,7 @@ hkReflect::Detail::ArrayImpl::iterBegin
 
 // 142B095B0  iterNext  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/core/hkreflectimpl.cpp:148)
 
-void __thiscall hkReflect::Detail::ArrayImpl::iterNext(ArrayImpl *this,VarIter *param_1)
+void __thiscall hkReflect::Detail::ArrayImpl::iterNext(ArrayImpl *this,VarIter *prev)
 
 {
   Type *this_00;
@@ -477,7 +477,7 @@ void __thiscall hkReflect::Detail::ArrayImpl::iterNext(ArrayImpl *this,VarIter *
   undefined8 local_18;
   ulonglong local_10;
   
-  this_00 = *(Type **)&(param_1->m_compound).field_0x8;
+  this_00 = *(Type **)&(prev->m_compound).field_0x8;
   puVar3 = Type::addressGlobal(this_00,FORMAT);
   if (puVar3 == (ulong64 *)0x0) {
     bVar2 = 0;
@@ -494,25 +494,24 @@ void __thiscall hkReflect::Detail::ArrayImpl::iterNext(ArrayImpl *this,VarIter *
   local_28 = (undefined1  [16])0x0;
   pIVar4 = Type::getImpl(this_01);
   (**(code **)(pIVar4->_padding_ + 0x68))
-            (pIVar4,local_res10,*(undefined8 *)&param_1->m_compound,this_01,local_28);
-  if ((int)param_1->m_data + 1 < (int)local_18) {
-    param_1->m_data = param_1->m_data + 1;
+            (pIVar4,local_res10,*(undefined8 *)&prev->m_compound,this_01,local_28);
+  if ((int)prev->m_data + 1 < (int)local_18) {
+    prev->m_data = prev->m_data + 1;
     uVar1 = local_28._8_8_;
     IVar6 = (ImplPtr)(((uint)(byte)local_10 ^ (uint)local_10) & 1 ^ local_10);
-    pvVar5 = (void *)((longlong)((int)param_1->m_data * local_18._4_4_) + local_28._0_8_);
+    pvVar5 = (void *)((longlong)((int)prev->m_data * local_18._4_4_) + local_28._0_8_);
     if (((ulonglong)IVar6 & 1) != 0) {
       Detail::Impl::addReference((Impl *)((ulonglong)IVar6 & 0xfffffffffffffffe));
     }
-    (param_1->m_cur).m_addr = pvVar5;
-    (param_1->m_cur).m_type.m_type = (Type *)uVar1;
-    if ((*(byte *)&(param_1->m_cur).m_impl & 1) != 0) {
-      Detail::Impl::removeReference
-                ((Impl *)((ulonglong)(param_1->m_cur).m_impl & 0xfffffffffffffffe));
+    (prev->m_cur).m_addr = pvVar5;
+    (prev->m_cur).m_type.m_type = (Type *)uVar1;
+    if ((*(byte *)&(prev->m_cur).m_impl & 1) != 0) {
+      Detail::Impl::removeReference((Impl *)((ulonglong)(prev->m_cur).m_impl & 0xfffffffffffffffe));
     }
-    (param_1->m_cur).m_impl = IVar6;
+    (prev->m_cur).m_impl = IVar6;
   }
   else {
-    param_1->m_data = 0xffffffffffffffff;
+    prev->m_data = 0xffffffffffffffff;
   }
   if ((local_10 & 1) != 0) {
     Detail::Impl::removeReference((Impl *)(local_10 & 0xfffffffffffffffe));
@@ -523,7 +522,7 @@ void __thiscall hkReflect::Detail::ArrayImpl::iterNext(ArrayImpl *this,VarIter *
 
 // 142B08EC0  insert  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/core/hkreflectimpl.cpp:164)
 
-bool __thiscall hkReflect::Detail::ArrayImpl::insert(ArrayImpl *this,Var *param_1,VarIter *param_2)
+bool __thiscall hkReflect::Detail::ArrayImpl::insert(ArrayImpl *this,Var *var,VarIter *hint)
 
 {
   Type *pTVar1;
@@ -544,7 +543,7 @@ bool __thiscall hkReflect::Detail::ArrayImpl::insert(ArrayImpl *this,Var *param_
   ulonglong local_38;
   ulonglong local_30;
   
-  pTVar1 = *(Type **)&(param_2->m_compound).field_0x8;
+  pTVar1 = *(Type **)&(hint->m_compound).field_0x8;
   puVar3 = Type::addressGlobal(pTVar1,FORMAT);
   bVar7 = 0;
   if (puVar3 != (ulong64 *)0x0) {
@@ -559,14 +558,14 @@ bool __thiscall hkReflect::Detail::ArrayImpl::insert(ArrayImpl *this,Var *param_
   local_48 = (undefined1  [16])0x0;
   pIVar4 = Type::getImpl(this_00);
   (**(code **)(pIVar4->_padding_ + 0x68))
-            (pIVar4,local_res10,*(undefined8 *)&param_2->m_compound,this_00,local_48);
+            (pIVar4,local_res10,*(undefined8 *)&hint->m_compound,this_00,local_48);
   uVar8 = (undefined4)local_38;
-  if (param_2->m_data < (local_38 & 0xffffffff)) {
-    uVar8 = (undefined4)param_2->m_data;
+  if (hint->m_data < (local_38 & 0xffffffff)) {
+    uVar8 = (undefined4)hint->m_data;
   }
   pIVar5 = Type::getImpl(this_00);
-  pTVar1 = (param_1->m_type).m_type;
-  local_68 = param_1->m_addr;
+  pTVar1 = (var->m_type).m_type;
+  local_68 = var->m_addr;
   local_58 = 1;
   local_50 = (Impl *)0x0;
   local_60 = pTVar1;
@@ -585,8 +584,8 @@ bool __thiscall hkReflect::Detail::ArrayImpl::insert(ArrayImpl *this,Var *param_
   local_50 = pIVar4;
   puVar6 = (undefined4 *)
            (**(code **)(pIVar5->_padding_ + 0x78))
-                     (pIVar5,local_res10,*(undefined8 *)&param_2->m_compound,this_00,uVar8,0,
-                      &local_68);
+                     (pIVar5,local_res10,*(undefined8 *)&hint->m_compound,this_00,uVar8,0,&local_68)
+  ;
   uVar8 = *puVar6;
   if (((ulonglong)local_50 & 1) != 0) {
     Detail::Impl::removeReference((Impl *)((ulonglong)local_50 & 0xfffffffffffffffe));
@@ -594,8 +593,8 @@ bool __thiscall hkReflect::Detail::ArrayImpl::insert(ArrayImpl *this,Var *param_
   if ((local_30 & 1) != 0) {
     Detail::Impl::removeReference((Impl *)(local_30 & 0xfffffffffffffffe));
   }
-  if ((*(byte *)&param_1->m_impl & 1) != 0) {
-    Detail::Impl::removeReference((Impl *)((ulonglong)param_1->m_impl & 0xfffffffffffffffe));
+  if ((*(byte *)&var->m_impl & 1) != 0) {
+    Detail::Impl::removeReference((Impl *)((ulonglong)var->m_impl & 0xfffffffffffffffe));
   }
   return (bool)((byte)((uint)uVar8 >> 0x1f) ^ 1);
 }
@@ -603,7 +602,7 @@ bool __thiscall hkReflect::Detail::ArrayImpl::insert(ArrayImpl *this,Var *param_
 
 // 142B09A10  remove  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/core/hkreflectimpl.cpp:174)
 
-bool __thiscall hkReflect::Detail::ArrayImpl::remove(ArrayImpl *this,VarIter *param_1)
+bool __thiscall hkReflect::Detail::ArrayImpl::remove(ArrayImpl *this,VarIter *it)
 
 {
   undefined4 uVar1;
@@ -618,8 +617,8 @@ bool __thiscall hkReflect::Detail::ArrayImpl::remove(ArrayImpl *this,VarIter *pa
   undefined8 local_18;
   ulonglong local_10;
   
-  if (param_1->m_data != 0xffffffffffffffff) {
-    this_00 = *(Type **)&(param_1->m_compound).field_0x8;
+  if (it->m_data != 0xffffffffffffffff) {
+    this_00 = *(Type **)&(it->m_compound).field_0x8;
     puVar2 = Type::addressGlobal(this_00,FORMAT);
     if (puVar2 == (ulong64 *)0x0) {
       bVar5 = 0;
@@ -637,8 +636,8 @@ bool __thiscall hkReflect::Detail::ArrayImpl::remove(ArrayImpl *this,VarIter *pa
     local_10 = 0;
     puVar4 = (undefined4 *)
              (**(code **)(pIVar3->_padding_ + 0x78))
-                       (pIVar3,local_res10,*(undefined8 *)&param_1->m_compound,this_01,
-                        (int)param_1->m_data,1,local_28);
+                       (pIVar3,local_res10,*(undefined8 *)&it->m_compound,this_01,(int)it->m_data,1,
+                        local_28);
     uVar1 = *puVar4;
     if ((local_10 & 1) != 0) {
       Detail::Impl::removeReference((Impl *)(local_10 & 0xfffffffffffffffe));
@@ -677,7 +676,7 @@ hkReflect::Detail::ArrayImpl::getContainerValue
 
 // 142B099A0  nextChildOf  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/core/hkreflectimpl.cpp:192)
 
-Type * __cdecl nextChildOf(Type *param_1,Type *param_2)
+Type * __cdecl nextChildOf(Type *curType,Type *finalType)
 
 {
   byte bVar1;
@@ -687,21 +686,21 @@ Type * __cdecl nextChildOf(Type *param_1,Type *param_2)
   
   pTVar4 = (Type *)0x0;
   while( true ) {
-    pTVar3 = param_2;
+    pTVar3 = finalType;
     if (pTVar3 == (Type *)0x0) {
       return pTVar4;
     }
     bVar1 = (byte)pTVar3->m_optional;
     pTVar2 = pTVar3;
     while ((~bVar1 & 1) != 0) {
-      if (param_1 == pTVar2) {
+      if (curType == pTVar2) {
         return pTVar4;
       }
       pTVar2 = pTVar2->m_parent;
       bVar1 = (byte)pTVar2->m_optional;
     }
-    if (pTVar2 == param_1) break;
-    param_2 = pTVar2->m_parent;
+    if (pTVar2 == curType) break;
+    finalType = pTVar2->m_parent;
     pTVar4 = pTVar3;
   }
   return pTVar4;
@@ -710,19 +709,19 @@ Type * __cdecl nextChildOf(Type *param_1,Type *param_2)
 
 // 142B09B50  rootRecordOf  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/core/hkreflectimpl.cpp:239)
 
-RecordType * __cdecl rootRecordOf(RecordType *param_1)
+RecordType * __cdecl rootRecordOf(RecordType *topType)
 
 {
   RecordType *this;
   RecordType *pRVar1;
   
-  this = hkReflect::RecordType::getParentRecord(param_1);
+  this = hkReflect::RecordType::getParentRecord(topType);
   while (this != (RecordType *)0x0) {
     pRVar1 = hkReflect::RecordType::getParentRecord(this);
-    param_1 = this;
+    topType = this;
     this = pRVar1;
   }
-  return param_1;
+  return topType;
 }
 
 
@@ -738,18 +737,18 @@ hkReflect::Detail::RecordImpl::find
   void *pvVar1;
   ulong64 uVar2;
   Decl DVar3;
-  undefined8 uVar4;
+  undefined8 finalType;
+  byte bVar4;
   byte bVar5;
-  byte bVar6;
-  bool bVar7;
-  ulong64 *puVar8;
+  bool bVar6;
+  ulong64 *puVar7;
+  Type *pTVar8;
   Type *pTVar9;
-  Type *pTVar10;
-  char *pcVar11;
-  Var *pVVar12;
-  ImplPtr IVar13;
-  int iVar14;
-  ImplPtr IVar15;
+  char *other;
+  Var *cur;
+  ImplPtr IVar10;
+  int iVar11;
+  ImplPtr IVar12;
   uint local_res20 [2];
   undefined1 local_98 [16];
   ImplPtr local_88;
@@ -761,33 +760,33 @@ hkReflect::Detail::RecordImpl::find
   ImplPtr local_50;
   Var local_48;
   
-  pTVar10 = (param_2->m_type).m_type;
-  IVar15 = (ImplPtr)0x0;
-  if (pTVar10 != (Type *)0x0) {
-    puVar8 = Type::addressGlobal(pTVar10,FORMAT);
-    bVar5 = 0;
-    bVar6 = bVar5;
-    if (puVar8 != (ulong64 *)0x0) {
-      bVar6 = (byte)*puVar8;
+  pTVar9 = (param_2->m_type).m_type;
+  IVar12 = (ImplPtr)0x0;
+  if (pTVar9 != (Type *)0x0) {
+    puVar7 = Type::addressGlobal(pTVar9,FORMAT);
+    bVar4 = 0;
+    bVar5 = bVar4;
+    if (puVar7 != (ulong64 *)0x0) {
+      bVar5 = (byte)*puVar7;
     }
-    IVar15 = (ImplPtr)0x0;
-    if ((bVar6 & 0xf) == 3) {
+    IVar12 = (ImplPtr)0x0;
+    if ((bVar5 & 0xf) == 3) {
       pvVar1 = param_2->m_addr;
-      pTVar10 = (param_2->m_type).m_type;
+      pTVar9 = (param_2->m_type).m_type;
       if ((*(byte *)&param_2->m_impl & 1) != 0) {
         Detail::Impl::addReference((Impl *)((ulonglong)param_2->m_impl & 0xfffffffffffffffe));
       }
-      IVar15 = param_2->m_impl;
+      IVar12 = param_2->m_impl;
       if (pvVar1 != (void *)0x0) {
-        pTVar9 = *(Type **)&(param_1->m_compound).field_0x8;
+        pTVar8 = *(Type **)&(param_1->m_compound).field_0x8;
         local_88 = (ImplPtr)0x0;
         local_98 = (undefined1  [16])0x0;
-        if (pTVar9 != (Type *)0x0) {
-          puVar8 = Type::addressGlobal(pTVar9,FORMAT);
-          if (puVar8 != (ulong64 *)0x0) {
-            bVar5 = (byte)*puVar8;
+        if (pTVar8 != (Type *)0x0) {
+          puVar7 = Type::addressGlobal(pTVar8,FORMAT);
+          if (puVar7 != (ulong64 *)0x0) {
+            bVar4 = (byte)*puVar7;
           }
-          if ((bVar5 & 0xf) == 7) {
+          if ((bVar4 & 0xf) == 7) {
             local_98 = *(undefined1 (*) [16])&param_1->m_compound;
             if (((param_1->m_compound).field_0x10 & 1) != 0) {
               Detail::Impl::addReference
@@ -801,44 +800,43 @@ hkReflect::Detail::RecordImpl::find
           }
           if ((void *)local_98._0_8_ != (void *)0x0) {
             local_80.m_value = (char *)0x0;
-            local_68 = (Impl *)((ulonglong)IVar15 & 0xfffffffffffffffe);
-            (**(code **)(local_68->_padding_ + 0x38))(local_68,local_res20,pvVar1,pTVar10,&local_80)
-            ;
+            local_68 = (Impl *)((ulonglong)IVar12 & 0xfffffffffffffffe);
+            (**(code **)(local_68->_padding_ + 0x38))(local_68,local_res20,pvVar1,pTVar9,&local_80);
             uVar2 = param_1->m_data;
-            IVar13._0_4_ = (int)uVar2 + 1;
-            IVar13._4_4_ = 0;
+            IVar10._0_4_ = (int)uVar2 + 1;
+            IVar10._4_4_ = 0;
             if (uVar2 == 0xffffffffffffffff) {
-              IVar13 = (ImplPtr)0x0;
+              IVar10 = (ImplPtr)0x0;
             }
-            uVar4 = local_98._8_8_;
-            local_res20[0] = IVar13._0_4_;
+            finalType = local_98._8_8_;
+            local_res20[0] = IVar10._0_4_;
             if (uVar2 == 0xffffffffffffffff) {
-              pTVar10 = (Type *)rootRecordOf((RecordType *)local_98._8_8_);
+              pTVar9 = (Type *)rootRecordOf((RecordType *)local_98._8_8_);
             }
             else {
-              pTVar9 = Type::getDeclContext((param_1->m_cur).m_type.m_type);
-              puVar8 = Type::addressGlobal(pTVar9,FORMAT);
-              if (puVar8 == (ulong64 *)0x0) {
-                pTVar10 = (Type *)0x0;
+              pTVar8 = Type::getDeclContext((param_1->m_cur).m_type.m_type);
+              puVar7 = Type::addressGlobal(pTVar8,FORMAT);
+              if (puVar7 == (ulong64 *)0x0) {
+                pTVar9 = (Type *)0x0;
               }
               else {
-                pTVar10 = (Type *)0x0;
-                if (((byte)*puVar8 & 0xf) == 7) {
-                  pTVar10 = pTVar9;
+                pTVar9 = (Type *)0x0;
+                if (((byte)*puVar7 & 0xf) == 7) {
+                  pTVar9 = pTVar8;
                 }
               }
             }
-            while (pTVar10 != (Type *)0x0) {
-              Type::getFields(pTVar10,&local_78);
-              if (IVar13._0_4_ < (int)((longlong)local_78.m_end - (longlong)local_78.m_begin >> 3))
+            while (pTVar9 != (Type *)0x0) {
+              Type::getFields(pTVar9,&local_78);
+              if (IVar10._0_4_ < (int)((longlong)local_78.m_end - (longlong)local_78.m_begin >> 3))
               {
                 do {
-                  iVar14 = IVar13._0_4_;
-                  pcVar11 = Decl::getName((Decl *)(local_78.m_begin + iVar14));
-                  bVar7 = StringValue::operator==(&local_80,pcVar11);
-                  if (bVar7) {
+                  iVar11 = IVar10._0_4_;
+                  other = Decl::getName((Decl *)(local_78.m_begin + iVar11));
+                  bVar6 = StringValue::operator==(&local_80,other);
+                  if (bVar6) {
                     DVar3.m_type.m_type =
-                         *(QualifiedType<hkReflect::Type> *)(local_78.m_begin + iVar14);
+                         *(QualifiedType<hkReflect::Type> *)(local_78.m_begin + iVar11);
                     local_60 = (void *)local_98._0_8_;
                     pTStack_58 = (Type *)local_98._8_8_;
                     local_50 = local_88;
@@ -846,37 +844,37 @@ hkReflect::Detail::RecordImpl::find
                       Detail::Impl::addReference((Impl *)((ulonglong)local_88 & 0xfffffffffffffffe))
                       ;
                     }
-                    pVVar12 = Var::operator[]((Var *)local_98,&local_48,DVar3);
-                    VarIter::VarIter(__return_storage_ptr__,(CompoundVar *)&local_60,pVVar12,
-                                     (longlong)iVar14);
+                    cur = Var::operator[]((Var *)local_98,&local_48,DVar3);
+                    VarIter::VarIter(__return_storage_ptr__,(CompoundVar *)&local_60,cur,
+                                     (longlong)iVar11);
                     if (((ulonglong)local_88 & 1) != 0) {
                       Detail::Impl::removeReference
                                 ((Impl *)((ulonglong)local_88 & 0xfffffffffffffffe));
                     }
-                    if (((ulonglong)IVar15 & 1) != 0) {
+                    if (((ulonglong)IVar12 & 1) != 0) {
                       Detail::Impl::removeReference(local_68);
                     }
                     goto LAB_142b08c86;
                   }
-                  IVar13._0_4_ = iVar14 + 1;
-                  IVar13._4_4_ = 0;
-                } while ((int)IVar13._0_4_ <
+                  IVar10._0_4_ = iVar11 + 1;
+                  IVar10._4_4_ = 0;
+                } while ((int)IVar10._0_4_ <
                          (int)((longlong)local_78.m_end - (longlong)local_78.m_begin >> 3));
-                IVar13._4_4_ = 0;
-                IVar13._0_4_ = local_res20[0];
+                IVar10._4_4_ = 0;
+                IVar10._0_4_ = local_res20[0];
               }
-              pTVar9 = nextChildOf(pTVar10,(Type *)uVar4);
-              if (pTVar9 == (Type *)0x0) break;
-              puVar8 = Type::addressGlobal(pTVar9,FORMAT);
-              if (puVar8 == (ulong64 *)0x0) {
-                bVar6 = 0;
+              pTVar8 = nextChildOf(pTVar9,(Type *)finalType);
+              if (pTVar8 == (Type *)0x0) break;
+              puVar7 = Type::addressGlobal(pTVar8,FORMAT);
+              if (puVar7 == (ulong64 *)0x0) {
+                bVar5 = 0;
               }
               else {
-                bVar6 = (byte)*puVar8;
+                bVar5 = (byte)*puVar7;
               }
-              pTVar10 = (Type *)0x0;
-              if ((bVar6 & 0xf) == 7) {
-                pTVar10 = pTVar9;
+              pTVar9 = (Type *)0x0;
+              if ((bVar5 & 0xf) == 7) {
+                pTVar9 = pTVar8;
               }
             }
           }
@@ -887,8 +885,8 @@ hkReflect::Detail::RecordImpl::find
       }
     }
   }
-  if (((ulonglong)IVar15 & 1) != 0) {
-    Detail::Impl::removeReference((Impl *)((ulonglong)IVar15 & 0xfffffffffffffffe));
+  if (((ulonglong)IVar12 & 1) != 0) {
+    Detail::Impl::removeReference((Impl *)((ulonglong)IVar12 & 0xfffffffffffffffe));
   }
   *(undefined8 *)&__return_storage_ptr__->m_compound = 0;
   *(undefined8 *)&(__return_storage_ptr__->m_compound).field_0x8 = 0;
@@ -916,7 +914,7 @@ hkReflect::Detail::RecordImpl::iterBegin
   byte bVar2;
   ulong64 *puVar3;
   Type *this_00;
-  Var *pVVar4;
+  Var *cur;
   Decl local_res20;
   undefined1 local_68 [16];
   ImplPtr local_58;
@@ -957,8 +955,8 @@ hkReflect::Detail::RecordImpl::iterBegin
       if (((ulonglong)local_50.m_impl & 1) != 0) {
         Detail::Impl::addReference((Impl *)((ulonglong)local_50.m_impl & 0xfffffffffffffffe));
       }
-      pVVar4 = Var::operator[](&local_50,&local_38,DVar1);
-      VarIter::VarIter(__return_storage_ptr__,(CompoundVar *)local_68,pVVar4,0);
+      cur = Var::operator[](&local_50,&local_38,DVar1);
+      VarIter::VarIter(__return_storage_ptr__,(CompoundVar *)local_68,cur,0);
       if (((ulonglong)local_50.m_impl & 1) == 0) {
         return __return_storage_ptr__;
       }
@@ -982,34 +980,32 @@ hkReflect::Detail::RecordImpl::iterBegin
 
 // 142B084E0  VarIter  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/core/hkreflectvar.h:315)
 
-VarIter * __thiscall
-hkReflect::VarIter::VarIter(VarIter *this,CompoundVar *param_1,Var *param_2,ulong64 param_3)
+VarIter * __thiscall hkReflect::VarIter::VarIter(VarIter *this,CompoundVar *comp,Var *cur,ulong64 d)
 
 {
   ulonglong uVar1;
   ImplPtr IVar2;
   
-  *(undefined8 *)&this->m_compound = *(undefined8 *)param_1;
-  *(undefined8 *)&(this->m_compound).field_0x8 = *(undefined8 *)&param_1->field_0x8;
-  uVar1 = *(ulonglong *)&param_1->field_0x10;
+  *(undefined8 *)&this->m_compound = *(undefined8 *)comp;
+  *(undefined8 *)&(this->m_compound).field_0x8 = *(undefined8 *)&comp->field_0x8;
+  uVar1 = *(ulonglong *)&comp->field_0x10;
   *(ulonglong *)&(this->m_compound).field_0x10 = uVar1;
   if ((uVar1 & 1) != 0) {
     Detail::Impl::addReference((Impl *)(uVar1 & 0xfffffffffffffffe));
   }
-  (this->m_cur).m_addr = param_2->m_addr;
-  (this->m_cur).m_type.m_type = (param_2->m_type).m_type;
-  IVar2 = param_2->m_impl;
+  (this->m_cur).m_addr = cur->m_addr;
+  (this->m_cur).m_type.m_type = (cur->m_type).m_type;
+  IVar2 = cur->m_impl;
   (this->m_cur).m_impl = IVar2;
   if (((ulonglong)IVar2 & 1) != 0) {
     Detail::Impl::addReference((Impl *)((ulonglong)IVar2 & 0xfffffffffffffffe));
   }
-  this->m_data = param_3;
-  if ((param_1->field_0x10 & 1) != 0) {
-    Detail::Impl::removeReference((Impl *)(*(ulonglong *)&param_1->field_0x10 & 0xfffffffffffffffe))
-    ;
+  this->m_data = d;
+  if ((comp->field_0x10 & 1) != 0) {
+    Detail::Impl::removeReference((Impl *)(*(ulonglong *)&comp->field_0x10 & 0xfffffffffffffffe));
   }
-  if ((*(byte *)&param_2->m_impl & 1) != 0) {
-    Detail::Impl::removeReference((Impl *)((ulonglong)param_2->m_impl & 0xfffffffffffffffe));
+  if ((*(byte *)&cur->m_impl & 1) != 0) {
+    Detail::Impl::removeReference((Impl *)((ulonglong)cur->m_impl & 0xfffffffffffffffe));
   }
   return this;
 }
@@ -1017,7 +1013,7 @@ hkReflect::VarIter::VarIter(VarIter *this,CompoundVar *param_1,Var *param_2,ulon
 
 // 142B09730  iterNext  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/core/hkreflectimpl.cpp:323)
 
-void __thiscall hkReflect::Detail::RecordImpl::iterNext(RecordImpl *this,VarIter *param_1)
+void __thiscall hkReflect::Detail::RecordImpl::iterNext(RecordImpl *this,VarIter *prev)
 
 {
   int iVar1;
@@ -1025,59 +1021,58 @@ void __thiscall hkReflect::Detail::RecordImpl::iterNext(RecordImpl *this,VarIter
   ulong64 *puVar3;
   Type *pTVar4;
   FieldDecl FVar5;
-  Var *pVVar6;
-  byte bVar7;
+  Var *__that;
+  byte bVar6;
   Type *this_00;
   undefined1 local_res10 [8];
   undefined1 local_38 [16];
   ImplPtr local_28;
   Var local_20;
   
-  if (param_1->m_data != 0xffffffffffffffff) {
-    pTVar4 = *(Type **)&(param_1->m_compound).field_0x8;
+  if (prev->m_data != 0xffffffffffffffff) {
+    pTVar4 = *(Type **)&(prev->m_compound).field_0x8;
     local_28 = (ImplPtr)0x0;
     local_38 = (undefined1  [16])0x0;
     if (pTVar4 != (Type *)0x0) {
       puVar3 = Type::addressGlobal(pTVar4,FORMAT);
-      bVar7 = 0;
+      bVar6 = 0;
       if (puVar3 != (ulong64 *)0x0) {
-        bVar7 = (byte)*puVar3;
+        bVar6 = (byte)*puVar3;
       }
-      if ((bVar7 & 0xf) == 7) {
-        local_38 = *(undefined1 (*) [16])&param_1->m_compound;
-        if (((param_1->m_compound).field_0x10 & 1) != 0) {
+      if ((bVar6 & 0xf) == 7) {
+        local_38 = *(undefined1 (*) [16])&prev->m_compound;
+        if (((prev->m_compound).field_0x10 & 1) != 0) {
           Detail::Impl::addReference
-                    ((Impl *)(*(ulonglong *)&(param_1->m_compound).field_0x10 & 0xfffffffffffffffe))
-          ;
+                    ((Impl *)(*(ulonglong *)&(prev->m_compound).field_0x10 & 0xfffffffffffffffe));
         }
         if (((ulonglong)local_28 & 1) != 0) {
           Detail::Impl::removeReference((Impl *)((ulonglong)local_28 & 0xfffffffffffffffe));
         }
-        local_28 = *(ImplPtr *)&(param_1->m_compound).field_0x10;
+        local_28 = *(ImplPtr *)&(prev->m_compound).field_0x10;
       }
       if ((void *)local_38._0_8_ != (void *)0x0) {
-        pTVar4 = Type::getDeclContext((param_1->m_cur).m_type.m_type);
+        pTVar4 = Type::getDeclContext((prev->m_cur).m_type.m_type);
         puVar3 = Type::addressGlobal(pTVar4,FORMAT);
         if (puVar3 == (ulong64 *)0x0) {
-          bVar7 = 0;
+          bVar6 = 0;
         }
         else {
-          bVar7 = (byte)*puVar3;
+          bVar6 = (byte)*puVar3;
         }
         this_00 = (Type *)0x0;
-        if ((bVar7 & 0xf) == 7) {
+        if ((bVar6 & 0xf) == 7) {
           this_00 = pTVar4;
         }
-        iVar2 = (int)param_1->m_data;
+        iVar2 = (int)prev->m_data;
         iVar1 = Type::getNumFields(this_00);
         if (iVar2 + 1 < iVar1) {
-          param_1->m_data = (longlong)iVar2 + 1;
+          prev->m_data = (longlong)iVar2 + 1;
 LAB_142b098c1:
           FVar5 = Type::getField(this_00,(int)local_res10);
-          pVVar6 = Var::operator[]((Var *)local_38,&local_20,
+          __that = Var::operator[]((Var *)local_38,&local_20,
                                    (QualifiedType<hkReflect::Type>)
                                    *(QualifiedType<hkReflect::Type> *)FVar5);
-          Var::operator=(&param_1->m_cur,pVVar6);
+          Var::operator=(&prev->m_cur,__that);
           if (((ulonglong)local_20.m_impl & 1) != 0) {
             Detail::Impl::removeReference((Impl *)((ulonglong)local_20.m_impl & 0xfffffffffffffffe))
             ;
@@ -1088,18 +1083,18 @@ LAB_142b098c1:
           Detail::Impl::removeReference((Impl *)((ulonglong)local_28 & 0xfffffffffffffffe));
           return;
         }
-        param_1->m_data = 0;
+        prev->m_data = 0;
         pTVar4 = nextChildOf(this_00,(Type *)local_38._8_8_);
         while (pTVar4 != (Type *)0x0) {
           puVar3 = Type::addressGlobal(pTVar4,FORMAT);
           if (puVar3 == (ulong64 *)0x0) {
-            bVar7 = 0;
+            bVar6 = 0;
           }
           else {
-            bVar7 = (byte)*puVar3;
+            bVar6 = (byte)*puVar3;
           }
           this_00 = (Type *)0x0;
-          if ((bVar7 & 0xf) == 7) {
+          if ((bVar6 & 0xf) == 7) {
             this_00 = pTVar4;
           }
           iVar2 = Type::getNumFields(this_00);
@@ -1112,23 +1107,23 @@ LAB_142b098c1:
       Detail::Impl::removeReference((Impl *)((ulonglong)local_28 & 0xfffffffffffffffe));
     }
   }
-  param_1->m_data = 0xffffffffffffffff;
+  prev->m_data = 0xffffffffffffffff;
   return;
 }
 
 
 // 142B085D0  operator=  (line unknown)
 
-Var * __thiscall hkReflect::Var::operator=(Var *this,Var *param_1)
+Var * __thiscall hkReflect::Var::operator=(Var *this,Var *__that)
 
 {
-  this->m_addr = param_1->m_addr;
-  (this->m_type).m_type = (param_1->m_type).m_type;
+  this->m_addr = __that->m_addr;
+  (this->m_type).m_type = (__that->m_type).m_type;
   if ((*(byte *)&this->m_impl & 1) != 0) {
     Detail::Impl::removeReference((Impl *)((ulonglong)this->m_impl & 0xfffffffffffffffe));
   }
-  this->m_impl = param_1->m_impl;
-  param_1->m_impl = (ImplPtr)0x0;
+  this->m_impl = __that->m_impl;
+  __that->m_impl = (ImplPtr)0x0;
   return this;
 }
 

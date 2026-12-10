@@ -5,7 +5,7 @@
 
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 
-void __cdecl start_pass(jpeg_decompress_struct *param_1)
+void __cdecl start_pass(jpeg_decompress_struct *cinfo)
 
 {
   longlong lVar1;
@@ -55,16 +55,16 @@ void __cdecl start_pass(jpeg_decompress_struct *param_1)
   double dVar45;
   double dVar46;
   
-  pjVar22 = param_1->idct;
+  pjVar22 = cinfo->idct;
   iVar18 = 0;
   pcVar16 = (_func___cdecl_void_jpeg_decompress_struct_ptr_jpeg_component_info_ptr_short_ptr_uchar_ptr_ptr_uint
              *)0x0;
   iVar24 = 0;
-  if (0 < param_1->num_components) {
+  if (0 < cinfo->num_components) {
     pjVar23 = pjVar22 + 1;
     dVar41 = 1.387039845;
     dVar42 = 1.306562965;
-    piVar17 = &param_1->comp_info->DCT_scaled_size;
+    piVar17 = &cinfo->comp_info->DCT_scaled_size;
     dVar43 = 1.175875602;
     dVar44 = 0.785694958;
     dVar45 = 0.5411961;
@@ -87,7 +87,7 @@ LAB_143871aa3:
           goto LAB_143871aa3;
         }
         if (iVar37 == 8) {
-          JVar5 = param_1->dct_method;
+          JVar5 = cinfo->dct_method;
           if (JVar5 == JDCT_ISLOW) {
             pcVar16 = jpeg_idct_islow;
             goto LAB_143871aa3;
@@ -98,7 +98,7 @@ LAB_143871aa3:
           }
           else {
             if (JVar5 != JDCT_FLOAT) {
-              param_1->err->msg_code = 0x30;
+              cinfo->err->msg_code = 0x30;
               goto LAB_143871a29;
             }
             pcVar16 = jpeg_idct_float;
@@ -106,10 +106,10 @@ LAB_143871aa3:
           }
         }
         else {
-          param_1->err->msg_code = 7;
-          (param_1->err->msg_parm).i[0] = *piVar17;
+          cinfo->err->msg_code = 7;
+          (cinfo->err->msg_parm).i[0] = *piVar17;
 LAB_143871a29:
-          (*param_1->err->error_exit)((jpeg_common_struct *)param_1);
+          (*cinfo->err->error_exit)((jpeg_common_struct *)cinfo);
         }
       }
       *(code **)pjVar22 = pcVar16;
@@ -275,14 +275,14 @@ LAB_143871a29:
           } while ((longlong)pdVar20 < 0x144750cc0);
         }
         else {
-          param_1->err->msg_code = 0x30;
-          (*param_1->err->error_exit)((jpeg_common_struct *)param_1);
+          cinfo->err->msg_code = 0x30;
+          (*cinfo->err->error_exit)((jpeg_common_struct *)cinfo);
         }
       }
       iVar24 = iVar24 + 1;
       pjVar23 = (jpeg_inverse_dct *)((longlong)&pjVar23->start_pass + 4);
       piVar17 = piVar17 + 0x18;
-    } while (iVar24 < param_1->num_components);
+    } while (iVar24 < cinfo->num_components);
   }
   return;
 }
@@ -290,7 +290,7 @@ LAB_143871a29:
 
 // 143871870  jinit_inverse_dct  (<external>/workspace/iw8/code_source/libs/libjpeg/jddctmgr.c:248)
 
-void __cdecl jinit_inverse_dct(jpeg_decompress_struct *param_1)
+void __cdecl jinit_inverse_dct(jpeg_decompress_struct *cinfo)
 
 {
   jpeg_inverse_dct *pjVar1;
@@ -298,22 +298,22 @@ void __cdecl jinit_inverse_dct(jpeg_decompress_struct *param_1)
   int iVar2;
   void **ppvVar3;
   
-  pjVar1 = (*param_1->mem->alloc_small)((jpeg_common_struct *)param_1,1,0x80);
-  param_1->idct = pjVar1;
+  pjVar1 = (*cinfo->mem->alloc_small)((jpeg_common_struct *)cinfo,1,0x80);
+  cinfo->idct = pjVar1;
   iVar2 = 0;
   pjVar1->start_pass = start_pass;
-  if (0 < param_1->num_components) {
-    ppvVar3 = &param_1->comp_info->dct_table;
+  if (0 < cinfo->num_components) {
+    ppvVar3 = &cinfo->comp_info->dct_table;
     pjVar1 = pjVar1 + 1;
     do {
-      _Dst = (*param_1->mem->alloc_small)((jpeg_common_struct *)param_1,1,0x100);
+      _Dst = (*cinfo->mem->alloc_small)((jpeg_common_struct *)cinfo,1,0x100);
       *ppvVar3 = _Dst;
       memset(_Dst,0,0x100);
       *(undefined4 *)&pjVar1->start_pass = 0xffffffff;
       pjVar1 = (jpeg_inverse_dct *)((longlong)&pjVar1->start_pass + 4);
       iVar2 = iVar2 + 1;
       ppvVar3 = ppvVar3 + 0xc;
-    } while (iVar2 < param_1->num_components);
+    } while (iVar2 < cinfo->num_components);
   }
   return;
 }

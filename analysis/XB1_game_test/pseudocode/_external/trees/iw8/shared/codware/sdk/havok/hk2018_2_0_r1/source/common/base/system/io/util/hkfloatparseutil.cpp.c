@@ -2,57 +2,57 @@
 
 // 142C14810  getFloatType  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/io/util/hkfloatparseutil.cpp:44)
 
-Type __cdecl hkFloatParseUtil::getFloatType(float param_1)
+Type __cdecl hkFloatParseUtil::getFloatType(float f)
 
 {
-  if (((uint)param_1 & 0x7f800000) != 0x7f800000) {
+  if (((uint)f & 0x7f800000) != 0x7f800000) {
     return TYPE_FINITE;
   }
-  if (param_1 == INFINITY) {
+  if (f == INFINITY) {
     return TYPE_INF;
   }
-  if (param_1 == -INFINITY) {
+  if (f == -INFINITY) {
     return TYPE_NEG_INF;
   }
-  if (param_1 == -NAN) {
+  if (f == -NAN) {
     return TYPE_IND;
   }
-  return ~((uint)param_1 >> 0x1f) & TYPE_INF | TYPE_NEG_NAN;
+  return ~((uint)f >> 0x1f) & TYPE_INF | TYPE_NEG_NAN;
 }
 
 
 // 142C14880  getFloatType  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/io/util/hkfloatparseutil.cpp:70)
 
-Type __cdecl hkFloatParseUtil::getFloatType(double param_1)
+Type __cdecl hkFloatParseUtil::getFloatType(double f)
 
 {
-  if (((ulonglong)param_1 & 0x7ff0000000000000) != 0x7ff0000000000000) {
+  if (((ulonglong)f & 0x7ff0000000000000) != 0x7ff0000000000000) {
     return TYPE_FINITE;
   }
-  if (param_1 == INFINITY) {
+  if (f == INFINITY) {
     return TYPE_INF;
   }
-  if (param_1 == -INFINITY) {
+  if (f == -INFINITY) {
     return TYPE_NEG_INF;
   }
-  if (param_1 == -NAN) {
+  if (f == -NAN) {
     return TYPE_IND;
   }
-  return TYPE_NAN - (((ulonglong)param_1 & 0x8000000000000000) != 0);
+  return TYPE_NAN - (((ulonglong)f & 0x8000000000000000) != 0);
 }
 
 
 // 142C14710  equals  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/io/util/hkfloatparseutil.cpp:96)
 
-bool __cdecl hkFloatParseUtil::equals(float param_1,float param_2)
+bool __cdecl hkFloatParseUtil::equals(float a,float b)
 
 {
   Type TVar1;
   Type TVar2;
   
-  TVar1 = getFloatType(param_1);
-  TVar2 = getFloatType(param_2);
-  if ((TVar1 == TVar2) && ((TVar1 != TYPE_FINITE || (param_1 == param_2)))) {
+  TVar1 = getFloatType(a);
+  TVar2 = getFloatType(b);
+  if ((TVar1 == TVar2) && ((TVar1 != TYPE_FINITE || (a == b)))) {
     return true;
   }
   return false;
@@ -61,15 +61,15 @@ bool __cdecl hkFloatParseUtil::equals(float param_1,float param_2)
 
 // 142C14790  equals  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/io/util/hkfloatparseutil.cpp:111)
 
-bool __cdecl hkFloatParseUtil::equals(double param_1,double param_2)
+bool __cdecl hkFloatParseUtil::equals(double a,double b)
 
 {
   Type TVar1;
   Type TVar2;
   
-  TVar1 = getFloatType(param_1);
-  TVar2 = getFloatType(param_2);
-  if ((TVar1 == TVar2) && ((TVar1 != TYPE_FINITE || (param_1 == param_2)))) {
+  TVar1 = getFloatType(a);
+  TVar2 = getFloatType(b);
+  if ((TVar1 == TVar2) && ((TVar1 != TYPE_FINITE || (a == b)))) {
     return true;
   }
   return false;
@@ -78,57 +78,57 @@ bool __cdecl hkFloatParseUtil::equals(double param_1,double param_2)
 
 // 142C144B0  calcFloatText  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/io/util/hkfloatparseutil.cpp:126)
 
-void __cdecl hkFloatParseUtil::calcFloatText(float param_1,hkStringBuf *param_2)
+void __cdecl hkFloatParseUtil::calcFloatText(float a,hkStringBuf *buf)
 
 {
   Type TVar1;
   
-  TVar1 = getFloatType(param_1);
+  TVar1 = getFloatType(a);
   if (TVar1 == TYPE_FINITE) {
-    hkStringBuf::printf(param_2,"%g");
+    hkStringBuf::printf(buf,"%g");
     return;
   }
-  hkStringBuf::operator=(param_2,s_textLut[(int)TVar1]);
+  hkStringBuf::operator=(buf,s_textLut[(int)TVar1]);
   return;
 }
 
 
 // 142C14530  calcFloatText  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/io/util/hkfloatparseutil.cpp:139)
 
-void __cdecl hkFloatParseUtil::calcFloatText(double param_1,hkStringBuf *param_2)
+void __cdecl hkFloatParseUtil::calcFloatText(double a,hkStringBuf *buf)
 
 {
   Type TVar1;
   
-  TVar1 = getFloatType(param_1);
+  TVar1 = getFloatType(a);
   if (TVar1 == TYPE_FINITE) {
-    hkStringBuf::printf(param_2,"%g");
+    hkStringBuf::printf(buf,"%g");
     return;
   }
-  hkStringBuf::operator=(param_2,s_textLut[(int)TVar1]);
+  hkStringBuf::operator=(buf,s_textLut[(int)TVar1]);
   return;
 }
 
 
 // 142C145B0  calcFloatTextWithPoint  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/io/util/hkfloatparseutil.cpp:152)
 
-void __cdecl hkFloatParseUtil::calcFloatTextWithPoint(float param_1,hkStringBuf *param_2)
+void __cdecl hkFloatParseUtil::calcFloatTextWithPoint(float a,hkStringBuf *buf)
 
 {
   Type TVar1;
   int iVar2;
   
-  TVar1 = getFloatType(param_1);
+  TVar1 = getFloatType(a);
   if (TVar1 == TYPE_FINITE) {
-    hkStringBuf::printf(param_2,"%g");
-    iVar2 = hkStringBuf::indexOf(param_2,'.',0,0x7fffffff);
+    hkStringBuf::printf(buf,"%g");
+    iVar2 = hkStringBuf::indexOf(buf,'.',0,0x7fffffff);
     if (iVar2 == -1) {
-      hkStringBuf::operator+=(param_2,".0");
+      hkStringBuf::operator+=(buf,".0");
       return;
     }
   }
   else {
-    hkStringBuf::operator=(param_2,s_textLut[(int)TVar1]);
+    hkStringBuf::operator=(buf,s_textLut[(int)TVar1]);
   }
   return;
 }
@@ -136,23 +136,23 @@ void __cdecl hkFloatParseUtil::calcFloatTextWithPoint(float param_1,hkStringBuf 
 
 // 142C14660  calcFloatTextWithPoint  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/io/util/hkfloatparseutil.cpp:167)
 
-void __cdecl hkFloatParseUtil::calcFloatTextWithPoint(double param_1,hkStringBuf *param_2)
+void __cdecl hkFloatParseUtil::calcFloatTextWithPoint(double a,hkStringBuf *buf)
 
 {
   Type TVar1;
   int iVar2;
   
-  TVar1 = getFloatType(param_1);
+  TVar1 = getFloatType(a);
   if (TVar1 == TYPE_FINITE) {
-    hkStringBuf::printf(param_2,"%g");
-    iVar2 = hkStringBuf::indexOf(param_2,'.',0,0x7fffffff);
+    hkStringBuf::printf(buf,"%g");
+    iVar2 = hkStringBuf::indexOf(buf,'.',0,0x7fffffff);
     if (iVar2 == -1) {
-      hkStringBuf::operator+=(param_2,".0");
+      hkStringBuf::operator+=(buf,".0");
       return;
     }
   }
   else {
-    hkStringBuf::operator=(param_2,s_textLut[(int)TVar1]);
+    hkStringBuf::operator=(buf,s_textLut[(int)TVar1]);
   }
   return;
 }
@@ -160,7 +160,7 @@ void __cdecl hkFloatParseUtil::calcFloatTextWithPoint(double param_1,hkStringBuf
 
 // 142C14AF0  s_typeFromValue  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/io/util/hkfloatparseutil.cpp:182)
 
-int __cdecl s_typeFromValue(hkStringView *param_1)
+int __cdecl s_typeFromValue(hkStringView *str)
 
 {
   int iVar1;
@@ -168,9 +168,9 @@ int __cdecl s_typeFromValue(hkStringView *param_1)
   char **ppcVar3;
   int iVar4;
   
-  pcVar2 = param_1->m_begin;
+  pcVar2 = str->m_begin;
   while( true ) {
-    if (param_1->m_end <= pcVar2) {
+    if (str->m_end <= pcVar2) {
       return 5;
     }
     if (*pcVar2 == '#') break;
@@ -179,7 +179,7 @@ int __cdecl s_typeFromValue(hkStringView *param_1)
   ppcVar3 = s_textLut;
   iVar4 = 0;
   do {
-    iVar1 = hkStringView::compare(param_1,*ppcVar3);
+    iVar1 = hkStringView::compare(str,*ppcVar3);
     if (iVar1 == 0) {
       return iVar4;
     }
@@ -195,7 +195,7 @@ int __cdecl s_typeFromValue(hkStringView *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-hkResult __cdecl hkFloatParseUtil::parseFloat(hkStringView *param_1,float *param_2)
+hkResult __cdecl hkFloatParseUtil::parseFloat(hkStringView *str,float *valueOut)
 
 {
   int iVar1;
@@ -205,15 +205,15 @@ hkResult __cdecl hkFloatParseUtil::parseFloat(hkStringView *param_1,float *param
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_c8;
-  iVar1 = s_typeFromValue(param_1);
+  iVar1 = s_typeFromValue(str);
   if (iVar1 == -1) {
     iVar1 = -0x7ffbfe00;
   }
   else if (iVar1 == 5) {
-    hkStringBuf::hkStringBuf(&local_a8,param_1);
+    hkStringBuf::hkStringBuf(&local_a8,str);
     fVar2 = hkString::atof((char *)local_a8.m_string._padding_);
     local_a8.m_string._padding_._0_4_ = 0;
-    *param_2 = fVar2;
+    *valueOut = fVar2;
     if (-1 < (int)local_a8.m_string._padding_._4_4_) {
       hkMemoryAllocator::bufFree2
                 ((hkMemoryAllocator *)&hkContainerTempAllocator::s_alloc,
@@ -223,7 +223,7 @@ hkResult __cdecl hkFloatParseUtil::parseFloat(hkStringView *param_1,float *param
     iVar1 = 0;
   }
   else {
-    *param_2 = (float)s_valuesLut32[iVar1];
+    *valueOut = (float)s_valuesLut32[iVar1];
     iVar1 = 0;
   }
   return (hkResult)iVar1;
@@ -235,7 +235,7 @@ hkResult __cdecl hkFloatParseUtil::parseFloat(hkStringView *param_1,float *param
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-hkResult __cdecl hkFloatParseUtil::parseFloat(hkStringView *param_1,double *param_2)
+hkResult __cdecl hkFloatParseUtil::parseFloat(hkStringView *str,double *valueOut)
 
 {
   int iVar1;
@@ -245,15 +245,15 @@ hkResult __cdecl hkFloatParseUtil::parseFloat(hkStringView *param_1,double *para
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_c8;
-  iVar1 = s_typeFromValue(param_1);
+  iVar1 = s_typeFromValue(str);
   if (iVar1 == -1) {
     iVar1 = -0x7ffbfe00;
   }
   else if (iVar1 == 5) {
-    hkStringBuf::hkStringBuf(&local_a8,param_1);
+    hkStringBuf::hkStringBuf(&local_a8,str);
     dVar2 = hkString::atod((char *)local_a8.m_string._padding_);
     local_a8.m_string._padding_._0_4_ = 0;
-    *param_2 = dVar2;
+    *valueOut = dVar2;
     if (-1 < (int)local_a8.m_string._padding_._4_4_) {
       hkMemoryAllocator::bufFree2
                 ((hkMemoryAllocator *)&hkContainerTempAllocator::s_alloc,
@@ -263,7 +263,7 @@ hkResult __cdecl hkFloatParseUtil::parseFloat(hkStringView *param_1,double *para
     iVar1 = 0;
   }
   else {
-    *param_2 = (double)s_valuesLut64[iVar1];
+    *valueOut = (double)s_valuesLut64[iVar1];
     iVar1 = 0;
   }
   return (hkResult)iVar1;

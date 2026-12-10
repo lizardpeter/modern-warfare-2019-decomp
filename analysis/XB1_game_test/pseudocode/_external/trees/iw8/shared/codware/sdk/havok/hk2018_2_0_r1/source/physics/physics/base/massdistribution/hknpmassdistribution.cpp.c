@@ -4,13 +4,13 @@
 
 void __thiscall
 hknpMassDistribution::setFromShape
-          (hknpMassDistribution *this,hknpShape *param_1,hkTransformf *param_2)
+          (hknpMassDistribution *this,hknpShape *shape,hkTransformf *transform)
 
 {
   hknpShape *local_res10 [3];
   
-  local_res10[0] = param_1;
-  setFromShapes(this,local_res10,param_2,1);
+  local_res10[0] = shape;
+  setFromShapes(this,local_res10,transform,1);
   return;
 }
 
@@ -23,7 +23,7 @@ hknpMassDistribution::setFromShape
 
 void __thiscall
 hknpMassDistribution::setFromShapes
-          (hknpMassDistribution *this,hknpShape **param_1,hkTransformf *param_2,int param_3)
+          (hknpMassDistribution *this,hknpShape **shapes,hkTransformf *transforms,int numShapes)
 
 {
   undefined8 *puVar1;
@@ -32,27 +32,27 @@ hknpMassDistribution::setFromShapes
   float fVar3;
   float fVar4;
   float fVar5;
-  uint uVar6;
-  undefined8 uVar7;
-  int iVar8;
-  hkMemoryAllocator *phVar9;
-  hkVector4f *phVar10;
-  hkReferencedObject *phVar11;
-  uint uVar12;
-  longlong lVar13;
+  uint numElem;
+  undefined8 uVar6;
+  int iVar7;
+  hkMemoryAllocator *phVar8;
+  hkVector4f *phVar9;
+  hkReferencedObject *phVar10;
+  uint uVar11;
+  longlong lVar12;
+  ulonglong uVar13;
   ulonglong uVar14;
-  ulonglong uVar15;
-  undefined8 *puVar16;
-  hkMassElement *phVar17;
-  int iVar18;
-  ulonglong uVar19;
+  undefined8 *puVar15;
+  hkMassElement *props;
+  int iVar16;
+  ulonglong uVar17;
+  float fVar18;
+  float fVar19;
   float fVar20;
   float fVar21;
-  float fVar22;
-  float fVar23;
-  undefined1 auVar24 [16];
-  undefined4 uVar25;
-  undefined4 uVar26;
+  undefined1 auVar22 [16];
+  undefined4 uVar23;
+  undefined4 uVar24;
   undefined1 auStack_198 [32];
   hkArrayBase<hkMassElement> local_178;
   longlong local_168;
@@ -69,98 +69,98 @@ hknpMassDistribution::setFromShapes
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStack_198;
-  uVar14 = 0;
+  uVar13 = 0;
   local_178.m_data = (hkMassElement *)0x0;
   local_178.m_size = 0;
   local_178.m_capacityAndFlags = 0x80000000;
   local_160 = this;
-  phVar9 = hkMemHeapAllocator();
-  if ((int)(local_178.m_capacityAndFlags & 0x3fffffffU) < param_3) {
-    uVar12 = (local_178.m_capacityAndFlags & 0x3fffffffU) * 2;
-    if (0x3ffffffe < uVar12) {
-      uVar12 = 0x3ffffffe;
+  phVar8 = hkMemHeapAllocator();
+  if ((int)(local_178.m_capacityAndFlags & 0x3fffffffU) < numShapes) {
+    uVar11 = (local_178.m_capacityAndFlags & 0x3fffffffU) * 2;
+    if (0x3ffffffe < uVar11) {
+      uVar11 = 0x3ffffffe;
     }
-    uVar6 = param_3;
-    if (param_3 < (int)uVar12) {
-      uVar6 = uVar12;
+    numElem = numShapes;
+    if (numShapes < (int)uVar11) {
+      numElem = uVar11;
     }
-    hkArrayUtil::_reserve(phVar9,&local_178,uVar6,0x90);
+    hkArrayUtil::_reserve(phVar8,&local_178,numElem,0x90);
   }
-  lVar13 = (longlong)(param_3 - local_178.m_size);
-  if (0 < param_3 - local_178.m_size) {
-    phVar10 = &local_178.m_data[local_178.m_size].m_properties.m_inertiaTensor.m_col2;
+  lVar12 = (longlong)(numShapes - local_178.m_size);
+  if (0 < numShapes - local_178.m_size) {
+    phVar9 = &local_178.m_data[local_178.m_size].m_properties.m_inertiaTensor.m_col2;
     do {
-      if (phVar10 + -4 != (hkVector4f *)0x0) {
-        *(undefined4 *)(phVar10 + -4) = 0;
-        *(undefined4 *)((longlong)(phVar10 + -4) + 4) = 0;
-        *(undefined1 (*) [32])(phVar10 + -3) = ZEXT1232(ZEXT812(0));
-        *(undefined1 (*) [32])(phVar10 + -1) = ZEXT1232(ZEXT812(0));
-        phVar10[1].m_quad = g_vectorfConstants[0x20];
-        phVar10[2].m_quad = g_vectorfConstants[0x21];
-        phVar10[3].m_quad = g_vectorfConstants[0x22];
-        phVar10[4].m_quad = g_vectorfConstants[0x23];
+      if (phVar9 + -4 != (hkVector4f *)0x0) {
+        *(undefined4 *)(phVar9 + -4) = 0;
+        *(undefined4 *)((longlong)(phVar9 + -4) + 4) = 0;
+        *(undefined1 (*) [32])(phVar9 + -3) = ZEXT1232(ZEXT812(0));
+        *(undefined1 (*) [32])(phVar9 + -1) = ZEXT1232(ZEXT812(0));
+        phVar9[1].m_quad = g_vectorfConstants[0x20];
+        phVar9[2].m_quad = g_vectorfConstants[0x21];
+        phVar9[3].m_quad = g_vectorfConstants[0x22];
+        phVar9[4].m_quad = g_vectorfConstants[0x23];
       }
-      phVar10 = phVar10 + 9;
-      lVar13 = lVar13 + -1;
-    } while (lVar13 != 0);
+      phVar9 = phVar9 + 9;
+      lVar12 = lVar12 + -1;
+    } while (lVar12 != 0);
   }
-  local_178.m_size = param_3;
-  local_168 = (longlong)param_3;
-  if (0 < param_3) {
-    uVar25 = 0xc47a0000;
-    puVar16 = (undefined8 *)&(param_2->m_rotation).field_0x20;
-    uVar26 = 0x3fc00000;
-    uVar15 = uVar14;
-    uVar19 = uVar14;
+  local_178.m_size = numShapes;
+  local_168 = (longlong)numShapes;
+  if (0 < numShapes) {
+    uVar23 = 0xc47a0000;
+    puVar15 = (undefined8 *)&(transforms->m_rotation).field_0x20;
+    uVar24 = 0x3fc00000;
+    uVar14 = uVar13;
+    uVar17 = uVar13;
     do {
-      iVar18 = (int)uVar19;
-      phVar17 = local_178.m_data + iVar18;
-      this_00 = (param_1[uVar15]->m_properties).m_ptr;
+      iVar16 = (int)uVar17;
+      props = local_178.m_data + iVar16;
+      this_00 = (shapes[uVar14]->m_properties).m_ptr;
       if ((this_00 == (hkRefCountedProperties *)0x0) ||
-         (phVar11 = hkRefCountedProperties::accessProperty(this_00,0xf100),
-         phVar11 == (hkReferencedObject *)0x0)) {
-        iVar8 = -0x7ffbfe00;
+         (phVar10 = hkRefCountedProperties::accessProperty(this_00,0xf100),
+         phVar10 == (hkReferencedObject *)0x0)) {
+        iVar7 = -0x7ffbfe00;
       }
       else {
         hkCompressedMassProperties::unpack
-                  ((hkCompressedMassProperties *)(phVar11 + 1),&phVar17->m_properties);
-        iVar8 = 0;
+                  ((hkCompressedMassProperties *)(phVar10 + 1),&props->m_properties);
+        iVar7 = 0;
       }
-      if (iVar8 < 0) {
+      if (iVar7 < 0) {
         local_158.m_propertyBag.m_bag = (hkDefaultPropertyBag *)0x0;
         local_158.m_memSizeAndFlags = 0xffff;
         local_158.m_refCount = 1;
         local_158._padding_ = (longlong)hknpShape::MassConfig::vftable;
         local_140 = 0;
-        local_13c = uVar26;
-        local_138 = uVar25;
-        (**(code **)(param_1[uVar15]->_padding_ + 0xe0))(param_1[uVar15],&local_158,&local_a8);
-        hkDiagonalizedMassProperties::unpack(&local_a8,&local_178.m_data[iVar18].m_properties);
+        local_13c = uVar24;
+        local_138 = uVar23;
+        (**(code **)(shapes[uVar14]->_padding_ + 0xe0))(shapes[uVar14],&local_158,&local_a8);
+        hkDiagonalizedMassProperties::unpack(&local_a8,&local_178.m_data[iVar16].m_properties);
         hkReferencedObject::~hkReferencedObject(&local_158);
       }
-      uVar7 = puVar16[-3];
-      uVar19 = (ulonglong)(iVar18 + 1);
-      uVar15 = uVar15 + 1;
-      puVar1 = (undefined8 *)(&((local_178.m_data)->m_transform).m_rotation.field_0x0 + uVar14);
-      *puVar1 = puVar16[-4];
-      puVar1[1] = uVar7;
-      uVar7 = puVar16[-1];
-      puVar1 = (undefined8 *)(&((local_178.m_data)->m_transform).m_rotation.field_0x10 + uVar14);
-      *puVar1 = puVar16[-2];
-      puVar1[1] = uVar7;
-      uVar7 = puVar16[1];
-      puVar1 = (undefined8 *)(&((local_178.m_data)->m_transform).m_rotation.field_0x20 + uVar14);
-      *puVar1 = *puVar16;
-      puVar1[1] = uVar7;
-      uVar7 = puVar16[3];
+      uVar6 = puVar15[-3];
+      uVar17 = (ulonglong)(iVar16 + 1);
+      uVar14 = uVar14 + 1;
+      puVar1 = (undefined8 *)(&((local_178.m_data)->m_transform).m_rotation.field_0x0 + uVar13);
+      *puVar1 = puVar15[-4];
+      puVar1[1] = uVar6;
+      uVar6 = puVar15[-1];
+      puVar1 = (undefined8 *)(&((local_178.m_data)->m_transform).m_rotation.field_0x10 + uVar13);
+      *puVar1 = puVar15[-2];
+      puVar1[1] = uVar6;
+      uVar6 = puVar15[1];
+      puVar1 = (undefined8 *)(&((local_178.m_data)->m_transform).m_rotation.field_0x20 + uVar13);
+      *puVar1 = *puVar15;
+      puVar1[1] = uVar6;
+      uVar6 = puVar15[3];
       puVar1 = (undefined8 *)
-               ((longlong)&((local_178.m_data)->m_transform).m_translation.m_quad + uVar14);
-      *puVar1 = puVar16[2];
-      puVar1[1] = uVar7;
-      uVar14 = uVar14 + 0x90;
-      puVar16 = puVar16 + 8;
+               ((longlong)&((local_178.m_data)->m_transform).m_translation.m_quad + uVar13);
+      *puVar1 = puVar15[2];
+      puVar1[1] = uVar6;
+      uVar13 = uVar13 + 0x90;
+      puVar15 = puVar15 + 8;
       this = local_160;
-    } while ((longlong)uVar15 < local_168);
+    } while ((longlong)uVar14 < local_168);
   }
   local_128._0_4_ = 0.0;
   local_128._4_4_ = 0.0;
@@ -169,47 +169,47 @@ hknpMassDistribution::setFromShapes
   hkInertiaTensorComputer::combineMassProperties(&local_178,(hkMassProperties *)local_128);
   hkInertiaTensorComputer::convertInertiaTensorToPrincipleAxis
             ((hkMatrix3Impl<float> *)&_Stack_108,&local_d8);
-  auVar24._4_4_ = local_128._0_4_;
-  auVar24._0_4_ = local_128._0_4_;
-  auVar24._8_4_ = local_128._0_4_;
-  auVar24._12_4_ = local_128._0_4_;
-  _Var2 = (__m128)vblendps_avx(local_128._16_16_,auVar24,8);
+  auVar22._4_4_ = local_128._0_4_;
+  auVar22._0_4_ = local_128._0_4_;
+  auVar22._8_4_ = local_128._0_4_;
+  auVar22._12_4_ = local_128._0_4_;
+  _Var2 = (__m128)vblendps_avx(local_128._16_16_,auVar22,8);
   (this->m_centerOfMassAndVolume).m_quad = _Var2;
   hkQuaternionf::set(&this->m_majorAxisSpace,&local_d8);
-  fVar20 = _Stack_108.m128_f32[0] * g_vectorfConstants[0x20].m128_f32[0];
-  fVar21 = _Stack_108.m128_f32[1] * g_vectorfConstants[0x20].m128_f32[1];
-  fVar22 = _Stack_108.m128_f32[2] * g_vectorfConstants[0x20].m128_f32[2];
-  fVar23 = _Stack_108.m128_f32[3] * g_vectorfConstants[0x20].m128_f32[3];
-  (this->m_inertiaTensor).m_quad.m128_f32[0] = fVar20;
-  (this->m_inertiaTensor).m_quad.m128_f32[1] = fVar21;
-  (this->m_inertiaTensor).m_quad.m128_f32[2] = fVar22;
-  (this->m_inertiaTensor).m_quad.m128_f32[3] = fVar23;
-  fVar20 = (float)local_f8._0_4_ * g_vectorfConstants[0x21].m128_f32[0] + fVar20;
-  fVar21 = (float)local_f8._4_4_ * g_vectorfConstants[0x21].m128_f32[1] + fVar21;
-  fVar22 = (float)local_f8._8_4_ * g_vectorfConstants[0x21].m128_f32[2] + fVar22;
-  fVar23 = (float)local_f8._12_4_ * g_vectorfConstants[0x21].m128_f32[3] + fVar23;
-  (this->m_inertiaTensor).m_quad.m128_f32[0] = fVar20;
-  (this->m_inertiaTensor).m_quad.m128_f32[1] = fVar21;
-  (this->m_inertiaTensor).m_quad.m128_f32[2] = fVar22;
-  (this->m_inertiaTensor).m_quad.m128_f32[3] = fVar23;
+  fVar18 = _Stack_108.m128_f32[0] * g_vectorfConstants[0x20].m128_f32[0];
+  fVar19 = _Stack_108.m128_f32[1] * g_vectorfConstants[0x20].m128_f32[1];
+  fVar20 = _Stack_108.m128_f32[2] * g_vectorfConstants[0x20].m128_f32[2];
+  fVar21 = _Stack_108.m128_f32[3] * g_vectorfConstants[0x20].m128_f32[3];
+  (this->m_inertiaTensor).m_quad.m128_f32[0] = fVar18;
+  (this->m_inertiaTensor).m_quad.m128_f32[1] = fVar19;
+  (this->m_inertiaTensor).m_quad.m128_f32[2] = fVar20;
+  (this->m_inertiaTensor).m_quad.m128_f32[3] = fVar21;
+  fVar18 = (float)local_f8._0_4_ * g_vectorfConstants[0x21].m128_f32[0] + fVar18;
+  fVar19 = (float)local_f8._4_4_ * g_vectorfConstants[0x21].m128_f32[1] + fVar19;
+  fVar20 = (float)local_f8._8_4_ * g_vectorfConstants[0x21].m128_f32[2] + fVar20;
+  fVar21 = (float)local_f8._12_4_ * g_vectorfConstants[0x21].m128_f32[3] + fVar21;
+  (this->m_inertiaTensor).m_quad.m128_f32[0] = fVar18;
+  (this->m_inertiaTensor).m_quad.m128_f32[1] = fVar19;
+  (this->m_inertiaTensor).m_quad.m128_f32[2] = fVar20;
+  (this->m_inertiaTensor).m_quad.m128_f32[3] = fVar21;
   fVar3 = g_vectorfConstants[0x22].m128_f32[1];
   fVar4 = g_vectorfConstants[0x22].m128_f32[2];
   fVar5 = g_vectorfConstants[0x22].m128_f32[3];
-  auVar24 = vshufps_avx(ZEXT416((uint)(1.0 / (float)local_128._4_4_)),
+  auVar22 = vshufps_avx(ZEXT416((uint)(1.0 / (float)local_128._4_4_)),
                         ZEXT416((uint)(1.0 / (float)local_128._4_4_)),0);
   (this->m_inertiaTensor).m_quad.m128_f32[0] =
-       ((float)local_f8._16_4_ * g_vectorfConstants[0x22].m128_f32[0] + fVar20) * auVar24._0_4_;
+       ((float)local_f8._16_4_ * g_vectorfConstants[0x22].m128_f32[0] + fVar18) * auVar22._0_4_;
   (this->m_inertiaTensor).m_quad.m128_f32[1] =
-       ((float)local_f8._20_4_ * fVar3 + fVar21) * auVar24._4_4_;
+       ((float)local_f8._20_4_ * fVar3 + fVar19) * auVar22._4_4_;
   (this->m_inertiaTensor).m_quad.m128_f32[2] =
-       ((float)local_f8._24_4_ * fVar4 + fVar22) * auVar24._8_4_;
+       ((float)local_f8._24_4_ * fVar4 + fVar20) * auVar22._8_4_;
   (this->m_inertiaTensor).m_quad.m128_f32[3] =
-       ((float)local_f8._28_4_ * fVar5 + fVar23) * auVar24._12_4_;
-  phVar9 = hkMemHeapAllocator();
+       ((float)local_f8._28_4_ * fVar5 + fVar21) * auVar22._12_4_;
+  phVar8 = hkMemHeapAllocator();
   local_178.m_size = 0;
   if (-1 < local_178.m_capacityAndFlags) {
     hkMemoryAllocator::bufFree2
-              (phVar9,local_178.m_data,0x90,local_178.m_capacityAndFlags & 0x3fffffff);
+              (phVar8,local_178.m_data,0x90,local_178.m_capacityAndFlags & 0x3fffffff);
   }
   return;
 }

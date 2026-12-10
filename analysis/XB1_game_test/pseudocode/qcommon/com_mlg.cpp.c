@@ -20,7 +20,8 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl MLG_ShouldAcceptVoiceDataFromClient(LocalClientNum_t param_1,int param_2)
+bool __cdecl
+MLG_ShouldAcceptVoiceDataFromClient(LocalClientNum_t localClientNum,int incomingVOIPClientNum)
 
 {
   dvar_t *pdVar1;
@@ -28,17 +29,17 @@ bool __cdecl MLG_ShouldAcceptVoiceDataFromClient(LocalClientNum_t param_1,int pa
   int iVar3;
   CgMLGSpectator *this;
   
-  bVar2 = CL_IsLocalClientConnectionActiveForGameServer(param_1);
+  bVar2 = CL_IsLocalClientConnectionActiveForGameServer(localClientNum);
   if (bVar2) {
-    this = CgMLGSpectator::GetMLGSpectator(param_1);
-    iVar3 = CgMLGSpectator::IsLocalClientMLGSpectator(this,param_1);
+    this = CgMLGSpectator::GetMLGSpectator(localClientNum);
+    iVar3 = CgMLGSpectator::IsLocalClientMLGSpectator(this,localClientNum);
     if (iVar3 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_mlg.cpp",0x53,
                          ASSERT_TYPE_ASSERT,
                          "(cgMLGSpectator->IsLocalClientMLGSpectator( localClientNum ))","%s");
     }
-    iVar3 = CgMLGSpectator::ShouldListenInToClient(this,param_1,param_2);
+    iVar3 = CgMLGSpectator::ShouldListenInToClient(this,localClientNum,incomingVOIPClientNum);
     pdVar1 = DVARBOOL_voice_debug;
     if (iVar3 == 0) {
       if (DVARBOOL_voice_debug == (dvar_t *)0x0) {
@@ -98,15 +99,15 @@ bool __cdecl MLG_IsCoDCasterEnabled(void)
 
 // 140F64EC0  MLG_GetLoadoutNameFromType  (qcommon/com_mlg.cpp:114)
 
-bool __cdecl MLG_GetLoadoutNameFromType(MLGLoadoutType param_1,char **param_2)
+bool __cdecl MLG_GetLoadoutNameFromType(MLGLoadoutType loadoutType,char **loadoutNameOut)
 
 {
   uint uVar1;
   undefined7 in_register_00000009;
   
-  uVar1 = (uint)CONCAT71(in_register_00000009,param_1);
+  uVar1 = (uint)CONCAT71(in_register_00000009,loadoutType);
   if (uVar1 < 0xc) {
-    *param_2 = s_loadoutTypeNames[(int)uVar1];
+    *loadoutNameOut = s_loadoutTypeNames[(int)uVar1];
     return true;
   }
   return false;
@@ -115,7 +116,7 @@ bool __cdecl MLG_GetLoadoutNameFromType(MLGLoadoutType param_1,char **param_2)
 
 // 140F64F00  MLG_GetLoadoutTypeFromName  (qcommon/com_mlg.cpp:126)
 
-bool __cdecl MLG_GetLoadoutTypeFromName(char *param_1,MLGLoadoutType *param_2)
+bool __cdecl MLG_GetLoadoutTypeFromName(char *loadoutTypeName,MLGLoadoutType *mlgLoadoutTypeOut)
 
 {
   char *pcVar1;
@@ -126,7 +127,7 @@ bool __cdecl MLG_GetLoadoutTypeFromName(char *param_1,MLGLoadoutType *param_2)
   char **ppcVar6;
   undefined4 uVar7;
   
-  if (param_1 == (char *)0x0) {
+  if (loadoutTypeName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_mlg.cpp",0x81,
                        ASSERT_TYPE_ASSERT,"(loadoutTypeName)","%s");
@@ -141,15 +142,15 @@ bool __cdecl MLG_GetLoadoutTypeFromName(char *param_1,MLGLoadoutType *param_2)
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
                          ASSERT_TYPE_SANITY,"( s0 )","%s");
     }
-    if (param_1 == (char *)0x0) {
+    if (loadoutTypeName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb6,
                          ASSERT_TYPE_SANITY,"( s1 )","%s");
     }
-    pcVar3 = param_1;
+    pcVar3 = loadoutTypeName;
     lVar5 = 0x7fffffff;
     while( true ) {
-      pcVar1 = pcVar3 + ((longlong)*ppcVar6 - (longlong)param_1);
+      pcVar1 = pcVar3 + ((longlong)*ppcVar6 - (longlong)loadoutTypeName);
       cVar2 = *pcVar3;
       pcVar3 = pcVar3 + 1;
       if (lVar5 == 0) goto LAB_140f6503e;
@@ -157,7 +158,7 @@ bool __cdecl MLG_GetLoadoutTypeFromName(char *param_1,MLGLoadoutType *param_2)
       lVar5 = lVar5 + -1;
       if (*pcVar1 == '\0') {
 LAB_140f6503e:
-        *(undefined4 *)param_2 = uVar7;
+        *(undefined4 *)mlgLoadoutTypeOut = uVar7;
         return true;
       }
     }
@@ -171,10 +172,10 @@ LAB_140f6503e:
     Com_Printf(0x20,"\'%s\'");
     uVar4 = uVar4 + 1;
   } while (uVar4 < 0xc);
-  param_2[0] = MLG_LOADOUT_INVALID;
-  param_2[1] = MLG_LOADOUT_INVALID;
-  param_2[2] = MLG_LOADOUT_INVALID;
-  param_2[3] = MLG_LOADOUT_INVALID;
+  mlgLoadoutTypeOut[0] = MLG_LOADOUT_INVALID;
+  mlgLoadoutTypeOut[1] = MLG_LOADOUT_INVALID;
+  mlgLoadoutTypeOut[2] = MLG_LOADOUT_INVALID;
+  mlgLoadoutTypeOut[3] = MLG_LOADOUT_INVALID;
   return false;
 }
 
@@ -184,17 +185,17 @@ LAB_140f6503e:
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl MLG_IsLocalPlayerMLGSpectator(LocalClientNum_t param_1)
+bool __cdecl MLG_IsLocalPlayerMLGSpectator(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
   int iVar2;
   CgMLGSpectator *this;
   
-  bVar1 = CL_IsLocalClientConnectionActiveForGameServer(param_1);
+  bVar1 = CL_IsLocalClientConnectionActiveForGameServer(localClientNum);
   if (bVar1) {
-    this = CgMLGSpectator::GetMLGSpectator(param_1);
-    iVar2 = CgMLGSpectator::IsLocalClientMLGSpectator(this,param_1);
+    this = CgMLGSpectator::GetMLGSpectator(localClientNum);
+    iVar2 = CgMLGSpectator::IsLocalClientMLGSpectator(this,localClientNum);
     return iVar2 != 0;
   }
   return false;
@@ -205,27 +206,27 @@ bool __cdecl MLG_IsLocalPlayerMLGSpectator(LocalClientNum_t param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl CL_IsLocalClientConnectionActiveForGameServer(LocalClientNum_t param_1)
+bool __cdecl CL_IsLocalClientConnectionActiveForGameServer(LocalClientNum_t localClientNum)
 
 {
   connstate_t cVar1;
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",0xb6,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (clientUIActives[(int)param_1].frontEndSceneState == INACTIVE) {
-    if (LOCAL_CLIENT_1 < param_1) {
+  if (clientUIActives[(int)localClientNum].frontEndSceneState == INACTIVE) {
+    if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",0xae,
                          ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                          "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                         );
     }
-    cVar1 = clientUIActives[(int)param_1].connectionState;
+    cVar1 = clientUIActives[(int)localClientNum].connectionState;
   }
   else {
     cVar1 = CA_DISCONNECTED;

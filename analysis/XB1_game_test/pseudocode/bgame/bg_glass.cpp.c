@@ -4,37 +4,37 @@
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl BG_Glass_ReadPieceChange(msg_t *param_1,CG_GlassPieceChange *param_2)
+void __cdecl BG_Glass_ReadPieceChange(msg_t *msg,CG_GlassPieceChange *pieceChange)
 
 {
   uchar uVar1;
   int iVar2;
   long64 lVar3;
   
-  if (param_2 == (CG_GlassPieceChange *)0x0) {
+  if (pieceChange == (CG_GlassPieceChange *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_glass.cpp",0x1b,
                        ASSERT_TYPE_ASSERT,"(pieceChange)","%s");
   }
-  lVar3 = MSG_ReadBits(param_1,2);
+  lVar3 = MSG_ReadBits(msg,2);
   uVar1 = truncate_cast<unsigned_char,__int64>(lVar3);
-  param_2->state = uVar1;
+  pieceChange->state = uVar1;
   if (uVar1 == '\x02') {
-    iVar2 = MSG_ReadBit(param_1);
+    iVar2 = MSG_ReadBit(msg);
     if (iVar2 != 0) {
-      iVar2 = MSG_ReadByte(param_1);
-      param_2->impactDir = (uchar)iVar2;
-      lVar3 = MSG_ReadBits(param_1,6);
+      iVar2 = MSG_ReadByte(msg);
+      pieceChange->impactDir = (uchar)iVar2;
+      lVar3 = MSG_ReadBits(msg,6);
       uVar1 = truncate_cast<unsigned_char,__int64>(lVar3);
-      param_2->impactPos[0] = uVar1;
-      lVar3 = MSG_ReadBits(param_1,6);
+      pieceChange->impactPos[0] = uVar1;
+      lVar3 = MSG_ReadBits(msg,6);
       uVar1 = truncate_cast<unsigned_char,__int64>(lVar3);
-      param_2->impactPos[1] = uVar1;
+      pieceChange->impactPos[1] = uVar1;
       return;
     }
-    param_2->impactDir = 0xff;
-    param_2->impactPos[0] = '\0';
-    param_2->impactPos[1] = '\0';
+    pieceChange->impactDir = 0xff;
+    pieceChange->impactPos[0] = '\0';
+    pieceChange->impactPos[1] = '\0';
   }
   return;
 }
@@ -58,74 +58,76 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-uint __cdecl BG_Glass_ReadChanges(msg_t *param_1,CG_GlassPieceChangeWithIndex *param_2,uint param_3)
+uint __cdecl
+BG_Glass_ReadChanges
+          (msg_t *msg,CG_GlassPieceChangeWithIndex *pieceChangeArray,uint pieceChangeArraySize)
 
 {
   ushort uVar1;
   int iVar2;
   uint uVar3;
   long64 lVar4;
-  char *pcVar5;
-  uint uVar6;
+  char *fmt;
+  uint uVar5;
   
-  if (param_1 == (msg_t *)0x0) {
+  if (msg == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_glass.cpp",0x2b,
                        ASSERT_TYPE_ASSERT,"(msg)","%s");
   }
-  if (param_1->overflowed == 0) {
-    iVar2 = MSG_ReadBit(param_1);
-    if (param_1->overflowed != 0) {
+  if (msg->overflowed == 0) {
+    iVar2 = MSG_ReadBit(msg);
+    if (msg->overflowed != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_glass.cpp",0x34,
                          ASSERT_TYPE_ASSERT,"(!MSG_IsOverflowed( msg ))",
                          "%s\n\tBad glass piece message (overflowed glassChangesSent)");
     }
     if (iVar2 != 0) {
-      iVar2 = MSG_ReadBit(param_1);
-      if (param_1->overflowed != 0) {
+      iVar2 = MSG_ReadBit(msg);
+      if (msg->overflowed != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_glass.cpp",0x3a,
                            ASSERT_TYPE_ASSERT,"(!MSG_IsOverflowed( msg ))",
                            "%s\n\tBad glass piece message (overflowed separatePiecesSent)");
       }
       if (iVar2 == 0) {
-        lVar4 = MSG_ReadBits(param_1,0x10);
-        uVar6 = truncate_cast<unsigned_int,__int64>(lVar4);
-        if (param_1->overflowed != 0) {
+        lVar4 = MSG_ReadBits(msg,0x10);
+        uVar5 = truncate_cast<unsigned_int,__int64>(lVar4);
+        if (msg->overflowed != 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_glass.cpp",0x68,
                              ASSERT_TYPE_ASSERT,"(!MSG_IsOverflowed( msg ))",
                              "%s\n\tBad glass piece message (overflowed piece count) in glass state"
                             );
         }
-        if (param_3 < uVar6) {
-          pcVar5 = "BG_Glass_ReadChanges: Invalid piece count (%u)\n";
+        if (pieceChangeArraySize < uVar5) {
+          fmt = "BG_Glass_ReadChanges: Invalid piece count (%u)\n";
         }
         else {
           uVar3 = 0;
-          if (uVar6 != 0) {
+          if (uVar5 != 0) {
             do {
               uVar1 = truncate_cast<unsigned_short,unsigned_int>(uVar3);
-              param_2->pieceIndex = uVar1;
-              BG_Glass_ReadPieceChange(param_1,&param_2->pieceChange);
+              pieceChangeArray->pieceIndex = uVar1;
+              BG_Glass_ReadPieceChange(msg,&pieceChangeArray->pieceChange);
               uVar3 = uVar3 + 1;
-              param_2 = param_2 + 1;
-            } while (uVar3 < uVar6);
+              pieceChangeArray = pieceChangeArray + 1;
+            } while (uVar3 < uVar5);
           }
 LAB_1402bb98c:
-          if (param_1->overflowed == 0) {
-            return uVar6;
+          if (msg->overflowed == 0) {
+            return uVar5;
           }
-          pcVar5 = "BG_Glass_ReadChanges: Overflowed while reading pieces (%u)\n";
+          fmt = "BG_Glass_ReadChanges: Overflowed while reading pieces (%u)\n";
         }
       }
       else {
-        uVar6 = 0;
+        uVar5 = 0;
         while( true ) {
-          lVar4 = MSG_ReadBits(param_1,0x10);
+          lVar4 = MSG_ReadBits(msg,0x10);
           uVar3 = truncate_cast<unsigned_int,__int64>(lVar4);
-          if (param_1->overflowed != 0) {
+          if (msg->overflowed != 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_glass.cpp",0x49,
                                ASSERT_TYPE_ASSERT,"(!MSG_IsOverflowed( msg ))",
@@ -139,16 +141,16 @@ LAB_1402bb98c:
                                "( pieceIndex ) = %i");
           }
           if (0xfdef < uVar3) goto LAB_1402bb98c;
-          if (param_3 < uVar6) break;
+          if (pieceChangeArraySize < uVar5) break;
           uVar1 = truncate_cast<unsigned_short,unsigned_int>(uVar3);
-          param_2[uVar6].pieceIndex = uVar1;
-          BG_Glass_ReadPieceChange(param_1,&param_2[uVar6].pieceChange);
-          uVar6 = uVar6 + 1;
+          pieceChangeArray[uVar5].pieceIndex = uVar1;
+          BG_Glass_ReadPieceChange(msg,&pieceChangeArray[uVar5].pieceChange);
+          uVar5 = uVar5 + 1;
         }
-        pcVar5 = "BG_Glass_ReadChanges: Too many pieces received (%u) when separately sent\n";
+        fmt = "BG_Glass_ReadChanges: Too many pieces received (%u) when separately sent\n";
       }
-      Com_PrintError(0xe,pcVar5);
-      MSG_Discard(param_1);
+      Com_PrintError(0xe,fmt);
+      MSG_Discard(msg);
       return 0;
     }
   }
@@ -158,16 +160,17 @@ LAB_1402bb98c:
 
 // 1402BBB60  BG_Glass_RecordChanges  (bgame/bg_glass.cpp:139)
 
-void __cdecl BG_Glass_RecordChanges(CG_GlassPieceChangeWithIndex *param_1,uint param_2)
+void __cdecl
+BG_Glass_RecordChanges(CG_GlassPieceChangeWithIndex *pieceChangeArray,uint pieceChangeCount)
 
 {
   ulonglong uVar1;
   
-  if (param_2 != 0) {
-    uVar1 = (ulonglong)param_2;
+  if (pieceChangeCount != 0) {
+    uVar1 = (ulonglong)pieceChangeCount;
     do {
-      CG_Glass_RecordPieceChange(param_1);
-      param_1 = param_1 + 1;
+      CG_Glass_RecordPieceChange(pieceChangeArray);
+      pieceChangeArray = pieceChangeArray + 1;
       uVar1 = uVar1 - 1;
     } while (uVar1 != 0);
   }
@@ -177,11 +180,11 @@ void __cdecl BG_Glass_RecordChanges(CG_GlassPieceChangeWithIndex *param_1,uint p
 
 // 1402BB5B0  truncate_cast<unsigned_char,__int64>  (<external>/workspace/iw8/shared/codware/core/core_assert.h:394)
 
-uchar __cdecl truncate_cast<unsigned_char,__int64>(long64 param_1)
+uchar __cdecl truncate_cast<unsigned_char,__int64>(long64 val)
 
 {
-  if ((-1 < param_1) && ((ulonglong)param_1 < 0x100)) {
-    return (uchar)param_1;
+  if ((-1 < val) && ((ulonglong)val < 0x100)) {
+    return (uchar)val;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
@@ -191,11 +194,11 @@ uchar __cdecl truncate_cast<unsigned_char,__int64>(long64 param_1)
 
 // 1402BB650  truncate_cast<unsigned_int,__int64>  (<external>/workspace/iw8/shared/codware/core/core_assert.h:394)
 
-uint __cdecl truncate_cast<unsigned_int,__int64>(long64 param_1)
+uint __cdecl truncate_cast<unsigned_int,__int64>(long64 val)
 
 {
-  if ((-1 < param_1) && ((ulonglong)param_1 < 0x100000000)) {
-    return (uint)param_1;
+  if ((-1 < val) && ((ulonglong)val < 0x100000000)) {
+    return (uint)val;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,

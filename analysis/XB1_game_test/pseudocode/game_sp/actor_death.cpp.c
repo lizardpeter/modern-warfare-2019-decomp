@@ -38,7 +38,7 @@
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-bool __thiscall AIScriptedInterface::Death_Start(AIScriptedInterface *this,ai_state_t param_1)
+bool __thiscall AIScriptedInterface::Death_Start(AIScriptedInterface *this,ai_state_t ePrevState)
 
 {
   int *piVar1;
@@ -48,10 +48,10 @@ bool __thiscall AIScriptedInterface::Death_Start(AIScriptedInterface *this,ai_st
   ASM_Error AVar5;
   ai_scripted_t *paVar6;
   bitarray<224> *pbVar7;
-  pathnode_t *ppVar8;
-  Ai_Asm *pAVar9;
-  ASM_Instance *pAVar10;
-  ASM_State *pAVar11;
+  pathnode_t *node;
+  Ai_Asm *pAVar8;
+  ASM_Instance *pInst;
+  ASM_State *pAVar9;
   
   if (this->m_pAI == (ai_scripted_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -84,9 +84,9 @@ bool __thiscall AIScriptedInterface::Death_Start(AIScriptedInterface *this,ai_st
                        "pos < impl()->getBitCount()\n\t%i, %i");
   }
   if ((pbVar7->array[uVar3 >> 5] & 0x80000000U >> ((team_t)uVar3 & TEAM_THIRTY_ONE)) != 0) {
-    ppVar8 = Sentient_NearestNode((sentient_s *)this->m_pAI->_padding_);
-    if (ppVar8 != (pathnode_t *)0x0) {
-      Path_ActorMarkAllConnectedNodesDangerous(ppVar8,(team_t)uVar3);
+    node = Sentient_NearestNode((sentient_s *)this->m_pAI->_padding_);
+    if (node != (pathnode_t *)0x0) {
+      Path_ActorMarkAllConnectedNodesDangerous(node,(team_t)uVar3);
     }
   }
   (**(code **)(this->_padding_ + 0x1b0))(this);
@@ -95,13 +95,13 @@ bool __thiscall AIScriptedInterface::Death_Start(AIScriptedInterface *this,ai_st
   GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
   ::SetFlagInternal((void *)(this->m_pAI->_padding_ + 0xc),ACTIVE,0x11);
   sVar2 = *(short *)this->m_pAI->_padding_;
-  pAVar9 = Ai_Asm::Singleton();
-  pAVar10 = Ai_Asm::GetInstance(pAVar9,(ASM_Context *)0x0,(int)sVar2);
-  pAVar9 = Ai_Asm::Singleton();
-  AVar5 = Common_Asm::Death((Common_Asm *)pAVar9,(ASM_Context *)0x0,pAVar10);
+  pAVar8 = Ai_Asm::Singleton();
+  pInst = Ai_Asm::GetInstance(pAVar8,(ASM_Context *)0x0,(int)sVar2);
+  pAVar8 = Ai_Asm::Singleton();
+  AVar5 = Common_Asm::Death((Common_Asm *)pAVar8,(ASM_Context *)0x0,pInst);
   if (AVar5 != ASM_ERR_NONE) {
-    pAVar11 = Common_Asm::Utils::GetCurrentStateByAssetName(pAVar10,pAVar10->m_pASM->m_Name);
-    SL_ConvertToString(pAVar11->m_Name);
+    pAVar9 = Common_Asm::Utils::GetCurrentStateByAssetName(pInst,pInst->m_pASM->m_Name);
+    SL_ConvertToString(pAVar9->m_Name);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_death.cpp",0x3c,
                        ASSERT_TYPE_ASSERT,"( err == ASM_ERR_NONE )",
@@ -118,7 +118,7 @@ bool __thiscall AIScriptedInterface::Death_Start(AIScriptedInterface *this,ai_st
                          ASSERT_TYPE_ASSERT,"(trajectory)","%s");
     }
     if (5 < *piVar1 - 0x17U) {
-      (this->m_pAI->ProneInfo).iProneTime = level.time;
+      (this->m_pAI->ProneInfo).iProneTime = ::level.time;
       (this->m_pAI->ProneInfo).prone = true;
       (this->m_pAI->ProneInfo).bCorpseOrientation = true;
       (this->m_pAI->ProneInfo).iProneTrans = 500;
@@ -259,13 +259,13 @@ void __thiscall AIScriptedInterface::Death_ForceFall(AIScriptedInterface *this)
                        "%s\n\tThis function must be used in a SP-only context");
   }
   if ((*(uint *)(this->m_pAI->_padding_ + 0x1a4) >> 3 & 1) != 0) {
-    if (level.frameDuration == 0) {
+    if (::level.frameDuration == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_level_locals.h",0x15d,
                          ASSERT_TYPE_ASSERT,"(level.frameDuration)",
                          "%s\n\tAccessing frame duration before it\'s been set");
     }
-    fVar5 = (float)level.frameDuration;
+    fVar5 = (float)::level.frameDuration;
     Physics_UpdatePrevGround(&this->m_pAI->Physics);
     this->m_pAI->eScriptSetAnimMode = AI_ANIM_NOPHYSICS;
     paVar2 = this->m_pAI;
@@ -358,7 +358,7 @@ actor_think_result_t __thiscall AIScriptedInterface::Death_Think(AIScriptedInter
   Ai_Asm::ClearEphemeralEvents(this_00,(int)sVar1);
   paVar3 = this->m_pAI;
   if ((paVar3->eSubState[paVar3->stateLevel] == STATE_DEATH_PRECLEANUP) &&
-     (799 < level.time - paVar3->iStateTime)) {
+     (799 < ::level.time - paVar3->iStateTime)) {
     Death_Cleanup(this);
     SetSubState(this,STATE_DEATH_POSTCLEANUP);
     paVar3 = this->m_pAI;

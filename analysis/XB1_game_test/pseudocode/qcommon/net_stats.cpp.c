@@ -16,7 +16,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 1413EF440  CountMeasurements  (qcommon/net_stats.cpp:42)
 
-int __cdecl CountMeasurements(int param_1,int *param_2)
+int __cdecl CountMeasurements(int count,int *measurements)
 
 {
   int *piVar1;
@@ -41,11 +41,11 @@ int __cdecl CountMeasurements(int param_1,int *param_2)
   ulonglong uVar7;
   
   uVar9 = 0;
-  lVar11 = (longlong)param_1;
+  lVar11 = (longlong)count;
   uVar8 = 0;
   uVar6 = uVar8;
   iVar10 = 0;
-  if ((0 < param_1) && (iVar10 = 0, 7 < (uint)param_1)) {
+  if ((0 < count) && (iVar10 = 0, 7 < (uint)count)) {
     iVar10 = 0;
     iVar14 = 0;
     iVar15 = 0;
@@ -54,19 +54,19 @@ int __cdecl CountMeasurements(int param_1,int *param_2)
     iVar18 = 0;
     iVar19 = 0;
     iVar20 = 0;
-    uVar4 = param_1 & 0x80000007;
+    uVar4 = count & 0x80000007;
     if ((int)uVar4 < 0) {
       uVar4 = (uVar4 - 1 | 0xfffffff8) + 1;
     }
     uVar3 = uVar9;
     uVar7 = uVar9;
     do {
-      piVar1 = param_2 + uVar3;
+      piVar1 = measurements + uVar3;
       iVar10 = iVar10 + *piVar1;
       iVar14 = iVar14 + piVar1[1];
       iVar15 = iVar15 + piVar1[2];
       iVar16 = iVar16 + piVar1[3];
-      piVar1 = param_2 + uVar3 + 4;
+      piVar1 = measurements + uVar3 + 4;
       iVar17 = iVar17 + *piVar1;
       iVar18 = iVar18 + piVar1[1];
       iVar19 = iVar19 + piVar1[2];
@@ -74,7 +74,7 @@ int __cdecl CountMeasurements(int param_1,int *param_2)
       uVar3 = uVar3 + 8;
       uVar6 = (int)uVar7 + 8;
       uVar7 = (ulonglong)uVar6;
-    } while ((longlong)uVar3 < (longlong)(int)(param_1 - uVar4));
+    } while ((longlong)uVar3 < (longlong)(int)(count - uVar4));
     auVar13._0_4_ = iVar17 + iVar10;
     auVar13._4_4_ = iVar18 + iVar14;
     auVar13._8_4_ = iVar19 + iVar15;
@@ -93,15 +93,15 @@ int __cdecl CountMeasurements(int param_1,int *param_2)
     if (1 < lVar11 - lVar5) {
       uVar3 = uVar9;
       do {
-        uVar8 = (int)uVar9 + param_2[lVar5];
+        uVar8 = (int)uVar9 + measurements[lVar5];
         uVar9 = (ulonglong)uVar8;
-        uVar6 = (int)uVar3 + param_2[lVar5 + 1];
+        uVar6 = (int)uVar3 + measurements[lVar5 + 1];
         uVar3 = (ulonglong)uVar6;
         lVar5 = lVar5 + 2;
       } while (lVar5 < lVar11 + -1);
     }
     if (lVar5 < lVar11) {
-      iVar10 = iVar10 + param_2[lVar5];
+      iVar10 = iVar10 + measurements[lVar5];
     }
     return uVar6 + uVar8 + iVar10;
   }
@@ -111,7 +111,7 @@ int __cdecl CountMeasurements(int param_1,int *param_2)
 
 // 1413EF530  MeanMeasurements  (qcommon/net_stats.cpp:53)
 
-int __cdecl MeanMeasurements(int param_1,int *param_2)
+int __cdecl MeanMeasurements(int count,int *measurements)
 
 {
   int *piVar1;
@@ -136,11 +136,11 @@ int __cdecl MeanMeasurements(int param_1,int *param_2)
   ulonglong uVar7;
   
   uVar9 = 0;
-  lVar11 = (longlong)param_1;
+  lVar11 = (longlong)count;
   uVar8 = 0;
   uVar6 = uVar8;
   iVar10 = 0;
-  if ((0 < param_1) && (iVar10 = 0, 7 < (uint)param_1)) {
+  if ((0 < count) && (iVar10 = 0, 7 < (uint)count)) {
     iVar10 = 0;
     iVar14 = 0;
     iVar15 = 0;
@@ -149,19 +149,19 @@ int __cdecl MeanMeasurements(int param_1,int *param_2)
     iVar18 = 0;
     iVar19 = 0;
     iVar20 = 0;
-    uVar4 = param_1 & 0x80000007;
+    uVar4 = count & 0x80000007;
     if ((int)uVar4 < 0) {
       uVar4 = (uVar4 - 1 | 0xfffffff8) + 1;
     }
     uVar3 = uVar9;
     uVar7 = uVar9;
     do {
-      piVar1 = param_2 + uVar3;
+      piVar1 = measurements + uVar3;
       iVar10 = iVar10 + *piVar1;
       iVar14 = iVar14 + piVar1[1];
       iVar15 = iVar15 + piVar1[2];
       iVar16 = iVar16 + piVar1[3];
-      piVar1 = param_2 + uVar3 + 4;
+      piVar1 = measurements + uVar3 + 4;
       iVar17 = iVar17 + *piVar1;
       iVar18 = iVar18 + piVar1[1];
       iVar19 = iVar19 + piVar1[2];
@@ -169,7 +169,7 @@ int __cdecl MeanMeasurements(int param_1,int *param_2)
       uVar3 = uVar3 + 8;
       uVar6 = (int)uVar7 + 8;
       uVar7 = (ulonglong)uVar6;
-    } while ((longlong)uVar3 < (longlong)(int)(param_1 - uVar4));
+    } while ((longlong)uVar3 < (longlong)(int)(count - uVar4));
     auVar13._0_4_ = iVar17 + iVar10;
     auVar13._4_4_ = iVar18 + iVar14;
     auVar13._8_4_ = iVar19 + iVar15;
@@ -188,20 +188,20 @@ int __cdecl MeanMeasurements(int param_1,int *param_2)
     if (1 < lVar11 - lVar5) {
       uVar3 = uVar9;
       do {
-        uVar8 = (int)uVar9 + param_2[lVar5];
+        uVar8 = (int)uVar9 + measurements[lVar5];
         uVar9 = (ulonglong)uVar8;
-        uVar6 = (int)uVar3 + param_2[lVar5 + 1];
+        uVar6 = (int)uVar3 + measurements[lVar5 + 1];
         uVar3 = (ulonglong)uVar6;
         lVar5 = lVar5 + 2;
       } while (lVar5 < lVar11 + -1);
     }
     if (lVar5 < lVar11) {
-      iVar10 = iVar10 + param_2[lVar5];
+      iVar10 = iVar10 + measurements[lVar5];
     }
     iVar10 = iVar10 + uVar6 + uVar8;
   }
-  if (0 < param_1) {
-    iVar10 = iVar10 / param_1;
+  if (0 < count) {
+    iVar10 = iVar10 / count;
   }
   return iVar10;
 }
@@ -209,31 +209,32 @@ int __cdecl MeanMeasurements(int param_1,int *param_2)
 
 // 1413EFED0  NetStats_LogStat  (qcommon/net_stats.cpp:111)
 
-void __cdecl NetStats_LogStat(netstattype_e param_1,int param_2)
+void __cdecl NetStats_LogStat(netstattype_e statType,int value)
 
 {
   int iVar1;
   uint uVar2;
   
-  if (NETSTATS_SNAPS < param_1) {
+  if (NETSTATS_SNAPS < statType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_stats.cpp",0x70,
                        ASSERT_TYPE_SANITY,
                        "( 0 ) <= ( statType ) && ( statType ) <= ( NETSTATS_NUMSTATS - 1 )",
                        "statType not in [0, NETSTATS_NUMSTATS - 1]\n\t%i not in [%i, %i]");
   }
-  uVar2 = s_netStats[(int)param_1].index & 0x1ff;
-  s_netStats[(int)param_1].index = s_netStats[(int)param_1].index + 1;
-  s_netStats[(int)param_1].measurements[uVar2].value = param_2;
+  uVar2 = s_netStats[(int)statType].index & 0x1ff;
+  s_netStats[(int)statType].index = s_netStats[(int)statType].index + 1;
+  s_netStats[(int)statType].measurements[uVar2].value = value;
   iVar1 = Sys_Milliseconds();
-  s_netStats[(int)param_1].measurements[uVar2].timestamp = iVar1;
+  s_netStats[(int)statType].measurements[uVar2].timestamp = iVar1;
   return;
 }
 
 
 // 1413EFC70  NetStats_GetMeasurments  (qcommon/net_stats.cpp:122)
 
-int __cdecl NetStats_GetMeasurments(netstattype_e param_1,int param_2,ulong64 param_3,int *param_4)
+int __cdecl
+NetStats_GetMeasurments(netstattype_e statType,int sinceTime,ulong64 maxResults,int *results)
 
 {
   uint uVar1;
@@ -241,21 +242,21 @@ int __cdecl NetStats_GetMeasurments(netstattype_e param_1,int param_2,ulong64 pa
   int iVar3;
   
   iVar3 = 0;
-  if (NETSTATS_SNAPS < param_1) {
+  if (NETSTATS_SNAPS < statType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_stats.cpp",0x7b,
                        ASSERT_TYPE_SANITY,
                        "( 0 ) <= ( statType ) && ( statType ) <= ( NETSTATS_NUMSTATS - 1 )",
                        "statType not in [0, NETSTATS_NUMSTATS - 1]\n\t%i not in [%i, %i]");
   }
-  uVar2 = s_netStats[(int)param_1].index - 1;
-  uVar1 = s_netStats[(int)param_1].index - 0x201;
+  uVar2 = s_netStats[(int)statType].index - 1;
+  uVar1 = s_netStats[(int)statType].index - 0x201;
   if (uVar2 != uVar1) {
-    while (param_2 <= s_netStats[(int)param_1].measurements[uVar2 & 0x1ff].timestamp) {
+    while (sinceTime <= s_netStats[(int)statType].measurements[uVar2 & 0x1ff].timestamp) {
       iVar3 = iVar3 + 1;
-      *param_4 = s_netStats[(int)param_1].measurements[uVar2 & 0x1ff].value;
-      param_4 = param_4 + 1;
-      if ((longlong)iVar3 == param_3) {
+      *results = s_netStats[(int)statType].measurements[uVar2 & 0x1ff].value;
+      results = results + 1;
+      if ((longlong)iVar3 == maxResults) {
         return iVar3;
       }
       uVar2 = uVar2 - 1;
@@ -346,15 +347,15 @@ void __cdecl NetStats_PushToLUI(void)
 // global DVARBOOL_netstats_dummy_tracker_data 150a51958 HighGlobal dvar_t * (8)
 // global g_checkServerThread 14fa5c804 HighGlobal bool (1)
 
-void __cdecl NetStats_UpdateTracker(int param_1,int param_2)
+void __cdecl NetStats_UpdateTracker(int stat,int value)
 
 {
   uint uVar1;
   dvar_t *pdVar2;
   bool bVar3;
   
-  if (s_netstatsStatsTracker[param_1].index == 0x3e) {
-    s_netstatsStatsTracker[param_1].index = 0;
+  if (s_netstatsStatsTracker[stat].index == 0x3e) {
+    s_netstatsStatsTracker[stat].index = 0;
   }
   pdVar2 = DVARBOOL_netstats_dummy_tracker_data;
   if (DVARBOOL_netstats_dummy_tracker_data == (dvar_t *)0x0) {
@@ -376,11 +377,11 @@ void __cdecl NetStats_UpdateTracker(int param_1,int param_2)
     }
   }
   if ((pdVar2->current).enabled != false) {
-    param_2 = I_irand(1,400);
+    value = I_irand(1,400);
   }
-  s_netstatsStatsTracker[param_1].datapoints[s_netstatsStatsTracker[param_1].index].stat = param_2;
-  s_netstatsStatsTracker[param_1].datapoints[s_netstatsStatsTracker[param_1].index].x = -100;
-  s_netstatsStatsTracker[param_1].index = s_netstatsStatsTracker[param_1].index + 1;
+  s_netstatsStatsTracker[stat].datapoints[s_netstatsStatsTracker[stat].index].stat = value;
+  s_netstatsStatsTracker[stat].datapoints[s_netstatsStatsTracker[stat].index].x = -100;
+  s_netstatsStatsTracker[stat].index = s_netstatsStatsTracker[stat].index + 1;
   return;
 }
 
@@ -392,7 +393,7 @@ void __cdecl NetStats_UpdateTracker(int param_1,int param_2)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl NetStats_Update(netstattype_e param_1)
+void __cdecl NetStats_Update(netstattype_e stat)
 
 {
   uint uVar1;
@@ -405,10 +406,10 @@ void __cdecl NetStats_Update(netstattype_e param_1)
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_858;
   iVar4 = Sys_Milliseconds();
-  iVar4 = NetStats_GetMeasurments(param_1,iVar4 - s_netstatLookback[(int)param_1],0x200,local_818);
-  iVar4 = (*s_netstatReduce[(int)param_1])(iVar4,local_818);
-  if (s_netstatsStatsTracker[(int)param_1].index == 0x3e) {
-    s_netstatsStatsTracker[(int)param_1].index = 0;
+  iVar4 = NetStats_GetMeasurments(stat,iVar4 - s_netstatLookback[(int)stat],0x200,local_818);
+  iVar4 = (*s_netstatReduce[(int)stat])(iVar4,local_818);
+  if (s_netstatsStatsTracker[(int)stat].index == 0x3e) {
+    s_netstatsStatsTracker[(int)stat].index = 0;
   }
   pdVar2 = DVARBOOL_netstats_dummy_tracker_data;
   if (DVARBOOL_netstats_dummy_tracker_data == (dvar_t *)0x0) {
@@ -432,11 +433,10 @@ void __cdecl NetStats_Update(netstattype_e param_1)
   if ((pdVar2->current).enabled != false) {
     iVar4 = I_irand(1,400);
   }
-  s_netstatsStatsTracker[(int)param_1].datapoints[s_netstatsStatsTracker[(int)param_1].index].stat =
-       iVar4;
-  s_netstatsStatsTracker[(int)param_1].datapoints[s_netstatsStatsTracker[(int)param_1].index].x =
-       -100;
-  s_netstatsStatsTracker[(int)param_1].index = s_netstatsStatsTracker[(int)param_1].index + 1;
+  s_netstatsStatsTracker[(int)stat].datapoints[s_netstatsStatsTracker[(int)stat].index].stat = iVar4
+  ;
+  s_netstatsStatsTracker[(int)stat].datapoints[s_netstatsStatsTracker[(int)stat].index].x = -100;
+  s_netstatsStatsTracker[(int)stat].index = s_netstatsStatsTracker[(int)stat].index + 1;
   return;
 }
 
@@ -463,19 +463,20 @@ void __cdecl NetStatsUpdateCmd(void)
   uint uVar1;
   dvar_t *pdVar2;
   bool bVar3;
-  netstattype_e nVar4;
-  int iVar5;
+  netstattype_e statType;
+  int iVar4;
   undefined1 auStackY_858 [32];
   int local_818 [512];
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_858;
-  nVar4 = Cmd_ArgInt(1);
-  iVar5 = Sys_Milliseconds();
-  iVar5 = NetStats_GetMeasurments(nVar4,iVar5 - s_netstatLookback[(int)nVar4],0x200,local_818);
-  iVar5 = (*s_netstatReduce[(int)nVar4])(iVar5,local_818);
-  if (s_netstatsStatsTracker[(int)nVar4].index == 0x3e) {
-    s_netstatsStatsTracker[(int)nVar4].index = 0;
+  statType = Cmd_ArgInt(1);
+  iVar4 = Sys_Milliseconds();
+  iVar4 = NetStats_GetMeasurments(statType,iVar4 - s_netstatLookback[(int)statType],0x200,local_818)
+  ;
+  iVar4 = (*s_netstatReduce[(int)statType])(iVar4,local_818);
+  if (s_netstatsStatsTracker[(int)statType].index == 0x3e) {
+    s_netstatsStatsTracker[(int)statType].index = 0;
   }
   pdVar2 = DVARBOOL_netstats_dummy_tracker_data;
   if (DVARBOOL_netstats_dummy_tracker_data == (dvar_t *)0x0) {
@@ -497,12 +498,13 @@ void __cdecl NetStatsUpdateCmd(void)
     }
   }
   if ((pdVar2->current).enabled != false) {
-    iVar5 = I_irand(1,400);
+    iVar4 = I_irand(1,400);
   }
-  s_netstatsStatsTracker[(int)nVar4].datapoints[s_netstatsStatsTracker[(int)nVar4].index].stat =
-       iVar5;
-  s_netstatsStatsTracker[(int)nVar4].datapoints[s_netstatsStatsTracker[(int)nVar4].index].x = -100;
-  s_netstatsStatsTracker[(int)nVar4].index = s_netstatsStatsTracker[(int)nVar4].index + 1;
+  s_netstatsStatsTracker[(int)statType].datapoints[s_netstatsStatsTracker[(int)statType].index].stat
+       = iVar4;
+  s_netstatsStatsTracker[(int)statType].datapoints[s_netstatsStatsTracker[(int)statType].index].x =
+       -100;
+  s_netstatsStatsTracker[(int)statType].index = s_netstatsStatsTracker[(int)statType].index + 1;
   return;
 }
 
@@ -521,10 +523,10 @@ void __cdecl NetStats_Frame(void)
 {
   bool bVar1;
   int iVar2;
-  netstattype_e nVar3;
-  int *piVar4;
-  _func___cdecl_int_int_int_ptr **pp_Var5;
-  ushort *puVar6;
+  netstattype_e statType;
+  int *piVar3;
+  _func___cdecl_int_int_int_ptr **pp_Var4;
+  ushort *puVar5;
   undefined1 auStackY_848 [32];
   int local_818 [512];
   ulonglong local_18;
@@ -544,20 +546,20 @@ void __cdecl NetStats_Frame(void)
     }
     iVar2 = Sys_Milliseconds();
     if (s_nextTick <= iVar2) {
-      nVar3 = NETSTATS_PACKETLOSS;
-      piVar4 = s_netstatLookback;
-      pp_Var5 = s_netstatReduce;
-      puVar6 = &s_netStats[0].uiModel;
+      statType = NETSTATS_PACKETLOSS;
+      piVar3 = s_netstatLookback;
+      pp_Var4 = s_netstatReduce;
+      puVar5 = &s_netStats[0].uiModel;
       do {
         iVar2 = Sys_Milliseconds();
-        iVar2 = NetStats_GetMeasurments(nVar3,iVar2 - *piVar4,0x200,local_818);
-        iVar2 = (**pp_Var5)(iVar2,local_818);
-        LUI_Model_SetInt(*puVar6,iVar2);
-        nVar3 = nVar3 + NETSTATS_LATENCY;
-        piVar4 = piVar4 + 1;
-        pp_Var5 = pp_Var5 + 1;
-        puVar6 = puVar6 + 0x804;
-      } while ((int)nVar3 < 3);
+        iVar2 = NetStats_GetMeasurments(statType,iVar2 - *piVar3,0x200,local_818);
+        iVar2 = (**pp_Var4)(iVar2,local_818);
+        LUI_Model_SetInt(*puVar5,iVar2);
+        statType = statType + NETSTATS_LATENCY;
+        piVar3 = piVar3 + 1;
+        pp_Var4 = pp_Var4 + 1;
+        puVar5 = puVar5 + 0x804;
+      } while ((int)statType < 3);
       s_controlState = s_controlState == false;
       LUI_Model_SetBool(s_netStatsControlModel,s_controlState);
       iVar2 = Sys_Milliseconds();

@@ -5,7 +5,7 @@
 
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 
-int __cdecl mp_reduce_is_2k_l(mp_int *param_1)
+int __cdecl mp_reduce_is_2k_l(mp_int *a)
 
 {
   uint uVar1;
@@ -21,7 +21,7 @@ int __cdecl mp_reduce_is_2k_l(mp_int *param_1)
   undefined1 auVar11 [64];
   undefined1 auVar12 [64];
   
-  uVar1 = param_1->used;
+  uVar1 = a->used;
   if (uVar1 != 0) {
     if (uVar1 == 1) {
       return 1;
@@ -40,7 +40,7 @@ int __cdecl mp_reduce_is_2k_l(mp_int *param_1)
         uVar8 = uVar5;
         do {
           auVar3 = vpcmpeqd_avx(___xmm_0fffffff0fffffff0fffffff0fffffff,
-                                *(undefined1 (*) [16])(param_1->dp + uVar5));
+                                *(undefined1 (*) [16])(a->dp + uVar5));
           auVar10._0_4_ = auVar11._0_4_ + 1;
           auVar10._4_4_ = auVar11._4_4_ + 1;
           auVar10._8_4_ = auVar11._8_4_ + 1;
@@ -48,7 +48,7 @@ int __cdecl mp_reduce_is_2k_l(mp_int *param_1)
           auVar10 = vpand_avx(auVar10,auVar3);
           auVar2 = vpandn_avx(auVar3,auVar11._0_16_);
           auVar4 = vpcmpeqd_avx(___xmm_0fffffff0fffffff0fffffff0fffffff,
-                                *(undefined1 (*) [16])(param_1->dp + uVar5 + 4));
+                                *(undefined1 (*) [16])(a->dp + uVar5 + 4));
           auVar3._0_4_ = auVar12._0_4_ + 1;
           auVar3._4_4_ = auVar12._4_4_ + 1;
           auVar3._8_4_ = auVar12._8_4_ + 1;
@@ -80,7 +80,7 @@ int __cdecl mp_reduce_is_2k_l(mp_int *param_1)
       if (lVar7 < (int)uVar1) {
         do {
           uVar6 = (uint)uVar8 + 1;
-          if (param_1->dp[lVar7] != 0xfffffff) {
+          if (a->dp[lVar7] != 0xfffffff) {
             uVar6 = (uint)uVar8;
           }
           lVar7 = lVar7 + 1;

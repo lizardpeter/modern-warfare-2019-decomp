@@ -38,10 +38,10 @@ void __thiscall bdHttpCallbackHandler::~bdHttpCallbackHandler(bdHttpCallbackHand
 
 // 14356F150  init  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdhttp/bdhttpplatform/bdhttpcallbackhandler-xboxone.cpp:28)
 
-void __thiscall bdHttpCallbackHandler::init(bdHttpCallbackHandler *this,bdHTTPXboxOne *param_1)
+void __thiscall bdHttpCallbackHandler::init(bdHttpCallbackHandler *this,bdHTTPXboxOne *http)
 
 {
-  this->m_http = param_1;
+  this->m_http = http;
   return;
 }
 
@@ -50,7 +50,7 @@ void __thiscall bdHttpCallbackHandler::init(bdHttpCallbackHandler *this,bdHTTPXb
 
 undefined4 __thiscall
 bdHttpCallbackHandler::OnRedirect
-          (bdHttpCallbackHandler *this,IXMLHTTPRequest2 *param_1,wchar_t *param_2)
+          (bdHttpCallbackHandler *this,IXMLHTTPRequest2 *request,wchar_t *redirectURL)
 
 {
   return 0;
@@ -61,7 +61,8 @@ bdHttpCallbackHandler::OnRedirect
 
 undefined4 __thiscall
 bdHttpCallbackHandler::OnHeadersAvailable
-          (bdHttpCallbackHandler *this,IXMLHTTPRequest2 *param_1,ulong param_2,wchar_t *param_3)
+          (bdHttpCallbackHandler *this,IXMLHTTPRequest2 *request,ulong httpStatus,
+          wchar_t *statusString)
 
 {
   wchar_t *pwVar1;
@@ -80,12 +81,12 @@ bdHttpCallbackHandler::OnHeadersAvailable
                  ,"bdHttpCallbackHandler::OnHeadersAvailable",0x2c,
                  "HTTP object not initialized. You must initialize bdHttpCallbackHandler wlfh an HTTP object before using it."
                 );
-  this->m_http->m_httpErrorCode = param_2;
+  this->m_http->m_httpErrorCode = httpStatus;
   bdHTTPXboxOne::setUploadRate(this->m_http);
   bdStopwatch::reset(&this->m_http->m_stopwatch);
   bdStopwatch::start(&this->m_http->m_stopwatch);
   if (this->m_http->m_threadStatus == BD_HTTPTHREAD_WORKING) {
-    iVar5 = (**(code **)((longlong)*param_1 + 0x60))(param_1,L"Content-Length",&local_res8);
+    iVar5 = (**(code **)((longlong)*request + 0x60))(request,L"Content-Length",&local_res8);
     if (iVar5 == 0) {
       uVar6 = _wtoi(local_res8);
       this->m_http->m_responseLength = uVar6;
@@ -103,7 +104,7 @@ bdHttpCallbackHandler::OnHeadersAvailable
       }
       else {
         bVar9 = false;
-        iVar5 = (**(code **)((longlong)*param_1 + 0x60))(param_1,L"Transfer-Encoding",&local_res8);
+        iVar5 = (**(code **)((longlong)*request + 0x60))(request,L"Transfer-Encoding",&local_res8);
         if (iVar5 == 0) {
           lVar8 = 0;
           do {
@@ -152,7 +153,7 @@ LAB_14356ed8b:
                    ,"bdHttpCallbackHandler::OnHeadersAvailable",0x83,
                    "OnHeadersAvailable called while not in state BD_HTTPTHREAD_WORKING. Current State %d"
                   );
-      (**(code **)((longlong)*param_1 + 0x28))(param_1);
+      (**(code **)((longlong)*request + 0x28))(request);
       this->m_http->m_threadStatus = BD_HTTPTHREAD_FAILED;
     }
   }
@@ -164,7 +165,7 @@ LAB_14356ed8b:
 
 undefined4 __thiscall
 bdHttpCallbackHandler::OnDataAvailable
-          (bdHttpCallbackHandler *this,IXMLHTTPRequest2 *param_1,ISequentialStream *param_2)
+          (bdHttpCallbackHandler *this,IXMLHTTPRequest2 *request,ISequentialStream *responseStream)
 
 {
   schar *psVar1;
@@ -200,9 +201,9 @@ bdHttpCallbackHandler::OnDataAvailable
       bVar3 = false;
       do {
         if (bVar3) goto LAB_14356e804;
-        uVar4 = (**(code **)((longlong)*param_2 + 0x18))
-                          (param_2,this->m_http->m_internalBuffer,this->m_http->m_internalBufferSize
-                           ,local_res8);
+        uVar4 = (**(code **)((longlong)*responseStream + 0x18))
+                          (responseStream,this->m_http->m_internalBuffer,
+                           this->m_http->m_internalBufferSize,local_res8);
         if (uVar4 < 2) {
           if (local_res8[0] != 0) {
             this->m_bytesRead = this->m_bytesRead + local_res8[0];
@@ -233,20 +234,21 @@ LAB_14356e804:
                    ,"bdHttpCallbackHandler::OnDataAvailable",0xca,
                    "Attempt to read response failed with error [%u]");
     }
-    (**(code **)((longlong)*param_1 + 0x28))(param_1);
+    (**(code **)((longlong)*request + 0x28))(request);
     this->m_http->m_threadStatus = BD_HTTPTHREAD_FAILED;
   }
   else {
     local_res8[0] = 0;
-    uVar4 = (**(code **)((longlong)*param_2 + 0x18))
-                      (param_2,psVar1 + this->m_bytesRead,this->m_bytesLeftToRead,local_res8);
+    uVar4 = (**(code **)((longlong)*responseStream + 0x18))
+                      (responseStream,psVar1 + this->m_bytesRead,this->m_bytesLeftToRead,local_res8)
+    ;
     if (1 < uVar4) {
       GetLastError();
       bdLogMessage(BD_LOG_ERROR,"err/","bdHTTPXboxOne",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdhttp\\bdhttpplatform\\bdhttpcallbackhandler-xboxone.cpp"
                    ,"bdHttpCallbackHandler::OnDataAvailable",0x9b,
                    "Attempt to read response failed with error %d");
-      (**(code **)((longlong)*param_1 + 0x28))(param_1);
+      (**(code **)((longlong)*request + 0x28))(request);
       this->m_http->m_threadStatus = BD_HTTPTHREAD_FAILED;
     }
     this->m_bytesRead = this->m_bytesRead + local_res8[0];
@@ -262,7 +264,7 @@ LAB_14356e897:
 
 undefined4 __thiscall
 bdHttpCallbackHandler::OnResponseReceived
-          (bdHttpCallbackHandler *this,IXMLHTTPRequest2 *param_1,ISequentialStream *param_2)
+          (bdHttpCallbackHandler *this,IXMLHTTPRequest2 *request,ISequentialStream *responseStream)
 
 {
   bdHTTPXboxOne *pbVar1;
@@ -273,7 +275,7 @@ bdHttpCallbackHandler::OnResponseReceived
                  "HTTP object not initialized. You must initialize bdHttpCallbackHandler wlfh an HTTP object before using it."
                 );
   if (this->m_bytesLeftToRead != 0) {
-    (**(code **)(this->_padding_ + 0x28))(this,param_1,param_2);
+    (**(code **)(this->_padding_ + 0x28))(this,request,responseStream);
   }
   pbVar1 = this->m_http;
   if (pbVar1->m_threadStatus != BD_HTTPTHREAD_FAILED) {
@@ -305,18 +307,18 @@ bdHttpCallbackHandler::OnResponseReceived
 // 14356E9D0  OnError  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdhttp/bdhttpplatform/bdhttpcallbackhandler-xboxone.cpp:269)
 
 T_HRESULT __thiscall
-bdHttpCallbackHandler::OnError(bdHttpCallbackHandler *this,IXMLHTTPRequest2 *param_1,int param_2)
+bdHttpCallbackHandler::OnError(bdHttpCallbackHandler *this,IXMLHTTPRequest2 *request,int error)
 
 {
   int iVar1;
-  uint uVar2;
+  uint line;
   
   iVar1 = (int)this->m_http->_padding_;
   if ((iVar1 == 7) || (iVar1 == 4)) {
     bdLogMessage(BD_LOG_WARNING,"warn/","bdHTTPXboxOne",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdhttp\\bdhttpplatform\\bdhttpcallbackhandler-xboxone.cpp"
                  ,"bdHttpCallbackHandler::OnError",0x111,"XHTTP request aborted successfully.");
-    uVar2 = 0x112;
+    line = 0x112;
   }
   else {
     if (iVar1 == 3) {
@@ -330,8 +332,8 @@ bdHttpCallbackHandler::OnError(bdHttpCallbackHandler *this,IXMLHTTPRequest2 *par
                     );
       this->m_http->m_threadStatus = BD_HTTPTHREAD_FAILED;
       this->m_http->m_internalError = 6;
-      if (param_2 != -0x7ff8fffb) {
-        return param_2;
+      if (error != -0x7ff8fffb) {
+        return error;
       }
       this->m_http->m_httpErrorCode = 0x193;
       return 0x80070005;
@@ -339,16 +341,16 @@ bdHttpCallbackHandler::OnError(bdHttpCallbackHandler *this,IXMLHTTPRequest2 *par
     bdLogMessage(BD_LOG_ERROR,"err/","bdHTTPXboxOne",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdhttp\\bdhttpplatform\\bdhttpcallbackhandler-xboxone.cpp"
                  ,"bdHttpCallbackHandler::OnError",0x127,"XHTTP task failed with Error [0x%08X]");
-    uVar2 = 0x128;
+    line = 0x128;
   }
   bdHandleAssert(this->m_http != (bdHTTPXboxOne *)0x0,"m_http != NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdhttp\\bdhttpplatform\\bdhttpcallbackhandler-xboxone.cpp"
-                 ,"bdHttpCallbackHandler::OnError",uVar2,
+                 ,"bdHttpCallbackHandler::OnError",line,
                  "HTTP object not initialized. You must initialize bdHttpCallbackHandler with an HTTP object before using it."
                 );
   this->m_http->m_threadStatus = BD_HTTPTHREAD_FAILED;
   this->m_http->m_internalError = 5;
-  return param_2;
+  return error;
 }
 
 

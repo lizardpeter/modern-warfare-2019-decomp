@@ -16,7 +16,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 140B3E220  GetMouseButtons  (lui/lui_cod_mouse.cpp:34)
 
-uint __cdecl GetMouseButtons(int param_1)
+uint __cdecl GetMouseButtons(int controllerIndex)
 
 {
   int iVar1;
@@ -32,7 +32,7 @@ uint __cdecl GetMouseButtons(int param_1)
   uVar4 = 0xfffffffffffffffe;
   iVar1 = Xb3_Input_GetKeyboardController();
   uVar3 = 0;
-  if (iVar1 == param_1) {
+  if (iVar1 == controllerIndex) {
     local_res10 = 0;
     pMVar2 = Windows::Devices::Input::MouseCapabilities::MouseCapabilities((MouseCapabilities *)0x0)
     ;
@@ -52,26 +52,26 @@ uint __cdecl GetMouseButtons(int param_1)
 
 // 140B3E2B0  LUI_CoD_LuaCall_GetMouseButtons  (lui/lui_cod_mouse.cpp:79)
 
-int __cdecl LUI_CoD_LuaCall_GetMouseButtons(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_GetMouseButtons(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   MouseCapabilities *pMVar3;
-  ulonglong uVar4;
+  ulonglong n;
   ulonglong local_res10;
   MouseCapabilities *local_res18;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 1) {
-    iVar1 = lua_isnumber(param_1,1);
+    iVar1 = lua_isnumber(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_gettop(param_1);
+      iVar1 = lua_gettop(luaVM);
       if (iVar1 == 1) {
-        iVar1 = lua_isnumber(param_1,1);
+        iVar1 = lua_isnumber(luaVM,1);
         if (iVar1 != 0) {
-          iVar1 = lui_tointeger32(param_1,1);
-          uVar4 = 0;
+          iVar1 = lui_tointeger32(luaVM,1);
+          n = 0;
           iVar2 = Xb3_Input_GetKeyboardController();
           if (iVar2 == iVar1) {
             local_res10 = 0;
@@ -84,17 +84,17 @@ int __cdecl LUI_CoD_LuaCall_GetMouseButtons(lua_State *param_1)
                     /* WARNING: Subroutine does not return */
               __abi_WinRTraiseException(iVar1);
             }
-            uVar4 = local_res10 & 0xffffffff;
+            n = local_res10 & 0xffffffff;
             (**(code **)(*(longlong *)pMVar3 + 0x10))(pMVar3);
           }
-          lua_pushinteger(param_1,uVar4);
+          lua_pushinteger(luaVM,n);
         }
       }
-      iVar1 = lua_gettop(param_1);
+      iVar1 = lua_gettop(luaVM);
       if (iVar1 < 0) {
-        lua_gettop(param_1);
+        lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-        luaL_error(param_1,
+        luaL_error(luaVM,
                    "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                   );
       }
@@ -102,44 +102,44 @@ int __cdecl LUI_CoD_LuaCall_GetMouseButtons(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: Engine.GetNumberOfMouseButtons(  <controllerIndex> )");
+  luaL_error(luaVM,"USAGE: Engine.GetNumberOfMouseButtons(  <controllerIndex> )");
 }
 
 
 // 140B3E410  __abi_WinRTraiseException  (<external>/workspace/iw8/code_source/external/xb3sdk/xdk/VS2017/vc/include/vccorlib.h:1088)
 
-void __cdecl __abi_WinRTraiseException(long param_1)
+void __cdecl __abi_WinRTraiseException(long __hrArg)
 
 {
   code *pcVar1;
   
-  if (param_1 < -0x7fffbffa) {
-    if (param_1 == -0x7fffbffb) {
+  if (__hrArg < -0x7fffbffa) {
+    if (__hrArg == -0x7fffbffb) {
       __abi_WinRTraiseFailureException();
       pcVar1 = (code *)swi(3);
       (*pcVar1)();
       return;
     }
-    if (param_1 < -0x7fffbffe) {
-      if (param_1 == -0x7fffbfff) {
+    if (__hrArg < -0x7fffbffe) {
+      if (__hrArg == -0x7fffbfff) {
         __abi_WinRTraiseNotImplementedException();
         pcVar1 = (code *)swi(3);
         (*pcVar1)();
         return;
       }
-      if (param_1 == -0x7ffffff5) {
+      if (__hrArg == -0x7ffffff5) {
         __abi_WinRTraiseOutOfBoundsException();
         pcVar1 = (code *)swi(3);
         (*pcVar1)();
         return;
       }
-      if (param_1 == -0x7ffffff4) {
+      if (__hrArg == -0x7ffffff4) {
         __abi_WinRTraiseChangedStateException();
         pcVar1 = (code *)swi(3);
         (*pcVar1)();
         return;
       }
-      if (param_1 == -0x7fffffed) {
+      if (__hrArg == -0x7fffffed) {
         __abi_WinRTraiseObjectDisposedException();
         pcVar1 = (code *)swi(3);
         (*pcVar1)();
@@ -147,19 +147,19 @@ void __cdecl __abi_WinRTraiseException(long param_1)
       }
     }
     else {
-      if (param_1 == -0x7fffbffe) {
+      if (__hrArg == -0x7fffbffe) {
         __abi_WinRTraiseInvalidCastException();
         pcVar1 = (code *)swi(3);
         (*pcVar1)();
         return;
       }
-      if (param_1 == -0x7fffbffd) {
+      if (__hrArg == -0x7fffbffd) {
         __abi_WinRTraiseNullReferenceException();
         pcVar1 = (code *)swi(3);
         (*pcVar1)();
         return;
       }
-      if (param_1 == -0x7fffbffc) {
+      if (__hrArg == -0x7fffbffc) {
         __abi_WinRTraiseOperationCanceledException();
         pcVar1 = (code *)swi(3);
         (*pcVar1)();
@@ -167,26 +167,26 @@ void __cdecl __abi_WinRTraiseException(long param_1)
       }
     }
   }
-  else if (param_1 < -0x7ff8fffa) {
-    if (param_1 == -0x7ff8fffb) {
+  else if (__hrArg < -0x7ff8fffa) {
+    if (__hrArg == -0x7ff8fffb) {
       __abi_WinRTraiseAccessDeniedException();
       pcVar1 = (code *)swi(3);
       (*pcVar1)();
       return;
     }
-    if (param_1 == -0x7ffefef8) {
+    if (__hrArg == -0x7ffefef8) {
       __abi_WinRTraiseDisconnectedException();
       pcVar1 = (code *)swi(3);
       (*pcVar1)();
       return;
     }
-    if (param_1 == -0x7ffefef2) {
+    if (__hrArg == -0x7ffefef2) {
       __abi_WinRTraiseWrongThreadException();
       pcVar1 = (code *)swi(3);
       (*pcVar1)();
       return;
     }
-    if (param_1 == -0x7ffbfeac) {
+    if (__hrArg == -0x7ffbfeac) {
       __abi_WinRTraiseClassNotRegisteredException();
       pcVar1 = (code *)swi(3);
       (*pcVar1)();
@@ -194,20 +194,20 @@ void __cdecl __abi_WinRTraiseException(long param_1)
     }
   }
   else {
-    if (param_1 == -0x7ff8fff2) {
+    if (__hrArg == -0x7ff8fff2) {
       __abi_WinRTraiseOutOfMemoryException();
       pcVar1 = (code *)swi(3);
       (*pcVar1)();
       return;
     }
-    if (param_1 == -0x7ff8ffa9) {
+    if (__hrArg == -0x7ff8ffa9) {
       __abi_WinRTraiseInvalidArgumentException();
       pcVar1 = (code *)swi(3);
       (*pcVar1)();
       return;
     }
   }
-  __abi_WinRTraiseCOMException(param_1);
+  __abi_WinRTraiseCOMException(__hrArg);
   pcVar1 = (code *)swi(3);
   (*pcVar1)();
   return;
@@ -216,7 +216,7 @@ void __cdecl __abi_WinRTraiseException(long param_1)
 
 // 140B3E400  PlacementFree  (<external>/workspace/iw8/code_source/external/xb3sdk/xdk/VS2017/vc/include/vccorlib.h:1737)
 
-void __cdecl Platform::Details::Heap::PlacementFree(void *param_1,void *param_2)
+void __cdecl Platform::Details::Heap::PlacementFree(void *__formal,void *__formal_2)
 
 {
   return;
@@ -230,9 +230,9 @@ Windows::Devices::Input::MouseCapabilities::MouseCapabilities(MouseCapabilities 
 
 {
   longlong *plVar1;
-  long lVar2;
-  int iVar3;
-  MouseCapabilities *pMVar4;
+  long __hrArg;
+  int iVar2;
+  MouseCapabilities *pMVar3;
   longlong *local_res10;
   longlong *local_res18;
   MouseCapabilities *local_res20;
@@ -250,16 +250,16 @@ Windows::Devices::Input::MouseCapabilities::MouseCapabilities(MouseCapabilities 
   local_30.__j = '\0';
   local_30.__k = 'F';
   local_res18 = (longlong *)0x0;
-  lVar2 = __winRT::__getActivationFactoryByPCWSTR
-                    (L"Windows.Devices.Input.MouseCapabilities",&local_30,&local_res18);
-  if (lVar2 < 0) {
+  __hrArg = __winRT::__getActivationFactoryByPCWSTR
+                      (L"Windows.Devices.Input.MouseCapabilities",&local_30,&local_res18);
+  if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(lVar2);
+    __abi_WinRTraiseException(__hrArg);
   }
   local_res10 = (longlong *)0x0;
-  iVar3 = (**(code **)(*local_res18 + 0x30))(local_res18,&local_res10);
+  iVar2 = (**(code **)(*local_res18 + 0x30))(local_res18,&local_res10);
   plVar1 = local_res10;
-  if (-1 < iVar3) {
+  if (-1 < iVar2) {
     if (local_res10 != (longlong *)0x0) {
       (**(code **)(*local_res10 + 8))();
     }
@@ -267,31 +267,31 @@ Windows::Devices::Input::MouseCapabilities::MouseCapabilities(MouseCapabilities 
       (**(code **)(*local_res10 + 0x10))();
     }
     local_res20 = (MouseCapabilities *)0x0;
-    pMVar4 = (MouseCapabilities *)0x0;
+    pMVar3 = (MouseCapabilities *)0x0;
     if ((plVar1 != (longlong *)0x0) &&
-       (iVar3 = (**(code **)*plVar1)
+       (iVar2 = (**(code **)*plVar1)
                           (plVar1,&__uuidof__AVMouseCapabilities_Input_Devices_Windows__,
-                           &local_res20), iVar3 == 0)) {
-      pMVar4 = local_res20;
+                           &local_res20), iVar2 == 0)) {
+      pMVar3 = local_res20;
     }
-    if (pMVar4 != (MouseCapabilities *)0x0) {
-      (**(code **)(*(longlong *)pMVar4 + 8))(pMVar4);
-      (**(code **)(*(longlong *)pMVar4 + 0x10))(pMVar4);
+    if (pMVar3 != (MouseCapabilities *)0x0) {
+      (**(code **)(*(longlong *)pMVar3 + 8))(pMVar3);
+      (**(code **)(*(longlong *)pMVar3 + 0x10))(pMVar3);
     }
     if (plVar1 != (longlong *)0x0) {
       (**(code **)(*plVar1 + 0x10))(plVar1);
     }
-    if (pMVar4 != (MouseCapabilities *)0x0) {
-      (**(code **)(*(longlong *)pMVar4 + 8))(pMVar4);
-      (**(code **)(*(longlong *)pMVar4 + 0x10))(pMVar4);
+    if (pMVar3 != (MouseCapabilities *)0x0) {
+      (**(code **)(*(longlong *)pMVar3 + 8))(pMVar3);
+      (**(code **)(*(longlong *)pMVar3 + 0x10))(pMVar3);
     }
     if (local_res18 != (longlong *)0x0) {
       (**(code **)(*local_res18 + 0x10))();
     }
-    return pMVar4;
+    return pMVar3;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar3);
+  __abi_WinRTraiseException(iVar2);
 }
 
 
@@ -302,15 +302,15 @@ Platform::Details::IActivationFactory::ActivateInstance(IActivationFactory *this
 
 {
   Object *pOVar1;
-  int iVar2;
+  int __hrArg;
   undefined8 in_R8;
   undefined8 in_R9;
   Object *local_res8 [4];
   
   local_res8[0] = (Object *)0x0;
-  iVar2 = (**(code **)((longlong)*this + 0x30))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
+  __hrArg = (**(code **)((longlong)*this + 0x30))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
   pOVar1 = local_res8[0];
-  if (-1 < iVar2) {
+  if (-1 < __hrArg) {
     if (local_res8[0] != (Object *)0x0) {
       (**(code **)((longlong)*local_res8[0] + 8))();
     }
@@ -320,7 +320,7 @@ Platform::Details::IActivationFactory::ActivateInstance(IActivationFactory *this
     return pOVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -329,15 +329,15 @@ Platform::Details::IActivationFactory::ActivateInstance(IActivationFactory *this
 uint __thiscall Windows::Devices::Input::IMouseCapabilities::NumberOfButtons::get(void *this)
 
 {
-  int iVar1;
+  int __hrArg;
   uint local_res8 [8];
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x50))(this,local_res8);
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x50))(this,local_res8);
+  if (-1 < __hrArg) {
     return local_res8[0];
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 

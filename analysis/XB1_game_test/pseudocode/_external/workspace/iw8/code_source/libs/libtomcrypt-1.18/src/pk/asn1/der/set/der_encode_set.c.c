@@ -2,10 +2,10 @@
 
 // 1437B50B0  _ltc_to_asn1  (<external>/workspace/iw8/code_source/libs/libtomcrypt-1.18/src/pk/asn1/der/set/der_encode_set.c:20)
 
-int __cdecl _ltc_to_asn1(ltc_asn1_type_ param_1)
+int __cdecl _ltc_to_asn1(ltc_asn1_type_ v)
 
 {
-  switch(param_1) {
+  switch(v) {
   default:
     return -1;
   case LTC_ASN1_BOOLEAN:
@@ -45,16 +45,16 @@ int __cdecl _ltc_to_asn1(ltc_asn1_type_ param_1)
 
 // 1437B51B0  _qsort_helper  (<external>/workspace/iw8/code_source/libs/libtomcrypt-1.18/src/pk/asn1/der/set/der_encode_set.c:49)
 
-int __cdecl _qsort_helper(void *param_1,void *param_2)
+int __cdecl _qsort_helper(void *a,void *b)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = _ltc_to_asn1(*(ltc_asn1_type_ *)param_1);
-  iVar2 = _ltc_to_asn1(*(ltc_asn1_type_ *)param_2);
+  iVar1 = _ltc_to_asn1(*(ltc_asn1_type_ *)a);
+  iVar2 = _ltc_to_asn1(*(ltc_asn1_type_ *)b);
   if (iVar1 - iVar2 == 0) {
-    return *(int *)((longlong)param_1 + 0x14) - *(ltc_asn1_type_ *)((longlong)param_2 + 0x14);
+    return *(int *)((longlong)a + 0x14) - *(ltc_asn1_type_ *)((longlong)b + 0x14);
   }
   return iVar1 - iVar2;
 }
@@ -64,7 +64,7 @@ int __cdecl _qsort_helper(void *param_1,void *param_2)
 // global ltc_calloc 148741550 HighGlobal _func___cdecl_void_ptr_ulong64_ulong64 * (8)
 // global ltc_free 148741558 HighGlobal _func___cdecl_void_void_ptr * (8)
 
-int __cdecl der_encode_set(ltc_asn1_list_ *param_1,ulong param_2,uchar *param_3,ulong *param_4)
+int __cdecl der_encode_set(ltc_asn1_list_ *list,ulong inlen,uchar *out,ulong *outlen)
 
 {
   undefined8 *puVar1;
@@ -73,39 +73,39 @@ int __cdecl der_encode_set(ltc_asn1_list_ *param_1,ulong param_2,uchar *param_3,
   undefined8 uVar4;
   int iVar5;
   uint uVar6;
-  ltc_asn1_list_ *_Base;
+  ltc_asn1_list_ *list_00;
   longlong lVar7;
   
-  _Base = (*ltc_calloc)((ulonglong)param_2,0x38);
-  if (_Base == (ltc_asn1_list_ *)0x0) {
+  list_00 = (*ltc_calloc)((ulonglong)inlen,0x38);
+  if (list_00 == (ltc_asn1_list_ *)0x0) {
     iVar5 = 0xd;
   }
   else {
     uVar6 = 0;
-    if (param_2 != 0) {
-      lVar7 = (longlong)_Base - (longlong)param_1;
+    if (inlen != 0) {
+      lVar7 = (longlong)list_00 - (longlong)list;
       do {
-        pvVar3 = param_1->data;
-        uVar4 = *(undefined8 *)&param_1->size;
-        plVar2 = param_1->prev;
-        puVar1 = (undefined8 *)(lVar7 + (longlong)param_1);
-        *puVar1 = *(undefined8 *)param_1;
+        pvVar3 = list->data;
+        uVar4 = *(undefined8 *)&list->size;
+        plVar2 = list->prev;
+        puVar1 = (undefined8 *)(lVar7 + (longlong)list);
+        *puVar1 = *(undefined8 *)list;
         puVar1[1] = pvVar3;
         puVar1[2] = uVar4;
         puVar1[3] = plVar2;
-        plVar2 = param_1->child;
-        puVar1 = (undefined8 *)(lVar7 + 0x20 + (longlong)param_1);
-        *puVar1 = param_1->next;
+        plVar2 = list->child;
+        puVar1 = (undefined8 *)(lVar7 + 0x20 + (longlong)list);
+        *puVar1 = list->next;
         puVar1[1] = plVar2;
-        *(ltc_asn1_list_ **)(lVar7 + 0x30 + (longlong)param_1) = param_1->parent;
-        *(uint *)(lVar7 + 0x14 + (longlong)param_1) = uVar6;
-        param_1 = param_1 + 1;
+        *(ltc_asn1_list_ **)(lVar7 + 0x30 + (longlong)list) = list->parent;
+        *(uint *)(lVar7 + 0x14 + (longlong)list) = uVar6;
+        list = list + 1;
         uVar6 = uVar6 + 1;
-      } while (uVar6 < param_2);
+      } while (uVar6 < inlen);
     }
-    qsort(_Base,(ulonglong)param_2,0x38,_qsort_helper);
-    iVar5 = der_encode_sequence_ex(_Base,param_2,param_3,param_4,0xe);
-    (*ltc_free)(_Base);
+    qsort(list_00,(ulonglong)inlen,0x38,_qsort_helper);
+    iVar5 = der_encode_sequence_ex(list_00,inlen,out,outlen,0xe);
+    (*ltc_free)(list_00);
   }
   return iVar5;
 }

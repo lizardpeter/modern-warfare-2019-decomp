@@ -4,7 +4,7 @@
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bdAuth * __thiscall bdAuth::bdAuth(bdAuth *this,uint param_1,char *param_2,ushort param_3)
+bdAuth * __thiscall bdAuth::bdAuth(bdAuth *this,uint titleID,char *authAddress,ushort authPort)
 
 {
   bdHTTP *pbVar1;
@@ -95,18 +95,18 @@ bdAuth * __thiscall bdAuth::bdAuth(bdAuth *this,uint param_1,char *param_2,ushor
   this->m_httpAuthRequestLength = 0;
   this->m_errorCode = BD_NO_ERROR;
   bdEnvironmentString::bdEnvironmentString(&this->m_authAddresses);
-  this->m_authPort = param_3;
+  this->m_authPort = authPort;
   this->m_ivSeed = 0;
   bdExtendedAuthInfo::bdExtendedAuthInfo(&this->m_extendedAuthInfo);
   pbVar1 = bdHTTPUtility::newHTTP(0,0);
   this->m_httpInterface = pbVar1;
-  bdEnvironmentString::setAll(&this->m_authAddresses,param_2);
+  bdEnvironmentString::setAll(&this->m_authAddresses,authAddress);
   this->m_status = BD_READY;
   this->m_task = BD_AUTH_INVALID_REQUEST;
   this->m_responseTask = BD_AUTH_INVALID_REQUEST;
-  this->m_titleID[0] = param_1;
-  this->m_titleID[1] = param_1;
-  this->m_titleID[2] = param_1;
+  this->m_titleID[0] = titleID;
+  this->m_titleID[1] = titleID;
+  this->m_titleID[2] = titleID;
   return this;
 }
 
@@ -116,7 +116,7 @@ bdAuth * __thiscall bdAuth::bdAuth(bdAuth *this,uint param_1,char *param_2,ushor
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdAuth * __thiscall
-bdAuth::bdAuth(bdAuth *this,uint *param_1,bdEnvironmentString *param_2,ushort param_3)
+bdAuth::bdAuth(bdAuth *this,uint *titleID,bdEnvironmentString *authAddresses,ushort authPort)
 
 {
   bdHTTP *pbVar1;
@@ -205,8 +205,8 @@ bdAuth::bdAuth(bdAuth *this,uint *param_1,bdEnvironmentString *param_2,ushort pa
   this->m_httpAuthRequest = (char *)0x0;
   this->m_httpAuthRequestLength = 0;
   this->m_errorCode = BD_NO_ERROR;
-  bdEnvironmentString::bdEnvironmentString(&this->m_authAddresses,param_2);
-  this->m_authPort = param_3;
+  bdEnvironmentString::bdEnvironmentString(&this->m_authAddresses,authAddresses);
+  this->m_authPort = authPort;
   this->m_ivSeed = 0;
   bdExtendedAuthInfo::bdExtendedAuthInfo(&this->m_extendedAuthInfo);
   pbVar1 = bdHTTPUtility::newHTTP(0,0);
@@ -214,18 +214,18 @@ bdAuth::bdAuth(bdAuth *this,uint *param_1,bdEnvironmentString *param_2,ushort pa
   this->m_status = BD_READY;
   this->m_task = BD_AUTH_INVALID_REQUEST;
   this->m_responseTask = BD_AUTH_INVALID_REQUEST;
-  *(undefined8 *)this->m_titleID = *(undefined8 *)param_1;
-  this->m_titleID[2] = param_1[2];
+  *(undefined8 *)this->m_titleID = *(undefined8 *)titleID;
+  this->m_titleID[2] = titleID[2];
   return this;
 }
 
 
 // 143581790  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdauth/bdauth.h:63)
 
-void __cdecl bdAuth::operator_delete(void *param_1)
+void __cdecl bdAuth::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
@@ -265,7 +265,7 @@ void __thiscall bdAuth::~bdAuth(bdAuth *this)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bool __thiscall bdAuth::authorize(bdAuth *this,bdAuthUserInfo *param_1)
+bool __thiscall bdAuth::authorize(bdAuth *this,bdAuthUserInfo *__formal)
 
 {
   bdHandleAssert(false,"false",
@@ -280,7 +280,7 @@ bool __thiscall bdAuth::authorize(bdAuth *this,bdAuthUserInfo *param_1)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bool __thiscall bdAuth::tryCreateAccount(bdAuth *this,bdAuthUserInfo *param_1)
+bool __thiscall bdAuth::tryCreateAccount(bdAuth *this,bdAuthUserInfo *__formal)
 
 {
   bdLogMessage(BD_LOG_INFO,"info/","bdAuth",
@@ -371,33 +371,33 @@ bdExtendedAuthInfo * __thiscall bdAuth::getExtendedAuthInfo(bdAuth *this)
 bdStatus __thiscall bdAuth::getStatus(bdAuth *this)
 
 {
-  bdStatus bVar1;
-  bdLobbyErrorCode bVar2;
-  int iVar3;
+  bdStatus status;
+  bdLobbyErrorCode bVar1;
+  int error;
   
   if (this->m_status != BD_CONNECTING) {
     return this->m_status;
   }
-  bVar1 = (**(code **)(this->m_httpInterface->_padding_ + 0x58))();
-  if ((bVar1 - BD_EMPTY & 0xfffffffd) != 0) {
-    if (bVar1 != BD_DONE) {
-      iVar3 = (**(code **)(this->m_httpInterface->_padding_ + 0x70))();
-      bdAuthHTTPUtility::getInternalErrorCodeString(iVar3);
+  status = (**(code **)(this->m_httpInterface->_padding_ + 0x58))();
+  if ((status - BD_EMPTY & 0xfffffffd) != 0) {
+    if (status != BD_DONE) {
+      error = (**(code **)(this->m_httpInterface->_padding_ + 0x70))();
+      bdAuthHTTPUtility::getInternalErrorCodeString(error);
       (**(code **)(this->m_httpInterface->_padding_ + 0x68))();
-      bdAuthHTTPUtility::getStatusCodeString(bVar1);
+      bdAuthHTTPUtility::getStatusCodeString(status);
       bdLogMessage(BD_LOG_WARNING,"warn/","bdAuth",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdauth\\bdauth.cpp",
                    "bdAuth::getStatus",0x96,"bdAuth status[%s] HTTP Code[%d] Internal Code[%d][%s]")
       ;
-      bVar2 = bdAuthHTTPUtility::mapHTTPErrorCode(this->m_httpInterface);
-      this->m_errorCode = bVar2;
+      bVar1 = bdAuthHTTPUtility::mapHTTPErrorCode(this->m_httpInterface);
+      this->m_errorCode = bVar1;
       this->m_status = BD_READY;
       releaseRequestBuffer(this);
       return this->m_status;
     }
-    bVar2 = (**(code **)(this->_padding_ + 0x38))(this);
-    this->m_errorCode = bVar2;
-    if (bVar2 != BD_AUTH_CONTINUING) {
+    bVar1 = (**(code **)(this->_padding_ + 0x38))(this);
+    this->m_errorCode = bVar1;
+    if (bVar1 != BD_AUTH_CONTINUING) {
       this->m_status = BD_READY;
       releaseRequestBuffer(this);
     }
@@ -600,12 +600,13 @@ LAB_143582cd3:
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bool __thiscall bdAuth::createPlatformDataJson(bdAuth *this,bdJSONSerializer *param_1)
+bool __thiscall bdAuth::createPlatformDataJson(bdAuth *this,bdJSONSerializer *platformDataJson)
 
 {
   bool bVar1;
   
-  bVar1 = bdJSONSerializer::writeUInt64(param_1,"version",(ulonglong)this->m_titleVersion,true);
+  bVar1 = bdJSONSerializer::writeUInt64
+                    (platformDataJson,"version",(ulonglong)this->m_titleVersion,true);
   return bVar1;
 }
 
@@ -614,7 +615,8 @@ bool __thiscall bdAuth::createPlatformDataJson(bdAuth *this,bdJSONSerializer *pa
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-uint __thiscall bdAuth::createPlatformExtraHeaders(bdAuth *this,bdHTTPHeader *param_1,uint param_2)
+uint __thiscall
+bdAuth::createPlatformExtraHeaders(bdAuth *this,bdHTTPHeader *extraHeaders,uint maxNumExtraHeaders)
 
 {
   return 0;
@@ -625,7 +627,7 @@ uint __thiscall bdAuth::createPlatformExtraHeaders(bdAuth *this,bdHTTPHeader *pa
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bool __thiscall bdAuth::createRequestBuffer(bdAuth *this,uint param_1)
+bool __thiscall bdAuth::createRequestBuffer(bdAuth *this,uint size)
 
 {
   char *pcVar1;
@@ -634,8 +636,8 @@ bool __thiscall bdAuth::createRequestBuffer(bdAuth *this,uint param_1)
     bdMemory::deallocate(this->m_httpAuthRequest);
     this->m_httpAuthRequest = (char *)0x0;
   }
-  this->m_httpAuthRequestLength = param_1;
-  pcVar1 = bdMemory::allocate((ulonglong)param_1);
+  this->m_httpAuthRequestLength = size;
+  pcVar1 = bdMemory::allocate((ulonglong)size);
   this->m_httpAuthRequest = pcVar1;
   return pcVar1 != (char *)0x0;
 }
@@ -663,7 +665,8 @@ void __thiscall bdAuth::releaseRequestBuffer(bdAuth *this)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bdLobbyErrorCode __thiscall bdAuth::handleAuthReply(bdAuth *this,uint param_1,uint param_2)
+bdLobbyErrorCode __thiscall
+bdAuth::handleAuthReply(bdAuth *this,uint expectedTaskID,uint expectedTicketSize)
 
 {
   char *pcVar1;
@@ -798,7 +801,8 @@ bdLobbyErrorCode __thiscall bdAuth::handleAuthReply(bdAuth *this,uint param_1,ui
   }
   bVar4 = bdJSONDeserializer::getUInt64(&local_5f0,"auth_task",&local_608);
   if ((!bVar4) ||
-     (cVar5 = (**(code **)(this->_padding_ + 0x40))(this,param_1,local_608), cVar5 == '\0')) {
+     (cVar5 = (**(code **)(this->_padding_ + 0x40))(this,expectedTaskID,local_608), cVar5 == '\0'))
+  {
     bdLogMessage(BD_LOG_ERROR,"err/","bdAuth",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdauth\\bdauth.cpp",
                  "bdAuth::handleAuthReply",0x152,"Invalid or No Task ID [%llu] in Auth reply");
@@ -901,8 +905,8 @@ LAB_143582132:
       lVar3 = lVar11 + 1;
       lVar11 = lVar14;
     } while (local_448[lVar3] != '\0');
-    uVar8 = bdBase64::decode(local_448,(uint)lVar14,(schar *)local_518,param_2);
-    if (uVar8 != param_2) {
+    uVar8 = bdBase64::decode(local_448,(uint)lVar14,(schar *)local_518,expectedTicketSize);
+    if (uVar8 != expectedTicketSize) {
       bdLogMessage(BD_LOG_WARNING,"warn/","bdAuth",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdauth\\bdauth.cpp",
                    "bdAuth::handleAuthReply",0x18a,"Decoded client ticket of unexpected size [%u]");
@@ -1003,7 +1007,8 @@ LAB_143582242:
     }
   }
   else if (cVar5 != '\0') {
-    cVar5 = (**(code **)(this->_padding_ + 0x48))(this,local_600 & 0xffffffff,local_518,param_2);
+    cVar5 = (**(code **)(this->_padding_ + 0x48))
+                      (this,local_600 & 0xffffffff,local_518,expectedTicketSize);
     goto LAB_143582242;
   }
   bdLogMessage(BD_LOG_WARNING,"warn/","bdAuth",
@@ -1021,7 +1026,8 @@ LAB_1435825d6:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bool __thiscall
-bdAuth::processPlatformClientTicket(bdAuth *this,uint param_1,schar *param_2,uint param_3)
+bdAuth::processPlatformClientTicket
+          (bdAuth *this,uint ivSeed,schar *clientTicketBuffer,uint bufferSize)
 
 {
   return true;
@@ -1032,7 +1038,7 @@ bdAuth::processPlatformClientTicket(bdAuth *this,uint param_1,schar *param_2,uin
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bool __thiscall bdAuth::processPlatformData(bdAuth *this,bdJSONDeserializer *param_1)
+bool __thiscall bdAuth::processPlatformData(bdAuth *this,bdJSONDeserializer *responseJSON)
 
 {
   return true;
@@ -1043,10 +1049,10 @@ bool __thiscall bdAuth::processPlatformData(bdAuth *this,bdJSONDeserializer *par
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bool __thiscall bdAuth::isValidResponse(bdAuth *this,ulong64 param_1,ulong64 param_2)
+bool __thiscall bdAuth::isValidResponse(bdAuth *this,ulong64 expectedTaskID,ulong64 responseTaskID)
 
 {
-  return param_1 == param_2;
+  return expectedTaskID == responseTaskID;
 }
 
 
@@ -1116,14 +1122,15 @@ LAB_143583213:
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bdAuth * __cdecl createAuthService(uint param_1,char *param_2,ushort param_3,char *param_4)
+bdAuth * __cdecl
+createAuthService(uint titleId,char *authHostName,ushort authPort,char *npServiceId)
 
 {
   bdAuthXboxOne *pbVar1;
   
   pbVar1 = bdMemory::allocate(0x3208);
   if (pbVar1 != (bdAuthXboxOne *)0x0) {
-    pbVar1 = bdAuthXboxOne::bdAuthXboxOne(pbVar1,param_1,param_2,param_3);
+    pbVar1 = bdAuthXboxOne::bdAuthXboxOne(pbVar1,titleId,authHostName,authPort);
     return (bdAuth *)pbVar1;
   }
   return (bdAuth *)0x0;

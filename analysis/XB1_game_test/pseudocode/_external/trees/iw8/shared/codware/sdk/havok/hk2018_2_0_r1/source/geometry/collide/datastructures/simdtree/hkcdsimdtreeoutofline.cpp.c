@@ -2,8 +2,7 @@
 
 // 142DCF7A0  copy<hkcdSimdTree::Node>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/array/hkarray.inl:131)
 
-void __cdecl
-hkArrayBase<hkcdSimdTree::Node>::copy<hkcdSimdTree::Node>(Node *param_1,Node *param_2,int param_3)
+void __cdecl hkArrayBase<hkcdSimdTree::Node>::copy<hkcdSimdTree::Node>(Node *dst,Node *src,int n)
 
 {
   undefined8 *puVar1;
@@ -12,10 +11,10 @@ hkArrayBase<hkcdSimdTree::Node>::copy<hkcdSimdTree::Node>(Node *param_1,Node *pa
   longlong lVar4;
   longlong lVar5;
   
-  lVar5 = (longlong)param_3;
-  if (0 < param_3) {
-    puVar3 = (undefined8 *)&param_1->field_0x10;
-    lVar4 = (longlong)param_2 - (longlong)param_1;
+  lVar5 = (longlong)n;
+  if (0 < n) {
+    puVar3 = (undefined8 *)&dst->field_0x10;
+    lVar4 = (longlong)src - (longlong)dst;
     do {
       puVar1 = (undefined8 *)((longlong)puVar3 + lVar4 + -0x10);
       uVar2 = puVar1[1];
@@ -71,7 +70,7 @@ TransposedAabb * __thiscall hkcdSimdTree::TransposedAabb::TransposedAabb(Transpo
 
 void __cdecl
 hkcdSimdTreeUtils::aabbOverlaps_Trampoline<0,hkcdSimdTreeUtils::LeafCollectorQuery>
-          (hkcdSimdTree *param_1,TransposedAabb *param_2,LeafCollectorQuery *param_3,uint param_4)
+          (hkcdSimdTree *tree,TransposedAabb *aabbT,LeafCollectorQuery *query,uint root)
 
 {
   longlong lVar1;
@@ -103,22 +102,22 @@ hkcdSimdTreeUtils::aabbOverlaps_Trampoline<0,hkcdSimdTreeUtils::LeafCollectorQue
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStack_478;
-  lVar1 = *(longlong *)&param_1->m_nodes;
+  lVar1 = *(longlong *)&tree->m_nodes;
   uVar10 = 1;
   local_3c = -0x30dec7bc;
-  uStack_438 = param_4;
+  uStack_438 = root;
   pauVar13 = (undefined1 (*) [16])auStack_434;
   if ((*(uint *)((longlong)hkHardwareInfo::singleton + 0x20) & 0x820040) == 0x820040) {
     do {
       pauVar15 = (undefined1 (*) [16])(pauVar13[-1] + 0xc);
       if (uVar10 < 2) {
         pauVar13 = (undefined1 (*) [16])((ulonglong)*(uint *)*pauVar15 * 0x80 + lVar1);
-        auVar3 = vcmpps_avx(*(undefined1 (*) [16])&param_2->field_0x20,pauVar13[3],2);
-        auVar4 = vcmpps_avx(pauVar13[2],*(undefined1 (*) [16])&param_2->field_0x30,2);
-        auVar5 = vcmpps_avx(*(undefined1 (*) [16])param_2,pauVar13[1],2);
-        auVar6 = vcmpps_avx(*pauVar13,*(undefined1 (*) [16])&param_2->field_0x10,2);
-        auVar7 = vcmpps_avx(pauVar13[4],*(undefined1 (*) [16])&param_2->field_0x50,2);
-        auVar8 = vcmpps_avx(*(undefined1 (*) [16])&param_2->field_0x40,pauVar13[5],2);
+        auVar3 = vcmpps_avx(*(undefined1 (*) [16])&aabbT->field_0x20,pauVar13[3],2);
+        auVar4 = vcmpps_avx(pauVar13[2],*(undefined1 (*) [16])&aabbT->field_0x30,2);
+        auVar5 = vcmpps_avx(*(undefined1 (*) [16])aabbT,pauVar13[1],2);
+        auVar6 = vcmpps_avx(*pauVar13,*(undefined1 (*) [16])&aabbT->field_0x10,2);
+        auVar7 = vcmpps_avx(pauVar13[4],*(undefined1 (*) [16])&aabbT->field_0x50,2);
+        auVar8 = vcmpps_avx(*(undefined1 (*) [16])&aabbT->field_0x40,pauVar13[5],2);
         auVar18._0_4_ =
              auVar4._0_4_ & auVar3._0_4_ & auVar5._0_4_ & auVar6._0_4_ & auVar7._0_4_ & auVar8._0_4_
         ;
@@ -136,13 +135,13 @@ hkcdSimdTreeUtils::aabbOverlaps_Trampoline<0,hkcdSimdTreeUtils::LeafCollectorQue
         local_458[0] = vpshufb_avx(pauVar13[6],
                                    (undefined1  [16])hkVectorSort::s_compactVectorTable[iVar12]);
         if (pauVar13[7][0] == '\0') goto LAB_142dcf262;
-        *(undefined1 (*) [16])(param_3->m_leaves + param_3->m_numLeaves) = local_458[0];
-        param_3->m_numLeaves = param_3->m_numLeaves + iVar11;
-        iVar11 = param_3->m_numLeaves;
+        *(undefined1 (*) [16])(query->m_leaves + query->m_numLeaves) = local_458[0];
+        query->m_numLeaves = query->m_numLeaves + iVar11;
+        iVar11 = query->m_numLeaves;
         if ((0 < iVar11) && (0x3b < iVar11)) {
-          (**(code **)((longlong)*param_3->m_collector + 8))
-                    (param_3->m_collector,param_3,iVar11,param_3->m_nmp);
-          param_3->m_numLeaves = 0;
+          (**(code **)((longlong)*query->m_collector + 8))
+                    (query->m_collector,query,iVar11,query->m_nmp);
+          query->m_numLeaves = 0;
         }
       }
       else {
@@ -150,12 +149,12 @@ hkcdSimdTreeUtils::aabbOverlaps_Trampoline<0,hkcdSimdTreeUtils::LeafCollectorQue
         pauVar15 = (undefined1 (*) [16])(pauVar13[-1] + 8);
         pauVar14 = (undefined1 (*) [16])((ulonglong)*(uint *)puVar9 * 0x80 + lVar1);
         pauVar13 = (undefined1 (*) [16])((ulonglong)*(uint *)*pauVar15 * 0x80 + lVar1);
-        auVar3 = vcmpps_avx(*(undefined1 (*) [16])&param_2->field_0x20,pauVar13[3],2);
-        auVar4 = vcmpps_avx(pauVar13[2],*(undefined1 (*) [16])&param_2->field_0x30,2);
-        auVar5 = vcmpps_avx(*(undefined1 (*) [16])param_2,pauVar13[1],2);
-        auVar6 = vcmpps_avx(*pauVar13,*(undefined1 (*) [16])&param_2->field_0x10,2);
-        auVar7 = vcmpps_avx(pauVar13[4],*(undefined1 (*) [16])&param_2->field_0x50,2);
-        auVar8 = vcmpps_avx(*(undefined1 (*) [16])&param_2->field_0x40,pauVar13[5],2);
+        auVar3 = vcmpps_avx(*(undefined1 (*) [16])&aabbT->field_0x20,pauVar13[3],2);
+        auVar4 = vcmpps_avx(pauVar13[2],*(undefined1 (*) [16])&aabbT->field_0x30,2);
+        auVar5 = vcmpps_avx(*(undefined1 (*) [16])aabbT,pauVar13[1],2);
+        auVar6 = vcmpps_avx(*pauVar13,*(undefined1 (*) [16])&aabbT->field_0x10,2);
+        auVar7 = vcmpps_avx(pauVar13[4],*(undefined1 (*) [16])&aabbT->field_0x50,2);
+        auVar8 = vcmpps_avx(*(undefined1 (*) [16])&aabbT->field_0x40,pauVar13[5],2);
         auVar16._0_4_ =
              auVar4._0_4_ & auVar3._0_4_ & auVar5._0_4_ & auVar6._0_4_ & auVar7._0_4_ & auVar8._0_4_
         ;
@@ -176,21 +175,21 @@ hkcdSimdTreeUtils::aabbOverlaps_Trampoline<0,hkcdSimdTreeUtils::LeafCollectorQue
           pauVar15 = (undefined1 (*) [16])(*pauVar15 + (longlong)POPCOUNT(iVar11) * 4);
         }
         else {
-          *(undefined1 (*) [16])(param_3->m_leaves + param_3->m_numLeaves) = local_458[0];
-          param_3->m_numLeaves = param_3->m_numLeaves + POPCOUNT(iVar11);
-          iVar11 = param_3->m_numLeaves;
+          *(undefined1 (*) [16])(query->m_leaves + query->m_numLeaves) = local_458[0];
+          query->m_numLeaves = query->m_numLeaves + POPCOUNT(iVar11);
+          iVar11 = query->m_numLeaves;
           if ((0 < iVar11) && (0x3b < iVar11)) {
-            (**(code **)((longlong)*param_3->m_collector + 8))
-                      (param_3->m_collector,param_3,iVar11,param_3->m_nmp);
-            param_3->m_numLeaves = 0;
+            (**(code **)((longlong)*query->m_collector + 8))
+                      (query->m_collector,query,iVar11,query->m_nmp);
+            query->m_numLeaves = 0;
           }
         }
-        auVar3 = vcmpps_avx(pauVar14[2],*(undefined1 (*) [16])&param_2->field_0x30,2);
-        auVar4 = vcmpps_avx(*(undefined1 (*) [16])&param_2->field_0x20,pauVar14[3],2);
-        auVar5 = vcmpps_avx(*(undefined1 (*) [16])param_2,pauVar14[1],2);
-        auVar6 = vcmpps_avx(*pauVar14,*(undefined1 (*) [16])&param_2->field_0x10,2);
-        auVar7 = vcmpps_avx(pauVar14[4],*(undefined1 (*) [16])&param_2->field_0x50,2);
-        auVar8 = vcmpps_avx(*(undefined1 (*) [16])&param_2->field_0x40,pauVar14[5],2);
+        auVar3 = vcmpps_avx(pauVar14[2],*(undefined1 (*) [16])&aabbT->field_0x30,2);
+        auVar4 = vcmpps_avx(*(undefined1 (*) [16])&aabbT->field_0x20,pauVar14[3],2);
+        auVar5 = vcmpps_avx(*(undefined1 (*) [16])aabbT,pauVar14[1],2);
+        auVar6 = vcmpps_avx(*pauVar14,*(undefined1 (*) [16])&aabbT->field_0x10,2);
+        auVar7 = vcmpps_avx(pauVar14[4],*(undefined1 (*) [16])&aabbT->field_0x50,2);
+        auVar8 = vcmpps_avx(*(undefined1 (*) [16])&aabbT->field_0x40,pauVar14[5],2);
         auVar17._0_4_ =
              auVar3._0_4_ & auVar4._0_4_ & auVar5._0_4_ & auVar6._0_4_ & auVar7._0_4_ & auVar8._0_4_
         ;
@@ -213,13 +212,13 @@ LAB_142dcf262:
           pauVar15 = (undefined1 (*) [16])(*pauVar15 + (longlong)iVar11 * 4);
         }
         else {
-          *(undefined1 (*) [16])(param_3->m_leaves + param_3->m_numLeaves) = local_458[0];
-          param_3->m_numLeaves = param_3->m_numLeaves + iVar11;
-          iVar11 = param_3->m_numLeaves;
+          *(undefined1 (*) [16])(query->m_leaves + query->m_numLeaves) = local_458[0];
+          query->m_numLeaves = query->m_numLeaves + iVar11;
+          iVar11 = query->m_numLeaves;
           if ((0 < iVar11) && (0x3b < iVar11)) {
-            (**(code **)((longlong)*param_3->m_collector + 8))
-                      (param_3->m_collector,param_3,iVar11,param_3->m_nmp);
-            param_3->m_numLeaves = 0;
+            (**(code **)((longlong)*query->m_collector + 8))
+                      (query->m_collector,query,iVar11,query->m_nmp);
+            query->m_numLeaves = 0;
           }
         }
       }
@@ -232,12 +231,12 @@ LAB_142dcf262:
       pauVar15 = (undefined1 (*) [16])(pauVar13[-1] + 0xc);
       if (uVar10 < 2) {
         pauVar13 = (undefined1 (*) [16])((ulonglong)*(uint *)*pauVar15 * 0x80 + lVar1);
-        auVar3 = vcmpps_avx(*(undefined1 (*) [16])&param_2->field_0x20,pauVar13[3],2);
-        auVar4 = vcmpps_avx(pauVar13[2],*(undefined1 (*) [16])&param_2->field_0x30,2);
-        auVar5 = vcmpps_avx(*(undefined1 (*) [16])param_2,pauVar13[1],2);
-        auVar6 = vcmpps_avx(*pauVar13,*(undefined1 (*) [16])&param_2->field_0x10,2);
-        auVar7 = vcmpps_avx(pauVar13[4],*(undefined1 (*) [16])&param_2->field_0x50,2);
-        auVar8 = vcmpps_avx(*(undefined1 (*) [16])&param_2->field_0x40,pauVar13[5],2);
+        auVar3 = vcmpps_avx(*(undefined1 (*) [16])&aabbT->field_0x20,pauVar13[3],2);
+        auVar4 = vcmpps_avx(pauVar13[2],*(undefined1 (*) [16])&aabbT->field_0x30,2);
+        auVar5 = vcmpps_avx(*(undefined1 (*) [16])aabbT,pauVar13[1],2);
+        auVar6 = vcmpps_avx(*pauVar13,*(undefined1 (*) [16])&aabbT->field_0x10,2);
+        auVar7 = vcmpps_avx(pauVar13[4],*(undefined1 (*) [16])&aabbT->field_0x50,2);
+        auVar8 = vcmpps_avx(*(undefined1 (*) [16])&aabbT->field_0x40,pauVar13[5],2);
         auVar21._0_4_ =
              auVar4._0_4_ & auVar3._0_4_ & auVar5._0_4_ & auVar6._0_4_ & auVar7._0_4_ & auVar8._0_4_
         ;
@@ -259,13 +258,13 @@ LAB_142dcf262:
           pauVar15 = (undefined1 (*) [16])(*pauVar15 + (longlong)iVar11 * 4);
         }
         else {
-          *(undefined1 (*) [16])(param_3->m_leaves + param_3->m_numLeaves) = local_458[0];
-          param_3->m_numLeaves = param_3->m_numLeaves + iVar11;
-          iVar11 = param_3->m_numLeaves;
+          *(undefined1 (*) [16])(query->m_leaves + query->m_numLeaves) = local_458[0];
+          query->m_numLeaves = query->m_numLeaves + iVar11;
+          iVar11 = query->m_numLeaves;
           if ((0 < iVar11) && (0x3b < iVar11)) {
-            (**(code **)((longlong)*param_3->m_collector + 8))
-                      (param_3->m_collector,param_3,iVar11,param_3->m_nmp);
-            param_3->m_numLeaves = 0;
+            (**(code **)((longlong)*query->m_collector + 8))
+                      (query->m_collector,query,iVar11,query->m_nmp);
+            query->m_numLeaves = 0;
           }
         }
       }
@@ -274,12 +273,12 @@ LAB_142dcf262:
         pauVar15 = (undefined1 (*) [16])(pauVar13[-1] + 8);
         pauVar14 = (undefined1 (*) [16])((ulonglong)*(uint *)puVar9 * 0x80 + lVar1);
         pauVar13 = (undefined1 (*) [16])((ulonglong)*(uint *)*pauVar15 * 0x80 + lVar1);
-        auVar3 = vcmpps_avx(*(undefined1 (*) [16])&param_2->field_0x20,pauVar13[3],2);
-        auVar4 = vcmpps_avx(pauVar13[2],*(undefined1 (*) [16])&param_2->field_0x30,2);
-        auVar5 = vcmpps_avx(*(undefined1 (*) [16])param_2,pauVar13[1],2);
-        auVar6 = vcmpps_avx(*pauVar13,*(undefined1 (*) [16])&param_2->field_0x10,2);
-        auVar7 = vcmpps_avx(pauVar13[4],*(undefined1 (*) [16])&param_2->field_0x50,2);
-        auVar8 = vcmpps_avx(*(undefined1 (*) [16])&param_2->field_0x40,pauVar13[5],2);
+        auVar3 = vcmpps_avx(*(undefined1 (*) [16])&aabbT->field_0x20,pauVar13[3],2);
+        auVar4 = vcmpps_avx(pauVar13[2],*(undefined1 (*) [16])&aabbT->field_0x30,2);
+        auVar5 = vcmpps_avx(*(undefined1 (*) [16])aabbT,pauVar13[1],2);
+        auVar6 = vcmpps_avx(*pauVar13,*(undefined1 (*) [16])&aabbT->field_0x10,2);
+        auVar7 = vcmpps_avx(pauVar13[4],*(undefined1 (*) [16])&aabbT->field_0x50,2);
+        auVar8 = vcmpps_avx(*(undefined1 (*) [16])&aabbT->field_0x40,pauVar13[5],2);
         auVar19._0_4_ =
              auVar4._0_4_ & auVar3._0_4_ & auVar5._0_4_ & auVar6._0_4_ & auVar7._0_4_ & auVar8._0_4_
         ;
@@ -301,21 +300,21 @@ LAB_142dcf262:
           pauVar15 = (undefined1 (*) [16])(*pauVar15 + (longlong)iVar11 * 4);
         }
         else {
-          *(undefined1 (*) [16])(param_3->m_leaves + param_3->m_numLeaves) = local_458[0];
-          param_3->m_numLeaves = param_3->m_numLeaves + iVar11;
-          iVar11 = param_3->m_numLeaves;
+          *(undefined1 (*) [16])(query->m_leaves + query->m_numLeaves) = local_458[0];
+          query->m_numLeaves = query->m_numLeaves + iVar11;
+          iVar11 = query->m_numLeaves;
           if ((0 < iVar11) && (0x3b < iVar11)) {
-            (**(code **)((longlong)*param_3->m_collector + 8))
-                      (param_3->m_collector,param_3,iVar11,param_3->m_nmp);
-            param_3->m_numLeaves = 0;
+            (**(code **)((longlong)*query->m_collector + 8))
+                      (query->m_collector,query,iVar11,query->m_nmp);
+            query->m_numLeaves = 0;
           }
         }
-        auVar3 = vcmpps_avx(*(undefined1 (*) [16])&param_2->field_0x20,pauVar14[3],2);
-        auVar4 = vcmpps_avx(pauVar14[2],*(undefined1 (*) [16])&param_2->field_0x30,2);
-        auVar5 = vcmpps_avx(*(undefined1 (*) [16])param_2,pauVar14[1],2);
-        auVar6 = vcmpps_avx(*pauVar14,*(undefined1 (*) [16])&param_2->field_0x10,2);
-        auVar7 = vcmpps_avx(*(undefined1 (*) [16])&param_2->field_0x40,pauVar14[5],2);
-        auVar8 = vcmpps_avx(pauVar14[4],*(undefined1 (*) [16])&param_2->field_0x50,2);
+        auVar3 = vcmpps_avx(*(undefined1 (*) [16])&aabbT->field_0x20,pauVar14[3],2);
+        auVar4 = vcmpps_avx(pauVar14[2],*(undefined1 (*) [16])&aabbT->field_0x30,2);
+        auVar5 = vcmpps_avx(*(undefined1 (*) [16])aabbT,pauVar14[1],2);
+        auVar6 = vcmpps_avx(*pauVar14,*(undefined1 (*) [16])&aabbT->field_0x10,2);
+        auVar7 = vcmpps_avx(*(undefined1 (*) [16])&aabbT->field_0x40,pauVar14[5],2);
+        auVar8 = vcmpps_avx(pauVar14[4],*(undefined1 (*) [16])&aabbT->field_0x50,2);
         auVar20._0_4_ =
              auVar3._0_4_ & auVar4._0_4_ & auVar5._0_4_ & auVar6._0_4_ & auVar7._0_4_ & auVar8._0_4_
         ;
@@ -337,13 +336,13 @@ LAB_142dcf262:
           pauVar15 = (undefined1 (*) [16])(*pauVar15 + (longlong)iVar11 * 4);
         }
         else {
-          *(undefined1 (*) [16])(param_3->m_leaves + param_3->m_numLeaves) = local_458[0];
-          param_3->m_numLeaves = param_3->m_numLeaves + iVar11;
-          iVar11 = param_3->m_numLeaves;
+          *(undefined1 (*) [16])(query->m_leaves + query->m_numLeaves) = local_458[0];
+          query->m_numLeaves = query->m_numLeaves + iVar11;
+          iVar11 = query->m_numLeaves;
           if ((0 < iVar11) && (0x3b < iVar11)) {
-            (**(code **)((longlong)*param_3->m_collector + 8))
-                      (param_3->m_collector,param_3,iVar11,param_3->m_nmp);
-            param_3->m_numLeaves = 0;
+            (**(code **)((longlong)*query->m_collector + 8))
+                      (query->m_collector,query,iVar11,query->m_nmp);
+            query->m_numLeaves = 0;
           }
         }
       }
@@ -377,8 +376,8 @@ LAB_142dcf262:
 
 void __cdecl
 hkcdSimdTreeUtils::treeOverlaps<hkVectorSort::SSE42,hkcdSimdTreeUtils::NullQueryMaskFilter>
-          (hkcdSimdTree *param_1,hkcdSimdTree *param_2,PairCollector *param_3,uint param_4,
-          uint param_5,NullQueryMaskFilter *param_6)
+          (hkcdSimdTree *treeA,hkcdSimdTree *treeB,PairCollector *collector,uint rootA,uint rootB,
+          NullQueryMaskFilter *filter)
 
 {
   undefined4 uVar1;
@@ -481,24 +480,24 @@ hkcdSimdTreeUtils::treeOverlaps<hkVectorSort::SSE42,hkcdSimdTreeUtils::NullQuery
   ulonglong local_d8;
   
   local_d8 = __security_cookie ^ (ulonglong)auStack_2048;
-  local_2020 = *(undefined1 (**) [16])&param_1->m_nodes;
+  local_2020 = *(undefined1 (**) [16])&treeA->m_nodes;
   iVar11 = 0;
   pauVar18 = (undefined1 (*) [16])&uStack_12d8;
-  local_1738 = param_3;
+  local_1738 = collector;
   local_2028 = (undefined1 (*) [16])&uStack_ad8;
   local_1730 = 0;
   local_1b3c = -0x30dec7bc;
   local_173c = -0x30dec7bc;
   local_adc = -0x30dec7bc;
   local_2dc = -0x30dec7bc;
-  if ((param_1 == param_2) && (param_4 == param_5)) {
+  if ((treeA == treeB) && (rootA == rootB)) {
     auVar6 = vpcmpeqd_avx((undefined1  [16])0x0,(undefined1  [16])0x0);
     local_1f78 = vblendps_avx((undefined1  [16])0x0,auVar6,0xe);
     local_1f68 = vblendps_avx((undefined1  [16])0x0,auVar6,0xc);
     local_2008[0] = vblendps_avx((undefined1  [16])0x0,auVar6,8);
     local_12dc = -0x30dec7bc;
     pauVar17 = (undefined1 (*) [16])auStack_16d4;
-    local_16d8 = param_4;
+    local_16d8 = rootA;
     do {
       pauVar20 = (undefined1 (*) [16])(pauVar17[-1] + 0xc);
       pauVar22 = local_2020 + (ulonglong)*(uint *)(pauVar17[-1] + 0xc) * 8;
@@ -1033,13 +1032,13 @@ hkcdSimdTreeUtils::treeOverlaps<hkVectorSort::SSE42,hkcdSimdTreeUtils::NullQuery
     }
   }
   else {
-    pauVar17 = *(undefined1 (**) [16])&param_2->m_nodes;
+    pauVar17 = *(undefined1 (**) [16])&treeB->m_nodes;
     pauVar18 = (undefined1 (*) [16])auStack_12d4;
-    uStack_ad8 = param_5;
+    uStack_ad8 = rootB;
     local_1f58[0] = (uint)pauVar17;
     local_1f58[1] = (uint)((ulonglong)pauVar17 >> 0x20);
     local_2010 = (undefined1 (*) [16])auStack_ad4;
-    uStack_12d8 = param_4;
+    uStack_12d8 = rootA;
     do {
       pauVar24 = (undefined1 (*) [16])(pauVar18[-1] + 0xc);
       pauVar19 = (undefined1 (*) [16])(local_2010[-1] + 0xc);
@@ -1479,8 +1478,8 @@ hkcdSimdTreeUtils::treeOverlaps<hkVectorSort::SSE42,hkcdSimdTreeUtils::NullQuery
 
 void __cdecl
 hkcdSimdTreeUtils::treeOverlaps<hkVectorSort::SSE42,hkcdSimdTreeUtils::QueryMaskFilter>
-          (hkcdSimdTree *param_1,hkcdSimdTree *param_2,PairCollector *param_3,uint param_4,
-          uint param_5,QueryMaskFilter *param_6)
+          (hkcdSimdTree *treeA,hkcdSimdTree *treeB,PairCollector *collector,uint rootA,uint rootB,
+          QueryMaskFilter *filter)
 
 {
   undefined4 uVar1;
@@ -1606,7 +1605,7 @@ hkcdSimdTreeUtils::treeOverlaps<hkVectorSort::SSE42,hkcdSimdTreeUtils::QueryMask
   iVar11 = 0;
   pauVar17 = (undefined1 (*) [16])&uStack_12d8;
   pauVar18 = (undefined1 (*) [16])&uStack_ad8;
-  lVar27 = *(longlong *)&param_1->m_nodes;
+  lVar27 = *(longlong *)&treeA->m_nodes;
   local_38 = in_ZMM6._0_16_;
   local_48 = in_ZMM7._0_16_;
   local_58 = in_ZMM8._0_16_;
@@ -1617,23 +1616,23 @@ hkcdSimdTreeUtils::treeOverlaps<hkVectorSort::SSE42,hkcdSimdTreeUtils::QueryMask
   local_a8 = in_ZMM13._0_16_;
   local_b8 = in_ZMM14._0_16_;
   local_c8 = in_ZMM15._0_16_;
-  local_1738 = param_3;
+  local_1738 = collector;
   local_1730 = 0;
   local_1b3c = -0x30dec7bc;
   local_173c = -0x30dec7bc;
   local_adc = -0x30dec7bc;
   local_2dc = -0x30dec7bc;
   local_2018 = lVar27;
-  if ((param_1 == param_2) && (param_4 == param_5)) {
+  if ((treeA == treeB) && (rootA == rootB)) {
     pauVar21 = (undefined1 (*) [16])auStack_16d4;
     local_12dc = -0x30dec7bc;
-    local_16d8 = param_4;
+    local_16d8 = rootA;
     do {
       pauVar22 = pauVar21 + -1;
       pauVar21 = (undefined1 (*) [16])(pauVar21[-1] + 0xc);
       lVar15 = (ulonglong)*(uint *)(*pauVar22 + 0xc) * 0x80;
       local_1f98._0_8_ = pauVar21;
-      if (param_6->m_nodesA[*(uint *)(*pauVar22 + 0xc)].m_isActive != false) {
+      if (filter->m_nodesA[*(uint *)(*pauVar22 + 0xc)].m_isActive != false) {
         auVar28 = *(undefined1 (*) [16])(lVar15 + 0x50 + lVar27);
         auVar2 = *(undefined1 (*) [16])(lVar15 + 0x10 + lVar27);
         auVar46 = *(undefined1 (*) [16])(lVar15 + 0x20 + lVar27);
@@ -1799,8 +1798,8 @@ hkcdSimdTreeUtils::treeOverlaps<hkVectorSort::SSE42,hkcdSimdTreeUtils::QueryMask
             lVar16 = (ulonglong)*(uint *)(pauVar22[-1] + 0xc) * 0x80;
             local_2008._0_8_ = pauVar17;
             pauVar18 = local_2020;
-            if ((param_6->m_nodesA[*(uint *)(pauVar22[-1] + 0xc)].m_isActive != false) ||
-               (param_6->m_nodesB[*(uint *)(pauVar19[-1] + 0xc)].m_isActive != false)) {
+            if ((filter->m_nodesA[*(uint *)(pauVar22[-1] + 0xc)].m_isActive != false) ||
+               (filter->m_nodesB[*(uint *)(pauVar19[-1] + 0xc)].m_isActive != false)) {
               local_2028 = (undefined1 (*) [16])(lVar16 + lVar27);
               pauVar21 = (undefined1 (*) [16])
                          ((ulonglong)*(uint *)(pauVar19[-1] + 0xc) * 0x80 + lVar27);
@@ -2191,9 +2190,9 @@ hkcdSimdTreeUtils::treeOverlaps<hkVectorSort::SSE42,hkcdSimdTreeUtils::QueryMask
     }
   }
   else {
-    pauVar17 = *(undefined1 (**) [16])&param_2->m_nodes;
-    uStack_ad8 = param_5;
-    uStack_12d8 = param_4;
+    pauVar17 = *(undefined1 (**) [16])&treeB->m_nodes;
+    uStack_ad8 = rootB;
+    uStack_12d8 = rootA;
     pauVar18 = (undefined1 (*) [16])auStack_ad4;
     pauVar21 = (undefined1 (*) [16])auStack_12d4;
     local_2020 = pauVar17;
@@ -2205,8 +2204,8 @@ hkcdSimdTreeUtils::treeOverlaps<hkVectorSort::SSE42,hkcdSimdTreeUtils::QueryMask
       local_1f88._4_4_ = (uint)((ulonglong)pauVar22 >> 0x20);
       local_2008._0_8_ = pauVar19;
       local_1f88 = pauVar22;
-      if ((param_6->m_nodesA[*(uint *)(pauVar21[-1] + 0xc)].m_isActive != false) ||
-         (param_6->m_nodesB[*(uint *)(pauVar18[-1] + 0xc)].m_isActive != false)) {
+      if ((filter->m_nodesA[*(uint *)(pauVar21[-1] + 0xc)].m_isActive != false) ||
+         (filter->m_nodesB[*(uint *)(pauVar18[-1] + 0xc)].m_isActive != false)) {
         pauVar24 = pauVar17 + (ulonglong)*(uint *)(pauVar18[-1] + 0xc) * 8;
         local_1f98._0_8_ = pauVar17;
         pauVar17 = (undefined1 (*) [16])(lVar15 + lVar27);
@@ -2654,8 +2653,8 @@ hkcdSimdTreeUtils::treeOverlaps<hkVectorSort::SSE42,hkcdSimdTreeUtils::QueryMask
 
 void __cdecl
 hkcdSimdTreeUtils::treeOverlaps<hkVectorSort::Shuffle8Bit,hkcdSimdTreeUtils::NullQueryMaskFilter>
-          (hkcdSimdTree *param_1,hkcdSimdTree *param_2,PairCollector *param_3,uint param_4,
-          uint param_5,NullQueryMaskFilter *param_6)
+          (hkcdSimdTree *treeA,hkcdSimdTree *treeB,PairCollector *collector,uint rootA,uint rootB,
+          NullQueryMaskFilter *filter)
 
 {
   undefined4 uVar1;
@@ -2758,24 +2757,24 @@ hkcdSimdTreeUtils::treeOverlaps<hkVectorSort::Shuffle8Bit,hkcdSimdTreeUtils::Nul
   ulonglong local_d8;
   
   local_d8 = __security_cookie ^ (ulonglong)auStack_2058;
-  local_2030 = *(undefined1 (**) [16])&param_1->m_nodes;
+  local_2030 = *(undefined1 (**) [16])&treeA->m_nodes;
   iVar13 = 0;
   pauVar16 = (undefined1 (*) [16])&uStack_12d8;
-  local_1738 = param_3;
+  local_1738 = collector;
   local_2038 = (undefined1 (*) [16])&uStack_ad8;
   local_1730 = 0;
   local_1b3c = -0x30dec7bc;
   local_173c = -0x30dec7bc;
   local_adc = -0x30dec7bc;
   local_2dc = -0x30dec7bc;
-  if ((param_1 == param_2) && (param_4 == param_5)) {
+  if ((treeA == treeB) && (rootA == rootB)) {
     auVar26 = vpcmpeqd_avx((undefined1  [16])0x0,(undefined1  [16])0x0);
     local_1f78 = vblendps_avx((undefined1  [16])0x0,auVar26,0xe);
     local_1f68 = vblendps_avx((undefined1  [16])0x0,auVar26,0xc);
     local_2008[0] = vblendps_avx((undefined1  [16])0x0,auVar26,8);
     local_12dc = -0x30dec7bc;
     pauVar15 = (undefined1 (*) [16])auStack_16d4;
-    local_16d8 = param_4;
+    local_16d8 = rootA;
     do {
       pauVar17 = (undefined1 (*) [16])(pauVar15[-1] + 0xc);
       pauVar19 = local_2030 + (ulonglong)*(uint *)(pauVar15[-1] + 0xc) * 8;
@@ -3336,9 +3335,9 @@ hkcdSimdTreeUtils::treeOverlaps<hkVectorSort::Shuffle8Bit,hkcdSimdTreeUtils::Nul
   }
   else {
     pauVar16 = (undefined1 (*) [16])auStack_12d4;
-    uStack_ad8 = param_5;
-    local_1f58 = *(undefined1 (**) [16])&param_2->m_nodes;
-    uStack_12d8 = param_4;
+    uStack_ad8 = rootB;
+    local_1f58 = *(undefined1 (**) [16])&treeB->m_nodes;
+    uStack_12d8 = rootA;
     pauVar15 = (undefined1 (*) [16])auStack_ad4;
     do {
       local_1f88 = (undefined1 (*) [16])(pauVar16[-1] + 0xc);
@@ -3779,8 +3778,8 @@ hkcdSimdTreeUtils::treeOverlaps<hkVectorSort::Shuffle8Bit,hkcdSimdTreeUtils::Nul
 
 void __cdecl
 hkcdSimdTreeUtils::treeOverlaps<hkVectorSort::Shuffle8Bit,hkcdSimdTreeUtils::QueryMaskFilter>
-          (hkcdSimdTree *param_1,hkcdSimdTree *param_2,PairCollector *param_3,uint param_4,
-          uint param_5,QueryMaskFilter *param_6)
+          (hkcdSimdTree *treeA,hkcdSimdTree *treeB,PairCollector *collector,uint rootA,uint rootB,
+          QueryMaskFilter *filter)
 
 {
   undefined4 uVar1;
@@ -3901,7 +3900,7 @@ hkcdSimdTreeUtils::treeOverlaps<hkVectorSort::Shuffle8Bit,hkcdSimdTreeUtils::Que
   undefined1 local_38 [16];
   
   local_d8 = __security_cookie ^ (ulonglong)auStack_2048;
-  local_2020 = *(longlong *)&param_1->m_nodes;
+  local_2020 = *(longlong *)&treeA->m_nodes;
   iVar13 = 0;
   pauVar17 = (undefined1 (*) [16])&uStack_12d8;
   local_38 = in_ZMM6._0_16_;
@@ -3912,7 +3911,7 @@ hkcdSimdTreeUtils::treeOverlaps<hkVectorSort::Shuffle8Bit,hkcdSimdTreeUtils::Que
   local_88 = in_ZMM11._0_16_;
   local_98 = in_ZMM12._0_16_;
   local_a8 = in_ZMM13._0_16_;
-  local_1738 = param_3;
+  local_1738 = collector;
   local_2028 = (undefined1 (*) [16])&uStack_ad8;
   local_b8 = in_ZMM14._0_16_;
   local_c8 = in_ZMM15._0_16_;
@@ -3921,16 +3920,16 @@ hkcdSimdTreeUtils::treeOverlaps<hkVectorSort::Shuffle8Bit,hkcdSimdTreeUtils::Que
   local_173c = -0x30dec7bc;
   local_adc = -0x30dec7bc;
   local_2dc = -0x30dec7bc;
-  if ((param_1 == param_2) && (param_4 == param_5)) {
+  if ((treeA == treeB) && (rootA == rootB)) {
     pauVar15 = (undefined1 (*) [16])auStack_16d4;
     local_12dc = -0x30dec7bc;
-    local_16d8 = param_4;
+    local_16d8 = rootA;
     do {
       pauVar16 = pauVar15 + -1;
       pauVar15 = (undefined1 (*) [16])(pauVar15[-1] + 0xc);
       lVar14 = (ulonglong)*(uint *)(*pauVar16 + 0xc) * 0x80;
       local_1f98._0_8_ = pauVar15;
-      if (param_6->m_nodesA[*(uint *)(*pauVar16 + 0xc)].m_isActive != false) {
+      if (filter->m_nodesA[*(uint *)(*pauVar16 + 0xc)].m_isActive != false) {
         auVar29 = *(undefined1 (*) [16])(lVar14 + 0x50 + local_2020);
         auVar2 = *(undefined1 (*) [16])(lVar14 + 0x10 + local_2020);
         auVar44 = *(undefined1 (*) [16])(lVar14 + 0x20 + local_2020);
@@ -4102,8 +4101,8 @@ hkcdSimdTreeUtils::treeOverlaps<hkVectorSort::Shuffle8Bit,hkcdSimdTreeUtils::Que
             pauVar15 = (undefined1 (*) [16])(local_2028[-1] + 0xc);
             lVar14 = (ulonglong)*(uint *)(pauVar16[-1] + 0xc) * 0x80;
             pauVar17 = local_2008;
-            if ((param_6->m_nodesA[*(uint *)(pauVar16[-1] + 0xc)].m_isActive != false) ||
-               (param_6->m_nodesB[*(uint *)(local_2028[-1] + 0xc)].m_isActive != false)) {
+            if ((filter->m_nodesA[*(uint *)(pauVar16[-1] + 0xc)].m_isActive != false) ||
+               (filter->m_nodesB[*(uint *)(local_2028[-1] + 0xc)].m_isActive != false)) {
               pauVar21 = (undefined1 (*) [16])(lVar14 + local_2020);
               pauVar22 = (undefined1 (*) [16])
                          ((ulonglong)*(uint *)(local_2028[-1] + 0xc) * 0x80 + local_2020);
@@ -4508,19 +4507,19 @@ hkcdSimdTreeUtils::treeOverlaps<hkVectorSort::Shuffle8Bit,hkcdSimdTreeUtils::Que
     }
   }
   else {
-    lVar14 = *(longlong *)&param_2->m_nodes;
-    uStack_ad8 = param_5;
+    lVar14 = *(longlong *)&treeB->m_nodes;
+    uStack_ad8 = rootB;
     local_2008 = (undefined1 (*) [16])auStack_ad4;
     local_2018._0_8_ = lVar14;
-    uStack_12d8 = param_4;
+    uStack_12d8 = rootA;
     pauVar17 = (undefined1 (*) [16])auStack_12d4;
     do {
       pauVar15 = (undefined1 (*) [16])(pauVar17[-1] + 0xc);
       pauVar16 = (undefined1 (*) [16])(local_2008[-1] + 0xc);
       lVar20 = (ulonglong)*(uint *)(pauVar17[-1] + 0xc) * 0x80;
       local_1f88 = pauVar15;
-      if ((param_6->m_nodesA[*(uint *)(pauVar17[-1] + 0xc)].m_isActive != false) ||
-         (param_6->m_nodesB[*(uint *)(local_2008[-1] + 0xc)].m_isActive != false)) {
+      if ((filter->m_nodesA[*(uint *)(pauVar17[-1] + 0xc)].m_isActive != false) ||
+         (filter->m_nodesB[*(uint *)(local_2008[-1] + 0xc)].m_isActive != false)) {
         pauVar21 = (undefined1 (*) [16])((ulonglong)*(uint *)(local_2008[-1] + 0xc) * 0x80 + lVar14)
         ;
         local_1f98._0_8_ = lVar14;
@@ -4965,7 +4964,7 @@ hkcdSimdTreeUtils::treeOverlaps<hkVectorSort::Shuffle8Bit,hkcdSimdTreeUtils::Que
 
 void __thiscall
 hkArrayBase<hkcdSimdTree::Node>::_emplaceBack<hkcdSimdTree::Node_&>
-          (hkArrayBase<hkcdSimdTree::Node> *this,hkMemoryAllocator *param_1,Node *param_2)
+          (hkArrayBase<hkcdSimdTree::Node> *this,hkMemoryAllocator *alloc,Node *t1)
 
 {
   undefined8 uVar1;
@@ -4974,34 +4973,34 @@ hkArrayBase<hkcdSimdTree::Node>::_emplaceBack<hkcdSimdTree::Node_&>
   
   uVar3 = this->m_size;
   if (uVar3 == (this->m_capacityAndFlags & 0x3fffffffU)) {
-    hkArrayUtil::_reserveMore(param_1,this,0x80);
+    hkArrayUtil::_reserveMore(alloc,this,0x80);
     uVar3 = this->m_size;
   }
   pNVar2 = this->m_data + (int)uVar3;
   if (pNVar2 != (Node *)0x0) {
-    uVar1 = *(undefined8 *)&param_2->field_0x8;
-    *(undefined8 *)pNVar2 = *(undefined8 *)param_2;
+    uVar1 = *(undefined8 *)&t1->field_0x8;
+    *(undefined8 *)pNVar2 = *(undefined8 *)t1;
     *(undefined8 *)&pNVar2->field_0x8 = uVar1;
-    uVar1 = *(undefined8 *)&param_2->field_0x18;
-    *(undefined8 *)&pNVar2->field_0x10 = *(undefined8 *)&param_2->field_0x10;
+    uVar1 = *(undefined8 *)&t1->field_0x18;
+    *(undefined8 *)&pNVar2->field_0x10 = *(undefined8 *)&t1->field_0x10;
     *(undefined8 *)&pNVar2->field_0x18 = uVar1;
-    uVar1 = *(undefined8 *)&param_2->field_0x28;
-    *(undefined8 *)&pNVar2->field_0x20 = *(undefined8 *)&param_2->field_0x20;
+    uVar1 = *(undefined8 *)&t1->field_0x28;
+    *(undefined8 *)&pNVar2->field_0x20 = *(undefined8 *)&t1->field_0x20;
     *(undefined8 *)&pNVar2->field_0x28 = uVar1;
-    uVar1 = *(undefined8 *)&param_2->field_0x38;
-    *(undefined8 *)&pNVar2->field_0x30 = *(undefined8 *)&param_2->field_0x30;
+    uVar1 = *(undefined8 *)&t1->field_0x38;
+    *(undefined8 *)&pNVar2->field_0x30 = *(undefined8 *)&t1->field_0x30;
     *(undefined8 *)&pNVar2->field_0x38 = uVar1;
-    uVar1 = *(undefined8 *)&param_2->field_0x48;
-    *(undefined8 *)&pNVar2->field_0x40 = *(undefined8 *)&param_2->field_0x40;
+    uVar1 = *(undefined8 *)&t1->field_0x48;
+    *(undefined8 *)&pNVar2->field_0x40 = *(undefined8 *)&t1->field_0x40;
     *(undefined8 *)&pNVar2->field_0x48 = uVar1;
-    uVar1 = *(undefined8 *)&param_2->field_0x58;
-    *(undefined8 *)&pNVar2->field_0x50 = *(undefined8 *)&param_2->field_0x50;
+    uVar1 = *(undefined8 *)&t1->field_0x58;
+    *(undefined8 *)&pNVar2->field_0x50 = *(undefined8 *)&t1->field_0x50;
     *(undefined8 *)&pNVar2->field_0x58 = uVar1;
-    pNVar2->m_data[0] = param_2->m_data[0];
-    pNVar2->m_data[1] = param_2->m_data[1];
-    pNVar2->m_data[2] = param_2->m_data[2];
-    pNVar2->m_data[3] = param_2->m_data[3];
-    pNVar2->m_isLeaf = param_2->m_isLeaf;
+    pNVar2->m_data[0] = t1->m_data[0];
+    pNVar2->m_data[1] = t1->m_data[1];
+    pNVar2->m_data[2] = t1->m_data[2];
+    pNVar2->m_data[3] = t1->m_data[3];
+    pNVar2->m_isLeaf = t1->m_isLeaf;
     this->m_size = this->m_size + 1;
     return;
   }
@@ -5014,7 +5013,7 @@ hkArrayBase<hkcdSimdTree::Node>::_emplaceBack<hkcdSimdTree::Node_&>
 
 void __thiscall
 hkArrayBase<hkVector4f>::_emplaceBack<hkVector4f_&>
-          (hkArrayBase<hkVector4f> *this,hkMemoryAllocator *param_1,hkVector4f *param_2)
+          (hkArrayBase<hkVector4f> *this,hkMemoryAllocator *alloc,hkVector4f *t1)
 
 {
   ulong64 uVar1;
@@ -5023,13 +5022,13 @@ hkArrayBase<hkVector4f>::_emplaceBack<hkVector4f_&>
   
   uVar3 = this->m_size;
   if (uVar3 == (this->m_capacityAndFlags & 0x3fffffffU)) {
-    hkArrayUtil::_reserveMore(param_1,this,0x10);
+    hkArrayUtil::_reserveMore(alloc,this,0x10);
     uVar3 = this->m_size;
   }
   phVar2 = this->m_data + (int)uVar3;
   if (phVar2 != (hkVector4f *)0x0) {
-    uVar1 = (param_2->m_quad).m128_u64[1];
-    (phVar2->m_quad).m128_u64[0] = (param_2->m_quad).m128_u64[0];
+    uVar1 = (t1->m_quad).m128_u64[1];
+    (phVar2->m_quad).m128_u64[0] = (t1->m_quad).m128_u64[0];
     (phVar2->m_quad).m128_u64[1] = uVar1;
     this->m_size = this->m_size + 1;
     return;
@@ -5044,25 +5043,25 @@ hkArrayBase<hkVector4f>::_emplaceBack<hkVector4f_&>
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl rebuildInternal(hkcdSimdTree *param_1)
+void __cdecl rebuildInternal(hkcdSimdTree *tree)
 
 {
   uint uVar1;
-  hkAabb *phVar2;
-  hkMemoryAllocator *phVar3;
-  undefined1 (*pauVar4) [16];
-  uint uVar5;
+  hkAabb *aabbs;
+  hkMemoryAllocator *phVar2;
+  undefined1 (*pauVar3) [16];
+  uint uVar4;
+  longlong lVar5;
   longlong lVar6;
-  longlong lVar7;
-  int iVar8;
-  hkAabb *phVar9;
-  uint *puVar10;
-  int iVar11;
-  longlong lVar13;
-  hkAabb *phVar14;
-  uint uVar15;
+  int iVar7;
+  hkAabb *phVar8;
+  uint *puVar9;
+  int iVar10;
+  longlong lVar12;
+  hkAabb *phVar13;
+  uint uVar14;
+  undefined1 auVar15 [16];
   undefined1 auVar16 [16];
-  undefined1 auVar17 [16];
   undefined1 auStack_8c8 [32];
   uint local_8a8 [4];
   undefined1 local_898 [32];
@@ -5076,92 +5075,92 @@ void __cdecl rebuildInternal(hkcdSimdTree *param_1)
   undefined1 local_848 [16];
   longlong local_838 [256];
   ulonglong local_38;
-  int iVar12;
+  int iVar11;
   
   local_38 = __security_cookie ^ (ulonglong)auStack_8c8;
-  lVar13 = *(longlong *)&param_1->m_nodes;
-  phVar2 = (hkAabb *)0x0;
-  iVar12 = 1;
+  lVar12 = *(longlong *)&tree->m_nodes;
+  aabbs = (hkAabb *)0x0;
   iVar11 = 1;
-  local_838[0] = lVar13 + 0x80;
-  phVar9 = phVar2;
-  phVar14 = phVar2;
+  iVar10 = 1;
+  local_838[0] = lVar12 + 0x80;
+  phVar8 = aabbs;
+  phVar13 = aabbs;
   do {
-    iVar8 = iVar11 + -1;
-    lVar6 = (longlong)iVar8;
-    lVar7 = local_838[lVar6];
-    uVar1 = *(uint *)(lVar7 + 0x60);
-    if (*(char *)(lVar7 + 0x70) == '\0') {
+    iVar7 = iVar10 + -1;
+    lVar5 = (longlong)iVar7;
+    lVar6 = local_838[lVar5];
+    uVar1 = *(uint *)(lVar6 + 0x60);
+    if (*(char *)(lVar6 + 0x70) == '\0') {
       if (uVar1 != 0) {
-        local_838[lVar6] = (longlong)(int)uVar1 * 0x80 + lVar13;
-        lVar6 = lVar6 + 1;
-        iVar8 = iVar11;
+        local_838[lVar5] = (longlong)(int)uVar1 * 0x80 + lVar12;
+        lVar5 = lVar5 + 1;
+        iVar7 = iVar10;
       }
-      iVar11 = iVar8;
-      if (*(int *)(lVar7 + 100) != 0) {
-        iVar11 = iVar11 + 1;
-        local_838[lVar6] = (longlong)*(int *)(lVar7 + 100) * 0x80 + lVar13;
-        lVar6 = lVar6 + 1;
+      iVar10 = iVar7;
+      if (*(int *)(lVar6 + 100) != 0) {
+        iVar10 = iVar10 + 1;
+        local_838[lVar5] = (longlong)*(int *)(lVar6 + 100) * 0x80 + lVar12;
+        lVar5 = lVar5 + 1;
       }
-      if (*(int *)(lVar7 + 0x68) != 0) {
-        iVar11 = iVar11 + 1;
-        local_838[lVar6] = (longlong)*(int *)(lVar7 + 0x68) * 0x80 + lVar13;
-        lVar6 = lVar6 + 1;
+      if (*(int *)(lVar6 + 0x68) != 0) {
+        iVar10 = iVar10 + 1;
+        local_838[lVar5] = (longlong)*(int *)(lVar6 + 0x68) * 0x80 + lVar12;
+        lVar5 = lVar5 + 1;
       }
-      if (*(int *)(lVar7 + 0x6c) != 0) {
-        local_838[lVar6] = (longlong)*(int *)(lVar7 + 0x6c) * 0x80 + lVar13;
-        iVar11 = iVar11 + 1;
+      if (*(int *)(lVar6 + 0x6c) != 0) {
+        local_838[lVar5] = (longlong)*(int *)(lVar6 + 0x6c) * 0x80 + lVar12;
+        iVar10 = iVar10 + 1;
       }
     }
     else {
       if (uVar1 != 0xffffffff) {
-        phVar9 = (hkAabb *)(ulonglong)((int)phVar9 + 1);
-        if ((int)uVar1 < (int)(uint)phVar14) {
-          uVar1 = (uint)phVar14;
+        phVar8 = (hkAabb *)(ulonglong)((int)phVar8 + 1);
+        if ((int)uVar1 < (int)(uint)phVar13) {
+          uVar1 = (uint)phVar13;
         }
-        phVar14 = (hkAabb *)(ulonglong)uVar1;
+        phVar13 = (hkAabb *)(ulonglong)uVar1;
       }
-      uVar1 = *(uint *)(lVar7 + 100);
+      uVar1 = *(uint *)(lVar6 + 100);
       if (uVar1 != 0xffffffff) {
-        phVar9 = (hkAabb *)(ulonglong)((int)phVar9 + 1);
-        if ((int)uVar1 < (int)(uint)phVar14) {
-          uVar1 = (uint)phVar14;
+        phVar8 = (hkAabb *)(ulonglong)((int)phVar8 + 1);
+        if ((int)uVar1 < (int)(uint)phVar13) {
+          uVar1 = (uint)phVar13;
         }
-        phVar14 = (hkAabb *)(ulonglong)uVar1;
+        phVar13 = (hkAabb *)(ulonglong)uVar1;
       }
-      uVar1 = *(uint *)(lVar7 + 0x68);
+      uVar1 = *(uint *)(lVar6 + 0x68);
       if (uVar1 != 0xffffffff) {
-        phVar9 = (hkAabb *)(ulonglong)((int)phVar9 + 1);
-        if ((int)uVar1 < (int)(uint)phVar14) {
-          uVar1 = (uint)phVar14;
+        phVar8 = (hkAabb *)(ulonglong)((int)phVar8 + 1);
+        if ((int)uVar1 < (int)(uint)phVar13) {
+          uVar1 = (uint)phVar13;
         }
-        phVar14 = (hkAabb *)(ulonglong)uVar1;
+        phVar13 = (hkAabb *)(ulonglong)uVar1;
       }
-      uVar1 = *(uint *)(lVar7 + 0x6c);
-      iVar11 = iVar8;
+      uVar1 = *(uint *)(lVar6 + 0x6c);
+      iVar10 = iVar7;
       if (uVar1 != 0xffffffff) {
-        phVar9 = (hkAabb *)(ulonglong)((int)phVar9 + 1);
-        if ((int)uVar1 < (int)(uint)phVar14) {
-          uVar1 = (uint)phVar14;
+        phVar8 = (hkAabb *)(ulonglong)((int)phVar8 + 1);
+        if ((int)uVar1 < (int)(uint)phVar13) {
+          uVar1 = (uint)phVar13;
         }
-        phVar14 = (hkAabb *)(ulonglong)uVar1;
+        phVar13 = (hkAabb *)(ulonglong)uVar1;
       }
     }
-    uVar1 = (uint)phVar9;
-  } while (iVar11 != 0);
-  local_8a8[0] = (int)phVar14 + 1;
+    uVar1 = (uint)phVar8;
+  } while (iVar10 != 0);
+  local_8a8[0] = (int)phVar13 + 1;
   if (local_8a8[0] != 0) {
-    phVar2 = hkMemoryAllocator::bufAlloc2
-                       ((hkMemoryAllocator *)&hkContainerTempAllocator::s_alloc,0x20,
-                        (int *)local_8a8);
+    aabbs = hkMemoryAllocator::bufAlloc2
+                      ((hkMemoryAllocator *)&hkContainerTempAllocator::s_alloc,0x20,(int *)local_8a8
+                      );
   }
   local_898._8_4_ = BUILD_FULL;
   local_898._12_4_ = PARTION_FAST;
   local_898._16_8_ = (IParallelBuild *)0x0;
   local_898._0_8_ = hkcdSimdTree::BuildContext::vftable;
-  uVar15 = 0x80000000;
+  uVar14 = 0x80000000;
   if (local_8a8[0] != 0) {
-    uVar15 = local_8a8[0];
+    uVar14 = local_8a8[0];
   }
   local_898._24_4_ = 1;
   local_898[0x1c] = true;
@@ -5173,108 +5172,108 @@ void __cdecl rebuildInternal(hkcdSimdTree *param_1)
   local_860 = 0;
   local_85c = 0x80000000;
   local_858 = (ICustomRefit *)0x0;
-  phVar3 = hkMemHeapAllocator();
+  phVar2 = hkMemHeapAllocator();
   if ((int)(local_86c & 0x3fffffff) < (int)uVar1) {
-    uVar5 = (local_86c & 0x3fffffff) * 2;
-    if (0x3ffffffe < uVar5) {
-      uVar5 = 0x3ffffffe;
+    uVar4 = (local_86c & 0x3fffffff) * 2;
+    if (0x3ffffffe < uVar4) {
+      uVar4 = 0x3ffffffe;
     }
-    if ((int)uVar1 < (int)uVar5) {
-      uVar1 = uVar5;
+    if ((int)uVar1 < (int)uVar4) {
+      uVar1 = uVar4;
     }
-    hkArrayUtil::_reserve(phVar3,&local_878,uVar1,0x10);
+    hkArrayUtil::_reserve(phVar2,&local_878,uVar1,0x10);
   }
-  local_838[0] = *(longlong *)&param_1->m_nodes + 0x80;
+  local_838[0] = *(longlong *)&tree->m_nodes + 0x80;
   do {
-    iVar11 = iVar12 + -1;
-    lVar7 = (longlong)iVar11;
-    lVar13 = local_838[lVar7];
-    if (*(char *)(lVar13 + 0x70) == '\0') {
-      lVar6 = *(longlong *)&param_1->m_nodes;
-      if (*(int *)(lVar13 + 0x60) != 0) {
-        local_838[lVar7] = (longlong)*(int *)(lVar13 + 0x60) * 0x80 + lVar6;
-        lVar7 = lVar7 + 1;
-        iVar11 = iVar12;
+    iVar10 = iVar11 + -1;
+    lVar6 = (longlong)iVar10;
+    lVar12 = local_838[lVar6];
+    if (*(char *)(lVar12 + 0x70) == '\0') {
+      lVar5 = *(longlong *)&tree->m_nodes;
+      if (*(int *)(lVar12 + 0x60) != 0) {
+        local_838[lVar6] = (longlong)*(int *)(lVar12 + 0x60) * 0x80 + lVar5;
+        lVar6 = lVar6 + 1;
+        iVar10 = iVar11;
       }
-      if (*(int *)(lVar13 + 100) != 0) {
-        iVar11 = iVar11 + 1;
-        local_838[lVar7] = (longlong)*(int *)(lVar13 + 100) * 0x80 + lVar6;
-        lVar7 = lVar7 + 1;
+      if (*(int *)(lVar12 + 100) != 0) {
+        iVar10 = iVar10 + 1;
+        local_838[lVar6] = (longlong)*(int *)(lVar12 + 100) * 0x80 + lVar5;
+        lVar6 = lVar6 + 1;
       }
-      if (*(int *)(lVar13 + 0x68) != 0) {
-        iVar11 = iVar11 + 1;
-        local_838[lVar7] = (longlong)*(int *)(lVar13 + 0x68) * 0x80 + lVar6;
-        lVar7 = lVar7 + 1;
+      if (*(int *)(lVar12 + 0x68) != 0) {
+        iVar10 = iVar10 + 1;
+        local_838[lVar6] = (longlong)*(int *)(lVar12 + 0x68) * 0x80 + lVar5;
+        lVar6 = lVar6 + 1;
       }
-      iVar12 = iVar11;
-      if (*(int *)(lVar13 + 0x6c) != 0) {
-        local_838[lVar7] = (longlong)*(int *)(lVar13 + 0x6c) * 0x80 + lVar6;
-        iVar12 = iVar11 + 1;
+      iVar11 = iVar10;
+      if (*(int *)(lVar12 + 0x6c) != 0) {
+        local_838[lVar6] = (longlong)*(int *)(lVar12 + 0x6c) * 0x80 + lVar5;
+        iVar11 = iVar10 + 1;
       }
     }
     else {
-      puVar10 = (uint *)(lVar13 + 0x20);
-      lVar13 = 4;
+      puVar9 = (uint *)(lVar12 + 0x20);
+      lVar12 = 4;
       do {
-        uVar1 = puVar10[0x10];
+        uVar1 = puVar9[0x10];
         if (uVar1 != 0xffffffff) {
+          auVar15._0_12_ = ZEXT812(0);
+          auVar15._12_4_ = 0;
+          auVar15 = vinsertps_avx(auVar15,ZEXT416(puVar9[-4]),0);
+          auVar15 = vinsertps_avx(auVar15,ZEXT416(puVar9[4]),0x10);
+          auVar15 = vinsertps_avx(auVar15,ZEXT416(puVar9[0xc]),0x20);
           auVar16._0_12_ = ZEXT812(0);
           auVar16._12_4_ = 0;
-          auVar16 = vinsertps_avx(auVar16,ZEXT416(puVar10[-4]),0);
-          auVar16 = vinsertps_avx(auVar16,ZEXT416(puVar10[4]),0x10);
-          auVar16 = vinsertps_avx(auVar16,ZEXT416(puVar10[0xc]),0x20);
-          auVar17._0_12_ = ZEXT812(0);
-          auVar17._12_4_ = 0;
-          auVar17 = vinsertps_avx(auVar17,ZEXT416(puVar10[-8]),0);
-          auVar17 = vinsertps_avx(auVar17,ZEXT416(*puVar10),0x10);
-          auVar17 = vinsertps_avx(auVar17,ZEXT416(puVar10[8]),0x20);
-          *(undefined1 (*) [16])phVar2[(int)uVar1].m_max.m_quad.m128_f32 = auVar16;
-          *(undefined1 (*) [16])phVar2[(int)uVar1].m_min.m_quad.m128_f32 = auVar17;
-          local_848._4_4_ = (auVar16._4_4_ + auVar17._4_4_) * g_vectorfConstants[0x15].m128_f32[1];
-          local_848._0_4_ = (auVar16._0_4_ + auVar17._0_4_) * g_vectorfConstants[0x15].m128_f32[0];
-          local_848._8_4_ = (auVar16._8_4_ + auVar17._8_4_) * g_vectorfConstants[0x15].m128_f32[2];
+          auVar16 = vinsertps_avx(auVar16,ZEXT416(puVar9[-8]),0);
+          auVar16 = vinsertps_avx(auVar16,ZEXT416(*puVar9),0x10);
+          auVar16 = vinsertps_avx(auVar16,ZEXT416(puVar9[8]),0x20);
+          *(undefined1 (*) [16])aabbs[(int)uVar1].m_max.m_quad.m128_f32 = auVar15;
+          *(undefined1 (*) [16])aabbs[(int)uVar1].m_min.m_quad.m128_f32 = auVar16;
+          local_848._4_4_ = (auVar15._4_4_ + auVar16._4_4_) * g_vectorfConstants[0x15].m128_f32[1];
+          local_848._0_4_ = (auVar15._0_4_ + auVar16._0_4_) * g_vectorfConstants[0x15].m128_f32[0];
+          local_848._8_4_ = (auVar15._8_4_ + auVar16._8_4_) * g_vectorfConstants[0x15].m128_f32[2];
           local_848._12_4_ = uVar1 | 0x3f000000;
-          phVar3 = hkMemHeapAllocator();
+          phVar2 = hkMemHeapAllocator();
           if (local_870 == (local_86c & 0x3fffffff)) {
-            hkArrayUtil::_reserveMore(phVar3,&local_878,0x10);
+            hkArrayUtil::_reserveMore(phVar2,&local_878,0x10);
           }
-          pauVar4 = (undefined1 (*) [16])((longlong)(int)local_870 * 0x10 + (longlong)local_878);
-          if (pauVar4 != (undefined1 (*) [16])0x0) {
-            *pauVar4 = local_848;
+          pauVar3 = (undefined1 (*) [16])((longlong)(int)local_870 * 0x10 + (longlong)local_878);
+          if (pauVar3 != (undefined1 (*) [16])0x0) {
+            *pauVar3 = local_848;
           }
           local_870 = local_870 + 1;
         }
-        puVar10 = puVar10 + 1;
-        lVar13 = lVar13 + -1;
-        iVar12 = iVar11;
-      } while (lVar13 != 0);
+        puVar9 = puVar9 + 1;
+        lVar12 = lVar12 + -1;
+        iVar11 = iVar10;
+      } while (lVar12 != 0);
     }
-  } while (iVar12 != 0);
-  hkcdSimdTree::buildFromAabbs(param_1,(BuildContext *)local_898,phVar2);
-  lVar13 = *(longlong *)&param_1->m_nodes;
-  lVar7 = (longlong)*(int *)&(param_1->m_nodes).field_0x8 * 0x80 + lVar13;
-  for (; lVar13 != lVar7; lVar13 = lVar13 + 0x80) {
-    *(undefined1 *)(lVar13 + 0x71) = 1;
+  } while (iVar11 != 0);
+  hkcdSimdTree::buildFromAabbs(tree,(BuildContext *)local_898,aabbs);
+  lVar12 = *(longlong *)&tree->m_nodes;
+  lVar6 = (longlong)*(int *)&(tree->m_nodes).field_0x8 * 0x80 + lVar12;
+  for (; lVar12 != lVar6; lVar12 = lVar12 + 0x80) {
+    *(undefined1 *)(lVar12 + 0x71) = 1;
   }
   local_898._0_8_ = hkcdSimdTree::BuildContext::vftable;
-  phVar3 = hkMemHeapAllocator();
+  phVar2 = hkMemHeapAllocator();
   local_860 = 0;
   if (-1 < (int)local_85c) {
-    hkMemoryAllocator::bufFree2(phVar3,local_868,0x20,local_85c & 0x3fffffff);
+    hkMemoryAllocator::bufFree2(phVar2,local_868,0x20,local_85c & 0x3fffffff);
   }
   local_868 = (void *)0x0;
   local_85c = 0x80000000;
-  phVar3 = hkMemHeapAllocator();
+  phVar2 = hkMemHeapAllocator();
   local_870 = 0;
   if (-1 < (int)local_86c) {
-    hkMemoryAllocator::bufFree2(phVar3,local_878,0x10,local_86c & 0x3fffffff);
+    hkMemoryAllocator::bufFree2(phVar2,local_878,0x10,local_86c & 0x3fffffff);
   }
   local_878 = (void *)0x0;
   local_86c = 0x80000000;
-  if (-1 < (int)uVar15) {
+  if (-1 < (int)uVar14) {
     hkMemoryAllocator::bufFree2
-              ((hkMemoryAllocator *)&hkContainerTempAllocator::s_alloc,phVar2,0x20,
-               uVar15 & 0x3fffffff);
+              ((hkMemoryAllocator *)&hkContainerTempAllocator::s_alloc,aabbs,0x20,
+               uVar14 & 0x3fffffff);
   }
   return;
 }
@@ -5284,7 +5283,7 @@ void __cdecl rebuildInternal(hkcdSimdTree *param_1)
 
 void __thiscall
 hkcdSimdTree::aabbOverlaps<hkcdSimdTreeUtils::LeafCollectorQuery>
-          (hkcdSimdTree *this,hkAabb *param_1,LeafCollectorQuery *param_2,uint param_3)
+          (hkcdSimdTree *this,hkAabb *aabb,LeafCollectorQuery *query,uint root)
 
 {
   __m128 _Var1;
@@ -5296,16 +5295,15 @@ hkcdSimdTree::aabbOverlaps<hkcdSimdTreeUtils::LeafCollectorQuery>
   undefined1 local_28 [16];
   undefined1 local_18 [16];
   
-  _Var1 = (param_1->m_min).m_quad;
-  _Var2 = (param_1->m_max).m_quad;
+  _Var1 = (aabb->m_min).m_quad;
+  _Var2 = (aabb->m_max).m_quad;
   local_68 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0);
   local_48 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0x55);
   local_28 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0xaa);
   local_58 = vshufps_avx((undefined1  [16])_Var2,(undefined1  [16])_Var2,0);
   local_38 = vshufps_avx((undefined1  [16])_Var2,(undefined1  [16])_Var2,0x55);
   local_18 = vshufps_avx((undefined1  [16])_Var2,(undefined1  [16])_Var2,0xaa);
-  aabbOverlaps<hkcdSimdTreeUtils::LeafCollectorQuery>
-            (this,(TransposedAabb *)local_68,param_2,param_3);
+  aabbOverlaps<hkcdSimdTreeUtils::LeafCollectorQuery>(this,(TransposedAabb *)local_68,query,root);
   return;
 }
 
@@ -5318,7 +5316,7 @@ hkcdSimdTree::aabbOverlaps<hkcdSimdTreeUtils::LeafCollectorQuery>
 
 void __thiscall
 hkcdSimdTree::aabbOverlaps<hkcdSimdTreeUtils::LeafCollectorQuery>
-          (hkcdSimdTree *this,TransposedAabb *param_1,LeafCollectorQuery *param_2,uint param_3)
+          (hkcdSimdTree *this,TransposedAabb *aabbT,LeafCollectorQuery *query,uint root)
 
 {
   longlong lVar1;
@@ -5353,19 +5351,19 @@ hkcdSimdTree::aabbOverlaps<hkcdSimdTreeUtils::LeafCollectorQuery>
   lVar1 = *(longlong *)&this->m_nodes;
   uVar10 = 1;
   iStack_3c = -0x30dec7bc;
-  uStack_438 = param_3;
+  uStack_438 = root;
   pauVar13 = (undefined1 (*) [16])auStack_434;
   if ((*(uint *)((longlong)hkHardwareInfo::singleton + 0x20) & 0x820040) == 0x820040) {
     do {
       pauVar15 = (undefined1 (*) [16])(pauVar13[-1] + 0xc);
       if (uVar10 < 2) {
         pauVar13 = (undefined1 (*) [16])((ulonglong)*(uint *)*pauVar15 * 0x80 + lVar1);
-        auVar3 = vcmpps_avx(*(undefined1 (*) [16])&param_1->field_0x20,pauVar13[3],2);
-        auVar4 = vcmpps_avx(pauVar13[2],*(undefined1 (*) [16])&param_1->field_0x30,2);
-        auVar5 = vcmpps_avx(*(undefined1 (*) [16])param_1,pauVar13[1],2);
-        auVar6 = vcmpps_avx(*pauVar13,*(undefined1 (*) [16])&param_1->field_0x10,2);
-        auVar7 = vcmpps_avx(pauVar13[4],*(undefined1 (*) [16])&param_1->field_0x50,2);
-        auVar8 = vcmpps_avx(*(undefined1 (*) [16])&param_1->field_0x40,pauVar13[5],2);
+        auVar3 = vcmpps_avx(*(undefined1 (*) [16])&aabbT->field_0x20,pauVar13[3],2);
+        auVar4 = vcmpps_avx(pauVar13[2],*(undefined1 (*) [16])&aabbT->field_0x30,2);
+        auVar5 = vcmpps_avx(*(undefined1 (*) [16])aabbT,pauVar13[1],2);
+        auVar6 = vcmpps_avx(*pauVar13,*(undefined1 (*) [16])&aabbT->field_0x10,2);
+        auVar7 = vcmpps_avx(pauVar13[4],*(undefined1 (*) [16])&aabbT->field_0x50,2);
+        auVar8 = vcmpps_avx(*(undefined1 (*) [16])&aabbT->field_0x40,pauVar13[5],2);
         auVar18._0_4_ =
              auVar4._0_4_ & auVar3._0_4_ & auVar5._0_4_ & auVar6._0_4_ & auVar7._0_4_ & auVar8._0_4_
         ;
@@ -5383,13 +5381,13 @@ hkcdSimdTree::aabbOverlaps<hkcdSimdTreeUtils::LeafCollectorQuery>
         aauStack_458[0] =
              vpshufb_avx(pauVar13[6],(undefined1  [16])hkVectorSort::s_compactVectorTable[iVar12]);
         if (pauVar13[7][0] == '\0') goto LAB_142dcf262;
-        *(undefined1 (*) [16])(param_2->m_leaves + param_2->m_numLeaves) = aauStack_458[0];
-        param_2->m_numLeaves = param_2->m_numLeaves + iVar11;
-        iVar11 = param_2->m_numLeaves;
+        *(undefined1 (*) [16])(query->m_leaves + query->m_numLeaves) = aauStack_458[0];
+        query->m_numLeaves = query->m_numLeaves + iVar11;
+        iVar11 = query->m_numLeaves;
         if ((0 < iVar11) && (0x3b < iVar11)) {
-          (**(code **)((longlong)*param_2->m_collector + 8))
-                    (param_2->m_collector,param_2,iVar11,param_2->m_nmp);
-          param_2->m_numLeaves = 0;
+          (**(code **)((longlong)*query->m_collector + 8))
+                    (query->m_collector,query,iVar11,query->m_nmp);
+          query->m_numLeaves = 0;
         }
       }
       else {
@@ -5397,12 +5395,12 @@ hkcdSimdTree::aabbOverlaps<hkcdSimdTreeUtils::LeafCollectorQuery>
         pauVar15 = (undefined1 (*) [16])(pauVar13[-1] + 8);
         pauVar14 = (undefined1 (*) [16])((ulonglong)*(uint *)puVar9 * 0x80 + lVar1);
         pauVar13 = (undefined1 (*) [16])((ulonglong)*(uint *)*pauVar15 * 0x80 + lVar1);
-        auVar3 = vcmpps_avx(*(undefined1 (*) [16])&param_1->field_0x20,pauVar13[3],2);
-        auVar4 = vcmpps_avx(pauVar13[2],*(undefined1 (*) [16])&param_1->field_0x30,2);
-        auVar5 = vcmpps_avx(*(undefined1 (*) [16])param_1,pauVar13[1],2);
-        auVar6 = vcmpps_avx(*pauVar13,*(undefined1 (*) [16])&param_1->field_0x10,2);
-        auVar7 = vcmpps_avx(pauVar13[4],*(undefined1 (*) [16])&param_1->field_0x50,2);
-        auVar8 = vcmpps_avx(*(undefined1 (*) [16])&param_1->field_0x40,pauVar13[5],2);
+        auVar3 = vcmpps_avx(*(undefined1 (*) [16])&aabbT->field_0x20,pauVar13[3],2);
+        auVar4 = vcmpps_avx(pauVar13[2],*(undefined1 (*) [16])&aabbT->field_0x30,2);
+        auVar5 = vcmpps_avx(*(undefined1 (*) [16])aabbT,pauVar13[1],2);
+        auVar6 = vcmpps_avx(*pauVar13,*(undefined1 (*) [16])&aabbT->field_0x10,2);
+        auVar7 = vcmpps_avx(pauVar13[4],*(undefined1 (*) [16])&aabbT->field_0x50,2);
+        auVar8 = vcmpps_avx(*(undefined1 (*) [16])&aabbT->field_0x40,pauVar13[5],2);
         auVar16._0_4_ =
              auVar4._0_4_ & auVar3._0_4_ & auVar5._0_4_ & auVar6._0_4_ & auVar7._0_4_ & auVar8._0_4_
         ;
@@ -5423,21 +5421,21 @@ hkcdSimdTree::aabbOverlaps<hkcdSimdTreeUtils::LeafCollectorQuery>
           pauVar15 = (undefined1 (*) [16])(*pauVar15 + (longlong)POPCOUNT(iVar11) * 4);
         }
         else {
-          *(undefined1 (*) [16])(param_2->m_leaves + param_2->m_numLeaves) = aauStack_458[0];
-          param_2->m_numLeaves = param_2->m_numLeaves + POPCOUNT(iVar11);
-          iVar11 = param_2->m_numLeaves;
+          *(undefined1 (*) [16])(query->m_leaves + query->m_numLeaves) = aauStack_458[0];
+          query->m_numLeaves = query->m_numLeaves + POPCOUNT(iVar11);
+          iVar11 = query->m_numLeaves;
           if ((0 < iVar11) && (0x3b < iVar11)) {
-            (**(code **)((longlong)*param_2->m_collector + 8))
-                      (param_2->m_collector,param_2,iVar11,param_2->m_nmp);
-            param_2->m_numLeaves = 0;
+            (**(code **)((longlong)*query->m_collector + 8))
+                      (query->m_collector,query,iVar11,query->m_nmp);
+            query->m_numLeaves = 0;
           }
         }
-        auVar3 = vcmpps_avx(pauVar14[2],*(undefined1 (*) [16])&param_1->field_0x30,2);
-        auVar4 = vcmpps_avx(*(undefined1 (*) [16])&param_1->field_0x20,pauVar14[3],2);
-        auVar5 = vcmpps_avx(*(undefined1 (*) [16])param_1,pauVar14[1],2);
-        auVar6 = vcmpps_avx(*pauVar14,*(undefined1 (*) [16])&param_1->field_0x10,2);
-        auVar7 = vcmpps_avx(pauVar14[4],*(undefined1 (*) [16])&param_1->field_0x50,2);
-        auVar8 = vcmpps_avx(*(undefined1 (*) [16])&param_1->field_0x40,pauVar14[5],2);
+        auVar3 = vcmpps_avx(pauVar14[2],*(undefined1 (*) [16])&aabbT->field_0x30,2);
+        auVar4 = vcmpps_avx(*(undefined1 (*) [16])&aabbT->field_0x20,pauVar14[3],2);
+        auVar5 = vcmpps_avx(*(undefined1 (*) [16])aabbT,pauVar14[1],2);
+        auVar6 = vcmpps_avx(*pauVar14,*(undefined1 (*) [16])&aabbT->field_0x10,2);
+        auVar7 = vcmpps_avx(pauVar14[4],*(undefined1 (*) [16])&aabbT->field_0x50,2);
+        auVar8 = vcmpps_avx(*(undefined1 (*) [16])&aabbT->field_0x40,pauVar14[5],2);
         auVar17._0_4_ =
              auVar3._0_4_ & auVar4._0_4_ & auVar5._0_4_ & auVar6._0_4_ & auVar7._0_4_ & auVar8._0_4_
         ;
@@ -5460,13 +5458,13 @@ LAB_142dcf262:
           pauVar15 = (undefined1 (*) [16])(*pauVar15 + (longlong)iVar11 * 4);
         }
         else {
-          *(undefined1 (*) [16])(param_2->m_leaves + param_2->m_numLeaves) = aauStack_458[0];
-          param_2->m_numLeaves = param_2->m_numLeaves + iVar11;
-          iVar11 = param_2->m_numLeaves;
+          *(undefined1 (*) [16])(query->m_leaves + query->m_numLeaves) = aauStack_458[0];
+          query->m_numLeaves = query->m_numLeaves + iVar11;
+          iVar11 = query->m_numLeaves;
           if ((0 < iVar11) && (0x3b < iVar11)) {
-            (**(code **)((longlong)*param_2->m_collector + 8))
-                      (param_2->m_collector,param_2,iVar11,param_2->m_nmp);
-            param_2->m_numLeaves = 0;
+            (**(code **)((longlong)*query->m_collector + 8))
+                      (query->m_collector,query,iVar11,query->m_nmp);
+            query->m_numLeaves = 0;
           }
         }
       }
@@ -5479,12 +5477,12 @@ LAB_142dcf262:
       pauVar15 = (undefined1 (*) [16])(pauVar13[-1] + 0xc);
       if (uVar10 < 2) {
         pauVar13 = (undefined1 (*) [16])((ulonglong)*(uint *)*pauVar15 * 0x80 + lVar1);
-        auVar3 = vcmpps_avx(*(undefined1 (*) [16])&param_1->field_0x20,pauVar13[3],2);
-        auVar4 = vcmpps_avx(pauVar13[2],*(undefined1 (*) [16])&param_1->field_0x30,2);
-        auVar5 = vcmpps_avx(*(undefined1 (*) [16])param_1,pauVar13[1],2);
-        auVar6 = vcmpps_avx(*pauVar13,*(undefined1 (*) [16])&param_1->field_0x10,2);
-        auVar7 = vcmpps_avx(pauVar13[4],*(undefined1 (*) [16])&param_1->field_0x50,2);
-        auVar8 = vcmpps_avx(*(undefined1 (*) [16])&param_1->field_0x40,pauVar13[5],2);
+        auVar3 = vcmpps_avx(*(undefined1 (*) [16])&aabbT->field_0x20,pauVar13[3],2);
+        auVar4 = vcmpps_avx(pauVar13[2],*(undefined1 (*) [16])&aabbT->field_0x30,2);
+        auVar5 = vcmpps_avx(*(undefined1 (*) [16])aabbT,pauVar13[1],2);
+        auVar6 = vcmpps_avx(*pauVar13,*(undefined1 (*) [16])&aabbT->field_0x10,2);
+        auVar7 = vcmpps_avx(pauVar13[4],*(undefined1 (*) [16])&aabbT->field_0x50,2);
+        auVar8 = vcmpps_avx(*(undefined1 (*) [16])&aabbT->field_0x40,pauVar13[5],2);
         auVar21._0_4_ =
              auVar4._0_4_ & auVar3._0_4_ & auVar5._0_4_ & auVar6._0_4_ & auVar7._0_4_ & auVar8._0_4_
         ;
@@ -5506,13 +5504,13 @@ LAB_142dcf262:
           pauVar15 = (undefined1 (*) [16])(*pauVar15 + (longlong)iVar11 * 4);
         }
         else {
-          *(undefined1 (*) [16])(param_2->m_leaves + param_2->m_numLeaves) = aauStack_458[0];
-          param_2->m_numLeaves = param_2->m_numLeaves + iVar11;
-          iVar11 = param_2->m_numLeaves;
+          *(undefined1 (*) [16])(query->m_leaves + query->m_numLeaves) = aauStack_458[0];
+          query->m_numLeaves = query->m_numLeaves + iVar11;
+          iVar11 = query->m_numLeaves;
           if ((0 < iVar11) && (0x3b < iVar11)) {
-            (**(code **)((longlong)*param_2->m_collector + 8))
-                      (param_2->m_collector,param_2,iVar11,param_2->m_nmp);
-            param_2->m_numLeaves = 0;
+            (**(code **)((longlong)*query->m_collector + 8))
+                      (query->m_collector,query,iVar11,query->m_nmp);
+            query->m_numLeaves = 0;
           }
         }
       }
@@ -5521,12 +5519,12 @@ LAB_142dcf262:
         pauVar15 = (undefined1 (*) [16])(pauVar13[-1] + 8);
         pauVar14 = (undefined1 (*) [16])((ulonglong)*(uint *)puVar9 * 0x80 + lVar1);
         pauVar13 = (undefined1 (*) [16])((ulonglong)*(uint *)*pauVar15 * 0x80 + lVar1);
-        auVar3 = vcmpps_avx(*(undefined1 (*) [16])&param_1->field_0x20,pauVar13[3],2);
-        auVar4 = vcmpps_avx(pauVar13[2],*(undefined1 (*) [16])&param_1->field_0x30,2);
-        auVar5 = vcmpps_avx(*(undefined1 (*) [16])param_1,pauVar13[1],2);
-        auVar6 = vcmpps_avx(*pauVar13,*(undefined1 (*) [16])&param_1->field_0x10,2);
-        auVar7 = vcmpps_avx(pauVar13[4],*(undefined1 (*) [16])&param_1->field_0x50,2);
-        auVar8 = vcmpps_avx(*(undefined1 (*) [16])&param_1->field_0x40,pauVar13[5],2);
+        auVar3 = vcmpps_avx(*(undefined1 (*) [16])&aabbT->field_0x20,pauVar13[3],2);
+        auVar4 = vcmpps_avx(pauVar13[2],*(undefined1 (*) [16])&aabbT->field_0x30,2);
+        auVar5 = vcmpps_avx(*(undefined1 (*) [16])aabbT,pauVar13[1],2);
+        auVar6 = vcmpps_avx(*pauVar13,*(undefined1 (*) [16])&aabbT->field_0x10,2);
+        auVar7 = vcmpps_avx(pauVar13[4],*(undefined1 (*) [16])&aabbT->field_0x50,2);
+        auVar8 = vcmpps_avx(*(undefined1 (*) [16])&aabbT->field_0x40,pauVar13[5],2);
         auVar19._0_4_ =
              auVar4._0_4_ & auVar3._0_4_ & auVar5._0_4_ & auVar6._0_4_ & auVar7._0_4_ & auVar8._0_4_
         ;
@@ -5548,21 +5546,21 @@ LAB_142dcf262:
           pauVar15 = (undefined1 (*) [16])(*pauVar15 + (longlong)iVar11 * 4);
         }
         else {
-          *(undefined1 (*) [16])(param_2->m_leaves + param_2->m_numLeaves) = aauStack_458[0];
-          param_2->m_numLeaves = param_2->m_numLeaves + iVar11;
-          iVar11 = param_2->m_numLeaves;
+          *(undefined1 (*) [16])(query->m_leaves + query->m_numLeaves) = aauStack_458[0];
+          query->m_numLeaves = query->m_numLeaves + iVar11;
+          iVar11 = query->m_numLeaves;
           if ((0 < iVar11) && (0x3b < iVar11)) {
-            (**(code **)((longlong)*param_2->m_collector + 8))
-                      (param_2->m_collector,param_2,iVar11,param_2->m_nmp);
-            param_2->m_numLeaves = 0;
+            (**(code **)((longlong)*query->m_collector + 8))
+                      (query->m_collector,query,iVar11,query->m_nmp);
+            query->m_numLeaves = 0;
           }
         }
-        auVar3 = vcmpps_avx(*(undefined1 (*) [16])&param_1->field_0x20,pauVar14[3],2);
-        auVar4 = vcmpps_avx(pauVar14[2],*(undefined1 (*) [16])&param_1->field_0x30,2);
-        auVar5 = vcmpps_avx(*(undefined1 (*) [16])param_1,pauVar14[1],2);
-        auVar6 = vcmpps_avx(*pauVar14,*(undefined1 (*) [16])&param_1->field_0x10,2);
-        auVar7 = vcmpps_avx(*(undefined1 (*) [16])&param_1->field_0x40,pauVar14[5],2);
-        auVar8 = vcmpps_avx(pauVar14[4],*(undefined1 (*) [16])&param_1->field_0x50,2);
+        auVar3 = vcmpps_avx(*(undefined1 (*) [16])&aabbT->field_0x20,pauVar14[3],2);
+        auVar4 = vcmpps_avx(pauVar14[2],*(undefined1 (*) [16])&aabbT->field_0x30,2);
+        auVar5 = vcmpps_avx(*(undefined1 (*) [16])aabbT,pauVar14[1],2);
+        auVar6 = vcmpps_avx(*pauVar14,*(undefined1 (*) [16])&aabbT->field_0x10,2);
+        auVar7 = vcmpps_avx(*(undefined1 (*) [16])&aabbT->field_0x40,pauVar14[5],2);
+        auVar8 = vcmpps_avx(pauVar14[4],*(undefined1 (*) [16])&aabbT->field_0x50,2);
         auVar20._0_4_ =
              auVar3._0_4_ & auVar4._0_4_ & auVar5._0_4_ & auVar6._0_4_ & auVar7._0_4_ & auVar8._0_4_
         ;
@@ -5584,13 +5582,13 @@ LAB_142dcf262:
           pauVar15 = (undefined1 (*) [16])(*pauVar15 + (longlong)iVar11 * 4);
         }
         else {
-          *(undefined1 (*) [16])(param_2->m_leaves + param_2->m_numLeaves) = aauStack_458[0];
-          param_2->m_numLeaves = param_2->m_numLeaves + iVar11;
-          iVar11 = param_2->m_numLeaves;
+          *(undefined1 (*) [16])(query->m_leaves + query->m_numLeaves) = aauStack_458[0];
+          query->m_numLeaves = query->m_numLeaves + iVar11;
+          iVar11 = query->m_numLeaves;
           if ((0 < iVar11) && (0x3b < iVar11)) {
-            (**(code **)((longlong)*param_2->m_collector + 8))
-                      (param_2->m_collector,param_2,iVar11,param_2->m_nmp);
-            param_2->m_numLeaves = 0;
+            (**(code **)((longlong)*query->m_collector + 8))
+                      (query->m_collector,query,iVar11,query->m_nmp);
+            query->m_numLeaves = 0;
           }
         }
       }
@@ -5632,8 +5630,7 @@ LAB_142dcf262:
 
 void __thiscall
 hkcdSimdTree::aabbOverlapsNearMiss<hkcdSimdTreeUtils::LeafCollectorQuery>
-          (hkcdSimdTree *this,hkAabb *param_1,LeafCollectorQuery *param_2,hkAabb *param_3,
-          uint param_4)
+          (hkcdSimdTree *this,hkAabb *aabb,LeafCollectorQuery *query,hkAabb *nmp,uint root)
 
 {
   int *piVar1;
@@ -5675,7 +5672,7 @@ hkcdSimdTree::aabbOverlapsNearMiss<hkcdSimdTreeUtils::LeafCollectorQuery>
   ulonglong local_e8;
   
   local_e8 = __security_cookie ^ (ulonglong)auStack_788;
-  _Var2 = (param_1->m_min).m_quad;
+  _Var2 = (aabb->m_min).m_quad;
   p_Var14 = (__m128 *)(local_6e8 + 4);
   auVar19 = ZEXT1664(___xmm_ffffffe0ffffffe0ffffffe0ffffffe0);
   auVar15 = vshufps_avx((undefined1  [16])_Var2,(undefined1  [16])_Var2,0x55);
@@ -5684,7 +5681,7 @@ hkcdSimdTree::aabbOverlapsNearMiss<hkcdSimdTreeUtils::LeafCollectorQuery>
   auVar24 = ZEXT1664(auVar15);
   auVar15 = vshufps_avx((undefined1  [16])_Var2,(undefined1  [16])_Var2,0);
   auVar25 = ZEXT1664(auVar15);
-  _Var2 = (param_1->m_max).m_quad;
+  _Var2 = (aabb->m_max).m_quad;
   auVar15 = vshufps_avx((undefined1  [16])_Var2,(undefined1  [16])_Var2,0);
   auVar20 = ZEXT1664(auVar15);
   auVar15 = vshufps_avx((undefined1  [16])_Var2,(undefined1  [16])_Var2,0x55);
@@ -5698,7 +5695,7 @@ hkcdSimdTree::aabbOverlapsNearMiss<hkcdSimdTreeUtils::LeafCollectorQuery>
   local_718 = g_vectorfConstants[0x24];
   local_6f8 = g_vectorfConstants[0x24];
   local_2f8.m128_i32[3] = -0x30dec7bc;
-  local_6e8._0_4_ = param_4;
+  local_6e8._0_4_ = root;
   do {
     piVar1 = (int *)((longlong)p_Var14 + -4);
     p_Var14 = (__m128 *)((longlong)p_Var14 + -4);
@@ -5743,14 +5740,13 @@ hkcdSimdTree::aabbOverlapsNearMiss<hkcdSimdTreeUtils::LeafCollectorQuery>
       p_Var14 = (__m128 *)(p_Var14->m128_i32 + (int)uVar13);
     }
     else {
-      *(__m128 *)(param_2->m_leaves + param_2->m_numLeaves) = local_768[0];
-      param_2->m_numLeaves = param_2->m_numLeaves + uVar13;
-      iVar10 = param_2->m_numLeaves;
-      param_2->m_nmp = param_3;
+      *(__m128 *)(query->m_leaves + query->m_numLeaves) = local_768[0];
+      query->m_numLeaves = query->m_numLeaves + uVar13;
+      iVar10 = query->m_numLeaves;
+      query->m_nmp = nmp;
       if ((0 < iVar10) && (0x3b < iVar10)) {
-        (**(code **)((longlong)*param_2->m_collector + 8))
-                  (param_2->m_collector,param_2,iVar10,param_3);
-        param_2->m_numLeaves = 0;
+        (**(code **)((longlong)*query->m_collector + 8))(query->m_collector,query,iVar10,nmp);
+        query->m_numLeaves = 0;
       }
     }
     auVar15 = vpsrld_avx(auVar17._0_16_,2);
@@ -5798,10 +5794,10 @@ hkcdSimdTree::aabbOverlapsNearMiss<hkcdSimdTreeUtils::LeafCollectorQuery>
   auVar4 = vshufps_avx(auVar7,auVar4,0xdd);
   auVar4 = vminps_avx(auVar5,auVar4);
   auVar15 = vminps_avx(auVar4,auVar15);
-  _Var2.m128_f32 = (float  [4])vmaxps_avx((param_3->m_min).m_quad,auVar16);
-  (param_3->m_min).m_quad = _Var2;
-  _Var2.m128_f32 = (float  [4])vminps_avx((param_3->m_max).m_quad,auVar15);
-  (param_3->m_max).m_quad = _Var2;
+  _Var2.m128_f32 = (float  [4])vmaxps_avx((nmp->m_min).m_quad,auVar16);
+  (nmp->m_min).m_quad = _Var2;
+  _Var2.m128_f32 = (float  [4])vminps_avx((nmp->m_max).m_quad,auVar15);
+  (nmp->m_max).m_quad = _Var2;
   if (local_2f8.m128_i32[3] != -0x30dec7bc) {
     hkErrStream::hkErrStream((hkErrStream *)local_768,local_2e8,0x200);
     hkOstream::operator<<((hkOstream *)local_768,"Stack overflow");
@@ -5825,7 +5821,8 @@ hkcdSimdTree::aabbOverlapsNearMiss<hkcdSimdTreeUtils::LeafCollectorQuery>
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __thiscall hkcdSimdTree::insert(hkcdSimdTree *this,hkAabb *param_1,uint param_2,bool *param_3)
+void __thiscall
+hkcdSimdTree::insert(hkcdSimdTree *this,hkAabb *aabb,uint leafData,bool *treeRebalancedOut)
 
 {
   __m128 _Var1;
@@ -5903,13 +5900,13 @@ void __thiscall hkcdSimdTree::insert(hkcdSimdTree *this,hkAabb *param_1,uint par
   ulonglong local_e8;
   
   local_e8 = __security_cookie ^ (ulonglong)auStack_218;
-  if (param_3 != (bool *)0x0) {
-    *param_3 = false;
+  if (treeRebalancedOut != (bool *)0x0) {
+    *treeRebalancedOut = false;
   }
-  auVar40._0_4_ = (param_1->m_min).m_quad.m128_f32[0] + (param_1->m_max).m_quad.m128_f32[0];
-  auVar40._4_4_ = (param_1->m_min).m_quad.m128_f32[1] + (param_1->m_max).m_quad.m128_f32[1];
-  auVar40._8_4_ = (param_1->m_min).m_quad.m128_f32[2] + (param_1->m_max).m_quad.m128_f32[2];
-  auVar40._12_4_ = (param_1->m_min).m_quad.m128_f32[3] + (param_1->m_max).m_quad.m128_f32[3];
+  auVar40._0_4_ = (aabb->m_min).m_quad.m128_f32[0] + (aabb->m_max).m_quad.m128_f32[0];
+  auVar40._4_4_ = (aabb->m_min).m_quad.m128_f32[1] + (aabb->m_max).m_quad.m128_f32[1];
+  auVar40._8_4_ = (aabb->m_min).m_quad.m128_f32[2] + (aabb->m_max).m_quad.m128_f32[2];
+  auVar40._12_4_ = (aabb->m_min).m_quad.m128_f32[3] + (aabb->m_max).m_quad.m128_f32[3];
   auVar39 = vshufps_avx(auVar40,auVar40,0);
   auVar47 = vshufps_avx(auVar40,auVar40,0x55);
   auVar40 = vshufps_avx(auVar40,auVar40,0xaa);
@@ -5963,24 +5960,24 @@ void __thiscall hkcdSimdTree::insert(hkcdSimdTree *this,hkAabb *param_1,uint par
     auVar10 = g_vectorfConstants[0x29]._4_12_;
     auVar9 = g_vectorfConstants[0x24]._4_12_;
     if (*(int *)(local_178[0] + lVar27 * 4) == 0) {
-      local_1f8._0_4_ = (param_1->m_min).m_quad.m128_i32[0];
+      local_1f8._0_4_ = (aabb->m_min).m_quad.m128_i32[0];
       fVar4 = *(float *)&(this->m_nodes).field_0x8;
       local_198 = 0xffffffffffffffff;
       uStack_190 = 0xffffffffffffffff;
       stack0xfffffffffffffe1c = auVar10;
-      auStack_1e8._0_4_ = (param_1->m_max).m_quad.m128_i32[0];
+      auStack_1e8._0_4_ = (aabb->m_max).m_quad.m128_i32[0];
       stack0xfffffffffffffe3c = auVar10;
-      auStack_1c8._0_4_ = (param_1->m_max).m_quad.m128_i32[1];
-      auStack_1a8._0_4_ = (param_1->m_max).m_quad.m128_i32[2];
+      auStack_1c8._0_4_ = (aabb->m_max).m_quad.m128_i32[1];
+      auStack_1a8._0_4_ = (aabb->m_max).m_quad.m128_i32[2];
       stack0xfffffffffffffe2c = auVar9;
-      local_1d8._0_4_ = (param_1->m_min).m_quad.m128_i32[1];
-      local_1b8._0_4_ = (param_1->m_min).m_quad.m128_i32[2];
+      local_1d8._0_4_ = (aabb->m_min).m_quad.m128_i32[1];
+      local_1b8._0_4_ = (aabb->m_min).m_quad.m128_i32[2];
       pfVar31[lVar27] = (float)local_1f8._0_4_;
-      pfVar31[lVar27 + 4] = (param_1->m_max).m_quad.m128_f32[0];
-      pfVar31[lVar27 + 8] = (param_1->m_min).m_quad.m128_f32[1];
-      pfVar31[lVar27 + 0xc] = (param_1->m_max).m_quad.m128_f32[1];
-      pfVar31[lVar27 + 0x10] = (param_1->m_min).m_quad.m128_f32[2];
-      pfVar31[lVar27 + 0x14] = (param_1->m_max).m_quad.m128_f32[2];
+      pfVar31[lVar27 + 4] = (aabb->m_max).m_quad.m128_f32[0];
+      pfVar31[lVar27 + 8] = (aabb->m_min).m_quad.m128_f32[1];
+      pfVar31[lVar27 + 0xc] = (aabb->m_max).m_quad.m128_f32[1];
+      pfVar31[lVar27 + 0x10] = (aabb->m_min).m_quad.m128_f32[2];
+      pfVar31[lVar27 + 0x14] = (aabb->m_max).m_quad.m128_f32[2];
       pfVar31[lVar27 + 0x18] = fVar4;
       stack0xfffffffffffffe0c = auVar9;
       stack0xfffffffffffffe4c = auVar9;
@@ -6005,7 +6002,7 @@ void __thiscall hkcdSimdTree::insert(hkcdSimdTree *this,hkAabb *param_1,uint par
         puVar30[9] = uStack_1b0;
         puVar30[10] = auStack_1a8;
         puVar30[0xb] = uStack_1a0;
-        *(uint *)(puVar30 + 0xc) = param_2;
+        *(uint *)(puVar30 + 0xc) = leafData;
         *(undefined4 *)((longlong)puVar30 + 100) = local_198._4_4_;
         *(undefined4 *)(puVar30 + 0xd) = (undefined4)uStack_190;
         *(undefined4 *)((longlong)puVar30 + 0x6c) = uStack_190._4_4_;
@@ -6022,11 +6019,11 @@ void __thiscall hkcdSimdTree::insert(hkcdSimdTree *this,hkAabb *param_1,uint par
     auVar41 = vinsertps_avx(ZEXT816(0) << 0x20,ZEXT416((uint)pfVar31[lVar34]),0);
     auVar41 = vinsertps_avx(auVar41,ZEXT416((uint)pfVar31[lVar34 + 8]),0x10);
     auVar41 = vinsertps_avx(auVar41,ZEXT416((uint)pfVar31[lVar34 + 0x10]),0x20);
-    auVar42 = vminps_avx(auVar41,(undefined1  [16])(param_1->m_min).m_quad);
+    auVar42 = vminps_avx(auVar41,(undefined1  [16])(aabb->m_min).m_quad);
     auVar41 = vinsertps_avx(ZEXT816(0) << 0x20,ZEXT416((uint)pfVar31[lVar34 + 4]),0);
     auVar41 = vinsertps_avx(auVar41,ZEXT416((uint)pfVar31[lVar34 + 0xc]),0x10);
     auVar41 = vinsertps_avx(auVar41,ZEXT416((uint)pfVar31[lVar34 + 0x14]),0x20);
-    auVar41 = vmaxps_avx(auVar41,(undefined1  [16])(param_1->m_max).m_quad);
+    auVar41 = vmaxps_avx(auVar41,(undefined1  [16])(aabb->m_max).m_quad);
     pfVar31[lVar34] = auVar42._0_4_;
     pfVar31[lVar34 + 4] = auVar41._0_4_;
     fVar4 = (float)vextractps_avx(auVar42,1);
@@ -6061,11 +6058,11 @@ void __thiscall hkcdSimdTree::insert(hkcdSimdTree *this,hkAabb *param_1,uint par
       auVar39 = vinsertps_avx(ZEXT816(0) << 0x20,ZEXT416((uint)pfVar31[lVar34]),0);
       auVar39 = vinsertps_avx(auVar39,ZEXT416((uint)pfVar31[lVar34 + 8]),0x10);
       auVar39 = vinsertps_avx(auVar39,ZEXT416((uint)pfVar31[lVar34 + 0x10]),0x20);
-      auVar47 = vminps_avx(auVar39,(undefined1  [16])(param_1->m_min).m_quad);
+      auVar47 = vminps_avx(auVar39,(undefined1  [16])(aabb->m_min).m_quad);
       auVar39 = vinsertps_avx(ZEXT816(0) << 0x20,ZEXT416((uint)pfVar31[lVar34 + 4]),0);
       auVar39 = vinsertps_avx(auVar39,ZEXT416((uint)pfVar31[lVar34 + 0xc]),0x10);
       auVar39 = vinsertps_avx(auVar39,ZEXT416((uint)pfVar31[lVar34 + 0x14]),0x20);
-      auVar39 = vmaxps_avx(auVar39,(undefined1  [16])(param_1->m_max).m_quad);
+      auVar39 = vmaxps_avx(auVar39,(undefined1  [16])(aabb->m_max).m_quad);
       pfVar31[lVar34] = auVar47._0_4_;
       pfVar31[lVar34 + 4] = auVar39._0_4_;
       fVar4 = (float)vextractps_avx(auVar47,1);
@@ -6076,18 +6073,18 @@ void __thiscall hkcdSimdTree::insert(hkcdSimdTree *this,hkAabb *param_1,uint par
       pfVar31[lVar34 + 0x10] = fVar4;
       fVar4 = (float)vextractps_avx(auVar39,2);
       pfVar31[lVar34 + 0x14] = fVar4;
-      *(float *)(lVar35 + lVar36 * 4) = (param_1->m_min).m_quad.m128_f32[0];
-      *(float *)(lVar35 + 0x10 + lVar36 * 4) = (param_1->m_max).m_quad.m128_f32[0];
-      *(float *)(lVar35 + 0x20 + lVar36 * 4) = (param_1->m_min).m_quad.m128_f32[1];
-      *(float *)(lVar35 + 0x30 + lVar36 * 4) = (param_1->m_max).m_quad.m128_f32[1];
-      *(float *)(lVar35 + 0x40 + lVar36 * 4) = (param_1->m_min).m_quad.m128_f32[2];
-      *(float *)(lVar35 + 0x50 + lVar36 * 4) = (param_1->m_max).m_quad.m128_f32[2];
-      *(uint *)(lVar35 + 0x60 + lVar36 * 4) = param_2;
+      *(float *)(lVar35 + lVar36 * 4) = (aabb->m_min).m_quad.m128_f32[0];
+      *(float *)(lVar35 + 0x10 + lVar36 * 4) = (aabb->m_max).m_quad.m128_f32[0];
+      *(float *)(lVar35 + 0x20 + lVar36 * 4) = (aabb->m_min).m_quad.m128_f32[1];
+      *(float *)(lVar35 + 0x30 + lVar36 * 4) = (aabb->m_max).m_quad.m128_f32[1];
+      *(float *)(lVar35 + 0x40 + lVar36 * 4) = (aabb->m_min).m_quad.m128_f32[2];
+      *(float *)(lVar35 + 0x50 + lVar36 * 4) = (aabb->m_max).m_quad.m128_f32[2];
+      *(uint *)(lVar35 + 0x60 + lVar36 * 4) = leafData;
       goto LAB_142dd7d92;
     }
   }
-  _Var1 = (param_1->m_min).m_quad;
-  _Var2 = (param_1->m_max).m_quad;
+  _Var1 = (aabb->m_min).m_quad;
+  _Var2 = (aabb->m_max).m_quad;
   local_108 = (undefined1  [16])0x0;
   local_198 = 0xffffffffffffffff;
   uStack_190 = 0xffffffffffffffff;
@@ -6100,22 +6097,22 @@ void __thiscall hkcdSimdTree::insert(hkcdSimdTree *this,hkAabb *param_1,uint par
   auVar40 = vinsertps_avx(auVar39,ZEXT416((uint)pfVar31[lVar34 + 0x10]),0x20);
   auVar42 = vminps_avx(auVar40,(undefined1  [16])_Var1);
   stack0xfffffffffffffe1c = auVar10;
-  auStack_1e8._0_4_ = (param_1->m_max).m_quad.m128_i32[0];
+  auStack_1e8._0_4_ = (aabb->m_max).m_quad.m128_i32[0];
   auVar41 = vmaxps_avx(auVar47,(undefined1  [16])_Var2);
   stack0xfffffffffffffe3c = auVar10;
-  auStack_1c8._0_4_ = (param_1->m_max).m_quad.m128_i32[1];
+  auStack_1c8._0_4_ = (aabb->m_max).m_quad.m128_i32[1];
   stack0xfffffffffffffe5c = auVar10;
-  auStack_1a8._0_4_ = (param_1->m_max).m_quad.m128_i32[2];
+  auStack_1a8._0_4_ = (aabb->m_max).m_quad.m128_i32[2];
   auVar39 = vshufps_avx(auVar47,auVar47,0xaa);
   auVar45._4_12_ = auVar10;
   auVar45._0_4_ = auVar39._0_4_;
   auVar39 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0);
   stack0xfffffffffffffe0c = auVar9;
-  local_1f8._0_4_ = (param_1->m_min).m_quad.m128_i32[0];
+  local_1f8._0_4_ = (aabb->m_min).m_quad.m128_i32[0];
   stack0xfffffffffffffe2c = auVar9;
-  local_1d8._0_4_ = (param_1->m_min).m_quad.m128_i32[1];
+  local_1d8._0_4_ = (aabb->m_min).m_quad.m128_i32[1];
   stack0xfffffffffffffe4c = auVar9;
-  local_1b8._0_4_ = (param_1->m_min).m_quad.m128_i32[2];
+  local_1b8._0_4_ = (aabb->m_min).m_quad.m128_i32[2];
   auVar37._4_12_ = auVar9;
   auVar37._0_4_ = auVar40._0_4_;
   auVar39 = vblendps_avx(auVar37,auVar39,2);
@@ -6211,7 +6208,7 @@ void __thiscall hkcdSimdTree::insert(hkcdSimdTree *this,hkAabb *param_1,uint par
     puVar30[9] = uStack_1b0;
     puVar30[10] = auStack_1a8;
     puVar30[0xb] = uStack_1a0;
-    *(uint *)(puVar30 + 0xc) = param_2;
+    *(uint *)(puVar30 + 0xc) = leafData;
     *(undefined4 *)((longlong)puVar30 + 100) = local_198._4_4_;
     *(undefined4 *)(puVar30 + 0xd) = (undefined4)uStack_190;
     *(undefined4 *)((longlong)puVar30 + 0x6c) = uStack_190._4_4_;
@@ -6286,10 +6283,10 @@ LAB_142dd7d92:
     return;
   }
   rebuildInternal(this);
-  if (param_3 == (bool *)0x0) {
+  if (treeRebalancedOut == (bool *)0x0) {
     return;
   }
-  *param_3 = true;
+  *treeRebalancedOut = true;
   return;
 }
 
@@ -6299,33 +6296,32 @@ LAB_142dd7d92:
 
 void __cdecl
 hkcdSimdTree::treeOverlaps
-          (hkcdSimdTree *param_1,hkcdSimdTree *param_2,PairCollector *param_3,uint param_4,
-          uint param_5)
+          (hkcdSimdTree *treeA,hkcdSimdTree *treeB,PairCollector *collector,uint rootA,uint rootB)
 
 {
   NullQueryMaskFilter local_res18 [16];
   QueryMaskFilter local_18;
   
-  if (param_3->m_useQueryMaskFilter == false) {
+  if (collector->m_useQueryMaskFilter == false) {
     if ((*(uint *)((longlong)hkHardwareInfo::singleton + 0x20) & 0x820040) == 0x820040) {
       hkcdSimdTreeUtils::treeOverlaps<hkVectorSort::SSE42,hkcdSimdTreeUtils::NullQueryMaskFilter>
-                (param_1,param_2,param_3,param_4,param_5,local_res18);
+                (treeA,treeB,collector,rootA,rootB,local_res18);
       return;
     }
     hkcdSimdTreeUtils::
     treeOverlaps<hkVectorSort::Shuffle8Bit,hkcdSimdTreeUtils::NullQueryMaskFilter>
-              (param_1,param_2,param_3,param_4,param_5,local_res18);
+              (treeA,treeB,collector,rootA,rootB,local_res18);
     return;
   }
-  local_18.m_nodesA = *(Node **)&param_1->m_nodes;
-  local_18.m_nodesB = *(Node **)&param_2->m_nodes;
+  local_18.m_nodesA = *(Node **)&treeA->m_nodes;
+  local_18.m_nodesB = *(Node **)&treeB->m_nodes;
   if ((*(uint *)((longlong)hkHardwareInfo::singleton + 0x20) & 0x820040) == 0x820040) {
     hkcdSimdTreeUtils::treeOverlaps<hkVectorSort::SSE42,hkcdSimdTreeUtils::QueryMaskFilter>
-              (param_1,param_2,param_3,param_4,param_5,&local_18);
+              (treeA,treeB,collector,rootA,rootB,&local_18);
     return;
   }
   hkcdSimdTreeUtils::treeOverlaps<hkVectorSort::Shuffle8Bit,hkcdSimdTreeUtils::QueryMaskFilter>
-            (param_1,param_2,param_3,param_4,param_5,&local_18);
+            (treeA,treeB,collector,rootA,rootB,&local_18);
   return;
 }
 
@@ -6337,7 +6333,7 @@ hkcdSimdTree::treeOverlaps
 
 void __thiscall
 hkcdSimdTree::aabbOverlaps_OutOfLine
-          (hkcdSimdTree *this,hkAabb *param_1,LeafCollector *param_2,uint param_3)
+          (hkcdSimdTree *this,hkAabb *aabb,LeafCollector *collector,uint root)
 
 {
   undefined1 auStack_158 [32];
@@ -6347,8 +6343,8 @@ hkcdSimdTree::aabbOverlaps_OutOfLine
   local_18 = __security_cookie ^ (ulonglong)auStack_158;
   local_138.m_numLeaves = 0;
   local_138.m_nmp = (hkAabb *)0x0;
-  local_138.m_collector = param_2;
-  aabbOverlaps<hkcdSimdTreeUtils::LeafCollectorQuery>(this,param_1,&local_138,param_3);
+  local_138.m_collector = collector;
+  aabbOverlaps<hkcdSimdTreeUtils::LeafCollectorQuery>(this,aabb,&local_138,root);
   if (0 < local_138.m_numLeaves) {
     (**(code **)((longlong)*local_138.m_collector + 8))
               (local_138.m_collector,&local_138,local_138.m_numLeaves,local_138.m_nmp);
@@ -6364,7 +6360,7 @@ hkcdSimdTree::aabbOverlaps_OutOfLine
 
 void __thiscall
 hkcdSimdTree::aabbOverlapsNearMiss_OutOfLine
-          (hkcdSimdTree *this,hkAabb *param_1,LeafCollector *param_2,hkAabb *param_3,uint param_4)
+          (hkcdSimdTree *this,hkAabb *aabb,LeafCollector *collector,hkAabb *nmp,uint root)
 
 {
   undefined1 auStackY_168 [32];
@@ -6374,9 +6370,8 @@ hkcdSimdTree::aabbOverlapsNearMiss_OutOfLine
   local_18 = __security_cookie ^ (ulonglong)auStackY_168;
   local_138.m_numLeaves = 0;
   local_138.m_nmp = (hkAabb *)0x0;
-  local_138.m_collector = param_2;
-  aabbOverlapsNearMiss<hkcdSimdTreeUtils::LeafCollectorQuery>
-            (this,param_1,&local_138,param_3,param_4);
+  local_138.m_collector = collector;
+  aabbOverlapsNearMiss<hkcdSimdTreeUtils::LeafCollectorQuery>(this,aabb,&local_138,nmp,root);
   if (0 < local_138.m_numLeaves) {
     (**(code **)((longlong)*local_138.m_collector + 8))
               (local_138.m_collector,&local_138,local_138.m_numLeaves,local_138.m_nmp);
@@ -6395,8 +6390,8 @@ hkcdSimdTree::aabbOverlapsNearMiss_OutOfLine
 
 void __thiscall
 hkcdSimdTree::rayCast_OutOfLine
-          (hkcdSimdTree *this,hkcdRay *param_1,float param_2,ProcessRayCastLeaves *param_3,
-          uint param_4)
+          (hkcdSimdTree *this,hkcdRay *ray,float initialFraction,ProcessRayCastLeaves *processor,
+          uint root)
 
 {
   undefined1 (*pauVar1) [16];
@@ -6466,38 +6461,38 @@ hkcdSimdTree::rayCast_OutOfLine
   undefined1 extraout_var [56];
   
   auVar32._4_60_ = in_register_00001284;
-  auVar32._0_4_ = param_2;
+  auVar32._0_4_ = initialFraction;
   local_e8 = __security_cookie ^ (ulonglong)auStack_1678;
   lVar5 = *(longlong *)&this->m_nodes;
   auVar19 = auVar32._0_16_;
   auVar32 = ZEXT1664(auVar19);
   fVar33 = 0.0;
   if ((*(uint *)((longlong)hkHardwareInfo::singleton + 0x20) & 0x820040) == 0x820040) {
-    if (param_2 < 0.0) {
+    if (initialFraction < 0.0) {
       return;
     }
-    _Var2 = (param_1->m_origin).m_quad;
+    _Var2 = (ray->m_origin).m_quad;
     auVar17 = vshufps_avx((undefined1  [16])_Var2,(undefined1  [16])_Var2,0);
     auVar34 = ZEXT1664(auVar17);
     auVar17 = vshufps_avx((undefined1  [16])_Var2,(undefined1  [16])_Var2,0x55);
     auVar36 = ZEXT1664(auVar17);
     auVar17 = vshufps_avx((undefined1  [16])_Var2,(undefined1  [16])_Var2,0xaa);
     auVar38 = ZEXT1664(auVar17);
-    _Var2 = (param_1->m_invDirection).m_quad;
+    _Var2 = (ray->m_invDirection).m_quad;
     local_1638 = vshufps_avx((undefined1  [16])_Var2,(undefined1  [16])_Var2,0xaa);
     auVar22 = ZEXT1664(local_1638);
     auVar17 = vshufps_avx((undefined1  [16])_Var2,(undefined1  [16])_Var2,0);
     auVar35 = ZEXT1664(auVar17);
     auVar17 = vshufps_avx((undefined1  [16])_Var2,(undefined1  [16])_Var2,0x55);
     auVar37 = ZEXT1664(auVar17);
-    auVar17 = vcmpps_avx(ZEXT816(0) << 0x20,(undefined1  [16])(param_1->m_direction).m_quad,2);
+    auVar17 = vcmpps_avx(ZEXT816(0) << 0x20,(undefined1  [16])(ray->m_direction).m_quad,2);
     plVar14 = local_14e8;
     uVar9 = vmovmskps_avx(auVar17);
     local_cf0 = 0;
     local_1640 = (ulonglong)((uVar9 & 1) << 4);
     local_1650 = (ulonglong)((uVar9 & 2 | 4) << 3);
     local_1658 = (ulonglong)(~(uVar9 << 4) & 0x10);
-    lVar12 = (ulonglong)param_4 * 0x80 + lVar5;
+    lVar12 = (ulonglong)root * 0x80 + lVar5;
     local_1648 = (ulonglong)((uVar9 & 4 | 0x10) << 2);
     auVar19 = vshufps_avx(auVar19,auVar19,0);
     auVar31 = ZEXT1664(auVar19);
@@ -6553,7 +6548,7 @@ LAB_142dd83bb:
         local_1508 = vpshufb_avx(*pauVar1,(undefined1  [16])
                                           hkVectorSort::s_compactVectorTable[(int)uVar16]);
         auVar18._0_8_ =
-             (**(code **)((longlong)*param_3 + 8))(param_3,local_1508,POPCOUNT(uVar16),param_1);
+             (**(code **)((longlong)*processor + 8))(processor,local_1508,POPCOUNT(uVar16),ray);
         auVar18._8_56_ = extraout_var;
         uVar13 = local_1650;
         uVar10 = local_1648;
@@ -6721,31 +6716,31 @@ LAB_142dd871f:
     this_00 = &local_1628;
   }
   else {
-    if (param_2 < 0.0) {
+    if (initialFraction < 0.0) {
       return;
     }
-    _Var2 = (param_1->m_origin).m_quad;
+    _Var2 = (ray->m_origin).m_quad;
     auVar17 = vshufps_avx((undefined1  [16])_Var2,(undefined1  [16])_Var2,0);
     auVar34 = ZEXT1664(auVar17);
     auVar17 = vshufps_avx((undefined1  [16])_Var2,(undefined1  [16])_Var2,0x55);
     auVar36 = ZEXT1664(auVar17);
     auVar17 = vshufps_avx((undefined1  [16])_Var2,(undefined1  [16])_Var2,0xaa);
     auVar38 = ZEXT1664(auVar17);
-    _Var2 = (param_1->m_invDirection).m_quad;
+    _Var2 = (ray->m_invDirection).m_quad;
     local_1638 = vshufps_avx((undefined1  [16])_Var2,(undefined1  [16])_Var2,0xaa);
     auVar22 = ZEXT1664(local_1638);
     auVar17 = vshufps_avx((undefined1  [16])_Var2,(undefined1  [16])_Var2,0);
     auVar35 = ZEXT1664(auVar17);
     auVar17 = vshufps_avx((undefined1  [16])_Var2,(undefined1  [16])_Var2,0x55);
     auVar37 = ZEXT1664(auVar17);
-    auVar17 = vcmpps_avx(ZEXT816(0) << 0x20,(undefined1  [16])(param_1->m_direction).m_quad,2);
+    auVar17 = vcmpps_avx(ZEXT816(0) << 0x20,(undefined1  [16])(ray->m_direction).m_quad,2);
     plVar14 = local_ce8;
     uVar9 = vmovmskps_avx(auVar17);
     local_4f0 = 0;
     local_1640 = (ulonglong)((uVar9 & 1) << 4);
     local_1650 = (ulonglong)((uVar9 & 2 | 4) << 3);
     local_1648 = (ulonglong)(~(uVar9 << 4) & 0x10);
-    lVar12 = (ulonglong)param_4 * 0x80 + lVar5;
+    lVar12 = (ulonglong)root * 0x80 + lVar5;
     local_1658 = (ulonglong)((uVar9 & 4 | 0x10) << 2);
     auVar19 = vshufps_avx(auVar19,auVar19,0);
     auVar31 = ZEXT1664(auVar19);
@@ -6801,10 +6796,9 @@ LAB_142dd8907:
         local_14f8 = vpshufb_avx(*pauVar1,(undefined1  [16])
                                           hkVectorSort::s_compactVectorTable[(int)uVar16]);
         auVar22._0_8_ =
-             (**(code **)((longlong)*param_3 + 8))
-                       (param_3,local_14f8,
-                        hkNVectorCompactAndCountUtils::Tables::s_maskToBitCount[(int)uVar16],param_1
-                       );
+             (**(code **)((longlong)*processor + 8))
+                       (processor,local_14f8,
+                        hkNVectorCompactAndCountUtils::Tables::s_maskToBitCount[(int)uVar16],ray);
         auVar22._8_56_ = extraout_var_00;
         uVar13 = local_1650;
         uVar10 = local_1658;
@@ -6978,70 +6972,70 @@ LAB_142dd8c6b:
 
 // 142DD6A50  copyFrom  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/geometry/collide/datastructures/simdtree/hkcdsimdtreeoutofline.cpp:788)
 
-void __thiscall hkcdSimdTree::copyFrom(hkcdSimdTree *this,hkcdSimdTree *param_1)
+void __thiscall hkcdSimdTree::copyFrom(hkcdSimdTree *this,hkcdSimdTree *other)
 
 {
   undefined8 *puVar1;
-  int iVar2;
-  Node *pNVar3;
-  undefined8 uVar4;
-  hkMemoryAllocator *phVar5;
-  undefined8 *puVar6;
-  longlong lVar7;
-  int iVar8;
-  longlong lVar9;
+  int numElem;
+  Node *src;
+  undefined8 uVar2;
+  hkMemoryAllocator *mem;
+  undefined8 *puVar3;
+  longlong lVar4;
+  int n;
+  longlong lVar5;
   
-  iVar2 = *(int *)&(param_1->m_nodes).field_0x8;
-  pNVar3 = *(Node **)&param_1->m_nodes;
-  phVar5 = hkMemHeapAllocator();
-  if ((int)(*(uint *)&(this->m_nodes).field_0xc & 0x3fffffff) < iVar2) {
-    hkArrayUtil::_reserve(phVar5,this,iVar2,0x80);
+  numElem = *(int *)&(other->m_nodes).field_0x8;
+  src = *(Node **)&other->m_nodes;
+  mem = hkMemHeapAllocator();
+  if ((int)(*(uint *)&(this->m_nodes).field_0xc & 0x3fffffff) < numElem) {
+    hkArrayUtil::_reserve(mem,this,numElem,0x80);
   }
-  iVar8 = iVar2;
-  if (*(int *)&(this->m_nodes).field_0x8 < iVar2) {
-    iVar8 = *(int *)&(this->m_nodes).field_0x8;
+  n = numElem;
+  if (*(int *)&(this->m_nodes).field_0x8 < numElem) {
+    n = *(int *)&(this->m_nodes).field_0x8;
   }
-  hkArrayBase<hkcdSimdTree::Node>::copy<hkcdSimdTree::Node>(*(Node **)&this->m_nodes,pNVar3,iVar8);
-  lVar9 = (longlong)(iVar2 - iVar8);
-  if (0 < iVar2 - iVar8) {
-    puVar6 = (undefined8 *)&pNVar3[iVar8].field_0x20;
-    lVar7 = *(longlong *)&this->m_nodes - (longlong)pNVar3;
+  hkArrayBase<hkcdSimdTree::Node>::copy<hkcdSimdTree::Node>(*(Node **)&this->m_nodes,src,n);
+  lVar5 = (longlong)(numElem - n);
+  if (0 < numElem - n) {
+    puVar3 = (undefined8 *)&src[n].field_0x20;
+    lVar4 = *(longlong *)&this->m_nodes - (longlong)src;
     do {
-      puVar1 = (undefined8 *)((longlong)puVar6 + lVar7 + -0x20);
+      puVar1 = (undefined8 *)((longlong)puVar3 + lVar4 + -0x20);
       if (puVar1 != (undefined8 *)0x0) {
-        uVar4 = puVar6[-3];
-        *puVar1 = *(undefined8 *)(puVar6 + -4);
-        puVar1[1] = uVar4;
-        uVar4 = puVar6[-1];
-        puVar1 = (undefined8 *)((longlong)puVar6 + lVar7 + -0x10);
-        *puVar1 = puVar6[-2];
-        puVar1[1] = uVar4;
-        uVar4 = puVar6[1];
-        *(undefined8 *)((longlong)puVar6 + lVar7) = *puVar6;
-        ((undefined8 *)((longlong)puVar6 + lVar7))[1] = uVar4;
-        uVar4 = puVar6[3];
-        puVar1 = (undefined8 *)((longlong)puVar6 + lVar7 + 0x10);
-        *puVar1 = puVar6[2];
-        puVar1[1] = uVar4;
-        uVar4 = puVar6[5];
-        puVar1 = (undefined8 *)((longlong)puVar6 + lVar7 + 0x20);
-        *puVar1 = puVar6[4];
-        puVar1[1] = uVar4;
-        uVar4 = puVar6[7];
-        puVar1 = (undefined8 *)((longlong)puVar6 + lVar7 + 0x30);
-        *puVar1 = puVar6[6];
-        puVar1[1] = uVar4;
-        *(uint *)((longlong)puVar6 + lVar7 + 0x40) = *(uint *)(puVar6 + 8);
-        *(uint *)((longlong)puVar6 + lVar7 + 0x44) = *(uint *)((longlong)puVar6 + 0x44);
-        *(uint *)((longlong)puVar6 + lVar7 + 0x48) = *(uint *)(puVar6 + 9);
-        *(uint *)((longlong)puVar6 + lVar7 + 0x4c) = *(uint *)((longlong)puVar6 + 0x4c);
-        *(bool *)((longlong)puVar6 + lVar7 + 0x50) = *(bool *)(puVar6 + 10);
+        uVar2 = puVar3[-3];
+        *puVar1 = *(undefined8 *)(puVar3 + -4);
+        puVar1[1] = uVar2;
+        uVar2 = puVar3[-1];
+        puVar1 = (undefined8 *)((longlong)puVar3 + lVar4 + -0x10);
+        *puVar1 = puVar3[-2];
+        puVar1[1] = uVar2;
+        uVar2 = puVar3[1];
+        *(undefined8 *)((longlong)puVar3 + lVar4) = *puVar3;
+        ((undefined8 *)((longlong)puVar3 + lVar4))[1] = uVar2;
+        uVar2 = puVar3[3];
+        puVar1 = (undefined8 *)((longlong)puVar3 + lVar4 + 0x10);
+        *puVar1 = puVar3[2];
+        puVar1[1] = uVar2;
+        uVar2 = puVar3[5];
+        puVar1 = (undefined8 *)((longlong)puVar3 + lVar4 + 0x20);
+        *puVar1 = puVar3[4];
+        puVar1[1] = uVar2;
+        uVar2 = puVar3[7];
+        puVar1 = (undefined8 *)((longlong)puVar3 + lVar4 + 0x30);
+        *puVar1 = puVar3[6];
+        puVar1[1] = uVar2;
+        *(uint *)((longlong)puVar3 + lVar4 + 0x40) = *(uint *)(puVar3 + 8);
+        *(uint *)((longlong)puVar3 + lVar4 + 0x44) = *(uint *)((longlong)puVar3 + 0x44);
+        *(uint *)((longlong)puVar3 + lVar4 + 0x48) = *(uint *)(puVar3 + 9);
+        *(uint *)((longlong)puVar3 + lVar4 + 0x4c) = *(uint *)((longlong)puVar3 + 0x4c);
+        *(bool *)((longlong)puVar3 + lVar4 + 0x50) = *(bool *)(puVar3 + 10);
       }
-      puVar6 = puVar6 + 0x10;
-      lVar9 = lVar9 + -1;
-    } while (lVar9 != 0);
+      puVar3 = puVar3 + 0x10;
+      lVar5 = lVar5 + -1;
+    } while (lVar5 != 0);
   }
-  *(int *)&(this->m_nodes).field_0x8 = iVar2;
+  *(int *)&(this->m_nodes).field_0x8 = numElem;
   return;
 }
 
@@ -7050,9 +7044,8 @@ void __thiscall hkcdSimdTree::copyFrom(hkcdSimdTree *this,hkcdSimdTree *param_1)
 // global g_vectorfConstants 1486eced0 HighGlobal __m128 (16)
 
 bool __cdecl
-recurseRefitLeaf(hkcdSimdTree *param_1,
-                hkInplaceArray<unsigned_int,32,hkContainerHeapAllocator> *param_2,Node *param_3,
-                hkVector4f *param_4,hkAabb *param_5)
+recurseRefitLeaf(hkcdSimdTree *tree,hkInplaceArray<unsigned_int,32,hkContainerHeapAllocator> *path,
+                Node *node,hkVector4f *currentDataPoint,hkAabb *newAabb)
 
 {
   __m128 _Var1;
@@ -7067,129 +7060,126 @@ recurseRefitLeaf(hkcdSimdTree *param_1,
   bool bVar10;
   int iVar11;
   ulonglong uVar12;
-  hkMemoryAllocator *phVar13;
+  hkMemoryAllocator *mem;
+  uint uVar13;
   uint uVar14;
   uint uVar15;
-  uint uVar16;
-  longlong lVar17;
-  uint *puVar18;
-  uint uVar19;
-  undefined1 auVar20 [16];
+  longlong lVar16;
+  uint *puVar17;
+  uint uVar18;
+  undefined1 auVar19 [16];
   
-  _Var1 = param_4->m_quad;
+  _Var1 = currentDataPoint->m_quad;
   auVar7 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0);
-  auVar4 = vcmpps_avx(auVar7,*(undefined1 (*) [16])&param_3->field_0x10,2);
+  auVar4 = vcmpps_avx(auVar7,*(undefined1 (*) [16])&node->field_0x10,2);
   auVar8 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0x55);
-  auVar5 = vcmpps_avx(auVar8,*(undefined1 (*) [16])&param_3->field_0x30,2);
+  auVar5 = vcmpps_avx(auVar8,*(undefined1 (*) [16])&node->field_0x30,2);
   auVar9 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0xaa);
-  auVar8 = vcmpps_avx(*(undefined1 (*) [16])&param_3->field_0x20,auVar8,2);
-  auVar7 = vcmpps_avx(*(undefined1 (*) [16])param_3,auVar7,2);
-  auVar6 = vcmpps_avx(auVar9,*(undefined1 (*) [16])&param_3->field_0x50,2);
-  auVar9 = vcmpps_avx(*(undefined1 (*) [16])&param_3->field_0x40,auVar9,2);
-  auVar20._0_4_ =
+  auVar8 = vcmpps_avx(*(undefined1 (*) [16])&node->field_0x20,auVar8,2);
+  auVar7 = vcmpps_avx(*(undefined1 (*) [16])node,auVar7,2);
+  auVar6 = vcmpps_avx(auVar9,*(undefined1 (*) [16])&node->field_0x50,2);
+  auVar9 = vcmpps_avx(*(undefined1 (*) [16])&node->field_0x40,auVar9,2);
+  auVar19._0_4_ =
        auVar5._0_4_ & auVar8._0_4_ & auVar4._0_4_ & auVar7._0_4_ & auVar6._0_4_ & auVar9._0_4_;
-  auVar20._4_4_ =
+  auVar19._4_4_ =
        auVar5._4_4_ & auVar8._4_4_ & auVar4._4_4_ & auVar7._4_4_ & auVar6._4_4_ & auVar9._4_4_;
-  auVar20._8_4_ =
+  auVar19._8_4_ =
        auVar5._8_4_ & auVar8._8_4_ & auVar4._8_4_ & auVar7._8_4_ & auVar6._8_4_ & auVar9._8_4_;
-  auVar20._12_4_ =
+  auVar19._12_4_ =
        auVar5._12_4_ & auVar8._12_4_ & auVar4._12_4_ & auVar7._12_4_ & auVar6._12_4_ & auVar9._12_4_
   ;
-  uVar14 = vmovmskps_avx(auVar20);
-  if (uVar14 != 0) {
-    uVar2 = (param_4->m_quad).m128_u32[3];
-    puVar18 = param_3->m_data;
-    uVar19 = 1;
-    uVar16 = 0;
+  uVar13 = vmovmskps_avx(auVar19);
+  if (uVar13 != 0) {
+    uVar2 = (currentDataPoint->m_quad).m128_u32[3];
+    puVar17 = node->m_data;
+    uVar18 = 1;
+    uVar15 = 0;
     do {
-      if ((uVar14 & uVar19) != 0) {
-        if (param_3->m_isLeaf == false) {
-          lVar17 = *(longlong *)&param_1->m_nodes;
-          phVar13 = hkMemHeapAllocator();
-          uVar15 = (uint)param_2->_padding_;
-          if (uVar15 == (*(uint *)((longlong)&param_2->_padding_ + 4) & 0x3fffffff)) {
-            hkArrayUtil::_reserveMore(phVar13,param_2,4);
-            uVar15 = (uint)param_2->_padding_;
+      if ((uVar13 & uVar18) != 0) {
+        if (node->m_isLeaf == false) {
+          lVar16 = *(longlong *)&tree->m_nodes;
+          mem = hkMemHeapAllocator();
+          uVar14 = (uint)path->_padding_;
+          if (uVar14 == (*(uint *)((longlong)&path->_padding_ + 4) & 0x3fffffff)) {
+            hkArrayUtil::_reserveMore(mem,path,4);
+            uVar14 = (uint)path->_padding_;
           }
-          *(uint *)(param_2->_padding_ + (longlong)(int)uVar15 * 4) =
-               (int)((longlong)param_3 - lVar17 >> 7) << 2 | uVar16;
-          *(int *)&param_2->_padding_ = (int)param_2->_padding_ + 1;
-          bVar10 = recurseRefitLeaf(param_1,param_2,
-                                    (Node *)((ulonglong)*puVar18 * 0x80 +
-                                            *(longlong *)&param_1->m_nodes),param_4,param_5);
+          *(uint *)(path->_padding_ + (longlong)(int)uVar14 * 4) =
+               (int)((longlong)node - lVar16 >> 7) << 2 | uVar15;
+          *(int *)&path->_padding_ = (int)path->_padding_ + 1;
+          bVar10 = recurseRefitLeaf(tree,path,
+                                    (Node *)((ulonglong)*puVar17 * 0x80 +
+                                            *(longlong *)&tree->m_nodes),currentDataPoint,newAabb);
           if (bVar10) {
             return true;
           }
-          *(int *)&param_2->_padding_ = (int)param_2->_padding_ + -1;
+          *(int *)&path->_padding_ = (int)path->_padding_ + -1;
         }
-        else if (*puVar18 == (uVar2 & 0xc0ffffff)) {
-          param_3->m_data[(longlong)(int)uVar16 + -0x18] = (uint)(param_5->m_min).m_quad.m128_f32[0]
-          ;
-          param_3->m_data[(longlong)(int)uVar16 + -0x14] = (uint)(param_5->m_max).m_quad.m128_f32[0]
-          ;
-          param_3->m_data[(longlong)(int)uVar16 + -0x10] = (uint)(param_5->m_min).m_quad.m128_f32[1]
-          ;
-          param_3->m_data[(longlong)(int)uVar16 + -0xc] = (uint)(param_5->m_max).m_quad.m128_f32[1];
-          param_3->m_data[(longlong)(int)uVar16 + -8] = (uint)(param_5->m_min).m_quad.m128_f32[2];
-          param_3->m_data[(longlong)(int)uVar16 + -4] = (uint)(param_5->m_max).m_quad.m128_f32[2];
-          iVar11 = (int)param_2->_padding_ + -1;
-          lVar17 = (longlong)iVar11;
+        else if (*puVar17 == (uVar2 & 0xc0ffffff)) {
+          node->m_data[(longlong)(int)uVar15 + -0x18] = (uint)(newAabb->m_min).m_quad.m128_f32[0];
+          node->m_data[(longlong)(int)uVar15 + -0x14] = (uint)(newAabb->m_max).m_quad.m128_f32[0];
+          node->m_data[(longlong)(int)uVar15 + -0x10] = (uint)(newAabb->m_min).m_quad.m128_f32[1];
+          node->m_data[(longlong)(int)uVar15 + -0xc] = (uint)(newAabb->m_max).m_quad.m128_f32[1];
+          node->m_data[(longlong)(int)uVar15 + -8] = (uint)(newAabb->m_min).m_quad.m128_f32[2];
+          node->m_data[(longlong)(int)uVar15 + -4] = (uint)(newAabb->m_max).m_quad.m128_f32[2];
+          iVar11 = (int)path->_padding_ + -1;
+          lVar16 = (longlong)iVar11;
           if (-1 < iVar11) {
-            lVar3 = *(longlong *)&param_1->m_nodes;
+            lVar3 = *(longlong *)&tree->m_nodes;
             do {
-              auVar5 = vshufps_avx(*(undefined1 (*) [16])&param_3->field_0x10,
-                                   *(undefined1 (*) [16])&param_3->field_0x30,0x44);
-              auVar4 = vshufps_avx(*(undefined1 (*) [16])&param_3->field_0x10,
-                                   *(undefined1 (*) [16])&param_3->field_0x30,0xee);
-              auVar8 = vshufps_avx(*(undefined1 (*) [16])&param_3->field_0x50,
+              auVar5 = vshufps_avx(*(undefined1 (*) [16])&node->field_0x10,
+                                   *(undefined1 (*) [16])&node->field_0x30,0x44);
+              auVar4 = vshufps_avx(*(undefined1 (*) [16])&node->field_0x10,
+                                   *(undefined1 (*) [16])&node->field_0x30,0xee);
+              auVar8 = vshufps_avx(*(undefined1 (*) [16])&node->field_0x50,
                                    (undefined1  [16])g_vectorfConstants[5],0x44);
-              auVar7 = vshufps_avx(*(undefined1 (*) [16])&param_3->field_0x50,
+              auVar7 = vshufps_avx(*(undefined1 (*) [16])&node->field_0x50,
                                    (undefined1  [16])g_vectorfConstants[5],0xee);
               auVar6 = vshufps_avx(auVar4,auVar7,0xdd);
-              uVar14 = *(uint *)(param_2->_padding_ + lVar17 * 4);
+              uVar13 = *(uint *)(path->_padding_ + lVar16 * 4);
               auVar4 = vshufps_avx(auVar4,auVar7,0x88);
               auVar4 = vmaxps_avx(auVar4,auVar6);
-              uVar12 = (ulonglong)(uVar14 & 3);
+              uVar12 = (ulonglong)(uVar13 & 3);
               auVar7 = vshufps_avx(auVar5,auVar8,0x88);
               auVar5 = vshufps_avx(auVar5,auVar8,0xdd);
               auVar5 = vmaxps_avx(auVar7,auVar5);
-              auVar8 = vshufps_avx(*(undefined1 (*) [16])param_3,
-                                   *(undefined1 (*) [16])&param_3->field_0x20,0xee);
-              auVar7 = vshufps_avx(*(undefined1 (*) [16])param_3,
-                                   *(undefined1 (*) [16])&param_3->field_0x20,0x44);
+              auVar8 = vshufps_avx(*(undefined1 (*) [16])node,
+                                   *(undefined1 (*) [16])&node->field_0x20,0xee);
+              auVar7 = vshufps_avx(*(undefined1 (*) [16])node,
+                                   *(undefined1 (*) [16])&node->field_0x20,0x44);
               auVar4 = vmaxps_avx(auVar5,auVar4);
-              auVar6 = vshufps_avx(*(undefined1 (*) [16])&param_3->field_0x40,
+              auVar6 = vshufps_avx(*(undefined1 (*) [16])&node->field_0x40,
                                    (undefined1  [16])g_vectorfConstants[5],0x44);
-              auVar5 = vshufps_avx(*(undefined1 (*) [16])&param_3->field_0x40,
+              auVar5 = vshufps_avx(*(undefined1 (*) [16])&node->field_0x40,
                                    (undefined1  [16])g_vectorfConstants[5],0xee);
               auVar9 = vshufps_avx(auVar8,auVar5,0xdd);
               auVar5 = vshufps_avx(auVar8,auVar5,0x88);
               auVar5 = vminps_avx(auVar5,auVar9);
-              param_3 = (Node *)((ulonglong)(uVar14 >> 2) * 0x80 + lVar3);
-              lVar17 = lVar17 + -1;
+              node = (Node *)((ulonglong)(uVar13 >> 2) * 0x80 + lVar3);
+              lVar16 = lVar16 + -1;
               auVar8 = vshufps_avx(auVar7,auVar6,0x88);
               auVar7 = vshufps_avx(auVar7,auVar6,0xdd);
               auVar8 = vminps_avx(auVar8,auVar7);
               auVar5 = vminps_avx(auVar8,auVar5);
-              param_3->m_data[uVar12 - 0x18] = auVar5._0_4_;
-              uVar14 = vextractps_avx(auVar5,1);
-              param_3->m_data[uVar12 - 0x10] = uVar14;
-              uVar14 = vextractps_avx(auVar5,2);
-              param_3->m_data[uVar12 - 8] = uVar14;
-              param_3->m_data[uVar12 - 0x14] = auVar4._0_4_;
-              uVar14 = vextractps_avx(auVar4,1);
-              param_3->m_data[uVar12 - 0xc] = uVar14;
-              uVar14 = vextractps_avx(auVar4,2);
-              param_3->m_data[uVar12 - 4] = uVar14;
-            } while (-1 < lVar17);
+              node->m_data[uVar12 - 0x18] = auVar5._0_4_;
+              uVar13 = vextractps_avx(auVar5,1);
+              node->m_data[uVar12 - 0x10] = uVar13;
+              uVar13 = vextractps_avx(auVar5,2);
+              node->m_data[uVar12 - 8] = uVar13;
+              node->m_data[uVar12 - 0x14] = auVar4._0_4_;
+              uVar13 = vextractps_avx(auVar4,1);
+              node->m_data[uVar12 - 0xc] = uVar13;
+              uVar13 = vextractps_avx(auVar4,2);
+              node->m_data[uVar12 - 4] = uVar13;
+            } while (-1 < lVar16);
           }
           return true;
         }
       }
-      uVar16 = uVar16 + 1;
-      puVar18 = puVar18 + 1;
-      uVar19 = uVar19 * 2;
-    } while ((int)uVar16 < 4);
+      uVar15 = uVar15 + 1;
+      puVar17 = puVar17 + 1;
+      uVar18 = uVar18 * 2;
+    } while ((int)uVar15 < 4);
   }
   return false;
 }
@@ -7200,7 +7190,7 @@ recurseRefitLeaf(hkcdSimdTree *param_1,
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __thiscall hkcdSimdTree::refitLeaf(hkcdSimdTree *this,hkVector4f *param_1,hkAabb *param_2)
+bool __thiscall hkcdSimdTree::refitLeaf(hkcdSimdTree *this,hkVector4f *dataPoint,hkAabb *newAabb)
 
 {
   bool bVar1;
@@ -7213,8 +7203,8 @@ bool __thiscall hkcdSimdTree::refitLeaf(hkcdSimdTree *this,hkVector4f *param_1,h
   local_a8._padding_._0_4_ = 0;
   local_a8._padding_ = (longlong)&local_a8.m_storage;
   local_a8._padding_._4_4_ = 0x80000020;
-  bVar1 = recurseRefitLeaf(this,&local_a8,(Node *)(*(longlong *)&this->m_nodes + 0x80),param_1,
-                           param_2);
+  bVar1 = recurseRefitLeaf(this,&local_a8,(Node *)(*(longlong *)&this->m_nodes + 0x80),dataPoint,
+                           newAabb);
   this_00 = hkMemHeapAllocator();
   local_a8._padding_._0_4_ = 0;
   if (-1 < (int)local_a8._padding_._4_4_) {
@@ -7227,51 +7217,51 @@ bool __thiscall hkcdSimdTree::refitLeaf(hkcdSimdTree *this,hkVector4f *param_1,h
 
 // 142DD6BA0  initialize  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/geometry/collide/datastructures/simdtree/hkcdsimdtreeoutofline.cpp:857)
 
-void __thiscall hkcdSimdTree::Dynamic::initialize(Dynamic *this,hkcdSimdTree *param_1,int param_2)
+void __thiscall hkcdSimdTree::Dynamic::initialize(Dynamic *this,hkcdSimdTree *tree,int numLeaves)
 
 {
   undefined1 auVar1 [16];
-  uint uVar2;
-  int iVar3;
-  hkMemoryAllocator *phVar4;
-  uint uVar5;
-  undefined8 *puVar6;
-  longlong lVar7;
-  uint uVar8;
+  uint numElem;
+  int iVar2;
+  hkMemoryAllocator *mem;
+  uint uVar3;
+  undefined8 *puVar4;
+  longlong lVar5;
+  uint uVar6;
   
-  this->m_tree = param_1;
-  param_1->m_isCompact = false;
+  this->m_tree = tree;
+  tree->m_isCompact = false;
   *(undefined4 *)&(this->m_leaves).field_0x8 = 0;
   *(undefined4 *)&(this->m_nodeData).field_0x8 = 0;
-  auVar1 = vpmaxsd_avx(ZEXT416(4),ZEXT416((uint)param_2));
-  uVar8 = auVar1._0_4_;
-  phVar4 = hkMemHeapAllocator();
-  uVar5 = *(uint *)&(this->m_leaves).field_0xc & 0x3fffffff;
-  if ((int)uVar5 < (int)uVar8) {
-    uVar5 = uVar5 * 2;
-    if (0x3ffffffe < uVar5) {
-      uVar5 = 0x3ffffffe;
+  auVar1 = vpmaxsd_avx(ZEXT416(4),ZEXT416((uint)numLeaves));
+  uVar6 = auVar1._0_4_;
+  mem = hkMemHeapAllocator();
+  uVar3 = *(uint *)&(this->m_leaves).field_0xc & 0x3fffffff;
+  if ((int)uVar3 < (int)uVar6) {
+    uVar3 = uVar3 * 2;
+    if (0x3ffffffe < uVar3) {
+      uVar3 = 0x3ffffffe;
     }
-    uVar2 = uVar8;
-    if ((int)uVar8 < (int)uVar5) {
-      uVar2 = uVar5;
+    numElem = uVar6;
+    if ((int)uVar6 < (int)uVar3) {
+      numElem = uVar3;
     }
-    hkArrayUtil::_reserve(phVar4,&this->m_leaves,uVar2,8);
+    hkArrayUtil::_reserve(mem,&this->m_leaves,numElem,8);
   }
-  iVar3 = *(int *)&(this->m_leaves).field_0x8;
-  puVar6 = (undefined8 *)(*(longlong *)&this->m_leaves + (longlong)iVar3 * 8);
-  iVar3 = uVar8 - iVar3;
-  lVar7 = (longlong)iVar3;
-  if (0 < iVar3) {
+  iVar2 = *(int *)&(this->m_leaves).field_0x8;
+  puVar4 = (undefined8 *)(*(longlong *)&this->m_leaves + (longlong)iVar2 * 8);
+  iVar2 = uVar6 - iVar2;
+  lVar5 = (longlong)iVar2;
+  if (0 < iVar2) {
     do {
-      if (puVar6 != (undefined8 *)0x0) {
-        *puVar6 = 0xffffffff;
+      if (puVar4 != (undefined8 *)0x0) {
+        *puVar4 = 0xffffffff;
       }
-      puVar6 = puVar6 + 1;
-      lVar7 = lVar7 + -1;
-    } while (lVar7 != 0);
+      puVar4 = puVar4 + 1;
+      lVar5 = lVar5 + -1;
+    } while (lVar5 != 0);
   }
-  *(uint *)&(this->m_leaves).field_0x8 = uVar8;
+  *(uint *)&(this->m_leaves).field_0x8 = uVar6;
   rebuildLinks(this);
   return;
 }
@@ -7280,77 +7270,77 @@ void __thiscall hkcdSimdTree::Dynamic::initialize(Dynamic *this,hkcdSimdTree *pa
 // 142DD6540  allocateNodes  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/geometry/collide/datastructures/simdtree/hkcdsimdtreeoutofline.cpp:867)
 
 void __thiscall
-hkcdSimdTree::Dynamic::allocateNodes(Dynamic *this,int param_1,int param_2,int *param_3)
+hkcdSimdTree::Dynamic::allocateNodes(Dynamic *this,int minIndex,int count,int *nodesOut)
 
 {
   undefined4 uVar1;
   longlong lVar2;
-  hkcdSimdTree *phVar3;
-  int iVar4;
-  hkMemoryAllocator *phVar5;
-  uint uVar6;
-  int iVar7;
-  longlong lVar8;
-  uint uVar9;
-  undefined1 auVar10 [16];
+  hkcdSimdTree *array;
+  int iVar3;
+  hkMemoryAllocator *phVar4;
+  uint uVar5;
+  int iVar6;
+  longlong lVar7;
+  uint uVar8;
+  undefined1 auVar9 [16];
   
   lVar2 = *(longlong *)&this->m_tree->m_nodes;
-  for (; param_2 != 0; param_2 = param_2 + -1) {
-    iVar7 = this->m_firstFreeNode;
-    if (iVar7 == 0) break;
-    lVar8 = (longlong)iVar7 * 0x80;
-    this->m_firstFreeNode = *(uint *)((longlong)iVar7 * 0x80 + 0x5c + lVar2) & 0xc0ffffff;
-    uVar1 = *(undefined4 *)(lVar8 + 0x3c + lVar2);
-    auVar10._4_4_ = uVar1;
-    auVar10._0_4_ = uVar1;
-    auVar10._8_4_ = uVar1;
-    auVar10._12_4_ = uVar1;
-    auVar10 = vblendps_avx(*(undefined1 (*) [16])(lVar8 + 0x50 + lVar2),auVar10,8);
-    *(undefined1 (*) [16])(lVar8 + 0x50 + lVar2) = auVar10;
-    *param_3 = iVar7;
-    param_3 = param_3 + 1;
+  for (; count != 0; count = count + -1) {
+    iVar6 = this->m_firstFreeNode;
+    if (iVar6 == 0) break;
+    lVar7 = (longlong)iVar6 * 0x80;
+    this->m_firstFreeNode = *(uint *)((longlong)iVar6 * 0x80 + 0x5c + lVar2) & 0xc0ffffff;
+    uVar1 = *(undefined4 *)(lVar7 + 0x3c + lVar2);
+    auVar9._4_4_ = uVar1;
+    auVar9._0_4_ = uVar1;
+    auVar9._8_4_ = uVar1;
+    auVar9._12_4_ = uVar1;
+    auVar9 = vblendps_avx(*(undefined1 (*) [16])(lVar7 + 0x50 + lVar2),auVar9,8);
+    *(undefined1 (*) [16])(lVar7 + 0x50 + lVar2) = auVar9;
+    *nodesOut = iVar6;
+    nodesOut = nodesOut + 1;
   }
-  if (0 < param_2) {
-    iVar7 = 0;
+  if (0 < count) {
+    iVar6 = 0;
     do {
-      iVar4 = *(int *)&(this->m_tree->m_nodes).field_0x8 + iVar7;
-      iVar7 = iVar7 + 1;
-      *param_3 = iVar4;
-      param_3 = param_3 + 1;
-    } while (iVar7 < param_2);
-    phVar3 = this->m_tree;
-    phVar5 = hkMemHeapAllocator();
-    iVar7 = *(int *)&(phVar3->m_nodes).field_0x8;
-    uVar6 = *(uint *)&(phVar3->m_nodes).field_0xc & 0x3fffffff;
-    uVar9 = iVar7 + param_2;
-    if ((int)uVar6 < (int)uVar9) {
-      uVar6 = uVar6 * 2;
-      if (0x3ffffffe < uVar6) {
-        uVar6 = 0x3ffffffe;
+      iVar3 = *(int *)&(this->m_tree->m_nodes).field_0x8 + iVar6;
+      iVar6 = iVar6 + 1;
+      *nodesOut = iVar3;
+      nodesOut = nodesOut + 1;
+    } while (iVar6 < count);
+    array = this->m_tree;
+    phVar4 = hkMemHeapAllocator();
+    iVar6 = *(int *)&(array->m_nodes).field_0x8;
+    uVar5 = *(uint *)&(array->m_nodes).field_0xc & 0x3fffffff;
+    uVar8 = iVar6 + count;
+    if ((int)uVar5 < (int)uVar8) {
+      uVar5 = uVar5 * 2;
+      if (0x3ffffffe < uVar5) {
+        uVar5 = 0x3ffffffe;
       }
-      if ((int)uVar9 < (int)uVar6) {
-        uVar9 = uVar6;
+      if ((int)uVar8 < (int)uVar5) {
+        uVar8 = uVar5;
       }
-      hkArrayUtil::_reserve(phVar5,phVar3,uVar9,0x80);
-      iVar7 = *(int *)&(phVar3->m_nodes).field_0x8;
+      hkArrayUtil::_reserve(phVar4,array,uVar8,0x80);
+      iVar6 = *(int *)&(array->m_nodes).field_0x8;
     }
-    *(int *)&(phVar3->m_nodes).field_0x8 = iVar7 + param_2;
-    phVar5 = hkMemHeapAllocator();
-    iVar7 = *(int *)&(this->m_nodeData).field_0x8;
-    uVar6 = *(uint *)&(this->m_nodeData).field_0xc & 0x3fffffff;
-    uVar9 = iVar7 + param_2;
-    if ((int)uVar6 < (int)uVar9) {
-      uVar6 = uVar6 * 2;
-      if (0x3ffffffe < uVar6) {
-        uVar6 = 0x3ffffffe;
+    *(int *)&(array->m_nodes).field_0x8 = iVar6 + count;
+    phVar4 = hkMemHeapAllocator();
+    iVar6 = *(int *)&(this->m_nodeData).field_0x8;
+    uVar5 = *(uint *)&(this->m_nodeData).field_0xc & 0x3fffffff;
+    uVar8 = iVar6 + count;
+    if ((int)uVar5 < (int)uVar8) {
+      uVar5 = uVar5 * 2;
+      if (0x3ffffffe < uVar5) {
+        uVar5 = 0x3ffffffe;
       }
-      if ((int)uVar9 < (int)uVar6) {
-        uVar9 = uVar6;
+      if ((int)uVar8 < (int)uVar5) {
+        uVar8 = uVar5;
       }
-      hkArrayUtil::_reserve(phVar5,&this->m_nodeData,uVar9,8);
-      iVar7 = *(int *)&(this->m_nodeData).field_0x8;
+      hkArrayUtil::_reserve(phVar4,&this->m_nodeData,uVar8,8);
+      iVar6 = *(int *)&(this->m_nodeData).field_0x8;
     }
-    *(int *)&(this->m_nodeData).field_0x8 = iVar7 + param_2;
+    *(int *)&(this->m_nodeData).field_0x8 = iVar6 + count;
   }
   return;
 }
@@ -7365,66 +7355,65 @@ void __thiscall hkcdSimdTree::Dynamic::rebuildLinks(Dynamic *this)
   uint uVar2;
   int iVar3;
   longlong lVar4;
+  uint numElem;
+  hkMemoryAllocator *mem;
   uint uVar5;
-  hkMemoryAllocator *phVar6;
-  uint uVar7;
-  int iVar8;
+  int iVar6;
+  longlong lVar7;
+  longlong lVar8;
   longlong lVar9;
-  longlong lVar10;
-  longlong lVar11;
   
   uVar2 = *(uint *)&(this->m_tree->m_nodes).field_0x8;
-  phVar6 = hkMemHeapAllocator();
-  uVar7 = *(uint *)&(this->m_nodeData).field_0xc & 0x3fffffff;
-  if ((int)uVar7 < (int)uVar2) {
-    uVar7 = uVar7 * 2;
-    if (0x3ffffffe < uVar7) {
-      uVar7 = 0x3ffffffe;
+  mem = hkMemHeapAllocator();
+  uVar5 = *(uint *)&(this->m_nodeData).field_0xc & 0x3fffffff;
+  if ((int)uVar5 < (int)uVar2) {
+    uVar5 = uVar5 * 2;
+    if (0x3ffffffe < uVar5) {
+      uVar5 = 0x3ffffffe;
     }
-    uVar5 = uVar2;
-    if ((int)uVar2 < (int)uVar7) {
-      uVar5 = uVar7;
+    numElem = uVar2;
+    if ((int)uVar2 < (int)uVar5) {
+      numElem = uVar5;
     }
-    hkArrayUtil::_reserve(phVar6,&this->m_nodeData,uVar5,8);
+    hkArrayUtil::_reserve(mem,&this->m_nodeData,numElem,8);
   }
   *(uint *)&(this->m_nodeData).field_0x8 = uVar2;
   this->m_firstFreeNode = 0;
   if (1 < (int)uVar2) {
-    iVar8 = 1;
+    iVar6 = 1;
     *(undefined4 *)(*(longlong *)&this->m_nodeData + 8) = 0;
     **(undefined4 **)&this->m_nodeData = 0;
     *(undefined4 *)(*(longlong *)&this->m_nodeData + 0xc) = 0;
     *(undefined4 *)(*(longlong *)&this->m_nodeData + 4) = 0;
     if (1 < (longlong)(int)uVar2) {
-      lVar11 = 0x80;
-      lVar9 = (longlong)(int)uVar2 + -1;
+      lVar9 = 0x80;
+      lVar7 = (longlong)(int)uVar2 + -1;
       do {
-        uVar7 = iVar8 * 4;
-        lVar10 = *(longlong *)&this->m_tree->m_nodes + lVar11;
-        uVar2 = *(uint *)(lVar10 + 0x60);
-        if (*(char *)(lVar10 + 0x70) == '\0') {
+        uVar5 = iVar6 * 4;
+        lVar8 = *(longlong *)&this->m_tree->m_nodes + lVar9;
+        uVar2 = *(uint *)(lVar8 + 0x60);
+        if (*(char *)(lVar8 + 0x70) == '\0') {
           if (uVar2 != 0) {
             lVar4 = *(longlong *)&this->m_nodeData;
-            *(uint *)(lVar4 + (longlong)(int)uVar2 * 8) = uVar7;
+            *(uint *)(lVar4 + (longlong)(int)uVar2 * 8) = uVar5;
             *(undefined4 *)(lVar4 + 4 + (longlong)(int)uVar2 * 8) = 0;
           }
-          if (*(int *)(lVar10 + 100) != 0) {
-            puVar1 = (uint *)(*(longlong *)&this->m_nodeData + (longlong)*(int *)(lVar10 + 100) * 8)
+          if (*(int *)(lVar8 + 100) != 0) {
+            puVar1 = (uint *)(*(longlong *)&this->m_nodeData + (longlong)*(int *)(lVar8 + 100) * 8);
+            puVar1[1] = 0;
+            *puVar1 = uVar5 | 1;
+          }
+          if (*(int *)(lVar8 + 0x68) != 0) {
+            puVar1 = (uint *)(*(longlong *)&this->m_nodeData + (longlong)*(int *)(lVar8 + 0x68) * 8)
             ;
             puVar1[1] = 0;
-            *puVar1 = uVar7 | 1;
+            *puVar1 = uVar5 | 2;
           }
-          if (*(int *)(lVar10 + 0x68) != 0) {
-            puVar1 = (uint *)(*(longlong *)&this->m_nodeData + (longlong)*(int *)(lVar10 + 0x68) * 8
-                             );
-            puVar1[1] = 0;
-            *puVar1 = uVar7 | 2;
-          }
-          iVar3 = *(int *)(lVar10 + 0x6c);
+          iVar3 = *(int *)(lVar8 + 0x6c);
           if (iVar3 != 0) {
-            lVar10 = *(longlong *)&this->m_nodeData;
-            *(uint *)(lVar10 + (longlong)iVar3 * 8) = uVar7 | 3;
-            *(undefined4 *)(lVar10 + 4 + (longlong)iVar3 * 8) = 0;
+            lVar8 = *(longlong *)&this->m_nodeData;
+            *(uint *)(lVar8 + (longlong)iVar3 * 8) = uVar5 | 3;
+            *(undefined4 *)(lVar8 + 4 + (longlong)iVar3 * 8) = 0;
           }
         }
         else {
@@ -7432,34 +7421,34 @@ void __thiscall hkcdSimdTree::Dynamic::rebuildLinks(Dynamic *this)
             *(ulonglong *)
              (*(longlong *)&this->m_leaves +
              (longlong)(int)(uVar2 % *(uint *)&(this->m_leaves).field_0x8) * 8) =
-                 CONCAT44(uVar7,uVar2);
+                 CONCAT44(uVar5,uVar2);
           }
-          uVar2 = *(uint *)(lVar10 + 100);
+          uVar2 = *(uint *)(lVar8 + 100);
           if (uVar2 != 0xffffffff) {
             *(ulonglong *)
              (*(longlong *)&this->m_leaves +
              (longlong)(int)(uVar2 % *(uint *)&(this->m_leaves).field_0x8) * 8) =
-                 CONCAT44(uVar7,uVar2) | 0x100000000;
+                 CONCAT44(uVar5,uVar2) | 0x100000000;
           }
-          uVar2 = *(uint *)(lVar10 + 0x68);
+          uVar2 = *(uint *)(lVar8 + 0x68);
           if (uVar2 != 0xffffffff) {
             *(ulonglong *)
              (*(longlong *)&this->m_leaves +
              (longlong)(int)(uVar2 % *(uint *)&(this->m_leaves).field_0x8) * 8) =
-                 CONCAT44(uVar7,uVar2) | 0x200000000;
+                 CONCAT44(uVar5,uVar2) | 0x200000000;
           }
-          uVar2 = *(uint *)(lVar10 + 0x6c);
+          uVar2 = *(uint *)(lVar8 + 0x6c);
           if (uVar2 != 0xffffffff) {
             *(ulonglong *)
              (*(longlong *)&this->m_leaves +
              (longlong)(int)(uVar2 % *(uint *)&(this->m_leaves).field_0x8) * 8) =
-                 CONCAT44(uVar7,uVar2) | 0x300000000;
+                 CONCAT44(uVar5,uVar2) | 0x300000000;
           }
         }
-        iVar8 = iVar8 + 1;
-        lVar11 = lVar11 + 0x80;
-        lVar9 = lVar9 + -1;
-      } while (lVar9 != 0);
+        iVar6 = iVar6 + 1;
+        lVar9 = lVar9 + 0x80;
+        lVar7 = lVar7 + -1;
+      } while (lVar7 != 0);
     }
   }
   return;
@@ -7468,7 +7457,7 @@ void __thiscall hkcdSimdTree::Dynamic::rebuildLinks(Dynamic *this)
 
 // 142DD8150  locateLeaf  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/geometry/collide/datastructures/simdtree/hkcdsimdtreeoutofline.cpp:912)
 
-uint __thiscall hkcdSimdTree::Dynamic::locateLeaf(Dynamic *this,uint param_1)
+uint __thiscall hkcdSimdTree::Dynamic::locateLeaf(Dynamic *this,uint leaf)
 
 {
   uint *puVar1;
@@ -7482,13 +7471,13 @@ uint __thiscall hkcdSimdTree::Dynamic::locateLeaf(Dynamic *this,uint param_1)
   longlong lVar9;
   int iVar10;
   
-  lVar8 = (longlong)(int)(param_1 % *(uint *)&(this->m_leaves).field_0x8);
+  lVar8 = (longlong)(int)(leaf % *(uint *)&(this->m_leaves).field_0x8);
   puVar1 = (uint *)(*(longlong *)&this->m_leaves + lVar8 * 8);
-  if (*(uint *)(*(longlong *)&this->m_leaves + lVar8 * 8) != param_1) {
-    *puVar1 = param_1;
+  if (*(uint *)(*(longlong *)&this->m_leaves + lVar8 * 8) != leaf) {
+    *puVar1 = leaf;
     puVar1[1] = 0;
     iVar10 = 1;
-    auVar3 = vpshufd_avx(ZEXT416(param_1),0);
+    auVar3 = vpshufd_avx(ZEXT416(leaf),0);
     lVar9 = (longlong)*(int *)&(this->m_tree->m_nodes).field_0x8;
     lVar8 = *(longlong *)&this->m_tree->m_nodes;
     if (1 < lVar9) {
@@ -7533,8 +7522,7 @@ void __thiscall hkcdSimdTree::Dynamic::checkIntegrity(Dynamic *this)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 
-void __thiscall
-hkcdSimdTree::Dynamic::insert(Dynamic *this,uint param_1,hkAabb *param_2,int param_3)
+void __thiscall hkcdSimdTree::Dynamic::insert(Dynamic *this,uint leafData,hkAabb *aabb,int root)
 
 {
   char cVar1;
@@ -7573,10 +7561,10 @@ hkcdSimdTree::Dynamic::insert(Dynamic *this,uint param_1,hkAabb *param_2,int par
   ulonglong local_88;
   
   local_88 = __security_cookie ^ (ulonglong)auStack_d8;
-  auVar11._0_4_ = (param_2->m_min).m_quad.m128_f32[0] + (param_2->m_max).m_quad.m128_f32[0];
-  auVar11._4_4_ = (param_2->m_min).m_quad.m128_f32[1] + (param_2->m_max).m_quad.m128_f32[1];
-  auVar11._8_4_ = (param_2->m_min).m_quad.m128_f32[2] + (param_2->m_max).m_quad.m128_f32[2];
-  auVar11._12_4_ = (param_2->m_min).m_quad.m128_f32[3] + (param_2->m_max).m_quad.m128_f32[3];
+  auVar11._0_4_ = (aabb->m_min).m_quad.m128_f32[0] + (aabb->m_max).m_quad.m128_f32[0];
+  auVar11._4_4_ = (aabb->m_min).m_quad.m128_f32[1] + (aabb->m_max).m_quad.m128_f32[1];
+  auVar11._8_4_ = (aabb->m_min).m_quad.m128_f32[2] + (aabb->m_max).m_quad.m128_f32[2];
+  auVar11._12_4_ = (aabb->m_min).m_quad.m128_f32[3] + (aabb->m_max).m_quad.m128_f32[3];
   auVar17 = ZEXT1664(___xmm_ffffffffffffffffffffffffffffffff);
   auVar12 = vshufps_avx(auVar11,auVar11,0);
   auVar18 = ZEXT1664(auVar12);
@@ -7586,7 +7574,7 @@ hkcdSimdTree::Dynamic::insert(Dynamic *this,uint param_1,hkAabb *param_2,int par
   auVar20 = ZEXT1664(auVar12);
   do {
     while( true ) {
-      lVar10 = (longlong)param_3 * 0x80;
+      lVar10 = (longlong)root * 0x80;
       pfVar6 = (float *)(*(longlong *)&this->m_tree->m_nodes + lVar10);
       if (*(char *)(pfVar6 + 0x1c) != '\0') break;
       auVar12 = vpcmpeqd_avx(*(undefined1 (*) [16])(pfVar6 + 0x18),(undefined1  [16])0x0);
@@ -7594,45 +7582,45 @@ hkcdSimdTree::Dynamic::insert(Dynamic *this,uint param_1,hkAabb *param_2,int par
       cVar1 = hkVector4Comparison_maskToFirstIndexElseNeg1[iVar5];
       lVar10 = (longlong)cVar1;
       if (-1 < cVar1) {
-        allocateNodes(this,param_3 + 1,1,(int *)&local_b0);
+        allocateNodes(this,root + 1,1,(int *)&local_b0);
         _Var4 = g_vectorfConstants[0x29];
         _Var16 = g_vectorfConstants[0x24];
-        lVar9 = (longlong)param_3 * 0x80 + *(longlong *)&this->m_tree->m_nodes;
+        lVar9 = (longlong)root * 0x80 + *(longlong *)&this->m_tree->m_nodes;
         p_Var7 = (__m128 *)((longlong)(int)local_b0 * 0x80 + *(longlong *)&this->m_tree->m_nodes);
-        fVar3 = (param_2->m_max).m_quad.m128_f32[0];
+        fVar3 = (aabb->m_max).m_quad.m128_f32[0];
         *p_Var7 = g_vectorfConstants[0x24];
         p_Var7[2] = _Var16;
         p_Var7[4] = _Var16;
-        fVar2 = (param_2->m_min).m_quad.m128_f32[0];
+        fVar2 = (aabb->m_min).m_quad.m128_f32[0];
         p_Var7[1] = _Var4;
         p_Var7[3] = _Var4;
         p_Var7[5] = _Var4;
         p_Var7[6] = auVar17._0_16_;
         p_Var7[7].m128_i8[0] = '\x01';
         p_Var7[1].m128_f32[0] = fVar3;
-        p_Var7[2].m128_f32[0] = (param_2->m_min).m_quad.m128_f32[1];
-        p_Var7[3].m128_f32[0] = (param_2->m_max).m_quad.m128_f32[1];
-        p_Var7[4].m128_f32[0] = (param_2->m_min).m_quad.m128_f32[2];
-        fVar3 = (param_2->m_max).m_quad.m128_f32[2];
+        p_Var7[2].m128_f32[0] = (aabb->m_min).m_quad.m128_f32[1];
+        p_Var7[3].m128_f32[0] = (aabb->m_max).m_quad.m128_f32[1];
+        p_Var7[4].m128_f32[0] = (aabb->m_min).m_quad.m128_f32[2];
+        fVar3 = (aabb->m_max).m_quad.m128_f32[2];
         *(float *)(lVar9 + lVar10 * 4) = fVar2;
         p_Var7[5].m128_f32[0] = fVar3;
-        *(float *)(lVar9 + 0x10 + lVar10 * 4) = (param_2->m_max).m_quad.m128_f32[0];
-        *(float *)(lVar9 + 0x20 + lVar10 * 4) = (param_2->m_min).m_quad.m128_f32[1];
-        *(float *)(lVar9 + 0x30 + lVar10 * 4) = (param_2->m_max).m_quad.m128_f32[1];
-        *(float *)(lVar9 + 0x40 + lVar10 * 4) = (param_2->m_min).m_quad.m128_f32[2];
-        *(float *)(lVar9 + 0x50 + lVar10 * 4) = (param_2->m_max).m_quad.m128_f32[2];
+        *(float *)(lVar9 + 0x10 + lVar10 * 4) = (aabb->m_max).m_quad.m128_f32[0];
+        *(float *)(lVar9 + 0x20 + lVar10 * 4) = (aabb->m_min).m_quad.m128_f32[1];
+        *(float *)(lVar9 + 0x30 + lVar10 * 4) = (aabb->m_max).m_quad.m128_f32[1];
+        *(float *)(lVar9 + 0x40 + lVar10 * 4) = (aabb->m_min).m_quad.m128_f32[2];
+        *(float *)(lVar9 + 0x50 + lVar10 * 4) = (aabb->m_max).m_quad.m128_f32[2];
         *(uint *)(lVar9 + 0x60 + lVar10 * 4) = local_b0;
         uStack_b4 = local_b0 * 4;
         lVar10 = *(longlong *)&this->m_nodeData;
         p_Var7->m128_f32[0] = fVar2;
-        p_Var7[6].m128_u32[0] = param_1;
-        *(int *)(lVar10 + (longlong)(int)local_b0 * 8) = param_3 * 4 | (int)cVar1;
+        p_Var7[6].m128_u32[0] = leafData;
+        *(int *)(lVar10 + (longlong)(int)local_b0 * 8) = root * 4 | (int)cVar1;
 LAB_142dd7450:
         *(ulonglong *)
          (*(longlong *)&this->m_leaves +
-         (longlong)(int)(param_1 % *(uint *)&(this->m_leaves).field_0x8) * 8) =
-             CONCAT44(uStack_b4,param_1);
-        local_b8 = param_1;
+         (longlong)(int)(leafData % *(uint *)&(this->m_leaves).field_0x8) * 8) =
+             CONCAT44(uStack_b4,leafData);
+        local_b8 = leafData;
         setDirty(this,uStack_b4 >> 2);
         return;
       }
@@ -7676,10 +7664,10 @@ LAB_142dd7450:
       auVar12 = vinsertps_avx(auVar12,ZEXT416((uint)pfVar6[lVar10 + 8]),0x10);
       auVar11 = vinsertps_avx(auVar11,ZEXT416((uint)pfVar6[lVar10 + 0xc]),0x10);
       auVar12 = vinsertps_avx(auVar12,ZEXT416((uint)pfVar6[lVar10 + 0x10]),0x20);
-      auVar13 = vminps_avx(auVar12,(undefined1  [16])(param_2->m_min).m_quad);
+      auVar13 = vminps_avx(auVar12,(undefined1  [16])(aabb->m_min).m_quad);
       auVar12 = vinsertps_avx(auVar11,ZEXT416((uint)pfVar6[lVar10 + 0x14]),0x20);
-      auVar12 = vmaxps_avx(auVar12,(undefined1  [16])(param_2->m_max).m_quad);
-      param_3 = (int)pfVar6[lVar10 + 0x18];
+      auVar12 = vmaxps_avx(auVar12,(undefined1  [16])(aabb->m_max).m_quad);
+      root = (int)pfVar6[lVar10 + 0x18];
       pfVar6[lVar10] = auVar13._0_4_;
       pfVar6[lVar10 + 4] = auVar12._0_4_;
       fVar2 = (float)vextractps_avx(auVar13,1);
@@ -7693,20 +7681,20 @@ LAB_142dd7450:
     }
     auVar12 = vpcmpeqd_avx(*(undefined1 (*) [16])(pfVar6 + 0x18),auVar17._0_16_);
     iVar5 = vmovmskps_avx(auVar12);
-    uVar8 = param_3 * 4;
+    uVar8 = root * 4;
     cVar1 = hkVector4Comparison_maskToFirstIndexElseNeg1[iVar5];
     if (-1 < cVar1) {
       uStack_b4 = uVar8 | (int)cVar1;
-      pfVar6[cVar1] = (param_2->m_min).m_quad.m128_f32[0];
-      pfVar6[(longlong)cVar1 + 4] = (param_2->m_max).m_quad.m128_f32[0];
-      pfVar6[(longlong)cVar1 + 8] = (param_2->m_min).m_quad.m128_f32[1];
-      pfVar6[(longlong)cVar1 + 0xc] = (param_2->m_max).m_quad.m128_f32[1];
-      pfVar6[(longlong)cVar1 + 0x10] = (param_2->m_min).m_quad.m128_f32[2];
-      pfVar6[(longlong)cVar1 + 0x14] = (param_2->m_max).m_quad.m128_f32[2];
-      pfVar6[(longlong)cVar1 + 0x18] = (float)param_1;
+      pfVar6[cVar1] = (aabb->m_min).m_quad.m128_f32[0];
+      pfVar6[(longlong)cVar1 + 4] = (aabb->m_max).m_quad.m128_f32[0];
+      pfVar6[(longlong)cVar1 + 8] = (aabb->m_min).m_quad.m128_f32[1];
+      pfVar6[(longlong)cVar1 + 0xc] = (aabb->m_max).m_quad.m128_f32[1];
+      pfVar6[(longlong)cVar1 + 0x10] = (aabb->m_min).m_quad.m128_f32[2];
+      pfVar6[(longlong)cVar1 + 0x14] = (aabb->m_max).m_quad.m128_f32[2];
+      pfVar6[(longlong)cVar1 + 0x18] = (float)leafData;
       goto LAB_142dd7450;
     }
-    allocateNodes(this,param_3 + 1,4,&local_98);
+    allocateNodes(this,root + 1,4,&local_98);
     lVar9 = *(longlong *)&this->m_tree->m_nodes;
     *(undefined1 *)(lVar10 + 0x70 + lVar9) = 0;
     p_Var7 = (__m128 *)((longlong)local_98 * 0x80 + *(longlong *)&this->m_tree->m_nodes);
@@ -7884,13 +7872,13 @@ LAB_142dd7450:
 
 // 142DDA290  update  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/geometry/collide/datastructures/simdtree/hkcdsimdtreeoutofline.cpp:1088)
 
-void __thiscall hkcdSimdTree::Dynamic::update(Dynamic *this,uint param_1,hkAabb *param_2)
+void __thiscall hkcdSimdTree::Dynamic::update(Dynamic *this,uint leafData,hkAabb *aabb)
 
 {
-  int iVar1;
+  int root;
   
-  iVar1 = remove(this,param_1,param_2);
-  insert(this,param_1,param_2,iVar1);
+  root = remove(this,leafData,aabb);
+  insert(this,leafData,aabb,root);
   return;
 }
 
@@ -7901,7 +7889,7 @@ void __thiscall hkcdSimdTree::Dynamic::update(Dynamic *this,uint param_1,hkAabb 
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __thiscall hkcdSimdTree::Dynamic::remove(Dynamic *this,uint param_1,hkAabb *param_2)
+int __thiscall hkcdSimdTree::Dynamic::remove(Dynamic *this,uint leafData,hkAabb *predicate)
 
 {
   longlong lVar1;
@@ -7912,14 +7900,14 @@ int __thiscall hkcdSimdTree::Dynamic::remove(Dynamic *this,uint param_1,hkAabb *
   undefined1 auVar6 [16];
   undefined1 auVar7 [16];
   uint uVar8;
-  uint uVar9;
-  int iVar10;
-  ulonglong uVar11;
-  longlong lVar12;
-  undefined1 (*pauVar13) [16];
+  uint node;
+  int iVar9;
+  ulonglong uVar10;
+  longlong lVar11;
+  undefined1 (*pauVar12) [16];
+  undefined1 auVar13 [16];
   undefined1 auVar14 [16];
   undefined1 auVar15 [16];
-  undefined1 auVar16 [16];
   undefined1 auStack_d8 [48];
   undefined4 local_a8;
   undefined4 uStack_a4;
@@ -7931,121 +7919,121 @@ int __thiscall hkcdSimdTree::Dynamic::remove(Dynamic *this,uint param_1,hkAabb *
   
   local_88 = __security_cookie ^ (ulonglong)auStack_d8;
   lVar1 = *(longlong *)&this->m_tree->m_nodes;
-  uVar8 = locateLeaf(this,param_1);
-  uVar9 = uVar8 >> 2;
-  setDirty(this,uVar9);
-  uVar11 = (ulonglong)(uVar8 & 3);
+  uVar8 = locateLeaf(this,leafData);
+  node = uVar8 >> 2;
+  setDirty(this,node);
+  uVar10 = (ulonglong)(uVar8 & 3);
+  auVar14._0_12_ = ZEXT812(0);
+  auVar14._12_4_ = 0;
   auVar15._0_12_ = ZEXT812(0);
   auVar15._12_4_ = 0;
-  auVar16._0_12_ = ZEXT812(0);
-  auVar16._12_4_ = 0;
-  lVar12 = (ulonglong)uVar9 * 0x80 + lVar1;
-  auVar15 = vinsertps_avx(auVar15,ZEXT416(*(uint *)(lVar12 + uVar11 * 4)),0);
-  auVar16 = vinsertps_avx(auVar16,ZEXT416(*(uint *)(lVar12 + 0x10 + uVar11 * 4)),0);
-  auVar15 = vinsertps_avx(auVar15,ZEXT416(*(uint *)(lVar12 + 0x20 + uVar11 * 4)),0x10);
-  auVar16 = vinsertps_avx(auVar16,ZEXT416(*(uint *)(lVar12 + 0x30 + uVar11 * 4)),0x10);
-  auVar15 = vinsertps_avx(auVar15,ZEXT416(*(uint *)(lVar12 + 0x40 + uVar11 * 4)),0x20);
-  auVar16 = vinsertps_avx(auVar16,ZEXT416(*(uint *)(lVar12 + 0x50 + uVar11 * 4)),0x20);
-  if (param_2 != (hkAabb *)0x0) {
-    auVar15 = vminps_avx(auVar15,(undefined1  [16])(param_2->m_min).m_quad);
-    auVar16 = vmaxps_avx(auVar16,(undefined1  [16])(param_2->m_max).m_quad);
+  lVar11 = (ulonglong)node * 0x80 + lVar1;
+  auVar14 = vinsertps_avx(auVar14,ZEXT416(*(uint *)(lVar11 + uVar10 * 4)),0);
+  auVar15 = vinsertps_avx(auVar15,ZEXT416(*(uint *)(lVar11 + 0x10 + uVar10 * 4)),0);
+  auVar14 = vinsertps_avx(auVar14,ZEXT416(*(uint *)(lVar11 + 0x20 + uVar10 * 4)),0x10);
+  auVar15 = vinsertps_avx(auVar15,ZEXT416(*(uint *)(lVar11 + 0x30 + uVar10 * 4)),0x10);
+  auVar14 = vinsertps_avx(auVar14,ZEXT416(*(uint *)(lVar11 + 0x40 + uVar10 * 4)),0x20);
+  auVar15 = vinsertps_avx(auVar15,ZEXT416(*(uint *)(lVar11 + 0x50 + uVar10 * 4)),0x20);
+  if (predicate != (hkAabb *)0x0) {
+    auVar14 = vminps_avx(auVar14,(undefined1  [16])(predicate->m_min).m_quad);
+    auVar15 = vmaxps_avx(auVar15,(undefined1  [16])(predicate->m_max).m_quad);
   }
-  *(undefined4 *)(lVar12 + uVar11 * 4) = 0x7f7fffee;
-  *(undefined4 *)(lVar12 + 0x10 + uVar11 * 4) = 0xff7fffee;
-  *(undefined4 *)(lVar12 + 0x20 + uVar11 * 4) = 0x7f7fffee;
-  *(undefined4 *)(lVar12 + 0x30 + uVar11 * 4) = 0xff7fffee;
-  *(undefined4 *)(lVar12 + 0x40 + uVar11 * 4) = 0x7f7fffee;
-  *(undefined4 *)(lVar12 + 0x50 + uVar11 * 4) = 0xff7fffee;
-  *(undefined4 *)(lVar12 + 0x60 + uVar11 * 4) = 0xffffffff;
-  if (1 < uVar9) {
+  *(undefined4 *)(lVar11 + uVar10 * 4) = 0x7f7fffee;
+  *(undefined4 *)(lVar11 + 0x10 + uVar10 * 4) = 0xff7fffee;
+  *(undefined4 *)(lVar11 + 0x20 + uVar10 * 4) = 0x7f7fffee;
+  *(undefined4 *)(lVar11 + 0x30 + uVar10 * 4) = 0xff7fffee;
+  *(undefined4 *)(lVar11 + 0x40 + uVar10 * 4) = 0x7f7fffee;
+  *(undefined4 *)(lVar11 + 0x50 + uVar10 * 4) = 0xff7fffee;
+  *(undefined4 *)(lVar11 + 0x60 + uVar10 * 4) = 0xffffffff;
+  if (1 < node) {
     do {
-      lVar12 = (ulonglong)uVar9 * 0x80;
-      auVar2 = vcmpps_avx(*(undefined1 (*) [16])(lVar12 + lVar1),
-                          *(undefined1 (*) [16])(lVar12 + 0x10 + lVar1),2);
-      iVar10 = vmovmskps_avx(auVar2);
-      if (iVar10 != 0) break;
+      lVar11 = (ulonglong)node * 0x80;
+      auVar2 = vcmpps_avx(*(undefined1 (*) [16])(lVar11 + lVar1),
+                          *(undefined1 (*) [16])(lVar11 + 0x10 + lVar1),2);
+      iVar9 = vmovmskps_avx(auVar2);
+      if (iVar9 != 0) break;
       uVar8 = this->m_firstFreeNode;
-      this->m_firstFreeNode = uVar9;
-      *(uint *)(lVar12 + 0x5c + lVar1) = uVar8 | 0x3f000000;
-      uVar8 = *(uint *)(*(longlong *)&this->m_nodeData + (ulonglong)uVar9 * 8);
-      uVar9 = uVar8 >> 2;
-      uVar11 = (ulonglong)(uVar8 & 3);
-      lVar12 = (ulonglong)uVar9 * 0x80 + lVar1;
-      *(undefined4 *)(lVar12 + uVar11 * 4) = 0x7f7fffee;
-      *(undefined4 *)(lVar12 + 0x10 + uVar11 * 4) = 0xff7fffee;
-      *(undefined4 *)(lVar12 + 0x20 + uVar11 * 4) = 0x7f7fffee;
-      *(undefined4 *)(lVar12 + 0x30 + uVar11 * 4) = 0xff7fffee;
-      *(undefined4 *)(lVar12 + 0x40 + uVar11 * 4) = 0x7f7fffee;
-      *(undefined4 *)(lVar12 + 0x50 + uVar11 * 4) = 0xff7fffee;
-      *(undefined4 *)(lVar12 + 0x60 + uVar11 * 4) = 0;
-    } while (1 < uVar9);
-    if (1 < uVar9) {
+      this->m_firstFreeNode = node;
+      *(uint *)(lVar11 + 0x5c + lVar1) = uVar8 | 0x3f000000;
+      uVar8 = *(uint *)(*(longlong *)&this->m_nodeData + (ulonglong)node * 8);
+      node = uVar8 >> 2;
+      uVar10 = (ulonglong)(uVar8 & 3);
+      lVar11 = (ulonglong)node * 0x80 + lVar1;
+      *(undefined4 *)(lVar11 + uVar10 * 4) = 0x7f7fffee;
+      *(undefined4 *)(lVar11 + 0x10 + uVar10 * 4) = 0xff7fffee;
+      *(undefined4 *)(lVar11 + 0x20 + uVar10 * 4) = 0x7f7fffee;
+      *(undefined4 *)(lVar11 + 0x30 + uVar10 * 4) = 0xff7fffee;
+      *(undefined4 *)(lVar11 + 0x40 + uVar10 * 4) = 0x7f7fffee;
+      *(undefined4 *)(lVar11 + 0x50 + uVar10 * 4) = 0xff7fffee;
+      *(undefined4 *)(lVar11 + 0x60 + uVar10 * 4) = 0;
+    } while (1 < node);
+    if (1 < node) {
       auVar2 = vpcmpeqd_avx((undefined1  [16])0x0,(undefined1  [16])0x0);
       auVar2 = vblendps_avx((undefined1  [16])0x0,auVar2,7);
       do {
-        uVar8 = *(uint *)(*(longlong *)&this->m_nodeData + (ulonglong)uVar9 * 8);
-        pauVar13 = (undefined1 (*) [16])((ulonglong)uVar9 * 0x80 + lVar1);
-        auVar3 = vshufps_avx(pauVar13[1],pauVar13[3],0x44);
-        auVar4 = vshufps_avx(pauVar13[1],pauVar13[3],0xee);
-        auVar5 = vshufps_avx(pauVar13[5],(undefined1  [16])g_vectorfConstants[5],0x44);
-        auVar6 = vshufps_avx(pauVar13[5],(undefined1  [16])g_vectorfConstants[5],0xee);
-        auVar14 = vshufps_avx(auVar4,auVar6,0xdd);
+        uVar8 = *(uint *)(*(longlong *)&this->m_nodeData + (ulonglong)node * 8);
+        pauVar12 = (undefined1 (*) [16])((ulonglong)node * 0x80 + lVar1);
+        auVar3 = vshufps_avx(pauVar12[1],pauVar12[3],0x44);
+        auVar4 = vshufps_avx(pauVar12[1],pauVar12[3],0xee);
+        auVar5 = vshufps_avx(pauVar12[5],(undefined1  [16])g_vectorfConstants[5],0x44);
+        auVar6 = vshufps_avx(pauVar12[5],(undefined1  [16])g_vectorfConstants[5],0xee);
+        auVar13 = vshufps_avx(auVar4,auVar6,0xdd);
         auVar4 = vshufps_avx(auVar4,auVar6,0x88);
-        auVar4 = vmaxps_avx(auVar4,auVar14);
+        auVar4 = vmaxps_avx(auVar4,auVar13);
         auVar6 = vshufps_avx(auVar3,auVar5,0x88);
         auVar3 = vshufps_avx(auVar3,auVar5,0xdd);
         auVar3 = vmaxps_avx(auVar6,auVar3);
-        auVar6 = vshufps_avx(*pauVar13,pauVar13[2],0xee);
-        auVar14 = vshufps_avx(*pauVar13,pauVar13[2],0x44);
+        auVar6 = vshufps_avx(*pauVar12,pauVar12[2],0xee);
+        auVar13 = vshufps_avx(*pauVar12,pauVar12[2],0x44);
         auVar5 = vmaxps_avx(auVar3,auVar4);
-        auVar3 = vshufps_avx(pauVar13[4],(undefined1  [16])g_vectorfConstants[5],0x44);
-        auVar4 = vshufps_avx(pauVar13[4],(undefined1  [16])g_vectorfConstants[5],0xee);
+        auVar3 = vshufps_avx(pauVar12[4],(undefined1  [16])g_vectorfConstants[5],0x44);
+        auVar4 = vshufps_avx(pauVar12[4],(undefined1  [16])g_vectorfConstants[5],0xee);
         auVar7 = vshufps_avx(auVar6,auVar4,0xdd);
         auVar4 = vshufps_avx(auVar6,auVar4,0x88);
         auVar4 = vminps_avx(auVar4,auVar7);
-        auVar6 = vshufps_avx(auVar14,auVar3,0x88);
-        auVar3 = vshufps_avx(auVar14,auVar3,0xdd);
+        auVar6 = vshufps_avx(auVar13,auVar3,0x88);
+        auVar3 = vshufps_avx(auVar13,auVar3,0xdd);
         auVar3 = vminps_avx(auVar6,auVar3);
         auVar6 = vminps_avx(auVar3,auVar4);
-        auVar4 = vcmpps_avx(auVar16,auVar5,2);
-        auVar3 = vcmpps_avx(auVar6,auVar15,2);
-        auVar14._0_4_ = auVar4._0_4_ & auVar3._0_4_;
-        auVar14._4_4_ = auVar4._4_4_ & auVar3._4_4_;
-        auVar14._8_4_ = auVar4._8_4_ & auVar3._8_4_;
-        auVar14._12_4_ = auVar4._12_4_ & auVar3._12_4_;
-        auVar4 = vpand_avx(auVar14,auVar2);
+        auVar4 = vcmpps_avx(auVar15,auVar5,2);
+        auVar3 = vcmpps_avx(auVar6,auVar14,2);
+        auVar13._0_4_ = auVar4._0_4_ & auVar3._0_4_;
+        auVar13._4_4_ = auVar4._4_4_ & auVar3._4_4_;
+        auVar13._8_4_ = auVar4._8_4_ & auVar3._8_4_;
+        auVar13._12_4_ = auVar4._12_4_ & auVar3._12_4_;
+        auVar4 = vpand_avx(auVar13,auVar2);
         if ((auVar2 & ~auVar4) == (undefined1  [16])0x0) break;
         local_a8 = auVar6._0_4_;
         local_98 = auVar5._0_4_;
-        uVar11 = (ulonglong)(uVar8 & 3);
-        uVar9 = uVar8 >> 2;
-        lVar12 = (ulonglong)uVar9 * 0x80 + lVar1;
-        *(undefined4 *)(lVar12 + uVar11 * 4) = local_a8;
+        uVar10 = (ulonglong)(uVar8 & 3);
+        node = uVar8 >> 2;
+        lVar11 = (ulonglong)node * 0x80 + lVar1;
+        *(undefined4 *)(lVar11 + uVar10 * 4) = local_a8;
         uStack_a4 = auVar6._4_4_;
-        *(undefined4 *)(lVar12 + 0x10 + uVar11 * 4) = local_98;
+        *(undefined4 *)(lVar11 + 0x10 + uVar10 * 4) = local_98;
         uStack_94 = auVar5._4_4_;
-        *(undefined4 *)(lVar12 + 0x20 + uVar11 * 4) = uStack_a4;
+        *(undefined4 *)(lVar11 + 0x20 + uVar10 * 4) = uStack_a4;
         uStack_a0 = auVar6._8_4_;
-        *(undefined4 *)(lVar12 + 0x30 + uVar11 * 4) = uStack_94;
+        *(undefined4 *)(lVar11 + 0x30 + uVar10 * 4) = uStack_94;
         uStack_90 = auVar5._8_4_;
-        *(undefined4 *)(lVar12 + 0x40 + uVar11 * 4) = uStack_a0;
-        *(undefined4 *)(lVar12 + 0x50 + uVar11 * 4) = uStack_90;
-      } while (1 < uVar9);
+        *(undefined4 *)(lVar11 + 0x40 + uVar10 * 4) = uStack_a0;
+        *(undefined4 *)(lVar11 + 0x50 + uVar10 * 4) = uStack_90;
+      } while (1 < node);
     }
   }
   *(undefined8 *)
    (*(longlong *)&this->m_leaves +
-   (longlong)(int)(param_1 % *(uint *)&(this->m_leaves).field_0x8) * 8) = 0xffffffff;
-  return uVar9;
+   (longlong)(int)(leafData % *(uint *)&(this->m_leaves).field_0x8) * 8) = 0xffffffff;
+  return node;
 }
 
 
 // 142DD6A30  contains  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/geometry/collide/datastructures/simdtree/hkcdsimdtreeoutofline.cpp:1139)
 
-bool __thiscall hkcdSimdTree::Dynamic::contains(Dynamic *this,uint param_1)
+bool __thiscall hkcdSimdTree::Dynamic::contains(Dynamic *this,uint leafData)
 
 {
-  return *(int *)(*(longlong *)&this->m_leaves + 4 + (longlong)(int)param_1 * 8) != 0;
+  return *(int *)(*(longlong *)&this->m_leaves + 4 + (longlong)(int)leafData * 8) != 0;
 }
 
 
@@ -8056,11 +8044,11 @@ void __thiscall hkcdSimdTree::Dynamic::clear(Dynamic *this)
 
 {
   longlong lVar1;
-  hkcdSimdTree *phVar2;
-  __m128 *p_Var3;
-  hkMemoryAllocator *phVar4;
-  uint uVar5;
-  uint uVar6;
+  hkcdSimdTree *array;
+  __m128 *p_Var2;
+  hkMemoryAllocator *mem;
+  uint uVar3;
+  uint numElem;
   
   lVar1 = *(longlong *)&this->m_tree->m_nodes;
   if (*(int *)(lVar1 + 0xe0) != 0) {
@@ -8075,31 +8063,31 @@ void __thiscall hkcdSimdTree::Dynamic::clear(Dynamic *this)
   if (*(int *)(lVar1 + 0xec) != 0) {
     clearBranch(this,*(int *)(lVar1 + 0xec));
   }
-  phVar2 = this->m_tree;
-  phVar4 = hkMemHeapAllocator();
-  uVar5 = *(uint *)&(phVar2->m_nodes).field_0xc & 0x3fffffff;
-  if (uVar5 < 2) {
-    uVar5 = uVar5 * 2;
-    if (0x3ffffffe < uVar5) {
-      uVar5 = 0x3ffffffe;
+  array = this->m_tree;
+  mem = hkMemHeapAllocator();
+  uVar3 = *(uint *)&(array->m_nodes).field_0xc & 0x3fffffff;
+  if (uVar3 < 2) {
+    uVar3 = uVar3 * 2;
+    if (0x3ffffffe < uVar3) {
+      uVar3 = 0x3ffffffe;
     }
-    uVar6 = 2;
-    if (2 < uVar5) {
-      uVar6 = uVar5;
+    numElem = 2;
+    if (2 < uVar3) {
+      numElem = uVar3;
     }
-    hkArrayUtil::_reserve(phVar4,phVar2,uVar6,0x80);
+    hkArrayUtil::_reserve(mem,array,numElem,0x80);
   }
-  *(undefined4 *)&(phVar2->m_nodes).field_0x8 = 2;
-  p_Var3 = *(__m128 **)&phVar2->m_nodes;
-  *p_Var3 = g_vectorfConstants[0x24];
-  p_Var3[2] = g_vectorfConstants[0x24];
-  p_Var3[4] = g_vectorfConstants[0x24];
-  p_Var3[1] = g_vectorfConstants[0x29];
-  p_Var3[3] = g_vectorfConstants[0x29];
-  p_Var3[5] = g_vectorfConstants[0x29];
-  p_Var3[6] = (__m128)0x0;
-  p_Var3[7].m128_i16[0] = 0;
-  lVar1 = *(longlong *)&phVar2->m_nodes;
+  *(undefined4 *)&(array->m_nodes).field_0x8 = 2;
+  p_Var2 = *(__m128 **)&array->m_nodes;
+  *p_Var2 = g_vectorfConstants[0x24];
+  p_Var2[2] = g_vectorfConstants[0x24];
+  p_Var2[4] = g_vectorfConstants[0x24];
+  p_Var2[1] = g_vectorfConstants[0x29];
+  p_Var2[3] = g_vectorfConstants[0x29];
+  p_Var2[5] = g_vectorfConstants[0x29];
+  p_Var2[6] = (__m128)0x0;
+  p_Var2[7].m128_i16[0] = 0;
+  lVar1 = *(longlong *)&array->m_nodes;
   *(__m128 *)(lVar1 + 0x80) = g_vectorfConstants[0x24];
   *(__m128 *)(lVar1 + 0xa0) = g_vectorfConstants[0x24];
   *(__m128 *)(lVar1 + 0xc0) = g_vectorfConstants[0x24];
@@ -8119,52 +8107,52 @@ void __thiscall hkcdSimdTree::Dynamic::clear(Dynamic *this)
 
 Node * __thiscall
 hkArray<hkcdSimdTree::Node,hkContainerHeapAllocator>::emplaceBack<hkcdSimdTree::Node_&>
-          (hkArray<hkcdSimdTree::Node,hkContainerHeapAllocator> *this,Node *param_1)
+          (hkArray<hkcdSimdTree::Node,hkContainerHeapAllocator> *this,Node *t1)
 
 {
   undefined8 uVar1;
-  hkMemoryAllocator *phVar2;
-  undefined8 *puVar3;
-  longlong lVar4;
-  uint uVar5;
+  hkMemoryAllocator *mem;
+  undefined8 *puVar2;
+  longlong lVar3;
+  uint uVar4;
   
-  phVar2 = hkMemHeapAllocator();
-  uVar5 = *(uint *)&this->field_0x8;
-  if (uVar5 == (*(uint *)&this->field_0xc & 0x3fffffff)) {
-    hkArrayUtil::_reserveMore(phVar2,this,0x80);
-    uVar5 = *(uint *)&this->field_0x8;
+  mem = hkMemHeapAllocator();
+  uVar4 = *(uint *)&this->field_0x8;
+  if (uVar4 == (*(uint *)&this->field_0xc & 0x3fffffff)) {
+    hkArrayUtil::_reserveMore(mem,this,0x80);
+    uVar4 = *(uint *)&this->field_0x8;
   }
-  lVar4 = *(longlong *)this;
-  puVar3 = (undefined8 *)((longlong)(int)uVar5 * 0x80 + lVar4);
-  if (puVar3 != (undefined8 *)0x0) {
-    uVar1 = *(undefined8 *)&param_1->field_0x8;
-    *puVar3 = *(undefined8 *)param_1;
-    puVar3[1] = uVar1;
-    uVar1 = *(undefined8 *)&param_1->field_0x18;
-    puVar3[2] = *(undefined8 *)&param_1->field_0x10;
-    puVar3[3] = uVar1;
-    uVar1 = *(undefined8 *)&param_1->field_0x28;
-    puVar3[4] = *(undefined8 *)&param_1->field_0x20;
-    puVar3[5] = uVar1;
-    uVar1 = *(undefined8 *)&param_1->field_0x38;
-    puVar3[6] = *(undefined8 *)&param_1->field_0x30;
-    puVar3[7] = uVar1;
-    uVar1 = *(undefined8 *)&param_1->field_0x48;
-    puVar3[8] = *(undefined8 *)&param_1->field_0x40;
-    puVar3[9] = uVar1;
-    uVar1 = *(undefined8 *)&param_1->field_0x58;
-    puVar3[10] = *(undefined8 *)&param_1->field_0x50;
-    puVar3[0xb] = uVar1;
-    *(uint *)(puVar3 + 0xc) = param_1->m_data[0];
-    *(uint *)((longlong)puVar3 + 100) = param_1->m_data[1];
-    *(uint *)(puVar3 + 0xd) = param_1->m_data[2];
-    *(uint *)((longlong)puVar3 + 0x6c) = param_1->m_data[3];
-    *(bool *)(puVar3 + 0xe) = param_1->m_isLeaf;
-    uVar5 = *(uint *)&this->field_0x8;
-    lVar4 = *(longlong *)this;
+  lVar3 = *(longlong *)this;
+  puVar2 = (undefined8 *)((longlong)(int)uVar4 * 0x80 + lVar3);
+  if (puVar2 != (undefined8 *)0x0) {
+    uVar1 = *(undefined8 *)&t1->field_0x8;
+    *puVar2 = *(undefined8 *)t1;
+    puVar2[1] = uVar1;
+    uVar1 = *(undefined8 *)&t1->field_0x18;
+    puVar2[2] = *(undefined8 *)&t1->field_0x10;
+    puVar2[3] = uVar1;
+    uVar1 = *(undefined8 *)&t1->field_0x28;
+    puVar2[4] = *(undefined8 *)&t1->field_0x20;
+    puVar2[5] = uVar1;
+    uVar1 = *(undefined8 *)&t1->field_0x38;
+    puVar2[6] = *(undefined8 *)&t1->field_0x30;
+    puVar2[7] = uVar1;
+    uVar1 = *(undefined8 *)&t1->field_0x48;
+    puVar2[8] = *(undefined8 *)&t1->field_0x40;
+    puVar2[9] = uVar1;
+    uVar1 = *(undefined8 *)&t1->field_0x58;
+    puVar2[10] = *(undefined8 *)&t1->field_0x50;
+    puVar2[0xb] = uVar1;
+    *(uint *)(puVar2 + 0xc) = t1->m_data[0];
+    *(uint *)((longlong)puVar2 + 100) = t1->m_data[1];
+    *(uint *)(puVar2 + 0xd) = t1->m_data[2];
+    *(uint *)((longlong)puVar2 + 0x6c) = t1->m_data[3];
+    *(bool *)(puVar2 + 0xe) = t1->m_isLeaf;
+    uVar4 = *(uint *)&this->field_0x8;
+    lVar3 = *(longlong *)this;
   }
-  *(uint *)&this->field_0x8 = uVar5 + 1;
-  return (Node *)((longlong)(int)uVar5 * 0x80 + lVar4);
+  *(uint *)&this->field_0x8 = uVar4 + 1;
+  return (Node *)((longlong)(int)uVar4 * 0x80 + lVar3);
 }
 
 
@@ -8172,38 +8160,38 @@ hkArray<hkcdSimdTree::Node,hkContainerHeapAllocator>::emplaceBack<hkcdSimdTree::
 
 hkVector4f * __thiscall
 hkArray<hkVector4f,hkContainerHeapAllocator>::emplaceBack<hkVector4f_&>
-          (hkArray<hkVector4f,hkContainerHeapAllocator> *this,hkVector4f *param_1)
+          (hkArray<hkVector4f,hkContainerHeapAllocator> *this,hkVector4f *t1)
 
 {
   ulong64 uVar1;
-  hkMemoryAllocator *phVar2;
-  ulong64 *puVar3;
-  uint uVar4;
-  longlong lVar5;
+  hkMemoryAllocator *mem;
+  ulong64 *puVar2;
+  uint uVar3;
+  longlong lVar4;
   
-  phVar2 = hkMemHeapAllocator();
-  uVar4 = *(uint *)&this->field_0x8;
-  if (uVar4 == (*(uint *)&this->field_0xc & 0x3fffffff)) {
-    hkArrayUtil::_reserveMore(phVar2,this,0x10);
-    uVar4 = *(uint *)&this->field_0x8;
+  mem = hkMemHeapAllocator();
+  uVar3 = *(uint *)&this->field_0x8;
+  if (uVar3 == (*(uint *)&this->field_0xc & 0x3fffffff)) {
+    hkArrayUtil::_reserveMore(mem,this,0x10);
+    uVar3 = *(uint *)&this->field_0x8;
   }
-  lVar5 = *(longlong *)this;
-  puVar3 = (ulong64 *)((longlong)(int)uVar4 * 0x10 + lVar5);
-  if (puVar3 != (ulong64 *)0x0) {
-    uVar1 = (param_1->m_quad).m128_u64[1];
-    *puVar3 = (param_1->m_quad).m128_u64[0];
-    puVar3[1] = uVar1;
-    uVar4 = *(uint *)&this->field_0x8;
-    lVar5 = *(longlong *)this;
+  lVar4 = *(longlong *)this;
+  puVar2 = (ulong64 *)((longlong)(int)uVar3 * 0x10 + lVar4);
+  if (puVar2 != (ulong64 *)0x0) {
+    uVar1 = (t1->m_quad).m128_u64[1];
+    *puVar2 = (t1->m_quad).m128_u64[0];
+    puVar2[1] = uVar1;
+    uVar3 = *(uint *)&this->field_0x8;
+    lVar4 = *(longlong *)this;
   }
-  *(uint *)&this->field_0x8 = uVar4 + 1;
-  return (hkVector4f *)((longlong)(int)uVar4 * 0x10 + lVar5);
+  *(uint *)&this->field_0x8 = uVar3 + 1;
+  return (hkVector4f *)((longlong)(int)uVar3 * 0x10 + lVar4);
 }
 
 
 // 142DD68F0  clearBranch  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/geometry/collide/datastructures/simdtree/hkcdsimdtreeoutofline.cpp:1164)
 
-void __thiscall hkcdSimdTree::Dynamic::clearBranch(Dynamic *this,int param_1)
+void __thiscall hkcdSimdTree::Dynamic::clearBranch(Dynamic *this,int root)
 
 {
   char cVar1;
@@ -8211,7 +8199,7 @@ void __thiscall hkcdSimdTree::Dynamic::clearBranch(Dynamic *this,int param_1)
   longlong lVar3;
   longlong lVar4;
   
-  lVar4 = (longlong)param_1 * 0x80 + *(longlong *)&this->m_tree->m_nodes;
+  lVar4 = (longlong)root * 0x80 + *(longlong *)&this->m_tree->m_nodes;
   cVar1 = *(char *)(lVar4 + 0x70);
   while( true ) {
     if (cVar1 != '\0') {
@@ -8260,7 +8248,7 @@ void __thiscall hkcdSimdTree::Dynamic::clearBranch(Dynamic *this,int param_1)
 
 // 142DDA1A0  setDirty  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/geometry/collide/datastructures/simdtree/hkcdsimdtreeoutofline.cpp:1189)
 
-void __thiscall hkcdSimdTree::Dynamic::setDirty(Dynamic *this,int param_1)
+void __thiscall hkcdSimdTree::Dynamic::setDirty(Dynamic *this,int node)
 
 {
   longlong lVar1;
@@ -8268,10 +8256,10 @@ void __thiscall hkcdSimdTree::Dynamic::setDirty(Dynamic *this,int param_1)
   
   lVar1 = *(longlong *)&this->m_nodeData;
   do {
-    lVar2 = (longlong)param_1;
-    param_1 = *(uint *)(lVar1 + lVar2 * 8) >> 2;
+    lVar2 = (longlong)node;
+    node = *(uint *)(lVar1 + lVar2 * 8) >> 2;
     *(undefined4 *)(lVar1 + 4 + lVar2 * 8) = 1;
-  } while (param_1 != 0);
+  } while (node != 0);
   return;
 }
 

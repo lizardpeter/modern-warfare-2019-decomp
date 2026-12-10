@@ -39,7 +39,7 @@ void __thiscall bdFeatureBanInfo::~bdFeatureBanInfo(bdFeatureBanInfo *this)
 // 1436A11F0  deserialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdfeatureban/bdfeaturebaninfo.cpp:24)
 
 bool __thiscall
-bdFeatureBanInfo::deserialize(bdFeatureBanInfo *this,bdReference<bdByteBuffer> param_1)
+bdFeatureBanInfo::deserialize(bdFeatureBanInfo *this,bdReference<bdByteBuffer> buffer)
 
 {
   int *piVar1;
@@ -50,10 +50,10 @@ bdFeatureBanInfo::deserialize(bdFeatureBanInfo *this,bdReference<bdByteBuffer> p
   undefined8 uVar5;
   
   uVar5 = 0xfffffffffffffffe;
-  bVar4 = bdByteBuffer::readUInt64((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->m_category);
+  bVar4 = bdByteBuffer::readUInt64((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_category);
   if (bVar4) {
     bVar4 = bdByteBuffer::readUInt32
-                      ((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->m_secondsRemaining);
+                      ((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_secondsRemaining);
     if (bVar4) {
       bVar4 = true;
       goto LAB_1436a1234;
@@ -61,18 +61,18 @@ bdFeatureBanInfo::deserialize(bdFeatureBanInfo *this,bdReference<bdByteBuffer> p
   }
   bVar4 = false;
 LAB_1436a1234:
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((buffer.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((buffer.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(buffer.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1,(undefined8 *)*puVar3,in_R9,uVar5);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (buffer.m_ptr)->_padding_ = 0;
     }
   }
   return bVar4;

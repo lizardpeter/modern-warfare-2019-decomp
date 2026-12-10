@@ -23,15 +23,15 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-MinimapOptions * __cdecl LUIElement_Minimap_GetMinimapData(LUIElement *param_1,lua_State *param_2)
+MinimapOptions * __cdecl LUIElement_Minimap_GetMinimapData(LUIElement *element,lua_State *luaVM)
 
 {
-  if (param_1->customElementData == (void *)0x0) {
+  if (element->customElementData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x57,
                        ASSERT_TYPE_ASSERT,"(element->customElementData != 0)","%s");
   }
-  return param_1->customElementData;
+  return element->customElementData;
 }
 
 
@@ -69,8 +69,8 @@ MinimapOptions * __cdecl LUIElement_Minimap_GetMinimapData(LUIElement *param_1,l
 
 void __cdecl
 LUIElement_Minimap_Render
-          (LocalClientNum_t param_1,LUIElement *param_2,LUIElement *param_3,float param_4,
-          float param_5,float param_6,float param_7,lua_State *param_8)
+          (LocalClientNum_t localClientNum,LUIElement *element,LUIElement *root,float alpha,
+          float red,float green,float blue,lua_State *luaVM)
 
 {
   CgCompassSystemSP *this;
@@ -88,7 +88,7 @@ LUIElement_Minimap_Render
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_158;
-  if ((uint)cg_t::ms_allocatedCount <= param_1) {
+  if ((uint)cg_t::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_globals.h",0x48e,
                        ASSERT_TYPE_ASSERT,
@@ -96,7 +96,7 @@ LUIElement_Minimap_Render
                        "localClientNum doesn\'t index cg_t::ms_allocatedCount\n\t%i not in [0, %i)")
     ;
   }
-  if (cg_t::ms_cgArray[(int)param_1] == (cg_t *)0x0) {
+  if (cg_t::ms_cgArray[(int)localClientNum] == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_globals.h",0x48f,
                        ASSERT_TYPE_ASSERT,"(cg_t::ms_cgArray[localClientNum])",
@@ -110,12 +110,12 @@ LUIElement_Minimap_Render
                        "%s\n\tTrying to access client globals for localClientNum %d but the client global type is not known\n"
                       );
   }
-  if (cg_t::ms_cgArray[(int)param_1]->nextSnap != (snapshot_t *)0x0) {
+  if (cg_t::ms_cgArray[(int)localClientNum]->nextSnap != (snapshot_t *)0x0) {
     local_88._0_12_ = ZEXT812(0);
     local_88.h = 0;
     local_88.horzAlign = '\x05';
     local_88.vertAlign = '\x05';
-    LUIElement_GetCommonParams(param_1,param_2,&local_a0,&local_70);
+    LUIElement_GetCommonParams(localClientNum,element,&local_a0,&local_70);
     fVar4 = 0.0;
     if (local_a0.w <= 0.0) {
       return;
@@ -124,10 +124,10 @@ LUIElement_Minimap_Render
       return;
     }
     Sys_ProfBeginNamedEvent(0xffee82ee,"LUIElement_Minimap_Render");
-    local_c0.v[0] = param_5;
-    local_c0.v[1] = param_6;
-    local_c0.v[2] = param_7;
-    local_c0.v[3] = param_4;
+    local_c0.v[0] = red;
+    local_c0.v[1] = green;
+    local_c0.v[2] = blue;
+    local_c0.v[3] = alpha;
     if (cg_t::ms_allocatedType == GLOB_TYPE_SP) {
       if (CgCompassSystem::ms_allocatedType != SP) {
                     /* WARNING: Subroutine does not return */
@@ -137,24 +137,24 @@ LUIElement_Minimap_Render
                            "%s\n\tTrying to access the compass system for localClientNum %d but the compass system type does not match-> System Type:%d  Allocated Type:%d\n"
                           );
       }
-      if ((uint)CgCompassSystem::ms_allocatedCount <= param_1) {
+      if ((uint)CgCompassSystem::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_compass.h",0x24b,
                            ASSERT_TYPE_ASSERT,
                            "(unsigned)( localClientNum ) < (unsigned)( ms_allocatedCount )",
                            "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)");
       }
-      if (CgCompassSystem::ms_compassSystemArray[(int)param_1] == (CgCompassSystem *)0x0) {
+      if (CgCompassSystem::ms_compassSystemArray[(int)localClientNum] == (CgCompassSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_compass.h",0x24c,
                            ASSERT_TYPE_ASSERT,"(ms_compassSystemArray[localClientNum])",
                            "%s\n\tTrying to access unallocated compass system for localClientNum %d\n"
                           );
       }
-      this = (CgCompassSystemSP *)CgCompassSystem::ms_compassSystemArray[(int)param_1];
+      this = (CgCompassSystemSP *)CgCompassSystem::ms_compassSystemArray[(int)localClientNum];
       CgCompassSystem::SetCurrentCompassDisplayType((CgCompassSystem *)this,COMPASS_DISPLAY_MINIMAP)
       ;
-      pMVar3 = LUIElement_Minimap_GetMinimapData(param_2,param_8);
+      pMVar3 = LUIElement_Minimap_GetMinimapData(element,luaVM);
       if (pMVar3->drawMap != false) {
         local_b0.v[0] = local_c0.v[0];
         local_b0.v[1] = local_c0.v[1];
@@ -163,21 +163,21 @@ LUIElement_Minimap_Render
         CgCompassSystem::DrawPlayerMap
                   ((CgCompassSystem *)this,pMVar3->compassType,pMVar3->cropPartialMap,&local_88,
                    &local_a0,(Material *)0x0,&local_b0,pMVar3->mapMask,pMVar3->mapOverlay,
-                   pMVar3->mapRotOverlay,param_2,param_8);
+                   pMVar3->mapRotOverlay,element,luaVM);
       }
       if (pMVar3->drawPlayer != false) {
         CgCompassSystem::DrawPlayer
                   ((CgCompassSystem *)this,pMVar3->compassType,pMVar3->cropPartialMap,
                    pMVar3->largeMap,false,(GfxImage *)0x0,&local_88,&local_a0,pMVar3->boundsRadius,
-                   &local_c0,&local_c0,&local_c0,&local_c0,&local_c0,fVar4,param_2,param_8);
+                   &local_c0,&local_c0,&local_c0,&local_c0,&local_c0,fVar4,element,luaVM);
       }
       CgCompassSystemSP::DrawEnemies
                 (this,pMVar3->compassType,pMVar3->cropPartialMap,&local_88,&local_a0,
-                 pMVar3->boundsRadius,&local_c0,param_2,param_8);
+                 pMVar3->boundsRadius,&local_c0,element,luaVM);
     }
     else {
-      this_00 = CgCompassSystemMP::GetCompassSystemMP(param_1);
-      pMVar3 = LUIElement_Minimap_GetMinimapData(param_2,param_8);
+      this_00 = CgCompassSystemMP::GetCompassSystemMP(localClientNum);
+      pMVar3 = LUIElement_Minimap_GetMinimapData(element,luaVM);
       CgCompassSystem::SetCurrentCompassType((CgCompassSystem *)this_00,pMVar3->compassType);
       CgCompassSystem::SetMinimapStyle((CgCompassSystem *)this_00,pMVar3->minimapStyle);
       CgCompassSystem::SetMinimapRotationEnabled
@@ -199,7 +199,7 @@ LUIElement_Minimap_Render
         (**(code **)(this_00->_padding_ + 0x88))(this_00,pMVar3,&local_88,&local_a0);
       }
       if ((pMVar3->drawCursor != false) &&
-         ((bVar1 = CL_Input_IsGamepadEnabled(param_1), bVar1 ||
+         ((bVar1 = CL_Input_IsGamepadEnabled(localClientNum), bVar1 ||
           (CVar2 = CgCompassSystem::GetCurrentCompassType((CgCompassSystem *)this_00),
           CVar2 != COMPASS_TYPE_TACMAP)))) {
         Sys_ProfBeginNamedEvent(0xff0000ff,"DrawCursorLayer");
@@ -243,28 +243,28 @@ LUIElement_Minimap_Render
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
 MinimapOptions * __cdecl
-LUI_LUIElement_AllocateCustomElementData<MinimapOptions>(LUIElement *param_1,lua_State *param_2)
+LUI_LUIElement_AllocateCustomElementData<MinimapOptions>(LUIElement *element,lua_State *luaVM)
 
 {
   bool bVar1;
   MinimapOptions *_Dst;
   
-  bVar1 = LUI_ElementHasWeakTableEntry(param_1,param_2);
+  bVar1 = LUI_ElementHasWeakTableEntry(element,luaVM);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x30,
                        ASSERT_TYPE_ASSERT,"(LUI_ElementHasWeakTableEntry( element, luaVM ))","%s");
   }
-  LUI_PutElementOnTopOfStack(param_1,param_2);
-  _Dst = lua_newuserdata(param_2,0x58);
-  lua_setfield(param_2,-2,"_customElementData");
-  lua_settop(param_2,-2);
-  if (param_1->customElementData != (void *)0x0) {
+  LUI_PutElementOnTopOfStack(element,luaVM);
+  _Dst = lua_newuserdata(luaVM,0x58);
+  lua_setfield(luaVM,-2,"_customElementData");
+  lua_settop(luaVM,-2);
+  if (element->customElementData != (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x36,
                        ASSERT_TYPE_ASSERT,"(element->customElementData == 0)","%s");
   }
-  param_1->customElementData = _Dst;
+  element->customElementData = _Dst;
   memset(_Dst,0,0x58);
   return _Dst;
 }
@@ -280,15 +280,15 @@ LUI_LUIElement_AllocateCustomElementData<MinimapOptions>(LUIElement *param_1,lua
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
 MinimapOptions * __cdecl
-LUI_LUIElement_RetrieveCustomElementData<MinimapOptions>(LUIElement *param_1,lua_State *param_2)
+LUI_LUIElement_RetrieveCustomElementData<MinimapOptions>(LUIElement *element,lua_State *luaVM)
 
 {
-  if (param_1->customElementData == (void *)0x0) {
+  if (element->customElementData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x57,
                        ASSERT_TYPE_ASSERT,"(element->customElementData != 0)","%s");
   }
-  return param_1->customElementData;
+  return element->customElementData;
 }
 
 
@@ -297,7 +297,8 @@ LUI_LUIElement_RetrieveCustomElementData<MinimapOptions>(LUIElement *param_1,lua
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl LUIElement_Minimap_InitCircularMapOptions(lua_State *param_1,MinimapOptions *param_2)
+void __cdecl
+LUIElement_Minimap_InitCircularMapOptions(lua_State *luaVM,MinimapOptions *minimapOptions)
 
 {
   undefined1 auVar1 [16];
@@ -309,40 +310,40 @@ void __cdecl LUIElement_Minimap_InitCircularMapOptions(lua_State *param_1,Minima
   undefined1 extraout_var [12];
   undefined1 auVar7 [16];
   
-  lua_getfield(param_1,2,"mapMask");
-  iVar2 = lua_isstring(param_1,-1);
+  lua_getfield(luaVM,2,"mapMask");
+  iVar2 = lua_isstring(luaVM,-1);
   pGVar5 = (GfxImage *)0x0;
   pGVar4 = pGVar5;
   if (iVar2 != 0) {
-    pcVar3 = lua_tolstring(param_1,-1,(ulong64 *)0x0);
+    pcVar3 = lua_tolstring(luaVM,-1,(ulong64 *)0x0);
     pGVar4 = Image_Register(pcVar3,IMAGE_TRACK_UI);
   }
-  param_2->mapMask = pGVar4;
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"mapOverlay");
-  iVar2 = lua_isstring(param_1,-1);
+  minimapOptions->mapMask = pGVar4;
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"mapOverlay");
+  iVar2 = lua_isstring(luaVM,-1);
   pGVar4 = pGVar5;
   if (iVar2 != 0) {
-    pcVar3 = lua_tolstring(param_1,-1,(ulong64 *)0x0);
+    pcVar3 = lua_tolstring(luaVM,-1,(ulong64 *)0x0);
     pGVar4 = Image_Register(pcVar3,IMAGE_TRACK_UI);
   }
-  param_2->mapOverlay = pGVar4;
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"mapRotOverlay");
-  iVar2 = lua_isstring(param_1,-1);
+  minimapOptions->mapOverlay = pGVar4;
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"mapRotOverlay");
+  iVar2 = lua_isstring(luaVM,-1);
   if (iVar2 != 0) {
-    pcVar3 = lua_tolstring(param_1,-1,(ulong64 *)0x0);
+    pcVar3 = lua_tolstring(luaVM,-1,(ulong64 *)0x0);
     pGVar5 = Image_Register(pcVar3,IMAGE_TRACK_UI);
   }
-  param_2->mapRotOverlay = pGVar5;
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"boundsRadius");
-  iVar2 = lua_isnumber(param_1,-1);
+  minimapOptions->mapRotOverlay = pGVar5;
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"boundsRadius");
+  iVar2 = lua_isnumber(luaVM,-1);
   if (iVar2 == 0) {
     fVar6 = 0.0;
   }
   else {
-    fVar6 = lui_tonumber32(param_1,-1);
+    fVar6 = lui_tonumber32(luaVM,-1);
     auVar7._0_12_ = ZEXT812(0);
     auVar7._12_4_ = 0;
     auVar1._4_12_ = extraout_var;
@@ -350,8 +351,8 @@ void __cdecl LUIElement_Minimap_InitCircularMapOptions(lua_State *param_1,Minima
     auVar1 = vmaxss_avx(auVar1,auVar7);
     fVar6 = auVar1._0_4_;
   }
-  param_2->boundsRadius = fVar6;
-  lua_settop(param_1,-2);
+  minimapOptions->boundsRadius = fVar6;
+  lua_settop(luaVM,-2);
   return;
 }
 
@@ -371,18 +372,18 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUIElement_SetupMinimap__(void)
 
 // 1425E5C20  LUI_LuaCall_LUIElement_SetupMinimap  (lui/lui_customelement_minimap.cpp:206)
 
-int __cdecl LUI_LuaCall_LUIElement_SetupMinimap(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIElement_SetupMinimap(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUI_LuaCall_LUIElement_SetupMinimap_impl(param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUI_LuaCall_LUIElement_SetupMinimap_impl(luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -399,7 +400,7 @@ int __cdecl LUI_LuaCall_LUIElement_SetupMinimap(lua_State *param_1)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_LUIElement_SetupMinimap_impl(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIElement_SetupMinimap_impl(lua_State *luaVM)
 
 {
   bool bVar1;
@@ -407,191 +408,191 @@ int __cdecl LUI_LuaCall_LUIElement_SetupMinimap_impl(lua_State *param_1)
   CompassType CVar3;
   MinimapStyle MVar4;
   TacMapCursorStyle TVar5;
-  LUIElement *pLVar6;
-  MinimapOptions *_Dst;
-  float fVar7;
-  float fVar8;
-  undefined1 auVar9 [64];
+  LUIElement *element;
+  MinimapOptions *minimapOptions;
+  float val;
+  float fVar6;
+  undefined1 auVar7 [64];
   
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 != 2) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  iVar2 = lua_isuserdata(param_1,1);
+  iVar2 = lua_isuserdata(luaVM,1);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  iVar2 = lua_type(param_1,2);
+  iVar2 = lua_type(luaVM,2);
   if (iVar2 != 5) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  pLVar6 = LUI_ToElement(param_1,1);
-  pLVar6->usageFlags = pLVar6->usageFlags | DISABLE_QUADCACHE;
-  pLVar6->renderFunction = LUIElement_Minimap_Render;
-  bVar1 = LUI_ElementHasWeakTableEntry(pLVar6,param_1);
+  element = LUI_ToElement(luaVM,1);
+  element->usageFlags = element->usageFlags | DISABLE_QUADCACHE;
+  element->renderFunction = LUIElement_Minimap_Render;
+  bVar1 = LUI_ElementHasWeakTableEntry(element,luaVM);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x30,
                        ASSERT_TYPE_ASSERT,"(LUI_ElementHasWeakTableEntry( element, luaVM ))","%s");
   }
-  LUI_PutElementOnTopOfStack(pLVar6,param_1);
-  _Dst = lua_newuserdata(param_1,0x58);
-  lua_setfield(param_1,-2,"_customElementData");
-  lua_settop(param_1,-2);
-  if (pLVar6->customElementData != (void *)0x0) {
+  LUI_PutElementOnTopOfStack(element,luaVM);
+  minimapOptions = lua_newuserdata(luaVM,0x58);
+  lua_setfield(luaVM,-2,"_customElementData");
+  lua_settop(luaVM,-2);
+  if (element->customElementData != (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x36,
                        ASSERT_TYPE_ASSERT,"(element->customElementData == 0)","%s");
   }
-  pLVar6->customElementData = _Dst;
-  memset(_Dst,0,0x58);
-  lua_getfield(param_1,2,"compassType");
-  iVar2 = lua_isnumber(param_1,-1);
+  element->customElementData = minimapOptions;
+  memset(minimapOptions,0,0x58);
+  lua_getfield(luaVM,2,"compassType");
+  iVar2 = lua_isnumber(luaVM,-1);
   if (iVar2 == 0) {
     CVar3 = COMPASS_TYPE_PARTIAL;
   }
   else {
-    CVar3 = lui_tointeger32(param_1,-1);
+    CVar3 = lui_tointeger32(luaVM,-1);
   }
-  _Dst->compassType = CVar3;
-  lua_settop(param_1,-2);
-  if (COMPASS_TYPE_TACMAP < _Dst->compassType) {
+  minimapOptions->compassType = CVar3;
+  lua_settop(luaVM,-2);
+  if (COMPASS_TYPE_TACMAP < minimapOptions->compassType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_minimap.cpp",
                        0xe5,ASSERT_TYPE_ASSERT,
                        "(minimapOptions->compassType == CompassType::COMPASS_TYPE_PARTIAL || minimapOptions->compassType == CompassType::COMPASS_TYPE_FULL || minimapOptions->compassType == CompassType::COMPASS_TYPE_TACMAP)"
                        ,"%s");
   }
-  lua_getfield(param_1,2,"minimapStyle");
-  iVar2 = lua_isnumber(param_1,-1);
+  lua_getfield(luaVM,2,"minimapStyle");
+  iVar2 = lua_isnumber(luaVM,-1);
   if (iVar2 == 0) {
     MVar4 = MINIMAP_STYLE_CIRCLE;
   }
   else {
-    MVar4 = lui_tointeger32(param_1,-1);
+    MVar4 = lui_tointeger32(luaVM,-1);
   }
-  _Dst->minimapStyle = MVar4;
-  lua_settop(param_1,-2);
-  if (MINIMAP_STYLE_SQUARE < _Dst->minimapStyle) {
+  minimapOptions->minimapStyle = MVar4;
+  lua_settop(luaVM,-2);
+  if (MINIMAP_STYLE_SQUARE < minimapOptions->minimapStyle) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_minimap.cpp",
                        0xf2,ASSERT_TYPE_ASSERT,
                        "(minimapOptions->minimapStyle == MinimapStyle::MINIMAP_STYLE_CIRCLE || minimapOptions->minimapStyle == MinimapStyle::MINIMAP_STYLE_SQUARE)"
                        ,"%s");
   }
-  lua_getfield(param_1,2,"minimapRotationEnabled");
-  iVar2 = lua_type(param_1,-1);
+  lua_getfield(luaVM,2,"minimapRotationEnabled");
+  iVar2 = lua_type(luaVM,-1);
   if (iVar2 == 1) {
-    iVar2 = lua_toboolean(param_1,-1);
+    iVar2 = lua_toboolean(luaVM,-1);
     bVar1 = 0 < iVar2;
   }
   else {
     bVar1 = true;
   }
-  _Dst->minimapRotationEnabled = bVar1;
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"drawMap");
-  iVar2 = lua_type(param_1,-1);
+  minimapOptions->minimapRotationEnabled = bVar1;
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"drawMap");
+  iVar2 = lua_type(luaVM,-1);
   if (iVar2 == 1) {
-    iVar2 = lua_toboolean(param_1,-1);
+    iVar2 = lua_toboolean(luaVM,-1);
     bVar1 = 0 < iVar2;
   }
   else {
     bVar1 = true;
   }
-  _Dst->drawMap = bVar1;
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"drawPlayer");
-  iVar2 = lua_type(param_1,-1);
+  minimapOptions->drawMap = bVar1;
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"drawPlayer");
+  iVar2 = lua_type(luaVM,-1);
   if (iVar2 == 1) {
-    iVar2 = lua_toboolean(param_1,-1);
+    iVar2 = lua_toboolean(luaVM,-1);
     bVar1 = 0 < iVar2;
   }
   else {
     bVar1 = true;
   }
-  _Dst->drawPlayer = bVar1;
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"drawOthers");
-  iVar2 = lua_type(param_1,-1);
+  minimapOptions->drawPlayer = bVar1;
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"drawOthers");
+  iVar2 = lua_type(luaVM,-1);
   if (iVar2 == 1) {
-    iVar2 = lua_toboolean(param_1,-1);
+    iVar2 = lua_toboolean(luaVM,-1);
     bVar1 = 0 < iVar2;
   }
   else {
     bVar1 = true;
   }
-  _Dst->drawOthers = bVar1;
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"drawItems");
-  iVar2 = lua_type(param_1,-1);
+  minimapOptions->drawOthers = bVar1;
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"drawItems");
+  iVar2 = lua_type(luaVM,-1);
   if (iVar2 == 1) {
-    iVar2 = lua_toboolean(param_1,-1);
+    iVar2 = lua_toboolean(luaVM,-1);
     bVar1 = 0 < iVar2;
   }
   else {
     bVar1 = true;
   }
-  _Dst->drawItems = bVar1;
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"drawLocationSelectionCursor");
-  iVar2 = lua_type(param_1,-1);
+  minimapOptions->drawItems = bVar1;
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"drawLocationSelectionCursor");
+  iVar2 = lua_type(luaVM,-1);
   if (iVar2 == 1) {
-    iVar2 = lua_toboolean(param_1,-1);
+    iVar2 = lua_toboolean(luaVM,-1);
     bVar1 = 0 < iVar2;
   }
   else {
     bVar1 = false;
   }
-  _Dst->drawCursor = bVar1;
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"mapAlpha");
-  iVar2 = lua_isnumber(param_1,-1);
-  auVar9 = ZEXT464(0x3f800000);
-  fVar8 = 1.0;
+  minimapOptions->drawCursor = bVar1;
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"mapAlpha");
+  iVar2 = lua_isnumber(luaVM,-1);
+  auVar7 = ZEXT464(0x3f800000);
+  fVar6 = 1.0;
   if (iVar2 == 0) {
-    fVar7 = 1.0;
+    val = 1.0;
   }
   else {
-    fVar7 = lui_tonumber32(param_1,-1);
-    fVar8 = auVar9._0_4_;
+    val = lui_tonumber32(luaVM,-1);
+    fVar6 = auVar7._0_4_;
   }
-  _Dst->mapAlpha = fVar7;
-  fVar8 = I_fclamp(fVar7,0.0,fVar8);
-  _Dst->mapAlpha = fVar8;
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"cropPartialMap");
-  iVar2 = lua_type(param_1,-1);
+  minimapOptions->mapAlpha = val;
+  fVar6 = I_fclamp(val,0.0,fVar6);
+  minimapOptions->mapAlpha = fVar6;
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"cropPartialMap");
+  iVar2 = lua_type(luaVM,-1);
   if (iVar2 == 1) {
-    iVar2 = lua_toboolean(param_1,-1);
+    iVar2 = lua_toboolean(luaVM,-1);
     bVar1 = 0 < iVar2;
   }
   else {
     bVar1 = false;
   }
-  _Dst->cropPartialMap = bVar1;
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"largeMap");
-  iVar2 = lua_type(param_1,-1);
+  minimapOptions->cropPartialMap = bVar1;
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"largeMap");
+  iVar2 = lua_type(luaVM,-1);
   if (iVar2 == 1) {
-    iVar2 = lua_toboolean(param_1,-1);
+    iVar2 = lua_toboolean(luaVM,-1);
     bVar1 = 0 < iVar2;
   }
   else {
     bVar1 = false;
   }
-  _Dst->largeMap = bVar1;
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"cursorStyle");
-  iVar2 = lua_isnumber(param_1,-1);
+  minimapOptions->largeMap = bVar1;
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"cursorStyle");
+  iVar2 = lua_isnumber(luaVM,-1);
   if (iVar2 == 0) {
     TVar5 = TAC_MAP_CURSOR_STYLE_1;
   }
   else {
-    TVar5 = lui_tointeger32(param_1,-1);
+    TVar5 = lui_tointeger32(luaVM,-1);
     if (TAC_MAP_CURSOR_STYLE_2 < TVar5) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_minimap.cpp",
@@ -602,44 +603,44 @@ int __cdecl LUI_LuaCall_LUIElement_SetupMinimap_impl(lua_State *param_1)
                         );
     }
   }
-  _Dst->cursorStyle = TVar5;
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"drawPlayerPingCircle");
-  iVar2 = lua_type(param_1,-1);
+  minimapOptions->cursorStyle = TVar5;
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"drawPlayerPingCircle");
+  iVar2 = lua_type(luaVM,-1);
   if (iVar2 == 1) {
-    iVar2 = lua_toboolean(param_1,-1);
+    iVar2 = lua_toboolean(luaVM,-1);
     bVar1 = 0 < iVar2;
   }
   else {
     bVar1 = false;
   }
-  _Dst->drawPlayerPingCircle = bVar1;
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"retainZoomLevel");
-  iVar2 = lua_type(param_1,-1);
+  minimapOptions->drawPlayerPingCircle = bVar1;
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"retainZoomLevel");
+  iVar2 = lua_type(luaVM,-1);
   if (iVar2 == 1) {
-    iVar2 = lua_toboolean(param_1,-1);
+    iVar2 = lua_toboolean(luaVM,-1);
     bVar1 = 0 < iVar2;
   }
   else {
     bVar1 = false;
   }
-  _Dst->retainZoomLevel = bVar1;
-  _Dst->zoomLevel = 1.0;
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"drawRadarSweep");
-  iVar2 = lua_type(param_1,-1);
+  minimapOptions->retainZoomLevel = bVar1;
+  minimapOptions->zoomLevel = 1.0;
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"drawRadarSweep");
+  iVar2 = lua_type(luaVM,-1);
   if (iVar2 == 1) {
-    iVar2 = lua_toboolean(param_1,-1);
+    iVar2 = lua_toboolean(luaVM,-1);
     bVar1 = 0 < iVar2;
   }
   else {
     bVar1 = true;
   }
-  _Dst->drawRadarSweep = bVar1;
-  lua_settop(param_1,-2);
-  LUIElement_Minimap_InitCircularMapOptions(param_1,_Dst);
-  (_Dst->filters).array[0] = 0;
+  minimapOptions->drawRadarSweep = bVar1;
+  lua_settop(luaVM,-2);
+  LUIElement_Minimap_InitCircularMapOptions(luaVM,minimapOptions);
+  (minimapOptions->filters).array[0] = 0;
   return 0;
 }
 
@@ -659,18 +660,18 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUIElement_ChangeMinimapOptions__
 
 // 1425E4B00  LUI_LuaCall_LUIElement_ChangeMinimapOptions  (lui/lui_customelement_minimap.cpp:411)
 
-int __cdecl LUI_LuaCall_LUIElement_ChangeMinimapOptions(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIElement_ChangeMinimapOptions(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUI_LuaCall_LUIElement_ChangeMinimapOptions_impl(param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUI_LuaCall_LUIElement_ChangeMinimapOptions_impl(luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -687,141 +688,141 @@ int __cdecl LUI_LuaCall_LUIElement_ChangeMinimapOptions(lua_State *param_1)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_LUIElement_ChangeMinimapOptions_impl(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIElement_ChangeMinimapOptions_impl(lua_State *luaVM)
 
 {
-  MinimapOptions *pMVar1;
-  int iVar2;
-  CompassType CVar3;
-  MinimapStyle MVar4;
-  TacMapCursorStyle TVar5;
-  LUIElement *pLVar6;
-  float fVar7;
+  MinimapOptions *minimapOptions;
+  int iVar1;
+  CompassType CVar2;
+  MinimapStyle MVar3;
+  TacMapCursorStyle TVar4;
+  LUIElement *pLVar5;
+  float fVar6;
   
-  iVar2 = lua_gettop(param_1);
-  if (iVar2 != 2) {
+  iVar1 = lua_gettop(luaVM);
+  if (iVar1 != 2) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  iVar2 = lua_isuserdata(param_1,1);
-  if (iVar2 == 0) {
+  iVar1 = lua_isuserdata(luaVM,1);
+  if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  iVar2 = lua_type(param_1,2);
-  if (iVar2 != 5) {
+  iVar1 = lua_type(luaVM,2);
+  if (iVar1 != 5) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  pLVar6 = LUI_ToElement(param_1,1);
-  if (pLVar6->customElementData == (void *)0x0) {
+  pLVar5 = LUI_ToElement(luaVM,1);
+  if (pLVar5->customElementData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x57,
                        ASSERT_TYPE_ASSERT,"(element->customElementData != 0)","%s");
   }
-  pMVar1 = pLVar6->customElementData;
-  if (pMVar1 == (MinimapOptions *)0x0) {
+  minimapOptions = pLVar5->customElementData;
+  if (minimapOptions == (MinimapOptions *)0x0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"Trying to access an invalid/uninitialized Minimap element");
+    luaL_error(luaVM,"Trying to access an invalid/uninitialized Minimap element");
   }
-  lua_getfield(param_1,2,"compassType");
-  iVar2 = lua_isnumber(param_1,-1);
-  if (iVar2 != 0) {
-    CVar3 = lui_tointeger32(param_1,-1);
-    pMVar1->compassType = CVar3;
+  lua_getfield(luaVM,2,"compassType");
+  iVar1 = lua_isnumber(luaVM,-1);
+  if (iVar1 != 0) {
+    CVar2 = lui_tointeger32(luaVM,-1);
+    minimapOptions->compassType = CVar2;
   }
-  lua_settop(param_1,-2);
-  if (COMPASS_TYPE_TACMAP < pMVar1->compassType) {
+  lua_settop(luaVM,-2);
+  if (COMPASS_TYPE_TACMAP < minimapOptions->compassType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_minimap.cpp",
                        0x1af,ASSERT_TYPE_ASSERT,
                        "(minimapOptions->compassType == CompassType::COMPASS_TYPE_PARTIAL || minimapOptions->compassType == CompassType::COMPASS_TYPE_FULL || minimapOptions->compassType == CompassType::COMPASS_TYPE_TACMAP)"
                        ,"%s");
   }
-  lua_getfield(param_1,2,"minimapStyle");
-  iVar2 = lua_isnumber(param_1,-1);
-  if (iVar2 != 0) {
-    MVar4 = lui_tointeger32(param_1,-1);
-    pMVar1->minimapStyle = MVar4;
+  lua_getfield(luaVM,2,"minimapStyle");
+  iVar1 = lua_isnumber(luaVM,-1);
+  if (iVar1 != 0) {
+    MVar3 = lui_tointeger32(luaVM,-1);
+    minimapOptions->minimapStyle = MVar3;
   }
-  lua_settop(param_1,-2);
-  if (MINIMAP_STYLE_SQUARE < pMVar1->minimapStyle) {
+  lua_settop(luaVM,-2);
+  if (MINIMAP_STYLE_SQUARE < minimapOptions->minimapStyle) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_minimap.cpp",
                        0x1b8,ASSERT_TYPE_ASSERT,
                        "(minimapOptions->minimapStyle == MinimapStyle::MINIMAP_STYLE_CIRCLE || minimapOptions->minimapStyle == MinimapStyle::MINIMAP_STYLE_SQUARE)"
                        ,"%s");
   }
-  lua_getfield(param_1,2,"minimapRotationEnabled");
-  iVar2 = lua_type(param_1,-1);
-  if (iVar2 == 1) {
-    iVar2 = lua_toboolean(param_1,-1);
-    pMVar1->minimapRotationEnabled = 0 < iVar2;
+  lua_getfield(luaVM,2,"minimapRotationEnabled");
+  iVar1 = lua_type(luaVM,-1);
+  if (iVar1 == 1) {
+    iVar1 = lua_toboolean(luaVM,-1);
+    minimapOptions->minimapRotationEnabled = 0 < iVar1;
   }
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"drawMap");
-  iVar2 = lua_type(param_1,-1);
-  if (iVar2 == 1) {
-    iVar2 = lua_toboolean(param_1,-1);
-    pMVar1->drawMap = 0 < iVar2;
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"drawMap");
+  iVar1 = lua_type(luaVM,-1);
+  if (iVar1 == 1) {
+    iVar1 = lua_toboolean(luaVM,-1);
+    minimapOptions->drawMap = 0 < iVar1;
   }
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"drawPlayer");
-  iVar2 = lua_type(param_1,-1);
-  if (iVar2 == 1) {
-    iVar2 = lua_toboolean(param_1,-1);
-    pMVar1->drawPlayer = 0 < iVar2;
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"drawPlayer");
+  iVar1 = lua_type(luaVM,-1);
+  if (iVar1 == 1) {
+    iVar1 = lua_toboolean(luaVM,-1);
+    minimapOptions->drawPlayer = 0 < iVar1;
   }
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"drawOthers");
-  iVar2 = lua_type(param_1,-1);
-  if (iVar2 == 1) {
-    iVar2 = lua_toboolean(param_1,-1);
-    pMVar1->drawOthers = 0 < iVar2;
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"drawOthers");
+  iVar1 = lua_type(luaVM,-1);
+  if (iVar1 == 1) {
+    iVar1 = lua_toboolean(luaVM,-1);
+    minimapOptions->drawOthers = 0 < iVar1;
   }
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"drawItems");
-  iVar2 = lua_type(param_1,-1);
-  if (iVar2 == 1) {
-    iVar2 = lua_toboolean(param_1,-1);
-    pMVar1->drawItems = 0 < iVar2;
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"drawItems");
+  iVar1 = lua_type(luaVM,-1);
+  if (iVar1 == 1) {
+    iVar1 = lua_toboolean(luaVM,-1);
+    minimapOptions->drawItems = 0 < iVar1;
   }
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"drawLocationSelectionCursor");
-  iVar2 = lua_type(param_1,-1);
-  if (iVar2 == 1) {
-    iVar2 = lua_toboolean(param_1,-1);
-    pMVar1->drawCursor = 0 < iVar2;
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"drawLocationSelectionCursor");
+  iVar1 = lua_type(luaVM,-1);
+  if (iVar1 == 1) {
+    iVar1 = lua_toboolean(luaVM,-1);
+    minimapOptions->drawCursor = 0 < iVar1;
   }
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"mapAlpha");
-  iVar2 = lua_isnumber(param_1,-1);
-  if (iVar2 != 0) {
-    fVar7 = lui_tonumber32(param_1,-1);
-    pMVar1->mapAlpha = fVar7;
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"mapAlpha");
+  iVar1 = lua_isnumber(luaVM,-1);
+  if (iVar1 != 0) {
+    fVar6 = lui_tonumber32(luaVM,-1);
+    minimapOptions->mapAlpha = fVar6;
   }
-  fVar7 = I_fclamp(pMVar1->mapAlpha,0.0,1.0);
-  pMVar1->mapAlpha = fVar7;
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"cropPartialMap");
-  iVar2 = lua_type(param_1,-1);
-  if (iVar2 == 1) {
-    iVar2 = lua_toboolean(param_1,-1);
-    pMVar1->cropPartialMap = 0 < iVar2;
+  fVar6 = I_fclamp(minimapOptions->mapAlpha,0.0,1.0);
+  minimapOptions->mapAlpha = fVar6;
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"cropPartialMap");
+  iVar1 = lua_type(luaVM,-1);
+  if (iVar1 == 1) {
+    iVar1 = lua_toboolean(luaVM,-1);
+    minimapOptions->cropPartialMap = 0 < iVar1;
   }
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"largeMap");
-  iVar2 = lua_type(param_1,-1);
-  if (iVar2 == 1) {
-    iVar2 = lua_toboolean(param_1,-1);
-    pMVar1->largeMap = 0 < iVar2;
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"largeMap");
+  iVar1 = lua_type(luaVM,-1);
+  if (iVar1 == 1) {
+    iVar1 = lua_toboolean(luaVM,-1);
+    minimapOptions->largeMap = 0 < iVar1;
   }
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"cursorStyle");
-  iVar2 = lua_isnumber(param_1,-1);
-  if (iVar2 != 0) {
-    TVar5 = lui_tointeger32(param_1,-1);
-    if (TAC_MAP_CURSOR_STYLE_2 < TVar5) {
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"cursorStyle");
+  iVar1 = lua_isnumber(luaVM,-1);
+  if (iVar1 != 0) {
+    TVar4 = lui_tointeger32(luaVM,-1);
+    if (TAC_MAP_CURSOR_STYLE_2 < TVar4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_minimap.cpp",
                          0x208,ASSERT_TYPE_ASSERT,
@@ -830,38 +831,38 @@ int __cdecl LUI_LuaCall_LUIElement_ChangeMinimapOptions_impl(lua_State *param_1)
                          "cursorStyle doesn\'t index TacMapCursorStyle::TAC_MAP_CURSOR_STYLE_COUNT\n\t%i not in [0, %i)"
                         );
     }
-    pMVar1->cursorStyle = TVar5;
+    minimapOptions->cursorStyle = TVar4;
   }
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"drawPlayerPingCircle");
-  iVar2 = lua_type(param_1,-1);
-  if (iVar2 == 1) {
-    iVar2 = lua_toboolean(param_1,-1);
-    pMVar1->drawPlayerPingCircle = 0 < iVar2;
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"drawPlayerPingCircle");
+  iVar1 = lua_type(luaVM,-1);
+  if (iVar1 == 1) {
+    iVar1 = lua_toboolean(luaVM,-1);
+    minimapOptions->drawPlayerPingCircle = 0 < iVar1;
   }
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"retainZoomLevel");
-  iVar2 = lua_type(param_1,-1);
-  if (iVar2 == 1) {
-    iVar2 = lua_toboolean(param_1,-1);
-    pMVar1->retainZoomLevel = 0 < iVar2;
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"retainZoomLevel");
+  iVar1 = lua_type(luaVM,-1);
+  if (iVar1 == 1) {
+    iVar1 = lua_toboolean(luaVM,-1);
+    minimapOptions->retainZoomLevel = 0 < iVar1;
   }
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"isCPRaidSecurityScreen");
-  iVar2 = lua_type(param_1,-1);
-  if (iVar2 == 1) {
-    iVar2 = lua_toboolean(param_1,-1);
-    pMVar1->isCPRaidSecurityScreen = 0 < iVar2;
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"isCPRaidSecurityScreen");
+  iVar1 = lua_type(luaVM,-1);
+  if (iVar1 == 1) {
+    iVar1 = lua_toboolean(luaVM,-1);
+    minimapOptions->isCPRaidSecurityScreen = 0 < iVar1;
   }
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"drawRadarSweep");
-  iVar2 = lua_type(param_1,-1);
-  if (iVar2 == 1) {
-    iVar2 = lua_toboolean(param_1,-1);
-    pMVar1->drawRadarSweep = 0 < iVar2;
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"drawRadarSweep");
+  iVar1 = lua_type(luaVM,-1);
+  if (iVar1 == 1) {
+    iVar1 = lua_toboolean(luaVM,-1);
+    minimapOptions->drawRadarSweep = 0 < iVar1;
   }
-  lua_settop(param_1,-2);
-  LUIElement_Minimap_InitCircularMapOptions(param_1,pMVar1);
+  lua_settop(luaVM,-2);
+  LUIElement_Minimap_InitCircularMapOptions(luaVM,minimapOptions);
   return 0;
 }
 
@@ -888,48 +889,48 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUIElement_ChangeMinimapCompassTy
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_LUIElement_ChangeMinimapCompassType(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIElement_ChangeMinimapCompassType(lua_State *luaVM)
 
 {
   CompassType *pCVar1;
   int iVar2;
-  LocalClientNum_t LVar3;
-  CompassType CVar4;
-  LUIElement *pLVar5;
+  LocalClientNum_t localClientNum;
+  CompassType compassType;
+  LUIElement *pLVar3;
   CgCompassSystemMP *this;
   
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 != 2) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  iVar2 = lua_isuserdata(param_1,1);
+  iVar2 = lua_isuserdata(luaVM,1);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  iVar2 = lua_isnumber(param_1,2);
+  iVar2 = lua_isnumber(luaVM,2);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  pLVar5 = LUI_ToElement(param_1,1);
-  if (pLVar5->customElementData == (void *)0x0) {
+  pLVar3 = LUI_ToElement(luaVM,1);
+  if (pLVar3->customElementData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x57,
                        ASSERT_TYPE_ASSERT,"(element->customElementData != 0)","%s");
   }
-  pCVar1 = pLVar5->customElementData;
-  LVar3 = LUI_CoD_GetCurrentValidLocalClient();
-  this = CgCompassSystemMP::GetCompassSystemMP(LVar3);
-  CVar4 = lui_tointeger32(param_1,2);
-  *pCVar1 = CVar4;
-  CgCompassSystem::SetCurrentCompassType((CgCompassSystem *)this,CVar4);
-  iVar2 = lua_gettop(param_1);
+  pCVar1 = pLVar3->customElementData;
+  localClientNum = LUI_CoD_GetCurrentValidLocalClient();
+  this = CgCompassSystemMP::GetCompassSystemMP(localClientNum);
+  compassType = lui_tointeger32(luaVM,2);
+  *pCVar1 = compassType;
+  CgCompassSystem::SetCurrentCompassType((CgCompassSystem *)this,compassType);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -959,29 +960,29 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUIElement_SetIsUsingTabletMode__
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_LUIElement_SetIsUsingTabletMode(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIElement_SetIsUsingTabletMode(lua_State *luaVM)
 
 {
   void *pvVar1;
   int iVar2;
   LUIElement *pLVar3;
   
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 != 2) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  iVar2 = lua_isuserdata(param_1,1);
+  iVar2 = lua_isuserdata(luaVM,1);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  iVar2 = lua_type(param_1,2);
+  iVar2 = lua_type(luaVM,2);
   if (iVar2 != 1) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  pLVar3 = LUI_ToElement(param_1,1);
+  pLVar3 = LUI_ToElement(luaVM,1);
   if (pLVar3->customElementData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x57,
@@ -990,15 +991,15 @@ int __cdecl LUI_LuaCall_LUIElement_SetIsUsingTabletMode(lua_State *param_1)
   pvVar1 = pLVar3->customElementData;
   if (pvVar1 == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"Trying to access an invalid/uninitialized Minimap element");
+    luaL_error(luaVM,"Trying to access an invalid/uninitialized Minimap element");
   }
-  iVar2 = lua_toboolean(param_1,2);
+  iVar2 = lua_toboolean(luaVM,2);
   *(bool *)((longlong)pvVar1 + 0x3d) = iVar2 != 0;
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -1021,18 +1022,18 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUIElement_SetFilterBits__(void)
 
 // 1425E5750  LUI_LuaCall_LUIElement_SetFilterBits  (lui/lui_customelement_minimap.cpp:597)
 
-int __cdecl LUI_LuaCall_LUIElement_SetFilterBits(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIElement_SetFilterBits(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUI_LuaCall_LUIElement_SetFilterBits_impl(param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUI_LuaCall_LUIElement_SetFilterBits_impl(luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -1049,7 +1050,7 @@ int __cdecl LUI_LuaCall_LUIElement_SetFilterBits(lua_State *param_1)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_LUIElement_SetFilterBits_impl(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIElement_SetFilterBits_impl(lua_State *luaVM)
 
 {
   void *pvVar1;
@@ -1057,33 +1058,33 @@ int __cdecl LUI_LuaCall_LUIElement_SetFilterBits_impl(lua_State *param_1)
   int iVar3;
   LUIElement *pLVar4;
   
-  iVar3 = lua_gettop(param_1);
+  iVar3 = lua_gettop(luaVM);
   if (iVar3 != 2) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  iVar3 = lua_isuserdata(param_1,1);
+  iVar3 = lua_isuserdata(luaVM,1);
   if (iVar3 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  iVar3 = lua_type(param_1,2);
+  iVar3 = lua_type(luaVM,2);
   if (iVar3 != 5) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  pLVar4 = LUI_ToElement(param_1,1);
+  pLVar4 = LUI_ToElement(luaVM,1);
   if (pLVar4->customElementData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x57,
                        ASSERT_TYPE_ASSERT,"(element->customElementData != 0)","%s");
   }
   pvVar1 = pLVar4->customElementData;
-  lua_getfield(param_1,2,"filterPlayerPings");
+  lua_getfield(luaVM,2,"filterPlayerPings");
   bVar2 = false;
-  iVar3 = lua_type(param_1,-1);
+  iVar3 = lua_type(luaVM,-1);
   if (iVar3 == 1) {
-    iVar3 = lua_toboolean(param_1,-1);
+    iVar3 = lua_toboolean(luaVM,-1);
     bVar2 = 0 < iVar3;
   }
   if (bVar2) {
@@ -1092,12 +1093,12 @@ int __cdecl LUI_LuaCall_LUIElement_SetFilterBits_impl(lua_State *param_1)
   else {
     *(uint *)((longlong)pvVar1 + 0x40) = *(uint *)((longlong)pvVar1 + 0x40) & 0x7fffffff;
   }
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"filterPoi");
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"filterPoi");
   bVar2 = false;
-  iVar3 = lua_type(param_1,-1);
+  iVar3 = lua_type(luaVM,-1);
   if (iVar3 == 1) {
-    iVar3 = lua_toboolean(param_1,-1);
+    iVar3 = lua_toboolean(luaVM,-1);
     bVar2 = 0 < iVar3;
   }
   if (bVar2) {
@@ -1106,12 +1107,12 @@ int __cdecl LUI_LuaCall_LUIElement_SetFilterBits_impl(lua_State *param_1)
   else {
     *(uint *)((longlong)pvVar1 + 0x40) = *(uint *)((longlong)pvVar1 + 0x40) & 0xbfffffff;
   }
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"filterMission");
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"filterMission");
   bVar2 = false;
-  iVar3 = lua_type(param_1,-1);
+  iVar3 = lua_type(luaVM,-1);
   if (iVar3 == 1) {
-    iVar3 = lua_toboolean(param_1,-1);
+    iVar3 = lua_toboolean(luaVM,-1);
     bVar2 = 0 < iVar3;
   }
   if (bVar2) {
@@ -1120,12 +1121,12 @@ int __cdecl LUI_LuaCall_LUIElement_SetFilterBits_impl(lua_State *param_1)
   else {
     *(uint *)((longlong)pvVar1 + 0x40) = *(uint *)((longlong)pvVar1 + 0x40) & 0xdfffffff;
   }
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"filterVehicle");
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"filterVehicle");
   bVar2 = false;
-  iVar3 = lua_type(param_1,-1);
+  iVar3 = lua_type(luaVM,-1);
   if (iVar3 == 1) {
-    iVar3 = lua_toboolean(param_1,-1);
+    iVar3 = lua_toboolean(luaVM,-1);
     bVar2 = 0 < iVar3;
   }
   if (bVar2) {
@@ -1134,7 +1135,7 @@ int __cdecl LUI_LuaCall_LUIElement_SetFilterBits_impl(lua_State *param_1)
   else {
     *(uint *)((longlong)pvVar1 + 0x40) = *(uint *)((longlong)pvVar1 + 0x40) & 0xefffffff;
   }
-  lua_settop(param_1,-2);
+  lua_settop(luaVM,-2);
   return 0;
 }
 
@@ -1162,31 +1163,31 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUIElement_GetFilterBits__(void)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_LUIElement_GetFilterBits(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIElement_GetFilterBits(lua_State *luaVM)
 
 {
   void *pvVar1;
   int iVar2;
   LUIElement *pLVar3;
   
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 != 2) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  iVar2 = lua_isuserdata(param_1,1);
+  iVar2 = lua_isuserdata(luaVM,1);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  pLVar3 = LUI_ToElement(param_1,1);
+  pLVar3 = LUI_ToElement(luaVM,1);
   if (pLVar3->customElementData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x57,
                        ASSERT_TYPE_ASSERT,"(element->customElementData != 0)","%s");
   }
   pvVar1 = pLVar3->customElementData;
-  lua_createtable(param_1,0,10);
+  lua_createtable(luaVM,0,10);
   LUI_SetTableBool("filterPlayerPings",
                    SUB41((uint)*(undefined4 *)((longlong)pvVar1 + 0x40) >> 0x1f,0),LUI_luaVM);
   LUI_SetTableBool("filterPoi",
@@ -1198,11 +1199,11 @@ int __cdecl LUI_LuaCall_LUIElement_GetFilterBits(lua_State *param_1)
   LUI_SetTableBool("filterVehicle",
                    (bool)((byte)((uint)*(undefined4 *)((longlong)pvVar1 + 0x40) >> 0x1c) & 1),
                    LUI_luaVM);
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -1232,23 +1233,23 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUIElement_ResetMapInitialized__(
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_LUIElement_ResetMapInitialized(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIElement_ResetMapInitialized(lua_State *luaVM)
 
 {
   int iVar1;
   LUIElement *pLVar2;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 1) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  iVar1 = lua_isuserdata(param_1,1);
+  iVar1 = lua_isuserdata(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  pLVar2 = LUI_ToElement(param_1,1);
+  pLVar2 = LUI_ToElement(luaVM,1);
   if (pLVar2->customElementData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x57,
@@ -1256,14 +1257,14 @@ int __cdecl LUI_LuaCall_LUIElement_ResetMapInitialized(lua_State *param_1)
   }
   if (pLVar2->customElementData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"Trying to access an invalid/uninitialized Minimap element");
+    luaL_error(luaVM,"Trying to access an invalid/uninitialized Minimap element");
   }
   *(undefined1 *)((longlong)pLVar2->customElementData + 0x3c) = 1;
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -1293,23 +1294,23 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUIElement_ResetZoomLevel__(void)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_LUIElement_ResetZoomLevel(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIElement_ResetZoomLevel(lua_State *luaVM)
 
 {
   int iVar1;
   LUIElement *pLVar2;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 1) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  iVar1 = lua_isuserdata(param_1,1);
+  iVar1 = lua_isuserdata(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  pLVar2 = LUI_ToElement(param_1,1);
+  pLVar2 = LUI_ToElement(luaVM,1);
   if (pLVar2->customElementData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x57,
@@ -1317,14 +1318,14 @@ int __cdecl LUI_LuaCall_LUIElement_ResetZoomLevel(lua_State *param_1)
   }
   if (pLVar2->customElementData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"Trying to access an invalid/uninitialized Minimap element");
+    luaL_error(luaVM,"Trying to access an invalid/uninitialized Minimap element");
   }
   *(undefined4 *)((longlong)pLVar2->customElementData + 0x48) = 0x3f800000;
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }

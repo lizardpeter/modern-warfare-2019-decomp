@@ -4,18 +4,18 @@
 
 void __cdecl
 DDL::DDL_Converter_CopyStates
-          (DDLState *param_1,DDLContext *param_2,DDLState *param_3,DDLContext *param_4)
+          (DDLState *fromState,DDLContext *fromDDLCtx,DDLState *toState,DDLContext *toDDLCtx)
 
 {
   int iVar1;
   int iVar2;
-  uint uVar3;
-  ulong64 uVar4;
-  char *pcVar5;
-  float fVar6;
+  uint val;
+  ulong64 val_00;
+  char *pcVar3;
+  float fVar4;
   
-  iVar2 = param_1->member->type;
-  iVar1 = param_3->member->type;
+  iVar2 = fromState->member->type;
+  iVar1 = toState->member->type;
   if (iVar2 == iVar1) {
     switch(iVar2) {
     case 0:
@@ -23,31 +23,31 @@ DDL::DDL_Converter_CopyStates
     case 2:
       goto switchD_14379be3a_caseD_0;
     case 3:
-      iVar2 = DDL_GetInt(param_1,param_2);
-      DDL_SetInt(param_3,param_4,iVar2);
+      iVar2 = DDL_GetInt(fromState,fromDDLCtx);
+      DDL_SetInt(toState,toDDLCtx,iVar2);
       return;
     case 4:
     case 5:
-      uVar4 = DDL_GetUInt64(param_1,param_2);
-      DDL_SetUInt64(param_3,param_4,uVar4);
+      val_00 = DDL_GetUInt64(fromState,fromDDLCtx);
+      DDL_SetUInt64(toState,toDDLCtx,val_00);
       return;
     case 6:
-      fVar6 = DDL_GetFloat(param_1,param_2);
-      DDL_SetFloat(param_3,param_4,fVar6);
+      fVar4 = DDL_GetFloat(fromState,fromDDLCtx);
+      DDL_SetFloat(toState,toDDLCtx,fVar4);
       return;
     case 7:
-      fVar6 = DDL_GetFixedPoint(param_1,param_2);
-      DDL_SetFixedPoint(param_3,param_4,fVar6);
+      fVar4 = DDL_GetFixedPoint(fromState,fromDDLCtx);
+      DDL_SetFixedPoint(toState,toDDLCtx,fVar4);
       return;
     case 8:
-      pcVar5 = DDL_GetString(param_1,param_2);
-      DDL_SetString(param_3,param_4,pcVar5);
+      pcVar3 = DDL_GetString(fromState,fromDDLCtx);
+      DDL_SetString(toState,toDDLCtx,pcVar3);
       return;
     default:
       return;
     case 10:
-      pcVar5 = DDL_GetEnum(param_1,param_2);
-      DDL_SetEnum(param_3,param_4,pcVar5);
+      pcVar3 = DDL_GetEnum(fromState,fromDDLCtx);
+      DDL_SetEnum(toState,toDDLCtx,pcVar3);
       return;
     }
   }
@@ -65,8 +65,8 @@ DDL::DDL_Converter_CopyStates
     }
   }
 switchD_14379be3a_caseD_0:
-  uVar3 = DDL_GetUInt(param_1,param_2);
-  DDL_SetUInt(param_3,param_4,uVar3);
+  val = DDL_GetUInt(fromState,fromDDLCtx);
+  DDL_SetUInt(toState,toDDLCtx,val);
   return;
 }
 
@@ -75,28 +75,28 @@ switchD_14379be3a_caseD_0:
 
 void __cdecl
 DDL::DDL_Converter_ProcessStates
-          (DDLStruct *param_1,int param_2,DDLState *param_3,DDLState *param_4,DDLContext *param_5,
-          DDLContext *param_6)
+          (DDLStruct *structDef,int structMemberItr,DDLState *oldState,DDLState *newState,
+          DDLContext *fromDDLCtx,DDLContext *toDDLCtx)
 
 {
   int iVar1;
   bool bVar2;
   int iVar3;
-  uint uVar4;
-  ulong64 uVar5;
-  char *pcVar6;
-  float fVar7;
+  uint val;
+  ulong64 val_00;
+  char *pcVar4;
+  float fVar5;
   
-  if ((param_3->member->type == 9) && (param_4->member->type == 9)) {
+  if ((oldState->member->type == 9) && (newState->member->type == 9)) {
     DDL_Converter_TraverseStruct
-              (param_3->ddlDef->structList + param_1->members[param_2].externalIndex,param_3,param_4
-               ,param_5,param_6);
+              (oldState->ddlDef->structList + structDef->members[structMemberItr].externalIndex,
+               oldState,newState,fromDDLCtx,toDDLCtx);
     return;
   }
-  bVar2 = DDL_StateIsLeaf(param_3);
-  if ((bVar2) && (bVar2 = DDL_StateIsLeaf(param_4), bVar2)) {
-    iVar3 = param_3->member->type;
-    iVar1 = param_4->member->type;
+  bVar2 = DDL_StateIsLeaf(oldState);
+  if ((bVar2) && (bVar2 = DDL_StateIsLeaf(newState), bVar2)) {
+    iVar3 = oldState->member->type;
+    iVar1 = newState->member->type;
     if (iVar3 == iVar1) {
       switch(iVar3) {
       case 0:
@@ -104,31 +104,31 @@ DDL::DDL_Converter_ProcessStates
       case 2:
         goto switchD_14379c2a8_caseD_0;
       case 3:
-        iVar3 = DDL_GetInt(param_3,param_5);
-        DDL_SetInt(param_4,param_6,iVar3);
+        iVar3 = DDL_GetInt(oldState,fromDDLCtx);
+        DDL_SetInt(newState,toDDLCtx,iVar3);
         return;
       case 4:
       case 5:
-        uVar5 = DDL_GetUInt64(param_3,param_5);
-        DDL_SetUInt64(param_4,param_6,uVar5);
+        val_00 = DDL_GetUInt64(oldState,fromDDLCtx);
+        DDL_SetUInt64(newState,toDDLCtx,val_00);
         return;
       case 6:
-        fVar7 = DDL_GetFloat(param_3,param_5);
-        DDL_SetFloat(param_4,param_6,fVar7);
+        fVar5 = DDL_GetFloat(oldState,fromDDLCtx);
+        DDL_SetFloat(newState,toDDLCtx,fVar5);
         return;
       case 7:
-        fVar7 = DDL_GetFixedPoint(param_3,param_5);
-        DDL_SetFixedPoint(param_4,param_6,fVar7);
+        fVar5 = DDL_GetFixedPoint(oldState,fromDDLCtx);
+        DDL_SetFixedPoint(newState,toDDLCtx,fVar5);
         return;
       case 8:
-        pcVar6 = DDL_GetString(param_3,param_5);
-        DDL_SetString(param_4,param_6,pcVar6);
+        pcVar4 = DDL_GetString(oldState,fromDDLCtx);
+        DDL_SetString(newState,toDDLCtx,pcVar4);
         return;
       default:
         goto switchD_14379c2a8_caseD_9;
       case 10:
-        pcVar6 = DDL_GetEnum(param_3,param_5);
-        DDL_SetEnum(param_4,param_6,pcVar6);
+        pcVar4 = DDL_GetEnum(oldState,fromDDLCtx);
+        DDL_SetEnum(newState,toDDLCtx,pcVar4);
         return;
       }
     }
@@ -146,8 +146,8 @@ DDL::DDL_Converter_ProcessStates
       }
     }
 switchD_14379c2a8_caseD_0:
-    uVar4 = DDL_GetUInt(param_3,param_5);
-    DDL_SetUInt(param_4,param_6,uVar4);
+    val = DDL_GetUInt(oldState,fromDDLCtx);
+    DDL_SetUInt(newState,toDDLCtx,val);
   }
 switchD_14379c2a8_caseD_9:
   return;
@@ -161,17 +161,17 @@ switchD_14379c2a8_caseD_9:
 
 void __cdecl
 DDL::DDL_Converter_TraverseStruct
-          (DDLStruct *param_1,DDLState *param_2,DDLState *param_3,DDLContext *param_4,
-          DDLContext *param_5)
+          (DDLStruct *structDef,DDLState *oldBaseState,DDLState *newBaseState,DDLContext *fromDDLCtx
+          ,DDLContext *toDDLCtx)
 
 {
   bool bVar1;
-  int iVar2;
-  int iVar3;
-  DDLState *pDVar4;
-  DDLState *pDVar5;
-  longlong lVar6;
-  longlong lVar7;
+  int index;
+  int structMemberItr;
+  DDLState *oldState;
+  DDLState *newState;
+  longlong lVar2;
+  longlong lVar3;
   undefined1 auStackY_138 [32];
   undefined1 local_f8 [24];
   DDLDef *pDStack_e0;
@@ -182,7 +182,7 @@ DDL::DDL_Converter_TraverseStruct
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_138;
-  iVar3 = 0;
+  structMemberItr = 0;
   local_f8[0] = false;
   local_f8._4_4_ = 0;
   local_f8._8_4_ = -1;
@@ -199,18 +199,19 @@ DDL::DDL_Converter_TraverseStruct
   local_b8._4_4_ = 0;
   local_b8._8_4_ = -1;
   local_b8._16_16_ = (undefined1  [16])0x0;
-  if (0 < param_1->memberCount) {
-    lVar7 = 0;
+  if (0 < structDef->memberCount) {
+    lVar3 = 0;
     do {
-      bVar1 = DDL_Lookup_IsRestrictedName(*(char **)((longlong)&param_1->members->name + lVar7));
+      bVar1 = DDL_Lookup_IsRestrictedName(*(char **)((longlong)&structDef->members->name + lVar3));
       if (((!bVar1) &&
-          (bVar1 = DDL_MoveToName(param_2,(DDLState *)local_f8,
-                                  *(char **)((longlong)&param_1->members->name + lVar7)), bVar1)) &&
-         (bVar1 = DDL_MoveToName(param_3,(DDLState *)local_d8,
-                                 *(char **)((longlong)&param_1->members->name + lVar7)), bVar1)) {
-        iVar2 = 0;
+          (bVar1 = DDL_MoveToName(oldBaseState,(DDLState *)local_f8,
+                                  *(char **)((longlong)&structDef->members->name + lVar3)), bVar1))
+         && (bVar1 = DDL_MoveToName(newBaseState,(DDLState *)local_d8,
+                                    *(char **)((longlong)&structDef->members->name + lVar3)), bVar1)
+         ) {
+        index = 0;
         if (0 < *(int *)(local_f8._16_8_ + 0x28)) {
-          lVar6 = 0;
+          lVar2 = 0;
           do {
             if (*(bool *)(local_f8._16_8_ + 0x24) == false) {
 LAB_14379c685:
@@ -222,15 +223,16 @@ LAB_14379c685:
                 local_78._16_16_ = (undefined1  [16])0x0;
                 bVar1 = DDL_MoveToIndex((DDLState *)local_d8,(DDLState *)local_78,0);
                 if (!bVar1) goto LAB_14379c6e7;
-                pDVar5 = (DDLState *)local_78;
+                newState = (DDLState *)local_78;
               }
               else {
 LAB_14379c6c9:
-                pDVar5 = (DDLState *)local_d8;
+                newState = (DDLState *)local_d8;
               }
-              pDVar4 = (DDLState *)local_f8;
+              oldState = (DDLState *)local_f8;
 LAB_14379c6d3:
-              DDL_Converter_ProcessStates(param_1,iVar3,pDVar4,pDVar5,param_4,param_5);
+              DDL_Converter_ProcessStates
+                        (structDef,structMemberItr,oldState,newState,fromDDLCtx,toDDLCtx);
             }
             else {
               if (*(bool *)(local_d8._16_8_ + 0x24) == false) {
@@ -239,16 +241,16 @@ LAB_14379c6d3:
               }
               if ((*(int *)(local_f8._16_8_ + 0x2c) == -1) &&
                  (*(int *)(local_d8._16_8_ + 0x2c) == -1)) {
-                if ((iVar2 < *(int *)(local_d8._16_8_ + 0x28)) &&
+                if ((index < *(int *)(local_d8._16_8_ + 0x28)) &&
                    (bVar1 = DDL_Lookup_MoveToIndex
-                                      ((DDLState *)local_f8,(DDLState *)local_98,iVar2,false), bVar1
+                                      ((DDLState *)local_f8,(DDLState *)local_98,index,false), bVar1
                    )) {
                   bVar1 = DDL_Lookup_MoveToIndex
-                                    ((DDLState *)local_d8,(DDLState *)local_b8,iVar2,true);
+                                    ((DDLState *)local_d8,(DDLState *)local_b8,index,true);
 LAB_14379c611:
                   if (bVar1 != false) {
-                    pDVar5 = (DDLState *)local_b8;
-                    pDVar4 = (DDLState *)local_98;
+                    newState = (DDLState *)local_b8;
+                    oldState = (DDLState *)local_98;
                     goto LAB_14379c6d3;
                   }
                 }
@@ -257,27 +259,27 @@ LAB_14379c611:
                 bVar1 = DDL_MoveToName((DDLState *)local_f8,(DDLState *)local_98,
                                        *(char **)((longlong)
                                                   pDStack_e0->enumList
-                                                  [*(int *)(local_f8._16_8_ + 0x2c)].members + lVar6
+                                                  [*(int *)(local_f8._16_8_ + 0x2c)].members + lVar2
                                                  ));
                 if (bVar1) {
                   bVar1 = DDL_MoveToName((DDLState *)local_d8,(DDLState *)local_b8,
                                          *(char **)((longlong)
                                                     pDStack_e0->enumList
                                                     [*(int *)(local_f8._16_8_ + 0x2c)].members +
-                                                   lVar6));
+                                                   lVar2));
                   goto LAB_14379c611;
                 }
               }
             }
 LAB_14379c6e7:
-            iVar2 = iVar2 + 1;
-            lVar6 = lVar6 + 8;
-          } while (iVar2 < *(int *)(local_f8._16_8_ + 0x28));
+            index = index + 1;
+            lVar2 = lVar2 + 8;
+          } while (index < *(int *)(local_f8._16_8_ + 0x28));
         }
       }
-      iVar3 = iVar3 + 1;
-      lVar7 = lVar7 + 0x30;
-    } while (iVar3 < param_1->memberCount);
+      structMemberItr = structMemberItr + 1;
+      lVar3 = lVar3 + 0x30;
+    } while (structMemberItr < structDef->memberCount);
   }
   return;
 }
@@ -288,7 +290,8 @@ LAB_14379c6e7:
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __cdecl DDL::DDL_Convert(DDLContext *param_1,DDLDef *param_2,void *param_3,int param_4)
+bool __cdecl
+DDL::DDL_Convert(DDLContext *ddlContext,DDLDef *toDef,void *scratchBuff,int scratchBuffSize)
 
 {
   bool bVar1;
@@ -299,21 +302,22 @@ bool __cdecl DDL::DDL_Convert(DDLContext *param_1,DDLDef *param_2,void *param_3,
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_d8;
-  if (param_1->obfuscated == false) {
-    DDL_GetRootState(&local_58,param_1->def);
-    DDL_GetRootState(&local_78,param_2);
-    if ((((param_2->byteSize <= param_1->len) && (param_3 != (void *)0x0)) &&
-        (param_2->byteSize <= param_4)) &&
-       (bVar1 = DDL_ResetContext(param_3,param_4,param_2,&local_a8,
+  if (ddlContext->obfuscated == false) {
+    DDL_GetRootState(&local_58,ddlContext->def);
+    DDL_GetRootState(&local_78,toDef);
+    if ((((toDef->byteSize <= ddlContext->len) && (scratchBuff != (void *)0x0)) &&
+        (toDef->byteSize <= scratchBuffSize)) &&
+       (bVar1 = DDL_ResetContext(scratchBuff,scratchBuffSize,toDef,&local_a8,
                                  (_func___cdecl_void_DDLContext_ptr_uint_uint_DDLAccessOp *)0x0,
                                  (void *)0x0), bVar1)) {
-      DDL_Converter_TraverseStruct(param_1->def->structList,&local_58,&local_78,param_1,&local_a8);
-      if (param_1->def->minimalHeader == false) {
+      DDL_Converter_TraverseStruct
+                (ddlContext->def->structList,&local_58,&local_78,ddlContext,&local_a8);
+      if (ddlContext->def->minimalHeader == false) {
         DDL_Header_UpdateDataChecksum(&local_a8);
       }
-      memcpy(param_1->buff,local_a8.buff,(longlong)param_2->byteSize);
-      param_1->def = param_2;
-      DDL_Buffer_DirtySet(param_1,0,param_2->bitSize);
+      memcpy(ddlContext->buff,local_a8.buff,(longlong)toDef->byteSize);
+      ddlContext->def = toDef;
+      DDL_Buffer_DirtySet(ddlContext,0,toDef->bitSize);
       return true;
     }
   }
@@ -326,17 +330,17 @@ bool __cdecl DDL::DDL_Convert(DDLContext *param_1,DDLDef *param_2,void *param_3,
 
 void __cdecl
 DDL::DDL_Converter_ProcessStateForPaths
-          (DDLStruct *param_1,int param_2,DDLContext *param_3,DDLState *param_4,int param_5,
-          int param_6)
+          (DDLStruct *structDef,int structMemberItr,DDLContext *ddlContext,DDLState *state,
+          int bitStart,int bitEnd)
 
 {
   bool bVar1;
   int iVar2;
   
-  if (param_4->member->type != 9) {
-    bVar1 = DDL_StateIsLeaf(param_4);
-    if (((bVar1) && (param_4->offset <= param_6)) &&
-       (param_5 < param_4->member->bitSize / param_4->member->arraySize + param_4->offset)) {
+  if (state->member->type != 9) {
+    bVar1 = DDL_StateIsLeaf(state);
+    if (((bVar1) && (state->offset <= bitEnd)) &&
+       (bitStart < state->member->bitSize / state->member->arraySize + state->offset)) {
       memset(&DAT_156674580,0,0x80);
       iVar2 = 0;
       if (-1 < s_pathStackTop) {
@@ -349,22 +353,22 @@ DDL::DDL_Converter_ProcessStateForPaths
     return;
   }
   DDL_Converter_TraverseStructForPaths
-            (param_4->ddlDef->structList + param_1->members[param_2].externalIndex,param_3,param_4,
-             param_5,param_6);
+            (state->ddlDef->structList + structDef->members[structMemberItr].externalIndex,
+             ddlContext,state,bitStart,bitEnd);
   return;
 }
 
 
 // 14379BFD0  DDL_Converter_GetValue  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_converter.cpp:355)
 
-char * __cdecl DDL::DDL_Converter_GetValue(DDLState *param_1,DDLContext *param_2)
+char * __cdecl DDL::DDL_Converter_GetValue(DDLState *state,DDLContext *ddlContext)
 
 {
   char *pcVar1;
   
-  if (param_2 != (DDLContext *)0x0) {
-    DDL_GetValue(param_1,param_2);
-    switch(param_1->member->type) {
+  if (ddlContext != (DDLContext *)0x0) {
+    DDL_GetValue(state,ddlContext);
+    switch(state->member->type) {
     case 0:
     case 1:
     case 2:
@@ -396,7 +400,7 @@ char * __cdecl DDL::DDL_Converter_GetValue(DDLState *param_1,DDLContext *param_2
 
 void __cdecl
 DDL::DDL_Converter_TraverseStructForPaths
-          (DDLStruct *param_1,DDLContext *param_2,DDLState *param_3,int param_4,int param_5)
+          (DDLStruct *structDef,DDLContext *ddlContext,DDLState *baseState,int bitStart,int bitEnd)
 
 {
   bool bVar1;
@@ -423,13 +427,13 @@ DDL::DDL_Converter_TraverseStructForPaths
   local_78._8_4_ = -1;
   local_68 = (undefined1  [16])0x0;
   local_b8 = 0;
-  if (0 < param_1->memberCount) {
+  if (0 < structDef->memberCount) {
     local_b0 = 0;
     do {
-      bVar1 = DDL_MoveToName(param_3,(DDLState *)local_98,
-                             *(char **)((longlong)&param_1->members->name + local_b0));
+      bVar1 = DDL_MoveToName(baseState,(DDLState *)local_98,
+                             *(char **)((longlong)&structDef->members->name + local_b0));
       if (bVar1) {
-        DDL_Converter_GetValue((DDLState *)local_98,param_2);
+        DDL_Converter_GetValue((DDLState *)local_98,ddlContext);
         if (s_pathStackTop != 0x10) {
           s_pathStackTop = s_pathStackTop + 1;
           pcVar2 = ".%s %s";
@@ -447,14 +451,15 @@ DDL::DDL_Converter_TraverseStructForPaths
               if (*(int *)(local_88._0_8_ + 0x18) == 9) {
                 DDL_Converter_TraverseStructForPaths
                           (*(DDLStruct **)(local_88._8_8_ + 0x28) +
-                           *(int *)((longlong)&param_1->members->externalIndex + local_b0),param_2,
-                           (DDLState *)local_98,param_4,param_5);
+                           *(int *)((longlong)&structDef->members->externalIndex + local_b0),
+                           ddlContext,(DDLState *)local_98,bitStart,bitEnd);
               }
               else {
                 bVar1 = DDL_StateIsLeaf((DDLState *)local_98);
-                if (((bVar1) && ((int)local_98._4_4_ <= param_5)) &&
-                   (param_4 < *(int *)(local_88._0_8_ + 0xc) / *(int *)(local_88._0_8_ + 0x28) +
-                              local_98._4_4_)) {
+                if (((bVar1) && ((int)local_98._4_4_ <= bitEnd)) &&
+                   (bitStart <
+                    *(int *)(local_88._0_8_ + 0xc) / *(int *)(local_88._0_8_ + 0x28) +
+                    local_98._4_4_)) {
                   memset(&DAT_156674580,0,0x80);
                   iVar4 = 0;
                   if (-1 < s_pathStackTop) {
@@ -469,7 +474,7 @@ DDL::DDL_Converter_TraverseStructForPaths
             else if (*(int *)(local_88._0_8_ + 0x2c) == -1) {
               bVar1 = DDL_MoveToIndex((DDLState *)local_98,(DDLState *)local_78,iVar3);
               if (bVar1) {
-                DDL_Converter_GetValue((DDLState *)local_98,param_2);
+                DDL_Converter_GetValue((DDLState *)local_98,ddlContext);
                 DDL_va("%d");
 joined_r0x00014379c9c5:
                 if (s_pathStackTop != 0x10) {
@@ -478,7 +483,7 @@ joined_r0x00014379c9c5:
                   DDL_strcpy(s_pathStack[s_pathStackTop],0x80,pcVar2);
                 }
                 DDL_Converter_ProcessStateForPaths
-                          (param_1,local_b8,param_2,(DDLState *)local_78,param_4,param_5);
+                          (structDef,local_b8,ddlContext,(DDLState *)local_78,bitStart,bitEnd);
                 iVar4 = s_pathStackTop;
                 if (-1 < s_pathStackTop) {
                   memset(s_pathStack + s_pathStackTop,0,0x80);
@@ -492,7 +497,7 @@ joined_r0x00014379c9c5:
                                                 (*(DDLEnum **)(local_88._8_8_ + 0x38))
                                                 [*(int *)(local_88._0_8_ + 0x2c)].members + lVar5));
               if (bVar1) {
-                DDL_Converter_GetValue((DDLState *)local_98,param_2);
+                DDL_Converter_GetValue((DDLState *)local_98,ddlContext);
                 goto joined_r0x00014379c9c5;
               }
             }
@@ -508,7 +513,7 @@ joined_r0x00014379c9c5:
       }
       local_b8 = local_b8 + 1;
       local_b0 = local_b0 + 0x30;
-    } while (local_b8 < param_1->memberCount);
+    } while (local_b8 < structDef->memberCount);
   }
   return;
 }
@@ -520,7 +525,8 @@ joined_r0x00014379c9c5:
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __cdecl DDL::DDL_Convert_GetPaths(DDLDef *param_1,int param_2,int param_3,DDLContext *param_4)
+bool __cdecl
+DDL::DDL_Convert_GetPaths(DDLDef *ddlDef,int startByte,int endByte,DDLContext *ddlContext)
 
 {
   undefined1 auStackY_78 [32];
@@ -528,10 +534,10 @@ bool __cdecl DDL::DDL_Convert_GetPaths(DDLDef *param_1,int param_2,int param_3,D
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_78;
-  DDL_GetRootState(&local_48,param_1);
+  DDL_GetRootState(&local_48,ddlDef);
   s_pathStackTop = -1;
   DDL_Converter_TraverseStructForPaths
-            (param_1->structList,param_4,&local_48,param_2 * 8,param_3 * 8 + 7);
+            (ddlDef->structList,ddlContext,&local_48,startByte * 8,endByte * 8 + 7);
   return true;
 }
 

@@ -2,23 +2,23 @@
 
 // 143502FF0  silk_log2lin  (<external>/trees/iw8/code_source/external/opus/1.3/silk/log2lin.c:39)
 
-int __cdecl silk_log2lin(int param_1)
+int __cdecl silk_log2lin(int inLog_Q7)
 
 {
   int iVar1;
   uint uVar2;
   int iVar3;
   
-  if (param_1 < 0) {
+  if (inLog_Q7 < 0) {
     return 0;
   }
-  if (0xf7e < param_1) {
+  if (0xf7e < inLog_Q7) {
     return 0x7fffffff;
   }
-  uVar2 = param_1 & 0x7f;
-  iVar3 = 1 << ((byte)(param_1 >> 7) & 0x1f);
+  uVar2 = inLog_Q7 & 0x7f;
+  iVar3 = 1 << ((byte)(inLog_Q7 >> 7) & 0x1f);
   iVar1 = (int)((ulonglong)((longlong)(int)((0x80 - uVar2) * uVar2) * -0xae) >> 0x10) + uVar2;
-  if (param_1 < 0x800) {
+  if (inLog_Q7 < 0x800) {
     return (iVar1 * iVar3 >> 7) + iVar3;
   }
   return iVar1 * (iVar3 >> 7) + iVar3;

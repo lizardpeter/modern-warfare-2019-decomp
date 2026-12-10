@@ -6,25 +6,25 @@
 
 hknpInternalCollideSharedData * __thiscall
 hknpInternalCollideSharedData::hknpInternalCollideSharedData
-          (hknpInternalCollideSharedData *this,hknpWorld *param_1)
+          (hknpInternalCollideSharedData *this,hknpWorld *world)
 
 {
   ulong64 uVar1;
   hkBlockStream *phVar2;
   
-  *(hknpSolverInfo **)&this->field_0x10 = &param_1->m_solverInfo;
-  uVar1 = (param_1->m_solverInfo).m_collisionTolerance.m_real.m128_u64[1];
-  *(ulong64 *)&this->field_0x20 = (param_1->m_solverInfo).m_collisionTolerance.m_real.m128_u64[0];
+  *(hknpSolverInfo **)&this->field_0x10 = &world->m_solverInfo;
+  uVar1 = (world->m_solverInfo).m_collisionTolerance.m_real.m128_u64[1];
+  *(ulong64 *)&this->field_0x20 = (world->m_solverInfo).m_collisionTolerance.m_real.m128_u64[0];
   *(ulong64 *)&this->field_0x28 = uVar1;
-  *(hknpSpaceSplitter **)&this->field_0x8 = param_1->m_spaceSplitter;
-  this->m_intSpaceUtil = &param_1->m_intSpaceUtil;
-  phVar2 = &param_1->m_lastFrameContactData;
-  if ((param_1->m_contactCachingEnabled).m_bool == '\0') {
+  *(hknpSpaceSplitter **)&this->field_0x8 = world->m_spaceSplitter;
+  this->m_intSpaceUtil = &world->m_intSpaceUtil;
+  phVar2 = &world->m_lastFrameContactData;
+  if ((world->m_contactCachingEnabled).m_bool == '\0') {
     phVar2 = (hkBlockStream *)0x0;
   }
   *(hkBlockStream **)this = phVar2;
-  this->m_bodies = *(hknpBody **)&(param_1->m_bodyManager).m_bodies.m_objects;
-  this->m_motions = *(hknpMotion **)&(param_1->m_motionManager).m_motions.m_objects;
+  this->m_bodies = *(hknpBody **)&(world->m_bodyManager).m_bodies.m_objects;
+  this->m_motions = *(hknpMotion **)&(world->m_motionManager).m_motions.m_objects;
   return this;
 }
 
@@ -33,20 +33,20 @@ hknpInternalCollideSharedData::hknpInternalCollideSharedData
 
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
-void __thiscall hknpModifierSharedData::initSt(hknpModifierSharedData *this,hknpWorld *param_1)
+void __thiscall hknpModifierSharedData::initSt(hknpModifierSharedData *this,hknpWorld *world)
 
 {
   ulong64 uVar1;
   hkBlockStream *phVar2;
   
-  this->m_solverInfo = &param_1->m_solverInfo;
-  uVar1 = (param_1->m_solverInfo).m_collisionTolerance.m_real.m128_u64[1];
+  this->m_solverInfo = &world->m_solverInfo;
+  uVar1 = (world->m_solverInfo).m_collisionTolerance.m_real.m128_u64[1];
   (this->m_collisionTolerance).m_real.m128_u64[0] =
-       (param_1->m_solverInfo).m_collisionTolerance.m_real.m128_u64[0];
+       (world->m_solverInfo).m_collisionTolerance.m_real.m128_u64[0];
   (this->m_collisionTolerance).m_real.m128_u64[1] = uVar1;
-  this->m_spaceSplitter = param_1->m_spaceSplitter;
-  phVar2 = &param_1->m_lastFrameContactData;
-  if ((param_1->m_contactCachingEnabled).m_bool == '\0') {
+  this->m_spaceSplitter = world->m_spaceSplitter;
+  phVar2 = &world->m_lastFrameContactData;
+  if ((world->m_contactCachingEnabled).m_bool == '\0') {
     phVar2 = (hkBlockStream *)0x0;
   }
   this->m_lastFrameContactData = phVar2;

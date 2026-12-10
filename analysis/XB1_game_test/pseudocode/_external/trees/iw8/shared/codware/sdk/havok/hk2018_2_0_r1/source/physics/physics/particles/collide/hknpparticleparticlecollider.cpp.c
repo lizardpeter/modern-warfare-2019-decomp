@@ -2,7 +2,7 @@
 
 // 14304B720  addPairs  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/particles/collide/hknpparticleparticlecollider.cpp:28)
 
-void __thiscall PairCollector::addPairs(PairCollector *this,uint *param_1,uint *param_2,int param_3)
+void __thiscall PairCollector::addPairs(PairCollector *this,uint *a,uint *b,int numPairs)
 
 {
   int *piVar1;
@@ -12,9 +12,9 @@ void __thiscall PairCollector::addPairs(PairCollector *this,uint *param_1,uint *
   longlong lVar5;
   longlong lVar6;
   
-  if (0 < param_3) {
-    lVar5 = (longlong)param_3;
-    lVar6 = (longlong)param_2 - (longlong)param_1;
+  if (0 < numPairs) {
+    lVar5 = (longlong)numPairs;
+    lVar6 = (longlong)b - (longlong)a;
     do {
       iVar2 = (this->m_pairWriter).m_currentByteOffset;
       if (iVar2 + 8 < 0xee1) {
@@ -23,13 +23,13 @@ void __thiscall PairCollector::addPairs(PairCollector *this,uint *param_1,uint *
       else {
         puVar4 = hkBlockStream::Writer::allocateAndAccessNewBlock(&this->m_pairWriter);
       }
-      auVar3 = vpminud_avx(ZEXT416(*param_1),ZEXT416(*(uint *)(lVar6 + (longlong)param_1)));
+      auVar3 = vpminud_avx(ZEXT416(*a),ZEXT416(*(uint *)(lVar6 + (longlong)a)));
       *(int *)(puVar4 + 4) = auVar3._0_4_;
-      auVar3 = vpmaxud_avx(ZEXT416(*param_1),ZEXT416(*(uint *)(lVar6 + (longlong)param_1)));
+      auVar3 = vpmaxud_avx(ZEXT416(*a),ZEXT416(*(uint *)(lVar6 + (longlong)a)));
       *(int *)puVar4 = auVar3._0_4_;
       piVar1 = &(this->m_pairWriter).m_currentByteOffset;
       *piVar1 = *piVar1 + 8;
-      param_1 = param_1 + 1;
+      a = a + 1;
       piVar1 = &(this->m_pairWriter).m_currentBlockNumElems;
       *piVar1 = *piVar1 + 1;
       lVar5 = lVar5 + -1;
@@ -118,25 +118,25 @@ void __thiscall hknpParticleParticleCollider::reset(hknpParticleParticleCollider
 
 void __thiscall
 hknpParticleParticleCollider::collideSt
-          (hknpParticleParticleCollider *this,hkcdSimdTree *param_1,
-          hkThreadLocalBlockStreamAllocator *param_2)
+          (hknpParticleParticleCollider *this,hkcdSimdTree *partitionTree,
+          hkThreadLocalBlockStreamAllocator *blockAllocator)
 
 {
   hkMonitorStream *this_00;
   PairCollector local_48;
   Writer local_38;
   
-  hkBlockStream::init(&this->m_particlePairsBuffer,param_2,(char *)0x0);
+  hkBlockStream::init(&this->m_particlePairsBuffer,blockAllocator,(char *)0x0);
   local_48.m_useQueryMaskFilter = false;
   local_48._padding_ = (longlong)PairCollector::vftable;
   local_38.m_accessSize.member = 0;
   local_38.m_blockStream = (hkBlockStream *)0x0;
-  hkBlockStream::Writer::setToStartOfStream(&local_38,param_2,&this->m_particlePairsBuffer);
+  hkBlockStream::Writer::setToStartOfStream(&local_38,blockAllocator,&this->m_particlePairsBuffer);
   this_00 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
   if (this_00 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerBegin(this_00,"TtGenerate contacts");
   }
-  hkcdSimdTree::treeOverlaps(param_1,param_1,&local_48,1,1);
+  hkcdSimdTree::treeOverlaps(partitionTree,partitionTree,&local_48,1,1);
   hkBlockStream::Writer::finalize(&local_38);
   if (this_00 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerEnd(this_00,"Et");
@@ -153,10 +153,10 @@ hknpParticleParticleCollider * __thiscall
 hknpParticleParticleCollider::hknpParticleParticleCollider(hknpParticleParticleCollider *this)
 
 {
-  LPCRITICAL_SECTION lpCriticalSection;
+  LPCRITICAL_SECTION this_00;
   longlong *plVar1;
   hkMemoryRouter *phVar2;
-  hkCriticalSection *this_00;
+  hkCriticalSection *this_01;
   hkCriticalSection *phVar3;
   hkBlockStream *phVar4;
   longlong lVar5;
@@ -451,18 +451,18 @@ hknpParticleParticleCollider::hknpParticleParticleCollider(hknpParticleParticleC
   if (phVar2 == (hkMemoryRouter *)0x0) {
     phVar2 = hkMemoryRouter::s_fallbackRouter;
   }
-  this_00 = (hkCriticalSection *)(**(code **)((longlong)*phVar2->m_heap + 8))();
-  if (this_00 != (hkCriticalSection *)0x0) {
-    phVar3 = hkCriticalSection::hkCriticalSection(this_00,0);
+  this_01 = (hkCriticalSection *)(**(code **)((longlong)*phVar2->m_heap + 8))();
+  if (this_01 != (hkCriticalSection *)0x0) {
+    phVar3 = hkCriticalSection::hkCriticalSection(this_01,0);
   }
-  lpCriticalSection = (LPCRITICAL_SECTION)(this->m_criticalSection).m_object;
-  if (lpCriticalSection != (LPCRITICAL_SECTION)0x0) {
-    hkCriticalSection::~hkCriticalSection(lpCriticalSection);
+  this_00 = (LPCRITICAL_SECTION)(this->m_criticalSection).m_object;
+  if (this_00 != (LPCRITICAL_SECTION)0x0) {
+    hkCriticalSection::~hkCriticalSection(this_00);
     phVar2 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
     if (phVar2 == (hkMemoryRouter *)0x0) {
       phVar2 = hkMemoryRouter::s_fallbackRouter;
     }
-    (**(code **)((longlong)*phVar2->m_heap + 0x10))(phVar2->m_heap,lpCriticalSection,0x28);
+    (**(code **)((longlong)*phVar2->m_heap + 0x10))(phVar2->m_heap,this_00,0x28);
   }
   (this->m_criticalSection).m_object = phVar3;
   return this;
@@ -474,16 +474,16 @@ hknpParticleParticleCollider::hknpParticleParticleCollider(hknpParticleParticleC
 
 void __thiscall
 hknpParticleParticleCollider::collideBranchMt
-          (hknpParticleParticleCollider *this,hkcdSimdTree *param_1,int param_2,int param_3,
-          hkThreadLocalBlockStreamAllocator *param_4)
+          (hknpParticleParticleCollider *this,hkcdSimdTree *partitionTree,int branchIndex,
+          int branchRootNode,hkThreadLocalBlockStreamAllocator *blockAllocator)
 
 {
   longlong *plVar1;
   int iVar2;
   uint uVar3;
   hkMonitorStream *this_00;
-  hkMemoryAllocator *phVar4;
-  longlong lVar5;
+  hkMemoryAllocator *mem;
+  longlong lVar4;
   PairCollector local_98;
   Writer local_88;
   PairCollector local_60;
@@ -493,46 +493,47 @@ hknpParticleParticleCollider::collideBranchMt
   if (this_00 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerBegin(this_00,"TtGenerate contacts");
   }
-  hkBlockStream::init(this->m_particleBranchPairsBuffers + param_2,param_4,
+  hkBlockStream::init(this->m_particleBranchPairsBuffers + branchIndex,blockAllocator,
                       "hknpParticleParticleCollider::m_particleBranchPairsBuffers");
-  hkBlockStream::init(this->m_particlePairsBuffers + param_2,param_4,
+  hkBlockStream::init(this->m_particlePairsBuffers + branchIndex,blockAllocator,
                       "hknpParticleParticleCollider::m_particlePairsBuffers");
   local_60.m_useQueryMaskFilter = false;
-  lVar5 = 0;
+  lVar4 = 0;
   local_60._padding_ = (longlong)PairCollector::vftable;
   local_50.m_accessSize.member = 0;
   local_50.m_blockStream = (hkBlockStream *)0x0;
   hkBlockStream::Writer::setToStartOfStream
-            (&local_50,param_4,this->m_particleBranchPairsBuffers + param_2);
+            (&local_50,blockAllocator,this->m_particleBranchPairsBuffers + branchIndex);
   local_98.m_useQueryMaskFilter = false;
   local_98._padding_ = (longlong)PairCollector::vftable;
   local_88.m_accessSize.member = 0;
   local_88.m_blockStream = (hkBlockStream *)0x0;
   hkBlockStream::Writer::setToStartOfStream
-            (&local_88,param_4,this->m_particlePairsBuffers + param_2);
-  this->m_isBranchValid[param_2] = true;
+            (&local_88,blockAllocator,this->m_particlePairsBuffers + branchIndex);
+  this->m_isBranchValid[branchIndex] = true;
   EnterCriticalSection((LPCRITICAL_SECTION)(this->m_criticalSection).m_object);
   iVar2 = (int)(this->m_completedBranchesRootNodes)._padding_;
-  phVar4 = hkMemHeapAllocator();
+  mem = hkMemHeapAllocator();
   uVar3 = (uint)(this->m_completedBranchesRootNodes)._padding_;
   if (uVar3 == (*(uint *)((longlong)&(this->m_completedBranchesRootNodes)._padding_ + 4) &
                0x3fffffff)) {
-    hkArrayUtil::_reserveMore(phVar4,&this->m_completedBranchesRootNodes,4);
+    hkArrayUtil::_reserveMore(mem,&this->m_completedBranchesRootNodes,4);
     uVar3 = (uint)(this->m_completedBranchesRootNodes)._padding_;
   }
-  *(int *)((this->m_completedBranchesRootNodes)._padding_ + (longlong)(int)uVar3 * 4) = param_3;
+  *(int *)((this->m_completedBranchesRootNodes)._padding_ + (longlong)(int)uVar3 * 4) =
+       branchRootNode;
   plVar1 = &(this->m_completedBranchesRootNodes)._padding_;
   *(int *)plVar1 = (int)*plVar1 + 1;
   LeaveCriticalSection((LPCRITICAL_SECTION)(this->m_criticalSection).m_object);
-  hkcdSimdTree::treeOverlaps(param_1,param_1,&local_60,param_3,param_3);
+  hkcdSimdTree::treeOverlaps(partitionTree,partitionTree,&local_60,branchRootNode,branchRootNode);
   hkBlockStream::Writer::finalize(&local_50);
   if (0 < iVar2) {
     do {
       hkcdSimdTree::treeOverlaps
-                (param_1,param_1,&local_98,param_3,
-                 *(uint *)((this->m_completedBranchesRootNodes)._padding_ + lVar5 * 4));
-      lVar5 = lVar5 + 1;
-    } while (lVar5 < iVar2);
+                (partitionTree,partitionTree,&local_98,branchRootNode,
+                 *(uint *)((this->m_completedBranchesRootNodes)._padding_ + lVar4 * 4));
+      lVar4 = lVar4 + 1;
+    } while (lVar4 < iVar2);
   }
   hkBlockStream::Writer::finalize(&local_88);
   local_98._padding_ = (longlong)hkcdSimdTree::PairCollector::vftable;
@@ -561,61 +562,61 @@ hkBlockStream * __thiscall hkBlockStream::hkBlockStream(hkBlockStream *this)
 
 void __cdecl
 hkAlgorithm::quickSortRecursive<hknpParticlePair,hkAlgorithm::less<hknpParticlePair>_>
-          (hknpParticlePair *param_1,int param_2,int param_3,less<hknpParticlePair> param_4)
+          (hknpParticlePair *pArr,int d,int h,less<hknpParticlePair> cmpLess)
 
 {
   hknpParticlePair hVar1;
   hknpParticlePair hVar2;
-  int iVar3;
-  uint uVar4;
+  int d_00;
+  uint uVar3;
+  ulonglong uVar4;
+  int h_00;
   ulonglong uVar5;
-  int iVar6;
-  ulonglong uVar7;
-  ulonglong uVar8;
+  ulonglong uVar6;
   
-  uVar8 = (ulonglong)param_2;
-  uVar5 = uVar8;
+  uVar6 = (ulonglong)d;
+  uVar4 = uVar6;
   do {
-    iVar3 = (int)uVar5;
-    uVar5 = uVar5 & 0xffffffff;
-    hVar1 = param_1[(longlong)(iVar3 + param_3) >> 1];
-    uVar7 = (longlong)param_3;
-    iVar6 = param_3;
+    d_00 = (int)uVar4;
+    uVar4 = uVar4 & 0xffffffff;
+    hVar1 = pArr[(longlong)(d_00 + h) >> 1];
+    uVar5 = (longlong)h;
+    h_00 = h;
     do {
-      uVar4 = (uint)uVar5;
-      hVar2 = param_1[uVar8];
+      uVar3 = (uint)uVar4;
+      hVar2 = pArr[uVar6];
       while ((ulonglong)hVar2 < (ulonglong)hVar1) {
-        uVar8 = uVar8 + 1;
-        uVar4 = (int)uVar5 + 1;
-        uVar5 = (ulonglong)uVar4;
-        hVar2 = param_1[uVar8];
+        uVar6 = uVar6 + 1;
+        uVar3 = (int)uVar4 + 1;
+        uVar4 = (ulonglong)uVar3;
+        hVar2 = pArr[uVar6];
       }
-      hVar2 = param_1[uVar7];
+      hVar2 = pArr[uVar5];
       while ((ulonglong)hVar1 < (ulonglong)hVar2) {
-        uVar7 = uVar7 - 1;
-        iVar6 = iVar6 + -1;
-        hVar2 = param_1[uVar7];
+        uVar5 = uVar5 - 1;
+        h_00 = h_00 + -1;
+        hVar2 = pArr[uVar5];
       }
-      if ((longlong)uVar7 < (longlong)uVar8) break;
-      if (uVar7 != uVar8) {
-        hVar2 = param_1[uVar7];
-        param_1[uVar7] = param_1[uVar8];
-        param_1[uVar8] = hVar2;
+      if ((longlong)uVar5 < (longlong)uVar6) break;
+      if (uVar5 != uVar6) {
+        hVar2 = pArr[uVar5];
+        pArr[uVar5] = pArr[uVar6];
+        pArr[uVar6] = hVar2;
       }
-      iVar6 = iVar6 + -1;
-      uVar7 = uVar7 - 1;
-      uVar4 = uVar4 + 1;
-      uVar5 = (ulonglong)uVar4;
-      uVar8 = uVar8 + 1;
-    } while ((longlong)uVar8 <= (longlong)uVar7);
-    if (iVar3 < iVar6) {
+      h_00 = h_00 + -1;
+      uVar5 = uVar5 - 1;
+      uVar3 = uVar3 + 1;
+      uVar4 = (ulonglong)uVar3;
+      uVar6 = uVar6 + 1;
+    } while ((longlong)uVar6 <= (longlong)uVar5);
+    if (d_00 < h_00) {
       quickSortRecursive<hknpParticlePair,hkAlgorithm::less<hknpParticlePair>_>
-                (param_1,iVar3,iVar6,param_4);
+                (pArr,d_00,h_00,cmpLess);
     }
-    if (param_3 <= (int)uVar4) {
+    if (h <= (int)uVar3) {
       return;
     }
-    uVar5 = (ulonglong)uVar4;
+    uVar4 = (ulonglong)uVar3;
   } while( true );
 }
 
@@ -625,16 +626,16 @@ hkAlgorithm::quickSortRecursive<hknpParticlePair,hkAlgorithm::less<hknpParticleP
 
 void __cdecl
 hknpParticleParticleCollider::sortParticlePairStream
-          (hkBlockStream *param_1,hkThreadLocalBlockStreamAllocator *param_2)
+          (hkBlockStream *particlePairStream,hkThreadLocalBlockStreamAllocator *blockAllocator)
 
 {
   longlong lVar1;
-  uint uVar2;
-  longlong lVar3;
+  uint numElem;
+  longlong lVar2;
   hkMonitorStream *this;
-  hkMemoryAllocator *phVar4;
-  hknpParticlePair *phVar5;
-  uint uVar6;
+  hkMemoryAllocator *phVar3;
+  hknpParticlePair *phVar4;
+  uint uVar5;
   less<hknpParticlePair> local_res8;
   hknpParticlePair *local_48;
   uint local_40;
@@ -645,63 +646,63 @@ hknpParticleParticleCollider::sortParticlePairStream
   if (this != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerBegin(this,"TtSort PP pairs");
   }
-  uVar2 = param_1->m_numTotalElements;
+  numElem = particlePairStream->m_numTotalElements;
   local_48 = (hknpParticlePair *)0x0;
   local_40 = 0;
   local_3c = 0x80000000;
-  phVar4 = hkMemHeapAllocator();
-  if ((int)(local_3c & 0x3fffffff) < (int)uVar2) {
-    uVar6 = (local_3c & 0x3fffffff) * 2;
-    if (0x3ffffffe < uVar6) {
-      uVar6 = 0x3ffffffe;
+  phVar3 = hkMemHeapAllocator();
+  if ((int)(local_3c & 0x3fffffff) < (int)numElem) {
+    uVar5 = (local_3c & 0x3fffffff) * 2;
+    if (0x3ffffffe < uVar5) {
+      uVar5 = 0x3ffffffe;
     }
-    if ((int)uVar2 < (int)uVar6) {
-      uVar2 = uVar6;
+    if ((int)numElem < (int)uVar5) {
+      numElem = uVar5;
     }
-    hkArrayUtil::_reserve(phVar4,&local_48,uVar2,8);
+    hkArrayUtil::_reserve(phVar3,&local_48,numElem,8);
   }
-  hkBlockStream::Reader::setToStartOfStream((Reader *)&local_38,param_1);
-  phVar5 = (hknpParticlePair *)local_38._padding_;
-  while (phVar5 != (hknpParticlePair *)0x0) {
-    phVar4 = hkMemHeapAllocator();
+  hkBlockStream::Reader::setToStartOfStream((Reader *)&local_38,particlePairStream);
+  phVar4 = (hknpParticlePair *)local_38._padding_;
+  while (phVar4 != (hknpParticlePair *)0x0) {
+    phVar3 = hkMemHeapAllocator();
     if (local_40 == (local_3c & 0x3fffffff)) {
-      hkArrayUtil::_reserveMore(phVar4,&local_48,8);
+      hkArrayUtil::_reserveMore(phVar3,&local_48,8);
     }
     if (local_48 + (int)local_40 != (hknpParticlePair *)0x0) {
-      local_48[(int)local_40] = *phVar5;
+      local_48[(int)local_40] = *phVar4;
     }
     local_40 = local_40 + 1;
     local_38._padding_._4_4_ = local_38._padding_._4_4_ + -1;
     if (local_38._padding_._4_4_ < 1) {
-      phVar5 = hkBlockStream::Reader::advanceToNewBlock((Reader *)&local_38);
+      phVar4 = hkBlockStream::Reader::advanceToNewBlock((Reader *)&local_38);
     }
     else {
-      phVar5 = (hknpParticlePair *)(local_38._padding_ + 8);
-      local_38._padding_ = (longlong)phVar5;
+      phVar4 = (hknpParticlePair *)(local_38._padding_ + 8);
+      local_38._padding_ = (longlong)phVar4;
     }
   }
   if (1 < (int)local_40) {
     hkAlgorithm::quickSortRecursive<hknpParticlePair,hkAlgorithm::less<hknpParticlePair>_>
               (local_48,0,local_40 - 1,local_res8);
   }
-  hkBlockStream::Reader::setToStartOfStream((Reader *)&local_38,param_1);
-  lVar3 = 0;
-  phVar5 = (hknpParticlePair *)local_38._padding_;
-  while (phVar5 != (hknpParticlePair *)0x0) {
-    lVar1 = lVar3 + 8;
-    *phVar5 = *(hknpParticlePair *)((longlong)&local_48->m_indexB + lVar3);
+  hkBlockStream::Reader::setToStartOfStream((Reader *)&local_38,particlePairStream);
+  lVar2 = 0;
+  phVar4 = (hknpParticlePair *)local_38._padding_;
+  while (phVar4 != (hknpParticlePair *)0x0) {
+    lVar1 = lVar2 + 8;
+    *phVar4 = *(hknpParticlePair *)((longlong)&local_48->m_indexB + lVar2);
     local_38._padding_ = local_38._padding_ + 8;
     local_38._padding_._4_4_ = local_38._padding_._4_4_ + -1;
-    lVar3 = lVar1;
-    phVar5 = (hknpParticlePair *)local_38._padding_;
+    lVar2 = lVar1;
+    phVar4 = (hknpParticlePair *)local_38._padding_;
     if (local_38._padding_._4_4_ < 1) {
-      phVar5 = hkBlockStream::Modifier::advanceToNewBlock(&local_38);
+      phVar4 = hkBlockStream::Modifier::advanceToNewBlock(&local_38);
     }
   }
-  phVar4 = hkMemHeapAllocator();
+  phVar3 = hkMemHeapAllocator();
   local_40 = 0;
   if (-1 < (int)local_3c) {
-    hkMemoryAllocator::bufFree2(phVar4,local_48,8,local_3c & 0x3fffffff);
+    hkMemoryAllocator::bufFree2(phVar3,local_48,8,local_3c & 0x3fffffff);
   }
   local_48 = (hknpParticlePair *)0x0;
   local_3c = 0x80000000;
@@ -716,18 +717,18 @@ hknpParticleParticleCollider::sortParticlePairStream
 
 void __thiscall
 hkArrayBase<hknpParticlePair>::_emplaceBack<hknpParticlePair_const_&>
-          (hkArrayBase<hknpParticlePair> *this,hkMemoryAllocator *param_1,hknpParticlePair *param_2)
+          (hkArrayBase<hknpParticlePair> *this,hkMemoryAllocator *alloc,hknpParticlePair *t1)
 
 {
   uint uVar1;
   
   uVar1 = this->m_size;
   if (uVar1 == (this->m_capacityAndFlags & 0x3fffffffU)) {
-    hkArrayUtil::_reserveMore(param_1,this,8);
+    hkArrayUtil::_reserveMore(alloc,this,8);
     uVar1 = this->m_size;
   }
   if (this->m_data + (int)uVar1 != (hknpParticlePair *)0x0) {
-    this->m_data[(int)uVar1] = *param_2;
+    this->m_data[(int)uVar1] = *t1;
     this->m_size = this->m_size + 1;
     return;
   }
@@ -740,29 +741,29 @@ hkArrayBase<hknpParticlePair>::_emplaceBack<hknpParticlePair_const_&>
 
 hknpParticlePair * __thiscall
 hkArray<hknpParticlePair,hkContainerHeapAllocator>::emplaceBack<hknpParticlePair_const_&>
-          (hkArray<hknpParticlePair,hkContainerHeapAllocator> *this,hknpParticlePair *param_1)
+          (hkArray<hknpParticlePair,hkContainerHeapAllocator> *this,hknpParticlePair *t1)
 
 {
   hknpParticlePair *phVar1;
-  hkMemoryAllocator *phVar2;
-  uint uVar3;
-  longlong lVar4;
+  hkMemoryAllocator *mem;
+  uint uVar2;
+  longlong lVar3;
   
-  phVar2 = hkMemHeapAllocator();
-  uVar3 = *(uint *)&this->field_0x8;
-  if (uVar3 == (*(uint *)&this->field_0xc & 0x3fffffff)) {
-    hkArrayUtil::_reserveMore(phVar2,this,8);
-    uVar3 = *(uint *)&this->field_0x8;
+  mem = hkMemHeapAllocator();
+  uVar2 = *(uint *)&this->field_0x8;
+  if (uVar2 == (*(uint *)&this->field_0xc & 0x3fffffff)) {
+    hkArrayUtil::_reserveMore(mem,this,8);
+    uVar2 = *(uint *)&this->field_0x8;
   }
-  lVar4 = *(longlong *)this;
-  phVar1 = (hknpParticlePair *)(lVar4 + (longlong)(int)uVar3 * 8);
+  lVar3 = *(longlong *)this;
+  phVar1 = (hknpParticlePair *)(lVar3 + (longlong)(int)uVar2 * 8);
   if (phVar1 != (hknpParticlePair *)0x0) {
-    *phVar1 = *param_1;
-    uVar3 = *(uint *)&this->field_0x8;
-    lVar4 = *(longlong *)this;
+    *phVar1 = *t1;
+    uVar2 = *(uint *)&this->field_0x8;
+    lVar3 = *(longlong *)this;
   }
-  *(uint *)&this->field_0x8 = uVar3 + 1;
-  return (hknpParticlePair *)(lVar4 + (longlong)(int)uVar3 * 8);
+  *(uint *)&this->field_0x8 = uVar2 + 1;
+  return (hknpParticlePair *)(lVar3 + (longlong)(int)uVar2 * 8);
 }
 
 

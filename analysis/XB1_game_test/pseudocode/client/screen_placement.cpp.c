@@ -2,7 +2,7 @@
 
 // 141A748C0  ScrPlace_HiResApplyRect  (client/screen_placement.cpp:31)
 
-void __cdecl ScrPlace_HiResApplyRect(float *param_1,float *param_2,float *param_3,float *param_4)
+void __cdecl ScrPlace_HiResApplyRect(float *x,float *y,float *w,float *h)
 
 {
   return;
@@ -25,7 +25,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 141A748D0  ScrPlace_HiResScaleRect  (client/screen_placement.cpp:46)
 
-void __cdecl ScrPlace_HiResScaleRect(float *param_1,float *param_2,float *param_3,float *param_4)
+void __cdecl ScrPlace_HiResScaleRect(float *x,float *y,float *w,float *h)
 
 {
   return;
@@ -36,9 +36,10 @@ void __cdecl ScrPlace_HiResScaleRect(float *param_1,float *param_2,float *param_
 
 void __cdecl
 ScrPlace_CalcSpecificSafeAreaOffsets
-          (float param_1,float param_2,float param_3,float param_4,float param_5,float param_6,
-          float param_7,vec2_t *param_8,vec2_t *param_9,vec2_t *param_10,vec2_t *param_11,
-          int param_12,int param_13)
+          (float viewportX,float viewportY,float viewportWidth,float viewportHeight,
+          float horzAspectScale,float safeAreaRatioHorz,float safeAreaRatioVert,
+          vec2_t *outRealViewableMin,vec2_t *outRealViewableMax,vec2_t *outVirtualViewableMin,
+          vec2_t *outVirtualViewableMax,int renderTargetWidth,int renderTargetHeight)
 
 {
   undefined1 auVar1 [16];
@@ -52,64 +53,64 @@ ScrPlace_CalcSpecificSafeAreaOffsets
   float fVar7;
   
   auVar4._4_60_ = in_register_00001244;
-  auVar4._0_4_ = param_2;
+  auVar4._0_4_ = viewportY;
   auVar3._4_60_ = in_register_00001204;
-  auVar3._0_4_ = param_1;
-  if ((param_6 < 0.0) || (1.0 < param_6)) {
+  auVar3._0_4_ = viewportX;
+  if ((safeAreaRatioHorz < 0.0) || (1.0 < safeAreaRatioHorz)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\screen_placement.cpp",0x43,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( safeAreaRatioHorz ) && ( safeAreaRatioHorz ) <= ( 1 )",
                        "safeAreaRatioHorz not in [0, 1]\n\t%g not in [%g, %g]");
   }
-  if ((param_7 < 0.0) || (1.0 < param_7)) {
+  if ((safeAreaRatioVert < 0.0) || (1.0 < safeAreaRatioVert)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\screen_placement.cpp",0x44,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( safeAreaRatioVert ) && ( safeAreaRatioVert ) <= ( 1 )",
                        "safeAreaRatioVert not in [0, 1]\n\t%g not in [%g, %g]");
   }
-  if (param_12 < 1) {
+  if (renderTargetWidth < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\screen_placement.cpp",0x45,
                        ASSERT_TYPE_ASSERT,"( ( renderTargetWidth > 0 ) )",
                        "( renderTargetWidth ) = %i");
   }
-  if (param_13 < 1) {
+  if (renderTargetHeight < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\screen_placement.cpp",0x46,
                        ASSERT_TYPE_ASSERT,"( ( renderTargetHeight > 0 ) )",
                        "( renderTargetHeight ) = %i");
   }
-  if (param_1 < 0.0) {
+  if (viewportX < 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\screen_placement.cpp",0x47,
                        ASSERT_TYPE_ASSERT,"( ( viewportX >= 0 ) )","( viewportX ) = %g");
   }
-  if (param_2 < 0.0) {
+  if (viewportY < 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\screen_placement.cpp",0x48,
                        ASSERT_TYPE_ASSERT,"( ( viewportY >= 0 ) )","( viewportY ) = %g");
   }
-  if (param_3 <= 0.0) {
+  if (viewportWidth <= 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\screen_placement.cpp",0x49,
                        ASSERT_TYPE_ASSERT,"( ( viewportWidth > 0 ) )","( viewportWidth ) = %g");
   }
-  if (param_4 <= 0.0) {
+  if (viewportHeight <= 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\screen_placement.cpp",0x4a,
                        ASSERT_TYPE_ASSERT,"( ( viewportHeight > 0 ) )","( viewportHeight ) = %g");
   }
-  fVar7 = (float)param_12;
-  if (fVar7 < param_3 + param_1) {
+  fVar7 = (float)renderTargetWidth;
+  if (fVar7 < viewportWidth + viewportX) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\screen_placement.cpp",0x4b,
                        ASSERT_TYPE_ASSERT,"(viewportX + viewportWidth <= renderTargetWidth)",
                        "%s\n\t%g + %g > %i");
   }
-  fVar6 = (float)param_13;
-  if (fVar6 < param_4 + param_2) {
+  fVar6 = (float)renderTargetHeight;
+  if (fVar6 < viewportHeight + viewportY) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\screen_placement.cpp",0x4c,
                        ASSERT_TYPE_ASSERT,"(viewportY + viewportHeight <= renderTargetHeight)",
@@ -117,20 +118,25 @@ ScrPlace_CalcSpecificSafeAreaOffsets
   }
   auVar5._0_12_ = ZEXT812(0);
   auVar5._12_4_ = 0;
-  auVar1 = vroundss_avx(auVar5,ZEXT416((uint)((1.0 - param_6) * 0.5 * fVar7 + 0.5)),1);
+  auVar1 = vroundss_avx(auVar5,ZEXT416((uint)((1.0 - safeAreaRatioHorz) * 0.5 * fVar7 + 0.5)),1);
   auVar5 = vmaxss_avx(auVar1,auVar3._0_16_);
-  param_8->v[0] = auVar5._0_4_ - param_1;
-  auVar2 = vroundss_avx(ZEXT816(0),ZEXT416((uint)((1.0 - param_7) * 0.5 * fVar6 + 0.5)),1);
+  outRealViewableMin->v[0] = auVar5._0_4_ - viewportX;
+  auVar2 = vroundss_avx(ZEXT816(0),ZEXT416((uint)((1.0 - safeAreaRatioVert) * 0.5 * fVar6 + 0.5)),1)
+  ;
   auVar5 = vmaxss_avx(auVar2,auVar4._0_16_);
-  param_8->v[1] = auVar5._0_4_ - param_2;
-  auVar5 = vminss_avx(ZEXT416((uint)(fVar7 - auVar1._0_4_)),ZEXT416((uint)(param_3 + param_1)));
-  param_9->v[0] = auVar5._0_4_ - param_1;
-  auVar5 = vminss_avx(ZEXT416((uint)(fVar6 - auVar2._0_4_)),ZEXT416((uint)(param_4 + param_2)));
-  param_9->v[1] = auVar5._0_4_ - param_2;
-  param_10->v[0] = param_5 * param_8->v[0] * (640.0 / param_3);
-  param_10->v[1] = (480.0 / param_4) * param_8->v[1];
-  param_11->v[0] = param_5 * param_9->v[0] * (640.0 / param_3);
-  param_11->v[1] = (480.0 / param_4) * param_9->v[1];
+  outRealViewableMin->v[1] = auVar5._0_4_ - viewportY;
+  auVar5 = vminss_avx(ZEXT416((uint)(fVar7 - auVar1._0_4_)),
+                      ZEXT416((uint)(viewportWidth + viewportX)));
+  outRealViewableMax->v[0] = auVar5._0_4_ - viewportX;
+  auVar5 = vminss_avx(ZEXT416((uint)(fVar6 - auVar2._0_4_)),
+                      ZEXT416((uint)(viewportHeight + viewportY)));
+  outRealViewableMax->v[1] = auVar5._0_4_ - viewportY;
+  outVirtualViewableMin->v[0] = horzAspectScale * outRealViewableMin->v[0] * (640.0 / viewportWidth)
+  ;
+  outVirtualViewableMin->v[1] = (480.0 / viewportHeight) * outRealViewableMin->v[1];
+  outVirtualViewableMax->v[0] = horzAspectScale * outRealViewableMax->v[0] * (640.0 / viewportWidth)
+  ;
+  outVirtualViewableMax->v[1] = (480.0 / viewportHeight) * outRealViewableMax->v[1];
   return;
 }
 
@@ -143,8 +149,8 @@ ScrPlace_CalcSpecificSafeAreaOffsets
 
 void __cdecl
 ScrPlace_CalcSafeAreaOffsets
-          (ScreenPlacement *param_1,float param_2,float param_3,float param_4,float param_5,
-          float param_6,int param_7,int param_8)
+          (ScreenPlacement *scrPlace,float viewportX,float viewportY,float viewportWidth,
+          float viewportHeight,float horzAspectScale,int renderTargetWidth,int renderTargetHeight)
 
 {
   dvar_t *pdVar1;
@@ -167,9 +173,10 @@ ScrPlace_CalcSafeAreaOffsets
   }
   Dvar_CheckFrontendServerThread(DVARFLT_safeArea_vertical);
   ScrPlace_CalcSpecificSafeAreaOffsets
-            (param_2,param_3,param_4,param_5,param_6,fVar3,(pdVar2->current).value,
-             &param_1->realViewableMin,&param_1->realViewableMax,&param_1->virtualViewableMin,
-             &param_1->virtualViewableMax,param_7,param_8);
+            (viewportX,viewportY,viewportWidth,viewportHeight,horzAspectScale,fVar3,
+             (pdVar2->current).value,&scrPlace->realViewableMin,&scrPlace->realViewableMax,
+             &scrPlace->virtualViewableMin,&scrPlace->virtualViewableMax,renderTargetWidth,
+             renderTargetHeight);
   pdVar1 = DVARFLT_safeArea_adjusted_horizontal;
   if (DVARFLT_safeArea_adjusted_horizontal == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -186,9 +193,10 @@ ScrPlace_CalcSafeAreaOffsets
   }
   Dvar_CheckFrontendServerThread(DVARFLT_safeArea_adjusted_vertical);
   ScrPlace_CalcSpecificSafeAreaOffsets
-            (param_2,param_3,param_4,param_5,param_6,fVar3,(pdVar2->current).value,
-             &param_1->realAdjustableMin,&param_1->realAdjustableMax,&param_1->virtualAdjustableMin,
-             &param_1->virtualAdjustableMax,param_7,param_8);
+            (viewportX,viewportY,viewportWidth,viewportHeight,horzAspectScale,fVar3,
+             (pdVar2->current).value,&scrPlace->realAdjustableMin,&scrPlace->realAdjustableMax,
+             &scrPlace->virtualAdjustableMin,&scrPlace->virtualAdjustableMax,renderTargetWidth,
+             renderTargetHeight);
   return;
 }
 
@@ -212,28 +220,28 @@ ScrPlace_CalcSafeAreaOffsets
 
 void __cdecl
 ScrPlace_SetupFloatRenderTargetViewport
-          (ScreenPlacement *param_1,float param_2,float param_3,float param_4,float param_5,
-          int param_6,int param_7)
+          (ScreenPlacement *scrPlace,float viewportX,float viewportY,float viewportWidth,
+          float viewportHeight,int renderTargetWidth,int renderTargetHeight)
 
 {
   undefined1 auVar1 [16];
   undefined1 in_register_000012c4 [60];
   float fVar2;
   float fVar3;
-  float fVar4;
-  undefined1 auVar5 [64];
-  float fVar6;
-  undefined1 auVar7 [64];
+  float viewportWidth_00;
+  undefined1 auVar4 [64];
+  float fVar5;
+  undefined1 auVar6 [64];
   
-  auVar5._4_60_ = in_register_000012c4;
-  auVar5._0_4_ = param_4;
-  auVar5 = ZEXT1664(auVar5._0_16_);
-  memset(param_1,-0x4f4f4f50,0x6c);
-  (param_1->realViewportSize).v[1] = param_5;
-  fVar4 = auVar5._0_4_;
-  (param_1->realViewportSize).v[0] = fVar4;
-  (param_1->realViewportPosition).v[0] = param_2;
-  (param_1->realViewportPosition).v[1] = param_3;
+  auVar4._4_60_ = in_register_000012c4;
+  auVar4._0_4_ = viewportWidth;
+  auVar4 = ZEXT1664(auVar4._0_16_);
+  memset(scrPlace,-0x4f4f4f50,0x6c);
+  (scrPlace->realViewportSize).v[1] = viewportHeight;
+  viewportWidth_00 = auVar4._0_4_;
+  (scrPlace->realViewportSize).v[0] = viewportWidth_00;
+  (scrPlace->realViewportPosition).v[0] = viewportX;
+  (scrPlace->realViewportPosition).v[1] = viewportY;
   if (((uint)cls.vidConfig.aspectRatioDisplayPixel & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\screen_placement.cpp",0x8d,
@@ -246,56 +254,58 @@ ScrPlace_SetupFloatRenderTargetViewport
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\screen_placement.cpp",0x8e,
                        ASSERT_TYPE_ASSERT,"(cls.vidConfig.aspectRatioDisplayPixel)","%s");
   }
-  if (((uint)fVar4 & 0x7f800000) == 0x7f800000) {
+  if (((uint)viewportWidth_00 & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\screen_placement.cpp",0x90,
                        ASSERT_TYPE_SANITY,"( !IS_NAN( viewportWidth ) )","%s");
   }
-  if (fVar4 == 0.0) {
+  if (viewportWidth_00 == 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\screen_placement.cpp",0x91,
                        ASSERT_TYPE_ASSERT,"(viewportWidth)","%s");
   }
-  if (((uint)param_5 & 0x7f800000) == 0x7f800000) {
+  if (((uint)viewportHeight & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\screen_placement.cpp",0x93,
                        ASSERT_TYPE_SANITY,"( !IS_NAN( viewportHeight ) )","%s");
   }
-  if (param_5 == 0.0) {
+  if (viewportHeight == 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\screen_placement.cpp",0x94,
                        ASSERT_TYPE_ASSERT,"(viewportHeight)","%s");
   }
-  auVar1 = vminss_avx(ZEXT416((uint)((param_5 * 1.3333334) / cls.vidConfig.aspectRatioDisplayPixel))
-                      ,auVar5._0_16_);
-  auVar7 = ZEXT1664(auVar1);
-  fVar6 = auVar1._0_4_;
-  if (((uint)fVar6 & 0x7f800000) == 0x7f800000) {
+  auVar1 = vminss_avx(ZEXT416((uint)((viewportHeight * 1.3333334) /
+                                    cls.vidConfig.aspectRatioDisplayPixel)),auVar4._0_16_);
+  auVar6 = ZEXT1664(auVar1);
+  fVar5 = auVar1._0_4_;
+  if (((uint)fVar5 & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\screen_placement.cpp",0x9d,
                        ASSERT_TYPE_SANITY,"( !IS_NAN( adjustedRealWidth ) )","%s");
   }
-  if (fVar6 == 0.0) {
+  if (fVar5 == 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\screen_placement.cpp",0x9e,
                        ASSERT_TYPE_ASSERT,"(adjustedRealWidth)","%s");
   }
-  fVar2 = 1.0 / fVar6;
-  fVar6 = fVar4 - fVar6;
-  ScrPlace_CalcSafeAreaOffsets(param_1,param_2,param_3,fVar4,param_5,fVar2 * fVar4,param_6,param_7);
-  (param_1->scaleVirtualToReal).v[0] = auVar7._0_4_ * 0.0015625;
-  (param_1->scaleVirtualToReal).v[1] = param_5 * 0.0020833334;
-  (param_1->scaleVirtualToFull).v[1] = param_5 * 0.0020833334;
-  (param_1->scaleVirtualToFull).v[0] = auVar5._0_4_ * 0.0015625;
-  (param_1->scaleRealToVirtual).v[0] = fVar2 * 640.0;
-  (param_1->scaleRealToVirtual).v[1] = 480.0 / param_5;
-  if (fVar6 < fVar3) {
+  fVar2 = 1.0 / fVar5;
+  fVar5 = viewportWidth_00 - fVar5;
+  ScrPlace_CalcSafeAreaOffsets
+            (scrPlace,viewportX,viewportY,viewportWidth_00,viewportHeight,fVar2 * viewportWidth_00,
+             renderTargetWidth,renderTargetHeight);
+  (scrPlace->scaleVirtualToReal).v[0] = auVar6._0_4_ * 0.0015625;
+  (scrPlace->scaleVirtualToReal).v[1] = viewportHeight * 0.0020833334;
+  (scrPlace->scaleVirtualToFull).v[1] = viewportHeight * 0.0020833334;
+  (scrPlace->scaleVirtualToFull).v[0] = auVar4._0_4_ * 0.0015625;
+  (scrPlace->scaleRealToVirtual).v[0] = fVar2 * 640.0;
+  (scrPlace->scaleRealToVirtual).v[1] = 480.0 / viewportHeight;
+  if (fVar5 < fVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\screen_placement.cpp",0xa9,
                        ASSERT_TYPE_ASSERT,"( ( horzAspectPixelDiff >= 0 ) )",
                        "( horzAspectPixelDiff ) = %g");
   }
-  param_1->subScreenLeft = fVar6 * 0.5;
+  scrPlace->subScreenLeft = fVar5 * 0.5;
   return;
 }
 
@@ -319,11 +329,12 @@ ScrPlace_SetupFloatRenderTargetViewport
 
 void __cdecl
 ScrPlace_SetupFloatViewport
-          (ScreenPlacement *param_1,float param_2,float param_3,float param_4,float param_5)
+          (ScreenPlacement *scrPlace,float viewportX,float viewportY,float viewportWidth,
+          float viewportHeight)
 
 {
   ScrPlace_SetupFloatRenderTargetViewport
-            (param_1,param_2,param_3,param_4,param_5,cls.vidConfig.displayWidth,
+            (scrPlace,viewportX,viewportY,viewportWidth,viewportHeight,cls.vidConfig.displayWidth,
              cls.vidConfig.displayHeight);
   return;
 }
@@ -333,12 +344,13 @@ ScrPlace_SetupFloatViewport
 
 void __cdecl
 ScrPlace_SetupRenderTargetViewport
-          (ScreenPlacement *param_1,int param_2,int param_3,int param_4,int param_5,int param_6,
-          int param_7)
+          (ScreenPlacement *scrPlace,int viewportX,int viewportY,int viewportWidth,
+          int viewportHeight,int renderTargetWidth,int renderTargetHeight)
 
 {
   ScrPlace_SetupFloatRenderTargetViewport
-            (param_1,(float)param_2,(float)param_3,(float)param_4,(float)param_5,param_6,param_7);
+            (scrPlace,(float)viewportX,(float)viewportY,(float)viewportWidth,(float)viewportHeight,
+             renderTargetWidth,renderTargetHeight);
   return;
 }
 
@@ -361,11 +373,13 @@ ScrPlace_SetupRenderTargetViewport
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
 void __cdecl
-ScrPlace_SetupViewport(ScreenPlacement *param_1,int param_2,int param_3,int param_4,int param_5)
+ScrPlace_SetupViewport
+          (ScreenPlacement *scrPlace,int viewportX,int viewportY,int viewportWidth,
+          int viewportHeight)
 
 {
   ScrPlace_SetupFloatRenderTargetViewport
-            (param_1,(float)param_2,(float)param_3,(float)param_4,(float)param_5,
+            (scrPlace,(float)viewportX,(float)viewportY,(float)viewportWidth,(float)viewportHeight,
              cls.vidConfig.displayWidth,cls.vidConfig.displayHeight);
   return;
 }
@@ -394,16 +408,17 @@ ScrPlace_SetupViewport(ScreenPlacement *param_1,int param_2,int param_3,int para
 
 void __cdecl
 ScrPlace_SetupUnsafeViewport
-          (ScreenPlacement *param_1,int param_2,int param_3,int param_4,int param_5)
+          (ScreenPlacement *scrPlace,int viewportX,int viewportY,int viewportWidth,
+          int viewportHeight)
 
 {
   dvar_t *pdVar1;
   dvar_t *pdVar2;
-  float fVar3;
-  float fVar4;
-  float fVar5;
-  float fVar6;
-  float fVar7;
+  float value;
+  float value_00;
+  float value_01;
+  float value_02;
+  float value_03;
   
   pdVar1 = DVARFLT_safeArea_horizontal;
   if (DVARFLT_safeArea_horizontal == (dvar_t *)0x0) {
@@ -413,7 +428,7 @@ ScrPlace_SetupUnsafeViewport
   }
   Dvar_CheckFrontendServerThread(DVARFLT_safeArea_horizontal);
   pdVar2 = DVARFLT_safeArea_vertical;
-  fVar7 = (float)(pdVar1->current).integer;
+  value_03 = (float)(pdVar1->current).integer;
   if (DVARFLT_safeArea_vertical == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -421,7 +436,7 @@ ScrPlace_SetupUnsafeViewport
   }
   Dvar_CheckFrontendServerThread(DVARFLT_safeArea_vertical);
   pdVar1 = DVARFLT_safeArea_adjusted_horizontal;
-  fVar6 = (float)(pdVar2->current).integer;
+  value_02 = (float)(pdVar2->current).integer;
   if (DVARFLT_safeArea_adjusted_horizontal == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -429,26 +444,26 @@ ScrPlace_SetupUnsafeViewport
   }
   Dvar_CheckFrontendServerThread(DVARFLT_safeArea_adjusted_horizontal);
   pdVar2 = DVARFLT_safeArea_adjusted_vertical;
-  fVar5 = (float)(pdVar1->current).integer;
+  value_01 = (float)(pdVar1->current).integer;
   if (DVARFLT_safeArea_adjusted_vertical == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARFLT_safeArea_adjusted_vertical);
-  fVar3 = 1.0;
-  fVar4 = (float)(pdVar2->current).integer;
+  value = 1.0;
+  value_00 = (float)(pdVar2->current).integer;
   Dvar_SetFloat_Internal(DVARFLT_safeArea_horizontal,1.0);
-  Dvar_SetFloat_Internal(DVARFLT_safeArea_vertical,fVar3);
-  Dvar_SetFloat_Internal(DVARFLT_safeArea_adjusted_horizontal,fVar3);
-  Dvar_SetFloat_Internal(DVARFLT_safeArea_adjusted_vertical,fVar3);
+  Dvar_SetFloat_Internal(DVARFLT_safeArea_vertical,value);
+  Dvar_SetFloat_Internal(DVARFLT_safeArea_adjusted_horizontal,value);
+  Dvar_SetFloat_Internal(DVARFLT_safeArea_adjusted_vertical,value);
   ScrPlace_SetupFloatRenderTargetViewport
-            (param_1,(float)param_2,(float)param_3,(float)param_4,(float)param_5,
+            (scrPlace,(float)viewportX,(float)viewportY,(float)viewportWidth,(float)viewportHeight,
              cls.vidConfig.displayWidth,cls.vidConfig.displayHeight);
-  Dvar_SetFloat_Internal(DVARFLT_safeArea_horizontal,fVar7);
-  Dvar_SetFloat_Internal(DVARFLT_safeArea_vertical,fVar6);
-  Dvar_SetFloat_Internal(DVARFLT_safeArea_adjusted_horizontal,fVar5);
-  Dvar_SetFloat_Internal(DVARFLT_safeArea_adjusted_vertical,fVar4);
+  Dvar_SetFloat_Internal(DVARFLT_safeArea_horizontal,value_03);
+  Dvar_SetFloat_Internal(DVARFLT_safeArea_vertical,value_02);
+  Dvar_SetFloat_Internal(DVARFLT_safeArea_adjusted_horizontal,value_01);
+  Dvar_SetFloat_Internal(DVARFLT_safeArea_adjusted_vertical,value_00);
   return;
 }
 
@@ -456,45 +471,45 @@ ScrPlace_SetupUnsafeViewport
 // 141A73940  ScrPlace_ApplyXWithoutSplitScreenScaling  (client/screen_placement.cpp:229)
 
 float __cdecl
-ScrPlace_ApplyXWithoutSplitScreenScaling(ScreenPlacement *param_1,float param_2,int param_3)
+ScrPlace_ApplyXWithoutSplitScreenScaling(ScreenPlacement *scrPlace,float x,int horzAlign)
 
 {
   float fVar1;
   
-  switch(param_3) {
+  switch(horzAlign) {
   case 1:
-    return param_2 * (param_1->scaleVirtualToReal).v[0] + (param_1->realViewableMin).v[0];
+    return x * (scrPlace->scaleVirtualToReal).v[0] + (scrPlace->realViewableMin).v[0];
   case 2:
-    return param_2 * (param_1->scaleVirtualToReal).v[0] + (param_1->realViewportSize).v[0] * 0.5;
+    return x * (scrPlace->scaleVirtualToReal).v[0] + (scrPlace->realViewportSize).v[0] * 0.5;
   case 3:
-    return param_2 * (param_1->scaleVirtualToReal).v[0] + (param_1->realViewableMax).v[0];
+    return x * (scrPlace->scaleVirtualToReal).v[0] + (scrPlace->realViewableMax).v[0];
   case 4:
-    return param_2 * (param_1->scaleVirtualToFull).v[0];
+    return x * (scrPlace->scaleVirtualToFull).v[0];
   case 5:
-    return param_2;
+    return x;
   case 6:
-    return param_2 * (param_1->scaleRealToVirtual).v[0];
+    return x * (scrPlace->scaleRealToVirtual).v[0];
   case 7:
-    fVar1 = (param_1->realViewableMax).v[0] + (param_1->realViewableMin).v[0];
+    fVar1 = (scrPlace->realViewableMax).v[0] + (scrPlace->realViewableMin).v[0];
     break;
   case 8:
-    return param_2 * (param_1->scaleVirtualToReal).v[0] + (param_1->realAdjustableMin).v[0];
+    return x * (scrPlace->scaleVirtualToReal).v[0] + (scrPlace->realAdjustableMin).v[0];
   case 9:
-    fVar1 = (param_1->realAdjustableMax).v[0] + (param_1->realAdjustableMin).v[0];
+    fVar1 = (scrPlace->realAdjustableMax).v[0] + (scrPlace->realAdjustableMin).v[0];
     break;
   case 10:
-    return param_2 * (param_1->scaleVirtualToReal).v[0] + (param_1->realAdjustableMax).v[0];
+    return x * (scrPlace->scaleVirtualToReal).v[0] + (scrPlace->realAdjustableMax).v[0];
   default:
-    if (param_3 != 0) {
+    if (horzAlign != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\screen_placement.cpp",0xe9,
                          ASSERT_TYPE_ASSERT,"( ( horzAlign == 0 ) )","( horzAlign ) = %i");
     }
-    return param_2 * (param_1->scaleVirtualToReal).v[0] + param_1->subScreenLeft;
+    return x * (scrPlace->scaleVirtualToReal).v[0] + scrPlace->subScreenLeft;
   case 0xc:
-    return param_2 * (param_1->scaleVirtualToReal).v[0];
+    return x * (scrPlace->scaleVirtualToReal).v[0];
   }
-  return fVar1 * 0.5 + param_2 * (param_1->scaleVirtualToReal).v[0];
+  return fVar1 * 0.5 + x * (scrPlace->scaleVirtualToReal).v[0];
 }
 
 
@@ -502,7 +517,7 @@ ScrPlace_ApplyXWithoutSplitScreenScaling(ScreenPlacement *param_1,float param_2,
 // global DVARBOOL_cg_hudSplitscreenOffsetsUseScale 150ad8ba8 HighGlobal dvar_t * (8)
 // global cg_hudSplitscreenScale 150bcb5a0 HighGlobal float (4)
 
-float __cdecl ScrPlace_ApplyX(ScreenPlacement *param_1,float param_2,int param_3)
+float __cdecl ScrPlace_ApplyX(ScreenPlacement *scrPlace,float x,int horzAlign)
 
 {
   dvar_t *pdVar1;
@@ -516,96 +531,96 @@ float __cdecl ScrPlace_ApplyX(ScreenPlacement *param_1,float param_2,int param_3
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_cg_hudSplitscreenOffsetsUseScale);
   if ((pdVar1->current).enabled != false) {
-    param_2 = param_2 * cg_hudSplitscreenScale;
+    x = x * cg_hudSplitscreenScale;
   }
-  switch(param_3) {
+  switch(horzAlign) {
   case 1:
-    param_2 = param_2 * (param_1->scaleVirtualToReal).v[0] + (param_1->realViewableMin).v[0];
+    x = x * (scrPlace->scaleVirtualToReal).v[0] + (scrPlace->realViewableMin).v[0];
     break;
   case 2:
-    param_2 = param_2 * (param_1->scaleVirtualToReal).v[0] + (param_1->realViewportSize).v[0] * 0.5;
+    x = x * (scrPlace->scaleVirtualToReal).v[0] + (scrPlace->realViewportSize).v[0] * 0.5;
     break;
   case 3:
-    param_2 = param_2 * (param_1->scaleVirtualToReal).v[0] + (param_1->realViewableMax).v[0];
+    x = x * (scrPlace->scaleVirtualToReal).v[0] + (scrPlace->realViewableMax).v[0];
     break;
   case 4:
-    param_2 = param_2 * (param_1->scaleVirtualToFull).v[0];
+    x = x * (scrPlace->scaleVirtualToFull).v[0];
     break;
   case 5:
     break;
   case 6:
-    param_2 = param_2 * (param_1->scaleRealToVirtual).v[0];
+    x = x * (scrPlace->scaleRealToVirtual).v[0];
     break;
   case 7:
-    fVar2 = (param_1->realViewableMax).v[0] + (param_1->realViewableMin).v[0];
+    fVar2 = (scrPlace->realViewableMax).v[0] + (scrPlace->realViewableMin).v[0];
     goto LAB_141a737e8;
   case 8:
-    param_2 = param_2 * (param_1->scaleVirtualToReal).v[0] + (param_1->realAdjustableMin).v[0];
+    x = x * (scrPlace->scaleVirtualToReal).v[0] + (scrPlace->realAdjustableMin).v[0];
     break;
   case 9:
-    fVar2 = (param_1->realAdjustableMax).v[0] + (param_1->realAdjustableMin).v[0];
+    fVar2 = (scrPlace->realAdjustableMax).v[0] + (scrPlace->realAdjustableMin).v[0];
 LAB_141a737e8:
-    param_2 = fVar2 * 0.5 + param_2 * (param_1->scaleVirtualToReal).v[0];
+    x = fVar2 * 0.5 + x * (scrPlace->scaleVirtualToReal).v[0];
     break;
   case 10:
-    param_2 = param_2 * (param_1->scaleVirtualToReal).v[0] + (param_1->realAdjustableMax).v[0];
+    x = x * (scrPlace->scaleVirtualToReal).v[0] + (scrPlace->realAdjustableMax).v[0];
     break;
   default:
-    if (param_3 != 0) {
+    if (horzAlign != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\screen_placement.cpp",0xe9,
                          ASSERT_TYPE_ASSERT,"( ( horzAlign == 0 ) )","( horzAlign ) = %i");
     }
-    param_2 = param_2 * (param_1->scaleVirtualToReal).v[0] + param_1->subScreenLeft;
+    x = x * (scrPlace->scaleVirtualToReal).v[0] + scrPlace->subScreenLeft;
     break;
   case 0xc:
-    param_2 = param_2 * (param_1->scaleVirtualToReal).v[0];
+    x = x * (scrPlace->scaleVirtualToReal).v[0];
   }
-  return param_2;
+  return x;
 }
 
 
 // 141A73D80  ScrPlace_ApplyYWithoutSplitScreenScaling  (client/screen_placement.cpp:295)
 
 float __cdecl
-ScrPlace_ApplyYWithoutSplitScreenScaling(ScreenPlacement *param_1,float param_2,int param_3)
+ScrPlace_ApplyYWithoutSplitScreenScaling(ScreenPlacement *scrPlace,float y,int vertAlign)
 
 {
   float fVar1;
   
-  switch(param_3) {
+  switch(vertAlign) {
   case 1:
-    return param_2 * (param_1->scaleVirtualToReal).v[1] + (param_1->realViewableMin).v[1];
+    return y * (scrPlace->scaleVirtualToReal).v[1] + (scrPlace->realViewableMin).v[1];
   case 2:
-    return param_2 * (param_1->scaleVirtualToReal).v[1] + (param_1->realViewportSize).v[1] * 0.5;
+    return y * (scrPlace->scaleVirtualToReal).v[1] + (scrPlace->realViewportSize).v[1] * 0.5;
   case 3:
-    return param_2 * (param_1->scaleVirtualToReal).v[1] + (param_1->realViewableMax).v[1];
+    return y * (scrPlace->scaleVirtualToReal).v[1] + (scrPlace->realViewableMax).v[1];
   case 4:
-    return param_2 * (param_1->scaleVirtualToFull).v[1];
+    return y * (scrPlace->scaleVirtualToFull).v[1];
   case 5:
-    return param_2;
+    return y;
   case 6:
-    return param_2 * (param_1->scaleRealToVirtual).v[1];
+    return y * (scrPlace->scaleRealToVirtual).v[1];
   case 7:
-    fVar1 = (param_1->realViewableMax).v[1] + (param_1->realViewableMin).v[1];
+    fVar1 = (scrPlace->realViewableMax).v[1] + (scrPlace->realViewableMin).v[1];
     break;
   case 8:
-    return param_2 * (param_1->scaleVirtualToReal).v[1] + (param_1->realAdjustableMin).v[1];
+    return y * (scrPlace->scaleVirtualToReal).v[1] + (scrPlace->realAdjustableMin).v[1];
   case 9:
-    fVar1 = (param_1->realAdjustableMax).v[1] + (param_1->realAdjustableMin).v[1];
+    fVar1 = (scrPlace->realAdjustableMax).v[1] + (scrPlace->realAdjustableMin).v[1];
     break;
   case 10:
-    return param_2 * (param_1->scaleVirtualToReal).v[1] + (param_1->realAdjustableMax).v[1];
+    return y * (scrPlace->scaleVirtualToReal).v[1] + (scrPlace->realAdjustableMax).v[1];
   default:
-    if (param_3 != 0) {
+    if (vertAlign != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\screen_placement.cpp",299,
                          ASSERT_TYPE_ASSERT,"( ( vertAlign == 0 ) )","( vertAlign ) = %i");
     }
   case 0xd:
-    return param_2 * (param_1->scaleVirtualToReal).v[1];
+    return y * (scrPlace->scaleVirtualToReal).v[1];
   }
-  return fVar1 * 0.5 + param_2 * (param_1->scaleVirtualToReal).v[1];
+  return fVar1 * 0.5 + y * (scrPlace->scaleVirtualToReal).v[1];
 }
 
 
@@ -613,7 +628,7 @@ ScrPlace_ApplyYWithoutSplitScreenScaling(ScreenPlacement *param_1,float param_2,
 // global DVARBOOL_cg_hudSplitscreenOffsetsUseScale 150ad8ba8 HighGlobal dvar_t * (8)
 // global cg_hudSplitscreenScale 150bcb5a0 HighGlobal float (4)
 
-float __cdecl ScrPlace_ApplyY(ScreenPlacement *param_1,float param_2,int param_3)
+float __cdecl ScrPlace_ApplyY(ScreenPlacement *scrPlace,float y,int vertAlign)
 
 {
   dvar_t *pdVar1;
@@ -627,50 +642,50 @@ float __cdecl ScrPlace_ApplyY(ScreenPlacement *param_1,float param_2,int param_3
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_cg_hudSplitscreenOffsetsUseScale);
   if ((pdVar1->current).enabled != false) {
-    param_2 = param_2 * cg_hudSplitscreenScale;
+    y = y * cg_hudSplitscreenScale;
   }
-  switch(param_3) {
+  switch(vertAlign) {
   case 1:
-    param_2 = param_2 * (param_1->scaleVirtualToReal).v[1] + (param_1->realViewableMin).v[1];
+    y = y * (scrPlace->scaleVirtualToReal).v[1] + (scrPlace->realViewableMin).v[1];
     break;
   case 2:
-    param_2 = param_2 * (param_1->scaleVirtualToReal).v[1] + (param_1->realViewportSize).v[1] * 0.5;
+    y = y * (scrPlace->scaleVirtualToReal).v[1] + (scrPlace->realViewportSize).v[1] * 0.5;
     break;
   case 3:
-    param_2 = param_2 * (param_1->scaleVirtualToReal).v[1] + (param_1->realViewableMax).v[1];
+    y = y * (scrPlace->scaleVirtualToReal).v[1] + (scrPlace->realViewableMax).v[1];
     break;
   case 4:
-    param_2 = param_2 * (param_1->scaleVirtualToFull).v[1];
+    y = y * (scrPlace->scaleVirtualToFull).v[1];
     break;
   case 5:
     break;
   case 6:
-    param_2 = param_2 * (param_1->scaleRealToVirtual).v[1];
+    y = y * (scrPlace->scaleRealToVirtual).v[1];
     break;
   case 7:
-    fVar2 = (param_1->realViewableMax).v[1] + (param_1->realViewableMin).v[1];
+    fVar2 = (scrPlace->realViewableMax).v[1] + (scrPlace->realViewableMin).v[1];
     goto LAB_141a73c2a;
   case 8:
-    param_2 = param_2 * (param_1->scaleVirtualToReal).v[1] + (param_1->realAdjustableMin).v[1];
+    y = y * (scrPlace->scaleVirtualToReal).v[1] + (scrPlace->realAdjustableMin).v[1];
     break;
   case 9:
-    fVar2 = (param_1->realAdjustableMax).v[1] + (param_1->realAdjustableMin).v[1];
+    fVar2 = (scrPlace->realAdjustableMax).v[1] + (scrPlace->realAdjustableMin).v[1];
 LAB_141a73c2a:
-    param_2 = fVar2 * 0.5 + param_2 * (param_1->scaleVirtualToReal).v[1];
+    y = fVar2 * 0.5 + y * (scrPlace->scaleVirtualToReal).v[1];
     break;
   case 10:
-    param_2 = param_2 * (param_1->scaleVirtualToReal).v[1] + (param_1->realAdjustableMax).v[1];
+    y = y * (scrPlace->scaleVirtualToReal).v[1] + (scrPlace->realAdjustableMax).v[1];
     break;
   default:
-    if (param_3 != 0) {
+    if (vertAlign != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\screen_placement.cpp",299,
                          ASSERT_TYPE_ASSERT,"( ( vertAlign == 0 ) )","( vertAlign ) = %i");
     }
   case 0xd:
-    param_2 = param_2 * (param_1->scaleVirtualToReal).v[1];
+    y = y * (scrPlace->scaleVirtualToReal).v[1];
   }
-  return param_2;
+  return y;
 }
 
 
@@ -678,149 +693,147 @@ LAB_141a73c2a:
 
 void __cdecl
 ScrPlace_ApplyRectWithoutSplitScreenScaling
-          (ScreenPlacement *param_1,float *param_2,float *param_3,float *param_4,float *param_5,
-          int param_6,int param_7)
+          (ScreenPlacement *scrPlace,float *x,float *y,float *w,float *h,int horzAlign,int vertAlign
+          )
 
 {
   float fVar1;
   
-  if (param_2 == (float *)0x0) {
+  if (x == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\screen_placement.cpp",0x17f,
                        ASSERT_TYPE_ASSERT,"(x)","%s");
   }
-  if (param_3 == (float *)0x0) {
+  if (y == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\screen_placement.cpp",0x180,
                        ASSERT_TYPE_ASSERT,"(y)","%s");
   }
-  if (param_4 == (float *)0x0) {
+  if (w == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\screen_placement.cpp",0x181,
                        ASSERT_TYPE_ASSERT,"(w)","%s");
   }
-  if (param_5 == (float *)0x0) {
+  if (h == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\screen_placement.cpp",0x182,
                        ASSERT_TYPE_ASSERT,"(h)","%s");
   }
-  switch(param_6) {
+  switch(horzAlign) {
   case 0:
-    fVar1 = (param_1->scaleVirtualToReal).v[0] * *param_2 + param_1->subScreenLeft;
+    fVar1 = (scrPlace->scaleVirtualToReal).v[0] * *x + scrPlace->subScreenLeft;
     goto LAB_141a733cf;
   case 1:
-    fVar1 = (param_1->scaleVirtualToReal).v[0] * *param_2 + (param_1->realViewableMin).v[0];
+    fVar1 = (scrPlace->scaleVirtualToReal).v[0] * *x + (scrPlace->realViewableMin).v[0];
     goto LAB_141a733cf;
   case 2:
-    *param_2 = (param_1->scaleVirtualToReal).v[0] * *param_2 +
-               (param_1->realViewportSize).v[0] * 0.5;
-    *param_4 = (param_1->scaleVirtualToReal).v[0] * *param_4;
+    *x = (scrPlace->scaleVirtualToReal).v[0] * *x + (scrPlace->realViewportSize).v[0] * 0.5;
+    *w = (scrPlace->scaleVirtualToReal).v[0] * *w;
     break;
   case 3:
-    fVar1 = (param_1->scaleVirtualToReal).v[0] * *param_2 + (param_1->realViewableMax).v[0];
+    fVar1 = (scrPlace->scaleVirtualToReal).v[0] * *x + (scrPlace->realViewableMax).v[0];
     goto LAB_141a733cf;
   case 4:
-    *param_2 = *param_2 * (param_1->scaleVirtualToFull).v[0];
-    *param_4 = *param_4 * (param_1->scaleVirtualToFull).v[0];
+    *x = *x * (scrPlace->scaleVirtualToFull).v[0];
+    *w = *w * (scrPlace->scaleVirtualToFull).v[0];
     break;
   case 5:
     break;
   case 6:
-    *param_2 = *param_2 * (param_1->scaleRealToVirtual).v[0];
-    *param_4 = *param_4 * (param_1->scaleRealToVirtual).v[0];
+    *x = *x * (scrPlace->scaleRealToVirtual).v[0];
+    *w = *w * (scrPlace->scaleRealToVirtual).v[0];
     break;
   case 7:
-    fVar1 = (param_1->realViewableMax).v[0] + (param_1->realViewableMin).v[0];
+    fVar1 = (scrPlace->realViewableMax).v[0] + (scrPlace->realViewableMin).v[0];
     goto LAB_141a732a5;
   case 8:
-    fVar1 = (param_1->scaleVirtualToReal).v[0] * *param_2 + (param_1->realAdjustableMin).v[0];
+    fVar1 = (scrPlace->scaleVirtualToReal).v[0] * *x + (scrPlace->realAdjustableMin).v[0];
     goto LAB_141a733cf;
   case 9:
-    fVar1 = (param_1->realAdjustableMax).v[0] + (param_1->realAdjustableMin).v[0];
+    fVar1 = (scrPlace->realAdjustableMax).v[0] + (scrPlace->realAdjustableMin).v[0];
 LAB_141a732a5:
-    fVar1 = fVar1 * 0.5 + (param_1->scaleVirtualToReal).v[0] * *param_2;
+    fVar1 = fVar1 * 0.5 + (scrPlace->scaleVirtualToReal).v[0] * *x;
 LAB_141a732b6:
-    *param_2 = fVar1;
-    *param_4 = (param_1->scaleVirtualToReal).v[0] * *param_4;
+    *x = fVar1;
+    *w = (scrPlace->scaleVirtualToReal).v[0] * *w;
     break;
   case 10:
-    fVar1 = (param_1->scaleVirtualToReal).v[0] * *param_2 + (param_1->realAdjustableMax).v[0];
+    fVar1 = (scrPlace->scaleVirtualToReal).v[0] * *x + (scrPlace->realAdjustableMax).v[0];
 LAB_141a733cf:
-    *param_2 = fVar1;
-    *param_4 = (param_1->scaleVirtualToReal).v[0] * *param_4;
+    *x = fVar1;
+    *w = (scrPlace->scaleVirtualToReal).v[0] * *w;
     break;
   case 0xb:
-    *param_2 = *param_4 * 0.5 + *param_2;
-    fVar1 = (param_1->scaleVirtualToReal).v[0] * *param_4;
-    *param_4 = fVar1;
-    *param_2 = *param_2 - fVar1 * 0.5;
+    *x = *w * 0.5 + *x;
+    fVar1 = (scrPlace->scaleVirtualToReal).v[0] * *w;
+    *w = fVar1;
+    *x = *x - fVar1 * 0.5;
     break;
   case 0xc:
-    fVar1 = (param_1->scaleVirtualToReal).v[0] * *param_2;
+    fVar1 = (scrPlace->scaleVirtualToReal).v[0] * *x;
     goto LAB_141a732b6;
   default:
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\screen_placement.cpp",0x187,
                        ASSERT_TYPE_ASSERT,"","invalid horizontal alignment case");
   }
-  switch(param_7) {
+  switch(vertAlign) {
   case 0:
   case 0xd:
-    fVar1 = *param_3 * (param_1->scaleVirtualToReal).v[1];
+    fVar1 = *y * (scrPlace->scaleVirtualToReal).v[1];
     goto LAB_141a7353e;
   case 1:
-    fVar1 = *param_3 * (param_1->scaleVirtualToReal).v[1] + (param_1->realViewableMin).v[1];
+    fVar1 = *y * (scrPlace->scaleVirtualToReal).v[1] + (scrPlace->realViewableMin).v[1];
     break;
   case 2:
-    *param_3 = *param_3 * (param_1->scaleVirtualToReal).v[1] +
-               (param_1->realViewportSize).v[1] * 0.5;
-    *param_5 = *param_5 * (param_1->scaleVirtualToReal).v[1];
+    *y = *y * (scrPlace->scaleVirtualToReal).v[1] + (scrPlace->realViewportSize).v[1] * 0.5;
+    *h = *h * (scrPlace->scaleVirtualToReal).v[1];
     return;
   case 3:
-    fVar1 = *param_3 * (param_1->scaleVirtualToReal).v[1] + (param_1->realViewableMax).v[1];
+    fVar1 = *y * (scrPlace->scaleVirtualToReal).v[1] + (scrPlace->realViewableMax).v[1];
     break;
   case 4:
-    *param_3 = *param_3 * (param_1->scaleVirtualToFull).v[1];
-    fVar1 = *param_5 * (param_1->scaleVirtualToFull).v[1];
+    *y = *y * (scrPlace->scaleVirtualToFull).v[1];
+    fVar1 = *h * (scrPlace->scaleVirtualToFull).v[1];
     goto LAB_141a7354b;
   case 5:
     goto switchD_141a733fe_caseD_5;
   case 6:
-    *param_3 = *param_3 * (param_1->scaleRealToVirtual).v[1];
-    fVar1 = *param_5 * (param_1->scaleRealToVirtual).v[1];
+    *y = *y * (scrPlace->scaleRealToVirtual).v[1];
+    fVar1 = *h * (scrPlace->scaleRealToVirtual).v[1];
     goto LAB_141a7354b;
   case 7:
-    fVar1 = (param_1->realViewableMax).v[1] + (param_1->realViewableMin).v[1];
+    fVar1 = (scrPlace->realViewableMax).v[1] + (scrPlace->realViewableMin).v[1];
     goto LAB_141a73456;
   case 8:
-    fVar1 = *param_3 * (param_1->scaleVirtualToReal).v[1] + (param_1->realAdjustableMin).v[1];
+    fVar1 = *y * (scrPlace->scaleVirtualToReal).v[1] + (scrPlace->realAdjustableMin).v[1];
     break;
   case 9:
-    fVar1 = (param_1->realAdjustableMax).v[1] + (param_1->realAdjustableMin).v[1];
+    fVar1 = (scrPlace->realAdjustableMax).v[1] + (scrPlace->realAdjustableMin).v[1];
 LAB_141a73456:
-    fVar1 = fVar1 * 0.5 + *param_3 * (param_1->scaleVirtualToReal).v[1];
+    fVar1 = fVar1 * 0.5 + *y * (scrPlace->scaleVirtualToReal).v[1];
 LAB_141a7353e:
-    *param_3 = fVar1;
-    fVar1 = *param_5 * (param_1->scaleVirtualToReal).v[1];
+    *y = fVar1;
+    fVar1 = *h * (scrPlace->scaleVirtualToReal).v[1];
 LAB_141a7354b:
-    *param_5 = fVar1;
+    *h = fVar1;
     return;
   case 10:
-    fVar1 = *param_3 * (param_1->scaleVirtualToReal).v[1] + (param_1->realAdjustableMax).v[1];
+    fVar1 = *y * (scrPlace->scaleVirtualToReal).v[1] + (scrPlace->realAdjustableMax).v[1];
     break;
   case 0xb:
-    *param_3 = *param_5 * 0.5 + *param_3;
-    fVar1 = (param_1->scaleVirtualToReal).v[1] * *param_5;
-    *param_5 = fVar1;
-    *param_3 = *param_3 - fVar1 * 0.5;
+    *y = *h * 0.5 + *y;
+    fVar1 = (scrPlace->scaleVirtualToReal).v[1] * *h;
+    *h = fVar1;
+    *y = *y - fVar1 * 0.5;
     return;
   default:
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\screen_placement.cpp",0x1c0,
                        ASSERT_TYPE_ASSERT,"","invalid vertical alignment case");
   }
-  *param_3 = fVar1;
-  *param_5 = *param_5 * (param_1->scaleVirtualToReal).v[1];
+  *y = fVar1;
+  *h = *h * (scrPlace->scaleVirtualToReal).v[1];
 switchD_141a733fe_caseD_5:
   return;
 }
@@ -831,26 +844,26 @@ switchD_141a733fe_caseD_5:
 // global cg_hudSplitscreenScale 150bcb5a0 HighGlobal float (4)
 
 void __cdecl
-ScrPlace_ApplyRect(ScreenPlacement *param_1,float *param_2,float *param_3,float *param_4,
-                  float *param_5,int param_6,int param_7)
+ScrPlace_ApplyRect(ScreenPlacement *scrPlace,float *x,float *y,float *w,float *h,int horzAlign,
+                  int vertAlign)
 
 {
   dvar_t *pdVar1;
   
   pdVar1 = DVARBOOL_cg_hudSplitscreenOffsetsUseScale;
-  if ((((*param_2 != 0.0) || (*param_3 != 0.0)) || (*param_4 != 640.0)) ||
-     (((*param_5 != 480.0 || (param_6 != 4)) || (param_7 != 4)))) {
-    if (param_3 == (float *)0x0) {
+  if ((((*x != 0.0) || (*y != 0.0)) || (*w != 640.0)) ||
+     (((*h != 480.0 || (horzAlign != 4)) || (vertAlign != 4)))) {
+    if (y == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\screen_placement.cpp",0x16d,
                          ASSERT_TYPE_ASSERT,"(y)","%s");
     }
-    if (param_4 == (float *)0x0) {
+    if (w == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\screen_placement.cpp",0x16e,
                          ASSERT_TYPE_ASSERT,"(w)","%s");
     }
-    if (param_5 == (float *)0x0) {
+    if (h == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\screen_placement.cpp",0x16f,
                          ASSERT_TYPE_ASSERT,"(h)","%s");
@@ -862,47 +875,46 @@ ScrPlace_ApplyRect(ScreenPlacement *param_1,float *param_2,float *param_3,float 
     }
     Dvar_CheckFrontendServerThread(DVARBOOL_cg_hudSplitscreenOffsetsUseScale);
     if ((pdVar1->current).enabled != false) {
-      *param_2 = cg_hudSplitscreenScale * *param_2;
-      *param_3 = cg_hudSplitscreenScale * *param_3;
+      *x = cg_hudSplitscreenScale * *x;
+      *y = cg_hudSplitscreenScale * *y;
     }
-    *param_4 = cg_hudSplitscreenScale * *param_4;
-    *param_5 = cg_hudSplitscreenScale * *param_5;
+    *w = cg_hudSplitscreenScale * *w;
+    *h = cg_hudSplitscreenScale * *h;
   }
-  ScrPlace_ApplyRectWithoutSplitScreenScaling
-            (param_1,param_2,param_3,param_4,param_5,param_6,param_7);
+  ScrPlace_ApplyRectWithoutSplitScreenScaling(scrPlace,x,y,w,h,horzAlign,vertAlign);
   return;
 }
 
 
 // 141A72AB0  ClampDimension  (client/screen_placement.cpp:529)
 
-void __cdecl ClampDimension(float *param_1,float *param_2,float param_3,float param_4)
+void __cdecl ClampDimension(float *o,float *size,float min,float max)
 
 {
   undefined1 auVar1 [16];
   float fVar2;
   
-  if (param_4 <= param_3) {
+  if (max <= min) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\screen_placement.cpp",0x212,
                        ASSERT_TYPE_ASSERT,"(max > min)","%s");
   }
-  fVar2 = *param_1;
-  if (fVar2 <= param_4) {
-    if (fVar2 < param_3) {
-      auVar1 = vmaxss_avx(ZEXT416((uint)(*param_2 - (param_3 - fVar2))),ZEXT816(0));
-      *param_2 = auVar1._0_4_;
-      *param_1 = param_3;
-      fVar2 = param_3;
+  fVar2 = *o;
+  if (fVar2 <= max) {
+    if (fVar2 < min) {
+      auVar1 = vmaxss_avx(ZEXT416((uint)(*size - (min - fVar2))),ZEXT816(0));
+      *size = auVar1._0_4_;
+      *o = min;
+      fVar2 = min;
     }
   }
   else {
-    *param_1 = param_4;
-    *param_2 = 0.0;
-    fVar2 = *param_1;
+    *o = max;
+    *size = 0.0;
+    fVar2 = *o;
   }
-  if (param_4 < fVar2 + *param_2) {
-    *param_2 = param_4 - fVar2;
+  if (max < fVar2 + *size) {
+    *size = max - fVar2;
   }
   return;
 }
@@ -914,26 +926,26 @@ void __cdecl ClampDimension(float *param_1,float *param_2,float param_3,float pa
 
 void __cdecl
 ScrPlace_ApplyRectClamped
-          (ScreenPlacement *param_1,float *param_2,float *param_3,float *param_4,float *param_5,
-          int param_6,int param_7)
+          (ScreenPlacement *scrPlace,float *x,float *y,float *w,float *h,int horzAlign,int vertAlign
+          )
 
 {
   dvar_t *pdVar1;
   
   pdVar1 = DVARBOOL_cg_hudSplitscreenOffsetsUseScale;
-  if ((((*param_2 != 0.0) || (*param_3 != 0.0)) || (*param_4 != 640.0)) ||
-     (((*param_5 != 480.0 || (param_6 != 4)) || (param_7 != 4)))) {
-    if (param_3 == (float *)0x0) {
+  if ((((*x != 0.0) || (*y != 0.0)) || (*w != 640.0)) ||
+     (((*h != 480.0 || (horzAlign != 4)) || (vertAlign != 4)))) {
+    if (y == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\screen_placement.cpp",0x16d,
                          ASSERT_TYPE_ASSERT,"(y)","%s");
     }
-    if (param_4 == (float *)0x0) {
+    if (w == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\screen_placement.cpp",0x16e,
                          ASSERT_TYPE_ASSERT,"(w)","%s");
     }
-    if (param_5 == (float *)0x0) {
+    if (h == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\screen_placement.cpp",0x16f,
                          ASSERT_TYPE_ASSERT,"(h)","%s");
@@ -945,16 +957,15 @@ ScrPlace_ApplyRectClamped
     }
     Dvar_CheckFrontendServerThread(DVARBOOL_cg_hudSplitscreenOffsetsUseScale);
     if ((pdVar1->current).enabled != false) {
-      *param_2 = cg_hudSplitscreenScale * *param_2;
-      *param_3 = cg_hudSplitscreenScale * *param_3;
+      *x = cg_hudSplitscreenScale * *x;
+      *y = cg_hudSplitscreenScale * *y;
     }
-    *param_4 = cg_hudSplitscreenScale * *param_4;
-    *param_5 = cg_hudSplitscreenScale * *param_5;
+    *w = cg_hudSplitscreenScale * *w;
+    *h = cg_hudSplitscreenScale * *h;
   }
-  ScrPlace_ApplyRectWithoutSplitScreenScaling
-            (param_1,param_2,param_3,param_4,param_5,param_6,param_7);
-  ClampDimension(param_2,param_4,(param_1->realViewableMin).v[0],(param_1->realViewableMax).v[0]);
-  ClampDimension(param_3,param_5,(param_1->realViewableMin).v[1],(param_1->realViewableMax).v[1]);
+  ScrPlace_ApplyRectWithoutSplitScreenScaling(scrPlace,x,y,w,h,horzAlign,vertAlign);
+  ClampDimension(x,w,(scrPlace->realViewableMin).v[0],(scrPlace->realViewableMax).v[0]);
+  ClampDimension(y,h,(scrPlace->realViewableMin).v[1],(scrPlace->realViewableMax).v[1]);
   return;
 }
 
@@ -1060,19 +1071,19 @@ void __cdecl ScrPlace_SetupFullscreenViewports(void)
 void __cdecl ScrPlace_SetupClientViewports(void)
 
 {
-  ScreenPlacement *pSVar1;
-  longlong lVar2;
+  ScreenPlacement *scrPlace;
+  longlong lVar1;
   
-  pSVar1 = scrPlaceViewDisplay;
-  lVar2 = 2;
+  scrPlace = scrPlaceViewDisplay;
+  lVar1 = 2;
   do {
     ScrPlace_SetupFloatRenderTargetViewport
-              (pSVar1,0.0,0.0,(float)(int)cls.vidConfig.displayWidth,
+              (scrPlace,0.0,0.0,(float)(int)cls.vidConfig.displayWidth,
                (float)(int)cls.vidConfig.displayHeight,cls.vidConfig.displayWidth,
                cls.vidConfig.displayHeight);
-    pSVar1 = pSVar1 + 1;
-    lVar2 = lVar2 + -1;
-  } while (lVar2 != 0);
+    scrPlace = scrPlace + 1;
+    lVar1 = lVar1 + -1;
+  } while (lVar1 != 0);
   return;
 }
 

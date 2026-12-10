@@ -2,14 +2,14 @@
 
 // 14379E1F0  ctr_done  (<external>/workspace/iw8/code_source/libs/libtomcrypt-1.18/src/modes/ctr/ctr_done.c:23)
 
-int __cdecl ctr_done(symmetric_CTR *param_1)
+int __cdecl ctr_done(symmetric_CTR *ctr)
 
 {
   int iVar1;
   
-  iVar1 = cipher_is_valid(param_1->cipher);
+  iVar1 = cipher_is_valid(ctr->cipher);
   if (iVar1 == 0) {
-    (*cipher_descriptor[param_1->cipher].done)(&param_1->key);
+    (*cipher_descriptor[ctr->cipher].done)(&ctr->key);
     iVar1 = 0;
   }
   return iVar1;

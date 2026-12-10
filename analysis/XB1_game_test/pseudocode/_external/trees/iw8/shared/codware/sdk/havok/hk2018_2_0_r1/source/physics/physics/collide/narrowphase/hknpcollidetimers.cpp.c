@@ -5,7 +5,7 @@
 
 /* WARNING: Type propagation algorithm not settling */
 
-void __thiscall hknpCollideTimers::clear(hknpCollideTimers *this,bool param_1)
+void __thiscall hknpCollideTimers::clear(hknpCollideTimers *this,bool enabled)
 
 {
   __m128 _Var1;
@@ -15,7 +15,7 @@ void __thiscall hknpCollideTimers::clear(hknpCollideTimers *this,bool param_1)
   hknpCheckContactCacheTimers hVar5;
   
   _Var1 = g_vectorfConstants[5];
-  if (param_1) {
+  if (enabled) {
     hVar5._16_16_ = g_vectorfConstants[5];
     hVar5.m_CheckContactCache.m_timerCommand = (TimerCommand)g_vectorfConstants[5];
     *(hknpCheckContactCacheTimers *)&this->m_cvxCvxTimers = hVar5;
@@ -180,14 +180,14 @@ void __thiscall hknpCollideTimers::clear(hknpCollideTimers *this,bool param_1)
                 m_time0;
     } while (lVar4 != 0);
   }
-  (this->m_cvxCvxTimers).m_reuseContactCache.m_enabled = (uint)param_1;
-  (this->m_cvxCvxTimers).m_cvxCvxTimers.m_enabled = (uint)param_1;
-  uVar2 = (uint)param_1;
+  (this->m_cvxCvxTimers).m_reuseContactCache.m_enabled = (uint)enabled;
+  (this->m_cvxCvxTimers).m_cvxCvxTimers.m_enabled = (uint)enabled;
+  uVar2 = (uint)enabled;
   (this->m_debrisTimers).m_reuseContactCache.m_enabled = uVar2;
   (this->m_debrisTimers).m_cvxCompositeKeysTimers.m_cvxCvxTimers.m_enabled = uVar2;
   (this->m_debrisTimers).m_cvxCompositeKeysTimers.m_enabled = uVar2;
   (this->m_cvxCompositeTimers).m_queryAabbTimers.m_enabled = uVar2;
-  uVar2 = (uint)param_1;
+  uVar2 = (uint)enabled;
   (this->m_cvxCompositeTimers).m_reuseContactCacheTimers.m_enabled = uVar2;
   (this->m_cvxCompositeTimers).m_cvxCompositeKeysTimers.m_cvxCvxTimers.m_enabled = uVar2;
   (this->m_cvxCompositeTimers).m_cvxCompositeKeysTimers.m_enabled = uVar2;
@@ -203,103 +203,103 @@ void __thiscall hknpCollideTimers::clear(hknpCollideTimers *this,bool param_1)
 // 1430253E0  exportTimers  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/collide/narrowphase/hknpcollidetimers.cpp:94)
 
 void __thiscall
-hknpCvxCvxDetectorTimers::exportTimers(hknpCvxCvxDetectorTimers *this,hkMonitorStream *param_1)
+hknpCvxCvxDetectorTimers::exportTimers(hknpCvxCvxDetectorTimers *this,hkMonitorStream *stream)
 
 {
   uint uVar1;
   
-  if (param_1 != (hkMonitorStream *)0x0) {
-    hkMonitorStream::multiTimerBegin(param_1,"YtCvxCvx");
-    hkMonitorStream::multiTimerBegin(param_1,"YtCheckContactCache");
+  if (stream != (hkMonitorStream *)0x0) {
+    hkMonitorStream::multiTimerBegin(stream,"YtCvxCvx");
+    hkMonitorStream::multiTimerBegin(stream,"YtCheckContactCache");
   }
   uVar1 = (this->m_checkCacheTimers).m_maxRotationExceeded;
-  if ((uVar1 != 0) && (param_1 != (hkMonitorStream *)0x0)) {
-    hkMonitorStream::addValue(param_1,"MimaxRotationExceeded",(float)uVar1);
+  if ((uVar1 != 0) && (stream != (hkMonitorStream *)0x0)) {
+    hkMonitorStream::addValue(stream,"MimaxRotationExceeded",(float)uVar1);
   }
   uVar1 = (this->m_checkCacheTimers).m_maxPositionExceeded;
   if (uVar1 == 0) {
 LAB_143025465:
-    if (param_1 != (hkMonitorStream *)0x0) {
-      hkMonitorStream::multiTimerEnd(param_1,"Wt",&(this->m_checkCacheTimers).m_CheckContactCache);
+    if (stream != (hkMonitorStream *)0x0) {
+      hkMonitorStream::multiTimerEnd(stream,"Wt",&(this->m_checkCacheTimers).m_CheckContactCache);
     }
   }
-  else if (param_1 != (hkMonitorStream *)0x0) {
-    hkMonitorStream::addValue(param_1,"MimaxPositionExceeded",(float)uVar1);
+  else if (stream != (hkMonitorStream *)0x0) {
+    hkMonitorStream::addValue(stream,"MimaxPositionExceeded",(float)uVar1);
     goto LAB_143025465;
   }
   if ((this->m_reuseContactCache).m_ReuseContactCache.m_callCount == 0) {
 LAB_1430254d3:
-    if (param_1 != (hkMonitorStream *)0x0) {
-      hkMonitorStream::multiTimerBegin(param_1,"YtFaceClipGenerator");
+    if (stream != (hkMonitorStream *)0x0) {
+      hkMonitorStream::multiTimerBegin(stream,"YtFaceClipGenerator");
     }
   }
   else {
-    if (param_1 != (hkMonitorStream *)0x0) {
-      hkMonitorStream::multiTimerBegin(param_1,"YtReuseContactCache");
+    if (stream != (hkMonitorStream *)0x0) {
+      hkMonitorStream::multiTimerBegin(stream,"YtReuseContactCache");
     }
     uVar1 = (this->m_reuseContactCache).m_compositeNumCachesReused;
     if (uVar1 == 0) {
 LAB_1430254bb:
-      if (param_1 != (hkMonitorStream *)0x0) {
-        hkMonitorStream::multiTimerEnd
-                  (param_1,"Wt",&(this->m_reuseContactCache).m_ReuseContactCache);
+      if (stream != (hkMonitorStream *)0x0) {
+        hkMonitorStream::multiTimerEnd(stream,"Wt",&(this->m_reuseContactCache).m_ReuseContactCache)
+        ;
         goto LAB_1430254d3;
       }
     }
-    else if (param_1 != (hkMonitorStream *)0x0) {
-      hkMonitorStream::addValue(param_1,"MicompositeNumCachesReused",(float)uVar1);
+    else if (stream != (hkMonitorStream *)0x0) {
+      hkMonitorStream::addValue(stream,"MicompositeNumCachesReused",(float)uVar1);
       goto LAB_1430254bb;
     }
   }
   if ((this->m_cvxCvxTimers).m_Gsk.m_callCount != 0) {
-    if (param_1 != (hkMonitorStream *)0x0) {
-      hkMonitorStream::multiTimerBegin(param_1,"YtGsk");
+    if (stream != (hkMonitorStream *)0x0) {
+      hkMonitorStream::multiTimerBegin(stream,"YtGsk");
     }
     uVar1 = (this->m_cvxCvxTimers).m_rerunGskBecauseOfNormal;
-    if ((uVar1 != 0) && (param_1 != (hkMonitorStream *)0x0)) {
-      hkMonitorStream::addValue(param_1,"MirerunGskBecauseOfNormal",(float)uVar1);
+    if ((uVar1 != 0) && (stream != (hkMonitorStream *)0x0)) {
+      hkMonitorStream::addValue(stream,"MirerunGskBecauseOfNormal",(float)uVar1);
     }
     uVar1 = (this->m_cvxCvxTimers).m_skippedSinceNoPredictedHit;
     if (uVar1 != 0) {
-      if (param_1 == (hkMonitorStream *)0x0) goto LAB_143025588;
-      hkMonitorStream::addValue(param_1,"MiskippedSinceNoPredictedHit",(float)uVar1);
+      if (stream == (hkMonitorStream *)0x0) goto LAB_143025588;
+      hkMonitorStream::addValue(stream,"MiskippedSinceNoPredictedHit",(float)uVar1);
     }
-    if (param_1 == (hkMonitorStream *)0x0) goto LAB_143025588;
-    hkMonitorStream::multiTimerEnd(param_1,"Wt",&(this->m_cvxCvxTimers).m_Gsk);
+    if (stream == (hkMonitorStream *)0x0) goto LAB_143025588;
+    hkMonitorStream::multiTimerEnd(stream,"Wt",&(this->m_cvxCvxTimers).m_Gsk);
   }
-  if (param_1 != (hkMonitorStream *)0x0) {
-    hkMonitorStream::multiTimerEnd(param_1,"Wt",&(this->m_cvxCvxTimers).m_FaceClipGenerator);
+  if (stream != (hkMonitorStream *)0x0) {
+    hkMonitorStream::multiTimerEnd(stream,"Wt",&(this->m_cvxCvxTimers).m_FaceClipGenerator);
   }
 LAB_143025588:
   if (((this->m_cvxCvxTimers).m_FullCastGenerator.m_callCount != 0) &&
-     (param_1 != (hkMonitorStream *)0x0)) {
-    hkMonitorStream::multiTimerBegin(param_1,"YtFullCastGenerator");
-    hkMonitorStream::multiTimerEnd(param_1,"Wt",&(this->m_cvxCvxTimers).m_FullCastGenerator);
+     (stream != (hkMonitorStream *)0x0)) {
+    hkMonitorStream::multiTimerBegin(stream,"YtFullCastGenerator");
+    hkMonitorStream::multiTimerEnd(stream,"Wt",&(this->m_cvxCvxTimers).m_FullCastGenerator);
   }
   if (((this->m_cvxCvxTimers).m_CvxVsPlaneGenerator.m_callCount != 0) &&
-     (param_1 != (hkMonitorStream *)0x0)) {
-    hkMonitorStream::multiTimerBegin(param_1,"YtCvxVsPlaneGenerator");
-    hkMonitorStream::multiTimerEnd(param_1,"Wt",&(this->m_cvxCvxTimers).m_CvxVsPlaneGenerator);
+     (stream != (hkMonitorStream *)0x0)) {
+    hkMonitorStream::multiTimerBegin(stream,"YtCvxVsPlaneGenerator");
+    hkMonitorStream::multiTimerEnd(stream,"Wt",&(this->m_cvxCvxTimers).m_CvxVsPlaneGenerator);
   }
   if (((this->m_cvxCvxTimers).m_DebrisGenerator.m_callCount != 0) &&
-     (param_1 != (hkMonitorStream *)0x0)) {
-    hkMonitorStream::multiTimerBegin(param_1,"YtDebrisGenerator");
-    hkMonitorStream::multiTimerEnd(param_1,"Wt",&(this->m_cvxCvxTimers).m_DebrisGenerator);
+     (stream != (hkMonitorStream *)0x0)) {
+    hkMonitorStream::multiTimerBegin(stream,"YtDebrisGenerator");
+    hkMonitorStream::multiTimerEnd(stream,"Wt",&(this->m_cvxCvxTimers).m_DebrisGenerator);
   }
   if (((this->m_cvxCvxTimers).m_CapsCapsGenerator.m_callCount != 0) &&
-     (param_1 != (hkMonitorStream *)0x0)) {
-    hkMonitorStream::multiTimerBegin(param_1,"YtCapsCapsGenerator");
-    hkMonitorStream::multiTimerEnd(param_1,"Wt",&(this->m_cvxCvxTimers).m_CapsCapsGenerator);
+     (stream != (hkMonitorStream *)0x0)) {
+    hkMonitorStream::multiTimerBegin(stream,"YtCapsCapsGenerator");
+    hkMonitorStream::multiTimerEnd(stream,"Wt",&(this->m_cvxCvxTimers).m_CapsCapsGenerator);
   }
   if ((this->m_BuildJacobians).m_callCount != 0) {
-    if (param_1 == (hkMonitorStream *)0x0) {
+    if (stream == (hkMonitorStream *)0x0) {
       return;
     }
-    hkMonitorStream::multiTimerBegin(param_1,"YtBuildJacobians");
-    hkMonitorStream::multiTimerEnd(param_1,"Wt",&this->m_BuildJacobians);
+    hkMonitorStream::multiTimerBegin(stream,"YtBuildJacobians");
+    hkMonitorStream::multiTimerEnd(stream,"Wt",&this->m_BuildJacobians);
   }
-  if (param_1 != (hkMonitorStream *)0x0) {
-    hkMonitorStream::multiTimerEnd(param_1,"Wt",&this->m_CvxCvx);
+  if (stream != (hkMonitorStream *)0x0) {
+    hkMonitorStream::multiTimerEnd(stream,"Wt",&this->m_CvxCvx);
   }
   return;
 }
@@ -308,21 +308,21 @@ LAB_143025588:
 // 1430259A0  exportTimers  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/collide/narrowphase/hknpcollidetimers.cpp:104)
 
 void __thiscall
-hknpSdfDetectorTimers::exportTimers(hknpSdfDetectorTimers *this,hkMonitorStream *param_1)
+hknpSdfDetectorTimers::exportTimers(hknpSdfDetectorTimers *this,hkMonitorStream *stream)
 
 {
-  if (param_1 != (hkMonitorStream *)0x0) {
-    hkMonitorStream::multiTimerBegin(param_1,"YtSdf");
+  if (stream != (hkMonitorStream *)0x0) {
+    hkMonitorStream::multiTimerBegin(stream,"YtSdf");
   }
   if ((this->m_buildJac).m_callCount != 0) {
-    if (param_1 == (hkMonitorStream *)0x0) {
+    if (stream == (hkMonitorStream *)0x0) {
       return;
     }
-    hkMonitorStream::multiTimerBegin(param_1,"YtbuildJac");
-    hkMonitorStream::multiTimerEnd(param_1,"Wt",&this->m_buildJac);
+    hkMonitorStream::multiTimerBegin(stream,"YtbuildJac");
+    hkMonitorStream::multiTimerEnd(stream,"Wt",&this->m_buildJac);
   }
-  if (param_1 != (hkMonitorStream *)0x0) {
-    hkMonitorStream::multiTimerEnd(param_1,"Wt",&this->m_Sdf);
+  if (stream != (hkMonitorStream *)0x0) {
+    hkMonitorStream::multiTimerEnd(stream,"Wt",&this->m_Sdf);
   }
   return;
 }
@@ -331,55 +331,55 @@ hknpSdfDetectorTimers::exportTimers(hknpSdfDetectorTimers *this,hkMonitorStream 
 // 143025760  exportTimers  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/collide/narrowphase/hknpcollidetimers.cpp:113)
 
 void __thiscall
-hknpDebrisDetectorTimers::exportTimers(hknpDebrisDetectorTimers *this,hkMonitorStream *param_1)
+hknpDebrisDetectorTimers::exportTimers(hknpDebrisDetectorTimers *this,hkMonitorStream *stream)
 
 {
   uint uVar1;
   
-  if (param_1 != (hkMonitorStream *)0x0) {
-    hkMonitorStream::multiTimerBegin(param_1,"YtDebris");
-    hkMonitorStream::multiTimerBegin(param_1,"YtGetClosestPoint");
-    hkMonitorStream::multiTimerEnd(param_1,"Wt",&this->m_GetClosestPoint);
-    hkMonitorStream::multiTimerBegin(param_1,"YtCollideDebrisWithHits");
-    hkMonitorStream::multiTimerEnd(param_1,"Wt",&this->m_CollideDebrisWithHits);
-    hkMonitorStream::multiTimerBegin(param_1,"YtCollideDebrisWithHitsCollide");
-    hkMonitorStream::multiTimerEnd(param_1,"Wt",&this->m_CollideDebrisWithHitsCollide);
-    hkMonitorStream::multiTimerBegin(param_1,"YtCollideDebrisWithHitsCollideProject");
-    hkMonitorStream::multiTimerEnd(param_1,"Wt",&this->m_CollideDebrisWithHitsCollideProject);
-    hkMonitorStream::multiTimerBegin(param_1,"YtCheckContactCache");
+  if (stream != (hkMonitorStream *)0x0) {
+    hkMonitorStream::multiTimerBegin(stream,"YtDebris");
+    hkMonitorStream::multiTimerBegin(stream,"YtGetClosestPoint");
+    hkMonitorStream::multiTimerEnd(stream,"Wt",&this->m_GetClosestPoint);
+    hkMonitorStream::multiTimerBegin(stream,"YtCollideDebrisWithHits");
+    hkMonitorStream::multiTimerEnd(stream,"Wt",&this->m_CollideDebrisWithHits);
+    hkMonitorStream::multiTimerBegin(stream,"YtCollideDebrisWithHitsCollide");
+    hkMonitorStream::multiTimerEnd(stream,"Wt",&this->m_CollideDebrisWithHitsCollide);
+    hkMonitorStream::multiTimerBegin(stream,"YtCollideDebrisWithHitsCollideProject");
+    hkMonitorStream::multiTimerEnd(stream,"Wt",&this->m_CollideDebrisWithHitsCollideProject);
+    hkMonitorStream::multiTimerBegin(stream,"YtCheckContactCache");
   }
   uVar1 = (this->m_checkCacheTimers).m_maxRotationExceeded;
-  if ((uVar1 != 0) && (param_1 != (hkMonitorStream *)0x0)) {
-    hkMonitorStream::addValue(param_1,"MimaxRotationExceeded",(float)uVar1);
+  if ((uVar1 != 0) && (stream != (hkMonitorStream *)0x0)) {
+    hkMonitorStream::addValue(stream,"MimaxRotationExceeded",(float)uVar1);
   }
   uVar1 = (this->m_checkCacheTimers).m_maxPositionExceeded;
   if (uVar1 == 0) {
 LAB_143025877:
-    if (param_1 != (hkMonitorStream *)0x0) {
-      hkMonitorStream::multiTimerEnd(param_1,"Wt",&(this->m_checkCacheTimers).m_CheckContactCache);
+    if (stream != (hkMonitorStream *)0x0) {
+      hkMonitorStream::multiTimerEnd(stream,"Wt",&(this->m_checkCacheTimers).m_CheckContactCache);
     }
   }
-  else if (param_1 != (hkMonitorStream *)0x0) {
-    hkMonitorStream::addValue(param_1,"MimaxPositionExceeded",(float)uVar1);
+  else if (stream != (hkMonitorStream *)0x0) {
+    hkMonitorStream::addValue(stream,"MimaxPositionExceeded",(float)uVar1);
     goto LAB_143025877;
   }
   if ((this->m_reuseContactCache).m_ReuseContactCache.m_callCount != 0) {
-    if (param_1 != (hkMonitorStream *)0x0) {
-      hkMonitorStream::multiTimerBegin(param_1,"YtReuseContactCache");
+    if (stream != (hkMonitorStream *)0x0) {
+      hkMonitorStream::multiTimerBegin(stream,"YtReuseContactCache");
     }
     uVar1 = (this->m_reuseContactCache).m_compositeNumCachesReused;
     if (uVar1 != 0) {
-      if (param_1 == (hkMonitorStream *)0x0) goto LAB_1430258ee;
-      hkMonitorStream::addValue(param_1,"MicompositeNumCachesReused",(float)uVar1);
+      if (stream == (hkMonitorStream *)0x0) goto LAB_1430258ee;
+      hkMonitorStream::addValue(stream,"MicompositeNumCachesReused",(float)uVar1);
     }
-    if (param_1 != (hkMonitorStream *)0x0) {
-      hkMonitorStream::multiTimerEnd(param_1,"Wt",&(this->m_reuseContactCache).m_ReuseContactCache);
+    if (stream != (hkMonitorStream *)0x0) {
+      hkMonitorStream::multiTimerEnd(stream,"Wt",&(this->m_reuseContactCache).m_ReuseContactCache);
     }
   }
 LAB_1430258ee:
-  hknpCvxCompositeKeysTimers::exportTimers(&this->m_cvxCompositeKeysTimers,param_1);
-  if (param_1 != (hkMonitorStream *)0x0) {
-    hkMonitorStream::multiTimerEnd(param_1,"Wt",&this->m_Debris);
+  hknpCvxCompositeKeysTimers::exportTimers(&this->m_cvxCompositeKeysTimers,stream);
+  if (stream != (hkMonitorStream *)0x0) {
+    hkMonitorStream::multiTimerEnd(stream,"Wt",&this->m_Debris);
   }
   return;
 }
@@ -388,67 +388,67 @@ LAB_1430258ee:
 // 143024EA0  exportTimers  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/collide/narrowphase/hknpcollidetimers.cpp:126)
 
 void __thiscall
-hknpCvxCompositeKeysTimers::exportTimers(hknpCvxCompositeKeysTimers *this,hkMonitorStream *param_1)
+hknpCvxCompositeKeysTimers::exportTimers(hknpCvxCompositeKeysTimers *this,hkMonitorStream *stream)
 
 {
   uint uVar1;
   
-  if (param_1 != (hkMonitorStream *)0x0) {
-    hkMonitorStream::multiTimerBegin(param_1,"YtgetData");
-    hkMonitorStream::multiTimerEnd(param_1,"Wt",&this->m_getData);
-    hkMonitorStream::multiTimerBegin(param_1,"YtgetLeafShapes");
-    hkMonitorStream::multiTimerEnd(param_1,"Wt",&this->m_getLeafShapes);
-    hkMonitorStream::multiTimerBegin(param_1,"YtcreateNewCache");
-    hkMonitorStream::multiTimerEnd(param_1,"Wt",&this->m_createNewCache);
-    hkMonitorStream::multiTimerBegin(param_1,"YtFaceClipGenerator");
+  if (stream != (hkMonitorStream *)0x0) {
+    hkMonitorStream::multiTimerBegin(stream,"YtgetData");
+    hkMonitorStream::multiTimerEnd(stream,"Wt",&this->m_getData);
+    hkMonitorStream::multiTimerBegin(stream,"YtgetLeafShapes");
+    hkMonitorStream::multiTimerEnd(stream,"Wt",&this->m_getLeafShapes);
+    hkMonitorStream::multiTimerBegin(stream,"YtcreateNewCache");
+    hkMonitorStream::multiTimerEnd(stream,"Wt",&this->m_createNewCache);
+    hkMonitorStream::multiTimerBegin(stream,"YtFaceClipGenerator");
   }
   if ((this->m_cvxCvxTimers).m_Gsk.m_callCount != 0) {
-    if (param_1 != (hkMonitorStream *)0x0) {
-      hkMonitorStream::multiTimerBegin(param_1,"YtGsk");
+    if (stream != (hkMonitorStream *)0x0) {
+      hkMonitorStream::multiTimerBegin(stream,"YtGsk");
     }
     uVar1 = (this->m_cvxCvxTimers).m_rerunGskBecauseOfNormal;
-    if ((uVar1 != 0) && (param_1 != (hkMonitorStream *)0x0)) {
-      hkMonitorStream::addValue(param_1,"MirerunGskBecauseOfNormal",(float)uVar1);
+    if ((uVar1 != 0) && (stream != (hkMonitorStream *)0x0)) {
+      hkMonitorStream::addValue(stream,"MirerunGskBecauseOfNormal",(float)uVar1);
     }
     uVar1 = (this->m_cvxCvxTimers).m_skippedSinceNoPredictedHit;
     if (uVar1 != 0) {
-      if (param_1 == (hkMonitorStream *)0x0) goto LAB_143024fd5;
-      hkMonitorStream::addValue(param_1,"MiskippedSinceNoPredictedHit",(float)uVar1);
+      if (stream == (hkMonitorStream *)0x0) goto LAB_143024fd5;
+      hkMonitorStream::addValue(stream,"MiskippedSinceNoPredictedHit",(float)uVar1);
     }
-    if (param_1 == (hkMonitorStream *)0x0) goto LAB_143024fd5;
-    hkMonitorStream::multiTimerEnd(param_1,"Wt",&(this->m_cvxCvxTimers).m_Gsk);
+    if (stream == (hkMonitorStream *)0x0) goto LAB_143024fd5;
+    hkMonitorStream::multiTimerEnd(stream,"Wt",&(this->m_cvxCvxTimers).m_Gsk);
   }
-  if (param_1 != (hkMonitorStream *)0x0) {
-    hkMonitorStream::multiTimerEnd(param_1,"Wt",&(this->m_cvxCvxTimers).m_FaceClipGenerator);
+  if (stream != (hkMonitorStream *)0x0) {
+    hkMonitorStream::multiTimerEnd(stream,"Wt",&(this->m_cvxCvxTimers).m_FaceClipGenerator);
   }
 LAB_143024fd5:
   if (((this->m_cvxCvxTimers).m_FullCastGenerator.m_callCount != 0) &&
-     (param_1 != (hkMonitorStream *)0x0)) {
-    hkMonitorStream::multiTimerBegin(param_1,"YtFullCastGenerator");
-    hkMonitorStream::multiTimerEnd(param_1,"Wt",&(this->m_cvxCvxTimers).m_FullCastGenerator);
+     (stream != (hkMonitorStream *)0x0)) {
+    hkMonitorStream::multiTimerBegin(stream,"YtFullCastGenerator");
+    hkMonitorStream::multiTimerEnd(stream,"Wt",&(this->m_cvxCvxTimers).m_FullCastGenerator);
   }
   if (((this->m_cvxCvxTimers).m_CvxVsPlaneGenerator.m_callCount != 0) &&
-     (param_1 != (hkMonitorStream *)0x0)) {
-    hkMonitorStream::multiTimerBegin(param_1,"YtCvxVsPlaneGenerator");
-    hkMonitorStream::multiTimerEnd(param_1,"Wt",&(this->m_cvxCvxTimers).m_CvxVsPlaneGenerator);
+     (stream != (hkMonitorStream *)0x0)) {
+    hkMonitorStream::multiTimerBegin(stream,"YtCvxVsPlaneGenerator");
+    hkMonitorStream::multiTimerEnd(stream,"Wt",&(this->m_cvxCvxTimers).m_CvxVsPlaneGenerator);
   }
   if (((this->m_cvxCvxTimers).m_DebrisGenerator.m_callCount != 0) &&
-     (param_1 != (hkMonitorStream *)0x0)) {
-    hkMonitorStream::multiTimerBegin(param_1,"YtDebrisGenerator");
-    hkMonitorStream::multiTimerEnd(param_1,"Wt",&(this->m_cvxCvxTimers).m_DebrisGenerator);
+     (stream != (hkMonitorStream *)0x0)) {
+    hkMonitorStream::multiTimerBegin(stream,"YtDebrisGenerator");
+    hkMonitorStream::multiTimerEnd(stream,"Wt",&(this->m_cvxCvxTimers).m_DebrisGenerator);
   }
   if (((this->m_cvxCvxTimers).m_CapsCapsGenerator.m_callCount != 0) &&
-     (param_1 != (hkMonitorStream *)0x0)) {
-    hkMonitorStream::multiTimerBegin(param_1,"YtCapsCapsGenerator");
-    hkMonitorStream::multiTimerEnd(param_1,"Wt",&(this->m_cvxCvxTimers).m_CapsCapsGenerator);
+     (stream != (hkMonitorStream *)0x0)) {
+    hkMonitorStream::multiTimerBegin(stream,"YtCapsCapsGenerator");
+    hkMonitorStream::multiTimerEnd(stream,"Wt",&(this->m_cvxCvxTimers).m_CapsCapsGenerator);
   }
-  if (((this->m_weldingModifier).m_callCount != 0) && (param_1 != (hkMonitorStream *)0x0)) {
-    hkMonitorStream::multiTimerBegin(param_1,"YtweldingModifier");
-    hkMonitorStream::multiTimerEnd(param_1,"Wt",&this->m_weldingModifier);
+  if (((this->m_weldingModifier).m_callCount != 0) && (stream != (hkMonitorStream *)0x0)) {
+    hkMonitorStream::multiTimerBegin(stream,"YtweldingModifier");
+    hkMonitorStream::multiTimerEnd(stream,"Wt",&this->m_weldingModifier);
   }
-  if (((this->m_processModifiers).m_callCount != 0) && (param_1 != (hkMonitorStream *)0x0)) {
-    hkMonitorStream::multiTimerBegin(param_1,"YtprocessModifiers");
-    hkMonitorStream::multiTimerEnd(param_1,"Wt",&this->m_processModifiers);
+  if (((this->m_processModifiers).m_callCount != 0) && (stream != (hkMonitorStream *)0x0)) {
+    hkMonitorStream::multiTimerBegin(stream,"YtprocessModifiers");
+    hkMonitorStream::multiTimerEnd(stream,"Wt",&this->m_processModifiers);
   }
   return;
 }
@@ -457,7 +457,7 @@ LAB_143024fd5:
 // 1430251B0  exportTimers  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/collide/narrowphase/hknpcollidetimers.cpp:147)
 
 void __thiscall
-hknpCvxCompositeTimers::exportTimers(hknpCvxCompositeTimers *this,hkMonitorStream *param_1)
+hknpCvxCompositeTimers::exportTimers(hknpCvxCompositeTimers *this,hkMonitorStream *stream)
 
 {
   uint uVar1;
@@ -465,66 +465,66 @@ hknpCvxCompositeTimers::exportTimers(hknpCvxCompositeTimers *this,hkMonitorStrea
   if ((this->m_CvxVsComposite).m_callCount == 0) {
     return;
   }
-  if ((param_1 != (hkMonitorStream *)0x0) &&
-     (hkMonitorStream::multiTimerBegin(param_1,"YtCvxVsComposite"),
-     param_1 != (hkMonitorStream *)0x0)) {
-    hkMonitorStream::multiTimerBegin(param_1,"YtQueryAabb");
+  if ((stream != (hkMonitorStream *)0x0) &&
+     (hkMonitorStream::multiTimerBegin(stream,"YtCvxVsComposite"), stream != (hkMonitorStream *)0x0)
+     ) {
+    hkMonitorStream::multiTimerBegin(stream,"YtQueryAabb");
   }
   uVar1 = (this->m_queryAabbTimers).m_numHits;
-  if ((uVar1 != 0) && (param_1 != (hkMonitorStream *)0x0)) {
-    hkMonitorStream::addValue(param_1,"MinumHits",(float)uVar1);
+  if ((uVar1 != 0) && (stream != (hkMonitorStream *)0x0)) {
+    hkMonitorStream::addValue(stream,"MinumHits",(float)uVar1);
   }
   if ((this->m_queryAabbTimers).m_sort.m_callCount == 0) {
 LAB_143025248:
-    if (param_1 != (hkMonitorStream *)0x0) {
-      hkMonitorStream::multiTimerEnd(param_1,"Wt",&(this->m_queryAabbTimers).m_queryAabb);
+    if (stream != (hkMonitorStream *)0x0) {
+      hkMonitorStream::multiTimerEnd(stream,"Wt",&(this->m_queryAabbTimers).m_queryAabb);
     }
   }
-  else if (param_1 != (hkMonitorStream *)0x0) {
-    hkMonitorStream::multiTimerBegin(param_1,"Ytsort");
-    hkMonitorStream::multiTimerEnd(param_1,"Wt",&(this->m_queryAabbTimers).m_sort);
+  else if (stream != (hkMonitorStream *)0x0) {
+    hkMonitorStream::multiTimerBegin(stream,"Ytsort");
+    hkMonitorStream::multiTimerEnd(stream,"Wt",&(this->m_queryAabbTimers).m_sort);
     goto LAB_143025248;
   }
   if ((this->m_reuseContactCacheTimers).m_ReuseContactCache.m_callCount == 0) {
 LAB_1430252b6:
-    if (param_1 != (hkMonitorStream *)0x0) {
-      hkMonitorStream::multiTimerBegin(param_1,"YtCheckContactCache");
+    if (stream != (hkMonitorStream *)0x0) {
+      hkMonitorStream::multiTimerBegin(stream,"YtCheckContactCache");
     }
   }
   else {
-    if (param_1 != (hkMonitorStream *)0x0) {
-      hkMonitorStream::multiTimerBegin(param_1,"YtReuseContactCache");
+    if (stream != (hkMonitorStream *)0x0) {
+      hkMonitorStream::multiTimerBegin(stream,"YtReuseContactCache");
     }
     uVar1 = (this->m_reuseContactCacheTimers).m_compositeNumCachesReused;
     if (uVar1 == 0) {
 LAB_14302529e:
-      if (param_1 != (hkMonitorStream *)0x0) {
+      if (stream != (hkMonitorStream *)0x0) {
         hkMonitorStream::multiTimerEnd
-                  (param_1,"Wt",&(this->m_reuseContactCacheTimers).m_ReuseContactCache);
+                  (stream,"Wt",&(this->m_reuseContactCacheTimers).m_ReuseContactCache);
         goto LAB_1430252b6;
       }
     }
-    else if (param_1 != (hkMonitorStream *)0x0) {
-      hkMonitorStream::addValue(param_1,"MicompositeNumCachesReused",(float)uVar1);
+    else if (stream != (hkMonitorStream *)0x0) {
+      hkMonitorStream::addValue(stream,"MicompositeNumCachesReused",(float)uVar1);
       goto LAB_14302529e;
     }
   }
   uVar1 = (this->m_checkCacheTimers).m_maxRotationExceeded;
-  if ((uVar1 != 0) && (param_1 != (hkMonitorStream *)0x0)) {
-    hkMonitorStream::addValue(param_1,"MimaxRotationExceeded",(float)uVar1);
+  if ((uVar1 != 0) && (stream != (hkMonitorStream *)0x0)) {
+    hkMonitorStream::addValue(stream,"MimaxRotationExceeded",(float)uVar1);
   }
   uVar1 = (this->m_checkCacheTimers).m_maxPositionExceeded;
   if (uVar1 != 0) {
-    if (param_1 == (hkMonitorStream *)0x0) goto LAB_143025330;
-    hkMonitorStream::addValue(param_1,"MimaxPositionExceeded",(float)uVar1);
+    if (stream == (hkMonitorStream *)0x0) goto LAB_143025330;
+    hkMonitorStream::addValue(stream,"MimaxPositionExceeded",(float)uVar1);
   }
-  if (param_1 != (hkMonitorStream *)0x0) {
-    hkMonitorStream::multiTimerEnd(param_1,"Wt",&(this->m_checkCacheTimers).m_CheckContactCache);
+  if (stream != (hkMonitorStream *)0x0) {
+    hkMonitorStream::multiTimerEnd(stream,"Wt",&(this->m_checkCacheTimers).m_CheckContactCache);
   }
 LAB_143025330:
-  hknpCvxCompositeKeysTimers::exportTimers(&this->m_cvxCompositeKeysTimers,param_1);
-  if (param_1 != (hkMonitorStream *)0x0) {
-    hkMonitorStream::multiTimerEnd(param_1,"Wt",&this->m_CvxVsComposite);
+  hknpCvxCompositeKeysTimers::exportTimers(&this->m_cvxCompositeKeysTimers,stream);
+  if (stream != (hkMonitorStream *)0x0) {
+    hkMonitorStream::multiTimerEnd(stream,"Wt",&this->m_CvxVsComposite);
   }
   return;
 }
@@ -534,7 +534,7 @@ LAB_143025330:
 
 void __thiscall
 hknpCompositeCompositeTimers::exportTimers
-          (hknpCompositeCompositeTimers *this,hkMonitorStream *param_1)
+          (hknpCompositeCompositeTimers *this,hkMonitorStream *stream)
 
 {
   uint uVar1;
@@ -542,69 +542,69 @@ hknpCompositeCompositeTimers::exportTimers
   if ((this->m_CompositeVsComposite).m_callCount == 0) {
     return;
   }
-  if (param_1 != (hkMonitorStream *)0x0) {
-    hkMonitorStream::multiTimerBegin(param_1,"YtCompositeVsComposite");
-    hkMonitorStream::multiTimerBegin(param_1,"YtCheckAndQueryAabb");
-    if (param_1 != (hkMonitorStream *)0x0) {
-      hkMonitorStream::multiTimerBegin(param_1,"YtQueryAabb");
+  if (stream != (hkMonitorStream *)0x0) {
+    hkMonitorStream::multiTimerBegin(stream,"YtCompositeVsComposite");
+    hkMonitorStream::multiTimerBegin(stream,"YtCheckAndQueryAabb");
+    if (stream != (hkMonitorStream *)0x0) {
+      hkMonitorStream::multiTimerBegin(stream,"YtQueryAabb");
     }
   }
   uVar1 = (this->m_queryAabbTimers).m_numHits;
-  if ((uVar1 != 0) && (param_1 != (hkMonitorStream *)0x0)) {
-    hkMonitorStream::addValue(param_1,"MinumHits",(float)uVar1);
+  if ((uVar1 != 0) && (stream != (hkMonitorStream *)0x0)) {
+    hkMonitorStream::addValue(stream,"MinumHits",(float)uVar1);
   }
   if ((this->m_queryAabbTimers).m_sort.m_callCount == 0) {
 LAB_143024ce7:
-    if (param_1 != (hkMonitorStream *)0x0) {
-      hkMonitorStream::multiTimerEnd(param_1,"Wt",&(this->m_queryAabbTimers).m_queryAabb);
-      hkMonitorStream::multiTimerEnd(param_1,"Wt",&this->m_checkAndQueryAabb);
+    if (stream != (hkMonitorStream *)0x0) {
+      hkMonitorStream::multiTimerEnd(stream,"Wt",&(this->m_queryAabbTimers).m_queryAabb);
+      hkMonitorStream::multiTimerEnd(stream,"Wt",&this->m_checkAndQueryAabb);
     }
   }
-  else if (param_1 != (hkMonitorStream *)0x0) {
-    hkMonitorStream::multiTimerBegin(param_1,"Ytsort");
-    hkMonitorStream::multiTimerEnd(param_1,"Wt",&(this->m_queryAabbTimers).m_sort);
+  else if (stream != (hkMonitorStream *)0x0) {
+    hkMonitorStream::multiTimerBegin(stream,"Ytsort");
+    hkMonitorStream::multiTimerEnd(stream,"Wt",&(this->m_queryAabbTimers).m_sort);
     goto LAB_143024ce7;
   }
   if ((this->m_reuseContactCacheTimers).m_ReuseContactCache.m_callCount == 0) {
 LAB_143024d71:
-    if (param_1 != (hkMonitorStream *)0x0) {
-      hkMonitorStream::multiTimerBegin(param_1,"YtCheckContactCache");
+    if (stream != (hkMonitorStream *)0x0) {
+      hkMonitorStream::multiTimerBegin(stream,"YtCheckContactCache");
     }
   }
   else {
-    if (param_1 != (hkMonitorStream *)0x0) {
-      hkMonitorStream::multiTimerBegin(param_1,"YtReuseContactCache");
+    if (stream != (hkMonitorStream *)0x0) {
+      hkMonitorStream::multiTimerBegin(stream,"YtReuseContactCache");
     }
     uVar1 = (this->m_reuseContactCacheTimers).m_compositeNumCachesReused;
     if (uVar1 == 0) {
 LAB_143024d56:
-      if (param_1 != (hkMonitorStream *)0x0) {
+      if (stream != (hkMonitorStream *)0x0) {
         hkMonitorStream::multiTimerEnd
-                  (param_1,"Wt",&(this->m_reuseContactCacheTimers).m_ReuseContactCache);
+                  (stream,"Wt",&(this->m_reuseContactCacheTimers).m_ReuseContactCache);
         goto LAB_143024d71;
       }
     }
-    else if (param_1 != (hkMonitorStream *)0x0) {
-      hkMonitorStream::addValue(param_1,"MicompositeNumCachesReused",(float)uVar1);
+    else if (stream != (hkMonitorStream *)0x0) {
+      hkMonitorStream::addValue(stream,"MicompositeNumCachesReused",(float)uVar1);
       goto LAB_143024d56;
     }
   }
   uVar1 = (this->m_checkCacheTimers).m_maxRotationExceeded;
-  if ((uVar1 != 0) && (param_1 != (hkMonitorStream *)0x0)) {
-    hkMonitorStream::addValue(param_1,"MimaxRotationExceeded",(float)uVar1);
+  if ((uVar1 != 0) && (stream != (hkMonitorStream *)0x0)) {
+    hkMonitorStream::addValue(stream,"MimaxRotationExceeded",(float)uVar1);
   }
   uVar1 = (this->m_checkCacheTimers).m_maxPositionExceeded;
   if (uVar1 != 0) {
-    if (param_1 == (hkMonitorStream *)0x0) goto LAB_143024deb;
-    hkMonitorStream::addValue(param_1,"MimaxPositionExceeded",(float)uVar1);
+    if (stream == (hkMonitorStream *)0x0) goto LAB_143024deb;
+    hkMonitorStream::addValue(stream,"MimaxPositionExceeded",(float)uVar1);
   }
-  if (param_1 != (hkMonitorStream *)0x0) {
-    hkMonitorStream::multiTimerEnd(param_1,"Wt",&(this->m_checkCacheTimers).m_CheckContactCache);
+  if (stream != (hkMonitorStream *)0x0) {
+    hkMonitorStream::multiTimerEnd(stream,"Wt",&(this->m_checkCacheTimers).m_CheckContactCache);
   }
 LAB_143024deb:
-  hknpCvxCompositeKeysTimers::exportTimers(&this->m_cvxCompositeKeysTimers,param_1);
-  if (param_1 != (hkMonitorStream *)0x0) {
-    hkMonitorStream::multiTimerEnd(param_1,"Wt",&this->m_CompositeVsComposite);
+  hknpCvxCompositeKeysTimers::exportTimers(&this->m_cvxCompositeKeysTimers,stream);
+  if (stream != (hkMonitorStream *)0x0) {
+    hkMonitorStream::multiTimerEnd(stream,"Wt",&this->m_CompositeVsComposite);
   }
   return;
 }
@@ -612,15 +612,15 @@ LAB_143024deb:
 
 // 143024BC0  exportTimers  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/collide/narrowphase/hknpcollidetimers.cpp:175)
 
-void __thiscall hknpCollideTimers::exportTimers(hknpCollideTimers *this,hkMonitorStream *param_1)
+void __thiscall hknpCollideTimers::exportTimers(hknpCollideTimers *this,hkMonitorStream *stream)
 
 {
   if (this->m_enabled != 0) {
-    hknpCvxCvxDetectorTimers::exportTimers(&this->m_cvxCvxTimers,param_1);
-    hknpSdfDetectorTimers::exportTimers(&this->m_sdfTimers,param_1);
-    hknpDebrisDetectorTimers::exportTimers(&this->m_debrisTimers,param_1);
-    hknpCvxCompositeTimers::exportTimers(&this->m_cvxCompositeTimers,param_1);
-    hknpCompositeCompositeTimers::exportTimers(&this->m_compositeCompositeTimers,param_1);
+    hknpCvxCvxDetectorTimers::exportTimers(&this->m_cvxCvxTimers,stream);
+    hknpSdfDetectorTimers::exportTimers(&this->m_sdfTimers,stream);
+    hknpDebrisDetectorTimers::exportTimers(&this->m_debrisTimers,stream);
+    hknpCvxCompositeTimers::exportTimers(&this->m_cvxCompositeTimers,stream);
+    hknpCompositeCompositeTimers::exportTimers(&this->m_compositeCompositeTimers,stream);
   }
   return;
 }

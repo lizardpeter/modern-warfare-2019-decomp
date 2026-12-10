@@ -84,8 +84,7 @@ bdReference<bdAddrHandle> * __thiscall bdConnection::getAddressHandle(bdConnecti
 
 // 143A7E210  setAddressHandle  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdconnection/bdconnection.cpp:29)
 
-void __thiscall
-bdConnection::setAddressHandle(bdConnection *this,bdReference<bdAddrHandle> *param_1)
+void __thiscall bdConnection::setAddressHandle(bdConnection *this,bdReference<bdAddrHandle> *addr)
 
 {
   bdReference<bdAddrHandle> *pbVar1;
@@ -94,7 +93,7 @@ bdConnection::setAddressHandle(bdConnection *this,bdReference<bdAddrHandle> *par
   longlong lVar4;
   
   pbVar1 = &this->m_addrHandle;
-  if (param_1 != pbVar1) {
+  if (addr != pbVar1) {
     if (pbVar1->m_ptr != (bdAddrHandle *)0x0) {
       LOCK();
       plVar2 = &pbVar1->m_ptr->_padding_;
@@ -105,7 +104,7 @@ bdConnection::setAddressHandle(bdConnection *this,bdReference<bdAddrHandle> *par
         (**(code **)pbVar3->_padding_)(pbVar3,1);
       }
     }
-    pbVar3 = param_1->m_ptr;
+    pbVar3 = addr->m_ptr;
     pbVar1->m_ptr = pbVar3;
     if (pbVar3 != (bdAddrHandle *)0x0) {
       LOCK();
@@ -128,10 +127,10 @@ Status __thiscall bdConnection::getStatus(bdConnection *this)
 
 // 143A7E290  setTransmissionRate  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdconnection/bdconnection.cpp:39)
 
-void __thiscall bdConnection::setTransmissionRate(bdConnection *this,uint param_1)
+void __thiscall bdConnection::setTransmissionRate(bdConnection *this,uint bytesPerSecond)
 
 {
-  this->m_maxTransmissionRate = param_1;
+  this->m_maxTransmissionRate = bytesPerSecond;
   return;
 }
 
@@ -147,7 +146,7 @@ uint __thiscall bdConnection::getTransmissionRate(bdConnection *this)
 
 // 143A7E0E0  registerListener  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdconnection/bdconnection.cpp:49)
 
-void __thiscall bdConnection::registerListener(bdConnection *this,bdConnectionListener *param_1)
+void __thiscall bdConnection::registerListener(bdConnection *this,bdConnectionListener *listener)
 
 {
   uint *puVar1;
@@ -161,7 +160,7 @@ void __thiscall bdConnection::registerListener(bdConnection *this,bdConnectionLi
   if (uVar2 != 0) {
     ppbVar4 = _Dst;
     do {
-      if (param_1 == (this->m_listeners).m_data[(longlong)ppbVar4]) {
+      if (listener == (this->m_listeners).m_data[(longlong)ppbVar4]) {
         bdLogMessage(BD_LOG_WARNING,"warn/","bdConnection/connections",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdconnection\\bdconnection.cpp"
                      ,"bdConnection::registerListener",0x36,
@@ -193,7 +192,7 @@ void __thiscall bdConnection::registerListener(bdConnection *this,bdConnectionLi
   else {
     _Dst = (this->m_listeners).m_data;
   }
-  _Dst[(this->m_listeners).m_size] = param_1;
+  _Dst[(this->m_listeners).m_size] = listener;
   puVar1 = &(this->m_listeners).m_size;
   *puVar1 = *puVar1 + 1;
   return;
@@ -202,7 +201,7 @@ void __thiscall bdConnection::registerListener(bdConnection *this,bdConnectionLi
 
 // 143A7E2A0  unregisterListener  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdconnection/bdconnection.cpp:62)
 
-void __thiscall bdConnection::unregisterListener(bdConnection *this,bdConnectionListener *param_1)
+void __thiscall bdConnection::unregisterListener(bdConnection *this,bdConnectionListener *listener)
 
 {
   bdConnectionListener **ppbVar1;
@@ -220,7 +219,7 @@ void __thiscall bdConnection::unregisterListener(bdConnection *this,bdConnection
       uVar6 = uVar2 + 1;
       ppbVar1 = (this->m_listeners).m_data;
       uVar5 = (uint)ppbVar3;
-      if (param_1 == ppbVar1[(longlong)ppbVar3]) {
+      if (listener == ppbVar1[(longlong)ppbVar3]) {
         if (((uVar5 < uVar4) && (uVar6 <= uVar4)) && (uVar5 < uVar6)) {
           memmove(ppbVar1 + (longlong)ppbVar3,ppbVar1 + uVar6,(ulonglong)(uVar4 - uVar6) << 3);
           uVar4 = (this->m_listeners).m_capacity;
@@ -299,7 +298,7 @@ bdConnection * __thiscall bdConnection::bdConnection(bdConnection *this)
 // 143A7DD40  bdConnection  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdconnection/bdconnection.cpp:93)
 
 bdConnection * __thiscall
-bdConnection::bdConnection(bdConnection *this,bdReference<bdCommonAddr> param_1)
+bdConnection::bdConnection(bdConnection *this,bdReference<bdCommonAddr> addr)
 
 {
   int *piVar1;
@@ -311,7 +310,7 @@ bdConnection::bdConnection(bdConnection *this,bdReference<bdCommonAddr> param_1)
   
   *(undefined4 *)&this->_padding_ = 0;
   this->_padding_ = (longlong)&_vftable_;
-  pbVar3 = (bdCommonAddr *)(param_1.m_ptr)->_padding_;
+  pbVar3 = (bdCommonAddr *)(addr.m_ptr)->_padding_;
   (this->m_addr).m_ptr = pbVar3;
   if (pbVar3 != (bdCommonAddr *)0x0) {
     LOCK();
@@ -324,18 +323,18 @@ bdConnection::bdConnection(bdConnection *this,bdReference<bdCommonAddr> param_1)
   (this->m_listeners).m_size = 0;
   this->m_maxTransmissionRate = 0;
   this->m_status = BD_NOT_CONNECTED;
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((addr.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((addr.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar4 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar4 = (undefined8 *)(addr.m_ptr)->_padding_;
       if (puVar4 != (undefined8 *)0x0) {
         (**(code **)*puVar4)(puVar4,1,in_R8,in_R9,0xfffffffffffffffe);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (addr.m_ptr)->_padding_ = 0;
     }
   }
   return this;

@@ -4,7 +4,7 @@
 
 Var * __thiscall
 hkReflect::Var::Var<hclVolumeConstraintViewer::Options_const_>
-          (Var *this,Options *param_1,UnusedType param_2)
+          (Var *this,Options *addr,UnusedType __formal)
 
 {
   void *pvVar1;
@@ -16,13 +16,13 @@ hkReflect::Var::Var<hclVolumeConstraintViewer::Options_const_>
   IVar3 = (ImplPtr)0x0;
   (this->m_type).m_type = (Type *)0x0;
   this->m_impl = (ImplPtr)0x0;
-  if (param_1 == (Options *)0x0) {
+  if (addr == (Options *)0x0) {
     local_18.m_addr = (void *)0x0;
     local_18.m_type = (Type *)0x0;
     pAVar2 = &local_18;
   }
   else {
-    pAVar2 = exactObj(&local_18,param_1,(Type *)&hclVolumeConstraintViewer::Options::typeData);
+    pAVar2 = exactObj(&local_18,addr,(Type *)&hclVolumeConstraintViewer::Options::typeData);
   }
   pvVar1 = pAVar2->m_addr;
   this_00 = pAVar2->m_type;
@@ -45,7 +45,7 @@ hkReflect::Var::Var<hclVolumeConstraintViewer::Options_const_>
 // 142D68180  Var<hclVolumeConstraint::ApplyData>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/core/hkreflectvar.inl:16)
 
 Var * __thiscall
-hkReflect::Var::Var<hclVolumeConstraint::ApplyData>(Var *this,ApplyData *param_1,UnusedType param_2)
+hkReflect::Var::Var<hclVolumeConstraint::ApplyData>(Var *this,ApplyData *addr,UnusedType __formal)
 
 {
   void *pvVar1;
@@ -57,13 +57,13 @@ hkReflect::Var::Var<hclVolumeConstraint::ApplyData>(Var *this,ApplyData *param_1
   IVar3 = (ImplPtr)0x0;
   (this->m_type).m_type = (Type *)0x0;
   this->m_impl = (ImplPtr)0x0;
-  if (param_1 == (ApplyData *)0x0) {
+  if (addr == (ApplyData *)0x0) {
     local_18.m_addr = (void *)0x0;
     local_18.m_type = (Type *)0x0;
     pAVar2 = &local_18;
   }
   else {
-    pAVar2 = exactObj(&local_18,param_1,(Type *)&hclVolumeConstraint::ApplyData::typeData);
+    pAVar2 = exactObj(&local_18,addr,(Type *)&hclVolumeConstraint::ApplyData::typeData);
   }
   pvVar1 = pAVar2->m_addr;
   this_00 = pAVar2->m_type;
@@ -87,7 +87,7 @@ hkReflect::Var::Var<hclVolumeConstraint::ApplyData>(Var *this,ApplyData *param_1
 
 Var * __thiscall
 hkReflect::Var::Var<hclVolumeConstraintMx::ApplySingleData>
-          (Var *this,ApplySingleData *param_1,UnusedType param_2)
+          (Var *this,ApplySingleData *addr,UnusedType __formal)
 
 {
   void *pvVar1;
@@ -99,13 +99,13 @@ hkReflect::Var::Var<hclVolumeConstraintMx::ApplySingleData>
   IVar3 = (ImplPtr)0x0;
   (this->m_type).m_type = (Type *)0x0;
   this->m_impl = (ImplPtr)0x0;
-  if (param_1 == (ApplySingleData *)0x0) {
+  if (addr == (ApplySingleData *)0x0) {
     local_18.m_addr = (void *)0x0;
     local_18.m_type = (Type *)0x0;
     pAVar2 = &local_18;
   }
   else {
-    pAVar2 = exactObj(&local_18,param_1,(Type *)&hclVolumeConstraintMx::ApplySingleData::typeData);
+    pAVar2 = exactObj(&local_18,addr,(Type *)&hclVolumeConstraintMx::ApplySingleData::typeData);
   }
   pvVar1 = pAVar2->m_addr;
   this_00 = pAVar2->m_type;
@@ -128,7 +128,7 @@ hkReflect::Var::Var<hclVolumeConstraintMx::ApplySingleData>
 // 142D68300  Var<hclVolumeConstraint::FrameData>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/core/hkreflectvar.inl:16)
 
 Var * __thiscall
-hkReflect::Var::Var<hclVolumeConstraint::FrameData>(Var *this,FrameData *param_1,UnusedType param_2)
+hkReflect::Var::Var<hclVolumeConstraint::FrameData>(Var *this,FrameData *addr,UnusedType __formal)
 
 {
   void *pvVar1;
@@ -140,13 +140,13 @@ hkReflect::Var::Var<hclVolumeConstraint::FrameData>(Var *this,FrameData *param_1
   IVar3 = (ImplPtr)0x0;
   (this->m_type).m_type = (Type *)0x0;
   this->m_impl = (ImplPtr)0x0;
-  if (param_1 == (FrameData *)0x0) {
+  if (addr == (FrameData *)0x0) {
     local_18.m_addr = (void *)0x0;
     local_18.m_type = (Type *)0x0;
     pAVar2 = &local_18;
   }
   else {
-    pAVar2 = exactObj(&local_18,param_1,(Type *)&hclVolumeConstraint::FrameData::typeData);
+    pAVar2 = exactObj(&local_18,addr,(Type *)&hclVolumeConstraint::FrameData::typeData);
   }
   pvVar1 = pAVar2->m_addr;
   this_00 = pAVar2->m_type;
@@ -170,7 +170,7 @@ hkReflect::Var::Var<hclVolumeConstraint::FrameData>(Var *this,FrameData *param_1
 
 Var * __thiscall
 hkReflect::Var::Var<hclVolumeConstraintMx::FrameSingleData>
-          (Var *this,FrameSingleData *param_1,UnusedType param_2)
+          (Var *this,FrameSingleData *addr,UnusedType __formal)
 
 {
   void *pvVar1;
@@ -182,13 +182,13 @@ hkReflect::Var::Var<hclVolumeConstraintMx::FrameSingleData>
   IVar3 = (ImplPtr)0x0;
   (this->m_type).m_type = (Type *)0x0;
   this->m_impl = (ImplPtr)0x0;
-  if (param_1 == (FrameSingleData *)0x0) {
+  if (addr == (FrameSingleData *)0x0) {
     local_18.m_addr = (void *)0x0;
     local_18.m_type = (Type *)0x0;
     pAVar2 = &local_18;
   }
   else {
-    pAVar2 = exactObj(&local_18,param_1,(Type *)&hclVolumeConstraintMx::FrameSingleData::typeData);
+    pAVar2 = exactObj(&local_18,addr,(Type *)&hclVolumeConstraintMx::FrameSingleData::typeData);
   }
   pvVar1 = pAVar2->m_addr;
   this_00 = pAVar2->m_type;
@@ -211,8 +211,7 @@ hkReflect::Var::Var<hclVolumeConstraintMx::FrameSingleData>
 // 142D68480  Var<hclVolumeConstraintViewer::Options>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/core/hkreflectvar.inl:16)
 
 Var * __thiscall
-hkReflect::Var::Var<hclVolumeConstraintViewer::Options>
-          (Var *this,Options *param_1,UnusedType param_2)
+hkReflect::Var::Var<hclVolumeConstraintViewer::Options>(Var *this,Options *addr,UnusedType __formal)
 
 {
   void *pvVar1;
@@ -224,13 +223,13 @@ hkReflect::Var::Var<hclVolumeConstraintViewer::Options>
   IVar3 = (ImplPtr)0x0;
   (this->m_type).m_type = (Type *)0x0;
   this->m_impl = (ImplPtr)0x0;
-  if (param_1 == (Options *)0x0) {
+  if (addr == (Options *)0x0) {
     local_18.m_addr = (void *)0x0;
     local_18.m_type = (Type *)0x0;
     pAVar2 = &local_18;
   }
   else {
-    pAVar2 = exactObj(&local_18,param_1,(Type *)&hclVolumeConstraintViewer::Options::typeData);
+    pAVar2 = exactObj(&local_18,addr,(Type *)&hclVolumeConstraintViewer::Options::typeData);
   }
   pvVar1 = pAVar2->m_addr;
   this_00 = pAVar2->m_type;
@@ -254,7 +253,7 @@ hkReflect::Var::Var<hclVolumeConstraintViewer::Options>
 
 Var * __thiscall
 hkReflect::Var::Var<hclVdbVolumeApplyData>
-          (Var *this,hclVdbVolumeApplyData *param_1,UnusedType param_2)
+          (Var *this,hclVdbVolumeApplyData *addr,UnusedType __formal)
 
 {
   void *pvVar1;
@@ -266,13 +265,13 @@ hkReflect::Var::Var<hclVdbVolumeApplyData>
   IVar3 = (ImplPtr)0x0;
   (this->m_type).m_type = (Type *)0x0;
   this->m_impl = (ImplPtr)0x0;
-  if (param_1 == (hclVdbVolumeApplyData *)0x0) {
+  if (addr == (hclVdbVolumeApplyData *)0x0) {
     local_18.m_addr = (void *)0x0;
     local_18.m_type = (Type *)0x0;
     pAVar2 = &local_18;
   }
   else {
-    pAVar2 = exactObj(&local_18,param_1,(Type *)&hclVdbVolumeApplyData::typeData);
+    pAVar2 = exactObj(&local_18,addr,(Type *)&hclVdbVolumeApplyData::typeData);
   }
   pvVar1 = pAVar2->m_addr;
   this_00 = pAVar2->m_type;
@@ -296,7 +295,7 @@ hkReflect::Var::Var<hclVdbVolumeApplyData>
 
 Var * __thiscall
 hkReflect::Var::Var<hclVdbVolumeFrameData>
-          (Var *this,hclVdbVolumeFrameData *param_1,UnusedType param_2)
+          (Var *this,hclVdbVolumeFrameData *addr,UnusedType __formal)
 
 {
   void *pvVar1;
@@ -308,13 +307,13 @@ hkReflect::Var::Var<hclVdbVolumeFrameData>
   IVar3 = (ImplPtr)0x0;
   (this->m_type).m_type = (Type *)0x0;
   this->m_impl = (ImplPtr)0x0;
-  if (param_1 == (hclVdbVolumeFrameData *)0x0) {
+  if (addr == (hclVdbVolumeFrameData *)0x0) {
     local_18.m_addr = (void *)0x0;
     local_18.m_type = (Type *)0x0;
     pAVar2 = &local_18;
   }
   else {
-    pAVar2 = exactObj(&local_18,param_1,(Type *)&hclVdbVolumeFrameData::typeData);
+    pAVar2 = exactObj(&local_18,addr,(Type *)&hclVdbVolumeFrameData::typeData);
   }
   pvVar1 = pAVar2->m_addr;
   this_00 = pAVar2->m_type;
@@ -337,19 +336,19 @@ hkReflect::Var::Var<hclVdbVolumeFrameData>
 // 142D6E9F0  registerViewer  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/utilities/viewers/simcloth/constraints/volume/hclvolumeconstraintviewer.cpp:31)
 // global s_tag register:00000000 HighGlobal int (4)
 
-void __cdecl hclVolumeConstraintViewer::registerViewer(hkProcessFactory *param_1)
+void __cdecl hclVolumeConstraintViewer::registerViewer(hkProcessFactory *factory)
 
 {
-  Var *pVVar1;
+  Var *options;
   Options local_res10 [12];
   Var local_28;
   
   local_res10[0].m_showAffectedParticles = true;
   local_res10[0].m_showInfluenceParticles = true;
-  pVVar1 = hkReflect::Var::Var<hclVolumeConstraintViewer::Options>
-                     (&local_28,local_res10,(UnusedType)0x1);
+  options = hkReflect::Var::Var<hclVolumeConstraintViewer::Options>
+                      (&local_28,local_res10,(UnusedType)0x1);
   s_tag = hkProcessFactory::registerProcess
-                    (param_1,"Cloth/Simulation/Constraint/Volume",create,pVVar1,
+                    (factory,"Cloth/Simulation/Constraint/Volume",create,options,
                      (hkProcessRegisterFlags)0x0);
   return;
 }
@@ -361,7 +360,7 @@ void __cdecl hclVolumeConstraintViewer::registerViewer(hkProcessFactory *param_1
 
 hkProcess * __cdecl
 hclVolumeConstraintViewer::create
-          (hkArray<hkProcessContext_*,hkContainerHeapAllocator> *param_1,Var *param_2)
+          (hkArray<hkProcessContext_*,hkContainerHeapAllocator> *contexts,Var *initialOptions)
 
 {
   hclVolumeConstraintViewer *phVar1;
@@ -372,10 +371,10 @@ hclVolumeConstraintViewer::create
   
   phVar4 = (hclVolumeConstraintViewer *)0x0;
   phVar1 = phVar4;
-  if (param_2->m_addr != (void *)0x0) {
+  if (initialOptions->m_addr != (void *)0x0) {
     phVar1 = (hclVolumeConstraintViewer *)
              hkReflect::upCast<hclVolumeConstraintViewer::Options,void>
-                       (param_2->m_addr,(param_2->m_type).m_type);
+                       (initialOptions->m_addr,(initialOptions->m_type).m_type);
   }
   phVar2 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
   if (phVar2 == (hkMemoryRouter *)0x0) {
@@ -385,15 +384,15 @@ hclVolumeConstraintViewer::create
          (**(code **)((longlong)*phVar2->m_heap + 8))(phVar2->m_heap,0xa8);
   phVar3 = phVar4;
   if (this != (hclVolumeConstraintViewer *)0x0) {
-    phVar3 = hclVolumeConstraintViewer(this,param_1,(Options *)phVar1);
+    phVar3 = hclVolumeConstraintViewer(this,contexts,(Options *)phVar1);
   }
   phVar1 = (hclVolumeConstraintViewer *)&phVar3->_padding_;
   if (phVar3 == (hclVolumeConstraintViewer *)0x0) {
     phVar1 = phVar4;
   }
-  if ((*(byte *)&param_2->m_impl & 1) != 0) {
+  if ((*(byte *)&initialOptions->m_impl & 1) != 0) {
     hkReflect::Detail::Impl::removeReference
-              ((Impl *)((ulonglong)param_2->m_impl & 0xfffffffffffffffe));
+              ((Impl *)((ulonglong)initialOptions->m_impl & 0xfffffffffffffffe));
   }
   return (hkProcess *)phVar1;
 }
@@ -405,7 +404,7 @@ void __thiscall
 hkSignal2<hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&>::
 MemberSlot<hclVolumeConstraintViewer,void_(__cdecl_hclVolumeConstraintViewer::*)(hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&)>
 ::call(MemberSlot<hclVolumeConstraintViewer,void_(__cdecl_hclVolumeConstraintViewer::*)(hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&)>
-       *this,hclClothInstance *param_1,StateChangedInfo *param_2)
+       *this,hclClothInstance *p0,StateChangedInfo *p1)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142d6ddbb. Too many branches */
@@ -422,8 +421,8 @@ hkSignal3<hclClothInstance_*,hclSimulateOperatorInstanceData_const_*,hclClothIns
 ::
 MemberSlot<hclVolumeConstraintViewer,void_(__cdecl_hclVolumeConstraintViewer::*)(hclClothInstance_*,hclSimulateOperatorInstanceData_const_*,hclClothInstanceSignals::SimulateOpInstanceDataChangedInfo_const_&)>
 ::call(MemberSlot<hclVolumeConstraintViewer,void_(__cdecl_hclVolumeConstraintViewer::*)(hclClothInstance_*,hclSimulateOperatorInstanceData_const_*,hclClothInstanceSignals::SimulateOpInstanceDataChangedInfo_const_&)>
-       *this,hclClothInstance *param_1,hclSimulateOperatorInstanceData *param_2,
-      SimulateOpInstanceDataChangedInfo *param_3)
+       *this,hclClothInstance *p0,hclSimulateOperatorInstanceData *p1,
+      SimulateOpInstanceDataChangedInfo *p2)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142d6dddb. Too many branches */
@@ -439,7 +438,7 @@ void __thiscall
 hkSignal2<hclClothInstance_*,bool>::
 MemberSlot<hclVolumeConstraintViewer,void_(__cdecl_hclVolumeConstraintViewer::*)(hclClothInstance_*,bool)>
 ::call(MemberSlot<hclVolumeConstraintViewer,void_(__cdecl_hclVolumeConstraintViewer::*)(hclClothInstance_*,bool)>
-       *this,hclClothInstance *param_1,bool param_2)
+       *this,hclClothInstance *p0,bool p1)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142d6ddfb. Too many branches */
@@ -455,7 +454,7 @@ void __thiscall
 hkSignal2<hclSimClothInstance_*,float>::
 MemberSlot<hclVolumeConstraintViewer,void_(__cdecl_hclVolumeConstraintViewer::*)(hclSimClothInstance_*,float)>
 ::call(MemberSlot<hclVolumeConstraintViewer,void_(__cdecl_hclVolumeConstraintViewer::*)(hclSimClothInstance_*,float)>
-       *this,hclSimClothInstance *param_1,float param_2)
+       *this,hclSimClothInstance *p0,float p1)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142d6de1b. Too many branches */
@@ -471,7 +470,7 @@ void __thiscall
 hkSignal2<hclWorld_*,hclClothInstance_*>::
 MemberSlot<hclVolumeConstraintViewer,void_(__cdecl_hclVolumeConstraintViewer::*)(hclWorld_*,hclClothInstance_*)>
 ::call(MemberSlot<hclVolumeConstraintViewer,void_(__cdecl_hclVolumeConstraintViewer::*)(hclWorld_*,hclClothInstance_*)>
-       *this,hclWorld *param_1,hclClothInstance *param_2)
+       *this,hclWorld *p0,hclClothInstance *p1)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142d6de3b. Too many branches */
@@ -487,20 +486,20 @@ uint __thiscall
 hkSignal2<hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&>::
 MemberSlot<hclVolumeConstraintViewer,void_(__cdecl_hclVolumeConstraintViewer::*)(hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&)>
 ::matchMethod(MemberSlot<hclVolumeConstraintViewer,void_(__cdecl_hclVolumeConstraintViewer::*)(hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&)>
-              *this,void *param_1,int param_2)
+              *this,void *methodData,int methodLength)
 
 {
   bool bVar1;
   
-  if ((*(longlong *)param_1 == *(longlong *)&this->m_method) &&
-     ((*(longlong *)param_1 == 0 ||
-      (*(int *)((longlong)param_1 + 8) == *(int *)&(this->m_method).field_0x8)))) {
+  if ((*(longlong *)methodData == *(longlong *)&this->m_method) &&
+     ((*(longlong *)methodData == 0 ||
+      (*(int *)((longlong)methodData + 8) == *(int *)&(this->m_method).field_0x8)))) {
     bVar1 = true;
   }
   else {
     bVar1 = false;
   }
-  if ((param_2 == 0x10) && (bVar1)) {
+  if ((methodLength == 0x10) && (bVar1)) {
     return 1;
   }
   return 0;
@@ -514,20 +513,20 @@ hkSignal3<hclClothInstance_*,hclSimulateOperatorInstanceData_const_*,hclClothIns
 ::
 MemberSlot<hclVolumeConstraintViewer,void_(__cdecl_hclVolumeConstraintViewer::*)(hclClothInstance_*,hclSimulateOperatorInstanceData_const_*,hclClothInstanceSignals::SimulateOpInstanceDataChangedInfo_const_&)>
 ::matchMethod(MemberSlot<hclVolumeConstraintViewer,void_(__cdecl_hclVolumeConstraintViewer::*)(hclClothInstance_*,hclSimulateOperatorInstanceData_const_*,hclClothInstanceSignals::SimulateOpInstanceDataChangedInfo_const_&)>
-              *this,void *param_1,int param_2)
+              *this,void *methodData,int methodLength)
 
 {
   bool bVar1;
   
-  if ((*(longlong *)param_1 == *(longlong *)&this->m_method) &&
-     ((*(longlong *)param_1 == 0 ||
-      (*(int *)((longlong)param_1 + 8) == *(int *)&(this->m_method).field_0x8)))) {
+  if ((*(longlong *)methodData == *(longlong *)&this->m_method) &&
+     ((*(longlong *)methodData == 0 ||
+      (*(int *)((longlong)methodData + 8) == *(int *)&(this->m_method).field_0x8)))) {
     bVar1 = true;
   }
   else {
     bVar1 = false;
   }
-  if ((param_2 == 0x10) && (bVar1)) {
+  if ((methodLength == 0x10) && (bVar1)) {
     return 1;
   }
   return 0;
@@ -540,20 +539,20 @@ uint __thiscall
 hkSignal2<hclClothInstance_*,bool>::
 MemberSlot<hclVolumeConstraintViewer,void_(__cdecl_hclVolumeConstraintViewer::*)(hclClothInstance_*,bool)>
 ::matchMethod(MemberSlot<hclVolumeConstraintViewer,void_(__cdecl_hclVolumeConstraintViewer::*)(hclClothInstance_*,bool)>
-              *this,void *param_1,int param_2)
+              *this,void *methodData,int methodLength)
 
 {
   bool bVar1;
   
-  if ((*(longlong *)param_1 == *(longlong *)&this->m_method) &&
-     ((*(longlong *)param_1 == 0 ||
-      (*(int *)((longlong)param_1 + 8) == *(int *)&(this->m_method).field_0x8)))) {
+  if ((*(longlong *)methodData == *(longlong *)&this->m_method) &&
+     ((*(longlong *)methodData == 0 ||
+      (*(int *)((longlong)methodData + 8) == *(int *)&(this->m_method).field_0x8)))) {
     bVar1 = true;
   }
   else {
     bVar1 = false;
   }
-  if ((param_2 == 0x10) && (bVar1)) {
+  if ((methodLength == 0x10) && (bVar1)) {
     return 1;
   }
   return 0;
@@ -566,20 +565,20 @@ uint __thiscall
 hkSignal2<hclSimClothInstance_*,float>::
 MemberSlot<hclVolumeConstraintViewer,void_(__cdecl_hclVolumeConstraintViewer::*)(hclSimClothInstance_*,float)>
 ::matchMethod(MemberSlot<hclVolumeConstraintViewer,void_(__cdecl_hclVolumeConstraintViewer::*)(hclSimClothInstance_*,float)>
-              *this,void *param_1,int param_2)
+              *this,void *methodData,int methodLength)
 
 {
   bool bVar1;
   
-  if ((*(longlong *)param_1 == *(longlong *)&this->m_method) &&
-     ((*(longlong *)param_1 == 0 ||
-      (*(int *)((longlong)param_1 + 8) == *(int *)&(this->m_method).field_0x8)))) {
+  if ((*(longlong *)methodData == *(longlong *)&this->m_method) &&
+     ((*(longlong *)methodData == 0 ||
+      (*(int *)((longlong)methodData + 8) == *(int *)&(this->m_method).field_0x8)))) {
     bVar1 = true;
   }
   else {
     bVar1 = false;
   }
-  if ((param_2 == 0x10) && (bVar1)) {
+  if ((methodLength == 0x10) && (bVar1)) {
     return 1;
   }
   return 0;
@@ -592,20 +591,20 @@ uint __thiscall
 hkSignal2<hclWorld_*,hclClothInstance_*>::
 MemberSlot<hclVolumeConstraintViewer,void_(__cdecl_hclVolumeConstraintViewer::*)(hclWorld_*,hclClothInstance_*)>
 ::matchMethod(MemberSlot<hclVolumeConstraintViewer,void_(__cdecl_hclVolumeConstraintViewer::*)(hclWorld_*,hclClothInstance_*)>
-              *this,void *param_1,int param_2)
+              *this,void *methodData,int methodLength)
 
 {
   bool bVar1;
   
-  if ((*(longlong *)param_1 == *(longlong *)&this->m_method) &&
-     ((*(longlong *)param_1 == 0 ||
-      (*(int *)((longlong)param_1 + 8) == *(int *)&(this->m_method).field_0x8)))) {
+  if ((*(longlong *)methodData == *(longlong *)&this->m_method) &&
+     ((*(longlong *)methodData == 0 ||
+      (*(int *)((longlong)methodData + 8) == *(int *)&(this->m_method).field_0x8)))) {
     bVar1 = true;
   }
   else {
     bVar1 = false;
   }
-  if ((param_2 == 0x10) && (bVar1)) {
+  if ((methodLength == 0x10) && (bVar1)) {
     return 1;
   }
   return 0;
@@ -619,7 +618,7 @@ hkSignal2<hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&>:
 MemberSlot<hclVolumeConstraintViewer,void_(__cdecl_hclVolumeConstraintViewer::*)(hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&)>
 ::subscribe(MemberSlot<hclVolumeConstraintViewer,void_(__cdecl_hclVolumeConstraintViewer::*)(hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&)>
             *this,hkSignal2<hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&>
-                  *param_1)
+                  *signal)
 
 {
   pmf_1604bdd8 local_18;
@@ -627,7 +626,7 @@ MemberSlot<hclVolumeConstraintViewer,void_(__cdecl_hclVolumeConstraintViewer::*)
   local_18._0_8_ = *(undefined8 *)&this->m_method;
   local_18._8_8_ = *(undefined8 *)&(this->m_method).field_0x8;
   subscribe<hclVolumeConstraintViewer,void_(__cdecl_hclVolumeConstraintViewer::*)(hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&)>
-            (param_1,(hclVolumeConstraintViewer *)this->_padding_,&local_18,"Unnamed");
+            (signal,(hclVolumeConstraintViewer *)this->_padding_,&local_18,"Unnamed");
   return;
 }
 
@@ -640,7 +639,7 @@ hkSignal3<hclClothInstance_*,hclSimulateOperatorInstanceData_const_*,hclClothIns
 MemberSlot<hclVolumeConstraintViewer,void_(__cdecl_hclVolumeConstraintViewer::*)(hclClothInstance_*,hclSimulateOperatorInstanceData_const_*,hclClothInstanceSignals::SimulateOpInstanceDataChangedInfo_const_&)>
 ::subscribe(MemberSlot<hclVolumeConstraintViewer,void_(__cdecl_hclVolumeConstraintViewer::*)(hclClothInstance_*,hclSimulateOperatorInstanceData_const_*,hclClothInstanceSignals::SimulateOpInstanceDataChangedInfo_const_&)>
             *this,hkSignal3<hclClothInstance_*,hclSimulateOperatorInstanceData_const_*,hclClothInstanceSignals::SimulateOpInstanceDataChangedInfo_const_&>
-                  *param_1)
+                  *signal)
 
 {
   pmf_575744f8 local_18;
@@ -648,7 +647,7 @@ MemberSlot<hclVolumeConstraintViewer,void_(__cdecl_hclVolumeConstraintViewer::*)
   local_18._0_8_ = *(undefined8 *)&this->m_method;
   local_18._8_8_ = *(undefined8 *)&(this->m_method).field_0x8;
   subscribe<hclVolumeConstraintViewer,void_(__cdecl_hclVolumeConstraintViewer::*)(hclClothInstance_*,hclSimulateOperatorInstanceData_const_*,hclClothInstanceSignals::SimulateOpInstanceDataChangedInfo_const_&)>
-            (param_1,(hclVolumeConstraintViewer *)this->_padding_,&local_18,"Unnamed");
+            (signal,(hclVolumeConstraintViewer *)this->_padding_,&local_18,"Unnamed");
   return;
 }
 
@@ -659,7 +658,7 @@ void __thiscall
 hkSignal2<hclClothInstance_*,bool>::
 MemberSlot<hclVolumeConstraintViewer,void_(__cdecl_hclVolumeConstraintViewer::*)(hclClothInstance_*,bool)>
 ::subscribe(MemberSlot<hclVolumeConstraintViewer,void_(__cdecl_hclVolumeConstraintViewer::*)(hclClothInstance_*,bool)>
-            *this,hkSignal2<hclClothInstance_*,bool> *param_1)
+            *this,hkSignal2<hclClothInstance_*,bool> *signal)
 
 {
   pmf_114e1d27 local_18;
@@ -667,7 +666,7 @@ MemberSlot<hclVolumeConstraintViewer,void_(__cdecl_hclVolumeConstraintViewer::*)
   local_18._0_8_ = *(undefined8 *)&this->m_method;
   local_18._8_8_ = *(undefined8 *)&(this->m_method).field_0x8;
   subscribe<hclVolumeConstraintViewer,void_(__cdecl_hclVolumeConstraintViewer::*)(hclClothInstance_*,bool)>
-            (param_1,(hclVolumeConstraintViewer *)this->_padding_,&local_18,"Unnamed");
+            (signal,(hclVolumeConstraintViewer *)this->_padding_,&local_18,"Unnamed");
   return;
 }
 
@@ -678,7 +677,7 @@ void __thiscall
 hkSignal2<hclSimClothInstance_*,float>::
 MemberSlot<hclVolumeConstraintViewer,void_(__cdecl_hclVolumeConstraintViewer::*)(hclSimClothInstance_*,float)>
 ::subscribe(MemberSlot<hclVolumeConstraintViewer,void_(__cdecl_hclVolumeConstraintViewer::*)(hclSimClothInstance_*,float)>
-            *this,hkSignal2<hclSimClothInstance_*,float> *param_1)
+            *this,hkSignal2<hclSimClothInstance_*,float> *signal)
 
 {
   pmf_4f0bb143 local_18;
@@ -686,7 +685,7 @@ MemberSlot<hclVolumeConstraintViewer,void_(__cdecl_hclVolumeConstraintViewer::*)
   local_18._0_8_ = *(undefined8 *)&this->m_method;
   local_18._8_8_ = *(undefined8 *)&(this->m_method).field_0x8;
   subscribe<hclVolumeConstraintViewer,void_(__cdecl_hclVolumeConstraintViewer::*)(hclSimClothInstance_*,float)>
-            (param_1,(hclVolumeConstraintViewer *)this->_padding_,&local_18,"Unnamed");
+            (signal,(hclVolumeConstraintViewer *)this->_padding_,&local_18,"Unnamed");
   return;
 }
 
@@ -697,7 +696,7 @@ void __thiscall
 hkSignal2<hclWorld_*,hclClothInstance_*>::
 MemberSlot<hclVolumeConstraintViewer,void_(__cdecl_hclVolumeConstraintViewer::*)(hclWorld_*,hclClothInstance_*)>
 ::subscribe(MemberSlot<hclVolumeConstraintViewer,void_(__cdecl_hclVolumeConstraintViewer::*)(hclWorld_*,hclClothInstance_*)>
-            *this,hkSignal2<hclWorld_*,hclClothInstance_*> *param_1)
+            *this,hkSignal2<hclWorld_*,hclClothInstance_*> *signal)
 
 {
   pmf_c5147794 local_18;
@@ -705,7 +704,7 @@ MemberSlot<hclVolumeConstraintViewer,void_(__cdecl_hclVolumeConstraintViewer::*)
   local_18._0_8_ = *(undefined8 *)&this->m_method;
   local_18._8_8_ = *(undefined8 *)&(this->m_method).field_0x8;
   subscribe<hclVolumeConstraintViewer,void_(__cdecl_hclVolumeConstraintViewer::*)(hclWorld_*,hclClothInstance_*)>
-            (param_1,(hclVolumeConstraintViewer *)this->_padding_,&local_18,"Unnamed");
+            (signal,(hclVolumeConstraintViewer *)this->_padding_,&local_18,"Unnamed");
   return;
 }
 
@@ -716,11 +715,11 @@ void __thiscall
 hkSignal2<hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&>::
 MemberSlot<hclVolumeConstraintViewer,void_(__cdecl_hclVolumeConstraintViewer::*)(hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&)>
 ::getMethod(MemberSlot<hclVolumeConstraintViewer,void_(__cdecl_hclVolumeConstraintViewer::*)(hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&)>
-            *this,void **param_1,int *param_2)
+            *this,void **methodDataOut,int *methodLengthOut)
 
 {
-  *param_1 = &this->m_method;
-  *param_2 = 0x10;
+  *methodDataOut = &this->m_method;
+  *methodLengthOut = 0x10;
   return;
 }
 
@@ -732,11 +731,11 @@ hkSignal3<hclClothInstance_*,hclSimulateOperatorInstanceData_const_*,hclClothIns
 ::
 MemberSlot<hclVolumeConstraintViewer,void_(__cdecl_hclVolumeConstraintViewer::*)(hclClothInstance_*,hclSimulateOperatorInstanceData_const_*,hclClothInstanceSignals::SimulateOpInstanceDataChangedInfo_const_&)>
 ::getMethod(MemberSlot<hclVolumeConstraintViewer,void_(__cdecl_hclVolumeConstraintViewer::*)(hclClothInstance_*,hclSimulateOperatorInstanceData_const_*,hclClothInstanceSignals::SimulateOpInstanceDataChangedInfo_const_&)>
-            *this,void **param_1,int *param_2)
+            *this,void **methodDataOut,int *methodLengthOut)
 
 {
-  *param_1 = &this->m_method;
-  *param_2 = 0x10;
+  *methodDataOut = &this->m_method;
+  *methodLengthOut = 0x10;
   return;
 }
 
@@ -747,11 +746,11 @@ void __thiscall
 hkSignal2<hclClothInstance_*,bool>::
 MemberSlot<hclVolumeConstraintViewer,void_(__cdecl_hclVolumeConstraintViewer::*)(hclClothInstance_*,bool)>
 ::getMethod(MemberSlot<hclVolumeConstraintViewer,void_(__cdecl_hclVolumeConstraintViewer::*)(hclClothInstance_*,bool)>
-            *this,void **param_1,int *param_2)
+            *this,void **methodDataOut,int *methodLengthOut)
 
 {
-  *param_1 = &this->m_method;
-  *param_2 = 0x10;
+  *methodDataOut = &this->m_method;
+  *methodLengthOut = 0x10;
   return;
 }
 
@@ -762,11 +761,11 @@ void __thiscall
 hkSignal2<hclSimClothInstance_*,float>::
 MemberSlot<hclVolumeConstraintViewer,void_(__cdecl_hclVolumeConstraintViewer::*)(hclSimClothInstance_*,float)>
 ::getMethod(MemberSlot<hclVolumeConstraintViewer,void_(__cdecl_hclVolumeConstraintViewer::*)(hclSimClothInstance_*,float)>
-            *this,void **param_1,int *param_2)
+            *this,void **methodDataOut,int *methodLengthOut)
 
 {
-  *param_1 = &this->m_method;
-  *param_2 = 0x10;
+  *methodDataOut = &this->m_method;
+  *methodLengthOut = 0x10;
   return;
 }
 
@@ -777,11 +776,11 @@ void __thiscall
 hkSignal2<hclWorld_*,hclClothInstance_*>::
 MemberSlot<hclVolumeConstraintViewer,void_(__cdecl_hclVolumeConstraintViewer::*)(hclWorld_*,hclClothInstance_*)>
 ::getMethod(MemberSlot<hclVolumeConstraintViewer,void_(__cdecl_hclVolumeConstraintViewer::*)(hclWorld_*,hclClothInstance_*)>
-            *this,void **param_1,int *param_2)
+            *this,void **methodDataOut,int *methodLengthOut)
 
 {
-  *param_1 = &this->m_method;
-  *param_2 = 0x10;
+  *methodDataOut = &this->m_method;
+  *methodLengthOut = 0x10;
   return;
 }
 
@@ -799,12 +798,12 @@ int __thiscall hclVolumeConstraintViewer::getProcessTag(hclVolumeConstraintViewe
 // 142D6C0B0  upCast<hclVolumeConstraintViewer::Options,void>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/core/hkreflectfuncs.inl:97)
 
 Options * __cdecl
-hkReflect::upCast<hclVolumeConstraintViewer::Options,void>(void *param_1,Type *param_2)
+hkReflect::upCast<hclVolumeConstraintViewer::Options,void>(void *object,Type *srcType)
 
 {
   Options *pOVar1;
   
-  pOVar1 = upCast<void>(param_1,param_2,(Type *)&hclVolumeConstraintViewer::Options::typeData);
+  pOVar1 = upCast<void>(object,srcType,(Type *)&hclVolumeConstraintViewer::Options::typeData);
   return pOVar1;
 }
 
@@ -812,40 +811,41 @@ hkReflect::upCast<hclVolumeConstraintViewer::Options,void>(void *param_1,Type *p
 // 142D6C520  addCloth  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/utilities/viewers/simcloth/constraints/volume/hclvolumeconstraintviewer.cpp:104)
 
 void __thiscall
-hclVolumeConstraintViewerEx::addCloth(hclVolumeConstraintViewerEx *this,hclClothInstance *param_1)
+hclVolumeConstraintViewerEx::addCloth(hclVolumeConstraintViewerEx *this,hclClothInstance *cloth)
 
 {
-  int iVar1;
-  longlong lVar2;
-  bool bVar3;
+  int simClothDataIndex;
+  longlong lVar1;
+  bool bVar2;
+  ulonglong uVar3;
   ulonglong uVar4;
-  ulonglong uVar5;
-  int *piVar6;
-  ulonglong uVar7;
+  int *piVar5;
+  ulonglong uVar6;
   
-  if (*(int *)&(param_1->m_simClothInstances).field_0x8 != 0) {
-    uVar5 = 0;
-    lVar2 = *(longlong *)
-             (*(longlong *)&param_1->m_clothData->m_clothStateDatas +
-             (longlong)(int)param_1->m_currentState * 8);
-    piVar6 = *(int **)(lVar2 + 0x50);
-    uVar4 = (ulonglong)*(int *)(lVar2 + 0x58);
-    uVar7 = uVar4 & 0x3fffffffffffffff;
-    if (piVar6 + uVar4 < piVar6) {
-      uVar7 = uVar5;
+  if (*(int *)&(cloth->m_simClothInstances).field_0x8 != 0) {
+    uVar4 = 0;
+    lVar1 = *(longlong *)
+             (*(longlong *)&cloth->m_clothData->m_clothStateDatas +
+             (longlong)(int)cloth->m_currentState * 8);
+    piVar5 = *(int **)(lVar1 + 0x50);
+    uVar3 = (ulonglong)*(int *)(lVar1 + 0x58);
+    uVar6 = uVar3 & 0x3fffffffffffffff;
+    if (piVar5 + uVar3 < piVar5) {
+      uVar6 = uVar4;
     }
-    if (uVar7 != 0) {
+    if (uVar6 != 0) {
       do {
-        iVar1 = *piVar6;
-        bVar3 = hclSimClothUtils::isSimClothSimulated
-                          (param_1->m_clothData,param_1->m_currentState,iVar1);
-        if (bVar3) {
+        simClothDataIndex = *piVar5;
+        bVar2 = hclSimClothUtils::isSimClothSimulated
+                          (cloth->m_clothData,cloth->m_currentState,simClothDataIndex);
+        if (bVar2) {
           addSimCloth(this,*(hclSimClothInstance **)
-                            (*(longlong *)&param_1->m_simClothInstances + (longlong)iVar1 * 8));
+                            (*(longlong *)&cloth->m_simClothInstances +
+                            (longlong)simClothDataIndex * 8));
         }
-        piVar6 = piVar6 + 1;
-        uVar5 = uVar5 + 1;
-      } while (uVar5 != uVar7);
+        piVar5 = piVar5 + 1;
+        uVar4 = uVar4 + 1;
+      } while (uVar4 != uVar6);
     }
   }
   return;
@@ -857,8 +857,7 @@ hclVolumeConstraintViewerEx::addCloth(hclVolumeConstraintViewerEx *this,hclCloth
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
 void __thiscall
-hclVolumeConstraintViewerEx::removeCloth
-          (hclVolumeConstraintViewerEx *this,hclClothInstance *param_1)
+hclVolumeConstraintViewerEx::removeCloth(hclVolumeConstraintViewerEx *this,hclClothInstance *cloth)
 
 {
   longlong lVar1;
@@ -874,14 +873,14 @@ hclVolumeConstraintViewerEx::removeCloth
   hkMemoryRouter *phVar9;
   hkPackInt<6> *phVar10;
   longlong lVar11;
-  WorldId WVar12;
+  WorldId worldId;
+  hkPackInt<6> hVar12;
   hkPackInt<6> hVar13;
-  hkPackInt<6> hVar14;
-  ulonglong uVar15;
+  ulonglong uVar14;
   hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_> *this_02;
-  longlong *plVar16;
-  ulonglong *puVar17;
-  hkPackInt<6> hVar18;
+  longlong *plVar15;
+  ulonglong *puVar16;
+  hkPackInt<6> hVar17;
   hkPackInt<6> local_res10;
   ulong64 local_res18;
   hkPackInt<6> local_res20;
@@ -894,24 +893,24 @@ hclVolumeConstraintViewerEx::removeCloth
   hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_> *local_58;
   hkPackInt<6> *local_50;
   
-  phVar10 = *(hkPackInt<6> **)&param_1->m_simClothInstances;
-  local_50 = phVar10 + *(int *)&(param_1->m_simClothInstances).field_0x8;
+  phVar10 = *(hkPackInt<6> **)&cloth->m_simClothInstances;
+  local_50 = phVar10 + *(int *)&(cloth->m_simClothInstances).field_0x8;
   if (phVar10 != local_50) {
     this_02 = (hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_> *)
               &this->field_0x68;
     local_98 = local_res10;
     local_90 = local_res10;
-    WVar12.m_value = local_res10;
-    hVar13 = local_res20;
-    hVar14 = local_res10;
+    worldId.m_value = local_res10;
+    hVar12 = local_res20;
+    hVar13 = local_res10;
     local_58 = this_02;
     do {
       uVar4 = 0;
-      hVar18 = *phVar10;
-      local_res20 = hVar18;
+      hVar17 = *phVar10;
+      local_res20 = hVar17;
       if (this->field_0x60 != '\0') {
         lVar1 = *(longlong *)&this->field_0x58;
-        local_res10 = *(hkPackInt<6> *)((longlong)hVar18 + 0x280);
+        local_res10 = *(hkPackInt<6> *)((longlong)hVar17 + 0x280);
         if (0 < *(int *)(lVar1 + 400)) {
           lVar11 = *(longlong *)(lVar1 + 0x188);
           do {
@@ -923,41 +922,41 @@ hclVolumeConstraintViewerEx::removeCloth
           } while ((int)uVar4 < *(int *)(lVar1 + 400));
         }
 LAB_142d6eba1:
-        WVar12.m_value = WVar12.m_value | 0x3f;
+        worldId.m_value = worldId.m_value | 0x3f;
 LAB_142d6eba5:
-        hVar18 = local_res20;
-        addOrRemoveObjectHandler<0>(this,WVar12,(hclSimClothInstance *)local_res20);
+        hVar17 = local_res20;
+        addOrRemoveObjectHandler<0>(this,worldId,(hclSimClothInstance *)local_res20);
         this_02 = (hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_> *
                   )&this->field_0x68;
-        local_98 = WVar12.m_value;
+        local_98 = worldId.m_value;
       }
       local_78 = 0;
-      local_70 = hVar18;
+      local_70 = hVar17;
       puVar6 = hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
                getWithDefault(this_02,(ulong64 *)&local_70,&local_78);
-      puVar17 = (ulonglong *)*puVar6;
-      local_res10 = hVar18;
-      local_60 = puVar17;
+      puVar16 = (ulonglong *)*puVar6;
+      local_res10 = hVar17;
+      local_60 = puVar16;
       hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::remove
                 (this_02,&local_res18);
-      if (puVar17 != (ulonglong *)0x0) {
-        uVar3 = hclViewer::getSimClothId((hclViewer *)this,(hclSimClothInstance *)hVar18);
-        hVar18 = local_res20;
-        uVar15 = 0;
-        plVar16 = (longlong *)*puVar17;
+      if (puVar16 != (ulonglong *)0x0) {
+        uVar3 = hclViewer::getSimClothId((hclViewer *)this,(hclSimClothInstance *)hVar17);
+        hVar17 = local_res20;
+        uVar14 = 0;
+        plVar15 = (longlong *)*puVar16;
         local_res10._0_2_ = uVar3;
-        uVar8 = (longlong)(int)puVar17[1] & 0x1fffffffffffffff;
-        if (plVar16 + (int)puVar17[1] < plVar16) {
-          uVar8 = uVar15;
+        uVar8 = (longlong)(int)puVar16[1] & 0x1fffffffffffffff;
+        if (plVar15 + (int)puVar16[1] < plVar15) {
+          uVar8 = uVar14;
         }
         local_68 = uVar8;
         if (uVar8 != 0) {
           do {
             if ((this->field_0xa0 != '\0') || (this->field_0xa1 != '\0')) {
-              local_res10._0_1_ = *(undefined1 *)(*plVar16 + 0x20);
-              hVar13 = (hkPackInt<6>)
-                       ((ulonglong)hVar13 ^ (ulonglong)(((uint)uVar3 ^ hVar13._0_4_) & 0x3fff));
-              local_res20 = hVar13;
+              local_res10._0_1_ = *(undefined1 *)(*plVar15 + 0x20);
+              hVar12 = (hkPackInt<6>)
+                       ((ulonglong)hVar12 ^ (ulonglong)(((uint)uVar3 ^ hVar12._0_4_) & 0x3fff));
+              local_res20 = hVar12;
               bVar2 = hkServerObjectSerializer::getOrCreateTypeStreamId
                                 (*(hkServerObjectSerializer **)
                                   (*(longlong *)&this->field_0x38 + 0x38),
@@ -967,29 +966,29 @@ LAB_142d6eba5:
               uVar7 = hkPack::Pack<unsigned___int64,hkPack::hkPackInt<14>,unsigned_char>
                                 ((hkPackInt<14> *)&local_res20,(uchar *)&local_res10);
               hclSharedGeometryViewer::removeSimClothDisplay
-                        (this_00,(hclSimClothInstance *)hVar18,((ulonglong)bVar2 << 0x26) + uVar7);
+                        (this_00,(hclSimClothInstance *)hVar17,((ulonglong)bVar2 << 0x26) + uVar7);
               uVar8 = local_68;
             }
-            plVar16 = plVar16 + 1;
-            uVar15 = uVar15 + 1;
-            WVar12.m_value = local_98;
-            hVar14 = local_90;
-            puVar17 = local_60;
-          } while (uVar15 != uVar8);
+            plVar15 = plVar15 + 1;
+            uVar14 = uVar14 + 1;
+            worldId.m_value = local_98;
+            hVar13 = local_90;
+            puVar16 = local_60;
+          } while (uVar14 != uVar8);
         }
         this_01 = hkMemHeapAllocator();
-        *(undefined4 *)(puVar17 + 1) = 0;
-        if (-1 < (int)*(uint *)((longlong)puVar17 + 0xc)) {
+        *(undefined4 *)(puVar16 + 1) = 0;
+        if (-1 < (int)*(uint *)((longlong)puVar16 + 0xc)) {
           hkMemoryAllocator::bufFree2
-                    (this_01,(void *)*puVar17,8,*(uint *)((longlong)puVar17 + 0xc) & 0x3fffffff);
+                    (this_01,(void *)*puVar16,8,*(uint *)((longlong)puVar16 + 0xc) & 0x3fffffff);
         }
-        *puVar17 = 0;
-        *(undefined4 *)((longlong)puVar17 + 0xc) = 0x80000000;
+        *puVar16 = 0;
+        *(undefined4 *)((longlong)puVar16 + 0xc) = 0x80000000;
         phVar9 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
         if (phVar9 == (hkMemoryRouter *)0x0) {
           phVar9 = hkMemoryRouter::s_fallbackRouter;
         }
-        (**(code **)((longlong)*phVar9->m_heap + 0x10))(phVar9->m_heap,puVar17,0x10);
+        (**(code **)((longlong)*phVar9->m_heap + 0x10))(phVar9->m_heap,puVar16,0x10);
         this_02 = local_58;
       }
       phVar10 = phVar10 + 1;
@@ -1001,9 +1000,9 @@ LAB_142d6eb40:
                     (*(hclWorld **)(lVar11 + (longlong)(int)uVar4 * 8),
                      (hclClothInstance *)local_res10);
   if (-1 < iVar5) {
-    WVar12.m_value = hVar14 ^ (ulonglong)((uVar4 ^ hVar14.m_value) & 0x3f);
-    hVar14 = WVar12.m_value;
-    local_90 = WVar12.m_value;
+    worldId.m_value = hVar13 ^ (ulonglong)((uVar4 ^ hVar13.m_value) & 0x3f);
+    hVar13 = worldId.m_value;
+    local_90 = worldId.m_value;
     goto LAB_142d6eba5;
   }
   uVar4 = uVar4 + 1;
@@ -1026,7 +1025,7 @@ Slot * __thiscall
 hkSignal2<hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&>::
 subscribe<hclVolumeConstraintViewer,void_(__cdecl_hclVolumeConstraintViewer::*)(hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&)>
           (hkSignal2<hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&> *this,
-          hclVolumeConstraintViewer *param_1,pmf_1604bdd8 *param_2,char *param_3)
+          hclVolumeConstraintViewer *object,pmf_1604bdd8 *method,char *name)
 
 {
   undefined8 uVar1;
@@ -1040,11 +1039,11 @@ subscribe<hclVolumeConstraintViewer,void_(__cdecl_hclVolumeConstraintViewer::*)(
   }
   pSVar4 = (Slot *)(**(code **)((longlong)*phVar3->m_heap + 8))(phVar3->m_heap,0x28);
   if (pSVar4 != (Slot *)0x0) {
-    uVar1 = *(undefined8 *)param_2;
-    uVar2 = *(undefined8 *)&param_2->field_0x8;
+    uVar1 = *(undefined8 *)method;
+    uVar2 = *(undefined8 *)&method->field_0x8;
     *(undefined ***)pSVar4 = hkSlot::vftable;
     *(ulonglong *)&pSVar4->field_0x8 = (ulonglong)*this & 0xfffffffffffffffc;
-    *(hclVolumeConstraintViewer **)&pSVar4->field_0x10 = param_1;
+    *(hclVolumeConstraintViewer **)&pSVar4->field_0x10 = object;
     *this = (hkSignal2<hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&>)
             ((ulonglong)*this & 3);
     *this = (hkSignal2<hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&>)
@@ -1071,7 +1070,7 @@ hkSignal3<hclClothInstance_*,hclSimulateOperatorInstanceData_const_*,hclClothIns
 ::
 subscribe<hclVolumeConstraintViewer,void_(__cdecl_hclVolumeConstraintViewer::*)(hclClothInstance_*,hclSimulateOperatorInstanceData_const_*,hclClothInstanceSignals::SimulateOpInstanceDataChangedInfo_const_&)>
           (hkSignal3<hclClothInstance_*,hclSimulateOperatorInstanceData_const_*,hclClothInstanceSignals::SimulateOpInstanceDataChangedInfo_const_&>
-           *this,hclVolumeConstraintViewer *param_1,pmf_575744f8 *param_2,char *param_3)
+           *this,hclVolumeConstraintViewer *object,pmf_575744f8 *method,char *name)
 
 {
   undefined8 uVar1;
@@ -1085,11 +1084,11 @@ subscribe<hclVolumeConstraintViewer,void_(__cdecl_hclVolumeConstraintViewer::*)(
   }
   pSVar4 = (Slot *)(**(code **)((longlong)*phVar3->m_heap + 8))(phVar3->m_heap,0x28);
   if (pSVar4 != (Slot *)0x0) {
-    uVar1 = *(undefined8 *)param_2;
-    uVar2 = *(undefined8 *)&param_2->field_0x8;
+    uVar1 = *(undefined8 *)method;
+    uVar2 = *(undefined8 *)&method->field_0x8;
     *(undefined ***)pSVar4 = hkSlot::vftable;
     *(ulonglong *)&pSVar4->field_0x8 = (ulonglong)*this & 0xfffffffffffffffc;
-    *(hclVolumeConstraintViewer **)&pSVar4->field_0x10 = param_1;
+    *(hclVolumeConstraintViewer **)&pSVar4->field_0x10 = object;
     *this = (hkSignal3<hclClothInstance_*,hclSimulateOperatorInstanceData_const_*,hclClothInstanceSignals::SimulateOpInstanceDataChangedInfo_const_&>
              )((ulonglong)*this & 3);
     *this = (hkSignal3<hclClothInstance_*,hclSimulateOperatorInstanceData_const_*,hclClothInstanceSignals::SimulateOpInstanceDataChangedInfo_const_&>
@@ -1114,8 +1113,8 @@ subscribe<hclVolumeConstraintViewer,void_(__cdecl_hclVolumeConstraintViewer::*)(
 Slot * __thiscall
 hkSignal2<hclClothInstance_*,bool>::
 subscribe<hclVolumeConstraintViewer,void_(__cdecl_hclVolumeConstraintViewer::*)(hclClothInstance_*,bool)>
-          (hkSignal2<hclClothInstance_*,bool> *this,hclVolumeConstraintViewer *param_1,
-          pmf_114e1d27 *param_2,char *param_3)
+          (hkSignal2<hclClothInstance_*,bool> *this,hclVolumeConstraintViewer *object,
+          pmf_114e1d27 *method,char *name)
 
 {
   undefined8 uVar1;
@@ -1129,11 +1128,11 @@ subscribe<hclVolumeConstraintViewer,void_(__cdecl_hclVolumeConstraintViewer::*)(
   }
   pSVar4 = (Slot *)(**(code **)((longlong)*phVar3->m_heap + 8))(phVar3->m_heap,0x28);
   if (pSVar4 != (Slot *)0x0) {
-    uVar1 = *(undefined8 *)param_2;
-    uVar2 = *(undefined8 *)&param_2->field_0x8;
+    uVar1 = *(undefined8 *)method;
+    uVar2 = *(undefined8 *)&method->field_0x8;
     *(undefined ***)pSVar4 = hkSlot::vftable;
     *(ulonglong *)&pSVar4->field_0x8 = (ulonglong)*this & 0xfffffffffffffffc;
-    *(hclVolumeConstraintViewer **)&pSVar4->field_0x10 = param_1;
+    *(hclVolumeConstraintViewer **)&pSVar4->field_0x10 = object;
     *this = (hkSignal2<hclClothInstance_*,bool>)((ulonglong)*this & 3);
     *this = (hkSignal2<hclClothInstance_*,bool>)((ulonglong)*this | (ulonglong)pSVar4);
     *(undefined ***)pSVar4 =
@@ -1155,8 +1154,8 @@ subscribe<hclVolumeConstraintViewer,void_(__cdecl_hclVolumeConstraintViewer::*)(
 Slot * __thiscall
 hkSignal2<hclSimClothInstance_*,float>::
 subscribe<hclVolumeConstraintViewer,void_(__cdecl_hclVolumeConstraintViewer::*)(hclSimClothInstance_*,float)>
-          (hkSignal2<hclSimClothInstance_*,float> *this,hclVolumeConstraintViewer *param_1,
-          pmf_4f0bb143 *param_2,char *param_3)
+          (hkSignal2<hclSimClothInstance_*,float> *this,hclVolumeConstraintViewer *object,
+          pmf_4f0bb143 *method,char *name)
 
 {
   undefined8 uVar1;
@@ -1170,11 +1169,11 @@ subscribe<hclVolumeConstraintViewer,void_(__cdecl_hclVolumeConstraintViewer::*)(
   }
   pSVar4 = (Slot *)(**(code **)((longlong)*phVar3->m_heap + 8))(phVar3->m_heap,0x28);
   if (pSVar4 != (Slot *)0x0) {
-    uVar1 = *(undefined8 *)param_2;
-    uVar2 = *(undefined8 *)&param_2->field_0x8;
+    uVar1 = *(undefined8 *)method;
+    uVar2 = *(undefined8 *)&method->field_0x8;
     *(undefined ***)pSVar4 = hkSlot::vftable;
     *(ulonglong *)&pSVar4->field_0x8 = (ulonglong)*this & 0xfffffffffffffffc;
-    *(hclVolumeConstraintViewer **)&pSVar4->field_0x10 = param_1;
+    *(hclVolumeConstraintViewer **)&pSVar4->field_0x10 = object;
     *this = (hkSignal2<hclSimClothInstance_*,float>)((ulonglong)*this & 3);
     *this = (hkSignal2<hclSimClothInstance_*,float>)((ulonglong)*this | (ulonglong)pSVar4);
     *(undefined ***)pSVar4 =
@@ -1196,8 +1195,8 @@ subscribe<hclVolumeConstraintViewer,void_(__cdecl_hclVolumeConstraintViewer::*)(
 Slot * __thiscall
 hkSignal2<hclWorld_*,hclClothInstance_*>::
 subscribe<hclVolumeConstraintViewer,void_(__cdecl_hclVolumeConstraintViewer::*)(hclWorld_*,hclClothInstance_*)>
-          (hkSignal2<hclWorld_*,hclClothInstance_*> *this,hclVolumeConstraintViewer *param_1,
-          pmf_c5147794 *param_2,char *param_3)
+          (hkSignal2<hclWorld_*,hclClothInstance_*> *this,hclVolumeConstraintViewer *object,
+          pmf_c5147794 *method,char *name)
 
 {
   undefined8 uVar1;
@@ -1211,11 +1210,11 @@ subscribe<hclVolumeConstraintViewer,void_(__cdecl_hclVolumeConstraintViewer::*)(
   }
   pSVar4 = (Slot *)(**(code **)((longlong)*phVar3->m_heap + 8))(phVar3->m_heap,0x28);
   if (pSVar4 != (Slot *)0x0) {
-    uVar1 = *(undefined8 *)param_2;
-    uVar2 = *(undefined8 *)&param_2->field_0x8;
+    uVar1 = *(undefined8 *)method;
+    uVar2 = *(undefined8 *)&method->field_0x8;
     *(undefined ***)pSVar4 = hkSlot::vftable;
     *(ulonglong *)&pSVar4->field_0x8 = (ulonglong)*this & 0xfffffffffffffffc;
-    *(hclVolumeConstraintViewer **)&pSVar4->field_0x10 = param_1;
+    *(hclVolumeConstraintViewer **)&pSVar4->field_0x10 = object;
     *this = (hkSignal2<hclWorld_*,hclClothInstance_*>)((ulonglong)*this & 3);
     *this = (hkSignal2<hclWorld_*,hclClothInstance_*>)((ulonglong)*this | (ulonglong)pSVar4);
     *(undefined ***)pSVar4 =
@@ -1241,7 +1240,7 @@ subscribe<hclVolumeConstraintViewer,void_(__cdecl_hclVolumeConstraintViewer::*)(
 
 void __thiscall
 hclVolumeConstraintViewerEx::addSimCloth
-          (hclVolumeConstraintViewerEx *this,hclSimClothInstance *param_1)
+          (hclVolumeConstraintViewerEx *this,hclSimClothInstance *simCloth)
 
 {
   hkArray<hkGeometryDecorations::Point,hkContainerHeapAllocator> *phVar1;
@@ -1272,18 +1271,18 @@ hclVolumeConstraintViewerEx::addSimCloth
   longlong lVar25;
   undefined8 *puVar26;
   longlong lVar27;
-  WorldId WVar28;
+  WorldId worldId;
+  hkPackInt<14> hVar28;
   hkPackInt<14> hVar29;
   hkPackInt<14> hVar30;
   hkPackInt<14> hVar31;
-  hkPackInt<14> hVar32;
-  undefined8 *puVar33;
-  longlong lVar34;
-  hkPackInt<14> hVar35;
+  undefined8 *puVar32;
+  longlong lVar33;
+  hkPackInt<14> hVar34;
   hclVolumeConstraintViewerEx *this_01;
-  hkArray<hclConstraintSet_const_*,hkContainerHeapAllocator> *phVar36;
-  undefined1 auVar37 [16];
-  float fVar38;
+  hkArray<hclConstraintSet_const_*,hkContainerHeapAllocator> *constraintsOut;
+  undefined1 auVar35 [16];
+  float fVar36;
   undefined1 auStackY_418 [32];
   undefined2 local_3d8 [4];
   hkPackInt<14> local_3d0;
@@ -1312,12 +1311,12 @@ hclVolumeConstraintViewerEx::addSimCloth
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_418;
-  phVar3 = param_1->m_clothInstance;
+  phVar3 = simCloth->m_clothInstance;
   local_3b0 = this;
-  local_330 = param_1;
+  local_330 = simCloth;
   iVar15 = hclSimClothUtils::getSimClothDataIndex
                      (phVar3->m_clothData,
-                      (char *)((ulonglong)(param_1->m_simClothData->m_name).m_stringAndFlag &
+                      (char *)((ulonglong)(simCloth->m_simClothData->m_name).m_stringAndFlag &
                               0xfffffffffffffffe));
   phVar17 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
   if (phVar17 == (hkMemoryRouter *)0x0) {
@@ -1325,7 +1324,7 @@ hclVolumeConstraintViewerEx::addSimCloth
   }
   local_338 = (hkArray<hclConstraintSet_const_*,hkContainerHeapAllocator> *)
               (**(code **)((longlong)*phVar17->m_heap + 8))(phVar17->m_heap,0x10);
-  hVar35 = (hkPackInt<14>)0x0;
+  hVar34 = (hkPackInt<14>)0x0;
   if (local_338 == (hkArray<hclConstraintSet_const_*,hkContainerHeapAllocator> *)0x0) {
     local_338 = (hkArray<hclConstraintSet_const_*,hkContainerHeapAllocator> *)0x0;
   }
@@ -1334,7 +1333,7 @@ hclVolumeConstraintViewerEx::addSimCloth
     *(undefined4 *)&local_338->field_0x8 = 0;
     *(undefined4 *)&local_338->field_0xc = 0x80000000;
   }
-  phVar36 = local_338;
+  constraintsOut = local_338;
   local_368 = (void *)0x0;
   uStack_360 = -0x8000000000000000;
   local_3c0._0_8_ = (hkArray<hclConstraintSet_const_*,hkContainerHeapAllocator> *)0x0;
@@ -1348,18 +1347,18 @@ hclVolumeConstraintViewerEx::addSimCloth
              (hkArray<hclOperator_const_*,hkContainerHeapAllocator> *)&local_368,&local_3c0,
              &local_3a8);
   if (((int)uStack_360 != 0) &&
-     (hVar30 = hVar35, hVar32 = hVar35, hVar29 = hVar35, 0 < (int)uStack_360)) {
+     (hVar29 = hVar34, hVar31 = hVar34, hVar28 = hVar34, 0 < (int)uStack_360)) {
     do {
       hclSimClothUtils::getConstraintsInSimulateOperator
                 (phVar3->m_clothData,
-                 *(hclSimulateOperator **)((longlong)local_368 + (longlong)hVar29),
-                 *(int *)(local_3c0._0_8_ + (longlong)hVar32),HCL_CONSTRAINTSET_VOLUME,phVar36,true,
-                 true);
-      hVar30._0_4_ = hVar30._0_4_ + 1;
-      hVar30._4_4_ = 0;
-      hVar32 = (hkPackInt<14>)((longlong)hVar32 + 4);
-      hVar29 = (hkPackInt<14>)((longlong)hVar29 + 8);
-    } while ((int)hVar30._0_4_ < (int)uStack_360);
+                 *(hclSimulateOperator **)((longlong)local_368 + (longlong)hVar28),
+                 *(int *)(local_3c0._0_8_ + (longlong)hVar31),HCL_CONSTRAINTSET_VOLUME,
+                 constraintsOut,true,true);
+      hVar29._0_4_ = hVar29._0_4_ + 1;
+      hVar29._4_4_ = 0;
+      hVar31 = (hkPackInt<14>)((longlong)hVar31 + 4);
+      hVar28 = (hkPackInt<14>)((longlong)hVar28 + 8);
+    } while ((int)hVar29._0_4_ < (int)uStack_360);
   }
   phVar18 = hkMemHeapAllocator();
   local_3a8._8_4_ = 0;
@@ -1376,53 +1375,55 @@ hclVolumeConstraintViewerEx::addSimCloth
   local_3c0._0_8_ = (hkArray<hclConstraintSet_const_*,hkContainerHeapAllocator> *)0x0;
   local_3c0._12_4_ = 0x80000000;
   phVar18 = hkMemHeapAllocator();
-  lVar34 = uStack_360;
+  lVar33 = uStack_360;
   uVar16 = uStack_360._4_4_;
   uStack_360 = (ulonglong)uStack_360._4_4_ << 0x20;
-  if (-1 < lVar34) {
+  if (-1 < lVar33) {
     hkMemoryAllocator::bufFree2(phVar18,local_368,8,uVar16 & 0x3fffffff);
   }
   this_01 = local_3b0;
-  if (*(int *)&phVar36->field_0x8 == 0) {
+  if (*(int *)&constraintsOut->field_0x8 == 0) {
     phVar18 = hkMemHeapAllocator();
-    *(undefined4 *)&phVar36->field_0x8 = 0;
-    if (-1 < (int)*(uint *)&phVar36->field_0xc) {
+    *(undefined4 *)&constraintsOut->field_0x8 = 0;
+    if (-1 < (int)*(uint *)&constraintsOut->field_0xc) {
       hkMemoryAllocator::bufFree2
-                (phVar18,*(void **)phVar36,8,*(uint *)&phVar36->field_0xc & 0x3fffffff);
+                (phVar18,*(void **)constraintsOut,8,*(uint *)&constraintsOut->field_0xc & 0x3fffffff
+                );
     }
-    *(undefined8 *)phVar36 = 0;
-    *(undefined4 *)&phVar36->field_0xc = 0x80000000;
+    *(undefined8 *)constraintsOut = 0;
+    *(undefined4 *)&constraintsOut->field_0xc = 0x80000000;
     phVar17 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
     if (phVar17 == (hkMemoryRouter *)0x0) {
       phVar17 = hkMemoryRouter::s_fallbackRouter;
     }
-    (**(code **)((longlong)*phVar17->m_heap + 0x10))(phVar17->m_heap,phVar36,0x10);
+    (**(code **)((longlong)*phVar17->m_heap + 0x10))(phVar17->m_heap,constraintsOut,0x10);
   }
   else {
-    uVar14 = hclViewer::getSimClothId((hclViewer *)local_3b0,param_1);
+    uVar14 = hclViewer::getSimClothId((hclViewer *)local_3b0,simCloth);
     if ((this_01->field_0xa0 != '\0') || (this_01->field_0xa1 != '\0')) {
-      fVar38 = 0.01;
-      bVar12 = hkAabb::isValid(&param_1->m_particlesAabb);
+      fVar36 = 0.01;
+      bVar12 = hkAabb::isValid(&simCloth->m_particlesAabb);
       if (bVar12) {
-        auVar7 = vsubps_avx((undefined1  [16])(param_1->m_particlesAabb).m_max.m_quad,
-                            (undefined1  [16])(param_1->m_particlesAabb).m_min.m_quad);
-        auVar37._0_8_ = auVar7._0_8_ & 0x7fffffff7fffffff;
-        auVar37._8_4_ = auVar7._8_4_ & 0x7fffffff;
-        auVar37._12_4_ = auVar7._12_4_ & 0x7fffffff;
-        auVar5 = vpshufd_avx(auVar37,0);
-        auVar6 = vpshufd_avx(auVar37,0x55);
+        auVar7 = vsubps_avx((undefined1  [16])(simCloth->m_particlesAabb).m_max.m_quad,
+                            (undefined1  [16])(simCloth->m_particlesAabb).m_min.m_quad);
+        auVar35._0_8_ = auVar7._0_8_ & 0x7fffffff7fffffff;
+        auVar35._8_4_ = auVar7._8_4_ & 0x7fffffff;
+        auVar35._12_4_ = auVar7._12_4_ & 0x7fffffff;
+        auVar5 = vpshufd_avx(auVar35,0);
+        auVar6 = vpshufd_avx(auVar35,0x55);
         auVar5 = vpmaxsd_avx(auVar5,auVar6);
-        auVar6 = vpshufd_avx(auVar37,0xaa);
+        auVar6 = vpshufd_avx(auVar35,0xaa);
         auVar5 = vpmaxsd_avx(auVar6,auVar5);
-        auVar5 = vcmpps_avx(auVar5,auVar37,2);
+        auVar5 = vcmpps_avx(auVar5,auVar35,2);
         uVar16 = vmovmskps_avx(auVar5);
         auVar5 = vpshufb_avx(auVar7,*(undefined1 (*) [16])
                                      (hkVector4f_indexToComponent32_SSE3 +
                                      ((int)""[uVar16 & 7] << 2)));
-        fVar38 = auVar5._0_4_ * fVar38;
+        fVar36 = auVar5._0_4_ * fVar36;
       }
-      local_340 = *(hkArray<hclConstraintSet_const_*,hkContainerHeapAllocator> **)phVar36;
-      local_3c0._0_8_ = (longlong)&local_340->field_0x0 + (longlong)*(int *)&phVar36->field_0x8 * 8;
+      local_340 = *(hkArray<hclConstraintSet_const_*,hkContainerHeapAllocator> **)constraintsOut;
+      local_3c0._0_8_ =
+           (longlong)&local_340->field_0x0 + (longlong)*(int *)&constraintsOut->field_0x8 * 8;
       if (local_340 != (hkArray<hclConstraintSet_const_*,hkContainerHeapAllocator> *)local_3c0._0_8_
          ) {
         local_3a8._0_8_ = &this_01->field_0x18;
@@ -1430,32 +1431,32 @@ hclVolumeConstraintViewerEx::addSimCloth
         local_398 = 0;
         local_396[0] = 0;
         local_388 = local_3c8;
-        hVar29 = local_3c8;
-        hVar30 = local_3d0;
-        hVar32 = local_3c8;
+        hVar28 = local_3c8;
+        hVar29 = local_3d0;
+        hVar31 = local_3c8;
         do {
-          lVar34 = *(longlong *)local_340;
-          hVar32 = (hkPackInt<14>)((ulonglong)hVar32 & 0xffffffffffffc000 | local_348);
+          lVar33 = *(longlong *)local_340;
+          hVar31 = (hkPackInt<14>)((ulonglong)hVar31 & 0xffffffffffffc000 | local_348);
           phVar4 = *(hkServerObjectSerializer **)(*(longlong *)&this_01->field_0x38 + 0x38);
-          local_3c8 = hVar32;
-          local_390 = lVar34;
-          local_380 = hVar32;
-          local_3d8[0]._0_1_ = *(uchar *)(lVar34 + 0x20);
+          local_3c8 = hVar31;
+          local_390 = lVar33;
+          local_380 = hVar31;
+          local_3d8[0]._0_1_ = *(uchar *)(lVar33 + 0x20);
           uVar19 = hkPack::Pack<unsigned___int64,hkPack::hkPackInt<14>,unsigned_char,unsigned_short>
                              (&local_3c8,(uchar *)local_3d8,&local_398);
           bVar13 = hkServerObjectSerializer::getOrCreateTypeStreamId
                              (phVar4,(Type *)&hclVdbVolumeInfluenceParticleDecorator::typeData);
-          hVar30 = (hkPackInt<14>)((ulonglong)hVar30 & 0xffffffffffffc000 | local_348);
+          hVar29 = (hkPackInt<14>)((ulonglong)hVar29 & 0xffffffffffffc000 | local_348);
           local_3c8 = (hkPackInt<14>)(uVar19 + ((ulonglong)bVar13 << 0x26));
-          local_3d8[0] = CONCAT11(local_3d8[0]._1_1_,*(undefined1 *)(lVar34 + 0x20));
+          local_3d8[0] = CONCAT11(local_3d8[0]._1_1_,*(undefined1 *)(lVar33 + 0x20));
           phVar4 = *(hkServerObjectSerializer **)(*(longlong *)&local_3b0->field_0x38 + 0x38);
-          local_3d0 = hVar30;
-          local_378 = hVar30;
+          local_3d0 = hVar29;
+          local_378 = hVar29;
           uVar19 = hkPack::Pack<unsigned___int64,hkPack::hkPackInt<14>,unsigned_char,unsigned_short>
                              (&local_3d0,(uchar *)local_3d8,local_396);
           bVar13 = hkServerObjectSerializer::getOrCreateTypeStreamId
                              (phVar4,(Type *)&hclVdbConstraintDecorator::typeData);
-          lVar34 = uVar19 + ((ulonglong)bVar13 << 0x26);
+          lVar33 = uVar19 + ((ulonglong)bVar13 << 0x26);
           phVar17 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
           if (phVar17 == (hkMemoryRouter *)0x0) {
             phVar17 = hkMemoryRouter::s_fallbackRouter;
@@ -1463,7 +1464,7 @@ hclVolumeConstraintViewerEx::addSimCloth
           hVar20 = (hkPackInt<14>)(**(code **)((longlong)*phVar17->m_heap + 8))();
           if (hVar20 == (hkPackInt<14>)0x0) {
             local_3d0 = (hkPackInt<14>)0x0;
-            hVar20 = hVar35;
+            hVar20 = hVar34;
           }
           else {
             local_3d0 = hVar20;
@@ -1505,7 +1506,7 @@ hclVolumeConstraintViewerEx::addSimCloth
                                  ((longlong)hVar20 + 0x48),0x10);
               uVar16 = *(uint *)((longlong)hVar20 + 0x50);
             }
-            hVar31 = local_3d0;
+            hVar30 = local_3d0;
             uVar11 = local_3d8[0];
             lVar27 = *(longlong *)((longlong)hVar20 + 0x48);
             puVar24 = (undefined1 *)((longlong)(int)uVar16 * 0x10 + lVar27);
@@ -1520,50 +1521,50 @@ hclVolumeConstraintViewerEx::addSimCloth
             lVar25 = (longlong)(int)uVar16;
             *(uint *)((longlong)hVar20 + 0x50) = uVar16 + 1;
             *(undefined1 *)(lVar27 + lVar25 * 0x10) = 1;
-            *(float *)(lVar27 + 8 + lVar25 * 0x10) = fVar38;
+            *(float *)(lVar27 + 8 + lVar25 * 0x10) = fVar36;
             *(undefined4 *)(lVar27 + 4 + lVar25 * 0x10) = 0xffff0000;
             if (*(int *)(local_390 + 0x24) == 6) {
-              puVar33 = *(undefined8 **)(local_390 + 0x38);
-              puVar21 = puVar33 + (longlong)*(int *)(local_390 + 0x40) * 4;
-              for (; puVar33 != puVar21; puVar33 = puVar33 + 4) {
-                local_368 = (void *)*puVar33;
-                uStack_360 = puVar33[1];
-                uStack_358 = puVar33[2];
-                uStack_350 = puVar33[3];
+              puVar32 = *(undefined8 **)(local_390 + 0x38);
+              puVar21 = puVar32 + (longlong)*(int *)(local_390 + 0x40) * 4;
+              for (; puVar32 != puVar21; puVar32 = puVar32 + 4) {
+                local_368 = (void *)*puVar32;
+                uStack_360 = puVar32[1];
+                uStack_358 = puVar32[2];
+                uStack_350 = puVar32[3];
                 phVar18 = hkMemHeapAllocator();
-                uVar16 = *(uint *)((longlong)hVar31 + 0x40);
-                if (uVar16 == (*(uint *)((longlong)hVar31 + 0x44) & 0x3fffffff)) {
+                uVar16 = *(uint *)((longlong)hVar30 + 0x40);
+                if (uVar16 == (*(uint *)((longlong)hVar30 + 0x44) & 0x3fffffff)) {
                   hkArrayUtil::_reserveMore
                             (phVar18,(hkArray<hkGeometryDecorations::Point,hkContainerHeapAllocator>
-                                      *)((longlong)hVar31 + 0x38),0x18);
-                  uVar16 = *(uint *)((longlong)hVar31 + 0x40);
+                                      *)((longlong)hVar30 + 0x38),0x18);
+                  uVar16 = *(uint *)((longlong)hVar30 + 0x40);
                 }
-                lVar27 = *(longlong *)((longlong)hVar31 + 0x38);
+                lVar27 = *(longlong *)((longlong)hVar30 + 0x38);
                 puVar2 = (undefined8 *)(lVar27 + (longlong)(int)uVar16 * 0x18);
                 if (puVar2 != (undefined8 *)0x0) {
                   *puVar2 = 0;
-                  uVar16 = *(uint *)((longlong)hVar31 + 0x40);
-                  lVar27 = *(longlong *)((longlong)hVar31 + 0x38);
+                  uVar16 = *(uint *)((longlong)hVar30 + 0x40);
+                  lVar27 = *(longlong *)((longlong)hVar30 + 0x38);
                 }
                 lVar25 = (longlong)(int)uVar16;
-                *(uint *)((longlong)hVar31 + 0x40) = uVar16 + 1;
-                *(longlong *)(lVar27 + lVar25 * 0x18) = lVar34;
-                lVar34 = lVar34 + 1;
+                *(uint *)((longlong)hVar30 + 0x40) = uVar16 + 1;
+                *(longlong *)(lVar27 + lVar25 * 0x18) = lVar33;
+                lVar33 = lVar33 + 1;
                 *(uint *)(lVar27 + 8 + lVar25 * 0x18) = (uint)(ushort)uStack_358;
                 *(undefined2 *)(lVar27 + 0xc + lVar25 * 0x18) = uVar11;
-                hVar32 = local_380;
-                hVar30 = local_378;
+                hVar31 = local_380;
+                hVar29 = local_378;
               }
             }
             else if (*(int *)(local_390 + 0x24) == 0x11) {
-              puVar33 = *(undefined8 **)(local_390 + 0x48);
-              puVar21 = puVar33 + (longlong)*(int *)(local_390 + 0x50) * 0x2c;
-              if (puVar33 != puVar21) {
+              puVar32 = *(undefined8 **)(local_390 + 0x48);
+              puVar21 = puVar32 + (longlong)*(int *)(local_390 + 0x50) * 0x2c;
+              if (puVar32 != puVar21) {
                 phVar1 = (hkArray<hkGeometryDecorations::Point,hkContainerHeapAllocator> *)
                          ((longlong)hVar20 + 0x38);
                 do {
                   lVar27 = 2;
-                  puVar2 = puVar33;
+                  puVar2 = puVar32;
                   puVar23 = local_318;
                   do {
                     puVar26 = puVar23;
@@ -1619,7 +1620,7 @@ hclVolumeConstraintViewerEx::addSimCloth
                   puVar26[0x19] = uVar8;
                   puVar26[0x1a] = uVar9;
                   puVar26[0x1b] = uVar10;
-                  hVar30 = hVar35;
+                  hVar29 = hVar34;
                   do {
                     phVar18 = hkMemHeapAllocator();
                     uVar16 = *(uint *)((longlong)hVar20 + 0x40);
@@ -1636,28 +1637,28 @@ hclVolumeConstraintViewerEx::addSimCloth
                     }
                     lVar25 = (longlong)(int)uVar16;
                     *(uint *)((longlong)hVar20 + 0x40) = uVar16 + 1;
-                    uVar14 = local_218[(longlong)hVar30];
-                    hVar30 = (hkPackInt<14>)((longlong)hVar30 + 1);
-                    *(longlong *)(lVar27 + lVar25 * 0x18) = lVar34;
-                    lVar34 = lVar34 + 1;
+                    uVar14 = local_218[(longlong)hVar29];
+                    hVar29 = (hkPackInt<14>)((longlong)hVar29 + 1);
+                    *(longlong *)(lVar27 + lVar25 * 0x18) = lVar33;
+                    lVar33 = lVar33 + 1;
                     *(uint *)(lVar27 + 8 + lVar25 * 0x18) = (uint)uVar14;
                     *(undefined2 *)(lVar27 + 0xc + lVar25 * 0x18) = uVar11;
-                  } while ((longlong)hVar30 < 0x10);
-                  puVar33 = puVar33 + 0x2c;
-                  hVar29 = local_388;
-                  hVar30 = local_378;
-                  hVar32 = local_380;
-                } while (puVar33 != puVar21);
+                  } while ((longlong)hVar29 < 0x10);
+                  puVar32 = puVar32 + 0x2c;
+                  hVar28 = local_388;
+                  hVar29 = local_378;
+                  hVar31 = local_380;
+                } while (puVar32 != puVar21);
               }
               hVar20 = local_3d0;
               uVar11 = local_3d8[0];
-              puVar33 = *(undefined8 **)(local_390 + 0x58);
-              puVar21 = puVar33 + (longlong)*(int *)(local_390 + 0x60) * 4;
-              for (; puVar33 != puVar21; puVar33 = puVar33 + 4) {
-                local_368 = (void *)*puVar33;
-                uStack_360 = puVar33[1];
-                uStack_358 = puVar33[2];
-                uStack_350 = puVar33[3];
+              puVar32 = *(undefined8 **)(local_390 + 0x58);
+              puVar21 = puVar32 + (longlong)*(int *)(local_390 + 0x60) * 4;
+              for (; puVar32 != puVar21; puVar32 = puVar32 + 4) {
+                local_368 = (void *)*puVar32;
+                uStack_360 = puVar32[1];
+                uStack_358 = puVar32[2];
+                uStack_350 = puVar32[3];
                 phVar18 = hkMemHeapAllocator();
                 uVar16 = *(uint *)((longlong)hVar20 + 0x40);
                 if (uVar16 == (*(uint *)((longlong)hVar20 + 0x44) & 0x3fffffff)) {
@@ -1675,12 +1676,12 @@ hclVolumeConstraintViewerEx::addSimCloth
                 }
                 lVar25 = (longlong)(int)uVar16;
                 *(uint *)((longlong)hVar20 + 0x40) = uVar16 + 1;
-                *(longlong *)(lVar27 + lVar25 * 0x18) = lVar34;
-                lVar34 = lVar34 + 1;
+                *(longlong *)(lVar27 + lVar25 * 0x18) = lVar33;
+                lVar33 = lVar33 + 1;
                 *(uint *)(lVar27 + 8 + lVar25 * 0x18) = (uint)(ushort)uStack_358;
                 *(undefined2 *)(lVar27 + 0xc + lVar25 * 0x18) = uVar11;
-                hVar30 = local_378;
-                hVar32 = local_380;
+                hVar29 = local_378;
+                hVar31 = local_380;
               }
             }
           }
@@ -1695,66 +1696,66 @@ hclVolumeConstraintViewerEx::addSimCloth
                                  ((longlong)hVar20 + 0x48),0x10);
               uVar16 = *(uint *)((longlong)hVar20 + 0x50);
             }
-            hVar31 = local_3d0;
+            hVar30 = local_3d0;
             uVar11 = local_3d8[0];
-            lVar34 = *(longlong *)((longlong)hVar20 + 0x48);
-            puVar24 = (undefined1 *)((longlong)(int)uVar16 * 0x10 + lVar34);
+            lVar33 = *(longlong *)((longlong)hVar20 + 0x48);
+            puVar24 = (undefined1 *)((longlong)(int)uVar16 * 0x10 + lVar33);
             if (puVar24 != (undefined1 *)0x0) {
               *puVar24 = 0;
               *(undefined4 *)(puVar24 + 4) = 0xffffff;
               *(undefined4 *)(puVar24 + 8) = 0x3f800000;
               puVar24[0xc] = 0;
               uVar16 = *(uint *)((longlong)hVar20 + 0x50);
-              lVar34 = *(longlong *)((longlong)hVar20 + 0x48);
+              lVar33 = *(longlong *)((longlong)hVar20 + 0x48);
             }
             lVar27 = (longlong)(int)uVar16;
             *(uint *)((longlong)hVar20 + 0x50) = uVar16 + 1;
-            *(undefined1 *)(lVar34 + lVar27 * 0x10) = 2;
-            *(float *)(lVar34 + 8 + lVar27 * 0x10) = fVar38;
-            *(undefined4 *)(lVar34 + 4 + lVar27 * 0x10) = 0xff8a2be2;
+            *(undefined1 *)(lVar33 + lVar27 * 0x10) = 2;
+            *(float *)(lVar33 + 8 + lVar27 * 0x10) = fVar36;
+            *(undefined4 *)(lVar33 + 4 + lVar27 * 0x10) = 0xff8a2be2;
             if (*(int *)(local_390 + 0x24) == 6) {
-              puVar33 = *(undefined8 **)(local_390 + 0x28);
-              puVar21 = puVar33 + (longlong)*(int *)(local_390 + 0x30) * 4;
+              puVar32 = *(undefined8 **)(local_390 + 0x28);
+              puVar21 = puVar32 + (longlong)*(int *)(local_390 + 0x30) * 4;
               hVar20 = local_3c8;
-              for (; puVar33 != puVar21; puVar33 = puVar33 + 4) {
-                local_368 = (void *)*puVar33;
-                uStack_360 = puVar33[1];
-                uStack_358 = puVar33[2];
-                uStack_350 = puVar33[3];
+              for (; puVar32 != puVar21; puVar32 = puVar32 + 4) {
+                local_368 = (void *)*puVar32;
+                uStack_360 = puVar32[1];
+                uStack_358 = puVar32[2];
+                uStack_350 = puVar32[3];
                 phVar18 = hkMemHeapAllocator();
-                uVar16 = *(uint *)((longlong)hVar31 + 0x40);
-                if (uVar16 == (*(uint *)((longlong)hVar31 + 0x44) & 0x3fffffff)) {
+                uVar16 = *(uint *)((longlong)hVar30 + 0x40);
+                if (uVar16 == (*(uint *)((longlong)hVar30 + 0x44) & 0x3fffffff)) {
                   hkArrayUtil::_reserveMore
                             (phVar18,(hkArray<hkGeometryDecorations::Point,hkContainerHeapAllocator>
-                                      *)((longlong)hVar31 + 0x38),0x18);
-                  uVar16 = *(uint *)((longlong)hVar31 + 0x40);
+                                      *)((longlong)hVar30 + 0x38),0x18);
+                  uVar16 = *(uint *)((longlong)hVar30 + 0x40);
                 }
-                lVar34 = *(longlong *)((longlong)hVar31 + 0x38);
-                puVar2 = (undefined8 *)(lVar34 + (longlong)(int)uVar16 * 0x18);
+                lVar33 = *(longlong *)((longlong)hVar30 + 0x38);
+                puVar2 = (undefined8 *)(lVar33 + (longlong)(int)uVar16 * 0x18);
                 if (puVar2 != (undefined8 *)0x0) {
                   *puVar2 = 0;
-                  uVar16 = *(uint *)((longlong)hVar31 + 0x40);
-                  lVar34 = *(longlong *)((longlong)hVar31 + 0x38);
+                  uVar16 = *(uint *)((longlong)hVar30 + 0x40);
+                  lVar33 = *(longlong *)((longlong)hVar30 + 0x38);
                 }
                 lVar27 = (longlong)(int)uVar16;
-                *(uint *)((longlong)hVar31 + 0x40) = uVar16 + 1;
-                *(hkPackInt<14> *)(lVar34 + lVar27 * 0x18) = hVar20;
+                *(uint *)((longlong)hVar30 + 0x40) = uVar16 + 1;
+                *(hkPackInt<14> *)(lVar33 + lVar27 * 0x18) = hVar20;
                 hVar20 = (hkPackInt<14>)((longlong)hVar20 + 1);
-                *(uint *)(lVar34 + 8 + lVar27 * 0x18) = (uint)(ushort)uStack_358;
-                *(undefined2 *)(lVar34 + 0xc + lVar27 * 0x18) = uVar11;
-                hVar30 = local_378;
-                hVar32 = local_380;
+                *(uint *)(lVar33 + 8 + lVar27 * 0x18) = (uint)(ushort)uStack_358;
+                *(undefined2 *)(lVar33 + 0xc + lVar27 * 0x18) = uVar11;
+                hVar29 = local_378;
+                hVar31 = local_380;
               }
             }
             else if (*(int *)(local_390 + 0x24) == 0x11) {
-              puVar33 = *(undefined8 **)(local_390 + 0x28);
-              local_388 = (hkPackInt<14>)(puVar33 + (longlong)*(int *)(local_390 + 0x30) * 0x2c);
-              if ((hkPackInt<14>)puVar33 != local_388) {
+              puVar32 = *(undefined8 **)(local_390 + 0x28);
+              local_388 = (hkPackInt<14>)(puVar32 + (longlong)*(int *)(local_390 + 0x30) * 0x2c);
+              if ((hkPackInt<14>)puVar32 != local_388) {
                 phVar1 = (hkArray<hkGeometryDecorations::Point,hkContainerHeapAllocator> *)
                          ((longlong)hVar20 + 0x38);
                 do {
-                  lVar34 = 2;
-                  puVar21 = puVar33;
+                  lVar33 = 2;
+                  puVar21 = puVar32;
                   puVar2 = local_1b8;
                   do {
                     puVar22 = puVar2;
@@ -1785,10 +1786,10 @@ hclVolumeConstraintViewerEx::addSimCloth
                     puVar22[0xc] = puVar23[0xc];
                     puVar22[0xd] = uVar8;
                     *(undefined1 (*) [16])(puVar22 + 0xe) = auVar5;
-                    lVar34 = lVar34 + -1;
+                    lVar33 = lVar33 + -1;
                     puVar21 = puVar23 + 0x10;
                     puVar2 = puVar22 + 0x10;
-                  } while (lVar34 != 0);
+                  } while (lVar33 != 0);
                   uVar8 = puVar23[0x11];
                   uVar9 = puVar23[0x12];
                   uVar10 = puVar23[0x13];
@@ -1810,8 +1811,8 @@ hclVolumeConstraintViewerEx::addSimCloth
                   puVar22[0x19] = uVar8;
                   puVar22[0x1a] = uVar9;
                   puVar22[0x1b] = uVar10;
-                  hVar31 = local_3c8;
-                  hVar30 = hVar35;
+                  hVar30 = local_3c8;
+                  hVar29 = hVar34;
                   do {
                     phVar18 = hkMemHeapAllocator();
                     uVar16 = *(uint *)((longlong)hVar20 + 0x40);
@@ -1819,68 +1820,68 @@ hclVolumeConstraintViewerEx::addSimCloth
                       hkArrayUtil::_reserveMore(phVar18,phVar1,0x18);
                       uVar16 = *(uint *)((longlong)hVar20 + 0x40);
                     }
-                    lVar34 = *(longlong *)phVar1;
-                    puVar21 = (undefined8 *)(lVar34 + (longlong)(int)uVar16 * 0x18);
+                    lVar33 = *(longlong *)phVar1;
+                    puVar21 = (undefined8 *)(lVar33 + (longlong)(int)uVar16 * 0x18);
                     if (puVar21 != (undefined8 *)0x0) {
                       *puVar21 = 0;
                       uVar16 = *(uint *)((longlong)hVar20 + 0x40);
-                      lVar34 = *(longlong *)phVar1;
+                      lVar33 = *(longlong *)phVar1;
                     }
                     lVar27 = (longlong)(int)uVar16;
                     *(uint *)((longlong)hVar20 + 0x40) = uVar16 + 1;
-                    uVar14 = local_b8[(longlong)hVar30];
+                    uVar14 = local_b8[(longlong)hVar29];
+                    hVar29 = (hkPackInt<14>)((longlong)hVar29 + 1);
+                    *(hkPackInt<14> *)(lVar33 + lVar27 * 0x18) = hVar30;
                     hVar30 = (hkPackInt<14>)((longlong)hVar30 + 1);
-                    *(hkPackInt<14> *)(lVar34 + lVar27 * 0x18) = hVar31;
-                    hVar31 = (hkPackInt<14>)((longlong)hVar31 + 1);
-                    *(uint *)(lVar34 + 8 + lVar27 * 0x18) = (uint)uVar14;
-                    *(undefined2 *)(lVar34 + 0xc + lVar27 * 0x18) = uVar11;
-                  } while ((longlong)hVar30 < 0x10);
-                  puVar33 = puVar33 + 0x2c;
-                  hVar30 = local_378;
-                  hVar32 = local_380;
-                  local_3c8 = hVar31;
-                } while ((hkPackInt<14>)puVar33 != local_388);
+                    *(uint *)(lVar33 + 8 + lVar27 * 0x18) = (uint)uVar14;
+                    *(undefined2 *)(lVar33 + 0xc + lVar27 * 0x18) = uVar11;
+                  } while ((longlong)hVar29 < 0x10);
+                  puVar32 = puVar32 + 0x2c;
+                  hVar29 = local_378;
+                  hVar31 = local_380;
+                  local_3c8 = hVar30;
+                } while ((hkPackInt<14>)puVar32 != local_388);
               }
-              hVar31 = local_3d0;
+              hVar30 = local_3d0;
               uVar11 = local_3d8[0];
-              puVar33 = *(undefined8 **)(local_390 + 0x38);
-              puVar21 = puVar33 + (longlong)*(int *)(local_390 + 0x40) * 4;
+              puVar32 = *(undefined8 **)(local_390 + 0x38);
+              puVar21 = puVar32 + (longlong)*(int *)(local_390 + 0x40) * 4;
               hVar20 = local_3c8;
-              for (; puVar33 != puVar21; puVar33 = puVar33 + 4) {
-                local_368 = (void *)*puVar33;
-                uStack_360 = puVar33[1];
-                uStack_358 = puVar33[2];
-                uStack_350 = puVar33[3];
+              for (; puVar32 != puVar21; puVar32 = puVar32 + 4) {
+                local_368 = (void *)*puVar32;
+                uStack_360 = puVar32[1];
+                uStack_358 = puVar32[2];
+                uStack_350 = puVar32[3];
                 phVar18 = hkMemHeapAllocator();
-                uVar16 = *(uint *)((longlong)hVar31 + 0x40);
-                if (uVar16 == (*(uint *)((longlong)hVar31 + 0x44) & 0x3fffffff)) {
+                uVar16 = *(uint *)((longlong)hVar30 + 0x40);
+                if (uVar16 == (*(uint *)((longlong)hVar30 + 0x44) & 0x3fffffff)) {
                   hkArrayUtil::_reserveMore
                             (phVar18,(hkArray<hkGeometryDecorations::Point,hkContainerHeapAllocator>
-                                      *)((longlong)hVar31 + 0x38),0x18);
-                  uVar16 = *(uint *)((longlong)hVar31 + 0x40);
+                                      *)((longlong)hVar30 + 0x38),0x18);
+                  uVar16 = *(uint *)((longlong)hVar30 + 0x40);
                 }
-                lVar34 = *(longlong *)((longlong)hVar31 + 0x38);
-                puVar2 = (undefined8 *)(lVar34 + (longlong)(int)uVar16 * 0x18);
+                lVar33 = *(longlong *)((longlong)hVar30 + 0x38);
+                puVar2 = (undefined8 *)(lVar33 + (longlong)(int)uVar16 * 0x18);
                 if (puVar2 != (undefined8 *)0x0) {
                   *puVar2 = 0;
-                  uVar16 = *(uint *)((longlong)hVar31 + 0x40);
-                  lVar34 = *(longlong *)((longlong)hVar31 + 0x38);
+                  uVar16 = *(uint *)((longlong)hVar30 + 0x40);
+                  lVar33 = *(longlong *)((longlong)hVar30 + 0x38);
                 }
                 lVar27 = (longlong)(int)uVar16;
-                *(uint *)((longlong)hVar31 + 0x40) = uVar16 + 1;
-                *(hkPackInt<14> *)(lVar34 + lVar27 * 0x18) = hVar20;
+                *(uint *)((longlong)hVar30 + 0x40) = uVar16 + 1;
+                *(hkPackInt<14> *)(lVar33 + lVar27 * 0x18) = hVar20;
                 hVar20 = (hkPackInt<14>)((longlong)hVar20 + 1);
-                *(uint *)(lVar34 + 8 + lVar27 * 0x18) = (uint)(ushort)uStack_358;
-                *(undefined2 *)(lVar34 + 0xc + lVar27 * 0x18) = uVar11;
-                hVar30 = local_378;
-                hVar32 = local_380;
+                *(uint *)(lVar33 + 8 + lVar27 * 0x18) = (uint)(ushort)uStack_358;
+                *(undefined2 *)(lVar33 + 0xc + lVar27 * 0x18) = uVar11;
+                hVar29 = local_378;
+                hVar31 = local_380;
               }
             }
           }
           local_3d8[0] = CONCAT11(local_3d8[0]._1_1_,*(undefined1 *)(local_390 + 0x20));
-          hVar29 = (hkPackInt<14>)((ulonglong)hVar29 & 0xffffffffffffc000 | local_348);
-          local_3c8 = hVar29;
-          local_388 = hVar29;
+          hVar28 = (hkPackInt<14>)((ulonglong)hVar28 & 0xffffffffffffc000 | local_348);
+          local_3c8 = hVar28;
+          local_388 = hVar28;
           bVar13 = hkServerObjectSerializer::getOrCreateTypeStreamId
                              (*(hkServerObjectSerializer **)
                                (*(longlong *)&local_3b0->field_0x38 + 0x38),
@@ -1896,56 +1897,56 @@ hclVolumeConstraintViewerEx::addSimCloth
           hkReferencedObject::removeReference((hkReferencedObject *)local_3d0);
           local_340 = (hkArray<hclConstraintSet_const_*,hkContainerHeapAllocator> *)
                       &local_340->field_0x8;
-          param_1 = local_330;
+          simCloth = local_330;
           this_01 = local_3b0;
-          phVar36 = local_338;
+          constraintsOut = local_338;
         } while (local_340 !=
                  (hkArray<hclConstraintSet_const_*,hkContainerHeapAllocator> *)local_3c0._0_8_);
       }
     }
-    local_3c0._0_8_ = phVar36;
-    local_3a8._0_8_ = param_1;
+    local_3c0._0_8_ = constraintsOut;
+    local_3a8._0_8_ = simCloth;
     phVar18 = hkMemHeapAllocator();
     hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::insert
               ((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_> *)
                &this_01->field_0x68,phVar18,(ulong64 *)&local_3a8,(ulong64 *)&local_3c0);
     if (this_01->field_0x60 != '\0') {
-      lVar34 = *(longlong *)&this_01->field_0x58;
-      phVar3 = param_1->m_clothInstance;
-      if (0 < *(int *)(lVar34 + 400)) {
-        lVar27 = *(longlong *)(lVar34 + 0x188);
+      lVar33 = *(longlong *)&this_01->field_0x58;
+      phVar3 = simCloth->m_clothInstance;
+      if (0 < *(int *)(lVar33 + 400)) {
+        lVar27 = *(longlong *)(lVar33 + 0x188);
         do {
-          iVar15 = hVar35._0_4_;
+          iVar15 = hVar34._0_4_;
           if (*(longlong *)(lVar27 + (longlong)iVar15 * 8) != 0) {
             if (iVar15 != -1) goto LAB_142d6d460;
             break;
           }
-          hVar35._4_4_ = 0;
-          hVar35._0_4_ = iVar15 + 1U;
-        } while ((int)(iVar15 + 1U) < *(int *)(lVar34 + 400));
+          hVar34._4_4_ = 0;
+          hVar34._0_4_ = iVar15 + 1U;
+        } while ((int)(iVar15 + 1U) < *(int *)(lVar33 + 400));
       }
 LAB_142d6d415:
-      WVar28.m_value = (hkPackInt<6>)(local_3c0._0_8_ | 0x3f);
+      worldId.m_value = (hkPackInt<6>)(local_3c0._0_8_ | 0x3f);
 LAB_142d6d41e:
-      addOrRemoveObjectHandler<1>(this_01,WVar28,param_1);
+      addOrRemoveObjectHandler<1>(this_01,worldId,simCloth);
     }
   }
   return;
 LAB_142d6d460:
   iVar15 = hclWorld::findClothInstance
-                     (*(hclWorld **)(lVar27 + (longlong)(int)hVar35._0_4_ * 8),phVar3);
+                     (*(hclWorld **)(lVar27 + (longlong)(int)hVar34._0_4_ * 8),phVar3);
   if (-1 < iVar15) {
-    WVar28.m_value =
-         (hkPackInt<6>)((ulonglong)((local_3c0._0_4_ ^ hVar35.m_value) & 0x3f) ^ local_3c0._0_8_);
+    worldId.m_value =
+         (hkPackInt<6>)((ulonglong)((local_3c0._0_4_ ^ hVar34.m_value) & 0x3f) ^ local_3c0._0_8_);
     goto LAB_142d6d41e;
   }
-  uVar16 = hVar35._0_4_ + 1;
-  if (*(int *)(lVar34 + 400) <= (int)uVar16) goto LAB_142d6d415;
-  lVar27 = *(longlong *)(lVar34 + 0x188);
-  while (hVar35._4_4_ = 0, hVar35._0_4_ = uVar16,
+  uVar16 = hVar34._0_4_ + 1;
+  if (*(int *)(lVar33 + 400) <= (int)uVar16) goto LAB_142d6d415;
+  lVar27 = *(longlong *)(lVar33 + 0x188);
+  while (hVar34._4_4_ = 0, hVar34._0_4_ = uVar16,
         *(longlong *)(lVar27 + (longlong)(int)uVar16 * 8) == 0) {
     uVar16 = uVar16 + 1;
-    if (*(int *)(lVar34 + 400) <= (int)uVar16) goto LAB_142d6d415;
+    if (*(int *)(lVar33 + 400) <= (int)uVar16) goto LAB_142d6d415;
   }
   if (uVar16 == 0xffffffff) goto LAB_142d6d415;
   goto LAB_142d6d460;
@@ -1976,27 +1977,27 @@ hkReflect::Detail::AutoCast::operator<hclVolumeConstraintViewer::Options>_hclVol
 
 void __thiscall
 hclVolumeConstraintViewerEx::removeSimCloth
-          (hclVolumeConstraintViewerEx *this,hclSimClothInstance *param_1)
+          (hclVolumeConstraintViewerEx *this,hclSimClothInstance *simCloth)
 
 {
   longlong lVar1;
-  hclClothInstance *phVar2;
-  hclSimClothInstance *phVar3;
-  byte bVar4;
-  uint uVar5;
-  int iVar6;
-  ulong64 *puVar7;
+  hclClothInstance *clothInstance;
+  hclSimClothInstance *simCloth_00;
+  byte bVar2;
+  uint uVar3;
+  int iVar4;
+  ulong64 *puVar5;
   hclSharedGeometryViewer *this_00;
-  ulong64 uVar8;
+  ulong64 uVar6;
   hkMemoryAllocator *this_01;
-  hkMemoryRouter *phVar9;
-  longlong lVar10;
-  WorldId WVar11;
-  hkPackInt<14> hVar12;
-  ulonglong *puVar13;
-  ulonglong uVar14;
-  ulonglong uVar15;
-  longlong *plVar16;
+  hkMemoryRouter *phVar7;
+  longlong lVar8;
+  WorldId worldId;
+  hkPackInt<14> hVar9;
+  ulonglong *puVar10;
+  ulonglong uVar11;
+  ulonglong uVar12;
+  longlong *plVar13;
   ushort local_res8 [4];
   hclSimClothInstance *local_res10;
   hkPackInt<14> local_res18;
@@ -2004,102 +2005,102 @@ hclVolumeConstraintViewerEx::removeSimCloth
   hclSimClothInstance *local_58;
   ulonglong *local_50;
   
-  uVar5 = 0;
-  local_res10 = param_1;
+  uVar3 = 0;
+  local_res10 = simCloth;
   if (this->field_0x60 != '\0') {
     lVar1 = *(longlong *)&this->field_0x58;
-    phVar2 = param_1->m_clothInstance;
+    clothInstance = simCloth->m_clothInstance;
     if (0 < *(int *)(lVar1 + 400)) {
-      lVar10 = *(longlong *)(lVar1 + 0x188);
+      lVar8 = *(longlong *)(lVar1 + 0x188);
       do {
-        if (*(longlong *)(lVar10 + (longlong)(int)uVar5 * 8) != 0) {
-          if (uVar5 != 0xffffffff) goto LAB_142d6f2e1;
+        if (*(longlong *)(lVar8 + (longlong)(int)uVar3 * 8) != 0) {
+          if (uVar3 != 0xffffffff) goto LAB_142d6f2e1;
           break;
         }
-        uVar5 = uVar5 + 1;
-      } while ((int)uVar5 < *(int *)(lVar1 + 400));
+        uVar3 = uVar3 + 1;
+      } while ((int)uVar3 < *(int *)(lVar1 + 400));
     }
 LAB_142d6f0f8:
-    WVar11.m_value = (hkPackInt<6>)((ulonglong)local_res10 | 0x3f);
+    worldId.m_value = (hkPackInt<6>)((ulonglong)local_res10 | 0x3f);
 LAB_142d6f104:
-    addOrRemoveObjectHandler<0>(this,WVar11,param_1);
+    addOrRemoveObjectHandler<0>(this,worldId,simCloth);
   }
-  uVar15 = 0;
+  uVar12 = 0;
   local_res20 = 0;
-  local_58 = param_1;
-  puVar7 = hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
+  local_58 = simCloth;
+  puVar5 = hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
            getWithDefault((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
                            *)&this->field_0x68,(ulong64 *)&local_58,&local_res20);
-  puVar13 = (ulonglong *)*puVar7;
-  local_res18 = (hkPackInt<14>)param_1;
-  local_50 = puVar13;
+  puVar10 = (ulonglong *)*puVar5;
+  local_res18 = (hkPackInt<14>)simCloth;
+  local_50 = puVar10;
   hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::remove
             ((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_> *)
              &this->field_0x68,(ulong64 *)local_res8);
-  if (puVar13 != (ulonglong *)0x0) {
-    local_res8[0] = hclViewer::getSimClothId((hclViewer *)this,param_1);
-    phVar3 = local_res10;
-    uVar5 = (uint)local_res8[0];
-    plVar16 = (longlong *)*puVar13;
-    uVar14 = (longlong)(int)puVar13[1] & 0x1fffffffffffffff;
-    if (plVar16 + (int)puVar13[1] < plVar16) {
-      uVar14 = uVar15;
+  if (puVar10 != (ulonglong *)0x0) {
+    local_res8[0] = hclViewer::getSimClothId((hclViewer *)this,simCloth);
+    simCloth_00 = local_res10;
+    uVar3 = (uint)local_res8[0];
+    plVar13 = (longlong *)*puVar10;
+    uVar11 = (longlong)(int)puVar10[1] & 0x1fffffffffffffff;
+    if (plVar13 + (int)puVar10[1] < plVar13) {
+      uVar11 = uVar12;
     }
-    hVar12 = local_res18;
-    if (uVar14 != 0) {
+    hVar9 = local_res18;
+    if (uVar11 != 0) {
       do {
         if ((this->field_0xa0 != '\0') || (this->field_0xa1 != '\0')) {
           local_res10 = (hclSimClothInstance *)
-                        CONCAT71(local_res10._1_7_,*(undefined1 *)(*plVar16 + 0x20));
-          hVar12 = (hkPackInt<14>)
-                   ((ulonglong)hVar12 ^ (ulonglong)((uVar5 ^ hVar12.m_value) & 0x3fff));
-          local_res18 = hVar12;
-          bVar4 = hkServerObjectSerializer::getOrCreateTypeStreamId
+                        CONCAT71(local_res10._1_7_,*(undefined1 *)(*plVar13 + 0x20));
+          hVar9 = (hkPackInt<14>)((ulonglong)hVar9 ^ (ulonglong)((uVar3 ^ hVar9.m_value) & 0x3fff));
+          local_res18 = hVar9;
+          bVar2 = hkServerObjectSerializer::getOrCreateTypeStreamId
                             (*(hkServerObjectSerializer **)(*(longlong *)&this->field_0x38 + 0x38),
                              (Type *)&hclVdbConstraintSetDecorator::typeData);
           this_00 = hclSharedGeometryViewer::getOrCreateInstance
                               (*(hkProcessHandler **)&this->field_0x50);
-          uVar8 = hkPack::Pack<unsigned___int64,hkPack::hkPackInt<14>,unsigned_char>
+          uVar6 = hkPack::Pack<unsigned___int64,hkPack::hkPackInt<14>,unsigned_char>
                             (&local_res18,(uchar *)&local_res10);
           hclSharedGeometryViewer::removeSimClothDisplay
-                    (this_00,phVar3,((ulonglong)bVar4 << 0x26) + uVar8);
-          uVar5 = (uint)local_res8[0];
+                    (this_00,simCloth_00,((ulonglong)bVar2 << 0x26) + uVar6);
+          uVar3 = (uint)local_res8[0];
         }
-        plVar16 = plVar16 + 1;
-        uVar15 = uVar15 + 1;
-        puVar13 = local_50;
-      } while (uVar15 != uVar14);
+        plVar13 = plVar13 + 1;
+        uVar12 = uVar12 + 1;
+        puVar10 = local_50;
+      } while (uVar12 != uVar11);
     }
     this_01 = hkMemHeapAllocator();
-    *(undefined4 *)(puVar13 + 1) = 0;
-    if (-1 < (int)*(uint *)((longlong)puVar13 + 0xc)) {
+    *(undefined4 *)(puVar10 + 1) = 0;
+    if (-1 < (int)*(uint *)((longlong)puVar10 + 0xc)) {
       hkMemoryAllocator::bufFree2
-                (this_01,(void *)*puVar13,8,*(uint *)((longlong)puVar13 + 0xc) & 0x3fffffff);
+                (this_01,(void *)*puVar10,8,*(uint *)((longlong)puVar10 + 0xc) & 0x3fffffff);
     }
-    *puVar13 = 0;
-    *(undefined4 *)((longlong)puVar13 + 0xc) = 0x80000000;
-    phVar9 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-    if (phVar9 == (hkMemoryRouter *)0x0) {
-      phVar9 = hkMemoryRouter::s_fallbackRouter;
+    *puVar10 = 0;
+    *(undefined4 *)((longlong)puVar10 + 0xc) = 0x80000000;
+    phVar7 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+    if (phVar7 == (hkMemoryRouter *)0x0) {
+      phVar7 = hkMemoryRouter::s_fallbackRouter;
     }
-    (**(code **)((longlong)*phVar9->m_heap + 0x10))(phVar9->m_heap,puVar13,0x10);
+    (**(code **)((longlong)*phVar7->m_heap + 0x10))(phVar7->m_heap,puVar10,0x10);
   }
   return;
 LAB_142d6f2e1:
-  iVar6 = hclWorld::findClothInstance(*(hclWorld **)(lVar10 + (longlong)(int)uVar5 * 8),phVar2);
-  if (-1 < iVar6) {
-    WVar11.m_value =
-         (hkPackInt<6>)((ulonglong)((uVar5 ^ (uint)local_res10) & 0x3f) ^ (ulonglong)local_res10);
+  iVar4 = hclWorld::findClothInstance
+                    (*(hclWorld **)(lVar8 + (longlong)(int)uVar3 * 8),clothInstance);
+  if (-1 < iVar4) {
+    worldId.m_value =
+         (hkPackInt<6>)((ulonglong)((uVar3 ^ (uint)local_res10) & 0x3f) ^ (ulonglong)local_res10);
     goto LAB_142d6f104;
   }
-  uVar5 = uVar5 + 1;
-  if (*(int *)(lVar1 + 400) <= (int)uVar5) goto LAB_142d6f0f8;
-  lVar10 = *(longlong *)(lVar1 + 0x188);
-  while (*(longlong *)(lVar10 + (longlong)(int)uVar5 * 8) == 0) {
-    uVar5 = uVar5 + 1;
-    if (*(int *)(lVar1 + 400) <= (int)uVar5) goto LAB_142d6f0f8;
+  uVar3 = uVar3 + 1;
+  if (*(int *)(lVar1 + 400) <= (int)uVar3) goto LAB_142d6f0f8;
+  lVar8 = *(longlong *)(lVar1 + 0x188);
+  while (*(longlong *)(lVar8 + (longlong)(int)uVar3 * 8) == 0) {
+    uVar3 = uVar3 + 1;
+    if (*(int *)(lVar1 + 400) <= (int)uVar3) goto LAB_142d6f0f8;
   }
-  if (uVar5 == 0xffffffff) goto LAB_142d6f0f8;
+  if (uVar3 == 0xffffffff) goto LAB_142d6f0f8;
   goto LAB_142d6f2e1;
 }
 
@@ -2108,7 +2109,7 @@ LAB_142d6f2e1:
 
 void __thiscall
 hclVolumeConstraintViewerEx::updateSimClothPostSimulate
-          (hclVolumeConstraintViewerEx *this,hclSimClothInstance *param_1,float param_2)
+          (hclVolumeConstraintViewerEx *this,hclSimClothInstance *simCloth,float timestep)
 
 {
   int iVar1;
@@ -2139,24 +2140,24 @@ hclVolumeConstraintViewerEx::updateSimClothPostSimulate
   ulonglong local_60;
   LPCRITICAL_SECTION local_58;
   
-  if ((param_1->m_clothInstance->m_viewersEnabled != false) &&
-     ((param_1->m_clothInstance->m_update).m_bool != '\0')) {
+  if ((simCloth->m_clothInstance->m_viewersEnabled != false) &&
+     ((simCloth->m_clothInstance->m_update).m_bool != '\0')) {
     local_58 = (LPCRITICAL_SECTION)&this->field_0x78;
     EnterCriticalSection(local_58);
     uVar16 = 0;
     local_70 = (hkPackInt<14>)0x0;
-    local_68 = param_1;
+    local_68 = simCloth;
     puVar11 = hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
               getWithDefault((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
                               *)&this->field_0x68,(ulong64 *)&local_68,(ulong64 *)&local_70);
     puVar2 = (ulonglong *)*puVar11;
     if ((puVar2 != (ulonglong *)0x0) && ((int)puVar2[1] != 0)) {
-      uVar9 = hclViewer::getSimClothId((hclViewer *)this,param_1);
+      uVar9 = hclViewer::getSimClothId((hclViewer *)this,simCloth);
       fVar20 = 1.0;
-      bVar7 = hkAabb::isValid(&param_1->m_particlesAabb);
+      bVar7 = hkAabb::isValid(&simCloth->m_particlesAabb);
       if (bVar7) {
-        auVar6 = vsubps_avx((undefined1  [16])(param_1->m_particlesAabb).m_max.m_quad,
-                            (undefined1  [16])(param_1->m_particlesAabb).m_min.m_quad);
+        auVar6 = vsubps_avx((undefined1  [16])(simCloth->m_particlesAabb).m_max.m_quad,
+                            (undefined1  [16])(simCloth->m_particlesAabb).m_min.m_quad);
         auVar19._0_8_ = auVar6._0_8_ & 0x7fffffff7fffffff;
         auVar19._8_4_ = auVar6._8_4_ & 0x7fffffff;
         auVar19._12_4_ = auVar6._12_4_ & 0x7fffffff;
@@ -2191,10 +2192,10 @@ hclVolumeConstraintViewerEx::updateSimClothPostSimulate
                              (Type *)&hclVdbVolumeTransformDisplay::typeData);
           uVar12 = hkPack::Pack<unsigned___int64,hkPack::hkPackInt<14>,unsigned_char>
                              (&local_70,local_78);
-          iVar1 = *(int *)&(param_1->m_constraintInstanceDatas).field_0x8;
+          iVar1 = *(int *)&(simCloth->m_constraintInstanceDatas).field_0x8;
           lVar13 = 0;
           if (0 < iVar1) {
-            piVar14 = *(int **)&param_1->m_constraintInstanceDatas;
+            piVar14 = *(int **)&simCloth->m_constraintInstanceDatas;
             do {
               if (*piVar14 == *(int *)(lVar3 + 0x20)) break;
               lVar13 = lVar13 + 1;
@@ -2225,7 +2226,7 @@ hclVolumeConstraintViewerEx::updateSimClothPostSimulate
 
 void __thiscall
 hclVolumeConstraintViewerEx::addOrRemoveObjectHandler<1>
-          (hclVolumeConstraintViewerEx *this,WorldId param_1,hclSimClothInstance *param_2)
+          (hclVolumeConstraintViewerEx *this,WorldId worldId,hclSimClothInstance *simCloth)
 
 {
   uint uVar1;
@@ -2251,12 +2252,12 @@ hclVolumeConstraintViewerEx::addOrRemoveObjectHandler<1>
   undefined8 *puVar21;
   longlong lVar22;
   hkPackInt<14> hVar23;
-  UnusedType UVar24;
-  hkPackInt<14> hVar25;
-  UnusedType UVar26;
-  undefined8 *puVar27;
-  UnusedType UVar28;
-  UnusedType UVar29;
+  UnusedType __formal;
+  hkPackInt<14> hVar24;
+  UnusedType __formal_00;
+  undefined8 *puVar25;
+  UnusedType __formal_01;
+  UnusedType __formal_02;
   undefined1 auStack_758 [32];
   int local_738;
   UnusedType local_728;
@@ -2400,13 +2401,13 @@ hclVolumeConstraintViewerEx::addOrRemoveObjectHandler<1>
   local_38 = __security_cookie ^ (ulonglong)auStack_758;
   local_678 = (hkPackInt<14>)0x0;
   local_688 = this;
-  local_680 = (hkPackInt<14>)param_2;
+  local_680 = (hkPackInt<14>)simCloth;
   puVar18 = hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
             getWithDefault((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
                             *)&this->field_0x68,(ulong64 *)&local_680,(ulong64 *)&local_678);
   plVar20 = (longlong *)*puVar18;
   if ((plVar20 != (longlong *)0x0) && ((int)plVar20[1] != 0)) {
-    uVar17 = hclViewer::getSimClothId((hclViewer *)this,param_2);
+    uVar17 = hclViewer::getSimClothId((hclViewer *)this,simCloth);
     local_6b8[0] = uVar17;
     bVar15 = hkServerObjectSerializer::getOrCreateTypeStreamId
                        (*(hkServerObjectSerializer **)(*(longlong *)&this->field_0x38 + 0x38),
@@ -2425,12 +2426,12 @@ hclVolumeConstraintViewerEx::addOrRemoveObjectHandler<1>
       local_660 = local_718;
       local_680 = local_720;
       local_678 = local_720;
-      hVar25 = local_6b0;
+      hVar24 = local_6b0;
       hVar23 = local_6b0;
-      UVar24 = local_728;
-      UVar26 = local_728;
-      UVar29 = local_728;
-      UVar28 = local_728;
+      __formal = local_728;
+      __formal_00 = local_728;
+      __formal_02 = local_728;
+      __formal_01 = local_728;
       local_698[0] = uVar17;
       do {
         local_6c8 = (hclConstraintSet *)*local_650;
@@ -2442,7 +2443,7 @@ hclVolumeConstraintViewerEx::addOrRemoveObjectHandler<1>
         uVar19 = hkPack::Pack<unsigned___int64,unsigned_short,unsigned_char>
                            (local_698,(uchar *)&local_728);
         local_718 = (hkPackInt<14>)((longlong)local_718 + uVar19);
-        local_6b0 = (hkPackInt<14>)((ulonglong)hVar25 & 0xffffffffffffc000 | local_6a8);
+        local_6b0 = (hkPackInt<14>)((ulonglong)hVar24 & 0xffffffffffffc000 | local_6a8);
         local_728 = *(UnusedType *)&(local_6c8->m_constraintId).m_value;
         local_628 = local_6b0;
         bVar15 = hkServerObjectSerializer::getOrCreateTypeStreamId
@@ -2473,7 +2474,7 @@ hclVolumeConstraintViewerEx::addOrRemoveObjectHandler<1>
                     ((Impl *)((ulonglong)local_330.m_impl & 0xfffffffffffffffe));
         }
         phVar11 = local_688;
-        hVar25 = local_718;
+        hVar24 = local_718;
         local_368 = &local_708;
         local_360 = &local_6f0;
         local_710 = local_718;
@@ -2489,7 +2490,7 @@ hclVolumeConstraintViewerEx::addOrRemoveObjectHandler<1>
         local_618 = &local_710;
         plVar20 = (longlong *)(*(longlong *)&phVar11->field_0x38 + 0x28);
         local_610 = &local_708;
-        local_710 = hVar25;
+        local_710 = hVar24;
         (**(code **)(*plVar20 + 8))(plVar20,local_638,&local_618,hclVolumeConstraintViewer::s_tag);
         hkReflect::Var::Var<hclVdbVolumeFrameData>
                   (&local_348,(hclVdbVolumeFrameData *)local_6d0,local_727);
@@ -2587,18 +2588,18 @@ hclVolumeConstraintViewerEx::addOrRemoveObjectHandler<1>
                               (Type *)&hclVdbVolumeInfluenceParticleDecorator::typeData);
           uVar19 = hkPack::Pack<unsigned___int64,hkPack::hkPackInt<14>,unsigned_char,unsigned_short>
                              (&local_718,(uchar *)&local_727,&local_726);
-          puVar27 = (undefined8 *)local_6c8[1]._padding_;
-          puVar21 = puVar27 + (longlong)(int)local_6c8[1]._padding_ * 4;
-          if (puVar27 != puVar21) {
+          puVar25 = (undefined8 *)local_6c8[1]._padding_;
+          puVar21 = puVar25 + (longlong)(int)local_6c8[1]._padding_ * 4;
+          if (puVar25 != puVar21) {
             hVar23 = (hkPackInt<14>)
                      ((((ulonglong)bVar16 - (ulonglong)bVar15 << 0x26) - (longlong)local_720) +
                       uVar19 + (longlong)local_6a0);
-            hVar25 = local_6a0;
+            hVar24 = local_6a0;
             do {
-              local_318.m128_u64[0] = *puVar27;
-              local_318.m128_u64[1] = puVar27[1];
-              uStack_308 = (char *)puVar27[2];
-              uStack_300 = puVar27[3];
+              local_318.m128_u64[0] = *puVar25;
+              local_318.m128_u64[1] = puVar25[1];
+              uStack_308 = (char *)puVar25[2];
+              uStack_300 = puVar25[3];
               hkReflect::Var::Var<hclVolumeConstraint::FrameData>
                         ((Var *)&local_6e8,(FrameData *)&local_318,local_724[0]);
               hVar8.m_stringAndFlag = local_6e8.m_type.m_stringAndFlag;
@@ -2616,7 +2617,7 @@ hclVolumeConstraintViewerEx::addOrRemoveObjectHandler<1>
               local_598 = &local_718;
               local_590 = &local_710;
               local_738 = hclVolumeConstraintViewer::s_tag;
-              local_718 = hVar25;
+              local_718 = hVar24;
               (**(code **)(*(longlong *)(*(longlong *)&this->field_0x38 + 0x20) + 0x10))
                         (*(longlong *)&this->field_0x38 + 0x20,&local_598,&local_5a8,3);
               if (((ulonglong)local_6f8 & 1) != 0) {
@@ -2626,7 +2627,7 @@ hclVolumeConstraintViewerEx::addOrRemoveObjectHandler<1>
               local_588 = &local_718;
               plVar20 = (longlong *)(*(longlong *)&this->field_0x38 + 0x28);
               local_580 = &local_710;
-              local_718 = hVar25;
+              local_718 = hVar24;
               (**(code **)(*plVar20 + 8))
                         (plVar20,local_6f0,&local_588,hclVolumeConstraintViewer::s_tag);
               local_710 = (hkPackInt<14>)((ulonglong)local_710 & 0xffffffff00000000);
@@ -2659,7 +2660,7 @@ hclVolumeConstraintViewerEx::addOrRemoveObjectHandler<1>
               local_550 = &local_710;
               local_718 = hVar23;
               (**(code **)(*plVar20 + 8))
-                        (plVar20,hVar25,&local_558,hclVolumeConstraintViewer::s_tag);
+                        (plVar20,hVar24,&local_558,hclVolumeConstraintViewer::s_tag);
               if (local_727 != (UnusedType)0x0) {
                 hkReflect::Detail::Impl::removeReference
                           ((Impl *)((ulonglong)hVar9.m_stringAndFlag & 0xfffffffffffffffe));
@@ -2668,14 +2669,14 @@ hclVolumeConstraintViewerEx::addOrRemoveObjectHandler<1>
                 hkReflect::Detail::Impl::removeReference
                           ((Impl *)((ulonglong)hVar8.m_stringAndFlag & 0xfffffffffffffffe));
               }
-              hVar25 = (hkPackInt<14>)((longlong)hVar25 + 1);
+              hVar24 = (hkPackInt<14>)((longlong)hVar24 + 1);
               hVar23 = (hkPackInt<14>)((longlong)hVar23 + 1);
-              puVar27 = puVar27 + 4;
-              UVar24 = local_728;
-              UVar26 = local_728;
-              UVar29 = local_728;
-              UVar28 = local_728;
-            } while (puVar27 != puVar21);
+              puVar25 = puVar25 + 4;
+              __formal = local_728;
+              __formal_00 = local_728;
+              __formal_02 = local_728;
+              __formal_01 = local_728;
+            } while (puVar25 != puVar21);
           }
           local_6f0 = (hkPackInt<14>)((ulonglong)local_640 & 0xffffffffffffc000 | local_6a8);
           local_726 = 0;
@@ -2698,18 +2699,18 @@ hclVolumeConstraintViewerEx::addOrRemoveObjectHandler<1>
                               (Type *)&hclVdbConstraintDecorator::typeData);
           uVar19 = hkPack::Pack<unsigned___int64,hkPack::hkPackInt<14>,unsigned_char,unsigned_short>
                              (&local_6f0,(uchar *)&local_727,&local_726);
-          puVar27 = (undefined8 *)local_6c8[1]._padding_;
-          puVar21 = puVar27 + (longlong)*(int *)&local_6c8[1].m_name.m_stringAndFlag * 4;
-          if (puVar27 != puVar21) {
+          puVar25 = (undefined8 *)local_6c8[1]._padding_;
+          puVar21 = puVar25 + (longlong)*(int *)&local_6c8[1].m_name.m_stringAndFlag * 4;
+          if (puVar25 != puVar21) {
             hVar23 = (hkPackInt<14>)
                      ((((ulonglong)bVar16 - (ulonglong)bVar15 << 0x26) - (longlong)local_720) +
                       uVar19 + (longlong)local_6a0);
-            hVar25 = local_6a0;
+            hVar24 = local_6a0;
             do {
-              local_318.m128_u64[0] = *puVar27;
-              local_318.m128_u64[1] = puVar27[1];
-              uStack_308 = (char *)puVar27[2];
-              uStack_300 = puVar27[3];
+              local_318.m128_u64[0] = *puVar25;
+              local_318.m128_u64[1] = puVar25[1];
+              uStack_308 = (char *)puVar25[2];
+              uStack_300 = puVar25[3];
               hkReflect::Var::Var<hclVolumeConstraint::ApplyData>
                         ((Var *)&local_6e8,(ApplyData *)&local_318,local_724[0]);
               hVar8.m_stringAndFlag = local_6e8.m_type.m_stringAndFlag;
@@ -2727,7 +2728,7 @@ hclVolumeConstraintViewerEx::addOrRemoveObjectHandler<1>
               local_538 = &local_6f0;
               local_530 = (void **)&local_6e8;
               local_738 = hclVolumeConstraintViewer::s_tag;
-              local_6f0 = hVar25;
+              local_6f0 = hVar24;
               (**(code **)(*(longlong *)(*(longlong *)&this->field_0x38 + 0x20) + 0x10))
                         (*(longlong *)&this->field_0x38 + 0x20,&local_538,&local_548,3);
               if (((ulonglong)local_6f8 & 1) != 0) {
@@ -2737,7 +2738,7 @@ hclVolumeConstraintViewerEx::addOrRemoveObjectHandler<1>
               local_528 = &local_6f0;
               plVar20 = (longlong *)(*(longlong *)&this->field_0x38 + 0x28);
               local_520 = (void **)&local_6e8;
-              local_6f0 = hVar25;
+              local_6f0 = hVar24;
               (**(code **)(*plVar20 + 8))
                         (plVar20,local_6b0,&local_528,hclVolumeConstraintViewer::s_tag);
               local_710 = (hkPackInt<14>)((ulonglong)local_710 & 0xffffffff00000000);
@@ -2770,7 +2771,7 @@ hclVolumeConstraintViewerEx::addOrRemoveObjectHandler<1>
               local_4f0 = (void **)&local_6e8;
               local_6f0 = hVar23;
               (**(code **)(*plVar20 + 8))
-                        (plVar20,hVar25,&local_4f8,hclVolumeConstraintViewer::s_tag);
+                        (plVar20,hVar24,&local_4f8,hclVolumeConstraintViewer::s_tag);
               if (local_727 != (UnusedType)0x0) {
                 hkReflect::Detail::Impl::removeReference
                           ((Impl *)((ulonglong)hVar9.m_stringAndFlag & 0xfffffffffffffffe));
@@ -2779,14 +2780,14 @@ hclVolumeConstraintViewerEx::addOrRemoveObjectHandler<1>
                 hkReflect::Detail::Impl::removeReference
                           ((Impl *)((ulonglong)hVar8.m_stringAndFlag & 0xfffffffffffffffe));
               }
-              hVar25 = (hkPackInt<14>)((longlong)hVar25 + 1);
+              hVar24 = (hkPackInt<14>)((longlong)hVar24 + 1);
               hVar23 = (hkPackInt<14>)((longlong)hVar23 + 1);
-              puVar27 = puVar27 + 4;
-              UVar24 = local_728;
-              UVar26 = local_728;
-              UVar29 = local_728;
-              UVar28 = local_728;
-            } while (puVar27 != puVar21);
+              puVar25 = puVar25 + 4;
+              __formal = local_728;
+              __formal_00 = local_728;
+              __formal_02 = local_728;
+              __formal_01 = local_728;
+            } while (puVar25 != puVar21);
           }
         }
         else if (uVar1 == 0x11) {
@@ -2816,11 +2817,11 @@ hclVolumeConstraintViewerEx::addOrRemoveObjectHandler<1>
           if (local_720 != local_690) {
             do {
               lVar22 = 2;
-              hVar25 = local_720;
-              puVar27 = local_2f8;
+              hVar24 = local_720;
+              puVar25 = local_2f8;
               do {
-                puVar21 = puVar27;
-                hVar23 = hVar25;
+                puVar21 = puVar25;
+                hVar23 = hVar24;
                 uVar3 = *(undefined8 *)((longlong)hVar23 + 8);
                 uVar4 = *(undefined8 *)((longlong)hVar23 + 0x10);
                 uVar5 = *(undefined8 *)((longlong)hVar23 + 0x18);
@@ -2850,8 +2851,8 @@ hclVolumeConstraintViewerEx::addOrRemoveObjectHandler<1>
                 puVar21[0xe] = uVar6;
                 puVar21[0xf] = uVar7;
                 lVar22 = lVar22 + -1;
-                hVar25 = (hkPackInt<14>)((longlong)hVar23 + 0x80);
-                puVar27 = puVar21 + 0x10;
+                hVar24 = (hkPackInt<14>)((longlong)hVar23 + 0x80);
+                puVar25 = puVar21 + 0x10;
               } while (lVar22 != 0);
               uVar3 = *(undefined8 *)((longlong)hVar23 + 0x88);
               uVar4 = *(undefined8 *)((longlong)hVar23 + 0x90);
@@ -2876,14 +2877,14 @@ hclVolumeConstraintViewerEx::addOrRemoveObjectHandler<1>
               puVar21[0x19] = uVar3;
               puVar21[0x1a] = uVar4;
               puVar21[0x1b] = uVar5;
-              hVar25 = local_710;
+              hVar24 = local_710;
               do {
                 local_318.m128_u64[0] = *(undefined8 *)local_6a0;
                 local_318.m128_u64[1] = *(undefined8 *)((longlong)local_6a0 + 8);
                 uStack_308 = (char *)CONCAT62(uStack_308._2_6_,local_1f8[lVar22]);
                 uStack_308 = (char *)CONCAT44(local_1d8[lVar22],(undefined4)uStack_308);
                 hkReflect::Var::Var<hclVolumeConstraint::FrameData>
-                          ((Var *)&local_6e8,(FrameData *)&local_318,UVar29);
+                          ((Var *)&local_6e8,(FrameData *)&local_318,__formal_02);
                 hVar8.m_stringAndFlag = local_6e8.m_type.m_stringAndFlag;
                 local_708 = (void *)local_6e8._0_8_;
                 local_700 = (Type *)local_6e8.m_name.m_stringAndFlag;
@@ -2900,7 +2901,7 @@ hclVolumeConstraintViewerEx::addOrRemoveObjectHandler<1>
                 local_4d8 = &local_710;
                 local_4d0 = &local_708;
                 local_738 = hclVolumeConstraintViewer::s_tag;
-                local_710 = hVar25;
+                local_710 = hVar24;
                 (**(code **)(*(longlong *)(*(longlong *)&this->field_0x38 + 0x20) + 0x10))
                           (*(longlong *)&this->field_0x38 + 0x20,&local_4d8,&local_4e8,3);
                 if (((ulonglong)local_6f8 & 1) != 0) {
@@ -2910,12 +2911,12 @@ hclVolumeConstraintViewerEx::addOrRemoveObjectHandler<1>
                 local_4c8 = &local_710;
                 plVar20 = (longlong *)(*(longlong *)&this->field_0x38 + 0x28);
                 local_4c0 = &local_708;
-                local_710 = hVar25;
+                local_710 = hVar24;
                 (**(code **)(*plVar20 + 8))
                           (plVar20,local_6f0,&local_4c8,hclVolumeConstraintViewer::s_tag);
                 local_710 = (hkPackInt<14>)((ulonglong)local_710 & 0xffffffff00000000);
                 hkReflect::Var::Var<hclVdbConstraintGeometry>
-                          ((Var *)&local_6e8,(hclVdbConstraintGeometry *)&local_710,UVar26);
+                          ((Var *)&local_6e8,(hclVdbConstraintGeometry *)&local_710,__formal_00);
                 hVar9.m_stringAndFlag = local_6e8.m_type.m_stringAndFlag;
                 local_708 = (void *)local_6e8._0_8_;
                 local_700 = (Type *)local_6e8.m_name.m_stringAndFlag;
@@ -2943,7 +2944,7 @@ hclVolumeConstraintViewerEx::addOrRemoveObjectHandler<1>
                 local_498 = &local_6c0;
                 local_490 = local_6b8;
                 (**(code **)(*plVar20 + 8))
-                          (plVar20,hVar25,&local_498,hclVolumeConstraintViewer::s_tag);
+                          (plVar20,hVar24,&local_498,hclVolumeConstraintViewer::s_tag);
                 if (local_727 != (UnusedType)0x0) {
                   hkReflect::Detail::Impl::removeReference
                             ((Impl *)((ulonglong)hVar9.m_stringAndFlag & 0xfffffffffffffffe));
@@ -2952,26 +2953,26 @@ hclVolumeConstraintViewerEx::addOrRemoveObjectHandler<1>
                   hkReflect::Detail::Impl::removeReference
                             ((Impl *)((ulonglong)hVar8.m_stringAndFlag & 0xfffffffffffffffe));
                 }
-                hVar25 = (hkPackInt<14>)((longlong)hVar25 + 1);
+                hVar24 = (hkPackInt<14>)((longlong)hVar24 + 1);
                 local_718 = (hkPackInt<14>)((longlong)local_718 + 1);
                 local_6a0 = (hkPackInt<14>)((longlong)local_6a0 + 0x10);
                 lVar22 = lVar22 + 1;
               } while (lVar22 < 0x10);
               local_720 = (hkPackInt<14>)((longlong)local_720 + 0x160);
-              UVar24 = local_728;
-              UVar28 = local_728;
-              local_710 = hVar25;
+              __formal = local_728;
+              __formal_01 = local_728;
+              local_710 = hVar24;
             } while (local_720 != local_690);
           }
           hVar23 = local_6f0;
-          puVar27 = (undefined8 *)local_6c8[1]._padding_;
-          puVar21 = puVar27 + (longlong)*(int *)&local_6c8[1].m_name.m_stringAndFlag * 4;
-          hVar25 = local_710;
-          for (; puVar27 != puVar21; puVar27 = puVar27 + 4) {
-            local_318.m128_u64[0] = *puVar27;
-            local_318.m128_u64[1] = puVar27[1];
-            uStack_308 = (char *)puVar27[2];
-            uStack_300 = puVar27[3];
+          puVar25 = (undefined8 *)local_6c8[1]._padding_;
+          puVar21 = puVar25 + (longlong)*(int *)&local_6c8[1].m_name.m_stringAndFlag * 4;
+          hVar24 = local_710;
+          for (; puVar25 != puVar21; puVar25 = puVar25 + 4) {
+            local_318.m128_u64[0] = *puVar25;
+            local_318.m128_u64[1] = puVar25[1];
+            uStack_308 = (char *)puVar25[2];
+            uStack_300 = puVar25[3];
             hkReflect::Var::Var<hclVolumeConstraintMx::FrameSingleData>
                       ((Var *)&local_6e8,(FrameSingleData *)&local_318,local_724[0]);
             hVar8.m_stringAndFlag = local_6e8.m_type.m_stringAndFlag;
@@ -2989,7 +2990,7 @@ hclVolumeConstraintViewerEx::addOrRemoveObjectHandler<1>
             local_478 = &local_720;
             local_470 = &local_718;
             local_738 = hclVolumeConstraintViewer::s_tag;
-            local_720 = hVar25;
+            local_720 = hVar24;
             (**(code **)(*(longlong *)(*(longlong *)&this->field_0x38 + 0x20) + 0x10))
                       (*(longlong *)&this->field_0x38 + 0x20,&local_478,&local_488,3);
             if (((ulonglong)local_6f8 & 1) != 0) {
@@ -2999,7 +3000,7 @@ hclVolumeConstraintViewerEx::addOrRemoveObjectHandler<1>
             local_468 = &local_720;
             plVar20 = (longlong *)(*(longlong *)&this->field_0x38 + 0x28);
             local_460 = &local_718;
-            local_720 = hVar25;
+            local_720 = hVar24;
             (**(code **)(*plVar20 + 8))(plVar20,hVar23,&local_468,hclVolumeConstraintViewer::s_tag);
             local_710 = (hkPackInt<14>)((ulonglong)local_710 & 0xffffffff00000000);
             hkReflect::Var::Var<hclVdbConstraintGeometry>
@@ -3030,7 +3031,7 @@ hclVolumeConstraintViewerEx::addOrRemoveObjectHandler<1>
             local_720 = local_718;
             local_438 = &local_720;
             local_430 = &local_718;
-            (**(code **)(*plVar20 + 8))(plVar20,hVar25,&local_438,hclVolumeConstraintViewer::s_tag);
+            (**(code **)(*plVar20 + 8))(plVar20,hVar24,&local_438,hclVolumeConstraintViewer::s_tag);
             if (local_727 != (UnusedType)0x0) {
               hkReflect::Detail::Impl::removeReference
                         ((Impl *)((ulonglong)hVar9.m_stringAndFlag & 0xfffffffffffffffe));
@@ -3040,11 +3041,11 @@ hclVolumeConstraintViewerEx::addOrRemoveObjectHandler<1>
                         ((Impl *)((ulonglong)hVar8.m_stringAndFlag & 0xfffffffffffffffe));
             }
             local_718 = (hkPackInt<14>)((longlong)local_718 + 1);
-            hVar25 = (hkPackInt<14>)((longlong)hVar25 + 1);
-            UVar24 = local_728;
-            UVar26 = local_728;
-            UVar29 = local_728;
-            UVar28 = local_728;
+            hVar24 = (hkPackInt<14>)((longlong)hVar24 + 1);
+            __formal = local_728;
+            __formal_00 = local_728;
+            __formal_02 = local_728;
+            __formal_01 = local_728;
           }
           local_726 = 0;
           local_727 = *(UnusedType *)&(local_6c8->m_constraintId).m_value;
@@ -3072,11 +3073,11 @@ hclVolumeConstraintViewerEx::addOrRemoveObjectHandler<1>
           if (local_6c0 != local_690) {
             do {
               lVar22 = 2;
-              hVar25 = local_6c0;
-              puVar27 = local_198;
+              hVar24 = local_6c0;
+              puVar25 = local_198;
               do {
-                puVar21 = puVar27;
-                hVar23 = hVar25;
+                puVar21 = puVar25;
+                hVar23 = hVar24;
                 uVar3 = *(undefined8 *)((longlong)hVar23 + 8);
                 uVar4 = *(undefined8 *)((longlong)hVar23 + 0x10);
                 uVar5 = *(undefined8 *)((longlong)hVar23 + 0x18);
@@ -3106,8 +3107,8 @@ hclVolumeConstraintViewerEx::addOrRemoveObjectHandler<1>
                 puVar21[0xe] = uVar6;
                 puVar21[0xf] = uVar7;
                 lVar22 = lVar22 + -1;
-                hVar25 = (hkPackInt<14>)((longlong)hVar23 + 0x80);
-                puVar27 = puVar21 + 0x10;
+                hVar24 = (hkPackInt<14>)((longlong)hVar23 + 0x80);
+                puVar25 = puVar21 + 0x10;
               } while (lVar22 != 0);
               uVar3 = *(undefined8 *)((longlong)hVar23 + 0x88);
               uVar4 = *(undefined8 *)((longlong)hVar23 + 0x90);
@@ -3132,14 +3133,14 @@ hclVolumeConstraintViewerEx::addOrRemoveObjectHandler<1>
               puVar21[0x19] = uVar3;
               puVar21[0x1a] = uVar4;
               puVar21[0x1b] = uVar5;
-              hVar25 = local_6f0;
+              hVar24 = local_6f0;
               do {
                 local_318.m128_u64[0] = *(undefined8 *)local_6a0;
                 local_318.m128_u64[1] = *(undefined8 *)((longlong)local_6a0 + 8);
                 uStack_308 = (char *)CONCAT62(uStack_308._2_6_,local_98[lVar22]);
                 uStack_308 = (char *)CONCAT44(local_78[lVar22],(undefined4)uStack_308);
                 hkReflect::Var::Var<hclVolumeConstraint::ApplyData>
-                          ((Var *)&local_6e8,(ApplyData *)&local_318,UVar28);
+                          ((Var *)&local_6e8,(ApplyData *)&local_318,__formal_01);
                 hVar8.m_stringAndFlag = local_6e8.m_type.m_stringAndFlag;
                 local_708 = (void *)local_6e8._0_8_;
                 local_700 = (Type *)local_6e8.m_name.m_stringAndFlag;
@@ -3156,7 +3157,7 @@ hclVolumeConstraintViewerEx::addOrRemoveObjectHandler<1>
                 local_418 = &local_720;
                 local_410 = &local_718;
                 local_738 = hclVolumeConstraintViewer::s_tag;
-                local_720 = hVar25;
+                local_720 = hVar24;
                 (**(code **)(*(longlong *)(*(longlong *)&this->field_0x38 + 0x20) + 0x10))
                           (*(longlong *)&this->field_0x38 + 0x20,&local_418,&local_428,3);
                 if (((ulonglong)local_6f8 & 1) != 0) {
@@ -3166,12 +3167,12 @@ hclVolumeConstraintViewerEx::addOrRemoveObjectHandler<1>
                 local_408 = &local_720;
                 plVar20 = (longlong *)(*(longlong *)&this->field_0x38 + 0x28);
                 local_400 = &local_718;
-                local_720 = hVar25;
+                local_720 = hVar24;
                 (**(code **)(*plVar20 + 8))
                           (plVar20,local_6b0,&local_408,hclVolumeConstraintViewer::s_tag);
                 local_710 = (hkPackInt<14>)((ulonglong)local_710 & 0xffffffff00000000);
                 hkReflect::Var::Var<hclVdbConstraintGeometry>
-                          ((Var *)&local_6e8,(hclVdbConstraintGeometry *)&local_710,UVar24);
+                          ((Var *)&local_6e8,(hclVdbConstraintGeometry *)&local_710,__formal);
                 hVar9.m_stringAndFlag = local_6e8.m_type.m_stringAndFlag;
                 local_708 = (void *)local_6e8._0_8_;
                 local_700 = (Type *)local_6e8.m_name.m_stringAndFlag;
@@ -3199,7 +3200,7 @@ hclVolumeConstraintViewerEx::addOrRemoveObjectHandler<1>
                 local_3d8 = &local_720;
                 local_3d0 = &local_718;
                 (**(code **)(*plVar20 + 8))
-                          (plVar20,hVar25,&local_3d8,hclVolumeConstraintViewer::s_tag);
+                          (plVar20,hVar24,&local_3d8,hclVolumeConstraintViewer::s_tag);
                 if (local_727 != (UnusedType)0x0) {
                   hkReflect::Detail::Impl::removeReference
                             ((Impl *)((ulonglong)hVar9.m_stringAndFlag & 0xfffffffffffffffe));
@@ -3208,26 +3209,26 @@ hclVolumeConstraintViewerEx::addOrRemoveObjectHandler<1>
                   hkReflect::Detail::Impl::removeReference
                             ((Impl *)((ulonglong)hVar8.m_stringAndFlag & 0xfffffffffffffffe));
                 }
-                hVar25 = (hkPackInt<14>)((longlong)hVar25 + 1);
+                hVar24 = (hkPackInt<14>)((longlong)hVar24 + 1);
                 local_718 = (hkPackInt<14>)((longlong)local_718 + 1);
                 local_6a0 = (hkPackInt<14>)((longlong)local_6a0 + 0x10);
                 lVar22 = lVar22 + 1;
               } while (lVar22 < 0x10);
               local_6c0 = (hkPackInt<14>)((longlong)local_6c0 + 0x160);
-              UVar26 = local_728;
-              UVar29 = local_728;
-              local_6f0 = hVar25;
+              __formal_00 = local_728;
+              __formal_02 = local_728;
+              local_6f0 = hVar24;
             } while (local_6c0 != local_690);
           }
           hVar23 = local_6b0;
-          puVar27 = (undefined8 *)local_6c8[2]._padding_;
-          puVar21 = puVar27 + (longlong)(int)local_6c8[2]._padding_ * 4;
-          hVar25 = local_6f0;
-          for (; puVar27 != puVar21; puVar27 = puVar27 + 4) {
-            local_318.m128_u64[0] = *puVar27;
-            local_318.m128_u64[1] = puVar27[1];
-            uStack_308 = (char *)puVar27[2];
-            uStack_300 = puVar27[3];
+          puVar25 = (undefined8 *)local_6c8[2]._padding_;
+          puVar21 = puVar25 + (longlong)(int)local_6c8[2]._padding_ * 4;
+          hVar24 = local_6f0;
+          for (; puVar25 != puVar21; puVar25 = puVar25 + 4) {
+            local_318.m128_u64[0] = *puVar25;
+            local_318.m128_u64[1] = puVar25[1];
+            uStack_308 = (char *)puVar25[2];
+            uStack_300 = puVar25[3];
             hkReflect::Var::Var<hclVolumeConstraintMx::ApplySingleData>
                       ((Var *)&local_6e8,(ApplySingleData *)&local_318,local_724[0]);
             hVar8.m_stringAndFlag = local_6e8.m_type.m_stringAndFlag;
@@ -3245,7 +3246,7 @@ hclVolumeConstraintViewerEx::addOrRemoveObjectHandler<1>
             local_3b8 = &local_720;
             local_3b0 = &local_718;
             local_738 = hclVolumeConstraintViewer::s_tag;
-            local_720 = hVar25;
+            local_720 = hVar24;
             (**(code **)(*(longlong *)(*(longlong *)&this->field_0x38 + 0x20) + 0x10))
                       (*(longlong *)&this->field_0x38 + 0x20,&local_3b8,&local_3c8,3);
             if (((ulonglong)local_6f8 & 1) != 0) {
@@ -3255,7 +3256,7 @@ hclVolumeConstraintViewerEx::addOrRemoveObjectHandler<1>
             local_3a8 = &local_720;
             plVar20 = (longlong *)(*(longlong *)&this->field_0x38 + 0x28);
             local_3a0 = &local_718;
-            local_720 = hVar25;
+            local_720 = hVar24;
             (**(code **)(*plVar20 + 8))(plVar20,hVar23,&local_3a8,hclVolumeConstraintViewer::s_tag);
             local_710 = (hkPackInt<14>)((ulonglong)local_710 & 0xffffffff00000000);
             hkReflect::Var::Var<hclVdbConstraintGeometry>
@@ -3286,7 +3287,7 @@ hclVolumeConstraintViewerEx::addOrRemoveObjectHandler<1>
             local_720 = local_718;
             local_378 = &local_720;
             local_370 = &local_718;
-            (**(code **)(*plVar20 + 8))(plVar20,hVar25,&local_378,hclVolumeConstraintViewer::s_tag);
+            (**(code **)(*plVar20 + 8))(plVar20,hVar24,&local_378,hclVolumeConstraintViewer::s_tag);
             if (local_727 != (UnusedType)0x0) {
               hkReflect::Detail::Impl::removeReference
                         ((Impl *)((ulonglong)hVar9.m_stringAndFlag & 0xfffffffffffffffe));
@@ -3296,15 +3297,15 @@ hclVolumeConstraintViewerEx::addOrRemoveObjectHandler<1>
                         ((Impl *)((ulonglong)hVar8.m_stringAndFlag & 0xfffffffffffffffe));
             }
             local_718 = (hkPackInt<14>)((longlong)local_718 + 1);
-            hVar25 = (hkPackInt<14>)((longlong)hVar25 + 1);
-            UVar24 = local_728;
-            UVar26 = local_728;
-            UVar29 = local_728;
-            UVar28 = local_728;
+            hVar24 = (hkPackInt<14>)((longlong)hVar24 + 1);
+            __formal = local_728;
+            __formal_00 = local_728;
+            __formal_02 = local_728;
+            __formal_01 = local_728;
           }
         }
         local_650 = local_650 + 1;
-        hVar25 = local_628;
+        hVar24 = local_628;
         hVar23 = local_620;
       } while (local_650 != local_630);
     }
@@ -3317,7 +3318,7 @@ hclVolumeConstraintViewerEx::addOrRemoveObjectHandler<1>
 
 void __thiscall
 hclVolumeConstraintViewerEx::addOrRemoveObjectHandler<0>
-          (hclVolumeConstraintViewerEx *this,WorldId param_1,hclSimClothInstance *param_2)
+          (hclVolumeConstraintViewerEx *this,WorldId worldId,hclSimClothInstance *simCloth)
 
 {
   hclVolumeConstraintViewerEx *phVar1;
@@ -3428,14 +3429,14 @@ hclVolumeConstraintViewerEx::addOrRemoveObjectHandler<0>
   hkPackInt<14> *local_40;
   
   local_2d0 = (hkPackInt<14>)0x0;
-  local_2d8 = (hkPackInt<14>)param_2;
+  local_2d8 = (hkPackInt<14>)simCloth;
   local_2b8 = this;
   puVar4 = hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
            getWithDefault((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
                            *)&this->field_0x68,(ulong64 *)&local_2d8,(ulong64 *)&local_2d0);
   plVar8 = (longlong *)*puVar4;
   if ((plVar8 != (longlong *)0x0) && ((int)plVar8[1] != 0)) {
-    uVar3 = hclViewer::getSimClothId((hclViewer *)this,param_2);
+    uVar3 = hclViewer::getSimClothId((hclViewer *)this,simCloth);
     local_2e8 = uVar3;
     bVar2 = hkServerObjectSerializer::getOrCreateTypeStreamId
                       (*(hkServerObjectSerializer **)(*(longlong *)&this->field_0x38 + 0x38),
@@ -3905,16 +3906,16 @@ void __thiscall hclVolumeConstraintViewerEx::reAddGeometry(hclVolumeConstraintVi
   undefined8 *puVar1;
   int iVar2;
   longlong lVar3;
-  hclClothInstance *phVar4;
-  bool bVar5;
-  longlong *plVar6;
-  ulonglong uVar7;
+  hclClothInstance *cloth;
+  bool bVar4;
+  longlong *plVar5;
+  ulonglong uVar6;
+  longlong lVar7;
   longlong lVar8;
-  longlong lVar9;
+  ulonglong uVar9;
   ulonglong uVar10;
-  ulonglong uVar11;
-  undefined8 *puVar12;
-  int *piVar13;
+  undefined8 *puVar11;
+  int *piVar12;
   int local_res10;
   
   lpCriticalSection = &this->field_0x78;
@@ -3922,8 +3923,8 @@ void __thiscall hclVolumeConstraintViewerEx::reAddGeometry(hclVolumeConstraintVi
   lVar3 = *(longlong *)&this->field_0x58;
   local_res10 = 0;
   if (0 < *(int *)(lVar3 + 400)) {
-    lVar9 = *(longlong *)(lVar3 + 0x188);
-    while (*(longlong *)(lVar9 + (longlong)local_res10 * 8) == 0) {
+    lVar8 = *(longlong *)(lVar3 + 0x188);
+    while (*(longlong *)(lVar8 + (longlong)local_res10 * 8) == 0) {
       local_res10 = local_res10 + 1;
       if (*(int *)(lVar3 + 400) <= local_res10) {
                     /* WARNING: Could not recover jumptable at 0x000142d6e706. Too many branches */
@@ -3934,55 +3935,55 @@ void __thiscall hclVolumeConstraintViewerEx::reAddGeometry(hclVolumeConstraintVi
     }
     if (local_res10 != -1) {
       do {
-        lVar8 = 0;
-        lVar9 = *(longlong *)(lVar9 + (longlong)local_res10 * 8);
+        lVar7 = 0;
+        lVar8 = *(longlong *)(lVar8 + (longlong)local_res10 * 8);
         iVar2 = *(int *)(*(longlong *)&this->field_0x58 + 400);
         if (0 < iVar2) {
-          plVar6 = *(longlong **)(*(longlong *)&this->field_0x58 + 0x188);
+          plVar5 = *(longlong **)(*(longlong *)&this->field_0x58 + 0x188);
           do {
-            if (*plVar6 == lVar9) break;
-            lVar8 = lVar8 + 1;
-            plVar6 = plVar6 + 1;
-          } while (lVar8 < iVar2);
+            if (*plVar5 == lVar8) break;
+            lVar7 = lVar7 + 1;
+            plVar5 = plVar5 + 1;
+          } while (lVar7 < iVar2);
         }
-        puVar12 = *(undefined8 **)(lVar9 + 0x18);
-        puVar1 = puVar12 + *(int *)(lVar9 + 0x20);
-        for (; puVar12 != puVar1; puVar12 = puVar12 + 1) {
-          uVar10 = 0;
-          phVar4 = (hclClothInstance *)*puVar12;
-          if (((((phVar4->m_update).m_bool != '\0') && (phVar4->m_viewersEnabled != false)) &&
-              (bVar5 = hclSimClothUtils::usesConstraint
-                                 (phVar4->m_clothData,HCL_CONSTRAINTSET_VOLUME,true), bVar5)) &&
-             (removeCloth(this,phVar4), *(int *)&(phVar4->m_simClothInstances).field_0x8 != 0)) {
-            lVar9 = *(longlong *)
-                     (*(longlong *)&phVar4->m_clothData->m_clothStateDatas +
-                     (longlong)(int)phVar4->m_currentState * 8);
-            piVar13 = *(int **)(lVar9 + 0x50);
-            uVar7 = (ulonglong)*(int *)(lVar9 + 0x58);
-            uVar11 = uVar7 & 0x3fffffffffffffff;
-            if (piVar13 + uVar7 < piVar13) {
-              uVar11 = uVar10;
+        puVar11 = *(undefined8 **)(lVar8 + 0x18);
+        puVar1 = puVar11 + *(int *)(lVar8 + 0x20);
+        for (; puVar11 != puVar1; puVar11 = puVar11 + 1) {
+          uVar9 = 0;
+          cloth = (hclClothInstance *)*puVar11;
+          if (((((cloth->m_update).m_bool != '\0') && (cloth->m_viewersEnabled != false)) &&
+              (bVar4 = hclSimClothUtils::usesConstraint
+                                 (cloth->m_clothData,HCL_CONSTRAINTSET_VOLUME,true), bVar4)) &&
+             (removeCloth(this,cloth), *(int *)&(cloth->m_simClothInstances).field_0x8 != 0)) {
+            lVar8 = *(longlong *)
+                     (*(longlong *)&cloth->m_clothData->m_clothStateDatas +
+                     (longlong)(int)cloth->m_currentState * 8);
+            piVar12 = *(int **)(lVar8 + 0x50);
+            uVar6 = (ulonglong)*(int *)(lVar8 + 0x58);
+            uVar10 = uVar6 & 0x3fffffffffffffff;
+            if (piVar12 + uVar6 < piVar12) {
+              uVar10 = uVar9;
             }
-            if (uVar11 != 0) {
+            if (uVar10 != 0) {
               do {
-                iVar2 = *piVar13;
-                bVar5 = hclSimClothUtils::isSimClothSimulated
-                                  (phVar4->m_clothData,phVar4->m_currentState,iVar2);
-                if (bVar5) {
+                iVar2 = *piVar12;
+                bVar4 = hclSimClothUtils::isSimClothSimulated
+                                  (cloth->m_clothData,cloth->m_currentState,iVar2);
+                if (bVar4) {
                   addSimCloth(this,*(hclSimClothInstance **)
-                                    (*(longlong *)&phVar4->m_simClothInstances + (longlong)iVar2 * 8
-                                    ));
+                                    (*(longlong *)&cloth->m_simClothInstances + (longlong)iVar2 * 8)
+                             );
                 }
-                piVar13 = piVar13 + 1;
-                uVar10 = uVar10 + 1;
-              } while (uVar10 != uVar11);
+                piVar12 = piVar12 + 1;
+                uVar9 = uVar9 + 1;
+              } while (uVar9 != uVar10);
             }
           }
         }
         local_res10 = local_res10 + 1;
         if (*(int *)(lVar3 + 400) <= local_res10) break;
-        lVar9 = *(longlong *)(lVar3 + 0x188);
-        while (*(longlong *)(lVar9 + (longlong)local_res10 * 8) == 0) {
+        lVar8 = *(longlong *)(lVar3 + 0x188);
+        while (*(longlong *)(lVar8 + (longlong)local_res10 * 8) == 0) {
           local_res10 = local_res10 + 1;
           if (*(int *)(lVar3 + 400) <= local_res10) goto LAB_142d6e929;
         }
@@ -4002,59 +4003,59 @@ LAB_142d6e929:
 
 void __thiscall
 hclVolumeConstraintViewerEx::applyOptions
-          (hclVolumeConstraintViewerEx *this,Options param_1,Options param_2)
+          (hclVolumeConstraintViewerEx *this,Options oldOptions,Options newOptions)
 
 {
   longlong *plVar1;
-  int iVar2;
+  int simClothDataIndex;
+  longlong lVar2;
+  hclClothInstance *cloth;
   longlong lVar3;
-  hclClothInstance *phVar4;
-  longlong lVar5;
-  bool bVar6;
-  int iVar7;
-  ulonglong uVar8;
-  ulonglong uVar9;
-  longlong lVar10;
-  undefined8 *puVar11;
-  int *piVar12;
-  ulonglong uVar13;
-  longlong *plVar14;
+  bool bVar4;
+  int iVar5;
+  ulonglong uVar6;
+  ulonglong uVar7;
+  longlong lVar8;
+  undefined8 *puVar9;
+  int *piVar10;
+  ulonglong uVar11;
+  longlong *plVar12;
   bool bStackX_11;
   bool bStackX_19;
   
   EnterCriticalSection((LPCRITICAL_SECTION)&this->field_0x78);
-  bStackX_19 = param_2.m_showInfluenceParticles;
-  bStackX_11 = param_1.m_showInfluenceParticles;
+  bStackX_19 = newOptions.m_showInfluenceParticles;
+  bStackX_11 = oldOptions.m_showInfluenceParticles;
   if ((bStackX_11 != bStackX_19) ||
-     (param_1.m_showAffectedParticles != param_2.m_showAffectedParticles)) {
-    iVar7 = 0;
-    this->field_0xa0 = param_1.m_showAffectedParticles;
-    this->field_0xa1 = param_1.m_showInfluenceParticles;
-    lVar3 = *(longlong *)&this->field_0x58;
-    if (0 < *(int *)(lVar3 + 400)) {
-      lVar10 = *(longlong *)(lVar3 + 0x188);
+     (oldOptions.m_showAffectedParticles != newOptions.m_showAffectedParticles)) {
+    iVar5 = 0;
+    this->field_0xa0 = oldOptions.m_showAffectedParticles;
+    this->field_0xa1 = oldOptions.m_showInfluenceParticles;
+    lVar2 = *(longlong *)&this->field_0x58;
+    if (0 < *(int *)(lVar2 + 400)) {
+      lVar8 = *(longlong *)(lVar2 + 0x188);
       do {
-        if (*(longlong *)(lVar10 + (longlong)iVar7 * 8) != 0) {
-          if (iVar7 != -1) goto LAB_142d6daac;
+        if (*(longlong *)(lVar8 + (longlong)iVar5 * 8) != 0) {
+          if (iVar5 != -1) goto LAB_142d6daac;
           break;
         }
-        iVar7 = iVar7 + 1;
-      } while (iVar7 < *(int *)(lVar3 + 400));
+        iVar5 = iVar5 + 1;
+      } while (iVar5 < *(int *)(lVar2 + 400));
     }
 LAB_142d6db3e:
-    iVar7 = 0;
-    lVar3 = *(longlong *)&this->field_0x58;
-    this->field_0xa0 = param_2.m_showAffectedParticles;
-    this->field_0xa1 = param_2.m_showInfluenceParticles;
-    if (0 < *(int *)(lVar3 + 400)) {
-      lVar10 = *(longlong *)(lVar3 + 0x188);
+    iVar5 = 0;
+    lVar2 = *(longlong *)&this->field_0x58;
+    this->field_0xa0 = newOptions.m_showAffectedParticles;
+    this->field_0xa1 = newOptions.m_showInfluenceParticles;
+    if (0 < *(int *)(lVar2 + 400)) {
+      lVar8 = *(longlong *)(lVar2 + 0x188);
       do {
-        if (*(longlong *)(lVar10 + (longlong)iVar7 * 8) != 0) {
-          if (iVar7 != -1) goto LAB_142d6dba4;
+        if (*(longlong *)(lVar8 + (longlong)iVar5 * 8) != 0) {
+          if (iVar5 != -1) goto LAB_142d6dba4;
           break;
         }
-        iVar7 = iVar7 + 1;
-      } while (iVar7 < *(int *)(lVar3 + 400));
+        iVar5 = iVar5 + 1;
+      } while (iVar5 < *(int *)(lVar2 + 400));
     }
   }
 LAB_142d6dcda:
@@ -4063,74 +4064,75 @@ LAB_142d6dcda:
   LeaveCriticalSection((LPCRITICAL_SECTION)&this->field_0x78);
   return;
 LAB_142d6daac:
-  uVar9 = 0;
-  lVar10 = *(longlong *)(lVar10 + (longlong)iVar7 * 8);
-  uVar8 = (ulonglong)*(int *)(lVar10 + 0x20);
-  puVar11 = *(undefined8 **)(lVar10 + 0x18);
-  uVar13 = uVar8 & 0x1fffffffffffffff;
-  if (puVar11 + uVar8 < puVar11) {
-    uVar13 = uVar9;
+  uVar7 = 0;
+  lVar8 = *(longlong *)(lVar8 + (longlong)iVar5 * 8);
+  uVar6 = (ulonglong)*(int *)(lVar8 + 0x20);
+  puVar9 = *(undefined8 **)(lVar8 + 0x18);
+  uVar11 = uVar6 & 0x1fffffffffffffff;
+  if (puVar9 + uVar6 < puVar9) {
+    uVar11 = uVar7;
   }
-  if (uVar13 != 0) {
+  if (uVar11 != 0) {
     do {
-      phVar4 = (hclClothInstance *)*puVar11;
-      if (((phVar4->m_update).m_bool != '\0') && (phVar4->m_viewersEnabled != false)) {
-        removeCloth(this,phVar4);
+      cloth = (hclClothInstance *)*puVar9;
+      if (((cloth->m_update).m_bool != '\0') && (cloth->m_viewersEnabled != false)) {
+        removeCloth(this,cloth);
       }
-      puVar11 = puVar11 + 1;
-      uVar9 = uVar9 + 1;
-    } while (uVar9 != uVar13);
+      puVar9 = puVar9 + 1;
+      uVar7 = uVar7 + 1;
+    } while (uVar7 != uVar11);
   }
-  iVar7 = iVar7 + 1;
-  if (*(int *)(lVar3 + 400) <= iVar7) goto LAB_142d6db3e;
-  lVar10 = *(longlong *)(lVar3 + 0x188);
-  while (*(longlong *)(lVar10 + (longlong)iVar7 * 8) == 0) {
-    iVar7 = iVar7 + 1;
-    if (*(int *)(lVar3 + 400) <= iVar7) goto LAB_142d6db3e;
+  iVar5 = iVar5 + 1;
+  if (*(int *)(lVar2 + 400) <= iVar5) goto LAB_142d6db3e;
+  lVar8 = *(longlong *)(lVar2 + 0x188);
+  while (*(longlong *)(lVar8 + (longlong)iVar5 * 8) == 0) {
+    iVar5 = iVar5 + 1;
+    if (*(int *)(lVar2 + 400) <= iVar5) goto LAB_142d6db3e;
   }
-  if (iVar7 == -1) goto LAB_142d6db3e;
+  if (iVar5 == -1) goto LAB_142d6db3e;
   goto LAB_142d6daac;
 LAB_142d6dba4:
-  lVar10 = *(longlong *)(lVar10 + (longlong)iVar7 * 8);
-  plVar14 = *(longlong **)(lVar10 + 0x18);
-  plVar1 = plVar14 + *(int *)(lVar10 + 0x20);
-  for (; plVar14 != plVar1; plVar14 = plVar14 + 1) {
-    uVar13 = 0;
-    lVar10 = *plVar14;
-    if (((*(char *)(lVar10 + 0x130) != '\0') && (*(char *)(lVar10 + 0x138) != '\0')) &&
-       (*(int *)(lVar10 + 0x48) != 0)) {
-      lVar5 = *(longlong *)
-               (*(longlong *)(*(longlong *)(lVar10 + 0x18) + 0x60) +
-               (longlong)*(int *)(lVar10 + 0x134) * 8);
-      piVar12 = *(int **)(lVar5 + 0x50);
-      uVar9 = (ulonglong)*(int *)(lVar5 + 0x58);
-      uVar8 = uVar9 & 0x3fffffffffffffff;
-      if (piVar12 + uVar9 < piVar12) {
-        uVar8 = uVar13;
+  lVar8 = *(longlong *)(lVar8 + (longlong)iVar5 * 8);
+  plVar12 = *(longlong **)(lVar8 + 0x18);
+  plVar1 = plVar12 + *(int *)(lVar8 + 0x20);
+  for (; plVar12 != plVar1; plVar12 = plVar12 + 1) {
+    uVar11 = 0;
+    lVar8 = *plVar12;
+    if (((*(char *)(lVar8 + 0x130) != '\0') && (*(char *)(lVar8 + 0x138) != '\0')) &&
+       (*(int *)(lVar8 + 0x48) != 0)) {
+      lVar3 = *(longlong *)
+               (*(longlong *)(*(longlong *)(lVar8 + 0x18) + 0x60) +
+               (longlong)*(int *)(lVar8 + 0x134) * 8);
+      piVar10 = *(int **)(lVar3 + 0x50);
+      uVar7 = (ulonglong)*(int *)(lVar3 + 0x58);
+      uVar6 = uVar7 & 0x3fffffffffffffff;
+      if (piVar10 + uVar7 < piVar10) {
+        uVar6 = uVar11;
       }
-      if (uVar8 != 0) {
+      if (uVar6 != 0) {
         do {
-          iVar2 = *piVar12;
-          bVar6 = hclSimClothUtils::isSimClothSimulated
-                            (*(hclClothData **)(lVar10 + 0x18),*(uint *)(lVar10 + 0x134),iVar2);
-          if (bVar6) {
+          simClothDataIndex = *piVar10;
+          bVar4 = hclSimClothUtils::isSimClothSimulated
+                            (*(hclClothData **)(lVar8 + 0x18),*(uint *)(lVar8 + 0x134),
+                             simClothDataIndex);
+          if (bVar4) {
             addSimCloth(this,*(hclSimClothInstance **)
-                              (*(longlong *)(lVar10 + 0x40) + (longlong)iVar2 * 8));
+                              (*(longlong *)(lVar8 + 0x40) + (longlong)simClothDataIndex * 8));
           }
-          piVar12 = piVar12 + 1;
-          uVar13 = uVar13 + 1;
-        } while (uVar13 != uVar8);
+          piVar10 = piVar10 + 1;
+          uVar11 = uVar11 + 1;
+        } while (uVar11 != uVar6);
       }
     }
   }
-  iVar7 = iVar7 + 1;
-  if (*(int *)(lVar3 + 400) <= iVar7) goto LAB_142d6dcda;
-  lVar10 = *(longlong *)(lVar3 + 0x188);
-  while (*(longlong *)(lVar10 + (longlong)iVar7 * 8) == 0) {
-    iVar7 = iVar7 + 1;
-    if (*(int *)(lVar3 + 400) <= iVar7) goto LAB_142d6dcda;
+  iVar5 = iVar5 + 1;
+  if (*(int *)(lVar2 + 400) <= iVar5) goto LAB_142d6dcda;
+  lVar8 = *(longlong *)(lVar2 + 0x188);
+  while (*(longlong *)(lVar8 + (longlong)iVar5 * 8) == 0) {
+    iVar5 = iVar5 + 1;
+    if (*(int *)(lVar2 + 400) <= iVar5) goto LAB_142d6dcda;
   }
-  if (iVar7 == -1) goto LAB_142d6dcda;
+  if (iVar5 == -1) goto LAB_142d6dcda;
   goto LAB_142d6dba4;
 }
 
@@ -4140,10 +4142,10 @@ LAB_142d6dba4:
 hclVolumeConstraintViewer * __thiscall
 hclVolumeConstraintViewer::hclVolumeConstraintViewer
           (hclVolumeConstraintViewer *this,
-          hkArray<hkProcessContext_*,hkContainerHeapAllocator> *param_1,Options *param_2)
+          hkArray<hkProcessContext_*,hkContainerHeapAllocator> *contexts,Options *options)
 
 {
-  hclViewer::hclViewer((hclViewer *)this,param_1);
+  hclViewer::hclViewer((hclViewer *)this,contexts);
   this->_padding_ = (longlong)vftable_for_hkReferencedObject_;
   this->_padding_ = (longlong)vftable_for_hkProcess_;
   *(undefined8 *)&(this->m_instanceToConstraintsMap).m_map = 0;
@@ -4152,8 +4154,8 @@ hclVolumeConstraintViewer::hclVolumeConstraintViewer
   hkCriticalSection::hkCriticalSection(&this->m_criticalSection,1);
   (this->m_options).m_showAffectedParticles = true;
   (this->m_options).m_showInfluenceParticles = true;
-  if (param_2 != (Options *)0x0) {
-    this->m_options = *param_2;
+  if (options != (Options *)0x0) {
+    this->m_options = *options;
   }
   return this;
 }
@@ -4165,16 +4167,16 @@ void __thiscall
 hclVolumeConstraintViewer::~hclVolumeConstraintViewer(hclVolumeConstraintViewer *this)
 
 {
-  hkMemoryAllocator *phVar1;
+  hkMemoryAllocator *alloc;
   
   this->_padding_ = (longlong)vftable_for_hkReferencedObject_;
   this->_padding_ = (longlong)vftable_for_hkProcess_;
   hclViewer::deinit((hclViewer *)this);
   hkCriticalSection::~hkCriticalSection((LPCRITICAL_SECTION)&this->m_criticalSection);
-  phVar1 = hkMemHeapAllocator();
+  alloc = hkMemHeapAllocator();
   hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
   clearAndDeallocate((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
-                      *)&this->m_instanceToConstraintsMap,phVar1);
+                      *)&this->m_instanceToConstraintsMap,alloc);
   hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
   ~hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
             ((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_> *)
@@ -4187,7 +4189,7 @@ hclVolumeConstraintViewer::~hclVolumeConstraintViewer(hclVolumeConstraintViewer 
 // 142D6FB00  worldAddedCallback  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/utilities/viewers/simcloth/constraints/volume/hclvolumeconstraintviewer.cpp:758)
 
 void __thiscall
-hclVolumeConstraintViewer::worldAddedCallback(hclVolumeConstraintViewer *this,hclWorld *param_1)
+hclVolumeConstraintViewer::worldAddedCallback(hclVolumeConstraintViewer *this,hclWorld *world)
 
 {
   ulonglong uVar1;
@@ -4197,9 +4199,9 @@ hclVolumeConstraintViewer::worldAddedCallback(hclVolumeConstraintViewer *this,hc
   code *local_28;
   undefined8 uStack_20;
   
-  if (param_1 != (hclWorld *)0x0) {
-    uVar1 = (ulonglong)*(int *)&(param_1->m_clothInstances).field_0x8;
-    puVar2 = *(undefined8 **)&param_1->m_clothInstances;
+  if (world != (hclWorld *)0x0) {
+    uVar1 = (ulonglong)*(int *)&(world->m_clothInstances).field_0x8;
+    puVar2 = *(undefined8 **)&world->m_clothInstances;
     uVar3 = 0;
     uVar4 = uVar1 & 0x1fffffffffffffff;
     if (puVar2 + uVar1 < puVar2) {
@@ -4207,7 +4209,7 @@ hclVolumeConstraintViewer::worldAddedCallback(hclVolumeConstraintViewer *this,hc
     }
     if (uVar4 != 0) {
       do {
-        onClothAdded(this,param_1,(hclClothInstance *)*puVar2);
+        onClothAdded(this,world,(hclClothInstance *)*puVar2);
         uVar3 = uVar3 + 1;
         puVar2 = puVar2 + 1;
       } while (uVar3 != uVar4);
@@ -4216,14 +4218,14 @@ hclVolumeConstraintViewer::worldAddedCallback(hclVolumeConstraintViewer *this,hc
     local_28 = onClothAdded;
     hkSignal2<hclWorld_*,hclClothInstance_*>::
     subscribe<hclVolumeConstraintViewer,void_(__cdecl_hclVolumeConstraintViewer::*)(hclWorld_*,hclClothInstance_*)>
-              ((hkSignal2<hclWorld_*,hclClothInstance_*> *)&param_1->m_signals,this,
+              ((hkSignal2<hclWorld_*,hclClothInstance_*> *)&world->m_signals,this,
                (pmf_c5147794 *)&local_28,(char *)0x0);
     uStack_20 = (ulonglong)uStack_20._4_4_ << 0x20;
     local_28 = onClothRemoved;
     hkSignal2<hclWorld_*,hclClothInstance_*>::
     subscribe<hclVolumeConstraintViewer,void_(__cdecl_hclVolumeConstraintViewer::*)(hclWorld_*,hclClothInstance_*)>
-              ((hkSignal2<hclWorld_*,hclClothInstance_*> *)&(param_1->m_signals).m_clothRemoved,this
-               ,(pmf_c5147794 *)&local_28,(char *)0x0);
+              ((hkSignal2<hclWorld_*,hclClothInstance_*> *)&(world->m_signals).m_clothRemoved,this,
+               (pmf_c5147794 *)&local_28,(char *)0x0);
   }
   return;
 }
@@ -4232,7 +4234,7 @@ hclVolumeConstraintViewer::worldAddedCallback(hclVolumeConstraintViewer *this,hc
 // 142D6FC30  worldRemovedCallback  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/utilities/viewers/simcloth/constraints/volume/hclvolumeconstraintviewer.cpp:775)
 
 void __thiscall
-hclVolumeConstraintViewer::worldRemovedCallback(hclVolumeConstraintViewer *this,hclWorld *param_1)
+hclVolumeConstraintViewer::worldRemovedCallback(hclVolumeConstraintViewer *this,hclWorld *world)
 
 {
   ulonglong uVar1;
@@ -4240,19 +4242,19 @@ hclVolumeConstraintViewer::worldRemovedCallback(hclVolumeConstraintViewer *this,
   ulonglong uVar3;
   ulonglong uVar4;
   
-  if (param_1 != (hclWorld *)0x0) {
-    hkSignal::unsubscribeAll((hkSignal *)&(param_1->m_signals).m_clothRemoved,this);
-    hkSignal::unsubscribeAll((hkSignal *)&param_1->m_signals,this);
-    uVar1 = (ulonglong)*(int *)&(param_1->m_clothInstances).field_0x8;
+  if (world != (hclWorld *)0x0) {
+    hkSignal::unsubscribeAll((hkSignal *)&(world->m_signals).m_clothRemoved,this);
+    hkSignal::unsubscribeAll((hkSignal *)&world->m_signals,this);
+    uVar1 = (ulonglong)*(int *)&(world->m_clothInstances).field_0x8;
     uVar3 = 0;
-    puVar2 = *(undefined8 **)&param_1->m_clothInstances;
+    puVar2 = *(undefined8 **)&world->m_clothInstances;
     uVar4 = uVar1 & 0x1fffffffffffffff;
     if (puVar2 + uVar1 < puVar2) {
       uVar4 = uVar3;
     }
     if (uVar4 != 0) {
       do {
-        onClothRemoved(this,param_1,(hclClothInstance *)*puVar2);
+        onClothRemoved(this,world,(hclClothInstance *)*puVar2);
         uVar3 = uVar3 + 1;
         puVar2 = puVar2 + 1;
       } while (uVar3 != uVar4);
@@ -4268,51 +4270,51 @@ hclVolumeConstraintViewer::worldRemovedCallback(hclVolumeConstraintViewer *this,
 
 void __thiscall
 hclVolumeConstraintViewer::onClothAdded
-          (hclVolumeConstraintViewer *this,hclWorld *param_1,hclClothInstance *param_2)
+          (hclVolumeConstraintViewer *this,hclWorld *world,hclClothInstance *cloth)
 
 {
   bool bVar1;
   code *local_18;
   undefined8 uStack_10;
   
-  if ((*(int *)&(param_2->m_simClothInstances).field_0x8 != 0) &&
-     (bVar1 = hclSimClothUtils::usesConstraint(param_2->m_clothData,HCL_CONSTRAINTSET_VOLUME,true),
+  if ((*(int *)&(cloth->m_simClothInstances).field_0x8 != 0) &&
+     (bVar1 = hclSimClothUtils::usesConstraint(cloth->m_clothData,HCL_CONSTRAINTSET_VOLUME,true),
      bVar1)) {
     uStack_10._0_4_ = 0;
     local_18 = onPostSimulate;
     hkSignal2<hclSimClothInstance_*,float>::
     subscribe<hclVolumeConstraintViewer,void_(__cdecl_hclVolumeConstraintViewer::*)(hclSimClothInstance_*,float)>
-              ((hkSignal2<hclSimClothInstance_*,float> *)&(param_2->m_signals).m_postSimulate,this,
+              ((hkSignal2<hclSimClothInstance_*,float> *)&(cloth->m_signals).m_postSimulate,this,
                (pmf_4f0bb143 *)&local_18,(char *)0x0);
     uStack_10._0_4_ = 0;
     local_18 = onStateChanged;
     hkSignal2<hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&>::
     subscribe<hclVolumeConstraintViewer,void_(__cdecl_hclVolumeConstraintViewer::*)(hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&)>
               ((hkSignal2<hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&> *)
-               &param_2->m_signals,this,(pmf_1604bdd8 *)&local_18,(char *)0x0);
+               &cloth->m_signals,this,(pmf_1604bdd8 *)&local_18,(char *)0x0);
     uStack_10._0_4_ = 0;
     local_18 = onEnableUpdateChanged;
     hkSignal2<hclClothInstance_*,bool>::
     subscribe<hclVolumeConstraintViewer,void_(__cdecl_hclVolumeConstraintViewer::*)(hclClothInstance_*,bool)>
-              ((hkSignal2<hclClothInstance_*,bool> *)&(param_2->m_signals).m_enableUpdateChanged,
-               this,(pmf_114e1d27 *)&local_18,(char *)0x0);
+              ((hkSignal2<hclClothInstance_*,bool> *)&(cloth->m_signals).m_enableUpdateChanged,this,
+               (pmf_114e1d27 *)&local_18,(char *)0x0);
     uStack_10._0_4_ = 0;
     local_18 = onSimulateOpInstanceDataChangedSignal;
     hkSignal3<hclClothInstance_*,hclSimulateOperatorInstanceData_const_*,hclClothInstanceSignals::SimulateOpInstanceDataChangedInfo_const_&>
     ::
     subscribe<hclVolumeConstraintViewer,void_(__cdecl_hclVolumeConstraintViewer::*)(hclClothInstance_*,hclSimulateOperatorInstanceData_const_*,hclClothInstanceSignals::SimulateOpInstanceDataChangedInfo_const_&)>
               ((hkSignal3<hclClothInstance_*,hclSimulateOperatorInstanceData_const_*,hclClothInstanceSignals::SimulateOpInstanceDataChangedInfo_const_&>
-                *)&(param_2->m_signals).m_simulateOpInstanceDataChanged,this,
-               (pmf_575744f8 *)&local_18,(char *)0x0);
+                *)&(cloth->m_signals).m_simulateOpInstanceDataChanged,this,(pmf_575744f8 *)&local_18
+               ,(char *)0x0);
     uStack_10 = (ulonglong)uStack_10._4_4_ << 0x20;
     local_18 = onViewersEnabled;
     hkSignal2<hclClothInstance_*,bool>::
     subscribe<hclVolumeConstraintViewer,void_(__cdecl_hclVolumeConstraintViewer::*)(hclClothInstance_*,bool)>
-              ((hkSignal2<hclClothInstance_*,bool> *)&(param_2->m_signals).m_viewersEnabled,this,
+              ((hkSignal2<hclClothInstance_*,bool> *)&(cloth->m_signals).m_viewersEnabled,this,
                (pmf_114e1d27 *)&local_18,(char *)0x0);
-    if ((param_2->m_viewersEnabled != false) && ((param_2->m_update).m_bool != '\0')) {
+    if ((cloth->m_viewersEnabled != false) && ((cloth->m_update).m_bool != '\0')) {
       EnterCriticalSection((LPCRITICAL_SECTION)&this->m_criticalSection);
-      hclVolumeConstraintViewerEx::addCloth((hclVolumeConstraintViewerEx *)this,param_2);
+      hclVolumeConstraintViewerEx::addCloth((hclVolumeConstraintViewerEx *)this,cloth);
       LeaveCriticalSection((LPCRITICAL_SECTION)&this->m_criticalSection);
     }
   }
@@ -4326,23 +4328,23 @@ hclVolumeConstraintViewer::onClothAdded
 
 void __thiscall
 hclVolumeConstraintViewer::onClothRemoved
-          (hclVolumeConstraintViewer *this,hclWorld *param_1,hclClothInstance *param_2)
+          (hclVolumeConstraintViewer *this,hclWorld *world,hclClothInstance *cloth)
 
 {
   bool bVar1;
   
-  if (*(int *)&(param_2->m_simClothInstances).field_0x8 != 0) {
-    bVar1 = hclSimClothUtils::usesConstraint(param_2->m_clothData,HCL_CONSTRAINTSET_VOLUME,true);
+  if (*(int *)&(cloth->m_simClothInstances).field_0x8 != 0) {
+    bVar1 = hclSimClothUtils::usesConstraint(cloth->m_clothData,HCL_CONSTRAINTSET_VOLUME,true);
     if (bVar1) {
-      hkSignal::unsubscribeAll((hkSignal *)&(param_2->m_signals).m_postSimulate,this);
-      hkSignal::unsubscribeAll((hkSignal *)&param_2->m_signals,this);
-      hkSignal::unsubscribeAll((hkSignal *)&(param_2->m_signals).m_enableUpdateChanged,this);
-      hkSignal::unsubscribeAll
-                ((hkSignal *)&(param_2->m_signals).m_simulateOpInstanceDataChanged,this);
-      hkSignal::unsubscribeAll((hkSignal *)&(param_2->m_signals).m_viewersEnabled,this);
-      if ((param_2->m_viewersEnabled != false) && ((param_2->m_update).m_bool != '\0')) {
+      hkSignal::unsubscribeAll((hkSignal *)&(cloth->m_signals).m_postSimulate,this);
+      hkSignal::unsubscribeAll((hkSignal *)&cloth->m_signals,this);
+      hkSignal::unsubscribeAll((hkSignal *)&(cloth->m_signals).m_enableUpdateChanged,this);
+      hkSignal::unsubscribeAll((hkSignal *)&(cloth->m_signals).m_simulateOpInstanceDataChanged,this)
+      ;
+      hkSignal::unsubscribeAll((hkSignal *)&(cloth->m_signals).m_viewersEnabled,this);
+      if ((cloth->m_viewersEnabled != false) && ((cloth->m_update).m_bool != '\0')) {
         EnterCriticalSection((LPCRITICAL_SECTION)&this->m_criticalSection);
-        hclVolumeConstraintViewerEx::removeCloth((hclVolumeConstraintViewerEx *)this,param_2);
+        hclVolumeConstraintViewerEx::removeCloth((hclVolumeConstraintViewerEx *)this,cloth);
         LeaveCriticalSection((LPCRITICAL_SECTION)&this->m_criticalSection);
       }
     }
@@ -4355,7 +4357,7 @@ hclVolumeConstraintViewer::onClothRemoved
 
 void __thiscall
 hclVolumeConstraintViewer::onPostSimulate
-          (hclVolumeConstraintViewer *this,hclSimClothInstance *param_1,float param_2)
+          (hclVolumeConstraintViewer *this,hclSimClothInstance *simCloth,float timestep)
 
 {
   int iVar1;
@@ -4386,28 +4388,28 @@ hclVolumeConstraintViewer::onPostSimulate
   ulonglong uStack_60;
   LPCRITICAL_SECTION p_Stack_58;
   
-  if (param_1->m_clothInstance->m_viewersEnabled == false) {
+  if (simCloth->m_clothInstance->m_viewersEnabled == false) {
     return;
   }
-  if ((param_1->m_clothInstance->m_viewersEnabled != false) &&
-     ((param_1->m_clothInstance->m_update).m_bool != '\0')) {
+  if ((simCloth->m_clothInstance->m_viewersEnabled != false) &&
+     ((simCloth->m_clothInstance->m_update).m_bool != '\0')) {
     p_Stack_58 = (LPCRITICAL_SECTION)&this->m_criticalSection;
     EnterCriticalSection(p_Stack_58);
     uVar16 = 0;
     hStack_70 = (hkPackInt<14>)0x0;
-    phStack_68 = param_1;
+    phStack_68 = simCloth;
     puVar11 = hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
               getWithDefault((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
                               *)&this->m_instanceToConstraintsMap,(ulong64 *)&phStack_68,
                              (ulong64 *)&hStack_70);
     puVar2 = (ulonglong *)*puVar11;
     if ((puVar2 != (ulonglong *)0x0) && ((int)puVar2[1] != 0)) {
-      uVar9 = hclViewer::getSimClothId((hclViewer *)this,param_1);
+      uVar9 = hclViewer::getSimClothId((hclViewer *)this,simCloth);
       fVar20 = 1.0;
-      bVar7 = hkAabb::isValid(&param_1->m_particlesAabb);
+      bVar7 = hkAabb::isValid(&simCloth->m_particlesAabb);
       if (bVar7) {
-        auVar6 = vsubps_avx((undefined1  [16])(param_1->m_particlesAabb).m_max.m_quad,
-                            (undefined1  [16])(param_1->m_particlesAabb).m_min.m_quad);
+        auVar6 = vsubps_avx((undefined1  [16])(simCloth->m_particlesAabb).m_max.m_quad,
+                            (undefined1  [16])(simCloth->m_particlesAabb).m_min.m_quad);
         auVar19._0_8_ = auVar6._0_8_ & 0x7fffffff7fffffff;
         auVar19._8_4_ = auVar6._8_4_ & 0x7fffffff;
         auVar19._12_4_ = auVar6._12_4_ & 0x7fffffff;
@@ -4442,10 +4444,10 @@ hclVolumeConstraintViewer::onPostSimulate
                              (Type *)&hclVdbVolumeTransformDisplay::typeData);
           uVar12 = hkPack::Pack<unsigned___int64,hkPack::hkPackInt<14>,unsigned_char>
                              (&hStack_70,auStack_78);
-          iVar1 = *(int *)&(param_1->m_constraintInstanceDatas).field_0x8;
+          iVar1 = *(int *)&(simCloth->m_constraintInstanceDatas).field_0x8;
           lVar13 = 0;
           if (0 < iVar1) {
-            piVar14 = *(int **)&param_1->m_constraintInstanceDatas;
+            piVar14 = *(int **)&simCloth->m_constraintInstanceDatas;
             do {
               if (*piVar14 == *(int *)(lVar3 + 0x20)) break;
               lVar13 = lVar13 + 1;
@@ -4471,13 +4473,13 @@ hclVolumeConstraintViewer::onPostSimulate
 
 void __thiscall
 hclVolumeConstraintViewer::onStateChanged
-          (hclVolumeConstraintViewer *this,hclClothInstance *param_1,StateChangedInfo *param_2)
+          (hclVolumeConstraintViewer *this,hclClothInstance *cloth,StateChangedInfo *info)
 
 {
-  if (((param_1->m_update).m_bool != '\0') && (param_1->m_viewersEnabled != false)) {
+  if (((cloth->m_update).m_bool != '\0') && (cloth->m_viewersEnabled != false)) {
     EnterCriticalSection((LPCRITICAL_SECTION)&this->m_criticalSection);
-    hclVolumeConstraintViewerEx::removeCloth((hclVolumeConstraintViewerEx *)this,param_1);
-    hclVolumeConstraintViewerEx::addCloth((hclVolumeConstraintViewerEx *)this,param_1);
+    hclVolumeConstraintViewerEx::removeCloth((hclVolumeConstraintViewerEx *)this,cloth);
+    hclVolumeConstraintViewerEx::addCloth((hclVolumeConstraintViewerEx *)this,cloth);
     LeaveCriticalSection((LPCRITICAL_SECTION)&this->m_criticalSection);
   }
   return;
@@ -4488,16 +4490,16 @@ hclVolumeConstraintViewer::onStateChanged
 
 void __thiscall
 hclVolumeConstraintViewer::onEnableUpdateChanged
-          (hclVolumeConstraintViewer *this,hclClothInstance *param_1,bool param_2)
+          (hclVolumeConstraintViewer *this,hclClothInstance *cloth,bool update)
 
 {
-  if (param_1->m_viewersEnabled != false) {
+  if (cloth->m_viewersEnabled != false) {
     EnterCriticalSection((LPCRITICAL_SECTION)&this->m_criticalSection);
-    if (param_2) {
-      hclVolumeConstraintViewerEx::addCloth((hclVolumeConstraintViewerEx *)this,param_1);
+    if (update) {
+      hclVolumeConstraintViewerEx::addCloth((hclVolumeConstraintViewerEx *)this,cloth);
     }
     else {
-      hclVolumeConstraintViewerEx::removeCloth((hclVolumeConstraintViewerEx *)this,param_1);
+      hclVolumeConstraintViewerEx::removeCloth((hclVolumeConstraintViewerEx *)this,cloth);
     }
     LeaveCriticalSection((LPCRITICAL_SECTION)&this->m_criticalSection);
   }
@@ -4509,21 +4511,22 @@ hclVolumeConstraintViewer::onEnableUpdateChanged
 
 void __thiscall
 hclVolumeConstraintViewer::onSimulateOpInstanceDataChangedSignal
-          (hclVolumeConstraintViewer *this,hclClothInstance *param_1,
-          hclSimulateOperatorInstanceData *param_2,SimulateOpInstanceDataChangedInfo *param_3)
+          (hclVolumeConstraintViewer *this,hclClothInstance *cloth,
+          hclSimulateOperatorInstanceData *simOpInstanceData,SimulateOpInstanceDataChangedInfo *info
+          )
 
 {
-  hclSimClothInstance *phVar1;
+  hclSimClothInstance *simCloth;
   
-  if ((((param_1->m_viewersEnabled != false) && ((param_1->m_update).m_bool != '\0')) &&
-      (((param_3->m_changedFlag).m_storage & 1) != 0)) &&
-     (param_2->m_stateId == param_1->m_currentState)) {
-    phVar1 = *(hclSimClothInstance **)
-              (*(longlong *)&param_1->m_simClothInstances +
-              (longlong)(int)param_2->m_owner->m_simClothIndex * 8);
+  if ((((cloth->m_viewersEnabled != false) && ((cloth->m_update).m_bool != '\0')) &&
+      (((info->m_changedFlag).m_storage & 1) != 0)) &&
+     (simOpInstanceData->m_stateId == cloth->m_currentState)) {
+    simCloth = *(hclSimClothInstance **)
+                (*(longlong *)&cloth->m_simClothInstances +
+                (longlong)(int)simOpInstanceData->m_owner->m_simClothIndex * 8);
     EnterCriticalSection((LPCRITICAL_SECTION)&this->m_criticalSection);
-    hclVolumeConstraintViewerEx::removeSimCloth((hclVolumeConstraintViewerEx *)this,phVar1);
-    hclVolumeConstraintViewerEx::addSimCloth((hclVolumeConstraintViewerEx *)this,phVar1);
+    hclVolumeConstraintViewerEx::removeSimCloth((hclVolumeConstraintViewerEx *)this,simCloth);
+    hclVolumeConstraintViewerEx::addSimCloth((hclVolumeConstraintViewerEx *)this,simCloth);
     LeaveCriticalSection((LPCRITICAL_SECTION)&this->m_criticalSection);
   }
   return;
@@ -4534,16 +4537,16 @@ hclVolumeConstraintViewer::onSimulateOpInstanceDataChangedSignal
 
 void __thiscall
 hclVolumeConstraintViewer::onViewersEnabled
-          (hclVolumeConstraintViewer *this,hclClothInstance *param_1,bool param_2)
+          (hclVolumeConstraintViewer *this,hclClothInstance *cloth,bool enable)
 
 {
-  if ((param_1->m_update).m_bool != '\0') {
+  if ((cloth->m_update).m_bool != '\0') {
     EnterCriticalSection((LPCRITICAL_SECTION)&this->m_criticalSection);
-    if (param_2) {
-      hclVolumeConstraintViewerEx::addCloth((hclVolumeConstraintViewerEx *)this,param_1);
+    if (enable) {
+      hclVolumeConstraintViewerEx::addCloth((hclVolumeConstraintViewerEx *)this,cloth);
     }
     else {
-      hclVolumeConstraintViewerEx::removeCloth((hclVolumeConstraintViewerEx *)this,param_1);
+      hclVolumeConstraintViewerEx::removeCloth((hclVolumeConstraintViewerEx *)this,cloth);
     }
     LeaveCriticalSection((LPCRITICAL_SECTION)&this->m_criticalSection);
   }
@@ -4554,18 +4557,18 @@ hclVolumeConstraintViewer::onViewersEnabled
 // 142D6D880  addToObjectHandler  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/utilities/viewers/simcloth/constraints/volume/hclvolumeconstraintviewer.cpp:936)
 
 void __thiscall
-hclVolumeConstraintViewer::addToObjectHandler(hclVolumeConstraintViewer *this,hclWorld *param_1)
+hclVolumeConstraintViewer::addToObjectHandler(hclVolumeConstraintViewer *this,hclWorld *world)
 
 {
   int iVar1;
   longlong lVar2;
   longlong *plVar3;
   ulonglong uVar4;
-  WorldId WVar5;
-  undefined8 *puVar6;
-  uint uVar7;
-  ulonglong uVar8;
-  longlong *plVar9;
+  WorldId worldId;
+  undefined8 *puVar5;
+  uint uVar6;
+  ulonglong uVar7;
+  longlong *plVar8;
   ulonglong local_res8;
   
   EnterCriticalSection((LPCRITICAL_SECTION)&this->m_criticalSection);
@@ -4573,41 +4576,41 @@ hclVolumeConstraintViewer::addToObjectHandler(hclVolumeConstraintViewer *this,hc
   iVar1 = *(int *)(this->_padding_ + 400);
   if (0 < iVar1) {
     plVar3 = *(longlong **)(this->_padding_ + 0x188);
-    uVar8 = uVar4;
+    uVar7 = uVar4;
     do {
-      uVar7 = (uint)uVar8;
-      if ((hclWorld *)*plVar3 == param_1) {
-        if (uVar7 != 0xffffffff) {
-          WVar5.m_value = (hkPackInt<6>)((uVar7 ^ (uint)local_res8) & 0x3f ^ local_res8);
+      uVar6 = (uint)uVar7;
+      if ((hclWorld *)*plVar3 == world) {
+        if (uVar6 != 0xffffffff) {
+          worldId.m_value = (hkPackInt<6>)((uVar6 ^ (uint)local_res8) & 0x3f ^ local_res8);
           goto LAB_142d6d8e4;
         }
         break;
       }
-      uVar8 = (ulonglong)(uVar7 + 1);
+      uVar7 = (ulonglong)(uVar6 + 1);
       uVar4 = uVar4 + 1;
       plVar3 = plVar3 + 1;
     } while ((longlong)uVar4 < (longlong)iVar1);
   }
-  WVar5.m_value = (hkPackInt<6>)(local_res8 | 0x3f);
+  worldId.m_value = (hkPackInt<6>)(local_res8 | 0x3f);
 LAB_142d6d8e4:
-  plVar9 = *(longlong **)&param_1->m_clothInstances;
-  plVar3 = plVar9 + *(int *)&(param_1->m_clothInstances).field_0x8;
-  for (; plVar9 != plVar3; plVar9 = plVar9 + 1) {
+  plVar8 = *(longlong **)&world->m_clothInstances;
+  plVar3 = plVar8 + *(int *)&(world->m_clothInstances).field_0x8;
+  for (; plVar8 != plVar3; plVar8 = plVar8 + 1) {
     uVar4 = 0;
-    lVar2 = *plVar9;
+    lVar2 = *plVar8;
     if ((*(char *)(lVar2 + 0x130) != '\0') && (*(char *)(lVar2 + 0x138) != '\0')) {
-      puVar6 = *(undefined8 **)(lVar2 + 0x40);
-      uVar8 = (longlong)*(int *)(lVar2 + 0x48) & 0x1fffffffffffffff;
-      if (puVar6 + *(int *)(lVar2 + 0x48) < puVar6) {
-        uVar8 = uVar4;
+      puVar5 = *(undefined8 **)(lVar2 + 0x40);
+      uVar7 = (longlong)*(int *)(lVar2 + 0x48) & 0x1fffffffffffffff;
+      if (puVar5 + *(int *)(lVar2 + 0x48) < puVar5) {
+        uVar7 = uVar4;
       }
-      if (uVar8 != 0) {
+      if (uVar7 != 0) {
         do {
           hclVolumeConstraintViewerEx::addOrRemoveObjectHandler<1>
-                    ((hclVolumeConstraintViewerEx *)this,WVar5,(hclSimClothInstance *)*puVar6);
+                    ((hclVolumeConstraintViewerEx *)this,worldId,(hclSimClothInstance *)*puVar5);
           uVar4 = uVar4 + 1;
-          puVar6 = puVar6 + 1;
-        } while (uVar4 != uVar8);
+          puVar5 = puVar5 + 1;
+        } while (uVar4 != uVar7);
       }
     }
   }
@@ -4621,19 +4624,18 @@ LAB_142d6d8e4:
 // 142D6EF20  removeFromObjectHandler  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/utilities/viewers/simcloth/constraints/volume/hclvolumeconstraintviewer.cpp:955)
 
 void __thiscall
-hclVolumeConstraintViewer::removeFromObjectHandler
-          (hclVolumeConstraintViewer *this,hclWorld *param_1)
+hclVolumeConstraintViewer::removeFromObjectHandler(hclVolumeConstraintViewer *this,hclWorld *world)
 
 {
   int iVar1;
   longlong lVar2;
   longlong *plVar3;
   ulonglong uVar4;
-  WorldId WVar5;
-  undefined8 *puVar6;
-  uint uVar7;
-  ulonglong uVar8;
-  longlong *plVar9;
+  WorldId worldId;
+  undefined8 *puVar5;
+  uint uVar6;
+  ulonglong uVar7;
+  longlong *plVar8;
   ulonglong local_res8;
   
   EnterCriticalSection((LPCRITICAL_SECTION)&this->m_criticalSection);
@@ -4641,41 +4643,41 @@ hclVolumeConstraintViewer::removeFromObjectHandler
   iVar1 = *(int *)(this->_padding_ + 400);
   if (0 < iVar1) {
     plVar3 = *(longlong **)(this->_padding_ + 0x188);
-    uVar8 = uVar4;
+    uVar7 = uVar4;
     do {
-      uVar7 = (uint)uVar8;
-      if ((hclWorld *)*plVar3 == param_1) {
-        if (uVar7 != 0xffffffff) {
-          WVar5.m_value = (hkPackInt<6>)((uVar7 ^ (uint)local_res8) & 0x3f ^ local_res8);
+      uVar6 = (uint)uVar7;
+      if ((hclWorld *)*plVar3 == world) {
+        if (uVar6 != 0xffffffff) {
+          worldId.m_value = (hkPackInt<6>)((uVar6 ^ (uint)local_res8) & 0x3f ^ local_res8);
           goto LAB_142d6ef84;
         }
         break;
       }
-      uVar8 = (ulonglong)(uVar7 + 1);
+      uVar7 = (ulonglong)(uVar6 + 1);
       uVar4 = uVar4 + 1;
       plVar3 = plVar3 + 1;
     } while ((longlong)uVar4 < (longlong)iVar1);
   }
-  WVar5.m_value = (hkPackInt<6>)(local_res8 | 0x3f);
+  worldId.m_value = (hkPackInt<6>)(local_res8 | 0x3f);
 LAB_142d6ef84:
-  plVar9 = *(longlong **)&param_1->m_clothInstances;
-  plVar3 = plVar9 + *(int *)&(param_1->m_clothInstances).field_0x8;
-  for (; plVar9 != plVar3; plVar9 = plVar9 + 1) {
+  plVar8 = *(longlong **)&world->m_clothInstances;
+  plVar3 = plVar8 + *(int *)&(world->m_clothInstances).field_0x8;
+  for (; plVar8 != plVar3; plVar8 = plVar8 + 1) {
     uVar4 = 0;
-    lVar2 = *plVar9;
+    lVar2 = *plVar8;
     if ((*(char *)(lVar2 + 0x130) != '\0') && (*(char *)(lVar2 + 0x138) != '\0')) {
-      puVar6 = *(undefined8 **)(lVar2 + 0x40);
-      uVar8 = (longlong)*(int *)(lVar2 + 0x48) & 0x1fffffffffffffff;
-      if (puVar6 + *(int *)(lVar2 + 0x48) < puVar6) {
-        uVar8 = uVar4;
+      puVar5 = *(undefined8 **)(lVar2 + 0x40);
+      uVar7 = (longlong)*(int *)(lVar2 + 0x48) & 0x1fffffffffffffff;
+      if (puVar5 + *(int *)(lVar2 + 0x48) < puVar5) {
+        uVar7 = uVar4;
       }
-      if (uVar8 != 0) {
+      if (uVar7 != 0) {
         do {
           hclVolumeConstraintViewerEx::addOrRemoveObjectHandler<0>
-                    ((hclVolumeConstraintViewerEx *)this,WVar5,(hclSimClothInstance *)*puVar6);
+                    ((hclVolumeConstraintViewerEx *)this,worldId,(hclSimClothInstance *)*puVar5);
           uVar4 = uVar4 + 1;
-          puVar6 = puVar6 + 1;
-        } while (uVar4 != uVar8);
+          puVar5 = puVar5 + 1;
+        } while (uVar4 != uVar7);
       }
     }
   }
@@ -4688,7 +4690,7 @@ LAB_142d6ef84:
 
 // 142D6F460  step  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/utilities/viewers/simcloth/constraints/volume/hclvolumeconstraintviewer.cpp:974)
 
-void __thiscall hclVolumeConstraintViewer::step(hclVolumeConstraintViewer *this,float param_1)
+void __thiscall hclVolumeConstraintViewer::step(hclVolumeConstraintViewer *this,float deltaTime)
 
 {
   longlong *plVar1;
@@ -4698,7 +4700,7 @@ void __thiscall hclVolumeConstraintViewer::step(hclVolumeConstraintViewer *this,
   int iVar5;
   char cVar6;
   
-  hclViewer::step((hclViewer *)this,param_1);
+  hclViewer::step((hclViewer *)this,deltaTime);
   if (this->_padding_ != 0) {
     plVar1 = (longlong *)this->_padding_;
     if ((plVar1 == (longlong *)0x0) ||
@@ -4756,12 +4758,12 @@ LAB_142d6f4ff:
 // 142D6F410  setOptions  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/utilities/viewers/simcloth/constraints/volume/hclvolumeconstraintviewer.cpp:1008)
 
 void __thiscall
-hclVolumeConstraintViewer::setOptions(hclVolumeConstraintViewer *this,Options *param_1)
+hclVolumeConstraintViewer::setOptions(hclVolumeConstraintViewer *this,Options *options)
 
 {
   hclVolumeConstraintViewerEx::applyOptions
-            ((hclVolumeConstraintViewerEx *)this,this->m_options,*param_1);
-  this->m_options = *param_1;
+            ((hclVolumeConstraintViewerEx *)this,this->m_options,*options);
+  this->m_options = *options;
   return;
 }
 
@@ -4786,27 +4788,27 @@ hclVolumeConstraintViewer::getProcessOptions
 
 hkResult __thiscall
 hclVolumeConstraintViewer::tweakProcessOptions
-          (hclVolumeConstraintViewer *this,hkHashMap<hkStringPtr,hkReflect::Var> *param_1)
+          (hclVolumeConstraintViewer *this,hkHashMap<hkStringPtr,hkReflect::Var> *tweakedValues)
 
 {
   hkResult hVar1;
-  Var *pVVar2;
+  Var *object;
   hkHashMap<hkStringPtr,hkReflect::Var> *in_R8;
   Options local_res8 [4];
   Var local_28;
   
   local_res8[0] = *(Options *)&(this->m_criticalSection).m_section.OwningThread;
-  pVVar2 = hkReflect::Var::Var<hclVolumeConstraintViewer::Options>
+  object = hkReflect::Var::Var<hclVolumeConstraintViewer::Options>
                      (&local_28,local_res8,(UnusedType)local_res8[0].m_showAffectedParticles);
-  hVar1 = hkVdbSerialize::applyObjectTweaks(pVVar2,in_R8);
+  hVar1 = hkVdbSerialize::applyObjectTweaks(object,in_R8);
   if (-1 < hVar1.m_code) {
     setOptions((hclVolumeConstraintViewer *)&this[-1].m_criticalSection.m_section.LockSemaphore,
                local_res8);
-    *(undefined4 *)param_1 = 0;
-    return (hkResult)(int)param_1;
+    *(undefined4 *)tweakedValues = 0;
+    return (hkResult)(int)tweakedValues;
   }
-  *(undefined4 *)param_1 = 0x80040200;
-  return (hkResult)(int)param_1;
+  *(undefined4 *)tweakedValues = 0x80040200;
+  return (hkResult)(int)tweakedValues;
 }
 
 

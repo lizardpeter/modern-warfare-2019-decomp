@@ -8,7 +8,7 @@
 
 char * __thiscall
 privatePartySessionHSM_base::ConvertEventToString
-          (privatePartySessionHSM_base *this,eHSMEvents param_1)
+          (privatePartySessionHSM_base *this,eHSMEvents event)
 
 {
   char *pcVar1;
@@ -58,7 +58,7 @@ privatePartySessionHSM_base::ConvertEventToString
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)local_188;
-  if (param_1 == HSM_NO_EVENT) {
+  if (event == HSM_NO_EVENT) {
     pcVar1 = "HSM_NO_EVENT";
   }
   else {
@@ -108,7 +108,7 @@ privatePartySessionHSM_base::ConvertEventToString
     local_30 = "HSM_EVENT_ON_TIMER_TRANSITION";
     local_28 = "HSM_EVENT_ON_EVENT_TRANSITION";
     local_20 = "HSM_EVENT_ON_RETURN_PARENT";
-    pcVar1 = local_188[(int)param_1];
+    pcVar1 = local_188[(int)event];
   }
   return pcVar1;
 }
@@ -122,7 +122,7 @@ privatePartySessionHSM_base::ConvertEventToString
 
 char * __thiscall
 privatePartySessionHSM_base::ConvertStateToString
-          (privatePartySessionHSM_base *this,eHSMStates param_1)
+          (privatePartySessionHSM_base *this,eHSMStates state)
 
 {
   char *pcVar1;
@@ -149,10 +149,10 @@ privatePartySessionHSM_base::ConvertStateToString
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)local_d8;
-  if (param_1 == __HSM_EVENT_NOT_HANDLED__) {
+  if (state == __HSM_EVENT_NOT_HANDLED__) {
     pcVar1 = "__HSM_EVENT_NOT_HANDLED__";
   }
-  else if (param_1 == __HSM_NO_STATE__) {
+  else if (state == __HSM_NO_STATE__) {
     pcVar1 = "__HSM_NO_STATE__";
   }
   else {
@@ -179,7 +179,7 @@ privatePartySessionHSM_base::ConvertStateToString
     local_38 = "st_removing_splitscreen_user_from_session_as_client";
     local_30 = "st_client_sleep";
     local_28 = "st_client_awaking_session";
-    pcVar1 = local_d8[(int)param_1];
+    pcVar1 = local_d8[(int)state];
   }
   return pcVar1;
 }
@@ -245,13 +245,12 @@ privatePartySessionHSM_base::HSM_GetCurrentState(privatePartySessionHSM_base *th
 /* WARNING: Enum "eHSMStates": Some values do not have unique names */
 
 eHSMStates __thiscall
-privatePartySessionHSM_base::HSM_GetParentState
-          (privatePartySessionHSM_base *this,eHSMStates param_1)
+privatePartySessionHSM_base::HSM_GetParentState(privatePartySessionHSM_base *this,eHSMStates state)
 
 {
   eHSMStates eVar1;
   
-  eVar1 = HSM_CallStateFunction(this,param_1,HSM_EVENT_ON_RETURN_PARENT);
+  eVar1 = HSM_CallStateFunction(this,state,HSM_EVENT_ON_RETURN_PARENT);
   return eVar1;
 }
 
@@ -261,7 +260,7 @@ privatePartySessionHSM_base::HSM_GetParentState
 /* WARNING: Enum "eHSMStates": Some values do not have unique names */
 
 bool __thiscall
-privatePartySessionHSM_base::HSM_IsInState(privatePartySessionHSM_base *this,eHSMStates param_1)
+privatePartySessionHSM_base::HSM_IsInState(privatePartySessionHSM_base *this,eHSMStates state)
 
 {
   eHSMStates *peVar1;
@@ -271,7 +270,7 @@ privatePartySessionHSM_base::HSM_IsInState(privatePartySessionHSM_base *this,eHS
     lVar2 = 0;
     peVar1 = this->m_HSMStateStack;
     do {
-      if (*peVar1 == param_1) {
+      if (*peVar1 == state) {
         return true;
       }
       lVar2 = lVar2 + 1;
@@ -403,8 +402,8 @@ void __thiscall privatePartySessionHSM_base::HSM_Shutdown(privatePartySessionHSM
 
 {
   int iVar1;
-  eHSMStates eVar2;
-  char *pcVar3;
+  eHSMStates state;
+  char *pcVar2;
   undefined1 auStack_148 [32];
   char *local_128;
   char local_118 [256];
@@ -414,16 +413,16 @@ void __thiscall privatePartySessionHSM_base::HSM_Shutdown(privatePartySessionHSM
   if (this->m_HSMCurrentState != __HSM_NO_STATE__) {
     iVar1 = this->m_HSMStateStackSize;
     while (0 < iVar1) {
-      eVar2 = this->m_HSMStateStack[(longlong)iVar1 + -1];
-      if (eVar2 < __HSM_NUM_TOTAL_STATES__) {
+      state = this->m_HSMStateStack[(longlong)iVar1 + -1];
+      if (state < __HSM_NUM_TOTAL_STATES__) {
         if (this->m_HSMVerboseDebug == true) {
-          pcVar3 = ConvertEventToString(this,HSM_EVENT_ON_EXIT);
-          ConvertStateToString(this,eVar2);
-          local_128 = pcVar3;
+          pcVar2 = ConvertEventToString(this,HSM_EVENT_ON_EXIT);
+          ConvertStateToString(this,state);
+          local_128 = pcVar2;
           sprintf(local_118,"%s called for state %s with event %s\n");
           (**(code **)(this->_padding_ + 0x110))(this,local_118);
         }
-        (*(code *)m_HSMStateFunctionList[(int)eVar2])(this,0x27);
+        (*(code *)m_HSMStateFunctionList[(int)state])(this,0x27);
       }
       iVar1 = this->m_HSMStateStackSize;
     }
@@ -478,7 +477,7 @@ void __thiscall privatePartySessionHSM_base::HSM_OnExitState(privatePartySession
 /* WARNING: Enum "eHSMStates": Some values do not have unique names */
 
 void __thiscall
-privatePartySessionHSM_base::HSM_OnEnterState(privatePartySessionHSM_base *this,eHSMStates param_1)
+privatePartySessionHSM_base::HSM_OnEnterState(privatePartySessionHSM_base *this,eHSMStates newState)
 
 {
   eHSMStates eVar1;
@@ -493,12 +492,12 @@ privatePartySessionHSM_base::HSM_OnEnterState(privatePartySessionHSM_base *this,
                        ,0x109,ASSERT_TYPE_ASSERT,"(m_HSMStateStackSize <= __HSM_MAX_STATE_DEPTH__)",
                        "%s");
   }
-  this->m_HSMStateStack[this->m_HSMStateStackSize] = param_1;
+  this->m_HSMStateStack[this->m_HSMStateStackSize] = newState;
   eVar1 = this->m_HSMStateStack[this->m_HSMStateStackSize];
   this->m_HSMStateStackSize = this->m_HSMStateStackSize + 1;
   this->m_HSMCurrentState = eVar1;
   if (this->m_HSMVerboseDebug == true) {
-    ConvertStateToString(this,param_1);
+    ConvertStateToString(this,newState);
     sprintf(local_118,"%s called for state %s new stack size %d\n");
     (**(code **)(this->_padding_ + 0x110))(this,local_118);
   }
@@ -514,7 +513,7 @@ privatePartySessionHSM_base::HSM_OnEnterState(privatePartySessionHSM_base *this,
 
 eHSMStates __thiscall
 privatePartySessionHSM_base::HSM_CallStateFunction
-          (privatePartySessionHSM_base *this,eHSMStates param_1,eHSMEvents param_2)
+          (privatePartySessionHSM_base *this,eHSMStates state,eHSMEvents event)
 
 {
   eHSMStates eVar1;
@@ -525,16 +524,16 @@ privatePartySessionHSM_base::HSM_CallStateFunction
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStack_158;
-  if (param_1 < __HSM_NUM_TOTAL_STATES__) {
-    if (((this->m_HSMVerboseDebug == true) && (param_2 != HSM_EVENT_ON_UPDATE)) &&
-       (param_2 != HSM_EVENT_ON_RETURN_PARENT)) {
-      pcVar2 = ConvertEventToString(this,param_2);
-      ConvertStateToString(this,param_1);
+  if (state < __HSM_NUM_TOTAL_STATES__) {
+    if (((this->m_HSMVerboseDebug == true) && (event != HSM_EVENT_ON_UPDATE)) &&
+       (event != HSM_EVENT_ON_RETURN_PARENT)) {
+      pcVar2 = ConvertEventToString(this,event);
+      ConvertStateToString(this,state);
       local_138 = pcVar2;
       sprintf(local_128,"%s called for state %s with event %s\n");
       (**(code **)(this->_padding_ + 0x110))(this,local_128);
     }
-    eVar1 = (*(code *)m_HSMStateFunctionList[(int)param_1])(this,param_2);
+    eVar1 = (*(code *)m_HSMStateFunctionList[(int)state])(this,event);
   }
   else {
     eVar1 = __HSM_NO_STATE__;
@@ -550,7 +549,7 @@ privatePartySessionHSM_base::HSM_CallStateFunction
 /* WARNING: Enum "eHSMStates": Some values do not have unique names */
 
 void __thiscall
-privatePartySessionHSM_base::HSM_TriggerEvent(privatePartySessionHSM_base *this,eHSMEvents param_1)
+privatePartySessionHSM_base::HSM_TriggerEvent(privatePartySessionHSM_base *this,eHSMEvents event)
 
 {
   uint uVar1;
@@ -558,11 +557,11 @@ privatePartySessionHSM_base::HSM_TriggerEvent(privatePartySessionHSM_base *this,
   char local_128 [256];
   ulonglong local_28;
   
-  if (param_1 < __HSM_NUM_TOTAL_EVENTS__) {
+  if (event < __HSM_NUM_TOTAL_EVENTS__) {
     local_28 = __security_cookie ^ (ulonglong)auStackY_158;
     if (this->m_HSMVerboseDebug == true) {
       ConvertStateToString(this,this->m_HSMCurrentState);
-      ConvertEventToString(this,param_1);
+      ConvertEventToString(this,event);
       sprintf(local_128,"%s with event %s called while in state %s\n");
       (**(code **)(this->_padding_ + 0x110))(this,local_128);
     }
@@ -582,7 +581,7 @@ privatePartySessionHSM_base::HSM_TriggerEvent(privatePartySessionHSM_base *this,
                          ,0x140,ASSERT_TYPE_ASSERT,
                          "(m_HSMEvents[ nextUnusedEventIndex ] == HSM_NO_EVENT)","%s");
     }
-    this->m_HSMEvents[uVar1] = param_1;
+    this->m_HSMEvents[uVar1] = event;
     this->m_HSMPendingEventCount = this->m_HSMPendingEventCount + 1;
   }
   return;
@@ -596,43 +595,43 @@ privatePartySessionHSM_base::HSM_TriggerEvent(privatePartySessionHSM_base *this,
 /* WARNING: Enum "eHSMStates": Some values do not have unique names */
 
 void __thiscall
-privatePartySessionHSM_base::HSM_OnEvent(privatePartySessionHSM_base *this,eHSMEvents param_1)
+privatePartySessionHSM_base::HSM_OnEvent(privatePartySessionHSM_base *this,eHSMEvents event)
 
 {
-  eHSMStates eVar1;
-  int iVar2;
-  char *pcVar3;
-  longlong lVar4;
-  eHSMStates *peVar5;
+  eHSMStates state;
+  int iVar1;
+  char *pcVar2;
+  longlong lVar3;
+  eHSMStates *peVar4;
   undefined1 auStack_168 [32];
   char *local_148;
   char local_138 [256];
   ulonglong local_38;
   
-  if (param_1 < __HSM_NUM_TOTAL_EVENTS__) {
+  if (event < __HSM_NUM_TOTAL_EVENTS__) {
     local_38 = __security_cookie ^ (ulonglong)auStack_168;
-    lVar4 = (longlong)(this->m_HSMStateStackSize + -1);
-    peVar5 = this->m_HSMStateStack + lVar4;
+    lVar3 = (longlong)(this->m_HSMStateStackSize + -1);
+    peVar4 = this->m_HSMStateStack + lVar3;
     do {
-      if (lVar4 < 0) {
+      if (lVar3 < 0) {
         return;
       }
-      eVar1 = *peVar5;
-      lVar4 = lVar4 + -1;
-      peVar5 = peVar5 + -1;
-      if (st_client_awaking_session < eVar1) {
+      state = *peVar4;
+      lVar3 = lVar3 + -1;
+      peVar4 = peVar4 + -1;
+      if (st_client_awaking_session < state) {
         return;
       }
-      if (((this->m_HSMVerboseDebug == true) && (param_1 != HSM_EVENT_ON_UPDATE)) &&
-         (param_1 != HSM_EVENT_ON_RETURN_PARENT)) {
-        pcVar3 = ConvertEventToString(this,param_1);
-        ConvertStateToString(this,eVar1);
-        local_148 = pcVar3;
+      if (((this->m_HSMVerboseDebug == true) && (event != HSM_EVENT_ON_UPDATE)) &&
+         (event != HSM_EVENT_ON_RETURN_PARENT)) {
+        pcVar2 = ConvertEventToString(this,event);
+        ConvertStateToString(this,state);
+        local_148 = pcVar2;
         sprintf(local_138,"%s called for state %s with event %s\n");
         (**(code **)(this->_padding_ + 0x110))(this,local_138);
       }
-      iVar2 = (*(code *)m_HSMStateFunctionList[(int)eVar1])(this,param_1);
-    } while (iVar2 == -2);
+      iVar1 = (*(code *)m_HSMStateFunctionList[(int)state])(this,event);
+    } while (iVar1 == -2);
   }
   return;
 }
@@ -642,27 +641,26 @@ privatePartySessionHSM_base::HSM_OnEvent(privatePartySessionHSM_base *this,eHSME
 
 /* WARNING: Enum "eHSMStates": Some values do not have unique names */
 
-void __thiscall
-privatePartySessionHSM_base::HSM_Update(privatePartySessionHSM_base *this,int param_1)
+void __thiscall privatePartySessionHSM_base::HSM_Update(privatePartySessionHSM_base *this,int dt)
 
 {
-  eHSMEvents eVar1;
-  int iVar2;
+  eHSMEvents event;
+  int iVar1;
   
   if (this->m_HSMCurrentState != __HSM_NO_STATE__) {
-    iVar2 = this->m_HSMPendingEventCount;
-    while (0 < iVar2) {
-      eVar1 = this->m_HSMEvents[this->m_HSMPendingEventHeadIndex];
+    iVar1 = this->m_HSMPendingEventCount;
+    while (0 < iVar1) {
+      event = this->m_HSMEvents[this->m_HSMPendingEventHeadIndex];
       this->m_HSMEvents[this->m_HSMPendingEventHeadIndex] = HSM_NO_EVENT;
       this->m_HSMPendingEventHeadIndex = this->m_HSMPendingEventHeadIndex + 1;
-      iVar2 = this->m_HSMPendingEventHeadIndex;
+      iVar1 = this->m_HSMPendingEventHeadIndex;
       this->m_HSMPendingEventCount = this->m_HSMPendingEventCount + -1;
-      if (0xf < iVar2) {
-        iVar2 = 0;
+      if (0xf < iVar1) {
+        iVar1 = 0;
       }
-      this->m_HSMPendingEventHeadIndex = iVar2;
-      HSM_OnEvent(this,eVar1);
-      iVar2 = this->m_HSMPendingEventCount;
+      this->m_HSMPendingEventHeadIndex = iVar1;
+      HSM_OnEvent(this,event);
+      iVar1 = this->m_HSMPendingEventCount;
     }
   }
   HSM_OnEvent(this,HSM_EVENT_ON_UPDATE);
@@ -677,38 +675,38 @@ privatePartySessionHSM_base::HSM_Update(privatePartySessionHSM_base *this,int pa
 void __thiscall privatePartySessionHSM_base::HSM_ProcessEvents(privatePartySessionHSM_base *this)
 
 {
-  eHSMEvents eVar1;
-  int iVar2;
-  eHSMStates eVar3;
-  eHSMStates *peVar4;
-  longlong lVar5;
+  eHSMEvents event;
+  int iVar1;
+  eHSMStates eVar2;
+  eHSMStates *peVar3;
+  longlong lVar4;
   
-  iVar2 = this->m_HSMPendingEventCount;
+  iVar1 = this->m_HSMPendingEventCount;
   do {
-    if (iVar2 < 1) {
+    if (iVar1 < 1) {
       return;
     }
-    eVar1 = this->m_HSMEvents[this->m_HSMPendingEventHeadIndex];
+    event = this->m_HSMEvents[this->m_HSMPendingEventHeadIndex];
     this->m_HSMEvents[this->m_HSMPendingEventHeadIndex] = HSM_NO_EVENT;
     this->m_HSMPendingEventHeadIndex = this->m_HSMPendingEventHeadIndex + 1;
-    iVar2 = this->m_HSMPendingEventHeadIndex;
+    iVar1 = this->m_HSMPendingEventHeadIndex;
     this->m_HSMPendingEventCount = this->m_HSMPendingEventCount + -1;
-    if (0xf < iVar2) {
-      iVar2 = 0;
+    if (0xf < iVar1) {
+      iVar1 = 0;
     }
-    this->m_HSMPendingEventHeadIndex = iVar2;
-    if (eVar1 < __HSM_NUM_TOTAL_EVENTS__) {
-      lVar5 = (longlong)(this->m_HSMStateStackSize + -1);
-      peVar4 = this->m_HSMStateStack + lVar5;
+    this->m_HSMPendingEventHeadIndex = iVar1;
+    if (event < __HSM_NUM_TOTAL_EVENTS__) {
+      lVar4 = (longlong)(this->m_HSMStateStackSize + -1);
+      peVar3 = this->m_HSMStateStack + lVar4;
       do {
-        if (lVar5 < 0) break;
-        eVar3 = *peVar4;
-        peVar4 = peVar4 + -1;
-        lVar5 = lVar5 + -1;
-        eVar3 = HSM_CallStateFunction(this,eVar3,eVar1);
-      } while (eVar3 == __HSM_EVENT_NOT_HANDLED__);
+        if (lVar4 < 0) break;
+        eVar2 = *peVar3;
+        peVar3 = peVar3 + -1;
+        lVar4 = lVar4 + -1;
+        eVar2 = HSM_CallStateFunction(this,eVar2,event);
+      } while (eVar2 == __HSM_EVENT_NOT_HANDLED__);
     }
-    iVar2 = this->m_HSMPendingEventCount;
+    iVar1 = this->m_HSMPendingEventCount;
   } while( true );
 }
 
@@ -718,7 +716,7 @@ void __thiscall privatePartySessionHSM_base::HSM_ProcessEvents(privatePartySessi
 /* WARNING: Enum "eHSMStates": Some values do not have unique names */
 
 void __thiscall
-privatePartySessionHSM_base::HSM_UpdateTimers(privatePartySessionHSM_base *this,int param_1)
+privatePartySessionHSM_base::HSM_UpdateTimers(privatePartySessionHSM_base *this,int dt)
 
 {
   return;
@@ -731,7 +729,7 @@ privatePartySessionHSM_base::HSM_UpdateTimers(privatePartySessionHSM_base *this,
 
 void __thiscall
 privatePartySessionHSM_base::HSM_StartTimer
-          (privatePartySessionHSM_base *this,eHSMEvents param_1,int param_2)
+          (privatePartySessionHSM_base *this,eHSMEvents timerId,int expirationTime)
 
 {
   return;
@@ -743,7 +741,7 @@ privatePartySessionHSM_base::HSM_StartTimer
 /* WARNING: Enum "eHSMStates": Some values do not have unique names */
 
 void __thiscall
-privatePartySessionHSM_base::HSM_StopTimer(privatePartySessionHSM_base *this,eHSMEvents param_1)
+privatePartySessionHSM_base::HSM_StopTimer(privatePartySessionHSM_base *this,eHSMEvents timerId)
 
 {
   return;
@@ -758,7 +756,7 @@ privatePartySessionHSM_base::HSM_StopTimer(privatePartySessionHSM_base *this,eHS
 
 int __thiscall
 privatePartySessionHSM_base::HSM_GetPathToState
-          (privatePartySessionHSM_base *this,eHSMStates param_1,eHSMStates *param_2)
+          (privatePartySessionHSM_base *this,eHSMStates newHSMState,eHSMStates *statePathOut)
 
 {
   eHSMStates eVar1;
@@ -780,15 +778,15 @@ privatePartySessionHSM_base::HSM_GetPathToState
                          ,0x1b3,ASSERT_TYPE_ASSERT,"(currentPathDepth < __HSM_MAX_STATE_DEPTH__)",
                          "%s");
     }
-    aeStack_78[lVar4] = param_1;
+    aeStack_78[lVar4] = newHSMState;
     iVar2 = iVar3 + 1;
     lVar4 = lVar4 + 1;
     eVar1 = __HSM_NO_STATE__;
-    if (param_1 < __HSM_NUM_TOTAL_STATES__) {
-      eVar1 = (*(code *)m_HSMStateFunctionList[(int)param_1])(this,0x2d);
+    if (newHSMState < __HSM_NUM_TOTAL_STATES__) {
+      eVar1 = (*(code *)m_HSMStateFunctionList[(int)newHSMState])(this,0x2d);
     }
-    param_1 = eVar1;
-  } while (param_1 != __HSM_NO_STATE__);
+    newHSMState = eVar1;
+  } while (newHSMState != __HSM_NO_STATE__);
   if (iVar2 < 1) {
     eVar1 = __HSM_NO_STATE__;
     iVar3 = iVar2;
@@ -796,7 +794,7 @@ privatePartySessionHSM_base::HSM_GetPathToState
   else {
     eVar1 = aeStack_78[iVar3];
   }
-  *param_2 = eVar1;
+  *statePathOut = eVar1;
   if (iVar3 < 1) {
     eVar1 = __HSM_NO_STATE__;
   }
@@ -804,7 +802,7 @@ privatePartySessionHSM_base::HSM_GetPathToState
     iVar3 = iVar3 + -1;
     eVar1 = aeStack_78[iVar3];
   }
-  param_2[1] = eVar1;
+  statePathOut[1] = eVar1;
   if (iVar3 < 1) {
     eVar1 = __HSM_NO_STATE__;
   }
@@ -812,7 +810,7 @@ privatePartySessionHSM_base::HSM_GetPathToState
     iVar3 = iVar3 + -1;
     eVar1 = aeStack_78[iVar3];
   }
-  param_2[2] = eVar1;
+  statePathOut[2] = eVar1;
   if (iVar3 < 1) {
     eVar1 = __HSM_NO_STATE__;
   }
@@ -820,7 +818,7 @@ privatePartySessionHSM_base::HSM_GetPathToState
     iVar3 = iVar3 + -1;
     eVar1 = aeStack_78[iVar3];
   }
-  param_2[3] = eVar1;
+  statePathOut[3] = eVar1;
   if (iVar3 < 1) {
     eVar1 = __HSM_NO_STATE__;
   }
@@ -828,7 +826,7 @@ privatePartySessionHSM_base::HSM_GetPathToState
     iVar3 = iVar3 + -1;
     eVar1 = aeStack_78[iVar3];
   }
-  param_2[4] = eVar1;
+  statePathOut[4] = eVar1;
   if (iVar3 < 1) {
     eVar1 = __HSM_NO_STATE__;
   }
@@ -836,7 +834,7 @@ privatePartySessionHSM_base::HSM_GetPathToState
     iVar3 = iVar3 + -1;
     eVar1 = aeStack_78[iVar3];
   }
-  param_2[5] = eVar1;
+  statePathOut[5] = eVar1;
   if (iVar3 < 1) {
     eVar1 = __HSM_NO_STATE__;
   }
@@ -844,7 +842,7 @@ privatePartySessionHSM_base::HSM_GetPathToState
     iVar3 = iVar3 + -1;
     eVar1 = aeStack_78[iVar3];
   }
-  param_2[6] = eVar1;
+  statePathOut[6] = eVar1;
   if (iVar3 < 1) {
     eVar1 = __HSM_NO_STATE__;
   }
@@ -852,7 +850,7 @@ privatePartySessionHSM_base::HSM_GetPathToState
     iVar3 = iVar3 + -1;
     eVar1 = aeStack_78[iVar3];
   }
-  param_2[7] = eVar1;
+  statePathOut[7] = eVar1;
   if (iVar3 < 1) {
     eVar1 = __HSM_NO_STATE__;
   }
@@ -860,7 +858,7 @@ privatePartySessionHSM_base::HSM_GetPathToState
     iVar3 = iVar3 + -1;
     eVar1 = aeStack_78[iVar3];
   }
-  param_2[8] = eVar1;
+  statePathOut[8] = eVar1;
   if (iVar3 < 1) {
     eVar1 = __HSM_NO_STATE__;
   }
@@ -868,12 +866,12 @@ privatePartySessionHSM_base::HSM_GetPathToState
     iVar3 = iVar3 + -1;
     eVar1 = aeStack_78[iVar3];
   }
-  param_2[9] = eVar1;
+  statePathOut[9] = eVar1;
   if (iVar3 < 1) {
-    param_2[10] = __HSM_NO_STATE__;
+    statePathOut[10] = __HSM_NO_STATE__;
   }
   else {
-    param_2[10] = aeStack_78[(longlong)iVar3 + -1];
+    statePathOut[10] = aeStack_78[(longlong)iVar3 + -1];
   }
   return iVar2;
 }
@@ -885,7 +883,7 @@ privatePartySessionHSM_base::HSM_GetPathToState
 
 int __thiscall
 privatePartySessionHSM_base::HSM_FindDivergentNodeIndexInPaths
-          (privatePartySessionHSM_base *this,eHSMStates *param_1,eHSMStates *param_2)
+          (privatePartySessionHSM_base *this,eHSMStates *pathA,eHSMStates *pathB)
 
 {
   ulonglong uVar1;
@@ -893,15 +891,15 @@ privatePartySessionHSM_base::HSM_FindDivergentNodeIndexInPaths
   ulonglong uVar3;
   
   uVar1 = 0;
-  lVar2 = (longlong)param_1 - (longlong)param_2;
+  lVar2 = (longlong)pathA - (longlong)pathB;
   uVar3 = uVar1;
   do {
-    if (*(eHSMStates *)(lVar2 + (longlong)param_2) != *param_2) {
+    if (*(eHSMStates *)(lVar2 + (longlong)pathB) != *pathB) {
       return (int)uVar3;
     }
     uVar3 = (ulonglong)((int)uVar3 + 1);
     uVar1 = uVar1 + 1;
-    param_2 = param_2 + 1;
+    pathB = pathB + 1;
   } while ((longlong)uVar1 < 0xb);
   return 0xb;
 }
@@ -914,7 +912,7 @@ privatePartySessionHSM_base::HSM_FindDivergentNodeIndexInPaths
 /* WARNING: Enum "eHSMStates": Some values do not have unique names */
 
 void __thiscall
-privatePartySessionHSM_base::HSM_OnTransition(privatePartySessionHSM_base *this,eHSMStates param_1)
+privatePartySessionHSM_base::HSM_OnTransition(privatePartySessionHSM_base *this,eHSMStates state)
 
 {
   eHSMStates eVar1;
@@ -934,13 +932,13 @@ privatePartySessionHSM_base::HSM_OnTransition(privatePartySessionHSM_base *this,
   
   local_28 = __security_cookie ^ (ulonglong)auStack_188;
   if (this->m_HSMVerboseDebug == true) {
-    pcVar3 = ConvertStateToString(this,param_1);
+    pcVar3 = ConvertStateToString(this,state);
     ConvertStateToString(this,this->m_HSMCurrentState);
     local_168 = pcVar3;
     sprintf(local_128,"%s called, going from %s to %s\n");
     (**(code **)(this->_padding_ + 0x110))(this,local_128);
   }
-  uVar2 = HSM_GetPathToState(this,param_1,local_158);
+  uVar2 = HSM_GetPathToState(this,state,local_158);
   uVar8 = 0;
   uVar7 = uVar8;
   do {
@@ -984,10 +982,10 @@ LAB_14148abc1:
 
 eHSMStates __thiscall
 privatePartySessionHSM_base::HSM_StateFunction_privatePartySessionHSM
-          (privatePartySessionHSM_base *this,eHSMEvents param_1)
+          (privatePartySessionHSM_base *this,eHSMEvents event)
 
 {
-  switch(param_1) {
+  switch(event) {
   case GENERIC_COM_ERROR:
     HSM_OnTransition(this,st_generic_com_error_handling);
     return __HSM_NO_STATE__;
@@ -1016,10 +1014,10 @@ switchD_141488067_caseD_28:
 
 eHSMStates __thiscall
 privatePartySessionHSM_base::HSM_StateFunction_st_inactive
-          (privatePartySessionHSM_base *this,eHSMEvents param_1)
+          (privatePartySessionHSM_base *this,eHSMEvents event)
 
 {
-  switch(param_1) {
+  switch(event) {
   case CREATE_PRIVATE_PARTY_SESSION:
     HSM_OnTransition(this,st_creating_session);
     return __HSM_NO_STATE__;
@@ -1055,23 +1053,23 @@ privatePartySessionHSM_base::HSM_StateFunction_st_inactive
 
 eHSMStates __thiscall
 privatePartySessionHSM_base::HSM_StateFunction_st_generic_com_error_handling
-          (privatePartySessionHSM_base *this,eHSMEvents param_1)
+          (privatePartySessionHSM_base *this,eHSMEvents event)
 
 {
-  if (param_1 == COM_ERROR_TRIGGERED) {
+  if (event == COM_ERROR_TRIGGERED) {
     HSM_OnTransition(this,st_inactive);
   }
   else {
-    if (param_1 == HSM_EVENT_ON_ENTER) {
+    if (event == HSM_EVENT_ON_ENTER) {
       HSM_OnEnterState(this,st_generic_com_error_handling);
       return __HSM_NO_STATE__;
     }
-    if (param_1 == HSM_EVENT_ON_EXIT) {
+    if (event == HSM_EVENT_ON_EXIT) {
       HSM_OnExitState(this);
       return __HSM_NO_STATE__;
     }
-    if (param_1 != HSM_EVENT_ON_UPDATE) {
-      if (param_1 != HSM_EVENT_ON_RETURN_PARENT) {
+    if (event != HSM_EVENT_ON_UPDATE) {
+      if (event != HSM_EVENT_ON_RETURN_PARENT) {
         return __HSM_EVENT_NOT_HANDLED__;
       }
       return st_inactive;
@@ -1087,10 +1085,10 @@ privatePartySessionHSM_base::HSM_StateFunction_st_generic_com_error_handling
 
 eHSMStates __thiscall
 privatePartySessionHSM_base::HSM_StateFunction_st_cleanup_sessions
-          (privatePartySessionHSM_base *this,eHSMEvents param_1)
+          (privatePartySessionHSM_base *this,eHSMEvents event)
 
 {
-  switch(param_1) {
+  switch(event) {
   case LEAVE_PRIVATE_PARTY_SESSION_COMPLETE:
   case LEAVE_PRIVATE_PARTY_SESSION_FAILED:
   case CLEANUP_SESSION_FAILED:
@@ -1123,10 +1121,10 @@ switchD_141488361_caseD_28:
 
 eHSMStates __thiscall
 privatePartySessionHSM_base::HSM_StateFunction_st_removing_splitscreen_user_from_session_for_cleanup
-          (privatePartySessionHSM_base *this,eHSMEvents param_1)
+          (privatePartySessionHSM_base *this,eHSMEvents event)
 
 {
-  switch(param_1) {
+  switch(event) {
   case REMOVE_SPLITSCREEN_USER_FROM_SESSION_COMPLETE:
     goto switchD_14148848d_caseD_b;
   case REMOVE_SPLITSCREEN_USER_FROM_SESSION_FAILED:
@@ -1157,10 +1155,10 @@ switchD_14148848d_caseD_b:
 
 eHSMStates __thiscall
 privatePartySessionHSM_base::HSM_StateFunction_st_removing_user_in_graveyard
-          (privatePartySessionHSM_base *this,eHSMEvents param_1)
+          (privatePartySessionHSM_base *this,eHSMEvents event)
 
 {
-  switch(param_1) {
+  switch(event) {
   case REMOVE_FIRST_USER_IN_GRAVEYARD_FROM_SESSION_COMPLETE:
     goto switchD_1414885ad_caseD_d;
   case REMOVE_FIRST_USER_IN_GRAVEYARD_FROM_SESSION_FAILED:
@@ -1191,10 +1189,10 @@ switchD_1414885ad_caseD_d:
 
 eHSMStates __thiscall
 privatePartySessionHSM_base::HSM_StateFunction_st_creating_session
-          (privatePartySessionHSM_base *this,eHSMEvents param_1)
+          (privatePartySessionHSM_base *this,eHSMEvents event)
 
 {
-  switch(param_1) {
+  switch(event) {
   case CREATE_PRIVATE_PARTY_SESSION_COMPLETE:
     HSM_OnTransition(this,st_host);
     return __HSM_NO_STATE__;
@@ -1229,10 +1227,10 @@ switchD_1414886c1_caseD_28:
 
 eHSMStates __thiscall
 privatePartySessionHSM_base::HSM_StateFunction_st_leaving_session
-          (privatePartySessionHSM_base *this,eHSMEvents param_1)
+          (privatePartySessionHSM_base *this,eHSMEvents event)
 
 {
-  switch(param_1) {
+  switch(event) {
   case LEAVE_PRIVATE_PARTY_SESSION_COMPLETE:
     goto switchD_141488811_caseD_7;
   case LEAVE_PRIVATE_PARTY_SESSION_FAILED:
@@ -1266,10 +1264,10 @@ switchD_141488811_caseD_7:
 
 eHSMStates __thiscall
 privatePartySessionHSM_base::HSM_StateFunction_st_removing_splitscreen_user_from_session_for_leaving
-          (privatePartySessionHSM_base *this,eHSMEvents param_1)
+          (privatePartySessionHSM_base *this,eHSMEvents event)
 
 {
-  switch(param_1) {
+  switch(event) {
   case REMOVE_SPLITSCREEN_USER_FROM_SESSION_COMPLETE:
     goto switchD_14148894d_caseD_b;
   case REMOVE_SPLITSCREEN_USER_FROM_SESSION_FAILED:
@@ -1300,10 +1298,10 @@ switchD_14148894d_caseD_b:
 
 eHSMStates __thiscall
 privatePartySessionHSM_base::HSM_StateFunction_st_host
-          (privatePartySessionHSM_base *this,eHSMEvents param_1)
+          (privatePartySessionHSM_base *this,eHSMEvents event)
 
 {
-  switch(param_1) {
+  switch(event) {
   case REMOVE_SPLITSCREEN_USER_FROM_SESSION:
     HSM_OnTransition(this,st_removing_splitscreen_user_from_session_as_host);
     return __HSM_NO_STATE__;
@@ -1347,10 +1345,10 @@ privatePartySessionHSM_base::HSM_StateFunction_st_host
 
 eHSMStates __thiscall
 privatePartySessionHSM_base::HSM_StateFunction_st_updating_session_data
-          (privatePartySessionHSM_base *this,eHSMEvents param_1)
+          (privatePartySessionHSM_base *this,eHSMEvents event)
 
 {
-  switch(param_1) {
+  switch(event) {
   case UPDATE_SESSION_DATA_COMPLETE:
     goto switchD_141488c49_caseD_17;
   case UPDATE_SESSION_DATA_FAILED:
@@ -1384,10 +1382,10 @@ switchD_141488c49_caseD_17:
 
 eHSMStates __thiscall
 privatePartySessionHSM_base::HSM_StateFunction_st_updating_session_info
-          (privatePartySessionHSM_base *this,eHSMEvents param_1)
+          (privatePartySessionHSM_base *this,eHSMEvents event)
 
 {
-  switch(param_1) {
+  switch(event) {
   case UPDATE_SESSION_INFO_COMPLETE:
     goto switchD_141488d99_caseD_1a;
   case UPDATE_SESSION_INFO_FAILED:
@@ -1421,10 +1419,10 @@ switchD_141488d99_caseD_1a:
 
 eHSMStates __thiscall
 privatePartySessionHSM_base::HSM_StateFunction_st_adding_splitscreen_user_to_session_as_host
-          (privatePartySessionHSM_base *this,eHSMEvents param_1)
+          (privatePartySessionHSM_base *this,eHSMEvents event)
 
 {
-  switch(param_1) {
+  switch(event) {
   case ADD_SPLITSCREEN_USER_TO_SESSION_COMPLETE:
     HSM_OnTransition(this,st_host);
     return __HSM_NO_STATE__;
@@ -1455,10 +1453,10 @@ switchD_141488ee9_caseD_28:
 
 eHSMStates __thiscall
 privatePartySessionHSM_base::HSM_StateFunction_st_removing_splitscreen_user_from_session_as_host
-          (privatePartySessionHSM_base *this,eHSMEvents param_1)
+          (privatePartySessionHSM_base *this,eHSMEvents event)
 
 {
-  switch(param_1) {
+  switch(event) {
   case REMOVE_SPLITSCREEN_USER_FROM_SESSION_COMPLETE:
     HSM_OnTransition(this,st_host);
     return __HSM_NO_STATE__;
@@ -1489,25 +1487,25 @@ switchD_141489021_caseD_28:
 
 eHSMStates __thiscall
 privatePartySessionHSM_base::HSM_StateFunction_st_host_sleep
-          (privatePartySessionHSM_base *this,eHSMEvents param_1)
+          (privatePartySessionHSM_base *this,eHSMEvents event)
 
 {
-  if (param_1 == AWAKE_PRIVATE_PARTY_SESSION) {
+  if (event == AWAKE_PRIVATE_PARTY_SESSION) {
     HSM_OnTransition(this,st_host_waiting_for_game_lobby_session_to_shutdown);
     return __HSM_NO_STATE__;
   }
-  if (param_1 == HSM_EVENT_ON_ENTER) {
+  if (event == HSM_EVENT_ON_ENTER) {
     HSM_OnEnterState(this,st_host_sleep);
     (**(code **)(this->_padding_ + 0xc0))(this);
     return __HSM_NO_STATE__;
   }
-  if (param_1 == HSM_EVENT_ON_EXIT) {
+  if (event == HSM_EVENT_ON_EXIT) {
     (**(code **)(this->_padding_ + 200))();
     HSM_OnExitState(this);
     return __HSM_NO_STATE__;
   }
-  if (param_1 != HSM_EVENT_ON_UPDATE) {
-    if (param_1 != HSM_EVENT_ON_RETURN_PARENT) {
+  if (event != HSM_EVENT_ON_UPDATE) {
+    if (event != HSM_EVENT_ON_RETURN_PARENT) {
       return __HSM_EVENT_NOT_HANDLED__;
     }
     return st_host;
@@ -1523,19 +1521,19 @@ privatePartySessionHSM_base::HSM_StateFunction_st_host_sleep
 
 eHSMStates __thiscall
 privatePartySessionHSM_base::HSM_StateFunction_st_host_awaking_session
-          (privatePartySessionHSM_base *this,eHSMEvents param_1)
+          (privatePartySessionHSM_base *this,eHSMEvents event)
 
 {
-  if (param_1 == HSM_EVENT_ON_ENTER) {
+  if (event == HSM_EVENT_ON_ENTER) {
     HSM_OnEnterState(this,st_host_awaking_session);
   }
   else {
-    if (param_1 == HSM_EVENT_ON_EXIT) {
+    if (event == HSM_EVENT_ON_EXIT) {
       HSM_OnExitState(this);
       return __HSM_NO_STATE__;
     }
-    if (param_1 != HSM_EVENT_ON_UPDATE) {
-      if (param_1 != HSM_EVENT_ON_RETURN_PARENT) {
+    if (event != HSM_EVENT_ON_UPDATE) {
+      if (event != HSM_EVENT_ON_RETURN_PARENT) {
         return __HSM_EVENT_NOT_HANDLED__;
       }
       return st_host_sleep;
@@ -1551,10 +1549,10 @@ privatePartySessionHSM_base::HSM_StateFunction_st_host_awaking_session
 
 eHSMStates __thiscall
 privatePartySessionHSM_base::HSM_StateFunction_st_host_waiting_for_game_lobby_session_to_shutdown
-          (privatePartySessionHSM_base *this,eHSMEvents param_1)
+          (privatePartySessionHSM_base *this,eHSMEvents event)
 
 {
-  switch(param_1) {
+  switch(event) {
   case AWAKE_SESSION_COMPLETE:
     HSM_OnTransition(this,st_host);
     return __HSM_NO_STATE__;
@@ -1587,10 +1585,10 @@ privatePartySessionHSM_base::HSM_StateFunction_st_host_waiting_for_game_lobby_se
 
 eHSMStates __thiscall
 privatePartySessionHSM_base::HSM_StateFunction_st_joining_session
-          (privatePartySessionHSM_base *this,eHSMEvents param_1)
+          (privatePartySessionHSM_base *this,eHSMEvents event)
 
 {
-  switch(param_1) {
+  switch(event) {
   case JOIN_SESSION_COMPLETE:
     HSM_OnTransition(this,st_client);
     return __HSM_NO_STATE__;
@@ -1622,10 +1620,10 @@ switchD_1414893a9_caseD_28:
 
 eHSMStates __thiscall
 privatePartySessionHSM_base::HSM_StateFunction_st_client
-          (privatePartySessionHSM_base *this,eHSMEvents param_1)
+          (privatePartySessionHSM_base *this,eHSMEvents event)
 
 {
-  switch(param_1) {
+  switch(event) {
   case REMOVE_SPLITSCREEN_USER_FROM_SESSION:
     HSM_OnTransition(this,st_removing_splitscreen_user_from_session_as_client);
     return __HSM_NO_STATE__;
@@ -1666,10 +1664,10 @@ privatePartySessionHSM_base::HSM_StateFunction_st_client
 
 eHSMStates __thiscall
 privatePartySessionHSM_base::HSM_StateFunction_st_adding_splitscreen_user_to_session_as_client
-          (privatePartySessionHSM_base *this,eHSMEvents param_1)
+          (privatePartySessionHSM_base *this,eHSMEvents event)
 
 {
-  switch(param_1) {
+  switch(event) {
   case ADD_SPLITSCREEN_USER_TO_SESSION_COMPLETE:
     HSM_OnTransition(this,st_client);
     return __HSM_NO_STATE__;
@@ -1700,10 +1698,10 @@ switchD_141489689_caseD_28:
 
 eHSMStates __thiscall
 privatePartySessionHSM_base::HSM_StateFunction_st_removing_splitscreen_user_from_session_as_client
-          (privatePartySessionHSM_base *this,eHSMEvents param_1)
+          (privatePartySessionHSM_base *this,eHSMEvents event)
 
 {
-  switch(param_1) {
+  switch(event) {
   case REMOVE_SPLITSCREEN_USER_FROM_SESSION_COMPLETE:
     HSM_OnTransition(this,st_client);
     return __HSM_NO_STATE__;
@@ -1734,25 +1732,25 @@ switchD_1414897c1_caseD_28:
 
 eHSMStates __thiscall
 privatePartySessionHSM_base::HSM_StateFunction_st_client_sleep
-          (privatePartySessionHSM_base *this,eHSMEvents param_1)
+          (privatePartySessionHSM_base *this,eHSMEvents event)
 
 {
-  if (param_1 == AWAKE_PRIVATE_PARTY_SESSION) {
+  if (event == AWAKE_PRIVATE_PARTY_SESSION) {
     HSM_OnTransition(this,st_client_awaking_session);
     return __HSM_NO_STATE__;
   }
-  if (param_1 == HSM_EVENT_ON_ENTER) {
+  if (event == HSM_EVENT_ON_ENTER) {
     HSM_OnEnterState(this,st_client_sleep);
     (**(code **)(this->_padding_ + 0xc0))(this);
     return __HSM_NO_STATE__;
   }
-  if (param_1 == HSM_EVENT_ON_EXIT) {
+  if (event == HSM_EVENT_ON_EXIT) {
     (**(code **)(this->_padding_ + 200))();
     HSM_OnExitState(this);
     return __HSM_NO_STATE__;
   }
-  if (param_1 != HSM_EVENT_ON_UPDATE) {
-    if (param_1 != HSM_EVENT_ON_RETURN_PARENT) {
+  if (event != HSM_EVENT_ON_UPDATE) {
+    if (event != HSM_EVENT_ON_RETURN_PARENT) {
       return __HSM_EVENT_NOT_HANDLED__;
     }
     return st_client;
@@ -1768,10 +1766,10 @@ privatePartySessionHSM_base::HSM_StateFunction_st_client_sleep
 
 eHSMStates __thiscall
 privatePartySessionHSM_base::HSM_StateFunction_st_client_awaking_session
-          (privatePartySessionHSM_base *this,eHSMEvents param_1)
+          (privatePartySessionHSM_base *this,eHSMEvents event)
 
 {
-  switch(param_1) {
+  switch(event) {
   case AWAKE_SESSION_COMPLETE:
     HSM_OnTransition(this,st_client);
     return __HSM_NO_STATE__;

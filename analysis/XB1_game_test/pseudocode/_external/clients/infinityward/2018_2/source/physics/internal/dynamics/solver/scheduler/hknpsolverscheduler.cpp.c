@@ -2,10 +2,10 @@
 
 // 143A07720  hasMoreElements  (<external>/clients/infinityward/2018_2/source/physics/internal/dynamics/solver/scheduler/hknpsolverscheduler.cpp:40)
 
-bool __cdecl `anonymous_namespace'::hasMoreElements(CellInfo *param_1,CellInfo *param_2)
+bool __cdecl `anonymous_namespace'::hasMoreElements(CellInfo *a,CellInfo *b)
 
 {
-  return param_2->m_numElements < param_1->m_numElements;
+  return b->m_numElements < a->m_numElements;
 }
 
 
@@ -13,7 +13,7 @@ bool __cdecl `anonymous_namespace'::hasMoreElements(CellInfo *param_1,CellInfo *
 
 int __cdecl
 hknpSolverScheduler::estimateNumTasks
-          (hknpSpaceSplitter *param_1,hknpCsAbstractJacGrid **param_2,int param_3)
+          (hknpSpaceSplitter *splitter,hknpCsAbstractJacGrid **jacGrids,int numJacGrids)
 
 {
   hknpCsAbstractJacGrid *phVar1;
@@ -27,9 +27,9 @@ hknpSolverScheduler::estimateNumTasks
   uVar5 = 0;
   iVar6 = 0;
   uVar7 = uVar5;
-  if (0 < param_3) {
+  if (0 < numJacGrids) {
     do {
-      phVar1 = param_2[uVar5];
+      phVar1 = jacGrids[uVar5];
       if (0 < phVar1->m_size) {
         uVar4 = (ulonglong)(uint)phVar1->m_size;
         piVar3 = (int *)(phVar1->m_ranges + 0xc);
@@ -45,9 +45,9 @@ hknpSolverScheduler::estimateNumTasks
       }
       iVar6 = (int)uVar7;
       uVar5 = uVar5 + 1;
-    } while ((longlong)uVar5 < (longlong)param_3);
+    } while ((longlong)uVar5 < (longlong)numJacGrids);
   }
-  return param_1->m_numGridCells + iVar6;
+  return splitter->m_numGridCells + iVar6;
 }
 
 
@@ -56,62 +56,62 @@ hknpSolverScheduler::estimateNumTasks
 void __cdecl
 hkAlgorithm::
 quickSortRecursive<hkHandle<unsigned_short,65535,hkTaskGraph::TaskIdDiscriminant>,hkAlgorithm::less<hkHandle<unsigned_short,65535,hkTaskGraph::TaskIdDiscriminant>_>_>
-          (hkHandle<unsigned_short,65535,hkTaskGraph::TaskIdDiscriminant> *param_1,int param_2,
-          int param_3,less<hkHandle<unsigned_short,65535,hkTaskGraph::TaskIdDiscriminant>_> param_4)
+          (hkHandle<unsigned_short,65535,hkTaskGraph::TaskIdDiscriminant> *pArr,int d,int h,
+          less<hkHandle<unsigned_short,65535,hkTaskGraph::TaskIdDiscriminant>_> cmpLess)
 
 {
   ushort uVar1;
   ushort uVar2;
-  int iVar3;
-  uint uVar4;
+  int d_00;
+  uint uVar3;
+  ulonglong uVar4;
+  int h_00;
   ulonglong uVar5;
-  int iVar6;
-  ulonglong uVar7;
-  ulonglong uVar8;
+  ulonglong uVar6;
   
-  uVar8 = (ulonglong)param_2;
-  uVar5 = uVar8;
+  uVar6 = (ulonglong)d;
+  uVar4 = uVar6;
   do {
-    iVar3 = (int)uVar5;
-    uVar5 = uVar5 & 0xffffffff;
-    uVar1 = param_1[(longlong)(iVar3 + param_3) >> 1].m_value;
-    uVar7 = (longlong)param_3;
-    iVar6 = param_3;
+    d_00 = (int)uVar4;
+    uVar4 = uVar4 & 0xffffffff;
+    uVar1 = pArr[(longlong)(d_00 + h) >> 1].m_value;
+    uVar5 = (longlong)h;
+    h_00 = h;
     do {
-      uVar4 = (uint)uVar5;
-      uVar2 = param_1[uVar8].m_value;
+      uVar3 = (uint)uVar4;
+      uVar2 = pArr[uVar6].m_value;
       while (uVar2 < uVar1) {
-        uVar8 = uVar8 + 1;
-        uVar4 = (int)uVar5 + 1;
-        uVar5 = (ulonglong)uVar4;
-        uVar2 = param_1[uVar8].m_value;
+        uVar6 = uVar6 + 1;
+        uVar3 = (int)uVar4 + 1;
+        uVar4 = (ulonglong)uVar3;
+        uVar2 = pArr[uVar6].m_value;
       }
-      uVar2 = param_1[uVar7].m_value;
+      uVar2 = pArr[uVar5].m_value;
       while (uVar1 < uVar2) {
-        uVar7 = uVar7 - 1;
-        iVar6 = iVar6 + -1;
-        uVar2 = param_1[uVar7].m_value;
+        uVar5 = uVar5 - 1;
+        h_00 = h_00 + -1;
+        uVar2 = pArr[uVar5].m_value;
       }
-      if ((longlong)uVar7 < (longlong)uVar8) break;
-      if (uVar7 != uVar8) {
-        uVar2 = param_1[uVar7].m_value;
-        param_1[uVar7].m_value = param_1[uVar8].m_value;
-        param_1[uVar8].m_value = uVar2;
+      if ((longlong)uVar5 < (longlong)uVar6) break;
+      if (uVar5 != uVar6) {
+        uVar2 = pArr[uVar5].m_value;
+        pArr[uVar5].m_value = pArr[uVar6].m_value;
+        pArr[uVar6].m_value = uVar2;
       }
-      iVar6 = iVar6 + -1;
-      uVar7 = uVar7 - 1;
-      uVar4 = uVar4 + 1;
-      uVar5 = (ulonglong)uVar4;
-      uVar8 = uVar8 + 1;
-    } while ((longlong)uVar8 <= (longlong)uVar7);
-    if (iVar3 < iVar6) {
+      h_00 = h_00 + -1;
+      uVar5 = uVar5 - 1;
+      uVar3 = uVar3 + 1;
+      uVar4 = (ulonglong)uVar3;
+      uVar6 = uVar6 + 1;
+    } while ((longlong)uVar6 <= (longlong)uVar5);
+    if (d_00 < h_00) {
       quickSortRecursive<hkHandle<unsigned_short,65535,hkTaskGraph::TaskIdDiscriminant>,hkAlgorithm::less<hkHandle<unsigned_short,65535,hkTaskGraph::TaskIdDiscriminant>_>_>
-                (param_1,iVar3,iVar6,param_4);
+                (pArr,d_00,h_00,cmpLess);
     }
-    if (param_3 <= (int)uVar4) {
+    if (h <= (int)uVar3) {
       return;
     }
-    uVar5 = (ulonglong)uVar4;
+    uVar4 = (ulonglong)uVar3;
   } while( true );
 }
 
@@ -121,63 +121,62 @@ quickSortRecursive<hkHandle<unsigned_short,65535,hkTaskGraph::TaskIdDiscriminant
 void __cdecl
 hkAlgorithm::
 quickSortRecursive<_anonymous_namespace_::CellInfo,bool_(__cdecl*)(A0xda0a9591::CellInfo_const_&,A0xda0a9591::CellInfo_const_&)>
-          (CellInfo *param_1,int param_2,int param_3,
-          _func___cdecl_bool_CellInfo_ptr_CellInfo_ptr *param_4)
+          (CellInfo *pArr,int d,int h,_func___cdecl_bool_CellInfo_ptr_CellInfo_ptr *cmpLess)
 
 {
   CellInfo CVar1;
-  int iVar2;
-  bool bVar3;
-  uint uVar4;
+  int d_00;
+  bool bVar2;
+  uint uVar3;
+  ulonglong uVar4;
+  uint h_00;
   ulonglong uVar5;
-  uint uVar6;
-  ulonglong uVar7;
-  longlong lVar8;
+  longlong lVar6;
   CellInfo local_res8;
   
-  uVar7 = (ulonglong)param_2;
-  uVar5 = uVar7;
+  uVar5 = (ulonglong)d;
+  uVar4 = uVar5;
   do {
-    iVar2 = (int)uVar5;
-    uVar5 = uVar5 & 0xffffffff;
-    local_res8 = param_1[(longlong)(iVar2 + param_3) >> 1];
-    lVar8 = (longlong)param_3;
-    uVar6 = param_3;
+    d_00 = (int)uVar4;
+    uVar4 = uVar4 & 0xffffffff;
+    local_res8 = pArr[(longlong)(d_00 + h) >> 1];
+    lVar6 = (longlong)h;
+    h_00 = h;
     do {
-      uVar4 = (uint)uVar5;
-      bVar3 = (*param_4)(param_1 + (int)uVar4,&local_res8);
-      while (bVar3 != false) {
-        uVar4 = (int)uVar5 + 1;
-        uVar5 = (ulonglong)uVar4;
-        uVar7 = uVar7 + 1;
-        bVar3 = (*param_4)(param_1 + (int)uVar4,&local_res8);
+      uVar3 = (uint)uVar4;
+      bVar2 = (*cmpLess)(pArr + (int)uVar3,&local_res8);
+      while (bVar2 != false) {
+        uVar3 = (int)uVar4 + 1;
+        uVar4 = (ulonglong)uVar3;
+        uVar5 = uVar5 + 1;
+        bVar2 = (*cmpLess)(pArr + (int)uVar3,&local_res8);
       }
-      bVar3 = (*param_4)(&local_res8,param_1 + (int)uVar6);
-      while (bVar3 != false) {
-        uVar6 = uVar6 - 1;
-        lVar8 = lVar8 + -1;
-        bVar3 = (*param_4)(&local_res8,param_1 + (int)uVar6);
+      bVar2 = (*cmpLess)(&local_res8,pArr + (int)h_00);
+      while (bVar2 != false) {
+        h_00 = h_00 - 1;
+        lVar6 = lVar6 + -1;
+        bVar2 = (*cmpLess)(&local_res8,pArr + (int)h_00);
       }
-      if ((int)uVar6 < (int)uVar4) break;
-      if (uVar6 != uVar4) {
-        CVar1 = param_1[lVar8];
-        param_1[lVar8] = param_1[uVar7];
-        param_1[uVar7] = CVar1;
+      if ((int)h_00 < (int)uVar3) break;
+      if (h_00 != uVar3) {
+        CVar1 = pArr[lVar6];
+        pArr[lVar6] = pArr[uVar5];
+        pArr[uVar5] = CVar1;
       }
-      uVar6 = uVar6 - 1;
-      lVar8 = lVar8 + -1;
-      uVar4 = uVar4 + 1;
-      uVar5 = (ulonglong)uVar4;
-      uVar7 = uVar7 + 1;
-    } while ((int)uVar4 <= (int)uVar6);
-    if (iVar2 < (int)uVar6) {
+      h_00 = h_00 - 1;
+      lVar6 = lVar6 + -1;
+      uVar3 = uVar3 + 1;
+      uVar4 = (ulonglong)uVar3;
+      uVar5 = uVar5 + 1;
+    } while ((int)uVar3 <= (int)h_00);
+    if (d_00 < (int)h_00) {
       quickSortRecursive<_anonymous_namespace_::CellInfo,bool_(__cdecl*)(A0xda0a9591::CellInfo_const_&,A0xda0a9591::CellInfo_const_&)>
-                (param_1,iVar2,uVar6,param_4);
+                (pArr,d_00,h_00,cmpLess);
     }
-    if (param_3 <= (int)uVar4) {
+    if (h <= (int)uVar3) {
       return;
     }
-    uVar5 = (ulonglong)uVar4;
+    uVar4 = (ulonglong)uVar3;
   } while( true );
 }
 
@@ -189,12 +188,13 @@ quickSortRecursive<_anonymous_namespace_::CellInfo,bool_(__cdecl*)(A0xda0a9591::
 
 void __cdecl
 hknpSolverScheduler::addSolverTasks
-          (hknpSimulationContext *param_1,
-          hkArray<hknpSolverSchedulerTask,hkContainerHeapAllocator> *param_2,int param_3,int param_4
-          ,hknpSpaceSplitter *param_5,hknpGrid<hknpIdxRange> *param_6,hknpCsAbstractJacGrid *param_7
-          ,uchar param_8,hkHandle<unsigned_short,65535,hkTaskGraph::TaskIdDiscriminant> param_9,
-          hkHandle<unsigned_short,65535,hkTaskGraph::TaskIdDiscriminant> param_10,
-          hkTaskGraph *param_11)
+          (hknpSimulationContext *simulationContext,
+          hkArray<hknpSolverSchedulerTask,hkContainerHeapAllocator> *tasks,int numSteps,
+          int numMicroSteps,hknpSpaceSplitter *splitter,hknpGrid<hknpIdxRange> *motionGrid,
+          hknpCsAbstractJacGrid *jacGrids,uchar numJacGrids,
+          hkHandle<unsigned_short,65535,hkTaskGraph::TaskIdDiscriminant> predecessorId,
+          hkHandle<unsigned_short,65535,hkTaskGraph::TaskIdDiscriminant> successorId,
+          hkTaskGraph *taskGraph)
 
 {
   ushort *puVar1;
@@ -219,16 +219,16 @@ hknpSolverScheduler::addSolverTasks
   longlong lVar21;
   int iVar22;
   ulonglong uVar23;
-  hkInplaceArray<hkTaskGraph::Dependency,16,hkContainerHeapAllocator> *phVar24;
-  uint uVar25;
-  undefined4 *puVar26;
-  ulonglong uVar27;
+  hkInplaceArray<hkTaskGraph::Dependency,16,hkContainerHeapAllocator> *array;
+  uint uVar24;
+  undefined4 *puVar25;
+  ulonglong uVar26;
+  longlong lVar27;
   longlong lVar28;
-  longlong lVar29;
-  undefined8 *puVar30;
-  ulonglong uVar31;
+  undefined8 *puVar29;
+  ulonglong uVar30;
+  int iVar31;
   int iVar32;
-  int iVar33;
   undefined1 auStack_328 [32];
   undefined1 local_308 [16];
   hknpSimulationContext *local_2f8;
@@ -261,69 +261,69 @@ hknpSolverScheduler::addSolverTasks
   
   local_38 = __security_cookie ^ (ulonglong)auStack_328;
   uVar23 = 0;
-  local_2e0 = param_11;
-  local_2d0 = CONCAT44(local_2d0._4_4_,param_3);
-  local_2ec = param_5->m_numLinks;
-  iVar33 = param_5->m_numGridCells;
+  local_2e0 = taskGraph;
+  local_2d0 = CONCAT44(local_2d0._4_4_,numSteps);
+  local_2ec = splitter->m_numLinks;
+  iVar32 = splitter->m_numGridCells;
   local_c8 = local_b8;
-  local_2c8 = param_5;
+  local_2c8 = splitter;
   local_c0 = 0;
   local_bc = 0x80000020;
-  local_308._8_8_ = param_2;
-  local_2f8 = param_1;
-  local_2f0 = iVar33;
-  local_2e4 = param_4;
+  local_308._8_8_ = tasks;
+  local_2f8 = simulationContext;
+  local_2f0 = iVar32;
+  local_2e4 = numMicroSteps;
   phVar13 = hkMemHeapAllocator();
-  if ((int)(local_bc & 0x3fffffff) < iVar33) {
+  if ((int)(local_bc & 0x3fffffff) < iVar32) {
     iVar22 = (local_bc & 0x3fffffff) * 2;
-    iVar32 = iVar33;
-    if (iVar33 < iVar22) {
-      iVar32 = iVar22;
+    iVar31 = iVar32;
+    if (iVar32 < iVar22) {
+      iVar31 = iVar22;
     }
-    hkArrayUtil::_reserve(phVar13,&local_c8,iVar32,4);
+    hkArrayUtil::_reserve(phVar13,&local_c8,iVar31,4);
   }
-  if (0 < iVar33 - local_c0) {
-    puVar26 = (undefined4 *)(local_c8 + (longlong)local_c0 * 4);
-    for (lVar17 = (longlong)(iVar33 - local_c0); lVar17 != 0; lVar17 = lVar17 + -1) {
-      *puVar26 = 0xffffffff;
-      puVar26 = puVar26 + 1;
+  if (0 < iVar32 - local_c0) {
+    puVar25 = (undefined4 *)(local_c8 + (longlong)local_c0 * 4);
+    for (lVar17 = (longlong)(iVar32 - local_c0); lVar17 != 0; lVar17 = lVar17 + -1) {
+      *puVar25 = 0xffffffff;
+      puVar25 = puVar25 + 1;
     }
   }
   local_268 = local_258;
   local_260 = 0;
   local_25c = 0x80000020;
-  local_c0 = iVar33;
+  local_c0 = iVar32;
   phVar13 = hkMemHeapAllocator();
-  if ((int)(local_25c & 0x3fffffff) < iVar33) {
+  if ((int)(local_25c & 0x3fffffff) < iVar32) {
     iVar22 = (local_25c & 0x3fffffff) * 2;
-    iVar32 = iVar33;
-    if (iVar33 < iVar22) {
-      iVar32 = iVar22;
+    iVar31 = iVar32;
+    if (iVar32 < iVar22) {
+      iVar31 = iVar22;
     }
-    hkArrayUtil::_reserve(phVar13,&local_268,iVar32,4);
+    hkArrayUtil::_reserve(phVar13,&local_268,iVar31,4);
   }
-  if (0 < iVar33 - local_260) {
-    puVar26 = (undefined4 *)(local_268 + (longlong)local_260 * 4);
-    for (lVar17 = (longlong)(iVar33 - local_260); lVar17 != 0; lVar17 = lVar17 + -1) {
-      *puVar26 = 1;
-      puVar26 = puVar26 + 1;
+  if (0 < iVar32 - local_260) {
+    puVar25 = (undefined4 *)(local_268 + (longlong)local_260 * 4);
+    for (lVar17 = (longlong)(iVar32 - local_260); lVar17 != 0; lVar17 = lVar17 + -1) {
+      *puVar25 = 1;
+      puVar25 = puVar25 + 1;
     }
   }
   uVar18 = 0;
-  if (0 < iVar33) {
-    uVar27 = uVar23;
+  if (0 < iVar32) {
+    uVar26 = uVar23;
     do {
-      if ((ulonglong)param_8 != 0) {
-        pphVar20 = &param_7->m_occupancy;
-        uVar31 = uVar23;
+      if ((ulonglong)numJacGrids != 0) {
+        pphVar20 = &jacGrids->m_occupancy;
+        uVar30 = uVar23;
         do {
-          if (uVar31 < 2) {
+          if (uVar30 < 2) {
             uVar12 = (int)uVar18 + 1;
             uVar14 = (ulonglong)uVar12;
             uVar12 = uVar12 & 0xff;
-            while ((int)uVar12 < iVar33) {
+            while ((int)uVar12 < iVar32) {
               uVar12 = (uint)uVar14 & 0xff;
-              if ((*pphVar20)[((uVar12 + 1) * uVar12 >> 1) + (int)uVar27].m_bool != '\0') {
+              if ((*pphVar20)[((uVar12 + 1) * uVar12 >> 1) + (int)uVar26].m_bool != '\0') {
                 *(undefined4 *)(local_268 + uVar18 * 4) = 0;
                 *(undefined4 *)(local_268 + (uVar14 & 0xff) * 4) = 0;
               }
@@ -332,91 +332,92 @@ hknpSolverScheduler::addSolverTasks
               uVar12 = (uint)bVar11;
             }
           }
-          uVar31 = uVar31 + 1;
+          uVar30 = uVar30 + 1;
           pphVar20 = pphVar20 + 4;
-        } while ((longlong)uVar31 < (longlong)(ulonglong)param_8);
+        } while ((longlong)uVar30 < (longlong)(ulonglong)numJacGrids);
       }
       bVar11 = (char)uVar18 + 1;
       uVar18 = (ulonglong)bVar11;
-      uVar27 = (ulonglong)bVar11;
-    } while ((int)(uint)bVar11 < iVar33);
+      uVar26 = (ulonglong)bVar11;
+    } while ((int)(uint)bVar11 < iVar32);
   }
   local_2b8 = local_2a8;
   local_2b0 = 0;
   local_2ac = 0x80000020;
-  local_260 = iVar33;
+  local_260 = iVar32;
   phVar13 = hkMemHeapAllocator();
-  if ((int)(local_2ac & 0x3fffffff) < iVar33) {
+  if ((int)(local_2ac & 0x3fffffff) < iVar32) {
     iVar22 = (local_2ac & 0x3fffffff) * 2;
-    iVar32 = iVar33;
-    if (iVar33 < iVar22) {
-      iVar32 = iVar22;
+    iVar31 = iVar32;
+    if (iVar32 < iVar22) {
+      iVar31 = iVar22;
     }
-    hkArrayUtil::_reserve(phVar13,&local_2b8,iVar32,2);
+    hkArrayUtil::_reserve(phVar13,&local_2b8,iVar31,2);
   }
   phVar16 = local_2b8 + local_2b0;
-  lVar17 = (longlong)(iVar33 - local_2b0);
-  if (0 < iVar33 - local_2b0) {
+  lVar17 = (longlong)(iVar32 - local_2b0);
+  if (0 < iVar32 - local_2b0) {
     for (; lVar17 != 0; lVar17 = lVar17 + -1) {
-      phVar16->m_value = param_9.m_value;
+      phVar16->m_value = predecessorId.m_value;
       phVar16 = phVar16 + 1;
     }
   }
   local_1d8 = local_1c8;
   local_1d0 = 0;
   local_1cc = 0x80000020;
-  local_2b0 = iVar33;
+  local_2b0 = iVar32;
   phVar13 = hkMemHeapAllocator();
-  if ((int)(local_1cc & 0x3fffffff) < iVar33) {
-    iVar32 = (local_1cc & 0x3fffffff) * 2;
-    iVar22 = iVar33;
-    if (iVar33 < iVar32) {
-      iVar22 = iVar32;
+  if ((int)(local_1cc & 0x3fffffff) < iVar32) {
+    iVar31 = (local_1cc & 0x3fffffff) * 2;
+    iVar22 = iVar32;
+    if (iVar32 < iVar31) {
+      iVar22 = iVar31;
     }
     hkArrayUtil::_reserve(phVar13,&local_1d8,iVar22,8);
   }
   uVar18 = uVar23;
-  if (0 < iVar33) {
+  if (0 < iVar32) {
     do {
-      iVar32 = (int)uVar23;
+      iVar31 = (int)uVar23;
       if (*(int *)(local_268 + uVar18 * 4) != 0) {
         iVar22 = 0;
-        uVar27 = 0;
-        if ((ulonglong)param_8 == 0) {
+        uVar26 = 0;
+        if ((ulonglong)numJacGrids == 0) {
 LAB_143a066f5:
-          if (*(int *)(*(longlong *)&param_6->m_entries + 4 + uVar18 * 8) == 0) goto LAB_143a06751;
+          if (*(int *)(*(longlong *)&motionGrid->m_entries + 4 + uVar18 * 8) == 0)
+          goto LAB_143a06751;
         }
         else {
-          pphVar20 = &param_7->m_occupancy;
+          pphVar20 = &jacGrids->m_occupancy;
           do {
-            if (uVar27 < 2) {
-              cVar19 = (*pphVar20)[(((short)uVar23 + 1) * (int)(short)uVar23 >> 1) + iVar32].m_bool;
+            if (uVar26 < 2) {
+              cVar19 = (*pphVar20)[(((short)uVar23 + 1) * (int)(short)uVar23 >> 1) + iVar31].m_bool;
             }
             else {
               cVar19 = (*pphVar20)[uVar18].m_bool;
             }
-            uVar27 = uVar27 + 1;
+            uVar26 = uVar26 + 1;
             iVar22 = iVar22 + (uint)(cVar19 != '\0');
             pphVar20 = pphVar20 + 4;
-          } while ((longlong)uVar27 < (longlong)(ulonglong)param_8);
+          } while ((longlong)uVar26 < (longlong)(ulonglong)numJacGrids);
           if (iVar22 == 0) goto LAB_143a066f5;
         }
         phVar13 = hkMemHeapAllocator();
         if (local_1d0 == (local_1cc & 0x3fffffff)) {
           hkArrayUtil::_reserveMore(phVar13,&local_1d8,8);
         }
-        local_1d8[(int)local_1d0].m_cellIndex = iVar32;
+        local_1d8[(int)local_1d0].m_cellIndex = iVar31;
         local_1d8[(int)local_1d0].m_numElements =
-             *(int *)(*(longlong *)&param_6->m_entries + 4 + uVar18 * 8) * (iVar22 + 1);
+             *(int *)(*(longlong *)&motionGrid->m_entries + 4 + uVar18 * 8) * (iVar22 + 1);
         local_1d0 = local_1d0 + 1;
       }
 LAB_143a06751:
-      uVar23 = (ulonglong)(iVar32 + 1U);
-      param_2 = (hkArray<hknpSolverSchedulerTask,hkContainerHeapAllocator> *)local_308._8_8_;
+      uVar23 = (ulonglong)(iVar31 + 1U);
+      tasks = (hkArray<hknpSolverSchedulerTask,hkContainerHeapAllocator> *)local_308._8_8_;
       uVar18 = uVar18 + 1;
-    } while ((int)(iVar32 + 1U) < iVar33);
+    } while ((int)(iVar31 + 1U) < iVar32);
   }
-  iVar32 = 0;
+  iVar31 = 0;
   if (1 < (int)local_1d0) {
     hkAlgorithm::
     quickSortRecursive<_anonymous_namespace_::CellInfo,bool_(__cdecl*)(A0xda0a9591::CellInfo_const_&,A0xda0a9591::CellInfo_const_&)>
@@ -426,35 +427,35 @@ LAB_143a06751:
   if (0 < (int)local_1d0) {
     lVar17 = 0;
     do {
-      uVar5 = *(undefined4 *)&param_2->field_0x8;
-      iVar33 = *(int *)((longlong)&local_1d8->m_cellIndex + lVar17);
-      uVar23 = (ulonglong)iVar33;
-      sVar6 = (short)iVar33;
+      uVar5 = *(undefined4 *)&tasks->field_0x8;
+      iVar32 = *(int *)((longlong)&local_1d8->m_cellIndex + lVar17);
+      uVar23 = (ulonglong)iVar32;
+      sVar6 = (short)iVar32;
       *(undefined4 *)(local_c8 + (uVar23 & 0xff) * 4) = uVar5;
       *(undefined4 *)(local_c8 + (uVar23 & 0xff) * 4) = uVar5;
-      lVar29 = (longlong)*(int *)&param_2->field_0x8 * 0x20;
-      *(int *)&param_2->field_0x8 = *(int *)&param_2->field_0x8 + 1;
-      lVar28 = *(longlong *)param_2;
-      puVar30 = (undefined8 *)(lVar29 + lVar28);
-      if (puVar30 != (undefined8 *)0x0) {
-        *puVar30 = hknpSolverSchedulerTask::vftable;
-        lVar28 = *(longlong *)param_2;
+      lVar28 = (longlong)*(int *)&tasks->field_0x8 * 0x20;
+      *(int *)&tasks->field_0x8 = *(int *)&tasks->field_0x8 + 1;
+      lVar27 = *(longlong *)tasks;
+      puVar29 = (undefined8 *)(lVar28 + lVar27);
+      if (puVar29 != (undefined8 *)0x0) {
+        *puVar29 = hknpSolverSchedulerTask::vftable;
+        lVar27 = *(longlong *)tasks;
       }
-      puVar30 = (undefined8 *)(lVar29 + lVar28);
-      if (puVar30 != (undefined8 *)0x0) {
-        puVar30[1] = local_2f8;
-        *puVar30 = hknpSolverSchedulerTask::vftable;
-        *(undefined2 *)(puVar30 + 3) = 0;
-        if (puVar30 + 2 != (undefined8 *)0x0) {
-          *(undefined2 *)(puVar30 + 2) = 0x302;
-          *(short *)((longlong)puVar30 + 0x12) =
+      puVar29 = (undefined8 *)(lVar28 + lVar27);
+      if (puVar29 != (undefined8 *)0x0) {
+        puVar29[1] = local_2f8;
+        *puVar29 = hknpSolverSchedulerTask::vftable;
+        *(undefined2 *)(puVar29 + 3) = 0;
+        if (puVar29 + 2 != (undefined8 *)0x0) {
+          *(undefined2 *)(puVar29 + 2) = 0x302;
+          *(short *)((longlong)puVar29 + 0x12) =
                (short)((int)(short)(sVar6 + 1) * (int)sVar6 >> 1) + sVar6;
-          *(char *)((longlong)puVar30 + 0x14) = (char)iVar33;
-          *(char *)((longlong)puVar30 + 0x15) = (char)iVar33;
-          *(undefined1 *)((longlong)puVar30 + 0x16) = 0;
+          *(char *)((longlong)puVar29 + 0x14) = (char)iVar32;
+          *(char *)((longlong)puVar29 + 0x15) = (char)iVar32;
+          *(undefined1 *)((longlong)puVar29 + 0x16) = 0;
         }
       }
-      hkTaskGraph::addTask(phVar9,(hkTask *)local_308,(Enum)puVar30);
+      hkTaskGraph::addTask(phVar9,(hkTask *)local_308,(Enum)puVar29);
       uVar7 = local_308._0_2_;
       uVar3 = local_2b8[uVar23].m_value;
       if ((uVar3 != 0xffff) && (local_308._0_2_ != 0xffff)) {
@@ -468,13 +469,13 @@ LAB_143a06751:
         *(uint *)&(phVar9->m_dependencies)._padding_ = uVar12 + 1;
         *puVar1 = uVar3;
         puVar1[1] = uVar7;
-        param_2 = (hkArray<hknpSolverSchedulerTask,hkContainerHeapAllocator> *)local_308._8_8_;
+        tasks = (hkArray<hknpSolverSchedulerTask,hkContainerHeapAllocator> *)local_308._8_8_;
       }
-      iVar32 = iVar32 + 1;
+      iVar31 = iVar31 + 1;
       local_2b8[uVar23].m_value = local_308._0_2_;
       lVar17 = lVar17 + 8;
-      iVar33 = local_2f0;
-    } while (iVar32 < (int)local_1d0);
+      iVar32 = local_2f0;
+    } while (iVar31 < (int)local_1d0);
   }
   phVar13 = hkMemHeapAllocator();
   local_1d0 = 0;
@@ -482,49 +483,49 @@ LAB_143a06751:
     hkMemoryAllocator::bufFree2(phVar13,local_1d8,8,local_1cc & 0x3fffffff);
   }
   uVar12 = 0;
-  local_2e8 = *(int *)&param_2->field_0x8;
+  local_2e8 = *(int *)&tasks->field_0x8;
   lVar17 = (longlong)local_2ec;
-  if (param_8 != '\0') {
+  if (numJacGrids != '\0') {
     do {
       if (uVar12 < 2) {
-        lVar29 = 0;
-        lVar28 = *(longlong *)&local_2c8->m_linksSortedForMultithreadedSolving;
+        lVar28 = 0;
+        lVar27 = *(longlong *)&local_2c8->m_linksSortedForMultithreadedSolving;
         if (0 < lVar17) {
           do {
-            bVar11 = *(byte *)(lVar28 + lVar29 * 2);
-            bVar2 = *(byte *)(lVar28 + 1 + lVar29 * 2);
+            bVar11 = *(byte *)(lVar27 + lVar28 * 2);
+            bVar2 = *(byte *)(lVar27 + 1 + lVar28 * 2);
             if (((bVar11 != bVar2) || (*(int *)(local_268 + (ulonglong)bVar11 * 4) == 0)) &&
-               (uVar25 = ((bVar2 + 1) * (uint)bVar2 >> 1) + (uint)bVar11,
-               param_7->m_occupancy[uVar25].m_bool != '\0')) {
-              uVar5 = *(undefined4 *)&param_2->field_0x8;
+               (uVar24 = ((bVar2 + 1) * (uint)bVar2 >> 1) + (uint)bVar11,
+               jacGrids->m_occupancy[uVar24].m_bool != '\0')) {
+              uVar5 = *(undefined4 *)&tasks->field_0x8;
               *(undefined4 *)(local_c8 + (ulonglong)bVar11 * 4) = uVar5;
               *(undefined4 *)(local_c8 + (ulonglong)bVar2 * 4) = uVar5;
-              lVar21 = (longlong)*(int *)&param_2->field_0x8 * 0x20;
-              *(int *)&param_2->field_0x8 = *(int *)&param_2->field_0x8 + 1;
-              lVar15 = *(longlong *)param_2;
-              puVar30 = (undefined8 *)(lVar21 + lVar15);
-              if (puVar30 != (undefined8 *)0x0) {
-                *puVar30 = hknpSolverSchedulerTask::vftable;
-                lVar15 = *(longlong *)param_2;
+              lVar21 = (longlong)*(int *)&tasks->field_0x8 * 0x20;
+              *(int *)&tasks->field_0x8 = *(int *)&tasks->field_0x8 + 1;
+              lVar15 = *(longlong *)tasks;
+              puVar29 = (undefined8 *)(lVar21 + lVar15);
+              if (puVar29 != (undefined8 *)0x0) {
+                *puVar29 = hknpSolverSchedulerTask::vftable;
+                lVar15 = *(longlong *)tasks;
               }
-              puVar30 = (undefined8 *)(lVar15 + lVar21);
-              if (puVar30 != (undefined8 *)0x0) {
-                *puVar30 = hknpSolverSchedulerTask::vftable;
-                puVar30[1] = local_2f8;
-                *(undefined2 *)(puVar30 + 3) = 0;
-                if (puVar30 + 2 != (undefined8 *)0x0) {
-                  *(undefined1 *)(puVar30 + 2) = 0;
-                  *(char *)((longlong)puVar30 + 0x11) = (char)uVar12;
-                  *(short *)((longlong)puVar30 + 0x12) = (short)uVar25;
-                  *(byte *)((longlong)puVar30 + 0x14) = bVar11;
-                  *(byte *)((longlong)puVar30 + 0x15) = bVar2;
-                  *(undefined1 *)((longlong)puVar30 + 0x16) = 0;
+              puVar29 = (undefined8 *)(lVar15 + lVar21);
+              if (puVar29 != (undefined8 *)0x0) {
+                *puVar29 = hknpSolverSchedulerTask::vftable;
+                puVar29[1] = local_2f8;
+                *(undefined2 *)(puVar29 + 3) = 0;
+                if (puVar29 + 2 != (undefined8 *)0x0) {
+                  *(undefined1 *)(puVar29 + 2) = 0;
+                  *(char *)((longlong)puVar29 + 0x11) = (char)uVar12;
+                  *(short *)((longlong)puVar29 + 0x12) = (short)uVar24;
+                  *(byte *)((longlong)puVar29 + 0x14) = bVar11;
+                  *(byte *)((longlong)puVar29 + 0x15) = bVar2;
+                  *(undefined1 *)((longlong)puVar29 + 0x16) = 0;
                 }
               }
             }
-            lVar29 = lVar29 + 1;
-            iVar33 = local_2f0;
-          } while (lVar29 < lVar17);
+            lVar28 = lVar28 + 1;
+            iVar32 = local_2f0;
+          } while (lVar28 < lVar17);
         }
       }
       else {
@@ -532,68 +533,68 @@ LAB_143a06751:
         local_1d0 = 0;
         local_1cc = 0x80000020;
         phVar13 = hkMemHeapAllocator();
-        if ((int)(local_1cc & 0x3fffffff) < iVar33) {
+        if ((int)(local_1cc & 0x3fffffff) < iVar32) {
           iVar22 = (local_1cc & 0x3fffffff) * 2;
-          iVar32 = iVar33;
-          if (iVar33 < iVar22) {
-            iVar32 = iVar22;
+          iVar31 = iVar32;
+          if (iVar32 < iVar22) {
+            iVar31 = iVar22;
           }
-          hkArrayUtil::_reserve(phVar13,&local_1d8,iVar32,8);
+          hkArrayUtil::_reserve(phVar13,&local_1d8,iVar31,8);
         }
-        iVar32 = 0;
-        lVar28 = 0;
-        uVar25 = local_1d0;
-        if (0 < iVar33) {
+        iVar31 = 0;
+        lVar27 = 0;
+        uVar24 = local_1d0;
+        if (0 < iVar32) {
           do {
-            if ((*(int *)(local_268 + lVar28 * 4) == 0) &&
-               (param_7->m_occupancy[lVar28].m_bool != '\0')) {
-              local_2d8.m_cellIndex = iVar32;
+            if ((*(int *)(local_268 + lVar27 * 4) == 0) &&
+               (jacGrids->m_occupancy[lVar27].m_bool != '\0')) {
+              local_2d8.m_cellIndex = iVar31;
               local_2d8.m_numElements = 1;
-              if (local_1d8 + (int)uVar25 != (CellInfo *)0x0) {
-                local_1d8[(int)uVar25] = local_2d8;
-                uVar25 = local_1d0;
+              if (local_1d8 + (int)uVar24 != (CellInfo *)0x0) {
+                local_1d8[(int)uVar24] = local_2d8;
+                uVar24 = local_1d0;
               }
-              local_1d0 = uVar25 + 1;
-              uVar25 = local_1d0;
+              local_1d0 = uVar24 + 1;
+              uVar24 = local_1d0;
             }
-            iVar32 = iVar32 + 1;
-            lVar28 = lVar28 + 1;
-            param_2 = (hkArray<hknpSolverSchedulerTask,hkContainerHeapAllocator> *)local_308._8_8_;
-          } while (iVar32 < iVar33);
+            iVar31 = iVar31 + 1;
+            lVar27 = lVar27 + 1;
+            tasks = (hkArray<hknpSolverSchedulerTask,hkContainerHeapAllocator> *)local_308._8_8_;
+          } while (iVar31 < iVar32);
         }
-        iVar32 = 0;
-        if (0 < (int)uVar25) {
+        iVar31 = 0;
+        if (0 < (int)uVar24) {
           lVar17 = 0;
           do {
-            uVar5 = *(undefined4 *)&param_2->field_0x8;
+            uVar5 = *(undefined4 *)&tasks->field_0x8;
             bVar11 = *(byte *)((longlong)&local_1d8->m_cellIndex + lVar17);
             *(undefined4 *)(local_c8 + (ulonglong)bVar11 * 4) = uVar5;
             *(undefined4 *)(local_c8 + (ulonglong)bVar11 * 4) = uVar5;
-            lVar29 = (longlong)*(int *)&param_2->field_0x8 * 0x20;
-            *(int *)&param_2->field_0x8 = *(int *)&param_2->field_0x8 + 1;
-            lVar28 = *(longlong *)param_2;
-            puVar30 = (undefined8 *)(lVar29 + lVar28);
-            if (puVar30 != (undefined8 *)0x0) {
-              *puVar30 = hknpSolverSchedulerTask::vftable;
-              lVar28 = *(longlong *)param_2;
+            lVar28 = (longlong)*(int *)&tasks->field_0x8 * 0x20;
+            *(int *)&tasks->field_0x8 = *(int *)&tasks->field_0x8 + 1;
+            lVar27 = *(longlong *)tasks;
+            puVar29 = (undefined8 *)(lVar28 + lVar27);
+            if (puVar29 != (undefined8 *)0x0) {
+              *puVar29 = hknpSolverSchedulerTask::vftable;
+              lVar27 = *(longlong *)tasks;
             }
-            puVar30 = (undefined8 *)(lVar29 + lVar28);
-            if (puVar30 != (undefined8 *)0x0) {
-              *puVar30 = hknpSolverSchedulerTask::vftable;
-              puVar30[1] = local_2f8;
-              *(undefined2 *)(puVar30 + 3) = 0;
-              if (puVar30 + 2 != (undefined8 *)0x0) {
-                *(undefined1 *)(puVar30 + 2) = 0;
-                *(char *)((longlong)puVar30 + 0x11) = (char)uVar12;
-                *(ushort *)((longlong)puVar30 + 0x12) = (ushort)bVar11;
-                *(byte *)((longlong)puVar30 + 0x14) = bVar11;
-                *(byte *)((longlong)puVar30 + 0x15) = bVar11;
-                *(undefined1 *)((longlong)puVar30 + 0x16) = 0;
+            puVar29 = (undefined8 *)(lVar28 + lVar27);
+            if (puVar29 != (undefined8 *)0x0) {
+              *puVar29 = hknpSolverSchedulerTask::vftable;
+              puVar29[1] = local_2f8;
+              *(undefined2 *)(puVar29 + 3) = 0;
+              if (puVar29 + 2 != (undefined8 *)0x0) {
+                *(undefined1 *)(puVar29 + 2) = 0;
+                *(char *)((longlong)puVar29 + 0x11) = (char)uVar12;
+                *(ushort *)((longlong)puVar29 + 0x12) = (ushort)bVar11;
+                *(byte *)((longlong)puVar29 + 0x14) = bVar11;
+                *(byte *)((longlong)puVar29 + 0x15) = bVar11;
+                *(undefined1 *)((longlong)puVar29 + 0x16) = 0;
               }
             }
-            iVar32 = iVar32 + 1;
+            iVar31 = iVar31 + 1;
             lVar17 = lVar17 + 8;
-          } while (iVar32 < (int)local_1d0);
+          } while (iVar31 < (int)local_1d0);
           lVar17 = (longlong)local_2ec;
         }
         phVar13 = hkMemHeapAllocator();
@@ -602,17 +603,17 @@ LAB_143a06751:
           hkMemoryAllocator::bufFree2(phVar13,local_1d8,8,local_1cc & 0x3fffffff);
         }
       }
-      param_7 = param_7 + 1;
+      jacGrids = jacGrids + 1;
       uVar12 = uVar12 + 1;
-    } while ((int)uVar12 < (int)(uint)param_8);
+    } while ((int)uVar12 < (int)(uint)numJacGrids);
   }
   uVar8 = local_308._8_8_;
   uVar23 = 0;
-  if (0 < iVar33) {
+  if (0 < iVar32) {
     do {
       cVar19 = (char)uVar23;
       if (*(int *)(local_268 + uVar23 * 4) == 0) {
-        lVar17 = (longlong)*(int *)(local_c8 + uVar23 * 4) * 0x20 + *(longlong *)param_2;
+        lVar17 = (longlong)*(int *)(local_c8 + uVar23 * 4) * 0x20 + *(longlong *)tasks;
         if (*(char *)(lVar17 + 0x14) == cVar19) {
           *(byte *)(lVar17 + 0x16) = *(byte *)(lVar17 + 0x16) | 1;
         }
@@ -622,30 +623,30 @@ LAB_143a06751:
         }
       }
       uVar23 = (ulonglong)(byte)(cVar19 + 1U);
-    } while ((int)(uint)(byte)(cVar19 + 1U) < iVar33);
+    } while ((int)(uint)(byte)(cVar19 + 1U) < iVar32);
   }
   if (0 < (int)local_2d0) {
     uVar23 = (ulonglong)local_2e4;
     uVar18 = (ulonglong)local_2e8;
     local_2f8 = (hknpSimulationContext *)(local_2d0 & 0xffffffff);
     local_2d0 = uVar18;
-    iVar33 = local_2e8;
+    iVar32 = local_2e8;
     do {
       if (0 < (int)uVar23) {
         do {
           local_2d8 = (CellInfo)uVar23;
-          iVar32 = iVar33;
-          if (iVar33 < *(int *)(uVar8 + 8)) {
+          iVar31 = iVar32;
+          if (iVar32 < *(int *)(uVar8 + 8)) {
             lVar17 = uVar18 << 5;
             do {
-              lVar28 = *(longlong *)uVar8 + lVar17;
-              hkTaskGraph::addTask(local_2e0,(hkTask *)local_308,(Enum)lVar28);
+              lVar27 = *(longlong *)uVar8 + lVar17;
+              hkTaskGraph::addTask(local_2e0,(hkTask *)local_308,(Enum)lVar27);
               phVar9 = local_2e0;
               uVar7 = local_308._0_2_;
-              local_2c8 = (hknpSpaceSplitter *)((ulonglong)*(byte *)(lVar28 + 0x14) * 2);
-              uVar3 = local_2b8[*(byte *)(lVar28 + 0x14)].m_value;
-              local_308._8_8_ = (ulonglong)*(byte *)(lVar28 + 0x15) * 2;
-              uVar4 = local_2b8[*(byte *)(lVar28 + 0x15)].m_value;
+              local_2c8 = (hknpSpaceSplitter *)((ulonglong)*(byte *)(lVar27 + 0x14) * 2);
+              uVar3 = local_2b8[*(byte *)(lVar27 + 0x14)].m_value;
+              local_308._8_8_ = (ulonglong)*(byte *)(lVar27 + 0x15) * 2;
+              uVar4 = local_2b8[*(byte *)(lVar27 + 0x15)].m_value;
               if ((uVar3 != 0xffff) && (local_308._0_2_ != 0xffff)) {
                 phVar13 = hkMemHeapAllocator();
                 uVar12 = (uint)(phVar9->m_dependencies)._padding_;
@@ -663,30 +664,30 @@ LAB_143a06751:
               phVar9 = local_2e0;
               uVar7 = local_308._0_2_;
               if ((uVar4 != 0xffff) && (uVar4 != uVar3)) {
-                phVar24 = &local_2e0->m_dependencies;
+                array = &local_2e0->m_dependencies;
                 phVar13 = hkMemHeapAllocator();
                 uVar12 = (uint)(phVar9->m_dependencies)._padding_;
                 if (uVar12 == (*(uint *)((longlong)&(phVar9->m_dependencies)._padding_ + 4) &
                               0x3fffffff)) {
-                  hkArrayUtil::_reserveMore(phVar13,phVar24,4);
+                  hkArrayUtil::_reserveMore(phVar13,array,4);
                   uVar12 = (uint)(phVar9->m_dependencies)._padding_;
                 }
-                puVar1 = (ushort *)(phVar24->_padding_ + (longlong)(int)uVar12 * 4);
+                puVar1 = (ushort *)(array->_padding_ + (longlong)(int)uVar12 * 4);
                 *(uint *)&(phVar9->m_dependencies)._padding_ = uVar12 + 1;
                 *puVar1 = uVar4;
                 puVar1[1] = uVar7;
               }
-              iVar33 = iVar33 + 1;
+              iVar32 = iVar32 + 1;
               *(undefined2 *)((longlong)&phVar10->_padding_ + (longlong)&local_2b8->m_value) =
                    local_308._0_2_;
               lVar17 = lVar17 + 0x20;
               *(undefined2 *)((longlong)(longlong *)local_308._8_8_ + (longlong)&local_2b8->m_value)
                    = local_308._0_2_;
               uVar18 = local_2d0;
-              iVar32 = local_2e8;
-            } while (iVar33 < *(int *)(uVar8 + 8));
+              iVar31 = local_2e8;
+            } while (iVar32 < *(int *)(uVar8 + 8));
           }
-          iVar33 = iVar32;
+          iVar32 = iVar31;
           uVar23 = (longlong)local_2d8 - 1U;
         } while ((longlong)local_2d8 - 1U != 0);
         uVar23 = (ulonglong)local_2e4;
@@ -697,36 +698,36 @@ LAB_143a06751:
     } while (local_2f8 != (hknpSimulationContext *)0x0);
     local_2f8 = (hknpSimulationContext *)0x0;
   }
-  if (param_10.m_value != 0xffff) {
+  if (successorId.m_value != 0xffff) {
     if (1 < local_2b0) {
       hkAlgorithm::
       quickSortRecursive<hkHandle<unsigned_short,65535,hkTaskGraph::TaskIdDiscriminant>,hkAlgorithm::less<hkHandle<unsigned_short,65535,hkTaskGraph::TaskIdDiscriminant>_>_>
                 (local_2b8,0,local_2b0 + -1,local_308[0]);
     }
-    iVar33 = 0;
+    iVar32 = 0;
     if (local_2b0 != 0) {
       if (1 < (longlong)local_2b0) {
         lVar17 = 0;
-        lVar28 = 1;
+        lVar27 = 1;
         phVar16 = local_2b8;
         do {
-          if (phVar16->m_value != local_2b8[lVar28].m_value) {
-            iVar33 = iVar33 + 1;
+          if (phVar16->m_value != local_2b8[lVar27].m_value) {
+            iVar32 = iVar32 + 1;
             lVar17 = lVar17 + 1;
             phVar16 = local_2b8 + lVar17;
-            phVar16->m_value = local_2b8[lVar28].m_value;
+            phVar16->m_value = local_2b8[lVar27].m_value;
           }
-          lVar28 = lVar28 + 1;
-        } while (lVar28 < local_2b0);
+          lVar27 = lVar27 + 1;
+        } while (lVar27 < local_2b0);
       }
-      iVar33 = iVar33 + 1;
+      iVar32 = iVar32 + 1;
     }
-    if (0 < iVar33) {
+    if (0 < iVar32) {
       lVar17 = 0;
       do {
         phVar9 = local_2e0;
         uVar3 = local_2b8[lVar17].m_value;
-        if (uVar3 != param_9.m_value) {
+        if (uVar3 != predecessorId.m_value) {
           phVar13 = hkMemHeapAllocator();
           uVar12 = (uint)(phVar9->m_dependencies)._padding_;
           if (uVar12 == (*(uint *)((longlong)&(phVar9->m_dependencies)._padding_ + 4) & 0x3fffffff))
@@ -737,10 +738,10 @@ LAB_143a06751:
           puVar1 = (ushort *)((phVar9->m_dependencies)._padding_ + (longlong)(int)uVar12 * 4);
           *(uint *)&(phVar9->m_dependencies)._padding_ = uVar12 + 1;
           *puVar1 = uVar3;
-          puVar1[1] = param_10.m_value;
+          puVar1[1] = successorId.m_value;
         }
         lVar17 = lVar17 + 1;
-      } while (lVar17 < iVar33);
+      } while (lVar17 < iVar32);
     }
   }
   phVar13 = hkMemHeapAllocator();
@@ -773,8 +774,8 @@ LAB_143a06751:
 
 hkTask * __cdecl
 hknpSolverScheduler::createFullStepTask
-          (hknpSimulationContext *param_1,hknpSpaceSplitter *param_2,
-          hkArray<hknpSolverSchedulerTask,hkContainerHeapAllocator> *param_3,int param_4)
+          (hknpSimulationContext *simulationContext,hknpSpaceSplitter *splitter,
+          hkArray<hknpSolverSchedulerTask,hkContainerHeapAllocator> *tasks,int cellIdx)
 
 {
   undefined8 *puVar1;
@@ -784,8 +785,8 @@ hknpSolverScheduler::createFullStepTask
   uint uVar5;
   hkMemoryAllocator *phVar6;
   longlong lVar7;
-  uint uVar8;
-  longlong lVar9;
+  uint numElem;
+  longlong lVar8;
   undefined1 auStack_c8 [32];
   undefined1 *local_a8;
   undefined4 local_a0;
@@ -800,35 +801,35 @@ hknpSolverScheduler::createFullStepTask
   phVar6 = hkMemHeapAllocator();
   if ((local_9c & 0x3fffffff) < 0x20) {
     uVar5 = (local_9c & 0x3fffffff) * 2;
-    uVar8 = 0x20;
+    numElem = 0x20;
     if (0x20 < uVar5) {
-      uVar8 = uVar5;
+      numElem = uVar5;
     }
-    hkArrayUtil::_reserve(phVar6,&local_a8,uVar8,4);
+    hkArrayUtil::_reserve(phVar6,&local_a8,numElem,4);
   }
-  uVar3 = *(undefined4 *)&param_3->field_0x8;
-  sVar4 = (short)param_4;
+  uVar3 = *(undefined4 *)&tasks->field_0x8;
+  sVar4 = (short)cellIdx;
   local_a0 = 0x20;
-  *(undefined4 *)(local_a8 + ((ulonglong)(uint)param_4 & 0xff) * 4) = uVar3;
-  *(undefined4 *)(local_a8 + ((ulonglong)(uint)param_4 & 0xff) * 4) = uVar3;
-  lVar9 = (longlong)*(int *)&param_3->field_0x8 * 0x20;
-  *(int *)&param_3->field_0x8 = *(int *)&param_3->field_0x8 + 1;
-  lVar7 = *(longlong *)param_3;
-  puVar1 = (undefined8 *)(lVar9 + lVar7);
+  *(undefined4 *)(local_a8 + ((ulonglong)(uint)cellIdx & 0xff) * 4) = uVar3;
+  *(undefined4 *)(local_a8 + ((ulonglong)(uint)cellIdx & 0xff) * 4) = uVar3;
+  lVar8 = (longlong)*(int *)&tasks->field_0x8 * 0x20;
+  *(int *)&tasks->field_0x8 = *(int *)&tasks->field_0x8 + 1;
+  lVar7 = *(longlong *)tasks;
+  puVar1 = (undefined8 *)(lVar8 + lVar7);
   if (puVar1 != (undefined8 *)0x0) {
     *puVar1 = hknpSolverSchedulerTask::vftable;
-    lVar7 = *(longlong *)param_3;
+    lVar7 = *(longlong *)tasks;
   }
-  phVar2 = (hkTask *)(lVar9 + lVar7);
+  phVar2 = (hkTask *)(lVar8 + lVar7);
   if (phVar2 != (hkTask *)0x0) {
     *(undefined ***)phVar2 = hknpSolverSchedulerTask::vftable;
-    *(hknpSimulationContext **)&phVar2->field_0x8 = param_1;
+    *(hknpSimulationContext **)&phVar2->field_0x8 = simulationContext;
     *(undefined2 *)&phVar2[1].field_0x8 = 0;
     if (phVar2 + 1 != (hkTask *)0x0) {
       *(undefined2 *)(phVar2 + 1) = 0x302;
       *(short *)&phVar2[1].field_0x2 = (short)((int)(short)(sVar4 + 1) * (int)sVar4 >> 1) + sVar4;
-      phVar2[1].field_0x4 = (char)param_4;
-      phVar2[1].field_0x5 = (char)param_4;
+      phVar2[1].field_0x4 = (char)cellIdx;
+      phVar2[1].field_0x5 = (char)cellIdx;
       phVar2[1].field_0x6 = 0;
     }
   }
@@ -848,13 +849,13 @@ hknpSolverScheduler::createFullStepTask
 
 void __cdecl
 hknpSolverScheduler::addSolverTasks2
-          (hknpSimulationContext *param_1,
-          hkArray<hknpSolverSchedulerTask,hkContainerHeapAllocator> *param_2,int param_3,int param_4
-          ,hknpSpaceSplitter *param_5,hknpCsAbstractJacGrid *param_6,uchar param_7,
-          hknpGrid<hknpIdxRange> *param_8,
-          hkHandle<unsigned_short,65535,hkTaskGraph::TaskIdDiscriminant> param_9,
-          hkHandle<unsigned_short,65535,hkTaskGraph::TaskIdDiscriminant> param_10,
-          hkTaskGraph *param_11)
+          (hknpSimulationContext *simContext,
+          hkArray<hknpSolverSchedulerTask,hkContainerHeapAllocator> *tasks,int numSteps,
+          int numMicroSteps,hknpSpaceSplitter *splitter,hknpCsAbstractJacGrid *jacGrids,
+          uchar numJacGrids,hknpGrid<hknpIdxRange> *motionGrid,
+          hkHandle<unsigned_short,65535,hkTaskGraph::TaskIdDiscriminant> predecessorId,
+          hkHandle<unsigned_short,65535,hkTaskGraph::TaskIdDiscriminant> successorId,
+          hkTaskGraph *taskGraph)
 
 {
   ushort *puVar1;
@@ -877,14 +878,14 @@ hknpSolverScheduler::addSolverTasks2
   longlong lVar19;
   int iVar20;
   ulonglong uVar21;
-  hkInplaceArray<hkTaskGraph::Dependency,16,hkContainerHeapAllocator> *phVar22;
-  ulonglong uVar23;
-  uint uVar24;
-  undefined4 *puVar25;
-  longlong lVar26;
-  hkBool **pphVar27;
-  uint uVar28;
-  ulonglong uVar29;
+  hkInplaceArray<hkTaskGraph::Dependency,16,hkContainerHeapAllocator> *array;
+  ulonglong uVar22;
+  uint uVar23;
+  undefined4 *puVar24;
+  longlong lVar25;
+  hkBool **pphVar26;
+  uint uVar27;
+  ulonglong uVar28;
   undefined1 auStack_278 [32];
   undefined1 local_258 [16];
   hknpSpaceSplitter *local_248;
@@ -908,29 +909,29 @@ hknpSolverScheduler::addSolverTasks2
   
   local_38 = __security_cookie ^ (ulonglong)auStack_278;
   local_1d8 = local_1c8;
-  uVar18 = param_5->m_numGridCells;
+  uVar18 = splitter->m_numGridCells;
   uVar21 = (ulonglong)(int)uVar18;
-  local_248 = param_5;
-  local_258._8_8_ = param_11;
+  local_248 = splitter;
+  local_258._8_8_ = taskGraph;
   local_1d0 = 0;
   local_1cc = 0x80000020;
   local_258._4_4_ = uVar18;
-  local_238 = param_2;
-  local_230 = param_1;
+  local_238 = tasks;
+  local_230 = simContext;
   phVar13 = hkMemHeapAllocator();
   if ((int)(local_1cc & 0x3fffffff) < (int)uVar18) {
-    uVar24 = (local_1cc & 0x3fffffff) * 2;
-    uVar28 = uVar18;
-    if ((int)uVar18 < (int)uVar24) {
-      uVar28 = uVar24;
+    uVar23 = (local_1cc & 0x3fffffff) * 2;
+    uVar27 = uVar18;
+    if ((int)uVar18 < (int)uVar23) {
+      uVar27 = uVar23;
     }
-    hkArrayUtil::_reserve(phVar13,&local_1d8,uVar28,4);
+    hkArrayUtil::_reserve(phVar13,&local_1d8,uVar27,4);
   }
   if (0 < (int)(uVar18 - local_1d0)) {
-    puVar25 = (undefined4 *)(local_1d8 + (longlong)(int)local_1d0 * 4);
+    puVar24 = (undefined4 *)(local_1d8 + (longlong)(int)local_1d0 * 4);
     for (lVar16 = (longlong)(int)(uVar18 - local_1d0); lVar16 != 0; lVar16 = lVar16 + -1) {
-      *puVar25 = 0xffffffff;
-      puVar25 = puVar25 + 1;
+      *puVar24 = 0xffffffff;
+      puVar24 = puVar24 + 1;
     }
   }
   local_228 = local_218;
@@ -939,47 +940,47 @@ hknpSolverScheduler::addSolverTasks2
   local_1d0 = uVar18;
   phVar13 = hkMemHeapAllocator();
   if ((int)(local_21c & 0x3fffffff) < (int)uVar18) {
-    uVar24 = (local_21c & 0x3fffffff) * 2;
-    uVar28 = uVar18;
-    if ((int)uVar18 < (int)uVar24) {
-      uVar28 = uVar24;
+    uVar23 = (local_21c & 0x3fffffff) * 2;
+    uVar27 = uVar18;
+    if ((int)uVar18 < (int)uVar23) {
+      uVar27 = uVar23;
     }
-    hkArrayUtil::_reserve(phVar13,&local_228,uVar28,2);
+    hkArrayUtil::_reserve(phVar13,&local_228,uVar27,2);
   }
   phVar11 = local_238;
   phVar17 = local_228 + (int)local_220;
   lVar16 = (longlong)(int)(uVar18 - local_220);
   if (0 < (int)(uVar18 - local_220)) {
     for (; lVar16 != 0; lVar16 = lVar16 + -1) {
-      phVar17->m_value = param_9.m_value;
+      phVar17->m_value = predecessorId.m_value;
       phVar17 = phVar17 + 1;
     }
   }
-  uVar28 = 0;
-  if (param_7 != '\0') {
-    pphVar27 = &param_6->m_occupancy;
-    uVar29 = uVar21;
+  uVar27 = 0;
+  if (numJacGrids != '\0') {
+    pphVar26 = &jacGrids->m_occupancy;
+    uVar28 = uVar21;
     do {
-      if (uVar28 < 2) {
-        lVar26 = 0;
-        lVar16 = *(longlong *)&param_5->m_linksSortedForMultithreadedSolving + uVar21 * 2;
-        iVar12 = *(int *)&(param_5->m_linksSortedForMultithreadedSolving).field_0x8 - (int)uVar29;
+      if (uVar27 < 2) {
+        lVar25 = 0;
+        lVar16 = *(longlong *)&splitter->m_linksSortedForMultithreadedSolving + uVar21 * 2;
+        iVar12 = *(int *)&(splitter->m_linksSortedForMultithreadedSolving).field_0x8 - (int)uVar28;
         if (0 < iVar12) {
           do {
-            bVar2 = *(byte *)(lVar16 + 1 + lVar26 * 2);
-            bVar3 = *(byte *)(lVar16 + lVar26 * 2);
-            uVar24 = ((bVar2 + 1) * (uint)bVar2 >> 1) + (uint)bVar3;
-            if ((*pphVar27)[uVar24].m_bool != '\0') {
-              uVar7 = *(undefined4 *)&param_2->field_0x8;
+            bVar2 = *(byte *)(lVar16 + 1 + lVar25 * 2);
+            bVar3 = *(byte *)(lVar16 + lVar25 * 2);
+            uVar23 = ((bVar2 + 1) * (uint)bVar2 >> 1) + (uint)bVar3;
+            if ((*pphVar26)[uVar23].m_bool != '\0') {
+              uVar7 = *(undefined4 *)&tasks->field_0x8;
               *(undefined4 *)(local_1d8 + (ulonglong)bVar3 * 4) = uVar7;
               *(undefined4 *)(local_1d8 + (ulonglong)bVar2 * 4) = uVar7;
-              lVar19 = (longlong)*(int *)&param_2->field_0x8 * 0x20;
-              *(int *)&param_2->field_0x8 = *(int *)&param_2->field_0x8 + 1;
-              lVar15 = *(longlong *)param_2;
+              lVar19 = (longlong)*(int *)&tasks->field_0x8 * 0x20;
+              *(int *)&tasks->field_0x8 = *(int *)&tasks->field_0x8 + 1;
+              lVar15 = *(longlong *)tasks;
               puVar14 = (undefined8 *)(lVar15 + lVar19);
               if (puVar14 != (undefined8 *)0x0) {
                 *puVar14 = hknpSolverSchedulerTask::vftable;
-                lVar15 = *(longlong *)param_2;
+                lVar15 = *(longlong *)tasks;
               }
               puVar14 = (undefined8 *)(lVar15 + lVar19);
               if (puVar14 != (undefined8 *)0x0) {
@@ -988,39 +989,39 @@ hknpSolverScheduler::addSolverTasks2
                 *(undefined2 *)(puVar14 + 3) = 0;
                 if (puVar14 + 2 != (undefined8 *)0x0) {
                   *(undefined1 *)(puVar14 + 2) = 0;
-                  *(char *)((longlong)puVar14 + 0x11) = (char)uVar28;
-                  *(short *)((longlong)puVar14 + 0x12) = (short)uVar24;
+                  *(char *)((longlong)puVar14 + 0x11) = (char)uVar27;
+                  *(short *)((longlong)puVar14 + 0x12) = (short)uVar23;
                   *(byte *)((longlong)puVar14 + 0x14) = bVar3;
                   *(byte *)((longlong)puVar14 + 0x15) = bVar2;
                   *(undefined1 *)((longlong)puVar14 + 0x16) = 0;
                 }
               }
             }
-            lVar26 = lVar26 + 1;
-          } while (lVar26 < iVar12);
-          uVar29 = (ulonglong)(uint)local_258._4_4_;
-          param_5 = local_248;
+            lVar25 = lVar25 + 1;
+          } while (lVar25 < iVar12);
+          uVar28 = (ulonglong)(uint)local_258._4_4_;
+          splitter = local_248;
         }
       }
-      uVar28 = uVar28 + 1;
-      pphVar27 = pphVar27 + 4;
-      param_11 = (hkTaskGraph *)local_258._8_8_;
+      uVar27 = uVar27 + 1;
+      pphVar26 = pphVar26 + 4;
+      taskGraph = (hkTaskGraph *)local_258._8_8_;
       local_240 = uVar21;
-    } while ((int)uVar28 < (int)(uint)param_7);
+    } while ((int)uVar27 < (int)(uint)numJacGrids);
   }
   iVar12 = 0;
   local_220 = uVar18;
-  if (0 < *(int *)&param_2->field_0x8) {
+  if (0 < *(int *)&tasks->field_0x8) {
     lVar16 = 0;
     do {
-      lVar26 = *(longlong *)phVar11 + lVar16;
-      hkTaskGraph::addTask(param_11,(hkTask *)local_258,(Enum)lVar26);
+      lVar25 = *(longlong *)phVar11 + lVar16;
+      hkTaskGraph::addTask(taskGraph,(hkTask *)local_258,(Enum)lVar25);
       uVar10 = local_258._8_8_;
       uVar9 = local_258._0_2_;
-      local_240 = (ulonglong)*(byte *)(lVar26 + 0x14) * 2;
-      uVar5 = local_228[*(byte *)(lVar26 + 0x14)].m_value;
-      local_248 = (hknpSpaceSplitter *)((ulonglong)*(byte *)(lVar26 + 0x15) * 2);
-      uVar6 = local_228[*(byte *)(lVar26 + 0x15)].m_value;
+      local_240 = (ulonglong)*(byte *)(lVar25 + 0x14) * 2;
+      uVar5 = local_228[*(byte *)(lVar25 + 0x14)].m_value;
+      local_248 = (hknpSpaceSplitter *)((ulonglong)*(byte *)(lVar25 + 0x15) * 2);
+      uVar6 = local_228[*(byte *)(lVar25 + 0x15)].m_value;
       if ((uVar5 != 0xffff) && (local_258._0_2_ != 0xffff)) {
         phVar13 = hkMemHeapAllocator();
         uVar18 = (uint)((hkInplaceArray<hkTaskGraph::Dependency,16,hkContainerHeapAllocator> *)
@@ -1046,19 +1047,19 @@ hknpSolverScheduler::addSolverTasks2
       uVar10 = local_258._8_8_;
       uVar9 = local_258._0_2_;
       if (((uVar6 != uVar5) && (uVar6 != 0xffff)) && (local_258._0_2_ != 0xffff)) {
-        phVar22 = (hkInplaceArray<hkTaskGraph::Dependency,16,hkContainerHeapAllocator> *)
-                  (local_258._8_8_ + 0x1a8);
+        array = (hkInplaceArray<hkTaskGraph::Dependency,16,hkContainerHeapAllocator> *)
+                (local_258._8_8_ + 0x1a8);
         phVar13 = hkMemHeapAllocator();
         uVar18 = (uint)((hkInplaceArray<hkTaskGraph::Dependency,16,hkContainerHeapAllocator> *)
                        (uVar10 + 0x1a8))->_padding_;
         if (uVar18 == (*(uint *)((longlong)
                                  &((hkInplaceArray<hkTaskGraph::Dependency,16,hkContainerHeapAllocator>
                                     *)(uVar10 + 0x1a8))->_padding_ + 4) & 0x3fffffff)) {
-          hkArrayUtil::_reserveMore(phVar13,phVar22,4);
+          hkArrayUtil::_reserveMore(phVar13,array,4);
           uVar18 = (uint)((hkInplaceArray<hkTaskGraph::Dependency,16,hkContainerHeapAllocator> *)
                          (uVar10 + 0x1a8))->_padding_;
         }
-        puVar1 = (ushort *)(phVar22->_padding_ + (longlong)(int)uVar18 * 4);
+        puVar1 = (ushort *)(array->_padding_ + (longlong)(int)uVar18 * 4);
         *(uint *)&((hkInplaceArray<hkTaskGraph::Dependency,16,hkContainerHeapAllocator> *)
                   (uVar10 + 0x1a8))->_padding_ = uVar18 + 1;
         *puVar1 = uVar6;
@@ -1069,7 +1070,7 @@ hknpSolverScheduler::addSolverTasks2
       lVar16 = lVar16 + 0x20;
       *(undefined2 *)((longlong)&local_248->_padding_ + (longlong)&local_228->m_value) =
            local_258._0_2_;
-      param_11 = (hkTaskGraph *)local_258._8_8_;
+      taskGraph = (hkTaskGraph *)local_258._8_8_;
     } while (iVar12 < *(int *)&phVar11->field_0x8);
   }
   local_148 = local_138;
@@ -1079,11 +1080,11 @@ hknpSolverScheduler::addSolverTasks2
   uVar7 = local_258._4_4_;
   if ((int)(local_13c & 0x3fffffff) < (int)local_258._4_4_) {
     uVar18 = (local_13c & 0x3fffffff) * 2;
-    uVar28 = local_258._4_4_;
+    uVar27 = local_258._4_4_;
     if ((int)local_258._4_4_ < (int)uVar18) {
-      uVar28 = uVar18;
+      uVar27 = uVar18;
     }
-    hkArrayUtil::_reserve(phVar13,&local_148,uVar28,8);
+    hkArrayUtil::_reserve(phVar13,&local_148,uVar27,8);
   }
   iVar12 = 0;
   if (0 < (int)uVar7) {
@@ -1091,19 +1092,19 @@ hknpSolverScheduler::addSolverTasks2
     do {
       iVar20 = 0;
       uVar21 = 0;
-      if ((ulonglong)param_7 != 0) {
-        pphVar27 = &param_6->m_occupancy;
+      if ((ulonglong)numJacGrids != 0) {
+        pphVar26 = &jacGrids->m_occupancy;
         do {
           if (uVar21 < 2) {
-            cVar4 = (*pphVar27)[(((short)iVar12 + 1) * (int)(short)iVar12 >> 1) + iVar12].m_bool;
+            cVar4 = (*pphVar26)[(((short)iVar12 + 1) * (int)(short)iVar12 >> 1) + iVar12].m_bool;
           }
           else {
-            cVar4 = (*pphVar27)[lVar16].m_bool;
+            cVar4 = (*pphVar26)[lVar16].m_bool;
           }
           uVar21 = uVar21 + 1;
           iVar20 = iVar20 + (uint)(cVar4 != '\0');
-          pphVar27 = pphVar27 + 4;
-        } while ((longlong)uVar21 < (longlong)(ulonglong)param_7);
+          pphVar26 = pphVar26 + 4;
+        } while ((longlong)uVar21 < (longlong)(ulonglong)numJacGrids);
       }
       phVar13 = hkMemHeapAllocator();
       if (local_140 == (local_13c & 0x3fffffff)) {
@@ -1112,10 +1113,10 @@ hknpSolverScheduler::addSolverTasks2
       uVar18 = local_140 + 1;
       local_148[(int)local_140].m_cellIndex = iVar12;
       iVar12 = iVar12 + 1;
-      lVar26 = lVar16 * 8;
+      lVar25 = lVar16 * 8;
       lVar16 = lVar16 + 1;
       local_148[(int)local_140].m_numElements =
-           *(int *)(*(longlong *)&param_8->m_entries + 4 + lVar26) * (iVar20 + 1);
+           *(int *)(*(longlong *)&motionGrid->m_entries + 4 + lVar25) * (iVar20 + 1);
       local_140 = uVar18;
     } while (iVar12 < (int)local_258._4_4_);
   }
@@ -1125,26 +1126,26 @@ hknpSolverScheduler::addSolverTasks2
               (local_148,0,local_140 - 1,`anonymous_namespace'::hasMoreElements);
   }
   phVar11 = local_238;
-  uVar29 = 0;
-  uVar21 = uVar29;
+  uVar28 = 0;
+  uVar21 = uVar28;
   if (0 < (int)local_140) {
     do {
       uVar10 = local_258._8_8_;
       uVar7 = *(undefined4 *)&phVar11->field_0x8;
-      iVar12 = *(int *)((longlong)&local_148->m_cellIndex + uVar29);
-      uVar23 = (ulonglong)iVar12;
+      iVar12 = *(int *)((longlong)&local_148->m_cellIndex + uVar28);
+      uVar22 = (ulonglong)iVar12;
       sVar8 = (short)iVar12;
-      *(undefined4 *)(local_1d8 + (uVar23 & 0xff) * 4) = uVar7;
-      *(undefined4 *)(local_1d8 + (uVar23 & 0xff) * 4) = uVar7;
-      lVar26 = (longlong)*(int *)&phVar11->field_0x8 * 0x20;
+      *(undefined4 *)(local_1d8 + (uVar22 & 0xff) * 4) = uVar7;
+      *(undefined4 *)(local_1d8 + (uVar22 & 0xff) * 4) = uVar7;
+      lVar25 = (longlong)*(int *)&phVar11->field_0x8 * 0x20;
       *(int *)&phVar11->field_0x8 = *(int *)&phVar11->field_0x8 + 1;
       lVar16 = *(longlong *)phVar11;
-      puVar14 = (undefined8 *)(lVar26 + lVar16);
+      puVar14 = (undefined8 *)(lVar25 + lVar16);
       if (puVar14 != (undefined8 *)0x0) {
         *puVar14 = hknpSolverSchedulerTask::vftable;
         lVar16 = *(longlong *)phVar11;
       }
-      puVar14 = (undefined8 *)(lVar26 + lVar16);
+      puVar14 = (undefined8 *)(lVar25 + lVar16);
       if (puVar14 != (undefined8 *)0x0) {
         puVar14[1] = local_230;
         *puVar14 = hknpSolverSchedulerTask::vftable;
@@ -1160,7 +1161,7 @@ hknpSolverScheduler::addSolverTasks2
       }
       hkTaskGraph::addTask((hkTaskGraph *)local_258._8_8_,(hkTask *)local_258,(Enum)puVar14);
       uVar9 = local_258._0_2_;
-      uVar5 = local_228[uVar23].m_value;
+      uVar5 = local_228[uVar22].m_value;
       if ((uVar5 != 0xffff) && (local_258._0_2_ != 0xffff)) {
         phVar13 = hkMemHeapAllocator();
         uVar18 = (uint)((hkInplaceArray<hkTaskGraph::Dependency,16,hkContainerHeapAllocator> *)
@@ -1183,8 +1184,8 @@ hknpSolverScheduler::addSolverTasks2
         puVar1[1] = uVar9;
       }
       uVar18 = (int)uVar21 + 1;
-      local_228[uVar23].m_value = local_258._0_2_;
-      uVar29 = uVar29 + 8;
+      local_228[uVar22].m_value = local_258._0_2_;
+      uVar28 = uVar28 + 8;
       uVar21 = (ulonglong)uVar18;
     } while ((int)uVar18 < (int)local_140);
   }
@@ -1195,7 +1196,7 @@ hknpSolverScheduler::addSolverTasks2
   if (-1 < (int)local_13c) {
     hkMemoryAllocator::bufFree2(phVar13,local_148,8,local_13c & 0x3fffffff);
   }
-  if (param_10.m_value != 0xffff) {
+  if (successorId.m_value != 0xffff) {
     if (1 < (int)local_220) {
       hkAlgorithm::
       quickSortRecursive<hkHandle<unsigned_short,65535,hkTaskGraph::TaskIdDiscriminant>,hkAlgorithm::less<hkHandle<unsigned_short,65535,hkTaskGraph::TaskIdDiscriminant>_>_>
@@ -1205,16 +1206,16 @@ hknpSolverScheduler::addSolverTasks2
       if (1 < (longlong)(int)local_220) {
         lVar16 = 1;
         phVar17 = local_228;
-        uVar29 = uVar21;
-        uVar23 = uVar21;
+        uVar28 = uVar21;
+        uVar22 = uVar21;
         do {
           if (phVar17->m_value != local_228[lVar16].m_value) {
-            uVar23 = (ulonglong)((int)uVar23 + 1);
-            uVar29 = uVar29 + 1;
-            phVar17 = local_228 + uVar29;
+            uVar22 = (ulonglong)((int)uVar22 + 1);
+            uVar28 = uVar28 + 1;
+            phVar17 = local_228 + uVar28;
             phVar17->m_value = local_228[lVar16].m_value;
           }
-          iVar12 = (int)uVar23;
+          iVar12 = (int)uVar22;
           lVar16 = lVar16 + 1;
         } while (lVar16 < (int)local_220);
       }
@@ -1224,7 +1225,7 @@ hknpSolverScheduler::addSolverTasks2
       do {
         uVar10 = local_258._8_8_;
         uVar5 = local_228[uVar21].m_value;
-        if (uVar5 != param_9.m_value) {
+        if (uVar5 != predecessorId.m_value) {
           phVar13 = hkMemHeapAllocator();
           uVar18 = (uint)((hkInplaceArray<hkTaskGraph::Dependency,16,hkContainerHeapAllocator> *)
                          (uVar10 + 0x1a8))->_padding_;
@@ -1243,7 +1244,7 @@ hknpSolverScheduler::addSolverTasks2
           *(uint *)&((hkInplaceArray<hkTaskGraph::Dependency,16,hkContainerHeapAllocator> *)
                     (uVar10 + 0x1a8))->_padding_ = uVar18 + 1;
           *puVar1 = uVar5;
-          puVar1[1] = param_10.m_value;
+          puVar1[1] = successorId.m_value;
         }
         uVar21 = uVar21 + 1;
       } while ((longlong)uVar21 < (longlong)iVar12);
@@ -1268,108 +1269,108 @@ hknpSolverScheduler::addSolverTasks2
 // 143A07730  process  (<external>/clients/infinityward/2018_2/source/physics/internal/dynamics/solver/scheduler/hknpsolverscheduler.cpp:482)
 // global hkMonitorStream__m_instance 1564ac34c HighGlobal hkThreadLocalData<hkMonitorStream_*> (4)
 
-void __thiscall hknpSolverSchedulerTask::process(hknpSolverSchedulerTask *this,Input *param_1)
+void __thiscall hknpSolverSchedulerTask::process(hknpSolverSchedulerTask *this,Input *input)
 
 {
   uchar uVar1;
-  byte bVar2;
-  undefined4 uVar3;
-  hknpSolverStepInfo *phVar4;
-  byte bVar5;
-  uint uVar6;
-  hkMonitorStream *phVar7;
-  hknpSimulationThreadContext *phVar8;
+  byte cellB;
+  undefined4 uVar2;
+  hknpSolverStepInfo *solverStepInfo;
+  byte bVar3;
+  uint uVar4;
+  hkMonitorStream *monitorStream;
+  hknpSimulationThreadContext *tl;
   hkMonitorStream *this_00;
-  hknpSolverInfo *phVar9;
-  ulonglong uVar10;
+  hknpSolverInfo *phVar5;
+  ulonglong uVar6;
+  uint iStep;
+  int iMicroStep;
+  ulonglong uVar7;
+  Enum gridIndex;
+  undefined4 *puVar8;
+  ulonglong uVar9;
+  longlong lVar10;
+  uint iMicroStep_00;
   uint uVar11;
+  uint iMicroStep_01;
   int iVar12;
-  ulonglong uVar13;
-  Enum EVar14;
-  undefined4 *puVar15;
-  ulonglong uVar16;
-  longlong lVar17;
-  uint uVar18;
-  uint uVar19;
-  uint uVar20;
-  int iVar21;
   undefined4 *local_res10;
   uint local_res18;
   hknpSimulationContext *local_res20;
-  byte bVar22;
+  byte cellA;
   Writer local_78;
   
-  phVar7 = param_1->m_monitorStream;
-  if (phVar7 == (hkMonitorStream *)0x0) {
-    phVar7 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
+  monitorStream = input->m_monitorStream;
+  if (monitorStream == (hkMonitorStream *)0x0) {
+    monitorStream = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
   }
   local_res20 = this->m_simulationContext;
-  phVar8 = hknpSimulationContext::allocateThreadContext(local_res20);
-  phVar4 = phVar8->m_solverStepInfo;
-  if (*(int *)&(phVar8->m_timerVolumeTags).m_solve.field_0x8 != 0) {
+  tl = hknpSimulationContext::allocateThreadContext(local_res20);
+  solverStepInfo = tl->m_solverStepInfo;
+  if (*(int *)&(tl->m_timerVolumeTags).m_solve.field_0x8 != 0) {
     this_00 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
-    uVar10 = (ulonglong)*(int *)&(phVar8->m_timerVolumeTags).m_solve.field_0x8;
-    uVar13 = 0;
-    puVar15 = *(undefined4 **)&(phVar8->m_timerVolumeTags).m_solve;
-    uVar16 = uVar10 & 0x3fffffffffffffff;
-    if (puVar15 + uVar10 < puVar15) {
-      uVar16 = uVar13;
+    uVar6 = (ulonglong)*(int *)&(tl->m_timerVolumeTags).m_solve.field_0x8;
+    uVar7 = 0;
+    puVar8 = *(undefined4 **)&(tl->m_timerVolumeTags).m_solve;
+    uVar9 = uVar6 & 0x3fffffffffffffff;
+    if (puVar8 + uVar6 < puVar8) {
+      uVar9 = uVar7;
     }
-    if (uVar16 != 0) {
+    if (uVar9 != 0) {
       do {
-        uVar3 = *puVar15;
+        uVar2 = *puVar8;
         local_res10 = (undefined4 *)0x0;
         if ((this_00 != (hkMonitorStream *)0x0) &&
            (hkMonitorStream::monitorAddStruct
                       (this_00,"As",&local_res10,(Type *)hkTimerVolumeTag::typeData,4,4),
            local_res10 != (undefined4 *)0x0)) {
-          *local_res10 = uVar3;
+          *local_res10 = uVar2;
         }
-        puVar15 = puVar15 + 1;
-        uVar13 = uVar13 + 1;
-      } while (uVar13 != uVar16);
+        puVar8 = puVar8 + 1;
+        uVar7 = uVar7 + 1;
+      } while (uVar7 != uVar9);
     }
   }
-  iVar21 = phVar8->m_index;
-  uVar16 = (ulonglong)iVar21;
+  iVar12 = tl->m_index;
+  uVar9 = (ulonglong)iVar12;
   uVar1 = (this->m_data).m_processType.m_storage;
-  bVar5 = this->m_microStep;
-  uVar19 = (uint)bVar5;
-  bVar22 = (this->m_data).m_cellA;
-  bVar2 = (this->m_data).m_cellB;
-  uVar6 = phVar4->m_solverInfo->m_numMicroSteps - 1;
-  local_res10 = (undefined4 *)CONCAT44(local_res10._4_4_,iVar21);
-  local_res18 = (uint)bVar5;
-  lVar17 = uVar16 * 0x500 + *(longlong *)&phVar4->m_solverData->m_threadData;
-  uVar20 = (uint)bVar5;
+  bVar3 = this->m_microStep;
+  uVar11 = (uint)bVar3;
+  cellA = (this->m_data).m_cellA;
+  cellB = (this->m_data).m_cellB;
+  uVar4 = solverStepInfo->m_solverInfo->m_numMicroSteps - 1;
+  local_res10 = (undefined4 *)CONCAT44(local_res10._4_4_,iVar12);
+  local_res18 = (uint)bVar3;
+  lVar10 = uVar9 * 0x500 + *(longlong *)&solverStepInfo->m_solverData->m_threadData;
+  iMicroStep_01 = (uint)bVar3;
   if (uVar1 == '\0') {
     local_78.m_accessSize.member = 0;
     local_78.m_blockStream = (hkBlockStream *)0x0;
-    uVar11 = (uint)this->m_subStep;
-    uVar18 = uVar19;
-    if (uVar11 + local_res18 == 0) {
+    iStep = (uint)this->m_subStep;
+    iMicroStep_00 = uVar11;
+    if (iStep + local_res18 == 0) {
       hkBlockStream::Writer::setToEndOfStream
-                (&local_78,phVar8->m_blockAllocator,(hkBlockStream *)(lVar17 + 0x400));
-      uVar18 = (uint)this->m_microStep;
-      uVar11 = (uint)this->m_subStep;
+                (&local_78,tl->m_blockAllocator,(hkBlockStream *)(lVar10 + 0x400));
+      iMicroStep_00 = (uint)this->m_microStep;
+      iStep = (uint)this->m_subStep;
     }
     hknpStepConstraintJacobianProcess
-              (phVar8,&local_78,uVar11,uVar18,iVar21,(uint)(this->m_data).m_grid.m_storage,
-               (uint)(this->m_data).m_gridEntryIndex,bVar22,bVar2,phVar4,phVar7);
+              (tl,&local_78,iStep,iMicroStep_00,iVar12,(uint)(this->m_data).m_grid.m_storage,
+               (uint)(this->m_data).m_gridEntryIndex,cellA,cellB,solverStepInfo,monitorStream);
     if ((uint)this->m_microStep + (uint)this->m_subStep == 0) {
       hkBlockStream::Writer::finalize(&local_78);
     }
-    if (uVar20 == uVar6) {
-      bVar5 = (this->m_data).m_launchAB;
-      if ((bVar5 & 1) != 0) {
+    if (iMicroStep_01 == uVar4) {
+      bVar3 = (this->m_data).m_launchAB;
+      if ((bVar3 & 1) != 0) {
         hknpSubIntegrateProcess
-                  (phVar8,(uint)this->m_subStep,(uint)this->m_microStep,iVar21,bVar22,phVar4,phVar7)
-        ;
-        bVar5 = (this->m_data).m_launchAB;
+                  (tl,(uint)this->m_subStep,(uint)this->m_microStep,iVar12,cellA,solverStepInfo,
+                   monitorStream);
+        bVar3 = (this->m_data).m_launchAB;
       }
-      if ((bVar5 & 2) != 0) {
-        uVar20 = (uint)this->m_microStep;
-        bVar22 = bVar2;
+      if ((bVar3 & 2) != 0) {
+        iMicroStep_01 = (uint)this->m_microStep;
+        cellA = cellB;
         goto LAB_143a07abd;
       }
       goto LAB_143a07acd;
@@ -1377,49 +1378,51 @@ void __thiscall hknpSolverSchedulerTask::process(hknpSolverSchedulerTask *this,I
   }
   else {
     if (uVar1 == '\x01') {
-      if (uVar20 != uVar6) goto LAB_143a07ae2;
+      if (iMicroStep_01 != uVar4) goto LAB_143a07ae2;
 LAB_143a07abd:
-      hknpSubIntegrateProcess(phVar8,(uint)this->m_subStep,uVar20,iVar21,bVar22,phVar4,phVar7);
+      hknpSubIntegrateProcess
+                (tl,(uint)this->m_subStep,iMicroStep_01,iVar12,cellA,solverStepInfo,monitorStream);
     }
     else if (uVar1 == '\x02') {
       local_78.m_accessSize.member = 0;
       local_78.m_blockStream = (hkBlockStream *)0x0;
       hkBlockStream::Writer::setToEndOfStream
-                (&local_78,phVar8->m_blockAllocator,(hkBlockStream *)(lVar17 + 0x400));
-      phVar9 = phVar4->m_solverInfo;
-      iVar21 = 0;
-      if (0 < phVar9->m_numSteps) {
+                (&local_78,tl->m_blockAllocator,(hkBlockStream *)(lVar10 + 0x400));
+      phVar5 = solverStepInfo->m_solverInfo;
+      iVar12 = 0;
+      if (0 < phVar5->m_numSteps) {
         do {
-          iVar12 = 0;
-          if (0 < phVar9->m_numMicroSteps) {
+          iMicroStep = 0;
+          if (0 < phVar5->m_numMicroSteps) {
             do {
-              EVar14 = JOINT_CONSTRAINT;
+              gridIndex = JOINT_CONSTRAINT;
               do {
-                uVar19 = (uint)bVar22;
-                if (EVar14 < FIXED_CONTACT) {
-                  uVar19 = (uint)(this->m_data).m_gridEntryIndex;
+                uVar11 = (uint)cellA;
+                if (gridIndex < FIXED_CONTACT) {
+                  uVar11 = (uint)(this->m_data).m_gridEntryIndex;
                 }
                 hknpStepConstraintJacobianProcess
-                          (phVar8,&local_78,iVar21,iVar12,(int)local_res10,EVar14,uVar19,bVar22,
-                           bVar22,phVar4,phVar7);
-                EVar14 = EVar14 + MOVING_CONTACT;
-              } while ((int)EVar14 < 3);
-              phVar9 = phVar4->m_solverInfo;
-              iVar12 = iVar12 + 1;
-            } while (iVar12 < phVar9->m_numMicroSteps);
-            uVar16 = (ulonglong)local_res10 & 0xffffffff;
+                          (tl,&local_78,iVar12,iMicroStep,(int)local_res10,gridIndex,uVar11,cellA,
+                           cellA,solverStepInfo,monitorStream);
+                gridIndex = gridIndex + MOVING_CONTACT;
+              } while ((int)gridIndex < 3);
+              phVar5 = solverStepInfo->m_solverInfo;
+              iMicroStep = iMicroStep + 1;
+            } while (iMicroStep < phVar5->m_numMicroSteps);
+            uVar9 = (ulonglong)local_res10 & 0xffffffff;
           }
           hknpSubIntegrateProcess
-                    (phVar8,iVar21,phVar9->m_numMicroSteps + -1,(int)uVar16,bVar22,phVar4,phVar7);
-          phVar9 = phVar4->m_solverInfo;
-          iVar21 = iVar21 + 1;
-        } while (iVar21 < phVar9->m_numSteps);
+                    (tl,iVar12,phVar5->m_numMicroSteps + -1,(int)uVar9,cellA,solverStepInfo,
+                     monitorStream);
+          phVar5 = solverStepInfo->m_solverInfo;
+          iVar12 = iVar12 + 1;
+        } while (iVar12 < phVar5->m_numSteps);
       }
       hkBlockStream::Writer::finalize(&local_78);
-      uVar19 = local_res18;
+      uVar11 = local_res18;
     }
 LAB_143a07acd:
-    if (uVar19 == uVar6) {
+    if (uVar11 == uVar4) {
       this->m_subStep = this->m_subStep + '\x01';
       this->m_microStep = '\0';
       goto LAB_143a07ae6;
@@ -1428,7 +1431,7 @@ LAB_143a07acd:
 LAB_143a07ae2:
   this->m_microStep = this->m_microStep + '\x01';
 LAB_143a07ae6:
-  hknpSimulationContext::freeThreadContext(local_res20,phVar8);
+  hknpSimulationContext::freeThreadContext(local_res20,tl);
   return;
 }
 
@@ -1436,7 +1439,8 @@ LAB_143a07ae6:
 // 143A07590  getDebugAttributes  (<external>/clients/infinityward/2018_2/source/physics/internal/dynamics/solver/scheduler/hknpsolverscheduler.cpp:609)
 
 void __thiscall
-hknpSolverSchedulerTask::getDebugAttributes(hknpSolverSchedulerTask *this,DebugAttributes *param_1)
+hknpSolverSchedulerTask::getDebugAttributes
+          (hknpSolverSchedulerTask *this,DebugAttributes *attributesOut)
 
 {
   uchar uVar1;
@@ -1470,13 +1474,13 @@ hknpSolverSchedulerTask::getDebugAttributes(hknpSolverSchedulerTask *this,DebugA
   }
   if (iVar5 != 0) {
     if (iVar5 != 1) {
-      hkStringBuf::printf(&param_1->m_extraInfo,"%s %i\\n%d:%d");
+      hkStringBuf::printf(&attributesOut->m_extraInfo,"%s %i\\n%d:%d");
       return;
     }
-    hkStringBuf::printf(&param_1->m_extraInfo,"%s %i\\n%d");
+    hkStringBuf::printf(&attributesOut->m_extraInfo,"%s %i\\n%d");
     return;
   }
-  hkStringBuf::printf(&param_1->m_extraInfo,"%s");
+  hkStringBuf::printf(&attributesOut->m_extraInfo,"%s");
   return;
 }
 

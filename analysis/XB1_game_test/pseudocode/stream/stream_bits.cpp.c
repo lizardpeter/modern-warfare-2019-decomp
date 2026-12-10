@@ -2,16 +2,16 @@
 
 // 14173F200  Alloc  (stream/stream_bits.cpp:29)
 
-void __thiscall StreamableBits::Alloc(StreamableBits *this,uint param_1)
+void __thiscall StreamableBits::Alloc(StreamableBits *this,uint bitCount)
 
 {
   uint uVar1;
   uint *puVar2;
   ulong64 uVar3;
   
-  this->mBitCount = param_1;
+  this->mBitCount = bitCount;
   uVar1 = truncate_cast<unsigned_int,unsigned___int64>
-                    (((ulonglong)param_1 + 0x1f >> 5) + 0xf & 0xfffffff0);
+                    (((ulonglong)bitCount + 0x1f >> 5) + 0xf & 0xfffffff0);
   this->mWordCount = uVar1;
   puVar2 = PMem_Alloc((ulonglong)uVar1 << 2,0x40,MEM_POOL_MAIN,PMEM_STACK_GAME,
                       "Streamer - StreamableBits");
@@ -47,7 +47,7 @@ void __thiscall StreamableBits::Alloc(StreamableBits *this,uint param_1)
 
 // 14173EFC0  Alloc  (stream/stream_bits.cpp:100)
 
-void __thiscall RequestBits::Alloc(RequestBits *this,uint param_1)
+void __thiscall RequestBits::Alloc(RequestBits *this,uint assetCount)
 
 {
   uint uVar1;
@@ -56,9 +56,9 @@ void __thiscall RequestBits::Alloc(RequestBits *this,uint param_1)
   longlong lVar4;
   ulong64 uVar5;
   
-  this->bitCount = param_1;
+  this->bitCount = assetCount;
   uVar1 = truncate_cast<unsigned_int,unsigned___int64>
-                    (((ulonglong)param_1 + 0x1f >> 5) + 0xf & 0xfffffff0);
+                    (((ulonglong)assetCount + 0x1f >> 5) + 0xf & 0xfffffff0);
   this->arrayCount = uVar1;
   ppuVar3 = this->count;
   lVar4 = 2;
@@ -100,11 +100,11 @@ void __thiscall RequestBits::Alloc(RequestBits *this,uint param_1)
 
 // 14173F420  ClearBitsAndCount  (stream/stream_bits.cpp:120)
 
-void __thiscall RequestBits::ClearBitsAndCount(RequestBits *this,int param_1)
+void __thiscall RequestBits::ClearBitsAndCount(RequestBits *this,int bufferIndex)
 
 {
-  memset(this->bits[param_1],0,(ulonglong)this->arrayCount << 2);
-  memset(this->count[param_1],0,(ulonglong)this->bitCount << 2);
+  memset(this->bits[bufferIndex],0,(ulonglong)this->arrayCount << 2);
+  memset(this->count[bufferIndex],0,(ulonglong)this->bitCount << 2);
   return;
 }
 

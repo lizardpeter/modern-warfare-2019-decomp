@@ -29,17 +29,17 @@
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-FxParticleSimAnimation * __cdecl FX_ParticleSimAnimation_Register(char *param_1,bool param_2)
+FxParticleSimAnimation * __cdecl FX_ParticleSimAnimation_Register(char *name,bool quad)
 
 {
   XAssetHeader XVar1;
   
-  if (param_1 == (char *)0x0) {
+  if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_particle_sim_animation_load_obj.cpp"
                        ,0xc5,ASSERT_TYPE_ASSERT,"(name)","%s");
   }
-  XVar1 = DB_FindXAssetHeader(ASSET_TYPE_PARTICLE_SIM_ANIMATION,param_1,1);
+  XVar1 = DB_FindXAssetHeader(ASSET_TYPE_PARTICLE_SIM_ANIMATION,name,1);
   return (FxParticleSimAnimation *)XVar1.physicsLibrary;
 }
 

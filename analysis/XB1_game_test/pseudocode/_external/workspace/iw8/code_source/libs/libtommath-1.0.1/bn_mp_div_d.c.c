@@ -2,7 +2,7 @@
 
 // 1437BBF40  mp_div_d  (<external>/workspace/iw8/code_source/libs/libtommath-1.0.1/bn_mp_div_d.c:38)
 
-int __cdecl mp_div_d(mp_int *param_1,uint param_2,mp_int *param_3,uint *param_4)
+int __cdecl mp_div_d(mp_int *a,uint b,mp_int *c,uint *d)
 
 {
   ulonglong uVar1;
@@ -12,52 +12,52 @@ int __cdecl mp_div_d(mp_int *param_1,uint param_2,mp_int *param_3,uint *param_4)
   longlong lVar5;
   mp_int local_28;
   
-  uVar3 = (ulonglong)param_2;
-  if (param_2 == 0) {
+  uVar3 = (ulonglong)b;
+  if (b == 0) {
     return -3;
   }
-  if ((param_2 == 1) || (param_1->used == 0)) {
-    if (param_4 != (uint *)0x0) {
-      *param_4 = 0;
+  if ((b == 1) || (a->used == 0)) {
+    if (d != (uint *)0x0) {
+      *d = 0;
     }
-    if (param_3 != (mp_int *)0x0) {
-      iVar2 = mp_copy(param_1,param_3);
+    if (c != (mp_int *)0x0) {
+      iVar2 = mp_copy(a,c);
       return iVar2;
     }
   }
   else {
-    if ((param_2 & param_2 - 1) == 0) {
+    if ((b & b - 1) == 0) {
       iVar2 = 0;
       do {
         uVar4 = 1 << ((byte)iVar2 & 0x1f);
-        if (param_2 == uVar4) {
-          if (param_4 != (uint *)0x0) {
-            *param_4 = *param_1->dp & uVar4 - 1;
+        if (b == uVar4) {
+          if (d != (uint *)0x0) {
+            *d = *a->dp & uVar4 - 1;
           }
-          if (param_3 == (mp_int *)0x0) {
+          if (c == (mp_int *)0x0) {
             return 0;
           }
-          iVar2 = mp_div_2d(param_1,iVar2,param_3,(mp_int *)0x0);
+          iVar2 = mp_div_2d(a,iVar2,c,(mp_int *)0x0);
           return iVar2;
         }
         iVar2 = iVar2 + 1;
       } while (iVar2 < 0x1c);
     }
-    if (param_2 == 3) {
-      iVar2 = mp_div_3(param_1,param_3,param_4);
+    if (b == 3) {
+      iVar2 = mp_div_3(a,c,d);
       return iVar2;
     }
-    iVar2 = mp_init_size(&local_28,param_1->used);
+    iVar2 = mp_init_size(&local_28,a->used);
     if (iVar2 != 0) {
       return iVar2;
     }
-    local_28.used = param_1->used;
+    local_28.used = a->used;
     uVar1 = 0;
-    local_28.sign = param_1->sign;
+    local_28.sign = a->sign;
     lVar5 = (longlong)(local_28.used + -1);
     if (-1 < local_28.used + -1) {
       do {
-        uVar1 = (ulonglong)param_1->dp[lVar5] | uVar1 << 0x1c;
+        uVar1 = (ulonglong)a->dp[lVar5] | uVar1 << 0x1c;
         if (uVar1 < uVar3) {
           uVar4 = 0;
         }
@@ -69,12 +69,12 @@ int __cdecl mp_div_d(mp_int *param_1,uint param_2,mp_int *param_3,uint *param_4)
         lVar5 = lVar5 + -1;
       } while (-1 < lVar5);
     }
-    if (param_4 != (uint *)0x0) {
-      *param_4 = (uint)uVar1;
+    if (d != (uint *)0x0) {
+      *d = (uint)uVar1;
     }
-    if (param_3 != (mp_int *)0x0) {
+    if (c != (mp_int *)0x0) {
       mp_clamp(&local_28);
-      mp_exch(&local_28,param_3);
+      mp_exch(&local_28,c);
     }
     mp_clear(&local_28);
   }

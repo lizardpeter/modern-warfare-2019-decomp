@@ -7,8 +7,8 @@
 
 int __cdecl
 der_encode_subject_public_key_info
-          (uchar *param_1,ulong *param_2,uint param_3,void *param_4,ulong param_5,ulong param_6,
-          void *param_7,ulong param_8)
+          (uchar *out,ulong *outlen,uint algorithm,void *public_key,ulong public_key_len,
+          ulong parameters_type,void *parameters,ulong parameters_len)
 
 {
   int iVar1;
@@ -32,24 +32,24 @@ der_encode_subject_public_key_info
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStack_148;
-  iVar1 = pk_get_oid(param_3,&local_78);
+  iVar1 = pk_get_oid(algorithm,&local_78);
   if (iVar1 == 0) {
     local_e8[0] = 7;
     local_f8 = 0;
     local_e0 = &local_78;
     local_d8 = local_78.OIDlen;
     local_100 = 0;
-    local_b0 = param_6;
+    local_b0 = parameters_type;
     local_108 = 0;
-    local_a8 = param_7;
-    local_a0 = param_8;
+    local_a8 = parameters;
+    local_a0 = parameters_len;
     local_d4 = 0;
     local_9c = 0;
-    local_118 = param_5 * 8;
+    local_118 = public_key_len * 8;
     local_128 = local_e8;
     local_120 = 0x10;
-    local_110 = param_4;
-    iVar1 = der_encode_sequence_multi(param_1,param_2);
+    local_110 = public_key;
+    iVar1 = der_encode_sequence_multi(out,outlen);
   }
   return iVar1;
 }

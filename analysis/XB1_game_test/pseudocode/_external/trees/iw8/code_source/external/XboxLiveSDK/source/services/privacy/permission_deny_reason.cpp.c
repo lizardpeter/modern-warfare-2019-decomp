@@ -56,7 +56,7 @@ xbox::services::privacy::permission_deny_reason::_Deserializer
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar5;
   void *pvVar6;
   ulonglong uVar7;
-  ulong64 uVar8;
+  ulong64 size;
   undefined1 auStackY_158 [32];
   error_code local_128;
   xbox_live_result<xbox::services::privacy::permission_deny_reason> *local_118;
@@ -285,18 +285,18 @@ xbox::services::privacy::permission_deny_reason::_Deserializer
     local_100._0_1_ = 0;
     ~permission_deny_reason(&local_c0);
     if (0xf < (ulonglong)local_100._24_8_) {
-      uVar8 = local_100._24_8_ + 1;
+      size = local_100._24_8_ + 1;
       pvVar1 = (void *)CONCAT62(local_100._2_6_,CONCAT11(local_100._1_1_,local_100._0_1_));
       pvVar6 = pvVar1;
-      if (0xfff < uVar8) {
-        uVar8 = local_100._24_8_ + 0x28;
+      if (0xfff < size) {
+        size = local_100._24_8_ + 0x28;
         pvVar6 = *(void **)((longlong)pvVar1 + -8);
         if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar6))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar6,uVar8);
+      ::operator_delete(pvVar6,size);
     }
     local_100._16_8_ = 0;
     local_100._24_8_ = 0xf;
@@ -342,8 +342,8 @@ xbox_live_result<xbox::services::privacy::permission_deny_reason> * __thiscall
 xbox::services::xbox_live_result<xbox::services::privacy::permission_deny_reason>::
 xbox_live_result<xbox::services::privacy::permission_deny_reason>
           (xbox_live_result<xbox::services::privacy::permission_deny_reason> *this,
-          permission_deny_reason *param_1,error_code *param_2,
-          basic_string<char,std::char_traits<char>,std::allocator<char>_> *param_3)
+          permission_deny_reason *payload,error_code *errorCode,
+          basic_string<char,std::char_traits<char>,std::allocator<char>_> *errorMessage)
 
 {
   ulonglong uVar1;
@@ -354,71 +354,71 @@ xbox_live_result<xbox::services::privacy::permission_deny_reason>
   undefined8 uVar6;
   int iVar7;
   undefined4 uVar8;
-  void *pvVar9;
-  ulong64 uVar10;
+  void *ptr;
+  ulong64 size;
   
   *(undefined8 *)&(this->m_payload).m_reason.field_0x10 = 0;
   *(undefined8 *)&(this->m_payload).m_reason.field_0x18 = 0;
-  uVar4 = *(undefined8 *)&(param_1->m_reason).field_0x8;
-  uVar5 = *(undefined8 *)&(param_1->m_reason).field_0x10;
-  uVar6 = *(undefined8 *)&(param_1->m_reason).field_0x18;
-  *(undefined8 *)&(this->m_payload).m_reason = *(undefined8 *)&param_1->m_reason;
+  uVar4 = *(undefined8 *)&(payload->m_reason).field_0x8;
+  uVar5 = *(undefined8 *)&(payload->m_reason).field_0x10;
+  uVar6 = *(undefined8 *)&(payload->m_reason).field_0x18;
+  *(undefined8 *)&(this->m_payload).m_reason = *(undefined8 *)&payload->m_reason;
   *(undefined8 *)&(this->m_payload).m_reason.field_0x8 = uVar4;
   *(undefined8 *)&(this->m_payload).m_reason.field_0x10 = uVar5;
   *(undefined8 *)&(this->m_payload).m_reason.field_0x18 = uVar6;
-  *(undefined8 *)&(param_1->m_reason).field_0x10 = 0;
-  *(undefined8 *)&(param_1->m_reason).field_0x18 = 7;
-  *(undefined2 *)&param_1->m_reason = 0;
+  *(undefined8 *)&(payload->m_reason).field_0x10 = 0;
+  *(undefined8 *)&(payload->m_reason).field_0x18 = 7;
+  *(undefined2 *)&payload->m_reason = 0;
   *(undefined8 *)&(this->m_payload).m_restrictedSetting.field_0x10 = 0;
   *(undefined8 *)&(this->m_payload).m_restrictedSetting.field_0x18 = 0;
-  uVar4 = *(undefined8 *)&(param_1->m_restrictedSetting).field_0x8;
-  uVar5 = *(undefined8 *)&(param_1->m_restrictedSetting).field_0x10;
-  uVar6 = *(undefined8 *)&(param_1->m_restrictedSetting).field_0x18;
+  uVar4 = *(undefined8 *)&(payload->m_restrictedSetting).field_0x8;
+  uVar5 = *(undefined8 *)&(payload->m_restrictedSetting).field_0x10;
+  uVar6 = *(undefined8 *)&(payload->m_restrictedSetting).field_0x18;
   *(undefined8 *)&(this->m_payload).m_restrictedSetting =
-       *(undefined8 *)&param_1->m_restrictedSetting;
+       *(undefined8 *)&payload->m_restrictedSetting;
   *(undefined8 *)&(this->m_payload).m_restrictedSetting.field_0x8 = uVar4;
   *(undefined8 *)&(this->m_payload).m_restrictedSetting.field_0x10 = uVar5;
   *(undefined8 *)&(this->m_payload).m_restrictedSetting.field_0x18 = uVar6;
-  iVar7 = param_2->_Myval;
-  uVar8 = *(undefined4 *)&param_2->field_0x4;
-  peVar3 = param_2->_Mycat;
-  *(undefined8 *)&(param_1->m_restrictedSetting).field_0x10 = 0;
-  *(undefined8 *)&(param_1->m_restrictedSetting).field_0x18 = 7;
-  *(undefined2 *)&param_1->m_restrictedSetting = 0;
+  iVar7 = errorCode->_Myval;
+  uVar8 = *(undefined4 *)&errorCode->field_0x4;
+  peVar3 = errorCode->_Mycat;
+  *(undefined8 *)&(payload->m_restrictedSetting).field_0x10 = 0;
+  *(undefined8 *)&(payload->m_restrictedSetting).field_0x18 = 7;
+  *(undefined2 *)&payload->m_restrictedSetting = 0;
   (this->m_errorCode)._Myval = iVar7;
   *(undefined4 *)&(this->m_errorCode).field_0x4 = uVar8;
   (this->m_errorCode)._Mycat = peVar3;
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = 0;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = 0;
-  uVar4 = *(undefined8 *)&param_3->field_0x8;
-  uVar5 = *(undefined8 *)&param_3->field_0x10;
-  uVar6 = *(undefined8 *)&param_3->field_0x18;
-  *(undefined8 *)&this->m_errorMessage = *(undefined8 *)param_3;
+  uVar4 = *(undefined8 *)&errorMessage->field_0x8;
+  uVar5 = *(undefined8 *)&errorMessage->field_0x10;
+  uVar6 = *(undefined8 *)&errorMessage->field_0x18;
+  *(undefined8 *)&this->m_errorMessage = *(undefined8 *)errorMessage;
   *(undefined8 *)&(this->m_errorMessage).field_0x8 = uVar4;
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = uVar5;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = uVar6;
-  *(undefined8 *)&param_3->field_0x10 = 0;
-  *(undefined8 *)&param_3->field_0x18 = 0xf;
-  *(undefined1 *)param_3 = 0;
-  privacy::permission_deny_reason::~permission_deny_reason(param_1);
-  uVar1 = *(ulonglong *)&param_3->field_0x18;
+  *(undefined8 *)&errorMessage->field_0x10 = 0;
+  *(undefined8 *)&errorMessage->field_0x18 = 0xf;
+  *(undefined1 *)errorMessage = 0;
+  privacy::permission_deny_reason::~permission_deny_reason(payload);
+  uVar1 = *(ulonglong *)&errorMessage->field_0x18;
   if (0xf < uVar1) {
-    pvVar2 = *(void **)param_3;
-    uVar10 = uVar1 + 1;
-    pvVar9 = pvVar2;
-    if (0xfff < uVar10) {
-      pvVar9 = *(void **)((longlong)pvVar2 + -8);
-      uVar10 = uVar1 + 0x28;
-      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar9))) {
+    pvVar2 = *(void **)errorMessage;
+    size = uVar1 + 1;
+    ptr = pvVar2;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar2 + -8);
+      size = uVar1 + 0x28;
+      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar9,uVar10);
+    ::operator_delete(ptr,size);
   }
-  *(undefined8 *)&param_3->field_0x10 = 0;
-  *(undefined8 *)&param_3->field_0x18 = 0xf;
-  *(undefined1 *)param_3 = 0;
+  *(undefined8 *)&errorMessage->field_0x10 = 0;
+  *(undefined8 *)&errorMessage->field_0x18 = 0xf;
+  *(undefined1 *)errorMessage = 0;
   return this;
 }
 

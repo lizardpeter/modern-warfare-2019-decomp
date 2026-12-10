@@ -4,7 +4,8 @@
 // global g_vectorfConstants 1486eced0 HighGlobal __m128 (16)
 
 void __thiscall
-hknpManifold::init(hknpManifold *this,hkVector4f *param_1,hkVector4f *param_2,int param_3)
+hknpManifold::init(hknpManifold *this,hkVector4f *normal,hkVector4f *pointAndDistances,int numPoints
+                  )
 
 {
   float fVar1;
@@ -63,20 +64,20 @@ hknpManifold::init(hknpManifold *this,hkVector4f *param_1,hkVector4f *param_2,in
   this->m_isNewManifold = '\x01';
   this->m_shapeKeyA = 0xffffffff;
   this->m_shapeKeyB = 0xffffffff;
-  *(int *)&this->_padding_ = param_3;
-  fVar1 = (param_2->m_quad).m128_f32[3];
+  *(int *)&this->_padding_ = numPoints;
+  fVar1 = (pointAndDistances->m_quad).m128_f32[3];
   *(float *)plVar5 = fVar1;
   *(float *)((longlong)&this->_padding_ + 4) = fVar1;
   *(float *)&this->_padding_ = fVar1;
   *(float *)((longlong)&this->_padding_ + 4) = fVar1;
   auVar12 = ZEXT1664((undefined1  [16])g_vectorfConstants[0x24]);
-  if (0 < param_3) {
-    uVar7 = (ulonglong)(uint)param_3;
-    p_Var6 = &param_2->m_quad;
+  if (0 < numPoints) {
+    uVar7 = (ulonglong)(uint)numPoints;
+    p_Var6 = &pointAndDistances->m_quad;
     do {
       _Var2 = *p_Var6;
       auVar3 = vshufps_avx((undefined1  [16])_Var2,(undefined1  [16])_Var2,0xff);
-      *(__m128 *)((longlong)this + (0x40 - (longlong)param_2) + (longlong)p_Var6) = _Var2;
+      *(__m128 *)((longlong)this + (0x40 - (longlong)pointAndDistances) + (longlong)p_Var6) = _Var2;
       p_Var6 = p_Var6 + 1;
       *(int *)plVar5 = auVar3._0_4_;
       auVar3 = vminps_avx(auVar12._0_16_,auVar3);
@@ -86,8 +87,8 @@ hknpManifold::init(hknpManifold *this,hkVector4f *param_1,hkVector4f *param_2,in
     } while (uVar7 != 0);
   }
   *(int *)((longlong)&this->_padding_ + 4) = auVar12._0_4_;
-  uVar4 = (param_1->m_quad).m128_u64[1];
-  this->_padding_ = (param_1->m_quad).m128_u64[0];
+  uVar4 = (normal->m_quad).m128_u64[1];
+  this->_padding_ = (normal->m_quad).m128_u64[0];
   this->_padding_ = uVar4;
   return;
 }
@@ -97,7 +98,7 @@ hknpManifold::init(hknpManifold *this,hkVector4f *param_1,hkVector4f *param_2,in
 // global g_vectorfConstants 1486eced0 HighGlobal __m128 (16)
 
 void __thiscall
-hknpManifold::init(hknpManifold *this,hkVector4f *param_1,hkVector4f *param_2,float param_3)
+hknpManifold::init(hknpManifold *this,hkVector4f *normal,hkVector4f *position,float distance)
 
 {
   undefined1 auVar1 [16];
@@ -113,7 +114,7 @@ hknpManifold::init(hknpManifold *this,hkVector4f *param_1,hkVector4f *param_2,fl
   
   _Var4 = g_vectorfConstants[5];
   auVar9._4_60_ = in_register_000012c4;
-  auVar9._0_4_ = param_3;
+  auVar9._0_4_ = distance;
   auVar5._16_16_ = (undefined1  [16])g_vectorfConstants[5];
   auVar5._0_16_ = (undefined1  [16])g_vectorfConstants[5];
   uVar6 = g_vectorfConstants[5]._8_8_;
@@ -159,8 +160,8 @@ hknpManifold::init(hknpManifold *this,hkVector4f *param_1,hkVector4f *param_2,fl
   this->_padding_ = auVar1._0_8_;
   this->_padding_ = auVar1._8_8_;
   *(int *)((longlong)&this->_padding_ + 4) = auVar1._0_4_;
-  uVar2 = (param_2->m_quad).m128_u64[0];
-  uVar3 = (param_2->m_quad).m128_u64[1];
+  uVar2 = (position->m_quad).m128_u64[0];
+  uVar3 = (position->m_quad).m128_u64[1];
   this->_padding_ = uVar2;
   this->_padding_ = uVar3;
   this->_padding_ = uVar2;
@@ -169,8 +170,8 @@ hknpManifold::init(hknpManifold *this,hkVector4f *param_1,hkVector4f *param_2,fl
   this->_padding_ = uVar3;
   this->_padding_ = uVar2;
   this->_padding_ = uVar3;
-  uVar2 = (param_1->m_quad).m128_u64[1];
-  this->_padding_ = (param_1->m_quad).m128_u64[0];
+  uVar2 = (normal->m_quad).m128_u64[1];
+  this->_padding_ = (normal->m_quad).m128_u64[0];
   this->_padding_ = uVar2;
   return;
 }

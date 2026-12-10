@@ -4,14 +4,14 @@
 
 hkServerFileHandler * __thiscall
 hkServerFileHandler::hkServerFileHandler
-          (hkServerFileHandler *this,hkVdbOStream *param_1,hkCriticalSection *param_2)
+          (hkServerFileHandler *this,hkVdbOStream *outStream,hkCriticalSection *outStreamLock)
 
 {
   this->_padding_ = 0;
   this->_padding_ = (longlong)vftable;
   *(undefined4 *)&this->_padding_ = 0x1ffff;
-  this->m_outStreamLock = param_2;
-  this->m_outStream = param_1;
+  this->m_outStreamLock = outStreamLock;
+  this->m_outStream = outStream;
   return this;
 }
 
@@ -23,8 +23,8 @@ hkServerFileHandler::hkServerFileHandler
 
 hkResult __thiscall
 hkServerFileHandler::sendFileData
-          (hkServerFileHandler *this,void *param_1,uint param_2,char *param_3,
-          hkArrayView<char_const_*> *param_4,int param_5)
+          (hkServerFileHandler *this,void *data,uint dataSize,char *fileTypeName,
+          hkArrayView<char_const_*> *extensions,int tag)
 
 {
   undefined8 *puVar1;
@@ -34,8 +34,8 @@ hkServerFileHandler::sendFileData
   undefined7 extraout_var;
   undefined8 *puVar5;
   undefined4 in_register_00000084;
-  uint uVar6;
-  undefined4 uVar7;
+  uint u;
+  undefined4 uVar6;
   undefined4 in_stack_00000034;
   int in_stack_00000038;
   undefined1 auStack_118 [40];
@@ -43,14 +43,14 @@ hkServerFileHandler::sendFileData
   hkStringBuf local_e8;
   ulonglong local_58;
   
-  local_f0 = (void *)CONCAT44(in_register_00000084,param_2);
+  local_f0 = (void *)CONCAT44(in_register_00000084,dataSize);
   local_58 = __security_cookie ^ (ulonglong)auStack_118;
   EnterCriticalSection((LPCRITICAL_SECTION)this->m_outStreamLock);
-  uVar7 = 0;
+  uVar6 = 0;
   if (this->m_outStream != (hkVdbOStream *)0x0) {
     local_e8.m_string._padding_ = (longlong)&local_e8.m_string.m_storage;
-    puVar1 = (undefined8 *)((ulonglong *)CONCAT44(in_stack_00000034,param_5))[1];
-    puVar5 = *(undefined8 **)CONCAT44(in_stack_00000034,param_5);
+    puVar1 = (undefined8 *)((ulonglong *)CONCAT44(in_stack_00000034,tag))[1];
+    puVar5 = *(undefined8 **)CONCAT44(in_stack_00000034,tag);
     local_e8.m_string._padding_._4_4_ = 0x80000080;
     local_e8.m_string._padding_._0_4_ = 1;
     local_e8.m_string.m_storage.m_storage.m_storage[0] = '\0';
@@ -63,16 +63,16 @@ hkServerFileHandler::sendFileData
         puVar5 = puVar5 + 1;
       } while (puVar5 < puVar1);
     }
-    iVar4 = hkString::strLen((char *)param_4);
-    uVar6 = (uint)param_3;
+    iVar4 = hkString::strLen((char *)extensions);
+    u = (uint)fileTypeName;
     hkOArchive::write32((hkOArchive *)this->m_outStream,
-                        (int)local_e8.m_string._padding_ + uVar6 + 10 + iVar4);
+                        (int)local_e8.m_string._padding_ + u + 10 + iVar4);
     hkOArchive::write8u((hkOArchive *)this->m_outStream,'1');
-    hkOArchive::writeString((hkOArchive *)this->m_outStream,(char *)param_4);
+    hkOArchive::writeString((hkOArchive *)this->m_outStream,(char *)extensions);
     hkOArchive::writeString((hkOArchive *)this->m_outStream,(char *)local_e8.m_string._padding_);
     hkOArchive::write32((hkOArchive *)this->m_outStream,in_stack_00000038);
-    hkOArchive::write32u((hkOArchive *)this->m_outStream,uVar6);
-    hkOArchive::writeRaw((hkOArchive *)this->m_outStream,local_f0,uVar6);
+    hkOArchive::write32u((hkOArchive *)this->m_outStream,u);
+    hkOArchive::writeRaw((hkOArchive *)this->m_outStream,local_f0,u);
     local_e8.m_string._padding_._0_4_ = 0;
     if (-1 < (int)local_e8.m_string._padding_._4_4_) {
       hkMemoryAllocator::bufFree2
@@ -91,10 +91,10 @@ hkServerFileHandler::sendFileData
   }
   LeaveCriticalSection((LPCRITICAL_SECTION)this->m_outStreamLock);
   if (!bVar2) {
-    uVar7 = 0x80040200;
+    uVar6 = 0x80040200;
   }
-  *(undefined4 *)param_1 = uVar7;
-  return (hkResult)(int)param_1;
+  *(undefined4 *)data = uVar6;
+  return (hkResult)(int)data;
 }
 
 

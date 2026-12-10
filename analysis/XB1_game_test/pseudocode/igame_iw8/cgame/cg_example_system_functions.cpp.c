@@ -3,18 +3,18 @@
 // 140B289D0  CG_ExampleSystemFunctions_OnAllocate  (igame_iw8/cgame/cg_example_system_functions.cpp:30)
 // global g_cgExampleSystemFunctions_Global register:00000000 HighGlobal int * (8)
 
-void __cdecl CG_ExampleSystemFunctions_OnAllocate(HunkUser *param_1,int param_2)
+void __cdecl CG_ExampleSystemFunctions_OnAllocate(HunkUser *hunkUser,int maxLocalClients)
 
 {
   int *piVar1;
   
-  if (param_1 == (HunkUser *)0x0) {
+  if (hunkUser == (HunkUser *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\igame_iw8\\cgame\\cg_example_system_functions.cpp"
                        ,0x1f,ASSERT_TYPE_ASSERT,"( hunkUser )","%s");
   }
   g_cgExampleSystemFunctions_Global =
-       Mem_HunkUser_AllocInternal(param_1,8,4,"CG_ExampleSystemFunctions_OnAllocate");
+       Mem_HunkUser_AllocInternal(hunkUser,8,4,"CG_ExampleSystemFunctions_OnAllocate");
   piVar1 = g_cgExampleSystemFunctions_Global + 1;
   g_cgExampleSystemFunctions_Global[0] = 0;
   *piVar1 = 0;

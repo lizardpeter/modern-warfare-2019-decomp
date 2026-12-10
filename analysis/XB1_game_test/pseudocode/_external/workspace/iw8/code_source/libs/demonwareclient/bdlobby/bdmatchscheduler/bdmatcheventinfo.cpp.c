@@ -28,7 +28,7 @@ bdMatchEventInfo * __thiscall bdMatchEventInfo::bdMatchEventInfo(bdMatchEventInf
 // 1435AD560  bdMatchEventInfo  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdmatchscheduler/bdmatcheventinfo.cpp:30)
 
 bdMatchEventInfo * __thiscall
-bdMatchEventInfo::bdMatchEventInfo(bdMatchEventInfo *this,uchar *param_1,uint param_2)
+bdMatchEventInfo::bdMatchEventInfo(bdMatchEventInfo *this,uchar *eventDesc,uint eventDescLength)
 
 {
   int in_R9D;
@@ -43,8 +43,8 @@ bdMatchEventInfo::bdMatchEventInfo(bdMatchEventInfo *this,uchar *param_1,uint pa
   *(undefined ***)(&this->field_0x8 + *(int *)(*(longlong *)&this->field_0x8 + 4)) =
        &_vftable__for__bdReferencable__;
   this->m_userID = 0;
-  this->m_eventDesc = param_1;
-  this->m_eventDescLength = param_2;
+  this->m_eventDesc = eventDesc;
+  this->m_eventDescLength = eventDescLength;
   this->m_eventTime = 0;
   this->m_globalEventNum = 0;
   return this;
@@ -67,7 +67,7 @@ void __thiscall bdMatchEventInfo::~bdMatchEventInfo(bdMatchEventInfo *this)
 // 1435AD7C0  deserialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdmatchscheduler/bdmatcheventinfo.cpp:40)
 
 bool __thiscall
-bdMatchEventInfo::deserialize(bdMatchEventInfo *this,bdReference<bdByteBuffer> param_1)
+bdMatchEventInfo::deserialize(bdMatchEventInfo *this,bdReference<bdByteBuffer> buffer)
 
 {
   int *piVar1;
@@ -77,11 +77,11 @@ bdMatchEventInfo::deserialize(bdMatchEventInfo *this,bdReference<bdByteBuffer> p
   undefined8 *puVar5;
   bool bVar6;
   
-  bVar6 = bdByteBuffer::readUInt64((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->m_userID);
+  bVar6 = bdByteBuffer::readUInt64((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_userID);
   uVar3 = this->m_eventDescLength;
   if (bVar6) {
     bVar6 = bdByteBuffer::readBlob
-                      ((bdByteBuffer *)(param_1.m_ptr)->_padding_,this->m_eventDesc,
+                      ((bdByteBuffer *)(buffer.m_ptr)->_padding_,this->m_eventDesc,
                        &this->m_eventDescLength);
     if (!bVar6) goto LAB_1435ad813;
     bVar6 = true;
@@ -99,10 +99,10 @@ LAB_1435ad813:
     this->m_eventDesc[uVar3] = '\0';
   }
   if (bVar6) {
-    bVar6 = bdByteBuffer::readUInt32((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->m_eventTime);
+    bVar6 = bdByteBuffer::readUInt32((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_eventTime);
     if (bVar6) {
       bVar6 = bdByteBuffer::readUInt64
-                        ((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->m_globalEventNum);
+                        ((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_globalEventNum);
       if (bVar6) {
         bVar6 = true;
         goto LAB_1435ad85a;
@@ -111,18 +111,18 @@ LAB_1435ad813:
   }
   bVar6 = false;
 LAB_1435ad85a:
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((buffer.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((buffer.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar5 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar5 = (undefined8 *)(buffer.m_ptr)->_padding_;
       if (puVar5 != (undefined8 *)0x0) {
         (**(code **)*puVar5)(puVar5,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (buffer.m_ptr)->_padding_ = 0;
     }
   }
   return bVar6;

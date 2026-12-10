@@ -130,7 +130,8 @@ void __thiscall hkcdPlanarGeometryPrimitives::Plane::afterReflectNew(Plane *this
 
 // 1439AB010  countLeadingZeros<2>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/largeint/hkint64vector4.inl:86)
 
-void __thiscall hkInt64Vector4::countLeadingZeros<2>(hkInt64Vector4 *this,hkIntVector *param_1)
+void __thiscall
+hkInt64Vector4::countLeadingZeros<2>(hkInt64Vector4 *this,hkIntVector *leadingZerosOut)
 
 {
   undefined1 auVar1 [16];
@@ -151,26 +152,26 @@ void __thiscall hkInt64Vector4::countLeadingZeros<2>(hkInt64Vector4 *this,hkIntV
   if (0x1f < iVar2) {
     iVar2 = 0x40 - POPCOUNT(uVar4 >> 0x10 | uVar4);
   }
-  (param_1->m_quad).m128i_i32[0] = iVar2;
-  (param_1->m_quad).m128i_i32[1] = iVar2;
-  (param_1->m_quad).m128i_i32[2] = iVar2;
-  (param_1->m_quad).m128i_i32[3] = iVar2;
+  (leadingZerosOut->m_quad).m128i_i32[0] = iVar2;
+  (leadingZerosOut->m_quad).m128i_i32[1] = iVar2;
+  (leadingZerosOut->m_quad).m128i_i32[2] = iVar2;
+  (leadingZerosOut->m_quad).m128i_i32[3] = iVar2;
   uVar3 = (this->m_quad).xy.m128i_u32[3];
   uVar3 = uVar3 | uVar3 >> 1;
   uVar3 = uVar3 | uVar3 >> 2;
   uVar3 = uVar3 | uVar3 >> 4;
   uVar3 = uVar3 | uVar3 >> 8;
   if (0x20 - POPCOUNT(uVar3 >> 0x10 | uVar3) < 0x20) {
-    (param_1->m_quad).m128i_i32[0] = iVar2;
-    (param_1->m_quad).m128i_i32[1] = iVar2;
-    (param_1->m_quad).m128i_i32[2] = iVar2;
-    (param_1->m_quad).m128i_i32[3] = iVar2;
+    (leadingZerosOut->m_quad).m128i_i32[0] = iVar2;
+    (leadingZerosOut->m_quad).m128i_i32[1] = iVar2;
+    (leadingZerosOut->m_quad).m128i_i32[2] = iVar2;
+    (leadingZerosOut->m_quad).m128i_i32[3] = iVar2;
     return;
   }
-  (param_1->m_quad).m128i_i32[0] = iVar2;
-  (param_1->m_quad).m128i_i32[1] = iVar2;
-  (param_1->m_quad).m128i_i32[2] = iVar2;
-  (param_1->m_quad).m128i_i32[3] = iVar2;
+  (leadingZerosOut->m_quad).m128i_i32[0] = iVar2;
+  (leadingZerosOut->m_quad).m128i_i32[1] = iVar2;
+  (leadingZerosOut->m_quad).m128i_i32[2] = iVar2;
+  (leadingZerosOut->m_quad).m128i_i32[3] = iVar2;
   return;
 }
 

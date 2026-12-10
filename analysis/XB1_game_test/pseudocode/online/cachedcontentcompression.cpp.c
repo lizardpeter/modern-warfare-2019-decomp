@@ -99,7 +99,7 @@ bool __thiscall CachedContentCompressor::InflateInit(CachedContentCompressor *th
   Online_ErrorReporting *this_00;
   
   pOVar3 = Online_CachedContentStreamer::GetInstance();
-  va("CachedContentCompressor::InflateInit: Initialized inflate.\n");
+  ::va("CachedContentCompressor::InflateInit: Initialized inflate.\n");
   iVar2 = Dvar_GetInt_Internal_DebugName(DVARINT_onlineSystemDebugAll,"onlineSystemDebugAll");
   if (iVar2 == 0) {
     cVar1 = (**(code **)(pOVar3->_padding_ + 0x80))(pOVar3);
@@ -131,8 +131,8 @@ LAB_140deb0f8:
 
 bool __thiscall
 CachedContentCompressor::InflateBuffer
-          (CachedContentCompressor *this,uchar *param_1,uint *param_2,uchar *param_3,uint *param_4,
-          bool *param_5)
+          (CachedContentCompressor *this,uchar *inData,uint *inSize,uchar *outData,uint *outSize,
+          bool *endStream)
 
 {
   char cVar1;
@@ -140,32 +140,32 @@ CachedContentCompressor::InflateBuffer
   uint uVar3;
   Online_CachedContentStreamer *pOVar4;
   Online_ErrorReporting *this_00;
-  char *pcVar5;
-  Online_Error_CAT_CCS_t OVar6;
+  char *contextString;
+  Online_Error_CAT_CCS_t errorCode;
   
   pOVar4 = Online_CachedContentStreamer::GetInstance();
-  va("CachedContentCompressor::Inflate: START: inAvail:%d, outSize:%d, endStream:%d \n");
+  ::va("CachedContentCompressor::Inflate: START: inAvail:%d, outSize:%d, endStream:%d \n");
   iVar2 = Dvar_GetInt_Internal_DebugName(DVARINT_onlineSystemDebugAll,"onlineSystemDebugAll");
   if ((iVar2 != 0) || (cVar1 = (**(code **)(pOVar4->_padding_ + 0x80))(pOVar4), cVar1 != '\0')) {
     Com_Printf(0x19,"%s: %s");
   }
   if (this->m_inUseInflate == false) {
     pOVar4 = Online_CachedContentStreamer::GetInstance();
-    va("CachedContentCompressor::Inflate: Error not initialized.\n");
+    ::va("CachedContentCompressor::Inflate: Error not initialized.\n");
     iVar2 = Dvar_GetInt_Internal_DebugName(DVARINT_onlineSystemDebugAll,"onlineSystemDebugAll");
     if ((iVar2 != 0) || (cVar1 = (**(code **)(pOVar4->_padding_ + 0x80))(pOVar4), cVar1 != '\0')) {
       Com_Printf(0x19,"%s: %s");
     }
     this_00 = Online_ErrorReporting::GetInstancePtr();
-    pcVar5 = (char *)0x0;
-    OVar6 = COMPRESSION_INFLATE_BUF_INIT;
+    contextString = (char *)0x0;
+    errorCode = COMPRESSION_INFLATE_BUF_INIT;
   }
   else {
-    uVar3 = *param_2;
-    (this->m_StateInflate).next_in = param_1;
+    uVar3 = *inSize;
+    (this->m_StateInflate).next_in = inData;
     (this->m_StateInflate).avail_in = uVar3;
-    (this->m_StateInflate).avail_out = *param_4;
-    (this->m_StateInflate).next_out = param_3;
+    (this->m_StateInflate).avail_out = *outSize;
+    (this->m_StateInflate).next_out = outData;
     uVar3 = inflate(&this->m_StateInflate,0);
     if (uVar3 == 0xfffffffe) {
                     /* WARNING: Subroutine does not return */
@@ -173,12 +173,13 @@ CachedContentCompressor::InflateBuffer
                          ,0x12f,ASSERT_TYPE_ASSERT,"( ret ) != ( (-2) )","%s != %s\n\t%i, %i");
     }
     if (uVar3 < 2) {
-      *param_2 = (this->m_StateInflate).avail_in;
-      *param_4 = *param_4 - (this->m_StateInflate).avail_out;
-      *param_5 = uVar3 == 1;
+      *inSize = (this->m_StateInflate).avail_in;
+      *outSize = *outSize - (this->m_StateInflate).avail_out;
+      *endStream = uVar3 == 1;
       pOVar4 = Online_CachedContentStreamer::GetInstance();
-      va("CachedContentCompressor::Inflate: END: inSize:%d, outSize:%d, endStream:%d, retVal:%d \n")
-      ;
+      ::va(
+          "CachedContentCompressor::Inflate: END: inSize:%d, outSize:%d, endStream:%d, retVal:%d \n"
+          );
       iVar2 = Dvar_GetInt_Internal_DebugName(DVARINT_onlineSystemDebugAll,"onlineSystemDebugAll");
       if ((iVar2 != 0) || (cVar1 = (**(code **)(pOVar4->_padding_ + 0x80))(pOVar4), cVar1 != '\0'))
       {
@@ -187,16 +188,16 @@ CachedContentCompressor::InflateBuffer
       return true;
     }
     pOVar4 = Online_CachedContentStreamer::GetInstance();
-    va("CachedContentCompressor::Inflate: Error %d encountered.\n");
+    ::va("CachedContentCompressor::Inflate: Error %d encountered.\n");
     iVar2 = Dvar_GetInt_Internal_DebugName(DVARINT_onlineSystemDebugAll,"onlineSystemDebugAll");
     if ((iVar2 != 0) || (cVar1 = (**(code **)(pOVar4->_padding_ + 0x80))(pOVar4), cVar1 != '\0')) {
       Com_Printf(0x19,"%s: %s");
     }
     this_00 = Online_ErrorReporting::GetInstancePtr();
-    pcVar5 = va("%d");
-    OVar6 = COMPRESSION_INFLATE_BUF;
+    contextString = ::va("%d");
+    errorCode = COMPRESSION_INFLATE_BUF;
   }
-  Online_ErrorReporting::ReportError(this_00,OVar6,pcVar5);
+  Online_ErrorReporting::ReportError(this_00,errorCode,contextString);
   return false;
 }
 
@@ -214,7 +215,7 @@ bool __thiscall CachedContentCompressor::InflateEnd(CachedContentCompressor *thi
   Online_CachedContentStreamer *pOVar3;
   
   pOVar3 = Online_CachedContentStreamer::GetInstance();
-  va("CachedContentCompressor::InflateEnd: ended inflate.\n");
+  ::va("CachedContentCompressor::InflateEnd: ended inflate.\n");
   iVar2 = Dvar_GetInt_Internal_DebugName(DVARINT_onlineSystemDebugAll,"onlineSystemDebugAll");
   if (iVar2 == 0) {
     cVar1 = (**(code **)(pOVar3->_padding_ + 0x80))(pOVar3);
@@ -237,8 +238,8 @@ LAB_140deb028:
 
 bool __thiscall
 CachedContentCompressor::InflateStream
-          (CachedContentCompressor *this,CachedContentIOStreamBase *param_1,
-          CachedContentIOStreamBase *param_2)
+          (CachedContentCompressor *this,CachedContentIOStreamBase *fromStream,
+          CachedContentIOStreamBase *toStream)
 
 {
   uchar *puVar1;
@@ -248,8 +249,8 @@ CachedContentCompressor::InflateStream
   uint uVar5;
   Online_CachedContentStreamer *pOVar6;
   Online_ErrorReporting *pOVar7;
-  Online_Error_CAT_CCS_t OVar8;
-  ulonglong uVar9;
+  Online_Error_CAT_CCS_t errorCode;
+  ulonglong uVar8;
   ulonglong _Size;
   bool local_res10 [16];
   uint local_res20 [2];
@@ -264,15 +265,15 @@ CachedContentCompressor::InflateStream
   Mem_LargeLocal::Mem_LargeLocal(&local_58,0x20000,"compressionBlock_t compressorInputBuffer");
   Mem_LargeLocal::Mem_LargeLocal(&local_70,0x20000,"compressionBlock_t compressorOutputBuffer");
   local_80 = local_70.m_ptr;
-  if (param_1 == (CachedContentIOStreamBase *)0x0) {
+  if (fromStream == (CachedContentIOStreamBase *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\cachedcontentcompression.cpp",
                        0x163,ASSERT_TYPE_ASSERT,"(fromStream)","%s");
   }
-  cVar2 = (**(code **)(param_1->_padding_ + 0x18))(param_1,1);
+  cVar2 = (**(code **)(fromStream->_padding_ + 0x18))(fromStream,1);
   if (cVar2 == '\0') {
     pOVar6 = Online_CachedContentStreamer::GetInstance();
-    va("CachedContentCompressor::InflateStream: invalid input stream.\n");
+    ::va("CachedContentCompressor::InflateStream: invalid input stream.\n");
     iVar4 = Dvar_GetInt_Internal_DebugName(DVARINT_onlineSystemDebugAll,"onlineSystemDebugAll");
     if (iVar4 == 0) {
       cVar2 = (**(code **)(pOVar6->_padding_ + 0x80))(pOVar6);
@@ -283,13 +284,13 @@ LAB_140deb2e0:
       Com_Printf(0x19,"%s: %s");
     }
     pOVar7 = Online_ErrorReporting::GetInstancePtr();
-    OVar8 = COMPRESSION_INFLATE_STREAM_FROM;
+    errorCode = COMPRESSION_INFLATE_STREAM_FROM;
   }
   else {
-    cVar2 = (**(code **)(param_2->_padding_ + 0x18))(param_2,2);
+    cVar2 = (**(code **)(toStream->_padding_ + 0x18))(toStream,2);
     if (cVar2 == '\0') {
       pOVar6 = Online_CachedContentStreamer::GetInstance();
-      va("CachedContentCompressor::InflateStream: invalid output stream.\n");
+      ::va("CachedContentCompressor::InflateStream: invalid output stream.\n");
       iVar4 = Dvar_GetInt_Internal_DebugName(DVARINT_onlineSystemDebugAll,"onlineSystemDebugAll");
       if (iVar4 == 0) {
         cVar2 = (**(code **)(pOVar6->_padding_ + 0x80))(pOVar6);
@@ -300,13 +301,13 @@ LAB_140deb35d:
         Com_Printf(0x19,"%s: %s");
       }
       pOVar7 = Online_ErrorReporting::GetInstancePtr();
-      OVar8 = COMPRESSION_INFLATE_STREAM_TO;
+      errorCode = COMPRESSION_INFLATE_STREAM_TO;
     }
     else {
-      cVar2 = (**(code **)(param_1->_padding_ + 0x20))(param_1,local_84);
+      cVar2 = (**(code **)(fromStream->_padding_ + 0x20))(fromStream,local_84);
       if (cVar2 != '\0') {
         pOVar6 = Online_CachedContentStreamer::GetInstance();
-        va("CachedContentCompressor::InflateInit: Initialized inflate.\n");
+        ::va("CachedContentCompressor::InflateInit: Initialized inflate.\n");
         iVar4 = Dvar_GetInt_Internal_DebugName(DVARINT_onlineSystemDebugAll,"onlineSystemDebugAll");
         if (iVar4 == 0) {
           cVar2 = (**(code **)(pOVar6->_padding_ + 0x80))(pOVar6);
@@ -314,7 +315,7 @@ LAB_140deb35d:
         }
         Com_Printf(0x19,"%s: %s");
 LAB_140deb45b:
-        uVar9 = 0;
+        uVar8 = 0;
         (this->m_StateInflate).zalloc = (_func___cdecl_void_ptr_void_ptr_uint_uint *)0x0;
         (this->m_StateInflate).zfree = (_func___cdecl_void_void_ptr_void_ptr *)0x0;
         (this->m_StateInflate).opaque = (void *)0x0;
@@ -330,32 +331,33 @@ LAB_140deb45b:
           Online_ErrorReporting::ReportError(pOVar7,COMPRESSION_INFLATE_INIT,(char *)0x0);
         }
         local_res10[0] = false;
-        _Size = uVar9;
+        _Size = uVar8;
         do {
           uVar5 = (uint)_Size;
           if (uVar5 == 0) {
-            local_res20[0] = (**(code **)param_1->_padding_)(param_1,local_58.m_ptr,0x20000);
+            local_res20[0] = (**(code **)fromStream->_padding_)(fromStream,local_58.m_ptr,0x20000);
           }
           else {
-            if ((uint)uVar9 < uVar5) {
+            if ((uint)uVar8 < uVar5) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\cachedcontentcompression.cpp"
                                  ,0x18c,ASSERT_TYPE_ASSERT,"( prevInputAvail ) >= ( inputAvail )",
                                  "%s >= %s\n\t%i, %i");
             }
             memcpy(local_58.m_ptr,
-                   (uchar *)((longlong)local_58.m_ptr + (ulonglong)((uint)uVar9 - uVar5)),_Size);
-            iVar4 = (**(code **)param_1->_padding_)
-                              (param_1,(uchar *)((longlong)local_58.m_ptr + _Size),0x20000 - uVar5);
+                   (uchar *)((longlong)local_58.m_ptr + (ulonglong)((uint)uVar8 - uVar5)),_Size);
+            iVar4 = (**(code **)fromStream->_padding_)
+                              (fromStream,(uchar *)((longlong)local_58.m_ptr + _Size),
+                               0x20000 - uVar5);
             local_res20[0] = uVar5 + iVar4;
           }
           puVar1 = local_80;
-          uVar9 = (ulonglong)local_res20[0];
+          uVar8 = (ulonglong)local_res20[0];
           local_88 = 0x20000;
           bVar3 = InflateBuffer(this,local_58.m_ptr,local_res20,local_80,&local_88,local_res10);
           if (!bVar3) {
             pOVar6 = Online_CachedContentStreamer::GetInstance();
-            va("CachedContentCompressor::InflateStream:  error while inflating. \n");
+            ::va("CachedContentCompressor::InflateStream:  error while inflating. \n");
             iVar4 = Dvar_GetInt_Internal_DebugName
                               (DVARINT_onlineSystemDebugAll,"onlineSystemDebugAll");
             if (iVar4 == 0) {
@@ -367,13 +369,13 @@ LAB_140deb707:
               Com_Printf(0x19,"%s: %s");
             }
             pOVar7 = Online_ErrorReporting::GetInstancePtr();
-            OVar8 = COMPRESSION_INFLATE_STREAM;
+            errorCode = COMPRESSION_INFLATE_STREAM;
             goto LAB_140deb72e;
           }
-          uVar5 = (**(code **)(param_2->_padding_ + 8))(param_2,puVar1);
+          uVar5 = (**(code **)(toStream->_padding_ + 8))(toStream,puVar1);
           if (uVar5 != local_88) {
             pOVar6 = Online_CachedContentStreamer::GetInstance();
-            va("CachedContentCompressor::InflateStream: failed to write all of output. \n");
+            ::va("CachedContentCompressor::InflateStream: failed to write all of output. \n");
             iVar4 = Dvar_GetInt_Internal_DebugName
                               (DVARINT_onlineSystemDebugAll,"onlineSystemDebugAll");
             if (iVar4 == 0) {
@@ -385,7 +387,7 @@ LAB_140deb6a0:
               Com_Printf(0x19,"%s: %s");
             }
             pOVar7 = Online_ErrorReporting::GetInstancePtr();
-            OVar8 = COMPRESSION_INFLATE_STREAM_WRITE;
+            errorCode = COMPRESSION_INFLATE_STREAM_WRITE;
             goto LAB_140deb72e;
           }
           if (local_res10[0] != false) goto LAB_140deb5e0;
@@ -393,7 +395,7 @@ LAB_140deb6a0:
         } while( true );
       }
       pOVar6 = Online_CachedContentStreamer::GetInstance();
-      va("CachedContentCompressor::InflateStream: failed to get input stream size \n");
+      ::va("CachedContentCompressor::InflateStream: failed to get input stream size \n");
       iVar4 = Dvar_GetInt_Internal_DebugName(DVARINT_onlineSystemDebugAll,"onlineSystemDebugAll");
       if (iVar4 == 0) {
         cVar2 = (**(code **)(pOVar6->_padding_ + 0x80))(pOVar6);
@@ -404,16 +406,16 @@ LAB_140deb3d9:
         Com_Printf(0x19,"%s: %s");
       }
       pOVar7 = Online_ErrorReporting::GetInstancePtr();
-      OVar8 = COMPRESSION_INFLATE_STREAM_FROM_SIZE;
+      errorCode = COMPRESSION_INFLATE_STREAM_FROM_SIZE;
     }
   }
 LAB_140deb72e:
-  Online_ErrorReporting::ReportError(pOVar7,OVar8,(char *)0x0);
+  Online_ErrorReporting::ReportError(pOVar7,errorCode,(char *)0x0);
   bVar3 = false;
   goto LAB_140deb73b;
 LAB_140deb5e0:
   pOVar6 = Online_CachedContentStreamer::GetInstance();
-  va("CachedContentCompressor::InflateEnd: ended inflate.\n");
+  ::va("CachedContentCompressor::InflateEnd: ended inflate.\n");
   iVar4 = Dvar_GetInt_Internal_DebugName(DVARINT_onlineSystemDebugAll,"onlineSystemDebugAll");
   if (iVar4 == 0) {
     cVar2 = (**(code **)(pOVar6->_padding_ + 0x80))(pOVar6);

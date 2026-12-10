@@ -4,21 +4,21 @@
 // global s_delay 148d79af0 HighGlobal long64 (8)
 // global s_delay 148d79af8 HighGlobal long (4)
 
-void __cdecl DB_DelayLoading_DoDelay(long64 param_1,long64 *param_2)
+void __cdecl DB_DelayLoading_DoDelay(long64 msecs,long64 *sum)
 
 {
   bool bVar1;
   longlong lVar2;
   
-  if (param_2 == (long64 *)0x0) {
+  if (sum == (long64 *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_delay_loading.cpp",0x42,
                        ASSERT_TYPE_ASSERT,"(sum)","%s");
   }
-  if (0 < param_1) {
+  if (0 < msecs) {
     lVar2 = 1000;
-    if (param_1 < 0x3e9) {
-      lVar2 = param_1;
+    if (msecs < 0x3e9) {
+      lVar2 = msecs;
     }
     if (0xffffffff < lVar2 + 0x80000000U) {
                     /* WARNING: Subroutine does not return */
@@ -26,14 +26,14 @@ void __cdecl DB_DelayLoading_DoDelay(long64 param_1,long64 *param_2)
                          ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
     }
     Sys_Sleep((int)lVar2);
-    if (((ulonglong)param_2 & 7) != 0) {
+    if (((ulonglong)sum & 7) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h",
                          0x56,ASSERT_TYPE_ASSERT,
                          "( ( IsAligned( addend, sizeof( volatile_int64 ) ) ) )","( addend ) = %p");
     }
     LOCK();
-    *param_2 = *param_2 + lVar2;
+    *sum = *sum + lVar2;
     UNLOCK();
     bVar1 = Sys_IsDatabaseThread();
     if ((bVar1) && (0x6400000 < s_delay.readSize)) {
@@ -61,7 +61,7 @@ void __cdecl DB_DelayLoading_DoDelay(long64 param_1,long64 *param_2)
 /* WARNING: Removing unreachable block (ram,0x00014048a022) */
 /* WARNING: Removing unreachable block (ram,0x000140489fe0) */
 
-void __cdecl DB_DelayLoading_OnWait(ulong64 param_1,ulong64 param_2)
+void __cdecl DB_DelayLoading_OnWait(ulong64 startTime,ulong64 size)
 
 {
   bool bVar1;
@@ -69,28 +69,28 @@ void __cdecl DB_DelayLoading_OnWait(ulong64 param_1,ulong64 param_2)
   int iVar3;
   undefined4 extraout_var;
   longlong lVar4;
-  long64 lVar5;
-  ulonglong uVar6;
-  double dVar7;
+  long64 msecs;
+  ulonglong uVar5;
+  double dVar6;
   
   if (((DVARINT_db_loadDelayReadSpeed != (dvar_t *)0x0) &&
       (iVar3 = Dvar_GetInt_Internal_DebugName(DVARINT_db_loadDelayReadSpeed,"db_loadDelayReadSpeed")
-      , iVar3 != 0)) && (param_2 != 0)) {
-    uVar6 = rdtsc();
-    lVar4 = (CONCAT44(extraout_var,(int)uVar6) | uVar6 & 0xffffffff00000000) - param_1;
-    dVar7 = (double)lVar4;
+      , iVar3 != 0)) && (size != 0)) {
+    uVar5 = rdtsc();
+    lVar4 = (CONCAT44(extraout_var,(int)uVar5) | uVar5 & 0xffffffff00000000) - startTime;
+    dVar6 = (double)lVar4;
     if (lVar4 < 0) {
-      dVar7 = dVar7 + 1.8446744073709552e+19;
+      dVar6 = dVar6 + 1.8446744073709552e+19;
     }
-    dVar7 = dVar7 * msecPerRawTimerTick + 0.5;
-    uVar6 = (ulonglong)dVar7;
-    if ((dVar7 < -9007199254740992.0) || (9007199254740992.0 < dVar7)) {
+    dVar6 = dVar6 * msecPerRawTimerTick + 0.5;
+    uVar5 = (ulonglong)dVar6;
+    if ((dVar6 < -9007199254740992.0) || (9007199254740992.0 < dVar6)) {
       bVar1 = false;
     }
     else {
       bVar1 = true;
     }
-    if ((dVar7 < -9.223372036854776e+18) || (9.223372036854776e+18 < dVar7)) {
+    if ((dVar6 < -9.223372036854776e+18) || (9.223372036854776e+18 < dVar6)) {
       bVar2 = false;
     }
     else {
@@ -101,17 +101,17 @@ void __cdecl DB_DelayLoading_OnWait(ulong64 param_1,ulong64 param_2)
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x1b5,
                          ASSERT_TYPE_ASSERT,"","%s (IntegralType) 0x%jx == (FloatType) %f");
     }
-    if ((longlong)uVar6 < 1) {
-      uVar6 = 1;
+    if ((longlong)uVar5 < 1) {
+      uVar5 = 1;
     }
     LOCK();
-    s_delay.readSize = s_delay.readSize + param_2;
+    s_delay.readSize = s_delay.readSize + size;
     UNLOCK();
     LOCK();
-    s_delay.readTime = s_delay.readTime + uVar6;
+    s_delay.readTime = s_delay.readTime + uVar5;
     UNLOCK();
-    uVar6 = param_2 / uVar6;
-    if (0x7fffffffffffffff < uVar6) {
+    uVar5 = size / uVar5;
+    if (0x7fffffffffffffff < uVar5) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                          ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
@@ -122,16 +122,16 @@ void __cdecl DB_DelayLoading_OnWait(ulong64 param_1,ulong64 param_2)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_delay_loading.cpp",0x6c
                          ,ASSERT_TYPE_ASSERT,"(targetBytesPerMsec > 0)","%s");
     }
-    if ((longlong)iVar3 < (longlong)uVar6) {
-      dVar7 = (double)(longlong)param_2;
-      if ((longlong)param_2 < 0) {
-        dVar7 = dVar7 + 1.8446744073709552e+19;
+    if ((longlong)iVar3 < (longlong)uVar5) {
+      dVar6 = (double)(longlong)size;
+      if ((longlong)size < 0) {
+        dVar6 = dVar6 + 1.8446744073709552e+19;
       }
-      lVar5 = (long64)((dVar7 / (double)(longlong)iVar3 - dVar7 / (double)(longlong)uVar6) + 0.5);
-      if (lVar5 < 1) {
-        lVar5 = 1;
+      msecs = (long64)((dVar6 / (double)(longlong)iVar3 - dVar6 / (double)(longlong)uVar5) + 0.5);
+      if (msecs < 1) {
+        msecs = 1;
       }
-      DB_DelayLoading_DoDelay(lVar5,&s_delay.readDelays);
+      DB_DelayLoading_DoDelay(msecs,&s_delay.readDelays);
     }
   }
   return;

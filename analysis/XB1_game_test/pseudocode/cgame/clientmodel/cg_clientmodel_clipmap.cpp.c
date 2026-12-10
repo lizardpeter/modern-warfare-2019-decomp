@@ -26,42 +26,43 @@
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 
-void __cdecl CG_ClientModel_FindClipmapAnimTrees(int param_1)
+void __cdecl CG_ClientModel_FindClipmapAnimTrees(int animUser)
 
 {
   uint uVar1;
-  scr_string_t sVar2;
-  scrContext_t *psVar3;
-  char *pcVar4;
-  scr_animtree_t sVar5;
-  CM_ClientModel_AnimData *pCVar6;
-  longlong lVar7;
-  ulonglong uVar8;
+  scr_string_t stringValue;
+  scrContext_t *scrContext;
+  char *filename;
+  scr_animtree_t sVar2;
+  CM_ClientModel_AnimData *pCVar3;
+  longlong lVar4;
+  ulonglong uVar5;
   
-  psVar3 = ScriptContext_GetFromAnimUser(param_1);
+  scrContext = ScriptContext_GetFromAnimUser(animUser);
   uVar1 = (cm.mapEnts)->numClientModels;
-  uVar8 = (ulonglong)uVar1;
+  uVar5 = (ulonglong)uVar1;
   if (uVar1 < 0x81) {
     if (uVar1 != 0) {
-      pCVar6 = s_CG_ClientModel_ClipmapAnimData;
-      lVar7 = 0;
+      pCVar3 = s_CG_ClientModel_ClipmapAnimData;
+      lVar4 = 0;
       do {
-        sVar2 = *(scr_string_t *)((longlong)&(cm.mapEnts)->clientModels->animationTreeName + lVar7);
-        if (sVar2 == 0) {
-          sVar5.anims = (XAnim_s *)0x0;
+        stringValue = *(scr_string_t *)
+                       ((longlong)&(cm.mapEnts)->clientModels->animationTreeName + lVar4);
+        if (stringValue == 0) {
+          sVar2.anims = (XAnim_s *)0x0;
         }
         else {
-          pcVar4 = SL_ConvertToString(sVar2);
-          sVar5 = Scr_FindAnimTree(psVar3,pcVar4);
-          if (sVar5.anims == (XAnim_s *)0x0) {
+          filename = SL_ConvertToString(stringValue);
+          sVar2 = Scr_FindAnimTree(scrContext,filename);
+          if (sVar2.anims == (XAnim_s *)0x0) {
             Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x1442e5ab0);
           }
         }
-        pCVar6->anims = sVar5.anims;
-        lVar7 = lVar7 + 0x38;
-        pCVar6 = pCVar6 + 1;
-        uVar8 = uVar8 - 1;
-      } while (uVar8 != 0);
+        pCVar3->anims = sVar2.anims;
+        lVar4 = lVar4 + 0x38;
+        pCVar3 = pCVar3 + 1;
+        uVar5 = uVar5 - 1;
+      } while (uVar5 != 0);
     }
     return;
   }
@@ -116,13 +117,13 @@ void __cdecl CG_ClientModel_FindClipmapAnims(void)
   uint uVar1;
   CM_ClientModel *pCVar2;
   undefined8 *puVar3;
-  char *pcVar4;
-  scr_anim_t_u_0 *psVar5;
-  ulonglong uVar6;
-  longlong lVar7;
+  char *filename;
+  scr_anim_t_u_0 *anim;
+  ulonglong uVar4;
+  longlong lVar5;
   
   uVar1 = (cm.mapEnts)->numClientModels;
-  uVar6 = (ulonglong)uVar1;
+  uVar4 = (ulonglong)uVar1;
   if (0x80 < uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel_clipmap.cpp"
@@ -131,30 +132,31 @@ void __cdecl CG_ClientModel_FindClipmapAnims(void)
                        ,"%s <= %s\n\t%i, %i");
   }
   if (uVar1 != 0) {
-    psVar5 = &s_CG_ClientModel_ClipmapAnimData[0].animIndex.field0_0x0;
-    lVar7 = 0;
+    anim = &s_CG_ClientModel_ClipmapAnimData[0].animIndex.field0_0x0;
+    lVar5 = 0;
     do {
       pCVar2 = (cm.mapEnts)->clientModels;
-      if (*(int *)((longlong)&pCVar2->animationTreeName + lVar7) == 0) {
+      if (*(int *)((longlong)&pCVar2->animationTreeName + lVar5) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel_clipmap.cpp"
                            ,0x51,ASSERT_TYPE_ASSERT,
                            "(clientModel->animationTreeName != ( static_cast< scr_string_t >( 0 ) ))"
                            ,"%s");
       }
-      pcVar4 = SL_ConvertToString(*(scr_string_t *)((longlong)&pCVar2->animationTreeName + lVar7));
-      puVar3 = *(undefined8 **)((longlong)&pCVar2->animation + lVar7);
+      filename = SL_ConvertToString(*(scr_string_t *)((longlong)&pCVar2->animationTreeName + lVar5))
+      ;
+      puVar3 = *(undefined8 **)((longlong)&pCVar2->animation + lVar5);
       if (puVar3 == (undefined8 *)0x0) {
-        Scr_UsingTree(pcVar4,0,0);
-        psVar5->linkPointer = 0;
+        Scr_UsingTree(filename,0,0);
+        anim->linkPointer = 0;
       }
       else {
-        Scr_FindAnim(pcVar4,(char *)*puVar3,(scr_anim_t *)&psVar5->_s_0,0);
+        Scr_FindAnim(filename,(char *)*puVar3,(scr_anim_t *)&anim->_s_0,0);
       }
-      psVar5 = psVar5 + 2;
-      lVar7 = lVar7 + 0x38;
-      uVar6 = uVar6 - 1;
-    } while (uVar6 != 0);
+      anim = anim + 2;
+      lVar5 = lVar5 + 0x38;
+      uVar4 = uVar4 - 1;
+    } while (uVar4 != 0);
   }
   return;
 }
@@ -183,7 +185,7 @@ void __cdecl CG_ClientModel_FindClipmapAnims(void)
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-XAnim_s * __cdecl CG_ClientModel_GetClipmapAnims(uint param_1)
+XAnim_s * __cdecl CG_ClientModel_GetClipmapAnims(uint clientModelIdx)
 
 {
   if (0x80 < (cm.mapEnts)->numClientModels) {
@@ -193,7 +195,7 @@ XAnim_s * __cdecl CG_ClientModel_GetClipmapAnims(uint param_1)
                        "( cm.mapEnts->numClientModels ) <= ( ( sizeof( *array_counter( s_CG_ClientModel_ClipmapAnimData ) ) + 0 ) )"
                        ,"%s <= %s\n\t%i, %i");
   }
-  if ((cm.mapEnts)->numClientModels <= param_1) {
+  if ((cm.mapEnts)->numClientModels <= clientModelIdx) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel_clipmap.cpp"
                        ,0x66,ASSERT_TYPE_ASSERT,
@@ -201,7 +203,7 @@ XAnim_s * __cdecl CG_ClientModel_GetClipmapAnims(uint param_1)
                        "clientModelIdx doesn\'t index cm.mapEnts->numClientModels\n\t%i not in [0, %i)"
                       );
   }
-  return s_CG_ClientModel_ClipmapAnimData[param_1].anims;
+  return s_CG_ClientModel_ClipmapAnimData[clientModelIdx].anims;
 }
 
 
@@ -228,7 +230,7 @@ XAnim_s * __cdecl CG_ClientModel_GetClipmapAnims(uint param_1)
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-scr_anim_t __cdecl CG_ClientModel_GetClipmapAnimIndex(uint param_1)
+scr_anim_t __cdecl CG_ClientModel_GetClipmapAnimIndex(uint clientModelIdx)
 
 {
   if (0x80 < (cm.mapEnts)->numClientModels) {
@@ -238,7 +240,7 @@ scr_anim_t __cdecl CG_ClientModel_GetClipmapAnimIndex(uint param_1)
                        "( cm.mapEnts->numClientModels ) <= ( ( sizeof( *array_counter( s_CG_ClientModel_ClipmapAnimData ) ) + 0 ) )"
                        ,"%s <= %s\n\t%i, %i");
   }
-  if ((cm.mapEnts)->numClientModels <= param_1) {
+  if ((cm.mapEnts)->numClientModels <= clientModelIdx) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel_clipmap.cpp"
                        ,0x6e,ASSERT_TYPE_ASSERT,
@@ -246,6 +248,7 @@ scr_anim_t __cdecl CG_ClientModel_GetClipmapAnimIndex(uint param_1)
                        "clientModelIdx doesn\'t index cm.mapEnts->numClientModels\n\t%i not in [0, %i)"
                       );
   }
-  return (scr_anim_t)s_CG_ClientModel_ClipmapAnimData[param_1].animIndex.field0_0x0.linkPointer;
+  return (scr_anim_t)
+         s_CG_ClientModel_ClipmapAnimData[clientModelIdx].animIndex.field0_0x0.linkPointer;
 }
 

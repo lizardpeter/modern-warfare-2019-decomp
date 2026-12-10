@@ -2,46 +2,46 @@
 
 // 1439E6DF0  reset  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/geometryutilities/mesh/utils/finduniquepositionsutil/hkfinduniquepositionsutil.cpp:15)
 
-void __thiscall hkFindUniquePositionsUtil::reset(hkFindUniquePositionsUtil *this,int param_1)
+void __thiscall hkFindUniquePositionsUtil::reset(hkFindUniquePositionsUtil *this,int sizeEstimate)
 
 {
-  uint uVar1;
-  hkMemoryAllocator *phVar2;
-  uint uVar3;
+  uint numElem;
+  hkMemoryAllocator *phVar1;
+  uint uVar2;
   
   *(undefined4 *)&(this->m_positions).field_0x8 = 0;
-  phVar2 = hkMemHeapAllocator();
-  uVar3 = *(uint *)&(this->m_positions).field_0xc & 0x3fffffff;
-  if ((int)uVar3 < param_1) {
-    uVar3 = uVar3 * 2;
-    if (0x3ffffffe < uVar3) {
-      uVar3 = 0x3ffffffe;
+  phVar1 = hkMemHeapAllocator();
+  uVar2 = *(uint *)&(this->m_positions).field_0xc & 0x3fffffff;
+  if ((int)uVar2 < sizeEstimate) {
+    uVar2 = uVar2 * 2;
+    if (0x3ffffffe < uVar2) {
+      uVar2 = 0x3ffffffe;
     }
-    uVar1 = param_1;
-    if (param_1 < (int)uVar3) {
-      uVar1 = uVar3;
+    numElem = sizeEstimate;
+    if (sizeEstimate < (int)uVar2) {
+      numElem = uVar2;
     }
-    hkArrayUtil::_reserve(phVar2,this,uVar1,0x10);
+    hkArrayUtil::_reserve(phVar1,this,numElem,0x10);
   }
   hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::clear
             ((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_> *)
              &this->m_hashMap);
-  phVar2 = hkMemHeapAllocator();
+  phVar1 = hkMemHeapAllocator();
   hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::reserve
             ((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_> *)
-             &this->m_hashMap,phVar2,param_1);
+             &this->m_hashMap,phVar1,sizeEstimate);
   *(undefined4 *)&(this->m_entries).field_0x8 = 0;
-  phVar2 = hkMemHeapAllocator();
-  uVar3 = *(uint *)&(this->m_entries).field_0xc & 0x3fffffff;
-  if ((int)uVar3 < param_1) {
-    uVar3 = uVar3 * 2;
-    if (0x3ffffffe < uVar3) {
-      uVar3 = 0x3ffffffe;
+  phVar1 = hkMemHeapAllocator();
+  uVar2 = *(uint *)&(this->m_entries).field_0xc & 0x3fffffff;
+  if ((int)uVar2 < sizeEstimate) {
+    uVar2 = uVar2 * 2;
+    if (0x3ffffffe < uVar2) {
+      uVar2 = 0x3ffffffe;
     }
-    if (param_1 < (int)uVar3) {
-      param_1 = uVar3;
+    if (sizeEstimate < (int)uVar2) {
+      sizeEstimate = uVar2;
     }
-    hkArrayUtil::_reserve(phVar2,&this->m_entries,param_1,8);
+    hkArrayUtil::_reserve(phVar1,&this->m_entries,sizeEstimate,8);
   }
   return;
 }
@@ -50,7 +50,7 @@ void __thiscall hkFindUniquePositionsUtil::reset(hkFindUniquePositionsUtil *this
 // 1439E6930  addPosition  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/geometryutilities/mesh/utils/finduniquepositionsutil/hkfinduniquepositionsutil.cpp:37)
 
 int __thiscall
-hkFindUniquePositionsUtil::addPosition(hkFindUniquePositionsUtil *this,hkVector4f *param_1)
+hkFindUniquePositionsUtil::addPosition(hkFindUniquePositionsUtil *this,hkVector4f *pos)
 
 {
   undefined1 *puVar1;
@@ -74,9 +74,9 @@ hkFindUniquePositionsUtil::addPosition(hkFindUniquePositionsUtil *this,hkVector4
   ulonglong local_res10;
   
   uVar17 = (ulonglong)
-           (((param_1->m_quad).m128_u32[1] << 0x10 | (param_1->m_quad).m128_u32[1] >> 0x10) ^
-            ((param_1->m_quad).m128_u32[2] >> 3 | (param_1->m_quad).m128_u32[2] << 0x1d) ^
-           (param_1->m_quad).m128_u32[0]) & 0xfffffffe;
+           (((pos->m_quad).m128_u32[1] << 0x10 | (pos->m_quad).m128_u32[1] >> 0x10) ^
+            ((pos->m_quad).m128_u32[2] >> 3 | (pos->m_quad).m128_u32[2] << 0x1d) ^
+           (pos->m_quad).m128_u32[0]) & 0xfffffffe;
   local_res8 = uVar17;
   pDVar13 = hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::findKey
                       ((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
@@ -89,9 +89,9 @@ hkFindUniquePositionsUtil::addPosition(hkFindUniquePositionsUtil *this,hkVector4
       hkArrayUtil::_reserveMore(phVar14,this,0x10);
       uVar16 = *(uint *)&(this->m_positions).field_0x8;
     }
-    uVar11 = (param_1->m_quad).m128_u64[1];
+    uVar11 = (pos->m_quad).m128_u64[1];
     puVar15 = (ulong64 *)((longlong)(int)uVar16 * 0x10 + *(longlong *)&this->m_positions);
-    *puVar15 = (param_1->m_quad).m128_u64[0];
+    *puVar15 = (pos->m_quad).m128_u64[0];
     puVar15[1] = uVar11;
     puVar1 = &(this->m_positions).field_0x8;
     *(int *)puVar1 = *(int *)puVar1 + 1;
@@ -122,7 +122,7 @@ hkFindUniquePositionsUtil::addPosition(hkFindUniquePositionsUtil *this,hkVector4
     iVar12 = *(int *)(lVar4 + lVar8);
     auVar9 = vcmpps_avx(*(undefined1 (*) [16])
                          (*(longlong *)&this->m_positions + (longlong)iVar12 * 0x10),
-                        (undefined1  [16])param_1->m_quad,0);
+                        (undefined1  [16])pos->m_quad,0);
     auVar10 = vblendps_avx(ZEXT816(0) << 0x20,auVar10,7);
     auVar9 = vpand_avx(auVar9,auVar10);
     lVar2 = lVar4;
@@ -135,9 +135,9 @@ hkFindUniquePositionsUtil::addPosition(hkFindUniquePositionsUtil *this,hkVector4
           hkArrayUtil::_reserveMore(phVar14,this,0x10);
           uVar16 = *(uint *)&(this->m_positions).field_0x8;
         }
-        uVar11 = (param_1->m_quad).m128_u64[1];
+        uVar11 = (pos->m_quad).m128_u64[1];
         puVar15 = (ulong64 *)((longlong)(int)uVar16 * 0x10 + *(longlong *)&this->m_positions);
-        *puVar15 = (param_1->m_quad).m128_u64[0];
+        *puVar15 = (pos->m_quad).m128_u64[0];
         puVar15[1] = uVar11;
         puVar1 = &(this->m_positions).field_0x8;
         *(int *)puVar1 = *(int *)puVar1 + 1;
@@ -160,7 +160,7 @@ hkFindUniquePositionsUtil::addPosition(hkFindUniquePositionsUtil *this,hkVector4
       lVar2 = (longlong)iVar6 * 8;
       auVar9 = vcmpps_avx(*(undefined1 (*) [16])
                            (*(longlong *)&this->m_positions + (longlong)iVar12 * 0x10),
-                          (undefined1  [16])param_1->m_quad,0);
+                          (undefined1  [16])pos->m_quad,0);
     }
   }
   return iVar12;
@@ -170,15 +170,14 @@ hkFindUniquePositionsUtil::addPosition(hkFindUniquePositionsUtil *this,hkVector4
 // 1439E6C10  addPositions  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/geometryutilities/mesh/utils/finduniquepositionsutil/hkfinduniquepositionsutil.cpp:96)
 
 void __thiscall
-hkFindUniquePositionsUtil::addPositions
-          (hkFindUniquePositionsUtil *this,hkVector4f *param_1,int param_2)
+hkFindUniquePositionsUtil::addPositions(hkFindUniquePositionsUtil *this,hkVector4f *pos,int numPos)
 
 {
   hkVector4f *phVar1;
   
-  phVar1 = param_1 + param_2;
-  for (; param_1 != phVar1; param_1 = param_1 + 1) {
-    addPosition(this,param_1);
+  phVar1 = pos + numPos;
+  for (; pos != phVar1; pos = pos + 1) {
+    addPosition(this,pos);
   }
   return;
 }
@@ -187,7 +186,7 @@ hkFindUniquePositionsUtil::addPositions
 // 1439E6C70  findPosition  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/geometryutilities/mesh/utils/finduniquepositionsutil/hkfinduniquepositionsutil.cpp:105)
 
 int __thiscall
-hkFindUniquePositionsUtil::findPosition(hkFindUniquePositionsUtil *this,hkVector4f *param_1)
+hkFindUniquePositionsUtil::findPosition(hkFindUniquePositionsUtil *this,hkVector4f *pos)
 
 {
   int iVar1;
@@ -199,9 +198,9 @@ hkFindUniquePositionsUtil::findPosition(hkFindUniquePositionsUtil *this,hkVector
   ulonglong local_res8;
   
   local_res8 = (ulonglong)
-               (((param_1->m_quad).m128_u32[1] << 0x10 | (param_1->m_quad).m128_u32[1] >> 0x10) ^
-                ((param_1->m_quad).m128_u32[2] >> 3 | (param_1->m_quad).m128_u32[2] << 0x1d) ^
-               (param_1->m_quad).m128_u32[0]) & 0xfffffffe;
+               (((pos->m_quad).m128_u32[1] << 0x10 | (pos->m_quad).m128_u32[1] >> 0x10) ^
+                ((pos->m_quad).m128_u32[2] >> 3 | (pos->m_quad).m128_u32[2] << 0x1d) ^
+               (pos->m_quad).m128_u32[0]) & 0xfffffffe;
   pDVar5 = hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::findKey
                      ((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
                        *)&this->m_hashMap,&local_res8);
@@ -213,7 +212,7 @@ hkFindUniquePositionsUtil::findPosition(hkFindUniquePositionsUtil *this,hkVector
     iVar1 = *(int *)(lVar2 + lVar6 * 8);
     auVar3 = vcmpps_avx(*(undefined1 (*) [16])
                          (*(longlong *)&this->m_positions + (longlong)iVar1 * 0x10),
-                        (undefined1  [16])param_1->m_quad,0);
+                        (undefined1  [16])pos->m_quad,0);
     auVar4 = vblendps_avx(ZEXT816(0) << 0x20,auVar4,7);
     auVar3 = vpand_avx(auVar4,auVar3);
     while( true ) {
@@ -226,7 +225,7 @@ hkFindUniquePositionsUtil::findPosition(hkFindUniquePositionsUtil *this,hkVector
       iVar1 = *(int *)(lVar2 + lVar6 * 8);
       auVar3 = vcmpps_avx(*(undefined1 (*) [16])
                            (*(longlong *)&this->m_positions + (longlong)iVar1 * 0x10),
-                          (undefined1  [16])param_1->m_quad,0);
+                          (undefined1  [16])pos->m_quad,0);
       auVar3 = vpand_avx(auVar4,auVar3);
     }
   }
@@ -236,40 +235,40 @@ hkFindUniquePositionsUtil::findPosition(hkFindUniquePositionsUtil *this,hkVector
 
 // 1439E6DB0  getSizeInBytesFor  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/geometryutilities/mesh/utils/finduniquepositionsutil/hkfinduniquepositionsutil.cpp:136)
 
-int __cdecl hkFindUniquePositionsUtil::getSizeInBytesFor(int param_1)
+int __cdecl hkFindUniquePositionsUtil::getSizeInBytesFor(int N)
 
 {
   int iVar1;
   
   iVar1 = hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
-          getSizeInBytesFor(param_1);
-  return (iVar1 + 0xfU & 0xfffffff0) + (param_1 * 8 + 0xfU & 0xfffffff0) + param_1 * 0x10;
+          getSizeInBytesFor(N);
+  return (iVar1 + 0xfU & 0xfffffff0) + (N * 8 + 0xfU & 0xfffffff0) + N * 0x10;
 }
 
 
 // 1439E6F00  setBuffer  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/geometryutilities/mesh/utils/finduniquepositionsutil/hkfinduniquepositionsutil.cpp:144)
 
 void __thiscall
-hkFindUniquePositionsUtil::setBuffer(hkFindUniquePositionsUtil *this,void *param_1,int param_2)
+hkFindUniquePositionsUtil::setBuffer(hkFindUniquePositionsUtil *this,void *_buffer,int numPoints)
 
 {
-  int iVar1;
+  int sizeInBytes;
   
-  *(void **)&this->m_positions = param_1;
+  *(void **)&this->m_positions = _buffer;
   *(undefined4 *)&(this->m_positions).field_0x8 = 0;
-  *(uint *)&(this->m_positions).field_0xc = param_2 | 0x80000000U;
-  *(longlong *)&this->m_entries = (longlong)(param_2 * 0x10) + (longlong)param_1;
+  *(uint *)&(this->m_positions).field_0xc = numPoints | 0x80000000U;
+  *(longlong *)&this->m_entries = (longlong)(numPoints * 0x10) + (longlong)_buffer;
   *(undefined4 *)&(this->m_entries).field_0x8 = 0;
-  *(uint *)&(this->m_entries).field_0xc = param_2 | 0x80000000U;
+  *(uint *)&(this->m_entries).field_0xc = numPoints | 0x80000000U;
   if (&this->m_hashMap != (hkPointerMap<unsigned_int,int,hkContainerHeapAllocator> *)0x0) {
-    iVar1 = hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
-            getSizeInBytesFor(param_2);
+    sizeInBytes = hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
+                  getSizeInBytesFor(numPoints);
     hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
     hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
               ((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_> *)
                &this->m_hashMap,
-               (void *)((longlong)(int)((param_2 * 8 + 0xfU & 0xfffffff0) + param_2 * 0x10) +
-                       (longlong)param_1),iVar1);
+               (void *)((longlong)(int)((numPoints * 8 + 0xfU & 0xfffffff0) + numPoints * 0x10) +
+                       (longlong)_buffer),sizeInBytes);
   }
   return;
 }

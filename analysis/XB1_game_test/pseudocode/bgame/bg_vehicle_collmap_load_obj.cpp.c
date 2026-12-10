@@ -38,7 +38,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 void __cdecl
 BG_Vehicle_Collmap_ParseVehicleCollmapLookupFromEntityString
-          (MapEnts *param_1,char *param_2,_func___cdecl_void_ptr_ulong64 *param_3)
+          (MapEnts *mapEnts,char *entityString,_func___cdecl_void_ptr_ulong64 *Alloc)
 
 {
   byte bVar1;
@@ -67,18 +67,18 @@ BG_Vehicle_Collmap_ParseVehicleCollmapLookupFromEntityString
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_ab8;
-  if (param_1 == (MapEnts *)0x0) {
+  if (mapEnts == (MapEnts *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_vehicle_collmap_load_obj.cpp"
                        ,0xbe,ASSERT_TYPE_ASSERT,"(mapEnts)","%s");
   }
-  if (param_2 == (char *)0x0) {
+  if (entityString == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_vehicle_collmap_load_obj.cpp"
                        ,0xbf,ASSERT_TYPE_ASSERT,"(entityString)","%s");
   }
   uVar13 = 0;
-  local_a68[0] = param_2;
+  local_a68[0] = entityString;
   pcVar8 = Com_Parse(local_a68);
   while ((local_a68[0] != (char *)0x0 && (*pcVar8 == '{'))) {
     pcVar8 = Com_Parse(local_a68);
@@ -117,16 +117,16 @@ LAB_14032891f:
     }
     pcVar8 = Com_Parse(local_a68);
   }
-  param_1->numCollmaps = (uint)uVar13;
+  mapEnts->numCollmaps = (uint)uVar13;
   if ((uint)uVar13 == 0) {
     return;
   }
-  pCVar9 = (*param_3)(uVar13 << 4);
-  param_1->collmapLookups = pCVar9;
+  pCVar9 = (*Alloc)(uVar13 << 4);
+  mapEnts->collmapLookups = pCVar9;
   uVar13 = 0;
   uVar5 = 0;
   iVar6 = 0;
-  local_a68[0] = param_2;
+  local_a68[0] = entityString;
   memset(local_a58,0,0x200);
   local_858 = -1;
   pcVar8 = Com_Parse(local_a68);
@@ -182,7 +182,7 @@ LAB_1403289d5:
     goto LAB_140328cee;
   }
 LAB_140328d0d:
-  if (uVar5 == param_1->numCollmaps) {
+  if (uVar5 == mapEnts->numCollmaps) {
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -247,14 +247,14 @@ LAB_140328a86:
   goto LAB_1403289d5;
 LAB_140328a9c:
   if (bVar4) {
-    if (param_1->numCollmaps <= uVar5) {
+    if (mapEnts->numCollmaps <= uVar5) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_vehicle_collmap_load_obj.cpp"
                          ,0x110,ASSERT_TYPE_ASSERT,
                          "(unsigned)( collMapCount ) < (unsigned)( mapEnts->numCollmaps )",
                          "collMapCount doesn\'t index mapEnts->numCollmaps\n\t%i not in [0, %i)");
     }
-    pCVar9 = param_1->collmapLookups + uVar13;
+    pCVar9 = mapEnts->collmapLookups + uVar13;
     if (pCVar9 == (CollMapLookupEntry *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_vehicle_collmap_load_obj.cpp"
@@ -276,7 +276,7 @@ LAB_140328a9c:
         lVar15 = lVar14;
         lVar14 = lVar15 + 1;
       } while (local_a58[lVar15 + 1] != '\0');
-      pcVar10 = (*param_3)(lVar15 + 2);
+      pcVar10 = (*Alloc)(lVar15 + 2);
       pCVar9->targetName = pcVar10;
       pcVar8 = local_a58;
       do {
@@ -306,10 +306,10 @@ LAB_140328cee:
 
 // 140328740  Core_strcpy<1024>  (<external>/workspace/iw8/shared/codware/core/core_string.h:324)
 
-void __cdecl Core_strcpy<1024>(char (*param_1) [1024],char *param_2)
+void __cdecl Core_strcpy<1024>(char (*dest) [1024],char *src)
 
 {
-  Core_strcpy(*param_1,0x400,param_2);
+  Core_strcpy(*dest,0x400,src);
   return;
 }
 

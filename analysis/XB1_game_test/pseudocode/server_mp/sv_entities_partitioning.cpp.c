@@ -50,7 +50,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-void __cdecl SV_EntitiesPartitioning_Init(char *param_1,HunkUser *param_2)
+void __cdecl SV_EntitiesPartitioning_Init(char *mapName,HunkUser *hunkUser)
 
 {
   longlong lVar1;
@@ -64,7 +64,7 @@ void __cdecl SV_EntitiesPartitioning_Init(char *param_1,HunkUser *param_2)
   local_30.worldMax = (vec2_t)cm.broadphaseMax._0_8_;
   s_numDirtyEntities = 0;
   local_30.populationMax = 0x800;
-  DenseGrid::Init(&s_entitiesGrid,&local_30,false,param_2);
+  DenseGrid::Init(&s_entitiesGrid,&local_30,false,hunkUser);
   s_newEntityCount = 0;
   s_entitiesPartitioningInitialized = true;
   puVar2 = s_entitiesCellIndex;
@@ -118,12 +118,12 @@ bool __cdecl SV_EntitiesPartitioning_ShouldUpdatePositionDirtyFlag(void)
 // 141474380  SV_EntitiesPartitioning_AddEntity  (server_mp/sv_entities_partitioning.cpp:112)
 // global s_newEntityCount 14d6225d4 HighGlobal uint (4)
 
-void __cdecl SV_EntitiesPartitioning_AddEntity(short param_1)
+void __cdecl SV_EntitiesPartitioning_AddEntity(short entityNum)
 
 {
   bool bVar1;
   
-  if (param_1 == 0x7ff) {
+  if (entityNum == 0x7ff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_entities_partitioning.cpp"
                        ,0x71,ASSERT_TYPE_ASSERT,"( entityNum != ENTITYNUM_NONE )","%s");
@@ -131,7 +131,7 @@ void __cdecl SV_EntitiesPartitioning_AddEntity(short param_1)
   bVar1 = SV_EntitiesLoD_UseDynamicLoD();
   if (bVar1) {
     if (s_newEntityCount < 0x800) {
-      s_newEntityList[s_newEntityCount] = param_1;
+      s_newEntityList[s_newEntityCount] = entityNum;
       s_newEntityCount = s_newEntityCount + 1;
       return;
     }
@@ -163,7 +163,7 @@ void __cdecl SV_EntitiesPartitioning_AddEntity(short param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl SV_EntitiesPartitioning_AddEntityToGrid(short param_1)
+void __cdecl SV_EntitiesPartitioning_AddEntityToGrid(short entityNum)
 
 {
   bool bVar1;
@@ -175,7 +175,7 @@ void __cdecl SV_EntitiesPartitioning_AddEntityToGrid(short param_1)
   ulonglong local_10;
   
   local_10 = __security_cookie ^ (ulonglong)auStackY_68;
-  if (param_1 == 0x7ff) {
+  if (entityNum == 0x7ff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_entities_partitioning.cpp"
                        ,0x86,ASSERT_TYPE_ASSERT,"( entityNum != ENTITYNUM_NONE )","%s");
@@ -187,16 +187,16 @@ void __cdecl SV_EntitiesPartitioning_AddEntityToGrid(short param_1)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_entities_partitioning.cpp"
                          ,0x8a,ASSERT_TYPE_ASSERT,"( s_entitiesPartitioningInitialized )","%s");
     }
-    pgVar3 = SV_GentityNum((int)param_1);
+    pgVar3 = SV_GentityNum((int)entityNum);
     Trajectory_GetTrBase(&(pgVar3->s).lerp.pos,&local_20);
-    uVar2 = DenseGrid::Insert(&s_entitiesGrid,(int)param_1,&local_28);
+    uVar2 = DenseGrid::Insert(&s_entitiesGrid,(int)entityNum,&local_28);
     if (uVar2 == 0xffff) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_entities_partitioning.cpp"
                          ,0x92,ASSERT_TYPE_ASSERT,"(cellIndex != DenseGrid::INVALID_CELL_INDEX)",
                          "%s\n\tFailed to add entity %d to the grid\n");
     }
-    s_entitiesCellIndex[param_1] = uVar2;
+    s_entitiesCellIndex[entityNum] = uVar2;
   }
   return;
 }
@@ -276,7 +276,7 @@ void __cdecl SV_EntitiesPartitioning_ProcessNewEntityQueue(void)
 // global s_entitiesPartitioningInitialized 14d6215c8 HighGlobal bool (1)
 // global s_newEntityCount 14d6225d4 HighGlobal uint (4)
 
-void __cdecl SV_EntitiesPartitioning_RemoveEntity(short param_1)
+void __cdecl SV_EntitiesPartitioning_RemoveEntity(short entityNum)
 
 {
   bool bVar1;
@@ -284,7 +284,7 @@ void __cdecl SV_EntitiesPartitioning_RemoveEntity(short param_1)
   ulonglong uVar3;
   ulonglong uVar4;
   
-  if (param_1 == 0x7ff) {
+  if (entityNum == 0x7ff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_entities_partitioning.cpp"
                        ,0xb8,ASSERT_TYPE_ASSERT,"( entityNum != ENTITYNUM_NONE )","%s");
@@ -296,15 +296,15 @@ void __cdecl SV_EntitiesPartitioning_RemoveEntity(short param_1)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_entities_partitioning.cpp"
                          ,0xbc,ASSERT_TYPE_ASSERT,"( s_entitiesPartitioningInitialized )","%s");
     }
-    if (s_entitiesCellIndex[param_1] != 0xffff) {
-      DenseGrid::Remove(&s_entitiesGrid,(int)param_1,s_entitiesCellIndex[param_1]);
-      s_entitiesCellIndex[param_1] = 0xffff;
+    if (s_entitiesCellIndex[entityNum] != 0xffff) {
+      DenseGrid::Remove(&s_entitiesGrid,(int)entityNum,s_entitiesCellIndex[entityNum]);
+      s_entitiesCellIndex[entityNum] = 0xffff;
     }
     uVar4 = (ulonglong)s_newEntityCount;
     uVar3 = 0;
     if (s_newEntityCount != 0) {
       do {
-        if (s_newEntityList[uVar3] == param_1) {
+        if (s_newEntityList[uVar3] == entityNum) {
           s_newEntityCount = (int)uVar4 - 1;
           uVar4 = (ulonglong)s_newEntityCount;
           s_newEntityList[uVar3] = s_newEntityList[uVar4];
@@ -322,20 +322,20 @@ void __cdecl SV_EntitiesPartitioning_RemoveEntity(short param_1)
 // global s_entitiesPartitioningInitialized 14d6215c8 HighGlobal bool (1)
 // global s_numDirtyEntities 14d6225d0 HighGlobal uint (4)
 
-void __cdecl SV_EntitiesPartitioning_SetDirtyFlag(short param_1)
+void __cdecl SV_EntitiesPartitioning_SetDirtyFlag(short entityNum)
 
 {
   bool bVar1;
   ulonglong uVar2;
-  int iVar3;
-  char *pcVar4;
+  int line;
+  char *expr;
   
   bVar1 = Sys_IsServerThread();
   if (bVar1) {
     bVar1 = SV_EntitiesLoD_UseDynamicLoD();
     if (bVar1) {
       if (s_entitiesPartitioningInitialized != false) {
-        if (param_1 == 0x7ff) {
+        if (entityNum == 0x7ff) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_entities_partitioning.cpp"
                              ,0xd2,ASSERT_TYPE_ASSERT,"( entityNum != ENTITYNUM_NONE )","%s");
@@ -354,9 +354,9 @@ void __cdecl SV_EntitiesPartitioning_SetDirtyFlag(short param_1)
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_entities_partitioning.cpp"
                              ,0xd4,ASSERT_TYPE_ASSERT,"( s_entitiesPartitioningInitialized )","%s");
         }
-        if (s_entitiesCellIndex[param_1] == 0xffff) {
-          SV_EntitiesPartitioning_AddEntityToGrid(param_1);
-          if (s_entitiesCellIndex[param_1] == 0xffff) {
+        if (s_entitiesCellIndex[entityNum] == 0xffff) {
+          SV_EntitiesPartitioning_AddEntityToGrid(entityNum);
+          if (s_entitiesCellIndex[entityNum] == 0xffff) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_entities_partitioning.cpp"
                                ,0xdb,ASSERT_TYPE_ASSERT,
@@ -366,20 +366,20 @@ void __cdecl SV_EntitiesPartitioning_SetDirtyFlag(short param_1)
         }
         uVar2 = (ulonglong)s_numDirtyEntities;
         s_numDirtyEntities = s_numDirtyEntities + 1;
-        s_dirtyEntities[uVar2] = param_1;
+        s_dirtyEntities[uVar2] = entityNum;
         return;
       }
-      pcVar4 = "( s_entitiesPartitioningInitialized )";
-      iVar3 = 0x6a;
+      expr = "( s_entitiesPartitioningInitialized )";
+      line = 0x6a;
       goto LAB_14147505c;
     }
   }
-  iVar3 = 0xd1;
-  pcVar4 = "( SV_EntitiesPartitioning_ShouldUpdatePositionDirtyFlag() )";
+  line = 0xd1;
+  expr = "( SV_EntitiesPartitioning_ShouldUpdatePositionDirtyFlag() )";
 LAB_14147505c:
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_entities_partitioning.cpp"
-                     ,iVar3,ASSERT_TYPE_ASSERT,pcVar4,"%s");
+                     ,line,ASSERT_TYPE_ASSERT,expr,"%s");
 }
 
 
@@ -474,7 +474,7 @@ void __cdecl SV_EntitiesPartitioning_UpdateDirtyEntities(void)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-uint __cdecl SV_EntitiesPartitioning_GetNearbyEntities(short param_1,short *param_2)
+uint __cdecl SV_EntitiesPartitioning_GetNearbyEntities(short baseEntityNum,short *nearbyEntities)
 
 {
   dvar_t *pdVar1;
@@ -508,7 +508,7 @@ uint __cdecl SV_EntitiesPartitioning_GetNearbyEntities(short param_1,short *para
                        ,0x10c,ASSERT_TYPE_ASSERT,"( s_entitiesPartitioningInitialized )","%s");
   }
   uVar8 = 0;
-  pgVar5 = SV_GentityNum((int)param_1);
+  pgVar5 = SV_GentityNum((int)baseEntityNum);
   Trajectory_GetTrBase(&(pgVar5->s).lerp.pos,&local_e8);
   pdVar1 = DVARFLT_sv_entitiesPartitioningNearbyRangeX;
   if (DVARFLT_sv_entitiesPartitioningNearbyRangeX == (dvar_t *)0x0) {
@@ -554,7 +554,7 @@ uint __cdecl SV_EntitiesPartitioning_GetNearbyEntities(short param_1,short *para
                                      0x181,ASSERT_TYPE_ASSERT,"",
                                      "%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
                 }
-                param_2[uVar8] = (short)uVar4;
+                nearbyEntities[uVar8] = (short)uVar4;
                 puVar7 = puVar7 + 1;
                 uVar8 = (ulonglong)((uint)uVar8 + 1);
                 uVar6 = uVar6 - 1;

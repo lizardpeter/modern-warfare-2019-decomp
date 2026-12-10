@@ -6,20 +6,20 @@ void __thiscall bfx::KDTreeData::EndianSwap(KDTreeData *this)
 
 {
   uint uVar1;
+  char *val;
   char *pcVar2;
-  char *pcVar3;
   
   EndianSwapBox(&this->m_bbox);
   EndianSwapLong(&this->m_size);
   uVar1 = this->m_size;
-  pcVar3 = &this->m_treeBase;
-  while (pcVar2 = pcVar3, pcVar2 < &this->m_treeBase + uVar1) {
-    EndianSwapLong((uint *)pcVar2);
-    pcVar3 = pcVar2 + 4;
-    if (-1 < (int)*(float *)pcVar2) {
-      EndianSwapFloat((float *)(pcVar2 + 4));
-      EndianSwapFloat((float *)(pcVar2 + 8));
-      pcVar3 = pcVar2 + 0xc;
+  pcVar2 = &this->m_treeBase;
+  while (val = pcVar2, val < &this->m_treeBase + uVar1) {
+    EndianSwapLong((uint *)val);
+    pcVar2 = val + 4;
+    if (-1 < (int)*(float *)val) {
+      EndianSwapFloat((float *)(val + 4));
+      EndianSwapFloat((float *)(val + 8));
+      pcVar2 = val + 0xc;
     }
   }
   return;
@@ -28,22 +28,23 @@ void __thiscall bfx::KDTreeData::EndianSwap(KDTreeData *this)
 
 // 1438C4B00  KDTree  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxkdtree.cpp:58)
 
-KDTree * __thiscall bfx::KDTree::KDTree(KDTree *this,char *param_1,bool param_2,Matrix *param_3)
+KDTree * __thiscall
+bfx::KDTree::KDTree(KDTree *this,char *pKDTreeData,bool freeDataInDtor,Matrix *localToWorld)
 
 {
   Matrix local_48;
   
-  this->m_pKDTreeData = (KDTreeData *)param_1;
-  this->m_pRoot = (KDNode *)(param_1 + 0x1c);
-  this->m_freeDataInDtor = param_2;
-  local_48.m_data._0_8_ = *(undefined8 *)param_3->m_data;
-  local_48.m_data._8_8_ = *(undefined8 *)(param_3->m_data + 2);
-  local_48.m_data._16_8_ = *(undefined8 *)(param_3->m_data + 4);
-  local_48.m_data._24_8_ = *(undefined8 *)(param_3->m_data + 6);
-  local_48.m_data._32_8_ = *(undefined8 *)(param_3->m_data + 8);
-  local_48.m_data._40_8_ = *(undefined8 *)(param_3->m_data + 10);
-  local_48.m_data._48_8_ = *(undefined8 *)(param_3->m_data + 0xc);
-  local_48.m_data._56_8_ = *(undefined8 *)(param_3->m_data + 0xe);
+  this->m_pKDTreeData = (KDTreeData *)pKDTreeData;
+  this->m_pRoot = (KDNode *)(pKDTreeData + 0x1c);
+  this->m_freeDataInDtor = freeDataInDtor;
+  local_48.m_data._0_8_ = *(undefined8 *)localToWorld->m_data;
+  local_48.m_data._8_8_ = *(undefined8 *)(localToWorld->m_data + 2);
+  local_48.m_data._16_8_ = *(undefined8 *)(localToWorld->m_data + 4);
+  local_48.m_data._24_8_ = *(undefined8 *)(localToWorld->m_data + 6);
+  local_48.m_data._32_8_ = *(undefined8 *)(localToWorld->m_data + 8);
+  local_48.m_data._40_8_ = *(undefined8 *)(localToWorld->m_data + 10);
+  local_48.m_data._48_8_ = *(undefined8 *)(localToWorld->m_data + 0xc);
+  local_48.m_data._56_8_ = *(undefined8 *)(localToWorld->m_data + 0xe);
   Matrix::OrthoInvert(&local_48);
   *(undefined8 *)(this->m_worldToLocal).m_data = local_48.m_data._0_8_;
   *(undefined8 *)((this->m_worldToLocal).m_data + 2) = local_48.m_data._8_8_;
@@ -85,22 +86,23 @@ void __cdecl bfx::_dynamic_initializer_for__COLORIZE_TABLE__(void)
 
 // 1438C8330  Init  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxkdtree.cpp:65)
 
-void __thiscall bfx::KDTree::Init(KDTree *this,char *param_1,bool param_2,Matrix *param_3)
+void __thiscall
+bfx::KDTree::Init(KDTree *this,char *pKDTreeData,bool freeDataInDtor,Matrix *localToWorld)
 
 {
   Matrix local_48;
   
-  this->m_pKDTreeData = (KDTreeData *)param_1;
-  this->m_pRoot = (KDNode *)(param_1 + 0x1c);
-  this->m_freeDataInDtor = param_2;
-  local_48.m_data._0_8_ = *(undefined8 *)param_3->m_data;
-  local_48.m_data._8_8_ = *(undefined8 *)(param_3->m_data + 2);
-  local_48.m_data._16_8_ = *(undefined8 *)(param_3->m_data + 4);
-  local_48.m_data._24_8_ = *(undefined8 *)(param_3->m_data + 6);
-  local_48.m_data._32_8_ = *(undefined8 *)(param_3->m_data + 8);
-  local_48.m_data._40_8_ = *(undefined8 *)(param_3->m_data + 10);
-  local_48.m_data._48_8_ = *(undefined8 *)(param_3->m_data + 0xc);
-  local_48.m_data._56_8_ = *(undefined8 *)(param_3->m_data + 0xe);
+  this->m_pKDTreeData = (KDTreeData *)pKDTreeData;
+  this->m_pRoot = (KDNode *)(pKDTreeData + 0x1c);
+  this->m_freeDataInDtor = freeDataInDtor;
+  local_48.m_data._0_8_ = *(undefined8 *)localToWorld->m_data;
+  local_48.m_data._8_8_ = *(undefined8 *)(localToWorld->m_data + 2);
+  local_48.m_data._16_8_ = *(undefined8 *)(localToWorld->m_data + 4);
+  local_48.m_data._24_8_ = *(undefined8 *)(localToWorld->m_data + 6);
+  local_48.m_data._32_8_ = *(undefined8 *)(localToWorld->m_data + 8);
+  local_48.m_data._40_8_ = *(undefined8 *)(localToWorld->m_data + 10);
+  local_48.m_data._48_8_ = *(undefined8 *)(localToWorld->m_data + 0xc);
+  local_48.m_data._56_8_ = *(undefined8 *)(localToWorld->m_data + 0xe);
   Matrix::OrthoInvert(&local_48);
   *(undefined8 *)(this->m_worldToLocal).m_data = local_48.m_data._0_8_;
   *(undefined8 *)((this->m_worldToLocal).m_data + 2) = local_48.m_data._8_8_;
@@ -119,7 +121,7 @@ void __thiscall bfx::KDTree::Init(KDTree *this,char *param_1,bool param_2,Matrix
 
 BinaryHeap<bfx::DynKDNode_*,float> * __thiscall
 bfx::BinaryHeap<bfx::DynKDNode_*,float>::BinaryHeap<bfx::DynKDNode_*,float>
-          (BinaryHeap<bfx::DynKDNode_*,float> *this,int param_1)
+          (BinaryHeap<bfx::DynKDNode_*,float> *this,int initialHeapSize)
 
 {
   int *piVar1;
@@ -135,12 +137,12 @@ bfx::BinaryHeap<bfx::DynKDNode_*,float>::BinaryHeap<bfx::DynKDNode_*,float>
   (this->m_data).m_size = 0;
   (this->m_data).m_cap = 0;
   (this->m_data).m_flags = bVar3;
-  if (param_1 < 1) {
+  if (initialHeapSize < 1) {
 LAB_1438c4213:
     iVar5 = 1;
   }
   else {
-    Array<bfx::BinaryHeap<bfx::DynKDNode_*,float>::Node>::expand_cap(&this->m_data,param_1);
+    Array<bfx::BinaryHeap<bfx::DynKDNode_*,float>::Node>::expand_cap(&this->m_data,initialHeapSize);
     iVar2 = (this->m_data).m_size;
     iVar5 = (this->m_data).m_cap;
     if (iVar5 != iVar2) goto LAB_1438c4224;
@@ -192,7 +194,7 @@ void __thiscall bfx::KDTree::~KDTree(KDTree *this)
 
 uint __thiscall
 bfx::BinaryHeap<bfx::DynKDNode_*,float>::GetSmallerChild
-          (BinaryHeap<bfx::DynKDNode_*,float> *this,uint param_1)
+          (BinaryHeap<bfx::DynKDNode_*,float> *this,uint parent)
 
 {
   uint uVar1;
@@ -200,7 +202,7 @@ bfx::BinaryHeap<bfx::DynKDNode_*,float>::GetSmallerChild
   uint uVar3;
   uint uVar4;
   
-  uVar3 = param_1 * 2;
+  uVar3 = parent * 2;
   uVar1 = (this->m_data).m_size;
   if (uVar3 < uVar1) {
     uVar4 = uVar3;
@@ -240,7 +242,7 @@ Box * __thiscall bfx::KDTree::CalcBBox(KDTree *this,Box *__return_storage_ptr__)
 
 void __thiscall
 bfx::BinaryHeap<bfx::DynKDNode_*,float>::BubbleUp
-          (BinaryHeap<bfx::DynKDNode_*,float> *this,uint param_1)
+          (BinaryHeap<bfx::DynKDNode_*,float> *this,uint child)
 
 {
   Node *pNVar1;
@@ -254,20 +256,20 @@ bfx::BinaryHeap<bfx::DynKDNode_*,float>::BubbleUp
   undefined4 uVar9;
   
   while( true ) {
-    uVar5 = param_1 >> 1;
+    uVar5 = child >> 1;
     if (uVar5 == 0) {
       return;
     }
     pNVar3 = (this->m_data).m_data;
-    if (pNVar3[uVar5].m_priority <= pNVar3[(int)param_1].m_priority) break;
+    if (pNVar3[uVar5].m_priority <= pNVar3[(int)child].m_priority) break;
     pNVar1 = pNVar3 + uVar5;
     fVar6 = pNVar1->m_priority;
     uVar7 = *(undefined4 *)&pNVar1->field_0xc;
-    pNVar2 = pNVar3 + (int)param_1;
+    pNVar2 = pNVar3 + (int)child;
     pDVar4 = pNVar2->m_elem;
     fVar8 = pNVar2->m_priority;
     uVar9 = *(undefined4 *)&pNVar2->field_0xc;
-    pNVar2 = pNVar3 + (int)param_1;
+    pNVar2 = pNVar3 + (int)child;
     pNVar2->m_elem = pNVar1->m_elem;
     pNVar2->m_priority = fVar6;
     *(undefined4 *)&pNVar2->field_0xc = uVar7;
@@ -275,7 +277,7 @@ bfx::BinaryHeap<bfx::DynKDNode_*,float>::BubbleUp
     pNVar3->m_elem = pDVar4;
     pNVar3->m_priority = fVar8;
     *(undefined4 *)&pNVar3->field_0xc = uVar9;
-    param_1 = uVar5;
+    child = uVar5;
   }
   return;
 }
@@ -286,7 +288,7 @@ bfx::BinaryHeap<bfx::DynKDNode_*,float>::BubbleUp
 
 void __thiscall
 bfx::KDTree::GetPrimsWithinDist
-          (KDTree *this,Vec3 *param_1,float param_2,Array<unsigned_int> *param_3)
+          (KDTree *this,Vec3 *posWCoord,float dist,Array<unsigned_int> *primsWithinDist)
 
 {
   KDNode **ppKVar1;
@@ -297,12 +299,12 @@ bfx::KDTree::GetPrimsWithinDist
   int iVar5;
   uint uVar6;
   int iVar7;
-  KDNode **ppKVar8;
-  float fVar9;
+  KDNode **ptr;
+  float fVar8;
   Vec3 local_58;
   Array<bfx::KDNode_*> local_48 [2];
   
-  Matrix::operator*(&this->m_worldToLocal,&local_58,param_1);
+  Matrix::operator*(&this->m_worldToLocal,&local_58,posWCoord);
   pKVar3 = this->m_pRoot;
   local_48[0].m_flags = 2;
   local_48[0].m_data = (KDNode **)0x0;
@@ -313,54 +315,54 @@ bfx::KDTree::GetPrimsWithinDist
     local_48[0].m_data[local_48[0].m_size] = pKVar3;
   }
   iVar5 = local_48[0].m_size + 1;
-  ppKVar8 = local_48[0].m_data;
+  ptr = local_48[0].m_data;
   iVar7 = local_48[0].m_cap;
   while (iVar5 != 0) {
     iVar5 = iVar5 + -1;
     local_48[0].m_size = iVar5;
-    pKVar3 = ppKVar8[iVar5];
+    pKVar3 = ptr[iVar5];
     uVar6 = pKVar3->m_data;
     if ((int)uVar6 < 0) {
-      iVar4 = param_3->m_size;
-      iVar2 = param_3->m_cap;
+      iVar4 = primsWithinDist->m_size;
+      iVar2 = primsWithinDist->m_cap;
       if (iVar2 == iVar4) {
         iVar4 = iVar2 * 2;
         if (iVar2 == 0) {
           iVar4 = 1;
         }
-        Array<unsigned_int>::expand_cap(param_3,iVar4);
-        iVar4 = param_3->m_size;
+        Array<unsigned_int>::expand_cap(primsWithinDist,iVar4);
+        iVar4 = primsWithinDist->m_size;
       }
-      if (param_3->m_data + iVar4 != (uint *)0x0) {
-        param_3->m_data[iVar4] = uVar6 & 0x7fffffff;
+      if (primsWithinDist->m_data + iVar4 != (uint *)0x0) {
+        primsWithinDist->m_data[iVar4] = uVar6 & 0x7fffffff;
       }
-      param_3->m_size = param_3->m_size + 1;
+      primsWithinDist->m_size = primsWithinDist->m_size + 1;
     }
     else {
       uVar6 = uVar6 >> 0x1c & 7;
-      fVar9 = (&local_58.m_x)[uVar6];
-      if (fVar9 - pKVar3->m_dLeft < param_2) {
+      fVar8 = (&local_58.m_x)[uVar6];
+      if (fVar8 - pKVar3->m_dLeft < dist) {
         if (iVar7 == iVar5) {
           iVar5 = iVar7 * 2;
           if (iVar7 == 0) {
             iVar5 = 1;
           }
           Array<bfx::KDNode_*>::expand_cap(local_48,iVar5);
-          ppKVar8 = local_48[0].m_data;
+          ptr = local_48[0].m_data;
           iVar7 = local_48[0].m_cap;
           iVar5 = local_48[0].m_size;
           if (local_48[0].m_data + local_48[0].m_size != (KDNode **)0x0) {
             local_48[0].m_data[local_48[0].m_size] = pKVar3 + 1;
           }
         }
-        else if (ppKVar8 + iVar5 != (KDNode **)0x0) {
-          ppKVar8[iVar5] = pKVar3 + 1;
+        else if (ptr + iVar5 != (KDNode **)0x0) {
+          ptr[iVar5] = pKVar3 + 1;
         }
-        fVar9 = (&local_58.m_x)[uVar6];
+        fVar8 = (&local_58.m_x)[uVar6];
         iVar5 = iVar5 + 1;
       }
       local_48[0].m_size = iVar5;
-      if (pKVar3->m_dRight - fVar9 < param_2) {
+      if (pKVar3->m_dRight - fVar8 < dist) {
         uVar6 = pKVar3->m_data;
         if (iVar7 == iVar5) {
           iVar5 = iVar7 * 2;
@@ -369,11 +371,11 @@ bfx::KDTree::GetPrimsWithinDist
           }
           Array<bfx::KDNode_*>::expand_cap(local_48,iVar5);
           ppKVar1 = local_48[0].m_data + local_48[0].m_size;
-          ppKVar8 = local_48[0].m_data;
+          ptr = local_48[0].m_data;
           iVar7 = local_48[0].m_cap;
         }
         else {
-          ppKVar1 = ppKVar8 + iVar5;
+          ppKVar1 = ptr + iVar5;
         }
         if (ppKVar1 != (KDNode **)0x0) {
           *ppKVar1 = (KDNode *)((longlong)&pKVar3->m_data + (ulonglong)(uVar6 & 0xfffffff));
@@ -382,13 +384,13 @@ bfx::KDTree::GetPrimsWithinDist
       }
     }
   }
-  if ((ppKVar8 != (KDNode **)0x0) && ((local_48[0].m_flags >> 8 & 1) == 0)) {
+  if ((ptr != (KDNode **)0x0) && ((local_48[0].m_flags >> 8 & 1) == 0)) {
     this_00 = g_pCurInstance->m_pMemoryManager;
     if (this_00->m_debugFlags == 0) {
       (**(code **)((longlong)*this_00->m_pCustomAllocator + 0x10))();
       return;
     }
-    MemoryManager::Free(this_00,ppKVar8);
+    MemoryManager::Free(this_00,ptr);
   }
   return;
 }
@@ -398,7 +400,7 @@ bfx::KDTree::GetPrimsWithinDist
 
 void __thiscall
 bfx::BinaryHeap<bfx::DynKDNode_*,float>::BubbleDown
-          (BinaryHeap<bfx::DynKDNode_*,float> *this,uint param_1)
+          (BinaryHeap<bfx::DynKDNode_*,float> *this,uint parent)
 
 {
   Node *pNVar1;
@@ -416,7 +418,7 @@ bfx::BinaryHeap<bfx::DynKDNode_*,float>::BubbleDown
   
   while( true ) {
     uVar3 = (this->m_data).m_size;
-    uVar5 = param_1 * 2;
+    uVar5 = parent * 2;
     uVar12 = uVar5 + 1;
     if (uVar3 <= uVar5) {
       return;
@@ -429,17 +431,17 @@ bfx::BinaryHeap<bfx::DynKDNode_*,float>::BubbleDown
     }
     if (uVar11 == 0xffffffff) break;
     pNVar4 = (this->m_data).m_data;
-    if (pNVar4[(int)param_1].m_priority < pNVar4[(int)uVar11].m_priority) {
+    if (pNVar4[(int)parent].m_priority < pNVar4[(int)uVar11].m_priority) {
       return;
     }
     pNVar1 = pNVar4 + (int)uVar11;
     fVar7 = pNVar1->m_priority;
     uVar8 = *(undefined4 *)&pNVar1->field_0xc;
-    pNVar2 = pNVar4 + (int)param_1;
+    pNVar2 = pNVar4 + (int)parent;
     pDVar6 = pNVar2->m_elem;
     fVar9 = pNVar2->m_priority;
     uVar10 = *(undefined4 *)&pNVar2->field_0xc;
-    pNVar2 = pNVar4 + (int)param_1;
+    pNVar2 = pNVar4 + (int)parent;
     pNVar2->m_elem = pNVar1->m_elem;
     pNVar2->m_priority = fVar7;
     *(undefined4 *)&pNVar2->field_0xc = uVar8;
@@ -447,7 +449,7 @@ bfx::BinaryHeap<bfx::DynKDNode_*,float>::BubbleDown
     pNVar4->m_elem = pDVar6;
     pNVar4->m_priority = fVar9;
     *(undefined4 *)&pNVar4->field_0xc = uVar10;
-    param_1 = uVar11;
+    parent = uVar11;
   }
   return;
 }
@@ -457,7 +459,7 @@ bfx::BinaryHeap<bfx::DynKDNode_*,float>::BubbleDown
 
 DynKDNode * __thiscall
 bfx::BinaryHeap<bfx::DynKDNode_*,float>::PopBest
-          (BinaryHeap<bfx::DynKDNode_*,float> *this,float *param_1)
+          (BinaryHeap<bfx::DynKDNode_*,float> *this,float *priorityOut)
 
 {
   uint uVar1;
@@ -478,7 +480,7 @@ bfx::BinaryHeap<bfx::DynKDNode_*,float>::PopBest
   
   pNVar5 = (this->m_data).m_data;
   pDVar6 = pNVar5[1].m_elem;
-  *param_1 = pNVar5[1].m_priority;
+  *priorityOut = pNVar5[1].m_priority;
   pNVar7 = pNVar5 + (longlong)(this->m_data).m_size + -1;
   fVar10 = pNVar7->m_priority;
   uVar11 = *(undefined4 *)&pNVar7->field_0xc;
@@ -531,7 +533,7 @@ bfx::BinaryHeap<bfx::DynKDNode_*,float>::PopBest
 // global g_pCurInstance unique:100007de HighGlobal SystemInstance * (8)
 
 void __thiscall
-bfx::KDTree::DrawLeavesContainingPos(KDTree *this,Space *param_1,Vec3 *param_2,Color *param_3)
+bfx::KDTree::DrawLeavesContainingPos(KDTree *this,Space *pSpace,Vec3 *posWCoord,Color *color)
 
 {
   longlong lVar1;
@@ -564,7 +566,7 @@ bfx::KDTree::DrawLeavesContainingPos(KDTree *this,Space *param_1,Vec3 *param_2,C
   local_68.m_data._48_8_ = *(undefined8 *)((this->m_worldToLocal).m_data + 0xc);
   local_68.m_data._56_8_ = *(undefined8 *)((this->m_worldToLocal).m_data + 0xe);
   Matrix::OrthoInvert(&local_68);
-  Matrix::operator*(&this->m_worldToLocal,&local_98,param_2);
+  Matrix::operator*(&this->m_worldToLocal,&local_98,posWCoord);
   local_c8.m_flags = 1;
   local_c8.m_data = (KDDrawData *)0x0;
   local_c8.m_size = 0;
@@ -601,7 +603,7 @@ bfx::KDTree::DrawLeavesContainingPos(KDTree *this,Space *param_1,Vec3 *param_2,C
     local_b0.m_max.m_z = pKVar8[iVar10].m_bbox.m_max.m_z;
     local_c8.m_size = iVar10;
     if ((int)pKVar5->m_data < 0) {
-      DrawBox(param_1,&local_68,&local_b0,param_3);
+      DrawBox(pSpace,&local_68,&local_b0,color);
     }
     else {
       uVar11 = pKVar5->m_data >> 0x1c & 7;
@@ -704,7 +706,7 @@ bfx::KDTree::DrawLeavesContainingPos(KDTree *this,Space *param_1,Vec3 *param_2,C
 
 void __thiscall
 bfx::BinaryHeap<bfx::DynKDNode_*,float>::Insert
-          (BinaryHeap<bfx::DynKDNode_*,float> *this,DynKDNode *param_1,float param_2)
+          (BinaryHeap<bfx::DynKDNode_*,float> *this,DynKDNode *elem,float priority)
 
 {
   int *piVar1;
@@ -736,8 +738,8 @@ bfx::BinaryHeap<bfx::DynKDNode_*,float>::Insert
     pNVar12 = (this->m_data).m_data + iVar13;
   }
   if (pNVar12 != (Node *)0x0) {
-    pNVar12->m_elem = param_1;
-    *(ulonglong *)&pNVar12->m_priority = CONCAT44(uStack_1c,param_2);
+    pNVar12->m_elem = elem;
+    *(ulonglong *)&pNVar12->m_priority = CONCAT44(uStack_1c,priority);
   }
   piVar1 = &(this->m_data).m_size;
   *piVar1 = *piVar1 + 1;
@@ -772,7 +774,7 @@ bfx::BinaryHeap<bfx::DynKDNode_*,float>::Insert
 
 // 1438C40C0  Swap<bfx::BinaryHeap<bfx::DynKDNode_*,float>::Node>  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:153)
 
-void __cdecl bfx::Swap<bfx::BinaryHeap<bfx::DynKDNode_*,float>::Node>(Node *param_1,Node *param_2)
+void __cdecl bfx::Swap<bfx::BinaryHeap<bfx::DynKDNode_*,float>::Node>(Node *a,Node *b)
 
 {
   DynKDNode *pDVar1;
@@ -781,17 +783,17 @@ void __cdecl bfx::Swap<bfx::BinaryHeap<bfx::DynKDNode_*,float>::Node>(Node *para
   float fVar4;
   undefined4 uVar5;
   
-  fVar2 = param_2->m_priority;
-  uVar3 = *(undefined4 *)&param_2->field_0xc;
-  pDVar1 = param_1->m_elem;
-  fVar4 = param_1->m_priority;
-  uVar5 = *(undefined4 *)&param_1->field_0xc;
-  param_1->m_elem = param_2->m_elem;
-  param_1->m_priority = fVar2;
-  *(undefined4 *)&param_1->field_0xc = uVar3;
-  param_2->m_elem = pDVar1;
-  param_2->m_priority = fVar4;
-  *(undefined4 *)&param_2->field_0xc = uVar5;
+  fVar2 = b->m_priority;
+  uVar3 = *(undefined4 *)&b->field_0xc;
+  pDVar1 = a->m_elem;
+  fVar4 = a->m_priority;
+  uVar5 = *(undefined4 *)&a->field_0xc;
+  a->m_elem = b->m_elem;
+  a->m_priority = fVar2;
+  *(undefined4 *)&a->field_0xc = uVar3;
+  b->m_elem = pDVar1;
+  b->m_priority = fVar4;
+  *(undefined4 *)&b->field_0xc = uVar5;
   return;
 }
 
@@ -799,7 +801,7 @@ void __cdecl bfx::Swap<bfx::BinaryHeap<bfx::DynKDNode_*,float>::Node>(Node *para
 // 1438C7550  DrawLeaves  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxkdtree.cpp:178)
 // global g_pCurInstance unique:100007dd HighGlobal SystemInstance * (8)
 
-void __thiscall bfx::KDTree::DrawLeaves(KDTree *this,Space *param_1,Color *param_2)
+void __thiscall bfx::KDTree::DrawLeaves(KDTree *this,Space *pSpace,Color *color)
 
 {
   longlong lVar1;
@@ -866,7 +868,7 @@ void __thiscall bfx::KDTree::DrawLeaves(KDTree *this,Space *param_1,Color *param
     local_a0.m_max.m_z = pKVar6[iVar7].m_bbox.m_max.m_z;
     local_b8.m_size = iVar7;
     if ((int)pKVar4->m_data < 0) {
-      DrawBox(param_1,&local_68,&local_a0,param_2);
+      DrawBox(pSpace,&local_68,&local_a0,color);
     }
     else {
       uVar10 = pKVar4->m_data >> 0x1c & 7;
@@ -967,18 +969,18 @@ void __thiscall bfx::KDTree::DrawLeaves(KDTree *this,Space *param_1,Color *param
 
 // 1438C83F0  InitAsLeafNode  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxkdtree.cpp:248)
 
-void __thiscall bfx::DynKDNode::InitAsLeafNode(DynKDNode *this,void *param_1,Box *param_2)
+void __thiscall bfx::DynKDNode::InitAsLeafNode(DynKDNode *this,void *pChild,Box *bbox)
 
 {
-  this->m_pLeft = param_1;
+  this->m_pLeft = pChild;
   this->m_pRight = (DynKDNode *)0x0;
   *(uint *)this = *(uint *)this & 0xfffffff7 | 7;
-  (this->m_bbox).m_min.m_x = (param_2->m_min).m_x;
-  (this->m_bbox).m_min.m_y = (param_2->m_min).m_y;
-  (this->m_bbox).m_min.m_z = (param_2->m_min).m_z;
-  (this->m_bbox).m_max.m_x = (param_2->m_max).m_x;
-  (this->m_bbox).m_max.m_y = (param_2->m_max).m_y;
-  (this->m_bbox).m_max.m_z = (param_2->m_max).m_z;
+  (this->m_bbox).m_min.m_x = (bbox->m_min).m_x;
+  (this->m_bbox).m_min.m_y = (bbox->m_min).m_y;
+  (this->m_bbox).m_min.m_z = (bbox->m_min).m_z;
+  (this->m_bbox).m_max.m_x = (bbox->m_max).m_x;
+  (this->m_bbox).m_max.m_y = (bbox->m_max).m_y;
+  (this->m_bbox).m_max.m_z = (bbox->m_max).m_z;
   return;
 }
 
@@ -987,29 +989,29 @@ void __thiscall bfx::DynKDNode::InitAsLeafNode(DynKDNode *this,void *param_1,Box
 
 void __thiscall
 bfx::DynKDNode::InitAsBranchNode
-          (DynKDNode *this,int param_1,DynKDNode *param_2,DynKDNode *param_3,Box *param_4)
+          (DynKDNode *this,int splitAxis,DynKDNode *pLeftChild,DynKDNode *pRightChild,Box *bbox)
 
 {
-  this->m_pLeft = param_2;
-  this->m_pRight = param_3;
+  this->m_pLeft = pLeftChild;
+  this->m_pRight = pRightChild;
   this->m_leaf = 0;
-  this->m_splitAxis = param_1;
-  (this->m_bbox).m_min.m_x = (param_4->m_min).m_x;
-  (this->m_bbox).m_min.m_y = (param_4->m_min).m_y;
-  (this->m_bbox).m_min.m_z = (param_4->m_min).m_z;
-  (this->m_bbox).m_max.m_x = (param_4->m_max).m_x;
-  (this->m_bbox).m_max.m_y = (param_4->m_max).m_y;
-  (this->m_bbox).m_max.m_z = (param_4->m_max).m_z;
+  this->m_splitAxis = splitAxis;
+  (this->m_bbox).m_min.m_x = (bbox->m_min).m_x;
+  (this->m_bbox).m_min.m_y = (bbox->m_min).m_y;
+  (this->m_bbox).m_min.m_z = (bbox->m_min).m_z;
+  (this->m_bbox).m_max.m_x = (bbox->m_max).m_x;
+  (this->m_bbox).m_max.m_y = (bbox->m_max).m_y;
+  (this->m_bbox).m_max.m_z = (bbox->m_max).m_z;
   return;
 }
 
 
 // 1438C6F20  ClearLeafPointer  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxkdtree.cpp:268)
 
-void __cdecl bfx::ClearLeafPointer(DynKDNode *param_1)
+void __cdecl bfx::ClearLeafPointer(DynKDNode *pLeafNode)
 
 {
-  param_1->m_pLeft = (DynKDNode *)0x0;
+  pLeafNode->m_pLeft = (DynKDNode *)0x0;
   return;
 }
 
@@ -1040,7 +1042,7 @@ void __thiscall bfx::DynKDTree::~DynKDTree(DynKDTree *this)
 
 PrimsInSphereCursor * __thiscall
 bfx::DynKDTree::PrimsInSphereCursor::PrimsInSphereCursor
-          (PrimsInSphereCursor *this,Sphere *param_1,DynKDTree *param_2)
+          (PrimsInSphereCursor *this,Sphere *sphere,DynKDTree *pKDTree)
 
 {
   DynKDNode **ppDVar1;
@@ -1050,20 +1052,20 @@ bfx::DynKDTree::PrimsInSphereCursor::PrimsInSphereCursor
   ulonglong uVar5;
   float fVar6;
   
-  fVar6 = (param_1->m_pos).m_y;
-  uVar3 = *(undefined8 *)&(param_1->m_pos).m_z;
-  (this->m_sphere).m_pos.m_x = (param_1->m_pos).m_x;
+  fVar6 = (sphere->m_pos).m_y;
+  uVar3 = *(undefined8 *)&(sphere->m_pos).m_z;
+  (this->m_sphere).m_pos.m_x = (sphere->m_pos).m_x;
   (this->m_sphere).m_pos.m_y = fVar6;
   *(undefined8 *)&(this->m_sphere).m_pos.m_z = uVar3;
   this->m_atEnd = false;
   ppDVar1 = this->m_nodeStack;
-  if (param_2->m_pRoot == (DynKDNode *)0x0) {
+  if (pKDTree->m_pRoot == (DynKDNode *)0x0) {
     *ppDVar1 = (DynKDNode *)0x0;
     this->m_pNextNode = (DynKDNode **)0x0;
     this->m_atEnd = true;
     return this;
   }
-  *ppDVar1 = param_2->m_pRoot;
+  *ppDVar1 = pKDTree->m_pRoot;
   ppDVar4 = this->m_nodeStack + 1;
   this->m_pNextNode = ppDVar4;
   while( true ) {
@@ -1139,7 +1141,7 @@ void __thiscall bfx::DynKDTree::PrimsInSphereCursor::TraverseToNextLeaf(PrimsInS
 
 Array<bfx::KDBuildPrim_*> * __thiscall
 bfx::Array<bfx::KDBuildPrim_*>::Array<bfx::KDBuildPrim_*>
-          (Array<bfx::KDBuildPrim_*> *this,Array<bfx::KDBuildPrim_*> *param_1)
+          (Array<bfx::KDBuildPrim_*> *this,Array<bfx::KDBuildPrim_*> *rhs)
 
 {
   int iVar1;
@@ -1151,13 +1153,13 @@ bfx::Array<bfx::KDBuildPrim_*>::Array<bfx::KDBuildPrim_*>
   this->m_data = (KDBuildPrim **)0x0;
   this->m_size = 0;
   this->m_cap = 0;
-  this->m_flags = (uint)(byte)param_1->m_flags;
-  if ((0 < param_1->m_size) && (expand_cap(this,param_1->m_size), 0 < param_1->m_size)) {
+  this->m_flags = (uint)(byte)rhs->m_flags;
+  if ((0 < rhs->m_size) && (expand_cap(this,rhs->m_size), 0 < rhs->m_size)) {
     iVar3 = this->m_size;
     do {
       iVar1 = this->m_cap;
       if (iVar1 == iVar3) {
-        pKVar2 = param_1->m_data[iVar4];
+        pKVar2 = rhs->m_data[iVar4];
         iVar3 = iVar1 * 2;
         if (iVar1 == 0) {
           iVar3 = 1;
@@ -1168,12 +1170,12 @@ bfx::Array<bfx::KDBuildPrim_*>::Array<bfx::KDBuildPrim_*>
         }
       }
       else if (this->m_data + iVar3 != (KDBuildPrim **)0x0) {
-        this->m_data[iVar3] = param_1->m_data[iVar4];
+        this->m_data[iVar3] = rhs->m_data[iVar4];
       }
       this->m_size = this->m_size + 1;
       iVar4 = iVar4 + 1;
       iVar3 = this->m_size;
-    } while (iVar4 < param_1->m_size);
+    } while (iVar4 < rhs->m_size);
   }
   return this;
 }
@@ -1194,7 +1196,7 @@ void * __thiscall bfx::DynKDTree::PrimsInSphereCursor::operator*(PrimsInSphereCu
 
 PrimsInBoxCursor * __thiscall
 bfx::DynKDTree::PrimsInBoxCursor::PrimsInBoxCursor
-          (PrimsInBoxCursor *this,Box *param_1,DynKDTree *param_2)
+          (PrimsInBoxCursor *this,Box *box,DynKDTree *pKDTree)
 
 {
   DynKDNode **ppDVar1;
@@ -1204,23 +1206,23 @@ bfx::DynKDTree::PrimsInBoxCursor::PrimsInBoxCursor
   DynKDNode **ppDVar5;
   ulonglong uVar6;
   
-  fVar4 = (param_1->m_min).m_y;
-  uVar3 = *(undefined8 *)&(param_1->m_min).m_z;
-  (this->m_box).m_min.m_x = (param_1->m_min).m_x;
+  fVar4 = (box->m_min).m_y;
+  uVar3 = *(undefined8 *)&(box->m_min).m_z;
+  (this->m_box).m_min.m_x = (box->m_min).m_x;
   (this->m_box).m_min.m_y = fVar4;
   *(undefined8 *)&(this->m_box).m_min.m_z = uVar3;
-  fVar4 = (param_1->m_max).m_z;
-  (this->m_box).m_max.m_y = (param_1->m_max).m_y;
+  fVar4 = (box->m_max).m_z;
+  (this->m_box).m_max.m_y = (box->m_max).m_y;
   (this->m_box).m_max.m_z = fVar4;
   this->m_atEnd = false;
   ppDVar1 = this->m_nodeStack;
-  if (param_2->m_pRoot == (DynKDNode *)0x0) {
+  if (pKDTree->m_pRoot == (DynKDNode *)0x0) {
     *ppDVar1 = (DynKDNode *)0x0;
     this->m_pNextNode = (DynKDNode **)0x0;
     this->m_atEnd = true;
     return this;
   }
-  *ppDVar1 = param_2->m_pRoot;
+  *ppDVar1 = pKDTree->m_pRoot;
   ppDVar5 = this->m_nodeStack + 1;
   this->m_pNextNode = ppDVar5;
   while( true ) {
@@ -1255,7 +1257,7 @@ bfx::DynKDTree::PrimsInBoxCursor::PrimsInBoxCursor
 // ptradd PTRSUB 1564a4080 8 1
 // ptradd PTRSUB 1564a4080 8 1
 
-void __thiscall bfx::Array<unsigned_int>::expand_cap(Array<unsigned_int> *this,int param_1)
+void __thiscall bfx::Array<unsigned_int>::expand_cap(Array<unsigned_int> *this,int size)
 
 {
   MemoryManager *this_00;
@@ -1264,8 +1266,8 @@ void __thiscall bfx::Array<unsigned_int>::expand_cap(Array<unsigned_int> *this,i
   int iVar3;
   
   puVar1 = MemoryManager::MallocWrapper
-                     (g_pCurInstance->m_pMemoryManager,(longlong)param_1 << 2,
-                      (uint)(byte)this->m_flags);
+                     (g_pCurInstance->m_pMemoryManager,(longlong)size << 2,(uint)(byte)this->m_flags
+                     );
   iVar3 = 0;
   puVar2 = puVar1;
   if (0 < this->m_size) {
@@ -1291,7 +1293,7 @@ void __thiscall bfx::Array<unsigned_int>::expand_cap(Array<unsigned_int> *this,i
       this->m_flags = this->m_flags & 0xfffffeff;
     }
   }
-  this->m_cap = param_1;
+  this->m_cap = size;
   this->m_data = puVar1;
   return;
 }
@@ -1302,8 +1304,7 @@ void __thiscall bfx::Array<unsigned_int>::expand_cap(Array<unsigned_int> *this,i
 // ptradd PTRSUB 1564a4080 8 1
 // ptradd PTRSUB 1564a4080 8 1
 
-void __thiscall
-bfx::Array<bfx::KDBuildElem_*>::expand_cap(Array<bfx::KDBuildElem_*> *this,int param_1)
+void __thiscall bfx::Array<bfx::KDBuildElem_*>::expand_cap(Array<bfx::KDBuildElem_*> *this,int size)
 
 {
   MemoryManager *this_00;
@@ -1312,7 +1313,7 @@ bfx::Array<bfx::KDBuildElem_*>::expand_cap(Array<bfx::KDBuildElem_*> *this,int p
   int iVar3;
   
   ppKVar1 = MemoryManager::MallocWrapper
-                      (g_pCurInstance->m_pMemoryManager,(longlong)param_1 << 3,
+                      (g_pCurInstance->m_pMemoryManager,(longlong)size << 3,
                        (uint)(byte)this->m_flags);
   iVar3 = 0;
   ppKVar2 = ppKVar1;
@@ -1340,7 +1341,7 @@ bfx::Array<bfx::KDBuildElem_*>::expand_cap(Array<bfx::KDBuildElem_*> *this,int p
       this->m_flags = this->m_flags & 0xfffffeff;
     }
   }
-  this->m_cap = param_1;
+  this->m_cap = size;
   this->m_data = ppKVar1;
   return;
 }
@@ -1351,8 +1352,7 @@ bfx::Array<bfx::KDBuildElem_*>::expand_cap(Array<bfx::KDBuildElem_*> *this,int p
 // ptradd PTRSUB 1564a4080 8 1
 // ptradd PTRSUB 1564a4080 8 1
 
-void __thiscall
-bfx::Array<bfx::KDBuildPrim_*>::expand_cap(Array<bfx::KDBuildPrim_*> *this,int param_1)
+void __thiscall bfx::Array<bfx::KDBuildPrim_*>::expand_cap(Array<bfx::KDBuildPrim_*> *this,int size)
 
 {
   MemoryManager *this_00;
@@ -1361,7 +1361,7 @@ bfx::Array<bfx::KDBuildPrim_*>::expand_cap(Array<bfx::KDBuildPrim_*> *this,int p
   int iVar3;
   
   ppKVar1 = MemoryManager::MallocWrapper
-                      (g_pCurInstance->m_pMemoryManager,(longlong)param_1 << 3,
+                      (g_pCurInstance->m_pMemoryManager,(longlong)size << 3,
                        (uint)(byte)this->m_flags);
   iVar3 = 0;
   ppKVar2 = ppKVar1;
@@ -1389,7 +1389,7 @@ bfx::Array<bfx::KDBuildPrim_*>::expand_cap(Array<bfx::KDBuildPrim_*> *this,int p
       this->m_flags = this->m_flags & 0xfffffeff;
     }
   }
-  this->m_cap = param_1;
+  this->m_cap = size;
   this->m_data = ppKVar1;
   return;
 }
@@ -1400,7 +1400,7 @@ bfx::Array<bfx::KDBuildPrim_*>::expand_cap(Array<bfx::KDBuildPrim_*> *this,int p
 // ptradd PTRSUB 1564a4080 8 1
 // ptradd PTRSUB 1564a4080 8 1
 
-void __thiscall bfx::Array<bfx::KDNode_*>::expand_cap(Array<bfx::KDNode_*> *this,int param_1)
+void __thiscall bfx::Array<bfx::KDNode_*>::expand_cap(Array<bfx::KDNode_*> *this,int size)
 
 {
   MemoryManager *this_00;
@@ -1409,7 +1409,7 @@ void __thiscall bfx::Array<bfx::KDNode_*>::expand_cap(Array<bfx::KDNode_*> *this
   int iVar3;
   
   ppKVar1 = MemoryManager::MallocWrapper
-                      (g_pCurInstance->m_pMemoryManager,(longlong)param_1 << 3,
+                      (g_pCurInstance->m_pMemoryManager,(longlong)size << 3,
                        (uint)(byte)this->m_flags);
   iVar3 = 0;
   ppKVar2 = ppKVar1;
@@ -1436,7 +1436,7 @@ void __thiscall bfx::Array<bfx::KDNode_*>::expand_cap(Array<bfx::KDNode_*> *this
       this->m_flags = this->m_flags & 0xfffffeff;
     }
   }
-  this->m_cap = param_1;
+  this->m_cap = size;
   this->m_data = ppKVar1;
   return;
 }
@@ -1449,7 +1449,7 @@ void __thiscall bfx::Array<bfx::KDNode_*>::expand_cap(Array<bfx::KDNode_*> *this
 
 void __thiscall
 bfx::Array<bfx::BinaryHeap<bfx::DynKDNode_*,float>::Node>::expand_cap
-          (Array<bfx::BinaryHeap<bfx::DynKDNode_*,float>::Node> *this,int param_1)
+          (Array<bfx::BinaryHeap<bfx::DynKDNode_*,float>::Node> *this,int size)
 
 {
   undefined8 *puVar1;
@@ -1460,8 +1460,8 @@ bfx::Array<bfx::BinaryHeap<bfx::DynKDNode_*,float>::Node>::expand_cap
   int iVar5;
   
   pNVar3 = MemoryManager::MallocWrapper
-                     (g_pCurInstance->m_pMemoryManager,(longlong)param_1 << 4,
-                      (uint)(byte)this->m_flags);
+                     (g_pCurInstance->m_pMemoryManager,(longlong)size << 4,(uint)(byte)this->m_flags
+                     );
   iVar5 = 0;
   pNVar4 = pNVar3;
   if (0 < this->m_size) {
@@ -1490,7 +1490,7 @@ bfx::Array<bfx::BinaryHeap<bfx::DynKDNode_*,float>::Node>::expand_cap
       this->m_flags = this->m_flags & 0xfffffeff;
     }
   }
-  this->m_cap = param_1;
+  this->m_cap = size;
   this->m_data = pNVar3;
   return;
 }
@@ -1501,7 +1501,7 @@ bfx::Array<bfx::BinaryHeap<bfx::DynKDNode_*,float>::Node>::expand_cap
 // ptradd PTRSUB 1564a4080 8 1
 // ptradd PTRSUB 1564a4080 8 1
 
-void __thiscall bfx::Array<bfx::KDDrawData>::expand_cap(Array<bfx::KDDrawData> *this,int param_1)
+void __thiscall bfx::Array<bfx::KDDrawData>::expand_cap(Array<bfx::KDDrawData> *this,int size)
 
 {
   undefined8 *puVar1;
@@ -1514,8 +1514,8 @@ void __thiscall bfx::Array<bfx::KDDrawData>::expand_cap(Array<bfx::KDDrawData> *
   int iVar7;
   
   pKVar5 = MemoryManager::MallocWrapper
-                     (g_pCurInstance->m_pMemoryManager,(longlong)param_1 << 5,
-                      (uint)(byte)this->m_flags);
+                     (g_pCurInstance->m_pMemoryManager,(longlong)size << 5,(uint)(byte)this->m_flags
+                     );
   iVar7 = 0;
   pKVar6 = pKVar5;
   if (0 < this->m_size) {
@@ -1550,7 +1550,7 @@ void __thiscall bfx::Array<bfx::KDDrawData>::expand_cap(Array<bfx::KDDrawData> *
       this->m_flags = this->m_flags & 0xfffffeff;
     }
   }
-  this->m_cap = param_1;
+  this->m_cap = size;
   this->m_data = pKVar5;
   return;
 }
@@ -1561,7 +1561,7 @@ void __thiscall bfx::Array<bfx::KDDrawData>::expand_cap(Array<bfx::KDDrawData> *
 // ptradd PTRSUB 1564a4080 8 1
 // ptradd PTRSUB 1564a4080 8 1
 
-void __thiscall bfx::Array<bfx::KDStackNode>::expand_cap(Array<bfx::KDStackNode> *this,int param_1)
+void __thiscall bfx::Array<bfx::KDStackNode>::expand_cap(Array<bfx::KDStackNode> *this,int size)
 
 {
   undefined8 *puVar1;
@@ -1573,7 +1573,7 @@ void __thiscall bfx::Array<bfx::KDStackNode>::expand_cap(Array<bfx::KDStackNode>
   int iVar6;
   
   pKVar3 = MemoryManager::MallocWrapper
-                     (g_pCurInstance->m_pMemoryManager,(longlong)param_1 * 0x18,
+                     (g_pCurInstance->m_pMemoryManager,(longlong)size * 0x18,
                       (uint)(byte)this->m_flags);
   iVar6 = 0;
   pKVar5 = pKVar3;
@@ -1605,7 +1605,7 @@ void __thiscall bfx::Array<bfx::KDStackNode>::expand_cap(Array<bfx::KDStackNode>
       this->m_flags = this->m_flags & 0xfffffeff;
     }
   }
-  this->m_cap = param_1;
+  this->m_cap = size;
   this->m_data = pKVar3;
   return;
 }
@@ -1650,50 +1650,50 @@ void __thiscall bfx::DynKDTree::PrimsInBoxCursor::TraverseToNextLeaf(PrimsInBoxC
 
 // 1438C9CD0  shrink  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:375)
 
-void __thiscall bfx::Array<bfx::KDBuildElem_*>::shrink(Array<bfx::KDBuildElem_*> *this,int param_1)
+void __thiscall bfx::Array<bfx::KDBuildElem_*>::shrink(Array<bfx::KDBuildElem_*> *this,int size)
 
 {
-  this->m_size = param_1;
+  this->m_size = size;
   return;
 }
 
 
 // 1438C9CE0  shrink  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:375)
 
-void __thiscall bfx::Array<bfx::KDBuildPrim_*>::shrink(Array<bfx::KDBuildPrim_*> *this,int param_1)
+void __thiscall bfx::Array<bfx::KDBuildPrim_*>::shrink(Array<bfx::KDBuildPrim_*> *this,int size)
 
 {
-  this->m_size = param_1;
+  this->m_size = size;
   return;
 }
 
 
 // 1438C9CF0  shrink  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:375)
 
-void __thiscall bfx::Array<bfx::KDNode_*>::shrink(Array<bfx::KDNode_*> *this,int param_1)
+void __thiscall bfx::Array<bfx::KDNode_*>::shrink(Array<bfx::KDNode_*> *this,int size)
 
 {
-  this->m_size = param_1;
+  this->m_size = size;
   return;
 }
 
 
 // 1438C9D00  shrink  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:375)
 
-void __thiscall bfx::Array<bfx::KDDrawData>::shrink(Array<bfx::KDDrawData> *this,int param_1)
+void __thiscall bfx::Array<bfx::KDDrawData>::shrink(Array<bfx::KDDrawData> *this,int size)
 
 {
-  this->m_size = param_1;
+  this->m_size = size;
   return;
 }
 
 
 // 1438C9D10  shrink  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:375)
 
-void __thiscall bfx::Array<bfx::KDStackNode>::shrink(Array<bfx::KDStackNode> *this,int param_1)
+void __thiscall bfx::Array<bfx::KDStackNode>::shrink(Array<bfx::KDStackNode> *this,int size)
 
 {
-  this->m_size = param_1;
+  this->m_size = size;
   return;
 }
 
@@ -1712,22 +1712,22 @@ void * __thiscall bfx::DynKDTree::PrimsInBoxCursor::operator*(PrimsInBoxCursor *
 
 ClosestPrimsCursor * __thiscall
 bfx::DynKDTree::ClosestPrimsCursor::ClosestPrimsCursor
-          (ClosestPrimsCursor *this,Vec3 *param_1,DynKDTree *param_2,float param_3)
+          (ClosestPrimsCursor *this,Vec3 *testPos,DynKDTree *pKDTree,float considerationDist)
 
 {
   int *piVar1;
   int iVar2;
-  DynKDNode *pDVar3;
-  Node *pNVar4;
-  int iVar5;
-  float fVar6;
+  DynKDNode *elem;
+  Node *pNVar3;
+  int iVar4;
+  float fVar5;
   DynKDNode *local_28;
   undefined8 uStack_20;
   
-  fVar6 = param_1->m_y;
-  (this->m_testPos).m_x = param_1->m_x;
-  (this->m_testPos).m_y = fVar6;
-  (this->m_testPos).m_z = param_1->m_z;
+  fVar5 = testPos->m_y;
+  (this->m_testPos).m_x = testPos->m_x;
+  (this->m_testPos).m_y = fVar5;
+  (this->m_testPos).m_z = testPos->m_z;
   (this->m_closestNodesList).m_data.m_flags = MEM_BFXSYSTEM & __MEM_TAG_MAX;
   (this->m_closestNodesList).m_data.m_data = (Node *)0x0;
   (this->m_closestNodesList).m_data.m_size = 0;
@@ -1735,39 +1735,39 @@ bfx::DynKDTree::ClosestPrimsCursor::ClosestPrimsCursor
   Array<bfx::BinaryHeap<bfx::DynKDNode_*,float>::Node>::expand_cap
             (&(this->m_closestNodesList).m_data,100);
   iVar2 = (this->m_closestNodesList).m_data.m_size;
-  iVar5 = (this->m_closestNodesList).m_data.m_cap;
-  if (iVar5 == iVar2) {
-    if (iVar5 == 0) {
-      iVar5 = 1;
+  iVar4 = (this->m_closestNodesList).m_data.m_cap;
+  if (iVar4 == iVar2) {
+    if (iVar4 == 0) {
+      iVar4 = 1;
     }
     else {
-      iVar5 = iVar5 * 2;
+      iVar4 = iVar4 * 2;
     }
     Array<bfx::BinaryHeap<bfx::DynKDNode_*,float>::Node>::expand_cap
-              (&(this->m_closestNodesList).m_data,iVar5);
+              (&(this->m_closestNodesList).m_data,iVar4);
     iVar2 = (this->m_closestNodesList).m_data.m_size;
   }
-  pNVar4 = (this->m_closestNodesList).m_data.m_data + iVar2;
-  if (pNVar4 != (Node *)0x0) {
-    pNVar4->m_elem = local_28;
-    *(undefined8 *)&pNVar4->m_priority = uStack_20;
+  pNVar3 = (this->m_closestNodesList).m_data.m_data + iVar2;
+  if (pNVar3 != (Node *)0x0) {
+    pNVar3->m_elem = local_28;
+    *(undefined8 *)&pNVar3->m_priority = uStack_20;
   }
   piVar1 = &(this->m_closestNodesList).m_data.m_size;
   *piVar1 = *piVar1 + 1;
-  if (1.8446743e+19 <= param_3) {
-    fVar6 = 3.4028235e+38;
+  if (1.8446743e+19 <= considerationDist) {
+    fVar5 = 3.4028235e+38;
   }
   else {
-    fVar6 = param_3 * param_3;
+    fVar5 = considerationDist * considerationDist;
   }
-  this->m_considerationDistSq = fVar6;
+  this->m_considerationDistSq = fVar5;
   this->m_pCurLeaf = (DynKDNode *)0x0;
   this->m_distToCurLeaf = 3.4028235e+38;
   this->m_atEnd = false;
-  pDVar3 = param_2->m_pRoot;
-  if ((pDVar3 != (DynKDNode *)0x0) &&
-     (fVar6 = GetDistPtToBoxSq(param_1,&pDVar3->m_bbox), fVar6 <= this->m_considerationDistSq)) {
-    BinaryHeap<bfx::DynKDNode_*,float>::Insert(&this->m_closestNodesList,pDVar3,fVar6);
+  elem = pKDTree->m_pRoot;
+  if ((elem != (DynKDNode *)0x0) &&
+     (fVar5 = GetDistPtToBoxSq(testPos,&elem->m_bbox), fVar5 <= this->m_considerationDistSq)) {
+    BinaryHeap<bfx::DynKDNode_*,float>::Insert(&this->m_closestNodesList,elem,fVar5);
     TraverseToNextLeaf(this);
     return this;
   }
@@ -2058,7 +2058,7 @@ bfx::Array<bfx::KDStackNode>::~Array<bfx::KDStackNode>(Array<bfx::KDStackNode> *
 
 CollideLineSegmentCursor * __thiscall
 bfx::DynKDTree::CollideLineSegmentCursor::CollideLineSegmentCursor
-          (CollideLineSegmentCursor *this,Vec3 *param_1,Vec3 *param_2,DynKDTree *param_3)
+          (CollideLineSegmentCursor *this,Vec3 *startPos,Vec3 *endPos,DynKDTree *pKDTree)
 
 {
   DynKDNode **ppDVar1;
@@ -2075,24 +2075,24 @@ bfx::DynKDTree::CollideLineSegmentCursor::CollideLineSegmentCursor
   float fVar12;
   undefined1 auVar13 [64];
   
-  fVar12 = param_1->m_y;
-  (this->m_startPos).m_x = param_1->m_x;
+  fVar12 = startPos->m_y;
+  (this->m_startPos).m_x = startPos->m_x;
   (this->m_startPos).m_y = fVar12;
   ppDVar1 = this->m_nodeStack;
-  (this->m_startPos).m_z = param_1->m_z;
-  fVar12 = param_2->m_y;
-  (this->m_endPos).m_x = param_2->m_x;
+  (this->m_startPos).m_z = startPos->m_z;
+  fVar12 = endPos->m_y;
+  (this->m_endPos).m_x = endPos->m_x;
   (this->m_endPos).m_y = fVar12;
-  (this->m_endPos).m_z = param_2->m_z;
+  (this->m_endPos).m_z = endPos->m_z;
   this->m_atEnd = false;
-  if (param_3->m_pRoot == (DynKDNode *)0x0) {
+  if (pKDTree->m_pRoot == (DynKDNode *)0x0) {
     *ppDVar1 = (DynKDNode *)0x0;
     this->m_pNextNode = (DynKDNode **)0x0;
     this->m_atEnd = true;
     return this;
   }
   ppDVar11 = this->m_nodeStack + 1;
-  *ppDVar1 = param_3->m_pRoot;
+  *ppDVar1 = pKDTree->m_pRoot;
   this->m_pNextNode = ppDVar11;
   if (ppDVar1 < ppDVar11) {
     auVar13 = ZEXT1264(ZEXT812(0));
@@ -2243,7 +2243,7 @@ LAB_1438c8a4c:
 // ptradd PTRSUB 1564a4080 8 1
 // ptradd PTRSUB 1564a4080 8 1
 
-void __thiscall bfx::Array<bfx::KDBuildElem_*>::resize(Array<bfx::KDBuildElem_*> *this,int param_1)
+void __thiscall bfx::Array<bfx::KDBuildElem_*>::resize(Array<bfx::KDBuildElem_*> *this,int size)
 
 {
   MemoryManager *this_00;
@@ -2251,10 +2251,10 @@ void __thiscall bfx::Array<bfx::KDBuildElem_*>::resize(Array<bfx::KDBuildElem_*>
   KDBuildElem **ppKVar2;
   int iVar3;
   
-  if (this->m_size < param_1) {
-    if (this->m_cap < param_1) {
+  if (this->m_size < size) {
+    if (this->m_cap < size) {
       ppKVar1 = MemoryManager::MallocWrapper
-                          (g_pCurInstance->m_pMemoryManager,(longlong)param_1 << 3,
+                          (g_pCurInstance->m_pMemoryManager,(longlong)size << 3,
                            (uint)(byte)this->m_flags);
       iVar3 = 0;
       ppKVar2 = ppKVar1;
@@ -2274,49 +2274,49 @@ void __thiscall bfx::Array<bfx::KDBuildElem_*>::resize(Array<bfx::KDBuildElem_*>
           if (this_00->m_debugFlags == 0) {
             (**(code **)((longlong)*this_00->m_pCustomAllocator + 0x10))();
             this->m_data = ppKVar1;
-            this->m_cap = param_1;
-            this->m_size = param_1;
+            this->m_cap = size;
+            this->m_size = size;
             return;
           }
           MemoryManager::Free(this_00,this->m_data);
           this->m_data = ppKVar1;
-          this->m_cap = param_1;
-          this->m_size = param_1;
+          this->m_cap = size;
+          this->m_size = size;
           return;
         }
         this->m_flags = this->m_flags & 0xfffffeff;
       }
       this->m_data = ppKVar1;
-      this->m_cap = param_1;
-      this->m_size = param_1;
+      this->m_cap = size;
+      this->m_size = size;
       return;
     }
   }
-  else if (this->m_size <= param_1) {
+  else if (this->m_size <= size) {
     return;
   }
-  this->m_size = param_1;
+  this->m_size = size;
   return;
 }
 
 
 // 1438C97C0  push_back  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:568)
 
-void __thiscall bfx::Array<unsigned_int>::push_back(Array<unsigned_int> *this,uint *param_1)
+void __thiscall bfx::Array<unsigned_int>::push_back(Array<unsigned_int> *this,uint *val)
 
 {
   int iVar1;
   uint uVar2;
-  int iVar3;
+  int size;
   
   iVar1 = this->m_cap;
   if (iVar1 == this->m_size) {
-    uVar2 = *param_1;
-    iVar3 = iVar1 * 2;
+    uVar2 = *val;
+    size = iVar1 * 2;
     if (iVar1 == 0) {
-      iVar3 = 1;
+      size = 1;
     }
-    expand_cap(this,iVar3);
+    expand_cap(this,size);
     if (this->m_data + this->m_size != (uint *)0x0) {
       this->m_data[this->m_size] = uVar2;
     }
@@ -2324,7 +2324,7 @@ void __thiscall bfx::Array<unsigned_int>::push_back(Array<unsigned_int> *this,ui
     return;
   }
   if (this->m_data + this->m_size != (uint *)0x0) {
-    this->m_data[this->m_size] = *param_1;
+    this->m_data[this->m_size] = *val;
   }
   this->m_size = this->m_size + 1;
   return;
@@ -2334,21 +2334,21 @@ void __thiscall bfx::Array<unsigned_int>::push_back(Array<unsigned_int> *this,ui
 // 1438C9850  push_back  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:568)
 
 void __thiscall
-bfx::Array<bfx::KDBuildPrim_*>::push_back(Array<bfx::KDBuildPrim_*> *this,KDBuildPrim **param_1)
+bfx::Array<bfx::KDBuildPrim_*>::push_back(Array<bfx::KDBuildPrim_*> *this,KDBuildPrim **val)
 
 {
   int iVar1;
   KDBuildPrim *pKVar2;
-  int iVar3;
+  int size;
   
   iVar1 = this->m_cap;
   if (iVar1 == this->m_size) {
-    pKVar2 = *param_1;
-    iVar3 = iVar1 * 2;
+    pKVar2 = *val;
+    size = iVar1 * 2;
     if (iVar1 == 0) {
-      iVar3 = 1;
+      size = 1;
     }
-    expand_cap(this,iVar3);
+    expand_cap(this,size);
     if (this->m_data + this->m_size != (KDBuildPrim **)0x0) {
       this->m_data[this->m_size] = pKVar2;
     }
@@ -2356,7 +2356,7 @@ bfx::Array<bfx::KDBuildPrim_*>::push_back(Array<bfx::KDBuildPrim_*> *this,KDBuil
     return;
   }
   if (this->m_data + this->m_size != (KDBuildPrim **)0x0) {
-    this->m_data[this->m_size] = *param_1;
+    this->m_data[this->m_size] = *val;
   }
   this->m_size = this->m_size + 1;
   return;
@@ -2365,21 +2365,21 @@ bfx::Array<bfx::KDBuildPrim_*>::push_back(Array<bfx::KDBuildPrim_*> *this,KDBuil
 
 // 1438C98E0  push_back  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:568)
 
-void __thiscall bfx::Array<bfx::KDNode_*>::push_back(Array<bfx::KDNode_*> *this,KDNode **param_1)
+void __thiscall bfx::Array<bfx::KDNode_*>::push_back(Array<bfx::KDNode_*> *this,KDNode **val)
 
 {
   int iVar1;
   KDNode *pKVar2;
-  int iVar3;
+  int size;
   
   iVar1 = this->m_cap;
   if (iVar1 == this->m_size) {
-    pKVar2 = *param_1;
-    iVar3 = iVar1 * 2;
+    pKVar2 = *val;
+    size = iVar1 * 2;
     if (iVar1 == 0) {
-      iVar3 = 1;
+      size = 1;
     }
-    expand_cap(this,iVar3);
+    expand_cap(this,size);
     if (this->m_data + this->m_size != (KDNode **)0x0) {
       this->m_data[this->m_size] = pKVar2;
     }
@@ -2387,7 +2387,7 @@ void __thiscall bfx::Array<bfx::KDNode_*>::push_back(Array<bfx::KDNode_*> *this,
     return;
   }
   if (this->m_data + this->m_size != (KDNode **)0x0) {
-    this->m_data[this->m_size] = *param_1;
+    this->m_data[this->m_size] = *val;
   }
   this->m_size = this->m_size + 1;
   return;
@@ -2398,7 +2398,7 @@ void __thiscall bfx::Array<bfx::KDNode_*>::push_back(Array<bfx::KDNode_*> *this,
 
 void __thiscall
 bfx::Array<bfx::BinaryHeap<bfx::DynKDNode_*,float>::Node>::push_back
-          (Array<bfx::BinaryHeap<bfx::DynKDNode_*,float>::Node> *this,Node *param_1)
+          (Array<bfx::BinaryHeap<bfx::DynKDNode_*,float>::Node> *this,Node *val)
 
 {
   int iVar1;
@@ -2406,18 +2406,18 @@ bfx::Array<bfx::BinaryHeap<bfx::DynKDNode_*,float>::Node>::push_back
   float fVar3;
   undefined4 uVar4;
   Node *pNVar5;
-  int iVar6;
+  int size;
   
   iVar1 = this->m_cap;
   if (iVar1 == this->m_size) {
-    pDVar2 = param_1->m_elem;
-    fVar3 = param_1->m_priority;
-    uVar4 = *(undefined4 *)&param_1->field_0xc;
-    iVar6 = iVar1 * 2;
+    pDVar2 = val->m_elem;
+    fVar3 = val->m_priority;
+    uVar4 = *(undefined4 *)&val->field_0xc;
+    size = iVar1 * 2;
     if (iVar1 == 0) {
-      iVar6 = 1;
+      size = 1;
     }
-    expand_cap(this,iVar6);
+    expand_cap(this,size);
     pNVar5 = this->m_data + this->m_size;
     if (pNVar5 != (Node *)0x0) {
       pNVar5->m_elem = pDVar2;
@@ -2430,9 +2430,9 @@ bfx::Array<bfx::BinaryHeap<bfx::DynKDNode_*,float>::Node>::push_back
   else {
     pNVar5 = this->m_data + this->m_size;
     if (pNVar5 != (Node *)0x0) {
-      fVar3 = param_1->m_priority;
-      uVar4 = *(undefined4 *)&param_1->field_0xc;
-      pNVar5->m_elem = param_1->m_elem;
+      fVar3 = val->m_priority;
+      uVar4 = *(undefined4 *)&val->field_0xc;
+      pNVar5->m_elem = val->m_elem;
       pNVar5->m_priority = fVar3;
       *(undefined4 *)&pNVar5->field_0xc = uVar4;
     }
@@ -2444,8 +2444,7 @@ bfx::Array<bfx::BinaryHeap<bfx::DynKDNode_*,float>::Node>::push_back
 
 // 1438C9A00  push_back  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:568)
 
-void __thiscall
-bfx::Array<bfx::KDDrawData>::push_back(Array<bfx::KDDrawData> *this,KDDrawData *param_1)
+void __thiscall bfx::Array<bfx::KDDrawData>::push_back(Array<bfx::KDDrawData> *this,KDDrawData *val)
 
 {
   int iVar1;
@@ -2456,21 +2455,21 @@ bfx::Array<bfx::KDDrawData>::push_back(Array<bfx::KDDrawData> *this,KDDrawData *
   float fVar6;
   float fVar7;
   KDDrawData *pKVar8;
-  int iVar9;
+  int size;
   
   iVar1 = this->m_cap;
   if (iVar1 == this->m_size) {
-    pKVar2 = param_1->m_pNode;
-    fVar4 = (param_1->m_bbox).m_min.m_x;
-    fVar5 = (param_1->m_bbox).m_min.m_y;
-    uVar3 = *(undefined8 *)&(param_1->m_bbox).m_min.m_z;
-    fVar6 = (param_1->m_bbox).m_max.m_y;
-    fVar7 = (param_1->m_bbox).m_max.m_z;
-    iVar9 = iVar1 * 2;
+    pKVar2 = val->m_pNode;
+    fVar4 = (val->m_bbox).m_min.m_x;
+    fVar5 = (val->m_bbox).m_min.m_y;
+    uVar3 = *(undefined8 *)&(val->m_bbox).m_min.m_z;
+    fVar6 = (val->m_bbox).m_max.m_y;
+    fVar7 = (val->m_bbox).m_max.m_z;
+    size = iVar1 * 2;
     if (iVar1 == 0) {
-      iVar9 = 1;
+      size = 1;
     }
-    expand_cap(this,iVar9);
+    expand_cap(this,size);
     pKVar8 = this->m_data + this->m_size;
     if (pKVar8 != (KDDrawData *)0x0) {
       pKVar8->m_pNode = pKVar2;
@@ -2486,12 +2485,12 @@ bfx::Array<bfx::KDDrawData>::push_back(Array<bfx::KDDrawData> *this,KDDrawData *
   else {
     pKVar8 = this->m_data + this->m_size;
     if (pKVar8 != (KDDrawData *)0x0) {
-      fVar4 = (param_1->m_bbox).m_min.m_x;
-      fVar5 = (param_1->m_bbox).m_min.m_y;
-      uVar3 = *(undefined8 *)&(param_1->m_bbox).m_min.m_z;
-      fVar6 = (param_1->m_bbox).m_max.m_y;
-      fVar7 = (param_1->m_bbox).m_max.m_z;
-      pKVar8->m_pNode = param_1->m_pNode;
+      fVar4 = (val->m_bbox).m_min.m_x;
+      fVar5 = (val->m_bbox).m_min.m_y;
+      uVar3 = *(undefined8 *)&(val->m_bbox).m_min.m_z;
+      fVar6 = (val->m_bbox).m_max.m_y;
+      fVar7 = (val->m_bbox).m_max.m_z;
+      pKVar8->m_pNode = val->m_pNode;
       (pKVar8->m_bbox).m_min.m_x = fVar4;
       (pKVar8->m_bbox).m_min.m_y = fVar5;
       *(undefined8 *)&(pKVar8->m_bbox).m_min.m_z = uVar3;
@@ -2507,7 +2506,7 @@ bfx::Array<bfx::KDDrawData>::push_back(Array<bfx::KDDrawData> *this,KDDrawData *
 // 1438C9A90  push_back  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:568)
 
 void __thiscall
-bfx::Array<bfx::KDStackNode>::push_back(Array<bfx::KDStackNode> *this,KDStackNode *param_1)
+bfx::Array<bfx::KDStackNode>::push_back(Array<bfx::KDStackNode> *this,KDStackNode *val)
 
 {
   KDStackNode *pKVar1;
@@ -2516,19 +2515,19 @@ bfx::Array<bfx::KDStackNode>::push_back(Array<bfx::KDStackNode> *this,KDStackNod
   KDBuildElem **ppKVar4;
   int iVar5;
   undefined4 uVar6;
-  int iVar7;
+  int size;
   
   iVar3 = this->m_cap;
   if (iVar3 == this->m_size) {
-    ppKVar4 = param_1->m_pData;
-    iVar5 = param_1->m_size;
-    uVar6 = *(undefined4 *)&param_1->field_0xc;
-    pDVar2 = param_1->m_pOutputNode;
-    iVar7 = iVar3 * 2;
+    ppKVar4 = val->m_pData;
+    iVar5 = val->m_size;
+    uVar6 = *(undefined4 *)&val->field_0xc;
+    pDVar2 = val->m_pOutputNode;
+    size = iVar3 * 2;
     if (iVar3 == 0) {
-      iVar7 = 1;
+      size = 1;
     }
-    expand_cap(this,iVar7);
+    expand_cap(this,size);
     pKVar1 = this->m_data + this->m_size;
     if (pKVar1 != (KDStackNode *)0x0) {
       pKVar1->m_pData = ppKVar4;
@@ -2542,12 +2541,12 @@ bfx::Array<bfx::KDStackNode>::push_back(Array<bfx::KDStackNode> *this,KDStackNod
   else {
     pKVar1 = this->m_data + this->m_size;
     if (pKVar1 != (KDStackNode *)0x0) {
-      iVar3 = param_1->m_size;
-      uVar6 = *(undefined4 *)&param_1->field_0xc;
-      pKVar1->m_pData = param_1->m_pData;
+      iVar3 = val->m_size;
+      uVar6 = *(undefined4 *)&val->field_0xc;
+      pKVar1->m_pData = val->m_pData;
       pKVar1->m_size = iVar3;
       *(undefined4 *)&pKVar1->field_0xc = uVar6;
-      pKVar1->m_pOutputNode = param_1->m_pOutputNode;
+      pKVar1->m_pOutputNode = val->m_pOutputNode;
     }
   }
   this->m_size = this->m_size + 1;
@@ -2570,7 +2569,7 @@ bfx::DynKDTree::CollideLineSegmentCursor::operator*(CollideLineSegmentCursor *th
 // ptradd PTRSUB 1564a4080 8 1
 // ptradd PTRSUB 1564a4080 8 1
 
-void __thiscall bfx::Array<bfx::KDBuildPrim_*>::reserve(Array<bfx::KDBuildPrim_*> *this,int param_1)
+void __thiscall bfx::Array<bfx::KDBuildPrim_*>::reserve(Array<bfx::KDBuildPrim_*> *this,int size)
 
 {
   MemoryManager *this_00;
@@ -2578,9 +2577,9 @@ void __thiscall bfx::Array<bfx::KDBuildPrim_*>::reserve(Array<bfx::KDBuildPrim_*
   KDBuildPrim **ppKVar2;
   int iVar3;
   
-  if (this->m_cap < param_1) {
+  if (this->m_cap < size) {
     ppKVar1 = MemoryManager::MallocWrapper
-                        (g_pCurInstance->m_pMemoryManager,(longlong)param_1 << 3,
+                        (g_pCurInstance->m_pMemoryManager,(longlong)size << 3,
                          (uint)(byte)this->m_flags);
     iVar3 = 0;
     ppKVar2 = ppKVar1;
@@ -2608,7 +2607,7 @@ void __thiscall bfx::Array<bfx::KDBuildPrim_*>::reserve(Array<bfx::KDBuildPrim_*
         this->m_flags = this->m_flags & 0xfffffeff;
       }
     }
-    this->m_cap = param_1;
+    this->m_cap = size;
     this->m_data = ppKVar1;
     return;
   }
@@ -2623,7 +2622,7 @@ void __thiscall bfx::Array<bfx::KDBuildPrim_*>::reserve(Array<bfx::KDBuildPrim_*
 
 void __thiscall
 bfx::Array<bfx::BinaryHeap<bfx::DynKDNode_*,float>::Node>::reserve
-          (Array<bfx::BinaryHeap<bfx::DynKDNode_*,float>::Node> *this,int param_1)
+          (Array<bfx::BinaryHeap<bfx::DynKDNode_*,float>::Node> *this,int size)
 
 {
   undefined8 *puVar1;
@@ -2633,9 +2632,9 @@ bfx::Array<bfx::BinaryHeap<bfx::DynKDNode_*,float>::Node>::reserve
   Node *pNVar4;
   int iVar5;
   
-  if (this->m_cap < param_1) {
+  if (this->m_cap < size) {
     pNVar3 = MemoryManager::MallocWrapper
-                       (g_pCurInstance->m_pMemoryManager,(longlong)param_1 << 4,
+                       (g_pCurInstance->m_pMemoryManager,(longlong)size << 4,
                         (uint)(byte)this->m_flags);
     iVar5 = 0;
     pNVar4 = pNVar3;
@@ -2665,7 +2664,7 @@ bfx::Array<bfx::BinaryHeap<bfx::DynKDNode_*,float>::Node>::reserve
         this->m_flags = this->m_flags & 0xfffffeff;
       }
     }
-    this->m_cap = param_1;
+    this->m_cap = size;
     this->m_data = pNVar3;
     return;
   }
@@ -2675,15 +2674,13 @@ bfx::Array<bfx::BinaryHeap<bfx::DynKDNode_*,float>::Node>::reserve
 
 // 1438C8550  IsBoxAInsideBoxB  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxkdtree.cpp:594)
 
-bool __cdecl bfx::IsBoxAInsideBoxB(Box *param_1,Box *param_2)
+bool __cdecl bfx::IsBoxAInsideBoxB(Box *boxA,Box *boxB)
 
 {
-  if (((((param_2->m_min).m_x <= (param_1->m_min).m_x) &&
-       ((param_2->m_min).m_y <= (param_1->m_min).m_y)) &&
-      ((param_2->m_min).m_z <= (param_1->m_min).m_z)) &&
-     ((((param_1->m_max).m_x <= (param_2->m_max).m_x &&
-       ((param_1->m_max).m_y <= (param_2->m_max).m_y)) &&
-      ((param_1->m_max).m_z <= (param_2->m_max).m_z)))) {
+  if (((((boxB->m_min).m_x <= (boxA->m_min).m_x) && ((boxB->m_min).m_y <= (boxA->m_min).m_y)) &&
+      ((boxB->m_min).m_z <= (boxA->m_min).m_z)) &&
+     ((((boxA->m_max).m_x <= (boxB->m_max).m_x && ((boxA->m_max).m_y <= (boxB->m_max).m_y)) &&
+      ((boxA->m_max).m_z <= (boxB->m_max).m_z)))) {
     return true;
   }
   return false;
@@ -2693,7 +2690,7 @@ bool __cdecl bfx::IsBoxAInsideBoxB(Box *param_1,Box *param_2)
 // 1438C8C50  UpdateTreeForNewLeafNodeBBox  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxkdtree.cpp:608)
 
 void __thiscall
-bfx::DynKDTree::UpdateTreeForNewLeafNodeBBox(DynKDTree *this,DynKDNode *param_1,Box *param_2)
+bfx::DynKDTree::UpdateTreeForNewLeafNodeBBox(DynKDTree *this,DynKDNode *pLeafNode,Box *newBBox)
 
 {
   float fVar1;
@@ -2707,49 +2704,49 @@ bfx::DynKDTree::UpdateTreeForNewLeafNodeBBox(DynKDTree *this,DynKDNode *param_1,
   undefined1 auVar9 [16];
   undefined1 auVar10 [16];
   
-  if (param_1 != (DynKDNode *)0x0) {
+  if (pLeafNode != (DynKDNode *)0x0) {
     auVar10._0_12_ = ZEXT812(0);
     auVar10._12_4_ = 0;
     do {
-      fVar1 = (param_2->m_min).m_x;
-      fVar2 = (param_1->m_bbox).m_min.m_x;
-      if ((((fVar2 <= fVar1) && ((param_1->m_bbox).m_min.m_y <= (param_2->m_min).m_y)) &&
-          ((param_1->m_bbox).m_min.m_z <= (param_2->m_min).m_z)) &&
-         ((((param_2->m_max).m_x <= (param_1->m_bbox).m_max.m_x &&
-           ((param_2->m_max).m_y <= (param_1->m_bbox).m_max.m_y)) &&
-          ((param_2->m_max).m_z <= (param_1->m_bbox).m_max.m_z)))) {
+      fVar1 = (newBBox->m_min).m_x;
+      fVar2 = (pLeafNode->m_bbox).m_min.m_x;
+      if ((((fVar2 <= fVar1) && ((pLeafNode->m_bbox).m_min.m_y <= (newBBox->m_min).m_y)) &&
+          ((pLeafNode->m_bbox).m_min.m_z <= (newBBox->m_min).m_z)) &&
+         ((((newBBox->m_max).m_x <= (pLeafNode->m_bbox).m_max.m_x &&
+           ((newBBox->m_max).m_y <= (pLeafNode->m_bbox).m_max.m_y)) &&
+          ((newBBox->m_max).m_z <= (pLeafNode->m_bbox).m_max.m_z)))) {
         return;
       }
-      fVar3 = (param_1->m_bbox).m_min.m_y;
-      fVar4 = (param_1->m_bbox).m_min.m_z;
-      fVar5 = (param_2->m_min).m_y;
-      fVar6 = (param_2->m_min).m_z;
+      fVar3 = (pLeafNode->m_bbox).m_min.m_y;
+      fVar4 = (pLeafNode->m_bbox).m_min.m_z;
+      fVar5 = (newBBox->m_min).m_y;
+      fVar6 = (newBBox->m_min).m_z;
       auVar7 = vcmpss_avx(auVar10,ZEXT416((uint)(fVar2 - fVar1)),2);
       auVar7 = vblendvps_avx(ZEXT416((uint)fVar2),ZEXT416((uint)fVar1),auVar7);
-      (param_1->m_bbox).m_min.m_x = auVar7._0_4_;
+      (pLeafNode->m_bbox).m_min.m_x = auVar7._0_4_;
       auVar7 = vcmpss_avx(auVar10,ZEXT416((uint)(fVar3 - fVar5)),2);
       auVar7 = vblendvps_avx(ZEXT416((uint)fVar3),ZEXT416((uint)fVar5),auVar7);
-      (param_1->m_bbox).m_min.m_y = auVar7._0_4_;
+      (pLeafNode->m_bbox).m_min.m_y = auVar7._0_4_;
       auVar7 = vcmpss_avx(auVar10,ZEXT416((uint)(fVar4 - fVar6)),2);
       auVar7 = vblendvps_avx(ZEXT416((uint)fVar4),ZEXT416((uint)fVar6),auVar7);
-      (param_1->m_bbox).m_min.m_z = auVar7._0_4_;
-      fVar1 = (param_1->m_bbox).m_max.m_x;
-      fVar2 = (param_1->m_bbox).m_max.m_y;
-      fVar3 = (param_1->m_bbox).m_max.m_z;
-      fVar4 = (param_2->m_max).m_x;
-      fVar5 = (param_2->m_max).m_y;
-      fVar6 = (param_2->m_max).m_z;
+      (pLeafNode->m_bbox).m_min.m_z = auVar7._0_4_;
+      fVar1 = (pLeafNode->m_bbox).m_max.m_x;
+      fVar2 = (pLeafNode->m_bbox).m_max.m_y;
+      fVar3 = (pLeafNode->m_bbox).m_max.m_z;
+      fVar4 = (newBBox->m_max).m_x;
+      fVar5 = (newBBox->m_max).m_y;
+      fVar6 = (newBBox->m_max).m_z;
       auVar7 = vcmpss_avx(auVar10,ZEXT416((uint)(fVar1 - fVar4)),2);
       auVar7 = vblendvps_avx(ZEXT416((uint)fVar4),ZEXT416((uint)fVar1),auVar7);
       auVar8 = vcmpss_avx(auVar10,ZEXT416((uint)(fVar2 - fVar5)),2);
       auVar8 = vblendvps_avx(ZEXT416((uint)fVar5),ZEXT416((uint)fVar2),auVar8);
       auVar9 = vcmpss_avx(auVar10,ZEXT416((uint)(fVar3 - fVar6)),2);
       auVar9 = vblendvps_avx(ZEXT416((uint)fVar6),ZEXT416((uint)fVar3),auVar9);
-      (param_1->m_bbox).m_max.m_z = auVar9._0_4_;
-      (param_1->m_bbox).m_max.m_x = auVar7._0_4_;
-      (param_1->m_bbox).m_max.m_y = auVar8._0_4_;
-      param_1 = param_1->m_pParent;
-    } while (param_1 != (DynKDNode *)0x0);
+      (pLeafNode->m_bbox).m_max.m_z = auVar9._0_4_;
+      (pLeafNode->m_bbox).m_max.m_x = auVar7._0_4_;
+      (pLeafNode->m_bbox).m_max.m_y = auVar8._0_4_;
+      pLeafNode = pLeafNode->m_pParent;
+    } while (pLeafNode != (DynKDNode *)0x0);
   }
   return;
 }
@@ -2757,18 +2754,17 @@ bfx::DynKDTree::UpdateTreeForNewLeafNodeBBox(DynKDTree *this,DynKDNode *param_1,
 
 // 1438C6DA0  CalcVolume  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxkdtree.cpp:627)
 
-float __cdecl bfx::CalcVolume(Box *param_1)
+float __cdecl bfx::CalcVolume(Box *box)
 
 {
-  return ((param_1->m_max).m_y - (param_1->m_min).m_y) *
-         ((param_1->m_max).m_x - (param_1->m_min).m_x) *
-         ((param_1->m_max).m_z - (param_1->m_min).m_z);
+  return ((box->m_max).m_y - (box->m_min).m_y) * ((box->m_max).m_x - (box->m_min).m_x) *
+         ((box->m_max).m_z - (box->m_min).m_z);
 }
 
 
 // 1438C6DD0  CalcVolumeExpansion  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxkdtree.cpp:635)
 
-float __cdecl bfx::CalcVolumeExpansion(Box *param_1,Box *param_2)
+float __cdecl bfx::CalcVolumeExpansion(Box *originalBox,Box *newBox)
 
 {
   float fVar1;
@@ -2786,21 +2782,21 @@ float __cdecl bfx::CalcVolumeExpansion(Box *param_1,Box *param_2)
   undefined1 auVar13 [16];
   float fStack_44;
   
-  uVar5._0_4_ = (param_1->m_max).m_y;
-  uVar5._4_4_ = (param_1->m_max).m_z;
+  uVar5._0_4_ = (originalBox->m_max).m_y;
+  uVar5._4_4_ = (originalBox->m_max).m_z;
   auVar12._8_8_ = 0;
   auVar12._0_8_ = uVar5;
-  fVar1 = (param_2->m_max).m_y;
-  fVar2 = (param_2->m_min).m_y;
-  fVar3 = (param_2->m_max).m_x;
+  fVar1 = (newBox->m_max).m_y;
+  fVar2 = (newBox->m_min).m_y;
+  fVar3 = (newBox->m_max).m_x;
   auVar13._0_12_ = ZEXT812(0);
   auVar13._12_4_ = 0;
   auVar6 = vcmpss_avx(auVar13,ZEXT416((uint)((float)(undefined4)uVar5 - fVar1)),2);
-  fVar4 = (param_2->m_max).m_z;
-  auVar8._0_4_ = (param_1->m_min).m_x;
-  auVar8._4_4_ = (param_1->m_min).m_y;
-  auVar8._8_4_ = (param_1->m_min).m_z;
-  auVar8._12_4_ = (param_1->m_max).m_x;
+  fVar4 = (newBox->m_max).m_z;
+  auVar8._0_4_ = (originalBox->m_min).m_x;
+  auVar8._4_4_ = (originalBox->m_min).m_y;
+  auVar8._8_4_ = (originalBox->m_min).m_z;
+  auVar8._12_4_ = (originalBox->m_max).m_x;
   auVar12 = vblendvps_avx(ZEXT416((uint)fVar1),auVar12,auVar6);
   auVar9 = vshufps_avx(auVar8,auVar8,0x55);
   auVar6 = vcmpss_avx(auVar13,ZEXT416((uint)(auVar9._0_4_ - fVar2)),2);
@@ -2808,49 +2804,49 @@ float __cdecl bfx::CalcVolumeExpansion(Box *param_1,Box *param_2)
   auVar10 = vshufps_avx(auVar8,auVar8,0xff);
   auVar6 = vcmpss_avx(auVar13,ZEXT416((uint)(auVar10._0_4_ - fVar3)),2);
   auVar10 = vblendvps_avx(ZEXT416((uint)fVar3),auVar10,auVar6);
-  auVar7 = vcmpss_avx(auVar13,ZEXT416((uint)((float)auVar8._0_4_ - (param_2->m_min).m_x)),2);
-  auVar6._0_4_ = (param_2->m_min).m_x;
-  auVar6._4_4_ = (param_2->m_min).m_y;
-  auVar6._8_4_ = (param_2->m_min).m_z;
-  auVar6._12_4_ = (param_2->m_max).m_x;
+  auVar7 = vcmpss_avx(auVar13,ZEXT416((uint)((float)auVar8._0_4_ - (newBox->m_min).m_x)),2);
+  auVar6._0_4_ = (newBox->m_min).m_x;
+  auVar6._4_4_ = (newBox->m_min).m_y;
+  auVar6._8_4_ = (newBox->m_min).m_z;
+  auVar6._12_4_ = (newBox->m_max).m_x;
   auVar6 = vblendvps_avx(auVar8,auVar6,auVar7);
   auVar7 = vcmpss_avx(auVar13,ZEXT416((uint)((float)uVar5._4_4_ - fVar4)),2);
   auVar7 = vblendvps_avx(ZEXT416((uint)fVar4),ZEXT416((uint)uVar5._4_4_),auVar7);
   auVar11 = vshufps_avx(auVar8,auVar8,0xaa);
-  auVar8 = vcmpss_avx(auVar13,ZEXT416((uint)(auVar11._0_4_ - (param_2->m_min).m_z)),2);
-  auVar8 = vblendvps_avx(auVar11,*(undefined1 (*) [16])&(param_2->m_min).m_z,auVar8);
+  auVar8 = vcmpss_avx(auVar13,ZEXT416((uint)(auVar11._0_4_ - (newBox->m_min).m_z)),2);
+  auVar8 = vblendvps_avx(auVar11,*(undefined1 (*) [16])&(newBox->m_min).m_z,auVar8);
   return (auVar12._0_4_ - auVar9._0_4_) * (auVar10._0_4_ - auVar6._0_4_) *
          (auVar7._0_4_ - auVar8._0_4_) -
-         ((param_1->m_max).m_y - (param_1->m_min).m_y) *
-         ((param_1->m_max).m_x - (param_1->m_min).m_x) *
-         ((param_1->m_max).m_z - (param_1->m_min).m_z);
+         ((originalBox->m_max).m_y - (originalBox->m_min).m_y) *
+         ((originalBox->m_max).m_x - (originalBox->m_min).m_x) *
+         ((originalBox->m_max).m_z - (originalBox->m_min).m_z);
 }
 
 
 // 1438C8690  RemoveLeafNode  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxkdtree.cpp:645)
 
-void __thiscall bfx::DynKDTree::RemoveLeafNode(DynKDTree *this,DynKDNode *param_1)
+void __thiscall bfx::DynKDTree::RemoveLeafNode(DynKDTree *this,DynKDNode *pLeafNode)
 
 {
   DynKDNode *pDVar1;
   DynKDNode *pDVar2;
   DynKDNode *pDVar3;
   
-  pDVar1 = param_1->m_pParent;
+  pDVar1 = pLeafNode->m_pParent;
   if (pDVar1 == (DynKDNode *)0x0) {
-    *(Node **)param_1 = (this->m_nodePool).m_data.m_pUnused;
-    (this->m_nodePool).m_data.m_pUnused = (Node *)param_1;
+    *(Node **)pLeafNode = (this->m_nodePool).m_data.m_pUnused;
+    (this->m_nodePool).m_data.m_pUnused = (Node *)pLeafNode;
     this->m_pRoot = (DynKDNode *)0x0;
     return;
   }
   pDVar3 = pDVar1->m_pLeft;
   pDVar2 = pDVar1->m_pParent;
-  if (pDVar3 == param_1) {
+  if (pDVar3 == pLeafNode) {
     pDVar3 = pDVar1->m_pRight;
   }
   if (pDVar2 == (DynKDNode *)0x0) {
-    *(Node **)param_1 = (this->m_nodePool).m_data.m_pUnused;
-    *(DynKDNode **)pDVar1 = param_1;
+    *(Node **)pLeafNode = (this->m_nodePool).m_data.m_pUnused;
+    *(DynKDNode **)pDVar1 = pLeafNode;
     (this->m_nodePool).m_data.m_pUnused = (Node *)pDVar1;
     this->m_pRoot = pDVar3;
     pDVar3->m_pParent = (DynKDNode *)0x0;
@@ -2859,14 +2855,14 @@ void __thiscall bfx::DynKDTree::RemoveLeafNode(DynKDTree *this,DynKDNode *param_
   pDVar3->m_pParent = pDVar2;
   if (pDVar2->m_pLeft == pDVar1) {
     pDVar2->m_pLeft = pDVar3;
-    *(Node **)param_1 = (this->m_nodePool).m_data.m_pUnused;
-    *(DynKDNode **)pDVar1 = param_1;
+    *(Node **)pLeafNode = (this->m_nodePool).m_data.m_pUnused;
+    *(DynKDNode **)pDVar1 = pLeafNode;
     (this->m_nodePool).m_data.m_pUnused = (Node *)pDVar1;
     return;
   }
   pDVar2->m_pRight = pDVar3;
-  *(Node **)param_1 = (this->m_nodePool).m_data.m_pUnused;
-  *(DynKDNode **)pDVar1 = param_1;
+  *(Node **)pLeafNode = (this->m_nodePool).m_data.m_pUnused;
+  *(DynKDNode **)pDVar1 = pLeafNode;
   (this->m_nodePool).m_data.m_pUnused = (Node *)pDVar1;
   return;
 }
@@ -2874,7 +2870,7 @@ void __thiscall bfx::DynKDTree::RemoveLeafNode(DynKDTree *this,DynKDNode *param_
 
 // 1438C52E0  AddLeafNode  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxkdtree.cpp:687)
 
-DynKDNode * __thiscall bfx::DynKDTree::AddLeafNode(DynKDTree *this,void *param_1,Box *param_2)
+DynKDNode * __thiscall bfx::DynKDTree::AddLeafNode(DynKDTree *this,void *pLeafData,Box *boxToAdd)
 
 {
   uint *puVar1;
@@ -2913,15 +2909,15 @@ DynKDNode * __thiscall bfx::DynKDTree::AddLeafNode(DynKDTree *this,void *param_1
       (this->m_nodePool).m_data.m_pHead = pBVar8;
     }
     (this->m_nodePool).m_data.m_pUnused = (Node *)*(BlockHeader **)pDVar14;
-    pDVar14->m_pLeft = param_1;
+    pDVar14->m_pLeft = pLeafData;
     *(uint *)pDVar14 = *(uint *)pDVar14 & 0xfffffff7 | 7;
     pDVar14->m_pRight = (DynKDNode *)0x0;
-    (pDVar14->m_bbox).m_min.m_x = (param_2->m_min).m_x;
-    (pDVar14->m_bbox).m_min.m_y = (param_2->m_min).m_y;
-    (pDVar14->m_bbox).m_min.m_z = (param_2->m_min).m_z;
-    (pDVar14->m_bbox).m_max.m_x = (param_2->m_max).m_x;
-    (pDVar14->m_bbox).m_max.m_y = (param_2->m_max).m_y;
-    (pDVar14->m_bbox).m_max.m_z = (param_2->m_max).m_z;
+    (pDVar14->m_bbox).m_min.m_x = (boxToAdd->m_min).m_x;
+    (pDVar14->m_bbox).m_min.m_y = (boxToAdd->m_min).m_y;
+    (pDVar14->m_bbox).m_min.m_z = (boxToAdd->m_min).m_z;
+    (pDVar14->m_bbox).m_max.m_x = (boxToAdd->m_max).m_x;
+    (pDVar14->m_bbox).m_max.m_y = (boxToAdd->m_max).m_y;
+    (pDVar14->m_bbox).m_max.m_z = (boxToAdd->m_max).m_z;
     pDVar14->m_pParent = (DynKDNode *)0x0;
     this->m_pRoot = pDVar14;
     return pDVar14;
@@ -2930,10 +2926,10 @@ DynKDNode * __thiscall bfx::DynKDTree::AddLeafNode(DynKDTree *this,void *param_1
     auVar19 = ZEXT1264(ZEXT812(0));
     do {
       fVar16 = (pDVar14->m_bbox).m_min.m_x;
-      fVar17 = (param_2->m_min).m_x;
-      fVar2 = (param_2->m_min).m_y;
+      fVar17 = (boxToAdd->m_min).m_x;
+      fVar2 = (boxToAdd->m_min).m_y;
       fVar3 = (pDVar14->m_bbox).m_min.m_y;
-      fVar4 = (param_2->m_min).m_z;
+      fVar4 = (boxToAdd->m_min).m_z;
       fVar5 = (pDVar14->m_bbox).m_min.m_z;
       auVar18 = auVar19._0_16_;
       auVar6 = vcmpss_avx(auVar18,ZEXT416((uint)(fVar16 - fVar17)),2);
@@ -2946,10 +2942,10 @@ DynKDNode * __thiscall bfx::DynKDTree::AddLeafNode(DynKDTree *this,void *param_1
       auVar6 = vblendvps_avx(ZEXT416((uint)fVar5),ZEXT416((uint)fVar4),auVar6);
       (pDVar14->m_bbox).m_min.m_z = auVar6._0_4_;
       fVar16 = (pDVar14->m_bbox).m_max.m_x;
-      fVar17 = (param_2->m_max).m_x;
-      fVar2 = (param_2->m_max).m_y;
+      fVar17 = (boxToAdd->m_max).m_x;
+      fVar2 = (boxToAdd->m_max).m_y;
       fVar3 = (pDVar14->m_bbox).m_max.m_y;
-      fVar4 = (param_2->m_max).m_z;
+      fVar4 = (boxToAdd->m_max).m_z;
       fVar5 = (pDVar14->m_bbox).m_max.m_z;
       auVar6 = vcmpss_avx(auVar18,ZEXT416((uint)(fVar16 - fVar17)),2);
       auVar6 = vblendvps_avx(ZEXT416((uint)fVar17),ZEXT416((uint)fVar16),auVar6);
@@ -2960,8 +2956,8 @@ DynKDNode * __thiscall bfx::DynKDTree::AddLeafNode(DynKDTree *this,void *param_1
       (pDVar14->m_bbox).m_max.m_z = auVar18._0_4_;
       (pDVar14->m_bbox).m_max.m_x = auVar6._0_4_;
       (pDVar14->m_bbox).m_max.m_y = auVar7._0_4_;
-      fVar16 = CalcVolumeExpansion(&pDVar14->m_pLeft->m_bbox,param_2);
-      fVar17 = CalcVolumeExpansion(&pDVar14->m_pRight->m_bbox,param_2);
+      fVar16 = CalcVolumeExpansion(&pDVar14->m_pLeft->m_bbox,boxToAdd);
+      fVar17 = CalcVolumeExpansion(&pDVar14->m_pRight->m_bbox,boxToAdd);
       if (fVar17 <= fVar16) {
         pDVar14 = pDVar14->m_pRight;
       }
@@ -2984,16 +2980,16 @@ DynKDNode * __thiscall bfx::DynKDTree::AddLeafNode(DynKDTree *this,void *param_1
     (this->m_nodePool).m_data.m_pHead = pBVar9;
   }
   (this->m_nodePool).m_data.m_pUnused = (Node *)*(BlockHeader **)pDVar15;
-  pDVar15->m_pLeft = param_1;
+  pDVar15->m_pLeft = pLeafData;
   uVar12 = 0;
   *(uint *)pDVar15 = *(uint *)pDVar15 & 0xfffffff7 | 7;
   pDVar15->m_pRight = (DynKDNode *)0x0;
-  (pDVar15->m_bbox).m_min.m_x = (param_2->m_min).m_x;
-  (pDVar15->m_bbox).m_min.m_y = (param_2->m_min).m_y;
-  (pDVar15->m_bbox).m_min.m_z = (param_2->m_min).m_z;
-  (pDVar15->m_bbox).m_max.m_x = (param_2->m_max).m_x;
-  (pDVar15->m_bbox).m_max.m_y = (param_2->m_max).m_y;
-  (pDVar15->m_bbox).m_max.m_z = (param_2->m_max).m_z;
+  (pDVar15->m_bbox).m_min.m_x = (boxToAdd->m_min).m_x;
+  (pDVar15->m_bbox).m_min.m_y = (boxToAdd->m_min).m_y;
+  (pDVar15->m_bbox).m_min.m_z = (boxToAdd->m_min).m_z;
+  (pDVar15->m_bbox).m_max.m_x = (boxToAdd->m_max).m_x;
+  (pDVar15->m_bbox).m_max.m_y = (boxToAdd->m_max).m_y;
+  (pDVar15->m_bbox).m_max.m_z = (boxToAdd->m_max).m_z;
   pDVar13 = (DynKDNode *)(this->m_nodePool).m_data.m_pUnused;
   if (pDVar13 == (DynKDNode *)0x0) {
     pBVar9 = Pool::AllocBlock((this->m_nodePool).m_data.m_nodeSize,
@@ -3013,7 +3009,7 @@ DynKDNode * __thiscall bfx::DynKDTree::AddLeafNode(DynKDTree *this,void *param_1
   local_68[0]._8_8_ = *(undefined8 *)&(pDVar14->m_bbox).m_min.m_z;
   local_68[0].m_max.m_y = (pDVar14->m_bbox).m_max.m_y;
   local_68[0].m_max.m_z = (pDVar14->m_bbox).m_max.m_z;
-  Box::Include(local_68,param_2);
+  Box::Include(local_68,boxToAdd);
   if ((local_68[0].m_max.m_x - local_68[0].m_min.m_x <=
        local_68[0].m_max.m_y - local_68[0].m_min.m_y) ||
      (local_68[0].m_max.m_x - local_68[0].m_min.m_x <= local_68[0].m_max.m_z - local_68[0].m_min.m_z
@@ -3306,16 +3302,16 @@ Box * __cdecl bfx::CalcBBoxForElems(Box *__return_storage_ptr__,KDBuildElem **pa
 
 /* WARNING: Enum "Axis": Some values do not have unique names */
 
-Axis __cdecl bfx::GetLargestDimension(Box *param_1)
+Axis __cdecl bfx::GetLargestDimension(Box *bbox)
 
 {
   float fVar1;
   float fVar2;
   float fVar3;
   
-  fVar1 = (param_1->m_max).m_x - (param_1->m_min).m_x;
-  fVar2 = (param_1->m_max).m_y - (param_1->m_min).m_y;
-  fVar3 = (param_1->m_max).m_z - (param_1->m_min).m_z;
+  fVar1 = (bbox->m_max).m_x - (bbox->m_min).m_x;
+  fVar2 = (bbox->m_max).m_y - (bbox->m_min).m_y;
+  fVar3 = (bbox->m_max).m_z - (bbox->m_min).m_z;
   if ((fVar2 < fVar1) && (fVar3 < fVar1)) {
     return X_AXIS;
   }
@@ -3325,37 +3321,37 @@ Axis __cdecl bfx::GetLargestDimension(Box *param_1)
 
 // 1438C6FC0  CompareX  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxkdtree.cpp:848)
 
-int __cdecl bfx::CompareX(void *param_1,void *param_2)
+int __cdecl bfx::CompareX(void *a,void *b)
 
 {
-  if (**(float **)param_2 < **(float **)param_1) {
+  if (**(float **)b < **(float **)a) {
     return 1;
   }
-  return (**(float **)param_2 <= **(float **)param_1) - 1;
+  return (**(float **)b <= **(float **)a) - 1;
 }
 
 
 // 1438C7060  CompareY  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxkdtree.cpp:849)
 
-int __cdecl bfx::CompareY(void *param_1,void *param_2)
+int __cdecl bfx::CompareY(void *a,void *b)
 
 {
-  if (*(float *)(*(longlong *)param_2 + 4) < *(float *)(*(longlong *)param_1 + 4)) {
+  if (*(float *)(*(longlong *)b + 4) < *(float *)(*(longlong *)a + 4)) {
     return 1;
   }
-  return (*(float *)(*(longlong *)param_2 + 4) <= *(float *)(*(longlong *)param_1 + 4)) - 1;
+  return (*(float *)(*(longlong *)b + 4) <= *(float *)(*(longlong *)a + 4)) - 1;
 }
 
 
 // 1438C7120  CompareZ  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxkdtree.cpp:850)
 
-int __cdecl bfx::CompareZ(void *param_1,void *param_2)
+int __cdecl bfx::CompareZ(void *a,void *b)
 
 {
-  if (*(float *)(*(longlong *)param_2 + 8) < *(float *)(*(longlong *)param_1 + 8)) {
+  if (*(float *)(*(longlong *)b + 8) < *(float *)(*(longlong *)a + 8)) {
     return 1;
   }
-  return (*(float *)(*(longlong *)param_2 + 8) <= *(float *)(*(longlong *)param_1 + 8)) - 1;
+  return (*(float *)(*(longlong *)b + 8) <= *(float *)(*(longlong *)a + 8)) - 1;
 }
 
 
@@ -3363,23 +3359,23 @@ int __cdecl bfx::CompareZ(void *param_1,void *param_2)
 
 /* WARNING: Enum "Axis": Some values do not have unique names */
 
-void __cdecl bfx::SortElemsByBBoxMinOnAxis(KDBuildElem **param_1,int param_2,Axis param_3)
+void __cdecl bfx::SortElemsByBBoxMinOnAxis(KDBuildElem **pData,int numElems,Axis axis)
 
 {
   code *_PtFuncCompare;
   
-  if (param_3 == X_AXIS) {
+  if (axis == X_AXIS) {
     _PtFuncCompare = CompareX;
   }
   else {
     _PtFuncCompare = CompareY;
-    if (param_3 != Y_AXIS) {
+    if (axis != Y_AXIS) {
       _PtFuncCompare = CompareZ;
     }
   }
                     /* WARNING: Could not recover jumptable at 0x0001438c875b. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  qsort(param_1,(longlong)param_2,8,_PtFuncCompare);
+  qsort(pData,(longlong)numElems,8,_PtFuncCompare);
   return;
 }
 
@@ -3415,7 +3411,7 @@ Box * __thiscall bfx::DynKDTree::GetBBox(DynKDTree *this,Box *__return_storage_p
 
 int __cdecl
 bfx::DivideElemsAlongAxisBasedOnBBoxMin
-          (KDBuildElem **param_1,int param_2,Axis param_3,float param_4,KDBuildElem **param_5)
+          (KDBuildElem **pData,int numElems,Axis axis,float splitValue,KDBuildElem **pScratchPad)
 
 {
   KDBuildElem *pKVar1;
@@ -3426,19 +3422,19 @@ bfx::DivideElemsAlongAxisBasedOnBBoxMin
   longlong lVar6;
   longlong lVar7;
   
-  lVar7 = (longlong)param_2;
-  ppKVar4 = param_1;
-  ppKVar5 = param_5;
+  lVar7 = (longlong)numElems;
+  ppKVar4 = pData;
+  ppKVar5 = pScratchPad;
   if (lVar7 < 4) {
     lVar3 = 0;
   }
   else {
-    ppKVar2 = param_1 + 2;
+    ppKVar2 = pData + 2;
     lVar6 = (lVar7 - 4U >> 2) + 1;
     lVar3 = lVar6 * 4;
     do {
       pKVar1 = ppKVar2[-2];
-      if (param_4 <= (&(pKVar1->m_bbox).m_min.m_x)[(int)param_3]) {
+      if (splitValue <= (&(pKVar1->m_bbox).m_min.m_x)[(int)axis]) {
         *ppKVar5 = pKVar1;
         ppKVar5 = ppKVar5 + 1;
       }
@@ -3447,7 +3443,7 @@ bfx::DivideElemsAlongAxisBasedOnBBoxMin
         ppKVar4 = ppKVar4 + 1;
       }
       pKVar1 = ppKVar2[-1];
-      if (param_4 <= (&(pKVar1->m_bbox).m_min.m_x)[(int)param_3]) {
+      if (splitValue <= (&(pKVar1->m_bbox).m_min.m_x)[(int)axis]) {
         *ppKVar5 = pKVar1;
         ppKVar5 = ppKVar5 + 1;
       }
@@ -3456,7 +3452,7 @@ bfx::DivideElemsAlongAxisBasedOnBBoxMin
         ppKVar4 = ppKVar4 + 1;
       }
       pKVar1 = *ppKVar2;
-      if (param_4 <= (&(pKVar1->m_bbox).m_min.m_x)[(int)param_3]) {
+      if (splitValue <= (&(pKVar1->m_bbox).m_min.m_x)[(int)axis]) {
         *ppKVar5 = pKVar1;
         ppKVar5 = ppKVar5 + 1;
       }
@@ -3465,7 +3461,7 @@ bfx::DivideElemsAlongAxisBasedOnBBoxMin
         ppKVar4 = ppKVar4 + 1;
       }
       pKVar1 = ppKVar2[1];
-      if (param_4 <= (&(pKVar1->m_bbox).m_min.m_x)[(int)param_3]) {
+      if (splitValue <= (&(pKVar1->m_bbox).m_min.m_x)[(int)axis]) {
         *ppKVar5 = pKVar1;
         ppKVar5 = ppKVar5 + 1;
       }
@@ -3478,8 +3474,8 @@ bfx::DivideElemsAlongAxisBasedOnBBoxMin
     } while (lVar6 != 0);
   }
   for (; lVar3 < lVar7; lVar3 = lVar3 + 1) {
-    pKVar1 = param_1[lVar3];
-    if (param_4 <= (&(pKVar1->m_bbox).m_min.m_x)[(int)param_3]) {
+    pKVar1 = pData[lVar3];
+    if (splitValue <= (&(pKVar1->m_bbox).m_min.m_x)[(int)axis]) {
       *ppKVar5 = pKVar1;
       ppKVar5 = ppKVar5 + 1;
     }
@@ -3488,8 +3484,8 @@ bfx::DivideElemsAlongAxisBasedOnBBoxMin
       ppKVar4 = ppKVar4 + 1;
     }
   }
-  memcpy(ppKVar4,param_5,(longlong)ppKVar5 - (longlong)param_5 & 0xfffffffffffffff8);
-  return (int)((longlong)ppKVar4 - (longlong)param_1 >> 3);
+  memcpy(ppKVar4,pScratchPad,(longlong)ppKVar5 - (longlong)pScratchPad & 0xfffffffffffffff8);
+  return (int)((longlong)ppKVar4 - (longlong)pData >> 3);
 }
 
 
@@ -3500,7 +3496,7 @@ bfx::DivideElemsAlongAxisBasedOnBBoxMin
 // ptradd PTRSUB 1564a4080 8 1
 // ptradd PTRSUB 1564a4080 8 1
 
-void __thiscall bfx::DynKDTree::BuildFromElems(DynKDTree *this,Array<bfx::KDBuildElem> *param_1)
+void __thiscall bfx::DynKDTree::BuildFromElems(DynKDTree *this,Array<bfx::KDBuildElem> *elems)
 
 {
   uint *puVar1;
@@ -3571,7 +3567,7 @@ void __thiscall bfx::DynKDTree::BuildFromElems(DynKDTree *this,Array<bfx::KDBuil
   undefined1 local_98 [16];
   undefined1 local_88 [16];
   
-  uVar3 = param_1->m_size;
+  uVar3 = elems->m_size;
   if (uVar3 != 0) {
     uVar14 = 0;
     local_140.m_flags = (uint)(byte)(undefined1)MEM_BFXSYSTEM;
@@ -3580,7 +3576,7 @@ void __thiscall bfx::DynKDTree::BuildFromElems(DynKDTree *this,Array<bfx::KDBuil
     local_140.m_cap = 0;
     Array<bfx::KDBuildElem_*>::resize(&local_140,uVar3);
     local_f8.m_flags = (uint)(byte)(undefined1)MEM_BFXSYSTEM;
-    pKVar16 = param_1->m_data;
+    pKVar16 = elems->m_data;
     local_f8.m_data = (KDBuildElem **)0x0;
     local_f8.m_size = 0;
     local_f8.m_cap = 0;
@@ -3920,23 +3916,23 @@ void __thiscall bfx::DynKDTree::BuildFromElems(DynKDTree *this,Array<bfx::KDBuil
 
 // 1438C5200  operator<<  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxkdtree.cpp:969)
 
-BinaryImageOut * __cdecl bfx::operator<<(BinaryImageOut *param_1,KDNode *param_2)
+BinaryImageOut * __cdecl bfx::operator<<(BinaryImageOut *output,KDNode *x)
 
 {
-  BinaryImageOut::WriteLong(param_1,(BinaryLong)param_2->m_data);
-  BinaryImageOut::WriteLong(param_1,(BinaryLong)param_2->m_dLeft);
-  BinaryImageOut::WriteLong(param_1,(BinaryLong)param_2->m_dRight);
-  return param_1;
+  BinaryImageOut::WriteLong(output,(BinaryLong)x->m_data);
+  BinaryImageOut::WriteLong(output,(BinaryLong)x->m_dLeft);
+  BinaryImageOut::WriteLong(output,(BinaryLong)x->m_dRight);
+  return output;
 }
 
 
 // 1438C51E0  operator<<  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxkdtree.cpp:975)
 
-BinaryImageOut * __cdecl bfx::operator<<(BinaryImageOut *param_1,KDLeaf *param_2)
+BinaryImageOut * __cdecl bfx::operator<<(BinaryImageOut *output,KDLeaf *x)
 
 {
-  BinaryImageOut::WriteLong(param_1,(BinaryLong)param_2->m_data);
-  return param_1;
+  BinaryImageOut::WriteLong(output,(BinaryLong)x->m_data);
+  return output;
 }
 
 
@@ -4008,7 +4004,7 @@ Box * __cdecl bfx::CalcBBox(Box *__return_storage_ptr__,KDBuildPrim **param_1,in
 
 /* WARNING: Enum "Axis": Some values do not have unique names */
 
-Span __cdecl bfx::CalcSpan(KDBuildPrim **param_1,int param_2,Axis param_3)
+Span __cdecl bfx::CalcSpan(KDBuildPrim **pPrims,int numPrims,Axis axis)
 
 {
   undefined4 in_register_00000014;
@@ -4018,25 +4014,25 @@ Span __cdecl bfx::CalcSpan(KDBuildPrim **param_1,int param_2,Axis param_3)
   float fVar3;
   float fVar4;
   
-  puVar1 = (undefined8 *)CONCAT44(in_register_00000014,param_2);
-  *(undefined4 *)param_1 = 0x7f7fffff;
-  *(undefined4 *)((longlong)param_1 + 4) = 0xff7fffff;
-  if (0 < (int)param_3) {
-    uVar2 = (ulonglong)param_3;
+  puVar1 = (undefined8 *)CONCAT44(in_register_00000014,numPrims);
+  *(undefined4 *)pPrims = 0x7f7fffff;
+  *(undefined4 *)((longlong)pPrims + 4) = 0xff7fffff;
+  if (0 < (int)axis) {
+    uVar2 = (ulonglong)axis;
     do {
       fVar3 = (float)(**(code **)(*(longlong *)*puVar1 + 0x10))((longlong *)*puVar1,in_R9D);
       fVar4 = (float)(**(code **)(*(longlong *)*puVar1 + 0x18))((longlong *)*puVar1,in_R9D);
-      if (fVar3 < *(float *)param_1) {
-        *(float *)param_1 = fVar3;
+      if (fVar3 < *(float *)pPrims) {
+        *(float *)pPrims = fVar3;
       }
-      if (*(float *)((longlong)param_1 + 4) < fVar4) {
-        *(float *)((longlong)param_1 + 4) = fVar4;
+      if (*(float *)((longlong)pPrims + 4) < fVar4) {
+        *(float *)((longlong)pPrims + 4) = fVar4;
       }
       puVar1 = puVar1 + 1;
       uVar2 = uVar2 - 1;
     } while (uVar2 != 0);
   }
-  return (Span)param_1;
+  return (Span)pPrims;
 }
 
 
@@ -4044,14 +4040,14 @@ Span __cdecl bfx::CalcSpan(KDBuildPrim **param_1,int param_2,Axis param_3)
 
 /* WARNING: Enum "Axis": Some values do not have unique names */
 
-int __cdecl bfx::CompareOnAxis_Builder3D(void *param_1,void *param_2,Axis param_3)
+int __cdecl bfx::CompareOnAxis_Builder3D(void *a,void *b,Axis axis)
 
 {
   float fVar1;
   float fVar2;
   
-  fVar1 = (float)(**(code **)(**(longlong **)param_1 + 8))(*(longlong **)param_1,param_3);
-  fVar2 = (float)(**(code **)(**(longlong **)param_2 + 8))(*(longlong **)param_2,param_3);
+  fVar1 = (float)(**(code **)(**(longlong **)a + 8))(*(longlong **)a,axis);
+  fVar2 = (float)(**(code **)(**(longlong **)b + 8))(*(longlong **)b,axis);
   if (fVar2 < fVar1) {
     return 1;
   }
@@ -4061,14 +4057,14 @@ int __cdecl bfx::CompareOnAxis_Builder3D(void *param_1,void *param_2,Axis param_
 
 // 1438C6FF0  CompareX_Builder3D  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxkdtree.cpp:1024)
 
-int __cdecl bfx::CompareX_Builder3D(void *param_1,void *param_2)
+int __cdecl bfx::CompareX_Builder3D(void *a,void *b)
 
 {
   float fVar1;
   float fVar2;
   
-  fVar1 = (float)(**(code **)(**(longlong **)param_1 + 8))(*(longlong **)param_1,0);
-  fVar2 = (float)(**(code **)(**(longlong **)param_2 + 8))(*(longlong **)param_2,0);
+  fVar1 = (float)(**(code **)(**(longlong **)a + 8))(*(longlong **)a,0);
+  fVar2 = (float)(**(code **)(**(longlong **)b + 8))(*(longlong **)b,0);
   if (fVar2 < fVar1) {
     return 1;
   }
@@ -4078,14 +4074,14 @@ int __cdecl bfx::CompareX_Builder3D(void *param_1,void *param_2)
 
 // 1438C70A0  CompareY_Builder3D  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxkdtree.cpp:1025)
 
-int __cdecl bfx::CompareY_Builder3D(void *param_1,void *param_2)
+int __cdecl bfx::CompareY_Builder3D(void *a,void *b)
 
 {
   float fVar1;
   float fVar2;
   
-  fVar1 = (float)(**(code **)(**(longlong **)param_1 + 8))(*(longlong **)param_1,1);
-  fVar2 = (float)(**(code **)(**(longlong **)param_2 + 8))(*(longlong **)param_2,1);
+  fVar1 = (float)(**(code **)(**(longlong **)a + 8))(*(longlong **)a,1);
+  fVar2 = (float)(**(code **)(**(longlong **)b + 8))(*(longlong **)b,1);
   if (fVar2 < fVar1) {
     return 1;
   }
@@ -4095,14 +4091,14 @@ int __cdecl bfx::CompareY_Builder3D(void *param_1,void *param_2)
 
 // 1438C7160  CompareZ_Builder3D  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxkdtree.cpp:1026)
 
-int __cdecl bfx::CompareZ_Builder3D(void *param_1,void *param_2)
+int __cdecl bfx::CompareZ_Builder3D(void *a,void *b)
 
 {
   float fVar1;
   float fVar2;
   
-  fVar1 = (float)(**(code **)(**(longlong **)param_1 + 8))(*(longlong **)param_1,2);
-  fVar2 = (float)(**(code **)(**(longlong **)param_2 + 8))(*(longlong **)param_2,2);
+  fVar1 = (float)(**(code **)(**(longlong **)a + 8))(*(longlong **)a,2);
+  fVar2 = (float)(**(code **)(**(longlong **)b + 8))(*(longlong **)b,2);
   if (fVar2 < fVar1) {
     return 1;
   }
@@ -4118,152 +4114,151 @@ int __cdecl bfx::CompareZ_Builder3D(void *param_1,void *param_2)
 
 /* WARNING: Enum "Axis": Some values do not have unique names */
 
-KDBuildNode * __cdecl bfx::BuildTree(KDBuildPrim **param_1,int param_2)
+KDBuildNode * __cdecl bfx::BuildTree(KDBuildPrim **pPrims,int numPrims)
 
 {
   MemoryManager *pMVar1;
   KDBuildPrim *pKVar2;
   float fVar3;
-  int iVar4;
+  int numPrims_00;
+  KDBuildNode *pKVar4;
   KDBuildNode *pKVar5;
   KDBuildNode *pKVar6;
   KDBuildNode *pKVar7;
-  KDBuildNode *pKVar8;
-  KDBuildPrim **ppKVar9;
-  KDBuildNode *pKVar10;
-  uint uVar11;
-  ulonglong uVar12;
+  KDBuildPrim **ppKVar8;
+  KDBuildNode *pKVar9;
+  uint numPrims_01;
+  ulonglong uVar10;
   code *_PtFuncCompare;
   undefined1 extraout_var [56];
   undefined1 extraout_var_00 [56];
-  undefined1 auVar13 [64];
-  float fVar14;
-  undefined1 auVar15 [16];
-  undefined1 auVar16 [64];
-  float fVar17;
-  undefined1 auVar18 [16];
+  undefined1 auVar11 [64];
+  float fVar12;
+  undefined1 auVar13 [16];
+  undefined1 auVar14 [64];
+  float fVar15;
+  undefined1 auVar16 [16];
+  undefined1 auVar17 [64];
+  undefined1 auVar18 [64];
   undefined1 auVar19 [64];
   undefined1 auVar20 [64];
   undefined1 auVar21 [64];
   undefined1 auVar22 [64];
   undefined1 auVar23 [64];
-  undefined1 auVar24 [64];
-  undefined1 auVar25 [64];
   undefined8 local_d8;
   undefined8 uStack_d0;
   float local_c8;
   float local_c4;
   
-  if (param_2 != 1) {
-    auVar16 = ZEXT464(0xff7fffff);
-    auVar19 = ZEXT464(0x7f7fffff);
+  if (numPrims != 1) {
+    auVar14 = ZEXT464(0xff7fffff);
+    auVar17 = ZEXT464(0x7f7fffff);
     local_d8 = 0x7f7fffff7f7fffff;
     uStack_d0 = 0xff7fffff7f7fffff;
-    auVar15 = auVar16._0_16_;
-    auVar13 = ZEXT1664(auVar15);
-    auVar18 = auVar19._0_16_;
-    auVar22 = ZEXT1664(auVar18);
-    auVar21 = ZEXT1664(auVar18);
-    auVar20 = ZEXT1664(auVar18);
-    auVar18 = auVar15;
-    if (0 < param_2) {
-      auVar13 = ZEXT464(0xff7fffff);
+    auVar13 = auVar14._0_16_;
+    auVar11 = ZEXT1664(auVar13);
+    auVar16 = auVar17._0_16_;
+    auVar20 = ZEXT1664(auVar16);
+    auVar19 = ZEXT1664(auVar16);
+    auVar18 = ZEXT1664(auVar16);
+    auVar16 = auVar13;
+    if (0 < numPrims) {
+      auVar11 = ZEXT464(0xff7fffff);
+      auVar18 = ZEXT464(0x7f7fffff);
+      auVar19 = ZEXT464(0x7f7fffff);
       auVar20 = ZEXT464(0x7f7fffff);
-      auVar21 = ZEXT464(0x7f7fffff);
-      auVar22 = ZEXT464(0x7f7fffff);
-      auVar23 = ZEXT1264(ZEXT812(0));
-      uVar12 = (ulonglong)(uint)param_2;
-      ppKVar9 = param_1;
+      auVar21 = ZEXT1264(ZEXT812(0));
+      uVar10 = (ulonglong)(uint)numPrims;
+      ppKVar8 = pPrims;
       do {
-        auVar25 = ZEXT1664(auVar18);
-        auVar24 = ZEXT1664(auVar15);
-        (**(code **)((longlong)**ppKVar9 + 0x20))(*ppKVar9,&local_d8);
-        ppKVar9 = ppKVar9 + 1;
-        auVar18 = auVar23._0_16_;
-        auVar15 = vcmpss_avx(auVar18,ZEXT416((uint)(auVar22._0_4_ - (float)local_d8)),2);
-        auVar15 = vblendvps_avx(auVar22._0_16_,ZEXT416((uint)(float)local_d8),auVar15);
-        auVar22 = ZEXT1664(auVar15);
-        auVar15 = vcmpss_avx(auVar18,ZEXT416((uint)(auVar21._0_4_ - local_d8._4_4_)),2);
-        auVar15 = vblendvps_avx(auVar21._0_16_,ZEXT416((uint)local_d8._4_4_),auVar15);
-        auVar21 = ZEXT1664(auVar15);
-        auVar15 = vcmpss_avx(auVar18,ZEXT416((uint)(auVar20._0_4_ - (float)uStack_d0)),2);
-        auVar15 = vblendvps_avx(auVar20._0_16_,ZEXT416((uint)(float)uStack_d0),auVar15);
-        auVar20 = ZEXT1664(auVar15);
-        auVar15 = vcmpss_avx(auVar18,ZEXT416((uint)(auVar13._0_4_ - uStack_d0._4_4_)),2);
-        auVar15 = vblendvps_avx(ZEXT416((uint)uStack_d0._4_4_),auVar13._0_16_,auVar15);
-        auVar13 = ZEXT1664(auVar15);
-        auVar15 = vcmpss_avx(auVar18,ZEXT416((uint)(auVar24._0_4_ - local_c8)),2);
-        auVar15 = vblendvps_avx(ZEXT416((uint)local_c8),auVar24._0_16_,auVar15);
-        auVar18 = vcmpss_avx(auVar18,ZEXT416((uint)(auVar25._0_4_ - local_c4)),2);
-        auVar18 = vblendvps_avx(ZEXT416((uint)local_c4),auVar25._0_16_,auVar18);
-        uVar12 = uVar12 - 1;
-      } while (uVar12 != 0);
+        auVar23 = ZEXT1664(auVar16);
+        auVar22 = ZEXT1664(auVar13);
+        (**(code **)((longlong)**ppKVar8 + 0x20))(*ppKVar8,&local_d8);
+        ppKVar8 = ppKVar8 + 1;
+        auVar16 = auVar21._0_16_;
+        auVar13 = vcmpss_avx(auVar16,ZEXT416((uint)(auVar20._0_4_ - (float)local_d8)),2);
+        auVar13 = vblendvps_avx(auVar20._0_16_,ZEXT416((uint)(float)local_d8),auVar13);
+        auVar20 = ZEXT1664(auVar13);
+        auVar13 = vcmpss_avx(auVar16,ZEXT416((uint)(auVar19._0_4_ - local_d8._4_4_)),2);
+        auVar13 = vblendvps_avx(auVar19._0_16_,ZEXT416((uint)local_d8._4_4_),auVar13);
+        auVar19 = ZEXT1664(auVar13);
+        auVar13 = vcmpss_avx(auVar16,ZEXT416((uint)(auVar18._0_4_ - (float)uStack_d0)),2);
+        auVar13 = vblendvps_avx(auVar18._0_16_,ZEXT416((uint)(float)uStack_d0),auVar13);
+        auVar18 = ZEXT1664(auVar13);
+        auVar13 = vcmpss_avx(auVar16,ZEXT416((uint)(auVar11._0_4_ - uStack_d0._4_4_)),2);
+        auVar13 = vblendvps_avx(ZEXT416((uint)uStack_d0._4_4_),auVar11._0_16_,auVar13);
+        auVar11 = ZEXT1664(auVar13);
+        auVar13 = vcmpss_avx(auVar16,ZEXT416((uint)(auVar22._0_4_ - local_c8)),2);
+        auVar13 = vblendvps_avx(ZEXT416((uint)local_c8),auVar22._0_16_,auVar13);
+        auVar16 = vcmpss_avx(auVar16,ZEXT416((uint)(auVar23._0_4_ - local_c4)),2);
+        auVar16 = vblendvps_avx(ZEXT416((uint)local_c4),auVar23._0_16_,auVar16);
+        uVar10 = uVar10 - 1;
+      } while (uVar10 != 0);
     }
-    pKVar5 = (KDBuildNode *)0x0;
-    fVar14 = auVar15._0_4_ - auVar21._0_4_;
-    fVar17 = auVar13._0_4_ - auVar22._0_4_;
-    fVar3 = auVar18._0_4_ - auVar20._0_4_;
-    if ((fVar17 <= fVar14) || (fVar17 <= fVar3)) {
+    pKVar4 = (KDBuildNode *)0x0;
+    fVar12 = auVar13._0_4_ - auVar19._0_4_;
+    fVar15 = auVar11._0_4_ - auVar20._0_4_;
+    fVar3 = auVar16._0_4_ - auVar18._0_4_;
+    if ((fVar15 <= fVar12) || (fVar15 <= fVar3)) {
       _PtFuncCompare = CompareY_Builder3D;
-      pKVar10 = (KDBuildNode *)0x2;
-      if (fVar3 < fVar14) {
-        pKVar10 = (KDBuildNode *)0x1;
+      pKVar9 = (KDBuildNode *)0x2;
+      if (fVar3 < fVar12) {
+        pKVar9 = (KDBuildNode *)0x1;
       }
-      if ((int)pKVar10 != 1) {
+      if ((int)pKVar9 != 1) {
         _PtFuncCompare = CompareZ_Builder3D;
       }
-      qsort(param_1,(longlong)param_2,8,_PtFuncCompare);
+      qsort(pPrims,(longlong)numPrims,8,_PtFuncCompare);
     }
     else {
-      qsort(param_1,(longlong)param_2,8,CompareX_Builder3D);
-      pKVar10 = pKVar5;
+      qsort(pPrims,(longlong)numPrims,8,CompareX_Builder3D);
+      pKVar9 = pKVar4;
     }
-    iVar4 = param_2 / 2;
-    pKVar6 = pKVar5;
-    if (0 < iVar4) {
+    numPrims_00 = numPrims / 2;
+    pKVar5 = pKVar4;
+    if (0 < numPrims_00) {
       do {
-        (**(code **)((longlong)*param_1[(longlong)pKVar6] + 0x10))
-                  (param_1[(longlong)pKVar6],pKVar10);
-        auVar13._0_8_ =
-             (**(code **)((longlong)*param_1[(longlong)pKVar6] + 0x18))
-                       (param_1[(longlong)pKVar6],pKVar10);
-        auVar13._8_56_ = extraout_var;
-        pKVar6 = (KDBuildNode *)&pKVar6->field_0x1;
-        auVar15 = vmaxss_avx(auVar13._0_16_,auVar16._0_16_);
-        auVar16 = ZEXT1664(auVar15);
-      } while ((longlong)pKVar6 < (longlong)iVar4);
+        (**(code **)((longlong)*pPrims[(longlong)pKVar5] + 0x10))(pPrims[(longlong)pKVar5],pKVar9);
+        auVar11._0_8_ =
+             (**(code **)((longlong)*pPrims[(longlong)pKVar5] + 0x18))
+                       (pPrims[(longlong)pKVar5],pKVar9);
+        auVar11._8_56_ = extraout_var;
+        pKVar5 = (KDBuildNode *)&pKVar5->field_0x1;
+        auVar13 = vmaxss_avx(auVar11._0_16_,auVar14._0_16_);
+        auVar14 = ZEXT1664(auVar13);
+      } while ((longlong)pKVar5 < (longlong)numPrims_00);
     }
-    uVar11 = param_2 - iVar4;
-    if (0 < (int)uVar11) {
-      uVar12 = (ulonglong)uVar11;
-      ppKVar9 = param_1 + iVar4;
+    numPrims_01 = numPrims - numPrims_00;
+    if (0 < (int)numPrims_01) {
+      uVar10 = (ulonglong)numPrims_01;
+      ppKVar8 = pPrims + numPrims_00;
       do {
-        auVar20._0_8_ = (**(code **)((longlong)**ppKVar9 + 0x10))(*ppKVar9,pKVar10);
-        auVar20._8_56_ = extraout_var_00;
-        auVar13 = ZEXT1664(auVar20._0_16_);
-        (**(code **)((longlong)**ppKVar9 + 0x18))(*ppKVar9,pKVar10);
-        ppKVar9 = ppKVar9 + 1;
-        auVar15 = vminss_avx(auVar19._0_16_,auVar13._0_16_);
-        auVar19 = ZEXT1664(auVar15);
-        uVar12 = uVar12 - 1;
-      } while (uVar12 != 0);
+        auVar18._0_8_ = (**(code **)((longlong)**ppKVar8 + 0x10))(*ppKVar8,pKVar9);
+        auVar18._8_56_ = extraout_var_00;
+        auVar11 = ZEXT1664(auVar18._0_16_);
+        (**(code **)((longlong)**ppKVar8 + 0x18))(*ppKVar8,pKVar9);
+        ppKVar8 = ppKVar8 + 1;
+        auVar13 = vminss_avx(auVar17._0_16_,auVar11._0_16_);
+        auVar17 = ZEXT1664(auVar13);
+        uVar10 = uVar10 - 1;
+      } while (uVar10 != 0);
     }
-    pKVar6 = BuildTree(param_1,iVar4);
-    pKVar7 = BuildTree(param_1 + iVar4,uVar11);
+    pKVar5 = BuildTree(pPrims,numPrims_00);
+    pKVar6 = BuildTree(pPrims + numPrims_00,numPrims_01);
     pMVar1 = g_pCurInstance->m_pMemoryManager;
     if (pMVar1->m_debugFlags == 0) {
-      pKVar8 = (KDBuildNode *)
+      pKVar7 = (KDBuildNode *)
                (**(code **)*pMVar1->m_pCustomAllocator)(pMVar1->m_pCustomAllocator,0x30);
-      fVar17 = auVar19._0_4_;
-      fVar14 = auVar16._0_4_;
+      fVar15 = auVar17._0_4_;
+      fVar12 = auVar14._0_4_;
     }
     else {
-      pKVar8 = MemoryManager::Malloc(pMVar1,0x30,MEM_BFXSYSTEM,8);
-      fVar17 = auVar19._0_4_;
-      fVar14 = auVar16._0_4_;
+      pKVar7 = MemoryManager::Malloc(pMVar1,0x30,MEM_BFXSYSTEM,8);
+      fVar15 = auVar17._0_4_;
+      fVar12 = auVar14._0_4_;
     }
-    if (pKVar8 == (KDBuildNode *)0x0) {
-      pKVar8 = pKVar5;
+    if (pKVar7 == (KDBuildNode *)0x0) {
+      pKVar7 = pKVar4;
       if (pMVar1->m_pOutOfMemCB == (_func___cdecl_void *)0x0) {
         OutOfMemoryCrash();
       }
@@ -4272,36 +4267,36 @@ KDBuildNode * __cdecl bfx::BuildTree(KDBuildPrim **param_1,int param_2)
       }
     }
     else {
-      pKVar8->m_leaf = false;
-      pKVar8->m_rightOffset = 0;
-      pKVar8->m_pPrim = (KDBuildPrim *)0x0;
-      pKVar8->m_dLeft = fVar14;
-      pKVar8->m_dRight = fVar17;
-      pKVar8->m_split = (Axis)pKVar10;
-      pKVar8->m_pLeft = pKVar6;
-      pKVar8->m_pRight = pKVar7;
+      pKVar7->m_leaf = false;
+      pKVar7->m_rightOffset = 0;
+      pKVar7->m_pPrim = (KDBuildPrim *)0x0;
+      pKVar7->m_dLeft = fVar12;
+      pKVar7->m_dRight = fVar15;
+      pKVar7->m_split = (Axis)pKVar9;
+      pKVar7->m_pLeft = pKVar5;
+      pKVar7->m_pRight = pKVar6;
     }
-    return pKVar8;
+    return pKVar7;
   }
   pMVar1 = g_pCurInstance->m_pMemoryManager;
   if (pMVar1->m_debugFlags == 0) {
-    pKVar5 = (KDBuildNode *)
+    pKVar4 = (KDBuildNode *)
              (**(code **)*pMVar1->m_pCustomAllocator)(pMVar1->m_pCustomAllocator,0x30);
   }
   else {
-    pKVar5 = MemoryManager::Malloc(pMVar1,0x30,MEM_BFXSYSTEM,8);
+    pKVar4 = MemoryManager::Malloc(pMVar1,0x30,MEM_BFXSYSTEM,8);
   }
-  if (pKVar5 != (KDBuildNode *)0x0) {
-    pKVar2 = *param_1;
-    pKVar5->m_pLeft = (KDBuildNode *)0x0;
-    pKVar5->m_pRight = (KDBuildNode *)0x0;
-    pKVar5->m_dLeft = 0.0;
-    pKVar5->m_dRight = 0.0;
-    pKVar5->m_rightOffset = 0;
-    pKVar5->m_pPrim = pKVar2;
-    pKVar5->m_leaf = true;
-    pKVar5->m_split = NUM_AXES;
-    return pKVar5;
+  if (pKVar4 != (KDBuildNode *)0x0) {
+    pKVar2 = *pPrims;
+    pKVar4->m_pLeft = (KDBuildNode *)0x0;
+    pKVar4->m_pRight = (KDBuildNode *)0x0;
+    pKVar4->m_dLeft = 0.0;
+    pKVar4->m_dRight = 0.0;
+    pKVar4->m_rightOffset = 0;
+    pKVar4->m_pPrim = pKVar2;
+    pKVar4->m_leaf = true;
+    pKVar4->m_split = NUM_AXES;
+    return pKVar4;
   }
   if (pMVar1->m_pOutOfMemCB == (_func___cdecl_void *)0x0) {
     OutOfMemoryCrash();
@@ -4318,14 +4313,14 @@ KDBuildNode * __cdecl bfx::BuildTree(KDBuildPrim **param_1,int param_2)
 
 /* WARNING: Enum "Axis": Some values do not have unique names */
 
-void __cdecl bfx::DeleteTree(KDBuildNode *param_1)
+void __cdecl bfx::DeleteTree(KDBuildNode *pNode)
 
 {
   MemoryManager *this;
   
-  if (param_1->m_leaf == false) {
-    DeleteTree(param_1->m_pLeft);
-    DeleteTree(param_1->m_pRight);
+  if (pNode->m_leaf == false) {
+    DeleteTree(pNode->m_pLeft);
+    DeleteTree(pNode->m_pRight);
   }
   this = g_pCurInstance->m_pMemoryManager;
   if (this->m_debugFlags == 0) {
@@ -4334,7 +4329,7 @@ void __cdecl bfx::DeleteTree(KDBuildNode *param_1)
     (**(code **)((longlong)*this->m_pCustomAllocator + 0x10))();
     return;
   }
-  MemoryManager::Free(this,param_1);
+  MemoryManager::Free(this,pNode);
   return;
 }
 
@@ -4343,17 +4338,17 @@ void __cdecl bfx::DeleteTree(KDBuildNode *param_1)
 
 /* WARNING: Enum "Axis": Some values do not have unique names */
 
-int __cdecl bfx::CountBytes(KDBuildNode *param_1)
+int __cdecl bfx::CountBytes(KDBuildNode *pNode)
 
 {
   int iVar1;
   int iVar2;
   
-  if (param_1->m_leaf != false) {
+  if (pNode->m_leaf != false) {
     return 4;
   }
-  iVar1 = CountBytes(param_1->m_pRight);
-  iVar2 = CountBytes(param_1->m_pLeft);
+  iVar1 = CountBytes(pNode->m_pRight);
+  iVar2 = CountBytes(pNode->m_pLeft);
   return iVar1 + 0xc + iVar2;
 }
 
@@ -4362,7 +4357,7 @@ int __cdecl bfx::CountBytes(KDBuildNode *param_1)
 
 /* WARNING: Enum "Axis": Some values do not have unique names */
 
-void __cdecl bfx::WriteTree(KDBuildNode *param_1,void *param_2,char **param_3)
+void __cdecl bfx::WriteTree(KDBuildNode *pBuild,void *pPrimBase,char **pCur)
 
 {
   float fVar1;
@@ -4372,31 +4367,31 @@ void __cdecl bfx::WriteTree(KDBuildNode *param_1,void *param_2,char **param_3)
   uint uVar5;
   char *pcVar6;
   
-  cVar3 = param_1->m_leaf;
+  cVar3 = pBuild->m_leaf;
   while (cVar3 == '\0') {
-    puVar4 = (uint *)*param_3;
+    puVar4 = (uint *)*pCur;
     pcVar6 = (char *)0x0;
     if (puVar4 != (uint *)0x0) {
-      fVar1 = param_1->m_dRight;
-      fVar2 = param_1->m_dLeft;
-      *puVar4 = (param_1->m_split & 7) << 0x1c | param_1->m_rightOffset & 0xfffffff;
+      fVar1 = pBuild->m_dRight;
+      fVar2 = pBuild->m_dLeft;
+      *puVar4 = (pBuild->m_split & 7) << 0x1c | pBuild->m_rightOffset & 0xfffffff;
       puVar4[1] = (uint)fVar2;
       puVar4[2] = (uint)fVar1;
-      pcVar6 = *param_3;
+      pcVar6 = *pCur;
     }
-    *param_3 = pcVar6 + 0xc;
-    WriteTree(param_1->m_pLeft,param_2,param_3);
-    param_1 = param_1->m_pRight;
-    cVar3 = param_1->m_leaf;
+    *pCur = pcVar6 + 0xc;
+    WriteTree(pBuild->m_pLeft,pPrimBase,pCur);
+    pBuild = pBuild->m_pRight;
+    cVar3 = pBuild->m_leaf;
   }
-  puVar4 = (uint *)*param_3;
+  puVar4 = (uint *)*pCur;
   if (puVar4 == (uint *)0x0) {
-    *param_3 = &DAT_00000004;
+    *pCur = &DAT_00000004;
   }
   else {
-    uVar5 = (**(code **)((longlong)*param_1->m_pPrim + 0x28))(param_1->m_pPrim,param_2);
+    uVar5 = (**(code **)((longlong)*pBuild->m_pPrim + 0x28))(pBuild->m_pPrim,pPrimBase);
     *puVar4 = uVar5 | 0x80000000;
-    *param_3 = *param_3 + 4;
+    *pCur = *pCur + 4;
   }
   return;
 }
@@ -4406,20 +4401,20 @@ void __cdecl bfx::WriteTree(KDBuildNode *param_1,void *param_2,char **param_3)
 
 /* WARNING: Enum "Axis": Some values do not have unique names */
 
-void __thiscall bfx::KDBuildTree::Write(KDBuildTree *this,char *param_1,char *param_2)
+void __thiscall bfx::KDBuildTree::Write(KDBuildTree *this,char *pPrimBase,char *pOutputBuffer)
 
 {
   char *local_res8 [4];
   
-  *(float *)param_2 = (this->m_bbox).m_min.m_x;
-  *(float *)(param_2 + 4) = (this->m_bbox).m_min.m_y;
-  *(float *)(param_2 + 8) = (this->m_bbox).m_min.m_z;
-  *(float *)(param_2 + 0xc) = (this->m_bbox).m_max.m_x;
-  *(float *)(param_2 + 0x10) = (this->m_bbox).m_max.m_y;
-  *(float *)(param_2 + 0x14) = (this->m_bbox).m_max.m_z;
-  *(uint *)(param_2 + 0x18) = this->m_size;
-  local_res8[0] = param_2 + 0x1c;
-  WriteTree(this->m_pRoot,param_1,local_res8);
+  *(float *)pOutputBuffer = (this->m_bbox).m_min.m_x;
+  *(float *)(pOutputBuffer + 4) = (this->m_bbox).m_min.m_y;
+  *(float *)(pOutputBuffer + 8) = (this->m_bbox).m_min.m_z;
+  *(float *)(pOutputBuffer + 0xc) = (this->m_bbox).m_max.m_x;
+  *(float *)(pOutputBuffer + 0x10) = (this->m_bbox).m_max.m_y;
+  *(float *)(pOutputBuffer + 0x14) = (this->m_bbox).m_max.m_z;
+  *(uint *)(pOutputBuffer + 0x18) = this->m_size;
+  local_res8[0] = pOutputBuffer + 0x1c;
+  WriteTree(this->m_pRoot,pPrimBase,local_res8);
   return;
 }
 
@@ -4428,29 +4423,29 @@ void __thiscall bfx::KDBuildTree::Write(KDBuildTree *this,char *param_1,char *pa
 
 /* WARNING: Enum "Axis": Some values do not have unique names */
 
-void __cdecl bfx::WriteTree(KDBuildNode *param_1,void *param_2,BinaryImageOut *param_3)
+void __cdecl bfx::WriteTree(KDBuildNode *pBuild,void *pPrimBase,BinaryImageOut *output)
 
 {
   char cVar1;
   uint uVar2;
-  BinaryLong BVar3;
-  BinaryLong BVar4;
+  BinaryLong val;
+  BinaryLong val_00;
   
-  cVar1 = param_1->m_leaf;
+  cVar1 = pBuild->m_leaf;
   while (cVar1 == '\0') {
-    BVar3 = (BinaryLong)param_1->m_dLeft;
-    BVar4 = (BinaryLong)param_1->m_dRight;
+    val = (BinaryLong)pBuild->m_dLeft;
+    val_00 = (BinaryLong)pBuild->m_dRight;
     BinaryImageOut::WriteLong
-              (param_3,(BinaryLong)
-                       ((param_1->m_split & 7) << 0x1c | param_1->m_rightOffset & 0xfffffff));
-    BinaryImageOut::WriteLong(param_3,BVar3);
-    BinaryImageOut::WriteLong(param_3,BVar4);
-    WriteTree(param_1->m_pLeft,param_2,param_3);
-    param_1 = param_1->m_pRight;
-    cVar1 = param_1->m_leaf;
+              (output,(BinaryLong)
+                      ((pBuild->m_split & 7) << 0x1c | pBuild->m_rightOffset & 0xfffffff));
+    BinaryImageOut::WriteLong(output,val);
+    BinaryImageOut::WriteLong(output,val_00);
+    WriteTree(pBuild->m_pLeft,pPrimBase,output);
+    pBuild = pBuild->m_pRight;
+    cVar1 = pBuild->m_leaf;
   }
-  uVar2 = (**(code **)((longlong)*param_1->m_pPrim + 0x28))(param_1->m_pPrim,param_2);
-  BinaryImageOut::WriteLong(param_3,(BinaryLong)(uVar2 | 0x80000000));
+  uVar2 = (**(code **)((longlong)*pBuild->m_pPrim + 0x28))(pBuild->m_pPrim,pPrimBase);
+  BinaryImageOut::WriteLong(output,(BinaryLong)(uVar2 | 0x80000000));
   return;
 }
 
@@ -4459,17 +4454,17 @@ void __cdecl bfx::WriteTree(KDBuildNode *param_1,void *param_2,BinaryImageOut *p
 
 /* WARNING: Enum "Axis": Some values do not have unique names */
 
-void __thiscall bfx::KDBuildTree::Write(KDBuildTree *this,char *param_1,BinaryImageOut *param_2)
+void __thiscall bfx::KDBuildTree::Write(KDBuildTree *this,char *pPrimBase,BinaryImageOut *output)
 
 {
-  BinaryImageOut::WriteLong(param_2,(BinaryLong)(this->m_bbox).m_min.m_x);
-  BinaryImageOut::WriteLong(param_2,(BinaryLong)(this->m_bbox).m_min.m_y);
-  BinaryImageOut::WriteLong(param_2,(BinaryLong)(this->m_bbox).m_min.m_z);
-  BinaryImageOut::WriteLong(param_2,(BinaryLong)(this->m_bbox).m_max.m_x);
-  BinaryImageOut::WriteLong(param_2,(BinaryLong)(this->m_bbox).m_max.m_y);
-  BinaryImageOut::WriteLong(param_2,(BinaryLong)(this->m_bbox).m_max.m_z);
-  BinaryImageOut::WriteLong(param_2,(BinaryLong)this->m_size);
-  WriteTree(this->m_pRoot,param_1,param_2);
+  BinaryImageOut::WriteLong(output,(BinaryLong)(this->m_bbox).m_min.m_x);
+  BinaryImageOut::WriteLong(output,(BinaryLong)(this->m_bbox).m_min.m_y);
+  BinaryImageOut::WriteLong(output,(BinaryLong)(this->m_bbox).m_min.m_z);
+  BinaryImageOut::WriteLong(output,(BinaryLong)(this->m_bbox).m_max.m_x);
+  BinaryImageOut::WriteLong(output,(BinaryLong)(this->m_bbox).m_max.m_y);
+  BinaryImageOut::WriteLong(output,(BinaryLong)(this->m_bbox).m_max.m_z);
+  BinaryImageOut::WriteLong(output,(BinaryLong)this->m_size);
+  WriteTree(this->m_pRoot,pPrimBase,output);
   return;
 }
 
@@ -4541,23 +4536,23 @@ Box * __cdecl bfx::CalcBBox(Box *__return_storage_ptr__,Array<bfx::KDBuildPrim_*
 
 /* WARNING: Enum "Axis": Some values do not have unique names */
 
-void __cdecl bfx::ComputeNodeOffsets(KDBuildNode *param_1,int *param_2)
+void __cdecl bfx::ComputeNodeOffsets(KDBuildNode *pNode,int *offset)
 
 {
   int iVar1;
   
-  if (param_1->m_leaf != false) {
-    *param_2 = *param_2 + 4;
+  if (pNode->m_leaf != false) {
+    *offset = *offset + 4;
     return;
   }
   do {
-    iVar1 = *param_2;
-    *param_2 = iVar1 + 0xc;
-    ComputeNodeOffsets(param_1->m_pLeft,param_2);
-    param_1->m_rightOffset = *param_2 - iVar1;
-    param_1 = param_1->m_pRight;
-  } while (param_1->m_leaf == false);
-  *param_2 = *param_2 + 4;
+    iVar1 = *offset;
+    *offset = iVar1 + 0xc;
+    ComputeNodeOffsets(pNode->m_pLeft,offset);
+    pNode->m_rightOffset = *offset - iVar1;
+    pNode = pNode->m_pRight;
+  } while (pNode->m_leaf == false);
+  *offset = *offset + 4;
   return;
 }
 
@@ -4571,7 +4566,7 @@ void __cdecl bfx::ComputeNodeOffsets(KDBuildNode *param_1,int *param_2)
 /* WARNING: Enum "Axis": Some values do not have unique names */
 
 KDBuildTree * __thiscall
-bfx::KDBuildTree::KDBuildTree(KDBuildTree *this,Array<bfx::KDBuildPrim_*> *param_1)
+bfx::KDBuildTree::KDBuildTree(KDBuildTree *this,Array<bfx::KDBuildPrim_*> *inputBuildPrims)
 
 {
   MemoryManager *pMVar1;
@@ -4583,20 +4578,20 @@ bfx::KDBuildTree::KDBuildTree(KDBuildTree *this,Array<bfx::KDBuildPrim_*> *param
   ulonglong uVar7;
   uint uVar8;
   float fVar9;
-  undefined1 auVar10 [8];
-  int iVar11;
-  ulonglong uVar12;
-  KDBuildPrim *pKVar13;
-  ulonglong uVar14;
-  undefined1 auVar15 [16];
+  undefined1 pPrims [8];
+  int iVar10;
+  ulonglong uVar11;
+  KDBuildPrim *pKVar12;
+  ulonglong uVar13;
+  undefined1 auVar14 [16];
+  undefined1 auVar15 [64];
   undefined1 auVar16 [64];
   undefined1 auVar17 [64];
   undefined1 auVar18 [64];
   undefined1 auVar19 [64];
-  undefined1 auVar20 [64];
-  undefined1 auVar21 [16];
+  undefined1 auVar20 [16];
+  undefined1 auVar21 [64];
   undefined1 auVar22 [64];
-  undefined1 auVar23 [64];
   uint local_res8 [2];
   KDBuildPrim *local_res10;
   undefined1 local_c8 [8];
@@ -4604,30 +4599,30 @@ bfx::KDBuildTree::KDBuildTree(KDBuildTree *this,Array<bfx::KDBuildPrim_*> *param
   float local_b8;
   float local_b4;
   
-  uVar12 = 0;
-  iVar2 = param_1->m_size;
+  uVar11 = 0;
+  iVar2 = inputBuildPrims->m_size;
   local_c8 = (undefined1  [8])0x0;
   uStack_c0 = 0;
-  local_b8 = (float)(uint)(byte)param_1->m_flags;
-  uVar7 = uVar12;
-  uVar14 = uVar12;
+  local_b8 = (float)(uint)(byte)inputBuildPrims->m_flags;
+  uVar7 = uVar11;
+  uVar13 = uVar11;
   if (0 < iVar2) {
     Array<bfx::KDBuildPrim_*>::expand_cap((Array<bfx::KDBuildPrim_*> *)local_c8,iVar2);
-    iVar2 = param_1->m_size;
-    uVar14 = uStack_c0 >> 0x20;
+    iVar2 = inputBuildPrims->m_size;
+    uVar13 = uStack_c0 >> 0x20;
     uVar7 = uStack_c0 & 0xffffffff;
   }
   uVar8 = (uint)uVar7;
-  auVar10 = local_c8;
+  pPrims = local_c8;
   fVar9 = local_b8;
   if (0 < iVar2) {
     do {
-      iVar11 = (int)uVar12;
+      iVar10 = (int)uVar11;
       iVar2 = (int)uVar7;
-      iVar3 = (int)uVar14;
+      iVar3 = (int)uVar13;
       if (iVar3 == iVar2) {
-        pKVar13 = param_1->m_data[iVar11];
-        local_res10 = pKVar13;
+        pKVar12 = inputBuildPrims->m_data[iVar10];
+        local_res10 = pKVar12;
         if (iVar3 == 0) {
           ppKVar4 = MemoryManager::MallocWrapper
                               (g_pCurInstance->m_pMemoryManager,8,(uint)fVar9 & __MEM_TAG_MAX);
@@ -4636,20 +4631,20 @@ bfx::KDBuildTree::KDBuildTree(KDBuildTree *this,Array<bfx::KDBuildPrim_*> *param
             do {
               if (ppKVar6 != (KDBuildPrim **)0x0) {
                 *ppKVar6 = *(KDBuildPrim **)
-                            (((longlong)auVar10 - (longlong)ppKVar4) + (longlong)ppKVar6);
+                            (((longlong)pPrims - (longlong)ppKVar4) + (longlong)ppKVar6);
               }
               ppKVar6 = ppKVar6 + 1;
               uVar7 = uVar7 - 1;
             } while (uVar7 != 0);
           }
-          if (auVar10 != (undefined1  [8])0x0) {
+          if (pPrims != (undefined1  [8])0x0) {
             if (((uint)fVar9 >> 8 & 1) == 0) {
               pMVar1 = g_pCurInstance->m_pMemoryManager;
               if (pMVar1->m_debugFlags == 0) {
                 (**(code **)((longlong)*pMVar1->m_pCustomAllocator + 0x10))();
               }
               else {
-                MemoryManager::Free(pMVar1,(void *)auVar10);
+                MemoryManager::Free(pMVar1,(void *)pPrims);
               }
             }
             else {
@@ -4657,80 +4652,80 @@ bfx::KDBuildTree::KDBuildTree(KDBuildTree *this,Array<bfx::KDBuildPrim_*> *param
               local_b8 = fVar9;
             }
           }
-          uVar14 = 1;
+          uVar13 = 1;
           uStack_c0 = 0x100000000;
-          pKVar13 = local_res10;
+          pKVar12 = local_res10;
           local_c8 = (undefined1  [8])ppKVar4;
         }
         else {
           Array<bfx::KDBuildPrim_*>::expand_cap((Array<bfx::KDBuildPrim_*> *)local_c8,iVar3 * 2);
-          uVar14 = uStack_c0 >> 0x20;
+          uVar13 = uStack_c0 >> 0x20;
           fVar9 = local_b8;
           iVar2 = (int)(float)uStack_c0;
         }
-        auVar10 = local_c8;
+        pPrims = local_c8;
         if ((KDBuildPrim **)((longlong)local_c8 + (longlong)iVar2 * 8) != (KDBuildPrim **)0x0) {
-          *(KDBuildPrim **)((longlong)local_c8 + (longlong)iVar2 * 8) = pKVar13;
+          *(KDBuildPrim **)((longlong)local_c8 + (longlong)iVar2 * 8) = pKVar12;
         }
       }
-      else if ((KDBuildPrim **)((longlong)auVar10 + (longlong)iVar2 * 8) != (KDBuildPrim **)0x0) {
-        *(KDBuildPrim **)((longlong)auVar10 + (longlong)iVar2 * 8) = param_1->m_data[iVar11];
+      else if ((KDBuildPrim **)((longlong)pPrims + (longlong)iVar2 * 8) != (KDBuildPrim **)0x0) {
+        *(KDBuildPrim **)((longlong)pPrims + (longlong)iVar2 * 8) = inputBuildPrims->m_data[iVar10];
       }
       uVar8 = iVar2 + 1;
       uVar7 = (ulonglong)uVar8;
-      uVar12 = (ulonglong)(iVar11 + 1U);
+      uVar11 = (ulonglong)(iVar10 + 1U);
       uStack_c0 = CONCAT44(uStack_c0._4_4_,uVar8);
-    } while ((int)(iVar11 + 1U) < param_1->m_size);
+    } while ((int)(iVar10 + 1U) < inputBuildPrims->m_size);
   }
-  auVar16 = ZEXT464(0xff7fffff);
-  auVar17 = ZEXT464(0x7f7fffff);
+  auVar15 = ZEXT464(0xff7fffff);
+  auVar16 = ZEXT464(0x7f7fffff);
   local_c8 = (undefined1  [8])0x7f7fffff7f7fffff;
   uStack_c0._0_4_ = 3.4028235e+38;
   uStack_c0._4_4_ = -3.4028235e+38;
-  auVar15 = auVar16._0_16_;
-  auVar20 = ZEXT1664(auVar17._0_16_);
-  auVar19 = ZEXT1664(auVar17._0_16_);
-  auVar18 = ZEXT1664(auVar15);
+  auVar14 = auVar15._0_16_;
+  auVar19 = ZEXT1664(auVar16._0_16_);
+  auVar18 = ZEXT1664(auVar16._0_16_);
+  auVar17 = ZEXT1664(auVar14);
   if (0 < (int)uVar8) {
-    auVar18 = ZEXT464(0xff7fffff);
+    auVar17 = ZEXT464(0xff7fffff);
+    auVar18 = ZEXT464(0x7f7fffff);
     auVar19 = ZEXT464(0x7f7fffff);
-    auVar20 = ZEXT464(0x7f7fffff);
-    auVar17 = ZEXT464(0x7f7fffff);
-    auVar22 = ZEXT1264(ZEXT812(0));
-    uVar14 = (ulonglong)uVar8;
-    ppKVar4 = (KDBuildPrim **)auVar10;
+    auVar16 = ZEXT464(0x7f7fffff);
+    auVar21 = ZEXT1264(ZEXT812(0));
+    uVar13 = (ulonglong)uVar8;
+    ppKVar4 = (KDBuildPrim **)pPrims;
     do {
-      auVar23 = ZEXT1664(auVar15);
+      auVar22 = ZEXT1664(auVar14);
       (**(code **)((longlong)**ppKVar4 + 0x20))(*ppKVar4,local_c8);
       ppKVar4 = ppKVar4 + 1;
-      auVar21 = auVar22._0_16_;
-      auVar15 = vcmpss_avx(auVar21,ZEXT416((uint)(auVar17._0_4_ - (float)local_c8._0_4_)),2);
-      auVar15 = vblendvps_avx(auVar17._0_16_,ZEXT416((uint)local_c8._0_4_),auVar15);
-      auVar17 = ZEXT1664(auVar15);
-      auVar15 = vcmpss_avx(auVar21,ZEXT416((uint)(auVar20._0_4_ - (float)local_c8._4_4_)),2);
-      auVar15 = vblendvps_avx(auVar20._0_16_,ZEXT416((uint)local_c8._4_4_),auVar15);
-      auVar20 = ZEXT1664(auVar15);
-      auVar15 = vcmpss_avx(auVar21,ZEXT416((uint)(auVar19._0_4_ - (float)uStack_c0)),2);
-      auVar15 = vblendvps_avx(auVar19._0_16_,ZEXT416((uint)(float)uStack_c0),auVar15);
-      auVar19 = ZEXT1664(auVar15);
-      auVar15 = vcmpss_avx(auVar21,ZEXT416((uint)(auVar18._0_4_ - uStack_c0._4_4_)),2);
-      auVar15 = vblendvps_avx(ZEXT416((uint)uStack_c0._4_4_),auVar18._0_16_,auVar15);
-      auVar18 = ZEXT1664(auVar15);
-      auVar15 = vcmpss_avx(auVar21,ZEXT416((uint)(auVar16._0_4_ - local_b8)),2);
-      auVar15 = vblendvps_avx(ZEXT416((uint)local_b8),auVar16._0_16_,auVar15);
-      auVar16 = ZEXT1664(auVar15);
-      auVar15 = vcmpss_avx(auVar21,ZEXT416((uint)(auVar23._0_4_ - local_b4)),2);
-      auVar15 = vblendvps_avx(ZEXT416((uint)local_b4),auVar23._0_16_,auVar15);
-      uVar14 = uVar14 - 1;
-    } while (uVar14 != 0);
+      auVar20 = auVar21._0_16_;
+      auVar14 = vcmpss_avx(auVar20,ZEXT416((uint)(auVar16._0_4_ - (float)local_c8._0_4_)),2);
+      auVar14 = vblendvps_avx(auVar16._0_16_,ZEXT416((uint)local_c8._0_4_),auVar14);
+      auVar16 = ZEXT1664(auVar14);
+      auVar14 = vcmpss_avx(auVar20,ZEXT416((uint)(auVar19._0_4_ - (float)local_c8._4_4_)),2);
+      auVar14 = vblendvps_avx(auVar19._0_16_,ZEXT416((uint)local_c8._4_4_),auVar14);
+      auVar19 = ZEXT1664(auVar14);
+      auVar14 = vcmpss_avx(auVar20,ZEXT416((uint)(auVar18._0_4_ - (float)uStack_c0)),2);
+      auVar14 = vblendvps_avx(auVar18._0_16_,ZEXT416((uint)(float)uStack_c0),auVar14);
+      auVar18 = ZEXT1664(auVar14);
+      auVar14 = vcmpss_avx(auVar20,ZEXT416((uint)(auVar17._0_4_ - uStack_c0._4_4_)),2);
+      auVar14 = vblendvps_avx(ZEXT416((uint)uStack_c0._4_4_),auVar17._0_16_,auVar14);
+      auVar17 = ZEXT1664(auVar14);
+      auVar14 = vcmpss_avx(auVar20,ZEXT416((uint)(auVar15._0_4_ - local_b8)),2);
+      auVar14 = vblendvps_avx(ZEXT416((uint)local_b8),auVar15._0_16_,auVar14);
+      auVar15 = ZEXT1664(auVar14);
+      auVar14 = vcmpss_avx(auVar20,ZEXT416((uint)(auVar22._0_4_ - local_b4)),2);
+      auVar14 = vblendvps_avx(ZEXT416((uint)local_b4),auVar22._0_16_,auVar14);
+      uVar13 = uVar13 - 1;
+    } while (uVar13 != 0);
   }
-  (this->m_bbox).m_min.m_x = auVar17._0_4_;
-  (this->m_bbox).m_min.m_y = auVar20._0_4_;
-  (this->m_bbox).m_min.m_z = auVar19._0_4_;
-  (this->m_bbox).m_max.m_x = auVar18._0_4_;
-  (this->m_bbox).m_max.m_y = auVar16._0_4_;
-  (this->m_bbox).m_max.m_z = auVar15._0_4_;
-  pKVar5 = BuildTree((KDBuildPrim **)auVar10,uVar8);
+  (this->m_bbox).m_min.m_x = auVar16._0_4_;
+  (this->m_bbox).m_min.m_y = auVar19._0_4_;
+  (this->m_bbox).m_min.m_z = auVar18._0_4_;
+  (this->m_bbox).m_max.m_x = auVar17._0_4_;
+  (this->m_bbox).m_max.m_y = auVar15._0_4_;
+  (this->m_bbox).m_max.m_z = auVar14._0_4_;
+  pKVar5 = BuildTree((KDBuildPrim **)pPrims,uVar8);
   this->m_pRoot = pKVar5;
   if (pKVar5->m_leaf == false) {
     iVar2 = CountBytes(pKVar5->m_pRight);
@@ -4750,13 +4745,13 @@ bfx::KDBuildTree::KDBuildTree(KDBuildTree *this,Array<bfx::KDBuildPrim_*> *param
   else {
     local_res8[0] = 4;
   }
-  if ((auVar10 != (undefined1  [8])0x0) && (((uint)fVar9 >> 8 & 1) == 0)) {
+  if ((pPrims != (undefined1  [8])0x0) && (((uint)fVar9 >> 8 & 1) == 0)) {
     pMVar1 = g_pCurInstance->m_pMemoryManager;
     if (pMVar1->m_debugFlags == 0) {
       (**(code **)((longlong)*pMVar1->m_pCustomAllocator + 0x10))();
       return this;
     }
-    MemoryManager::Free(pMVar1,(void *)auVar10);
+    MemoryManager::Free(pMVar1,(void *)pPrims);
   }
   return this;
 }
@@ -4771,13 +4766,13 @@ bfx::KDBuildTree::KDBuildTree(KDBuildTree *this,Array<bfx::KDBuildPrim_*> *param
 void __thiscall bfx::KDBuildTree::~KDBuildTree(KDBuildTree *this)
 
 {
-  KDBuildNode *pKVar1;
+  KDBuildNode *ptr;
   MemoryManager *this_00;
   
-  pKVar1 = this->m_pRoot;
-  if (pKVar1->m_leaf == false) {
-    DeleteTree(pKVar1->m_pLeft);
-    DeleteTree(pKVar1->m_pRight);
+  ptr = this->m_pRoot;
+  if (ptr->m_leaf == false) {
+    DeleteTree(ptr->m_pLeft);
+    DeleteTree(ptr->m_pRight);
   }
   this_00 = g_pCurInstance->m_pMemoryManager;
   if (this_00->m_debugFlags == 0) {
@@ -4786,7 +4781,7 @@ void __thiscall bfx::KDBuildTree::~KDBuildTree(KDBuildTree *this)
     (**(code **)((longlong)*this_00->m_pCustomAllocator + 0x10))();
     return;
   }
-  MemoryManager::Free(this_00,pKVar1);
+  MemoryManager::Free(this_00,ptr);
   return;
 }
 
@@ -4798,13 +4793,13 @@ void __thiscall bfx::KDBuildTree::~KDBuildTree(KDBuildTree *this)
 
 /* WARNING: Enum "Axis": Some values do not have unique names */
 
-KDBuildTree * __cdecl bfx::KDBuildTree::Create(Array<bfx::KDBuildPrim_*> *param_1)
+KDBuildTree * __cdecl bfx::KDBuildTree::Create(Array<bfx::KDBuildPrim_*> *inputBuildPrims)
 
 {
   MemoryManager *this;
   KDBuildTree *pKVar1;
   
-  if (param_1->m_size == 0) {
+  if (inputBuildPrims->m_size == 0) {
     return (KDBuildTree *)0x0;
   }
   this = g_pCurInstance->m_pMemoryManager;
@@ -4822,7 +4817,7 @@ KDBuildTree * __cdecl bfx::KDBuildTree::Create(Array<bfx::KDBuildPrim_*> *param_
     OutOfMemoryCrash();
     return (KDBuildTree *)0x0;
   }
-  pKVar1 = KDBuildTree(pKVar1,param_1);
+  pKVar1 = KDBuildTree(pKVar1,inputBuildPrims);
   return pKVar1;
 }
 

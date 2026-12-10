@@ -7,7 +7,7 @@
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl ATClient_StateMachineCaptureObjEnter(LocalClientNum_t param_1)
+void __cdecl ATClient_StateMachineCaptureObjEnter(LocalClientNum_t localClientNum)
 
 {
   dvar_t *pdVar1;
@@ -18,7 +18,7 @@ void __cdecl ATClient_StateMachineCaptureObjEnter(LocalClientNum_t param_1)
   float fVar6;
   
   pdVar1 = DVARFLT_ATClient_ChanceCaptureRandomObjective;
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\autotest\\states\\atclient_statemachinecaptureobj.cpp"
                        ,0x11,ASSERT_TYPE_ASSERT,
@@ -47,13 +47,13 @@ void __cdecl ATClient_StateMachineCaptureObjEnter(LocalClientNum_t param_1)
     iVar3 = rand();
     if (fVar6 < (float)iVar3 * 3.051851e-05) {
       if ((float)iVar3 * 3.051851e-05 <= fVar5) {
-        iVar4 = ATClient_GetClosestObjective(param_1,0xd);
+        iVar4 = ATClient_GetClosestObjective(localClientNum,0xd);
       }
     }
     else {
-      iVar4 = ATClient_GetRandomObjective(param_1,0xd);
+      iVar4 = ATClient_GetRandomObjective(localClientNum,0xd);
     }
-    s_targetObjective[(int)param_1] = iVar4;
+    s_targetObjective[(int)localClientNum] = iVar4;
     if (iVar4 == -1) {
       iVar4 = 0;
     }
@@ -69,7 +69,7 @@ void __cdecl ATClient_StateMachineCaptureObjEnter(LocalClientNum_t param_1)
       Dvar_CheckFrontendServerThread(DVARINT_ATClient_CaptureObjectiveDurationMS);
       iVar4 = (pdVar1->current).integer;
     }
-    s_durationMS[(int)param_1] = iVar4;
+    s_durationMS[(int)localClientNum] = iVar4;
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -111,32 +111,32 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-void __cdecl ATClient_DefendPosition(LocalClientNum_t param_1,vec3_t *param_2)
+void __cdecl ATClient_DefendPosition(LocalClientNum_t localClientNum,vec3_t *pos)
 
 {
   trajectory_t_secure *ptVar1;
   dvar_t *pdVar2;
-  int iVar3;
-  float fVar4;
-  ClActiveClientMP *pCVar5;
-  entityState_t *peVar6;
-  longlong lVar7;
-  vec3_t *pvVar8;
+  int clientNum;
+  float fVar3;
+  ClActiveClientMP *cl;
+  entityState_t *peVar4;
+  longlong lVar5;
+  vec3_t *pvVar6;
   undefined1 auStackY_78 [32];
   vec3_t local_38;
   vec3_t local_28;
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_78;
-  local_28._0_8_ = *(undefined8 *)param_2;
-  local_28.v[2] = param_2->v[2];
-  iVar3 = ATClient_GetClosestEnemyToPos(param_1,&local_28);
-  if (iVar3 != -1) {
-    pCVar5 = ClActiveClientMP::GetClientMP(param_1);
-    peVar6 = ATClient_GetRemotePlayerEntityState(pCVar5,iVar3);
+  local_28._0_8_ = *(undefined8 *)pos;
+  local_28.v[2] = pos->v[2];
+  clientNum = ATClient_GetClosestEnemyToPos(localClientNum,&local_28);
+  if (clientNum != -1) {
+    cl = ClActiveClientMP::GetClientMP(localClientNum);
+    peVar4 = ATClient_GetRemotePlayerEntityState(cl,clientNum);
     pdVar2 = DVARBOOL_ATClient_CaptureObjectiveUseADS;
-    if (peVar6 != (entityState_t *)0x0) {
-      ptVar1 = &(peVar6->lerp).pos;
+    if (peVar4 != (entityState_t *)0x0) {
+      ptVar1 = &(peVar4->lerp).pos;
       if (ptVar1 == (trajectory_t_secure *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\q_shared_inline.h",0x6b
@@ -145,20 +145,20 @@ void __cdecl ATClient_DefendPosition(LocalClientNum_t param_1,vec3_t *param_2)
       if (*(int *)ptVar1 == 4) {
         local_38._0_8_ = &local_28;
         local_28.v[2] =
-             (float)((uint)(peVar6->lerp).pos.trBase.v[2] ^ s_trbase_aab_Z ^
-                    (uint)(peVar6->lerp).pos.trBase.v[1]);
+             (float)((uint)(peVar4->lerp).pos.trBase.v[2] ^ s_trbase_aab_Z ^
+                    (uint)(peVar4->lerp).pos.trBase.v[1]);
         local_28.v[1] =
-             (float)(s_trbase_aab_Y ^ (uint)(peVar6->lerp).pos.trBase.v[1] ^
-                    (uint)(peVar6->lerp).pos.trBase.v[0]);
-        fVar4 = (float)(~s_trbase_aab_X ^ (uint)(peVar6->lerp).pos.trBase.v[0]);
-        pvVar8 = &local_38;
-        local_28._0_4_ = fVar4;
-        for (lVar7 = 8; lVar7 != 0; lVar7 = lVar7 + -1) {
-          *(undefined1 *)pvVar8 = 0;
-          pvVar8 = (vec3_t *)((longlong)&(pvVar8->_s_1).x + 1);
+             (float)(s_trbase_aab_Y ^ (uint)(peVar4->lerp).pos.trBase.v[1] ^
+                    (uint)(peVar4->lerp).pos.trBase.v[0]);
+        fVar3 = (float)(~s_trbase_aab_X ^ (uint)(peVar4->lerp).pos.trBase.v[0]);
+        pvVar6 = &local_38;
+        local_28._0_4_ = fVar3;
+        for (lVar5 = 8; lVar5 != 0; lVar5 = lVar5 + -1) {
+          *(undefined1 *)pvVar6 = 0;
+          pvVar6 = (vec3_t *)((longlong)&(pvVar6->_s_1).x + 1);
         }
-        local_38.v[0] = fVar4;
-        if (((((uint)fVar4 & 0x7f800000) == 0x7f800000) ||
+        local_38.v[0] = fVar3;
+        if (((((uint)fVar3 & 0x7f800000) == 0x7f800000) ||
             (local_38.v[0] = local_28.v[1], ((uint)local_28.v[1] & 0x7f800000) == 0x7f800000)) ||
            (local_38.v[0] = local_28.v[2], ((uint)local_28.v[2] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
@@ -169,9 +169,9 @@ void __cdecl ATClient_DefendPosition(LocalClientNum_t param_1,vec3_t *param_2)
         }
       }
       else {
-        local_28.v[0] = (peVar6->lerp).pos.trBase.v[0];
-        local_28.v[1] = (peVar6->lerp).pos.trBase.v[1];
-        local_28.v[2] = (peVar6->lerp).pos.trBase.v[2];
+        local_28.v[0] = (peVar4->lerp).pos.trBase.v[0];
+        local_28.v[1] = (peVar4->lerp).pos.trBase.v[1];
+        local_28.v[2] = (peVar4->lerp).pos.trBase.v[2];
       }
       if (DVARBOOL_ATClient_CaptureObjectiveUseADS == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -183,7 +183,7 @@ void __cdecl ATClient_DefendPosition(LocalClientNum_t param_1,vec3_t *param_2)
       local_38.v[0] = local_28.v[0];
       local_38.v[1] = local_28.v[1];
       local_38.v[2] = local_28.v[2];
-      ATClient_AimAt(param_1,&local_38,(pdVar2->current).enabled);
+      ATClient_AimAt(localClientNum,&local_38,(pdVar2->current).enabled);
     }
   }
   return;
@@ -206,7 +206,7 @@ void __cdecl ATClient_DefendPosition(LocalClientNum_t param_1,vec3_t *param_2)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-void __cdecl ATClient_StateMachineCaptureObjUpdate(LocalClientNum_t param_1,int param_2)
+void __cdecl ATClient_StateMachineCaptureObjUpdate(LocalClientNum_t localClientNum,int msec)
 
 {
   float fVar1;
@@ -237,10 +237,10 @@ void __cdecl ATClient_StateMachineCaptureObjUpdate(LocalClientNum_t param_1,int 
   
   pdVar2 = DVARINT_ATClient_MoveToTargetInputDurationMS;
   local_68 = __security_cookie ^ (ulonglong)auStackY_128;
-  lVar7 = (longlong)(int)param_1;
-  s_durationMS[lVar7] = s_durationMS[lVar7] - param_2;
-  s_timeSinceLastPositionCachedInMS[lVar7] = s_timeSinceLastPositionCachedInMS[lVar7] + param_2;
-  s_timeSinceLastInputInMS[lVar7] = s_timeSinceLastInputInMS[lVar7] + param_2;
+  lVar7 = (longlong)(int)localClientNum;
+  s_durationMS[lVar7] = s_durationMS[lVar7] - msec;
+  s_timeSinceLastPositionCachedInMS[lVar7] = s_timeSinceLastPositionCachedInMS[lVar7] + msec;
+  s_timeSinceLastInputInMS[lVar7] = s_timeSinceLastInputInMS[lVar7] + msec;
   if (pdVar2 == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -249,17 +249,17 @@ void __cdecl ATClient_StateMachineCaptureObjUpdate(LocalClientNum_t param_1,int 
   Dvar_CheckFrontendServerThread(pdVar2);
   if ((pdVar2->current).integer <= s_timeSinceLastInputInMS[lVar7]) {
     if (((s_targetObjective[lVar7] != -1) &&
-        (pOVar3 = ATClient_GetLocalPlayerObjective(param_1,s_targetObjective[lVar7]),
+        (pOVar3 = ATClient_GetLocalPlayerObjective(localClientNum,s_targetObjective[lVar7]),
         pOVar3 != (ObjectiveView *)0x0)) && (pOVar3->side != FRIENDLY)) {
-      pOVar3 = ATClient_GetLocalPlayerObjective(param_1,s_targetObjective[lVar7]);
+      pOVar3 = ATClient_GetLocalPlayerObjective(localClientNum,s_targetObjective[lVar7]);
       if (pOVar3 == (ObjectiveView *)0x0) {
         return;
       }
-      pCVar4 = ClActiveClientMP::GetClientMP(param_1);
+      pCVar4 = ClActiveClientMP::GetClientMP(localClientNum);
       lVar5 = (**(code **)(pCVar4->_padding_ + 8))(pCVar4);
       fVar9 = *(float *)(lVar5 + 0x30);
       fVar10 = *(float *)(lVar5 + 0x34);
-      pvVar6 = ATClient_GetObjectivePosition(&local_e8,param_1,pOVar3);
+      pvVar6 = ATClient_GetObjectivePosition(&local_e8,localClientNum,pOVar3);
       pdVar2 = DVARFLT_ATClient_CaptureObjectiveMaxDistanceSq;
       fVar1 = pvVar6->v[2];
       local_e8._0_8_ = *(undefined8 *)pvVar6;
@@ -300,11 +300,11 @@ void __cdecl ATClient_StateMachineCaptureObjUpdate(LocalClientNum_t param_1,int 
             local_9c = 0x10000000;
             local_80 = 0;
             uStack_78 = 0;
-            CL_Input_AddAutomatedSequence(param_1,&local_d8,2);
+            CL_Input_AddAutomatedSequence(localClientNum,&local_d8,2);
             uVar11 = auVar13._0_8_;
           }
           local_e8._0_8_ = uVar11;
-          ATClient_WalkTo(param_1,&local_e8);
+          ATClient_WalkTo(localClientNum,&local_e8);
           if (1000 < s_timeSinceLastPositionCachedInMS[lVar7]) {
             *(undefined8 *)(s_previousPosition + lVar7) = *(undefined8 *)(lVar5 + 0x30);
             *(undefined4 *)((longlong)s_previousPosition + lVar7 * 0xc + 8) =
@@ -314,7 +314,7 @@ void __cdecl ATClient_StateMachineCaptureObjUpdate(LocalClientNum_t param_1,int 
         }
         else {
           local_e8._0_8_ = uVar11;
-          ATClient_DefendPosition(param_1,&local_e8);
+          ATClient_DefendPosition(localClientNum,&local_e8);
         }
         s_timeSinceLastInputInMS[lVar7] = 0;
         return;
@@ -338,11 +338,12 @@ void __cdecl ATClient_StateMachineCaptureObjUpdate(LocalClientNum_t param_1,int 
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl ATClient_StateMachineCaptureObjTransition(LocalClientNum_t param_1,uint *param_2)
+bool __cdecl
+ATClient_StateMachineCaptureObjTransition(LocalClientNum_t localClientNum,uint *outNewState)
 
 {
-  if (s_durationMS[(int)param_1] < 1) {
-    *param_2 = 0;
+  if (s_durationMS[(int)localClientNum] < 1) {
+    *outNewState = 0;
     return true;
   }
   return false;

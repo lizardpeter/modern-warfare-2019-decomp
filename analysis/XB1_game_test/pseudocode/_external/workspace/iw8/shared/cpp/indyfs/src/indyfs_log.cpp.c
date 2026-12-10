@@ -3,10 +3,10 @@
 // 143883E20  indyfs_log_init  (<external>/workspace/iw8/shared/cpp/indyfs/src/indyfs_log.cpp:9)
 // global s_callback 1567826d8 HighGlobal _func___cdecl_void_IndyFsLogLevel_char_ptr * (8)
 
-int __cdecl indyfs_log_init(_func___cdecl_void_IndyFsLogLevel_char_ptr *param_1)
+int __cdecl indyfs_log_init(_func___cdecl_void_IndyFsLogLevel_char_ptr *callback)
 
 {
-  s_callback = param_1;
+  s_callback = callback;
   return 0;
 }
 
@@ -18,7 +18,7 @@ int __cdecl indyfs_log_init(_func___cdecl_void_IndyFsLogLevel_char_ptr *param_1)
 /* WARNING: Function: __chkstk replaced with injection: alloca_probe */
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl indyfs_log_message(IndyFsLogLevel param_1,char *param_2)
+void __cdecl indyfs_log_message(IndyFsLogLevel level,char *format)
 
 {
   ulong64 *puVar1;
@@ -35,8 +35,8 @@ void __cdecl indyfs_log_message(IndyFsLogLevel param_1,char *param_2)
   puVar1 = __local_stdio_printf_options();
   local_1038 = 0;
   local_1030 = local_res18;
-  __stdio_common_vsprintf(*puVar1 | 2,local_1028,0x1000,param_2);
-  (*s_callback)(param_1,local_1028);
+  __stdio_common_vsprintf(*puVar1 | 2,local_1028,0x1000,format);
+  (*s_callback)(level,local_1028);
   return;
 }
 
